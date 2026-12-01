@@ -422,7 +422,7 @@ theorem exists_conj_eq_oY₂ {H : Subgroup (GL ι₂ K)} (hHΩ : H ≤ StatedOme
   have hfv : ∀ v, f v = (h : Matrix ι₂ ι₂ K) *ᵥ v := fun v => Matrix.toLin'_apply _ v
   set S := LinearMap.range (f - 1) with hSdef
   have hSmem : ∀ y, (f - 1) y = (h : Matrix ι₂ ι₂ K) *ᵥ y - y := fun y => by
-    rw [LinearMap.sub_apply, Module.End.one_apply, hfv]
+    rw [LinearMap.sub_apply, one_apply_eq_self, hfv]
   have hker : LinearMap.ker (f - 1) = C := by
     ext w
     rw [LinearMap.mem_ker, hSmem, sub_eq_zero, hfix_iff]
@@ -457,7 +457,7 @@ theorem exists_conj_eq_oY₂ {H : Subgroup (GL ι₂ K)} (hHΩ : H ≤ StatedOme
   have hfS : ∀ v ∈ S, f v ∈ S := by
     rintro _ ⟨y, rfl⟩
     refine ⟨f y, ?_⟩
-    rw [LinearMap.sub_apply, LinearMap.sub_apply, Module.End.one_apply, Module.End.one_apply,
+    rw [LinearMap.sub_apply, LinearMap.sub_apply, one_apply_eq_self, one_apply_eq_self,
       map_sub]
   have hfixS : ∀ v ∈ S, f v = v → v = 0 := fun v hvS hv => by
     have hvC : v ∈ C := by rw [hfix_iff, ← hfv, hv]
@@ -469,8 +469,8 @@ theorem exists_conj_eq_oY₂ {H : Subgroup (GL ι₂ K)} (hHΩ : H ≤ StatedOme
       intro n
       induction n with
       | zero => simp
-      | succ n ih => rw [pow_succ', Module.End.mul_apply, ih, hfv, pow_succ', mulVec_mulVec]
-    rw [hpow, hhpow, one_mulVec, Module.End.one_apply]
+      | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, hfv, pow_succ', mulVec_mulVec]
+    rw [hpow, hhpow, one_mulVec, one_apply_eq_self]
   have hfQ : ∀ v, Q₂ (f v) = Q₂ v := fun v => by rw [hfv]; exact hhQ v
   obtain ⟨x₀, hx₀, x₁, hx₁, hli, hQx₀, hQx₁, hBx⟩ :=
     exists_totallySingular_pair hford hfQ hfS (by omega) hfixS

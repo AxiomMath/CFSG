@@ -272,7 +272,7 @@ private theorem four_le_aux (hfix : KJFix) (hsplit : KJSplit) (hcover : KJCover)
         rintro _ ⟨s, hs, rfl⟩
         rw [Subgroup.mem_centralizer_singleton_iff]
         have := Subgroup.mem_centralizer_singleton_iff.mp (hSC hs)
-        rw [← map_mul, ← map_mul, this]
+        exact this.map (QuotientGroup.mk' N)
   by_cases h1 : ∃ N : Subgroup L, N.Normal ∧ N ≤ R ∧ N ≠ ⊥ ∧ z ∉ N
   · obtain ⟨N, hNn, hNR, hN1, hzN⟩ := h1
     have := hNn
@@ -297,7 +297,7 @@ private theorem four_le_aux (hfix : KJFix) (hsplit : KJSplit) (hcover : KJCover)
         rintro _ ⟨k, hk, rfl⟩
         rw [Subgroup.mem_centralizer_singleton_iff]
         have := Subgroup.mem_centralizer_singleton_iff.mp (hKC hk)
-        rw [← map_mul, ← map_mul, this]
+        exact this.map (QuotientGroup.mk' N)
       have hKπp : Group.IsPerfect ↥(K.map (QuotientGroup.mk' N)) := by
         have := hKperf
         exact Group.IsPerfect.map (QuotientGroup.mk' N)
@@ -529,7 +529,7 @@ private theorem four_le_aux (hfix : KJFix) (hsplit : KJSplit) (hcover : KJCover)
     obtain ⟨m, hm, -⟩ := (perfect_residual_characterization (G := ↥L₁)).1
     have hmapP : (perfectResidual ↥L₁).map φ = ⊤ := by
       have := hLRperf
-      rw [hm, map_derivedSeries_eq hφs, Group.IsPerfect.derivedSeries_eq_top]
+      rw [hm, Subgroup.map_derivedSeries_eq hφs, Group.IsPerfect.derivedSeries_eq_top]
     intro x
     have hx : QuotientGroup.mk' R x ∈ (perfectResidual ↥L₁).map φ := by
       rw [hmapP]
@@ -610,7 +610,7 @@ private theorem four_le_aux (hfix : KJFix) (hsplit : KJSplit) (hcover : KJCover)
       rw [Subgroup.mem_centralizer_singleton_iff]
       apply Subtype.ext
       have := Subgroup.mem_centralizer_singleton_iff.mp (hSC (Subgroup.mem_subgroupOf.mp hs))
-      simpa using this
+      exact this
   have hK₀ : CFSG.pCore 2 ↥L₀ ⊓ inSubgroup perfectResidual
       (Subgroup.centralizer ({d₀} : Set ↥L₀)) ≠ ⊥ := by
     intro hbot
@@ -627,7 +627,7 @@ private theorem four_le_aux (hfix : KJFix) (hsplit : KJSplit) (hcover : KJCover)
         rw [Subgroup.mem_centralizer_singleton_iff]
         apply Subtype.ext
         have := Subgroup.mem_centralizer_singleton_iff.mp (hKC (Subgroup.mem_subgroupOf.mp hk))
-        simpa using this
+        exact this
       exact Sec6.le_inSubgroup_perfectResidual_of_isPerfect hKsub hKsubC
         (Subgroup.mem_subgroupOf.mpr hzK)
     have hmem : z₀ ∈ (⊥ : Subgroup ↥L₀) := hbot ▸ Subgroup.mem_inf.mpr ⟨hz₀O, hz₀K⟩
@@ -641,7 +641,7 @@ private theorem four_le_aux (hfix : KJFix) (hsplit : KJSplit) (hcover : KJCover)
     · rw [Subgroup.mem_centralizer_singleton_iff]
       have := Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp x.2).2
       have := congrArg Subtype.val this
-      simpa using this
+      exact this
     · intro x y hxy
       have h' := congrArg Subtype.val hxy
       simp only at h'
@@ -686,7 +686,7 @@ theorem J2Config.four_le_card (hfix : KJFix) (hsplit : KJSplit) (hcover : KJCove
       rw [Subgroup.mem_centralizer_singleton_iff]
       apply Subtype.ext
       have := Subgroup.mem_centralizer_singleton_iff.mp (hLBC (Subgroup.mem_subgroupOf.mp hx))
-      simpa using this
+      exact this
     have hu'LB : u' ∈ LB.subgroupOf L := by
       rw [Subgroup.mem_subgroupOf]
       have : (u' : G) = u := hu'u
@@ -707,7 +707,7 @@ theorem J2Config.four_le_card (hfix : KJFix) (hsplit : KJSplit) (hcover : KJCove
   · rw [Subgroup.mem_centralizer_singleton_iff]
     have := Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp x.2).2
     have := congrArg Subtype.val this
-    simpa using this
+    exact this
   · intro x y hxy
     have h' := congrArg Subtype.val hxy
     simp only at h'

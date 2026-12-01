@@ -40,7 +40,8 @@ theorem inf_centralizer_eq_map (e : L ≃* PSL2 K) {x : G} (hx : x ∈ L) :
   · rintro ⟨c, hc, rfl⟩
     refine ⟨embL_mem e c, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
-    rw [h1, ← map_mul, ← map_mul, hc]
+    rw [h1]
+    exact hc.map (embL e)
 
 variable [Finite K]
 

@@ -193,10 +193,10 @@ theorem exists_SU_map_mid (hF : Nat.card F = (2 ^ f) ^ 2) {n m : ℕ}
     exact hyy
   obtain ⟨g', c, hg'fix, hg'⟩ := exists_SU_map_mid_of_ne hF hmn hkmid hkyy hky
   refine ⟨k⁻¹ * g', c, fun b hb => ?_, ?_⟩
-  · rw [map_mul, Module.End.mul_apply, hg'fix b hb]
+  · rw [map_mul, mul_apply_eq_comp, hg'fix b hb]
     conv_lhs => rw [← hkfix b hb]
     exact rep_inv_apply_rep _ k _
-  · rw [map_mul, Module.End.mul_apply, hg', map_smul, rep_inv_apply_rep]
+  · rw [map_mul, mul_apply_eq_comp, hg', map_smul, rep_inv_apply_rep]
 
 omit [Finite F] [CharP F 2] in
 theorem natRep_eq_of_fix {σ : F ≃+* F} {n m : ℕ} {g : SU σ n}

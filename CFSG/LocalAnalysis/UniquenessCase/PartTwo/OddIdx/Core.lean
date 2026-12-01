@@ -108,7 +108,7 @@ theorem conclusion_of_levi {Γ : Type} [Group Γ] [Finite Γ] {p : ℕ} (hp : p.
     rw [show MonoidHom.ker ρ = (MonoidHom.ker f).comap (Subgroup.inclusion hYC) from
       MonoidHom.comap_ker f (Subgroup.inclusion hYC)]
     exact hfker_pg.comap_of_injective _ (Subgroup.inclusion_injective hYC)
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   let q := QuotientGroup.mk' Z
   let W : Subgroup (alternatingGroup (Fin 5)) :=
     ((MonoidHom.ker ρ).map q).map e.toMonoidHom

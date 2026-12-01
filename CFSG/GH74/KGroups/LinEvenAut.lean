@@ -249,7 +249,7 @@ theorem aut_fixing_blockSub_all [Finite F] (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat.
         ext i j
         fin_cases i <;> fin_cases j <;>
           simp [h01, h10, h02, h12, h20, h21, h00]
-        all_goals linear_combination hm + h00
+        linear_combination hm + h00
       rw [hA, conjAut_scalar]
     · right
       have hA : A = GeneralLinearGroup.scalar (Fin 3) (Units.mk0 (-(A : Matrix (Fin 3) (Fin 3) F) 0 0) (neg_ne_zero.2 ha0)) *
@@ -259,7 +259,7 @@ theorem aut_fixing_blockSub_all [Finite F] (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat.
         ext i j
         fin_cases i <;> fin_cases j <;>
           simp [h01, h10, h02, h12, h20, h21, h00, coe_dNeg]
-        all_goals first | linear_combination hm + h00 | linear_combination hm - h00
+        first | linear_combination hm + h00 | linear_combination hm - h00
       rw [hA, map_mul, conjAut_scalar, one_mul, conjAut_toGL]
       rfl
   · exfalso
@@ -328,9 +328,8 @@ theorem invDataB4_of_equiv [Finite F] {p f : ℕ} (hFc : Nat.card F = p ^ f)
   have hcen : ∀ x : K, x ∈ Subgroup.centralizer ({t} : Set K) ↔
       e x ∈ Subgroup.centralizer ({tInv} : Set (projectiveSL 3 F)) := by
     intro x
-    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, ← ht, ← map_mul,
-      ← map_mul]
-    exact ⟨fun h => by rw [h], fun h => e.injective h⟩
+    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, ← ht]
+    exact ⟨fun h => h.map e, fun h => by simpa using h.map e.symm⟩
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · have e1 : ↥(Subgroup.map (e.symm : projectiveSL 3 F →* K) blockSub) ≃* ↥(blockSub : Subgroup (projectiveSL 3 F)) :=
       (MulEquiv.subgroupMap e.symm blockSub).symm

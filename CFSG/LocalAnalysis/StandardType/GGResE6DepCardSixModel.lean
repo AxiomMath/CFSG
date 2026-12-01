@@ -230,7 +230,7 @@ private lemma cs6End_apply (ha aa : List Nat) (hha : ha.length = 6) (haa : aa.le
   | nil => simpa [cs6End, cs6Apply] using cs6_toZ_XL.symm
   | cons g w ih =>
       simp only [cs6End, cs6Apply, List.foldr_cons]
-      rw [Module.End.mul_apply, ih]
+      rw [mul_apply_eq_comp, ih]
       exact cs6_refl_toZ_sub (cs6_gen_length1 hha haa g) (cs6_gen_length2 hha haa g)
         (cs6Apply_length ha aa hha haa w cs6XL (by simp [cs6XL]))
 

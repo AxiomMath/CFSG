@@ -85,9 +85,9 @@ private theorem closure_odd_properties {K X : Subgroup G} (hKX : K ≤ X)
         Subgroup.closure (X.subtype ⁻¹' {x : G | x ∈ K ∧ Odd (orderOf x)}) := by
       rw [show (Subgroup.closure {x : G | x ∈ K ∧ Odd (orderOf x)}).subgroupOf X =
           (Subgroup.closure {x : G | x ∈ K ∧ Odd (orderOf x)}).comap X.subtype from rfl,
-        ← Subgroup.closure_coe_preimage_of_subset (K := X)
-          (s := {x : G | x ∈ K ∧ Odd (orderOf x)}) (fun x hx => hKX hx.1)]
-      rfl
+        ← MonoidHom.closure_preimage_eq_of_injective
+          (s := {x : G | x ∈ K ∧ Odd (orderOf x)}) X.subtype X.subtype_injective
+          (fun x hx => ⟨⟨x, hKX hx.1⟩, rfl⟩)]
     rw [hLeq]
     exact Subgroup.closure_normal_of_forall_conj_mem (fun g s hs => by
       change (g : G) * (s : G) * (g : G)⁻¹ ∈ K ∧

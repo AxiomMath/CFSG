@@ -40,7 +40,7 @@ lemma qtwoDB33_supp_dTau (m : ℕ) (s : Bool) {a b : Fin m} (hab : a ≠ b) :
 lemma qtwoDB33_dPerm_dSign_comm (m : ℕ) {a b : Fin m} (_hab : a ≠ b) :
     dPerm m (Equiv.swap a b) * dSign m a b = dSign m a b * dPerm m (Equiv.swap a b) := by
   refine (dBasis m).ext' fun k => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, dSign_apply, map_smul, dPerm_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, dSign_apply, map_smul, dPerm_apply,
     dSign_apply]
   have h : Equiv.swap a b k = a ∨ Equiv.swap a b k = b ↔ k = a ∨ k = b := by
     constructor
@@ -126,23 +126,23 @@ lemma qtwoDB33_dTau_commute_disjoint {m : ℕ} (s s' : Bool) {a b a' b' : Fin m}
   refine (dBasis m).ext' fun k => ?_
   by_cases hka : k = a
   · subst hka
-    simp only [LinearEquiv.mul_apply, dTau_apply_left m s hab, map_smul,
+    simp only [mul_apply_eq_comp, dTau_apply_left m s hab, map_smul,
       dTau_apply_of_ne m s' haa hab2, dTau_apply_of_ne m s' hba hbb]
   · by_cases hkb : k = b
     · subst hkb
-      simp only [LinearEquiv.mul_apply, dTau_apply_right m s hab, map_smul,
+      simp only [mul_apply_eq_comp, dTau_apply_right m s hab, map_smul,
         dTau_apply_of_ne m s' hba hbb, dTau_apply_of_ne m s' haa hab2]
     · by_cases hka' : k = a'
       · subst hka'
-        simp only [LinearEquiv.mul_apply, dTau_apply_of_ne m s (Ne.symm haa) (Ne.symm hba),
+        simp only [mul_apply_eq_comp, dTau_apply_of_ne m s (Ne.symm haa) (Ne.symm hba),
           dTau_apply_left m s' hab', map_smul,
           dTau_apply_of_ne m s (Ne.symm hab2) (Ne.symm hbb)]
       · by_cases hkb' : k = b'
         · subst hkb'
-          simp only [LinearEquiv.mul_apply, dTau_apply_of_ne m s (Ne.symm hab2) (Ne.symm hbb),
+          simp only [mul_apply_eq_comp, dTau_apply_of_ne m s (Ne.symm hab2) (Ne.symm hbb),
             dTau_apply_right m s' hab', map_smul,
             dTau_apply_of_ne m s (Ne.symm haa) (Ne.symm hba)]
-        · simp only [LinearEquiv.mul_apply, dTau_apply_of_ne m s hka hkb,
+        · simp only [mul_apply_eq_comp, dTau_apply_of_ne m s hka hkb,
             dTau_apply_of_ne m s' hka' hkb']
 
 lemma qtwoDB33_dSign_mul_self (m : ℕ) {a b : Fin m} (_hab : a ≠ b) :
@@ -191,7 +191,7 @@ lemma qtwoDB33_bad_ne' {m : ℕ} {R B A : DVec m ≃ₗ[ZMod 3] DVec m}
   have hBA : dTau m s' u d (dTau m s u a (dBasis m u)) = dTau m s u a (dBasis m u) := by
     rw [dTau_apply_left m s hua, map_smul, dTau_apply_of_ne m s' (Ne.symm hua) had]
   have hL : (dTau m s u a * dTau m s' u d * dTau m s u a) (dBasis m u) = dBasis m u := by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hBA, ← LinearEquiv.mul_apply, hAA]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hBA, ← mul_apply_eq_comp, hAA]
     rw [LinearEquiv.one_eq_refl, LinearEquiv.refl_apply]
   have heval := congrArg (fun T : DVec m ≃ₗ[ZMod 3] DVec m => T (dBasis m u)) hrel
   rw [hL, dTau_apply_left m s'' hub] at heval

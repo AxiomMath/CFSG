@@ -166,7 +166,8 @@ theorem lFiveGraphWInterInput_holds : LFiveGraphWInterInput := by
   have hcent1 : centralizer ({(1 : G)} : Set G) = ⊤ := by
     rw [eq_top_iff]
     intro g _
-    rw [mem_centralizer_singleton_iff, one_mul, mul_one]
+    rw [mem_centralizer_singleton_iff]
+    exact Commute.one_right g
   have hsq := card_inf_centralizer_le_sq_of_exponent_two hZ2 ht2 htZ (l := 1) (by group)
   rw [hcent1, inf_top_eq, inf_top_eq] at hsq
   obtain ⟨p, hp⟩ := exists_conj_dualAut_of_outer hset hK e ht hKt

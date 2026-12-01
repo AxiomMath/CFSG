@@ -23,7 +23,7 @@ open scoped Matrix
 theorem frobP1_apply (p : P1) : frobP1 p = (phiU (p1Proj p)).right := rfl
 
 theorem commutator_P1_le_ker : commutator P1 ≤ frobP1.ker :=
-  Abelianization.commutator_subset_ker frobP1
+  Group.Abelianization.commutator_le_ker frobP1
 
 theorem frobP1_surjective : Function.Surjective frobP1 := by
   obtain ⟨p, hp⟩ := p1Proj_surjective (genU 5)
@@ -120,8 +120,13 @@ theorem isTwist_mul {β β' : MulAut (SUh ⧸ Zh)} (h : IsTwist β) (h' : IsTwis
     IsTwist (β * β') := by
   obtain ⟨A, hAσ, hA⟩ := h
   obtain ⟨A', hAσ', hA'⟩ := h'
-  refine ⟨A * A', by rw [Module.End.mul_apply, hAσ', hAσ], fun u x => ?_⟩
-  rw [Module.End.mul_apply, Module.End.mul_apply, hA', hA, MulAut.mul_apply]
+  refine ⟨A * A', ?_, fun u x => ?_⟩
+  · show A (A' sigmaP) = sigmaP
+    rw [hAσ', hAσ]
+  · calc (A * A') (rhoU u x) = A (A' (rhoU u x)) := rfl
+      _ = A (rhoU (β' u) (A' x)) := by rw [hA']
+      _ = rhoU (β (β' u)) (A (A' x)) := by rw [hA]
+      _ = rhoU ((β * β') u) ((A * A') x) := rfl
 
 @[expose] noncomputable def twistOuter : Subgroup (Outer (SUh ⧸ Zh)) :=
   have hmul : ∀ {a b : Outer (SUh ⧸ Zh)}, a ∈ {o | ∃ β, (QuotientGroup.mk β : Outer _) = o ∧

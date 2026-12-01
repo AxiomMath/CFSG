@@ -61,7 +61,7 @@ theorem heis_mem_statedSp (α β γ : K) : heis α β γ ∈ StatedSp 2 K := by
     heisMat, fromBlocks_transpose, fromBlocks_multiply, fromBlocks_multiply]
   congr 1 <;> ext i j <;> fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two]
-  all_goals ring
+  ring
 
 theorem heis_mulVec (α β γ : K) (v : V₄ → K) :
     ((heis α β γ : GL V₄ K) : Matrix V₄ V₄ K) *ᵥ v =

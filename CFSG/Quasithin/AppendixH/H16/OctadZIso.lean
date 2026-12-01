@@ -55,6 +55,9 @@ private theorem iso_stage2 : ∀ v₀ : ℕ, v₀ ∈ [1, 9, 33, 41] →
   simp only [List.mem_cons, List.mem_nil_iff, or_false] at hv₀
   rcases hv₀ with rfl | rfl | rfl | rfl <;> decide +kernel
 
+-- The `decide` below needs a `Decidable` instance for a goal with two nested bounded
+-- quantifiers; instance search exceeds the default `synthInstance.maxSize` on Lean 4.36.
+set_option synthInstance.maxSize 1024 in
 private theorem iso_stage3 : ∀ p : ℕ × ℕ, p ∈ isoPairs12 →
     ∀ v₄ < 64,
       (∀ x ∈ [16, 18, 24, 48, 17, 20], qMask6 (actM (isoCols p.1 p.2 v₄) x) = qMask6 x) →

@@ -151,7 +151,7 @@ theorem a6CoverGen_proof : A6CoverGen := by
     rw [ha] at hdvd
     obtain ⟨b, -, hb⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
     have h5' : padicValNat 2 (Z.relIndex U₁) = 5 := h5
-    rw [hb, padicValNat.prime_pow] at h5'
+    rw [hb, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at h5'
     rw [hb, h5']
     norm_num
   have h16 : 16 ≤ W.relIndex U₁ := by

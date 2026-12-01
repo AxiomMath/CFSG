@@ -56,8 +56,8 @@ theorem center_SL3_eq_bot (hF3 : ∀ a : F, a ^ 3 = 1 → a = 1) :
     SL(3, F) ≃* SL(3, L) :=
   MonoidHom.toMulEquiv (Matrix.SpecialLinearGroup.map e.toRingHom)
     (Matrix.SpecialLinearGroup.map e.symm.toRingHom)
-    (by ext g i j; simp [Matrix.SpecialLinearGroup.map_apply_coe])
-    (by ext g i j; simp [Matrix.SpecialLinearGroup.map_apply_coe])
+    (by ext g i j; simp)
+    (by ext g i j; simp)
 
 theorem bijective_toGL_three_two :
     Function.Bijective (Matrix.SpecialLinearGroup.toGL : SL(3, ZMod 2) →* GL (Fin 3) (ZMod 2)) := by

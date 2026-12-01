@@ -109,7 +109,7 @@ theorem ggQ2s08r4_monoEven_mul_single
     fun i => mul_ne_zero (ggQ2s08r4_singleSign_ne_zero k i)
       (ggQ2s08r4_singleSign_ne_zero j i),
     ggQ2s08r4_singleSign_mul_prod k j, fun i => ?_⟩
-  rw [LinearEquiv.mul_apply, Equiv.refl_apply, ← ggQ2s08r4_basis_apply M f hf i,
+  rw [mul_apply_eq_comp, Equiv.refl_apply, ← ggQ2s08r4_basis_apply M f hf i,
     ggQ2s08r4_singleEquiv_basis, map_smul, ggQ2s08r4_singleEquiv_basis, smul_smul,
     mul_comm (ggQ2s08r4_singleSign j i) (ggQ2s08r4_singleSign k i),
     ggQ2s08r4_basis_apply]

@@ -211,8 +211,8 @@ theorem centralizer_rootSL2_highRoot_le (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E
     refine Subtype.ext ?_
     ext i j
     have := congrArg (fun g : SL2 L => (g : Matrix (Fin 2) (Fin 2) L) i j) h
-    simp only [hA', Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-      Matrix.map_apply, Matrix.SpecialLinearGroup.coe_one] at this
+    simp only [hA', Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
+      Matrix.SpecialLinearGroup.coe_one] at this
     rw [Matrix.SpecialLinearGroup.coe_one]
     apply f.injective
     rw [this]

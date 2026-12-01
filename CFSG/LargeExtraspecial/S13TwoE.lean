@@ -19,7 +19,7 @@ theorem sq_add_self_add_one {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     k (k v) = k v + v := by
   have h3 : k (k (k v)) = v := by
     have := congrArg (fun f : V ≃ₗ[ZMod 2] V => f v) hk3
-    simpa [pow_succ, LinearEquiv.mul_apply] using this
+    simpa [pow_succ, mul_apply_eq_comp] using this
   have hw := hfpf (k (k v) + k v + v) (by rw [map_add, map_add, h3]; abel)
   have e : k (k v) = -(k v + v) := by
     rw [eq_neg_iff_add_eq_zero, ← add_assoc]; exact hw
@@ -48,7 +48,7 @@ theorem exists_eq_cl_of_mem_Fbar {u : S.Qt} (hu : u ∈ Fbar S g K) (hu0 : u ≠
   · exact ⟨m, hk, by rw [← hc, hkm]⟩
   · exact ⟨1, by simp, by rw [← hc]; simp⟩
   · refine ⟨m * m, by rw [map_mul]; exact mul_mem hk hk, ?_⟩
-    rw [← hc, hkm, map_mul, Subgroup.coe_mul, LinearEquiv.mul_apply,
+    rw [← hc, hkm, map_mul, Subgroup.coe_mul, mul_apply_eq_comp,
       sq_add_self_add_one (by rw [← Subgroup.coe_pow, Y.pow_three hk, Subgroup.coe_one])
         (fun v hv => fix_eq_zero Y.card_K Y.fpf hk hk1 v hv), add_comm]
 
@@ -72,13 +72,13 @@ theorem mem_fixSub_map_conj_iff (A : Subgroup S.O) (y : S.O) (v : S.Qt) :
   · intro hv x hx
     have h1 := hv (y * x * y⁻¹) ⟨x, hx, rfl⟩
     have h2 := congrArg ((y⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) h1
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, Subgroup.coe_inv] at h2 ⊢
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp, Subgroup.coe_inv] at h2 ⊢
     simpa [inv_apply_apply_O] using h2
   · rintro hv _ ⟨x, hx, rfl⟩
     have h1 := hv x hx
     have h2 := congrArg (y : S.Qt ≃ₗ[ZMod 2] S.Qt) h1
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, Subgroup.coe_mul,
-      LinearEquiv.mul_apply]
+      mul_apply_eq_comp]
     simpa [apply_inv_apply_O] using h2
 
 theorem finrank_inf_perp_ge (A W : Submodule (ZMod 2) S.Qt) :

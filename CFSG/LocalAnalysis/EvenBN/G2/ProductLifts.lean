@@ -129,11 +129,11 @@ theorem central_mem_commutator_of_perfect {Γ : Type*} [Group Γ] [Finite Γ]
     (hΓ : Group.IsPerfect Γ) {Q : Subgroup Γ} (hQ : Odd Q.index) {z : Γ} (_hzQ : z ∈ Q)
     (hzc : ∀ g : Γ, g * z = z * g) {e : ℕ} (hze : z ^ (2 ^ e) = 1) : z ∈ ⁅Q, Q⁆ := by
   classical
-  let ϕ : Q →* Abelianization Q := Abelianization.of
-  let τ : Γ →* Abelianization Q := MonoidHom.transfer ϕ
+  let ϕ : Q →* Group.Abelianization Q := Group.Abelianization.of
+  let τ : Γ →* Group.Abelianization Q := MonoidHom.transfer ϕ
   have hτ : ∀ g : Γ, τ g = 1 := by
     intro g
-    have h1 : commutator Γ ≤ τ.ker := Abelianization.commutator_subset_ker τ
+    have h1 : commutator Γ ≤ τ.ker := Group.Abelianization.commutator_le_ker τ
     rw [hΓ.commutator_eq_top] at h1
     exact h1 (mem_top g)
   have key : ∀ (k : ℕ) (g₀ : Γ), g₀⁻¹ * z ^ k * g₀ ∈ Q → g₀⁻¹ * z ^ k * g₀ = z ^ k := by
@@ -147,7 +147,7 @@ theorem central_mem_commutator_of_perfect {Γ : Type*} [Group Γ] [Finite Γ]
   have h4 : ϕ ⟨z ^ Q.index, MonoidHom.transfer_eq_pow_aux z key⟩ = 1 := by
     rw [← h2]; exact h3
   have h5 : (⟨z ^ Q.index, MonoidHom.transfer_eq_pow_aux z key⟩ : Q) ∈ commutator Q := by
-    rw [← Abelianization.ker_of]; exact h4
+    rw [← Group.Abelianization.ker_of]; exact h4
   have h6 : z ^ Q.index ∈ ⁅Q, Q⁆ := by
     have := Subgroup.mem_map_of_mem Q.subtype h5
     rwa [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, range_subtype] at this

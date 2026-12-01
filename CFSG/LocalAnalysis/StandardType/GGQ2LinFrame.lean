@@ -69,7 +69,8 @@ private theorem reindex_nsMat_eq_planeExtMat {K : Type} [Field K] [Finite K] {g 
       Matrix.submatrix_apply, Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₂₂,
       Matrix.blockDiagonal_apply, planeExtMat, WitSpNs.planeMat_apply, Matrix.one_apply,
       Fin.cast_inj]
-    try (split_ifs with h <;> simp_all)
+  all_goals
+    simp_all
 
 theorem existsLinFrame_of_cardEEq (h : LinCardEEq) : ExistsLinFrame := by
   intro G _ _ H E r t ε K _ _ _ θ h2t hK hHp hEab hEN hI hSC hC3 h33

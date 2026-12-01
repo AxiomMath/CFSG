@@ -232,7 +232,7 @@ theorem inf_centralizer_eq_of_centralizerJ_eq {σ τ : ↥(H z)}
   simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
   refine and_congr_right fun hf => ?_
   have := SetLike.ext_iff.mp hK ⟨f, hFJ hf⟩
-  simpa only [mem_centralizerJ_iff] using this
+  simpa only [mem_centralizerJ_iff, Commute, SemiconjBy] using this
 
 theorem commutator_eq_of_centralizerJ_eq_of_odd (h : Tim79a.ParrottHyp z)
     (L : Subgroup ↥(H z)) (hL : Odd (Nat.card L)) (hLZ : ∀ ℓ ∈ L, conjZ z ℓ = 1)
@@ -301,7 +301,7 @@ private theorem conj_mem_commutator {Q : Subgroup G} {g : ↥(H z)}
     rw [Subgroup.mem_comap]
     have e : (MulAut.conj (g : G)).toMonoidHom ⁅x, j⁆ =
         ⁅(g : G) * x * (g : G)⁻¹, (g : G) * j * (g : G)⁻¹⁆ := by
-      simp only [MulEquiv.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass, MulAut.conj_apply,
+      simp only [MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_ofClass, MulAut.conj_apply,
         commutatorElement_def]
       group
     rw [e]

@@ -31,7 +31,7 @@ theorem exists_add_of_invariant [FiniteDimensional K V] {r : ℕ} (hrK : (r : K)
     intro i
     induction i with
     | zero => rfl
-    | succ i ih => rw [pow_succ, Module.End.mul_apply]; simpa [mem_fixedSpace.mp hf₀] using ih
+    | succ i ih => rw [pow_succ, mul_apply_eq_comp]; simpa [mem_fixedSpace.mp hf₀] using ih
   have hNf : (∑ i ∈ Finset.range r, (x : V →ₗ[K] V) ^ i) f₀ = (r : K) • f₀ := by
     rw [LinearMap.sum_apply]
     simp [hpow, Nat.cast_smul_eq_nsmul K]
@@ -48,7 +48,7 @@ theorem exists_add_of_invariant [FiniteDimensional K V] {r : ℕ} (hrK : (r : K)
     intro i
     induction i with
     | zero => simpa using hw
-    | succ i ih => rw [pow_succ', Module.End.mul_apply]; exact hW _ ih
+    | succ i ih => rw [pow_succ', mul_apply_eq_comp]; exact hW _ ih
   have hNW : (∑ i ∈ Finset.range r, (x : V →ₗ[K] V) ^ i) w ∈ W := by
     rw [LinearMap.sum_apply]
     exact Submodule.sum_mem _ fun i _ => hxiW i

@@ -62,7 +62,7 @@ theorem ambient_odd_inversion_subgroup_eq_right_commutator
     simp only [mem_actorFixedSubgroup, one_smul, Subgroup.mem_top]
   have hcent : Subgroup.centralizer ({(1 : G)} : Set G) = ⊤ := by
     ext x
-    simp only [Subgroup.mem_centralizer_singleton_iff, mul_one, one_mul,
+    simp only [Subgroup.mem_centralizer_singleton_iff, Commute.one_right,
       Subgroup.mem_top]
   have hmap := ambient_fixed_commutator_map C 1 t
     (Subgroup.normalizer (C : Set G)).one_mem htC ht

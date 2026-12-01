@@ -98,7 +98,7 @@ private theorem keysK_cons (KP n j : Nat) (σ : List Nat) (prev : Nat) :
       (Nat.blt j n && Nat.blt prev (laneW 100 (2 ^ 100 - 1) KP j) &&
         keysK KP n σ (laneW 100 (2 ^ 100 - 1) KP j)) := by
   simp only [keysK, strictK_eq]
-  try rfl
+  norm_num
 
 private theorem keysK_spec (KP n : Nat) : ∀ (σ : List Nat) (prev : Nat), keysK KP n σ prev = true →
     (∀ j ∈ σ, j < n) ∧ (σ.map (laneW 100 (2 ^ 100 - 1) KP)).Pairwise (· < ·) ∧

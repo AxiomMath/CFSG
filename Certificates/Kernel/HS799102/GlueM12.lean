@@ -52,7 +52,8 @@ theorem card_M12_le : Nat.card (hs100P ⊓ Subgroup.centralizer {permOfArr 100 h
     have c1 := Subgroup.mem_centralizer_singleton_iff.1 hx1
     have c2 := Subgroup.mem_centralizer_singleton_iff.1 hx2
     refine Subgroup.mem_inf.2 ⟨hxP, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    rw [hv3, ← mul_assoc, c1, mul_assoc, c2, ← mul_assoc]
+    rw [hv3]
+    exact c1.mul_right c2
   obtain ⟨hM3, -⟩ := mem_parts (o := 13) (ng := 4) (o' := 17) tperm.2.2 (pp_TH 4 (by norm_num))
     (by norm_num) (by norm_num) ch799102_mem3
   obtain ⟨hy4, hy⟩ := band ch799102_m12y

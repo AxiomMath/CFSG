@@ -41,7 +41,7 @@ theorem sym2Mat_form_det (g : Matrix (Fin 2) (Fin 2) F) :
   rw [Matrix.det_fin_two]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [sym2Mat, sym2Form, Matrix.mul_apply, Fin.sum_univ_three, Matrix.transpose_apply] <;> ring
+    simp [sym2Mat, sym2Form, Matrix.mul_apply, Fin.sum_univ_three] <;> ring
 
 theorem sym2Mat_form (g : Matrix (Fin 2) (Fin 2) F) (hg : g.det = 1) :
     sym2Mat g * sym2Form F * (sym2Mat g)ᵀ = sym2Form F := by

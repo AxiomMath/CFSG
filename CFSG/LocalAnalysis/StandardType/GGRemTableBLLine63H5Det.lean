@@ -15,7 +15,7 @@ variable {K : Type*} [Field K]
 
 theorem irreducible_X_pow_three_sub_C_of_not_cube {c : K} (hc : ∀ d : K, d ^ 3 ≠ c) :
     Irreducible (X ^ 3 - C c : K[X]) := by
-  have hdeg : (X ^ 3 - C c : K[X]).natDegree = 3 := natDegree_X_pow_sub_C
+  have hdeg : (X ^ 3 - C c : K[X]).natDegree = 3 := natDegree_X_pow_sub_C c
   refine Polynomial.irreducible_of_degree_le_three_of_not_isRoot (by rw [hdeg]; simp)
     fun μ hμ => ?_
   rw [IsRoot, eval_sub, eval_pow, eval_X, eval_C, sub_eq_zero] at hμ
@@ -37,7 +37,7 @@ theorem det_eq_sq_of_pow_three_eq_smul {c : K} (hc : ∀ d : K, d ^ 3 ≠ c)
     intro v _
     rw [mem_primaryComponent, hax]
     rfl
-  have hdeg : a.natDegree = 3 := natDegree_X_pow_sub_C
+  have hdeg : a.natDegree = 3 := by rw [ha]; exact natDegree_X_pow_sub_C c
   have hfin : Module.finrank K (primaryComponent x a) = 6 := by
     rw [htop, finrank_top]
     simp

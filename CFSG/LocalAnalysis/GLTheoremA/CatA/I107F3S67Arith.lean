@@ -124,7 +124,7 @@ theorem torsBound_two_mark_cases {lab : GLALabel} (hlab : GLAInLambda2 lab)
     cases t <;> simp only [markTag] <;> (try split_ifs) <;> simp
   have hN : markTag ⟨t, l, n⟩ = .POmegaMinus → 1 ≤ markRank ⟨t, l, n⟩ := by
     intro h
-    cases t <;> (try simp only [markTag, markRank] at h hl ⊢) <;> (try split_ifs at h ⊢) <;>
+    cases t <;> simp only [markTag, markRank] at h hl ⊢ <;> (try split_ifs at h ⊢) <;>
       first | omega | simp at h
   rw [hc] at h2
   obtain ⟨g1, g2⟩ := not_two_dvd_genericOrders hf ht hN

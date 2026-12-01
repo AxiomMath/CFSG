@@ -479,7 +479,7 @@ theorem Std139.alpha_not_symplectic_ge4 (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139
     intro htop
     have h := S.Yrk
     rw [htop, rkIdx, Subgroup.index_top,
-      padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 1)] at h
+      Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 1)] at h
     exact absurd h (by norm_num)
   obtain ⟨v₀, hv₀⟩ : ∃ v₀ : W, v₀ ∉ Y := by
     by_contra h

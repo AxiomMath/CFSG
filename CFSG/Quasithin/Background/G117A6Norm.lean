@@ -104,7 +104,7 @@ theorem exists_alt_three {a b c a' b' c' : Fin 6} (hab : a ≠ b) (hac : a ≠ c
   obtain ⟨σ, hσ⟩ := MulAction.exists_smul_eq (alternatingGroup (Fin 6)) f g
   have hk : ∀ i, (σ : Equiv.Perm (Fin 6)) (f i) = g i := fun i => by
     have := congrArg (fun e : Fin 3 ↪ Fin 6 => e i) hσ
-    simpa [Function.Embedding.smul_apply, Subgroup.smul_def, Equiv.Perm.smul_def] using this
+    simpa [smul_apply, Subgroup.smul_def, Equiv.Perm.smul_def] using this
   exact ⟨σ, σ.2, hk 0, hk 1, hk 2⟩
 
 structure Data (U : Type) [AddCommGroup U] [Module (ZMod 2) U] (H' : Subgroup (GLV U)) where

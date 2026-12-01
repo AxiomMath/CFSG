@@ -418,7 +418,7 @@ end Linear
 
 section Twist
 
-variable [CharP K 3] [Fact (Nat.Prime 3)] [Finite K]
+variable [CharP K 3] [Finite K]
 
 noncomputable def twist (f : K → K) (x : K) : K := (frobeniusEquiv K 3).symm (f (x ^ 3))
 
@@ -491,7 +491,6 @@ theorem eq_zero_of_eq35 (hgen : ∀ x ≠ 0, ∃ i : ℕ, a ^ i = x) {f : K → 
 theorem eq_zero_of_eq34 [Finite K] (hgen : ∀ x ≠ 0, ∃ i : ℕ, a ^ i = x) {f : K → K}
     (h19 : Eq19 σ f) (h18 : Norm18 f) (fa : f a = 0) (b : K)
     (h34 : ∀ x, f (x ^ 3) = (b * f x) ^ 3) : f = 0 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   by_contra hf
   obtain ⟨x1, hx1⟩ := Function.ne_iff.1 hf
   replace hx1 : f x1 ≠ 0 := hx1
@@ -520,7 +519,7 @@ theorem eq_zero_of_eq34 [Finite K] (hgen : ∀ x ≠ 0, ∃ i : ℕ, a ^ i = x) 
   · exact he0 h
   · exact hx1 h
 
-theorem funEq_eq_zero [Fact (Nat.Prime 3)] [Fintype K] (hgen : ∀ x ≠ 0, ∃ i : ℕ, a ^ i = x)
+theorem funEq_eq_zero [Fintype K] (hgen : ∀ x ≠ 0, ∃ i : ℕ, a ^ i = x)
     {f : K → K} (h19 : Eq19 σ f) (h18 : Norm18 f) (fa : f a = 0) : f = 0 := by
   set q := Fintype.card K with hq
   have haq : a ^ (q - 1) = 1 := FiniteField.pow_card_sub_one_eq_one a ha0

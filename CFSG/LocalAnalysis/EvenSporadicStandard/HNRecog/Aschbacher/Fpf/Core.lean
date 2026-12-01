@@ -119,7 +119,7 @@ theorem irreducible_iff_exists_stabilizer (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] 
         mul_mem' := by
           rintro a b (ha : σ a v = v) (hb : σ b v = v)
           show σ (a * b) v = v
-          rw [map_mul, LinearEquiv.mul_apply, hb, ha]
+          rw [map_mul, mul_apply_eq_comp, hb, ha]
         one_mem' := by
           show σ (1 : A5 × A5) v = v
           simp

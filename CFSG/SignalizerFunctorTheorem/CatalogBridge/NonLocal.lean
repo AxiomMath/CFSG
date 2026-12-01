@@ -57,11 +57,11 @@ theorem exists_abelian_normalized {X : Type*} [Group X] {T : Subgroup X} (hT : T
     ∃ A : Subgroup X, A ≠ ⊥ ∧ (∀ x ∈ A, ∀ y ∈ A, x * y = y * x) ∧
       ∀ g ∈ Subgroup.normalizer (T : Set X), ∀ x ∈ A, g * x * g⁻¹ ∈ A := by
   classical
-  have hex : ∃ n, derivedSeries T n = ⊥ := hs.solvable
-  have hm : derivedSeries T (Nat.find hex) = ⊥ := Nat.find_spec hex
+  have hex : ∃ n, Subgroup.derivedSeries T n = ⊥ := hs.solvable
+  have hm : Subgroup.derivedSeries T (Nat.find hex) = ⊥ := Nat.find_spec hex
   have hm0 : Nat.find hex ≠ 0 := by
     intro h
-    rw [h, derivedSeries_zero] at hm
+    rw [h, Subgroup.derivedSeries_zero] at hm
     apply hT
     ext x
     simp only [Subgroup.mem_bot]
@@ -73,23 +73,23 @@ theorem exists_abelian_normalized {X : Type*} [Group X] {T : Subgroup X} (hT : T
     · rintro rfl
       exact T.one_mem
   obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero hm0
-  have hkne : derivedSeries T k ≠ ⊥ := Nat.find_min hex (by omega)
-  have hk1 : derivedSeries T (k + 1) = ⊥ := by
+  have hkne : Subgroup.derivedSeries T k ≠ ⊥ := Nat.find_min hex (by omega)
+  have hk1 : Subgroup.derivedSeries T (k + 1) = ⊥ := by
     rw [hk] at hm
     exact hm
-  refine ⟨(derivedSeries T k).map T.subtype, ?_, ?_, ?_⟩
+  refine ⟨(Subgroup.derivedSeries T k).map T.subtype, ?_, ?_, ?_⟩
   · intro hbot
     exact hkne ((Subgroup.map_eq_bot_iff_of_injective _ T.subtype_injective).mp hbot)
   · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-    have hc : ⁅a, b⁆ ∈ derivedSeries T (k + 1) := by
-      rw [derivedSeries_succ]
+    have hc : ⁅a, b⁆ ∈ Subgroup.derivedSeries T (k + 1) := by
+      rw [Subgroup.derivedSeries_succ]
       exact Subgroup.commutator_mem_commutator ha hb
     rw [hk1, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
     exact congrArg Subtype.val hc
   · intro g hg x hx
     obtain ⟨a, ha, rfl⟩ := hx
     refine ⟨(T.normalizerMonoidHom ⟨g, hg⟩ : MulAut T) a, ?_, ?_⟩
-    · have := map_derivedSeries_le_derivedSeries
+    · have := Subgroup.map_derivedSeries_le_derivedSeries
         ((T.normalizerMonoidHom ⟨g, hg⟩ : MulAut T).toMonoidHom) k
         (Subgroup.mem_map_of_mem _ ha)
       exact this

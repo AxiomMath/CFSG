@@ -349,11 +349,12 @@ theorem rank3II_4_40 (h : Ctx434Core G A M Q) :
   set Cstar := Subgroup.centralizer ({π a} : Set (G ⧸ C)) with hCstar
   have hRCstar : R.map π ≤ Cstar := by
     rintro _ ⟨r, hr, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp hr.2]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact Commute.map (Subgroup.mem_centralizer_singleton_iff.mp hr.2) π
   have hACstar : A.map π ≤ Cstar := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hAc a ha x hx]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact Commute.map (show Commute x a from hAc x hx a ha) π
   refine ⟨a, ha, haC, ⟨R.map π, ⟨hRCstar, ?_, ?_⟩, hRstar⟩, ?_, fun h3 P =>
     Item434.zpowers_eq_omegaOneCenterThree h ha ha1 h3 P⟩
   ·

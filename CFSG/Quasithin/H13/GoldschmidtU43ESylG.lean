@@ -36,8 +36,8 @@ theorem card_sylow_three_of_card {H : Type} [Group H] [Finite H] (hH : Nat.card 
     (P : Sylow 3 H) : Nat.card P = 9 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   rw [Sylow.card_eq_multiplicity, hH, Nat.factorization_def _ Nat.prime_three,
-    show (5760 : ℕ) = 3 ^ 2 * 640 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    show (5760 : ℕ) = 3 ^ 2 * 640 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
   norm_num
 
 namespace JWSetup

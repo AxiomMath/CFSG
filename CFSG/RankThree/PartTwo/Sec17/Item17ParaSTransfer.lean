@@ -316,7 +316,7 @@ theorem exists_conj_eq_inv_of_weaklyClosed (hsimple : IsSimpleGroup G)
         (Subgroup.mem_zpowers x))
     rw [heq]
     exact T'.not_dvd_index
-  let ϕ : ↥T →* Abelianization ↥T := Abelianization.of
+  let ϕ : ↥T →* Group.Abelianization ↥T := Group.Abelianization.of
   have key : ∀ (k : ℕ) (g₀ : G), g₀⁻¹ * c ^ k * g₀ ∈ T → g₀⁻¹ * c ^ k * g₀ = c ^ k := by
     intro k g₀ hk
     by_cases hck : c ^ k = 1
@@ -359,7 +359,7 @@ theorem exists_conj_eq_inv_of_weaklyClosed (hsimple : IsSimpleGroup G)
     · exact MonoidHom.mem_ker.mp (htop ▸ Subgroup.mem_top c)
   rw [hV] at hV1
   have hmem : (⟨c ^ T.index, MonoidHom.transfer_eq_pow_aux c key⟩ : ↥T) ∈ commutator ↥T := by
-    rw [← Abelianization.ker_of]
+    rw [← Group.Abelianization.ker_of]
     exact hV1
   have hcomm' : commutator ↥T ≤ L.subgroupOf T := by
     rw [commutator_def, Subgroup.commutator_le]

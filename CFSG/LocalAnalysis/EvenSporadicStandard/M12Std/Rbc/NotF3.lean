@@ -66,7 +66,7 @@ theorem mulAut_eq_one_of_forall_inv_mul_mem_center {Y : Type*} [Group Y] (hY : G
               rw [map_mul, mul_inv_rev]; group
           _ = (x⁻¹ * α x) * y⁻¹ * α y := by rw [hz]
           _ = (x⁻¹ * α x) * (y⁻¹ * α y) := by group }
-  have hker : commutator Y ≤ c.ker := Abelianization.commutator_subset_ker c
+  have hker : commutator Y ≤ c.ker := Group.Abelianization.commutator_le_ker c
   rw [Group.isPerfect_def.1 hY] at hker
   ext x
   have hx : c x = 1 := MonoidHom.mem_ker.1 (hker (Subgroup.mem_top x))

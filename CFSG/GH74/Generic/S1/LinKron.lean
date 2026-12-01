@@ -47,7 +47,7 @@ theorem kron1_skewK (X : Matrix (Fin 2) (Fin 2) F) (hX : X.det = 1) :
   rw [Matrix.det_fin_two] at hX
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [kron1, skewK, Matrix.mul_apply, Fin.sum_univ_four, Matrix.transpose_apply] <;>
+    simp [kron1, skewK, Matrix.mul_apply, Fin.sum_univ_four] <;>
     first | ring1 | linear_combination hX | linear_combination (-1 : F) * hX
 
 theorem kron1_hypK (X : Matrix (Fin 2) (Fin 2) F) (hX : X.det = 1) :
@@ -55,7 +55,7 @@ theorem kron1_hypK (X : Matrix (Fin 2) (Fin 2) F) (hX : X.det = 1) :
   rw [Matrix.det_fin_two] at hX
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [kron1, hypK, Matrix.mul_apply, Fin.sum_univ_four, Matrix.transpose_apply] <;>
+    simp [kron1, hypK, Matrix.mul_apply, Fin.sum_univ_four] <;>
     first | ring1 | linear_combination hX | linear_combination (-1 : F) * hX
 
 theorem kron1_compK (X : Matrix (Fin 2) (Fin 2) F) (c : F) :

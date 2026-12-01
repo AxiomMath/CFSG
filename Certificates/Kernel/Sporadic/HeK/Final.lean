@@ -275,7 +275,7 @@ theorem card_le : Nat.card (Subgroup.closure (Set.range fun l : Fin 16 => permOf
   have hcard : Nat.card TauCeti.Sporadic.hePresentation.Group ≤ 4030387200 :=
     Certificates.certificate9118.2
   have hP : TauCeti.Sporadic.hePresentation.generatorCount = 2 := by
-    simp [TauCeti.GroupPresentation.generatorCount, TauCeti.Sporadic.hePresentation_generatorNames]
+    simp [TauCeti.Sporadic.hePresentation_generatorCount]
   set K := Subgroup.closure ({permF 8330 (r32 AL), permF 8330 (r32 BE)} :
     Set (Equiv.Perm (Fin 8330)))
   have iB := permF_inv permBE (fun x hx => (CFSG.KD.HeTab.inv_facts hx).1)

@@ -29,7 +29,7 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-theorem exists_ggQ2LDatum_of_markTorW [Fact (Nat.Prime 3)] {G : Type} [Group G] [Finite G]
+theorem exists_ggQ2LDatum_of_markTorW {G : Type} [Group G] [Finite G]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} (hcfg : GGConfig 3 B Bs x L D J)
     {X : Subgroup G} {u : G} (hu1 : u ≠ 1)
     (hBX : Bs ⊓ Subgroup.centralizer (X : Set G) = Subgroup.zpowers u)
@@ -134,7 +134,7 @@ theorem GGQ2TwA3TwoLabel.inLambda2 {lab : LargeEvenLabel} (h : GGQ2TwA3TwoLabel 
   rcases h with rfl | rfl | rfl | rfl | rfl <;> simp [LargeEvenInLambda2]
 
 theorem exists_ggQ2LDatum_of_twA3Label
-    [Fact (Nat.Prime 3)] (hRig : GGLabelRigidInput) {G : Type} [Group G] [Finite G]
+    (hRig : GGLabelRigidInput) {G : Type} [Group G] [Finite G]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} (hcfg : GGConfig 3 B Bs x L D J)
     {X : Subgroup G} {u : G} (hu1 : u ≠ 1)
     (hBX : Bs ⊓ Subgroup.centralizer (X : Set G) = Subgroup.zpowers u)
@@ -171,7 +171,7 @@ theorem exists_ggQ2LDatum_of_twA3Label
       ⟨Equiv.refl _, rfl⟩
 
 theorem exists_ggQ2LDatum_of_twA3Row
-    [Fact (Nat.Prime 3)] (hRig : GGLabelRigidInput) {G : Type} [Group G] [Finite G]
+    (hRig : GGLabelRigidInput) {G : Type} [Group G] [Finite G]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} (hcfg : GGConfig 3 B Bs x L D J)
     {X : Subgroup G} {u : G} (hu1 : u ≠ 1)
     (hBX : Bs ⊓ Subgroup.centralizer (X : Set G) = Subgroup.zpowers u)
@@ -184,7 +184,7 @@ theorem exists_ggQ2LDatum_of_twA3Row
     hhasX hr
 
 theorem ggQ2_nbrDatum_twA3_of_tpLine
-    [Fact (Nat.Prime 3)] (hRig : GGLabelRigidInput) (hLB : GGLBalanceInput)
+    (hRig : GGLabelRigidInput) (hLB : GGLBalanceInput)
     (hP : GGStdSubPrimeInput) (hTP : GGNbrTablePNbrInputI1On GGRegimeLine) {G : Type} [Group G]
     [Finite G] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
     (hS : GGQTwoSetting 3 B Bs x L D J) (hI1 : GGQTwoI1 Bs D J) {y : G} {K : Subgroup G}
@@ -233,7 +233,7 @@ theorem ggQ2_nbrDatum_twA3_of_tpLine
       ∃ labL : LargeEvenLabel, GGQ2TwA3TwoLabel labL ∧ GGHasLabel labL (↥L ⧸ Subgroup.center ↥L)
 
 theorem ggQ2_LDatum_twA3_of_tablePAtL
-    [Fact (Nat.Prime 3)] (hRig : GGLabelRigidInput) (hPL : GGQ2TablePAtLTwA3) {G : Type}
+    (hRig : GGLabelRigidInput) (hPL : GGQ2TablePAtLTwA3) {G : Type}
     [Group G] [Finite G] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
     (hS : GGQTwoSetting 3 B Bs x L D J) (hI1 : GGQTwoI1 Bs D J) {y : G} {K : Subgroup G}
     (hnb : GGNbr 3 B x D J y K) (hcard : Nat.card Bs = 3 ^ 5) {labJ : LargeEvenLabel}

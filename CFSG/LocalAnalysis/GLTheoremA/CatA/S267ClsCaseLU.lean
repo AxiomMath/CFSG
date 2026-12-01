@@ -24,7 +24,7 @@ theorem glRep_preserves_weightFamily (a : ↥Aε) :
     (fun c v => map_smul (glRep Aε a) c v)
     (fun a' v => by
       show glRep Aε a (glRep Aε a' v) = glRep Aε a' (glRep Aε a v)
-      rw [← Module.End.mul_apply, ← map_mul, mul_comm, map_mul, Module.End.mul_apply]) i hv
+      rw [← mul_apply_eq_comp, ← map_mul, mul_comm, map_mul, mul_apply_eq_comp]) i hv
 
 theorem preserves_wtU_wtW (hp : p.Prime) (hA : ∀ a : ↥Aε, a ^ p = 1) (hpK : (p : K) ≠ 0)
     (I : Finset (Hyperplane ↥Aε p)) (f : (ι → K) →+ (ι → K))
@@ -150,9 +150,9 @@ theorem glaPLayer_ne_bot_of_subBlock (hp : p.Prime) (hA : ∀ a : ↥Aε, a ^ p 
     rw [Subgroup.mem_centralizer_singleton_iff]
     apply glEquiv.injective
     refine linearEquiv_ext_of_isCompl hU'W' (fun u hu => ?_) fun w hw => ?_
-    · rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hxfix u (hU'₂ u hu),
+    · rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hxfix u (hU'₂ u hu),
         hxfix _ (hU'₂ _ (hgU u hu))]
-    · rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hgW w hw,
+    · rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hgW w hw,
         hgW _ (hxW' w hw)]
   have hJ'C : J' ≤ C := by
     refine le_inf ?_ ((blkI_le_blkSub β U' W').trans hcent)
@@ -165,7 +165,7 @@ theorem glaPLayer_ne_bot_of_subBlock (hp : p.Prime) (hA : ∀ a : ↥Aε, a ^ p 
       intro v
       have hgx2 : g * (x : GL ι K) = x * g := Subgroup.mem_centralizer_singleton_iff.mp hgx
       simp only [glRep_apply_eq_glEquiv, LinearEquiv.coe_coe]
-      rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← map_mul, ← map_mul, hgx2]
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, hgx2]
     obtain ⟨hg₂U, hg₂W⟩ := preserves_of_comm_supported (glRep Aε) hp hA hpK hx hx' _ hgx'
     refine conj_mem_blkI hgβ (fun u hu => ?_) (fun w hw => ?_) hf
     · exact (mem_wtU_insert hp hA hpK hH₂ _).mpr ⟨hgU u (hU'U u hu), hg₂U u (hU'₂ u hu)⟩

@@ -154,7 +154,7 @@ theorem centralizer_ker_eq_ker_of_e16_alt5 (hπ : Function.Surjective π)
   have hmapnormal : ((centralizer (π.ker : Set B)).map π).Normal :=
     (Subgroup.normal_centralizer (H := π.ker)).map π hπ
   rcases @IsSimpleGroup.eq_bot_or_eq_top_of_normal (alternatingGroup (Fin 5)) _
-      (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge) ((centralizer (π.ker : Set B)).map π)
+      (alternatingGroup.isSimpleGroup (by simp)) ((centralizer (π.ker : Set B)).map π)
       hmapnormal with hbot | htop
   · have hle : centralizer (π.ker : Set B) ≤ π.ker := by
       intro c hc
@@ -289,6 +289,7 @@ theorem nonempty_mulEquiv_sylSL3_4_of_e16_alt5 (hπ : Function.Surjective π)
     have hg1' : (g : B) ≠ 1 := fun hh => hg1 (Subtype.ext hh)
     have hmemC : h ∈ centralizer ({(g : B)} : Set B) := by
       rw [Subgroup.mem_centralizer_singleton_iff]
+      change h * (g : B) = (g : B) * h
       have hh := congrArg (fun z => z * h) hg'
       simpa [mul_assoc] using hh
     have h3dvd : orderOf h ∣ 64 := by

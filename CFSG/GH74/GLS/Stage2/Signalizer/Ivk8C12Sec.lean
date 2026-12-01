@@ -13,12 +13,12 @@ open Subgroup CFSG CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.Stage2.Signalizer.Odd87
     ↥(centralizer ({y} : Set Y)) ≃* ↥(centralizer ({e y} : Set Z)) where
   toFun x := ⟨e x, by
     have h := Subgroup.mem_centralizer_singleton_iff.1 x.2
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, h]⟩
-  invFun x := ⟨e.symm x, by
+    exact Subgroup.mem_centralizer_singleton_iff.2 (h.map e)⟩
+  invFun x := ⟨e.symm (x : Z), by
     have h := Subgroup.mem_centralizer_singleton_iff.1 x.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, h]⟩
+    have h' : Commute (e.symm (x : Z)) (e.symm (e y)) := h.map e.symm
+    rw [MulEquiv.symm_apply_apply] at h'
+    exact Subgroup.mem_centralizer_singleton_iff.2 h'⟩
   left_inv x := Subtype.ext (by simp)
   right_inv x := Subtype.ext (by simp)
   map_mul' x y := Subtype.ext (by simp)

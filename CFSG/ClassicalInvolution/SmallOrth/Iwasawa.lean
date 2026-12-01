@@ -52,15 +52,15 @@ theorem mem_rootT {p : singularLines Q} {y : elementaryGroup Q} :
 
 theorem rep_smul_eq (g : elementaryGroup Q) (p : singularLines Q) :
     ∃ c : K, c ≠ 0 ∧ (g • p).1.rep = c • (g : V ≃ₗ[K] V) p.1.rep := by
-  have hp : p.1 = Projectivization.mk K p.1.rep p.1.rep_nonzero :=
+  have hp : p.1 = Projectivization.mk K p.1.rep p.1.rep_ne_zero :=
     (Projectivization.mk_rep p.1).symm
   have hne : (g : V ≃ₗ[K] V) p.1.rep ≠ 0 := fun h =>
-    p.1.rep_nonzero ((g : V ≃ₗ[K] V).map_eq_zero_iff.mp h)
+    p.1.rep_ne_zero ((g : V ≃ₗ[K] V).map_eq_zero_iff.mp h)
   have hgp : (g • p).1 = Projectivization.mk K ((g : V ≃ₗ[K] V) p.1.rep) hne := by
     have h1 : (g • p).1 = g • p.1 := rfl
     rw [h1]
     conv_lhs => rw [hp]
-    exact smul_projectivization_mk g p.1.rep_nonzero
+    exact smul_projectivization_mk g p.1.rep_ne_zero
   obtain ⟨a, ha⟩ := Projectivization.exists_smul_eq_mk_rep K ((g : V ≃ₗ[K] V) p.1.rep) hne
   refine ⟨a, a.ne_zero, ?_⟩
   rw [hgp]

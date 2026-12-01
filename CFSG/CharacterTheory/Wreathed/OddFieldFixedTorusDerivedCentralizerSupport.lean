@@ -89,8 +89,8 @@ theorem mem_torus_coord_iff (g : Matrix.SpecialLinearGroup (Fin 2) L) :
     simp only [SL_coe_mul, J₀_coe] at hm
     have h00 := congrFun (congrFun hm 0) 0
     have h01 := congrFun (congrFun hm 0) 1
-    simp only [mul_apply, Fin.sum_univ_two, of_apply, cons_val', cons_val_zero, cons_val_one,
-      empty_val', cons_val_fin_one] at h00 h01
+    simp only [Matrix.mul_apply, Fin.sum_univ_two, of_apply, cons_val', cons_val_zero,
+      cons_val_one, empty_val', cons_val_fin_one] at h00 h01
     constructor
     · linear_combination h01
     · linear_combination h00
@@ -99,8 +99,9 @@ theorem mem_torus_coord_iff (g : Matrix.SpecialLinearGroup (Fin 2) L) :
     rw [SL_coe_mul, SL_coe_mul, J₀_coe]
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp only [mul_apply, Fin.sum_univ_two, of_apply, cons_val', cons_val_zero, cons_val_one,
-        empty_val', cons_val_fin_one, Fin.zero_eta, Fin.mk_one, Fin.isValue, h1, h2] <;> ring
+      simp only [Matrix.mul_apply, Fin.sum_univ_two, of_apply, cons_val', cons_val_zero,
+        cons_val_one, empty_val', cons_val_fin_one, Fin.zero_eta, Fin.mk_one, Fin.isValue, h1,
+        h2] <;> ring
 
 theorem torus_sq_add_sq {g : Matrix.SpecialLinearGroup (Fin 2) L} (hg : g ∈ torus L) :
     (g : Matrix (Fin 2) (Fin 2) L) 0 0 ^ 2 + (g : Matrix (Fin 2) (Fin 2) L) 1 0 ^ 2 = 1 := by
@@ -136,7 +137,7 @@ theorem torus_mul_00 {g h : Matrix.SpecialLinearGroup (Fin 2) L} (hg : g ∈ tor
       (g : Matrix (Fin 2) (Fin 2) L) 0 0 * (h : Matrix (Fin 2) (Fin 2) L) 0 0 -
         (g : Matrix (Fin 2) (Fin 2) L) 1 0 * (h : Matrix (Fin 2) (Fin 2) L) 1 0 := by
   obtain ⟨-, h2⟩ := (mem_torus_coord_iff g).mp hg
-  rw [SL_coe_mul, mul_apply, Fin.sum_univ_two, h2]
+  rw [SL_coe_mul, Matrix.mul_apply, Fin.sum_univ_two, h2]
   ring
 
 theorem torus_mul_10 {g h : Matrix.SpecialLinearGroup (Fin 2) L} (hg : g ∈ torus L) :
@@ -144,7 +145,7 @@ theorem torus_mul_10 {g h : Matrix.SpecialLinearGroup (Fin 2) L} (hg : g ∈ tor
       (g : Matrix (Fin 2) (Fin 2) L) 1 0 * (h : Matrix (Fin 2) (Fin 2) L) 0 0 +
         (g : Matrix (Fin 2) (Fin 2) L) 0 0 * (h : Matrix (Fin 2) (Fin 2) L) 1 0 := by
   obtain ⟨h1, -⟩ := (mem_torus_coord_iff g).mp hg
-  rw [SL_coe_mul, mul_apply, Fin.sum_univ_two, h1]
+  rw [SL_coe_mul, Matrix.mul_apply, Fin.sum_univ_two, h1]
 
 theorem torus_ext {g h : Matrix.SpecialLinearGroup (Fin 2) L} (hg : g ∈ torus L)
     (hh : h ∈ torus L)
@@ -454,7 +455,7 @@ theorem fieldAction_J₀ (σ : F ≃+* F) : fieldAction F σ (J₀ F) = J₀ F :
 
 theorem fieldAction_mem_torus (σ : F ≃+* F) {g : Matrix.SpecialLinearGroup (Fin 2) F}
     (hg : g ∈ torus F) : fieldAction F σ g ∈ torus F := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at hg ⊢
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hg ⊢
   rw [← fieldAction_J₀ σ, ← map_mul, hg, map_mul]
 
 section OddTorus
@@ -528,7 +529,7 @@ theorem fixedIncl_mem_torus_iff (σ : F ≃+* F)
     (g : Matrix.SpecialLinearGroup (Fin 2) (fixedField σ)) :
     fixedIncl σ g ∈ torus F ↔ g ∈ torus (fixedField σ) := by
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
-    ← fixedIncl_J₀ σ, ← map_mul, ← map_mul]
+    commute_iff_eq, commute_iff_eq, ← fixedIncl_J₀ σ, ← map_mul, ← map_mul]
   exact (fixedIncl_injective σ).eq_iff
 
 theorem fieldAction_fixedIncl (σ : F ≃+* F)
@@ -855,8 +856,9 @@ theorem padicValInt_pow_sub_eps {x : ℤ} {e : ℕ} (ε : ℤ) (hε : ε = 1 ∨
 
 theorem padicValNat_two_pow_mul_odd {k h : ℕ} (hh : Odd h) : padicValNat 2 (2 ^ k * h) = k := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [padicValNat.mul (pow_ne_zero _ two_ne_zero) hh.pos.ne', padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd
+  rw [Nat.padicValNat_def, Nat.multiplicity_mul (pow_ne_zero _ two_ne_zero) hh.pos.ne',
+    Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd
       (fun h2 => (Nat.not_even_iff_odd.mpr hh) (even_iff_two_dvd.mpr h2)), add_zero]
 
 theorem sq_lt_of_three_le {r : ℤ} {e : ℕ} {m : ℤ} (ε : ℤ) (hε : ε = 1 ∨ ε = -1) (hr : 3 ≤ r)
@@ -900,7 +902,8 @@ theorem card_oddTorus {L : Type*} [Field L] [Finite L] (h2 : (2 : L) ≠ 0) :
   rw [← torus_card h2]
   have hN0 : Nat.card (torus L) ≠ 0 := Nat.card_pos.ne'
   obtain ⟨k, h, hh, hkh⟩ := Nat.exists_eq_two_pow_mul_odd hN0
-  rw [card_odd_orderOf k h hkh hh, padicValInt.of_nat, hkh, padicValNat_two_pow_mul_odd hh]
+  rw [card_odd_orderOf k h hkh hh, padicValInt.of_nat, hkh, ← Nat.padicValNat_def,
+    padicValNat_two_pow_mul_odd hh]
   push_cast
   rw [Int.mul_ediv_cancel_left _ (by positivity)]
 

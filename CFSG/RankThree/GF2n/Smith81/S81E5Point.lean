@@ -101,7 +101,7 @@ theorem point_E5 [CharP K 2] (h34 : Stroth34Statement) (hGen : StrothGenByBState
           exact mem_conjSub.2 ⟨u₀, Subgroup.subset_closure hu₀, rfl⟩
         obtain ⟨s, hs, hsu⟩ := Subgroup.mem_map.1 hu
         have h1 := hfix s (Subgroup.mem_subgroupOf.1 hs)
-        rw [hsu, LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h1
+        rw [hsu, mul_apply_eq_comp, mul_apply_eq_comp] at h1
         have h2 := congrArg g.symm h1
         rw [LinearEquiv.symm_apply_apply, ← LinearEquiv.coe_inv] at h2
         exact h2
@@ -114,7 +114,7 @@ theorem point_E5 [CharP K 2] (h34 : Stroth34Statement) (hGen : StrothGenByBState
         exact Subgroup.mem_map.2 ⟨s, Subgroup.mem_subgroupOf.2 hs, rfl⟩
       obtain ⟨u₀, hu₀, hu⟩ := mem_conjSub.1 hu
       obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hw
-      rw [← hu, map_smul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.coe_inv,
+      rw [← hu, map_smul, mul_apply_eq_comp, mul_apply_eq_comp, LinearEquiv.coe_inv,
         LinearEquiv.symm_apply_apply, rootRad7_apply_w0 hu₀]
   let T : Lgen M (LB M Q B) →* (M₀.E ≃ₗ[K] M₀.E) :=
     { toFun := fun s => ψ.trans ((φ s).trans ψ.symm)
@@ -123,7 +123,7 @@ theorem point_E5 [CharP K 2] (h34 : Stroth34Statement) (hGen : StrothGenByBState
         simp
       map_mul' := fun s t => by
         ext v
-        simp [LinearEquiv.mul_apply] }
+        simp [mul_apply_eq_comp] }
   have hT : ∀ s v, ψ (T s v) = φ s (ψ v) := fun s v => by
     simp [T]
   have hTe : ∀ (s : Lgen M (LB M Q B)) (x : G), x ∈ Q →

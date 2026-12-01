@@ -211,14 +211,17 @@ theorem centGen_eq_top_of_j4Facts {G : Type*} [Group G] [Finite G] [IsSimpleGrou
     · rw [conj_eq_of_mul_eq l4z]
       exact pow_mem (Subgroup.mem_zpowers z) _
 
+instance threeNineSporGenHeis3J4_finiteCarrierJ4 : Finite (NativeSporadic.Carrier .J4) :=
+  inferInstanceAs (Finite NativeSporadic.J4)
+
+instance threeNineSporGenHeis3J4_isSimpleGroupCarrierJ4 :
+    IsSimpleGroup (NativeSporadic.Carrier .J4) := CFSG.Sporadic.J4.isSimpleGroup_J4
+
 theorem centGen_J4_three_of_check
     (hC : seedCertCheck (ops2 112) NativeSporadic.J4Seed1 NativeSporadic.J4Seed2 j4Cert = true)
-    [Finite (NativeSporadic.Carrier .J4)] [IsSimpleGroup (NativeSporadic.Carrier .J4)]
     (hcard : ¬ 3 ^ 4 ∣ Nat.card (NativeSporadic.Carrier .J4))
     (A : Subgroup (NativeSporadic.Carrier .J4))
     (hA : IsElemAbelian 3 A) (hAc : Nat.card A = 9) : centGen A = ⊤ := by
-  have : Finite NativeSporadic.J4 := ‹Finite (NativeSporadic.Carrier .J4)›
-  have : IsSimpleGroup NativeSporadic.J4 := ‹IsSimpleGroup (NativeSporadic.Carrier .J4)›
   unfold seedCertCheck at hC
   simp only [Bool.and_eq_true] at hC
   obtain ⟨⟨hM, hAeq⟩, hBeq⟩ := hC
@@ -429,10 +432,6 @@ theorem sporadicCentGen_J4_three_of_check
       true) :
     SporadicCentGen 3 .J4 := by
   intro L _ _ ⟨e⟩ A hA hAc
-  have hf := CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.carrierFacts_of_ne_M .J4
-    (by decide)
-  have : Finite (NativeSporadic.Carrier .J4) := hf.1
-  have : IsSimpleGroup (NativeSporadic.Carrier .J4) := hf.2.1
   obtain ⟨f⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .J4
   let ψ : L ≃* NativeSporadic.Carrier .J4 := e.trans f.symm
   have hcard : ¬ 3 ^ 4 ∣ Nat.card (NativeSporadic.Carrier .J4) := by

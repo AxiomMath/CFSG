@@ -110,7 +110,7 @@ theorem code_eq_pcode (u : P10) : code u = pcode u := rfl
 theorem code_conjC (r u : P10) : conjC (code r) (code u) = code (r * u * (r * r)) := by
   rw [conjC, code_mul, code_mul, code_mul]
 
-theorem code_cubeC (u : P10) : cubeC (code u) = code (u ^ 3) := by
+theorem code_cubeC (u : P10) : cubeC (code u) = code (u ^ 3 : P10) := by
   rw [cubeC, show u ^ 3 = u * u * u by rw [pow_succ, pow_two], code_mul, code_mul]
 
 theorem commC_iff (u v : P10) : commC (code u) (code v) = true ↔ u * v = v * u := by

@@ -45,7 +45,7 @@ public theorem quotient_conjugation_sub_one_sq_eq_zero_and_ne_zero
       (ρ (QuotientGroup.mk' (Subgroup.centralizer (H : Set Q)) x) :
         Additive H →ₗ[ZMod p] Additive H)
     change ((Additive.toMul ((A - 1) ((A - 1) h)) : H) : Q) = 1
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
     simp only [toMul_sub, div_eq_mul_inv, Subgroup.coe_mul, Subgroup.coe_inv]
     have hAeval (v : Additive H) :
         ((Additive.toMul (A v) : H) : Q) =
@@ -79,7 +79,7 @@ public theorem quotient_conjugation_sub_one_sq_eq_zero_and_ne_zero
       (ρ (QuotientGroup.mk' (Subgroup.centralizer (H : Set Q)) x) :
         Additive H →ₗ[ZMod p] Additive H)
     have hAone : A = 1 := sub_eq_zero.mp hzero
-    have hfix : A v = v := by rw [hAone, Module.End.one_apply]
+    have hfix : A v = v := by rw [hAone, one_apply_eq_self]
     have hrep := congrArg Subtype.val (heval x v)
     have hrepA : ((Additive.toMul (A v) : H) : Q) = x * h * x⁻¹ := by
       simpa [A, v, MulAut.conjNormal_apply] using hrep

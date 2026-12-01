@@ -105,14 +105,14 @@ theorem map_eq_of_mul_self {σ : E ≃ₗ[ZMod 2] E} (hσ : σ * σ = 1) {S : Su
   refine le_antisymm (Submodule.map_le_iff_le_comap.2 fun w hw => h w hw) fun w hw => ?_
   refine ⟨σ w, h w hw, ?_⟩
   change σ (σ w) = w
-  rw [← LinearEquiv.mul_apply, hσ]
+  rw [← mul_apply_eq_comp, hσ]
   rfl
 
 @[expose] def levi : Subgroup (E ≃ₗ[ZMod 2] E) where
   carrier := {σ | σ F.e₀ = F.e₀ ∧ σ F.u = F.u ∧ F.E'.map (σ : E →ₗ[ZMod 2] E) = F.E'}
   mul_mem' := by
     rintro σ τ ⟨h1, h2, h3⟩ ⟨h1', h2', h3'⟩
-    refine ⟨by rw [LinearEquiv.mul_apply, h1', h1], by rw [LinearEquiv.mul_apply, h2', h2], ?_⟩
+    refine ⟨by rw [mul_apply_eq_comp, h1', h1], by rw [mul_apply_eq_comp, h2', h2], ?_⟩
     rw [LinearEquiv.coe_toLinearMap_mul, Module.End.mul_eq_comp, Submodule.map_comp, h3', h3]
   one_mem' := ⟨rfl, rfl, Submodule.map_id _⟩
   inv_mem' := by
@@ -227,7 +227,7 @@ theorem inv_mul_transvection_mul {σ : E ≃ₗ[ZMod 2] E} (hσ : σ ∈ F.levi)
     (hk : F.ψ k = 0) (hk' : F.ψ k' = 0) (hσk : σ k = k') :
     σ⁻¹ * LinearEquiv.transvection hk' * σ = LinearEquiv.transvection hk := by
   ext w
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, transvection_apply, transvection_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, transvection_apply, transvection_apply,
     F.levi_comp_ψ hσ, ← hσk]
   change σ.symm (σ w + F.ψ w • σ k) = _
   rw [← map_smul, ← map_add, LinearEquiv.symm_apply_apply]
@@ -242,12 +242,12 @@ theorem exists_decomp [FiniteDimensional (ZMod 2) E] {σ : E ≃ₗ[ZMod 2] E} (
   have hk : F.ψ k = 0 := hkE.1
   set σ₁ := LinearEquiv.transvection hk * σ with hσ₁
   have hσ₁e₀ : σ₁ F.e₀ = F.e₀ := by
-    rw [hσ₁, LinearEquiv.mul_apply, h₀, transvection_apply, F.ψ_e₀, zero_smul, add_zero]
+    rw [hσ₁, mul_apply_eq_comp, h₀, transvection_apply, F.ψ_e₀, zero_smul, add_zero]
   have hσ₁ψ : ∀ w, F.ψ (σ₁ w) = F.ψ w := fun w => by
-    rw [hσ₁, LinearEquiv.mul_apply, transvection_apply, map_add, map_smul, hk, smul_zero,
+    rw [hσ₁, mul_apply_eq_comp, transvection_apply, map_add, map_smul, hk, smul_zero,
       add_zero, hψ]
   have hσ₁u : σ₁ F.u = F.π₀ (σ F.u) • F.e₀ + F.u := by
-    rw [hσ₁, LinearEquiv.mul_apply, transvection_apply, hψ, F.ψ_u, one_smul]
+    rw [hσ₁, mul_apply_eq_comp, transvection_apply, hψ, F.ψ_u, one_smul]
     conv_lhs => rw [F.decomp (σ F.u)]
     rw [hψ, F.ψ_u, one_smul, ← hkdef]
     calc F.π₀ (σ F.u) • F.e₀ + F.u + k + k = F.π₀ (σ F.u) • F.e₀ + F.u + (k + k) := by abel
@@ -260,17 +260,17 @@ theorem exists_decomp [FiniteDimensional (ZMod 2) E] {σ : E ≃ₗ[ZMod 2] E} (
     exact two_add_self _
   set σ₂ := LinearEquiv.transvection hχ * σ₁ with hσ₂
   have hσ₂π₀ : ∀ w, F.π₀ (σ₂ w) = F.π₀ w := fun w => by
-    rw [hσ₂, LinearEquiv.mul_apply, transvection_apply, map_add, map_smul, F.π₀_e₀, smul_eq_mul,
+    rw [hσ₂, mul_apply_eq_comp, transvection_apply, map_add, map_smul, F.π₀_e₀, smul_eq_mul,
       mul_one, hχdef, LinearMap.add_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
       LinearEquiv.symm_apply_apply, ← add_assoc, two_add_self, zero_add]
   have hσ₂ψ : ∀ w, F.ψ (σ₂ w) = F.ψ w := fun w => by
-    rw [hσ₂, LinearEquiv.mul_apply, transvection_apply, map_add, map_smul, F.ψ_e₀, smul_zero,
+    rw [hσ₂, mul_apply_eq_comp, transvection_apply, map_add, map_smul, F.ψ_e₀, smul_zero,
       add_zero, hσ₁ψ]
   have hσ₂e₀ : σ₂ F.e₀ = F.e₀ := by
-    rw [hσ₂, LinearEquiv.mul_apply, hσ₁e₀, transvection_apply, hχ, zero_smul, add_zero]
+    rw [hσ₂, mul_apply_eq_comp, hσ₁e₀, transvection_apply, hχ, zero_smul, add_zero]
   have hσ₂u : σ₂ F.u = F.u := by
     refine F.ext_of_coord (by rw [hσ₂π₀]) (by rw [hσ₂ψ]) ?_
-    rw [hσ₂, LinearEquiv.mul_apply, transvection_apply, map_add, map_smul, F.proj_e₀, smul_zero,
+    rw [hσ₂, mul_apply_eq_comp, transvection_apply, map_add, map_smul, F.proj_e₀, smul_zero,
       add_zero, hσ₁u, map_add, map_smul, F.proj_e₀, F.proj_u, smul_zero, add_zero]
   have hσ₂E : ∀ w ∈ F.E', σ₂ w ∈ F.E' := fun w hw =>
     ⟨show F.ψ (σ₂ w) = 0 by rw [hσ₂ψ]; exact hw.1,

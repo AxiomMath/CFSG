@@ -374,7 +374,7 @@ theorem ggAutomizer_torusPow_F4
     decide
   · have hrange : (weylTorusAut M p).range =
         Subgroup.closure (weylTorusAut M p '' Set.range (simple .F4)) := by
-      rw [MonoidHom.range_eq_map, ← (coxeterSystem .F4).subgroup_closure_range_simple,
+      rw [MonoidHom.range_eq_map, ← (coxeterSystem .F4).subgroupClosure_range_simple,
         MonoidHom.map_closure]
     refine le_antisymm (fun φ hφ => ?_) ((Subgroup.closure_le _).2 fun φ hφ => hφ.1)
     rw [hrange] at hφ

@@ -156,7 +156,7 @@ theorem false_of_le_rPart (hc : D1IbAltConfig p P M H R Rbar K z) (hB : D1IbAltI
   have hzbL : zb ∈ barM M L := (mem_rPart hRM hc.elt.1).mp (hR hc.elt.1)
   have hEC : E ≤ Subgroup.centralizer ({zb} : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
     rintro _ ⟨r, hr, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     exact congrArg mkM (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp
       (hc.le_centralizer (Subgroup.mem_subgroupOf.mp hr))))
   have hEP : E ≤ PL := fun e he => hc.zbar_fixed_le L e (hEL he) (by
@@ -179,7 +179,7 @@ theorem false_of_le_rPart (hc : D1IbAltConfig p P M H R Rbar K z) (hB : D1IbAltI
       rw [← Subgroup.map_commutator, h1]
     have hWbC : barM M W ≤ Subgroup.centralizer ({zb} : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
       rintro _ ⟨w, hw, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
       exact congrArg mkM (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp
         (hWz (Subgroup.mem_subgroupOf.mp hw))))
     have hWbN : barM M W ≤ Subgroup.normalizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=

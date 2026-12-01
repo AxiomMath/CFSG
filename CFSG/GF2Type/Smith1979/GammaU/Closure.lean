@@ -7,6 +7,7 @@ public import Mathlib.Tactic.Attr.Core
 public import Mathlib.Tactic.Basic
 public import Mathlib.Tactic.SplitIfs
 public import Mathlib.Tactic.ToDual
+public import Std.Data.HashSet.Basic
 
 public section
 

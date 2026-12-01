@@ -81,8 +81,8 @@ theorem ggStdSubTwoTorusElt_symplectic [Finite K] [CharP K 2] {p : ℕ} (hp : p.
     have hb' : b ∈ Subgroup.zpowers a := by
       refine hcent b hb fun c hc => Φ.injective ?_
       have h1 : Φ c ∈ Subgroup.centralizer ({spTorusSt hζ f₀} : Set (StatedSp m K)) := by
-        rw [Subgroup.mem_centralizer_singleton_iff, hf₀, ← map_mul, ← map_mul,
-          Subgroup.mem_centralizer_singleton_iff.mp hc]
+        rw [Subgroup.mem_centralizer_singleton_iff, hf₀]
+        exact (Subgroup.mem_centralizer_singleton_iff.mp hc).map Φ
       have h2 := hg (Φ c) h1
       rw [map_mul, map_mul, hbg]
       exact h2

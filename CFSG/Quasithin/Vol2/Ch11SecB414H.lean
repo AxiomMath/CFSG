@@ -161,7 +161,7 @@ theorem Hyp.exists_card_eq_fix (hyp : Hyp Γ V Z L X F α P) [Fact (IsElem V Z)]
   have ht : ∀ u, (σ γ).toAddMonoidHom ((σ γ).toAddMonoidHom ((σ γ).toAddMonoidHom u)) = u := by
     intro u
     have h := congrArg (fun f => f u) hγ3
-    simpa [map_pow, pow_succ, Module.End.mul_apply] using h
+    simpa [map_pow, pow_succ, mul_apply_eq_comp] using h
   have hL : ∀ l : ↥Γ, (l : G) ∈ L → ∀ u ∈ W.toAddSubgroup, σ l u ∈ W.toAddSubgroup := by
     intro l hl u hu
     obtain ⟨s', hs'⟩ := hyp.exists_sl hl
@@ -187,19 +187,19 @@ theorem Hyp.exists_card_eq_fix (hyp : Hyp Γ V Z L X F α P) [Fact (IsElem V Z)]
         rw [← hγρ]
         exact sub_eq_zero.mp ((AddSubgroup.mem_bot).mp x.2.2)
       show ρ (dT 1 ω) (ρ s x) = ρ s x
-      rw [← Module.End.mul_apply, ← map_mul,
-        show dT 1 ω * s = s * (s⁻¹ * dT 1 ω * s) by group, map_mul, Module.End.mul_apply, h1]
+      rw [← mul_apply_eq_comp, ← map_mul,
+        show dT 1 ω * s = s * (s⁻¹ * dT 1 ω * s) by group, map_mul, mul_apply_eq_comp, h1]
     · refine (AddSubgroup.mem_bot).mpr (sub_eq_zero.mpr ?_)
       show σ γ (ρ s⁻¹ (y : W)) = ρ s⁻¹ (y : W)
-      rw [hγρ, ← Module.End.mul_apply, ← map_mul,
-        show s⁻¹ * dT 1 ω * s * s⁻¹ = s⁻¹ * dT 1 ω by group, map_mul, Module.End.mul_apply, y.2]
+      rw [hγρ, ← mul_apply_eq_comp, ← map_mul,
+        show s⁻¹ * dT 1 ω * s * s⁻¹ = s⁻¹ * dT 1 ω by group, map_mul, mul_apply_eq_comp, y.2]
     · apply Subtype.ext
       show ρ s⁻¹ (ρ s x) = x
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     · apply Subtype.ext
       apply Subtype.ext
       show ρ s (ρ s⁻¹ (y : W)) = (y : W)
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   rw [← e]
   exact hm
 

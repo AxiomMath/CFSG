@@ -928,7 +928,7 @@ public theorem HuppertExtremal.conjugation_decomposition
       ∀ g : G, rightConjugate A g ≤ (P : Subgroup G) →
         HuppertConjugationDecomposition (P : Subgroup G)
           (HuppertExtremal P) A g
-  refine Nat.strong_induction_on (p := motive)
+  refine Nat.strong_induction_on (motive := motive)
     (Nat.card (P : Subgroup G) - Nat.card A) ?_
       A hAP rfl g hg
   intro n ih A hAP hn g hg
@@ -1033,7 +1033,7 @@ public theorem HuppertExtremal.centric_conjugation_decomposition
       ∀ g : G, rightConjugate A g ≤ (P : Subgroup G) →
         HuppertCentricConjugationDecomposition (P : Subgroup G)
           (HuppertExtremal P) A g
-  refine Nat.strong_induction_on (p := motive)
+  refine Nat.strong_induction_on (motive := motive)
     (Nat.card (P : Subgroup G) - Nat.card A) ?_
       A hAP rfl g hg
   intro n ih A hAP hn g hg

@@ -4,7 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.FF81SL32FixMod
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
-import TauCeti.GroupTheory.Sylow
+import TauCeti.GroupTheory.Sylow.Basic
 
 @[expose] public section
 

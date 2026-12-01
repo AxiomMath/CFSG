@@ -72,7 +72,7 @@ theorem centerIn_conj {x y t : G} (h : CenterIn x y t) (g : G) :
       k' ∈ Subgroup.centralizer ({x} : Set G) ⊓ Subgroup.centralizer ({y} : Set G) ⊓
         Subgroup.centralizer ({t} : Set G) := by
     intro k'
-    simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, conj_commute_iff]
+    simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, Commute.conj_iff]
   have hkcen : ∀ m ∈ Subgroup.centralizer ({x} : Set G) ⊓ Subgroup.centralizer ({y} : Set G) ⊓
       Subgroup.centralizer ({t} : Set G), k * m = m * k := by
     intro m hm

@@ -277,7 +277,7 @@ private theorem exists_elemAb_orth_aux (hK : Nat.card K = 2) [FiniteDimensional 
       have hnu : (e ^ n) u = u := by
         have h2 : e ^ n * t = 1 := by rw [← ((hcomm t ht).pow_right n).eq]; exact hp'
         have h1 := congrArg (fun f : V ≃ₗ[K] V => f u) h2
-        simp only [LinearEquiv.mul_apply, hT'u t ht] at h1
+        simp only [mul_apply_eq_comp, hT'u t ht] at h1
         exact h1
       have hen : e ^ n = 1 := by
         obtain ⟨k, rfl⟩ := three_dvd_of_rot_pow_apply_eq huv hnu
@@ -295,7 +295,7 @@ private theorem exists_elemAb_orth_aux (hK : Nat.card K = 2) [FiniteDimensional 
         rw [he, rot_apply huv, hx u hu, hx v hv, zero_smul, zero_smul, add_zero, add_zero]
       induction n with
       | zero => rw [pow_zero]; rfl
-      | succ n ihn => rw [pow_succ, LinearEquiv.mul_apply, h1, ihn]
+      | succ n ihn => rw [pow_succ, mul_apply_eq_comp, h1, ihn]
     refine ⟨ψ.range, ?_, ?_, isElemAbelian_of_forall _ ?_ ?_, ?_, ?_⟩
     · intro y hy
       obtain ⟨t, ht, n, rfl⟩ := hmem y hy
@@ -319,7 +319,7 @@ private theorem exists_elemAb_orth_aux (hK : Nat.card K = 2) [FiniteDimensional 
         Nat.card_zpowers, horder, pow_succ]
     · intro y hy x hx
       obtain ⟨t, ht, n, rfl⟩ := hmem y hy
-      rw [LinearEquiv.mul_apply, hefix x hx n]
+      rw [mul_apply_eq_comp, hefix x hx n]
       exact hT'f t ht x fun s hs => hx s (perpPair_le S u v hs)
 
 theorem exists_elemAb81_orth (hK : Nat.card K = 2) [FiniteDimensional K V]
@@ -330,7 +330,7 @@ theorem exists_elemAb81_orth (hK : Nat.card K = 2) [FiniteDimensional K V]
       E ≤ Subgroup.centralizer {a} ∧ IsElemAbelian 3 E ∧ Nat.card E = 3 ^ 4 := by
   have h3' : ∀ x, a (a (a x)) = x := fun x => by
     have h1 : (a ^ 3) x = x := by rw [h3]; rfl
-    simpa [pow_succ, LinearEquiv.mul_apply] using h1
+    simpa [pow_succ, mul_apply_eq_comp] using h1
   have hnd : PolarNondeg Q ⊤ := by
     intro y _ hy0
     obtain ⟨z, hz⟩ : ∃ z, polar Q y z ≠ 0 := by

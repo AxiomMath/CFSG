@@ -126,9 +126,9 @@ theorem mem_range_algebraMap_of_pow_card {K L : Type} [Field K] [Finite K] [Fiel
   have := Fintype.ofFinite K
   have hq : 1 < Nat.card K := Finite.one_lt_card
   have hP0 : (Polynomial.X ^ Nat.card K - Polynomial.X : Polynomial L) ≠ 0 :=
-    FiniteField.X_pow_card_sub_X_ne_zero L hq
+    Polynomial.X_pow_sub_X_ne_zero hq
   have hdeg : (Polynomial.X ^ Nat.card K - Polynomial.X : Polynomial L).natDegree =
-      Nat.card K := FiniteField.X_pow_card_sub_X_natDegree_eq L hq
+      Nat.card K := Polynomial.natDegree_X_pow_sub_X hq
   have hroot : ∀ y : L, y ^ Nat.card K = y →
       y ∈ (Polynomial.X ^ Nat.card K - Polynomial.X : Polynomial L).roots.toFinset := by
     intro y hy

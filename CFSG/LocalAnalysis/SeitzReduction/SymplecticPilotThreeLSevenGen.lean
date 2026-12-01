@@ -78,7 +78,7 @@ theorem coe_regUnip3 :
   rw [coe_tr3_01, coe_tr3_12, coe_tr3_02]
   simp only [Matrix.mul_fin_three]
   ext a b
-  fin_cases a <;> fin_cases b <;> (simp; try grind)
+  fin_cases a <;> fin_cases b <;> simp [CharTwo.add_self_eq_zero]
 
 theorem regUnip3_inv :
     (regUnip3 F)⁻¹ = tr3 0 2 (by decide) 1 * tr3 1 2 (by decide) 1 * tr3 0 1 (by decide) 1 := by
@@ -214,7 +214,7 @@ theorem tr3_01_eq_word (s : F) :
   rw [coe_gk3_mul_ztz_sq, coe_tr3_01, coe_tr3_02, coe_tr3_20, mul_aux_01, mul_aux_01']
   simp only [Matrix.mul_fin_three]
   ext a b
-  fin_cases a <;> fin_cases b <;> (simp; try grind)
+  fin_cases a <;> fin_cases b <;> simp [CharTwo.add_self_eq_zero]
 
 theorem coe_gweyl3 :
     ((gz3 F * gm3 F * gz3 F : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) =

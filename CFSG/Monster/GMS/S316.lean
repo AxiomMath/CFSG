@@ -19,7 +19,7 @@ theorem two_pow_twelve_le_ncard_co1Fix {g : Co1} (hg : g * g = 1) :
     2 ^ 12 ≤ (co1Fix g).ncard := by
   let T : Module.End (ZMod 2) (Fin 24 → ZMod 2) := co1Act g - (1 : Module.End (ZMod 2) _)
   have hT : ∀ x, T x = co1Act g x + x := fun x => by
-    simp only [T, LinearMap.sub_apply, Module.End.one_apply]
+    simp only [T, LinearMap.sub_apply, one_apply_eq_self]
     exact Leech.sub_eq_add _ _
   have hker : (co1Fix g) = (LinearMap.ker T : Set (Fin 24 → ZMod 2)) := by
     ext v
@@ -158,7 +158,7 @@ theorem s31_six
         ≤ Subgroup.centralizer ({s} : Set Co1) := by
       intro y hy
       obtain ⟨c, hc, rfl⟩ := L.mem_image.1 hy
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       have hcx : c * x = x * c := Subtype.ext
         (Subgroup.mem_centralizer_singleton_iff.mp hc.2)
       rw [hs, ← map_mul, ← map_mul, hcx]
@@ -309,7 +309,7 @@ theorem s31_six
   have hHle : L.image D ≤ Subgroup.centralizer ({s} : Set Co1) := by
     intro y hy
     obtain ⟨c, hc, rfl⟩ := L.mem_image.1 hy
-    rw [Subgroup.mem_centralizer_singleton_iff (G := Co1)]
+    rw [Subgroup.mem_centralizer_singleton_iff (G := Co1), commute_iff_eq]
     have hcx : c * x = x * c := Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hc.2)
     rw [hs, ← map_mul, ← map_mul, hcx]
   have hww : w * w = 1 := L.z_mul_self
@@ -445,7 +445,7 @@ theorem s31_six
         rw [hcu]; group
     have h4 := Subgroup.card_le_of_le h3
     have h5 := ncard_mul_card_le_of_forall_exists (fun g v => co1Act g v)
-      (fun g h v => by simp only [map_mul, Module.End.mul_apply])
+      (fun g h v => by simp only [map_mul, mul_apply_eq_comp])
       (K := Subgroup.centralizer ({s} : Set Co1))
       (S := Subgroup.centralizer ({s} : Set Co1) ⊓ co1Stab (L.vec u)) inf_le_left
       (v := L.vec u) (fun t ht => ht.2) (F := co1Fix s \ {0}) (fun v hv =>

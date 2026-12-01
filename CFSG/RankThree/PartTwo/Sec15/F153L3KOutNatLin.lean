@@ -526,7 +526,7 @@ theorem rankOne_of_sq_eq_zero {F : Type} [Field F] {n : Matrix (Fin 3) (Fin 3) F
   have hpos : 0 < Module.finrank F (LinearMap.range (Matrix.mulVecLin n)) :=
     Module.finrank_pos_iff_exists_ne_zero.2 ⟨_, hw0⟩
   have hone : Module.finrank F (LinearMap.range (Matrix.mulVecLin n)) = 1 := by omega
-  have hall := (finrank_eq_one_iff_of_nonzero' _ hw0).1 hone
+  have hall := (finrank_eq_one_iff_of_ne_zero' _ hw0).1 hone
   have hcoef : ∀ u : Fin 3 → F, ∃ c : F, n *ᵥ u = c • (n *ᵥ u0) := by
     intro u
     obtain ⟨c, hc⟩ := hall ⟨n *ᵥ u, LinearMap.mem_range.2 ⟨u, rfl⟩⟩

@@ -319,7 +319,7 @@ theorem coe_unitaryTwist (σQ : Ω ≃+* Ω) (Y : SL(6, Ω)) :
         E6GraphLevi.antiId Ω := by
   simp only [E6GraphLevi.unitaryTwist, MonoidHom.comp_apply,
     E6GraphLevi.coe_graphSL, CFSG.RankThree.Classical2.coe_inv_eq_nonsing_inv,
-    Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    Matrix.SpecialLinearGroup.map_apply_coe]
 
 theorem antiId_conj_antiId (N : Matrix (Fin 6) (Fin 6) Ω) :
     E6GraphLevi.antiId Ω *

@@ -108,7 +108,14 @@ theorem glaPComponent_ne_bot' {p : ℕ} [Finite G] {X K : Subgroup G} (hK : GLAP
       (QuotientGroup.mk' (GLAPPrimeCore p ↥X)))) := by
     rw [Subgroup.bot_subgroupOf, Subgroup.map_bot]
     infer_instance
-  exact (not_nontrivial_iff_subsingleton.2 inferInstance) hs.toNontrivial
+  have hsubQ : Subsingleton ((↥(((⊥ : Subgroup G).subgroupOf X).map
+      (QuotientGroup.mk' (GLAPPrimeCore p ↥X)))) ⧸ Subgroup.center
+        (↥(((⊥ : Subgroup G).subgroupOf X).map
+          (QuotientGroup.mk' (GLAPPrimeCore p ↥X))))) := by
+    change Subsingleton (Quotient (QuotientGroup.leftRel (Subgroup.center
+      (↥(((⊥ : Subgroup G).subgroupOf X).map (QuotientGroup.mk' (GLAPPrimeCore p ↥X)))))))
+    infer_instance
+  exact (not_nontrivial_iff_subsingleton.2 hsubQ) hs.toNontrivial
 
 end Input183
 
@@ -676,6 +683,7 @@ theorem comp_le_or_comm {B H N : Subgroup Y} (hB : CFSG.Assembly.IsComponentOf B
     rwa [inf_eq_left.2 hNH] at this
 
 
+omit [Finite Y] in
 theorem exists_noncomm_of_isComponentOf {L R : Subgroup Y} (hR : IsComponentOf R L) :
     ∃ r ∈ R, ∃ t ∈ R, r * t ≠ t * r := by
   by_contra hc
@@ -693,8 +701,11 @@ theorem exists_noncomm_of_isComponentOf {L R : Subgroup Y} (hR : IsComponentOf R
     have hb : b ∈ (⊤ : Subgroup R) := Subgroup.mem_top b
     rw [htriv, Subgroup.mem_bot] at ha hb
     rw [ha, hb]⟩
-  have := hq.2.toNontrivial
-  obtain ⟨u, v, huv⟩ := exists_pair_ne (R ⧸ Subgroup.center R)
+  have hRsub : Subsingleton (R ⧸ Subgroup.center R) := by
+    change Subsingleton (Quotient (QuotientGroup.leftRel (Subgroup.center R)))
+    infer_instance
+  have hnt := hq.2.toNontrivial
+  obtain ⟨u, v, huv⟩ := hnt.exists_pair_ne
   exact huv (Subsingleton.elim _ _)
 
 theorem comp_mem_family {L : Subgroup Y} {𝓛 : Set (Subgroup Y)} (hL : L = sSup 𝓛)

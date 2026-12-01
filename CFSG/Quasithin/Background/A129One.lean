@@ -72,7 +72,7 @@ theorem exists_hom_sl2_of_perfect {p : ℕ} [Fact p.Prime] {H W : Type*} [Group 
   let d : H →* (ZMod p)ˣ := Matrix.GeneralLinearGroup.det.comp ρGL
   have hdet : ∀ h, Matrix.det (ρGL h : Matrix (Fin 2) (Fin 2) (ZMod p)) = 1 := by
     intro h
-    have hker : commutator H ≤ d.ker := Abelianization.commutator_subset_ker d
+    have hker : commutator H ≤ d.ker := Group.Abelianization.commutator_le_ker d
     have h1 : d h = 1 := hker (by rw [Group.IsPerfect.commutator_eq_top]; trivial)
     have h2 : (Matrix.GeneralLinearGroup.det (ρGL h) : ZMod p) = 1 := by
       have := congrArg Units.val h1

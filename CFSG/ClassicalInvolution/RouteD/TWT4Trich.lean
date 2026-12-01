@@ -151,7 +151,7 @@ theorem exists_sq_data_ord (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
     obtain ⟨s, rfl⟩ := hθs g
     rw [MulAut.mul_apply, ← hθα, ← hθα, hαα, map_mul, map_mul, map_inv]
   have hspan_y : ∀ s ∈ fr.span, spinAction Q ŷ s = s := fun s hs => by
-    rw [hŷ, LinearEquiv.mul_apply, hwspan s hs, hwspan s hs]
+    rw [hŷ, mul_apply_eq_comp, hwspan s hs, hwspan s hs]
   have hy2 : spinAction Q ŷ * spinAction Q ŷ = 1 := by
     have hcent : ∀ g : X, θ (ŷ * ŷ) * g = g * θ (ŷ * ŷ) := by
       intro g
@@ -176,7 +176,7 @@ theorem exists_sq_data_ord (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
       exact one_ne_zero (congrFun (congrFun this 0) 0)
     have hv : fr.incl 1 ∈ fr.span := ⟨1, rfl⟩
     have h1 : spinAction Q (ŷ * ŷ) (fr.incl 1) = fr.incl 1 := by
-      rw [map_mul, LinearEquiv.mul_apply, hspan_y _ hv, hspan_y _ hv]
+      rw [map_mul, mul_apply_eq_comp, hspan_y _ hv, hspan_y _ hv]
     have hμ1 : μ = 1 := by
       have h2 := hμ (fr.incl 1)
       rw [h1] at h2

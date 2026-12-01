@@ -88,11 +88,11 @@ theorem mul_mem_fixSub12_of_commute {t c d : S.O}
   have h2 : ∀ {e : S.O}, e * e = 1 → ∀ w,
       (e : S.Qt ≃ₗ[ZMod 2] S.Qt) ((e : S.Qt ≃ₗ[ZMod 2] S.Qt) w) = w :=
     fun {e} he w => by
-      rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, he]
+      rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, he]
       rfl
   have hcd' : ∀ w, (c : S.Qt ≃ₗ[ZMod 2] S.Qt) ((d : S.Qt ≃ₗ[ZMod 2] S.Qt) w) =
       (d : S.Qt ≃ₗ[ZMod 2] S.Qt) ((c : S.Qt ≃ₗ[ZMod 2] S.Qt) w) := fun w => by
-    rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← Subgroup.coe_mul, ← Subgroup.coe_mul,
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← Subgroup.coe_mul, ← Subgroup.coe_mul,
       hcd]
   have hne : ∀ {e : S.O}, e ∉ S.fixSub12 (commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt)) →
       ∃ w ∈ commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt), (e : S.Qt ≃ₗ[ZMod 2] S.Qt) w ≠ w := by
@@ -104,7 +104,7 @@ theorem mul_mem_fixSub12_of_commute {t c d : S.O}
     (fun w hw => apply_mem_commSpace_of_commute hct hw)
     (fun w hw => apply_mem_commSpace_of_commute hdt hw) (h2 hc2) hcd' (hne hc) (hne hd)
   intro w hw
-  rw [Subgroup.coe_mul, LinearEquiv.mul_apply]
+  rw [Subgroup.coe_mul, mul_apply_eq_comp]
   exact key w hw
 
 theorem s12FuseCert_of_sp {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * g⁻¹ ≠ S.z)

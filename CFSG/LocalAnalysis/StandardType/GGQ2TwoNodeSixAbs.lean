@@ -25,7 +25,7 @@ private theorem ggQ2TN6_case1_apply (w : V ≃ₗ[ZMod 3] V) (f : Module.Dual (Z
   calc
     (Module.reflection hfc * (w * Module.reflection hfc * w⁻¹)) v
         = Module.reflection hfc (w (Module.reflection hfc (w⁻¹ v))) := by
-          simp only [LinearEquiv.mul_apply]
+          simp only [mul_apply_eq_comp]
     _ = Module.reflection hfc (v + f (w.symm v) • c₀) := by rw [hinner]
     _ = (v + f (w.symm v) • c₀) - f (v + f (w.symm v) • c₀) • c₀ := by
           rw [Module.reflection_apply]
@@ -38,7 +38,7 @@ private theorem ggQ2TN6_case2_apply (s : V ≃ₗ[ZMod 3] V) (α : Module.Dual (
     (hs : ∀ v, s v = v - α v • c) (hαc : α c = 2) (hfc0 : f c = 0) (v : V) :
     (Module.reflection hfc * s * Module.reflection hfc * s) v
       = v + (α c₀ * f v) • c := by
-  simp only [LinearEquiv.mul_apply, Module.reflection_apply, hs, map_sub, map_smul,
+  simp only [mul_apply_eq_comp, Module.reflection_apply, hs, map_sub, map_smul,
     hfc, hαc, hfc0, zero_smul, sub_zero]
   module
 
@@ -86,7 +86,7 @@ theorem ggQ2TN6_absIrred [Module.Finite (ZMod 3) V] (A : Subgroup (V ≃ₗ[ZMod
     · rintro g ⟨i, rfl⟩
       rw [hs i x, hxfix i, zero_smul, sub_zero]
     · intro a b _ _ ha hb
-      rw [LinearEquiv.mul_apply, hb, ha]
+      rw [mul_apply_eq_comp, hb, ha]
     · intro a _ ha
       change a.symm x = x
       rw [LinearEquiv.symm_apply_eq, ha]

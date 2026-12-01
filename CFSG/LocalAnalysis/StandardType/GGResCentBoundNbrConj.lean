@@ -59,6 +59,7 @@ public import CFSG.LocalAnalysis.StandardType.GGResSeven
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylE6TwoSeven
 public import CFSG.LocalAnalysis.StandardType.GGTWRowData
 public import CFSG.HardMathSupport.Kantor79.LongRootGroup
+public import CFSG.Foundations.FactPrime
 
 public section
 namespace CFSG.StandardType
@@ -302,9 +303,9 @@ theorem ggResCentBoundNbr_three_of_weylDatum {G : Type} [Group G] [Finite G]
     have he := (Subgroup.mem_centralizer_iff.mp g.2.2 (φ i) ⟨i,rfl⟩).symm
     calc ggLin (p := 3) ι g.1 (v - a i v • h i) =
         ggLin (p := 3) ι g.1 (ggLin (p := 3) ι (φ i) v) := by rw [hlin]
-      _ = ggLin (p := 3) ι (g.1 * φ i) v := by rw [map_mul,LinearEquiv.mul_apply]
+      _ = ggLin (p := 3) ι (g.1 * φ i) v := by rw [map_mul,mul_apply_eq_comp]
       _ = ggLin (p := 3) ι (φ i * g.1) v := by rw [he]
-      _ = ggLin (p := 3) ι (φ i) (ggLin (p := 3) ι g.1 v) := by rw [map_mul,LinearEquiv.mul_apply]
+      _ = ggLin (p := 3) ι (φ i) (ggLin (p := 3) ι g.1 v) := by rw [map_mul,mul_apply_eq_comp]
       _ = _ := hlin _ _
   by_cases hD4 : ∃ e : Fin 4 ≃ Λ, M = (ggCoxeterMatrixD 4).reindex e
   · obtain ⟨e,he⟩ := hD4
@@ -389,9 +390,9 @@ private theorem ggResCentBoundNbr_of_weylDatum_small_commutant {G : Type} [Group
     have he := (Subgroup.mem_centralizer_iff.mp g.2.2 (φ i) ⟨i,rfl⟩).symm
     calc ggLin (p := p) ι g.1 (v - a i v • h i) =
         ggLin (p := p) ι g.1 (ggLin (p := p) ι (φ i) v) := by rw [hlin]
-      _ = ggLin (p := p) ι (g.1 * φ i) v := by rw [map_mul,LinearEquiv.mul_apply]
+      _ = ggLin (p := p) ι (g.1 * φ i) v := by rw [map_mul,mul_apply_eq_comp]
       _ = ggLin (p := p) ι (φ i * g.1) v := by rw [he]
-      _ = ggLin (p := p) ι (φ i) (ggLin (p := p) ι g.1 v) := by rw [map_mul,LinearEquiv.mul_apply]
+      _ = ggLin (p := p) ι (φ i) (ggLin (p := p) ι g.1 v) := by rw [map_mul,mul_apply_eq_comp]
       _ = _ := hlin _ _
   by_cases hD4 : ∃ e : Fin 4 ≃ Λ, M = (ggCoxeterMatrixD 4).reindex e
   · obtain ⟨e,he⟩ := hD4
@@ -1040,7 +1041,7 @@ theorem ggResCentBoundNbr_of_tbTor_coroot_cases
 theorem ggResCentBoundNbr_five_of_tbTor
     (hT : GGTBTorAll) (hLift : GGTBTorLiftRows)
     (hX : GGResXDichotomyInput) (hTCJ : GGTCJKnown) (hRig : GGLabelRigidInput)
-    {G : Type} [Group G] [Finite G] [Fact (Nat.Prime 5)]
+    {G : Type} [Group G] [Finite G]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
     (hH : GGResHyp 5 B Bs x L D J y K) (hy : y ∈ Bs)
     (hK : GGInnerDiagOnLabel GGTBTorCov 5 Bs K) :

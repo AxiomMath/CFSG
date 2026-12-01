@@ -85,7 +85,7 @@ theorem IsLong.form {γ : Fin 4 → ℤ} (h : F.IsLong γ) : (form F.hA).Q γ γ
 
 theorem isLong_single_zero : F.IsLong (Pi.single 0 1) := by
   rcases F.i₀_eq with h | h
-  · exact ⟨1, by rw [h, map_one, Module.End.one_apply]⟩
+  · exact ⟨1, by rw [h, map_one, one_apply_eq_self]⟩
   · refine ⟨F.s 1 * F.s 0, ?_⟩
     rw [h, weylAction_mul_apply, weylAction_simple_eq, weylAction_simple_eq]
     decide
@@ -95,7 +95,7 @@ theorem isLong_single_one : F.IsLong (Pi.single 1 1) := by
   · refine ⟨F.s 0 * F.s 1, ?_⟩
     rw [h, weylAction_mul_apply, weylAction_simple_eq, weylAction_simple_eq]
     decide
-  · exact ⟨1, by rw [h, map_one, Module.End.one_apply]⟩
+  · exact ⟨1, by rw [h, map_one, one_apply_eq_self]⟩
 
 theorem actsAs_nrep (w : (coxeterMatrix F.hA).Group) : ActsAs F.D (nrep F.hct w) w :=
   CFSG.LieType.Steinberg.actsAs_nrep F.hct w

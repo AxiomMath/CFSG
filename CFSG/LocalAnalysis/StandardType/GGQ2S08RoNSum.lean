@@ -46,7 +46,7 @@ theorem ggQ2s08_roN_of_sum
       H.mul_mem ⟨φs, hφs, rfl⟩ (hpermH _)
     convert hmem using 1
     refine ggQ2s08k4_eq_of_basis bf fun k => ?_
-    rw [ggQ2s08k4_pairDiag_apply, LinearEquiv.mul_apply, ggQ2s08k4_permM_apply, hbfa, hbfa]
+    rw [ggQ2s08k4_pairDiag_apply, mul_apply_eq_comp, ggQ2s08k4_permM_apply, hbfa, hbfa]
     by_cases hka : k = a
     · rw [hka, ite_eq_left rfl, Equiv.swap_apply_left, hsb]
       exact neg_one_smul _ _
@@ -67,7 +67,7 @@ theorem ggQ2s08_roN_of_sum
       have hinv : (ggQ2s08k4_permM bf (Equiv.swap b j))⁻¹ (bf k) = bf (Equiv.swap b j k) := by
         rw [LinearEquiv.coe_inv, LinearEquiv.symm_apply_eq, ggQ2s08k4_permM_apply,
           Equiv.swap_apply_self]
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hinv, ggQ2s08k4_pairDiag_apply,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hinv, ggQ2s08k4_pairDiag_apply,
         ggQ2s08k4_pairDiag_apply, map_smul, ggQ2s08k4_permM_apply, Equiv.swap_apply_self]
       have hab' : a ≠ j := fun h => hja h.symm
       congr 1

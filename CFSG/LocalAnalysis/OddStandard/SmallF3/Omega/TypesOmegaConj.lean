@@ -79,14 +79,20 @@ private lemma aux_centralizer_map_eq_top_of_subspace (hQ : Q.Nondegenerate) {t :
     exact (aux_reflect_comm hQw2 (hWsign _ w2.2)).symm
   have hx1 : detSpinorNorm hQ (reflectionOrthogonal Q (w1 : V)) =
       ((-1 : (ZMod 3)ˣ), (1 : Multiplicative (SquareClassGroup (ZMod 3)))) := by
-    rw [detSpinorNorm_reflectionOrthogonal,
-      show unitOfInvertible (Q (w1 : V)) = (1 : (ZMod 3)ˣ) from
-        Units.ext (by rw [val_unitOfInvertible, hw1']; rfl), map_one]
+    have hunit : unitOfInvertible (Q (w1 : V)) = (1 : (ZMod 3)ˣ) :=
+      Units.ext (by rw [val_unitOfInvertible, hw1']; rfl)
+    have hone : squareClassHom (1 : (ZMod 3)ˣ) =
+        (1 : Multiplicative (SquareClassGroup (ZMod 3))) := by
+      rw [squareClassHom_apply, QuotientGroup.mk_one]
+      rfl
+    rw [detSpinorNorm_reflectionOrthogonal, hunit, hone]
+    rfl
   have hx2 : detSpinorNorm hQ (reflectionOrthogonal Q (w2 : V)) =
       ((-1 : (ZMod 3)ˣ), Multiplicative.ofAdd (squareClass (-1 : (ZMod 3)ˣ))) := by
-    rw [detSpinorNorm_reflectionOrthogonal, squareClassHom_apply,
-      show unitOfInvertible (Q (w2 : V)) = (-1 : (ZMod 3)ˣ) from
-        Units.ext (by rw [val_unitOfInvertible, hw2']; rfl)]
+    have hunit : unitOfInvertible (Q (w2 : V)) = (-1 : (ZMod 3)ˣ) :=
+      Units.ext (by rw [val_unitOfInvertible, hw2']; rfl)
+    rw [detSpinorNorm_reflectionOrthogonal, hunit, squareClassHom_apply, squareClass_def]
+    rfl
   refine aux_subgroup_eq_top_of_mem ?_ ?_
   · exact Subgroup.mem_map.mpr ⟨reflectionOrthogonal Q (w1 : V), hmem1, hx1⟩
   · exact Subgroup.mem_map.mpr ⟨reflectionOrthogonal Q (w2 : V), hmem2, hx2⟩

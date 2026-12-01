@@ -507,8 +507,8 @@ theorem permTB : PermF 20520 (r32 TB) := by
 theorem card_le : Nat.card (Subgroup.closure (Set.range fun l : Fin 8 => permOfT 20520 LT8[l.val]!)) ≤
     ((List.range 2).map CNTJ).prod := by
   have hf : Finite TauCeti.Sporadic.j3Presentation.Group := Certificates.certificate9119.1
-  have hP : TauCeti.Sporadic.j3Presentation.generatorCount = 2 := by
-    simp [TauCeti.GroupPresentation.generatorCount, TauCeti.Sporadic.j3Presentation_generatorNames]
+  have hP : TauCeti.Sporadic.j3Presentation.generatorCount = 2 :=
+    TauCeti.Sporadic.j3Presentation_generatorCount
   set K := Subgroup.closure ({permF 20520 (r32 TA), permF 20520 (r32 TB)} :
     Set (Equiv.Perm (Fin 20520)))
   have iA := permF_inv permTA (fun x hx => (inv_facts hx).1) fun x hx => (inv_facts hx).2.1

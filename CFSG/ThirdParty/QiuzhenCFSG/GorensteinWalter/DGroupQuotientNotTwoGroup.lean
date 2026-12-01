@@ -278,7 +278,8 @@ public theorem pCore_two_eq_bot_of_linear_quotient_large
     · intro hx
       have hx' := hTQnorm.conj_mem ((l : Q) * x * (l : Q)⁻¹) hx ((l : Q)⁻¹)
       have hEq : (l : Q)⁻¹ * ((l : Q) * x * (l : Q)⁻¹) * ((l : Q)⁻¹)⁻¹ = x := by group
-      simpa [hEq] using hx'
+      rw [hEq] at hx'
+      exact hx'
   have hTLleP : TL ≤ pCore 2 (↥L) := le_sSup ⟨inferInstance, hTLp⟩
   have hLcore : pCore 2 (↥L) = ⊥ := by
     rcases hLmodel with hpsl | hpgl

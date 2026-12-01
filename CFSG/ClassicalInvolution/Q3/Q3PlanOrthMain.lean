@@ -153,7 +153,8 @@ theorem exists_frame_map_eq_of_isClassicalMember3 (hQ : (polarBilin Q).Nondegene
     rintro _ ⟨y, hy, rfl⟩
     refine ⟨hrangeO ⟨y, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
     have hy' := Subgroup.mem_centralizer_singleton_iff.mp hy
-    rw [hi_def, ← map_mul, ← map_mul, hy']
+    rw [hi_def]
+    exact hy'.map θ
   have hT3 : ∀ g ∈ O, g * i = i * g → g ^ 3 = 1 → g ∈ T := fun g hgO hgc hg3 =>
     mem_map_centralizer_of_pow_three hQnd θ hker hker2 hrange hgO hg3 hgc
   have hTE : T ≤ elementaryGroup Q := by

@@ -78,7 +78,7 @@ private theorem exists_similitude (hB : B.IsAlt) (hBnd : B.Nondegenerate)
     have e : ∀ w, g⁻¹ (g w) = w := fun w => by simp
     have h1 : B (g x) (g x) = 0 := hB.self_eq_zero (g x)
     have h2 : B (g x) (g z) = -B (g z) (g x) := (hB.neg_eq (g z) (g x)).symm
-    simp only [LinearEquiv.mul_apply, e, symplTransvection_apply, map_add, map_smul,
+    simp only [mul_apply_eq_comp, e, symplTransvection_apply, map_add, map_smul,
       LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, one_mul, h1, h2] at ht
     simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe]
     linear_combination ht
@@ -105,7 +105,7 @@ private theorem exists_heisenberg (hB : B.IsAlt) (T : Subgroup (V ≃ₗ[K] V))
     T.mul_mem (symplTransvection_mem B hB T hT _ _) (symplTransvection_mem B hB T hT _ _),
     fun y => ?_⟩
   have hxx : B x x = 0 := hB.self_eq_zero x
-  simp only [LinearEquiv.mul_apply, symplTransvection_apply, map_add, map_smul, hxx, hx]
+  simp only [mul_apply_eq_comp, symplTransvection_apply, map_add, map_smul, hxx, hx]
   module
 
 private theorem heisenberg_mem_flagGroup (hB : B.IsAlt) (v : V) {x : V} (hx : B x v = 0)
@@ -207,7 +207,7 @@ theorem sp_final {p : ℕ} [Fact p.Prime] (hp : 5 ≤ p) {V : Type*} [AddCommGro
     have h := flag_comm (by omega) Γ Λ hΛΓ v hnorm hfix hO _ _ h12
       (Submodule.mem_span_singleton_self v) hD₁ hD₂ (hTΓ hqT) hqf hl
     have h' := DFunLike.congr_fun h y
-    simp only [LinearEquiv.mul_apply, hq] at h'
+    simp only [mul_apply_eq_comp, hq] at h'
     exact h'
   have hfixD : ∀ l ∈ Λ, (∀ y, B (l y) v = B y v) ∧ ∀ x, B x v = 0 → l x = x := by
     intro l hl
@@ -226,7 +226,7 @@ theorem sp_final {p : ℕ} [Fact p.Prime] (hp : 5 ≤ p) {V : Type*} [AddCommGro
       _ = a y + (b y - y) := by rw [had]
   intro a ha b hb
   ext y
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, key a ha b hb, key b hb a ha]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, key a ha b hb, key b hb a ha]
   abel
 
 end CFSG.RankThree.PartOne.LIT

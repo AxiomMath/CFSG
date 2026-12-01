@@ -420,7 +420,7 @@ theorem ggHeart_eq_closure {p : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod p
       have h1 : (s i)⁻¹ * a = 1 := by
         apply hfaith ((s i)⁻¹ * a) (A.mul_mem (A.inv_mem (hsA i)) ha)
         intro w hw
-        rw [LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp]
         apply (s i).injective
         change (s i) ((s i).symm (a w)) = (s i) w
         rw [LinearEquiv.apply_symm_apply, haeq ⟨w, hw⟩, hs i ⟨w, hw⟩]
@@ -442,7 +442,7 @@ theorem ggHeart_eq_closure {p : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod p
       have ha₂A : a₁⁻¹ * a ∈ A := A.mul_mem (A.inv_mem ha₁A) ha
       have ha₂res : ∀ w : ↥T, (a₁⁻¹ * a) (w : V) = ((y w : ↥T) : V) := by
         intro w
-        rw [LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp]
         apply a₁.injective
         change a₁ (a₁.symm (a w)) = a₁ ↑(y w)
         rw [LinearEquiv.apply_symm_apply, ha₁res (y w)]
@@ -508,7 +508,7 @@ theorem ggHeart_reflClosed {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] 
     apply Subtype.ext
     show ((q (q w) : ↥T) : V) = (w : V)
     have hr2' : r * r = 1 := by rw [← pow_two]; exact hr2
-    rw [hqres (q w), hqres w, ← LinearEquiv.mul_apply, hr2']
+    rw [hqres (q w), hqres w, ← mul_apply_eq_comp, hr2']
     rfl
   have hq1 : q ≠ 1 := by
     intro hqeq
@@ -541,7 +541,7 @@ theorem ggHeart_reflClosed {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] 
   have htres : ∀ w : ↥T, t (w : V) = (((g * ρ i * g⁻¹) w : ↥T) : V) := by
     intro w
     rw [ht_def]
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [hginv w, hs i (g⁻¹ w), hĝres (ρ i (g⁻¹ w))]
   have hconc : ∀ w : ↥T, t (w : V) = r (w : V) := by
     intro w
@@ -550,7 +550,7 @@ theorem ggHeart_reflClosed {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] 
   have htr : t⁻¹ * r = 1 := by
     apply hfaith (t⁻¹ * r) (A.mul_mem (A.inv_mem htA) hrA)
     intro w hw
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     apply t.injective
     change t (t.symm (r w)) = t w
     rw [LinearEquiv.apply_symm_apply]
@@ -644,7 +644,7 @@ theorem ggSmallE6HeartInput_holds :
         exact hcon ⟨w, hw⟩)
     have hfv : f v = 2 := by
       have h1 : q (q w₀) = w₀ := by
-        rw [← LinearEquiv.mul_apply, ← pow_two, hq2]; rfl
+        rw [← mul_apply_eq_comp, ← pow_two, hq2]; rfl
       rw [hvf (q w₀), hvf w₀, map_sub, map_smul, smul_eq_mul] at h1
       have h3 : (f w₀ * (f v - 2)) • v = 0 := by linear_combination (norm := module) h1
       have h4 := (smul_eq_zero.mp h3).resolve_right hv0

@@ -345,7 +345,7 @@ theorem ggResExact2_rowTwoNode_of_twA_singular_L_large_allFields
     intro c
     have hx : c ∈ Subgroup.closure
         (Set.range (CoxeterMatrix.A rankL).toCoxeterSystem.simple) := by
-      rw [(CoxeterMatrix.A rankL).toCoxeterSystem.subgroup_closure_range_simple]
+      rw [(CoxeterMatrix.A rankL).toCoxeterSystem.subgroupClosure_range_simple]
       trivial
     induction hx using Subgroup.closure_induction with
     | mem y hy =>
@@ -526,7 +526,7 @@ theorem ggResExact2_rowTwoNode_of_twA_singular_L_six_allFields
       intro c
       have hx : c ∈ Subgroup.closure
           (Set.range (CoxeterMatrix.A 5).toCoxeterSystem.simple) := by
-        rw [(CoxeterMatrix.A 5).toCoxeterSystem.subgroup_closure_range_simple]
+        rw [(CoxeterMatrix.A 5).toCoxeterSystem.subgroupClosure_range_simple]
         trivial
       induction hx using Subgroup.closure_induction with
       | mem y hy =>
@@ -815,7 +815,7 @@ theorem ggResExact2_rowTwoNode_of_A_singular_L_large_allFields
     intro c
     have hx : c ∈ Subgroup.closure
         (Set.range (CoxeterMatrix.A rankL).toCoxeterSystem.simple) := by
-      rw [(CoxeterMatrix.A rankL).toCoxeterSystem.subgroup_closure_range_simple]
+      rw [(CoxeterMatrix.A rankL).toCoxeterSystem.subgroupClosure_range_simple]
       trivial
     induction hx using Subgroup.closure_induction with
     | mem y hy =>
@@ -1012,7 +1012,7 @@ theorem ggResExact2_rowTwoNode_of_twA_singular_K_large_allFields
     intro c
     have hx : c ∈ Subgroup.closure
         (Set.range (CoxeterMatrix.A rankK).toCoxeterSystem.simple) := by
-      rw [(CoxeterMatrix.A rankK).toCoxeterSystem.subgroup_closure_range_simple]
+      rw [(CoxeterMatrix.A rankK).toCoxeterSystem.subgroupClosure_range_simple]
       trivial
     induction hx using Subgroup.closure_induction with
     | mem y hy =>
@@ -1324,7 +1324,7 @@ theorem ggResExact2_rowTwoNode_of_twA_singular_K_five_allFields
       intro c
       have hx : c ∈ Subgroup.closure
           (Set.range (CoxeterMatrix.A 5).toCoxeterSystem.simple) := by
-        rw [(CoxeterMatrix.A 5).toCoxeterSystem.subgroup_closure_range_simple]
+        rw [(CoxeterMatrix.A 5).toCoxeterSystem.subgroupClosure_range_simple]
         trivial
       induction hx using Subgroup.closure_induction with
       | mem y hy =>
@@ -2026,7 +2026,7 @@ theorem ggResExact2_rowTwoNode_of_A_singular_K_large_singular_allFields
     intro c
     have hx : c ∈ Subgroup.closure
         (Set.range (CoxeterMatrix.A rankK).toCoxeterSystem.simple) := by
-      rw [(CoxeterMatrix.A rankK).toCoxeterSystem.subgroup_closure_range_simple]
+      rw [(CoxeterMatrix.A rankK).toCoxeterSystem.subgroupClosure_range_simple]
       trivial
     induction hx using Subgroup.closure_induction with
     | mem y hy =>
@@ -2557,7 +2557,7 @@ theorem GGResHyp.false_of_twA_four_qTwo_exact2_L
     intro c
     have hx : c ∈ Subgroup.closure
         (Set.range (CoxeterMatrix.A 4).toCoxeterSystem.simple) := by
-      rw [(CoxeterMatrix.A 4).toCoxeterSystem.subgroup_closure_range_simple]
+      rw [(CoxeterMatrix.A 4).toCoxeterSystem.subgroupClosure_range_simple]
       trivial
     induction hx using Subgroup.closure_induction with
     | mem y hy =>
@@ -2736,7 +2736,7 @@ theorem GGResHyp.rankThree_J_block_degreeFour
     intro c
     have hx : c ∈ Subgroup.closure
         (Set.range (CoxeterMatrix.A 3).toCoxeterSystem.simple) := by
-      rw [(CoxeterMatrix.A 3).toCoxeterSystem.subgroup_closure_range_simple]
+      rw [(CoxeterMatrix.A 3).toCoxeterSystem.subgroupClosure_range_simple]
       trivial
     induction hx using Subgroup.closure_induction with
     | mem y hy =>
@@ -3187,7 +3187,7 @@ theorem GGResHyp.false_of_twA_three_qGeFour_exact2_K
     intro c
     have hx : c ∈ Subgroup.closure
         (Set.range (CoxeterMatrix.A 3).toCoxeterSystem.simple) := by
-      rw [(CoxeterMatrix.A 3).toCoxeterSystem.subgroup_closure_range_simple]
+      rw [(CoxeterMatrix.A 3).toCoxeterSystem.subgroupClosure_range_simple]
       trivial
     induction hx using Subgroup.closure_induction with
     | mem y hy =>
@@ -4741,7 +4741,6 @@ section KOnlyToralTwE6L
 
 theorem GGResHyp.false_of_twE6_L_K_only_exact2_of_torCov
     {G : Type} [Group G] [Finite G] {B Bs L D J K : Subgroup G} {x y : G}
-    [Fact (Nat.Prime 3)]
     (hTBF : GGTBFixInput) (hT : GGTBTorAll) (hLift : GGTBTorLiftRows)
     (hH : GGResHyp 3 B Bs x L D J y K)
     (hRig : GGLabelRigidInput) (hiso : GGRawInndiagIsoInput) (hLB : GGLBalanceInput)

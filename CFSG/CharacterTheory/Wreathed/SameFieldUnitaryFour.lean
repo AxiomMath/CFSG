@@ -18,7 +18,7 @@ theorem exists_quadratic_extension {F : Type} [Field F] [Fintype F] {b : Fˣ}
     ∃ (E : Type) (_ : Field E) (_ : Algebra F E) (_ : Module.Basis (Fin 2) F E) (y : Eˣ),
       (y : E) * (y : E) ^ Nat.card F = -1 := by
   set P : F[X] := X ^ 2 - C (b : F) with hP
-  have hdeg : P.natDegree = 2 := natDegree_X_pow_sub_C
+  have hdeg : P.natDegree = 2 := by rw [hP]; exact natDegree_X_pow_sub_C (b : F)
   have hP0 : P ≠ 0 := by
     intro h
     rw [h, natDegree_zero] at hdeg
@@ -356,14 +356,14 @@ theorem four_group_centralizer_data
       refine ⟨r, w, ?_, rfl⟩
       rw [← hCt]
       change Ψ (r, w) ∈ Subgroup.centralizer {z} at hgz
-      rw [Subgroup.mem_centralizer_singleton_iff] at hgz ⊢
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hgz ⊢
       rw [← hΨz, ← map_mul, ← map_mul] at hgz
       have := congrArg Prod.snd (hΨinj hgz)
       simpa using this
     · rintro ⟨r, w, hw, rfl⟩
       refine ⟨hΨmem r w, ?_⟩
       show Ψ (r, w) ∈ Subgroup.centralizer {z}
-      rw [Subgroup.mem_centralizer_singleton_iff, ← hΨz, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hΨz, ← map_mul, ← map_mul]
       congr 1
       exact Prod.ext (by simp) (by simpa using hTcomm w hw t htT)
   have hC_comm : ∀ a ∈ C, ∀ c' ∈ C, a * c' = c' * a := by
@@ -561,9 +561,9 @@ theorem four_group_centralizer_data
     obtain ⟨r, gW, rfl⟩ := hΨN _ hgx
     have hgC : Ψ (r, gW) ∈ C := by
       refine (hCmem _).mpr ⟨r, gW, ?_, rfl⟩
-      rw [← hdC d hd hd1, Subgroup.mem_centralizer_singleton_iff]
+      rw [← hdC d hd hd1, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       change Ψ (r, gW) ∈ Subgroup.centralizer {Ψ (1, d)} at hgw
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul] at hgw
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul] at hgw
       have := congrArg Prod.snd (hΨinj hgw)
       simpa using this
     exact hgC.2

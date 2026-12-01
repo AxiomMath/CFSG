@@ -151,7 +151,7 @@ theorem isInvolutionCoreFree_of_isBenderGroup
         constructor
         intro y hy g
         exact ClassicalInvolution.Balance.conj_mem_involutionOddCore
-          (mem_centralizer_singleton_iff.mpr (by rw [one_mul, mul_one])) hy
+          (mem_centralizer_singleton_iff.mpr (Commute.one_right _)) hy
       rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal O with hb | ht
       · exact hb
       · exfalso
@@ -176,7 +176,7 @@ theorem isInvolutionCoreFree_of_isBenderGroup
   · by_cases hx1 : x = 1
     · subst hx1
       ext g
-      exact hβC g (mem_centralizer_singleton_iff.mpr (by rw [one_mul, mul_one]))
+      exact hβC g (mem_centralizer_singleton_iff.mpr (Commute.one_right _))
     · obtain ⟨T, D, hD, hxT, hxo⟩ := hcase x hx2 hx1
       have hTC := (centralizer_le_normalizer_of_borelSetup hD hxT hxo).1
       exact eq_one_of_odd_of_centralizes_sylow hD β hβ fun t ht => hβC t (hTC ht)

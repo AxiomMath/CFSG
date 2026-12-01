@@ -50,7 +50,7 @@ variable {G : Type} [Group G]
       congr 1
       apply Subtype.ext
       show ρ g (ρ g⁻¹ w) = w
-      rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
       rfl)
     (by
       apply Submodule.linearMap_qext
@@ -62,7 +62,7 @@ variable {G : Type} [Group G]
       congr 1
       apply Subtype.ext
       show ρ g⁻¹ (ρ g w) = w
-      rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
       rfl)
   map_one' := by
     apply LinearEquiv.ext
@@ -335,7 +335,7 @@ theorem isPGroup_map_of_trivial_on_chief (ρ : G →* LGL 2 V) (H : Subgroup G)
         _ = w := add_zero w
     have hp : (ρ x) ^ 2 ^ (k₂ + 1) = y * y :=
       (by rw [show 2 ^ (k₂ + 1) = 2 ^ k₂ * 2 from pow_succ 2 k₂, pow_mul, pow_two])
-    rw [hp, LinearEquiv.mul_apply]
+    rw [hp, mul_apply_eq_comp]
     exact hsw
   have htop : P ⊤ := invariant_induction ρ P h0 hstep ⊤ (fun _ _ _ => Submodule.mem_top)
   obtain ⟨k, hk⟩ := htop

@@ -33,7 +33,8 @@ theorem oddCore_eq_bot_of_alt5 {R : Type} [Group R] [Finite R]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   obtain ⟨e5⟩ := h1
-  have hs : IsSimpleGroup (R ⧸ CFSG.pCore 2 R) := e5.isSimpleGroup
+  have hs : IsSimpleGroup (R ⧸ CFSG.pCore 2 R) :=
+    (MulEquiv.isSimpleGroup_congr e5).mpr (alternatingGroup.isSimpleGroup (by simp))
   have hN : ((CFSG.oddCore R).map (QuotientGroup.mk' (CFSG.pCore 2 R))).Normal :=
     (CFSG.oddCore_normal (G := R)).map _ (QuotientGroup.mk'_surjective _)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal

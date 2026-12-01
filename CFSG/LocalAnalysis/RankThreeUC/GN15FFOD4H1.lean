@@ -75,7 +75,7 @@ private lemma homAct_mul (g h : orthElementaryGroup (quadPlus 4 K))
       (↑g : (Fin 4 ⊕ Fin 4 → K) ≃ₗ[K] (Fin 4 ⊕ Fin 4 → K)) *
         (↑h : (Fin 4 ⊕ Fin 4 → K) ≃ₗ[K] (Fin 4 ⊕ Fin 4 → K)) from rfl]
     rw [LinearEquiv.symm_apply_eq]
-    simp [LinearEquiv.mul_apply]
+    simp [mul_apply_eq_comp]
   refine AddMonoidHom.ext fun v => ?_
   change f (((↑(g * h) : (Fin 4 ⊕ Fin 4 → K) ≃ₗ[K] (Fin 4 ⊕ Fin 4 → K))).symm v) =
     f (((↑h : (Fin 4 ⊕ Fin 4 → K) ≃ₗ[K] (Fin 4 ⊕ Fin 4 → K))).symm

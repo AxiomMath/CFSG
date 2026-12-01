@@ -66,7 +66,7 @@ theorem isSolvable_quotient_map_solvableRadical {G : Type} [Group G] [Finite G]
       ← QuotientGroup.mk'_apply (CFSG.solvableRadical ↥K) (x ^ 2 ^ k)]
     exact hxL
   have := h2g.isNilpotent
-  exact IsNilpotent.to_isSolvable
+  exact Group.IsNilpotent.to_isSolvable
 
 private theorem le_twoResidual_of_forall_pow_mem {Q : Type} [Group Q] [Finite Q]
     {J' : Subgroup Q} (hJq : Group.IsPerfect ↥J')
@@ -95,7 +95,7 @@ private theorem le_twoResidual_of_forall_pow_mem {Q : Type} [Group Q] [Finite Q]
       (Subgroup.nontrivial_iff_ne_bot _).mpr hne
     have : Group.IsSolvable ↥(J'.map (QuotientGroup.mk' N)) := by
       have := h2g.isNilpotent
-      exact IsNilpotent.to_isSolvable
+      exact Group.IsNilpotent.to_isSolvable
     exact Group.IsPerfect.not_isSolvable ↥(J'.map (QuotientGroup.mk' N)) inferInstance
   have hmem : J' ≤ (QuotientGroup.mk' N).ker := (Subgroup.map_eq_bot_iff J').mp hbot
   rw [QuotientGroup.ker_mk'] at hmem
@@ -117,7 +117,7 @@ private theorem perfectCore_le_of_forall_pow_mem {Q : Type} [Group Q] [Finite Q]
       rw [← QuotientGroup.mk_pow J' x (2 ^ k), QuotientGroup.eq_one_iff]
       exact hk
     have := h2g.isNilpotent
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   have : Group.IsSolvable (Q ⧸ J') := hsolv
   have hm : (perfectCore (⊤ : Subgroup Q)).map (QuotientGroup.mk' J') = ⊥ := by
     rw [map_perfectCore, Subgroup.map_top,

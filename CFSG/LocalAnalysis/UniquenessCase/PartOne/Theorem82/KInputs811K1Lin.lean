@@ -41,7 +41,8 @@ theorem pRank_three_projSL_le_two {F : Type} [Field F] [Finite F] (hF : ¬ 3 ∣
         exact orderOf_eq_prime (by decide) (by decide)
       omega
   have hqa : 1 ≤ padicValNat 3 (Fintype.card F ^ orderOf (Fintype.card F : ZMod 3) - 1) := by
-    refine one_le_padicValNat_of_dvd ?_ ?_
+    rw [Nat.padicValNat_def]
+    refine one_le_multiplicity_of_dvd ?_ ?_
     · have h1 : 1 < Fintype.card F ^ orderOf (Fintype.card F : ZMod 3) := by
         calc 1 < Fintype.card F := hq
           _ = Fintype.card F ^ 1 := (pow_one _).symm
@@ -103,7 +104,8 @@ theorem pRank_three_projSU_le_two {L : Type} [Field L] [Finite L] {ℓ f n : ℕ
         orderOf (-(((ℓ ^ f : ℕ)) : ZMod 3)) - 1 := by
       rw [dvd_pow_sub_one_iff, ordMod_neg_natCast]
     have hne := pow_sub_one_ne_zero hc2 hpos.ne'
-    exact one_le_padicValNat_of_dvd (by simpa using hne) (Int.natCast_dvd.1 hdvd)
+    show 1 ≤ multiplicity 3 _
+    exact one_le_multiplicity_of_dvd (by simpa using hne) (Int.natCast_dvd.1 hdvd)
   have hGU : CFSG.Open.pRank 3 (⊤ : Subgroup ↥(CFSG.Quasithin.StatedGU n (ℓ ^ f) L)) =
       n / orderOf (-(((ℓ ^ f : ℕ)) : ZMod 3)) :=
     CFSG.LocalAnalysis.RankThreeUC.S15.RankChevProof.pRank_eq_of_sylow_sigmaModel (p := 3)
@@ -151,7 +153,8 @@ theorem pRank_three_projSp_two_le_two {F : Type} [Field F] [Finite F] (hF : ¬ 3
         exact orderOf_eq_prime (by decide) (by decide)
       omega
   have hqa : 1 ≤ padicValNat 3 (Fintype.card F ^ orderOf (Fintype.card F : ZMod 3) - 1) := by
-    refine one_le_padicValNat_of_dvd ?_ ?_
+    rw [Nat.padicValNat_def]
+    refine one_le_multiplicity_of_dvd ?_ ?_
     · have h1 : 1 < Fintype.card F ^ orderOf (Fintype.card F : ZMod 3) := by
         calc 1 < Fintype.card F := hq
           _ = Fintype.card F ^ 1 := (pow_one _).symm

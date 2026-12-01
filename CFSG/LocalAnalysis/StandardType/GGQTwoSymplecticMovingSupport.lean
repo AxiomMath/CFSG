@@ -64,11 +64,11 @@ theorem conj_mem_movingFactor_of_fix_fixed (hK : Nat.card K = 2) (a : StatedSp n
     have hw₀ : spEnd a⁻¹ w ∈ LinearMap.ker (spEnd t - 1) := by
       apply LinearMap.mem_ker.mpr
       change spEnd t (spEnd a⁻¹ w) - spEnd a⁻¹ w = 0
-      rw [← Module.End.mul_apply, ← spEnd_mul,
-        show t * a⁻¹ = a⁻¹ * (a * t * a⁻¹) by group, spEnd_mul, Module.End.mul_apply, hwfix, sub_self]
+      rw [← mul_apply_eq_comp, ← spEnd_mul,
+        show t * a⁻¹ = a⁻¹ * (a * t * a⁻¹) by group, spEnd_mul, mul_apply_eq_comp, hwfix, sub_self]
     apply spEnd_injective' a⁻¹
-    rw [← Module.End.mul_apply, ← spEnd_mul,
-      show a⁻¹ * (a * g * a⁻¹) = g * a⁻¹ by group, spEnd_mul, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, ← spEnd_mul,
+      show a⁻¹ * (a * g * a⁻¹) = g * a⁻¹ by group, spEnd_mul, mul_apply_eq_comp]
     exact hfix _ hw₀
 
 omit [Finite K] [CharP K 2] in

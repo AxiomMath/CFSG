@@ -44,7 +44,7 @@ theorem injective_of_mem_endOn (hI : IsIrr H I) {f : Module.End (ZMod 2) I}
     have hh : conjSub h I = I := hI.1.conjSub_eq hH
     refine ⟨restrictEquiv h I hh k, ?_, rfl⟩
     have := congrArg (fun g : Module.End (ZMod 2) I => g k) (hf h hh hH)
-    simp only [Module.End.mul_apply, LinearEquiv.coe_coe] at this
+    simp only [mul_apply_eq_comp, LinearEquiv.coe_coe] at this
     have hk' : f k = 0 := hk
     show f (restrictEquiv h I hh k) = 0
     rw [← this, hk', map_zero]
@@ -79,7 +79,7 @@ theorem conj_mem_endOn {a : GLV V} (haI : conjSub a I = I) (ha' : ∀ h ∈ H, a
   refine LinearMap.ext fun x => ?_
   obtain ⟨y, rfl⟩ := (restrictEquiv a I haI).surjective x
   have key := congrArg (fun g : Module.End (ZMod 2) I => g y) (hf _ hh' hH')
-  simp only [Module.End.mul_apply, LinearEquiv.coe_coe] at key
+  simp only [mul_apply_eq_comp, LinearEquiv.coe_coe] at key
   have hA : ∀ z : ↥I, restrictEquiv a I haI (restrictEquiv (a⁻¹ * h * a) I hh' z) =
       restrictEquiv h I hh (restrictEquiv a I haI z) := by
     intro z
@@ -90,7 +90,7 @@ theorem conj_mem_endOn {a : GLV V} (haI : conjSub a I = I) (ha' : ∀ h ∈ H, a
       restrictEquiv (a⁻¹ * h * a) I hh' y := by
     apply (restrictEquiv a I haI).injective
     rw [LinearEquiv.apply_symm_apply, hA y]
-  simp only [Module.End.mul_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+  simp only [mul_apply_eq_comp, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
   rw [h2, ← key, hA]
 
 theorem endTrivial_of_finrank_raU_eq_one [Finite V] (hI : IsIrr H I)
@@ -109,7 +109,7 @@ theorem endTrivial_of_finrank_raU_eq_one [Finite V] (hI : IsIrr H I)
     have hTf : ∀ y : I, f₀ (T y) = T (f₀ y) := by
       intro y
       have := congrArg (fun g : Module.End (ZMod 2) I => g y) (hcomm f₀ hf₀)
-      simp only [Module.End.mul_apply, LinearEquiv.coe_coe] at this
+      simp only [mul_apply_eq_comp, LinearEquiv.coe_coe] at this
       show f₀ (ā y - y) = ā (f₀ y) - f₀ y
       rw [map_sub, this]
     obtain ⟨c, hc0, hc⟩ := finrank_eq_one_iff'.1 hTrk
@@ -144,9 +144,9 @@ theorem endTrivial_of_finrank_raU_eq_one [Finite V] (hI : IsIrr H I)
       refine LinearMap.ext fun x => ?_
       have h0' : (ā : I →ₗ[ZMod 2] I) * f₁ * (ā.symm : I →ₗ[ZMod 2] I) - f₁ = 0 := h0
       have := congrArg (fun g : Module.End (ZMod 2) I => g (ā x)) h0'
-      simp only [LinearMap.sub_apply, Module.End.mul_apply, LinearEquiv.coe_coe,
+      simp only [LinearMap.sub_apply, mul_apply_eq_comp, LinearEquiv.coe_coe,
         LinearEquiv.symm_apply_apply, LinearMap.zero_apply] at this
-      simp only [Module.End.mul_apply, LinearEquiv.coe_coe]
+      simp only [mul_apply_eq_comp, LinearEquiv.coe_coe]
       exact sub_eq_zero.1 this
     have hcinj := injective_of_mem_endOn hI hcmem hc0
     set P : Submodule (ZMod 2) I := LinearMap.ker T with hP
@@ -193,8 +193,8 @@ theorem endTrivial_of_hIso {J : Submodule (ZMod 2) V} (hI : Invariant H I)
     have hhI : conjSub h I = I := hI.conjSub_eq hH
     refine LinearMap.ext fun i => ?_
     have key := congrArg (fun g : Module.End (ZMod 2) I => g (φ i)) (hf h hhI hH)
-    simp only [Module.End.mul_apply, LinearEquiv.coe_coe] at key
-    simp only [hf', Module.End.mul_apply, LinearEquiv.coe_coe, LinearMap.coe_comp,
+    simp only [mul_apply_eq_comp, LinearEquiv.coe_coe] at key
+    simp only [hf', mul_apply_eq_comp, LinearEquiv.coe_coe, LinearMap.coe_comp,
       Function.comp_apply]
     rw [hφ1 h hhJ hhI hH, ← key, hφ2 h hhJ hhI hH]
   have hfeq : ∀ x : I, f x = φ (f' (φ.symm x)) := by

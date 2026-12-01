@@ -73,7 +73,7 @@ theorem fseq_step (hg3 : g ^ 3 = 1) (hcg : ∀ j, 2 ≤ j → ∀ w ∈ A j, cx 
     exact S.anti _ _ (by omega) this
   have hprod : c1 ^ 3 * c2 ^ 3 * c3 ∈ A (6 + i) := by
     rw [cube_reorder hT]
-    have := Subgroup.Normal.conj_mem hN _ hcomm (c1 ^ 2)
+    have := hN.conj_mem _ hcomm (c1 ^ 2)
     simpa [mul_assoc] using this
   have h2cube : c2 ^ 3 ∈ A (6 + i) := by
     have := S.cube_mem' (k := 4 + i) (by omega) hc2m

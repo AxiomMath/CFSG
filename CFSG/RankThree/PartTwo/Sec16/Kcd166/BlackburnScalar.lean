@@ -1268,7 +1268,7 @@ theorem blackburnScalarAut_holds : CFSG.RankThree.PartTwo.KFacts.BlackburnScalar
     · by_cases hPEC : S.E ⊔ S.C = ⊤
       · exact case_C_le_frattini_sup S hCΦ hPEC
       · exact case_C_le_frattini_not_sup hp2 hP S hCΦ hPEC
-    · obtain ⟨c, hcC⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top S.C).mp S.Ccyclic
+    · obtain ⟨c, hcC⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq S.C).mp S.Ccyclic
       have hcC' : S.C = Subgroup.zpowers c := hcC.symm
       have hcΦ : c ∉ frattini P := by
         intro hc

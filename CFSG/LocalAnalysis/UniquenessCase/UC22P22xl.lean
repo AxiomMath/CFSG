@@ -112,7 +112,7 @@ theorem sl2_theta_mem {n : ℕ} (hF : Nat.card F = 2 ^ n) (hn : 1 ≤ n)
   have hpow : Θl ^ (2 ^ k) = 1 := by
     apply LinearEquiv.ext
     intro v
-    rw [LinearEquiv.pow_apply]
+    rw [pow_apply_eq_iterate]
     exact hord v
   let eGL : GL (Fin 2) F ≃* ((Fin 2 → F) ≃ₗ[F] (Fin 2 → F)) :=
     Matrix.GeneralLinearGroup.toLin.trans

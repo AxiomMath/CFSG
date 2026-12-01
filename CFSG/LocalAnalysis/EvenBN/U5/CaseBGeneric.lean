@@ -137,7 +137,7 @@ theorem commutatorElement_mem_of_perfect {K F F₂ : Subgroup G} (hK : ⁅K, K�
   have hper : Group.IsPerfect K := Subgroup.isPerfect_iff.2 hK
   have hker : φ.ker = ⊤ := by
     rw [eq_top_iff, ← hper.commutator_eq_top]
-    exact Abelianization.commutator_subset_ker φ
+    exact Group.Abelianization.commutator_le_ker φ
   intro k hk
   have hk' : φ ⟨k, hk⟩ = 1 := by
     rw [← MonoidHom.mem_ker, hker]

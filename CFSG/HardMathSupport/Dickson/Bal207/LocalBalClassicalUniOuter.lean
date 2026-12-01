@@ -354,9 +354,11 @@ theorem core_centralizer_primeFormP_eq_bot
   classical
   have : Finite (primeFormP h (idGram K n)) := finite_primeFormP
   have hinj := mk_injective_of_eq_bot hZ
-  have key : ∀ z : gramSU h (idGram K n), ((z : primeFormP h (idGram K n)) *
-      (x : primeFormP h (idGram K n)) = (x : primeFormP h (idGram K n)) *
-      (z : primeFormP h (idGram K n))) ↔ z * x = x * z := fun z => by
+  have key : ∀ z : gramSU h (idGram K n),
+      Commute (z : primeFormP h (idGram K n)) (x : primeFormP h (idGram K n)) ↔
+        Commute z x := fun z => by
+    show ((z : primeFormP h (idGram K n)) * (x : primeFormP h (idGram K n)) =
+      (x : primeFormP h (idGram K n)) * (z : primeFormP h (idGram K n))) ↔ z * x = x * z
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
     exact hinj.eq_iff
   have hc : Subgroup.centralizer ({(x : primeFormP h (idGram K n))} :

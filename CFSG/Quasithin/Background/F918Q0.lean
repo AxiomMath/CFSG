@@ -258,7 +258,8 @@ theorem rk_commModSub_le {A : Subgroup (MulAut V)} (hA : IsElemAbelian2 A) {U D 
       exact (Subgroup.card_mul_index φ.ker).symm
     have hrkW : rk ↥W = rk ↥φ.ker + rk ↥φ.range := by
       unfold rk
-      rw [hcardW, padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne']
+      simp only [Nat.padicValNat_def]
+      rw [hcardW, Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne']
     have hrange : rk ↥φ.range ≤ rk ↥D := (rk_mono (le_top (a := φ.range))).trans (le_of_eq rk_top)
     have hfixg : ∀ {h : MulAut V}, h ∈ A → ∀ {u : V}, gg u = u → gg (h u * u⁻¹) = h u * u⁻¹ := by
       intro h hh u hu

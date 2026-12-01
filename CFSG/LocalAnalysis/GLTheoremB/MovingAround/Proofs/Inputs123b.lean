@@ -817,14 +817,15 @@ theorem not_isLocallyOTwoBalanced_of_map {p : ℕ} {M M' : Type*} [Group M] [Gro
         have hxd' : x ∈ Subgroup.centralizer ({d} : Set (MulAut M)) := hxd
         rw [Subgroup.mem_centralizer_singleton_iff] at hxd'
         show Φ x ∈ Subgroup.centralizer ({Φ d} : Set (MulAut M'))
-        rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hxd']
+        rw [Subgroup.mem_centralizer_singleton_iff]
+        exact hxd'.map Φ
       · rintro _ ⟨⟨x, hxH, rfl⟩, hxd⟩
         refine ⟨x, ⟨hxH, ?_⟩, rfl⟩
         have hxd' : Φ x ∈ Subgroup.centralizer ({Φ d} : Set (MulAut M')) := hxd
-        rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul] at hxd'
+        rw [Subgroup.mem_centralizer_singleton_iff] at hxd'
         show x ∈ Subgroup.centralizer ({d} : Set (MulAut M))
         rw [Subgroup.mem_centralizer_singleton_iff]
-        exact hΦ hxd'
+        exact Commute.of_map hΦ hxd'
     have h1 : (⨅ (e : MulAut M) (_ : e ∈ D) (_ : e ≠ 1),
         pCoreOf 2 (H ⊓ Subgroup.centralizer ({e} : Set (MulAut M)))).map Φ ≤
         (pCoreOf 2 S).map Φ :=

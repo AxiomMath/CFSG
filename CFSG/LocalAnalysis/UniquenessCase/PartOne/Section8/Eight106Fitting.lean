@@ -57,7 +57,7 @@ private theorem R_solvable {B : Subgroup G} :
   have hnil : Group.IsNilpotent (CFSG.fittingSubgroupOf (centralizer (B : Set G))) :=
     fittingSubgroupOf_isNilpotent (centralizer (B : Set G))
   have : Group.IsNilpotent (CFSG.fittingSubgroupOf (centralizer (B : Set G))) := hnil
-  exact IsNilpotent.to_isSolvable
+  exact Group.IsNilpotent.to_isSolvable
 
 omit [Finite G] in
 private theorem K_le_centralizer {L B : Subgroup G} :
@@ -246,7 +246,7 @@ private theorem exists_D {hK2 : KU45Syl3} {D : Data G} {L P B : Subgroup G} {p n
     exact pow_dvd_pow 3 (Nat.succ_le_of_lt hfact)
   obtain ⟨d, hd⟩ := exists_prime_orderOf_dvd_card' (G := (P ⊓ K : Subgroup G)) (p := 3) h3dvd'
   refine ⟨Subgroup.zpowers d, ?_, ?_⟩
-  · simpa [K] using Subgroup.zpowers_le.mpr d.2
+  · simp [K]
   · rw [Nat.card_zpowers, Subgroup.orderOf_coe]
     exact hd
 
@@ -308,8 +308,8 @@ private theorem mem_centralizer_A_of_commute_D {D : Data G} {L P B : Subgroup G}
   have hx_cent_BD : x ∈ centralizer ((B ⊔ Dsub : Subgroup G) : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
-    have hy' : y * x = x * y := by
-      simpa [Subgroup.mem_centralizer_singleton_iff] using hBD_le_cent hy
+    have hy' : y * x = x * y :=
+      (Subgroup.mem_centralizer_singleton_iff.mp (hBD_le_cent hy)).eq
     exact hy'
   have hx_cent_E : x ∈ centralizer (E : Set G) := by
     rwa [hBDE] at hx_cent_BD

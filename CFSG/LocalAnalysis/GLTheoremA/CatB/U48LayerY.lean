@@ -23,8 +23,8 @@ theorem restrictCent_mem (φ : ↥L →* SU4) {y : G} (hyL : y ∈ L) {z : SU4} 
     φ (Subgroup.inclusion (inf_le_left : L ⊓ cx y ≤ L) x) ∈
       Subgroup.centralizer ({z} : Set SU4) := by
   subst hz
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  have h : (x : G) * y = y * (x : G) := Subgroup.mem_centralizer_singleton_iff.1 x.2.2
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+  have h : (x : G) * y = y * (x : G) := Subgroup.mem_centralizer_singleton_iff.1 x.2.2 |>.eq
   rw [← map_mul, ← map_mul]
   exact congrArg φ (Subtype.ext h)
 

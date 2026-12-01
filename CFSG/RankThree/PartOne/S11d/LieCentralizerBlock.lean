@@ -25,6 +25,7 @@ theorem isComponentOf_map_block {H : Type*} {T : Type} [Group H] [Group T] (π :
     rintro _ ⟨g, hg, rfl⟩
     have hg' : g * A = A * g := Subgroup.mem_centralizer_singleton_iff.mp hg
     refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
+    show π g * π A = π A * π g
     rw [← map_mul, ← map_mul, hg']
   have hD₀C0 : D₀ ≤ C0 := Subgroup.map_mono hBC
   have hconj1 : ∀ g ∈ Cx, ∀ h ∈ C0, g * h * g⁻¹ ∈ C0 := by

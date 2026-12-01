@@ -184,22 +184,22 @@ theorem finrank_eigenspace_conj {K V : Type*} [Field K] [AddCommGroup V] [Module
       Module.finrank K (Module.End.eigenspace A μ) := by
   have hPinj : Function.Injective P := fun v w h => by
     have := congrArg Q h
-    rwa [← Module.End.mul_apply, ← Module.End.mul_apply, hQP, Module.End.one_apply,
-      Module.End.one_apply] at this
+    rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, hQP, one_apply_eq_self,
+      one_apply_eq_self] at this
   have hQinj : Function.Injective Q := fun v w h => by
     have := congrArg P h
-    rwa [← Module.End.mul_apply, ← Module.End.mul_apply, hPQ, Module.End.one_apply,
-      Module.End.one_apply] at this
+    rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, hPQ, one_apply_eq_self,
+      one_apply_eq_self] at this
   apply le_antisymm
   · refine A4Data.finrank_le_of_mapsTo hQinj fun v hv => ?_
     rw [Module.End.mem_eigenspace_iff] at hv ⊢
     have := congrArg Q hv
-    rwa [Module.End.mul_apply, Module.End.mul_apply, ← Module.End.mul_apply Q P,
-      hQP, Module.End.one_apply, map_smul] at this
+    rwa [mul_apply_eq_comp, mul_apply_eq_comp, ← mul_apply_eq_comp Q P,
+      hQP, one_apply_eq_self, map_smul] at this
   · refine A4Data.finrank_le_of_mapsTo hPinj fun v hv => ?_
     rw [Module.End.mem_eigenspace_iff] at hv ⊢
-    rw [Module.End.mul_apply, Module.End.mul_apply, ← Module.End.mul_apply Q P, hQP,
-      Module.End.one_apply, hv, map_smul]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, ← mul_apply_eq_comp Q P, hQP,
+      one_apply_eq_self, hv, map_smul]
 
 theorem false_of_alt7_local {G : Type} [Group G] [Finite G] {L : Subgroup G} {p : ℕ}
     {C : Subgroup (CFSG.pCore p L)} (hcrit : Crit135 L p C) (ψL : L →* alternatingGroup (Fin 7))

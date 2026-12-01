@@ -290,9 +290,9 @@ theorem kaUS_mem_uBlock_of_transvection {I : Finset (Fin n)} {v : Fin n → K}
   rw [hg, Matrix.add_apply, Matrix.smul_apply, Matrix.smul_apply, vecMulVec_apply]
   rcases hxz with hx | hz
   · rw [hvI x hx]
-    simp [one_apply]
+    simp [Matrix.one_apply]
   · rw [hvI z hz]
-    simp [one_apply]
+    simp [Matrix.one_apply]
 
 include h in
 theorem kaUS_exists_isotropic {I : Finset (Fin n)} (hI : 2 ≤ I.card) :

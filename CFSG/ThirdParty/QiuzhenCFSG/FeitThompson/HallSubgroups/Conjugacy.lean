@@ -538,34 +538,34 @@ public theorem CFSG.exists_conj_eq_of_isHallSubgroup_of_solvable
     have hG'_pos : 0 < Nat.card G' := Nat.card_pos (α := G')
     have hG'_one_lt : 1 < Nat.card G' :=
       lt_of_le_of_ne (Nat.succ_le_iff.mp hG'_pos) (Ne.symm hG')
-    let pds : ℕ → Prop := fun i => derivedSeries G' i = ⊥
+    let pds : ℕ → Prop := fun i => Subgroup.derivedSeries G' i = ⊥
     have hpds : ∃ i, pds i := hsolv'.solvable
     let i : ℕ := Nat.find hpds
-    have hi_spec : derivedSeries G' i = ⊥ := Nat.find_spec hpds
+    have hi_spec : Subgroup.derivedSeries G' i = ⊥ := Nat.find_spec hpds
     have hi_ne_zero : i ≠ 0 := by
       intro hi0
-      have h0 : derivedSeries G' 0 = ⊥ := by simpa [i, hi0] using hi_spec
+      have h0 : Subgroup.derivedSeries G' 0 = ⊥ := by simpa [i, hi0] using hi_spec
       have htop : (⊤ : Subgroup G') = (⊥ : Subgroup G') := by
-        simpa [derivedSeries_zero] using h0
+        simpa [Subgroup.derivedSeries_zero] using h0
       have hcard' : Nat.card G' = 1 := by
         have : Nat.card (⊤ : Subgroup G') = 1 := by
           exact (Subgroup.card_eq_one (H := (⊤ : Subgroup G'))).2 htop
         simpa using this
       exact (ne_of_gt hG'_one_lt) hcard'
-    let N : Subgroup G' := derivedSeries G' (i - 1)
+    let N : Subgroup G' := Subgroup.derivedSeries G' (i - 1)
     have hN_ne_bot : N ≠ ⊥ := by
       have hi_lt : i - 1 < i := Nat.sub_one_lt hi_ne_zero
       have : ¬ pds (i - 1) := Nat.find_min hpds hi_lt
       exact fun hN_bot => this (by simp only [pds, N, hN_bot])
-    have _ : N.Normal := derivedSeries_normal (G := G') (i - 1)
-    have _ : N.Characteristic := derivedSeries_characteristic (G := G') (i - 1)
+    have _ : N.Normal := Subgroup.derivedSeries_normal (G := G') (i - 1)
+    have _ : N.Characteristic := Subgroup.derivedSeries_characteristic (G := G') (i - 1)
     have hcomm_bot : ⁅N, N⁆ = ⊥ := by
       have hi1 : i - 1 + 1 = i := Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hi_ne_zero)
-      have hderived : derivedSeries G' i = ⁅N, N⁆ := by
+      have hderived : Subgroup.derivedSeries G' i = ⁅N, N⁆ := by
         calc
-          derivedSeries G' i = derivedSeries G' (i - 1 + 1) := by simp only [hi1]
-          _ = ⁅derivedSeries G' (i - 1), derivedSeries G' (i - 1)⁆ := by
-                simp only [derivedSeries_succ]
+          Subgroup.derivedSeries G' i = Subgroup.derivedSeries G' (i - 1 + 1) := by simp only [hi1]
+          _ = ⁅Subgroup.derivedSeries G' (i - 1), Subgroup.derivedSeries G' (i - 1)⁆ := by
+                simp only [Subgroup.derivedSeries_succ]
           _ = ⁅N, N⁆ := by simp only [N]
       simpa [hderived] using hi_spec
     have _ : IsMulCommutative (↥N) := by

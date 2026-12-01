@@ -87,7 +87,7 @@ theorem card_le_of_comm (hc : U3RootCoords T₁ σ u v) {A₁ B : Subgroup G}
   refine Nat.card_le_card_of_injective f fun z z' hzz' => ?_
   have h1 : Multiplicative.toAdd (z : Multiplicative E) / u y₀ =
       Multiplicative.toAdd (z' : Multiplicative E) / u y₀ := congrArg Subtype.val hzz'
-  rw [div_left_inj' hα] at h1
+  rw [div_left_inj₀ hα] at h1
   exact Subtype.ext (by simpa using congrArg Multiplicative.ofAdd h1)
 
 omit [Finite E] in
@@ -146,7 +146,7 @@ theorem exists_comm_of_mem (hc : U3RootCoords T₁ σ u v) {A₁ : Subgroup G} (
       refine ⟨fun z z' hzz' => ?_, fun a => ?_⟩
       · have h1 : Multiplicative.toAdd (z : Multiplicative E) / c =
             Multiplicative.toAdd (z' : Multiplicative E) / c := congrArg Subtype.val hzz'
-        rw [div_left_inj' hc0] at h1
+        rw [div_left_inj₀ hc0] at h1
         exact Subtype.ext (by simpa using congrArg Multiplicative.ofAdd h1)
       · obtain ⟨b, hb⟩ := hsurj a
         refine ⟨⟨ψ b, b, rfl⟩, Subtype.ext ?_⟩

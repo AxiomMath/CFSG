@@ -75,7 +75,7 @@ theorem perfectResidual_projImage_glPi_eq (hK : Sec4.PiField π p f K) (hq2 : 2 
     Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hSP).symm.toMonoidHom)
       (MulEquiv.surjective _)
   refine le_antisymm ?_ (Item87Res2Proof.le_perfectResidual_of_isPerfect hperfS')
-  rw [← Sec13.commutator_projImage_glPi hK hq2, ← derivedSeries_one]
+  rw [← Sec13.commutator_projImage_glPi hK hq2, ← Subgroup.derivedSeries_one]
   exact iInf_le _ 1
 
 theorem isSimpleGroup_projImage_slPi (hK : Sec4.PiField π p f K) (hq2 : 2 < p ^ f) :

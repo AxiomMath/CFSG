@@ -49,8 +49,8 @@ private theorem CFSG.section10_derivedSubgroup_isPGroup_of_theorem_5_5_a
     have hcomm_le : _root_.commutator A ≤ pCore r A :=
       (Subgroup.Normal.quotient_commutative_iff_commutator_le
         (N := pCore r A)).1 hquot_comm
-    change derivedSeries A 1 ≤ pCore r A
-    rw [derivedSeries_one]
+    change Subgroup.derivedSeries A 1 ≤ pCore r A
+    rw [Subgroup.derivedSeries_one]
     exact hcomm_le
   let Dsub : Subgroup (pCore r A) := (derivedSubgroup A).subgroupOf (pCore r A)
   have hDsubp : IsPGroup r Dsub :=
@@ -135,8 +135,8 @@ public theorem CFSG.section10_le_centralizer_of_le_derived_normalizer_of_narrow
     let ψ : N →* A := φ.rangeRestrict
     have hψsurj : Function.Surjective ψ := φ.rangeRestrict_surjective
     have hmap_der : (derivedSubgroup N).map ψ = derivedSubgroup A := by
-      simpa [derivedSubgroup, derivedSeries_one] using
-        map_derivedSeries_eq (f := ψ) hψsurj 1
+      change (Subgroup.derivedSeries N 1).map ψ = Subgroup.derivedSeries A 1
+      exact Subgroup.map_derivedSeries_eq (f := ψ) hψsurj 1
     have hP_le_N : P ≤ N := by
       intro x hxP
       have hxD : x ∈ ambientDerivedSubgroup N := hPder hxP

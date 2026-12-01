@@ -94,7 +94,8 @@ theorem isPGroup_centralizer_of_isSz (hH : CFSG.Quasithin.IsSz n H) {x : H}
     have hy2 := y.2
     rw [Subgroup.mem_centralizer_singleton_iff] at hy2
     rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa using congrArg e hy2
+    show e y.1 * e x = e x * e y.1
+    simpa only [map_mul] using congrArg e hy2
   obtain ⟨k, hk⟩ := (CFSG.SignalizerFunctorTheorem.McBride.SzModel.sz_involution_centralizer
     ha (e x) hx').exists_orderOf_eq_pow ⟨e y.1, hy⟩
   refine ⟨k, ?_⟩

@@ -69,8 +69,8 @@ theorem card_fix_le_two (hk : Fintype.card k = 4) (hcard : Nat.card SL(2, k) = 6
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h60 : (Nat.card SL(2, k)).factorization 2 = 2 := by
     rw [hcard, Nat.factorization_def _ Nat.prime_two,
-      show (60 : ℕ) = 2 ^ 2 * 15 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+      show (60 : ℕ) = 2 ^ 2 * 15 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
   have hU : Nat.card (upperRootGroup k) = 4 := by
     have hset : ((upperRootGroup k : Subgroup SL(2, k)) : Set SL(2, k)) = Set.range uElt := by
       ext g

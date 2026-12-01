@@ -102,7 +102,7 @@ theorem card_le_of_forall_pow_eq {p : ℕ} (hp : 1 < p) (h : ∀ z : E, z ^ p = 
     Nat.card E ≤ p := by
   classical
   have := Fintype.ofFinite E
-  have hne : (X ^ p - X : E[X]) ≠ 0 := FiniteField.X_pow_card_sub_X_ne_zero E hp
+  have hne : (X ^ p - X : E[X]) ≠ 0 := X_pow_sub_X_ne_zero hp
   have hsub : (Finset.univ : Finset E) ⊆ (X ^ p - X : E[X]).roots.toFinset := fun z _ => by
     rw [Multiset.mem_toFinset, mem_roots hne, IsRoot, eval_sub, eval_pow, eval_X, h z, sub_self]
   calc Nat.card E = (Finset.univ : Finset E).card := by
@@ -110,7 +110,7 @@ theorem card_le_of_forall_pow_eq {p : ℕ} (hp : 1 < p) (h : ∀ z : E, z ^ p = 
     _ ≤ (X ^ p - X : E[X]).roots.toFinset.card := Finset.card_le_card hsub
     _ ≤ Multiset.card (X ^ p - X : E[X]).roots := Multiset.toFinset_card_le _
     _ ≤ (X ^ p - X : E[X]).natDegree := card_roots' _
-    _ = p := FiniteField.X_pow_card_sub_X_natDegree_eq E hp
+    _ = p := natDegree_X_pow_sub_X hp
 
 theorem omega_pow_two_pow (hK : Nat.card K = 2 ^ g) (hg : 1 ≤ g) (hE : Nat.card E = Nat.card K ^ 2)
     (hfin : finrank K E = 2) (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
@@ -438,7 +438,7 @@ theorem omegaMinusUnitaryPairInput_holds : OmegaMinusUnitaryPairInput := by
     have h3 := congrArg (fun u : sesqUnitaryGroup B =>
       ((u : LinearMap.GeneralLinearGroup E (HypIndex k 1 → E)) : Module.End E (HypIndex k 1 → E))
         (Pi.single (.inr (.inl 0)) 1)) h1
-    simp only [hy₀, hyU, OneMemClass.coe_one, Units.val_one, Module.End.one_apply] at h3
+    simp only [hy₀, hyU, OneMemClass.coe_one, Units.val_one, one_apply_eq_self] at h3
     have h4 := congrFun h3 (.inr (.inl 0))
     simpa using h4
   have hcomm : x₀ * y₀ = y₀ * x₀ := by
@@ -446,7 +446,7 @@ theorem omegaMinusUnitaryPairInput_holds : OmegaMinusUnitaryPairInput := by
     apply Units.ext
     apply LinearMap.ext
     intro v
-    simp only [Subgroup.coe_mul, Units.val_mul, Module.End.mul_apply, hy₀, hyU, map_smul]
+    simp only [Subgroup.coe_mul, Units.val_mul, mul_apply_eq_comp, hy₀, hyU, map_smul]
   refine ⟨⟨T x₀, hxΩ⟩, ⟨T y₀, hyΩ⟩, ℓ, ?_, ?_, ?_, hℓ, ?_, ?_⟩
   · apply Subtype.ext
     simp only [Subgroup.coe_mul]

@@ -64,7 +64,8 @@ theorem map_commutator_inf_centralizer (φ : G ≃* H) (t : G) :
     rw [commutator_def, commutator_def, map_commutator,
       map_top_of_surjective _ φ.surjective]
   ext y
-  simp only [mem_map, mem_inf, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
+  simp only [mem_map, mem_inf, mem_centralizer_singleton_iff, commute_iff_eq,
+    MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨x, ⟨hxG, hxt⟩, rfl⟩
     refine ⟨hc ▸ ⟨x, hxG, rfl⟩, ?_⟩

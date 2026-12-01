@@ -223,7 +223,7 @@ theorem map_colMat (φ : K →+* K) (v : κ → ι → K) :
 theorem mul_colMat [Fintype ι] (A : Matrix ι ι K) (v : κ → ι → K) :
     A * colMat v = colMat fun i => A *ᵥ v i := by
   ext a i
-  simp [colMat, mul_apply, mulVec, dotProduct]
+  simp [colMat, Matrix.mul_apply, mulVec, dotProduct]
 
 theorem colMat_mul_smul_one [Fintype κ] [DecidableEq κ] (v : κ → ι → K) (d : K) :
     colMat v * (d • 1 : Matrix κ κ K) = colMat fun i => d • v i := by
@@ -234,8 +234,8 @@ theorem gram_colMat [Fintype ι] (φ : K →+* K) (J : Matrix ι ι K) (v : κ �
     ((colMat v).map φ)ᵀ * J * colMat v =
       Matrix.of fun i j => (fun a => φ (v i a)) ⬝ᵥ (J *ᵥ v j) := by
   ext i j
-  simp only [colMat, mul_apply, transpose_apply, map_apply, of_apply, dotProduct, mulVec,
-    Finset.sum_mul, Finset.mul_sum, mul_assoc]
+  simp only [colMat, Matrix.mul_apply, Matrix.transpose_apply, Matrix.map_apply, Matrix.of_apply,
+    dotProduct, mulVec, Finset.sum_mul, Finset.mul_sum, mul_assoc]
   rw [Finset.sum_comm]
 
 end Columns

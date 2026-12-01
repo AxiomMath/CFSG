@@ -14,7 +14,7 @@ private theorem mem_of_forall_orthogonal_inner_eq_zero
     (V : Submodule ℝ (RootSpace τ)) {x : RootSpace τ}
     (h : ∀ v ∈ Submodule.orthogonal V, inner ℝ x v = 0) : x ∈ V := by
   have : FiniteDimensional ℝ V := FiniteDimensional.finiteDimensional_submodule V
-  have : CompleteSpace V := FiniteDimensional.complete ℝ V
+  have : CompleteSpace V := FiniteDimensional.completeSpace ℝ V
   rw [← Submodule.orthogonal_orthogonal (K := V)]
   exact (Submodule.mem_orthogonal' (Submodule.orthogonal V) x).2 h
 

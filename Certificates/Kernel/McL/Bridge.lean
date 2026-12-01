@@ -117,8 +117,8 @@ theorem φ1_gen1 : ∀ c < 4, φ1 (gen1 c) = yv gP c := by
   congr 1
   exact Nat.mod_eq_of_lt hc
 
-theorem gens_eq : Sporadic.mclPresentation.generatorCount = 2 := by
-  simp [GroupPresentation.generatorCount, Sporadic.mclPresentation_generatorNames]
+theorem gens_eq : Sporadic.mclPresentation.generatorCount = 2 :=
+  Sporadic.mclPresentation_generatorCount
 
 theorem b_pow5 : gP 1 ^ 5 = 1 := by
   have h := (tc_ok 1 (by norm_num)).2

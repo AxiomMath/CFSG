@@ -456,13 +456,13 @@ theorem no_small_index_12 (hJ : JordanPrimeCycle) (H : Subgroup (Perm (Fin 12)))
 theorem factorization_16_five : (Nat.factorial 16).factorization 5 = 3 := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   rw [Nat.factorization_def _ (by norm_num : Nat.Prime 5)]
-  rw [padicValNat_factorial (b := 3) (by norm_num [Nat.log])]
+  rw [multiplicity_factorial (b := 3) (by norm_num [Nat.log])]
   decide
 
 theorem factorization_16_seven : (Nat.factorial 16).factorization 7 = 2 := by
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   rw [Nat.factorization_def _ (by norm_num : Nat.Prime 7)]
-  rw [padicValNat_factorial (b := 3) (by norm_num [Nat.log])]
+  rw [multiplicity_factorial (b := 3) (by norm_num [Nat.log])]
   decide
 
 theorem no_small_index_16 (hJ : JordanPrimeCycle) (H : Subgroup (Perm (Fin 16)))

@@ -190,14 +190,14 @@ theorem polar_perm_eq_of_mem_normalizer (hG : G ≤ TauCeti.QuadraticMap.orthogo
         rw [hσu, coe_toPermHom_orbit_apply, coe_toPermHom_orbit_apply,
           ← hpolG h' ((σ p₀ : X) : V)]
         congr 1
-        rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, mul_inv_cancel]
+        rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, mul_inv_cancel]
         rfl
     _ = QuadraticMap.polar q ((σ p₀ : X) : V) ((σ (ρ h⁻¹ v) : X) : V) := by rw [hσv]
     _ = QuadraticMap.polar q x₀ ((ρ h⁻¹ v : X) : V) := hbase _
     _ = QuadraticMap.polar q ((u : X) : V) ((v : X) : V) := by
         rw [coe_toPermHom_orbit_apply, ← hpolG h x₀, ← hh]
         congr 1
-        rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, mul_inv_cancel]
+        rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, mul_inv_cancel]
         rfl
 
 theorem distinct_subdegrees_spanning_orbit_linearizes_normalizer [FiniteDimensional (ZMod 2) V]
@@ -293,7 +293,7 @@ theorem distinct_subdegrees_spanning_orbit_linearizes_normalizer [FiniteDimensio
     refine LinearMap.ext_on hspan fun x hx => ?_
     have hgx := coe_toPermHom_orbit_apply g (π⁻¹ ⟨x, hx⟩)
     have hg'x := coe_toPermHom_orbit_apply g' ⟨x, hx⟩
-    rw [LinearEquiv.coe_coe, LinearEquiv.coe_coe, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [LinearEquiv.coe_coe, LinearEquiv.coe_coe, mul_apply_eq_comp, mul_apply_eq_comp,
       hMinv ⟨x, hx⟩, ← hgx, hM, ← hg'x, hg']
     rfl
   refine ⟨L, hLq, hLx, fun L' hL' => LinearMap.ext_on hspan fun x hx => ?_, ?_, fun g => ?_⟩

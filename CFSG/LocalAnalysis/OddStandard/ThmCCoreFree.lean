@@ -45,24 +45,24 @@ theorem free_of_cores (hO : pPrimeCore 2 X = ⊥) (hO2 : pCore 2 X = ⊥) :
   have := hNn
   by_contra hne
   have hnt : Nontrivial N := (Subgroup.nontrivial_iff_ne_bot N).2 hne
-  have hex : ∃ n, derivedSeries N n = ⊥ := hNs.solvable
-  have hk : derivedSeries N (Nat.find hex) = ⊥ := Nat.find_spec hex
+  have hex : ∃ n, Subgroup.derivedSeries N n = ⊥ := hNs.solvable
+  have hk : Subgroup.derivedSeries N (Nat.find hex) = ⊥ := Nat.find_spec hex
   have hk0 : Nat.find hex ≠ 0 := by
     intro h
-    rw [h, derivedSeries_zero] at hk
+    rw [h, Subgroup.derivedSeries_zero] at hk
     exact top_ne_bot hk
   obtain ⟨j, hj⟩ : ∃ j, Nat.find hex = j + 1 := Nat.exists_eq_succ_of_ne_zero hk0
-  have hjne : derivedSeries N j ≠ ⊥ := Nat.find_min hex (by omega : j < Nat.find hex)
-  rw [hj, derivedSeries_succ] at hk
-  have hMab : ∀ x ∈ derivedSeries N j, ∀ y ∈ derivedSeries N j, x * y = y * x := by
+  have hjne : Subgroup.derivedSeries N j ≠ ⊥ := Nat.find_min hex (by omega : j < Nat.find hex)
+  rw [hj, Subgroup.derivedSeries_succ] at hk
+  have hMab : ∀ x ∈ Subgroup.derivedSeries N j, ∀ y ∈ Subgroup.derivedSeries N j, x * y = y * x := by
     intro x hx y hy
-    have h1 : ⁅x, y⁆ ∈ ⁅derivedSeries N j, derivedSeries N j⁆ :=
+    have h1 : ⁅x, y⁆ ∈ ⁅Subgroup.derivedSeries N j, Subgroup.derivedSeries N j⁆ :=
       Subgroup.commutator_mem_commutator hx hy
     rw [hk, Subgroup.mem_bot] at h1
     exact commutatorElement_eq_one_iff_mul_comm.1 h1
-  have hM'n : ((derivedSeries N j).map N.subtype).Normal :=
+  have hM'n : ((Subgroup.derivedSeries N j).map N.subtype).Normal :=
     ConjAct.normal_of_characteristic_of_normal
-  have hM'ab : ∀ x ∈ (derivedSeries N j).map N.subtype, ∀ y ∈ (derivedSeries N j).map N.subtype,
+  have hM'ab : ∀ x ∈ (Subgroup.derivedSeries N j).map N.subtype, ∀ y ∈ (Subgroup.derivedSeries N j).map N.subtype,
       x * y = y * x := by
     rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     exact congrArg Subtype.val (hMab a ha b hb)

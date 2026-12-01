@@ -75,7 +75,7 @@ theorem g8_centralizer_nine (y : G8) (hy : orderOf y = 3) :
   have := key y h1 h3
   rw [← this, ← Nat.card_eq_fintype_card]
   exact Nat.card_congr (Equiv.subtypeEquivRight fun x => by
-    rw [Subgroup.mem_centralizer_singleton_iff])
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq])
 
 theorem exists_equiv_g8 {S : Type} [Group S] (h : StatedClassicalModel S .PSL 2 2 3) :
     Nonempty (S ≃* L28Res.G8) := by

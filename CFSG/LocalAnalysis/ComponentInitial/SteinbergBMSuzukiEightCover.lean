@@ -152,7 +152,7 @@ theorem cover_facts :
   have hW : ∀ w : K, suzukiSElt 1 K 0 w ∈ ⁅suzukiU 1 K, suzukiU 1 K⁆ :=
     suzukiSElt_zero_mem_commutator hK ha
   set β' : K → K → η.ker := fun w v => β ⟨suzukiSElt 1 K 0 w, hW w⟩
-    (Abelianization.of (sU (a := 1) v)) with hβ'
+    (Group.Abelianization.of (sU (a := 1) v)) with hβ'
   have hβ'₁ : ∀ w w' v, β' (w + w') v = β' w v * β' w' v := fun w w' v => by
     simp only [hβ']
     rw [← hβ₁]
@@ -204,7 +204,7 @@ theorem cover_facts :
     have h := hβval r hr s hs hr'
     have e1 : (⟨η r, hr'⟩ : ↥⁅suzukiU 1 K, suzukiU 1 K⁆) = ⟨suzukiSElt 1 K 0 w, hW w⟩ :=
       Subtype.ext hrw
-    have e2 : Abelianization.of (⟨η s, hs⟩ : suzukiU 1 K) = Abelianization.of (sU (a := 1) u) := by
+    have e2 : Group.Abelianization.of (⟨η s, hs⟩ : suzukiU 1 K) = Group.Abelianization.of (sU (a := 1) u) := by
       refine ((abelianization_of_eq_iff _ _).mpr ?_).symm
       change (suzukiSElt 1 K u 0)⁻¹ * η s ∈ _
       rw [hsuv, suzukiSElt_eq_mul hK u v, inv_mul_cancel_left]

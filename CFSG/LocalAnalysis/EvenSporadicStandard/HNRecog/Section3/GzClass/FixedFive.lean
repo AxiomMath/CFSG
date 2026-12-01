@@ -139,14 +139,14 @@ theorem card_commute_eq_of_fixed_five {K : Type*} [Group K] [Finite K] (Q : Subg
           rw [show ρ * x * ρ⁻¹ = x by rw [hρx]; group]
         rw [← h1, ← conjugate_commutatorElement]
       refine ⟨⟨ρ * w.1.1 * ρ⁻¹, ⟨?_, ?_⟩⟩, ?_⟩
-      · exact Subgroup.Normal.conj_mem inferInstance w.1.1 w.1.2.1 ρ
+      · exact Subgroup.Normal.conj_mem (H := Q) w.1.1 w.1.2.1 ρ
       · rw [hconj, hq1, mul_one, mul_inv_cancel]
         exact Subgroup.one_mem _
       · rw [MonoidHom.mem_ker]
         apply Subtype.ext
         show ⁅ρ * w.1.1 * ρ⁻¹, x⁆ = 1
         rw [hconj, hq1, mul_one, mul_inv_cancel]
-    have : Fintype ↥φ.ker := Fintype.ofFinite _
+    have hfinKer : Fintype ↥φ.ker := Fintype.ofFinite _
     have hf5 : f ^ 5 ^ 1 = 1 := by
       funext w
       apply Subtype.ext

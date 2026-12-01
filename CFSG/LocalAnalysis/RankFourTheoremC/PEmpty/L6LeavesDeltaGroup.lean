@@ -76,7 +76,7 @@ theorem centralizes_of_normalizer {p : ℕ} [Fact p.Prime] (N : Subgroup K) [N.N
       refine (S : Subgroup K).mul_mem ?_ hy
       exact (S : Subgroup K).mul_mem ((S : Subgroup K).inv_mem hy) hnt
     have hzN : z * t * z⁻¹ * t⁻¹ ∈ N := by
-      have h1 : t * z⁻¹ * t⁻¹ ∈ N := Subgroup.Normal.conj_mem ‹N.Normal› z⁻¹ (N.inv_mem hz) t
+      have h1 : t * z⁻¹ * t⁻¹ ∈ N := ‹N.Normal›.conj_mem z⁻¹ (N.inv_mem hz) t
       have heq : z * t * z⁻¹ * t⁻¹ = z * (t * z⁻¹ * t⁻¹) := by group
       rw [heq]
       exact N.mul_mem hz h1

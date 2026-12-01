@@ -405,7 +405,7 @@ theorem odd_unitary_fixed_root_rankOne_selector
         Function.Bijective (LinearMap.liftBaseChange E (conjFixed h τ₀).subtype) ∧
         ∃ Bf : LinearMap.BilinForm h.fixedField (conjFixed h τ₀),
           (∀ v w, (Bf v w : E) = hypForm h 1 1 v w) ∧ Bf.IsSymm ∧ Bf.Nondegenerate ∧
-          ∃ Φ : commutingUnitary (hypForm h 1 1) τ₀ ≃* TauCeti.BilinForm.isometryGroup Bf,
+          ∃ Φ : commutingUnitary (hypForm h 1 1) τ₀ ≃* LinearMap.BilinForm.isometryGroup Bf,
             ∀ g w, (((Φ g : conjFixed h τ₀ ≃ₗ[h.fixedField] conjFixed h τ₀) w : conjFixed h τ₀) :
               HypIndex 1 1 → E) = ((g : LinearMap.GeneralLinearGroup E (HypIndex 1 1 → E)) :
                 (HypIndex 1 1 → E) →ₗ[E] HypIndex 1 1 → E) w := by

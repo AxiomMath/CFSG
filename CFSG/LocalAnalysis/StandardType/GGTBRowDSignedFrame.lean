@@ -107,7 +107,7 @@ theorem ggWeylFrame_of_dSignedModel {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hρle : ρ.range ≤ ggAutomizer (MulAut.conj : L' →* MulAut L').range A := by
     have hgen : Subgroup.closure (Set.range (ggCoxeterMatrixD k).simple) = ⊤ := by
       simpa only [CoxeterMatrix.toCoxeterSystem_simple] using
-        (ggCoxeterMatrixD k).toCoxeterSystem.subgroup_closure_range_simple
+        (ggCoxeterMatrixD k).toCoxeterSystem.subgroupClosure_range_simple
     have hle : Subgroup.closure (Set.range (ggCoxeterMatrixD k).simple) ≤
         (ggAutomizer (MulAut.conj : L' →* MulAut L').range A).comap ρ := by
       rw [Subgroup.closure_le]

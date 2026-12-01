@@ -417,7 +417,7 @@ theorem commutator_le_commutator_commutator {M : Subgroup K} [M.Normal]
       rw [QuotientGroup.eq]
       have e : a⁻¹ * (k₂⁻¹ * a) = a⁻¹ * k₂⁻¹ * a⁻¹⁻¹ := by group
       rw [e]
-      exact Subgroup.Normal.conj_mem inferInstance _ (Subgroup.inv_mem _ hk₂) _
+      exact (inferInstance : N.Normal).conj_mem _ (Subgroup.inv_mem _ hk₂) _
     · obtain ⟨k₂, hk₂, hm⟩ := hdec _ ha
       refine ⟨k₂⁻¹ * (x * a), hMZ hm, Or.inr ?_⟩
       rw [← QuotientGroup.mk_mul, QuotientGroup.eq]
@@ -425,7 +425,7 @@ theorem commutator_le_commutator_commutator {M : Subgroup K} [M.Normal]
         rw [mul_inv_rev, inv_inv, hxinv]
         group
       rw [e]
-      exact Subgroup.Normal.conj_mem inferInstance _ (Subgroup.inv_mem _ hk₂) _
+      exact (inferInstance : N.Normal).conj_mem _ (Subgroup.inv_mem _ hk₂) _
   rw [commutator_def, Subgroup.commutator_le]
   intro a _ b _
   rw [← QuotientGroup.eq_one_iff]

@@ -19,10 +19,10 @@ theorem mem_normalizer_map {X G : Type*} [Group X] [Group G] (f : X →* G) (N :
   intro h
   constructor
   · rintro ⟨n, hn, rfl⟩
-    exact ⟨x * n * x⁻¹, Subgroup.Normal.conj_mem inferInstance n hn x, by simp⟩
+    exact ⟨x * n * x⁻¹, Subgroup.Normal.conj_mem n hn x, by simp⟩
   · rintro ⟨n, hn, hnh⟩
     refine ⟨x⁻¹ * n * x, ?_, ?_⟩
-    · simpa using Subgroup.Normal.conj_mem inferInstance n hn x⁻¹
+    · simpa using Subgroup.Normal.conj_mem n hn x⁻¹
     · rw [map_mul, map_mul, map_inv, hnh]
       group
 
@@ -128,7 +128,8 @@ theorem orth_core {N : Subgroup X} [N.Normal] (hNc : N = ⁅(⊤ : Subgroup X), 
       obtain ⟨hcN, hca⟩ := hc'
       refine ⟨hNmap ▸ ⟨c, hcN, rfl⟩, ?_⟩
       rw [Subgroup.mem_centralizer_singleton_iff] at hca ⊢
-      rw [ht_def, ← map_mul, ← map_mul, hca]
+      rw [ht_def]
+      exact hca.map Θ'
     · rintro ⟨hyΩ, hyt⟩
       rw [← hNmap] at hyΩ
       obtain ⟨c, hcN, rfl⟩ := hyΩ
@@ -137,8 +138,8 @@ theorem orth_core {N : Subgroup X} [N.Normal] (hNc : N = ⁅(⊤ : Subgroup X), 
       rw [Subgroup.mem_inf]
       refine ⟨hcN, ?_⟩
       rw [Subgroup.mem_centralizer_singleton_iff] at hyt ⊢
-      rw [ht_def, ← map_mul, ← map_mul] at hyt
-      exact hΘinj hyt
+      rw [ht_def] at hyt
+      exact hyt.of_map hΘinj
   exact ⟨((N ⊓ Subgroup.centralizer ({a} : Set X)).equivMapOfInjective Θ' hΘinj).trans
     ((MulEquiv.subgroupCongr hC).trans (F.symm.trans S))⟩
 

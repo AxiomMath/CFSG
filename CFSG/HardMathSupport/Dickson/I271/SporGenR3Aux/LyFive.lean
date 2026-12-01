@@ -29,12 +29,13 @@ theorem pConstrainedShape_Ly_five (S : Type) [Group S]
     (hS : Nonempty (S ≃* NativeSporadic.Carrier .Ly)) {g : S} (hg : orderOf g = 5) :
     PConstrainedShape 5 (Subgroup.centralizer ({g} : Set S)) := by
   obtain ⟨eT⟩ := hS
-  let eJ : S ≃* CFSG.Sporadic.Ly.J := eT.trans CFSG.Sporadic.Ly.lyEquivJ
+  let eJ : S ≃* CFSG.Sporadic.Ly.J Certificates.certificate3085.lySeed :=
+    eT.trans (CFSG.Sporadic.Ly.lyEquivJ Certificates.certificate3085.lySeed)
   have hJ : FiveCoreAt (eJ g) :=
     LyFive.fiveCore_J (eJ g) (by rw [MulEquiv.orderOf_eq]; exact hg)
   have h' : FiveCoreAt' g := by
-    have := @fiveCoreAt'_map CFSG.Sporadic.Ly.J inferInstance S _ eJ.symm (eJ g)
-      (fiveCoreAt'_of_fiveCoreAt hJ)
+    have := @fiveCoreAt'_map (CFSG.Sporadic.Ly.J Certificates.certificate3085.lySeed)
+      inferInstance S _ eJ.symm (eJ g) (fiveCoreAt'_of_fiveCoreAt hJ)
     rwa [MulEquiv.symm_apply_apply] at this
   exact pConstrainedShape_of_fiveCoreAt' h'
 

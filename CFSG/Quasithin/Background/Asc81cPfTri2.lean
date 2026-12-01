@@ -199,7 +199,7 @@ theorem triple_seven (hW : ∀ w : W, w ^ 2 = 1) (hX : Hyp101 G X) (hY : Hyp101 
     rw [hg]
     exact hx₀
   have h3 : rk (commSub (⊤ : Subgroup W) X) = 3 := by
-    rw [rk, card_commSub hX, hX7, show (7 + 1 : ℕ) = 2 ^ 3 by norm_num, padicValNat.prime_pow]
+    rw [rk, card_commSub hX, hX7, show (7 + 1 : ℕ) = 2 ^ 3 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hdvd := card_dvd_card_inf_centralizer_mul_rk hW hX hKN
   rw [h3] at hdvd
   have h7 : Nat.card ↥(K ⊓ Subgroup.centralizer (X : Set (MulAut W))) ∣ 7 :=

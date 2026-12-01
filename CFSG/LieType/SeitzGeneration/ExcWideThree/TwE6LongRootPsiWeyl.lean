@@ -117,8 +117,8 @@ theorem Psi.IsStep.mul
   refine ⟨s₂ * s₁, fun γ => ε₁ γ * ε₂ (σ₁ γ), ?_, fun γ => ?_, ?_, fun y γ => ?_⟩
   · rcases hs₁ with rfl | rfl <;> rcases hs₂ with rfl | rfl <;> simp
   · rcases hε₁ γ with h | h <;> rcases hε₂ (σ₁ γ) with h' | h' <;> simp [h, h']
-  · rw [Module.End.mul_apply, hv₂, map_smul, hv₁, smul_smul]
-  · rw [Module.End.mul_apply, hp₁, hp₂, Function.comp_apply, mul_assoc]
+  · rw [mul_apply_eq_comp, hv₂, map_smul, hv₁, smul_smul]
+  · rw [mul_apply_eq_comp, hp₁, hp₂, Function.comp_apply, mul_assoc]
 
 theorem Psi.weylElt_isStep
     {j : Fin TwistTag.E6.tag.rank} (hj : j ≠ e6Idx 1) :

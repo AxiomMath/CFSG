@@ -59,7 +59,7 @@ theorem exists_odd_ne_one {Y : Subgroup SL3.S} (hO : Y ≤ oTwoUpper Y) (hY : Y 
     refine (Subgroup.closure_le ⊥).mpr fun x hx => ?_
     rw [SetLike.mem_coe, Subgroup.mem_bot]
     by_contra hx1
-    exact h x hx.1 hx1 hx.2
+    exact absurd (h x hx.1 hx1) (Nat.not_even_iff_odd.mpr hx.2)
   exact le_bot_iff.mp (hO.trans hle)
 
 theorem fA4_X1 {Y : Subgroup SL3.S} (hYX : Y ≤ X1) (hP : P0 ≤ Subgroup.normalizer (Y : Set SL3.S))

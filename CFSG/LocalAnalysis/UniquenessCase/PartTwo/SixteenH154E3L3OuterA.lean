@@ -220,8 +220,9 @@ theorem s16h_e3_l3_section_outer {L : Subgroup (MulAut W)} {k : ℕ} (hk : 1 ≤
     exact h.symm
   have hrankA : rk ↥(A ⊔ Z) = rk ↥Z + 3 := by
     unfold rk
-    rw [hcardA, show (8 : ℕ) = 2 ^ 3 by norm_num,
-      padicValNat.mul (by norm_num) (card_subgroup_pos Z).ne', padicValNat.prime_pow]
+    rw [hcardA, show (8 : ℕ) = 2 ^ 3 by norm_num, Nat.padicValNat_def,
+      Nat.multiplicity_mul (by norm_num) (card_subgroup_pos Z).ne', Nat.multiplicity_prime_pow,
+      Nat.padicValNat_def]
     omega
   have hmono : rk ↥(A ⊔ Z) ≤ rk ↥(commSub U (Subgroup.zpowers τ) ⊔ Z) :=
     rk_mono (sup_le_sup_right hA_le Z)

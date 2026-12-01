@@ -20,7 +20,7 @@ theorem mem_range_of_pow_card_eq {K' : Type} [Field K'] [Fintype K'] (ι : K' �
   have hq : 1 < Nat.card K' := Finite.one_lt_card
   have hne : (X ^ Nat.card K' - X : K'[X]).map ι ≠ 0 := by
     rw [Polynomial.map_sub, Polynomial.map_pow, Polynomial.map_X]
-    exact FiniteField.X_pow_card_sub_X_ne_zero L hq
+    exact X_pow_sub_X_ne_zero hq
   have hroot : x ∈ ((X ^ Nat.card K' - X : K'[X]).map ι).roots := by
     rw [Polynomial.mem_roots hne]
     simp [← Nat.card_eq_fintype_card, hx]

@@ -72,7 +72,7 @@ theorem rels_hold : ∀ v ∈ Sporadic.suzPresentation.relatorLetters, wordProd 
   presHom Sporadic.suzPresentation imgU rels_hold
 
 theorem generatorCount_eq : Sporadic.suzPresentation.generatorCount = 7 := by
-  simp [GroupPresentation.generatorCount]
+  simp
 
 theorem imgWords_length : imgWords.length = 7 := rfl
 

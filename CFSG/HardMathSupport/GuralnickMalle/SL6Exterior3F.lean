@@ -168,7 +168,7 @@ theorem exists_natCard_eq_two_pow_of_isPGroup {G : Type*} [Group G] [Finite G]
 theorem toLin'_sub_one_apply (a : GL (Fin 6) K) (v : Fin 6 → K) :
     (Matrix.toLin' ((a : Matrix (Fin 6) (Fin 6) K)) - 1) v =
       ((a : Matrix (Fin 6) (Fin 6) K)).mulVec v - v := by
-  rw [LinearMap.sub_apply, Module.End.one_apply, Matrix.toLin'_apply]
+  rw [LinearMap.sub_apply, one_apply_eq_self, Matrix.toLin'_apply]
 
 noncomputable def subOneOnCompl (a : GL (Fin 6) K) (W C : Submodule K (Fin 6 → K))
     (hsub : ∀ v, ((a : Matrix (Fin 6) (Fin 6) K)).mulVec v - v ∈ W) : C →ₗ[K] W :=

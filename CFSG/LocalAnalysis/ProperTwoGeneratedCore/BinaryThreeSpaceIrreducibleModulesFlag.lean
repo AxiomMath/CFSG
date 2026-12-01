@@ -73,10 +73,10 @@ theorem exists_fixed_ne_zero [Nontrivial E] (hV : finrank (ZMod 2) V = 3) (pf : 
     { smul := fun t e => ρ t e
       one_smul := fun e => by
         change ρ 1 e = e
-        rw [map_one, Module.End.one_apply]
+        rw [map_one, one_apply_eq_self]
       mul_smul := fun s t e => by
         change ρ ((s : V ≃ₗ[ZMod 2] V) * t) e = ρ s (ρ t e)
-        rw [map_mul, Module.End.mul_apply] }
+        rw [map_mul, mul_apply_eq_comp] }
   have hT : IsPGroup 2 (flagStab pf) := IsPGroup.of_card (natCard_flagStab hV pf)
   have hcard : 2 ∣ Nat.card E := by
     rw [← FiniteField.pow_finrank_eq_natCard 2 E]
@@ -93,7 +93,7 @@ theorem apply_eq_of_flagAct_eq {pf₀ : Flags V} {e : E} (he : ∀ g ∈ flagSta
   have ht : g⁻¹ * g' ∈ flagStab pf₀ := by
     rw [mem_flagStab, flagAct_mul, ← h, ← flagAct_mul, inv_mul_cancel, flagAct_one]
   calc ρ g e = ρ g (ρ (g⁻¹ * g') e) := by rw [he _ ht]
-    _ = ρ g' e := by rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel_left]
+    _ = ρ g' e := by rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
 
 @[expose] def flagElt (hV : finrank (ZMod 2) V = 3) (pf₀ pf : Flags V) : V ≃ₗ[ZMod 2] V :=
   (exists_flagAct_eq hV pf₀ pf).choose
@@ -123,7 +123,7 @@ theorem flagMap_flagPermAct (hV : finrank (ZMod 2) V = 3) {pf₀ : Flags V} {e :
   refine Finset.sum_congr rfl fun pf _ => ?_
   change z (flagAct h.symm (flagAct h pf)) • ρ (flagElt hV pf₀ (flagAct h pf)) e =
     z pf • ρ h (ρ (flagElt hV pf₀ pf) e)
-  rw [flagAct_symm_flagAct, ← Module.End.mul_apply, ← map_mul,
+  rw [flagAct_symm_flagAct, ← mul_apply_eq_comp, ← map_mul,
     apply_eq_of_flagAct_eq ρ he (g' := h * flagElt hV pf₀ pf)]
   rw [flagAct_flagElt, flagAct_mul, flagAct_flagElt]
 

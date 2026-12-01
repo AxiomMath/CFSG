@@ -53,7 +53,7 @@ theorem not_hasNormalIndex {p : ℕ} [hp : Fact p.Prime] {P : Sylow p G} {M : Su
   rintro ⟨N, hNM, hNn, hNidx⟩
   have : (N.subgroupOf M).Normal := hNn
   have : IsCyclic (M ⧸ N.subgroupOf M) := isCyclic_of_prime_card (p := p) hNidx
-  have hker := Abelianization.commutator_subset_ker (QuotientGroup.mk' (N.subgroupOf M))
+  have hker := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' (N.subgroupOf M))
   rw [QuotientGroup.ker_mk'] at hker
   have hcomm : ∀ x ∈ M, ∀ m ∈ M, x⁻¹ * m * x * m⁻¹ ∈ N := by
     intro x hx m hm
@@ -63,7 +63,8 @@ theorem not_hasNormalIndex {p : ℕ} [hp : Fact p.Prime] {P : Sylow p G} {M : Su
     simpa [commutatorElement_def] using h2
   have hPN : (P : Subgroup G) ≤ N := by
     have hfoc := CFSG.sylow_inf_derivedSubgroup_eq_focalSubgroup p P
-    rw [CFSG.derivedSubgroup, derivedSeries_one, hperf, inf_top_eq] at hfoc
+    rw [show CFSG.derivedSubgroup G = commutator G from Subgroup.derivedSeries_one G,
+      hperf, inf_top_eq] at hfoc
     rw [hfoc, closure_le]
     rintro _ ⟨x, hx, y, hy, hxy, rfl⟩
     obtain ⟨g, rfl⟩ := isConj_iff.mp hxy

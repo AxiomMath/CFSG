@@ -258,9 +258,9 @@ theorem g12f_endK_eq_of_ne (hirr : IsIrr K ⊤) (hcard : Nat.card (fourEndK K) �
     apply hinjT
     have := congrArg (fun S : Module.End (ZMod 2) V => S x) h
     have e : T ((T + 1) x) = T (T x) + T x := by
-      rw [LinearMap.add_apply, map_add, Module.End.one_apply]
+      rw [LinearMap.add_apply, map_add, one_apply_eq_self]
     rw [e, LinearMap.zero_apply, map_zero]
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [this, g12_vadd_self]
   · exact h
 

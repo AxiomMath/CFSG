@@ -45,7 +45,7 @@ theorem normal_subgroupOf_map_centralizer_center {G : Type*} [Group G] (s' : G) 
   obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center G) y
   have hg' : g * s' = s' * g := Subgroup.mem_centralizer_singleton_iff.mp hg
   have hxs : ((x * s' : G) : G ⧸ Subgroup.center G) = ((s' * x : G) : G ⧸ Subgroup.center G) := by
-    simpa using Subgroup.mem_centralizer_singleton_iff.mp hy
+    simpa using (Subgroup.mem_centralizer_singleton_iff.mp hy).eq
   obtain ⟨c, hcen, hc⟩ : ∃ c ∈ Subgroup.center G, x⁻¹ * s' * x = s' * c :=
     ⟨(x * s')⁻¹ * (s' * x), QuotientGroup.eq.mp hxs, by group⟩
   have hgc : g * c = c * g := Subgroup.mem_center_iff.mp hcen g

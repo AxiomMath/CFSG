@@ -38,13 +38,13 @@ theorem eq_one_of_sub_one_sq_eq_zero (hani : qA.Anisotropic) (h2 : (2 : K) ≠ 0
   refine LinearEquiv.ext fun x => ?_
   set v := ((h : Module.End K A) - 1) x with hv
   have hhx : h x = x + v := by
-    rw [hv, LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe]
+    rw [hv, LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe]
     abel
   have hNv : ((h : Module.End K A) - 1) v = 0 := by
-    rw [hv, ← Module.End.mul_apply, ← pow_two, hN, LinearMap.zero_apply]
+    rw [hv, ← mul_apply_eq_comp, ← pow_two, hN, LinearMap.zero_apply]
   have hhv : h v = v := by
     have := hNv
-    rw [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe, sub_eq_zero] at this
+    rw [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, sub_eq_zero] at this
     exact this
   have hhhx : h (h x) = x + (2 : K) • v := by
     rw [hhx, map_add, hhx, hhv, two_smul]
@@ -57,7 +57,7 @@ theorem eq_one_of_sub_one_sq_eq_zero (hani : qA.Anisotropic) (h2 : (2 : K) ≠ 0
     have : (2 : K) * qA v = 0 := by linear_combination e2 - 2 * e1
     exact (mul_eq_zero.1 this).resolve_left h2
   have hv0 : v = 0 := hani v hq
-  rw [hhx, hv0, add_zero, LinearEquiv.coe_one, id_eq]
+  rw [hhx, hv0, add_zero, FunLike.coe_one_eq_id, id_eq]
 
 theorem orthogonal_geometry_tail_small_anisotropic_Levi_p_prime {K : Type*} [Field K] [Finite K]
     {p : ℕ} [hp : Fact p.Prime] [CharP K p] {A : Type*} [AddCommGroup A] [Module K A] {r : ℕ}
@@ -81,7 +81,7 @@ theorem orthogonal_geometry_tail_small_anisotropic_Levi_p_prime {K : Type*} [Fie
     have h1 := congrArg (fun g : ((Fin r ⊕ Fin r → K) × A) ≃ₗ[K] _ =>
       (g (hypVec K A (.inl i))).1 (.inl i)) hpow
     simp only [tailDiag_apply, torusElt_apply, hypVec, Pi.single_eq_same, mul_one,
-      Sum.elim_inl, LinearEquiv.coe_one, id_eq] at h1
+      Sum.elim_inl, FunLike.coe_one_eq_id, id_eq] at h1
     refine Units.ext ?_
     have h2 : ((t i : K) - 1) ^ p = 0 := by
       rw [sub_pow_char, one_pow, ← Units.val_pow_eq_pow_val]
@@ -93,7 +93,7 @@ theorem orthogonal_geometry_tail_small_anisotropic_Levi_p_prime {K : Type*} [Fie
     have h1 := congrArg (fun g : ((Fin r ⊕ Fin r → K) × A) ≃ₗ[K] _ =>
       (g ((0 : Fin r ⊕ Fin r → K), a)).2) hpow
     change (h ^ p) a = a
-    simpa only [tailDiag_apply, LinearEquiv.coe_one, id_eq] using h1
+    simpa only [tailDiag_apply, FunLike.coe_one_eq_id, id_eq] using h1
   have hτ1 : (τ : ((Fin r ⊕ Fin r → K) × A) ≃ₗ[K] ((Fin r ⊕ Fin r → K) × A)) ≠ 1 :=
     fun h1 => by
     have : τ = 1 := Subtype.ext h1
@@ -105,8 +105,8 @@ theorem orthogonal_geometry_tail_small_anisotropic_Levi_p_prime {K : Type*} [Fie
   set N : Module.End K A := (h : Module.End K A) - 1 with hNdef
   have hNp : N ^ p = 0 := by
     have hφ : (h : Module.End K A) ^ p = 1 := LinearMap.ext fun a => by
-      rw [Module.End.coe_pow, Module.End.one_apply, LinearEquiv.coe_coe, ← LinearEquiv.coe_pow,
-        hhp, LinearEquiv.coe_one, id_eq]
+      rw [FunLike.coe_pow_eq_iterate, one_apply_eq_self, LinearEquiv.coe_coe, ← FunLike.coe_pow_eq_iterate,
+        hhp, FunLike.coe_one_eq_id, id_eq]
     rw [hNdef, sub_pow_char_of_commute p (Commute.one_right _), hφ, one_pow, sub_self]
   have hN2 : N ^ 2 = 0 := by
     have hfin : N ^ finrank K A = 0 := by
@@ -119,7 +119,7 @@ theorem orthogonal_geometry_tail_small_anisotropic_Levi_p_prime {K : Type*} [Fie
       rcases hm with h1 | h2
       · exfalso
         obtain ⟨a, ha⟩ := exists_ne (0 : A)
-        obtain hspan := (finrank_eq_one_iff_of_nonzero' a ha).1 h1
+        obtain hspan := (finrank_eq_one_iff_of_ne_zero' a ha).1 h1
         apply ha
         refine eq_zero_of_polar_eq_zero hreg fun b => ?_
         obtain ⟨c, rfl⟩ := hspan b
@@ -128,7 +128,7 @@ theorem orthogonal_geometry_tail_small_anisotropic_Levi_p_prime {K : Type*} [Fie
       · exact h2
     have hN0 : N ≠ 0 := fun h0 => hh1 (LinearEquiv.ext fun a => by
       have := LinearMap.congr_fun h0 a
-      rw [hNdef, LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe,
+      rw [hNdef, LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe,
         LinearMap.zero_apply, sub_eq_zero] at this
       exact this)
     obtain ⟨x, hx⟩ : ∃ x, N x ≠ 0 := by
@@ -137,10 +137,10 @@ theorem orthogonal_geometry_tail_small_anisotropic_Levi_p_prime {K : Type*} [Fie
       exact hN0 (LinearMap.ext hcon)
     set v := N x with hvdef
     have hNv : N v = 0 := by
-      rw [hvdef, ← Module.End.mul_apply, ← pow_two, hN2, LinearMap.zero_apply]
+      rw [hvdef, ← mul_apply_eq_comp, ← pow_two, hN2, LinearMap.zero_apply]
     have hhv : h v = v := by
       have := hNv
-      rw [hNdef, LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe,
+      rw [hNdef, LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe,
         sub_eq_zero] at this
       exact this
     have hqv : qA v ≠ 0 := fun h0 => hx (hani v h0)

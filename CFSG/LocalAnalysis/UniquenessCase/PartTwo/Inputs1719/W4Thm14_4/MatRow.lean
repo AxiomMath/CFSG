@@ -184,7 +184,7 @@ theorem matModel_row_cases {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, 
       have htwo : (2 : F) = 1 + 1 := by norm_num
       rw [htwo]
       exact h00
-    obtain ⟨ω, hωsq⟩ := TauCeti.exists_sq_add_self_add_one_eq_zero_of_card_eq_four hF4
+    obtain ⟨ω, hωsq⟩ := TauCeti.exists_sq_add_self_add_one_eq_zero_of_natCard_eq_four hF4
     have hω0 : ω ≠ 0 := by
       intro h0
       rw [h0] at hωsq

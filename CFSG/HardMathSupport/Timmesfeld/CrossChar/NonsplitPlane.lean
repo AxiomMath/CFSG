@@ -188,7 +188,7 @@ theorem localDeltaIn_eq_bot_of_nonsplit_pair (hn : 3 ≤ n) {p : ℕ} (hp : p.Pr
   have hpK : (p : F) ≠ 0 := CFSG.RankThree.PartOne.CTP.natCast_ne_zero_of_not_dvd_card hp hpF'
   obtain ⟨ω, hω⟩ := CFSG.RankThree.PartOne.CTP.exists_primitiveRoot_of_dvd hp hpF
   have hirr : Irreducible (X ^ p - C (c : F)) := by
-    refine X_pow_sub_C_irreducible_of_prime hp fun b hb => ?_
+    refine irreducible_X_pow_sub_C_of_prime hp fun b hb => ?_
     have hb0 : b ≠ 0 := by
       rintro rfl
       rw [zero_pow hp0] at hb

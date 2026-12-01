@@ -145,7 +145,7 @@ public theorem secondCase_a7_u_inter_m_quotient_card_dvd_three
     apply Subgroup.mem_centralizer_singleton_iff.mpr
     apply eQ.injective
     simpa [qt, map_mul, map_inv] using
-      (Subgroup.mem_centralizer_singleton_iff.mp hb_cent)
+      (Subgroup.mem_centralizer_singleton_iff.mp hb_cent).eq
   have hbq_mem : eQ.symm b ∈
       Subgroup.centralizer ((T.map q : Subgroup (M ⧸ O)) : Set (M ⧸ O)) := by
     rw [hTqsingle]
@@ -226,9 +226,9 @@ public theorem secondCase_a7_u_inter_m_quotient_card_dvd_three
   have hC0leH : C0.map M.subtype ≤ c.H := by
     intro x hx
     rcases Subgroup.mem_map.mp hx with ⟨x0, hx0, rfl⟩
-    have hcomm := Subgroup.mem_centralizer_singleton_iff.mp hx0
-    rw [c.H_eq_centralizer, Subgroup.mem_centralizer_singleton_iff]
-    simpa [tM] using congrArg Subtype.val hcomm
+    have hcomm : Commute (x0 : M) tM := Subgroup.mem_centralizer_singleton_iff.mp hx0
+    rw [c.H_eq_centralizer, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+    simpa [tM] using congrArg Subtype.val hcomm.eq
   have hPodd : Odd (Nat.card (P : Subgroup C0)) := by
     obtain ⟨n, hn⟩ := P.isPGroup.exists_card_eq
     exact hn ▸ Odd.pow (by decide)

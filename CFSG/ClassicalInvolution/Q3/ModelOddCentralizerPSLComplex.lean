@@ -129,7 +129,7 @@ theorem gaussDet_eq_one (hF : Nat.card F = 3) {m : ℕ} (hm : 2 ≤ m)
     (A : SpecialLinearGroup (Fin m) (GaussField F)) : gaussDet m A = 1 := by
   have hperf := isPerfect_specialLinear_gauss hF hm
   have hker : commutator (SpecialLinearGroup (Fin m) (GaussField F)) ≤
-      ((gaussDet (F := F) m).toHomUnits).ker := Abelianization.commutator_subset_ker _
+      ((gaussDet (F := F) m).toHomUnits).ker := Group.Abelianization.commutator_le_ker _
   rw [hperf.commutator_eq_top] at hker
   have h1 := MonoidHom.mem_ker.mp (hker (Subgroup.mem_top A))
   have h2 : (((gaussDet (F := F) m).toHomUnits A : Fˣ) : F) = 1 := by rw [h1]; rfl
@@ -370,7 +370,7 @@ theorem oddCoreIn_centralizer_eq_bot_of_sq_eq_neg_one (hF : Nat.card F = 3) {n :
     rw [hc'_apply, hc'_apply]
     exact (hc l).symm
   have hf1 : ∀ l, f (c' (l, 1)) = - c' (l, 0) := fun l => by
-    rw [← hf0, ← Module.End.mul_apply, hff]
+    rw [← hf0, ← mul_apply_eq_comp, hff]
     simp
   have hnm : n = m * 2 := by
     have h1 := Module.finrank_eq_card_basis c'

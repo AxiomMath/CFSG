@@ -126,7 +126,7 @@ private lemma exists_char_of_eigenvector {K V G : Type} [Field K] [AddCommGroup 
     have hxy : f x (f y v) = (ψ x * ψ y) • v := by
       rw [hvψ y, map_smul, hvψ x, smul_smul, mul_comm (ψ y) (ψ x)]
     have hxy2 : f (x*y) v = ψ (x*y) • v := hvψ (x*y)
-    rw [hfmul, Module.End.mul_apply, hxy] at hxy2
+    rw [hfmul, mul_apply_eq_comp, hxy] at hxy2
     have h2 : (ψ (x*y) - ψ x * ψ y) • v = 0 := by rw [sub_smul, hxy2, sub_self]
     rcases smul_eq_zero.mp h2 with h3 | h3
     · exact sub_eq_zero.mp h3

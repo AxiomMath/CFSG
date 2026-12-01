@@ -307,7 +307,7 @@ theorem card_sylow_three_four (hK : Nat.card K = 2) (P : Sylow 3 (projectiveSL 4
     exact card_specialLinearGroup_four hK
   rw [P.card_eq_multiplicity, hcard, Nat.factorization_def _ Nat.prime_three]
   have : padicValNat 3 20160 = 2 := by decide +kernel
-  rw [this]
+  rw [← Nat.padicValNat_def, this]
   norm_num
 
 theorem card_sylow_three_five (hK : Nat.card K = 2) (P : Sylow 3 (projectiveSL 5 K)) :
@@ -319,7 +319,7 @@ theorem card_sylow_three_five (hK : Nat.card K = 2) (P : Sylow 3 (projectiveSL 5
     exact card_specialLinearGroup_five hK
   rw [P.card_eq_multiplicity, hcard, Nat.factorization_def _ Nat.prime_three]
   have : padicValNat 3 9999360 = 2 := by decide +kernel
-  rw [this]
+  rw [← Nat.padicValNat_def, this]
   norm_num
 
 end Orders

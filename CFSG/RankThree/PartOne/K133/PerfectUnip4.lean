@@ -33,7 +33,7 @@ theorem perfect_unipotent_of_nilpotent_three_sub [FiniteDimensional K V] (R : Su
         simp
       map_mul' := fun g h => by
         ext w
-        simp [Module.End.mul_apply] }
+        simp [mul_apply_eq_comp] }
   let n' : Module.End K R := n.restrict hnR
   have hpow : ∀ (f : Module.End K V) (hf : ∀ w ∈ R, f w ∈ R) (k : ℕ) (w : R),
       (((f.restrict hf) ^ k) w : V) = (f ^ k) w := by
@@ -42,7 +42,7 @@ theorem perfect_unipotent_of_nilpotent_three_sub [FiniteDimensional K V] (R : Su
     | zero => intro w; simp
     | succ k ih =>
       intro w
-      rw [pow_succ, pow_succ, Module.End.mul_apply, Module.End.mul_apply]
+      rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp]
       rw [ih ((f.restrict hf) w)]
       simp [LinearMap.restrict_apply]
   have hn'0 : n' ≠ 0 := by
@@ -62,7 +62,7 @@ theorem perfect_unipotent_of_nilpotent_three_sub [FiniteDimensional K V] (R : Su
     intro g
     ext w
     have := congrArg (fun f : Module.End K V => f w) (hcomm g)
-    simpa [ρ', n', Module.End.mul_apply] using this
+    simpa [ρ', n', mul_apply_eq_comp] using this
   have key := perfect_unipotent_of_nilpotent_three hR ρ' hG hn'0 hnil' hcomm'
   intro g w hw
   have h1 := congrArg (fun f : Module.End K R => (f ⟨w, hw⟩ : V)) (key g)
@@ -85,7 +85,7 @@ theorem sub_pow_le_ker_of_range {ρ : G →* Module.End K V} {N : Module.End K V
       exact h1.sub_right (Commute.one_right N)
     exact (this.pow_right a).eq
   have := h (N v) ⟨v, rfl⟩
-  rw [← Module.End.mul_apply, ← hc, Module.End.mul_apply] at this
+  rw [← mul_apply_eq_comp, ← hc, mul_apply_eq_comp] at this
   exact this
 
 theorem ker_range_invariant {f N : Module.End K V} (h : f * N = N * f) :
@@ -94,12 +94,12 @@ theorem ker_range_invariant {f N : Module.End K V} (h : f * N = N * f) :
   · intro w hw
     rw [LinearMap.mem_ker] at hw ⊢
     have := congrArg (fun x : Module.End K V => x w) h
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [← this, hw, map_zero]
   · rintro _ ⟨y, rfl⟩
     refine ⟨f y, ?_⟩
     have := congrArg (fun x : Module.End K V => x y) h
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     exact this.symm
 
 theorem unipotent_of_sq_ne_zero [FiniteDimensional K V] (hV : finrank K V = 4)
@@ -119,14 +119,14 @@ theorem unipotent_of_sq_ne_zero [FiniteDimensional K V] (hV : finrank K V = 4)
     apply hN2
     ext y
     have := congrArg (fun f : Module.End K R => (f ⟨N y, ⟨y, rfl⟩⟩ : V)) h
-    simpa [N', pow_two, Module.End.mul_apply] using this
+    simpa [N', pow_two, mul_apply_eq_comp] using this
   have hpowR : ∀ k : ℕ, ∀ w : R, ((N' ^ k) w : V) = (N ^ k) w := by
     intro k
     induction k with
     | zero => intro w; simp
     | succ k ih =>
       intro w
-      rw [pow_succ, pow_succ, Module.End.mul_apply, Module.End.mul_apply]
+      rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp]
       rw [ih (N' w)]
       simp [N', LinearMap.restrict_apply]
   have hN'nil : IsNilpotent N' := by
@@ -149,7 +149,7 @@ theorem unipotent_of_sq_ne_zero [FiniteDimensional K V] (hV : finrank K V = 4)
         obtain ⟨z₂, rfl⟩ := hsurj z₁
         obtain ⟨z₃, rfl⟩ := hsurj z₂
         obtain ⟨z₄, rfl⟩ := hsurj z₃
-        have : (N ^ 4) z₄ = N (N (N (N z₄))) := by simp [pow_succ, Module.End.mul_apply]
+        have : (N ^ 4) z₄ = N (N (N (N z₄))) := by simp [pow_succ]
         rw [← this, hN4]
         rfl
       have hsub : Subsingleton V := ⟨fun a b => by rw [hV0 a, hV0 b]⟩
@@ -179,7 +179,7 @@ theorem unipotent_of_sq_ne_zero [FiniteDimensional K V] (hV : finrank K V = 4)
           by_contra hno
           push Not at hno
           exact hN2 (LinearMap.ext hno)
-        exact ⟨N y, ⟨y, rfl⟩, by simpa [pow_two, Module.End.mul_apply] using hy⟩) hnil hcomm
+        exact ⟨N y, ⟨y, rfl⟩, by simpa [pow_two, mul_apply_eq_comp] using hy⟩) hnil hcomm
     have hext := sub_pow_le_ker_of_range (a := 3) hcomm (g := g) (fun w hw => h3 g w hw)
     have hker : finrank K (LinearMap.ker N) = 1 := by omega
     have hker_inv : ∀ g, ∀ w ∈ LinearMap.ker N, ρ g w ∈ LinearMap.ker N :=
@@ -195,7 +195,7 @@ theorem unipotent_of_sq_ne_zero [FiniteDimensional K V] (hV : finrank K V = 4)
     rw [Submodule.mem_bot] at h2
     have h4 : (((ρ g - 1 : Module.End K V)) ^ 4) v =
         ρ g ((((ρ g - 1 : Module.End K V)) ^ 3) v) - (((ρ g - 1 : Module.End K V)) ^ 3) v := by
-      rw [pow_succ' _ 3, Module.End.mul_apply]
+      rw [pow_succ' _ 3, mul_apply_eq_comp]
       simp
     rw [h4, h2]
     rfl
@@ -207,7 +207,7 @@ theorem unipotent_of_sq_ne_zero [FiniteDimensional K V] (hV : finrank K V = 4)
       have := hpowR 2 ⟨N v, ⟨v, rfl⟩⟩
       rw [h2] at this
       have h5 : (N ^ 3) v = (N ^ 2) (N v) := by
-        rw [pow_succ, Module.End.mul_apply]
+        rw [pow_succ, mul_apply_eq_comp]
       rw [h5]
       simpa using this.symm
     set L : Submodule K V := LinearMap.range (N ^ 2) with hLdef
@@ -219,7 +219,7 @@ theorem unipotent_of_sq_ne_zero [FiniteDimensional K V] (hV : finrank K V = 4)
       rw [LinearMap.mem_ker]
       have : (N ^ 3) y = 0 := by rw [hN3]; rfl
       rw [pow_succ'] at this
-      simpa [Module.End.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     have hLinv : ∀ g, ∀ w ∈ L, ρ g w ∈ L := fun g =>
       (ker_range_invariant (f := ρ g) (N := N ^ 2)
         (by
@@ -242,12 +242,12 @@ theorem unipotent_of_sq_ne_zero [FiniteDimensional K V] (hV : finrank K V = 4)
         obtain ⟨y, hy⟩ := this
         refine ⟨⟨N y, ⟨y, rfl⟩⟩, ?_⟩
         apply Subtype.ext
-        simpa [N', pow_two, Module.End.mul_apply] using hy
+        simpa [N', pow_two, mul_apply_eq_comp] using hy
       have hall : ∀ w : R, w = 0 := by
         intro w
         obtain ⟨z₁, rfl⟩ := hsurj w
         obtain ⟨z₂, rfl⟩ := hsurj z₁
-        have : (N' ^ 2) z₂ = N' (N' z₂) := by simp [pow_two, Module.End.mul_apply]
+        have : (N' ^ 2) z₂ = N' (N' z₂) := by simp [pow_two]
         rw [← this, h2]
         rfl
       have hsub : Subsingleton R := ⟨fun a b => by rw [hall a, hall b]⟩
@@ -272,7 +272,7 @@ theorem unipotent_of_sq_ne_zero [FiniteDimensional K V] (hV : finrank K V = 4)
       have h2 := cL g _ h1
       rw [Submodule.mem_bot] at h2
       have h4 : (((ρ g - 1 : Module.End K V)) ^ 2) w = ρ g (ρ g w - w) - (ρ g w - w) := by
-        rw [pow_two, Module.End.mul_apply]
+        rw [pow_two, mul_apply_eq_comp]
         simp
       rw [h4, h2]
     have hext := sub_pow_le_ker_of_range (a := 2) hcomm (g := g) h2R
@@ -286,7 +286,7 @@ theorem unipotent_of_sq_ne_zero [FiniteDimensional K V] (hV : finrank K V = 4)
       have h5 : ((ρ g - 1 : Module.End K V)) ^ 4 =
           ((ρ g - 1 : Module.End K V)) ^ 2 * ((ρ g - 1 : Module.End K V)) ^ 2 := by
         rw [← pow_add]
-      rw [h5, Module.End.mul_apply, ← hx, pow_two, Module.End.mul_apply]
+      rw [h5, mul_apply_eq_comp, ← hx, pow_two, mul_apply_eq_comp]
       simp
     rw [h4, hx2]
     rfl
@@ -301,25 +301,25 @@ theorem perfect_trivial_of_commute_on [FiniteDimensional K V] (ρ : G →* Modul
         simp
       mul_mem' := by
         intro g h hg hh w hw
-        rw [map_mul, Module.End.mul_apply, hh w hw, hg w hw]
+        rw [map_mul, mul_apply_eq_comp, hh w hw, hg w hw]
       inv_mem' := by
         intro g hg w hw
         have h1 := hg w hw
         calc ρ g⁻¹ w = ρ g⁻¹ (ρ g w) := by rw [h1]
-          _ = w := by rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl }
+          _ = w := by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl }
   have hcommT : ∀ a b : G, ⁅a, b⁆ ∈ T := by
     intro a b u hu
     set w : V := ρ ((b * a)⁻¹) u with hwdef
     have hwW : w ∈ W := hW _ u hu
     have hwu : ρ (b * a) w = u := by
-      rw [hwdef, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+      rw [hwdef, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
       rfl
     have hcu : ρ ⁅a, b⁆ u = ρ (a * b) w := by
-      rw [← hwu, ← Module.End.mul_apply, ← map_mul]
+      rw [← hwu, ← mul_apply_eq_comp, ← map_mul]
       congr 2
       rw [commutatorElement_def]
       group
-    rw [hcu, map_mul, Module.End.mul_apply, hcomm a b w hwW, ← Module.End.mul_apply, ← map_mul]
+    rw [hcu, map_mul, mul_apply_eq_comp, hcomm a b w hwW, ← mul_apply_eq_comp, ← map_mul]
     exact hwu
   have htop : T = ⊤ := by
     have h1 : (⊤ : Subgroup G) = ⁅(⊤ : Subgroup G), ⊤⁆ := (hG.commutator_eq_top).symm
@@ -492,12 +492,12 @@ theorem unipotent_of_rank_two [FiniteDimensional K V] (hV : finrank K V = 4)
     rw [← hc, hWtriv g (N v) hNv, sub_self]
   have h2 : ρ g (ρ g v - v) = ρ g v - v := hWtriv g _ h1
   have h3 : (((ρ g - 1 : Module.End K V)) ^ 2) v = 0 := by
-    rw [pow_two, Module.End.mul_apply]
+    rw [pow_two, mul_apply_eq_comp]
     simp [h2]
   have h5 : ((ρ g - 1 : Module.End K V)) ^ 4 =
       ((ρ g - 1 : Module.End K V)) ^ 2 * ((ρ g - 1 : Module.End K V)) ^ 2 := by
     rw [← pow_add]
-  rw [h5, Module.End.mul_apply, h3, map_zero]
+  rw [h5, mul_apply_eq_comp, h3, map_zero]
   rfl
 
 theorem eq_of_finrank_one_of_mem [FiniteDimensional K V] {A B : Submodule K V} (hA : finrank K A = 1)
@@ -557,7 +557,7 @@ theorem eq_smul_of_ker_eq_of_range_eq [FiniteDimensional K V] (hV : finrank K V 
   simp [smul_smul, mul_comm]
 
 theorem pow_four_apply (e : Module.End K V) (v : V) : (e ^ 4) v = e (e (e (e v))) := by
-  simp [pow_succ, Module.End.mul_apply]
+  simp [pow_succ]
 
 theorem unipotent_of_common_range [FiniteDimensional K V] (hV : finrank K V = 4)
     (ρ : G →* Module.End K V) (hG : Group.IsPerfect G) {N₁ N₂ : Module.End K V}
@@ -626,7 +626,7 @@ theorem unipotent_of_common_range [FiniteDimensional K V] (hV : finrank K V = 4)
   have hv3 := cL g _ hv2
   rw [Submodule.mem_bot] at hv3
   rw [pow_four_apply]
-  simp only [LinearMap.sub_apply, Module.End.one_apply] at *
+  simp only [LinearMap.sub_apply, one_apply_eq_self] at *
   rw [hv3]
   simp
 
@@ -689,7 +689,7 @@ theorem unipotent_of_common_ker [FiniteDimensional K V] (hV : finrank K V = 4)
   have hx2 := cK g _ hx1
   have hx3 := hUtriv _ hx2
   rw [pow_four_apply]
-  simp only [LinearMap.sub_apply, Module.End.one_apply] at *
+  simp only [LinearMap.sub_apply, one_apply_eq_self] at *
   rw [hx3]
   simp
 
@@ -700,7 +700,7 @@ theorem rank_one_or_two [FiniteDimensional K V] (hV : finrank K V = 4) {N : Modu
     rintro _ ⟨y, rfl⟩
     rw [LinearMap.mem_ker]
     have := congrArg (fun f : Module.End K V => f y) hNN
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hrn := LinearMap.finrank_range_add_finrank_ker N
   have hmono := Submodule.finrank_mono hle
   have hpos : 1 ≤ finrank K (LinearMap.range N) := by

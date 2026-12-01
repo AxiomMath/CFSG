@@ -271,7 +271,9 @@ theorem toral_core (hn : 4 ≤ n) (hK : PiField π 2 n K) (hq : ModThree π (2 ^
     have hca : (c : GL (Fin 3) K) * a = a * c :=
       commute_of_mem_cent hz (Subgroup.mem_centralizer_singleton_iff.mp hc.2)
     have hcx : M.μ c ∈ Subgroup.centralizer ({M.μ a} : Set T) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      show M.μ c * M.μ a = M.μ a * M.μ c
+      rw [← map_mul, ← map_mul]
       exact congrArg M.μ (Subtype.ext hca)
     exact (Subgroup.mem_normalizer_iff.mp (hNn hcx) t).mp ht
   intro t ht e he

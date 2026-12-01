@@ -99,8 +99,8 @@ theorem s16t3_inv_card_closure_eq_eight {V : Type} [CommGroup V]
       have hpp : (∏ i ∈ S, c i) * (∏ i ∈ S, c i) = 1 := by
         rw [← Finset.prod_mul_distrib]
         exact Finset.prod_eq_one (fun i _ => hW (c i))
-      rw [TauCeti.prod_sdiff_union_sdiff (S := S) (D := D) c
-        (fun i _ => hsq i (Finset.mem_univ i))]
+      rw [← Finset.symmDiff_def,
+        TauCeti.prod_symmDiff c (fun i _ => hsq i (Finset.mem_univ i))]
       rw [← hSD']
       exact hpp
     have hstep : ∀ j, j ∈ S \ D ∪ D \ S → False := by
@@ -125,8 +125,8 @@ theorem s16t3_inv_card_closure_eq_eight {V : Type} [CommGroup V]
     · intro j hjD
       by_contra hjS
       exact hstep j (Finset.mem_union.2 (Or.inr (Finset.mem_sdiff.2 ⟨hjD, hjS⟩)))
-  have h := TauCeti.natCard_closure_image_eq_two_pow
-    (Finset.univ : Finset (Fin 3)) c hsq hinj
+  have h := (Finset.natCard_closure_image_eq_two_pow_iff
+    (Finset.univ : Finset (Fin 3)) c hsq).mpr hinj
   simpa using h
 
 theorem s16t3_inv_eight_le_range_of_move [Finite V]

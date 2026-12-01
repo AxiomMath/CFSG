@@ -143,18 +143,18 @@ private theorem ggOmW5aA_isCompl_fix_com {K V : Type} [Field K] [AddCommGroup V]
     · rintro x ⟨y, rfl⟩
       exact ⟨a y, rfl⟩
     · rintro x ⟨y, rfl⟩
-      exact ⟨g y, by rw [← Module.End.mul_apply, heg]⟩
+      exact ⟨g y, by rw [← mul_apply_eq_comp, heg]⟩
   have hker : LinearMap.ker (g * a) = LinearMap.ker g := by
     apply le_antisymm
     · intro x hx
       simp only [LinearMap.mem_ker] at hx ⊢
       calc g x = (g * (g * a)) x := by rw [hge]
-        _ = g ((g * a) x) := by rw [Module.End.mul_apply]
+        _ = g ((g * a) x) := by rw [mul_apply_eq_comp]
         _ = 0 := by rw [hx, map_zero]
     · intro x hx
       simp only [LinearMap.mem_ker] at hx ⊢
       calc (g * a) x = (a * g) x := by rw [hag]
-        _ = a (g x) := by rw [Module.End.mul_apply]
+        _ = a (g x) := by rw [mul_apply_eq_comp]
         _ = 0 := by rw [hx, map_zero]
   rw [← hrange, ← hker]
   exact (LinearMap.IsIdempotentElem.isCompl he_idem).symm
@@ -769,7 +769,7 @@ private lemma ggOmW5aB_fixedProjection_mul_eps_eq_zero {ι K : Type} [Fintype ι
         Matrix.toLin' E₁ w := by
       intro w
       have h := congrArg (fun T : (ι → K) →ₗ[K] (ι → K) => T w) hproj
-      rwa [Module.End.mul_apply] at h
+      rwa [mul_apply_eq_comp] at h
     have hEε : ∀ v, Matrix.toLin' ε v = Matrix.toLin' E₁ (Matrix.toLin' ε v) := by
       intro v
       conv_lhs => rw [← heq]
@@ -834,7 +834,7 @@ private lemma ggOmW5aB_restrictFixed_eq_one {ι K : Type} [Fintype ι] [Decidabl
     (hgm : ggOmW5a_toLinEquiv g ∈ isometryCentralizer Φ (ggOmW5a_toLinEquiv b)) :
     isometryRestrictFixed Φ (ggOmW5a_toLinEquiv b) ⟨ggOmW5a_toLinEquiv g, hgm⟩ = 1 := by
   refine LinearEquiv.ext fun w => Subtype.ext ?_
-  rw [coe_isometryRestrictFixed, LinearEquiv.coe_one, id]
+  rw [coe_isometryRestrictFixed, FunLike.coe_one_eq_id, id]
   have heps0 : (ε : Matrix ι ι K) *ᵥ (w : ι → K) = 0 := by
     apply ggOmW5aB_eps_apply_fix_eq_zero Φ hΦ b hb hodd ε hε hne
     rw [ggOmW5a_fix_eq_fixSpace b]
@@ -2051,9 +2051,9 @@ private theorem ggOmW5aD_plane_omega_eq_bot {K W : Type} [Field K] [CharP K 2]
       (CFSG.RankThree.OrthogonalInvolutions.polar_self_eq_zero Q a)
   have hua_fix : u a ∈ CFSG.RankThree.OrthogonalInvolutions.fixSpace r := by
     rw [CFSG.RankThree.OrthogonalInvolutions.mem_fixSpace]
-    calc r (u a) = (r * u) a := (LinearEquiv.mul_apply r u a).symm
+    calc r (u a) = (r * u) a := (mul_apply_eq_comp r u a).symm
       _ = (u * r) a := by rw [hur]
-      _ = u (r a) := LinearEquiv.mul_apply u r a
+      _ = u (r a) := mul_apply_eq_comp u r a
       _ = u a := by rw [hra]
   have hfixeq : CFSG.RankThree.OrthogonalInvolutions.fixSpace r = K ∙ a := by
     rw [hr]
@@ -2320,14 +2320,14 @@ private theorem ggOmW5aE_restrict_centralizes {ι K : Type} [Fintype ι] [Decida
     intro u hu
     have h := glue_apply hc y 1 ⟨u, hu⟩ (0 : ggOmW5a_com b)
     rw [show glue hc y 1 u = (y ⟨u, hu⟩ : ggOmW5a_fix b) from by
-      simpa only [LinearEquiv.coe_one, id_eq, map_zero, add_zero, Submodule.coe_zero] using h]
+      simpa only [FunLike.coe_one_eq_id, id_eq, map_zero, add_zero, Submodule.coe_zero] using h]
     exact (y ⟨u, hu⟩).2
   have hGW' : ∀ u : ι → K, u ∈ ggOmW5a_fix b →
       (glue hc y 1).symm u ∈ ggOmW5a_fix b := by
     intro u hu
     have hGu : glue hc y 1 (((y.symm ⟨u, hu⟩ : ggOmW5a_fix b)) : ι → K) = u := by
       have h := glue_apply hc y 1 (y.symm ⟨u, hu⟩) (0 : ggOmW5a_com b)
-      simpa only [LinearEquiv.coe_one, id_eq, map_zero, add_zero, Submodule.coe_zero,
+      simpa only [FunLike.coe_one_eq_id, id_eq, map_zero, add_zero, Submodule.coe_zero,
         LinearEquiv.apply_symm_apply] using h
     have huniq : (glue hc y 1).symm u =
         (((y.symm ⟨u, hu⟩ : ggOmW5a_fix b)) : ι → K) := by
@@ -2341,7 +2341,7 @@ private theorem ggOmW5aE_restrict_centralizes {ι K : Type} [Fintype ι] [Decida
     apply Subtype.ext
     rw [coe_restrictEquiv]
     have h := glue_apply hc y 1 u (0 : ggOmW5a_com b)
-    simpa only [LinearEquiv.coe_one, id_eq, map_zero, add_zero, Submodule.coe_zero] using h
+    simpa only [FunLike.coe_one_eq_id, id_eq, map_zero, add_zero, Submodule.coe_zero] using h
   have hGO : glue hc y 1 ∈ TauCeti.QuadraticMap.orthogonalGroup Φ := by
     rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
     intro v
@@ -2352,7 +2352,7 @@ private theorem ggOmW5aE_restrict_centralizes {ι K : Type} [Fintype ι] [Decida
     rw [show glue hc y 1 ((u : ι → K) + ((r : ggOmW5a_com b) : ι → K)) =
         (((y u : ggOmW5a_fix b)) : ι → K) + ((r : ggOmW5a_com b) : ι → K) from by
       have h := glue_apply hc y 1 u r
-      simpa only [LinearEquiv.coe_one, id_eq] using h]
+      simpa only [FunLike.coe_one_eq_id, id_eq] using h]
     rw [CFSG.RankThree.OrthogonalInvolutions.map_add_eq Φ,
       CFSG.RankThree.OrthogonalInvolutions.map_add_eq Φ, ← QuadraticMap.polarBilin_apply_apply,
       ← QuadraticMap.polarBilin_apply_apply,
@@ -2378,7 +2378,7 @@ private theorem ggOmW5aE_restrict_centralizes {ι K : Type} [Fintype ι] [Decida
         have h := glue_apply hc y 1 u r
         rw [show glue hc y 1 ((u : ι → K) + ((r : ggOmW5a_com b) : ι → K)) =
             (((y u : ggOmW5a_fix b)) : ι → K) + ((r : ggOmW5a_com b) : ι → K) from by
-          simpa only [LinearEquiv.coe_one, id_eq] using h]
+          simpa only [FunLike.coe_one_eq_id, id_eq] using h]
         abel
       · rintro ⟨z, hz, rfl⟩
         obtain ⟨u, rfl⟩ := CFSG.RankThree.OrthogonalInvolutions.mem_commSpace.mp hz
@@ -2398,17 +2398,17 @@ private theorem ggOmW5aE_restrict_centralizes {ι K : Type} [Fintype ι] [Decida
     have hxu := hxfix u u.2
     have hxyu := hxfix (y u) (y u).2
     have hxr := hxR r r.2
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, map_add, hxu]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, map_add, hxu]
     rw [show glue hc y 1 ((u : ι → K) + ggOmW5a_toLinEquiv b ((r : ggOmW5a_com b) : ι → K)) =
         (((y u : ggOmW5a_fix b)) : ι → K) +
           ggOmW5a_toLinEquiv b ((r : ggOmW5a_com b) : ι → K) from by
       have h := glue_apply hc y 1 u
         ⟨ggOmW5a_toLinEquiv b ((r : ggOmW5a_com b) : ι → K), hxr⟩
-      simpa only [LinearEquiv.coe_one, id_eq] using h]
+      simpa only [FunLike.coe_one_eq_id, id_eq] using h]
     rw [show glue hc y 1 ((u : ι → K) + ((r : ggOmW5a_com b) : ι → K)) =
         (((y u : ggOmW5a_fix b)) : ι → K) + ((r : ggOmW5a_com b) : ι → K) from by
       have h := glue_apply hc y 1 u r
-      simpa only [LinearEquiv.coe_one, id_eq] using h]
+      simpa only [FunLike.coe_one_eq_id, id_eq] using h]
     rw [map_add, hxyu]
   let Gmat : GL ι K := ggOmW5aE_ML.symm (glue hc y 1)
   have hGmat : ggOmW5aE_ML Gmat = glue hc y 1 := MulEquiv.apply_symm_apply _ _
@@ -2432,8 +2432,8 @@ private theorem ggOmW5aE_restrict_centralizes {ι K : Type} [Fintype ι] [Decida
     apply LinearEquiv.ext
     intro w
     apply Subtype.ext
-    simp only [LinearEquiv.mul_apply, coe_restrictEquiv]
-    rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, hSG]
+    simp only [mul_apply_eq_comp, coe_restrictEquiv]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, hSG]
   rw [hGrestr] at hmain
   exact hmain
 

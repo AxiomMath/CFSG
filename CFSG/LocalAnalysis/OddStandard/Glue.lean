@@ -102,6 +102,9 @@ theorem ne_bot (h : StandardSetting G L) : L ≠ ⊥ := by
   rintro rfl
   have hs : IsSimpleGroup (↥(⊥ : Subgroup G) ⧸ Subgroup.center ↥(⊥ : Subgroup G)) :=
     h.standard.1.2
+  have : Subsingleton (↥(⊥ : Subgroup G) ⧸ Subgroup.center ↥(⊥ : Subgroup G)) := by
+    rw [Subgroup.center_eq_top]
+    exact QuotientGroup.subsingleton_quotient_top
   exact not_nontrivial _ hs.toNontrivial
 
 theorem not_normal (h : StandardSetting G L) : ¬ L.Normal := fun hN => by

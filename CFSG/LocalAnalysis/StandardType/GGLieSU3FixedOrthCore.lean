@@ -102,7 +102,7 @@ theorem ggLieSU3Fixed_orth_core {K : Type} [Field K] [Finite K] [CharP K 2]
       rw [Subgroup.mem_map]
       refine ⟨⟨g, hgO⟩, ?_, rfl⟩
       rw [Subgroup.mem_centralizer_singleton_iff] at hgc ⊢
-      exact Subtype.ext (by simpa using hgc)
+      exact Subtype.ext hgc.eq
   have hD : CFSG.Assembly.IsComponentOf D
       (orthDerived Q ⊓ Subgroup.centralizer ({(d : V ≃ₗ[K] V)} : Set (V ≃ₗ[K] V))) := by
     have h :=
@@ -156,9 +156,9 @@ theorem ggLieSU3Fixed_orth_core {K : Type} [Field K] [Finite K] [CharP K 2]
     rw [Subgroup.mem_centralizer_singleton_iff]
     rcases hydz with hy | hy
     · rw [hy]
-      simpa using congrArg (fun t : ↥(orthDerived Q) => (t : V ≃ₗ[K] V)) (hEc x hxE d hdE)
+      exact congrArg (fun t : ↥(orthDerived Q) => (t : V ≃ₗ[K] V)) (hEc x hxE d hdE)
     · rw [hy]
-      simpa using (congrArg (fun t : ↥(orthDerived Q) => (t : V ≃ₗ[K] V)) (hzE x hxE)).symm
+      exact (congrArg (fun t : ↥(orthDerived Q) => (t : V ≃ₗ[K] V)) (hzE x hxE)).symm
   have hEc' : ∀ x ∈ E', ∀ x' ∈ E', x * x' = x' * x := by
     rintro x ⟨x₀, hx₀, rfl⟩ x' ⟨x₁, hx₁, rfl⟩
     simpa using congrArg (fun t : ↥(orthDerived Q) => (t : V ≃ₗ[K] V)) (hEc x₀ hx₀ x₁ hx₁)

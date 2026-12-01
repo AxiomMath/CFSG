@@ -30,11 +30,11 @@ theorem commOn_top_le_iSup {m : ℕ} {Hs : Fin m → Subgroup G} (hHs : (⨆ i, 
   refine Subgroup.iSup_induction Hs (C := fun g => ∀ w : V, ρ g w - w ∈ ⨆ i, commOn ρ (Hs i) ⊤)
     hg (fun i x hx w => Submodule.mem_iSup_of_mem i (sub_mem_commOn hx Submodule.mem_top))
     (fun w => by
-      rw [map_one, Module.End.one_apply, sub_self]
+      rw [map_one, one_apply_eq_self, sub_self]
       exact zero_mem _)
     (fun x y hx hy w => ?_) v
   have h1 : ρ (x * y) w - w = (ρ x (ρ y w) - ρ y w) + (ρ y w - w) := by
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
     abel
   rw [h1]
   exact add_mem (hx _) (hy w)
@@ -97,18 +97,18 @@ theorem k148Concl_of_hasFactors148 [Finite G] [Finite V] (hρ : Function.Injecti
     · rintro _ ⟨x, hx, w, hw, rfl⟩
       have hle : (⨆ j, commOn ρ (O j) ⊤) ⊔ cUP ρ ≤ (commOn ρ (O i) ⊤).comap (ρ x - 1) := by
         refine sup_le (iSup_le fun j n hn => ?_) fun c hc => ?_
-        · rw [Submodule.mem_comap, LinearMap.sub_apply, Module.End.one_apply]
+        · rw [Submodule.mem_comap, LinearMap.sub_apply, one_apply_eq_self]
           by_cases hji : j = i
           · subst hji
             exact sub_mem (hNinv j x (Subgroup.mem_top x) n hn) hn
           · rw [hF0 j i hji x hx n hn, sub_self]
             exact zero_mem _
         · rw [hC] at hc
-          rw [Submodule.mem_comap, LinearMap.sub_apply, Module.End.one_apply,
+          rw [Submodule.mem_comap, LinearMap.sub_apply, one_apply_eq_self,
             mem_fixSub.1 (Submodule.mem_inf.1 hc).2 x (Subgroup.mem_top x), sub_self]
           exact zero_mem _
       have h := Submodule.mem_comap.1 (hle (hUle hw))
-      rwa [LinearMap.sub_apply, Module.End.one_apply] at h
+      rwa [LinearMap.sub_apply, one_apply_eq_self] at h
     · have h1 : commOn ρ (O i) (commOn ρ (O i) ⊤) = commOn ρ (O i) ⊤ := by
         have h := (hdata i).2.1
         rwa [← hO i] at h

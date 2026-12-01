@@ -16,7 +16,7 @@ private def ggQ2x_fixSet {K V : Type*} [CommRing K] [AddCommGroup V] [Module K V
   carrier := {g | ∀ v ∈ S, g v = v}
   mul_mem' := by
     intro a b ha hb v hv
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     have hbv : b v ∈ S := by rw [hb v hv]; exact hv
     rw [ha (b v) hbv, hb v hv]
   one_mem' := by intro v _; rfl
@@ -34,7 +34,7 @@ private lemma ggQ2xDg_conj_reflection {K V : Type*} [CommRing K] [AddCommGroup V
         simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
         exact h) := by
   ext w
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp,
     Module.reflection_apply (a.symm w) h, Module.reflection_apply w]
   simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
   rw [map_sub, map_smul, LinearEquiv.apply_symm_apply]
@@ -71,7 +71,7 @@ private lemma ggQ2xDg_rootRefl_mem_weyl (D : GGQ2Lin 3) (γ : ↥D.rootPairs) :
   have heq : Module.reflection (ggQ2xDg_rootPair_self D γ) = w * D.simpleRefl k * w.symm := by
     ext v
     rw [Module.reflection_apply v (ggQ2xDg_rootPair_self D γ),
-      LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      mul_apply_eq_comp, mul_apply_eq_comp]
     rw [show D.simpleRefl k = Module.reflection (D.root_coroot_self k) from rfl,
       Module.reflection_apply (w.symm v) (D.root_coroot_self k)]
     rw [map_sub, map_smul, LinearEquiv.apply_symm_apply]
@@ -281,7 +281,7 @@ theorem ggQ2_degenerate_lin {p : ℕ} [Fact p.Prime] (hp : p = 3) (D : GGQ2Lin p
       simpa only [LinearEquiv.symm_symm] using hnormal φ.symm (Subgroup.inv_mem _ hφA) r hr
     have hxfix : (φ.symm * r * φ) x = x := hR_fix hconj x hx_mem
     calc r (φ x) = φ ((φ.symm * r * φ) x) := by
-          rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.apply_symm_apply]
+          rw [mul_apply_eq_comp, mul_apply_eq_comp, LinearEquiv.apply_symm_apply]
       _ = φ x := by rw [hxfix]
   exact (hx (φ x)).mp fun g hg => hfixR g (hW_le_R (hparab_le_weyl hg))
 

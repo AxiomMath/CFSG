@@ -192,7 +192,7 @@ theorem dihFour_holds : DihFour := by
     ((B6.isPGroup_of_isElemAbelian h.elem).to_le inf_le_right) Z
   have hrk : rk ↥(autI h.elem A) = b := by
     unfold rk
-    rw [hcard, hb, padicValNat.prime_pow]
+    rw [hcard, hb, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rw [hrk]
   rw [hb, ← pow_mul] at hmod
   have := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 hmod

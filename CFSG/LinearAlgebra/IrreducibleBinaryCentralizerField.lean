@@ -78,7 +78,7 @@ theorem irreducible_binary_linear_centralizer_field_degree_bound [FiniteDimensio
     intro x hx hx0
     have hker := hirr (LinearMap.ker x) fun h hh w hw => by
       rw [LinearMap.mem_ker] at hw ⊢
-      rw [← Module.End.mul_apply, ← hcomm x hx h hh, Module.End.mul_apply, hw, map_zero]
+      rw [← mul_apply_eq_comp, ← hcomm x hx h hh, mul_apply_eq_comp, hw, map_zero]
     rcases hker with h | h
     · exact LinearMap.ker_eq_bot.1 h
     · exact absurd (LinearMap.ker_eq_top.1 h) hx0
@@ -132,18 +132,18 @@ theorem irreducible_binary_linear_centralizer_field_degree_bound [FiniteDimensio
             ((r : Module.End (ZMod 2) V) v) =
           (r : Module.End (ZMod 2) V)
             (((h : LinearMap.GeneralLinearGroup (ZMod 2) V) : Module.End (ZMod 2) V) v)
-        rw [← Module.End.mul_apply, hcomm r r.2 h h.2, Module.End.mul_apply] }
+        rw [← mul_apply_eq_comp, hcomm r r.2 h h.2, mul_apply_eq_comp] }
   have hlin : ∀ (h : H) (v : V),
       lin h v = ((h : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) v :=
     fun _ _ => rfl
   have hinv : ∀ (h : H) (v : V), lin h (lin h⁻¹ v) = v := by
     intro h v
-    rw [hlin, hlin, ← Module.End.mul_apply, Subgroup.coe_inv, ← Units.val_mul, mul_inv_cancel,
-      Units.val_one, Module.End.one_apply]
+    rw [hlin, hlin, ← mul_apply_eq_comp, Subgroup.coe_inv, ← Units.val_mul, mul_inv_cancel,
+      Units.val_one, one_apply_eq_self]
   have hinv' : ∀ (h : H) (v : V), lin h⁻¹ (lin h v) = v := by
     intro h v
-    rw [hlin, hlin, ← Module.End.mul_apply, Subgroup.coe_inv, ← Units.val_mul, inv_mul_cancel,
-      Units.val_one, Module.End.one_apply]
+    rw [hlin, hlin, ← mul_apply_eq_comp, Subgroup.coe_inv, ← Units.val_mul, inv_mul_cancel,
+      Units.val_one, one_apply_eq_self]
   let ψ : H →* LinearMap.GeneralLinearGroup R V :=
     { toFun := fun h => ⟨lin h, lin h⁻¹, LinearMap.ext (hinv h), LinearMap.ext (hinv' h)⟩
       map_one' := Units.ext (LinearMap.ext fun v => rfl)

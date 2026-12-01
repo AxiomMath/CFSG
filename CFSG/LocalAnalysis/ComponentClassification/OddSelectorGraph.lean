@@ -61,7 +61,7 @@ theorem graph_commutator_le_isometry (hm : 3 ≤ m) (B : GL (Fin m) k)
           _ = (h : GL (Fin m) k) * B * T h * B⁻¹ *
                 ((g : GL (Fin m) k) * B * T g * B⁻¹) := by group
           _ = _ := hh'.symm) }
-  have hker : commutator G ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : commutator G ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   rw [← Subgroup.map_subtype_commutator]
   rintro _ ⟨g, hg, rfl⟩
   have h1 := congrArg Subtype.val (show φ g = 1 from hker hg)

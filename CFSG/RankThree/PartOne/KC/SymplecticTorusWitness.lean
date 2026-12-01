@@ -210,7 +210,7 @@ theorem TorusBlock.witness_even (T : TorusBlock x h p m) [Finite K] {G : Type*} 
     apply spLin_injective
     rw [map_mul, map_mul]
     refine Units.ext (LinearMap.ext fun u => ?_)
-    rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply]
+    rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp]
     change spEnd t (spEnd H u) = spEnd H (spEnd t u)
     rw [htu, htu, map_add, map_smul, haw, hBw]
   exact hc

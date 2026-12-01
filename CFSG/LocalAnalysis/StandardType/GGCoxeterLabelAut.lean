@@ -62,7 +62,7 @@ theorem exists_eq_reflection_of_card (T : V →ₗ[ZMod p] V) (hT : ∀ v, T (T 
     exact (Nat.pow_right_injective (Fact.out : p.Prime).two_le (by simpa using h.symm))
   have hmult : ∀ w ∈ LinearMap.range π, ∃ c : ZMod p, c • (r : V) = w := by
     intro w hw
-    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' r hr).mp hrank ⟨w, hw⟩
+    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' r hr).mp hrank ⟨w, hw⟩
     exact ⟨c, congrArg Subtype.val hc⟩
   have hr0 : (r : V) ≠ 0 := fun h => hr (Subtype.ext h)
   obtain ⟨φ, hφ⟩ := Projective.exists_dual_ne_zero (ZMod p) hr0
@@ -302,7 +302,7 @@ theorem ggIsReflection_of_eq_reflection (hp2 : p ≠ 2) (ι : Additive ↥Bs ≃
   obtain ⟨hx0, hf0⟩ := ne_zero_of_apply_eq_two hp2 hfx
   rw [ggIsReflection_iff ι, h]
   refine ⟨LinearEquiv.ext fun v => ?_, ?_⟩
-  · rw [pow_two, LinearEquiv.mul_apply, involutive_reflection hfx v]
+  · rw [pow_two, mul_apply_eq_comp, involutive_reflection hfx v]
     rfl
   · rw [← card_ker_mul_eq_of_ne_zero hf0]
     congr 1

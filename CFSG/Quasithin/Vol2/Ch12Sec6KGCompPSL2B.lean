@@ -234,9 +234,8 @@ theorem psl2FieldAut_sl2Three (σ : F ≃+* F) :
   rw [psl2RingEquiv_mk]
   congr 1
   ext i j
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
-    coe_sl2Three]
-  fin_cases i <;> fin_cases j <;> simp
+  fin_cases i <;> fin_cases j <;>
+    simp [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply, coe_sl2Three]
 
 theorem not_autConf_fieldAut_five (hFc : Nat.card F = 5 ^ 2) {σ : F ≃+* F}
     {Lb Pb : Subgroup (MulAut (PSL2 F))} (h : AutConf (PSL2 F) (psl2FieldAut F σ) Lb Pb) :

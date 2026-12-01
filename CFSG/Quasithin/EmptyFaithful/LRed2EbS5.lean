@@ -97,7 +97,7 @@ theorem lred2_perm5_even_of_normalized {P S₀ : Subgroup (Perm (Fin 5))} {σ : 
     have := lred2_perm5_card_comm p hps hp2
     convert this using 2
     ext g
-    simp [Subgroup.mem_centralizer_singleton_iff, eq_comm]
+    simp [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, eq_comm]
   have := Subgroup.card_dvd_of_le hcent
   rw [h8, hC] at this
   omega

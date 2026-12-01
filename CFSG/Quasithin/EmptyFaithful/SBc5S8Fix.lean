@@ -38,13 +38,13 @@ theorem zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
     have ha' : p4insporth_perm8Hom a w = w := ha
     have hb' : p4insporth_perm8Hom b w = w := hb
     show p4insporth_perm8Hom (a * b) w = w
-    rw [map_mul, LinearEquiv.mul_apply, hb', ha']
+    rw [map_mul, mul_apply_eq_comp, hb', ha']
   inv_mem' := by
     intro a ha
     have ha' : p4insporth_perm8Hom a w = w := ha
     show p4insporth_perm8Hom a⁻¹ w = w
     have h : p4insporth_perm8Hom a⁻¹ (p4insporth_perm8Hom a w) = w := by
-      rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
       rfl
     rwa [ha'] at h
 
@@ -152,7 +152,7 @@ theorem fix_gens {v : p4insporth_V8} (h1 : p4insporth_perm8Hom e1 v = v)
 theorem act_conj (g e : Equiv.Perm (Fin 8)) (v : p4insporth_V8) :
     p4insporth_perm8Hom e (p4insporth_perm8Hom g⁻¹ v) =
       p4insporth_perm8Hom g⁻¹ (p4insporth_perm8Hom (g * e * g⁻¹) v) := by
-  rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← map_mul, ← map_mul,
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul,
     show g⁻¹ * (g * e * g⁻¹) = e * g⁻¹ by group]
 
 theorem fix_conj {g : Equiv.Perm (Fin 8)} {v : p4insporth_V8}
@@ -166,14 +166,14 @@ theorem s8Stab_conj (g : Equiv.Perm (Fin 8)) (w : p4insporth_V8) (σ : Equiv.Per
     σ ∈ s8Stab (p4insporth_perm8Hom g w) ↔ g⁻¹ * σ * g ∈ s8Stab w := by
   rw [mem_s8Stab, mem_s8Stab]
   have hinv : ∀ X : p4insporth_V8, p4insporth_perm8Hom g⁻¹ (p4insporth_perm8Hom g X) = X := fun X => by
-    rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
     rfl
   have hcancel : ∀ X : p4insporth_V8, p4insporth_perm8Hom g (p4insporth_perm8Hom g⁻¹ X) = X := fun X => by
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     rfl
   have hconj : p4insporth_perm8Hom (g⁻¹ * σ * g) w =
       p4insporth_perm8Hom g⁻¹ (p4insporth_perm8Hom σ (p4insporth_perm8Hom g w)) := by
-    rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
   rw [hconj]
   constructor
   · intro h

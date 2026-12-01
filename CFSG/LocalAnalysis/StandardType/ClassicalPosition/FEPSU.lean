@@ -5603,7 +5603,7 @@ private lemma fePSU_selfDual_blockHeldSUid_model {K : Type} [Field K] [Finite K]
       have h' : x ^ (2 ^ (f*d) - 1) * x = 1 * x := by rw [hh, one_mul]
       exact mul_right_cancel₀ hx h'
     let p : Polynomial K := Polynomial.X ^ (2 ^ (f*d) - 1) - Polynomial.C 1
-    have hpdeg : p.natDegree = 2 ^ (f*d) - 1 := Polynomial.natDegree_X_pow_sub_C
+    have hpdeg : p.natDegree = 2 ^ (f*d) - 1 := Polynomial.natDegree_X_pow_sub_C (1 : K)
     have hpne : p ≠ 0 := by
       intro hp
       have h0 : p.natDegree = 0 := by rw [hp]; exact Polynomial.natDegree_zero
@@ -5774,7 +5774,7 @@ private lemma fePSU_unitaryInvolution_ne_one {K : Type} [Field K] [Finite K] [Ch
     have h' : x ^ (2 ^ (f*d) - 1) * x = 1 * x := by rw [hh, one_mul]
     exact mul_right_cancel₀ hx h'
   let p : Polynomial K := Polynomial.X ^ (2 ^ (f*d) - 1) - Polynomial.C 1
-  have hpdeg : p.natDegree = 2 ^ (f*d) - 1 := Polynomial.natDegree_X_pow_sub_C
+  have hpdeg : p.natDegree = 2 ^ (f*d) - 1 := Polynomial.natDegree_X_pow_sub_C (1 : K)
   have hpne : p ≠ 0 := by
     intro hp
     have h0 : p.natDegree = 0 := by rw [hp]; exact Polynomial.natDegree_zero

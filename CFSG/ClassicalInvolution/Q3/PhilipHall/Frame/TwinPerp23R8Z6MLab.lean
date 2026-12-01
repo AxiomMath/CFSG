@@ -377,8 +377,8 @@ theorem i1_action_lab {n : ℕ} {R : Subgroup Y} {S : Sylow 2 R} {t e : Y}
         refine ⟨Θ.symm y, SetLike.mem_coe.mpr ?_, by simp⟩
         rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
         apply Θ.injective
-        rw [map_mul, map_mul]
-        simpa using hy
+        rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
+        exact hy.eq
       · rintro ⟨y', hy', rfl⟩
         have hy'' := SetLike.mem_coe.mp hy'
         rw [Subgroup.mem_centralizer_singleton_iff] at hy'' ⊢

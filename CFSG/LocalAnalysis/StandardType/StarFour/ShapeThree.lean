@@ -61,14 +61,14 @@ private theorem block_comm_of_scalar {P : Type} [CommGroup P]
   by_cases hj : j = i
   · rw [hj]
     have hL : fr.Φ ((hb * u) v) i = a • B (fr.Φ v i) := by
-      simp only [SpecialLinearGroup.coe_mul, LinearEquiv.mul_apply]
+      simp only [SpecialLinearGroup.coe_mul, mul_apply_eq_comp]
       rw [hb_apply (u v) i]
       have hu_i : fr.Φ (u v) i = B (fr.Φ v i) := by
         have h := congrFun (hB v) i
         simpa [Function.update_self] using h
       rw [hu_i, ha]
     have hR : fr.Φ ((u * hb) v) i = a • B (fr.Φ v i) := by
-      simp only [SpecialLinearGroup.coe_mul, LinearEquiv.mul_apply]
+      simp only [SpecialLinearGroup.coe_mul, mul_apply_eq_comp]
       have hu_i : fr.Φ (u (hb v)) i = B (fr.Φ (hb v) i) := by
         have h := congrFun (hB (hb v)) i
         simpa [Function.update_self] using h
@@ -79,7 +79,7 @@ private theorem block_comm_of_scalar {P : Type} [CommGroup P]
     rw [hL, hR]
   · have hL : fr.Φ ((hb * u) v) j =
         SemiFrame.blockLin fr (⟨hb, hhb⟩ : repCentSL (groupRep η)) j (fr.Φ v j) := by
-      simp only [SpecialLinearGroup.coe_mul, LinearEquiv.mul_apply]
+      simp only [SpecialLinearGroup.coe_mul, mul_apply_eq_comp]
       rw [hb_apply (u v) j]
       have hu_j : fr.Φ (u v) j = fr.Φ v j := by
         have h := congrFun (hB v) j
@@ -87,7 +87,7 @@ private theorem block_comm_of_scalar {P : Type} [CommGroup P]
       rw [hu_j]
     have hR : fr.Φ ((u * hb) v) j =
         SemiFrame.blockLin fr (⟨hb, hhb⟩ : repCentSL (groupRep η)) j (fr.Φ v j) := by
-      simp only [SpecialLinearGroup.coe_mul, LinearEquiv.mul_apply]
+      simp only [SpecialLinearGroup.coe_mul, mul_apply_eq_comp]
       have hu_j : fr.Φ (u (hb v)) j = fr.Φ (hb v) j := by
         have h := congrFun (hB (hb v)) j
         simpa [Function.update_of_ne hj] using h

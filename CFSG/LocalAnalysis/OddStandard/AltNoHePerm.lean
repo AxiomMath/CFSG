@@ -158,11 +158,8 @@ section Hom
 variable {G : Type*} [Group G] (ε : G →* Perm α)
 
 def centHom (t : G) : centralizer {t} →* centralizer {ε t} :=
-  (ε.comp (centralizer {t}).subtype).codRestrict (centralizer {ε t}) fun c => by
-    rw [mem_centralizer_singleton_iff]
-    have := mem_centralizer_singleton_iff.1 c.2
-    simp only [MonoidHom.comp_apply, Subgroup.coe_subtype]
-    rw [← map_mul, ← map_mul, this]
+  (ε.comp (centralizer {t}).subtype).codRestrict (centralizer {ε t}) fun c =>
+    mem_centralizer_singleton_iff.2 ((mem_centralizer_singleton_iff.1 c.2).map ε)
 
 def quotP (t : G) : centralizer {t} →* Perm (ε t).cycleFactorsFinset :=
   (toPermHom (ε t)).comp (centHom ε t)

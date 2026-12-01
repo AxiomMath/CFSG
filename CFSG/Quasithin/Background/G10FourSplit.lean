@@ -28,9 +28,9 @@ theorem g10FourSplit_fix_line {y : GLV V} {a : V} (hya : y a = a) {w : V}
   carrier := {y | y ∈ H ∧ y a = a ∧ ∀ u ∈ U, y u - u ∈ Submodule.span (ZMod 2) {a}}
   mul_mem' := by
     rintro y y' ⟨hy, hya, hyu⟩ ⟨hy', hy'a, hy'u⟩
-    refine ⟨H.mul_mem hy hy', by rw [LinearEquiv.mul_apply, hy'a, hya], fun u hu => ?_⟩
+    refine ⟨H.mul_mem hy hy', by rw [mul_apply_eq_comp, hy'a, hya], fun u hu => ?_⟩
     have h1 : (y * y') u - u = y (y' u - u) + (y u - u) := by
-      rw [LinearEquiv.mul_apply, map_sub]
+      rw [mul_apply_eq_comp, map_sub]
       abel
     rw [h1, g10FourSplit_fix_line hya (hy'u u hu)]
     exact Submodule.add_mem _ (hy'u u hu) (hyu u hu)
@@ -61,7 +61,7 @@ theorem g10FourSplit_eq_one_of_faithful (hfaith : FaithfulOn H U) {k : GLV V} (h
 theorem g10FourSplit_eq_of_faithful (hfaith : FaithfulOn H U) {k k' : GLV V} (hk : k ∈ H)
     (hk' : k' ∈ H) (h : ∀ u ∈ U, k u = k' u) : k = k' := by
   have := g10FourSplit_eq_one_of_faithful hfaith (H.mul_mem (H.inv_mem hk') hk)
-    (fun u hu => by rw [LinearEquiv.mul_apply, h u hu]; simp)
+    (fun u hu => by rw [mul_apply_eq_comp, h u hu]; simp)
   exact (inv_mul_eq_one.1 this).symm
 
 theorem transGroup_mul_self (hfaith : FaithfulOn H U) {a : V} {y : GLV V}
@@ -69,7 +69,7 @@ theorem transGroup_mul_self (hfaith : FaithfulOn H U) {a : V} {y : GLV V}
   refine g10FourSplit_eq_one_of_faithful hfaith (H.mul_mem hy.1 hy.1) fun u hu => ?_
   have h1 := g10FourSplit_fix_line hy.2.1 (hy.2.2 u hu)
   rw [map_sub] at h1
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   have h2 : y (y u) = (y u - u) + y u := by rw [← h1]; abel
   rw [h2, sub_add_eq_add_sub, g10Four_add_self, zero_sub]
   exact neg_eq_of_add_eq_zero_left (g10Four_add_self u)
@@ -315,7 +315,7 @@ theorem split_quadratic {H : Subgroup (V ≃ₗ[ZMod 2] V)} {U : Submodule (ZMod
     have hfu : f ⟨u, hu⟩ = B v₁ (w : V) := by
       rw [← hgw]
       exact hg w
-    rw [hfy ⟨u, hu⟩, hfu, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [hfy ⟨u, hu⟩, hfu, mul_apply_eq_comp, mul_apply_eq_comp]
     show (u : V) + B v₁ (w : V) • (a : V) = k (x (w : V))
     rw [hx w, map_add, map_smul, hka, hkw]
   have hk'Y : k⁻¹ * y' * k ∈ transGroup H U hUH (a : V) := by

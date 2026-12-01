@@ -70,7 +70,7 @@ theorem map_centralizer_le {B : Subgroup (MulAut T)}
   rintro _ ⟨y, hy, rfl⟩
   refine ⟨hB ⟨y, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
   rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hy
-  rw [← map_mul, ← map_mul, hy]
+  exact hy.map MulAut.conj
 
 theorem conj_mem_map_centralizer (hinj : Function.Injective (MulAut.conj : T →* MulAut T))
     {x : T} {b : MulAut T} (hb : b * MulAut.conj x = MulAut.conj x * b) {c : MulAut T}

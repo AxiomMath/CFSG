@@ -67,10 +67,10 @@ theorem exists_gl32_of_model {X : Type} [Group X] (hZ : Subgroup.center X = ⊥)
       (Matrix.SpecialLinearGroup.map ε.symm.toRingHom)
       (MonoidHom.ext fun A => Subtype.ext (by
         ext i j
-        simp [Matrix.SpecialLinearGroup.map_apply_coe]))
+        simp))
       (MonoidHom.ext fun A => Subtype.ext (by
         ext i j
-        simp [Matrix.SpecialLinearGroup.map_apply_coe]))
+        simp))
   exact ⟨(e₁.trans e).trans ((projectiveSpecialLinearGroupEquivStatedProj 3 K).symm.trans
     ((e₂.trans e₃).trans slEquivGL32))⟩
 
@@ -255,7 +255,7 @@ variable {V : Type} [CommGroup V] [Finite V] {W : Type} [AddCommGroup W] [Module
 
 theorem rk_of_card {X : Type*} [Group X] {k : ℕ} (h : Nat.card X = 2 ^ k) : rk X = k := by
   unfold rk
-  rw [h, padicValNat.prime_pow]
+  rw [h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem l32_offender_data (θ : V ≃* Multiplicative W) [Nontrivial W] {L : Subgroup (MulAut V)}
     (hirr : ∀ J : Subgroup V, (∀ l ∈ L, ∀ v ∈ J, l v ∈ J) → J = ⊥ ∨ J = ⊤)

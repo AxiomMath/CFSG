@@ -20,6 +20,8 @@ theorem faithful_of_alt_ne_top {Q : Model 5} (h : fixW Q (alternatingGroup (Fin 
     intro σ hσ
     have hKn : (Q.act.ker).Normal := MonoidHom.normal_ker _
     have hn : (Q.act.ker.subgroupOf (alternatingGroup (Fin 5))).Normal := hKn.subgroupOf _
+    have hsimple : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
+      alternatingGroup.isSimpleGroup (by simp)
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
       (Q.act.ker.subgroupOf (alternatingGroup (Fin 5))) with hb | ht
     · have hc : ∀ g : Perm (Fin 5), σ * g = g * σ := by

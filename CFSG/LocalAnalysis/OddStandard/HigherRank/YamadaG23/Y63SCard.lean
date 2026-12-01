@@ -8,9 +8,6 @@ namespace CFSG.OddStandard.HigherRank.YamadaG23
 
 open Y63Chk
 
-variable {D : Data} [Group Y63TG]
-
-omit [Group Y63TG] in
 theorem y63_card_list {l : List ℕ} (hnd : l.Nodup) (hlt : ∀ a ∈ l, a < 512) :
     Nat.card {x : Y63TG // x.val ∈ l} = l.length := by
   classical
@@ -22,9 +19,11 @@ theorem y63_card_list {l : List ℕ} (hnd : l.Nodup) (hlt : ∀ a ∈ l, a < 512
   rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe,
     List.toFinset_card_of_nodup hnd]
 
-@[expose] def y63ListSub (hmul : ∀ x y : Y63TG, (x * y).val = D.mt x.val y.val)
+@[expose] def y63ListSub {D : Data} (hgr : Group Y63TG)
+    (hmul : ∀ x y : Y63TG, (x * y).val = D.mt x.val y.val)
     (h1 : (1 : Y63TG).val = 0) (hI : D.InvSpec) {l : List ℕ} (h0 : 0 ∈ l)
-    (hcl : ∀ a ∈ l, ∀ b ∈ l, D.mt a b ∈ l) (hinv : ∀ a ∈ l, D.iv a ∈ l) : Subgroup Y63TG where
+    (hcl : ∀ a ∈ l, ∀ b ∈ l, D.mt a b ∈ l) (hinv : ∀ a ∈ l, D.iv a ∈ l) :
+    Subgroup Y63TG where
   carrier := {x | x.val ∈ l}
   mul_mem' := fun {a b} ha hb => by
     show (a * b).val ∈ l
@@ -36,20 +35,25 @@ theorem y63_card_list {l : List ℕ} (hnd : l.Nodup) (hlt : ∀ a ∈ l, a < 512
     exact h0
   inv_mem' := fun {a} ha => by
     show (a⁻¹).val ∈ l
-    rw [y63_inv_val hmul h1 hI]
+    rw [y63_inv_val hgr hmul h1 hI]
     exact hinv _ ha
 
-theorem mem_y63ListSub (hmul : ∀ x y : Y63TG, (x * y).val = D.mt x.val y.val)
+theorem mem_y63ListSub {D : Data} (hgr : Group Y63TG)
+    (hmul : ∀ x y : Y63TG, (x * y).val = D.mt x.val y.val)
     (h1 : (1 : Y63TG).val = 0) (hI : D.InvSpec) {l : List ℕ} (h0 : 0 ∈ l)
-    (hcl : ∀ a ∈ l, ∀ b ∈ l, D.mt a b ∈ l) (hinv : ∀ a ∈ l, D.iv a ∈ l) (x : Y63TG) :
-    x ∈ y63ListSub hmul h1 hI h0 hcl hinv ↔ x.val ∈ l :=
+    (hcl : ∀ a ∈ l, ∀ b ∈ l, D.mt a b ∈ l) (hinv : ∀ a ∈ l, D.iv a ∈ l)
+    (x : Y63TG) :
+    x ∈ y63ListSub hgr hmul h1 hI h0 hcl hinv ↔ x.val ∈ l :=
   Iff.rfl
 
-theorem y63ListSub_card (hmul : ∀ x y : Y63TG, (x * y).val = D.mt x.val y.val)
+theorem y63ListSub_card {D : Data} (hgr : Group Y63TG)
+    (hmul : ∀ x y : Y63TG, (x * y).val = D.mt x.val y.val)
     (h1 : (1 : Y63TG).val = 0) (hI : D.InvSpec) {l : List ℕ} (h0 : 0 ∈ l)
-    (hcl : ∀ a ∈ l, ∀ b ∈ l, D.mt a b ∈ l) (hinv : ∀ a ∈ l, D.iv a ∈ l) (hnd : l.Nodup)
-    (hlt : ∀ a ∈ l, a < 512) : Nat.card ↥(y63ListSub hmul h1 hI h0 hcl hinv) = l.length := by
+    (hcl : ∀ a ∈ l, ∀ b ∈ l, D.mt a b ∈ l) (hinv : ∀ a ∈ l, D.iv a ∈ l)
+    (hnd : l.Nodup) (hlt : ∀ a ∈ l, a < 512) :
+    Nat.card ↥(y63ListSub hgr hmul h1 hI h0 hcl hinv) = l.length := by
   rw [← y63_card_list hnd hlt]
-  exact Nat.card_congr (Equiv.subtypeEquivRight (fun x => mem_y63ListSub hmul h1 hI h0 hcl hinv x))
+  exact Nat.card_congr
+    (Equiv.subtypeEquivRight (fun x => mem_y63ListSub hgr hmul h1 hI h0 hcl hinv x))
 
 end CFSG.OddStandard.HigherRank.YamadaG23

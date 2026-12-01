@@ -343,10 +343,10 @@ theorem ox₂_comm_ox₁_gen (β : kk) (s : K) :
     congr 1; ring
   have f4 : Xr d4N03 (s * ((β : K) * σ (σ s))) =
       Xr d4N03 (σ ((β : K) * (σ s * σ (σ s)))) := by
-    congr 1; simp only [map_mul, hβ, h3]; try ring
+    congr 1; simp only [map_mul, hβ, h3]; ring
   have f5 : Xr d4N01 (s * ((β : K) * σ s)) =
       Xr d4N01 (σ (σ ((β : K) * (σ s * σ (σ s))))) := by
-    congr 1; simp only [map_mul, hβ, h3]; try ring
+    congr 1; simp only [map_mul, hβ, h3]; ring
   have f6 : Xr d4P (s * (σ s * ((β : K) * σ (σ s)))) =
       Xr d4P ((β * nrm σ hσ3 s : kk) : K) := by
     congr 1; rw [Subfield.coe_mul, coe_nrm]; ring
@@ -369,13 +369,13 @@ theorem ox₁_comm_ox₃ (s t : K) :
     congr 1; simp only [map_add, map_mul, h3]
   have f3 : Xr d4N01 (σ s * t + s * σ t) =
       Xr d4N01 (σ (σ (σ s * σ (σ t) + σ (σ s) * σ t))) := by
-    congr 1; simp only [map_add, map_mul, h3]; try ring
+    congr 1; simp only [map_add, map_mul, h3]; ring
   have f4 : Xr d4P (σ s * (σ (σ s) * t) + s * (σ (σ s) * σ t) + s * (σ s * σ (σ t))) =
       Xr d4P (s * σ s * σ (σ t) + σ (s * σ s * σ (σ t)) + σ (σ (s * σ s * σ (σ t)))) := by
-    congr 1; simp only [map_mul, h3]; try ring
+    congr 1; simp only [map_mul, h3]; ring
   have f5 : Xr d4H (t * (σ (σ s) * σ t) + t * (σ s * σ (σ t)) + σ t * (s * σ (σ t))) =
       Xr d4H (s * σ t * σ (σ t) + σ (s * σ t * σ (σ t)) + σ (σ (s * σ t * σ (σ t)))) := by
-    congr 1; simp only [map_mul, h3]; try ring
+    congr 1; simp only [map_mul, h3]; ring
   rw [f1, f2, f3, f4, f5]
   rfl
 

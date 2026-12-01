@@ -152,12 +152,12 @@ theorem exists_mixing_block {L M : Subgroup ↥E0} (hL : L ∈ lines p E0) (hM :
     exact hc1 (Subgroup.mem_bot.mp hcLM)
   have haL : ∀ u ∈ LinearMap.range (projLine ρ₀ L), act ρ₀ (b ^ j * c) u = act ρ₀ c u := by
     intro u hu
-    rw [act_mul, Module.End.mul_apply]
+    rw [act_mul, mul_apply_eq_comp]
     exact fix_range_projLine E0 hbj _ (stable_range_projLine E0 c L u hu)
   have haM : ∀ u ∈ LinearMap.range (projLine ρ₀ M),
       act ρ₀ (b ^ j * c) u = (act ρ₀ b ^ j) u := by
     intro u hu
-    rw [act_mul, Module.End.mul_apply, fix_range_projLine E0 hcM u hu, act_pow]
+    rw [act_mul, mul_apply_eq_comp, fix_range_projLine E0 hcM u hu, act_pow]
   have hy₁c : y₁ ∈ primaryComponent (act ρ₀ c) h₁ :=
     apply_mem_primaryComponent (commute_act_projLine E0 c L).symm
       (primaryProjection_mem hsqc hh₁ v₁)
@@ -174,7 +174,7 @@ theorem exists_mixing_block {L M : Subgroup ↥E0} (hL : L ∈ lines p E0) (hM :
     have h5 : aeval (act ρ₀ b ^ j) h₁ = aeval (act ρ₀ b) (h₁.comp (X ^ j)) := by
       rw [aeval_comp]
       simp
-    rw [h5, hq, mul_comm h₂ q, map_mul, Module.End.mul_apply, mem_primaryComponent.mp hy₂b,
+    rw [h5, hq, mul_comm h₂ q, map_mul, mul_apply_eq_comp, mem_primaryComponent.mp hy₂b,
       map_zero]
   have hh : h₁ ∈ primaryFactors (act ρ₀ (b ^ j * c)) :=
     mem_primaryFactors_of_ne_zero hirr₁ hmon₁ hy₁0 hy₁a
@@ -186,11 +186,11 @@ theorem exists_mixing_block {L M : Subgroup ↥E0} (hL : L ∈ lines p E0) (hM :
     hne₁, ?_, ?_⟩
   · intro h0
     have h1 := LinearMap.congr_fun h0 y₁
-    rw [Module.End.mul_apply, primaryProjection_of_mem hsqa hh hy₁a, hy₁, hidL] at h1
+    rw [mul_apply_eq_comp, primaryProjection_of_mem hsqa hh hy₁a, hy₁, hidL] at h1
     exact hy₁0 h1
   · intro h0
     have h1 := LinearMap.congr_fun h0 y₂
-    rw [Module.End.mul_apply, primaryProjection_of_mem hsqa hh hy₂a, hy₂, hidM] at h1
+    rw [mul_apply_eq_comp, primaryProjection_of_mem hsqa hh hy₂a, hy₂, hidM] at h1
     exact hy₂0 h1
 
 end Mixing

@@ -379,8 +379,8 @@ theorem coreB (hL : Loc67 Hh V₀ V H₀) (hIII : K67CaseIII) (hTI : K67ThreeInd
     intro a ha
     obtain ⟨v, hv, rfl⟩ := Subgroup.mem_map.1 ha
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have := (Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 hv).2)
-    rw [← map_mul, ← map_mul, this]
+    exact ((Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 hv).2).map
+      (QuotientGroup.mk' (CFSG.pPrimeCore 3 Hh)))
   have hWE : (V ⊓ centralizer ({c} : Set Hh)).map (QuotientGroup.mk' (CFSG.pPrimeCore 3 Hh)) ≤
       centralizer ((V₀.map (QuotientGroup.mk' (CFSG.pPrimeCore 3 Hh)) : Subgroup _) :
         Set (Hh ⧸ CFSG.pPrimeCore 3 Hh)) := by

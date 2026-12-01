@@ -12,8 +12,8 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.LocalAnalysis.ComponentInitial
 
 theorem derivedSeries_eq_bot_of_injective {G H : Type*} [Group G] [Group H] {f : G →* H}
-    (hf : Function.Injective f) {n : ℕ} (h : derivedSeries H n = ⊥) : derivedSeries G n = ⊥ := by
-  have h1 := map_derivedSeries_le_derivedSeries f n
+    (hf : Function.Injective f) {n : ℕ} (h : Subgroup.derivedSeries H n = ⊥) : Subgroup.derivedSeries G n = ⊥ := by
+  have h1 := Subgroup.map_derivedSeries_le_derivedSeries f n
   rwa [h, le_bot_iff, Subgroup.map_eq_bot_iff_of_injective _ hf] at h1
 
 namespace ReeTag
@@ -98,8 +98,8 @@ theorem large_Ree_B2_pair_automorphism_bound
     (∃ e : F4.reeFixedOrbitUnipotent K a ⟨1, by decide⟩ ≃* SuzukiA K σ,
       ∀ (t v : K) (h : largeReeCoord a K t v ∈ F4.reeFixedOrbitUnipotent K a ⟨1, by decide⟩),
         e ⟨_, h⟩ = ⟨t, v + t * σ t⟩) ∧
-    derivedSeries (MulAut (F4.reeFixedOrbitUnipotent K a ⟨1, by decide⟩)) 3 = ⊥ ∧
-    derivedSeries (pairAutSubgroup
+    Subgroup.derivedSeries (MulAut (F4.reeFixedOrbitUnipotent K a ⟨1, by decide⟩)) 3 = ⊥ ∧
+    Subgroup.derivedSeries (pairAutSubgroup
       ((F4.reeFixedOrbitUnipotent K a ⟨1, by decide⟩).subgroupOf
         (F4.reeLocalBlock K a ⟨1, by decide⟩))
       ((F4.reeFixedOrbitNegUnipotent K a ⟨1, by decide⟩).subgroupOf
@@ -112,7 +112,7 @@ theorem large_Ree_B2_pair_automorphism_bound
   have hA := (suzuki_two_A_automorphism_solvable (K := K) (by omega : 1 ≤ 2 * a + 1) hK σ
     hσ4).2.2.2.2.2.2.2.1
   obtain ⟨e, he⟩ := exists_mulEquiv_suzukiA hK σ hσ'
-  have hX : derivedSeries (MulAut (F4.reeFixedOrbitUnipotent K a ⟨1, by decide⟩)) 3 = ⊥ :=
+  have hX : Subgroup.derivedSeries (MulAut (F4.reeFixedOrbitUnipotent K a ⟨1, by decide⟩)) 3 = ⊥ :=
     derivedSeries_eq_bot_of_injective (f := (MulAut.congr e).toMonoidHom)
       (MulAut.congr e).injective hA
   refine ⟨⟨e, he⟩, hX, ?_⟩

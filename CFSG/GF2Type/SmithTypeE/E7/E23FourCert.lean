@@ -136,7 +136,7 @@ theorem creach_word7 :
       have e := (decode_tv_comm hr h0 (code32 v)).trans
         ((congrArg decode32 (hcomm _ (code32_lt v))).trans (decode_tv_comm h0 hr (code32 v)).symm)
       rw [decode32_code32] at e
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp]
       set_option maxRecDepth 100000 in
       exact e
     have hR : RelC (tvE ⟨r, hr⟩) (tvE 0) := hR'

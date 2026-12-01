@@ -63,7 +63,7 @@ theorem exists_adjoin_eq_top_of_surjective {E : Subgroup (V ≃ₗ[K] V)} {F : T
     refine isCyclic_of_injective_ringHom ((Units.coeHom F).comp χ.range.subtype) ?_
     intro x y hxy
     exact Subtype.ext (Units.ext hxy)
-  obtain ⟨t, ht⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top χ.range).mp hcyc
+  obtain ⟨t, ht⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq χ.range).mp hcyc
   have htmem : t ∈ χ.range := by
     rw [← ht]
     exact Subgroup.mem_zpowers t

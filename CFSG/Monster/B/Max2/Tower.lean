@@ -48,12 +48,12 @@ theorem getElem!_range_map {f : ℕ → ℕ} {i : ℕ} (hi : i < 22) :
 
 theorem decMat_mul22 (A B : Array ℕ) : decMat (mul22 A B) = decMat A * decMat B := by
   ext i j
-  rw [decMat, of_apply, mul22, getElem!_range_map i.isLt, bvec_act22, mul_apply]
+  rw [decMat, of_apply, mul22, getElem!_range_map i.isLt, bvec_act22, Matrix.mul_apply]
   simp only [vecMul, dotProduct, decMat, of_apply]
 
 theorem decMat_id22 : decMat id22 = 1 := by
   ext i j
-  rw [decMat, of_apply, id22, getElem!_range_map i.isLt, bvec_apply, one_apply,
+  rw [decMat, of_apply, id22, getElem!_range_map i.isLt, bvec_apply, Matrix.one_apply,
     Nat.one_shiftLeft, Nat.testBit_two_pow]
   by_cases h : i = j
   · subst h

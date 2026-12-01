@@ -63,7 +63,7 @@ theorem twist_contra (hN : ∀ n ∈ N, Odd (orderOf n)) (ht2 : t * t = 1) (ht1 
   have hz1 : z⁻¹ = z := inv_eq_of_mul_eq_one_right hz2
   have key : ∀ n ∈ N, (z * b0 * n) * (z * b0 * n) = t * ((z * n * z⁻¹) * n) := by
     intro n hn
-    have hn' : z * n * z⁻¹ ∈ N := Subgroup.Normal.conj_mem inferInstance n hn z
+    have hn' : z * n * z⁻¹ ∈ N := (inferInstance : N.Normal).conj_mem n hn z
     have hc1 : b0 * (z * n * z⁻¹) = (z * n * z⁻¹) * b0 := hNb _ hn'
     calc (z * b0 * n) * (z * b0 * n)
         = (z * b0 * z⁻¹) * (z * n * z⁻¹) * (z * z) * b0 * n := by group
@@ -75,7 +75,7 @@ theorem twist_contra (hN : ∀ n ∈ N, Odd (orderOf n)) (ht2 : t * t = 1) (ht1 
   have hnot : ∀ n ∈ N, (z * b0 * n) * (z * b0 * n) ≠ 1 := by
     intro n hn h
     rw [key n hn] at h
-    have hn' : z * n * z⁻¹ ∈ N := Subgroup.Normal.conj_mem inferInstance n hn z
+    have hn' : z * n * z⁻¹ ∈ N := (inferInstance : N.Normal).conj_mem n hn z
     have hmem : (z * n * z⁻¹) * n ∈ N := N.mul_mem hn' hn
     have : t = ((z * n * z⁻¹) * n)⁻¹ := eq_inv_of_mul_eq_one_left h
     exact t_not_mem_N hN ht2 ht1 (this ▸ N.inv_mem hmem)

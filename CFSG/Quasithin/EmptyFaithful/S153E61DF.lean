@@ -138,7 +138,7 @@ theorem exists_tau {cx : Ctx15350 T Mc M V₁ V₂ t} (d : Dat61 cx N N' g s) {�
     have hrk2 : 2 ≤ rk (commV (Subgroup.zpowers (convI hV τ'))) := by omega
     have hdvd : 2 ^ 2 ∣ Nat.card (commV (Subgroup.zpowers (convI hV τ'))) := by
       have hpos : Nat.card (commV (Subgroup.zpowers (convI hV τ'))) ≠ 0 := Nat.card_pos.ne'
-      exact (padicValNat_dvd_iff_le hpos).2 hrk2
+      exact (multiplicity_dvd_iff_le hpos).2 (by simpa [rk, Nat.padicValNat_def] using hrk2)
     have h4 : 4 ≤ Nat.card (commV (Subgroup.zpowers (convI hV τ'))) :=
       Nat.le_of_dvd Nat.card_pos (by simpa using hdvd)
     have hf4 : Nat.card ↥(fixV (Subgroup.zpowers (convI hV τ'))) ≤ 4 := by

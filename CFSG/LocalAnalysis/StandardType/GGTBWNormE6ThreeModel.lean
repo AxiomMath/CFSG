@@ -58,7 +58,7 @@ theorem ggWNormConcl_of_e6ThreeWeylModel {L' : Type} [Group L'] [Finite L']
     · have heq : ggLin (p := 3) ι s = LinearEquiv.neg (ZMod 3) * ggLin (p := 3) ι t := by
         apply LinearEquiv.ext
         intro v
-        rw [hlin, LinearEquiv.mul_apply]
+        rw [hlin, mul_apply_eq_comp]
         rfl
       rw [heq]
       exact Subgroup.mul_mem _

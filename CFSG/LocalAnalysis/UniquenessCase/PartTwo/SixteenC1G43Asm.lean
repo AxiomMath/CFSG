@@ -66,8 +66,7 @@ private theorem s16c1G43_mQuot_eq_one (_h : Hyp612Sym n M V g) (hV64 : Nat.card 
     rwa [hcard, hV64] at _h
   have hrel : (conjSubgroup M g).relIndex V = 2 := by omega
   unfold E3.mQuot
-  rw [hrel]
-  exact padicValNat_self
+  rw [hrel, Nat.padicValNat_def, Nat.multiplicity_self (by norm_num)]
 
 omit [Finite G] in
 private theorem s16c1G43_inf_centralizer_eq (h : Hyp612Sym n M V g) :

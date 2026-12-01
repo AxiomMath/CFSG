@@ -40,7 +40,7 @@ private def standardFiveCodeLinearEquiv :
     funext i
     fin_cases i <;>
       simp [standardFiveCodeVector]
-    all_goals ring
+    ring
   map_smul' a v := by
     apply Subtype.ext
     funext i
@@ -76,7 +76,7 @@ private theorem exists_standardFiveCode_linearEquiv_of_card_eq_one_hundred_twent
             Fintype.card_fin]
     interval_cases Module.finrank (ZMod 5) W
     all_goals norm_num at hWpow
-    all_goals omega
+    omega
   obtain ⟨Q, hQ⟩ :=
     Submodule.exists_isCompl W
   have hQfinrank :
@@ -294,13 +294,13 @@ theorem five_submodule_weight_preserving_order_ne_five
   have hgPow : g ^ 5 = 1 := by
     apply LinearEquiv.ext
     intro v
-    rw [LinearEquiv.coe_one]
+    rw [FunLike.coe_one_eq_id]
     simp only [id_eq]
     have happ : (a ^ 5) (e v) = e v := by
       rw [haPow]
       rfl
     simpa only [pow_succ, pow_zero, one_mul,
-      LinearEquiv.mul_apply, g,
+      mul_apply_eq_comp, g,
       LinearEquiv.trans_apply, e.apply_symm_apply,
       e.symm_apply_apply, one_apply] using
       congrArg e.symm happ
@@ -309,7 +309,7 @@ theorem five_submodule_weight_preserving_order_ne_five
     have haOne : a = 1 := by
       apply LinearEquiv.ext
       intro w
-      rw [LinearEquiv.coe_one]
+      rw [FunLike.coe_one_eq_id]
       simp only [id_eq]
       let v : StandardFiveParameters := e.symm w
       have happ :=

@@ -92,16 +92,16 @@ private theorem s16t3_M_pow_inl (n k : ℕ) (f : (Fin 3 ⊕ Fin (n - 3)) → ZMo
   induction k with
   | zero => simp
   | succ k ih =>
-      rw [pow_succ', LinearEquiv.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       ext a
-      rw [s16t3_M_apply_inl, ih, pow_succ', LinearEquiv.mul_apply]
+      rw [s16t3_M_apply_inl, ih, pow_succ', mul_apply_eq_comp]
 
 private theorem s16t3_M_pow_inr (n k : ℕ) (f : (Fin 3 ⊕ Fin (n - 3)) → ZMod 2) :
     (fun b : Fin (n - 3) => (s16t3_M n ^ k) f (Sum.inr b)) = fun b => f (Sum.inr b) := by
   induction k with
   | zero => simp
   | succ k ih =>
-      rw [pow_succ', LinearEquiv.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       ext b
       rw [s16t3_M_apply_inr]
       exact congrFun ih b
@@ -349,8 +349,8 @@ theorem s16t3_model_exists_fix_seven {n : ℕ} (hn : n = 6 ∨ n = 7)
         exact (φ.symm_apply_apply x).symm
     | succ k ih =>
         intro x
-        rw [pow_succ', LinearEquiv.mul_apply, ih, hs_apply, φ.apply_symm_apply]
-        rw [pow_succ', LinearEquiv.mul_apply]
+        rw [pow_succ', mul_apply_eq_comp, ih, hs_apply, φ.apply_symm_apply]
+        rw [pow_succ', mul_apply_eq_comp]
   have hs7 : s ^ 7 = 1 := by
     apply LinearEquiv.ext
     intro x

@@ -446,9 +446,9 @@ theorem exists_root_of_bar_fixed (hU : UnitaryFieldData p f E) {u v : E} (hu : h
   have hθmem : θ ∈ Set.range (algebraMap E (AdjoinRoot P)) := by
     by_contra hθn
     obtain ⟨Q, hQ⟩ : ∃ Q : Polynomial (AdjoinRoot P), Q = .X ^ Nat.card E - .X := ⟨_, rfl⟩
-    have hQ0 : Q ≠ 0 := by rw [hQ]; exact FiniteField.X_pow_card_sub_X_ne_zero _ hq1
+    have hQ0 : Q ≠ 0 := by rw [hQ]; exact Polynomial.X_pow_sub_X_ne_zero hq1
     have hQdeg : Q.natDegree = Nat.card E := by
-      rw [hQ]; exact FiniteField.X_pow_card_sub_X_natDegree_eq _ hq1
+      rw [hQ]; exact Polynomial.natDegree_X_pow_sub_X hq1
     obtain ⟨S, hSdef⟩ : ∃ S : Finset (AdjoinRoot P),
         S = insert θ (Finset.univ.image (algebraMap E (AdjoinRoot P))) := ⟨_, rfl⟩
     have hS : S.card = Nat.card E + 1 := by
@@ -913,7 +913,7 @@ theorem dichotomy (hU : UnitaryFieldData 2 f E) {A : Subgroup (GL (Fin 3) E)}
   have hline : ∀ L : Submodule E (Fin 3 → E), finrank E L = 1 → ∀ x ∈ L, x ≠ 0 →
       ∀ v ∈ L, ∃ c : E, v = c • x := by
     intro L hL x hx hx0 v hv
-    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (⟨x, hx⟩ : L)
+    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨x, hx⟩ : L)
       (fun h => hx0 (congrArg Subtype.val h))).1 hL ⟨v, hv⟩
     exact ⟨c, (congrArg Subtype.val hc).symm⟩
   obtain ⟨x₁, U, hx₁0, hU2, hx₁U, hx₁eig, hUinv, hdistU⟩ :

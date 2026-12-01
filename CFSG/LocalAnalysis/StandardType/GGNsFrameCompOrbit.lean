@@ -100,7 +100,7 @@ theorem lin_apply_eq_of_pow {y : ↥(unitarySU 2 f K n)} (hp : p.Prime) (hyp : y
     intro j
     induction j with
     | zero => rw [Nat.mul_zero, pow_zero, lin_one]; rfl
-    | succ j ih => rw [Nat.mul_succ, pow_add, lin_mul, Module.End.mul_apply, hv, ih]
+    | succ j ih => rw [Nat.mul_succ, pow_add, lin_mul, mul_apply_eq_comp, hv, ih]
   have hy1 : y ^ (k * m) = y := by rw [pow_eq_pow_mod (k * m) hyp, hm, pow_one]
   have h1 := hiter m
   rwa [hy1] at h1

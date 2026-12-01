@@ -47,7 +47,7 @@ theorem reflection_comm_cross_eq_zero {K V : Type*} [Field K] [AddCommGroup V] [
     (hyz : LinearIndependent K ![y, z])
     (hcomm : reflection hfy * reflection hgz = reflection hgz * reflection hfy) : f z = 0 := by
   have h := congrArg (fun T : V ≃ₗ[K] V => T z) hcomm
-  simp only [LinearEquiv.mul_apply, reflection_apply, map_sub, map_smul, hgz] at h
+  simp only [mul_apply_eq_comp, reflection_apply, map_sub, map_smul, hgz] at h
   have h' : (2 * f z) • y + (-(f z * g y)) • z = 0 := by
     rw [← sub_eq_zero] at h
     rw [← h]
@@ -123,7 +123,7 @@ theorem ggCartan_orbit_apply_eq_zero (hp2 : p ≠ 2) {Λ : Type} [Fintype Λ] {M
       have hRjk : R j (h k) = h k - (C j k : ZMod p) • h j := by rw [hR, hpair]
       have h1 : f (U (h k)) = 0 := hk U hU
       have h2 : f ((U * R j) (h k)) = 0 := hk (U * R j) (A.mul_mem hU (hRA j))
-      rw [LinearEquiv.mul_apply, hRjk, map_sub, map_smul, map_sub, map_smul] at h2
+      rw [mul_apply_eq_comp, hRjk, map_sub, map_smul, map_sub, map_smul] at h2
       have h3 : f (U (h k)) = (C j k : ZMod p) • f (U (h j)) := sub_eq_zero.mp h2
       rw [h1] at h3
       exact (smul_eq_zero.mp h3.symm).resolve_left hjk)

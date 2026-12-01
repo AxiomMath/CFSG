@@ -23,9 +23,9 @@ theorem w183b2_core_k_of_abs {G : Type} [Group G] [Finite G] {Q : Type} [AddComm
         { carrier := {g | ∀ u ∈ U, ρ g u ∈ U ∧ ρ g⁻¹ u ∈ U}
           mul_mem' := fun {g g'} hg hg' u hu => by
             refine ⟨?_, ?_⟩
-            · rw [map_mul, Module.End.mul_apply]
+            · rw [map_mul, mul_apply_eq_comp]
               exact (hg _ ((hg' u hu).1)).1
-            · rw [mul_inv_rev, map_mul, Module.End.mul_apply]
+            · rw [mul_inv_rev, map_mul, mul_apply_eq_comp]
               exact (hg' _ ((hg u hu).2)).2
           one_mem' := fun u hu => by simpa using hu
           inv_mem' := fun {g} hg u hu => by simpa using (hg u hu).symm }

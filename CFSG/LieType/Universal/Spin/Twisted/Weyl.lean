@@ -133,7 +133,7 @@ theorem minusDatum_conj_mem (k : Fin (n - 1)) (γ : Fin (n - 1) → ℤ)
 private theorem coxeterMatrix_cartanB_apply (i j : Fin (n - 1)) :
     coxeterMatrix (isFiniteType_cartanB (n - 1)) i j =
       TauCeti.coxeterOrder (cartanB (n - 1) i j * cartanB (n - 1) j i) :=
-  TauCeti.coxeterMatrixOfCartanMatrix_apply _ _ _ i j
+  CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply _ _ _ i j
 
 private def LongAdj (i j : Fin (n - 1)) : Prop :=
   (i.val + 1 = j.val ∧ j.val + 1 < n - 1) ∨ (j.val + 1 = i.val ∧ i.val + 1 < n - 1)

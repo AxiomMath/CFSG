@@ -377,7 +377,7 @@ theorem cyclic_four_normalizer_forces_small_quadratic_action [Finite G] {Q : Sub
     apply LinearMap.ext
     intro v
     obtain ⟨x, rfl⟩ := hV v
-    rw [Module.End.mul_apply, hTapp, hTapp, Module.End.one_apply]
+    rw [mul_apply_eq_comp, hTapp, hTapp, one_apply_eq_self]
     congr 1
     rw [QuotientGroup.eq]
     apply hmemZ
@@ -391,8 +391,8 @@ theorem cyclic_four_normalizer_forces_small_quadratic_action [Finite G] {Q : Sub
   have hTinj : Function.Injective T := by
     intro v w h
     have h1 : T (T v) = T (T w) := by rw [h]
-    rwa [← Module.End.mul_apply, hTT, Module.End.one_apply, ← Module.End.mul_apply, hTT,
-      Module.End.one_apply] at h1
+    rwa [← mul_apply_eq_comp, hTT, one_apply_eq_self, ← mul_apply_eq_comp, hTT,
+      one_apply_eq_self] at h1
   have hfix : ∀ q : Q, T (Additive.ofMul (q : Q ⧸ center Q)) = Additive.ofMul (q : Q ⧸ center Q) →
       (q : G) * t = t * q := by
     intro q hTq
@@ -487,7 +487,7 @@ theorem cyclic_four_normalizer_forces_small_quadratic_action [Finite G] {Q : Sub
   have hφrange : ∀ u : Q ⧸ center Q, u ∈ φ.range ↔
       Additive.ofMul u ∈ LinearMap.ker (T - 1) := by
     intro u
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     constructor
     · rintro ⟨c, rfl⟩
       have hc : ((c : Q) : G) * t = t * c :=
@@ -595,7 +595,7 @@ theorem cyclic_four_normalizer_forces_small_quadratic_action [Finite G] {Q : Sub
       group
     have h1b : T (Additive.ofMul ((σ q⁻¹ : Q) : Q ⧸ center Q)) =
         Additive.ofMul (q⁻¹ : Q ⧸ center Q) := by
-      rw [← hTapp, ← Module.End.mul_apply, hTT, Module.End.one_apply, QuotientGroup.mk_inv]
+      rw [← hTapp, ← mul_apply_eq_comp, hTT, one_apply_eq_self, QuotientGroup.mk_inv]
     have h2 : (q'' : Q ⧸ center Q) = ((σ q : Q) : Q ⧸ center Q)⁻¹ := by
       have h3 := Additive.ofMul.injective (hTinj (h1a.trans h1b.symm))
       rw [h3, map_inv, QuotientGroup.mk_inv]
@@ -606,7 +606,7 @@ theorem cyclic_four_normalizer_forces_small_quadratic_action [Finite G] {Q : Sub
       change t⁻¹ * ((q : G)⁻¹ * t * q) = t⁻¹ * (q : G)⁻¹ * t * q
       group
     have hTd : (T - 1) (Additive.ofMul (q : Q ⧸ center Q)) = Additive.ofMul (d : Q ⧸ center Q) := by
-      rw [LinearMap.sub_apply, Module.End.one_apply, hTapp, ← ofMul_div, hdq, h2, hV2,
+      rw [LinearMap.sub_apply, one_apply_eq_self, hTapp, ← ofMul_div, hdq, h2, hV2,
         div_eq_mul_inv, hV2]
     rw [hTd, hb, commSignForm_apply, commSignForm_apply]
     have hiff : ⁅q, d⁆ = 1 ↔ ⁅q, (⟨t ^ 2, haQ⟩ : Q)⁆ = 1 := by

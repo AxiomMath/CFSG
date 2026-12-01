@@ -13,8 +13,7 @@ def centralizerEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (g : G) :
     ↥(Subgroup.centralizer ({g} : Set G)) ≃* ↥(Subgroup.centralizer ({e g} : Set H)) where
   toFun x := ⟨e x.1, by
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have h := Subgroup.mem_centralizer_singleton_iff.1 x.2
-    rw [← map_mul, ← map_mul, h]⟩
+    exact (Subgroup.mem_centralizer_singleton_iff.1 x.2).map e⟩
   invFun y := ⟨e.symm y.1, by
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h := Subgroup.mem_centralizer_singleton_iff.1 y.2
@@ -29,10 +28,9 @@ def infCentralizerEquiv {G H : Type*} [Group G] [Group H] (J : Subgroup G) (z : 
     ↥(J ⊓ Subgroup.centralizer ({z} : Set G)) ≃* ↥(Subgroup.centralizer ({e ⟨z, hz⟩} : Set H)) where
   toFun x := ⟨e ⟨x.1, (Subgroup.mem_inf.1 x.2).1⟩, by
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have h := Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 x.2).2
-    rw [← map_mul, ← map_mul]
-    congr 1
-    exact Subtype.ext h⟩
+    have h : Commute (⟨x.1, (Subgroup.mem_inf.1 x.2).1⟩ : ↥J) ⟨z, hz⟩ :=
+      Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 x.2).2)
+    exact h.map e⟩
   invFun y := ⟨(e.symm y.1 : G), Subgroup.mem_inf.2 ⟨(e.symm y.1).2, by
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h := Subgroup.mem_centralizer_singleton_iff.1 y.2

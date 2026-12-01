@@ -169,8 +169,8 @@ theorem e22pd_isCoatom_centralizer_of_index_two {Γ Λ : Type*} [Group Γ] [Grou
   have hDC : D.comap φ = C := by
     ext x
     rw [Subgroup.mem_comap, hD, hC, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.mem_centralizer_singleton_iff, hzdef, ← map_mul, ← map_mul]
-    exact hφ.eq_iff
+      Subgroup.mem_centralizer_singleton_iff, hzdef]
+    exact commute_map_iff hφ
   refine ⟨fun hDtop => hmax.1 (by rw [← hDC, hDtop, Subgroup.comap_top]), fun Y hDY => ?_⟩
   have hCM : C ≤ Y.comap φ := hDC ▸ Subgroup.comap_mono hDY.le
   rcases hmax.le_iff.mp hCM with hM | hM
@@ -301,8 +301,8 @@ theorem e22pd_isSolvable_centralizer_of_index_two {Γ Λ : Type*} [Group Γ] [Gr
   set D := Subgroup.centralizer ({φ w} : Set Γ) with hD
   have hCD : ∀ x : C, φ (x : Λ) ∈ D := by
     intro x
-    rw [hD, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp x.2]
+    rw [hD, Subgroup.mem_centralizer_singleton_iff]
+    exact Commute.map (Subgroup.mem_centralizer_singleton_iff.mp x.2) φ
   let f : C →* D := (φ.comp C.subtype).codRestrict D hCD
   have := hN
   let g : D →* Γ ⧸ φ.range := (QuotientGroup.mk' φ.range).comp D.subtype

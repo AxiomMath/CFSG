@@ -199,7 +199,7 @@ theorem factorEnd_comm_of_ne {ι : Type*} [DecidableEq ι] {V : ι → Type*}
   refine LinearMap.ext fun x => ?_
   induction x using PiTensorProduct.induction_on with
   | smul_tprod r m =>
-    simp only [Module.End.mul_apply, map_smul]
+    simp only [mul_apply_eq_comp, map_smul]
     rw [factorEnd_tprod, factorEnd_tprod, factorEnd_tprod, factorEnd_tprod]
     have e1 : Function.update m j (g (m j)) i = m i := Function.update_of_ne hij _ _
     have e2 : Function.update m i (f (m i)) j = m j := Function.update_of_ne hij.symm _ _
@@ -214,7 +214,7 @@ theorem exists_noncomm_end [Module.Finite F U] (hd : 2 ≤ Module.finrank F U) :
   have h01 : i₀ ≠ i₁ := fun h => by simp [i₀, i₁, Fin.ext_iff] at h
   refine ⟨(b.coord i₀).smulRight (b i₁), (b.coord i₁).smulRight (b i₀), fun h => ?_⟩
   have := LinearMap.congr_fun h (b i₁)
-  simp [Module.End.mul_apply, Basis.coord_apply, h01] at this
+  simp [Basis.coord_apply, h01] at this
   exact b.ne_zero i₁ this
 
 

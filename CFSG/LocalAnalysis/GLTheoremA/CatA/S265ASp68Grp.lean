@@ -133,7 +133,7 @@ theorem eq_bot_of_normalized_two_subgroup_fieldAut_eight (hK : Nat.card K = 8) {
     constructor
     · rintro ⟨z, hz, rfl⟩
       refine ⟨(hfix _).mp ⟨z, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-      rw [← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hz, map_mul]
+      exact (Subgroup.mem_centralizer_singleton_iff.mp hz).map j
     · rintro ⟨hy1, hy2⟩
       obtain ⟨z, rfl⟩ := (hfix y).mpr hy1
       refine ⟨z, Subgroup.mem_centralizer_singleton_iff.mpr (hj ?_), rfl⟩

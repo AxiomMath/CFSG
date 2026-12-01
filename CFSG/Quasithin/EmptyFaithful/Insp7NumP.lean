@@ -168,11 +168,10 @@ theorem map_centralizer_singleton_mulEquiv {G H : Type*} [Group G] [Group H] (φ
   simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨g, hg, rfl⟩
-    rw [← map_mul, ← map_mul, hg]
+    exact hg.map φ.toMonoidHom
   · intro hh
     refine ⟨φ.symm h, ?_, by simp⟩
-    apply φ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hh]
+    simpa using (hh.symm.map φ.symm.toMonoidHom).symm
 
 theorem numFactAt_oddL2 : NumFactAt OddL2Fam := by
   intro L _ _ hq hF z hz2 hzc Gc _ _ ρ hρ hinn ž hž Ŝ hŜ2 hŜodd hŜC hcard hC9

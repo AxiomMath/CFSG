@@ -85,7 +85,7 @@ theorem termD_apply (i : ℕ) (c' : F) (v : Fin 8 → F) :
 
 omit [CharP F 2] in
 theorem termD_zero_one (v : Fin 8 → F) : termD ρ Φ₀ h0 0 1 v = Φ₀ v := by
-  rw [termD_apply, pow_zero, inv_one, one_smul, adG_one, map_one, Module.End.one_apply]
+  rw [termD_apply, pow_zero, inv_one, one_smul, adG_one, map_one, one_apply_eq_self]
 
 omit [CharP F 2] in
 theorem termD_smul (i : ℕ) (a b : F) (v : Fin 8 → F) :
@@ -106,7 +106,7 @@ theorem termD_shift (i : ℕ) (c' : F) (w : Fin 8 → F) :
   have h : adG (dGL ω h0 ^ i)⁻¹ (c' • adG (dGL ω h0)⁻¹ w) =
       adG (dGL ω h0 ^ (i + 1))⁻¹ (c' • w) := by
     rw [LinearMap.map_smul, LinearMap.map_smul, ← adG_mul, ← mul_inv_rev, ← pow_succ']
-  rw [termD_apply, termD_apply, h, ← Module.End.mul_apply, ← map_mul, ← pow_succ']
+  rw [termD_apply, termD_apply, h, ← mul_apply_eq_comp, ← map_mul, ← pow_succ']
 
 theorem termD_three [Fintype F] (hF : Fintype.card F = 4) (h1 : ω ≠ 1) (c' : F) (v : Fin 8 → F) :
     termD ρ Φ₀ h0 3 c' v = termD ρ Φ₀ h0 0 c' v := by
@@ -126,7 +126,7 @@ theorem termD_equivariant
     rw [← Matrix.GeneralLinearGroup.val_det_apply, map_mul, map_mul, map_inv,
       mul_comm _ (Matrix.GeneralLinearGroup.det e), ← mul_assoc, mul_inv_cancel, one_mul,
       Matrix.GeneralLinearGroup.val_det_apply, hg]
-  rw [h1, hΦ₀ _ hdet, ← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+  rw [h1, hΦ₀ _ hdet, ← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
   congr 2
   group
 
@@ -210,10 +210,10 @@ theorem exists_twAdj_equiv [Fintype F] (hF : Fintype.card F = 4) [Finite U]
     induction i with
     | zero =>
       intro v
-      rw [pow_zero, pow_zero, map_one, Module.End.one_apply, one_smul, adG_one]
+      rw [pow_zero, pow_zero, map_one, one_apply_eq_self, one_smul, adG_one]
     | succ i ih =>
       intro v
-      rw [pow_succ' d, map_mul, Module.End.mul_apply, ih, hdv, LinearMap.map_smul, smul_smul,
+      rw [pow_succ' d, map_mul, mul_apply_eq_comp, ih, hdv, LinearMap.map_smul, smul_smul,
         ← pow_succ', adG_mul]
   have hall : ∀ (g : GL (Fin 3) F) v,
       ρ g (Φ v) = Φ (((g : Matrix (Fin 3) (Fin 3) F).det) ^ k • adG g v) := by
@@ -228,7 +228,7 @@ theorem exists_twAdj_equiv [Fintype F] (hF : Fintype.card F = 4) [Finite U]
         det_dGL_pow]
       exact inv_mul_cancel₀ (pow_ne_zero i hω0)
     have hg : g = d ^ i * ((d ^ i)⁻¹ * g) := (mul_inv_cancel_left _ _).symm
-    rw [hg, map_mul, Module.End.mul_apply, ← hsl _ hs, hpow, ← adG_mul, ← hg, hgi, hcdef,
+    rw [hg, map_mul, mul_apply_eq_comp, ← hsl _ hs, hpow, ← adG_mul, ← hg, hgi, hcdef,
       ← pow_mul, ← pow_mul, mul_comm]
   have hsurj : Function.Surjective Φ := by
     have hR : ∀ g, ∀ u ∈ Φ.range, ρ g u ∈ Φ.range := by

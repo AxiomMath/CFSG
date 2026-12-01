@@ -13,6 +13,6 @@ variable {G : Type} [Group G]
     (QuotientGroup.mk' (CFSG.pPrimeCore p ↥H))).map H.subtype
 
 @[expose] noncomputable def layerLift (p : ℕ) (H : Subgroup G) : Subgroup G :=
-  (⨅ n : ℕ, derivedSeries ↥(fstarPreimage p H) n).map (fstarPreimage p H).subtype
+  (⨅ n : ℕ, Subgroup.derivedSeries ↥(fstarPreimage p H) n).map (fstarPreimage p H).subtype
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7

@@ -21,6 +21,11 @@ open Polynomial Module QuadraticMap CFSG.RankThree.Classical2 CFSG.RankThree.Par
 variable {W : Type} [AddCommGroup W] [Module (ZMod 2) W] [FiniteDimensional (ZMod 2) W]
   {R : QuadraticForm (ZMod 2) W}
 
+/-- `X ^ 2 + X + 1` is irreducible over `ZMod 2`, so is the `cyc3` polynomial. -/
+instance S172BCentTwo_irreducible_cyc3 :
+    Fact (Irreducible (CFSG.HardMathSupport.Timmesfeld.CrossChar.cyc3 (ZMod 2))) :=
+  ⟨CFSG.HardMathSupport.Timmesfeld.CrossChar.irreducible_cyc3 (by simp)⟩
+
 theorem primaryMultiplicity_cyc3_eq {x : W ≃ₗ[ZMod 2] W} (hx : OddOrderIsometry R 3 x) {m : ℕ}
     (hdim : finrank (ZMod 2) W = 2 * m) (hfix : finrank (ZMod 2) (fixedSpace x) = 2) :
     primaryMultiplicity x.toLinearMap (CFSG.HardMathSupport.Timmesfeld.CrossChar.cyc3 (ZMod 2)) =
@@ -72,8 +77,7 @@ private theorem oddOrderIsometry_three_of_orderOf_eq_three (hR : (QuadraticMap.p
     exact congrArg Subtype.val this
   exact oddOrderIsometry_three hR (orthDerived_le_orthogonalGroup x.2) hx3'
 
-private theorem natCard_adjoinRoot_cyc3
-    [Fact (Irreducible (CFSG.HardMathSupport.Timmesfeld.CrossChar.cyc3 (ZMod 2)))] :
+private theorem natCard_adjoinRoot_cyc3 :
     Nat.card (AdjoinRoot (CFSG.HardMathSupport.Timmesfeld.CrossChar.cyc3 (ZMod 2))) = 2 ^ 2 := by
   have : Finite (AdjoinRoot (CFSG.HardMathSupport.Timmesfeld.CrossChar.cyc3 (ZMod 2))) :=
     finite_adjoinRoot_of_fact _
@@ -86,7 +90,7 @@ private theorem natCard_adjoinRoot_cyc3
 
 theorem exists_mulEquiv_specialBlock_sesqSpecialUnitary
     (hR : (QuadraticMap.polarBilin R).Nondegenerate) {x : ↥(orthDerived R)} (hx3 : orderOf x = 3)
-    [Fact (Irreducible (CFSG.HardMathSupport.Timmesfeld.CrossChar.cyc3 (ZMod 2)))] {k : ℕ} (hk : 4 ≤ k)
+    {k : ℕ} (hk : 4 ≤ k)
     (hmult : primaryMultiplicity (x : W ≃ₗ[ZMod 2] W).toLinearMap
       (CFSG.HardMathSupport.Timmesfeld.CrossChar.cyc3 (ZMod 2)) = k) :
     ∃ (ℓ f : ℕ) (hU : UnitaryFieldData ℓ f

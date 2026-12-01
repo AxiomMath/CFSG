@@ -94,9 +94,15 @@ theorem overgroupLocalWhen_PSU_three
   have hn : lieOrderNumerator .PSU 3 (2 ^ 1) = 216 := by
     rw [OLThreeAdic.lieOrderNumerator_PSU_three]
     norm_num
-  have h2v : 2 ≤ padicValNat 3 216 :=
-    (padicValNat_dvd_iff_le (by norm_num)).mp (by norm_num : 3 ^ 2 ∣ 216)
-  rw [padicValNat.eq_zero_of_not_dvd h3Y, hd, hn, padicValNat_self]
+  have h2v : 2 ≤ padicValNat 3 216 := by
+    rw [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le (by norm_num)).mp (by norm_num : 3 ^ 2 ∣ 216)
+  have hYv : padicValNat 3 (Nat.card Y) = 0 := by
+    rw [Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd h3Y]
+  have h3v : padicValNat 3 3 = 1 := by
+    rw [Nat.padicValNat_def]
+    exact Nat.Prime.multiplicity_self
+  rw [hYv, hd, hn, h3v]
   omega
 
 end KFAE

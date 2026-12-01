@@ -97,7 +97,7 @@ theorem epsF_pow {M : Array ℕ} (hM : f2Mat M = true) (hI : isomOK M = true) (k
   induction k generalizing y with
   | zero => rfl
   | succ k ih =>
-    rw [pow_succ, pow_succ, LinearEquiv.mul_apply, ih, Module.End.mul_apply, f2Equiv_apply,
+    rw [pow_succ, pow_succ, mul_apply_eq_comp, ih, mul_apply_eq_comp, f2Equiv_apply,
       epsF_f2Map hM]
 
 theorem f2Equiv_pow_eq_one {M : Array ℕ} (hM : f2Mat M = true) (hI : isomOK M = true) {k : ℕ}
@@ -286,7 +286,7 @@ theorem exists_B₀ {γ : H.xsub.Qt ≃ₗ[ZMod 2] H.xsub.Qt}
     | zero => intro w; rfl
     | succ j ih =>
       intro w
-      rw [pow_succ, LinearEquiv.mul_apply, ih, coe_resLE, pow_succ, LinearEquiv.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp, ih, coe_resLE, pow_succ, mul_apply_eq_comp]
   have hrk : resLE (H.xsub.clSub Q) hmap ^ k = 1 :=
     LinearEquiv.ext fun w => Subtype.ext (by rw [hpow, hγk]; rfl)
   have hrΩ := Sec3Lift.mem_omegaGroup_of_pow_eq_one H.W'_nondegenerate hrO hk hrk

@@ -77,7 +77,8 @@ theorem false_of_config_psl (hK : ringChar K ≠ 2) (hn : 2 ≤ n) {x : projecti
       rw [Units.val_mul] at this
       rw [this]
       ext i j
-      simp [GeneralLinearGroup.scalar, Matrix.smul_apply, one_apply, diagonal_apply]
+      simp only [GeneralLinearGroup.scalar, Matrix.smul_apply, Matrix.one_apply]
+      split_ifs <;> simp_all
     obtain ⟨H, hH⟩ := exists_quad_normal_form hsq hAm
     have h' := h.map (conjAut (m' * 2) K H)
     rw [conjAut_proj] at h'

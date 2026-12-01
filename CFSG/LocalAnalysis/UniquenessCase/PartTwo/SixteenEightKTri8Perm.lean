@@ -113,8 +113,8 @@ theorem s16k_tri8_fix_of_rk (h : S16gRowCtx D V₀ V L hV)
         rw [Subgroup.card_top, Nat.card_congr Multiplicative.toAdd,
           Nat.card_fun (α := Fin 4 ⊕ Fin 4), hc.card₁, Nat.card_eq_fintype_card,
           Fintype.card_sum, Fintype.card_fin]
-      rw [hcard]
-      exact padicValNat.prime_pow 8
+      rw [hcard, Nat.padicValNat_def]
+      exact Nat.multiplicity_prime_pow 8
     have hZrk : rk ↥(Z.subgroupOf I₁) = rk ↥Z := by
       unfold rk
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hc.le₁).toEquiv]

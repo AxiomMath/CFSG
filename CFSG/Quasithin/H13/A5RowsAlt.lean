@@ -145,7 +145,7 @@ theorem alt5_no_cent_four {σ : Perm (Fin 5)} (h2 : σ * σ = 1) (hs : Perm.sign
     rw [← alt5_odd_cent σ h2 hs, ← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
     refine Nat.card_congr (Equiv.subtypeEquivRight fun τ => ?_)
     show τ ∈ alternatingGroup (Fin 5) ∧ τ ∈ Subgroup.centralizer {σ} ↔ _
-    rw [Perm.mem_alternatingGroup, Subgroup.mem_centralizer_singleton_iff]
+    rw [Perm.mem_alternatingGroup, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have h := Subgroup.card_dvd_of_le hQC
   rw [hQ, hC] at h
   exact absurd h (by decide)
@@ -164,11 +164,11 @@ theorem card_sylowTwoOf_eq {S : Subgroup (MulAut V)} (hS : IsSylowTwoOf S L) {n 
   rw [hk, hL] at hidx
   have hi0 : (S.subgroupOf L).index ≠ 0 := Subgroup.index_ne_zero_of_finite
   have hm0 : m ≠ 0 := fun h => hm (h ▸ dvd_zero 2)
-  have h1 := congrArg (padicValNat 2) hidx
-  rw [padicValNat.mul (pow_ne_zero k two_ne_zero) hi0,
-    padicValNat.mul (pow_ne_zero n two_ne_zero) hm0, padicValNat.prime_pow,
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hS.2.2,
-    padicValNat.eq_zero_of_not_dvd hm, add_zero, add_zero] at h1
+  have h1 := congrArg (multiplicity 2) hidx
+  rw [Nat.multiplicity_mul (pow_ne_zero k two_ne_zero) hi0,
+    Nat.multiplicity_mul (pow_ne_zero n two_ne_zero) hm0, Nat.multiplicity_prime_pow,
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hS.2.2,
+    multiplicity_eq_zero_of_not_dvd hm, add_zero, add_zero] at h1
   rw [hk, h1]
 
 theorem false_of_alt5 (hB4 : B4Hyp G L) (hc : Cond1321 G L v)
@@ -324,6 +324,8 @@ theorem factA5Rows1321 : FactA5Rows1321 := by
       obtain ⟨π, hπ⟩ := hR
       have hK4 : Nat.card K = 4 := by simpa using hK
       obtain ⟨e5⟩ := nonempty_sl2_four_equiv_alt5 hK4
+      have hA5 : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
+        alternatingGroup.isSimpleGroup (by simp)
       have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) K) :=
         e5.isSimpleGroup
       let π' : Matrix.SpecialLinearGroup (Fin 2) K →* ↥L :=

@@ -85,7 +85,7 @@ theorem image_oddCoreCentralizer_normal_in_full_quotient_centralizer
     rw [Subgroup.mem_centralizer_singleton_iff]
     apply Subtype.ext
     have hxC : (x : G) ∈ C := hOleC (show (x : G) ∈ O from hx)
-    simpa using (Subgroup.mem_centralizer_singleton_iff.mp hxC)
+    simpa using (Subgroup.mem_centralizer_singleton_iff.mp hxC).eq
   have hDodd : Odd (Nat.card D) := by
     dsimp [D]
     have hOH : O ≤ H := hObH

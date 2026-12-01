@@ -168,7 +168,7 @@ theorem diagonal_step
       exact hut
   have hsuc : s * u = u * s := mem_centralizer_singleton_iff.mp hsu
   have husC : u * s ∈ centralizer ({u} : Set X) := by
-    rw [mem_centralizer_singleton_iff]
+    rw [mem_centralizer_singleton_iff, Commute, SemiconjBy]
     rw [mul_assoc, ← hsuc, ← mul_assoc]
   have husI' : u * s ∈ I' := by
     refine h2el' (u * s) ⟨husMt, husC⟩ ⟨1, ?_⟩

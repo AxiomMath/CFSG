@@ -1412,7 +1412,7 @@ private theorem lqKindA_aux (A : K0LangMark Omega lab p R I phi) (P : K0Position
   have hφρ : ∀ γ ∈ ψ, ((A.setup.ρ : (Fin A.tau.rank → ℤ) → _)^[s]) γ = φ γ := by
     intro γ hγ
     rw [lqKindA_rho_iterate_frobLinear A s (hroots γ hγ)]
-    exact (LinearEquiv.pow_apply A.frobLinear s γ).symm
+    exact (pow_apply_eq_iterate A.frobLinear s γ).symm
   set el : ℤ := A.epsilon ^ s with hel
   have hel12 : el = 1 ∨ el = -1 := by
     have hε : A.epsilon = 1 ∨ A.epsilon = -1 := by rw [A.epsilon_eq]; split <;> simp

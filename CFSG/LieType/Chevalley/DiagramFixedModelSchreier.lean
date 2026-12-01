@@ -48,24 +48,24 @@ theorem nonempty_mulEquiv_graphFixedRootGroup
     (QuotientGroup.quotientBot.trans (MulEquiv.subgroupCongr hperf)))
 
 theorem derivedSeries_outer_eq_bot_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    {d : ℕ} (h : derivedSeries (Outer H) d = ⊥) : derivedSeries (Outer G) d = ⊥ := by
+    {d : ℕ} (h : Subgroup.derivedSeries (Outer H) d = ⊥) : Subgroup.derivedSeries (Outer G) d = ⊥ := by
   obtain ⟨⟨E, -⟩, -⟩ := outer_isomorphism e
-  rw [← map_derivedSeries_eq (f := E.symm.toMonoidHom) E.symm.surjective, h, Subgroup.map_bot]
+  rw [← Subgroup.map_derivedSeries_eq (f := E.symm.toMonoidHom) E.symm.surjective, h, Subgroup.map_bot]
 
 theorem exceptional_diagram_fixed_model_Schreier
     (G : Type) [Group G] (p f : ℕ) :
-    (ChevalleyExceptionalModel G .twistedE6 p f → derivedSeries (Outer G) 5 = ⊥) ∧
-      (ChevalleyExceptionalModel G .trialityD4 p f → derivedSeries (Outer G) 3 = ⊥) ∧
+    (ChevalleyExceptionalModel G .twistedE6 p f → Subgroup.derivedSeries (Outer G) 5 = ⊥) ∧
+      (ChevalleyExceptionalModel G .trialityD4 p f → Subgroup.derivedSeries (Outer G) 3 = ⊥) ∧
       (ChevalleyExceptionalModel G .twistedE6 p f ∨ ChevalleyExceptionalModel G .trialityD4 p f →
         Group.IsSolvable (Outer G)) := by
-  have hE6 : ChevalleyExceptionalModel G .twistedE6 p f → derivedSeries (Outer G) 5 = ⊥ := by
+  have hE6 : ChevalleyExceptionalModel G .twistedE6 p f → Subgroup.derivedSeries (Outer G) 5 = ⊥ := by
     intro h
     obtain ⟨hp, hf, -⟩ := h.1
     have hm : TwistedChevalleyModel G .E6 (p ^ f) := h.2
     obtain ⟨K, _, _, σ, ⟨e⟩⟩ := nonempty_mulEquiv_graphFixedRootGroup .E6 hp hf hm
     exact derivedSeries_outer_eq_bot_of_mulEquiv e
       ((exceptional_fixed_root_group_Schreier .E6 K σ).1 rfl)
-  have hD4 : ChevalleyExceptionalModel G .trialityD4 p f → derivedSeries (Outer G) 3 = ⊥ := by
+  have hD4 : ChevalleyExceptionalModel G .trialityD4 p f → Subgroup.derivedSeries (Outer G) 3 = ⊥ := by
     intro h
     obtain ⟨hp, hf, -⟩ := h.1
     have hm : TwistedChevalleyModel G .D4 (p ^ f) := h.2

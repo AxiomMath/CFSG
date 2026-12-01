@@ -338,9 +338,10 @@ theorem Conf1515HJ.le_theta_conj
     · rintro _ ⟨z, hz, rfl⟩
       have hzd' : (z : G) ∈ Subgroup.centralizer ({d'} : Set G) :=
         hCd ▸ hZd (Subgroup.mem_subgroupOf.mp hz)
-      rw [hCw, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-      congr 1
-      exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hzd')
+      rw [hCw, Subgroup.mem_centralizer_singleton_iff]
+      show πw z * πw ⟨d', hd'L'⟩ = πw ⟨d', hd'L'⟩ * πw z
+      rw [← map_mul, ← map_mul]
+      exact congrArg πw (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hzd').eq)
     · intro q hq
       rw [← hXBwmap] at hq
       obtain ⟨x, hx, rfl⟩ := hq
@@ -351,9 +352,14 @@ theorem Conf1515HJ.le_theta_conj
         Item148HJ.residual_le_centralizer_singleton L d hxXB
       have hπx : QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L) ⟨x, hxL⟩ ∈
           (Z.subgroupOf L).map (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L)) := by
-        rw [hmap, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+        rw [hmap, Subgroup.mem_centralizer_singleton_iff]
+        show QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L) ⟨x, hxL⟩ *
+            QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L) ⟨d, hdL⟩ =
+          QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L) ⟨d, hdL⟩ *
+            QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L) ⟨x, hxL⟩
+        rw [← map_mul, ← map_mul]
         congr 1
-        exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hxd)
+        exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hxd).eq
       obtain ⟨z, hz, hzx⟩ := hπx
       have hzZ : (z : G) ∈ Z := Subgroup.mem_subgroupOf.mp hz
       have hzθ : z⁻¹ * ⟨x, hxL⟩ ∈ aschbacherSolvableCore 3 ↥L := QuotientGroup.eq.mp hzx

@@ -461,7 +461,7 @@ private theorem swap_orbit_invariant {m : ℕ}
   have hN : (T₀.subgroupOf T₁).Normal := Subgroup.normal_of_index_eq_two hT₀idx2
   have hconj_sub : (⟨s, hs⟩ : ↥T₁) * ⟨(u : Equiv.Perm _), hT₀T₁ hu⟩ *
       (⟨s, hs⟩ : ↥T₁)⁻¹ ∈ T₀.subgroupOf T₁ :=
-    Subgroup.Normal.conj_mem hN _ (Subgroup.mem_subgroupOf.mpr hu) _
+    hN.conj_mem _ (Subgroup.mem_subgroupOf.mpr hu) _
   have hconj : s * (u : Equiv.Perm (Fin (2 ^ m + 1))) * s⁻¹ ∈ T₀ :=
     Subgroup.mem_subgroupOf.mp hconj_sub
   refine ⟨⟨s * (u : Equiv.Perm _) * s⁻¹ * h, ?_⟩, ?_⟩

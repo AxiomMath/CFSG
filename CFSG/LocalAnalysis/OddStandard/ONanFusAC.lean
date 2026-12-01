@@ -96,7 +96,7 @@ theorem fus_CD (hAB : D.Fus 0 1) (hAC : ¬ D.Fus 0 2) : D.Fus 2 3 := by
       D.E.φ y ∈ alpP v1 v2 v3 s t ⊓ centralizer ({r} : Set G) := by
     intro y hy
     refine ⟨AlpEmb.φ_mem D.E y, mem_centralizer_singleton_iff.2 ?_⟩
-    rw [hr, show repDFG 0 = 3 from rfl, D.invRep_eq 3, ← map_mul, ← map_mul, hy]
+    rw [commute_iff_eq, hr, show repDFG 0 = 3 from rfl, D.invRep_eq 3, ← map_mul, ← map_mul, hy]
   obtain ⟨hF1, hF2, hG1, hG2, hFnc, hGnc⟩ := xFG_facts
   obtain ⟨cF1, cF2, cG1, cG2⟩ := xFG_class
   have key : ∀ {x1 x2 : AlpE} {i : Fin 7}, x1 * invE 3 = invE 3 * x1 → x2 * invE 3 = invE 3 * x2 →
@@ -178,7 +178,7 @@ theorem fus_C_FG (hAB : D.Fus 0 1) (hAC : ¬ D.Fus 0 2) (k : Fin 3) (hk : k ≠ 
     have hxC : D.E.φ x ∈ alpP v1 v2 v3 s t ⊓
         centralizer ({invRep v1 v2 v3 s t (repDFG k)} : Set G) :=
       ⟨AlpEmb.φ_mem D.E x, mem_centralizer_singleton_iff.2 (by
-        rw [D.invRep_eq, ← map_mul, ← map_mul, hxr])⟩
+        rw [commute_iff_eq, D.invRep_eq, ← map_mul, ← map_mul, hxr])⟩
     have hxi : D.InClass (repDFG k) (D.E.φ x) := D.inClass_of_model hxcls
     set y := g⁻¹ * D.E.φ x * g with hy
     have hy2 : y * y = 1 := by

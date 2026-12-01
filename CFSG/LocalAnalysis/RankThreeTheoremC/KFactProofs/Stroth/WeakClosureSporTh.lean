@@ -12,8 +12,14 @@ open CFSG.Blueprint.NativeSporadic CFSG.Open
 
 set_option maxRecDepth 4000
 
-private theorem wcOn_J_three
-    [Finite ↥CFSG.Sporadic.Th.J] :
+/-- `Finite (Carrier .Th)`, obtained from the global instance of `Finite Th`.  The linter
+`linter.concreteInstances` requires a finiteness assumption on a concrete type to be a global
+instance rather than a hypothesis, so the instance is recorded here and the results below no
+longer assume it. -/
+instance finite_carrier_Th : Finite (Carrier .Th) :=
+  inferInstanceAs (Finite CFSG.Blueprint.NativeSporadic.Th)
+
+private theorem wcOn_J_three :
     WCOn 3 ↥CFSG.Sporadic.Th.J := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨⟨κ, -, -⟩, -⟩ := CFSG.Sporadic.Th.Max3.max3_alternating_quotient
@@ -21,25 +27,23 @@ private theorem wcOn_J_three
     (κ.toMonoidHom.comp (QuotientGroup.mk' _))
     (κ.surjective.comp (QuotientGroup.mk'_surjective _)) alt9_sylow_three_not_comm
 
-theorem wcOn_Th_three_aux
-    [Finite CFSG.Blueprint.NativeSporadic.Th] :
+theorem wcOn_Th_three_aux :
     WCOn 3 CFSG.Blueprint.NativeSporadic.Th := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Finite ↥CFSG.Sporadic.Th.J := Finite.of_equiv _ CFSG.Sporadic.Th.thEquivJ.toEquiv
   exact WCOn.of_mulEquiv (K := CFSG.Blueprint.NativeSporadic.Th)
     (L := ↥CFSG.Sporadic.Th.J) CFSG.Sporadic.Th.thEquivJ wcOn_J_three
 
-theorem wcOn_Th_three
-    [Finite (Carrier .Th)] : WCOn 3 (Carrier .Th) :=
+theorem wcOn_Th_three : WCOn 3 (Carrier .Th) :=
   wcOn_Th_three_aux
 
-theorem wcOn_Th_five [Finite (Carrier .Th)] :
+theorem wcOn_Th_five :
     WCOn 5 (Carrier .Th) := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   exact WCOn.of_hasNoncommPair CFSG.RankThree.PartOne.CTP.hasNoncommPair_Th
 
 theorem wcSporadicAt_Th_of_seven
-    [Finite (Carrier .Th)] (h7 : WCOn 7 (Carrier .Th)) :
+    (h7 : WCOn 7 (Carrier .Th)) :
     WCSporadicAt .Th := by
   refine wcSporadicAt_of_card .Th (N := 90745943887872000) ?_ ?_
   · exact (Nat.card_congr CFSG.Sporadic.Th.thEquivJ.toEquiv).trans

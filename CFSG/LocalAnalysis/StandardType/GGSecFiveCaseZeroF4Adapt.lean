@@ -68,14 +68,14 @@ private lemma ggCZGensF4_conj (g : V ≃ₗ[ZMod p] V) {r : V ≃ₗ[ZMod p] V} 
     GGCZGensF4 (fun j => g.symm (e j)) (fun j => (φ j).comp (g : V →ₗ[ZMod p] V)) i
       (MulAut.conj g⁻¹ r) := by
   fin_cases i <;> simp only [GGCZGensF4] at hr ⊢ <;> intro v <;>
-    rw [MulAut.conj_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply, inv_inv, hr (g v)] <;>
+    rw [MulAut.conj_apply, mul_apply_eq_comp, mul_apply_eq_comp, inv_inv, hr (g v)] <;>
     simp [LinearMap.comp_apply]
 
 private lemma ggCZGensF4_conj_inv (g : V ≃ₗ[ZMod p] V) {r : V ≃ₗ[ZMod p] V} {i : Fin 4}
     (hr : GGCZGensF4 (fun j => g.symm (e j)) (fun j => (φ j).comp (g : V →ₗ[ZMod p] V)) i r) :
     GGCZGensF4 e φ i (MulAut.conj g r) := by
   fin_cases i <;> simp only [GGCZGensF4] at hr ⊢ <;> intro v <;>
-    rw [MulAut.conj_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hr (g⁻¹ v)] <;>
+    rw [MulAut.conj_apply, mul_apply_eq_comp, mul_apply_eq_comp, hr (g⁻¹ v)] <;>
     simp [LinearMap.comp_apply]
 
 theorem ggCZWF4_coords_transport (hd : GGCZDual e φ) {g : V ≃ₗ[ZMod p] V}
@@ -127,9 +127,9 @@ private theorem ggCZ_exists_coords_sgn_three_short [Finite V] (hp2 : p ≠ 2) (h
   have hgT : T = g.symm * r' * g := by
     rw [← hgconj]
     ext w
-    simp [LinearEquiv.mul_apply, LinearEquiv.symm_apply_apply]
+    simp [LinearEquiv.symm_apply_apply]
   rw [hgT]
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [Module.reflection_apply]
   simp [LinearMap.smul_apply]
 
@@ -579,7 +579,7 @@ private lemma ggCZB3_of_RD (hp2 : p ≠ 2) (hd : GGCZDual e φ) (hb : ∀ i, b i
       (fun k => if k = i ∨ k = j then (if ε = 1 then 1 else -1) else 1) *
       ZS.permMap p b (Equiv.swap i j) := by
     refine b.ext' fun k => ?_
-    rw [LinearEquiv.mul_apply, ZS.permMap_apply_basis, ZS.diagMap_apply_basis]
+    rw [mul_apply_eq_comp, ZS.permMap_apply_basis, ZS.diagMap_apply_basis]
     simp only [hb]
     rw [hrw (e k)]
     by_cases hki : k = i

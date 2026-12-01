@@ -68,7 +68,7 @@ private theorem wreath65_ker_le_commutator : wreath65Abel.ker ≤ commutator W�
 end Commutator
 
 private theorem wreath65_commutator_eq : commutator W₃ = wreath65Abel.ker :=
-  le_antisymm (Abelianization.commutator_subset_ker _) wreath65_ker_le_commutator
+  le_antisymm (Group.Abelianization.commutator_le_ker _) wreath65_ker_le_commutator
 
 private theorem wreath65_isElemAbelian_of_le {G : Type*} [Group G] {A B : Subgroup G}
     (hBA : B ≤ A) (hA : IsElemAbelian 3 A) : IsElemAbelian 3 B :=

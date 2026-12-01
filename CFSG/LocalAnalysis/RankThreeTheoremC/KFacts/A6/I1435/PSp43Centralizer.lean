@@ -203,7 +203,7 @@ theorem comap_centralizer_u0 :
     (centralizer ({π43 u0} : Set PSp43)).comap π43 =
       centralizer ({u0} : Set (StatedSp 2 (ZMod 3))) := by
   ext g
-  rw [mem_comap, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, ← map_mul,
+  rw [mem_comap, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul,
     ← map_mul]
   constructor
   · intro h

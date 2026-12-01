@@ -200,7 +200,7 @@ theorem le_commutator_pCoreIn [IsSimpleGroup G] {q : ℕ}
     (isPiSubgroup_subgroupPrimeSupport (mixedFitting M)).of_le
       ((pCoreIn_le q _).trans (mixedFittingCentralizer_le M E))
   have hnil : Group.IsNilpotent ↥Tq := (isPGroup_pCoreIn hqp _).isNilpotent
-  have : Group.IsSolvable ↥Tq := IsNilpotent.to_isSolvable
+  have : Group.IsSolvable ↥Tq := Group.IsNilpotent.to_isSolvable
   exact le_commutator_of_coprime_of_inf_centralizer_eq_bot ((pCoreIn_le q _).trans hTY)
     (coprime_natCard_of_isPiSubgroup
       (disjoint_subgroupPrimeSupport_subgroupPrimeSupportCompl (mixedFitting M)) hTqpi hY)

@@ -152,7 +152,7 @@ theorem step1616Comm_of (h1411 : Item1411_1R) : Step1616Comm := by
   have hAab : IsMulCommutative A := h.isElemAbelian.1
   have hAC : A ≤ Subgroup.centralizer ({a} : Set G) := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mpr
-      (by simpa using congrArg Subtype.val (hAab.is_comm.comm ⟨x, hx⟩ ⟨a, ha⟩))
+      (congrArg Subtype.val (hAab.is_comm.comm ⟨x, hx⟩ ⟨a, ha⟩))
   have hAθ : A ≤ Subgroup.normalizer (θ : Set G) :=
     hAC.trans (centralizer_le_normalizer_thetaCen _)
   have hθs : Group.IsSolvable θ := isSolvable_thetaCen _

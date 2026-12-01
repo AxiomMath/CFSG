@@ -56,7 +56,7 @@ theorem conj_eq_self_of_odd {Q : Subgroup G} {a v : G} (hvQ : v ∈ Q) (hv2 : v 
   rw [h x hx, ← h1]
 
 omit [Finite G] in
-theorem commutator_self_eq_of_psl25 [Fact (Nat.Prime 5)] {Y : Subgroup G}
+theorem commutator_self_eq_of_psl25 (h5 : Fact (Nat.Prime 5)) {Y : Subgroup G}
     (e : Y ≃* PSL(2, GaloisField 5 1)) : ⁅Y, Y⁆ = Y := by
   have hK : Nat.card (GaloisField 5 1) = 5 ^ 1 := GaloisField.card 5 1 one_ne_zero
   have hPs : IsSimpleGroup PSL(2, GaloisField 5 1) :=
@@ -75,7 +75,7 @@ theorem commutator_self_eq_of_psl25 [Fact (Nat.Prime 5)] {Y : Subgroup G}
 theorem lemma_4_2 :
     S_lemma_4_2 := by
   intro G _ _ s hp T₂ hT₂ h2 N hAV hN2
-  have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
+  have h5 : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have hAN : s.fr.A T₂ ≤ N := le_sup_left.trans hAV
   have hVN : s.fr.V T₂ ≤ N := le_sup_right.trans hAV
   have hV4 := s.fr.card_V hT₂ h2
@@ -167,7 +167,7 @@ theorem lemma_4_2 :
     let eY : Y ≃* PSL(2, GaloisField 5 1) :=
       (QM.equivMapOfInjective _ (MulAut.conj c).injective).symm.trans eM
     have hYK : Y ≤ s.K := by
-      rw [← commutator_self_eq_of_psl25 eY]
+      rw [← commutator_self_eq_of_psl25 h5 eY]
       exact (Subgroup.commutator_mono hYH hYH).trans s.commutator_H_le_K
     have h60 : Nat.card Y = 60 := by
       have hK : Nat.card (GaloisField 5 1) = 5 ^ 1 := GaloisField.card 5 1 one_ne_zero

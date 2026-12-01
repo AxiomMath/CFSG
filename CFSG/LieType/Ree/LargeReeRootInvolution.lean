@@ -183,10 +183,10 @@ theorem large_Ree_field_powers (a : ℕ) (K : Type) [Field K] [Finite K]
       (Polynomial.X ^ 4 - Polynomial.X : Polynomial K) (f := id) Function.injective_id
       (fun x => by simp [h4])
       (by
-        rw [FiniteField.X_pow_card_sub_X_natDegree_eq K (by norm_num : 1 < 4), hcard]
+        rw [Polynomial.natDegree_X_pow_sub_X (by norm_num : 1 < 4), hcard]
         calc 4 < 2 ^ 3 := by norm_num
           _ ≤ 2 ^ (2 * a + 1) := Nat.pow_le_pow_right (by norm_num) (by omega))
-    have hdeg := FiniteField.X_pow_card_sub_X_natDegree_eq K (by norm_num : 1 < 4)
+    have hdeg := Polynomial.natDegree_X_pow_sub_X (R := K) (by norm_num : 1 < 4)
     rw [hP, Polynomial.natDegree_zero] at hdeg
     omega
 

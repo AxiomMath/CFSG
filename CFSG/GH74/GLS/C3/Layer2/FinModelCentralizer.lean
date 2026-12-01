@@ -76,7 +76,7 @@ theorem range_embA_eq (n : ℕ) (hn : 2 ≤ n) :
     (embA n).range = Subgroup.centralizer ({xstarA n} : Set (alternatingGroup (Fin (n + 4)))) := by
   apply Subgroup.eq_of_le_of_card_ge
   · rintro _ ⟨g, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, xstarA, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, xstarA, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (x0_central_aux n g.2)
   · rw [card_centralizer_xstarA n hn,
@@ -100,6 +100,7 @@ theorem nonempty_centralizer_mulEquiv_of_isConj {G : Type*} [Group G] {a b : G}
         calc c * (g * a) * c⁻¹ = c * g * c⁻¹ * (c * a * c⁻¹) := by group
           _ = c * a * c⁻¹ * (c * g * c⁻¹) := hg
           _ = c * (a * g) * c⁻¹ := by group
+      show g * a = a * g
       simpa using h2
   refine ⟨
     { toFun := fun g => ⟨c * g * c⁻¹, (key g).1 g.2⟩

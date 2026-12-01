@@ -335,7 +335,7 @@ theorem classFact_of_mulEquiv {W₁ W₂ : Type*} [Group W₁] [Group W₂] (e :
   · rintro _ ⟨p, hp, rfl⟩
     rw [mem_centralizer_singleton_iff]
     apply e.injective
-    have hpx := mem_centralizer_singleton_iff.1 (hPx hp)
+    have hpx := (mem_centralizer_singleton_iff.1 (hPx hp)).eq
     simpa only [MulEquiv.coe_toMonoidHom, map_mul, MulEquiv.apply_symm_apply] using hpx
   · intro y hy hyx hy2 hy1 hyx'
     have hy' : e y ∈ centralizer (P : Set W₂) := by

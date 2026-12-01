@@ -119,7 +119,10 @@ theorem gList_w0_nodup : ((gList w0).map fun g => g * nw0).Nodup := by
   rw [h2]
   exact w0Nodup
 
-theorem sum_U_eq [Fintype U] {M : Type*} [AddCommMonoid M] (F : SL4 → M) :
+/-- The subgroup `U` is finite; used to sum over elements of `U`. -/
+noncomputable instance fintypeU : Fintype U := Fintype.ofFinite U
+
+theorem sum_U_eq {M : Type*} [AddCommMonoid M] (F : SL4 → M) :
     ∑ u : U, F u = ((gList w0).map fun g => F (g * nw0)).sum := by
   classical
   set l := (gList w0).map fun g => g * nw0 with hl

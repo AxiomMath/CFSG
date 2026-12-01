@@ -39,24 +39,56 @@ private theorem rev4_swapSU4_inv : (swapSU4 K)⁻¹ = swapSU4 K :=
   inv_eq_of_mul_eq_one_right (Subtype.ext (Units.ext (swapMat4_mul_self K)))
 
 omit [Finite K] in
-private theorem rev4_conj_blockMat_zero (M : Matrix (Fin 3) (Fin 3) K) :
-    swapMat4 K * blockMat 4 0 M * swapMat4 K =
-      blockMat 4 1 ((swapMat : Matrix (Fin 3) (Fin 3) K) * M * swapMat) := by
+private theorem rev4_intertwine0 :
+    swapMat4 K * blockSel K 4 3 0 =
+      blockSel K 4 3 1 * (swapMat : Matrix (Fin 3) (Fin 3) K) := by
   ext a b
   fin_cases a <;> fin_cases b <;>
-    simp [swapMat4, blockMat, blockSel, swapMat, Matrix.mul_apply,
-      Matrix.vecMul_apply_eq_sum, Fin.sum_univ_four, Fin.sum_univ_three,
-      Matrix.sub_apply, Matrix.one_apply, CharTwo.neg_eq]
+    simp [swapMat4, blockSel_apply, swapMat, Matrix.mul_apply, Fin.sum_univ_four,
+      Fin.sum_univ_three, CharTwo.neg_eq]
+
+omit [Finite K] in
+private theorem rev4_intertwine0' :
+    (blockSel K 4 3 1).transpose * swapMat4 K =
+      (swapMat : Matrix (Fin 3) (Fin 3) K) * (blockSel K 4 3 0).transpose := by
+  ext a b
+  fin_cases a <;> fin_cases b <;>
+    simp [swapMat4, blockSel_apply, swapMat, Matrix.mul_apply, Fin.sum_univ_four,
+      Fin.sum_univ_three, CharTwo.neg_eq]
+
+omit [Finite K] in
+private theorem rev4_conj_blockMat_zero (M : Matrix (Fin 3) (Fin 3) K) :
+    swapMat4 K * blockMat 4 0 M * swapMat4 K =
+      blockMat 4 1 ((swapMat : Matrix (Fin 3) (Fin 3) K) * M * swapMat) :=
+  conj_blockMat_of_intertwine (m := 4) (k := 3) (i := 0) (i' := 1)
+    (swapMat4_mul_self K) (swapMat_mul_self)
+    (rev4_intertwine0 K) (rev4_intertwine0' K) M
+
+omit [Finite K] in
+private theorem rev4_intertwine1 :
+    swapMat4 K * blockSel K 4 3 1 =
+      blockSel K 4 3 0 * (swapMat : Matrix (Fin 3) (Fin 3) K) := by
+  ext a b
+  fin_cases a <;> fin_cases b <;>
+    simp [swapMat4, blockSel_apply, swapMat, Matrix.mul_apply, Fin.sum_univ_four,
+      Fin.sum_univ_three, CharTwo.neg_eq]
+
+omit [Finite K] in
+private theorem rev4_intertwine1' :
+    (blockSel K 4 3 0).transpose * swapMat4 K =
+      (swapMat : Matrix (Fin 3) (Fin 3) K) * (blockSel K 4 3 1).transpose := by
+  ext a b
+  fin_cases a <;> fin_cases b <;>
+    simp [swapMat4, blockSel_apply, swapMat, Matrix.mul_apply, Fin.sum_univ_four,
+      Fin.sum_univ_three, CharTwo.neg_eq]
 
 omit [Finite K] in
 private theorem rev4_conj_blockMat_one (M : Matrix (Fin 3) (Fin 3) K) :
     swapMat4 K * blockMat 4 1 M * swapMat4 K =
-      blockMat 4 0 ((swapMat : Matrix (Fin 3) (Fin 3) K) * M * swapMat) := by
-  ext a b
-  fin_cases a <;> fin_cases b <;>
-    simp [swapMat4, blockMat, blockSel, swapMat, Matrix.mul_apply,
-      Matrix.vecMul_apply_eq_sum, Fin.sum_univ_four, Fin.sum_univ_three,
-      Matrix.sub_apply, Matrix.one_apply, CharTwo.neg_eq]
+      blockMat 4 0 ((swapMat : Matrix (Fin 3) (Fin 3) K) * M * swapMat) :=
+  conj_blockMat_of_intertwine (m := 4) (k := 3) (i := 1) (i' := 0)
+    (swapMat4_mul_self K) (swapMat_mul_self)
+    (rev4_intertwine1 K) (rev4_intertwine1' K) M
 
 omit [Finite K] [CharP K 2] in
 private theorem rev4_blockMat_mul_swapMat (i : ℕ) (h : i + 3 ≤ 4)

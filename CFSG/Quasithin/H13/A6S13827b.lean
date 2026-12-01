@@ -133,6 +133,7 @@ theorem false_of_swap {x : G}
       · have h1 := (S.conj_eq_iff (l * l) ⟨S.z, S.z_mem_V⟩).2 (by
           rw [map_mul, hρl, hσ2, map_one, MulAut.one_apply])
         rw [G1, Subgroup.mem_centralizer_singleton_iff]
+        change (l : G) * l * S.z = S.z * ((l : G) * l)
         have e : (l : G) * l * S.z = (l : G) * l * S.z * ((l : G) * l)⁻¹ * ((l : G) * l) := by
           group
         rw [e]

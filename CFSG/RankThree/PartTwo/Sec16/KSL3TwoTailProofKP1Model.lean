@@ -372,7 +372,7 @@ theorem perfectResidual_stabilizer_eq [Finite F] (hF4 : 4 ≤ Nat.card F) :
   set P := (stabilizer (flagSpace 3 F 2)).map (proj 3 F) with hP
   apply le_antisymm
   · have h1 : perfectResidual P ≤ commutator P := by
-      rw [← derivedSeries_one]
+      rw [← Subgroup.derivedSeries_one]
       exact iInf_le _ 1
     have h2 : (commutator P).map P.subtype = ⁅P, P⁆ := by
       rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,

@@ -630,7 +630,7 @@ private def IsomB (φ : Fin 4 → Module.Dual (ZMod p) V) (g : V ≃ₗ[ZMod p] 
 private lemma IsomB.mul {g h : V ≃ₗ[ZMod p] V} (hg : IsomB φ g) (hh : IsomB φ h) :
     IsomB φ (g * h) := by
   intro v w
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hg, hh]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hg, hh]
 
 private lemma mapsLong_of_smul_perm (g : V ≃ₗ[ZMod p] V) (σ : Fin 4 ≃ Fin 4)
     {c : Fin 4 → ZMod p} (hc : ∀ i, c i = 1 ∨ c i = -1)
@@ -687,26 +687,26 @@ private lemma mapsLong_gen2 (hd : GGCZDual e φ) : MapsLong e (gen2 hd) := by
 
 private lemma gen0_mul_self (hd : GGCZDual e φ) : gen0 hd * gen0 hd = 1 := by
   ext v
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   simp only [gen0, ggCZRDrefl]
   exact Module.involutive_reflection _ v
 
 private lemma gen1_mul_self (hd : GGCZDual e φ) : gen1 hd * gen1 hd = 1 := by
   ext v
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   simp only [gen1, ggCZRDrefl]
   exact Module.involutive_reflection _ v
 
 private lemma gen2_mul_self (hd : GGCZDual e φ) : gen2 hd * gen2 hd = 1 := by
   ext v
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   simp only [gen2, ggCZSrefl, ggCZRefl]
   exact Module.involutive_reflection _ v
 
 private lemma gen3_mul_self (hd : GGCZDual e φ) (hp2 : p ≠ 2) :
     gen3 hd hp2 * gen3 hd hp2 = 1 := by
   ext v
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   simp only [gen3, ggCZRefl]
   exact Module.involutive_reflection _ v
 
@@ -898,7 +898,7 @@ private lemma wS1_add_e0_e1 (hd : GGCZDual e φ) :
 
 private lemma can_img_01p (hd : GGCZDual e φ) (hp2 : p ≠ 2) :
     (gen1 hd * gen2 hd * gen0 hd * gen3 hd hp2) (e 0 - e 1) = e 1 - (1 : ZMod p) • e 2 := by
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [gen3_img_01_m hd]
   rw [gen0_add_e2_e3 hd]
   rw [gen2_add_e1_e3 hd]
@@ -908,7 +908,7 @@ private lemma can_img_01p (hd : GGCZDual e φ) (hp2 : p ≠ 2) :
 private lemma can_img_01m (hd : GGCZDual e φ) (hp2 : p ≠ 2) :
     (gen1 hd * gen2 hd * gen0 hd * gen3 hd hp2 * wS1 hd) (e 0 + e 1) = e 1 - (1 : ZMod p) • e 2 :=
       by
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [wS1_add_e0_e1 hd]
   rw [gen3_img_01_m hd]
   rw [gen0_add_e2_e3 hd]
@@ -918,7 +918,7 @@ private lemma can_img_01m (hd : GGCZDual e φ) (hp2 : p ≠ 2) :
 
 private lemma can_img_02p (hd : GGCZDual e φ) (hp2 : p ≠ 2) :
     (gen1 hd * gen2 hd * gen3 hd hp2) (e 0 - e 2) = e 1 - (1 : ZMod p) • e 2 := by
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [gen3_img_02_m hd]
   rw [gen2_add_e1_e3 hd]
   rw [gen1_sub_e1_e3 hd]
@@ -926,7 +926,7 @@ private lemma can_img_02p (hd : GGCZDual e φ) (hp2 : p ≠ 2) :
 
 private lemma can_img_02m (hd : GGCZDual e φ) (hp2 : p ≠ 2) :
     (gen1 hd * gen2 hd * gen3 hd hp2 * wS2 hd) (e 0 + e 2) = e 1 - (1 : ZMod p) • e 2 := by
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [wS2_add_e0_e2 hd]
   rw [gen3_img_02_m hd]
   rw [gen2_add_e1_e3 hd]
@@ -935,14 +935,14 @@ private lemma can_img_02m (hd : GGCZDual e φ) (hp2 : p ≠ 2) :
 
 private lemma can_img_03p (hd : GGCZDual e φ) (hp2 : p ≠ 2) :
     (wS2 hd * gen3 hd hp2) (e 0 - e 3) = e 1 - (1 : ZMod p) • e 2 := by
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [gen3_img_03_m hd]
   rw [wS2_add_e1_e2 hd]
   module
 
 private lemma can_img_03m (hd : GGCZDual e φ) (hp2 : p ≠ 2) :
     (wS2 hd * gen3 hd hp2 * gen2 hd) (e 0 + e 3) = e 1 - (1 : ZMod p) • e 2 := by
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [gen2_add_e0_e3 hd]
   rw [gen3_img_03_m hd]
   rw [wS2_add_e1_e2 hd]
@@ -960,21 +960,21 @@ private lemma can_img_13p (hd : GGCZDual e φ) (_hp2 : p ≠ 2) :
 
 private lemma can_img_13m (hd : GGCZDual e φ) (_hp2 : p ≠ 2) :
     (gen1 hd * gen2 hd) (e 1 + e 3) = e 1 - (1 : ZMod p) • e 2 := by
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [gen2_add_e1_e3 hd]
   rw [gen1_sub_e1_e3 hd]
   module
 
 private lemma can_img_23p (hd : GGCZDual e φ) (_hp2 : p ≠ 2) :
     (gen1 hd * gen0 hd) (e 2 - e 3) = e 1 - (1 : ZMod p) • e 2 := by
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [gen0_sub_e2_e3 hd]
   rw [gen1_sub_e1_e3 hd]
   module
 
 private lemma can_img_23m (hd : GGCZDual e φ) (_hp2 : p ≠ 2) :
     (gen1 hd * gen0 hd * gen2 hd) (e 2 + e 3) = e 1 - (1 : ZMod p) • e 2 := by
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [gen2_add_e2_e3 hd]
   rw [gen0_sub_e2_e3 hd]
   rw [gen1_sub_e1_e3 hd]
@@ -1215,7 +1215,7 @@ private lemma signFlipList_apply (hd : GGCZDual e φ) (hp2 : p ≠ 2) (w : Fin 4
       obtain ⟨hat, hnd'⟩ := List.nodup_cons.mp hnd
       have ht : ∀ k ∈ t, w k = -1 := fun k hk => h k (List.mem_cons_of_mem a hk)
       have ha : w a = -1 := h a List.mem_cons_self
-      rw [LinearEquiv.mul_apply, signFlipList_apply hd hp2 w t hnd' ht, ggCZSrefl_ggCZHvec hd a]
+      rw [mul_apply_eq_comp, signFlipList_apply hd hp2 w t hnd' ht, ggCZSrefl_ggCZHvec hd a]
       congr 1
       funext j
       by_cases hj : j = a
@@ -1293,7 +1293,7 @@ private lemma canon_H (hd : GGCZDual e φ) (hp2 : p ≠ 2) {w : Fin 4 → ZMod p
   · have himg : (ggCZRDrefl hd (i := 1) (j := 0) (by decide) (ε := 1) (Or.inl rfl) *
         gen3 hd hp2 * signFlipList hd ((List.finRange 4).filter (fun k => w k = -1))) (ggCZHvec e
           w) = (2 : ZMod p) • e 1 := by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hσact, gen3_ggCZHvec_one hd hp2,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hσact, gen3_ggCZHvec_one hd hp2,
         map_smul, ggCZRDrefl_e1_e0_apply]
     refine conj_eq_refl (IsomB_of_mem hd hp2 ((ggCZWF4 p e φ).mul_mem
       ((ggCZWF4 p e φ).mul_mem hw1 (gen3_mem hd hp2)) hσmem)) (b := ggCZHvec e w) (b' := e 1)

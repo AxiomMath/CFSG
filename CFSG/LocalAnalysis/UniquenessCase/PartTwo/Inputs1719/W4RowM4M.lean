@@ -63,7 +63,8 @@ theorem w4Thm11_1RowM4_M_holds :
     intro a b h
     obtain ⟨c, rfl⟩ := isConj_iff.1 h
     refine Nat.card_congr (Equiv.subtypeEquiv (MulAut.conj c).toEquiv fun g => ?_)
-    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
+      commute_iff_eq, commute_iff_eq]
     simp only [MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv, MulAut.conj_apply]
     constructor
     · intro hg

@@ -14,7 +14,7 @@ open LinearMap (BilinForm)
 
 private noncomputable def isometryGroupEquivBilinIsometryGroup {K : Type*} [CommSemiring K]
     {W : Type*} [AddCommMonoid W] [Module K W] (B : BilinForm K W) :
-    ↥(TauCeti.BilinForm.isometryGroup B) ≃*
+    ↥(LinearMap.BilinForm.isometryGroup B) ≃*
       ↥(CFSG.LocalAnalysis.ComponentInitial.bilinIsometryGroup B) := by
   let e := LinearMap.GeneralLinearGroup.generalLinearEquiv K W
   have hcoe : ∀ (g : W ≃ₗ[K] W) (x : W), (↑(e.symm g) : W → W) x = g x := by
@@ -23,10 +23,10 @@ private noncomputable def isometryGroupEquivBilinIsometryGroup {K : Type*} [Comm
     rw [MulEquiv.apply_symm_apply] at h
     exact (congrFun h x).symm
   have he : (CFSG.LocalAnalysis.ComponentInitial.bilinIsometryGroup B).map e.toMonoidHom =
-      TauCeti.BilinForm.isometryGroup B := by
+      LinearMap.BilinForm.isometryGroup B := by
     ext g
     rw [Subgroup.mem_map_equiv, CFSG.LocalAnalysis.ComponentInitial.mem_bilinIsometryGroup,
-      TauCeti.BilinForm.mem_isometryGroup_iff]
+      LinearMap.BilinForm.mem_isometryGroup_iff]
     constructor
     · intro h x y
       have := h x y
@@ -42,7 +42,7 @@ theorem ggA6_sp_std_equiv {F : Type} [Field F] {V : Type} [AddCommGroup V] [Modu
     [FiniteDimensional F U]
     (B' : BilinForm F U) (hB' : B'.IsAlt) (hnd' : B'.Nondegenerate) (r : ℕ)
     (hdim : Module.finrank F U = 2 * r) :
-    Nonempty (TauCeti.BilinForm.isometryGroup B' ≃* StatedSp r F) := by
+    Nonempty (LinearMap.BilinForm.isometryGroup B' ≃* StatedSp r F) := by
   classical
   obtain ⟨m, b, hb⟩ := LinearMap.BilinForm.IsAlt.exists_basis_toMatrix_eq_J hB' hnd'
   have hm : m = r := by
@@ -50,7 +50,7 @@ theorem ggA6_sp_std_equiv {F : Type} [Field F] {V : Type} [AddCommGroup V] [Modu
       simpa using Module.finrank_eq_card_basis b
     omega
   subst hm
-  refine ⟨(TauCeti.BilinForm.isometryGroupCongr B' b.equivFun).trans ?_⟩
+  refine ⟨(LinearMap.BilinForm.isometryGroupCongr B' b.equivFun).trans ?_⟩
   have hform : (LinearMap.BilinForm.congr b.equivFun) B' =
       CFSG.ClassicalGroups.Symplectic.spForm m F := by
     have hsym : ∀ i, b.equivFun.symm (Pi.single i 1) = b i := by

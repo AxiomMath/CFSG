@@ -39,10 +39,10 @@ theorem wAct_eq_of_zVec (k : Kstab v0) (h : ∀ s, wAct v0 k (zVec s) = zVec s) 
   have hle : Zsp ≤ LinearMap.ker (wAct v0 k - 1) := by
     rw [Zsp, Submodule.span_le]
     rintro _ ⟨s, rfl⟩
-    rw [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, h s,
+    rw [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, h s,
       sub_self]
   have := hle hz
-  rwa [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at this
+  rwa [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at this
 
 theorem kOp_sign_dec {c : C} {m : ℕ} (hcm : (c : Fin 24 → ZMod 2) = bvec 24 m)
     (hk : (QuotientGroup.mk (gO c) : OLq) ∈ Kstab v0) {M : Array ℕ}

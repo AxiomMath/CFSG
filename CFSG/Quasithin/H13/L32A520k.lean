@@ -274,7 +274,7 @@ theorem cube_mem_P1 {r : G} (hr : r ∈ R) : r ^ 3 ∈ pP1 T L V Y R := by
       have h1 : (pP1 T L V Y R).relIndex Z = 1 := by omega
       exact Subgroup.relIndex_eq_one.mp h1
   exact hZP1 (Subgroup.mem_inf.mpr ⟨hr3, Subgroup.mem_centralizer_singleton_iff.mpr
-    (by rw [← pow_succ, ← pow_succ'])⟩)
+    (show Commute (r ^ 3) r from Commute.pow_self r 3)⟩)
 
 theorem inf_M_le_P {r : G} (hr : r ∈ R) (hrM : r ∈ Subgroup.normalizer (L : Set G)) :
     r ∈ pP Y R := by

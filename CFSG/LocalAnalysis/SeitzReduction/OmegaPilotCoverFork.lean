@@ -46,7 +46,7 @@ theorem commute_leviEmbedSL_two_flip (A B : SL(2, F)) (j : Fin 2) :
     coe_leviEmbedSL, Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two]
   fin_cases j <;> rcases a with a | a <;> rcases c with c | c <;> fin_cases a <;> fin_cases c <;>
     simp [flipPerm_apply, flipPermFun, fromBlocks_apply₁₁, fromBlocks_apply₁₂,
-      fromBlocks_apply₂₁, fromBlocks_apply₂₂, Matrix.transpose_apply, Matrix.of_apply] <;> ring
+      fromBlocks_apply₂₁, fromBlocks_apply₂₂] <;> ring
 
 theorem commute_omegaLeviSL_flip {k : ℕ} (hk : k = 2) {X Y : GL (Fin k ⊕ Fin k) F}
     (hX : X ∈ omegaLeviSL F k) (hY : Y ∈ omegaLeviSL F k) (j : Fin k) :

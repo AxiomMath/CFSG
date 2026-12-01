@@ -137,7 +137,7 @@ theorem finrank_range_sub_one_eq_mul {G W : Type} [Group G] [Finite G] [AddCommG
   rw [hE, ← pow_mul] at h1 h2
   have hfixW : fixSubGen ρ (Subgroup.zpowers g) = LinearMap.ker (ρ g - 1) := by
     ext v
-    rw [mem_fixSubGen, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [mem_fixSubGen, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     constructor
     · exact fun h => h g (Subgroup.mem_zpowers g)
     · intro h a ha
@@ -145,17 +145,17 @@ theorem finrank_range_sub_one_eq_mul {G W : Type} [Group G] [Finite G] [AddCommG
       have hfix : ∀ m : ℕ, ρ (g ^ m) v = v := fun m => by
         induction m with
         | zero => simp
-        | succ m ih => rw [pow_succ, map_mul, Module.End.mul_apply, h, ih]
+        | succ m ih => rw [pow_succ, map_mul, mul_apply_eq_comp, h, ih]
       rcases Int.eq_nat_or_neg n with ⟨m, rfl | rfl⟩
       · simpa using hfix m
       · have h' := hfix m
         rw [_root_.zpow_neg, zpow_natCast]
         calc ρ (g ^ m)⁻¹ v = ρ (g ^ m)⁻¹ (ρ (g ^ m) v) := by rw [h']
           _ = v := by
-            rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+            rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have hfixR : fixSubGen R (Subgroup.zpowers g) = LinearMap.ker (R g - 1) := by
     ext v
-    rw [mem_fixSubGen, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [mem_fixSubGen, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     constructor
     · exact fun h => h g (Subgroup.mem_zpowers g)
     · intro h a ha
@@ -163,14 +163,14 @@ theorem finrank_range_sub_one_eq_mul {G W : Type} [Group G] [Finite G] [AddCommG
       have hfix : ∀ m : ℕ, R (g ^ m) v = v := fun m => by
         induction m with
         | zero => simp
-        | succ m ih => rw [pow_succ, map_mul, Module.End.mul_apply, h, ih]
+        | succ m ih => rw [pow_succ, map_mul, mul_apply_eq_comp, h, ih]
       rcases Int.eq_nat_or_neg n with ⟨m, rfl | rfl⟩
       · simpa using hfix m
       · have h' := hfix m
         rw [_root_.zpow_neg, zpow_natCast]
         calc R (g ^ m)⁻¹ v = R (g ^ m)⁻¹ (R (g ^ m) v) := by rw [h']
           _ = v := by
-            rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+            rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have : Module.Finite (ZMod 2) W := Module.Finite.of_finite
   have hW : Nat.card W = 2 ^ finrank (ZMod 2) W := by
     have := Module.natCard_eq_pow_finrank (K := ZMod 2) (V := W)
@@ -218,7 +218,7 @@ theorem exists_perm_finrank_range_slModelRep_sub_one {m f : ℕ}
     change ((SpecialLinearGroup.map (frobTwist F k f r) (g * x * g⁻¹) :
       SpecialLinearGroup (Fin (m + 2)) k) : Matrix (Fin (m + 2)) (Fin (m + 2)) k) =
         π.permMatrix k
-    rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, hconj, permMatrix_map]
+    rw [SpecialLinearGroup.map_apply_coe, hconj, permMatrix_map]
   have h := finrank_range_rep_conj_sub_one (bRep (k := k) ε) G (twistHom (frobTwist F k f) x)
   rw [hG] at h
   exact h

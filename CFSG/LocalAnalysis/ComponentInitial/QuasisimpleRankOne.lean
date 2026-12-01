@@ -17,12 +17,12 @@ theorem not_isSolvable_of_isQuasisimple {Q : Type*} [Group Q] (hQ : CFSG.IsQuasi
   intro hsol
   obtain ⟨hperf, -, a, b, hab⟩ := hQ
   obtain ⟨n, hn⟩ := hsol.solvable
-  have htop : ∀ m, derivedSeries Q m = ⊤ := by
+  have htop : ∀ m, Subgroup.derivedSeries Q m = ⊤ := by
     intro m
     induction m with
     | zero => rfl
     | succ m ih =>
-      rw [derivedSeries_succ, ih]
+      rw [Subgroup.derivedSeries_succ, ih]
       exact hperf.commutator_eq_top
   rw [htop] at hn
   have hall : ∀ x : Q, x = 1 := fun x => mem_bot.1 (hn ▸ mem_top x)

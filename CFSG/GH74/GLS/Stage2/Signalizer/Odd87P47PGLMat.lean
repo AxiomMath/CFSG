@@ -61,12 +61,12 @@ variable {F : Type} [Field F]
 theorem x12_mul (s t : F) : x12 s * x12 t = x12 (s + t) := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [x12, Matrix.mul_apply, Fin.sum_univ_three]
-  all_goals ring
+  ring
 
 theorem x23_mul (s t : F) : x23 s * x23 t = x23 (s + t) := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [x23, Matrix.mul_apply, Fin.sum_univ_three]
-  all_goals ring
+  ring
 
 theorem x12_zero : x12 (0 : F) = 1 := by
   ext i j
@@ -169,7 +169,7 @@ theorem IsUniM.pow_four (h2 : (2 : F) = 0) {M : Matrix (Fin 3) (Fin 3) F} (hM : 
   rw [h4, hsq]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
-  all_goals linear_combination (M 0 1 * M 1 2) * h2
+  linear_combination (M 0 1 * M 1 2) * h2
 
 @[expose] def uniSub (h2 : (2 : F) = 0) : Subgroup (GL (Fin 3) F) where
   carrier := {u | IsUniM (u : Matrix (Fin 3) (Fin 3) F)}

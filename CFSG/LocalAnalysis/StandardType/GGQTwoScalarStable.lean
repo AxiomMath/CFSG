@@ -18,7 +18,7 @@ private lemma ggQ2ss_scalar {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
 private lemma ggQ2ss_mul_inv_apply {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] (e₁ e₂ : V ≃ₗ[ZMod p] V) (x : V) :
     (e₁ * e₂)⁻¹ (e₁ (e₂ x)) = x := by
-  rw [← LinearEquiv.mul_apply]
+  rw [← mul_apply_eq_comp]
   simp
 
 private lemma ggQ2ss_simpleRefl_fix {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p) (xV : D.V)
@@ -36,7 +36,7 @@ private lemma ggQ2ss_parab_fix {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p) (xV : D.
       mul_mem' := by
         intro g h hg hh
         show (g * h) xV = xV
-        rw [LinearEquiv.mul_apply, hh, hg]
+        rw [mul_apply_eq_comp, hh, hg]
       inv_mem' := by
         intro g hg
         have h : g⁻¹ (g xV) = xV := by simp

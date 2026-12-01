@@ -43,7 +43,7 @@ private theorem ggQ2A4Pm_reflGp_span (K : GGQ2A4Conf V) (A : Subgroup (V ≃ₗ[
   · exact Submodule.mem_span_singleton_self K.x
   · intro x y hx hy ihx ihy
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp ihy
-    rw [LinearEquiv.mul_apply, ← hc, map_smul]
+    rw [mul_apply_eq_comp, ← hc, map_smul]
     exact Submodule.smul_mem _ c ihx
   · intro x hx ihx
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp ihx

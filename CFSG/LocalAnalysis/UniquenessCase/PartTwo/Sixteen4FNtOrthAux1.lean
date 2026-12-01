@@ -104,7 +104,7 @@ private theorem w183_cocycle_one {ι : Type} [Fintype ι] [DecidableEq ι] {K : 
     (c : Z1 (s16ntNatRep (orthGroup Φ.Q))) :
     (c : orthGroup Φ.Q → ι → K) 1 = 0 := by
   have h := c.2 1 1
-  rw [one_mul, map_one, Module.End.one_apply] at h
+  rw [one_mul, map_one, one_apply_eq_self] at h
   rw [w183_add_self] at h
   exact h
 

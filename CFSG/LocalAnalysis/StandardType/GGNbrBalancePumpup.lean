@@ -144,7 +144,7 @@ theorem exists_le_iff_commutator_le_lBalancePrimeCore (p : ℕ) {X : Subgroup G}
     have hc' : c = ⁅(⟨h, hHX hh⟩ : ↥X), b'⁆ := Subtype.ext hceq
     refine ⟨⟨h, hHX hh⟩, ?_, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff,
-      ← commutatorElement_eq_one_iff_mul_comm, ← map_commutatorElement, ← hc']
+      ← commutatorElement_eq_one_iff_commute, ← map_commutatorElement, ← hc']
     exact (QuotientGroup.eq_one_iff _).mpr hc
   · rw [Subgroup.commutator_le]
     intro h hh z hz

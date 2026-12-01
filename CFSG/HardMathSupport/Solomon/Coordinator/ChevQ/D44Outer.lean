@@ -108,7 +108,7 @@ local notation "Inn" => CFSG.ComponentClassification.OuterAutomorphisms.inner
 theorem card_le_of_outer_coordinate {K : Type} [Field K] [Finite K] [CharP K 2] {f : ℕ}
     (hK : Nat.card K = 2 ^ f) (hf : ¬ 3 ∣ f) (hQ : coordinateQuadPlus 4 K ≠ 0)
     (hab : ∃ m : ℕ,
-      Nat.card (Abelianization (matrixIsometries (coordinateQuadPlus 4 K))) = 2 ^ m)
+      Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadPlus 4 K))) = 2 ^ m)
     (hidx : (matrixProjectiveImage (coordinateQuadPlus 4 K)).index ≤ 3)
     (hcen : Subgroup.center (matrixProjectiveDerived (coordinateQuadPlus 4 K)) = ⊥)
     (X : Subgroup (MulAut (matrixProjectiveDerived (coordinateQuadPlus 4 K))))

@@ -20,7 +20,7 @@ private theorem pi_mem_ker_iff (H : StrothHyp M Q Z) (φ : ↥(H0 M Z) →* (M�
     (m : H0 M Z) {h : G} (hh : h ∈ Q) :
     M₀.π h ∈ LinearMap.ker ((φ m : M₀.E →ₗ[K] M₀.E) - 1) ↔ ⁅(m : G), h⁆ ∈ Z := by
   have hmQ : (m : G) * h * (m : G)⁻¹ ∈ Q := conj_mem_Q H m.2.1 hh
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero,
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero,
     Tim79.QuadModel.comm_mem_iff (M₀ := M₀) hh hmQ, hφπ m h hh]
   rfl
 
@@ -31,7 +31,7 @@ private theorem sub_one_apply_pi (H : StrothHyp M Q Z) (φ : ↥(H0 M Z) →* (M
     ((φ m : M₀.E →ₗ[K] M₀.E) - 1) (M₀.π h) = M₀.π ⁅(m : G), h⁆ := by
   have hmQ : (m : G) * h * (m : G)⁻¹ ∈ Q := conj_mem_Q H m.2.1 hh
   rw [commutatorElement_def, M₀.π_mul _ hmQ _ (Q.inv_mem hh), Tim79.QuadModel.pi_inv M₀ hh,
-    hφπ m h hh, LinearMap.sub_apply, Module.End.one_apply, sub_eq_add_neg]
+    hφπ m h hh, LinearMap.sub_apply, one_apply_eq_self, sub_eq_add_neg]
   rfl
 
 omit [CharP K 2] in
@@ -127,12 +127,12 @@ private theorem comm_mem_Z_of_mem_map (hc : Ctx M Q Z B) (hD : GlobalModelData M
     intro d hd
     obtain ⟨e, he, rfl⟩ := Submodule.mem_map.mp hd
     refine Submodule.mem_map.mpr ⟨φ L e, ?_, ?_⟩
-    · rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply] at he ⊢
+    · rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self] at he ⊢
       have h2 : φ T (φ L e) = φ L (φ T e) := (hLT e).symm
       have he' : φ T e = e := sub_eq_zero.mp he
       rw [show ((φ T : M₀.E →ₗ[K] M₀.E) (φ L e)) = φ T (φ L e) from rfl, h2, he', sub_self]
     · have h2 : φ S (φ L e) = φ L (φ S e) := (hLS e).symm
-      simp only [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe, h2, map_sub]
+      simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, h2, map_sub]
   have hcardK : Nat.card ↥((LinearMap.ker ((φ T : M₀.E →ₗ[K] M₀.E) - 1)).map
       ((φ S : M₀.E →ₗ[K] M₀.E) - 1)) ≤ Nat.card K := hD.card ▸ hcard
   have : Finite M₀.E := Module.finite_of_finite K

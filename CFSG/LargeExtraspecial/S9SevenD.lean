@@ -71,7 +71,7 @@ theorem mem_span_of_fix {ℓ : S.O} (hℓ : ∀ l ∈ S.Lbar g, l ∉ O → ℓ�
   · exact X.fix_Ut hlO hu
   · have h1 := X.fix_Ut (hℓ l hl hlO) hu
     have e : l = ℓ * (ℓ⁻¹ * l) := by group
-    rw [e, Subgroup.coe_mul, LinearEquiv.mul_apply, h1, hℓu]
+    rw [e, Subgroup.coe_mul, mul_apply_eq_comp, h1, hℓu]
 
 theorem apply_sub_mem_span {ℓ : S.O} (hℓL : ℓ ∈ S.Lbar g)
     (hℓ : ∀ l ∈ S.Lbar g, l ∉ O → ℓ⁻¹ * l ∈ O) {u : S.Qt}
@@ -80,7 +80,7 @@ theorem apply_sub_mem_span {ℓ : S.O} (hℓL : ℓ ∈ S.Lbar g)
   have hℓℓ : ℓ * ℓ = 1 := mul_self_of_mem_Lbar S X.hyp4.conj_mem hℓL
   refine X.mem_span_of_fix hℓ (sub_mem (apply_mem_Ut (mem_sup_left hℓL) hu) hu) ?_
   have h2 : (ℓ : S.Qt ≃ₗ[ZMod 2] S.Qt) ((ℓ : S.Qt ≃ₗ[ZMod 2] S.Qt) u) = u := by
-    rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, hℓℓ]
+    rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, hℓℓ]
     rfl
   rw [map_sub, h2]
   have h3 : u - (ℓ : S.Qt ≃ₗ[ZMod 2] S.Qt) u = -((ℓ : S.Qt ≃ₗ[ZMod 2] S.Qt) u - u) := by abel

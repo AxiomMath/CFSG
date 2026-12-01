@@ -61,7 +61,7 @@ theorem not_escaping_of_local_centralizer_two {G : Type*} [Group G] [Finite G]
     rintro _ ⟨a, ha, rfl⟩
     have haA : (a : G) ∈ A := mem_subgroupOf.mp ha
     refine mem_inf.mpr ⟨?_, ?_⟩
-    · rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    · rw [mem_centralizer_singleton_iff, Commute, SemiconjBy, ← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext (comm_of_sq_eq_one hA2 haA htA)
     · rw [mem_centralizer_iff]

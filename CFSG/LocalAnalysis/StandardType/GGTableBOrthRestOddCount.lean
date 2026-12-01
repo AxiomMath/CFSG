@@ -279,13 +279,13 @@ theorem fix_of_finrank_eq_one {X : Type v} [AddCommGroup X] [Module K X]
     ∀ g ∈ E, g y = y := by
   intro g hg
   have hy0' : (⟨y, hyY⟩ : Y) ≠ 0 := fun h => hy0 (congrArg Subtype.val h)
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' _ hy0').mp hY1 ⟨g y, hYinv g hg y hyY⟩
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' _ hy0').mp hY1 ⟨g y, hYinv g hg y hyY⟩
   have hc' : g y = c • y := (congrArg Subtype.val hc).symm
   have hpowk : ∀ k : ℕ, (g ^ k) y = c ^ k • y := by
     intro k
     induction k with
     | zero => simp
-    | succ k ih => rw [pow_succ, LinearEquiv.mul_apply, hc', map_smul, ih, smul_smul, pow_succ']
+    | succ k ih => rw [pow_succ, mul_apply_eq_comp, hc', map_smul, ih, smul_smul, pow_succ']
   have h1 := hpowk p
   rw [hpow g hg] at h1
   change y = c ^ p • y at h1

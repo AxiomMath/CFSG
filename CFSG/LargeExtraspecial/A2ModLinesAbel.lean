@@ -83,7 +83,7 @@ theorem card_commSpaceOf_of_common_point (hA : A2Action D Q ρ)
     intro a b
     have hw : ρ a (u b) - u b ∈ (ZMod 2) ∙ P := (hN a a.2).2.2.1 (u b) (hu_P b)
     have hsum : u (a * b) = u a + u b + (ρ a (u b) - u b) := by
-      simp only [u, Subgroup.coe_mul, map_mul, LinearEquiv.mul_apply, map_sub]
+      simp only [u, Subgroup.coe_mul, map_mul, mul_apply_eq_comp, map_sub]
       abel
     have hpol : polar Q v₀ (ρ a (u b) - u b) = 0 := by
       have h := congrArg (polar Q v₀) hsum

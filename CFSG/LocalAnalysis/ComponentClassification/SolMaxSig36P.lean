@@ -114,12 +114,12 @@ theorem le_perfectResidual_map {C L : Subgroup X} (hLC : L ≤ C) (hL : ⁅L, L�
   have hL' : ⁅L', L'⁆ = L' := by
     apply map_injective C.subtype_injective
     rw [map_commutator, hL'def, map_subgroupOf_eq_of_le hLC, hL]
-  have h1 : ∀ k : ℕ, L' ≤ derivedSeries ↥C k := by
+  have h1 : ∀ k : ℕ, L' ≤ Subgroup.derivedSeries ↥C k := by
     intro k
     induction k with
-    | zero => rw [derivedSeries_zero]; exact le_top
+    | zero => rw [Subgroup.derivedSeries_zero]; exact le_top
     | succ k ih =>
-      rw [derivedSeries_succ, ← hL']
+      rw [Subgroup.derivedSeries_succ, ← hL']
       exact commutator_mono ih ih
   have h2 : L' ≤ perfectResidual ↥C := le_iInf h1
   have h3 := map_mono (f := C.subtype) h2

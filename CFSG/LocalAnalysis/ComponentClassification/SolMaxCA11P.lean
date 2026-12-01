@@ -123,7 +123,7 @@ theorem false_of_five_fix (S : Sig36 X t J n e E D) (hn : 11 ≤ n)
         rw [hδ]
         intro v hv
         have h1 := Perm.support_mul_le _ _ hv
-        rw [Finset.sup_eq_union, Finset.mem_union] at h1
+        rw [Finset.mem_union] at h1
         have hiσ : σ i ≠ i := Perm.mem_support.mp hi
         have hi'σ : σ i' ≠ i' := Perm.mem_support.mp hi'
         have hσσ : ∀ w, σ (σ w) = w := fun w => by rw [← Perm.mul_apply, hσ2, Perm.one_apply]

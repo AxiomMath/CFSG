@@ -13,7 +13,7 @@ variable {τ : Tag}
 
 theorem raises_zero_one {R : Type} [CommRing R] {φ : (Fin τ.rank → ℤ) →+ ℤ} :
     Raises φ 0 (1 : Module.End R (RootModule τ R)) := fun a b hab => by
-  rw [Module.End.one_apply, Finsupp.single_apply] at hab
+  rw [one_apply_eq_self, Finsupp.single_apply] at hab
   split_ifs at hab with h
   · subst h
     omega

@@ -56,7 +56,7 @@ theorem mem_centralizer_of_comm_mem_centerL {L : Subgroup Y} (hperf : Group.IsPe
             = w * c₁ * w⁻¹ * ((w * c₂ * w⁻¹ * (c₂ : Y)⁻¹) * (c₁ : Y)⁻¹) := by group
           _ = w * c₁ * w⁻¹ * ((c₁ : Y)⁻¹ * (w * c₂ * w⁻¹ * (c₂ : Y)⁻¹)) := by rw [h2]
           _ = (w * c₁ * w⁻¹ * (c₁ : Y)⁻¹) * (w * c₂ * w⁻¹ * (c₂ : Y)⁻¹) := by group }
-  have hker : commutator ↥L ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hker : commutator ↥L ≤ f.ker := Group.Abelianization.commutator_le_ker f
   rw [hperf.commutator_eq_top] at hker
   rw [Subgroup.mem_centralizer_iff]
   intro c hc

@@ -53,8 +53,8 @@ private theorem bsc_tau_apply_of_mem {K : Type*} [Field K] {V : Type*} [AddCommG
     bsc_tau ε x h v = aeval x (bsc_mu ε h) v := by
   rw [bsc_tau_eq]
   have hproj : primaryProjection x h v = v := primaryProjection_of_mem hsq hh hv
-  simp only [LinearMap.add_apply, Module.End.mul_apply, hproj, LinearMap.sub_apply,
-    Module.End.one_apply]
+  simp only [LinearMap.add_apply, mul_apply_eq_comp, hproj, LinearMap.sub_apply,
+    one_apply_eq_self]
   abel
 
 private theorem bsc_tau_apply_of_mem_ne {K : Type*} [Field K] {V : Type*} [AddCommGroup V]
@@ -65,8 +65,8 @@ private theorem bsc_tau_apply_of_mem_ne {K : Type*} [Field K] {V : Type*} [AddCo
   rw [bsc_tau_eq]
   have hproj : primaryProjection x h v = 0 :=
     primaryProjection_of_mem_ne hsq hh hb hbh hv
-  simp only [LinearMap.add_apply, Module.End.mul_apply, hproj, LinearMap.sub_apply,
-    Module.End.one_apply]
+  simp only [LinearMap.add_apply, mul_apply_eq_comp, hproj, LinearMap.sub_apply,
+    one_apply_eq_self]
   simp
 
 private theorem bsc_tau_pow_apply_of_mem {K : Type*} [Field K] {V : Type*} [AddCommGroup V]
@@ -77,10 +77,10 @@ private theorem bsc_tau_pow_apply_of_mem {K : Type*} [Field K] {V : Type*} [AddC
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ', Module.End.mul_apply, ih]
+    rw [pow_succ', mul_apply_eq_comp, ih]
     rw [bsc_tau_apply_of_mem hsq ε hh
       (bsc_aeval_mem_primaryComponent x (bsc_mu ε h ^ n) hv)]
-    rw [← Module.End.mul_apply, ← map_mul, ← pow_succ']
+    rw [← mul_apply_eq_comp, ← map_mul, ← pow_succ']
 
 private theorem bsc_tau_pow_apply_of_mem_ne {K : Type*} [Field K] {V : Type*}
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] {x : Module.End K V}
@@ -90,7 +90,7 @@ private theorem bsc_tau_pow_apply_of_mem_ne {K : Type*} [Field K] {V : Type*}
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ', Module.End.mul_apply, ih]
+    rw [pow_succ', mul_apply_eq_comp, ih]
     exact bsc_tau_apply_of_mem_ne hsq ε hh hb hbh hv
 
 private theorem bsc_tau_pow_mem_component {K : Type*} [Field K] {V : Type*} [AddCommGroup V]
@@ -100,7 +100,7 @@ private theorem bsc_tau_pow_mem_component {K : Type*} [Field K] {V : Type*} [Add
   induction n with
   | zero => simpa using hv
   | succ n ih =>
-    rw [pow_succ', Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
     exact bsc_aeval_mem_primaryComponent x (bsc_tauPoly ε x f) ih
 
 private theorem bsc_tau_pow_p_eq_one {K : Type*} [Field K] {V : Type*} [AddCommGroup V]
@@ -116,7 +116,7 @@ private theorem bsc_tau_pow_p_eq_one {K : Type*} [Field K] {V : Type*} [AddCommG
     obtain ⟨q, hq⟩ := hmu
     have h1 : bsc_mu ε b ^ p = 1 + b * q := by rw [← hq]; ring
     rw [h1, map_add, map_mul]
-    simp only [map_one, LinearMap.add_apply, Module.End.one_apply, Module.End.mul_apply]
+    simp only [map_one, LinearMap.add_apply, one_apply_eq_self, mul_apply_eq_comp]
     rw [mem_primaryComponent.mp (bsc_aeval_mem_primaryComponent x q hv)]
     simp
   · exact bsc_tau_pow_apply_of_mem_ne hsq ε hh hb hbh hv p
@@ -306,7 +306,7 @@ private theorem bsc_indep_modEq {K : Type*} [Field K] {V : Type*} [AddCommGroup 
     have h2v' : ((bsc_tau ε x h2) ^ f2) v = v :=
       bsc_tau_pow_apply_of_mem_ne hsq ε hh2 hh0 h02 hv f2
     have hv_eq := congrArg (fun T : Module.End K V => T v) he
-    simp only [Module.End.mul_apply, h1v, h2v, h1v', h2v'] at hv_eq
+    simp only [mul_apply_eq_comp, h1v, h2v, h1v', h2v'] at hv_eq
     exact bsc_modEq_of_apply hp hsq hh0 hne0 hmu0 hv hv0 hv_eq
   have hm1 : e1 % p = f1 % p := by
     obtain ⟨v, hv, hv0⟩ :=
@@ -325,11 +325,11 @@ private theorem bsc_indep_modEq {K : Type*} [Field K] {V : Type*} [AddCommGroup 
         (bsc_tau_pow_mem_component ε x f1 hv) f0
     have hlhs : (((bsc_tau ε x h0) ^ e0 * (bsc_tau ε x h1) ^ e1) *
         (bsc_tau ε x h2) ^ e2) v = ((bsc_tau ε x h1) ^ e1) v := by
-      rw [Module.End.mul_apply, Module.End.mul_apply, h2e]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, h2e]
       exact h0e
     have hrhs : (((bsc_tau ε x h0) ^ f0 * (bsc_tau ε x h1) ^ f1) *
         (bsc_tau ε x h2) ^ f2) v = ((bsc_tau ε x h1) ^ f1) v := by
-      rw [Module.End.mul_apply, Module.End.mul_apply, h2f]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, h2f]
       exact h0f
     have hv_eq : ((bsc_tau ε x h1) ^ e1) v = ((bsc_tau ε x h1) ^ f1) v := by
       rw [← hlhs, ← hrhs]
@@ -358,10 +358,10 @@ private theorem bsc_indep_modEq {K : Type*} [Field K] {V : Type*} [AddCommGroup 
         (bsc_tau_pow_mem_component ε x f1 (bsc_tau_pow_mem_component ε x f2 hv)) f0
     have hlhs : (((bsc_tau ε x h0) ^ e0 * (bsc_tau ε x h1) ^ e1) *
         (bsc_tau ε x h2) ^ e2) v = ((bsc_tau ε x h2) ^ e2) v := by
-      rw [Module.End.mul_apply, Module.End.mul_apply, h0e, h1e]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, h0e, h1e]
     have hrhs : (((bsc_tau ε x h0) ^ f0 * (bsc_tau ε x h1) ^ f1) *
         (bsc_tau ε x h2) ^ f2) v = ((bsc_tau ε x h2) ^ f2) v := by
-      rw [Module.End.mul_apply, Module.End.mul_apply, h0f, h1f]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, h0f, h1f]
     have hv_eq : ((bsc_tau ε x h2) ^ e2) v = ((bsc_tau ε x h2) ^ f2) v := by
       rw [← hlhs, ← hrhs]
       exact congrArg (fun T : Module.End K V => T v) he
@@ -685,7 +685,7 @@ theorem ggBlockScalarCore_holds :
       · simp
       · intro u w _ _ hu hw
         change (((u * w : (Module.End K (Fin N → K))ˣ) : Module.End K (Fin N → K))) v = v
-        rw [Units.val_mul, Module.End.mul_apply, hw, hu]
+        rw [Units.val_mul, mul_apply_eq_comp, hw, hu]
       · intro u _ hu
         change (((u⁻¹ : (Module.End K (Fin N → K))ˣ) : Module.End K (Fin N → K))) v = v
         have h1 : ((u⁻¹ : (Module.End K (Fin N → K))ˣ) : Module.End K (Fin N → K)) v =

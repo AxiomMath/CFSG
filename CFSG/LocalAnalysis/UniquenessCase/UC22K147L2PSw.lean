@@ -103,7 +103,7 @@ theorem IsPair.le_finrank_inf_range (hP : IsPair L L₂) {F : Type} [Field F] [F
     refine le_inf (Submodule.map_subtype_le M _) ?_
     rintro _ ⟨_, ⟨m, rfl⟩, rfl⟩
     refine ⟨(m : V), ?_⟩
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, Submodule.subtype_apply,
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, Submodule.subtype_apply,
       LinearEquiv.coe_coe, hσ]
     rfl
   have hfr : Module.finrank (ZMod 2) (LinearMap.range ((σ t' : Module.End (ZMod 2) ↥M) - 1)) ≤
@@ -132,8 +132,8 @@ theorem IsPair.le_finrank_inf_range (hP : IsPair L L₂) {F : Type} [Field F] [F
       intro h hh
       refine sup_induction_of_mul
         (C := fun h : G => ∀ v ∈ U.map M.subtype, ρ h v ∈ U.map M.subtype) ?_ ?_
-        (fun v hv => by rw [map_one, Module.End.one_apply]; exact hv)
-        (fun x y hx hy v hv => by rw [map_mul, Module.End.mul_apply]; exact hx _ (hy v hv)) hh
+        (fun v hv => by rw [map_one, one_apply_eq_self]; exact hv)
+        (fun x y hx hy v hv => by rw [map_mul, mul_apply_eq_comp]; exact hx _ (hy v hv)) hh
       · rintro l hl _ ⟨u, hu, rfl⟩
         exact ⟨σ ⟨l, hLX hl⟩ u, hU ⟨l, hLX hl⟩ (mem_sup_left (mem_subgroupOf.mpr hl)) u hu,
           hσ _ u⟩

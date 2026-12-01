@@ -58,8 +58,9 @@ theorem e6_26_ofC {T V M H S : Subgroup G} {j : ℕ} (hT : IsPGroup 2 T) (hV1 : 
     exact (Subgroup.relIndex_le_of_le_right hVD (E3.relIndex_ne_zero' _ _)).trans hrelD
   have hm : E3.mQuot V (V ⊓ D₁) ≤ j := by
     unfold E3.mQuot
-    calc padicValNat 2 ((V ⊓ D₁).relIndex V) ≤ Nat.log 2 ((V ⊓ D₁).relIndex V) :=
-          padicValNat_le_nat_log _
+    rw [Nat.padicValNat_def]
+    calc multiplicity 2 ((V ⊓ D₁).relIndex V) ≤ Nat.log 2 ((V ⊓ D₁).relIndex V) :=
+          multiplicity_le_nat_log _
       _ ≤ Nat.log 2 (2 ^ j) := Nat.log_mono_right hrelV
       _ = j := Nat.log_pow (by norm_num) j
   have hCN : Subgroup.centralizer ((V ⊓ D₁ : Subgroup G) : Set G) ≤

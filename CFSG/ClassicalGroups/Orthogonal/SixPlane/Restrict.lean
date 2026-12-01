@@ -496,7 +496,7 @@ private theorem reflect_conj_mem_map_comap {S : Finset (Fin n)}
       (reflect (Q n) v₀ * ((R x : ↥(supp n S)) : V n ≃ₗ[ZMod 2] V n) *
         reflect (Q n) v₀) w = w := by
     intro w hw
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hfixV w hw, hfixR w hw, hfixV w hw]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hfixV w hw, hfixR w hw, hfixV w hw]
   have hEq : ((R ⟨r * (x : ↥(planeSpan n S) ≃ₗ[ZMod 2] ↥(planeSpan n S)) * r, hzΩ⟩ :
         ↥(supp n S)) : V n ≃ₗ[ZMod 2] V n) =
       reflect (Q n) v₀ * ((R x : ↥(supp n S)) : V n ≃ₗ[ZMod 2] V n) *
@@ -506,7 +506,7 @@ private theorem reflect_conj_mem_map_comap {S : Finset (Fin n)}
       exact (mem_supp.mp (R ⟨_, hzΩ⟩).2).2 w hw
     · intro v hv
       rw [hR ⟨r * (x : ↥(planeSpan n S) ≃ₗ[ZMod 2] ↥(planeSpan n S)) * r, hzΩ⟩ ⟨v, hv⟩]
-      simp only [LinearEquiv.mul_apply]
+      simp only [mul_apply_eq_comp]
       rw [reflect_restrict_apply hv₀S hv₀ ⟨v, hv⟩]
       rw [hR x (reflect ((Q n).restrict (planeSpan n S)) ⟨v₀, hv₀S⟩ ⟨v, hv⟩)]
       rw [reflect_restrict_apply hv₀S hv₀

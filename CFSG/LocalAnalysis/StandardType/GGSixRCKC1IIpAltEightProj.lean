@@ -42,7 +42,7 @@ theorem rckIIp_eq_four_one_of_alt_eight_equiv_statedProjSL {K : Type} [Field K] 
       have : Subsingleton (GL (Fin 0) K) :=
         ⟨fun a b => Units.ext (Matrix.ext fun i => Fin.elim0 i)⟩
       have : Subsingleton (CFSG.Open.StatedProj (CFSG.Open.StatedSL 0 K)) :=
-        inferInstance
+        Quotient.instSubsingletonQuotient _
       have hProj1 : Nat.card (CFSG.Open.StatedProj (CFSG.Open.StatedSL 0 K)) = 1 :=
         Nat.card_eq_one_iff_unique.mpr ⟨inferInstance, ⟨1⟩⟩
       omega
@@ -63,7 +63,7 @@ theorem rckIIp_eq_four_one_of_alt_eight_equiv_statedProjSL {K : Type} [Field K] 
           rwa [Matrix.det_fin_one] at h
         simpa using ha.trans hb.symm
       have : Subsingleton (CFSG.Open.StatedProj (CFSG.Open.StatedSL 1 K)) :=
-        inferInstance
+        Quotient.instSubsingletonQuotient _
       have hProj1 : Nat.card (CFSG.Open.StatedProj (CFSG.Open.StatedSL 1 K)) = 1 :=
         Nat.card_eq_one_iff_unique.mpr ⟨inferInstance, ⟨1⟩⟩
       omega
@@ -71,9 +71,9 @@ theorem rckIIp_eq_four_one_of_alt_eight_equiv_statedProjSL {K : Type} [Field K] 
     have hpad := CFSG.RankThree.GF2n.Stroth80.padicValNat_two_card_statedProj (K := K)
       (a := m) (f := q) hm hq hK
     have hval : padicValNat 2 20160 = 6 := by
-      rw [show 20160 = 2 ^ 6 * 315 by norm_num,
-        padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-        padicValNat.eq_zero_of_not_dvd (by norm_num), add_zero]
+      rw [Nat.padicValNat_def, show 20160 = 2 ^ 6 * 315 by norm_num,
+        Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+        multiplicity_eq_zero_of_not_dvd (by norm_num), add_zero]
     have hMul : q * (m * (m - 1) / 2) = 6 := hpad.symm.trans (by rw [hcardProj, hval])
     have hmle : m ≤ 4 := by
       have hle : m * (m - 1) / 2 ≤ 6 := by
@@ -155,21 +155,22 @@ theorem rckIIp_false_of_alt_eight_equiv_statedProjSU {K : Type} [Field K] [Finit
         exact CFSG.RankThree.GF2n.Stroth80.two_pow_sub_one_odd (by omega))
       (fun c _ => by rw [← Nat.card_units]; exact pow_card_eq_one')
   have hvalSU : padicValNat 2 (Nat.card (CFSG.Open.StatedSU m (2 ^ q) K)) = 6 := by
-    have h20160 : padicValNat 2 20160 = 6 := by
+    rw [Nat.padicValNat_def]
+    have h20160 : multiplicity 2 20160 = 6 := by
       rw [show 20160 = 2 ^ 6 * 315 by norm_num,
-        padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-        padicValNat.eq_zero_of_not_dvd (by norm_num), add_zero]
+        Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+        multiplicity_eq_zero_of_not_dvd (by norm_num), add_zero]
     have hNpos : Nat.card N ≠ 0 := Nat.card_pos.ne'
-    rw [hcardSU, hcardProj, padicValNat.mul (by norm_num) hNpos, h20160,
-      padicValNat.eq_zero_of_not_dvd h2N, add_zero]
+    rw [hcardSU, hcardProj, Nat.multiplicity_mul (by norm_num) hNpos, h20160,
+      multiplicity_eq_zero_of_not_dvd h2N, add_zero]
   have hm0 : m ≠ 0 := by
     rintro rfl
     have : Subsingleton (GL (Fin 0) K) :=
       ⟨fun a b => Units.ext (Matrix.ext fun i => Fin.elim0 i)⟩
     have hSU1 : Nat.card (CFSG.Open.StatedSU 0 (2 ^ q) K) = 1 :=
       Nat.card_eq_one_iff_unique.mpr ⟨inferInstance, ⟨1⟩⟩
-    rw [hSU1] at hvalSU
-    norm_num at hvalSU
+    rw [hSU1, Nat.padicValNat_def, multiplicity_one_right] at hvalSU
+    omega
   have hm : 1 ≤ m := by omega
   have hpad := CFSG.LieType.SemisimpleCentralizers.HeldLang.padicValNat_card_statedSU
     (K := K) (a := q) (d := m) hq hm hK

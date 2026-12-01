@@ -70,7 +70,8 @@ private theorem perfect_no_normal_indexTwo
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let : IsCyclic (G ⧸ N) := isCyclic_of_prime_card hcard
   let : IsMulCommutative (G ⧸ N) := inferInstance
-  have hsub : Subsingleton (G ⧸ N) := inferInstance
+  have hsub : Subsingleton (G ⧸ N) :=
+    Group.IsPerfect.subsingleton_of_isMulCommutative
   have hone : Nat.card (G ⧸ N) = 1 := by
     let : Subsingleton (G ⧸ N) := hsub
     exact Nat.card_unique

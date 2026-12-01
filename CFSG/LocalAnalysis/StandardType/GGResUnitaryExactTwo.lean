@@ -53,7 +53,7 @@ private abbrev suPermSubgroup {p m : ℕ} [Fact p.Prime] {V : Type} [AddCommGrou
   mul_mem' := by
     rintro a c ⟨σ, hσ⟩ ⟨τ, hτ⟩
     refine ⟨σ * τ, fun i => ?_⟩
-    rw [LinearEquiv.mul_apply, hτ i, hσ (τ i)]
+    rw [mul_apply_eq_comp, hτ i, hσ (τ i)]
     rfl
   inv_mem' := by
     rintro a ⟨σ, hσ⟩
@@ -1135,7 +1135,7 @@ theorem su_exact2_left_row_ggRowTwoNode_six
     intro c
     have hx : c ∈ Subgroup.closure
         (Set.range (CoxeterMatrix.A 5).toCoxeterSystem.simple) := by
-      rw [(CoxeterMatrix.A 5).toCoxeterSystem.subgroup_closure_range_simple]
+      rw [(CoxeterMatrix.A 5).toCoxeterSystem.subgroupClosure_range_simple]
       trivial
     induction hx using Subgroup.closure_induction with
     | mem y hy =>
@@ -1741,7 +1741,7 @@ theorem su_exact2_right_row_ggRowTwoNode_six
     intro c
     have hx : c ∈ Subgroup.closure
         (Set.range (CoxeterMatrix.A 5).toCoxeterSystem.simple) := by
-      rw [(CoxeterMatrix.A 5).toCoxeterSystem.subgroup_closure_range_simple]
+      rw [(CoxeterMatrix.A 5).toCoxeterSystem.subgroupClosure_range_simple]
       trivial
     induction hx using Subgroup.closure_induction with
     | mem y hy =>

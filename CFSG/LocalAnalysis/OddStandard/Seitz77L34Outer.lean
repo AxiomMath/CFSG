@@ -104,32 +104,32 @@ theorem exists_perfect_involution {H K : Type*} [Group H] [Finite H] [Group K] [
     (heven : 2 ∣ Nat.card K) :
     ∃ D : Subgroup H, ⁅D, D⁆ = D ∧ ∃ c ∈ D, c * c = 1 ∧ c ≠ 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨m, n, hmn, hmn'⟩ := Finite.exists_ne_map_eq_of_infinite (derivedSeries H)
-  have hstab : ∃ m, derivedSeries H (m + 1) = derivedSeries H m := by
+  obtain ⟨m, n, hmn, hmn'⟩ := Finite.exists_ne_map_eq_of_infinite (Subgroup.derivedSeries H)
+  have hstab : ∃ m, Subgroup.derivedSeries H (m + 1) = Subgroup.derivedSeries H m := by
     rcases lt_or_gt_of_ne hmn with h | h
-    · refine ⟨m, le_antisymm (derivedSeries_antitone H (Nat.le_succ m)) ?_⟩
+    · refine ⟨m, le_antisymm (Subgroup.derivedSeries_antitone H (Nat.le_succ m)) ?_⟩
       rw [hmn']
-      exact derivedSeries_antitone H (by omega)
-    · refine ⟨n, le_antisymm (derivedSeries_antitone H (Nat.le_succ n)) ?_⟩
+      exact Subgroup.derivedSeries_antitone H (by omega)
+    · refine ⟨n, le_antisymm (Subgroup.derivedSeries_antitone H (Nat.le_succ n)) ?_⟩
       rw [← hmn']
-      exact derivedSeries_antitone H (by omega)
+      exact Subgroup.derivedSeries_antitone H (by omega)
   obtain ⟨m, hm⟩ := hstab
-  refine ⟨derivedSeries H m, by rw [← derivedSeries_succ, hm], ?_⟩
-  have hK : ∀ k, derivedSeries K k = ⊤ := by
+  refine ⟨Subgroup.derivedSeries H m, by rw [← Subgroup.derivedSeries_succ, hm], ?_⟩
+  have hK : ∀ k, Subgroup.derivedSeries K k = ⊤ := by
     intro k
     cases k with
-    | zero => exact derivedSeries_zero K
+    | zero => exact Subgroup.derivedSeries_zero K
     | succ k => rw [IsSimpleGroup.derivedSeries_succ, commutator_eq_top_of_simple hnab]
-  have hsurj : Function.Surjective ((π.comp (derivedSeries H m).subtype)) := by
+  have hsurj : Function.Surjective ((π.comp (Subgroup.derivedSeries H m).subtype)) := by
     intro b
-    have hb : b ∈ (derivedSeries H m).map π := by
-      rw [map_derivedSeries_eq hπ m, hK m]
+    have hb : b ∈ (Subgroup.derivedSeries H m).map π := by
+      rw [Subgroup.map_derivedSeries_eq hπ m, hK m]
       exact Subgroup.mem_top b
     obtain ⟨d, hd, hdb⟩ := hb
     exact ⟨⟨d, hd⟩, hdb⟩
-  have hdvd : 2 ∣ Nat.card (derivedSeries H m) :=
+  have hdvd : 2 ∣ Nat.card (Subgroup.derivedSeries H m) :=
     heven.trans (Subgroup.card_dvd_of_surjective hsurj)
-  obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card' (G := derivedSeries H m) 2 hdvd
+  obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.derivedSeries H m) 2 hdvd
   refine ⟨c, c.2, ?_, ?_⟩
   · have h2 : c ^ 2 = 1 := by rw [← hc]; exact pow_orderOf_eq_one c
     have : (c : H) ^ 2 = 1 := congrArg Subtype.val h2

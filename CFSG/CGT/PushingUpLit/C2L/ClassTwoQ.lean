@@ -72,7 +72,7 @@ theorem conj_Ec_inf_ZT {g : G} (hg : g ∉ M) :
   have hginv : g⁻¹ ∈ M := hc.mem_M_of_map_conj_le (k := g⁻¹) fun w hw => by
     rw [T2K.mem_map_conj_iff, inv_inv] at hw
     apply hcent
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have e1 : w * (g⁻¹ * y * g) = g⁻¹ * ((g * w * g⁻¹) * y) * g := by group
     have e2 : (g⁻¹ * y * g) * w = g⁻¹ * (y * (g * w * g⁻¹)) * g := by group
     rw [e1, e2, (mem_ZT.1 hyZ).2 _ hw]

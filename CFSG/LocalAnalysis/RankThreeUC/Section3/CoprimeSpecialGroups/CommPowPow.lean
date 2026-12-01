@@ -215,9 +215,9 @@ theorem fixed_mem_commutator [Finite X] {p : ℕ} (S B : Subgroup X) (hS : IsPGr
     (c : S) (hc : ∀ b ∈ B, b * c * b⁻¹ = c) : c ∈ commutator S := by
   classical
   have : Fintype B := Fintype.ofFinite B
-  let g : B → (S →* Abelianization S) := fun b => (Abelianization.of).comp (cj S b.1 (hBS b.2))
-  let φ : S →* Abelianization S := ∏ b : B, g b
-  have hφ : ∀ s, φ s = ∏ b : B, Abelianization.of (cj S b.1 (hBS b.2) s) := by
+  let g : B → (S →* Group.Abelianization S) := fun b => (Group.Abelianization.of).comp (cj S b.1 (hBS b.2))
+  let φ : S →* Group.Abelianization S := ∏ b : B, g b
+  have hφ : ∀ s, φ s = ∏ b : B, Group.Abelianization.of (cj S b.1 (hBS b.2) s) := by
     intro s; simp [φ, g]
   have h1 : ∀ b' : B, ∀ s, φ (cj S b'.1 (hBS b'.2) s) = φ s := by
     intro b' s
@@ -239,23 +239,23 @@ theorem fixed_mem_commutator [Finite X] {p : ℕ} (S B : Subgroup X) (hS : IsPGr
     obtain ⟨x, hx, hxc⟩ := hcS
     have : x = c := Subtype.ext hxc
     exact this ▸ hx
-  have h4 : φ c = Abelianization.of c ^ Nat.card B := by
+  have h4 : φ c = Group.Abelianization.of c ^ Nat.card B := by
     rw [hφ]
-    have : ∀ b : B, Abelianization.of (cj S b.1 (hBS b.2) c) = Abelianization.of c := by
+    have : ∀ b : B, Group.Abelianization.of (cj S b.1 (hBS b.2) c) = Group.Abelianization.of c := by
       intro b
       congr 1
       exact Subtype.ext (hc b.1 b.2)
     simp only [this, Finset.prod_const, Finset.card_univ, Nat.card_eq_fintype_card]
-  have h5 : Abelianization.of c ^ Nat.card B = 1 := h4 ▸ hcK
+  have h5 : Group.Abelianization.of c ^ Nat.card B = 1 := h4 ▸ hcK
   obtain ⟨k, hk⟩ := hS c
-  have hd1 : orderOf (Abelianization.of c) ∣ Nat.card B := orderOf_dvd_of_pow_eq_one h5
-  have hd2 : orderOf (Abelianization.of c) ∣ p ^ k := by
-    have := orderOf_map_dvd (Abelianization.of : S →* Abelianization S) c
+  have hd1 : orderOf (Group.Abelianization.of c) ∣ Nat.card B := orderOf_dvd_of_pow_eq_one h5
+  have hd2 : orderOf (Group.Abelianization.of c) ∣ p ^ k := by
+    have := orderOf_map_dvd (Group.Abelianization.of : S →* Group.Abelianization S) c
     exact this.trans (orderOf_dvd_of_pow_eq_one hk)
-  have hd : orderOf (Abelianization.of c) = 1 :=
+  have hd : orderOf (Group.Abelianization.of c) = 1 :=
     Nat.eq_one_of_dvd_coprimes (hB.pow_left k) hd2 hd1
   rw [orderOf_eq_one_iff] at hd
-  rw [← Abelianization.ker_of]
+  rw [← Group.Abelianization.ker_of]
   exact hd
 
 end XLevel
@@ -329,15 +329,15 @@ theorem exists_characteristic_abelian_not_centralized_or_special_center_eq_centr
       apply le_antisymm
       · rw [heq]; exact commutator_le_frattini hS
       · have h2 := frattini_le_comap_frattini_of_surjective
-          (φ := (Abelianization.of : S →* Abelianization S)) (fun x => QuotientGroup.induction_on x (fun a => ⟨a, rfl⟩))
-        have h3 : frattini (Abelianization S) = ⊥ := by
+          (φ := (Group.Abelianization.of : S →* Group.Abelianization S)) (Group.Abelianization.surjective_of S)
+        have h3 : frattini (Group.Abelianization S) = ⊥ := by
           apply frattini_elem_abelian (p := p)
           intro x
           refine QuotientGroup.induction_on x (fun y => ?_)
-          show Abelianization.of y ^ p = 1
-          rw [← map_pow, ← MonoidHom.mem_ker, Abelianization.ker_of, ← heq]
+          show Group.Abelianization.of y ^ p = 1
+          rw [← map_pow, ← MonoidHom.mem_ker, Group.Abelianization.ker_of, ← heq]
           exact hpow y
-        rw [h3, MonoidHom.comap_bot, Abelianization.ker_of, ← heq] at h2
+        rw [h3, MonoidHom.comap_bot, Group.Abelianization.ker_of, ← heq] at h2
         exact h2
     rw [hfr]
   · ext x

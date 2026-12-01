@@ -89,7 +89,7 @@ theorem two_le_finrank (F : Frame Q p A r) (i : Fin r) : 2 ≤ finrank K (F.U i)
   obtain ⟨u, hu, hu0⟩ := (Submodule.ne_bot_iff _).mp (F.ne_bot i)
   apply hu0
   refine F.nondeg i u hu fun v hv => ?_
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (⟨u, hu⟩ : F.U i)
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨u, hu⟩ : F.U i)
     (fun h0 => hu0 (congrArg Subtype.val h0))).mp h1 ⟨v, hv⟩
   have hv' : v = c • u := by
     have := congrArg Subtype.val hc

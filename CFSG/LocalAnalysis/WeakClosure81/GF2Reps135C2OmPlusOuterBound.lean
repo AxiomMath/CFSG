@@ -46,7 +46,7 @@ private theorem w135c2_omfPBound_form_b_eq_ite [Fact p.Prime] [CharP k p]
     f (ρ ((D.nW (b i))⁻¹ * D.nW (b j)) y) = if j = i then 1 else 0 := by
   by_cases hji : j = i
   · subst hji
-    rw [inv_mul_cancel, map_one, Module.End.one_apply, hfy]
+    rw [inv_mul_cancel, map_one, one_apply_eq_self, hfy]
     simp
   · rw [ite_eq_right hji]
     obtain ⟨h, hh, e⟩ :=
@@ -77,7 +77,7 @@ private theorem w135c2_omfPBound_linearIndependent_sub_one_of_map [Fact p.Prime]
     have hz : ρ ((D.nW (b i))⁻¹) ((T - 1) (ρ (D.nW (b j)) y))
         = a j • ρ ((D.nW (b i))⁻¹ * D.nW (c j)) y
           - ρ ((D.nW (b i))⁻¹ * D.nW (b j)) y := by
-      simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, map_smul, hT j, act_mul]
+      simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, map_smul, hT j, act_mul]
     rw [hz, map_sub, map_smul,
       w135c2_omfPBound_form_c_eq_zero (D := D) ht hf hfy b c hmove i j,
       w135c2_omfPBound_form_b_eq_ite (D := D) ht hf hfy b hsep i j,
@@ -241,7 +241,7 @@ theorem toStdD_comp_omGraphSwap {n : ℕ} (hn : 2 ≤ n) (γ : Fin n → ℤ) :
   rcases eq_or_lt_of_le hn with rfl | hn3
   · funext a
     fin_cases a <;> simp [toStdD, omGraphSwap, Function.update]
-    all_goals ring
+    ring
   · funext a
     simp only [omGraphSwap]
     by_cases hq : a = ⟨n - 1, by omega⟩

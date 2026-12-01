@@ -12,16 +12,17 @@ open CFSG.Sporadic.Ly CFSG.Blueprint
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.ComponentClassification.SymmetricLocal
   (perfect_central_two_cover_alternating_outer_fixed_odd_core)
+open Certificates.certificate3085 (lySeed)
 
 theorem fixes_centralizer_cases {T : Type*} [Group T] (hT : Nonempty (T ≃* NativeSporadic.Ly))
     {a : T} (ha : orderOf a = 2) {γ : MulAut T}
     (hγ : ∀ c ∈ Subgroup.centralizer ({a} : Set T), γ c = c) :
     γ = 1 ∨ γ = MulAut.conj a := by
   obtain ⟨e₀⟩ := hT
-  have e : T ≃* J := e₀.trans lyEquivJ
+  have e : T ≃* J lySeed := e₀.trans (lyEquivJ lySeed)
   have hτ : orderOf (e a) = 2 := by rw [MulEquiv.orderOf_eq, ha]
   obtain ⟨x, hx⟩ := involution_centralizer_fusion_generator.2 (e a) hτ
-  obtain ⟨θ, hθa⟩ : ∃ θ : T ≃* J, θ a = lyz := by
+  obtain ⟨θ, hθa⟩ : ∃ θ : T ≃* J lySeed, θ a = lyz lySeed := by
     refine ⟨{ toFun := fun t => x⁻¹ * e t * x
               invFun := fun y => e.symm (x * y * x⁻¹)
               left_inv := fun t => by
@@ -35,10 +36,10 @@ theorem fixes_centralizer_cases {T : Type*} [Group T] (hT : Nonempty (T ≃* Nat
                 show x⁻¹ * e (s * t) * x = x⁻¹ * e s * x * (x⁻¹ * e t * x)
                 rw [map_mul]
                 group }, ?_⟩
-    show x⁻¹ * e a * x = lyz
+    show x⁻¹ * e a * x = lyz lySeed
     rw [← hx]
     group
-  have hγ' : ∀ c ∈ lyC, (θ.symm.trans (γ.trans θ) : MulAut J) c = c := by
+  have hγ' : ∀ c ∈ lyC lySeed, (θ.symm.trans (γ.trans θ) : MulAut (J lySeed)) c = c := by
     intro c hc
     rw [lyC_eq_centralizer, Subgroup.mem_centralizer_singleton_iff] at hc
     have hmem : θ.symm c ∈ Subgroup.centralizer ({a} : Set T) := by
@@ -60,8 +61,8 @@ theorem fixes_centralizer_cases {T : Type*} [Group T] (hT : Nonempty (T ≃* Nat
     apply MulEquiv.ext
     intro t
     have h1 := DFunLike.congr_fun h (θ t)
-    have h2 : θ (γ t) = lyz * θ t * lyz⁻¹ := by
-      have : θ (γ (θ.symm (θ t))) = lyz * θ t * lyz⁻¹ := h1
+    have h2 : θ (γ t) = lyz lySeed * θ t * (lyz lySeed)⁻¹ := by
+      have : θ (γ (θ.symm (θ t))) = lyz lySeed * θ t * (lyz lySeed)⁻¹ := h1
       rwa [MulEquiv.symm_apply_apply] at this
     rw [MulAut.conj_apply]
     apply θ.injective

@@ -204,7 +204,7 @@ private theorem card_le_mul_card_inf_centralizer {Y : Subgroup G} {z x : G}
   have hker : φ.ker = (Subgroup.centralizer ({x} : Set G)).subgroupOf Y := by
     ext g
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff,
-      ← commutatorElement_eq_one_iff_mul_comm]
+      ← commutatorElement_eq_one_iff_commute]
     exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
   have h1 := Subgroup.card_ker_mul_card_range φ
   have h2 : Nat.card φ.range ≤ Nat.card (Subgroup.zpowers z) := Subgroup.card_le_card_group _

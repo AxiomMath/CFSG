@@ -82,6 +82,7 @@ theorem ggPhiTwoGlue_frameW_single
     rootReflection_smul (e7Frame_isRoot 2), rootReflection_smul (e7Frame_isRoot 3),
     rootReflection_smul (e7Frame_isRoot 4), rootReflection_smul (e7Frame_isRoot 5),
     rootReflection_smul (e7Frame_isRoot 6)]
+  simp only [one_smul]
   revert k
   decide +kernel
 

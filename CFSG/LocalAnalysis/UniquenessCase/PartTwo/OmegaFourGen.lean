@@ -276,7 +276,8 @@ theorem five_le_rMV (D : Data G) (h61 : UC6.R6_1 D) (hext : DataExt D) {V : Subg
     have h0 : mSub (⊥ : Subgroup G) = 0 := rk_bot
     rw [h0] at h1
     have h2 : padicValNat 2 ((4 : ℕ) ^ 4) = 8 := by
-      rw [show (4 : ℕ) = 2 ^ 2 by norm_num, ← pow_mul, padicValNat.prime_pow]
+      rw [show (4 : ℕ) = 2 ^ 2 by norm_num, ← pow_mul, Nat.padicValNat_def,
+        Nat.multiplicity_prime_pow]
       norm_num
     omega
   exact le_rMV_of_forall_rk_imgTil_le D h.hyp125 (b := 3) (c := 5) (by omega) hb
@@ -514,7 +515,7 @@ theorem le_rStarMV_of_forall_rk_imgTil_le_bot (M : Subgroup G) {V : Subgroup G}
   have hmU : mSub U = rk ↥(imgTil ⊥ V hV U) := by
     have h1 := s15_Infra_mSub_eq_rk_imgTil_add ⊥ V U hV hUV
     rw [hinf] at h1
-    simpa [mSub, rk] using h1
+    simpa [mSub, rk, Nat.padicValNat_def] using h1
   have hq := mSub_eq_mQuot_add V U hV hUV
   have hbU := hb U hUV hUN
   exact_mod_cast (by omega : c ≤ E3.mQuot V U)
@@ -534,7 +535,8 @@ theorem OmegaFourSetting.four_le_rStarMV (D : Data G) (h61 : UC6.R6_1 D) (hext :
     have h0 : mSub (⊥ : Subgroup G) = 0 := rk_bot
     rw [h0] at h1
     have h2 : padicValNat 2 ((4 : ℕ) ^ 4) = 8 := by
-      rw [show (4 : ℕ) = 2 ^ 2 by norm_num, ← pow_mul, padicValNat.prime_pow]
+      rw [show (4 : ℕ) = 2 ^ 2 by norm_num, ← pow_mul, Nat.padicValNat_def,
+        Nat.multiplicity_prime_pow]
       norm_num
     omega
   refine le_rStarMV_of_forall_rk_imgTil_le_bot D.M hV (b := 4) (c := 4) (by omega) ?_
@@ -638,7 +640,7 @@ theorem OmegaFourSetting.r38_mQuot_UOf_eq_bot (D : Data G)
   have hSK2 : Nat.card S.K = 2 ^ 2 := by rw [h.card_K]; norm_num
   have hmQuot : E3.mQuot V (UOf D.M V g) = 2 * k := by
     rw [mQuot_UOf_eq_rkIdx h64' hgen, rkIdx, hidx_eq, hSK2, ← pow_mul,
-      padicValNat.prime_pow]
+      Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hmk_le_n : 2 * k ≤ n := by
     have h1 := mQuot_UOf_le hO
     rwa [hmQuot] at h1

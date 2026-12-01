@@ -82,7 +82,7 @@ private theorem grng_finrank_le_two {K : Type} [Field K] [Finite K] [CharP K 2]
     have hquad0 :=
       CFSG.StandardType.TwoThree.sum_apply_eq_zero (K := K) (V := V) hpow hUinv hfix hvU
     have hquad : (v + glin y v) + glin y (glin y v) = 0 := by
-      simpa only [LinearMap.add_apply, Module.End.one_apply, Module.End.mul_apply, sq]
+      simpa only [LinearMap.add_apply, one_apply_eq_self, mul_apply_eq_comp, sq]
         using hquad0
     have hnegV : ∀ x : V, -x = x := by
       intro x
@@ -172,7 +172,7 @@ private theorem grng_finrank_le_two {K : Type} [Field K] [Finite K] [CharP K 2]
       | zero => intro z hz; simpa using hz
       | succ k ih =>
           intro z hz
-          rw [pow_succ, Module.End.mul_apply]
+          rw [pow_succ, mul_apply_eq_comp]
           exact ih (glin y z) (hL_y_inv z hz)
     have hLinv : ∀ a ∈ A, ∀ z ∈ L, glin a z ∈ L := by
       intro a ha z hz
@@ -224,7 +224,7 @@ private theorem grng_finrank_le_two {K : Type} [Field K] [Finite K] [CharP K 2]
     · have hfixw : glin y w = w := by
         rw [hwdef]
         have h := hkrv
-        simpa [pow_two, Module.End.mul_apply] using h
+        simpa [pow_two, mul_apply_eq_comp] using h
       exact hwne (hfix w hwU hfixw)
   exact Nat.le_of_lt_succ (Nat.lt_of_not_ge hnot3)
 

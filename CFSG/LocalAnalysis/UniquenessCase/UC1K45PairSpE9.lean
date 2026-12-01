@@ -41,7 +41,7 @@ theorem mul_comm_of_perp (h : PairHyp B a b)
   have h2 : b (a x) = b x + (a x - x) := by
     have e : a x = x + (a x - x) := by abel
     conv_lhs => rw [e, map_add, hbP _ (sub_mem_commSp a x)]
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, h1, h2]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, h1, h2]
   abel
 
 theorem not_mem_zpowers_of_perp (h : PairHyp B a b)

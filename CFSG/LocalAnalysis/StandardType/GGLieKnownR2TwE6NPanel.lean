@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2TwE6NSyl
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2TwE6NCham
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2TwE6NOpp
 public import CFSG.LocalAnalysis.StandardType.GGRootNormInner
+import TauCeti.GroupTheory.Coxeter.Length
 
 public section
 
@@ -117,7 +118,7 @@ private theorem teNP_N3_not_mem_borel
     exact h
   have hw := (nrep_mem_borel_iff (hct := twE6_hct θ hθ)
     (hext := twistedDatum_steinbergExtras θ hθ)).1 h'
-  exact (CoxeterSystem.simple_ne_one _ (nf 2)) hw
+  exact (coxeterMatrix (twistedDatum k θ).isFiniteType).toCoxeterSystem.simple_ne_one (nf 2) hw
 
 private theorem teNP_Nv_conj_n3
     {k : Type} [Field k] (θ : k →+* k) (hθ : ∀ c, θ (θ c) = c) :

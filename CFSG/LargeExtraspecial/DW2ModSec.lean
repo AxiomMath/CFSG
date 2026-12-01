@@ -85,7 +85,7 @@ theorem secHom_eq_one_iff (hA : IsInv Y A) (hB : IsInv Y B) {y : Y} :
   · intro h b hb
     have h1 := congrArg (fun t : LinearMap.GeneralLinearGroup (ZMod 2) (Sec A B) =>
       (t : Module.End (ZMod 2) (Sec A B)) (secMk A B ⟨b, hb⟩)) h
-    simp only [secHom_apply_mk, Units.val_one, Module.End.one_apply] at h1
+    simp only [secHom_apply_mk, Units.val_one, one_apply_eq_self] at h1
     exact secMk_eq_iff.mp h1
   · intro h
     refine Units.ext (Submodule.linearMap_qext _ (LinearMap.ext fun b => ?_))

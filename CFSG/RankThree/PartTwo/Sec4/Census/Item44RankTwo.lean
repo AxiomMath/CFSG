@@ -191,7 +191,6 @@ theorem partTwoRankTwo : PartTwoRankTwo := by
       obtain ⟨hp3, hne⟩ := hSp p hp hpS
       obtain ⟨D, hD'⟩ := exists_criticalAt (by omega) hne
       have heven := hD p hp hp3 D hD'
-      rw [Nat.not_odd_iff_even] at heven
       obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.centralizer (D : Set G)) 2
         (even_iff_two_dvd.mp heven)
       have ht' : orderOf (t : G) = 2 := by rwa [Subgroup.orderOf_coe]

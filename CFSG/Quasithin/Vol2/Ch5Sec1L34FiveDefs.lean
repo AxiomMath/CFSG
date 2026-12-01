@@ -84,10 +84,10 @@ theorem card_eq_of_isSylowTwoOf_top {W : Type*} [Group W] [Finite W] {S : Subgro
   rw [hj, hW] at h1
   have hm0 : m ≠ 0 := fun h => by simp [h] at hm
   have hi0 : S.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  have h2 := congrArg (padicValNat 2) h1
-  rw [padicValNat.mul (by positivity) hi0, padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd hSi, padicValNat.mul (by positivity) hm0,
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hm] at h2
+  have h2 := congrArg (multiplicity 2) h1
+  rw [Nat.multiplicity_mul (by positivity) hi0, Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd hSi, Nat.multiplicity_mul (by positivity) hm0,
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hm] at h2
   simp only [add_zero] at h2
   rw [hj, h2]
 

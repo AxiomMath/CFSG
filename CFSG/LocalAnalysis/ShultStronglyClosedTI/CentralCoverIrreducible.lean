@@ -25,7 +25,7 @@ theorem centralCoverMixedRadical_mem {G H : Type*} [Group G] [Group H]
     (f : G →* H) (hf : Function.Surjective f) (hk : f.ker ≤ commutator G)
     (hc : f.ker ≤ Subgroup.center G) (hq : commutator H ≤ Subgroup.center H)
     (w : commutator H) : w ∈ centralCoverMixedRadical f hf hk hc hq ↔
-      ∀ v : Abelianization H, centralCoverMixedPairing f hf hk hc hq w v = 1 := by
+      ∀ v : Group.Abelianization H, centralCoverMixedPairing f hf hk hc hq w v = 1 := by
   change (centralCoverMixedPairing f hf hk hc hq w = 1) ↔ _
   exact ⟨fun h v => congrArg (fun k => k v) h, fun h => MonoidHom.ext h⟩
 
@@ -179,14 +179,14 @@ theorem central_two_cover_irreducible_derived_Sylow_centralizer {E J : Type*}
     (hc : η.ker ≤ Subgroup.center E) (hp : IsPGroup 2 η.ker) (hne : η.ker ≠ ⊥)
     (Q : Sylow 2 J) (hq : commutator (Q : Subgroup J) ≤ Subgroup.center (Q : Subgroup J))
     [IsElementaryAbelian 2 (commutator (Q : Subgroup J))]
-    [IsElementaryAbelian 2 (Abelianization (Q : Subgroup J))]
+    [IsElementaryAbelian 2 (Group.Abelianization (Q : Subgroup J))]
     (_hW : commutator (Q : Subgroup J) ≠ ⊥)
     (hcent : Subgroup.centralizer (Q : Set J) =
       (commutator (Q : Subgroup J)).map (Q : Subgroup J).subtype)
     (T : Subgroup J) (hT : T ≤ Subgroup.normalizer (Q : Set J)) (hodd : Odd (Nat.card T))
     (hirr : CoverDerivedIrreducible (Q : Subgroup J) T hT)
-    (habelian : ∀ b : Additive (Abelianization (Q : Subgroup J)) →+
-      Additive (Abelianization (Q : Subgroup J)) →+ ZMod 2,
+    (habelian : ∀ b : Additive (Group.Abelianization (Q : Subgroup J)) →+
+      Additive (Group.Abelianization (Q : Subgroup J)) →+ ZMod 2,
       CoverAbelianInvariant (Q : Subgroup J) T hT b → b = 0) :
     (∀ P : Sylow 2 E, Subgroup.centralizer (P : Set E) = η.ker) ∧
       η.ker = Subgroup.center E := by

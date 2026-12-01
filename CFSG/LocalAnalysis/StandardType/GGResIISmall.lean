@@ -88,7 +88,7 @@ theorem ggResII_pair_of_comm (hp2 : p ≠ 2) {s t : V ≃ₗ[ZMod p] V} {hs ht :
   have key : ∀ w, (αs w * αt hs) • ht = (αt w * αs ht) • hs := by
     intro w
     have h := congrArg (fun f : V ≃ₗ[ZMod p] V => f w) hc
-    simp only [LinearEquiv.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     rw [hsw, htw, htw, hsw, map_sub, map_sub, map_smul, map_smul] at h
     simp only [smul_eq_mul] at h
     linear_combination (norm := module) h
@@ -312,7 +312,7 @@ theorem ggResCaseIISmallInput_of_lin (hFix : GGTBFixInput) (hWA : GGTBFixNbrXInp
       exact hα2 (some j)
     have htl : ∀ w, ggLin (p := p) ι (ψ₀ * φ (some j) * ψ₀⁻¹) w = w - αt w • ht := by
       intro w
-      rw [map_mul, map_mul, map_inv, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hφ, map_sub,
+      rw [map_mul, map_mul, map_inv, mul_apply_eq_comp, mul_apply_eq_comp, hφ, map_sub,
         map_smul, LinearEquiv.coe_inv, LinearEquiv.apply_symm_apply]
       rfl
     have hnc : ψ₀ * φ (some j) * ψ₀⁻¹ * φ (some j') ≠

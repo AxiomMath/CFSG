@@ -145,7 +145,7 @@ theorem cubeEnd_smul_one (l : K) :
   rw [cubeEnd_apply]
   refine ((Pi.basisFun K (Fin 6)).exteriorPower 3).ext fun I => ?_
   rw [← wedgeBasis_eq_basis, wedgeBasis, map_apply_ιMulti_family, LinearMap.smul_apply,
-    Module.End.one_apply]
+    one_apply_eq_self]
   have : (Matrix.toLin' (l • (1 : Matrix (Fin 6) (Fin 6) K)) ∘
       fun i : Fin 6 => (Pi.single i 1 : Fin 6 → K)) = fun i => l • (Pi.single i 1 : Fin 6 → K) := by
     funext i

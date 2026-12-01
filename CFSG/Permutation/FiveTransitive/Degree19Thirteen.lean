@@ -69,6 +69,7 @@ private theorem thirteen_cycle_centralizer_card_eq_thirteen
       centMap hcentMapInjective
   have huC : u ∈ C := by
     rw [Subgroup.mem_centralizer_singleton_iff]
+    exact Commute.refl u
   have hZC : Subgroup.zpowers u ≤ C :=
     Subgroup.zpowers_le.mpr huC
   have h13divC : 13 ∣ Nat.card C := by

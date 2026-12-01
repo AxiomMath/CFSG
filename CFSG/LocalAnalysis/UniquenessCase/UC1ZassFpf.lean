@@ -26,7 +26,7 @@ theorem Fpf.sum_pow_apply (hf : Fpf ρ) {g : G} (hg : g ≠ 1) (v : M) :
       ∑ i ∈ Finset.range (orderOf g), ρ (g ^ (i + 1)) v := by
     rw [map_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [pow_succ', map_mul, Module.End.mul_apply]
+    rw [pow_succ', map_mul, mul_apply_eq_comp]
   rw [h1]
   have h2 := Finset.sum_range_succ (fun i => ρ (g ^ i) v) (orderOf g)
   have h3 := Finset.sum_range_succ' (fun i => ρ (g ^ i) v) (orderOf g)
@@ -42,7 +42,7 @@ theorem Fpf.apply_eq_neg (hf : Fpf ρ) {g : G} (hg : orderOf g = 2) (v : M) : ρ
   have h := hf.sum_pow_apply hg1 v
   rw [hg] at h
   simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add, pow_zero,
-    pow_one, map_one, Module.End.one_apply] at h
+    pow_one, map_one, one_apply_eq_self] at h
   exact eq_neg_of_add_eq_zero_right h
 
 theorem Fpf.neg_one (hf : Fpf ρ) {g : G} (hg : orderOf g = 2) : ρ g = -1 :=
@@ -85,7 +85,7 @@ theorem Fpf.baseChange (hf : Fpf ρ) (K : Type*) [Field K] [Algebra (ZMod p) K] 
     rw [hn, LinearMap.baseChange_pow]
     induction Multiplicative.toAdd n with
     | zero => simp
-    | succ k ih => rw [pow_succ, Module.End.mul_apply, hw', ih]
+    | succ k ih => rw [pow_succ, mul_apply_eq_comp, hw', ih]
   obtain ⟨v, hv0, hv⟩ := Representation.exists_common_fixed_vector_of_baseChange σ hw0 hfix
   refine hv0 (hf g hg v ?_)
   simpa [σ] using hv (Multiplicative.ofAdd 1)

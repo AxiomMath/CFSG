@@ -56,8 +56,9 @@ theorem exists_Ebar_not_mem_zpowers (hW : Nontrivial (Wv (phi0 (coordOf rStar)))
   exact ofAdd_eq_one.1 (he.symm.trans h1)
 
 theorem isSimpleGroup_Jbar_quot (hsurj : Function.Surjective jbarToKv)
-    [IsSimpleGroup (Kstab (phi0 (coordOf rStar)))] :
+    (hsimple : IsSimpleGroup (Kstab (phi0 (coordOf rStar)))) :
     IsSimpleGroup (Jbar ⧸ Ebar.subgroupOf Jbar) := by
+  have := hsimple
   have e : Jbar ⧸ Ebar.subgroupOf Jbar ≃* Kstab (phi0 (coordOf rStar)) :=
     (QuotientGroup.quotientMulEquivOfEq ker_jbarToKv.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective jbarToKv hsurj)
@@ -275,7 +276,7 @@ theorem hBar_rel : (taubar⁻¹)⁻¹ * hBar * taubar⁻¹ * hBar = taubar⁻¹ 
 
 theorem simple_of_local (hC : Subgroup.centralizer {xbar} = Jbar)
     (hZE : (Subgroup.center Ebar).map Ebar.subtype = Subgroup.zpowers xbar)
-    (hsurj : Function.Surjective jbarToKv) [IsSimpleGroup (Kstab (phi0 (coordOf rStar)))]
+    (hsurj : Function.Surjective jbarToKv) (hsimple : IsSimpleGroup (Kstab (phi0 (coordOf rStar))))
     (hW : Nontrivial (Wv (phi0 (coordOf rStar))))
     (hirr : ∀ U : Submodule (ZMod 2) (Wv (phi0 (coordOf rStar))),
       (∀ (k : Kstab (phi0 (coordOf rStar))) (w : Wv (phi0 (coordOf rStar))), w ∈ U →
@@ -283,7 +284,7 @@ theorem simple_of_local (hC : Subgroup.centralizer {xbar} = Jbar)
     Nontrivial Cbar ∧ IsSimpleGroup Cbar :=
   isSimpleGroup_of_triality (H := Jbar) (Q := Ebar) Ebar_le_Jbar xbar_mem_Ebar orderOf_xbar
     (fun _ hq => center_Ebar_iff hZE hq) (fun _ hx _ hy => comm_mem_zpowers_xbar hx hy)
-    (exists_Ebar_not_mem_zpowers hW) (isSimpleGroup_Jbar_quot hsurj)
+    (exists_Ebar_not_mem_zpowers hW) (isSimpleGroup_Jbar_quot hsurj hsimple)
     (fun _ hh hx => mem_Ebar_of_comm hh hx) (eq_of_invariant hsurj hirr) hC
     (E := Vbar) (Vbar_le_Jbar hC) natCard_Vbar (fun _ he => mul_self_of_mem_Vbar he)
     xbar_mem_Vbar (τ := taubar⁻¹)

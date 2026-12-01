@@ -168,7 +168,8 @@ theorem exists_twinPair_of_u1 (h : PerpHypS n Y R S t) {u₁ : Y} (hu₁K : u₁
     simpa using this
   have h4 := (hΩ.omega4 (tightCore R) (CoreAssembly.mem_conjClass_self _) K' ⟨g, rfl⟩
     (Ne.symm hne)).1
-  have h3 := (padicValNat_dvd_iff_le (p := 2) Nat.card_pos.ne').mp hdvd
+  rw [Nat.padicValNat_def] at h4
+  have h3 := (multiplicity_dvd_iff_le (p := 2) Nat.card_pos.ne').mp hdvd
   omega
 
 theorem false_of_outTwoCyclic_of_noTwinPair (h : PerpHypS n Y R S t)

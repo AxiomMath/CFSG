@@ -308,9 +308,9 @@ private theorem ggSL9_c_apply_of_H {c : GGSL9V ≃ₗ[ZMod 2] GGSL9V} (hc : c �
     · rw [ggSL9D2, ggSL9Diag_apply, Pi.mulSingle_eq_of_ne hl, Units.val_one, one_mul]
   have hcv : c v = ggSL9D2 k ggSL9Zeta (c v) := by
     calc c v = c (ggSL9D2 k ggSL9Zeta v) := by rw [hDv]
-      _ = (c * ggSL9D2 k ggSL9Zeta) v := (LinearEquiv.mul_apply c _ v).symm
+      _ = (c * ggSL9D2 k ggSL9Zeta) v := (mul_apply_eq_comp c _ v).symm
       _ = (ggSL9D2 k ggSL9Zeta * c) v := by rw [hcomm]
-      _ = ggSL9D2 k ggSL9Zeta (c v) := LinearEquiv.mul_apply _ c v
+      _ = ggSL9D2 k ggSL9Zeta (c v) := mul_apply_eq_comp _ c v
   have hk : (c v) k = (ggSL9Zeta : GaloisField 2 3) * (c v) k := by
     have := congrArg (fun w : GGSL9V => w k) hcv
     simpa [ggSL9D2, ggSL9Diag_apply, Pi.mulSingle_eq_same] using this
@@ -340,10 +340,10 @@ private theorem ggSL9_c_apply_of_L {c : GGSL9V ≃ₗ[ZMod 2] GGSL9V} (hc : c �
     calc c v = c (ggSL9D2 k ggSL9Zeta (Pi.single k t) + Pi.single k t) := by rw [hv'_eq]
       _ = c (ggSL9D2 k ggSL9Zeta (Pi.single k t)) + c (Pi.single k t) := by rw [map_add]
       _ = (c * ggSL9D2 k ggSL9Zeta) (Pi.single k t) + c (Pi.single k t) := by
-            rw [LinearEquiv.mul_apply]
+            rw [mul_apply_eq_comp]
       _ = (ggSL9D2 k ggSL9Zeta * c) (Pi.single k t) + c (Pi.single k t) := by rw [hcomm]
       _ = ggSL9D2 k ggSL9Zeta (c (Pi.single k t)) + c (Pi.single k t) := by
-            rw [LinearEquiv.mul_apply]
+            rw [mul_apply_eq_comp]
   constructor
   · have := congrArg (fun w : GGSL9V => w i) hcv
     simpa [Pi.add_apply, ggSL9D2, ggSL9Diag_apply, Pi.mulSingle_eq_of_ne (Ne.symm hki), one_mul,
@@ -395,9 +395,9 @@ private theorem ggSL9_c_single_i {c : GGSL9V ≃ₗ[ZMod 2] GGSL9V} (hc : c ∈ 
     calc c (Pi.single i s)
         = c (ggSL9D1 i j e (Units.mk0 s hs) (Pi.single i 1)) := by rw [hD1]
       _ = (c * ggSL9D1 i j e (Units.mk0 s hs)) (Pi.single i 1) :=
-            (LinearEquiv.mul_apply c _ _).symm
+            (mul_apply_eq_comp c _ _).symm
       _ = (ggSL9D1 i j e (Units.mk0 s hs) * c) (Pi.single i 1) := by rw [hcomm]
-      _ = ggSL9D1 i j e (Units.mk0 s hs) (c (Pi.single i 1)) := LinearEquiv.mul_apply _ c _
+      _ = ggSL9D1 i j e (Units.mk0 s hs) (c (Pi.single i 1)) := mul_apply_eq_comp _ c _
       _ = Pi.single i (s * (c (Pi.single i 1)) i) +
             Pi.single j (s ^ 2 ^ e.val * (c (Pi.single i 1)) j) := by
             rw [ggSL9D1_c_ei hij e hc hki hkj, Units.val_pow_eq_pow_val, Units.val_mk0]
@@ -424,11 +424,11 @@ private theorem ggSL9_c_single_j {c : GGSL9V ≃ₗ[ZMod 2] GGSL9V} (hc : c ∈ 
     calc c (Pi.single j s)
         = c (ggSL9D1 i j e ((Units.mk0 s hs) ^ 2 ^ (-e).val) (Pi.single j 1)) := by rw [hD1]
       _ = (c * ggSL9D1 i j e ((Units.mk0 s hs) ^ 2 ^ (-e).val)) (Pi.single j 1) :=
-            (LinearEquiv.mul_apply c _ _).symm
+            (mul_apply_eq_comp c _ _).symm
       _ = (ggSL9D1 i j e ((Units.mk0 s hs) ^ 2 ^ (-e).val) * c) (Pi.single j 1) := by
             rw [hcomm]
       _ = ggSL9D1 i j e ((Units.mk0 s hs) ^ 2 ^ (-e).val) (c (Pi.single j 1)) :=
-            LinearEquiv.mul_apply _ c _
+            mul_apply_eq_comp _ c _
       _ = Pi.single i (s ^ 2 ^ (-e).val * (c (Pi.single j 1)) i) +
             Pi.single j (s * (c (Pi.single j 1)) j) := by
             rw [ggSL9D1_c_ej hij e hc hki hkj, hu', hu]
@@ -446,9 +446,9 @@ private theorem ggSL9_c_single_k {c : GGSL9V ≃ₗ[ZMod 2] GGSL9V} (hc : c ∈ 
     calc c (Pi.single k s)
         = c (ggSL9D2 k (Units.mk0 s hs) (Pi.single k 1)) := by rw [hD2]
       _ = (c * ggSL9D2 k (Units.mk0 s hs)) (Pi.single k 1) :=
-            (LinearEquiv.mul_apply c _ _).symm
+            (mul_apply_eq_comp c _ _).symm
       _ = (ggSL9D2 k (Units.mk0 s hs) * c) (Pi.single k 1) := by rw [hcomm]
-      _ = ggSL9D2 k (Units.mk0 s hs) (c (Pi.single k 1)) := LinearEquiv.mul_apply _ c _
+      _ = ggSL9D2 k (Units.mk0 s hs) (c (Pi.single k 1)) := mul_apply_eq_comp _ c _
       _ = ggSL9D2 k (Units.mk0 s hs) (Pi.single k ((c (Pi.single k 1)) k)) := by
             conv_lhs => rw [ggSL9_eq_single_of_block_zero hij hki hkj hL.1 hL.2]
       _ = Pi.single k (s * (c (Pi.single k 1)) k) := by
@@ -696,7 +696,7 @@ theorem isComponentOf_ggSL9J {i j : Fin 3} (hij : i ≠ j) (e : ZMod 3) :
       Matrix.GeneralLinearGroup.val_mk'' N hNunit
     have hc_eq : c = ggSL9BlockGL i j hij e N₀ * ggSL9Diag (Pi.mulSingle k lam) := by
       apply LinearEquiv.ext; intro v
-      rw [LinearEquiv.mul_apply, ggSL9BlockGL_apply, hN₀]
+      rw [mul_apply_eq_comp, ggSL9BlockGL_apply, hN₀]
       exact hNform v
     obtain ⟨Y, hY⟩ := MonoidHom.mem_range.mp (by
       rw [range_ggSL9BlockGL_comp_toGL hij e]; exact hh)

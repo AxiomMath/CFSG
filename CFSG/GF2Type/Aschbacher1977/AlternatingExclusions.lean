@@ -49,7 +49,7 @@ theorem eq_bot_of_odd_normal_centralizer_of_mulEquiv (S : Setting G) {H : Type} 
       rwa [Subgroup.mem_comap] at hx
     have hcN : e c ∈ centralizer ({e S.z} : Set H) := by
       rw [Subgroup.mem_centralizer_singleton_iff]
-      rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hc]
+      exact (Subgroup.mem_centralizer_singleton_iff.mp hc).map e
     simpa only [map_mul, map_inv] using hNn (e c) hcN (e x) hxN
   have hcard : Nat.card N' = Nat.card N := by
     change Nat.card (N.comap e.toMonoidHom) = Nat.card N

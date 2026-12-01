@@ -119,9 +119,9 @@ theorem omegaPlus_card_fixed_singular_eq {r e : ℕ} (hr : r.Prime) (g : V →�
     intro p
     rw [hφ, map_add, map_smul, map_smul, hgz, hgw]
   have hzC : z ∈ LinearMap.ker (g - 1) := by
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, hgz, Module.End.one_apply, sub_self]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, hgz, one_apply_eq_self, sub_self]
   have hwC : w ∈ LinearMap.ker (g - 1) := by
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, hgw, Module.End.one_apply, sub_self]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, hgw, one_apply_eq_self, sub_self]
   have hrange_le : LinearMap.range φ ≤ LinearMap.ker (g - 1) := by
     rintro _ ⟨p, rfl⟩
     rw [hφ]
@@ -139,7 +139,7 @@ theorem omegaPlus_card_fixed_singular_eq {r e : ℕ} (hr : r.Prime) (g : V →�
       exact Subtype.ext (hinj (congrArg Subtype.val hpp'))
     · intro v
       have hv : v.1 ∈ LinearMap.range φ := by
-        rw [hrange, LinearMap.mem_ker, LinearMap.sub_apply, v.2.2, Module.End.one_apply, sub_self]
+        rw [hrange, LinearMap.mem_ker, LinearMap.sub_apply, v.2.2, one_apply_eq_self, sub_self]
       obtain ⟨p, hp⟩ := hv
       refine ⟨⟨p, ?_⟩, Subtype.ext hp⟩
       rw [← hQφ, hp]
@@ -156,7 +156,7 @@ theorem omegaPlus_not_exists_fixed_singular {r e : ℕ} (hr : r.Prime) (hr2 : r 
   have : Finite V := Module.finite_of_finite F
   obtain ⟨y, hyC, hβ⟩ := omegaPlus_exists_fixed_polar_ne_zero Φ hr g hg he hord hdim hg1 hQ hz0 hgz
   have hgy : g y = y := by
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hyC
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hyC
     exact hyC
   obtain ⟨y₁, hy₁⟩ : ∃ y₁ : V, y₁ = (Φ.polar.β z y)⁻¹ • y := ⟨_, rfl⟩
   have hzy₁ : Φ.polar.β z y₁ = 1 := by
@@ -174,7 +174,7 @@ theorem omegaPlus_not_exists_fixed_singular {r e : ℕ} (hr : r.Prime) (hr2 : r 
     ring
   have hcard := omegaPlus_card_fixed_singular_eq Φ hr g hg he hord hdim hg1 hz hQw hzw hgz hgw
   have hgit : ∀ x, (⇑g)^[r] x = x := fun x => by
-    rw [← Module.End.pow_apply, hg]
+    rw [← pow_apply_eq_iterate, hg]
     rfl
   have hmod := omegaPlus_card_invariant_modEq_card_fixed hr (⇑g) hgit {v : V | Φ.Q v = 0}
     (fun v hv => by

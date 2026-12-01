@@ -136,7 +136,7 @@ theorem exists_aut_ordinary (hp2 : p ≠ 2) (hadm : StatedLieAdmissible .POmegaP
     have h3 : θ (c * c) (Pi.single (Sum.inl 0) 1) = Pi.single (Sum.inl 0) 1 := by
       rw [hc2, map_one]
       rfl
-    rw [map_mul, LinearEquiv.mul_apply, h1, map_smul, hμ, smul_smul] at h3
+    rw [map_mul, mul_apply_eq_comp, h1, map_smul, hμ, smul_smul] at h3
     have h4 := congrFun h3 (Sum.inl 0)
     simpa using h4
   rcases mul_self_eq_one_iff.mp hμ2 with hμ1 | hμ1

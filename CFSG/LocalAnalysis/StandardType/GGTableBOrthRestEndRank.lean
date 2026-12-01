@@ -26,7 +26,7 @@ theorem averageMap_apply_rep {G : Type*} [Group G] [Fintype G] [Invertible (Fint
   rw [averageMap_apply, averageMap_apply]
   congr 1
   exact Fintype.sum_equiv (Equiv.mulRight h) _ _ fun g => by
-    rw [Equiv.coe_mulRight, map_mul, Module.End.mul_apply]
+    rw [Equiv.coe_mulRight, map_mul, mul_apply_eq_comp]
 
 end Average
 
@@ -118,7 +118,7 @@ theorem card_le_pow_half_sub_one [FiniteDimensional K X] {r : ℕ} (hr : r.Prime
     intro x
     obtain ⟨u, hu, y, hy, rfl⟩ := hsplit x
     rw [map_add, hUY v hvU y hy, add_zero]
-    obtain ⟨c, hcu⟩ := (finrank_eq_one_iff_of_nonzero' _ hv').mp h1 ⟨u, hu⟩
+    obtain ⟨c, hcu⟩ := (finrank_eq_one_iff_of_ne_zero' _ hv').mp h1 ⟨u, hu⟩
     have hu' : u = c • v := by
       have := congrArg Subtype.val hcu
       simpa using this.symm

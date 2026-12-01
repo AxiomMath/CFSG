@@ -47,7 +47,7 @@ theorem IndW.inv {g : Gp K} {x : W K ≃ₗ[K] W K} (h : IndW g x) : IndW g⁻¹
   rw [h2] at h1
   rw [h1]
   show emb K (x⁻¹ w) = endoE g⁻¹ (endoE g (emb K (x⁻¹ w)))
-  rw [← Module.End.mul_apply, e7Data_valid.endo_inv_mul, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, e7Data_valid.endo_inv_mul, one_apply_eq_self]
 
 theorem IndW.unique {g : Gp K} {x x' : W K ≃ₗ[K] W K} (h : IndW g x) (h' : IndW g x') : x = x' :=
   LinearEquiv.ext fun w => emb_injective ((h w).trans (h' w).symm)

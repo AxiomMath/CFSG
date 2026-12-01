@@ -109,16 +109,16 @@ theorem facts_of' (n : ℕ) [NeZero n] (hm : n + 4 ≤ 32) (M R S C : List ℕ)
   · exact absurd h Bool.false_ne_true
   have hA' : code (a0perm n) = a ∧ code (emb n (x0 n)) = x := by
     simpa using hA
-  have hRe : (Rl n).map code = R := by
+  have hRe : (Rl n).map CFSG.KC.LQT.P.code = R := by
     rw [← beq_iff_eq.1 hR]
     simp only [Rl, List.map_map, Function.comp_def, flatPerm_eq]
-  have hSe : (Sl n).map code = S := by
+  have hSe : (Sl n).map CFSG.KC.LQT.P.code = S := by
     rw [← beq_iff_eq.1 hS, ← hRe]
     simp only [Sl, List.map_append, List.map_map, Function.comp_def, flatPerm_eq, a0f_eq,
       List.headD_cons, ← hA'.1, code_mul hm]
-  have hCe : (Cl n).map code = C := by
+  have hCe : (Cl n).map CFSG.KC.LQT.P.code = C := by
     rw [← beq_iff_eq.1 hC, ← hSe, Cl, List.filter_map]
-    refine congrArg (List.map code) (List.filter_congr fun p _ => ?_)
+    refine congrArg (List.map CFSG.KC.LQT.P.code) (List.filter_congr fun p _ => ?_)
     rw [Function.comp_apply, List.headD_cons, ← hA'.1, Bool.eq_iff_iff, decide_eq_true_iff,
       comm_code hm, a0f_eq]
   rw [← hRe, ← hSe, ← hCe] at h

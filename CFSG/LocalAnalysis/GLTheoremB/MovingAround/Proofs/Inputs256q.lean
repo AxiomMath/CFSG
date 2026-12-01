@@ -412,7 +412,7 @@ theorem twoElement_mem_glaLayer_inner_omega_gf4 {G : Type} [Group G] {t : Stated
     exact CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup.mpr hs
   have hEs : E s ∈ Subgroup.centralizer ({E b} : Set (ProjOrthDerived Q)) := by
     rw [Subgroup.mem_centralizer_singleton_iff] at hsc ⊢
-    rw [← map_mul, ← map_mul, hsc]
+    simpa using hsc.map E.toMonoidHom
   have hEsm : (E s) ^ 2 ^ m = 1 := by rw [← map_pow, hsm, map_one]
   obtain ⟨P, hPc, hPperf, hsP⟩ :=
     exists_perfect_of_twoElement_projOrthDerived hK hQ hT hEb hEs hEsm

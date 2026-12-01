@@ -33,7 +33,7 @@ theorem coprime_action_trivial_of_fixed_normal_and_quotient
   have hpiG : IsPiGroup ({⟨2, Nat.prime_two⟩} : Set Nat.Primes) G :=
     isPiGroup_singleton_two_of_isPGroup hG2
   have : Group.IsNilpotent G := hG2.isNilpotent
-  have : Group.IsSolvable G := @IsNilpotent.to_isSolvable G _ (hG2.isNilpotent)
+  have : Group.IsSolvable G := @Group.IsNilpotent.to_isSolvable G _ (hG2.isNilpotent)
   let Gi : Fin 3 → Subgroup G := ![⊤, N, ⊥]
   let next : Fin 3 → Fin 3 := ![1, 2, 2]
   have hstab : StabilizesNormalSeries (G := G) (A := A) Gi next := by

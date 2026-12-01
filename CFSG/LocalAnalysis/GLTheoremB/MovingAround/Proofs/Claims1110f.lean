@@ -156,7 +156,7 @@ theorem normalizer_zpowers_le_layer_sup {P : Subgroup X} (hPc : Nat.card P = 5 ^
       calc n * (y * x) * n⁻¹ = (n * y * n⁻¹) * (n * x * n⁻¹) := by group
         _ = (n * x * n⁻¹) * (n * y * n⁻¹) := h1
         _ = n * (x * y) * n⁻¹ := by group
-    simpa using h2
+    simpa [Commute, SemiconjBy] using h2
   have hPCc : Nat.card P = 5 ^ (Nat.card C).factorization 5 := Claims1110.card_of_isSylowIn hPCs
   obtain ⟨c, hcC, hc⟩ := Claims1110.exists_conj_eq_of_card hPC hQC hPCs.2.1
     (Claims1110.isPGroup_conj n hPCs.2.1) hPCc (by rw [Claims1110.card_conj, hPCc])

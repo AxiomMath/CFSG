@@ -30,8 +30,8 @@ theorem kernelTrivialAt_B_five :
 theorem sporadicCaseThreeData_B_of_tc_kt (htc : TCGenDatum NativeSporadic.B 5)
     (hkt : KernelTrivialAt NativeSporadic.B 5) :
     SporadicCaseThreeData (NativeSporadic.Carrier .B) :=
-  sporadicCaseThreeData_B_of fun {_ _} =>
-    Or.inr (Or.inr ⟨fun T => Or.inl (weakCoreOfTC _ 5 htc T), Or.inl hkt⟩)
+  sporadicCaseThreeData_B_of
+    (Or.inr (Or.inr ⟨fun T => Or.inl (weakCoreOfTC _ 5 htc T), Or.inl hkt⟩))
 
 theorem sporadicCaseThreeData_B_of_tc_scal
     (htc : TCGenDatum NativeSporadic.B 5) : SporadicCaseThreeDataRest :=
@@ -49,8 +49,7 @@ theorem genData_of_tc_kt {X : Type} [Group X] [Finite X] {p : ℕ} [Fact p.Prime
     (htc : TCGenDatum X p) (hkt : KernelTrivialAt X p) : GenData X p :=
   ⟨fun T => weakCoreOfTC X p htc T, coverWeakGen_of_kernelTrivialAt hkt⟩
 
-theorem genData_B_five_of_scal
-    [Finite (NativeSporadic.Carrier .B)] [Fact (Nat.Prime 5)] :
+theorem genData_B_five_of_scal :
     GenData (NativeSporadic.Carrier .B) 5 :=
   genData_of_tc_kt (X := NativeSporadic.B) CFSG.Sporadic.Bridge.B.tcGenDatum_B_five
     kernelTrivialAt_B_five

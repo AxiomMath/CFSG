@@ -231,7 +231,9 @@ theorem kind_ne_sl23_of_isQuasisimple (D : LieSystemData3 ι Yb Ψ) (θ : Yb →
     by_contra hcon
     rw [not_nontrivial_iff_subsingleton] at hcon
     have : Subsingleton (↥(θ.comp (D.hom i)).range ⧸
-        Subgroup.center ↥(θ.comp (D.hom i)).range) := inferInstance
+        Subgroup.center ↥(θ.comp (D.hom i)).range) :=
+      inferInstanceAs (Subsingleton (Quotient
+        (QuotientGroup.leftRel (Subgroup.center ↥(θ.comp (D.hom i)).range))))
     exact (not_nontrivial_iff_subsingleton.mpr this) hsimple.toNontrivial
   exact (Group.IsSolvable.commutator_lt_top_of_nontrivial _).ne hq.1
 

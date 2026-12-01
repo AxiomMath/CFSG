@@ -28,7 +28,8 @@ theorem I294Cross.transfer_rankThree {L M : Type} [Group L] [Finite L] [Group M]
   have h3 : (centralizer ({e x} : Set M)).map e.symm.toMonoidHom ≤ centralizer ({x} : Set L) := by
     rintro _ ⟨y, hy, rfl⟩
     have hy' : y * e x = e x * y := Subgroup.mem_centralizer_singleton_iff.1 hy
-    exact Subgroup.mem_centralizer_singleton_iff.2 (by simpa using congrArg e.symm hy')
+    exact Subgroup.mem_centralizer_singleton_iff.2
+      ((commute_iff_eq (e.symm y) x).mpr (by simpa using congrArg e.symm hy'))
   exact h1.trans (h2.trans (CFSG.SectionRank.pRank_mono (by norm_num) h3))
 
 end Transfer

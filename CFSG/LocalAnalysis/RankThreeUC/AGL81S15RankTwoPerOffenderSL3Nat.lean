@@ -29,13 +29,13 @@ private theorem m1B_factorRep_eq_one_iff {K : Type*} [Group K] {V : Type*} [AddC
   constructor
   · intro h x hx
     have h1 := LinearMap.congr_fun h (Submodule.Quotient.mk (p := factorSub U U') ⟨x, hx⟩)
-    rw [factorRep_mk, Module.End.one_apply, Submodule.Quotient.eq] at h1
+    rw [factorRep_mk, one_apply_eq_self, Submodule.Quotient.eq] at h1
     exact h1
   · intro h
     apply LinearMap.ext
     intro w
     obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective (factorSub U U') w
-    rw [factorRep_mk, Module.End.one_apply, Submodule.Quotient.eq]
+    rw [factorRep_mk, one_apply_eq_self, Submodule.Quotient.eq]
     exact h x x.2
 
 private theorem m1B_paritySection {G : Type} [Group G] [Finite G]
@@ -188,7 +188,7 @@ private theorem m1N_prod_invariant
   rintro ⟨l, b⟩ y hy
   have hk : ((l, b) : L × B) = (l, 1) * (1, b) := by ext <;> simp
   have hyb : σ ((1 : L), b) y = y := hfix ((1 : L), b) (hP b) y hy
-  rw [hk, map_mul, Module.End.mul_apply, hyb]
+  rw [hk, map_mul, mul_apply_eq_comp, hyb]
   exact hWL l y hy
 
 
@@ -265,7 +265,7 @@ private theorem m1N_mem_nontrivialFactors
         Submodule.Quotient.mk (⟨y, hyM⟩ : ↥(Vs i.succ).toSubmodule) := by
       have h1 := LinearMap.congr_fun (hall (π l))
         (Submodule.Quotient.mk (⟨y, hyM⟩ : ↥(Vs i.succ).toSubmodule))
-      rwa [Module.End.one_apply] at h1
+      rwa [one_apply_eq_self] at h1
     exact congrArg Subtype.val (m1N_factorRep_self_imp hfac hq)
   exact hyne (hzero y hyfix)
 
@@ -681,7 +681,7 @@ private theorem m1T_quotient_eq_of_factorRep_top_eq_one (U : Subrepresentation �
   rw [Submodule.Quotient.eq]
   have hx := LinearMap.congr_fun h
     (Submodule.Quotient.mk (p := factorSub U ⊤) (⟨x, Submodule.mem_top⟩ : ↥(⊤ : Submodule (ZMod 2) V)))
-  rw [factorRep_mk, Module.End.one_apply] at hx
+  rw [factorRep_mk, one_apply_eq_self] at hx
   have hx1 : (((⊤ : Subrepresentation ρ).toRepresentation k) ⟨x, Submodule.mem_top⟩ -
       (⟨x, Submodule.mem_top⟩ : ↥(⊤ : Submodule (ZMod 2) V))) ∈ factorSub U ⊤ :=
     (Submodule.Quotient.eq _).mp hx
@@ -975,7 +975,7 @@ private theorem m1_qlevel {G : Type} [Group G] [Finite G] {L A B N : Subgroup G}
         exact Subtype.ext rfl
       have hmulρ : ∀ (g h : ↥N) (z : Q),
           ρQ (g * h) z = ρQ g (ρQ h z) := fun g h z => by
-        rw [map_mul, Module.End.mul_apply]
+        rw [map_mul, mul_apply_eq_comp]
       have hstep₁ : ∀ (l : ↥L) (x : Q),
           ρQ (π₁ (l, 1)) (ρQ ⟨a, hAN' ha⟩ x) = ρQ ⟨a, hAN' ha⟩
             (ρQ (π₁ (⟨a⁻¹ * (l : G) * a, hainvL (l : G) l.2⟩, 1)) x) := by
@@ -1012,13 +1012,13 @@ private theorem m1_qlevel {G : Type} [Group G] [Finite G] {L A B N : Subgroup G}
           ρQ (⟨a, hAN' ha⟩ : ↥N)⁻¹ (ρQ ⟨a, hAN' ha⟩ z) = z := by
         intro z
         have h : ρQ ((⟨a, hAN' ha⟩ : ↥N)⁻¹ * ⟨a, hAN' ha⟩) z = z := by
-          rw [inv_mul_cancel, map_one, Module.End.one_apply]
+          rw [inv_mul_cancel, map_one, one_apply_eq_self]
         rwa [hmulρ] at h
       have hcompinv : ∀ z : Q,
           ρQ ⟨a, hAN' ha⟩ (ρQ (⟨a, hAN' ha⟩ : ↥N)⁻¹ z) = z := by
         intro z
         have h : ρQ ((⟨a, hAN' ha⟩ : ↥N) * ⟨a, hAN' ha⟩⁻¹) z = z := by
-          rw [mul_inv_cancel, map_one, Module.End.one_apply]
+          rw [mul_inv_cancel, map_one, one_apply_eq_self]
         rwa [hmulρ] at h
       have hM₁L : ∀ l : ↥L, ∀ y ∈ M₁, ρQ (π₁ (l, 1)) y ∈ M₁ := by
         intro l y hy
@@ -1357,7 +1357,7 @@ theorem exists_natural_section_sl3 {G : Type} [Group G] [Finite G] {V : Type} [A
       apply Subtype.ext
       apply hfaith
       ext v
-      rw [Subgroup.coe_one, map_one, Module.End.one_apply]
+      rw [Subgroup.coe_one, map_one, one_apply_eq_self]
       exact (mem_cenOn.mp (h k.2)).2 v Submodule.mem_top
     obtain ⟨a, b, hab⟩ := hsimple.exists_pair_ne
     obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
@@ -1425,7 +1425,7 @@ theorem exists_natural_section_sl3 {G : Type} [Group G] [Finite G] {V : Type} [A
         simpa using (Subgroup.mem_normalizer_iff.mp hg l).mp hl
       have hmul : ρ l (ρ (g : G) (x : V)) =
           ρ (g : G) (ρ ((g : G)⁻¹ * l * (g : G)) (x : V)) := by
-        rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+        rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
         congr 1
         group
       rw [m1S_sub_toRepresentation_val, hmul, hxL _ hconj]⟩
@@ -1478,7 +1478,7 @@ theorem exists_natural_section_sl3 {G : Type} [Group G] [Finite G] {V : Type} [A
       { toFun := fun l => Multiplicative.ofAdd (SU.toRepresentation (π₁ (l, 1)) x - x)
         map_one' := by
           show Multiplicative.ofAdd (SU.toRepresentation (π₁ (1, 1)) x - x) = 1
-          rw [show π₁ (1, 1) = 1 from map_one π₁, map_one, Module.End.one_apply, sub_self]
+          rw [show π₁ (1, 1) = 1 from map_one π₁, map_one, one_apply_eq_self, sub_self]
           rfl
         map_mul' := fun l m => by
           show Multiplicative.ofAdd (SU.toRepresentation (π₁ (l * m, 1)) x - x) =
@@ -1500,7 +1500,7 @@ theorem exists_natural_section_sl3 {G : Type} [Group G] [Finite G] {V : Type} [A
             abel
           rw [hlm, hsplit, hfix]
           abel }
-    have hker := Abelianization.commutator_subset_ker φ
+    have hker := Group.Abelianization.commutator_le_ker φ
     rw [hperf] at hker
     have hzero : ∀ l : ↥L, SU.toRepresentation (π₁ (l, 1)) x - x = 0 := fun l =>
       ofAdd_eq_one.mp (hker (Subgroup.mem_top l))

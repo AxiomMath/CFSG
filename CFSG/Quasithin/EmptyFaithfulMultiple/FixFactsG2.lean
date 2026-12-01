@@ -54,7 +54,7 @@ theorem g2τ_pow_eight : g2τ K ^ 8 = 1 := by
   intro x
   have h8 : ((g2τ K ^ 8 : ↥(quasithinG2 K)) : quasithinZorn K ≃ₗ[K] quasithinZorn K) x =
       (⇑(g2E (g2τ K)))^[8] x := by
-    rw [Subgroup.coe_pow, LinearEquiv.coe_pow]
+    rw [Subgroup.coe_pow, FunLike.coe_pow_eq_iterate]
   rw [h8]
   show _ = x
   rw [Function.iterate_succ_apply', Function.iterate_succ_apply', Function.iterate_succ_apply',

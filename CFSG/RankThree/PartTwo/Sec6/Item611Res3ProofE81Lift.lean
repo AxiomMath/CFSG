@@ -425,9 +425,10 @@ theorem item611E81Lift_of (h45 : Sec4.Item4_5) (hK : KS611E81Inv) : Item611E81Li
           have hxD := Subgroup.mem_subgroupOf.mp hx
           refine Subgroup.mem_inf.mpr ⟨⟨x, Subgroup.mem_subgroupOf.mpr hxD.1, rfl⟩,
             Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
+          change ρ x * tb = tb * ρ x
           rw [← ht₀ρ, ← map_mul, ← map_mul]
           congr 1
-          exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hxD.2)
+          exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hxD.2).eq
         · intro y hy
           obtain ⟨⟨a, ha, rfl⟩, hac⟩ := Subgroup.mem_inf.mp hy
           have haA : (a : G) ∈ A := Subgroup.mem_subgroupOf.mp ha
@@ -546,9 +547,10 @@ theorem item611E81Lift_of (h45 : Sec4.Item4_5) (hK : KS611E81Inv) : Item611E81Li
           have hxD := Subgroup.mem_subgroupOf.mp hx
           refine Subgroup.mem_inf.mpr ⟨⟨x, hD₀A₀ hx, rfl⟩,
             Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
+          change π x * tb = tb * π x
           rw [← ht₀π, ← map_mul, ← map_mul]
           congr 1
-          exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hxD.1.2)
+          exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hxD.1.2).eq
         · intro y hy
           obtain ⟨⟨a, ha, rfl⟩, hac⟩ := Subgroup.mem_inf.mp hy
           have hconj : t₀ * a * t₀⁻¹ ∈ A₀ := (Subgroup.mem_normalizer_iff.mp ht₀N a).mp ha

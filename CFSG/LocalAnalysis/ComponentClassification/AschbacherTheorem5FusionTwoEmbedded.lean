@@ -32,12 +32,14 @@ theorem quotAut_mk {X : Type*} [Group X] (O : Subgroup X) [O.Characteristic] (α
   rfl
 
 theorem exists_derivedSeries_succ_eq (Y : Type*) [Group Y] [Finite Y] :
-    ∃ n, derivedSeries Y (n + 1) = derivedSeries Y n := by
+    ∃ n, Subgroup.derivedSeries Y (n + 1) = Subgroup.derivedSeries Y n := by
   by_contra h
   push Not at h
-  have hlt : ∀ n, Nat.card (derivedSeries Y (n + 1)) < Nat.card (derivedSeries Y n) := fun n =>
-    Subgroup.card_lt_of_lt (lt_of_le_of_ne (derivedSeries_antitone Y (Nat.le_succ n)) (h n))
-  have hbound : ∀ n, Nat.card (derivedSeries Y n) + n ≤ Nat.card Y := by
+  have hlt : ∀ n, Nat.card (Subgroup.derivedSeries Y (n + 1)) <
+      Nat.card (Subgroup.derivedSeries Y n) := fun n =>
+    Subgroup.card_lt_of_lt
+      (lt_of_le_of_ne (Subgroup.derivedSeries_antitone Y (Nat.le_succ n)) (h n))
+  have hbound : ∀ n, Nat.card (Subgroup.derivedSeries Y n) + n ≤ Nat.card Y := by
     intro n
     induction n with
     | zero => simp
@@ -45,7 +47,7 @@ theorem exists_derivedSeries_succ_eq (Y : Type*) [Group Y] [Finite Y] :
       have := hlt n
       omega
   have h1 := hbound (Nat.card Y + 1)
-  have h2 : 0 < Nat.card (derivedSeries Y (Nat.card Y + 1)) := Nat.card_pos
+  have h2 : 0 < Nat.card (Subgroup.derivedSeries Y (Nat.card Y + 1)) := Nat.card_pos
   omega
 
 theorem two_le_twoRank_of_four {X : Type*} [Group X] [Finite X] (h : TwoRankAtLeastTwo X) :
@@ -184,9 +186,9 @@ theorem false_of_bender (hC : Counterexample G D r Abar)
     calc x * c = (x * c * x⁻¹) * x := by group
       _ = c * x := by rw [h]
   obtain ⟨n, hn⟩ := exists_derivedSeries_succ_eq C₀
-  set P : Subgroup C₀ := derivedSeries C₀ n with hP
+  set P : Subgroup C₀ := Subgroup.derivedSeries C₀ n with hP
   have hPperf : Group.IsPerfect P := by
-    rw [Subgroup.isPerfect_iff, hP, ← derivedSeries_succ, hn]
+    rw [Subgroup.isPerfect_iff, hP, ← Subgroup.derivedSeries_succ, hn]
   have hglaub : P.map (Φ.comp C₀.subtype) = ⊥ := by
     apply CFSG.ComponentClassification.AschbacherToolkit.glaubermanBenderPerfect
       (K ⧸ twoPrimeCore K) hBender T
@@ -231,7 +233,7 @@ theorem false_of_bender (hC : Counterexample G D r Abar)
     exact ho
   have hPcover : ∀ a ∈ D, ∃ p ∈ P, ((p : C₀) : G)⁻¹ * a ∈ aschbacherThm5Core D := by
     intro a ha
-    have hmap := map_derivedSeries_eq hψs n
+    have hmap := Subgroup.map_derivedSeries_eq hψs n
     rw [Group.IsPerfect.derivedSeries_eq_top (D ⧸ aschbacherThm5OddCore D) n] at hmap
     have hmem : QuotientGroup.mk' (aschbacherThm5OddCore D) ⟨a, ha⟩ ∈ P.map ψ := by
       rw [hP, hmap]

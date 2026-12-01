@@ -16,7 +16,7 @@ import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelTypeABridge
 import CFSG.LocalAnalysis.StandardType.GGTypeABstarFarProofRefl
 import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelTypeAAssembly
 import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyAut
-import TauCeti.GroupTheory.Coxeter.Geometric
+import TauCeti.GroupTheory.Coxeter.Geometric.Basic
 import Mathlib.Algebra.Group.Subgroup.Finite
 import Mathlib.GroupTheory.Coset.Card
 import Mathlib.GroupTheory.OrderOfElement

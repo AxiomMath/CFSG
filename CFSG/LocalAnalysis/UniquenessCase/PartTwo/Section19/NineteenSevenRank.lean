@@ -140,7 +140,8 @@ theorem nineteen_seven_exists_involution (D : Data G) {V₀ V : Subgroup G} {p :
       obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2) (G := Vtil V₀ V hV)).mp hpV
       have hkrk : rk (Vtil V₀ V hV) = k := by
         unfold CFSG.Quasithin.rk
-        rw [hk, padicValNat.prime_pow]
+        simp only [Nat.padicValNat_def]
+        rw [hk, Nat.multiplicity_prime_pow]
       rw [hk, ← hkrk]
       calc 2 ^ rk (Vtil V₀ V hV) ≤ 2 ^ 3 := Nat.pow_le_pow_right (by norm_num) hmP
         _ = 8 := by norm_num

@@ -34,7 +34,7 @@ theorem eq_of_comp_eq_of_ker_le_center [Group.IsPerfect S] {p : E →* Q}
           _ = φ y * (ψ y)⁻¹ * φ x * (ψ x)⁻¹ := by rw [h1]
           _ = φ y * (ψ y)⁻¹ * (φ x * (ψ x)⁻¹) := by group
           _ = φ x * (ψ x)⁻¹ * (φ y * (ψ y)⁻¹) := h2.symm }
-  have hker : commutator S ≤ δ.ker := Abelianization.commutator_subset_ker δ
+  have hker : commutator S ≤ δ.ker := Group.Abelianization.commutator_le_ker δ
   rw [Group.IsPerfect.commutator_eq_top] at hker
   ext x
   have hx : δ x = 1 := hker (mem_top x)
@@ -128,11 +128,11 @@ theorem blockSLEquiv_map {R R' : Type*} [Field R] [Field R'] (f : R →+* R')
   ext i j
   have h1 := coe_blockSLEquiv_apply N eN (SpecialLinearGroup.map f x) i j
   have h2 := coe_blockSLEquiv_apply N eN x i j
-  rw [h1, SpecialLinearGroup.map_apply_coe f
+  rw [h1, Matrix.SpecialLinearGroup.map_apply_coe f
     ((blockSLEquiv N eN x : blockSpecialLinear (K := R) N) : SpecialLinearGroup (Fin n) R),
-    RingHom.mapMatrix_apply, Matrix.map_apply, h2]
+    Matrix.map_apply, h2]
   split_ifs with h
-  · simp [SpecialLinearGroup.map_apply_coe]
+  · simp [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   · rw [Matrix.one_apply, Matrix.one_apply]
     split_ifs <;> simp
 
@@ -188,7 +188,7 @@ theorem coe_map_torusDiagSL {K F : Type*} [Field K] [Field F] (ι : K →+* F)
     (c : blockTorusParam (K := K) (∅ : Finset (Fin n))) :
     ((SpecialLinearGroup.map ι (torusDiagSL c) : SpecialLinearGroup (Fin n) F) :
       Matrix (Fin n) (Fin n) F) = diagonal fun i => ι ((c.1 i : Kˣ) : K) := by
-  rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, coe_torusDiagSL,
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_torusDiagSL,
     diagonal_map (map_zero ι)]
 
 theorem conjDiag_blockSLEquiv {K F : Type*} [Field K] [Field F] (ι : K →+* F)

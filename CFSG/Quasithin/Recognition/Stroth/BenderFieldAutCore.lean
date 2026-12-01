@@ -124,7 +124,7 @@ theorem commutator_mem_of_series {P Q Z K : Subgroup G} (hZQ : Z ≤ Q)
         _ = TauCeti.pPart 2 c := by rw [hb1, mul_one]
     refine ⟨(orderOf c).factorization 2, ?_⟩
     have hord : orderOf (TauCeti.pPart 2 c) = 2 ^ (orderOf c).factorization 2 :=
-      TauCeti.orderOf_pPart Nat.prime_two (orderOf_pos c).ne' 
+      TauCeti.orderOf_pPart 2 c
     rw [← hord]
     have hpow : c ^ orderOf (TauCeti.pPart 2 c) =
         (TauCeti.pPart 2 c) ^ orderOf (TauCeti.pPart 2 c) :=

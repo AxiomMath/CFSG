@@ -88,9 +88,9 @@ theorem one_lt_card_projSU {m : ℕ} (hm : 1 ≤ m) : 1 < Nat.card (projSU 3 2 m
   by_contra hle
   have h01 : Nat.card (projSU 3 2 m) = 0 ∨ Nat.card (projSU 3 2 m) = 1 := by omega
   rcases h01 with h0 | h0
-  · rw [h0, padicValNat_zero_right] at h
+  · rw [h0, Nat.padicValNat_def, multiplicity_zero_right] at h
     omega
-  · rw [h0, padicValNat_one_right] at h
+  · rw [h0, Nat.padicValNat_def, multiplicity_one_right] at h
     omega
 
 theorem padicValNat_ordG2_two_pow {n : ℕ} (hn : 1 ≤ n) :
@@ -99,9 +99,10 @@ theorem padicValNat_ordG2_two_pow {n : ℕ} (hn : 1 ≤ n) :
   have h1 : Odd ((2 ^ n) ^ 6 - 1) := CFSG.Timmesfeld.Orders.odd_pow_sub_one (by omega) (by norm_num)
   have h2 : Odd ((2 ^ n) ^ 2 - 1) := CFSG.Timmesfeld.Orders.odd_pow_sub_one (by omega) (by norm_num)
   have hodd := h1.mul h2
-  rw [CFSG.Open.ordG2, mul_assoc, padicValNat.mul (by positivity) hodd.pos.ne',
-    padicValNat.eq_zero_of_not_dvd hodd.not_two_dvd_nat, add_zero, ← pow_mul,
-    padicValNat.prime_pow, mul_comm]
+  rw [CFSG.Open.ordG2, Nat.padicValNat_def, mul_assoc,
+    Nat.multiplicity_mul (by positivity) hodd.pos.ne',
+    multiplicity_eq_zero_of_not_dvd hodd.not_two_dvd_nat, add_zero, ← pow_mul,
+    Nat.multiplicity_prime_pow, mul_comm]
 
 theorem card_eq_of_isSimpleGroup_surj {Y Q : Type*} [Group Y] [Group Q] [IsSimpleGroup Y]
     (π : Y →* Q) (hπ : Function.Surjective π) (hQ : 1 < Nat.card Q) :
@@ -161,7 +162,9 @@ theorem false_of_g2_cover {k : Type} [Field k] [Finite k] {n : ℕ} (hk : Nat.ca
   ·
     have h := hdU.trans hdY
     rw [hcardC] at h
-    have h2 : 2 ^ (3 * m) ∣ Nat.card (projSU 3 2 m) := hU ▸ pow_padicValNat_dvd
+    have h2 : 2 ^ (3 * m) ∣ Nat.card (projSU 3 2 m) := by
+      rw [← hU, Nat.padicValNat_def]
+      exact pow_multiplicity_dvd 2 _
     have hm3 : 3 ≤ m := by
       obtain ⟨j, rfl⟩ := hmo
       omega

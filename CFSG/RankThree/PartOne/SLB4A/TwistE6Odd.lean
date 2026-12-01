@@ -91,7 +91,7 @@ theorem tprod_hVec (l : List (Fin τ.rank)) (j : Fin τ.rank) :
   induction l with
   | nil => rfl
   | cons i l ih =>
-    rw [tprod_cons, opOf_mul, Module.End.mul_apply, ih, opOf_dElt, torusElt_hVec]
+    rw [tprod_cons, opOf_mul, mul_apply_eq_comp, ih, opOf_dElt, torusElt_hVec]
 
 theorem tprod_rootVec (l : List (Fin τ.rank)) {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
     opOf (tprod l : adjointGroup τ K) (rootVec τ K α) =
@@ -99,7 +99,7 @@ theorem tprod_rootVec (l : List (Fin τ.rank)) {α : Fin τ.rank → ℤ} (hα :
   induction l with
   | nil => simp [tprod_nil, orbPar, opOf_one]
   | cons i l ih =>
-    rw [tprod_cons, opOf_mul, Module.End.mul_apply, ih, map_smul, opOf_dElt,
+    rw [tprod_cons, opOf_mul, mul_apply_eq_comp, ih, map_smul, opOf_dElt,
       torusElt_rootVec i (-1) hα, smul_smul]
     have : orbPar τ (i :: l) α = (∑ j, τ.cartan i j * α j) + orbPar τ l α := by
       simp [orbPar]
@@ -119,7 +119,7 @@ theorem wElt_comm_tprod (ω : List (Fin τ.rank)) (l : List (Fin τ.rank))
         hVecSum K c := fun c => by
       simp only [hVecSum, map_sum, map_smul, tprod_hVec]
     show opOf (wElt ω * tprod l) (hVec τ K j) = opOf (tprod l * wElt ω) (hVec τ K j)
-    rw [opOf_mul, opOf_mul, Module.End.mul_apply, Module.End.mul_apply, tprod_hVec, h2, hD]
+    rw [opOf_mul, opOf_mul, mul_apply_eq_comp, mul_apply_eq_comp, tprod_hVec, h2, hD]
   · have hr := isRoot_rootCertificate_root (τ := τ) hk
     have hr' := isRoot_rootCertificate_root (τ := τ) (walk_fst_lt ω hk)
     have h1 : opOf (wElt ω : adjointGroup τ K) (rootVec τ K (τ.rootCertificate.root k)) =
@@ -127,7 +127,7 @@ theorem wElt_comm_tprod (ω : List (Fin τ.rank)) (l : List (Fin τ.rank))
       prod_weylElt_rootVec_root K ω hk
     show opOf (wElt ω * tprod l) (rootVec τ K (τ.rootCertificate.root k)) =
       opOf (tprod l * wElt ω) (rootVec τ K (τ.rootCertificate.root k))
-    rw [opOf_mul, opOf_mul, Module.End.mul_apply, Module.End.mul_apply, tprod_rootVec l hr,
+    rw [opOf_mul, opOf_mul, mul_apply_eq_comp, mul_apply_eq_comp, tprod_rootVec l hr,
       map_smul, h1, map_smul, tprod_rootVec l hr', smul_smul, smul_smul,
       neg_one_zpow_parity (hpar k hk), mul_comm]
 

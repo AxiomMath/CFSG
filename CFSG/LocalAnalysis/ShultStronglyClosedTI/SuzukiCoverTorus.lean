@@ -142,15 +142,16 @@ theorem suzukiCoverDerived_action (hm : 0 < m) (x : Kˣ)
   rfl
 
 theorem suzukiCoverAbelian_action (hm : 0 < m) (x : Kˣ)
-    (v : Abelianization (suzukiCoverRoot m)) :
+    (v : Group.Abelianization (suzukiCoverRoot m)) :
     (suzukiCoverAbelianEquiv m hm
       (coverAbelianAction (suzukiCoverRoot m) (suzukiCoverTorus m)
         (suzukiCoverTorus_le_normalizer m) (suzukiCoverTorusHom m x) v)).toAdd =
       (x : K) * (suzukiCoverAbelianEquiv m hm v).toAdd := by
   obtain ⟨z, rfl⟩ := QuotientGroup.mk'_surjective (commutator (suzukiCoverRoot m)) v
-  change (suzukiCoverAbelianEquiv m hm (Abelianization.map _ (Abelianization.of z))).toAdd =
-    (x : K) * (suzukiCoverAbelianEquiv m hm (Abelianization.of z)).toAdd
-  rw [Abelianization.map_of, suzukiCoverAbelianEquiv_of, suzukiCoverAbelianEquiv_of]
+  change (suzukiCoverAbelianEquiv m hm
+      (Group.Abelianization.map _ (Group.Abelianization.of z))).toAdd =
+    (x : K) * (suzukiCoverAbelianEquiv m hm (Group.Abelianization.of z)).toAdd
+  rw [Group.Abelianization.map_of, suzukiCoverAbelianEquiv_of, suzukiCoverAbelianEquiv_of]
   obtain ⟨a, b, rfl⟩ := suzukiCoverRootElement_surjective m z
   change (suzukiCoverFirstCoord m hm (coverNormalizerAction (suzukiCoverRoot m)
     (suzukiCoverTorus m) (suzukiCoverTorus_le_normalizer m) (suzukiCoverTorusHom m x)

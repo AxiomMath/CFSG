@@ -78,7 +78,7 @@ theorem s26_fieldAut_ne_conjAut (τ : F ≃+* F) (B : GL (Fin 3) F)
         (s26e01 t) : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) = M * (1 + t • E) * N := by
       rw [coe_slConjugation, s26_coe_e01]
     rw [e1] at hcm
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply] at hcm
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe] at hcm
     have e2 : (s26e01 t : Matrix (Fin 3) (Fin 3) F).map (τ.toRingHom) = 1 + τ t • E := by
       ext i j
       fin_cases i <;> fin_cases j <;> simp [s26e01, hE, Matrix.map_apply]

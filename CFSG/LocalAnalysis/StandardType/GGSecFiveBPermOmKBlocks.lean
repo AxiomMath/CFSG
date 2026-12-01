@@ -149,7 +149,7 @@ private theorem omDiag_commute (hm : 2 ≤ m)
   apply Subtype.ext
   apply LinearEquiv.ext
   intro q
-  rw [Subgroup.coe_mul, Subgroup.coe_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [Subgroup.coe_mul, Subgroup.coe_mul, mul_apply_eq_comp, mul_apply_eq_comp]
   simp only [omDiag_apply]
   congr 1
   funext i
@@ -165,7 +165,7 @@ private theorem diagV_pow_apply (c : Fin m → Kˣ) (n : ℕ)
       simp only [pow_zero]
       ext <;> simp
   | succ n ih =>
-      rw [pow_succ, LinearEquiv.mul_apply, ih, diagV_apply]
+      rw [pow_succ, mul_apply_eq_comp, ih, diagV_apply]
       refine Prod.ext rfl ?_
       funext i
       change ↑(c i) ^ n * (↑(c i) * p.2 i) = ↑(c i) ^ (n + 1) * p.2 i
@@ -381,7 +381,7 @@ private theorem omDiag_mul_normOmegaCast_comm (hm2 : 2 ≤ m) {k : ℕ} (hkm : k
   apply Subtype.ext
   apply LinearEquiv.ext
   intro q
-  simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, omDiag_apply, normOmegaCast_apply,
+  simp only [Subgroup.coe_mul, mul_apply_eq_comp, omDiag_apply, normOmegaCast_apply,
     castEquiv_apply, castLin_apply]
   have hcast : castRestr hkm.le (q.1, fun i => (χ (v i) : K) * q.2 i) =
       castRestr hkm.le q := by
@@ -1234,9 +1234,9 @@ private theorem maps_Vk
     rw [Subgroup.coe_mul, Subgroup.coe_mul] at h
     simpa only [S, Dv] using h
   have hDsq : Dv (S q) = S q := by
-    calc Dv (S q) = (Dv * S) q := by rw [LinearEquiv.mul_apply]
+    calc Dv (S q) = (Dv * S) q := by rw [mul_apply_eq_comp]
       _ = (S * Dv) q := by rw [hcomm']
-      _ = S (Dv q) := by rw [LinearEquiv.mul_apply]
+      _ = S (Dv q) := by rw [mul_apply_eq_comp]
       _ = S q := by rw [hDq]
   have h2 := congrFun (congrArg Prod.snd hDsq) j
   have h3 : (χ (v j) : K) * (S q).2 j = (S q).2 j := by
@@ -1352,7 +1352,7 @@ private theorem scalar_on_Uj
       omDiag_mulSingle_eLin (E := E) (χ := χ) hm2 hχ j a (g x)
     have h1 := congrArg (fun f : ((F × F) × (Fin m → K)) ≃ₗ[F]
       ((F × F) × (Fin m → K)) => f (eLin (F := F) (K := K) j x)) hcomm'
-    simp only [LinearEquiv.mul_apply] at h1
+    simp only [mul_apply_eq_comp] at h1
     rw [hDx, hSx2, hSx, hDgx] at h1
     exact eLin_injective j h1
   obtain ⟨d, hd⟩ := eq_mul_of_commute_mul (E := E) (ω := (χ a : K))
@@ -1512,7 +1512,7 @@ private theorem commutator_eLin_fix {s t : normOmega E m} {j : Fin m}
       rw [← mul_assoc, mul_inv_cancel₀ hds, one_mul]] at h
     have h' := congrArg (fun w => ((s⁻¹ : normOmega E m) :
       ((F × F) × (Fin m → K)) ≃ₗ[F] ((F × F) × (Fin m → K))) w) h
-    rw [← LinearEquiv.mul_apply, normOmega_inv_mul_cancel] at h'
+    rw [← mul_apply_eq_comp, normOmega_inv_mul_cancel] at h'
     exact h'.symm
   have htin : ∀ y : K, ((t⁻¹ : normOmega E m) :
       ((F × F) × (Fin m → K)) ≃ₗ[F] ((F × F) × (Fin m → K)))
@@ -1523,7 +1523,7 @@ private theorem commutator_eLin_fix {s t : normOmega E m} {j : Fin m}
       rw [← mul_assoc, mul_inv_cancel₀ hdt, one_mul]] at h
     have h' := congrArg (fun w => ((t⁻¹ : normOmega E m) :
       ((F × F) × (Fin m → K)) ≃ₗ[F] ((F × F) × (Fin m → K))) w) h
-    rw [← LinearEquiv.mul_apply, normOmega_inv_mul_cancel] at h'
+    rw [← mul_apply_eq_comp, normOmega_inv_mul_cancel] at h'
     exact h'.symm
   have hcoe : ((⁅s, t⁆ : normOmega E m) : ((F × F) × (Fin m → K)) ≃ₗ[F]
       ((F × F) × (Fin m → K))) =
@@ -1539,7 +1539,7 @@ private theorem commutator_eLin_fix {s t : normOmega E m} {j : Fin m}
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_mul,
       Subgroup.coe_inv, Subgroup.coe_inv]
   rw [hcoe]
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [htin, hsinv, ht, hs]
   congr 1
   field_simp [hds, hdt]
@@ -1579,7 +1579,7 @@ private theorem fixTail_mul {k : ℕ} {u v : normOmega E m}
         ((F × F) × (Fin m → K))) (eLin (F := F) (K := K) j x) =
         eLin (F := F) (K := K) j x := by
   intro j hj x
-  rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hv j hj x, hu j hj x]
+  rw [Subgroup.coe_mul, mul_apply_eq_comp, hv j hj x, hu j hj x]
 
 private theorem fixTail_inv {k : ℕ} {u : normOmega E m}
     (hu : ∀ (j : Fin m), k ≤ (j : ℕ) → ∀ x : K,
@@ -1596,7 +1596,7 @@ private theorem fixTail_inv {k : ℕ} {u : normOmega E m}
       eLin (F := F) (K := K) j x := hu j hj x
   have h2 := congrArg (fun w => ((u⁻¹ : normOmega E m) :
     ((F × F) × (Fin m → K)) ≃ₗ[F] ((F × F) × (Fin m → K))) w) h1
-  rw [← LinearEquiv.mul_apply, normOmega_inv_mul_cancel] at h2
+  rw [← mul_apply_eq_comp, normOmega_inv_mul_cancel] at h2
   simpa using h2.symm
 
 omit [Finite K] [CharP K 2] in
@@ -1681,7 +1681,7 @@ private noncomputable def restrLin {k : ℕ} (hkm : k < m)
               ((F × F) × (Fin m → K)) ≃ₗ[F] ((F × F) × (Fin m → K))) *
               ((u.1 : normOmega E m) :
                 ((F × F) × (Fin m → K)) ≃ₗ[F] ((F × F) × (Fin m → K))))
-              (castIncl hkm.le v) := by rw [LinearEquiv.mul_apply]
+              (castIncl hkm.le v) := by rw [mul_apply_eq_comp]
         _ = (1 : ((F × F) × (Fin m → K)) ≃ₗ[F]
               ((F × F) × (Fin m → K))) (castIncl hkm.le v) := by rw [hc]
         _ = castIncl hkm.le v := rfl
@@ -1718,7 +1718,7 @@ private noncomputable def restrLin {k : ℕ} (hkm : k < m)
               ((F × F) × (Fin m → K)) ≃ₗ[F] ((F × F) × (Fin m → K))) *
               (((u⁻¹ : J).1 : normOmega E m) :
                 ((F × F) × (Fin m → K)) ≃ₗ[F] ((F × F) × (Fin m → K))))
-              (castIncl hkm.le v) := by rw [LinearEquiv.mul_apply]
+              (castIncl hkm.le v) := by rw [mul_apply_eq_comp]
         _ = (1 : ((F × F) × (Fin m → K)) ≃ₗ[F]
               ((F × F) × (Fin m → K))) (castIncl hkm.le v) := by rw [hc]
         _ = castIncl hkm.le v := rfl
@@ -1824,7 +1824,7 @@ private noncomputable def restrHom {k : ℕ} (hkm : k < m)
     have hJmul : ((u * v : J).1 : normOmega E m) =
         (u.1 : normOmega E m) * (v.1 : normOmega E m) := by
       rw [Subgroup.coe_mul]
-    rw [hJmul, Subgroup.coe_mul, LinearEquiv.mul_apply]
+    rw [hJmul, Subgroup.coe_mul, mul_apply_eq_comp]
     change castRestr hkm.le (((u.1 : normOmega E m) :
         ((F × F) × (Fin m → K)) ≃ₗ[F] ((F × F) × (Fin m → K)))
         (((v.1 : normOmega E m) : ((F × F) × (Fin m → K)) ≃ₗ[F]

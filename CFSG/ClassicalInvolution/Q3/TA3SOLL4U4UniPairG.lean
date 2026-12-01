@@ -44,7 +44,9 @@ theorem normalSimpleShape_of_paired (hp : p ≠ 2) {A : hypSU h 2 0} {l : K} (hl
   refine ⟨φ.range, ?_, ?_, isSimpleGroup_range_of_ker_eq_center h4 φ hker,
     isPerfect_range_of_ker_eq_center h4 φ hker, ?_⟩
   · rintro _ ⟨B, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hφ, MonoidHom.comp_apply, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show (hypProj h 2 0) (ψ B) * (hypProj h 2 0) A = (hypProj h 2 0) A * (hypProj h 2 0) (ψ B)
+    rw [← map_mul, ← map_mul]
     congr 1
     refine Subtype.ext (Units.ext ?_)
     simp only [Subgroup.coe_mul, Units.val_mul]

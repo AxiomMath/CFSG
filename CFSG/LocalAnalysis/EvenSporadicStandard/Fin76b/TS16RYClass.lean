@@ -18,7 +18,7 @@ theorem S16ModelClass.of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* 
   obtain ⟨g, hg⟩ := hsq
   have hβt' : e.symm β ∈ centralizer ({e.symm t} : Set X) := by
     rw [mem_centralizer_singleton_iff] at hβt ⊢
-    rw [← map_mul, ← map_mul, hβt]
+    exact hβt.map e.symm
   have := (h (e.symm t) (e.symm β) (by rw [MulEquiv.orderOf_eq]; exact ht2)
     ⟨e.symm g, by rw [← map_mul, hg]⟩ hβt' (by rw [MulEquiv.orderOf_eq]; exact hβ3)).of_mulEquiv e
   simpa using this

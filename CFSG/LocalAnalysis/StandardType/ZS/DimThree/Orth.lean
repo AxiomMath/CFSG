@@ -97,7 +97,7 @@ private lemma conj_root_eq_zo (hp : p ≠ 2) [Module.Finite (ZMod p) U]
   have hSiso : IsIsom p Q (g * t * g.symm) := by
     intro w
     calc Q ((g * t * g.symm) w) = Q (g (t (g.symm w))) := by
-          rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+          rw [mul_apply_eq_comp, mul_apply_eq_comp]
       _ = Q (t (g.symm w)) := hgI _
       _ = Q (g.symm w) := htI _
       _ = Q w := by
@@ -105,14 +105,14 @@ private lemma conj_root_eq_zo (hp : p ≠ 2) [Module.Finite (ZMod p) U]
           rw [LinearEquiv.apply_symm_apply] at h
           exact h.symm
   have hconj : (g * t * g.symm) (g u) = -(g u) := by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.symm_apply_apply, htu,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, LinearEquiv.symm_apply_apply, htu,
       map_neg]
   have hSv : (g * t * g.symm) v = -v := by
     rcases hgu with hgu | hgu
     · rwa [hgu] at hconj
     · rw [hgu, neg_neg] at hconj
       have h2 := congrArg (g * t * g.symm) hconj
-      rw [← LinearEquiv.mul_apply, hSrefl.1] at h2
+      rw [← mul_apply_eq_comp, hSrefl.1] at h2
       simpa using h2.symm
   exact eq_of_isRefl_isIsom_of_apply_eq_neg hp hQ hSrefl hSiso hrR hrI hv hSv hrv
 

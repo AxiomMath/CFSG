@@ -147,7 +147,7 @@ theorem d4RestrictEnd_mul (A : Module.End K (RootModule Tag.D4 K))
     (hB : ∀ v ∈ d4GraphFixedModule K, B v ∈ d4GraphFixedModule K) :
     d4RestrictEnd K (A * B) = d4RestrictEnd K A * d4RestrictEnd K B := by
   refine LinearMap.ext fun w => ?_
-  simp only [d4RestrictEnd, LinearMap.comp_apply, Module.End.mul_apply]
+  simp only [d4RestrictEnd, LinearMap.comp_apply, mul_apply_eq_comp]
   rw [g2ToD4Module_d4ToG2Module (hB _ (g2ToD4Module_mem K w))]
 
 variable {K} in
@@ -155,7 +155,7 @@ theorem apply_mem_d4GraphFixedModule_of_commute {A : Module.End K (RootModule Ta
     (hA : d4DiagramEnd K * A = A * d4DiagramEnd K) {v : RootModule Tag.D4 K}
     (hv : v ∈ d4GraphFixedModule K) : A v ∈ d4GraphFixedModule K := by
   rw [mem_d4GraphFixedModule] at hv ⊢
-  rw [← Module.End.mul_apply, hA, Module.End.mul_apply, hv]
+  rw [← mul_apply_eq_comp, hA, mul_apply_eq_comp, hv]
 
 @[expose] def d4EndHom : ModGL TwistTag.D4.tag K →* Module.End K (RootModule Tag.D4 K) :=
   Units.coeHom _

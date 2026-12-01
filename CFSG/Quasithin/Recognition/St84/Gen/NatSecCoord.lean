@@ -320,7 +320,7 @@ private lemma sq_sub_one_eq_zero_of_trivial_on_relCent (hs : IsSec L Z E)
   have hfixY : ρ (α l) (Additive.ofMul (hs.proj (hs.conjN l x * x⁻¹))) =
       Additive.ofMul (hs.proj (hs.conjN l x * x⁻¹)) := by
     rw [hρ (α l) (hs.proj (hs.conjN l x * x⁻¹)), hσ l, IsSec.conjHom_mk, hprojY]
-  simp only [pow_two, Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+  simp only [pow_two, mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
     LinearMap.zero_apply]
   rw [hstep, hfixY]
   simp

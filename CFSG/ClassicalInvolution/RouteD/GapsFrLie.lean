@@ -200,7 +200,7 @@ theorem mem_lowerRoot_of_comm_central (F : HypFrame Q m)
   have key : ∀ a b c : spinGroup Q, ∀ v, spinAction Q a (spinAction Q b (spinAction Q c v)) =
       spinAction Q (a * b * c) v := by
     intro a b c v
-    simp [map_mul, LinearEquiv.mul_apply]
+    simp [map_mul]
   have hcomm : spinAction Q (F.longSL2 hij true false M) (spinAction Q w (F.vec k true)) =
       η • spinAction Q w (spinAction Q (F.longSL2 hij true false M) (F.vec k true)) := by
     have h1 := hη (spinAction Q w (spinAction Q (F.longSL2 hij true false M) (F.vec k true)))
@@ -209,7 +209,7 @@ theorem mem_lowerRoot_of_comm_central (F : HypFrame Q m)
         F.longSL2 hij true false M * w := by
       simp only [commutatorElement_def]
       group
-    rw [e, map_mul, LinearEquiv.mul_apply] at h1
+    rw [e, map_mul, mul_apply_eq_comp] at h1
     exact h1
   rw [hw, map_add, hgk, hw] at hcomm
   have hMj : spinAction Q (F.longSL2 hij true false M) (F.vec j true) =

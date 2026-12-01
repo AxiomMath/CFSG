@@ -35,7 +35,7 @@ private theorem w135_not_sq_dvd_443520 {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) 
     have hsq : 20 ^ 2 ≤ r ^ 2 := Nat.pow_le_pow_left h20 2
     omega
   interval_cases r <;> norm_num at h385
-  all_goals norm_num at hr
+  norm_num at hr
 
 theorem w135_isSpor_of_center_bot {X : Type} [Group X] {s : TauCeti.SporadicName}
     (hz : Subgroup.center X = ⊥) (h : IsSpor (X ⧸ Subgroup.center X) s) : IsSpor X s :=

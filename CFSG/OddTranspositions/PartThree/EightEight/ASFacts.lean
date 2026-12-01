@@ -36,11 +36,17 @@ theorem StandingAS.not_o4 {hC : HypothesisC D} (h : StandingAS hC) : ¬ O4PairDa
 
 omit [Finite G] in
 theorem StandingAS.derivedSeries_ne {hC : HypothesisC D} (h : StandingAS hC) :
-    derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2 := by
+    Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2 := by
   intro heq
   apply h.2.2.2.2.2.1
-  rw [← map_derivedSeries_eq (QuotientGroup.mk'_surjective _) 1,
-    ← map_derivedSeries_eq (QuotientGroup.mk'_surjective _) 2, heq]
+  -- `derivedSeries` is now a deprecated alias for `Subgroup.derivedSeries`, which is not
+  -- reducible for `rw`; restate the goal with the qualified name.
+  change Subgroup.derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 1 =
+    Subgroup.derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 2
+  have heq' : Subgroup.derivedSeries (Halpha D hC.alpha) 1 =
+      Subgroup.derivedSeries (Halpha D hC.alpha) 2 := heq
+  rw [← Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective _) 1,
+    ← Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective _) 2, heq']
 
 @[expose] noncomputable def starBar (D ρ : Set G) (p : G) :
     Halpha D ρ ⧸ CFSG.solvableRadical (Halpha D ρ) := by

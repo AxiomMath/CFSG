@@ -311,7 +311,7 @@ private theorem eq_one_of_heisMat {ι : Type} [Fintype ι] [DecidableEq ι] {H :
   ext i j
   rw [coe_heisSL]
   show heisMat x i j = (1 : Matrix (Fin 3) (Fin 3) K) i j
-  rw [← hψ x i j, hx, hc, scalar_apply, diagonal_apply, one_apply]
+  rw [← hψ x i j, hx, hc, scalar_apply, diagonal_apply, Matrix.one_apply]
   simp [he.eq_iff]
 
 private theorem blockGL_heisSL_apply (m : ℕ) (x : Heis K) (i j : Fin 3) :

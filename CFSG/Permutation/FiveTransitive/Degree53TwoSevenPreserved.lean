@@ -79,8 +79,13 @@ theorem preserved_card_eq_sixteen
     change (a ^ 5) x = x
     rw [ha5]
     rfl
+  have hb' : b^[5] = id := by
+    funext x
+    change (b ^ 5) x = x
+    rw [hb]
+    rfl
   have hm := Equiv.Perm.card_fixedPoints_modEq (f := b) (p := 5) (n := 1)
-    (by simpa only [pow_one] using hb)
+    (by simpa only [pow_one] using hb')
   change Fintype.card O.orbit % 5 = Fintype.card (Function.fixedPoints a) % 5 at hm
   rw [← Nat.card_eq_fintype_card,← Nat.card_eq_fintype_card] at hm
   have hc := orbit_card_cases hX Q hQ O

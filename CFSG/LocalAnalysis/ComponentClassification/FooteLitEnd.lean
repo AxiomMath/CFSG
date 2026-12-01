@@ -37,10 +37,7 @@ theorem exists_even_inf_normalizer_of_tight
   have hE2 : ∀ x ∈ E, x ^ 2 = 1 := hEel.2
   by_contra hall
   push Not at hall
-  have hodd : OddNormalizerOverlaps C := by
-    intro g hg
-    have h1 := hall g hg
-    rwa [Nat.not_even_iff_odd] at h1
+  have hodd : OddNormalizerOverlaps C := fun g hg => hall g hg
   rcases hT22 C hCtight hodd with hnorm | hse
   ·
     rcases @IsSimpleGroup.eq_bot_or_eq_top_of_normal _ _ hsimple _ hnorm with h1 | h1

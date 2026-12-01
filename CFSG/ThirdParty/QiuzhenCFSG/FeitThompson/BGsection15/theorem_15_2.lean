@@ -419,9 +419,9 @@ private theorem CFSG.section15_ambientDerived_lt_maximal
       exact Subgroup.subgroupOf_eq_top.2 le_rfl
     simpa [section15_ambientDerived_subgroupOf_eq] using hsubtop
   have hcomm_top : commutator M = (⊤ : Subgroup M) := by
-    change derivedSeries M 1 = ⊤ at hDtop
-    rw [derivedSeries_one] at hDtop
-    exact hDtop
+    have h' : Subgroup.derivedSeries M 1 = (⊤ : Subgroup M) := hDtop
+    rw [Subgroup.derivedSeries_one] at h'
+    exact h'
   exact hcomm_lt.ne hcomm_top
 
 /-- If `M_σ` is nilpotent, then it is one of the nilpotent normal Hall
@@ -1825,7 +1825,7 @@ private theorem CFSG.section15_exists_complement_to_normal_sylow_in_msigma
     have hxQM : xM ∈ Q.subgroupOf M := by
       simpa [xM, Subgroup.mem_subgroupOf] using hxQ
     have hconjM : yM * xM * yM⁻¹ ∈ Q.subgroupOf M :=
-      Subgroup.Normal.conj_mem hQnormM xM hxQM yM
+      hQnormM.conj_mem xM hxQM yM
     have hconjQ : (((y * x * y⁻¹ : S) : G)) ∈ Q := by
       simpa [xM, yM, Subgroup.mem_subgroupOf] using hconjM
     simpa [Qloc, Subgroup.mem_subgroupOf] using hconjQ

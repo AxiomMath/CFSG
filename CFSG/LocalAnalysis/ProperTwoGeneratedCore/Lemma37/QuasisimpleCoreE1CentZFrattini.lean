@@ -14,7 +14,7 @@ variable {X : Type} [Group X]
 theorem conj_mem_map_subtype {H : Subgroup X} {K : Subgroup H} [K.Normal] {g a : X}
     (hg : g ∈ H) (ha : a ∈ K.map H.subtype) : g * a * g⁻¹ ∈ K.map H.subtype := by
   obtain ⟨k, hk, rfl⟩ := Subgroup.mem_map.mp ha
-  exact ⟨⟨g, hg⟩ * k * ⟨g, hg⟩⁻¹, Subgroup.Normal.conj_mem inferInstance k hk _, rfl⟩
+  exact ⟨⟨g, hg⟩ * k * ⟨g, hg⟩⁻¹, (inferInstance : K.Normal).conj_mem k hk _, rfl⟩
 
 theorem odd_orderOf_of_mem_map_pPrimeCore [Finite X] {H : Subgroup X} {a : X}
     (ha : a ∈ (CFSG.pPrimeCore 2 H).map H.subtype) : Odd (orderOf a) := by

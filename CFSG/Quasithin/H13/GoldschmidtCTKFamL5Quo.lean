@@ -154,8 +154,8 @@ theorem step_CD [Finite W] (hK : Nat.card K = 2) (hW : Nat.card W = 32)
   have hFx : ∀ w ∈ F, act x w ∈ F := by
     intro w hw v hv
     have h1 : v * x = x * (x⁻¹ * v * x) := by group
-    have h2 : act v (act x w) = act (v * x) w := by rw [map_mul, LinearEquiv.mul_apply]
-    rw [h2, h1, map_mul, LinearEquiv.mul_apply, hw _ (hx2 v hv)]
+    have h2 : act v (act x w) = act (v * x) w := by rw [map_mul, mul_apply_eq_comp]
+    rw [h2, h1, map_mul, mul_apply_eq_comp, hw _ (hx2 v hv)]
   have hpar := card_modEq_fix act V hV2 Set.univ (fun _ _ _ _ => Set.mem_univ _)
   have e : {w | w ∈ (Set.univ : Set W) ∧ ∀ h ∈ V, act h w = w} = (F : Set W) := by
     ext w
@@ -189,7 +189,7 @@ theorem step_CD [Finite W] (hK : Nat.card K = 2) (hW : Nat.card W = 32)
     intro w hw v hv
     have h1 : act v (act x w) - act x w = act x (act (x⁻¹ * v * x) w - w) := by
       have : v * x = x * (x⁻¹ * v * x) := by group
-      rw [map_sub, ← LinearEquiv.mul_apply, ← map_mul, this, map_mul, LinearEquiv.mul_apply]
+      rw [map_sub, ← mul_apply_eq_comp, ← map_mul, this, map_mul, mul_apply_eq_comp]
     rw [h1]
     exact hFx _ (hw _ (hx2 v hv))
   have hFsub : (F : Set W) ⊂ (fix2 act V F : Set W) := by

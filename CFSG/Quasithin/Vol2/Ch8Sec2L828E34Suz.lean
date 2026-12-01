@@ -146,9 +146,9 @@ theorem outer_odd_e34 {X : Type} [Group X] {a : ℕ} (ha : 1 ≤ a)
   have hodd : Odd (Nat.card (Outer ↥N)) :=
     (CFSG.LieType.Suzuki.Suzuki_model_and_perfect_cover_outer_cyclicity.{0} ↥N 2 (2 * a + 1) hM).1.2.2
   let conjN : A → (↥N ≃* ↥N) := fun x =>
-    { toFun := fun m => ⟨x * m * x⁻¹, Subgroup.Normal.conj_mem inferInstance (m : A) m.2 x⟩
+    { toFun := fun m => ⟨x * m * x⁻¹, Subgroup.Normal.conj_mem (m : A) m.2 x⟩
       invFun := fun m => ⟨x⁻¹ * m * x, by
-        simpa using Subgroup.Normal.conj_mem inferInstance (m : A) m.2 x⁻¹⟩
+        simpa using Subgroup.Normal.conj_mem (m : A) m.2 x⁻¹⟩
       left_inv := fun m => Subtype.ext (by simp [mul_assoc])
       right_inv := fun m => Subtype.ext (by simp [mul_assoc])
       map_mul' := fun m m' => Subtype.ext (by simp [mul_assoc]) }

@@ -645,7 +645,8 @@ private theorem sqClosure_EX_eq_sqClosure_EX_neg
     have h1 : E = E ⊓ t.PX X := (inf_eq_left.mpr hEP).symm
     have h3 : E ⊓ (V ⊔ E2) = (E ⊓ E2) ⊔ V := by
       rw [sup_comm V E2]
-      exact (Subgroup.inf_sup_assoc_of_le (H := E2) (K := E) (N := V) hE2V hVE).symm
+      exact (Subgroup.inf_sup_assoc_of_le (H := E2) (K := E) (N := V)
+        (Subgroup.coe_mul_of_left_le_normalizer_right E2 V hE2V) hVE).symm
     calc E = E ⊓ t.PX X := h1
       _ = E ⊓ (V ⊔ E2) := by rw [hPsup]
       _ = (E ⊓ E2) ⊔ V := h3

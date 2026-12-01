@@ -314,7 +314,7 @@ theorem rankTwoParabolicFact_of (hF : FactL2LieParabolic) : RankTwoParabolicFact
   rw [hbot] at hs
   have : Subsingleton (ModO2 (⊥ : Subgroup X)) := by
     have : Subsingleton ↥(⊥ : Subgroup X) := inferInstance
-    infer_instance
+    exact Quotient.instSubsingletonQuotient _
   obtain ⟨a, b, hab⟩ := exists_pair_ne (ModO2 (⊥ : Subgroup X))
   exact hab (Subsingleton.elim a b)
 

@@ -78,7 +78,7 @@ theorem a7fCen_conj (σ : Equiv.Perm (Fin 7)) {u : Vn 7 ≃ₗ[ZMod 3] Vn 7} (hu
   have key : ∀ c : Fin 7, ((permN σ * u * (permN σ)⁻¹) v - v) (σ c) =
       (u (permN σ⁻¹ v) - permN σ⁻¹ v) c := by
     intro c
-    rw [permN_inv, LinearEquiv.mul_apply, LinearEquiv.mul_apply, Pi.sub_apply, Pi.sub_apply,
+    rw [permN_inv, mul_apply_eq_comp, mul_apply_eq_comp, Pi.sub_apply, Pi.sub_apply,
       permN_apply, permN_apply, Equiv.symm_apply_apply, Equiv.Perm.inv_def, Equiv.symm_symm]
   change ((permN σ * u * (permN σ)⁻¹) v - v) (σ a) = ((permN σ * u * (permN σ)⁻¹) v - v) (σ b)
   rw [key, key]

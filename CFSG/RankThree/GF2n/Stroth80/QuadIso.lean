@@ -138,7 +138,7 @@ theorem finrank_range_eq_two {T : M₀.E →ₗ[K] M₀.E} (hT : ∀ e, M₀.Qf 
       exact hTh₀ (by rw [hc₀, zero_smul, add_zero])
     have he₀R : e₀ ∈ LinearMap.range (T - 1) :=
       ⟨c₀⁻¹ • h₀, by
-        rw [map_smul, LinearMap.sub_apply, Module.End.one_apply, hc₀, add_sub_cancel_left,
+        rw [map_smul, LinearMap.sub_apply, one_apply_eq_self, hc₀, add_sub_cancel_left,
           smul_smul, inv_mul_cancel₀ hc₀0, one_smul]⟩
     have hspan : Submodule.span K {e₀} = LinearMap.range (T - 1) := by
       refine Submodule.eq_of_le_of_finrank_le ?_ ?_

@@ -47,7 +47,7 @@ theorem commute_eichler_of_fix_perp {U : Submodule (ZMod 2) V} (hU : PolarNondeg
   refine LinearEquiv.ext fun v => ?_
   obtain ⟨u, hu, u', hu', rfl⟩ := Submodule.mem_sup.mp ((isCompl_perp hU).sup_eq_top ▸
     Submodule.mem_top (x := v))
-  simp only [LinearEquiv.mul_apply, map_add]
+  simp only [mul_apply_eq_comp, map_add]
   rw [hxP u' hu', hfix _ (hxU u hu), hfix u hu, hxP _ (hstab u' hu')]
 
 theorem commutator_le_of_commute_planes (hQ : (polarBilin Q).Nondegenerate)

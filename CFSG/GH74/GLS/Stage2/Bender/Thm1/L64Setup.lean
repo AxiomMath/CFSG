@@ -195,7 +195,7 @@ theorem le_centralizer_commutator_of_map {Q R' P' B' : Subgroup Y} [Q.Normal] [R
     group
   have hwR : w ∈ R' := Subgroup.commutator_le_left R' P' hw
   have hcR : b * w * b⁻¹ * w⁻¹ ∈ R' :=
-    R'.mul_mem (Normal.conj_mem ‹R'.Normal› w hwR b) (R'.inv_mem hwR)
+    R'.mul_mem (Normal.conj_mem (H := R') w hwR b) (R'.inv_mem hwR)
   have h1 : b * w * b⁻¹ * w⁻¹ = 1 := by
     have := hQR.le_bot ⟨hcQ, hcR⟩
     simpa using this

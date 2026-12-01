@@ -304,7 +304,7 @@ private def StabM0 : Subgroup SL(6, ZMod 2) where
   mul_mem' := by
     intro g h hg hh x
     simp only [Set.mem_ofPred_eq] at hg hh ⊢
-    rw [map_mul, LinearEquiv.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
     exact (hh x).trans (hg _)
   inv_mem' := by
     intro g hg x
@@ -312,7 +312,7 @@ private def StabM0 : Subgroup SL(6, ZMod 2) where
     rw [map_inv]
     have hInv :
         (Matrix.SpecialLinearGroup.toLin' g) ((Matrix.SpecialLinearGroup.toLin' g)⁻¹ x) = x := by
-      rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+      rw [← mul_apply_eq_comp, mul_inv_cancel]
       rfl
     exact ((hg ((Matrix.SpecialLinearGroup.toLin' g)⁻¹ x)).trans
       (iff_of_eq (congrArg (fun z => z ∈ M0) hInv))).symm

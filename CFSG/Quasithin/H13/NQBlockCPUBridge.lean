@@ -44,7 +44,7 @@ theorem cpu_data_subgroupOf {H R K M : Subgroup G} (hRH : R ≤ H) (hR2 : IsPGro
         (normalizer ((R.subgroupOf H : Subgroup H) : Set H)).subtype =
         pCoreOf 2 (normalizer ((R.subgroupOf H : Subgroup H) : Set H)) := by
       unfold pCoreOf
-      try with_reducible rfl
+      with_reducible rfl
     rw [e1, pCoreOf_map_subtype, map_subtype_normalizer_eq, map_subgroupOf_eq_of_le hRH, hRc]
   ·
     have hc : CFSG.IsCharacteristicP 2 ↥K := by

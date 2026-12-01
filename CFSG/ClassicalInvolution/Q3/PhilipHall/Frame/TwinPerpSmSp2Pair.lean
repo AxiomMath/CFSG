@@ -279,8 +279,9 @@ theorem exists_commuting_q8 (h : PerpHypS n Y R S t) :
     have := Subgroup.orderOf_dvd_natCard (K ⊓ K') (Subgroup.mem_inf.mpr ⟨hz.mem, hz'.mem⟩)
     rw [ht2] at this
     simpa using this
-  have h1 : 1 ≤ padicValNat 2 (Nat.card ↥(K ⊓ K')) :=
-    (padicValNat_dvd_iff_le (p := 2) Nat.card_pos.ne').mp hdvd
+  have h1 : 1 ≤ padicValNat 2 (Nat.card ↥(K ⊓ K')) := by
+    simpa [Nat.padicValNat_def] using
+      (multiplicity_dvd_iff_le (p := 2) Nat.card_pos.ne').mp hdvd
   have hcomm : ⁅K, K'⁆ ≤ oddCoreOf K ⊓ oddCoreOf K' := h4.2 (le_antisymm h4.1 h1)
   have hKK' : ⁅K, K'⁆ ≤ K' :=
     hcomm.trans (inf_le_right.trans (CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeaf.oddCoreOf_le' K'))

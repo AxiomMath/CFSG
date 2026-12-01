@@ -30,6 +30,7 @@ open Sec8
 @[expose] def seedB {D : ExtData MC} (q0 : Bool) (x : Ext D) : Bool :=
   !x.e && (inE 6 x.a || inE 7 x.a || (q0 && codeMC x.a == 16))
 
+set_option synthInstance.maxSize 512 in
 @[expose] def checkA (D : ExtData MC) (bs : ℕ) (qb q0 : Bool) (reps : List ℕ) (tab g cg : ℕ) :
     Bool :=
   reps.all (fun r => seedB q0 (ofCodeE (D := D) r)) &&
@@ -42,6 +43,7 @@ open Sec8
   decide (ofCodeE (D := D) cg * (ofCodeE g * ofCodeE g) * (ofCodeE cg)⁻¹ = Ext.incl D MC.t ∨
     ofCodeE (D := D) cg * (ofCodeE g * ofCodeE g) * (ofCodeE cg)⁻¹ = Ext.incl D MC.u)
 
+set_option synthInstance.maxSize 512 in
 @[expose] def checkE (D : ExtData MC) (bs : ℕ) (qb : Bool) (reps : List ℕ) (tab : ℕ) : Bool :=
   decide (64 ≤ ccE (Ext.incl D MC.u)) && chiB bs qb (Ext.incl D MC.u) &&
   reps.all (fun r => seedB false (ofCodeE (D := D) r) || decide (ccE (ofCodeE (D := D) r) ≠ 64) ||

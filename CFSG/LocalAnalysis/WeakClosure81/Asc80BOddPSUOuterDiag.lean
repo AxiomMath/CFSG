@@ -387,11 +387,11 @@ private lemma det_eq_pow_mul_pow {T : Module.End K (Fin n → K)} {γ : K}
     rw [Module.End.mem_eigenspace_iff, hv', map_smul, hv']
   have h1 : T.restrict hP = γ • (1 : Module.End K (T.eigenspace γ)) := by
     refine LinearMap.ext fun v => Subtype.ext ?_
-    rw [LinearMap.restrict_apply, LinearMap.smul_apply, Module.End.one_apply]
+    rw [LinearMap.restrict_apply, LinearMap.smul_apply, one_apply_eq_self]
     exact Module.End.mem_eigenspace_iff.mp v.2
   have h2' : T.restrict hQ = (-γ) • (1 : Module.End K (T.eigenspace (-γ))) := by
     refine LinearMap.ext fun v => Subtype.ext ?_
-    rw [LinearMap.restrict_apply, LinearMap.smul_apply, Module.End.one_apply]
+    rw [LinearMap.restrict_apply, LinearMap.smul_apply, one_apply_eq_self]
     exact Module.End.mem_eigenspace_iff.mp v.2
   have hdet := CFSG.RankThree.PartOne.KCUnitary.det_eq_mul_det_of_isCompl hcompl T hP hQ
   rw [h1, h2'] at hdet

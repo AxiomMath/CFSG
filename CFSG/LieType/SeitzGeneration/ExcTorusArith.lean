@@ -48,7 +48,7 @@ theorem ordProj_pow_sub_one_of_dvd {p q e k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
   have h1 : 1 < q ^ e := Nat.one_lt_pow he0 (by omega)
   have hpq' : ¬ p ∣ q ^ e := fun h => hpq (hp.dvd_of_dvd_pow h)
   have hodd : Odd p := hp.odd_of_ne_two hp2
-  have := padicValNat.pow_sub_pow (x := q ^ e) (y := 1) (p := p) hodd h1 (by simpa using hdvd)
+  have := Nat.multiplicity_pow_sub_pow (x := q ^ e) (y := 1) (p := p) hodd h1 (by simpa using hdvd)
     hpq' (n := k) hk
   rw [one_pow, ← pow_mul] at this
   have hne1 : q ^ (e * k) - 1 ≠ 0 := by

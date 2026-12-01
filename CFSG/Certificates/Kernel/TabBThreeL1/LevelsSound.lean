@@ -83,7 +83,7 @@ theorem ch17575_eLab_apply (j k : Fin 78) : eLab R j (lab k) = if j = k then 1 e
 theorem ch17575_eq_sum (y : RootModule Tag.E6 R) : y = ∑ k : Fin 78, y (lab k) • eLab R k := by
   ext l
   obtain ⟨k₀, rfl⟩ := lab_surjective l
-  rw [_root_.Finsupp.finsetSum_apply, Finset.sum_eq_single k₀]
+  rw [Finsupp.finsetSum_apply, Finset.sum_eq_single k₀]
   · rw [Finsupp.smul_apply, ch17575_eLab_apply, ite_eq_left rfl, smul_eq_mul, mul_one]
   · intro j _ hj
     rw [Finsupp.smul_apply, ch17575_eLab_apply, ite_eq_right hj, smul_zero]

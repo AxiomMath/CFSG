@@ -33,12 +33,12 @@ theorem g2AdjFixDim_conj {L : Type} [Field L] (g x : ModGL .G2 L) :
             (((g⁻¹ : ModGL .G2 L) : Module.End L (RootModule .G2 L)) v)) := rfl
     have e2 : (g : Module.End L (RootModule .G2 L))
         (((g⁻¹ : ModGL .G2 L) : Module.End L (RootModule .G2 L)) v) = v := by
-      rw [← Module.End.mul_apply, h2, Module.End.one_apply]
-    simp only [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, e1]
+      rw [← mul_apply_eq_comp, h2, one_apply_eq_self]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, e1]
     constructor
     · intro hv
       have := congrArg ((g⁻¹ : ModGL .G2 L) : Module.End L (RootModule .G2 L)) hv
-      rw [← Module.End.mul_apply, h1, Module.End.one_apply] at this
+      rw [← mul_apply_eq_comp, h1, one_apply_eq_self] at this
       exact this
     · intro hv
       rw [hv, e2]
@@ -87,7 +87,7 @@ theorem eight_le_g2AdjFixDim_tz_one
   have hmem : ∀ i, Finsupp.single (lab i) (1 : L) ∈
       LinearMap.ker (((tz 1 ω : ModGL .G2 L) : Module.End L (RootModule .G2 L)) - 1) := by
     intro i
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, hfix i, Module.End.one_apply, sub_self]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, hfix i, one_apply_eq_self, sub_self]
   let F : Fin 2 ⊕ Fin 6 → LinearMap.ker
       (((tz 1 ω : ModGL .G2 L) : Module.End L (RootModule .G2 L)) - 1) :=
     fun i => ⟨Finsupp.single (lab i) 1, hmem i⟩

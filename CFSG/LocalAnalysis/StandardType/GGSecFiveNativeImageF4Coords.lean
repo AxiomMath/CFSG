@@ -321,7 +321,7 @@ theorem card_bCoordinateBlock_four_le {p : ℕ} (_hp : p.Prime) :
   have hφ_le : φ.range ≤ bCoordinateBlock 4 p 3 := by
     rintro _ ⟨w, rfl⟩
     have hw : w ∈ Subgroup.closure (Set.range (CoxeterMatrix.B 3).toCoxeterSystem.simple) := by
-      rw [(CoxeterMatrix.B 3).toCoxeterSystem.subgroup_closure_range_simple]
+      rw [(CoxeterMatrix.B 3).toCoxeterSystem.subgroupClosure_range_simple]
       exact Subgroup.mem_top w
     induction hw using Subgroup.closure_induction with
     | mem x hx =>
@@ -451,7 +451,7 @@ theorem card_dCoordinateBlock_four_le {p : ℕ} (_hp : p.Prime) :
   have hφ_le : φ.range ≤ dCoordinateBlock 4 p 3 := by
     rintro _ ⟨w, rfl⟩
     have hw : w ∈ Subgroup.closure (Set.range (CoxeterMatrix.A 3).toCoxeterSystem.simple) := by
-      rw [(CoxeterMatrix.A 3).toCoxeterSystem.subgroup_closure_range_simple]
+      rw [(CoxeterMatrix.A 3).toCoxeterSystem.subgroupClosure_range_simple]
       exact Subgroup.mem_top w
     induction hw using Subgroup.closure_induction with
     | mem x hx =>
@@ -727,7 +727,7 @@ theorem le_dCoordinateBlock_of_coxeterA3 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
       ((e w : ↥R) : MulAut (V4 p)) ∈ dCoordinateBlock 4 p 3 := by
     intro w
     have hw : w ∈ Subgroup.closure (Set.range (CoxeterMatrix.A 3).toCoxeterSystem.simple) := by
-      rw [(CoxeterMatrix.A 3).toCoxeterSystem.subgroup_closure_range_simple]
+      rw [(CoxeterMatrix.A 3).toCoxeterSystem.subgroupClosure_range_simple]
       exact Subgroup.mem_top w
     induction hw using Subgroup.closure_induction with
     | mem y hy =>

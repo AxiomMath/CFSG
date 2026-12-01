@@ -25,7 +25,7 @@ private lemma ggLinMove_neg_of_involution
   rintro x ⟨v, rfl⟩
   have hr' : r.toLinearMap (r.toLinearMap v) = v := by
     have h := congrArg (fun e : V ≃ₗ[ZMod p] V => e v) hr
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   change r.toLinearMap ((r.toLinearMap - LinearMap.id : V →ₗ[ZMod p] V) v) =
     -((r.toLinearMap - LinearMap.id : V →ₗ[ZMod p] V) v)
   rw [LinearMap.sub_apply, LinearMap.id_apply, map_sub, hr']
@@ -151,7 +151,7 @@ theorem ggLin_bar_abstract
         have hainv : a⁻¹ u ∈ ggLinCom (A : Set (V ≃ₗ[ZMod p] V)) :=
           hUstab a⁻¹ (A.inv_mem ha) u hu
         calc (a * ε * a⁻¹ * ε⁻¹) u
-            = a (ε (a⁻¹ (ε u))) := by simp only [LinearEquiv.mul_apply, hεinv]
+            = a (ε (a⁻¹ (ε u))) := by simp only [mul_apply_eq_comp, hεinv]
           _ = a (ε (a⁻¹ (-u))) := by rw [hεneg u hu]
           _ = a (ε (-(a⁻¹ u))) := by rw [map_neg]
           _ = a (-(ε (a⁻¹ u))) := by rw [map_neg]

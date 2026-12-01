@@ -105,8 +105,8 @@ theorem eq_of_fix_iff (H : Hyp4 S g) (C : Cons311 S g) {σ τ : S.O} (hσ : σ �
     · rintro ⟨hv, -⟩
       refine ⟨hv, fun x hx => ?_⟩
       have hst : σ * τ ∈ vecStab S v := by
-        rw [mem_vecStab, Subgroup.coe_mul, LinearEquiv.mul_apply, ← hagree v hv]
-        rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, S4.mul_self_of_mem_Lbar S haQ hσ]
+        rw [mem_vecStab, Subgroup.coe_mul, mul_apply_eq_comp, ← hagree v hv]
+        rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, S4.mul_self_of_mem_Lbar S haQ hσ]
         rfl
       exact (mem_vecStab.mp ((zpowers_le.mpr hst) hx))
   have h1 := card_mul_two_pow_finrank_fix H C hK

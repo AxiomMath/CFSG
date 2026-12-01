@@ -235,7 +235,7 @@ theorem tModel4 : TModel (SpecialLinearGroup (Fin 4) (ZMod 2)) (R sA4 sB4) :=
     (hconj_of_trace normData4.toE9Data (fun g => (g : Matrix (Fin 4) (Fin 4) (ZMod 2)).trace)
       trace_conj_sl trace4' trace4)
     cent4_sl (deltaS (Or.inl rfl))
-    (fun _x hx => deltaS_apply _ (sym_R normData4.toE9Data sym4 (inv_mem hx)))
+    (fun _ hx => deltaS_apply _ (sym_R normData4.toE9Data sym4 (inv_mem hx)))
     (autForm (Or.inl rfl))
 
 theorem tModel5 : TModel (SpecialLinearGroup (Fin 5) (ZMod 2)) (R sA5 sB5) :=
@@ -243,7 +243,7 @@ theorem tModel5 : TModel (SpecialLinearGroup (Fin 5) (ZMod 2)) (R sA5 sB5) :=
     (hconj_of_trace normData5.toE9Data (fun g => (g : Matrix (Fin 5) (Fin 5) (ZMod 2)).trace)
       trace_conj_sl trace5' trace5)
     cent5_sl (deltaS (Or.inr rfl))
-    (fun _x hx => deltaS_apply _ (sym_R normData5.toE9Data sym5 (inv_mem hx)))
+    (fun _ hx => deltaS_apply _ (sym_R normData5.toE9Data sym5 (inv_mem hx)))
     (autForm (Or.inr rfl))
 
 theorem card_R_sylow4 : Nat.card (R sA4 sB4) =
@@ -251,7 +251,7 @@ theorem card_R_sylow4 : Nat.card (R sA4 sB4) =
   rw [normData4.toE9Data.card_R, card_specialLinearGroup_four (Nat.card_zmod 2),
     Nat.factorization_def _ Nat.prime_three]
   have : padicValNat 3 20160 = 2 := by decide +kernel
-  rw [this]
+  rw [← Nat.padicValNat_def, this]
   norm_num
 
 theorem card_R_sylow5 : Nat.card (R sA5 sB5) =
@@ -259,7 +259,7 @@ theorem card_R_sylow5 : Nat.card (R sA5 sB5) =
   rw [normData5.toE9Data.card_R, card_specialLinearGroup_five (Nat.card_zmod 2),
     Nat.factorization_def _ Nat.prime_three]
   have : padicValNat 3 9999360 = 2 := by decide +kernel
-  rw [this]
+  rw [← Nat.padicValNat_def, this]
   norm_num
 
 end Model

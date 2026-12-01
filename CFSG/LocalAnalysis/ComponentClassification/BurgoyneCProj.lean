@@ -106,8 +106,8 @@ theorem isSubnormal_map_mk (hZ : Z ≤ center G) (A : G) {M : Subgroup G}
   set C := centralizer ({QuotientGroup.mk' Z A} : Set (G ⧸ Z)) with hCdef
   have hCA : (centralizer ({A} : Set G)).map (QuotientGroup.mk' Z) ≤ C := by
     rintro _ ⟨m, hm, rfl⟩
-    rw [hCdef, mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.1 hm]
+    rw [hCdef, mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+      (mem_centralizer_singleton_iff.1 hm).eq]
   have hnorm : (((centralizer ({A} : Set G)).map (QuotientGroup.mk' Z)).subgroupOf C).Normal := by
     refine ⟨fun a ha b => ?_⟩
     rw [mem_subgroupOf] at ha ⊢
@@ -172,8 +172,8 @@ theorem normal_map_of_normalizes (A : H₀) {M : Subgroup H₀}
         (centralizer ({projH H₀ A} : Set (StatedProj H₀)))).Normal := by
   have hle : M.map (projH H₀) ≤ centralizer ({projH H₀ A} : Set (StatedProj H₀)) := by
     rintro _ ⟨m, hm, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      (mem_centralizer_singleton_iff.1 (hM hm))]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+      (mem_centralizer_singleton_iff.1 (hM hm)).eq]
   refine ⟨hle, ⟨fun a ha b => ?_⟩⟩
   rw [mem_subgroupOf] at ha ⊢
   obtain ⟨m, hm, hma⟩ := ha

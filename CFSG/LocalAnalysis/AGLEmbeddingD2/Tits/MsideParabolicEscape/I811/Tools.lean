@@ -11,38 +11,38 @@ namespace CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.I811
 open CFSG.QuasithinUnique
 
 theorem exists_isPerfect_derivedSeries (N : Type*) [Group N] [Finite N] :
-    ∃ n, Group.IsPerfect ↥(derivedSeries N n) := by
+    ∃ n, Group.IsPerfect ↥(Subgroup.derivedSeries N n) := by
   classical
-  have hanti : ∀ n, derivedSeries N (n + 1) ≤ derivedSeries N n := fun n => by
-    rw [derivedSeries_succ]
+  have hanti : ∀ n, Subgroup.derivedSeries N (n + 1) ≤ Subgroup.derivedSeries N n := fun n => by
+    rw [Subgroup.derivedSeries_succ]
     exact Subgroup.commutator_le_self _
   by_contra h
   push Not at h
-  have hlt : ∀ n, Nat.card (derivedSeries N (n + 1)) < Nat.card (derivedSeries N n) := by
+  have hlt : ∀ n, Nat.card (Subgroup.derivedSeries N (n + 1)) < Nat.card (Subgroup.derivedSeries N n) := by
     intro n
     refine Subgroup.card_lt_of_lt (lt_of_le_of_ne (hanti n) fun heq => h n ?_)
-    rw [Subgroup.isPerfect_iff, ← derivedSeries_succ, heq]
-  have hle : ∀ n, Nat.card (derivedSeries N n) + n ≤ Nat.card N := by
+    rw [Subgroup.isPerfect_iff, ← Subgroup.derivedSeries_succ, heq]
+  have hle : ∀ n, Nat.card (Subgroup.derivedSeries N n) + n ≤ Nat.card N := by
     intro n
     induction n with
-    | zero => simp [derivedSeries_zero]
+    | zero => simp [Subgroup.derivedSeries_zero]
     | succ n ih =>
       have := hlt n
       omega
   have h1 := hle (Nat.card N + 1)
-  have h2 : 0 < Nat.card (derivedSeries N (Nat.card N + 1)) := Nat.card_pos
+  have h2 : 0 < Nat.card (Subgroup.derivedSeries N (Nat.card N + 1)) := Nat.card_pos
   omega
 
 theorem isSolvable_quotient_derivedSeries (N : Type*) [Group N] (n : ℕ) :
-    Group.IsSolvable (N ⧸ derivedSeries N n) := by
+    Group.IsSolvable (N ⧸ Subgroup.derivedSeries N n) := by
   refine ⟨⟨n, ?_⟩⟩
-  rw [← map_derivedSeries_eq (QuotientGroup.mk'_surjective (derivedSeries N n)) n,
+  rw [← Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective (Subgroup.derivedSeries N n)) n,
     QuotientGroup.map_mk'_self]
 
 theorem not_isPSolvable_derivedSeries {p : ℕ} [Fact p.Prime] {N : Type} [Group N] [Finite N]
     (hN : ¬ CFSG.HallHigman.IsPSolvable p N) (n : ℕ) :
-    ¬ CFSG.HallHigman.IsPSolvable p ↥(derivedSeries N n) := fun h =>
-  hN (OrdinaryProofs.PSolvableClosure.isPSolvable_of_normal (derivedSeries N n) h
+    ¬ CFSG.HallHigman.IsPSolvable p ↥(Subgroup.derivedSeries N n) := fun h =>
+  hN (OrdinaryProofs.PSolvableClosure.isPSolvable_of_normal (Subgroup.derivedSeries N n) h
     (isPSolvable_of_isSolvable' Fact.out (isSolvable_quotient_derivedSeries N n)))
 
 theorem isPSolvable_of_isPSolvable_map {B : Type} [Group B] [Finite B] (O : Subgroup B)

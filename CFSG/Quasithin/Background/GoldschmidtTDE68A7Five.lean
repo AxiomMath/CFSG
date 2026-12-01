@@ -126,7 +126,7 @@ theorem le_N7_of_perfect (H : Subgroup G7) (hH : H ≤ fixedSub (cj pb))
         have ha5 := apply_five_of_comm _ (hc a)
         rcases hb with hb | hb <;> rcases ha with ha | ha <;>
           simp [hb, ha, ha5, pb_four, pb_five] }
-  have hker : commutator ↥H ≤ eps.ker := Abelianization.commutator_subset_ker eps
+  have hker : commutator ↥H ≤ eps.ker := Group.Abelianization.commutator_le_ker eps
   rw [Group.isPerfect_def.1 hperf] at hker
   intro g hg
   have h1 : eps ⟨g, hg⟩ = 1 := MonoidHom.mem_ker.1 (hker (Subgroup.mem_top _))

@@ -55,13 +55,17 @@ theorem sl2_facts {K : Type*} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] (h
   have hsq : q ^ 2 = p ^ (2 * f) := by rw [hq, ← pow_mul, mul_comm]
   refine ⟨?_, X10CV.nu_center_le_one e, ?_, ?_, ?_⟩
   · have h1 := X10CV.padicValNat_le_of_dvd' 2 Nat.card_pos.ne' hdvd
-    rw [hcard, padicValNat.mul (by omega) hqq, padicValNat.eq_zero_of_not_dvd hq2, zero_add,
-      hsq] at h1
+    rw [hcard] at h1
+    have hm : padicValNat 2 (q * (q ^ 2 - 1)) = padicValNat 2 (q ^ 2 - 1) := by
+      rw [Nat.padicValNat_def, Nat.multiplicity_mul (p := 2) (by omega) hqq,
+        multiplicity_eq_zero_of_not_dvd hq2, zero_add, ← Nat.padicValNat_def]
+    rw [hm, hsq] at h1
     exact h1
   · exact (three_dvd_mul_sq_sub_one' hq1.le).trans (hcard ▸ hdvd)
   · exact (Dvd.intro _ rfl : q ∣ q * (q ^ 2 - 1)).trans (hcard ▸ hdvd)
   · rw [hcard]
-    exact (padicValNat_dvd_iff_le hA0).mp (Dvd.intro _ rfl)
+    have h := (multiplicity_dvd_iff_le (p := p) hA0).mp (Dvd.intro _ rfl)
+    simpa only [Nat.padicValNat_def] using h
 
 noncomputable def quotientSubgroupOfEquiv {M C : Subgroup G} (hMC : M ≤ C) :
     ↥(M.subgroupOf C) ⧸ pPrimeCore 2 ↥(M.subgroupOf C) ≃* ↥M ⧸ pPrimeCore 2 ↥M :=
@@ -84,7 +88,11 @@ theorem seven_le_nu (hO : pPrimeCore 2 G = ⊥) {z : G} (hzZ : z ∈ center G) (
     have h1 := eq_bot_of_card_eq _ hcard
     rw [h1, mem_bot] at hzc
     exact hz1 (congrArg Subtype.val hzc)
-  rw [hn, hcard, padicValNat.prime_pow]
+  rw [hn, hcard]
+  have hval : padicValNat 2 (2 ^ n) = n := by
+    rw [Nat.padicValNat_def]
+    exact Nat.multiplicity_prime_pow n
+  rw [hval]
   omega
 
 end Facts
@@ -144,8 +152,10 @@ theorem false_of_same_l34 (hO : pPrimeCore 2 G = ⊥) {t : G}
   have hf₁ := (sl2_facts hp2 hK e₁).2.2.2.2
   have hf₂ := (sl2_facts hp2 hK e₂).2.2.2.2
   have h2 := X10CV.nu_le_of_le p (sup_le h₁L h₂L)
-  have h3 : p ^ (2 * f) ∣ Nat.card L :=
-    (padicValNat_dvd_iff_le Nat.card_pos.ne').mpr (by omega)
+  have h3 : p ^ (2 * f) ∣ Nat.card L := by
+    have hle : 2 * f ≤ padicValNat p (Nat.card L) := by omega
+    rw [Nat.padicValNat_def] at hle
+    exact (multiplicity_dvd_iff_le (p := p) Nat.card_pos.ne').mpr hle
   exact hnd ((X10CL.l34_component hO hL hL34).2 p (2 * f) Fact.out hp2 h3)
 
 theorem thirteen_le_of_two_l34 (hO : pPrimeCore 2 G = ⊥) {L₁ L₂ : Subgroup G}

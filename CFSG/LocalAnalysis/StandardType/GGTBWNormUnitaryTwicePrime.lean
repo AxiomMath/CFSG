@@ -100,7 +100,7 @@ theorem false_of_unitary_noncomm_three (h : UnitaryFieldData 2 n K)
       TypeA.inducedSub ψ A)
     (hxU : x ∈ primeFormUnitary h (idGram K d)) (hxp : x ^ 3 = 1) {u : Kˣ} (hu1 : u ≠ 1)
     (hup : u ^ 3 = 1) (hxy : x * y = GeneralLinearGroup.scalar (Fin d) u * (y * x))
-    [Fact (Nat.Prime 3)] {Λ : Type} {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
+    {Λ : Type} {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     (ι : Additive ↥A ≃+ V) (φ : Λ → MulAut ↥A) (hh : Λ → V) (α : Λ → Module.Dual (ZMod 3) V)
     (hdiag : ∀ i, α i (hh i) = 2) (hlin : ∀ i v, ggLin (p := 3) ι (φ i) v = v - α i v • hh i)
     (hgen : ggAutomizer (MulAut.conj : L' →* MulAut L').range A =

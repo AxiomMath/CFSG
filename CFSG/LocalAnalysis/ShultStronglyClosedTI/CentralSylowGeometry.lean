@@ -19,7 +19,7 @@ theorem map_centralizer_equiv (z : G) (e : G ≃* G) :
     simpa only [map_mul] using congrArg e (Subgroup.mem_centralizer_singleton_iff.mp hc)
   · intro hx
     refine Subgroup.mem_map.mpr ⟨e.symm x, ?_, e.apply_symm_apply x⟩
-    apply Subgroup.mem_centralizer_singleton_iff.mpr
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have h := congrArg e.symm (Subgroup.mem_centralizer_singleton_iff.mp hx)
     simpa only [map_mul, MulEquiv.symm_apply_apply] using h
 
@@ -126,7 +126,7 @@ theorem conj_eq_iff_centralizer (t z : G) :
     (MulAut.conj t) z = z ↔ t ∈ Subgroup.centralizer ({z} : Set G) := by
   constructor
   · intro h
-    apply Subgroup.mem_centralizer_singleton_iff.mpr
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have h' := congrArg (fun x : G => x * t) h
     simpa only [MulAut.conj_apply, mul_assoc, inv_mul_cancel, mul_one] using h'
   · intro h

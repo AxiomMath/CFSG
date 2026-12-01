@@ -16,11 +16,11 @@ theorem not_isSolvable_of_isQuasisimple_k324 {G : Type*} [Group G]
     (hq : CFSG.Open.IsQuasisimple G) : ¬ Group.IsSolvable G := by
   intro hs
   obtain ⟨hcomm, hsimp⟩ := hq
-  have hder : ∀ n, derivedSeries G n = ⊤ := by
+  have hder : ∀ n, Subgroup.derivedSeries G n = ⊤ := by
     intro n
     induction n with
     | zero => rfl
-    | succ n ih => rw [derivedSeries_succ, ih, ← _root_.commutator_def, hcomm]
+    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def, hcomm]
   obtain ⟨n, hn⟩ := hs.solvable
   rw [hder n] at hn
   obtain ⟨a, b, hab⟩ := hsimp.exists_pair_ne

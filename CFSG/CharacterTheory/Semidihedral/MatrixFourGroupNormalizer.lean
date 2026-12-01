@@ -399,7 +399,8 @@ theorem normalizer_eq_centralizer_sup [Finite G] (z u X : G)
     · apply Subgroup.mem_sup_left
       rw [Subgroup.mem_centralizer_singleton_iff]
       have h' := congrArg (fun x : G => x * g) h
-      simpa [mul_assoc] using h'
+      have h'' : g * u = u * g := by simpa [mul_assoc] using h'
+      exact h''
     · have hc : X⁻¹ * g ∈ Subgroup.centralizer {u} := by
         rw [Subgroup.mem_centralizer_singleton_iff]
         have hfix : (X⁻¹ * g) * u * (X⁻¹ * g)⁻¹ = u := by
@@ -409,7 +410,8 @@ theorem normalizer_eq_centralizer_sup [Finite G] (z u X : G)
             _ = X⁻¹ * (X * u * X⁻¹) * X := by rw [hswap]
             _ = u := by group
         have h' := congrArg (fun x : G => x * (X⁻¹ * g)) hfix
-        simpa [mul_assoc] using h'
+        have h'' : (X⁻¹ * g) * u = u * (X⁻¹ * g) := by simpa [mul_assoc] using h'
+        exact h''
       have hm := Subgroup.mul_mem (Subgroup.centralizer {u} ⊔ Subgroup.zpowers X)
         (Subgroup.mem_sup_right (Subgroup.mem_zpowers X)) (Subgroup.mem_sup_left hc)
       simpa only [mul_inv_cancel_left] using hm
@@ -771,7 +773,7 @@ theorem originalCentralizer_le_product [Finite F] (hF : Odd (Nat.card F)) (ha : 
     rw [Subgroup.mem_centralizer_singleton_iff]
     apply e.injective
     simpa only [map_mul, MulEquiv.apply_symm_apply, e, b, MatrixTorus.originalModelEquiv_u] using
-      Subgroup.mem_centralizer_singleton_iff.mp hg
+      (Subgroup.mem_centralizer_singleton_iff.mp hg).eq
   have hb : ¬IsSquare (fixedUnit F A b) := by
     rw [MatrixTorus.originalCoefficient_literal]
     exact ha
@@ -927,6 +929,7 @@ theorem S0_le_normalizer [Finite F] (x y : F)
   · apply Subgroup.zpowers_le_of_mem
     apply Subgroup.mem_sup_left
     rw [Subgroup.mem_centralizer_singleton_iff]
+    exact Commute.refl _
 
 theorem normalizer_eq_product [Finite F] (hF : Odd (Nat.card F)) (ha : ¬IsSquare a)
     (x y : F) (hxy : x ^ 2 + (a : F) * y ^ 2 = -1) :

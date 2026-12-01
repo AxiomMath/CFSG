@@ -57,7 +57,7 @@ theorem twE6Ten_data {p q : ℕ} (hp : p.Prime) (hp5 : 5 < p)
       exact_mod_cast this)
   have h2ne : ((2 : ℕ) : ZMod p) ≠ 0 := CTE6.natCast_ne_zero_of_lt (by norm_num) (by omega)
   have hord : orderOf x = 10 := by
-    refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) h10 fun ℓ hℓ hdvd => ?_
+    refine orderOf_eq_of_pow_and_pow_div_prime h10 fun ℓ hℓ hdvd => ?_
     have h10' : ℓ ∣ 2 * 5 := hdvd
     rcases (Nat.Prime.dvd_mul hℓ).1 h10' with h2 | h5d
     · obtain rfl := (Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_two).1 h2
@@ -166,7 +166,7 @@ def e6FiveSignedBlock (δ : ℤ) (hδ : δ = 1 ∨ δ = -1) :
         Algebra.algebraMap_eq_smul_one, sub_self]
     rw [h0, Matrix.zero_mulVec]
   hdet := by
-    rcases hδ with rfl | rfl <;> simp [Polynomial.coeff_sub, Polynomial.coeff_X_pow]
+    rcases hδ with rfl | rfl <;> simp [Polynomial.coeff_X_pow]
 
 theorem e6HRw_smul (y : Fin TwistTag.E6.tag.rank → ℤ) :
     e6HRw • y = e6O5W *ᵥ y := by
@@ -283,7 +283,7 @@ theorem twE6_ten_data {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (K : Type)
     have hP := hPfix _ (hρmem B)
     have hmapid : SpecialLinearGroup.map (RingEquiv.refl L).toRingHom B = B := by
       ext i j
-      simp [SpecialLinearGroup.map_apply_coe]
+      simp
     have e : Units.map (entrywiseHom (RingEquiv.refl L).toRingHom)
         (rootSL2 TwistTag.E6.tag L e6HighestRoot B) = rootSL2 TwistTag.E6.tag L e6HighestRoot B :=
       Units.ext (entrywise_id _)

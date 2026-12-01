@@ -14,8 +14,8 @@ theorem projective_fixed_line_invariant {K V : Type*} [Field K]
     [AddCommGroup V] [Module K V] (f : V ≃ₗ[K] V) (p : ℙ K V)
     (hfix : f • p = p) :
     ∀ v ∈ p.submodule, f v ∈ p.submodule := by
-  have hmk : f • Projectivization.mk K p.rep p.rep_nonzero =
-      Projectivization.mk K p.rep p.rep_nonzero := by
+  have hmk : f • Projectivization.mk K p.rep p.rep_ne_zero =
+      Projectivization.mk K p.rep p.rep_ne_zero := by
     simpa only [Projectivization.mk_rep] using hfix
   rw [Projectivization.smul_mk, Projectivization.mk_eq_mk_iff] at hmk
   obtain ⟨a, ha⟩ := hmk

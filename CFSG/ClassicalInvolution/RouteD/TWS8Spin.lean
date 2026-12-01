@@ -111,7 +111,7 @@ omit [FiniteDimensional F V] in
 theorem stabE_comm_ι (fr : OFrame Q) {g : V ≃ₗ[F] V} (hg : g ∈ stabE fr) :
     g * fr.La (-1) = fr.La (-1) * g := by
   refine LinearEquiv.ext fun x => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, Frame.La_neg_one_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, Frame.La_neg_one_apply,
     Frame.La_neg_one_apply, map_sub, map_smul, ← pW_apply, ← pW_apply, stabE_pW fr hg]
 
 omit [FiniteDimensional F V] in
@@ -249,7 +249,7 @@ theorem stabE_of_mem_conjStabilizer (hodd : Odd (Nat.card F))
       abel
     have h2' : fr.La (-1) (spinAction Q g x) = -(spinAction Q g x) := by
       have := congrArg (fun φ : (ι → F) ≃ₗ[F] (ι → F) => φ x) hcomm
-      simp only [LinearEquiv.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       rw [← this, h1, map_neg]
     rw [Frame.La_neg_one_apply, ← pW_apply] at h2'
     have h3 : (2 : F) • (spinAction Q g x - pW fr (spinAction Q g x)) = 0 := by

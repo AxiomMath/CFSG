@@ -272,14 +272,31 @@ theorem pairRot_det : (pairRot h x y).det = 1 := by
     rw [this, hyx, hy]
     ring
   have hVU : 1 + pairRotV h x y * pairRotU x y = !![0, -1; 1, 0] := by
+    have hV0 : pairRotV h x y (0 : Fin 2) = (fun k => h.bar (x k)) := by funext k; rfl
+    have hV1 : pairRotV h x y (1 : Fin 2) = (fun k => h.bar (y k)) := by funext k; rfl
+    have hU0 : ∀ k : Fin n, pairRotU x y k (0 : Fin 2) = y k - x k := fun k => rfl
+    have hU1 : ∀ k : Fin n, pairRotU x y k (1 : Fin 2) = -(x k + y k) := fun k => rfl
+    have hsum00 : (pairRotV h x y * pairRotU x y) 0 0 =
+        ∑ k, h.bar (x k) * (y k - x k) := by
+      rw [Matrix.mul_apply]
+      exact Finset.sum_congr rfl fun k _ => by rw [hV0, hU0 k]
+    have hsum01 : (pairRotV h x y * pairRotU x y) 0 1 =
+        ∑ k, h.bar (x k) * (-(x k + y k)) := by
+      rw [Matrix.mul_apply]
+      exact Finset.sum_congr rfl fun k _ => by rw [hV0, hU1 k]
+    have hsum10 : (pairRotV h x y * pairRotU x y) 1 0 =
+        ∑ k, h.bar (y k) * (y k - x k) := by
+      rw [Matrix.mul_apply]
+      exact Finset.sum_congr rfl fun k _ => by rw [hV1, hU0 k]
+    have hsum11 : (pairRotV h x y * pairRotU x y) 1 1 =
+        ∑ k, h.bar (y k) * (-(x k + y k)) := by
+      rw [Matrix.mul_apply]
+      exact Finset.sum_congr rfl fun k _ => by rw [hV1, hU1 k]
     ext i j
-    fin_cases i <;> fin_cases j
-    · simp [mul_apply, pairRotV, pairRotU, e00]
-    · simpa [mul_apply, pairRotV, pairRotU] using e01
-    · simp [mul_apply, pairRotV, pairRotU, e10]
-    · have := e11
-      simp [mul_apply, pairRotV, pairRotU] at this ⊢
-      linear_combination this
+    fin_cases i <;> fin_cases j <;>
+      simp only [Matrix.add_apply, Matrix.one_apply_eq, Matrix.of_apply] <;>
+      simp_all
+
   rw [hVU, det_fin_two_of]
   ring
 

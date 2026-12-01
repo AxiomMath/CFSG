@@ -270,7 +270,7 @@ private theorem burnsideJ5_J_3_3_of_st (hSt : CFSG.Quasithin.RuType.StUniqueStat
       IsConj M.z (l⁻¹ * u * l) ∧
         (l⁻¹ * u * l) * (l⁻¹ * s * l) = (l⁻¹ * s * l) * (l⁻¹ * u * l)
     rw [burnsideJ5_mem_conjClass_iff, burnsideJ5_isConj_conj_iff, burnsideJ5_comm_conj_iff,
-      SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
+      SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have e2 : (CFSG.ASVolI.ChIJK.involutionsOf (CFSG.ASVolI.ChIJK.LsRu s)).ncard = 455 := by
     rw [← Nat.card_coe_set_eq]
     refine (Nat.card_congr (Equiv.subtypeEquiv e fun u => ?_)).trans c2

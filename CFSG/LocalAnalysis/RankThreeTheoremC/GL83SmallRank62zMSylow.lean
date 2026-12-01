@@ -54,6 +54,7 @@ theorem k631m_commutator_le_triv {O J W A : Subgroup G} (hWO : W ≤ normalizer 
   rw [e]
   exact mul_mem hwa (inv_mem haT)
 
+omit [Finite G] in
 theorem k631m_ne_bot {J : Subgroup G} (hJ : GLAPComponent f X J) : J ≠ ⊥ :=
   CFSG.HardMathSupport.Solomon.LocalBalance.glaPComponent_ne_bot hJ
 

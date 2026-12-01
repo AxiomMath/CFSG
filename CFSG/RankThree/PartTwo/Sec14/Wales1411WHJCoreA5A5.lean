@@ -147,6 +147,7 @@ theorem ks1411HJCoreA5A5 : KS1411HJCoreA5A5 := by
   exfalso
   obtain ⟨φ⟩ := hX
   have := HJInner.normal_X hset
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hA5 := a5_facts
   set ι : alternatingGroup (Fin 5) →* M :=
     Xbar.subtype.comp (φ.symm.toMonoidHom.comp (MonoidHom.inl _ _)) with hι
@@ -227,7 +228,7 @@ theorem ks1411HJCoreA5A5 : KS1411HJCoreA5A5 := by
     apply hA5.1
     rw [map_one]
     ext b
-    have h := Subgroup.mem_centralizer_singleton_iff.mp (hle ⟨b, rfl⟩)
+    have h := (Subgroup.mem_centralizer_singleton_iff.mp (hle ⟨b, rfl⟩)).eq
     rw [← map_mul, ← map_mul] at h
     have h' := hιinj h
     simp only [MulAut.conj_apply, MulAut.one_apply]

@@ -123,7 +123,7 @@ theorem endKnownGroupsInputOn_J3
     obtain ⟨a, b, hab⟩ := exists_mul_ne_mul_of_isTwoComponentAt hK
     have htop : centralizer ({z * t} : Set X) = ⊤ := by
       rw [h1]
-      exact eq_top_iff.mpr fun g _ => mem_centralizer_singleton_iff.mpr (by group)
+      exact eq_top_iff.mpr fun g _ => mem_centralizer_singleton_iff.mpr (Commute.one_right g)
     have : Group.IsSolvable X := by
       rw [htop] at hsolv
       exact Group.isSolvable_of_surjective (f := (⊤ : Subgroup X).subtype)

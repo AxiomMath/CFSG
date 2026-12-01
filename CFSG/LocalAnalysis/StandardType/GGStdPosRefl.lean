@@ -2,7 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdPosLocalDefs
 public import CFSG.LocalAnalysis.StandardType.GGPsiDiagInner
-import TauCeti.GroupTheory.Coxeter.Geometric
+import TauCeti.GroupTheory.Coxeter.Geometric.Basic
+import TauCeti.GroupTheory.Coxeter.Length
 import Mathlib.RingTheory.RootsOfUnity.Basic
 import Mathlib.Tactic.Group
 

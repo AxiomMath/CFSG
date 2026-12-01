@@ -96,14 +96,14 @@ theorem apply_rootVec_eq_sum {g : ModGL τ K}
 
 theorem blockMat_one : blockMat β (1 : ModGL τ K) = 1 := by
   ext a b
-  rw [blockMat_apply, Units.val_one, Module.End.one_apply, rootCoord_rootVec_block hβ hinj,
+  rw [blockMat_apply, Units.val_one, one_apply_eq_self, rootCoord_rootVec_block hβ hinj,
     Matrix.one_apply]
 
 theorem blockMat_mul {g h : ModGL τ K}
     (hh : ∀ m ∈ blockSpan K β, (h : Module.End K (RootModule τ K)) m ∈ blockSpan K β) :
     blockMat β (g * h) = blockMat β g * blockMat β h := by
   ext a b
-  rw [blockMat_apply, Units.val_mul, Module.End.mul_apply, apply_rootVec_eq_sum hβ hinj hh,
+  rw [blockMat_apply, Units.val_mul, mul_apply_eq_comp, apply_rootVec_eq_sum hβ hinj hh,
     map_sum, map_sum, Matrix.mul_apply]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [map_smul, map_smul, smul_eq_mul, mul_comm]
@@ -318,7 +318,7 @@ theorem list_prod_weylElt_rootVec_unit (ω : List (Fin τ.rank)) {α : Fin τ.ra
         reflect τ i ((coxeterSystem τ).wordProd ω • α) := by
       rw [CoxeterSystem.wordProd_cons, mul_smul]
       exact simple_smul i _
-    rw [e, List.map_cons, List.prod_cons, Units.val_mul, Module.End.mul_apply, h, map_smul,
+    rw [e, List.map_cons, List.prod_cons, Units.val_mul, mul_apply_eq_comp, h, map_smul,
       weylElt_rootVec i 1 (IsRoot.smul hα _), smul_smul]
 
 theorem canonicalRep_rootVec_unit (w : WeylGroup τ) {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
@@ -409,9 +409,9 @@ theorem mem_subsystemBorel_of_fix
     have hn' : canonicalRep (coxeterSystem τ) K w = b⁻¹ * g * v⁻¹ := by
       rw [← hgbv]
       group
-    rw [hn', Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+    rw [hn', Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       apply_eq_self_of_mem_blockSpan hfix (mem_blockSpan_of_mem_slice hout hslice hβ hne
-        (inv_mem hvS) (rootVec_mem_blockSpan j)), Units.val_mul, Module.End.mul_apply]
+        (inv_mem hvS) (rootVec_mem_blockSpan j)), Units.val_mul, mul_apply_eq_comp]
   have hprec' : ∀ j j', β j' = w • β j → ¬j < j' := by
     intro j j' hj' hlt
     obtain ⟨ε, hε, hne'⟩ := canonicalRep_rootVec_unit (K := K) w (hβ j)

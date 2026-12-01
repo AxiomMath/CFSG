@@ -29,7 +29,7 @@ theorem aux_isSimilitude_mul {σ τ : V ≃ₗ[ZMod 3] V} {c d : (ZMod 3)ˣ}
     (hσ : IsSimilitude Q σ c) (hτ : IsSimilitude Q τ d) :
     IsSimilitude Q (σ * τ) (c * d) := by
   intro v
-  rw [LinearEquiv.mul_apply, hσ (τ v), hτ v, Units.val_mul, mul_assoc]
+  rw [mul_apply_eq_comp, hσ (τ v), hτ v, Units.val_mul, mul_assoc]
 
 omit [FiniteDimensional (ZMod 3) V] in
 theorem aux_isSimilitude_inv {σ : V ≃ₗ[ZMod 3] V} {c : (ZMod 3)ˣ}
@@ -139,7 +139,7 @@ theorem aux_mem_subgroupOf_iff {σ : simGroup Q} {c : (ZMod 3)ˣ}
     rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
     intro v
     change Q ((σ * (t : V ≃ₗ[ZMod 3] V) * σ⁻¹) v) = Q v
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     simp only [LinearEquiv.coe_inv]
     rw [hσ ((t : V ≃ₗ[ZMod 3] V) (σ.symm v)),
       TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup t.2 (σ.symm v)]

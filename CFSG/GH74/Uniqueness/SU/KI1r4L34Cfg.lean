@@ -43,7 +43,7 @@ theorem normalizer_oddCore_eq_bot (P : Subgroup H) (hP2 : IsPGroup 2 P)
     have hpN : p ∈ normalizer (P : Set H) := Subgroup.le_normalizer hp
     have hW1 : w * ⟨p, hpN⟩ * w⁻¹ * ⟨p, hpN⟩⁻¹ ∈ W := by
       have h1 : ⟨p, hpN⟩ * w⁻¹ * ⟨p, hpN⟩⁻¹ ∈ W :=
-        Subgroup.Normal.conj_mem inferInstance _ (W.inv_mem hw) ⟨p, hpN⟩
+        Subgroup.Normal.conj_mem _ (W.inv_mem hw) ⟨p, hpN⟩
       have : w * ⟨p, hpN⟩ * w⁻¹ * ⟨p, hpN⟩⁻¹ = w * (⟨p, hpN⟩ * w⁻¹ * ⟨p, hpN⟩⁻¹) := by group
       rw [this]
       exact W.mul_mem hw h1

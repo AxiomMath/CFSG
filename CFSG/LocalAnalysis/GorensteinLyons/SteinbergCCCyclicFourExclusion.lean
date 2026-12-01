@@ -219,8 +219,7 @@ theorem cyclic_four_normalizer_excludes_order_four_central_quotient_action
     · rintro ⟨hg, hga⟩
       exact ⟨hg, hCa ⟨g, hg⟩ hga⟩
     · rintro ⟨hg, hgt⟩
-      refine ⟨hg, ?_⟩
-      rw [← mul_assoc, hgt, mul_assoc, hgt, mul_assoc]
+      exact ⟨hg, hgt.mul_right hgt⟩
   have hcj2fix : ∀ y : Q, cj (cj y) = y → (y : G) * t = t * y := by
     intro y hy
     apply hCa y
@@ -261,8 +260,8 @@ theorem cyclic_four_normalizer_excludes_order_four_central_quotient_action
     refine LinearMap.ext fun v => ?_
     obtain ⟨y, rfl⟩ := hπsurj v
     rw [show (4 : ℕ) = 1 + 1 + 1 + 1 from rfl, pow_succ, pow_succ, pow_succ, pow_one,
-      Module.End.mul_apply, Module.End.mul_apply, Module.End.mul_apply, hTcj, hTcj, hTcj, hTcj,
-      hcj4, Module.End.one_apply]
+      mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp, hTcj, hTcj, hTcj, hTcj,
+      hcj4, one_apply_eq_self]
   have hT3l : T * T ^ 3 = 1 := by rw [← pow_succ', hT4]
   have hT3r : T ^ 3 * T = 1 := by rw [← pow_succ, hT4]
   let Te : Additive (Q ⧸ center Q) ≃ₗ[ZMod 2] Additive (Q ⧸ center Q) :=
@@ -277,7 +276,7 @@ theorem cyclic_four_normalizer_excludes_order_four_central_quotient_action
     rw [← hιeTe, orderOf_injective ιe hιe]
   have hfixSub : ∀ v, v ∈ fixSub Te ↔ T v = v := fun v => mem_fixSub
   have hfix2 : ∀ v, v ∈ fixSub (Te ^ 2) ↔ T (T v) = v := fun v => by
-    rw [mem_fixSub, pow_two, LinearEquiv.mul_apply, hTe, hTe]
+    rw [mem_fixSub, pow_two, mul_apply_eq_comp, hTe, hTe]
   have : Module.Finite (ZMod 2) (Additive (Q ⧸ center Q)) := Module.Finite.of_finite
   have hk : ∀ y : Q, T (T (π y)) = π y → cj (cj y) = y ∨ cj (cj y) = y * z := by
     intro y hy
@@ -341,9 +340,9 @@ theorem cyclic_four_normalizer_excludes_order_four_central_quotient_action
     have hTe4 : orderOf Te = 4 := hordTe.trans hT4o
     have hb : b.IsAlt := hC.commForm_isAlt
     have hnd : b.Nondegenerate := hC.commForm_nondegenerate
-    have hTeiso : Te ∈ TauCeti.BilinForm.isometryGroup b :=
-      TauCeti.BilinForm.mem_isometryGroup_iff.mpr fun u v => hbiso u v
-    have hHle : zpowers Te ≤ TauCeti.BilinForm.isometryGroup b := zpowers_le.mpr hTeiso
+    have hTeiso : Te ∈ LinearMap.BilinForm.isometryGroup b :=
+      LinearMap.BilinForm.mem_isometryGroup_iff.mpr fun u v => hbiso u v
+    have hHle : zpowers Te ≤ LinearMap.BilinForm.isometryGroup b := zpowers_le.mpr hTeiso
     have hUfix : ∀ h ∈ zpowers Te, ∀ u ∈ fixSub Te, h u = u := by
       intro h hh u hu
       have hst : zpowers Te ≤ MulAction.stabilizer
@@ -352,7 +351,7 @@ theorem cyclic_four_normalizer_excludes_order_four_central_quotient_action
       exact MulAction.mem_stabilizer_iff.mp (hst hh)
     have hUc : fixSub Te ≤ fixSub (Te ^ 2) := fun u hu => by
       rw [mem_fixSub] at hu ⊢
-      rw [pow_two, LinearEquiv.mul_apply, hu, hu]
+      rw [pow_two, mul_apply_eq_comp, hu, hu]
     obtain ⟨-, -, L, -, -, hndL, -, ⟨e, hli, hspan, hc0, hc1, hc2, hc3⟩, -⟩ :=
       symplectic_order_four_almost_fixed_square_compression hb hnd hHle (mem_zpowers Te) hTe4
         hUfix hUc hdim
@@ -475,11 +474,11 @@ theorem cyclic_four_normalizer_excludes_order_four_central_quotient_action
     have hF : fixSub (Te ^ 2) = ⊤ := by
       rw [eq_top_iff]
       intro v _
-      rw [hfix2, ← Module.End.mul_apply, hT2, Module.End.one_apply]
+      rw [hfix2, ← mul_apply_eq_comp, hT2, one_apply_eq_self]
     rw [hF, finrank_top] at hdim
     have hker : LinearMap.ker (T - 1) = fixSub Te := by
       ext v
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, hfixSub]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, hfixSub]
     have h := LinearMap.finrank_range_add_finrank_ker (T - 1)
     rw [hker] at h
     omega

@@ -225,13 +225,13 @@ theorem hall_higman_abelian_of_injective {K V G : Type*} [Field K] [IsAlgClosed 
     induction k with
     | zero => simpa using hw
     | succ k ih =>
-      rw [pow_succ', Module.End.mul_apply, Function.iterate_succ_apply']
+      rw [pow_succ', mul_apply_eq_comp, Function.iterate_succ_apply']
       exact hact _ _ ih
   have hne0 : ∀ k : ℕ, (ρ u ^ k) w ≠ 0 := by
     intro k h
     apply hw0
     have h2 : w = ρ (u⁻¹ ^ k) ((ρ u ^ k) w) := by
-      rw [← map_pow, ← Module.End.mul_apply, ← map_mul, inv_pow, inv_mul_cancel, map_one]
+      rw [← map_pow, ← mul_apply_eq_comp, ← map_mul, inv_pow, inv_mul_cancel, map_one]
       rfl
     rw [h2, h, map_zero]
   have hperiod : Function.IsPeriodicPt F ℓ χ := by

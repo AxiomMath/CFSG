@@ -179,7 +179,7 @@ theorem Setting12Two.two_pow_le_card_quotient
         induction i with
         | zero => simpa using hp₀P
         | succ i ih =>
-          rw [pow_succ', LinearEquiv.mul_apply]
+          rw [pow_succ', mul_apply_eq_comp]
           exact hP m hm _ ih
       let p' : V := ∑ i ∈ Finset.range (orderOf m), ((ρ m) ^ i) p₀
       have hp'P : p' ∈ P := Submodule.sum_mem _ (fun i _ => hppP i)
@@ -187,7 +187,7 @@ theorem Setting12Two.two_pow_le_card_quotient
         have h1 : ρ m p' = ∑ i ∈ Finset.range (orderOf m), ((ρ m) ^ (i + 1)) p₀ := by
           simp only [p', map_sum]
           refine Finset.sum_congr rfl fun i _ => ?_
-          rw [pow_succ', LinearEquiv.mul_apply]
+          rw [pow_succ', mul_apply_eq_comp]
         have h2 := Finset.sum_range_succ' (fun i => ((ρ m) ^ i) p₀) (orderOf m)
         have h3 := Finset.sum_range_succ (fun i => ((ρ m) ^ i) p₀) (orderOf m)
         have h4 : ((ρ m) ^ orderOf m) p₀ = ((ρ m) ^ 0) p₀ := by
@@ -207,7 +207,7 @@ theorem Setting12Two.two_pow_le_card_quotient
         | succ i ih =>
           have hstep : ((ρ m) ^ (i + 1)) p₀ - p₀ =
               ρ m (((ρ m) ^ i) p₀ - p₀) + (ρ m p₀ - p₀) := by
-            rw [pow_succ', LinearEquiv.mul_apply, map_sub]
+            rw [pow_succ', mul_apply_eq_comp, map_sub]
             abel
           rw [hstep]
           exact Q.add_mem (hQ m hm _ ih) hdiff
@@ -255,7 +255,7 @@ theorem Setting12Two.two_pow_le_card_quotient
       have h1 : Subgroup.inclusion hLM x =
           (Subgroup.inclusion hLM (s δ))⁻¹ * Subgroup.inclusion hLM (s δ') := by
         rw [hxdef, map_mul, map_inv]
-      rw [h1, map_mul, map_inv, LinearEquiv.mul_apply, ← hb_eq]
+      rw [h1, map_mul, map_inv, mul_apply_eq_comp, ← hb_eq]
       exact (σ (Subgroup.inclusion hLM (s δ))).symm_apply_apply b
     have hπx : π (x : G) = ((δ⁻¹ * δ' : ↥C) : G ⧸ K) := by
       have hcoe : (x : G) = (s δ : G)⁻¹ * (s δ' : G) := by rw [hxdef]; rfl
@@ -291,7 +291,7 @@ theorem Setting12Two.two_pow_le_card_quotient
           rw [← map_mul]
           congr 1
           group
-        rw [h2, map_mul, LinearEquiv.mul_apply, hfixk] at hxfix
+        rw [h2, map_mul, mul_apply_eq_comp, hfixk] at hxfix
         exact hxfix
       have hybM : σ ⟨y, hyM⟩ b = b := by
         have h3 : Subgroup.inclusion hLM ⟨y, hyL⟩ = ⟨y, hyM⟩ := Subtype.ext rfl

@@ -64,7 +64,7 @@ private theorem conj_apply_hypVec_inl_eq_self {A : Type} [AddCommGroup A] [Modul
   have hx' := tailUnipotent_apply_hypVec_inl (K := K) (A := A) (qA := qA) hr (inv_mem he)
   change (e.val * g.val * (e⁻¹).val) (hypVec K A (Sum.inl (⟨0, hr⟩ : Fin r))) =
     hypVec K A (Sum.inl (⟨0, hr⟩ : Fin r))
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hx', hg, hx]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hx', hg, hx]
 
 omit [Finite K] [CharP K 2] in
 private theorem eq_one_of_smul_hypVec_inl_eq_self {A : Type} [AddCommGroup A] [Module K A]

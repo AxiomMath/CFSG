@@ -112,15 +112,15 @@ theorem B'_le_centralizer :
   intro g hg
   refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
   have h1 := R.blk_le_centralizer hg
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul] at h1
-  exact SpecialLinearGroup.toGL_injective h1
+  rw [Subgroup.mem_centralizer_singleton_iff] at h1
+  exact Commute.of_map SpecialLinearGroup.toGL_injective h1
 
 theorem toGL_mem_centralizer {H : SpecialLinearGroup (Fin n) K}
     (hH : H ∈ Subgroup.centralizer ({A} : Set (SpecialLinearGroup (Fin n) K))) :
     SpecialLinearGroup.toGL H ∈
       Subgroup.centralizer ({SpecialLinearGroup.toGL A} : Set (GL (Fin n) K)) := by
-  have hH' : H * A = A * H := Subgroup.mem_centralizer_singleton_iff.mp hH
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hH']
+  have hH' : Commute H A := Subgroup.mem_centralizer_singleton_iff.mp hH
+  exact Subgroup.mem_centralizer_singleton_iff.mpr (hH'.map SpecialLinearGroup.toGL)
 
 theorem B'_norm {g : SpecialLinearGroup (Fin n) K}
     (hg : g ∈ Subgroup.centralizer ({A} : Set (SpecialLinearGroup (Fin n) K)))

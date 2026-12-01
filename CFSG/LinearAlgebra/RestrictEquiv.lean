@@ -30,8 +30,8 @@ theorem restrictEquiv_pow_apply' {g : V ≃ₗ[K] V} (hgW : ∀ w ∈ W, g w ∈
   induction n with
   | zero => rfl
   | succ n ih =>
-      rw [pow_succ', LinearEquiv.mul_apply, restrictEquiv_apply, ih, pow_succ',
-        LinearEquiv.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp, restrictEquiv_apply, ih, pow_succ',
+        mul_apply_eq_comp]
 
 theorem restrictEquiv_pow_eq_one {g : V ≃ₗ[K] V} (hgW : ∀ w ∈ W, g w ∈ W)
     {n : ℕ} (hg : g ^ n = 1) : restrictEquiv hgW ^ n = 1 := by

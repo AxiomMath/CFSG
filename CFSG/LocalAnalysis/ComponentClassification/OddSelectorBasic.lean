@@ -32,7 +32,7 @@ theorem mem_center_of_map_mem_center [Group.IsPerfect H] (σ : H →* L) (hσ : 
   have hc : ∀ g, c g = 1 := by
     intro g
     have hg : g ∈ commutator H := Group.IsPerfect.mem_commutator
-    exact Abelianization.commutator_subset_ker c hg
+    exact Group.Abelianization.commutator_le_ker c hg
   rw [mem_center_iff]
   intro g
   have h1 := congrArg Subtype.val (hc g)

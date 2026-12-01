@@ -30,7 +30,7 @@ theorem ggR4Meet_transport {G : Type} [Group G] {L J : Subgroup G} {z : G} (hz :
       refine ⟨x.2, ?_⟩
       rw [Subgroup.mem_centralizer_singleton_iff]
       have h := Subgroup.mem_centralizer_singleton_iff.mp hx
-      simpa using congrArg Subtype.val h
+      exact (commute_iff_eq _ _).mpr (by simpa using congrArg Subtype.val h.eq)
   have hHmap : H'.map L.subtype = H := by
     rw [← hHsub]
     exact Subgroup.map_subgroupOf_eq_of_le inf_le_left

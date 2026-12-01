@@ -60,7 +60,7 @@ theorem map_sgnSwap_eq (a b : Fin n) :
 theorem sl_map_eq_self {g : SpecialLinearGroup (Fin n) K}
     (h : (g : Matrix (Fin n) (Fin n) K).map φ = g) : SpecialLinearGroup.map φ g = g := by
   ext i j
-  rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, h]
+  rw [SpecialLinearGroup.map_apply_coe, h]
 
 theorem starX_eq_commutator (ζ : Kˣ) (k : Fin 3) :
     (diagHom (tvec ζ (0 : Fin 5) 4) : GL (Fin 5) K) * sgnSwap 0 (![1, 2, 3] k) *

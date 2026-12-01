@@ -160,10 +160,10 @@ theorem ggLin_sub_mem_span {u : MulAut ↥Bs} (hu : u ∈ ggAutomizer L Bs) (w :
     simp
   · intro u v _ _ hu hv w
     have h := add_mem (hu (ggLin (p := p) T.model v w)) (hv w)
-    rwa [sub_add_sub_cancel, ← LinearEquiv.mul_apply, ← map_mul] at h
+    rwa [sub_add_sub_cancel, ← mul_apply_eq_comp, ← map_mul] at h
   · intro u _ hu w
     have h := Submodule.neg_mem _ (hu (ggLin (p := p) T.model u⁻¹ w))
-    rwa [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one, neg_sub] at h
+    rwa [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, neg_sub] at h
 
 theorem mem_ggFixedSubmodule_of_commute (hp2 : p ≠ 2)
     (hJL : ggAutomizer J Bs ≤ ggAutomizer L Bs) {t : MulAut ↥Bs}
@@ -178,7 +178,7 @@ theorem mem_ggFixedSubmodule_of_commute (hp2 : p ≠ 2)
       ggLin (p := p) T.model φ * reflection hfy := by
     rw [← hLt, ← map_mul, ← map_mul, htc φ hφ]
   have h1 := congrArg (fun S : T.V ≃ₗ[ZMod p] T.V => S y) hcomm
-  simp only [LinearEquiv.mul_apply, reflection_apply_self, map_neg] at h1
+  simp only [mul_apply_eq_comp, reflection_apply_self, map_neg] at h1
   rw [reflection_apply] at h1
   have hfφ : f (ggLin (p := p) T.model φ y) = 2 := by
     have h2 := apply_eq_zero_of_mem_span_range hf hH

@@ -102,7 +102,7 @@ theorem weylD_mul_tauS (d : K) : weylD K * tauS 0 0 d = tauS d 0 0 * weylD K := 
   change fromBlocks !![0, 1; 1, 0] 0 0 !![0, 1; 1, 0]ᵀ * _ =
     _ * fromBlocks !![0, 1; 1, 0] 0 0 !![0, 1; 1, 0]ᵀ
   ext (i | i) (j | j) <;> fin_cases i <;> fin_cases j <;>
-    simp [mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, one_apply, sym2]
+    simp [Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, sym2]
 
 variable (K) in
 @[expose] def weylAMat : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K :=
@@ -110,7 +110,7 @@ variable (K) in
 
 theorem weylAMat_mul_self : weylAMat K * weylAMat K = 1 := by
   ext (i | i) (j | j) <;> fin_cases i <;> fin_cases j <;>
-    simp [weylAMat, mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, one_apply]
+    simp [weylAMat, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two]
 
 section CharTwo
 
@@ -120,7 +120,7 @@ theorem weylAMat_symplectic :
     (weylAMat K)ᵀ * fromBlocks 0 1 (-1) 0 * weylAMat K = fromBlocks 0 1 (-1) 0 := by
   have h2 : (-1 : K) = 1 := CharTwo.neg_eq 1
   ext (i | i) (j | j) <;> fin_cases i <;> fin_cases j <;>
-    simp [weylAMat, mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, one_apply, h2]
+    simp [weylAMat, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, h2]
 
 variable (K) in
 @[expose] def weylA : StatedSp 2 K :=
@@ -133,7 +133,7 @@ theorem weylA_mul_lam (a : K) : weylA K * lam a = tauS 0 a 0 * weylA K := by
   simp only [Subgroup.coe_mul, Units.val_mul, coe_lam, coe_tauS]
   change weylAMat K * _ = _ * weylAMat K
   ext (i | i) (j | j) <;> fin_cases i <;> fin_cases j <;>
-    simp [weylAMat, mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, one_apply, unitri, sym2,
+    simp [weylAMat, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, unitri, sym2,
       h2]
 
 theorem lam_mul_tauS_mul_inv (a b c d : K) :

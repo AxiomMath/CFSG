@@ -76,8 +76,8 @@ theorem commute_of_isElementaryAbelian_of_normalizes [FiniteDimensional k V]
     apply hv0
     have h3 : ((((a : (Module.End k V)ˣ))⁻¹ : (Module.End k V)ˣ) : Module.End k V)
         ((((a : (Module.End k V)ˣ)) : Module.End k V) v) = v := by
-      rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+        one_apply_eq_self]
     rw [← h3, h1, map_zero]
   have hcard : Fintype.card {χ : Module.Dual (ZMod 2) (Additive R) // signWeightSpace ρ χ ≠ ⊥} ≤
       Module.finrank k V := (iSupIndep_signWeightSpace ρ h2).subtype_ne_bot_le_finrank

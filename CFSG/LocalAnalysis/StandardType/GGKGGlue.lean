@@ -36,7 +36,7 @@ private theorem kgg_ne_one {L' R : Type} [Group L'] [Group R]
             = e l * ((e l' * l'⁻¹) * l⁻¹) := by group
           _ = e l * (l⁻¹ * (e l' * l'⁻¹)) := by rw [← hb]
           _ = (e l * l⁻¹) * (e l' * l'⁻¹) := by group }
-  have hle : commutator L' ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hle : commutator L' ≤ f.ker := Group.Abelianization.commutator_le_ker f
   rw [hperf] at hle
   have hf1 : ∀ l : L', f l = 1 := fun l => hle (Subgroup.mem_top l)
   apply he
@@ -81,7 +81,7 @@ theorem ggPumpCLabelKnown_of_kgSimple
       rw [ha, hb]⟩
     have : Subsingleton J := ⟨fun a b =>
       Subtype.ext (Subsingleton.elim (a : L') (b : L'))⟩
-    have : Subsingleton (J ⧸ Subgroup.center J) := inferInstance
+    have : Subsingleton (J ⧸ Subgroup.center J) := Quot.Subsingleton
     have : Nontrivial (J ⧸ Subgroup.center J) := hJ.2.2.2.toNontrivial
     obtain ⟨a, b, hab⟩ := exists_pair_ne (J ⧸ Subgroup.center J)
     exact hab (Subsingleton.elim a b)

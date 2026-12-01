@@ -129,10 +129,10 @@ theorem exists_fixed_ne_zero_of_pGroup (hp : p.Prime) (hG : IsPGroup p G) (ρ : 
     { toFun := fun g =>
         { toFun := fun x => ⟨ρ g x, hXinv g x x.2⟩
           invFun := fun x => ⟨ρ g⁻¹ x, hXinv g⁻¹ x x.2⟩
-          left_inv := fun x => Subtype.ext (by simp [← Module.End.mul_apply, ← map_mul])
-          right_inv := fun x => Subtype.ext (by simp [← Module.End.mul_apply, ← map_mul]) }
+          left_inv := fun x => Subtype.ext (by simp [← mul_apply_eq_comp, ← map_mul])
+          right_inv := fun x => Subtype.ext (by simp [← mul_apply_eq_comp, ← map_mul]) }
       map_one' := by ext x; simp
-      map_mul' := fun g h => by ext x; simp [Module.End.mul_apply] }
+      map_mul' := fun g h => by ext x; simp [mul_apply_eq_comp] }
   let _ : MulAction G X := MulAction.compHom X φ
   have hv0 : v ∈ X := AddSubgroup.subset_closure ⟨1, by simp⟩
   have h2 : p ∣ Nat.card X := by
@@ -201,7 +201,7 @@ theorem linearIndependent_orbit_of_norm_ne_zero (hp : p.Prime) (hG : IsPGroup p 
     intro h c
     simp only [Φ, Fintype.linearCombination_apply, map_sum, map_smul, regRep_apply]
     refine Fintype.sum_equiv (Equiv.mulLeft h⁻¹) _ _ (fun g => ?_)
-    simp [← Module.End.mul_apply, ← map_mul]
+    simp [← mul_apply_eq_comp, ← map_mul]
   have hker : ∀ h, ∀ c ∈ LinearMap.ker Φ, regRep k h c ∈ LinearMap.ker Φ := by
     intro h c hc
     rw [LinearMap.mem_ker] at hc ⊢
@@ -266,14 +266,14 @@ theorem orbit_regular_of_norm_ne_zero [FiniteDimensional k V] (hp : p.Prime) (hG
   have hbg : ∀ g, b g = ρ g v := fun g => by simp [b]
   have hb : ∀ g h, b (g * h) = ρ g (b h) := by
     intro g h
-    rw [hbg, hbg, ← Module.End.mul_apply, ← map_mul]
+    rw [hbg, hbg, ← mul_apply_eq_comp, ← map_mul]
   refine ⟨b, hbg, hb, ?_⟩
   set n : V := ∑ g, ρ g v with hn
   have hnfix : ∀ g, ρ g n = n := by
     intro g
     simp only [hn, map_sum]
     exact Fintype.sum_equiv (Equiv.mulLeft g) _ _ (fun h => by
-      simp [← Module.End.mul_apply, ← map_mul])
+      simp [← mul_apply_eq_comp, ← map_mul])
   have hfix : fixedSub ρ ⊤ = Submodule.span k {n} := by
     apply le_antisymm
     · intro w hw
@@ -319,13 +319,13 @@ theorem fixedSub_eq_span_and_irreducible (hp : p.Prime) (ρ : Representation k G
       intro u hu
       have := hw (J * u * J⁻¹) (hJ u hu)
       calc ρ u (ρ J⁻¹ w) = ρ J⁻¹ (ρ (J * u * J⁻¹) w) := by
-            rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+            rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
             congr 2
             group
         _ = ρ J⁻¹ w := by rw [this]
     obtain ⟨c, hc⟩ := hline _ hw'
     refine ⟨c, ?_⟩
-    calc w = ρ J (ρ J⁻¹ w) := by rw [← Module.End.mul_apply, ← map_mul]; simp
+    calc w = ρ J (ρ J⁻¹ w) := by rw [← mul_apply_eq_comp, ← map_mul]; simp
       _ = c • ρ J n := by rw [hc, map_smul]
   obtain ⟨c₀, hc₀⟩ := hconj v hv
   have hc₀ne : c₀ ≠ 0 := by

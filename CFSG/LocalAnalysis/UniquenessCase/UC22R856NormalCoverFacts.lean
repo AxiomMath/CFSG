@@ -159,7 +159,7 @@ theorem kFactG2CentCover_holds : KFactG2CentCover := by
     obtain ⟨b, rfl⟩ := e.surjective a
     have hb : b ∈ centralizer ({z} : Set K) := by
       rw [mem_centralizer_singleton_iff] at ha ⊢
-      exact e.injective (by simpa only [map_mul] using ha)
+      exact e.injective (by simpa only [map_mul] using ha.eq)
     have hbN := (normal_subgroupOf_iff_le_normalizer hJC).mp hJn hb
     exact Subgroup.le_normalizer_map e.toMonoidHom (mem_map.mpr ⟨b, hbN, rfl⟩)
   have hJ'q := CFSG.LocalCores.isQuasisimple_of_mulEquiv eJ hcover.1

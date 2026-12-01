@@ -377,9 +377,9 @@ theorem FF81Sec5.rhoD_facts :
   have hu'Y : u' ∈ ψ.range := ⟨_, rfl⟩
   have hYc : ψ.range ≤ Subgroup.centralizer {u'} := by
     rintro _ ⟨d, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hu', ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hu', ← map_mul, ← map_mul]
     exact congrArg ψ (Subtype.ext
-      (Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp d.2).2))
+      (Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp d.2).2).eq)
   have hφY : ∀ σ, φ σ ∈ ψ.range := fun σ => ⟨_, rfl⟩
   have hφ1 : φ (Equiv.swap 0 1 * Equiv.swap 1 2) ≠ 1 := by
     intro h1

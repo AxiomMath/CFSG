@@ -231,8 +231,8 @@ theorem siegel_pair_relation {a₁ a₂ a₁' a₂' : V} {c c' : K} {s s' : V �
     rw [hGz, hzero _ h1 h2 h3 h4, add_zero]
   apply LinearMap.ext
   intro x
-  simp only [Module.End.mul_apply, LinearMap.sub_apply, LinearMap.add_apply,
-    LinearMap.smul_apply, Module.End.one_apply, LinearMap.zero_apply, pow_two]
+  simp only [mul_apply_eq_comp, LinearMap.sub_apply, LinearMap.add_apply,
+    LinearMap.smul_apply, one_apply_eq_self, LinearMap.zero_apply, pow_two]
   rw [key x, map_smul, hfix x, sub_self]
 
 end Relation

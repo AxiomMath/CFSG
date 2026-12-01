@@ -191,7 +191,8 @@ theorem sl2Data_of_quotient (hodd : Odd (Fintype.card F)) (hF : 5 ≤ Fintype.ca
   · refine ⟨σ b, orderOf_eq_prime (by rw [sq, ← map_mul, hb2, map_one]) hσb, ?_⟩
     have hsub : σ.range ≤ centralizer ({σ b} : Set L) := by
       rintro _ ⟨h, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hbc h]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact Commute.map (hbc h) σ
     have h1 := Subgroup.card_le_of_le hsub
     have h2 : Nat.card SL(2, F) ≤ Nat.card σ.range := Nat.le_of_dvd Nat.card_pos hdvd1
     rw [hcardSL] at h2
@@ -210,7 +211,7 @@ theorem card_centralizer_le_of_injective {M N : Type} [Group M] [Group N] [Finit
     (fun g => (⟨f g, ?_⟩ : ↥(centralizer ({f t} : Set N)))) ?_
   · have h := g.2
     rw [Subgroup.mem_centralizer_singleton_iff] at h ⊢
-    rw [← map_mul, ← map_mul, h]
+    exact h.map f
   · intro g1 g2 h
     exact Subtype.ext (hf (congrArg Subtype.val h))
 

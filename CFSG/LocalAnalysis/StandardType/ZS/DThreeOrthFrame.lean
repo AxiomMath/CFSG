@@ -168,7 +168,7 @@ private theorem list_prod_frameTransvection_apply {V : Type} [AddCommGroup V] [M
   induction l with
   | nil => simp
   | cons v l ih =>
-    rw [List.map_cons, List.prod_cons, LinearEquiv.mul_apply,
+    rw [List.map_cons, List.prod_cons, mul_apply_eq_comp,
       reflect_apply_of_map_eq_one (hQ v (by simp))]
     have hvnot : v ∉ l := List.Nodup.notMem hnd
     have hndtail : l.Nodup := List.Nodup.of_cons hnd

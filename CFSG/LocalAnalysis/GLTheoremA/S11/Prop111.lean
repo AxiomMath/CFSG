@@ -46,7 +46,7 @@ theorem nosplit_of_gt (hin : Inputs111 G) (hH : Hyp111 G m p B x L) (hm : 4 ≤ 
   have hp := hH.prime
   have hBx : B ≤ Subgroup.centralizer ({x} : Set G) := fun b hb => by
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact (isElemAbelian_commute hH.elem hb hH.mem).symm ▸ rfl
+    exact isElemAbelian_commute hH.elem hb hH.mem
   have hrank : CFSG.Open.pRank p B = m := pRank_eq_of_card hp hH.elem hH.card_B
   refine hin.i164 p hp hH.ne_two (Subgroup.centralizer ({x} : Set G)) L B ⟨hH.comp.1, hH.comp.2.1, hH.qs⟩ hH.isChev2 hBx
     hH.elem hH.idiag (hrank ▸ hm) ⟨x, ⟨hH.mem, ?_⟩, hH.ne_one⟩ ?_ (hrank ▸ hgt)

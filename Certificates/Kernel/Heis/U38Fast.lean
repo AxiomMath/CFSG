@@ -101,7 +101,7 @@ theorem forallUnitaryT_eq : forallUnitaryT = fk8.forallUnitaryN 8 := by
 theorem guListT_eq : guListT = fk8.guListN 8 := by
   simp only [guListT, FK.guListN, stage1T, stage2T, stage3T, FK.stage1N, FK.stage2N, FK.stage3N,
     ipT_eq]
-  try rfl
+  rfl
 
 @[expose] def mMulT (A B : M3 Nat) : M3 Nat :=
   ⟨addT (addT (mulT A.a00 B.a00) (mulT A.a01 B.a10)) (mulT A.a02 B.a20),
@@ -148,7 +148,7 @@ theorem orbitT_eq : orbitT = fk8.orbitN := by
 theorem classOkT_eq : classOkT = fk8.classOkN 8 := by
   funext bits A
   simp only [classOkT, FK.classOkN, mMulT_eq, mSmulT_eq]
-  try rfl
+  rfl
 
 end CFSG.KC.HeisN.Fast8
 

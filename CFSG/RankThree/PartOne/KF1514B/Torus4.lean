@@ -101,7 +101,7 @@ theorem trEquiv_apply (g₁ g₂ g₃ : GL (Fin 2) K) (v : Vt K) :
     rw [trEquiv_apply]
     simpa using trFun_one v
   map_mul' g h := LinearEquiv.ext fun v => by
-    rw [LinearEquiv.mul_apply, trEquiv_apply, trEquiv_apply, trEquiv_apply, trFun_comp]
+    rw [mul_apply_eq_comp, trEquiv_apply, trEquiv_apply, trEquiv_apply, trFun_comp]
     simp [_root_.mul_inv_rev, Units.val_mul]
 
 end Action

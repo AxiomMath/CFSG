@@ -20,11 +20,9 @@ theorem map_centralizer_singleton (t : Y) :
     Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro h
-    have := congrArg e h
-    simpa using this
+    simpa using h.map e
   · intro h
-    apply e.injective
-    simp [h]
+    simpa using h.map e.symm
 
 theorem conjSub_map_equiv (g : Y) (H : Subgroup Y) :
     conjSub (e g) (H.map e.toMonoidHom) = (conjSub g H).map e.toMonoidHom := by

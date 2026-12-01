@@ -126,7 +126,7 @@ theorem qV_redV_single (i : Fin Tag.E7.rank) :
     revert i
     decide
   rw [h]
-  all_goals first | decide
+  decide
 
 theorem rho_simple (i : Fin Tag.E7.rank) :
     rho (simple Tag.E7 i) =

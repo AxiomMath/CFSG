@@ -29,7 +29,7 @@ theorem lin_mem_primaryComponent {x y : ↥(unitarySU 2 f K n)} (hy : y ∈ Subg
   exact apply_mem_primaryComponent hc hv
 
 theorem lin_mul_inv_apply (y : ↥(unitarySU 2 f K n)) (v : Fin n → K) : lin y (lin y⁻¹ v) = v := by
-  rw [← Module.End.mul_apply, ← lin_mul, mul_inv_cancel, lin_one]
+  rw [← mul_apply_eq_comp, ← lin_mul, mul_inv_cancel, lin_one]
   rfl
 
 theorem lin_commutator_apply {x y y' : ↥(unitarySU 2 f K n)} (hy : y ∈ Subgroup.centralizer {x})
@@ -41,8 +41,8 @@ theorem lin_commutator_apply {x y y' : ↥(unitarySU 2 f K n)} (hy : y ∈ Subgr
       Module.End K (Fin n → K)) c) : lin ⁅y, y'⁆ v = v := by
   have hw := lin_mem_primaryComponent (Subgroup.inv_mem _ hy') hv
   have hu := lin_mem_primaryComponent (Subgroup.inv_mem _ hy) hw
-  rw [commutatorElement_def, lin_mul, lin_mul, lin_mul, Module.End.mul_apply, Module.End.mul_apply,
-    Module.End.mul_apply, hcomm _ hu, lin_mul_inv_apply, lin_mul_inv_apply]
+  rw [commutatorElement_def, lin_mul, lin_mul, lin_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+    mul_apply_eq_comp, hcomm _ hu, lin_mul_inv_apply, lin_mul_inv_apply]
 
 theorem three_lt_of_bad {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpq : ¬ p ∣ 2 ^ f + 1) {m d : ℕ}
     (hbad : (m, 2 ^ (f * d)) ∈ ({(2, 2), (2, 3), (3, 2)} : Set (ℕ × ℕ))) : 3 < p := by

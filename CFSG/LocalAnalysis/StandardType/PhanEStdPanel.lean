@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.PhanEStdPanelComb
+import TauCeti.GroupTheory.Coxeter.Length
 
 public section
 

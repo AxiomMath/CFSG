@@ -124,9 +124,9 @@ theorem index_fixV_conjSub (g : MulAut V) (A : Subgroup (MulAut V)) :
 theorem rkIdx_anti {U U' : Subgroup V} (h : U ≤ U') : rkIdx U' ≤ rkIdx U := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   unfold rkIdx
-  have hne : U.index ≠ 0 := Subgroup.FiniteIndex.index_ne_zero
-  exact (padicValNat_dvd_iff_le hne).1
-    (pow_padicValNat_dvd.trans (Subgroup.index_dvd_of_le h))
+  rw [Nat.padicValNat_def, Nat.padicValNat_def]
+  exact (multiplicity_dvd_iff_le (Subgroup.index_ne_zero (H := U))).1
+    ((pow_multiplicity_dvd (2 : ℕ) U'.index).trans (Subgroup.index_dvd_of_le h))
 
 theorem rkIdx_inf_of_sup_eq_top {A B : Subgroup V} (h : A ⊔ B = ⊤) :
     rkIdx (A ⊓ B) = rkIdx A + rkIdx B := by
@@ -138,8 +138,8 @@ theorem rkIdx_inf_of_sup_eq_top {A B : Subgroup V} (h : A ⊔ B = ⊤) :
     have h1 : A.relIndex (B ⊔ A) = A.relIndex B := Subgroup.relIndex_sup_right B A
     rw [sup_comm, h, Subgroup.relIndex_top_right] at h1
     exact h1.symm
-  rw [e]
-  exact padicValNat.mul Subgroup.FiniteIndex.index_ne_zero Subgroup.FiniteIndex.index_ne_zero
+  rw [e, Nat.padicValNat_def, Nat.padicValNat_def, Nat.padicValNat_def]
+  exact Nat.multiplicity_mul (Subgroup.index_ne_zero (H := A)) (Subgroup.index_ne_zero (H := B))
 
 end Index
 

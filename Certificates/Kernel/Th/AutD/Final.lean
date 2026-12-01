@@ -408,18 +408,22 @@ theorem map_dec (Ls : List (List (Fin 8 × Bool))) (h : ∀ w ∈ Ls, w.length <
   conv_rhs => rw [← List.map_id Ls]
   exact List.map_congr_left fun w hw => decE_ent w (h w hw)
 
-theorem rel_len : ∀ w ∈ (TauCeti.Sporadic.Thompson.presentation.relators :
+theorem rel_len : ∀ w ∈ (TauCeti.Sporadic.Thompson.relatorList.map TauCeti.Relator.toWord :
     List (List (Fin 8 × Bool))), w.length < 1024 := by
   intro w hw
-  rw [TauCeti.GroupPresentation.relators_def, List.mem_map] at hw
+  rw [List.mem_map] at hw
   obtain ⟨r, hr, rfl⟩ := hw
   have h := List.all_eq_true.mp CFSG.KC.Th.Soundness.th_relator_lengths _
     (List.mem_map_of_mem (f := fun r => r.toWord.length) hr)
   simpa using h
 
 theorem R0'_eq : R0' = CFSG.KC.Th.Hsw.list.map decE := by
+  have h : (TauCeti.Sporadic.Thompson.relatorList.map TauCeti.Relator.toWord).map
+      CFSG.KC.Th.Hsw.ent = CFSG.KC.Th.Hsw.list := by
+    rw [List.map_map]
+    exact CFSG.KC.Th.Hsw.relatorList_eq
   unfold R0'
-  rw [← CFSG.KC.Th.Hsw.relators_eq]
+  rw [← h]
   exact (map_dec _ rel_len).symm
 
 theorem autTests_eq : autTests = autTestsC := by

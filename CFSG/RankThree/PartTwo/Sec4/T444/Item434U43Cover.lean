@@ -481,7 +481,9 @@ theorem mem_closure_cent {us : Set UX} {v x : UX} (hv : v ∈ us)
 
 theorem map_mem_cent (ψ : SUg →* UX) {a b : SUg}
     (h : a * b = b * a) : ψ a ∈ Subgroup.centralizer ({ψ b} : Set UX) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, h]
+  rw [Subgroup.mem_centralizer_singleton_iff]
+  show ψ a * ψ b = ψ b * ψ a
+  rw [← map_mul, ← map_mul, h]
 
 @[expose] noncomputable def psiConj (g : UX) : SUg →* UX :=
   (MulAut.conj g⁻¹).toMonoidHom.comp piU

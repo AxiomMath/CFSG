@@ -199,7 +199,7 @@ variable (ν) in
 theorem mem_diagFix {p : ℕ} {u : GGWeyl (Unitary.rootDatum hF 6)}
     {x : SU (unitaryInvolution F 2 f) 6} :
     x ∈ diagFix ν p u ↔ x ∈ diagP F f p ∧ x * ν u = ν u * x := by
-  rw [diagFix, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+  rw [diagFix, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem mem_diagFix_simple_iff (hν : GGWeylLift (Unitary.rootDatum hF 6) ν) {p : ℕ}
     (k : Fin (6 / 2)) {x : SU (unitaryInvolution F 2 f) 6} (hxP : x ∈ diagP F f p)

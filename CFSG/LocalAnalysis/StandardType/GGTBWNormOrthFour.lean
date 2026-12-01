@@ -340,7 +340,7 @@ theorem ggTorusWNormSC_of_evenSignedPermEltSC_four (hp : p.Prime) (hp2 : p ≠ 2
     refine ⟨σ, c, hc1, hc2, fun a => ?_⟩
     have h1 : b a - ((α i).comp T.symm.toLinearMap) (b a) • T (hh i) =
         ggLin (p := p) ι (ψ' * φ i * ψ'⁻¹) (b a) := by
-      rw [map_mul, map_mul, map_inv, LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← hT]
+      rw [map_mul, map_mul, map_inv, mul_apply_eq_comp, mul_apply_eq_comp, ← hT]
       simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe]
       rw [hlin, map_sub, map_smul]
       change _ = T (T.symm (b a)) - (α i) (T.symm (b a)) • T (hh i)
@@ -371,25 +371,25 @@ theorem ggTorusWNormSC_of_evenSignedPermEltSC_four (hp : p.Prime) (hp2 : p ≠ 2
     Subgroup.mul_mem _ (hsgn w1 hw1s) (Subgroup.subset_closure (Or.inr hgD))
   have hcne : l' / l ≠ 0 := div_ne_zero hl' hl
   refine ⟨⟨Units.mk0 (l' / l) hcne, u1 * g, hU, fun v => ?_⟩, fun href => ?_⟩
-  · rw [Units.val_mk0, LinearEquiv.mul_apply]
+  · rw [Units.val_mk0, mul_apply_eq_comp]
     exact hTg v
   · have : Finite V := Finite.of_equiv ↥A (Additive.ofMul.trans ι.toEquiv)
     have hTr := (ggIsReflection_iff_ggLinRefl hp2 ι ψ').mp href
     have hUiso : ∀ x z, OrthExcEven.stdBilin b ((u1 * g) x) ((u1 * g) z) =
         OrthExcEven.stdBilin b x z := by
       intro x z
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp]
       exact (stdBilin_signedPerm b hε' (u := u1.toLinearMap) hu1b (g x) (g z)).trans (hgiso x z)
     rcases eq_one_or_neg_one_of_linRefl_smul_isometry hp2 (by norm_num) b hTr hUiso
-      (fun v => by rw [LinearEquiv.mul_apply]; exact hTg v) with hc | hc
+      (fun v => by rw [mul_apply_eq_comp]; exact hTg v) with hc | hc
     · have he : ggLin (p := p) ι ψ' = u1 * g := by
         ext v
-        rw [← hT, hTg, hc, one_smul, LinearEquiv.mul_apply]
+        rw [← hT, hTg, hc, one_smul, mul_apply_eq_comp]
       rw [he]
       exact hU
     · have he : ggLin (p := p) ι ψ' = LinearEquiv.neg (ZMod p) * (u1 * g) := by
         ext v
-        rw [← hT, hTg, hc, neg_one_smul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+        rw [← hT, hTg, hc, neg_one_smul, mul_apply_eq_comp, mul_apply_eq_comp,
           LinearEquiv.neg_apply]
       rw [he]
       exact Subgroup.mul_mem _ (Subgroup.subset_closure (Or.inl (Or.inr (Set.mem_singleton _))))

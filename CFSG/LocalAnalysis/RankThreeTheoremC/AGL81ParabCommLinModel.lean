@@ -69,7 +69,7 @@ theorem block_relation {A : GL (Fin n) K} {σ : K ≃+* K} {α : MulAut (project
   have hSval : (S : Matrix (Fin n) (Fin n) K) =
       (A : Matrix (Fin n) (Fin n) K) * (x : Matrix (Fin n) (Fin n) K).map σ.toRingHom *
         ((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
-    rw [hSdef, slConjugation_matrix, SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    rw [hSdef, slConjugation_matrix, SpecialLinearGroup.map_apply_coe]
   have hsc1 : (Matrix.scalar (Fin n) (c : K) : Matrix (Fin n) (Fin n) K) = (c : K) • 1 := by
     rw [Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]
   have h5 : (A : Matrix (Fin n) (Fin n) K) * (x : Matrix (Fin n) (Fin n) K).map σ.toRingHom =

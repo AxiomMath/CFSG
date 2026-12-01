@@ -100,8 +100,10 @@ theorem omega4_exactCore3 (hs : AscStand3 Ω K) (hc2 : IsPGroup 2 (Subgroup.zpow
   have hdvd : Nat.card ↥(exactCore3 c K₀ ⊓ exactCore3 c J₀) ∣ Nat.card ↥(K₀ ⊓ J₀) :=
     Subgroup.card_dvd_of_le (inf_le_inf (exactCore3_le_left c K₀) (exactCore3_le_left c J₀))
   have hle : padicValNat 2 (Nat.card ↥(exactCore3 c K₀ ⊓ exactCore3 c J₀)) ≤
-      padicValNat 2 (Nat.card ↥(K₀ ⊓ J₀)) :=
-    (padicValNat_dvd_iff_le Nat.card_pos.ne').mp (dvd_trans pow_padicValNat_dvd hdvd)
+      padicValNat 2 (Nat.card ↥(K₀ ⊓ J₀)) := by
+    rw [Nat.padicValNat_def, Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le Nat.card_pos.ne').mp
+      ((pow_multiplicity_dvd 2 _).trans hdvd)
   refine ⟨hle.trans h1, fun h => ?_⟩
   have hv : padicValNat 2 (Nat.card ↥(K₀ ⊓ J₀)) = 1 := le_antisymm h1 (h ▸ hle)
   have hcomm := h2 hv

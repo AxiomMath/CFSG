@@ -231,8 +231,8 @@ variable {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
 
 theorem unit_inv_val_apply {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
     (u : (Module.End R M)ˣ) (x : M) : (u⁻¹).val (u.val x) = x := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+    one_apply_eq_self]
 
 @[expose] def permU (σ : Equiv.Perm Ω) : (Module.End (ZMod 2) ↥(evenWeight Ω))ˣ where
   val := (permLin σ).restrict (fun _ hx => permAct_mem_evenWeight σ hx)
@@ -339,9 +339,9 @@ theorem weight_constant_on_class (h5 : Fintype.card Ω = 5)
   have h1 : u.val z = (permU σ').val (u.val y) := by
     rw [hz, ← hσ']
     show u.val ((permU σ).val y) = (u * permU σ * u⁻¹).val (u.val y)
-    simp only [Units.val_mul, Module.End.mul_apply]
-    rw [← Module.End.mul_apply (u⁻¹).val u.val, ← Units.val_mul, inv_mul_cancel,
-      Units.val_one, Module.End.one_apply]
+    simp only [Units.val_mul, mul_apply_eq_comp]
+    rw [← mul_apply_eq_comp (u⁻¹).val u.val, ← Units.val_mul, inv_mul_cancel,
+      Units.val_one, one_apply_eq_self]
   rw [h1, permU_apply, weight_permAct]
 
 theorem normalizer_weight_two (h5 : Fintype.card Ω = 5)
@@ -355,7 +355,7 @@ theorem normalizer_weight_two (h5 : Fintype.card Ω = 5)
     have : u.val x = 0 := Subtype.ext (weight_zero_iff.mp h0)
     have hx0 : x = 0 := by
       have := congrArg (u⁻¹).val this
-      simpa [← Module.End.mul_apply, ← Units.val_mul] using this
+      simpa [← mul_apply_eq_comp, ← Units.val_mul] using this
     rw [hx0] at hx
     simp [weight] at hx
   · exact h2
@@ -386,8 +386,8 @@ theorem normalizer_weight (h5 : Fintype.card Ω = 5)
     obtain ⟨σ'', h1, h2⟩ := hN' σ hσ
     exact ⟨σ'', h1, by simpa using h2⟩
   have hinv : ∀ y : ↥(evenWeight Ω), (h⁻¹).val (h.val y) = y := fun y => by
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self]
   rcases weight_cases h5 x.2 with h0 | h2 | h4
   · have hx0 : x = 0 := Subtype.ext (weight_zero_iff.mp h0)
     rw [hx0, map_zero]
@@ -484,7 +484,7 @@ theorem deleted_five_normalizer (h5 : Fintype.card Ω = 5)
     have h1 : h.val (vvec h5 a) = h.val (vvec h5 b) := by rw [hτ, hτ, hab]
     have h2 : vvec h5 a = vvec h5 b := by
       have := congrArg (h⁻¹).val h1
-      simpa [← Module.End.mul_apply, ← Units.val_mul] using this
+      simpa [← mul_apply_eq_comp, ← Units.val_mul] using this
     exact vvec_injective h5 h2
   let τe : Equiv.Perm Ω := Equiv.ofBijective τ (Finite.injective_iff_bijective.mp hτinj)
   have hh : h = permU τe := by

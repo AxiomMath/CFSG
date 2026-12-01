@@ -20,6 +20,7 @@ abbrev Ct (h : UnitaryFieldData 2 f K) : Subgroup (hypPSU h 2 1) :=
 
 theorem mem_Ct_iff {x : hypPSU h 2 1} : x ∈ Ct h ↔ x * t5Y h = t5Y h * x := by
   rw [Subgroup.mem_centralizer_singleton_iff]
+  exact Iff.rfl
 
 theorem hypProj_mem_Ct {g : hypSU h 2 1} (e : g * z₂SU h = z₂SU h * g) :
     hypProj h 2 1 g ∈ Ct h := by

@@ -55,7 +55,7 @@ theorem Zset_subset_Ct {w : G} (hw : w ∈ D.Zset) : w ∈ D.Ct := by
   · exact mem_inf.mpr ⟨D.z_mem_S, mem_centralizer_singleton_iff.mpr hzt⟩
   · exact mem_inf.mpr ⟨D.t_mem_S, mem_centralizer_singleton_iff.mpr rfl⟩
   · refine mem_inf.mpr ⟨mul_mem D.t_mem_S D.z_mem_S, mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [mul_assoc, ← hzt, ← mul_assoc]
+    rw [commute_iff_eq, mul_assoc, ← hzt, ← mul_assoc]
 
 theorem comm_of_mem_Zset {w : G} (hw : w ∈ D.Zset) {p : G} (hp : p ∈ D.Ct) :
     p * w = w * p := by
@@ -77,13 +77,13 @@ theorem mem_Zset_iff (w : G) :
     obtain ⟨hwS, hwt⟩ := mem_inf.mp hwC
     obtain ⟨s, rfl⟩ := D.exists_toG hwS
     have hs : s * SE.invRep 1 = SE.invRep 1 * s := by
-      have h := mem_centralizer_singleton_iff.mp hwt
+      have h := (mem_centralizer_singleton_iff.mp hwt).eq
       rw [← map_mul, ← map_mul] at h
       exact D.toG_injective h
     have hc : ∀ g : SE, g * SE.invRep 1 = SE.invRep 1 * g → g * s = s * g := by
       intro g hg
       have hgC : D.toG g ∈ D.Ct := mem_inf.mpr ⟨D.toG_mem g, mem_centralizer_singleton_iff.mpr
-        (by rw [← map_mul, ← map_mul, hg])⟩
+        (by rw [commute_iff_eq, ← map_mul, ← map_mul, hg])⟩
       have h := hcomm _ hgC
       rw [← map_mul, ← map_mul] at h
       exact D.toG_injective h

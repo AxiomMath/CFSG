@@ -47,7 +47,7 @@ theorem weight_map_mul {E U Γ : Type*} [Field E] [AddCommGroup U] [Module E U] 
   obtain ⟨w, hw, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hχ
   rw [mem_weightSpace] at hw
   have h1 : ρ ((a * b : N) : Γ) w = (χ a * χ b) • w := by
-    rw [Subgroup.coe_mul, map_mul, Module.End.mul_apply, hw b, map_smul, hw a, smul_smul,
+    rw [Subgroup.coe_mul, map_mul, mul_apply_eq_comp, hw b, map_smul, hw a, smul_smul,
       mul_comm]
   rw [hw (a * b)] at h1
   exact smul_left_injective E hw0 h1
@@ -58,7 +58,7 @@ theorem weight_map_one {E U Γ : Type*} [Field E] [AddCommGroup U] [Module E U] 
   obtain ⟨w, hw, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hχ
   rw [mem_weightSpace] at hw
   have h1 := hw 1
-  rw [Subgroup.coe_one, map_one, Module.End.one_apply] at h1
+  rw [Subgroup.coe_one, map_one, one_apply_eq_self] at h1
   exact (smul_left_injective E hw0 (h1.symm.trans (one_smul E w).symm))
 
 variable {k : Type} [Field k]

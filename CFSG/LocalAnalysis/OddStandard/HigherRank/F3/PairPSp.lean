@@ -106,7 +106,7 @@ theorem conj_mem_complGroup_of_commute {i c x : StatedSp n K} (hc : c * i = i * 
 theorem commute_longInv_of_mem_centralizer_negLongInv (k : Fin n) {g : StatedSp n K}
     (hg : g ∈ centralizer ({negLongInv k} : Set (StatedSp n K))) :
     g * longInv K n k = longInv K n k * g := by
-  have h := Subgroup.mem_centralizer_singleton_iff.mp hg
+  have h : g * negLongInv k = negLongInv k * g := Subgroup.mem_centralizer_singleton_iff.mp hg
   have hn : g * negOneSp n K = negOneSp n K * g :=
     Subgroup.mem_center_iff.mp negOneSp_mem_center g
   rw [negLongInv, ← mul_assoc, hn, mul_assoc, mul_assoc] at h
@@ -119,8 +119,9 @@ theorem normal_complGroup_negLongInv (h2 : (2 : K) ≠ 0) (k : Fin n) :
     intro x hx
     have hn : x * negOneSp n K = negOneSp n K * x :=
       Subgroup.mem_center_iff.mp negOneSp_mem_center x
-    rw [Subgroup.mem_centralizer_singleton_iff, negLongInv, ← mul_assoc, hn, mul_assoc,
-      comm_of_mem_complGroup_longInv h2 k hx, mul_assoc]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    change x * (negOneSp n K * longInv K n k) = (negOneSp n K * longInv K n k) * x
+    rw [← mul_assoc, hn, mul_assoc, comm_of_mem_complGroup_longInv h2 k hx, mul_assoc]
   refine (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mpr fun g hg => ?_
   have hg' : g * longInv K n k = longInv K n k * g :=
     commute_longInv_of_mem_centralizer_negLongInv k hg

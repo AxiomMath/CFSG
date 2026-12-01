@@ -22,7 +22,7 @@ theorem multiplier_ratio [Nontrivial V] (hBnd : B.Nondegenerate) (hd : d ≠ 0)
     by_contra! h0
     exact hv (hBnd.1 v h0)
   have hA2 : ∀ u, A (A u) = d • u := fun u => by
-    rw [← Module.End.mul_apply, hAA, LinearMap.smul_apply, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hAA, LinearMap.smul_apply, one_apply_eq_self]
   have h1 := hAμ (A v) (A w)
   rw [hA2, hA2, hAμ] at h1
   simp only [map_smul, LinearMap.smul_apply, smul_eq_mul] at h1
@@ -36,7 +36,7 @@ theorem multiplier_ratio [Nontrivial V] (hBnd : B.Nondegenerate) (hd : d ≠ 0)
 theorem bilin_adjoint (hd : d ≠ 0) (hAA : A * A = d • 1) (hAμ : ∀ v w, B (A v) (A w) = μ * B v w)
     (v w : V) : B (A v) w = (μ / d) * B v (A w) := by
   have hw : w = A (d⁻¹ • A w) := by
-    rw [map_smul, ← Module.End.mul_apply, hAA, LinearMap.smul_apply, Module.End.one_apply,
+    rw [map_smul, ← mul_apply_eq_comp, hAA, LinearMap.smul_apply, one_apply_eq_self,
       smul_smul, inv_mul_cancel₀ hd, one_smul]
   conv_lhs => rw [hw]
   rw [hAμ, map_smul, smul_eq_mul, div_eq_mul_inv]

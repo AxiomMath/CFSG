@@ -95,13 +95,13 @@ theorem action_eq_semilinearAction
   apply (ComponentClassification.CatalogueSchreierLinearTwo.coordinateEquiv F).injective
   set y := ComponentClassification.CatalogueSchreierLinearTwo.coordinateEquiv F x with hy
   have hx : x = (ComponentClassification.CatalogueSchreierLinearTwo.coordinateEquiv F).symm
-      (Projectivization.mk F y.rep y.rep_nonzero) := by
+      (Projectivization.mk F y.rep y.rep_ne_zero) := by
     rw [Projectivization.mk_rep, hy, Equiv.symm_apply_apply]
   have hw := mulVec_field_ne_zero (SpecialLinearGroup.toGL X * nonsquareMatrix F b ^ j.val)
-    (σ : F ≃+* F) y.rep y.rep_nonzero
-  rw [hx, hdata.action X j σ y.rep _ y.rep_nonzero hw rfl]
+    (σ : F ≃+* F) y.rep y.rep_ne_zero
+  rw [hx, hdata.action X j σ y.rep _ y.rep_ne_zero hw rfl]
   exact (CentralSL2.semilinearAction_projective F b (2 ^ n) (wreathModulus_pos n)
-    (wreathModulus_even hn) Sigma hSigma X j σ y.rep _ y.rep_nonzero hw rfl).symm
+    (wreathModulus_even hn) Sigma hSigma X j σ y.rep _ y.rep_ne_zero hw rfl).symm
 
 theorem action_eq (hdata : ConditionalCompatibleModelData n hn S e p f F Sigma b hSigma ρ Ψ)
     (X : SpecialLinearGroup (Fin 2) F) (j : ZMod (2 * 2 ^ n)) (σ : Sigma) :

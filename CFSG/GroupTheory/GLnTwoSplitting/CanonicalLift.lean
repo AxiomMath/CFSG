@@ -62,7 +62,7 @@ theorem conj_transvection_eq {e₀ : E} {ψ : Dual (ZMod 2) E} (hψ : ψ e₀ = 
     {σ : E ≃ₗ[ZMod 2] E} (h₀ : σ e₀ = e₀) (h₁ : ∀ w, ψ (σ w) = ψ w) :
     σ * LinearEquiv.transvection hψ * σ⁻¹ = LinearEquiv.transvection hψ := by
   ext w
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, transvection_apply, transvection_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, transvection_apply, transvection_apply,
     map_add, map_smul, h₀]
   change σ (σ.symm w) + ψ (σ.symm w) • e₀ = _
   rw [LinearEquiv.apply_symm_apply, ← h₁ (σ.symm w), LinearEquiv.apply_symm_apply]
@@ -308,10 +308,10 @@ theorem isCanonical_of_frame (hE : 4 ≤ finrank (ZMod 2) E) {a : G}
   have hLe₀ : X.π gL F.e₀ = F.e₀ := hgL ▸ hσ₂.1
   have h1 := EqMod.conj_mul hce₀ (hcol k hk hkE gc hgc)
     (X.conj_eqMod_of_centre hE F.ψ_e₀ hχ ha hgr)
-  have h2 := EqMod.conj_mul (by rw [map_mul, LinearEquiv.mul_apply, hre₀, hce₀]) h1
+  have h2 := EqMod.conj_mul (by rw [map_mul, mul_apply_eq_comp, hre₀, hce₀]) h1
     (hlev gL (hgL ▸ hσ₂))
-  have h3 := EqMod.conj_mul (by rw [map_mul, map_mul, LinearEquiv.mul_apply,
-    LinearEquiv.mul_apply, hLe₀, hre₀, hce₀]) h2 (X.eqMod_ι_conj F.ψ_e₀ ha v)
+  have h3 := EqMod.conj_mul (by rw [map_mul, map_mul, mul_apply_eq_comp,
+    mul_apply_eq_comp, hLe₀, hre₀, hce₀]) h2 (X.eqMod_ι_conj F.ψ_e₀ ha v)
   rwa [← hv] at h3
 
 theorem exists_isCanonical_of_frame (hE : 6 ≤ finrank (ZMod 2) E) :

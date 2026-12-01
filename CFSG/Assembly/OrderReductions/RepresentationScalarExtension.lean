@@ -56,7 +56,7 @@ theorem identity_of_scalarExtension_identity {field extension vector actors : Ty
   apply tensor_one_injective (field := field) (extension := extension)
   have fixed := congrArg (fun operator : Module.End extension (TensorProduct field extension vector) =>
     operator ((1 : extension) ⊗ₜ[field] element)) identity
-  simpa only [scalarExtension_apply, LinearMap.baseChange_tmul, Module.End.one_apply] using fixed
+  simpa only [scalarExtension_apply, LinearMap.baseChange_tmul, one_apply_eq_self] using fixed
 
 theorem exists_prime_power_identity {field vector actors : Type*} [Field field]
     [AddCommGroup vector] [Module field vector] [FiniteDimensional field vector]

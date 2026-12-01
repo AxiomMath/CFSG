@@ -27,8 +27,7 @@ private theorem w183br4_center_eq_bot_of_simple_perfect {S : Type} [Group S]
   · exfalso
     have : IsMulCommutative S := Subgroup.center_eq_top_iff.mp h
     have : Group.IsPerfect S := hperf
-    have : Subsingleton S := inferInstance
-    exact (not_subsingleton S) inferInstance
+    exact (not_subsingleton S) Group.IsPerfect.subsingleton_of_isMulCommutative
 
 private theorem w183br4_exceptionalOrders_psl_three {s f : ℕ} (hs2 : s ≠ 2) :
     CFSG.Blueprint.Multiplier.exceptionalOrders .PSL 3 s f = (1, 1) := by

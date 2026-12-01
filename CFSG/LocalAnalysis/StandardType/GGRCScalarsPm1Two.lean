@@ -138,7 +138,7 @@ theorem ggRC_scalars_pm1_two (hJr : GGForkJr) (hPump : GGForkPumpOr)
     intro w
     have h1 : ggLin (p := p) ι (ψ * φ (Sum.inl j) * ψ⁻¹) = δ * r (Sum.inl j) * δ⁻¹ := by
       rw [map_mul, map_mul, map_inv, hδ_eq]
-    rw [h1, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hsl, map_sub, map_smul]
+    rw [h1, mul_apply_eq_comp, mul_apply_eq_comp, hsl, map_sub, map_smul]
     simp [αt, ht]
   have hnc : ψ * φ (Sum.inl j) * ψ⁻¹ * φ (Sum.inl j') ≠
       φ (Sum.inl j') * (ψ * φ (Sum.inl j) * ψ⁻¹) := by

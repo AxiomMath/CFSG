@@ -263,7 +263,7 @@ theorem card_M_i (hSF : SpinFacts S.K S.p) (hI : IBarFacts S.K S.p iX) :
     refine mem_inf.mpr ⟨mem_inf.mpr ⟨S.mem_L x, mem_inf.mpr ⟨mem_inf.mpr ⟨(mem_inf.mp h1).2,
       S.map_normalizer_le ⟨x, hxN, rfl⟩⟩, S.hLH (S.mem_L x)⟩⟩, ?_⟩
     rw [mem_centralizer_singleton_iff] at hxi ⊢
-    rw [← map_mul, ← map_mul, hxi]
+    exact hxi.map S.φ
   have hpos : 0 < Nat.card ↥(S.L ⊓ S.M) := Nat.card_pos
   have key : Nat.card ↥(S.M ⊓ centralizer ({S.iG iX} : Set G)) * Nat.card S.L =
       Nat.card S.H * Nat.card ↥(S.L ⊓ S.M ⊓ centralizer ({S.iG iX} : Set G)) := by

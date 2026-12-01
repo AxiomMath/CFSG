@@ -85,9 +85,7 @@ theorem exists_T_conj_of_normalizer_A
 
 section Sylow
 
-variable [Fact (Nat.Prime 2)]
-
-omit [Finite G] [Fact (Nat.Prime 2)] in
+omit [Finite G] in
 theorem card_map_conj (m : G) (R : Subgroup G) :
     Nat.card (R.map (MulAut.conj m).toMonoidHom) = Nat.card R :=
   Subgroup.card_map_of_injective (MulAut.conj m).injective
@@ -218,8 +216,6 @@ theorem tx_mem_Mcent : K.t * K.x ∈ Mcent K := by
 
 section Sylow
 
-variable [Fact (Nat.Prime 2)]
-
 theorem exists_conj_eq_Qsub
     (hfusE : ∀ e ∈ Subgroup.closure {K.x ^ 2, K.y ^ 2, K.uv, K.t}, e ≠ 1 →
       IsConj e ((K.x * K.y) ^ 2))
@@ -263,8 +259,6 @@ end Sylow
 
 
 section Main
-
-variable [Fact (Nat.Prime 2)]
 
 theorem not_isConj_w_xyuv
     (hfusE : ∀ e ∈ Subgroup.closure {K.x ^ 2, K.y ^ 2, K.uv, K.t}, e ≠ 1 →
@@ -312,7 +306,6 @@ theorem arch76Lemma4 [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a)
     (hAnn1 : ¬ IsConj K.w ((K.x * K.y) ^ 2)) (S : Sylow 2 G)
     (_hTS : K.A ⊔ Subgroup.closure {K.uv, K.t, K.u} ≤ S) :
     K.A ⊔ Subgroup.closure {K.uv, K.t, K.u} ≠ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   intro hT
   change Tsub K = S at hT
   have hW : Subgroup.closure ({K.x, K.y, K.uv, K.t, u'} : Set G) ≤ Tsub K ∧

@@ -188,7 +188,7 @@ theorem commute_pow_of_mem_perpBlocks (hC : HypothesisC D) {x w y : G}
 theorem setOf_centSet_notMem_eq_sUnion (h86 : Lemma8_6) (h87 : Theorem8_7) (hC : HypothesisC D)
     (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥) (hO4 : ¬ O4PairData G D)
     (hF : FaithfulOnBlocks hC.alpha)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} (ht : IsTriangle D x w y) {n : ℕ} (hn : Odd n)
     (hord : orderOf (x * y * w) = 2 * n) :
     {d | d ∈ centSet D ((x * y * w) ^ n) ∧ d ∉ conjOrbit (localGroup D ((x * y * w) ^ n)) x} =

@@ -222,6 +222,7 @@ theorem fold_smul {w : WeylGroup TwistTag.D4.tag} (hw : w ∈ relWeylTwist Twist
     ((-2, -1), (3, 2)), ((-1, -1), (0, 1)), ((-1, -1), (3, 2)), ((1, 1), (-3, -2)),
     ((1, 1), (0, -1)), ((-1, 0), (3, 1)), ((-1, 0), (0, -1)), ((1, 0), (-3, -1))]
 
+set_option synthInstance.maxSize 1024 in
 theorem weylCands_check : ∀ X ∈ g2FoldRoots, ∀ Y ∈ g2FoldRoots,
     (applyP (X, Y) (1, 1) ∈ g2FoldRoots ∧ applyP (X, Y) (2, 1) ∈ g2FoldRoots ∧
       applyP (X, Y) (3, 1) ∈ g2FoldRoots ∧ applyP (X, Y) (3, 2) ∈ g2FoldRoots) →

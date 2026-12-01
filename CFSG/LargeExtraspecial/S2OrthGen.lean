@@ -200,13 +200,13 @@ theorem mem_radGen_of_finrank_two (hq : q.polarBilin.Nondegenerate) {F : Submodu
       have hqd : q d = 1 := by rw [e1, hqc]
       have : y = reflect q c * reflect q d := by
         refine hext _ _ (fun k hk => ?_) ?_ ?_
-        · rw [LinearEquiv.mul_apply, hrefl d hdK hqd k hk, hrefl c hcK hqc k hk, hyK k hk]
-        · rw [h, LinearEquiv.mul_apply,
+        · rw [mul_apply_eq_comp, hrefl d hdK hqd k hk, hrefl c hcK hqc k hk, hyK k hk]
+        · rw [h, mul_apply_eq_comp,
             CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_map_eq_one hqd,
             CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_map_eq_one hqc, hcd, one_smul,
             polar_add_left, hcc, hdc', zero_add, one_smul, add_comm c d, add_assoc, vec_add_self,
             add_zero]
-        · rw [h', LinearEquiv.mul_apply,
+        · rw [h', mul_apply_eq_comp,
             CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_map_eq_one hqd,
             CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_map_eq_one hqc, hdd, zero_smul,
             add_zero, hdc', one_smul, add_comm]
@@ -224,12 +224,12 @@ theorem mem_radGen_of_finrank_two (hq : q.polarBilin.Nondegenerate) {F : Submodu
       have hqd : q d = 1 := by rw [← e1, hqc]
       have : y = reflect q d * reflect q c := by
         refine hext _ _ (fun k hk => ?_) ?_ ?_
-        · rw [LinearEquiv.mul_apply, hrefl c hcK hqc k hk, hrefl d hdK hqd k hk, hyK k hk]
-        · rw [h, LinearEquiv.mul_apply,
+        · rw [mul_apply_eq_comp, hrefl c hcK hqc k hk, hrefl d hdK hqd k hk, hyK k hk]
+        · rw [h, mul_apply_eq_comp,
             CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_map_eq_one hqc,
             CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_map_eq_one hqd, hcc, zero_smul,
             add_zero, hcd, one_smul]
-        · rw [h', LinearEquiv.mul_apply,
+        · rw [h', mul_apply_eq_comp,
             CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_map_eq_one hqc,
             CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_map_eq_one hqd, hdc', one_smul,
             polar_add_left, hdd, hcd, zero_add, one_smul, add_comm d c, add_assoc, vec_add_self,
@@ -263,7 +263,7 @@ theorem omegaFix_le_radGen (hq : q.polarBilin.Nondegenerate) :
   obtain ⟨e, he, hep⟩ := exists_mem_radGen_apply_eq hq hF (by omega) hgpF hpF hgp0 hp0 hgp hp
   have heg : e * g ∈ omegaFix q hq F := mul_mem (radGen_le_omegaFix hq F he) hg
   obtain ⟨t, ht, hty⟩ := exists_mem_radFix_inv_mul_mem hq hpF hp₁F hp0 hp hp₁ hpp₁ heg
-    (by rw [LinearEquiv.mul_apply, hep])
+    (by rw [mul_apply_eq_comp, hep])
   have hK := sup_span_pair_inf_perp_eq_bot hF hpF hp₁F hpp₁
   have hKdim := finrank_perp_sup_span_pair hq hF hpF hp₁F hpp₁
   have hy : t⁻¹ * (e * g) ∈ radGen q F := by

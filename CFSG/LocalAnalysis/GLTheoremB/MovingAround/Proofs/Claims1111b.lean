@@ -358,7 +358,7 @@ theorem mem_scalars_of_commute {K : Type} [Field K] (hK : Nat.card K = 4)
     omega)
   have hC := centralizer_eq_of_card_eq_nine hK hE9 x.2 (fun h => hx1 (Subtype.ext h))
   have hyE : proj 3 K y ∈ E := by
-    rw [← hC, Subgroup.mem_centralizer_singleton_iff]
+    rw [← hC, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     obtain ⟨w, hw, hwx⟩ := Subgroup.mem_map.1 x.2
     rw [← hwx, ← map_mul, ← map_mul, hy w hw]
   have hyP : y ∈ P := by

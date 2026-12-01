@@ -125,7 +125,8 @@ theorem prime_le_succ_of_centralizer_le_of_free_action [Finite G] (hp : p.Prime)
   have hCR : R ⊓ centralizer {x} = R0 := by
     refine (eq_of_le_of_card_ge (le_inf hR0R fun y hy => ?_) ?_).symm
     · exact mem_centralizer_singleton_iff.2
-        (by simpa using congrArg Subtype.val (hR0comm.is_comm.comm (⟨y, hy⟩ : R0) ⟨x, hxR0⟩))
+        (show y * x = x * y from
+          congrArg Subtype.val (hR0comm.is_comm.comm (⟨y, hy⟩ : R0) ⟨x, hxR0⟩))
     · obtain ⟨k, hk⟩ := (hRp.to_le (inf_le_left : R ⊓ centralizer {x} ≤ R)).exists_card_eq
       have hdvdS : Nat.card (R ⊓ centralizer {x} : Subgroup G) ∣ Nat.card S :=
         card_dvd_of_le (le_trans inf_le_right hxS)

@@ -40,7 +40,7 @@ theorem mem_Jbar_op_iff {y : Sbp} : y ∈ Jbar.op ↔ y * xs = xs * y := by
 
 theorem Jbar_op_eq_centralizer : Jbar.op = Subgroup.centralizer ({xs} : Set Sbp) := by
   ext y
-  rw [mem_Jbar_op_iff, Subgroup.mem_centralizer_singleton_iff]
+  rw [mem_Jbar_op_iff, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem eq_of_centralizes_qS_seven {z : Sbp}
     (hzc : ∀ y : Sbp, y * qS 7 = qS 7 * y → z * y = y * z) :

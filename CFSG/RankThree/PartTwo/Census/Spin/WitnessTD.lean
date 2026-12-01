@@ -2,7 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Census.Spin.CarrierDFork
 public import CFSG.RankThree.PartTwo.Census.Spin.WitnessD
-import all TauCeti.LinearAlgebra.RootSystem.DiagramPermutations
+import all TauCeti.LinearAlgebra.RootSystem.DiagramPermutations.Basic
 public import CFSG.RankThree.PartTwo.Census.Spin.Family
 
 public section
@@ -415,7 +415,7 @@ theorem hasWitness_unipotent_four (hodd : d.1.characteristic ≠ 2) (h6 : 6 ≤ 
       fin_cases a
       all_goals simp only [D_apply]
       all_goals simp
-      all_goals d_entry)
+      d_entry)
     (by rw [Int.even_iff]; simp only [D_apply, forkA]; d_entry)
     (by rw [Int.even_iff]; simp only [D_apply, forkB]; d_entry)
     ⟨1, by omega⟩ (by simp; omega)

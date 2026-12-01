@@ -16,7 +16,8 @@ variable {p : ℕ} {K : Type} [Field K]
 
 theorem isPrimeFormGram_one {n : ℕ} : IsPrimeFormGram (1 : GL (Fin n) K) := by
   refine ⟨by rw [Units.val_one, transpose_one], fun i j => ?_⟩
-  rw [Units.val_one, one_apply]
+  show ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) i j ∈ (⊥ : Subfield K)
+  rw [Units.val_one, Matrix.one_apply]
   split_ifs
   · exact one_mem _
   · exact zero_mem _

@@ -66,7 +66,7 @@ theorem mclt_heartRep_injective (hm : 5 ≤ m) : Function.Injective (heartRep m)
   have h := congrArg (fun g : LinearMap.GeneralLinearGroup (ZMod 2) (sumZero m ⧸ onesLine m) =>
     (g : (sumZero m ⧸ onesLine m) →ₗ[ZMod 2] (sumZero m ⧸ onesLine m))
       (Submodule.Quotient.mk (pairVec i k))) hσ
-  simp only [heartRep_apply_mk, Units.val_one, Module.End.one_apply] at h
+  simp only [heartRep_apply_mk, Units.val_one, one_apply_eq_self] at h
   rw [Submodule.Quotient.eq] at h
   obtain ⟨c, hc⟩ := mem_onesLine.mp h
   rw [Submodule.coe_sub, coe_sumZeroEquiv] at hc

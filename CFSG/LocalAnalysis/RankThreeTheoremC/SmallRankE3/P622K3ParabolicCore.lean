@@ -110,7 +110,7 @@ theorem projSL3_parabolic_section {F : Type} [Field F] [Finite F] [CharP F 2]
         exact Subgroup.comap_map_eq_self_of_injective P.subtype_injective _
       rw [hBP']
       unfold CFSG.perfectResidual
-      exact Subgroup.normal_iInf_normal fun n => derivedSeries_normal _ n
+      exact Subgroup.normal_iInf_normal fun n => Subgroup.derivedSeries_normal _ n
     have hz3' : z ^ 3 = 1 := by
       have h := pow_orderOf_eq_one z
       rwa [hz] at h

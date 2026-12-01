@@ -86,7 +86,7 @@ theorem theta_surj (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_recipro
 omit [Finite G] in
 theorem mem_Dsub_iff {d : G} : d ∈ Dsub S U h ↔ d ∈ Wsub S U ∧ d * h = h * d := by
   unfold Dsub
-  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]
 
 theorem D_inf_A (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciprocity)
     (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) {k : ℕ} (hk : Nat.card ↥(Vof S K₁ W₂) = 2 ^ k) :

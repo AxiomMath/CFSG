@@ -20,13 +20,15 @@ namespace VLike
 
 local notation "GF" => GaloisField 2 (2 * 1 + 1)
 
+noncomputable instance GMS78Sec5RuCert_fintypeGF : Fintype GF := Fintype.ofFinite _
+
 theorem closure_sqMap_perp_eq_top_of_card_four
     {Λ : AddSubgroup GF} (hΛ : Nat.card Λ = 4) {c e : GF} (hc : c ≠ 0) {x : GF × GF × GF}
     (hx : x.2.2 ∈ Λ) (hu : x.1 ≠ 0) (hr : x.2.1 ≠ 0) (hQ : sqMap 1 c e x = 0) :
     AddSubgroup.closure (sqMap 1 c e '' perp 1 c Λ x) = ⊤ :=
   RuCode.closure_eq_top_of_c1 ruSpan_check hΛ hc hx hu hr hQ
 
-theorem Hyp.special_of_card_four [Fintype GF]
+theorem Hyp.special_of_card_four
     {Λ : AddSubgroup GF} (hΛ : Nat.card Λ = 4) {c e : GF} {E : AddSubgroup (GF × GF × GF)}
     (h : Hyp 1 c e Λ E) :
     ∃ c' e' p q : Fin 8, RuCode.toGF c' = c ∧ RuCode.toGF e' = e ∧

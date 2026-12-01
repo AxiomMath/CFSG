@@ -63,7 +63,7 @@ theorem inspBM_le_centralizer {Γ : Type} [Group Γ] [Finite Γ]
     have hjN : (⟨j, hJN hj⟩ : N) ∈ Jc.subgroupOf N := Subgroup.mem_subgroupOf.mpr hj
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp (h hjN)
     have h2 := congrArg Subtype.val h1
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (by simpa using h2)
+    exact Subgroup.mem_centralizer_singleton_iff.mpr ((commute_iff_eq j r).mpr h2)
   have hC : KΓ.subgroupOf N ≤ Jc.subgroupOf N ⊓ Subgroup.centralizer ({rN} : Set N) := by
     intro k hk
     have hkK : (k : Γ) ∈ KΓ := Subgroup.mem_subgroupOf.mp hk
@@ -80,9 +80,8 @@ theorem inspBM_le_centralizer {Γ : Type} [Group Γ] [Finite Γ]
       intro y hy
       obtain ⟨_, hyC⟩ := Subgroup.mem_inf.mp hy
       have hyr : (y : Γ) ∈ Subgroup.centralizer ({r} : Set Γ) := by
-        rw [Subgroup.mem_centralizer_singleton_iff]
         have h2 := congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hyC)
-        simpa using h2
+        exact Subgroup.mem_centralizer_singleton_iff.mpr ((commute_iff_eq (y : Γ) r).mpr h2)
       have hyK : (y : Γ) ∈ Subgroup.normalizer (KΓ : Set Γ) := hNr hyr
       rw [Subgroup.mem_normalizer_iff] at hyK
       rw [Subgroup.mem_normalizer_iff]

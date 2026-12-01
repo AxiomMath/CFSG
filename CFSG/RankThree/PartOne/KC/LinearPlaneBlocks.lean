@@ -17,8 +17,8 @@ theorem eq_zero_of_mem_primaryComponent_ne {x : Module.End K V} {a b : K[X]}
     (hva : v ∈ primaryComponent x a) (hvb : v ∈ primaryComponent x b) : v = 0 := by
   obtain ⟨u, w, h⟩ := isCoprime_of_mem_primaryFactors ha hb hab
   have h1 := congrArg (fun f : K[X] => aeval x f v) h
-  simp only [map_add, map_mul, map_one, LinearMap.add_apply, Module.End.mul_apply,
-    Module.End.one_apply, mem_primaryComponent.mp hva, mem_primaryComponent.mp hvb, map_zero,
+  simp only [map_add, map_mul, map_one, LinearMap.add_apply, mul_apply_eq_comp,
+    one_apply_eq_self, mem_primaryComponent.mp hva, mem_primaryComponent.mp hvb, map_zero,
     add_zero] at h1
   exact h1.symm
 
@@ -42,14 +42,14 @@ theorem aeval_mem_of_stable {x : Module.End K V} {U : Submodule K V} (hU : ∀ u
     induction n with
     | zero => simpa using hy
     | succ n ih =>
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       exact hU _ ih
   induction f using Polynomial.induction_on' with
   | add p q hp hq =>
     rw [map_add, LinearMap.add_apply]
     exact U.add_mem hp hq
   | monomial n c =>
-    rw [aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply]
+    rw [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply]
     exact U.smul_mem c (hpow n)
 
 omit [FiniteDimensional K V] in
@@ -65,12 +65,12 @@ theorem aeval_apply_eq_of_agree {x y : Module.End K V} {U : Submodule K V}
     | succ n ih =>
       intro w hw
       obtain ⟨h1, h2⟩ := ih w hw
-      rw [pow_succ', pow_succ', Module.End.mul_apply, Module.End.mul_apply, ← h1]
+      rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, ← h1]
       exact ⟨hxy _ h2, hx _ h2⟩
   induction f using Polynomial.induction_on' with
   | add p q hp hq => rw [map_add, map_add, LinearMap.add_apply, LinearMap.add_apply, hp, hq]
   | monomial n c =>
-    rw [aeval_monomial, aeval_monomial, Module.End.mul_apply, Module.End.mul_apply,
+    rw [aeval_monomial, aeval_monomial, mul_apply_eq_comp, mul_apply_eq_comp,
       Module.algebraMap_end_apply, Module.algebraMap_end_apply, (hpow n u hu).1]
 
 theorem natDegree_le_finrank_of_stable {x : Module.End K V} {a : K[X]} (ha : a ∈ primaryFactors x)
@@ -138,7 +138,7 @@ theorem det_eq_one_of_restrictScalars {x : Module.End K V} {a : K[X]} [Fact (Irr
     rw [(AdjoinRoot.powerBasis (Fact.out : Irreducible a).ne_zero).finrank,
       AdjoinRoot.powerBasis_dim, ha1]
   rw [LinearMap.det_restrictScalars] at hf
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (1 : AdjoinRoot a) one_ne_zero).mp
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (1 : AdjoinRoot a) one_ne_zero).mp
     hrank (LinearMap.det f)
   have hd : LinearMap.det f = algebraMap K (AdjoinRoot a) c := by
     rw [← hc, Algebra.algebraMap_eq_smul_one]
@@ -260,7 +260,7 @@ theorem exists_mixing_unipotent {x : Module.End K V} (hx : Squarefree (minpoly K
     have h1 : (1 + commutantRestrict h ⟨β, hβ⟩ : Module.End (AdjoinRoot h) (primaryComponent x h)) =
         LinearMap.transvection ξ y₁ := by
       refine LinearMap.ext fun w => ?_
-      rw [LinearMap.add_apply, Module.End.one_apply, hR, LinearMap.transvection.apply]
+      rw [LinearMap.add_apply, one_apply_eq_self, hR, LinearMap.transvection.apply]
     have h2 := LinearEquiv.transvection.det_eq_one hξy
     have h4 := congrArg (fun u : (AdjoinRoot h)ˣ => (u : AdjoinRoot h)) h2
     rw [LinearEquiv.coe_det] at h4

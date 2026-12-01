@@ -39,7 +39,7 @@ private lemma exists_conj_transvection {φ φ' : Dual (ZMod 2) A} {w w' : A}
       g⁻¹ w' = g⁻¹ (g w') := by rw [hgw']
       _ = w' := LinearEquiv.symm_apply_apply g w'
   have hhw : h w = w' := by
-    simp only [h, LinearEquiv.mul_apply, hh1, hgw'inv]
+    simp only [h, mul_apply_eq_comp, hh1, hgw'inv]
   refine ⟨h, ?_, ?_⟩
   · exact hhw
   have hhcomp : φ.comp ((h.symm).toLinearMap) = φ' := by
@@ -264,7 +264,7 @@ private lemma cocycle_mul (ι : A →ₗ[ZMod 2] V) (hι : Function.Injective ι
   rw [iota_cocycle ι hι θ hθ hexact π ρ hρθ]
   rw [map_sub]
   rw [map_mul, map_mul]
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   simp only [two_sub]
   change (ρ g) ((ρ h) (linSec θ hθ a)) + (linSec θ hθ) ((π g) ((π h) a)) =
     (ρ g) ((linSec θ hθ) ((π h) a)) + (linSec θ hθ) ((π g) ((π h) a)) +
@@ -435,7 +435,7 @@ private lemma cocycle_conj_apply
     cocycle_mul_apply ι hι θ hθ hexact π ρ hρι hρθ γ g⁻¹ ((π g) a)
   have hπγg : ((π (γ * g⁻¹)) ((π g) a)) = a := by
     rw [map_mul]
-    simp only [LinearEquiv.mul_apply, hπgi, ha']
+    simp only [mul_apply_eq_comp, hπgi, ha']
   have hcgi : (π g) (cocycle ι hι θ hθ hexact π ρ g⁻¹ ((π g) a)) =
       cocycle ι hι θ hθ hexact π ρ g a :=
     cocycle_inv_apply ι hι θ hθ hexact π ρ hρι hρθ hker g a
@@ -719,7 +719,7 @@ private lemma cocycle_conj_mod_center
     exact Submodule.subset_span (by simp)
   obtain ⟨z, hz⟩ := hv_mem
   have hPδ : (π h) ((π γ) z) = (π γ) ((π h) z) := by
-    rw [← LinearEquiv.mul_apply, hcomm, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, hcomm, mul_apply_eq_comp]
   have hPv_eq : (π h) v = ((π γ).toLinearMap - (1 : A →ₗ[ZMod 2] A)) ((π h) z) := by
     calc
       (π h) v = (π h) (((π γ).toLinearMap - (1 : A →ₗ[ZMod 2] A)) z) := by rw [hz]
@@ -780,7 +780,7 @@ private lemma cocycle_alt_one_conj
       P ((π γ) y) = (P * π γ) y := rfl
       _ = ((π (h * γ * h⁻¹)) * P) y := by rw [hPform]
       _ = (LinearEquiv.transvection hφ' * P) y := by rw [hπh]
-      _ = (LinearEquiv.transvection hφ') x := by rw [LinearEquiv.mul_apply, hPy]
+      _ = (LinearEquiv.transvection hφ') x := by rw [mul_apply_eq_comp, hPy]
       _ = x := hxfix
       _ = P y := hPy.symm
   have hy' : y ∈ LinearMap.ker ((π γ).toLinearMap - (1 : A →ₗ[ZMod 2] A)) := by

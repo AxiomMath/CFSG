@@ -150,7 +150,7 @@ theorem o10_perfect_or_card {L : Type} [Group L] {d : TauCeti.ValidLieTypeIndex}
     elementaryGroup_le_orthogonalGroup _ (e x).2
   have hx3' : ∀ v, xe (xe (xe v)) = v := fun v => by
     have h := congrArg (fun g : MinusSpace 5 ≃ₗ[ZMod 2] MinusSpace 5 => g v) hx3
-    simpa [pow_succ, LinearEquiv.mul_apply] using h
+    simpa [pow_succ, mul_apply_eq_comp] using h
   have hdim : finrank (ZMod 2) (MinusSpace 5) = 2 * 5 := finrank_minusSpace (by norm_num)
   obtain ⟨PsM, hlen, hpw, hmem, hCdim⟩ :=
     exists_move_pairs (nondegenerate_minusForm 5) hxO hx3' hdim

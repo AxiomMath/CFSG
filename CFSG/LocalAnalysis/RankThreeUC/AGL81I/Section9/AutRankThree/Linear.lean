@@ -78,14 +78,14 @@ section CommForm
 
 variable {D : Type*} [Group D]
 
-private theorem exists_eq_ofMul_of (u : Additive (Abelianization D)) :
-    ∃ x : D, u = Additive.ofMul (Abelianization.of x) := by
+private theorem exists_eq_ofMul_of (u : Additive (Group.Abelianization D)) :
+    ∃ x : D, u = Additive.ofMul (Group.Abelianization.of x) := by
   obtain ⟨x, hx⟩ := QuotientGroup.mk_surjective (s := commutator D) (Additive.toMul u)
   exact ⟨x, (congrArg Additive.ofMul hx).symm⟩
 
 private noncomputable def abelAct (D : Type*) [Group D] :
-    MulAut D →* AddMonoid.End (Additive (Abelianization D)) where
-  toFun α := (Abelianization.map (α : D →* D)).toAdditive
+    MulAut D →* AddMonoid.End (Additive (Group.Abelianization D)) where
+  toFun α := (Group.Abelianization.map (α : D →* D)).toAdditive
   map_one' := by
     ext u
     obtain ⟨x, rfl⟩ := exists_eq_ofMul_of u
@@ -100,8 +100,8 @@ private theorem mem_ker_of_abelAct_eq_one (N : Subgroup D) [N.Characteristic]
     α ∈ (CFSG.RankThreeEvenClassification.Helpers.characteristicQuotientAction N).ker := by
   rw [CFSG.RankThreeEvenClassification.Helpers.characteristicQuotientAction_mem_kernel_iff]
   intro x
-  have hx : Abelianization.of (α x) = Abelianization.of x :=
-    congrArg Additive.toMul (DFunLike.congr_fun h (Additive.ofMul (Abelianization.of x)))
+  have hx : Group.Abelianization.of (α x) = Group.Abelianization.of x :=
+    congrArg Additive.toMul (DFunLike.congr_fun h (Additive.ofMul (Group.Abelianization.of x)))
   exact QuotientGroup.eq.mpr (hle ((QuotientGroup.eq (s := commutator D)).mp hx))
 
 private def commD (x y : D) : commutator D :=
@@ -145,37 +145,37 @@ private def commRight (hcl : commutator D ≤ Subgroup.center D)
 
 private def commHom (hcl : commutator D ≤ Subgroup.center D)
     (e : commutator D ≃* Multiplicative (ZMod r)) :
-    D →* (Abelianization D →* Multiplicative (ZMod r)) where
-  toFun x := Abelianization.lift (commRight hcl e x)
-  map_one' := Abelianization.hom_ext _ _ (MonoidHom.ext fun y => by
+    D →* (Group.Abelianization D →* Multiplicative (ZMod r)) where
+  toFun x := Group.Abelianization.lift (commRight hcl e x)
+  map_one' := Group.Abelianization.hom_ext _ _ (MonoidHom.ext fun y => by
     change e (commD 1 y) = 1
     rw [show commD 1 y = 1 from Subtype.ext (commutatorElement_one_left y), map_one])
-  map_mul' x x' := Abelianization.hom_ext _ _ (MonoidHom.ext fun y => by
+  map_mul' x x' := Group.Abelianization.hom_ext _ _ (MonoidHom.ext fun y => by
     change e (commD (x * x') y) = e (commD x y) * e (commD x' y)
     rw [commD_mul_left hcl, map_mul])
 
 private def commLift (hcl : commutator D ≤ Subgroup.center D)
     (e : commutator D ≃* Multiplicative (ZMod r)) :
-    Abelianization D →* (Abelianization D →* Multiplicative (ZMod r)) :=
-  Abelianization.lift (A := Abelianization D →* Multiplicative (ZMod r)) (commHom hcl e)
+    Group.Abelianization D →* (Group.Abelianization D →* Multiplicative (ZMod r)) :=
+  Group.Abelianization.lift (A := Group.Abelianization D →* Multiplicative (ZMod r)) (commHom hcl e)
 
 private def commForm (hcl : commutator D ≤ Subgroup.center D)
-    (e : commutator D ≃* Multiplicative (ZMod r)) [Module (ZMod r) (Additive (Abelianization D))] :
-    LinearMap.BilinForm (ZMod r) (Additive (Abelianization D)) :=
+    (e : commutator D ≃* Multiplicative (ZMod r)) [Module (ZMod r) (Additive (Group.Abelianization D))] :
+    LinearMap.BilinForm (ZMod r) (Additive (Group.Abelianization D)) :=
   LinearMap.mk₂ (ZMod r)
     (fun u v => Multiplicative.toAdd (commLift hcl e u.toMul v.toMul))
     (fun u u' v => by simp only [toMul_add, map_mul, MonoidHom.mul_apply, toAdd_mul])
-    (fun c u v => ZMod.map_smul (F := Additive (Abelianization D) →+ ZMod r)
+    (fun c u v => ZMod.map_smul (F := Additive (Group.Abelianization D) →+ ZMod r)
       (MonoidHom.toAdditiveLeft ((MonoidHom.eval (Additive.toMul v)).comp (commLift hcl e))) c u)
     (fun u v v' => by simp only [toMul_add, map_mul, toAdd_mul])
-    (fun c u v => ZMod.map_smul (F := Additive (Abelianization D) →+ ZMod r)
+    (fun c u v => ZMod.map_smul (F := Additive (Group.Abelianization D) →+ ZMod r)
       (MonoidHom.toAdditiveLeft (commLift hcl e u.toMul)) c v)
 
-variable [Module (ZMod r) (Additive (Abelianization D))]
+variable [Module (ZMod r) (Additive (Group.Abelianization D))]
 
 private theorem commForm_of (hcl : commutator D ≤ Subgroup.center D)
     (e : commutator D ≃* Multiplicative (ZMod r)) (x y : D) :
-    commForm hcl e (Additive.ofMul (Abelianization.of x)) (Additive.ofMul (Abelianization.of y)) =
+    commForm hcl e (Additive.ofMul (Group.Abelianization.of x)) (Additive.ofMul (Group.Abelianization.of y)) =
       Multiplicative.toAdd (e (commD x y)) := rfl
 
 private theorem commForm_isAlt (hcl : commutator D ≤ Subgroup.center D)
@@ -192,7 +192,7 @@ private theorem commForm_nondegenerate (hcl : commutator D ≤ Subgroup.center D
     fun u hu => ?_
   obtain ⟨x, rfl⟩ := exists_eq_ofMul_of u
   have hc : ∀ y, y * x = x * y := fun y => by
-    have h := hu (Additive.ofMul (Abelianization.of y))
+    have h := hu (Additive.ofMul (Group.Abelianization.of y))
     rw [commForm_of, toAdd_eq_zero, ← map_one e] at h
     exact (commutatorElement_eq_one_iff_mul_comm.mp (congrArg Subtype.val (e.injective h))).symm
   have hx := hZ (Subgroup.mem_center_iff.mpr hc)
@@ -219,15 +219,15 @@ private theorem commForm_similitude [Fact r.Prime] (hcl : commutator D ≤ Subgr
 private theorem exists_basis_similitude [Fact r.Prime] [Finite D]
     (hcl : commutator D ≤ Subgroup.center D) (h1 : Nat.card (commutator D) = r)
     (hZ : Subgroup.center D = commutator D) (h4 : Nat.card (D ⧸ commutator D) = r ^ 4) :
-    ∃ b : Module.Basis (Fin 2 ⊕ Fin 2) (ZMod r) (Additive (Abelianization D)),
+    ∃ b : Module.Basis (Fin 2 ⊕ Fin 2) (ZMod r) (Additive (Group.Abelianization D)),
       ∀ α : MulAut D, ∃ μ : ZMod r,
         (LinearMap.toMatrix b b ((abelAct D α : _ →+ _).toZModLinearMap r))ᵀ * spFourJ (ZMod r) *
           LinearMap.toMatrix b b ((abelAct D α : _ →+ _).toZModLinearMap r) =
             μ • spFourJ (ZMod r) := by
   let e : commutator D ≃* Multiplicative (ZMod r) := mulEquivOfPrimeCardEq h1 (by simp)
-  have : Module.Finite (ZMod r) (Additive (Abelianization D)) := Module.Finite.of_finite
-  have hfr : Module.finrank (ZMod r) (Additive (Abelianization D)) = 4 := by
-    have h := Module.natCard_eq_pow_finrank (K := ZMod r) (V := Additive (Abelianization D))
+  have : Module.Finite (ZMod r) (Additive (Group.Abelianization D)) := Module.Finite.of_finite
+  have hfr : Module.finrank (ZMod r) (Additive (Group.Abelianization D)) = 4 := by
+    have h := Module.natCard_eq_pow_finrank (K := ZMod r) (V := Additive (Group.Abelianization D))
     rw [Nat.card_zmod] at h
     exact Nat.pow_right_injective (Fact.out : r.Prime).two_le (h.symm.trans h4)
   obtain ⟨b, hb⟩ := exists_basis_toMatrix_eq_spFourJ (commForm_isAlt hcl e)
@@ -260,7 +260,7 @@ private theorem isPGroup_ker_of_abelAct {r : ℕ} [Fact r.Prime] {R : Type} [Gro
 
 private theorem exists_linear_of_module {r : ℕ} [Fact r.Prime] {R : Type} [Group R]
     [Finite R] (hR : IsPGroup r R) (D : Subgroup R) [D.Characteristic]
-    [Module (ZMod r) (Additive (Abelianization D))]
+    [Module (ZMod r) (Additive (Group.Abelianization D))]
     (hfix : IsPGroup r (fixingSubgroup (MulAut R) (D : Set R))) (hexp : ∀ x : D, x ^ r = 1)
     (hcl : commutator D ≤ Subgroup.center D) (hrk : CFSG.Open.pRank r (⊤ : Subgroup D) ≤ 3)
     (B : Subgroup (MulAut R)) :
@@ -268,16 +268,16 @@ private theorem exists_linear_of_module {r : ℕ} [Fact r.Prime] {R : Type} [Gro
       ∃ f : B →* GL (Fin 2 ⊕ Fin 2) (ZMod r), IsPGroup r f.ker ∧
         ∀ b, ∃ μ : ZMod r, (f b : Matrix _ _ (ZMod r))ᵀ * spFourJ (ZMod r) *
           (f b : Matrix _ _ (ZMod r)) = μ • spFourJ (ZMod r) := by
-  have : Module.Finite (ZMod r) (Additive (Abelianization D)) := Module.Finite.of_finite
+  have : Module.Finite (ZMod r) (Additive (Group.Abelianization D)) := Module.Finite.of_finite
   have hcard : Nat.card (D ⧸ commutator D) =
-      r ^ Module.finrank (ZMod r) (Additive (Abelianization D)) := by
-    have h := Module.natCard_eq_pow_finrank (K := ZMod r) (V := Additive (Abelianization D))
+      r ^ Module.finrank (ZMod r) (Additive (Group.Abelianization D)) := by
+    have h := Module.natCard_eq_pow_finrank (K := ZMod r) (V := Additive (Group.Abelianization D))
     rwa [Nat.card_zmod] at h
-  let σ : B →* AddMonoid.End (Additive (Abelianization D)) :=
+  let σ : B →* AddMonoid.End (Additive (Group.Abelianization D)) :=
     (abelAct D).comp ((MulAut.characteristic D).comp B.subtype)
-  by_cases hd : Module.finrank (ZMod r) (Additive (Abelianization D)) ≤ 3
+  by_cases hd : Module.finrank (ZMod r) (Additive (Group.Abelianization D)) ≤ 3
   · obtain ⟨f, hf, -⟩ := exists_matrixHom_of_addAction
-      (Module.finBasis (ZMod r) (Additive (Abelianization D))) σ
+      (Module.finBasis (ZMod r) (Additive (Group.Abelianization D))) σ
     exact Or.inl ⟨_, hd, f, isPGroup_ker_of_abelAct hR D hfix f hf⟩
   · have h4 : r ^ 4 ≤ Nat.card (D ⧸ commutator D) := by
       rw [hcard]
@@ -298,10 +298,10 @@ private theorem exists_linear_of_characteristic {r : ℕ} [Fact r.Prime] {R : Ty
       ∃ f : B →* GL (Fin 2 ⊕ Fin 2) (ZMod r), IsPGroup r f.ker ∧
         ∀ b, ∃ μ : ZMod r, (f b : Matrix _ _ (ZMod r))ᵀ * spFourJ (ZMod r) *
           (f b : Matrix _ _ (ZMod r)) = μ • spFourJ (ZMod r) := by
-  have hW : ∀ u : Additive (Abelianization D), r • u = 0 := fun u => by
+  have hW : ∀ u : Additive (Group.Abelianization D), r • u = 0 := fun u => by
     obtain ⟨x, rfl⟩ := exists_eq_ofMul_of u
     rw [← ofMul_pow, ← map_pow, hexp x, map_one, ofMul_one]
-  let : Module (ZMod r) (Additive (Abelianization D)) := AddCommGroup.zmodModule hW
+  let : Module (ZMod r) (Additive (Group.Abelianization D)) := AddCommGroup.zmodModule hW
   exact exists_linear_of_module hR D hfix hexp hcl hrk B
 
 theorem exists_linear_of_pRank_le_three {r : ℕ} [Fact r.Prime] (hr2 : r ≠ 2) {R : Type}

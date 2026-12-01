@@ -322,7 +322,7 @@ theorem theorem8_5_of_inputs (hT1 : TheoremOne) (h2 : AschbacherTheoremTwo)
   have key : ∀ n : ℕ, ∀ (Y : Type) [Group Y] [Finite Y],
       Nat.card Y = n → Theorem8_5At Y := by
     intro n
-    refine Nat.strong_induction_on (p := fun m : ℕ =>
+    refine Nat.strong_induction_on (motive := fun m : ℕ =>
       ∀ (Y : Type) [Group Y] [Finite Y], Nat.card Y = m → Theorem8_5At Y) n ?_
     intro n ih Y _ _ hY D hC hrad hO4 u w v htri hthird
     obtain ⟨g, hg⟩ := isConj_iff.mp (hC.setup.isConj hC.hd htri.1)

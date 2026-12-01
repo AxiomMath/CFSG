@@ -75,7 +75,7 @@ theorem map_centralizer_eq [Finite M] (φ : M →* H) (hsurj : Function.Surjecti
   apply le_antisymm
   · rintro _ ⟨g, hg, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hg
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, hg, map_mul]
+    exact Subgroup.mem_centralizer_singleton_iff.mpr (hg.map φ)
   · intro w hw
     obtain ⟨g, rfl⟩ := hsurj w
     rw [Subgroup.mem_centralizer_singleton_iff] at hw

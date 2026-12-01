@@ -242,7 +242,7 @@ theorem le_index_autFixSub (h : EightCtx Y T R) [R.Normal] {n : ℕ}
     intro t
     obtain ⟨w, hw⟩ := hsurj t
     obtain ⟨u, hu⟩ := hψs (Multiplicative.ofAdd w)
-    have hu' : y * (u : ↥Y) * y⁻¹ ∈ shortU ↥Y := Subgroup.Normal.conj_mem inferInstance _ u.2 y
+    have hu' : y * (u : ↥Y) * y⁻¹ ∈ shortU ↥Y := Subgroup.Normal.conj_mem _ u.2 y
     refine ⟨u, hu', ?_⟩
     have := hψe y (u : ↥Y) u.2 hu'
     rw [show (⟨(u : ↥Y), u.2⟩ : ↥(shortU ↥Y)) = u from rfl] at this

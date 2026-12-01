@@ -58,7 +58,7 @@ theorem scEndFun_mapRange (ι : k →+* k₁) (d : ℕ) (f : Module.End k (Fin d
 theorem scEndFun_mul (ι : k →+* k₁) (d : ℕ) (f g : Module.End k (Fin d →₀ k)) :
     scEndFun ι d (f * g) = scEndFun ι d f * scEndFun ι d g := by
   refine CFSG.LieType.Steinberg.Minuscule.ext_single fun a => ?_
-  simp only [Module.End.mul_apply, scEndFun_single, scEndFun_mapRange]
+  simp only [mul_apply_eq_comp, scEndFun_single, scEndFun_mapRange]
 
 theorem scEndFun_one (ι : k →+* k₁) (d : ℕ) : scEndFun ι d 1 = 1 := by
   refine CFSG.LieType.Steinberg.Minuscule.ext_single fun a => ?_

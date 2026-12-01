@@ -18,12 +18,12 @@ theorem le_of_isPerfect_of_odd_index {X : Type*} [Group X] [Finite X] {P N : Sub
   have hsolv : Group.IsSolvable (X ⧸ N) := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
   set Pb := P.map φ with hPb
   have hPbPb : ⁅Pb, Pb⁆ = Pb := by rw [hPb, ← Subgroup.map_commutator, hPP]
-  have hle : ∀ k : ℕ, Pb ≤ derivedSeries (X ⧸ N) k := by
+  have hle : ∀ k : ℕ, Pb ≤ Subgroup.derivedSeries (X ⧸ N) k := by
     intro k
     induction k with
     | zero => exact le_top
     | succ k ih =>
-      rw [derivedSeries_succ, ← hPbPb]
+      rw [Subgroup.derivedSeries_succ, ← hPbPb]
       exact Subgroup.commutator_mono ih ih
   obtain ⟨k, hk⟩ := hsolv.solvable
   have hbot : Pb = ⊥ := le_bot_iff.mp (hk ▸ hle k)

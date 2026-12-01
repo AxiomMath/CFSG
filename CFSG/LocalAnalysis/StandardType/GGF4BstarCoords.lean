@@ -160,7 +160,7 @@ theorem exists_bstar_f4Coords {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.
     | cons k l ih =>
       intro c
       have hwd : R.wd ((k :: l).map id) = R.s k * R.wd (l.map id) := by simp [F4Rep.wd]
-      rw [hwd, map_mul, Subgroup.coe_mul, map_mul, LinearEquiv.mul_apply, ih, hRs k, hsimple,
+      rw [hwd, map_mul, Subgroup.coe_mul, map_mul, mul_apply_eq_comp, ih, hRs k, hsimple,
         map_mul, Matrix.map_mul, ← Matrix.mulVec_mulVec]
       congr 2
       rw [← hRs k, R.hs k]

@@ -22,10 +22,10 @@ theorem eq_top_of_centralizer_le_center' {P : Type*} [Group P] [Finite P]
     (hP : IsExtraspecialPGroup 2 P) {D : Subgroup P} (hZ : center P ≤ D)
     (hC : ∀ x : P, (∀ d ∈ D, x * d = d * x) → x ∈ center P) : D = ⊤ := by
   let := CFSG.GroupTheory.extraspecialQuotientModule hP
-  have : Module.Finite (ZMod 2) (Additive (Abelianization P)) := Module.Finite.of_finite
+  have : Module.Finite (ZMod 2) (Additive (Group.Abelianization P)) := Module.Finite.of_finite
   set q := extraspecialQuadForm hP
-  let W : Submodule (ZMod 2) (Additive (Abelianization P)) :=
-    { carrier := (fun x : P => Additive.ofMul (Abelianization.of x)) '' D
+  let W : Submodule (ZMod 2) (Additive (Group.Abelianization P)) :=
+    { carrier := (fun x : P => Additive.ofMul (Group.Abelianization.of x)) '' D
       add_mem' := by
         rintro _ _ ⟨x, hx, rfl⟩ ⟨y, hy, rfl⟩
         exact ⟨x * y, D.mul_mem hx hy, ofMul_of_mul x y⟩
@@ -42,8 +42,8 @@ theorem eq_top_of_centralizer_le_center' {P : Type*} [Group P] [Finite P]
     obtain ⟨x, rfl⟩ := exists_ofMul_of v
     rw [Submodule.mem_bot, ofMul_of_eq_zero_iff hP]
     refine hC x fun d hd => ?_
-    have h1 : polar q (Additive.ofMul (Abelianization.of d))
-        (Additive.ofMul (Abelianization.of x)) = 0 :=
+    have h1 : polar q (Additive.ofMul (Group.Abelianization.of d))
+        (Additive.ofMul (Group.Abelianization.of x)) = 0 :=
       (LinearMap.BilinForm.mem_orthogonal_iff.mp hv) _ ⟨d, hd, rfl⟩
     exact ((polar_extraspecialQuadForm_eq_zero_iff hP d x).mp h1).symm
   have hfin := LinearMap.BilinForm.finrank_orthogonal hnd W
@@ -51,9 +51,9 @@ theorem eq_top_of_centralizer_le_center' {P : Type*} [Group P] [Finite P]
   have hW : W = ⊤ := Submodule.eq_top_of_finrank_eq
     (le_antisymm (Submodule.finrank_le W) (by omega))
   refine eq_top_iff.mpr fun x _ => ?_
-  have hx : Additive.ofMul (Abelianization.of x) ∈ W := hW ▸ Submodule.mem_top
+  have hx : Additive.ofMul (Group.Abelianization.of x) ∈ W := hW ▸ Submodule.mem_top
   obtain ⟨d, hd, hdx⟩ := hx
-  have h0 : Additive.ofMul (Abelianization.of (d⁻¹ * x)) = 0 := by
+  have h0 : Additive.ofMul (Group.Abelianization.of (d⁻¹ * x)) = 0 := by
     rw [ofMul_of_mul, ← hdx, ← ofMul_of_mul, inv_mul_cancel, map_one, ofMul_one]
   have hc := (ofMul_of_eq_zero_iff hP _).mp h0
   have := D.mul_mem hd (hZ hc)

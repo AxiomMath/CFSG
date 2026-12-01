@@ -83,7 +83,7 @@ theorem hom_eq_one_of_SL34 {A : Type*} [Group A] [Finite A] (hA : commutator A =
     have hdet : ∀ a : A,
         ((ρ a : GL (Fin 2) (ZMod p)) : Matrix (Fin 2) (Fin 2) (ZMod p)).det = 1 := by
       intro a
-      have h1 := Abelianization.commutator_subset_ker
+      have h1 := Group.Abelianization.commutator_le_ker
         ((Matrix.GeneralLinearGroup.det).comp ρ) (hA ▸ Subgroup.mem_top a : a ∈ commutator A)
       rw [MonoidHom.mem_ker, MonoidHom.comp_apply] at h1
       have := congrArg Units.val h1

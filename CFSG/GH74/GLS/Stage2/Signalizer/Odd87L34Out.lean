@@ -317,13 +317,13 @@ theorem diag_closure {A : Type} [Group A] (J : Subgroup A) [J.Normal]
       (J ⊔ centralizer (J : Set A) ⊔ X).comap (MulAut.conj a).toMonoidHom := by
     refine sup_le (sup_le ?_ ?_) ?_
     · intro j hj
-      exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Normal.conj_mem ‹J.Normal› j hj a))
+      exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Normal.conj_mem j hj a))
     · intro c hc
       refine Subgroup.mem_sup_left (Subgroup.mem_sup_right ?_)
       rw [mem_centralizer_iff] at hc ⊢
       intro j hj
       have hj' : a⁻¹ * j * a ∈ J := by
-        simpa using Normal.conj_mem ‹J.Normal› j hj a⁻¹
+        simpa using Normal.conj_mem j hj a⁻¹
       have h := hc _ hj'
       show j * (a * c * a⁻¹) = (a * c * a⁻¹) * j
       calc j * (a * c * a⁻¹) = a * ((a⁻¹ * j * a) * c) * a⁻¹ := by group

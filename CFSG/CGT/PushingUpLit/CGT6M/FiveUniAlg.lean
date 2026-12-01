@@ -198,7 +198,7 @@ theorem su_exists_two_indep_eigen {M : Matrix (Fin 4) (Fin 4) K} (hdet : M.det =
     ext i l
     have h1 := congrFun (ht l) i
     have h2' : u l i = M i l - μ * (1 : Matrix (Fin 4) (Fin 4) K) i l := by
-      simp [u, Matrix.sub_apply]
+      simp [u]
     simp only [Matrix.add_apply, Matrix.smul_apply, vecMulVec_apply, smul_eq_mul, Pi.smul_apply]
       at h1 ⊢
     rw [h2'] at h1

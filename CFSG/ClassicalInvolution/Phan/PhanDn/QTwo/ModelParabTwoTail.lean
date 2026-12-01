@@ -859,7 +859,7 @@ theorem qtt_x_mul_global_isKLinear_of_local (m : ℕ) (hm : 3 ≤ m)
   apply qtt_isKLinear_of_prefix_tail m hm
     ((x : (Fin (m + 1) → K) ≃ₗ[F] (Fin (m + 1) → K)) * C)
   · intro a p hp
-    rw [LinearEquiv.mul_apply, hCfix (a • p) (qttP_smul_K (F := F) (K := K) hm a hp), LinearEquiv.mul_apply, hCfix p hp]
+    rw [mul_apply_eq_comp, hCfix (a • p) (qttP_smul_K (F := F) (K := K) hm a hp), mul_apply_eq_comp, hCfix p hp]
     exact qtt_x_isKLinear_on_qttP E m hm hprefix hp a
   · intro a t ht
     let v : Fin 2 → K := qttTailCoords (F := F) (K := K) m hm t
@@ -881,7 +881,7 @@ theorem qtt_x_mul_global_isKLinear_of_local (m : ℕ) (hm : 3 ≤ m)
       (qttXT_tailLift (E := E) m hm hprefix (c v)).symm
     calc ((x : (Fin (m + 1) → K) ≃ₗ[F] (Fin (m + 1) → K)) * C) (a • t) =
           (x : (Fin (m + 1) → K) ≃ₗ[F] (Fin (m + 1) → K)) (C (a • t)) := by
-            rw [LinearEquiv.mul_apply]
+            rw [mul_apply_eq_comp]
       _ = (x : (Fin (m + 1) → K) ≃ₗ[F] (Fin (m + 1) → K))
             (qttTailLift (F := F) (K := K) m hm (c (a • v))) := by rw [hCat]
       _ = qttTailLift (F := F) (K := K) m hm
@@ -898,7 +898,7 @@ theorem qtt_x_mul_global_isKLinear_of_local (m : ℕ) (hm : 3 ≤ m)
             (qttTailLift (F := F) (K := K) m hm (c v)) := by rw [hxvt]
       _ = a • (x : (Fin (m + 1) → K) ≃ₗ[F] (Fin (m + 1) → K)) (C t) := by rw [hCt]
       _ = a • ((x : (Fin (m + 1) → K) ≃ₗ[F] (Fin (m + 1) → K)) * C) t := by
-        rw [LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp]
 
 theorem qTwo_twoTail_correction (hK : Nat.card K = 4) (m : ℕ) (hm : 3 ≤ m)
     {x : ↥(CFSG.RankThree.Classical2.orthDerived (Qn E (m + 1)))}
@@ -964,13 +964,13 @@ theorem qTwo_twoTail_correction (hK : Nat.card K = 4) (m : ℕ) (hm : 3 ≤ m)
       simpa [c] using hcorr
     have hCfix : ∀ p : Fin (m + 1) → K, p ∈ qttP (F := F) (K := K) m hm → C p = p := by
       intro p hp
-      rw [LinearEquiv.mul_apply, qtt_tauAt_tail_fixes_qttP E m hm 1 hp,
+      rw [mul_apply_eq_comp, qtt_tauAt_tail_fixes_qttP E m hm 1 hp,
         qtt_tauAt_tail_fixes_qttP E m hm 0 hp]
     have hCtail : ∀ v : Fin 2 → K,
         C (qttTailLift (F := F) (K := K) m hm v) =
           qttTailLift (F := F) (K := K) m hm (c v) := by
       intro v
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp]
       rw [qtt_tauAt_tail_tailLift E m hm 1]
       rw [qtt_tauAt_tail_tailLift E m hm 0]
     have hlin := qtt_x_mul_global_isKLinear_of_local E m hm hprefix c C hCfix hCtail hc

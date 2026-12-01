@@ -62,7 +62,7 @@ theorem descend_injective (S : Type) [Group S] [Group.IsPerfect S] :
         change (x * y)⁻¹ * σ (x * y) = (x⁻¹ * σ x) * (y⁻¹ * σ y)
         rw [e1, hc]
         group }
-  have hker : commutator S ≤ c.ker := Abelianization.commutator_subset_ker c
+  have hker : commutator S ≤ c.ker := Group.Abelianization.commutator_le_ker c
   ext x
   have hx : x ∈ commutator S := Group.IsPerfect.mem_commutator
   have h1 : c x = 1 := hker hx

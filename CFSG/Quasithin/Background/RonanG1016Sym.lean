@@ -56,7 +56,7 @@ theorem hom_eq_one_of_perfect {G : Type*} [Group G] {P K : Subgroup G} (hPK : P 
     (hP : commutator ↥P = ⊤) {A : Type*} [CommGroup A] (ε : ↥K →* A) {p : G} (hp : p ∈ P) :
     ε ⟨p, hPK hp⟩ = 1 := by
   have h1 : commutator ↥P ≤ (ε.comp (Subgroup.inclusion hPK)).ker :=
-    Abelianization.commutator_subset_ker _
+    Group.Abelianization.commutator_le_ker _
   rw [hP] at h1
   exact h1 (Subgroup.mem_top (⟨p, hp⟩ : ↥P))
 

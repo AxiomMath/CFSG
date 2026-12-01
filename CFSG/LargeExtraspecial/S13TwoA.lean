@@ -18,7 +18,7 @@ variable (S) in
 @[expose] def ptStab (W : Submodule (ZMod 2) S.Qt) : Subgroup S.O where
   carrier := {x | ∀ w ∈ W, (x : S.Qt ≃ₗ[ZMod 2] S.Qt) w = w}
   mul_mem' := fun {x y} hx hy w hw => by
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hy w hw, hx w hw]
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, hy w hw, hx w hw]
   one_mem' := fun _ _ => rfl
   inv_mem' := fun {x} hx w hw => by
     conv_lhs => rw [← hx w hw]

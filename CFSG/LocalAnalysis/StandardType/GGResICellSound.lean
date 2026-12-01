@@ -222,7 +222,7 @@ theorem ggResI_concl_of_q8 [Finite V] {T : Fin (n + 1) → Vector (ZMod p) (n + 
     obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp (hrj ((g k.castSucc)⁻¹ v))
     have hv : (g k.castSucc * r * (g k.castSucc)⁻¹) v - v =
         g k.castSucc (r ((g k.castSucc)⁻¹ v) - (g k.castSucc)⁻¹ v) := by
-      rw [map_sub, LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.coe_inv,
+      rw [map_sub, mul_apply_eq_comp, mul_apply_eq_comp, LinearEquiv.coe_inv,
         LinearEquiv.apply_symm_apply]
     rw [hv, ← ha, map_smul]
     have hgP : g k.castSucc (P j) = (((ci.getD k.val []).getD j (0, 0)).2 : ZMod p) •

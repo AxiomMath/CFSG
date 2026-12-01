@@ -48,7 +48,7 @@ theorem actual_A3_Sylow_normalizer_preserves_short_core (hX : CharTwo X)
     intro v hv
     have hw : (z : G) * v * (z : G)⁻¹ ∈ V := (mem_normalizer_iff.mp (hXV z.2) v).mp hv
     have h1 := hρ z ⟨v, hv⟩ ⟨_, hw⟩ rfl
-    rw [MonoidHom.mem_ker.mp hz, Units.val_one, Module.End.one_apply] at h1
+    rw [MonoidHom.mem_ker.mp hz, Units.val_one, one_apply_eq_self] at h1
     have h2 := congrArg Subtype.val (ι.injective (Multiplicative.toAdd.injective h1))
     change v = (z : G) * v * (z : G)⁻¹ at h2
     calc v * z = ((z : G) * v * (z : G)⁻¹) * z := by rw [← h2]

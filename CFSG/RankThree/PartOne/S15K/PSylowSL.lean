@@ -254,7 +254,7 @@ theorem psylowSub_specialLinear (hp : p.Prime) {ζ : E} (hζ : IsPrimitiveRoot �
       obtain ⟨u, z, hw, hAu⟩ := exists_decomp hpE (T g₀') (hTpow g₀') hξp w
       have hu : u ∈ U := LinearMap.mem_ker.2 hAu
       rw [hw, dotProduct_add, hφN u hu, zero_add]
-      simp only [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, dotProduct_sub,
+      simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, dotProduct_sub,
         dotProduct_smul, hTapp, smul_eq_mul]
       rw [Matrix.dotProduct_mulVec, hmu', hmuξ, smul_dotProduct, smul_eq_mul, sub_self]
     funext j

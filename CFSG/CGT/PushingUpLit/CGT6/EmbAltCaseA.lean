@@ -587,7 +587,7 @@ theorem alt419_of_caseA (h2 : Alt2Rank1) (hA : AltCaseA) : Alt419 := by
   have hyo : orderOf y = 2 := CFSG.EvenSmallLie.OddTranspAlt.orderOf_of_mem_cls_of ht hy
   have hx2 : x * x = 1 := by rw [← pow_two, ← hxo]; exact pow_orderOf_eq_one x
   have hy2 : y * y = 1 := by rw [← pow_two, ← hyo]; exact pow_orderOf_eq_one y
-  have hk : Even (orderOf (x * y)) := Nat.not_odd_iff_even.mp hnot.1
+  have hk : Even (orderOf (x * y)) := hnot.1
   obtain ⟨s', hs'ne, hxs', hcls⟩ := exists_commuting_conj hx2 hy2 hk hnot.2
   have hs'cls : s' ∈ cls t := by
     rcases hcls with ⟨g, rfl⟩ | ⟨g, rfl⟩
@@ -610,7 +610,7 @@ theorem alt419_of_caseA (h2 : Alt2Rank1) (hA : AltCaseA) : Alt419 := by
   have hr := h.card_commV_eq_two_of_caseA h2 hA hV hm hodd hY ht htT hs hst hcomm
   have hx' : x ∈ cls t := ⟨e, he⟩
   rcases alt419_of_card_two h2 h hV hm hodd hY ht htT hr x hx' y hy with h5 | h5
-  · exact hnot.1 h5
+  · exact (Nat.not_odd_iff_even.mpr hnot.1) h5
   · exact hnot.2 h5
 
 theorem end4Alt_of_caseA (hNL : NatLiftStatement) (h2 : Alt2Rank1) (hA : AltCaseA) : End4Alt :=

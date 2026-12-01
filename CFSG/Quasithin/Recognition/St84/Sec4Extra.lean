@@ -1120,7 +1120,7 @@ private theorem Ysub_inf_Aone (X : Setup Γ G)
   have hAleY : X.Z 1 ≤ Ysub X := Z_one_le_Ysub X A hn
   have hDN : Dsub X ≤ Subgroup.normalizer (X.Z 1 : Set G) := Dsub_normalizes_Z_one X
   have hded := Subgroup.inf_sup_assoc_of_le (H := Dsub X) (K := Ysub X)
-    (N := X.Z 1) hDN hAleY
+    (N := X.Z 1) (Subgroup.coe_mul_of_left_le_normalizer_right _ _ hDN) hAleY
   rw [Aone, (X.caseA_5d A).1]
   rw [← hded, inf_comm (Ysub X) (Dsub X), Dsub_inf_Ysub_bot X A hn, bot_sup_eq]
 
@@ -1674,7 +1674,7 @@ private theorem mem_Z_zero_of_commutator_le (X : Setup Γ G)
       ((CFSG.Quasithin.F7.isElemAbelian_iff.mp
         (CFSG.Quasithin.F7.isElemAbelian_mono (X.caseA_5d A).2.2.2.1
           (Z_zero_le_Aone X A))).1 a a.2 b b.2)⟩⟩
-  have hcomm : commutator ↥(X.L 0) ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hcomm : commutator ↥(X.L 0) ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   have htop : commutator ↥(X.L 0) = ⊤ := by
     apply Subgroup.map_injective (Subgroup.subtype_injective (X.L 0))
     rw [Subgroup.map_subtype_commutator, L_zero_perfect X A hn, Subgroup.map_top,
@@ -1808,7 +1808,7 @@ private theorem B_eq_Ki_zero_sup_S (X : Setup Γ G) : X.L 0 ⊓ X.Gi 1 = X.Ki 0 
     _ = X.L 0 ⊓ (X.K ⊔ X.S) := by rw [hKS]
     _ = (X.L 0 ⊓ X.K) ⊔ X.S := by
         rw [← Subgroup.inf_sup_assoc_of_le (H := X.K) (K := X.L 0) (N := X.S)
-          hKN (X.S_le_L 0 (Or.inl rfl))]
+          (Subgroup.coe_mul_of_left_le_normalizer_right _ _ hKN) (X.S_le_L 0 (Or.inl rfl))]
     _ = X.Ki 0 ⊔ X.S := by rw [inf_comm (X.L 0) X.K]
 
 private theorem B_fixes_coset (X : Setup Γ G)
@@ -2243,7 +2243,7 @@ private theorem Y_inf_Z_one (X : Setup Γ G) (A : X.CaseA)
     have hZ2norm : X.Z 2 ≤ Subgroup.normalizer (X.Z 0 : Set G) :=
       le_normalizer_Z_of_le_Gi X (hZ2Q.trans (X.Q_le_Gi 0))
     rw [hZ1, sup_comm (X.Z 0) (X.Z 2)]
-    rw [← Subgroup.inf_sup_assoc_of_le (H := X.Z 2) (K := Y) (N := X.Z 0) hZ2norm hZY]
+    rw [← Subgroup.inf_sup_assoc_of_le (H := X.Z 2) (K := Y) (N := X.Z 0) (Subgroup.coe_mul_of_left_le_normalizer_right _ _ hZ2norm) hZY]
     rw [hbot, bot_sup_eq]
   · exfalso
     have hZ2Y : X.Z 2 ≤ Y := by rw [← htop]; exact inf_le_left
@@ -2673,7 +2673,8 @@ private theorem Mcomm_inf_Aone_eq (X : Setup Γ G) (A : X.CaseA) :
     Mcomm X ⊓ Aone X = (Mcomm X ⊓ Dsub X) ⊔ X.Z 1 := by
   have h : (Mcomm X ⊓ Dsub X) ⊔ X.Z 1 = Mcomm X ⊓ (Dsub X ⊔ X.Z 1) :=
     Subgroup.inf_sup_assoc_of_le (H := Dsub X) (K := Mcomm X) (N := X.Z 1)
-      (Dsub_normalizes_Z_one X) (Z_one_le_Mcomm X A)
+      (Subgroup.coe_mul_of_left_le_normalizer_right _ _ (Dsub_normalizes_Z_one X))
+      (Z_one_le_Mcomm X A)
   calc Mcomm X ⊓ Aone X = Mcomm X ⊓ (Dsub X ⊔ X.Z 1) := by
         rw [show Aone X = Dsub X ⊔ X.Z 1 from (X.caseA_5d A).1]
     _ = (Mcomm X ⊓ Dsub X) ⊔ X.Z 1 := h.symm
@@ -2718,7 +2719,7 @@ private theorem not_isMulCommutative_of_sup_Aone_eq_Q_one
   have hded : (X.Q 0 ⊓ M) ⊔ Aone X = X.Q 0 ⊓ X.Q 1 := by
     rw [← hsup]
     exact Subgroup.inf_sup_assoc_of_le (H := M) (K := X.Q 0) (N := Aone X)
-      hMnormA hA1Q0
+      (Subgroup.coe_mul_of_left_le_normalizer_right _ _ hMnormA) hA1Q0
   have hQ0Q1card : Nat.card ↥(X.Q 0 ⊓ X.Q 1) = 256 := by
     rw [N_card X A hn]; norm_num
   have hA1card : Nat.card ↥(Aone X) = 64 := by rw [Aone_card X A hn]; norm_num
@@ -2794,7 +2795,7 @@ private theorem Z_one_relIndex_MinfQ0 (X : Setup Γ G)
     (Mcomm_le_Q_one X).trans ((X.Q_le_L 1).trans (L_one_normalizes_Aone X A hn))
   have hsup : (Mcomm X ⊓ X.Q 0) ⊔ Aone X = X.Q 0 ⊓ X.Q 1 := by
     have h := Subgroup.inf_sup_assoc_of_le (H := Mcomm X) (K := X.Q 0) (N := Aone X)
-      hMnormA inf_le_left
+      (Subgroup.coe_mul_of_left_le_normalizer_right _ _ hMnormA) inf_le_left
     rw [Mcomm_sup_Aone X A hn, inf_comm (X.Q 0) (Mcomm X)] at h
     exact h
   have hInf : (Mcomm X ⊓ X.Q 0) ⊓ Aone X = X.Z 1 := by

@@ -124,7 +124,7 @@ theorem nb_layer_cent_map {N J : Type} [Group N] [Group J] [Finite N] (f : N →
     intro x hx
     rw [hCs, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
     rw [Subgroup.mem_centralizer_singleton_iff] at hx
-    rw [← map_mul, ← map_mul, hx]
+    exact hx.map f
   refine nb_layer_map_subtype_eq hYC fun a ha b hb => ?_
   have h3 : κ ⁅(⟨a, ha⟩ : ↥Cs), (⟨b, hb⟩ : ↥Cs)⁆ = 1 := by
     rw [map_commutatorElement, commutatorElement_eq_one_iff_commute]

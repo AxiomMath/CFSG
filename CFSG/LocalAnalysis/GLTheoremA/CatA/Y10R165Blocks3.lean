@@ -67,9 +67,9 @@ theorem pow_blockEnd_apply_eq (_hp : p.Prime) (_hpF : (p : F) ≠ 0) (hA : IsEle
         _ = ((((t D) ^ n : ↥A)) : V ≃ₗ[F] V) * (d : V ≃ₗ[F] V) := map_mul A.subtype _ d
         _ = ((t D : V ≃ₗ[F] V) ^ n) * (d : V ≃ₗ[F] V) := by rw [h2]
     calc (d : V ≃ₗ[F] V) (((t D : V ≃ₗ[F] V) ^ n) w)
-        = ((d : V ≃ₗ[F] V) * ((t D : V ≃ₗ[F] V) ^ n)) w := (LinearEquiv.mul_apply ..).symm
+        = ((d : V ≃ₗ[F] V) * ((t D : V ≃ₗ[F] V) ^ n)) w := (mul_apply_eq_comp ..).symm
       _ = (((t D : V ≃ₗ[F] V) ^ n) * (d : V ≃ₗ[F] V)) w := by rw [hcomm]
-      _ = ((t D : V ≃ₗ[F] V) ^ n) ((d : V ≃ₗ[F] V) w) := LinearEquiv.mul_apply ..
+      _ = ((t D : V ≃ₗ[F] V) ^ n) ((d : V ≃ₗ[F] V) w) := mul_apply_eq_comp ..
       _ = ((t D : V ≃ₗ[F] V) ^ n) w := by rw [(mem_blockSpace A).mp hw |>.1 d hd]
   rw [h1, h2]
   change (d : V ≃ₗ[F] V) (((t D : V ≃ₗ[F] V) ^ n) w) = ((t D : V ≃ₗ[F] V) ^ n) w
@@ -157,7 +157,7 @@ theorem blockEndOf_commute (hp : p.Prime) (hpF : (p : F) ≠ 0) (hA : IsElemAbel
     (a b : ↥A) {D E : Hyperplane A p} (hDE : E ≠ D) :
     Commute (blockEndOf A hp hpF hA a D) (blockEndOf A hp hpF hA b E) := by
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp,
     blockEndOf_apply_eq A hp hpF hA a D (blockEndOf A hp hpF hA b E v),
     blockEndOf_apply_eq A hp hpF hA b E (blockEndOf A hp hpF hA a D v),
     projBlock_apply_blockEndOf A hp hpF hA b hDE v,
@@ -188,7 +188,7 @@ theorem noncommProd_blockEndOf_apply_fixed (hp : p.Prime) (hpF : (p : F) ≠ 0)
   induction s using Finset.induction_on with
   | empty => simp
   | insert b s hb ih =>
-    rw [Finset.noncommProd_insert_of_notMem s b _ comm hb, LinearEquiv.mul_apply,
+    rw [Finset.noncommProd_insert_of_notMem s b _ comm hb, mul_apply_eq_comp,
       ih (fun x hx y hy hxy => comm (Finset.mem_insert_of_mem hx) (Finset.mem_insert_of_mem hy) hxy),
       blockEndOf_apply_fixed A hp hpF hA a b hc]
 
@@ -203,7 +203,7 @@ theorem noncommProd_blockEndOf_apply_of_forall_ne (hp : p.Prime) (hpF : (p : F) 
   induction s using Finset.induction_on with
   | empty => simp
   | insert b s hb ih =>
-    rw [Finset.noncommProd_insert_of_notMem s b _ comm hb, LinearEquiv.mul_apply,
+    rw [Finset.noncommProd_insert_of_notMem s b _ comm hb, mul_apply_eq_comp,
       ih (fun x hx y hy hxy => comm (Finset.mem_insert_of_mem hx) (Finset.mem_insert_of_mem hy) hxy)
         (fun E hE => hne E (Finset.mem_insert_of_mem hE)),
       blockEndOf_apply_of_mem_block A hp hpF hA a
@@ -220,7 +220,7 @@ theorem noncommProd_blockEndOf_apply_mem (hp : p.Prime) (hpF : (p : F) ≠ 0)
   induction s using Finset.induction_on with
   | empty => exact absurd hs (by simp)
   | insert b s' hb ih =>
-    rw [Finset.noncommProd_insert_of_notMem s' b _ comm hb, LinearEquiv.mul_apply]
+    rw [Finset.noncommProd_insert_of_notMem s' b _ comm hb, mul_apply_eq_comp]
     have hcomm' : (s' : Set (Hyperplane A p)).Pairwise (Function.onFun Commute
         (fun E => blockEndOf A hp hpF hA a E)) :=
       fun x hx y hy hxy => comm (Finset.mem_insert_of_mem hx) (Finset.mem_insert_of_mem hy) hxy

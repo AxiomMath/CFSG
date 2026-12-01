@@ -21,7 +21,7 @@ theorem identify_of_gpl {N H : Type} [Group N] [Group H] [Nontrivial H]
   have hP : IsSimpleGroup TauCeti.Sporadic.onanPresentation.Group :=
     @MulEquiv.isSimpleGroup TauCeti.Sporadic.onanPresentation.Group _ N _ hSimple e.symm
   have hcount : TauCeti.Sporadic.onanPresentation.generatorCount = 7 := by
-    simp [TauCeti.GroupPresentation.generatorCount]
+    simp
   have hsurj : Function.Surjective φ := by
     rw [← MonoidHom.range_eq_top, eq_top_iff, ← hgen, Subgroup.closure_le]
     rintro _ ⟨i, rfl⟩

@@ -232,7 +232,7 @@ theorem specialLinearRep_ne_one {W : Type} [CommGroup W] [Finite W] [Module (ZMo
   intro w
   have h1 := congrArg (fun (f : Additive W →ₗ[ZMod 2] Additive W) => f (Additive.ofMul w)) h
   simp only [specialLinearRep_apply, σ.apply_symm_apply, mulAutLinear_apply,
-    Module.End.one_apply] at h1
+    one_apply_eq_self] at h1
   apply Additive.ofMul.injective
   simpa using h1
 
@@ -269,7 +269,7 @@ theorem mQuot_fixV_zpowers_eq_finrank_range_sub_one {W : Type} [CommGroup W] [Fi
         have h1' := congrArg (fun z : ↥(LinearMap.range (mulAutLinear a - 1)) =>
           (z : Additive W)) h1
         simpa [coe_ψ] using h1'
-      rw [LinearMap.sub_apply, Module.End.one_apply] at h2
+      rw [LinearMap.sub_apply, one_apply_eq_self] at h2
       have h3 : mulAutLinear a (Additive.ofMul w) = Additive.ofMul w := sub_eq_zero.mp h2
       rw [mulAutLinear_apply] at h3
       simpa using Additive.ofMul.injective h3
@@ -280,7 +280,7 @@ theorem mQuot_fixV_zpowers_eq_finrank_range_sub_one {W : Type} [CommGroup W] [Fi
       rw [coe_ψ]
       have h3 : mulAutLinear a (Additive.ofMul w) = Additive.ofMul w := by
         rw [mulAutLinear_apply, show Additive.toMul (Additive.ofMul w) = w from rfl, h]
-      rw [LinearMap.sub_apply, Module.End.one_apply, h3, sub_self]
+      rw [LinearMap.sub_apply, one_apply_eq_self, h3, sub_self]
       rfl
   have hsurj : Function.Surjective φ := by
     intro y
@@ -306,7 +306,7 @@ theorem mQuot_fixV_zpowers_eq_finrank_range_sub_one {W : Type} [CommGroup W] [Fi
         2 ^ Module.finrank (ZMod 2) (LinearMap.range (mulAutLinear a - 1)) := by
       rw [Module.card_eq_pow_finrank (K := ZMod 2), ZMod.card 2]
     rwa [Nat.card_eq_fintype_card]
-  rw [hfin, padicValNat.prime_pow]
+  rw [hfin, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 @[expose] def slToY {W : Type} [CommGroup W] {Y L : Subgroup (MulAut W)} {G : Type} [Group G]
     (hLY : L ≤ Y) (σ : G ≃* ↥L) : G →* ↥Y :=

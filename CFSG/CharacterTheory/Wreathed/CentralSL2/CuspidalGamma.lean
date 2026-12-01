@@ -37,7 +37,7 @@ theorem mem_auSubgroup_iff (hb : ¬ IsSquare b) (g : CentralExtension F b m hm h
         exact cyclicGenerator_sq_zpowers_comm hα _
       · intro n hn
         obtain ⟨t, rfl⟩ := (mem_unipotentSubgroup_iff F b m hm heven n).mp hn
-        rw [Subgroup.mem_centralizer_singleton_iff, ← unipotentElement_add,
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← unipotentElement_add,
           ← unipotentElement_add, add_comm]
     exact (mem_centralizer_unipotent_iff hb g).mp (hle hg)
   · rintro ⟨α, hα, t, rfl⟩

@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.WeirSylow.Orthogonal
 import CFSG.LocalAnalysis.AGLEmbeddingD2.CyclicSylowGL
 import CFSG.RankThree.PartOne.Q1327T.R8Homo
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -11,7 +12,7 @@ namespace CFSG.AGLEmbeddingD2.HeisSpinPlus
 open Module QuadraticMap CFSG.GroupTheory.WeirSylow CFSG.Assembly.LowTwoRank
   CFSG.AGLEmbeddingD2.CyclicSylowGL
 
-theorem weirE_five_eq_four [Fact (Nat.Prime 5)] {K : Type} [Field K] [Fintype K] {f : ℕ}
+theorem weirE_five_eq_four {K : Type} [Field K] [Fintype K] {f : ℕ}
     (hf : Odd f) (hK : Fintype.card K = 2 ^ f) : weirE 5 K = 4 := by
   have hdvd : ∀ j : ℕ, weirE 5 K ∣ j ↔ 4 ∣ j := fun j => by
     have h1 := dvd_pow_sub_one_iff_weirE (p := 5) (K := K) j

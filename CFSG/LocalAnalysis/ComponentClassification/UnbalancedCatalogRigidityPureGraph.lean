@@ -131,7 +131,7 @@ theorem map_transvGL [CharP K 2] (φ : K →+* K) {C : Matrix (Fin n) (Fin n) K}
   rw [GeneralLinearGroup.map_apply]
   change φ (transvMatrix C u s i j) = transvMatrix C u (φ s) i j
   simp only [transvMatrix, Matrix.add_apply, Matrix.smul_apply, vecMulVec_apply, smul_eq_mul,
-    map_add, map_mul, hCu, huφ, one_apply]
+    map_add, map_mul, hCu, huφ, Matrix.one_apply]
   split_ifs <;> simp
 
 theorem eq_of_transvGL_param_eq [CharP K 2] {C : GL (Fin n) K} {u : Fin n → K}
@@ -223,7 +223,7 @@ theorem eq_one_of_fixes_pairs [CharP K 2] (hn : Odd n) {g : GL (Fin n) K}
     linear_combination h1
   apply Units.ext
   ext k i
-  rw [hentry, hw0, add_zero, Units.val_one, one_apply]
+  rw [hentry, hw0, add_zero, Units.val_one, Matrix.one_apply]
 
 theorem conjAut_mul_fieldAut_eq_one_of_centralizes_canonical [Finite K] [CharP K 2]
     (hn : 3 ≤ n) {C : GL (Fin n) K} (hC : IsCanonicalGram (C : Matrix (Fin n) (Fin n) K))

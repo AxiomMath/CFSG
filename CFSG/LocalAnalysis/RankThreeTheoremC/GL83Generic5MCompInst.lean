@@ -130,7 +130,10 @@ theorem gen5_MComp (hG : Gen5Global G) (hK : GL83Generic5KFacts) (hl : Gen5Local
   have hUbarx : (U.subgroupOf M).map (QuotientGroup.mk' O) ≤
       centralizer ({QuotientGroup.mk' O ⟨x, hxM⟩} : Set (M ⧸ O)) := by
     rintro _ ⟨u, hu, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff]
+    change (QuotientGroup.mk' O) u * (QuotientGroup.mk' O) ⟨x, hxM⟩ =
+      (QuotientGroup.mk' O) ⟨x, hxM⟩ * (QuotientGroup.mk' O) u
+    rw [← map_mul, ← map_mul]
     exact congrArg _ (Subtype.ext (mem_centralizer_iff.mp (gen5_Z hG hl).1 _ hu.2))
   have htN' : (⟨t, htM⟩ : M) ∈ normalizer ((U.subgroupOf M : Subgroup M) : Set M) :=
     mem_normalizer_iff.mpr fun m => by

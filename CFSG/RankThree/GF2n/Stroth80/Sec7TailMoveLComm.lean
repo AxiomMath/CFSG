@@ -90,7 +90,7 @@ theorem MoveFrame.L_le_Nbg (F : MoveFrame B φ V L Nb Rb Tt q) (s g : X) (hs : s
       rw [F.Tt_eq_map g]
       exact Submodule.mem_map_of_mem hw
     have hlg : φ l (φ g w) = φ g w := F.fix_Tt_of_mem_L s g hs hs1 ht hl hgw
-    rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hlg,
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hlg,
       phi_inv_apply_phi φ g w]
   have hkNb : g⁻¹ * l * g ∈ Nb := F.Rb_fix_Nb _ hkR hfix
   exact CFSG.CGT.Timmesfeld75.mem_conjSubgroup.mpr hkNb

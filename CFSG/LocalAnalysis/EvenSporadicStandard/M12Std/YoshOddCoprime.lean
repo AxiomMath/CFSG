@@ -27,8 +27,8 @@ theorem odd_normal_eq_bot_of_fourGroup {G : Type*} [Group G] [Finite G]
     set H : Subgroup G :=
       Subgroup.centralizer ({e} : Set G) ⊓ Subgroup.centralizer ({c} : Set G) with hHdef
     have hmem : ∀ y, y ∈ H ↔ y * e = e * y ∧ y * c = c * y := fun y => by
-      rw [hHdef, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-        Subgroup.mem_centralizer_singleton_iff]
+      simp only [hHdef, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
+        Commute, SemiconjBy]
     have hQ₁ : Q ⊓ Subgroup.centralizer ({e} : Set G) = ⊥ := by
       refine odd_normal_eq_bot_of_order_three H _ hH (fun y hy => ?_) (fun h hh q hq => ?_)
         (Odd.of_dvd_nat hodd (Subgroup.card_dvd_of_le inf_le_left)) hfact

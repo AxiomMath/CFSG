@@ -21,13 +21,13 @@ theorem three_le_finrank_of_cyclic (h2 : (2 : K) ≠ 0) {σ₁ σ₂ τ : Module
     (hτ₁ : σ₁ * τ = τ * σ₂) (hτ₂ : σ₂ * τ = τ * (σ₁ * σ₂)) (hτ : Function.Injective τ)
     (hσ₁ : σ₁ ≠ 1) : 3 ≤ Module.finrank K V := by
   have app : ∀ (f g h : Module.End K V), f * g = h → ∀ v, f (g v) = h v := fun f g h e v => by
-    rw [← e, Module.End.mul_apply]
-  have e11 : ∀ v, σ₁ (σ₁ v) = v := fun v => by rw [app _ _ _ h11, Module.End.one_apply]
-  have e22 : ∀ v, σ₂ (σ₂ v) = v := fun v => by rw [app _ _ _ h22, Module.End.one_apply]
-  have e12 : ∀ v, σ₁ (σ₂ v) = σ₂ (σ₁ v) := fun v => by rw [app _ _ _ h12, Module.End.mul_apply]
-  have eτ₁ : ∀ v, σ₁ (τ v) = τ (σ₂ v) := fun v => by rw [app _ _ _ hτ₁, Module.End.mul_apply]
+    rw [← e, mul_apply_eq_comp]
+  have e11 : ∀ v, σ₁ (σ₁ v) = v := fun v => by rw [app _ _ _ h11, one_apply_eq_self]
+  have e22 : ∀ v, σ₂ (σ₂ v) = v := fun v => by rw [app _ _ _ h22, one_apply_eq_self]
+  have e12 : ∀ v, σ₁ (σ₂ v) = σ₂ (σ₁ v) := fun v => by rw [app _ _ _ h12, mul_apply_eq_comp]
+  have eτ₁ : ∀ v, σ₁ (τ v) = τ (σ₂ v) := fun v => by rw [app _ _ _ hτ₁, mul_apply_eq_comp]
   have eτ₂ : ∀ v, σ₂ (τ v) = τ (σ₁ (σ₂ v)) := fun v => by
-    rw [app _ _ _ hτ₂, Module.End.mul_apply, Module.End.mul_apply]
+    rw [app _ _ _ hτ₂, mul_apply_eq_comp, mul_apply_eq_comp]
   have hneg : ∀ (f : Module.End K V) (v : V), f v = v → f v = -v → v = 0 := fun f v h1 h2' => by
     have hv : v = -v := h1.symm.trans h2'
     have h2v : (2 : K) • v = 0 := by
@@ -90,7 +90,7 @@ theorem three_le_finrank_of_cyclic (h2 : (2 : K) ≠ 0) {σ₁ σ₂ τ : Module
   obtain ⟨v, hv⟩ : ∃ v, σ₁ v ≠ v := by
     by_contra h
     push Not at h
-    exact hσ₁ (LinearMap.ext fun v => by rw [h v, Module.End.one_apply])
+    exact hσ₁ (LinearMap.ext fun v => by rw [h v, one_apply_eq_self])
   set u := v - σ₁ v with hu
   have hu0 : u ≠ 0 := sub_ne_zero.mpr (Ne.symm hv)
   have hσu : σ₁ u = -u := by rw [hu, map_sub, e11, neg_sub]
@@ -221,7 +221,7 @@ theorem false_of_kleinFour_cyclic {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) 
     intro x
     have h := congrArg (fun f : Module.End (ZMod p) (Additive (D ⧸ frattini D)) =>
       Additive.toMul (f (Additive.ofMul (x : D ⧸ frattini D)))) h1
-    simp only [Module.End.one_apply, toMul_ofMul] at h
+    simp only [one_apply_eq_self, toMul_ofMul] at h
     change (q (D.normalizerMonoidHom nu)) (x : D ⧸ frattini D) = (x : D ⧸ frattini D) at h
     rw [show (x : D ⧸ frattini D) = QuotientGroup.mk' (frattini D) x from rfl,
       CFSG.OrderReductions.FrattiniAutomorphisms.quotientAutomorphism_apply] at h

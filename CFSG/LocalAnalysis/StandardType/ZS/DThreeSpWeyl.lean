@@ -129,7 +129,7 @@ private theorem zsp4_spT_mem_closure_of_chain {n k : ℕ} {V : Type}
     {b : LinearMap.BilinForm (ZMod 2) V}
     (e : Basis (Fin n ⊕ Fin n) (ZMod 2) V)
     (he : IsSymplecticBasis b e) (halt : b.IsAlt)
-    (codes : Fin k → ℕ) (d : Fin k → TauCeti.BilinForm.isometryGroup b)
+    (codes : Fin k → ℕ) (d : Fin k → LinearMap.BilinForm.isometryGroup b)
     (hd : ∀ i, d i = spT (f := b) halt (e.equivFun.symm (zsp4_spCoord n (codes i))))
     (steps : List (ℕ × ℕ))
     (hchain : chainOK zsp4_spNext (zsp4_spOk n) (List.ofFn codes) steps = true)
@@ -138,7 +138,7 @@ private theorem zsp4_spT_mem_closure_of_chain {n k : ℕ} {V : Type}
     (v : V) (hv : v ≠ 0) :
     spT (f := b) halt v ∈ Subgroup.closure (Set.range d) := by
   set H := Subgroup.closure (Set.range d) with hH
-  let τ : ℕ → TauCeti.BilinForm.isometryGroup b :=
+  let τ : ℕ → LinearMap.BilinForm.isometryGroup b :=
     fun k => spT (f := b) halt (e.equivFun.symm (zsp4_spCoord n k))
   have hknown : ∀ k ∈ List.ofFn codes, τ k ∈ H := by
     intro k hk
@@ -223,13 +223,13 @@ private theorem e₇_cover : ∀ k : Fin 64, bitVec (3 + 3) (k : ℕ) ≠ 0 →
 theorem exists_coxeterConfig_E₇_spT {b : LinearMap.BilinForm (ZMod 2) (Fin (2 * 3) → ZMod 2)}
     (halt : ∀ x, b x x = 0) (hnd : ∀ x, (∀ y, b x y = 0) → x = 0)
     (htop : Subgroup.closure {g | ∃ v, v ≠ 0 ∧ g = spT (f := b) halt v} = ⊤) :
-    ∃ d : Fin 7 → TauCeti.BilinForm.isometryGroup b,
+    ∃ d : Fin 7 → LinearMap.BilinForm.isometryGroup b,
       CoxeterConfig {g | ∃ v, v ≠ 0 ∧ g = spT (f := b) halt v} CoxeterMatrix.E₇ d ∧
         Subgroup.closure (Set.range d) = ⊤ := by
   have hbn : b.Nondegenerate := nondegenerate_of_isAlt halt hnd
   obtain ⟨e, he⟩ := exists_isSymplecticBasis (b := b) halt hbn (n := 3)
     (by rw [Module.finrank_fin_fun])
-  let d : Fin 7 → TauCeti.BilinForm.isometryGroup b :=
+  let d : Fin 7 → LinearMap.BilinForm.isometryGroup b :=
     fun i => spT (f := b) halt (e.equivFun.symm (zsp4_spCoord 3 (e₇Codes i)))
   refine ⟨d, ⟨?_, ?_, ?_, ?_⟩, ?_⟩
   · intro i
@@ -299,13 +299,13 @@ private theorem zsp4_a₅_cover : ∀ k : Fin 16, bitVec (2 + 2) (k : ℕ) ≠ 0
 theorem exists_coxeterConfig_A₅_spT {b : LinearMap.BilinForm (ZMod 2) (Fin (2 * 2) → ZMod 2)}
     (halt : ∀ x, b x x = 0) (hnd : ∀ x, (∀ y, b x y = 0) → x = 0)
     (htop : Subgroup.closure {g | ∃ v, v ≠ 0 ∧ g = spT (f := b) halt v} = ⊤) :
-    ∃ d : Fin 5 → TauCeti.BilinForm.isometryGroup b,
+    ∃ d : Fin 5 → LinearMap.BilinForm.isometryGroup b,
       CoxeterConfig {g | ∃ v, v ≠ 0 ∧ g = spT (f := b) halt v} (CoxeterMatrix.A 5) d ∧
         Subgroup.closure (Set.range d) = ⊤ := by
   have hbn : b.Nondegenerate := nondegenerate_of_isAlt halt hnd
   obtain ⟨e, he⟩ := exists_isSymplecticBasis (b := b) halt hbn (n := 2)
     (by rw [Module.finrank_fin_fun])
-  let d : Fin 5 → TauCeti.BilinForm.isometryGroup b :=
+  let d : Fin 5 → LinearMap.BilinForm.isometryGroup b :=
     fun i => spT (f := b) halt (e.equivFun.symm (zsp4_spCoord 2 (zsp4_a₅Codes i)))
   refine ⟨d, ⟨?_, ?_, ?_, ?_⟩, ?_⟩
   · intro i

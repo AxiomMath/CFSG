@@ -143,7 +143,7 @@ theorem te6_assembly (hU : Group.IsPerfect U) (hQ : Group.IsPerfect Q)
     have hle : Eb₀.map π₁ ⊔ β₁.ker ≤ Subgroup.centralizer ({π₁ u} : Set (U ⧸ Q₂)) := by
       refine sup_le (fun w hw => ?_) (fun w hw => ?_)
       · obtain ⟨a, ha, rfl⟩ := hw
-        rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hYu a (hEb₀Y ha)]
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hYu a (hEb₀Y ha)]
       · rw [Subgroup.mem_centralizer_singleton_iff]
         exact (Subgroup.mem_center_iff.1 (hβ₁c hw) (π₁ u)).symm
     exact Subgroup.mem_centralizer_singleton_iff.1 (hle hx)

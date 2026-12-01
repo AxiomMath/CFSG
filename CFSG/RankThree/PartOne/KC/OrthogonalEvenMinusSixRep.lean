@@ -85,7 +85,7 @@ theorem EvenNormPlane.sixForm_sixCongr (g : D.sixSU) (X : D.sixSpace) :
     (LinearMap.ext fun X => by
       rw [LinearMap.comp_apply, ← D.sixCongr_mul, inv_mul_cancel, D.sixCongr_one]; rfl))
     (fun g h => LinearEquiv.ext fun X => by
-      simp only [LinearEquiv.coe_ofLinearMap, LinearEquiv.mul_apply]
+      simp only [LinearEquiv.coe_ofLinearMap, mul_apply_eq_comp]
       exact D.sixCongr_mul g h X)
 
 theorem EvenNormPlane.coe_sixRho (g : D.sixSU) (X : D.sixSpace) :

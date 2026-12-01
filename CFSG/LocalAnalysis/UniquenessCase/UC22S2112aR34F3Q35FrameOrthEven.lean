@@ -90,7 +90,7 @@ private theorem commute_map_of_pow_eq_one_of_scalars {K X F V : Type} [Group K] 
     induction k with
     | zero => simp
     | succ k ih =>
-      rw [pow_succ, LinearEquiv.mul_apply, hcz, map_smul, ih, smul_smul, ← pow_succ']
+      rw [pow_succ, mul_apply_eq_comp, hcz, map_smul, ih, smul_smul, ← pow_succ']
   have hcp : c ^ p = 1 := by
     have h1 := hpow p
     rw [← map_pow, hzpow, map_one] at h1
@@ -154,7 +154,7 @@ private theorem forall_incl_eq_of_commute_frame {F V : Type} [Field F] [AddCommG
       induction k with
       | zero => simp
       | succ k ih =>
-        rw [pow_succ, LinearEquiv.mul_apply, hW, map_smul, ih, smul_smul, ← pow_succ']
+        rw [pow_succ, mul_apply_eq_comp, hW, map_smul, ih, smul_smul, ← pow_succ']
     have h1 : μ ^ (r ^ a) • Fr.incl 1 = 1 • Fr.incl 1 := by
       rw [← hsmul (r ^ a), hpow]
       simp
@@ -1500,7 +1500,7 @@ private theorem mem_stabSub_minusResidualSub_of_map_conj (m : ℕ) {F : Type} [F
     have hx' : (MulAut.conj g⁻¹ ℓ) x = x := hiff k' _ hmem
     simp only [MulAut.conj_apply, inv_inv] at hx'
     calc ℓ (g x) = g ((g⁻¹ * ℓ * g) x) := by
-          rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+          rw [mul_apply_eq_comp, mul_apply_eq_comp]
           simp
       _ = g x := by rw [hx']
   · intro hx
@@ -1514,7 +1514,7 @@ private theorem mem_stabSub_minusResidualSub_of_map_conj (m : ℕ) {F : Type} [F
     have hx' : (MulAut.conj g ℓ) (g x) = g x := hiff k' _ hmem
     simp only [MulAut.conj_apply] at hx'
     calc ℓ x = g⁻¹ ((g * ℓ * g⁻¹) (g x)) := by
-          rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+          rw [mul_apply_eq_comp, mul_apply_eq_comp]
           simp
       _ = g⁻¹ (g x) := by rw [hx']
       _ = x := by simp
@@ -1910,7 +1910,7 @@ theorem eq_one_of_forall_funSet_pOmegaPlus
     (plusOrthogonalPairFrame F n hn3 ⟨0, by omega⟩) (hhO _) hs
   have hpow2 : (θ g ^ 2) ^ (r ^ a) = 1 := by
     refine LinearEquiv.ext fun v => ?_
-    rw [← pow_mul, mul_comm, pow_mul, ← map_pow, pow_two, LinearEquiv.mul_apply, hs, hs,
+    rw [← pow_mul, mul_comm, pow_mul, ← map_pow, pow_two, mul_apply_eq_comp, hs, hs,
       smul_smul, ← pow_two, hs2, one_smul]
     rfl
   have hcard : Nat.card F = p ^ f := GaloisField.card p f (by have := hadm.2.1; omega)
@@ -2014,7 +2014,7 @@ theorem eq_one_of_forall_funSet_pOmegaMinus
     (minusOrthogonalPairFrame F n b c₀ ⟨0, by omega⟩) (hhO _) hs
   have hpow2 : (θ g ^ 2) ^ (r ^ a) = 1 := by
     refine LinearEquiv.ext fun v => ?_
-    rw [← pow_mul, mul_comm, pow_mul, ← map_pow, pow_two, LinearEquiv.mul_apply, hs, hs,
+    rw [← pow_mul, mul_comm, pow_mul, ← map_pow, pow_two, mul_apply_eq_comp, hs, hs,
       smul_smul, ← pow_two, hs2, one_smul]
     rfl
   have hcard : Nat.card F = p ^ f := GaloisField.card p f (by have := hadm.2.1; omega)

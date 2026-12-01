@@ -170,7 +170,7 @@ private theorem comm_mem_of_commute_mk {x y : H}
 
 omit [Finite H] in
 private theorem conj_mem_normal {n : H} (hn : n ∈ N) (g : H) : g * n * g⁻¹ ∈ N :=
-  Subgroup.Normal.conj_mem (H := N) inferInstance n hn g
+  Subgroup.Normal.conj_mem n hn g
 
 omit [Finite H] [N.Normal] in
 private theorem le_Yof' : N ≤ Yof N := by

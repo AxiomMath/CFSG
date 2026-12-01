@@ -58,7 +58,7 @@ theorem fixed_of_gen {v : Additive V} (hv : ∀ b, sigma6 ι (gen b) v = v) (τ 
     { carrier := {g | sigma6 ι g v = v}
       mul_mem' := fun {a b} ha hb => by
         change sigma6 ι (a * b) v = v
-        rw [map_mul, LinearEquiv.mul_apply]
+        rw [map_mul, mul_apply_eq_comp]
         rw [show sigma6 ι b v = v from hb]
         exact ha
       one_mem' := by
@@ -86,10 +86,10 @@ theorem phiT_gen {v : Additive V} (hv : ∀ τ : S6, sigma6 ι τ v = v) (b : Bo
     apply linearMap_ext_basis (d := 7)
     intro k
     simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
-    rw [permL_single, phiT_single, phiT_single, ← LinearEquiv.mul_apply, ← map_mul]
+    rw [permL_single, phiT_single, phiT_single, ← mul_apply_eq_comp, ← map_mul]
     have h1 : gen7 b * tk k = tk ((gen7 b : Perm (Fin 7)) k) * j6 (evalG (cosW b k.val)) :=
       Subtype.ext (coset_rel b k)
-    rw [h1, map_mul, LinearEquiv.mul_apply]
+    rw [h1, map_mul, mul_apply_eq_comp]
     rw [show rho7 ι (j6 (evalG (cosW b k.val))) v = v from hv _]
   exact LinearMap.congr_fun key x
 
@@ -100,7 +100,7 @@ theorem phiT_permL {v : Additive V} (hv : ∀ τ : S6, sigma6 ι τ v = v) (γ :
     { carrier := {g | ∀ x, phiT ι v (permL g x) = rho7 ι g (phiT ι v x)}
       mul_mem' := fun {a b} ha hb x => by
         change phiT ι v (permL ((a : Perm (Fin 7)) * b) x) = rho7 ι (a * b) (phiT ι v x)
-        rw [permL_mul, ha, hb, map_mul, LinearEquiv.mul_apply]
+        rw [permL_mul, ha, hb, map_mul, mul_apply_eq_comp]
       one_mem' := fun x => by
         change phiT ι v (permL 1 x) = rho7 ι 1 (phiT ι v x)
         rw [permL_one, map_one]

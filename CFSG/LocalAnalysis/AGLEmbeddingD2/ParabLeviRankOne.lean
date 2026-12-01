@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinParND
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinParS
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinParRank1
 import CFSG.LieType.TitsSimplicity.Core
+import TauCeti.GroupTheory.Coxeter.Length
 import CFSG.CGT.PushingUpLit.BHS.NaturalDefs
 import CFSG.CGT.PushingUpLit.BHS.SymNatDefs
 import CFSG.CGT.Timmesfeld75.L2Pair
@@ -413,7 +414,7 @@ private theorem lt_inf_normalizer {G : Type*} [Group G] [Finite G] {p : ℕ} [Fa
     intro x hx
     have : (⟨x, hx⟩ : Q) ∈ R.subgroupOf Q := h ▸ Subgroup.mem_top _
     exact this
-  obtain ⟨x, hxN, hxR⟩ := _root_.IsConcreteLE.exists_of_lt (hnc (R.subgroupOf Q) hlt)
+  obtain ⟨x, hxN, hxR⟩ := IsConcreteLE.exists_of_lt (hnc (R.subgroupOf Q) hlt)
   refine lt_iff_le_and_ne.mpr ⟨le_inf hRQ Subgroup.le_normalizer, fun h => ?_⟩
   have hx' : (x : G) ∈ R := by
     have : (x : G) ∈ Q ⊓ Subgroup.normalizer (R : Set G) :=

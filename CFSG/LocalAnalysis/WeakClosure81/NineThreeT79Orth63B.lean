@@ -120,7 +120,7 @@ theorem nine3_polar_eq_zero_of_mk_commute {K : Type} [Field K] (h2nsq : ∀ t : 
       MulEquiv.apply_symm_apply] at h1
     have h2 := congrArg (fun g : (Fin 2 ⊕ Fin 2 ⊕ Fin 2 → K) ≃ₗ[K]
       (Fin 2 ⊕ Fin 2 ⊕ Fin 2 → K) => g v) h1
-    simp only [LinearEquiv.mul_apply, hscalar_lin, map_smul] at h2
+    simp only [mul_apply_eq_comp, hscalar_lin, map_smul] at h2
     calc CFSG.ClassicalGroups.Orthogonal.reflect Q x
           (CFSG.ClassicalGroups.Orthogonal.reflect Q y v)
         = (u : K)⁻¹ • ((u : K) • CFSG.ClassicalGroups.Orthogonal.reflect Q x

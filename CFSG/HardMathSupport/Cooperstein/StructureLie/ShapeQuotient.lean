@@ -31,7 +31,7 @@ theorem exists_rep_quotient (N : Submodule (ZMod 2) A)
       refine ⟨e m⁻¹ y, ?_, ?_⟩
       · rw [he]; exact hN m⁻¹ y hy
       · show e m (e m⁻¹ y) = y
-        rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
         rfl
   let T : M → ((A ⧸ N) ≃ₗ[ZMod 2] (A ⧸ N)) := fun m =>
     Submodule.Quotient.equiv N N (e m) (hmap m)

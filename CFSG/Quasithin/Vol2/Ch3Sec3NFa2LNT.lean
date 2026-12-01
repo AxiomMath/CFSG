@@ -154,7 +154,7 @@ theorem nfa2_two_factor_dim (q : ℕ) (hq : q.Prime) (h24 : q % 24 = 11 ∨ q % 
     rcases hsimKb.eq_bot_or_eq_top_of_normal (Subgroup.center Kb) with h | h
     · exact h
     · exfalso
-      have : IsMulCommutative Kb := Subgroup.center_eq_top_iff.1 h
+      have hcommKb : IsMulCommutative Kb := Subgroup.center_eq_top_iff.1 h
       have hp : (Nat.card Kb).Prime := (Group.is_simple_iff_prime_card (α := Kb)).1 hsimKb
       rw [hNcard] at hp
       exact Nat.not_prime_mul (by omega) (by omega) hp

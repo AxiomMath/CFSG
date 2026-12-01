@@ -205,7 +205,7 @@ theorem le_stabSub_of_mem_aSet [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {j : ℕ} 
     · exact Or.inl ⟨(hcov b hb).resolve_left hbB, hbB⟩
   have hmB : E3.mQuot A B < j := by
     unfold E3.mQuot
-    rw [hrel, padicValNat.self (by norm_num)]
+    rw [hrel, Nat.padicValNat_def, Nat.multiplicity_self (by norm_num)]
     omega
   have hfixB := hAfix B hBA hmB
   have : Fintype ↥B := Fintype.ofFinite _

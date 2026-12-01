@@ -17,16 +17,16 @@ namespace CertificateChecks.Batch5058
 open CFSG.GH74.GLS.C3.Layer2.L5 CFSG.GH74.GLS.C3.Layer2.Model CFSG.Certificates.Kernel.L5E16S
   CertificateChecks.KernelL5E16 CFSG.KD.L5E16
 
-theorem code_one : code 1 = oneK := by
-  have h : Nat.beq (code 1) oneK = true := by quickRfl
+theorem code_one : CFSG.Certificates.Kernel.L5E16S.code 1 = oneK := by
+  have h : Nat.beq (CFSG.Certificates.Kernel.L5E16S.code 1) oneK = true := by quickRfl
   exact Nat.eq_of_beq_eq_true h
 
-theorem code_gens : sh1Gens.map code = G := by
-  have h : (sh1Gens.map code == G) = true := by quickRfl
+theorem code_gens : sh1Gens.map CFSG.Certificates.Kernel.L5E16S.code = G := by
+  have h : (sh1Gens.map CFSG.Certificates.Kernel.L5E16S.code == G) = true := by quickRfl
   exact beq_iff_eq.1 h
 
-theorem code_R : RhatL1.map code = R := by
-  have h : (RhatL1.map code == R) = true := by quickRfl
+theorem code_R : RhatL1.map CFSG.Certificates.Kernel.L5E16S.code = R := by
+  have h : (RhatL1.map CFSG.Certificates.Kernel.L5E16S.code == R) = true := by quickRfl
   exact beq_iff_eq.1 h
 
 theorem e16Chk_true : e16Chk Sh1L RhatL1 = true :=

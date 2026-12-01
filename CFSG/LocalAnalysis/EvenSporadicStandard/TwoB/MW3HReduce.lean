@@ -42,7 +42,8 @@ theorem map_centralizer_cosetRep_one_visGriess :
   · intro hv
     obtain ⟨c, hc, rfl⟩ := Subgroup.mem_map.1 hv
     refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
-    · rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hc]
+    · rw [mem_centralizer_singleton_iff]
+      exact (mem_centralizer_singleton_iff.1 hc).map visGriess
     · have h := congrArg visGriess (rhoGvis_zQ_comm c)
       rw [map_mul, map_mul] at h
       exact mem_centralizer_singleton_iff.2 h

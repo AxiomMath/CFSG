@@ -213,7 +213,7 @@ theorem monic_cube (ℓ : K) : (X ^ 3 - C ℓ : K[X]).Monic :=
   monic_X_pow_sub_C ℓ (by norm_num)
 
 theorem natDegree_cube (ℓ : K) : (X ^ 3 - C ℓ : K[X]).natDegree = 3 :=
-  natDegree_X_pow_sub_C
+  natDegree_X_pow_sub_C ℓ
 
 theorem card_cubeField [Finite K] (ℓ : K) : Nat.card (cubeField ℓ) = Nat.card K ^ 3 := by
   set pb := AdjoinRoot.powerBasis' (monic_cube ℓ)

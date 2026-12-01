@@ -291,7 +291,7 @@ theorem mem_semilinearPointGroup_of_fix (h : UnitaryFieldData p f K) (hq : 2 < p
 
 theorem unitary_rank_one_permutation_normalizer (h : UnitaryFieldData p f K) (hq : 2 < p ^ f) :
     lineNormalizer h 1 1 = semilinearPointGroup h 1 1 ∧
-    derivedSeries (lineNormalizer h 1 1 ⧸
+    Subgroup.derivedSeries (lineNormalizer h 1 1 ⧸
       (hypProjLineAction h 1 1).range.subgroupOf (lineNormalizer h 1 1)) 2 = ⊥ := by
   have hEq : lineNormalizer h 1 1 = semilinearPointGroup h 1 1 := by
     refine le_antisymm (fun φ hφ => ?_) semilinearPointGroup_le_normalizer

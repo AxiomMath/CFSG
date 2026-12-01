@@ -48,12 +48,12 @@ theorem le_of_perfect_of_isSolvable {P C D : Subgroup X}
   have hD''p : ⁅D'', D''⁆ = D'' := by rw [hD'', ← Subgroup.map_commutator, hD'p]
   have hbot : D'' = ⊥ := by
     obtain ⟨n, hn⟩ := (inferInstance : Group.IsSolvable (↥N ⧸ C.subgroupOf N)).solvable
-    have : ∀ k, D'' ≤ derivedSeries (↥N ⧸ C.subgroupOf N) k := by
+    have : ∀ k, D'' ≤ Subgroup.derivedSeries (↥N ⧸ C.subgroupOf N) k := by
       intro k
       induction k with
-      | zero => rw [derivedSeries_zero]; exact le_top
+      | zero => rw [Subgroup.derivedSeries_zero]; exact le_top
       | succ k ih =>
-        rw [derivedSeries_succ, ← hD''p]
+        rw [Subgroup.derivedSeries_succ, ← hD''p]
         exact Subgroup.commutator_mono ih ih
     exact le_bot_iff.mp (hn ▸ this n)
   intro d hd

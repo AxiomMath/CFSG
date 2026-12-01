@@ -25,7 +25,7 @@ theorem notTau_of_all {w : List Native.Gen} (h : (w.all fun g => !HS.isTauB g) =
 
 theorem wordLin_append_apply (u v : List Native.Gen) (x : SpaceB) :
     wordLin (u ++ v) x = wordLin v (wordLin u x) := by
-  rw [wordLin_append, LinearEquiv.mul_apply]
+  rw [wordLin_append, mul_apply_eq_comp]
 
 @[expose] noncomputable def recTag (l : List (Fin 12 × ℕ × ℕ)) :
     List ((List Native.Gen × List Native.Gen) × ℕ) :=

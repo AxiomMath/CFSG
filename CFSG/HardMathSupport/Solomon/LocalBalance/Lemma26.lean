@@ -1386,7 +1386,7 @@ theorem B_le_cb {B : Subgroup G} {b : G} (hB : IsElemAbelian 3 B) (hbB : b ∈ B
   intro g hg
   rw [Subgroup.mem_centralizer_singleton_iff]
   have := congrArg Subtype.val (hB.1.is_comm.comm ⟨b, hbB⟩ ⟨g, hg⟩)
-  simpa using this.symm
+  exact this.symm
 
 theorem bClosure_le_cb {B L : Subgroup G} {b : G} (hB : IsElemAbelian 3 B) (hbB : b ∈ B)
     (hL : L ≤ Subgroup.centralizer ({b} : Set G)) :

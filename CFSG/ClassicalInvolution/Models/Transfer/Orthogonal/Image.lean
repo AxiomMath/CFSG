@@ -74,7 +74,7 @@ theorem IsFundamentalImage.le_centralizer {L' : Subgroup X} {i' : X}
     (h : IsFundamentalImage θ L' i') : L' ≤ Subgroup.centralizer ({i'} : Set X) := by
   obtain ⟨L, i, h, rfl, rfl⟩ := h
   rintro _ ⟨x, hx, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
   congr 1
   exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp
     (h.le_centralizer (Subgroup.mem_subgroupOf.mp hx)))

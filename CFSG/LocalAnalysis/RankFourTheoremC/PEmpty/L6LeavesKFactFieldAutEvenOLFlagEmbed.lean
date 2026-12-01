@@ -160,7 +160,7 @@ theorem exists_isotropic_levi_bound {F V : Type*} [Field F] [Finite F] [CharP F 
   have hWQ : ∀ g ∈ Q, ∀ w ∈ W, g w ∈ W := by
     intro g hg w hw x hx
     have h1 : (g⁻¹ * x * g) w = w := hw _ (hRQ1 g hg x hx)
-    have h2 : g⁻¹ (x (g w)) = w := by simpa [LinearEquiv.mul_apply] using h1
+    have h2 : g⁻¹ (x (g w)) = w := by simpa only [mul_apply_eq_comp] using h1
     have h3 : g (g⁻¹ (x (g w))) = x (g w) := hgg g _
     rw [← h3, h2]
   have hWtop : W ≠ ⊤ := by
@@ -223,7 +223,8 @@ theorem exists_isotropic_levi_bound {F V : Type*} [Field F] [Finite F] [CharP F 
   have hB0 := OLThreeAdic.natCard_linearEquiv_ne_zero (F := F)
     (U := ↥(β.perp D) ⧸ D.comap (β.perp D).subtype)
   have hle := padicValNat_le_of_dvd' Nat.prime_three (mul_ne_zero hA0 hB0) hdvd
-  rw [padicValNat.mul hA0 hB0, hA, hB] at hle
+  simp only [Nat.padicValNat_def] at hle ⊢
+  rw [Nat.multiplicity_mul hA0 hB0, hA, hB] at hle
   exact hle
 
 end Main
@@ -293,9 +294,9 @@ theorem padicValNat_three_card_normalizer_le_of_isometries {ι : Type} [Fintype 
   have hQcard : Nat.card Q = Nat.card (P : Subgroup Ñ) := Subgroup.card_map_of_injective hθ
   have hPcard : Nat.card (P : Subgroup Ñ) = 3 ^ (Nat.card Ñ).factorization 3 :=
     Sylow.card_eq_multiplicity P
-  rw [hQcard, hPcard, padicValNat.prime_pow] at hbound
+  rw [hQcard, hPcard, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hbound
   have hÑ3 : padicValNat 3 (Nat.card Ñ) ≤ B := by
-    rwa [← Nat.factorization_def _ Nat.prime_three]
+    rwa [Nat.padicValNat_def, ← Nat.factorization_def _ Nat.prime_three]
   have hdvd : Nat.card N ∣ Nat.card Ñ := by
     have := Subgroup.card_map_dvd (QuotientGroup.mk' ((StatedScalars ι F).subgroupOf H))
       (H := Ñ)

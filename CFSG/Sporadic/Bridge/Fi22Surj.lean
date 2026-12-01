@@ -34,7 +34,7 @@ private theorem presentation_eq : SporadicName.Fi22.presentation = Sporadic.fi22
   rfl
 
 theorem generatorCount_eq : Sporadic.fi22Presentation.generatorCount = 2 := by
-  simp [GroupPresentation.generatorCount]
+  simp
 
 theorem rep_alpha_inv : Rep 3510 orb.alpha a⁻¹ := by
   rw [a_inv]

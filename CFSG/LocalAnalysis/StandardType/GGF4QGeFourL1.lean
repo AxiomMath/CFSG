@@ -46,7 +46,7 @@ private theorem outSolvable_congr' {A B : Type} [Group A] [Group B] (e : A ≃* 
   refine ⟨n, ?_⟩
   let φ : MulAut A →* MulAut B := (MulAut.congr e).toMonoidHom
   have hφ : Function.Surjective φ := (MulAut.congr e).surjective
-  rw [← map_derivedSeries_eq hφ n]
+  refine (Subgroup.derivedSeries_le_map_derivedSeries (f := φ) hφ n).trans ?_
   rintro _ ⟨y, hy, rfl⟩
   obtain ⟨a, rfl⟩ := hn hy
   refine ⟨e a, ?_⟩

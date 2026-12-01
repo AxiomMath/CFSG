@@ -69,7 +69,7 @@ theorem IsWitnessedPConfiguration.isPrimeCyclicTIHyp_subgroupOf [Finite G]
     have hcen : (Subgroup.centralizer ({x} : Set ↥M))
         = (Subgroup.centralizer ({(x : G)} : Set G)).subgroupOf M := by
       ext y
-      simp [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf, Subtype.ext_iff]
+      simp [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf]
     rw [hKeq, hcen, Subgroup.subgroupOf, Subgroup.subgroupOf, ← Subgroup.comap_inf, hkey,
       Subgroup.subgroupOf]
   ·

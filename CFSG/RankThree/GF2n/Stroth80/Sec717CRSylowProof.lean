@@ -40,7 +40,8 @@ theorem card_eq_card_mul_card_inf_centralizer [Finite X] {N W : Subgroup X} {x :
   let f : ↥N → ↥W := fun m => ⟨(m : X) * x * (m : X)⁻¹ * x⁻¹, hW m m.2⟩
   have hf : ∀ a b : ↥N, f a = f b ↔ a⁻¹ * b ∈ C := by
     intro a b
-    rw [Subtype.ext_iff, mul_left_inj, key, mem_subgroupOf, mem_centralizer_singleton_iff]
+    rw [Subtype.ext_iff, mul_left_inj, key, mem_subgroupOf, mem_centralizer_singleton_iff,
+      commute_iff_eq]
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
   let F : ↥N ⧸ C → ↥W :=
     Quotient.lift f fun a b hab => (hf a b).mpr (QuotientGroup.leftRel_apply.mp hab)

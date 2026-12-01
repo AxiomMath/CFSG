@@ -19,8 +19,7 @@ open CFSG.Assembly.LowTwoRank (StatedSU)
 
 section Split
 
-variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) [Finite K]
-  [Fact (Nat.Prime 2)] [CharP K 2]
+variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) [Finite K] [CharP K 2]
 
 local notation "σ₀" => unitaryInvolution K 2 f
 
@@ -91,7 +90,7 @@ theorem su_odd_central_large_prime_extension_splitting_two {p : ℕ} (hp : p.Pri
 end Split
 
 theorem nonempty_hypSU_mulEquiv_SU {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
-    [Finite K] [Fact (Nat.Prime 2)] [CharP K 2] (r : ℕ) :
+    [Finite K] [CharP K 2] (r : ℕ) :
     Nonempty (hypSU h r 1 ≃* SU (unitaryInvolution K 2 f) (2 * r + 1)) := by
   have hF := card_eq_sq_of_unitaryFieldData h
   obtain ⟨R0, hR0⟩ := exists_isHypTransport h (r := r) (ε := 1)
@@ -107,7 +106,6 @@ theorem odd_dimensional_even_unitary_central_large_prime_extension_splitting {f 
       (∀ t : hypSU h r 1 →* E, (∀ x, π (t x) = x) → t = s) ∧
       ∃ e : π.ker × s.range ≃* E, ∀ a, e a = (a.1 : E) * a.2 := by
   have := h.finite
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have := h.charP
   obtain ⟨Φ⟩ := nonempty_hypSU_mulEquiv_SU h r
   have hker : (Φ.toMonoidHom.comp π).ker = π.ker := by

@@ -200,7 +200,7 @@ theorem eq_add_smul_of_commute_skN (hr : 1 ≤ r) (h2 : (2 : K) ≠ 0) {d a b : 
       (∀ i j : Fin r, i ≠ j → X j i = 0 ∧ X j j = X i i) → X = X i₀ i₀ • 1 := by
     intro X hX
     ext k l
-    rw [Matrix.smul_apply, one_apply, smul_eq_mul]
+    rw [Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
     by_cases hkl : k = l
     · subst hkl
       simp only [↓reduceIte, mul_one]

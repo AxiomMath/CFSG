@@ -237,7 +237,7 @@ theorem s16c167_transv_unique_omega {W : Type} [CommGroup W] [Finite W] (hW : �
       have hconj : zV * ψ (γs : GL _ K) * zV⁻¹ = ψ (γ' : GL _ K) := by
         apply LinearEquiv.ext
         intro v
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp, mul_apply_eq_comp]
         have hv : v = Multiplicative.toAdd (Φ (Φ.symm (Multiplicative.ofAdd v))) := by
           rw [MulEquiv.apply_symm_apply, toAdd_ofAdd]
         rw [hv]

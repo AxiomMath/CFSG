@@ -42,7 +42,7 @@ theorem nonempty_sup_zpowers_mulEquiv_perm_three [Finite G] {Q K : Subgroup G} {
     (hQK : ∀ x ∈ Q, ∀ k ∈ K, x * k = k * x) (hr2 : r * r = 1) (hr1 : r ≠ 1) (hrb : r * b ∈ K) :
     Nonempty (↥(Q ⊔ Subgroup.zpowers r) ≃* Equiv.Perm (Fin 3)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨q, hq⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top Q).1 (isCyclic_of_prime_card hQ3)
+  obtain ⟨q, hq⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq Q).1 (isCyclic_of_prime_card hQ3)
   have hq3 : orderOf q = 3 := by rw [← Nat.card_zpowers, hq, hQ3]
   have hqQ : q ∈ Q := hq ▸ Subgroup.mem_zpowers q
   have hinv : r * q * r⁻¹ = q⁻¹ := by

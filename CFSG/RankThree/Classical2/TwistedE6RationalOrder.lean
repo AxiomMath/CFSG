@@ -169,7 +169,6 @@ theorem twisted_E6_full_rational_fixed_group_order {ℓ f : ℕ} (hℓ : ℓ.Pri
   have : CharP Ω ℓ := charP_of_injective_algebraMap (algebraMap K Ω).injective ℓ
   have : Finite (Module.End K (RootModule TwistTag.E6.tag K)) := Module.finite_of_finite K
   have : Finite (ModGL TwistTag.E6.tag K) := inferInstance
-  have : Fintype (WeylGroup TwistTag.E6.tag) := Fintype.ofFinite _
   have hσsurj : Function.Surjective σ := Finite.surjective_of_injective σ.injective
   have hq1 : 1 ≤ ℓ ^ f := Nat.one_le_pow _ _ hℓ.pos
   obtain ⟨hmul, hle, hnormal, -, hder, -⟩ :=

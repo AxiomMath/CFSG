@@ -159,7 +159,7 @@ theorem ActsOnQtAs.normalizesSL (hc : Ctx M Q Z B)
   obtain ⟨g', hg'S, hg'⟩ := Subgroup.mem_map.mp h4
   refine ⟨g', CFSG.Open.StatedAPI.mem_statedSL_iff.mp hg'S, fun ξ => ?_⟩
   have h5 := congrArg (fun F : Cube K ≃ₗ[K] Cube K => F ξ) h3
-  simp only [LinearEquiv.mul_apply] at h5
+  simp only [mul_apply_eq_comp] at h5
   rw [hs, ← hg', rhoEquiv_apply, rhoEquiv_apply] at h5
   exact h5
 

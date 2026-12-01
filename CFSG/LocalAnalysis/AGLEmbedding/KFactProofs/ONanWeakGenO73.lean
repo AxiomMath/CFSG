@@ -77,7 +77,7 @@ theorem code_lt (v : Idx → ZMod 3) : code v < 2187 := by
   have := h (.inl 0); have := h (.inl 1); have := h (.inl 2)
   have := h (.inr (.inl 0)); have := h (.inr (.inl 1)); have := h (.inr (.inl 2))
   have := h (.inr (.inr ()))
-  unfold code
+  unfold CFSG.LieType.Multipliers.O73.code
   omega
 
 theorem code_dec_all : ∀ x : Fin 2187, code (dec x) = x := by decide +kernel

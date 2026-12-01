@@ -101,7 +101,7 @@ theorem map_diag_scalar (τ : K ≃+* K) (l : Kˣ) :
     ((SpecialLinearGroup.map τ.toRingHom (blkP 1 (GeneralLinearGroup.scalar (Fin 2) l)) :
         SL(3, K)) : Matrix (Fin 3) (Fin 3) K) =
       diagonal ![τ (l : K), τ (l : K), (τ (l : K) * τ (l : K))⁻¹] := by
-  simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, coe_blkP_scalar_gen]
+  simp only [SpecialLinearGroup.map_apply_coe, coe_blkP_scalar_gen]
   ext i j
   fin_cases i <;> fin_cases j <;> simp
 
@@ -133,7 +133,7 @@ theorem fix_graph (h2 : (2 : K) ≠ 0) {l : Kˣ} {k : ℕ} (hl : l ^ 2 ^ k = 1) 
       Matrix (Fin 3) (Fin 3) K) =
       diagonal ![τ ((l⁻¹ : Kˣ) : K), τ ((l⁻¹ : Kˣ) : K),
         (τ ((l⁻¹ : Kˣ) : K) * τ ((l⁻¹ : Kˣ) : K))⁻¹] := by
-    simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+    simp only [SpecialLinearGroup.map_apply_coe,
       SpecialLinearGroup.coe_transpose, coe_blkP_scalar_gen, diagonal_transpose]
     ext i j
     fin_cases i <;> fin_cases j <;> simp

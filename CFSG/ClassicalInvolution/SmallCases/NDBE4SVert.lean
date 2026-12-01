@@ -61,7 +61,7 @@ theorem comm_La_neg_one (fr : Frame Q) {w : (ι → F) ≃ₗ[F] (ι → F)}
   refine LinearEquiv.ext fun y => ?_
   obtain ⟨s, hs, t, ht, rfl⟩ := exists_decomp fr y
   have hwt : w t ∈ fr.perp := map_mem_perp_of_fix fr hwiso hwspan ht
-  simp only [LinearEquiv.mul_apply, map_add, La_neg_one_of_mem_span fr hs,
+  simp only [mul_apply_eq_comp, map_add, La_neg_one_of_mem_span fr hs,
     La_neg_one_of_mem_perp fr ht, map_neg, hwspan s hs, La_neg_one_of_mem_perp fr hwt]
 
 omit [Fintype ι] [DecidableEq ι] [Finite F] in
@@ -175,7 +175,7 @@ theorem vertex (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
     have hvx' : v * ψ x * ψ x = ψ x * (v * ψ x) := by rw [hvxx, ← mul_assoc, ← hvx, hvxx]
     have hcen := centralizes_of_inner hvg hx2 hvx'
     have hw'span : ∀ y ∈ fr.span, w' y = y := fun y hy => by
-      rw [hw', LinearEquiv.mul_apply, LinearEquiv.mul_apply, La_neg_one_of_mem_span fr hy, map_neg,
+      rw [hw', mul_apply_eq_comp, mul_apply_eq_comp, La_neg_one_of_mem_span fr hy, map_neg,
         hwspan y hy]
       simp
     have hw'2 : w' * w' = 1 := by
@@ -241,7 +241,7 @@ theorem vertex (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
       refine LinearEquiv.ext fun u => ?_
       have h2' : (θ y)⁻¹ (w u) = u := by
         have := hc u
-        rwa [one_smul, LinearEquiv.mul_apply] at this
+        rwa [one_smul, mul_apply_eq_comp] at this
       calc w u = (θ y) ((θ y)⁻¹ (w u)) := by rw [LinearEquiv.apply_inv_apply']
         _ = (θ y) u := by rw [h2']
     rw [hw]
@@ -251,11 +251,11 @@ theorem vertex (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
       refine LinearEquiv.ext fun u => ?_
       have h2' : (θ y)⁻¹ (w u) = -u := by
         have := hc u
-        rwa [neg_one_smul, LinearEquiv.mul_apply] at this
+        rwa [neg_one_smul, mul_apply_eq_comp] at this
       calc w u = (θ y) ((θ y)⁻¹ (w u)) := by rw [LinearEquiv.apply_inv_apply']
         _ = (θ y) (-u) := by rw [h2']
         _ = ((θ y * LinearEquiv.neg F : (ι → F) ≃ₗ[F] (ι → F))) u := by
-          rw [LinearEquiv.mul_apply]
+          rw [mul_apply_eq_comp]
           rfl
     have hn : LinearEquiv.neg F * LinearEquiv.neg F = (1 : (ι → F) ≃ₗ[F] (ι → F)) := by
       ext u

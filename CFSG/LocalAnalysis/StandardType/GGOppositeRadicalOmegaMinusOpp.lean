@@ -67,7 +67,7 @@ theorem minusRep_minusConj (hn : 4 ≤ n) {g : Vm n K ≃ₗ[K] Vm n K}
     (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup (quadMinus n K b c))
     (h : spinGroup (quadMinus n K b c)) (v : Vm n K) :
     minusRep n K b c (minusConj hirr hn hg h) v = g (minusRep n K b c h (g.symm v)) := by
-  rw [minusRep_apply, spinAction_minusConj, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [minusRep_apply, spinAction_minusConj, mul_apply_eq_comp, mul_apply_eq_comp,
     minusRep_apply]
   rfl
 
@@ -208,7 +208,7 @@ theorem minusU_comp_mpr_inf_minusP {M : ℕ} {ℓ : Fin (n - 1) ⊕ Fin (n - 1) 
     exact hw0
   rw [map_one]
   exact (Pi.basisFun K (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)).ext fun a => by
-    rw [Pi.basisFun_apply, hbasis, Module.End.one_apply]
+    rw [Pi.basisFun_apply, hbasis, one_apply_eq_self]
 
 end GGOppRadOmega
 

@@ -163,7 +163,7 @@ theorem step_of_lt {k : Type u} [Field k] (h2 : (2 : k) ≠ 0) {p : ℕ} (hp : p
         intro ε g hg w hw
         have hgz := Subgroup.mem_centralizer_singleton_iff.mp hg
         rw [Module.End.mem_eigenspace_iff] at hw ⊢
-        rw [← Module.End.mul_apply, ← Units.val_mul, ← hgz, Units.val_mul, Module.End.mul_apply, hw,
+        rw [← mul_apply_eq_comp, ← Units.val_mul, ← hgz, Units.val_mul, mul_apply_eq_comp, hw,
           map_smul]
       have hRC : R ≤ C := fun r hr =>
         Subgroup.mem_centralizer_singleton_iff.mpr (hcomm z hzc r hr)

@@ -26,8 +26,8 @@ theorem NormalTwoDatum.of_mulEquiv {S T : Type*} [Group S] [Group T] (e : S ≃*
   obtain ⟨Q, hQC, hQn, hQ2, hPQ⟩ := h
   have hC : ∀ x : S, x ∈ centralizer ({s} : Set S) ↔ e x ∈ centralizer ({e s} : Set T) := by
     intro x
-    rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      e.injective.eq_iff]
+    rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
+    exact (commute_map_iff (f := e) e.injective).symm
   refine ⟨Q.comap e.toMonoidHom, fun q hq => (hC q).mpr (hQC hq), fun c hc q hq => ?_,
     hQ2.comap_of_injective _ e.injective, fun P hP hP2 => ?_⟩
   · change e (c * q * c⁻¹) ∈ Q

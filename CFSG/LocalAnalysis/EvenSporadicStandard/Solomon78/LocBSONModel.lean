@@ -94,9 +94,10 @@ theorem on_K₀_eq {G : Type} [Group G] {L K : Subgroup G} {u : G} (hu : u ∈ L
     rintro _ ⟨k, hk, rfl⟩
     rw [onM_eq_centralizer_z]
     refine ⟨hΨL k, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← hΨu, ← map_mul, ← map_mul]
-    congr 1
-    exact Subtype.ext (hKu k (Subgroup.mem_subgroupOf.1 hk))
+    have hcomm : Commute k ⟨u, hu⟩ :=
+      Subtype.ext (hKu (k : G) (Subgroup.mem_subgroupOf.1 hk))
+    have := hcomm.map Ψ
+    rwa [hΨu] at this
   have hK₀perf : Group.IsPerfect K₀ := by
     have := hperf'
     exact Group.IsPerfect.map _

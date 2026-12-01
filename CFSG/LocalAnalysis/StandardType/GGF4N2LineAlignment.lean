@@ -201,14 +201,17 @@ theorem line_pair_eq_or_eq_swap_of_center_normalizes
     omega
   let : Fintype F4 := Fintype.ofFinite F4
   have hFcard : Nat.card F4 = 4 := by
-    rw [Nat.card_eq_fintype_card, TauCeti.card_galoisField_two_two]
-  obtain ⟨ω, hω⟩ := TauCeti.exists_sq_add_self_add_one_eq_zero_of_card_eq_four hFcard
+    simpa using GaloisField.card 2 2 (by norm_num)
+  have hFcard' : Fintype.card F4 = 4 := by
+    rw [← Nat.card_eq_fintype_card]
+    exact hFcard
+  obtain ⟨ω, hω⟩ := TauCeti.exists_sq_add_self_add_one_eq_zero_of_natCard_eq_four hFcard
   have hω0 : ω ≠ 0 := by rintro rfl; simp at hω
   have hω1 : ω ≠ 1 := by
     rintro rfl
     simp only [one_pow, CharTwo.add_self_eq_zero, zero_add, one_ne_zero] at hω
   have hω3 : ω ^ 3 = 1 := by
-    simpa [TauCeti.card_galoisField_two_two] using FiniteField.pow_card_sub_one_eq_one ω hω0
+    simpa [hFcard'] using FiniteField.pow_card_sub_one_eq_one ω hω0
   obtain ⟨z, hz, hzE, hzP, hzc⟩ :=
     exists_scalar_mem_stabSub hc2 ω hω0 (by rw [hE2dim]; exact hω3)
   have hzinvc : ∀ t ∈ stabSub (B ⊔ a') (A ⊔ a), Commute z⁻¹ t :=
@@ -282,7 +285,7 @@ private theorem commute_stabSub_of_isCompl {P E : Submodule F4 V6} (hc : IsCompl
   have hhP : ∀ v ∈ P, theta h v = v := hh.1
   have hgP : ∀ v ∈ P, theta g v ∈ P := hg.2.1
   have hhE : ∀ v ∈ E, theta h v ∈ E := hh.2.1
-  simp only [LinearEquiv.mul_apply, map_add, hhP w hw, hgE u hu,
+  simp only [mul_apply_eq_comp, map_add, hhP w hw, hgE u hu,
     hgE (theta h u) (hhE u hu), hhP (theta g w) (hgP w hw)]
 
 private theorem span_range_basis_submodule {ι : Type*} {S : Submodule F4 V6}

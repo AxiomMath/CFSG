@@ -22,13 +22,13 @@ private theorem signLE_commute_wExtend (ε : Fin 3 → ZMod 3)
     (g' : (K × K) ≃ₗ[K] (K × K)) : Commute (signLE K ε) (wExtend K g') := by
   refine (commute_iff_eq _ _).2 (LinearEquiv.ext fun x => ?_)
   refine Prod.ext (funext fun i => ?_) (Prod.ext ?_ ?_) <;>
-    simp [LinearEquiv.mul_apply, signLE_apply, wExtend_apply]
+    simp [signLE_apply, wExtend_apply]
 
 private theorem permLE_commute_wExtend (σ : Equiv.Perm (Fin 3))
     (g' : (K × K) ≃ₗ[K] (K × K)) : Commute (permLE K σ) (wExtend K g') := by
   refine (commute_iff_eq _ _).2 (LinearEquiv.ext fun x => ?_)
   refine Prod.ext (funext fun i => ?_) (Prod.ext ?_ ?_) <;>
-    simp [LinearEquiv.mul_apply, permLE_apply, wExtend_apply]
+    simp [permLE_apply, wExtend_apply]
 
 private theorem signLE_apply_wVec (ε : Fin 3 → ZMod 3) (q : K × K) :
     signLE K ε (wVec q) = wVec q := by
@@ -114,7 +114,7 @@ theorem exists_k7b_centralizer [Finite K] (h3 : (3 : K) ≠ 0)
       have hTinv : T⁻¹ (wVec q) = wVec q := by
         have h := congrArg (fun z => T⁻¹ z) (hTfix q)
         simpa using h.symm
-      rw [hu₀def, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hTfix q, hmfix q, hTinv]
+      rw [hu₀def, mul_apply_eq_comp, mul_apply_eq_comp, hTfix q, hmfix q, hTinv]
     have hcmw : Commute m (cmEquiv K (fun i => ε i * v (σ i))) := hmcm _ hε01
     have hT' : T * cmEquiv K v = cmEquiv K (fun i => ε i * v (σ i)) * T := by
       rw [← hTconj]

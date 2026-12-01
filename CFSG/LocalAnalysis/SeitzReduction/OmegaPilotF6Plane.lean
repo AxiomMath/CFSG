@@ -21,10 +21,10 @@ theorem exists_eigen_of_pow_card_eq [Nontrivial M] (T : Module.End K M)
     rw [map_sub, map_pow, aeval_X, hT, sub_self]
   have hdvd : minpoly K T ∣ (X ^ Fintype.card K - X : K[X]) := minpoly.dvd K T h0
   have hne : (X ^ Fintype.card K - X : K[X]) ≠ 0 :=
-    FiniteField.X_pow_card_sub_X_ne_zero K Fintype.one_lt_card
+    Polynomial.X_pow_sub_X_ne_zero Fintype.one_lt_card
   have hsplit : Splits (X ^ Fintype.card K - X : K[X]) := by
     rw [splits_iff_card_roots, FiniteField.roots_X_pow_card_sub_X,
-      FiniteField.X_pow_card_sub_X_natDegree_eq K Fintype.one_lt_card]
+      Polynomial.natDegree_X_pow_sub_X Fintype.one_lt_card]
     rfl
   have hms : Splits (minpoly K T) := hsplit.of_dvd hne hdvd
   have hdeg : (minpoly K T).degree ≠ 0 :=
@@ -64,7 +64,7 @@ theorem pow_apply_of_mem_fixSub {y : V ≃ₗ[K] V} {w : V} (hw : y w = w) (s : 
     (y ^ s) w = w := by
   induction s with
   | zero => rfl
-  | succ s ih => rw [pow_succ, LinearEquiv.mul_apply, hw, ih]
+  | succ s ih => rw [pow_succ, mul_apply_eq_comp, hw, ih]
 
 theorem sum_range_succ_shift {M : Type*} [AddCommGroup M] (f : ℕ → M) {m : ℕ} (hm : f m = f 0) :
     ∑ s ∈ Finset.range m, f (s + 1) = ∑ s ∈ Finset.range m, f s := by
@@ -81,7 +81,7 @@ theorem avgOp_apply_apply (hm : y ^ m = 1) (x : V) : avgOp y m (y x) = avgOp y m
     simp only [hm, pow_zero])
   rw [← h]
   refine Finset.sum_congr rfl fun s _ => ?_
-  rw [pow_succ, LinearEquiv.mul_apply]
+  rw [pow_succ, mul_apply_eq_comp]
 
 theorem apply_avgOp (hm : y ^ m = 1) (x : V) : y (avgOp y m x) = avgOp y m x := by
   rw [avgOp_apply, map_sum]
@@ -89,7 +89,7 @@ theorem apply_avgOp (hm : y ^ m = 1) (x : V) : y (avgOp y m x) = avgOp y m x := 
     simp only [hm, pow_zero])
   rw [← h]
   refine Finset.sum_congr rfl fun s _ => ?_
-  rw [pow_succ', LinearEquiv.mul_apply]
+  rw [pow_succ', mul_apply_eq_comp]
 
 theorem natCast_eq_one_of_odd [CharP K 2] {m : ℕ} (hm : Odd m) : (m : K) = 1 := by
   obtain ⟨k, rfl⟩ := hm
@@ -133,10 +133,10 @@ theorem zpow_apply_of_apply_eq_smul {y : V ≃ₗ[K] V} {w : V} {a : Kˣ} (h : y
   refine Int.induction_on k ?_ ?_ ?_
   · simp
   · intro i ih
-    rw [zpow_add_one, LinearEquiv.mul_apply, h, map_smul, ih, smul_smul, zpow_add_one,
+    rw [zpow_add_one, mul_apply_eq_comp, h, map_smul, ih, smul_smul, zpow_add_one,
       Units.val_mul, mul_comm]
   · intro i ih
-    rw [zpow_sub_one, LinearEquiv.mul_apply, hinv, map_smul, ih, smul_smul, zpow_sub_one,
+    rw [zpow_sub_one, mul_apply_eq_comp, hinv, map_smul, ih, smul_smul, zpow_sub_one,
       Units.val_mul, mul_comm]
 
 theorem mul_self_ne_one_of_ne_one [CharP K 2] {μ : K} (hμ : μ ≠ 1) : μ * μ ≠ 1 := by
@@ -209,7 +209,7 @@ theorem exists_hypPair_of_codim_fix_le_two (hQ : (polarBilin Q).Nondegenerate)
     | zero => intro x; rfl
     | succ k ih =>
       intro x
-      rw [pow_succ', Module.End.mul_apply, pow_succ', LinearEquiv.mul_apply, ← ih]
+      rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_apply_eq_comp, ← ih]
       rfl
   have hTq : T ^ Fintype.card K = T := by
     refine LinearMap.ext fun x => Subtype.ext ?_

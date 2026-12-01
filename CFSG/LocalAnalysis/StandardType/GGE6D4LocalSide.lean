@@ -151,7 +151,7 @@ theorem sideDatum_of_d4
       · intro ha
         exact ⟨f'.symm ⟨a, ha⟩, by simp [F]⟩
     rw [← hFr, MonoidHom.range_eq_map,
-      ← (CoxeterMatrix.E₆.reindex e).toCoxeterSystem.subgroup_closure_range_simple,
+      ← (CoxeterMatrix.E₆.reindex e).toCoxeterSystem.subgroupClosure_range_simple,
       MonoidHom.map_closure]
     congr 1
     ext a

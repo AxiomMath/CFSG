@@ -17,7 +17,7 @@ private theorem ggQ2s08t2a_comm_formula {R V : Type} [CommRing R] [AddCommGroup 
     rw [map_sub, map_smul, LinearEquiv.apply_symm_apply, hTx]
   have h3 : S (v - f (T.symm v) • x) =
       (v - f (T.symm v) • x) - f (v - f (T.symm v) • x) • x := hS _
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply, h1, h2, h3,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp, h1, h2, h3,
     map_sub, map_smul, hfx]
   module
 

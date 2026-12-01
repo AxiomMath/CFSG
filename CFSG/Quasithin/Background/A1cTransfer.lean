@@ -214,7 +214,7 @@ theorem generalized_thompson_transfer_one [Finite G] {p : ℕ} [Fact p.Prime] {H
     simpa using this)
   intro hgc
   have h1 : MonoidHom.transfer ϕ g = 1 := by
-    have := Abelianization.commutator_subset_ker (MonoidHom.transfer ϕ) hgc
+    have := Group.Abelianization.commutator_le_ker (MonoidHom.transfer ϕ) hgc
     simpa using this
   rw [hV] at h1
   obtain ⟨n, hn⟩ := hgp

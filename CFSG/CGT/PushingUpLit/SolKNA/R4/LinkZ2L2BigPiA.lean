@@ -45,7 +45,7 @@ private theorem mk_eq_of_mul_inv_mem_oddCoreOf {Λ : Subgroup G} {a b : G} (ha :
   obtain ⟨hΛ, hO⟩ := mem_oddCoreOf_iff.mp h
   have h1 : ((⟨b, hb⟩ : ↥Λ)⁻¹ * (⟨a * b⁻¹, hΛ⟩ : ↥Λ)⁻¹ *
       ((⟨b, hb⟩ : ↥Λ)⁻¹)⁻¹) ∈ classicalInvolutionOddCore ↥Λ :=
-    Subgroup.Normal.conj_mem inferInstance (⟨a * b⁻¹, hΛ⟩ : ↥Λ)⁻¹
+    Subgroup.Normal.conj_mem (H := classicalInvolutionOddCore ↥Λ) (⟨a * b⁻¹, hΛ⟩ : ↥Λ)⁻¹
       (Subgroup.inv_mem _ hO) (⟨b, hb⟩ : ↥Λ)⁻¹
   convert h1 using 1
   ext

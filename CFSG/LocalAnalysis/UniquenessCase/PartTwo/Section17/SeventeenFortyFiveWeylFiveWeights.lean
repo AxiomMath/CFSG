@@ -68,7 +68,7 @@ private lemma weight_apply_mul {Ω V E : Type*} [Field Ω] [AddCommGroup V] [Mod
   have hy := (mem_weightSpace f χ v).mp hv y
   have h := (mem_weightSpace f χ v).mp hv (x * y)
   have h2 : f (x * y) v = (χ x * χ y) • v := by
-    rw [map_mul, Module.End.mul_apply, hy, map_smul, hx, smul_smul, mul_comm]
+    rw [map_mul, mul_apply_eq_comp, hy, map_smul, hx, smul_smul, mul_comm]
   have h3 : (χ (x * y) - χ x * χ y) • v = 0 := by rw [sub_smul, ← h, ← h2, sub_self]
   rcases smul_eq_zero.mp h3 with h4 | h4
   · exact sub_eq_zero.mp h4

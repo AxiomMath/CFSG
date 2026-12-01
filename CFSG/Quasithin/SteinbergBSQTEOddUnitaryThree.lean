@@ -206,7 +206,7 @@ theorem eigenScalar_mem_normOne (h2 : (2 : K) ≠ 0) (hW : Module.finrank K W = 
   obtain ⟨hm, hp⟩ := finrank_eigenspaces_eq_one h2 hW ha2 ha1 han
   have hinv : Function.Involutive (a : Module.End K W) := fun v => by
     have h' := congrArg (fun e : W ≃ₗ[K] W => e v) ha2
-    simpa only [LinearEquiv.mul_apply, LinearEquiv.coe_one, id_eq, LinearEquiv.coe_coe] using h'
+    simpa only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq, LinearEquiv.coe_coe] using h'
   have hcompl := involution_spaces_isCompl h2 (a : Module.End K W) hinv
   have horth : ∀ x ∈ minusSpace (a : Module.End K W), ∀ y ∈ plusSpace (a : Module.End K W),
       B x y = 0 := fun x hx y hy => involution_eigenspaces_orthogonal B h2 a haB x y hx hy
@@ -287,12 +287,12 @@ theorem unitary_two_twoLocal (hp : p ≠ 2) (hW : Module.finrank K W = 2)
     · apply Subtype.ext
       rw [Subgroup.coe_pow, hcval]
       exact LinearEquiv.ext fun v => by
-        simp only [sq, LinearEquiv.mul_apply, LinearEquiv.neg_apply, neg_neg, Subgroup.coe_one,
-          LinearEquiv.coe_one, id_eq]
+        simp only [sq, mul_apply_eq_comp, LinearEquiv.neg_apply, neg_neg, Subgroup.coe_one,
+          FunLike.coe_one_eq_id, id_eq]
     · intro h1
       obtain ⟨v, hv⟩ := exists_ne (0 : W)
       have h' := congrArg (fun e : isometryGroup B => e.val v) h1
-      simp only [hcval, LinearEquiv.neg_apply, Subgroup.coe_one, LinearEquiv.coe_one,
+      simp only [hcval, LinearEquiv.neg_apply, Subgroup.coe_one, FunLike.coe_one_eq_id,
         id_eq] at h'
       apply hv
       have h2v : (2 : K) • v = 0 := by rw [two_smul]; nth_rewrite 1 [← h']; exact neg_add_cancel v

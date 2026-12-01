@@ -103,7 +103,7 @@ theorem normal_map_centralizer (hφ : Function.Surjective φ) (hk : φ.ker ≤ c
     intro q hq
     obtain ⟨c, hc, rfl⟩ := mem_map.mp hq
     rw [mem_centralizer_singleton_iff] at hc ⊢
-    rw [← map_mul, ← map_mul, hc]
+    exact hc.map φ
   refine ⟨hle, (normal_subgroupOf_iff_le_normalizer hle).mpr fun b hb => ?_⟩
   obtain ⟨c, rfl⟩ := hφ b
   have hcN : c ∈ normalizer (centralizer ({u} : Set Y)) := by

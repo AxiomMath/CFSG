@@ -39,8 +39,8 @@ theorem card_centralizer_of_proj_eq_tbar {v : J} (hv : proj e v = tbar) :
   set N := (centralizer ({tbar} : Set (alternatingGroup (Fin 9)))).comap (proj e)
   have hN : Nat.card N = 384 := by rw [hJ.card_comap_proj e, card_centralizer_tbar]
   have hCN : centralizer ({v} : Set J) ≤ N := fun g hg => by
-    rw [mem_comap, mem_centralizer_singleton_iff, ← hv, ← map_mul,
-      mem_centralizer_singleton_iff.mp hg, map_mul]
+    rw [mem_comap, mem_centralizer_singleton_iff]
+    simpa [hv] using (mem_centralizer_singleton_iff.mp hg).map (proj e)
   obtain ⟨u, hu⟩ := proj_surjective e ybar
   have huN : u ∈ N := by
     rw [mem_comap, hu, mem_centralizer_singleton_iff]

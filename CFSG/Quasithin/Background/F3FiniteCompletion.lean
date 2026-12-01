@@ -223,7 +223,7 @@ private theorem finite_orbits {Y : Type w} [Group Y] [Finite Y] {c₀ : α.Compl
       exact QuotientGroup.eq.mp hq
     let n : ↥(thetaSub c₀).ker := ⟨t⁻¹ * g, hout⟩
     let fker : ↥(thetaSub c₀).ker := ⟨t * (n : ↥(Gsub α))⁻¹ * t⁻¹,
-      Subgroup.Normal.conj_mem (H := (thetaSub c₀).ker) inferInstance (n : ↥(Gsub α))⁻¹
+      Subgroup.Normal.conj_mem (H := (thetaSub c₀).ker) (n : ↥(Gsub α))⁻¹
         ((thetaSub c₀).ker.inv_mem n.2) t⟩
     refine Quotient.sound ⟨fker, ?_⟩
     rw [hg]
@@ -250,7 +250,7 @@ private theorem finite_orbits {Y : Type w} [Group Y] [Finite Y] {c₀ : α.Compl
       exact QuotientGroup.eq.mp hq
     let n : ↥(thetaSub c₀).ker := ⟨t⁻¹ * g, hout⟩
     let fker : ↥(thetaSub c₀).ker := ⟨t * (n : ↥(Gsub α))⁻¹ * t⁻¹,
-      Subgroup.Normal.conj_mem (H := (thetaSub c₀).ker) inferInstance (n : ↥(Gsub α))⁻¹
+      Subgroup.Normal.conj_mem (H := (thetaSub c₀).ker) (n : ↥(Gsub α))⁻¹
         ((thetaSub c₀).ker.inv_mem n.2) t⟩
     refine Quotient.sound ⟨fker, ?_⟩
     rw [hg]
@@ -647,9 +647,9 @@ private theorem fibre_inl {N : Subgroup ↥(Gsub α)} [N.Normal]
   let f : ↥(Gsub α) := g * p * n * p⁻¹ * g⁻¹
   have hfN : f ∈ N := by
     have h1 : p * n * p⁻¹ ∈ N :=
-      Subgroup.Normal.conj_mem (H := N) inferInstance n hnN p
+      Subgroup.Normal.conj_mem (H := N) n hnN p
     have h2 : g * (p * n * p⁻¹) * g⁻¹ ∈ N :=
-      Subgroup.Normal.conj_mem (H := N) inferInstance (p * n * p⁻¹) h1 g
+      Subgroup.Normal.conj_mem (H := N) (p * n * p⁻¹) h1 g
     simpa [f, mul_assoc] using h2
   have hg'' : g' = g * p * n := by
     show g' = g * p * (p⁻¹ * g⁻¹ * g')
@@ -736,9 +736,9 @@ private theorem fibre_inr {N : Subgroup ↥(Gsub α)} [N.Normal]
   let f : ↥(Gsub α) := g * p * n * p⁻¹ * g⁻¹
   have hfN : f ∈ N := by
     have h1 : p * n * p⁻¹ ∈ N :=
-      Subgroup.Normal.conj_mem (H := N) inferInstance n hnN p
+      Subgroup.Normal.conj_mem (H := N) n hnN p
     have h2 : g * (p * n * p⁻¹) * g⁻¹ ∈ N :=
-      Subgroup.Normal.conj_mem (H := N) inferInstance (p * n * p⁻¹) h1 g
+      Subgroup.Normal.conj_mem (H := N) (p * n * p⁻¹) h1 g
     simpa [f, mul_assoc] using h2
   have hg'' : g' = g * p * n := by
     show g' = g * p * (p⁻¹ * g⁻¹ * g')
@@ -906,7 +906,7 @@ private theorem quotientCompletion_no_short_cycle {Y : Type w} [Group Y]
       (G₂ := α.Ghat2) (γ := q 0) hvt
     let r : ↥(Gsub α) := g⁻¹ * f * g
     have hrN : r ∈ N := by
-      have h := Subgroup.Normal.conj_mem (H := N) inferInstance f hfN g⁻¹
+      have h := Subgroup.Normal.conj_mem (H := N) f hfN g⁻¹
       simpa [r, mul_assoc] using h
     have hrne : r ≠ 1 := by
       intro hr1
@@ -933,7 +933,7 @@ private theorem quotientCompletion_no_short_cycle {Y : Type w} [Group Y]
       (G₂ := α.Ghat2) (γ := q 0) hvt
     let r : ↥(Gsub α) := g⁻¹ * f * g
     have hrN : r ∈ N := by
-      have h := Subgroup.Normal.conj_mem (H := N) inferInstance f hfN g⁻¹
+      have h := Subgroup.Normal.conj_mem (H := N) f hfN g⁻¹
       simpa [r, mul_assoc] using h
     have hrne : r ≠ 1 := by
       intro hr1

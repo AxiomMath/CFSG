@@ -208,10 +208,12 @@ theorem exists_F9_gen (hCs : Subgroup.centralizer ({s1} : Set G) =
     · rintro _ ⟨g, hg, rfl⟩
       obtain ⟨hg1, hg2⟩ := Subgroup.mem_inf.1 hg
       refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
-      · rw [Subgroup.mem_centralizer_singleton_iff, ← hιs, ← map_mul, ← map_mul,
-          Subgroup.mem_centralizer_singleton_iff.1 hg1]
-      · rw [Subgroup.mem_centralizer_singleton_iff, hy, ← map_mul, ← map_mul,
-          Subgroup.mem_centralizer_singleton_iff.1 hg2]
+      · rw [← hιs]
+        exact Subgroup.mem_centralizer_singleton_iff.2
+          ((Subgroup.mem_centralizer_singleton_iff.1 hg1).map ι)
+      · rw [hy]
+        exact Subgroup.mem_centralizer_singleton_iff.2
+          ((Subgroup.mem_centralizer_singleton_iff.1 hg2).map ι)
     · intro g hg
       obtain ⟨hg1, hg2⟩ := Subgroup.mem_inf.1 hg
       rw [hCs] at hg1

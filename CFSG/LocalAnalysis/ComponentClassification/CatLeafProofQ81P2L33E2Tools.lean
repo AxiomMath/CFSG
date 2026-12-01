@@ -74,14 +74,12 @@ noncomputable def centralizerEquiv {Y P : Type*} [Group Y] [Group P] (e : Y ≃*
     · rintro ⟨y, hy, rfl⟩
       rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hy
       rw [mem_centralizer_singleton_iff]
-      have h1 := congrArg e hy
-      simpa using h1
+      simpa using hy.map e
     · intro hx
       refine ⟨e.symm x, ?_, by simp⟩
       rw [mem_centralizer_singleton_iff] at hx
       rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-      apply e.injective
-      simpa using hx))
+      simpa using hx.map e.symm))
 
 theorem pPrimeCore_eq_bot_of_equiv {A B : Type*} [Group A] [Group B] (E : A ≃* B)
     (h : pPrimeCore 2 B = ⊥) : pPrimeCore 2 A = ⊥ := by

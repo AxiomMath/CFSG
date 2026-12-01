@@ -41,7 +41,7 @@ theorem ordThreePlus_ne_one (hn : 3 ≤ n) {i j : Fin n} (hij : i ≠ j) (s t : 
   intro h
   have h1 : spinAction (quadPlus n K) (ordThreePlus hn hij s t) ((plusFrame n K hn).vec i (!s)) =
       (plusFrame n K hn).vec i (!s) - (plusFrame n K hn).vec j (!t) := by
-    rw [ordThreePlus_eq, map_mul, LinearEquiv.mul_apply,
+    rw [ordThreePlus_eq, map_mul, mul_apply_eq_comp,
       (plusFrame n K hn).spinAction_longRoot_vec_left hij (!s) t (-1),
       (plusFrame n K hn).spinAction_longRoot_vec_not_left hij s (!t) 1, one_smul]
   rw [h, map_one] at h1

@@ -16,18 +16,18 @@ variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]
 
 private theorem mem_ker_sub_one {f : Module.End K V} {v : V} :
     v ∈ LinearMap.ker (f - 1) ↔ f v = v := by
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
 
 private theorem finrank_ker_restrict [FiniteDimensional K V] {f : V →ₗ[K] V} {W : Submodule K V}
     (hf : ∀ x ∈ W, f x ∈ W) :
     Module.finrank K ↥(LinearMap.ker ((f.restrict hf) - 1)) =
       Module.finrank K ↥(W ⊓ LinearMap.ker (f - 1)) := by
   have hf' : ∀ x ∈ W, (f - 1) x ∈ W := fun x hx => by
-    rw [LinearMap.sub_apply, Module.End.one_apply]
+    rw [LinearMap.sub_apply, one_apply_eq_self]
     exact Submodule.sub_mem W (hf x hx) hx
   have hsub : (f.restrict hf) - 1 = (f - 1).restrict hf' := by
     ext x
-    simp only [LinearMap.sub_apply, _root_.LinearMap.coe_restrict_apply, Module.End.one_apply,
+    simp only [LinearMap.sub_apply, _root_.LinearMap.coe_restrict_apply, one_apply_eq_self,
       Submodule.coe_sub]
   rw [hsub, LinearMap.ker_restrict (hf := hf')]
   rw [← Submodule.map_comap_subtype (p := W) (p' := LinearMap.ker (f - 1))]
@@ -69,7 +69,7 @@ private theorem fixSpace_closure_pair {ρ : Representation K Γ V} {d s : Γ} (h
         mul_mem' := by
           intro x y hx hy
           simp only [Set.mem_ofPred_eq] at hx hy ⊢
-          rw [map_mul, Module.End.mul_apply, hy, hx]
+          rw [map_mul, mul_apply_eq_comp, hy, hx]
         one_mem' := by simp
         inv_mem' := by
           intro x hx
@@ -104,7 +104,7 @@ private theorem fixSpace_closure_triple {ρ : Representation K Γ V} {d s t : Γ
         mul_mem' := by
           intro x y hx hy
           simp only [Set.mem_ofPred_eq] at hx hy ⊢
-          rw [map_mul, Module.End.mul_apply, hy, hx]
+          rw [map_mul, mul_apply_eq_comp, hy, hx]
         one_mem' := by simp
         inv_mem' := by
           intro x hx
@@ -131,7 +131,7 @@ private theorem fixSpace_map_conj_le {ρ : Representation K Γ V} {T₁ T₂ : S
   rw [← hn, Subgroup.mem_map] at ht
   obtain ⟨u, hu, rfl⟩ := ht
   have hconj : (MulAut.conj n).toMonoidHom u = n * u * n⁻¹ := MulAut.conj_apply n u
-  simp only [hconj, map_mul, Module.End.mul_apply, Representation.inv_self_apply, hv' u hu]
+  simp only [hconj, map_mul, mul_apply_eq_comp, Representation.inv_self_apply, hv' u hu]
 
 private theorem finrank_fixSpace_le {ρ : Representation K Γ V} [FiniteDimensional K V]
     {T₁ T₂ : Subgroup Γ} {n : Γ} (hn : T₁.map (MulAut.conj n).toMonoidHom = T₂) :
@@ -575,9 +575,9 @@ theorem eight_le_finrank (h3 : (3 : K) ≠ 0) [FiniteDimensional K V] (ρ : Repr
     intro x hx
     rw [mem_ker_sub_one] at hx ⊢
     have h1 : a * b = b * a := hcomm.eq
-    calc a (b x) = (a * b) x := (Module.End.mul_apply a b x).symm
+    calc a (b x) = (a * b) x := (mul_apply_eq_comp a b x).symm
       _ = (b * a) x := by rw [h1]
-      _ = b (a x) := Module.End.mul_apply b a x
+      _ = b (a x) := mul_apply_eq_comp b a x
       _ = b x := by rw [hx]
   have hnV : ∀ x ∈ LinearMap.ker (a - 1), ρ n x ∈ LinearMap.ker (a - 1) := by
     intro x hx
@@ -587,18 +587,18 @@ theorem eight_le_finrank (h3 : (3 : K) ≠ 0) [FiniteDimensional K V] (ρ : Repr
       simpa [mul_assoc, hninv_mul] using h
     have h2 : ρ n (a x) = ρ ((σ₁⁻¹ : S) : Γ) (ρ n x) := by
       have h := congrArg (fun f : Module.End K V => f x) h1
-      simpa [Module.End.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     rw [hx] at h2
     calc a (ρ n x) = a (ρ ((σ₁⁻¹ : S) : Γ) (ρ n x)) := congrArg a h2
-      _ = (a * ρ ((σ₁⁻¹ : S) : Γ)) (ρ n x) := (Module.End.mul_apply a _ _).symm
-      _ = ρ n x := by rw [ha_mul, Module.End.one_apply]
+      _ = (a * ρ ((σ₁⁻¹ : S) : Γ)) (ρ n x) := (mul_apply_eq_comp a _ _).symm
+      _ = ρ n x := by rw [ha_mul, one_apply_eq_self]
   set g : (LinearMap.ker (a - 1)) →ₗ[K] (LinearMap.ker (a - 1)) := b.restrict hbV with hgdef
   set hn : (LinearMap.ker (a - 1)) →ₗ[K] (LinearMap.ker (a - 1)) :=
     (ρ n).restrict hnV with hhdef
   have hb3fun : ∀ v : V, b (b (b v)) = v := by
     intro v
     have h := congrArg (fun f : Module.End K V => f v) hb3
-    simpa [pow_succ, pow_two, Module.End.mul_apply] using h
+    simpa [pow_succ, pow_two, mul_apply_eq_comp] using h
   have hgg : g * g * g = 1 := by
     rw [hgdef]
     apply LinearMap.ext
@@ -617,8 +617,8 @@ theorem eight_le_finrank (h3 : (3 : K) ≠ 0) [FiniteDimensional K V] (ρ : Repr
       simpa [mul_assoc, hninv_mul] using h
     have h2 : ρ n (b (x : V)) = ρ ((σ₂⁻¹ : S) : Γ) (ρ n (x : V)) := by
       have h := congrArg (fun f : Module.End K V => f (x : V)) h1
-      simpa [Module.End.mul_apply] using h
-    rw [h2, ← hb3', Module.End.mul_apply]
+      simpa [mul_apply_eq_comp] using h
+    rw [h2, ← hb3', mul_apply_eq_comp]
   have hhu : IsUnit hn := by
     rw [LinearMap.isUnit_iff_ker_eq_bot]
     rw [Submodule.eq_bot_iff]

@@ -30,7 +30,7 @@ theorem add_eq_one_of_pow_three_sl2189 {F : Type} [Field F] [CharP F 2] {x : SL�
   have e01 := congrFun (congrFun h3 0) 1
   have e10 := congrFun (congrFun h3 1) 0
   have e11 := congrFun (congrFun h3 1) 1
-  simp only [mul_apply, Fin.sum_univ_two, Fin.isValue, one_apply_eq, ne_eq, zero_ne_one,
+  simp only [Matrix.mul_apply, Fin.sum_univ_two, Fin.isValue, one_apply_eq, ne_eq, zero_ne_one,
     one_ne_zero, not_false_eq_true, one_apply_ne] at e00 e01 e10 e11
   by_contra hne
   have hs : x 0 0 + x 1 1 + 1 ≠ 0 := fun hs => hne (by linear_combination hs - h2)
@@ -70,18 +70,18 @@ theorem exists_involution_inv_sl2_189 {F : Type} [Field F] [CharP F 2] {x : SL�
     · refine exists_mul_self_of_matrix189 !![0, 1; 1, 0]
         (by rw [det_fin_two_of]; linear_combination -h2) ?_ ?_
       · ext i j
-        fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two]
+        fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
       · ext i j
         fin_cases i <;> fin_cases j <;>
-          simp [mul_apply, vecMul, dotProduct, Fin.sum_univ_two, adjugate_fin_two, hb, hc]
+          simp [Matrix.mul_apply, vecMul, dotProduct, Fin.sum_univ_two, adjugate_fin_two, hb, hc]
     · obtain ⟨t, ht⟩ : ∃ t : F, x 1 0 * t = 1 := ⟨(x 1 0)⁻¹, mul_inv_cancel₀ hc⟩
       refine exists_mul_self_of_matrix189 !![1, t; 0, 1] (by simp [det_fin_two_of]) ?_ ?_
       · ext i j
-        fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two]
+        fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
         linear_combination t * h2
       · ext i j
         fin_cases i <;> fin_cases j <;>
-          simp [mul_apply, vecMul, dotProduct, Fin.sum_univ_two, adjugate_fin_two]
+          simp [Matrix.mul_apply, vecMul, dotProduct, Fin.sum_univ_two, adjugate_fin_two]
         · linear_combination ht + htr + (1 - x 1 1) * h2
         · linear_combination t * ht + t * htr + (t + x 0 1) * h2
         · linear_combination x 1 0 * h2
@@ -89,11 +89,11 @@ theorem exists_involution_inv_sl2_189 {F : Type} [Field F] [CharP F 2] {x : SL�
   · obtain ⟨t, ht⟩ : ∃ t : F, x 0 1 * t = 1 := ⟨(x 0 1)⁻¹, mul_inv_cancel₀ hb⟩
     refine exists_mul_self_of_matrix189 !![1, 0; t, 1] (by simp [det_fin_two_of]) ?_ ?_
     · ext i j
-      fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two]
+      fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
       linear_combination t * h2
     · ext i j
       fin_cases i <;> fin_cases j <;>
-        simp [mul_apply, vecMul, dotProduct, Fin.sum_univ_two, adjugate_fin_two]
+        simp [Matrix.mul_apply, vecMul, dotProduct, Fin.sum_univ_two, adjugate_fin_two]
       · linear_combination ht + htr + (1 - x 1 1) * h2
       · linear_combination x 0 1 * h2
       · linear_combination t * ht + t * htr + (t + x 1 0) * h2
@@ -123,7 +123,7 @@ theorem exists_orderOf_five_commute_sl2189 {F : Type} [Field F] [CharP F 2] {ω 
   have h12 : E₁ * E₂ = 0 := by
     rw [hE₁, hE₂]
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two]
+    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
     · linear_combination x 0 0 * hω + hω3 + x 0 0 * htr - hdet
     · linear_combination x 0 1 * hω + x 0 1 * htr
     · linear_combination x 1 0 * hω + x 1 0 * htr
@@ -131,7 +131,7 @@ theorem exists_orderOf_five_commute_sl2189 {F : Type} [Field F] [CharP F 2] {ω 
   have h21 : E₂ * E₁ = 0 := by
     rw [hE₁, hE₂]
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two]
+    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
     · linear_combination x 0 0 * hω + hω3 + x 0 0 * htr - hdet
     · linear_combination x 0 1 * hω + x 0 1 * htr
     · linear_combination x 1 0 * hω + x 1 0 * htr

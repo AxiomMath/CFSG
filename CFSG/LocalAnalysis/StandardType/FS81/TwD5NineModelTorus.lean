@@ -43,7 +43,7 @@ private theorem frameRot_Q_eq_one {A : Subgroup (V5 ≃ₗ[ZMod 2] V5)}
   have hx2u : x (x u) = u + x u := by
     have hx3u : x (x (x u)) = u := by
       have h := congrArg (fun g => g u) hx3
-      simpa [pow_succ, LinearEquiv.mul_apply] using h
+      simpa [pow_succ, mul_apply_eq_comp] using h
     have hmem : x (x u) + x u + u ∈ F.U i :=
       (F.U i).add_mem ((F.U i).add_mem (hxmaps _ (hxmaps u hu)) (hxmaps u hu)) hu
     have hfix : x (x (x u) + x u + u) = x (x u) + x u + u := by
@@ -116,7 +116,7 @@ private lemma maps_perp_of_commute {W : Submodule (ZMod 2) V5} {h x : V5 ≃ₗ[
   have hvx : x v = v := (hxfix v).mpr hv
   have h1 : h (x v) = x (h v) := by
     have := congrArg (fun g => g v) hrel
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   rw [hvx] at h1
   exact (hxfix (h v)).mp h1.symm
 
@@ -127,7 +127,7 @@ private lemma maps_perp_of_inv {W : Submodule (ZMod 2) V5} {h x : V5 ≃ₗ[ZMod
   have hvx : x v = v := (hxfix v).mpr hv
   have h1 : h (x v) = x⁻¹ (h v) := by
     have := congrArg (fun g => g v) hrel
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   rw [hvx] at h1
   have h2 : x (h v) = h v := by
     have := congrArg (fun w => x w) h1
@@ -157,7 +157,7 @@ private lemma frameRot_sq_apply_of_mem {A : Subgroup (V5 ≃ₗ[ZMod 2] V5)}
       (by rw [toAdd_ofAdd, Pi.single_eq_same]; exact one_ne_zero) v hv h
   have hx3w : x (x (x w)) = w := by
     have h := congrArg (fun g => g w) hx3
-    simpa [pow_succ, LinearEquiv.mul_apply] using h
+    simpa [pow_succ, mul_apply_eq_comp] using h
   have hmem : x (x w) + x w + w ∈ F.U k :=
     (F.U k).add_mem ((F.U k).add_mem (hxmaps _ (hxmaps w hw)) (hxmaps w hw)) hw
   have hfix : x (x (x w) + x w + w) = x (x w) + x w + w := by
@@ -230,7 +230,7 @@ private lemma eq_one_on_piece_of_commute {A : Subgroup (V5 ≃ₗ[ZMod 2] V5)}
     exact h1
   have hw_fix : h w = w := by
     dsimp only [w]
-    rw [map_add, ← LinearEquiv.mul_apply, hh2]
+    rw [map_add, ← mul_apply_eq_comp, hh2]
     change v + h v = h v + v
     rw [add_comm]
   have hxw_ne : frameRot F k w ≠ w := by
@@ -239,7 +239,7 @@ private lemma eq_one_on_piece_of_commute {A : Subgroup (V5 ≃ₗ[ZMod 2] V5)}
       (by rw [toAdd_ofAdd, Pi.single_eq_same]; exact one_ne_zero) w hw_mem hxw)
   have hxw_fix : h (frameRot F k w) = frameRot F k w := by
     have h1 := congrArg (fun g => g w) hcomm
-    simpa [LinearEquiv.mul_apply, hw_fix] using h1
+    simpa [mul_apply_eq_comp, hw_fix] using h1
   have hspan := span_frameRot_pair F hU hw_mem hw_ne
   have hfix_all : ∀ y ∈ F.U k, h y = y := by
     intro y hy
@@ -344,6 +344,7 @@ theorem mem_of_commute_frameRot {A : Subgroup (V5 ≃ₗ[ZMod 2] V5)}
       rw [← hgen, Subgroup.closure_le]
       rintro _ ⟨k, rfl⟩
       refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
+      rw [commute_iff_eq]
       have h := congrArg (fun y => y * c) (hcomm k)
       simpa [mul_assoc] using h.symm
     rw [Subgroup.mem_centralizer_iff]
@@ -406,14 +407,14 @@ theorem exists_eq_reflect_of_conj_frameRot {A : Subgroup (V5 ≃ₗ[ZMod 2] V5)}
       exact mul_inv_eq_iff_eq_mul.mp this
     have h1 := congrArg (fun g => g v) hrel
     have h2 : frameRot F i v = (frameRot F i)⁻¹ v := by
-      simpa [LinearEquiv.mul_apply, hvi, hxvi] using h1
+      simpa [mul_apply_eq_comp, hvi, hxvi] using h1
     have h3 : frameRot F i (frameRot F i v) = v := by
       have := congrArg (fun w => frameRot F i w) h2
       simpa using this
     have hx3 := frameRot_pow_three F i
     have hx3v : frameRot F i (frameRot F i (frameRot F i v)) = v := by
       have := congrArg (fun g => g v) hx3
-      simpa [pow_succ, LinearEquiv.mul_apply] using this
+      simpa [pow_succ, mul_apply_eq_comp] using this
     have hxv : frameRot F i v = v := by
       have h4 : frameRot F i (frameRot F i (frameRot F i v)) = frameRot F i v := by
         rw [h3]
@@ -433,7 +434,7 @@ theorem exists_eq_reflect_of_conj_frameRot {A : Subgroup (V5 ≃ₗ[ZMod 2] V5)}
     exact h1
   have hu_fix : h u = u := by
     dsimp only [u]
-    rw [map_add, ← LinearEquiv.mul_apply, h2]
+    rw [map_add, ← mul_apply_eq_comp, h2]
     change v + h v = h v + v
     rw [add_comm]
   have hQu : Q5 u = 1 := frameRot_Q_eq_one hAΩ F hU i hu_mem hu_ne
@@ -447,10 +448,10 @@ theorem exists_eq_reflect_of_conj_frameRot {A : Subgroup (V5 ≃ₗ[ZMod 2] V5)}
     have hx3 := frameRot_pow_three F i
     have hx2 : (frameRot F i)⁻¹ = frameRot F i ^ 2 :=
       inv_eq_of_mul_eq_one_right (by rw [← pow_succ']; exact hx3)
-    rw [hx2, pow_two, LinearEquiv.mul_apply]
+    rw [hx2, pow_two, mul_apply_eq_comp]
   have hu_x : h (frameRot F i u) = u + frameRot F i u := by
     have h1 := congrArg (fun g => g u) hrel_i
-    simp only [LinearEquiv.mul_apply, hu_fix] at h1
+    simp only [mul_apply_eq_comp, hu_fix] at h1
     rw [hxinv, hx2u] at h1
     exact h1
   have hxune : frameRot F i u ≠ 0 := by

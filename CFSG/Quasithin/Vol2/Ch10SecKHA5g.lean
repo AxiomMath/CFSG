@@ -84,7 +84,7 @@ theorem noSL25Norm_of_central_quotient {X : Type} [Group X] [Finite X] (Z : Subg
     intro t ht x hx
     obtain ⟨y, hy, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hx
     have hy' : t * y * t⁻¹ ∈ B := (Subgroup.mem_normalizer_iff.mp (hTB ht) y).mp hy
-    have hz' : t * z * t⁻¹ ∈ Z := Subgroup.Normal.conj_mem inferInstance z hz t
+    have hz' : t * z * t⁻¹ ∈ Z := (inferInstance : Z.Normal).conj_mem z hz t
     have : t * (y * z) * t⁻¹ = (t * y * t⁻¹) * (t * z * t⁻¹) := by group
     rw [this]
     exact Subgroup.mul_mem_sup hy' hz'

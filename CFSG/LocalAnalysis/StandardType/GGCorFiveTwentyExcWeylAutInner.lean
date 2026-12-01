@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyExcRootReflectionRe
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyExcWeylOuterTransport
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyExcWeylReflectionOfFixedPoints
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyWeylNormDefs
+public import TauCeti.GroupTheory.Coxeter.Length
 
 public section
 

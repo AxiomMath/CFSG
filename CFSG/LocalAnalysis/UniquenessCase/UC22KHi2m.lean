@@ -75,7 +75,7 @@ theorem KleinNat.W0_sum_eq_zero (hk3 : orderOf k = 3) :
     · simp only [pow_one, map_sub]
       rw [h3 u]
       abel
-    · simp only [pow_two, map_mul, Module.End.mul_apply, map_sub]
+    · simp only [pow_two, map_mul, mul_apply_eq_comp, map_sub]
       have e1 : ρ k (ρ k (ρ k (ρ k u))) = ρ k u := by rw [h3 (ρ k u)]
       have e2 := h3 u
       calc _ = (ρ k (ρ k u) - u) + (ρ k (ρ k (ρ k u)) - ρ k u) +

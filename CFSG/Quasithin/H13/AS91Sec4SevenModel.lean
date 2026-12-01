@@ -190,7 +190,7 @@ theorem conj_fGrp
     obtain ⟨r', hr', he⟩ := hij r hr
     obtain ⟨-, V, hV, hVr⟩ := enumGrp_sound (gensOK_f j) r' hr'
     have hUf : U * f = V * U := LinearEquiv.ext fun v => by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hfr, hUx, hUx, hVr, ← linOfRows_mulR, he,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hfr, hUx, hUx, hVr, ← linOfRows_mulR, he,
         linOfRows_mulR]
     rw [hUf, mul_inv_cancel_right]
     exact hV
@@ -209,12 +209,12 @@ theorem conj_fGrp
         (by rw [size_mulR]; exact (okRows_spec hxok).1) (lt_of_mem_mulR (okRows_spec hxok).2)
         (lt_of_mem_mulR (okRows_spec hf'ok).2) fun v => ?_⟩
       have hcv : (U * W' * U⁻¹) (U v) = U (W' v) := by
-        rw [← LinearEquiv.mul_apply, inv_mul_cancel_right, LinearEquiv.mul_apply]
+        rw [← mul_apply_eq_comp, inv_mul_cancel_right, mul_apply_eq_comp]
       rw [linOfRows_mulR, linOfRows_mulR, ← hW'f, ← hUx, ← hUx, ← hf'e, hcv]
     obtain ⟨e, he, p, hp, hpe⟩ := hb hc''
     obtain ⟨-, E', hE', hE'e⟩ := enumGrp_sound gensOK_eb e he
     obtain ⟨-, P', hP', hP'p⟩ := enumGrp_sound gensOK_p2 p hp
     refine ⟨P', hP', E', hE', LinearEquiv.ext fun v => ?_⟩
-    rw [hUx, ← hpe, linOfRows_mulR, LinearEquiv.mul_apply, hP'p, hE'e]
+    rw [hUx, ← hpe, linOfRows_mulR, mul_apply_eq_comp, hP'p, hE'e]
 
 end CFSG.Quasithin.H13.AS91.Two

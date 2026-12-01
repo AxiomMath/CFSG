@@ -230,8 +230,11 @@ theorem false_of_za_inner (hD : Foote5AutData 𝕊 Lin)
     have hqk : k₃⁻¹ * q * k₃ = q := by
       have h2 := mem_centralizer_iff.mp hk₃C q (mem_inf.mpr ⟨hqQ,
         mem_centralizer_singleton_iff.mpr (by
-          rcases hqW with hq | hq <;> rw [hq]
-          rw [mul_assoc, ← hcwz])⟩)
+          rcases hqW with hq | hq
+          · rw [hq]
+          · rw [hq]
+            show (w * z) * w = w * (w * z)
+            rw [mul_assoc, ← hcwz])⟩)
       rw [mul_assoc, h2]; group
     have h3 : IsConj (q * ρ * t) (q * t) := isConj_iff.mpr ⟨k₃⁻¹, by
       rw [inv_inv, show k₃⁻¹ * (q * ρ * t) * k₃ = k₃⁻¹ * q * k₃ * (k₃⁻¹ * (ρ * t) * k₃) by

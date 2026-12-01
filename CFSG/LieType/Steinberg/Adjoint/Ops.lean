@@ -666,7 +666,7 @@ theorem recOp_weyl (hT : D.checkTables = true) (hS : D.checkSimple = true)
           Module.End R (RootModule τ R)) =
       (D.weylSign k i : R) • D.recOp R (D.img k i) := by
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, Module.End.mul_apply,
+  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, mul_apply_eq_comp,
     LinearMap.smul_apply]
   rw [← interp_ofLabel R b, weylElt_inv_interp hT i (ofLabel_wf b),
     recOp_interp _ _ (actNinv_wf hT i (ofLabel_wf b)),
@@ -704,7 +704,7 @@ theorem recOp_bracket_simple (hT : D.checkTables = true) (hS : D.checkSimple = t
       else ((((D.pairDig l j % 8 : ℕ) : ℤ) - 4 : ℤ) : R) • D.recOp R (D.pairDig l j / 8 - 1) := by
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
   simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, LinearMap.sub_apply,
-    Module.End.mul_apply]
+    mul_apply_eq_comp]
   have hb := ofLabel_wf b
   have hlu : (D.act l (ofLabel b)).WF τ := act_wf hl (actWF hT hS hW hl) hb
   have hju : (D.act j (ofLabel b)).WF τ :=

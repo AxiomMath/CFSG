@@ -23,7 +23,8 @@ theorem padicValNat_le_of_dvd' {r a b : ℕ} (hr : r.Prime) (hb : b ≠ 0) (h : 
     padicValNat r a ≤ padicValNat r b := by
   have : Fact r.Prime := ⟨hr⟩
   have ha : a ≠ 0 := fun h0 => hb (Nat.eq_zero_of_zero_dvd (h0 ▸ h))
-  exact (padicValNat_dvd_iff_le hb).mp ((pow_padicValNat_dvd (n := a)).trans h)
+  rw [Nat.padicValNat_def, Nat.padicValNat_def]
+  exact (multiplicity_dvd_iff_le hb).mp ((pow_multiplicity_dvd r a).trans h)
 
 theorem pCoreOf_ne_bot_of_charTwo {J : Type*} [Group J] {Y T : Subgroup J} (hchar : CharTwo Y)
     (hTY : T ≤ Y) (hT1 : T ≠ ⊥) : pCoreOf 2 Y ≠ ⊥ := by

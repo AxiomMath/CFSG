@@ -159,7 +159,7 @@ noncomputable def restrictHom (X : GGExtCtx A T AT) : ↥A →* (↥T ≃ₗ[ZMo
   map_mul' := by
     intro a b
     refine LinearEquiv.ext fun w => Subtype.ext ?_
-    simp only [restrict_apply, LinearEquiv.mul_apply, Subgroup.coe_mul]
+    simp only [restrict_apply, mul_apply_eq_comp, Subgroup.coe_mul]
 
 theorem restrictHom_injective (X : GGExtCtx A T AT) : Function.Injective X.restrictHom := by
   refine (injective_iff_map_eq_one X.restrictHom).2 ?_
@@ -221,7 +221,7 @@ theorem exists_fixed_sub_mem [Fact p.Prime] (X : GGExtCtx A T AT) {a : V ≃ₗ[
   · rw [LinearEquiv.map_smul]
     have hstep : ∀ k, a ((a ^ k) v) = (a ^ (k + 1)) v := by
       intro k
-      rw [← LinearEquiv.mul_apply, ← pow_succ']
+      rw [← mul_apply_eq_comp, ← pow_succ']
     have hfix : a S = S := by
       rw [hS, map_sum]
       simp_rw [hstep]
@@ -306,10 +306,10 @@ theorem sum_cocycle_eq {b c d g : V ≃ₗ[ZMod p] V} {w : V} (hd : d w = w) {i 
         (b ^ i) (∑ k ∈ Finset.range j, (c ^ k) (c w - w)) = d (g w - w) := by
   have hb : ∀ k, (b ^ k) (b w - w) = (b ^ (k + 1)) w - (b ^ k) w := by
     intro k
-    rw [map_sub, ← LinearEquiv.mul_apply, ← pow_succ]
+    rw [map_sub, ← mul_apply_eq_comp, ← pow_succ]
   have hc : ∀ k, (c ^ k) (c w - w) = (c ^ (k + 1)) w - (c ^ k) w := by
     intro k
-    rw [map_sub, ← LinearEquiv.mul_apply, ← pow_succ]
+    rw [map_sub, ← mul_apply_eq_comp, ← pow_succ]
   have hsb : ∑ k ∈ Finset.range i, (b ^ k) (b w - w) = (b ^ i) w - w := by
     simp_rw [hb]
     rw [Finset.sum_range_sub (fun k => (b ^ k) w)]
@@ -322,9 +322,9 @@ theorem sum_cocycle_eq {b c d g : V ≃ₗ[ZMod p] V} {w : V} (hd : d w = w) {i 
     calc d⁻¹ w = d⁻¹ (d w) := by rw [hd]
       _ = w := d.symm_apply_apply w
   have hbc : (b ^ i) ((c ^ j) w - w) = (b ^ i * c ^ j) w - (b ^ i) w := by
-    rw [map_sub, ← LinearEquiv.mul_apply]
+    rw [map_sub, ← mul_apply_eq_comp]
   have hfinal : (d * g * d⁻¹) w - w = d (g w - w) := by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hd', map_sub, hd]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hd', map_sub, hd]
   rw [hsb, hsc, hbc, ← hrel]
   rw [show (b ^ i) w - w + ((d * g * d⁻¹) w - (b ^ i) w)
       = (d * g * d⁻¹) w - w from by abel, hfinal]

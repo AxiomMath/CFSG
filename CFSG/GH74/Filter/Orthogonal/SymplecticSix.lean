@@ -60,7 +60,7 @@ theorem symHom_mulVec (hn : 1 ≤ n) (x : Multiplicative (Sym2 (Fin n) → K)) :
       Pi.single (Sum.inl ⟨0, by omega⟩) 1 = Pi.single (Sum.inl ⟨0, by omega⟩) 1 := by
   rw [symHom, coe_glOfAdd, mulVec_single_one]
   ext i
-  rcases i with i | i <;> simp [one_apply, Pi.single_apply]
+  rcases i with i | i <;> simp [Pi.single_apply, Matrix.one_apply]
 
 theorem le_pRank_Sp_sym (hn : 1 ≤ n) [Finite K] {p f : ℕ} [Fact p.Prime]
     (hK : Nat.card K = p ^ f) :

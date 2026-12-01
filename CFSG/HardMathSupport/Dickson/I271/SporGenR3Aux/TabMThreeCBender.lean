@@ -227,9 +227,9 @@ theorem false_of_stronglyEmbedded {X : Type} [Group X] [Finite X]
       exact ht
     have hcomm : ∀ f : ↥F, ψ f ∈ centralizer ({ψ t'} : Set (↥N ⧸ M.subgroupOf N)) := by
       intro f
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
-      exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 (hFt f.2))
+      exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 (hFt f.2)).eq
     let ψ' : ↥F →* centralizer ({ψ t'} : Set (↥N ⧸ M.subgroupOf N)) := ψ.codRestrict _ hcomm
     have hψ' : Function.Injective ψ' := fun x y h => hψ (congrArg Subtype.val h)
     have hsolv : Group.IsSolvable (centralizer ({ψ t'} : Set (↥N ⧸ M.subgroupOf N))) :=

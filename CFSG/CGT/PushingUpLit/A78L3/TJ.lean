@@ -83,7 +83,7 @@ theorem mem_J_of_linear {t : G} (ht : t ∈ T)
     ext i j
     have := congrFun (hMpow (2 ^ k) (Pi.single j 1)) i
     rw [htk, NatCoord.act_one, mulVec_single_one] at this
-    rw [one_apply]
+    rw [Matrix.one_apply]
     simpa [Pi.single_apply, eq_comm] using this
   have hdet : M.det = 1 := by
     apply eq_one_of_pow_two_pow (k := k)

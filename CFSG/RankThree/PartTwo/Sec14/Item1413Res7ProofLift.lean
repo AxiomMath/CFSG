@@ -126,7 +126,7 @@ theorem not_isConjIn_of_types {A L V : Subgroup G} {p e : ℕ} [Fact p.Prime] (h
     (isPGroup_of_mem_scriptQPi Nat.prime_two hT.prop) ha₁ ha₁1 ha₂ hs₁'T (hS₂T hs₂) hs₁'θ
     hs₁'1 hs₂θ hs₂1)
 
-theorem le_theta_of_two {A L : Subgroup G} {e : ℕ} [Fact (Nat.Prime 2)] (he : 1 ≤ e)
+theorem le_theta_of_two {A L : Subgroup G} {e : ℕ} (he : 1 ≤ e)
     (hiso : Sec4.IsoLThreePi (↥L ⧸ aschbacherSolvableCore 3 ↥L) 2 e)
     (hEe : CFSG.Assembly.IsElemAbelian 3
       ((A.subgroupOf L).map (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L))))

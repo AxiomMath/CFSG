@@ -61,7 +61,7 @@ theorem dTau_apply_left (m : ℕ) (ε : Bool) {a b : Fin m} (_hab : a ≠ b) :
   cases ε
   · rw [plh_dTau_false, dPerm_apply, Equiv.swap_apply_left]
     simp
-  · rw [plh_dTau_true, LinearEquiv.mul_apply, dSign_apply, map_smul, dPerm_apply,
+  · rw [plh_dTau_true, mul_apply_eq_comp, dSign_apply, map_smul, dPerm_apply,
       Equiv.swap_apply_left]
     simp
 
@@ -70,7 +70,7 @@ theorem dTau_apply_right (m : ℕ) (ε : Bool) {a b : Fin m} (hab : a ≠ b) :
   cases ε
   · rw [plh_dTau_false, dPerm_apply, Equiv.swap_apply_right]
     simp
-  · rw [plh_dTau_true, LinearEquiv.mul_apply, dSign_apply, map_smul, dPerm_apply,
+  · rw [plh_dTau_true, mul_apply_eq_comp, dSign_apply, map_smul, dPerm_apply,
       Equiv.swap_apply_right]
     simp [hab.symm]
 
@@ -78,7 +78,7 @@ theorem dTau_apply_of_ne (m : ℕ) (ε : Bool) {a b i : Fin m} (hia : i ≠ a) (
     dTau m ε a b (dBasis m i) = dBasis m i := by
   cases ε
   · rw [plh_dTau_false, dPerm_apply, Equiv.swap_apply_of_ne_of_ne hia hib]
-  · rw [plh_dTau_true, LinearEquiv.mul_apply, dSign_apply, map_smul, dPerm_apply,
+  · rw [plh_dTau_true, mul_apply_eq_comp, dSign_apply, map_smul, dPerm_apply,
       Equiv.swap_apply_of_ne_of_ne hia hib]
     simp [hia, hib]
 

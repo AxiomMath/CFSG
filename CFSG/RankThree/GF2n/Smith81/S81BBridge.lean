@@ -367,7 +367,7 @@ theorem exists_S_of_uniform (hg : GlobalModelData M Q Z γ M₀)
     have hfix : u₀ p₀ = p₀ := hG.U₀_fix u₀ hu₀
     have hinv : gC⁻¹ (gC p₀) = p₀ := by simp
     have : (gC * u₀ * gC⁻¹) c - c = 0 := by
-      rw [hc, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hinv, hfix, sub_self]
+      rw [hc, mul_apply_eq_comp, mul_apply_eq_comp, hinv, hfix, sub_self]
     rw [this]; exact Submodule.zero_mem _
   have hrW : r ∈ W := by
     have hmap : (Submodule.span K {p₀}).map (gC : V →ₗ[K] V) = Submodule.span K {c} := by
@@ -432,7 +432,7 @@ theorem exists_S_of_uniform (hg : GlobalModelData M Q Z γ M₀)
       rw [← hab, hcon.1, hcon.2, zero_smul, zero_smul, add_zero]
     obtain ⟨h', hh'Γ, hh'p⟩ := hplane a b hab0
     have hgh : (gC * h') p₀ = ψ (M₀.π s) := by
-      rw [← hab, LinearEquiv.mul_apply, hh'p, map_add, map_smul, map_smul]
+      rw [← hab, mul_apply_eq_comp, hh'p, map_add, map_smul, map_smul]
     obtain ⟨D, hD, hDim⟩ := d.exists_ctx_point hB hG.p₀_ne (Γ.mul_mem hgCΓ hh'Γ)
     have hmem : ψ (M₀.π s) ∈ (fun a : G => ψ (M₀.π a)) '' (D : Set G) := by
       rw [hDim, ← hgh]

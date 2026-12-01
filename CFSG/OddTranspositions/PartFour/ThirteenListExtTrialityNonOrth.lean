@@ -49,13 +49,13 @@ theorem false_of_isSpGp (h : ExtSetting G t M) {X : Type} [Group X]
           rw [hF2] at this
           norm_num [Finset.Icc_self] at this
           exact_mod_cast this
-        have h3 : Nat.card (derivedSeries (StatedSp 1 F) 1) = 3 := by
-          have := Subgroup.card_mul_index (derivedSeries (StatedSp 1 F) 1)
+        have h3 : Nat.card (Subgroup.derivedSeries (StatedSp 1 F) 1) = 3 := by
+          have := Subgroup.card_mul_index (Subgroup.derivedSeries (StatedSp 1 F) 1)
           rw [hS.index, h6] at this
           omega
         have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
         have := isCyclic_of_prime_card h3
-        obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := derivedSeries (StatedSp 1 F) 1)
+        obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Subgroup.derivedSeries (StatedSp 1 F) 1)
         apply hS.not_comm
         intro a b
         obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp (hg a)

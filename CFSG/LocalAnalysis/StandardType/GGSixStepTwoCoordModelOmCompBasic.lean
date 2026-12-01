@@ -132,7 +132,7 @@ theorem commute_of_triv (hx : OddOrderIsometry Q p x) {h : K[X]}
   have hgc := (Subgroup.mem_inf.mp (mem_supportedBlock.mp hg).1).2
   ext v
   obtain ⟨u, hu, w, hw, rfl⟩ := exists_add_of_isCompl (hx.isCompl_orbit_others hh) v
-  simp only [LinearEquiv.mul_apply, map_add]
+  simp only [mul_apply_eq_comp, map_add]
   rw [hy u hu, (mem_supportedBlock.mp hg).2 w hw, hy (g u) (mem_orbitSpace_of_apply hgc hu),
     (mem_supportedBlock.mp hg).2 (y w) (othersSpace_apply_mem hyc hw)]
 
@@ -157,9 +157,9 @@ theorem blockComponent_pow_apply {x : V ≃ₗ[K] V} (hx : OddOrderIsometry Q p 
       split_ifs
       · exact apply_mem_primaryComponent_of_mem_centralizer (Subgroup.pow_mem _ g.2 n) hv
       · exact hv
-    rw [pow_succ', LinearEquiv.mul_apply, bCompApply hx g h ha hmem, ih]
+    rw [pow_succ', mul_apply_eq_comp, bCompApply hx g h ha hmem, ih]
     split_ifs
-    · rw [pow_succ', LinearEquiv.mul_apply]
+    · rw [pow_succ', mul_apply_eq_comp]
     · rfl
 
 variable [Finite K] [CharP K 2]
@@ -202,7 +202,7 @@ theorem blockComponent_mem_A (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
     bCompApply hx ⟨y, hyc⟩ h ha hv]
   split_ifs
   · show y (z v) = z (y v)
-    rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, frame_comm F hyA hz]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, frame_comm F hyA hz]
   · rfl
 
 theorem frame_piece_dichotomy (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)

@@ -70,7 +70,7 @@ private theorem fr_rho_intertwine {Γ : Type} [Fintype Γ] [DecidableEq Γ]
   induction g using M.toCoxeterSystem.simple_induction_left generalizing x with
   | one => simp
   | mul_simple_left w i ih =>
-    rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       CoxeterMatrix.toCoxeterSystem_simple, fr_rho_simple, fr_rho_simple, hπ, ih]
 
 private noncomputable def fr_rhoP {Γ : Type} [Fintype Γ] [DecidableEq Γ] {M : CoxeterMatrix Γ}
@@ -102,7 +102,7 @@ private theorem fr_rhoP_rv {Γ : Type} [Fintype Γ] [DecidableEq Γ] {M : Coxete
   induction w using M.toCoxeterSystem.simple_induction_left with
   | one => simp
   | mul_simple_left w i ih =>
-    rw [map_mul, LinearEquiv.mul_apply, ih, CoxeterMatrix.toCoxeterSystem_simple, fr_rhoP_simple,
+    rw [map_mul, mul_apply_eq_comp, ih, CoxeterMatrix.toCoxeterSystem_simple, fr_rhoP_simple,
       fr_refl_apply]
     have : fr_phi D i D.r = 0 := by
       rw [fr_phi_apply]
@@ -147,7 +147,7 @@ private theorem fr_shape_mul {Γ : Type} [Fintype Γ] [DecidableEq Γ] {M : Coxe
     {p : ℕ} {D : fr_Rad M p} {g g' : M.Group} (hg : fr_Shape D g) (hg' : fr_Shape D g') :
     fr_Shape D (g * g') ∧ fr_lam D (g * g') = fr_lam D g + fr_lam D g' := by
   have key : ∀ x, fr_rhoP D (g * g') x = x + (fr_lam D g x + fr_lam D g' x) • D.r := fun x => by
-    rw [map_mul, LinearEquiv.mul_apply, fr_shape_eq hg', map_add, map_smul, fr_rhoP_rv,
+    rw [map_mul, mul_apply_eq_comp, fr_shape_eq hg', map_add, map_smul, fr_rhoP_rv,
       fr_shape_eq hg, add_smul]
     abel
   refine ⟨fun x => ?_, ?_⟩
@@ -166,10 +166,10 @@ private theorem fr_shape_conj {Γ : Type} [Fintype Γ] [DecidableEq Γ] {M : Cox
       fr_lam D (w * g * w⁻¹) =
         fr_lam D g ∘ₗ (fr_rhoP D w⁻¹ : (Γ → ZMod p) →ₗ[ZMod p] (Γ → ZMod p)) := by
   have key : ∀ x, fr_rhoP D (w * g * w⁻¹) x = x + fr_lam D g (fr_rhoP D w⁻¹ x) • D.r := fun x => by
-    rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, fr_shape_eq hg, map_add,
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, fr_shape_eq hg, map_add,
       map_smul, fr_rhoP_rv]
     have : fr_rhoP D w (fr_rhoP D w⁻¹ x) = x := by
-      rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]; rfl
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]; rfl
     rw [this]
   refine ⟨fun x => ?_, ?_⟩
   · rw [key]
@@ -363,7 +363,7 @@ theorem ggCoxeterIso_of_injective_lift {Γ : Type} {M : CoxeterMatrix Γ} {R : T
   have hcomp : (⇑F ∘ M.toCoxeterSystem.simple) = s := funext fun i => by
     rw [Function.comp_apply, CoxeterMatrix.toCoxeterSystem_simple, hsimple]
   have hrange : F.range = Subgroup.closure (Set.range s) := by
-    rw [MonoidHom.range_eq_map, ← M.toCoxeterSystem.subgroup_closure_range_simple,
+    rw [MonoidHom.range_eq_map, ← M.toCoxeterSystem.subgroupClosure_range_simple,
       MonoidHom.map_closure, ← Set.range_comp, hcomp]
   refine ⟨(MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange), fun i => ?_⟩
   rw [MulEquiv.trans_apply, MulEquiv.subgroupCongr_apply, MonoidHom.ofInjective_apply, hsimple]

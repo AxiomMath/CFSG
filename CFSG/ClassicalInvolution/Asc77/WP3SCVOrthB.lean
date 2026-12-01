@@ -172,7 +172,7 @@ theorem exists_sq_scalar (hodd : Odd (Nat.card F)) (hQ : (polarBilin Q).Nondegen
     obtain ⟨g, rfl⟩ := hh'
     refine LinearEquiv.ext fun x => ?_
     have := LinearEquiv.congr_fun (hcomm g) x
-    simp only [LinearEquiv.mul_apply] at this ⊢
+    simp only [mul_apply_eq_comp] at this ⊢
     rw [hg₀, hg₀, map_smul, this]
   have h3 : 3 ≤ Module.finrank F ↥(⊤ : Submodule F (ι → F)) := by
     rw [finrank_top]

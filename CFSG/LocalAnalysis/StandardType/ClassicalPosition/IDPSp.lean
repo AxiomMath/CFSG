@@ -104,10 +104,9 @@ private theorem idSp_toBlock_M (F : Type) [Field F] [CharP F 2] (r s : F) :
   have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
   ext i j
   fin_cases i <;> fin_cases j
-  all_goals
-    simp [Matrix.mul_apply, Fin.sum_univ_two]
-    try ring_nf
-    try simp [h2]
+  all_goals simp [Matrix.mul_apply, Fin.sum_univ_two]
+  all_goals ring_nf
+  simp [h2]
 
 private theorem idSp_toBlock_N (F : Type) [Field F] [CharP F 2] (r s : F) :
     Symplectic.SpExtras.toBlock (Sum.inl 0) (Sum.inr 0)
@@ -126,10 +125,9 @@ private theorem idSp_toBlock_N (F : Type) [Field F] [CharP F 2] (r s : F) :
   have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
   ext i j
   fin_cases i <;> fin_cases j
-  all_goals
-    simp [Matrix.mul_apply, Fin.sum_univ_two]
-    try ring_nf
-    try simp [h2]
+  all_goals simp [Matrix.mul_apply, Fin.sum_univ_two]
+  all_goals ring_nf
+  simp [h2]
 
 private theorem idSp_rankOne_scalar_product (F : Type) [Field F] [CharP F 2]
     {G : Type} [Group G] (ψ' : ↥(CFSG.Open.StatedSp 1 F) →* G)

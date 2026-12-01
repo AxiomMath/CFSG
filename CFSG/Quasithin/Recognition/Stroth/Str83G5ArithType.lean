@@ -487,7 +487,7 @@ private theorem linked_gen (_hn : Odd n) (_h5 : 5 ≤ n) {r : ℕ} (hr : 0 < r) 
   have hdiv : (2 * s₀ + 1) / r = q := by rw [hq]; exact Int.mul_ediv_cancel_left q hrne
   rw [hdiv, decide_eq_true hq1, Bool.and_true] at he
   obtain ⟨j, hj⟩ := hq1
-  refine ⟨(Int.odd_coe_nat r).mp hr1, ⟨j, by rw [hq, hj]⟩, fun s η hs => ?_⟩
+  refine ⟨(Int.odd_natCast r).mp hr1, ⟨j, by rw [hq, hj]⟩, fun s η hs => ?_⟩
   obtain ⟨hd, hη⟩ := hgen s η hs
   refine ⟨hd, ?_⟩
   rw [hη, ← he]

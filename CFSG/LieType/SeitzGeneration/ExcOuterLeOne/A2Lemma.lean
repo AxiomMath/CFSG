@@ -788,32 +788,32 @@ theorem iota_t12 [CharP K 2] (a : K) : iota K (t12 a) = t23 a := by
   rw [iota_coe, t12_inv, t12_coe, t23_coe]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Jm, Matrix.mul_apply, Fin.sum_univ_three, Matrix.transpose_apply, Matrix.vecMul, dotProduct,
-      CharTwo.neg_eq]
+    simp [Jm, Matrix.mul_apply, Fin.sum_univ_three,
+      CharTwo.neg_eq, vecHead, vecTail]
 
 theorem iota_t23 [CharP K 2] (a : K) : iota K (t23 a) = t12 a := by
   apply Subtype.ext
   rw [iota_coe, t23_inv, t23_coe, t12_coe]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Jm, Matrix.mul_apply, Fin.sum_univ_three, Matrix.transpose_apply, Matrix.vecMul, dotProduct,
-      CharTwo.neg_eq]
+    simp [Jm, Matrix.mul_apply, Fin.sum_univ_three,
+      CharTwo.neg_eq, vecHead, vecTail]
 
 theorem iota_t13 [CharP K 2] (a : K) : iota K (t13 a) = t13 a := by
   apply Subtype.ext
   rw [iota_coe, t13_inv, t13_coe, t13_coe]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Jm, Matrix.mul_apply, Fin.sum_univ_three, Matrix.transpose_apply, Matrix.vecMul, dotProduct,
-      CharTwo.neg_eq]
+    simp [Jm, Matrix.mul_apply, Fin.sum_univ_three,
+      CharTwo.neg_eq, vecHead, vecTail]
 
 theorem iota_t31 [CharP K 2] (a : K) : iota K (t31 a) = t31 a := by
   apply Subtype.ext
   rw [iota_coe, t31_inv, t31_coe, t31_coe]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Jm, Matrix.mul_apply, Fin.sum_univ_three, Matrix.transpose_apply, Matrix.vecMul, dotProduct,
-      CharTwo.neg_eq]
+    simp [Jm, Matrix.mul_apply, Fin.sum_univ_three,
+      CharTwo.neg_eq, vecHead, vecTail]
 
 theorem iota_mem_A2Gen [CharP K 2] {lam c₁ c₂ : K} {g : SL(3, K)} (hg : g ∈ A2Gen lam c₁ c₂) :
     iota K g ∈ A2Gen lam c₂ c₁ := by

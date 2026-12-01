@@ -13,7 +13,7 @@ open Lean Elab Command Term Meta
 namespace CFSG.KD.TwoHS.WKGen
 
 meta def evalWord (wd : Syntax) : CommandElabM (List Nat) := do
-  let listNat := mkApp (mkConst ``List [levelZero]) (mkConst ``Nat)
+  let listNat := mkApp (mkConst ``List [Level.zero]) (mkConst ``Nat)
   let word ← liftTermElabM do
     let e ← elabTerm wd (some listNat)
     synthesizeSyntheticMVarsNoPostponing

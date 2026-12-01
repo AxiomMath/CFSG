@@ -107,8 +107,8 @@ theorem le_finrank_of_cells
       cellVal J (cA i j).2.1 - cellVal J (c0 i j).2.1 := fun i j => by
     have e1 : f (ρ (G i) ((ρ a - 1) (ρ (H j) y))) =
         f (ρ (G i * a * H j) y) - f (ρ (G i * H j) y) := by
-      rw [LinearMap.sub_apply, Module.End.one_apply, map_sub, map_sub, map_mul, map_mul, map_mul,
-        Module.End.mul_apply, Module.End.mul_apply, Module.End.mul_apply]
+      rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, map_sub, map_mul, map_mul, map_mul,
+        mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp]
     obtain ⟨a1, a2, a3⟩ := hcA i j
     obtain ⟨b1, b2, b3⟩ := hc0 i j
     rw [e1, form_val hf hy hfy heig hJ (hGa i j) a1 a2 a3, form_val hf hy hfy heig hJ (hG0 i j)
@@ -141,15 +141,15 @@ theorem finrank_range_conj (ρ : Representation (ZMod 2) G5 V) {a b c : G5}
     Module.finrank (ZMod 2) (LinearMap.range (ρ a - 1)) =
       Module.finrank (ZMod 2) (LinearMap.range (ρ b - 1)) := by
   have hinv : ∀ x, ρ c (ρ c⁻¹ x) = x := fun x => by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   have hinj : Function.Injective (ρ c) := fun x x' hxx' => by
     have := congrArg (ρ c⁻¹) hxx'
-    rwa [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply,
-      ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] at this
+    rwa [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self,
+      ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] at this
   have hact : ∀ x, (ρ a - 1) (ρ c x) = ρ c ((ρ b - 1) x) := fun x => by
-    rw [← h, LinearMap.sub_apply, LinearMap.sub_apply, Module.End.one_apply, Module.End.one_apply,
-      map_sub, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply,
-      ← Module.End.mul_apply (ρ c⁻¹), ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← h, LinearMap.sub_apply, LinearMap.sub_apply, one_apply_eq_self, one_apply_eq_self,
+      map_sub, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+      ← mul_apply_eq_comp (ρ c⁻¹), ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have heq : LinearMap.range (ρ a - 1) = (LinearMap.range (ρ b - 1)).map (ρ c) := by
     ext z
     constructor

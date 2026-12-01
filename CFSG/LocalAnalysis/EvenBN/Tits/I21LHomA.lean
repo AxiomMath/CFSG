@@ -80,7 +80,7 @@ theorem cj_mem_comm (ρ : G →* (V ≃ₗ[ZMod 2] V)) (M : Subgroup G) [M.Norma
     {z : Module.End (ZMod 2) V} (hz : z ∈ comm ρ M) : cj ρ g z ∈ comm ρ M := by
   rw [mem_comm] at hz ⊢
   intro m hm
-  have hm' : g⁻¹ * m * g⁻¹⁻¹ ∈ M := Subgroup.Normal.conj_mem inferInstance m hm g⁻¹
+  have hm' : g⁻¹ * m * g⁻¹⁻¹ ∈ M := Subgroup.Normal.conj_mem (H := M) m hm g⁻¹
   have e1 : er ρ m = cj ρ g (er ρ (g⁻¹ * m * g⁻¹⁻¹)) := by
     rw [cj_er]; congr 1; group
   rw [e1, ← map_mul, ← map_mul, hz _ hm']
@@ -110,11 +110,11 @@ theorem exists_inv_compl (ρ : G →* (V ≃ₗ[ZMod 2] V)) (M : Subgroup G) (ho
     simpa [X] using this
   have hP1 : ∀ v, P v ∈ U := by
     intro v
-    simp only [P, LinearMap.sum_apply, Module.End.mul_apply]
+    simp only [P, LinearMap.sum_apply, mul_apply_eq_comp]
     exact U.sum_mem fun m _ => hU m m.2 _ (hXU _)
   have hP2 : ∀ u ∈ U, P u = u := by
     intro u hu
-    simp only [P, LinearMap.sum_apply, Module.End.mul_apply]
+    simp only [P, LinearMap.sum_apply, mul_apply_eq_comp]
     have : ∀ m : M, er ρ m (X (er ρ (m : G)⁻¹ u)) = u := by
       intro m
       have hm : er ρ (m : G)⁻¹ u ∈ U := hU _ (M.inv_mem m.2) u hu
@@ -178,7 +178,7 @@ theorem proj_comm {K R : Submodule (ZMod 2) V} (h : IsCompl K R) (f : Module.End
     (hK : ∀ k ∈ K, f k ∈ K) (hR : ∀ r ∈ R, f r ∈ R) : f * proj h = proj h * f := by
   ext v
   obtain ⟨k, hk, r, hr, rfl⟩ := exists_add h v
-  simp only [Module.End.mul_apply, map_add, proj_left h hk, proj_right h hr, add_zero,
+  simp only [mul_apply_eq_comp, map_add, proj_left h hk, proj_right h hr, add_zero,
     proj_left h (hK k hk), proj_right h (hR r hr), map_zero]
 
 omit [Module.Finite (ZMod 2) V] in
@@ -198,7 +198,7 @@ theorem eq_zero_of_nilpotent (ρ : G →* (V ≃ₗ[ZMod 2] V)) (M : Subgroup G)
     intro m hm u hu
     rw [LinearMap.mem_ker] at hu ⊢
     have := congrArg (fun y => y u) (hzc' m hm)
-    simp only [Module.End.mul_apply, hu, map_zero] at this
+    simp only [mul_apply_eq_comp, hu, map_zero] at this
     exact this.symm
   obtain ⟨C, hC, hCinv⟩ := exists_inv_compl ρ M hodd (LinearMap.ker z) hKinv
   have hpcomm : proj hC ∈ comm ρ M := by
@@ -211,15 +211,15 @@ theorem eq_zero_of_nilpotent (ρ : G →* (V ≃ₗ[ZMod 2] V)) (M : Subgroup G)
     apply mem_of_proj_eq_zero hC
     have hz0 : z (proj hC v) = 0 := LinearMap.mem_ker.mp (proj_mem hC v)
     have := congrArg (fun y => y v) hpz
-    simp only [Module.End.mul_apply, hz0] at this
+    simp only [mul_apply_eq_comp, hz0] at this
     exact this
   have key : ∀ k : ℕ, z ^ (k + 2) = 0 → z ^ (k + 1) = 0 := by
     intro k hk
     ext v
     have hw : (z ^ (k + 1)) v ∈ C := by
-      rw [pow_succ', Module.End.mul_apply]; exact hzC _
+      rw [pow_succ', mul_apply_eq_comp]; exact hzC _
     have hw0 : z ((z ^ (k + 1)) v) = 0 := by
-      rw [← Module.End.mul_apply, ← pow_succ', hk]; rfl
+      rw [← mul_apply_eq_comp, ← pow_succ', hk]; rfl
     have hmem : (z ^ (k + 1)) v ∈ LinearMap.ker z ⊓ C :=
       Submodule.mem_inf.mpr ⟨LinearMap.mem_ker.mpr hw0, hw⟩
     rw [hC.disjoint.eq_bot] at hmem
@@ -251,7 +251,7 @@ theorem preserve_of_comm (z f : Module.End (ZMod 2) V) (hf : f * z = z * f) (n :
   refine ⟨fun k hk => ?_, fun r hr => ?_⟩
   · rw [LinearMap.mem_ker] at hk ⊢
     have := congrArg (fun y => y k) h
-    simp only [Module.End.mul_apply, hk, map_zero] at this
+    simp only [mul_apply_eq_comp, hk, map_zero] at this
     exact this.symm
   · obtain ⟨w, rfl⟩ := hr
     exact ⟨f w, by simpa using (congrArg (fun y => y w) h).symm⟩
@@ -284,7 +284,7 @@ theorem injZ_of_simple (ρ : G →* (V ≃ₗ[ZMod 2] V)) (M : Subgroup G) (hodd
     have : v - w ∈ LinearMap.ker (z ^ n) := by
       rw [LinearMap.mem_ker]
       obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn1
-      rw [pow_succ, Module.End.mul_apply, hzz0, map_zero]
+      rw [pow_succ, mul_apply_eq_comp, hzz0, map_zero]
     rw [hker] at this
     exact sub_eq_zero.mp (by simpa using this)
   · exfalso
@@ -311,7 +311,7 @@ theorem simple_of_irreducible (ρ : G →* (V ≃ₗ[ZMod 2] V))
       rintro g _ ⟨w, rfl⟩
       refine ⟨ρ g w, ?_⟩
       have := congrArg (fun y => y w) (hzc g trivial)
-      simp only [Module.End.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       exact this.symm) with h | h
   · exact Or.inl (LinearMap.range_eq_bot.mp h)
   · refine Or.inr ?_

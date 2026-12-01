@@ -101,7 +101,7 @@ theorem eq_bot_of_normal_two_gl {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     have hfix : ((g⁻¹ * m * g⁻¹⁻¹ : V ≃ₗ[ZMod 2] V)) v = v := hv' ⟨_, hk⟩
     have h1 : g.symm (m (g v)) = v := by
       have e : (g⁻¹ * m * g⁻¹⁻¹ : V ≃ₗ[ZMod 2] V) v = g.symm (m (g v)) := by
-        simp [LinearEquiv.mul_apply]
+        simp [mul_apply_eq_comp]
       rw [← e]
       exact hfix
     show m (g v) = g v
@@ -222,7 +222,7 @@ omit [Module.Finite (ZMod 2) I] in
 theorem unipRad_sq (W : Submodule (ZMod 2) I) (g : I ≃ₗ[ZMod 2] I) (hg : g ∈ unipRad W) :
     g ^ 2 = 1 := by
   refine LinearEquiv.ext fun x => ?_
-  rw [pow_two, LinearEquiv.mul_apply]
+  rw [pow_two, mul_apply_eq_comp]
   exact unipRad_add_self_eq W g hg x
 
 omit [Module.Finite (ZMod 2) I] in
@@ -332,7 +332,7 @@ theorem pCoreOf_two_stabS (W : Submodule (ZMod 2) I) :
       intro h hh m hm
       obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.1 hm
       refine Subgroup.mem_map.2 ⟨⟨h, hh⟩ * y * ⟨h, hh⟩⁻¹, ?_, rfl⟩
-      exact Subgroup.Normal.conj_mem inferInstance y hy ⟨h, hh⟩
+      exact Subgroup.Normal.conj_mem y hy ⟨h, hh⟩
     have h2 : IsPGroup 2 M := by
       intro m
       obtain ⟨y, hy, hym⟩ := Subgroup.mem_map.1 m.2

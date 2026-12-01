@@ -79,7 +79,7 @@ theorem fd_card_isConj_mul_card_centralizer {G : Type*} [Group G] [Finite G] (p 
     refine Nat.card_congr (Equiv.subtypeEquiv ConjAct.toConjAct.symm.toEquiv fun a => ?_)
     show a ∈ MulAction.stabilizer (ConjAct G) p ↔ ConjAct.ofConjAct a ∈ Subgroup.centralizer {p}
     rw [MulAction.mem_stabilizer_iff, ConjAct.smul_def, mul_inv_eq_iff_eq_mul,
-      Subgroup.mem_centralizer_singleton_iff]
+      Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have e3 : Nat.card (ConjAct G) = Nat.card G := Nat.card_congr ConjAct.toConjAct.toEquiv.symm
   rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card] at h
   rw [e1, e2, e3] at h

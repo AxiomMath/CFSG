@@ -187,11 +187,11 @@ variable {F V G : Type} [Field F] [AddCommGroup V] [Module F V] [Group G]
   carrier := {g | ∀ x, ρ g x ∈ A ↔ x ∈ A}
   one_mem' := fun x => by simp
   mul_mem' {a b} ha hb x := by
-    rw [map_mul, LinearEquiv.mul_apply, ha, hb]
+    rw [map_mul, mul_apply_eq_comp, ha, hb]
   inv_mem' {a} ha x := by
     have := ha (ρ a⁻¹ x)
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one] at this
-    simp only [LinearEquiv.coe_one, id_eq] at this
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one] at this
+    simp only [FunLike.coe_one_eq_id, id_eq] at this
     exact this.symm
 
 theorem mem_stabOf_of_pointwise {ρ : G →* (V ≃ₗ[F] V)} {A : Submodule F V} {g : G}
@@ -240,7 +240,7 @@ theorem map_mem_eigSpace_of_commute {ε : F} {hε : ε ≠ 0} {h4 : (4 : F) ≠ 
       s x = c • x → s (g x) = c • g x := by
     intro s c hs hxs
     have := LinearEquiv.congr_fun hs x
-    simp only [LinearEquiv.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [← this, hxs, map_smul]
   exact ⟨key _ _ h0 hx0, key _ _ h1 hx1, key _ _ h2 hx2⟩
 
@@ -265,7 +265,7 @@ theorem torusSub_le_stabOf_eigSpace (hK : Nat.card K = (p ^ f) ^ 2) (hg : GoodFa
   intro t ht x
   refine ⟨fun hx => ?_, fun hx => fwd t ht x hx⟩
   have := fwd t⁻¹ (inv_mem ht) _ hx
-  simpa [← LinearEquiv.mul_apply, ← map_mul] using this
+  simpa [← mul_apply_eq_comp, ← map_mul] using this
 
 theorem spinAction_fix_planeA (hS : ModelSpec S ε hε h4) (h2 : (2 : F) ≠ 0) {k : Fin 4}
     (hk : k ≠ 0) {r : spinGroup (quadPlus 4 F)} (hr : r ∈ (S.ι k).range) :

@@ -24,7 +24,7 @@ private theorem s16c1_commutator_eq_top_of_simple {S : Type} [Group S] [IsSimple
 private theorem s16c1_commutator_quotient_eq_top {X : Type} [Group X] (N : Subgroup X)
     [N.Normal] (hA : UC22.IsAlt (X ⧸ N) 5) : commutator (X ⧸ N) = ⊤ := by
   obtain ⟨e⟩ := hA
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup (X ⧸ N) := e.isSimpleGroup
   refine s16c1_commutator_eq_top_of_simple ?_
   obtain ⟨a, b, hab⟩ :=
@@ -256,7 +256,7 @@ theorem s16c1_central_of_not_perfect {X : Type} [Group X] [Finite X] (N : Subgro
   have : Kbar.Normal :=
     Subgroup.Normal.map hKnormal (QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N)
   obtain ⟨e⟩ := hA
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup (X ⧸ N) := e.isSimpleGroup
   have hKbar_ne_bot : Kbar ≠ ⊥ := by
     intro hbot

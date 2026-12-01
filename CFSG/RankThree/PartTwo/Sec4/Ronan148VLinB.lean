@@ -38,6 +38,7 @@ theorem exists_cube_root [Finite F] (h9 : 9 ∣ Nat.card F - 1) {s : Fˣ} (hs : 
 
 variable [Finite F] [CharP F 2]
 
+set_option maxHeartbeats 1000000 in
 theorem exists_type1_lift {n : ℕ} (hn : 1 ≤ n) (hF : Nat.card F = 2 ^ (3 * n))
     (hq : 2 ^ (3 * n) % 3 = 1) {z : projectiveSL 3 F} (hz3 : z ^ 3 = 1) (hz1 : z ≠ 1)
     (hinv : ∀ t : projectiveSL 3 F, t ^ 2 = 1 → t * z = z * t → t = 1) :
@@ -83,16 +84,16 @@ theorem exists_type1_lift {n : ℕ} (hn : 1 ≤ n) (hF : Nat.card F = 2 ^ (3 * n
     exfalso
     set T₀ : GL (Fin 3) F := ⟨!![1, 0, 0; 0, 1, 1; 0, 0, 1], !![1, 0, 0; 0, 1, 1; 0, 0, 1], by
       ext i j
-      fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
+      fin_cases i <;> fin_cases j <;> simp
       linear_combination h2, by
       ext i j
-      fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
+      fin_cases i <;> fin_cases j <;> simp
       linear_combination h2⟩ with hT₀
     have hT₀T₀ : T₀ * T₀ = 1 := by
       apply Units.ext
       rw [Units.val_mul, Units.val_one]
       ext i j
-      fin_cases i <;> fin_cases j <;> simp [hT₀, mul_apply, Fin.sum_univ_three]
+      fin_cases i <;> fin_cases j <;> simp [hT₀]
       linear_combination h2
     have hT₀D : T₀ * diagE e = diagE e * T₀ := by
       apply Units.ext

@@ -25,7 +25,7 @@ theorem perm_fixed_card_modEq
     rw [ha]
     rfl
   have hm := Equiv.Perm.card_fixedPoints_modEq (f := f) (p := q) (n := 1)
-    (by simpa only [pow_one] using hf)
+    (by rw [pow_one]; exact hf)
   change Fintype.card Y % q = Fintype.card (Function.fixedPoints a) % q at hm
   change Nat.card Y % q = Nat.card (Function.fixedPoints a) % q
   simpa only [Nat.card_eq_fintype_card] using hm

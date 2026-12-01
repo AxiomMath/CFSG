@@ -110,15 +110,15 @@ theorem padicValNat_le_one {n p a m : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) (
         rw [Nat.cast_sub Nat.one_le_two_pow]; simp
       rw [this, Int.natAbs_natCast]
     rwa [h1, h2] at h
-  have hlte : padicValNat p (2 ^ n - 1) = padicValNat p (2 ^ d - 1) + 1 := by
+  have hlte : multiplicity p (2 ^ n - 1) = multiplicity p (2 ^ d - 1) + 1 := by
     have h1 : 1 < 2 ^ d := Nat.one_lt_two_pow hd0.ne'
     have h2 : p ∣ 2 ^ d - 1 :=
       (dvd_two_pow_sub_one_iff d).mpr (orderOf_dvd_iff_pow_eq_one.mp (hm ▸ dvd_mul_left m _))
     have h3 : ¬ p ∣ 2 ^ d := fun h =>
       hp2 ((Nat.prime_dvd_prime_iff_eq hp.out Nat.prime_two).mp (hp.out.dvd_of_dvd_pow h))
-    have := padicValNat.pow_sub_pow (p := p) (x := 2 ^ d) (y := 1)
+    have := Nat.multiplicity_pow_sub_pow (p := p) (x := 2 ^ d) (y := 1)
       (hp.out.odd_of_ne_two hp2) h1 (by simpa using h2) h3 (n := p) hp.out.ne_zero
-    rwa [one_pow, ← pow_mul, ← hnd, padicValNat_self] at this
+    rwa [one_pow, ← pow_mul, ← hnd, Nat.Prime.multiplicity_self] at this
   have hΦ0 : ((cyclotomic n ℤ).eval 2).natAbs ≠ 0 := by
     intro h0
     have := hnat
@@ -131,8 +131,10 @@ theorem padicValNat_le_one {n p a m : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) (
   have hn1 : 2 ^ n - 1 ≠ 0 := by
     have : 1 < 2 ^ n := Nat.one_lt_two_pow (by rw [hnd]; exact (mul_pos hd0 hp.out.pos).ne')
     omega
-  have hle := (padicValNat_dvd_iff_le (p := p) hn1).mp (pow_padicValNat_dvd.trans hnat)
-  rw [padicValNat.mul hd1 hΦ0, hlte] at hle
+  have hle := (multiplicity_dvd_iff_le (p := p) hn1).mp
+    ((pow_multiplicity_dvd p ((2 ^ d - 1) * ((cyclotomic n ℤ).eval 2).natAbs)).trans hnat)
+  rw [Nat.multiplicity_mul hd1 hΦ0, hlte] at hle
+  rw [Nat.padicValNat_def]
   omega
 
 theorem three_mul_le_two_pow_sub_one {p : ℕ} (hp : 5 ≤ p) : 3 * p ≤ 2 ^ p - 1 := by
@@ -295,7 +297,9 @@ theorem exists_primitive_prime_dvd_two_pow_sub_one (n : ℕ) (hn : 2 ≤ n) (h6 
     have hpow := Nat.eq_prime_pow_of_unique_prime_dvd (by omega : Φ ≠ 0)
       (fun hd hdΦ => huniq hd hdΦ)
     set k := Φ.primeFactorsList.length
-    have hk : padicValNat p Φ = k := by rw [hpow]; exact padicValNat.prime_pow k
+    have hk : padicValNat p Φ = k := by
+      rw [hpow, Nat.padicValNat_def]
+      exact Nat.multiplicity_prime_pow (p := p) k
     have hk1 : k ≤ 1 := hk ▸ hv
     interval_cases k
     · rw [pow_zero] at hpow; omega

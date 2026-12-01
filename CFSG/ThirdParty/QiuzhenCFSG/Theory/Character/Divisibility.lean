@@ -169,7 +169,7 @@ private lemma centralElementIntertwiner_eq_scalar
   obtain ⟨a, ha⟩ :
       ∃ a : ℂ, a • (1 : Representation.IntertwiningMap ρ ρ) =
         centralElementIntertwiner (ρ := ρ) z hz :=
-    (finrank_eq_one_iff_of_nonzero'
+    (finrank_eq_one_iff_of_ne_zero'
       (K := ℂ) (V := Representation.IntertwiningMap ρ ρ)
       (1 : Representation.IntertwiningMap ρ ρ) hone_ne_zero).mp hfin
       (centralElementIntertwiner (ρ := ρ) z hz)

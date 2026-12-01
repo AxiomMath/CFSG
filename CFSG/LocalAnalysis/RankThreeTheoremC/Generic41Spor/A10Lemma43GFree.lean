@@ -69,6 +69,7 @@ theorem a10t1_gf_card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
 theorem a10t1_gf_fiveRes_eq_of_iso {K : Type} [Group K] [Finite K] {Λ : Subgroup K}
     (e : ↥Λ ≃* alternatingGroup (Fin 5)) : fiveRes Λ = Λ := by
   refine le_antisymm (a10t1_gf_fiveRes_le Λ) ?_
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hsimple : IsSimpleGroup ↥Λ := e.isSimpleGroup
   have hN : ((fiveRes Λ).subgroupOf Λ).Normal := ⟨fun x hx g => by
     rw [Subgroup.mem_subgroupOf] at hx ⊢
@@ -293,6 +294,7 @@ theorem a10g_aut_perm {K : Type} [Group K] [Finite K] {S Λ₁ Λ₂ : Subgroup 
       (Λ₁.map φ.toMonoidHom = Λ₂ ∧ Λ₂.map φ.toMonoidHom = Λ₁) := by
   obtain ⟨e₁⟩ := h.iso₁
   obtain ⟨e₂⟩ := h.iso₂
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hs₁ : IsSimpleGroup ↥Λ₁ := e₁.isSimpleGroup
   have hs₂ : IsSimpleGroup ↥Λ₂ := e₂.isSimpleGroup
   have hN : (Λ₁ ⊔ Λ₂).map φ.toMonoidHom = Λ₁ ⊔ Λ₂ := by
@@ -373,6 +375,7 @@ theorem a10g_aut5 (hX : A10Facts) (hXe : A10Ext) {K : Type} [Group K] [Finite K]
       have : IsSimpleGroup (alternatingGroup (Fin 10)) := alternatingGroup.isSimpleGroup (by simp)
       have : IsSimpleGroup K := eK.isSimpleGroup
       obtain ⟨e₁⟩ := h.iso₁
+      have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
       have hΛ₁ne : Λ₁ ≠ ⊥ := (Subgroup.isSimpleGroup_iff.mp e₁.isSimpleGroup).1
       rcases Subgroup.Normal.eq_bot_or_eq_top (A10Gamma K (S : Subgroup K)) with h1 | h1
       · exact absurd (le_bot_iff.mp (h1 ▸ h.le_gamma₁)) hΛ₁ne

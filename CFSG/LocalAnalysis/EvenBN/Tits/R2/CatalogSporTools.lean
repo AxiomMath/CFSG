@@ -20,9 +20,9 @@ theorem card_centralizer_subgroup {G : Type*} [Group G] (H : Subgroup G) (h : H)
     simp only [mem_map, mem_inf, mem_centralizer_singleton_iff, Subgroup.coe_subtype]
     constructor
     · rintro ⟨y, hy, rfl⟩
-      exact ⟨y.2, by simpa using congrArg Subtype.val hy⟩
+      exact ⟨y.2, by simpa [Commute, SemiconjBy] using congrArg Subtype.val hy⟩
     · rintro ⟨hx, hxc⟩
-      exact ⟨⟨x, hx⟩, Subtype.ext (by simpa using hxc), rfl⟩
+      exact ⟨⟨x, hx⟩, Subtype.ext (by simpa using hxc.eq), rfl⟩
   rw [← hmap, card_map_of_injective H.subtype_injective]
 
 end CFSG.LocalAnalysis.EvenBN.Tits.R2

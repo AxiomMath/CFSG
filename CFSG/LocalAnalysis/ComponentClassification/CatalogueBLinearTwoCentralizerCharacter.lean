@@ -44,7 +44,7 @@ theorem exists_scalarDisplacement {K : Type*} [Field K]
     ∃ c : Kˣ, A * B.val * GeneralLinearGroup.scalar (Fin 2) c = B.val * A := by
   apply ProjGenLinGroup.mk_eq_mk_iff.mp
   simpa only [map_mul] using
-    (Subgroup.mem_centralizer_singleton_iff.mp B.property).symm
+    ((Subgroup.mem_centralizer_singleton_iff.mp B.property).symm).eq
 
 @[expose] def scalarDisplacement {K : Type*} [Field K]
     (A : GeneralLinearGroup (Fin 2) K) (B : projectiveCentralizerLift A) : Kˣ :=

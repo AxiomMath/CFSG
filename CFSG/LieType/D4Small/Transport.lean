@@ -50,7 +50,7 @@ private theorem n_apply_eq {α : Fin 4 → ℤ} (hform : IsRootForm D ρ E j) (h
   have h3 : ρ (D.n α) = (1 + E α) * (1 + E (-α)) * (1 + E α) := by
     rw [D4Datum.n, map_mul, map_mul, h1, h2]
   rw [h3]
-  simp only [Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply, map_add,
+  simp only [mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self, map_add,
     hBx, hAAx, add_zero]
   rw [show x + E α x + (E α x + (E (-α) (E α x) + E α (E (-α) (E α x)))) =
       x + E (-α) (E α x) + E α (E (-α) (E α x)) + (E α x + E α x) from by abel,
@@ -72,7 +72,7 @@ theorem IsRootForm.weyl (hform : IsRootForm D ρ E j)
     exact hC.sub_not_mem a ha α hα haα
   have hAAx : E α (E α x) = 0 := by
     have h := congrArg (fun f : Module.End K X => f x) (IsRootForm.mul_self hform hα)
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hBAx : E (-α) (E α x) ∈ D.wtSpace ρ a := by
     have h1 : E α x ∈ D.wtSpace ρ (a + σ • castW (Nat.card Kˣ) α) := hE α hα a x hx
     have h2 := hE (-α) hα.neg (a + σ • castW (Nat.card Kˣ) α) (E α x) h1
@@ -134,7 +134,7 @@ theorem IsRootForm.triangle (hform : IsRootForm D ρ E j) (hμ : ∃ μ : K, μ 
     eq_zero_of_mem_wtSpace_of_not_mem (D := D) (ρ := ρ) (C := C) hCw hb (hE β hβ a x hx)
   refine ⟨hd, IsD4Root.add hγ hβ hd, ?_⟩
   rw [IsRootForm.add_eq hform hμ hγ hβ hd]
-  simp only [LinearMap.add_apply, Module.End.mul_apply, hβx, map_zero, zero_add]
+  simp only [LinearMap.add_apply, mul_apply_eq_comp, hβx, map_zero, zero_add]
 
 omit [Finite K] in
 private theorem path_indep_ne (hform : IsRootForm D ρ E j) (hμ : ∃ μ : K, μ ≠ 0 ∧ μ ≠ 1)

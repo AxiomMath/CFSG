@@ -435,9 +435,9 @@ theorem barIn_K_isCompIn_at (hB : B_B2_g4) (hyp : Hyp2 G) (hMtop : M ≠ ⊤) (h
   have hObD : imgM M Oe ≤ D := by
     intro w hw
     obtain ⟨m, hm, rfl⟩ := mem_imgM_iff.1 hw
-    rw [hD, mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [hD, mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (mem_centralizer_singleton_iff.1 (hOeC hm))
+    exact Subtype.ext (mem_centralizer_singleton_iff.1 (hOeC hm)).eq
   set K' : Subgroup ↥D := (imgM M K).subgroupOf D with hK'
   set R' : Subgroup ↥D := (imgM M Oe).subgroupOf D with hR'
   have hK'Z : K' ≤ Z := by

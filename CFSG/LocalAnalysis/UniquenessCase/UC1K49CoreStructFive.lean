@@ -401,7 +401,7 @@ noncomputable def restrictActionOf {K V : Type*} [Field K] [AddCommGroup V] [Mod
     apply LinearMap.ext
     intro w
     apply Subtype.ext
-    simp [restrictUnit, LinearMap.restrict_apply, map_mul, Module.End.mul_apply]
+    simp [restrictUnit, LinearMap.restrict_apply, map_mul]
 
 section Context
 
@@ -551,8 +551,8 @@ theorem fixedAction_comm {i j : ℕ} (hi : i < 3) (hj : j < 3) (hij : i ≠ j)
     exact c.op_comm hi hj hij g.2 g'.2
   have hw := congrArg (fun f : Module.End (ZMod 2) (Additive (N ⧸ M.subgroupOf N)) =>
     f (w : Additive (N ⧸ M.subgroupOf N))) hcomm
-  rw [Module.End.mul_apply, Module.End.mul_apply] at hw
-  rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp] at hw
+  rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp]
   rw [fixedAction_apply c hi h0i g
       (((fixedAction c hj h0j g') : Module.End (ZMod 2) ↥(fixedSpace c)) w),
     fixedAction_apply c hj h0j g' w]

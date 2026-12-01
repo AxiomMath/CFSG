@@ -28,14 +28,14 @@ theorem spForm_spEnd_spEnd' (g : StatedSp r K) (y z : Fin r ⊕ Fin r → K) :
 
 theorem spEnd_spEnd_inv_apply' (g : StatedSp r K) (y : Fin r ⊕ Fin r → K) :
     spEnd g (spEnd g⁻¹ y) = y := by
-  rw [← Module.End.mul_apply, ← spEnd_mul, mul_inv_cancel, spEnd_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← spEnd_mul, mul_inv_cancel, spEnd_one, one_apply_eq_self]
 
 theorem conj_spTransvection' (g : StatedSp r K) (v : Fin r ⊕ Fin r → K) (t : K) :
     g * spTransvection v t * g⁻¹ = spTransvection (spEnd g v) t := by
   apply spLin_injective
   rw [map_mul, map_mul]
   refine Units.ext (LinearMap.ext fun y => ?_)
-  simp only [Units.val_mul, Module.End.mul_apply]
+  simp only [Units.val_mul, mul_apply_eq_comp]
   change spEnd g (spEnd (spTransvection v t) (spEnd g⁻¹ y)) =
     spEnd (spTransvection (spEnd g v) t) y
   rw [spEnd_spTransvection, spEnd_spTransvection, map_add, map_smul, spEnd_spEnd_inv_apply']
@@ -93,13 +93,13 @@ theorem spEnd_mem_span_of_commute (hK : Nat.card K = 2)
   have hAc := hcomm _ hcF
   have hAc' : ∀ z, spEnd A (spEnd (h * tv * h⁻¹ * tv⁻¹) z) =
       spEnd (h * tv * h⁻¹ * tv⁻¹) (spEnd A z) := fun z => by
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← spEnd_mul, ← spEnd_mul, hAc]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← spEnd_mul, ← spEnd_mul, hAc]
   have hceq : h * tv * h⁻¹ * tv⁻¹ = spTransvection v' (1 : K) * spTransvection v (-1 : K) := by
     rw [hconj, htv, spTransvection_inv]
   have hcz : ∀ z, spEnd (h * tv * h⁻¹ * tv⁻¹) z =
       (z + (-1 * spForm r K z v) • v) +
         (1 * spForm r K (z + (-1 * spForm r K z v) • v) v') • v' := fun z => by
-    rw [hceq, spEnd_mul, Module.End.mul_apply, spEnd_spTransvection, spEnd_spTransvection]
+    rw [hceq, spEnd_mul, mul_apply_eq_comp, spEnd_spTransvection, spEnd_spTransvection]
   have hspan : ∀ z, ∃ a b : K, spEnd (h * tv * h⁻¹ * tv⁻¹) z = z + a • v + b • v' := fun z => by
     refine ⟨-1 * spForm r K z v, 1 * spForm r K (z + (-1 * spForm r K z v) • v) v', ?_⟩
     rw [hcz]

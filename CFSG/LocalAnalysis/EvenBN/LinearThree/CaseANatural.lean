@@ -204,21 +204,21 @@ theorem le_card_of_invariant {n : ℕ} (hn : 2 ≤ n) (hn3 : n ≠ 3) {F : Type*
       invFun := fun u => ⟨ρ g⁻¹ u, hU g⁻¹ u u.2⟩
       left_inv := fun u => Subtype.ext (by
         change ρ g⁻¹ (ρ g u) = u
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply])
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self])
       right_inv := fun u => Subtype.ext (by
         change ρ g (ρ g⁻¹ u) = u
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply])
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self])
       map_add' := fun u v => Subtype.ext (map_add (ρ g) (u : M) v) }
   let ρU : SL(2, F) →* MulAut (Multiplicative U) :=
     { toFun := fun g => AddEquiv.toMultiplicative (e g)
       map_one' := by
         ext u
         change ρ 1 (Multiplicative.toAdd u : U) = (Multiplicative.toAdd u : U)
-        rw [map_one, Module.End.one_apply]
+        rw [map_one, one_apply_eq_self]
       map_mul' := fun g h => by
         ext u
         change ρ (g * h) (Multiplicative.toAdd u : U) = ρ g (ρ h (Multiplicative.toAdd u : U))
-        rw [map_mul, Module.End.mul_apply] }
+        rw [map_mul, mul_apply_eq_comp] }
   have hinj : Function.Injective ρU := by
     rw [← MonoidHom.ker_eq_bot_iff]
     have := MonoidHom.normal_ker ρU
@@ -477,7 +477,7 @@ theorem kappa_eq_zero_iff (w : WData d Vi q) (x : Additive w.WN) :
 theorem act_kappa (w : WData d Vi q) {g : w.Nbar} (hg : g * w.tbar = w.tbar * g)
     (x : Additive w.WN) : w.act g (w.kappa x) = w.kappa (w.act g x) := by
   simp only [LinearMap.sub_apply, LinearMap.id_apply, map_sub]
-  rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, hg]
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, hg]
 
 end WData
 

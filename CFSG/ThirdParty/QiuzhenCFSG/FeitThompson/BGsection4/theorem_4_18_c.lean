@@ -153,8 +153,8 @@ public theorem CFSG.theorem_4_18_c {G : Type*} [Group G] [Finite G] {p : ℕ} [F
     let : Fact (IsPGroup p R) := ⟨hR_p⟩
     exact theorem_4_17 (R := R) (A := A) (p := p) hpodd hsolvA hR_rank hAodd
   have hmap_der : DQ.map φA = derivedSubgroup A := by
-    simpa [DQ, derivedSubgroup, derivedSeries_one] using
-      (map_derivedSeries_eq (f := φA) φ.rangeRestrict_surjective 1)
+    change Subgroup.map φA (Subgroup.derivedSeries Q 1) = Subgroup.derivedSeries A 1
+    exact Subgroup.map_derivedSeries_eq (f := φA) φ.rangeRestrict_surjective 1
   let ψ : DQ →* derivedSubgroup A :=
     (φA.comp DQ.subtype).codRestrict (derivedSubgroup A) (by
       intro x
@@ -195,8 +195,8 @@ public theorem CFSG.theorem_4_18_c {G : Type*} [Group G] [Finite G] {p : ℕ} [F
     exact htopDQ_p.of_equiv Subgroup.topEquiv
   let Dbar : Subgroup Q := D.map q
   have hDbar_eq_DQ : Dbar = DQ := by
-    simpa [D, Dbar, DQ, derivedSubgroup, derivedSeries_one] using
-      (map_derivedSeries_eq (f := q) (QuotientGroup.mk'_surjective M) 1)
+    change Subgroup.map q (Subgroup.derivedSeries G 1) = Subgroup.derivedSeries Q 1
+    exact Subgroup.map_derivedSeries_eq (f := q) (QuotientGroup.mk'_surjective M) 1
   let qD : D →* DQ :=
     (q.comp D.subtype).codRestrict DQ (by
       intro x

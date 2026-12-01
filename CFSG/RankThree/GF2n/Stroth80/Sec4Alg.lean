@@ -54,7 +54,7 @@ theorem eq_one_of_commutes_odd {K E Γ : Type*} [Field K] [Finite K] [CharP K 2]
     | zero => intro e; simp
     | succ n ih =>
       intro e
-      rw [pow_succ, Module.End.mul_apply, hTl, ih, hpowlin, smul_smul, ← pow_succ,
+      rw [pow_succ, mul_apply_eq_comp, hTl, ih, hpowlin, smul_smul, ← pow_succ,
         pow_succ (ρ γ) n, Equiv.Perm.mul_apply]
   have hρpow : (ρ γ) ^ orderOf γ = 1 := by
     rw [← map_pow, pow_orderOf_eq_one, map_one]
@@ -87,7 +87,7 @@ theorem eq_one_of_commutes_odd {K E Γ : Type*} [Field K] [Finite K] [CharP K 2]
     obtain ⟨e, he⟩ := hv
     refine ⟨S e, ?_⟩
     have he' : Tl e - e = v := by simpa using he
-    simp only [LinearMap.sub_apply, Module.End.one_apply]
+    simp only [LinearMap.sub_apply, one_apply_eq_self]
     rw [hTcomm S hS e, ← he', map_sub]
   have hRbot : LinearMap.range (Tl - 1) = ⊥ := by
     by_contra hne
@@ -95,7 +95,7 @@ theorem eq_one_of_commutes_odd {K E Γ : Type*} [Field K] [Finite K] [CharP K 2]
     obtain ⟨a, ha⟩ := (hfix v).mp hvfix
     have hvker : v ∈ LinearMap.ker (Tl - 1) := by
       rw [LinearMap.mem_ker, ha]
-      simp only [LinearMap.sub_apply, Module.End.one_apply, map_smul, hTlb, sub_self, smul_zero]
+      simp only [LinearMap.sub_apply, one_apply_eq_self, map_smul, hTlb, sub_self, smul_zero]
     have : v ∈ LinearMap.ker (Tl - 1) ⊓ LinearMap.range (Tl - 1) := ⟨hvker, hvR⟩
     rw [hker] at this
     exact hv0 ((Submodule.mem_bot K).mp this)
@@ -470,6 +470,9 @@ theorem comm_of_inter_eq_bot {Γ : Type} [Group Γ] [Finite Γ] {Λ X : Subgroup
     have : Nontrivial ↥(X.subgroupOf Y) := by
       by_contra hcon
       rw [not_nontrivial_iff_subsingleton] at hcon
+      have : Subsingleton (↥(X.subgroupOf Y) ⧸ Subgroup.center ↥(X.subgroupOf Y)) :=
+        Quotient.instSubsingletonQuotient
+          (QuotientGroup.leftRel (Subgroup.center ↥(X.subgroupOf Y)))
       obtain ⟨a, b, hab⟩ := hq'.2.2
       exact hab (Subsingleton.elim _ _)
     exact Group.IsPerfect.not_isSolvable ↥(X.subgroupOf Y) inferInstance

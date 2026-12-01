@@ -117,7 +117,7 @@ theorem spInner_mem_centralizer_eta_iff (hK : Nat.card K = 2 ^ (2 * m + 1))
       exact (spInner_injective (mul_right_cancel h)).symm
     · intro h
       rw [h]
-  rw [Subgroup.mem_centralizer_singleton_iff, key, ← eta_apply_eq_iff hK]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, key, ← eta_apply_eq_iff hK]
   conv_lhs => rw [← (antiSpEquiv K).apply_symm_apply s]
   rw [exceptionalSpAut_pow_apply, (antiSpEquiv K).injective.eq_iff]
 
@@ -167,7 +167,8 @@ theorem inner_inf_centralizer_eta (hK : Nat.card K = 2 ^ (2 * m + 1)) :
 
 theorem exceptionalAut_mem_centralizer_eta :
     exceptionalAut K ∈ Subgroup.centralizer {exceptionalAut K ^ (2 * m + 1)} := by
-  rw [Subgroup.mem_centralizer_singleton_iff, ← pow_succ, ← pow_succ']
+  rw [Subgroup.mem_centralizer_singleton_iff]
+  exact Commute.self_pow _ _
 
 theorem centralizer_eta (hK : Nat.card K = 2 ^ (2 * m + 1)) :
     Subgroup.centralizer {exceptionalAut K ^ (2 * m + 1)} =

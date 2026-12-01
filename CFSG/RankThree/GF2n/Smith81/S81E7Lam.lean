@@ -85,7 +85,7 @@ theorem xu_perp_comm_jOp [CharP K 2] {β : Fin (Tag.rank .E7) → ℤ} (hβ : β
   intro v
   apply Finsupp.ext
   intro b
-  rw [Module.End.mul_apply, Module.End.mul_apply, xu_apply_coord hβ'.1 c (jOp m v) b]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, xu_apply_coord hβ'.1 c (jOp m v) b]
   simp only [jOp_apply]
   by_cases hb1 : pr b β = 1
   · have hb' : pr b (-β) = -1 := by rw [pr_neg, hb1]
@@ -145,9 +145,9 @@ theorem Lam_stabilizes_V0 [CharP K 2] {l : (Module.End K (V K))ˣ} (hl : l ∈ L
         inv_mem' := ?_ }, fun g => Iff.rfl⟩
     · rintro a b ⟨ha1, ha2⟩ ⟨hb1, hb2⟩
       refine ⟨fun w hw => ?_, fun w hw => ?_⟩
-      · rw [Units.val_mul, Module.End.mul_apply]
+      · rw [Units.val_mul, mul_apply_eq_comp]
         exact ha1 _ (hb1 w hw)
-      · rw [mul_inv_rev, Units.val_mul, Module.End.mul_apply]
+      · rw [mul_inv_rev, Units.val_mul, mul_apply_eq_comp]
         exact hb2 _ (ha2 w hw)
     · refine ⟨fun w hw => ?_, fun w hw => ?_⟩ <;> simpa using hw
     · rintro x ⟨hx1, hx2⟩
@@ -452,7 +452,7 @@ theorem Lam_swap [CharP K 2] {β : Fin (Tag.rank .E7) → ℤ} (hβ : β ∈ Per
     intro x y
     calc x + y + (y + (x + y)) = (x + x) + (y + y) + y := by abel
       _ = y := by simp [hvv]
-  simp only [Units.val_mul, Module.End.mul_apply, map_add, A1, A2, B1, B2]
+  simp only [Units.val_mul, mul_apply_eq_comp, map_add, A1, A2, B1, B2]
   exact gen _ _
 
 theorem Lam_transitive_wt [CharP K 2] {a b : Fin e7Data.d} (ha : a ∈ idx0) (hb : b ∈ idx0) :
@@ -467,7 +467,7 @@ theorem Lam_transitive_wt [CharP K 2] {a b : Fin e7Data.d} (ha : a ∈ idx0) (hb
       obtain ⟨β, hβ, hpa, hsh⟩ := adjD_iff.1 hcd
       obtain ⟨m, hm, hm_eq⟩ := Lam_swap (K := K) hβ hpa
       refine ⟨m * l, mul_mem hm hl, ?_⟩
-      rw [Units.val_mul, Module.End.mul_apply, hl_eq, hm_eq, hsh]
+      rw [Units.val_mul, mul_apply_eq_comp, hl_eq, hm_eq, hsh]
   exact key b (connected_idx0 ha hb)
 
 section Irred

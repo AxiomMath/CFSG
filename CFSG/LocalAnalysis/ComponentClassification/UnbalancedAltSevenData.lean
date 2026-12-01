@@ -8,13 +8,14 @@ public noncomputable section
 namespace CFSG.ComponentClassification.UnbalancedAltSeven
 
 open Equiv Subgroup CFSG.Sporadic.Ly CFSG.Sporadic.LySchreier
+open Certificates.certificate3085 (lySeed)
 
-@[expose] def lyPi : lyC →* alternatingGroup (Fin 11) :=
+@[expose] def lyPi : lyC lySeed →* alternatingGroup (Fin 11) :=
   lyCoverEquiv.toMonoidHom.comp (QuotientGroup.mk' zGroup)
 
-theorem lyPi_apply (g : lyC) : lyPi g = lyCoverEquiv (g : lyC ⧸ zGroup) := rfl
+theorem lyPi_apply (g : lyC lySeed) : lyPi g = lyCoverEquiv (g : lyC lySeed ⧸ zGroup) := rfl
 
-theorem coe_lyPi (g : lyC) : (lyPi g : Perm (Fin 11)) = imgC g := rfl
+theorem coe_lyPi (g : lyC lySeed) : (lyPi g : Perm (Fin 11)) = imgC g := rfl
 
 theorem lyPi_surjective : Function.Surjective lyPi :=
   lyCoverEquiv.surjective.comp (QuotientGroup.mk'_surjective zGroup)
@@ -25,15 +26,15 @@ theorem lyPi_ker : lyPi.ker = zGroup := by
 
 theorem lyPi_zC : lyPi zC = 1 := (MonoidHom.mem_ker).1 (lyPi_ker ▸ mem_zpowers zC)
 
-theorem lyCoverEquiv_unique (e : lyC ⧸ zGroup ≃* alternatingGroup (Fin 11))
+theorem lyCoverEquiv_unique (e : lyC lySeed ⧸ zGroup ≃* alternatingGroup (Fin 11))
     (he : ∀ j < 12, ∀ x : Fin 11,
-      (e (QuotientGroup.mk ⟨cStar j, cStar_mem j⟩) : Perm (Fin 11)) x = pStar j x) :
+      (e (QuotientGroup.mk ⟨cStar lySeed j, cStar_mem lySeed j⟩) : Perm (Fin 11)) x = pStar j x) :
     e = lyCoverEquiv := by
   have hhom : e.toMonoidHom.comp (QuotientGroup.mk' zGroup) =
       lyCoverEquiv.toMonoidHom.comp (QuotientGroup.mk' zGroup) := by
-    apply MonoidHom.eq_of_eqOn_dense closure_cC
+    apply MonoidHom.eq_of_eqOn_dense (closure_cC lySeed)
     rintro _ ⟨i, rfl⟩
-    have hc : cC i = ⟨cStar i, cStar_mem i⟩ := Subtype.ext (cSeed_eq_cStar i).symm
+    have hc : cC lySeed i = ⟨cStar lySeed i, cStar_mem lySeed i⟩ := Subtype.ext (cSeed_eq_cStar i).symm
     apply Subtype.ext
     ext x
     simp only [MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom, Function.comp_apply,
@@ -47,9 +48,9 @@ theorem lyCoverEquiv_unique (e : lyC ⧸ zGroup ≃* alternatingGroup (Fin 11))
     QuotientGroup.mk'_apply] at this
   rw [this]
 
-@[expose] def altSevenE : Subgroup lyC := stabFour.comap lyPi
+@[expose] def altSevenE : Subgroup (lyC lySeed) := stabFour.comap lyPi
 
-theorem mem_altSevenE {g : lyC} :
+theorem mem_altSevenE {g : lyC lySeed} :
     g ∈ altSevenE ↔ ∀ i : Fin 11, i.val < 4 → (lyPi g : Perm (Fin 11)) i = i := Iff.rfl
 
 theorem zC_mem_altSevenE : zC ∈ altSevenE := by
@@ -72,13 +73,13 @@ theorem altSevenPi_apply_val (g : altSevenE) (i : Fin 7) :
 
 theorem alternating_seven_cover_data :
     (∀ j < 12, ∀ x : Fin 11,
-      (lyCoverEquiv (QuotientGroup.mk ⟨cStar j, cStar_mem j⟩) : Perm (Fin 11)) x = pStar j x) ∧
-    (∀ e : lyC ⧸ zGroup ≃* alternatingGroup (Fin 11), (∀ j < 12, ∀ x : Fin 11,
-      (e (QuotientGroup.mk ⟨cStar j, cStar_mem j⟩) : Perm (Fin 11)) x = pStar j x) →
+      (lyCoverEquiv (QuotientGroup.mk ⟨cStar lySeed j, cStar_mem lySeed j⟩) : Perm (Fin 11)) x = pStar j x) ∧
+    (∀ e : lyC lySeed ⧸ zGroup ≃* alternatingGroup (Fin 11), (∀ j < 12, ∀ x : Fin 11,
+      (e (QuotientGroup.mk ⟨cStar lySeed j, cStar_mem lySeed j⟩) : Perm (Fin 11)) x = pStar j x) →
         e = lyCoverEquiv) ∧
-    (∀ g : lyC, lyPi g = lyCoverEquiv (g : lyC ⧸ zGroup)) ∧
-    (∀ g : lyC, g ∈ altSevenE ↔ ∀ i : Fin 11, i.val < 4 → (lyPi g : Perm (Fin 11)) i = i) ∧
-    ((altSevenZ : lyC) : J) = lyz ∧
+    (∀ g : lyC lySeed, lyPi g = lyCoverEquiv (g : lyC lySeed ⧸ zGroup)) ∧
+    (∀ g : lyC lySeed, g ∈ altSevenE ↔ ∀ i : Fin 11, i.val < 4 → (lyPi g : Perm (Fin 11)) i = i) ∧
+    ((altSevenZ : lyC lySeed) : J lySeed) = lyz lySeed ∧
     ∀ (g : altSevenE) (i : Fin 7), ((altSevenPi g : Perm (Fin 7)) i).val =
       ((lyPi g : Perm (Fin 11)) ⟨i.val + 4, by omega⟩).val - 4 := by
   refine ⟨fun j hj x => ?_, lyCoverEquiv_unique, lyPi_apply, fun _ => Iff.rfl, rfl,

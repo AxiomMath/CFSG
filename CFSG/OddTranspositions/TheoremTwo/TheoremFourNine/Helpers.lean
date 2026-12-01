@@ -32,7 +32,7 @@ theorem le_of_odd_relIndex_of_A5 {H N X : Subgroup G} (_hNH : N ≤ H)
     have := hNn.conj_mem ⟨n, hXH hnX⟩ (by simpa [Subgroup.mem_subgroupOf] using hnN)
       ⟨g, hXH g.2⟩
     simpa [Subgroup.mem_subgroupOf] using this
-  have : IsSimpleGroup X := eX.isSimpleGroup
+  have : IsSimpleGroup X := eX.isSimpleGroup_congr.mpr (alternatingGroup.isSimpleGroup (by simp))
   rcases hXN.eq_bot_or_eq_top with h | h
   · exfalso
     have hbot : N ⊓ X = ⊥ := by

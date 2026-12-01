@@ -103,8 +103,8 @@ theorem gl4_comap_centralizer (a : G42) :
     (Subgroup.centralizer ({gl4Emb a} : Set G52)).comap gl4Emb = Subgroup.centralizer {a} := by
   ext x
   rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-  exact gl4Emb_injective.eq_iff
+    Subgroup.mem_centralizer_singleton_iff]
+  exact commute_map_iff gl4Emb_injective
 
 @[expose] def gl4AM : M4 :=
   !![0, 1, 0, 0; 1, 1, 0, 0; 0, 0, 1, 0; 0, 0, 0, 1]

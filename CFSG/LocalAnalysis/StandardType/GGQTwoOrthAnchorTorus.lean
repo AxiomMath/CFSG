@@ -212,7 +212,7 @@ private theorem oaC_zetaTorus_coordTorus {m : ℕ} (hm : 2 ≤ m) {ζ : K}
     | zero => intro x; simp
     | succ k ih =>
         intro x
-        rw [pow_succ, LinearEquiv.mul_apply, hcE, ih, pow_succ]
+        rw [pow_succ, mul_apply_eq_comp, hcE, ih, pow_succ]
         ring
   apply LinearEquiv.ext
   intro v

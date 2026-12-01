@@ -242,9 +242,9 @@ theorem blockDiag_one_mem_hypSU (h : UnitaryFieldData p f K) {Y : GL (Fin k) K}
 theorem starInv_map_transpose (h : UnitaryFieldData p f K) (X : GL (Fin a) K) :
     (((starInv h X : GL (Fin a) K) : Matrix (Fin a) (Fin a) K).map h.bar)ᵀ =
       ((X⁻¹ : GL (Fin a) K) : Matrix (Fin a) (Fin a) K) := by
-  simp only [coe_starInv, Matrix.transpose_map, Matrix.transpose_transpose]
+  rw [coe_starInv, Matrix.transpose_map, Matrix.transpose_transpose]
   ext i j
-  simp [h.bar_bar]
+  simp only [Matrix.map_apply, h.bar_bar]
 
 theorem blockDiag_starInv_mem_hypSU (h : UnitaryFieldData p f K) {X : GL (Fin a) K}
     (hX : X ∈ StatedSL a K) : blockDiag X 1 (starInv h X) ∈ hypSU h a k := by

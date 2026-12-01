@@ -78,8 +78,8 @@ theorem add_le_padicValNat_sup {Y : Type*} [Group Y] [Finite Y] (r : ℕ) [Fact 
       rw [← hn, ← card_map_of_injective (P₁.map π).subtype_injective]
       exact card_dvd_of_le hle
     obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
-    rw [hm]
-    refine padicValNat.eq_zero_of_not_dvd fun h => hr ?_
+    rw [hm, Nat.padicValNat_def]
+    refine multiplicity_eq_zero_of_not_dvd fun h => hr ?_
     exact (Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).mp
       ((Fact.out : r.Prime).dvd_of_dvd_pow h)
   have h3 : ∀ P : Subgroup Y, IsPComponent 2 P →

@@ -107,20 +107,20 @@ theorem exists_mem_perfectCore_of_surjective {H : Subgroup G} {K : Type*} [Group
     (ψ : ↥H →* K) (hψ : Function.Surjective ψ) (hK : commutator K = ⊤) (k : K) :
     ∃ l : ↥H, (l : G) ∈ perfectCore H ∧ ψ l = k := by
   obtain ⟨n, hn⟩ := exists_perfectCore_eq H
-  have htop : ∀ m : ℕ, derivedSeries K m = ⊤ := by
+  have htop : ∀ m : ℕ, Subgroup.derivedSeries K m = ⊤ := by
     intro m
     induction m with
     | zero => rfl
-    | succ m ih => rw [derivedSeries_succ, ih]; exact hK
-  have hk : k ∈ (derivedSeries ↥H n).map ψ := by
-    rw [map_derivedSeries_eq hψ n, htop n]; exact Subgroup.mem_top k
+    | succ m ih => rw [Subgroup.derivedSeries_succ, ih]; exact hK
+  have hk : k ∈ (Subgroup.derivedSeries ↥H n).map ψ := by
+    rw [Subgroup.map_derivedSeries_eq hψ n, htop n]; exact Subgroup.mem_top k
   obtain ⟨d, hd, rfl⟩ := hk
   refine ⟨d, ?_, rfl⟩
   rw [hn n le_rfl, derivedSeriesOf_eq_map_derivedSeries]
   exact ⟨d, hd, rfl⟩
 
 theorem perfectCore_subgroupOf_eq (H : Subgroup G) :
-    ∃ n, (perfectCore H).subgroupOf H = derivedSeries ↥H n := by
+    ∃ n, (perfectCore H).subgroupOf H = Subgroup.derivedSeries ↥H n := by
   obtain ⟨n, hn⟩ := exists_perfectCore_eq H
   refine ⟨n, ?_⟩
   rw [hn n le_rfl, derivedSeriesOf_eq_map_derivedSeries]

@@ -89,7 +89,7 @@ theorem commV_le_fixV_of_perfect {L₁ L₂ : Subgroup (MulAut V)}
   have hker : ∀ b : ↥L₂, f b = 1 := by
     intro b
     have : b ∈ commutator ↥L₂ := by rw [hperf.commutator_eq_top]; trivial
-    exact MonoidHom.mem_ker.1 (Abelianization.commutator_subset_ker f this)
+    exact MonoidHom.mem_ker.1 (Group.Abelianization.commutator_le_ker f this)
   intro b hb
   have := hker ⟨b, hb⟩
   exact mul_inv_eq_one.1 this

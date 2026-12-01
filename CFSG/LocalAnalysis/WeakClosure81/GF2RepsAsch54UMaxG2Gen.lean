@@ -16,8 +16,7 @@ private theorem comap_centralizer_singleton {A B : Type} [Group A] [Group B] (e 
     (z : A) : (centralizer ({e z} : Set B)).comap e.toMonoidHom = centralizer ({z} : Set A) := by
   ext x
   simp only [mem_comap, MulEquiv.coe_toMonoidHom, mem_centralizer_singleton_iff]
-  rw [← map_mul, ← map_mul]
-  exact e.injective.eq_iff
+  exact commute_map_iff (f := e.toMonoidHom) e.injective
 
 private theorem sup_centralizer_eq_top_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
     {z z' : A} (h : centralizer ({e z} : Set B) ⊔ centralizer ({e z'} : Set B) = ⊤) :

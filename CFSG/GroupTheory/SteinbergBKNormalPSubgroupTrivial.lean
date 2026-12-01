@@ -17,9 +17,9 @@ theorem normal_p_subgroup_irreducible_trivial {p : ℕ} [Fact p.Prime] {G : Type
   have hinv : ∀ g : G, ∀ w ∈ fixedSubspace ρ P, (ρ g : V →ₗ[ZMod p] V) w ∈ fixedSubspace ρ P := by
     intro g w hw x hx
     have hx' : g⁻¹ * x * g ∈ P := by
-      simpa only [inv_inv] using Subgroup.Normal.conj_mem inferInstance x hx g⁻¹
-    rw [← Module.End.mul_apply, ← Units.val_mul, ← map_mul,
-      show x * g = g * (g⁻¹ * x * g) by group, map_mul, Units.val_mul, Module.End.mul_apply,
+      exact Subgroup.Normal.conj_mem' inferInstance x hx g
+    rw [← mul_apply_eq_comp, ← Units.val_mul, ← map_mul,
+      show x * g = g * (g⁻¹ * x * g) by group, map_mul, Units.val_mul, mul_apply_eq_comp,
       hw _ hx']
   obtain ⟨v, hv0, hv⟩ := p_group_linear_fixed_vector hP (ρ.comp P.subtype)
   rcases hirr _ hinv with h | h

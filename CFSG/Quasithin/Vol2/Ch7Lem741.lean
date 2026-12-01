@@ -23,8 +23,8 @@ theorem not_isFOneModule_of_alphaH (hW : ∀ w : W, w ^ 2 = 1) {M : Subgroup (Mu
   by_cases hk : 2 ≤ rkIdx (fixV A)
   · have hmem : rkIdx (fixV A) ∈ alphaSet M := by
       refine ⟨hk, fixV A, fun htop => ?_, rfl, by omega⟩
-      rw [htop] at hk
-      simp [rkIdx] at hk
+      rw [htop, rkIdx, Nat.padicValNat_def] at hk
+      simp at hk
     have hne : (alphaSet M).Nonempty := ⟨_, hmem⟩
     unfold alphaH at hα
     rw [ite_eq_left hne] at hα
@@ -38,7 +38,7 @@ theorem not_isFOneModule_of_alphaH (hW : ∀ w : W, w ^ 2 = 1) {M : Subgroup (Mu
       (hcardW ▸ (fixV A).index_dvd_card)
     have hjk : rkIdx (fixV A) = j := by
       unfold rkIdx
-      rw [hj, padicValNat.prime_pow]
+      rw [hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     have hA2le : 2 ≤ Nat.card A := by
       have : Nontrivial A := (Subgroup.nontrivial_iff_ne_bot A).mpr hA1
       exact Finite.one_lt_card

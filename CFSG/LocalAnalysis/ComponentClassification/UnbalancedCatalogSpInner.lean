@@ -142,6 +142,7 @@ theorem even_symplectic_inner_involution_full_centralizer_odd_core {r f : ℕ} (
     · rintro _ ⟨h, hh, rfl⟩
       refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_inf.mpr ⟨hIH (spInner_mem_inner h),
         spInner_mem_spSemilinearAutGroup h⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
+      show (spInner r K) h * (spInner r K) s = (spInner r K) s * (spInner r K) h
       rw [← map_mul, ← map_mul, commute_of_mem_flagKernel hs hh]
     · intro c hc n hn
       obtain ⟨⟨-, hcE⟩, hct⟩ := Subgroup.mem_inf.mp hc

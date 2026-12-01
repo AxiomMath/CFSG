@@ -89,7 +89,7 @@ theorem orthogonalGroup_matrixQuadraticForm (hodd : ringChar K ≠ 2) (R : GL (F
   rw [TauCeti.QuadraticMap.orthogonalGroup_eq_isometryGroup_polarBilin
     (IsRegular.of_ne_zero htwo).isSMulRegular]
   ext g
-  rw [TauCeti.BilinForm.mem_isometryGroup_iff,
+  rw [LinearMap.BilinForm.mem_isometryGroup_iff,
     CatalogueBAlternatingIsometry.mem_isometryGroup_iff, polarBilin_matrixQuadraticForm R hR]
   simp only [map_smul, LinearMap.smul_apply, smul_eq_mul]
   exact forall₂_congr fun x y => mul_right_inj' htwo

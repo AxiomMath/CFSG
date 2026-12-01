@@ -155,7 +155,7 @@ theorem exists_naturalRep_cmComm_of_irreducible
         change (φ (ssOf (s * t))) (x : M₀.E) =
           (φ (ssOf s)) ((φ (ssOf t)) (x : M₀.E))
         rw [show ssOf (s * t) = ssOf s * ssOf t from Subtype.ext rfl, map_mul,
-          LinearEquiv.mul_apply] }
+          mul_apply_eq_comp] }
   let Φ : (C ≃ₗ[K] C) ≃* GL (Fin d) K :=
     (Matrix.GeneralLinearGroup.toLin' b |>.trans
       (LinearMap.GeneralLinearGroup.generalLinearEquiv K C)).symm

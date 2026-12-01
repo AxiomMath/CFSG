@@ -75,7 +75,8 @@ theorem unitary_model (hGA : CFSG.Open.GriessAllModelsStatement) {p : ℕ} [hpp 
   have hn0 : 0 < n := by
     rcases Nat.eq_zero_or_pos n with rfl | h
     · have := hq.2
-      have : Subsingleton (StatedProj (StatedSU 0 (r ^ f) K)) := inferInstance
+      have : Subsingleton (StatedProj (StatedSU 0 (r ^ f) K)) :=
+        Quotient.instSubsingletonQuotient _
       exact absurd e.injective.subsingleton (not_subsingleton _)
     · exact h
   have hn5 : 5 ≤ n := hp5.trans (Nat.le_of_dvd hn0 hpn)

@@ -107,7 +107,8 @@ theorem exists_y_order_three (h113 : StageLemma14113) (h37 : A37ForSQTK) (h38 : 
   have hk1 : k ≤ 1 := by
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hne : Nat.card ↥(YC153 Yp L) ≠ 0 := Nat.card_pos.ne'
-    have := (padicValNat_dvd_iff_le (p := 3) hne).mp hcard
+    have := (multiplicity_dvd_iff_le (p := 3) hne (n := k)).mp hcard
+    rw [Nat.padicValNat_def] at hval
     omega
   have hk0 : k ≠ 0 := by
     intro h0

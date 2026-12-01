@@ -137,7 +137,7 @@ private theorem exists_adapted_plane_aux3 {x : V ≃ₗ[F] V} {t : F} {v : V}
   clear hm
   induction m generalizing y with
   | zero => simpa using hy
-  | succ m ih => rw [pow_succ, LinearEquiv.mul_apply]; exact ih _ (hd.plane_invariant hy)
+  | succ m ih => rw [pow_succ, mul_apply_eq_comp]; exact ih _ (hd.plane_invariant hy)
 
 theorem exists_adapted_plane (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (hp : p.Prime)
     (hp2 : p ≠ 2) (hpq : p ∣ Nat.card F + 1) (hBb : IsElemAbelian p Bb) {N : Submodule F V}

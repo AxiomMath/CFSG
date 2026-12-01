@@ -129,21 +129,21 @@ theorem push_centralizer_singleton {ι : ↥C →* P} (hι : Function.Injective 
   · rintro ⟨c, hc, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
     constructor
-    · rw [← map_mul, ← map_mul]
-      apply congrArg ι
-      apply Subtype.ext
-      simpa using hc
+    · show ι c * ι ⟨g, hg⟩ = ι ⟨g, hg⟩ * ι c
+      rw [← map_mul, ← map_mul]
+      exact congrArg ι (Subtype.ext (by simpa using hc.eq))
     · exact ⟨c, rfl⟩
   · rintro ⟨hp, hr⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hp
     obtain ⟨c, hc⟩ := MonoidHom.mem_range.mp hr
     refine ⟨c, ?_, hc⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have h1 : c * ⟨g, hg⟩ = ⟨g, hg⟩ * c := by
+    have h1 : Commute (c : ↥C) ⟨g, hg⟩ := by
+      rw [commute_iff_eq]
       apply hι
       rw [map_mul, map_mul, hc]
-      exact hp
-    simpa using congrArg (fun x : ↥C => (x : G)) h1
+      exact hp.eq
+    exact h1.map C.subtype
 
 theorem push_centralizer {ι : ↥C →* P} (hι : Function.Injective ι) {H : Subgroup G} (hH : H ≤ C) :
     push ι (centralizer (H : Set G)) = centralizer (push ι H : Set P) ⊓ ι.range := by

@@ -62,9 +62,9 @@ private theorem tA1_both (hext : IsExtension k Q₀ Q) {g : (Fin d → K) ≃ₗ
     exact ⟨fun v hv => by simpa using hv, fun v hv => by simpa using hv⟩
   | mul x y _ _ hx hy =>
     refine ⟨fun v hv => ?_, fun v hv => ?_⟩
-    · rw [LinearEquiv.mul_apply]
+    · rw [mul_apply_eq_comp]
       exact hx.1 _ (hy.1 v hv)
-    · rw [_root_.mul_inv_rev, LinearEquiv.mul_apply]
+    · rw [_root_.mul_inv_rev, mul_apply_eq_comp]
       exact hy.2 _ (hx.2 v hv)
   | inv x _ hx =>
     refine ⟨hx.2, fun v hv => ?_⟩
@@ -156,16 +156,16 @@ theorem exists_clear_fix (hext : IsExtension k Q₀ Q) {b : Fin d} (hb : b ∈ S
     obtain ⟨h', hh'mem, hh'u, hh'T, hh'b, hh'out⟩ := ih hT' hu' _ hyrat hEb
     refine ⟨h' * eichler Q (Pi.single (S.star b) 1 : Fin d → K)
       (t • (Pi.single c 1 : Fin d → K)), mul_mem hh'mem hEmem, ?_, ?_, ?_, ?_⟩
-    · rw [LinearEquiv.mul_apply, hEu, hh'u]
+    · rw [mul_apply_eq_comp, hEu, hh'u]
     · intro d hd
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       rcases Finset.mem_insert.mp hd with h1 | h1
       · rw [h1, hh'out c hcT hcs, hEc]
       · exact hh'T d h1
-    · rw [LinearEquiv.mul_apply]
+    · rw [mul_apply_eq_comp]
       exact hh'b
     · intro d hd hds
-      rw [LinearEquiv.mul_apply, hh'out d (fun h => hd (Finset.mem_insert_of_mem h)) hds]
+      rw [mul_apply_eq_comp, hh'out d (fun h => hd (Finset.mem_insert_of_mem h)) hds]
       exact hEout d (fun h => hd (by rw [h]; exact Finset.mem_insert_self c T)) hds
 
 theorem eq_single_of_support_pair {a : Fin d} (ha : a ∈ S.hyp) {x : Fin d → K} (hQx : Q x = 0)

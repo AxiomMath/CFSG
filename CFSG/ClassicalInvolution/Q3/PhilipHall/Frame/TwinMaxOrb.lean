@@ -74,7 +74,7 @@ theorem commutes_of_mutual_normalizer (hΩ : HypOmegaGen Ω) (h2 : ∀ J ∈ Ω,
     obtain ⟨n, hn⟩ := h2I.exists_card_eq
     obtain ⟨hv, hc⟩ := hΩ.omega4 J hJ J' hJ' hne
     have hval : padicValNat 2 (Nat.card ↥(J ⊓ J')) = n := by
-      rw [hn, padicValNat.prime_pow]
+      rw [hn, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     rw [hval] at hv hc
     rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hv with h0 | h1
     · rw [h0, pow_zero] at hn

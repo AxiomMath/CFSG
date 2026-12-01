@@ -27,7 +27,7 @@ private lemma fk3_apply_apply {e : OGroup Q} (he : e * e = 1) (v : V) :
     (e : V ≃ₗ[ZMod 3] V) ((e : V ≃ₗ[ZMod 3] V) v) = v := by
   have h : (e : V ≃ₗ[ZMod 3] V) * (e : V ≃ₗ[ZMod 3] V) = 1 := by
     simpa using congrArg (fun g : OGroup Q => (g : V ≃ₗ[ZMod 3] V)) he
-  rw [← LinearEquiv.mul_apply, h, LinearEquiv.coe_one, id]
+  rw [← mul_apply_eq_comp, h, FunLike.coe_one_eq_id, id]
 
 private lemma fk3_sq_eq_one (x : ZMod 3) (hx : x * x = 1) : x = 1 ∨ x = -1 :=
   (by decide : ∀ y : ZMod 3, y * y = 1 → y = 1 ∨ y = -1) x hx

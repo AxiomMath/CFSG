@@ -43,7 +43,7 @@ theorem tprodCoord_tmul (x : ι₁ → k) (y : ι₂ → k) (a : ι₁) (b : ι�
   Representation.Equiv.mk tprodCoord (fun g => by
     refine TensorProduct.ext' fun x y => ?_
     ext ⟨a, b⟩
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, tprod_apply, TensorProduct.map_tmul,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Representation.tprod_apply, TensorProduct.map_tmul,
       tprodCoord_tmul, CFSG.QuasithinUnique.Setup.X7.matRep_apply, kronRep, MonoidHom.coe_mk,
       OneHom.coe_mk, Matrix.mulVec, dotProduct, Matrix.kroneckerMap_apply, Fintype.sum_prod_type]
     rw [Finset.sum_mul_sum]
@@ -271,7 +271,7 @@ theorem repMultiplicity_tprod_sub_quot {V : Type} [AddCommGroup V] [Module k V] 
     Representation.Equiv (tprod ρ τ) (tprod ρ' τ) :=
   Representation.Equiv.mk (LinearEquiv.rTensor X e.toLinearEquiv) (fun g => by
     refine TensorProduct.ext' fun v w => ?_
-    simp only [LinearMap.comp_apply, tprod_apply, TensorProduct.map_tmul, LinearEquiv.coe_coe,
+    simp only [LinearMap.comp_apply, Representation.tprod_apply, TensorProduct.map_tmul, LinearEquiv.coe_coe,
       LinearEquiv.rTensor_tmul]
     have h : e.toLinearEquiv (ρ g v) = ρ' g (e.toLinearEquiv v) :=
       IntertwiningMap.isIntertwining ρ ρ' e.toIntertwiningMap g v
@@ -346,7 +346,7 @@ theorem onlyT_tprod_T (hF : Fintype.card F = 2 ^ f) (hf : 1 ≤ f) :
         have h : matRep (natRepS (F := F) k i) g = matRep (natRepS (F := F) k (i % (2 * f))) g := by
           show Matrix.mulVecLin _ = Matrix.mulVecLin _
           rw [natRepS_mod (k := k) hF i g]
-        simp only [tprod_apply, h]
+        simp only [Representation.tprod_apply, h]
         rfl)
     have hmain : OnlyT (F := F) k f
         (tprod (matRep (tensorRepS (F := F) k B)) (matRep (natRepS (F := F) k (i % (2 * f))))) :=

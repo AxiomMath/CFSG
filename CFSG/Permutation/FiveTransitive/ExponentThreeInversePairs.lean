@@ -33,8 +33,8 @@ theorem even_ncard
     rw [pow_succ,pow_two,hsq,one_mul] at hc
     exact hone (hc ▸ g.val.property)
   let _ : Fact (Nat.Prime 2) := ⟨by decide⟩
-  let f : Function.End s := e.toFun
-  have hf : f ^ 2 = 1 := by
+  let f : s → s := e.toFun
+  have hf : f^[2] = id := by
     funext x
     exact DFunLike.congr_fun he x
   have hm := Equiv.Perm.card_fixedPoints_modEq (f := f) (p := 2) (n := 1)

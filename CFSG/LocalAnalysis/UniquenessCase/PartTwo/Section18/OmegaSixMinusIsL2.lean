@@ -170,7 +170,7 @@ theorem pCoreOf_derInf_pointStabilizer_std_ne_bot (hirr : ∀ s : F, s ^ 2 + b *
   let U : Subgroup (Gom Q6) := Lom Q6 P.e
   let D : Subgroup (Gom Q6) := F07.DerInf S
   obtain ⟨x, hx_inf, hx_ne⟩ := exists_ne_one_inf_derInf_Lom_T2J7 hirr
-  have hDS : D ≤ S := Subgroup.map_subtype_le (⨅ n : ℕ, derivedSeries ↥S n)
+  have hDS : D ≤ S := Subgroup.map_subtype_le (⨅ n : ℕ, Subgroup.derivedSeries ↥S n)
   have hnormU : ∀ x ∈ S, ∀ y ∈ U, x * y * x⁻¹ ∈ U :=
     fun x hx y hy => conj_mem_Lom_of_mem_pointStabilizer hx hy
   have hUp : IsPGroup 2 U := isPGroup_Lom P.e

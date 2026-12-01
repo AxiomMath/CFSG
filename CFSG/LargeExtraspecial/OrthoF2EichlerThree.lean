@@ -74,7 +74,7 @@ theorem orderOf_eichler_mul_eichler_of_nonsingular {a b c : V} (ha : q a = 0) (h
       _ = t₁ * 1 * t₁ := by rw [ht₂]
       _ = 1 := by rw [mul_one, ht₁]
   have hτa : (t₁ * t₂) a = b := by
-    rw [LinearEquiv.mul_apply, ht₂a, ht₁_acb]
+    rw [mul_apply_eq_comp, ht₂a, ht₁_acb]
   have hbane : b ≠ a := by
     intro h
     rw [h, polar_self_eq_zero q a] at hab
@@ -83,7 +83,7 @@ theorem orderOf_eichler_mul_eichler_of_nonsingular {a b c : V} (ha : q a = 0) (h
     intro h1
     have h2 : (t₁ * t₂) a = b := hτa
     rw [h1] at h2
-    simp only [LinearEquiv.coe_one, id] at h2
+    simp only [FunLike.coe_one_eq_id, id] at h2
     exact hbane h2.symm
   exact orderOf_eq_prime hcube hne
 
@@ -155,7 +155,7 @@ theorem orderOf_eichler_mul_eichler_of_hyperbolic {a b c d : V} (ha : q a = 0) (
       _ = t₁ * 1 * t₁ := by rw [ht₂]
       _ = 1 := by rw [mul_one, ht₁]
   have hτa : (t₁ * t₂) a = d := by
-    rw [LinearEquiv.mul_apply, ht₂a, ht₁_ad]
+    rw [mul_apply_eq_comp, ht₂a, ht₁_ad]
   have hdane : d ≠ a := by
     intro h
     rw [h, polar_comm q c a, hac] at hcd
@@ -164,7 +164,7 @@ theorem orderOf_eichler_mul_eichler_of_hyperbolic {a b c d : V} (ha : q a = 0) (
     intro h1
     have h2 : (t₁ * t₂) a = d := hτa
     rw [h1] at h2
-    simp only [LinearEquiv.coe_one, id] at h2
+    simp only [FunLike.coe_one_eq_id, id] at h2
     exact hdane h2.symm
   exact orderOf_eq_prime hcube hne
 
@@ -232,15 +232,15 @@ theorem eichler_mul_eichler_not_mem_zpowers_of_hyperbolic {a b c d : V} (ha : q 
     rw [show a + (d + a) = (a + a) + d from by abel]
     simp [vec_add_self]
   have hτa : τ a = d := by
-    rw [hτdef, LinearEquiv.mul_apply, ht₂a, ht₁_ad]
+    rw [hτdef, mul_apply_eq_comp, ht₂a, ht₁_ad]
   have ht₂d : t₂ d = d := by
     rw [ht₂def, eichler_apply_zmod2 hb hbd d, polar_comm q d b, hbd, polar_self_eq_zero q d,
       hd]
     simp
   have hτd : τ d = d + a := by
-    rw [hτdef, LinearEquiv.mul_apply, ht₂d, ht₁d]
+    rw [hτdef, mul_apply_eq_comp, ht₂d, ht₁d]
   have hτ₂a : (τ * τ) a = d + a := by
-    rw [LinearEquiv.mul_apply, hτa, hτd]
+    rw [mul_apply_eq_comp, hτa, hτd]
   have ht₃a : t₃ a = a := by rw [ht₃def]; exact eichler_apply_self a d
   have ht₄a : t₄ a = a + c := by
     rw [ht₄def, eichler_apply_zmod2 hb hbc a, hab, hac, hc]
@@ -249,7 +249,7 @@ theorem eichler_mul_eichler_not_mem_zpowers_of_hyperbolic {a b c d : V} (ha : q 
     rw [ht₃def, eichler_apply_zmod2 ha had c, polar_comm q c a, hac, hcd, hd]
     simp
   have hσa : σ a = c := by
-    rw [hσdef, LinearEquiv.mul_apply, ht₄a, map_add, ht₃a, ht₃c]
+    rw [hσdef, mul_apply_eq_comp, ht₄a, map_add, ht₃a, ht₃c]
     rw [show a + (c + a) = (a + a) + c from by abel]
     simp [vec_add_self]
   have hm0 : 0 ≤ k % (3 : ℤ) := Int.emod_nonneg k (by norm_num)
@@ -259,7 +259,7 @@ theorem eichler_mul_eichler_not_mem_zpowers_of_hyperbolic {a b c d : V} (ha : q 
     have hca : c = a := by
       have h1 : (1 : V ≃ₗ[ZMod 2] V) a = σ a :=
         congrArg (fun e : V ≃ₗ[ZMod 2] V => e a) hkmod
-      simp only [LinearEquiv.coe_one, id] at h1
+      simp only [FunLike.coe_one_eq_id, id] at h1
       rw [hσa] at h1
       exact h1.symm
     rw [hca, had] at hcd

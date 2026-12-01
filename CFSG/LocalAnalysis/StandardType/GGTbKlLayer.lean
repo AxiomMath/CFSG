@@ -107,7 +107,7 @@ private lemma tbkls12_rotLE_sub_self_aux :
 private lemma tbkls12_rotLE_sq_sub_self_aux :
     ∀ p : ZMod 2 × ZMod 2,
       (rotLE (ZMod 2) ^ 2) ((rotLE (ZMod 2) ^ 2) p) - (rotLE (ZMod 2) ^ 2) p = p := by
-  simp only [pow_two, LinearEquiv.mul_apply]
+  simp only [pow_two, mul_apply_eq_comp]
   decide
 
 private lemma tbkls12_rotPow_one_sub_self (p : ZMod 2 × ZMod 2) :

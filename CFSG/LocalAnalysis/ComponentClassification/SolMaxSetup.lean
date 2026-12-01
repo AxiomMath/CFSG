@@ -27,7 +27,7 @@ theorem zpowers_sq_le_center {H : Subgroup G} {x : G} (hxH : x ∈ H)
   intro h
   apply Subtype.ext
   have h1 := mem_centralizer_singleton_iff.mp (hH h.2)
-  simpa using h1
+  simpa using h1.eq
 
 theorem orderOf_mk_eq_two {A H : Subgroup G} {x : G} (hxH : x ∈ H) (hx2A : x ^ 2 ∈ A)
     (hxnA : x ∉ A) [(zpowers ((⟨x, hxH⟩ : ↥H) ^ 2)).Normal] :
@@ -154,7 +154,8 @@ theorem map_facts_of_centralizer (hx₀ : IsPGroup 2 (zpowers x₀))
   have hle : (centralizer ({x₀} : Set H₀)).map f ≤ centralizer ({f x₀} : Set (H₀ ⧸ N)) := by
     rintro _ ⟨y, hy, rfl⟩
     rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hy
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hy]
+    rw [mem_centralizer_singleton_iff]
+    exact hy.map f
   refine ⟨(map_mono hT₀C).trans hle, ?_, ?_, ?_, ?_⟩
   · have h := GSThmB.TwoQuot.isPComponent_map_of_le_centralizer f hT₀C (hfc _) hT₀
     exact (CatalogueBPrimeJoin.pComponent_subgroupOf_iff_of_subnormal (map_mono hT₀C) hle

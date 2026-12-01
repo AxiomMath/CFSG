@@ -40,7 +40,6 @@ theorem isCyclic_of_centralizer_subgroup_card_two [Finite Q] (hQ : IsPGroup 2 Q)
       {q : Q // Commute (q : G) x} := Equiv.subtypeEquivRight fun q => by
     simp only [Subgroup.mem_comap, Subgroup.subtype_apply,
       Subgroup.mem_centralizer_singleton_iff]
-    exact (commute_iff_eq (q : G) x).symm
   rw [← Nat.card_congr he]
   exact hcentral
 

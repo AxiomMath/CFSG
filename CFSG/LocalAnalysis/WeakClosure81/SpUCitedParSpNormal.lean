@@ -121,7 +121,7 @@ theorem spUCited_conj_mem_inf_normalizer (hr : 2 ≤ r) {g : ↥(StatedSp r K)}
         exact ⟨le_rfl, hr⟩)) hv
     have hxw : spEnd x (spEnd g⁻¹ v) = spEnd g⁻¹ v := hfixx _ hw
     have hgg : spEnd g (spEnd g⁻¹ v) = v := by
-      rw [← Module.End.mul_apply, ← spEnd_mul, mul_inv_cancel, spEnd_one]
+      rw [← mul_apply_eq_comp, ← spEnd_mul, mul_inv_cancel, spEnd_one]
       rfl
     calc spEnd y v = spEnd g (spEnd x (spEnd g⁻¹ v)) := by
           rw [hydecomp]
@@ -131,7 +131,7 @@ theorem spUCited_conj_mem_inf_normalizer (hr : 2 ≤ r) {g : ↥(StatedSp r K)}
   have hyinv_fix2 : ∀ v ∈ flag r K 2, spEnd y⁻¹ v = v := by
     intro v hv
     have h1 : spEnd y⁻¹ (spEnd y v) = v := by
-      rw [← Module.End.mul_apply, ← spEnd_mul, inv_mul_cancel, spEnd_one]
+      rw [← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one]
       rfl
     rwa [hfix2 v hv] at h1
   have hstab1 : y ∈ stabilizer r K (flag r K 1) := by
@@ -175,11 +175,11 @@ theorem spUCited_conj_mem_inf_normalizer (hr : 2 ≤ r) {g : ↥(StatedSp r K)}
           spUCited_spEnd_mem_flag
             (mem_flagStabilizer.mp hg' (i - 1) ⟨by omega, by omega⟩) hxw
         have hgg : spEnd g (spEnd g⁻¹ v) = v := by
-          rw [← Module.End.mul_apply, ← spEnd_mul, mul_inv_cancel, spEnd_one]
+          rw [← mul_apply_eq_comp, ← spEnd_mul, mul_inv_cancel, spEnd_one]
           rfl
         have heq : spEnd y v - v =
             spEnd g (spEnd x (spEnd g⁻¹ v) - spEnd g⁻¹ v) := by
-          rw [hydecomp, Module.End.mul_apply, Module.End.mul_apply, map_sub, hgg]
+          rw [hydecomp, mul_apply_eq_comp, mul_apply_eq_comp, map_sub, hgg]
         rw [heq]
         exact hconv
   have hyU : y ∈ unipotent r K := spUCited_mem_unipotent_of_sub_mem hyB hmem

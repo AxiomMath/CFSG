@@ -392,7 +392,7 @@ private theorem omk_commutator_fix {F : Type} [Field F] {V : Type} [AddCommGroup
   have h2 : e'⁻¹ v = c'⁻¹ • v := omk_inv_smul e' hc' h'
   have h1 : e⁻¹ v = c⁻¹ • v := omk_inv_smul e hc h
   calc (e * e' * e⁻¹ * e'⁻¹) v = e (e' (e⁻¹ (e'⁻¹ v))) := by
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp]
     _ = e (e' (e⁻¹ (c'⁻¹ • v))) := by rw [h2]
     _ = c'⁻¹ • e (e' (e⁻¹ v)) := by simp only [map_smul]
     _ = c'⁻¹ • e (e' (c⁻¹ • v)) := by rw [h1]
@@ -853,14 +853,14 @@ private theorem omk_commutator_le_rankOne_short (hF : GGSecFiveBPermLinOmKFrame 
               (spinAction (quadMinus (r + 2) (GaloisField 2 f) b c) u (minusVec (r + 2) i false))
             = spinAction (quadMinus (r + 2) (GaloisField 2 f) b c) (t * u)
                 (minusVec (r + 2) i false) := by
-              rw [← LinearEquiv.mul_apply, ← map_mul]
+              rw [← mul_apply_eq_comp, ← map_mul]
           _ = spinAction (quadMinus (r + 2) (GaloisField 2 f) b c) (u * t)
                 (minusVec (r + 2) i false) := by
               rw [htu]
           _ = spinAction (quadMinus (r + 2) (GaloisField 2 f) b c) u
                 (spinAction (quadMinus (r + 2) (GaloisField 2 f) b c) t
                   (minusVec (r + 2) i false)) := by
-              rw [map_mul, LinearEquiv.mul_apply]
+              rw [map_mul, mul_apply_eq_comp]
           _ = spinAction (quadMinus (r + 2) (GaloisField 2 f) b c) u
                 (((ζ : GaloisField 2 f))⁻¹ • minusVec (r + 2) i false) := by rw [htf]
           _ = ((ζ : GaloisField 2 f))⁻¹ •
@@ -880,14 +880,14 @@ private theorem omk_commutator_le_rankOne_short (hF : GGSecFiveBPermLinOmKFrame 
               (spinAction (quadMinus (r + 2) (GaloisField 2 f) b c) u (minusVec (r + 2) i true))
             = spinAction (quadMinus (r + 2) (GaloisField 2 f) b c) (t * u)
                 (minusVec (r + 2) i true) := by
-              rw [← LinearEquiv.mul_apply, ← map_mul]
+              rw [← mul_apply_eq_comp, ← map_mul]
           _ = spinAction (quadMinus (r + 2) (GaloisField 2 f) b c) (u * t)
                 (minusVec (r + 2) i true) := by
               rw [htu]
           _ = spinAction (quadMinus (r + 2) (GaloisField 2 f) b c) u
                 (spinAction (quadMinus (r + 2) (GaloisField 2 f) b c) t
                   (minusVec (r + 2) i true)) := by
-              rw [map_mul, LinearEquiv.mul_apply]
+              rw [map_mul, mul_apply_eq_comp]
           _ = spinAction (quadMinus (r + 2) (GaloisField 2 f) b c) u
                 ((ζ : GaloisField 2 f) • minusVec (r + 2) i true) := by rw [hte]
           _ = (ζ : GaloisField 2 f) •

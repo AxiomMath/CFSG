@@ -92,7 +92,7 @@ theorem coe_restrict_pow (c : V →ₗ[ZMod 2] V) (U : Submodule (ZMod 2) V) (hc
     (n : ℕ) (w : U) : (((c.restrict hc) ^ n) w : V) = (c ^ n) (w : V) := by
   induction n generalizing w with
   | zero => simp
-  | succ n ih => rw [pow_succ, pow_succ, Module.End.mul_apply, Module.End.mul_apply, ih]; rfl
+  | succ n ih => rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih]; rfl
 
 omit [Module.Finite (ZMod 2) V] in
 theorem aeval_restrict (c : V →ₗ[ZMod 2] V) (U : Submodule (ZMod 2) V) (hc : ∀ x ∈ U, c x ∈ U)
@@ -101,7 +101,7 @@ theorem aeval_restrict (c : V →ₗ[ZMod 2] V) (U : Submodule (ZMod 2) V) (hc :
   induction q using Polynomial.induction_on' generalizing w with
   | add f g hf hg => simp [hf, hg]
   | monomial n k =>
-    simp only [aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply,
+    simp only [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply,
       Submodule.coe_smul, coe_restrict_pow]
 
 omit [Module.Finite (ZMod 2) V] in
@@ -170,12 +170,12 @@ theorem dvd_of_le_ker {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (a b c : V →ₗ
           rw [Submodule.mem_sup]
           refine ⟨aeval c (t * h) u, Submodule.mem_inf.mpr ⟨hmem _, ?_⟩, aeval c (s * f) u,
             Submodule.mem_inf.mpr ⟨hmem _, ?_⟩, ?_⟩
-          · rw [LinearMap.mem_ker, ← Module.End.mul_apply, ← map_mul]
+          · rw [LinearMap.mem_ker, ← mul_apply_eq_comp, ← map_mul]
             have : f * (t * h) = t * (f * h) := by ring
-            rw [this, map_mul, Module.End.mul_apply, hu', map_zero]
-          · rw [LinearMap.mem_ker, ← Module.End.mul_apply, ← map_mul]
+            rw [this, map_mul, mul_apply_eq_comp, hu', map_zero]
+          · rw [LinearMap.mem_ker, ← mul_apply_eq_comp, ← map_mul]
             have : h * (s * f) = s * (f * h) := by ring
-            rw [this, map_mul, Module.End.mul_apply, hu', map_zero]
+            rw [this, map_mul, mul_apply_eq_comp, hu', map_zero]
           · rw [← LinearMap.add_apply, ← map_add]
             have : t * h + s * f = 1 := by linear_combination hst
             rw [this]; simp
@@ -197,13 +197,13 @@ theorem dvd_of_le_ker {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (a b c : V →ₗ
         · intro x y hxy; exact Subtype.ext (hai (congrArg Subtype.val hxy))
         · intro x y hxy; exact Subtype.ext (hbi (congrArg Subtype.val hxy))
         · exact LinearMap.ext fun w => Subtype.ext (by
-            simp only [Module.End.mul_apply, _root_.LinearMap.coe_restrict_apply]
+            simp only [mul_apply_eq_comp, _root_.LinearMap.coe_restrict_apply]
             exact congrArg (fun z => z (w : V)) hca)
         · exact LinearMap.ext fun w => Subtype.ext (by
-            simp only [Module.End.mul_apply, _root_.LinearMap.coe_restrict_apply]
+            simp only [mul_apply_eq_comp, _root_.LinearMap.coe_restrict_apply]
             exact congrArg (fun z => z (w : V)) hcb)
         · exact LinearMap.ext fun w => Subtype.ext (by
-            simp only [Module.End.mul_apply, _root_.LinearMap.coe_restrict_apply]
+            simp only [mul_apply_eq_comp, _root_.LinearMap.coe_restrict_apply]
             exact congrArg (fun z => z (w : V)) hba)
         · refine LinearMap.ext fun w => Subtype.ext ?_
           rw [aeval_restrict]

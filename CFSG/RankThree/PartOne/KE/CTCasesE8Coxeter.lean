@@ -146,14 +146,14 @@ theorem E8_thirty_cyclic_sylow (hmain : CyclicTorusTheorem) (K : Type) [Field K]
 
 theorem E8_fifteen_n0_odd (q : ℕ) (hq : 2 ≤ q) :
     Odd (q ^ 8 - q ^ 7 + q ^ 5 - q ^ 4 + q ^ 3 - q + 1) := by
-  rw [← Int.odd_coe_nat, cast_f15 hq, ← ZMod.intCast_eq_one_iff_odd]
+  rw [← Int.odd_natCast, cast_f15 hq, ← ZMod.intCast_eq_one_iff_odd]
   have key : ∀ y : ZMod 2, y ^ 8 - y ^ 7 + y ^ 5 - y ^ 4 + y ^ 3 - y + 1 = 1 := by decide
   push_cast
   exact key _
 
 theorem E8_thirty_n0_odd (q : ℕ) (hq : 2 ≤ q) :
     Odd (q ^ 8 + q ^ 7 - q ^ 5 - q ^ 4 - q ^ 3 + q + 1) := by
-  rw [← Int.odd_coe_nat, cast_f30 hq, ← ZMod.intCast_eq_one_iff_odd]
+  rw [← Int.odd_natCast, cast_f30 hq, ← ZMod.intCast_eq_one_iff_odd]
   have key : ∀ y : ZMod 2, y ^ 8 + y ^ 7 - y ^ 5 - y ^ 4 - y ^ 3 + y + 1 = 1 := by decide
   push_cast
   exact key _

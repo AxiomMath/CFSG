@@ -74,10 +74,10 @@ theorem wAct_wordK_decW
     wAct v0 (wordK w) (decW c) = decW (actWordQ w c) := by
   induction w generalizing c with
   | nil =>
-    rw [wordK, List.map_nil, List.prod_nil, wAct_one, Module.End.one_apply]
+    rw [wordK, List.map_nil, List.prod_nil, wAct_one, one_apply_eq_self]
     rfl
   | cons l w ih =>
-    rw [wordK, List.map_cons, List.prod_cons, wAct_mul, Module.End.mul_apply,
+    rw [wordK, List.map_cons, List.prod_cons, wAct_mul, mul_apply_eq_comp,
       wAct_alphaK_decW (hw l (by simp)) c]
     exact ih (fun l' hl' => hw l' (List.mem_cons_of_mem _ hl')) _
 

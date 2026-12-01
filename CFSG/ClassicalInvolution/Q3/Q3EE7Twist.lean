@@ -57,7 +57,7 @@ theorem e7_twisted_derived (hp2 : p ≠ 2) {e : ℕ} (he : 1 ≤ e) (h3 : 3 < p 
     (hg₁x : g₁ * x * g₁⁻¹ = rootDiagUnit .E7 (signCharTuple (k := k) (signMaskChar .E7 r.mask)))
     (hcoc : g₁ * (frobTwistGL .E7 k p e 1 g₁)⁻¹ = wordWeylMatrix .E7 k l)
     {J : Subgroup (ModGL .E7 k)} (hJs : IsSubnormal J (⁅R, R⁆ ⊓ Subgroup.centralizer {x}))
-    (hsolv : Group.IsSolvable J) (hodd : IsOddGenerated J) : derivedSeries ↥J 2 = ⊥ := by
+    (hsolv : Group.IsSolvable J) (hodd : IsOddGenerated J) : Subgroup.derivedSeries ↥J 2 = ⊥ := by
   classical
   have hk2 : ringChar k ≠ 2 := by
     rw [ringChar.eq k p]

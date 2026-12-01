@@ -1380,8 +1380,9 @@ theorem g2Eight_centralizer_solvable_long {K : Type} [Field K] [Finite K] (hK : 
     have h1 := congrArg Subtype.val hab
     exact Subtype.ext (Subtype.ext h1)
   have : Group.IsSolvable ↥(commutator ↥C) := Group.isSolvable_of_isSolvable_injective hf
-  exact Group.isSolvable_of_ker_le_range (commutator ↥C).subtype (Abelianization.of : ↥C →* Abelianization ↥C)
-    (by rw [Abelianization.ker_of, Subgroup.range_subtype])
+  exact Group.isSolvable_of_ker_le_range (commutator ↥C).subtype
+    (Group.Abelianization.of : ↥C →* Group.Abelianization ↥C)
+    (by rw [Group.Abelianization.ker_of, Subgroup.range_subtype])
 
 theorem g2Eight_centralizer_solvable {K : Type} [Field K] [Finite K] (hK : Nat.card K = 8)
     {D : Subgroup ↥(adjointGroup .G2 K)} (hD : IsElemAbelian 3 D) (h9 : 9 ≤ Nat.card D) :

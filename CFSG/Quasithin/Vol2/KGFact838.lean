@@ -219,8 +219,9 @@ theorem eq_sylow_of_not_three_he
     rw [Nat.card_congr e.toEquiv,
       show Nat.card (NativeSporadic.Carrier .He) = 4030387200 from CFSG.Sporadic.He.card_He]
     norm_num
-  rcases CFSG.QuasithinUnique.Ch1.SporLat.He.he_overgroups hQ (isSylowTwoOf_top_of_sylow S) hSX
-    with h | ⟨m, hm, hcard, -⟩
+  rcases CFSG.QuasithinUnique.Ch1.SporLat.He.he_overgroups
+      (inferInstance : CFSG.QuasithinUnique.Ch1.SporLat.He.HeOverFacts) hQ
+      (isSylowTwoOf_top_of_sylow S) hSX with h | ⟨m, hm, hcard, -⟩
   · exfalso
     apply h3
     rw [h, Subgroup.card_top, hQcard]

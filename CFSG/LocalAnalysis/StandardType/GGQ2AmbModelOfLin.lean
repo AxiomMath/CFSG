@@ -62,10 +62,10 @@ theorem mem_ggFixedSubmodule_closure_iff (hp2 : p ≠ 2) (ι : Additive E ≃+ V
       rw [hlin, hv i hi, zero_smul, sub_zero]
     | one => simp
     | mul ψ χ _ _ hψ hχ =>
-      rw [map_mul, LinearEquiv.mul_apply, hχ, hψ]
+      rw [map_mul, mul_apply_eq_comp, hχ, hψ]
     | inv ψ _ hψ =>
       calc ggLin (p := p) ι ψ⁻¹ v = ggLin (p := p) ι ψ⁻¹ (ggLin (p := p) ι ψ v) := by rw [hψ]
-        _ = v := by rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl
+        _ = v := by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl
 
 end LinInv
 

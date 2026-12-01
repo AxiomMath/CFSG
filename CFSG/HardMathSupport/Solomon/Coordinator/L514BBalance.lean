@@ -24,7 +24,7 @@ theorem l514b_lBalancePLayer_centralizer_le
     (P : Subgroup X) (hP : IsPGroup p P) :
     lBalancePLayer p (centralizer (P : Set X)) ≤ lBalancePLayer p ⊤ := by
   induction hn : Nat.card P using Nat.strong_induction_on generalizing P with
-  | h n ih =>
+  | ind n ih =>
   by_cases hbot : P = ⊥
   · subst hbot
     have htop : centralizer ((⊥ : Subgroup X) : Set X) = ⊤ :=

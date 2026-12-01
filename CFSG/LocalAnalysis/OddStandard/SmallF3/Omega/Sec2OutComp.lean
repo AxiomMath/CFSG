@@ -76,7 +76,7 @@ theorem mem_fixSub_projAut_iff (hQ : Q.Nondegenerate) (x : OGroup Q) (p : ↥(om
 theorem mem_cOmega_iff (hQ : Q.Nondegenerate) (x : OGroup Q) (g : ↥(omegaGroup hQ)) :
     g ∈ cOmega hQ x ↔ (g : OGroup Q) * x = x * (g : OGroup Q) := by
   change (g : OGroup Q) ∈ Subgroup.centralizer ({x} : Set (OGroup Q)) ↔ _
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem omegaToProj_mem_fix (hQ : Q.Nondegenerate) {x : OGroup Q} {g : ↥(omegaGroup hQ)}
     (hg : g ∈ cOmega hQ x) : omegaToProj hQ g ∈ fixSub (projAut hQ x) := by

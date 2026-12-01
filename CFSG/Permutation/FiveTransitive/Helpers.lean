@@ -1596,8 +1596,8 @@ private theorem not_card_eq_five_tuple_mul_small_two_power_of_card_thirteen
     change
       (Subgroup.normalizer (S : Set P)).index % 13 = 1 at hsmod
     interval_cases C.relIndex (Subgroup.normalizer (S : Set P))
-    all_goals try norm_num at hrDvd
-    all_goals try norm_num at hCindex
+    all_goals norm_num at hrDvd
+    all_goals norm_num at hCindex
     all_goals omega
 
 private theorem card_eq_factorial_of_five_transitive_of_card_le_six

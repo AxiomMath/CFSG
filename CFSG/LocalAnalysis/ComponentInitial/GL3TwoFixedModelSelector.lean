@@ -348,7 +348,7 @@ theorem conj_injective_of_center_eq_bot (hZ : center P = ⊥) :
 
 theorem conj_mem_centralizer_iff (hconj : Function.Injective (MulAut.conj : P →* MulAut P))
     (α : MulAut P) (p : P) : MulAut.conj p ∈ centralizer {α} ↔ p ∈ autFixed α := by
-  rw [mem_centralizer_singleton_iff, mem_autFixed, conj_comm_aut]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, mem_autFixed, conj_comm_aut]
   constructor
   · intro h
     exact (hconj (mul_right_cancel h)).symm

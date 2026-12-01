@@ -50,7 +50,7 @@ private theorem irgTG_mem_center_range_iff {K G : Type*} [Group K] [Group G] (φ
     have : IsMulCommutative ↥(Subgroup.center K) := Subgroup.center.isMulCommutative K
     have hfker : f.ker = ⊤ := by
       rw [eq_top_iff, ← hperf]
-      exact Abelianization.commutator_subset_ker f
+      exact Group.Abelianization.commutator_le_ker f
     have hy1 : f y = 1 := MonoidHom.mem_ker.mp (by rw [hfker]; trivial)
     have hcommy : ⁅x, y⁆ = 1 :=
       congrArg (fun t : ↥(Subgroup.center K) => (t : K)) hy1

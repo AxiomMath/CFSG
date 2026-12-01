@@ -25,7 +25,7 @@ theorem cenHom0_mem (iso : AutIso M₁ M₂) (φ : ↥P ≃* ↥M)
   have h : (⟨p, p.2.1⟩ : ↥P) * Subgroup.inclusion hBP fhB =
       Subgroup.inclusion hBP fhB * ⟨p, p.2.1⟩ := by
     apply Subtype.ext
-    have := Subgroup.mem_centralizer_singleton_iff.1 p.2.2
+    have := (Subgroup.mem_centralizer_singleton_iff.1 p.2.2).eq
     simpa only [Subgroup.coe_mul, Subgroup.coe_inclusion, coe_fhB] using this
   have := congrArg (fun x : ↥P => ((φ x : ↥M) : G)) h
   simp only [map_mul, Subgroup.coe_mul] at this
@@ -61,7 +61,8 @@ theorem cenHom_surjective (iso : AutIso M₁ M₂) (φ : ↥P ≃* ↥M)
   have hpD : (p : Ah) ∈ P ⊓ Subgroup.centralizer ({fhatA} : Set Ah) := by
     refine ⟨p.2, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
     have := congrArg (fun x : ↥P => (x : Ah)) hcomm
-    simpa only [Subgroup.coe_mul, Subgroup.coe_inclusion, coe_fhB] using this
+    simp only [Subgroup.coe_mul, Subgroup.coe_inclusion, coe_fhB] at this
+    exact this
   refine ⟨⟨p, hpD⟩, Subtype.ext ?_⟩
   exact hpg
 
@@ -74,7 +75,7 @@ theorem cenHom_surjective (iso : AutIso M₁ M₂) (φ : ↥P ≃* ↥M)
 
 theorem mem_pCoreOf_cen [Finite G] (iso : AutIso M₁ M₂)
     (φ : ↥P ≃* ↥M) (hBP : Bh ≤ P)
-    (hφ : ∀ b : Bh, ((φ (Subgroup.inclusion hBP b) : ↥M) : G) = iso.toG b) [Finite Ah]
+    (hφ : ∀ b : Bh, ((φ (Subgroup.inclusion hBP b) : ↥M) : G) = iso.toG b)
     {g : G} : g ∈ pCoreOf 2 (M ⊓ cenOf (iso.toG fhB)) ↔
       ∃ p : ↥P, (p : Ah) ∈ pCoreOf 2 (P ⊓ Subgroup.centralizer ({fhatA} : Set Ah)) ∧
         ((φ p : ↥M) : G) = g := by
@@ -99,7 +100,7 @@ theorem mem_pCoreOf_cen [Finite G] (iso : AutIso M₁ M₂)
       have : (⟨y, y.2.1⟩ : ↥P) = p := Subtype.ext hpe.symm
       rw [this]
 
-theorem pCoreOf_cen_eq_imgG [Finite G] [Finite Ah]
+theorem pCoreOf_cen_eq_imgG [Finite G]
     (iso : AutIso M₁ M₂) (φ : ↥P ≃* ↥M) (hBP : Bh ≤ P)
     (hφ : ∀ b : Bh, ((φ (Subgroup.inclusion hBP b) : ↥M) : G) = iso.toG b)
     (hA : pCoreOf 2 (P ⊓ Subgroup.centralizer ({fhatA} : Set Ah)) ≤ Bh) :

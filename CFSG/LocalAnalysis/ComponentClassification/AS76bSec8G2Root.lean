@@ -253,7 +253,9 @@ theorem rootSubgroup_le_centralizer
     rootSubgroup .G2 K α ≤ centralizer {pinnedX .G2 K α 1} := by
   refine (closure_le _).2 ?_
   rintro _ ⟨s, rfl⟩
-  rw [SetLike.mem_coe, mem_centralizer_singleton_iff, ← pinnedX_add, ← pinnedX_add, add_comm]
+  rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
+  show pinnedX .G2 K α s * pinnedX .G2 K α 1 = pinnedX .G2 K α 1 * pinnedX .G2 K α s
+  rw [← pinnedX_add, ← pinnedX_add, add_comm]
 
 theorem actsIn_of_perfect
     (h4 : Asc75Theorem4) (h32 : Lemma32)

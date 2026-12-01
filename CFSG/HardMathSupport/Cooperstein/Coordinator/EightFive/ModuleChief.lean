@@ -91,7 +91,7 @@ theorem mul_inv_mem_of_perfect {L : Subgroup (MulAut V)} (hL : commutator ↥L =
   have hc : (⟨l, hl⟩ : ↥L) ∈ commutator ↥L := by
     rw [hL]
     exact Subgroup.mem_top _
-  have hmem := Abelianization.commutator_subset_ker δ hc
+  have hmem := Group.Abelianization.commutator_le_ker δ hc
   have := congrFun (MonoidHom.mem_ker.1 hmem) ⟨s, hs⟩
   exact (QuotientGroup.eq_one_iff _).1 this
 

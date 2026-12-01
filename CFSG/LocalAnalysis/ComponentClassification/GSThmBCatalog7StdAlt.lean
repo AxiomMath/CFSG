@@ -176,7 +176,7 @@ theorem rowAlt : RowAlt := by
     ext y
     obtain ⟨x, rfl⟩ := e.surjective y
     rw [mem_map_equiv, MulEquiv.symm_apply_apply, mem_centralizer_singleton_iff,
-      mem_centralizer_singleton_iff, ← map_mul, ← map_mul, e.injective.eq_iff]
+      mem_centralizer_singleton_iff, commute_map_iff e.injective]
   set Ke := c.K.map e.toMonoidHom with hKe
   have hKeN : Ke ≤ normalizer (P : Set Kp) := by
     rw [hN, ← hCmap]

@@ -268,7 +268,7 @@ theorem eq_bot_of_normal_coprime (hω1 : ω ≠ 1) (R : Subgroup (PU h₀)) [R.N
         have := congrArg (fun z => (eP h₀ ω hω3 p)⁻¹ * z * eP h₀ ω hω3 p) h
         simpa [mul_assoc] using this
       · simp only [hRf, Finset.mem_filter, Finset.mem_univ, true_and]
-        exact Subgroup.Normal.conj_mem inferInstance r hrR _)
+        exact (inferInstance : R.Normal).conj_mem r hrR _)
   have hcomm : (eP h₀ ω hω3 q)⁻¹ * eP h₀ ω hω3 p * r =
       r * ((eP h₀ ω hω3 q)⁻¹ * eP h₀ ω hω3 p) := by
     calc (eP h₀ ω hω3 q)⁻¹ * eP h₀ ω hω3 p * r

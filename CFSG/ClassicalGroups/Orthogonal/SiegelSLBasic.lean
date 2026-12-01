@@ -62,7 +62,7 @@ theorem commutatorSpace_range_le {L : Type*} [Group L] (ψ : L →* (V ≃ₗ[K]
       one_mem' := fun v => by simp
       mul_mem' := fun {g h} hg hh v => by
         have e : (g * h) v - v = (g (h v) - h v) + (h v - v) := by
-          rw [LinearEquiv.mul_apply]
+          rw [mul_apply_eq_comp]
           abel
         rw [e]
         exact U.add_mem (hg _) (hh v)

@@ -78,6 +78,7 @@ theorem kd264_goal_of_good {p : ℕ} (hp : p.Prime) (hLB : LBalanceAt Y p)
   rw [centralizer_sup_eq, ← inf_assoc]
   exact inf_eq_left.2 (inf_le_left.trans hKC)
 
+omit [Finite Y] in
 theorem kd264_of_card_centralizer {p : ℕ} (hp : p.Prime) {K B : Subgroup Y}
     (hq : CFSG.Open.IsQuasisimple ↥K) (hcore : GLAPPrimeCore p ↥K = ⊥)
     (hB : IsElemAbelian p B)

@@ -63,7 +63,7 @@ theorem relatorLetters_eq : Sporadic.onanPresentation.relatorLetters = rels := b
   rfl
 
 theorem generatorCount_eq : Sporadic.onanPresentation.generatorCount = 7 := by
-  simp [GroupPresentation.generatorCount]
+  simp
 
 @[expose] noncomputable def presLetter (z : ℤ) : Sporadic.onanPresentation.Group :=
   if 0 < z then presGen Sporadic.onanPresentation (z - 1).toNat

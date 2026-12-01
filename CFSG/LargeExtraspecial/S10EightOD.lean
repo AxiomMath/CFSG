@@ -123,7 +123,7 @@ theorem Dec108.exists_good_space (hCE : CentralExtInput.{u}) (hP : NoPGL25 S g)
     have key : (t : S.Qt ≃ₗ[ZMod 2] S.Qt) ((τ : S.Qt ≃ₗ[ZMod 2] S.Qt) x - x) -
         ((τ : S.Qt ≃ₗ[ZMod 2] S.Qt) x - x) = (τ : S.Qt ≃ₗ[ZMod 2] S.Qt)
           ((t : S.Qt ≃ₗ[ZMod 2] S.Qt) x - x) - ((t : S.Qt ≃ₗ[ZMod 2] S.Qt) x - x) := by
-      rw [map_sub, map_sub, ← LinearEquiv.mul_apply, hcomm, LinearEquiv.mul_apply]
+      rw [map_sub, map_sub, ← mul_apply_eq_comp, hcomm, mul_apply_eq_comp]
       abel
     rw [hτfix, sub_self, sub_eq_zero] at key
     exact key

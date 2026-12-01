@@ -255,9 +255,12 @@ private theorem e67_exponent
     have hpow : 2 ^ 6 ≤ (2 ^ e) ^ 6 := Nat.pow_le_pow_left hge 6
     norm_num at hpow
     omega
+  have hpd : 3 ^ padicValNat 3 ((2 ^ e) ^ 6 - 1) ∣ (2 ^ e) ^ 6 - 1 := by
+    rw [Nat.padicValNat_def]; exact pow_multiplicity_dvd 3 _
+  have hps : ¬ 3 ^ (padicValNat 3 ((2 ^ e) ^ 6 - 1) + 1) ∣ (2 ^ e) ^ 6 - 1 := by
+    rw [Nat.padicValNat_def]; exact pow_succ_multiplicity_not_dvd hNne
   refine ⟨padicValNat 3 ((2 ^ e) ^ 6 - 1),
-    two_le_of_not_three_pow_succ_dvd hq0 (pow_succ_padicValNat_not_dvd hNne),
-    pow_padicValNat_dvd, pow_succ_padicValNat_not_dvd hNne, ?_⟩
+    two_le_of_not_three_pow_succ_dvd hq0 hps, hpd, hps, ?_⟩
   have hcop : Nat.Coprime ((2 ^ e) ^ 2) (3 ^ padicValNat 3 ((2 ^ e) ^ 6 - 1)) := by
     have hqcop : Nat.Coprime (2 ^ e) 3 :=
       ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 hq0).symm

@@ -439,7 +439,7 @@ theorem sec8B_eq_of_projSp {G : Type} [Group G] [Finite G] (h3 : localRank 3 G â
         have hLC1 : Lf âŠ“ Subgroup.centralizer ({1} : Set G) = Lf := by
           rw [inf_eq_left]
           intro l _
-          exact Subgroup.mem_centralizer_singleton_iff.mpr (by group)
+          exact Subgroup.mem_centralizer_singleton_iff.mpr (Commute.one_right l)
         rw [hLC1]
         exact CFSG.RankThree.inSubgroup_perfectResidual_of_isPerfect
           (CFSG.RankThree.PartOne.isPerfect_of_mem_thetaComponentsAt hLf)

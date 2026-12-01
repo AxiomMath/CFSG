@@ -29,9 +29,9 @@ theorem PairG.toPairX {x : G} {K₁ K₂ : Subgroup G} {q : ℕ} (h : PairG x K�
     intro K hKC hKH
     rintro _ ⟨k, hk, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have := Subgroup.mem_centralizer_singleton_iff.mp (hKC (Subgroup.mem_subgroupOf.mp hk))
-    rw [← map_mul, ← map_mul]
-    exact congrArg (mkH H) (Subtype.ext this)
+    have hc := Subgroup.mem_centralizer_singleton_iff.mp (hKC (Subgroup.mem_subgroupOf.mp hk))
+    rw [Commute, SemiconjBy, ← map_mul, ← map_mul]
+    exact congrArg (mkH H) (Subtype.ext hc)
   refine ⟨?_, ?_, hmem h.mem₁ hK₁H, hmem h.mem₂ hK₂H, hle h.le₁ hK₁H, hle h.le₂ hK₂H, ?_,
     isComponent_barIn hxH h.ord hK₁H h.le₁ h.quasi₁ h.sub₁,
     isComponent_barIn hxH h.ord hK₂H h.le₂ h.quasi₂ h.sub₂,

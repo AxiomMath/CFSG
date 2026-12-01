@@ -79,14 +79,14 @@ theorem fixed_card_eq_thirtyNine
   have hle : Nat.card (Function.fixedPoints g.val.val) ≤ 39 := by
     rw [Nat.card_eq_fintype_card,Equiv.Perm.card_fixedPoints,g.val.val.sum_cycleType,hcard]
     omega
-  let a : Function.End X := g.val.val.toFun
-  have ha : a ^ 5 = 1 := by
+  let a : X → X := g.val.val
+  have ha : a^[5] = id := by
     funext x
     change (g ^ 5).val.val x = x
     rw [← hg,pow_orderOf_eq_one]
     rfl
   have hm := Equiv.Perm.card_fixedPoints_modEq (f := a) (p := 5) (n := 1)
-    (by simpa only [pow_one] using ha)
+    (by simpa using ha)
   change Fintype.card X % 5 = Fintype.card (Function.fixedPoints g.val.val) % 5 at hm
   rw [hcard,← Nat.card_eq_fintype_card] at hm
   omega

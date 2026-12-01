@@ -53,10 +53,10 @@ theorem card_centralizer_coe_eq_card_inf (Γ : Subgroup G) (s : Γ) :
       left_inv := fun g => Subtype.ext (Subtype.ext rfl)
       right_inv := fun g => Subtype.ext rfl }
   · have h := Subgroup.mem_centralizer_singleton_iff.1 g.2
-    exact Subgroup.mem_centralizer_singleton_iff.2 (by simpa using congrArg Subtype.val h)
+    exact Subgroup.mem_centralizer_singleton_iff.2 (by simp [h])
   · have h := Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 g.2).2
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact Subtype.ext h
+    exact Subtype.ext h.eq
 
 @[expose] def stabEquiv {K : Subgroup G} {D : Set G} [MulAction K D]
     (hsmul : ∀ (g : K) (s : D), ((g • s : D) : G) = g * s * g⁻¹) (ω : D) :
@@ -223,9 +223,9 @@ theorem ncard_nbrs_le (D : ThirteenGraphData P a c) {x : G} (hx : orderOf x = 13
         ({π ⟨n, hmem n ⟨hn2, hn1, hnx, hnu, hnc⟩⟩} : Set B)) := by
       refine hπ.dvd_of_dvd hu1 hKu ?_ (by norm_num) (by norm_num) h19
       intro k hk
-      rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
-      exact Subtype.ext (mem_centralizer_singleton_iff.1 (mem_inf.1 hk).2)
+      exact Subtype.ext (mem_centralizer_singleton_iff.1 (mem_inf.1 hk).2).eq
     refine ⟨D.b19 _ hw2 h19w, ?_⟩
     rw [← map_mul, ← map_mul]
     congr 1
@@ -247,9 +247,9 @@ theorem card_cent_inf_le (D : ThirteenGraphData P a c) {x : G} (hx : orderOf x =
   have hK : cent u ⊓ cent x ≤ centralizer ({u} : Set G) := inf_le_left
   have h := hπ.card_le hu1 hK (C := centralizer ({π ⟨x, hxC⟩} : Set B)) (by
     intro k hk
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (mem_centralizer_singleton_iff.1 (mem_inf.1 hk).2))
+    exact Subtype.ext (mem_centralizer_singleton_iff.1 (mem_inf.1 hk).2).eq)
   omega
 
 theorem ncard_suborbit_comm_le (D : ThirteenGraphData P a c) {x : G} (hx : orderOf x = 13)

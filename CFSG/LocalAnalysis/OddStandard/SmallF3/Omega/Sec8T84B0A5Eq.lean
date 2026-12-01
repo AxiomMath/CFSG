@@ -78,7 +78,7 @@ theorem closure_a5ab : Subgroup.closure ({a5a, a5b} : Set (alternatingGroup (Fin
       rw [hcard30, card_alt5] at hmul
       omega
     have : H.Normal := Subgroup.normal_of_index_eq_two hindex
-    have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+    have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     rcases Subgroup.Normal.eq_bot_or_eq_top H with hbot | htop
     · rw [hbot, Subgroup.card_bot] at hcard30
       omega

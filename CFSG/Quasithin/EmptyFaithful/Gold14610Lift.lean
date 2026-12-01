@@ -35,7 +35,7 @@ theorem gold14610LiftOfStruct
       have : I₁.subgroupOf I ⊓ I₂.subgroupOf I = (I₁ ⊓ I₂).subgroupOf I :=
         (Subgroup.comap_inf _ _ _).symm
       rw [this]
-      try rfl
+      rfl
     · exfalso
       apply c.c2
       have e1 := CFSG.RankThreeEvenClassification.Helpers.pCoreOf_subgroupOf 2 I₁ I hI₁I

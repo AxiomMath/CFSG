@@ -234,6 +234,11 @@ namespace CFSG.ASVolI
 
 open CFSG.ASVolI.ChIJK CFSG.Quasithin CFSG.QuasithinUnique CFSG.Open
 
+/-- `padicValNat 2 (2 ^ k) = k`. Local replacement for the deprecated
+`padicValNat.prime_pow`, which now leaves its implicit prime argument undetermined. -/
+private theorem padicValNat_two_pow (k : ℕ) : padicValNat 2 (2 ^ k) = k :=
+  Nat.padicValNat_def.trans (Nat.multiplicity_prime_pow k)
+
 @[expose] def K_0_star : Prop :=
   ∀ (V : Type) [CommGroup V] [Finite V], (∀ v : V, v ^ 2 = 1) →
     ∀ G : Subgroup (MulAut V), ∀ A : Subgroup (MulAut V), IsA2 G A →
@@ -1455,7 +1460,7 @@ private theorem burnsideKE_commV_eq_fixV_of_rkIdx {V : Type} [CommGroup V] [Fini
   obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
   have hmn : m = n := by
     rw [← hidx, rkIdx, hm]
-    exact (padicValNat.prime_pow m).symm
+    exact (padicValNat_two_pow m).symm
   have hidx2 : (fixV (Subgroup.zpowers x)).index = 2 ^ n := hm.trans (by rw [hmn])
   have hpos : 0 < 2 ^ n := by positivity
   have hsq : 2 ^ (2 * n) = 2 ^ n * 2 ^ n := by rw [two_mul, pow_add]
@@ -1770,7 +1775,7 @@ private theorem burnsideKE_g2d_case4
   refine ⟨⟨1, hnat', ?_, fun h => absurd h (lt_irrefl 1)⟩, ?_⟩
   ·
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    rw [rk, hA8, show (8 : ℕ) = 2 ^ 3 by norm_num, padicValNat.prime_pow]
+    rw [rk, hA8, show (8 : ℕ) = 2 ^ 3 by norm_num, padicValNat_two_pow]
   ·
     refine qOf_eq_of_offenders hV le_rfl (fun B hB => ?_) ⟨A, hA, B1_4_1 hV hA⟩
     obtain ⟨hB8, hB8'⟩ := hoff B hB
@@ -3264,19 +3269,19 @@ private theorem burnsideKC_sylow_offender5 {V : Type} [CommGroup V] [Finite V]
     omega
   refine ⟨X, hXoff, ?_, ?_, ?_, fun A hA => ?_⟩
   · unfold rk
-    rw [hXcard, show (16 : ℕ) = 2 ^ 4 by norm_num, padicValNat.prime_pow]
+    rw [hXcard, show (16 : ℕ) = 2 ^ 4 by norm_num, padicValNat_two_pow]
   · unfold rk
-    rw [hfixX, show (64 : ℕ) = 2 ^ 6 by norm_num, padicValNat.prime_pow]
+    rw [hfixX, show (64 : ℕ) = 2 ^ 6 by norm_num, padicValNat_two_pow]
   · have h1 := rk_add_rkIdx (fixV X)
     have hrkV : rk V = 10 := by
       unfold rk
-      rw [hV10, padicValNat.prime_pow]
+      rw [hV10, padicValNat_two_pow]
     have hrk6 : rk ↥(fixV X) = 6 := by
       unfold rk
-      rw [hfixX, show (64 : ℕ) = 2 ^ 6 by norm_num, padicValNat.prime_pow]
+      rw [hfixX, show (64 : ℕ) = 2 ^ 6 by norm_num, padicValNat_two_pow]
     have hrk4 : rk ↥X = 4 := by
       unfold rk
-      rw [hXcard, show (16 : ℕ) = 2 ^ 4 by norm_num, padicValNat.prime_pow]
+      rw [hXcard, show (16 : ℕ) = 2 ^ 4 by norm_num, padicValNat_two_pow]
     have hidx4 : rkIdx (fixV X) = 4 := by omega
     unfold rAV
     rw [hidx4, hrk4]
@@ -3500,15 +3505,15 @@ private theorem burnsideKC_natural3 {V : Type} [CommGroup V] [Finite V] {G L : S
       have h1 := rk_add_rkIdx (fixV B₀)
       have hrkV : rk V = 3 * n := by
         unfold rk
-        rw [hVcard, hK, ← pow_mul, padicValNat.prime_pow]
+        rw [hVcard, hK, ← pow_mul, padicValNat_two_pow]
         ring
       have hrkF : rk ↥(fixV B₀) = 2 * n := by
         unfold rk
-        rw [hfixB₀, hK, ← pow_mul, padicValNat.prime_pow]
+        rw [hfixB₀, hK, ← pow_mul, padicValNat_two_pow]
         ring
       have hrkB : rk ↥B₀ = 2 * n := by
         unfold rk
-        rw [hcardB₀, hK, ← pow_mul, padicValNat.prime_pow]
+        rw [hcardB₀, hK, ← pow_mul, padicValNat_two_pow]
         ring
       unfold rAV
       rw [hrkB, show rkIdx (fixV B₀) = n by omega]
@@ -3575,7 +3580,7 @@ private theorem burnsideKC_natural_two {V : Type} [CommGroup V] [Finite V] {G L 
     have hA2 : IsA2 G B₀ := ⟨hB₀L.trans hLG, hne, hel⟩
     have hrk : rk ↥B₀ = n - 1 := by
       unfold rk
-      rw [hcard, padicValNat.prime_pow]
+      rw [hcard, padicValNat_two_pow]
     have hidx : rkIdx (fixV B₀) = 1 := by
       rw [← rkSub_top, ← rkIdx_fixV_autSec_bot (hB₀L.trans hπ.hLW), hπ.rkIdx_fixV_autSec hB₀L,
         hpre, fixM_mat, fixN_axisGrp hn2, finrank_axisVec]
@@ -5207,14 +5212,14 @@ private theorem burnsideKC_rAV_P2 {V : Type} [CommGroup V] [Finite V] (hV : ∀ 
     ring_nf
   have hrk : rk ↥(((burnsideKC_Q2 F).map π₀).map L.subtype) = 4 * s := by
     unfold rk
-    rw [hcard, padicValNat.prime_pow]
+    rw [hcard, padicValNat_two_pow]
   have hfix := burnsideKC_fixV_P2 hs hK π₀ E hE
   have hrkfix : rk ↥(fixV (((burnsideKC_Q2 F).map π₀).map L.subtype)) ≤ s := by
     rw [card_eq_two_pow hV] at hfix
     exact (Nat.pow_le_pow_iff_right (by norm_num)).mp hfix
   have hrkV : rk V = 9 * s := by
     unfold rk
-    rw [hVcard, padicValNat.prime_pow]
+    rw [hVcard, padicValNat_two_pow]
   have hidx := rk_add_rkIdx (fixV (((burnsideKC_Q2 F).map π₀).map L.subtype))
   unfold rAV
   rw [hrk, le_div_iff₀ (by exact_mod_cast (by omega : 0 < 4 * s))]
@@ -5593,7 +5598,7 @@ theorem as_K_3_2_4 : K_3_2_4 := by
     exact congrArg (Subgroup.map L.subtype) h3.symm
   have hrkV : rk V = 9 * s := by
     unfold rk
-    rw [hVcard, padicValNat.prime_pow]
+    rw [hVcard, padicValNat_two_pow]
   have hidx5 : rkIdx (fixV A₀) = 5 * s := by
     have h1 : (rkIdx (fixV A₀) : ℚ) / (rk ↥A₀ : ℚ) = 5 / 4 := hA₀5
     rw [hA₀rk] at h1
@@ -5974,14 +5979,14 @@ private theorem burnsideKD_marked_props {V : Type} [CommGroup V] [Finite V] (hV 
     rw [← card_map_congrHom e' X, hXm, card_radImage, hK, ← pow_mul, mul_comm]
   have hrk : rk ↥X = 3 * r := by
     rw [rk, hcard]
-    exact padicValNat.prime_pow _
+    exact padicValNat_two_pow _
   have hfixcard : Nat.card (fixV X) = 2 ^ (2 * r) := by
     have h1 := card_fixV_radImage (K := K)
     rw [← hXm, fixV_map_congrHom, Subgroup.card_map_of_injective e'.injective] at h1
     rw [h1, hK, ← pow_mul, mul_comm]
   have hrkfix : rk ↥(fixV X) = 2 * r := by
     rw [rk, hfixcard]
-    exact padicValNat.prime_pow _
+    exact padicValNat_two_pow _
   have hVcard : Nat.card V = 2 ^ (4 * r) := by
     rw [Nat.card_congr e'.toEquiv, card_stdMod, hK, ← pow_mul]
     simp [mul_comm]
@@ -6441,7 +6446,7 @@ private theorem burnsideKD_K33_T {V : Type} [CommGroup V] [Finite V] (hV : ∀ v
     rw [← card_map_congrHom e X, hXm, card_map_congrHom x, burnsideKD_card_rootImage (by omega) hK]
   have hrk : rk ↥X = s := by
     rw [rk, hcard]
-    exact padicValNat.prime_pow _
+    exact padicValNat_two_pow _
   have hidx : rkIdx (fixV X) = 2 * s := by
     rw [← rkIdx_fixV_map_congrHom e X, hXm, rkIdx_fixV_map_congrHom x,
       rkIdx_fixV_rootImage hK]
@@ -9847,7 +9852,7 @@ theorem as_K_3_6 : K_3_6 := by
     have hVc : Nat.card V = 2 ^ (2 * (2 * (2 * a' + 1))) := by rw [hVcard]; ring_nf
     have hZcard : Nat.card (ChIJK.omegaOne T) = 2 ^ (2 * a' + 1) := by
       rw [card_eq_two_pow_of_isPGroup hZe.isPGroup, hZrk]
-    have hrkV : rk V = 4 * (2 * a' + 1) := by rw [rk, hVcard, padicValNat.prime_pow]
+    have hrkV : rk V = 4 * (2 * a' + 1) := by rw [rk, hVcard, padicValNat_two_pow]
     have hfixZrk : rk ↥(fixV (ChIJK.omegaOne T)) = 2 * (2 * a' + 1) := by
       have := rk_add_rkIdx (fixV (ChIJK.omegaOne T))
       omega

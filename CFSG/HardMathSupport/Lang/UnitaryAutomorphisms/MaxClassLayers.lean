@@ -131,8 +131,6 @@ end Layers
 
 section Counting
 
-variable [Fact (Nat.Prime 3)]
-
 theorem exists_cx_not_mem (hG : IsPGroup 3 G) {n : ℕ} (hn : 3 ≤ n) (hcard : Nat.card G = 3 ^ n)
     (hne : (⊤ : Subgroup G).lowerCentralSeries (n - 2) ≠ ⊥) {x : G}
     (hCx : Nat.card (Subgroup.centralizer ({x} : Set G)) = 9)
@@ -204,7 +202,7 @@ theorem lcs_one_le_of_index_prime {M : Subgroup G} [M.Normal] (hMi : M.index = 3
   rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
   exact mul_comm _ _
 
-theorem cubeSetup_of_maxClass [Fact (Nat.Prime 3)] (hG : IsPGroup 3 G) {n : ℕ} (hn : 3 ≤ n)
+theorem cubeSetup_of_maxClass (hG : IsPGroup 3 G) {n : ℕ} (hn : 3 ≤ n)
     (hcard : Nat.card G = 3 ^ n) (hne : (⊤ : Subgroup G).lowerCentralSeries (n - 2) ≠ ⊥)
     {x : G} (hx3 : x ^ 3 = 1) (hCx : Nat.card (Subgroup.centralizer ({x} : Set G)) = 9)
     {M : Subgroup G} [M.Normal] (hMi : M.index = 3) (hxM : x ∉ M) :
@@ -237,7 +235,7 @@ theorem cubeSetup_of_maxClass [Fact (Nat.Prime 3)] (hG : IsPGroup 3 G) {n : ℕ}
 
 section LForm
 
-variable [Fact (Nat.Prime 3)] (hG : IsPGroup 3 G) {n : ℕ} (hn : 3 ≤ n)
+variable (hG : IsPGroup 3 G) {n : ℕ} (hn : 3 ≤ n)
   (hcard : Nat.card G = 3 ^ n) (hne : (⊤ : Subgroup G).lowerCentralSeries (n - 2) ≠ ⊥)
   {x : G} (hx3 : x ^ 3 = 1) (hCx : Nat.card (Subgroup.centralizer ({x} : Set G)) = 9)
   {M : Subgroup G} [M.Normal] (hMi : M.index = 3) (hxM : x ∉ M)

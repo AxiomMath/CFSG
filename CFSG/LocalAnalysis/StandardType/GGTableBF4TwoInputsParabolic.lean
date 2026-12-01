@@ -60,8 +60,6 @@ end Complement
 
 section Parabolic
 
-set_option linter.unusedSectionVars false
-
 variable
   {K : Type} [Field K] [Finite K] [CharP K 2]
 
@@ -117,7 +115,7 @@ theorem single_three_of_mem_mask_three : ∀ j : Fin Tag.F4.rank,
   decide
 
 omit [CharP K 2] in
-theorem finsum_eq_parabolicSum_F4 [Fintype (WeylGroup .F4)] (J : Set (Fin Tag.F4.rank)) (q : ℕ) :
+theorem finsum_eq_parabolicSum_F4 (J : Set (Fin Tag.F4.rank)) (q : ℕ) :
     ∑ᶠ w : parabolicWeylGroup .F4 J, q ^ (coxeterSystem .F4).length w.1 =
       parabolicSum .F4 J q := by
   classical
@@ -131,7 +129,6 @@ theorem not_dvd_card_parabolic (hK : Nat.card K = 2) {i : Fin Tag.F4.rank}
     (hi : i.val = 1 ∨ i.val = 2) :
     ¬ 3 ^ 3 ∣ Nat.card (parabolicSubgroup .F4 K
       (maskSet .F4 (f4CoatomMask i) : Set (Fin Tag.F4.rank))) := by
-  have : Fintype (WeylGroup .F4) := Fintype.ofFinite _
   obtain ⟨-, -, -, -, -, -, hcell⟩ := standard_parabolic_cells .F4 K
   rw [hcell, card_torusGroup_F4, ncard_posRoots_F4, hK, finsum_eq_parabolicSum_F4]
   have hs : parabolicSum .F4 (maskSet .F4 (f4CoatomMask i)) 2 = 63 := by
@@ -145,9 +142,11 @@ theorem not_dvd_card_parabolic (hK : Nat.card K = 2) {i : Fin Tag.F4.rank}
   rw [hs]
   norm_num
 
+omit [CharP K 2] in
 theorem torusGroup_F4_eq_bot (hK : Nat.card K = 2) : torusGroup .F4 K = ⊥ :=
   Subgroup.eq_bot_of_card_eq _ (by rw [card_torusGroup_F4, hK]; norm_num)
 
+omit [CharP K 2] in
 theorem parabolicLevi_le_rootSpan (hK : Nat.card K = 2) {J : Set (Fin Tag.F4.rank)}
     {S : Set (Fin Tag.F4.rank → ℤ)}
     (hJS : ∀ j ∈ J, (Pi.single j 1 : Fin Tag.F4.rank → ℤ) ∈ S ∧ -Pi.single j 1 ∈ S) :

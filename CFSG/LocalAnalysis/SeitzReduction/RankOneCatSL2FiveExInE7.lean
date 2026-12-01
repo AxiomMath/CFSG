@@ -93,7 +93,7 @@ theorem two_pow_six_dvd_card_E7_rational_centralizer
       exact congrArg Subtype.val this
     have hcard : 1 < Fintype.card E := Fintype.one_lt_card
     refine ⟨Polynomial.X ^ Fintype.card E - Polynomial.X,
-      FiniteField.X_pow_card_sub_X_ne_zero (ZMod p) hcard, ?_⟩
+      Polynomial.X_pow_sub_X_ne_zero hcard, ?_⟩
     rw [map_sub, map_pow, Polynomial.aeval_X, hpow, sub_self]
   have hxG : x ∈ adjointGroup Tag.E7 L := hxR.1
   have hxF : F x = x := hxR.2

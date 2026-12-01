@@ -265,7 +265,7 @@ private def IsStdOrbit (e : Fin n → ℤ) : Prop :=
     toStd n (weylAction (isFiniteType_cartanC n) w (Pi.single k 1)) = e
 
 private theorem isStdOrbit_toStd_single (k : Fin n) : IsStdOrbit n (toStd n (Pi.single k 1)) :=
-  ⟨1, k, by rw [map_one, Module.End.one_apply]⟩
+  ⟨1, k, by rw [map_one, one_apply_eq_self]⟩
 
 private theorem IsStdOrbit.neg {e : Fin n → ℤ} (he : IsStdOrbit n e) : IsStdOrbit n (-e) := by
   obtain ⟨w, k, rfl⟩ := he
@@ -648,7 +648,7 @@ private theorem cartanC_of_far {i j : Fin n} (hij : i ≠ j) (h₁ : i.val + 1 �
 private theorem coxeterMatrix_cartanC_apply (i j : Fin n) :
     coxeterMatrix (isFiniteType_cartanC n) i j =
       TauCeti.coxeterOrder (cartanC n i j * cartanC n j i) :=
-  TauCeti.coxeterMatrixOfCartanMatrix_apply _ _ _ i j
+  CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply _ _ _ i j
 
 private theorem coxeterMatrix_of_succ_short {i j : Fin n} (h : i.val + 1 = j.val)
     (hj : j.val + 1 < n) : coxeterMatrix (isFiniteType_cartanC n) i j = 3 := by

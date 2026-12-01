@@ -2,7 +2,7 @@ module
 
 public import CFSG.Open.StatedAPI
 public import CFSG.LocalAnalysis.SteinbergBSCharTwoSLTwoOdd
-public import TauCeti.LinearAlgebra.Matrix.CharpolyFinTwo
+public import TauCeti.LinearAlgebra.Matrix.Charpoly.FinTwo
 public import TauCeti.LinearAlgebra.Matrix.Trace.FinTwo
 
 public section

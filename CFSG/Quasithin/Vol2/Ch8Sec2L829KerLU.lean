@@ -17,6 +17,7 @@ theorem simple_card_of_alternatingNatural_klu {W : Type} [CommGroup W] {H : Subg
   obtain ⟨π₀, hπs, -⟩ := h5
   let π : ↥(alternatingGroup (Fin 5)) →* ↥H := π₀
   have hπs' : Function.Surjective π := hπs
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hinj : Function.Injective π := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal π.ker with hk | hk
     · exact (MonoidHom.ker_eq_bot_iff π).mp hk

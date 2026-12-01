@@ -119,7 +119,7 @@ theorem eqp_map_frob_fixed {K : Type} [Field K] [Finite K] [Algebra K Ω] {f : �
         (Matrix.SpecialLinearGroup.map (algebraMap K Ω) B) =
       Matrix.SpecialLinearGroup.map (algebraMap K Ω) B := by
   ext a b
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
     iterateFrobenius_def, ← map_pow, eqp_pow_card hK]
 
 theorem single_mem_e6Xi {J : Set (Fin Tag.E6.rank)} {j : Fin Tag.E6.rank} :

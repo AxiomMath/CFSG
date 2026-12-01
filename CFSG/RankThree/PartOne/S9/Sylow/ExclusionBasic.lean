@@ -126,7 +126,7 @@ theorem commutator_mem_centralizer_zpowers {x₀ g h : G}
 theorem commutator_le_centralizer_of_isCyclic {Φ R A : Subgroup G} (hΦ : IsCyclic Φ)
     (hR : R ≤ normalizer (Φ : Set G)) (hA : A ≤ normalizer (Φ : Set G)) :
     ⁅R, A⁆ ≤ centralizer (Φ : Set G) := by
-  obtain ⟨x₀, rfl⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top Φ).mp hΦ
+  obtain ⟨x₀, rfl⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq Φ).mp hΦ
   rw [Subgroup.commutator_le]
   intro r hr a ha
   exact commutator_mem_centralizer_zpowers (hR hr) (hA ha)

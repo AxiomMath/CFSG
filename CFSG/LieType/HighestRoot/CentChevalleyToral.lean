@@ -17,10 +17,10 @@ theorem commutator_self_eq_of_isPerfect {G : Type*} [Group G] {H : Subgroup G}
   exact h
 
 theorem le_derivedSeries_of_isPerfect {G : Type*} [Group G] {H : Subgroup G}
-    (hH : Group.IsPerfect H) : ∀ n, H ≤ derivedSeries G n
-  | 0 => by rw [derivedSeries_zero]; exact le_top
+    (hH : Group.IsPerfect H) : ∀ n, H ≤ Subgroup.derivedSeries G n
+  | 0 => by rw [Subgroup.derivedSeries_zero]; exact le_top
   | n + 1 => by
-    rw [derivedSeries_succ, ← commutator_self_eq_of_isPerfect hH]
+    rw [Subgroup.derivedSeries_succ, ← commutator_self_eq_of_isPerfect hH]
     exact Subgroup.commutator_mono (le_derivedSeries_of_isPerfect hH n)
       (le_derivedSeries_of_isPerfect hH n)
 
@@ -41,8 +41,8 @@ theorem le_rootSpan_of_isPerfect
       rw [commutator_def]
       exact h⟩
   have h2 := le_derivedSeries_of_isPerfect hperf' 2
-  have hD : (derivedSeries X 2).map (QuotientGroup.mk' N) = ⊥ :=
-    eq_bot_iff.2 ((map_derivedSeries_le_derivedSeries _ 2).trans
+  have hD : (Subgroup.derivedSeries X 2).map (QuotientGroup.mk' N) = ⊥ :=
+    eq_bot_iff.2 ((Subgroup.map_derivedSeries_le_derivedSeries _ 2).trans
       (derivedSeries_two_toralCentralizer_quotient hK ha).le)
   rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at hD
   intro x hx

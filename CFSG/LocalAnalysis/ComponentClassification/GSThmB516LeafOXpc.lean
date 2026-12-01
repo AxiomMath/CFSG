@@ -218,7 +218,7 @@ theorem false_of_x_pc (hK : ringChar K ≠ 2) {ℓ f : ℕ} (hℓ : ℓ.Prime) (
   have hNC : N ≤ centralizer ({projH _ A₁} : Set (StatedProj (matrixDerived (oQ R₁)))) := by
     rintro _ ⟨g, hg, rfl⟩
     replace hg : (g : GL (Fin (2 * m)) K) ∈ ⁅Z, Z⁆ := hg
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     have hgZ : (g : GL (Fin (2 * m)) K) ∈ Z := commutator_le_self _ hg

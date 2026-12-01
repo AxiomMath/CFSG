@@ -173,7 +173,7 @@ theorem card_Lbar_le_of_eq_c (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * 
     set ℓ : S.O := (ℓ₁ : S.O)⁻¹ * ℓ₂
     have hℓ : ℓ ∈ S.Lbar g := (S.Lbar g).mul_mem ((S.Lbar g).inv_mem ℓ₁.2) ℓ₂.2
     have hℓe : (ℓ : S.Qt ≃ₗ[ZMod 2] S.Qt) e = e := by
-      rw [Subgroup.coe_mul, LinearEquiv.mul_apply, ← h12', psl_inv_apply_apply]
+      rw [Subgroup.coe_mul, mul_apply_eq_comp, ← h12', psl_inv_apply_apply]
     have hfix : ∀ w ∈ P.W, (ℓ : S.Qt ≃ₗ[ZMod 2] S.Qt) w = w := by
       intro w hw
       have h := (hL ℓ hℓ).2 w hw
@@ -267,7 +267,7 @@ theorem meet_of_eq_c (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * g⁻¹ �
   refine ⟨x * ℓ * x⁻¹, ⟨⟨ℓ, hℓL, rfl⟩, ?_⟩, ?_⟩
   · refine hNiff _ (S.Mbar.mul_mem (S.Mbar.mul_mem (Xbar12_le_Mbar hx)
       (S.Lbar_le_Mbar g hℓL)) (S.Mbar.inv_mem (Xbar12_le_Mbar hx))) ?_
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hℓy,
+    rw [Subgroup.coe_mul, Subgroup.coe_mul, mul_apply_eq_comp, mul_apply_eq_comp, hℓy,
       psl_apply_inv_apply]
   · intro h
     apply hℓ1
@@ -290,3 +290,4 @@ end PSLPair
 end Setting
 
 end CFSG.LargeExtraspecial
+

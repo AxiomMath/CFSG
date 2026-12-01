@@ -126,7 +126,7 @@ theorem exists_conj_eq_mul_z_of_mem_Q (S : Setting z E F) {a b : G}
     (haQ : a ∈ Q z) (hbQ : b ∈ Q z) (hb : b ∉ Subgroup.zpowers a ⊔ ZQ z) :
     ∃ c : G, c ∈ Q z ∧ c ∈ Subgroup.centralizer ({a} : Set G) ∧ c * b * c⁻¹ = b * z := by
   classical
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   let V := Additive (QbarOf S)
   let B : LinearMap.BilinForm (ZMod 2) V := (q S).polarBilin
   let aV : V := Additive.ofMul (QuotientGroup.mk (⟨a, haQ⟩ : ↥(Q z)))

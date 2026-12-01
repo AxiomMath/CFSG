@@ -74,7 +74,7 @@ theorem k14_2Small_two {I : Type} [CommGroup I] [Finite I] (hI : ∀ w : I, w ^ 
     rw [hcardI, Nat.card_eq_fintype_card, hF, ← pow_mul, mul_comm e 3]
   have hrkI : rk I = 3 * e := by
     show padicValNat 2 (Nat.card I) = 3 * e
-    rw [hcardI2, padicValNat.prime_pow]
+    rw [hcardI2, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have heven : Even (Nat.card ↥X) := by
     rcases Nat.even_or_odd (Nat.card ↥X) with h | h
     · exact h
@@ -145,10 +145,10 @@ theorem k14_2Small_two {I : Type} [CommGroup I] [Finite I] (hI : ∀ w : I, w ^ 
     calc σ (ρ x u) = Layer.binPsi θ c (Layer.binPsi θ (((φ x : ↥L) : MulAut I)) u) := by
           rw [hσ, ← hφx u]
       _ = Layer.binPsi θ (c * ((φ x : ↥L) : MulAut I)) u := by
-          rw [map_mul, LinearEquiv.mul_apply]
+          rw [map_mul, mul_apply_eq_comp]
       _ = Layer.binPsi θ (((φ x : ↥L) : MulAut I) * c) u := by rw [hc _ (φ x).2]
       _ = Layer.binPsi θ (((φ x : ↥L) : MulAut I)) (Layer.binPsi θ c u) := by
-          rw [map_mul, LinearEquiv.mul_apply]
+          rw [map_mul, mul_apply_eq_comp]
       _ = ρ x (σ u) := by rw [hφx (Layer.binPsi θ c u), hσ]
   let f : (Fin 3 → F) →+ (Fin 3 → F) :=
     { toFun := fun v => E (σ (E.symm v))
@@ -214,7 +214,7 @@ theorem k14_2Small_two {I : Type} [CommGroup I] [Finite I] (hI : ∀ w : I, w ^ 
     have hv := hf3 (E u)
     simp only [hfval, AddEquiv.symm_apply_apply] at hv
     have h3 : σ (σ (σ u)) = u := E.injective hv
-    simpa [pow_succ, LinearEquiv.mul_apply] using h3
+    simpa [pow_succ, mul_apply_eq_comp] using h3
   apply (Layer.binPsi θ).injective
   rw [map_pow, map_one]
   rw [← hσ]

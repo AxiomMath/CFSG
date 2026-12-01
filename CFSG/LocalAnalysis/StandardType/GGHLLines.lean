@@ -35,7 +35,7 @@ private lemma l05nHC_P_mul {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
   obtain ⟨w, hw, c, hc, hbc⟩ := hb v hv
   obtain ⟨w', hw', c', hc', hac⟩ := ha w hw
   refine ⟨w', hw', c * c', mul_ne_zero hc hc', ?_⟩
-  rw [LinearEquiv.mul_apply, hbc, map_smul, hac, smul_smul]
+  rw [mul_apply_eq_comp, hbc, map_smul, hac, smul_smul]
 
 private lemma l05nHC_reflection_perm {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {Λ : Type} {r : Λ → V ≃ₗ[ZMod p] V} {h : Λ → V} (i : Λ) :
@@ -45,7 +45,7 @@ private lemma l05nHC_reflection_perm {p : ℕ} [Fact p.Prime] {V : Type} [AddCom
   refine ⟨r i (w (h j)),
     ⟨r i * w, Submonoid.mul_mem _ (Submonoid.subset_closure ⟨i, rfl⟩) hw, j, ?_⟩,
     1, one_ne_zero, ?_⟩
-  · rw [LinearEquiv.mul_apply]
+  · rw [mul_apply_eq_comp]
   · rw [one_smul]
 
 private lemma l05nHC_neg_perm {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
@@ -69,7 +69,7 @@ private lemma l05nHC_neg_inv {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V
     (LinearEquiv.neg (ZMod p) : V ≃ₗ[ZMod p] V)⁻¹ = LinearEquiv.neg (ZMod p) := by
   have h : (LinearEquiv.neg (ZMod p) : V ≃ₗ[ZMod p] V) * LinearEquiv.neg (ZMod p) = 1 := by
     ext v
-    simp [LinearEquiv.mul_apply]
+    simp
   exact inv_eq_of_mul_eq_one_right h
 
 private lemma l05nHC_diagram_inv {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
@@ -96,7 +96,7 @@ private lemma l05nHC_diagram_conj_gen {p : ℕ} [Fact p.Prime] {V : Type} [AddCo
     (hπ2 : ∀ i v, α (π i) (g v) = α i v) (i : Λ) :
     g * r i * g⁻¹ = r (π i) := by
   ext v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.coe_inv]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, LinearEquiv.coe_inv]
   rw [hlin i (g.symm v), map_sub, map_smul, LinearEquiv.apply_symm_apply, hπ1]
   rw [← hπ2 i (g.symm v), LinearEquiv.apply_symm_apply, ← hlin (π i) v]
 
@@ -126,10 +126,10 @@ private lemma l05nHC_diagram_perm {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGr
   refine ⟨(g * w * g⁻¹) (h (π j)),
     ⟨g * w * g⁻¹, hconj w hw, π j, rfl⟩, 1, one_ne_zero, ?_⟩
   rw [one_smul]
-  calc g (w (h j)) = (g * w) (h j) := by rw [LinearEquiv.mul_apply]
+  calc g (w (h j)) = (g * w) (h j) := by rw [mul_apply_eq_comp]
     _ = ((g * w * g⁻¹) * g) (h j) := by
         rw [show (g * w * g⁻¹) * g = g * w by group]
-    _ = (g * w * g⁻¹) (g (h j)) := by rw [LinearEquiv.mul_apply]
+    _ = (g * w * g⁻¹) (g (h j)) := by rw [mul_apply_eq_comp]
     _ = (g * w * g⁻¹) (h (π j)) := by rw [hπ1 j]
 
 theorem ggHL_perm_lines {p : ℕ} [Fact p.Prime] {E : Type} [Group E] {V : Type} [AddCommGroup V]

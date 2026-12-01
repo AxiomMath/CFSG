@@ -58,7 +58,7 @@ theorem thr_isPSignalizer_comap {p : ℕ} (hf : Function.Injective f) {D : Subgr
     apply Subgroup.le_normalizer_comap f
     apply hO.normal
     rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
-    rw [← map_mul, ← map_mul, hc]
+    exact hc.map f
   coprime := Nat.Coprime.coprime_dvd_right (Subgroup.card_comap_dvd_of_injective O f hf) hO.coprime
   le := by
     intro W hWc hWp hDW
@@ -67,7 +67,7 @@ theorem thr_isPSignalizer_comap {p : ℕ} (hf : Function.Injective f) {D : Subgr
     · rintro _ ⟨w, hw, rfl⟩
       rw [Subgroup.mem_centralizer_singleton_iff]
       have := Subgroup.mem_centralizer_singleton_iff.mp (hWc hw)
-      rw [← map_mul, ← map_mul, this]
+      exact this.map f
     · rwa [Subgroup.card_map_of_injective hf]
     · exact (Subgroup.map_mono hDW).trans (Subgroup.le_normalizer_map f)
 

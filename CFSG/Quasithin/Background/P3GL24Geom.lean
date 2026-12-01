@@ -86,7 +86,7 @@ theorem gl24_pow_apply_of_forall (g : U ≃ₗ[F] U) (a : F) (ha : ∀ u, g u = 
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ, LinearEquiv.mul_apply, ha, map_smul, ih, smul_smul, pow_succ, mul_comm]
+    rw [pow_succ, mul_apply_eq_comp, ha, map_smul, ih, smul_smul, pow_succ, mul_comm]
 
 theorem gl24_pow_three [Finite F] (hF : Nat.card F = 4) (a : F) (ha : a ≠ 0) : a ^ 3 = 1 := by
   have := Fintype.ofFinite F

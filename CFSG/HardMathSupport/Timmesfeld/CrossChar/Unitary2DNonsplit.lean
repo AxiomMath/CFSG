@@ -122,7 +122,7 @@ theorem rtype_poly (hn : 4 ≤ n) (hq : ℓ ^ f = 2) {Q S : primeFormUnitary h (
     exact hpℓ ((Nat.prime_dvd_prime_iff_eq h.prime hp3).mp this).symm
   obtain ⟨ω, hω⟩ := KCUnitaryPlane.exists_primitiveRoot_of_dvd h hp3 hpq
   have hirr : Irreducible (X ^ 3 - C (c : K)) := by
-    refine X_pow_sub_C_irreducible_of_prime hp3 fun b hb => ?_
+    refine irreducible_X_pow_sub_C_of_prime hp3 fun b hb => ?_
     have hb0 : b ≠ 0 := by
       rintro rfl
       rw [zero_pow hp0] at hb
@@ -307,7 +307,7 @@ theorem localDeltaIn_eq_bot_of_unitary_nonsplit_two (hn : 4 ≤ n) (hq : ℓ ^ f
       _ = ν₂ * ν₂ ^ 3 := by ring
       _ = ν₂ := by rw [hν2p, mul_one]
   have hirr : Irreducible (X ^ 3 - C (c : K)) := by
-    refine X_pow_sub_C_irreducible_of_prime hp3 fun b hb => ?_
+    refine irreducible_X_pow_sub_C_of_prime hp3 fun b hb => ?_
     have hb0 : b ≠ 0 := by
       rintro rfl
       rw [zero_pow hp0] at hb
@@ -326,7 +326,7 @@ theorem localDeltaIn_eq_bot_of_unitary_nonsplit_two (hn : 4 ≤ n) (hq : ℓ ^ f
   obtain ⟨b₀, hb⟩ := aeval_eq_const
     (Matrix.toLin' ((R : GL (Fin n) K) : Matrix (Fin n) (Fin n) K))
     (Matrix.toLin' ((S : GL (Fin n) K) : Matrix (Fin n) (Fin n) K))
-    (commute_toLin'_of_mul_comm hRSgl) hirr (monic_X_pow_sub_C _ hp0) (natDegree_X_pow_sub_C)
+    (commute_toLin'_of_mul_comm hRSgl) hirr (monic_X_pow_sub_C _ hp0) (natDegree_X_pow_sub_C (n := 3) (c : K))
     (aeval_X_pow_sub_C_eq_zero hR) (by rw [← hmulT]; exact aeval_X_pow_sub_C_eq_zero hR1gl)
     hν hν2 hw₁0 hw₂0 e₁ e₂ r0 r1 hab
   have hall : ∀ v : Fin n → K, ((M : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ v = b₀ • v := by

@@ -34,14 +34,14 @@ theorem normQ_of_induces (Z : Subgroup H) [Z.Normal] (hZc : Z ≤ Subgroup.cente
     | zero => intro v; simp
     | succ k ih =>
       intro v
-      simp only [pow_succ, map_mul, Module.End.mul_apply]
+      simp only [pow_succ, map_mul, mul_apply_eq_comp]
       rw [ih (ρ x v), hh' v]
   have hpow : h' ^ 2 ^ n = 1 := by
     apply eq_of_forall_apply_perm hρ r
     intro v
     have hv := key (2 ^ n) v
-    rw [hxn, map_one, Module.End.one_apply] at hv
-    rw [map_one, Module.End.one_apply]
+    rw [hxn, map_one, one_apply_eq_self] at hv
+    rw [map_one, one_apply_eq_self]
     exact hv.symm
   exact ⟨h', CFSG.LieType.BorelTits.mem_of_mk_mem_map Z hZc hZo hQ hy hpow, hh'⟩
 

@@ -92,7 +92,7 @@ theorem map_mem_commSpace_rhoLinW (S : Setting z E F) {a : G} {w : ℕ} (h : Sec
   obtain ⟨u, rfl⟩ := mem_commSpace.mp hv
   refine mem_commSpace.mpr ⟨rhoLinW S h hα₀ x u, ?_⟩
   have hcomm := LinearEquiv.congr_fun (commute_rhoLinW S h hα₀ hβX x) u
-  simp only [LinearEquiv.mul_apply] at hcomm
+  simp only [mul_apply_eq_comp] at hcomm
   rw [map_sub, hcomm]
 
 noncomputable abbrev rhoV (S : Setting z E F) {a : G} {w : ℕ} (h : Sec3Hyp S a w)
@@ -120,12 +120,12 @@ noncomputable def fixSubgroup (S : Setting z E F)
   one_mem' := by intro v _; simp [rhoLin]
   mul_mem' := by
     intro p q hp hq v hv
-    rw [rhoLin_mul, LinearEquiv.mul_apply, hq v hv, hp v hv]
+    rw [rhoLin_mul, mul_apply_eq_comp, hq v hv, hp v hv]
   inv_mem' := by
     intro p hp v hv
     have h1 : rhoLin S p v = v := hp v hv
     calc rhoLin S p⁻¹ v = rhoLin S p⁻¹ (rhoLin S p v) := by rw [h1]
-      _ = (rhoLin S p⁻¹ * rhoLin S p) v := (LinearEquiv.mul_apply _ _ _).symm
+      _ = (rhoLin S p⁻¹ * rhoLin S p) v := (mul_apply_eq_comp _ _ _).symm
       _ = v := by rw [← rhoLin_mul, inv_mul_cancel]; simp [rhoLin]
 
 theorem map_WtoH_le_normalizer_zpowers (S : Setting z E F) {a : G} {w : ℕ}
@@ -183,7 +183,7 @@ theorem rhoLin_eq_self_of_mem_Lbar (S : Setting z E F) {a : G} {w : ℕ} (h : Se
     rw [map_pow, map_one, hcoe, hx2]
   have hxfix : rhoLin S x v = v := by
     simpa [hxw'] using hW ⟨ww, hww⟩ hw2 v hv
-  rw [← hxm, rhoLin_mul, LinearEquiv.mul_apply, hT m hm v hv, hxfix]
+  rw [← hxm, rhoLin_mul, mul_apply_eq_comp, hT m hm v hv, hxfix]
 
 theorem rhoLin_sub_mem_span_aVec (S : Setting z E F) {a : G} {w : ℕ} (h : Sec3Hyp S a w)
     {β : Hbar z} (hβ : β ∈ Lbar S a)
@@ -191,7 +191,7 @@ theorem rhoLin_sub_mem_span_aVec (S : Setting z E F) {a : G} {w : ℕ} (h : Sec3
     {v : Additive (QbarOf S)} (hv : QuadraticMap.polar (qS S) v (aVec S h.mem_Q) = 0) :
     rhoLin S β v - v ∈ (ZMod 2) ∙ aVec S h.mem_Q := by
   classical
-  let hmod : Module (ZMod 2) (Additive (Abelianization ↥F)) := modAbF S
+  let hmod : Module (ZMod 2) (Additive (Group.Abelianization ↥F)) := modAbF S
   have ha_ne : aVec S h.mem_Q ≠ 0 := aV_ne_zero S h.mem_Q h.not_mem_ZQ
   have hdU : rhoLin S β v - v ∈ QaInterImage S (Q z ⊓ QaOf a) :=
     rhoBar_sub_mem_QaInterImage S h.mem_Q hβ hv
@@ -219,7 +219,7 @@ theorem aVec_mem_commSpace_rhoLin (S : Setting z E F) {a : G} {w : ℕ} (h : Sec
     (hfixL : ∀ l ∈ Lbar S a, ∀ v ∈ commSpace (rhoLin S β), rhoLin S l v = v) :
     aVec S h.mem_Q ∈ commSpace (rhoLin S β) := by
   classical
-  let hmod : Module (ZMod 2) (Additive (Abelianization ↥F)) := modAbF S
+  let hmod : Module (ZMod 2) (Additive (Group.Abelianization ↥F)) := modAbF S
   have hsq : rhoLin S β * rhoLin S β = 1 := rhoLin_mul_self_of_mem_Lbar S h hβ
   have hOβ : rhoLin S β ∈ TauCeti.QuadraticMap.orthogonalGroup (qS S) := (rhoBar S β).2
   have hB : (qS S).polarBilin.Nondegenerate := q_nondegenerate S
@@ -300,7 +300,7 @@ theorem aVec_fixed_of_mem_map_ker (S : Setting z E F) {a : G} {w : ℕ} (h : Sec
   have hx1 : rhoV S h hα₀ hβX x = 1 := hx
   have h2 := rhoV_apply_coe S h hα₀ hβX x ⟨aVec S h.mem_Q, hã⟩
   rw [hx1] at h2
-  simp only [LinearEquiv.coe_one, id] at h2
+  simp only [FunLike.coe_one_eq_id, id] at h2
   rw [← WtoH_apply (S := S) (h := h) (hα₀ := hα₀) x] at h2
   exact h2.symm
 

@@ -264,7 +264,7 @@ theorem isThetaOrbit_univ : ∃ i₀ : KernelComponent D.chi,
   obtain ⟨j, hjS, hjK, hγj⟩ := D.exists_single_mk_eq hγ
   rcases D.mem_support_iff_component.1 hjS with hj | hj
   · have e := (D.mk_single_eq_of_reflTransGen hj hC hi₀K hjK).trans hγj.symm
-    exact ⟨0, _, ⟨hi₀K, rfl⟩, _, ⟨hi₀K, e⟩, by rw [pow_zero, Module.End.one_apply]⟩
+    exact ⟨0, _, ⟨hi₀K, rfl⟩, _, ⟨hi₀K, e⟩, by rw [pow_zero, one_apply_eq_self]⟩
   · have e := (D.mk_single_eq_of_reflTransGen hj hC' hπK hjK).trans hγj.symm
     exact ⟨1, _, ⟨hi₀K, rfl⟩, _, ⟨hπK, e⟩, by rw [pow_one, D.theta_toReal, D.δ_single hi₀S]⟩
 

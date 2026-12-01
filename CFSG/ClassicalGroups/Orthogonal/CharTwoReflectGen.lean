@@ -192,10 +192,10 @@ theorem commute_reflect_iff {K V : Type*} [Field K] [CharP K 2] [AddCommGroup V]
       rw [CFSG.SeitzReduction.SymplecticPilot.reflect_apply_of_map_eq_one_two hw, polar_comm]
     have hL : (reflect Q v * reflect Q w) v = v + polar Q v w • w +
         (polar Q v w * polar Q v w) • v := by
-      rw [LinearEquiv.mul_apply, hrwv, map_add, map_smul, hrvv, hrvw, smul_add, smul_smul]
+      rw [mul_apply_eq_comp, hrwv, map_add, map_smul, hrvv, hrvw, smul_add, smul_smul]
       abel
     have hR : (reflect Q w * reflect Q v) v = v + polar Q v w • w := by
-      rw [LinearEquiv.mul_apply, hrvv, hrwv]
+      rw [mul_apply_eq_comp, hrvv, hrwv]
     have key := DFunLike.congr_fun h.eq v
     rw [hL, hR] at key
     have h' : (v + polar Q v w • w) + (polar Q v w * polar Q v w) • v =

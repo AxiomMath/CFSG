@@ -299,11 +299,11 @@ theorem mem_commutator_of_weaklyClosed {Q : Subgroup G} (S : Sylow p G) (hQS : Q
     (⟨a, Subgroup.le_normalizer ha⟩ : ↥(Subgroup.normalizer (Q : Set G))) ∈
       commutator ↥(Subgroup.normalizer (Q : Set G)) := by
   have h := transfer_apply_of_weaklyClosed S hQS hSN hwc hQab
-    (Abelianization.of : ↥(Subgroup.normalizer (Q : Set G)) →* _) ha hap
-  have h1 : (Abelianization.of : ↥(Subgroup.normalizer (Q : Set G)) →* _).transfer a = 1 :=
-    Abelianization.commutator_subset_ker _ haG
+    (Group.Abelianization.of : ↥(Subgroup.normalizer (Q : Set G)) →* _) ha hap
+  have h1 : (Group.Abelianization.of : ↥(Subgroup.normalizer (Q : Set G)) →* _).transfer a = 1 :=
+    Group.Abelianization.commutator_le_ker _ haG
   rw [h1] at h
-  rw [← Abelianization.ker_of]
+  rw [← Group.Abelianization.ker_of]
   exact h.symm
 
 end CFSG.RankThree.Transfer.WCP

@@ -745,12 +745,12 @@ theorem hasNormalPComplement_fixerAut_projectiveSL [Finite F] {p : ℕ} [hp : Fa
       (fun i j _ => hfixR _ (proj_diagSL_mem_Rproj ζ σ _ _ (dij_mem_zpowers ζ i j)))
       (hfixR _ (proj_permSL_mem_Rproj ζ σ _)) hA
     exact conjAut_mem_inner_of_det hz
-  have hAb : CFSG.HasNormalPComplement p (Abelianization (MulAut (projectiveSL (m * (L' + 1)) F))) :=
+  have hAb : CFSG.HasNormalPComplement p (Group.Abelianization (MulAut (projectiveSL (m * (L' + 1)) F))) :=
     InputsMisc5.hasNormalPComplement_of_pElements_central fun g _ =>
       Subgroup.mem_center_iff.2 fun h => mul_comm h g
-  refine hasNormalPComplement_fixerAut_of_hom hZ P Abelianization.of hAb fun α hαp hα1 hαfix => ?_
+  refine hasNormalPComplement_fixerAut_of_hom hZ P Group.Abelianization.of hAb fun α hαp hα1 hαfix => ?_
   have hαc : α ∈ commutator (MulAut (projectiveSL (m * (L' + 1)) F)) := by
-    rw [← Abelianization.ker_of]
+    rw [← Group.Abelianization.ker_of]
     exact hα1
   obtain ⟨A, rfl⟩ :=
     CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.commutator_le_range_conjAut hn hαc
@@ -978,14 +978,14 @@ theorem hasNormalPComplement_fixerAut_primeFormP {p : ℕ} [hp : Fact p.Prime] (
     have hzN' : h.norm (z : F) = 1 :=
       (h.mem_ker_normUnits).1 ((Subgroup.closure_le _).2 (Set.range_subset_iff.2 htN) hzH)
     exact primeFormConjHom_mem_inner_of_det h hzN' hz
-  have hAb : CFSG.HasNormalPComplement p (Abelianization (MulAut (primeFormP h
+  have hAb : CFSG.HasNormalPComplement p (Group.Abelianization (MulAut (primeFormP h
       ((1 : GL (Fin (m * (L' + 1))) F) : Matrix (Fin (m * (L' + 1))) (Fin (m * (L' + 1))) F)))) :=
     InputsMisc5.hasNormalPComplement_of_pElements_central fun g _ =>
       Subgroup.mem_center_iff.2 fun x => mul_comm x g
-  refine hasNormalPComplement_fixerAut_of_hom hZ P Abelianization.of hAb fun α hαp hα1 hαfix => ?_
+  refine hasNormalPComplement_fixerAut_of_hom hZ P Group.Abelianization.of hAb fun α hαp hα1 hαfix => ?_
   have hαc : α ∈ commutator (MulAut (primeFormP h ((1 : GL (Fin (m * (L' + 1))) F) :
       Matrix (Fin (m * (L' + 1))) (Fin (m * (L' + 1))) F))) := by
-    rw [← Abelianization.ker_of]
+    rw [← Group.Abelianization.ker_of]
     exact hα1
   obtain ⟨A, rfl⟩ :=
     CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.commutator_le_primeFormD h hn hq hαc

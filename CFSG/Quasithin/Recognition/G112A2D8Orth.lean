@@ -107,7 +107,7 @@ theorem map_mem_commSpanOf_of_commute {L' : Subgroup (V ≃ₗ[ZMod 2] V)} {γ :
   | mem w hw =>
     obtain ⟨δ, hδ, u, rfl⟩ := hw
     have hc := congrArg (fun g : V ≃ₗ[ZMod 2] V => g u) (hγ δ hδ)
-    simp only [LinearEquiv.mul_apply] at hc
+    simp only [mul_apply_eq_comp] at hc
     rw [map_sub, hc]
     exact mem_commSpanOf hδ (γ u)
   | zero => simp
@@ -118,13 +118,13 @@ omit [Finite V] in
 theorem map_mem_commSpanOf_conj {L : Subgroup (V ≃ₗ[ZMod 2] V)} (x : V ≃ₗ[ZMod 2] V) {v : V}
     (hv : v ∈ commSpanOf L) : x v ∈ commSpanOf (L.map (MulAut.conj x).toMonoidHom) := by
   have hinv : ∀ u, x⁻¹ (x u) = u := fun u => by
-    rw [← LinearEquiv.mul_apply, inv_mul_cancel]
+    rw [← mul_apply_eq_comp, inv_mul_cancel]
     rfl
   induction hv using Submodule.span_induction with
   | mem w hw =>
     obtain ⟨δ, hδ, u, rfl⟩ := hw
     refine Submodule.subset_span ⟨x * δ * x⁻¹, ⟨δ, hδ, rfl⟩, x u, ?_⟩
-    rw [map_sub, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hinv]
+    rw [map_sub, mul_apply_eq_comp, mul_apply_eq_comp, hinv]
   | zero => simp
   | add u w _ _ hu hw => rw [map_add]; exact add_mem hu hw
   | smul c u _ hu => rw [map_smul]; exact Submodule.smul_mem _ c hu
@@ -300,15 +300,15 @@ theorem finrank_ne_two_of_concl12 {Γ X : Subgroup (V ≃ₗ[ZMod 2] V)}
     have hafix : ∀ v ∈ commSpanOf L', a v = v := fun v hv => fix_of_commute hcL hcompl ha hv
     have hzR : ∀ k, a (y k) - y k ∈ R := fun k => by
       have := hmemR (y k)
-      rwa [LinearEquiv.mul_apply, hbfix _ (y k).2] at this
+      rwa [mul_apply_eq_comp, hbfix _ (y k).2] at this
     have hxzR : x zi ∈ R := by
       have := hmemR (x (y i))
       have e : b (x (y i)) = x (a (y i)) := by
-        rw [hbx, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hxinv]
+        rw [hbx, mul_apply_eq_comp, mul_apply_eq_comp, hxinv]
         congr 2
-        rw [← LinearEquiv.mul_apply, hx2]
+        rw [← mul_apply_eq_comp, hx2]
         rfl
-      rw [LinearEquiv.mul_apply, e, hafix _ (map_mem_commSpanOf_conj x
+      rw [mul_apply_eq_comp, e, hafix _ (map_mem_commSpanOf_conj x
         (map_mem_commSpanOf_self ha (y i).2)), ← map_sub] at this
       exact this
     have hxzV : x zi ∈ commSpanOf L' := map_mem_commSpanOf_conj x hziV
@@ -339,7 +339,7 @@ theorem finrank_ne_two_of_concl12 {Γ X : Subgroup (V ≃ₗ[ZMod 2] V)}
     have htv : ∀ v ∈ commSpanOf L, t v ∈ commSpanOf L' := fun v hv => by
       have et : t = x * (a * b) := by
         rw [← hab, ← mul_assoc, hx2, one_mul]
-      rw [et, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+      rw [et, mul_apply_eq_comp, mul_apply_eq_comp,
         fix_of_commute hcL' hcompl.symm hbL' hv]
       exact map_mem_commSpanOf_conj x (map_mem_commSpanOf_self ha hv)
     let f : commSpanOf L →ₗ[ZMod 2] R :=

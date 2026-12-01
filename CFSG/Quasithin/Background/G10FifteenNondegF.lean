@@ -150,9 +150,15 @@ theorem split_structure (hq : IsQuotientOfSQTKTauCeti ↥Γ) (hSQT : SectionSQTI
       exact card_alternatingGroup_five
     have hPKcard : Nat.card ↥(PK : Subgroup ↥(restrictRange (normalClosure Γ L) I hI.1)) = 4 := by
       rw [Sylow.card_eq_multiplicity PK, hKcard]
+      have h4 : (4 : ℕ).factorization 2 = 2 := by
+        rw [show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.Prime.factorization_pow Nat.prime_two]
+        simp
+      have h15 : (15 : ℕ).factorization 2 = 0 :=
+        Nat.factorization_eq_zero_of_not_dvd (by norm_num)
       have : (60 : ℕ).factorization 2 = 2 := by
-        rw [Nat.factorization_def _ Nat.prime_two]
-        decide +kernel
+        rw [show (60 : ℕ) = 4 * 15 by norm_num,
+          Nat.factorization_mul (by norm_num) (by norm_num)]
+        simp [h4, h15]
       rw [this]
       norm_num
     have hXHinv : Invariant (X ⊓ normalClosure Γ L) I := hI.1.mono inf_le_right

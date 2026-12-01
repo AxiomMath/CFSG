@@ -82,7 +82,7 @@ theorem S1_le_centralizer_w {w : G} (hw : w = v1 ^ 2 ∨ w = v2 ^ 2)
       centralizer ({πQ (v1 * v3) ⟨w, hwY⟩} : Set (KQ (v1 * v3))) := by
   intro x hx
   obtain ⟨k, hk, rfl⟩ := mem_liftQ_iff.1 hx
-  rw [mem_centralizer_singleton_iff, πQ_comm_iff]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, πQ_comm_iff]
   obtain ⟨e, he, hd⟩ := D.exists_phi_Vj hk
   obtain ⟨h0, h1⟩ := mVjcent' e hd
   show ((k : G) * w)⁻¹ * (w * k) ∈ zpowers (v1 * v3)
@@ -246,7 +246,7 @@ theorem Sb_le_centralizer_b (hbY : invRep v1 v2 v3 s t 1 ∈ centralizer ({v1 * 
       centralizer ({πQ (v1 * v3) ⟨invRep v1 v2 v3 s t 1, hbY⟩} : Set (KQ (v1 * v3))) := by
   intro x hx
   obtain ⟨k, hk, rfl⟩ := mem_liftQ_iff.1 hx
-  rw [mem_centralizer_singleton_iff, πQ_comm_iff]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, πQ_comm_iff]
   obtain ⟨e, he⟩ := D.exists_phi_of_mem_P hk.1
   have hey : e * y0E = y0E * e := (D.comm_y0_phi e).1 (by
     rw [he]; exact mem_centralizer_singleton_iff.1 hk.2)
@@ -281,7 +281,7 @@ theorem isSylowOf_Sb_centralizer {u : KQ (v1 * v3)} (hu : u ∈ liftQ (v1 * v3) 
       rw [πQ_eq_one_iff, ← he', D.mem_Y0_iff]
       exact h
     have htop : centralizer ({(1 : KQ (v1 * v3))} : Set (KQ (v1 * v3))) = ⊤ :=
-      eq_top_iff.2 fun x _ => mem_centralizer_singleton_iff.2 (by rw [mul_one, one_mul])
+      eq_top_iff.2 fun x _ => mem_centralizer_singleton_iff.2 (Commute.one_right x)
     rw [h1, htop, inf_top_eq]
     exact D.isSylowOf_Sb
   ·
@@ -321,7 +321,7 @@ theorem S1_le_Sb : liftQ (v1 * v3) (alpV v1 v2 v3 ⊔ zpowers (invRep v1 v2 v3 s
   exact πQ_mem_liftQ ⟨he ▸ AlpEmb.φ_mem D.E e, k.2⟩
 
 theorem s_mem_Y : s ∈ centralizer ({v1 * v3} : Set G) := by
-  rw [mem_centralizer_singleton_iff, ← AlpEmb.φ_s D.E, D.comm_y0_phi]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← AlpEmb.φ_s D.E, D.comm_y0_phi]
   exact y0E_comm_s
 
 theorem card_WG [DecidableEq G] : (WEL.toFinset.image D.E.φ).card = 8 := by

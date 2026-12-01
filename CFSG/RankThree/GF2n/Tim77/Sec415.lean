@@ -47,13 +47,13 @@ theorem sec415_mem_of_mem_A {A Abar : Subgroup G} {b : G} (hb : b ∈ A)
 theorem sec415_mem_normalClosure {A Abar : Subgroup G} {t : G} (ht : t ∈ Sec415E A Abar) :
     t ∈ Subgroup.normalClosure (A : Set G) := by
   obtain ⟨g, a, ha, -, rfl⟩ := sec415_memE_iff.mp ht
-  exact Subgroup.Normal.conj_mem inferInstance a (Subgroup.subset_normalClosure ha) g
+  exact Subgroup.Normal.conj_mem a (Subgroup.subset_normalClosure ha) g
 
 theorem sec415_conjSubgroup_le {K N : Subgroup G} [N.Normal] (hK : K ≤ N) (g : G) :
     conjSubgroup g K ≤ N := by
   intro x hx
   rw [mem_conjSubgroup] at hx
-  have h := Subgroup.Normal.conj_mem inferInstance _ (hK hx) g
+  have h := Subgroup.Normal.conj_mem _ (hK hx) g
   rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group] at h
 
 theorem sec415_elemAbelian_subgroupOf {H K : Subgroup G} (hH : IsElemAbelian 2 H) :
@@ -142,7 +142,7 @@ theorem sec415_sec42 [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ctx A Abar
     have ht' : (t : G) ∈ Sec415E A Abar := ht
     obtain ⟨g, a, ha, ha0, hta⟩ := sec415_memE_iff.mp ht'
     have htN0 : (t : G) ∈ Sec415N0 A Abar := Subgroup.mem_subgroupOf.mp htN
-    have h1 := Subgroup.Normal.conj_mem inferInstance (t : G) htN0 g⁻¹
+    have h1 := Subgroup.Normal.conj_mem (t : G) htN0 g⁻¹
     have e : g⁻¹ * (t : G) * g⁻¹⁻¹ = a := by
       rw [hta]
       group

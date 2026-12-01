@@ -102,7 +102,8 @@ theorem oddCore_centralizer_eq_bot_of_cover {A B : Type*} [Group A] [Finite A] [
   have hPle : P ≤ CA := inf_le_left
   have hCAmap : ∀ c ∈ CA, κ c ∈ CB := fun c hc =>
     Subgroup.mem_centralizer_singleton_iff.mpr (by
-      rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hc])
+      show (κ c) * (κ a) = (κ a) * (κ c)
+      rw [← map_mul, ← map_mul, (Subgroup.mem_centralizer_singleton_iff.mp hc).eq])
   have hPn : (P.subgroupOf CA).Normal := by
     refine ⟨fun x hx c => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hx ⊢

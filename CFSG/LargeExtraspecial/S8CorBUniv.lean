@@ -39,11 +39,11 @@ theorem isSimpleGroup_quotient_center_map (e : Y ≃* X) (U : Subgroup Y)
     (map_center_eq _)).symm.isSimpleGroup
 
 theorem exists_derivedSeries_le_map (e : Y ≃* X) {U : Subgroup Y}
-    (h : ∃ k, derivedSeries Y k ≤ U ⊔ centralizer (U : Set Y)) :
-    ∃ k, derivedSeries X k ≤ U.map (e : Y →* X) ⊔ centralizer (U.map (e : Y →* X) : Set X) := by
+    (h : ∃ k, Subgroup.derivedSeries Y k ≤ U ⊔ centralizer (U : Set Y)) :
+    ∃ k, Subgroup.derivedSeries X k ≤ U.map (e : Y →* X) ⊔ centralizer (U.map (e : Y →* X) : Set X) := by
   obtain ⟨k, hk⟩ := h
   refine ⟨k, ?_⟩
-  rw [← map_derivedSeries_eq (f := (e : Y →* X)) e.surjective k]
+  rw [← Subgroup.map_derivedSeries_eq (f := (e : Y →* X)) e.surjective k]
   refine (map_mono hk).trans ?_
   rw [Subgroup.map_sup]
   refine sup_le_sup_left ?_ _
@@ -215,7 +215,7 @@ theorem corB_trichotomy (hCorB : TimmesfeldCorBInput) (hFacts : CorBListFacts)
     (∀ x ∈ normalClosure ({t} : Set X), ∀ y ∈ normalClosure ({t} : Set X),
       x * y = y * x ∧ x * x = 1) ∨
     (IsSimpleGroup (↥(normalClosure ({t} : Set X)) ⧸ center ↥(normalClosure ({t} : Set X))) ∧
-      (∃ k, derivedSeries X k ≤
+      (∃ k, Subgroup.derivedSeries X k ≤
         normalClosure ({t} : Set X) ⊔ centralizer (normalClosure ({t} : Set X) : Set X)) ∧
       ∀ t₁ ∈ normalClosure ({t} : Set X), orderOf t₁ = 2 →
         (∃ u ∈ normalClosure ({t} : Set X), u * t₁ ≠ t₁ * u) →

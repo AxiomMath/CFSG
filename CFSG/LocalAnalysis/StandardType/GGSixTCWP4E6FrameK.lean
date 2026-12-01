@@ -343,7 +343,7 @@ theorem a2_rt {i j : ℕ} (h : baseOK i j = true) :
 
 theorem len6 {x : List ℤ} (h : x.length = 6) : ∃ a b c d e f, x = [a, b, c, d, e, f] := by
   rcases x with _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨d, _ | ⟨e, _ | ⟨f, _ | ⟨g, x⟩⟩⟩⟩⟩⟩⟩
-  all_goals try simp at h
+  all_goals simp at h
   exact ⟨a, b, c, d, e, f, rfl⟩
 
 theorem smulK_one (x : List ℤ) : smulK 1 x = x := by simp [smulK]

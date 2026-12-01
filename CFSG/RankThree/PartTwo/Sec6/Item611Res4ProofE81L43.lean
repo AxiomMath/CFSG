@@ -382,7 +382,7 @@ theorem e81InvAt_PSL43 : E81InvAt PSL43 := by
         obtain ⟨hr, hrc⟩ := Subgroup.mem_inf.mp hr'
         refine Subgroup.mem_inf.mpr ⟨⟨r, hr, rfl⟩, ?_⟩
         rw [Subgroup.mem_centralizer_singleton_iff] at hrc ⊢
-        rw [← map_mul, ← map_mul, hrc]
+        exact hrc.map piL
     rw [heq, card_map_piL_of_le (inf_le_left.trans hR), card_rGrp_inf_centralizer_tSL]
   exact e81InvAt_of_unique hT hA hDe hD81 htN piL_tSL_ne_one ht2 htC
 

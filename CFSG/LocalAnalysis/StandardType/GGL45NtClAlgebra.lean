@@ -149,7 +149,9 @@ theorem exists_pow_eq_of_pow_eq_one {K : Type} [Field K] {ι : Type} [Fintype ι
   have hQ1 : 1 < q ^ d := Nat.one_lt_pow hd0 (by omega)
   have hpQ : p ∣ q ^ d - 1 := by
     rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub hQ1.le, Nat.cast_pow, hqd, Nat.cast_one, sub_self]
-  have hs1 : 1 ≤ s := hs ▸ one_le_padicValNat_of_dvd (by omega) hpQ
+  have hs1 : 1 ≤ s := by
+    rw [hs, Nat.padicValNat_def]
+    exact one_le_multiplicity_of_dvd (by omega) hpQ
   have h1 : (1 : Matrix ι ι K) ∈ spanE K E₀ :=
     Submodule.subset_span ⟨⟨1, E₀.one_mem⟩, Units.val_one⟩
   let B : Subalgebra K (Matrix ι ι K) :=
@@ -211,8 +213,8 @@ theorem exists_pow_eq_of_pow_eq_one {K : Type} [Field K] {ι : Type} [Fintype ι
       apply orderOf_dvd_of_pow_eq_one
       have := (ZMod.natCast_eq_zero_iff _ _).2 hpF
       rwa [Nat.cast_sub hf1, Nat.cast_pow, Nat.cast_one, sub_eq_zero] at this
-    rw [hcard, hs]
-    exact (pow_padicValNat_dvd).trans (Nat.pow_sub_one_dvd_pow_sub_one q hdf)
+    rw [hcard, hs, Nat.padicValNat_def]
+    exact (pow_multiplicity_dvd p (q ^ d - 1)).trans (Nat.pow_sub_one_dvd_pow_sub_one q hdf)
   choose cb hcb using hroot
   set c : B := e.symm cb
   have hc1 : c ^ p ^ (s - 1) = uB := e.injective (by
@@ -421,28 +423,33 @@ theorem val_eq {p n a d : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn : n ∣ a * p)
     exact (Nat.modEq_iff_dvd' (Nat.one_le_two_pow)).1
       ((ZMod.natCast_eq_natCast_iff _ _ _).1 h1).symm
   have hlt : 1 < 2 ^ (p - 1) := Nat.one_lt_two_pow (by omega)
-  set v₁ := padicValNat p (2 ^ (p - 1) - 1)
-  have hv₁ : 1 ≤ v₁ := one_le_padicValNat_of_dvd (by omega) hF
-  have lte : ∀ r, r ≠ 0 → padicValNat p ((2 ^ (p - 1)) ^ r - 1) = v₁ + padicValNat p r := by
+  set v₁ := multiplicity p (2 ^ (p - 1) - 1)
+  have hv₁ : 1 ≤ v₁ := one_le_multiplicity_of_dvd (by omega) hF
+  have lte : ∀ r, r ≠ 0 → multiplicity p ((2 ^ (p - 1)) ^ r - 1) = v₁ + multiplicity p r := by
     intro r hr
-    have := padicValNat.pow_sub_pow (p := p) (hp1 := hodd) (x := 2 ^ (p - 1)) (y := 1) hlt
+    have := Nat.multiplicity_pow_sub_pow (p := p) (hp1 := hodd) (x := 2 ^ (p - 1)) (y := 1) hlt
       hF (h2pow _) hr
     rwa [one_pow] at this
-  have hA : padicValNat p ((2 ^ (m * j)) ^ (p - 1) - 1) = v₁ + padicValNat p m := by
+  have hA : multiplicity p ((2 ^ (m * j)) ^ (p - 1) - 1) = v₁ + multiplicity p m := by
     rw [← pow_mul, mul_comm (m * j), pow_mul, lte _ (mul_ne_zero hm hj0),
-      padicValNat.mul hm hj0, padicValNat.eq_zero_of_not_dvd hj, add_zero]
+      Nat.multiplicity_mul hm hj0, multiplicity_eq_zero_of_not_dvd hj, add_zero]
   have hy1 : 1 < (2 ^ (p * m)) ^ d :=
     Nat.one_lt_pow hd0 (Nat.one_lt_two_pow (mul_ne_zero hp.ne_zero hm))
-  have hS : padicValNat p ((2 ^ (p * m)) ^ d - 1) = v₁ + 1 + padicValNat p m := by
-    have e1 := padicValNat.pow_sub_pow (p := p) (hp1 := hodd) (x := (2 ^ (p * m)) ^ d) (y := 1)
+  have hS : multiplicity p ((2 ^ (p * m)) ^ d - 1) = v₁ + 1 + multiplicity p m := by
+    have e1 := Nat.multiplicity_pow_sub_pow (p := p) (hp1 := hodd) (x := (2 ^ (p * m)) ^ d) (y := 1)
       hy1 hyd (h2pow _ ∘ fun h => by rw [← pow_mul] at h; exact h) (n := p - 1) (by omega)
-    have hp1 : padicValNat p (p - 1) = 0 := padicValNat.eq_zero_of_not_dvd (fun h => by
+    have hp1 : multiplicity p (p - 1) = 0 := multiplicity_eq_zero_of_not_dvd (fun h => by
       have := Nat.le_of_dvd (by omega) h; omega)
     rw [one_pow, hp1, add_zero] at e1
     rw [← e1, ← pow_mul, ← pow_mul, show p * m * (d * (p - 1)) = (p - 1) * (p * m * d) by ring,
-      pow_mul, lte _ (by positivity), padicValNat.mul (by positivity) hd0,
-      padicValNat.eq_zero_of_not_dvd hpd, padicValNat.mul hp.ne_zero hm, padicValNat_self]
+      pow_mul, lte _ (by positivity), Nat.multiplicity_mul (by positivity) hd0,
+      multiplicity_eq_zero_of_not_dvd hpd, Nat.multiplicity_mul hp.ne_zero hm,
+      Nat.Prime.multiplicity_self]
     ring
+  suffices h : multiplicity p ((2 ^ (p * m)) ^ d - 1) =
+      multiplicity p ((2 ^ (m * j)) ^ (p - 1) - 1) + 1 ∧
+      1 ≤ multiplicity p ((2 ^ (m * j)) ^ (p - 1) - 1) by
+    simpa only [Nat.padicValNat_def] using h
   refine ⟨?_, ?_⟩
   · rw [hS, hA]; ring
   · rw [hA]; omega
@@ -459,10 +466,13 @@ theorem power_class {p n a d s : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn : n ∣
   set X := (2 ^ a) ^ (p - 1) with hX
   have hX1 : 1 < X := Nat.one_lt_pow (by omega) (Nat.one_lt_two_pow ha)
   set v := padicValNat p (X - 1)
-  obtain ⟨k', hk'⟩ := pow_padicValNat_dvd (p := p) (n := X - 1)
+  obtain ⟨k', hk'⟩ := pow_multiplicity_dvd p (X - 1)
+  have hk'v : X - 1 = p ^ v * k' := by
+    rw [show v = padicValNat p (X - 1) from rfl, Nat.padicValNat_def]
+    exact hk'
   have hk'p : ¬ p ∣ k' := by
     rintro ⟨c, hc⟩
-    exact pow_succ_padicValNat_not_dvd (p := p) (n := X - 1) (by omega)
+    exact pow_succ_multiplicity_not_dvd (p := p) (n := X - 1) (by omega)
       ⟨c, by rw [pow_succ, mul_assoc, ← hc]; exact hk'⟩
   refine ⟨by omega, (p - 1) * k', fun h => hk'p ((Nat.Prime.dvd_mul hp).1 h |>.resolve_left
     (fun h' => by have := Nat.le_of_dvd (by omega) h'; omega)), fun N hN => ?_⟩
@@ -470,7 +480,7 @@ theorem power_class {p n a d s : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn : n ∣
   rw [← ZMod.natCast_eq_natCast_iff] at hN ⊢
   set u : ZMod (p ^ s) := ((p ^ (s - 1) * k' : ℕ) : ZMod (p ^ s))
   have hXu : ((X : ℕ) : ZMod (p ^ s)) = 1 + u := by
-    rw [show X = 1 + p ^ (s - 1) * k' by rw [hsv, ← hk']; omega, Nat.cast_add, Nat.cast_one]
+    rw [show X = 1 + p ^ (s - 1) * k' by rw [hsv, ← hk'v]; omega, Nat.cast_add, Nat.cast_one]
   have hu2 : u * u = 0 := by
     rw [← Nat.cast_mul, ZMod.natCast_eq_zero_iff]
     exact (pow_dvd_pow p (by omega : s ≤ (s - 1) + (s - 1))).trans ⟨k' * k', by ring⟩

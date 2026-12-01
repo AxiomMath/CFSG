@@ -25,10 +25,10 @@ theorem isTotallyIsotropic_span {B : BilinForm K V} {S : Set V}
   exact LinearMap.mem_ker.1 (this hx)
 
 theorem isTotallyIsotropic_map_isometry {B : BilinForm K V} {g : V ≃ₗ[K] V}
-    (hg : g ∈ TauCeti.BilinForm.isometryGroup B) {W : Submodule K V}
+    (hg : g ∈ LinearMap.BilinForm.isometryGroup B) {W : Submodule K V}
     (hW : IsTotallyIsotropic B W) : IsTotallyIsotropic B (W.map (g : V →ₗ[K] V)) := by
   rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
-  exact (TauCeti.BilinForm.mem_isometryGroup_iff.1 hg x y).trans (hW x hx y hy)
+  exact (LinearMap.BilinForm.mem_isometryGroup_iff.1 hg x y).trans (hW x hx y hy)
 
 theorem exists_symplecticBasis_of_chain [FiniteDimensional K V] {r : ℕ} {B : BilinForm K V}
     (hB : B.IsAlt) (hnd : B.Nondegenerate) (hV : finrank K V = 2 * r) (T : Finset ℕ)
@@ -73,10 +73,10 @@ theorem exists_symplecticBasis_of_chain [FiniteDimensional K V] {r : ℕ} {B : B
 
 theorem exists_isometry_map_span {ι : Type*} [Fintype ι] [DecidableEq ι] {B : BilinForm K V}
     {b b' : Basis ι K V} (h : BilinForm.toMatrix b B = BilinForm.toMatrix b' B) :
-    ∃ g ∈ TauCeti.BilinForm.isometryGroup B, ∀ s : Set ι,
+    ∃ g ∈ LinearMap.BilinForm.isometryGroup B, ∀ s : Set ι,
       (span K (b '' s)).map (g : V →ₗ[K] V) = span K (b' '' s) := by
   set φ := b.isometryEquivOfToMatrixEq b' h
-  refine ⟨φ.toLinearEquiv, TauCeti.BilinForm.mem_isometryGroup_iff.mpr fun x y => φ.map_app y x,
+  refine ⟨φ.toLinearEquiv, LinearMap.BilinForm.mem_isometryGroup_iff.mpr fun x y => φ.map_app y x,
     fun s => ?_⟩
   rw [map_span, ← Set.image_comp]
   congr 1
@@ -88,7 +88,7 @@ theorem exists_isometry_map_chain [FiniteDimensional K V] {r : ℕ} {B : BilinFo
     (hF : ∀ s ∈ T, ∀ t ∈ T, s ≤ t → F s ≤ F t) (hF' : ∀ s ∈ T, ∀ t ∈ T, s ≤ t → F' s ≤ F' t)
     (hd : ∀ t ∈ T, finrank K (F t) = t) (hd' : ∀ t ∈ T, finrank K (F' t) = t)
     (hi : ∀ t ∈ T, IsTotallyIsotropic B (F t)) (hi' : ∀ t ∈ T, IsTotallyIsotropic B (F' t)) :
-    ∃ g ∈ TauCeti.BilinForm.isometryGroup B, ∀ t ∈ T, (F t).map (g : V →ₗ[K] V) = F' t := by
+    ∃ g ∈ LinearMap.BilinForm.isometryGroup B, ∀ t ∈ T, (F t).map (g : V →ₗ[K] V) = F' t := by
   obtain ⟨b, hb, hbF⟩ := exists_symplecticBasis_of_chain hB hnd hV T F hF hd hi
   obtain ⟨b', hb', hbF'⟩ := exists_symplecticBasis_of_chain hB hnd hV T F' hF' hd' hi'
   obtain ⟨g, hg, hgs⟩ := exists_isometry_map_span (hb.trans hb'.symm)
@@ -100,7 +100,7 @@ theorem exists_isometry_map_eq [FiniteDimensional K V] {r : ℕ} {B : BilinForm 
     (hB : B.IsAlt) (hnd : B.Nondegenerate) (hV : finrank K V = 2 * r) {W W' : Submodule K V}
     (hW : IsTotallyIsotropic B W) (hW' : IsTotallyIsotropic B W')
     (h : finrank K W = finrank K W') :
-    ∃ g ∈ TauCeti.BilinForm.isometryGroup B, W.map (g : V →ₗ[K] V) = W' := by
+    ∃ g ∈ LinearMap.BilinForm.isometryGroup B, W.map (g : V →ₗ[K] V) = W' := by
   obtain ⟨g, hg, hgW⟩ := exists_isometry_map_chain hB hnd hV {finrank K W} (F := fun _ => W)
     (F' := fun _ => W') (fun _ _ _ _ _ => le_rfl) (fun _ _ _ _ _ => le_rfl)
     (fun t ht => (Finset.mem_singleton.1 ht).symm)

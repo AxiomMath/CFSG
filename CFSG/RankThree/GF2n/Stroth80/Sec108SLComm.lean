@@ -58,7 +58,7 @@ private theorem matV_eq_one_of_mem_Q (D : Sec108Data hc t Y)
     (AM : Smith81.Smith23E1.ActionModel M Q Z) {z : G} (hz : z ∈ Q) :
     D.matV AM ⟨z, hc.Q_le_H0 hz⟩ = 1 := by
   have hfix : ∀ e ∈ AM.Vsp hc t, AM.φ ⟨z, hc.Q_le_H0 hz⟩ e = e := fun e _ => by
-    rw [(AM.φ_ker _).mpr hz, LinearEquiv.coe_one, id_eq]
+    rw [(AM.φ_ker _).mpr hz, FunLike.coe_one_eq_id, id_eq]
   exact (D.matV_eq_one_iff AM fun e he => by rw [hfix e he]; exact he).mpr hfix
 
 private theorem det_matV_eq_one_of_sq_mem_Q (D : Sec108Data hc t Y)

@@ -37,7 +37,7 @@ private theorem omfor_finrank_range_sub_le {k U : Type} [Field k] [AddCommGroup 
   have h2 : (S' - S) ∘ₗ A = (A - 1) ∘ₗ S - S ∘ₗ (A - 1) := by
     rw [LinearMap.sub_comp, hS]
     refine LinearMap.ext fun v => ?_
-    simp only [LinearMap.sub_apply, LinearMap.comp_apply, Module.End.one_apply, map_sub]
+    simp only [LinearMap.sub_apply, LinearMap.comp_apply, one_apply_eq_self, map_sub]
     abel
   have h3 : LinearMap.range ((A - 1) ∘ₗ S - S ∘ₗ (A - 1)) ≤
       LinearMap.range (A - 1) ⊔ (LinearMap.range (A - 1)).map S := by
@@ -116,7 +116,7 @@ theorem omMinus_two_outer_four_le_of_isCurtisType (hK : Nat.card K = 2) {n : ℕ
         rw [← hu₀]
         refine LinearMap.ext fun v => ?_
         rw [LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.sub_apply, act_mul,
-          Representation.self_inv_apply, Module.End.one_apply]
+          Representation.self_inv_apply, one_apply_eq_self]
       have hle : LinearMap.range (σ u₀ - 1) ≤
           LinearMap.range (σ (omMinusReflAut n hn4 hirrQ z₀) - σ z₀) := by
         rw [hsub]

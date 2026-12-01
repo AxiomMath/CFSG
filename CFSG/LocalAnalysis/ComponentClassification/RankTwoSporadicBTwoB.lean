@@ -76,11 +76,10 @@ theorem twoB_perfect_centralizer
   · rw [← map_commutator, hJJ]
   · rintro _ ⟨j, hj, rfl⟩
     have hjx : j ∈ centralizer {xbar} := by rw [centralizer_xbar]; exact hj
-    have h := mem_centralizer_singleton_iff.mp hjx
-    have h' : j * xbar⁻¹ = xbar⁻¹ * j := (Commute.inv_right (show Commute j xbar from h)).eq
+    have h : Commute j xbar := mem_centralizer_singleton_iff.mp hjx
     rw [mem_centralizer_singleton_iff, hx]
     simp only [MonoidHom.coe_ofClass]
-    rw [← map_mul, ← map_mul, h']
+    exact h.inv_right.map (cbarEquiv.symm : Cbar →* Blueprint.NativeSporadic.B)
   · intro y hy
     have hy' : cbarEquiv y ∈ centralizer (Ebar : Set Cbar) := by
       rw [mem_centralizer_iff]

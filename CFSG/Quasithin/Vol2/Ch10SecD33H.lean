@@ -122,11 +122,11 @@ theorem relIndex_pCoreOf_eq {H T : Subgroup G} (hT : IsSylowTwoOf T H)
   have hodd : ¬ 2 ∣ T.relIndex H := hT.2.2
   rw [hb, hH] at hTr
   have hr0 : T.relIndex H ≠ 0 := Subgroup.index_ne_zero_of_finite
-  have hv := congrArg (padicValNat 2) hTr
-  rw [padicValNat.mul (by positivity) hr0, padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd hodd, padicValNat.mul (by positivity) (by positivity),
-    padicValNat.mul (by positivity) (by norm_num), padicValNat.prime_pow,
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 225)] at hv
+  have hv := congrArg (multiplicity 2) hTr
+  rw [Nat.multiplicity_mul (by positivity) hr0, Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd hodd, Nat.multiplicity_mul (by positivity) (by positivity),
+    Nat.multiplicity_mul (by positivity) (by norm_num), Nat.multiplicity_prime_pow,
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 225)] at hv
   have hOr : Nat.card (pCoreOf 2 H) * (pCoreOf 2 H).relIndex T = Nat.card T := by
     have := Subgroup.relIndex_mul_card (H := pCoreOf 2 H) (K := T)
     rw [inf_eq_left.mpr hOT] at this

@@ -324,7 +324,8 @@ theorem exists_isCyclic_forall_odd_mem_map {N : Type*} [Group N] (f : M →* N)
   refine ⟨?_, (R.equivMapOfInjective f hf).isCyclic.mp hRc, ?_⟩
   · rintro _ ⟨y, hy, rfl⟩
     have hy' : y * t = t * y := mem_centralizer_singleton_iff.mp (hR hy)
-    exact ⟨⟨y, rfl⟩, mem_centralizer_singleton_iff.mpr (by rw [← map_mul, hy', map_mul])⟩
+    refine ⟨⟨y, rfl⟩, mem_centralizer_singleton_iff.mpr (show f y * f t = f t * f y from ?_)⟩
+    rw [← map_mul, hy', map_mul]
   · rintro _ ⟨⟨y, rfl⟩, hyc⟩ hodd'
     have hyc' : f y * f t = f t * f y := mem_centralizer_singleton_iff.mp hyc
     exact mem_map_of_mem f (hodd y (mem_centralizer_singleton_iff.mpr

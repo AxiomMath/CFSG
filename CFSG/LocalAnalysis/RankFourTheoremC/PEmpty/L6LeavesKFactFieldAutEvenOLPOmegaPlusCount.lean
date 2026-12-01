@@ -55,7 +55,7 @@ theorem omegaPlus_card_pow_modEq_fixed {r : ℕ} (hr : r.Prime) (g : V →ₗ[F]
       Nat.card F ^ Module.finrank F ↥(W ⊓ LinearMap.ker (g - 1)) [MOD r] := by
   have : Finite V := Module.finite_of_finite F
   have hgit : ∀ x, (⇑g)^[r] x = x := fun x => by
-    rw [← Module.End.pow_apply, hg]
+    rw [← pow_apply_eq_iterate, hg]
     rfl
   have h := omegaPlus_card_invariant_modEq_card_fixed hr (⇑g) hgit (W : Set V) hW
   have h1 : Nat.card (W : Set V) = Nat.card F ^ Module.finrank F W :=
@@ -65,7 +65,7 @@ theorem omegaPlus_card_pow_modEq_fixed {r : ℕ} (hr : r.Prime) (g : V →ₗ[F]
     rw [← Module.natCard_eq_pow_finrank (K := F)]
     refine Nat.card_congr (Equiv.subtypeEquivRight fun x => ?_)
     simp only [SetLike.mem_coe, Submodule.mem_inf, LinearMap.mem_ker, LinearMap.sub_apply,
-      Module.End.one_apply, sub_eq_zero]
+      one_apply_eq_self, sub_eq_zero]
   rw [h1, h2] at h
   exact h
 

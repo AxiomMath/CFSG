@@ -134,7 +134,7 @@ theorem core_bar (h2 : (2 : K) ≠ 0) {t s : K} (hts : s ≠ t) (σ : K ≃+* K)
   rw [hmap] at hu hP
   have u00 := congrFun (congrFun hu 0) 0
   have u22 := congrFun (congrFun hu 2) 2
-  simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.transpose_apply] at u00 u22
+  simp [Matrix.mul_apply, Fin.sum_univ_three] at u00 u22
   have e02 := congrFun (congrFun hP 0) 2
   simp [Matrix.mul_apply, Fin.sum_univ_three] at e02
   apply h2

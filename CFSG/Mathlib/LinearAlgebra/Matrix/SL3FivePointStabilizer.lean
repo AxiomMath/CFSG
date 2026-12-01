@@ -294,7 +294,7 @@ theorem rowTranslation_smul (r : W) (v : V) :
   ext i
   fin_cases i <;>
     simp [rowTranslation, Matrix.mulVec, vecHead, vecTail]
-  all_goals ring
+  ring
 
 theorem blockDiag_smul (A : SL2) (v : V) :
     blockDiagSL A • v = ![v 0, (A.1 *ᵥ tail v) 0, (A.1 *ᵥ tail v) 1] := by

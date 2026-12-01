@@ -75,7 +75,7 @@ private noncomputable instance ggX0MulAction :
     rw [ggX0Endo_one]; rfl
   mul_smul g h v := by
     show ggX0Endo (g * h) v = ggX0Endo g (ggX0Endo h v)
-    rw [ggX0Endo_mul, Module.End.mul_apply]
+    rw [ggX0Endo_mul, mul_apply_eq_comp]
 
 private lemma ggX0_gf2_eq_zero_or_one (x : GaloisField 2 1) : x = 0 ∨ x = 1 := by
   classical
@@ -693,7 +693,7 @@ private theorem ggHalfApplyBits_mul_bits
     _ = ggHalfVecBits (ggX0Endo g (ggX0Endo h (ggHalfVecOfBits v))) :=
         (ggE6Bits_apply g (ggX0Endo h (ggHalfVecOfBits v))).symm
     _ = ggHalfVecBits ((ggX0Endo g * ggX0Endo h) (ggHalfVecOfBits v)) := by
-        rw [Module.End.mul_apply]
+        rw [mul_apply_eq_comp]
     _ = ggHalfVecBits (ggX0Endo (g * h) (ggHalfVecOfBits v)) := by rw [ggX0Endo_mul]
     _ = ggHalfApplyBits (ggE6Bits (g * h)) v := (happly (g * h)).symm
     _ = ggHalfApplyBits (ggHalfMulBits (ggE6Bits g) (ggE6Bits h)) v := by rw [ggE6Bits_mul]
@@ -808,7 +808,7 @@ private theorem ggX0ApplyBits_idBits
     {b : ℕ} (hb : b < 2 ^ 27) :
     ggHalfApplyBits ggHalfIdBits b = b := by
   rw [← ggE6Bits_one]
-  rw [ggE6Bits_apply_bits (1 : GGE6Two) hb, ggX0Endo_one, Module.End.one_apply,
+  rw [ggE6Bits_apply_bits (1 : GGE6Two) hb, ggX0Endo_one, one_apply_eq_self,
     ggHalfVecBits_ofBits hb]
 
 private theorem ggX0SpanMasks_zero (l : List ℕ) : (0 : ℕ) ∈ ggHalfX0SpanMasks l := by

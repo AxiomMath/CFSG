@@ -65,7 +65,7 @@ noncomputable instance : MulAction (GamL τ K) (RootModule τ K) where
       (s.left : Module.End K (RootModule τ K)) (vtw s.right
         ((t.left : Module.End K (RootModule τ K)) (vtw t.right x)))
     rw [SemidirectProduct.mul_left, SemidirectProduct.mul_right, vtw_mul, vtw_apply_end,
-      Units.val_mul, Module.End.mul_apply]
+      Units.val_mul, mul_apply_eq_comp]
     rfl
 
 theorem smul_def (s : GamL τ K) (x : RootModule τ K) :

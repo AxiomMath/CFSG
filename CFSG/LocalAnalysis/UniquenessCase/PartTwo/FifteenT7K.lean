@@ -374,7 +374,7 @@ theorem s15_T7_rk_le_one_of_card_le_two {X : Type*} [Group X] [Finite X]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   unfold rk
   interval_cases hX : Nat.card X
-  · simp
-  · simp
+  · simp [Nat.padicValNat_def]
+  · simp [Nat.padicValNat_def, Nat.multiplicity_self (by norm_num : 1 < 2)]
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

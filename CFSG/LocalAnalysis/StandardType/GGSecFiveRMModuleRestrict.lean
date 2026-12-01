@@ -28,7 +28,7 @@ theorem ggLin_restrict_exists
   refine ⟨MonoidHom.mk' f ?_, ?_⟩
   · intro a b
     ext u
-    simp only [f, LinearEquiv.ofSubmodules_apply, LinearEquiv.mul_apply, Subgroup.coe_mul]
+    simp only [f, LinearEquiv.ofSubmodules_apply, mul_apply_eq_comp, Subgroup.coe_mul]
   · intro a u
     change ((f a u : ↥U) : V) = (a : V ≃ₗ[ZMod p] V) u
     exact LinearEquiv.ofSubmodules_apply (a : V ≃ₗ[ZMod p] V) (hmap a) u

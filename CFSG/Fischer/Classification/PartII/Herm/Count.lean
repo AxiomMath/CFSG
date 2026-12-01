@@ -152,7 +152,7 @@ theorem natCard_isoPts_herm_ne_zero {v : Fin N → K} (hv0 : v ≠ 0) (hv : herm
     rw [← hc, h1, one_smul]
   · set c := herm frob v (p.1 : ℙ K (Fin N → K)).rep with hc
     have hc0 : c ≠ 0 := p.2
-    have hr0 := (p.1 : ℙ K (Fin N → K)).rep_nonzero
+    have hr0 := (p.1 : ℙ K (Fin N → K)).rep_ne_zero
     have hiso : herm frob (p.1 : ℙ K (Fin N → K)).rep (p.1 : ℙ K (Fin N → K)).rep = 0 := p.1.2
     refine ⟨⟨c⁻¹ • (p.1 : ℙ K (Fin N → K)).rep, ⟨by rw [herm_smul_left, herm_smul_right, hiso,
       mul_zero, mul_zero], by rw [herm_smul_right, ← hc, inv_mul_cancel₀ hc0]⟩⟩,

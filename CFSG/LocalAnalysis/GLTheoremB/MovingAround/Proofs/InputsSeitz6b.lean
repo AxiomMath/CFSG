@@ -1455,8 +1455,15 @@ theorem le_glbCore_of_alt_pred {B K : Subgroup X}
     · subst ht4
       have hno9 : ∀ y, Nat.card (orbit π.range y) ≠ 9 := fun y hy => h12 ⟨rfl, y, hy⟩
       have hprod : Nat.card (orbit π.range ω) * Nat.card (orbit π.range ω') ≤ 9 := by
-        rcases hsz ω with h | h | h <;> rcases hsz ω' with h' | h' | h' <;>
-          first | exact absurd h (hno9 ω) | exact absurd h' (hno9 ω') | (rw [h, h']; try norm_num)
+        have h3 : ∀ y : Fin (3 * 4), Nat.card (orbit π.range y) ≤ 3 := by
+          intro y
+          rcases hsz y with h | h | h
+          · omega
+          · omega
+          · exact absurd h (hno9 y)
+        calc Nat.card (orbit π.range ω) * Nat.card (orbit π.range ω') ≤ 3 * 3 :=
+              Nat.mul_le_mul (h3 ω) (h3 ω')
+          _ ≤ 9 := by norm_num
       have h2 := Nat.mul_le_mul hprod hb
       rw [show 3 ^ (4 - 1) = 27 by norm_num] at h1
       omega
@@ -1464,8 +1471,21 @@ theorem le_glbCore_of_alt_pred {B K : Subgroup X}
         calc 81 = 3 ^ 4 := by norm_num
           _ ≤ 3 ^ (t - 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
       have hprod : Nat.card (orbit π.range ω) * Nat.card (orbit π.range ω') ≤ 27 := by
-        rcases hsz ω with h | h | h <;> rcases hsz ω' with h' | h' | h' <;>
-          first | exact absurd (huniq ω ω' h h') hω' | (rw [h, h']; try norm_num)
+        rcases hsz ω with h | h | h
+        · calc Nat.card (orbit π.range ω) * Nat.card (orbit π.range ω') ≤ 1 * 9 :=
+                Nat.mul_le_mul (le_of_eq h) (hle9 ω')
+            _ ≤ 27 := by norm_num
+        · calc Nat.card (orbit π.range ω) * Nat.card (orbit π.range ω') ≤ 3 * 9 :=
+                Nat.mul_le_mul (le_of_eq h) (hle9 ω')
+            _ ≤ 27 := by norm_num
+        · have h3' : Nat.card (orbit π.range ω') ≤ 3 := by
+            rcases hsz ω' with h' | h' | h'
+            · omega
+            · omega
+            · exact absurd (huniq ω ω' h h') hω'
+          calc Nat.card (orbit π.range ω) * Nat.card (orbit π.range ω') ≤ 9 * 3 :=
+                Nat.mul_le_mul (le_of_eq h) h3'
+            _ ≤ 27 := by norm_num
       have h2 := Nat.mul_le_mul hprod hb
       omega
 

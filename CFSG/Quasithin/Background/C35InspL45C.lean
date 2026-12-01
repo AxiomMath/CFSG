@@ -1634,7 +1634,7 @@ theorem false_of_extra {K Y M₀ V : Subgroup A} (hD : C35Data K Y M₀ V) (hM�
     have hθz : θ ⟨x * (τ : A) * x⁻¹ * (τ : A)⁻¹, hM₀K hz⟩ =
         θ ⟨x, hYK hxY⟩ * t * θ ⟨x⁻¹, hYK (Y.inv_mem hxY)⟩ * t⁻¹ := by
       rw [← hτ, ← map_inv, ← map_mul, ← map_mul, ← map_mul]
-      try rfl
+      rfl
     have hbz : blkAt a m h ((θ ⟨x * (τ : A) * x⁻¹ * (τ : A)⁻¹, hM₀K hz⟩ :
         SpecialLinearGroup (Fin n) (ZMod 2)) :
         Matrix (Fin n) (Fin n) (ZMod 2)) = 1 := by

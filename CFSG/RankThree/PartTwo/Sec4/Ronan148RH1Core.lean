@@ -30,7 +30,7 @@ theorem IsA5Type.nontrivial {X : Type} [Group X] (h : IsA5Type X) : Nontrivial X
 
 theorem IsA5Type.isSimpleGroup {X : Type} [Group X] (h : IsA5Type X) : IsSimpleGroup X := by
   obtain ⟨e⟩ := h
-  have := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   exact e.isSimpleGroup
 
 theorem IsA5Type.congr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (h : IsA5Type Y) :
@@ -305,7 +305,7 @@ theorem good427_of_selfCentralizing' {C R : Subgroup S} (hRC : R ≤ C)
     have hO2 : IsPGroup 2 O := CFSG.pCore_isPGroup
     have hR'3 : IsPGroup 3 R' := hR3.of_equiv (Subgroup.subgroupOfEquivOfLe hRC).symm
     have hdisj : O ⊓ R' = ⊥ := by
-      refine (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard ?_))
+      refine disjoint_iff.mp (Subgroup.disjoint_of_coprime_natCard ?_)
       obtain ⟨a, ha⟩ := hO2.exists_card_eq
       obtain ⟨b, hb⟩ := hR'3.exists_card_eq
       rw [ha, hb]

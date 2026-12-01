@@ -177,21 +177,21 @@ theorem charTwo_transport {Γ : Type} [Group Γ] [Finite Γ] {P : Subgroup Γ}
 
 section Main
 
-theorem charTwo_of_overgroup [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
+theorem charTwo_of_overgroup (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     {Y : Subgroup J} (hP : P0 ≤ Y) (hY : Y ≠ ⊤) (hns : ¬ Group.IsSolvable ↥Y) : CharTwo Y := by
   have hS : IsSylowTwoOf P0 ⊤ := CFSG.Quasithin.J4Loc.isSylowTwoOf_P0
   have key : ∀ M : Subgroup J, CharTwo M → Y ≤ M → CharTwo Y := fun M hM hYM =>
     charTwo_of_pCore_centralizer_le hM hYM (inf_le_left.trans
       ((CFSG.QuasithinUnique.EscapingLocal.pCoreOf_le_of_isSylowTwoOf
         (isSylowTwoOf_of_top hS (hP.trans hYM))).trans hP))
-  rcases CFSG.Quasithin.J4Ov.j4OvergroupLocal_holds Y hP hY hns with h | h | h
+  rcases CFSG.Quasithin.J4Ov.j4OvergroupLocal_holds hM24Lat Y hP hY hns with h | h | h
   · exact key _ (charTwo_of_goodLocal
       CFSG.QuasithinUnique.Vol2Native.L239.J4Pairs.goodLocal_Hj) h
   · exact key _ (charTwo_of_goodLocal
       CFSG.QuasithinUnique.Vol2Native.L239.J4Pairs.goodLocal_centralizer_zJ) h
   · exact key _ charTwo_M3 h
 
-theorem a314j4_holds [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
+theorem a314j4_holds (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
     ∀ (G : Type) [Group G] [Finite G] (L T B : Subgroup G),
     IsSylowTwoOf T L → B ∈ lFamily T → B ≤ L → B ≠ L → IsSporadic .J4 ↥L →
     IsAlt 5 (ModO2 B) → CFSG.generalizedFitting ↥B = CFSG.pCore 2 ↥B := by
@@ -230,7 +230,7 @@ theorem a314j4_holds [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
     hns (Group.isSolvable_of_surjective (f := eY.toMonoidHom) eY.surjective)
   have hYc : CharTwo Y := charTwo_transport (Γ := J) (P := P0)
     (CFSG.Quasithin.J4Loc.isSylowTwoOf_P0 : IsSylowTwoOf P0 ⊤)
-    (fun Y' hP hY' hns' => charTwo_of_overgroup hP hY' hns') ψ
+    (fun Y' hP hY' hns' => charTwo_of_overgroup hM24Lat hP hY' hns') ψ
     (isSylowTwoOf_subgroupOf_top hT) hTY hYne hYns
   have hXc : CharTwo (B ⊔ T) := charTwo_iff_internal.mpr
     (CFSG.RankThreeCoreUniqueness.Helpers.self_centralizing_pCore_of_mulEquiv 2 eY

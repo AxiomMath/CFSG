@@ -163,7 +163,7 @@ private theorem tbnpe_funCongrLeft_mul (t : ℕ) (σ τ : Equiv.Perm (Fin t)) :
       LinearEquiv.funCongrLeft PlaneRaw.F PlaneRaw.F τ *
         LinearEquiv.funCongrLeft PlaneRaw.F PlaneRaw.F σ := by
   ext v i
-  simp [LinearEquiv.mul_apply, LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply,
+  simp [LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply,
     Equiv.Perm.mul_def]
 
 private def tbnpe_permHom (t : ℕ) (e : PlaneRaw.V t) :

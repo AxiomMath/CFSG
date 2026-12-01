@@ -24,7 +24,7 @@ theorem fst_eq_one_of_normal (hZ : Subgroup.center S = ⊥) {Nn : Subgroup (S ×
     rw [Subgroup.mem_center_iff]
     intro g
     have h1 : ((g, 1) : S × S) * x * (g, 1)⁻¹ * x⁻¹ ∈ Nn :=
-      Nn.mul_mem (Subgroup.Normal.conj_mem inferInstance x hx _) (Nn.inv_mem hx)
+      Nn.mul_mem (Subgroup.Normal.conj_mem x hx _) (Nn.inv_mem hx)
     have h3 : ((g, 1) : S × S) * x * (g, 1)⁻¹ * x⁻¹ = (g * x.1 * g⁻¹ * x.1⁻¹, 1) := by
       ext <;> simp
     have h2 : g * x.1 * g⁻¹ * x.1⁻¹ ∈ N₁ := by
@@ -48,7 +48,7 @@ theorem snd_eq_one_of_normal (hZ : Subgroup.center S = ⊥) {Nn : Subgroup (S ×
     rw [Subgroup.mem_center_iff]
     intro g
     have h1 : ((1, g) : S × S) * x * (1, g)⁻¹ * x⁻¹ ∈ Nn :=
-      Nn.mul_mem (Subgroup.Normal.conj_mem inferInstance x hx _) (Nn.inv_mem hx)
+      Nn.mul_mem (Subgroup.Normal.conj_mem x hx _) (Nn.inv_mem hx)
     have h3 : ((1, g) : S × S) * x * (1, g)⁻¹ * x⁻¹ = (1, g * x.2 * g⁻¹ * x.2⁻¹) := by
       ext <;> simp
     have h2 : g * x.2 * g⁻¹ * x.2⁻¹ ∈ N₂ := by

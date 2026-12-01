@@ -98,7 +98,9 @@ theorem gen_transport {u v : NativeSporadic.Co1}
     · rintro ⟨x, hx, rfl⟩
       refine Subgroup.mem_inf.2 ⟨nativeEmb_mem x, ?_⟩
       have h1 : x * w = w * x := mem_cent_Y.1 hx
-      exact Subgroup.mem_centralizer_singleton_iff.2 (by rw [← map_mul, ← map_mul, h1])
+      exact Subgroup.mem_centralizer_singleton_iff.2 (by
+        show nativeEmb x * nativeEmb w = nativeEmb w * nativeEmb x
+        rw [← map_mul, ← map_mul, h1])
     · intro hg
       obtain ⟨hgA, hgC⟩ := Subgroup.mem_inf.1 hg
       obtain ⟨x, rfl⟩ := exists_nativeEmb_eq hgA

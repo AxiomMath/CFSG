@@ -267,17 +267,17 @@ theorem exists_fixed_three [Finite A] (h2 : (2 : K) ≠ 0) (hD : SAData S A φ z
       3 ≤ Module.finrank K (Module.End.eigenspace (ρ (inl s)) 1) := by
   classical
   have hnW : Nontrivial W := nontrivial_of_isIrreducible' hρ
-  let : Module (ZMod 2) (Additive (Abelianization S)) :=
+  let : Module (ZMod 2) (Additive (Group.Abelianization S)) :=
     AddCommGroup.zmodModule fun x => by
       change Additive.ofMul (Additive.toMul x ^ 2) = Additive.ofMul 1
       rw [abelianization_sq hD.ext]
-  have hcompat : ∀ a : A, (Abelianization.of : S →* Abelianization S).comp (φ a).toMonoidHom =
-      ((abAut φ (MonoidHom.id A a)).toMonoidHom).comp Abelianization.of := by
+  have hcompat : ∀ a : A, (Group.Abelianization.of : S →* Group.Abelianization S).comp (φ a).toMonoidHom =
+      ((abAut φ (MonoidHom.id A a)).toMonoidHom).comp Group.Abelianization.of := by
     intro a
     ext s
     rfl
-  let π : S ⋊[φ] A →* Abelianization S ⋊[abAut φ] A :=
-    SemidirectProduct.map Abelianization.of (MonoidHom.id A) hcompat
+  let π : S ⋊[φ] A →* Group.Abelianization S ⋊[abAut φ] A :=
+    SemidirectProduct.map Group.Abelianization.of (MonoidHom.id A) hcompat
   have hπ : Function.Surjective π := by
     rintro ⟨n, a⟩
     obtain ⟨s, rfl⟩ := QuotientGroup.mk_surjective n
@@ -289,7 +289,7 @@ theorem exists_fixed_three [Finite A] (h2 : (2 : K) ≠ 0) (hD : SAData S A φ z
     have h1 : (π x).left = 1 := by rw [hx]; rfl
     have h2' : (π x).right = 1 := by rw [hx]; rfl
     have hxr : x.right = 1 := h2'
-    have hxl : Abelianization.of x.left = 1 := h1
+    have hxl : Group.Abelianization.of x.left = 1 := h1
     have hxinl : x = inl x.left := by
       apply SemidirectProduct.ext
       · rfl
@@ -298,15 +298,15 @@ theorem exists_fixed_three [Finite A] (h2 : (2 : K) ≠ 0) (hD : SAData S A φ z
     change ρ x = 1
     rw [hxinl]
     exact hcen _ ((of_eq_one_iff hD.ext _).1 hxl)
-  let ρbaru : Abelianization S ⋊[abAut φ] A →* (Module.End K W)ˣ :=
+  let ρbaru : Group.Abelianization S ⋊[abAut φ] A →* (Module.End K W)ˣ :=
     (π.liftOfRightInverse (Function.surjInv hπ) (Function.rightInverse_surjInv hπ)) ⟨ρu, hker⟩
-  let ρbar : Representation K (Abelianization S ⋊[abAut φ] A) W := (Units.coeHom _).comp ρbaru
+  let ρbar : Representation K (Group.Abelianization S ⋊[abAut φ] A) W := (Units.coeHom _).comp ρbaru
   have hρbar : ∀ x, ρbar (π x) = ρ x := by
     intro x
     change ((ρbaru (π x) : (Module.End K W)ˣ) : Module.End K W) = ρ x
     rw [show ρbaru (π x) = ρu x from π.liftOfRightInverse_comp_apply _ _ ⟨ρu, hker⟩ x]
     rfl
-  have hρbar_inl : ∀ s : S, ρbar (inl (Abelianization.of s)) = ρ (inl s) := by
+  have hρbar_inl : ∀ s : S, ρbar (inl (Group.Abelianization.of s)) = ρ (inl s) := by
     intro s
     rw [← hρbar]
     rfl
@@ -317,7 +317,7 @@ theorem exists_fixed_three [Finite A] (h2 : (2 : K) ≠ 0) (hD : SAData S A φ z
     exact hW' _ w hw
   have hinjbar : Function.Injective (ρbar.comp inl) := by
     rw [← MonoidHom.ker_eq_bot_iff]
-    let U : Subgroup (Abelianization S) := (ρbar.comp inl).ker
+    let U : Subgroup (Group.Abelianization S) := (ρbar.comp inl).ker
     have hUinv : ∀ a : A, ∀ n ∈ U, abAut φ a n ∈ U := by
       intro a n hn
       have hn' : ρbar (inl n) = 1 := hn
@@ -330,9 +330,9 @@ theorem exists_fixed_three [Finite A] (h2 : (2 : K) ≠ 0) (hD : SAData S A φ z
       obtain ⟨s, hs⟩ := hnt
       apply hs
       rw [← hρbar_inl]
-      have : Abelianization.of s ∈ U := h ▸ Subgroup.mem_top _
+      have : Group.Abelianization.of s ∈ U := h ▸ Subgroup.mem_top _
       exact this
-  have : Finite (Abelianization S) := Quotient.finite _
+  have : Finite (Group.Abelianization S) := Quotient.finite _
   obtain ⟨t, ht1, ht3⟩ := small_binary_consequence
     (by rw [card_abelianization hD.ext hD.card]; norm_num)
     (abAut_range_card φ hD.ext hD.card hD.pgroup hD.comm a₀ hD.fpf)

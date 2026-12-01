@@ -24,14 +24,14 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 
 theorem reflection_mul_reflection_apply' (hf : f x = 2) (hg : g y = 2) (z : M) :
     (reflection hf * reflection hg) z = z - g z • y - (f z - f y * g z) • x := by
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   simp only [reflection_apply, map_sub, map_smul]
   module
 
 theorem reflection_mul_reflection_sq_apply_of_eq_zero (hf : f x = 2) (hg : g y = 2)
     (hfy : f y = 0) (z : M) :
     ((reflection hf * reflection hg) ^ 2) z = z + (g x * f z) • y := by
-  rw [pow_two, LinearEquiv.mul_apply, reflection_mul_reflection_apply' hf hg,
+  rw [pow_two, mul_apply_eq_comp, reflection_mul_reflection_apply' hf hg,
     reflection_mul_reflection_apply' hf hg]
   simp only [map_sub, map_smul, smul_eq_mul, hf, hg, hfy]
   module
@@ -96,7 +96,7 @@ theorem reflection_mul_reflection_pow_eq_one_iff (hf : f x = 2) (hg : g y = 2)
         (A * g x * f z - (A + B) * g z) • y = 0 := by
       intro z
       have hz := reflection_mul_reflection_pow_apply' hf hg m z
-      rw [h, LinearEquiv.coe_one, id, add_assoc, left_eq_add] at hz
+      rw [h, FunLike.coe_one_eq_id, id, add_assoc, left_eq_add] at hz
       exact hz
     have hc := fun z => LinearIndependent.pair_iff.mp hxy _ _ (hz z)
     have h1 : (-(A + B)) • f + (B * f y) • g = 0 := by

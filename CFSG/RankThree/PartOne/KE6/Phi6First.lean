@@ -15,7 +15,7 @@ theorem map_map_specialLinearGroup (ς β : Ω →+* Ω) (X : SL(3, Ω)) :
     Matrix.SpecialLinearGroup.map ς (Matrix.SpecialLinearGroup.map β X) =
       Matrix.SpecialLinearGroup.map (ς.comp β) X :=
   Subtype.ext (by
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_map]
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_map]
     rfl)
 
 theorem rigid_first_pos (ς β : Ω →+* Ω) (hς : Function.Bijective ς) (hβ : Function.Bijective β)

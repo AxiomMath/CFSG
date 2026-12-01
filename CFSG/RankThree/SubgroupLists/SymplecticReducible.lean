@@ -53,12 +53,12 @@ noncomputable def sectionEnd (G : Subgroup (GL σ K)) {A C : Submodule K (σ →
     apply Submodule.linearMap_qext
     ext x
     simp only [LinearMap.coe_comp, Function.comp_apply, Submodule.mkQ_apply, sectionMap_mk,
-      OneMemClass.coe_one, Units.val_one, Matrix.one_mulVec, Module.End.one_apply]
+      OneMemClass.coe_one, Units.val_one, Matrix.one_mulVec, one_apply_eq_self]
   map_mul' g h := by
     apply Submodule.linearMap_qext
     ext x
     simp only [LinearMap.coe_comp, Function.comp_apply, Submodule.mkQ_apply, sectionMap_mk,
-      Subgroup.coe_mul, Module.End.mul_apply]
+      Subgroup.coe_mul, mul_apply_eq_comp]
     congr 2
     rw [gl_mulVec_mul]
 
@@ -76,13 +76,13 @@ theorem sectionEnd_eq_one_iff (G : Subgroup (GL σ K)) {A C : Submodule K (σ �
   constructor
   · intro h c hc
     have := congrArg (fun f => f (Submodule.Quotient.mk (⟨c, hc⟩ : C))) h
-    simp only [sectionEnd_mk, Module.End.one_apply, Submodule.Quotient.eq] at this
+    simp only [sectionEnd_mk, one_apply_eq_self, Submodule.Quotient.eq] at this
     simpa using this
   · intro h
     apply Submodule.linearMap_qext
     ext x
     simp only [LinearMap.coe_comp, Function.comp_apply, Submodule.mkQ_apply, sectionEnd_mk,
-      Module.End.one_apply]
+      one_apply_eq_self]
     rw [Submodule.Quotient.eq]
     simpa using h x x.2
 

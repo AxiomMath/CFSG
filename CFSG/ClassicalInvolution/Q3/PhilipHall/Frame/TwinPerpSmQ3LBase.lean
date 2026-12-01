@@ -164,7 +164,8 @@ theorem false_of_twin_hom (h : PerpHypS n Y R S t) {H : Type*} [Group H] {θ : H
     rw [orderOf_injective θ hθ, hy4] at this
     simpa using this
   have h4 := (hΩ.omega4 K hKΩ K' hK'Ω hne.symm).1
-  have h3 := (padicValNat_dvd_iff_le (p := 2) Nat.card_pos.ne').mp hdvd
+  have h3 := (multiplicity_dvd_iff_le (p := 2) Nat.card_pos.ne').mp hdvd
+  rw [← Nat.padicValNat_def] at h3
   omega
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp.Small.Q3L

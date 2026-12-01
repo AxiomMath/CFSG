@@ -385,7 +385,7 @@ theorem uc22p22h_core [Finite W] {L U : Subgroup H} (hUL : U ≤ L) {p : ℕ} (h
       ρ g (ρ l x) = ρ l (ρ g x) := by
     intro g hg l hl x
     have h1 : l * g = g * l := Subgroup.mem_centralizer_iff.1 hg l hl
-    rw [← Module.End.mul_apply, ← map_mul, ← h1, map_mul, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, ← h1, map_mul, mul_apply_eq_comp]
   have hcinv : c⁻¹ ∈ Subgroup.centralizer (L : Set H) := inv_mem hc
   let V₀ := ↥(fixOn ρ U ⊤)
   let mv : (g : H) → g ∈ Subgroup.centralizer (L : Set H) → V₀ → V₀ := fun g hg v =>
@@ -396,11 +396,11 @@ theorem uc22p22h_core [Finite W] {L U : Subgroup H} (hUL : U ≤ L) {p : ℕ} (h
       invFun := mv c⁻¹ hcinv
       left_inv := fun v => Subtype.ext (by
         show ρ c⁻¹ (ρ c v.1) = v.1
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
         rfl)
       right_inv := fun v => Subtype.ext (by
         show ρ c (ρ c⁻¹ v.1) = v.1
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
         rfl) }
   have hform : ∀ (n : ℕ) (v : V₀), ((σ ^ n) v).1 = ρ (c ^ n) v.1 := by
     intro n
@@ -408,7 +408,7 @@ theorem uc22p22h_core [Finite W] {L U : Subgroup H} (hUL : U ≤ L) {p : ℕ} (h
     | zero => intro v; simp
     | succ n ih =>
       intro v
-      rw [pow_succ, Equiv.Perm.mul_apply, ih, pow_succ, map_mul, Module.End.mul_apply]
+      rw [pow_succ, Equiv.Perm.mul_apply, ih, pow_succ, map_mul, mul_apply_eq_comp]
       rfl
   have hσ : σ ^ (p ^ j) = 1 := by
     ext v

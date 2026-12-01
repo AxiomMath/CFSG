@@ -108,7 +108,7 @@ theorem exists_prime_pow_orderOf_not_mem {G : Type*} [Group G] {B H : Subgroup G
     key _ b rfl hb hbH
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro b hbn hb hbH
     have hn0 : n ≠ 0 := by rw [← hbn]; exact (hodd b hb).pos.ne'
     have hn1 : n ≠ 1 := by

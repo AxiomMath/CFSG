@@ -237,10 +237,9 @@ theorem inspect142At_of_signal (h131 : Item131) (hspor : SporadicModels131) {A L
   set U := (Z.subgroupOf L).map π with hU
   have hUC : U ≤ Subgroup.centralizer ({π b'} : Set (↥L ⧸ θ)) := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-    congr 1
-    exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp
-      (hZb (Subgroup.mem_subgroupOf.mp hx)).2)
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact Commute.map (f := π) (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp
+      (hZb (Subgroup.mem_subgroupOf.mp hx)).2).eq)
   have hU3 : ¬ 3 ∣ Nat.card U := by
     intro h3
     apply hZ3

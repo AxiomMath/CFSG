@@ -67,7 +67,7 @@ theorem spFlag_submatrix_mul {ι ι' : Type*} [Fintype ι] [Fintype ι'] {e : ι
     (h : ∀ i j k, k ∉ Set.range e → x (e i) k * y k (e j) = 0) :
     (x * y).submatrix e e = x.submatrix e e * y.submatrix e e := by
   ext i j
-  simp only [submatrix_apply, mul_apply]
+  simp only [submatrix_apply, Matrix.mul_apply]
   exact (Fintype.sum_of_injective e he _ _ (fun k hk => h i j k hk) fun _ => rfl).symm
 
 @[expose] def spFlagShift (a b : ℕ) (hb : b ≤ r) : Fin (b - a) → Fin r :=
@@ -218,13 +218,13 @@ theorem spFlagResMat_gram (t : ℕ) :
     spFlagResMat t (fromBlocks 0 1 (-1) 0 : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) =
       fromBlocks 0 1 (-1) 0 := by
   have hinj := spFlagShift_injective (r := r) t r le_rfl
-  ext (i | i) (j | j) <;> simp [spFlagResMat, spFlagResIdx, one_apply, hinj.eq_iff]
+  ext (i | i) (j | j) <;> simp [spFlagResMat, spFlagResIdx, Matrix.one_apply, hinj.eq_iff]
 
 theorem gram_mul_apply_inl (g : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) (m : Fin r)
     (c : Fin r ⊕ Fin r) :
     ((fromBlocks 0 1 (-1) 0 : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) * g) (Sum.inl m) c =
       g (Sum.inr m) c := by
-  simp [mul_apply, Fintype.sum_sum_type, one_apply]
+  simp [Matrix.mul_apply, Fintype.sum_sum_type, Matrix.one_apply]
 
 theorem gram_res_apply_eq_zero (t : ℕ) (α : Fin (r - t) ⊕ Fin (r - t)) {k : Fin r ⊕ Fin r}
     (hk : k ∉ Set.range (spFlagResIdx (r := r) t)) :

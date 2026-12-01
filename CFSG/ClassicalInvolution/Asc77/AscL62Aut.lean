@@ -95,7 +95,7 @@ theorem eq_semilinHom_of_smul [Finite F] (h4 : 4 ≤ Nat.card F) (α : MulAut SL
           _ = (α c * (semilinHom G σ c)⁻¹) * (α b * (semilinHom G σ b)⁻¹) := by group
           _ = (α b * (semilinHom G σ b)⁻¹) * (α c * (semilinHom G σ c)⁻¹) := hz' }
   have hperf : Group.IsPerfect SL(2, F) := CFSG.ClassicalInvolution.sl2_isPerfect h4
-  have hker : commutator SL(2, F) ≤ δ.ker := Abelianization.commutator_subset_ker δ
+  have hker : commutator SL(2, F) ≤ δ.ker := Group.Abelianization.commutator_le_ker δ
   intro b
   have hb : b ∈ commutator SL(2, F) := by
     rw [hperf.commutator_eq_top]
@@ -447,20 +447,24 @@ theorem false_of_fixes_diag (hp : p ≠ 2) (hq : 5 ≤ p ^ f)
       rw [hq']
       have := Nat.mul_self_sub_mul_self_eq r 1
       simpa using this
-    rw [this]
-    exact padicValNat.mul (by omega) (by omega)
-  have h1 : 1 ≤ padicValNat 2 (r + 1) :=
-    one_le_padicValNat_of_dvd (by omega) (even_iff_two_dvd.mp hrodd.add_one)
+    rw [this, Nat.padicValNat_def, Nat.multiplicity_mul (by omega) (by omega),
+      Nat.padicValNat_def, Nat.padicValNat_def]
+  have h1 : 1 ≤ padicValNat 2 (r + 1) := by
+    rw [Nat.padicValNat_def]
+    exact one_le_multiplicity_of_dvd (by omega) (even_iff_two_dvd.mp hrodd.add_one)
   have h2 : 1 ≤ padicValNat 2 (r - 1) := by
-    refine one_le_padicValNat_of_dvd (by omega) ?_
+    rw [Nat.padicValNat_def]
+    refine one_le_multiplicity_of_dvd (by omega) ?_
     have : Even (r - 1) := by
       obtain ⟨m, hm⟩ := hrodd
       exact ⟨m, by omega⟩
     exact even_iff_two_dvd.mp this
   rcases hmu with h | h
-  · have := (padicValNat_dvd_iff_le (by omega : r - 1 ≠ 0)).mp (hdvd _ h)
+  · have := (multiplicity_dvd_iff_le (p := 2) (by omega : r - 1 ≠ 0)).mp (hdvd _ h)
+    rw [← Nat.padicValNat_def] at this
     omega
-  · have := (padicValNat_dvd_iff_le (by omega : r + 1 ≠ 0)).mp (hdvd _ h)
+  · have := (multiplicity_dvd_iff_le (p := 2) (by omega : r + 1 ≠ 0)).mp (hdvd _ h)
+    rw [← Nat.padicValNat_def] at this
     omega
 
 theorem isUniqueInvolution_top_neg_one [Finite F] (hodd : Odd (Nat.card F)) :
@@ -549,7 +553,9 @@ theorem mulAut_involution_eq_one (hp : p ≠ 2) (hq : 5 ≤ p ^ f)
     obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := (GaloisField p f)ˣ)
     have hgord : orderOf g = p ^ f - 1 := by
       rw [orderOf_eq_card_of_forall_mem_zpowers hg, hcardU]
-    have hM : 2 ^ padicValNat 2 (p ^ f - 1) ∣ p ^ f - 1 := pow_padicValNat_dvd
+    have hM : 2 ^ padicValNat 2 (p ^ f - 1) ∣ p ^ f - 1 := by
+      rw [Nat.padicValNat_def]
+      exact pow_multiplicity_dvd 2 _
     have hM0 : 0 < 2 ^ padicValNat 2 (p ^ f - 1) := by positivity
     have hdvd : (p ^ f - 1) / 2 ^ padicValNat 2 (p ^ f - 1) ∣ orderOf g := by
       rw [hgord]

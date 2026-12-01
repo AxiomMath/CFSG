@@ -53,7 +53,7 @@ theorem prop_2_4 :
       · have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
         have : IsCyclic (L ⧸ Y.subgroupOf L) :=
           isCyclic_of_prime_card (p := 3) (by rw [← Subgroup.index_eq_card, hidx3])
-        have := Abelianization.commutator_subset_ker (QuotientGroup.mk' (Y.subgroupOf L))
+        have := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' (Y.subgroupOf L))
         rwa [QuotientGroup.ker_mk'] at this
       · intro y hy
         have hyY : (y : G) ∈ ⁅Y, Y⁆ := by

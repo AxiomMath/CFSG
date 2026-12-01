@@ -83,7 +83,7 @@ private theorem exists_perm {n : ℕ} (σ : Equiv.Perm (Fin (n + 1))) :
     obtain ⟨k, rfl⟩ := hx
     exact ⟨(coxeterMatrix (isFiniteType_A n)).simple k, fun v => by
       rw [ggOrthA_weylAction_simpleA, toStd_reflection]⟩
-  | one => exact ⟨1, fun v => by rw [map_one, Module.End.one_apply]; rfl⟩
+  | one => exact ⟨1, fun v => by rw [map_one, one_apply_eq_self]; rfl⟩
   | mul x y _ _ hx hy =>
     obtain ⟨g, hg⟩ := hx
     obtain ⟨g', hg'⟩ := hy
@@ -157,10 +157,10 @@ private theorem orth_conj {n : ℕ} {t t' : ggOrthA_WA n} {γ γ' : Fin (n + 1) 
   obtain ⟨g, hg⟩ := exists_perm σ
   have hpa : ggOrthA_AReflRoot n (g * (coxeterMatrix (isFiniteType_A n)).simple a * g⁻¹)
       (toStd n (Pi.single a 1) ∘ σ) := refl_conj (f := fun u => u ∘ σ) ⟨1, a, by group, by
-        rw [map_one, Module.End.one_apply]⟩ hg
+        rw [map_one, one_apply_eq_self]⟩ hg
   have hpb : ggOrthA_AReflRoot n (g * (coxeterMatrix (isFiniteType_A n)).simple b * g⁻¹)
       (toStd n (Pi.single b 1) ∘ σ) := refl_conj (f := fun u => u ∘ σ) ⟨1, b, by group, by
-        rw [map_one, Module.End.one_apply]⟩ hg
+        rw [map_one, one_apply_eq_self]⟩ hg
   rw [toStd_single, sub_comp σ hσp hσq] at hpa
   rw [toStd_single, sub_comp σ hσr hσs] at hpb
   exact ⟨g, ggOrthA_refl_unique hpa ht (Or.inl hγ), ggOrthA_refl_unique hpb ht' (Or.inl hγ')⟩

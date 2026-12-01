@@ -19,7 +19,7 @@ theorem herm_iff (M : Matrix (Fin 6) (Fin 6) F4) :
     ext j k
     have h1 := h (Pi.single j 1) (Pi.single k 1)
     simp only [monsterHerm, mulVec_single_one, Matrix.col_apply, Pi.single_apply] at h1
-    rw [Matrix.mul_apply, one_apply]
+    rw [Matrix.mul_apply, Matrix.one_apply]
     simp only [transpose_apply, map_apply]
     rw [h1]
     by_cases hjk : j = k

@@ -127,7 +127,7 @@ private lemma fixed_of_index_le_two_T3J2 {W : Type} [CommGroup W] [Finite W]
       have h4 : (2 : ℕ) ^ 2 ≤ 2 ^ j := Nat.pow_le_pow_right (by norm_num) (by omega)
       omega
     show padicValNat 2 (K'.relIndex A) < k
-    rw [hrel, hj, padicValNat.prime_pow]
+    rw [hrel, hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     omega
   have hfixA : fixV K' = fixV A := hAfix K' hK'le hmq
   have hw : e (e.symm x) = x := e.apply_symm_apply x

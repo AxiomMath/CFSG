@@ -16,18 +16,19 @@ section Generic
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem derivedSeries_SLt (n : ℕ) : derivedSeries (SLt 3) n = ⊤ := by
+theorem derivedSeries_SLt (n : ℕ) : Subgroup.derivedSeries (SLt 3) n = ⊤ := by
   have hp : Group.IsPerfect (SLt 3) :=
     CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (le_refl 3)
   induction n with
-  | zero => exact derivedSeries_zero _
-  | succ n ih => rw [derivedSeries_succ, ih, ← commutator_def]; exact hp.commutator_eq_top
+  | zero => exact Subgroup.derivedSeries_zero _
+  | succ n ih =>
+    rw [Subgroup.derivedSeries_succ, ih, ← commutator_def]; exact hp.commutator_eq_top
 
 theorem exists_mem_perfectCore (P : Subgroup G) (ψ : ↥P →* SLt 3) (hψ : Function.Surjective ψ)
     (g : SLt 3) : ∃ x : ↥P, (x : G) ∈ perfectCore P ∧ ψ x = g := by
   obtain ⟨n, hn⟩ := exists_perfectCore_eq P
-  have h1 : g ∈ (derivedSeries ↥P n).map ψ := by
-    rw [map_derivedSeries_eq hψ n, derivedSeries_SLt]
+  have h1 : g ∈ (Subgroup.derivedSeries ↥P n).map ψ := by
+    rw [Subgroup.map_derivedSeries_eq hψ n, derivedSeries_SLt]
     trivial
   obtain ⟨x, hx, rfl⟩ := h1
   refine ⟨x, ?_, rfl⟩

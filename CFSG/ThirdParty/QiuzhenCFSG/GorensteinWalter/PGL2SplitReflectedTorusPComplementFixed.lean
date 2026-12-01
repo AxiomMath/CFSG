@@ -138,7 +138,7 @@ private lemma mk_conj_diag_scalar_mul (K : Type u) [Field K]
   have hSM : (S : Matrix (Fin 2) (Fin 2) K) = (u : K) • 1 := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [S, Matrix.GeneralLinearGroup.scalar,
-      Matrix.smul_apply, one_apply, smul_eq_mul]
+      Matrix.smul_apply]
   have huSM : (u : K) • ((M : Matrix (Fin 2) (Fin 2) K) *
       Matrix.diagonal ![((c : Kˣ) : K), 1]) =
       Matrix.diagonal ![((d : Kˣ) : K), 1] * (M : Matrix (Fin 2) (Fin 2) K) := by

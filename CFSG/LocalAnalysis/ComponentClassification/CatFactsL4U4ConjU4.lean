@@ -73,7 +73,7 @@ theorem norm_eq_neg_one_of_sq (hq : p ^ f % 4 = 1) {c : K} (hc : c ^ 2 = -1) :
 theorem apply_eq_of_mem_eigenPlus {V : Type*} [AddCommGroup V] [Module K V]
     {l : K} (hl : l ≠ 0) {T : Module.End K V} {v : V} (hv : v ∈ eigenPlus l T) : T v = l • v := by
   have hv' : (invSMulOp l T - 1) v = 0 := hv
-  rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, invSMulOp,
+  rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, invSMulOp,
     LinearMap.smul_apply] at hv'
   conv_rhs => rw [← hv']
   rw [smul_smul, mul_inv_cancel₀ hl, one_smul]
@@ -82,7 +82,7 @@ theorem apply_eq_of_mem_eigenMinus {V : Type*} [AddCommGroup V] [Module K V]
     {l : K} (hl : l ≠ 0) {T : Module.End K V} {v : V} (hv : v ∈ eigenMinus l T) :
     T v = -l • v := by
   have hv' : (invSMulOp l T + 1) v = 0 := hv
-  rw [LinearMap.add_apply, Module.End.one_apply, add_eq_zero_iff_eq_neg, invSMulOp,
+  rw [LinearMap.add_apply, one_apply_eq_self, add_eq_zero_iff_eq_neg, invSMulOp,
     LinearMap.smul_apply] at hv'
   have : T v = l • (l⁻¹ • T v) := by rw [smul_smul, mul_inv_cancel₀ hl, one_smul]
   rw [this, hv', smul_neg, neg_smul]
@@ -101,8 +101,8 @@ theorem exists_hyperbolic_basis (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1)
   have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
   have hAA : unitaryOp A * unitaryOp A = -1 := by
     refine LinearMap.ext fun v => ?_
-    rw [Module.End.mul_apply, hAv, hAv, Matrix.mulVec_mulVec, hX, LinearMap.neg_apply,
-      Module.End.one_apply, Matrix.neg_mulVec, Matrix.one_mulVec]
+    rw [mul_apply_eq_comp, hAv, hAv, Matrix.mulVec_mulVec, hX, LinearMap.neg_apply,
+      one_apply_eq_self, Matrix.neg_mulVec, Matrix.one_mulVec]
   have hA2 : orderOf (QuotientGroup.mk A : sesqProjUnitary h B) = 2 := by
     apply orderOf_eq_prime
     · rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]

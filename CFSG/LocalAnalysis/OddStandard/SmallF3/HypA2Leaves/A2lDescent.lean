@@ -39,8 +39,7 @@ theorem a2lDatum_of_block {P S : Type} [Group P] [Finite P] [Group S] (π : P �
     Subgroup.map_mono hNJ, ?_, hcomp, isSLTwoOver_of_mulEquiv eN hN, ?_⟩
   · exact orderOf_eq_prime (by rw [pow_two]; exact hz2) ht1
   · rintro _ ⟨x, hx, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.1 (hJc hx)]
+    exact mem_centralizer_singleton_iff.2 ((mem_centralizer_singleton_iff.1 (hJc hx)).map π)
   · exact coreInvariant_typU _ _ ⟨QuotientGroup.congr _ _ eJ (CFSG.pPrimeCore_map_iso 2 eJ)⟩ hTU
 
 end CFSG.OddStandard.SmallF3.HypA2Leaves

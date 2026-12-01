@@ -59,7 +59,7 @@ theorem cornerRank_mul_left {b : Matrix (Fin n) (Fin n) K} (hb : b.IsUpperTriang
         M.submatrix (fun r : {r : Fin n // i ≤ (r : ℕ) + 1} => (r : Fin n))
           (fun c : {c : Fin n // (c : ℕ) + 1 ≤ j} => (c : Fin n)) := by
     ext r c
-    simp only [submatrix_apply, mul_apply]
+    simp only [submatrix_apply, Matrix.mul_apply]
     rw [← Fintype.sum_subtype_add_sum_subtype (fun s : Fin n => i ≤ (s : ℕ) + 1)
       (fun s : Fin n => b (r : Fin n) s * M s (c : Fin n))]
     have hz : ∑ s : {s : Fin n // ¬ i ≤ (s : ℕ) + 1}, b (r : Fin n) s * M s (c : Fin n) = 0 :=
@@ -82,7 +82,7 @@ theorem cornerRank_mul_right {b : Matrix (Fin n) (Fin n) K} (hb : b.IsUpperTrian
         b.submatrix (fun c : {c : Fin n // (c : ℕ) + 1 ≤ j} => (c : Fin n))
           (fun c : {c : Fin n // (c : ℕ) + 1 ≤ j} => (c : Fin n)) := by
     ext r c
-    simp only [submatrix_apply, mul_apply]
+    simp only [submatrix_apply, Matrix.mul_apply]
     rw [← Fintype.sum_subtype_add_sum_subtype (fun s : Fin n => (s : ℕ) + 1 ≤ j)
       (fun s : Fin n => M (r : Fin n) s * b s (c : Fin n))]
     have hz : ∑ s : {s : Fin n // ¬ (s : ℕ) + 1 ≤ j}, M (r : Fin n) s * b s (c : Fin n) = 0 :=

@@ -41,7 +41,7 @@ theorem eq_one_of_fix_sylow_of_statedPSL_two_two {X : Type} [Group X] {n : ℕ}
     intro t w ht htw
     have ht' : orderOf (e' t) = 2 := by rw [MulEquiv.orderOf_eq]; exact ht
     have hw' : e' w ∈ Subgroup.centralizer ({e' t} : Set PSL(2, K)) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, htw]
+      rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, ← map_mul, ← map_mul, htw]
     have := CFSG.Walter.psl2_sq_eq_one_of_mem_centralizer_of_charTwo ht' hw'
     apply e'.injective
     rw [map_pow, this, map_one]

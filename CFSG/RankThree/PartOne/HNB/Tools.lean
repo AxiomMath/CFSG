@@ -96,7 +96,7 @@ theorem mem_normalizer_centralizer_of_commute {a b : G} (h : a * b = b * a) :
     calc b * (a * g * a⁻¹) = (b * a) * g * a⁻¹ := by group
       _ = (a * b) * g * a⁻¹ := by rw [h]
       _ = a * (b * g) * a⁻¹ := by group
-  rw [e1, e2]
+  rw [commute_iff_eq, commute_iff_eq, e1, e2]
   constructor
   · intro hh
     rw [hh]

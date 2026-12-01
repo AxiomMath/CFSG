@@ -48,7 +48,7 @@ abbrev ConjOK6 (A : Subalgebra (ZMod 2) (Module.End (ZMod 2) W)) (t : W ≃ₗ[Z
     have e : (((t⁻¹ : W ≃ₗ[ZMod 2] W) : Module.End (ZMod 2) W) * (a : Module.End (ZMod 2) W) *
         (t : Module.End (ZMod 2) W)) ((t⁻¹ : W ≃ₗ[ZMod 2] W) w) =
         (t⁻¹ : W ≃ₗ[ZMod 2] W) ((a : Module.End (ZMod 2) W) w) := by
-      simp [Module.End.mul_apply]
+      simp [mul_apply_eq_comp]
     rw [← e]
     exact Q.smul_mem (⟨_, hc a a.2⟩ : A) hw
 
@@ -72,7 +72,7 @@ theorem psiTw6_smul (A : Subalgebra (ZMod 2) (Module.End (ZMod 2) W)) (t : W ≃
   apply Subtype.ext
   show (t⁻¹ : W ≃ₗ[ZMod 2] W) ((a : Module.End (ZMod 2) W) w.1) =
     ((conjA6 A t hc a : A) : Module.End (ZMod 2) W) ((t⁻¹ : W ≃ₗ[ZMod 2] W) w.1)
-  simp [conjA6, Module.End.mul_apply]
+  simp [conjA6]
 
 theorem conj_apply6 (A : Subalgebra (ZMod 2) (Module.End (ZMod 2) W))
     (t : W ≃ₗ[ZMod 2] W) (hc : ConjOK6 A t) (a : A) (y : W) :

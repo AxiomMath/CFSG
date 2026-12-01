@@ -26,16 +26,16 @@ theorem fixedSpace_map_conj {A : Type} [Group A] {q : ℕ} {W : Type} [AddCommGr
       have h := (BinaryRepresentations.mem_fixedSpace_iff τ _ v).mp hv (φ * k * φ⁻¹)
         ⟨k, hk, by simp [MulAut.conj_apply]⟩
       have : τ k (τ φ⁻¹ v) = τ φ⁻¹ (τ (φ * k * φ⁻¹) v) := by
-        rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+        rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
         congr 2; group
       rw [this, h]
-    · rw [← Module.End.mul_apply, ← map_mul]; simp
+    · rw [← mul_apply_eq_comp, ← map_mul]; simp
   · rintro ⟨w, hw, rfl⟩
     rw [BinaryRepresentations.mem_fixedSpace_iff]
     rintro _ ⟨k, hk, rfl⟩
     have h := (BinaryRepresentations.mem_fixedSpace_iff τ _ w).mp hw k hk
     have : τ ((MulAut.conj φ).toMonoidHom k) (τ φ w) = τ φ (τ k w) := by
-      rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
       simp [MulAut.conj_apply]
     rw [this, h]
 

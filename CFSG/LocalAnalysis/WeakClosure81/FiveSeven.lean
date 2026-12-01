@@ -56,7 +56,6 @@ theorem five_seven (hR : R3_1) {H M A : Subgroup G} (h : Sec5Hyp H M A) {n : ℕ
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine ⟨⟨eH⟩, isSylowIn_of_card_eq hAH ?_⟩
   have hf : (60 : ℕ).factorization 2 = 2 := by
-    rw [Nat.factorization_def _ Nat.prime_two]
     decide +kernel
   rw [hAcard, hHcard, hf]
   norm_num

@@ -99,11 +99,11 @@ theorem row_std {a m : ℕ} {v : Matrix (Fin n) (Fin n) (ZMod 2)} (hv : CommCros
 
 theorem colC_apply (v : Matrix (Fin n) (Fin n) (ZMod 2)) (i j : Fin n) :
     colC v j i = v i j - if i = j then 1 else 0 := by
-  simp [colC, Matrix.sub_apply, Matrix.one_apply]
+  simp [colC, Matrix.one_apply]
 
 theorem rowC_apply (v : Matrix (Fin n) (Fin n) (ZMod 2)) (i j : Fin n) :
     rowC v i j = v i j - if i = j then 1 else 0 := by
-  simp [rowC, Matrix.sub_apply, Matrix.one_apply, eq_comm]
+  simp [rowC, Matrix.one_apply, eq_comm]
 
 theorem sub_one_mulVec_eq_zero {c r : ℕ} {v : Matrix (Fin n) (Fin n) (ZMod 2)} (hv : Shape c r v)
     {w : Fin n → ZMod 2} (hw : ∀ j : Fin n, c ≤ (j : ℕ) → w j = 0) : (v - 1) *ᵥ w = 0 := by

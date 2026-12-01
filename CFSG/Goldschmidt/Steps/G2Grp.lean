@@ -250,7 +250,7 @@ theorem ker_conjRep : (conjRep hX).ker = (X ⊓ Subgroup.centralizer (A : Set G)
     intro a ha
     have := congrArg (fun f : Additive A ≃ₗ[ZMod 2] Additive A =>
       ((Additive.toMul (f (Additive.ofMul ⟨a, ha⟩)) : A) : G)) h1
-    simp only [conjRep_apply, LinearEquiv.coe_one, id, toMul_ofMul] at this
+    simp only [conjRep_apply, FunLike.coe_one_eq_id, id, toMul_ofMul] at this
     calc a * (x : G) = (x : G) * a * (x : G)⁻¹ * x := by rw [this]
       _ = x * a := by group
   · intro h1
@@ -258,7 +258,7 @@ theorem ker_conjRep : (conjRep hX).ker = (X ⊓ Subgroup.centralizer (A : Set G)
     intro v
     apply Additive.toMul.injective
     apply Subtype.ext
-    rw [conjRep_apply, LinearEquiv.coe_one, id]
+    rw [conjRep_apply, FunLike.coe_one_eq_id, id]
     have := Subgroup.mem_centralizer_iff.mp h1 _ (Additive.toMul v : A).2
     rw [← this]
     group

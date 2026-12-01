@@ -40,7 +40,7 @@ theorem eq_one_of_pow_three_pow_eq {k r : ℕ} (hK : Fintype.card K = 3 ^ k) (hk
       · exact Nat.pow_lt_pow_right (by norm_num) hr
       · calc 3 = 3 ^ 1 := by norm_num
           _ < 3 ^ k := Nat.pow_lt_pow_right (by norm_num) (by omega)
-  have := congrArg (fun p => Polynomial.coeff p (3 ^ r)) hp
+  have := congrArg (fun p => p.coeff (3 ^ r)) hp
   simp [Polynomial.coeff_X_pow, hne] at this
 
 theorem exists_eq_frob_pow [CharP K 3] {k : ℕ} (hK : Fintype.card K = 3 ^ k) (σ : K ≃+* K) :

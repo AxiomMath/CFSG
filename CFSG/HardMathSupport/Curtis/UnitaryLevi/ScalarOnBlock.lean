@@ -137,7 +137,7 @@ theorem quotGL_scalar_of_commutators_scalar {F F' : Submodule K V}
     refine LinearMap.ext fun q => ?_
     induction q using Submodule.Quotient.induction_on with
     | H v =>
-      simp only [coe_quotGL, Module.End.mul_apply, quotEnd_mk, LinearMap.smul_apply]
+      simp only [coe_quotGL, mul_apply_eq_comp, quotEnd_mk, LinearMap.smul_apply]
       rw [← Submodule.Quotient.mk_smul]
       congr 1
       refine Subtype.ext ?_

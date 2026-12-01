@@ -114,7 +114,7 @@ theorem lie_inner_lt {f : ℕ} (hK : Fintype.card K = 2 ^ f) (hf : 1 ≤ f)
         simp
       have hu : π δ ((π δ) m - m) = (π δ) m - m := by
         have h2 : π δ (π δ m) = m := by
-          rw [← LinearEquiv.mul_apply, ← map_mul, hΓ1 δ hδ, map_one]
+          rw [← mul_apply_eq_comp, ← map_mul, hΓ1 δ hδ, map_one]
           rfl
         rw [map_sub, h2, sub_eq_add_neg, sub_eq_add_neg, neg_eq_self_zmod2, neg_eq_self_zmod2,
           add_comm]

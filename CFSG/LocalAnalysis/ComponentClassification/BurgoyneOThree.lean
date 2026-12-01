@@ -44,7 +44,7 @@ theorem sign_mem_inf (h2 : (2 : K) ≠ 0) {w : Fin d → K} (hw : ∀ i, w i ≠
   refine ⟨?_, mem_centralizer_singleton_iff.2 ?_⟩
   · rw [sgnPair, oκ_linPair_eq_conj _ hM]
     exact hB ⟨_, rfl⟩
-  · rw [← map_mul, ← map_mul, sgnPair_comm]
+  · rw [commute_iff_eq, ← map_mul, ← map_mul, sgnPair_comm]
 
 theorem eq_one_of_odd_of_pow_eight {G : Type*} [Group G] {y : G} (hodd : Odd (orderOf y))
     (hy : y ^ 8 = 1) : y = 1 := by

@@ -248,7 +248,7 @@ theorem fixes_of_mem_normalizer_Lbar (h2 : 2 ≤ S.width) {g : G} (haQ : g * S.z
       have := (mem_normalizer_iff.mp (inv_mem hs) t).mp ht
       simpa using this
     have h1 := S.mem_fixLbar.mp (S.cl_mem_fixLbar_self haQ) (s⁻¹ * t * s) ht'
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply] at h1
+    simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp] at h1
     calc (t : S.Qt ≃ₗ[ZMod 2] S.Qt) ((s : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹))) =
         (s : S.Qt ≃ₗ[ZMod 2] S.Qt) ((s : S.Qt ≃ₗ[ZMod 2] S.Qt)⁻¹ ((t : S.Qt ≃ₗ[ZMod 2] S.Qt)
           ((s : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹))))) :=

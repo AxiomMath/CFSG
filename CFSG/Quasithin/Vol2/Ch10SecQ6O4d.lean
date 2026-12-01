@@ -20,7 +20,8 @@ variable {F : Type} [Field F]
 theorem conj_apply (n : ℕ) (g : Matrix (Fin 2) (Fin 2) F) (X : Matrix (Fin 2) (Fin 2) F)
     (i j : Fin 2) : (g * X * (frobPow n g)ᵀ) i j =
       ∑ k, ∑ l, g i k * X k l * sig n (g j l) := by
-  simp only [mul_apply, transpose_apply, frobPow, map_apply, sig, Finset.sum_mul]
+  simp only [Matrix.mul_apply, Matrix.transpose_apply, frobPow, Matrix.map_apply, sig,
+    Finset.sum_mul]
   rw [Finset.sum_comm]
 
 theorem conj_entry (n : ℕ) (g X : Matrix (Fin 2) (Fin 2) F) (i j : Fin 2) :

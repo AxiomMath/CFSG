@@ -127,13 +127,13 @@ theorem normalizes_of_conj_le [Finite F] {G₁ : Subgroup (F ≃ₗ[k] F)}
       rw [← map_mul, ← map_mul, ← map_mul, ← map_mul, mul_comm c c₂]
     have hlin : ∀ x, h (((q : Fˣ) : F) * x) = ((q : Fˣ) : F) * h x := fun x => by
       have e := LinearEquiv.congr_fun hcomm x
-      simpa only [LinearEquiv.mul_apply, scalarHom_apply] using e
+      simpa only [mul_apply_eq_comp, scalarHom_apply] using e
     have hF := linear_of_comm hlin
     rw [hK] at hF
     have h10 : h 1 ≠ 0 := fun h0 => one_ne_zero (h.injective (h0.trans h.map_zero.symm))
     refine ⟨Units.mk0 (h 1) h10, fun x => ?_⟩
     have e1 : g ((c : F) * x) = h (g x) := by
-      rw [hh, LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.coe_inv,
+      rw [hh, mul_apply_eq_comp, mul_apply_eq_comp, LinearEquiv.coe_inv,
         LinearEquiv.symm_apply_apply, scalarHom_apply]
     have e2 := hF (g x) IntermediateField.mem_top 1
     rw [mul_one] at e2

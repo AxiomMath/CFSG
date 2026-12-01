@@ -33,6 +33,7 @@ theorem mem_m45 (g : A7) : g ∈ m45 ↔ (g : Perm (Fin 7)) 4 = 4 ∧ (g : Perm 
     exact key x hx4 hx5
 
 theorem isSimpleGroup_m45 : IsSimpleGroup m45 := by
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have e5 : (s45 : Type) ≃ Fin 5 := Fintype.equivFinOfCardEq (by rw [Fintype.card_coe]; decide)
   have : IsSimpleGroup (alternatingGroup (s45 : Type)) := (Equiv.altCongrHom e5).isSimpleGroup
   exact (MonoidHom.ofInjective (alternatingGroup.ofSubtype_injective (s := s45))).symm.isSimpleGroup

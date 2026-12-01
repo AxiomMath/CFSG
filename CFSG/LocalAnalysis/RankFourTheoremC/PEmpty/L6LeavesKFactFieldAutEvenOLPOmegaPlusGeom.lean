@@ -37,7 +37,7 @@ theorem omegaPlus_eq_bot_of_normalizes_ppd (hinj : Function.Injective ρ)
     have := (hflag hx).2 (Module.finrank F V) v
       (by rw [singFlag_finrank_succ, h0, Φ.polar.perp_bot]; trivial)
     rw [singFlag_finrank, h0, Submodule.mem_bot, sub_eq_zero] at this
-    rw [this, map_one, Module.End.one_apply]
+    rw [this, map_one, one_apply_eq_self]
   obtain ⟨z, hzZ, hz0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hZ0
   have hsing := isTotallySingular_singSeq Φ ρ R (Module.finrank F V)
   have hinv : ∀ v ∈ singSeq Φ ρ R (Module.finrank F V),
@@ -49,7 +49,7 @@ theorem omegaPlus_eq_bot_of_normalizes_ppd (hinj : Function.Injective ρ)
   have hle := omegaPlus_le_ker_of_finrank_lt hr (ρ g) hgpow (by omega) hord _ hinv (by omega)
   have hgz : ρ g z = z := by
     have := hle hzZ
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at this
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at this
     exact this
   exact omegaPlus_not_exists_fixed_singular Φ hr hr2 (ρ g) hgpow he hord hdim hρg1 (hQ g) hS hz0
     (hsing z hzZ) hgz

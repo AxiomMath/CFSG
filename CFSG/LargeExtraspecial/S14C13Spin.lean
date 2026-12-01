@@ -70,11 +70,11 @@ theorem spin13Stmt_of (hCE : CentralExtInput.{0}) : Spin13Stmt := by
   have hr5' : orderOf (r : S.O) = 5 := by rw [Subgroup.orderOf_coe]; exact hr5
   have hrN := not_mem_Nbar_of_orderOf_five hext.1 hr5'
   have hε'R : resV haQ t r ∈ RmodN S g t := by rw [← range_resV haQ t]; exact ⟨r, rfl⟩
-  have hε'β : resV haQ t r ∈ TauCeti.BilinForm.isometryGroup (beta H C ht ht1 hVQ) := by
+  have hε'β : resV haQ t r ∈ LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ) := by
     rw [← hY]; exact hε'R
   have hε'a : resV haQ t r (aV ht) = aV ht := apply_eq_of_mem_zpowers hrε hεa
   have hε'p : resV haQ t r p₁ = p₁ := apply_eq_of_mem_zpowers hrε hεp
-  let xε : TauCeti.BilinForm.isometryGroup (beta H C ht ht1 hVQ) := ⟨resV haQ t r, hε'β⟩
+  let xε : LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ) := ⟨resV haQ t r, hε'β⟩
   have hx5 : xε ^ 5 = 1 := by
     apply Subtype.ext
     rw [Subgroup.coe_pow]

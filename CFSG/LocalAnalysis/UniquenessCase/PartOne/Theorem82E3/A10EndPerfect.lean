@@ -23,34 +23,34 @@ omit [Finite G] in
 private theorem derivedSeries_map_subtype_le_sup {H X N : Subgroup G}
     (hXH : X ≤ H) (hHN : H ≤ Subgroup.normalizer (N : Set G))
     (hH : H ≤ X ⊔ N) (n : ℕ) :
-    (derivedSeries ↥H n).map H.subtype ≤ (derivedSeries ↥X n).map X.subtype ⊔ N := by
+    (Subgroup.derivedSeries ↥H n).map H.subtype ≤ (Subgroup.derivedSeries ↥X n).map X.subtype ⊔ N := by
   induction n with
   | zero =>
-    rw [derivedSeries_zero, derivedSeries_zero, ← MonoidHom.range_eq_map,
+    rw [Subgroup.derivedSeries_zero, Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map,
       ← MonoidHom.range_eq_map, Subgroup.range_subtype, Subgroup.range_subtype]
     exact hH
   | succ n ih =>
-    rw [derivedSeries_succ, derivedSeries_succ, Subgroup.map_commutator,
+    rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_succ, Subgroup.map_commutator,
       Subgroup.map_commutator]
-    have hXn : (derivedSeries ↥X n).map X.subtype ≤
+    have hXn : (Subgroup.derivedSeries ↥X n).map X.subtype ≤
         Subgroup.normalizer (N : Set G) :=
       (Subgroup.map_subtype_le _).trans (hXH.trans hHN)
-    calc ⁅(derivedSeries ↥H n).map H.subtype, (derivedSeries ↥H n).map H.subtype⁆
-        ≤ ⁅(derivedSeries ↥X n).map X.subtype ⊔ N,
-            (derivedSeries ↥X n).map X.subtype ⊔ N⁆ :=
+    calc ⁅(Subgroup.derivedSeries ↥H n).map H.subtype, (Subgroup.derivedSeries ↥H n).map H.subtype⁆
+        ≤ ⁅(Subgroup.derivedSeries ↥X n).map X.subtype ⊔ N,
+            (Subgroup.derivedSeries ↥X n).map X.subtype ⊔ N⁆ :=
           Subgroup.commutator_mono ih ih
-      _ ≤ ⁅(derivedSeries ↥X n).map X.subtype,
-            (derivedSeries ↥X n).map X.subtype⁆ ⊔ N :=
+      _ ≤ ⁅(Subgroup.derivedSeries ↥X n).map X.subtype,
+            (Subgroup.derivedSeries ↥X n).map X.subtype⁆ ⊔ N :=
           CFSG.Quasithin.H13.commutator_sup_sup_le hXn
 
 omit [Finite G] in
 private theorem derivedSeries_le_ker_of_derivedSeries_range_eq_bot {T : Type} [Group T]
-    {X : Subgroup G} (f : ↥X →* T) {k : ℕ} (hk : derivedSeries ↥f.range k = ⊥) :
-    derivedSeries ↥X k ≤ f.ker := by
+    {X : Subgroup G} (f : ↥X →* T) {k : ℕ} (hk : Subgroup.derivedSeries ↥f.range k = ⊥) :
+    Subgroup.derivedSeries ↥X k ≤ f.ker := by
   intro x hx
   rw [MonoidHom.mem_ker]
-  have h1 : f.rangeRestrict x ∈ derivedSeries ↥f.range k :=
-    map_derivedSeries_le_derivedSeries f.rangeRestrict k
+  have h1 : f.rangeRestrict x ∈ Subgroup.derivedSeries ↥f.range k :=
+    Subgroup.map_derivedSeries_le_derivedSeries f.rangeRestrict k
       (Subgroup.mem_map_of_mem f.rangeRestrict hx)
   rw [hk, Subgroup.mem_bot] at h1
   exact congrArg Subtype.val h1
@@ -69,8 +69,8 @@ private theorem derivedSeries_map_subtype_le_relPPrimeCore {q : ℕ} (hq : q.Pri
     {T : Type} [Group T] {H X : Subgroup G} (f : ↥X →* T)
     (hker : Nat.Coprime (Nat.card f.ker) q) (hXH : X ≤ H)
     (hH : H ≤ X ⊔ CFSG.Open.relPPrimeCore q H) {k : ℕ}
-    (hk : derivedSeries ↥f.range k = ⊥) :
-    (derivedSeries ↥H k).map H.subtype ≤ CFSG.Open.relPPrimeCore q H := by
+    (hk : Subgroup.derivedSeries ↥f.range k = ⊥) :
+    (Subgroup.derivedSeries ↥H k).map H.subtype ≤ CFSG.Open.relPPrimeCore q H := by
   classical
   have hNnormal : ((CFSG.Open.relPPrimeCore q H).subgroupOf H).Normal :=
     CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.relPPrimeCore_normal
@@ -79,9 +79,9 @@ private theorem derivedSeries_map_subtype_le_relPPrimeCore {q : ℕ} (hq : q.Pri
     Subgroup.le_normalizer_of_normal_subgroupOf
       (H := CFSG.Open.relPPrimeCore q H) (K := H) (hK := hNnormal)
       (CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.relPPrimeCore_le H)
-  have hXkY : (derivedSeries ↥X k).map X.subtype ≤ f.ker.map X.subtype :=
+  have hXkY : (Subgroup.derivedSeries ↥X k).map X.subtype ≤ f.ker.map X.subtype :=
     Subgroup.map_mono (derivedSeries_le_ker_of_derivedSeries_range_eq_bot f hk)
-  have hW : (derivedSeries ↥H k).map H.subtype ≤
+  have hW : (Subgroup.derivedSeries ↥H k).map H.subtype ≤
       f.ker.map X.subtype ⊔ CFSG.Open.relPPrimeCore q H :=
     (derivedSeries_map_subtype_le_sup hXH hHN hH k).trans (sup_le_sup hXkY le_rfl)
   have hYnorm : f.ker.map X.subtype ≤
@@ -96,13 +96,13 @@ private theorem derivedSeries_map_subtype_le_relPPrimeCore {q : ℕ} (hq : q.Pri
   have hsupcop : Nat.Coprime q
       (Nat.card ↥(f.ker.map X.subtype ⊔ CFSG.Open.relPPrimeCore q H)) :=
     coprime_card_sup_of_coprime hNcop hYcop hYnorm
-  have hWcop : Nat.Coprime q (Nat.card ↥((derivedSeries ↥H k).map H.subtype)) :=
+  have hWcop : Nat.Coprime q (Nat.card ↥((Subgroup.derivedSeries ↥H k).map H.subtype)) :=
     hsupcop.coprime_dvd_right (Subgroup.card_dvd_of_le hW)
-  have hWeq : ((derivedSeries ↥H k).map H.subtype).subgroupOf H = derivedSeries ↥H k :=
-    CFSG.subgroupOf_map_subtype_eq (K := H) (derivedSeries ↥H k)
-  have hWnormal : (((derivedSeries ↥H k).map H.subtype).subgroupOf H).Normal := by
+  have hWeq : ((Subgroup.derivedSeries ↥H k).map H.subtype).subgroupOf H = Subgroup.derivedSeries ↥H k :=
+    CFSG.subgroupOf_map_subtype_eq (K := H) (Subgroup.derivedSeries ↥H k)
+  have hWnormal : (((Subgroup.derivedSeries ↥H k).map H.subtype).subgroupOf H).Normal := by
     rw [hWeq]
-    exact derivedSeries_normal (↥H) k
+    exact Subgroup.derivedSeries_normal (↥H) k
   exact le_sSup ⟨Subgroup.map_subtype_le _, hWnormal, hWcop⟩
 
 theorem le_relPPrimeCore_of_perfect {q : ℕ} (hq : q.Prime) {T : Type} [Group T]
@@ -112,12 +112,12 @@ theorem le_relPPrimeCore_of_perfect {q : ℕ} (hq : q.Prime) {T : Type} [Group T
     K ≤ CFSG.Open.relPPrimeCore q H := by
   obtain ⟨k, hk⟩ := hf.solvable
   have hWN := derivedSeries_map_subtype_le_relPPrimeCore hq f hker hXH hH hk
-  have hKW : K ≤ (derivedSeries ↥H k).map H.subtype := by
+  have hKW : K ≤ (Subgroup.derivedSeries ↥H k).map H.subtype := by
     have hperf : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.mpr hK
     refine (CFSG.RankThreeCoreUniqueness.Helpers.perfect_subgroup_le_perfectResidualOf
       K H hperf hKH).trans ?_
     rw [CFSG.RankThreeCoreUniqueness.Helpers.perfectResidualOf]
-    exact Subgroup.map_mono (iInf_le (fun n => derivedSeries ↥H n) k)
+    exact Subgroup.map_mono (iInf_le (fun n => Subgroup.derivedSeries ↥H n) k)
   exact hKW.trans hWN
 
 end A10Gen

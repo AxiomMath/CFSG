@@ -60,16 +60,16 @@ theorem exp_mul_mul_exp_neg {a b : A} (hb : IsNilpotent b)
   have hb : IsNilpotent b := ⟨n, hn⟩
   have key : exp b * a * exp (-b) = exp (L - M) a := by
     rw [sub_eq_add_neg, exp_add_of_commute hc.neg_right hL hM.neg, neg_mulRight,
-      exp_mulLeft hb, exp_mulRight hb.neg, Module.End.mul_apply, LinearMap.mulRight_apply,
+      exp_mulLeft hb, exp_mulRight hb.neg, mul_apply_eq_comp, LinearMap.mulRight_apply,
       LinearMap.mulLeft_apply, mul_assoc]
   have hLM : ∀ x, (L - M) x = b * x - x * b := fun x => rfl
   have h3 : (L - M) ^ 3 • a = 0 := by
-    rw [Module.End.smul_def, _root_.pow_succ, _root_.pow_succ, pow_one, Module.End.mul_apply,
-      Module.End.mul_apply, hLM, hLM, hLM, h, sub_self]
+    rw [Module.End.smul_def, _root_.pow_succ, _root_.pow_succ, pow_one, mul_apply_eq_comp,
+      mul_apply_eq_comp, hLM, hLM, hLM, h, sub_self]
   rw [key, ← Module.End.smul_def, exp_smul_eq_sum h3 (hc.isNilpotent_sub hL hM)]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial, Nat.cast_one, inv_one,
-    one_smul, pow_zero, pow_one, Module.End.smul_def, Module.End.one_apply, zero_add,
-    Nat.succ_eq_add_one, Nat.reduceAdd, Nat.reduceMul, sq, Module.End.mul_apply, hLM]
+    one_smul, pow_zero, pow_one, Module.End.smul_def, one_apply_eq_self, zero_add,
+    Nat.succ_eq_add_one, Nat.reduceAdd, Nat.reduceMul, sq, mul_apply_eq_comp, hLM]
   norm_num
 
 theorem commutator_exp {a b z w : A} (ha : IsNilpotent a) (hb : IsNilpotent b)

@@ -62,8 +62,7 @@ theorem qHom_injective {m : Matrix (Fin 3) (Fin 3) K} (hm : m ^ 3 = 1) {e : Fin 
     rw [hrm]
     simp [pol]
   have hr0 : r = 0 := by
-    apply Polynomial.ext
-    intro n
+    ext n
     by_cases hn : n < 3
     · have := congrFun hcoef ⟨n, hn⟩
       simpa using this

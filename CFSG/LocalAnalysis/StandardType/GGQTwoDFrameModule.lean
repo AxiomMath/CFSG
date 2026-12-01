@@ -91,12 +91,12 @@ theorem qtwo_intertwine_of_simple {m : ℕ} {V : Type} [AddCommGroup V] [Module 
         = (Φ₁ ((ggCoxeterMatrixD m).toCoxeterSystem.simple i) * Φ₁ w) (Θ v) := by
           rw [map_mul]
       _ = Φ₁ ((ggCoxeterMatrixD m).toCoxeterSystem.simple i) (Φ₁ w (Θ v)) := by
-          rw [LinearEquiv.mul_apply]
+          rw [mul_apply_eq_comp]
       _ = Φ₁ ((ggCoxeterMatrixD m).toCoxeterSystem.simple i) (Θ (Φ₂ w v)) := by rw [ih v]
       _ = Θ (Φ₂ ((ggCoxeterMatrixD m).toCoxeterSystem.simple i) (Φ₂ w v)) :=
           hsimple i (Φ₂ w v)
       _ = Θ ((Φ₂ ((ggCoxeterMatrixD m).toCoxeterSystem.simple i) * Φ₂ w) v) := by
-          rw [LinearEquiv.mul_apply]
+          rw [mul_apply_eq_comp]
       _ = Θ (Φ₂ ((ggCoxeterMatrixD m).toCoxeterSystem.simple i * w) v) := by rw [map_mul]
 
 omit [Finite G] in
@@ -125,7 +125,7 @@ theorem ggQTwoDFrame_ker_eq_zero {_B Bs : Subgroup G} {_x : G} {L _D _J : Subgro
       (p := fun w => Φ w v = v) w ?_ ?_
     · rw [map_one]; rfl
     · intro w i ih
-      rw [map_mul, LinearEquiv.mul_apply, ih]
+      rw [map_mul, mul_apply_eq_comp, ih]
       exact hΦsimple i
   have hfixv : ∀ φ ∈ ggAutomizerJoin L Bs 𝒦,
       φ (Additive.toMul (ι'.symm v)) = Additive.toMul (ι'.symm v) := by

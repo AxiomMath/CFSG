@@ -101,7 +101,7 @@ theorem trialityOddLocalGen_holds : TrialityOddLocalGen := by
     exact (φ.symm m).2
   have key := cen_le_closure_model_odd P hÊab hÊc hxÊ hx1 hbÊ hbx heÊ hein
   have hkx : φ ⟨k, hk⟩ ∈ cenX σ x := by
-    rw [Subgroup.mem_centralizer_singleton_iff, hxdef, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, hxdef, commute_iff_eq, ← map_mul, ← map_mul]
     exact congrArg φ (Subtype.ext hka)
   have hmem := key hkx
   set ψ : C0 σ →* Y := K.subtype.comp φ.symm.toMonoidHom with hψ

@@ -212,7 +212,8 @@ theorem rkIdx_fixV_j1 (F : Frame125 T L V) [IsMulCommutative ↥V] (hcard : Nat.
   rw [hfix, hcard] at h1
   have h8 : (fixV (V := ↥V) (Subgroup.zpowers ((j1 F : ↥(autOn L V)) : MulAut ↥V))).index = 8 := by
     omega
-  rw [rkIdx, h8, show (8 : ℕ) = 2 ^ 3 by norm_num, padicValNat.prime_pow]
+  rw [rkIdx, h8, show (8 : ℕ) = 2 ^ 3 by norm_num, Nat.padicValNat_def,
+    Nat.multiplicity_prime_pow]
 
 omit [Finite G] in
 theorem conj_j (F : Frame125 T L V) (a : ↥(autOn L V)) (ha : orderOf a = 2) :

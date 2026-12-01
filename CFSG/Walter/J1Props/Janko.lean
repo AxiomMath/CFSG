@@ -197,10 +197,12 @@ theorem sylow_le_of_mem {L : Subgroup G} [L.Normal] {x : G} (hxL : x ∈ L) (hx 
     intro y hy
     obtain ⟨g, hg⟩ := h.exists_conj_eq_t hx
     obtain ⟨k, hk⟩ := h.exists_conj_eq_t hy
-    have htL : h.t ∈ L := by rw [← hg]; exact Subgroup.Normal.conj_mem inferInstance x hxL g
+    have htL : h.t ∈ L := by
+      rw [← hg]
+      exact (inferInstance : L.Normal).conj_mem x hxL g
     have : y = k⁻¹ * h.t * k⁻¹⁻¹ := by rw [← hk]; group
     rw [this]
-    exact Subgroup.Normal.conj_mem inferInstance _ htL _
+    exact (inferInstance : L.Normal).conj_mem _ htL _
   intro s hs
   by_cases hs1 : s = 1
   · rw [hs1]

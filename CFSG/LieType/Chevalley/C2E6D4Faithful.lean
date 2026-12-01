@@ -161,9 +161,9 @@ theorem psiD_injective :
     have hn' : canonicalRep (coxeterSystem Tag.E6) K w = b⁻¹ * (g : ModGL Tag.E6 K) * v⁻¹ := by
       rw [← hgbv]
       group
-    rw [hn', Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+    rw [hn', Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       hfix _ (mem_moduleD_of_mem_groupD (inv_mem hvS) _ (vecD_mem j)), Units.val_mul,
-      Module.End.mul_apply]
+      mul_apply_eq_comp]
   have hprec : ∀ j j', rootD j' = w • rootD j → ¬(labD j).Precedes (labD j') := by
     intro j j' hj' hp
     obtain ⟨ε, hε, hne⟩ := canonicalRep_rootVec w (isRoot_rootD j)

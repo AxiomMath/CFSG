@@ -61,7 +61,7 @@ theorem ggPZ_automizer_le_of_eq_mul {G : Type} [Group G] [Finite G] {p : ℕ} [F
       set Z : Subgroup ↥J := Subgroup.center ↥J with hZdef
       have : Group.IsPerfect ↥J := hJq.1
       have hZbot : Subgroup.center (↥J ⧸ Z) = ⊥ := by
-        simpa [Z] using Group.IsPerfect.center_quotient_center_eq_bot ↥J
+        simp [Z]
       have hmk : (QuotientGroup.mk' Z ⟨j₂, hj₂J⟩) ∈ Subgroup.center (↥J ⧸ Z) := by
         rw [Subgroup.mem_center_iff]
         intro q

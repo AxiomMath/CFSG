@@ -265,7 +265,7 @@ private theorem not_graph_fixes_U3 (A : GL3) :
 private theorem coe_map_frob_t01 :
     (SpecialLinearGroup.map frob.toRingHom t01 : Matrix (Fin 3) (Fin 3) F4) =
       1 + Matrix.single 0 1 1 := by
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_t01, RingHom.mapMatrix_apply]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_t01]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.map_apply, Matrix.add_apply, frob_apply]
@@ -273,7 +273,7 @@ private theorem coe_map_frob_t01 :
 private theorem coe_map_frob_t01ω :
     (SpecialLinearGroup.map frob.toRingHom t01ω : Matrix (Fin 3) (Fin 3) F4) =
       1 + Matrix.single 0 1 (frob F4.ω) := by
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_t01ω, RingHom.mapMatrix_apply]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_t01ω]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.map_apply, Matrix.add_apply, frob_apply]

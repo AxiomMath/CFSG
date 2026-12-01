@@ -155,6 +155,6 @@ theorem card_inf_centralizer (Q : RawSchreierDatum n) (hQ : ValidSchreier Q)
     id Function.injective_id _ ((nodup_elemsT Q hQ).filter _) ?_
   intro b
   simp only [List.mem_filter, decide_eq_true_eq, mem_elemsT Q hQ, Subgroup.mem_inf,
-    Subgroup.mem_centralizer_singleton_iff, id_eq, exists_eq_right]
+    Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, id_eq, exists_eq_right]
 
 end CFSG.GH74.KGroups

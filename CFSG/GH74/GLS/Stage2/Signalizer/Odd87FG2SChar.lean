@@ -100,7 +100,6 @@ theorem g2_native_parity {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F
   have hPdvd : Nat.card ↥P ∣ Nat.card (parabolicSubgroup Tag.G2 F {j}) := by
     rw [← hP1card, ← hmapcard]
     exact Subgroup.card_dvd_of_le hAle
-  have : Fintype (WeylGroup Tag.G2) := Fintype.ofFinite _
   have hC : Nat.card (adjointGroup Tag.G2 F) = Nat.card (torusGroup Tag.G2 F) *
       Nat.card F ^ {α : Fin Tag.G2.rank → ℤ | IsRoot Tag.G2 α ∧ 0 < height α}.ncard *
         (geomSum 2 1 (Nat.card F) * geomSum 6 1 (Nat.card F)) := by

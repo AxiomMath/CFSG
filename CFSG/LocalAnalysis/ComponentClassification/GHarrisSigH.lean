@@ -40,7 +40,8 @@ theorem false_of_abelian_centralizer {i : Fin 9} (hi : i = 3 ∨ i = 5) {A : Sub
   obtain ⟨p, q, hp, hq, hpq⟩ := SE.centralizer_nonabelian i hi
   have hmem : ∀ r : SE, r * SE.invRep i = SE.invRep i * r → D.toG r ∈ A := fun r hr => by
     rw [hA]
-    exact ⟨D.toG_mem r, mem_centralizer_singleton_iff.mpr (by rw [← map_mul, ← map_mul, hr])⟩
+    exact ⟨D.toG_mem r, mem_centralizer_singleton_iff.mpr (by
+      rw [commute_iff_eq, ← map_mul, ← map_mul, hr])⟩
   apply hpq
   apply D.toG_injective
   rw [map_mul, map_mul]

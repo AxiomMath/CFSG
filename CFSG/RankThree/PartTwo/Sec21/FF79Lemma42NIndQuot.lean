@@ -15,7 +15,7 @@ theorem nhyp_quotient {Q L : Subgroup G} {b : G} (h : NHyp Q L b) (R : Subgroup 
     (hRQ : R ≤ Q) :
     NHyp (Q.map (QuotientGroup.mk' R)) (L.map (QuotientGroup.mk' R)) (QuotientGroup.mk' R b) := by
   have hRL : ∀ l ∈ L, ∀ r ∈ R, l * r * l⁻¹ ∈ R := fun l _ r hr =>
-    Subgroup.Normal.conj_mem inferInstance r hr l
+    Subgroup.Normal.conj_mem (H := R) r hr l
   have hbR := not_mem_of_hyp h hRQ
   have hRcard : Nat.Coprime 3 (Nat.card R) :=
     h.coprime.coprime_dvd_right (Subgroup.card_dvd_of_le hRQ)

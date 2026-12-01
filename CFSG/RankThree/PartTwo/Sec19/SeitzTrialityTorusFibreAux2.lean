@@ -294,7 +294,7 @@ theorem rcfa_centralizer_eq {x : C0 σ} {i : Fin 4} {F : RclFrame 2 n X σ ε p 
       rcfaPhi F.g0 sp.c y * rcfaPhi F.g0 sp.c ζ = rcfaPhi F.g0 sp.c ζ * rcfaPhi F.g0 sp.c y := by
     rw [← map_mul, ← map_mul]
     exact hinj.eq_iff.symm
-  rw [e1, e2, ← hφx, ← hφζ]
+  rw [commute_iff_eq, commute_iff_eq, e1, e2, ← hφx, ← hφζ]
   exact rcfa_toral_iff p 3 F.hp Nat.prime_three hp2 (by norm_num) hpK hqK sp.b b' hordA hordB
     w0 hSa hSb (rcfaPhi F.g0 sp.c y) (rcfaPhi_mem_adjointGroup F.hg0C sp.c y)
 

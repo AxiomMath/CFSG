@@ -53,7 +53,7 @@ private lemma diag_mul (l m : Fˣ) : sl2Diag F l * sl2Diag F m = sl2Diag F (l * 
     (!![((l * m : Fˣ) : F), 0; 0, (((l * m)⁻¹ : Fˣ) : F)]) i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two, Units.val_mul, _root_.mul_inv_rev]
-  all_goals ring
+  ring
 
 private lemma diag_one : sl2Diag F (1 : Fˣ) = 1 := by
   ext i j

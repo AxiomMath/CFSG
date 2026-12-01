@@ -12,7 +12,7 @@ variable {K : Type*} [Field K] {Γ : Type*} [Group Γ] {V : Type*} [AddCommGroup
 
 private lemma mem_ker_sub_one {ρ : Representation K Γ V} {s : Γ} {w : V} :
     w ∈ LinearMap.ker (ρ s - 1) ↔ ρ s w = w := by
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
 
 private lemma rho_mul_self {ρ : Representation K Γ V} {s : Γ} (hs : s * s = 1) :
     ρ s * ρ s = 1 := by
@@ -28,7 +28,7 @@ private lemma mapsTo_ker_sub_one {ρ : Representation K Γ V} {s t : Γ}
   intro w hw
   rw [mem_ker_sub_one] at hw ⊢
   have h := congrArg (fun f : V →ₗ[K] V => f w) (rho_comm (ρ := ρ) hst)
-  simpa [Module.End.mul_apply, hw] using h
+  simpa [mul_apply_eq_comp, hw] using h
 
 private lemma eq_neg_one_of_inf_ker_eq_bot (h2 : (2 : K) ≠ 0)
     {ρ : Representation K Γ V} {s : Γ} (hs : s * s = 1) {W : Submodule K V}
@@ -37,7 +37,7 @@ private lemma eq_neg_one_of_inf_ker_eq_bot (h2 : (2 : K) ≠ 0)
   intro w hw
   have hss : ρ s (ρ s w) = w := by
     have h := congrArg (fun f : V →ₗ[K] V => f w) (rho_mul_self (ρ := ρ) hs)
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hfix : ρ s ((2 : K)⁻¹ • (w + ρ s w)) = (2 : K)⁻¹ • (w + ρ s w) := by
     rw [map_smul, map_add, hss, add_comm (ρ s w) w]
   have hmem : (2 : K)⁻¹ • (w + ρ s w) ∈ W ⊓ LinearMap.ker (ρ s - 1) :=
@@ -78,7 +78,7 @@ private lemma mul_comm_of_sq_eq_one {s t : Γ} (hs : s * s = 1) (ht : t * t = 1)
 private abbrev Esharp (E : Subgroup Γ) : Type _ := {x : Γ // x ∈ E ∧ x ≠ 1}
 
 private def conjPerm {E : Subgroup Γ} [E.Normal] (g : Γ) : Equiv.Perm (Esharp E) where
-  toFun x := ⟨g * x.1 * g⁻¹, Subgroup.Normal.conj_mem (inferInstance : E.Normal) x.1 x.2.1 g, by
+  toFun x := ⟨g * x.1 * g⁻¹, Subgroup.Normal.conj_mem (H := E) x.1 x.2.1 g, by
     intro h
     apply x.2.2
     have := congrArg (fun y : Γ => g⁻¹ * y * g) h
@@ -336,7 +336,7 @@ private theorem eight_le_card_lt_eight (h2 : (2 : K) ≠ 0) [Finite Γ] [FiniteD
       eq_neg_one_of_inf_ker_eq_bot (s := b) h2 hb2
         (mapsTo_ker_sub_one (ρ := ρ) (s := u) (t := b) hu_mul_b) hpert_ub w hw
     have hwab : w ∈ LinearMap.ker (ρ (a * b) - 1) := by
-      rw [mem_ker_sub_one, map_mul, Module.End.mul_apply, hb_neg, map_neg, ha_neg, neg_neg]
+      rw [mem_ker_sub_one, map_mul, mul_apply_eq_comp, hb_neg, map_neg, ha_neg, neg_neg]
     have hmem : w ∈ LinearMap.ker (ρ u - 1) ⊓ LinearMap.ker (ρ (a * b) - 1) := ⟨hw, hwab⟩
     rw [hpert_uab] at hmem
     simpa using hmem
@@ -388,7 +388,7 @@ theorem exists_neg_one_of_eight_le (h2 : (2 : K) ≠ 0) [Finite Γ] [FiniteDimen
     have hzcentral : ∀ g : Γ, z * g = g * z := by
       intro g
       have hmem : g * z * g⁻¹ ∈ E :=
-        Subgroup.Normal.conj_mem (inferInstance : E.Normal) z hzE g
+        Subgroup.Normal.conj_mem (H := E) z hzE g
       have hne : g * z * g⁻¹ ≠ 1 := by
         intro h
         apply hz1
@@ -472,7 +472,7 @@ private lemma apply_quadratic {ρ : Representation K Γ V} {σ : Γ}
     (hσ3 : ρ σ * ρ σ + ρ σ + 1 = 0) (w : V) :
     ρ σ (ρ σ w) + ρ σ w + w = 0 := by
   have h := congrArg (fun f : V →ₗ[K] V => f w) hσ3
-  simpa [Module.End.mul_apply] using h
+  simpa [mul_apply_eq_comp] using h
 
 private theorem cube_parity (h2 : (2 : K) ≠ 0) [FiniteDimensional K V]
     {ρ : Representation K Γ V} {E Λ : Subgroup Γ}
@@ -643,7 +643,7 @@ private theorem cube_no_card_ge_eight (h2 : (2 : K) ≠ 0) [Finite Γ] [FiniteDi
       eq_neg_one_of_inf_ker_eq_bot (s := b) h2 hb2
         (mapsTo_ker_sub_one (ρ := ρ) (s := u) (t := b) hu_mul_b) hpert_ub w hw
     have hwab : w ∈ LinearMap.ker (ρ (a * b) - 1) := by
-      rw [mem_ker_sub_one, map_mul, Module.End.mul_apply, hb_neg, map_neg, ha_neg, neg_neg]
+      rw [mem_ker_sub_one, map_mul, mul_apply_eq_comp, hb_neg, map_neg, ha_neg, neg_neg]
     have hmem : w ∈ LinearMap.ker (ρ u - 1) ⊓ LinearMap.ker (ρ (a * b) - 1) := ⟨hw, hwab⟩
     rw [hpert_uab] at hmem
     simpa using hmem
@@ -715,7 +715,7 @@ theorem exists_neg_one_of_cube (h2 : (2 : K) ≠ 0) (h3 : (3 : K) ≠ 0) [Finite
     have hzcentral : ∀ g : Γ, z * g = g * z := by
       intro g
       have hmem : g * z * g⁻¹ ∈ E :=
-        Subgroup.Normal.conj_mem (inferInstance : E.Normal) z hzE g
+        Subgroup.Normal.conj_mem (H := E) z hzE g
       have hne : g * z * g⁻¹ ≠ 1 := by
         intro h
         apply hz1

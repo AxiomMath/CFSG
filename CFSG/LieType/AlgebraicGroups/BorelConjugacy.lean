@@ -42,7 +42,7 @@ theorem exists_conjugate_le_of_closedOrbitLine {W : Type u} [AddCommGroup W] [Mo
     (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H I)
   let : TauCeti.Comodule k Q W := TauCeti.Comodule.Corestrict q.toCoalgHom
   have hρ : ∀ p : WithConv (Q →ₐ[k] k), basePointsRepresentation (H := Q) W p =
-      basePointsRepresentation (H := H) W (TauCeti.AlgHom.mapDomain q p) := fun p =>
+      basePointsRepresentation (H := H) W (BialgHom.mapDomain q p) := fun p =>
     TauCeti.Comodule.basePointsRepresentation_corestrict q p
   have hcone : ClosedCone.IsCone k (ClosedCone.orbitCone k H w₁) := by
     rintro c _ ⟨g, d, rfl⟩
@@ -50,7 +50,7 @@ theorem exists_conjugate_le_of_closedOrbitLine {W : Type u} [AddCommGroup W] [Mo
   have hG : ∀ p : WithConv (Q →ₐ[k] k), ∀ v ∈ ClosedCone.orbitCone k H w₁,
       basePointsRepresentation (H := Q) W p v ∈ ClosedCone.orbitCone k H w₁ := by
     rintro p _ ⟨g, c, rfl⟩
-    rw [hρ, map_smul, ← Module.End.mul_apply, ← map_mul]
+    rw [hρ, map_smul, ← mul_apply_eq_comp, ← map_mul]
     exact ⟨_, c, rfl⟩
   have hw₁C : w₁ ∈ ClosedCone.orbitCone k H w₁ := ⟨1, 1, by rw [map_one, one_smul]; rfl⟩
   obtain ⟨_, ⟨g, c, rfl⟩, hv0, χ, -, hχ⟩ :=
@@ -66,13 +66,13 @@ theorem exists_conjugate_le_of_closedOrbitLine {W : Type u} [AddCommGroup W] [Mo
     simp
   have hqp : ∀ p : WithConv (Q →ₐ[k] k),
       (TauCeti.CommHopfAlgCat.quotientPointsHom H.obj I (CommAlgCat.of k k)).hom p =
-        TauCeti.AlgHom.mapDomain q p := by
+        BialgHom.mapDomain q p := by
     intro p
     apply WithConv.ext
     ext a
     rw [TauCeti.CommHopfAlgCat.quotientPointsHom_apply_apply,
-      TauCeti.AlgHom.mapDomain_apply_apply]
-    exact congrArg p.ofConv (TauCeti.CommHopfAlgCat.mkQuotient_apply H.obj I a).symm
+      BialgHom.mapDomain_apply_apply]
+    exact congrArg p.ofConv (_root_.CommHopfAlgCat.mkQuotient_apply H.obj I a).symm
   have hstab : ∀ x ∈ TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj I (CommAlgCat.of k k),
       g⁻¹ * x * g ∈ P := by
     rintro _ ⟨p, rfl⟩
@@ -83,8 +83,8 @@ theorem exists_conjugate_le_of_closedOrbitLine {W : Type u} [AddCommGroup W] [Mo
           (basePointsRepresentation (H := H) W g w₁) =
         p.ofConv χ • basePointsRepresentation (H := H) W g w₁ := smul_right_injective W hc0 h1
     refine (hP _).mpr (Submodule.mem_span_singleton.mpr ⟨p.ofConv χ, ?_⟩)
-    rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, h2, map_smul,
-      ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, h2, map_smul,
+      ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have hle : TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj (I.conjugate g⁻¹)
       (CommAlgCat.of k k) ≤ P := by
     intro x' hx'
@@ -183,8 +183,8 @@ theorem exists_closedOrbitLine_of_isBorelOverAlgClosed_of_isSolvable {W : Type u
     intro h0
     apply hw₁
     have := congrArg (basePointsRepresentation (H := H) W h⁻¹) h0
-    rwa [map_zero, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-      Module.End.one_apply] at this
+    rwa [map_zero, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+      one_apply_eq_self] at this
   have hmemw : basePointsRepresentation (H := H) W h w₁ ∈ ClosedCone.orbitCone k H w₁ :=
     ⟨h, 1, by rw [one_smul]⟩
   refine ⟨basePointsRepresentation (H := H) W h w₁, hne, ?_,
@@ -192,19 +192,19 @@ theorem exists_closedOrbitLine_of_isBorelOverAlgClosed_of_isSolvable {W : Type u
     Group.isSolvable_of_surjective ((MulAut.conj h).toMonoidHom.subgroupMap_surjective P)⟩
   · rwa [ClosedCone.orbitCone_eq_of_mem hmemw hne]
   · rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply, hP, map_mul, map_mul,
-      Module.End.mul_apply, Module.End.mul_apply]
+      mul_apply_eq_comp, mul_apply_eq_comp]
     constructor
     · intro hg
       obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hg
       refine Submodule.mem_span_singleton.mpr ⟨c, ?_⟩
       have := congrArg (basePointsRepresentation (H := H) W h) hc
-      rwa [map_smul, ← Module.End.mul_apply (basePointsRepresentation (H := H) W h),
-        ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply] at this
+      rwa [map_smul, ← mul_apply_eq_comp (basePointsRepresentation (H := H) W h),
+        ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self] at this
     · intro hg
       obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hg
       refine Submodule.mem_span_singleton.mpr ⟨c, ?_⟩
-      rw [← hc, map_smul, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-        Module.End.one_apply]
+      rw [← hc, map_smul, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+        one_apply_eq_self]
   · intro x hx
     rw [← hh] at hx
     have h1 := (TauCeti.CommHopfAlgCat.pointConjugation_mem_conjugate_iff

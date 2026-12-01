@@ -215,7 +215,7 @@ theorem torus_fixed_free (F : LinearMap.BilinForm K V) (hnd : F.Nondegenerate)
   have hcomm : ∀ x, hypTorusMap F e f a (g x) = g (hypTorusMap F e f a x) := by
     intro x
     have h := congrArg (fun h : V ≃ₗ[K] V => h x) hc
-    simpa only [LinearEquiv.mul_apply, hypTorusEquiv_apply] using h
+    simpa only [mul_apply_eq_comp, hypTorusEquiv_apply] using h
   have hpt : ∀ y, F y e = 0 → g y = y + F (g f - f) y • e :=
     fun y hy => pointRad_apply_perp halt hef hg y hy
   have hgω : F (g f - f) e = 0 := pointRad_om_perp (f := f) hg
@@ -309,22 +309,22 @@ theorem exists_torus_orth [Finite K] {Qf : QuadraticForm K V} (hnd : Qf.polarBil
   have hBmem := hypTorusEquiv_mem Qf he hf hef hb0
   have hSS : hypSwapEquiv Qf.polarBilin halt hef * hypSwapEquiv Qf.polarBilin halt hef = 1 := by
     refine LinearEquiv.ext fun v => ?_
-    simp only [LinearEquiv.mul_apply, LinearEquiv.coe_one, id_eq, hypSwapEquiv_apply]
+    simp only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq, hypSwapEquiv_apply]
     exact hypSwapMap_invol Qf.polarBilin halt hef v
   have hBC : hypTorusEquiv Qf.polarBilin halt hef hb0 * hypTorusEquiv Qf.polarBilin halt hef hc0 =
       1 := by
     refine LinearEquiv.ext fun v => ?_
-    simp only [LinearEquiv.mul_apply, LinearEquiv.coe_one, id_eq, hypTorusEquiv_apply]
+    simp only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq, hypTorusEquiv_apply]
     exact hypTorusMap_inv_comp Qf.polarBilin halt hef (inv_mul_cancel₀ hc0) v
   have hSBS : hypSwapEquiv Qf.polarBilin halt hef * hypTorusEquiv Qf.polarBilin halt hef hb0 *
       hypSwapEquiv Qf.polarBilin halt hef = hypTorusEquiv Qf.polarBilin halt hef hc0 := by
     refine LinearEquiv.ext fun v => ?_
-    simp only [LinearEquiv.mul_apply, hypSwapEquiv_apply, hypTorusEquiv_apply]
+    simp only [mul_apply_eq_comp, hypSwapEquiv_apply, hypTorusEquiv_apply]
     exact hyp_swap_torus_swap' Qf.polarBilin halt hef c v
   have hCC : hypTorusEquiv Qf.polarBilin halt hef hc0 * hypTorusEquiv Qf.polarBilin halt hef hc0 =
       hypTorusEquiv Qf.polarBilin halt hef ha0 := by
     refine LinearEquiv.ext fun v => ?_
-    simp only [LinearEquiv.mul_apply, hypTorusEquiv_apply]
+    simp only [mul_apply_eq_comp, hypTorusEquiv_apply]
     rw [hypTorusMap_comp Qf.polarBilin halt hef c c v, hc]
   have hSB := commutator_of_relations _ _ _ _ hSS hBC hSBS hCC
   refine ⟨hypTorusEquiv Qf.polarBilin halt hef ha0, ?_, ?_, fun g hg hgc =>

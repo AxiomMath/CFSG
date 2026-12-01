@@ -71,7 +71,7 @@ theorem exists_decomp_span_of_mem_range_zero (hK : Nat.card K = (p ^ f) ^ 2) (hg
     rw [← hM]
     refine ⟨fun hx => ?_, fun hx => La_mem_planeA h2 hFJ hx⟩
     have := La_mem_planeA (hε := hε) (h4 := h4) h2 hFJinv hx
-    rwa [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one] at this
+    rwa [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one] at this
   have hxx := (Frame.mem_span_iff (frame0 (F := F))).1 hx
   obtain ⟨Y₁, Y₂, h1, h1', hX⟩ := exists_decomp_of_not_FJ hε' hnFJ ((frame0 (F := F)).coords x)
   refine ⟨(frame0 (F := F)).incl Y₁, incl_mem_planeA_of_FJ ε hε h4 h1,

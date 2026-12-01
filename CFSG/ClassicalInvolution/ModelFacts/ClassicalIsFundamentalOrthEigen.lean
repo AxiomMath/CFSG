@@ -98,14 +98,14 @@ theorem map_mem_plusSp {g : V ≃ₗ[F] V} (hg : g * i = i * g) {x : V} (hx : x 
     g x ∈ plusSp i := by
   rw [mem_plusSp]
   have := LinearEquiv.congr_fun hg x
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, mem_plusSp.mp hx] at this
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, mem_plusSp.mp hx] at this
   exact this.symm
 
 theorem map_mem_minusSp {g : V ≃ₗ[F] V} (hg : g * i = i * g) {x : V} (hx : x ∈ minusSp i) :
     g x ∈ minusSp i := by
   rw [mem_minusSp]
   have := LinearEquiv.congr_fun hg x
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, mem_minusSp.mp hx, map_neg] at this
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, mem_minusSp.mp hx, map_neg] at this
   exact this.symm
 
 theorem inv_mul_eq_mul_inv_of {g : V ≃ₗ[F] V} (hg : g * i = i * g) : g⁻¹ * i = i * g⁻¹ := by
@@ -161,7 +161,7 @@ theorem blockEquiv_mul (h2 : (2 : F) ≠ 0) (hii : i * i = 1) {g g' : V ≃ₗ[F
     (hg : g * i = i * g) (hg' : g' * i = i * g') (hgg : (g * g') * i = i * (g * g')) :
     blockEquiv h2 hii (g * g') hgg = blockEquiv h2 hii g hg * blockEquiv h2 hii g' hg' :=
   LinearEquiv.ext fun x => by
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     exact blockLin_mul h2 hii g hg' x
 
 theorem blockEquiv_one (h2 : (2 : F) ≠ 0) (hii : i * i = 1) (h1 : (1 : V ≃ₗ[F] V) * i = i * 1) :
@@ -185,7 +185,7 @@ variable (Q : QuadraticForm F V) (i : V ≃ₗ[F] V)
         _ = (g * i) * h := by group
         _ = (i * g) * h := by rw [hgc]
         _ = i * (g * h) := by group
-    · rw [LinearEquiv.mul_apply, hhf v hv, hgf v hv]
+    · rw [mul_apply_eq_comp, hhf v hv, hgf v hv]
   one_mem' := ⟨one_mem _, by simp, fun v _ => rfl⟩
   inv_mem' := by
     rintro g ⟨hgO, hgc, hgf⟩
@@ -204,7 +204,7 @@ variable (Q : QuadraticForm F V) (i : V ≃ₗ[F] V)
         _ = (g * i) * h := by group
         _ = (i * g) * h := by rw [hgc]
         _ = i * (g * h) := by group
-    · rw [LinearEquiv.mul_apply, hhf v hv, hgf v hv]
+    · rw [mul_apply_eq_comp, hhf v hv, hgf v hv]
   one_mem' := ⟨one_mem _, by simp, fun v _ => rfl⟩
   inv_mem' := by
     rintro g ⟨hgO, hgc, hgf⟩
@@ -232,11 +232,11 @@ theorem nP_comm_nM (h2 : (2 : F) ≠ 0) (hii : i * i = 1) {g h : V ≃ₗ[F] V} 
   obtain ⟨-, hhc, hhf⟩ := hh
   refine LinearEquiv.ext fun x => ?_
   obtain ⟨u, hu, v, hv, rfl⟩ := exists_add_eq h2 hii x
-  calc (g * h) (u + v) = g (u + h v) := by rw [LinearEquiv.mul_apply, map_add, hhf u hu]
+  calc (g * h) (u + v) = g (u + h v) := by rw [mul_apply_eq_comp, map_add, hhf u hu]
     _ = g u + h v := by rw [map_add, hgf _ (map_mem_minusSp hhc hv)]
     _ = h (g u) + h v := by rw [hhf _ (map_mem_plusSp hgc hu)]
     _ = (h * g) (u + v) := by
-      rw [LinearEquiv.mul_apply, map_add g, hgf v hv, map_add h]
+      rw [mul_apply_eq_comp, map_add g, hgf v hv, map_add h]
 
 theorem eq_one_of_mem_nP_of_mem_nM (h2 : (2 : F) ≠ 0) (hii : i * i = 1) {g : V ≃ₗ[F] V}
     (hg : g ∈ nP Q i) (hg' : g ∈ nM Q i) : g = 1 := by
@@ -283,7 +283,7 @@ theorem blockEquiv_mem_nP (h2 : (2 : F) ≠ 0) (hii : i * i = 1)
     obtain ⟨u, hu, v, hv, rfl⟩ := exists_add_eq h2 hii x
     have e1 : i (u + v) = u + -v := by
       rw [map_add, mem_plusSp.mp hu, mem_minusSp.mp hv]
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, e1,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, e1,
       blockEquiv_apply_add h2 hii hg hu hv, blockEquiv_apply_add h2 hii hg hu
         (Submodule.neg_mem _ hv), map_add, mem_plusSp.mp (map_mem_plusSp hg hu),
       mem_minusSp.mp hv]
@@ -315,7 +315,7 @@ theorem negI_mem_orthogonalGroup (hi : i ∈ TauCeti.QuadraticMap.orthogonalGrou
 theorem mul_negI_comm {g : V ≃ₗ[F] V} (hg : g * i = i * g) : g * negI i = negI i * g := by
   refine LinearEquiv.ext fun x => ?_
   have := LinearEquiv.congr_fun hg x
-  simp only [LinearEquiv.mul_apply] at this ⊢
+  simp only [mul_apply_eq_comp] at this ⊢
   simp [negI_apply, this]
 
 theorem nM_eq_nP_negI : nM Q i = nP Q (negI i) := by
@@ -328,8 +328,8 @@ theorem nM_eq_nP_negI : nM Q i = nP Q (negI i) := by
   · intro hg
     refine LinearEquiv.ext fun x => ?_
     have := LinearEquiv.congr_fun hg x
-    simp only [LinearEquiv.mul_apply, negI_apply, map_neg, neg_inj] at this
-    simpa [LinearEquiv.mul_apply] using this
+    simp only [mul_apply_eq_comp, negI_apply, map_neg, neg_inj] at this
+    simpa [mul_apply_eq_comp] using this
 
 theorem projP_negI (x : V) : projP (negI i) x = projM i x := by
   rw [projP_apply, projM_apply, negI_apply, ← sub_eq_add_neg]
@@ -383,7 +383,7 @@ theorem blockP_mul_blockM (h2 : (2 : F) ≠ 0) (hii : i * i = 1)
   have e1 : blockM h2 hii g x = projP i x + g.1 (projM i x) := by
     change g.1 (projP (negI i) x) + projM (negI i) x = _
     rw [projP_negI, projM_negI, add_comm]
-  rw [LinearEquiv.mul_apply, e1]
+  rw [mul_apply_eq_comp, e1]
   change blockEquiv h2 hii g.1 hg _ = _
   rw [blockEquiv_apply_add h2 hii hg hP (map_mem_minusSp hg hM), ← map_add,
     projP_add_projM h2]

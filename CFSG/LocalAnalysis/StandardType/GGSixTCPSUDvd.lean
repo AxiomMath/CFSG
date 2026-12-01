@@ -54,7 +54,7 @@ theorem blockDegree_eq_one_of_pow_eq_pow {p : ℕ} (hp : p.Prime) (hpF : p ∣ N
         algebraMap F K (c1 * c2)
       rw [map_mul, h1, h2, map_mul]
   have hK1 : Module.finrank F K = 1 := by
-    rw [finrank_eq_one_iff_of_nonzero' (1 : K) one_ne_zero]
+    rw [finrank_eq_one_iff_of_ne_zero' (1 : K) one_ne_zero]
     intro w
     obtain ⟨a, rfl⟩ := hπs w
     obtain ⟨c, hc⟩ := key a.1 a.2

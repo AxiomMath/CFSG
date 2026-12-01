@@ -78,7 +78,7 @@ theorem noPerfect720Centralizing_hsP :
     refine Subgroup.mem_inf.mpr ⟨h.2, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hcz := Subgroup.mem_centralizer_singleton_iff.mp (hle hh)
-    simpa using congrArg Subtype.val hcz
+    exact congrArg Subtype.val hcz
   · rw [← Subgroup.map_commutator H H CFSG.Sporadic.Schreier.hsP.subtype, hperf]
   · rw [Subgroup.card_map_of_injective CFSG.Sporadic.Schreier.hsP.subtype_injective, hcard]
 

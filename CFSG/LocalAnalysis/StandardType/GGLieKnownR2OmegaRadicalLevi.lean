@@ -63,7 +63,7 @@ private theorem levi_key_f4 {K V : Type} [Field K] [AddCommGroup V] [Module K V]
 private theorem levi_apply_e1 {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     {Q : QuadraticForm K V} {P P' : HypPair Q} (h : P.Orth P') [CharP K 2] :
     orthSiegelLevi Q P P' P.e = P'.e := by
-  rw [orthSiegelLevi, LinearEquiv.mul_apply, levi_key_e1 h, eichler_apply P.Q_e h.ef]
+  rw [orthSiegelLevi, mul_apply_eq_comp, levi_key_e1 h, eichler_apply P.Q_e h.ef]
   simp only [polar_sub_left, P.polar_ee, levi_cross_ee h, h.ef, P'.polar_ef, P'.Q_f,
     zero_mul, add_zero, zero_smul, one_smul, CharTwo.sub_eq_add, add_zero, zero_add]
   have hh : P.e - P'.e - P.e = -P'.e := by abel
@@ -72,7 +72,7 @@ private theorem levi_apply_e1 {K V : Type} [Field K] [AddCommGroup V] [Module K 
 private theorem levi_apply_e2 {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     {Q : QuadraticForm K V} {P P' : HypPair Q} (h : P.Orth P') [CharP K 2] :
     orthSiegelLevi Q P P' P'.e = P.e + P'.e := by
-  rw [orthSiegelLevi, LinearEquiv.mul_apply, levi_key_e2 h, eichler_apply P.Q_e h.ef]
+  rw [orthSiegelLevi, mul_apply_eq_comp, levi_key_e2 h, eichler_apply P.Q_e h.ef]
   simp only [levi_cross_ee h, P'.polar_ef, P'.Q_f, zero_mul, add_zero,
     zero_smul, one_smul]
   rw [sub_eq_add_neg, levi_neg_eq (K := K), add_comm]
@@ -80,12 +80,12 @@ private theorem levi_apply_e2 {K V : Type} [Field K] [AddCommGroup V] [Module K 
 private theorem levi_apply_f2 {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     {Q : QuadraticForm K V} {P P' : HypPair Q} (h : P.Orth P') [CharP K 2] :
     orthSiegelLevi Q P P' P'.f = P.f := by
-  rw [orthSiegelLevi, LinearEquiv.mul_apply, levi_key_f3 h, levi_key_f4 h]
+  rw [orthSiegelLevi, mul_apply_eq_comp, levi_key_f3 h, levi_key_f4 h]
 
 private theorem levi_g_e {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     {Q : QuadraticForm K V} {P P' : HypPair Q} (h : P.Orth P') :
     orthSiegelLevi Q P P' P.e = (2 : K) • P.e - P'.e := by
-  rw [orthSiegelLevi, LinearEquiv.mul_apply, levi_key_e1 h, eichler_apply P.Q_e h.ef]
+  rw [orthSiegelLevi, mul_apply_eq_comp, levi_key_e1 h, eichler_apply P.Q_e h.ef]
   rw [polar_sub_left, polar_sub_left, P.polar_ee, levi_cross_ee h, h.ef, P'.polar_ef]
   simp only [P'.Q_f, zero_mul, add_zero, zero_smul, one_smul, zero_sub, sub_zero,
     neg_smul]
@@ -115,7 +115,7 @@ private theorem levi_g_sq {K V : Type} [Field K] [AddCommGroup V] [Module K V]
       (eichler Q P'.e P.f P.e) (eichler Q P'.e P.f P'.f)
   have hE : eichler Q (eichler Q P.e P'.f (eichler Q P'.e P.f P.e))
       (eichler Q P.e P'.f (eichler Q P'.e P.f P'.f)) = eichler Q P'.e P.f := by
-    rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp]
     change eichler Q (orthSiegelLevi Q P P' P.e) (orthSiegelLevi Q P P' P'.f) = eichler Q P'.e P.f
     rw [levi_apply_e1 h, levi_apply_f2 h]
   have h1 : eichler Q P'.e P.f * eichler Q P.e P'.f *
@@ -201,7 +201,7 @@ theorem orthSiegelLevi_fixes_W {K V : Type} [Field K] [AddCommGroup V] [Module K
   have h2 : polar Q w P.f = 0 := by rw [polar_comm]; exact hmem P.f (by simp)
   have h3 : polar Q w P.e = 0 := by rw [polar_comm]; exact hmem P.e (by simp)
   have h4 : polar Q w P'.f = 0 := by rw [polar_comm]; exact hmem P'.f (by simp)
-  rw [orthSiegelLevi, LinearEquiv.mul_apply,
+  rw [orthSiegelLevi, mul_apply_eq_comp,
     eichler_apply_of_polar_eq_zero h1 h2, eichler_apply_of_polar_eq_zero h3 h4]
 
 theorem orthSiegelLevi_orderOf {K V : Type} [Field K] [AddCommGroup V] [Module K V]

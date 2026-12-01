@@ -50,7 +50,8 @@ theorem card_image_eq_two_pow_of_sz {n : ℕ} {M V₀ V : Subgroup G} {g : G} {K
         = E3.mQuot V (conjSubgroup M g) := rfl
     rw [h2, ← hTwoRank, htwo]
   have hk_eq : k = r := by
-    have h3 : padicValNat 2 (Nat.card A) = k := by rw [hk, padicValNat.prime_pow]
+    have h3 : padicValNat 2 (Nat.card A) = k := by
+      rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     have h4 : padicValNat 2 (Nat.card A) = r := by rw [hAcard, hpadic]
     rw [← h3, h4]
   rw [hk, hk_eq]

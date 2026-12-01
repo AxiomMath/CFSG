@@ -57,7 +57,7 @@ theorem sq_eq_zero_of_commute_nilpotent {K V : Type*} [Field K] [AddCommGroup V]
   let : Module (AdjoinRoot f) V := Module.compHom V ψ
   have hsmul : ∀ (l : AdjoinRoot f) (v : V), l • v = ψ l v := fun _ _ => rfl
   have : IsScalarTower K (AdjoinRoot f) V := ⟨fun c l v => by
-    rw [hsmul, hsmul, Algebra.smul_def, map_mul, Module.End.mul_apply, AdjoinRoot.algebraMap_eq,
+    rw [hsmul, hsmul, Algebra.smul_def, map_mul, mul_apply_eq_comp, AdjoinRoot.algebraMap_eq,
       ← AdjoinRoot.mk_C, hψ, aeval_C, Module.algebraMap_end_apply]⟩
   have hL : Module.finrank K (AdjoinRoot f) = 2 := by
     rw [(AdjoinRoot.powerBasis hfirr.ne_zero).finrank, AdjoinRoot.powerBasis_dim, hfdeg]
@@ -84,7 +84,7 @@ theorem sq_eq_zero_of_commute_nilpotent {K V : Type*} [Field K] [AddCommGroup V]
     | zero => intro v; rfl
     | succ k ih =>
       intro v
-      rw [pow_succ', pow_succ', Module.End.mul_apply, Module.End.mul_apply, ih]
+      rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, ih]
       rfl
   have hNL : IsNilpotent NL := by
     obtain ⟨k, hk⟩ := hN

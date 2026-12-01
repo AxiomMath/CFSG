@@ -195,7 +195,7 @@ theorem comm_sup_Vt_invariant (D : Std H C ht ht1 hVQ) {σ : S.O} (hσM : σ ∈
       ((n : S.Qt ≃ₗ[ZMod 2] S.Qt) ((σ : S.Qt ≃ₗ[ZMod 2] S.Qt) ((r : S.Qt ≃ₗ[ZMod 2] S.Qt) w)) -
         (σ : S.Qt ≃ₗ[ZMod 2] S.Qt) ((r : S.Qt ≃ₗ[ZMod 2] S.Qt) w)) +
       (((σ : S.Qt ≃ₗ[ZMod 2] S.Qt).toLinearMap - 1) ((r : S.Qt ≃ₗ[ZMod 2] S.Qt) w)) := by
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply, map_sub]
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, map_sub]
     rw [← coe_mul_apply r σ w, hrσ, coe_mul_apply, coe_mul_apply]
     abel
   rw [map_add, e]

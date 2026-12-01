@@ -52,7 +52,7 @@ theorem index_le_four_of_rkIdx (hV2 : ∀ w : V, w ^ 2 = 1) {C : Subgroup V} (h 
   have hdvd : C.index ∣ 2 ^ k := hk ▸ C.index_dvd_card
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
   unfold rkIdx at h
-  rw [hj, padicValNat.prime_pow] at h
+  rw [hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at h
   rw [hj]
   calc 2 ^ j ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) h
     _ = 4 := by norm_num

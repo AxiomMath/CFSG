@@ -45,9 +45,9 @@ theorem eq_of_fpf_commuting {a b : GLV V} (hab : a * b = b * a) (ha3 : a ^ 3 = 1
   refine LinearEquiv.ext fun v => ?_
   have hcomm : ∀ u, b (a u) = a (b u) := fun u => (comm_apply hab u).symm
   have h1 : (a * b) ((a * b) v) = a (a (b v)) + a (a v) := by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hcomm (b v), Eb v, map_add, map_add]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hcomm (b v), Eb v, map_add, map_add]
   have h2 := Eab v
-  rw [h1, Ea (b v), Ea v, LinearEquiv.mul_apply] at h2
+  rw [h1, Ea (b v), Ea v, mul_apply_eq_comp] at h2
   set x := a (b v)
   set y := b v
   set z := a v

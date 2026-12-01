@@ -157,15 +157,15 @@ theorem ggCenterOf_suStabRad_eq {F : Type} [Field F] [Finite F] [CharP F 2] {f :
     set Y : Module.End F (Fin n → F) := ρ q - 1 with hYdef
     have hX_apply : ∀ v, X v = ρ g v - v := fun v => by
       rw [hXdef]
-      simp only [LinearMap.sub_apply, Module.End.one_apply]
+      simp only [LinearMap.sub_apply, one_apply_eq_self]
     have hY_apply : ∀ v, Y v = ρ q v - v := fun v => by
       rw [hYdef]
-      simp only [LinearMap.sub_apply, Module.End.one_apply]
+      simp only [LinearMap.sub_apply, one_apply_eq_self]
     have hgFixinv : ∀ z ∈ (suH hc n).perp A, ρ g⁻¹ z = z := by
       intro z hz
       have h1 := congrArg (ρ g⁻¹) (hgFix z hz)
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-        Module.End.one_apply] at h1
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+        one_apply_eq_self] at h1
       exact h1.symm
     have hX_perp : ∀ z ∈ (suH hc n).perp A, X z = 0 := fun z hz => by
       rw [hX_apply z, hgFix z hz, sub_self]
@@ -192,11 +192,11 @@ theorem ggCenterOf_suStabRad_eq {F : Type} [Field F] [Finite F] [CharP F 2] {f :
         (by rw [hX_apply v, (suH hc n).β_sub_left, hiso, sub_self])
     have hXY : X * Y = 0 := by
       refine LinearMap.ext fun v => ?_
-      rw [Module.End.mul_apply, LinearMap.zero_apply]
+      rw [mul_apply_eq_comp, LinearMap.zero_apply]
       exact hX_perp (Y v) (hY_perp v)
     have hYX : Y * X = 0 := by
       refine LinearMap.ext fun v => ?_
-      rw [Module.End.mul_apply, LinearMap.zero_apply]
+      rw [mul_apply_eq_comp, LinearMap.zero_apply]
       exact hY_A (X v) (hX_A v)
     have hρg : ρ g = 1 + X := by rw [hXdef]; abel
     have hρq : ρ q = 1 + Y := by rw [hYdef]; abel

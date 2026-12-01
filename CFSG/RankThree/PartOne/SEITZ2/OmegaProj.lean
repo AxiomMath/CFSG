@@ -74,7 +74,7 @@ theorem exists_isometry_projLin_conj [Finite K] (hQ : (polarBilin Q).Nondegenera
   have hG₀ : s * L ∈ matrixIsometries Q := by
     rw [mem_matrixIsometries_iff]
     intro v
-    rw [matrixLinearEquiv_mul, LinearEquiv.mul_apply, hs, matrixLinearEquiv_scalar,
+    rw [matrixLinearEquiv_mul, mul_apply_eq_comp, hs, matrixLinearEquiv_scalar,
       QuadraticMap.map_smul, smul_eq_mul]
     change r * r * Q (L.val *ᵥ v) = Q v
     rw [hmu' v, ← mul_assoc, ← hr2]

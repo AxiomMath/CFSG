@@ -113,6 +113,7 @@ theorem orderOf_cSqrt :
 theorem cSqrt_mem_Jstar :
     cSqrt ∈ Jstar := by
   refine ⟨cSqrt_mem_Gvis, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
+  show cSqrt * tStar = tStar * cSqrt
   rw [← cSqrt_sq, mul_assoc]
 
 theorem short_centralizer_central_square_root :

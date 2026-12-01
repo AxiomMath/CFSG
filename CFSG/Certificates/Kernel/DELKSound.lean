@@ -419,7 +419,7 @@ theorem dk_apply_lin {g : List (List ℕ)} (hg : ggTWLMatWF 6 g) {v : List ℕ} 
   refine ⟨hW.2 _ (by simp [ggTWLMatMul]), ?_⟩
   have h1 := congrArg (fun f => f (Pi.single (0 : Fin 6) 1)) hL
   have h0 : ((0 : Fin 6) : ℕ) = 0 := rfl
-  simp only [Module.End.mul_apply] at h1
+  simp only [mul_apply_eq_comp] at h1
   rw [dk_lin_single, dk_lin_single, h0, hcol] at h1
   rw [h1]
   simp
@@ -447,7 +447,7 @@ theorem kOrbPt_apply {G : List (List (List ℕ))} (hG : ∀ g ∈ G, ggTWLMatWF 
     have hvk : (t.getD k.val []).length = 6 := by
       rw [List.getD_eq_getElem _ _ hkt]
       exact hv _ (List.getElem_mem hkt)
-    rw [e, (dk_apply_lin (hG g hg) hvk).2, hk k, Module.End.mul_apply]
+    rw [e, (dk_apply_lin (hG g hg) hvk).2, hk k, mul_apply_eq_comp]
 
 theorem kOrbReplay_facts {G : List (List (List ℕ))} (hG : ∀ g ∈ G, ggTWLMatWF 6 g)
     (B : List (List ℕ)) : ∀ (l : List (ℕ × ℕ)) (V0 : List (List (List ℕ))),
@@ -507,7 +507,7 @@ theorem kOrbOK_facts {G : List (List (List ℕ))} (hG : ∀ g ∈ G, ggTWLMatWF 
   set V := kOrbReplay G B par with hV
   have hbase : kOrbPt G B B :=
     ⟨rfl, hBl, 1, Submonoid.one_mem _, fun k => by
-      rw [List.getD_eq_getElem _ _ k.isLt, Module.End.one_apply]
+      rw [List.getD_eq_getElem _ _ k.isLt, one_apply_eq_self]
       rfl⟩
   obtain ⟨hVpt, hVlen⟩ := kOrbReplay_facts hG B par [B] (by simpa using hbase)
     (fun k hk => by

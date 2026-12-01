@@ -54,10 +54,10 @@ private theorem fx_key_indep (N : Module.End (ZMod 3) V) (v : V) (h3 : (N ^ 3) v
   have h5 : ∀ k, 4 ≤ k → (N ^ k) v = 0 := by
     intro k hk
     obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' hk
-    rw [pow_add, Module.End.mul_apply, h4, map_zero]
+    rw [pow_add, mul_apply_eq_comp, h4, map_zero]
   have hNpow : ∀ a b : ℕ, (N ^ a) ((N ^ b) v) = (N ^ (a + b)) v := by
     intro a b
-    rw [← Module.End.mul_apply, ← pow_add]
+    rw [← mul_apply_eq_comp, ← pow_add]
   rw [Fintype.linearIndependent_iff]
   intro c hc
   have hc' : c 0 • (N ^ 0) v + c 1 • (N ^ 1) v + c 2 • (N ^ 2) v +
@@ -162,7 +162,7 @@ theorem fx_key (B : LinearMap.BilinForm (ZMod 3) V) (hsymm : ∀ a b, B a b = B 
   have h4 : (N ^ 4) v = 0 := by
     have h := fx_pow_finrank_apply_eq_zero N hN9 hNW hv
     obtain ⟨j, hj⟩ := Nat.exists_eq_add_of_le' hW4
-    rw [hj, pow_add, Module.End.mul_apply, h, map_zero]
+    rw [hj, pow_add, mul_apply_eq_comp, h, map_zero]
   set f : ℕ → V := fun i => (N ^ i) v with hfdef
   have hfs : ∀ i, f (i + 1) = N (f i) := fun i => by simp [hfdef, pow_succ']
   have hf4 : ∀ i, 4 ≤ i → f i = 0 := fun i hi => by

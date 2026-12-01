@@ -144,7 +144,7 @@ theorem false_of_unipotent_triple (hqM : qM.polarBilin.Nondegenerate)
     intro w
     have hXψ : X (ψ w) = ψ w := mem_fixSpace.mp (hXf ▸ hψP w)
     simp only [hφ, hψ] at hXψ ⊢
-    rw [LinearEquiv.mul_apply, show Y w = w + (Y w - w) by abel, map_add, hXψ]
+    rw [mul_apply_eq_comp, show Y w = w + (Y w - w) by abel, map_add, hXψ]
     abel
   have hpre : ∀ u ∈ P, ∃ w ∈ P', φ w = u := by
     intro u hu

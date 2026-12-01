@@ -102,7 +102,7 @@ theorem noSL25In_m24
     rw [Nat.card_congr e.toEquiv]
     exact CFSG.Sporadic.Mathieu.card_M24.trans (by norm_num)
   exact noSL25In_of_rows hX (by norm_num) hcard M24.m24Mems (by decide +kernel)
-    (fun T Y hT hTY => M24.m24_overgroups ⟨e⟩ hT hTY)
+    (fun T Y hT hTY => M24.m24_overgroups M24.m24Lat_of_cert ⟨e⟩ hT hTY)
 
 theorem noSL25In_hs
     {X : Type} [Group X] [Finite X] (h : IsSporadic .HS X) : NoSL25In X := by
@@ -126,7 +126,7 @@ theorem noSL25In_he
     rw [Nat.card_congr e.toEquiv]
     exact CFSG.Sporadic.He.card_He.trans (by norm_num)
   exact noSL25In_of_rows hX (by norm_num) hcard He.heMems (by decide +kernel)
-    (fun T Y hT hTY => He.he_overgroups ⟨e⟩ hT hTY)
+    (fun T Y hT hTY => He.he_overgroups inferInstance ⟨e⟩ hT hTY)
 
 theorem noSL25In_ru
     {X : Type} [Group X] [Finite X] (h : IsSporadic .Ru X) : NoSL25In X := by

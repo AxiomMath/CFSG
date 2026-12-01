@@ -22,21 +22,21 @@ theorem BlockDiagOn.mul {I : Finset (Fin n)} {x y : Matrix (Fin n) (Fin n) F}
     (hx : BlockDiagOn I x) (hy : BlockDiagOn I y) :
     BlockDiagOn I (x * y) ∧ ∀ j, j ∉ I → (x * y) j j = x j j * y j j := by
   refine ⟨fun i j hij hIJ => ?_, fun j hj => ?_⟩
-  · rw [mul_apply]
+  · rw [Matrix.mul_apply]
     rcases hIJ with hi | hj
     · rw [Finset.sum_eq_single i (fun k _ hki => by rw [hx i k (Ne.symm hki) (Or.inl hi), zero_mul])
         (fun h => absurd (Finset.mem_univ i) h), hy i j hij (Or.inl hi), mul_zero]
     · rw [Finset.sum_eq_single j (fun k _ hkj => by rw [hy k j hkj (Or.inr hj), mul_zero])
         (fun h => absurd (Finset.mem_univ j) h), hx i j hij (Or.inr hj), zero_mul]
-  · rw [mul_apply, Finset.sum_eq_single j (fun k _ hkj => by rw [hy k j hkj (Or.inr hj), mul_zero])
+  · rw [Matrix.mul_apply, Finset.sum_eq_single j (fun k _ hkj => by rw [hy k j hkj (Or.inr hj), mul_zero])
       (fun h => absurd (Finset.mem_univ j) h)]
 
 private theorem mul_apply_of_diag {d x : Matrix (Fin n) (Fin n) F} (hd : ∀ i j, i ≠ j → d i j = 0)
     (i j : Fin n) : (d * x) i j = d i i * x i j ∧ (x * d) i j = x i j * d j j := by
   refine ⟨?_, ?_⟩
-  · rw [mul_apply, Finset.sum_eq_single i (fun k _ hki => by rw [hd i k (Ne.symm hki), zero_mul])
+  · rw [Matrix.mul_apply, Finset.sum_eq_single i (fun k _ hki => by rw [hd i k (Ne.symm hki), zero_mul])
       (fun h => absurd (Finset.mem_univ i) h)]
-  · rw [mul_apply, Finset.sum_eq_single j (fun k _ hkj => by rw [hd k j hkj, mul_zero])
+  · rw [Matrix.mul_apply, Finset.sum_eq_single j (fun k _ hkj => by rw [hd k j hkj, mul_zero])
       (fun h => absurd (Finset.mem_univ j) h)]
 
 theorem blockDiagOn_of_mem {N I : Finset (Fin n)} {D : Set (SpecialLinearGroup (Fin n) F)}
@@ -290,7 +290,7 @@ theorem map_ringHom_mem_blockSpecialLinear (ι : K →+* F) {I : Finset (Fin n)}
     {A : SpecialLinearGroup (Fin n) K} (hA : A ∈ blockSpecialLinear I) :
     Matrix.SpecialLinearGroup.map ι A ∈ blockSpecialLinear (K := F) I := by
   intro i j hij
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
     hA i j hij, Matrix.one_apply, Matrix.one_apply]
   split_ifs <;> simp
 
@@ -298,14 +298,14 @@ theorem map_torusDiagSL_apply_of_ne (ι : K →+* F)
     (c : blockTorusParam (K := K) (∅ : Finset (Fin n))) {i j : Fin n} (hij : i ≠ j) :
     ((Matrix.SpecialLinearGroup.map ι (torusDiagSL c) : SpecialLinearGroup (Fin n) F) :
       Matrix (Fin n) (Fin n) F) i j = 0 := by
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
     torusDiagSL_apply_of_ne c hij, map_zero]
 
 theorem map_torusDiagSL_apply_self (ι : K →+* F)
     (c : blockTorusParam (K := K) (∅ : Finset (Fin n))) (i : Fin n) :
     ((Matrix.SpecialLinearGroup.map ι (torusDiagSL c) : SpecialLinearGroup (Fin n) F) :
       Matrix (Fin n) (Fin n) F) i i = ι ((c.1 i : Kˣ) : K) := by
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
     torusDiagSL_apply_self]
 
 @[expose] noncomputable def conjDiag (ι : K →+* F) (N : Finset (Fin n))

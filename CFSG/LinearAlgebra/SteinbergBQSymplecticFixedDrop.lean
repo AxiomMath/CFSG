@@ -113,8 +113,8 @@ theorem symplectic_small_rank_fixed_space_drop {V : Type*} [AddCommGroup V] [Mod
         hne (Subtype.ext ((inv_mul_eq_one.1 h).symm))
       have h2 : (((t : LinearMap.GeneralLinearGroup (ZMod 2) V)⁻¹ * s :
           LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) x₀ = x₀ := by
-        rw [Units.val_mul, Module.End.mul_apply, h1, ← Module.End.mul_apply, ← Units.val_mul,
-          inv_mul_cancel, Units.val_one, Module.End.one_apply]
+        rw [Units.val_mul, mul_apply_eq_comp, h1, ← mul_apply_eq_comp, ← Units.val_mul,
+          inv_mul_cancel, Units.val_one, one_apply_eq_self]
       have h3 := hfix _ (E.mul_mem (E.inv_mem t.2) s.2) hne' x₀ h2
       exact hx₀ ((hU x₀).1 h3 e heE)
     have : Finite V := Module.finite_of_finite (ZMod 2)

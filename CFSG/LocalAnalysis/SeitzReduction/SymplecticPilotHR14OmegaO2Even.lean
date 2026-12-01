@@ -176,7 +176,7 @@ theorem exists_eichler_reduction [Finite K] [CharP K 2] [FiniteDimensional K V]
   have hN' : ∀ x, omegaInvNil (s * E) x =
       omegaInvNil s x + polar Q x u • w - (polar Q x w + Q w * polar Q x u) • u := by
     intro x
-    rw [omegaInvNil_apply, omegaInvNil_apply, LinearEquiv.mul_apply, hE,
+    rw [omegaInvNil_apply, omegaInvNil_apply, mul_apply_eq_comp, hE,
       eichler_apply hQu hpuw, map_sub, map_add, map_smul, map_smul,
       apply_of_mem_omegaInvSpace hss huW, apply_of_mem_omegaInvSpace hss hwW]
     abel

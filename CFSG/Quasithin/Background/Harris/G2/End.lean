@@ -43,7 +43,7 @@ theorem natCard_endCommutant_eq {F : Type} [Field F] (L : Subgroup (GLV V))
       ext v
       have := hf (e ⟨h, hh⟩) v
       rw [repC_apply, repC_apply, MulEquiv.symm_apply_apply] at this
-      simpa [Module.End.mul_apply] using this.symm
+      simpa [mul_apply_eq_comp] using this.symm
   have hmem' := mem_endRing_iff (repC L e)
   let toEnd : EndRing (repC L e) → endCommutant L := fun ψ =>
     ⟨ψ.restrictScalars (ZMod 2), (hmem _).2 ((hmem' _).1 ⟨ψ, rfl⟩)⟩

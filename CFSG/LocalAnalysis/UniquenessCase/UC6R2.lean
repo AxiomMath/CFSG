@@ -29,7 +29,7 @@ variable {G : Type} [Group G] [Finite G]
   map_mul' x y := by ext; simp [mul_assoc]
 
 @[expose] noncomputable def inftyOf (H : Subgroup G) : Subgroup G :=
-  (derivedSeries ↥H (Nat.card H)).map H.subtype
+  (Subgroup.derivedSeries ↥H (Nat.card H)).map H.subtype
 
 @[expose] def InducesGraphField (t : G) (K : Subgroup G) : Prop :=
   ∃ ht : t ∈ normalizer (K : Set G), IsGraphFieldAut (conjOn K ht)

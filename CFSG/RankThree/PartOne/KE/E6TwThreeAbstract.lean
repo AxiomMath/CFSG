@@ -132,7 +132,7 @@ theorem core_fixes_perfectResidual {C : Type*} [Group C] [Finite C] {p : ℕ}
     let f : D →* D := ((m : C →* C).comp D.subtype).codRestrict D fun e => hmD m hm e e.2
     have hfd : f d₀ ∈ CFSG.perfectResidual D := by
       rw [CFSG.perfectResidual, Subgroup.mem_iInf] at hd₀ ⊢
-      exact fun n => map_derivedSeries_le_derivedSeries f n ⟨d₀, hd₀ n, rfl⟩
+      exact fun n => Subgroup.map_derivedSeries_le_derivedSeries f n ⟨d₀, hd₀ n, rfl⟩
     exact ⟨f d₀, hfd, rfl⟩
   set P : Subgroup (MulAut C) := D₀.map (MulAut.conj : C →* MulAut C) with hP
   have hPq : CFSG.IsQuasisimple P :=

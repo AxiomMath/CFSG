@@ -96,10 +96,10 @@ theorem e7_exists_good_root (hp2 : p ≠ 2) (a : Fin Tag.E7.rank → Lˣ)
     rw [hF_eq] at hWmem'
     have hW1 : adTangent M hdaM (e w.1) = e w.1 := by
       have h := LinearMap.mem_ker.1 hWmem'.1
-      rwa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h
+      rwa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h
     have hW2 : adTangent M hnM (e w.1) = e w.1 := by
       have h := LinearMap.mem_ker.1 hWmem'.2
-      rwa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h
+      rwa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h
     have hAdda : adTangent M hdaM (e w.1) = e (rootDiag a w.1) :=
       adTangent_rootDiagUnit_rootModuleTangentEquiv h2 ha w.1
     have hw_ker : rootDiag a w.1 = w.1 := by
@@ -143,7 +143,7 @@ theorem e7_exists_good_root (hp2 : p ≠ 2) (a : Fin Tag.E7.rank → Lˣ)
       refine Submodule.span_le.2 ?_
       rintro _ ⟨b, hb, rfl⟩
       change (nEnd + 1) (Finsupp.single b 1) = 0
-      rw [LinearMap.add_apply, Module.End.one_apply, hgen b hb, neg_add_cancel]
+      rw [LinearMap.add_apply, one_apply_eq_self, hgen b hb, neg_add_cancel]
     have hnEnd_w : nEnd w.1 = - w.1 := by
       have h0 := hUle hwU
       rw [LinearMap.mem_ker] at h0

@@ -34,7 +34,7 @@ theorem exists_cyclic_of_multiplicity_le_one {x : Module.End K V}
       omega
     obtain ⟨v, hv⟩ := exists_ne (0 : primaryComponent x (a : K[X]))
     refine ⟨v, fun w => ?_⟩
-    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' v hv).mp h1 w
+    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' v hv).mp h1 w
     obtain ⟨P, rfl⟩ := AdjoinRoot.mk_surjective c
     exact ⟨P, by rw [← hc, coe_mk_smul_primaryComponent]⟩
   choose va hva using hgen
@@ -56,7 +56,7 @@ theorem exists_cyclic_of_multiplicity_le_one {x : Module.End K V}
   conv_rhs => rw [← hw]
   rw [map_sum (aeval x), LinearMap.sum_apply]
   refine Finset.sum_congr rfl fun a _ => ?_
-  rw [map_mul, Module.End.mul_apply, hεv a, hPa a]
+  rw [map_mul, mul_apply_eq_comp, hεv a, hPa a]
 
 omit [FiniteDimensional K V] in
 theorem commute_of_cyclic {x : Module.End K V} {v : V}
@@ -79,15 +79,15 @@ theorem commute_of_cyclic {x : Module.End K V} {v : V}
   have hap : ∀ (h : Module.End K V), h * x = x * h → ∀ (P : K[X]) (u : V),
       h (aeval x P u) = aeval x P (h u) := fun h hh P u => by
     have := congrArg (fun f : Module.End K V => f u) (hcomm h hh P)
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hpoly : ∀ (P Q : K[X]) (u : V), aeval x P (aeval x Q u) = aeval x Q (aeval x P u) :=
     fun P Q u => by
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, mul_comm]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, mul_comm]
   obtain ⟨t, ht⟩ := hv (g v)
   obtain ⟨t', ht'⟩ := hv (g' v)
   refine LinearMap.ext fun w => ?_
   obtain ⟨s, rfl⟩ := hv w
-  rw [Module.End.mul_apply, Module.End.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   calc g (g' (aeval x s v)) = aeval x s (g (g' v)) := by rw [hap g' hg', hap g hg]
     _ = aeval x s (aeval x t' (aeval x t v)) := by
         rw [← ht', hap g hg t' v, ht]
@@ -117,7 +117,7 @@ theorem pow_spEnd_subfieldSpHom {r : ℕ} (g : StatedSp r k) (n : ℕ) (w : Fin 
   induction n generalizing w with
   | zero => rfl
   | succ n ih =>
-    rw [pow_succ, Module.End.mul_apply, spEnd_subfieldSpHom, ih, pow_succ, Module.End.mul_apply]
+    rw [pow_succ, mul_apply_eq_comp, spEnd_subfieldSpHom, ih, pow_succ, mul_apply_eq_comp]
 
 theorem aeval_spEnd_subfieldSpHom {r : ℕ} (g : StatedSp r k) (P : k[X])
     (w : Fin r ⊕ Fin r → k) :
@@ -129,8 +129,8 @@ theorem aeval_spEnd_subfieldSpHom {r : ℕ} (g : StatedSp r k) (P : k[X])
     funext i
     simp
   | monomial n c =>
-    rw [Polynomial.map_monomial, aeval_monomial, aeval_monomial, Module.End.mul_apply,
-      Module.End.mul_apply, pow_spEnd_subfieldSpHom]
+    rw [Polynomial.map_monomial, aeval_monomial, aeval_monomial, mul_apply_eq_comp,
+      mul_apply_eq_comp, pow_spEnd_subfieldSpHom]
     funext i
     simp [Module.algebraMap_end_apply]
 
@@ -151,7 +151,7 @@ theorem cyclic_map_subfield {r : ℕ} (g : StatedSp r k) {v₀ : Fin r ⊕ Fin r
   rw [map_sum, LinearMap.sum_apply]
   have : ∀ i : Fin r ⊕ Fin r, aeval (spEnd (subfieldSpHom r k g)) (C (w i) * (P i).map k.subtype)
       (fun j => (v₀ j : K)) = w i • (Pi.single i (1 : K) : Fin r ⊕ Fin r → K) := fun i => by
-    rw [map_mul, Module.End.mul_apply, aeval_spEnd_subfieldSpHom, hP i, hsingle i, aeval_C,
+    rw [map_mul, mul_apply_eq_comp, aeval_spEnd_subfieldSpHom, hP i, hsingle i, aeval_C,
       Module.algebraMap_end_apply]
   simp only [this]
   funext j

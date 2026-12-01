@@ -24,7 +24,7 @@ theorem I294Cfg.false_of_linear_three {Y : Type} [Group Y] [Finite Y] {L : Subgr
     (e : ↥L ≃* StatedProj (StatedSL n K)) : False := by
   have hn0 : 0 < n := by
     rcases Nat.eq_zero_or_pos n with rfl | hn0
-    · have : Subsingleton (StatedProj (StatedSL 0 K)) := inferInstance
+    · have : Subsingleton (StatedProj (StatedSL 0 K)) := Quotient.instSubsingletonQuotient _
       exact (od_false_of_zero_dim h.nonab e).elim
     · exact hn0
   by_cases hn3 : n = 3
@@ -60,7 +60,7 @@ theorem I294Cfg.false_of_unitary_three {Y : Type} [Group Y] [Finite Y] {L : Subg
     (e : ↥L ≃* StatedProj (StatedSU n q K)) : False := by
   have hn0 : 0 < n := by
     rcases Nat.eq_zero_or_pos n with rfl | hn0
-    · have : Subsingleton (StatedProj (StatedSU 0 q K)) := inferInstance
+    · have : Subsingleton (StatedProj (StatedSU 0 q K)) := Quotient.instSubsingletonQuotient _
       exact (od_false_of_zero_dim h.nonab e).elim
     · exact hn0
   obtain ⟨r, m, hr, hchar, -, hKr⟩ := CFSG.LocalAnalysis.RankFourTheoremC.exists_char_pow_card K

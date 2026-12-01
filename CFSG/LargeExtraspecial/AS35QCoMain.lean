@@ -163,7 +163,7 @@ theorem fixSpace_sq_le {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {X : V �
   intro v hv
   rw [mem_fixSpace] at hv ⊢
   have e : X = (X ^ 2) ^ 3 := by rw [← pow_mul, show 2 * 3 = 5 + 1 from rfl, pow_succ, hX5, one_mul]
-  rw [e, pow_succ, pow_succ, pow_one, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hv, hv, hv]
+  rw [e, pow_succ, pow_succ, pow_one, mul_apply_eq_comp, mul_apply_eq_comp, hv, hv, hv]
 
 theorem timmesfeldCo2Hyp_of (hS : S.SixHyp) (hsp : S.Asc512SpSix) (htop : S.zGen = ⊤)
     (e : S.Mbar ≃* Sp62) {X : S.O} (hXM : X ∈ S.Mbar) (hX5 : X ^ 5 = 1) (hX1 : X ≠ 1)

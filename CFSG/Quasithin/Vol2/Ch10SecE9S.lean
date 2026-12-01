@@ -41,7 +41,8 @@ theorem mod_twelve_of_normalizes {Q : Type} [Group Q] [Finite Q] {p : ℕ} [hp :
   have hC := CFSG.Walter.psl2_centralizer_involution (ZMod p) (p := p) (f := 1)
     (by rw [Nat.card_zmod, pow_one]) hpo one_pos hez
   have hmem : e y ∈ Subgroup.centralizer ({e z} : Set PSL(2, ZMod p)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hyz]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact Commute.map (show Commute (y : Q) z from hyz) e
   have h3 : 3 ∣ Nat.card (Subgroup.centralizer ({e z} : Set PSL(2, ZMod p))) := by
     have := Subgroup.orderOf_dvd_natCard _ hmem
     rwa [MulEquiv.orderOf_eq, Subgroup.orderOf_coe, hy] at this

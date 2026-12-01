@@ -87,7 +87,7 @@ theorem diagonal_mul_levMat_comm {K : Type} [Field K]
   rw [Matrix.diagonal_mul, Matrix.mul_diagonal]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;>
     rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-    (simp [levMat_apply, ie1, ie2, if1, if2, hm']; try ring)
+    simp [levMat_apply, ie1, ie2, if1, if2, hm'] <;> ring
 
 theorem exists_rootLine_hypSU {n : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData 2 n K) (hq : 2 < 2 ^ n)

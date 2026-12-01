@@ -68,7 +68,7 @@ theorem uc22s218k_fix_of_pow_eq_one {K : Type} [Field K] [Finite K] [CharP K 2]
     have h1 := pow_index_mem (C.subgroupOf N) (⟨h, hN⟩ : N)
     rw [mem_subgroupOf] at h1
     simpa using h1
-  have hhC : h ∈ C := Subgroup.mem_of_forall_prime_exists_pow_mem fun ℓ hℓ => by
+  have hhC : h ∈ C := TauCeti.mem_of_forall_prime_exists_pow_mem fun ℓ hℓ => by
     by_cases hℓ3 : ℓ = 3
     · subst hℓ3
       exact ⟨_, hidx, hm⟩

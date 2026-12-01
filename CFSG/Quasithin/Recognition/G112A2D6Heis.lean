@@ -37,7 +37,7 @@ theorem map_commW {z p : V ≃ₗ[ZMod 2] V} (h : p * z = z * p) :
     rintro _ ⟨_, ⟨x, rfl⟩, rfl⟩
     refine ⟨p x, ?_⟩
     have := congrArg (fun f : V ≃ₗ[ZMod 2] V => f x) h
-    simp only [LinearEquiv.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     simp [this]
   exact Submodule.eq_of_le_of_finrank_eq hle (LinearEquiv.finrank_map_eq p _)
 
@@ -57,7 +57,7 @@ theorem fix_eq_zero {P : Type} [Group P] [Finite P] (hP : Nat.card P = 27)
     rw [hz, ← map_mul, ← map_mul, (Subgroup.mem_center_iff.mp hc p)]
   have hz3' : ∀ x, z (z (z x)) = x := fun x => by
     have := congrArg (fun f : V ≃ₗ[ZMod 2] V => f x) hz3
-    simpa [pow_succ, LinearEquiv.mul_apply] using this
+    simpa [pow_succ, mul_apply_eq_comp] using this
   intro v hv
   by_contra hv0
   have hdim : finrank (ZMod 2) (commW z) ≤ 5 := by
@@ -93,7 +93,7 @@ theorem fix_eq_zero {P : Type} [Group P] [Finite P] (hP : Nat.card P = 27)
       rcases hcen d hdc with h | h | h
       · exact absurd h hd1'
       · rwa [h] at hdw
-      · rw [h, map_pow, pow_two, LinearEquiv.mul_apply] at hdw
+      · rw [h, map_pow, pow_two, mul_apply_eq_comp] at hdw
         calc z w = z (z (z w)) := by rw [hdw]
           _ = w := hz3' w
     apply hc1
@@ -160,7 +160,7 @@ theorem g112ConclA2_concl3 (B : LinearMap.BilinForm (ZMod 2) V)
   have hz3 : z ^ 3 = 1 := by rw [hz, ← map_pow, hc3, map_one]
   have hz3' : ∀ x, z (z (z x)) = x := fun x => by
     have := congrArg (fun f : V ≃ₗ[ZMod 2] V => f x) hz3
-    simpa [pow_succ, LinearEquiv.mul_apply] using this
+    simpa [pow_succ, mul_apply_eq_comp] using this
   intro t ht hr _ _
   set tΓ : ↥Γ := ⟨t, hH.X_le ht⟩
   have hdP : tΓ * (c : ↥Γ) * tΓ⁻¹ ∈ P := hPn.conj_mem _ c.2 tΓ
@@ -199,7 +199,7 @@ theorem g112ConclA2_concl3 (B : LinearMap.BilinForm (ZMod 2) V)
     rintro w ⟨x, rfl⟩
     refine ⟨z x, ?_⟩
     have := congrArg (fun f : V ≃ₗ[ZMod 2] V => f x) htz
-    simp only [LinearEquiv.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     simp [this]
   ·
     exfalso
@@ -211,7 +211,7 @@ theorem g112ConclA2_concl3 (B : LinearMap.BilinForm (ZMod 2) V)
         calc t * z = (t * z * t⁻¹) * t := by group
           _ = z ^ 2 * t := by rw [← this]
       have := congrArg (fun f : V ≃ₗ[ZMod 2] V => f x) h2
-      simpa [pow_two, LinearEquiv.mul_apply] using this
+      simpa [pow_two, mul_apply_eq_comp] using this
     set K := LinearMap.ker (t.toLinearMap - LinearMap.id) with hK
     have hmemK : ∀ x, x ∈ K ↔ t x = x := fun x => by
       simp [hK, sub_eq_zero]

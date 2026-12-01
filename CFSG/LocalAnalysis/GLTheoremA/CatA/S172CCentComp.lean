@@ -190,7 +190,7 @@ theorem commute_of_apply_eq {U : Submodule F V}
     rw [(isCompl_polarPerp hU).sup_eq_top]
     exact Submodule.mem_top
   obtain ⟨u, hu, w, hw, rfl⟩ := Submodule.mem_sup.1 hx
-  simp only [LinearEquiv.mul_apply, map_add, hgU u hu, heP w hw, hgU _ (heU u hu),
+  simp only [mul_apply_eq_comp, map_add, hgU u hu, heP w hw, hgU _ (heU u hu),
     heP _ (hgp w hw)]
 
 omit [Finite F] [CharP F 2] in
@@ -204,7 +204,7 @@ private theorem eq_one_of_commute_orthDerived_aux1 {W : Type} [AddCommGroup W] [
       polar R (g u) u • w = (polar R (g u) w + R w * polar R (g u) u) • u := by
     intro w hw
     have h2 := congrArg (fun z => z u) (hc u w hu hw)
-    simp only [LinearEquiv.mul_apply, eichler_apply_self] at h2
+    simp only [mul_apply_eq_comp, eichler_apply_self] at h2
     have h3 : eichler R u w (g u) = g u := h2.symm
     rw [eichler_apply hu hw] at h3
     linear_combination (norm := module) h3

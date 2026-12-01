@@ -57,7 +57,7 @@ theorem exists_conj_eq_HSL_of_apply_one_zero [Finite k] [CharP k 2]
     exact hA2 hA2'
   set AE := Matrix.SpecialLinearGroup.map (algebraMap k (FiniteField.Extension k 2 2)) A with hAE
   have hcE : (AE : Matrix (Fin 2) (Fin 2) (FiniteField.Extension k 2 2)) 1 0 ≠ 0 := by
-    rw [hAE, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+    rw [hAE, Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
     exact (map_ne_zero_iff _ hι).2 hc
   have htE : Matrix.trace (AE : Matrix (Fin 2) (Fin 2) (FiniteField.Extension k 2 2)) =
       algebraMap k _ (Matrix.trace (A : Matrix (Fin 2) (Fin 2) k)) := by

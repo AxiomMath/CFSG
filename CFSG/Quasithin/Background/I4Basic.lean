@@ -226,10 +226,12 @@ theorem map_centralizer_singleton {H : Type*} [Group H] (f : G ≃* H) (z : G) :
     Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro h
-    simpa using congrArg f h
+    rw [commute_iff_eq]
+    simpa using congrArg f h.eq
   · intro h
-    apply f.injective
-    simpa using h
+    rw [commute_iff_eq] at h
+    show f.symm y * z = z * f.symm y
+    simpa using congrArg f.symm h
 
 omit [Finite G] in
 theorem card_centralizer_map {H : Type*} [Group H] (f : G ≃* H) (z : G) :

@@ -219,6 +219,7 @@ theorem AbelianNormalCardLeTwo.of_conj {C : Type*} [Group C] {H : Subgroup (MulA
         calc ψ * (z * α) * ψ⁻¹ = ψ * z * ψ⁻¹ * (ψ * α * ψ⁻¹) := by group
           _ = ψ * α * ψ⁻¹ * (ψ * z * ψ⁻¹) := hzη
           _ = ψ * (α * z) * ψ⁻¹ := by group
+      rw [commute_iff_eq]
       simpa using this
     · rintro ⟨z, ⟨hz, hzα⟩, rfl⟩
       refine ⟨⟨z, hz, rfl⟩, ?_⟩

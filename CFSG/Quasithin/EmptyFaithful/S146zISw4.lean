@@ -145,7 +145,7 @@ theorem IsDecP.false_of_swap_of_ne (S : Setting146 G T M) {PQ : Subgroup G}
         exact h3
       rw [hZeq] at hr₁
       unfold mIdx at hr₁
-      simp at hr₁
+      simp [Nat.padicValNat_def] at hr₁
     · exact h2
   have hρ : ∀ z (hz : z ∈ F8.Uγ (VZ T M) H (k : G)), rhoH h91 ⟨z, hUkH hz⟩ = 1 ∨
       rhoH h91 ⟨z, hUkH hz⟩ = rhoH h91 ⟨y, hyH⟩ :=

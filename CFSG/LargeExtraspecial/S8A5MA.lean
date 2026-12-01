@@ -133,7 +133,7 @@ theorem exists_pair_not_mem_Nbar (H : Hyp4 S g) (D : Std H C ht ht1 hVQ) (hm2 : 
   · rw [hfix he₂l h]
     exact one_mem _
   · have h12 : e₁ * e₂ = 1 := hfix (l := l₁ * l₂) (fun v => by
-      rw [LinearEquiv.mul_apply, he₁l, he₂l, coe_mul_apply]) h
+      rw [mul_apply_eq_comp, he₁l, he₂l, coe_mul_apply]) h
     rw [eq_inv_of_mul_eq_one_right h12]
     exact inv_mem (mem_zpowers e₁)
 

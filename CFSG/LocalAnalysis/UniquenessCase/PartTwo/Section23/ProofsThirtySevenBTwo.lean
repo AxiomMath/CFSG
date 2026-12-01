@@ -246,7 +246,7 @@ theorem IsInnerCartanOnL.map_conj {A K L T M : Subgroup G} {m : ℕ} {g : G}
     IsInnerCartanOnL (A.map (MulAut.conj g).toMonoidHom) K L T m := by
   have hgLN : g ∈ Subgroup.normalizer (L : Set G) := Subgroup.le_normalizer hgL
   refine ⟨IsInnerCartanOnL.map_conj_le_inf hA hKleM hKn hgM hgT, ?_, ?_, ?_, ?_, ?_⟩
-  · obtain ⟨a₀, ha₀gen⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top A).mp hA.2.1
+  · obtain ⟨a₀, ha₀gen⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq A).mp hA.2.1
     rw [← ha₀gen, MonoidHom.map_zpowers]
     exact Subgroup.isCyclic_zpowers _
   · rw [Subgroup.card_map_of_injective (K := A) (f := (MulAut.conj g).toMonoidHom)
@@ -615,7 +615,7 @@ theorem s23_37_B2_of (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D Ch) (h23 : S
   let X : Ctx23L.B2Data D Ch c :=
     { hV := hV, hLV := hLV, κ := κ, hker := hker, hker_eq := hκker,
       z₀ := z₀, hz₀1 := hz₀1 }
-  obtain ⟨a₀, ha₀gen⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top A₀).mp hA₀.2.1
+  obtain ⟨a₀, ha₀gen⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq A₀).mp hA₀.2.1
   have ha₀ : a₀ ∈ A₀ := by rw [← ha₀gen]; exact Subgroup.mem_zpowers a₀
   obtain ⟨ℓ₀, hℓ₀⟩ := hA₀.2.2.2.2.1 a₀ ha₀
   obtain ⟨l₀, hl₀⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥c.L) ℓ₀

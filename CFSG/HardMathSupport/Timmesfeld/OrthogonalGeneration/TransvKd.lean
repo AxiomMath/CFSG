@@ -167,7 +167,7 @@ theorem mem_orthJ_conj_iff {g r : V ≃ₗ[ZMod 2] V}
     rw [mem_fixSub_zpowers]
     calc r (g w) = (r * g) w := rfl
       _ = (g * r) w := by rw [hc]
-      _ = g w := by rw [LinearEquiv.mul_apply, hw']
+      _ = g w := by rw [mul_apply_eq_comp, hw']
   constructor
   · intro hz
     exact conj_mem_orthJ hg (key hg hc) hz

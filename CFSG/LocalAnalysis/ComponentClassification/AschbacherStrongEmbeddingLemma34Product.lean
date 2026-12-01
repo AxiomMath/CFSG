@@ -129,15 +129,15 @@ theorem centralizer_le_of_mul {a₁ a₂ : G} (ha₁ : a₁ ∈ A₁) (ha₁2 : 
     refine Subgroup.mem_inf.mpr ⟨h.le_one hx.1, ?_⟩
     have hx1 : x * a₁ = a₁ * x := Subgroup.mem_centralizer_singleton_iff.mp hx.2
     have hx2 : x * a₂ = a₂ * x := (commute_of_comm h.comm hx.1 ha₂).eq
-    rw [Subgroup.mem_centralizer_singleton_iff, ← mul_assoc, hx1, mul_assoc, hx2,
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← mul_assoc, hx1, mul_assoc, hx2,
       ← mul_assoc]
   obtain ⟨k, hk, ⟨P, hP⟩, hconj⟩ := h.exists_conj_sylow_inf m.sylow_le hXS
     (h.fixesOnly_of_card m.not_le₁₂ m.not_le₂₁ hXU hX4)
   have hcomm : Commute a₁ a₂ := commute_of_comm h.comm ha₁ ha₂
   have ha₁C : a₁ ∈ Subgroup.centralizer ({a₁ * a₂} : Set G) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, mul_assoc a₁ a₂ a₁, ← hcomm.eq]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, mul_assoc a₁ a₂ a₁, ← hcomm.eq]
   have ha₂C : a₂ ∈ Subgroup.centralizer ({a₁ * a₂} : Set G) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← mul_assoc, ← hcomm.eq]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← mul_assoc, ← hcomm.eq]
   have hb₁ := hconj a₁ (Or.inl ha₁) ha₁C
   have hb₂ := hconj a₂ (Or.inr ha₂) ha₂C
   have hyk : k⁻¹ * (a₁ * a₂) * k = (k⁻¹ * a₁ * k) * (k⁻¹ * a₂ * k) := by group

@@ -127,7 +127,7 @@ theorem false_of_orth_six_ch6_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (hE
     have hrk : rk ↥(Subgroup.zpowers t) = 1 := by
       unfold rk
       rw [Nat.card_zpowers, hot]
-      simp
+      norm_num [padicValNat]
     omega
   have hm : 2 < mParam (autI hV M) := by
     obtain ⟨t₀, ht₀⟩ := exists_prime_orderOf_dvd_card' (G := ↥(autI hV M)) 2

@@ -2865,7 +2865,7 @@ theorem key_disjoint (hZ : zc K = ⊥) {a a' z : 𝔊} (ha : a ∈ P ⊓ K) (ha'
     have hb : y⁻¹ * b₂ * y ∈ (P ⊓ K)ᵍ[u] := by simpa using hb₂
     have h3 := h2c _ hb
     rw [hq₂y] at h3
-    refine mem_centralizer_singleton_iff.2 ?_
+    rw [mem_centralizer_singleton_iff, commute_iff_eq]
     have e : b₂ * q₁ = y * ((y⁻¹ * b₂ * y) * (y⁻¹ * q₁ * y)) * y⁻¹ := by group
     have e' : q₁ * b₂ = y * ((y⁻¹ * q₁ * y) * (y⁻¹ * b₂ * y)) * y⁻¹ := by group
     rw [e, e', h3]
@@ -4712,7 +4712,7 @@ theorem e2f_J_odd (hlay : h.LayerHyp d) : Odd (Nat.card (𝔟[d.J.map L.subtype]
 
 theorem e2f_J_cen_t : 𝔟[d.J.map L.subtype] ≤ centralizer ({tB h d} : Set _) := by
   rintro _ ⟨y, hy, rfl⟩
-  rw [mem_centralizer_singleton_iff]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq]
   obtain ⟨j, hj, hjy⟩ := mem_subgroupOf.1 hy
   have hc : (y : G) * t = t * y := by
     rw [← hjy]
@@ -5282,7 +5282,7 @@ theorem e2f_W_fixed_not_le_Y (hp : ProductHyp h d) :
     have hxN := W₃_le_normalizer_V₁ h d hlay hxW
     have h1 : 𝔭 ⟨x, hxN⟩ ∈ 𝔟[yamadaW₃ d t] ⊓ centralizer ({tB h d} : Set _) := by
       refine mem_inf.2 ⟨NormalizerQuotient.proj_mem_bar hxW, ?_⟩
-      rw [mem_centralizer_singleton_iff]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq]
       unfold tB
       rw [← map_mul, ← map_mul]
       congr 1
@@ -5305,7 +5305,7 @@ theorem e2f_C_le_N (hp : ProductHyp h d) (hK₁ : IsN1Factor d t K₁) :
 
 theorem e2f_C_cen_t : 𝔟[cLV d] ≤ centralizer ({tB h d} : Set _) := by
   rintro _ ⟨y, hy, rfl⟩
-  rw [mem_centralizer_singleton_iff]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq]
   obtain ⟨l, hl, hly⟩ := mem_subgroupOf.1 hy
   have hc : (y : G) * t = t * y := by
     rw [← hly]
@@ -5386,7 +5386,7 @@ theorem D1_eq (hp : ProductHyp h d) :
         exact hyDL
       exact this.2
     refine mem_inf.2 ⟨NormalizerQuotient.proj_mem_bar hyD, ?_⟩
-    rw [mem_centralizer_singleton_iff]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq]
     unfold tB
     rw [← map_mul, ← map_mul]
     congr 1

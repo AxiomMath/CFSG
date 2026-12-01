@@ -22,7 +22,7 @@ variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ : Subgroup G} {t : G}
 
 theorem rk_eq_of_card {W : Type*} [Group W] {n : ℕ} (h : Nat.card W = 2 ^ n) : rk W = n := by
   unfold rk
-  rw [h, padicValNat.prime_pow]
+  rw [h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem map_phi_top_eq_Pt (cx : Ctx15350 T Mc M V₁ V₂ t) (c : Chain15359 cx N₁ N₂ g s y t₁)
     {a : G} (ha : a ∈ VZ T M) (haU : a ∉ UH153 T M V₁ Mc) (hN : a ∈ S153E57.NZ T) :

@@ -24,7 +24,7 @@ theorem map_transvection (ρ : F4 ≃+* F4) {i j : Fin 4} (h : i ≠ j) (c : F4)
   apply Subtype.ext
   ext a b
   simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.transvection_coe,
-    RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.add_apply, Matrix.one_apply,
+    Matrix.map_apply, Matrix.add_apply, Matrix.one_apply,
     Matrix.single_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
   split_ifs <;> simp_all
 

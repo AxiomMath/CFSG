@@ -333,7 +333,7 @@ theorem FrameSystem.commute_five_or (hA : HypA G 5 b L) (hF : FrameSystem 5 b L 
     apply hA.centralizer_conj_le_normalizer g
     rw [Subgroup.mem_centralizer_singleton_iff]
     obtain ⟨B, hB⟩ := hexL 4 _ hgb
-    rw [← hB, ← map_mul, ← map_mul, sw02_commute_block4 B]
+    rw [commute_iff_eq, ← hB, ← map_mul, ← map_mul, sw02_commute_block4 B]
   have hag03 : ∀ A, ψ3 (sw02 * blockSL2 (ZMod 2) 5 2 A * sw02) =
       ψL (sw02 * blockSL2 (ZMod 2) 5 2 A * sw02) := by
     intro A

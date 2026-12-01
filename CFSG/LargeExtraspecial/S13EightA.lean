@@ -133,7 +133,7 @@ theorem mem_span_of_fix_Fbar {σ : S.O} (hσ : σ ∈ S.Lbar g) (hσE : σ ∉ E
       ((k⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) := by
     have e2 : σ * k = k⁻¹ * σ := by rw [← hinv]; group
     have := congrArg (fun y : S.O => (y : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹))) e2
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, hσa] at this
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp, hσa] at this
     exact this
   rw [e1] at hfix
   have hk3 : (k : S.Qt ≃ₗ[ZMod 2] S.Qt) ^ 3 = 1 := by
@@ -192,9 +192,9 @@ theorem exists_Lbar_fix_add (H : Hyp4 S g) {e f : S.M}
     rw [this]
     abel
   · refine ⟨l₃ * l₁, mul_mem hl₃ hl₁, ?_, ?_⟩
-    · rw [Subgroup.coe_mul, LinearEquiv.mul_apply, h1a, map_add, h3a, hfix l₃ hl₃, add_assoc,
+    · rw [Subgroup.coe_mul, mul_apply_eq_comp, h1a, map_add, h3a, hfix l₃ hl₃, add_assoc,
         h2, add_zero]
-    · rw [Subgroup.coe_mul, LinearEquiv.mul_apply, h₁, map_add, hfix l₃ hl₃]
+    · rw [Subgroup.coe_mul, mul_apply_eq_comp, h₁, map_add, hfix l₃ hl₃]
       rw [map_add, h3a] at h₃
       have h3e : (l₃ : S.Qt ≃ₗ[ZMod 2] S.Qt) ve = ve := by
         have := congrArg (fun v => v - (a + vf)) h₃

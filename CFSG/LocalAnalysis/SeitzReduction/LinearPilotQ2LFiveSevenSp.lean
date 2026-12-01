@@ -127,7 +127,7 @@ theorem eq_of_component_unitary {E W : Type} [Field E] [Finite E] [AddCommGroup 
       sigma h hsym hnd hsigma hne hd
     obtain rfl :=
       LocalAnalysis.ComponentInitial.CentralQuotientLift.eq_of_isComponent_of_quasisimple
-        hquasi (Abelianization.commutator_subset_ker _) hL
+        hquasi (Group.Abelianization.commutator_le_ker _) hL
     let E' := QuotientGroup.congr _ _ eSL (Subgroup.map_center_eq eSL)
     obtain ⟨hadm, hmod⟩ :=
       RankOne.FiveList.lieModel_of_equiv_psl_two hp he hfix (by rw [hfix]; exact h2)

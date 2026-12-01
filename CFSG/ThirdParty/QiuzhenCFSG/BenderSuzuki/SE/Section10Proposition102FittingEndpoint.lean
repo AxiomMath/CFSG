@@ -266,6 +266,8 @@ public theorem proposition102_fitting_complement_eq_bot
       (proposition102_nilpotent_internalDirectProduct_pCore_pPrimeCore
         e.r e.r_prime hHnil)
   have htNormH : t ∈ Subgroup.normalizer (H : Set X) := by
+    have : (derivedSubgroup E).Characteristic :=
+      Subgroup.derivedSeries_characteristic E 1
     simpa [H] using
       (proposition102_normalizer_le_normalizer_map_subtype_of_characteristic
         E (derivedSubgroup E)) htnormE

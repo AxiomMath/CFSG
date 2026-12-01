@@ -149,7 +149,7 @@ theorem agree_of_wedge_of_isPGroup {X : Type*} {K : Type} {E : Type*} [Group X] 
     rw [ψ.symm_apply_apply, ψ.symm_apply_apply]
     refine hψ ⟨s * r * s⁻¹, hsR' r r.2⟩ (φsT x) (φsT ⟨_, hrx⟩) ?_
     show φ s (φ (r : X) x) = φ (s * r * s⁻¹) (φ s x)
-    rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, phi_inv_apply_phi]
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, phi_inv_apply_phi]
   have h01 : (0 : Fin 4) ≠ 1 := by decide
   let ru : K → ↥Rb := fun t => Function.surjInv hηs (Matrix.SpecialLinearGroup.transvection h01 t)
   have hru : ∀ t, η (ru t) = Matrix.SpecialLinearGroup.transvection h01 t := fun t =>

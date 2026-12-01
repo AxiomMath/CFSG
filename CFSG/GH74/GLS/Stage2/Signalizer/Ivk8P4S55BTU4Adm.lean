@@ -18,9 +18,9 @@ open CFSG.LocalAnalysis.ComponentInitial.OddUnitaryInvolutionSylow
 
 variable {p f : ℕ} {K : Type} [Field K]
 
-theorem card_statedProj_three_three [Fact (3 : ℕ).Prime] (hK : Nat.card K = (3 ^ 1) ^ 2) :
+theorem card_statedProj_three_three (hK : Nat.card K = (3 ^ 1) ^ 2) :
     Nat.card (StatedProj (StatedSU 3 (3 ^ 1) K)) = 6048 := by
-  rw [CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSU (K := K) (n := 3) Fact.out
+  rw [CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSU (K := K) (n := 3) (by norm_num)
     le_rfl hK (by norm_num)]
   decide
 

@@ -20,7 +20,7 @@ theorem regN_apply (a b : Fin n) : regN n k a b = if b.val = a.val + 1 then 1 el
 
 theorem mul_regN_apply (A : Matrix (Fin n) (Fin n) k) (a b : Fin n) (hb : 0 < b.val) :
     (A * regN n k) a b = A a ⟨b.val - 1, by omega⟩ := by
-  rw [mul_apply, Finset.sum_eq_single ⟨b.val - 1, by omega⟩]
+  rw [Matrix.mul_apply, Finset.sum_eq_single ⟨b.val - 1, by omega⟩]
   · rw [regN_apply, ite_eq_left (by simp only; omega), mul_one]
   · intro c _ hc
     rw [regN_apply, ite_eq_right, mul_zero]
@@ -31,13 +31,13 @@ theorem mul_regN_apply (A : Matrix (Fin n) (Fin n) k) (a b : Fin n) (hb : 0 < b.
 
 theorem mul_regN_apply_zero (A : Matrix (Fin n) (Fin n) k) (a b : Fin n) (hb : b.val = 0) :
     (A * regN n k) a b = 0 := by
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   refine Finset.sum_eq_zero fun c _ => ?_
   rw [regN_apply, ite_eq_right (by omega), mul_zero]
 
 theorem regN_mul_apply (A : Matrix (Fin n) (Fin n) k) (a b : Fin n) (ha : a.val + 1 < n) :
     (regN n k * A) a b = A ⟨a.val + 1, ha⟩ b := by
-  rw [mul_apply, Finset.sum_eq_single ⟨a.val + 1, ha⟩]
+  rw [Matrix.mul_apply, Finset.sum_eq_single ⟨a.val + 1, ha⟩]
   · rw [regN_apply, ite_eq_left rfl, one_mul]
   · intro c _ hc
     rw [regN_apply, ite_eq_right, zero_mul]
@@ -91,7 +91,7 @@ theorem pow_apply_eq_zero_of_strictUpper {X : Matrix (Fin n) (Fin n) k}
     rintro rfl
     omega
   | succ m ih =>
-    rw [pow_succ, mul_apply]
+    rw [pow_succ, Matrix.mul_apply]
     refine Finset.sum_eq_zero fun c _ => ?_
     by_cases hc : c.val < a.val + m
     · rw [ih hc, zero_mul]
@@ -183,7 +183,7 @@ theorem pow_char_mem_scalars_of_commute {p : ℕ} [Fact p.Prime] [CharP k p] [Ne
       Units.val_one]
   · rw [hpow, Units.val_mk0]
     ext a b
-    rw [Matrix.smul_apply, scalar_apply, diagonal_apply, one_apply, smul_eq_mul]
+    rw [Matrix.smul_apply, scalar_apply, diagonal_apply, Matrix.one_apply, smul_eq_mul]
     split_ifs <;> simp
 
 theorem pow_eq_one_of_commute_proj_regU {p : ℕ} [Fact p.Prime] [CharP k p] [NeZero n]
@@ -246,7 +246,7 @@ theorem smul_regN_strictUpper (c : k) :
 theorem map_one_add_smul_regN (σ : k ≃+* k) (c : k) :
     (1 + c • regN n k : Matrix (Fin n) (Fin n) k).map σ = 1 + σ c • regN n k := by
   ext a b
-  simp only [Matrix.map_apply, Matrix.add_apply, Matrix.smul_apply, one_apply, regN_apply,
+  simp only [Matrix.map_apply, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply, regN_apply,
     smul_eq_mul]
   split_ifs <;> simp
 
@@ -265,7 +265,7 @@ theorem pointwise_mem_conj_centralizer {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) 
   have hcomm_mem : ∀ u : SpecialLinearGroup (Fin n) k, u * regU n k = regU n k * u →
       proj n k u ∈ Subgroup.centralizer {proj n k (regU n k)} := by
     intro u hu
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hu]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hu]
   set uc : k → SpecialLinearGroup (Fin n) k := fun c => oneAdd (c • regN n k)
     (smul_regN_strictUpper c) with huc
   have huc_comm : ∀ c, uc c * regU n k = regU n k * uc c := by
@@ -449,13 +449,13 @@ theorem linear_regular_unipotent_centralizer_normal_prime_complements_trivial {p
   have hWL : W ≤ L := by
     rintro _ ⟨x, hx, rfl⟩
     refine Subgroup.mem_inf.2 ⟨hB ⟨x, rfl⟩, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ha, ← map_mul, ← map_mul,
-      (Subgroup.mem_centralizer_singleton_iff.1 hx)]
+    rw [Subgroup.mem_centralizer_singleton_iff, ha, commute_iff_eq, ← map_mul, ← map_mul,
+      (commute_iff_eq x u).1 (Subgroup.mem_centralizer_singleton_iff.1 hx)]
   have hWnorm : ∀ y ∈ L, ∀ w ∈ W, y * w * y⁻¹ ∈ W := by
     rintro y hy _ ⟨x, hx, rfl⟩
     have hx' : x * u = u * x := Subgroup.mem_centralizer_singleton_iff.1 hx
     refine ⟨y x, Subgroup.mem_centralizer_singleton_iff.2 ?_, by rw [conj_apply_mulAut]⟩
-    rw [← hfixu y hy, ← map_mul, hx', map_mul]
+    rw [commute_iff_eq, ← hfixu y hy, ← map_mul, ← map_mul, hx']
   have hSnorm : ∀ y ∈ L, ∀ s ∈ S, y * s * y⁻¹ ∈ S := by
     intro y hy s hs
     have := hSn.conj_mem ⟨s, hSC hs⟩ (Subgroup.mem_subgroupOf.2 hs) ⟨y, hy⟩

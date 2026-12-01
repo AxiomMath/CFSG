@@ -122,7 +122,7 @@ theorem kfO8_rho1_mul {g h : 𝕍 ≃ₗ[𝔽₂] 𝕍} (_hg : g ∈ kfO8Gam) (h
         g (hypVec 𝔽₂ (Fin 2 → 𝔽₂) (Sum.inl l)) := by
     conv_lhs => rw [h2]
     simp [map_sum, map_smul]
-  simp only [kfO8_rho1, Matrix.of_apply, Matrix.mul_apply, LinearEquiv.mul_apply]
+  simp only [kfO8_rho1, Matrix.of_apply, Matrix.mul_apply, mul_apply_eq_comp]
   rw [key]
   simp only [Prod.fst_sum, Prod.smul_fst, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
   exact Finset.sum_congr rfl fun l _ => mul_comm _ _
@@ -157,7 +157,7 @@ theorem kfO8_rho2_mul {g h : 𝕍 ≃ₗ[𝔽₂] 𝕍} (hg : g ∈ kfO8Gam) (hh
   ext k l
   set v := h (0, Pi.single l 1) with hv
   have hvp : ∀ i, v.1 (Sum.inr i) = 0 := kfO8_Gam_perp hh (fun i => by simp)
-  simp only [kfO8_rho2, Matrix.of_apply, Matrix.mul_apply, LinearEquiv.mul_apply]
+  simp only [kfO8_rho2, Matrix.of_apply, Matrix.mul_apply, mul_apply_eq_comp]
   rw [← hv, kfO8_Gam_snd_apply hg hvp]
   simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
   exact Finset.sum_congr rfl fun m _ => mul_comm _ _
@@ -222,7 +222,7 @@ theorem kfO8_eq_one_of_rho_eq_one {e : 𝕍 ≃ₗ[𝔽₂] 𝕍} (he : e ∈ kf
     have h_eu : e u = u := hF u huF
     have h3v : e (e (e v)) = v := by
       have := congrArg (fun g : 𝕍 ≃ₗ[𝔽₂] 𝕍 => g v) h3
-      simpa [pow_succ, LinearEquiv.mul_apply] using this
+      simpa [pow_succ, mul_apply_eq_comp] using this
     have hw2 : w + w = 0 := kfO8_gf2_add_self w
     have hu2 : u + u = 0 := kfO8_gf2_add_self u
     have e1 : e (e v) = (v + w) + (w + u) := by rw [h_ev, map_add, h_ev, h_ew]

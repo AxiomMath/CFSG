@@ -238,7 +238,7 @@ theorem exists_ext_four_dvd {K : Type} [Field K] [Finite K] (hK : Odd (Nat.card 
   · have hsq : ∀ b : K, b ^ 2 ≠ -1 := fun b hb =>
       (FiniteField.isSquare_neg_one_iff.mp ⟨b, by rw [← hb, pow_two]⟩) h
     have hirr : Irreducible (X ^ 2 - C (-1 : K)) :=
-      X_pow_sub_C_irreducible_of_prime Nat.prime_two hsq
+      irreducible_X_pow_sub_C_of_prime Nat.prime_two hsq
     have : Fact (Irreducible (X ^ 2 - C (-1 : K))) := ⟨hirr⟩
     let pb := AdjoinRoot.powerBasis hirr.ne_zero
     have : Module.Finite K (AdjoinRoot (X ^ 2 - C (-1 : K))) := pb.finite

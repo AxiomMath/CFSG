@@ -199,7 +199,7 @@ theorem exists_A (h331 : Stmt3_3_1) (h3228 : Stmt3_2_2_eight) (h1222 : Stmt12_2_
         exact hV1 (Subgroup.eq_bot_of_card_le V h)
     unfold rk
     obtain ⟨n, hn⟩ := hV2.exists_card_eq
-    rw [hn, padicValNat.prime_pow]
+    rw [hn, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     rcases n with _ | n
     · rw [hn] at hVcard
       norm_num at hVcard

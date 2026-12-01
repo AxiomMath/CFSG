@@ -21,7 +21,7 @@ theorem odd_of_eq_sq_add_mul_add_one {q : ℕ} {ε : ℤ} (hε : ε = -1 ∨ ε 
   have hdZ : Odd (d : ℤ) := by
     rw [hd]
     exact hev.add_one
-  exact (Int.odd_coe_nat d).1 hdZ
+  exact (Int.odd_natCast d).1 hdZ
 
 theorem even_G2_cyclotomic_three_six_tori_and_prime_centralizers (K : Type) [Field K] [Finite K]
     [CharP K 2] (ε : ℤ) (hε : ε = -1 ∨ ε = 1) (d : ℕ)

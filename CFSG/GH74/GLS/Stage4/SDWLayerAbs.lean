@@ -25,7 +25,7 @@ theorem nonabelian_normal_contains (S : Subgroup Γ) [S.Normal] (hperf : ⁅S, S
   set T : Subgroup Γ := M ⊓ S with hT
   have hTS : T ≤ S := inf_le_right
   have hTn : ∀ s ∈ S, ∀ t ∈ T, s * t * s⁻¹ ∈ T := fun s hs t ht =>
-    ⟨Subgroup.Normal.conj_mem inferInstance t ht.1 s, S.mul_mem (S.mul_mem hs ht.2) (S.inv_mem hs)⟩
+    ⟨Subgroup.Normal.conj_mem t ht.1 s, S.mul_mem (S.mul_mem hs ht.2) (S.inv_mem hs)⟩
   rcases hq T hTS hTn with hcen | hTeq
   · exfalso
     have hTc : ∀ t ∈ T, ∀ t' ∈ T, t * t' = t' * t := fun t ht t' ht' => hcen t ht t' (hTS ht')
@@ -37,10 +37,10 @@ theorem nonabelian_normal_contains (S : Subgroup Γ) [S.Normal] (hperf : ⁅S, S
         { toFun := fun s => ⟨m * s * m⁻¹ * (s : Γ)⁻¹, by
             refine ⟨?_, ?_⟩
             · have h1 : (s : Γ) * m⁻¹ * (s : Γ)⁻¹ ∈ M :=
-                Subgroup.Normal.conj_mem inferInstance m⁻¹ (M.inv_mem hm) s
+                Subgroup.Normal.conj_mem m⁻¹ (M.inv_mem hm) s
               have := M.mul_mem hm h1
               simpa [mul_assoc] using this
-            · have h1 : m * (s : Γ) * m⁻¹ ∈ S := Subgroup.Normal.conj_mem inferInstance (s : Γ) s.2 m
+            · have h1 : m * (s : Γ) * m⁻¹ ∈ S := Subgroup.Normal.conj_mem (s : Γ) s.2 m
               exact S.mul_mem h1 (S.inv_mem s.2)⟩
           map_one' := by
             apply Subtype.ext
@@ -52,10 +52,10 @@ theorem nonabelian_normal_contains (S : Subgroup Γ) [S.Normal] (hperf : ⁅S, S
             have hct : m * (s' : Γ) * m⁻¹ * (s' : Γ)⁻¹ ∈ T := by
               refine ⟨?_, ?_⟩
               · have h1 : (s' : Γ) * m⁻¹ * (s' : Γ)⁻¹ ∈ M :=
-                  Subgroup.Normal.conj_mem inferInstance m⁻¹ (M.inv_mem hm) s'
+                  Subgroup.Normal.conj_mem m⁻¹ (M.inv_mem hm) s'
                 have := M.mul_mem hm h1
                 simpa [mul_assoc] using this
-              · have h1 : m * (s' : Γ) * m⁻¹ ∈ S := Subgroup.Normal.conj_mem inferInstance (s' : Γ) s'.2 m
+              · have h1 : m * (s' : Γ) * m⁻¹ ∈ S := Subgroup.Normal.conj_mem (s' : Γ) s'.2 m
                 exact S.mul_mem h1 (S.inv_mem s'.2)
             have hcs := hcen _ hct (s : Γ) s.2
             show m * ((s : Γ) * (s' : Γ)) * m⁻¹ * ((s : Γ) * (s' : Γ))⁻¹ =
@@ -70,7 +70,7 @@ theorem nonabelian_normal_contains (S : Subgroup Γ) [S.Normal] (hperf : ⁅S, S
         exact this.commutator_eq_top
       intro s hs
       have hker : (⟨s, hs⟩ : ↥S) ∈ c.ker := by
-        have := Abelianization.commutator_subset_ker c
+        have := Group.Abelianization.commutator_le_ker c
         rw [hperf'] at this
         exact this (Subgroup.mem_top _)
       have h1 : m * s * m⁻¹ * s⁻¹ = 1 := congrArg Subtype.val hker
@@ -99,9 +99,9 @@ theorem card_eq_of_perfect_normal [Finite Γ] (S N : Subgroup Γ) [S.Normal] [N.
   have hc : ∀ x ∈ S, ∀ y ∈ N, x * y = y * x := by
     intro x hx y hy
     have h1 : x * y * x⁻¹ * y⁻¹ ∈ N :=
-      N.mul_mem (Subgroup.Normal.conj_mem inferInstance y hy x) (N.inv_mem hy)
+      N.mul_mem (Subgroup.Normal.conj_mem y hy x) (N.inv_mem hy)
     have h2 : x * y * x⁻¹ * y⁻¹ ∈ S := by
-      have := S.mul_mem hx (Subgroup.Normal.conj_mem inferInstance x⁻¹ (S.inv_mem hx) y)
+      have := S.mul_mem hx (Subgroup.Normal.conj_mem x⁻¹ (S.inv_mem hx) y)
       simpa [mul_assoc] using this
     have h3 : x * y * x⁻¹ * y⁻¹ ∈ N ⊓ S := ⟨h1, h2⟩
     rw [hNS, Subgroup.mem_bot] at h3

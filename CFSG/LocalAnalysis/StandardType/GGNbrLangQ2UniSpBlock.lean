@@ -198,8 +198,10 @@ theorem q2UniSp_block {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
   have hcent : Subgroup.centralizer ({s} : Set ↥(StatedSp n K)) =
       (Subgroup.centralizer {(s : GL (Fin n ⊕ Fin n) K)}).comap (StatedSp n K).subtype := by
     ext g
-    simp only [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, Subgroup.coe_subtype,
-      Subtype.ext_iff, Subgroup.coe_mul]
+    rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff,
+      Subgroup.mem_centralizer_singleton_iff]
+    exact ⟨fun h => h.map (f := (StatedSp n K).subtype), fun h =>
+      h.of_map (f := (StatedSp n K).subtype) (Subgroup.subtype_injective _)⟩
   rw [hcent] at hC ⊢
   rw [← hsup] at hC
   obtain ⟨ε, hε, hCε⟩ := exists_isComponentOf_block P _ hc hC

@@ -135,13 +135,13 @@ theorem bZ_nondegenerate : bZ.Nondegenerate :=
       (mem_nonZeroDivisors_of_ne_zero gramMat_det_ne_zero))
 
 theorem natCard_isometryGroup_bZ :
-    Nat.card (TauCeti.BilinForm.isometryGroup bZ) = 1451520 := by
+    Nat.card (LinearMap.BilinForm.isometryGroup bZ) = 1451520 := by
   rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_isometryGroup 3 bZ bZ_isAlt
     bZ_nondegenerate finrank_Zsp, Nat.card_zmod]
   decide
 
 instance finite_isometryGroup_bZ :
-    Finite (TauCeti.BilinForm.isometryGroup bZ) :=
+    Finite (LinearMap.BilinForm.isometryGroup bZ) :=
   Nat.finite_of_card_ne_zero (by rw [natCard_isometryGroup_bZ]; norm_num)
 
 def resLin
@@ -159,11 +159,11 @@ def resGL :
     (LinearMap.ext fun x => Subtype.ext (wAct_apply_inv (g : Kstab v0) x))
   map_one' := LinearEquiv.ext fun x => Subtype.ext (by
     change wAct v0 (1 : Kstab v0)⁻¹ x = x
-    rw [inv_one, wAct_one, Module.End.one_apply])
+    rw [inv_one, wAct_one, one_apply_eq_self])
   map_mul' g g' := LinearEquiv.ext fun x => Subtype.ext (by
     change wAct v0 ((g : Kstab v0) * g')⁻¹ x =
       wAct v0 (g : Kstab v0)⁻¹ (wAct v0 (g' : Kstab v0)⁻¹ x)
-    rw [mul_inv_rev, wAct_mul, Module.End.mul_apply])
+    rw [mul_inv_rev, wAct_mul, mul_apply_eq_comp])
 
 theorem coe_resGL_apply
     (g : wSetStab Zsp) (x : Zsp) :
@@ -182,7 +182,7 @@ theorem natCard_ker_mul_range {G N : Type*} [Group G] [Group N] (f : G →* N) :
 
 theorem nonempty_isometryGroup_bZ_equiv :
     Nonempty
-    (TauCeti.BilinForm.isometryGroup bZ ≃* CFSG.Assembly.LowTwoRank.StatedSp 3 (ZMod 2)) := by
+    (LinearMap.BilinForm.isometryGroup bZ ≃* CFSG.Assembly.LowTwoRank.StatedSp 3 (ZMod 2)) := by
   obtain ⟨m, b, hm, hb⟩ :=
     CFSG.ComponentClassification.CatalogueBAlternatingIsometry.exists_symplectic_basis bZ bZ_isAlt
       bZ_nondegenerate

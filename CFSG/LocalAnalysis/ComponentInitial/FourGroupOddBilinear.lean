@@ -317,7 +317,7 @@ theorem bilinear_isometry_projective_four_group {K : Type*} [Field K]
       intro i j h
       rcases i with i | i <;> rcases j with j | j <;>
         simp only [J, fromBlocks_apply₁₁, fromBlocks_apply₁₂, fromBlocks_apply₂₁,
-          fromBlocks_apply₂₂, Matrix.zero_apply, Matrix.neg_apply, one_apply, ne_eq] at h <;>
+          fromBlocks_apply₂₂, Matrix.zero_apply, Matrix.neg_apply] at h <;>
         first
         | (by_cases hij : i = j
            · subst hij; simp [S]

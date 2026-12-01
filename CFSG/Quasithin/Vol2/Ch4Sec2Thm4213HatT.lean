@@ -245,9 +245,12 @@ theorem not_le_pCoreOf_of_hatCore {X : Type} [Group X] [Finite X] {M : Subgroup 
     refine Subgroup.mem_inf.mpr ⟨hιM a, ?_⟩
     have hxz := Subgroup.mem_centralizer_singleton_iff.mp
       (Subgroup.mem_inf.mp (pCoreOf_le 2 _ (Subgroup.mem_subgroupOf.mp ha))).2
-    rw [Subgroup.mem_centralizer_singleton_iff, hz', ← hιmul, ← hιmul]
-    congr 1
-    exact Subtype.ext hxz
+    rw [Subgroup.mem_centralizer_singleton_iff, hz']
+    have hxz' : a * ⟨z, hzK⟩ = ⟨z, hzK⟩ * a := Subtype.ext (Commute.eq hxz)
+    have h2 : ι a * ι ⟨z, hzK⟩ = ι ⟨z, hzK⟩ * ι a := by
+      rw [← hιmul, ← hιmul]
+      exact congrArg ι hxz'
+    exact (commute_iff_eq _ _).mpr h2
   have hCN : M ⊓ Subgroup.centralizer ({z'} : Set X) ≤ Subgroup.normalizer (im N : Set X) := by
     intro c hc
     obtain ⟨hcM, hcz⟩ := Subgroup.mem_inf.mp hc
@@ -256,7 +259,8 @@ theorem not_le_pCoreOf_of_hatCore {X : Type} [Group X] [Finite X] {M : Subgroup 
     have hkz : (k : G) ∈ K ⊓ Subgroup.centralizer ({z} : Set G) := by
       refine Subgroup.mem_inf.mpr ⟨k.2, ?_⟩
       rw [Subgroup.mem_centralizer_singleton_iff]
-      have h1 := Subgroup.mem_centralizer_singleton_iff.mp hcz
+      have h1 : Commute c z' := Subgroup.mem_centralizer_singleton_iff.mp hcz
+      rw [commute_iff_eq] at h1
       rw [← hkc, hz', ← hιmul, ← hιmul] at h1
       exact congrArg Subtype.val (hι h1)
     refine A4.mem_normalizer_of_conj_mem fun x hx => ?_

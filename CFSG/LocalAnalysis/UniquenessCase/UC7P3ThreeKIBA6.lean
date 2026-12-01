@@ -68,7 +68,7 @@ theorem exists_fixed_of_four {L J : Type} [Group L] [Finite L] [Group J] [Finite
   have hr₂ : ∀ v, ρ (.ofAdd (0, 1)) (τ y₁ v) = τ y₁ (ρ (.ofAdd (1, 0)) (ρ (.ofAdd (0, 1)) v)) :=
     fun v => (apply_of_conj τ (conj_lift hf hf' hy₁N (by rw [hφy₁]; exact hy₂)) v).trans (by
       rw [show (Multiplicative.ofAdd ((1, 1) : ZMod 2 × ZMod 2)) = .ofAdd (1, 0) * .ofAdd (0, 1)
-        from rfl, map_mul, map_mul, mul_apply]; rfl)
+        from rfl, map_mul, map_mul, mul_apply_eq_comp]; rfl)
   have hsq : ∀ a, ρ a ^ 2 = 1 := fun a => by rw [← map_pow, sq_four, map_one]
   have hP₁1 : ρ (.ofAdd (1, 0)) ≠ 1 := fun h => ne_one_four (hf (((hf' _).symm.trans
     (hτ _ h)).trans (map_one f).symm))
@@ -99,7 +99,7 @@ theorem exists_fixed_of_four {L J : Type} [Group L] [Finite L] [Group J] [Finite
       simp only [Fin.sum_univ_three, one_smul]; exact h) 0
   have hYw : τ y₁ (v + τ y₁ v + τ y₁ (τ y₁ v)) = v + τ y₁ v + τ y₁ (τ y₁ v) := by
     have h3 : τ y₁ (τ y₁ (τ y₁ v)) = v := by
-      rw [← mul_apply, ← mul_apply, ← map_mul, ← map_mul, ← pow_three', hy₁3, map_one, one_apply]
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, ← pow_three', hy₁3, map_one, one_apply_eq_self]
     rw [map_add, map_add, h3]
     abel
   obtain ⟨h, -, hconj⟩ := CFSG.RankThree.PartTwo.Sec13.Res7Proof.exists_conj_of_three φ
@@ -182,7 +182,7 @@ theorem coverActsTriviallyOnSmall_alt6 :
     fun w => (apply_of_conj τ (conj_lift he9 hf' hN (a := .ofAdd (0, 2)) (b := .ofAdd (1, 0))
       (by rw [ht₁]; exact hconj₂)) w).trans (by
         rw [show (Multiplicative.ofAdd ((0, 2) : ZMod 3 × ZMod 3)) = .ofAdd (0, 1) * .ofAdd (0, 1)
-          from rfl, map_mul, map_mul, mul_apply]; rfl)
+          from rfl, map_mul, map_mul, mul_apply_eq_comp]; rfl)
   have hΓT : ∀ w, ρ (.ofAdd (0, 1)) (τ t₁ w) = τ t₁ (ρ (.ofAdd (1, 0)) w) :=
     apply_of_conj τ (conj_lift he9 hf' hN (a := .ofAdd (1, 0)) (b := .ofAdd (0, 1))
       (by rw [ht₁]; exact hconj₁))
@@ -223,7 +223,7 @@ theorem coverActsTriviallyOnSmall_alt6 :
   subst hg1
   have hB : ∀ w, ρ (.ofAdd (1, 1)) w = ρ (.ofAdd (1, 0)) (ρ (.ofAdd (0, 1)) w) := fun w => by
     rw [show (Multiplicative.ofAdd ((1, 1) : ZMod 3 × ZMod 3)) = .ofAdd (1, 0) * .ofAdd (0, 1)
-      from rfl, map_mul, mul_apply]
+      from rfl, map_mul, mul_apply_eq_comp]
   have e0 : ρ (.ofAdd (1, 1)) v = u • v := by rw [hB, hΓv, one_smul, hAv]
   have e1 : ρ (.ofAdd (1, 1)) (τ t₁ v) = u • τ t₁ v := by
     rw [hB, h1Γ, map_smul, h1A, mul_one, one_smul]

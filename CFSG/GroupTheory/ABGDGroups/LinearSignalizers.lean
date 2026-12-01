@@ -227,11 +227,11 @@ theorem pgl2_le_centralizer_of_inf_ne_bot (hF : IsOddPrimePower (Nat.card F))
       CFSG.GorensteinWalter.psl2_reflected_torus_card hF hv'I
     have hRC : R.map toPGL ≤ Subgroup.centralizer ({toPGL v'} : Set (PGL2 F)) := by
       rintro _ ⟨r, hr, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff]
       have hr' : r ∈ Subgroup.centralizer ({v'} : Set (PSL2 F)) := by
         rw [hC]
         exact Subgroup.mem_sup_left hr
-      rw [Subgroup.mem_centralizer_singleton_iff.mp hr']
+      exact (Subgroup.mem_centralizer_singleton_iff.mp hr').map toPGL
     obtain ⟨a, ⟨haY, haC⟩, ha1⟩ := (Subgroup.bot_or_exists_ne_one _).resolve_left hYv
     obtain ⟨a', rfl⟩ := hYJ haY
     have ha'C : a' ∈ Subgroup.centralizer ({v'} : Set (PSL2 F)) := by

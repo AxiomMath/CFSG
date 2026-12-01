@@ -87,7 +87,7 @@ theorem normal2_le_klein4 {N : Subgroup (Perm (Fin 4))} [N.Normal] (hN : IsPGrou
   by_contra hxk
   obtain ⟨g, hg⟩ := exists_not_pow_eight x hxk
   apply hg
-  have hy : x * (g * x * g⁻¹) ∈ N := N.mul_mem hx (Subgroup.Normal.conj_mem ‹_› x hx g)
+  have hy : x * (g * x * g⁻¹) ∈ N := N.mul_mem hx (Subgroup.Normal.conj_mem x hx g)
   obtain ⟨k, hk⟩ := hN ⟨_, hy⟩
   exact pow_eight_of_two_pow (k := k) (by simpa using congrArg Subtype.val hk)
 
@@ -102,7 +102,7 @@ theorem klein4_le_of_normal2 {N : Subgroup (Perm (Fin 4))} [N.Normal] (hN : IsPG
   · have hx1' : (x : Perm (Fin 4)) ≠ 1 := fun h => hx1 (Subtype.ext h)
     obtain ⟨g, hg⟩ := exists_conj_klein4 x v hxk hv hx1' hv1
     rw [← hg]
-    exact Subgroup.Normal.conj_mem ‹_› x.1 hx g
+    exact Subgroup.Normal.conj_mem x.1 hx g
 
 theorem klein4_comm : ∀ w ∈ klein4, ∀ w' ∈ klein4, w * w' = w' * w := by
   decide +kernel

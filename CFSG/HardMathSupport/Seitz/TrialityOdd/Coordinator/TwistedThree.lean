@@ -206,7 +206,7 @@ theorem closure_cenGen_twistedGroup_three [Finite K] (σ : K ≃+* K)
   have hLfix : Matrix.SpecialLinearGroup.map σ.toRingHom L = L := by
     refine Subtype.ext ?_
     ext i j
-    simp only [L, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+    simp only [L, Matrix.SpecialLinearGroup.map_apply_coe, 
       Matrix.map_apply]
     exact (M.1 i j).2
   have hnhJ : nh ∈ FixedSub σ :=

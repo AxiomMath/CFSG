@@ -176,7 +176,7 @@ theorem Sec108Data.phiMat_mul (hV : ∀ e ∈ AM.Vsp hc t, AM.φ m e = e)
   have h2 := hV _ hx
   rw [map_sub, sub_eq_iff_eq_add'] at h2
   rw [Matrix.add_apply, D.phiMat_apply, D.phiMat_apply, D.phiMat_apply, ← map_add, map_mul,
-    LinearEquiv.mul_apply, h2]
+    mul_apply_eq_comp, h2]
   congr 1
   abel
 
@@ -189,7 +189,7 @@ private theorem coord_phi {r : ↥(H0 M Z)} {A : Matrix (Fin 3) (Fin 3) AM.K}
 
 omit [Finite G] in
 private theorem phi_phi_inv (r : ↥(H0 M Z)) (x : AM.M₀.E) : AM.φ r (AM.φ r⁻¹ x) = x := by
-  rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
   rfl
 
 private theorem inv_comm_t {r : ↥(H0 M Z)}
@@ -237,7 +237,7 @@ private theorem conj_sub_eq {r : ↥(H0 M Z)}
   have hy : D.nu AM (D.eV AM j) = AM.φ r (∑ k, A j k • D.nu AM (D.eV AM k) +
       D.nu AM (AM.φ r⁻¹ (D.eV AM j) - ∑ k, A j k • D.eV AM k)) := by
     rw [← hnu, phi_phi_inv AM]
-  rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hnu, map_add, hfix]
+  rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hnu, map_add, hfix]
   conv_lhs => arg 2; rw [hy]
   rw [← map_sub, ← hsum]
   congr 1
@@ -333,14 +333,14 @@ theorem Sec108Data.matV_eq_of_forall (D : Sec108Data hc t Y)
 theorem Sec108Data.matV_one (D : Sec108Data hc t Y) (AM : Smith81.Smith23E1.ActionModel M Q Z) :
     D.matV AM 1 = 1 := by
   refine D.matV_eq_of_forall AM fun j => ?_
-  rw [map_one, LinearEquiv.coe_one, id_eq]
+  rw [map_one, FunLike.coe_one_eq_id, id_eq]
   simp [Matrix.one_apply]
 
 theorem Sec108Data.matV_mul (D : Sec108Data hc t Y) (AM : Smith81.Smith23E1.ActionModel M Q Z)
     {m m' : ↥(H0 M Z)} (hm' : ∀ e ∈ AM.Vsp hc t, AM.φ m' e ∈ AM.Vsp hc t) :
     D.matV AM (m * m') = D.matV AM m * D.matV AM m' := by
   ext i j
-  rw [D.matV_apply, map_mul, LinearEquiv.mul_apply, D.phi_bV_eq_sum AM hm' j, Matrix.mul_apply]
+  rw [D.matV_apply, map_mul, mul_apply_eq_comp, D.phi_bV_eq_sum AM hm' j, Matrix.mul_apply]
   simp only [map_sum, map_smul, smul_eq_mul, D.matV_apply]
   exact Finset.sum_congr rfl fun l _ => mul_comm _ _
 

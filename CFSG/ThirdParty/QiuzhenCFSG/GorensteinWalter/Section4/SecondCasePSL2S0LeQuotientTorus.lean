@@ -305,7 +305,8 @@ private theorem psl2_reflected_join_of_reflected
       dsimp [Zt]
       rw [MonoidHom.map_zpowers]
       have hxt : (MulAut.conj x) t = t := by
-        have hcomm : x * t = t * x := Subgroup.mem_centralizer_singleton_iff.mp hx
+        have hcomm : x * t = t * x :=
+          (commute_iff_eq x t).mp (Subgroup.mem_centralizer_singleton_iff.mp hx)
         calc
           (MulAut.conj x) t = x * t * x⁻¹ := by simp [MulAut.conj_apply]
           _ = t * x * x⁻¹ := by rw [hcomm]
@@ -313,7 +314,7 @@ private theorem psl2_reflected_join_of_reflected
       exact congrArg Subgroup.zpowers hxt
     · apply sup_le
       · intro x hx
-        rw [Subgroup.mem_centralizer_singleton_iff]
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
         rcases hTcyc with ⟨a, ha⟩
         rcases ha ⟨x, hx⟩ with ⟨n, hn⟩
         rcases ha ⟨t, htT⟩ with ⟨m, hm⟩
@@ -326,7 +327,7 @@ private theorem psl2_reflected_join_of_reflected
             _ = (⟨t, htT⟩ : T) * (⟨x, hx⟩ : T) := by simp [← hm, ← hn]
         simpa using congrArg Subtype.val hab
       · rw [Subgroup.zpowers_le]
-        rw [Subgroup.mem_centralizer_singleton_iff]
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
         have htinv : t⁻¹ = t := by
           have htt : t * t = 1 := by simpa [pow_two] using ht.2
           exact inv_eq_of_mul_eq_one_right htt
@@ -471,7 +472,8 @@ public theorem secondCase_psl2_S0_le_quotient_torus
       · intro hy
         rcases Subgroup.mem_map.mp hy with ⟨x, hx, rfl⟩
         rw [Subgroup.mem_centralizer_singleton_iff]
-        have hcomm : x * tP = tP * x := Subgroup.mem_centralizer_singleton_iff.mp hx
+        have hcomm : x * tP = tP * x :=
+          (commute_iff_eq x tP).mp (Subgroup.mem_centralizer_singleton_iff.mp hx)
         apply e.injective
         calc
           e (e.symm x * tQ) = x * tP := by simp [tP]
@@ -479,8 +481,9 @@ public theorem secondCase_psl2_S0_le_quotient_torus
           _ = e (tQ * e.symm x) := by simp [tP]
       · intro hy
         have hx : e y ∈ Subgroup.centralizer ({tP} : Set (PSL2 K)) := by
-          rw [Subgroup.mem_centralizer_singleton_iff]
-          have hcomm : y * tQ = tQ * y := Subgroup.mem_centralizer_singleton_iff.mp hy
+          rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+          have hcomm : y * tQ = tQ * y :=
+            (commute_iff_eq y tQ).mp (Subgroup.mem_centralizer_singleton_iff.mp hy)
           dsimp [tP]
           rw [← map_mul, ← map_mul]
           exact congrArg e hcomm
@@ -531,7 +534,7 @@ public theorem secondCase_psl2_S0_le_quotient_torus
   -- torus.T is a cyclic subgroup of the centralizer containing `tQ`
   have hT_cent : torus.T ≤ Subgroup.centralizer ({tQ} : Set Q) := by
     intro x hx
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     rcases torus.T_cyclic with ⟨a, ha⟩
     rcases ha ⟨x, hx⟩ with ⟨n, hn⟩
     rcases ha ⟨tQ, torus.T_contains_t⟩ with ⟨m, hm⟩

@@ -587,8 +587,8 @@ theorem false_of_central [IsAlgClosed K] [FiniteDimensional K V] (h2 : (2 : K) �
   have hinv : ∀ μ : K, ∀ g : X, ∀ v ∈ (σ z).eigenspace μ, σ g v ∈ (σ z).eigenspace μ := by
     intro μ g v hv
     rw [Module.End.mem_eigenspace_iff] at hv ⊢
-    rw [← Module.End.mul_apply, ← map_mul, ← Subgroup.mem_center_iff.mp hzc g, map_mul,
-      Module.End.mul_apply, hv, map_smul]
+    rw [← mul_apply_eq_comp, ← map_mul, ← Subgroup.mem_center_iff.mp hzc g, map_mul,
+      mul_apply_eq_comp, hv, map_smul]
   have hnt : ∀ μ : K, (σ z).eigenspace μ ≠ ⊤ := by
     intro μ hμ
     have hzμ : σ z = μ • 1 := by
@@ -602,7 +602,7 @@ theorem false_of_central [IsAlgClosed K] [FiniteDimensional K V] (h2 : (2 : K) �
     have : Nontrivial V := Module.nontrivial_of_finrank_eq_succ (n := 3) hC.finrank_eq
     obtain ⟨v, hv⟩ := exists_ne (0 : V)
     have h3v := pow_apply_of_apply_eq_smul (show σ z v = μ • v by rw [hzμ]; simp) 3
-    rw [← map_pow, hz3, map_one, Module.End.one_apply] at h3v
+    rw [← map_pow, hz3, map_one, one_apply_eq_self] at h3v
     have hμ3 : μ ^ 3 = 1 := by
       have h' : (μ ^ 3 - 1) • v = 0 := by rw [sub_smul, ← h3v, one_smul, sub_self]
       exact sub_eq_zero.mp ((smul_eq_zero.mp h').resolve_right hv)

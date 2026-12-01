@@ -36,8 +36,8 @@ theorem mixSkelHalf_of_factor {c : ℕ} {z : G} {K : Subgroup G} {F : Type} [Fie
   · rw [← map_mul, hN.W_sq, hneg]
   · intro k hk
     obtain ⟨D, rfl⟩ : k ∈ φ.range := hrange ▸ hk
-    rw [Subgroup.mem_map_iff_mem hinj, Subgroup.mem_centralizer_singleton_iff, ← map_mul,
-      ← map_mul, hinj.eq_iff]
+    rw [Subgroup.mem_map_iff_mem hinj, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+      ← map_mul, ← map_mul, hinj.eq_iff]
   · rw [← map_mul, hN.V_sq, hneg]
   · have hWi : W⁻¹ = W * negOne F :=
       inv_eq_of_mul_eq_one_right (by rw [← mul_assoc, hN.W_sq, negOne_mul_self])
@@ -166,7 +166,7 @@ theorem centralizer_sl2D_eq (h2 : (2 : F) ≠ 0) {ι : Fˣ} (hι : (ι : F) * (�
     exact cent_tSub_of_sq_ne (a := ι) (by rw [hW]; exact negOne_ne_one h2) h
   · intro hD
     obtain ⟨b, rfl⟩ := mem_tSub.1 hD
-    rw [sl2D_mul, sl2D_mul, mul_comm]
+    rw [commute_iff_eq, sl2D_mul, sl2D_mul, mul_comm]
 
 theorem mixFactor_split [Finite F] (h2 : (2 : F) ≠ 0) {ι : Fˣ} (hι : (ι : F) * (ι : F) = -1)
     (g : GL (Fin 2) F)

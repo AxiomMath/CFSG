@@ -53,13 +53,13 @@ theorem commutator_liftSubgroup_le (M : LModel L π p f K ν) :
 
 theorem derivedSeries_two_le (M : LModel L π p f K ν)
     (hcomm : ∀ g h : X, ∃ c : GL (Fin 3) K, IsLiftAt ν (g * h * g⁻¹ * h⁻¹) c) :
-    derivedSeries X 2 ≤ L ⊔ centralizer (L : Set X) := by
-  have h1 : derivedSeries X 1 ≤ liftSubgroup M := by
-    rw [derivedSeries_one, commutator_def, Subgroup.commutator_le]
+    Subgroup.derivedSeries X 2 ≤ L ⊔ centralizer (L : Set X) := by
+  have h1 : Subgroup.derivedSeries X 1 ≤ liftSubgroup M := by
+    rw [Subgroup.derivedSeries_one, commutator_def, Subgroup.commutator_le]
     intro g₁ _ g₂ _
     rw [commutatorElement_def]
     exact hcomm g₁ g₂
-  rw [show (2 : ℕ) = 1 + 1 from rfl, derivedSeries_succ]
+  rw [show (2 : ℕ) = 1 + 1 from rfl, Subgroup.derivedSeries_succ]
   exact (Subgroup.commutator_mono h1 h1).trans (commutator_liftSubgroup_le M)
 
 end Lifts
@@ -106,10 +106,10 @@ theorem isSolvable_normalizer_threeFrameIn (M : LModel L π p f K ν) (hν : Fun
     (Subgroup.mem_centralizer_iff.1 c.2 _ (ν _).2)
   let μ : ↥S × ↥C →* X := f₁.noncommCoprod C.subtype hcomm₁
   have : Group.IsSolvable ↥μ.range := Group.isSolvable_of_surjective μ.rangeRestrict_surjective
-  have hD : derivedSeries ↥N 2 ≤ μ.range.comap N.subtype := by
+  have hD : Subgroup.derivedSeries ↥N 2 ≤ μ.range.comap N.subtype := by
     intro d hd
-    have hdX : (d : X) ∈ derivedSeries X 2 :=
-      map_derivedSeries_le_derivedSeries N.subtype 2 ⟨d, hd, rfl⟩
+    have hdX : (d : X) ∈ Subgroup.derivedSeries X 2 :=
+      Subgroup.map_derivedSeries_le_derivedSeries N.subtype 2 ⟨d, hd, rfl⟩
     obtain ⟨l, hl, c, hc, hlc⟩ := mem_sup_of_normal_left.1 (derivedSeries_two_le M hcomm hdX)
     have hcN : c ∈ N := mem_normalizer_threeFrameIn_of_commute
       (Subgroup.mem_centralizer_iff.1 hc)

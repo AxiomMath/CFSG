@@ -131,7 +131,7 @@ theorem supportedBlock_mul_conj (x k : V ≃ₗ[F] V)
             _ = x * (k⁻¹ * g * k) := by group
         intro v
         have := congrArg (fun f : V ≃ₗ[F] V => f v) hs
-        simpa [LinearEquiv.mul_apply] using this
+        simpa [mul_apply_eq_comp] using this
       · intro r hr
         have hkr : k r ∈ othersSpace ((k * x * k⁻¹).toLinearMap) h := by
           rw [othersSpace_mul_conj x k h]
@@ -161,11 +161,11 @@ theorem supportedBlock_mul_conj (x k : V ≃ₗ[F] V)
           _ = (k * x * k⁻¹) * (k * s * k⁻¹) := by group
       intro v
       have := congrArg (fun f : V ≃ₗ[F] V => f v) h1
-      simpa [LinearEquiv.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     · intro r hr
       rw [othersSpace_mul_conj x k h] at hr
       obtain ⟨r₀, hr₀, rfl⟩ := Submodule.mem_map.mp hr
-      calc (k * s * k⁻¹) (k r₀) = k (s r₀) := by simp [LinearEquiv.mul_apply]
+      calc (k * s * k⁻¹) (k r₀) = k (s r₀) := by simp [mul_apply_eq_comp]
         _ = k r₀ := by rw [hsfix r₀ hr₀]
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in

@@ -258,7 +258,7 @@ theorem exists_eigen_matrix (hK : ringChar F ≠ 2) {B : 𝕄₃} (hB : B * B = 
     have hker : LinearMap.ker (toLin' (-B) - 1) = LinearMap.ker (toLin' B + 1) := by
       ext v
       simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.add_apply, toLin'_apply,
-        Module.End.one_apply, neg_mulVec]
+        one_apply_eq_self, neg_mulVec]
       rw [← neg_add', neg_eq_zero]
     obtain ⟨P, d, hd, hP⟩ := key (-B) (by rw [neg_mul_neg, hB]) (by rw [hker]; omega)
     refine ⟨P, fun i => -d i, by simp [hd], ?_⟩

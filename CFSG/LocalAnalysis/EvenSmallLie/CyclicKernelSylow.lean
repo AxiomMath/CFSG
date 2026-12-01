@@ -53,11 +53,10 @@ theorem hypothesisOne_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* 
     constructor
     · rintro ⟨h1, h2⟩
       refine ⟨by simpa [hMdef] using h1, ?_⟩
-      have := congrArg E h2
-      simpa [hxdef] using this
+      simpa [hxdef] using h2.map E
     · rintro ⟨h1, h2⟩
       refine ⟨by simpa [hMdef] using h1, ?_⟩
-      rw [hxdef, ← map_mul, ← map_mul, h2]
+      simpa [hxdef] using h2.map E.symm
   let f := (E.subgroupMap (M ⊓ centralizer ({x} : Set (MulAut X)))).trans
     (MulEquiv.subgroupCongr hK)
   let q := QuotientGroup.congr _ _ f (oddCore_map_mulEquiv f)

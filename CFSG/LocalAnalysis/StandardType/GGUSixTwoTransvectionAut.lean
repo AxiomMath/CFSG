@@ -95,7 +95,7 @@ lemma card_Oinn_le (hK : Nat.card K = 4)
     rw [Subgroup.mem_comap] at hx
     have hxG : MulAut.conj x ∈ G := hO_le_G hx.1
     have hxcomm : MulAut.conj x * ct = ct * MulAut.conj x :=
-      Subgroup.mem_centralizer_singleton_iff.mp hxG.2
+      (Subgroup.mem_centralizer_singleton_iff.mp hxG.2).eq
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hc : MulAut.conj (x * t) = MulAut.conj (t * x) := by
       rw [map_mul, map_mul]
@@ -112,9 +112,9 @@ lemma card_Oinn_le (hK : Nat.card K = 4)
       change MulAut.conj (k : U) ∈ (MulAut.conj : U →* MulAut U).range
       exact ⟨(k : U), rfl⟩
     have hck_cent : MulAut.conj (k : U) ∈ Subgroup.centralizer ({ct} : Set (MulAut U)) := by
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       have hkt : (k : U) * t = t * (k : U) :=
-        Subgroup.mem_centralizer_singleton_iff.mp hkCI
+        (Subgroup.mem_centralizer_singleton_iff.mp hkCI).eq
       rw [← map_mul, ← map_mul, hkt]
     have hckG : MulAut.conj (k : U) ∈ G := ⟨hInn_le_H hck_range, hck_cent⟩
     constructor
@@ -179,7 +179,7 @@ lemma comap_Oinn_le_pCore (hK : Nat.card K = 4)
     rw [Subgroup.mem_comap] at hx
     have hxG : MulAut.conj x ∈ G := hO_le_G hx.1
     have hxcomm : MulAut.conj x * ct = ct * MulAut.conj x :=
-      Subgroup.mem_centralizer_singleton_iff.mp hxG.2
+      (Subgroup.mem_centralizer_singleton_iff.mp hxG.2).eq
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hc : MulAut.conj (x * t) = MulAut.conj (t * x) := by
       rw [map_mul, map_mul]
@@ -196,9 +196,9 @@ lemma comap_Oinn_le_pCore (hK : Nat.card K = 4)
       change MulAut.conj (k : U) ∈ (MulAut.conj : U →* MulAut U).range
       exact ⟨(k : U), rfl⟩
     have hck_cent : MulAut.conj (k : U) ∈ Subgroup.centralizer ({ct} : Set (MulAut U)) := by
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       have hkt : (k : U) * t = t * (k : U) :=
-        Subgroup.mem_centralizer_singleton_iff.mp hkCI
+        (Subgroup.mem_centralizer_singleton_iff.mp hkCI).eq
       rw [← map_mul, ← map_mul, hkt]
     have hckG : MulAut.conj (k : U) ∈ G := ⟨hInn_le_H hck_range, hck_cent⟩
     constructor
@@ -736,7 +736,7 @@ lemma block_eq (hK : Nat.card K = 4)
   have hkG : MulAut.conj (k : U) ∈ G := by
     refine ⟨?_, ?_⟩
     · exact hH ⟨(k : U), rfl⟩
-    · simpa [Subgroup.mem_centralizer_singleton_iff] using hkct
+    · simpa [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] using hkct
   have hInn_norm : Inn.Normal := by
     refine Subgroup.Normal.mk ?_
     intro n hn g
@@ -1078,7 +1078,7 @@ theorem card_pCoreOf_inf_centralizer_le (hK : Nat.card K = 4)
     have hxG : x ∈ G := (CFSG.LieType.BorelTits.pCoreOf_le 2 G) hxO
     have hxcent : x * MulAut.conj t = MulAut.conj t * x := by
       have := hxG.2
-      simpa [ct, Subgroup.mem_centralizer_singleton_iff] using this
+      simpa [ct, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] using this
     have hHpos : ((Inn.subgroupOf H').index) ≠ 0 := by
       have : Finite (MulAut U) := inferInstance
       have : (Inn.subgroupOf H').FiniteIndex := Subgroup.finiteIndex_of_finite

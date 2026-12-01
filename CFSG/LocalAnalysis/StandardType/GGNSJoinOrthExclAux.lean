@@ -50,7 +50,7 @@ theorem nsOrth_weyl_generated {G : Type} [Group G] {p : ℕ} {Bs : Subgroup G}
   obtain ⟨ι, M, hM, f, hf⟩ := hW
   apply le_antisymm
   · have hgen : Subgroup.closure (Set.range M.simple) = ⊤ :=
-      M.toCoxeterSystem.subgroup_closure_range_simple
+      M.toCoxeterSystem.subgroupClosure_range_simple
     let C : Subgroup ↥A :=
       (Subgroup.closure {a : MulAut ↥Bs | a ∈ A ∧ GGIsReflection p a}).comap A.subtype
     have hfac : Subgroup.comap (f : M.Group →* ↥A) C = ⊤ := by
@@ -112,7 +112,7 @@ theorem nsOrth_reflConj_of_base
   constructor
   · apply le_antisymm
     · have hgen : Subgroup.closure (Set.range M.simple) = ⊤ :=
-        M.toCoxeterSystem.subgroup_closure_range_simple
+        M.toCoxeterSystem.subgroupClosure_range_simple
       let C : Subgroup ↥A :=
         (Subgroup.closure {a : MulAut ↥Bs | a ∈ A ∧ GGIsReflection 3 a}).comap A.subtype
       have hfac : Subgroup.comap (f : M.Group →* ↥A) C = ⊤ := by

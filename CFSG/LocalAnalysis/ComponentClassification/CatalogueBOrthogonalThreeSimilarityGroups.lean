@@ -42,6 +42,7 @@ theorem similarityOrthogonalEquiv_apply (Q : QuadraticForm K V)
       psi (g.val (psi.symm x)) := by
   simp only [similarityOrthogonalEquiv, MulEquiv.trans_apply,
     MulEquiv.subgroupCongr_apply, QuadraticMap.IsometryEquiv.coe_orthogonalGroupCongr_apply]
+  rfl
 
 theorem similarityOrthogonalEquiv_symm_apply (Q : QuadraticForm K V)
     (R : QuadraticForm K W) (d : Kˣ) (psi : V ≃ₗ[K] W)
@@ -52,6 +53,7 @@ theorem similarityOrthogonalEquiv_symm_apply (Q : QuadraticForm K V)
   simp only [similarityOrthogonalEquiv, MulEquiv.symm_trans_apply,
     QuadraticMap.IsometryEquiv.coe_orthogonalGroupCongr_symm_apply,
     MulEquiv.subgroupCongr_symm_apply]
+  rfl
 
 variable [Finite K] [FiniteDimensional K V]
 

@@ -78,7 +78,7 @@ theorem exists_natCast_of_pow_char_eq_self {K : Type} [Field K] [Finite K] {ℓ 
     rw [Finset.card_image_of_injective _ hψinj, Finset.card_univ, ZMod.card]
   let P : K[X] := X ^ ℓ - X
   have hPdeg : P.natDegree = ℓ :=
-    FiniteField.X_pow_card_sub_X_natDegree_eq K (Fact.out : ℓ.Prime).one_lt
+    Polynomial.natDegree_X_pow_sub_X (Fact.out : ℓ.Prime).one_lt
   have hP0 : P ≠ 0 := Polynomial.ne_zero_of_natDegree_gt (n := 0) (by
     rw [hPdeg]; exact (Fact.out : ℓ.Prime).pos)
   let S : Finset K := P.roots.toFinset

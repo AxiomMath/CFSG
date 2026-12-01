@@ -74,6 +74,7 @@ private theorem small_card_five_void {Y : Type} [Group Y] [Finite Y] {L P : Subg
   have hA5 : Nat.card ↥(alternatingGroup (Fin 5)) = 60 := by
     rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
     rfl
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have h60N := card_dvd_card_map_centerQuotient (hNP.trans hPL) hCP.odd
     (by rw [hA5]; norm_num) ψ hψ
   rw [hA5] at h60N

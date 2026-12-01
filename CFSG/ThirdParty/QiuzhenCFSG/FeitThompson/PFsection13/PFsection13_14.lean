@@ -128,10 +128,10 @@ public theorem section13_prime_dvd_geom_quotient_mod_eq_one
       simpa [Nat.geomSum_eq hp.two_le q] using hrdvd
     simpa using ((ZMod.natCast_eq_zero_iff (∑ i ∈ Finset.range q, p ^ i) r).mpr
       hsum_dvd)
-  let hpcoprime : p.Coprime r := Polynomial.coprime_of_root_cyclotomic hq.pos hroot
+  let hpcoprime : p.Coprime r := Polynomial.coprime_of_root_cyclotomic hroot
   let zunit : (ZMod r)ˣ := ZMod.unitOfCoprime p hpcoprime
   have horder_dvd_q : orderOf zunit ∣ q := by
-    simpa [hpcoprime, zunit] using Polynomial.orderOf_root_cyclotomic_dvd hq.pos hroot
+    simpa [hpcoprime, zunit] using Polynomial.orderOf_root_cyclotomic_dvd hroot
   have hnot_dvd_sub : ¬ r ∣ p - 1 :=
     section13_prime_not_dvd_p_sub_one_of_dvd_geom_quotient hp hq hpmod_ne hr hrdvd
   have hzunit_ne_one : zunit ≠ 1 := by
@@ -168,7 +168,7 @@ public theorem section13_divisor_geom_quotient_mod_eq_one
     (hxdvd : x ∣ (p ^ q - 1) / (p - 1)) :
     x % q = 1 := by
   induction x using Nat.strong_induction_on with
-  | h x ih =>
+  | ind x ih =>
       by_cases hxone : x = 1
       · subst x
         exact Nat.mod_eq_of_lt hq.one_lt

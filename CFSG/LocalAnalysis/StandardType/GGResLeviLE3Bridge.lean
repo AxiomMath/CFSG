@@ -587,7 +587,7 @@ theorem l05nBL_ggIsWeylMatrix_parMatrix_of_deletedConnected {Λ : Type} [Fintype
     ext i j
     rw [show (CFSG.LieType.RootSystem.coxeterMatrix hFTT).M i j =
         TauCeti.coxeterOrder ((CL.submatrix eT eT) i j * (CL.submatrix eT eT) j i) by
-      simp only [CFSG.LieType.RootSystem.coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply]]
+      simp only [CFSG.LieType.RootSystem.coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply]]
     rw [CoxeterMatrix.reindex_apply, TauCeti.DynkinType.coxeterMatrix_apply]
     rw [hA i j, hA j i]
     simp only [Equiv.symm_symm]
@@ -1382,7 +1382,7 @@ theorem GGResXDatumA_of_exactThree_E6
 
 
 theorem GGResLineJDatum_A3_of_GGResXDatumA
-    {G : Type} [Group G] [Finite G] {Bs J : Subgroup G} [Fact (Nat.Prime 3)]
+    {G : Type} [Group G] [Finite G] {Bs J : Subgroup G}
     (hXD : GGResXDatumA 3 Bs J 3) :
     GGResLineJDatum 3 Bs J .A3 := by
   classical
@@ -1458,14 +1458,14 @@ theorem GGResLineJDatum_A3_of_GGResXDatumA
     exact hclos
 
 theorem e6_exactThree_GGResLineJDatum_A3
-    {G : Type} [Group G] [Finite G] {Bs X J Y : Subgroup G} [Fact (Nat.Prime 3)]
+    {G : Type} [Group G] [Finite G] {Bs X J Y : Subgroup G}
     (hD : GGResLeviDatumExact3 3 Bs X J Y ggSelAny ggTypLE6) :
     GGResLineJDatum 3 Bs J .A3 :=
   GGResLineJDatum_A3_of_GGResXDatumA (GGResXDatumA_of_exactThree_E6 hD)
 
 theorem ggResExactThree_E6_exists_coroot_subgroup
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
-    {L D J : Subgroup G} {y : G} {K : Subgroup G} [Fact (Nat.Prime 3)]
+    {L D J : Subgroup G} {y : G} {K : Subgroup G}
     (hH : GGResHyp 3 B Bs x L D J y K)
     (hD : GGResLeviDatumExact3 3 Bs L J K ggSelAny ggTypLE6 ∨
       GGResLeviDatumExact3 3 Bs K J L ggSelAny ggTypLE6) :
@@ -1479,7 +1479,7 @@ theorem ggResExactThree_E6_exists_coroot_subgroup
 
 theorem ggResExactThree_E6_cube_le_card_gamma_J
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
-    {L D J : Subgroup G} {y : G} {K : Subgroup G} [Fact (Nat.Prime 3)]
+    {L D J : Subgroup G} {y : G} {K : Subgroup G}
     (hH : GGResHyp 3 B Bs x L D J y K)
     (hD : GGResLeviDatumExact3 3 Bs L J K ggSelAny ggTypLE6 ∨
       GGResLeviDatumExact3 3 Bs K J L ggSelAny ggTypLE6) :

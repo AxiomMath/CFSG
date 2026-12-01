@@ -41,7 +41,7 @@ theorem eq_one_of_odd_cent_sz_82 {X : Type} [Group X] {k : ℕ} (hX : IsSz k X) 
     CFSG.RankThree.Suzuki_involution_centralizers_and_inner_odd_centralizers ha hK
   have hC := (hodd (e x) hex1 hexo).1
   have hes : e s ∈ Subgroup.centralizer {e x} := by
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have h1 : x * s = s * x := by
       calc x * s = x * s * x⁻¹ * x := by group
         _ = s * x := by rw [hxs]

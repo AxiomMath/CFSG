@@ -60,6 +60,7 @@ theorem comap_centralizer_piL {u : SL4} (hu : u ^ 3 = 1) :
   ext g
   rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff,
     Subgroup.mem_centralizer_singleton_iff]
+  change piL g * piL u = piL u * piL g ↔ g * u = u * g
   constructor
   · exact mul_comm_of_proj_mul_comm hu
   · intro h

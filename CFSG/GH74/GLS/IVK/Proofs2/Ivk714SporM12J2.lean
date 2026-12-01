@@ -14,7 +14,7 @@ open CFSG CFSG.Blueprint CFSG.GH74.GLS CFSG.GH74.GLS.IVK Subgroup
 theorem card_fixed_conj {G : Type} [Group G] (g : G) :
     Nat.card {x : G // MulAut.conj g x = x} = Nat.card (Subgroup.centralizer ({g} : Set G)) := by
   refine Nat.card_congr (Equiv.subtypeEquivRight fun x => ?_)
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   simp only [MulAut.conj_apply]
   rw [mul_inv_eq_iff_eq_mul, eq_comm]
 

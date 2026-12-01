@@ -162,7 +162,7 @@ theorem UCtx.partner_le_centralizer_mul {Ω : Set (Subgroup G)} {K : Subgroup G}
   have hy2 : y ∈ (blockEmb2 (GaloisField p (2 * f)) p f 3 1).range.map ψ :=
     (hblk 1).symm ▸ hy1
   obtain ⟨_, ⟨A, rfl⟩, rfl⟩ := hy2
-  rw [Subgroup.mem_centralizer_singleton_iff, hxz, ← map_mul, ← map_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hxz, ← map_mul, ← map_mul]
   have hcomm : blockEmb2 (GaloisField p (2 * f)) p f 3 1 A * (a₀ * a₂) =
       a₀ * a₂ * blockEmb2 (GaloisField p (2 * f)) p f 3 1 A := by
     apply suMat_injective

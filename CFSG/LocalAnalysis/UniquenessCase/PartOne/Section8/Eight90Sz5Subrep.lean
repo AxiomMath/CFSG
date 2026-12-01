@@ -40,7 +40,7 @@ theorem sz5e1_irreducible_subrep {F : Type} [Field F] (hF : ringChar F ≠ 2)
     have h1 : (∑ s : R, ρ (r : K) (ρ (s : K) v)) = ∑ s : R, ρ ((r * s : R) : K) v := by
       apply Finset.sum_congr rfl
       intro s _
-      rw [← LinearEquiv.mul_apply, ← map_mul, Subgroup.coe_mul]
+      rw [← mul_apply_eq_comp, ← map_mul, Subgroup.coe_mul]
     rw [h1]
     exact Equiv.sum_comp (Equiv.mulLeft r) (fun s : R => ρ (s : K) v)
   have he_idem : e.comp e = e := by
@@ -65,7 +65,7 @@ theorem sz5e1_irreducible_subrep {F : Type} [Field F] (hF : ringChar F ≠ 2)
     rw [hc, inv_mul_cancel₀ hn0, one_smul]
   have hmul : ∀ (a b : K) (w : A), ρ a (ρ b w) = ρ (a * b) w := by
     intro a b w
-    rw [← LinearEquiv.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul]
   have hconj : ∀ k : K, (ρ k : A →ₗ[F] A).comp (e.comp (ρ (k⁻¹) : A →ₗ[F] A)) = e := by
     intro k
     ext v
@@ -124,7 +124,7 @@ theorem sz5e1_irreducible_subrep {F : Type} [Field F] (hF : ringChar F ≠ 2)
     refine Submodule.span_induction
       (p := fun u _ => ρ (k : K) u ∈ S) ?_ ?_ ?_ ?_ hu
     · rintro x ⟨k', rfl⟩
-      rw [← LinearEquiv.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul]
       exact Submodule.subset_span ⟨k * k', rfl⟩
     · simp
     · intro x y hx hy ihx ihy
@@ -170,7 +170,7 @@ theorem sz5e1_irreducible_subrep {F : Type} [Field F] (hF : ringChar F ≠ 2)
       refine ⟨⟨ρ (k⁻¹ : K) (y : A), hB_inv (k⁻¹) (y : A) y.2⟩, ?_⟩
       apply Subtype.ext
       simp only [hrestrict_coe]
-      rw [← LinearEquiv.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul]
       simp
   let σfun : K → (↥B ≃ₗ[F] ↥B) := fun k =>
     LinearEquiv.ofBijective (restrict k) (hrestrict_bij k)
@@ -187,7 +187,7 @@ theorem sz5e1_irreducible_subrep {F : Type} [Field F] (hF : ringChar F ≠ 2)
       map_mul' := by
         intro k l
         ext b
-        simp only [hσ_coe, LinearEquiv.mul_apply]
+        simp only [hσ_coe, mul_apply_eq_comp]
         rw [map_mul]
         rfl }
   have hσ_coe' : ∀ (k : K) (b : ↥B), ((σ k b : ↥B) : A) = ρ (k : K) (b : A) := hσ_coe

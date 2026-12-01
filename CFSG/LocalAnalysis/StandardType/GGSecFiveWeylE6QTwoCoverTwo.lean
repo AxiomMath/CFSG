@@ -77,8 +77,8 @@ theorem center_eq_bot_of_isPGroup_two (hG : IsCharTwoType G) (hK : Nat.card K = 
       refine ⟨c.symm y, ?_, c.apply_symm_apply y⟩
       refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
       have hy' : y * e = e * y := Subgroup.mem_centralizer_singleton_iff.mp hy
-      have h := congrArg (fun t => n⁻¹ * t * n) hy'
-      simpa [e, c, MulAut.conj_symm_apply, mul_assoc] using h
+      have h := (show Commute y e from hy').conj n⁻¹
+      simpa [c, MulAut.conj_symm_apply, e, mul_assoc, inv_inv] using h
   have hC_map : C.map c.toMonoidHom = C := by
     apply le_antisymm
     · have h := Subgroup.map_centralizer_le_centralizer_image (Bs : Set G) c.toMonoidHom

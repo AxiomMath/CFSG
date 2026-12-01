@@ -237,7 +237,7 @@ theorem cocycle0_mul (s : ↥V →ₗ[K] S.E) (hs : ∀ u, D.β0 (s u) = u) (g h
   apply Subtype.ext
   have e1 : D.act (g * h) v = D.act g (D.act h v) :=
     Subtype.ext (by rw [D.act_coe, D.act_coe, D.act_coe]; rfl)
-  simp only [cocycle0_apply, Module.End.mul_apply, LinearMap.add_apply, Submodule.coe_add, e1,
+  simp only [cocycle0_apply, mul_apply_eq_comp, LinearMap.add_apply, Submodule.coe_add, e1,
     D.act_coe, map_sub]
   have : ((g * h : ↥𝔛) : S.E ≃ₗ[K] S.E) (s v) =
       (g : S.E ≃ₗ[K] S.E) ((h : S.E ≃ₗ[K] S.E) (s v)) := rfl
@@ -289,7 +289,7 @@ theorem exists_split (hKF10 : H1TensorStatement) (hK : 4 ≤ Nat.card K)
   have hinv' : ∀ g : ↥𝔛, ∀ v, (g : S.E ≃ₗ[K] S.E) (s' v) = s' (D.act g v) := by
     intro g v
     have h1 := congrArg Subtype.val (LinearMap.congr_fun (hm₀ g) v)
-    simp only [cocycle0_apply, LinearMap.sub_apply, Module.End.mul_apply, Submodule.coe_sub,
+    simp only [cocycle0_apply, LinearMap.sub_apply, mul_apply_eq_comp, Submodule.coe_sub,
       D.act_coe] at h1
     change (g : S.E ≃ₗ[K] S.E) (s v + (m₀ v : S.E)) = s (D.act g v) + (m₀ (D.act g v) : S.E)
     rw [map_add]
@@ -396,7 +396,7 @@ theorem conj_frame (c : ↥V ≃ₗ[K] (Fin 2 ⊕ Fin 2 → K)) (Sp : D.Split) (
   obtain ⟨e, rfl⟩ := (frame c Sp).surjective T
   rw [conjE_apply, LinearEquiv.symm_apply_apply]
   obtain ⟨⟨v, w⟩, rfl⟩ := Sp.Θ.surjective e
-  rw [Sp.act_Θ, frame_Θ, frame_Θ, h v, h w, LinearEquiv.mul_apply, act2E_apply, act1E_apply,
+  rw [Sp.act_Θ, frame_Θ, frame_Θ, h v, h w, mul_apply_eq_comp, act2E_apply, act1E_apply,
     act_pairT]
 
 omit [Finite K] in
@@ -770,7 +770,7 @@ theorem conjE_trans_flip {E : Type} [AddCommGroup E] [Module K E] (θ : E ≃ₗ
   have hsymm : (flipE : T3E K).symm T = flipE T := by
     rw [LinearEquiv.symm_apply_eq]
     exact (LinearEquiv.congr_fun flipE_mul_self T).symm
-  simp only [conjE_apply, LinearEquiv.mul_apply, LinearEquiv.trans_apply,
+  simp only [conjE_apply, mul_apply_eq_comp, LinearEquiv.trans_apply,
     LinearEquiv.symm_trans_apply, hsymm]
 
 omit [Finite K] [CharP K 2] in

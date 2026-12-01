@@ -48,10 +48,10 @@ theorem nonempty_carrier_mulEquiv_of_mem {s : SporadicName} (hs : s ∈ sporadic
   case J2 => exact CFSG.Sporadic.Bridge.J2.nonempty_mulEquiv
   case J3 => exact CFSG.Sporadic.Bridge.J3.nonempty_mulEquiv
   case J4 => exact CFSG.RankThree.PartTwo.Census.nonempty_mulEquiv_carrier_J4.map MulEquiv.symm
-  case McL => exact CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_McL.map MulEquiv.symm
+  case McL => exact (CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_McL inferInstance).map MulEquiv.symm
   case Ly => exact CFSG.RankThree.PartTwo.Census.nonempty_mulEquiv_Ly.map MulEquiv.symm
   case HS => exact CFSG.Sporadic.Bridge.HS.nonempty_mulEquiv
-  case He => exact CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_He.map MulEquiv.symm
+  case He => exact (CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_He inferInstance).map MulEquiv.symm
   case Suz => exact CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_Suz.map MulEquiv.symm
   case Ru => exact CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_Ru.map MulEquiv.symm
   case ONan => exact CFSG.Sporadic.Bridge.ON.nonempty_mulEquiv

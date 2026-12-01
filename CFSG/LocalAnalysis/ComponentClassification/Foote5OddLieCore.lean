@@ -124,13 +124,13 @@ theorem fix_of_perfect [Finite S] (hZ : center S = ⊥) (hRodd : Odd (Nat.card R
       map_mul' := fun a b => Subtype.ext (map_mul_mul_inv hRi hRconj hKT hKN hr a.2 b.2) }
   have hsolv : Group.IsSolvable N := CFSG.FeitThompson.isSolvable_of_odd_natCard N (odd_card_innerPart hZ hRodd)
   obtain ⟨n, hn⟩ := hsolv.solvable
-  have hK : ∀ m : ℕ, derivedSeries K m = ⊤ := by
+  have hK : ∀ m : ℕ, Subgroup.derivedSeries K m = ⊤ := by
     intro m
     induction m with
     | zero => rfl
-    | succ m ih => rw [derivedSeries_succ, ih, ← commutator_def, hperf]
-  have hmem : φ ⟨k, hk⟩ ∈ derivedSeries N n := by
-    apply map_derivedSeries_le_derivedSeries φ n
+    | succ m ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hperf]
+  have hmem : φ ⟨k, hk⟩ ∈ Subgroup.derivedSeries N n := by
+    apply Subgroup.map_derivedSeries_le_derivedSeries φ n
     exact ⟨⟨k, hk⟩, by rw [hK n]; exact mem_top _, rfl⟩
   rw [hn, mem_bot] at hmem
   have h1 : r k * k⁻¹ = 1 := congrArg Subtype.val hmem

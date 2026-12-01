@@ -23,7 +23,7 @@ theorem map_slConjugation (σ : F ≃+* F) (A : GL (Fin 3) F) (g : SL(3, F)) :
   apply Subtype.ext
   rw [SpecialLinearGroup.map_apply_coe, slConjugation_matrix, slConjugation_matrix,
     SpecialLinearGroup.map_apply_coe]
-  rw [map_mul, map_mul, ← map_inv (GeneralLinearGroup.map σ.toRingHom)]
+  rw [Matrix.map_mul, Matrix.map_mul, ← map_inv (GeneralLinearGroup.map σ.toRingHom)]
   rfl
 
 theorem slConjugation_scalar (c : Fˣ) (g : SL(3, F)) :

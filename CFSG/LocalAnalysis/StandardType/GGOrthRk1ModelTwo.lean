@@ -51,7 +51,7 @@ private theorem blk00_mul (h g : Module.End K (D × D)) :
     blk00 (h * g) = blk00 h * blk00 g + blk01 h * blk10 g := by
   ext x
   rw [show blk00 (h * g) x = (LinearMap.fst K D D) ((h * g) (LinearMap.inl K D D x)) from rfl,
-    Module.End.mul_apply, blk_inl g x, blk_decomp h (blk00 g x, blk10 g x)]
+    mul_apply_eq_comp, blk_inl g x, blk_decomp h (blk00 g x, blk10 g x)]
   simp [blk00, blk01, blk10, blk11, LinearMap.comp_apply]
 
 omit [CharP K 2] [FiniteDimensional K D] in
@@ -59,7 +59,7 @@ private theorem blk01_mul (h g : Module.End K (D × D)) :
     blk01 (h * g) = blk00 h * blk01 g + blk01 h * blk11 g := by
   ext x
   rw [show blk01 (h * g) x = (LinearMap.fst K D D) ((h * g) (LinearMap.inr K D D x)) from rfl,
-    Module.End.mul_apply, blk_inr g x, blk_decomp h (blk01 g x, blk11 g x)]
+    mul_apply_eq_comp, blk_inr g x, blk_decomp h (blk01 g x, blk11 g x)]
   simp [blk00, blk01, blk10, blk11, LinearMap.comp_apply]
 
 omit [CharP K 2] [FiniteDimensional K D] in
@@ -67,7 +67,7 @@ private theorem blk10_mul (h g : Module.End K (D × D)) :
     blk10 (h * g) = blk10 h * blk00 g + blk11 h * blk10 g := by
   ext x
   rw [show blk10 (h * g) x = (LinearMap.snd K D D) ((h * g) (LinearMap.inl K D D x)) from rfl,
-    Module.End.mul_apply, blk_inl g x, blk_decomp h (blk00 g x, blk10 g x)]
+    mul_apply_eq_comp, blk_inl g x, blk_decomp h (blk00 g x, blk10 g x)]
   simp [blk00, blk01, blk10, blk11, LinearMap.comp_apply]
 
 omit [CharP K 2] [FiniteDimensional K D] in
@@ -75,7 +75,7 @@ private theorem blk11_mul (h g : Module.End K (D × D)) :
     blk11 (h * g) = blk10 h * blk01 g + blk11 h * blk11 g := by
   ext x
   rw [show blk11 (h * g) x = (LinearMap.snd K D D) ((h * g) (LinearMap.inr K D D x)) from rfl,
-    Module.End.mul_apply, blk_inr g x, blk_decomp h (blk01 g x, blk11 g x)]
+    mul_apply_eq_comp, blk_inr g x, blk_decomp h (blk01 g x, blk11 g x)]
   simp [blk00, blk01, blk10, blk11, LinearMap.comp_apply]
 
 private noncomputable def c2 (c : D ≃ₗ[K] D) : Module.End K (D × D) :=
@@ -112,7 +112,7 @@ private theorem blk00_commute {h : Module.End K (D × D)}
     blk00 h ∘ₗ (c : D →ₗ[K] D) = (c : D →ₗ[K] D) ∘ₗ blk00 h := by
   ext x
   have key : h (c2 c (LinearMap.inl K D D x)) = c2 c (h (LinearMap.inl K D D x)) := by
-    simpa only [Module.End.mul_apply] using
+    simpa only [mul_apply_eq_comp] using
       congr_fun (congr_arg DFunLike.coe hh) (LinearMap.inl K D D x)
   have hc2inl : c2 c (LinearMap.inl K D D x) =
       LinearMap.inl K D D ((c : D →ₗ[K] D) x) := c2_inl c x
@@ -126,7 +126,7 @@ private theorem blk01_commute {h : Module.End K (D × D)}
     blk01 h ∘ₗ (c : D →ₗ[K] D) = (c : D →ₗ[K] D) ∘ₗ blk01 h := by
   ext y
   have key : h (c2 c (LinearMap.inr K D D y)) = c2 c (h (LinearMap.inr K D D y)) := by
-    simpa only [Module.End.mul_apply] using
+    simpa only [mul_apply_eq_comp] using
       congr_fun (congr_arg DFunLike.coe hh) (LinearMap.inr K D D y)
   have hc2inr : c2 c (LinearMap.inr K D D y) =
       LinearMap.inr K D D ((c : D →ₗ[K] D) y) := c2_inr c y
@@ -140,7 +140,7 @@ private theorem blk10_commute {h : Module.End K (D × D)}
     blk10 h ∘ₗ (c : D →ₗ[K] D) = (c : D →ₗ[K] D) ∘ₗ blk10 h := by
   ext x
   have key : h (c2 c (LinearMap.inl K D D x)) = c2 c (h (LinearMap.inl K D D x)) := by
-    simpa only [Module.End.mul_apply] using
+    simpa only [mul_apply_eq_comp] using
       congr_fun (congr_arg DFunLike.coe hh) (LinearMap.inl K D D x)
   have hc2inl : c2 c (LinearMap.inl K D D x) =
       LinearMap.inl K D D ((c : D →ₗ[K] D) x) := c2_inl c x
@@ -154,7 +154,7 @@ private theorem blk11_commute {h : Module.End K (D × D)}
     blk11 h ∘ₗ (c : D →ₗ[K] D) = (c : D →ₗ[K] D) ∘ₗ blk11 h := by
   ext y
   have key : h (c2 c (LinearMap.inr K D D y)) = c2 c (h (LinearMap.inr K D D y)) := by
-    simpa only [Module.End.mul_apply] using
+    simpa only [mul_apply_eq_comp] using
       congr_fun (congr_arg DFunLike.coe hh) (LinearMap.inr K D D y)
   have hc2inr : c2 c (LinearMap.inr K D D y) =
       LinearMap.inr K D D ((c : D →ₗ[K] D) y) := c2_inr c y
@@ -194,7 +194,7 @@ private noncomputable def Mdet (h : Module.End K (D × D)) : Module.End K D :=
 omit [CharP K 2] [FiniteDimensional K D] in
 private theorem Mdet_one : Mdet (1 : Module.End K (D × D)) = 1 := by
   ext v
-  simp [Mdet, blk00, blk01, blk10, blk11, LinearMap.comp_apply, Module.End.one_apply]
+  simp [Mdet, blk00, blk01, blk10, blk11, LinearMap.comp_apply]
 
 private theorem Mdet_mul (hc : Rk1Block c p) {h : Module.End K (D × D)}
     (hc2 : h * c2 c = c2 c * h) (n : ℕ) :
@@ -220,7 +220,7 @@ omit [CharP K 2] [FiniteDimensional K D] in
 private theorem smul_id_mul_eq (a e : K) :
     (a • (LinearMap.id : D →ₗ[K] D)) * (e • LinearMap.id) = (a * e) • LinearMap.id := by
   ext x
-  simp [Module.End.mul_apply, smul_smul, mul_comm a e]
+  simp [smul_smul, mul_comm a e]
 
 theorem Rk1Block.exists_rk1ModelAct (hc : Rk1Block c p) {h : Module.End K (D × D)}
     (hcomm : ∀ v : D × D, h (c v.1, c v.2) = (c (h v).1, c (h v).2))
@@ -231,7 +231,7 @@ theorem Rk1Block.exists_rk1ModelAct (hc : Rk1Block c p) {h : Module.End K (D × 
   have hc2 : h * c2 c = c2 c * h := by
     apply LinearMap.ext
     intro v
-    simp only [Module.End.mul_apply, c2_apply]
+    simp only [mul_apply_eq_comp, c2_apply]
     exact hcomm v
   have h1 : ∀ x, rk1Omega hc.finrank_eq (blk00 h x) (blk10 h x) = 0 := by
     intro x
@@ -284,7 +284,7 @@ theorem Rk1Block.exists_rk1ModelAct (hc : Rk1Block c p) {h : Module.End K (D × 
       (Module.finBasisOfFinrankEq K D hc.finrank_eq).ne_zero 0
     have h := congr_fun (congr_arg DFunLike.coe h4')
       (Module.finBasisOfFinrankEq K D hc.finrank_eq 0)
-    simp only [LinearMap.smul_apply, LinearMap.id_apply, Module.End.one_apply] at h
+    simp only [LinearMap.smul_apply, LinearMap.id_apply, one_apply_eq_self] at h
     have h0 : (a * e + b * c' - 1) • (Module.finBasisOfFinrankEq K D hc.finrank_eq 0) = 0 := by
       rw [sub_smul, h, one_smul, sub_self]
     rcases smul_eq_zero.mp h0 with h1' | h1'

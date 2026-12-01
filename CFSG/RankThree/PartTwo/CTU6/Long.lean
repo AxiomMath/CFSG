@@ -90,7 +90,7 @@ theorem rL_tv01 (c : fixedSubfield K 2 f) :
     coe_tv (by decide)]
   ext a b
   fin_cases a <;> fin_cases b <;>
-    simp [blockMat_apply, embMid, hypMat, longRootMatrix, toTraceZero, one_apply, Fin.rev, lowIdx]
+    simp [blockMat_apply, embMid, hypMat, longRootMatrix, toTraceZero, Fin.rev, lowIdx]
 
 theorem rL_tv10 (c : fixedSubfield K 2 f) :
     rL K f (tv 1 0 c) = longRootHom (unitaryInvolution K 2 f)
@@ -100,7 +100,7 @@ theorem rL_tv10 (c : fixedSubfield K 2 f) :
     coe_tv (by decide)]
   ext a b
   fin_cases a <;> fin_cases b <;>
-    simp [blockMat_apply, embMid, hypMat, longRootMatrix, toTraceZero, one_apply, Fin.rev, lowIdx]
+    simp [blockMat_apply, embMid, hypMat, longRootMatrix, toTraceZero, Fin.rev, lowIdx]
 
 variable (hK : Nat.card K = (2 ^ f) ^ 2)
 include hK

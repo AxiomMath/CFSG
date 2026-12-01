@@ -467,8 +467,8 @@ theorem core_geo {w γ : Geo (P1 L1 L2 S) (P2 L1 L2 S)} (hw : vtype w = true)
     rintro _ ⟨g, -, rfl⟩; exact g.2
   have hPnorm : ∀ p ∈ Pg, ∀ t ∈ stab w, t * p * t⁻¹ ∈ Pg := by
     rintro _ ⟨g, hg, rfl⟩ t ht
-    have : (oddNC ↥(stab w)).Normal := Subgroup.normalClosure_normal
-    exact ⟨⟨t, ht⟩ * g * ⟨t, ht⟩⁻¹, Subgroup.Normal.conj_mem inferInstance g hg ⟨t, ht⟩, rfl⟩
+    have hN : (oddNC ↥(stab w)).Normal := Subgroup.normalClosure_normal
+    exact ⟨⟨t, ht⟩ * g * ⟨t, ht⟩⁻¹, hN.conj_mem g hg ⟨t, ht⟩, rfl⟩
   have hPtrans : ∀ x' ∈ nbrs w, ∃ p ∈ Pg, ∃ hp : p ∈ P1 L1 L2 S ⊔ P2 L1 L2 S,
       (⟨p, hp⟩ : ↥(P1 L1 L2 S ⊔ P2 L1 L2 S)) • γ = x' := by
     intro x' hx'

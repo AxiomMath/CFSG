@@ -78,7 +78,7 @@ theorem tmW8_word_mem_range
 
 theorem tmW8_range_le :
     tmW8_hom.range ≤ wE8 := by
-  rw [MonoidHom.range_eq_map, ← (coxeterSystem Tag.E8).subgroup_closure_range_simple,
+  rw [MonoidHom.range_eq_map, ← (coxeterSystem Tag.E8).subgroupClosure_range_simple,
     MonoidHom.map_closure, Subgroup.closure_le]
   rintro _ ⟨_, ⟨i, rfl⟩, rfl⟩
   rw [SetLike.mem_coe, tmW8_hom_simple]

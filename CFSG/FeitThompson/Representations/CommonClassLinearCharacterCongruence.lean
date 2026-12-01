@@ -15,6 +15,8 @@ namespace CFSG.FeitThompson
 
 open Module
 
+open scoped Pointwise
+
 variable {G : Type*} [Group G]
 
 theorem carrier_mk_inv (u : G) :

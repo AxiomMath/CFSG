@@ -26,9 +26,9 @@ theorem eq_bot_or_le_of_normal [N.Normal] (hNs : IsSimpleGroup ↥N)
     apply hC
     intro n hn
     have hcN : k * n * k⁻¹ * n⁻¹ ∈ N :=
-      N.mul_mem (Subgroup.Normal.conj_mem inferInstance n hn k) (N.inv_mem hn)
+      N.mul_mem (Subgroup.Normal.conj_mem n hn k) (N.inv_mem hn)
     have hcK : k * n * k⁻¹ * n⁻¹ ∈ K := by
-      have h1 : n * k⁻¹ * n⁻¹ ∈ K := Subgroup.Normal.conj_mem inferInstance k⁻¹ (K.inv_mem hk) n
+      have h1 : n * k⁻¹ * n⁻¹ ∈ K := Subgroup.Normal.conj_mem k⁻¹ (K.inv_mem hk) n
       have h2 := K.mul_mem hk h1
       rwa [← mul_assoc, ← mul_assoc] at h2
     have hmem : (⟨k * n * k⁻¹ * n⁻¹, hcN⟩ : ↥N) ∈ K.subgroupOf N := hcK

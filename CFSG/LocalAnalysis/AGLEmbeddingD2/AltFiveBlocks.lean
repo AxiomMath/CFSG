@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.AltFiveResidue
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockFactsThreeFive
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.BlockInnerAt
 import CFSG.LocalAnalysis.AGLEmbeddingD2.AltFiveRankTools
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -286,7 +287,7 @@ theorem AGLPair.false_of_block_conj_ne {p : ℕ} {M H R : Subgroup G} (hpair : A
 
 end Assembly
 
-theorem false_of_altFiveBlock {G : Type} [Group G] [Finite G] [Fact (Nat.Prime 5)]
+theorem false_of_altFiveBlock {G : Type} [Group G] [Finite G]
     (hα : KFactThreeOrFiveDvd) (hSch : KFactCatalogSchreier)
     (h84 : Asc81bEightFour) (h85 : Asc81bEightFive) (h86 : Asc81bEightSix)
     (h93 : Asc81bNineThree) (hK2 : KFactParabolicThree) (hC3 : CitedBlockThreeTransvection)

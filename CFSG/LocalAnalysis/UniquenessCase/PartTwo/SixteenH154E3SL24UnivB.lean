@@ -135,6 +135,7 @@ public import Mathlib.Tactic.GCongr
 public import Mathlib.Tactic.Tauto
 public import Mathlib.Tactic.Zify
 public import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Points.Basic
+public import TauCeti.Algebra.Module.Equiv.AutCongr
 public import TauCeti.Algebra.Lie.F4.ShortRoot.PrimeField.QuotientSpecialIsogeny
 public import TauCeti.Algebra.Lie.G2.ShortRoot.PrimeField.Frobenius
 public import TauCeti.Algebra.Lie.G2.ShortRoot.PrimeField.PreservesTensors
@@ -149,7 +150,6 @@ public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Monster
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Tits.Basic
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Unimodular
 public import TauCeti.LinearAlgebra.ExteriorAlgebra.Contraction
-public import TauCeti.LinearAlgebra.GeneralLinearGroup.Congr
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Equivalence
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.RootGeneration
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.TorusGeneration

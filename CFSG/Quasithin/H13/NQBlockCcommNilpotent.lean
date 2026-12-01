@@ -169,7 +169,8 @@ theorem nilpotent_primewise_action_criterion (N : Subgroup H) [N.Normal]
             rwa [Nat.card_zpowers] at this
           have h3 : orderOf (x : H) = 1 :=
             Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h2 hzo |>.pow_right k) h1
-          rw [orderOf_eq_one_iff.mp h3, one_mul, mul_one]
+          rw [orderOf_eq_one_iff.mp h3]
+          exact Commute.one_left m
         · obtain ⟨Q, hQ⟩ := hrel r S' hS'N hS'r
           have h1 := (hmemM m).mp hm r hrp Q _ (hQ hxS')
           calc (x : H) * m = m * x * m⁻¹ * m := by rw [h1]

@@ -41,7 +41,7 @@ theorem rkIdx_fixV_of_chain (hc : ChainAct c aut act) (hA : IsChainSub aut l A) 
 theorem rk_of_chain [DecidableEq P] (hA : IsChainSub aut l A) (hinj : Function.Injective aut)
     (hl : IndepList l) : rk ↥A = l.length := by
   unfold rk
-  rw [card_of_chainSub hA hinj hl, padicValNat.prime_pow]
+  rw [card_of_chainSub hA hinj hl, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem two_lt_qOf_of_forall [Finite V] {G : Subgroup (MulAut V)}
     (h : ∀ A, IsA2 G A → commSeries A 2 = ⊥ → 2 * rk ↥A < rkIdx (fixV A)) :

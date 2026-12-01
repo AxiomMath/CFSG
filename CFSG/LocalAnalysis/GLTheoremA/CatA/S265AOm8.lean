@@ -81,9 +81,8 @@ theorem NLAct.false_of_d4two_inner {Ω : Type} [Group Ω] [Finite Ω] {X J B D :
     simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
     refine ⟨?_, fun ht => ⟨ψ.symm t, ?_, ψ.apply_symm_apply t⟩⟩
     · rintro ⟨g, hg, rfl⟩
-      rw [← map_mul, hg, map_mul]
-    · apply ψ.injective
-      rw [map_mul, map_mul, ψ.apply_symm_apply, ht]
+      exact hg.map _
+    · exact (show Commute (ψ (ψ.symm t)) (ψ s) by rwa [ψ.apply_symm_apply]).of_map ψ.injective
   obtain ⟨a, haA, ha1, haL⟩ := S265A.exists_glaPLayer_ne_bot_om8 (by simpa using hF) hQ
     (by simpa using hdim) (hAe.map ψ.toMonoidHom) (by
       rw [← Nat.card_congr (Subgroup.equivMapOfInjective A ψ.toMonoidHom ψ.injective).toEquiv,

@@ -103,7 +103,7 @@ theorem two_le_finrank_of_mul_self_eq_zero [FiniteDimensional K V] {f : Module.E
   have hle : LinearMap.range f ≤ LinearMap.ker f := by
     rintro v ⟨w, rfl⟩
     have h : (f * f) w = 0 := by rw [hf]; simp
-    simpa [LinearMap.mem_ker, Module.End.mul_apply] using h
+    simpa [LinearMap.mem_ker, mul_apply_eq_comp] using h
   have h1 : 1 ≤ finrank K (LinearMap.range f) :=
     Submodule.one_le_finrank_iff.2 (by simpa [LinearMap.range_eq_bot] using hf0)
   have h2 : finrank K (LinearMap.range f) ≤ finrank K (LinearMap.ker f) :=
@@ -261,18 +261,18 @@ theorem isPGroup_range_of_quadratic_pElement_generators {k V : Type*} [Field k] 
     rw [pow_two]
     ext v
     have h : ((ρ x - 1) * (ρ x - 1)) v = 0 := by rw [hX]; simp
-    simpa [hX'def, Module.End.mul_apply] using h
+    simpa [hX'def, mul_apply_eq_comp] using h
   have hY'2 : Y' ^ 2 = 0 := by
     rw [pow_two]
     ext v
     have h : ((ρ y - 1) * (ρ y - 1)) v = 0 := by rw [hY]; simp
-    simpa [hY'def, Module.End.mul_apply] using h
+    simpa [hY'def, mul_apply_eq_comp] using h
   have hXY : X' * Y' + Y' * X'
       = (⟨T, Algebra.self_mem_adjoin_singleton k T⟩ :
         Algebra.adjoin k ({T} : Set (Module.End k V))) • (1 : Module.End _ V) := by
     ext v
-    rw [LinearMap.smul_apply, Module.End.one_apply, adjoin_smul_def]
-    simpa [hX'def, hY'def, Module.End.mul_apply] using
+    rw [LinearMap.smul_apply, one_apply_eq_self, adjoin_smul_def]
+    simpa [hX'def, hY'def, mul_apply_eq_comp] using
       (congrArg (fun f : Module.End k V => f v) hTdef).symm
   have hX'0 : X' ≠ 0 := by
     intro h

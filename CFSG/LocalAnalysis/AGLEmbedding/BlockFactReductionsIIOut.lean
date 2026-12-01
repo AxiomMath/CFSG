@@ -50,7 +50,7 @@ theorem exists_card_outer_eq_mul_of_omegaPlus_two {T : Type} [Group T] {m : ℕ}
     · rw [← hEA, horbit.2.2.2.2.1 h5, Subgroup.index_top]
       norm_num
   have ha := relIndex_inner_dvd (coordinateQuadPlus m K)
-  have hA : Nat.card (Abelianization (matrixIsometries (coordinateQuadPlus m K))) ≤ 2 := by
+  have hA : Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadPlus m K))) ≤ 2 := by
     rw [coordinateQuadPlus, card_abelianization_matrixIsometries_reindex]
     exact hab.2.2 rfl
   have hb := relIndex_isometryRange_dvd (coordinateQuadPlus m K) hQ
@@ -70,7 +70,7 @@ theorem exists_card_outer_eq_mul_of_omegaPlus_two {T : Type} [Group T] {m : ℕ}
   rw [card_outer_eq, hb, hc', mul_one, mul_one] at hpos
   refine ⟨_, _, by rw [hout, card_outer_eq, hb, hc', mul_one, mul_one],
     Nat.pos_of_mul_pos_right hpos, ?_, Nat.pos_of_mul_pos_left hpos, hidx⟩
-  have hA0 := Nat.card_pos (α := Abelianization (matrixIsometries (coordinateQuadPlus m K)))
+  have hA0 := Nat.card_pos (α := Group.Abelianization (matrixIsometries (coordinateQuadPlus m K)))
   exact (Nat.le_of_dvd hA0 ha).trans hA
 
 theorem card_outer_le_two_of_omegaMinus_two {T : Type} [Group T] {m : ℕ}
@@ -93,7 +93,7 @@ theorem card_outer_le_two_of_omegaMinus_two {T : Type} [Group T] {m : ℕ}
   have hQ := exists_nonzero_value _ (coordinate_model_intrinsic_minus h K hK b c hirr e).1
   have ha := relIndex_inner_dvd (coordinateQuadMinus m K hm1 b c)
   have hA :
-      Nat.card (Abelianization (matrixIsometries (coordinateQuadMinus m K hm1 b c))) ≤ 2 := by
+      Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadMinus m K hm1 b c))) ≤ 2 := by
     rw [coordinateQuadMinus, card_abelianization_matrixIsometries_reindex]
     exact hab.2.2 rfl
   have hb := relIndex_isometryRange_dvd (coordinateQuadMinus m K hm1 b c) hQ
@@ -115,7 +115,7 @@ theorem card_outer_le_two_of_omegaMinus_two {T : Type} [Group T] {m : ℕ}
   rw [hsq, Nat.dvd_one] at hb
   rw [hb, hc', hE, Subgroup.index_top, mul_one, mul_one, mul_one]
   have hA0 :=
-    Nat.card_pos (α := Abelianization (matrixIsometries (coordinateQuadMinus m K hm1 b c)))
+    Nat.card_pos (α := Group.Abelianization (matrixIsometries (coordinateQuadMinus m K hm1 b c)))
   exact (Nat.le_of_dvd hA0 ha).trans hA
 
 end Orthogonal

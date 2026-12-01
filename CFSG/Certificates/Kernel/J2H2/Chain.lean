@@ -222,7 +222,7 @@ theorem cob_conjB (B : ↥S → V12) {s t ps pt : ↥S} (h1 : incl ps = g * incl
   simp only [CFSG.RankThree.PartTwo.J2Residue.H2.cob, rhoS, MonoidHom.comp_apply]
   rw [conjB_eq B h1, conjB_eq B h2, conjB_eq B h3, map_add, map_sub]
   have hs : ρ g⁻¹ (ρ (incl ps) (B pt)) = ρ (incl s) (ρ g⁻¹ (B pt)) := by
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, h1]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, h1]
     congr 2
     group
   rw [hs]

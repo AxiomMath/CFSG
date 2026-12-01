@@ -286,7 +286,7 @@ theorem symm_evalEnvelopingSubalgebraEquiv_smul {s : V} (hs0 : s ≠ 0) (a : D.A
   have hv : (((evalEnvelopingSubalgebraEquiv (A := D.A) hs0).symm v :
       ↥(envelopingSubalgebra D.A)) : Module.End (ZMod p) V) s = v := by
     rw [← evalEnvelopingSubalgebraEquiv_apply hs0, LinearEquiv.apply_symm_apply]
-  rw [hcoe, Module.End.mul_apply, hv]
+  rw [hcoe, mul_apply_eq_comp, hv]
   rfl
 
 theorem irreducible_model {s : V} (hs0 : s ≠ 0) (hbs : D.b s = s) :

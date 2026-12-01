@@ -75,10 +75,10 @@ theorem perfectCore_centralizer_oPsi (hle : oXt oe Q₂ ≤ StatedOmega ⇑Q)
     · obtain ⟨g, rfl⟩ := oProj_surjective ⇑Q z
       refine ⟨g, ?_, rfl⟩
       simp only [SetLike.mem_coe, mem_centralizer_singleton_iff] at hz ⊢
-      exact hinj (by rw [map_mul, map_mul, hz])
+      exact hinj (by rw [map_mul, map_mul]; exact hz.eq)
     · rintro _ ⟨g, hg, rfl⟩
       simp only [SetLike.mem_coe, mem_centralizer_singleton_iff] at hg ⊢
-      rw [← map_mul, ← map_mul, hg]
+      exact hg.map (oProj ⇑Q)
   have hX : perfectCore (centralizer ({M₀} : Set ↥(StatedOmega ⇑Q))) =
       (oXt oe Q₂).subgroupOf (StatedOmega ⇑Q) := by
     apply Subgroup.map_injective (StatedOmega ⇑Q).subtype_injective

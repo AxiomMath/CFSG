@@ -141,14 +141,14 @@ theorem chiefRep_eq_one_iff (hN₁ : N ≤ normalizer (W₁ : Set H))
     have h1 := congrArg (fun g : LinearMap.GeneralLinearGroup (ZMod p)
         (Additive (W₁ ⧸ W₂.subgroupOf W₁)) =>
       g.val (Additive.ofMul ((⟨w, hw⟩ : W₁) : W₁ ⧸ W₂.subgroupOf W₁))) h
-    simp only [chiefRep_apply_mk, Units.val_one, Module.End.one_apply] at h1
+    simp only [chiefRep_apply_mk, Units.val_one, one_apply_eq_self] at h1
     exact congrArg Additive.toMul h1
   · intro h
     apply Units.ext
     apply LinearMap.ext
     intro v
     obtain ⟨w, rfl⟩ := exists_ofMul_mk v
-    rw [chiefRep_apply_mk, Units.val_one, Module.End.one_apply, (key w).mpr (h w w.2)]
+    rw [chiefRep_apply_mk, Units.val_one, one_apply_eq_self, (key w).mpr (h w w.2)]
 
 theorem chiefRep_irreducible (hchief : IsChiefFactorUnder p N W₁ W₂)
     [(W₂.subgroupOf W₁).Normal] [IsElementaryAbelian p (W₁ ⧸ W₂.subgroupOf W₁)]
@@ -275,8 +275,8 @@ theorem pCore_range_eq_bot_of_irreducible [Fact p.Prime] {G V : Type*} [Group G]
           ((ρ g).val v)) := rfl
     rw [h2] at h1
     have h3 := congrArg (ρ g).val h1
-    rwa [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Module.End.one_apply] at h3
+    rwa [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      one_apply_eq_self] at h3
   have hUne : U ≠ ⊥ := by
     let _ : MulAction Q V := MulAction.compHom V (ρ.range.subtype.comp Q.subtype)
     have hQp : IsPGroup p Q := pCore_isPGroup

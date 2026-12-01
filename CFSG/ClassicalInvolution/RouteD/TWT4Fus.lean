@@ -84,7 +84,8 @@ theorem le_centralizer_mul {N : Subgroup G} {a b : G}
   intro y hy
   have h1 := Subgroup.mem_centralizer_singleton_iff.mp (ha hy)
   have h2 := Subgroup.mem_centralizer_singleton_iff.mp (hb hy)
-  rw [Subgroup.mem_centralizer_singleton_iff, ← mul_assoc, h1, mul_assoc, h2, mul_assoc]
+  rw [Subgroup.mem_centralizer_singleton_iff]
+  exact h1.mul_right h2
 
 end Helpers
 

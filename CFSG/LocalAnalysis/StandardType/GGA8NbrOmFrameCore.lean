@@ -160,7 +160,7 @@ private theorem omf_pow_apply_of_eigen {K : Type} [Field K] {V : Type} [AddCommG
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ, LinearEquiv.mul_apply, h, map_smul, ih, smul_smul, pow_succ, mul_comm]
+    rw [pow_succ, mul_apply_eq_comp, h, map_smul, ih, smul_smul, pow_succ, mul_comm]
 
 theorem omf_piece_eigen {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V} {p : ℕ}

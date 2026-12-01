@@ -226,7 +226,7 @@ private theorem commutator_coordPlane_apply_eq_self
     have hlin : (ρ.1 : V ≃ₗ[F] V) * a.1 = a.1 * ρ.1 := by
       simpa using congrArg (fun e : normOmega E r => (e : V ≃ₗ[F] V)) hρcomm_a
     have h := congrArg (fun e : V ≃ₗ[F] V => e (v : V)) hlin
-    simpa only [LinearEquiv.mul_apply] using h.symm
+    simpa only [mul_apply_eq_comp] using h.symm
   have hcomm_b : Commute (bP : Module.End F P) y := by
     show (bP : Module.End F P) * y = y * (bP : Module.End F P)
     apply LinearMap.ext
@@ -236,7 +236,7 @@ private theorem commutator_coordPlane_apply_eq_self
     have hlin : (ρ.1 : V ≃ₗ[F] V) * b.1 = b.1 * ρ.1 := by
       simpa using congrArg (fun e : normOmega E r => (e : V ≃ₗ[F] V)) hρcomm_b
     have h := congrArg (fun e : V ≃ₗ[F] V => e (v : V)) hlin
-    simpa only [LinearEquiv.mul_apply] using h.symm
+    simpa only [mul_apply_eq_comp] using h.symm
   have hlam_ne_one : (ξ (Multiplicative.ofAdd (1 : ZMod p)) : K) ≠ 1 := by
     intro h
     have h1 : ξ (Multiplicative.ofAdd (1 : ZMod p)) = 1 := Units.ext h
@@ -261,7 +261,7 @@ private theorem commutator_coordPlane_apply_eq_self
       · simp [Pi.single_eq_of_ne hi]
     have hright : ((((c • (1 : Module.End F P)) v0 : P) : V)) =
         (((0, 0) : F × F), fun i => algebraMap F K c * (Pi.single (M := fun _ => K) j (1 : K) i)) := by
-      rw [LinearMap.smul_apply, Module.End.one_apply]
+      rw [LinearMap.smul_apply, one_apply_eq_self]
       change (c • (v0 : V) : V) = (((0, 0) : F × F),
         fun i => algebraMap F K c * (Pi.single (M := fun _ => K) j (1 : K) i))
       refine Prod.ext ?_ (funext fun i => ?_)
@@ -378,7 +378,7 @@ private theorem centralizer_maps_coordSupport
   have happ : ρ.1 (a.1 x) = a.1 x := by
     have h := congrArg
       (fun e : ((F × F) × (Fin r → K)) ≃ₗ[F] ((F × F) × (Fin r → K)) => e x) hlin
-    simpa only [LinearEquiv.mul_apply, hρx] using h
+    simpa only [mul_apply_eq_comp, hρx] using h
   have hcoord : (ξ (s j) : K) * (a.1 x).2 j = (a.1 x).2 j := by
     have h := congrArg (fun w : (F × F) × (Fin r → K) => w.2 j) happ
     dsimp [ρ] at h

@@ -181,7 +181,7 @@ theorem pws_linWeyl_of_simple_system {p : ℕ} [Fact p.Prime] {V : Type} [AddCom
     exact hσR i
   have hR_eq : R = Subgroup.closure (Set.range σ) := le_antisymm hgen hclosure_le
   have hgen_top : Subgroup.closure (Set.range M.toCoxeterSystem.simple) = ⊤ :=
-    M.toCoxeterSystem.subgroup_closure_range_simple
+    M.toCoxeterSystem.subgroupClosure_range_simple
   have hrange : f₀.range = Subgroup.closure (Set.range σ) := by
     calc f₀.range = (⊤ : Subgroup M.Group).map f₀ := (Subgroup.map_top f₀).symm
       _ = (Subgroup.closure (Set.range M.toCoxeterSystem.simple)).map f₀ := by rw [← hgen_top]

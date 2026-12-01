@@ -128,14 +128,14 @@ variable (k E X) in
     rintro g h ⟨hgW, hgK, hgM⟩ ⟨hhW, hhK, hhM⟩
     refine ⟨?_, ?_, ?_⟩
     · intro v hv
-      rw [LinearEquiv.mul_apply, hhW v hv, hgW v hv]
+      rw [mul_apply_eq_comp, hhW v hv, hgW v hv]
     · intro v hv
       have h1 : h v - v ∈ flagW k E X := hhK v hv
       have h2 : g v - v ∈ flagW k E X := hgK v hv
       have h3 : g (h v - v) = h v - v := hgW _ h1
       have h4 : (g * h) v - v = (g v - v) + g (h v - v) := by
-        rw [LinearEquiv.mul_apply, show h v = v + (h v - v) by abel, map_add]
-        abel
+        rw [mul_apply_eq_comp, show h v = v + (h v - v) by abel, map_add]
+        abel_nf
       rw [h4, h3]
       exact add_mem h2 h1
     · intro v
@@ -147,8 +147,8 @@ variable (k E X) in
         have heq : (h v - v) + (g (h v - v) - (h v - v)) = g (h v - v) := by abel
         rwa [heq] at hh
       have h5 : (g * h) v - v = (g v - v) + g (h v - v) := by
-        rw [LinearEquiv.mul_apply, show h v = v + (h v - v) by abel, map_add]
-        abel
+        rw [mul_apply_eq_comp, show h v = v + (h v - v) by abel, map_add]
+        abel_nf
       rw [h5]
       exact add_mem h2 h4
   one_mem' := ⟨by intro v _; rfl, by intro v _; simp, by intro v; simp⟩
@@ -344,7 +344,7 @@ theorem mulLeftEquiv_apply (s : Eˣ) (x : E) : mulLeftEquiv k s x = (s : E) * x 
 
 theorem blockDiag_mul (a a' : E ≃ₗ[k] E) (g g' : X ≃ₗ[k] X) (b b' : E ≃ₗ[k] E) :
     blockDiag a g b * blockDiag a' g' b' = blockDiag (a * a') (g * g') (b * b') := by
-  ext v <;> simp [blockDiag, LinearEquiv.mul_apply]
+  ext v <;> simp [blockDiag]
 
 theorem blockDiag_one : blockDiag (1 : E ≃ₗ[k] E) (1 : X ≃ₗ[k] X) (1 : E ≃ₗ[k] E) = 1 := by
   ext v <;> simp [blockDiag]

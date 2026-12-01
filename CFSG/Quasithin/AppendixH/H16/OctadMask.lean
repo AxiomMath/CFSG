@@ -49,12 +49,13 @@ theorem card_octV5 : Nat.card ↥octV5 = 32 := by
 
 theorem rk_octV1 : rk ↥octV1 = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [rk, card_octV1]
-  exact padicValNat.self (by norm_num)
+  rw [rk, card_octV1, Nat.padicValNat_def]
+  exact Nat.multiplicity_self (by norm_num)
 
 theorem rk_octV5 : rk ↥octV5 = 5 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [rk, card_octV5, show (32 : ℕ) = 2 ^ 5 by norm_num, padicValNat.prime_pow]
+  rw [rk, card_octV5, show (32 : ℕ) = 2 ^ 5 by norm_num, Nat.padicValNat_def,
+    Nat.multiplicity_prime_pow]
 
 theorem octV1_le_octV5 : octV1 ≤ octV5 := by
   rintro v ⟨m, hm, rfl⟩

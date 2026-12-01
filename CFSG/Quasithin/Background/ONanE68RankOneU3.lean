@@ -39,8 +39,9 @@ theorem OTB.of_equiv {S T : Type*} [Group S] [Group T] [Finite S] (φ : S ≃* T
     obtain ⟨hxQ, hxc⟩ := Subgroup.mem_inf.mp x.2
     refine Subgroup.mem_inf.mpr ⟨(hPQ _).mp hxQ, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hxc ⊢
-    have := congrArg φ.symm hxc
-    simpa using this
+    have h := congrArg φ.symm hxc
+    rw [map_mul, map_mul] at h
+    simpa only [Commute, SemiconjBy] using h
   exact le_trans (Nat.card_le_card_of_injective
     (fun x : ↥(Q ⊓ Subgroup.centralizer ({c'} : Set T)) =>
       (⟨φ.symm x, hmem x⟩ : ↥(P ⊓ Subgroup.centralizer ({φ.symm c'} : Set S))))

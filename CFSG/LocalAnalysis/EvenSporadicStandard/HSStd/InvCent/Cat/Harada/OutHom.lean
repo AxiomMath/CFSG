@@ -33,11 +33,11 @@ theorem mem_ker_outerHom {S : Subgroup G} [S.Normal] (hcent : centralizer (S : S
 
 theorem derivedSeries_le_of_outer {S : Subgroup G} [S.Normal]
     (hcent : centralizer (S : Set G) = ⊥) (n : ℕ)
-    (hn : derivedSeries (outerHom S).range n = ⊥) : derivedSeries G n ≤ S := by
+    (hn : Subgroup.derivedSeries (outerHom S).range n = ⊥) : Subgroup.derivedSeries G n ≤ S := by
   intro x hx
-  have h1 := map_derivedSeries_le_derivedSeries (outerHom S).rangeRestrict n
+  have h1 := Subgroup.map_derivedSeries_le_derivedSeries (outerHom S).rangeRestrict n
   rw [hn, le_bot_iff] at h1
-  have hx' : (outerHom S).rangeRestrict x ∈ (derivedSeries G n).map (outerHom S).rangeRestrict :=
+  have hx' : (outerHom S).rangeRestrict x ∈ (Subgroup.derivedSeries G n).map (outerHom S).rangeRestrict :=
     ⟨x, hx, rfl⟩
   rw [h1, Subgroup.mem_bot] at hx'
   have h2 : outerHom S x = 1 := by

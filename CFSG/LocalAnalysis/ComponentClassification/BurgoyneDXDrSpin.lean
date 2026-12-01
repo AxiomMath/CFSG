@@ -126,7 +126,7 @@ theorem mul_self_eq_negOne_iff (h2 : (2 : F) ≠ 0) (x : spinGroup Q₀)
       · exact Or.inr (by rw [h, spinGroup.coe_negOne])
     have hm1 := congrArg (fun g : GL σ F => (↑g : Matrix σ σ F) *ᵥ v) (MonoidHom.mem_ker.mp hk)
     simp only [spinMatrix_mulVec, Units.val_one, Matrix.one_mulVec] at hm1
-    rw [← LinearEquiv.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul]
     exact hm1
   have hsq := spin_mul_self_eq hS.nondeg hS.rad x hxx hm hev
   rw [neg_one_pow_choose_two_of_even hev] at hsq

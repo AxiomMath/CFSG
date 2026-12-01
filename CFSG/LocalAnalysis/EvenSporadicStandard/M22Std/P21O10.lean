@@ -38,7 +38,7 @@ theorem sub_mem_of_finrank_le {f : V →ₗ[ZMod 2] V} {ℓ : ℕ} (hℓ : 0 < �
       apply hv
       have h0 : f v = s := by simpa using hsw.symm
       have : v = (f ^ ℓ) v := by rw [hf]; rfl
-      rw [this, show ℓ = (ℓ - 1) + 1 by omega, pow_succ, Module.End.mul_apply, h0]
+      rw [this, show ℓ = (ℓ - 1) + 1 by omega, pow_succ, mul_apply_eq_comp, h0]
       exact pow_mem_of_inv f hS _ hs
     · have h1 : f v = s + v := by simpa using hsw.symm
       rw [h1, add_sub_cancel_right]
@@ -59,7 +59,7 @@ theorem eq_one_of_commute_five (hdim : finrank (ZMod 2) V ≤ 5) (y u : Module.E
   have huinj : Function.Injective u := by
     intro a b hab
     have := congrArg u hab
-    simpa [← Module.End.mul_apply, huu] using this
+    simpa [← mul_apply_eq_comp, huu] using this
   have hyu : ∀ w, y (u w) = u (y w) := fun w => by
     have := congrArg (fun T => T w) hcomm
     simpa using this.symm
@@ -86,7 +86,7 @@ theorem eq_one_of_commute_five (hdim : finrank (ZMod 2) V ≤ 5) (y u : Module.E
   have hus1 : ∀ s ∈ S, u s = s := by
     have hcS : u.restrict hSu * y.restrict hS = y.restrict hS * u.restrict hSu := by
       ext v
-      simp only [Module.End.mul_apply, LinearMap.coe_restrict_apply]
+      simp only [mul_apply_eq_comp, LinearMap.coe_restrict_apply]
       exact (by simpa using congrArg (fun T => T (v : V)) hcomm)
     have hK : u.restrict hSu ∈ K (y.restrict hS) := mem_K_of_commute hirr hcS
     let : Field (K (y.restrict hS)) := fieldK hirr
@@ -133,7 +133,7 @@ theorem eq_one_of_commute_five (hdim : finrank (ZMod 2) V ≤ 5) (y u : Module.E
     intro c hc
     rw [hCdef, LinearMap.mem_ker] at hc ⊢
     have h1 : y c = c := by simpa [sub_eq_zero] using hc
-    simp only [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     rw [hyu, h1]
   have hC1 : finrank (ZMod 2) C ≤ 1 := by omega
   have huC : ∀ c ∈ C, u c = c := by

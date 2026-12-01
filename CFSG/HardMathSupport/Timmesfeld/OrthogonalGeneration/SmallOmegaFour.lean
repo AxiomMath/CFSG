@@ -208,6 +208,7 @@ theorem card_statedOmega_quadMinus_two :
 
 theorem isSimpleGroup_statedOmega_quadMinus_two :
     IsSimpleGroup ↥(StatedOmega (StatedQuadMinus 2 (ZMod 2) 1 1)) :=
+  haveI : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   statedOmega_quadMinus_two_mulEquiv_alt5.isSimpleGroup
 
 end CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration

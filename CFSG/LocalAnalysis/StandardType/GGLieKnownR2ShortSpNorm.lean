@@ -194,11 +194,11 @@ private theorem mem_span_of_mem_normalizer {n : ℕ} {F : Type} [Field F] [CharP
     rw [natRep_apply, hs', hα₂', hα₁', one_mul, one_mul, add_assoc, hαβ]
   have hginv : natRep (StatedSp n F) g⁻¹
       (natRep (StatedSp n F) g (α • b₂ + βf • b₁)) = (α • b₂ + βf • b₁) := by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have heq : natRep (StatedSp n F) g v =
       natRep (StatedSp n F) (g * s * g⁻¹) (natRep (StatedSp n F) g (α • b₂ + βf • b₁)) -
         natRep (StatedSp n F) g (α • b₂ + βf • b₁) := by
-    rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, hginv, hsw, map_add]
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hginv, hsw, map_add]
     abel
   have hmem : natRep (StatedSp n F) g v ∈
       Submodule.span F ({a₁, a₂} : Set (Fin n ⊕ Fin n → F)) := by

@@ -243,7 +243,7 @@ theorem rform_pow_theta
     rform ((D.θ ^ m) x) ((D.θ ^ m) y) = rform x y := by
   induction m with
   | zero => simp
-  | succ m ih => rw [pow_succ', Module.End.mul_apply, Module.End.mul_apply, D.isometry, ih]
+  | succ m ih => rw [pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, D.isometry, ih]
 
 theorem iform_eq_neg_one_of_adjacent
     {O P : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits)
@@ -253,7 +253,7 @@ theorem iform_eq_neg_one_of_adjacent
   have hβO := D.orbitRoot_mem hO
   have hθβ := D.theta_orbitRoot_of_orbitCard_eq_one hO h1
   have hθβm : ∀ m, (D.θ ^ m) (toReal (orbitRoot O)) = toReal (orbitRoot O) := fun m => by
-    rw [Module.End.pow_apply]
+    rw [pow_apply_eq_iterate]
     exact Function.iterate_fixed hθβ m
   have hγP := hγ
   rw [D.eq_thetaOrbit_of_mem_orbits hP hγ₀] at hγ

@@ -53,7 +53,7 @@ theorem mem_U_iff {A : SL5 L} :
   have hadj2 : B.adjugate * B = 1 := by rw [adjugate_mul, hBdet, one_smul]
   have hT : ((Theta Fr₂ A : SL5 L) : Matrix (Fin 5) (Fin 5) L) = B.adjugateᵀ := by
     show ((((SpecialLinearGroup.map Fr₂ A)⁻¹ : SL5 L)) : Matrix (Fin 5) (Fin 5) L)ᵀ = _
-    rw [SpecialLinearGroup.coe_inv, SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    rw [SpecialLinearGroup.coe_inv, SpecialLinearGroup.map_apply_coe]
   have key : A ∈ U Fr₂ ↔ B.adjugateᵀ = (A : Matrix (Fin 5) (Fin 5) L) := by
     show Theta Fr₂ A = A ↔ _
     constructor
@@ -94,7 +94,7 @@ theorem tauSL_map (f : L →+* L) (B : SL5 L) :
   simp only [RingHom.mapMatrix_apply] at h
   rw [coe_tauSL, SpecialLinearGroup.coe_inv, SpecialLinearGroup.map_apply_coe,
     SpecialLinearGroup.map_apply_coe, coe_tauSL, SpecialLinearGroup.coe_inv,
-    RingHom.mapMatrix_apply, RingHom.mapMatrix_apply, ← h, ← transpose_map]
+    ← h, ← transpose_map]
 
 theorem map_map_SL (f : L →+* L) (A : SL5 L) :
     SpecialLinearGroup.map f (SpecialLinearGroup.map f A) =
@@ -615,7 +615,7 @@ theorem finite_Mon [IsAlgClosed L] [CharP L 2] (hQ : ¬ 2 ∣ Q + 1) : Finite (M
 
 theorem finite_roots (m : ℕ) (hm : 1 < m) : Finite {x : L // x ^ m = x} := by
   have hp : (Polynomial.X ^ m - Polynomial.X : Polynomial L) ≠ 0 :=
-    FiniteField.X_pow_card_sub_X_ne_zero L hm
+    Polynomial.X_pow_sub_X_ne_zero (R := L) hm
   have h := Polynomial.finite_setOfPred_isRoot hp
   have h' : ({x : L | x ^ m = x} : Set L).Finite := h.subset fun x hx => by
     have hx' : x ^ m = x := hx
@@ -628,8 +628,7 @@ theorem entry_pow_of_mem_U (hFr : ∀ x, Fr₂ x = x ^ Q) {A : SL5 L} (hA : A �
       (A : Matrix (Fin 5) (Fin 5) L) i j := by
   have h := congrArg (fun X : SL5 L => (X : Matrix (Fin 5) (Fin 5) L) i j)
     (map_comp_of_mem_U Fr₂ hA)
-  simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
-    RingHom.comp_apply, hFr] at h
+  simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply, RingHom.comp_apply, hFr] at h
   rw [← pow_mul] at h
   exact h
 

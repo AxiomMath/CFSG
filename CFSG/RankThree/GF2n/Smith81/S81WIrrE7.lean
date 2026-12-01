@@ -172,8 +172,8 @@ theorem EGrp_irreducible_V (hE : ∀ g ∈ EGrp K, ∀ s ∈ S, (g : Module.End 
     obtain ⟨gb, hgb, hgbw⟩ := weight_vec_mem_orbit (K := K) b
     have hinv : ((ga⁻¹ : (Module.End K (V K))ˣ) : Module.End K (V K))
         (Finsupp.single a (1 : K)) = (w0 : V K) := by
-      rw [← hgaw, ← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-        Module.End.one_apply]
+      rw [← hgaw, ← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+        one_apply_eq_self]
     have h2 := hE _ (inv_mem hga) _ hca
     rw [map_smul, hinv] at h2
     have h3 := hE _ hgb _ h2

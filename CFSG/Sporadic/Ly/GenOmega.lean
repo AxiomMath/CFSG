@@ -15,7 +15,7 @@ variable {G : Type*} [Group G]
 
 theorem orderOf_eq_21 {u : G} (h21 : u ^ 21 = 1) (h7 : u ^ 7 ≠ 1) (h3 : u ^ 3 ≠ 1) :
     orderOf u = 21 := by
-  refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) h21 fun p hp hpd => ?_
+  refine orderOf_eq_of_pow_and_pow_div_prime h21 fun p hp hpd => ?_
   have h21' : p ∣ 3 * 7 := hpd
   rcases (Nat.Prime.dvd_mul hp).1 h21' with h | h
   · obtain rfl := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 h

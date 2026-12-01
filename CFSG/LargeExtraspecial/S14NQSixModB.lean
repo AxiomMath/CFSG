@@ -29,9 +29,9 @@ theorem mapsTo_fixOf_radFix (ρ : omegaGroup q hq →* (M ≃ₗ[ZMod 2] M)) {p 
       (k : V ≃ₗ[ZMod 2] V)).mp hk
     simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using h
   have e : k * g = g * (g⁻¹ * k * g) := by group
-  calc ρ k (ρ g v) = ρ (k * g) v := by rw [map_mul, LinearEquiv.mul_apply]
+  calc ρ k (ρ g v) = ρ (k * g) v := by rw [map_mul, mul_apply_eq_comp]
     _ = ρ (g * (g⁻¹ * k * g)) v := by rw [e]
-    _ = ρ g (ρ (g⁻¹ * k * g) v) := by rw [map_mul, LinearEquiv.mul_apply]
+    _ = ρ g (ρ (g⁻¹ * k * g) v) := by rw [map_mul, mul_apply_eq_comp]
     _ = ρ g v := by rw [hv _ hk']
 
 noncomputable abbrev Unorm (ρ : omegaGroup q hq →* (M ≃ₗ[ZMod 2] M)) (p e₁ f₁ e₂ f₂ : V) :
@@ -69,7 +69,7 @@ theorem rho_conj {y : omegaGroup q hq}
       calc y * z = y * z * y⁻¹ * y := by group
         _ = z * y := by rw [this]
     intro w
-    rw [← LinearEquiv.mul_apply, ← map_mul, ← h', map_mul, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, ← h', map_mul, mul_apply_eq_comp]
   · right
     have hzi : z⁻¹ = z * z := by
       rw [inv_eq_of_mul_eq_one_right (show z * (z * z) = 1 by rw [← mul_assoc, hz3])]
@@ -82,8 +82,8 @@ theorem rho_conj {y : omegaGroup q hq}
       calc y * (z * z) = y * z⁻¹ * y⁻¹ * y := by rw [hzi]; group
         _ = z * y := by rw [h2]
     intro w
-    rw [← LinearEquiv.mul_apply, ← map_mul, ← h', map_mul, map_mul, LinearEquiv.mul_apply,
-      LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, ← h', map_mul, map_mul, mul_apply_eq_comp,
+      mul_apply_eq_comp]
 
 omit [FiniteDimensional (ZMod 2) M] in
 theorem mapsTo_Unorm_of_fix {y : omegaGroup q hq}
@@ -128,7 +128,7 @@ theorem mapsTo_of_stab {W : Submodule (ZMod 2) M} (hWA : W ≤ A0 ρ p)
     (mem_omegaFix.mp hty).2
   have hgty : g = t' * y := by rw [hy]; group
   have h1 := hW y hyF v hv
-  rw [hgty, map_mul, LinearEquiv.mul_apply]
+  rw [hgty, map_mul, mul_apply_eq_comp]
   have h2 := (mem_fixOf ρ).mp (hWA h1) t' ht
   rw [h2]
   exact h1

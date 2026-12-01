@@ -59,7 +59,7 @@ variable [N.Normal]
 @[expose] def conjEnd (g : P) : Module.End ℤ (NMod N hN) :=
   (AddMonoidHom.mk'
     (fun u : NMod N hN => NMod.ofP (hN := hN) (g * u.toP * g⁻¹)
-      (Subgroup.Normal.conj_mem inferInstance _ u.toP_mem g))
+      (Subgroup.Normal.conj_mem (H := N) u.toP u.toP_mem g))
     (fun u v => NMod.toP_injective (by simp [mul_assoc]))).toIntLinearMap
 
 @[simp] theorem toP_conjEnd (g : P) (u : NMod N hN) :
@@ -67,7 +67,7 @@ variable [N.Normal]
 
 theorem toP_conjEnd_sub (g : P) (u : NMod N hN) :
     ((conjEnd g - 1 : Module.End ℤ (NMod N hN)) u).toP = ⁅g, u.toP⁆ := by
-  rw [LinearMap.sub_apply, Module.End.one_apply, NMod.toP_sub, toP_conjEnd, commutatorElement_def]
+  rw [LinearMap.sub_apply, one_apply_eq_self, NMod.toP_sub, toP_conjEnd, commutatorElement_def]
 
 theorem conjEnd_mul (g h : P) : (conjEnd g * conjEnd h : Module.End ℤ (NMod N hN)) =
     conjEnd (g * h) := by

@@ -231,7 +231,7 @@ private theorem psiT_of_fixed (c : D.Cbar) {a : Vt S D.g D.t} (ha : ρV c a = a)
 private theorem tc_apply_coord (c : D.Cbar) (u v : Vt S D.g D.t) :
     ((D.t * (c : S.O) : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (D.coord (u, v)) =
       D.coord (ρV c u + ρV c v, ρV c v) := by
-  rw [Subgroup.coe_mul, LinearEquiv.mul_apply, D.Cbar_apply_coord, D.t_apply_coord]
+  rw [Subgroup.coe_mul, mul_apply_eq_comp, D.Cbar_apply_coord, D.t_apply_coord]
 
 private theorem add_self' (x : Vt S D.g D.t) : x + x = 0 := by
   rw [← two_smul (ZMod 2), show (2 : ZMod 2) = 0 from rfl, zero_smul]
@@ -412,7 +412,7 @@ theorem not_bad_of_eq_t_mul {k : G} (hbad : Bad S k) {c : D.Cbar}
         D.betaV_symm, hqψ, add_zero]
       rw [← two_smul (ZMod 2), show (2 : ZMod 2) = 0 from rfl, zero_smul]
     have huu : ρV c * ρV c = 1 := LinearEquiv.ext fun a => by
-      rw [LinearEquiv.mul_apply, hc2]
+      rw [mul_apply_eq_comp, hc2]
       rfl
     let U := (S.clSub (S.QG ⊓ S.Qa k)).comap (D.psiT c)
     have hU0 : U ≠ ⊥ := by
@@ -446,7 +446,7 @@ theorem not_bad_of_eq_t_mul {k : G} (hbad : Bad S k) {c : D.Cbar}
         rw [psiT_apply, psiT_apply, D.Cbar_apply_coord, hcE, map_add]
         congr 2
         have := congrArg (fun φ : Vt S D.g D.t ≃ₗ[ZMod 2] Vt S D.g D.t => φ v) hEc
-        simp only [LinearEquiv.mul_apply] at this
+        simp only [mul_apply_eq_comp] at this
         rw [this]
       rw [← h2]
       exact h1

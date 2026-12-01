@@ -44,7 +44,7 @@ theorem exists_restrict_commutatorSpace (ρ : X →* (V ≃ₗ[K] V)) (F : Subgr
       refine ⟨ρ g⁻¹ u, apply_mem_commutatorSpace (Subgroup.mem_map_of_mem ρ (F.inv_mem g.2)) hu,
         ?_⟩
       change ρ g (ρ g⁻¹ u) = u
-      rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
       rfl
   refine ⟨{ toFun := fun g => LinearEquiv.ofSubmodules (ρ g) U U (hmap g)
             map_one' := ?_
@@ -56,7 +56,7 @@ theorem exists_restrict_commutatorSpace (ρ : X →* (V ≃ₗ[K] V)) (F : Subgr
   · intro g h
     refine LinearEquiv.ext fun v => Subtype.ext ?_
     change ρ ((g * h : ↥F) : X) v = ρ g (ρ h v)
-    rw [Subgroup.coe_mul, map_mul, LinearEquiv.mul_apply]
+    rw [Subgroup.coe_mul, map_mul, mul_apply_eq_comp]
 
 end Restrict
 
@@ -86,7 +86,7 @@ theorem eq_one_of_odd_of_trivial_on {t : V ≃ₗ[K] V} {U : Submodule K V}
     refine LinearEquiv.ext fun v => ?_
     have h := htU _ (hU v)
     rw [map_sub, sub_eq_iff_eq_add] at h
-    rw [LinearEquiv.mul_apply, h]
+    rw [mul_apply_eq_comp, h]
     change _ = v
     have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
     have : t v - v + t v = (2 : K) • t v - v := by rw [two_smul]; abel

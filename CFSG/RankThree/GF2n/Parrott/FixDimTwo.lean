@@ -118,7 +118,7 @@ theorem fixSubmodule_eq_ker (x : H z) :
   let _ : CommGroup (QuotientV.V z) := commGroupV h
   let _ : Module (ZMod 2) (Additive (QuotientV.V z)) := moduleV h
   ext v
-  rw [mem_fixSubmodule_iff, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+  rw [mem_fixSubmodule_iff, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
     sub_eq_zero, mem_autFixedSubgroup]
   change conjV h x (Additive.toMul v) = Additive.toMul v ↔ conjVLinearMap h x v = v
   rw [conjVLinearMap_apply]

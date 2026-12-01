@@ -1784,20 +1784,20 @@ private theorem chapter2_claim10_p_part
     rw [Nat.sub_add_cancel hpow_one]
     exact hpDvdPow
   have hVal : padicValNat p (Nat.card Q + 1) = m + 1 := by
-    rw [hQplus]
+    rw [Nat.padicValNat_def, hQplus]
     calc
-      padicValNat p ((p ^ m - 1) ^ p + 1) =
-          padicValNat p ((p ^ m - 1) + 1) + padicValNat p p :=
+      multiplicity p ((p ^ m - 1) ^ p + 1) =
+          multiplicity p ((p ^ m - 1) + 1) + multiplicity p p :=
         by simpa using
-          (padicValNat.pow_add_pow hpOdd hpDvdBaseSucc hpNotDvdBase hpOdd)
+          (Nat.multiplicity_pow_add_pow hpOdd hpDvdBaseSucc hpNotDvdBase hpOdd)
       _ = m + 1 := by
-        have hpval : padicValNat p p = 1 := by
-          simpa only [pow_one] using (padicValNat.prime_pow (p := p) 1)
-        rw [Nat.sub_add_cancel hpow_one, padicValNat.prime_pow, hpval]
+        have hpval : multiplicity p p = 1 := by
+          simpa only [pow_one] using (Nat.multiplicity_prime_pow (p := p) 1)
+        rw [Nat.sub_add_cancel hpow_one, Nat.multiplicity_prime_pow, hpval]
   let uQ : ℕ := (Nat.card Q + 1).divMaxPow p
   have hQplusDecomp : Nat.card Q + 1 = p ^ (m + 1) * uQ := by
-    rw [← hVal]
-    exact (Nat.pow_padicValNat_mul_divMaxPow p (Nat.card Q + 1)).symm
+    rw [← hVal, Nat.padicValNat_def]
+    exact (Nat.pow_multiplicity_mul_divMaxPow p (Nat.card Q + 1)).symm
   have hpUQ : ¬ p ∣ uQ :=
     Nat.not_dvd_divMaxPow hch.B1.p_prime.one_lt (by omega)
   constructor

@@ -69,7 +69,7 @@ theorem zeta_eq_one_of_invariant {F : Type*} [Field F] {y₁ y₂ : GL (Fin 3) F
     apply LinearMap.ext
     intro w
     apply Subtype.ext
-    simp only [Module.End.mul_apply, LinearMap.smul_apply, Submodule.coe_smul, hfA, hfB]
+    simp only [mul_apply_eq_comp, LinearMap.smul_apply, Submodule.coe_smul, hfA, hfB]
     exact hcomm _
   have hdet : LinearMap.det fA * LinearMap.det fB =
       (ζ : F) ^ Module.finrank F W * (LinearMap.det fB * LinearMap.det fA) := by

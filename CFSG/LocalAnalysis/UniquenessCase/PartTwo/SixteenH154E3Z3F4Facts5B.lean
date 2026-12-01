@@ -110,22 +110,22 @@ theorem s16h_e3_z3f5_e_apply (v : V) :
 
 theorem s16h_e3_z3f5_pow_apply_succ (k : ℕ) (v : V) :
     (f ^ (k + 1)) v = f ((f ^ k) v) := by
-  rw [pow_succ', Module.End.mul_apply]
+  rw [pow_succ', mul_apply_eq_comp]
 
 theorem s16h_e3_z3f5_f_f (v : V) : f (f v) = (f ^ 2) v := by
-  rw [sq, Module.End.mul_apply]
+  rw [sq, mul_apply_eq_comp]
 
 theorem s16h_e3_z3f5_f_pow (k : ℕ) (v : V) : f ((f ^ k) v) = (f ^ (k + 1)) v :=
   (s16h_e3_z3f5_pow_apply_succ k v).symm
 
 theorem s16h_e3_z3f5_pow_f (k : ℕ) (v : V) : (f ^ k) (f v) = (f ^ (k + 1)) v := by
-  rw [pow_succ, Module.End.mul_apply]
+  rw [pow_succ, mul_apply_eq_comp]
 
 theorem s16h_e3_z3f5_f_e (hf5 : f ^ 5 = 1) (v : V) : f (s16h_e3_z3f5_e f v) =
     s16h_e3_z3f5_e f v := by
   rw [s16h_e3_z3f5_e_apply, map_add, map_add, map_add, map_add, s16h_e3_z3f5_f_f,
     s16h_e3_z3f5_f_pow 2, s16h_e3_z3f5_f_pow 3, s16h_e3_z3f5_f_pow 4, hf5,
-    Module.End.one_apply]
+    one_apply_eq_self]
   simp only [Nat.reduceAdd]
   abel
 
@@ -153,7 +153,7 @@ theorem s16h_e3_z3f5_eq_zero_of_eigen (hf5 : f ^ 5 = 1) {u : V} {c : F}
     | zero => simp
     | succ k ih => rw [s16h_e3_z3f5_pow_apply_succ, ih, map_smul, hc, smul_smul, pow_succ]
   have h5 := hpow 5
-  rw [hf5, Module.End.one_apply] at h5
+  rw [hf5, one_apply_eq_self] at h5
   have : (c ^ 5 - 1) • u = 0 := by rw [sub_smul, ← h5, one_smul, sub_self]
   rcases smul_eq_zero.mp this with h | h
   · have hc1 := s16h_e3_z3f5_eq_one_of_pow_five c (sub_eq_zero.mp h)
@@ -221,7 +221,7 @@ theorem s16h_e3_z3f5_exists_fixed (hV : finrank F V = 3) (hf5 : f ^ 5 = 1) :
     | zero => simp
     | succ k ih => rw [s16h_e3_z3f5_pow_apply_succ, ih, map_smul, hfw, smul_smul, pow_succ]
   have h5 := hpow 5
-  rw [hf5, Module.End.one_apply] at h5
+  rw [hf5, one_apply_eq_self] at h5
   have : (μ ^ 5 - 1) • w = 0 := by rw [sub_smul, ← h5, one_smul, sub_self]
   rcases smul_eq_zero.mp this with h | h
   · refine ⟨w, hw.2, ?_⟩
@@ -240,10 +240,10 @@ theorem s16h_e3_z3f5_pow_gcd_fix (y : Module.End F V) (x : V) (a b : ℕ) :
       intro k
       induction k with
       | zero => simp
-      | succ k ihk => rw [mul_add, mul_one, pow_add, Module.End.mul_apply, ha, ihk]
+      | succ k ihk => rw [mul_add, mul_one, pow_add, mul_apply_eq_comp, ha, ihk]
     apply ih _ ha
     have : (y ^ n) x = (y ^ (n % m)) ((y ^ (m * (n / m))) x) := by
-      rw [← Module.End.mul_apply, ← pow_add, Nat.mod_add_div]
+      rw [← mul_apply_eq_comp, ← pow_add, Nat.mod_add_div]
     rwa [hmul, hb, eq_comm] at this
 
 theorem s16h_e3_z3f5_C_add_C_mul_sq (s t : F) (Y : F[X]) :
@@ -278,15 +278,15 @@ theorem s16h_e3_z3f5_eq_smul_add_smul (hV : finrank F V = 3) (hf5 : f ^ 5 = 1) (
       push Not at h
       apply hf1
       ext v
-      rw [Module.End.one_apply, ← h v, s16h_e3_z3f5_f_e hf5]
+      rw [one_apply_eq_self, ← h v, s16h_e3_z3f5_f_e hf5]
     obtain ⟨v, hv⟩ := this
     exact ⟨v - s16h_e3_z3f5_e f v, sub_ne_zero.mpr hv.symm,
       by rw [map_sub, s16h_e3_z3f5_e_e hf5, sub_self]⟩
   have hefu : s16h_e3_z3f5_e f (f u) = 0 := by rw [s16h_e3_z3f5_e_comm, hu, map_zero]
   have hak : ∀ (k : ℕ) (v : V), a ((f ^ k) v) = (f ^ k) (a v) := fun k v => by
-    rw [← Module.End.mul_apply, (hcomm.pow_right k).eq, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, (hcomm.pow_right k).eq, mul_apply_eq_comp]
   have haf : ∀ v, a (f v) = f (a v) := fun v => by
-    rw [← Module.End.mul_apply, hcomm.eq, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, hcomm.eq, mul_apply_eq_comp]
   have hae : ∀ v, a (s16h_e3_z3f5_e f v) = s16h_e3_z3f5_e f (a v) := fun v => by
     rw [s16h_e3_z3f5_e_apply, s16h_e3_z3f5_e_apply, map_add, map_add, map_add, map_add, haf,
       hak, hak, hak]
@@ -344,8 +344,8 @@ theorem s16h_e3_z3f5_eq_smul_add_smul (hV : finrank F V = 3) (hf5 : f ^ 5 = 1) (
     induction k with
     | zero => simp
     | succ k ih =>
-      rw [pow_succ', Module.End.mul_apply, ih, ← Module.End.mul_apply, ((hay.pow_right k).eq),
-        Module.End.mul_apply, hau, ← Module.End.mul_apply, ← pow_succ]
+      rw [pow_succ', mul_apply_eq_comp, ih, ← mul_apply_eq_comp, ((hay.pow_right k).eq),
+        mul_apply_eq_comp, hau, ← mul_apply_eq_comp, ← pow_succ]
   have hyaeval : y = aeval f (C α + C β * X) := by
     simp [hy, Algebra.algebraMap_eq_smul_one]
   have hy4 : y ^ 4 = α • 1 + β • f ^ 4 := by
@@ -356,13 +356,13 @@ theorem s16h_e3_z3f5_eq_smul_add_smul (hV : finrank F V = 3) (hf5 : f ^ 5 = 1) (
       s16h_e3_z3f5_C_add_C_mul_pow_four, s16h_e3_z3f5_C_add_C_mul_pow_four, ← pow_mul,
       show 4 * 4 = 15 + 1 by rfl, pow_add, pow_one, show 15 = 5 * 3 by rfl, pow_mul]
     simp only [map_add, map_mul, aeval_C, aeval_X, map_pow, hf5, one_pow, one_mul]
-  have hyn : (y ^ n) u = u := by rw [← hapow, ha, Module.End.one_apply]
+  have hyn : (y ^ n) u = u := by rw [← hapow, ha, one_apply_eq_self]
   have hy15 : (y ^ 15) u = u := by
     obtain ⟨k, hk⟩ : ∃ k, n = k + 1 := Nat.exists_eq_succ_of_ne_zero (by rintro rfl; simp at hn)
     have h1 : (y ^ (15 + n)) u = (y ^ n) u := by
-      rw [show 15 + n = k + 16 by omega, pow_add, Module.End.mul_apply, hy16,
-        ← Module.End.mul_apply, ← pow_succ, ← hk]
-    rwa [pow_add, Module.End.mul_apply, hyn] at h1
+      rw [show 15 + n = k + 16 by omega, pow_add, mul_apply_eq_comp, hy16,
+        ← mul_apply_eq_comp, ← pow_succ, ← hk]
+    rwa [pow_add, mul_apply_eq_comp, hyn] at h1
   have hy3 : (y ^ 3) u = u := by
     have hg := s16h_e3_z3f5_pow_gcd_fix y u 15 n hy15 hyn
     have hgd : Nat.gcd 15 n ∣ 3 := by
@@ -379,20 +379,20 @@ theorem s16h_e3_z3f5_eq_smul_add_smul (hV : finrank F V = 3) (hf5 : f ^ 5 = 1) (
     clear hr
     induction r with
     | zero => simp
-    | succ r ih => rw [pow_succ, Module.End.mul_apply, hg, ih]
+    | succ r ih => rw [pow_succ, mul_apply_eq_comp, hg, ih]
   have hβ : β = 0 := by
     by_contra hβ
     have h4 : (y ^ 4) u = y u := by
-      rw [pow_succ', Module.End.mul_apply, hy3]
+      rw [pow_succ', mul_apply_eq_comp, hy3]
     rw [hy4, hyv] at h4
-    simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply] at h4
+    simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self] at h4
     have h4' : (f ^ 4) u = f u := smul_right_injective V hβ (add_left_cancel h4)
     have hf2 : (f ^ 2) u = u := by
       have := congrArg f h4'
-      rw [s16h_e3_z3f5_f_pow, hf5, Module.End.one_apply, s16h_e3_z3f5_f_f] at this
+      rw [s16h_e3_z3f5_f_pow, hf5, one_apply_eq_self, s16h_e3_z3f5_f_f] at this
       exact this.symm
     have hfu : f u = (1 : F) • u := by
-      rw [one_smul, ← h4', show 4 = 2 + 2 by rfl, pow_add, Module.End.mul_apply, hf2, hf2]
+      rw [one_smul, ← h4', show 4 = 2 + 2 by rfl, pow_add, mul_apply_eq_comp, hf2, hf2]
     exact hu0 (s16h_e3_z3f5_eq_zero_of_eigen hf5 hu hfu)
   have hau' : a u = α • u := by rw [hau, hyv, hβ, zero_smul, add_zero]
   have hafu : a (f u) = α • f u := by rw [haf, hau', map_smul]
@@ -402,10 +402,10 @@ theorem s16h_e3_z3f5_eq_smul_add_smul (hV : finrank F V = 3) (hf5 : f ^ 5 = 1) (
       intro k
       induction k with
       | zero => simp
-      | succ k ih => rw [pow_succ', Module.End.mul_apply, ih, map_smul, hax, smul_smul,
+      | succ k ih => rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hax, smul_smul,
           ← pow_succ]
     have h := hpow n
-    rw [ha, Module.End.one_apply] at h
+    rw [ha, one_apply_eq_self] at h
     have hγ : γ ≠ 0 := by
       rintro rfl
       rw [zero_pow (by rintro rfl; simp at hn), zero_smul] at h
@@ -419,13 +419,13 @@ theorem s16h_e3_z3f5_eq_smul_add_smul (hV : finrank F V = 3) (hf5 : f ^ 5 = 1) (
   fin_cases i
   · show a u = (α • (1 - s16h_e3_z3f5_e f) + μ • s16h_e3_z3f5_e f) u
     rw [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply, LinearMap.sub_apply,
-      Module.End.one_apply, hu, sub_zero, smul_zero, add_zero, hau']
+      one_apply_eq_self, hu, sub_zero, smul_zero, add_zero, hau']
   · show a (f u) = (α • (1 - s16h_e3_z3f5_e f) + μ • s16h_e3_z3f5_e f) (f u)
     rw [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply, LinearMap.sub_apply,
-      Module.End.one_apply, hefu, sub_zero, smul_zero, add_zero, hafu]
+      one_apply_eq_self, hefu, sub_zero, smul_zero, add_zero, hafu]
   · show a w = (α • (1 - s16h_e3_z3f5_e f) + μ • s16h_e3_z3f5_e f) w
     rw [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply, LinearMap.sub_apply,
-      Module.End.one_apply, hew, sub_self, smul_zero, zero_add, haw]
+      one_apply_eq_self, hew, sub_self, smul_zero, zero_add, haw]
 
 omit [FiniteDimensional F V] in
 theorem s16h_e3_z3f5_pow_mod_five (hf5 : f ^ 5 = 1) (m : ℕ) (x : V) :
@@ -442,7 +442,7 @@ theorem s16h_e3_z3f5_tau_e (hf5 : f ^ 5 = 1) (τ : V →+ V) {k : ℕ} (hk : ¬ 
     | zero => intro v; simp
     | succ i ih =>
       intro v
-      rw [s16h_e3_z3f5_pow_apply_succ, hτ, ih, ← Module.End.mul_apply, ← pow_add, mul_add,
+      rw [s16h_e3_z3f5_pow_apply_succ, hτ, ih, ← mul_apply_eq_comp, ← pow_add, mul_add,
         mul_one, add_comm]
   have hτ1 : τ (f v) = (f ^ (k * 1)) (τ v) := by rw [mul_one]; exact hτ v
   rw [s16h_e3_z3f5_e_apply, map_add, map_add, map_add, map_add, hτ1, hτi, hτi, hτi,
@@ -458,7 +458,7 @@ theorem s16h_e3_z3f5_tau_conj (τ : V →+ V)
     τ ((α • (1 - s16h_e3_z3f5_e f) + μ • s16h_e3_z3f5_e f) v) =
       (α ^ 2 • (1 - s16h_e3_z3f5_e f) + μ ^ 2 • s16h_e3_z3f5_e f) (τ v) := by
   simp only [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.sub_apply,
-    Module.End.one_apply]
+    one_apply_eq_self]
   rw [map_add, hτs, hτs, map_sub, hτe]
 
 omit [FiniteDimensional F V] in
@@ -467,8 +467,8 @@ theorem s16h_e3_z3f5_sq_mul_eq_one (hf5 : f ^ 5 = 1) {α μ : F} (hα : α ^ 3 =
     (α ^ 2 • (1 - s16h_e3_z3f5_e f) + μ ^ 2 • s16h_e3_z3f5_e f) *
       (α • (1 - s16h_e3_z3f5_e f) + μ • s16h_e3_z3f5_e f) = 1 := by
   ext v
-  simp only [Module.End.mul_apply, LinearMap.add_apply, LinearMap.smul_apply,
-    LinearMap.sub_apply, Module.End.one_apply, map_add, map_sub, map_smul,
+  simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.smul_apply,
+    LinearMap.sub_apply, one_apply_eq_self, map_add, map_sub, map_smul,
     s16h_e3_z3f5_e_e hf5, sub_self, smul_zero, zero_add, smul_smul]
   rw [add_sub_cancel_right, smul_smul, ← pow_succ', ← pow_succ', hα, hμ, one_smul, one_smul,
     sub_add_cancel]

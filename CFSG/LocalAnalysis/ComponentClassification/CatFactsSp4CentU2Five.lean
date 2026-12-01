@@ -71,7 +71,7 @@ theorem U0_mul_U0 (hc : c * c = -1) :
 
 theorem levi_mem_centralizer_U0 (hc : c * c = -1) (A : GL (Fin 2) K) :
     levi K A ∈ centralizer ({U0 hc} : Set (StatedSp 2 K)) := by
-  rw [mem_centralizer_singleton_iff, U0, ← map_mul, ← map_mul]
+  rw [mem_centralizer_singleton_iff, U0, commute_iff_eq, ← map_mul, ← map_mul]
   congr 1
   ext1
   simp [scalarGL]
@@ -138,10 +138,10 @@ theorem card_GL_le_card_centralizer_U0 [Finite K] (h2 : (2 : K) ≠ 0) (hc : c *
     ring
   have hle : (levi K).range ≤ Q := by
     rintro _ ⟨A, rfl⟩
-    rw [hQdef, mem_comap, hCdef, mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [hQdef, mem_comap, hCdef, mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     exact congrArg _ (mem_centralizer_singleton_iff.mp (levi_mem_centralizer_U0 hc A))
   have hJQ : swapJ K ∈ Q := by
-    rw [hQdef, mem_comap, hCdef, mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
+    rw [hQdef, mem_comap, hCdef, mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
       swapJ_mul_U0 hc, map_mul, proj_negOneSp, mul_one]
   have hlt : Nat.card (levi K).range * 2 ≤ Nat.card Q := by
     obtain ⟨k, hk⟩ := Subgroup.card_dvd_of_le hle

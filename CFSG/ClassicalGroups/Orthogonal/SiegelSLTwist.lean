@@ -69,7 +69,7 @@ theorem SLSetting.exists_equivariant_of_isStar (hs : SLSetting Qf ρ)
     have h2 : ρ (g'⁻¹ * g) r = r := hs.apply_eq_self_of_mulVec_eq hst hfix
       (hrP ▸ Submodule.mem_span_singleton_self r)
     calc ρ g' r = ρ g' (ρ (g'⁻¹ * g) r) := by rw [h2]
-      _ = ρ g r := by rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel_left]
+      _ = ρ g r := by rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
   refine ⟨F, hF0, fun g x => ?_, fun x hx => ?_⟩
   · by_cases hx : x = 0
     · subst hx

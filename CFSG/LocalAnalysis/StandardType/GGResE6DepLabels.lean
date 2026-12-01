@@ -1145,7 +1145,6 @@ section ExactTwoTableConsumeCertificates
 theorem GGResHyp.not_e6_exactTwo_either_of_splitE6_L
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} {y : G} {K : Subgroup G}
-    [Fact (Nat.Prime 3)]
     (hH : GGResHyp 3 B Bs x L D J y K)
     (hMark : GGInnerDiagOnLabel (fun _ lab => GGE6DepLabel lab ∧ 3 ∣ 2 ^ lab.n - 1) 3 Bs L)
     (hnoRowL : ¬ GGResRowAt ggRowTwoNode 3 J L) :
@@ -1360,7 +1359,6 @@ theorem GGResHyp.not_e6_exactTwo_either_of_splitE6_L
 theorem GGResHyp.rowTwoNode_of_e6_exactTwo_either_of_splitE6_L
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} {y : G} {K : Subgroup G}
-    [Fact (Nat.Prime 3)]
     (hH : GGResHyp 3 B Bs x L D J y K)
     (hMark : GGInnerDiagOnLabel (fun _ lab => GGE6DepLabel lab ∧ 3 ∣ 2 ^ lab.n - 1) 3 Bs L)
     (hD : GGResLeviDatumExact2 3 Bs L J K ggSelAny ggTypLE6 ∨
@@ -2351,7 +2349,6 @@ section TwE6KRankSixCertificates
 
 
 theorem GGResHyp.twE6_exactTwo_K_diagram_and_Bs_count
-    [Fact (Nat.Prime 3)]
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} {y : G} {K : Subgroup G}
     (hH : GGResHyp 3 B Bs x L D J y K)
@@ -2370,7 +2367,6 @@ theorem GGResHyp.twE6_exactTwo_K_diagram_and_Bs_count
     hH.card_Bs_six_or_seven_of_e6_exactTwo (Or.inl hD) hMJ'⟩
 
 theorem GGResHyp.twE6_exactTwo_K_refinement
-    [Fact (Nat.Prime 3)]
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} {y : G} {K : Subgroup G}
     (hH : GGResHyp 3 B Bs x L D J y K)

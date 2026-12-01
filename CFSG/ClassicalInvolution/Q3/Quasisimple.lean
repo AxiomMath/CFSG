@@ -107,8 +107,8 @@ theorem IsClassicalMember3.map_centerQuotient (hO : classicalInvolutionOddCore Y
     set Ct : Subgroup Y := (Subgroup.centralizer ({π z} : Set (Y ⧸ Subgroup.center Y))).comap π
       with hCt
     have hCC : Subgroup.centralizer ({z} : Set Y) ≤ Ct := fun c hc => by
-      rw [hCt, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-        Subgroup.mem_centralizer_singleton_iff.mp hc]
+      rw [hCt, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
+      exact (Subgroup.mem_centralizer_singleton_iff.mp hc).map π
     have hsub : IsSubnormal L Ct :=
       isSubnormal_trans h.subnormal
         (IsSubnormal.step hCC (centralizer_subgroupOf_normal_comap_center z)

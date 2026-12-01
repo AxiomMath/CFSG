@@ -205,7 +205,7 @@ theorem ggBTwoPumpEndpoint_order_bound
     exact fun h9 => absurd (h9.trans hAX_dvd_48) (by norm_num)
 
 theorem ggBTwoLineJDatum_of_basis
-    {G : Type} [Group G] {Bs J : Subgroup G} [Fact (Nat.Prime 3)]
+    {G : Type} [Group G] {Bs J : Subgroup G}
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     (ι : Additive ↥Bs ≃+ V) (h : Module.Basis (Fin 4) (ZMod 3) V)
     (φ : Fin 4 → MulAut ↥Bs) (α : Fin 4 → Module.Dual (ZMod 3) V)
@@ -708,7 +708,7 @@ private theorem b2Span_smul {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
   exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
 
 theorem GGResQTwoResidualCellTag.lineJDatum_B2
-    {G : Type} [Group G] {Bs J : Subgroup G} [Fact (Nat.Prime 3)]
+    {G : Type} [Group G] {Bs J : Subgroup G}
     {Λ : Type} [Fintype Λ] [DecidableEq Λ] {b : Λ}
     {CL : Matrix Λ Λ ℤ}
     {CK : Matrix (Option {i : Λ // i ≠ b}) (Option {i : Λ // i ≠ b}) ℤ}
@@ -774,8 +774,8 @@ theorem GGResQTwoResidualCellTag.lineJDatum_B2
         simpa using h
       fin_cases i <;> fin_cases j <;>
         (simp [A, H, A0, H0, f, lam, b2Idx, hL, hCe, hC',
-          GGResLineJType.cartan, CartanMatrix.B_two, smul_eq_mul]
-        ; try (first | exact hz1 | exact hz2))
+          GGResLineJType.cartan, CartanMatrix.B_two, smul_eq_mul]) <;>
+          (first | exact hz1 | exact hz2)
     · have hC' : C = !![2, -1, 0; -1, 2, -1; 0, -2, 2] := by
         have h1 : C = CartanMatrix.C 3 := by
           simpa [ggResQTwoResidualData] using hC
@@ -814,7 +814,7 @@ theorem GGResQTwoResidualCellTag.lineJDatum_B2
     (hLI.comp f hfinj), hgen⟩
 
 theorem ggResQTwoLeviDatumCell_lineJDatum_B2
-    {G : Type} [Group G] [Fact (Nat.Prime 3)]
+    {G : Type} [Group G]
     {Bs L J K : Subgroup G}
     (hD : GGResLeviDatumCell 3 Bs L J K ggSelI (ggTypRankLt 8)
       GGResQTwoResidualCellB2) :
@@ -1069,8 +1069,7 @@ private theorem b2ResidualB3_contradiction
     intro i j
     fin_cases i <;> fin_cases j <;>
       (simp [A, H, A0, H0, lam, b2Idx, hb2, hLz, hK_none1, hK_none2, hK_1none,
-        hK_2none, hCKaa', hu'', hv'']
-       try decide)
+        hK_2none, hCKaa', hu'', hv'']) <;> decide
   have hφ0 : ∀ k w, ggLin (p := 3) ι (P0 k) w = w - A k w • H k := by
     intro k w
     rw [hφ (b2Idx e k) w]

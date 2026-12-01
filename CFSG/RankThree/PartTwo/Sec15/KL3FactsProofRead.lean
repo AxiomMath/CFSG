@@ -76,7 +76,7 @@ theorem linRoot_injective : Function.Injective (linRoot (K := K)) := by
 
 theorem linRoot_mul (a b : K) : linRoot a * linRoot b = 0 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [linRoot, mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp [linRoot, Matrix.mul_apply, Fin.sum_univ_three]
 
 theorem coe_tOne_eq : ((tOne K : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
     !![1, 0, 0; 0, -1, 0; 0, 0, -1] := by
@@ -96,7 +96,7 @@ theorem linRoot_comm (a : K) :
   rw [Units.val_mul, Units.val_mul, coe_tOne_eq]
   change (1 + linRoot a) * _ = _ * (1 + linRoot a)
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [linRoot, mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp [linRoot, Matrix.mul_apply, Fin.sum_univ_three]
 
 @[expose] noncomputable def uniRoot (h : UnitaryFieldData p f K) (u : K) :
     h.traceZero →+ Matrix (Fin 3) (Fin 3) K where
@@ -135,7 +135,7 @@ theorem uniRoot_mem (h : UnitaryFieldData p f K) {u : K} (hu : h.bar u * u = -1)
     simp
     linear_combination (-(a : K) ^ 2) * hu
   · ext i j
-    fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, ha, hbb, transpose_apply]
+    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three, ha, hbb, Matrix.transpose_apply]
     all_goals first | ring1 | linear_combination (-(a : K) ^ 2) * hu
 
 theorem uniRoot_comm (h : UnitaryFieldData p f K) {u : K} (hu : h.bar u * u = -1)
@@ -147,7 +147,7 @@ theorem uniRoot_comm (h : UnitaryFieldData p f K) {u : K} (hu : h.bar u * u = -1
   change (1 + uniRoot h u a) * _ = _ * (1 + uniRoot h u a)
   simp only [uniRoot, AddMonoidHom.coe_mk, ZeroHom.coe_mk]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
 
 theorem nsmul_eq_zero_of_piField (hK : PiField π p f K) (x : K) : p • x = 0 := by
   have := hK.finite

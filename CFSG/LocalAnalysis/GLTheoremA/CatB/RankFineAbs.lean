@@ -65,9 +65,9 @@ theorem apply_fixed_of_normalizes {M : Type*} [Group M] (ρ : M →* Module.End 
     (hy : ∀ t : ↥T, ρ (t : M) y = y) (t : ↥T) : ρ (t : M) (ρ e y) = ρ e y := by
   have ht' : e⁻¹ * (t : M) * e⁻¹⁻¹ ∈ T := hN _ (E.inv_mem he) _ t.2
   have h1 : ρ (e⁻¹ * (t : M) * e⁻¹⁻¹) y = y := hy ⟨_, ht'⟩
-  rw [← Module.End.mul_apply, ← map_mul]
+  rw [← mul_apply_eq_comp, ← map_mul]
   have : (t : M) * e = e * (e⁻¹ * (t : M) * e⁻¹⁻¹) := by group
-  rw [this, map_mul, Module.End.mul_apply, h1]
+  rw [this, map_mul, mul_apply_eq_comp, h1]
 
 theorem card_mul_le_of_normalizes
     (B : LinearMap.BilinForm (ZMod 2) V) (hB : B.Nondegenerate) (hrefl : B.IsRefl)
@@ -115,7 +115,7 @@ theorem card_mul_le_of_normalizes
     have hρPiso : ∀ p : ↥E × A, ∀ x y, B (ρP p x) (ρP p y) = B x y := by
       intro p x y
       rw [hρP]
-      simp only [Module.End.mul_apply]
+      simp only [mul_apply_eq_comp]
       rw [hρ, hα]
     have hinv : ∀ p : ↥E × A, ∀ x, (∀ t, τ t x = x) → ∀ t, τ t (ρP p x) = ρP p x := by
       intro p x hx t
@@ -124,13 +124,13 @@ theorem card_mul_le_of_normalizes
         have h1 := (hαρ p.2 (t' : M)).eq
         have h2 : ρ (t' : M) (α p.2 x) = α p.2 (ρ (t' : M) x) := by
           have := congrArg (fun f : Module.End (ZMod 2) V => f x) h1
-          simpa [Module.End.mul_apply] using this.symm
+          simpa [mul_apply_eq_comp] using this.symm
         rw [h2]
         have h3 : ρ (t' : M) x = x := hx t'
         rw [h3]
       show ρ (t : M) (ρP p x) = ρP p x
       rw [hρP]
-      simp only [Module.End.mul_apply]
+      simp only [mul_apply_eq_comp]
       exact apply_fixed_of_normalizes ρ hN p.1.2 hαx t
     have hmain := Rank3.fixed_eq_top_of_full (E := ↥E × A) B hP3 hB hrefl ρP hρPiso hT τ
       (fun t => hρ t) hinv heven hfull

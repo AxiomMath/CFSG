@@ -201,7 +201,7 @@ private theorem q1F4_marking_component
     constructor
     · intro h
       have hx := congrArg (fun z => z * ru) h
-      simpa only [mul_assoc, inv_mul_cancel, mul_one] using hx.symm
+      simpa only [mul_assoc, inv_mul_cancel, mul_one, Commute, SemiconjBy] using hx.symm
     · intro h
       calc ru * x * ru⁻¹ = x * ru * ru⁻¹ := by rw [← h]
         _ = x := by group

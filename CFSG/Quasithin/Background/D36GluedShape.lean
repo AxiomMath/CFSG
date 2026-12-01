@@ -77,7 +77,8 @@ theorem glued_swap_decomp {X A : Subgroup (MulAut Y)} {U U' : Subgroup Y}
     have hc := Subgroup.card_mul_index ((A ⊓ stabSub U).subgroupOf A)
     rw [hidx, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hA₀le).toEquiv] at hc
     unfold rk
-    rw [← hc, padicValNat.mul Nat.card_pos.ne' (by norm_num), padicValNat_self]
+    rw [← hc, Nat.padicValNat_def, Nat.multiplicity_mul Nat.card_pos.ne' (by norm_num),
+      Nat.padicValNat_def, Nat.Prime.multiplicity_self]
   exact ⟨a, haA, haU, ha1, haa, hcomm, hAeq, hrkA⟩
 
 private def commEndS (g : MulAut Y) : Y →* Y where
@@ -109,7 +110,8 @@ private theorem rk_eq_add_rk_map (ψ : Y →* Y) (K : Subgroup Y) :
     rw [hker]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left : K ⊓ ψ.ker ≤ K)).toEquiv
   unfold rk
-  rw [hcard, hker', hrange, padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne']
+  rw [hcard, hker', hrange, Nat.padicValNat_def, Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne',
+    Nat.padicValNat_def, Nat.padicValNat_def]
 
 theorem glued_swap_shape {X A : Subgroup (MulAut Y)} {U U' : Subgroup Y}
     (hP : GluedPair X U U') (hUU' : U ≠ U') (h3 : rk ↥(U ⊓ U') + 2 < rk ↥U)

@@ -51,32 +51,32 @@ theorem not_isSolvable_Halpha_conj (hC : HypothesisC D) (g : G)
 
 omit [Finite G] in
 theorem derivedSeries_Halpha_conj_ne (hC : HypothesisC D) (g : G)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2) :
-    derivedSeries (Halpha D (hC.conj g).alpha) 1 ≠
-      derivedSeries (Halpha D (hC.conj g).alpha) 2 := by
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2) :
+    Subgroup.derivedSeries (Halpha D (hC.conj g).alpha) 1 ≠
+      Subgroup.derivedSeries (Halpha D (hC.conj g).alpha) 2 := by
   intro h
-  have h1 := map_derivedSeries_eq (f := ((conjEquiv hC g).symm :
+  have h1 := Subgroup.map_derivedSeries_eq (f := ((conjEquiv hC g).symm :
     Halpha D (hC.conj g).alpha →* Halpha D hC.alpha))
     (conjEquiv hC g).symm.surjective 1
-  have h2 := map_derivedSeries_eq (f := ((conjEquiv hC g).symm :
+  have h2 := Subgroup.map_derivedSeries_eq (f := ((conjEquiv hC g).symm :
     Halpha D (hC.conj g).alpha →* Halpha D hC.alpha))
     (conjEquiv hC g).symm.surjective 2
   exact hne (by rw [← h1, ← h2, h])
 
 omit [Finite G] in
 theorem derivedSeries_quotient_Halpha_conj_ne (hC : HypothesisC D) (g : G)
-    (hne : derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 1 ≠
-      derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 2) :
-    derivedSeries
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 1 ≠
+      Subgroup.derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 2) :
+    Subgroup.derivedSeries
         (Halpha D (hC.conj g).alpha ⧸ CFSG.solvableRadical (Halpha D (hC.conj g).alpha)) 1 ≠
-      derivedSeries
+      Subgroup.derivedSeries
         (Halpha D (hC.conj g).alpha ⧸ CFSG.solvableRadical (Halpha D (hC.conj g).alpha)) 2 := by
   intro h
   let e := QuotientGroup.congr (CFSG.solvableRadical (Halpha D hC.alpha))
     (CFSG.solvableRadical (Halpha D (hC.conj g).alpha)) (conjEquiv hC g)
     (conjRadical_map hC g)
-  have h1 := map_derivedSeries_eq (f := e.symm.toMonoidHom) e.symm.surjective 1
-  have h2 := map_derivedSeries_eq (f := e.symm.toMonoidHom) e.symm.surjective 2
+  have h1 := Subgroup.map_derivedSeries_eq (f := e.symm.toMonoidHom) e.symm.surjective 1
+  have h2 := Subgroup.map_derivedSeries_eq (f := e.symm.toMonoidHom) e.symm.surjective 2
   exact hne (by rw [← h1, ← h2, h])
 
 omit [Finite G] in

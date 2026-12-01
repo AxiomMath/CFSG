@@ -114,14 +114,14 @@ theorem w4t_tensor_core [Nontrivial Y] {K₁ K₂ : Subgroup (GLV Y)}
     intro hR
     refine hτ1 (LinearEquiv.ext fun w => ?_)
     have h : ((τ : Module.End (ZMod 2) Y) - 1) w ∈ R := LinearMap.mem_range_self _ w
-    rw [hR, Submodule.mem_bot, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h
+    rw [hR, Submodule.mem_bot, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h
     exact h
   have hmatch₁ : ∀ v ∈ R, ∀ k ∈ K₁, ∃ y ∈ K₂, k v = y v := by
     intro v hv k hk
     refine ⟨τ * k⁻¹ * τ, hτ₁ _ (inv_mem hk), ?_⟩
     have h := hDfix k⁻¹ (inv_mem hk) v hv
     have h' : (k * (k⁻¹ * (τ * k⁻¹ * τ))) v = k v := by
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       exact congrArg k h
     rw [mul_inv_cancel_left] at h'
     exact h'.symm
@@ -130,7 +130,7 @@ theorem w4t_tensor_core [Nontrivial Y] {K₁ K₂ : Subgroup (GLV Y)}
     have h : ((τ * y * τ) * (τ * (τ * y * τ) * τ)) v = v := hDfix _ (hτ₂ y hy) v hv
     rw [hττ] at h
     calc y v = ((τ * y * τ)⁻¹ * ((τ * y * τ) * y)) v := by rw [inv_mul_cancel_left]
-      _ = (τ * y * τ)⁻¹ v := by rw [LinearEquiv.mul_apply, h]
+      _ = (τ * y * τ)⁻¹ v := by rw [mul_apply_eq_comp, h]
   obtain ⟨F, _, _, _, _, hcom, V₀, V₁, _, _, _, _, _, _, ρ₀, ρ₁, e, hnt₀, hnt₁, he₀, he₁⟩ :=
     K147L2Pair.exists_tensor_field hcomm hirr
   have : Finite V₀ := Module.finite_of_finite F
@@ -169,13 +169,13 @@ theorem w4t_tensor_core [Nontrivial Y] {K₁ K₂ : Subgroup (GLV Y)}
     intro a ha s hs
     have h1 : ∀ x, ρ₀ a x = s • x := fun x => LinearMap.congr_fun hs x
     refine ha (hZ hper₁ a fun g => hinj₀ (LinearEquiv.ext fun v => ?_))
-    rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, h1, h1, map_smul]
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, h1, h1, map_smul]
   have hnsc₁ : ∀ b : ↥K₂, b ≠ 1 → ∀ s : F,
       ((ρ₁ b : V₁ ≃ₗ[F] V₁) : V₁ →ₗ[F] V₁) ≠ s • LinearMap.id := by
     intro b hb s hs
     have h1 : ∀ x, ρ₁ b x = s • x := fun x => LinearMap.congr_fun hs x
     refine hb (hZ hper₂ b fun g => hinj₁ (LinearEquiv.ext fun v => ?_))
-    rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, h1, h1, map_smul]
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, h1, h1, map_smul]
   obtain ⟨a, ha⟩ := exists_ne (1 : ↥K₁)
   let b : ↥K₂ := ⟨τ * (a : GLV Y)⁻¹ * τ, hτ₁ _ (inv_mem a.2)⟩
   have hd₁le := K147L2Pair.pow_finrank_le_card_sq e _ _ (hnsc₀ a ha) τ a fun w => by
@@ -280,7 +280,7 @@ theorem w4t_tensor_rkIdx_eq [ExpTwo W] (s : MulAut W) :
   have hmem : ∀ w : W, w ∈ fixV (Subgroup.zpowers s) ↔ Additive.ofMul w ∈ LinearMap.ker f := by
     intro w
     rw [w4t_tensor_mem_fixV_zpowers, LinearMap.mem_ker, hf, LinearMap.sub_apply,
-      Module.End.one_apply, sub_eq_zero, LinearEquiv.coe_coe, toGL_apply]
+      one_apply_eq_self, sub_eq_zero, LinearEquiv.coe_coe, toGL_apply]
     exact ⟨fun h => congrArg Additive.ofMul h, fun h => Additive.ofMul.injective h⟩
   have hcardker : Nat.card (fixV (Subgroup.zpowers s)) = Nat.card (LinearMap.ker f) :=
     Nat.card_congr
@@ -299,7 +299,7 @@ theorem w4t_tensor_rkIdx_eq [ExpTwo W] (s : MulAut W) :
     Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos _) (hidx.trans (mul_comm _ _))
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   unfold rkIdx
-  rw [hi, padicValNat.prime_pow]
+  rw [hi, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem tensor_or_two_mul_le (hW : ∀ w : W, w ^ 2 = 1) (ht2 : orderOf t = 2)
     (hmove : L.map (MulAut.conj t).toMonoidHom ≠ L)
@@ -317,7 +317,7 @@ theorem tensor_or_two_mul_le (hW : ∀ w : W, w ^ 2 = 1) (ht2 : orderOf t = 2)
   have ht : t * t = 1 := by rw [← sq, ← ht2, pow_orderOf_eq_one]
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
   have : Nontrivial W := by
-    obtain ⟨w, -, hw⟩ := _root_.IsConcreteLE.exists_of_lt hirr.1
+    obtain ⟨w, -, hw⟩ := IsConcreteLE.exists_of_lt hirr.1
     exact ⟨⟨w, 1, fun h => hw (h ▸ Subgroup.one_mem _)⟩⟩
   have hinjGL : Function.Injective (toGL : MulAut W →* GLV (Additive W)) := toGL_injective
   set K₁ : Subgroup (GLV (Additive W)) := L.map toGL with hK₁
@@ -380,7 +380,7 @@ theorem tensor_or_two_mul_le (hW : ∀ w : W, w ^ 2 = 1) (ht2 : orderOf t = 2)
       rw [htinv, map_mul, map_mul, map_mul]
     have e2 : ((toGL t : Module.End (ZMod 2) (Additive W)) - 1) a =
         Additive.ofMul (t (Additive.toMul a) * (Additive.toMul a)⁻¹) := by
-      rw [LinearMap.sub_apply, Module.End.one_apply, ofMul_mul, ofMul_inv, ← sub_eq_add_neg]
+      rw [LinearMap.sub_apply, one_apply_eq_self, ofMul_mul, ofMul_inv, ← sub_eq_add_neg]
       rfl
     rw [e, e2, toGL_apply, h]
   rcases w4t_tensor_core hcomm' hirr' hn ((L.equivMapOfInjective toGL hinjGL).symm.trans e₁) hτ

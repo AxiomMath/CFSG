@@ -79,7 +79,7 @@ theorem conjAut_fieldAut_psuToPSL (A : unitaryIsom3 h) (σ : K ≃+* K) (x : uni
     congr 1
     apply Subtype.ext
     rw [coe_slConjugation, coe_suToSL, coe_suConj, Units.val_mul, Units.val_mul,
-      Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, coe_suToSL, coe_suField,
+      Matrix.SpecialLinearGroup.map_apply_coe, coe_suToSL, coe_suField,
       UnitaryHigher.coe_glAut]
     rfl
 

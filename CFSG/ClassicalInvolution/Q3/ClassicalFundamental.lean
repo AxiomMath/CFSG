@@ -79,7 +79,7 @@ theorem IsClassicalMember3.exists_lift (ψ : K →* X) (hψ : Function.Surjectiv
       exact ⟨β s, ⟨s, rfl⟩, by rw [hβ, hs]⟩
   have hLC : L' ≤ Subgroup.centralizer ({z'} : Set K) := by
     rintro _ ⟨s, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hz', ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, hz', commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact (Subgroup.mem_center_iff.mp
       ((mem_center_sl2_iff (-1 : SL(2, ZMod 3))).mpr (Or.inr rfl))) s
@@ -101,8 +101,8 @@ theorem IsClassicalMember3.exists_lift (ψ : K →* X) (hψ : Function.Surjectiv
         Subgroup.centralizer ({z'} : Set K) = Subgroup.centralizer ({z'} : Set K) := by
       apply inf_eq_right.mpr
       intro c hc
-      rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, ← hψz', ← map_mul,
-        ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hc]
+      rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, ← hψz']
+      exact (Subgroup.mem_centralizer_singleton_iff.mp hc).map ψ
     rw [h2'] at h1
     refine isSubnormal_trans (isSubnormal_of_normal_subgroupOf (le_inf hL'le hLC) ?_) h1
     rw [Subgroup.normal_subgroupOf_iff (le_inf hL'le hLC)]

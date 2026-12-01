@@ -336,7 +336,7 @@ theorem card_C (i : Fin 3) :
 
 theorem V_le_C (i : Fin 3) : V i ≤ centralizer ({ai i} : Set G12) := by
   intro v hv
-  rw [mem_centralizer_singleton_iff, eq_iff_tbl, tblG_mul, tblG_mul, tbl_ai]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, eq_iff_tbl, tblG_mul, tblG_mul, tbl_ai]
   have := (vstruct i).2.2.2.2.2.1 _ hv
   rw [commT, beq_iff_eq] at this
   exact this

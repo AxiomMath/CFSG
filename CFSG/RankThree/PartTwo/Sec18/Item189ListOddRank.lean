@@ -7,6 +7,7 @@ public import CFSG.Walter.Bender1970.S2.PSL2Overgroups
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census424Rest.TypeL3Two
 public import CFSG.RankThree.PartTwo.Sec17.Item17HeadProofPrime
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldFixed
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -87,7 +88,7 @@ theorem list189U3Odd_of (h1812 : Item181_2) (h184 : Item184_1) (h187 : Item187) 
 
 end OddRank
 
-theorem nonempty_projSL_two_five_equiv_two_two [Fact (Nat.Prime 5)] :
+theorem nonempty_projSL_two_five_equiv_two_two :
     Nonempty (projSL 2 (GaloisField 5 1) ≃* projSL 2 (GaloisField 2 2)) := by
   obtain ⟨e⟩ := CFSG.Walter.nonempty_psl2_five_mulEquiv_psl2_four
   exact ⟨((Sec4.projSLEquivPSL (GaloisField 5 1)).trans e).trans

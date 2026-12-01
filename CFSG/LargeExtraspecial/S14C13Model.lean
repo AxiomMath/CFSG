@@ -19,20 +19,20 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMo
 
 theorem nonempty_isometryGroup_equiv_statedSp {β : LinearMap.BilinForm (ZMod 2) V}
     (hβ : β.IsAlt) (hnd : β.Nondegenerate) (hdim : finrank (ZMod 2) V = 6) :
-    Nonempty (TauCeti.BilinForm.isometryGroup β ≃* CFSG.Sporadic.Co2Smith.Sp62) := by
+    Nonempty (LinearMap.BilinForm.isometryGroup β ≃* CFSG.Sporadic.Co2Smith.Sp62) := by
   obtain ⟨s, hs, ⟨e⟩⟩ :=
     CFSG.RankThree.PartOne.KCSpIsotypic.exists_mulEquiv_sesqUnitaryGroup_statedSp hβ hnd
   obtain rfl : s = 3 := by omega
   have hmap : (CFSG.LocalAnalysis.ComponentInitial.sesqUnitaryGroup β).map
       (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) V).toMonoidHom =
-      TauCeti.BilinForm.isometryGroup β := by
+      LinearMap.BilinForm.isometryGroup β := by
     ext f
     constructor
     · rintro ⟨g, hg, rfl⟩
-      exact TauCeti.BilinForm.mem_isometryGroup_iff.mpr fun x y => hg x y
+      exact LinearMap.BilinForm.mem_isometryGroup_iff.mpr fun x y => hg x y
     · intro hf
       refine ⟨(LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) V).symm f,
-        fun x y => TauCeti.BilinForm.mem_isometryGroup_iff.mp hf x y, ?_⟩
+        fun x y => LinearMap.BilinForm.mem_isometryGroup_iff.mp hf x y, ?_⟩
       exact (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) V).apply_symm_apply f
   exact ⟨(Bridge.equivOfMapEq _ hmap).symm.trans e⟩
 

@@ -556,7 +556,7 @@ theorem linear_two_semilinear_quotients (K : Type u) [Field K] [Finite K] :
       ((coordinateD K).subgroupOf (coordinateE K)).Normal ∧
       (∀ a b : coordinateD K ⧸ (coordinateG K).subgroupOf (coordinateD K), a * b = b * a) ∧
       IsCyclic (coordinateE K ⧸ (coordinateD K).subgroupOf (coordinateE K)) ∧
-      derivedSeries (coordinateE K ⧸ (coordinateG K).subgroupOf (coordinateE K)) 2 = ⊥ :=
+      Subgroup.derivedSeries (coordinateE K ⧸ (coordinateG K).subgroupOf (coordinateE K)) 2 = ⊥ :=
   ⟨coordinateG_le_D K, coordinateD_le_E K, coordinateG_normal_in_E K, coordinateD_normal_in_E K,
     (coordinateDG_isMulCommutative K).is_comm.comm, coordinateED_isCyclic K,
     coordinateEG_secondDerived_eq_bot K⟩

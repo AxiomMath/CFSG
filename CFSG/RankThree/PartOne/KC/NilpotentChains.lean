@@ -253,7 +253,7 @@ theorem exists_chain_three (hdim : finrank k V = 3) (f : V →ₗ[k] V) (hf : f 
       ((f (c 0) = 0 ∧ f (c 1) = c 0 ∧ f (c 2) = c 1) ∨
         (f (c 0) = 0 ∧ f (c 1) = 0 ∧ f (c 2) = c 0)) := by
   have hpow : ∀ (m : ℕ) (v : V), (f ^ (m + 1)) v = f ((f ^ m) v) := fun m v => by
-    rw [pow_succ', Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
   by_cases h2 : f ^ 2 = 0
   · obtain ⟨v, hv⟩ : ∃ v, f v ≠ 0 := by
       by_contra hcon
@@ -299,7 +299,7 @@ theorem exists_chain_four (hdim : finrank k V = 4) (f : V →ₗ[k] V) (hf : f ^
         (f (c 0) = 0 ∧ f (c 1) = c 0 ∧ f (c 2) = c 1 ∧ f (c 3) = 0)) := by
   classical
   have hpow : ∀ (m : ℕ) (v : V), (f ^ (m + 1)) v = f ((f ^ m) v) := fun m v => by
-    rw [pow_succ', Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
   have hp1 : ∀ v : V, (f ^ 2) v = f (f v) := fun v => by
     have := hpow 1 v
     simpa using this

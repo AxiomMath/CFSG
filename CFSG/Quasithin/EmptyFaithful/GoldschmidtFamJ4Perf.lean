@@ -123,7 +123,7 @@ theorem isPerfect_perm_five {R : Subgroup (Equiv.Perm (Fin 5))} (hR : Group.IsPe
     intro x hx
     rw [Equiv.Perm.mem_alternatingGroup]
     let f : R →* ℤˣ := (Equiv.Perm.sign : Equiv.Perm (Fin 5) →* ℤˣ).comp R.subtype
-    have h1 : commutator R ≤ f.ker := Abelianization.commutator_subset_ker f
+    have h1 : commutator R ≤ f.ker := Group.Abelianization.commutator_le_ker f
     have h2 : commutator R = ⊤ := Group.isPerfect_def.1 hR
     rw [h2] at h1
     have h3 : (⟨x, hx⟩ : R) ∈ f.ker := h1 trivial

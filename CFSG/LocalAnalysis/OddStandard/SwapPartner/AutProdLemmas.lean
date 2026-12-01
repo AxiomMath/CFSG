@@ -53,7 +53,7 @@ theorem card_le_card_inf_centralizer_mul {X : Type*} [Group X] [Finite X] (S Y :
           = a'.1⁻¹ * (b'.1 * x * b'.1⁻¹) * b'.1 := by group
         _ = a'.1⁻¹ * (a'.1 * x * a'.1⁻¹) * b'.1 := by rw [← h1]
         _ = x * (a'.1⁻¹ * b'.1) := by group
-    simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using hcomm'
+    exact hcomm'
   have hle : Nat.card (S ⧸ H) ≤ Nat.card Y := Nat.card_le_card_of_injective φbar hinj
   have hS : Nat.card S = Nat.card (S ⧸ H) * Nat.card H :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup H

@@ -22,14 +22,14 @@ theorem dvd_sub_one_of_pow_prime {p a k : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 
     intro hd
     have h2 : p ∣ (k - 1) + 1 := by rwa [Nat.sub_add_cancel hk]
     exact hp.out.one_lt.ne' (Nat.dvd_one.mp ((Nat.dvd_add_right h1).mp h2))
-  have hlte := padicValNat.pow_sub_pow hodd hk1 (by simpa using h1) hpk hp.out.ne_zero
-  rw [one_pow, padicValNat_self] at hlte
+  have hlte := Nat.multiplicity_pow_sub_pow hodd hk1 (by simpa using h1) hpk hp.out.ne_zero
+  rw [one_pow, Nat.Prime.multiplicity_self] at hlte
   have hne : k ^ p - 1 ≠ 0 := by
     have : 1 < k ^ p := Nat.one_lt_pow hp.out.ne_zero hk1
     omega
   have hne' : k - 1 ≠ 0 := by omega
-  have ha : a ≤ padicValNat p (k ^ p - 1) := (padicValNat_dvd_iff_le hne).mp hpow
-  exact (padicValNat_dvd_iff_le hne').mpr (by omega)
+  have ha : a ≤ multiplicity p (k ^ p - 1) := (multiplicity_dvd_iff_le hne).mp hpow
+  exact (multiplicity_dvd_iff_le hne').mpr (by omega)
 
 theorem dvd_pow_sub_one_of_dvd {p a k : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) (hk : 1 ≤ k)
     (ha : 1 ≤ a) (h1 : p ∣ k - 1) : p ^ a ∣ k ^ p ^ (a - 1) - 1 := by
@@ -41,14 +41,14 @@ theorem dvd_pow_sub_one_of_dvd {p a k : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
     have h2 : p ∣ (k - 1) + 1 := by rwa [Nat.sub_add_cancel hk]
     exact hp.out.one_lt.ne' (Nat.dvd_one.mp ((Nat.dvd_add_right h1).mp h2))
   have hn0 : p ^ (a - 1) ≠ 0 := pow_ne_zero _ hp.out.ne_zero
-  have hlte := padicValNat.pow_sub_pow hodd hk1 (by simpa using h1) hpk hn0
-  rw [one_pow, padicValNat.prime_pow] at hlte
+  have hlte := Nat.multiplicity_pow_sub_pow hodd hk1 (by simpa using h1) hpk hn0
+  rw [one_pow, Nat.multiplicity_prime_pow] at hlte
   have hne : k ^ p ^ (a - 1) - 1 ≠ 0 := by
     have : 1 < k ^ p ^ (a - 1) := Nat.one_lt_pow hn0 hk1
     omega
   have hne' : k - 1 ≠ 0 := by omega
-  have hv : 1 ≤ padicValNat p (k - 1) := one_le_padicValNat_of_dvd hne' h1
-  exact (padicValNat_dvd_iff_le hne).mpr (by omega)
+  have hv : 1 ≤ multiplicity p (k - 1) := one_le_multiplicity_of_dvd hne' h1
+  exact (multiplicity_dvd_iff_le hne).mpr (by omega)
 
 theorem conj_pow_iter {g w : G} {k : ℕ} (h : g * w * g⁻¹ = w ^ k) (j : ℕ) :
     g ^ j * w * (g ^ j)⁻¹ = w ^ (k ^ j) := by

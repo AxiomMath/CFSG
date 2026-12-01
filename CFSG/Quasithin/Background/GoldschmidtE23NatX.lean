@@ -458,8 +458,10 @@ theorem NatCtx.two_mul_rkIdx_le {X T M : Subgroup (MulAut V)} {Ps : Set (Subgrou
       have hF := (he a haI).2
       have e3 : rk ↥(commV a) = rk ↥(commV a ⊓ fixV (ffJ X)) + 2 * e a := by
         unfold rk
-        rw [hF, padicValNat.mul (Nat.card_pos).ne' (pow_pos (by norm_num) _).ne',
-          show (4 : ℕ) ^ e a = 2 ^ (2 * e a) by rw [pow_mul]; norm_num, padicValNat.prime_pow]
+        rw [Nat.padicValNat_def, hF,
+          Nat.multiplicity_mul (Nat.card_pos).ne' (pow_pos (by norm_num) _).ne',
+          show (4 : ℕ) ^ e a = 2 ^ (2 * e a) by rw [pow_mul]; norm_num,
+          Nat.multiplicity_prime_pow, Nat.padicValNat_def]
       rw [e2, Finset.sum_insert ha]
       rw [hinf] at e1
       omega

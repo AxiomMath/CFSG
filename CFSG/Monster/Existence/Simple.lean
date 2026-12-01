@@ -73,8 +73,8 @@ theorem IsTwoBCentralizer.card_sylow [Finite G] {z : G} (h : IsTwoBCentralizer z
   rw [Sylow.card_eq_multiplicity, h.2.2.2.2.1, Nat.factorization_def _ Nat.prime_two,
     twoBCentralizerOrder]
   rw [show 2 ^ 46 * 3 ^ 9 * 5 ^ 4 * 7 ^ 2 * 11 * 13 * 23 = 2 ^ 46 * 1982582476875 by norm_num,
-    padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num), add_zero]
+    Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num), add_zero]
 
 theorem IsTwoBCentralizer.sylow [Finite G] {z : G} (hz : orderOf z = 2)
     (h : IsTwoBCentralizer z) :

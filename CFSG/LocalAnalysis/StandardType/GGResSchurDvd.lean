@@ -119,7 +119,7 @@ theorem ggSchurDvdInput_holds :
       exact (QuotientGroup.eq_one_iff g).mp (Subsingleton.elim _ _)
     have : Group.IsPerfect X := ⟨hperf⟩
     have : IsMulCommutative X := Subgroup.center_eq_top_iff.mp hZ
-    have : Subsingleton X := inferInstance
+    have : Subsingleton X := Group.IsPerfect.subsingleton_of_isMulCommutative
     have h1 : Nat.card (Subgroup.center X) = 1 := by
       have hle : Nat.card (Subgroup.center X) ≤ 1 :=
         Finite.card_le_one_iff_subsingleton.mpr inferInstance

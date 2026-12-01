@@ -157,9 +157,8 @@ private theorem inf_centralizer_sup_eq_of_le_centralizer {E X C : Subgroup G}
       · intro z hz
         rw [Subgroup.mem_centralizer_singleton_iff]
         exact Subgroup.mem_centralizer_iff.mp (hEC hx.1) z hz
-    exact Subgroup.mem_centralizer_iff.mpr fun y hy => by
-      rw [← Subgroup.mem_centralizer_singleton_iff]
-      exact hcl hy
+    exact Subgroup.mem_centralizer_iff.mpr fun y hy =>
+      Subgroup.mem_centralizer_singleton_iff.mp (hcl hy)
 
 private theorem relIndex_sup_sup_le {H A B C : Subgroup G} (hAH : A ≤ H) (hCH : C ≤ H)
     (hBA : B ≤ A) (hCn : (C.subgroupOf H).Normal) :

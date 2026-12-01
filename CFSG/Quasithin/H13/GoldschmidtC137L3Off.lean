@@ -33,12 +33,12 @@ theorem rkIdx_of_card {H : Subgroup M} {k : ℕ} (hH : Nat.card H = 2 ^ k) (hk :
     rw [h3] at h1
     exact Nat.eq_of_mul_eq_mul_left (by positivity) h1
   unfold rkIdx
-  rw [h2, padicValNat.prime_pow]
+  rw [h2, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 omit φ [Finite M] in
 theorem rk_of_card {A : Subgroup (MulAut M)} {k : ℕ} (hA : Nat.card A = 2 ^ k) : rk A = k := by
   unfold rk
-  rw [hA, padicValNat.prime_pow]
+  rw [hA, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 omit φ [Finite M] in
 theorem card_zpowers_invol {t : MulAut M} (h2 : t ^ 2 = 1) (h1 : t ≠ 1) :

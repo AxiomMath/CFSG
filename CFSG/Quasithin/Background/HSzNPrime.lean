@@ -35,7 +35,7 @@ theorem le_mParam [Finite K] (ha : 1 ≤ a)
   · have hV : Nat.card (StdMod (Fin 4) K) = 2 ^ (4 * (2 * a + 1)) := by
       change Nat.card (Fin 4 → K) = _
       rw [Nat.card_fun, hK, Nat.card_fin, ← pow_mul, mul_comm]
-    rw [rk, hV, padicValNat.prime_pow]
+    rw [rk, hV, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     omega
 
 section Ovoid

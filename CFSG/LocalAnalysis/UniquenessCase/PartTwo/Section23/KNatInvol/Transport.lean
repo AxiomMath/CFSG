@@ -178,6 +178,6 @@ theorem le_rkIdx_of_realizes [Finite W] [Finite K] {Γ : Subgroup (GL ι K)}
   calc k ≤ j := hkj
     _ = rkIdx (fixV (Subgroup.zpowers s)) := by
         unfold rkIdx
-        rw [hj, padicValNat.prime_pow]
+        rw [hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22.NatInvol

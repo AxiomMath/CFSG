@@ -119,7 +119,7 @@ theorem card_le_of_collinear [Fintype F] (ha : 1 ≤ a) (hF : Fintype.card F = 2
   · rw [map_div₀, div_eq_div_iff hσs₀ hs₀]
     exact (hcol s.1 s.2).symm
   · have e : s.1 / s₀ = s'.1 / s₀ := congrArg Subtype.val h
-    exact Subtype.ext ((div_left_inj' hs₀).mp e)
+    exact Subtype.ext ((div_left_inj₀ hs₀).mp e)
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22.NatOm4mA
 

@@ -13,14 +13,14 @@ variable {G : Type} [Group G] [Finite G]
 private theorem eq_bot_of_commutator_eq_self {Q : Type*} [Group Q] [hQ : Group.IsSolvable Q]
     {R : Subgroup Q} (h : ⁅R, R⁆ = R) : R = ⊥ := by
   obtain ⟨n, hn⟩ := hQ.solvable
-  have : ∀ m, R ≤ derivedSeries Q m := by
+  have : ∀ m, R ≤ Subgroup.derivedSeries Q m := by
     intro m
     induction m with
     | zero => exact le_top
     | succ m ih =>
-      rw [derivedSeries_succ]
+      rw [Subgroup.derivedSeries_succ]
       calc R = ⁅R, R⁆ := h.symm
-        _ ≤ ⁅derivedSeries Q m, derivedSeries Q m⁆ := Subgroup.commutator_mono ih ih
+        _ ≤ ⁅Subgroup.derivedSeries Q m, Subgroup.derivedSeries Q m⁆ := Subgroup.commutator_mono ih ih
   exact le_bot_iff.mp (hn ▸ this n)
 
 theorem isPConstrained_three_of_two_quotient {N F : Subgroup G} [hN : N.Normal] [hFn : F.Normal]

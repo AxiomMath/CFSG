@@ -142,7 +142,7 @@ theorem TightDatum.dbar_fixes_centralizer (d : TightDatum R S t) {u : Y}
     · rintro _ ⟨w, hw, rfl⟩
       have hwO : ((w : C) : Y) ∈ O' := hw
       have hwCu : ((w : C) : Y) ∈ Cu := (inf_le_right : C ⊓ Cu ≤ Cu) (oddCoreImg_le _ hwO)
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       rw [hub, ← map_mul, ← map_mul]
       congr 1
       apply Subtype.ext; apply Subtype.ext

@@ -147,11 +147,15 @@ theorem localRank_three_le_two_of_classes {k : ℕ} (t : Fin k → H) (X P : Fin
     have hQ₁X : Q.map c ≤ X i := by
       rw [← hCX i]
       rintro _ ⟨q, hq, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← hcs, ← map_mul, ← map_mul, hsc q hq]
+      rw [Subgroup.mem_centralizer_singleton_iff, ← hcs]
+      show c q * c s = c s * c q
+      rw [← map_mul, ← map_mul, hsc q hq]
     have hK₁X : K.map c ≤ X i := by
       rw [← hCX i]
       rintro _ ⟨k, hk, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← hcs, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff, ← hcs]
+      show c k * c s = c s * c k
+      rw [← map_mul, ← map_mul]
       exact congrArg c (Subgroup.mem_centralizer_iff.mp (hQK hsQ) k hk)
     have hQ₁K₁ : ∀ q ∈ Q.map c, ∀ k ∈ K.map c, q * k = k * q := by
       rintro _ ⟨q, hq, rfl⟩ _ ⟨k, hk, rfl⟩

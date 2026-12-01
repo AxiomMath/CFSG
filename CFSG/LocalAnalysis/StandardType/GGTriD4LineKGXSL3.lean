@@ -47,7 +47,7 @@ private lemma permLattice_triD4LineV_chainRoot (i j : Fin 3) :
     permLattice (τ := Tag.D4) TwistTag.D4.perm
         (triD4LineV • (chainRoot d4ChainA2 i j : Fin Tag.D4.rank → ℤ)) =
       triD4LineV • (chainRoot d4ChainA2 i j : Fin Tag.D4.rank → ℤ) := by
-  fin_cases i <;> fin_cases j <;> decide +kernel
+  fin_cases i <;> fin_cases j <;> rw [triD4LineV_smul_eq] <;> decide +kernel
 private def Dtuple (L : Type) [Field L] (b : Fin Tag.D4.rank → Lˣ) : Fin 3 → Lˣ :=
   ![rootChar b (d4LongVec 1 2), rootChar b (d4LongVec 1 1), 1]
 private lemma rootChar_chainRoot_ratio (L : Type) [Field L] (b : Fin Tag.D4.rank → Lˣ)
@@ -120,8 +120,8 @@ private lemma map_sl_eq_single (L : Type) [Field L] (Fr : L →+* L)
         Matrix (Fin 3) (Fin 3) L) = 1 + Matrix.single i j (Fr a) := by
   rw [Matrix.SpecialLinearGroup.map_apply_coe, hX]
   ext i' j'
-  simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.add_apply, Matrix.one_apply,
-    Matrix.single_apply, map_add, map_one]
+  simp only [Matrix.map_apply, Matrix.add_apply, Matrix.one_apply,
+    Matrix.single_apply, map_add]
   split_ifs with h <;> simp_all
 theorem triD4Line_entrywise_d4A2Qv
     (L : Type) [Field L] (Fr : L →+* L) (q : ModGL Tag.D4 L) (hq : q ∈ d4A2Qv L triD4LineV) :

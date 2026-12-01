@@ -40,8 +40,8 @@ theorem isSylow2In_sup_odd {B N : Subgroup X} [N.Normal] (hB : IsPGroup 2 B)
     have h := card_sup_mul_card_inf' (A := N) (C := V) (fun v _ => by
       rw [Subgroup.mem_normalizer_iff]
       intro n
-      exact ⟨fun hn => Subgroup.Normal.conj_mem inferInstance n hn v, fun hn => by
-        have := Subgroup.Normal.conj_mem inferInstance _ hn v⁻¹
+      exact ⟨fun hn => Subgroup.Normal.conj_mem n hn v, fun hn => by
+        have := Subgroup.Normal.conj_mem _ hn v⁻¹
         simpa [mul_assoc] using this⟩)
     rw [inf_comm, inf_eq_bot_of_isPGroup_of_odd hV hN, Subgroup.card_bot, mul_one] at h
     exact h

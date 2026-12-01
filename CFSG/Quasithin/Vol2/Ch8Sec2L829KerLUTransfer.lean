@@ -47,7 +47,7 @@ theorem isMulCommutative_map_mk_klu {Γ : Type} [Group Γ] (P : Subgroup Γ) [P.
       group
     rw [h2]
     have h3 : ⁅g⁻¹, k⁆ ∈ P := hK g⁻¹ k hk
-    have h4 := Subgroup.Normal.conj_mem (inferInstance : P.Normal) _ h3 k⁻¹
+    have h4 := (inferInstance : P.Normal).conj_mem _ h3 k⁻¹
     rwa [inv_inv] at h4
   refine ⟨⟨fun a b => ?_⟩⟩
   rcases a with ⟨a, ha⟩
@@ -82,7 +82,7 @@ theorem mk_central_klu {Γ : Type} [Group Γ] (P : Subgroup Γ) [P.Normal] (K : 
     group
   rw [h2]
   have h3 : ⁅g⁻¹, k⁆ ∈ P := hK g⁻¹ k hk
-  have h4 := Subgroup.Normal.conj_mem (inferInstance : P.Normal) _ h3 k⁻¹
+  have h4 := (inferInstance : P.Normal).conj_mem _ h3 k⁻¹
   rwa [inv_inv] at h4
 
 theorem map_two_trivial_klu {Γ : Type} [Group Γ] [Finite Γ] (P : Subgroup Γ) [P.Normal]

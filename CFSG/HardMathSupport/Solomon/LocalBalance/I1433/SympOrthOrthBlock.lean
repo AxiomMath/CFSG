@@ -305,11 +305,9 @@ theorem map_centralizer_equiv {S T : Type*} [Group S] [Group T] (e : S ≃* T) (
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro h
-    have := congrArg e h
-    simpa using this
+    simpa using h.map e
   · intro h
-    apply e.injective
-    simpa using h
+    simpa using h.map e.symm
 
 section Final
 

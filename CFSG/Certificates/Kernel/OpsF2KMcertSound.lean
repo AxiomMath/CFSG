@@ -325,7 +325,7 @@ private theorem size_ops2_mul {d : Nat} {X Y : Array Nat} (hX : X.size ≤ d) :
 private theorem pow_fr {d : Nat} (e : Nat) : ∀ X : Array Nat, X.size ≤ d →
     (ops2fr d).pow X e = (ops2 d).pow X e ∧ ((ops2 d).pow X e).size ≤ d := by
   induction e using Nat.strong_induction_on with
-  | h e ih =>
+  | ind e ih =>
     intro X hX
     have hXX : (ops2fr d).mul X X = (ops2 d).mul X X := frMul_eq_mulRows X X hX
     unfold Ops.pow

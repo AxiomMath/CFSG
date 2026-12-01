@@ -31,7 +31,7 @@ theorem card_centralizer_singleton_mulEquiv {X Y : Type*} [Group X] [Group Y] (�
     exact h
   · have h := mem_centralizer_singleton_iff.mp a.2
     rw [mem_centralizer_singleton_iff]
-    rw [← map_mul, ← map_mul, h]
+    exact h.map φ
 
 theorem sSup_cores_eq {X : Type*} [Group X] [Finite X] (E K : Subgroup X)
     (hcomm : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) (hEK : E ≤ normalizer (K : Set X))
@@ -54,6 +54,7 @@ theorem sSup_cores_eq {X : Type*} [Group X] [Finite X] (E K : Subgroup X)
       have hex : e * x * e⁻¹ = x := by rw [hec]; group
       have hiff : h ∈ centralizer ({x} : Set X) ↔ e * h * e⁻¹ ∈ centralizer ({x} : Set X) := by
         rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
+        rw [commute_iff_eq, commute_iff_eq]
         have e1 : e * h * e⁻¹ * x = e * (h * x) * e⁻¹ := by
           calc e * h * e⁻¹ * x = e * h * e⁻¹ * (e * x * e⁻¹) := by rw [hex]
             _ = e * (h * x) * e⁻¹ := by group

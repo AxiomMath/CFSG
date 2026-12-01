@@ -71,7 +71,7 @@ variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]
   mul_mem' := by
     rintro g h ⟨hg1, hg2, hg3⟩ ⟨hh1, hh2, hh3⟩
     refine ⟨fun t ht => ?_, fun w hw => ?_, fun v => ?_⟩
-    · rw [LinearEquiv.mul_apply, hh1 t ht, hg1 t ht]
+    · rw [mul_apply_eq_comp, hh1 t ht, hg1 t ht]
     · have hhw : h w ∈ W := by
         simpa using W.add_mem (hTW (hh2 w hw)) hw
       have := T.add_mem (hg2 _ hhw) (hh2 w hw)
@@ -109,7 +109,7 @@ theorem pow_apply_of_mem_flagRadical {T W : Submodule K V} {hTW : T ≤ W} {g : 
   | succ k ih =>
     have hc : (k + 1).choose 2 = k + k.choose 2 := by
       rw [show (2 : ℕ) = 1 + 1 from rfl, Nat.choose_succ_succ', Nat.choose_one_right]
-    rw [pow_succ', LinearEquiv.mul_apply, ih, map_add, map_add, map_smul, map_smul, hgv, hga, hgb,
+    rw [pow_succ', mul_apply_eq_comp, ih, map_add, map_add, map_smul, map_smul, hgv, hga, hgb,
       hc]
     push_cast
     module
@@ -129,11 +129,11 @@ theorem mul_mul_inv_mem_flagRadical {T W : Submodule K V} {hTW : T ≤ W} {g s :
     s * g * s⁻¹ ∈ flagRadical T W hTW := by
   have hss : ∀ x, s (s⁻¹ x) = x := fun x => by simp
   refine ⟨fun t ht => ?_, fun w hw => ?_, fun v => ?_⟩
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hg.1 _ (hsT' t ht), hss]
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, hg.1 _ (hsT' t ht), hss]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp]
     have := hsT _ (hg.2.1 _ (hsW' w hw))
     rwa [map_sub, hss] at this
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp]
     have := hsW _ (hg.2.2 (s⁻¹ v))
     rwa [map_sub, hss] at this
 
@@ -161,7 +161,7 @@ theorem spinAction_mem_orthogonal {T : Submodule K V} {x : spinGroup Q}
     Spin.spinAction Q x w ∈ LinearMap.BilinForm.orthogonal (polarBilin Q) T := by
   intro t ht
   have h : Spin.spinAction Q x (Spin.spinAction Q x⁻¹ t) = t := by
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one, LinearEquiv.coe_one, id]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, FunLike.coe_one_eq_id, id]
   rw [polarBilin_apply_apply, ← h, Spin.polar_spinAction, ← polarBilin_apply_apply]
   exact hw _ (hx t ht)
 

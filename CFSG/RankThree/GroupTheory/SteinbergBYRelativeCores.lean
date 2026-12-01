@@ -77,7 +77,7 @@ theorem map_subtype_centralizer_singleton (C : Subgroup G) (b : C) :
     Subgroup.coe_subtype]
   constructor
   · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, by simpa using congrArg Subtype.val hy⟩
+    exact ⟨y.2, by simpa using hy⟩
   · rintro ⟨hx, hxb⟩
     exact ⟨⟨x, hx⟩, Subtype.ext hxb, rfl⟩
 

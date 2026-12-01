@@ -178,8 +178,8 @@ theorem perm3_normal_top (N : Subgroup (Equiv.Perm (Fin 3))) [N.Normal]
   intro σ _
   obtain ⟨c₁, c₂, h | h | h⟩ := key g σ hg1 hg2
   · rw [h]; exact N.one_mem
-  · rw [h]; exact Normal.conj_mem inferInstance g hg c₁
-  · rw [h]; exact N.mul_mem (Normal.conj_mem inferInstance g hg c₁) (Normal.conj_mem inferInstance g hg c₂)
+  · rw [h]; exact Normal.conj_mem g hg c₁
+  · rw [h]; exact N.mul_mem (Normal.conj_mem g hg c₁) (Normal.conj_mem g hg c₂)
 
 theorem two_elt_mem_of_map_mem {C : Type*} [Group C] (N L : Subgroup C) [N.Normal] [L.Normal]
     (hN : Nat.Coprime 2 (Nat.card N)) {s : C} {k : ℕ} (hs : s ^ (2 ^ k) = 1)

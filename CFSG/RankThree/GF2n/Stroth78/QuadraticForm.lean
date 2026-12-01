@@ -66,30 +66,30 @@ theorem isExtraspecialPGroup_F (S : Setting z E F) : CFSG.IsExtraspecialPGroup 2
     S.hyp.extraspecial.1 hZ hcomm hpow hnc
 
 @[instance_reducible] noncomputable def modAbF (S : Setting z E F) :
-    Module (ZMod 2) (Additive (Abelianization F)) :=
+    Module (ZMod 2) (Additive (Group.Abelianization F)) :=
   CFSG.GroupTheory.extraspecialQuotientModule (isExtraspecialPGroup_F S)
 
 noncomputable def fq (S : Setting z E F)
-    [Module (ZMod 2) (Additive (Abelianization F))] :
-    QuadraticForm (ZMod 2) (Additive (Abelianization F)) :=
+    [Module (ZMod 2) (Additive (Group.Abelianization F))] :
+    QuadraticForm (ZMod 2) (Additive (Group.Abelianization F)) :=
   extraspecialQuadForm (isExtraspecialPGroup_F S)
 
 private theorem fq_eq_zero_iff (S : Setting z E F)
-    [Module (ZMod 2) (Additive (Abelianization F))] (x : ↥F) :
-    fq S (Additive.ofMul (Abelianization.of x)) = 0 ↔ x ^ 2 = 1 := by
+    [Module (ZMod 2) (Additive (Group.Abelianization F))] (x : ↥F) :
+    fq S (Additive.ofMul (Group.Abelianization.of x)) = 0 ↔ x ^ 2 = 1 := by
   rw [fq, extraspecialQuadForm_apply]
   by_cases h : x ^ 2 = 1
   · simp [h]
   · simp [h]
 
 private theorem fq_polar_eq_zero_iff (S : Setting z E F)
-    [Module (ZMod 2) (Additive (Abelianization F))] (x y : ↥F) :
-    QuadraticMap.polar (fq S) (Additive.ofMul (Abelianization.of x))
-        (Additive.ofMul (Abelianization.of y)) = 0 ↔ x * y = y * x :=
+    [Module (ZMod 2) (Additive (Group.Abelianization F))] (x y : ↥F) :
+    QuadraticMap.polar (fq S) (Additive.ofMul (Group.Abelianization.of x))
+        (Additive.ofMul (Group.Abelianization.of y)) = 0 ↔ x * y = y * x :=
   polar_extraspecialQuadForm_eq_zero_iff (isExtraspecialPGroup_F S) x y
 
 private theorem fq_nondegenerate (S : Setting z E F)
-    [Module (ZMod 2) (Additive (Abelianization F))] :
+    [Module (ZMod 2) (Additive (Group.Abelianization F))] :
     (fq S).polarBilin.Nondegenerate :=
   extraspecialQuadForm_nondegenerate (isExtraspecialPGroup_F S)
 
@@ -140,7 +140,7 @@ private theorem toQbar_eq_one_iff (S : Setting z E F) (f : ↥F) :
   exact Subgroup.mem_map_iff_mem F.subtype_injective
 
 private noncomputable def abToQbar (S : Setting z E F) :
-    Abelianization F →* QbarOf S :=
+    Group.Abelianization F →* QbarOf S :=
   QuotientGroup.lift (_root_.commutator ↥F) (toQbar S) (by
     intro f hf
     rw [MonoidHom.mem_ker, toQbar_eq_one_iff]
@@ -182,7 +182,7 @@ private theorem abToQbar_surjective (S : Setting z E F) :
     exact q.2
   obtain ⟨e, he, f, hf, hqef⟩ := exists_mul_of_mem_sup_of_comm
     (fun a ha b hb => (S.hyp.commute a ha b hb).eq) hq
-  refine ⟨Abelianization.of ⟨f, hf⟩, ?_⟩
+  refine ⟨Group.Abelianization.of ⟨f, hf⟩, ?_⟩
   have hq' : q = ⟨e * f, by
       rw [Q_eq_sup S]
       exact Subgroup.mul_mem_sup he hf⟩ := Subtype.ext hqef
@@ -194,8 +194,8 @@ private theorem abToQbar_surjective (S : Setting z E F) :
   exact (mk_mul_eq_mk_of_mem_E_of_mem_F S he hf).symm
 
 noncomputable def QbarEquivF (S : Setting z E F)
-    [Module (ZMod 2) (Additive (Abelianization F))] :
-    Additive (Abelianization F) ≃ₗ[ZMod 2] Additive (QbarOf S) :=
+    [Module (ZMod 2) (Additive (Group.Abelianization F))] :
+    Additive (Group.Abelianization F) ≃ₗ[ZMod 2] Additive (QbarOf S) :=
   LinearEquiv.ofBijective
     ((MonoidHom.toAdditive (abToQbar S)).toZModLinearMap 2)
     (show Function.Bijective
@@ -214,8 +214,8 @@ noncomputable def QbarEquivF (S : Setting z E F)
           rfl⟩)
 
 private theorem QbarEquivF_apply (S : Setting z E F)
-    [Module (ZMod 2) (Additive (Abelianization F))]
-    (v : Additive (Abelianization F)) :
+    [Module (ZMod 2) (Additive (Group.Abelianization F))]
+    (v : Additive (Group.Abelianization F)) :
     QbarEquivF S v = Additive.ofMul (abToQbar S v.toMul) := by
   change (LinearEquiv.ofBijective
     ((MonoidHom.toAdditive (abToQbar S)).toZModLinearMap 2) _) v =
@@ -224,8 +224,8 @@ private theorem QbarEquivF_apply (S : Setting z E F)
   rfl
 
 private theorem QbarEquivF_of (S : Setting z E F)
-    [Module (ZMod 2) (Additive (Abelianization F))] (f : ↥F) :
-    QbarEquivF S (Additive.ofMul (Abelianization.of f)) =
+    [Module (ZMod 2) (Additive (Group.Abelianization F))] (f : ↥F) :
+    QbarEquivF S (Additive.ofMul (Group.Abelianization.of f)) =
       (QuotientGroup.mk (⟨(f : G), F_le_Q S f.2⟩ : ↥(Q z)) : QbarOf S) := by
   rw [QbarEquivF_apply]
   change Additive.ofMul (QuotientGroup.mk (⟨(f : G), F_le_Q S f.2⟩ : ↥(Q z))) =
@@ -233,10 +233,10 @@ private theorem QbarEquivF_of (S : Setting z E F)
   rfl
 
 private theorem mk_eq_QbarEquivF_of_mul (S : Setting z E F)
-    [Module (ZMod 2) (Additive (Abelianization F))] {e f : G}
+    [Module (ZMod 2) (Additive (Group.Abelianization F))] {e f : G}
     (he : e ∈ E) (hf : f ∈ F) (x : ↥(Q z)) (hx : (x : G) = e * f) :
     (QuotientGroup.mk x : QbarOf S) =
-      QbarEquivF S (Additive.ofMul (Abelianization.of (⟨f, hf⟩ : ↥F))) := by
+      QbarEquivF S (Additive.ofMul (Group.Abelianization.of (⟨f, hf⟩ : ↥F))) := by
   have hx' : x = ⟨e * f, by
       rw [Q_eq_sup S]
       exact Subgroup.mul_mem_sup he hf⟩ := Subtype.ext hx
@@ -244,19 +244,19 @@ private theorem mk_eq_QbarEquivF_of_mul (S : Setting z E F)
   exact mk_mul_eq_mk_of_mem_E_of_mem_F S he hf
 
 noncomputable def q (S : Setting z E F)
-    [Module (ZMod 2) (Additive (Abelianization F))] :
+    [Module (ZMod 2) (Additive (Group.Abelianization F))] :
     QuadraticForm (ZMod 2) (Additive (QbarOf S)) :=
   (fq S).comp (QbarEquivF S).symm.toLinearMap
 
 theorem q_apply_of_mem_F (S : Setting z E F)
-    [Module (ZMod 2) (Additive (Abelianization F))] {f : F} :
-    q S (QbarEquivF S (Additive.ofMul (Abelianization.of f))) =
-      fq S (Additive.ofMul (Abelianization.of f)) := by
+    [Module (ZMod 2) (Additive (Group.Abelianization F))] {f : F} :
+    q S (QbarEquivF S (Additive.ofMul (Group.Abelianization.of f))) =
+      fq S (Additive.ofMul (Group.Abelianization.of f)) := by
   rw [q, QuadraticMap.comp_apply]
   simp
 
 theorem q_eq_zero_iff (S : Setting z E F)
-    [Module (ZMod 2) (Additive (Abelianization F))] (x : ↥(Q z)) :
+    [Module (ZMod 2) (Additive (Group.Abelianization F))] (x : ↥(Q z)) :
     q S (QuotientGroup.mk x) = 0 ↔ (x : G) ^ 2 = 1 := by
   have hq : (x : G) ∈ E ⊔ F := by
     rw [← Q_eq_sup S]
@@ -264,15 +264,15 @@ theorem q_eq_zero_iff (S : Setting z E F)
   obtain ⟨e, he, f, hf, hxef⟩ := exists_mul_of_mem_sup_of_comm
     (fun a ha b hb => (S.hyp.commute a ha b hb).eq) hq
   have hmk : (QuotientGroup.mk x : QbarOf S) =
-      QbarEquivF S (Additive.ofMul (Abelianization.of (⟨f, hf⟩ : ↥F))) :=
+      QbarEquivF S (Additive.ofMul (Group.Abelianization.of (⟨f, hf⟩ : ↥F))) :=
     mk_eq_QbarEquivF_of_mul S he hf x hxef
   have hqval : q S (QuotientGroup.mk x) =
-      fq S (Additive.ofMul (Abelianization.of (⟨f, hf⟩ : ↥F))) := by
+      fq S (Additive.ofMul (Group.Abelianization.of (⟨f, hf⟩ : ↥F))) := by
     calc
       q S (QuotientGroup.mk x) =
-          q S (QbarEquivF S (Additive.ofMul (Abelianization.of (⟨f, hf⟩ : ↥F)))) := by
+          q S (QbarEquivF S (Additive.ofMul (Group.Abelianization.of (⟨f, hf⟩ : ↥F)))) := by
         rw [hmk]
-      _ = fq S (Additive.ofMul (Abelianization.of (⟨f, hf⟩ : ↥F))) :=
+      _ = fq S (Additive.ofMul (Group.Abelianization.of (⟨f, hf⟩ : ↥F))) :=
         q_apply_of_mem_F S
   rw [hqval, fq_eq_zero_iff]
   have hxG : (x : G) = e * f := hxef
@@ -299,14 +299,14 @@ theorem q_eq_zero_iff (S : Setting z E F)
   rw [hsq, hpow_iff]
 
 private theorem polar_q_apply (S : Setting z E F)
-    [Module (ZMod 2) (Additive (Abelianization F))] (v w : Additive (QbarOf S)) :
+    [Module (ZMod 2) (Additive (Group.Abelianization F))] (v w : Additive (QbarOf S)) :
     QuadraticMap.polar (q S) v w =
       QuadraticMap.polar (fq S) ((QbarEquivF S).symm v) ((QbarEquivF S).symm w) := by
   simp only [q, QuadraticMap.comp_apply, QuadraticMap.polar, LinearEquiv.coe_toLinearMap]
   rw [map_add]
 
 theorem polar_q_eq_zero_iff (S : Setting z E F)
-    [Module (ZMod 2) (Additive (Abelianization F))] (x y : ↥(Q z)) :
+    [Module (ZMod 2) (Additive (Group.Abelianization F))] (x y : ↥(Q z)) :
     QuadraticMap.polar (q S) (QuotientGroup.mk x) (QuotientGroup.mk y) = 0 ↔
       (x : G) * (y : G) = (y : G) * (x : G) := by
   have hqx : (x : G) ∈ E ⊔ F := by
@@ -359,7 +359,7 @@ theorem polar_q_eq_zero_iff (S : Setting z E F)
     exact mul_left_cancel h
 
 private theorem polarBilin_q (S : Setting z E F)
-    [Module (ZMod 2) (Additive (Abelianization F))] :
+    [Module (ZMod 2) (Additive (Group.Abelianization F))] :
     (q S).polarBilin = LinearMap.BilinForm.congr (QbarEquivF S) (fq S).polarBilin := by
   change ((fq S).comp (QbarEquivF S).symm.toLinearMap).polarBilin =
     LinearMap.BilinForm.congr (QbarEquivF S) (fq S).polarBilin
@@ -368,7 +368,7 @@ private theorem polarBilin_q (S : Setting z E F)
   simp
 
 theorem q_nondegenerate (S : Setting z E F)
-    [Module (ZMod 2) (Additive (Abelianization F))] :
+    [Module (ZMod 2) (Additive (Group.Abelianization F))] :
     (q S).polarBilin.Nondegenerate := by
   rw [polarBilin_q]
   exact LinearMap.BilinForm.Nondegenerate.congr (QbarEquivF S) (fq_nondegenerate S)

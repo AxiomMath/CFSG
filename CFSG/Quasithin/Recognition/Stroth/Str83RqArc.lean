@@ -781,7 +781,7 @@ theorem IsFixRadius.commutator_le_inf_or {ε : ℤ} {b₀ b₁ : ℕ} (h₀ : t.
       · have hb1odd : Odd (b₁ : ℤ) := by
           rw [hk]
           exact ⟨k, by ring⟩
-        exact (Int.odd_coe_nat (n := b₁)).mp hb1odd
+        exact (Int.odd_natCast (n := b₁)).mp hb1odd
       · by_contra hle
         have hb1le : b₁ ≤ b₀ := by omega
         have hshift := IsFixRadius.shift t h₀ (k + 1)

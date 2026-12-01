@@ -57,13 +57,13 @@ theorem centralizer_le {s : G} (hs : s ∈ c.S) (hsc : ∀ n ∈ c.N, s * n = n 
     obtain ⟨hqS, hqc⟩ := (hQmem q).mp hq
     refine (hQmem _).mpr ⟨c.hSn m hm q hqS, fun n hn => ?_⟩
     have hn' : m⁻¹ * n * m ∈ c.N := by
-      simpa using Subgroup.Normal.conj_mem c.hNn n hn m⁻¹
+      simpa using c.hNn.conj_mem n hn m⁻¹
     have := hqc _ hn'
     calc n * (m * q * m⁻¹) = m * ((m⁻¹ * n * m) * q) * m⁻¹ := by group
       _ = m * (q * (m⁻¹ * n * m)) * m⁻¹ := by rw [this]
       _ = (m * q * m⁻¹) * n := by group
   have hQN : ∀ m ∈ c.M, ∀ q ∈ Q ⊓ c.N, m * q * m⁻¹ ∈ Q ⊓ c.N := fun m hm q hq =>
-    ⟨hQn m hm q hq.1, Subgroup.Normal.conj_mem c.hNn q hq.2 m⟩
+    ⟨hQn m hm q hq.1, c.hNn.conj_mem q hq.2 m⟩
   have hsQ : s ∈ Q := (hQmem s).mpr ⟨hs, fun n hn => (hsc n hn).symm⟩
   have hlt : Q ⊓ c.N < Q := lt_of_le_of_ne inf_le_left (fun h => hsN (by
     have : s ∈ Q ⊓ c.N := by rw [h]; exact hsQ

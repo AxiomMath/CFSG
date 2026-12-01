@@ -296,7 +296,7 @@ theorem lup10ab_twist_form {G : Type} [Group G] {Bs : Subgroup G} {x y : G} {L H
   let Φ : M.V ≃ₗ[ZMod 3] M.V := ggLin (p := 3) M.model φ
   have hg_apply : ∀ v : M.V, ggLin (p := 3) M.model (w'⁻¹ * φ) v = w.symm (Φ v) := by
     intro v
-    rw [map_mul, map_inv, hw'eq, LinearEquiv.mul_apply]
+    rw [map_mul, map_inv, hw'eq, mul_apply_eq_comp]
     rfl
   have hgcor : ∀ j : Fin 4,
       ggLin (p := 3) M.model (w'⁻¹ * φ) (M.coroot (f j)) = c' • M.coroot (f (γ j)) := by

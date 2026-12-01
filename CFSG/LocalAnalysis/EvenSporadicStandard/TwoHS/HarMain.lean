@@ -104,7 +104,7 @@ theorem harCoreData_of_cover {t : G} (ht2 : orderOf t = 2)
     exact mem_centralizer_singleton_iff.1 s.2
   · rw [hmap, ← hSE, Subgroup.map_inf _ _ _ (centralizer ({t} : Set G)).subtype_injective]
   · rintro _ ⟨s, hs, rfl⟩ _ ⟨e, he, rfl⟩
-    exact ⟨s * e * s⁻¹, Subgroup.Normal.conj_mem hE.normal e he s, rfl⟩
+    exact ⟨s * e * s⁻¹, hE.normal.conj_mem e he s, rfl⟩
   · rintro _ ⟨y, hy, rfl⟩
     rw [← map_mul, ← map_mul, M.z1E_comm y hy]
   · intro x hx hxy

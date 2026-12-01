@@ -50,7 +50,7 @@ theorem pow_eight_of_blocks [Finite K] (h3 : Nat.card K = 3) {D : Matrix (Fin d)
   ext y x
   have e := congrFun (hcol x) y
   rw [mulVec_single_one, Matrix.col_apply] at e
-  rw [e, Pi.single_apply, one_apply, eq_comm]
+  rw [e, Pi.single_apply, Matrix.one_apply, eq_comm]
 
 theorem ringEquiv_eq_one_of_card_three [Finite K] (h3 : Nat.card K = 3) (τ : K ≃+* K) :
     τ = 1 := by

@@ -45,8 +45,8 @@ theorem tv_mul_tv_pow_three (F : ReflForm K V) (hsymm : ∀ u v, F.β v u = F.σ
   have hea : F.β e a = 1 := by rw [hsymm, hae, map_one]
   have h2 : (2 : K) = 0 := two_eq_zero'
   ext v
-  rw [pow_three, Module.End.mul_apply, Module.End.mul_apply, Module.End.mul_apply,
-    Module.End.mul_apply, Module.End.mul_apply, Module.End.one_apply]
+  rw [pow_three, mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp,
+    mul_apply_eq_comp, mul_apply_eq_comp, one_apply_eq_self]
   set s := F.β a v with hs
   set t := F.β e v with ht
   have h1 : tv F a (tv F e v) = v + t • e + (s + t) • a := by
@@ -166,7 +166,7 @@ theorem eq_bot_of_tv [Finite V] (F : ReflForm K V) (hsymm : ∀ u v, F.β v u = 
     intro a ha e he hae y hy
     obtain ⟨g, hg, hρg⟩ := hN a ha e he hae
     have := apply_mem_isoSeq F ρ hρ R 1 hg hy
-    rwa [hρg, Module.End.mul_apply] at this
+    rwa [hρg, mul_apply_eq_comp] at this
   obtain ⟨w, hwY, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hYne
   have hww : F.β w w = 0 := hYiso hwY w hwY
   by_cases hex : ∃ c ∈ W₀, F.β c w ≠ 0

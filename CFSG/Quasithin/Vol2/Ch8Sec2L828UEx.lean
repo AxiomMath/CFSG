@@ -116,7 +116,7 @@ theorem ob5_not_4080 (c : S828Ctx T L I H h k)
       exact h1.symm.trans Matrix.SpecialLinearGroup.coe_one
     refine AddMonoidHom.ext fun m => ?_
     have h2 := hφR q m
-    rw [hφq, Units.val_one, Module.End.one_apply] at h2
+    rw [hφq, Units.val_one, one_apply_eq_self] at h2
     exact h2.symm
   have hvC : v ∈ Subgroup.centralizer (ch82U (fsuV T I) h : Set G) := by
     rw [Subgroup.mem_centralizer_iff]

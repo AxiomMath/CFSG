@@ -78,7 +78,7 @@ theorem perp_of_mem_leadSet [CharP K 2] {A : Subgroup (Gp K)} (hA : A ≤ ULG K)
     rw [Finsupp.single_apply, ite_eq_right]
     intro h
     exact htb (by rw [← h])
-  simp only [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, Finsupp.sub_apply,
+  simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, Finsupp.sub_apply,
     Finsupp.smul_apply, smul_eq_mul, hroot, hvt, h1] at hφt
   apply hc
   simpa using hφt

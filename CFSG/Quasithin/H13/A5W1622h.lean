@@ -96,7 +96,7 @@ theorem actionOn_eq_one_of_mem_pCore {K₀ : Subgroup G} (hshort : IsShort2 K₀
   have hwc : (w : G) ∈ Subgroup.centralizer (blockQ K₀ : Set G) := (hshort.2.2.1.1 w.2).2
   have h1 := Subgroup.mem_centralizer_iff.1 hwc (q : G) hqmem
   rw [A4.actionOn_apply_coe, h1, mul_inv_cancel_right]
-  try rfl
+  rfl
 
 @[expose] noncomputable def blockLiftAct {K₀ : Subgroup G} (hshort : IsShort2 K₀) {X : Type}
     [Group X] (α : ↥K₀ →* X) (hα : Function.Surjective α) (hker : α.ker = CFSG.pCore 2 ↥K₀) :

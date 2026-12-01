@@ -225,7 +225,7 @@ theorem weylHom_conj_torusPow (w : WeylGroup .E6) (ζ : Kˣ)
     (v : Fin Tag.E6.rank → ℤ) :
     weylHom K w * torusPow ζ v * (weylHom K w)⁻¹ = torusPow ζ (w • v) := by
   have hw : w ∈ Subgroup.closure (Set.range (simple .E6)) := by
-    rw [(coxeterSystem .E6).subgroup_closure_range_simple]
+    rw [(coxeterSystem .E6).subgroupClosure_range_simple]
     exact Subgroup.mem_top w
   suffices h : ∀ v, weylHom K w * torusPow ζ v * (weylHom K w)⁻¹ =
       torusPow ζ (w • v) by exact h v

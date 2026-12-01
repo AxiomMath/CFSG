@@ -428,15 +428,13 @@ theorem false_of_oddOrder_diagPlane [Finite F] [CharP F 2] {p : ℕ} [Fact p.Pri
     set u' := SpecialLinearGroup.map σ.symm.toRingHom u with hu'def
     have hu'U : u' ∈ unitriangular 3 F := by
       refine ⟨fun i j hji => ?_, fun i => ?_⟩
-      · rw [hu'def, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-          Matrix.map_apply, hu.1 i j hji, map_zero]
-      · rw [hu'def, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-          Matrix.map_apply, hu.2 i, map_one]
+      · rw [hu'def, Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply, hu.1 i j hji, map_zero]
+      · rw [hu'def, Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply, hu.2 i, map_one]
     have hσu' : SpecialLinearGroup.map σ.toRingHom u' = u := by
       apply Matrix.SpecialLinearGroup.ext
       intro i j
       rw [hu'def, Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.map_apply_coe,
-        RingHom.mapMatrix_apply, RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.map_apply]
+        Matrix.map_apply, Matrix.map_apply]
       exact σ.apply_symm_apply _
     have hmem : proj 3 F (N * u' * N⁻¹) ∈ A₀ := by
       apply hUA

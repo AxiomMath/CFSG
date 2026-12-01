@@ -187,8 +187,8 @@ theorem orthogonal_elementary_hyperbolic_pair_straightening [FiniteDimensional K
   obtain ⟨hw, hmap⟩ := orthogonal_elementary_fiber_transitive Q he hQf' hef' hef one_ne_zero
   refine ⟨eichler Q e ((1 : K)⁻¹ • (f - f')) * b,
     mul_mem (eichler_mem_elementaryGroup Q _ _) hb, ?_, ?_⟩
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hbe, eichler_apply_self]
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← hf', eichler_apply he hw]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, hbe, eichler_apply_self]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, ← hf', eichler_apply he hw]
     exact hmap
 
 theorem orthogonal_reflections_commute_mod_elementary [FiniteDimensional K V]

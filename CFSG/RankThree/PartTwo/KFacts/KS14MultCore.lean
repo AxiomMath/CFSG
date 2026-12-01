@@ -21,10 +21,10 @@ theorem pow_index_eq_one_of_isPerfect [Group.IsPerfect X] (P : Subgroup X)
     have hc : z ^ k * g₀ = g₀ * z ^ k :=
       ((Subgroup.mem_center_iff.mp (Subgroup.pow_mem _ hzc k)) g₀).symm
     rw [mul_assoc, hc, ← mul_assoc, inv_mul_cancel, one_mul]
-  have h1 := MonoidHom.transfer_eq_pow (Abelianization.of : P →* Abelianization P) z hkey
-  have h2 : MonoidHom.transfer (Abelianization.of : P →* Abelianization P) z = 1 := by
+  have h1 := MonoidHom.transfer_eq_pow (Group.Abelianization.of : P →* Group.Abelianization P) z hkey
+  have h2 : MonoidHom.transfer (Group.Abelianization.of : P →* Group.Abelianization P) z = 1 := by
     have hle : commutator X ≤
-        (MonoidHom.transfer (Abelianization.of : P →* Abelianization P)).ker := by
+        (MonoidHom.transfer (Group.Abelianization.of : P →* Group.Abelianization P)).ker := by
       rw [commutator_def, Subgroup.commutator_le]
       intro a _ b _
       rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
@@ -34,7 +34,7 @@ theorem pow_index_eq_one_of_isPerfect [Group.IsPerfect X] (P : Subgroup X)
   rw [h2] at h1
   have hmem : (⟨z ^ P.index, MonoidHom.transfer_eq_pow_aux z hkey⟩ : P) ∈
       commutator P := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     exact h1.symm
   have hcomm : commutator P = ⊥ := by
     rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]

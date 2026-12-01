@@ -58,7 +58,7 @@ theorem false_of_projectiveSL_alt_eight {F : Type} [Field F] (hF : Nat.card F = 
   have hx1' : ε.symm x ≠ 1 := fun h => hx1 (ε.symm.injective (h.trans (map_one _).symm))
   have hC := CFSG.RankThree.PartTwo.KFacts.L34.centralizer_eq_of_card_eq_nine hF hEcard hxE hx1'
   have hyC : ε.symm y ∈ Subgroup.centralizer ({ε.symm x} : Set _) := by
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     rw [← map_mul, ← map_mul, hxy]
   rw [hC] at hyC
   have hdvd := Subgroup.orderOf_dvd_natCard _ hyC

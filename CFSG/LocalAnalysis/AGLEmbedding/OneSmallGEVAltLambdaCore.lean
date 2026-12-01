@@ -68,7 +68,7 @@ theorem D1OneSmallData.exists_lift_centralizer_of_mem (hd : D1OneSmallData p P M
   set a₀ : ↥A := ⟨h₀, Subgroup.mem_subgroupOf.mp hh₀⟩
   have hx : QuotientGroup.mk' O a₀ ∈
       Subgroup.centralizer ({QuotientGroup.mk' O e} : Set (↥A ⧸ O)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, ← map_mul, ← map_mul]
     refine QuotientGroup.eq.mpr (Subgroup.mem_subgroupOf.mpr ?_)
     have h1 := QuotientGroup.eq.mp (by rw [map_mul, map_mul]; exact hγz :
       QuotientGroup.mk' (primeComplementCore (G := H) p) (h₀ * ⟨z, hz.2.2.1⟩) =

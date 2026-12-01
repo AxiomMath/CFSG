@@ -115,7 +115,7 @@ theorem centralizer_barMap_eq {X : Subgroup G} {t : G} (ht : t ∈ normalizer (X
   ext y
   obtain ⟨g, hg⟩ := QuotientGroup.mk'_surjective (X.subgroupOf (normalizer (X : Set G))) y
   have hy : y = barMap X g := hg.symm
-  rw [hy, mem_centralizer_singleton_iff,
+  rw [hy, mem_centralizer_singleton_iff, commute_iff_eq,
     CFSG.LocalAnalysis.SymplecticFourStandard.BothTrivialClosure.mem_barSub_iff hXC g,
     ← map_mul, ← map_mul,
     CFSG.LocalAnalysis.SymplecticFourStandard.BothTrivialClosure.barMap_eq_iff]
@@ -476,7 +476,9 @@ theorem RankOneData.sup_eq {M : Type} [Group M] [Finite M] {A : Subgroup M} {k :
       refine ⟨_, hyP, ?_⟩
       have hσψ := hψτ x ⟨τ⁻¹ * (x : M) * τ, hyN⟩ rfl
       apply Subtype.ext
-      rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+      rw [Matrix.SpecialLinearGroup.map_apply_coe,
+        show (iterateFrobenius k₂ 2 n : k₂ → k₂) = fun c => c ^ 2 ^ n from
+          funext fun c => iterateFrobenius_def 2 n c]
       exact hσψ
     have htop := field_eq_top_of_frobenius hk₂ (T := T.map ψ.toMonoidHom)
       (V := (P : Subgroup N).map ψ.toMonoidHom)

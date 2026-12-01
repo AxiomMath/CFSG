@@ -52,7 +52,7 @@ theorem mem_fixV_of_perfect {G : Type*} [Group G] (hG : commutator G = ⊤)
           _ = _ := by rw [hc]; exact mul_comm _ _) }
   intro x hx
   obtain ⟨g, hg⟩ := hρ ⟨x, hx⟩
-  have h1 : φ g = 1 := Abelianization.commutator_subset_ker φ (hG ▸ Subgroup.mem_top g)
+  have h1 : φ g = 1 := Group.Abelianization.commutator_le_ker φ (hG ▸ Subgroup.mem_top g)
   have h2 : (ρ g : MulAut V) w * w⁻¹ = 1 := congrArg Subtype.val h1
   rw [hg] at h2
   exact mul_inv_eq_one.1 h2

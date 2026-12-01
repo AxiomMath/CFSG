@@ -157,7 +157,7 @@ variable {Q xe}
     have hc0 : (c : K) ≠ 0 := c.ne_zero
     rw [Units.val_inv_eq_inv_val, inv_mul_cancel₀ hc0, one_smul]
     change _ = ((y (y⁻¹ w) : fixedSpace xe) : Fin d → K)
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+    rw [← mul_apply_eq_comp, mul_inv_cancel]
     rfl
 
 theorem UplusBin_le_UP1
@@ -247,7 +247,7 @@ theorem relIndex_UplusBin_le_two
   · rw [pairMap_mul, pairMap_inv]
     apply (pairMap Q g).injective
     have hyy : y ((y⁻¹ * y') w) = y' w := by
-      rw [← LinearEquiv.mul_apply, mul_inv_cancel_left]
+      rw [← mul_apply_eq_comp, mul_inv_cancel_left]
     rw [AddEquiv.apply_symm_apply, hcy', pairMap_smul_of_right Q hg.1.1, hcy ((y⁻¹ * y') w), hyy,
       smul_smul, Units.val_mul, Units.val_inv_eq_inv_val]
     congr 1
@@ -448,7 +448,7 @@ theorem pairMap_conj_apply_fixed_of_pow (hdim : finrank K (fixedSpace xe) = 2)
     | succ m ih =>
       intro w
       rw [Function.iterate_succ_apply', ih w, pairMap_smul_of_right Q hUP.1, hcy ((y ^ m) w),
-        smul_smul, pow_succ (c : K) m, pow_succ' y m, LinearEquiv.mul_apply]
+        smul_smul, pow_succ (c : K) m, pow_succ' y m, mul_apply_eq_comp]
   have hid : ∀ v, (pairMap Q u)^[2 ^ s] v = v := fun v => by
     rw [← pairMap_pow, hus, pairMap_one]
   have hw : ∀ w : fixedSpace xe, ((c : K) ^ 2 ^ s) • (((y ^ 2 ^ s) w : fixedSpace xe) :

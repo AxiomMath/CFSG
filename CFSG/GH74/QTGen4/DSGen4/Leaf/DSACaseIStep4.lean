@@ -129,18 +129,20 @@ private theorem step4_elemAbelian {G : Type} [Group G] {E : Subgroup G} (h : IsE
     Subgroup.mem_bot.mp (hc (Subgroup.commutator_mem_commutator a.2 b.2))
   exact Subtype.ext (commutatorElement_eq_one_iff_mul_comm.mp h1)
 
-theorem leafDSACaseIStep4 [DSLeaf LeafDSANoField] [DSLeaf LeafDSACaseIOffender] [DSLeaf LeafDSACaseIFrattini] [DSLeaf LeafSylowS] [DSLeaf LeafZiChief] : LeafDSACaseIStep4 := by
+theorem leafDSACaseIStep4 (hDSANoField : DSLeaf LeafDSANoField)
+    (hDSACaseIOffender : DSLeaf LeafDSACaseIOffender) (hDSACaseIFrattini : DSLeaf LeafDSACaseIFrattini)
+    (hSylowS : DSLeaf LeafSylowS) (hZiChief : DSLeaf LeafZiChief) : LeafDSACaseIStep4 := by
   intro G _ _ L1 L2 S h c1 c2
-  obtain ⟨hNF1, -, hBN⟩ := dsa_no_field h
-  obtain ⟨-, -, -, -, -, -, hI⟩ := dsa_case_i_offender h c1 c2
-  obtain ⟨hF1, hF2⟩ := dsa_case_i_frattini h c1 c2
-  obtain ⟨-, hSP1, hQS1⟩ := sylow_s h.hyp
-  obtain ⟨-, -, hQS2⟩ := sylow_s h.hyp.symm
+  obtain ⟨hNF1, -, hBN⟩ := dsa_no_field hDSANoField h
+  obtain ⟨-, -, -, -, -, -, hI⟩ := dsa_case_i_offender hDSACaseIOffender h c1 c2
+  obtain ⟨hF1, hF2⟩ := dsa_case_i_frattini hDSACaseIFrattini h c1 c2
+  obtain ⟨-, hSP1, hQS1⟩ := sylow_s hSylowS h.hyp
+  obtain ⟨-, -, hQS2⟩ := sylow_s hSylowS h.hyp.symm
   have hq1 : IsL2Quot 2 (oTwoQuot ↥L1) := (A5Par.of_hyp111R Finite4.gen4 h.hyp h.ns1).quot
   have hq2 : IsL2Quot 2 (oTwoQuot ↥L2) := (A5Par.of_hyp111R Finite4.gen4 h.hyp.symm h.ns2).quot
   have hZS : ZSetting L1 L2 S := ⟨h.hyp, hBN⟩
-  obtain ⟨hA1, -⟩ := zi_chief hZS hq1 c1
-  obtain ⟨hA2, -⟩ := zi_chief hZS.symm hq2 c2
+  obtain ⟨hA1, -⟩ := zi_chief hZiChief hZS hq1 c1
+  obtain ⟨hA2, -⟩ := zi_chief hZiChief hZS.symm hq2 c2
   have hc1 : Nat.card (dsZi L1 S) = 16 := by
     have := hA1.card
     rwa [Subgroup.relIndex_bot_left] at this

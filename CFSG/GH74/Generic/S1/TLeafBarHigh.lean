@@ -263,8 +263,8 @@ theorem sym_bar_normal (hExact : S1LiftExactProp) {x : G} {K : Subgroup (Central
       exact Subtype.ext hxy
     have hgx : g ∈ centralizer ({proj c ⟨symX x u 4, hdata.hc4⟩} :
         Set (CentralizerBar c)) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, hsx, ← mul_assoc, hg, mul_assoc, hcbar g,
-        ← mul_assoc]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hsx, ← mul_assoc, hg, mul_assoc,
+        hcbar g, ← mul_assoc]
     have hmap := CFSG.GH74.GLS.TwoThin.map_centralizer_barMk
       (Y := ↥(centralizer ({c} : Set G))) hs2
     have hgx' : g ∈ (centralizer ({(⟨symX x u 4, hdata.hc4⟩ : ↥(centralizer ({c} : Set G)))} :

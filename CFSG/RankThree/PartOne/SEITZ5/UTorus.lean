@@ -38,7 +38,7 @@ theorem dg_mul (s s' : fixSub σ) (hs : s ≠ 0) (hs' : s' ≠ 0) :
   rw [Matrix.SpecialLinearGroup.coe_mul, coe_dg, coe_dg, coe_dg]
   fin_cases i <;> fin_cases j
   all_goals simp [Matrix.mul_apply, Fin.sum_univ_two]
-  all_goals ring
+  ring
 
 theorem dg_mul_u2_mul_inv (s : fixSub σ) (hs : s ≠ 0) (c : fixSub σ) :
     dg s hs * u2 c * (dg s hs)⁻¹ = u2 (s * s * c) := by

@@ -281,7 +281,7 @@ open CFSG.LieType.Universal CFSG.LieType.Steinberg CFSG.StandardType.PsiDiagChar
 lemma slMap_sl2Upper {k k' : Type*} [Field k] [Field k'] (e : k' ≃+* k) (t : k') :
     Matrix.SpecialLinearGroup.map (n := Fin 2) e.toRingHom (sl2Upper t) = sl2Upper (e t) := by
   ext i j
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
     coe_sl2Upper]
   fin_cases i <;> fin_cases j <;> simp
 
@@ -289,7 +289,7 @@ lemma slMap_sl2Diag {k k' : Type*} [Field k] [Field k'] (e : k' ≃+* k) (a : k'
     Matrix.SpecialLinearGroup.map (n := Fin 2) e.toRingHom (sl2Diag a) =
       sl2Diag (Units.map e.toMonoidHom a) := by
   ext i j
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
     coe_sl2Diag, Units.coe_map]
   fin_cases i <;> fin_cases j <;> simp
 
@@ -322,7 +322,7 @@ lemma slMap_surjective {k k' : Type*} [Field k] [Field k'] (e : k' ≃+* k) :
   intro A
   refine ⟨Matrix.SpecialLinearGroup.map (n := Fin 2) e.symm.toRingHom A, ?_⟩
   ext i j
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
     RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, RingEquiv.apply_symm_apply]
 
 @[expose] noncomputable def SelectedSL2Model.congrField {K : Type*} [Group K]

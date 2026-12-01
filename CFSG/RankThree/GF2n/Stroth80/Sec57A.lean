@@ -181,7 +181,7 @@ theorem caseA_conj (hc : Ctx M Q Z B) {n : ℕ} {t : G} (h : Sec5Hyp hc n t) (hA
   obtain ⟨x, hx⟩ := LinearMap.mem_range.mp hF1
   obtain ⟨y₀, hy₀Q, hxy⟩ := M₀.π_surj x
   rw [← hxy] at hx
-  simp only [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe] at hx
+  simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe] at hx
   have hc0Q : ⁅t, y₀⁆ ∈ Q := by
     rw [commutatorElement_def]
     exact Q.mul_mem (hQt.1 y₀ hy₀Q) (Q.inv_mem hy₀Q)

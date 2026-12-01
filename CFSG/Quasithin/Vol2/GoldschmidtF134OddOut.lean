@@ -35,7 +35,7 @@ theorem mem_sup_centralizer_of_conjNormal_inner {A : Type*} [Group A] {L : Subgr
 theorem exists_zpowers_sup_of_cyclic_range {A : Type*} [Group A] (L : Subgroup A) [L.Normal]
     (U : Subgroup A) (hcyc : IsCyclic (toOuter L U).range) :
     ∃ u ∈ U, U ≤ Subgroup.zpowers u ⊔ (L ⊔ Subgroup.centralizer (L : Set A)) := by
-  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top (toOuter L U).range).mp hcyc
+  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq (toOuter L U).range).mp hcyc
   have hgr : g ∈ (toOuter L U).range := hg ▸ Subgroup.mem_zpowers g
   obtain ⟨u, hu⟩ := hgr
   refine ⟨(u : A), u.2, fun x hx => ?_⟩

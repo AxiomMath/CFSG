@@ -26,8 +26,8 @@ theorem mQuot_eq_one_of_relIndex_two {Q X : Subgroup G} (h : Q.relIndex X = 2) :
     E3.mQuot X (X ⊓ Q) = 1 := by
   unfold E3.mQuot
   rw [Subgroup.inf_relIndex_left, h]
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact padicValNat_self
+  rw [Nat.padicValNat_def]
+  exact Nat.multiplicity_self (by norm_num : 1 < 2)
 
 theorem final_core {M H T V Z : Subgroup G} (hAm : AmalgamHypV (M ⊔ H) M H T V)
     (hFF : ¬ @IsFFModule V (commGroupOfElemAbelian hAm.elemAbelian) (autOn M V))

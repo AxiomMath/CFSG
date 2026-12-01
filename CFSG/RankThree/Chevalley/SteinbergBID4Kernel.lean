@@ -105,9 +105,9 @@ theorem d4Res_eq_one_iff (g : subsystemGroup Tag.E6 K d4Support) :
       ∀ v, ((g : ModGL Tag.E6 K) : Module.End K (RootModule Tag.E6 K)) (d4Emb K v) = d4Emb K v := by
   constructor
   · intro h v
-    rw [d4Res_apply, h, Units.val_one, Module.End.one_apply]
+    rw [d4Res_apply, h, Units.val_one, one_apply_eq_self]
   · intro h
-    exact d4Res_eq fun v => by rw [h, Units.val_one, Module.End.one_apply]
+    exact d4Res_eq fun v => by rw [h, Units.val_one, one_apply_eq_self]
 
 theorem apply_rootVec_d4Lat_of_d4Res_eq_one {g : subsystemGroup Tag.E6 K d4Support}
     (hg : d4Res K g = 1) (β : Fin Tag.D4.rank → ℤ) :
@@ -423,8 +423,8 @@ theorem mem_supportedTorus_of_d4Res_eq_one {g : subsystemGroup Tag.E6 K d4Suppor
         (rootVec Tag.E6 K (d4Lat β)) = d4Emb K ((d4Res K ⟨u'⁻¹, inv_mem hu'Q⟩ :
           Module.End K (RootModule Tag.D4 K)) (rootVec Tag.D4 K β)) := by
       rw [← d4Emb_rootVec, ← d4Res_apply]
-    rw [hn, Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply, e1,
-      (d4Res_eq_one_iff g).1 hg, ← e1, Units.val_mul, Module.End.mul_apply]
+    rw [hn, Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, e1,
+      (d4Res_eq_one_iff g).1 hg, ← e1, Units.val_mul, mul_apply_eq_comp]
   have hvβ : ∀ β, IsRoot Tag.D4 β → v • d4Lat β = d4Lat β := by
     intro β hβ
     have hmaps := mapsRootLines_canonicalRep (R := K) v

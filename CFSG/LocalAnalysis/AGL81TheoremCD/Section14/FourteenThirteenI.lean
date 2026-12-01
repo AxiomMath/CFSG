@@ -136,11 +136,11 @@ theorem perfectResidual_map_eq_alternatingGroup {X : Type*} [Group X] [Finite X]
     CFSG.RankThreeCoreUniqueness.Helpers.finite_perfectResidual_eq_derivedSeries (G := X)
   let N : ℕ := max n 1
   have hN : 1 ≤ N := le_max_right n 1
-  have hX : CFSG.RankThreeCoreUniqueness.Helpers.perfectResidual X = derivedSeries X N := by
+  have hX : CFSG.RankThreeCoreUniqueness.Helpers.perfectResidual X = Subgroup.derivedSeries X N := by
     refine le_antisymm (iInf_le _ N) ?_
     rw [hn]
-    exact derivedSeries_antitone X (le_max_left n 1)
-  rw [hX, map_derivedSeries_eq hθ N]
+    exact Subgroup.derivedSeries_antitone X (le_max_left n 1)
+  rw [hX, Subgroup.map_derivedSeries_eq hθ N]
   exact CFSG.HardMathSupport.RichardWeiss.Coordinator.derivedSeries_perm_eq_alternatingGroup
     (α := α) h5 hN
 

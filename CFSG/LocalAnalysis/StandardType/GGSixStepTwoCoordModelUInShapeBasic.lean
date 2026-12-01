@@ -137,7 +137,7 @@ theorem exists_pieceIn_of_piece (hA : MaxElemAb p A) (F : PieceFrame f n K h p A
   push Not at hno
   apply b_ne_one hA F k
   refine eq_of_lin_apply fun v => ?_
-  rw [lin_one, Module.End.one_apply]
+  rw [lin_one, one_apply_eq_self]
   have hsum := eq_sum_primaryProjection H.squarefree v
   have hfix : ∀ b ∈ primaryFactors (Xe x),
       lin (F.b k) (primaryProjection (Xe x) b v) = primaryProjection (Xe x) b v := fun b hb =>
@@ -160,7 +160,7 @@ theorem eq_zero_of_pieceIn_X_sub_C_one (hA : MaxElemAb p A) (F : PieceFrame f n 
     intro u hu
     have hu' := hle hu
     rw [orbW, dualPoly_X_sub_C_one, sup_idem, primaryComponent_X_sub_C_one, LinearMap.mem_ker,
-      LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hu'
+      LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hu'
     exact hu'
   have := F.coord_eq_zero hA hfix
   rwa [toAdd_ofAdd] at this
@@ -207,7 +207,7 @@ theorem lin_mem_orth_of_sep (hA : MaxElemAb p A) (hFm : FrameMoves F) {t : Fin F
   by_cases htk : t k = 0
   · have htl : t l ≠ 0 := hne.resolve_right (not_not.mpr htk)
     have hfix : lin (F.ι (ofAdd t)) (lin Y u) = lin Y u := by
-      rw [← Module.End.mul_apply, ← lin_mul, ← hY, lin_mul, Module.End.mul_apply,
+      rw [← mul_apply_eq_comp, ← lin_mul, ← hY, lin_mul, mul_apply_eq_comp,
         lin_ι_apply_of_eq_zero F htk hu]
     exact (F.ι_fix _ _).mp hfix l (by rwa [toAdd_ofAdd])
   · obtain ⟨a, ha, hi⟩ := exists_pieceIn_of_piece hA F hxA k
@@ -228,7 +228,7 @@ theorem lin_mem_cvA (hZ : ∀ k, ∃ t ∈ T, t k ≠ 0) {Y : ↥(unitarySU 2 f 
   intro j
   obtain ⟨t, ht, htj⟩ := hZ j
   have h1 : lin (F.ι (ofAdd t)) (lin Y v) = lin Y v := by
-    rw [← Module.End.mul_apply, ← lin_mul, ← hY t ht, lin_mul, Module.End.mul_apply,
+    rw [← mul_apply_eq_comp, ← lin_mul, ← hY t ht, lin_mul, mul_apply_eq_comp,
       lin_ι_apply_of_cvA F _ hv]
   exact (F.ι_fix _ _).mp h1 j (by rwa [toAdd_ofAdd])
 
@@ -243,7 +243,7 @@ theorem lin_mem_classSpace [Fact p.Prime] (hA : MaxElemAb p A) (hFm : FrameMoves
   refine ⟨fun m hm => ?_, fun l hl => ?_⟩
   · have hm' : lin Y⁻¹ m ∈ cvA F := lin_mem_cvA hZ hY' hm
     have h1 := isometry_lin h Y (lin Y⁻¹ m) (∑ l, w l)
-    rw [← Module.End.mul_apply, ← lin_mul, mul_inv_cancel, lin_one, Module.End.one_apply] at h1
+    rw [← mul_apply_eq_comp, ← lin_mul, mul_inv_cancel, lin_one, one_apply_eq_self] at h1
     rw [h1, map_sum]
     exact Finset.sum_eq_zero fun j _ => (stdHermForm_eq_zero_of_cvA hm' (hw j)).2
   · rw [map_sum]
@@ -265,7 +265,7 @@ section Fix
   mul_mem' := by
     intro Y Z hY hZ v hv
     change lin (Y * Z) v = v
-    rw [lin_mul, Module.End.mul_apply, hZ v hv, hY v hv]
+    rw [lin_mul, mul_apply_eq_comp, hZ v hv, hY v hv]
   one_mem' := fun v _ => by
     change lin 1 v = v
     rw [lin_one]
@@ -274,7 +274,7 @@ section Fix
     intro Y hY v hv
     change lin Y⁻¹ v = v
     conv_lhs => rw [← hY v hv]
-    rw [← Module.End.mul_apply, ← lin_mul, inv_mul_cancel, lin_one]
+    rw [← mul_apply_eq_comp, ← lin_mul, inv_mul_cancel, lin_one]
     rfl
 
 theorem mem_fixSU {S : Set (Fin n → K)} {Y : ↥(unitarySU 2 f K n)} :
@@ -294,8 +294,8 @@ theorem normal_fixSU {G : Type} [Group G] {φ : ↥(unitarySU 2 f K n) →* G} {
     rw [map_inv, hY]
     exact H.inv_mem g.2
   refine Subgroup.mem_inf.mpr ⟨⟨Y * Z * Y⁻¹, fun v hv => ?_, ?_⟩, ?_⟩
-  · rw [lin_mul, lin_mul, Module.End.mul_apply, Module.End.mul_apply, hZ _ (hS _ hYi v hv),
-      ← Module.End.mul_apply, ← lin_mul, mul_inv_cancel, lin_one]
+  · rw [lin_mul, lin_mul, mul_apply_eq_comp, mul_apply_eq_comp, hZ _ (hS _ hYi v hv),
+      ← mul_apply_eq_comp, ← lin_mul, mul_inv_cancel, lin_one]
     rfl
   · rw [map_mul, map_mul, map_inv, hY, hZm]
     simp

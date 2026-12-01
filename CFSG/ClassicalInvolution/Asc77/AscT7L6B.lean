@@ -22,7 +22,7 @@ theorem map_centralizer_le {K : Type*} [Group K] (ψ : K →* X) (s : K) :
     (Subgroup.centralizer ({s} : Set K)).map ψ ≤ Subgroup.centralizer ({ψ s} : Set X) := by
   rintro _ ⟨c, hc, rfl⟩
   have hc' := Subgroup.mem_centralizer_singleton_iff.mp hc
-  exact Subgroup.mem_centralizer_singleton_iff.mpr (by rw [← map_mul, hc', map_mul])
+  exact Subgroup.mem_centralizer_singleton_iff.mpr (hc'.map ψ)
 
 theorem e4_gen_of_model (hgen : E4TwinGen p) (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     (hΦ : HypOmegaMod p f Φ) {tg : StatedLieTag} {k ee : ℕ} (M : Ih8Model p f Φ tg k ee)

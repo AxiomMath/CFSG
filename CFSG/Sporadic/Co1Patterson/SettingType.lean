@@ -94,7 +94,7 @@ theorem phiV₀_eq_one_iff (ι : S.q.IsometryEquiv q₀)
     refine Subtype.ext (LinearEquiv.ext fun v => ?_)
     have h1 := congrArg (fun l : L₀ =>
       ((l : L₀) : (Fin 8 → ZMod 2) ≃ₗ[ZMod 2] (Fin 8 → ZMod 2)) (ι v)) h
-    simp only [coe_phiV₀_apply, OneMemClass.coe_one, LinearEquiv.coe_one, id_eq] at h1
+    simp only [coe_phiV₀_apply, OneMemClass.coe_one, FunLike.coe_one_eq_id, id_eq] at h1
     rw [show ι.symm (ι v) = v from ι.symm_apply_apply v] at h1
     exact ι.injective h1
   · intro h

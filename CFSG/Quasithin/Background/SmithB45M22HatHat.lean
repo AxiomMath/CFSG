@@ -108,22 +108,22 @@ theorem hatM22N1_pow_four : hatM22N1 ^ 4 = 1 := by decide +kernel
 
 theorem hatM22N2_pow_four : hatM22N2 ^ 4 = 1 := by decide +kernel
 
-theorem abelianization_pow_four (q : Abelianization ↥hatM22Γ₀) : q ^ 4 = 1 := by
-  let S : Subgroup (Abelianization ↥hatM22Γ₀) :=
+theorem abelianization_pow_four (q : Group.Abelianization ↥hatM22Γ₀) : q ^ 4 = 1 := by
+  let S : Subgroup (Group.Abelianization ↥hatM22Γ₀) :=
     { carrier := {q | q ^ 4 = 1}
       mul_mem' := fun {a b} (ha : a ^ 4 = 1) (hb : b ^ 4 = 1) =>
         show (a * b) ^ 4 = 1 by rw [mul_pow, ha, hb, one_mul]
-      one_mem' := show (1 : Abelianization ↥hatM22Γ₀) ^ 4 = 1 by rw [one_pow]
+      one_mem' := show (1 : Group.Abelianization ↥hatM22Γ₀) ^ 4 = 1 by rw [one_pow]
       inv_mem' := fun {a} (ha : a ^ 4 = 1) => show a⁻¹ ^ 4 = 1 by rw [inv_pow, ha, inv_one] }
   have hgen : (⊤ : Subgroup ↥hatM22Γ₀) = Subgroup.closure
       ((Subtype.val : ↥hatM22Γ₀ → Matrix.GeneralLinearGroup (Fin 6) FieldFour) ⁻¹'
         {hatM22G1, hatM22G2}) :=
     Subgroup.closure_closure_coe_preimage.symm
-  have hle : (⊤ : Subgroup ↥hatM22Γ₀) ≤ S.comap Abelianization.of := by
+  have hle : (⊤ : Subgroup ↥hatM22Γ₀) ≤ S.comap Group.Abelianization.of := by
     rw [hgen, Subgroup.closure_le]
     intro g hg
     simp only [Set.mem_preimage, Set.mem_insert_iff, Set.mem_singleton_iff] at hg
-    show (Abelianization.of g) ^ 4 = 1
+    show (Group.Abelianization.of g) ^ 4 = 1
     rw [← map_pow]
     have hg4 : g ^ 4 = 1 := by
       apply Subtype.ext
@@ -136,15 +136,15 @@ theorem abelianization_pow_four (q : Abelianization ↥hatM22Γ₀) : q ^ 4 = 1 
         exact hatM22N2_pow_four
     rw [hg4, map_one]
   obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective q
-  have hmem : g ∈ S.comap Abelianization.of := hle (Subgroup.mem_top g)
+  have hmem : g ∈ S.comap Group.Abelianization.of := hle (Subgroup.mem_top g)
   exact hmem
 
 theorem hatM22Z_mem_commutator : hatM22Z ∈ commutator ↥hatM22Γ₀ := by
-  rw [← Abelianization.ker_of, MonoidHom.mem_ker]
-  have h4 := abelianization_pow_four (Abelianization.of hatM22Z)
-  have h3 : (Abelianization.of hatM22Z) ^ 3 = 1 := by rw [← map_pow, hatM22Z_pow_three, map_one]
-  calc Abelianization.of hatM22Z = (Abelianization.of hatM22Z) ^ 4 *
-        ((Abelianization.of hatM22Z) ^ 3)⁻¹ := by group
+  rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
+  have h4 := abelianization_pow_four (Group.Abelianization.of hatM22Z)
+  have h3 : (Group.Abelianization.of hatM22Z) ^ 3 = 1 := by rw [← map_pow, hatM22Z_pow_three, map_one]
+  calc Group.Abelianization.of hatM22Z = (Group.Abelianization.of hatM22Z) ^ 4 *
+        ((Group.Abelianization.of hatM22Z) ^ 3)⁻¹ := by group
     _ = 1 := by rw [h4, h3, inv_one, one_mul]
 
 theorem isPerfect_hatM22Γ₀ :

@@ -55,7 +55,7 @@ theorem blockDiag_add_smul_skewNs (i₀ : Fin r) (d p s : K) :
   · have hkl : k ≠ l := by
       rintro rfl
       simp [lrPair] at h
-    simp [skewNs, one_apply, hkl]
+    simp [skewNs, hkl]
 
 theorem add_smul_mul_self {ι : Type} [Fintype ι] [DecidableEq ι] {M : Matrix ι ι K} {d : K}
     (hM : M * M = d • 1) (p s : K) :

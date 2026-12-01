@@ -298,7 +298,7 @@ theorem step3_3_13Bender_of (h37 : A37ForSQTKCat) (h38 : A38ForSQTKCat) : Step3_
       exact Subtype.ext (Subtype.ext h3)
     have h1 : Pb = (π.comp (P3.subgroupOf H₀).subtype).range := by
       rw [MonoidHom.range_comp, Subgroup.range_subtype]
-      try rfl
+      rfl
     rw [h1, Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (hP3.1.trans (hYH.trans hHH₀))).toEquiv
   have hYb3 : ∀ y ∈ Yb, y ^ 3 ∈ Tb := by

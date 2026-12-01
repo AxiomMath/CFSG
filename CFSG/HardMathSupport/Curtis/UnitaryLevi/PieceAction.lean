@@ -52,10 +52,10 @@ abbrev PieceQ (F F' : Submodule K V) : Type _ := ↥F' ⧸ F.comap F'.subtype
   mul_mem' := by
     rintro a b ⟨ha1, ha2, ha3, ha4⟩ ⟨hb1, hb2, hb3, hb4⟩
     refine ⟨fun v hv => ?_, fun v hv => ?_, fun v hv => ?_, fun v hv => ?_⟩
-    · rw [Units.val_mul, Module.End.mul_apply]; exact ha1 _ (hb1 v hv)
-    · rw [Units.val_mul, Module.End.mul_apply]; exact ha2 _ (hb2 v hv)
-    · rw [mul_inv_rev, Units.val_mul, Module.End.mul_apply]; exact hb3 _ (ha3 v hv)
-    · rw [mul_inv_rev, Units.val_mul, Module.End.mul_apply]; exact hb4 _ (ha4 v hv)
+    · rw [Units.val_mul, mul_apply_eq_comp]; exact ha1 _ (hb1 v hv)
+    · rw [Units.val_mul, mul_apply_eq_comp]; exact ha2 _ (hb2 v hv)
+    · rw [mul_inv_rev, Units.val_mul, mul_apply_eq_comp]; exact hb3 _ (ha3 v hv)
+    · rw [mul_inv_rev, Units.val_mul, mul_apply_eq_comp]; exact hb4 _ (ha4 v hv)
   one_mem' := ⟨fun v hv => by simpa using hv, fun v hv => by simpa using hv,
     fun v hv => by simpa using hv, fun v hv => by simpa using hv⟩
   inv_mem' := by

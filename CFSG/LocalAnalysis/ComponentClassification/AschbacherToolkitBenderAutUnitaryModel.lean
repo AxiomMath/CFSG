@@ -46,7 +46,7 @@ theorem weyl_conj_torus (J : HermitianForm 3 K) (hJ : J.form = !![0, 0, 1; 0, 1,
     fin_cases i <;> fin_cases j <;>
       simp [hermitianWeylMatrix, hermitianTorusMatrix, Matrix.mul_apply, Fin.sum_univ_three,
         Units.val_inv_eq_inv_val, map_inv₀, J.conj_involutive (k : K)]
-    all_goals field_simp
+    field_simp
   apply Subtype.ext
   change Matrix.ProjGenLinGroup.mk hermitianWeylGL *
       Matrix.ProjGenLinGroup.mk (hermitianTorusGL J k) *

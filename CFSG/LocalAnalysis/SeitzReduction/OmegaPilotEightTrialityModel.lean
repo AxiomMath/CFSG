@@ -140,7 +140,7 @@ theorem toStdD_fundPerm_d4ForkPerm (v : Fin 4 → ℤ) :
   funext a
   fin_cases a
   all_goals simp [toStdD, fundPerm_apply, d4ForkPerm, Equiv.swap_apply_def]
-  all_goals ring
+  ring
 
 theorem toStdD_fundPerm_d4ForkPerm_eq {γ : Fin 4 → ℤ} {i j : Fin 4} (hij : i ≠ j) {s t : Bool}
     (hγ : toStdD 4 γ = Pi.single i (boolSign s) + Pi.single j (boolSign t)) :

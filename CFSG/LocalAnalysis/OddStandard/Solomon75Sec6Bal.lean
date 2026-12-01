@@ -356,10 +356,10 @@ private theorem oddCoreOf_inf_cen_le
     exact odd_card_oddCoreOf _
   have hPβ : P ≤ centralizer ({π b'} : Set _) := by
     rintro _ ⟨q, hq, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-    congr 1
-    exact Subtype.ext (mem_centralizer_singleton_iff.mp
+    rw [mem_centralizer_singleton_iff]
+    have hqb : Commute q b' := Subtype.ext (mem_centralizer_singleton_iff.mp
       ((inf_le_right : C ⊓ cen b ≤ cen b) (oddCoreOf_le _ hq)))
+    exact hqb.map π
   have hPn : centralizer ({π b'} : Set _) ≤ normalizer (P : Set _) := by
     have hN2 : ¬ 2 ∣ Nat.card (pPrimeCore 2 ↥C) :=
       (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mp pPrimeCore_coprime_card

@@ -301,7 +301,7 @@ theorem ggIndep_data {p N : ℕ} [Fact p.Prime] (hp : p ≠ 2) (hN : 5 ≤ N) {V
         exact h1
       calc ρ (τ⁻¹ * σ) (h i)
           = ((ρ τ)⁻¹ * ρ σ) (h i) := by rw [map_mul, map_inv]
-        _ = (ρ τ)⁻¹ (ρ σ (h i)) := by rw [LinearEquiv.mul_apply]
+        _ = (ρ τ)⁻¹ (ρ σ (h i)) := by rw [mul_apply_eq_comp]
         _ = (ρ τ)⁻¹ (ρ τ (h i)) := by rw [h3]
         _ = h i := by simp
     have hone : τ⁻¹ * σ = 1 := hρf (τ⁻¹ * σ) hfix

@@ -116,7 +116,7 @@ theorem map_centralizer_eq (hN : Odd (Nat.card N)) {a : K} (ha : orderOf a = 2) 
   apply le_antisymm
   · rintro _ ⟨m, hm, rfl⟩
     refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hm]
+    exact Commute.map (Subgroup.mem_centralizer_singleton_iff.mp hm) (QuotientGroup.mk' N)
   · intro y hy
     obtain ⟨m, rfl⟩ := QuotientGroup.mk'_surjective N y
     rw [Subgroup.mem_centralizer_singleton_iff] at hy

@@ -87,14 +87,14 @@ private lemma l48gL_poly {K : Type*} [Field K] [Finite K] (hK : Nat.card K = 2)
   obtain ⟨a, b, hab⟩ := Submodule.mem_span_pair.mp hmem
   refine ⟨a, b, ?_⟩
   have h1 : c v = (a • (1 : P →ₗ[K] P) + b • φ) v := by
-    rw [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply, LinearMap.smul_apply]
+    rw [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self, LinearMap.smul_apply]
     exact hab.symm
   have h2 : c (φ v) = (a • (1 : P →ₗ[K] P) + b • φ) (φ v) := by
     have hc' : c (φ v) = φ (c v) := by
       have := congrArg (fun f : P →ₗ[K] P => f v) hc
-      simpa [Module.End.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     rw [hc', h1]
-    simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply, map_add, map_smul]
+    simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self, map_add, map_smul]
   have heq : Set.EqOn c (a • (1 : P →ₗ[K] P) + b • φ) ({v, φ v} : Set P) := by
     intro z hz
     rcases hz with rfl | rfl
@@ -111,7 +111,7 @@ private lemma l48gL_poly_commute {K : Type*} [Field K] [Finite K] (hK : Nat.card
   obtain ⟨a, b, rfl⟩ := l48gL_poly hK hP φ hφ3 hfix c hc
   obtain ⟨a', b', rfl⟩ := l48gL_poly hK hP φ hφ3 hfix d hd
   ext w
-  simp only [Module.End.mul_apply, LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply,
+  simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self,
     map_add, map_smul]
   module
 
@@ -207,7 +207,7 @@ theorem ggB2der_sixfix_centralizer {K : Type} [Field K] [Finite K] [CharP K 2] (
     have hv : v ∈ W ⊔ P := hcompl.sup_eq_top ▸ Submodule.mem_top
     obtain ⟨w, hw, p, hp, rfl⟩ := Submodule.mem_sup.mp hv
     have hgp : (SmallRule.spRep g : Module.End K (Fin 4 ⊕ Fin 4 → K)) p ∈ P := hPinv g rfl p hp
-    simp only [Module.End.mul_apply, map_add,
+    simp only [mul_apply_eq_comp, map_add,
       hmemW w hw, hfixP ((SmallRule.spRep g : Module.End K (Fin 4 ⊕ Fin 4 → K)) p) hgp,
       hfixP p hp,
       hmemW ((SmallRule.spRep s : Module.End K (Fin 4 ⊕ Fin 4 → K)) w) (hBW w hw)]
@@ -234,7 +234,7 @@ theorem ggB2der_sixfix_centralizer {K : Type} [Field K] [Finite K] [CharP K 2] (
           ((SmallRule.spRep s : Module.End K (Fin 4 ⊕ Fin 4 → K))
             ((SmallRule.spRep c⁻¹ : Module.End K (Fin 4 ⊕ Fin 4 → K)) v)) := by
       rw [hcoe]
-      simp only [Module.End.mul_apply]
+      simp only [mul_apply_eq_comp]
     rw [h1, hsp]
     have hcancel : ∀ w : Fin 4 ⊕ Fin 4 → K,
         (SmallRule.spRep c : Module.End K (Fin 4 ⊕ Fin 4 → K))
@@ -243,7 +243,7 @@ theorem ggB2der_sixfix_centralizer {K : Type} [Field K] [Finite K] [CharP K 2] (
       have hmul : (SmallRule.spRep c : Module.End K (Fin 4 ⊕ Fin 4 → K)) *
           (SmallRule.spRep c⁻¹ : Module.End K (Fin 4 ⊕ Fin 4 → K)) = 1 := by
         rw [← Units.val_mul, map_inv, mul_inv_cancel, Units.val_one]
-      rw [← Module.End.mul_apply, hmul, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, hmul, one_apply_eq_self]
     exact hcancel v
   have hRg_deriv : ⁅Subgroup.centralizer ({g} : Set (LargeEvenProj (LargeEvenSpGroup K 4))),
       Subgroup.centralizer ({g} : Set (LargeEvenProj (LargeEvenSpGroup K 4)))⁆ ≤ SW := by
@@ -271,7 +271,7 @@ theorem ggB2der_sixfix_centralizer {K : Type} [Field K] [Finite K] [CharP K 2] (
             ((SmallRule.spRep g : Module.End K (Fin 4 ⊕ Fin 4 → K)) v)) = v := by
       intro v
       have h := congrArg (fun f : Module.End K (Fin 4 ⊕ Fin 4 → K) => f v) hsp3
-      rw [Module.End.pow_apply, Module.End.one_apply] at h
+      rw [pow_apply_eq_iterate, one_apply_eq_self] at h
       simpa using h
     have hφP3 : ∀ w : P,
         ((SmallRule.spRep g : Module.End K (Fin 4 ⊕ Fin 4 → K)).restrict hPg)
@@ -296,20 +296,20 @@ theorem ggB2der_sixfix_centralizer {K : Type} [Field K] [Finite K] [CharP K 2] (
           ((SmallRule.spRep c : Module.End K (Fin 4 ⊕ Fin 4 → K)).restrict hPc) := by
       refine LinearMap.ext fun x => ?_
       refine Subtype.ext ?_
-      simp only [Module.End.mul_apply, LinearMap.coe_restrict_apply]
+      simp only [mul_apply_eq_comp, LinearMap.coe_restrict_apply]
       have := congrArg (fun f : Module.End K (Fin 4 ⊕ Fin 4 → K) =>
         f (x : Fin 4 ⊕ Fin 4 → K)) hcgE
-      simpa [Module.End.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     have hdP : ((SmallRule.spRep d : Module.End K (Fin 4 ⊕ Fin 4 → K)).restrict hPd) *
           ((SmallRule.spRep g : Module.End K (Fin 4 ⊕ Fin 4 → K)).restrict hPg) =
         ((SmallRule.spRep g : Module.End K (Fin 4 ⊕ Fin 4 → K)).restrict hPg) *
           ((SmallRule.spRep d : Module.End K (Fin 4 ⊕ Fin 4 → K)).restrict hPd) := by
       refine LinearMap.ext fun x => ?_
       refine Subtype.ext ?_
-      simp only [Module.End.mul_apply, LinearMap.coe_restrict_apply]
+      simp only [mul_apply_eq_comp, LinearMap.coe_restrict_apply]
       have := congrArg (fun f : Module.End K (Fin 4 ⊕ Fin 4 → K) =>
         f (x : Fin 4 ⊕ Fin 4 → K)) hdgE
-      simpa [Module.End.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     have hcdP : ((SmallRule.spRep c : Module.End K (Fin 4 ⊕ Fin 4 → K)).restrict hPc) *
           ((SmallRule.spRep d : Module.End K (Fin 4 ⊕ Fin 4 → K)).restrict hPd) =
         ((SmallRule.spRep d : Module.End K (Fin 4 ⊕ Fin 4 → K)).restrict hPd) *
@@ -324,7 +324,7 @@ theorem ggB2der_sixfix_centralizer {K : Type} [Field K] [Finite K] [CharP K 2] (
           ((SmallRule.spRep c : Module.End K (Fin 4 ⊕ Fin 4 → K)) z) := by
       intro z hz
       have := congrArg (fun f : P →ₗ[K] P => ((f ⟨z, hz⟩ : P) : Fin 4 ⊕ Fin 4 → K)) hcdP
-      simpa only [Module.End.mul_apply, LinearMap.coe_restrict_apply] using this
+      simpa only [mul_apply_eq_comp, LinearMap.coe_restrict_apply] using this
     intro v hv
     have hdv : (SmallRule.spRep d⁻¹ : Module.End K (Fin 4 ⊕ Fin 4 → K)) v ∈ P :=
       hPinv d⁻¹ (l48gC_inv_comm hdg) v hv
@@ -338,7 +338,7 @@ theorem ggB2der_sixfix_centralizer {K : Type} [Field K] [Finite K] [CharP K 2] (
       have hmul : (SmallRule.spRep c : Module.End K (Fin 4 ⊕ Fin 4 → K)) *
           (SmallRule.spRep c⁻¹ : Module.End K (Fin 4 ⊕ Fin 4 → K)) = 1 := by
         rw [← Units.val_mul, map_inv, mul_inv_cancel, Units.val_one]
-      rw [← Module.End.mul_apply, hmul, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, hmul, one_apply_eq_self]
     have hdd : ∀ w : Fin 4 ⊕ Fin 4 → K,
         (SmallRule.spRep d : Module.End K (Fin 4 ⊕ Fin 4 → K))
           ((SmallRule.spRep d⁻¹ : Module.End K (Fin 4 ⊕ Fin 4 → K)) w) = w := by
@@ -346,7 +346,7 @@ theorem ggB2der_sixfix_centralizer {K : Type} [Field K] [Finite K] [CharP K 2] (
       have hmul : (SmallRule.spRep d : Module.End K (Fin 4 ⊕ Fin 4 → K)) *
           (SmallRule.spRep d⁻¹ : Module.End K (Fin 4 ⊕ Fin 4 → K)) = 1 := by
         rw [← Units.val_mul, map_inv, mul_inv_cancel, Units.val_one]
-      rw [← Module.End.mul_apply, hmul, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, hmul, one_apply_eq_self]
     have hgoal : (SmallRule.spRep (c * d * c⁻¹ * d⁻¹) :
         Module.End K (Fin 4 ⊕ Fin 4 → K)) v = v := by
       have hcoe : (SmallRule.spRep (c * d * c⁻¹ * d⁻¹) :
@@ -358,7 +358,7 @@ theorem ggB2der_sixfix_centralizer {K : Type} [Field K] [Finite K] [CharP K 2] (
         rw [map_mul, map_mul, map_mul]
         simp only [Units.val_mul]
       rw [hcoe]
-      simp only [Module.End.mul_apply]
+      simp only [mul_apply_eq_comp]
       rw [hcommP _ hcdv, hcc, hdd]
     exact hgoal
   refine ⟨hSW_le_Rg, ?_, hRg_deriv⟩

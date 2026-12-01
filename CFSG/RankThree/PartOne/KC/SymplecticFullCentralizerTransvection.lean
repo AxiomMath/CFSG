@@ -64,11 +64,11 @@ theorem exists_sub_one_apply_eq_of_mem_primaryComponent [Field K] {V : Type*} [A
   obtain ⟨a, b, hab⟩ := hk.coprime_iff_not_dvd.mpr hnd
   refine ⟨aeval T b w, ?_⟩
   have h1 : aeval T (a * k + b * (X - C 1)) w = w := by rw [hab, map_one]; rfl
-  rw [map_add, LinearMap.add_apply, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply,
+  rw [map_add, LinearMap.add_apply, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
     mem_primaryComponent.mp hw, map_zero, zero_add] at h1
   have h2 : (T - 1 : Module.End K V) = aeval T (X - C 1 : K[X]) := by
     rw [map_sub, aeval_X, aeval_C, map_one]
-  rw [h2, ← Module.End.mul_apply, ← map_mul, mul_comm, map_mul, Module.End.mul_apply, h1]
+  rw [h2, ← mul_apply_eq_comp, ← map_mul, mul_comm, map_mul, mul_apply_eq_comp, h1]
 
 theorem spForm_eq_zero_of_mem_primaryComponent (x : StatedSp r K) {k : K[X]}
     (hk : k ∈ primaryFactors (spEnd x)) (hk1 : k ≠ X - 1) {u w : Fin r ⊕ Fin r → K}
@@ -78,7 +78,7 @@ theorem spForm_eq_zero_of_mem_primaryComponent (x : StatedSp r K) {k : K[X]}
   have hiso := mem_sesqUnitaryGroup.mp (spLin_mem x) w' u
   change spForm r K (spEnd x w') (spEnd x u) = spForm r K w' u at hiso
   rw [hu] at hiso
-  rw [LinearMap.sub_apply, Module.End.one_apply, map_sub, LinearMap.sub_apply, hiso, sub_self]
+  rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, LinearMap.sub_apply, hiso, sub_self]
 
 theorem spTransvection_mem_spFixedFactor {x : StatedSp r K} {u : Fin r ⊕ Fin r → K}
     (hu : spEnd x u = u) (t : K) : spTransvection u t ∈ spFixedFactor x := by
@@ -91,7 +91,7 @@ theorem spTransvection_mem_spFixedFactor {x : StatedSp r K} {u : Fin r ⊕ Fin r
   · apply spLin_injective
     rw [map_mul, map_mul]
     refine Units.ext (LinearMap.ext fun y => ?_)
-    simp only [Units.val_mul, Module.End.mul_apply]
+    simp only [Units.val_mul, mul_apply_eq_comp]
     change spEnd (spTransvection u t) (spEnd x y) = spEnd x (spEnd (spTransvection u t) y)
     rw [spEnd_spTransvection, spEnd_spTransvection, map_add, map_smul, hu, hiso]
   · have hk1' : k ≠ X - 1 := fun h => hk1 (by rw [h]; exact Set.mem_singleton _)
@@ -192,7 +192,7 @@ theorem semilinMap_comm_transvection (A : gsp r K) (σ : K ≃+* K) {x : StatedS
 
 theorem mem_ker_sub_one_iff {x : StatedSp r K} {u : Fin r ⊕ Fin r → K} :
     u ∈ LinearMap.ker (spEnd x - 1) ↔ spEnd x u = u := by
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
 
 theorem line_scalar_of_fixedFactor [NeZero r] (A : gsp r K) (σ : K ≃+* K) {x : StatedSp r K}
     (hfix : ∀ g ∈ spFixedFactor x, semiConj A σ g = g)
@@ -246,14 +246,14 @@ theorem ringEquiv_eq_refl_of_card_two (hK : Nat.card K = 2) (σ : K ≃+* K) :
   one_mem' := fun y => by simp [spEnd_one]
   mul_mem' := fun {a b} ha hb y => by
     have : spEnd (a * b) y - y = (spEnd a (spEnd b y) - spEnd b y) + (spEnd b y - y) := by
-      rw [spEnd_mul, Module.End.mul_apply]
+      rw [spEnd_mul, mul_apply_eq_comp]
       abel
     rw [this]
     exact U.add_mem (ha _) (hb y)
   inv_mem' := fun {a} ha y => by
     have h1 := ha (spEnd a⁻¹ y)
     have h2 : spEnd a (spEnd a⁻¹ y) = y := by
-      rw [← Module.End.mul_apply, ← spEnd_mul, mul_inv_cancel, spEnd_one]
+      rw [← mul_apply_eq_comp, ← spEnd_mul, mul_inv_cancel, spEnd_one]
       rfl
     rw [h2] at h1
     have : spEnd a⁻¹ y - y = -(y - spEnd a⁻¹ y) := by abel
@@ -275,7 +275,7 @@ theorem spEnd_commutator_transvection_left {u v : Fin r ⊕ Fin r → K}
   have h3 : spForm r K v u = -1 := by rw [← spForm_isAlt.neg_eq u v, huv]
   rw [commutatorElement_def, spEnd_mul, spEnd_mul, spEnd_mul, spTransvection_inv,
     spTransvection_inv]
-  simp only [Module.End.mul_apply, spEnd_spTransvection, map_add, map_smul, huv, h1, h2, h3]
+  simp only [mul_apply_eq_comp, spEnd_spTransvection, map_add, map_smul, huv, h1, h2, h3]
   module
 
 theorem semilinMap_mem_span_of_derived [NeZero r] (A : gsp r K) {x : StatedSp r K}

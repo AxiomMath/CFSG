@@ -94,7 +94,7 @@ theorem fstdSymp_b2der_false {S : Type} [Group S] [Finite S] {labK : GLALabel} {
     isCyclic_of_prime_card (p := 2) (by rw [← Subgroup.index_eq_card, h2])
   let : CommGroup (S ⧸ fixSubgroup α) := IsCyclic.commGroup
   have hcomm : commutator S ≤ fixSubgroup α := by
-    have := Abelianization.commutator_subset_ker (QuotientGroup.mk' (fixSubgroup α))
+    have := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' (fixSubgroup α))
     rwa [QuotientGroup.ker_mk'] at this
   rw [hperf] at hcomm
   exact hC1 (top_le_iff.1 hcomm)

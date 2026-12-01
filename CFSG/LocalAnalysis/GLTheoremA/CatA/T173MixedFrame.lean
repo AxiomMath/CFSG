@@ -91,14 +91,14 @@ private theorem IsMixedFrame.aeval_eq_zero_iff_aux1 {P : Submodule F V} {L : V �
     intro n
     induction n with
     | zero => simp
-    | succ n ih => rw [pow_succ, Module.End.mul_apply, hL x hx]; exact ih
+    | succ n ih => rw [pow_succ, mul_apply_eq_comp, hL x hx]; exact ih
   induction f using Polynomial.induction_on' with
   | add p q hp hq =>
     rw [Polynomial.aeval_add, LinearMap.add_apply, Polynomial.eval_add, add_smul, hp, hq]
   | monomial n a =>
     rw [Polynomial.aeval_monomial, Polynomial.eval_monomial, one_pow, mul_one,
-      Module.End.mul_apply, hpow n, Algebra.algebraMap_eq_smul_one, LinearMap.smul_apply,
-      Module.End.one_apply]
+      mul_apply_eq_comp, hpow n, Algebra.algebraMap_eq_smul_one, LinearMap.smul_apply,
+      one_apply_eq_self]
 
 omit [CharP F 2] in
 private theorem IsMixedFrame.aeval_eq_zero_iff_aux2
@@ -133,7 +133,7 @@ private theorem IsMixedFrame.aeval_eq_zero_iff_aux2
       induction n with
       | zero => simp
       | succ n ih =>
-        rw [pow_succ', LinearEquiv.mul_apply, ih, LinearEquiv.map_smul, ← hc, smul_smul, pow_succ]
+        rw [pow_succ', mul_apply_eq_comp, ih, LinearEquiv.map_smul, ← hc, smul_smul, pow_succ]
     have hcp : c ^ p = 1 := by
       have h1 : c ^ p • v = v := by rw [← hcpow p, hap]; rfl
       exact sub_eq_zero.mp ((smul_eq_zero_iff_left hv0).1 (by rw [sub_smul, one_smul, h1, sub_self]))
@@ -165,7 +165,7 @@ private theorem IsMixedFrame.aeval_eq_zero_iff_aux4
     intro n
     induction n with
     | zero => intro z hz; simpa using hz
-    | succ n ih => intro z hz; rw [pow_succ, LinearEquiv.mul_apply]; exact ih _ (hF.maps_to j z hz)
+    | succ n ih => intro z hz; rw [pow_succ, mul_apply_eq_comp]; exact ih _ (hF.maps_to j z hz)
   intro z hz
   rw [hk z hz]
   exact hpow k z hz
@@ -180,7 +180,7 @@ private theorem IsMixedFrame.aeval_eq_zero_iff_aux5 {a : ↥(orthDerived Q)} (f 
     rwa [Polynomial.aeval_mul, Polynomial.aeval_mul, Polynomial.aeval_X] at h
   intro z
   have h := congrArg (fun g : V →ₗ[F] V => g z) hcomm
-  simpa [Module.End.mul_apply] using h.symm
+  simpa [mul_apply_eq_comp] using h.symm
 
 omit [CharP F 2] in
 private theorem IsMixedFrame.aeval_eq_zero_iff_aux6
@@ -333,7 +333,7 @@ private theorem card_closure_pair_eq_aux6
       hF.apply_of_perp j _ (mem_polarPerp_iff.2 fun y hy => by
         rw [QuadraticMap.polar_comm]
         exact hF.perp i j hij _ (card_closure_pair_eq_aux2 hF.toIsPlaneSystem i) y hy)
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hvj] at h
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, hvj] at h
     exact card_closure_pair_eq_aux3 hF.toIsPlaneSystem i
       (hF.eq_zero_of_apply_eq i _ (card_closure_pair_eq_aux2 hF.toIsPlaneSystem i) h)
   · change (ρ k : V ≃ₗ[F] V) (card_closure_pair_eq_aux1 hF.toIsPlaneSystem k) ≠
@@ -371,7 +371,7 @@ private theorem card_closure_pair_eq_aux7
       hF.apply_of_perp j _ (mem_polarPerp_iff.2 fun y hy => by
         rw [QuadraticMap.polar_comm]
         exact hF.perp ka j hka.2 _ (card_closure_pair_eq_aux2 hF.toIsPlaneSystem ka) y hy)
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hvj, hvi]
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, hvj, hvi]
   · have hne : ka ≠ kb := fun h => hab (congrArg some (Subtype.ext h))
     change (ρ kb : V ≃ₗ[F] V) (card_closure_pair_eq_aux1 hF.toIsPlaneSystem ka) =
         card_closure_pair_eq_aux1 hF.toIsPlaneSystem ka
@@ -394,7 +394,7 @@ private theorem card_closure_pair_eq_aux8 (hp : p.Prime)
         rw [QuadraticMap.polar_comm]
         exact hF.perp i j hij v hv y hy)
     have h2 : ((ρ i * ρ j : ↥(orthDerived Q)) : V ≃ₗ[F] V) v = v := by rw [h1]; rfl
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hvj] at h2
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, hvj] at h2
     exact hv0 (hF.eq_zero_of_apply_eq i v hv h2)
   rcases hp.eq_one_or_self_of_dvd (orderOf (ρ i * ρ j))
     (orderOf_dvd_iff_pow_eq_one.2 hpow) with h1 | h1
@@ -849,7 +849,7 @@ private theorem exists_rotation_of_mem_plane_aux0 (_hU : IsPlaneSystem Q U) (k :
     rw [reflect_apply hy]
     exact Submodule.sub_mem _ hu (Submodule.smul_mem _ _ hyU)
   intro u hu
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   exact hmapx _ (hmapy u hu)
 
 omit [Finite F] in
@@ -876,7 +876,7 @@ private theorem exists_rotation_of_mem_plane_aux1 (hU : IsPlaneSystem Q U) (k : 
     intro h1
     have key : (reflect Q x * reflect Q y) x = x := by
       have := congrArg (fun (g : U k ≃ₗ[F] U k) => ((g ⟨x, hxU⟩ : U k) : V)) h1
-      simpa [LinearEquiv.coe_one, hg_apply] using this
+      simpa [FunLike.coe_one_eq_id, hg_apply] using this
     exact reflect_mul_reflect_apply_ne hx hy hxy key
   have hQz : (Q.comp (U k).subtype) ⟨z, hzU⟩ ≠ 0 := fun hq =>
     hz0 (eq_zero_of_map_eq_zero_of_mem_plane hU k hzU hq)
@@ -892,8 +892,8 @@ private theorem exists_rotation_of_mem_plane_aux1 (hU : IsPlaneSystem Q U) (k : 
     have hg2 : g * g = 1 := by rw [h1]; exact reflect_mul_self (Q.comp (U k).subtype) ⟨z, hzU⟩
     have key : ((g * g) ⟨w, hw⟩ : V) = w := by
       have := congrArg (fun (g : U k ≃ₗ[F] U k) => ((g ⟨w, hw⟩ : U k) : V)) hg2
-      simpa only [LinearEquiv.coe_one, id_eq] using this
-    rw [LinearEquiv.mul_apply] at key
+      simpa only [FunLike.coe_one_eq_id, id_eq] using this
+    rw [mul_apply_eq_comp] at key
     rw [hg_apply (g ⟨w, hw⟩), hg_apply ⟨w, hw⟩] at key
     exact key
 
@@ -908,15 +908,15 @@ private theorem exists_rotation_of_mem_plane_aux2 {R : V ≃ₗ[F] V} (k : Fin l
     | zero => intro w _; simp
     | succ m ih =>
       intro w hw
-      rw [pow_succ, LinearEquiv.mul_apply]
-      rw [show (R ^ 2) w = w from by rw [pow_two, LinearEquiv.mul_apply]; exact hsq w hw]
+      rw [pow_succ, mul_apply_eq_comp]
+      rw [show (R ^ 2) w = w from by rw [pow_two, mul_apply_eq_comp]; exact hsq w hw]
       exact ih w hw
   have hxfix : R x = x := by
     have h1 : ((R ^ 2) ^ m * R) x = x := by
       have hpow : (R ^ 2) ^ m * R = 1 := by
         rw [← pow_mul, ← pow_succ, ← hm]; exact hrp
       rw [hpow]; rfl
-    rw [LinearEquiv.mul_apply, h2m m (R x) hRxU] at h1
+    rw [mul_apply_eq_comp, h2m m (R x) hRxU] at h1
     exact h1
   exact hrx hxfix
 
@@ -993,13 +993,13 @@ private theorem exists_swapFrame_aux4 (hU : IsPlaneSystem Q U) {σ : V ≃ₗ[F]
     obtain ⟨v, hv, hvx⟩ := Submodule.mem_map.1 (exists_swapFrame_aux2 hU hσ hσU hx)
     rw [← hvx]
     change (σ * (r : V ≃ₗ[F] V) * σ.symm) (σ v) = σ v
-    simp only [LinearEquiv.mul_apply, LinearEquiv.symm_apply_apply]
+    simp only [mul_apply_eq_comp, LinearEquiv.symm_apply_apply]
     exact congrArg σ (hrperp v hv)
   · intro x hx
     obtain ⟨v, hv, hvx⟩ := Submodule.mem_map.1 (hσU ▸ hx)
     rw [← hvx]
     change (σ * (r : V ≃ₗ[F] V) * σ.symm) (σ v) ∈ U j
-    simp only [LinearEquiv.mul_apply, LinearEquiv.symm_apply_apply]
+    simp only [mul_apply_eq_comp, LinearEquiv.symm_apply_apply]
     rw [← hσU]
     exact Submodule.mem_map_of_mem (f := σ.toLinearMap) (hrU v hv)
   · intro x hx hxx
@@ -1008,7 +1008,7 @@ private theorem exists_swapFrame_aux4 (hU : IsPlaneSystem Q U) {σ : V ≃ₗ[F]
       apply σ.injective
       rw [← hvx] at hxx
       change (σ * (r : V ≃ₗ[F] V) * σ.symm) (σ v) = σ v at hxx
-      simpa only [LinearEquiv.mul_apply, LinearEquiv.symm_apply_apply] using hxx
+      simpa only [mul_apply_eq_comp, LinearEquiv.symm_apply_apply] using hxx
     rw [← hvx, hrfree v hv hvv, map_zero]
 
 omit [Finite F] [CharP F 2] in
@@ -1099,7 +1099,7 @@ theorem exists_swapFrame (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
   · intro x hx
     rw [hρj, hρi]
     change (σ * (r i : V ≃ₗ[F] V) * σ.symm) (σ x) = σ ((r i : V ≃ₗ[F] V) x)
-    simp only [LinearEquiv.mul_apply, LinearEquiv.symm_apply_apply]
+    simp only [mul_apply_eq_comp, LinearEquiv.symm_apply_apply]
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
 private theorem swap_equivariant_aux1 (hF : IsPlaneFrame Q p U ρ (Subgroup.closure (Set.range ρ)))
@@ -1131,7 +1131,7 @@ private theorem swap_equivariant_aux3 (hF : IsPlaneFrame Q p U ρ (Subgroup.clos
     intro n
     induction n with
     | zero => intro x hx; simpa using hx
-    | succ n ih => intro x hx; rw [pow_succ, LinearEquiv.mul_apply]; exact ih _ (hF.maps_to k x hx)
+    | succ n ih => intro x hx; rw [pow_succ, mul_apply_eq_comp]; exact ih _ (hF.maps_to k x hx)
   exact hpow n x hx
 
 omit [CharP F 2] in
@@ -1186,7 +1186,7 @@ private theorem exists_isMixedFrame_aux1 {T : Subgroup ↥(orthDerived Q)}
   | zero => intro x hx; simpa using hx
   | succ n ih =>
     intro x hx
-    rw [pow_succ, LinearEquiv.mul_apply]
+    rw [pow_succ, mul_apply_eq_comp]
     exact ih _ (hF.maps_to k x hx)
 
 private theorem exists_isMixedFrame_aux2 (hU : IsPlaneSystem Q U) {σ : V ≃ₗ[F] V}

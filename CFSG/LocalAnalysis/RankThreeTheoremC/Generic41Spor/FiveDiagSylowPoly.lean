@@ -16,13 +16,14 @@ theorem not_dvd_pow_sub_one {Q : ℕ} (hQ : 2 ≤ Q) (h5 : 5 ∣ Q - 1) (h25 : �
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have hodd : Odd 5 := by decide
   have hQ1 : Q - 1 ≠ 0 := by omega
-  have hv1 : padicValNat 5 (Q - 1) = 1 := by
-    have h1 : 1 ≤ padicValNat 5 (Q - 1) := (padicValNat_dvd_iff_le hQ1).1 (by simpa using h5)
-    have h2 : ¬ 2 ≤ padicValNat 5 (Q - 1) := fun h =>
-      h25 (by simpa using (padicValNat_dvd_iff_le hQ1).2 h)
+  have hv1 : multiplicity 5 (Q - 1) = 1 := by
+    have h1 : 1 ≤ multiplicity 5 (Q - 1) :=
+      (multiplicity_dvd_iff_le (p := 5) (n := 1) hQ1).1 (by simpa using h5)
+    have h2 : ¬ 2 ≤ multiplicity 5 (Q - 1) := fun h =>
+      h25 (by simpa using (multiplicity_dvd_iff_le (p := 5) (n := 2) hQ1).2 h)
     omega
-  have hLTE : padicValNat 5 (Q ^ d - 1) = 1 + padicValNat 5 d := by
-    have := padicValNat.pow_sub_pow (p := 5) hodd (x := Q) (y := 1) (by omega) h5 (by omega)
+  have hLTE : multiplicity 5 (Q ^ d - 1) = 1 + multiplicity 5 d := by
+    have := Nat.multiplicity_pow_sub_pow (p := 5) hodd (x := Q) (y := 1) (by omega) h5 (by omega)
       (n := d) (by omega)
     simpa [hv1] using this
   have hne : Q ^ d - 1 ≠ 0 := by
@@ -30,14 +31,14 @@ theorem not_dvd_pow_sub_one {Q : ℕ} (hQ : 2 ≤ Q) (h5 : 5 ∣ Q - 1) (h25 : �
     omega
   constructor
   · intro hd4
-    have hv : padicValNat 5 d = 0 := padicValNat.eq_zero_of_not_dvd (by omega)
+    have hv : multiplicity 5 d = 0 := multiplicity_eq_zero_of_not_dvd (by omega)
     intro h
-    have := (padicValNat_dvd_iff_le (p := 5) (n := 2) hne).1 (by simpa using h)
+    have := (multiplicity_dvd_iff_le (p := 5) (n := 2) hne).1 (by simpa using h)
     omega
   · rintro rfl
-    have hv : padicValNat 5 5 = 1 := padicValNat_self
+    have hv : multiplicity 5 5 = 1 := Nat.Prime.multiplicity_self (p := 5)
     intro h
-    have := (padicValNat_dvd_iff_le (p := 5) (n := 3) hne).1 (by simpa using h)
+    have := (multiplicity_dvd_iff_le (p := 5) (n := 3) hne).1 (by simpa using h)
     omega
 
 theorem pow_eq_one_of_isIntegral {F L : Type} [Field F] [Finite F] [Field L] [Algebra F L]

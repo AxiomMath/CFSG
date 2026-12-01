@@ -48,12 +48,13 @@ theorem isHSCover_map {H H' : Type} [Group H] [Group H'] (f : H ≃* H') {E : Su
 @[expose] def centralizerMulEquiv {G J : Type} [Group G] [Group J] (e : G ≃* J) {z : G} {w : J}
     (h : e z = w) : centralizer ({z} : Set G) ≃* centralizer ({w} : Set J) where
   toFun x := ⟨e x.1, by
-    rw [mem_centralizer_singleton_iff, ← h, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.1 x.2]⟩
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← h, ← map_mul, ← map_mul,
+      Commute.eq (mem_centralizer_singleton_iff.1 x.2)]⟩
   invFun y := ⟨e.symm y.1, by
-    rw [mem_centralizer_singleton_iff]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq]
     apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply, h, mem_centralizer_singleton_iff.1 y.2]⟩
+    rw [map_mul, map_mul, e.apply_symm_apply, h,
+      Commute.eq (mem_centralizer_singleton_iff.1 y.2)]⟩
   left_inv x := Subtype.ext (e.symm_apply_apply x)
   right_inv y := Subtype.ext (e.apply_symm_apply y)
   map_mul' x y := Subtype.ext (map_mul e x.1 y.1)

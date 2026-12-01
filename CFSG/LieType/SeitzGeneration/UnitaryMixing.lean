@@ -128,7 +128,7 @@ theorem apply_of_supported (hsq : Squarefree (minpoly K (x : Module.End K V)))
   classical
   have hsum := LinearMap.congr_fun (sum_primaryProjection hsq) v
   rw [LinearMap.sum_apply, ← Finset.add_sum_erase _ _ ha] at hsum
-  simp only [Module.End.one_apply] at hsum
+  simp only [one_apply_eq_self] at hsum
   have hrest : ∑ b ∈ (primaryFactors (x : Module.End K V)).erase a,
       primaryProjection (x : Module.End K V) b v =
         v - primaryProjection (x : Module.End K V) a v := by

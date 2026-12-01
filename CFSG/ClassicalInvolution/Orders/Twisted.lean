@@ -190,7 +190,6 @@ theorem card_graphFixedRootGroup_E6 {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
     Nat.card (graphFixedRootGroup TwistTag.E6 K σ) = ordTwistedE6 (p ^ f) := by
   have hsurj : Function.Surjective σ := Finite.surjective_of_injective σ.injective
   have hq := CFSG.Timmesfeld.ExceptionalOrders.card_orbitField (t := TwistTag.E6) hp hf hK hσ
-  have : Fintype (WeylGroup TwistTag.E6.tag) := Fintype.ofFinite _
   have hC := card_graphFixedRootGroup hsurj hq
   rw [sum_length_relWeylTwist_E6, ncard_posRoots_twistedE6] at hC
   have hT := card_compatTorus_mul (t := TwistTag.E6) (K := K) σ
@@ -208,7 +207,6 @@ theorem card_graphFixedRootGroup_D4_of_ne_two {p f : ℕ} (hp : p.Prime) (hp2 : 
     Nat.card (graphFixedRootGroup TwistTag.D4 K σ) = ordTrialityD4 (p ^ f) := by
   have hsurj : Function.Surjective σ := Finite.surjective_of_injective σ.injective
   have hq := CFSG.Timmesfeld.ExceptionalOrders.card_orbitField (t := TwistTag.D4) hp hf hK hσ
-  have : Fintype (WeylGroup TwistTag.D4.tag) := Fintype.ofFinite _
   have hC := card_graphFixedRootGroup hsurj hq
   rw [sum_length_relWeylTwist_D4, ncard_posRoots_twistedD4] at hC
   have hodd : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow

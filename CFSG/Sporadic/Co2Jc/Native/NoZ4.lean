@@ -36,8 +36,7 @@ theorem Tab.toMat_ofMat {R : Type} [Inhabited R] (M : Matrix (Fin 10) (Fin 10) R
 @[expose] def Tab.get {R : Type} [Inhabited R] (T : Tab R) (i j : Nat) : R :=
   (T.rows[i % 10]!)[j % 10]!
 
-@[expose] def Tab.mul {R : Type} [Inhabited R] [Semiring R] [Fintype (Fin 10)]
-    (A B : Tab R) : Tab R :=
+@[expose] def Tab.mul {R : Type} [Inhabited R] [Semiring R] (A B : Tab R) : Tab R :=
   Tab.ofMat (A.toMat * B.toMat)
 
 @[expose] def Tab.add {R : Type} [Inhabited R] [Add R] [Zero R] (A B : Tab R) : Tab R :=
@@ -49,8 +48,8 @@ theorem Tab.toMat_ofMat {R : Type} [Inhabited R] (M : Matrix (Fin 10) (Fin 10) R
 @[expose] def Tab.sum {R : Type} [Inhabited R] [Add R] [Zero R] (l : List (Tab R)) : Tab R :=
   l.foldr Tab.add (Tab.ofMat 0)
 
-theorem Tab.toMat_mul {R : Type} [Inhabited R] [Semiring R] [Fintype (Fin 10)]
-    (A B : Tab R) : (Tab.mul A B).toMat = A.toMat * B.toMat := by
+theorem Tab.toMat_mul {R : Type} [Inhabited R] [Semiring R] (A B : Tab R) :
+    (Tab.mul A B).toMat = A.toMat * B.toMat := by
   rw [Tab.mul, Tab.toMat_ofMat]
 
 theorem Tab.toMat_add {R : Type} [Inhabited R] [Add R] [Zero R] (A B : Tab R) :

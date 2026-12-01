@@ -124,7 +124,7 @@ private noncomputable def k328r7c_fW (F : Type) [Field F] [Fintype F] [Decidable
   k328r7c_restrictSub (F := F) (W := k328r7c_W F z) (f := k328r7c_fOf F z) (by
     intro w hw
     rw [k328r7c_W, LinearMap.mem_ker] at hw ⊢
-    rw [← Module.End.mul_apply, k328r7c_gz_comm F z z rfl, Module.End.mul_apply, hw, map_zero])
+    rw [← mul_apply_eq_comp, k328r7c_gz_comm F z z rfl, mul_apply_eq_comp, hw, map_zero])
 
 private theorem k328r7c_fW_rel (F : Type) [Field F] [Fintype F] [DecidableEq F] [CharP F 2] (z : GL (Fin 3 ⊕ Fin 3) F) :
     k328r7c_fW F z * k328r7c_fW F z = 1 + k328r7c_fW F z := by
@@ -139,7 +139,7 @@ private theorem k328r7c_fW_rel (F : Type) [Field F] [Fintype F] [DecidableEq F] 
   rw [LinearMap.mem_ker] at hw
   have h' : (k328r7c_fOf F z) ((k328r7c_fOf F z) (w : k328r7c_V F)) +
       ((k328r7c_fOf F z) (w : k328r7c_V F) + (w : k328r7c_V F)) = 0 := by
-    simpa only [pow_two, Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply,
+    simpa only [pow_two, mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self,
       add_assoc] using hw
   have : CharP (k328r7c_V F) 2 := inferInstance
   exact (CharTwo.add_eq_zero.mp h').trans (add_comm ((k328r7c_fOf F z) (w : k328r7c_V F))
@@ -187,7 +187,7 @@ private noncomputable def k328r7c_xEnd (F : Type) [Field F] [Fintype F] [Decidab
   k328r7c_restrictSub (F := F) (W := k328r7c_W F z) (f := k328r7c_fOf F x) (by
     intro w hw
     rw [k328r7c_W, LinearMap.mem_ker] at hw ⊢
-    rw [← Module.End.mul_apply, k328r7c_gz_comm F x z hxz, Module.End.mul_apply, hw, map_zero])
+    rw [← mul_apply_eq_comp, k328r7c_gz_comm F x z hxz, mul_apply_eq_comp, hw, map_zero])
 
 private theorem k328r7c_xEnd_fW (F : Type) [Field F] [Fintype F] [DecidableEq F] (x z : GL (Fin 3 ⊕ Fin 3) F) (hxz : x * z = z * x) :
     k328r7c_xEnd F x z hxz * k328r7c_fW F z = k328r7c_fW F z * k328r7c_xEnd F x z hxz := by
@@ -196,7 +196,7 @@ private theorem k328r7c_xEnd_fW (F : Type) [Field F] [Fintype F] [DecidableEq F]
   apply Subtype.ext
   change (k328r7c_fOf F x) ((k328r7c_fOf F z) (w : k328r7c_V F)) =
     (k328r7c_fOf F z) ((k328r7c_fOf F x) (w : k328r7c_V F))
-  rw [← Module.End.mul_apply, k328r7c_fOf_comm F x z hxz, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, k328r7c_fOf_comm F x z hxz, mul_apply_eq_comp]
 
 private noncomputable def k328r7c_xWmap (F : Type) [Field F] [Fintype F] [DecidableEq F] [CharP F 2] (x z : GL (Fin 3 ⊕ Fin 3) F)
     (hxz : x * z = z * x) :
@@ -209,12 +209,12 @@ private noncomputable def k328r7c_xWmap (F : Type) [Field F] [Fintype F] [Decida
     change k328r7c_xEnd F x z hxz ((k328r7c_phi F z l) w) =
       (k328r7c_phi F z l) (k328r7c_xEnd F x z hxz w)
     rw [k328r7c_hphi]
-    simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply]
+    simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self]
     rw [map_add, map_smul, map_smul]
     congr 1
     have h := congrArg (fun g : k328r7c_W F z →ₗ[F] k328r7c_W F z => g w)
       (k328r7c_xEnd_fW F x z hxz)
-    simp only [Module.End.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     rw [h]
 
 private theorem k328r7c_fOf_one (F : Type) [Field F] [Fintype F] [DecidableEq F] : k328r7c_fOf F (1 : GL (Fin 3 ⊕ Fin 3) F) = 1 := by
@@ -235,7 +235,7 @@ private theorem k328r7c_xWmap_mul_inv (F : Type) [Field F] [Fintype F] [Decidabl
   intro w
   apply Subtype.ext
   change (k328r7c_fOf F x) ((k328r7c_fOf F x⁻¹) (w : k328r7c_V F)) = (w : k328r7c_V F)
-  rw [← Module.End.mul_apply, ← k328r7c_fOf_mul, mul_inv_cancel, k328r7c_fOf_one]
+  rw [← mul_apply_eq_comp, ← k328r7c_fOf_mul, mul_inv_cancel, k328r7c_fOf_one]
   rfl
 
 private theorem k328r7c_xWmap_inv_mul (F : Type) [Field F] [Fintype F] [DecidableEq F] [CharP F 2] (x z : GL (Fin 3 ⊕ Fin 3) F)
@@ -245,7 +245,7 @@ private theorem k328r7c_xWmap_inv_mul (F : Type) [Field F] [Fintype F] [Decidabl
   intro w
   apply Subtype.ext
   change (k328r7c_fOf F x⁻¹) ((k328r7c_fOf F x) (w : k328r7c_V F)) = (w : k328r7c_V F)
-  rw [← Module.End.mul_apply, ← k328r7c_fOf_mul, inv_mul_cancel, k328r7c_fOf_one]
+  rw [← mul_apply_eq_comp, ← k328r7c_fOf_mul, inv_mul_cancel, k328r7c_fOf_one]
   rfl
 
 private noncomputable def k328r7c_xWunit (F : Type) [Field F] [Fintype F] [DecidableEq F] [CharP F 2] (x z : GL (Fin 3 ⊕ Fin 3) F)
@@ -466,9 +466,9 @@ private theorem k328r7c_W_ne_bot (F : Type) [Field F] [Fintype F] [DecidableEq F
     intro w
     obtain ⟨v, rfl⟩ := hsurj w
     have h0 : ((k328r7c_fOf F z) - 1) (g v) = 0 := by
-      rw [← Module.End.mul_apply, hpoly, LinearMap.zero_apply]
+      rw [← mul_apply_eq_comp, hpoly, LinearMap.zero_apply]
     have h0' : (k328r7c_fOf F z) (g v) - g v = 0 := by
-      simpa only [LinearMap.sub_apply, Module.End.one_apply, LinearMap.zero_apply] using h0
+      simpa only [LinearMap.sub_apply, one_apply_eq_self, LinearMap.zero_apply] using h0
     exact sub_eq_zero.mp h0'
   have hz1 : z = 1 := k328r7c_fOf_injective F (by rw [hfeq, k328r7c_fOf_one])
   rw [hz1, orderOf_one] at hzord
@@ -537,8 +537,8 @@ private theorem k328r7c_frame_data (F : Type) [Field F] [Fintype F] [DecidableEq
   have hz3 : ∀ x, k328r7c_fOf F z (k328r7c_fOf F z x) + k328r7c_fOf F z x + x = 0 := by
     intro x
     have h := congrArg (fun g : Module.End F (k328r7c_V F) => g x) hf0
-    simpa only [LinearMap.add_apply, Module.End.one_apply, LinearMap.zero_apply, pow_two,
-      Module.End.mul_apply] using h
+    simpa only [LinearMap.add_apply, one_apply_eq_self, LinearMap.zero_apply, pow_two,
+      mul_apply_eq_comp] using h
   have hfB : ∀ x y, B (k328r7c_fOf F z x) (k328r7c_fOf F z y) = B x y := by
     intro x y
     change spForm 3 F (k328r7c_fOf F z x) (k328r7c_fOf F z y) = spForm 3 F x y
@@ -584,8 +584,8 @@ private theorem k328r7c_conj (F : Type) [Field F] [Fintype F] [DecidableEq F] [C
   have hz3 : ∀ x, k328r7c_fOf F z (k328r7c_fOf F z x) + k328r7c_fOf F z x + x = 0 := by
     intro x
     have h := congrArg (fun g : Module.End F (k328r7c_V F) => g x) hf0
-    simpa only [LinearMap.add_apply, Module.End.one_apply, LinearMap.zero_apply, pow_two,
-      Module.End.mul_apply] using h
+    simpa only [LinearMap.add_apply, one_apply_eq_self, LinearMap.zero_apply, pow_two,
+      mul_apply_eq_comp] using h
   have hfB := k328r7c_isometry F z hzH
   have hzj : ∀ j, v j = k328r7c_fOf F z (k328r7c_fOf F z (v j)) + k328r7c_fOf F z (v j) :=
     fun j => (CharTwo.add_eq_zero.mp (hz3 (v j))).symm

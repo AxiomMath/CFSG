@@ -74,7 +74,7 @@ theorem rckTriD4Frame_D4
       rintro _ ⟨i, rfl⟩
       exact ⟨Pi.single i 1, isRoot_single Tag.D4 i, (rootReflection_single i).symm⟩
     have hmem : w ∈ Subgroup.closure (Set.range (simple Tag.D4)) := by
-      rw [(coxeterSystem Tag.D4).subgroup_closure_range_simple]
+      rw [(coxeterSystem Tag.D4).subgroupClosure_range_simple]
       exact Subgroup.mem_top w
     exact Subgroup.closure_mono hsub hmem
   obtain ⟨t, ht, hPt⟩ := hP.resolve_left hPne

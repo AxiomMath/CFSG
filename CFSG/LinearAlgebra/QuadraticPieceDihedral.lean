@@ -23,8 +23,8 @@ theorem restrictEquiv_pow_apply (U : Submodule F V) (g : V ≃ₗ[F] V)
   induction n generalizing v with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ, LinearEquiv.mul_apply, ih, coe_restrictEquiv, pow_succ g,
-      LinearEquiv.mul_apply]
+    rw [pow_succ, mul_apply_eq_comp, ih, coe_restrictEquiv, pow_succ g,
+      mul_apply_eq_comp]
 
 omit [FiniteDimensional F V] in
 theorem restrictEquiv_inv (U : Submodule F V) (g : V ≃ₗ[F] V)
@@ -32,7 +32,7 @@ theorem restrictEquiv_inv (U : Submodule F V) (g : V ≃ₗ[F] V)
     (restrictEquiv U g h1 h2)⁻¹ = restrictEquiv U g⁻¹ h2 h1 := by
   rw [inv_eq_iff_mul_eq_one]
   ext v
-  simp [LinearEquiv.mul_apply, coe_restrictEquiv]
+  simp [coe_restrictEquiv]
 
 omit [FiniteDimensional F V] in
 theorem restrictEquiv_mem_orthogonalGroup {Q : QuadraticForm F V} {e : V ≃ₗ[F] V}
@@ -99,7 +99,7 @@ theorem commute_of_isPGroup_of_pieces (h2 : (2 : F) ≠ 0) (hp : Odd p)
         rw [restrictEquiv_inv]
       have hreq : r = b * a * b⁻¹ * a⁻¹ := by
         ext w
-        simp only [r, a, b, hb_inv, ha_inv, hy, LinearEquiv.mul_apply,
+        simp only [r, a, b, hb_inv, ha_inv, hy, mul_apply_eq_comp,
           coe_restrictEquiv]
       rcases hplane i with hfix | ⟨xP, hagree, hQp, hdim, hdet⟩
       · have ha_one : a = 1 := by
@@ -138,12 +138,12 @@ theorem commute_of_isPGroup_of_pieces (h2 : (2 : F) ≠ 0) (hp : Odd p)
     have hz : (y ^ p).toLinearMap - 1 = 0 := by
       rw [← LinearMap.ker_eq_top, ← top_le_iff, ← hspan]
       refine iSup_le fun i w hw => ?_
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self]
       change (y ^ p) w - w = 0
       rw [hyPowFix i w hw, sub_self]
     ext v
     have h := congrArg (fun f : V →ₗ[F] V => f v) hz
-    simpa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] using h
+    simpa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] using h
   have hdvd : orderOf y ∣ p := orderOf_dvd_of_pow_eq_one hy_pow_one
   have hodd : Odd (orderOf y) := Odd.of_dvd_nat hp hdvd
   obtain ⟨k, hk⟩ := hS2.exists_orderOf_eq_pow (⟨y, hyS⟩ : S)

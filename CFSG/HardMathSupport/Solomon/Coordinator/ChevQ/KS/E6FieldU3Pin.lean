@@ -74,7 +74,7 @@ theorem two_suN_exists_equiv_pinned {ℓ f : ℕ} (hℓ : ℓ.Prime) [CharP L �
           (Matrix.SpecialLinearGroup.map σ.toRingHom X) = X := by
         rw [hmap, slMap_invTransposeSL, ← MonoidHom.comp_apply invTransposeSL, ← stdUnitary, hstd]
       have h3 := congrArg (fun Y : SL(ν, L) => (Y : Matrix (Fin ν) (Fin ν) L) i j) h2
-      simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+      simp only [Matrix.SpecialLinearGroup.map_apply_coe, 
         Matrix.map_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ] at h3
       rw [← pow_mul, ← sq] at h3
       exact h3

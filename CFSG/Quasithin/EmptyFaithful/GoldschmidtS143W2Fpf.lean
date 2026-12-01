@@ -20,9 +20,9 @@ theorem le_of_relIndex_le_two_fpf {G : Type*} [Group G] [Finite G] {E N : Subgro
   by_contra heN
   have hconj : ∀ g : G, y * g * y⁻¹ ∈ N ↔ g ∈ N := fun g =>
     ⟨fun h => by
-      have := Subgroup.Normal.conj_mem inferInstance _ h y⁻¹
+      have := Subgroup.Normal.conj_mem (H := N) _ h y⁻¹
       simpa [mul_assoc] using this,
-    fun h => Subgroup.Normal.conj_mem inferInstance _ h y⟩
+    fun h => Subgroup.Normal.conj_mem (H := N) _ h y⟩
   set H' : Subgroup ↥E := N.subgroupOf E with hH'
   have h1 : H'.index ≠ 1 := by
     intro h

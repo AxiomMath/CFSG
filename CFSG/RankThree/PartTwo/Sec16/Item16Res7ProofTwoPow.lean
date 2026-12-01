@@ -266,7 +266,7 @@ theorem goodR163_commutator {A L Y R : Subgroup G} {c : G} (h : Sec15R G A c L)
     have hcZ : c ∈ Z := by
       have hmem : (⟨c, hYA h.mem_A⟩ : ↥(Subgroup.normalizer (Y : Set G))) ∈
           (Subgroup.centralizer ({φ ⟨r, hRY hr⟩} : Set (MulAut _))).comap φ := by
-        rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, hφ,
+        rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hφ,
           actQuotPCore_eq_one_of_le_centralizer hLY hY (hYA h.mem_A) h.le_centralizer,
           one_mul, mul_one]
       exact Subgroup.mem_map_of_mem _ hmem
@@ -276,7 +276,7 @@ theorem goodR163_commutator {A L Y R : Subgroup G} {c : G} (h : Sec15R G A c L)
       have hbL := (Subgroup.mem_inf.mp hb).2
       have hmem : (⟨b, hYA hbA⟩ : ↥(Subgroup.normalizer (Y : Set G))) ∈
           (Subgroup.centralizer ({φ ⟨r, hRY hr⟩} : Set (MulAut _))).comap φ := by
-        rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, hφ,
+        rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hφ,
           Steps165.actQuotPCore_of_mem (hLY hbL) (hYA hbA), ← hφ, mul_conj_eq, hfix r hr b hb]
       exact Subgroup.mem_map_of_mem _ hmem
     have hAZ : A ≤ Z := by

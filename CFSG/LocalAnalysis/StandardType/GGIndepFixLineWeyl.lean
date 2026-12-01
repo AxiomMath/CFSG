@@ -94,8 +94,7 @@ theorem ggFixLine_not_linWeyl {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGrou
     fun i => (f (M.simple i) : ↥(ggFixLineT r s) ≃ₗ[ZMod p] ↥(ggFixLineT r s))
   choose c β hc hβ hform using fun i => ggFLW_isRefl_form S.odd (hf i)
   have hgen : Subgroup.closure (Set.range M.simple) = ⊤ := by
-    have hh := CoxeterSystem.subgroup_closure_range_simple (cs := M.toCoxeterSystem)
-    simpa [CoxeterMatrix.toCoxeterSystem_simple] using hh
+    simp
   have hfs : Subgroup.closure (Set.range (fun i => f (M.simple i))) = ⊤ := by
     have hrange : Set.range (fun i => f (M.simple i)) = f '' Set.range M.simple := by
       ext y; constructor
@@ -122,7 +121,7 @@ theorem ggFixLine_not_linWeyl {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGrou
       one_mem' := by intro w; simp
       mul_mem' := by
         rintro a b ha hb w
-        rw [LinearEquiv.mul_apply, hb w, ha (b w)]
+        rw [mul_apply_eq_comp, hb w, ha (b w)]
       inv_mem' := by
         rintro a ha w
         have h1 : a (a⁻¹ w) = w := by
@@ -141,7 +140,7 @@ theorem ggFixLine_not_linWeyl {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGrou
       have hsq : sg i (sg i w) = w := by
         have hh : sg i * sg i = 1 := (hf i).1
         have h2 : (sg i * sg i) w = w := by rw [hh]; rfl
-        rwa [LinearEquiv.mul_apply] at h2
+        rwa [mul_apply_eq_comp] at h2
       rw [← hsq, hform i (sg i w)]
       exact W.sub_mem hw (W.smul_mem _ (Submodule.subset_span ⟨i, rfl⟩))
   have hclosure_le : Subgroup.closure (Set.range sg) ≤ SW := by
@@ -242,7 +241,7 @@ theorem ggFixLine_not_linWeyl {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGrou
           obtain ⟨i, rfl⟩ := ha
           rw [hform i v, hv i, zero_smul, sub_zero]
       | one => rfl
-      | mul a b _ _ iha ihb => rw [LinearEquiv.mul_apply, ihb, iha]
+      | mul a b _ _ iha ihb => rw [mul_apply_eq_comp, ihb, iha]
       | inv a _ iha =>
           have h1 : a⁻¹ (a v) = v := by
             have := congrArg (fun e : ↥(ggFixLineT r s) ≃ₗ[ZMod p] ↥(ggFixLineT r s) => e v)

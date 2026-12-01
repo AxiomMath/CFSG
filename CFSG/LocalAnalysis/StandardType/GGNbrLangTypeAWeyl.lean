@@ -41,7 +41,7 @@ theorem map_swapElt [CharP F 2] (τ : F ≃+* F) (k l : Fin d) :
     Matrix.SpecialLinearGroup.map τ.toRingHom (swapElt k l) = swapElt k l := by
   apply Matrix.SpecialLinearGroup.ext
   intro a b
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
     coe_swapElt]
   simp only [Equiv.Perm.permMatrix, PEquiv.toMatrix_toPEquiv_apply, Pi.single_apply]
   split_ifs <;> simp
@@ -76,7 +76,7 @@ theorem map_of_isDiag {τ : F ≃+* F} {g : Matrix.SpecialLinearGroup (Fin d) F}
     Matrix.SpecialLinearGroup.map τ.toRingHom g = g := by
   apply Matrix.SpecialLinearGroup.ext
   intro a b
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   by_cases hab : a = b
   · subst hab
     exact hfix a

@@ -20,11 +20,11 @@ theorem mem_commutator_of_central_kernel {E G : Type*} [Group E] [Finite E] [Gro
     rw [hH, Subgroup.mem_comap, MonoidHom.mem_ker.mp hz]
     exact S.one_mem
   refine ⟨hzH, ?_⟩
-  let ϕ : ↥H →* Abelianization ↥H := Abelianization.of
+  let ϕ : ↥H →* Group.Abelianization ↥H := Group.Abelianization.of
   have hT : ∀ e : E, MonoidHom.transfer ϕ e = 1 := by
     intro e
     have : e ∈ commutator E := by rw [hper.commutator_eq_top]; trivial
-    exact MonoidHom.mem_ker.mp (Abelianization.commutator_subset_ker _ this)
+    exact MonoidHom.mem_ker.mp (Group.Abelianization.commutator_le_ker _ this)
   have key : ∀ (k : ℕ) (g₀ : E), g₀⁻¹ * z ^ k * g₀ ∈ H → g₀⁻¹ * z ^ k * g₀ = z ^ k := by
     intro k g₀ _
     have hc : g₀ * z ^ k = z ^ k * g₀ :=
@@ -35,7 +35,7 @@ theorem mem_commutator_of_central_kernel {E G : Type*} [Group E] [Finite E] [Gro
   have h1 := MonoidHom.transfer_eq_pow ϕ z key
   rw [hT z] at h1
   have h2 : (⟨z ^ H.index, MonoidHom.transfer_eq_pow_aux z key⟩ : ↥H) ∈ commutator ↥H := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     exact h1.symm
   have hidx : H.index = S.index := Subgroup.index_comap_of_surjective S hπ
   obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hker ⟨z, hz⟩

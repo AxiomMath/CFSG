@@ -181,7 +181,7 @@ private theorem ggWAutH_neg_sRefl_mem {V : Type} [AddCommGroup V] [Module (ZMod 
     rw [hsform j c0, hBvc0 j, zero_smul, sub_zero]
   have hp_c0 : p c0 = c0 := by
     dsimp only [p]
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp,
       hs_c0 3, hs_c0 2, hs_c0 1, hs_c0 0]
   have hs_v_ne : ∀ j k : Fin 4, j ≠ k → s j (v k) = v k := by
     intro j k hjk
@@ -194,18 +194,18 @@ private theorem ggWAutH_neg_sRefl_mem {V : Type} [AddCommGroup V] [Module (ZMod 
     intro k
     fin_cases k
     · dsimp only [p]
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp,
         hs_v_ne 3 0 (by decide), hs_v_ne 2 0 (by decide), hs_v_ne 1 0 (by decide), hs_v_eq 0]
     · dsimp only [p]
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp,
         hs_v_ne 3 1 (by decide), hs_v_ne 2 1 (by decide), hs_v_eq 1, map_neg,
         hs_v_ne 0 1 (by decide)]
     · dsimp only [p]
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp,
         hs_v_ne 3 2 (by decide), hs_v_eq 2, map_neg, hs_v_ne 1 2 (by decide), map_neg,
         hs_v_ne 0 2 (by decide)]
     · dsimp only [p]
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp,
         hs_v_eq 3, map_neg, hs_v_ne 2 3 (by decide), map_neg, hs_v_ne 1 3 (by decide), map_neg,
         hs_v_ne 0 3 (by decide)]
   let w : Fin 5 → V
@@ -266,7 +266,7 @@ private theorem ggWAutH_neg_sRefl_mem {V : Type} [AddCommGroup V] [Module (ZMod 
   let negsp : V ≃ₗ[ZMod 3] V := LinearEquiv.neg (ZMod 3) * sp
   have hnegsp : ∀ u, negsp u = -(sp u) := by
     intro u
-    rw [show negsp = LinearEquiv.neg (ZMod 3) * sp from rfl, LinearEquiv.mul_apply,
+    rw [show negsp = LinearEquiv.neg (ZMod 3) * sp from rfl, mul_apply_eq_comp,
       LinearEquiv.neg_apply]
   have hp_form : ∀ u, p u = -(u + B c0 u • c0) := by
     have hfun : (p : V →ₗ[ZMod 3] V) = (negsp : V →ₗ[ZMod 3] V) := by
@@ -307,7 +307,7 @@ private theorem ggWAutH_neg_sRefl_mem {V : Type} [AddCommGroup V] [Module (ZMod 
     rw [hg0c] at h
     simpa using h.symm
   calc (g0 * p * g0.symm) u
-      = g0 (p (g0.symm u)) := by rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      = g0 (p (g0.symm u)) := by rw [mul_apply_eq_comp, mul_apply_eq_comp]
     _ = g0 (-(g0.symm u) - B c0 (g0.symm u) • c0) := by
           rw [hp_form (g0.symm u)]
           congr 1
@@ -390,7 +390,7 @@ private lemma ggWAutH_neg_comm {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     (g : V ≃ₗ[ZMod 3] V) :
     LinearEquiv.neg (ZMod 3) * g = g * LinearEquiv.neg (ZMod 3) := by
   ext v
-  simp only [LinearEquiv.mul_apply, LinearEquiv.neg_apply, map_neg]
+  simp only [mul_apply_eq_comp, LinearEquiv.neg_apply, map_neg]
 
 private lemma ggWAutH_neg_inv {V : Type} [AddCommGroup V] [Module (ZMod 3) V] :
     (LinearEquiv.neg (ZMod 3) : V ≃ₗ[ZMod 3] V)⁻¹ = LinearEquiv.neg (ZMod 3) := by
@@ -661,17 +661,17 @@ theorem ggWAut_heartE6 (hE : GGWAutEngine) (hK : GGReflClassOmegaInput)
     · refine ⟨g, hgW, Or.inr ?_⟩
       apply LinearEquiv.ext
       intro v
-      rw [hpg v, LinearEquiv.mul_apply, LinearEquiv.neg_apply]
+      rw [hpg v, mul_apply_eq_comp, LinearEquiv.neg_apply]
   intro a ha
   obtain ⟨r, hrR, har | har⟩ := hpmA a ha
   · obtain ⟨g, hgW, hrg | hrg⟩ := hRle hrR
     · exact ⟨g, by rw [hweyl]; exact hgW, Or.inl (fun v => by rw [har v, hrg])⟩
     · exact ⟨g, by rw [hweyl]; exact hgW, Or.inr (fun v => by
-        rw [har v, hrg, LinearEquiv.mul_apply, LinearEquiv.neg_apply])⟩
+        rw [har v, hrg, mul_apply_eq_comp, LinearEquiv.neg_apply])⟩
   · obtain ⟨g, hgW, hrg | hrg⟩ := hRle hrR
     · exact ⟨g, by rw [hweyl]; exact hgW, Or.inr (fun v => by rw [har v, hrg])⟩
     · exact ⟨g, by rw [hweyl]; exact hgW, Or.inl (fun v => by
-        rw [har v, hrg, LinearEquiv.mul_apply, LinearEquiv.neg_apply, neg_neg])⟩
+        rw [har v, hrg, mul_apply_eq_comp, LinearEquiv.neg_apply, neg_neg])⟩
 
 end CFSG.StandardType
 

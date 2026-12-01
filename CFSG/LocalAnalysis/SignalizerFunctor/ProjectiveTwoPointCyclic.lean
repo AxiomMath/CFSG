@@ -23,17 +23,17 @@ theorem linear_projective_two_point_image_cyclic [FiniteDimensional FieldType Ve
   have first_invariant : ∀ actor : ActorType, ∃ scalar : FieldType,
       action actor first.rep = scalar • first.rep := by
     intro actor
-    apply (projective_linear_fixed_iff_eigenvector (action actor) first.rep first.rep_nonzero).mp
+    apply (projective_linear_fixed_iff_eigenvector (action actor) first.rep first.rep_ne_zero).mp
     simpa only [Projectivization.mk_rep] using first_fixed actor
   have second_invariant : ∀ actor : ActorType, ∃ scalar : FieldType,
       action actor second.rep = scalar • second.rep := by
     intro actor
-    apply (projective_linear_fixed_iff_eigenvector (action actor) second.rep second.rep_nonzero).mp
+    apply (projective_linear_fixed_iff_eigenvector (action actor) second.rep second.rep_ne_zero).mp
     simpa only [Projectivization.mk_rep] using second_fixed actor
-  let ratio := linearTwoPointRatio action first.rep second.rep first.rep_nonzero second.rep_nonzero
+  let ratio := linearTwoPointRatio action first.rep second.rep first.rep_ne_zero second.rep_ne_zero
     first_invariant second_invariant
-  have kernel_eq := linear_two_point_ratio_kernel dimension action first.rep second.rep first.rep_nonzero
-    second.rep_nonzero (Projectivization.linearIndependent_pair_iff_ne.mpr distinct)
+  have kernel_eq := linear_two_point_ratio_kernel dimension action first.rep second.rep first.rep_ne_zero
+    second.rep_ne_zero (Projectivization.linearIndependent_pair_iff_ne.mpr distinct)
     first_invariant second_invariant
   let ratio_equiv := QuotientGroup.quotientKerEquivRange ratio
   let image_equiv := QuotientGroup.quotientKerEquivRange (projectiveLinearAction.comp action)

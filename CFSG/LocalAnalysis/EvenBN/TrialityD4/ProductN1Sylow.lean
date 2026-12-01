@@ -1803,9 +1803,9 @@ theorem le_perfectResidual_map_of_perfect {Q Y : Subgroup H} (hQY : Q ≤ Y) (hQ
     induction n with
     | zero => exact le_top
     | succ n ih =>
-      rw [derivedSeries_succ]
+      rw [Subgroup.derivedSeries_succ]
       calc Q.subgroupOf Y = ⁅Q.subgroupOf Y, Q.subgroupOf Y⁆ := hperf.symm
-        _ ≤ ⁅derivedSeries ↥Y n, derivedSeries ↥Y n⁆ := Subgroup.commutator_mono ih ih
+        _ ≤ ⁅Subgroup.derivedSeries ↥Y n, Subgroup.derivedSeries ↥Y n⁆ := Subgroup.commutator_mono ih ih
   calc Q = (Q.subgroupOf Y).map Y.subtype := hQ'.symm
     _ ≤ (CFSG.perfectResidual Y).map Y.subtype := Subgroup.map_mono h1
 

@@ -142,7 +142,7 @@ theorem lin_single (q : ℕ) (j : Fin 8) :
 
 theorem bv_mvQ (a v : ℕ) : bv (mvQ a v) = lin a (bv v) := by
   have h := lin_single (mulQ a (Nat.land v 255)) 0
-  rw [lin_mulQ, Module.End.mul_apply, lin_single] at h
+  rw [lin_mulQ, mul_apply_eq_comp, lin_single] at h
   simp only [Fin.val_zero, mul_zero, Nat.shiftRight_zero, bv_and_255, Nat.land_eq] at h
   simp only [mvQ, Nat.land_eq, bv_and_255]
   exact h.symm
@@ -259,7 +259,7 @@ theorem spinOK_sound (A A' : ℕ → ℕ) (f : Module.End (ZMod 2) V8)
   obtain ⟨hcols, hfix, hW, henum⟩ := h
   have hW' : mulQ (wQ A gens cs) Winv = IDQ := Nat.eq_of_beq_eq_true hW
   have key : ∀ j x, f (bv (mvQ (A j) x)) = lin (A' j) (f (bv x)) := fun j x => by
-    rw [bv_mvQ, ← Module.End.mul_apply, hA, Module.End.mul_apply]
+    rw [bv_mvQ, ← mul_apply_eq_comp, hA, mul_apply_eq_comp]
   have hval : ∀ i, bv (getN (gens.map fun g => toNat (f (bv g.1))) i) = f (bv (getX gens i)) := by
     intro i
     have h0 : toNat (f (bv 0)) = 0 := by rw [bv_zero, map_zero]; rfl
@@ -268,7 +268,7 @@ theorem spinOK_sound (A A' : ℕ → ℕ) (f : Module.End (ZMod 2) V8)
   refine ⟨mulQ (dQ cs (gens.map fun g => toNat (f (bv g.1)))) Winv, ?_, ?_⟩
   · have hD : lin (dQ cs (gens.map fun g => toNat (f (bv g.1)))) = f * lin (wQ A gens cs) := by
       refine ext_single fun t => ?_
-      rw [Module.End.mul_apply, lin_single, lin_single]
+      rw [mul_apply_eq_comp, lin_single, lin_single]
       unfold dQ wQ
       rw [lane_packMap, lane_packMap, bv_and_255, bv_and_255, List.getD_eq_getElem?_getD,
         List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_map]
@@ -429,8 +429,8 @@ theorem conjToTarget_of_conj (C Ci : ℕ) (h1 : lin C * lin Ci = 1) (h2 : lin Ci
       _ = T * (toLin p * lin C) := mul_assoc _ _ _
   have hinjC : Function.Injective (lin C) := fun x y hxy => by
     have := congrArg (lin Ci) hxy
-    rwa [← Module.End.mul_apply, ← Module.End.mul_apply, h2, Module.End.one_apply,
-      Module.End.one_apply] at this
+    rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, h2, one_apply_eq_self,
+      one_apply_eq_self] at this
   refine ⟨mm p (unQ C), ?_, ?_⟩
   · rw [toLin_mm, LinearMap.coe_comp]
     exact hinj.comp hinjC
@@ -453,8 +453,8 @@ theorem conjQ_sound (N R m2 m3 t P Pi : ℕ) (h : conjQ N R m2 m3 t P Pi = true)
   have hPi : lin Pi * lin P = 1 := by rw [← lin_mulQ, Nat.eq_of_beq_eq_true hinv, lin_IDQ]
   have hinj : Function.Injective (lin P) := fun x y hxy => by
     have := congrArg (lin Pi) hxy
-    rwa [← Module.End.mul_apply, ← Module.End.mul_apply, hPi, Module.End.one_apply,
-      Module.End.one_apply] at this
+    rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, hPi, one_apply_eq_self,
+      one_apply_eq_self] at this
   have eA := congrArg lin (Nat.eq_of_beq_eq_true ha)
   have eB := congrArg lin (Nat.eq_of_beq_eq_true hb)
   rw [lin_mulQ, lin_mulQ, wordAQ_eq, hw _ wordA_letters] at eA

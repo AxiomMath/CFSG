@@ -66,8 +66,8 @@ theorem genArr_get : ∀ k : Fin 45, ∀ j : Fin 8, (genArr k)[(j : ℕ)]! = gen
 
 theorem mem_isometryGroup_of_basis {f : V8 ≃ₗ[ZMod 2] V8}
     (h : ∀ i j : Fin 8, b0 (f (Pi.single i 1)) (f (Pi.single j 1)) =
-      b0 (Pi.single i 1) (Pi.single j 1)) : f ∈ TauCeti.BilinForm.isometryGroup b0 := by
-  rw [TauCeti.BilinForm.mem_isometryGroup_iff]
+      b0 (Pi.single i 1) (Pi.single j 1)) : f ∈ LinearMap.BilinForm.isometryGroup b0 := by
+  rw [LinearMap.BilinForm.mem_isometryGroup_iff]
   intro x y
   have e := LinearMap.BilinForm.ext_basis (Pi.basisFun (ZMod 2) (Fin 8))
     (B := b0.compl₁₂ f.toLinearMap f.toLinearMap) (F₂ := b0) (fun i j => by

@@ -166,11 +166,11 @@ theorem u6_odd_disj (e : K ≃+* Fσ σ) (r s : E3UWspace σ e ≃ₗ[K] E3UWspa
   have hmx : ((show Wform σ from w : Wform σ) : Cube F) ∈
       LinearMap.range (rho F (gx : GL (Fin 6) F) - 1) := by
     refine LinearMap.mem_range.mpr ⟨((show Wform σ from v1 : Wform σ) : Cube F), ?_⟩
-    rw [LinearMap.sub_apply, Module.End.one_apply, ← hX gx v1, ← hv1']; exact rfl
+    rw [LinearMap.sub_apply, one_apply_eq_self, ← hX gx v1, ← hv1']; exact rfl
   have hmy : ((show Wform σ from w : Wform σ) : Cube F) ∈
       LinearMap.range (rho F (gy : GL (Fin 6) F) - 1) := by
     refine LinearMap.mem_range.mpr ⟨((show Wform σ from v2 : Wform σ) : Cube F), ?_⟩
-    rw [LinearMap.sub_apply, Module.End.one_apply, ← hX gy v2, ← hv2']; exact rfl
+    rw [LinearMap.sub_apply, one_apply_eq_self, ← hX gy v2, ← hv2']; exact rfl
   have hmem : ((show Wform σ from w : Wform σ) : Cube F) ∈
       LinearMap.range (rho F (gx : GL (Fin 6) F) - 1) ⊓
         LinearMap.range (rho F (gy : GL (Fin 6) F) - 1) :=

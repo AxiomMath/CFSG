@@ -291,7 +291,6 @@ private lemma support_cyc3_subset {a b c : Fin n} (hab : a ≠ b) (hac : a ≠ c
   refine (Equiv.Perm.support_mul_le _ _).trans ?_
   rw [Equiv.Perm.support_swap hab, Equiv.Perm.support_swap hac]
   intro x hx
-  rw [Finset.sup_eq_union] at hx
   simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton] at hx ⊢
   tauto
 

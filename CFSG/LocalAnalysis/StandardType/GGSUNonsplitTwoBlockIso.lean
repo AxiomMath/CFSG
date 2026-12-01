@@ -25,7 +25,7 @@ theorem apply_pow_left_eq {X : Module.End K V} (hXB : ∀ v w, B (X v) (X w) = B
   induction k generalizing w with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ', Module.End.mul_apply, apply_left_eq hXB hp hXp, ih, ← Module.End.mul_apply,
+    rw [pow_succ', mul_apply_eq_comp, apply_left_eq hXB hp hXp, ih, ← mul_apply_eq_comp,
       ← pow_add]
     congr 3
     ring
@@ -33,7 +33,7 @@ theorem apply_pow_left_eq {X : Module.End K V} (hXB : ∀ v w, B (X v) (X w) = B
 theorem apply_pow_pow_eq {X : Module.End K V} (hXB : ∀ v w, B (X v) (X w) = B v w) {p : ℕ}
     (hp : 1 ≤ p) (hXp : X ^ p = 1) (k l : ℕ) (v w : V) :
     B ((X ^ k) v) ((X ^ l) w) = B v ((X ^ (l + k * (p - 1))) w) := by
-  rw [apply_pow_left_eq hXB hp hXp, ← Module.End.mul_apply, ← pow_add, add_comm]
+  rw [apply_pow_left_eq hXB hp hXp, ← mul_apply_eq_comp, ← pow_add, add_comm]
 
 theorem exists_isometry_of_families {ι : Type} [Fintype ι] {F₁ F₂ : ι → V}
     (hG : ∀ i j, B (F₁ i) (F₁ j) = B (F₂ i) (F₂ j)) {U₁ U₂ : Submodule K V}

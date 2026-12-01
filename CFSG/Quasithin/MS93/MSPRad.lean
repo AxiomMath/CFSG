@@ -182,7 +182,7 @@ theorem Q₁_eq_radical : Q₁ F = radical F := by
       simp
     have h11 : (mat g).toBlocks₁₁ = 1 := by
       ext i j
-      rw [toBlocks₁₁, of_apply, hent, one_apply]
+      rw [toBlocks₁₁, of_apply, hent, Matrix.one_apply]
       by_cases hij : i = j
       · subst hij
         simp

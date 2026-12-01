@@ -94,9 +94,9 @@ theorem a1E_comm (α p q' r u₀ u₁ u₂ v₀ v₁ v₂ : F) :
     Matrix.cons_val_two, Matrix.head_cons, Matrix.empty_val', Matrix.cons_val_fin_one,
     Matrix.tail_cons, Matrix.head_fin_const]
   refine zmk_congr ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
-  all_goals (try simp only [CharTwo.sub_eq_add, CharTwo.neg_eq])
+  all_goals simp only [CharTwo.sub_eq_add, CharTwo.neg_eq]
   all_goals ring_nf
-  all_goals (try simp only [CharTwo.two_eq_zero, mul_zero, add_zero, zero_add])
+  all_goals simp only [CharTwo.two_eq_zero, mul_zero, add_zero, zero_add]
 
 theorem mem_o0Comm_A1_iff {t : quasithinZorn F} :
     t ∈ o0Comm (A1 F) ↔ ∃ α p q' u₁ u₂ v₀ : F,

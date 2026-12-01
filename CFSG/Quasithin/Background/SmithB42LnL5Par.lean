@@ -82,11 +82,11 @@ theorem fixU_of_eT {ρ : Representation (ZMod 2) G5 V} {x : V}
     rw [hM]
     simp only [Matrix.SpecialLinearGroup.coe_mul, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉, h₁₀]
   rw [hu']
-  simp only [map_mul, Module.End.mul_apply, f₁, f₂, f₃, f₄, f₅, f₆, f₇, f₈, f₉, f₁₀]
+  simp only [map_mul, mul_apply_eq_comp, f₁, f₂, f₃, f₄, f₅, f₆, f₇, f₈, f₉, f₁₀]
 
 theorem fix_sE {ρ : Representation (ZMod 2) G5 V} {x : V} {t : Fin 4} (hx : ρ (xE t) x = x)
     (hy : ρ (yE t) x = x) : ρ (sE t) x = x := by
-  rw [sE_def, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, hx, hy, hx]
+  rw [sE_def, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hx, hy, hx]
 
 theorem fix_of_coe_eq {ρ : Representation (ZMod 2) G5 V} {x : V} {g : G5} {i j : Fin 5}
     (hij : i ≠ j) (hg : (g : Matrix (Fin 5) (Fin 5) (ZMod 2)) = eTM i j)

@@ -326,7 +326,8 @@ theorem hatK_le_pLayer : hatIn N K ≤ CFSG.pLayer (NHat N) 2 := by
       have := hq.2.1.toNontrivial
       by_contra hcon
       rw [not_nontrivial_iff_subsingleton] at hcon
-      exact not_subsingleton (↥K' ⧸ Subgroup.center ↥K') inferInstance
+      exact not_subsingleton (↥K' ⧸ Subgroup.center ↥K')
+        (Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (Subgroup.center ↥K')))
     exact Group.IsPerfect.not_isSolvable (G := ↥K') inferInstance
   have hpc : CFSG.IsPComponent 2 K' :=
     CFSG.LocalAnalysis.ComponentInitial.isPComponent_of_isComponent_of_not_le 2 hcomp hnot

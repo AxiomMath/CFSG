@@ -702,7 +702,7 @@ private theorem sign_GL (h2 : (2 : F) ≠ 0) {U : Subgroup (GL (Fin 2) F)}
     have hg : g = sc2 (Units.mk0 l hl0) := by
       apply Units.ext
       rw [hl, coe_sc2']
-      try rfl
+      rfl
     exact hnoi (Units.mk0 l hl0) (hg ▸ hgU) (Units.ext (by simpa using hll))
   ·
     have hb0 : b ≠ 0 := fun h0 => by

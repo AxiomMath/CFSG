@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.KGFactJ4M3Q
 public import CFSG.Quasithin.H13.KGFactA314J4
 public import CFSG.Quasithin.H13.KGFactT3J4Lat
+public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatM24
 
 public section
 
@@ -60,8 +61,9 @@ theorem card_eq_120_of_odd {R : Subgroup (Equiv.Perm (Fin 5))} (h60 : 60 ∣ Nat
       have := Subgroup.card_mul_index K'
       rw [hK'card, hA] at this
       omega
+    have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     have hN : K'.Normal := Subgroup.normal_of_index_eq_two hidx
-    rcases (IsSimpleGroup.eq_bot_or_eq_top_of_normal K') with h | h
+    rcases hN.eq_bot_or_eq_top K' with h | h
     · rw [h, Subgroup.card_bot] at hK'card
       omega
     · rw [h, Subgroup.card_top, hA] at hK'card
@@ -401,7 +403,7 @@ theorem centralizer_pCoreOf_M3_le :
   refine mem_V0_of_commute hcQ fun j => ?_
   exact (Subgroup.mem_centralizer_iff.mp hc (qF j) (mem_tabGroup j)).symm
 
-theorem M3_maximal [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
+theorem M3_maximal :
     ∀ X : Subgroup J, M3 ≤ X → X = M3 ∨ X = ⊤ := by
   intro X hX
   by_cases htop : X = ⊤
@@ -412,7 +414,7 @@ theorem M3_maximal [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
       X ≤ Subgroup.normalizer (V0 : Set J) := by
     by_cases hs : Group.IsSolvable ↥X
     · exact overgroup_of_solvable hP hs
-    · exact CFSG.Quasithin.J4Ov.j4OvergroupLocal_holds X hP htop hs
+    · exact CFSG.Quasithin.J4Ov.j4OvergroupLocal_holds inferInstance X hP htop hs
   rcases hcases with h | h | h
   · exfalso
     have hn : nJ ∈ Hj := h (hX nJ_mem_normalizer)

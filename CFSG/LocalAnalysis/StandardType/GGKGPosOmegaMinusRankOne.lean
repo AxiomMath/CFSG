@@ -41,7 +41,7 @@ theorem apply_eq_zero_of_commute {g t : spinGroup (quadMinus 4 F b c)} (hc : g *
     (hv : ∀ a, d a * v a = l * v a) {a : Fin (4 - 1) ⊕ Fin (4 - 1) ⊕ Fin 2} (ha : d a ≠ l) :
     spinAction (quadMinus 4 F b c) g v a = 0 := by
   have h := congrArg (fun x => spinAction (quadMinus 4 F b c) x v) hc
-  simp only [map_mul, LinearEquiv.mul_apply] at h
+  simp only [map_mul, mul_apply_eq_comp] at h
   have htv : spinAction (quadMinus 4 F b c) t v = l • v := by
     rw [ht]
     funext a'
@@ -295,7 +295,7 @@ theorem eq_one_of_smul {g : spinGroup (quadMinus 4 F b c)} {v : Vm 4 F} (hv0 : v
     intro n
     induction n with
     | zero => simp
-    | succ n ih => rw [pow_succ, map_mul, LinearEquiv.mul_apply, hgv, map_smul, ih, smul_smul,
+    | succ n ih => rw [pow_succ, map_mul, mul_apply_eq_comp, hgv, map_smul, ih, smul_smul,
         pow_succ, mul_comm]
   have h := hn (2 ^ N)
   rw [hN, map_one] at h

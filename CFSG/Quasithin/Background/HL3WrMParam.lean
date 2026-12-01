@@ -236,7 +236,7 @@ theorem three_le_mParam {X : Subgroup (MulAut WMod)} (hX2 : X ≤ norm) : 3 ≤ 
       _ = 2 ^ 9 := by norm_num
   · rw [rk, card_WMod]
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    rw [padicValNat.prime_pow]
+    rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     norm_num
 
 theorem H44_L3Wreath_mParam {V : Type*} [CommGroup V] {H M : Subgroup (MulAut V)}

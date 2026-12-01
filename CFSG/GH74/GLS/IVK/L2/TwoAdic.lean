@@ -14,12 +14,13 @@ namespace CFSG.GH74.GLS.IVK
 theorem padicValNat_two_two_mul_odd {m : ℕ} (hm : Odd m) : padicValNat 2 (2 * m) = 1 := by
   have h2 : (2 : ℕ) ≠ 0 := by norm_num
   have hm0 : m ≠ 0 := by rintro rfl; simp at hm
-  rw [padicValNat.mul h2 hm0, padicValNat.self (by norm_num : 1 < 2)]
+  rw [Nat.padicValNat_def, Nat.multiplicity_mul h2 hm0,
+    Nat.multiplicity_self (by norm_num : 1 < 2)]
   have : ¬ 2 ∣ m := by
     rintro ⟨c, hc⟩
     obtain ⟨k, hk⟩ := hm
     omega
-  rw [padicValNat.eq_zero_of_not_dvd this]
+  rw [multiplicity_eq_zero_of_not_dvd this]
 
 theorem padicValNat_two_pow_four_sq_sub_one {a : ℕ} (ha : Odd a) (ha1 : 1 < a) :
     padicValNat 2 ((a ^ 4) ^ 2 - 1) = padicValNat 2 (a ^ 2 - 1) + 2 := by
@@ -45,14 +46,16 @@ theorem padicValNat_two_pow_four_sq_sub_one {a : ℕ} (ha : Odd a) (ha1 : 1 < a)
   rw [e3]
   have hne1 : b - 1 ≠ 0 := by omega
   have hne2 : (b + 1) * (b ^ 2 + 1) ≠ 0 := by positivity
-  rw [padicValNat.mul hne1 hne2, padicValNat.mul (by omega) (by positivity)]
+  rw [Nat.padicValNat_def, Nat.multiplicity_mul hne1 hne2,
+    Nat.multiplicity_mul (by omega) (by positivity)]
   have hv1 : padicValNat 2 (b + 1) = 1 := by
     have : b + 1 = 2 * (4 * c + 1) := by omega
     rw [this]; exact padicValNat_two_two_mul_odd ⟨2 * c, by omega⟩
   have hv2 : padicValNat 2 (b ^ 2 + 1) = 1 := by
     have : b ^ 2 + 1 = 2 * (32 * c ^ 2 + 8 * c + 1) := by rw [hc]; ring
     rw [this]; exact padicValNat_two_two_mul_odd ⟨16 * c ^ 2 + 4 * c, by omega⟩
-  rw [hv1, hv2]
+  rw [Nat.padicValNat_def] at hv1 hv2
+  rw [hv1, hv2, Nat.padicValNat_def]
 
 theorem not_two_pow_dvd_of_pow_four {a n : ℕ} (ha : Odd a) (ha1 : 1 < a)
     (hn : n = a ^ 4 * ((a ^ 4) ^ 2 - 1) / 2) :
@@ -76,32 +79,36 @@ theorem not_two_pow_dvd_of_pow_four {a n : ℕ} (ha : Odd a) (ha1 : 1 < a)
     · omega
     · exact hX0 h
   have hv1 : padicValNat 2 (2 * n) = padicValNat 2 n + 1 := by
-    rw [padicValNat.mul (by norm_num) hn0, padicValNat.self (by norm_num : 1 < 2)]
+    rw [Nat.padicValNat_def, Nat.multiplicity_mul (by norm_num) hn0,
+      Nat.multiplicity_self (by norm_num : 1 < 2), Nat.padicValNat_def]
     ring
-  have hodd0 : padicValNat 2 (a ^ 4) = 0 := by
-    apply padicValNat.eq_zero_of_not_dvd
+  have hodd0 : multiplicity 2 (a ^ 4) = 0 := by
+    apply multiplicity_eq_zero_of_not_dvd
     rintro ⟨c, hc⟩
     obtain ⟨k, hk⟩ := hq
     omega
-  have hodd1 : padicValNat 2 a = 0 := by
-    apply padicValNat.eq_zero_of_not_dvd
+  have hodd1 : multiplicity 2 a = 0 := by
+    apply multiplicity_eq_zero_of_not_dvd
     rintro ⟨c, hc⟩
     obtain ⟨k, hk⟩ := ha
     omega
   have hv2 : padicValNat 2 (2 * n) = padicValNat 2 ((a ^ 4) ^ 2 - 1) := by
-    rw [h2n, padicValNat.mul (by omega) hX0, hodd0, zero_add]
+    rw [Nat.padicValNat_def, h2n, Nat.multiplicity_mul (by omega) hX0, hodd0, zero_add,
+      Nat.padicValNat_def]
   have hv3 := padicValNat_two_pow_four_sq_sub_one ha ha1
   have ha2 : a ^ 2 - 1 ≠ 0 := by
     have : 1 < a ^ 2 := Nat.one_lt_pow (by norm_num) ha1
     omega
   have hv4 : padicValNat 2 (a * (a ^ 2 - 1)) = padicValNat 2 (a ^ 2 - 1) := by
-    rw [padicValNat.mul (by omega) ha2, hodd1, zero_add]
+    rw [Nat.padicValNat_def, Nat.multiplicity_mul (by omega) ha2, hodd1, zero_add,
+      Nat.padicValNat_def]
   intro hdvd
   rw [Nat.factorization_def n Nat.prime_two] at hdvd
-  have hle := (padicValNat_dvd_iff_le (p := 2) (by
+  have hle := (multiplicity_dvd_iff_le (p := 2) (by
     have : 0 < a * (a ^ 2 - 1) := by
       apply Nat.mul_pos (by omega) (by omega)
     omega)).mp hdvd
+  simp only [← Nat.padicValNat_def] at hle
   omega
 
 theorem exists_two_part {G : Type*} [Group G] (x : G) (hx : IsOfFinOrder x) :

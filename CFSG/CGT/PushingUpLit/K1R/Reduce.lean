@@ -186,7 +186,7 @@ theorem stdKernelTwo_of_selector (hsel : InnerKernelSelector fun D _ => Catalog 
     have hzc := Subgroup.mem_center_iff.mp z.2 ⟨s, hs⟩
     have := congrArg (fun w : (S : Subgroup (centralizer (A : Set D))) =>
       ((w : (centralizer (A : Set D))) : D)) hzc
-    simpa using this
+    simpa [Commute, SemiconjBy, htdef] using this
   have hQp : IsPGroup 2 Q := S.isPGroup.map (centralizer (A : Set D)).subtype
   have hQcard : Nat.card Q = Nat.card (S : Subgroup (centralizer (A : Set D))) :=
     Subgroup.card_map_of_injective (centralizer (A : Set D)).subtype_injective

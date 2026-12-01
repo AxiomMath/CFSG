@@ -56,7 +56,7 @@ theorem conj_reflection (g : V7 ≃ₗ[ZMod 3] V7) {c : V7} {φ : Dual (ZMod 3) 
   refine ⟨h', ?_⟩
   apply LinearEquiv.ext
   intro v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, reflection_apply, reflection_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, reflection_apply, reflection_apply,
     LinearMap.comp_apply, LinearEquiv.coe_coe, map_sub, map_smul]
   change g.symm (g v) - φ (g v) • g.symm c = v - φ (g v) • g.symm c
   rw [LinearEquiv.symm_apply_apply]

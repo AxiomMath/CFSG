@@ -45,7 +45,9 @@ theorem not_isComponentOf_of_fixed_iff_centralizer {H : Type} [Group H] (hJC : J
     constructor
     · rintro ⟨hgJ, hgt⟩
       refine ⟨e ⟨g, hgJ⟩, ?_, ?_⟩
-      · rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      · rw [mem_centralizer_singleton_iff]
+        show e ⟨↑g, hgJ⟩ * e ⟨t, htJ⟩ = e ⟨t, htJ⟩ * e ⟨↑g, hgJ⟩
+        rw [← map_mul, ← map_mul]
         congr 1
         exact Subtype.ext hgt.symm
       · apply Subtype.ext

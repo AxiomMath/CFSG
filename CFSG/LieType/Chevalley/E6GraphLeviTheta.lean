@@ -575,7 +575,7 @@ theorem injective_thetaSL2_comp_map
     Function.Injective ((thetaSL2 E).comp (Matrix.SpecialLinearGroup.map ι)) := by
   refine (thetaSL2_injective h2).comp fun A B h => Subtype.ext ?_
   have h' := congrArg (fun C : SL2 E => (C : Matrix (Fin 2) (Fin 2) E)) h
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply] at h'
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe] at h'
   exact Matrix.map_injective ι.injective h'
 
 theorem thetaSL2_comp_map_HSL

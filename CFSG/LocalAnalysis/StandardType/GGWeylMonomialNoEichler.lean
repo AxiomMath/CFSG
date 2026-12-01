@@ -101,7 +101,7 @@ private def ggMonoE_monGroup {n : ℕ} : Subgroup (GGBCV n ≃ₗ[ZMod 3] GGBCV 
   mul_mem' := by
     rintro g h ⟨σ, ε, hε, hg⟩ ⟨τ, δ, hδ, hh⟩
     refine ⟨σ * τ, fun i => δ i * ε (τ i), fun i => mul_ne_zero (hδ i) (hε (τ i)), fun i => ?_⟩
-    rw [LinearEquiv.mul_apply, hh i, map_smul, hg (τ i), smul_smul]
+    rw [mul_apply_eq_comp, hh i, map_smul, hg (τ i), smul_smul]
     rfl
   inv_mem' := by
     rintro g ⟨σ, ε, hε, hg⟩

@@ -201,11 +201,13 @@ private lemma injective_case3 {N : ℕ} {A : Matrix (Fin N) (Fin N) ℤ} {a b c 
          have ha := congrFun hpq a
          have hb := congrFun hpq b
          have hc := congrFun hpq c
-         simp [Pi.single_eq_of_ne (Ne.symm hab), Pi.single_eq_of_ne hab,
-           Pi.single_eq_of_ne (Ne.symm hac), Pi.single_eq_of_ne hac,
-           Pi.single_eq_of_ne (Ne.symm hbc), Pi.single_eq_of_ne hbc,
-           reflection_apply_coroot, coroot_single] at ha hb hc
-         try omega)
+         simp only [Pi.single_eq_same, Pi.single_eq_of_ne (Ne.symm hab),
+           Pi.single_eq_of_ne hab, reflection_apply_coroot, coroot_single,
+           Matrix.cons_val, Fin.reduceFinMk, Pi.neg_apply, Pi.sub_apply, Pi.mul_apply,
+           Pi.intCast_apply, Int.cast_eq, zsmul_eq_mul, Pi.single_eq_of_ne (Ne.symm hac),
+           Pi.single_eq_of_ne hac, Pi.single_eq_of_ne (Ne.symm hbc),
+           Pi.single_eq_of_ne hbc] at ha hb hc
+         omega)
 
 private lemma injective_case2 {N : ℕ} {A : Matrix (Fin N) (Fin N) ℤ} {a b : Fin N}
     (hab : a ≠ b) (hA : 2 ≤ A a b * A b a) (hale : A a b ≤ 0) (hble : A b a ≤ 0) :
@@ -221,10 +223,11 @@ private lemma injective_case2 {N : ℕ} {A : Matrix (Fin N) (Fin N) ℤ} {a b : 
       | (exfalso
          have ha := congrFun hpq a
          have hb := congrFun hpq b
-         simp [Pi.single_eq_of_ne (Ne.symm hab), Pi.single_eq_of_ne hab,
-           reflection_apply_coroot, coroot_single] at ha hb
-         try omega
-         try nlinarith)
+         simp only [Pi.single_eq_same, Pi.single_eq_of_ne (Ne.symm hab),
+           Pi.single_eq_of_ne hab, reflection_apply_coroot, coroot_single,
+           Matrix.cons_val, Fin.reduceFinMk, Pi.neg_apply, Pi.sub_apply, Pi.mul_apply,
+           Pi.intCast_apply, Int.cast_eq, zsmul_eq_mul] at ha hb
+         first | omega | nlinarith)
 
 private lemma ncard_le_of_injective_range {N : ℕ} {O : Set (Fin N → ℤ)}
     {w : Fin 8 → (Fin N → ℤ)} (hw : Function.Injective w) (hrange : Set.range w ⊆ O)

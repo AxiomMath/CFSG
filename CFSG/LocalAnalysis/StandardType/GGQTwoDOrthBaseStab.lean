@@ -36,13 +36,13 @@ theorem card_dEvenStab_dBasis_eq (m : ℕ) (i j : Fin m) :
       (π * g.1 * π⁻¹) (dBasis m j) = dBasis m j
     constructor
     · exact mul_mem (mul_mem hπ hg.1) (inv_mem hπ)
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hπinv, hg.2, hπi]
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, hπinv, hg.2, hπi]
   · have hg : g.1 ∈ dEven m ∧ g.1 (dBasis m j) = dBasis m j := g.2
     change π⁻¹ * g.1 * π ∈ dEven m ∧
       (π⁻¹ * g.1 * π) (dBasis m i) = dBasis m i
     constructor
     · exact mul_mem (mul_mem (inv_mem hπ) hg.1) hπ
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hπi, hg.2, hπinv]
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, hπi, hg.2, hπinv]
   · intro g
     refine Subtype.ext ?_
     change π⁻¹ * (π * g.1 * π⁻¹) * π = g.1

@@ -31,7 +31,7 @@ theorem chief_perfect_fixes {X : Subgroup (MulAut Y)} (hX : commutator ↥X = �
         show (x₁ : MulAut Y) ((x₂ : MulAut Y) w) * w⁻¹ = _
         rw [h3]
         ac_rfl }
-  have hker : commutator ↥X ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : commutator ↥X ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   rw [hX] at hker
   intro x hx
   have := hker (Subgroup.mem_top (⟨x, hx⟩ : ↥X))

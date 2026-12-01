@@ -35,12 +35,12 @@ private theorem s81v_sub_one_mem_flag {V : Type*} [AddCommGroup V] [Module F V] 
     rcases hjk.lt_or_eq with hlt | heq
     · have h0 : LinearMap.toMatrixAlgEquiv b T k j = 0 := hTu (show id j < id k from hlt)
       rw [LinearMap.toMatrixAlgEquiv_apply] at h0
-      rw [LinearMap.sub_apply, map_sub, Finsupp.sub_apply, h0, Module.End.one_apply,
+      rw [LinearMap.sub_apply, map_sub, Finsupp.sub_apply, h0, one_apply_eq_self,
         Basis.repr_self, Finsupp.single_apply, ite_eq_right hlt.ne, sub_zero]
     · subst heq
       have h1 : LinearMap.toMatrixAlgEquiv b T j j = 1 := hTd j
       rw [LinearMap.toMatrixAlgEquiv_apply] at h1
-      rw [LinearMap.sub_apply, map_sub, Finsupp.sub_apply, h1, Module.End.one_apply,
+      rw [LinearMap.sub_apply, map_sub, Finsupp.sub_apply, h1, one_apply_eq_self,
         Basis.repr_self, Finsupp.single_eq_same, sub_self]
   exact hle hv
 
@@ -162,7 +162,7 @@ theorem exists_schur_space [Finite F] [CharP F 2] {E : Subgroup (GL (Fin 6) F)}
   have hfun : ∀ a : E, Matrix.toLin' (nilpOf ((a : GL (Fin 6) F))) = ρ a - 1 := by
     intro a
     refine LinearMap.ext fun v => ?_
-    rw [Matrix.toLin'_apply, LinearMap.sub_apply, Module.End.one_apply, hact]
+    rw [Matrix.toLin'_apply, LinearMap.sub_apply, one_apply_eq_self, hact]
     simp only [nilpOf, Matrix.sub_mulVec, Matrix.one_mulVec]
   have hNeq : N = Submodule.map
       (Matrix.toLin' : Matrix (Fin 6) (Fin 6) F ≃ₗ[F] ((Fin 6 → F) →ₗ[F] (Fin 6 → F))).toLinearMap
@@ -191,7 +191,7 @@ theorem exists_schur_space [Finite F] [CharP F 2] {E : Subgroup (GL (Fin 6) F)}
     rintro u ⟨e, he, v, rfl⟩
     have hy : ρ ⟨e, he⟩ - 1 ∈ N := Submodule.subset_span ⟨⟨e, he⟩, rfl⟩
     have h := hW₁N _ hy v
-    rw [LinearMap.sub_apply, Module.End.one_apply, hact] at h
+    rw [LinearMap.sub_apply, one_apply_eq_self, hact] at h
     exact h
   have hW2 : ∀ y ∈ N, ∀ v, y v ∈ W := by
     intro y hy
@@ -200,7 +200,7 @@ theorem exists_schur_space [Finite F] [CharP F 2] {E : Subgroup (GL (Fin 6) F)}
       obtain ⟨a, rfl⟩ := hx
       intro v
       show (ρ a - 1) v ∈ W
-      rw [LinearMap.sub_apply, Module.End.one_apply, hact]
+      rw [LinearMap.sub_apply, one_apply_eq_self, hact]
       exact hgen a.1 a.2 v
     | zero => intro v; simp
     | add x z _ _ hx hz =>
@@ -217,7 +217,7 @@ theorem exists_schur_space [Finite F] [CharP F 2] {E : Subgroup (GL (Fin 6) F)}
   refine ⟨W, hW3, fun e he v => hgen e he v, fun e he w hw => ?_, le_rfl⟩
   have hy : ρ ⟨e, he⟩ - 1 ∈ N := Submodule.subset_span ⟨⟨e, he⟩, rfl⟩
   have h := hW₁N0 _ hy w (hWW₁ hw)
-  rw [LinearMap.sub_apply, Module.End.one_apply, hact, sub_eq_zero] at h
+  rw [LinearMap.sub_apply, one_apply_eq_self, hact, sub_eq_zero] at h
   exact h
 
 end CFSG.RankThree.GF2n.Smith81.S81V

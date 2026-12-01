@@ -149,7 +149,7 @@ theorem ggQ2A4_refl_eps (K : GGQ2A4Conf V) (A : Subgroup (V ≃ₗ[ZMod 3] V))
   have hstep : ∀ n, (Module.reflection hφ * W) (K.κ n) =
       K.κ (ggA4RAct (-1) m (ggA4WordAct w n)) := by
     intro n
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     dsimp only [W]
     rw [K.word_κ]
     exact K.refl_κ hφ hφH _
@@ -164,7 +164,7 @@ theorem ggQ2A4_refl_eps (K : GGQ2A4Conf V) (A : Subgroup (V ≃ₗ[ZMod 3] V))
           simp
       | succ j ih =>
           intro n
-          rw [pow_succ, LinearEquiv.mul_apply, hstep, ih, Function.iterate_succ_apply]
+          rw [pow_succ, mul_apply_eq_comp, hstep, ih, Function.iterate_succ_apply]
     intro n
     dsimp only [r]
     exact hpow 3 n
@@ -220,7 +220,7 @@ theorem ggQ2A4_ext_all (K : GGQ2A4Conf V) (A : Subgroup (V ≃ₗ[ZMod 3] V))
       rw [K.s_x, hx']
     have hconj : K.s i * Module.reflection hψ' * K.s i = Module.reflection hψ'' := by
       ext v
-      simp only [LinearEquiv.mul_apply, Module.reflection_apply]
+      simp only [mul_apply_eq_comp, Module.reflection_apply]
       rw [map_sub, map_smul, K.s_κ, ggA4_F_swap]
       change K.s i (K.s i v) - ψ' (K.s i v) • K.κ (ggA4F (ggA4Pi i k')) =
         v - ψ' (K.s i v) • K.κ (ggA4F (ggA4Pi i k'))

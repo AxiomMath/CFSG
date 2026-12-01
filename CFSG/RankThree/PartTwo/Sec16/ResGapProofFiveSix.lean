@@ -134,25 +134,25 @@ theorem false_of_extraspecial_section {p q : ℕ} [hp : Fact p.Prime] (hp2 : p �
     ⟨hS2, hZcom.symm, hfrS.trans hZS.symm, hcardZS⟩
   obtain ⟨n, hn⟩ : ∃ n : ℕ, Nat.card S = 2 ^ (1 + 2 * n) := by
     obtain ⟨ε⟩ := CFSG.OddSolvableUnitary.nonempty_center_mulEquiv hcardZS
-    let _ : Module (ZMod 2) (Additive (Abelianization S)) := AddCommGroup.zmodModule fun v => by
+    let _ : Module (ZMod 2) (Additive (Group.Abelianization S)) := AddCommGroup.zmodModule fun v => by
       obtain ⟨t, rfl⟩ := QuotientGroup.mk_surjective (Additive.toMul v)
-      change Additive.ofMul ((Abelianization.of t) ^ 2) = Additive.ofMul 1
+      change Additive.ofMul ((Group.Abelianization.of t) ^ 2) = Additive.ofMul 1
       congr 1
-      rw [← map_pow, ← MonoidHom.mem_ker, Abelianization.ker_of, hcomS]
+      rw [← map_pow, ← MonoidHom.mem_ker, Group.Abelianization.ker_of, hcomS]
       obtain ⟨u, rfl⟩ := QuotientGroup.mk'_surjective K t
       refine ⟨u ^ 2, ?_, by rw [map_pow]⟩
       show ((u ^ 2 : U) : G) ∈ Z
       rw [Subgroup.coe_pow]
       exact hsqZ _ u.2
     obtain ⟨B, hBa, hBn, -⟩ := CFSG.OddSolvableUnitary.exists_commForm hZcom ε
-    have : Finite (Additive (Abelianization S)) :=
-      Finite.of_surjective (fun x : S => Additive.ofMul (Abelianization.of x))
+    have : Finite (Additive (Group.Abelianization S)) :=
+      Finite.of_surjective (fun x : S => Additive.ofMul (Group.Abelianization.of x))
         fun v => QuotientGroup.mk_surjective (Additive.toMul v)
-    have : Module.Finite (ZMod 2) (Additive (Abelianization S)) := Module.Finite.of_finite
+    have : Module.Finite (ZMod 2) (Additive (Group.Abelianization S)) := Module.Finite.of_finite
     obtain ⟨a, ha⟩ := LinearMap.BilinForm.IsAlt.even_finrank (K := ZMod 2) hBa hBn
     refine ⟨a, ?_⟩
     rw [CFSG.OddSolvableUnitary.card_eq_card_abelianization_mul hZcom hcardZS]
-    change Nat.card (Additive (Abelianization S)) * 2 = _
+    change Nat.card (Additive (Group.Abelianization S)) * 2 = _
     rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod, ha, ← two_mul, pow_add,
       pow_one, mul_comm]
   have hn1 : 1 ≤ n := by
@@ -206,7 +206,7 @@ theorem false_of_extraspecial_section {p q : ℕ} [hp : Fact p.Prime] (hp2 : p �
       apply hγfix
       have h2 : γ s * s⁻¹ = s * ((γ s)⁻¹ * s)⁻¹ * s⁻¹ := by group
       rw [h2]
-      exact Subgroup.Normal.conj_mem inferInstance _ (inv_mem h1) s
+      exact Subgroup.Normal.conj_mem _ (inv_mem h1) s
     rw [hfp] at h
     have hquot : Nat.card (S ⧸ Subgroup.center S) = 2 ^ (2 * n) := by
       have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center S)

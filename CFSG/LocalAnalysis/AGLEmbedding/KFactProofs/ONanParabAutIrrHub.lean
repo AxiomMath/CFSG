@@ -12,27 +12,27 @@ open scoped commutatorElement
 section Derived
 
 theorem exists_derivedSeries_perfect (H : Type*) [Group H] [Finite H] :
-    ∃ m : ℕ, ⁅derivedSeries H m, derivedSeries H m⁆ = derivedSeries H m := by
-  obtain ⟨x, y, hxy, h⟩ := Finite.exists_ne_map_eq_of_infinite (fun n : ℕ => derivedSeries H n)
+    ∃ m : ℕ, ⁅Subgroup.derivedSeries H m, Subgroup.derivedSeries H m⁆ = Subgroup.derivedSeries H m := by
+  obtain ⟨x, y, hxy, h⟩ := Finite.exists_ne_map_eq_of_infinite (fun n : ℕ => Subgroup.derivedSeries H n)
   wlog hlt : x < y generalizing x y
   · exact this y x hxy.symm h.symm (lt_of_le_of_ne (not_lt.1 hlt) hxy.symm)
   refine ⟨x, ?_⟩
-  have h1 : derivedSeries H y ≤ derivedSeries H (x + 1) := derivedSeries_antitone H hlt
-  have h2 : derivedSeries H (x + 1) ≤ derivedSeries H x := derivedSeries_antitone H (Nat.le_succ x)
-  have h3 : derivedSeries H (x + 1) = derivedSeries H x := le_antisymm h2 (h ▸ h1)
-  rw [← derivedSeries_succ]
+  have h1 : Subgroup.derivedSeries H y ≤ Subgroup.derivedSeries H (x + 1) := Subgroup.derivedSeries_antitone H hlt
+  have h2 : Subgroup.derivedSeries H (x + 1) ≤ Subgroup.derivedSeries H x := Subgroup.derivedSeries_antitone H (Nat.le_succ x)
+  have h3 : Subgroup.derivedSeries H (x + 1) = Subgroup.derivedSeries H x := le_antisymm h2 (h ▸ h1)
+  rw [← Subgroup.derivedSeries_succ]
   exact h3
 
-theorem eq_bot_of_perfect {Q : Type*} [Group Q] {m : ℕ} (hm : derivedSeries Q m = ⊥)
+theorem eq_bot_of_perfect {Q : Type*} [Group Q] {m : ℕ} (hm : Subgroup.derivedSeries Q m = ⊥)
     {V : Subgroup Q} (hV : ⁅V, V⁆ = V) : V = ⊥ := by
-  have : ∀ n, V ≤ derivedSeries Q n := by
+  have : ∀ n, V ≤ Subgroup.derivedSeries Q n := by
     intro n
     induction n with
-    | zero => simp [derivedSeries_zero]
+    | zero => simp [Subgroup.derivedSeries_zero]
     | succ n ih =>
-      rw [derivedSeries_succ]
+      rw [Subgroup.derivedSeries_succ]
       calc V = ⁅V, V⁆ := hV.symm
-        _ ≤ ⁅derivedSeries Q n, derivedSeries Q n⁆ := Subgroup.commutator_mono ih ih
+        _ ≤ ⁅Subgroup.derivedSeries Q n, Subgroup.derivedSeries Q n⁆ := Subgroup.commutator_mono ih ih
   rw [← le_bot_iff, ← hm]
   exact this m
 
@@ -185,12 +185,12 @@ theorem mem_perfectJoin_of_leviIdx {K G : Type*} [Group K] [Finite K] [Group G] 
   let φ₀ : ↥Jh →* ↥J := (π.comp Jh.subtype).codRestrict J (fun x => x.2)
   have hφ₀ : ∀ x : ↥Jh, ((φ₀ x : ↥J) : G) = π x := fun x => rfl
   obtain ⟨m, hm⟩ := exists_derivedSeries_perfect ↥J
-  set Wt : Subgroup ↥J := derivedSeries ↥J m with hWt
-  have hWn : Wt.Normal := derivedSeries_normal ↥J m
+  set Wt : Subgroup ↥J := Subgroup.derivedSeries ↥J m with hWt
+  have hWn : Wt.Normal := Subgroup.derivedSeries_normal ↥J m
   let qq : ↥J →* ↥J ⧸ Wt := QuotientGroup.mk' Wt
   let φ : ↥Jh →* ↥J ⧸ Wt := qq.comp φ₀
-  have hQm : derivedSeries (↥J ⧸ Wt) m = ⊥ := by
-    rw [← map_derivedSeries_eq (QuotientGroup.mk'_surjective Wt) m, ← hWt,
+  have hQm : Subgroup.derivedSeries (↥J ⧸ Wt) m = ⊥ := by
+    rw [← Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective Wt) m, ← hWt,
       Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
   have hQ : ∀ V : Subgroup (↥J ⧸ Wt), ⁅V, V⁆ = V → V = ⊥ := fun V hV => eq_bot_of_perfect hQm hV
   have hLD := hL.leviData_map hp5 I hLJ φ hQ

@@ -129,7 +129,7 @@ theorem exists_rep_fpf_of_kernel {G : Type} [Group G] [Finite G]
   have hPtriv : ∀ x : Subgroup.normalizer (P : Set G), (x : G) ∈ P → ρN x = 1 := by
     intro x hx
     ext v
-    rw [hρN, smul_eq_self_of_mem P hP x hx, Module.End.one_apply]
+    rw [hρN, smul_eq_self_of_mem P hP x hx, one_apply_eq_self]
     rfl
   let ρ0 : ↥K →* Module.End (ZMod 2) (Additive (↥P ⧸ frattini ↥P)) :=
     MonoidHom.comp ρN (Subgroup.inclusion hKP)
@@ -176,7 +176,7 @@ theorem exists_rep_fpf_of_kernel {G : Type} [Group G] [Finite G]
     intro h0
     apply hq
     have h1 : ρN dN (Additive.ofMul q) = Additive.ofMul q := by
-      rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h0
+      rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h0
       exact h0
     rw [hρN] at h1
     exact Additive.ofMul.injective h1
@@ -224,11 +224,11 @@ theorem exists_rep_fpf_of_kernel {G : Type} [Group G] [Finite G]
       sub_self]
   have hsum : (ρN dN ^ 2 + ρN dN + 1 :
       Module.End (ZMod 2) (Additive (↥P ⧸ frattini ↥P))) v.1 = 0 := by
-    rw [← hw, ← Module.End.mul_apply, hkey]
+    rw [← hw, ← mul_apply_eq_comp, hkey]
     rfl
   have hsum' : (ρN dN ^ 2 + ρN dN + 1 :
       Module.End (ZMod 2) (Additive (↥P ⧸ frattini ↥P))) v.1 = v.1 + v.1 + v.1 := by
-    simp only [LinearMap.add_apply, Module.End.one_apply, pow_two, Module.End.mul_apply, hδv]
+    simp only [LinearMap.add_apply, one_apply_eq_self, pow_two, mul_apply_eq_comp, hδv]
   have htwo : ∀ y : Additive (↥P ⧸ frattini ↥P), y + y = 0 := fun y => by
     rw [← two_smul (ZMod 2) y, show (2 : ZMod 2) = 0 by decide, zero_smul]
   have hcore : v.1 = 0 := by

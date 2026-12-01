@@ -108,7 +108,7 @@ theorem exists_sigma_fixed_lift {A : Type*} [AddCommGroup A] (σ : Module.End �
     intro m
     induction m with
     | zero => simpa using ha
-    | succ m ih => rw [pow_succ', Module.End.mul_apply]; exact hσK _ ih
+    | succ m ih => rw [pow_succ', mul_apply_eq_comp]; exact hσK _ ih
   have hsum : ∀ m : ℕ, ∑ k ∈ Finset.range m, (σ ^ k) u ∈ K := fun m =>
     K.sum_mem fun k _ => hpow k
   have htel : ∀ m : ℕ, σ (∑ k ∈ Finset.range m, (σ ^ k) u) - ∑ k ∈ Finset.range m, (σ ^ k) u =
@@ -117,7 +117,7 @@ theorem exists_sigma_fixed_lift {A : Type*} [AddCommGroup A] (σ : Module.End �
     induction m with
     | zero => simp
     | succ m ih =>
-      rw [Finset.sum_range_succ, map_add, pow_succ' σ m, Module.End.mul_apply]
+      rw [Finset.sum_range_succ, map_add, pow_succ' σ m, mul_apply_eq_comp]
       calc σ (∑ k ∈ Finset.range m, (σ ^ k) u) + σ ((σ ^ m) u) -
             (∑ k ∈ Finset.range m, (σ ^ k) u + (σ ^ m) u)
           = (σ (∑ k ∈ Finset.range m, (σ ^ k) u) - ∑ k ∈ Finset.range m, (σ ^ k) u) +

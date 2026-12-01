@@ -340,7 +340,7 @@ theorem kfU5Irr_model (hf5 : 5 ∣ 2 ^ f + 1)
       rw [map_one]
       apply Units.ext
       refine LinearMap.ext fun v => ?_
-      rw [toLinU_apply_vec, Units.val_one, Module.End.one_apply]
+      rw [toLinU_apply_vec, Units.val_one, one_apply_eq_self]
       have : v ∈ W := htop ▸ Submodule.mem_top
       exact this s hs
     have hWne : W ≠ ⊥ := by

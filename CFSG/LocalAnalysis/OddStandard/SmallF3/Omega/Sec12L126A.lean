@@ -19,6 +19,7 @@ theorem sec126_le_of_alt5 [Finite G] {X H N : Subgroup G}
     (hX : Nonempty (↥X ≃* ↥(alternatingGroup (Fin 5)))) (hXN : X ≤ N) (_hHN : H ≤ N)
     (hidx : H.relIndex N ≤ 2) : X ≤ H := by
   obtain ⟨e⟩ := hX
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup ↥X := e.isSimpleGroup
   have hpos : H.relIndex N ≠ 0 := Subgroup.index_ne_zero_of_finite
   have h1 : (H.subgroupOf X).index ≤ 2 :=

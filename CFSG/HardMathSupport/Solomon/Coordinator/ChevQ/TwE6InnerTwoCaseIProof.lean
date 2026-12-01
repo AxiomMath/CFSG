@@ -173,7 +173,7 @@ private theorem twE6CI_units_pow_apply_eq_self {L M : Type*} [Field L] [AddCommG
     [Module L M] {A : (Module.End L M)ˣ} {m : M} (hA : (A : Module.End L M) m = m) (i : ℕ) :
     ((A ^ i : (Module.End L M)ˣ) : Module.End L M) m = m := by
   induction i with
-  | zero => rw [pow_zero, Units.val_one, Module.End.one_apply]
+  | zero => rw [pow_zero, Units.val_one, one_apply_eq_self]
   | succ i ih =>
     rw [pow_succ]
     exact units_mul_apply_eq_self ih hA

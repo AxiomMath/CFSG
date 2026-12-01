@@ -127,7 +127,7 @@ theorem exists_i301ACoverCfg_of_quot {row₀ row : Row} (hp₀ : row₀.prime = 
       π g ∈ Subgroup.centralizer ({d} : Set S) := by
     intro g hg
     rw [Subgroup.mem_centralizer_singleton_iff] at hg ⊢
-    rw [← hdhπ, ← map_mul, ← map_mul, hg]
+    simpa [hdhπ] using hg.map π
   have hmapN : ∀ g ∈ Subgroup.normalizer (Rh : Set K),
       π g ∈ Subgroup.normalizer (R : Set S) := by
     intro g hg
@@ -144,7 +144,7 @@ theorem exists_i301ACoverCfg_of_quot {row₀ row : Row} (hp₀ : row₀.prime = 
       have htC : π r ∈ Subgroup.centralizer ({d} : Set S) := htC
       have hc1 : r * dh * r⁻¹ * dh⁻¹ ∈ π.ker := by
         rw [Subgroup.mem_centralizer_singleton_iff] at htC
-        rw [MonoidHom.mem_ker, map_mul, map_mul, map_mul, map_inv, map_inv, hdhπ, htC]
+        rw [MonoidHom.mem_ker, map_mul, map_mul, map_mul, map_inv, map_inv, hdhπ, htC.eq]
         group
       have hc2 : r * dh * r⁻¹ * dh⁻¹ ∈ Rh := by
         have h := (Subgroup.mem_normalizer_iff.1 hdhN r⁻¹).1 (Rh.inv_mem hrR)

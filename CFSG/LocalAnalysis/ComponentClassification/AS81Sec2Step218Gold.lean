@@ -17,7 +17,7 @@ namespace Sec2
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem alt5_derivedSeries_eq_top (n : ℕ) : derivedSeries (alternatingGroup (Fin 5)) n = ⊤ := by
+theorem alt5_derivedSeries_eq_top (n : ℕ) : Subgroup.derivedSeries (alternatingGroup (Fin 5)) n = ⊤ := by
   have hs : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hnab : ¬ IsMulCommutative (alternatingGroup (Fin 5)) := by
     intro h
@@ -26,16 +26,16 @@ theorem alt5_derivedSeries_eq_top (n : ℕ) : derivedSeries (alternatingGroup (F
     exact bot_ne_top h1.symm
   have hperf := CFSG.GroupTheory.commutator_eq_top_of_isSimpleGroup hs hnab
   induction n with
-  | zero => exact derivedSeries_zero _
-  | succ m ih => rw [derivedSeries_succ, ih, ← commutator_def, hperf]
+  | zero => exact Subgroup.derivedSeries_zero _
+  | succ m ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hperf]
 
 omit [Finite G] in
 theorem derivedSeries_sup_eq_of_alt5 {Y M : Subgroup G} (φ : ↥Y →* alternatingGroup (Fin 5))
     (hφ : Function.Surjective φ) (hker : φ.ker = M.subgroupOf Y) (n : ℕ) :
-    (derivedSeries ↥Y n).map Y.subtype ⊔ (M ⊓ Y) = Y := by
-  have hmap : (derivedSeries ↥Y n).map φ = ⊤ := by
-    rw [map_derivedSeries_eq hφ, alt5_derivedSeries_eq_top]
-  have hsup : derivedSeries ↥Y n ⊔ M.subgroupOf Y = ⊤ := by
+    (Subgroup.derivedSeries ↥Y n).map Y.subtype ⊔ (M ⊓ Y) = Y := by
+  have hmap : (Subgroup.derivedSeries ↥Y n).map φ = ⊤ := by
+    rw [Subgroup.map_derivedSeries_eq hφ, alt5_derivedSeries_eq_top]
+  have hsup : Subgroup.derivedSeries ↥Y n ⊔ M.subgroupOf Y = ⊤ := by
     have := congrArg (Subgroup.comap φ) hmap
     rwa [comap_map_eq, comap_top, hker] at this
   have := congrArg (Subgroup.map Y.subtype) hsup
@@ -186,7 +186,7 @@ theorem le_normalizer_sup_oddCoreIn_sec2Z (hQO : GoldschmidtQO) (h24 : Step24) (
     intro w _
     rw [mem_centralizer_singleton_iff]
     obtain ⟨k, rfl⟩ := hρs w
-    rw [hz'def, ← map_mul, ← map_mul]
+    rw [hz'def, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     exact (mem_centralizer_iff.mp k.2 z₀ hz₀Z).symm
@@ -286,7 +286,7 @@ theorem le_normalizer_sup_oddCoreIn_sec2Z (hQO : GoldschmidtQO) (h24 : Step24) (
     simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using mem_normalizer_iff.mp (hHS hk) a
   have hder : ∀ B' : Subgroup (↥CZ ⧸ Cc), zpowers z' ≤ B' → B' < Q' →
       N' ≤ normalizer (B' : Set (↥CZ ⧸ Cc)) → ∀ n : ℕ,
-        ∃ k ∈ (derivedSeries ↥N' n).map N'.subtype, ∃ x ∈ Q', k⁻¹ * x * k * x⁻¹ ∉ B' := by
+        ∃ k ∈ (Subgroup.derivedSeries ↥N' n).map N'.subtype, ∃ x ∈ Q', k⁻¹ * x * k * x⁻¹ ∉ B' := by
     intro B' hzB' hB'Q' hN'B' n
     by_contra hcon
     push Not at hcon
@@ -314,10 +314,10 @@ theorem le_normalizer_sup_oddCoreIn_sec2Z (hQO : GoldschmidtQO) (h24 : Step24) (
       exact hmemB _ h1
     let ι : ↥H →* ↥N' := (ρ.comp (Subgroup.inclusion hHCZ)).codRestrict N'
       fun k => ⟨Subgroup.inclusion hHCZ k, mem_subgroupOf.mpr k.2, rfl⟩
-    have hDn : ∀ y ∈ derivedSeries ↥H n, ∀ s ∈ S, ((y : G))⁻¹ * s * y * s⁻¹ ∈ B := by
+    have hDn : ∀ y ∈ Subgroup.derivedSeries ↥H n, ∀ s ∈ S, ((y : G))⁻¹ * s * y * s⁻¹ ∈ B := by
       intro y hy s hs
-      have hyN : ι y ∈ derivedSeries ↥N' n :=
-        map_derivedSeries_le_derivedSeries ι n ⟨y, hy, rfl⟩
+      have hyN : ι y ∈ Subgroup.derivedSeries ↥N' n :=
+        Subgroup.map_derivedSeries_le_derivedSeries ι n ⟨y, hy, rfl⟩
       have h1 := hcon (N'.subtype (ι y)) ⟨ι y, hyN, rfl⟩ (ρ ⟨s, hSCZ hs⟩)
         ⟨⟨s, hSCZ hs⟩, mem_subgroupOf.mpr hs, rfl⟩
       have e : (N'.subtype (ι y) : ↥CZ ⧸ Cc) = ρ (Subgroup.inclusion hHCZ y) := rfl
@@ -350,7 +350,7 @@ theorem le_normalizer_sup_oddCoreIn_sec2Z (hQO : GoldschmidtQO) (h24 : Step24) (
             group
           rw [e] at h1
           exact inv_mem_iff.mp h1 }
-    have hDK : (derivedSeries ↥H n).map H.subtype ≤ K := by
+    have hDK : (Subgroup.derivedSeries ↥H n).map H.subtype ≤ K := by
       rintro _ ⟨y, hy, rfl⟩
       refine ⟨hHS y.2, mem_normalizer_iff.mpr fun b => ⟨fun hb => hHB _ y.2 _ hb, fun hb => ?_⟩,
         fun x hx => hDn y hy x hx⟩

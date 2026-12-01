@@ -92,7 +92,7 @@ theorem Hyp.mem_FB₃_of_mem_B₆ (hGMS : GMSK.GMSUnitarySharpKRankOneStatement)
   have : proj d.F ⟨s, hsN⟩ ∈ BB d := by
     rw [← h3]
     refine Subgroup.mem_inf.2 ⟨hsO, mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← map_mul, ← map_mul, proj_eq_proj_iff]
+    rw [commute_iff_eq, ← map_mul, ← map_mul, proj_eq_proj_iff]
     exact hst
   exact (mem_bar_iff le_sup_left _).1 this
 

@@ -34,7 +34,7 @@ theorem eq_zero_of_diagonal_comm_of_mul_self_eq_zero {d : ι → F} (hd : Functi
   by_cases hij : i = j
   · subst hij
     have h1 : (N * N) i i = 0 := by rw [hN, Matrix.zero_apply]
-    rw [mul_apply, Finset.sum_eq_single i (fun l _ hl => by rw [hoff i l (Ne.symm hl), zero_mul])
+    rw [Matrix.mul_apply, Finset.sum_eq_single i (fun l _ hl => by rw [hoff i l (Ne.symm hl), zero_mul])
       (fun h => absurd (Finset.mem_univ i) h)] at h1
     rw [Matrix.zero_apply]
     exact mul_self_eq_zero.1 h1
@@ -172,15 +172,15 @@ theorem exists_pow_eq_of_comm_of_mul_self_eq_zero {p : ℕ} (hp : p.Prime) (hn :
     induction k with
     | zero =>
       intro x
-      rw [pow_zero, pow_zero, Module.End.one_apply, Matrix.one_mulVec]
+      rw [pow_zero, pow_zero, one_apply_eq_self, Matrix.one_mulVec]
     | succ k ih =>
       intro x
-      rw [pow_succ, Module.End.mul_apply, ih, Matrix.mulVecLin_apply, pow_succ,
+      rw [pow_succ, mul_apply_eq_comp, ih, Matrix.mulVecLin_apply, pow_succ,
         Matrix.mulVec_mulVec]
   have hfp : f ^ p = a • (1 : Module.End F W) := by
     rw [hf, Module.End.pow_restrict]
     refine LinearMap.ext fun x => Subtype.ext ?_
-    rw [LinearMap.coe_restrict_apply, hpowv, hM, LinearMap.smul_apply, Module.End.one_apply,
+    rw [LinearMap.coe_restrict_apply, hpowv, hM, LinearMap.smul_apply, one_apply_eq_self,
       Submodule.coe_smul, Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal, Matrix.smul_mulVec,
       Matrix.one_mulVec]
   have hdet : LinearMap.det f ^ p = a ^ Module.finrank F W := by

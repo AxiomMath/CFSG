@@ -89,7 +89,7 @@ private theorem e15a_card_inf (h : EndHyp Ω) (s : TwinSit Ω K K' z) :
   · rw [pow_one] at hpow
     exact hpow
   · exfalso
-    rw [hpow, padicValNat.prime_pow] at hΩ4
+    rw [hpow, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hΩ4
     omega
   · exfalso
     exact hne8 (hpow.trans (by norm_num))
@@ -97,7 +97,7 @@ private theorem e15a_card_inf (h : EndHyp Ω) (s : TwinSit Ω K K' z) :
 theorem commutes (s : TwinSit Ω K K' z) (h : EndHyp Ω) : Commutes K K' := by
   have hK' := s.mem_twin
   have h4 := (h.thmD.hyp.omega4 K s.mem K' hK'.1 s.ne).2
-    (by rw [e15a_card_inf h s]; exact padicValNat_self)
+    (by rw [e15a_card_inf h s, Nat.padicValNat_def]; exact Nat.Prime.multiplicity_self)
   have hO : oddCoreOf K ⊓ oddCoreOf K' = ⊥ := by
     rw [TL4.oddCoreOf_eq_bot_of_isPGroup (h.thmD.two K s.mem),
       TL4.oddCoreOf_eq_bot_of_isPGroup (h.thmD.two K' hK'.1), inf_idem]

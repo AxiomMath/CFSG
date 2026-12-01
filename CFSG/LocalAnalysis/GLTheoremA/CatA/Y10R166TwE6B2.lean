@@ -126,7 +126,7 @@ theorem rootSpan_commute_of_pairwise {τ : Tag} {K : Type} [Field K]
     rintro _ ⟨d, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
     rcases eq_or_ne β α with rfl | hne
-    · rw [← pinnedX_add, add_comm, pinnedX_add]
+    · rw [Commute, SemiconjBy, ← pinnedX_add, add_comm, pinnedX_add]
     · exact (h α hα β hβ hne.symm c d).symm
   intro x hx y hy
   rw [rootSpan_eq_closure K S] at hy

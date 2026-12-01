@@ -256,7 +256,7 @@ private theorem exists_plane_of_fix [CharP K 2] (M₀ : QuadModel QF V K γ)
       (∀ v, M₀.B v b = 0 → T v - v ∈ W') := by
   obtain ⟨v₁, hv₁⟩ := LinearMap.mem_range.mp hbR
   have hv₁' : T v₁ - v₁ = b := by
-    simpa only [LinearMap.sub_apply, Module.End.one_apply] using hv₁
+    simpa only [LinearMap.sub_apply, one_apply_eq_self] using hv₁
   have hBv₁ : M₀.B v₁ b = 0 := by
     have h := Qf_sub_eq_B M₀ hT v₁
     rw [hv₁', hWs b hbW] at h
@@ -289,7 +289,7 @@ theorem finrank_range_le_two_of_fix [CharP K 2] (M₀ : QuadModel QF V K γ)
   have hmem := sub_mem_of_fix M₀ hT hWs hWo hfix hb hTH
   have hle : LinearMap.range (T - 1) ≤ W := by
     rintro x ⟨v, rfl⟩
-    simpa only [LinearMap.sub_apply, Module.End.one_apply] using hmem v
+    simpa only [LinearMap.sub_apply, one_apply_eq_self] using hmem v
   refine ⟨hle, ?_⟩
   have h3le : Module.finrank K (LinearMap.range (T - 1)) ≤ 3 := by
     have hmono := Submodule.finrank_mono hle
@@ -315,7 +315,7 @@ private theorem mem_range_of_move (M₀ : QuadModel QF V K γ) {T : M₀.E →�
   obtain ⟨c, hc⟩ := hTW w hwW
   have hc0 : c ≠ 0 := fun h0 => hTw (sub_eq_zero.mp (by rw [hc, h0, zero_smul]))
   refine ⟨c⁻¹ • w, ?_⟩
-  rw [map_smul, LinearMap.sub_apply, Module.End.one_apply, hc, smul_smul, inv_mul_cancel₀ hc0,
+  rw [map_smul, LinearMap.sub_apply, one_apply_eq_self, hc, smul_smul, inv_mul_cancel₀ hc0,
     one_smul]
 
 private theorem le_two_of_move_core [CharP K 2] (M₀ : QuadModel QF V K γ)
@@ -331,14 +331,14 @@ private theorem le_two_of_move_core [CharP K 2] (M₀ : QuadModel QF V K γ)
     rw [hW'def]
     refine ⟨hbW, ?_⟩
     show (T - 1) b = 0
-    rw [LinearMap.sub_apply, Module.End.one_apply, hTb, sub_self]
+    rw [LinearMap.sub_apply, one_apply_eq_self, hTb, sub_self]
   have hne : W' ≠ W := by
     intro hEq
     have hwU : w ∈ W' := by rw [hEq]; exact hwW
     exact hTw (by
       have hmem : w ∈ W ⊓ LinearMap.ker (T - 1) := by rwa [hW'def] at hwU
       have h0 : (T - 1) w = 0 := hmem.2
-      rwa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h0)
+      rwa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h0)
   have hW' : Module.finrank K W' ≤ 2 := by
     have hlt : W' < W := by
       rw [lt_iff_le_and_ne]
@@ -350,7 +350,7 @@ private theorem le_two_of_move_core [CharP K 2] (M₀ : QuadModel QF V K γ)
     rw [hW'def]
     refine ⟨hTH v hv, ?_⟩
     show (T - 1) (T v - v) = 0
-    simpa only [LinearMap.sub_apply, Module.End.one_apply] using
+    simpa only [LinearMap.sub_apply, one_apply_eq_self] using
       sub_sub_eq_zero_of_invol hT2 v
   have hcoord := sub_mem_span_of_perp M₀ (B_sub_self_adjoint M₀ hT hT2) hb hbW' hW'
     hTW' (halt_of_totally_singular M₀ hT hWs hTH)
@@ -461,7 +461,7 @@ theorem finrank_range_eq_two_and_singular_of_flag [CharP K 2] (M₀ : QuadModel 
     exact ⟨le_antisymm hP h2, hs⟩
   · obtain ⟨v, hv⟩ := LinearMap.mem_range.mp hbR
     have hv' : T v - v = b := by
-      simpa only [LinearMap.sub_apply, Module.End.one_apply] using hv
+      simpa only [LinearMap.sub_apply, one_apply_eq_self] using hv
     have hSbP : S b ∈ LinearMap.range (T - 1) := by
       refine ⟨S v, ?_⟩
       show T (S v) - S v = S b

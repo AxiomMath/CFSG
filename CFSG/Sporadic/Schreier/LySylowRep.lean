@@ -115,67 +115,72 @@ theorem enum_parts :
 
 theorem syGenArr_size : syGenArr.size = 6 := by simp [syGenArr, sylowGens]
 
-theorem repM_syGen
-    (k : Fin 6) : RepM syGenArr[k.val]! (sylowGen k) := by
+theorem repM_syGen (hseed : LySeed)
+    (k : Fin 6) : RepM hseed syGenArr[k.val]! (sylowGen hseed k) := by
   rw [getElem!_pos syGenArr k.val (by rw [syGenArr_size]; exact k.isLt)]
   simp only [syGenArr, sylowGens, Array.getElem_push, Array.size_ofFn, Array.getElem_ofFn]
   unfold sylowGen
   by_cases hk : k.val < 5
   · rw [dite_eq_left hk, ite_eq_left hk]
-    exact repM_evalWordM (fun i => (repM_csArr i).1) (fun i => (repM_csArr i).2) _
+    exact repM_evalWordM hseed (fun i => (repM_csArr hseed i).1)
+      (fun i => (repM_csArr hseed i).2) _
   · rw [dite_eq_right hk, ite_eq_right hk]
-    exact repM_matA
+    exact repM_matA hseed
 
-@[expose] def sTree (i : ℕ) : J :=
+@[expose] def sTree (hseed : LySeed) (i : ℕ) : J hseed :=
   if h : 0 < i ∧ sPar[i]! < i then
-    sylowGen ⟨sLab[i]! % 6, Nat.mod_lt _ (by norm_num)⟩ * sTree sPar[i]!
+    sylowGen hseed ⟨sLab[i]! % 6, Nat.mod_lt _ (by norm_num)⟩ * sTree hseed sPar[i]!
   else 1
 termination_by i
 decreasing_by exact h.2
 
-theorem sTree_zero : sTree 0 = 1 := by
+theorem sTree_zero (hseed : LySeed) : sTree hseed 0 = 1 := by
   rw [sTree]; simp
 
-theorem sTree_succ
+theorem sTree_succ (hseed : LySeed)
     {i : ℕ} (hi1 : 1 ≤ i) (hi : i < 256) :
-    sTree i =
-      sylowGen ⟨sLab[i]!, (enum_parts.2.2.2.2.2.2.2.2.1 i hi1 hi).2.1⟩ * sTree sPar[i]! := by
+    sTree hseed i =
+      sylowGen hseed ⟨sLab[i]!, (enum_parts.2.2.2.2.2.2.2.2.1 i hi1 hi).2.1⟩ *
+        sTree hseed sPar[i]! := by
   have h := enum_parts.2.2.2.2.2.2.2.2.1 i hi1 hi
-  have e : (⟨sLab[i]! % 6, Nat.mod_lt _ (by norm_num)⟩ : Fin 6) = ⟨sLab[i]!, h.2.1⟩ :=
+  have e : (⟨sLab[i]! % 6, Nat.mod_lt _ (by norm_num)⟩ : Fin 6) =
+      ⟨sLab[i]!, h.2.1⟩ :=
     Fin.ext (Nat.mod_eq_of_lt h.2.1)
   rw [sTree, dite_eq_left ⟨by omega, h.1⟩, e]
 
-theorem repM_sTree :
-    ∀ i < 256, RepM sPts[i]! (sTree i) ∧ CanonM sPts[i]! := by
+theorem repM_sTree (hseed : LySeed) :
+    ∀ i < 256, RepM hseed sPts[i]! (sTree hseed i) ∧ CanonM sPts[i]! := by
   intro i
   induction i using Nat.strong_induction_on with
   | _ i ih =>
     intro hi
     rcases Nat.eq_zero_or_pos i with rfl | hpos
-    · rw [enum_parts.2.2.2.2.2.1, sTree_zero]
-      exact ⟨repM_id, canonM_idM⟩
+    · rw [enum_parts.2.2.2.2.2.1, sTree_zero hseed]
+      exact ⟨repM_id hseed, canonM_idM⟩
     · obtain ⟨hp, hl, hlam⟩ := enum_parts.2.2.2.2.2.2.2.2.1 i hpos hi
       have e := enum_parts.2.2.2.2.2.2.2.1 sPar[i]! (by omega) sLab[i]! hl
       rw [hlam] at e
-      rw [← e, sTree_succ hpos hi]
-      exact ⟨(repM_syGen ⟨sLab[i]!, hl⟩).mul (ih _ hp (by omega)).1, canonM_mulM _ _⟩
+      rw [← e, sTree_succ hseed hpos hi]
+      exact ⟨RepM.mul hseed (repM_syGen hseed ⟨sLab[i]!, hl⟩) (ih _ hp (by omega)).1,
+        canonM_mulM _ _⟩
 
-theorem sTree_inj
-    {i j : ℕ} (hi : i < 256) (hj : j < 256) (h : sTree i = sTree j) : i = j := by
-  obtain ⟨hri, hci⟩ := repM_sTree i hi
-  obtain ⟨hrj, hcj⟩ := repM_sTree j hj
+theorem sTree_inj (hseed : LySeed)
+    {i j : ℕ} (hi : i < 256) (hj : j < 256)
+    (h : sTree hseed i = sTree hseed j) : i = j := by
+  obtain ⟨hri, hci⟩ := repM_sTree hseed i hi
+  obtain ⟨hrj, hcj⟩ := repM_sTree hseed j hj
   apply enum_parts.2.2.2.2.2.2.1 i hi j hj
   apply eq_of_toMat_eq hci hcj
-  rw [show toMat 5 111 sPts[i]! = mat (sTree i) from hri,
-    show toMat 5 111 sPts[j]! = mat (sTree j) from hrj, h]
+  rw [show toMat 5 111 sPts[i]! = mat hseed (sTree hseed i) from hri,
+    show toMat 5 111 sPts[j]! = mat hseed (sTree hseed j) from hrj, h]
 
-theorem sylowGen_mul_sTree
+theorem sylowGen_mul_sTree (hseed : LySeed)
     (k : Fin 6) {i : ℕ} (hi : i < 256) :
-    sylowGen k * sTree i = sTree ((sLam[k.val]!)[i]!) := by
+    sylowGen hseed k * sTree hseed i = sTree hseed ((sLam[k.val]!)[i]!) := by
   have hlt := (enum_parts.2.2.2.2.1 k.val k.isLt).2 i hi
   have e := enum_parts.2.2.2.2.2.2.2.1 i hi k.val k.isLt
-  have h1 := (repM_syGen k).mul (repM_sTree i hi).1
+  have h1 := RepM.mul hseed (repM_syGen hseed k) (repM_sTree hseed i hi).1
   rw [e] at h1
-  exact h1.unique (repM_sTree _ hlt).1
+  exact RepM.unique hseed h1 (repM_sTree hseed _ hlt).1
 
 end CFSG.Sporadic.LySchreier

@@ -55,7 +55,7 @@ theorem mul_self_eq_one_of_commute (hF : Nat.card F = 3)
     have h4 : (c * c - 1) * gaussQuad Q hω hg x = 0 := by linear_combination h1
     exact sub_eq_zero.mp ((mul_eq_zero.mp h4).resolve_right hx)
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply, hc, hc, smul_smul, hcc, one_smul]
+  rw [mul_apply_eq_comp, hc, hc, smul_smul, hcc, one_smul]
   rfl
 
 theorem oddCoreIn_fixed_conjES_of_gauss (hF : Nat.card F = 3)

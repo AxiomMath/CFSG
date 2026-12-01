@@ -251,7 +251,7 @@ theorem nq_two_natural_three_space_normalizer_orbits [FiniteDimensional (ZMod 2)
           obtain ⟨g, hg⟩ := exists_diag_of_pairClass_eq (hy₀i.trans hyi.symm)
           obtain ⟨k, hk, hkx⟩ := (hmemO y₀).1 hy₀
           exact (hmemO y).2 ⟨diagHom g * k, H.mul_mem (hSH ⟨g, rfl⟩) hk, by
-            rw [LinearEquiv.mul_apply, hkx, hg]⟩
+            rw [mul_apply_eq_comp, hkx, hg]⟩
       change (O.filter fun y => pairClass y = i).card = Fintype.card {y // pairClass y = i}
       rw [hfilt, Fintype.card_subtype]
     · left

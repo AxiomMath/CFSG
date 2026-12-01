@@ -45,39 +45,39 @@ theorem ggTwoPlaneThree_eichler_mul_eichler {K V : Type} [Field K] [CharP K 2]
       x + polar Q x P₁.e • P₂.f + polar Q x P₂.f • P₁.e := fun x =>
     res_eichler_apply P₁.Q_e P₂.Q_f had x
   have hya : y P₁.e = P₂.e := by
-    rw [hydef, LinearEquiv.mul_apply, hE2, hE1]
+    rw [hydef, mul_apply_eq_comp, hE2, hE1]
     simp only [polar_add_left, polar_smul_left, P₁.polar_ee, P₁.polar_ef, P₁.polar_fe, P₂.polar_ef,
       h₁₂.ee, h₁₂.ef, h₁₂.ff, hee, smul_eq_mul, mul_one, mul_zero]
     simp only [zero_smul, one_smul, add_zero, zero_add]
-    try abel_nf
-    try simp only [two_zsmul, hvv, zero_add]
+    abel_nf
+    simp only [two_zsmul, hvv, zero_add]
   have hyb : y P₁.f = P₁.f + P₂.f := by
-    rw [hydef, LinearEquiv.mul_apply, hE2, hE1]
+    rw [hydef, mul_apply_eq_comp, hE2, hE1]
     simp only [polar_add_left, polar_smul_left, P₁.polar_fe, P₁.polar_ff, P₂.polar_ef,
       h₁₂.fe, h₁₂.ff, hee, smul_eq_mul, mul_one, mul_zero]
     simp only [zero_smul, one_smul, add_zero]
   have hyc : y P₂.e = P₁.e + P₂.e := by
-    rw [hydef, LinearEquiv.mul_apply, hE2, hE1]
+    rw [hydef, mul_apply_eq_comp, hE2, hE1]
     simp only [polar_add_left, polar_smul_left, P₁.polar_fe, P₂.polar_ee, P₂.polar_ef,
       h₁₂.ff, hee, hcb, smul_eq_mul, mul_one, mul_zero]
     simp only [zero_smul, one_smul, add_zero]
-    try abel_nf
+    abel_nf
   have hyd : y P₂.f = P₁.f := by
-    rw [hydef, LinearEquiv.mul_apply, hE2, hE1]
+    rw [hydef, mul_apply_eq_comp, hE2, hE1]
     simp only [polar_add_left, polar_smul_left, P₁.polar_fe, P₂.polar_ef,
       P₂.polar_fe, P₂.polar_ff, h₁₂.ff, hee, hfe, hff, smul_eq_mul, mul_one, mul_zero]
     simp only [zero_smul, one_smul, add_zero, zero_add]
-    try abel_nf
-    try simp only [two_zsmul, hvv, zero_add]
+    abel_nf
+    simp only [two_zsmul, hvv, zero_add]
   set v₁ : V := P₁.e + P₁.f with hv1def
   set v₂ : V := P₁.e + P₂.e + P₁.f with hv2def
   have hyv₁ : y v₁ = P₁.f + P₂.e + P₂.f := by
     rw [hv1def, map_add y, hya, hyb]
-    try abel_nf
+    abel_nf
   have hyv₂ : y v₂ = P₁.e + P₁.f + P₂.f := by
     rw [hv2def, map_add y, map_add y, hya, hyc, hyb]
-    try abel_nf
-    try simp only [two_zsmul, hvv, zero_add]
+    abel_nf
+    simp only [two_zsmul, hvv, zero_add]
   have hQv₁ : Q v₁ = 1 := by
     rw [hv1def, QuadraticMap.map_add Q, P₁.Q_e, P₁.Q_f, P₁.polar_ef]
     norm_num
@@ -99,40 +99,40 @@ theorem ggTwoPlaneThree_eichler_mul_eichler {K V : Type} [Field K] [CharP K 2]
     simp only [polar_add_left, polar_add_right, P₁.polar_ee, P₁.polar_ef, P₁.polar_fe,
       P₁.polar_ff, P₂.polar_ef, h₁₂.ef,
       h₁₂.ff, hee, hcb, zero_add, add_zero]
-    try norm_num
-    try linear_combination hk2
+    norm_num
+    linear_combination hk2
   have hB12 : polar Q v₁ v₂ = 0 := by
     rw [hv1def, hv2def]
     simp only [polar_add_left, polar_add_right, P₁.polar_ee, P₁.polar_ef, P₁.polar_fe,
       P₁.polar_ff, h₁₂.ee, h₁₂.fe, zero_add, add_zero]
-    try norm_num
-    try linear_combination hk2
+    norm_num
+    linear_combination hk2
   have hB1y2 : polar Q v₁ (y v₂) = 0 := by
     rw [hv1def, hyv₂]
     simp only [polar_add_left, polar_add_right, P₁.polar_ee, P₁.polar_ef, P₁.polar_fe,
       P₁.polar_ff, h₁₂.ef,
       h₁₂.ff, zero_add, add_zero]
-    try norm_num
-    try linear_combination hk2
+    norm_num
+    linear_combination hk2
   have hBy12 : polar Q (y v₁) v₂ = 0 := by
     rw [hyv₁, hv2def]
     simp only [polar_add_left, polar_add_right, P₁.polar_fe,
       P₁.polar_ff, P₂.polar_ee, P₂.polar_fe, h₁₂.fe, hee, hfe, hff, hcb, zero_add, add_zero]
-    try norm_num
-    try linear_combination hk2
+    norm_num
+    linear_combination hk2
   have hBy1y2 : polar Q (y v₁) (y v₂) = 0 := by
     rw [hyv₁, hyv₂]
     simp only [polar_add_left, polar_add_right, P₁.polar_fe,
       P₁.polar_ff, P₂.polar_ef, P₂.polar_ff, h₁₂.ff, hee, hfe, hff, hcb, zero_add, add_zero]
-    try norm_num
-    try linear_combination hk2
+    norm_num
+    linear_combination hk2
   have hsq1 : y (y v₁) = y v₁ + v₁ := by
     rw [hyv₁, hv1def, map_add y, map_add y, hyb, hyc, hyd]
-    try abel_nf
+    abel_nf
   have hsq2 : y (y v₂) = y v₂ + v₂ := by
     rw [hyv₂, hv2def, map_add y, map_add y, hya, hyb, hyd]
-    try abel_nf
-    try simp only [two_zsmul, hvv, zero_add, add_zero]
+    abel_nf
+    simp only [two_zsmul, hvv, zero_add, add_zero]
   refine ⟨hQv₁, hQyv₁, hQv₂, hQyv₂, hB11, hB22, hB12, hB1y2, hBy12, hBy1y2, hsq1,
     hsq2, ?_⟩
   intro w h1 h2 h3 h4
@@ -158,7 +158,7 @@ theorem ggTwoPlaneThree_eichler_mul_eichler {K V : Type} [Field K] [CharP K 2]
   have hD : polar Q w P₂.f = 0 := by linear_combination H4 - H1
   have hE2w : eichler Q P₂.e P₁.f w = w := eichler_apply_of_polar_eq_zero hC hB
   have hE1w : eichler Q P₁.e P₂.f w = w := eichler_apply_of_polar_eq_zero hA hD
-  rw [hydef, LinearEquiv.mul_apply, hE2w, hE1w]
+  rw [hydef, mul_apply_eq_comp, hE2w, hE1w]
 
 
 theorem GGTwoPlaneThree.orderOf_eq_three {K V : Type} [Field K] [CharP K 2]
@@ -199,7 +199,7 @@ theorem GGTwoPlaneThree.orderOf_eq_three {K V : Type} [Field K] [CharP K 2]
     intro hy
     have hs := h.sq_v₁
     rw [hy] at hs
-    simp only [LinearEquiv.coe_one, id] at hs
+    simp only [FunLike.coe_one_eq_id, id] at hs
     rw [hadd v₁] at hs
     have h0 : v₁ = 0 := hs
     have hp := h.polar_v₁_yv₁
@@ -208,25 +208,25 @@ theorem GGTwoPlaneThree.orderOf_eq_three {K V : Type} [Field K] [CharP K 2]
     exact zero_ne_one hp
   have hy3_v₁ : (y ^ 3) v₁ = v₁ := by
     rw [hpow]
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [h.sq_v₁, map_add, h.sq_v₁]
     abel_nf
     simp only [two_zsmul, hadd, zero_add]
   have hy3_yv₁ : (y ^ 3) (y v₁) = y v₁ := by
     rw [hpow]
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [h.sq_v₁, map_add, h.sq_v₁]
     abel_nf
     simp only [two_zsmul, hadd, zero_add]
   have hy3_v₂ : (y ^ 3) v₂ = v₂ := by
     rw [hpow]
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [h.sq_v₂, map_add, h.sq_v₂]
     abel_nf
     simp only [two_zsmul, hadd, zero_add]
   have hy3_yv₂ : (y ^ 3) (y v₂) = y v₂ := by
     rw [hpow]
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [h.sq_v₂, map_add, h.sq_v₂]
     abel_nf
     simp only [two_zsmul, hadd, zero_add]
@@ -269,7 +269,7 @@ theorem GGTwoPlaneThree.orderOf_eq_three {K V : Type} [Field K] [CharP K 2]
     have hyw : y w = w := h.fix w hw1 hw2 hw3 hw4
     have hy3w : (y ^ 3) w = w := by
       rw [hpow]
-      simp only [LinearEquiv.mul_apply, hyw]
+      simp only [mul_apply_eq_comp, hyw]
     have hy3s : (y ^ 3) s = s := by
       rw [hsdef]
       simp only [map_add (y ^ 3), map_smul (y ^ 3), hy3_v₁, hy3_yv₁, hy3_v₂, hy3_yv₂]
@@ -415,7 +415,7 @@ private theorem exists_levi_three_frame {K V : Type} [Field K] [Finite K] [CharP
     rw [map_mul, map_mul, hy₀, hx, hcommV]
   have hycen : ψ (u * y₀ * u⁻¹) ∈
       Subgroup.centralizer ({r} : Set G) := by
-    rw [hrφ, Subgroup.mem_centralizer_singleton_iff]
+    rw [hrφ, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hprod : (u * y₀ * u⁻¹) * (u * x * u⁻¹) = (u * x * u⁻¹) * (u * y₀ * u⁻¹) := by
       rw [show (u * y₀ * u⁻¹) * (u * x * u⁻¹) = u * (y₀ * x) * u⁻¹ by group,
         show (u * x * u⁻¹) * (u * y₀ * u⁻¹) = u * (x * y₀) * u⁻¹ by group, hcomm]

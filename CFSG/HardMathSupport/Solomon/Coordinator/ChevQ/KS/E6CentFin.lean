@@ -61,10 +61,10 @@ private theorem gAct_pow_nine_aux (x : Fin Tag.E6.rank → ZMod 3) : gAct^[9] x 
     ⟨{ toFun := gAct, map_add' := gAct_add, map_smul' := fun c y => gAct_smul c y }, fun _ => rfl⟩
   have hfun : ⇑g = gAct := funext hg
   have hpow : g ^ 9 = 1 := (Pi.basisFun (ZMod 3) (Fin Tag.E6.rank)).ext fun j => by
-    rw [Pi.basisFun_apply, Module.End.one_apply, Module.End.pow_apply, hfun]
+    rw [Pi.basisFun_apply, one_apply_eq_self, pow_apply_eq_iterate, hfun]
     exact basis_pow_nine j
-  calc gAct^[9] x = (g ^ 9) x := by rw [Module.End.pow_apply, hfun]
-    _ = x := by rw [hpow, Module.End.one_apply]
+  calc gAct^[9] x = (g ^ 9) x := by rw [pow_apply_eq_iterate, hfun]
+    _ = x := by rw [hpow, one_apply_eq_self]
 
 private theorem gAct_eq_self_iff_aux :
     ∀ x : Fin Tag.E6.rank → ZMod 3, gAct x = x ↔ ∃ c : ZMod 3, x = c • x0 := by

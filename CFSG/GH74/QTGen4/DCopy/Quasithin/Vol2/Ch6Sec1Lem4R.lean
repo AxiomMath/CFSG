@@ -293,8 +293,7 @@ theorem one_lt_rParam_orth_ch6_F4 (h432 : Stmt4_3_2_F4) (hH11 : Ch6InH11) (hE610
       rw [hVmap] at this
       exact this
     unfold mQuot
-    rw [h1, hrel]
-    simp
+    rw [h1, hrel, Nat.padicValNat_def, Nat.multiplicity_self (by norm_num)]
   have hres : twoPrimeResidual (M ⊓ Subgroup.centralizer (U'' : Set G)) ≤
       M ⊓ Subgroup.centralizer (V : Set G) := by
     have hle : twoPrimeResidual (M ⊓ Subgroup.centralizer (U'' : Set G)) ≤

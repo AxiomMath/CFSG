@@ -314,7 +314,7 @@ private lemma twE6_step5_weyl_inverts_torus (D : LangDatum Tag.F4 L2) (w : WeylG
 
 private lemma twE6_step5_finish {K : Type} [Field K] [Finite K] [CharP K 2]
     (hK : Nat.card K = (2 ^ 1) ^ 2) {σ : K ≃+* K} (hσ : ∀ c, σ c = c ^ (2 ^ 1))
-    [Algebra K L2] [IsAlgClosure K L2] [CharP L2 2]
+    [Algebra K L2] [IsAlgClosure K L2]
     {g : ModGL Tag.E6 L2} (hg : g ∈ adjointGroup Tag.E6 L2)
     (hgP : g ∈ twistedFixedGroup TwistTag.E6 L2 (RingHom.id L2))
     (ω : List (Fin TwistTag.E6.tag.rank))

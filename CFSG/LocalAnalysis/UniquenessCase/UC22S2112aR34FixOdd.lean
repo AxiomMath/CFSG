@@ -207,7 +207,7 @@ theorem uc22s2112r34_false_of_fixed_odd {D : Data G} {Ch : Choice2011 G} (hKF7 :
     exact UC6S846.le_pRank' hp (hEC.trans hCH) hEel hEc
   have : Group.IsPerfect S := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S) with hbot | htop
-    · exact absurd ⟨⟨1, by rw [derivedSeries_one]; exact hbot⟩⟩ hSns
+    · exact absurd ⟨⟨1, by rw [Subgroup.derivedSeries_one]; exact hbot⟩⟩ hSns
     · exact ⟨htop⟩
   obtain ⟨Y0, hY0Y, hY0perf, f0, hf0⟩ := uc22s2112r2_exists_perfect g hg
   have hY0I : Y0 ≤ I := by

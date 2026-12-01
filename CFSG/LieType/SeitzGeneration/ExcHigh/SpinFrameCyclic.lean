@@ -129,7 +129,7 @@ theorem perp_stable_cyc (hgO : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hg
   intro s hs
   have hu : (g ^ (p - 1)) s ∈ S := OrthBlk.pow_apply_mem hS (p - 1) s hs
   have hgu : g ((g ^ (p - 1)) s) = s := by
-    rw [← LinearEquiv.mul_apply, ← pow_succ', Nat.sub_add_cancel hp, hgp]
+    rw [← mul_apply_eq_comp, ← pow_succ', Nat.sub_add_cancel hp, hgp]
     rfl
   have h1 := TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hgO ((g ^ (p - 1)) s) y
   rw [hgu] at h1

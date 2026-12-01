@@ -177,7 +177,7 @@ theorem false_of_semisimple_component_orbit {J : Type} [Group J] [Finite J] {m :
   have hCinv : ∀ (a : J) (c : K), c ∈ C.subgroupOf K → a • c ∈ C.subgroupOf K := by
     intro a c hc
     rw [hsmul, Subgroup.mem_subgroupOf, MulAut.conjNormal_apply]
-    exact Subgroup.Normal.conj_mem ‹C.Normal› _ hc a
+    exact Subgroup.Normal.conj_mem (c : J) (Subgroup.mem_subgroupOf.mp hc) a
   have hnil' : Group.IsNilpotent (C.subgroupOf K) :=
     Group.nilpotent_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hCK).symm
   have hodd' : Odd (Nat.card (C.subgroupOf K)) := by

@@ -38,8 +38,8 @@ private theorem false_of_autModel_aux {X M : Type*} [Group X] [Group M] {P R : S
     rintro _ ⟨w, rfl⟩
     rw [MonoidHom.comp_apply]
     refine mem_inf.2 ⟨?_, hM.embed_mem S θ _⟩
-    rw [mem_centralizer_singleton_iff, ← hM.embed_coe S θ e, ← map_mul, ← map_mul]
-    exact congrArg _ (heW w w.2)
+    rw [mem_centralizer_singleton_iff, ← hM.embed_coe S θ e]
+    exact Commute.map (heW w w.2) (hM.embed S θ)
   have hcard : Nat.card ((hM.embed S θ).comp W.subtype).range = 2 ^ 4 := by
     rw [← hWc]
     exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm

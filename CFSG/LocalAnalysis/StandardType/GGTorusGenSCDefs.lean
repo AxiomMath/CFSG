@@ -74,7 +74,7 @@ theorem ggTorusCompMeetSC_of_mulEquiv {p : ℕ} {R R' : Type} [Group R] [Group R
     · intro hy
       obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.mp hy
       rw [Subgroup.mem_centralizer_singleton_iff] at hz ⊢
-      simpa only [map_mul] using congrArg e.toMonoidHom hz
+      exact hz.map e.toMonoidHom
     · intro hy
       obtain ⟨z, hz⟩ := e.surjective y
       have hz' : e.toMonoidHom z = y := hz

@@ -143,12 +143,12 @@ theorem card_centralizer_H_three [Finite G] (h : HSSetting z V) {x : G} (hxH : x
     rw [hkerψ, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZ).toEquiv, h.card_ZQ]
   have hrange : ψ.range = Subgroup.centralizer ({φ x'} : Set (Equiv.Perm (Fin 5))) := by
     ext σ
-    rw [MonoidHom.mem_range, Subgroup.mem_centralizer_singleton_iff]
+    rw [MonoidHom.mem_range, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     constructor
     · rintro ⟨c, rfl⟩
       rw [hψc, ← map_mul, ← map_mul]
       congr 1
-      exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp c.2.2)
+      exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp c.2.2).eq
     · intro hσ
       obtain ⟨y, rfl⟩ := hφ σ
       have hyx : (y : G) * x * (y : G)⁻¹ * x⁻¹ ∈ hsQ z := by

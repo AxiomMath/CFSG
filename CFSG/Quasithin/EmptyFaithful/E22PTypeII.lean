@@ -93,7 +93,7 @@ theorem eTwo_of_normal_simple {Q : Type*} [Group Q] [Finite Q]
         exact hB (le_bot_iff.mp (hC ▸ Subgroup.commutator_eq_bot_iff_le_centralizer.mp h0))
       · rw [h]
         exact le_antisymm (conjClosure_le fun h' _ z hz => by
-            have := Subgroup.Normal.conj_mem inferInstance z hz h'
+            have := (inferInstance : L.Normal).conj_mem z hz h'
             exact this) (le_conjClosure L B)
     refine ⟨L.map π, hLbc, ?_, Or.inl ?_⟩
     · rw [hlayer]

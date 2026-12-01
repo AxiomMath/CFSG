@@ -18,12 +18,12 @@ theorem le_perfectResidualOf_of_perfect' {H Q : Subgroup B} (hQH : Q ≤ H) (hQ 
   have hQ' : ⁅Q.subgroupOf H, Q.subgroupOf H⁆ = Q.subgroupOf H := by
     apply Subgroup.map_injective H.subtype_injective
     rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hQH, hQ]
-  have hd : ∀ n : ℕ, Q.subgroupOf H ≤ derivedSeries H n := by
+  have hd : ∀ n : ℕ, Q.subgroupOf H ≤ Subgroup.derivedSeries H n := by
     intro n
     induction n with
     | zero => exact le_top
     | succ n ih =>
-      rw [derivedSeries_succ, ← hQ']
+      rw [Subgroup.derivedSeries_succ, ← hQ']
       exact Subgroup.commutator_mono ih ih
   intro q hq
   refine ⟨⟨q, hQH hq⟩, ?_, rfl⟩

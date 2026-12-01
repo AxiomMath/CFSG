@@ -29,7 +29,7 @@ theorem orderOf_card_dvd_finrank_range {K V : Type*} [Field K] [Finite K] [CharP
       (LinearMap.ker ((g : V →ₗ[K] V) - 1) : Set V) := by
     ext v
     simp only [MulAction.mem_fixedPoints, SetLike.mem_coe, LinearMap.mem_ker,
-      LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     constructor
     · intro h
       exact h ⟨g, Subgroup.mem_zpowers g⟩
@@ -124,9 +124,9 @@ theorem two_mul_orderOf_le_finrank_of_isometry {K V : Type*} [Field K] [Finite K
   have hTp : (g : V →ₗ[K] V) ^ p = 1 := by
     have h1 : g ^ p = 1 := hg ▸ pow_orderOf_eq_one g
     refine LinearMap.ext fun v => ?_
-    have h2 := LinearEquiv.pow_apply g p v
+    have h2 := pow_apply_eq_iterate g p v
     rw [h1] at h2
-    exact (Module.End.pow_apply _ p v).trans h2.symm
+    exact (pow_apply_eq_iterate _ p v).trans h2.symm
   have hsup := ker_sup_range_eq_top_of_pow_eq_one (hp.odd_of_ne_two hp2) hTp
   have hCW : ∀ c ∈ LinearMap.ker ((g : V →ₗ[K] V) - 1),
       ∀ w ∈ LinearMap.range ((g : V →ₗ[K] V) - 1), B c w = 0 := by

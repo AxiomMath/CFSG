@@ -45,8 +45,7 @@ theorem SL2_map_injective {F F' : Type*} [Field F] [Field F'] (f : F →+* F') :
     Function.Injective (Matrix.SpecialLinearGroup.map (n := Fin 2) f) := fun A B h => by
   ext p q
   have := congrArg (fun C : SL2 F' => (C : Matrix (Fin 2) (Fin 2) F') p q) h
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-    Matrix.map_apply] at this
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe] at this
   exact f.injective this
 
 @[expose] def cubeSL (F : Type*) [Field F] [CharP F 2] : SL2 F :=

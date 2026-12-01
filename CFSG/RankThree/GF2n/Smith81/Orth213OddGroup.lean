@@ -216,7 +216,7 @@ theorem odd_orderOf_mul_of_actions
     exact h
   have hf_range : ρ v (M₀.π (d : G)) ∈ LinearMap.range ((ρ a : M₀.E →ₗ[K] M₀.E) - 1) := by
     refine ⟨ρ v (M₀.π q'), ?_⟩
-    rw [LinearMap.sub_apply, Module.End.one_apply, hpid, map_sub, hρva']
+    rw [LinearMap.sub_apply, one_apply_eq_self, hpid, map_sub, hρva']
     rfl
   have hf_fix : (ρ a * ρ b) (ρ v (M₀.π (d : G))) = ρ v (M₀.π (d : G)) := by
     rw [← map_mul, ← hρvc, hfix]

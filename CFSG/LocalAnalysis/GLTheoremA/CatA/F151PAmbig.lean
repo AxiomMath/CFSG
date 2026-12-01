@@ -181,7 +181,7 @@ theorem ambigHalf_holds : AmbigHalf := by
     obtain ⟨e5⟩ :=
       CFSG.LocalAnalysis.GLTheoremA.I142M.Ambig.perfect_alt_equiv_alt5 n hn' e0 hp hp2
         hxp hx1 hJstar_le hJstar_perf hJstar_ne
-    have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+    have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     have : IsSimpleGroup ↥Jstar := e5.isSimpleGroup
     have hncA5 : ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a := by
       refine ⟨⟨Equiv.swap 0 1 * Equiv.swap 1 2, ?_⟩,

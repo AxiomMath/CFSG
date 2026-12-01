@@ -1641,7 +1641,7 @@ private theorem zs4f_false_of_fix_basis {y : U ≃ₗ[ZMod p] U} (hy : IsRefl p 
     intro v
     have hφv : (y : U →ₗ[ZMod p] U) v - v = 0 := by
       have := congrArg (fun L : Module.End (ZMod p) U => L v) hlin
-      simpa [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe] using this
+      simpa [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe] using this
     exact sub_eq_zero.mp hφv
   have hfin : Module.finrank (ZMod p) (HardMathSupport.Kantor79.movedSpace y) = 0 := by
     rw [hy1, HardMathSupport.Kantor79.movedSpace]
@@ -1671,7 +1671,7 @@ private theorem zs4f_not_monomial_of_three {y : U ≃ₗ[ZMod p] U} {w : U}
     rw [← hspan]; exact ⟨f i, rfl⟩
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hmem
   have hφi : φ (f i) = y (f i) - f i := by
-    rw [hφ]; simp only [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe]
+    rw [hφ]; simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe]
   by_cases hcne : c = 0
   · rw [hcne, zero_smul, hφi] at hc
     exact sub_eq_zero.mp hc.symm
@@ -1718,7 +1718,7 @@ private theorem zs4f_exists_good (hp : p ≠ 2) (h : NFourData f t a b c d G)
       zs4fGood (Matrix.mulVec (halfOnesMat 4) (l * ⇑(f.repr w))) →
       ∃ g ∈ basisClosure f (weylN4Mats t), zs4fGood ⇑(f.repr (g w)) := fun δ hδ l hl hg =>
     ⟨d * δ, mul_mem hdW hδ, by
-      rwa [LinearEquiv.mul_apply, zs4f_repr_apply hd, zs4f_repr_apply hl, zs4f_diagonal_mulVec]⟩
+      rwa [mul_apply_eq_comp, zs4f_repr_apply hd, zs4f_repr_apply hl, zs4f_diagonal_mulVec]⟩
   obtain ⟨h1, h2, h3⟩ := zs4f_toMatrix_diag h
   have hca := mul_mem hcW haW
   have hbcab := mul_mem (mul_mem hbW hca) hbW

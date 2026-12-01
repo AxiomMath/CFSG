@@ -62,7 +62,7 @@ theorem qtwoDU5_mem_center_of_commutator_mem_center {K : Type*} [Group K]
           _ = a * b * a⁻¹ * b⁻¹ * (a * c * a⁻¹ * c⁻¹) := by group }
   have hker : φ.ker = ⊤ := by
     rw [eq_top_iff, ← hK]
-    exact Abelianization.commutator_subset_ker φ
+    exact Group.Abelianization.commutator_le_ker φ
   rw [Subgroup.mem_center_iff]
   intro b
   have hb : φ b = 1 := by

@@ -225,7 +225,7 @@ theorem commutator_le_of_isChiefFactor_of_controlled [Finite G] [Group.IsSolvabl
     intro q
     have h5 := representationOfMulAut_apply_toAdd (r := r) M.subtype e u q
     rw [MonoidHom.mem_ker.1 (hker hu)] at h5
-    simp only [Module.End.one_apply] at h5
+    simp only [one_apply_eq_self] at h5
     exact (e.injective (Multiplicative.toAdd.injective h5)).symm
   have hone : M.subtype u = (1 : MulAut ↥(quotientFactor X Y)) :=
     MulEquiv.ext fun q => (h4 q).trans rfl

@@ -58,7 +58,7 @@ theorem sylow_odd_normal {N : Type} [Group N] [Finite N] (A S : Subgroup N) [A.N
   obtain ⟨g, s, hs, hxs⟩ := hsyl x₂ h2
   have hx₂ : x₂ ∈ A := by
     rw [hxs]
-    exact Subgroup.Normal.conj_mem inferInstance s (hSA hs) g
+    exact (inferInstance : A.Normal).conj_mem s (hSA hs) g
   rw [hx]
   exact A.mul_mem hx₂ (hodd x₀ hodd0)
 

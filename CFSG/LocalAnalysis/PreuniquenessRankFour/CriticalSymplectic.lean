@@ -32,7 +32,7 @@ theorem prime_card_two_group_action_trivial
 theorem cyclic_center_binary_quotient_has_invariant_alternating_form
     {acting : Type u} {source : Type v}
     [Group acting] [Group source] [Finite source] [MulDistribMulAction acting source]
-    [Fact (Nat.Prime 2)] (hsource : IsPGroup 2 source)
+    (hsource : IsPGroup 2 source)
     (hcenter : IsCyclic (Subgroup.center source)) (hnontrivial : Nontrivial source)
     (hcommutator : commutator source ≤ Subgroup.center source)
     (hsquares : ∀ member : source, member ^ 2 ∈ Subgroup.center source) :

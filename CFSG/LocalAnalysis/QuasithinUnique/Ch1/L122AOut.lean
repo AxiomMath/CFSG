@@ -37,16 +37,16 @@ theorem lift_of_split {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {I M F : Subgroup
   have hmI : m ∈ I := by
     by_contra hmI
     have hcomm : f * m * f⁻¹ * m⁻¹ ∈ I := by
-      have hm' : f * m * f⁻¹ ∈ M := (Subgroup.Normal.conj_mem inferInstance m hm f)
+      have hm' : f * m * f⁻¹ ∈ M := (Subgroup.Normal.conj_mem m hm f)
       have hm'I : f * m * f⁻¹ ∉ I := by
         intro h
         apply hmI
-        have := Subgroup.Normal.conj_mem inferInstance _ h f⁻¹
+        have := Subgroup.Normal.conj_mem _ h f⁻¹
         simpa [mul_assoc] using this
       rcases hcos m hm _ hm' with h | h | h
       · exact absurd h hmI
       · exact absurd h hm'I
-      · have := Subgroup.Normal.conj_mem inferInstance _ h m
+      · have := Subgroup.Normal.conj_mem _ h m
         have e : m * (m⁻¹ * (f * m * f⁻¹)) * m⁻¹ = f * m * f⁻¹ * m⁻¹ := by group
         rwa [e] at this
     have hsq : m * m ∈ I := by

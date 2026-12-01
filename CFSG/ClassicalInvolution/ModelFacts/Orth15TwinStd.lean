@@ -120,7 +120,7 @@ theorem span_le_perp_of_proj (h2 : (2 : F) ≠ 0) (F₁ F₂ : Frame Q)
   intro x hx
   rw [Frame.mem_perp_iff_fix F₁ h2]
   have h1 : F₂.La (-1) x = -x := La_neg_one_of_mem_span F₂ hx
-  rw [h, LinearEquiv.mul_apply, LinearEquiv.neg_apply] at h1
+  rw [h, mul_apply_eq_comp, LinearEquiv.neg_apply] at h1
   exact neg_inj.mp h1
 
 theorem finrank_eq_eight_of_proj [Finite F] [FiniteDimensional F V] (hodd : Odd (Nat.card F))

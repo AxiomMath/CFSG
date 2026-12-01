@@ -415,9 +415,9 @@ theorem RootPlaneSp.rootPlane_psp_nonsplit (hF : GGSpNonsplitFrameInput)
       Subgroup.mem_centralizer_singleton_iff]
     constructor
     · rintro ⟨y, hy, rfl⟩
-      exact ⟨⟨y, rfl⟩, by rw [← map_mul, ← map_mul, hy]⟩
+      exact ⟨⟨y, rfl⟩, hy.map ψ⟩
     · rintro ⟨⟨y, rfl⟩, hy⟩
-      exact ⟨y, hψ (by rw [map_mul, map_mul]; exact hy), rfl⟩
+      exact ⟨y, hψ (by rw [map_mul, map_mul]; exact hy.eq), rfl⟩
   refine ⟨θ.range, γ, u, ψ (u * SpExtras.elt ρ 1 * u⁻¹), ?_, ?_, hEcard, ⟨hγ, fun h => ?_⟩, ?_,
     ⟨_, ⟨SpExtras.elt ρ 1, (hroot _).mpr ⟨1, rfl⟩, rfl⟩, rfl⟩,
     RestSp.orderOf_psi_conj_elt ψ hker u ρ, ?_⟩

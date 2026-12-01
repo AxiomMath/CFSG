@@ -232,7 +232,7 @@ theorem isotropic_of_layerModel [Finite K] [CharP K 2] [FiniteDimensional K E]
     intro A v
     ext i
     simp only [hτv, Matrix.SpecialLinearGroup.smul_def, Matrix.smul_eq_mulVec, Matrix.mulVec,
-      dotProduct, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+      dotProduct, Matrix.SpecialLinearGroup.map_apply_coe, 
       Matrix.map_apply, map_sum, map_mul, RingEquiv.coe_toRingHom, RingEquiv.apply_symm_apply]
   have hτvinv : ∀ u, τv (fun i => τe.symm (u i)) = u := fun u => by
     ext i
@@ -253,7 +253,7 @@ theorem isotropic_of_layerModel [Finite K] [CharP K 2] [FiniteDimensional K E]
   have hcomm₀ : ∀ r ∈ Rb, ∀ y, D₀ (φ r y) = φ r (D₀ y) := by
     intro r hr y
     have h := DFunLike.congr_fun (congrArg φ (hcent r hr a₀ ha₀)) y
-    rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp] at h
     rw [hD₀, opm_apply, opm_apply, map_sub, h]
   have hxw : ∀ e : E, e - sT (ψ.symm (ψ ⟨D₀ e, hmemT e⟩)) ∈ P := fun e => by
     refine hkerP _ _ ?_

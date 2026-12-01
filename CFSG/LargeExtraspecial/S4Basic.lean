@@ -241,8 +241,8 @@ theorem conj_mem_Nbar {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) {t : S.O} {k : S
       _ = t * (S.ρ k)⁻¹ := by group
   have hv' := apply_mem_Vt haQ hk' hv
   rw [map_inv] at hv'
-  rw [Subgroup.coe_mul, Subgroup.coe_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-    hx.2 _ hv', ← LinearEquiv.mul_apply, ← Subgroup.coe_mul, mul_inv_cancel]
+  rw [Subgroup.coe_mul, Subgroup.coe_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+    hx.2 _ hv', ← mul_apply_eq_comp, ← Subgroup.coe_mul, mul_inv_cancel]
   rfl
 
 theorem Lbar_mul_mul_eq_of_fix {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)

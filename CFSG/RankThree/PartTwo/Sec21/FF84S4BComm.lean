@@ -464,8 +464,7 @@ theorem B_comm_quot_fix {X M : Subgroup K} (hX : IsPGroup 2 X)
     have h1 : QuotientGroup.mk' M n' = 1 := (QuotientGroup.eq_one_iff n').2 hn'
     rw [hxq, map_mul, h1, mul_one]
   rw [Subgroup.mem_centralizer_singleton_iff, hpx]
-  have hc : q' * u = u * q' := Subgroup.mem_centralizer_singleton_iff.1 hq'u
-  rw [← map_mul, ← map_mul, hc]
+  exact (Subgroup.mem_centralizer_singleton_iff.1 hq'u).map (QuotientGroup.mk' M)
 
 omit [Finite K] in
 theorem B_comm_not_two_dvd {a : K} (h3 : a ^ 3 = 1) : ¬ 2 ∣ orderOf a := by
@@ -551,7 +550,7 @@ theorem B_comm_core (n : ℕ) : ∀ (K : Type) [Group K] [Finite K], Nat.card K 
     obtain ⟨hxX, hxC⟩ := Subgroup.mem_inf.1 (hA hx)
     refine Subgroup.mem_inf.2 ⟨Subgroup.mem_map.2 ⟨x, hxX, rfl⟩, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hxC ⊢
-    rw [← map_mul, ← map_mul, hxC]
+    exact hxC.map (QuotientGroup.mk' M)
   have hA''' : A'.map (QuotientGroup.mk' M) ≤
       X.map (QuotientGroup.mk' M) ⊓ Subgroup.centralizer {QuotientGroup.mk' M v} := by
     intro y hy
@@ -559,7 +558,7 @@ theorem B_comm_core (n : ℕ) : ∀ (K : Type) [Group K] [Finite K], Nat.card K 
     obtain ⟨hxX, hxC⟩ := Subgroup.mem_inf.1 (hA' hx)
     refine Subgroup.mem_inf.2 ⟨Subgroup.mem_map.2 ⟨x, hxX, rfl⟩, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hxC ⊢
-    rw [← map_mul, ← map_mul, hxC]
+    exact hxC.map (QuotientGroup.mk' M)
   have hAv' : ⁅A.map (QuotientGroup.mk' M), Subgroup.zpowers (QuotientGroup.mk' M v)⁆ =
       A.map (QuotientGroup.mk' M) := by
     rw [← MonoidHom.map_zpowers (QuotientGroup.mk' M) v, ← Subgroup.map_commutator, hAv]

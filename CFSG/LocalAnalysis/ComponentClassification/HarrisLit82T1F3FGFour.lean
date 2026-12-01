@@ -78,9 +78,11 @@ theorem false_of_lieModel_psl2
   have hcen : ∀ (g : G) (hg : g ∈ K), g ∈ L₂ →
       ρ ⟨g, hg⟩ ∈ Subgroup.centralizer {ρ ⟨z₂, hz₂K⟩} := by
     intro g hg hgL
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-    congr 1
-    exact Subtype.ext (mem_centralizer_singleton_iff.mp (hA (hL₂A hgL)))
+    rw [mem_centralizer_singleton_iff]
+    have h1 : Commute (⟨g, hg⟩ : ↥K) ⟨z₂, hz₂K⟩ := by
+      apply Subtype.ext
+      exact (mem_centralizer_singleton_iff.mp (hA (hL₂A hgL))).eq
+    exact h1.map ρ
   rcases hL₂ with hL₂ | hL₂
   ·
     have hp : Group.IsPerfect ↥L₂ := hL₂.2.2.1
@@ -94,14 +96,14 @@ theorem false_of_lieModel_psl2
     have htop : _root_.commutator ↥L₂ = ⊤ := Group.IsPerfect.commutator_eq_top
     have hφS : ∀ x, φ x ∈ S := by
       have h1 : _root_.commutator ↥L₂ ≤ S.comap φ := by
-        rw [commutator_def, Subgroup.commutator_le]
+        rw [_root_.commutator_def, Subgroup.commutator_le]
         intro a _ b _
         rw [mem_comap, map_commutatorElement]
         exact hScomm _ (hφC a) _ (hφC b)
       intro x
       exact h1 (htop ▸ mem_top x)
     have h1 : _root_.commutator ↥L₂ ≤ φ.ker := by
-      rw [commutator_def, Subgroup.commutator_le]
+      rw [_root_.commutator_def, Subgroup.commutator_le]
       intro a _ b _
       rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
       exact hSab _ (hφS a) _ (hφS b)

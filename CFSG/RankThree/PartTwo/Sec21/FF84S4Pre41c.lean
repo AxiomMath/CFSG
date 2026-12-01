@@ -108,6 +108,7 @@ theorem S41_second (h23 : FF84_2_3) (h : FF84Sec4 b L B K b₁ b₂)
     have hxb₁ : x * b₁ = b₁ * x := Subgroup.mem_centralizer_singleton_iff.1 (S41_cen_X hA h hx)
     refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
     · rw [hD, Subgroup.mem_centralizer_singleton_iff]
+      show x * (b * b₁) = (b * b₁) * x
       rw [← mul_assoc, hxb, mul_assoc, hxb₁, ← mul_assoc]
     · rw [Subgroup.mem_centralizer_iff]
       intro e he

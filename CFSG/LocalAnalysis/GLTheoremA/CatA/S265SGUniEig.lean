@@ -53,7 +53,7 @@ private theorem SG.exists_joint_pair {ω : K} (hω : IsPrimitiveRoot ω 3) {ι :
       have hx2 := Module.End.mem_eigenspace_iff.mp hxE
       rw [Module.End.mem_eigenspace_iff]
       have hc := congrArg (fun f : (Fin n → K) →ₗ[K] (Fin n → K) => f x) (hcomm s t).eq
-      simp only [Module.End.mul_apply] at hc
+      simp only [mul_apply_eq_comp] at hc
       rw [hc, hx2, map_smul]
     obtain ⟨u, hu1, w, hw1, hue, hwe, huw⟩ := ih (W₁ := W₁ ⊓ Module.End.eigenspace (S s) (ω ^ i))
       (W₂ := W₂ ⊓ Module.End.eigenspace (S s) (ω ^ j)) (hstab W₁ i h₁) (hstab W₂ j h₂)

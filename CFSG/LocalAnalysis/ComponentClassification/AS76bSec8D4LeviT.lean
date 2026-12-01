@@ -309,8 +309,7 @@ theorem d4LtHom_injective
   have h1 := congrArg (fun x : SL2 (orbitField TwistTag.D4 K σ.toRingHom ⟨0, by decide⟩) =>
     (x : Matrix (Fin 2) (Fin 2) (orbitField TwistTag.D4 K σ.toRingHom ⟨0, by decide⟩)) i j) h
   have h2 := congrArg Subtype.val h1
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
-    coe_d4OuterIncl] at h2
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe] at h2
   exact h2
 
 theorem range_d4LtHom
@@ -323,8 +322,7 @@ theorem range_d4LtHom
     refine ⟨Matrix.SpecialLinearGroup.map (orbitField TwistTag.D4 K σ.toRingHom ⟨0,
         by decide⟩).subtype g,
       Subtype.ext (Matrix.ext fun i j => Subtype.ext ?_)⟩
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
-      coe_d4OuterIncl]
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply, coe_d4OuterIncl]
     rfl
   rw [d4LtHom, MonoidHom.range_comp, MonoidHom.range_comp, MonoidHom.range_eq_top.2 hsurj,
     ← MonoidHom.range_eq_map, orbitRankOneHom_range, MonoidHom.map_closure, d4Lt]

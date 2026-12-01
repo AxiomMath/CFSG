@@ -14,7 +14,7 @@ theorem conjNormal_eq_of_isPerfect_of_isCyclic {Y : Type*} [Group Y] [Group.IsPe
   let f : Y →* (ZMod (Nat.card Z))ˣ :=
     (IsCyclic.mulAutMulEquiv (G := Z)).toMonoidHom.comp MulAut.conjNormal
   have hy : y ∈ f.ker := by
-    have h := Abelianization.commutator_subset_ker f
+    have h := Group.Abelianization.commutator_le_ker f
     rw [Group.IsPerfect.commutator_eq_top] at h
     exact h (mem_top y)
   have h1 : MulAut.conjNormal y = (1 : MulAut Z) := by
@@ -32,7 +32,7 @@ theorem perfect_minimal_cover_excludes_extraspecial_frattini_subgroup {p : ℕ}
   rintro ⟨D, hDn, hDP, hDexp, hDZ, hDcard⟩
   have hexp : ∀ d : D, d ^ p = 1 := fun d => Subtype.ext (by simpa using hDexp d d.2)
   obtain ⟨ε⟩ := CFSG.OddSolvableUnitary.nonempty_center_mulEquiv hDcard
-  have _ : Module (ZMod p) (Additive (Abelianization D)) :=
+  have _ : Module (ZMod p) (Additive (Group.Abelianization D)) :=
     AddCommGroup.zmodModule (CFSG.OddSolvableUnitary.nsmul_abelianization_eq_zero hexp)
   set Z : Subgroup Y := (center D).map D.subtype with hZdef
   have : IsCyclic Z := by

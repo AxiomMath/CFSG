@@ -127,7 +127,7 @@ private lemma ggQ2s08k10_Cm_sq {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
   have hgxv : g xv = -xv + b := by rw [hbdef]; abel
   have hgb : g b = b := hgH b hbH
   have hone : (1 : V ≃ₗ[ZMod 3] V) (h + c • xv) = h + c • xv := by simp
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   simp only [map_add, map_smul, map_neg, hgH h hh, hgxv, hgb, hone]
   abel
 
@@ -152,7 +152,7 @@ private lemma ggQ2s08k10_uniq {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
   have hk12R : k1 * k2 ∈ R := R.mul_mem hk1R hk2R
   have hk12H : ∀ h ∈ H, (k1 * k2) h = h := by
     intro h hh
-    rw [LinearEquiv.mul_apply, hk2H h hh, hk1H h hh]
+    rw [mul_apply_eq_comp, hk2H h hh, hk1H h hh]
   have hc12 : (k1 * k2) xv - xv ∈ H := by
     set b1 : V := k1 xv + xv with hb1def
     set b2 : V := k2 xv + xv with hb2def
@@ -161,7 +161,7 @@ private lemma ggQ2s08k10_uniq {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     have hk1' : k1 xv = -xv + b1 := by rw [hb1def]; abel
     have hk2' : k2 xv = -xv + b2 := by rw [hb2def]; abel
     have hcalc : (k1 * k2) xv - xv = b2 - b1 := by
-      rw [LinearEquiv.mul_apply, hk2', map_add, map_neg, hk1', hk1H b2 hb2H]
+      rw [mul_apply_eq_comp, hk2', map_add, map_neg, hk1', hk1H b2 hb2H]
       abel
     rw [hcalc]
     exact H.sub_mem hb2H hb1H
@@ -192,7 +192,7 @@ theorem ggQ2s08core_red_kernel_central {V : Type} [AddCommGroup V] [Module (ZMod
       have h1 : a⁻¹ h ∈ H := hRH a⁻¹ (R.inv_mem haR) h hh
       have h2 : k (a⁻¹ h) = a⁻¹ h := hkH _ h1
       have h3 : a (a⁻¹ h) = h := by simp
-      simp only [LinearEquiv.mul_apply, h2, h3]
+      simp only [mul_apply_eq_comp, h2, h3]
     have hgne : a * k * a⁻¹ ≠ 1 := by
       intro h
       apply hk1
@@ -224,9 +224,9 @@ theorem ggQ2s08core_red_kernel_stab {V : Type} [AddCommGroup V] [Module (ZMod 3)
       (ggQ2s08core_red_kernel_central H xv hx hH R hRH hnt k hkR hkH w hwR).symm
     have hwxv : w xv = xv :=
       (hWfix xv).mpr (Submodule.mem_span_singleton_self xv) w hw
-    calc w (k xv) = (w * k) xv := by rw [LinearEquiv.mul_apply]
+    calc w (k xv) = (w * k) xv := by rw [mul_apply_eq_comp]
       _ = (k * w) xv := by rw [hcomm]
-      _ = k (w xv) := by rw [LinearEquiv.mul_apply]
+      _ = k (w xv) := by rw [mul_apply_eq_comp]
       _ = k xv := by rw [hwxv]
   have hkfix : k xv ∈ Submodule.span (ZMod 3) {xv} := (hWfix (k xv)).mp hfix
   rw [Submodule.mem_span_singleton] at hkfix

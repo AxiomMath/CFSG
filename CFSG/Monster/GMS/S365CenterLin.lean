@@ -89,7 +89,7 @@ theorem eq_one_of_fix_perp_three
     rw [map_add] at h1
     exact add_right_cancel (h1.trans (add_comm _ _))
   have hAA : A * A = 1 := eq_one_of_forall_act (A * A) fun v => by
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
     exact hsq v
   by_contra hA1
   have hord : orderOf A = 2 := by

@@ -164,7 +164,7 @@ theorem spUCited_index_le [Finite K] (hr : 2 ≤ r) :
       have hcomp : spEnd ((u : S) * ((u : S)⁻¹ * (v : S))) v1 = spEnd (u : S) v1 := by
         rw [spEnd_mul]
         have h := congrArg (fun w => spEnd (u : S) w) hfix
-        simpa only [Module.End.mul_apply] using h
+        simpa only [mul_apply_eq_comp] using h
       have hgroup : (u : S) * ((u : S)⁻¹ * (v : S)) = (v : S) := by
         calc (u : S) * ((u : S)⁻¹ * (v : S)) = ((u : S) * (u : S)⁻¹) * (v : S) := by
               rw [mul_assoc]
@@ -184,7 +184,7 @@ theorem spUCited_index_le [Finite K] (hr : 2 ≤ r) :
       have hcomp : spEnd ((u : S)⁻¹ * (v : S)) v1 =
           spEnd ((u : S)⁻¹ * (u : S)) v1 := by
         rw [spEnd_mul, spEnd_mul]
-        simp only [Module.End.mul_apply]
+        simp only [mul_apply_eq_comp]
         rw [hsp]
       rw [hcomp, inv_mul_cancel, spEnd_one]
       rfl

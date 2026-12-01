@@ -270,7 +270,7 @@ theorem eq_top_of_centralizer_le
       rintro x ⟨y, hy, rfl⟩
       have hy' := Subgroup.mem_centralizer_singleton_iff.mp hy
       rw [Subgroup.mem_centralizer_singleton_iff]
-      simpa using congrArg Subtype.val hy'
+      simpa [Commute, SemiconjBy] using congrArg Subtype.val hy'
     have hcard : Nat.card (Subgroup.centralizer ({(z' : G)} : Set G)) ≤ Nat.card C' := by
       rw [hC', Subgroup.card_map_of_injective H.subtype_injective, hz'.card_centralizer,
         ← card_centralizer_eq_of_isConj hzz', hzG.card_centralizer]

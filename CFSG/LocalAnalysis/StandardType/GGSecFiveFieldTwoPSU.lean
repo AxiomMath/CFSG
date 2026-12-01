@@ -320,8 +320,10 @@ theorem selfDual_of_component {X : Type} [Group X] [Finite X] (n g : ℕ)
         exact Subgroup.one_mem _
       have hsimple := hL'.2.2.2
       subst hbot
-      have : Subsingleton ↥(⊥ : Subgroup ↥(Unitary.SU (ftσ g) n)) := inferInstance
-      exact (not_nontrivial_iff_subsingleton.mpr inferInstance) hsimple.toNontrivial
+      have hsubQ : Subsingleton (↥(⊥ : Subgroup ↥(Unitary.SU (ftσ g) n)) ⧸
+          Subgroup.center ↥(⊥ : Subgroup ↥(Unitary.SU (ftσ g) n))) :=
+        QuotientGroup.subsingleton_iff.mpr (Subsingleton.elim _ _)
+      exact (not_nontrivial_iff_subsingleton.mpr hsubQ) hsimple.toNontrivial
     · have h4 : 4 ≤ 2 ^ (2 * (g + 1)) := by
         calc (4 : ℕ) = 2 ^ 2 := by norm_num
           _ ≤ 2 ^ (2 * (g + 1)) := Nat.pow_le_pow_right (by norm_num) (by omega)

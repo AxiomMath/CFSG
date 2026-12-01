@@ -64,7 +64,7 @@ theorem symplectic_core_central_involution_sylow [Finite G] {M : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hQeq : CFSG.Open.pCoreOf 2 M = Q := by
     unfold CFSG.Open.pCoreOf
-    try with_reducible rfl
+    with_reducible rfl
   rw [hQeq] at hsym
   obtain ⟨hQ2, hcyc⟩ := hsym
   have hQM : Q ≤ M := map_subtype_le _

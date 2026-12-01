@@ -121,7 +121,7 @@ theorem d4_sigma_eq_one {K : Type} [Field K] [Finite K] [CharP K 3]
   have hdvd : orderOf Ξ ∣ orderOf Ξt₀ := by
     refine orderOf_dvd_of_pow_eq_one (MulEquiv.ext fun u => hinjA ?_)
     rw [← hEn, pow_orderOf_eq_one]
-    try rfl
+    simp
   obtain ⟨m, hm1, hm3⟩ := exists_pow_coprime_three Ξt₀ (orderOf Ξ) hcop hdvd
   obtain ⟨Ξt, hΞt⟩ : ∃ Ξt : MulAut (adjointGroup Tag.D4 K₃), Ξt = Ξt₀ ^ m := ⟨_, rfl⟩
   have hΞt3 : Nat.Coprime 3 (orderOf Ξt) := hΞt ▸ hm3

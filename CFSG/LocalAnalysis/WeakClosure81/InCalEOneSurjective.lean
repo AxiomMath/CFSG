@@ -37,8 +37,8 @@ theorem inCalEi_of_eOne
     omega
   have hm : E3.mQuot A (CFSG.Open.pCoreOf 2 K) = 1 := by
     unfold E3.mQuot
-    rw [hrel]
-    exact padicValNat.self (p := 2) (by norm_num)
+    rw [hrel, Nat.padicValNat_def]
+    exact Nat.multiplicity_self (p := 2) (by norm_num)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine ⟨⟨hτ, CFSG.ABGLocalTools.isSylowOf_iff.mpr hSyl, hnA, Or.inl hcase⟩, ?_⟩
   rw [hm]

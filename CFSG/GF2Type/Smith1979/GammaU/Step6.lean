@@ -72,7 +72,7 @@ theorem not_anti_of_pow_three {τ : V12 ≃ₗ[ZMod 2] V12} (h3 : τ ^ 3 = 1)
     (ha : ∀ x, τ (theta0 x) = theta0 (theta0 (τ x))) : False := by
   have h3v : ∀ v, τ (τ (τ v)) = v := fun v => by
     have := congrArg (fun f : V12 ≃ₗ[ZMod 2] V12 => f v) h3
-    simp only [pow_succ, pow_zero, one_mul, LinearEquiv.mul_apply] at this
+    simp only [pow_succ, pow_zero, one_mul, mul_apply_eq_comp] at this
     exact this
   have hb : ∀ x, τ (theta0 (theta0 x)) = theta0 (τ x) := fun x => by
     rw [ha, ha, theta0_theta0_theta0]
@@ -128,7 +128,7 @@ theorem mem_gammaU_of_conj {g : V12 ≃ₗ[ZMod 2] V12} (hg : g ∈ M)
   have hfix : ∀ v, τ v = v → v = 0 := fun v hv => by
     have h1 : thetaU (g v) = g v := by
       have := congrArg g hv
-      simpa [hτdef, LinearEquiv.mul_apply] using this
+      simpa [hτdef, mul_apply_eq_comp] using this
     have h2 : g v = 0 := theta0_fix h1
     exact g.injective (h2.trans (map_zero g).symm)
   obtain ⟨hN, ha⟩ := H.step5 τ hτM hτ
@@ -140,7 +140,7 @@ theorem mem_gammaU_of_conj {g : V12 ≃ₗ[ZMod 2] V12} (hg : g ∈ M)
         _ = g * thetaU := by rw [h]
     refine ⟨H.isom g hg, Or.inl fun x => ?_⟩
     have := LinearEquiv.congr_fun hc x
-    simp only [LinearEquiv.mul_apply, thetaU_apply] at this
+    simp only [mul_apply_eq_comp, thetaU_apply] at this
     exact this.symm
   ·
     have hc : thetaU * g = g * thetaU⁻¹ := by
@@ -149,7 +149,7 @@ theorem mem_gammaU_of_conj {g : V12 ≃ₗ[ZMod 2] V12} (hg : g ∈ M)
         _ = g * thetaU⁻¹ := by rw [h]
     refine ⟨H.isom g hg, Or.inr fun x => ?_⟩
     have := LinearEquiv.congr_fun hc (theta0 x)
-    simp only [LinearEquiv.mul_apply, thetaU_apply] at this
+    simp only [mul_apply_eq_comp, thetaU_apply] at this
     rw [show thetaU⁻¹ (theta0 x) = x by
       rw [thetaU_inv_apply, theta0_theta0_theta0]] at this
     rw [← this, theta0_theta0_theta0]
@@ -394,7 +394,7 @@ theorem le_gammaU : M ≤ gammaU := by
       refine ⟨⟨fun h0 => ht0 (m.injective (h0.trans (map_zero m).symm)), by rw [H.isom m hm, htq]⟩,
         fun ⟨n, hn⟩ => htΩ ⟨⟨m, hm⟩⁻¹ * n, ?_⟩⟩
       change (m⁻¹ * (n : V12 ≃ₗ[ZMod 2] V12)) (vecOf a0) = t
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       have hn' : (n : V12 ≃ₗ[ZMod 2] V12) (vecOf a0) = m t := hn
       rw [hn', inv_apply_apply]
     set W := Submodule.span (ZMod 2) T with hW

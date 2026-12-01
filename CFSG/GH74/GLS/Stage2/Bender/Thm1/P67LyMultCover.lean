@@ -56,7 +56,7 @@ theorem central_pow_index_mem_commutator {J : Type*} [Group J] [Finite J]
   classical
   let H : Subgroup J := P
   have : H.FiniteIndex := inferInstance
-  let ϕ : H →* Abelianization H := Abelianization.of
+  let ϕ : H →* Group.Abelianization H := Group.Abelianization.of
   have key : ∀ (k : ℕ) (g₀ : J), g₀⁻¹ * z ^ k * g₀ ∈ H → g₀⁻¹ * z ^ k * g₀ = z ^ k := by
     intro k g₀ _
     have hc : z ^ k ∈ Subgroup.center J := Subgroup.pow_mem _ hz k
@@ -67,14 +67,14 @@ theorem central_pow_index_mem_commutator {J : Type*} [Group J] [Finite J]
   have h1 := MonoidHom.transfer_eq_pow ϕ z key
   have h2 : MonoidHom.transfer ϕ z = 1 := by
     have hker : commutator J ≤ (MonoidHom.transfer ϕ).ker :=
-      Abelianization.commutator_subset_ker _
+      Group.Abelianization.commutator_le_ker _
     have : commutator J = ⊤ := hJ.commutator_eq_top
     rw [this] at hker
     exact MonoidHom.mem_ker.mp (hker (Subgroup.mem_top z))
   rw [h2] at h1
   have hmem : z ^ H.index ∈ H := MonoidHom.transfer_eq_pow_aux z key
   have h3 : (⟨z ^ H.index, hmem⟩ : H) ∈ commutator H := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     exact h1.symm
   rw [← Subgroup.map_subtype_commutator]
   exact ⟨_, h3, rfl⟩

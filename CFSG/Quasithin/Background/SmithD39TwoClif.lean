@@ -179,8 +179,9 @@ private theorem rk_extendBy [Finite Γ] {A : Subgroup Γ}
     rk ↥(extendBy hAc hA2 hBA ha) = rk ↥B + 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   unfold rk
-  rw [card_extendBy haB, padicValNat.mul (by norm_num) Nat.card_pos.ne', padicValNat_self,
-    add_comm]
+  simp only [Nat.padicValNat_def]
+  rw [card_extendBy haB, Nat.multiplicity_mul (by norm_num) Nat.card_pos.ne',
+    Nat.Prime.multiplicity_self, add_comm]
 
 theorem smul_orbSum (B : Subgroup Γ) (J : Subgroup Q) (a : Γ) :
     a • orbSum B J = ⨆ t : ↥B, (a * (t : Γ)) • J := by
@@ -561,7 +562,8 @@ theorem rk_range_resJ [Finite Γ] {S : Subgroup Γ} {J : Subgroup Q}
     rw [hkeq]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
   unfold rk
-  rw [← h1, padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', hker, add_comm]
+  simp only [Nat.padicValNat_def]
+  rw [← h1, Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', hker, add_comm]
 
 end Restrict
 

@@ -43,17 +43,17 @@ theorem eq_one_or_eq_neg_one_of_proj_commute {V : Type*} [AddCommGroup V] [Modul
     | zero => intro x y; rfl
     | succ n ih =>
       intro x y
-      rw [pow_succ, Module.End.mul_apply, Module.End.mul_apply, ih, hgB]
+      rw [pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih, hgB]
   have ha2 : a ^ 2 = 1 := sq_eq_one_of_smul_isometry B h₀ (by
     have := hpowB s x₀ y₀
-    rwa [hgs, LinearMap.smul_apply, LinearMap.smul_apply, Module.End.one_apply,
-      Module.End.one_apply] at this)
+    rwa [hgs, LinearMap.smul_apply, LinearMap.smul_apply, one_apply_eq_self,
+      one_apply_eq_self] at this)
   have hkg₀ : B (k (g x₀)) (k (g y₀)) = B x₀ y₀ := by rw [hkB, hgB]
   have hd2 : d ^ 2 = 1 := sq_eq_one_of_smul_isometry B (hkg₀.symm ▸ h₀) (by
     have h1 : B ((g * k) x₀) ((g * k) y₀) = B x₀ y₀ := by
-      rw [Module.End.mul_apply, Module.End.mul_apply, hgB, hkB]
-    rw [hgk, LinearMap.smul_apply, LinearMap.smul_apply, Module.End.mul_apply,
-      Module.End.mul_apply] at h1
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hgB, hkB]
+    rw [hgk, LinearMap.smul_apply, LinearMap.smul_apply, mul_apply_eq_comp,
+      mul_apply_eq_comp] at h1
     rw [h1, hkg₀])
   obtain ⟨m, hm⟩ := hs.odd_of_ne_two hs2
   set g₁ := a • g with hg₁
@@ -84,7 +84,7 @@ theorem eq_one_or_eq_neg_one_of_proj_commute {V : Type*} [AddCommGroup V] [Modul
     rw [← this, hg₁1]
   have hg₂B : ∀ x y, B (g₂ x) (g₂ y) = B x y := by
     intro x y
-    rw [hg₂, Module.End.mul_apply, Module.End.mul_apply, hg₁B, hg₁B]
+    rw [hg₂, mul_apply_eq_comp, mul_apply_eq_comp, hg₁B, hg₁B]
   exact eq_one_or_eq_neg_one_of_isometry hs hs2 he hq hsq hdim B hB hg₂s hg₂1 hg₂B hkB hg₂k hk2
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K] [Fintype K]
@@ -124,7 +124,7 @@ theorem glEnd_scalar (c : Kˣ) :
     glEnd (Matrix.GeneralLinearGroup.scalar ι c) = (c : K) • (1 : Module.End K (ι → K)) := by
   refine LinearMap.ext fun v => ?_
   rw [glEnd_apply, Matrix.GeneralLinearGroup.coe_scalar, LinearMap.smul_apply,
-    Module.End.one_apply, Matrix.scalar_apply]
+    one_apply_eq_self, Matrix.scalar_apply]
   funext i
   rw [Matrix.mulVec_diagonal]
   simp
@@ -139,7 +139,7 @@ theorem mem_statedScalars_of_glEnd {A : GL ι K} {t : K} (hA : glEnd A = t • 1
     have h1 := congrArg (fun f : Module.End K (ι → K) => f (Pi.single i₀ 1)) hA
     simp only [zero_smul, LinearMap.zero_apply] at h1
     have h2 : glEnd A⁻¹ (glEnd A (Pi.single i₀ 1)) = Pi.single i₀ 1 := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     rw [h1, map_zero] at h2
     have h3 := congrFun h2 i₀
     simp at h3

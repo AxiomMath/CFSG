@@ -395,7 +395,7 @@ private theorem nbrPSp_alt6_contradiction
       rw [hcardC]; norm_num
     have := hP.isNilpotent
     exact (CFSG.LocalAnalysis.ComponentInitial.not_le_of_isQuasisimple_of_isSolvable
-      hJq IsNilpotent.to_isSolvable) hk
+      hJq Group.IsNilpotent.to_isSolvable) hk
   · have h5c : Nat.card ↥(Subgroup.centralizer ({e k} : Set (alternatingGroup (Fin 6)))) = 5 :=
       CFSG.EvenSporadicStandard.HSStd.Zassenhaus.card_centralizer_of_orderOf_eq_five (e k)
         (by rw [MulEquiv.orderOf_eq]; exact h5)
@@ -407,7 +407,7 @@ private theorem nbrPSp_alt6_contradiction
       rw [hcardC]; norm_num
     have := hP.isNilpotent
     exact (CFSG.LocalAnalysis.ComponentInitial.not_le_of_isQuasisimple_of_isSolvable
-      hJq IsNilpotent.to_isSolvable) hk
+      hJq Group.IsNilpotent.to_isSolvable) hk
 
 private theorem nbrPSp_notA6
     {X : Type} [Group X] [Finite X] (n f : ℕ) (ψ : (ggU .PSp n f).K →* X) (p : ℕ)

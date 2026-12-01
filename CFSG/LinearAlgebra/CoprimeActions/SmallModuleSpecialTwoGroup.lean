@@ -103,7 +103,7 @@ private lemma centralizes_small {F : Type*} {H : Type} {V : Type*} [Field F] [Is
       intro g v
       show ρ d (ρ (g : H) v) = ρ ((α g : U) : H) (ρ d v)
       have e1 : ((α g : U) : H) = d * g * d⁻¹ := rfl
-      rw [e1, ← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+      rw [e1, ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
       congr 2
       group
     have hα1 : α = 1 := AbelianNormalizerSmallDimension.eq_one τ hτ hcard q hq hdim α hα σ hcov

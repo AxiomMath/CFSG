@@ -33,10 +33,10 @@ theorem eq_one_of_triangle_comm {A : Type*} [CommGroup A] {x y : A} {m : ℕ}
 theorem commutator_eq_top_of_triangle {P : Type*} [Group P] {a b : P} {m : ℕ}
     (hm : Nat.Coprime m 6) (hgen : closure ({a, b} : Set P) = ⊤) (ha : a * a = 1)
     (hb : b * b * b = 1) (hab : (a * b) ^ m = 1) : commutator P = ⊤ := by
-  obtain ⟨h1, h2⟩ := eq_one_of_triangle_comm (x := Abelianization.of a)
-    (y := Abelianization.of b) hm (by rw [← map_mul, ha, map_one])
+  obtain ⟨h1, h2⟩ := eq_one_of_triangle_comm (x := Group.Abelianization.of a)
+    (y := Group.Abelianization.of b) hm (by rw [← map_mul, ha, map_one])
     (by rw [← map_mul, ← map_mul, hb, map_one]) (by rw [← map_mul, ← map_pow, hab, map_one])
-  have hker : closure ({a, b} : Set P) ≤ (Abelianization.of : P →* Abelianization P).ker := by
+  have hker : closure ({a, b} : Set P) ≤ (Group.Abelianization.of : P →* Group.Abelianization P).ker := by
     rw [Subgroup.closure_le]
     intro z hz
     rcases hz with h | h
@@ -45,7 +45,7 @@ theorem commutator_eq_top_of_triangle {P : Type*} [Group P] {a b : P} {m : ℕ}
     · rw [Set.mem_singleton_iff] at h
       rw [h]
       exact h2
-  rw [hgen, top_le_iff, Abelianization.ker_of] at hker
+  rw [hgen, top_le_iff, Group.Abelianization.ker_of] at hker
   exact hker
 
 theorem isPerfect_closure_triangle {K : Type*} [Group K] {a b : K} {m : ℕ} (hm : Nat.Coprime m 6)

@@ -153,7 +153,7 @@ theorem plusResAut_mem_orthElementaryGroup [Finite K] [CharP K 2] (hr : 3 ≤ r)
         (((g : (Fin r ⊕ Fin r → K) ≃ₗ[K] (Fin r ⊕ Fin r → K)) *
           (plusResExt K htm h)⁻¹) x) ∈ plusCutSpace r K r := by
       intro x hx
-      rw [LinearEquiv.mul_apply, ← map_inv]
+      rw [mul_apply_eq_comp, ← map_inv]
       set y : Fin r ⊕ Fin r → K := plusResExt K htm h⁻¹ x with hydef
       have hy : y ∈ plusCutSpace r K (2 * r - t) := by
         intro u hu
@@ -169,7 +169,7 @@ theorem plusResAut_mem_orthElementaryGroup [Finite K] [CharP K 2] (hr : 3 ≤ r)
       have hcomp : ((g : (Fin r ⊕ Fin r → K) ≃ₗ[K] (Fin r ⊕ Fin r → K)) y) ∘
           plusResIdx htm = x ∘ plusResIdx htm := by
         rw [plusResAut_comp_plusResIdx hD ht htm hy, ← hh, hydef, plusResExt_apply_comp]
-        rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+        rw [← mul_apply_eq_comp, mul_inv_cancel]
         rfl
       intro u hu
       by_cases hu2 : 2 * r - t ≤ plusPos r u

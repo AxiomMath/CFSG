@@ -289,13 +289,14 @@ theorem prod_coreA [Finite Q] {A B : Subgroup Q} {z : Q} (hz : ∀ q : Q, q * z 
       | exact absurd (h0.trans h1.symm) d01
       | exact absurd (h0.trans h2.symm) d02
       | exact absurd (h1.trans h2.symm) d12
-      | (rw [hWe _ _ h0, hWe _ _ h1, hWe _ _ h2, hone]; try
+      | (rw [hWe _ _ h0, hWe _ _ h1, hWe _ _ h2, hone]
          first
          | exact P.1
          | exact P.2.1
          | exact P.2.2.1
          | exact P.2.2.2.1
          | exact P.2.2.2.2)
+      | rw [hWe _ _ h0, hWe _ _ h1, hWe _ _ h2, hone]
   have hfz := hCen hfc hf2
   by_cases hB : ModZ z (q₁ * (a * b) * q₁⁻¹) (a * b) ∨ ModZ z (q₂ * (a * b) * q₂⁻¹) (a * b) ∨
       ModZ z (q₁ * (a * b) * q₁⁻¹) (q₂ * (a * b) * q₂⁻¹)

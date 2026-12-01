@@ -209,7 +209,7 @@ theorem eq_of_central_perfect {J C : Subgroup G} (hJ : commutator ↥J = ⊤)
           _ = ((l : G)⁻¹ * a l) * (m : G)⁻¹ * a m := by rw [hc]
           _ = (l : G)⁻¹ * a l * ((m : G)⁻¹ * a m) := by group) }
   have hf : ∀ l, f l = 1 := fun l =>
-    Abelianization.commutator_subset_ker f (by rw [hJ]; exact Subgroup.mem_top l)
+    Group.Abelianization.commutator_le_ker f (by rw [hJ]; exact Subgroup.mem_top l)
   intro j hj
   have h1 : (j : G)⁻¹ * a j = 1 := congrArg Subtype.val (hf ⟨j, hj⟩)
   exact (inv_mul_eq_one.mp h1).symm

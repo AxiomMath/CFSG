@@ -14,8 +14,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem prime_dvd_six {r : ℕ} (hr : r.Prime) (h6 : r ∣ 6) : r = 2 ∨ r = 3 := by
   have := Nat.le_of_dvd (by norm_num) h6
   have := hr.two_le
-  interval_cases r <;> simp_all
-  all_goals exact absurd hr (by decide)
+  interval_cases r <;> first | exact absurd hr (by decide) | simp_all
 
 theorem eq_six_or_twelve {n : ℕ} (hπ : ∀ r : ℕ, r.Prime → r ∣ n → r = 2 ∨ r = 3)
     (h6 : 6 ∣ n) (h8 : ¬ 8 ∣ n) (h9 : ¬ 9 ∣ n) : n = 6 ∨ n = 12 := by

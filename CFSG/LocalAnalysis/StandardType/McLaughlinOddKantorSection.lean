@@ -89,7 +89,7 @@ theorem mem_fixSub_closure_of_forall {S : Set (V ≃ₗ[ZMod p] V)} {x : V}
   intro g hg
   refine Subgroup.closure_induction (p := fun g _ => g x = x) (fun s hs => hx s hs) rfl
     (fun a b _ _ ha hb => ?_) (fun a _ ha => ?_) hg
-  · rw [LinearEquiv.mul_apply, hb, ha]
+  · rw [mul_apply_eq_comp, hb, ha]
   · change a.symm x = x
     rw [LinearEquiv.symm_apply_eq, ha]
 

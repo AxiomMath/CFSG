@@ -222,7 +222,7 @@ theorem holds_of_fixedNative [Finite K] (p : ℕ) [Fact p.Prime] [CharP K p]
     linarith
   · intro u hu i j hij
     obtain ⟨c, hc, huc⟩ := F.U_le_gradedKernel hv₀ hu
-    have := huc i j (by rwa [LinearMap.sub_apply, Module.End.one_apply])
+    have := huc i j (by rwa [LinearMap.sub_apply, one_apply_eq_self])
     linarith
 
 end CFSG.LieType.Chevalley

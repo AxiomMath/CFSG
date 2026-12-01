@@ -53,7 +53,7 @@ theorem pow_apply_of_eigen {g : V ≃ₗ[K] V} {t : V} {c : K} (h : g t = c • 
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ, LinearEquiv.mul_apply, h, map_smul, ih, smul_smul, pow_succ, mul_comm]
+    rw [pow_succ, mul_apply_eq_comp, h, map_smul, ih, smul_smul, pow_succ, mul_comm]
 
 theorem prod_ofFn_pow_apply {r : ℕ} {g : Fin r → (V ≃ₗ[K] V)} {t : V} {c : Fin r → K}
     (h : ∀ i, g i t = c i • t) (a : Fin r → ℕ) :
@@ -61,7 +61,7 @@ theorem prod_ofFn_pow_apply {r : ℕ} {g : Fin r → (V ≃ₗ[K] V)} {t : V} {c
   induction r with
   | zero => simp
   | succ r ih =>
-    rw [List.ofFn_succ, List.prod_cons, Fin.prod_univ_succ, LinearEquiv.mul_apply,
+    rw [List.ofFn_succ, List.prod_cons, Fin.prod_univ_succ, mul_apply_eq_comp,
       ih (g := fun i => g i.succ) (c := fun i => c i.succ) (fun i => h i.succ)
         (fun i => a i.succ), map_smul, pow_apply_of_eigen (h 0), smul_smul, mul_comm]
 
@@ -161,7 +161,7 @@ def eig (K : Type*) [Field K] (k : Fin 5) (j : FrameIdx) : K :=
   sgn K (pair k).2 j * sgn K (pair k).1 j
 
 theorem g_apply_v (k : Fin 5) (j : FrameIdx) : F.g k (F.v j) = eig K k j • F.v j := by
-  rw [g, LinearEquiv.mul_apply, R_apply_v, map_smul, R_apply_v, smul_smul, eig]
+  rw [g, mul_apply_eq_comp, R_apply_v, map_smul, R_apply_v, smul_smul, eig]
 
 theorem R_mul_R_mem (h2 : (2 : K) ≠ 0) {i i' : FrameIdx} (hne : i ≠ i')
     (hν : frameNorm K i = frameNorm K i') :

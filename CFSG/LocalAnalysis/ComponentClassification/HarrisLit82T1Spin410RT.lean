@@ -35,7 +35,7 @@ theorem spinAction_ι_mul_ι {a b : V} (h : Q a * Q b = 1) [Invertible (Q a)] [I
         (ι Q b * ι Q a * x) * ↑x⁻¹ := by rw [h1, one_mul]
       _ = ι Q b * ι Q a := by rw [mul_assoc, coe_mul_coe_inv, mul_one]
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   refine (spinAction_apply_eq_iff Q x v _).mpr ?_
   rw [hinv]
   show ι Q a * ι Q b * ι Q v * (ι Q b * ι Q a) = _
@@ -228,8 +228,8 @@ theorem perpTransport_spinTau [Invertible (quadOdd 1 K (tauW₃ ν))]
       TauCeti.QuadraticMap.reflection (quadOdd 3 K) (tauA₂ K) *
         TauCeti.QuadraticMap.reflection (quadOdd 3 K) (perpIncl (tauW₄ K)) :=
     spinAction_ι_mul_ι quadOdd_mul_tauA₂₄
-  rw [spinTau, map_mul, hx, hy, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-    LinearEquiv.mul_apply, reflection_perpIncl_apply]
+  rw [spinTau, map_mul, hx, hy, mul_apply_eq_comp, mul_apply_eq_comp,
+    mul_apply_eq_comp, reflection_perpIncl_apply]
   rw [TauCeti.QuadraticMap.reflection_apply_of_polar_eq_zero _ (tauA₂ K)
       (polar_incl_perpIncl _ _), reflection_perpIncl_apply,
     TauCeti.QuadraticMap.reflection_apply_of_polar_eq_zero _ (tauA₁ ν)
@@ -272,7 +272,7 @@ theorem spinNormC_spinTau_ne_one [Invertible (2 : K)] (ν : K) (hν : ν ≠ 0) 
         TauCeti.QuadraticMap.reflectionOrthogonal (quadOdd 1 K) (tauW₄ K) := by
     apply Subtype.ext
     refine LinearEquiv.ext fun w => ?_
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, TauCeti.QuadraticMap.coe_reflectionOrthogonal,
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, TauCeti.QuadraticMap.coe_reflectionOrthogonal,
       TauCeti.QuadraticMap.coe_reflectionOrthogonal]
     exact perpTransport_spinTau ν hν w
   show CliffordAlgebra.orthogonalSpinorNorm (quadOdd 1 K) (nondegenerate_quadOdd 1 K)
@@ -281,11 +281,10 @@ theorem spinNormC_spinTau_ne_one [Invertible (2 : K)] (ν : K) (hν : ν ≠ 0) 
     CliffordAlgebra.orthogonalSpinorNorm_reflectionOrthogonal]
   have hu₄ : unitOfInvertible (quadOdd 1 K (tauW₄ K)) = 1 :=
     Units.ext (by rw [val_unitOfInvertible, quadOdd_tauW₄, Units.val_one])
-  rw [← map_mul, hu₄, mul_one, TauCeti.squareClassHom_apply]
+  rw [← map_mul, hu₄, mul_one]
   intro h
-  have h' : TauCeti.squareClass (unitOfInvertible (quadOdd 1 K (tauW₃ ν))) = 0 := by
-    simpa using congrArg Multiplicative.toAdd h
-  rw [TauCeti.squareClass_eq_zero_iff] at h'
+  have h' : IsSquare (unitOfInvertible (quadOdd 1 K (tauW₃ ν))) :=
+    (TauCeti.squareClassHom_eq_one_iff _).mp h
   apply hνs
   have h'' := h'.map (Units.coeHom K)
   rw [Units.coeHom_apply, val_unitOfInvertible, quadOdd_tauW₃] at h''

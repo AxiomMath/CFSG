@@ -57,11 +57,11 @@ private lemma tz_single
       ((g2chi s t b : Lˣ) : L) • Finsupp.single b 1 := by
   rcases b with j | a
   · rw [show Finsupp.single (Sum.inl j) 1 = hVec .G2 L j from rfl, g2chi_inl]
-    rw [tz, Units.val_mul, Module.End.mul_apply, torusElt_hVec, torusElt_hVec]
+    rw [tz, Units.val_mul, mul_apply_eq_comp, torusElt_hVec, torusElt_hVec]
     simp
   · rw [show Finsupp.single (Sum.inr a) 1 = rootVec .G2 L a.1 from
         (rootVec_eq_single_of_isRoot a.2).symm, g2chi_inr, cartan_ia_sum, cartan_ir_sum]
-    rw [tz, Units.val_mul, Module.End.mul_apply, torusElt_rootVec_ir_apply,
+    rw [tz, Units.val_mul, mul_apply_eq_comp, torusElt_rootVec_ir_apply,
       map_smul, torusElt_rootVec_ia_apply, smul_smul]
     congr 1
     rw [← Units.val_mul]

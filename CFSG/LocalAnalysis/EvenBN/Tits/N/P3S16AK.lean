@@ -166,7 +166,7 @@ theorem card_subgroupOf_inf_centralizer {P A : Subgroup Γ} (hAP : A ≤ P) {t :
       (A ⊓ centralizer ({t} : Set Γ)).subgroupOf P := by
     ext x
     simp only [Subgroup.mem_inf, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff,
-      Subtype.ext_iff, Subgroup.coe_mul]
+      Commute, SemiconjBy, Subtype.ext_iff, Subgroup.coe_mul]
   rw [heq]
   exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv
 

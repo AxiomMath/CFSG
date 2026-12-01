@@ -82,19 +82,19 @@ theorem commSpace_eq_bot_iff {g : V ≃ₗ[K] V} : commSpace g = ⊥ ↔ g = 1 :
     ext v
     have hv : g v - v ∈ commSpace g := sub_mem_commSpace g v
     rw [h, Submodule.mem_bot, sub_eq_zero] at hv
-    rw [hv, LinearEquiv.coe_one, id]
+    rw [hv, FunLike.coe_one_eq_id, id]
   · rintro rfl
     rw [eq_bot_iff]
     intro y hy
     obtain ⟨x, rfl⟩ := mem_commSpace.mp hy
-    rw [Submodule.mem_bot, LinearEquiv.coe_one, id, sub_self]
+    rw [Submodule.mem_bot, FunLike.coe_one_eq_id, id, sub_self]
 
 theorem commSpace_inv_eq (g : V ≃ₗ[K] V) : commSpace g⁻¹ = commSpace g := by
   have key : ∀ h : V ≃ₗ[K] V, commSpace h⁻¹ ≤ commSpace h := by
     intro h y hy
     obtain ⟨v, rfl⟩ := mem_commSpace.mp hy
     have hv : h (h⁻¹ v) = v := by
-      rw [← LinearEquiv.mul_apply, mul_inv_cancel, LinearEquiv.coe_one, id]
+      rw [← mul_apply_eq_comp, mul_inv_cancel, FunLike.coe_one_eq_id, id]
     have e : h⁻¹ v - v = -(h (h⁻¹ v) - h⁻¹ v) := by
       rw [hv]
       abel
@@ -109,7 +109,7 @@ theorem commSpace_mul_le_sup (g h : V ≃ₗ[K] V) :
   intro x hx
   obtain ⟨v, rfl⟩ := mem_commSpace.mp hx
   have e : (g * h) v - v = (g (h v) - h v) + (h v - v) := by
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     abel
   rw [e]
   exact Submodule.add_mem_sup (sub_mem_commSpace g _) (sub_mem_commSpace h v)

@@ -144,7 +144,7 @@ theorem lSixNOneStandardInput_of (hA8 : LSixNOneCentralizerInput)
       exact htW h1
   have hLs : seitzLeviBar e c W₁ ≤ centralizer ({s} : Set (seitzBar W₁)) := by
     rintro _ ⟨l, hl, rfl⟩
-    rw [mem_centralizer_singleton_iff, hs_def, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, hs_def, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     exact (mem_centralizer_iff.1 htC) _ (modelToG_le e _ (mem_subgroupOf.1 hl))

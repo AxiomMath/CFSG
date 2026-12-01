@@ -132,6 +132,7 @@ theorem closure_conjugatesOf_eq_and_isBenderGroup [Finite G] (hz : orderOf z = 2
       · rw [Subgroup.mem_centralizer_singleton_iff]
         exact (hcomm' d hd).symm
       · rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff]
+        exact Commute.refl u
     intro l
     have hl : l ∈ Subgroup.centralizer {u} := hle (by rw [hDu]; exact Subgroup.mem_top l)
     exact Subgroup.mem_centralizer_singleton_iff.1 hl

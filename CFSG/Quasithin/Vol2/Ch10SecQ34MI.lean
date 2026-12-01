@@ -31,7 +31,7 @@ theorem exists_frob_ne (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a)) :
   push Not at h
   have := Fintype.ofFinite K
   have hq : 1 < 2 ^ a := Nat.one_lt_two_pow (by omega)
-  have hne := FiniteField.X_pow_card_sub_X_ne_zero K hq
+  have hne : (X ^ 2 ^ a - X : K[X]) ≠ 0 := X_pow_sub_X_ne_zero hq
   have hsub : (Finset.univ : Finset K).val ⊆ (X ^ 2 ^ a - X : K[X]).roots := by
     intro t _
     rw [Polynomial.mem_roots hne, Polynomial.IsRoot, Polynomial.eval_sub, Polynomial.eval_pow,
@@ -39,7 +39,7 @@ theorem exists_frob_ne (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a)) :
     calc t ^ 2 ^ a - t = t + t ^ 2 ^ a := by rw [sub_eq_add_neg, CharTwo.neg_eq, add_comm]
       _ = 0 := h t
   have hcard := Polynomial.card_le_degree_of_subset_roots hsub
-  rw [FiniteField.X_pow_card_sub_X_natDegree_eq K hq, Finset.card_univ,
+  rw [natDegree_X_pow_sub_X hq, Finset.card_univ,
     ← Nat.card_eq_fintype_card, hK] at hcard
   have : 2 ^ a < 2 ^ (2 * a) := Nat.pow_lt_pow_right (by norm_num) (by omega)
   omega

@@ -140,7 +140,7 @@ private theorem conj_mem_centralizer {K : Subgroup X} [K.Normal] {c : X}
   rw [Subgroup.mem_centralizer_iff] at hc ⊢
   intro k hk
   have hk' : g⁻¹ * k * g ∈ K := by
-    simpa using Subgroup.Normal.conj_mem ‹K.Normal› k hk g⁻¹
+    simpa using ‹K.Normal›.conj_mem k hk g⁻¹
   have h := hc _ hk'
   calc k * (g * c * g⁻¹) = g * ((g⁻¹ * k * g) * c) * g⁻¹ := by group
     _ = g * (c * (g⁻¹ * k * g)) * g⁻¹ := by rw [h]
@@ -244,7 +244,7 @@ theorem conj_aux_mem {K : Subgroup X} [K.Normal] {f₁ f₂ κ c : X} (hf : f₁
       _ = κ⁻¹ * (κ * c * f₂) * c⁻¹ * f₂⁻¹ := by rw [hcomm]
       _ = c * (f₂ * c * f₂⁻¹)⁻¹ := by group
   refine ⟨key, Subgroup.mem_inf.2 ⟨?_, ?_⟩⟩
-  · exact mul_mem (inv_mem hκ) (Subgroup.Normal.conj_mem ‹K.Normal› κ hκ f₂)
+  · exact mul_mem (inv_mem hκ) (‹K.Normal›.conj_mem κ hκ f₂)
   · rw [key]
     exact mul_mem hc (inv_mem (conj_mem_centralizer hc f₂))
 

@@ -58,7 +58,7 @@ theorem ggWNormConcl_of_scalar_isometry
   · have heq : ggLin (p := p) ι s =
         LinearEquiv.neg (ZMod p) * ggLin (p := p) ι w := by
       ext v
-      rw [hs, hc, LinearEquiv.mul_apply]
+      rw [hs, hc, mul_apply_eq_comp]
       exact _root_.neg_one_smul (R := ZMod p) (ggLin (p := p) ι w v)
     rw [heq]
     exact Subgroup.mul_mem _

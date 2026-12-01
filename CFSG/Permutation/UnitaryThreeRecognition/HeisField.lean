@@ -23,7 +23,7 @@ omit [Finite G] in
 theorem rhoV_comm (s t : T) : S.rhoV s * S.rhoV t = S.rhoV t * S.rhoV s := by
   ext v
   change S.rho s (S.rho t v) = S.rho t (S.rho s v)
-  rw [← Module.End.mul_apply, S.rho_comm, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, S.rho_comm, mul_apply_eq_comp]
 
 @[expose] noncomputable def tauA (t : T) : S.A :=
   SchurField.mk _ _ (S.rhoV t) (by rintro _ ⟨s, rfl⟩; exact S.rhoV_comm s t)
@@ -35,14 +35,14 @@ theorem tauA_mul (s t : T) : S.tauA (s * t) = S.tauA s * S.tauA t := by
   rw [map_mul, toEnd_tauA, toEnd_tauA, toEnd_tauA]
   ext v
   change S.rho (s * t) v = S.rho s (S.rho t v)
-  rw [S.rho_mul, Module.End.mul_apply]
+  rw [S.rho_mul, mul_apply_eq_comp]
 
 theorem tauA_one : S.tauA 1 = 1 := by
   apply SchurField.toEnd_injective
   rw [map_one, toEnd_tauA]
   ext v
   change S.rho 1 v = v
-  rw [S.rho_one, Module.End.one_apply]
+  rw [S.rho_one, one_apply_eq_self]
 
 @[expose] noncomputable def tau : T →* S.Aˣ :=
   MonoidHom.toHomUnits
@@ -94,7 +94,7 @@ theorem charP_A : CharP S.A p := by
     apply SchurField.toEnd_injective
     rw [map_natCast, map_zero]
     ext v
-    rw [Module.End.natCast_apply, LinearMap.zero_apply, ← Nat.cast_smul_eq_nsmul (ZMod p),
+    rw [natCast_apply_eq_smul, LinearMap.zero_apply, ← Nat.cast_smul_eq_nsmul (ZMod p),
       ZMod.natCast_self, zero_smul]
   exact (CharP.charP_iff_prime_eq_zero (Fact.out : p.Prime)).mpr h
 

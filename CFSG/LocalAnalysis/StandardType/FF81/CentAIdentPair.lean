@@ -193,7 +193,7 @@ private theorem caPair_f_mulVec_ne_zero {m : ℕ} (γ : GL (BlkIdx 1 m) (ZMod 2)
       _ = B := hBinv2
   have hS : ∀ x : V, (B⁻¹ * J * B) x = x + h x • v := by
     intro x
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hJ_action]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hJ_action]
     change B.symm (B x + f (B x) • eA) = x + f (B x) • v
     rw [map_add, map_smul, B.symm_apply_apply]
     rfl
@@ -203,7 +203,7 @@ private theorem caPair_f_mulVec_ne_zero {m : ℕ} (γ : GL (BlkIdx 1 m) (ZMod 2)
       rw [hJ_action, map_add, map_smul]
       simp [t, smul_eq_mul]
     calc B x = ((B⁻¹ * J * B) * J) x := by rw [hSJ]
-      _ = (B⁻¹ * J * B) (J x) := by rw [LinearEquiv.mul_apply]
+      _ = (B⁻¹ * J * B) (J x) := by rw [mul_apply_eq_comp]
       _ = J x + h (J x) • v := hS (J x)
       _ = x + f x • eA + (h x + f x * t) • v := by rw [hhJ, hJ_action]
   have ht_ne : t ≠ 0 := by
@@ -234,7 +234,7 @@ private theorem caPair_f_mulVec_ne_zero {m : ℕ} (γ : GL (BlkIdx 1 m) (ZMod 2)
     have hB2 : B * B = B := by
       apply LinearEquiv.ext
       intro x
-      rw [LinearEquiv.mul_apply, hBB x]
+      rw [mul_apply_eq_comp, hBB x]
     have hB1 : B = 1 := by
       calc B = B⁻¹ * (B * B) := by group
         _ = B⁻¹ * B := by rw [hB2]
@@ -312,7 +312,7 @@ theorem exists_cent_conj_betaStd {m : ℕ} (β : GL (BlkIdx 1 m) (ZMod 2)) (hβ 
       _ = B := hBinv2
   have hS : ∀ x : V, (B⁻¹ * J * B) x = x + h x • v := by
     intro x
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hJ_action]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hJ_action]
     change B.symm (B x + f (B x) • eA) = x + f (B x) • v
     rw [map_add, map_smul, B.symm_apply_apply]
     rfl
@@ -443,7 +443,7 @@ theorem exists_cent_conj_betaStd {m : ℕ} (β : GL (BlkIdx 1 m) (ZMod 2)) (hβ 
   have hgS : ∀ x : V, (gL * (B⁻¹ * J * B) * gL⁻¹) x =
       x + x (Sum.inl (0 : Fin 1)) • eC := by
     intro x
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hS (gL⁻¹ x), map_add, map_smul,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hS (gL⁻¹ x), map_add, map_smul,
       LinearEquiv.coe_inv, gL.apply_symm_apply, hgAinv, hg_v]
   have hconj : gL * B * gL⁻¹ = Ψ (betaStd m) := by
     apply LinearEquiv.ext
@@ -455,7 +455,7 @@ theorem exists_cent_conj_betaStd {m : ℕ} (β : GL (BlkIdx 1 m) (ZMod 2)) (hβ 
     calc (gL * B * gL⁻¹) x = (gL * ((B⁻¹ * J * B) * J) * gL⁻¹) x := by rw [hSJ]
       _ = ((gL * (B⁻¹ * J * B) * gL⁻¹) * (gL * J * gL⁻¹)) x := by group
       _ = ((gL * (B⁻¹ * J * B) * gL⁻¹) * J) x := by rw [hgJ]
-      _ = (gL * (B⁻¹ * J * B) * gL⁻¹) (J x) := by rw [LinearEquiv.mul_apply]
+      _ = (gL * (B⁻¹ * J * B) * gL⁻¹) (J x) := by rw [mul_apply_eq_comp]
       _ = J x + (J x) (Sum.inl (0 : Fin 1)) • eC := hgS (J x)
       _ = x + f x • eA + (x (Sum.inl (0 : Fin 1)) + f x) • eC := by
         rw [hJxA, hJ_action]

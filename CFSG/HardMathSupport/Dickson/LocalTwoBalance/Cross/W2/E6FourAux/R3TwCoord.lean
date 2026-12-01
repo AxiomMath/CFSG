@@ -25,7 +25,7 @@ theorem e6Four_coe_map_transvection_one {k L : Type} [Field k] [Field L] (φ : k
   rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.transvection_coe]
   ext a b
   by_cases hab : a = b <;> by_cases hi : a = i <;> by_cases hj : b = j <;>
-    simp [RingHom.mapMatrix_apply, Matrix.single_apply, hab, hi, hj, Matrix.one_apply]
+    simp [Matrix.single_apply, hab, hi, hj, Matrix.one_apply]
 
 theorem e6_tw_four_coordinates {ℓ f : ℕ} [Fact ℓ.Prime] (K : Type) [Field K] [Finite K]
     [CharP K ℓ] (hf : 1 ≤ f) (hK : Nat.card K = (ℓ ^ f) ^ 2) (σ : K ≃+* K)

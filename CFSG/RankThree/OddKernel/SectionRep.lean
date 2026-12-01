@@ -120,16 +120,16 @@ theorem finrank_eq_of_trivial_factor [FiniteDimensional K W] {α : Y →* (W ≃
     omega
 
 theorem apply_inv_apply (α : Y →* (W ≃ₗ[K] W)) (g : Y) (x : W) : α g (α g⁻¹ x) = x := by
-  rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
   rfl
 
 theorem inv_apply_apply (α : Y →* (W ≃ₗ[K] W)) (g : Y) (x : W) : α g⁻¹ (α g x) = x := by
-  rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
   rfl
 
 theorem conj_apply (α : Y →* (W ≃ₗ[K] W)) (g t : Y) (x : W) :
     α (g * t * g⁻¹) x = α g (α t (α g⁻¹ x)) := by
-  rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
 
 theorem finrank_inf_fixSpace_conj [FiniteDimensional K W] (α : Y →* (W ≃ₗ[K] W))
     {X : Submodule K W} (hX : ∀ y, ∀ w ∈ X, α y w ∈ X) (g t : Y) :

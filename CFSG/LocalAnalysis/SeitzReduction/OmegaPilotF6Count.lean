@@ -181,7 +181,7 @@ theorem eq_of_rootRadical_triple (hi : IsHypCoord Q a a') (hj : IsHypCoord Q b b
   have hm : g⁻¹ * g' ∈ rootRadical Q hi.hypPair hj.hypPair := mul_mem (inv_mem hg) hg'
   have hm' := mem_rootRadical.mp hm
   have hfix : ∀ v, g v = g' v → (g⁻¹ * g') v = v := fun v hv => by
-    rw [LinearEquiv.mul_apply, ← hv, LinearEquiv.inv_apply_apply']
+    rw [mul_apply_eq_comp, ← hv, LinearEquiv.inv_apply_apply']
   have hmem : g⁻¹ * g' ∈ rootRadical Q hi.hypPair hj.hypPair ⊓ rootLevi Q hi.hypPair hj.hypPair :=
     ⟨hm, mem_rootLevi_of_fix hm'.1 hm'.2.1 (hfix _ hf₁) hm'.2.2.1 (hfix _ hf₂)⟩
   rw [rootRadical_inf_rootLevi h₁₂, mem_bot] at hmem
@@ -254,7 +254,7 @@ theorem eichlerTriple_apply_f₁ {w₁ w₂ : Fin d → K} (hw₁ : w₁ ∈ sub
   have h4 : polar Q (Pi.single a' 1) (w₁ + c • Pi.single b 1) = 0 := by
     rw [hi.polar_right, Pi.add_apply, Pi.smul_apply, hw₁.1.1,
       Pi.single_eq_of_ne hd.left_ne_left.symm, smul_zero, add_zero]
-  rw [eichlerTriple, LinearEquiv.mul_apply, eichler_apply_of_polar_eq_zero h1 h2,
+  rw [eichlerTriple, mul_apply_eq_comp, eichler_apply_of_polar_eq_zero h1 h2,
     eichler_apply hi.map_left (polar_eichlerTriple_left hi hd hw₁ c), h3, h4]
   module
 
@@ -275,7 +275,7 @@ theorem eichlerTriple_triple {w₁ w₂ : Fin d → K} (hw₁ : w₁ ∈ subW K 
     have hx : polar Q (eichler Q (Pi.single b 1) w₂ (Pi.single b' 1)) (Pi.single a 1) = 0 := by
       rw [← hE₂e₁, polar_map_of_mem (eichler_mem_orthogonalGroup Q _ _), hj.polar_right,
         Pi.single_eq_of_ne hd.left_ne_left]
-    rw [eichlerTriple, LinearEquiv.mul_apply,
+    rw [eichlerTriple, mul_apply_eq_comp,
       piW_eichler_left hi hj hd (polar_eichlerTriple_left hi hd hw₁ c) hx,
       piW_eichler_right hj hd hi hw₂, hz (Or.inr (Or.inr (Or.inr rfl))), zero_add,
       hj.polar_comm_left, Pi.single_eq_same, one_smul]

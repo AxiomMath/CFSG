@@ -26,7 +26,7 @@ theorem bcEnd_one : bcEnd L (1 : LinearMap.GeneralLinearGroup k V) = 1 := by
 
 theorem bcEnd_inv_apply (g : LinearMap.GeneralLinearGroup k V) (x : L ⊗[k] V) :
     bcEnd L g⁻¹ (bcEnd L g x) = x := by
-  rw [← Module.End.mul_apply, ← bcEnd_mul, inv_mul_cancel, bcEnd_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← bcEnd_mul, inv_mul_cancel, bcEnd_one, one_apply_eq_self]
 
 theorem bcEnd_injective : Function.Injective (bcEnd (k := k) (V := V) L) := by
   intro g h hgh
@@ -73,7 +73,7 @@ theorem map_mem_weightSpace_twistGL
       g * ((g : LinearMap.GeneralLinearGroup k V)⁻¹ * a * g) := by group
   change bcEnd L ((a : A) : LinearMap.GeneralLinearGroup k V) (bcEnd L g v) =
     χ ⟨⟨_, conj_mem_of_mem_normalizerGL g a.1⟩, Subgroup.mem_top _⟩ • bcEnd L g v
-  rw [← Module.End.mul_apply, ← bcEnd_mul, e, bcEnd_mul, Module.End.mul_apply, ← map_smul]
+  rw [← mul_apply_eq_comp, ← bcEnd_mul, e, bcEnd_mul, mul_apply_eq_comp, ← map_smul]
   congr 1
   exact hv ⟨⟨_, conj_mem_of_mem_normalizerGL g a.1⟩, Subgroup.mem_top _⟩
 

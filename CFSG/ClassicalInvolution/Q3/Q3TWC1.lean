@@ -11,7 +11,6 @@ public import CFSG.ClassicalInvolution.Q3.Q3TY5
 
 public section
 
-set_option linter.unusedSectionVars false
 
 namespace CFSG.ClassicalInvolution.Q3.Q3TWC
 
@@ -44,7 +43,7 @@ theorem sl2Upper_cube {F : Type} [Field F] [CharP F 3] (c : F) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [pow_succ, CFSG.LieType.Steinberg.sl2Upper, Matrix.mul_apply, Fin.sum_univ_two]
-  all_goals linear_combination (c) * h3
+  linear_combination (c) * h3
 
 theorem sl2Lower_cube {F : Type} [Field F] [CharP F 3] (c : F) :
     (CFSG.LieType.Steinberg.sl2Lower c) ^ 3 = 1 := by
@@ -54,7 +53,7 @@ theorem sl2Lower_cube {F : Type} [Field F] [CharP F 3] (c : F) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [pow_succ, CFSG.LieType.Steinberg.sl2Lower, Matrix.mul_apply, Fin.sum_univ_two]
-  all_goals linear_combination (c) * h3
+  linear_combination (c) * h3
 
 theorem sl2_mem_closure_cube {F : Type} [Field F] [CharP F 3] (A : SL(2, F)) :
     A ∈ Subgroup.closure {g : SL(2, F) | g ^ 3 = 1} := by

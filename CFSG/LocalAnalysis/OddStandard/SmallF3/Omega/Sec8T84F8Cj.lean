@@ -43,10 +43,10 @@ private theorem sec8cj_mem_centralizer_mulEquiv {G : Type} [Group G] {t : G} (φ
   constructor
   · intro h
     have h' := congrArg (fun x => φe.symm x) h
-    simpa only [map_mul, hfts, MulEquiv.symm_apply_apply] using h'
+    simpa only [map_mul, hfts, MulEquiv.symm_apply_apply, commute_iff_eq] using h'
   · intro h
     have h' := congrArg (fun x => φe x) h
-    simpa only [map_mul, hft] using h'
+    simpa only [map_mul, hft, commute_iff_eq] using h'
 
 private theorem sec8cj_normal_subgroupOf_map {G : Type} [Group G] {N K : Subgroup G}
     (hKN : K ≤ N) (h : (K.subgroupOf N).Normal) (φe : G ≃* G) :

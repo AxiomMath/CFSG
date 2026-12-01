@@ -51,6 +51,11 @@ theorem IsMLIntr.exists_involution_mem {t : X} {M : Subgroup X} (h : IsMLIntr X 
     by_contra hnot
     rw [not_nontrivial_iff_subsingleton] at hnot
     obtain ⟨a, b, hab⟩ := hq.2.2.2
+    have hss : Subsingleton (↥M ⧸ pPrimeCore 2 ↥M) :=
+      Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (pPrimeCore 2 ↥M))
+    have hss' : Subsingleton ((↥M ⧸ pPrimeCore 2 ↥M) ⧸ center (↥M ⧸ pPrimeCore 2 ↥M)) :=
+      Quotient.instSubsingletonQuotient
+        (QuotientGroup.leftRel (center (↥M ⧸ pPrimeCore 2 ↥M)))
     exact hab (Subsingleton.elim (a * b) (b * a))
   have hdvd : 2 ∣ Nat.card ↥M := by
     by_contra hnd

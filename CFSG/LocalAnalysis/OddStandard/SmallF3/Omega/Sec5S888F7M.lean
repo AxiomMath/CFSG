@@ -152,7 +152,7 @@ private lemma f7_toProj_mem_twoRes (hQ : Q.Nondegenerate) (fr : NFrame Q (Fin 6)
   refine ⟨(mem_omegaProj_iff hQ).mpr ⟨h', hΩ, rfl⟩, ?_⟩
   rw [Subgroup.mem_centralizer_singleton_iff] at hc
   show toProj Q h' ∈ centralizer ({toProj Q (fr.signChange J)} : Set (ProjOrth Q))
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hc]
+  exact Subgroup.mem_centralizer_singleton_iff.mpr (hc.map (toProj Q))
 
 omit [FiniteDimensional (ZMod 3) V] in
 private lemma f7_toProj_inj (fr : NFrame Q (Fin 6) c) {J₄ : Finset (Fin 6)} (hc4 : J₄.card = 4)

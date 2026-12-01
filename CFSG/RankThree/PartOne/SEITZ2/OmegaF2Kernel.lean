@@ -31,7 +31,7 @@ theorem kerDiag_mul_u2_mul_inv (s a : K) (hs : s ≠ 0) :
   fin_cases i <;> fin_cases j
   all_goals simp only [Matrix.SpecialLinearGroup.coe_mul, u2_coe, kerDiag_coe, kerDiag_inv_coe]
   all_goals simp [Matrix.mul_apply, Fin.sum_univ_two, hs]
-  all_goals ring
+  ring
 
 theorem kerDiag_comm (s s' : K) (hs : s ≠ 0) (hs' : s' ≠ 0) :
     kerDiag s hs * kerDiag s' hs' = kerDiag s' hs' * kerDiag s hs := by

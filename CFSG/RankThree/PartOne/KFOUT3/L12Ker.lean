@@ -198,7 +198,8 @@ theorem centralizer_proj_eq (hU : UnitaryFieldData 2 f K) (h5 : 5 ∣ 2 ^ f + 1)
       _ = b * g := by rw [hg]
   · rintro ⟨g, hg, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hg
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hg]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact hg.map (projU K f)
 
 theorem perfectResidual_centralizer_proj (hU : UnitaryFieldData 2 f K) (h5 : 5 ∣ 2 ^ f + 1)
     {t : Kˣ} (ht : t ^ 5 = 1) (h1 : t ≠ 1) :

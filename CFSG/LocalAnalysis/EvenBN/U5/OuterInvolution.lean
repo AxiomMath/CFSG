@@ -366,7 +366,7 @@ theorem exists_descent {A : Matrix (HypIndex 2 1) (HypIndex 2 1) K}
     rw [← gramForm_single h ((H.map h.bar)ᵀ * hypGram 2 1 K * H) i j, ← gramForm_mulVec, hHcol,
       hHcol]
     change hypForm h 2 1 _ _ = _
-    rw [← hBapply, hb'B, one_apply]
+    rw [← hBapply, hb'B, Matrix.one_apply]
     split_ifs <;> rfl
   have hAH : A * H.map h.bar = H := by
     ext a i

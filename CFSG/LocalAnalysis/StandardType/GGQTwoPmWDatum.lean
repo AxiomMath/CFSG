@@ -69,7 +69,7 @@ theorem GGQ2WDatum.ker_pi_root_le {p : ℕ} [Fact p.Prime] (D : GGQ2WDatum p) (u
     rw [D.simpleRefl_apply, hv0 k, zero_smul, sub_zero]
   · rfl
   · intro g h _ _ hg hh
-    rw [LinearEquiv.mul_apply, hh, hg]
+    rw [mul_apply_eq_comp, hh, hg]
   · intro g _ hg
     have h1 : g.symm (g v) = v := g.symm_apply_apply v
     rw [hg] at h1
@@ -214,7 +214,7 @@ theorem GGQ2WDatum.pmW_of_inner (D : GGQ2WDatum 3) (u : D.V)
   obtain ⟨c, hc⟩ := D.exists_scalar_of_commute rfl u hfix (D.reflTransGen hcard)
       (S : D.V →ₗ[ZMod 3] D.V) (fun g hg v => by
         have h := congrArg (fun (e : D.V ≃ₗ[ZMod 3] D.V) => e v) (hcommS g hg)
-        simp only [LinearEquiv.mul_apply] at h
+        simp only [mul_apply_eq_comp] at h
         have h' : (S : D.V →ₗ[ZMod 3] D.V) (g v) = g ((S : D.V →ₗ[ZMod 3] D.V) v) := h
         rw [h', sub_self]
         exact Submodule.zero_mem _)
@@ -240,8 +240,8 @@ theorem GGQ2WDatum.pmW_of_inner (D : GGQ2WDatum 3) (u : D.V)
     have hSw : S (w⁻¹ v) = w⁻¹ (S v) := by
       have h := congrArg (fun (e : D.V ≃ₗ[ZMod 3] D.V) => e v)
         (hcommS w⁻¹ (Subgroup.inv_mem _ hwW))
-      simpa only [LinearEquiv.mul_apply] using h
-    rw [hT_eq, LinearEquiv.mul_apply, hSw]
+      simpa only [mul_apply_eq_comp] using h
+    rw [hT_eq, mul_apply_eq_comp, hSw]
     exact LinearEquiv.apply_symm_apply w (S v)
   refine ⟨w⁻¹, Subgroup.inv_mem _ hwW, c, hc01, ?_⟩
   intro v

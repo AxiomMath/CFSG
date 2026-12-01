@@ -89,7 +89,7 @@ theorem exists_quotient_quadSpace (B : LinearMap.BilinForm K D) (Qf : D → K)
   let ρ' : A →* ((D ⧸ N) ≃ₗ[K] (D ⧸ N)) := MonoidHom.mk' F fun a b => by
     refine LinearEquiv.ext fun x => ?_
     obtain ⟨e, rfl⟩ := N.mkQ_surjective x
-    rw [LinearEquiv.mul_apply, hF, hF, hF, map_mul, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, hF, hF, hF, map_mul, mul_apply_eq_comp]
   have hρ' : ∀ a e, ρ' a (N.mkQ e) = N.mkQ (ρ a e) := hF
   refine ⟨D ⧸ N, inferInstance, inferInstance, inferInstance, N.mkQ, B', Qf', ρ',
     N.mkQ_surjective, fun e => ?_, Submodule.finrank_quotient_add_finrank N, hB', hQf', hρ',

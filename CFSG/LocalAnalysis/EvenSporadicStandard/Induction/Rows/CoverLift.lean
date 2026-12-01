@@ -149,14 +149,14 @@ theorem mem_centralizer_singleton_iff_mk {u : X} (hu : u * u = 1) {x : X} :
   rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
   constructor
   · intro h
-    rw [← map_mul, ← map_mul, h]
+    exact h.map (q X)
   · intro h
-    have hc : q X (x * u) = q X (u * x) := by rw [map_mul, map_mul, h]
+    have hc : q X (x * u) = q X (u * x) := by rw [map_mul, map_mul, h.eq]
     have h1 : (x * u * x⁻¹) * (x * u * x⁻¹) = 1 := by
       calc x * u * x⁻¹ * (x * u * x⁻¹) = x * (u * u) * x⁻¹ := by group
         _ = 1 := by rw [hu]; group
     have h2 : q X (x * u * x⁻¹) = q X u := by
-      rw [map_mul, map_mul, map_inv, h]
+      rw [map_mul, map_mul, map_inv, h.eq]
       group
     have := Closing.eq_of_mk_eq_of_sq hodd h1 hu h2
     calc x * u = (x * u * x⁻¹) * x := by group

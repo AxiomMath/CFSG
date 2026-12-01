@@ -50,7 +50,7 @@ theorem WreathSylow.card_inf_centralizer_le (hH : WreathSylow H) {M : Type*} [Gr
     obtain ⟨hxE, hxy⟩ := Subgroup.mem_inf.mp hx
     refine Subgroup.mem_inf.mpr ⟨⟨x, hxE, rfl⟩, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hxy ⊢
-    rw [← map_mul, ← map_mul, hxy]
+    exact hxy.map f
   calc Nat.card (E ⊓ Subgroup.centralizer {y} : Subgroup M)
       = Nat.card ((E ⊓ Subgroup.centralizer {y} : Subgroup M).map f) :=
         (Subgroup.card_map_of_injective hfinj).symm

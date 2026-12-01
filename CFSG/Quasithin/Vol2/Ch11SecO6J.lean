@@ -16,7 +16,7 @@ theorem inv_of_actsScalar (hr2 : r ≠ 2)
     ∀ d ∈ CFSG.pCore r X, s * d * s⁻¹ = d⁻¹ := by
   set A := CFSG.pCore r X with hA
   have hsA : ∀ d ∈ A, s * d * s⁻¹ ∈ A := fun d hd =>
-    Subgroup.Normal.conj_mem CFSG.pCore_normal d hd s
+    CFSG.pCore_normal.conj_mem d hd s
   have hss : ∀ d : X, s * (s * d * s⁻¹) * s⁻¹ = d := by
     intro d
     have h1 : s * s = 1 := by rw [← sq, hs2]

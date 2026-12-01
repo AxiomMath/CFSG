@@ -116,10 +116,10 @@ theorem split₃ (T : SplitDatum Q U₁ U₂ W u₁ u₂) : SplitInv Q (U₁ ⊔
   top := T.top
   negS := fun x hx => by
     obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := Submodule.mem_sup.mp hx
-    rw [LinearEquiv.mul_apply, map_add, T.fix₂ x₁ (Submodule.mem_sup_left hx₁), T.neg₂ x₂ hx₂,
+    rw [mul_apply_eq_comp, map_add, T.fix₂ x₁ (Submodule.mem_sup_left hx₁), T.neg₂ x₂ hx₂,
       map_add, map_neg, T.neg₁ x₁ hx₁, T.fix₁ x₂ (Submodule.mem_sup_left hx₂), neg_add]
   fixT := fun x hx => by
-    rw [LinearEquiv.mul_apply, T.fix₂ x (Submodule.mem_sup_right hx),
+    rw [mul_apply_eq_comp, T.fix₂ x (Submodule.mem_sup_right hx),
       T.fix₁ x (Submodule.mem_sup_right hx)]
 
 theorem comm (T : SplitDatum Q U₁ U₂ W u₁ u₂) (x : V) : u₁ (u₂ x) = u₂ (u₁ x) := by

@@ -152,12 +152,12 @@ theorem z_mem_commutator [Finite G] [IsSimpleGroup G] (hnonab : ∃ a b : G, a *
     (⟨z, mem_centralizer_singleton_iff.2 h.t_comm_z.symm⟩ : centralizer ({t} : Set G)) ∈
       commutator (centralizer ({t} : Set G)) := by
   have := h.hom_central_eq_one hnonab
-    (Abelianization.of : centralizer ({t} : Set G) →* Abelianization (centralizer ({t} : Set G)))
+    (Group.Abelianization.of : centralizer ({t} : Set G) →* Group.Abelianization (centralizer ({t} : Set G)))
   have hmem : (⟨z, mem_centralizer_singleton_iff.2 h.t_comm_z.symm⟩ :
-      centralizer ({t} : Set G)) ∈ (Abelianization.of :
-        centralizer ({t} : Set G) →* Abelianization (centralizer ({t} : Set G))).ker :=
+      centralizer ({t} : Set G)) ∈ (Group.Abelianization.of :
+        centralizer ({t} : Set G) →* Group.Abelianization (centralizer ({t} : Set G))).ker :=
     MonoidHom.mem_ker.2 this
-  rwa [Abelianization.ker_of] at hmem
+  rwa [Group.Abelianization.ker_of] at hmem
 
 end OuterConfig
 

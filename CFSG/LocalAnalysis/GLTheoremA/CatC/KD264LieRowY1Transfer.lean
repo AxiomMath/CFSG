@@ -105,8 +105,12 @@ theorem isGood_three_of_quasisimple [Finite S] {F : Subgroup (MulAut S)} {H C : 
   rw [hbot, le_bot_iff] at hle
   subst hle
   have h1 : Nat.card (↥(⊥ : Subgroup S) ⧸ Subgroup.center ↥(⊥ : Subgroup S)) = 1 := by
+    have hsub_bot : Subsingleton ↥(⊥ : Subgroup S) :=
+      ⟨fun a b => Subtype.ext (by rw [Subgroup.mem_bot.mp a.2, Subgroup.mem_bot.mp b.2])⟩
+    have hsub : Subsingleton (↥(⊥ : Subgroup S) ⧸ Subgroup.center ↥(⊥ : Subgroup S)) :=
+      @Quotient.instSubsingletonQuotient _ (QuotientGroup.leftRel (Subgroup.center ↥(⊥ : Subgroup S))) hsub_bot
     rw [Nat.card_eq_one_iff_unique]
-    exact ⟨⟨fun a b => Subsingleton.elim _ _⟩, ⟨1⟩⟩
+    exact ⟨hsub, ⟨1⟩⟩
   rw [h1] at hdvd
   norm_num at hdvd
 

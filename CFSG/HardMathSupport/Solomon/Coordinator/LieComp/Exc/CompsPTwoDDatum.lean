@@ -39,7 +39,7 @@ theorem thetaOrbit_of_fixed {θ : (Fin τ.rank → ℝ) →ₗ[ℝ] (Fin τ.rank
     intro k
     induction k with
     | zero => simp
-    | succ k ih => rw [pow_succ', Module.End.mul_apply, ih, h]
+    | succ k ih => rw [pow_succ', mul_apply_eq_comp, ih, h]
   ext β
   constructor
   · rintro ⟨k, hk⟩
@@ -56,7 +56,7 @@ theorem thetaOrbit_of_swap {θ : (Fin τ.rank → ℝ) →ₗ[ℝ] (Fin τ.rank 
     induction k with
     | zero => exact Or.inl (by simp)
     | succ k ih =>
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       rcases ih with h | h
       · exact Or.inr (by rw [h, h1])
       · exact Or.inl (by rw [h, h2])
@@ -82,7 +82,7 @@ theorem map_iterateFrobenius_zero (X : SL2 k) :
     Matrix.SpecialLinearGroup.map (iterateFrobenius k p₀ 0) X = X :=
   Subtype.ext (by
     ext i j
-    simp [Matrix.SpecialLinearGroup.map_apply_coe])
+    simp)
 
 theorem orbitMap_single {O : Set (Fin τ.rank → ℤ)} (hO : GenFixedRootDatum.orbitCard O = 1)
     (A : SL2 (D.orbitField O)) :
@@ -166,7 +166,7 @@ theorem cartanD_swap {m : ℕ} (hm : 4 ≤ m) (j k : Fin m) :
       (Equiv.swap (⟨m - 2, by omega⟩ : Fin m) ⟨m - 1, by omega⟩ k) =
       CFSG.LieType.Universal.Spin.cartanD m j k := by
   simp only [cartanD_apply, Equiv.swap_apply_def, Fin.ext_iff]
-  split_ifs <;> (try simp only at *) <;> first | omega | simp_all
+  split_ifs <;> simp only at * <;> first | omega | simp_all
 
 end Cartan
 

@@ -221,7 +221,7 @@ theorem herm_frame_smul (hv : IsOrthonormalFrame hU v) (i j : Fin 3) (c : E) :
 theorem frameMatStar_mul_frameMat (hv : IsOrthonormalFrame hU v) :
     frameMatStar hU v * frameMat v = 1 := by
   ext i j
-  rw [mul_apply, one_apply, ← hv i j]
+  rw [Matrix.mul_apply, Matrix.one_apply, ← hv i j]
   rfl
 
 theorem frameMat_mul_frameMatStar (hv : IsOrthonormalFrame hU v) :
@@ -244,7 +244,7 @@ theorem matrix_eq_of_frame (hv : IsOrthonormalFrame hU v) {M N : Matrix (Fin 3) 
     ext a b
     have h1 := congrFun (h b) a
     simp only [mulVec, dotProduct] at h1
-    simpa [mul_apply, frameMat_apply] using h1
+    simpa [Matrix.mul_apply, frameMat_apply] using h1
   calc M = M * (frameMat v * frameMatStar hU v) := by
         rw [frameMat_mul_frameMatStar hv, Matrix.mul_one]
     _ = N * (frameMat v * frameMatStar hU v) := by
@@ -321,7 +321,8 @@ theorem det_monoMat [CharP E 2] (σ : Equiv.Perm (Fin 3)) (c : Fin 3 → E) :
 theorem monoMat_unitary (hU : UnitaryFieldData p f E) (σ : Equiv.Perm (Fin 3)) {c : Fin 3 → E}
     (hc : ∀ i, hU.norm (c i) = 1) : ((monoMat σ c).map hU.bar)ᵀ * monoMat σ c = 1 := by
   ext i j
-  simp only [mul_apply, transpose_apply, map_apply, monoMat, of_apply, one_apply]
+  simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.map_apply, monoMat,
+    Matrix.of_apply, Matrix.one_apply]
   have h : ∀ a, hU.bar (if a = σ i then c i else 0) * (if a = σ j then c j else 0) =
       if a = σ i then hU.bar (c i) * (if σ i = σ j then c j else 0) else 0 := by
     intro a

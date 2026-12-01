@@ -3,7 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56R38RTransfer
 public import CFSG.Open.RankThreeDefs
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3Close16CoverKer
-import TauCeti.GroupTheory.Sylow
+import TauCeti.GroupTheory.Sylow.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section

@@ -34,7 +34,7 @@ theorem exists_invariant_singular {ι : Type} [Fintype ι] [DecidableEq ι] {K :
     have := (le_flagKernel_singFlag p hQ hstar R hRp hg).2 (Module.finrank K (ι → K)) v
       (by rw [singFlag_finrank_succ, h0, Φ.polar.perp_bot]; trivial)
     rw [singFlag_finrank, h0, Submodule.mem_bot, sub_eq_zero] at this
-    rw [this, map_one, Module.End.one_apply]
+    rw [this, map_one, one_apply_eq_self]
   · have := apply_mem_singSeq hQ R (Module.finrank K (ι → K)) (hE he) hw
     rwa [natRep_apply] at this
 

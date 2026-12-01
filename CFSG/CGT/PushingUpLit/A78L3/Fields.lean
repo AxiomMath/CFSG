@@ -57,7 +57,7 @@ theorem card_fix_le [Finite F] (τ : F ≃+* F) (ν : F) :
       field_simp
     · have := congrArg Subtype.val hrr
       simp only at this
-      exact Subtype.ext ((div_left_inj' hr₁).1 this)
+      exact Subtype.ext ((div_left_inj₀ hr₁).1 this)
   · push Not at hex
     have hsub : ∀ r : {r : F // ν * τ r = r}, r.1 = 0 := fun r => by
       by_contra h0

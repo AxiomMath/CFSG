@@ -68,7 +68,7 @@ theorem eight_dvd_card_K_inf_centralizer (hG : C3Hyp G) (hs : Th2Std x y K T S)
             ((eK (QuotientGroup.mk (⟨y, hyK⟩ : ↥K)) : alternatingGroup (Fin 7)) : Perm (Fin 7)) :=
           a7Act_of_mem eK hyK
         refine ⟨mem_centralizer_singleton_iff.2 ?_, ?_⟩
-        · rw [hya]
+        · rw [hya, commute_iff_eq]
           have hyb : y * b = b * y := mem_centralizer_singleton_iff.1 hyC
           have h1 : (QuotientGroup.mk (⟨b * y * b⁻¹, normalizer_conj_mem b hbN y hyK⟩ : ↥K) :
               kBar K) = QuotientGroup.mk (⟨y, hyK⟩ : ↥K) := by

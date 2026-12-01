@@ -172,7 +172,7 @@ private theorem linearIndependent_of_noTransvection' (hp2 : p ≠ 2)
         rcases h0 with rfl | rfl <;> simp
       have h2 : ggLin (p := p) ι' (ψ * ψ) = 1 := by
         refine LinearEquiv.ext fun v => ?_
-        rw [map_mul, hLψ, LinearEquiv.mul_apply, involutive_reflection hgy v]
+        rw [map_mul, hLψ, mul_apply_eq_comp, involutive_reflection hgy v]
         rfl
       have e1 : φ * ψ = 1 := ggLin_injective (p := p) ι' (by rw [h1, map_one])
       have e2 : ψ * ψ = 1 := ggLin_injective (p := p) ι' (by rw [h2, map_one])
@@ -239,7 +239,7 @@ private theorem label_three_self_ne_zero_of_noTransvection (hp2 : p ≠ 2)
     apply ggLin_injective (p := p) ι'
     rw [map_mul, hLψ, map_one]
     exact LinearEquiv.ext fun v => by
-      rw [LinearEquiv.mul_apply, involutive_reflection hgy v]
+      rw [mul_apply_eq_comp, involutive_reflection hgy v]
       rfl
   exact hne (by rw [eq_inv_of_mul_eq_one_left e1, inv_eq_of_mul_eq_one_left e2])
 

@@ -175,17 +175,17 @@ theorem E_isometry [CharP K 2] {g : (Module.End K (V K))ˣ} (hg : g ∈ EGrp K) 
     exact beta_xu hγ c x y
   | one =>
     intro x y
-    simp only [Units.val_one, Module.End.one_apply]
+    simp only [Units.val_one, one_apply_eq_self]
   | mul h₁ h₂ _ _ ih₁ ih₂ =>
     intro x y
-    simp only [Units.val_mul, Module.End.mul_apply]
+    simp only [Units.val_mul, mul_apply_eq_comp]
     rw [ih₁, ih₂]
   | inv h _ ih =>
     intro x y
     have hinv : ∀ z : V K,
         (h : Module.End K (V K)) (((h⁻¹ : (Module.End K (V K))ˣ) : Module.End K (V K)) z) = z := by
       intro z
-      rw [← Module.End.mul_apply, Units.mul_inv, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, Units.mul_inv, one_apply_eq_self]
     have h1 := ih (((h⁻¹ : (Module.End K (V K))ˣ) : Module.End K (V K)) x)
       (((h⁻¹ : (Module.End K (V K))ˣ) : Module.End K (V K)) y)
     rw [hinv, hinv] at h1

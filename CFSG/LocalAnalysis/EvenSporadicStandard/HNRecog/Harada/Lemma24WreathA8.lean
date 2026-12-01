@@ -232,8 +232,9 @@ private theorem card_A8_fact :
     simp [Nat.factorial]
   rw [h1, Nat.factorization_def _ Nat.prime_two]
   have h2 : (20160 : ℕ) = 2 ^ 6 * 315 := by norm_num
-  rw [h2, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow]
-  have h3 : padicValNat 2 315 = 0 := padicValNat.eq_zero_of_not_dvd (by norm_num)
+  rw [h2, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow]
+  have h3 : multiplicity 2 315 = 0 :=
+    multiplicity_eq_zero_of_not_dvd (by norm_num)
   omega
 
 private theorem card_S8_sylow :

@@ -473,7 +473,7 @@ theorem exists_cover (h4 : S23_4 D Ch) (h23 : S23_23 D Ch) (h1930 : H1930 D)
     exact (Nat.coprime_two_right.mpr hoddB).pow_right k
   have hsolv : Group.IsSolvable ↥Q.P.X := by
     have : Group.IsNilpotent ↥Q.P.X := hX2.isNilpotent
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   obtain ⟨Y, hYX, hBY, hXY, hYeq⟩ :=
     CFSG.GroupTheory.exists_closure_commutator_eq_of_coprime (B := c.B0) (X := Q.P.X)
       (C := c.centLModV) hB0comm hBX hcop hsolv

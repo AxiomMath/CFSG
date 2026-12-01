@@ -68,7 +68,8 @@ private theorem row_of_le
   have hYdvd : 1024 ∣ Nat.card Y := hX.trans (Subgroup.card_dvd_of_le hXY)
   obtain ⟨T, hT, hTY⟩ :=
     exists_sylow_le (A := G₀) (by rw [CFSG.Sporadic.Mathieu.card_M24]) hYdvd
-  rcases m24_overgroups (X := G₀) ⟨MulEquiv.refl _⟩ hT hTY with h | ⟨m, hm, h1, h2, -⟩
+  rcases m24_overgroups m24Lat_of_cert (X := G₀) ⟨MulEquiv.refl _⟩ hT hTY with
+    h | ⟨m, hm, h1, h2, -⟩
   · exact absurd h hY
   · exact ⟨m, hm, h1, h2⟩
 

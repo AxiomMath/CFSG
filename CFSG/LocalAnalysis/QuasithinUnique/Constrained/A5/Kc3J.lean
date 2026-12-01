@@ -142,7 +142,7 @@ theorem Nw_add_apply {u u' : ↥(evenWeight 5)} {w : W} (hw : w ∈ fixFlag ρ V
     Nw β ρ (u + u') w = Nw β ρ u w + Nw β ρ u' w := by
   have h3 : Nw β ρ u (Nw β ρ u' w) = 0 := Nw_fix1 β ρ (Nw_mem_fix1 β ρ hw u') u
   rw [Nw_add]
-  simp [LinearMap.add_apply, h3, Module.End.mul_apply]
+  simp [LinearMap.add_apply, h3]
 
 theorem Nw_eq_Psi {w : W} (hw : w ∈ fixFlag ρ V 2) (u : ↥(evenWeight 5)) :
     Nw β ρ u w = Psi β ρ (emb u) w := by
@@ -179,7 +179,7 @@ theorem Psi_conj {σ : Equiv.Perm (Fin 5)} {l : H} (hl : l ∈ Subgroup.normaliz
   have hgen : ∀ i, Psi β ρ (pactF σ (gen i)) w = ρ l (Psi β ρ (gen i) (ρ l⁻¹ w)) := by
     intro i
     rw [← emb_gen2, pactF_emb, ← Nw_eq_Psi β ρ hw, ← Nw_eq_Psi β ρ hw', Nw_conj β ρ hl hact]
-    simp [Module.End.mul_apply]
+    simp [mul_apply_eq_comp]
   have h1 : Psi β ρ (pactF σ x) w = ∑ i, x i • Psi β ρ (pactF σ (gen i)) w := by
     conv_lhs => rw [decomp hx]
     simp only [map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply]
@@ -238,7 +238,7 @@ theorem Kset_ne_top [Finite W] (hVp : IsPGroup 2 ↥V) (hnt : ∀ v : ↥V, ρ v
   have h1 : ρ (pt β w₀) = 1 := by
     refine LinearMap.ext fun w => ?_
     have hw : w ∈ fixFlag ρ V 1 := by rw [htop]; trivial
-    rw [Module.End.one_apply]
+    rw [one_apply_eq_self]
     exact (mem_fix1 ρ).1 hw (pt β w₀) (pt_mem β w₀)
   have h2 : (⟨pt β w₀, pt_mem β w₀⟩ : ↥V) = 1 := hnt _ h1
   exact pt_ne_one β (congrArg Subtype.val h2)

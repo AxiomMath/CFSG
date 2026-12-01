@@ -22,7 +22,7 @@ theorem U3C1OuterStepHyp.muOneCent_sq_ne_t {G : Type} [Group G]
   obtain ⟨-, -, -, hsqT, -, -, -⟩ := h.facts_of_card_sylow hS.card_sylow
   have hmt : m ∈ centralizer ({t} : Set G) := by
     rw [mem_centralizer_singleton_iff, ← hm2]
-    group
+    exact (Commute.refl m).pow_right 2
   have hm4 : m ^ (2 ^ 2) = 1 := by
     rw [show (2 ^ 2 : ℕ) = 2 * 2 from rfl, pow_mul, hm2, h.sq_eq_one]
   obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hm4)

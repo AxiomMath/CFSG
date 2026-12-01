@@ -33,7 +33,7 @@ theorem solvable_fixed_action_commutator_hull
     exact general_result (Nat.card GroupType) GroupType rfl coprime second_coprime commuting
   intro order
   induction order using Nat.strong_induction_on with
-  | h order induction_hypothesis =>
+  | ind order induction_hypothesis =>
     intro TargetType _ _ _ _ _ target_card target_coprime target_second_coprime commuting
     apply le_antisymm (fixed_action_commutator_hull_le commuting)
     rcases subsingleton_or_nontrivial TargetType with trivial | nontrivial

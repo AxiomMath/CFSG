@@ -280,7 +280,8 @@ omit [Finite G] in
 private theorem T_inf_K_trivial {T K : Subgroup G} (hT : IsPGroup 2 T)
     (hnorm : ∀ k ∈ K, ∀ z ∈ T, k * z * k⁻¹ ∈ T) (eK : K ≃* alternatingGroup (Fin 5))
     {w : G} (hw : w ∈ K) (hw3 : orderOf w = 3) : ∀ c ∈ T ⊓ K, c = 1 := by
-  have : IsSimpleGroup K := eK.isSimpleGroup
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
+  have hKsimple : IsSimpleGroup K := eK.isSimpleGroup
   let N : Subgroup K := (T ⊓ K).subgroupOf K
   have : N.Normal := ⟨fun n hn g => by
     rw [Subgroup.mem_subgroupOf] at hn ⊢

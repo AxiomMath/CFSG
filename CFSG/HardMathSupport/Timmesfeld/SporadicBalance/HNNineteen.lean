@@ -82,10 +82,10 @@ theorem cycleType_of_orderOf_five {σ : Perm (Fin 12)} (h : orderOf σ = 5) :
   rcases hn2 with rfl | rfl
   · left
     rw [hn]
-    all_goals rfl
+    rfl
   · right
     rw [hn]
-    all_goals rfl
+    rfl
 
 theorem exists_alt_conj {σ τ : Perm (Fin 12)} (h : σ.cycleType = τ.cycleType)
     (hs : σ.support.card ≤ 10) : ∃ c ∈ alternatingGroup (Fin 12), c * σ * c⁻¹ = τ := by
@@ -132,7 +132,7 @@ theorem sigmaE_cycleType : sigmaE.cycleType = {5, 5} := by
   rw [sigmaE, Equiv.Perm.Disjoint.cycleType_mul (by change ∀ x, _ ∨ _; decide),
     cycleType_five_cycle (by decide) (by decide) (by decide),
     cycleType_five_cycle (by decide) (by decide) (by decide)]
-  all_goals rfl
+  simp
 
 theorem natWord_e : natWord [2, 4, 5, 8, 5, 4, 2] = sigmaE := by
   have hp := prep_natWord (w := [2, 4, 5, 8, 5, 4, 2]) (by decide)

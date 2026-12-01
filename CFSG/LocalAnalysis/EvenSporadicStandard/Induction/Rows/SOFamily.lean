@@ -123,9 +123,9 @@ theorem padicValNat_ordA {n : ℕ} (hn : 1 ≤ n) : padicValNat 2 (ordA 2 (2 ^ n
     have h2 : 2 ^ n - 1 ∣ (2 ^ n) ^ 2 - 1 := Nat.sub_one_dvd_pow_sub_one (2 ^ n) 2
     exact ((h1.trans h2).mul_right _).mul_left _
   have hv : padicValNat 2 T = 3 * n := by
-    rw [hT, padicValNat.mul (by positivity) (mul_ne_zero hne2 hne3),
-      padicValNat.mul hne2 hne3, padicValNat.eq_zero_of_not_dvd ho3,
-      padicValNat.eq_zero_of_not_dvd ho2, ← pow_mul, padicValNat.prime_pow]
+    rw [hT, Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) (mul_ne_zero hne2 hne3),
+      Nat.multiplicity_mul hne2 hne3, multiplicity_eq_zero_of_not_dvd ho3,
+      multiplicity_eq_zero_of_not_dvd ho2, ← pow_mul, Nat.multiplicity_prime_pow]
     ring
   have hTd : T / d * d = T := Nat.div_mul_cancel hdT
   have hTdne : T / d ≠ 0 := by
@@ -136,9 +136,9 @@ theorem padicValNat_ordA {n : ℕ} (hn : 1 ≤ n) : padicValNat 2 (ordA 2 (2 ^ n
     exact this hTd.symm
   have hd0 : d ≠ 0 := Nat.gcd_ne_zero_left (by norm_num)
   rw [ordA_two]
-  have := congrArg (padicValNat 2) hTd
-  rw [padicValNat.mul hTdne hd0, padicValNat.eq_zero_of_not_dvd hdodd, add_zero, hv] at this
-  exact this
+  change padicValNat 2 (T / d) = 3 * n
+  rw [Nat.padicValNat_def, Nat.multiplicity_div_of_dvd hdT,
+    multiplicity_eq_zero_of_not_dvd hdodd, Nat.sub_zero, ← Nat.padicValNat_def, hv]
 
 theorem ordA_ne_suz {n : ℕ} (hn : 1 ≤ n) : ordA 2 (2 ^ n) ≠ 448345497600 := by
   intro h
@@ -147,8 +147,8 @@ theorem ordA_ne_suz {n : ℕ} (hn : 1 ≤ n) : ordA 2 (2 ^ n) ≠ 448345497600 :
   have h13 : padicValNat 2 448345497600 = 13 := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have e : (448345497600 : ℕ) = 2 ^ 13 * 54729675 := by norm_num
-    rw [e, padicValNat.mul (by positivity) (by norm_num), padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    rw [e, Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) (by norm_num),
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
   omega
 
 theorem ordA_ne_on {n : ℕ} (hn : 1 ≤ n) : ordA 2 (2 ^ n) ≠ 460815505920 := by
@@ -158,8 +158,8 @@ theorem ordA_ne_on {n : ℕ} (hn : 1 ≤ n) : ordA 2 (2 ^ n) ≠ 460815505920 :=
   have h9 : padicValNat 2 460815505920 = 9 := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have e : (460815505920 : ℕ) = 2 ^ 9 * 900030285 := by norm_num
-    rw [e, padicValNat.mul (by positivity) (by norm_num), padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    rw [e, Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) (by norm_num),
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
   have hn3 : n = 3 := by omega
   subst hn3
   rw [ordA_two] at h

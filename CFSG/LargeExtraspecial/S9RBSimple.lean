@@ -25,7 +25,7 @@ theorem nonempty_RmodN_equiv_a6 (H : Hyp4 S g) (C : Cons311 S g) {t : S.O}
     Nonempty (RmodN S g t ≃* alternatingGroup (Fin 6)) := by
   obtain ⟨e⟩ := S45Q.nonempty_isometryGroup_equiv_perm (beta_isAlt H C ht ht1 hVQ)
     (beta_nondegenerate H C ht ht1 hVQ) hA6.finrank_eq
-  set Sp := TauCeti.BilinForm.isometryGroup (beta H C ht ht1 hVQ) with hSp
+  set Sp := LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ) with hSp
   have h1 : RmodN S g t = (commutator Sp).map Sp.subtype := by
     rw [hA6.eq_commutator, ← hSp, Subgroup.map_subtype_commutator]
   have h2 : (commutator Sp).map (e : Sp →* Perm (Fin 6)) = alternatingGroup (Fin 6) := by

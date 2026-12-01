@@ -41,14 +41,14 @@ theorem sq_mulVec_of_isNilpotent {N : Matrix (Fin 3) (Fin 3) K} (hN : IsNilpoten
     have hres : (f.restrict hfW) ^ 2 = 0 :=
       sq_eq_zero_of_isNilpotent (by omega) (Module.End.isNilpotent.restrict hfW hfn)
     have h1 := congrArg (fun φ : Module.End K W => ((φ ⟨v, hv⟩ : W) : Fin 3 → K)) hres
-    simp only [sq, Module.End.mul_apply, LinearMap.restrict_apply, LinearMap.zero_apply,
+    simp only [sq, mul_apply_eq_comp, LinearMap.restrict_apply, LinearMap.zero_apply,
       ZeroMemClass.coe_zero] at h1
     rwa [hfv, hfv] at h1
   · intro v
     have hq : (W.mapQ W f hfW) ^ 2 = 0 :=
       sq_eq_zero_of_isNilpotent (by omega) (Module.End.IsNilpotent.mapQ hfW hfn)
     have h1 := congrArg (fun φ : Module.End K ((Fin 3 → K) ⧸ W) => φ (W.mkQ v)) hq
-    simp only [sq, Module.End.mul_apply, Submodule.mkQ_apply, Submodule.mapQ_apply,
+    simp only [sq, mul_apply_eq_comp, Submodule.mkQ_apply, Submodule.mapQ_apply,
       LinearMap.zero_apply, Submodule.Quotient.mk_eq_zero] at h1
     rwa [hfv, hfv] at h1
 

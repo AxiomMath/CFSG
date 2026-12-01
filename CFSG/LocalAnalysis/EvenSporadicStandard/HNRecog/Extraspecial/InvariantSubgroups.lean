@@ -11,40 +11,40 @@ namespace CFSG.EvenSporadicStandard.HNRecog
 
 open Subgroup Module QuadraticMap CFSG.RankThree.Literature.FSmith
 
-variable {H : Type} [Group H] {Q : Subgroup H} [Module (ZMod 2) (Additive (Abelianization Q))]
+variable {H : Type} [Group H] {Q : Subgroup H} [Module (ZMod 2) (Additive (Group.Abelianization Q))]
 
-private def piQ (x : Q) : Additive (Abelianization Q) :=
-  Additive.ofMul (Abelianization.of x)
+private def piQ (x : Q) : Additive (Group.Abelianization Q) :=
+  Additive.ofMul (Group.Abelianization.of x)
 
-omit [Module (ZMod 2) (Additive (Abelianization ↥Q))] in
+omit [Module (ZMod 2) (Additive (Group.Abelianization ↥Q))] in
 private lemma piQ_one : piQ (1 : Q) = 0 := by
   simp [piQ]
 
-omit [Module (ZMod 2) (Additive (Abelianization ↥Q))] in
+omit [Module (ZMod 2) (Additive (Group.Abelianization ↥Q))] in
 private lemma piQ_mul (x y : Q) : piQ (x * y) = piQ x + piQ y := by
   simp [piQ]
 
-omit [Module (ZMod 2) (Additive (Abelianization ↥Q))] in
+omit [Module (ZMod 2) (Additive (Group.Abelianization ↥Q))] in
 private lemma piQ_inv (x : Q) : piQ x⁻¹ = -piQ x := by
   simp [piQ]
 
-omit [Module (ZMod 2) (Additive (Abelianization ↥Q))] in
+omit [Module (ZMod 2) (Additive (Group.Abelianization ↥Q))] in
 private lemma piQ_eq_zero_iff (hE : IsExtraspecialPGroup 2 Q) (x : Q) :
     piQ x = 0 ↔ x ∈ Subgroup.center Q :=
   ofMul_of_eq_zero_iff hE x
 
 private noncomputable def rhoQ [Finite Q] (hE : IsExtraspecialPGroup 2 Q)
     (hQn : Q.Normal) (g : H) :
-    Additive (Abelianization Q) ≃ₗ[ZMod 2] Additive (Abelianization Q) :=
+    Additive (Group.Abelianization Q) ≃ₗ[ZMod 2] Additive (Group.Abelianization Q) :=
   ((extraspecialConjOrth hE hQn g : TauCeti.QuadraticMap.orthogonalGroup
-    (extraspecialQuadForm hE)) : Additive (Abelianization Q) ≃ₗ[ZMod 2]
-      Additive (Abelianization Q))
+    (extraspecialQuadForm hE)) : Additive (Group.Abelianization Q) ≃ₗ[ZMod 2]
+      Additive (Group.Abelianization Q))
 
 private lemma rhoQ_piQ [Finite Q] (hE : IsExtraspecialPGroup 2 Q) (hQn : Q.Normal) (g : H)
     (x : Q) : rhoQ hE hQn g (piQ x) = piQ (conjAut hQn g x) :=
   extraspecialConjOrth_apply hE hQn g x
 
-private def preimageSubgroup (U : Submodule (ZMod 2) (Additive (Abelianization Q))) :
+private def preimageSubgroup (U : Submodule (ZMod 2) (Additive (Group.Abelianization Q))) :
     Subgroup Q where
   carrier := {x : Q | piQ x ∈ U}
   mul_mem' := by
@@ -66,10 +66,10 @@ theorem forall_invariant_subgroup_iff_of_subgroup [hQn : Q.Normal] [Finite Q]
     (hE : IsExtraspecialPGroup 2 Q) (K : Subgroup H) :
     (∀ W : Subgroup H, centerOf Q ≤ W → W ≤ Q → (∀ g ∈ K, ∀ w ∈ W, g * w * g⁻¹ ∈ W) →
         W = centerOf Q ∨ W = Q) ↔
-      ∀ U : Submodule (ZMod 2) (Additive (Abelianization Q)),
+      ∀ U : Submodule (ZMod 2) (Additive (Group.Abelianization Q)),
         (∀ g ∈ K, ∀ u ∈ U, ((extraspecialConjOrth hE hQn g : TauCeti.QuadraticMap.orthogonalGroup
-          (extraspecialQuadForm hE)) : Additive (Abelianization Q) ≃ₗ[ZMod 2]
-            Additive (Abelianization Q)) u ∈ U) → U = ⊥ ∨ U = ⊤ := by
+          (extraspecialQuadForm hE)) : Additive (Group.Abelianization Q) ≃ₗ[ZMod 2]
+            Additive (Group.Abelianization Q)) u ∈ U) → U = ⊥ ∨ U = ⊤ := by
   constructor
   · intro hsub U hU
     let W : Subgroup H := (preimageSubgroup (Q := Q) U).map Q.subtype
@@ -113,7 +113,7 @@ theorem forall_invariant_subgroup_iff_of_subgroup [hQn : Q.Normal] [Finite Q]
       exact hy'
   · intro hsub W hcenter hWQ hinv
     let W' : Subgroup Q := W.comap Q.subtype
-    let U' : AddSubgroup (Additive (Abelianization Q)) :=
+    let U' : AddSubgroup (Additive (Group.Abelianization Q)) :=
       { carrier := {v | ∃ y : Q, y ∈ W' ∧ piQ y = v}
         add_mem' := by
           rintro v₁ v₂ ⟨y₁, hy₁, rfl⟩ ⟨y₂, hy₂, rfl⟩
@@ -122,7 +122,7 @@ theorem forall_invariant_subgroup_iff_of_subgroup [hQn : Q.Normal] [Finite Q]
         neg_mem' := by
           rintro v ⟨y, hy, rfl⟩
           exact ⟨y⁻¹, W'.inv_mem hy, by rw [piQ_inv]⟩ }
-    let U : Submodule (ZMod 2) (Additive (Abelianization Q)) :=
+    let U : Submodule (ZMod 2) (Additive (Group.Abelianization Q)) :=
       AddSubgroup.toZModSubmodule 2 U'
     have hUinv : ∀ g ∈ K, ∀ u ∈ U, rhoQ hE hQn g u ∈ U := by
       intro g hg u hu
@@ -167,10 +167,10 @@ theorem forall_invariant_subgroup_iff [hQn : Q.Normal] [Finite Q]
     (hE : IsExtraspecialPGroup 2 Q) :
     (∀ W : Subgroup H, centerOf Q ≤ W → W ≤ Q → (∀ g : H, ∀ w ∈ W, g * w * g⁻¹ ∈ W) →
         W = centerOf Q ∨ W = Q) ↔
-      ∀ U : Submodule (ZMod 2) (Additive (Abelianization Q)),
+      ∀ U : Submodule (ZMod 2) (Additive (Group.Abelianization Q)),
         (∀ g : H, ∀ u ∈ U, ((extraspecialConjOrth hE hQn g : TauCeti.QuadraticMap.orthogonalGroup
-          (extraspecialQuadForm hE)) : Additive (Abelianization Q) ≃ₗ[ZMod 2]
-            Additive (Abelianization Q)) u ∈ U) → U = ⊥ ∨ U = ⊤ := by
+          (extraspecialQuadForm hE)) : Additive (Group.Abelianization Q) ≃ₗ[ZMod 2]
+            Additive (Group.Abelianization Q)) u ∈ U) → U = ⊥ ∨ U = ⊤ := by
   simpa only [Subgroup.mem_top, true_imp_iff] using
     forall_invariant_subgroup_iff_of_subgroup hE (⊤ : Subgroup H)
 

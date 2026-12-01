@@ -131,7 +131,7 @@ theorem quad_of_stable (h2 : (2 : K) ≠ 0) (k : Subfield K) (W : Submodule k (R
   have hM : A (-1) w = w - X 1 w + X 2 w - X 3 w := by
     rw [hA]
     simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, pow_zero, one_smul, hX0,
-      pow_one, LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply]
+      pow_one, LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self]
     rw [show ((-1 : K) ^ 2) = 1 by norm_num, show ((-1 : K) ^ 3) = -1 by norm_num]
     module
   have hc2 : ((2 : k) : K) = 2 := rfl

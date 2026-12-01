@@ -23,7 +23,7 @@ open CFSG.Sporadic.Co2.Native (co2Data)
 private theorem presentation_eq : SporadicName.Co2.presentation = Sporadic.co2Presentation := rfl
 
 theorem generatorCount_eq : Sporadic.co2Presentation.generatorCount = 2 := by
-  simp [GroupPresentation.generatorCount]
+  simp
 
 noncomputable abbrev JD : Subgroup (GL (Fin co2Data.d) (ZMod 2)) :=
   J co2Data

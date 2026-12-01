@@ -49,7 +49,7 @@ theorem burnsideC137_rkIdx_of_card {W : Type} [CommGroup W] [Finite W] (H : Subg
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h := rk_add_rkIdx H
   unfold rk at h
-  rw [hW, hH, padicValNat.prime_pow, padicValNat.prime_pow] at h
+  rw [hW, hH, Nat.padicValNat_def, Nat.multiplicity_prime_pow, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at h
   omega
 
 namespace burnsideC137_SCtx
@@ -104,7 +104,7 @@ theorem hC (hRL : autI h.hU (pCoreOf 2 P) ≤ autI h.hU L) :
   obtain ⟨-, -, -, h4, h16⟩ := burnsideC137_offender h.hs h.hU hBL hoff.2.1 hsq hc
   have hrk : rk B = 2 := by
     unfold rk
-    rw [h4, show (4 : ℕ) = 2 ^ 2 by norm_num, padicValNat.prime_pow]
+    rw [h4, show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hrkI : rkIdx (fixV B) = 2 :=
     burnsideC137_rkIdx_of_card _ (by rw [burnsideC137_card_U h.hs h.hU]; norm_num)
       (a := 4) (by rw [h16]; norm_num)

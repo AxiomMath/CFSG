@@ -54,7 +54,7 @@ theorem asf_card_of_mQuot_eq_four {G : Type} [Group G] [Finite G] {B₁ U V : Su
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
   have : mQuot B₁ U = j := by
     unfold mQuot
-    rw [hj, padicValNat.prime_pow]
+    rw [hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hj4 : j = 4 := by omega
   rw [hcard, hj, hj4]
   norm_num

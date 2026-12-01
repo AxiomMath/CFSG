@@ -58,7 +58,7 @@ theorem csl_z_not_central (h37 : Asc82Lemma37) {t : G} {L S : Subgroup G} {z r :
   have hzt : z * t = t * z := Subgroup.mem_centralizer_singleton_iff.mp (c.component.1 hzL)
   have e : h⁻¹⁻¹ * (h⁻¹ * z * h) * h⁻¹ = z := by group
   have hmem : h⁻¹⁻¹ * (h⁻¹ * z * h) * h⁻¹ ∈ centralizer ({t * z} : Set G) := by
-    rw [e, Subgroup.mem_centralizer_singleton_iff, ← mul_assoc, hzt]
+    rw [e, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← mul_assoc, hzt]
   have key := h37 G (t * z) (CFSG.conjugate L h) hS (h⁻¹ * z * h) h⁻¹
     (c.pocket.conjugate h) hmem
   rw [e] at key

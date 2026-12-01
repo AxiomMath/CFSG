@@ -444,7 +444,7 @@ theorem burnsideC3h_caseB_false {G : Type} [Group G] [Finite G] {R M K D V : Sub
     have e : (ψ d : Equiv.Perm (Fin 5)) = π := congrArg Subtype.val hd
     rw [← e]
     exact this
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have h60 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
     rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
     decide

@@ -28,8 +28,8 @@ theorem gXi_eq_colBlock : gXi = colBlock C4 := rfl
 theorem colBlock_mul (A B : Matrix (Fin 4) (Fin 4) ℚ) :
     colBlock A * colBlock B = colBlock (A * B) := by
   ext i i'
-  rw [mul_apply, sum_fin24, Finset.sum_eq_single (col i)]
-  · by_cases h : col i = col i' <;> simp [colBlock, h, mul_apply]
+  rw [Matrix.mul_apply, sum_fin24, Finset.sum_eq_single (col i)]
+  · by_cases h : col i = col i' <;> simp [colBlock, h, Matrix.mul_apply]
   · intro k _ hk
     simp [colBlock, Ne.symm hk]
   · intro h
@@ -37,7 +37,7 @@ theorem colBlock_mul (A B : Matrix (Fin 4) (Fin 4) ℚ) :
 
 theorem colBlock_one : colBlock 1 = 1 := by
   ext i i'
-  simp only [colBlock, of_apply, one_apply]
+  simp only [colBlock, of_apply, Matrix.one_apply]
   by_cases h : i = i'
   · subst h; simp
   · by_cases hc : col i = col i'
@@ -65,17 +65,17 @@ theorem trace_colBlock (A : Matrix (Fin 4) (Fin 4) ℚ) : trace (colBlock A) = 6
 theorem C4_transpose_mul_self : C4ᵀ * C4 = 1 := by
   rw [C4_eq]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_four, one_apply] <;> norm_num
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_four] <;> norm_num
 
 theorem C4_mul_transpose_self : C4 * C4ᵀ = 1 := by
   rw [C4_eq]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_four, one_apply] <;> norm_num
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_four] <;> norm_num
 
 theorem C4_pow_three : C4 ^ 3 = 1 := by
   rw [pow_succ, pow_two, C4_eq]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_four, one_apply] <;> norm_num
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_four] <;> norm_num
 
 theorem trace_C4 : trace C4 = 1 := by
   rw [C4_eq]

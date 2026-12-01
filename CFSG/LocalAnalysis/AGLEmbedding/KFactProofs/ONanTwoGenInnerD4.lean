@@ -102,7 +102,7 @@ theorem exists_zpow_mul_mem_orthD :
   rfl
 
 theorem commutator_mem_inner_of_pElement (hQ : ∃ v, Q v ≠ 0)
-    (hab : Nat.card (Abelianization (matrixIsometries Q)) ≤ 4) {p : ℕ} (hp : p.Prime)
+    (hab : Nat.card (Group.Abelianization (matrixIsometries Q)) ≤ 4) {p : ℕ} (hp : p.Prime)
     (hp5 : 5 ≤ p) {a b : MulAut (matrixProjectiveDerived Q)} (ha : a ∈ matrixProjectiveImage Q)
     (hb : b ∈ matrixProjectiveImage Q) {m : ℕ} (hbm : b ^ p ^ m ∈ Inn (matrixProjectiveDerived Q)) :
     ⁅a, b⁆ ∈ Inn (matrixProjectiveDerived Q) := by
@@ -113,7 +113,7 @@ theorem commutator_mem_inner_of_pElement (hQ : ∃ v, Q v ≠ 0)
     (orthD Q) (matrixProjectiveImage Q) (fun e he k hk => conj_mem_isometryRange Q he hk)
     (fun e he d hd => conj_mem_orthD Q he hd) ?_ ?_ hp hp5
     (orthD_relIndex_inner_not_dvd Q hQ hab hp hp5) hu ha hb hbm
-  · have : Finite (Abelianization (matrixIsometries Q)) := inferInstance
+  · have : Finite (Group.Abelianization (matrixIsometries Q)) := inferInstance
     exact (Nat.le_of_dvd Nat.card_pos (relIndex_inner_dvd Q)).trans hab
   · rw [← linearConjugationHom_range_eq_orthD]
     have h3 := relIndex_isometryRange_dvd Q hQ

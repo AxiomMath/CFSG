@@ -20,9 +20,12 @@ public theorem CFSG.theorem_4_18_e {G : Type*} [Group G] [Finite G] {p : ℕ} [F
     (hrank : primeRank p G ≤ 2) :
     Nat.Coprime p (Nat.card (G ⧸ Op_p'p p G)) ∧ IsMulCommutative (G ⧸ Op_p'p p G) := by
   let D : Subgroup G := derivedSubgroup G
+  have hD_normal : D.Normal := Subgroup.derivedSeries_normal G 1
   let M : Subgroup G := pPrimeCore p G
   let q : G →* (G ⧸ M) := QuotientGroup.mk' M
   let Dbar : Subgroup (G ⧸ M) := D.map q
+  have hDbar_normal : Dbar.Normal :=
+    hD_normal.map q (QuotientGroup.mk'_surjective M)
   have hDquot_p : IsPGroup p (↥D ⧸ pPrimeCore p (↥D)) := by
     exact isPGroup_quotient_pPrimeCore_of_hasNormalPComplement
       (p := p) (H := ↥D) (theorem_4_18_c (G := G) (p := p) hsolv hodd hp_mem hrank)
@@ -55,8 +58,8 @@ public theorem CFSG.theorem_4_18_e {G : Type*} [Group G] [Finite G] {p : ℕ} [F
     change q x ∈ pCore p (G ⧸ M)
     exact hDbar_le_pCore (Subgroup.mem_map.mpr ⟨x, hx, rfl⟩)
   have hcomm_le : _root_.commutator G ≤ Op_p'p p G := by
-    change derivedSeries G 1 ≤ Op_p'p p G at hder_le_op
-    rw [derivedSeries_one] at hder_le_op
+    change Subgroup.derivedSeries G 1 ≤ Op_p'p p G at hder_le_op
+    rw [Subgroup.derivedSeries_one] at hder_le_op
     exact hder_le_op
   have hQcomm : IsMulCommutative (G ⧸ Op_p'p p G) := by
     exact (Subgroup.Normal.quotient_commutative_iff_commutator_le (N := Op_p'p p G)).2 hcomm_le

@@ -236,7 +236,7 @@ theorem closure_threePrime_unitarySU_two
   have hTdiag : ∀ A ∈ T, ∀ i j : Fin 2, i ≠ j →
       ((A : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) i j = 0 := by
     rintro _ ⟨u, rfl⟩ i j hij
-    fin_cases i <;> fin_cases j <;> simp_all [diagHom, diag2]
+    exact Matrix.diagonal_apply_ne _ hij
   obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := T)
   obtain ⟨a, m, hm, hqm⟩ := Nat.exists_eq_pow_mul_and_not_dvd (n := ℓ ^ f + 1) (by omega) 3
     (by norm_num)

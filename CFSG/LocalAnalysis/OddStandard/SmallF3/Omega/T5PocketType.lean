@@ -70,7 +70,7 @@ private lemma p2_sq : p2 * p2 = piOrth Q2 := by
   intro x
   funext i
   fin_cases i <;>
-    simp only [p2, Subgroup.coe_mul, LinearEquiv.mul_apply, coe_piOrth_apply, Pi.neg_apply]
+    simp only [p2, Subgroup.coe_mul, mul_apply_eq_comp, coe_piOrth_apply, Pi.neg_apply]
   · rfl
   · rfl
 
@@ -118,7 +118,7 @@ private lemma polar_Q2 (v x : P2) :
 private lemma p2_eq_refl_zero (x : P2) :
     rot2 x 0 = ((reflOf Q2 planeB planeB_ne_zero *
       reflOf Q2 planeA planeA_ne_zero : OGroup Q2) : P2 ≃ₗ[ZMod 3] P2) x 0 := by
-  rw [Subgroup.coe_mul, LinearEquiv.mul_apply, coe_reflOf_apply' planeB planeB_ne_zero,
+  rw [Subgroup.coe_mul, mul_apply_eq_comp, coe_reflOf_apply' planeB planeB_ne_zero,
     coe_reflOf_apply' planeA planeA_ne_zero, rot2_apply_zero]
   simp only [Pi.sub_apply, Pi.smul_apply, polar_Q2, Q2_planeA, Q2_planeB, planeA_apply_zero,
     planeA_apply_one, planeB_apply_zero, planeB_apply_one, smul_eq_mul]
@@ -127,7 +127,7 @@ private lemma p2_eq_refl_zero (x : P2) :
 private lemma p2_eq_refl_one (x : P2) :
     rot2 x 1 = ((reflOf Q2 planeB planeB_ne_zero *
       reflOf Q2 planeA planeA_ne_zero : OGroup Q2) : P2 ≃ₗ[ZMod 3] P2) x 1 := by
-  rw [Subgroup.coe_mul, LinearEquiv.mul_apply, coe_reflOf_apply' planeB planeB_ne_zero,
+  rw [Subgroup.coe_mul, mul_apply_eq_comp, coe_reflOf_apply' planeB planeB_ne_zero,
     coe_reflOf_apply' planeA planeA_ne_zero, rot2_apply_one]
   simp only [Pi.sub_apply, Pi.smul_apply, polar_Q2, Q2_planeA, Q2_planeB, planeA_apply_zero,
     planeA_apply_one, planeB_apply_zero, planeB_apply_one, smul_eq_mul]
@@ -157,7 +157,8 @@ private lemma detSpinorNorm_reflOf_planeA :
     apply Units.ext
     rw [val_unitOfInvertible, Q2_planeA]
     simp
-  rw [hunit, squareClassHom_apply]
+  rw [hunit, squareClassHom_apply, squareClass_def]
+  rfl
 
 private lemma detSpinorNorm_reflOf_planeB :
     detSpinorNorm Q2_nondegenerate (reflOf Q2 planeB planeB_ne_zero) =
@@ -169,6 +170,7 @@ private lemma detSpinorNorm_reflOf_planeB :
     rw [val_unitOfInvertible, Q2_planeB]
     simp
   rw [hunit, map_one]
+  rfl
 
 private lemma negClass_sq :
     Multiplicative.ofAdd (squareClass (-1 : (ZMod 3)ˣ)) ^ 2 = 1 := by

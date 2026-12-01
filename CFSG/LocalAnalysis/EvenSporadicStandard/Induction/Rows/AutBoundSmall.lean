@@ -56,7 +56,7 @@ theorem smallSub_isSolvable (Gs : Set G)
     intro y hy
     exact (hc x y hx hy).symm
   refine ⟨⟨2, ?_⟩⟩
-  rw [derivedSeries_succ, derivedSeries_succ, derivedSeries_zero]
+  rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero]
   have h1 : ⁅(⊤ : Subgroup X), ⊤⁆ ≤ V := hcomm_le
   refine eq_bot_iff.2 ?_
   calc ⁅⁅(⊤ : Subgroup X), ⊤⁆, ⁅(⊤ : Subgroup X), ⊤⁆⁆ ≤ ⁅V, V⁆ := Subgroup.commutator_mono h1 h1

@@ -101,7 +101,7 @@ theorem isFourRootInverterData_of_check {τ : Tag} (hτ : τ = .D4 ∨ τ = .E6 
     rw [h1, one_mul, inv_one, mul_one, pinnedX_neg] at this
     exact this.symm
   · refine orderOf_eq_prime (torusElt_neg_one_sq _) fun h1 => hzv ?_
-    rw [h1, Units.val_one, Module.End.one_apply]
+    rw [h1, Units.val_one, one_apply_eq_self]
 
 theorem odd_E6_E7_four_commuting_root_elements_with_inverters {ℓ : ℕ} [Fact ℓ.Prime]
     (hℓ : ℓ ≠ 2) (K : Type) [Field K] [CharP K ℓ] :

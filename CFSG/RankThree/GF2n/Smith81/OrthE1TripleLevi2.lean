@@ -66,7 +66,7 @@ theorem lv2Blk_gram (A : Matrix (Fin 2) (Fin 2) K) (hA : A.det = 1) :
   ext i j
   rcases i with i | i <;> rcases j with j | j <;> fin_cases i <;> fin_cases j <;>
     simp [lv2Blk, Matrix.fromBlocks, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two,
-      S0, Matrix.one_apply] <;>
+      S0, Matrix.one_apply, Function.swap_def] <;>
     first
     | ring1
     | linear_combination h2

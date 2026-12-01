@@ -243,9 +243,15 @@ theorem exists_eq_diagGL {M : GL (Fin (m + 1)) F}
     intro i h0
     have h1 : ((M * M⁻¹ : GL (Fin (m + 1)) F) : Matrix (Fin (m + 1)) (Fin (m + 1)) F) i i = 1 := by
       rw [mul_inv_cancel, Units.val_one, one_apply_eq]
-    rw [Units.val_mul, mul_apply, Finset.sum_eq_single i
-      (fun k _ hki => by rw [hM i k (Ne.symm hki), zero_mul])
-      (fun h => absurd (Finset.mem_univ i) h), h0, zero_mul] at h1
+    rw [Units.val_mul] at h1
+    rw [Matrix.mul_apply] at h1
+    have h2 : (∑ j, (M : Matrix (Fin (m + 1)) (Fin (m + 1)) F) i j *
+        ((M⁻¹ : GL (Fin (m + 1)) F) : Matrix (Fin (m + 1)) (Fin (m + 1)) F) j i)
+        = (M : Matrix (Fin (m + 1)) (Fin (m + 1)) F) i i *
+          ((M⁻¹ : GL (Fin (m + 1)) F) : Matrix (Fin (m + 1)) (Fin (m + 1)) F) i i :=
+      Finset.sum_eq_single i (fun k _ hki => by rw [hM i k (Ne.symm hki), zero_mul])
+        (fun h => absurd (Finset.mem_univ i) h)
+    rw [h2, h0, zero_mul] at h1
     exact zero_ne_one h1
   refine ⟨fun i => Units.mk0 _ (hne i), Units.ext ?_⟩
   rw [InnerDiagA.coe_diagGL]

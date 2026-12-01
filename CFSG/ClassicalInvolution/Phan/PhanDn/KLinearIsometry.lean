@@ -168,7 +168,7 @@ theorem exists_diagHom_mul_suEndN_eq (E : QuadExt F K σ) {n : ℕ} (hn : 1 ≤ 
   refine ⟨t, mkSU σ S hdetS hisoS, ?_⟩
   apply LinearEquiv.ext
   intro v
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   calc diagHom F σ n t (suEndN (F := F) σ n (mkSU σ S hdetS hisoS) v)
       = diagHom F σ n t (Matrix.mulVec S v) := by
           rw [suEndN_apply (F := F) σ n, mkSU_smul]

@@ -434,12 +434,12 @@ theorem not_isSolvable_of_isQuasisimple {X : Type*} [Group X] (hX : CFSG.Open.Is
     ¬ Group.IsSolvable X := by
   intro hs
   obtain ⟨hperf, hsimp⟩ := hX
-  have htop : ∀ k, derivedSeries X k = ⊤ := by
+  have htop : ∀ k, Subgroup.derivedSeries X k = ⊤ := by
     intro k
     induction k with
     | zero => rfl
     | succ k ih =>
-      rw [derivedSeries_succ, ih, ← _root_.commutator_def]
+      rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def]
       exact hperf
   obtain ⟨k, hk⟩ := hs.solvable
   have hbot : (⊤ : Subgroup X) = ⊥ := by rw [← htop k, hk]

@@ -125,9 +125,9 @@ theorem Mat_eq_one
     have hn' : canonicalRep (coxeterSystem τ) K w' = b⁻¹ * (g : ModGL τ K) * v⁻¹ := by
       rw [← hgbv]
       group
-    rw [hn', Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+    rw [hn', Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       hfix _ (D.mem_module_of_mem (inv_mem hvS) (D.vec_mem j)), Units.val_mul,
-      Module.End.mul_apply]
+      mul_apply_eq_comp]
   have hprec : ∀ j j' : Fin n, w j' = w' • w j → ¬j < j' := by
     intro j j' hj' hlt
     obtain ⟨ε, hε, hne⟩ := KE.canonicalRep_rootVec_of_isRoot (K := K) w' (D.isRoot j)

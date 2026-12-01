@@ -194,7 +194,7 @@ theorem le_centralizer_of_le_sup_centralizer {K J : Subgroup G} {b : G} (hKperf 
         _ = c⁻¹ * (c * b) * c⁻¹ := by rw [h1]
         _ = b * c⁻¹ := by group
     have hkb : k ∈ centralizer ({b} : Set G) := by
-      rw [mem_centralizer_singleton_iff]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq]
       have hk' : k = c⁻¹ * j := by rw [hjck]; group
       rw [hk', mul_assoc, hjb, ← mul_assoc, hcb, mul_assoc]
     refine ⟨⟨k, hk, hkb⟩, ?_⟩
@@ -298,7 +298,7 @@ theorem le_normalizer_oddResidualIn (Y : Subgroup G) :
   rw [oddResidualIn_eq_map_primeResidual]
   refine le_normalizer_of_forall_conj_mem fun c hc x hx => ?_
   obtain ⟨y, hy, rfl⟩ := hx
-  refine ⟨⟨c, hc⟩ * y * ⟨c, hc⟩⁻¹, Normal.conj_mem inferInstance y hy _, ?_⟩
+  refine ⟨⟨c, hc⟩ * y * ⟨c, hc⟩⁻¹, Normal.conj_mem y hy _, ?_⟩
   simp
 
 omit [Finite G] in

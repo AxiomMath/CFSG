@@ -23,7 +23,7 @@ private lemma commute_of_finrank_eq_one {V : Type*} [AddCommGroup V] [Module k V
   obtain ⟨d, hd, -⟩ := LinearMap.existsUnique_eq_smul_id_of_finrank_eq_one h g
   rw [hc, hd]
   ext v
-  simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.id_apply, smul_smul,
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.id_apply, smul_smul,
     mul_comm]
 
 theorem exists_map_eq_of_irreducible {ρ : Representation k Γ E}
@@ -39,7 +39,7 @@ theorem exists_map_eq_of_irreducible {ρ : Representation k Γ E}
     · intro g x hx
       obtain ⟨w, hw, rfl⟩ := Submodule.mem_map.mp hx
       have hx' : ρ h (ρ g w) = ρ (h * g) w := by
-        rw [← Module.End.mul_apply, ← map_mul]
+        rw [← mul_apply_eq_comp, ← map_mul]
       rw [hx']
       exact Submodule.mem_iSup_of_mem (h * g) (Submodule.mem_map_of_mem hw)
     · simp
@@ -85,7 +85,7 @@ theorem finrank_eq_of_irreducible {ρ : Representation k Γ E}
   have hinj : Function.Injective (ρ g) := by
     intro x y hxy
     have h := congrArg (ρ g⁻¹) hxy
-    simpa [← Module.End.mul_apply, ← map_mul] using h
+    simpa [← mul_apply_eq_comp, ← map_mul] using h
   rw [← hg]
   exact (Submodule.equivMapOfInjective (ρ g) hinj (W i)).finrank_eq
 
@@ -193,8 +193,8 @@ theorem not_dvd_card_of_finrank_eq_one [Finite Γ] {ρ : Representation k Γ E}
       let fy : ↥(W i) →ₗ[k] ↥(W i) := (ρ y).restrict hymaps
       have hcf : fx * fy = fy * fx := commute_of_finrank_eq_one (hline i) fx fy
       have hpt := congrArg (fun e : ↥(W i) →ₗ[k] ↥(W i) => (e ⟨w, hw⟩ : ↥(W i))) hcf
-      simp only [Module.End.mul_apply] at hpt
-      rw [Module.End.mul_apply, Module.End.mul_apply]
+      simp only [mul_apply_eq_comp] at hpt
+      rw [mul_apply_eq_comp, mul_apply_eq_comp]
       exact congrArg Subtype.val hpt
     · simp
     · intro u v hu hv
@@ -220,8 +220,10 @@ theorem not_dvd_card_of_finrank_eq_one [Finite Γ] {ρ : Representation k Γ E}
     refine Subgroup.Normal.mk fun n hn g => ?_
     rw [Subgroup.mem_map] at hn ⊢
     obtain ⟨d, hdA', hdn⟩ := hn
-    have hconj : g * (d : Γ) * g⁻¹ ∈ D :=
-      Subgroup.Normal.conj_mem (MonoidHom.normal_ker π) d d.2 g
+    have hconj : g * (d : Γ) * g⁻¹ ∈ D := by
+      show g * (d : Γ) * g⁻¹ ∈ π.ker
+      simpa only [inv_inv] using
+        Subgroup.Normal.conj_mem' (MonoidHom.normal_ker π) (d : Γ) d.2 g⁻¹
     refine ⟨⟨g * (d : Γ) * g⁻¹, hconj⟩, ?_, ?_⟩
     · rw [CommGroup.mem_primaryComponent] at hdA' ⊢
       obtain ⟨k, hk⟩ := hdA'

@@ -399,7 +399,7 @@ private theorem u42_charpoly_form {K : Type} [Field K] (hK2 : (2 : K) = 0)
     rwa [hdeg] at this
   have hcoeff : ∀ i, i ≤ 4 → A.charpoly.coeff (4 - i) = (A.charpoly.coeff i) ^ 2 := by
     intro i hi
-    have := congrArg (fun p => Polynomial.coeff p i) hrev
+    have := congrArg (fun p => p.coeff i) hrev
     simp only [Polynomial.coeff_reverse, Polynomial.coeff_map, hdeg] at this
     rw [Polynomial.revAt_le (by omega), hf] at this
     exact this

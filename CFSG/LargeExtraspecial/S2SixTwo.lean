@@ -38,8 +38,8 @@ theorem Realizes.conj {F : Submodule (ZMod 2) V} {N : Submodule (ZMod 2) M}
   refine ⟨fun v hv => hN x hx _ (hτ.1 v hv),
     fun v hv h => hτ.2.1 v hv ((ρ x).map_eq_zero_iff.mp h), fun g hg v hv => ?_⟩
   simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
-  rw [hτ.2.2 g hg v hv, map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-    ← LinearEquiv.mul_apply (ρ x⁻¹), ← map_mul, inv_mul_cancel, map_one]
+  rw [hτ.2.2 g hg v hv, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+    ← mul_apply_eq_comp (ρ x⁻¹), ← map_mul, inv_mul_cancel, map_one]
   rfl
 
 omit [FiniteDimensional (ZMod 2) M] in
@@ -151,8 +151,8 @@ theorem eq_self_of_finrank_two {F : Submodule (ZMod 2) V} {N : Submodule (ZMod 2
       rw [hφE v hv]
       exact Subtype.ext (eichler_mul hpv hpφv).symm
     have hvv : E v * E v = 1 := Subtype.ext (eichler_mul_self hpv)
-    rw [hEuv, map_mul, LinearEquiv.mul_apply, hρ _ (hEL v hv).2 w hw,
-      ← LinearEquiv.mul_apply, ← map_mul, hvv, map_one]
+    rw [hEuv, map_mul, mul_apply_eq_comp, hρ _ (hEL v hv).2 w hw,
+      ← mul_apply_eq_comp, ← map_mul, hvv, map_one]
     rfl
   have ha2 : ∀ v ∈ perp q K, v ≠ 0 → q v = 0 → q (φ v) = 0 := by
     intro v hv hv0 hqv

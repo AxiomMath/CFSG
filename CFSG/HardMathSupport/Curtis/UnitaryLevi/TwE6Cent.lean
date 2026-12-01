@@ -309,7 +309,8 @@ theorem eightyOne_dvd_centralizer_G (s : ↥(N1 K σ)) (hs : s ∈ torusT K σ h
     obtain ⟨t, ht⟩ := mem_torusT_of_mem_sup K σ hq hσ hs ((pi1_eq_one_iff K σ s).1 hx)
     have hle : torusT K σ hq hσ ≤ Subgroup.centralizer ({s} : Set ↥(N1 K σ)) := by
       rintro _ ⟨u, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← ht, ← map_mul, ← map_mul, mul_comm]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← ht, ← map_mul,
+        ← map_mul, mul_comm]
     have h81 : 81 ∣ Nat.card (torusT K σ hq hσ) := by
       rw [card_torusT K σ hq hσ hK]
       have : (3 : ℕ) ^ 4 ∣ (q - 1) ^ 4 := pow_dvd_pow_of_dvd h3 4
@@ -354,7 +355,7 @@ theorem exists_sylow_centralizer_kill_twE6 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf 
       Subgroup.centralizer ({Subgroup.inclusion (graphFixedRootMonomial_le TwistTag.E6 K σ) s₀} :
         Set ↥(graphFixedRootGroup TwistTag.E6 K σ)) := by
     rintro _ ⟨c, hc, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     exact congrArg _ (Subgroup.mem_centralizer_singleton_iff.1 hc)
   have hmap := Subgroup.card_map_of_injective
     (Subgroup.inclusion_injective (graphFixedRootMonomial_le TwistTag.E6 K σ))

@@ -436,7 +436,7 @@ theorem fusP42Eight_holds : FusP42Eight := by
   · rw [mem_subgroupOf]
     exact mem_centralizer_of_fix8 hS d fun i hi => (omAct8_eq_iff hS d hQ2 _ _ _).1 (hg' i hi)
   · rw [omAct8_eq_iff, mem_subgroupOf, mem_inf, hcz, mem_centralizer_singleton_iff,
-      mul_inv_eq_iff_eq_mul]
+      commute_iff_eq, mul_inv_eq_iff_eq_mul]
     simp only [g'.2, true_and]
   · rw [omAct8_eq_iff, vElt8_false, bG8_zero, mul_one, mul_inv_cancel]
   · obtain ⟨⟨k, b⟩, hω⟩ : ∃ ω : Om, omAct8 hS d hQ2 g' (0, true) = ω := ⟨_, rfl⟩

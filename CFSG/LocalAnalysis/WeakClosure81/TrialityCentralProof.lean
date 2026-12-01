@@ -131,13 +131,13 @@ theorem center_le_commutator_of_index_two [Finite X] {s : X} (hs : s * s = 1)
       rw [pow_succ, pow_mul, pow_two, hs, one_pow, one_mul] at hk
       apply hsM
       simpa [mul_assoc] using hMn.conj_mem _ hk g₀
-  have hVs : (Abelianization.of : ↥M →* Abelianization ↥M).transfer s = 1 := by
+  have hVs : (Group.Abelianization.of : ↥M →* Group.Abelianization ↥M).transfer s = 1 := by
     have h2 : s ^ M.index = 1 := by rw [hM, pow_two, hs]
     rw [MonoidHom.transfer_eq_pow _ s keys]
-    convert map_one (Abelianization.of : ↥M →* Abelianization ↥M)
-  have hV : ∀ x, (Abelianization.of : ↥M →* Abelianization ↥M).transfer x = 1 := by
+    convert map_one (Group.Abelianization.of : ↥M →* Group.Abelianization ↥M)
+  have hV : ∀ x, (Group.Abelianization.of : ↥M →* Group.Abelianization ↥M).transfer x = 1 := by
     have hle : Subgroup.normalClosure ({s} : Set X) ≤
-        (Abelianization.of : ↥M →* Abelianization ↥M).transfer.ker :=
+        (Group.Abelianization.of : ↥M →* Group.Abelianization ↥M).transfer.ker :=
       Subgroup.normalClosure_le_normal (Set.singleton_subset_iff.mpr (MonoidHom.mem_ker.mpr hVs))
     rw [hncl] at hle
     exact fun x => MonoidHom.mem_ker.mp (hle (Subgroup.mem_top x))
@@ -146,9 +146,9 @@ theorem center_le_commutator_of_index_two [Finite X] {s : X} (hs : s * s = 1)
     intro k g₀ _
     rw [mul_assoc, ← Subgroup.mem_center_iff.mp (Subgroup.pow_mem _ hz k) g₀, ← mul_assoc,
       inv_mul_cancel, one_mul]
-  have h1 := MonoidHom.transfer_eq_pow (Abelianization.of : ↥M →* Abelianization ↥M) z keyz
+  have h1 := MonoidHom.transfer_eq_pow (Group.Abelianization.of : ↥M →* Group.Abelianization ↥M) z keyz
   have h2 : (⟨z ^ M.index, MonoidHom.transfer_eq_pow_aux z keyz⟩ : ↥M) ∈ commutator ↥M := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker, ← h1]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker, ← h1]
     exact hV z
   have h3 : z ^ M.index ∈ ⁅M, M⁆ := by
     rw [← Subgroup.map_subtype_commutator]
@@ -302,8 +302,8 @@ private theorem index_commutator_orthogonalPlus_four_le_two {F : Type} [Field F]
       _ .POmegaPlus (.inr (.inl rfl)) 4 2 f h F hF (quadPlus 4 F) (coe_quadPlus 4 F)
       (MulEquiv.refl _)).2.2 rfl
   calc (commutator ↥(CFSG.PGLModel.orthogonalPlus 4 F)).index
-      = Nat.card (Abelianization ↥(CFSG.PGLModel.orthogonalPlus 4 F)) := rfl
-    _ = Nat.card (Abelianization ↥(TauCeti.QuadraticMap.orthogonalGroup (quadPlus 4 F))) :=
+      = Nat.card (Group.Abelianization ↥(CFSG.PGLModel.orthogonalPlus 4 F)) := rfl
+    _ = Nat.card (Group.Abelianization ↥(TauCeti.QuadraticMap.orthogonalGroup (quadPlus 4 F))) :=
         Nat.card_congr (orthogonalPlusFourEquiv F).abelianizationCongr.toEquiv
     _ ≤ 2 := hab
 

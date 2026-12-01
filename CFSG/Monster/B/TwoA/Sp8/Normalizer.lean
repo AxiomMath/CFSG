@@ -93,16 +93,16 @@ theorem range_rhoX :
     exact ⟨⟨n, hn⟩, rfl⟩
 
 theorem rhoX_mem_Sp
-    (x : Xgrp) : rhoX x ∈ TauCeti.BilinForm.isometryGroup b0 :=
+    (x : Xgrp) : rhoX x ∈ LinearMap.BilinForm.isometryGroup b0 :=
   conjImage_X_le (range_rhoX ▸ ⟨x, rfl⟩)
 
 @[expose] def rhoXSp :
-    Xgrp →* TauCeti.BilinForm.isometryGroup b0 :=
+    Xgrp →* LinearMap.BilinForm.isometryGroup b0 :=
   rhoX.codRestrict _ rhoX_mem_Sp
 
 theorem coe_rhoXSp
     (x : Xgrp) :
-    ((rhoXSp x : TauCeti.BilinForm.isometryGroup b0) : V8 ≃ₗ[ZMod 2] V8) = rhoX x := rfl
+    ((rhoXSp x : LinearMap.BilinForm.isometryGroup b0) : V8 ≃ₗ[ZMod 2] V8) = rhoX x := rfl
 
 theorem aEquiv_rhoX
     (x : Xgrp) (v : V8) :
@@ -149,8 +149,8 @@ theorem natCard_V8 : Nat.card V8 = 256 := by
   norm_num
 
 theorem subSp_smul
-    {P : Subgroup (TauCeti.BilinForm.isometryGroup b0)} (g : P) (v : V8) :
-    g • v = ((g : TauCeti.BilinForm.isometryGroup b0) : V8 ≃ₗ[ZMod 2] V8) v := rfl
+    {P : Subgroup (LinearMap.BilinForm.isometryGroup b0)} (g : P) (v : V8) :
+    g • v = ((g : LinearMap.BilinForm.isometryGroup b0) : V8 ≃ₗ[ZMod 2] V8) v := rfl
 
 attribute [local instance] xAction
 
@@ -194,7 +194,7 @@ theorem natCard_Xgrp :
   exact card_mul255 hc hs hi'
 
 theorem nonempty_Sp_equiv :
-    Nonempty (TauCeti.BilinForm.isometryGroup b0 ≃*
+    Nonempty (LinearMap.BilinForm.isometryGroup b0 ≃*
     CFSG.Assembly.LowTwoRank.StatedSp 4 (ZMod 2)) := by
   obtain ⟨m, b, hm, hb⟩ :=
     CFSG.ComponentClassification.CatalogueBAlternatingIsometry.exists_symplectic_basis b0 b0_isAlt
@@ -225,7 +225,7 @@ theorem rhoXSp_surjective :
   have hx' : rhoX x e0 = (s : V8 ≃ₗ[ZMod 2] V8) e0 := hx
   have hst : (rhoX x)⁻¹ * s ∈ SpX := by
     refine mem_SpX.2 ⟨Subgroup.mul_mem _ (Subgroup.inv_mem _ (rhoX_mem_Sp x)) s.2, ?_⟩
-    rw [LinearEquiv.mul_apply, ← hx']
+    rw [mul_apply_eq_comp, ← hx']
     exact (rhoX x).symm_apply_apply e0
   rw [← conjImage_H1_eq] at hst
   obtain ⟨n, hn, hnf⟩ := hst
@@ -282,9 +282,9 @@ theorem natCard_Lgrp :
   exact hk.symm.trans (card_div2 h hr natCard_Xgrp)
 
 theorem pCore_Sp_eq_bot :
-    CFSG.pCore 2 (TauCeti.BilinForm.isometryGroup b0) = ⊥ := by
+    CFSG.pCore 2 (LinearMap.BilinForm.isometryGroup b0) = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set P := CFSG.pCore 2 (TauCeti.BilinForm.isometryGroup b0)
+  set P := CFSG.pCore 2 (LinearMap.BilinForm.isometryGroup b0)
   have hP : IsPGroup 2 P := CFSG.pCore_isPGroup
   have hN : P.Normal := CFSG.pCore_normal
   have h0 : (0 : V8) ∈ MulAction.fixedPoints P V8 := fun g => by
@@ -295,29 +295,29 @@ theorem pCore_Sp_eq_bot :
     intro g v
     by_cases hv : v = 0
     · rw [hv, subSp_smul, map_zero]
-    obtain ⟨s, rfl⟩ : v ∈ MulAction.orbit (TauCeti.BilinForm.isometryGroup b0) w := by
-      have hw' : w ∈ MulAction.orbit (TauCeti.BilinForm.isometryGroup b0) e0 := by
+    obtain ⟨s, rfl⟩ : v ∈ MulAction.orbit (LinearMap.BilinForm.isometryGroup b0) w := by
+      have hw' : w ∈ MulAction.orbit (LinearMap.BilinForm.isometryGroup b0) e0 := by
         rw [orbit_Sp_e0]
         exact Ne.symm hw0
-      have hv' : v ∈ MulAction.orbit (TauCeti.BilinForm.isometryGroup b0) e0 := by
+      have hv' : v ∈ MulAction.orbit (LinearMap.BilinForm.isometryGroup b0) e0 := by
         rw [orbit_Sp_e0]
         exact hv
       rw [MulAction.orbit_eq_iff.2 hw']
       exact hv'
-    have hc : s⁻¹ * (g : TauCeti.BilinForm.isometryGroup b0) * s ∈ P := by
+    have hc : s⁻¹ * (g : LinearMap.BilinForm.isometryGroup b0) * s ∈ P := by
       have := hN.conj_mem _ g.2 s⁻¹
       simpa using this
-    have hw2 : (s⁻¹ * (g : TauCeti.BilinForm.isometryGroup b0) * s) • w = w := hw ⟨_, hc⟩
-    have e : (g : TauCeti.BilinForm.isometryGroup b0) • (s • w) =
-        s • ((s⁻¹ * (g : TauCeti.BilinForm.isometryGroup b0) * s) • w) := by
+    have hw2 : (s⁻¹ * (g : LinearMap.BilinForm.isometryGroup b0) * s) • w = w := hw ⟨_, hc⟩
+    have e : (g : LinearMap.BilinForm.isometryGroup b0) • (s • w) =
+        s • ((s⁻¹ * (g : LinearMap.BilinForm.isometryGroup b0) * s) • w) := by
       rw [mul_smul, mul_smul, smul_inv_smul]
-    change (g : TauCeti.BilinForm.isometryGroup b0) • (s • w) = s • w
+    change (g : LinearMap.BilinForm.isometryGroup b0) • (s • w) = s • w
     rw [e, hw2]
   refine (Subgroup.eq_bot_iff_forall _).2 fun g hg => ?_
   apply Subtype.ext
   rw [OneMemClass.coe_one]
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.coe_one, id]
+  rw [FunLike.coe_one_eq_id, id]
   exact (subSp_smul ⟨g, hg⟩ v).symm.trans (hfix ⟨g, hg⟩ v)
 
 theorem pCore_Xgrp :
@@ -350,14 +350,14 @@ theorem full_short_symplectic_eight_normalizer :
     Subgroup.normalizer (A8 : Set Dfull) = Xgrp ∧ Xgrp ≤ Shat ∧
     Xgrp ⊓ Subgroup.centralizer {xhat} = H1 ∧
     (∀ (x : Xgrp) (v : Fin 8 → ZMod 2), (aEquiv (Multiplicative.ofAdd
-      (((rhoXSp x : TauCeti.BilinForm.isometryGroup b0) : V8 ≃ₗ[ZMod 2] V8) v)) : Dfull) =
+      (((rhoXSp x : LinearMap.BilinForm.isometryGroup b0) : V8 ≃ₗ[ZMod 2] V8) v)) : Dfull) =
         x * aEquiv (Multiplicative.ofAdd v) * (x : Dfull)⁻¹) ∧
     Function.Surjective rhoXSp ∧ rhoXSp.ker = Lgrp.subgroupOf Xgrp ∧
     Lgrp = Subgroup.centralizer (A8 : Set Dfull) ∧ Lgrp ≤ Xgrp ∧
     (CFSG.pCore 2 Xgrp).map Xgrp.subtype = Lgrp ∧ Nat.card Lgrp = 2 ^ 25 ∧
     Nat.card Xgrp = 1589728887019929600 ∧
-    Nat.card (TauCeti.BilinForm.isometryGroup b0) = 47377612800 ∧
-    Nonempty (TauCeti.BilinForm.isometryGroup b0 ≃*
+    Nat.card (LinearMap.BilinForm.isometryGroup b0) = 47377612800 ∧
+    Nonempty (LinearMap.BilinForm.isometryGroup b0 ≃*
       CFSG.Assembly.LowTwoRank.StatedSp 4 (ZMod 2)) ∧
     Nat.card (CFSG.Assembly.LowTwoRank.StatedSp 4 (ZMod 2)) = 47377612800 ∧
     A8 ≤ Lgrp ∧ A8.subgroupOf Lgrp ≤ Subgroup.center Lgrp ∧

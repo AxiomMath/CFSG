@@ -82,7 +82,7 @@ theorem exists_levi_move4 [CharP K 2] {μ γ : Fin e7Data.d} (hμ : μ ∈ idx0)
     · have hc₁ : Commute (nBeta K β₁) (e7Data_valid.xm K theta4 a) := nBeta_comm_theta4 hβ₁P a
       have hc₂ : Commute (nBeta K β₂) (e7Data_valid.xm K theta4 a) := nBeta_comm_theta4 hβ₂P a
       exact hc₂.mul_left hc₁
-    · rw [act7_mul, LinearEquiv.mul_apply,
+    · rw [act7_mul, mul_apply_eq_comp,
         act7_nBeta_single (K := K) (perp_iff.1 (Perp4_subset_Perp hβ₁P)).1 hμβ₁, hν,
         act7_nBeta_single (K := K) (perp_iff.1 (Perp4_subset_Perp hβ₂P)).1 hνβ₂, hshift]
 

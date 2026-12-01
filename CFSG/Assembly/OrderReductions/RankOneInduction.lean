@@ -62,7 +62,7 @@ theorem coreFree_centrality_of_proper_normal_step
   classical
   generalize order_eq : Nat.card group = order
   induction order using Nat.strong_induction_on generalizing group with
-  | h order induction_hypothesis =>
+  | ind order induction_hypothesis =>
       rcases proper_normal_step group no_four core_bot involution with
         ⟨normal, normal_normal, normal_proper, mem_normal⟩ | ⟨sylow, cyclic⟩
       · have := normal_normal

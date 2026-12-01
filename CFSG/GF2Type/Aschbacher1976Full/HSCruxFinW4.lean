@@ -100,7 +100,7 @@ theorem freeVec_map {N : Subgroup (V ≃ₗ[ZMod 2] V)} [Finite N] {g : V ≃ₗ
     have h' : g * (g⁻¹ * n * g) * g⁻¹ = g * 1 * g⁻¹ := by rw [h]
     simpa [mul_assoc] using h'
   apply hx _ hm hm1
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [hfix]
   exact g.symm_apply_apply x
 

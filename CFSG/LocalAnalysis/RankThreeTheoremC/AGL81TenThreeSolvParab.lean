@@ -23,7 +23,7 @@ private theorem false_of_perfect_of_symThree {G : Type} [Group G] {I : Subgroup 
     rw [commutator_def]
     apply map_injective I.subtype_injective
     rw [map_commutator, ← MonoidHom.range_eq_map, range_subtype, hp]
-  have hker : commutator ↥I ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hker : commutator ↥I ≤ f.ker := Group.Abelianization.commutator_le_ker f
   rw [htop] at hker
   obtain ⟨x, hx⟩ := (e.surjective.comp (QuotientGroup.mk'_surjective _)) (Equiv.swap 0 1)
   have h1 : f x = 1 := hker (mem_top x)

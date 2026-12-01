@@ -128,7 +128,7 @@ theorem k5Rows_eq {R : List (ℕ × List ℕ)} (hR : ∀ r ∈ R, ∀ c ∈ r.2,
       rw [Bool.eq_iff_iff]
       simp only [beq_iff_eq, Nat.add_right_cancel_iff]
     rw [e]
-    try rfl
+    rfl
 
 theorem cInvC_K5 : cInvC mulK sInvListLit = k5Rows sInvR := by
   funext x

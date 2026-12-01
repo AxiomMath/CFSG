@@ -57,7 +57,7 @@ theorem cs_injective {n k l : ℕ} (hk : k < n) (hl : l < n) (h : cs n k = cs n 
   have h1 := congrArg (fun p => p ⟨k, by omega⟩) h
   simp only [swap_apply_def] at h1
   split_ifs at h1 <;> simp_all [Fin.ext_iff]
-  all_goals omega
+  omega
 
 @[expose] def cEnd (n : ℕ) : Perm (Fin (n + 1)) := cs n (n - 2) * cs n (n - 1)
 

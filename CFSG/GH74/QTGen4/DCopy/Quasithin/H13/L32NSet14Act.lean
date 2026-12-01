@@ -108,7 +108,7 @@ theorem exists_rep_F4 : ∃ ψ : ↥(nX T V) →* Matrix.SpecialLinearGroup (Fin
     refine le_antisymm (hσle x) fun w hw => ?_
     refine ⟨σ x⁻¹ w, hσle x⁻¹ ⟨w, hw, rfl⟩, ?_⟩
     show σ x (σ x⁻¹ w) = w
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     rfl
   let ρX : ↥(nX T V) →* ((Additive ↥V ⧸ W₁) ≃ₗ[ZMod 2] (Additive ↥V ⧸ W₁)) :=
     { toFun := fun x => Submodule.Quotient.equiv W₁ W₁ (σ x) (hσW x)
@@ -130,7 +130,7 @@ theorem exists_rep_F4 : ∃ ψ : ↥(nX T V) →* Matrix.SpecialLinearGroup (Fin
   · intro hx
     refine ⟨x.2.1, x.2.2, fun v hv => ?_⟩
     have h1 := LinearEquiv.congr_fun hx (Submodule.Quotient.mk (Additive.ofMul (⟨v, hv⟩ : ↥V)))
-    rw [hρX, LinearEquiv.coe_one, id_eq, Submodule.Quotient.eq, hW₁, mem_subOf] at h1
+    rw [hρX, FunLike.coe_one_eq_id, id_eq, Submodule.Quotient.eq, hW₁, mem_subOf] at h1
     have e1 : ((Additive.toMul (σ x (Additive.ofMul ⟨v, hv⟩) - Additive.ofMul ⟨v, hv⟩) :
         ↥V) : G) = (x : G) * v * (x : G)⁻¹ * v⁻¹ := by
       rw [toMul_sub, Subgroup.coe_div, hσ, div_eq_mul_inv]
@@ -141,7 +141,7 @@ theorem exists_rep_F4 : ∃ ψ : ↥(nX T V) →* Matrix.SpecialLinearGroup (Fin
     apply LinearEquiv.ext
     intro q
     obtain ⟨v, rfl⟩ := Submodule.Quotient.mk_surjective W₁ q
-    rw [hρX, LinearEquiv.coe_one, id_eq, Submodule.Quotient.eq, hW₁, mem_subOf]
+    rw [hρX, FunLike.coe_one_eq_id, id_eq, Submodule.Quotient.eq, hW₁, mem_subOf]
     have e1 : ((Additive.toMul (σ x v - v) : ↥V) : G) =
         (x : G) * ((Additive.toMul v : ↥V) : G) * (x : G)⁻¹ *
           ((Additive.toMul v : ↥V) : G)⁻¹ := by

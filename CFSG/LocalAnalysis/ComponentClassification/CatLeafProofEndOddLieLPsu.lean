@@ -89,11 +89,11 @@ theorem false_of_config_psu (hu : UnitaryFieldData p f K) (hp2 : p ≠ 2) (hn : 
         · obtain ⟨a, ha⟩ := hne
           refine ⟨-1, neg_ne_zero.2 one_ne_zero, ?_⟩
           ext i j
-          simp [signMat, diagonal_apply, one_apply, hcon a ha i]
+          simp [signMat, diagonal_apply, Matrix.one_apply, hcon a ha i]
         · rw [Finset.not_nonempty_iff_eq_empty] at hne
           refine ⟨1, one_ne_zero, ?_⟩
           ext i j
-          simp [signMat, diagonal_apply, one_apply, hne]
+          simp [signMat, diagonal_apply, Matrix.one_apply, hne]
       have e : Am = (l * s) • 1 := by
         calc Am = Hm * ((Hm.map hu.bar)ᵀ * Am * Hm) * (Hm.map hu.bar)ᵀ := by
               simp only [← Matrix.mul_assoc, hHH, Matrix.one_mul]

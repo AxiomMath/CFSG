@@ -125,6 +125,7 @@ theorem mem_centralizer_t4_iff
         ((key g).1 hr0), rfl⟩
     · refine Or.inr ⟨g, (Subgroup.mem_centralizer_singleton_iff (g := t4J) (k := g)).2
         ((key g).1 ?_), rfl⟩
+      change (jR g * cR) * jR t4J = jR t4J * (jR g * cR) at hr0
       have e : jR g * cR * jR t4J = jR g * jR t4J * cR := by
         rw [mul_assoc, ← cR_comm_t4, ← mul_assoc]
       rw [e] at hr0
@@ -134,6 +135,7 @@ theorem mem_centralizer_t4_iff
         ((key g).2 ((Subgroup.mem_centralizer_singleton_iff (g := t4J) (k := g)).1 hg))
     · refine (Subgroup.mem_centralizer_singleton_iff (g := jR t4J) (k := jR g * cR)).2 ?_
       have h1 := (key g).2 ((Subgroup.mem_centralizer_singleton_iff (g := t4J) (k := g)).1 hg)
+      change (jR g * cR) * jR t4J = jR t4J * (jR g * cR)
       rw [mul_assoc, ← cR_comm_t4, ← mul_assoc, h1, mul_assoc]
 
 theorem CR_t4_eq :

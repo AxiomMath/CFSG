@@ -185,7 +185,7 @@ private theorem burnsideB2a_card_eq_two_pow {W : Type} [Group W] [Finite W] (h :
 private theorem burnsideB2a_rk_eq {W : Type} [Group W] {k : ℕ} (hk : Nat.card W = 2 ^ k) :
     CFSG.Quasithin.rk W = k := by
   unfold CFSG.Quasithin.rk
-  rw [hk, padicValNat.prime_pow]
+  rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 private theorem burnsideB2a_index_eq_pow_rkIdx {W : Type} [Group W] [Finite W] {k : ℕ}
     (hk : Nat.card W = 2 ^ k) (H : Subgroup W) :
@@ -195,7 +195,7 @@ private theorem burnsideB2a_index_eq_pow_rkIdx {W : Type} [Group W] [Finite W] {
     exact H.index_dvd_card
   obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hd
   unfold CFSG.Quasithin.rkIdx
-  rw [hi, padicValNat.prime_pow]
+  rw [hi, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 end BurnsideB2a
 
@@ -1260,7 +1260,7 @@ private theorem burnsideB2d_pow_mul_mem {G : Type*} [Group G] {K : Subgroup G} [
     | succ m ih =>
       obtain ⟨k', hk', h⟩ := ih
       have hc : d⁻¹ * k' * d ∈ K := by
-        have := Subgroup.Normal.conj_mem inferInstance k' hk' d⁻¹
+        have := (inferInstance : K.Normal).conj_mem k' hk' d⁻¹
         rwa [inv_inv] at this
       refine ⟨(d⁻¹ * k' * d) * k, K.mul_mem hc hk, ?_⟩
       rw [pow_succ, h, pow_succ]
@@ -1404,7 +1404,9 @@ private theorem burnsideB2d_main {G : Type} [Group G] [Finite G] {T Z : Subgroup
   refine ⟨hP, hC, le_antisymm ?_ ?_⟩
   · refine CFSG.Quasithin.conjClosure_le fun h _ z hz => ?_
     have hzK := burnsideB2d_le_sup_center hT hU hZT (CFSG.Quasithin.le_conjClosure Z ⊤) hz
-    exact Subgroup.Normal.conj_mem inferInstance z hzK h
+    have hN : (⁅CFSG.Quasithin.conjClosure Z ⊤, (⊤ : Subgroup G)⁆ ⊔
+        (CFSG.Quasithin.conjClosure Z ⊤ ⊓ Subgroup.center G)).Normal := inferInstance
+    exact hN.conj_mem z hzK h
   · exact sup_le (Subgroup.commutator_le_left _ _) inf_le_left
 
 end BurnsideB2d

@@ -60,7 +60,7 @@ theorem relatorLetters_P23 : P23.relatorLetters = CFSG.Sporadic.Bridge.Fi23GPL.N
 
 theorem generatorCount_P23 : P23.generatorCount = 10 := by
   rw [P23_eq]
-  simp [GroupPresentation.generatorCount]
+  simp
 
 theorem rels_X : ∀ w ∈ P23.relatorLetters, wordVal xS w = 1 := by
   rw [relatorLetters_P23]

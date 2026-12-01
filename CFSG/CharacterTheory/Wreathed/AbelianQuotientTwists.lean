@@ -62,7 +62,7 @@ variable {G : Type*} [Group G] (N : Subgroup G) [N.Normal]
   map_mul' x y := by
     ext v
     simp only [QuotientGroup.mk_mul, map_mul, Units.val_mul, LinearMap.smul_apply,
-      Module.End.mul_apply, map_smul, smul_smul, mul_comm]
+      mul_apply_eq_comp, map_smul, smul_smul, mul_comm]
 
 variable {V : Type*} [AddCommGroup V] [Module ℂ V]
 
@@ -172,7 +172,7 @@ theorem quotientTwist_injective [Fintype G] [FiniteDimensional ℂ V] (ρ : Repr
       intro h0
       apply hv
       have := congrArg (ρ g⁻¹) h0
-      simpa [← Module.End.mul_apply, ← map_mul] using this
+      simpa [← mul_apply_eq_comp, ← map_mul] using this
     have h3 := smul_left_injective ℂ hgv h1
     have h4 : c * ((mu (g : G ⧸ N) : ℂ) - (lam (g : G ⧸ N) : ℂ)) = 0 := by
       linear_combination h3
@@ -238,10 +238,10 @@ theorem inducedFunction_one_apply (g : G) :
     intro c
     constructor
     · intro h
-      have := Subgroup.Normal.conj_mem inferInstance _ h c
+      have := Subgroup.Normal.conj_mem _ h c
       simpa [mul_assoc] using this
     · intro h
-      have := Subgroup.Normal.conj_mem inferInstance _ h c⁻¹
+      have := Subgroup.Normal.conj_mem _ h c⁻¹
       simpa [mul_assoc] using this
   have hterm : ∀ c : G, (if hmember : c⁻¹ * g * c ∈ N then (1 : N → ℂ) ⟨_, hmember⟩ else 0) =
       if g ∈ N then 1 else 0 := by

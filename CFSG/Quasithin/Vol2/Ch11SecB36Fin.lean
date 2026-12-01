@@ -70,7 +70,7 @@ theorem false_of_VH (hFV : FactsVM) (hFL : FactsL2) (hG16 : ASInputs.AS_G_1_6)
   have hBm : E3.mQuot (conjSubgroup (VM T L I) g)
       (conjSubgroup (VM T L I) g ⊓ Subgroup.centralizer (VZ T H : Set G)) = 2 * n := by
     unfold E3.mQuot
-    rw [← card_autI_eq hVHel hBN, hBcard, padicValNat.prime_pow]
+    rw [← card_autI_eq hVHel hBN, hBcard, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hVHB : VZ T H ≤ Subgroup.normalizer (conjSubgroup (VM T L I) g : Set G) := by
     have hC := centralizer_le_normalizer_of_lt (V := VM T L I)
       (B := conjSubgroup (VM T L I) g ⊓ Subgroup.centralizer (VZ T H : Set G)) (g := g)

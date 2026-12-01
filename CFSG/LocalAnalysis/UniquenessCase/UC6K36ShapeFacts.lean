@@ -26,7 +26,7 @@ theorem center_eq_bot_of_isSimpleGroup_of_isPerfect {H : Type*} [Group H] [IsSim
     have : IsMulCommutative H := ⟨⟨fun a b => by
       have ha : a ∈ center H := h ▸ Subgroup.mem_top a
       exact ((Subgroup.mem_center_iff.1 ha) b).symm⟩⟩
-    have : Subsingleton H := inferInstance
+    have : Subsingleton H := Group.IsPerfect.subsingleton_of_isMulCommutative
     exact (not_subsingleton H) inferInstance
 
 theorem card_F4 : Nat.card F4 = 4 := by

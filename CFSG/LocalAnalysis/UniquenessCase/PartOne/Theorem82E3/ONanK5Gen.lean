@@ -23,8 +23,7 @@ namespace F5
 end F5
 
 open CFSG.Blueprint CFSG.SectionRank CFSG.AGLEmbedding.R3 in
-private theorem glbWeakCore_ON_eq_top [Finite NativeSporadic.ON]
-    [Fact (Nat.Prime 3)] (T : Sylow 3 NativeSporadic.ON) :
+private theorem glbWeakCore_ON_eq_top (T : Sylow 3 NativeSporadic.ON) :
     CFSG.Open.GLBWeakCore 3 (T : Subgroup NativeSporadic.ON) = ⊤ :=
   CFSG.AGLEmbedding.weakCoreOfTC NativeSporadic.ON 3
     (tcGenDatum_of_check (spec3 154) (D := ONThree.tcSpec) Nat.prime_three

@@ -43,8 +43,8 @@ theorem Sec6Ctx.sec73 (h1 : Sec4NoA) (h62 : Sec62) (h63 : Sec63) (h66 : Sec66)
   have hTab := hc.hy.pair.wc.1
   have hd2 : d * d = 1 := mul_self_eq_one_of_mem_classD hTab hd
   have he2 : e * e = 1 := mul_self_eq_one_of_mem_classD hTab he
-  rcases nat_cases_of_not_two_odd (orderOf_pos (d * e)) h4 hodd h2 with ⟨i, hi, hNi⟩ |
-    ⟨k, hk, hk3, hNk⟩
+  rcases nat_cases_of_not_two_odd (orderOf_pos (d * e)) h4 (Nat.not_odd_iff_even.2 hodd) h2 with
+    ⟨i, hi, hNi⟩ | ⟨k, hk, hk3, hNk⟩
   ·
     have hy : ((d * e) ^ i)⁻¹ * d * (d * e) ^ i ∈ classD T := classD_conj hd ((d * e) ^ i)
     have hxy := dihedral_mul_conj_inv_pow hd2 he2 i

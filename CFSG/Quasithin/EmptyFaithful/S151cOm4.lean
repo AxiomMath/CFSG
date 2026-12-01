@@ -436,7 +436,7 @@ theorem rk_eq_of_card_eq_pow {G : Type*} [Group G] {H : Subgroup G} {n : ℕ}
     (h : Nat.card H = 2 ^ n) : rk H = n := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   unfold rk
-  rw [h, padicValNat.prime_pow]
+  rw [h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 section Qhat
 

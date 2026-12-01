@@ -107,7 +107,7 @@ theorem prime_dvd_of_dvd_div {q N F g r : ℕ} (hr : r.Prime) (hrq : ¬ r ∣ q)
 
 theorem prime_le_of_dvd_prod {s : Finset ℕ} {f : ℕ → ℕ} {B r : ℕ} (hr : r.Prime)
     (hf : ∀ i ∈ s, 0 < f i ∧ f i ≤ B) (h : r ∣ ∏ i ∈ s, f i) : r ≤ B := by
-  obtain ⟨i, hi, hdvd⟩ := (Prime.dvd_finsetProd_iff hr.prime _).1 h
+  obtain ⟨i, hi, hdvd⟩ := (Prime.dvd_finsetProd_iff hr.prime f).1 h
   exact (Nat.le_of_dvd (hf i hi).1 hdvd).trans (hf i hi).2
 
 theorem not_dvd_two_pow {r e : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) : ¬ r ∣ 2 ^ e := by

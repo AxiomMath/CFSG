@@ -9,9 +9,9 @@ namespace CFSG.QuasithinUnique.DoubleA3
 
 open CFSG.QuasithinUnique CFSG.QuasithinUnique.A6Facts Equiv
 
-theorem code_inv (σ : P10) : code σ⁻¹ = cinvC (code σ) := by
-  have hnd : (code σ).Nodup := by
-    unfold code
+theorem code_inv (σ : P10) : A6Facts.code σ⁻¹ = cinvC (A6Facts.code σ) := by
+  have hnd : (A6Facts.code σ).Nodup := by
+    unfold A6Facts.code
     exact List.nodup_ofFn.mpr (fun a b h => σ.injective (Fin.ext h))
   apply List.ext_getElem?
   intro n
@@ -23,12 +23,12 @@ theorem code_inv (σ : P10) : code σ⁻¹ = cinvC (code σ) := by
     simp only [hn, ↓reduceDIte, Option.map_some]
     congr 1
     set j : Fin 10 := σ⁻¹ ⟨n, hn⟩ with hj
-    have hjl : j.val < (code σ).length := by rw [code_length]; exact j.2
-    have hget : (code σ)[j.val]'hjl = n := by
+    have hjl : j.val < (A6Facts.code σ).length := by rw [code_length]; exact j.2
+    have hget : (A6Facts.code σ)[j.val]'hjl = n := by
       have h1 : σ j = ⟨n, hn⟩ := by
         rw [hj]
         exact σ.apply_symm_apply ⟨n, hn⟩
-      simp only [code, List.getElem_ofFn]
+      simp only [A6Facts.code, List.getElem_ofFn]
       simpa using congrArg Fin.val h1
     have := hnd.idxOf_getElem j.val hjl
     rw [hget] at this
@@ -38,17 +38,17 @@ theorem code_inv (σ : P10) : code σ⁻¹ = cinvC (code σ) := by
     rw [h1]
     rfl
 
-theorem code_conjb (b w : P10) : code (b * w * b⁻¹) = conjb (code b) (code w) := by
+theorem code_conjb (b w : P10) : A6Facts.code (b * w * b⁻¹) = conjb (A6Facts.code b) (A6Facts.code w) := by
   rw [code_mul, code_mul, code_inv]
   rfl
 
-theorem code_inj_iff {x y : P10} : code x = code y ↔ x = y := code_injective.eq_iff
+theorem code_inj_iff {x y : P10} : A6Facts.code x = A6Facts.code y ↔ x = y := code_injective.eq_iff
 
-theorem code_cid_iff {x : P10} : code x = Core.cid ↔ x = 1 := by
+theorem code_cid_iff {x : P10} : A6Facts.code x = Core.cid ↔ x = 1 := by
   rw [← code_one, code_inj_iff]
 
 theorem mem_tauList {x : P10} (hx : x ∈ A6Models.psl29)
-    (hτ : x * A6Models.tFrob = A6Models.tFrob * x) : code x ∈ tauList := by
+    (hτ : x * A6Models.tFrob = A6Models.tFrob * x) : A6Facts.code x ∈ tauList := by
   unfold tauList Core.cpslList
   rw [List.mem_filter]
   refine ⟨(mem_psl29_iff x).1 hx, ?_⟩
@@ -77,13 +77,13 @@ theorem klein_stable_P10 {c z b y₁ y₂ y₃ : P10}
   have hccc : c * c * c = 1 := by
     calc c * c * c = c ^ 3 := (pow_three' c).symm
       _ = 1 := hc3
-  have hconj2 : code (c * z * c⁻¹) = conjC (code c) (code z) := by
+  have hconj2 : A6Facts.code (c * z * c⁻¹) = conjC (A6Facts.code c) (A6Facts.code z) := by
     rw [hci]; simp only [conjC, code_mul]
-  have hconj3 : code (c * (c * z * c⁻¹) * c⁻¹) = conjC (code c) (conjC (code c) (code z)) := by
+  have hconj3 : A6Facts.code (c * (c * z * c⁻¹) * c⁻¹) = conjC (A6Facts.code c) (conjC (A6Facts.code c) (A6Facts.code z)) := by
     rw [← hconj2, hci]; simp only [conjC, code_mul]
   have hCt := mem_tauList hcP hcτ
   have hZt := mem_tauList hzP hzτ
-  obtain ⟨hZV, hW2V, hW3V, hd12, hd23, hd13⟩ := V0l_conj (code c) hCt (code z) hZt
+  obtain ⟨hZV, hW2V, hW3V, hd12, hd23, hd13⟩ := V0l_conj (A6Facts.code c) hCt (A6Facts.code z) hZt
     ⟨by rw [← code_mul, ← code_mul, hccc, code_one], fun h => hc1 (code_cid_iff.1 h),
       by rw [← code_mul, hz2, code_one], fun h => hz1 (code_cid_iff.1 h),
       by rw [← hconj2]; exact fun h => hcz (code_inj_iff.1 h),
@@ -111,15 +111,15 @@ theorem klein_stable_P10 {c z b y₁ y₂ y₃ : P10}
     ((hcC.mul_left (show Commute (c * z * c⁻¹) A6Models.tFrob from hw2τ)).mul_left
       hcC.inv_left : Commute (c * (c * z * c⁻¹) * c⁻¹) A6Models.tFrob)
   have hbconj : ∀ w y : P10, w * A6Models.tFrob = A6Models.tFrob * w → b * w = y * b →
-      code y = conjb (code b') (code w) := by
+      A6Facts.code y = conjb (A6Facts.code b') (A6Facts.code w) := by
     intro w y hw hwy
     rw [← code_conjb, hb' w hw]
     congr 1
     calc y = (y * b) * b⁻¹ := by group
       _ = b * w * b⁻¹ := by rw [← hwy]
-  have hprem : ∀ w ∈ V0l, conjb (code b') w ∈ tauList := by
+  have hprem : ∀ w ∈ V0l, conjb (A6Facts.code b') w ∈ tauList := by
     intro w hw
-    rcases V0l_three (code z) hZV _ hW2V _ hW3V hd12.symm hd23.symm hd13.symm w hw with
+    rcases V0l_three (A6Facts.code z) hZV _ hW2V _ hW3V hd12.symm hd23.symm hd13.symm w hw with
       h | h | h
     · rw [h, ← hbconj z y₁ hzτ hy₁]
       exact mem_tauList hy₁P hτ₁
@@ -127,16 +127,16 @@ theorem klein_stable_P10 {c z b y₁ y₂ y₃ : P10}
       exact mem_tauList hy₂P hτ₂
     · rw [h, ← hconj3, ← hbconj _ y₃ hw3τ hy₃]
       exact mem_tauList hy₃P hτ₃
-  have hconcl := klein_conj_check (code b') ((mem_psl29_iff b').1 hb'P) hprem
-  have hstep : ∀ (w y : P10), w * A6Models.tFrob = A6Models.tFrob * w → code w ∈ V0l →
-      b * w = y * b → code y ∈ V0l := by
+  have hconcl := klein_conj_check (A6Facts.code b') ((mem_psl29_iff b').1 hb'P) hprem
+  have hstep : ∀ (w y : P10), w * A6Models.tFrob = A6Models.tFrob * w → A6Facts.code w ∈ V0l →
+      b * w = y * b → A6Facts.code y ∈ V0l := by
     intro w y hw hwV hwy
     rw [hbconj w y hw hwy]
-    exact hconcl (code w) hwV
-  have hfin : ∀ y : P10, code y ∈ V0l →
+    exact hconcl (A6Facts.code w) hwV
+  have hfin : ∀ y : P10, A6Facts.code y ∈ V0l →
       (y = z ∨ y = c * z * c⁻¹ ∨ y = c * (c * z * c⁻¹) * c⁻¹) := by
     intro y hy
-    rcases V0l_three (code z) hZV _ hW2V _ hW3V hd12.symm hd23.symm hd13.symm (code y) hy with
+    rcases V0l_three (A6Facts.code z) hZV _ hW2V _ hW3V hd12.symm hd23.symm hd13.symm (A6Facts.code y) hy with
       h | h | h
     · exact Or.inl (code_inj_iff.1 h)
     · exact Or.inr (Or.inl (code_inj_iff.1 (h.trans hconj2.symm)))

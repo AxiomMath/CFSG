@@ -64,8 +64,8 @@ theorem exists_d4TorusParam {t : ModGL Tag.E6 K} (ht : t ∈ subsystemTorus Tag.
     obtain ⟨c, hc1, hc2⟩ := hg
     obtain ⟨c', hc1', hc2'⟩ := hh
     refine ⟨c * c', fun i => ?_, fun β hβ => ?_⟩
-    · rw [Units.val_mul, Module.End.mul_apply, hc1', hc1]
-    · rw [Units.val_mul, Module.End.mul_apply, hc2' β hβ, map_smul, hc2 β hβ, smul_smul,
+    · rw [Units.val_mul, mul_apply_eq_comp, hc1', hc1]
+    · rw [Units.val_mul, mul_apply_eq_comp, hc2' β hβ, map_smul, hc2 β hβ, smul_smul,
         d4TorusChar_mul, Units.val_mul, mul_comm]
   | inv g _ hg =>
     obtain ⟨c, hc1, hc2⟩ := hg
@@ -75,13 +75,13 @@ theorem exists_d4TorusParam {t : ModGL Tag.E6 K} (ht : t ∈ subsystemTorus Tag.
           = ((g⁻¹ : ModGL Tag.E6 K) : Module.End K (RootModule Tag.E6 K))
               ((g : Module.End K (RootModule Tag.E6 K)) (hVec Tag.E6 K i)) := by rw [h]
         _ = hVec Tag.E6 K i := by
-          rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-            Module.End.one_apply]
+          rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+            one_apply_eq_self]
     · have h := hc2 β hβ
       have h' : ((g⁻¹ : ModGL Tag.E6 K) : Module.End K (RootModule Tag.E6 K))
           (((d4TorusChar c β : Kˣ) : K) • rootVec Tag.E6 K β) = rootVec Tag.E6 K β := by
-        rw [← h, ← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-          Module.End.one_apply]
+        rw [← h, ← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+          one_apply_eq_self]
       rw [map_smul] at h'
       rw [d4TorusChar_inv]
       calc ((g⁻¹ : ModGL Tag.E6 K) : Module.End K (RootModule Tag.E6 K)) (rootVec Tag.E6 K β)
@@ -213,7 +213,7 @@ theorem d4_list_prod_weylElt_rootVec (ω : List (Fin Tag.E6.rank)) {β : Fin Tag
         reflect Tag.E6 i ((coxeterSystem Tag.E6).wordProd ω • β) := by
       rw [CoxeterSystem.wordProd_cons, mul_smul]
       exact simple_smul i _
-    rw [e, List.map_cons, List.prod_cons, Units.val_mul, Module.End.mul_apply, h, map_smul,
+    rw [e, List.map_cons, List.prod_cons, Units.val_mul, mul_apply_eq_comp, h, map_smul,
       weylElt_rootVec i 1 (IsRoot.smul hβ _), smul_smul]
 
 theorem d4_canonicalRep_rootVec (w : WeylGroup Tag.E6) {β : Fin Tag.E6.rank → ℤ}
@@ -357,9 +357,9 @@ theorem d4Psi_injective [Finite K] [CharP K 2] : Function.Injective (d4Psi K) :=
     have hn' : canonicalRep (coxeterSystem Tag.E6) K w = b⁻¹ * (g : ModGL Tag.E6 K) * v⁻¹ := by
       rw [← hgbv]
       group
-    rw [hn', Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+    rw [hn', Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       hfix _ (mem_d4Module_of_mem_subsystemGroup (inv_mem hvS) _ (d4Vec_mem j)), Units.val_mul,
-      Module.End.mul_apply]
+      mul_apply_eq_comp]
   have hprec : ∀ j j', rootD j' = w • rootD j → ¬(labD j).Precedes (labD j') := by
     intro j j' hj' hp
     obtain ⟨ε, hε, hne⟩ := d4_canonicalRep_rootVec (K := K) w (isRoot_rootD j)

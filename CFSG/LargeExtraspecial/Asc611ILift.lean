@@ -96,7 +96,8 @@ theorem mk_comm_mem {e : SUid frob m} {U : Subgroup (PG m)}
     (QuotientGroup.mk (k * c * k⁻¹ * c⁻¹) : PG m) ∈ U := by
   have hcC : (QuotientGroup.mk c : PG m) ∈
       centralizer ({(QuotientGroup.mk e : PG m)} : Set (PG m)) := by
-    rw [mem_centralizer_singleton_iff, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hc]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← QuotientGroup.mk_mul,
+      ← QuotientGroup.mk_mul, hc]
   have := Asc611.commutator_mem (hUN _ hcC) hk
   simpa [QuotientGroup.mk_mul, QuotientGroup.mk_inv] using this
 

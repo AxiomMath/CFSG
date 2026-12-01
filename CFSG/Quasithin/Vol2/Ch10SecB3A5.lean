@@ -144,6 +144,7 @@ theorem not_four_of_A5 (h331 : Stmt3_3_1) (hyp : Hyp10 G T L I)
     (hΨt : ∀ (y : ↥(fsuL0 T L)) (hy : t⁻¹ * y * t ∈ fsuL0 T L),
       Ψ ⟨t⁻¹ * y * t, hy⟩ = (α (Ψ y).2, (Ψ y).1))
     (hcardL : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 60) : False := by
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hO : IsPGroup 2 (pCoreOf 2 (fsuL0 T L)) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
   set Y := (H ⊓ fsuM T L) ⊓ fsuL0 T L with hYdef
   have hTX : T ≤ H ⊓ fsuM T L := le_inf hH.1.1 (SecA.le_fsuM T L)

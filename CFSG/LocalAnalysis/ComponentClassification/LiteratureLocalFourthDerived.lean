@@ -13,16 +13,16 @@ open Equiv
 open scoped commutatorElement
 
 theorem derivedSeries_perm_three_eq_bot {α : Type*} [Fintype α] [DecidableEq α]
-    (h : Nat.card α = 4) : derivedSeries (Perm α) 3 = ⊥ := by
-  have h1 : derivedSeries (Perm α) 1 ≤ alternatingGroup α := by
-    rw [derivedSeries_one]
+    (h : Nat.card α = 4) : Subgroup.derivedSeries (Perm α) 3 = ⊥ := by
+  have h1 : Subgroup.derivedSeries (Perm α) 1 ≤ alternatingGroup α := by
+    rw [Subgroup.derivedSeries_one]
     exact alternatingGroup.commutator_perm_le
-  have h2 : derivedSeries (Perm α) 2 ≤
+  have h2 : Subgroup.derivedSeries (Perm α) 2 ≤
       (alternatingGroup.kleinFour α).map (alternatingGroup α).subtype := by
-    rw [derivedSeries_succ, alternatingGroup.kleinFour_eq_commutator h,
+    rw [Subgroup.derivedSeries_succ, alternatingGroup.kleinFour_eq_commutator h,
       Subgroup.map_subtype_commutator]
     exact Subgroup.commutator_mono h1 h1
-  rw [derivedSeries_succ, ← le_bot_iff]
+  rw [Subgroup.derivedSeries_succ, ← le_bot_iff]
   refine (Subgroup.commutator_mono h2 h2).trans ?_
   rw [le_bot_iff, Subgroup.commutator_eq_bot_iff_le_centralizer]
   rintro _ ⟨a, ha, rfl⟩
@@ -35,8 +35,9 @@ theorem derivedSeries_perm_three_eq_bot {α : Type*} [Fintype α] [DecidableEq �
 
 variable {C : Type*} [Group C]
 
-theorem derivedSeries_succ_le (n : ℕ) : derivedSeries C (n + 1) ≤ derivedSeries C n := by
-  rw [derivedSeries_succ]
+theorem derivedSeries_succ_le (n : ℕ) :
+    Subgroup.derivedSeries C (n + 1) ≤ Subgroup.derivedSeries C n := by
+  rw [Subgroup.derivedSeries_succ]
   exact Subgroup.commutator_le_left _ _
 
 theorem commutator_le_centralizer_of_conj_mem_zpowers {X N : Subgroup C} (hN : N.Normal)
@@ -80,9 +81,9 @@ theorem conj_mem_zpowers_of_isCyclic {N : Subgroup C} (hN : N.Normal) (hcyc : Is
   rw [← hj', ← zpow_mul, mul_comm j m, zpow_mul, hm', conj_zpow]
 
 theorem derivedSeries_four_le_centralizer_of_isCyclic {N : Subgroup C} (hN : N.Normal)
-    (hcyc : IsCyclic N) : derivedSeries C 4 ≤ Subgroup.centralizer (N : Set C) := by
-  have h1 : derivedSeries C 1 ≤ Subgroup.centralizer (N : Set C) := by
-    rw [derivedSeries_one, commutator_def]
+    (hcyc : IsCyclic N) : Subgroup.derivedSeries C 4 ≤ Subgroup.centralizer (N : Set C) := by
+  have h1 : Subgroup.derivedSeries C 1 ≤ Subgroup.centralizer (N : Set C) := by
+    rw [Subgroup.derivedSeries_one, commutator_def]
     exact commutator_le_centralizer_of_conj_mem_zpowers hN
       (fun x _ v hv => conj_mem_zpowers_of_isCyclic hN hcyc x hv)
   exact (derivedSeries_succ_le 3).trans ((derivedSeries_succ_le 2).trans
@@ -201,15 +202,15 @@ theorem lineConj_one (hN : N.Normal) (L : NLines N) : lineConj hN 1 L = L := by
 
 theorem derivedSeries_four_le_centralizer_of_exponent_three [Finite C] (hN : N.Normal)
     (hcard : Nat.card N = 9) (h3 : ∀ v ∈ N, v ^ 3 = 1) :
-    derivedSeries C 4 ≤ Subgroup.centralizer (N : Set C) := by
+    Subgroup.derivedSeries C 4 ≤ Subgroup.centralizer (N : Set C) := by
   classical
   let _ : Fintype (NLines N) := Fintype.ofFinite _
-  have hψ : ∀ x ∈ derivedSeries C 3, linePerm hN x = 1 := by
+  have hψ : ∀ x ∈ Subgroup.derivedSeries C 3, linePerm hN x = 1 := by
     intro x hx
-    have := map_derivedSeries_le_derivedSeries (linePerm hN) 3 (Subgroup.mem_map_of_mem _ hx)
+    have := Subgroup.map_derivedSeries_le_derivedSeries (linePerm hN) 3 (Subgroup.mem_map_of_mem _ hx)
     rwa [derivedSeries_perm_three_eq_bot (card_nLines_of_card_nine hcard h3),
       Subgroup.mem_bot] at this
-  rw [derivedSeries_succ]
+  rw [Subgroup.derivedSeries_succ]
   apply commutator_le_centralizer_of_conj_mem_zpowers hN
   intro x hx v hv
   by_cases hv1 : v = 1
@@ -262,7 +263,7 @@ theorem exists_normal_le_card_prime [Finite C] {V : Subgroup C} (hVn : V.Normal)
 
 theorem derivedSeries_four_le_centralizer_of_card_dvd_nine [Finite C] {V : Subgroup C}
     (hVn : V.Normal) (h9 : Nat.card V ∣ 9) :
-    derivedSeries C 4 ≤ Subgroup.centralizer (V : Set C) := by
+    Subgroup.derivedSeries C 4 ≤ Subgroup.centralizer (V : Set C) := by
   by_cases hcyc : IsCyclic V
   · exact derivedSeries_four_le_centralizer_of_isCyclic hVn hcyc
   have h9' : Nat.card V ∣ 3 ^ 2 := h9
@@ -295,12 +296,12 @@ theorem derivedSeries_four_le_centralizer_of_card_dvd_nine [Finite C] {V : Subgr
 theorem exists_core_centralized_by_fourth_derived [Finite C] {V : Subgroup C} (hVn : V.Normal)
     (hV : V ≠ ⊥) (hcard : Nat.card V ∣ 63 ∨ Nat.card V ∣ 87) :
     ∃ (N : Subgroup C) (q a : ℕ), q.Prime ∧ q ≠ 2 ∧ N ≤ V ∧ N ≠ ⊥ ∧ Nat.card N = q ^ a ∧
-      derivedSeries C 4 ≤ Subgroup.centralizer (N : Set C) := by
+      Subgroup.derivedSeries C 4 ≤ Subgroup.centralizer (N : Set C) := by
   have hV1 : Nat.card V ≠ 1 := fun h => hV (Subgroup.card_eq_one.mp h)
   have hprime : ∀ (N : Subgroup C) (q : ℕ), q.Prime → q ≠ 2 → N ≤ V → N.Normal →
       Nat.card N = q →
       ∃ (N : Subgroup C) (q a : ℕ), q.Prime ∧ q ≠ 2 ∧ N ≤ V ∧ N ≠ ⊥ ∧ Nat.card N = q ^ a ∧
-        derivedSeries C 4 ≤ Subgroup.centralizer (N : Set C) := by
+        Subgroup.derivedSeries C 4 ≤ Subgroup.centralizer (N : Set C) := by
     intro N q hq hq2 hNV hNn hNcard
     have : Fact q.Prime := ⟨hq⟩
     refine ⟨N, q, 1, hq, hq2, hNV, ?_, by rw [hNcard, pow_one], ?_⟩
@@ -310,7 +311,7 @@ theorem exists_core_centralized_by_fourth_derived [Finite C] {V : Subgroup C} (h
     · exact derivedSeries_four_le_centralizer_of_isCyclic hNn (isCyclic_of_prime_card hNcard)
   have hthree : Nat.card V ∣ 9 →
       ∃ (N : Subgroup C) (q a : ℕ), q.Prime ∧ q ≠ 2 ∧ N ≤ V ∧ N ≠ ⊥ ∧ Nat.card N = q ^ a ∧
-        derivedSeries C 4 ≤ Subgroup.centralizer (N : Set C) := by
+        Subgroup.derivedSeries C 4 ≤ Subgroup.centralizer (N : Set C) := by
     intro h9
     have h9' : Nat.card V ∣ 3 ^ 2 := h9
     obtain ⟨i, -, hiV⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp h9'
@@ -344,7 +345,7 @@ theorem exists_core_centralized_by_fourth_derived [Finite C] {V : Subgroup C} (h
 theorem small_odd_semiregular_core_fourth_derived_fixed_set {Ω : Type*} [Finite C]
     [MulAction C Ω] [Finite Ω] {V : Subgroup C} (hVn : V.Normal)
     (hfree : ∀ v ∈ V, ∀ ω : Ω, v • ω = ω → v = 1) (hcard : Nat.card V ∣ 63 ∨ Nat.card V ∣ 87)
-    {k : ℕ} (w : Fin k → C) (hw : ∀ i, w i ∈ derivedSeries C 4) {m : ℕ}
+    {k : ℕ} (w : Fin k → C) (hw : ∀ i, w i ∈ Subgroup.derivedSeries C 4) {m : ℕ}
     (hfix : Nat.card {ω : Ω // ∀ i, w i • ω = ω} = 2 ^ m) : V = ⊥ := by
   classical
   by_contra hV

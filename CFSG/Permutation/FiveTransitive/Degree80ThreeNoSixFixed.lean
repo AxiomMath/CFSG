@@ -56,8 +56,8 @@ theorem fixed_card_cases
       exact hh
     rw [hg1,orderOf_one] at hg
     omega
-  let a : Function.End X := g.val.toFun
-  have ha : a ^ 3 = 1 := by
+  let a : X → X := g.val.toFun
+  have ha : a^[3] = id := by
     funext x
     change (g ^ 3).val x = x
     rw [← hg,pow_orderOf_eq_one]

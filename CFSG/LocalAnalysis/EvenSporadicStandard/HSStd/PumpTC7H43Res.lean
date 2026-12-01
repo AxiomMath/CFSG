@@ -115,7 +115,7 @@ theorem card_range_inf_cent_inj {G H : Type*} [Group G] [Group H] {f : G →* H}
     simp only [mem_map, mem_inf, MonoidHom.mem_range, mem_centralizer_singleton_iff]
     constructor
     · rintro ⟨x, hx, rfl⟩
-      exact ⟨⟨x, rfl⟩, by rw [← map_mul, ← map_mul, hx]⟩
+      exact ⟨⟨x, rfl⟩, hx.map f⟩
     · rintro ⟨⟨x, rfl⟩, hx⟩
       refine ⟨x, hf ?_, rfl⟩
       rw [map_mul, map_mul]

@@ -288,17 +288,17 @@ theorem enumerates_commutator {T inv D : Array Tab} {W : Array (ℕ × ℕ × �
   | k + 1 => ⁅ambientDerived H k, ambientDerived H k⁆
 
 theorem map_derivedSeries {G : Type*} [Group G] (H : Subgroup G) (k : ℕ) :
-    (derivedSeries H k).map H.subtype = ambientDerived H k := by
+    (Subgroup.derivedSeries H k).map H.subtype = ambientDerived H k := by
   induction k with
   | zero =>
-    rw [derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+    rw [Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
     rfl
   | succ k ih =>
-    rw [derivedSeries_succ, Subgroup.map_commutator, ih]
+    rw [Subgroup.derivedSeries_succ, Subgroup.map_commutator, ih]
     rfl
 
 theorem card_derivedSeries {G : Type*} [Group G] (H : Subgroup G) (k : ℕ) :
-    Nat.card (derivedSeries H k) = Nat.card (ambientDerived H k) := by
+    Nat.card (Subgroup.derivedSeries H k) = Nat.card (ambientDerived H k) := by
   rw [← map_derivedSeries, Subgroup.card_map_of_injective H.subtype_injective]
 
 end CFSG.ComponentClassification.PSL3Four

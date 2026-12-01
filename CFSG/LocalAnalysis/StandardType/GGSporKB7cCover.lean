@@ -76,11 +76,12 @@ theorem gk7c_exists_not_dvd_nine_of_cover {Y R : Type*} [Group Y] [Finite Y] [Gr
       rintro _ ⟨t, ht, rfl⟩
       have ht' : (t : Y) ∈ T := Subgroup.mem_subgroupOf.1 (SetLike.mem_coe.1 ht)
       have htc : (t : Y) * (e : Y) = (e : Y) * t :=
-        (mem_centralizer_singleton_iff (G := Y)).1 (hTC ht')
+        ((mem_centralizer_singleton_iff (G := Y)).1 (hTC ht')).eq
       refine (mem_centralizer_singleton_iff (G := R)).2 ?_
-      rw [← hqes, ← map_mul, ← map_mul]
-      congr 1
-      exact Subtype.ext htc
+      rw [← hqes]
+      show Commute (q t) (q e)
+      rw [Commute, SemiconjBy, ← map_mul, ← map_mul]
+      exact congrArg q (Subtype.ext htc)
     have hinjT : Set.InjOn q (T.subgroupOf Y' : Set Y') := by
       intro a ha b hb hab
       have h1 : q (a * b⁻¹) = 1 := by rw [map_mul, map_inv, hab, mul_inv_cancel]

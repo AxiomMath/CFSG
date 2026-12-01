@@ -349,7 +349,7 @@ theorem eq_of_fix_four
     (h₃ : a (interp hnVecAD) = b (interp hnVecAD)) (h₄ : a (interp hnVecJ) = b (interp hnVecJ)) :
     a = b := by
   have hfix : ∀ v, a v = b v → (b⁻¹ * a) v = v := fun v hv => by
-    rw [LinearEquiv.mul_apply, hv]
+    rw [mul_apply_eq_comp, hv]
     exact b.symm_apply_apply v
   have h1 : b⁻¹ * a = 1 :=
     eq_one_of_fix_four (mul_mem (inv_mem hb) ha) (hfix _ h₁) (hfix _ h₂) (hfix _ h₃) (hfix _ h₄)
@@ -360,7 +360,7 @@ theorem eq_of_fix_two
     (h₃ : a (interp hnVecAD) = b (interp hnVecAD)) (h₄ : a (interp hnVecJ) = b (interp hnVecJ)) :
     a = b := by
   have hfix : ∀ v, a v = b v → (b⁻¹ * a) v = v := fun v hv => by
-    rw [LinearEquiv.mul_apply, hv]
+    rw [mul_apply_eq_comp, hv]
     exact b.symm_apply_apply v
   have h1 : b⁻¹ * a = 1 :=
     eq_one_of_fix_AD_J (Gvis.mul_mem (Gvis.inv_mem hb) ha) (hfix _ h₃) (hfix _ h₄)

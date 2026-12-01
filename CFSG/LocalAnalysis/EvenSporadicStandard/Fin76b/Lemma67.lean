@@ -40,8 +40,8 @@ theorem lemma67 (hZ : Fin76bNotZ2A6) (hBD : Fin76bBetaData)
   have hDKN : ∀ d ∈ DK, (QuotientGroup.mk d : ↥K ⧸ fusionOddCore ↥K) ∈ N₁ ⊔ N₂ := by
     intro d hd'
     apply commutator_le_of_index_two hidx
-    have := map_derivedSeries_le_derivedSeries (QuotientGroup.mk' (fusionOddCore ↥K)) 1
-    rw [derivedSeries_one, derivedSeries_one] at this
+    have := Subgroup.map_derivedSeries_le_derivedSeries (QuotientGroup.mk' (fusionOddCore ↥K)) 1
+    rw [Subgroup.derivedSeries_one, Subgroup.derivedSeries_one] at this
     exact this ⟨d, hDK hd', rfl⟩
   have claimA : ∀ s : G, ∀ hs : s ∈ S,
       (QuotientGroup.mk (⟨s, hSK hs⟩ : ↥K) : ↥K ⧸ fusionOddCore ↥K) ∈ N₁ ⊔ N₂ → s * s = 1 := by

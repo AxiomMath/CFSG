@@ -89,11 +89,11 @@ theorem factorization_card_spRev [Finite K] (hp : p.Prime) (hp2 : p ≠ 2)
   rw [CFSG.GroupTheory.WeirSylow.factorization_card_statedSp (hp.odd_of_ne_two hp2) K hpK 2,
     hq1, orderOf_one]
   have h2 : padicValNat p 2 = 0 := by
-    apply padicValNat.eq_zero_of_not_dvd
-    intro h
-    exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h)
+    rw [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd fun h =>
+      hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h)
   have h3 : (Nat.card Kˣ).factorization p = padicValNat p (Fintype.card K - 1) := by
-    rw [Nat.card_units, Nat.factorization_def _ hp, Fintype.card_eq_nat_card]
+    rw [Nat.card_units, Nat.factorization_def _ hp, Fintype.card_eq_nat_card, Nat.padicValNat_def]
   simp [h2, h3, mul_comm]
 
 theorem exists_conj_into_d8Tor_sp [Finite K] (hp : p.Prime) (hp2 : p ≠ 2)

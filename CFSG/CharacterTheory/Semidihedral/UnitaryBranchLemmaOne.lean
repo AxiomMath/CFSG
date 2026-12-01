@@ -361,8 +361,9 @@ theorem eq_zpowers_of_le_centralizer {t : G} {p f : ℕ} {F : Type} [Field F] [F
       have h := congrArg Subtype.val hj
       simpa [gC] using h⟩
   · apply hPw gC hanti
-    exact (Subgroup.mem_centralizer_singleton_iff.mp (hRw g.2)).symm ▸
-      (Subgroup.mem_centralizer_singleton_iff.mp (hRw g.2))
+    have hcomm : (g : G) * w = w * (g : G) :=
+      (Subgroup.mem_centralizer_singleton_iff.mp (hRw g.2)).eq
+    simpa [gC] using hcomm
 
 theorem antimultiplier_not_commute_of_coprime {t : G} {p f : ℕ} {F : Type} [Field F] [Finite F]
     {κ : C t →* Equiv.Perm (Omega F)} (hD : UnitaryLocalData t p f F κ) (n : ℕ) (hn : 4 ≤ n)

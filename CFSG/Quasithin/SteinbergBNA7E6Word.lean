@@ -640,7 +640,7 @@ theorem e6_transvection_word_three_S3_factors [FiniteDimensional (ZMod 2) V] (h�
   have hwN : w ∈ N := mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (mul_mem
     (mul_mem (ht 5) (ht 2)) (ht 3)) (ht 1)) (ht 2)) (ht 5)) (ht 4)) (ht 3)) (ht 2)) (ht 1)
   have hw : (w : V →ₗ[ZMod 2] V) (e 0) = c := by
-    simp only [w, t, Units.val_mul, Module.End.mul_apply]
+    simp only [w, t, Units.val_mul, mul_apply_eq_comp]
     rw [hc]
     simp only [hev]
     simp only [transv_vec hβ he]

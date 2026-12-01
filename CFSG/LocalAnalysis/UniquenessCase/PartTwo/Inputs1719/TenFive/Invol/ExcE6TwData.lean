@@ -113,18 +113,24 @@ private lemma exists_inv_good_E6tw_twist_of_mask {K k : Type} [Field K] [Finite 
   · intro γ hγ
     simp only [List.mem_cons, List.mem_nil_iff, or_false] at hγ
     rcases hγ with rfl | rfl | rfl | rfl
-    · exact ⟨rootsCommute_of_list (by decide) (by decide) (by decide),
-        rootsCommute_of_list (by decide) (by decide) (by decide)⟩
+    · refine ⟨rootsCommute_of_list (by decide) (by decide) (by decide), ?_⟩
+      rw [hθα, hθβ]
+      exact rootsCommute_of_list (by decide) (by decide) (by decide)
     · rw [hθα]
-      exact ⟨rootsCommute_of_list (by decide) (by decide) (by decide),
-        rootsCommute_of_list (by decide) (by decide) (by decide)⟩
-    · exact ⟨rootsCommute_of_list (by decide) (by decide) (by decide),
-        rootsCommute_of_list (by decide) (by decide) (by decide)⟩
+      refine ⟨rootsCommute_of_list (by decide) (by decide) (by decide), ?_⟩
+      rw [hθβ]
+      exact rootsCommute_of_list (by decide) (by decide) (by decide)
+    · refine ⟨rootsCommute_of_list (by decide) (by decide) (by decide), ?_⟩
+      rw [hθα, hθβ]
+      exact rootsCommute_of_list (by decide) (by decide) (by decide)
     · rw [hθβ]
-      exact ⟨rootsCommute_of_list (by decide) (by decide) (by decide),
-        rootsCommute_of_list (by decide) (by decide) (by decide)⟩
-  · exact rootsCommute_of_list (by decide) (by decide) (by decide)
-  · exact ⟨by decide, by decide⟩
+      refine ⟨rootsCommute_of_list (by decide) (by decide) (by decide), ?_⟩
+      rw [hθα]
+      exact rootsCommute_of_list (by decide) (by decide) (by decide)
+  · rw [hθα, hθβ]
+    exact rootsCommute_of_list (by decide) (by decide) (by decide)
+  · rw [hθα, hθβ]
+    exact ⟨by decide, by decide⟩
   · rw [rootChar_signCharTuple]
     have h : signMaskChar Tag.E6 m (Multiplicative.ofAdd β) = -1 := hm
     rw [h]

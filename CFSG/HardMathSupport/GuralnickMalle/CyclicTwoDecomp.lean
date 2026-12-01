@@ -16,7 +16,7 @@ theorem sub_one_comp_sub_one_eq_zero {V : Type*} [AddCommGroup V] [Module K V]
   ext v
   change T (T v - v) - (T v - v) = 0
   have h := congrArg (fun f : V →ₗ[K] V => f v) hT
-  simp only [LinearMap.comp_apply, Module.End.one_apply] at h
+  simp only [LinearMap.comp_apply, one_apply_eq_self] at h
   have hv : v + v = 0 := by
     have h2 : (2 : K) • v = 0 := by rw [CharTwo.two_eq_zero, zero_smul]
     rwa [two_smul] at h2
@@ -165,7 +165,7 @@ theorem stdN_apply (a b : ℕ) (x : Fin a → K) (y : Fin b → K × K) :
 theorem one_add_stdN_apply (a b : ℕ) (x : Fin a → K) (y : Fin b → K × K) :
     ((1 + stdN (K := K) a b) (x, y)) =
       (x, fun i => ((y i).1, (y i).1 + (y i).2)) := by
-  rw [LinearMap.add_apply, Module.End.one_apply, stdN_apply]
+  rw [LinearMap.add_apply, one_apply_eq_self, stdN_apply]
   refine Prod.ext ?_ ?_
   · simp
   · funext i
@@ -242,7 +242,7 @@ theorem finrank_fixed_eq {V : Type*} [AddCommGroup V] [Module K V] [FiniteDimens
       have h2 : (1 + stdN (K := K) a b) (e v) = e v := by
         rw [← he' v, hTv]
       have h3 : e v + stdN (K := K) a b (e v) = e v := by
-        simpa [LinearMap.add_apply, Module.End.one_apply] using h2
+        simpa [LinearMap.add_apply, one_apply_eq_self] using h2
       have h4 : stdN (K := K) a b (e v) = 0 := by
         have h5 : e v + stdN (K := K) a b (e v) =
             e v + (0 : (Fin a → K) × (Fin b → K × K)) := by
@@ -254,7 +254,7 @@ theorem finrank_fixed_eq {V : Type*} [AddCommGroup V] [Module K V] [FiniteDimens
       change (T - 1) (e.symm z) = 0
       have hz' : stdN (K := K) a b z = 0 := (LinearMap.mem_ker.mp hz)
       have h2 : (1 + stdN (K := K) a b) z = z := by
-        rw [LinearMap.add_apply, Module.End.one_apply, hz', add_zero]
+        rw [LinearMap.add_apply, one_apply_eq_self, hz', add_zero]
       have h1 : e (T (e.symm z)) = (1 + stdN (K := K) a b) z := by
         rw [he' (e.symm z), LinearEquiv.apply_symm_apply]
       have hT : T (e.symm z) = e.symm z := by

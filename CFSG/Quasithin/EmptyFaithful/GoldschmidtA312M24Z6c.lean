@@ -32,7 +32,7 @@ theorem rho6_le_range :
   show indTab actSetSet L6m (tab 24 g) = tab 7 (Seven.rho Seven.lab8 (M6sl i))
   rw [hi, tab_rho_M6, rho6_gens_check]
 
-theorem rho6_card [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
+theorem rho6_card (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
     Nat.card rho6.range = 168 ∧ Nat.card rho6.ker = 2 * 2 ^ 6 := by
   have hle : Nat.card rho6.range ≤ 168 :=
     (Subgroup.card_le_of_le rho6_le_range).trans card_rho8_range.le
@@ -40,16 +40,16 @@ theorem rho6_card [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
     Nat.le_antisymm hle (Nat.le_of_dvd Nat.card_pos rho6_dvd)
   refine ⟨h1, ?_⟩
   have h := card_ker_mul rho6
-  rw [Z6_eq.1, h1] at h
+  rw [(Z6_eq hM24Lat).1, h1] at h
   omega
 
-theorem isExt_Z6 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
-    {B : Subgroup G24} (hB : B ∈ lFamily m24CtxE.S)
-    (hY : B ⊔ m24CtxE.S = Z6) :
+theorem isExt_Z6 (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
+    {B : Subgroup G24} (hB : B ∈ lFamily (m24CtxE hM24Lat).S)
+    (hY : B ⊔ (m24CtxE hM24Lat).S = Z6) :
     IsExt ↥B (fun V _ => IsE2 6 V) (fun Y _ => IsPSL 3 2 1 Y) := by
   have := Seven.slThree_isSimple
   let f : ↥Z6 →* Equiv.Perm (Fin 7) := rho6
-  obtain ⟨e⟩ := sl3_quotient_of_range f rho6_le_range rho6_card.1.ge
+  obtain ⟨e⟩ := sl3_quotient_of_range f rho6_le_range (rho6_card hM24Lat).1.ge
   let σ : ↥Z6 →* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2) :=
     e.toMonoidHom.comp (QuotientGroup.mk' f.ker)
   have hσs : Function.Surjective σ := e.surjective.comp (QuotientGroup.mk'_surjective _)
@@ -59,13 +59,13 @@ theorem isExt_Z6 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
     show e (QuotientGroup.mk' f.ker z) = 1 ↔ _
     rw [MulEquiv.map_eq_one_iff]
     exact QuotientGroup.eq_one_iff z
-  refine isExt_e2_of_index_two m24_S_isPGroup hB hY Seven.slThree_nonabelian σ hσs
+  refine isExt_e2_of_index_two (m24_S_isPGroup hM24Lat) hB hY Seven.slThree_nonabelian σ hσs
     V6_le_Z6 ?_ Z6_normalizes_V6 V6_comm_all V6_sq card_V6 ?_ y6_mem (m := 7) (by norm_num) y6_pow
     V6_comm Z6_not_perfect (fun V W _ _ e h => IsPSL.of_mulEquiv e h)
     (Seven.isPSL_three_two (MulEquiv.refl _))
   · rw [hσk]
     exact fun z hz => listHom_eq_one_of_fix Z6 L6m L6m_nodup Z6_inv z (V6_fix z.1 hz)
   · rw [hσk]
-    exact rho6_card.2
+    exact (rho6_card hM24Lat).2
 
 end CFSG.Quasithin.A312M24

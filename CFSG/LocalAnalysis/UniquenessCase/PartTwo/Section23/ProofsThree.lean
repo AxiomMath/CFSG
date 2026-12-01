@@ -64,7 +64,7 @@ private theorem lt_rk_U (c : Ctx23L D Ch) {k : ℕ} (hcard : Nat.card c.U0 = 2 ^
       (uCore_le_and_isElemAbelian D.standing.charTwo D.maxLocal.1 D.sylowM).2
   obtain ⟨n, hn⟩ := hU.exists_card_eq
   have hrk : rk ↥D.U = n := by
-    rw [show rk ↥D.U = padicValNat 2 (Nat.card D.U) from rfl, hn, padicValNat.prime_pow]
+    rw [show rk ↥D.U = padicValNat 2 (Nat.card D.U) from rfl, hn, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have h1 : 2 ^ k < 2 ^ rk ↥D.U := by
     have h2 : Nat.card c.U0 < Nat.card D.U := Subgroup.card_lt_of_lt hlt
     rw [hcard, show Nat.card D.U = 2 ^ rk ↥D.U by rw [hrk, ← hn]] at h2

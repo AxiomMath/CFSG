@@ -67,7 +67,7 @@ theorem exists_lines (e : Fin 5 ≃ Ω)
 
 theorem sign_act_eq_one (k : ↥K1) : Equiv.Perm.sign (C.D.act k) = 1 := by
   have : Group.IsPerfect ↥K1 := A36A.isPerfect_of_mem_cComp C.h.cComp_mem
-  have hker := Abelianization.commutator_subset_ker (Equiv.Perm.sign.comp C.D.act)
+  have hker := Group.Abelianization.commutator_le_ker (Equiv.Perm.sign.comp C.D.act)
   rw [Group.IsPerfect.commutator_eq_top] at hker
   exact MonoidHom.mem_ker.mp (hker (Subgroup.mem_top k))
 

@@ -197,14 +197,14 @@ end Lift
 section Solv
 
 theorem alternatingGroup_le_derivedSeries (n : ℕ) :
-    alternatingGroup (Fin 5) ≤ derivedSeries (Perm (Fin 5)) n := by
+    alternatingGroup (Fin 5) ≤ Subgroup.derivedSeries (Perm (Fin 5)) n := by
   induction n with
-  | zero => simp [derivedSeries_zero]
+  | zero => simp [Subgroup.derivedSeries_zero]
   | succ n ih =>
-    rw [derivedSeries_succ]
+    rw [Subgroup.derivedSeries_succ]
     calc alternatingGroup (Fin 5) = ⁅alternatingGroup (Fin 5), alternatingGroup (Fin 5)⁆ :=
           (commutator_alternatingGroup_eq_self (by simp)).symm
-      _ ≤ ⁅derivedSeries (Perm (Fin 5)) n, derivedSeries (Perm (Fin 5)) n⁆ :=
+      _ ≤ ⁅Subgroup.derivedSeries (Perm (Fin 5)) n, Subgroup.derivedSeries (Perm (Fin 5)) n⁆ :=
           Subgroup.commutator_mono ih ih
 
 theorem exists_mem_ker_of_solvable_range {S H₀ : Type*} [Group S] [Group H₀]
@@ -212,19 +212,19 @@ theorem exists_mem_ker_of_solvable_range {S H₀ : Type*} [Group S] [Group H₀]
     (hs : Group.IsSolvable ρ.range) {v : Perm (Fin 5)} (hv : v ∈ alternatingGroup (Fin 5)) :
     ∃ s ∈ ρ.ker, φ s = v := by
   obtain ⟨n, hn⟩ := hs.solvable
-  have h1 : derivedSeries S n ≤ ρ.ker := by
+  have h1 : Subgroup.derivedSeries S n ≤ ρ.ker := by
     intro s hs'
-    have h0 : ρ.rangeRestrict s ∈ derivedSeries ρ.range n := by
-      have := map_derivedSeries_le_derivedSeries ρ.rangeRestrict n
+    have h0 : ρ.rangeRestrict s ∈ Subgroup.derivedSeries ρ.range n := by
+      have := Subgroup.map_derivedSeries_le_derivedSeries ρ.rangeRestrict n
       exact this ⟨s, hs', rfl⟩
     rw [hn, Subgroup.mem_bot] at h0
     have h2 : ρ s = 1 := by
       have := congrArg Subtype.val h0
       simpa using this
     exact h2
-  have h2 : alternatingGroup (Fin 5) ≤ derivedSeries (Perm (Fin 5)) n :=
+  have h2 : alternatingGroup (Fin 5) ≤ Subgroup.derivedSeries (Perm (Fin 5)) n :=
     alternatingGroup_le_derivedSeries n
-  rw [← map_derivedSeries_eq hφ n] at h2
+  rw [← Subgroup.map_derivedSeries_eq hφ n] at h2
   obtain ⟨s, hs', hsv⟩ := h2 hv
   exact ⟨s, h1 hs', hsv⟩
 

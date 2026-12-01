@@ -177,7 +177,7 @@ theorem map_transvection_one (ι : K →+* F) {i j : Fin n} (hij : i ≠ j) :
     SpecialLinearGroup.map ι (SpecialLinearGroup.transvection hij (1 : K)) =
       SpecialLinearGroup.transvection hij (1 : F) := by
   ext k l
-  rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   change ι ((1 + single i j (1 : K)) k l) = (1 + single i j (1 : F)) k l
   rw [Matrix.add_apply, Matrix.add_apply, map_add, single_apply, single_apply]
   by_cases hkl : k = l

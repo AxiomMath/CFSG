@@ -58,8 +58,8 @@ theorem ker_aeval_le_range (hpK : (p : K) ≠ 0) (hpp : p.Prime) {g : K[X]}
   intro v hv
   rw [LinearMap.mem_ker] at hv
   refine ⟨aeval y a v, ?_⟩
-  have h1 : aeval y (a * (X - C 1) + b * g) v = v := by rw [hab, map_one, Module.End.one_apply]
-  rw [map_add, map_mul, map_mul, LinearMap.add_apply, Module.End.mul_apply, Module.End.mul_apply,
+  have h1 : aeval y (a * (X - C 1) + b * g) v = v := by rw [hab, map_one, one_apply_eq_self]
+  rw [map_add, map_mul, map_mul, LinearMap.add_apply, mul_apply_eq_comp, mul_apply_eq_comp,
     hv, map_zero, add_zero, map_sub, aeval_X, aeval_C, map_one] at h1
   have hc : Commute (aeval y a) (y - 1) :=
     (OrdPNS.commute_aeval (Commute.refl y) a).sub_right (Commute.one_right _)
@@ -76,13 +76,13 @@ theorem finrank_range_sub_one_lt [FiniteDimensional K V] {U : Submodule K V} (hU
     rintro _ ⟨w, rfl⟩
     obtain ⟨m, hm, z', hz', rfl⟩ := exists_add_orth hU w
     refine ⟨m, hm, ?_⟩
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_add, hz1 z' hz']
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_add, hz1 z' hz']
     abel
   have hker : LinearMap.ker ((z - 1).domRestrict U) ≠ ⊥ := by
     intro hbot
     have hmem : (⟨v, hv⟩ : U) ∈ LinearMap.ker ((z - 1).domRestrict U) := by
       rw [LinearMap.mem_ker, LinearMap.domRestrict_apply, LinearMap.sub_apply, hzv,
-        Module.End.one_apply, sub_self]
+        one_apply_eq_self, sub_self]
     rw [hbot, Submodule.mem_bot] at hmem
     exact hv0 (congrArg Subtype.val hmem)
   have hpos : 0 < finrank K (LinearMap.ker ((z - 1).domRestrict U)) :=
@@ -99,7 +99,7 @@ theorem range_sub_one_le [FiniteDimensional K V] {W : Submodule K V} (hW : Nonde
   rintro _ ⟨v, rfl⟩
   obtain ⟨m, hm, z', hz', rfl⟩ := exists_add_orth hW v
   have : (g - 1) (m + z') = y m - m := by
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_add, hgW m hm, hg1 z' hz']
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_add, hgW m hm, hg1 z' hz']
     abel
   rw [this]
   exact W.sub_mem (hyW m hm) hm
@@ -169,7 +169,7 @@ theorem rng_inv (hA : MaxElemAb p A) {y a : ↥(unitarySU 2 f K n)} (hy : y ∈ 
     ∀ u ∈ rng y, lin a u ∈ rng y := by
   rintro _ ⟨v, rfl⟩
   refine ⟨lin a v, ?_⟩
-  rw [← Module.End.mul_apply, ← Module.End.mul_apply, mul_sub, sub_mul, mul_one, one_mul,
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, mul_sub, sub_mul, mul_one, one_mul,
     (hA.lin_comm hy ha).eq]
 
 theorem eq_zero_of_mem_rng (h : UnitaryFieldData 2 f K) (hA : MaxElemAb p A) {y : ↥(unitarySU 2 f K n)} (hy : y ∈ A)
@@ -260,7 +260,7 @@ theorem exists_isPiece (hA : MaxElemAb p A) {X : Submodule K (Fin n → K)}
       | zero => intro u; simp
       | succ s ih =>
         intro u
-        rw [pow_succ', Module.End.mul_apply, ih, hk₁]
+        rw [pow_succ', mul_apply_eq_comp, ih, hk₁]
         congr 1
         funext i
         rw [← mul_assoc, ← pow_add]
@@ -305,7 +305,7 @@ theorem exists_isPiece (hA : MaxElemAb p A) {X : Submodule K (Fin n → K)}
       have h2 := congrArg Subtype.val h1
       rw [Module.End.pow_restrict, LinearMap.coe_restrict_apply, hc₁,
         LinearMap.coe_restrict_apply] at h2
-      rw [hlinz, Module.End.mul_apply]
+      rw [hlinz, mul_apply_eq_comp]
       exact h2
     have hz1 : z ≠ 1 := by
       intro hz1
@@ -329,8 +329,8 @@ theorem exists_isPiece (hA : MaxElemAb p A) {X : Submodule K (Fin n → K)}
         intro m
         induction m with
         | zero => rfl
-        | succ m ih => rw [pow_succ, Module.End.mul_apply, hyv, ih]
-      rw [hlinz, Module.End.mul_apply, hc'o v hv, hyv' s]
+        | succ m ih => rw [pow_succ, mul_apply_eq_comp, hyv, ih]
+      rw [hlinz, mul_apply_eq_comp, hc'o v hv, hyv' s]
     have hzX : ∀ v ∈ X, lin z v = v := fun v hv => hz1o v (hXo _ le_rfl v hv)
     have hlt := finrank_range_sub_one_lt hUnd hz1o (hWgU (Φ e).2)
       (fun h0 => hv0 (Subtype.ext h0)) hzv
@@ -342,7 +342,7 @@ theorem exists_isPiece (hA : MaxElemAb p A) {X : Submodule K (Fin n → K)}
     have hg1 : g ≠ 1 := by
       intro hg
       have h1 := hgW w hwW
-      rw [hg, lin_one, Module.End.one_apply] at h1
+      rw [hg, lin_one, one_apply_eq_self] at h1
       exact hw0 (eq_zero_of_mem_rng h hA hyA (hWU hwW) h1.symm)
     have hle : rng g ≤ W := range_sub_one_le hWnd (hWA y hyA) hgW hgo
     exact Submodule.eq_of_le_of_finrank_le hWU
@@ -387,15 +387,15 @@ theorem IsPiece.decomp (hy : IsPiece h p A X y) {c : ↥(unitarySU 2 f K n)}
     intro m v hv
     induction m with
     | zero => rfl
-    | succ m ih => rw [pow_succ, Module.End.mul_apply, hy.triv v hv, ih]
+    | succ m ih => rw [pow_succ, mul_apply_eq_comp, hy.triv v hv, ih]
   have hyk : ∀ v ∈ X, lin (y ^ k) v = v := fun v hv => by rw [SUTB.lin_pow]; exact hyk' k v hv
   have hinv : ∀ w, lin (y ^ k)⁻¹ (lin (y ^ k) w) = w := by
     intro w
-    rw [← Module.End.mul_apply, ← SUTB.lin_mul, inv_mul_cancel, SUTB.lin_one]
+    rw [← mul_apply_eq_comp, ← SUTB.lin_mul, inv_mul_cancel, SUTB.lin_one]
     rfl
   intro v hv
   obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.mp hv
-  rw [SUTB.lin_mul, Module.End.mul_apply, map_add, map_add, hcX a ha, hk b hb]
+  rw [SUTB.lin_mul, mul_apply_eq_comp, map_add, map_add, hcX a ha, hk b hb]
   congr 1
   · nth_rewrite 1 [← hyk a ha]
     exact hinv a

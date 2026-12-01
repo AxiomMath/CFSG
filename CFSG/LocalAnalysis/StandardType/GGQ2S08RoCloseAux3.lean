@@ -135,7 +135,7 @@ theorem ggQ2s08r4_reduce
       decide
     have hTnew : ∀ i, (T * s) (f i) = (ggQ2s08r4_singleSign k₀ i * ε i) • f (σ i) := by
       intro i
-      rw [LinearEquiv.mul_apply, ← ggQ2s08r4_basis_apply M f hf i,
+      rw [mul_apply_eq_comp, ← ggQ2s08r4_basis_apply M f hf i,
         ggQ2s08r4_singleEquiv_basis, map_smul, ggQ2s08r4_basis_apply, hT i, smul_smul]
     have hTeven : GGQ2S08MonoEven f (T * s) :=
       ⟨σ, fun i => ggQ2s08r4_singleSign k₀ i * ε i, hε', hprod', hTnew⟩

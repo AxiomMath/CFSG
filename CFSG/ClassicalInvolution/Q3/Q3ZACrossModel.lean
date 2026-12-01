@@ -103,33 +103,33 @@ theorem qSp_f1 : mat 2 F3 qSp *ᵥ bF1 = bF1 + bE0 := by
   module
 
 theorem M1 : longBlock F3 2 1 uSL * qSp = qSp * longBlock F3 2 1 uSL := by
-  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> (cross_simp; try module)
+  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> (first | (cross_simp; cross_close) | cross_simp)
 
 theorem M2 : longBlock F3 2 0 uSL * qSp = qSp * longBlock F3 2 0 uSL := by
-  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> (cross_simp; try module)
+  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> (first | (cross_simp; cross_close) | cross_simp)
 
 theorem M3 : longBlock F3 2 1 uSL * sbL = sbL * longBlock F3 2 1 uSL := by
-  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> (cross_simp; try module)
+  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> (first | (cross_simp; cross_close) | cross_simp)
 
 theorem M4 : longBlock F3 2 0 uSL * sbU = sbU * longBlock F3 2 0 uSL := by
-  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> (cross_simp; try module)
+  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> (first | (cross_simp; cross_close) | cross_simp)
 
 theorem M6' : qSp * sbL⁻¹ = (longBlock F3 2 1 uSL)⁻¹ * sbL⁻¹ * qSp := by
-  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> (cross_simp; try cross_close)
+  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> (first | (cross_simp; cross_close) | cross_simp)
 
 theorem M7' : qSp * sbU⁻¹ = (longBlock F3 2 0 uSL)⁻¹ * sbU⁻¹ * qSp := by
-  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> (cross_simp; try cross_close)
+  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> (first | (cross_simp; cross_close) | cross_simp)
 
 theorem M8' : longBlock F3 2 1 uSL * sbU⁻¹ =
     (longBlock F3 2 0 uSL)⁻¹ * qSp * sbU⁻¹ * longBlock F3 2 1 uSL := by
-  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> (cross_simp; try module)
+  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> (first | (cross_simp; cross_close) | cross_simp)
 
 theorem M9' : longBlock F3 2 1 lSL * qSp =
     (longBlock F3 2 0 uSL)⁻¹ * qSp * sbU⁻¹ * longBlock F3 2 1 lSL := by
-  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> (cross_simp; try module)
+  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> (first | (cross_simp; cross_close) | cross_simp)
 
 theorem M10 : longBlock F3 2 1 lSL * sbU = sbU * longBlock F3 2 1 lSL := by
-  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> (cross_simp; try module)
+  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> (first | (cross_simp; cross_close) | cross_simp)
 
 theorem usl_one_pow_three : usl 1 ^ 3 = 1 := by
   calc usl 1 ^ 3 = usl 1 * (usl 1 * usl 1) := pow_three _

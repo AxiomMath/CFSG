@@ -43,7 +43,7 @@ theorem exists_inner_of_fixes_layer (x₀ : G)
     obtain ⟨z, hz⟩ : ∃ z, z = η u * u⁻¹ := ⟨_, rfl⟩
     have hηu : η u ∈ DC := by
       rw [hDC, mem_centralizer_singleton_iff] at hu ⊢
-      rw [← hηx, ← map_mul, ← map_mul, hu]
+      simpa only [hηx] using Commute.map hu η
     have hzR : z ∈ DC ⊓ centralizer (RC : Set G) := by
       refine Subgroup.mem_inf.2 ⟨hz ▸ mul_mem hηu (inv_mem hu),
         Subgroup.mem_centralizer_iff.2 fun r hr => ?_⟩

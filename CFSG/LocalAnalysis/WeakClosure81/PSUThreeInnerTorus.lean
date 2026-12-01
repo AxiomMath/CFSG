@@ -1343,6 +1343,7 @@ private theorem exists_inner_torus_standard_psu3 (h : UnitaryFieldData p f K)
         apply Subtype.ext
         simpa using hcommG
       have hcommPSU := congrArg e hcommL
+      change p * uniU₀ K hq = uniU₀ K hq * p
       simpa [hx_std] using hcommPSU
     exact not_le_centralizer_uniU₀_of_mem_psuD0Orbit hK h2 hq hr_odd lam hlam
       hinvP0 hPΩ hcent

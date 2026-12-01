@@ -304,7 +304,7 @@ public theorem section14_theorem_14_2_hypothesis_14_3_reference_character
     Section12.theorem_12_7 L H hLmax hMF hTypeI
   rcases hMF.1 with ⟨hHL, _hnormal, hnil, _hhall⟩
   have : Group.IsNilpotent H := hnil
-  have : Group.IsSolvable H := IsNilpotent.to_isSolvable
+  have : Group.IsSolvable H := Group.IsNilpotent.to_isSolvable
   let e : H.subgroupOf L ≃* H := Subgroup.subgroupOfEquivOfLe hHL
   have hKsolv : Group.IsSolvable (H.subgroupOf L) := by
     exact Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
@@ -579,7 +579,7 @@ public theorem section14_theorem_14_2_hypothesis_14_10_reference_character
   have hTypeI' := hTypeI
   rcases hMF.1 with ⟨hKM, _hKnormal0, hKnil, _hHall⟩
   have : Group.IsNilpotent K := hKnil
-  have : Group.IsSolvable K := IsNilpotent.to_isSolvable
+  have : Group.IsSolvable K := Group.IsNilpotent.to_isSolvable
   let e : K.subgroupOf M ≃* K := Subgroup.subgroupOfEquivOfLe hKM
   have hKsolv : Group.IsSolvable (K.subgroupOf M) := by
     exact Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective

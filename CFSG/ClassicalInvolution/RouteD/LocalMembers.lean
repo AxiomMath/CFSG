@@ -183,7 +183,7 @@ theorem mem_center_of_comm_mem_center {S : Type*} [Group S] [Group.IsPerfect S] 
             calc s * (r * t * r⁻¹ * t⁻¹) * s⁻¹ = ((r * t * r⁻¹ * t⁻¹) * s) * s⁻¹ := by
                   rw [hs']
               _ = r * t * r⁻¹ * t⁻¹ := by group }
-  have hker : commutator S ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : commutator S ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   rw [Subgroup.mem_center_iff]
   intro s
   have : s ∈ commutator S := by rw [Group.IsPerfect.commutator_eq_top]; trivial
@@ -350,7 +350,7 @@ theorem commutes_of_commutes_map {H X : Type*} [Group H] [Group X] (φ : H →* 
           _ = ((y : H) * l * (y : H)⁻¹ * l⁻¹) * ((x : H) * l * (x : H)⁻¹ * l⁻¹) := by group
           _ = ((x : H) * l * (x : H)⁻¹ * l⁻¹) * ((y : H) * l * (y : H)⁻¹ * l⁻¹) :=
               hx ((y : H) * l * (y : H)⁻¹ * l⁻¹) }
-  have hker' : commutator A ≤ ψ.ker := Abelianization.commutator_subset_ker ψ
+  have hker' : commutator A ≤ ψ.ker := Group.Abelianization.commutator_le_ker ψ
   have hmem : (⟨a, ha⟩ : A) ∈ ψ.ker := hker' (by rw [hA.1]; exact Subgroup.mem_top _)
   have h1 : a * l * a⁻¹ * l⁻¹ = 1 := congrArg Subtype.val (MonoidHom.mem_ker.mp hmem)
   calc a * l = a * l * a⁻¹ * l⁻¹ * l * a := by group

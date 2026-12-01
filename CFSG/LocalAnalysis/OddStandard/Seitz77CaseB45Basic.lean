@@ -99,17 +99,17 @@ theorem le_perfectResidualOf_of_perfect {H Q : Subgroup G} (hQH : Q ≤ H) (hQ :
   have hQ' : ⁅Q.subgroupOf H, Q.subgroupOf H⁆ = Q.subgroupOf H := by
     apply Subgroup.map_injective H.subtype_injective
     rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hQH, hQ]
-  have key : ∀ n : ℕ, Q.subgroupOf H ≤ derivedSeries H n := by
+  have key : ∀ n : ℕ, Q.subgroupOf H ≤ Subgroup.derivedSeries H n := by
     intro n
     induction n with
     | zero => exact le_top
     | succ n ih =>
-      rw [derivedSeries_succ]
+      rw [Subgroup.derivedSeries_succ]
       calc Q.subgroupOf H = ⁅Q.subgroupOf H, Q.subgroupOf H⁆ := hQ'.symm
-        _ ≤ ⁅derivedSeries H n, derivedSeries H n⁆ := Subgroup.commutator_mono ih ih
+        _ ≤ ⁅Subgroup.derivedSeries H n, Subgroup.derivedSeries H n⁆ := Subgroup.commutator_mono ih ih
   intro x hx
   refine ⟨⟨x, hQH hx⟩, ?_, rfl⟩
-  show (⟨x, hQH hx⟩ : H) ∈ ⨅ index, derivedSeries H index
+  show (⟨x, hQH hx⟩ : H) ∈ ⨅ index, Subgroup.derivedSeries H index
   rw [Subgroup.mem_iInf]
   intro n
   exact key n (Subgroup.mem_subgroupOf.2 hx)

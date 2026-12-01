@@ -280,7 +280,7 @@ theorem mem_center_of_map_mem (M : LModel L π p f K ν) {s : ↥(slPi π 3 (p ^
             = (s * a * s⁻¹ * a⁻¹) * ((a * (s * b * s⁻¹ * b⁻¹)) * a⁻¹) := by group
           _ = (s * a * s⁻¹ * a⁻¹) * (s * b * s⁻¹ * b⁻¹) := by rw [hb]; group }
   have hker : commutator ↥(slPi π 3 (p ^ f) K) ≤ φ.ker :=
-    Abelianization.commutator_subset_ker φ
+    Group.Abelianization.commutator_le_ker φ
   rw [Group.IsPerfect.commutator_eq_top] at hker
   rw [Subgroup.mem_center_iff]
   intro t

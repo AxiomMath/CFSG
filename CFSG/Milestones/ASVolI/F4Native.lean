@@ -7223,7 +7223,7 @@ theorem burnsideF4h_tri_wordUnit_central :
     List.prod_singleton]
   simp only [burnsideF4h_tri_wordUnit, List.map_singleton, List.reverse_singleton,
     List.prod_singleton]
-  try rfl
+  rfl
 
 end Reps
 
@@ -8278,7 +8278,7 @@ theorem burnsideF4h_invd4_wordUnit_central :
     List.prod_singleton]
   simp only [burnsideF4h_invd4_wordUnit, List.map_singleton, List.reverse_singleton,
     List.prod_singleton]
-  try rfl
+  rfl
 
 end Reps
 

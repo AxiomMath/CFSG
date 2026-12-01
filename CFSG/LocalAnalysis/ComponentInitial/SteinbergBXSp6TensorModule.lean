@@ -226,19 +226,19 @@ theorem fixSnd_eq_bot : fixSnd ρ = ⊥ := by
       map_one' := by
         ext w
         simp only [LinearMap.coe_comp, Function.comp_apply, Submodule.mkQ_apply,
-          Submodule.mapQ_apply, Module.End.one_apply]
+          Submodule.mapQ_apply, one_apply_eq_self]
         rw [show ((1, 1) : K) = 1 from rfl, map_one]
         rfl
       map_mul' := fun g h => by
         ext w
         simp only [LinearMap.coe_comp, Function.comp_apply, Submodule.mkQ_apply,
-          Submodule.mapQ_apply, Module.End.mul_apply]
+          Submodule.mapQ_apply, mul_apply_eq_comp]
         rw [show ((g * h, 1) : K) = (g, 1) * (h, 1) from Prod.ext rfl (mul_one 1).symm,
           rep_mul_apply] }
   have hψ : ∀ g h, ψ g * ψ h = ψ h * ψ g := fun g h => by
     ext w
     simp only [ψ, MonoidHom.coe_mk, OneHom.coe_mk, LinearMap.coe_comp, Function.comp_apply,
-      Submodule.mkQ_apply, Module.End.mul_apply, Submodule.mapQ_apply]
+      Submodule.mkQ_apply, mul_apply_eq_comp, Submodule.mapQ_apply]
     rw [Submodule.Quotient.eq, sub_eq_add_neg, ZModModule.neg_eq_self]
     have e1 : ρ (g, 1) (ρ (1, h) w) = ρ (1, h) (ρ (g, 1) w) := by
       rw [← rep_mul_apply, ← rep_mul_apply,
@@ -251,7 +251,7 @@ theorem fixSnd_eq_bot : fixSnd ρ = ⊥ := by
   have hfirst : ∀ (g : S) (w : W), ρ (g, 1) w + w ∈ P := fun g w => by
     have h1 := LinearMap.congr_fun (eq_one_of_commute ψ hψ g) (Submodule.Quotient.mk w)
     simp only [ψ, MonoidHom.coe_mk, OneHom.coe_mk, Submodule.mapQ_apply,
-      Module.End.one_apply] at h1
+      one_apply_eq_self] at h1
     rw [Submodule.Quotient.eq, sub_eq_add_neg, ZModModule.neg_eq_self] at h1
     exact h1
   obtain ⟨g, w, hσw', hnot⟩ := hnt
@@ -454,7 +454,7 @@ theorem exists_tensor_model :
     rfl
   have hFcomm : ∀ k, F * repM k = repM k * F := fun k => by
     ext1 X
-    rw [Module.End.mul_apply, Module.End.mul_apply, hFapply, hFapply, hsymm, hσρ, hΦ₀]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hFapply, hFapply, hsymm, hσρ, hΦ₀]
     change (repM (α (α.symm k.2), α (α.symm k.1)) _)ᵀ = _
     rw [MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply, ← transM_apply, transM_repM,
       transM_apply]
@@ -473,7 +473,7 @@ theorem exists_tensor_model :
       rwa [Matrix.transpose_transpose, Matrix.transpose_zero] at this
     rw [← hσσ w, Φ₀.map_eq_zero_iff.1 h2, map_zero]
   · intro w
-    have h1 : F (Φ₀ w) = Φ₀ w := by rw [hF1, Module.End.one_apply]
+    have h1 : F (Φ₀ w) = Φ₀ w := by rw [hF1, one_apply_eq_self]
     rw [hFapply, LinearEquiv.symm_apply_apply] at h1
     rw [← h1, Matrix.transpose_transpose]
 

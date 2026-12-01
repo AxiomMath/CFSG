@@ -71,7 +71,7 @@ theorem false_of_dvdK_of_centSolv {S : Type} [Group S]
   set J : Subgroup ↥L := K'.subgroupOf L with hJ
   have hJs : J.map π ≤ Subgroup.centralizer ({s} : Set S) := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hs, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, hs, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp (hK'd hx))
   let eJ : ↥K ≃* ↥J := (K.equivMapOfInjective _ (Subgroup.subtype_injective _)).trans
@@ -88,7 +88,7 @@ theorem false_of_dvdK_of_centSolv {S : Type} [Group S]
     have h1 : g x = 1 := x.2
     have h2 : π ((x : ↥J) : ↥L) = 1 := congrArg Subtype.val h1
     exact (hker _).mp h2
-  have : Group.IsSolvable ↥g.ker := _root_.Group.isSolvable_of_comm fun a b => by
+  have : Group.IsSolvable ↥g.ker := Group.isSolvable_of_comm fun a b => by
     apply Subtype.ext
     apply Subtype.ext
     exact Subgroup.mem_center_iff.mp (hgker b) _
@@ -150,10 +150,10 @@ theorem kH1_one_ge_five
       ext y
       constructor
       · rintro ⟨x, hx, rfl⟩
-        have hx' : x * s = s * x := Subgroup.mem_centralizer_singleton_iff.mp hx
+        have hx' : Commute x s := Subgroup.mem_centralizer_singleton_iff.mp hx
         refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
         simp only [MulEquiv.coe_toMonoidHom]
-        rw [← map_mul, ← map_mul, hx']
+        rw [commute_iff_eq, ← map_mul, ← map_mul, hx'.eq]
       · intro hy
         have hy' : y * φ s = φ s * y := Subgroup.mem_centralizer_singleton_iff.mp hy
         refine ⟨φ.symm y, Subgroup.mem_centralizer_singleton_iff.mpr ?_, by simp⟩

@@ -30,7 +30,7 @@ theorem cp_sym7_cent_gen {τ σ : Perm (Fin 7)} (hτ : τ.cycleType = {2})
     have hle : 6 ≤ #(τ.support ∪ σ.support) := by
       rw [← hτσcard]
       exact Finset.card_le_card
-        (by simpa [Finset.sup_eq_union] using Equiv.Perm.support_mul_le τ σ)
+        (by simpa using Equiv.Perm.support_mul_le τ σ)
     omega
   have hdisj : Disjoint τ.support σ.support := by
     rw [Finset.disjoint_iff_inter_eq_empty]

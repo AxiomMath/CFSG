@@ -218,7 +218,7 @@ theorem natCard_range_sub_one (σ : Perm (Fin 6)) :
       Representation.IntertwiningMap.isIntertwining _ _ e.toIntertwiningMap σ y
     have hA : Matrix.mulVecLin (kronHom σ - 1) y = kronHom σ *ᵥ y - y := by
       rw [Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec]
-    rw [hA, map_sub, h2, LinearMap.sub_apply, Module.End.one_apply]
+    rw [hA, map_sub, h2, LinearMap.sub_apply, one_apply_eq_self]
   have h1 : LinearMap.range (τ σ - 1) =
       (LinearMap.range (Matrix.mulVecLin (kronHom σ - 1))).map e.toLinearEquiv.toLinearMap := by
     ext w

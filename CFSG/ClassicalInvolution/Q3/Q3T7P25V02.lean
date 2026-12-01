@@ -27,7 +27,8 @@ variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G] {Ω : Set (Subgroup G
     Subgroup G} {z : G} {S : Sylow 2 G} {R R' : Subgroup G}
   {t u₁ u₂ : G}
 
-variable [CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V] in
+variable (facts25V : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V) in
+include facts25V in
 theorem exists_bad_complement_of_ext (h6 : Layer6Twin 3 1)
     (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) {a : G}
     (haA : a ∈ (S : Subgroup G) ⊓ Subgroup.centralizer ((R ⊔ R' : Subgroup G) : Set G))
@@ -40,7 +41,7 @@ theorem exists_bad_complement_of_ext (h6 : Layer6Twin 3 1)
       (∀ g ∈ (S : Subgroup G) ⊓ Subgroup.centralizer ((R ⊔ R' : Subgroup G) : Set G),
         g ∈ D ∨ g * z ∈ D) ∧ 4 ≤ Nat.card D := by
   exact CFSG.ClassicalInvolution.Asc77.CX7Eng.exists_bad_complement_of_ext_gen
-    hyp.std.setting.hz.sq hyp.std.setting.hz.ne_one hyp.hzS (exists_bad_complement h6 hyp)
+    hyp.std.setting.hz.sq hyp.std.setting.hz.ne_one hyp.hzS (exists_bad_complement facts25V h6 hyp)
     CFSG.ClassicalInvolution.Asc77.CX.mem_zpowers_of_sq
     CFSG.ClassicalInvolution.Asc77.CX.four_le_card_of_three haA ha2 ha1 haz hbad hyA hya hy2 hyV
 
@@ -49,7 +50,8 @@ theorem not_mem_of_badSub (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) {D : Subg
     (hDbad : z ∉ zStarOf (Subgroup.centralizer (D : Set G))) : z ∉ D := by
   exact CFSG.ClassicalInvolution.Asc77.CX7Eng.not_mem_of_badSub_gen hyp.hzS hDA hDbad
 
-variable [CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V] in
+variable (facts25V : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V) in
+include facts25V in
 theorem elemAbelian_of_noMix (h6 : Layer6Twin 3 1) (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂)
     {D : Subgroup G}
     (hDA : D ≤ (S : Subgroup G) ⊓ Subgroup.centralizer ((R ⊔ R' : Subgroup G) : Set G))
@@ -60,7 +62,7 @@ theorem elemAbelian_of_noMix (h6 : Layer6Twin 3 1) (hyp : Hyp25 Ω K K' W S R R'
     (∀ d ∈ D, d * d = 1) ∧ ∀ d ∈ D, ∀ e ∈ D, d * e = e * d := by
   exact CFSG.ClassicalInvolution.Asc77.CX7Eng.elemAbelian_of_noMix_gen hyp.std.setting.hz.sq
     hyp.std.setting.hz.ne_one hyp.hzS (T7T.z_mem_centralizer_of_hyp hyp)
-    (exists_bad_complement h6 hyp) CFSG.ClassicalInvolution.Asc77.CX.mem_zpowers_of_sq
+    (exists_bad_complement facts25V h6 hyp) CFSG.ClassicalInvolution.Asc77.CX.mem_zpowers_of_sq
     CFSG.ClassicalInvolution.Asc77.CX.four_le_card_of_three
     CFSG.ClassicalInvolution.Asc77.CX.sq_comm_mem_of_complement
     CFSG.ClassicalInvolution.Asc77.CX.exists_mem_normalizer_sq_mem hDA hDbad h4 hnomix
@@ -87,28 +89,30 @@ section Residual
 end Residual
 section Assembly
 
-variable [CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V] in
+variable (facts25V : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V) in
+include facts25V in
 theorem centExtNoMix_of (h6 : Layer6Twin 3 1) (h : NoMixParity) : C25W.CentExtNoMix := by
   intro G _ _ _ Ω K K' W S R R' z t u₁ u₂ hyp a haA ha2 ha1 haz _ hbad y hyA hya hy2 _ hnomix
   by_contra hyV
   obtain ⟨D, hDA, -, hDbad, hcov, h4⟩ :=
-    exists_bad_complement_of_ext h6 hyp haA ha2 ha1 haz hbad hyA hya hy2 hyV
+    exists_bad_complement_of_ext facts25V h6 hyp haA ha2 ha1 haz hbad hyA hya hy2 hyV
   have hnomix' : ∀ x ∈ (S : Subgroup G) ⊓ Subgroup.centralizer ((R ⊔ R' : Subgroup G) : Set G),
       x ∉ Subgroup.zpowers z → z ∉ zStarOf (Subgroup.centralizer ({x} : Set G)) →
         z ∉ zStarOf (Subgroup.centralizer ({x * z} : Set G)) :=
     fun x hx hxz hxbad hgood => hnomix ⟨x, hx, hxz, hxbad, hgood⟩
-  obtain ⟨hsq, hcomm⟩ := elemAbelian_of_noMix h6 hyp hDA hDbad h4 hnomix'
+  obtain ⟨hsq, hcomm⟩ := elemAbelian_of_noMix facts25V h6 hyp hDA hDbad h4 hnomix'
   refine h G Ω K K' W S R R' z t u₁ u₂ hyp D hDA hDbad hcov h4 hsq hcomm hnomix'
     fun b hbA hb2 hb1 hbbad => ?_
   have hcent := Subgroup.mem_centralizer_iff.mp hbA.2
   have haR : ∀ x ∈ R, b * x = x * b := fun x hx => (hcent x (Subgroup.mem_sup_left hx)).symm
   have haR' : ∀ x ∈ R', b * x = x * b := fun x hx => (hcent x (Subgroup.mem_sup_right hx)).symm
-  exact (C25X.layer_a_typed_proved Facts25V.nc4 hyp hb2 hb1 haR haR').resolve_left hbbad
+  exact (C25X.layer_a_typed_proved facts25V.nc4 hyp hb2 hb1 haR haR').resolve_left hbbad
 
-variable [CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V] in
+variable (facts25V : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V) in
+include facts25V in
 theorem centExt_of (h6 : Layer6Twin 3 1) (hmix : C25W.CentExtMix) (h : NoMixParity) :
     C25W.CentExt :=
-  C25W.centExt_of_parts hmix (centExtNoMix_of h6 h)
+  C25W.centExt_of_parts hmix (centExtNoMix_of facts25V h6 h)
 end Assembly
 end Asc77.CX
 
@@ -130,7 +134,8 @@ variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G] {Ω : Set (Subgroup G
     Subgroup G} {z : G} {S : Sylow 2 G} {R R' : Subgroup G}
   {t u₁ u₂ : G}
 
-variable [CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V] in
+variable (facts25V : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V) in
+include facts25V in
 theorem mem_trivialOnQuot_of_good (h6 : Layer6Twin 3 1) (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂)
     {b e : G} (hbA : b ∈ (S : Subgroup G) ⊓ Subgroup.centralizer ((R ⊔ R' : Subgroup G) : Set G))
     (hb2 : b * b = 1) (hb1 : b ≠ 1) (hbbad : z ∉ zStarOf (Subgroup.centralizer ({b} : Set G)))
@@ -155,7 +160,7 @@ theorem mem_trivialOnQuot_of_good (h6 : Layer6Twin 3 1) (hyp : Hyp25 Ω K K' W S
     sup_le (Subgroup.zpowers_le.mpr heb) (Subgroup.zpowers_le.mpr
       (Subgroup.mem_centralizer_singleton_iff.mpr (hzS b hbA.1).symm))
   obtain ⟨hzY, hK₂, hK₂', hcen, hO, hO', hT2, hT3⟩ :=
-    twinFacts_of_bad h6 hyp hbA hb2 hb1 hbbad
+    twinFacts_of_bad facts25V h6 hyp hbA hb2 hb1 hbbad
   have hEY : ∀ x ∈ E, conjSub x (ExactLayer.exactLayer Ω b) = ExactLayer.exactLayer Ω b := fun x hx
       =>
     ExactLayer.conjSub_exactLayer hΩ.conjInvariant (hEb hx)
@@ -279,7 +284,8 @@ variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G] {Ω : Set (Subgroup G
     Subgroup G} {z : G} {S : Sylow 2 G} {R R' : Subgroup G}
   {t u₁ u₂ : G}
 
-variable [CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V] in
+variable (facts25V : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V) in
+include facts25V in
 theorem goodFusion_of_placed (h6 : Layer6Twin 3 1) (hM6 : C25Y.Layer6Cen4 3 1)
     (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) {N : Subgroup G}
     (hNA : N ≤ (S : Subgroup G) ⊓ Subgroup.centralizer ((R ⊔ R' : Subgroup G) : Set G))
@@ -293,7 +299,7 @@ theorem goodFusion_of_placed (h6 : Layer6Twin 3 1) (hM6 : C25Y.Layer6Cen4 3 1)
   classical
   by_cases he1 : e = 1
   · subst he1
-    exact ⟨g, Subgroup.mem_centralizer_singleton_iff.mpr (by group), rfl⟩
+    exact ⟨g, Subgroup.mem_centralizer_singleton_iff.mpr (Commute.one_right g), rfl⟩
   set t₀ := g * z * g⁻¹ with ht₀
   have hs : Hyp23Setting Ω K K' z := hyp.std.setting
   have hst := hs.stand
@@ -461,7 +467,7 @@ theorem goodFusion_of_placed (h6 : Layer6Twin 3 1) (hM6 : C25Y.Layer6Cen4 3 1)
   have hx'4 : x' * x' * x' * x' = 1 := by
     calc x' * x' * x' * x' = c⁻¹ * (x * x * x * x) * c := by rw [hx']; group
       _ = 1 := by rw [hx4']; group
-  obtain ⟨h₀, hh₀Y, hh₀⟩ := sq_mem_zConj_layer hM6 (Facts25V.layer5Sq) hyp
+  obtain ⟨h₀, hh₀Y, hh₀⟩ := sq_mem_zConj_layer facts25V hM6 (facts25V.layer5Sq) hyp
     hd'2 hd'1 hd'R hd'R' hd'bad ht'C hx'C hx'x' hx'4
   set e' := c⁻¹ * e * c with he'
   have he'N : e' ∈ N := hconjN e heQ heN
@@ -476,7 +482,7 @@ theorem goodFusion_of_placed (h6 : Layer6Twin 3 1) (hM6 : C25Y.Layer6Cen4 3 1)
     calc c⁻¹ * e * c * (c⁻¹ * d * c) = c⁻¹ * (e * d) * c := by group
       _ = c⁻¹ * (d * e) * c := by rw [hed]
       _ = c⁻¹ * d * c * (c⁻¹ * e * c) := by group
-  have he'triv := mem_trivialOnQuot_of_good h6 hyp hd'A hd'2 hd'1 hd'bad (hNA he'N) he'd'
+  have he'triv := mem_trivialOnQuot_of_good facts25V h6 hyp hd'A hd'2 hd'1 hd'bad (hNA he'N) he'd'
     (hgood e' he'N he'1)
   have he'2 : IsPGroup 2 (Subgroup.zpowers e') :=
     S.isPGroup.to_le (Subgroup.zpowers_le.mpr (hNA he'N).1)
@@ -519,7 +525,8 @@ variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G] {Ω : Set (Subgroup G
     Subgroup G} {z : G} {S : Sylow 2 G} {R R' : Subgroup G}
   {t u₁ u₂ : G}
 
-variable [CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V] in
+variable (facts25V : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V) in
+include facts25V in
 theorem false_of_mixedClosed (h6 : Layer6Twin 3 1) (hM6 : C25Y.Layer6Cen4 3 1)
     (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) {N : Subgroup G}
     (hNA : N ≤ (S : Subgroup G) ⊓ Subgroup.centralizer ((R ⊔ R' : Subgroup G) : Set G))
@@ -537,7 +544,7 @@ theorem false_of_mixedClosed (h6 : Layer6Twin 3 1) (hM6 : C25Y.Layer6Cen4 3 1)
     obtain ⟨e, heN, -, g', htC, htz, hnc⟩ := exists_placed (S := S) hyp.hzS
       hyp.std.setting.hz.sq (hNA.trans inf_le_left) hsc haN (k := g⁻¹)
       (by simpa using hgS) (by simpa using hgN)
-    obtain ⟨h, hhC, hh⟩ := goodFusion_of_placed h6 hM6 hyp hNA hsc hbad hgood heN htC htz
+    obtain ⟨h, hhC, hh⟩ := goodFusion_of_placed facts25V h6 hM6 hyp hNA hsc hbad hgood heN htC htz
     exact hnc h hhC hh
 end CaseOne
 end Asc77.CX

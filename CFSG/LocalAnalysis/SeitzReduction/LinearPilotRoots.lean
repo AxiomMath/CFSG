@@ -26,25 +26,25 @@ theorem agrees_one_iff (I : Finset (Fin n)) (A : Matrix (Fin n) (Fin n) K) :
         · subst hij; simp [hj]
         · simp [hj, hij]
       · rw [h i j (Or.inr hj)]
-        by_cases hij : i = j <;> simp [hj, hij, one_apply]
+        by_cases hij : i = j <;> simp [hj, hij, Matrix.one_apply]
     · by_cases hi : i ∈ I
       · by_cases hij : i = j
         · subst hij; simp [hi]
         · simp [hi, hij]
       · rw [h i j (Or.inl hi)]
-        by_cases hij : i = j <;> simp [hi, hij, one_apply]
+        by_cases hij : i = j <;> simp [hi, hij, Matrix.one_apply]
   · rintro ⟨h1, h2⟩ i j hij
     rcases hij with hi | hj
     · have h := h2 i j
       clear h1 h2
       by_cases hij : i = j
-      · subst hij; simpa [hi, one_apply] using h
-      · simpa [hi, hij, one_apply] using h
+      · subst hij; simpa [hi, Matrix.one_apply] using h
+      · simpa [hi, hij, Matrix.one_apply] using h
     · have h := h1 i j
       clear h1 h2
       by_cases hij : i = j
-      · subst hij; simpa [hj, one_apply] using h
-      · simpa [hj, hij, one_apply] using h
+      · subst hij; simpa [hj, Matrix.one_apply] using h
+      · simpa [hj, hij, Matrix.one_apply] using h
 
 @[expose] def blockSpecialLinear (I : Finset (Fin n)) :
     Subgroup (SpecialLinearGroup (Fin n) K) where
@@ -121,7 +121,7 @@ theorem blockMatrix_apply (I : Finset (Fin n)) (A : Matrix I I K) (i j : Fin n) 
     simp [blockMatrix, Equiv.sumCompl_symm_apply_of_neg hi, Equiv.sumCompl_symm_apply_of_pos hj]
   · rw [dite_eq_right (fun h => hi h.1)]
     simp only [blockMatrix, reindex_apply, submatrix_apply, Equiv.sumCompl_symm_apply_of_neg hi,
-      Equiv.sumCompl_symm_apply_of_neg hj, fromBlocks_apply₂₂, one_apply, Subtype.mk.injEq]
+      Equiv.sumCompl_symm_apply_of_neg hj, fromBlocks_apply₂₂, Matrix.one_apply, Subtype.mk.injEq]
 
 theorem det_blockMatrix (I : Finset (Fin n)) (A : Matrix I I K) :
     (blockMatrix I A).det = A.det := by
@@ -444,7 +444,7 @@ theorem blockEmbed_transvection (I : Finset (Fin n)) {i j : I} (hij : i ≠ j) (
   rw [coe_blockEmbed, blockMatrix_apply]
   by_cases h : k ∈ I ∧ l ∈ I
   · rw [dite_eq_left h]
-    simp [SpecialLinearGroup.transvection_coe, single_apply, one_apply, Subtype.ext_iff]
+    simp [SpecialLinearGroup.transvection_coe, single_apply, Matrix.one_apply, Subtype.ext_iff]
   · rw [dite_eq_right h]
     simp only [SpecialLinearGroup.transvection_coe, Matrix.add_apply, single_apply]
     rw [ite_eq_right, add_zero]
@@ -568,7 +568,7 @@ theorem pairEmbed_transvection_zero_one {a b : Fin n} (hab : a ≠ b) (c : K) :
   · obtain ⟨hi, hj⟩ := h
     simp only [Finset.mem_insert, Finset.mem_singleton] at hi hj
     rcases hi with rfl | rfl <;> rcases hj with rfl | rfl <;>
-      simp [SpecialLinearGroup.transvection_coe, one_apply, hab, hab.symm]
+      simp [SpecialLinearGroup.transvection_coe, hab, hab.symm]
   · rw [pairEmbed_apply_of_notMem hab _ (not_and_or.1 h)]
     exact (transvection_mem_blockSpecialLinear hab (by simp) (by simp) c i j
       (not_and_or.1 h)).symm
@@ -581,7 +581,7 @@ theorem pairEmbed_transvection_one_zero {a b : Fin n} (hab : a ≠ b) (c : K) :
   · obtain ⟨hi, hj⟩ := h
     simp only [Finset.mem_insert, Finset.mem_singleton] at hi hj
     rcases hi with rfl | rfl <;> rcases hj with rfl | rfl <;>
-      simp [SpecialLinearGroup.transvection_coe, one_apply, hab, hab.symm]
+      simp [SpecialLinearGroup.transvection_coe, hab, hab.symm]
   · rw [pairEmbed_apply_of_notMem hab _ (not_and_or.1 h)]
     exact (transvection_mem_blockSpecialLinear hab.symm (by simp) (by simp) c i j
       (not_and_or.1 h)).symm

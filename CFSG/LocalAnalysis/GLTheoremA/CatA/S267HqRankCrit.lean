@@ -49,21 +49,21 @@ section Action
 
 variable {X : Type} [Group X] (R : Subgroup X) [R.Normal]
 
-private noncomputable def abelAction : X →* MulAut (Abelianization R) where
+private noncomputable def abelAction : X →* MulAut (Group.Abelianization R) where
   toFun x := (MulAut.conjNormal x).abelianizationCongr
   map_one' := by
     rw [map_one]
-    exact abelianizationCongr_refl
+    exact Group.abelianizationCongr_refl
   map_mul' x y := by
     rw [map_mul]
-    exact (abelianizationCongr_trans _ _).symm
+    exact (Group.abelianizationCongr_trans _ _).symm
 
 private theorem mem_commutator_of_mem_ker {x : X} (hx : x ∈ (abelAction R).ker) {d : X}
     (hd : d ∈ R) : d⁻¹ * (x * d * x⁻¹) ∈ ⁅R, R⁆ := by
-  have h1 : abelAction R x (Abelianization.of ⟨d, hd⟩) = Abelianization.of ⟨d, hd⟩ := by
+  have h1 : abelAction R x (Group.Abelianization.of ⟨d, hd⟩) = Group.Abelianization.of ⟨d, hd⟩ := by
     rw [MonoidHom.mem_ker.1 hx]
     rfl
-  change Abelianization.of (MulAut.conjNormal x ⟨d, hd⟩) = Abelianization.of ⟨d, hd⟩ at h1
+  change Group.Abelianization.of (MulAut.conjNormal x ⟨d, hd⟩) = Group.Abelianization.of ⟨d, hd⟩ at h1
   have h2 : (⟨d, hd⟩ : R)⁻¹ * MulAut.conjNormal x ⟨d, hd⟩ ∈ commutator ↥R :=
     (QuotientGroup.eq (s := commutator ↥R)).1 h1.symm
   rw [← Subgroup.map_subtype_commutator R]
@@ -194,18 +194,18 @@ theorem le_pRank_caseA_crit {F : Type} [Group F] [Finite F] [IsSimpleGroup F]
     exact Subtype.ext (hfix x (fun d hd => conj_eq_of_mem_ker R hRexp hRZ hx hcop hd) hcop)
   have hKY : K ≤ Y := le_ker_of_isPGroup hnc hq ψ hψ (MonoidHom.normal_ker _) hKq
   have hRq : IsPGroup q R := hY.to_le hRY
-  have hAbq : IsPGroup q (Abelianization R) :=
-    hRq.of_surjective Abelianization.of (QuotientGroup.mk_surjective (s := commutator ↥R))
+  have hAbq : IsPGroup q (Group.Abelianization R) :=
+    hRq.of_surjective Group.Abelianization.of (QuotientGroup.mk_surjective (s := commutator ↥R))
   obtain ⟨m, hm⟩ := IsPGroup.iff_card.1 hAbq
-  have hpow : ∀ a : Abelianization R, a ^ q = 1 := by
+  have hpow : ∀ a : Group.Abelianization R, a ^ q = 1 := by
     intro a
     induction a using QuotientGroup.induction_on with
     | H d =>
       have hd : d ^ q = 1 := Subtype.ext (by simpa using hRexp d d.2)
-      change Abelianization.of d ^ q = 1
+      change Group.Abelianization.of d ^ q = 1
       rw [← map_pow, hd, map_one]
   obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := q)
-    (W := Abelianization R) (fun a b => mul_comm a b) hpow hm
+    (W := Group.Abelianization R) (fun a b => mul_comm a b) hpow hm
   have hdvd : Nat.card F ∣ Nat.card (GL (Fin m) (ZMod q)) := by
     rw [← CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e]
     have e1 : Nat.card F = Y.index :=
@@ -218,7 +218,7 @@ theorem le_pRank_caseA_crit {F : Type} [Group F] [Finite F] [IsSimpleGroup F]
     by_contra h
     exact hinv m (by omega) hdvd
   have hcard : q ^ m * Nat.card ↥⁅R, R⁆ ≤ Nat.card R := by
-    have h1 : Nat.card R = Nat.card (Abelianization R) * Nat.card (commutator ↥R) :=
+    have h1 : Nat.card R = Nat.card (Group.Abelianization R) * Nat.card (commutator ↥R) :=
       Subgroup.card_eq_card_quotient_mul_card_subgroup (commutator ↥R)
     have h2 : Nat.card ↥⁅R, R⁆ = Nat.card (commutator ↥R) := by
       rw [← Subgroup.map_subtype_commutator R]

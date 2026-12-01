@@ -88,7 +88,7 @@ theorem MapsRootLinesBy.mul {g h : ModGL τ K} {f f' : (Fin τ.rank → ℤ) →
   obtain ⟨hα', c', h'⟩ := hh α hα
   obtain ⟨hα'', c, h⟩ := hg (f' α) hα'
   refine ⟨hα'', c' * c, ?_⟩
-  rw [Units.val_mul, Module.End.mul_apply, h', map_smul, h, smul_smul, Function.comp_apply,
+  rw [Units.val_mul, mul_apply_eq_comp, h', map_smul, h, smul_smul, Function.comp_apply,
     Units.val_mul]
 
 theorem mapsRootLinesBy_of_mapsRootLines {g : ModGL τ K} {w : WeylGroup τ}
@@ -126,7 +126,7 @@ theorem MapsRootLinesBy.rootChar_eq_of_commute
   obtain ⟨hfα, c, hgc⟩ := hg α hα
   have h1 := congrArg (fun x : ModGL τ K => (x : Module.End K (RootModule τ K)) (rootVec τ K α))
     hc.eq
-  simp only [Units.val_mul, Module.End.mul_apply] at h1
+  simp only [Units.val_mul, mul_apply_eq_comp] at h1
   change (g : Module.End K (RootModule τ K)) (rootDiag a (rootVec τ K α)) =
     rootDiag a ((g : Module.End K (RootModule τ K)) (rootVec τ K α)) at h1
   rw [rootDiag_rootVec a hα, map_smul, hgc, map_smul, rootDiag_rootVec a hfα, smul_smul,

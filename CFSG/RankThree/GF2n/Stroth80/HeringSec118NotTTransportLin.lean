@@ -24,7 +24,7 @@ theorem finrank_range_spEquiv_sub_one (g : StatedSp m K) :
         Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) - 1) := by
     refine LinearMap.ext fun v => ?_
     have h1 := spEquiv_app g v
-    simp only [LinearMap.sub_apply, Module.End.one_apply, Matrix.mulVecLin_apply,
+    simp only [LinearMap.sub_apply, one_apply_eq_self, Matrix.mulVecLin_apply,
       Matrix.sub_mulVec, Matrix.one_mulVec]
     exact congrArg (· - v) h1
   rw [h]
@@ -36,7 +36,7 @@ theorem spForm_spEquiv_sub_one_apply (g : StatedSp m K) (v : Fin m ⊕ Fin m →
       spForm m K v ((((g : GL (Fin m ⊕ Fin m) K) :
         Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) - 1) *ᵥ v) := by
   have h1 := spEquiv_app g v
-  simp only [LinearMap.sub_apply, Module.End.one_apply, Matrix.sub_mulVec, Matrix.one_mulVec]
+  simp only [LinearMap.sub_apply, one_apply_eq_self, Matrix.sub_mulVec, Matrix.one_mulVec]
   exact congrArg (fun w => spForm m K v (w - v)) h1
 
 end CFSG.RankThree.GF2n.Stroth80

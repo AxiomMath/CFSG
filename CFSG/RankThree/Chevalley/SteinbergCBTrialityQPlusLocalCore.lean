@@ -19,7 +19,7 @@ theorem map_centralizer_singleton_of_injective {C G : Type*} [Group C] [Group G]
   constructor
   · rintro ⟨y, hy, rfl⟩
     refine Subgroup.mem_inf.2 ⟨hrange ▸ ⟨y, rfl⟩, mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hy]
+    exact (mem_centralizer_singleton_iff.1 hy).map F
   · intro hz
     obtain ⟨hzΓ, hzc⟩ := Subgroup.mem_inf.1 hz
     rw [← hrange] at hzΓ

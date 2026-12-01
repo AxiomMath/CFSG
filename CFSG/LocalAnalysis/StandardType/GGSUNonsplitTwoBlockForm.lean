@@ -136,8 +136,8 @@ theorem restrictElt_pow_apply (k : ℕ) {m z : V} (hm : m ∈ W) (hz : z ∈ W.o
   induction k generalizing m with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ, Module.End.mul_apply, map_add, restrictElt_apply_of_mem hW hc hm,
-      restrictElt_apply_of_mem_orth hW hc hz, ih (hc m hm), pow_succ, Module.End.mul_apply]
+    rw [pow_succ, mul_apply_eq_comp, map_add, restrictElt_apply_of_mem hW hc hm,
+      restrictElt_apply_of_mem_orth hW hc hz, ih (hc m hm), pow_succ, mul_apply_eq_comp]
 
 theorem restrictElt_pow_eq_one {k : ℕ} (hck : c ^ k = 1) : restrictElt hW c hc ^ k = 1 := by
   refine LinearMap.ext fun v => ?_
@@ -150,7 +150,7 @@ theorem restrictElt_comm {a : Module.End K V} (haW : ∀ w ∈ W, a w ∈ W)
     (hac : ∀ w ∈ W, a (c w) = c (a w)) : a * restrictElt hW c hc = restrictElt hW c hc * a := by
   refine LinearMap.ext fun v => ?_
   obtain ⟨m, hm, z, hz, rfl⟩ := exists_add_orth hW v
-  simp only [Module.End.mul_apply, map_add]
+  simp only [mul_apply_eq_comp, map_add]
   rw [restrictElt_apply_of_mem hW hc hm, restrictElt_apply_of_mem_orth hW hc hz,
     restrictElt_apply_of_mem hW hc (haW m hm), restrictElt_apply_of_mem_orth hW hc (haW' z hz),
     hac m hm]

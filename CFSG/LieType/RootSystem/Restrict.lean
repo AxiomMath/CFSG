@@ -156,6 +156,6 @@ theorem ext_mem_roots_iff (γ : C → ℤ) :
 omit [DecidableEq I] [DecidableEq C] [Fintype I] [Fintype C] in
 theorem coxeterMatrix_submatrix_apply (i j : C) :
     coxeterMatrix (hA.submatrix he) i j = coxeterMatrix hA (e i) (e j) := by
-  simp only [coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply, Matrix.submatrix_apply]
+  simp only [coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply, Matrix.submatrix_apply]
 
 end CFSG.LieType.RootSystem.Restrict

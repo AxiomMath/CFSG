@@ -29,16 +29,16 @@ private theorem exists_normal_isElementaryAbelian (G : Type*) [Group G] [Finite 
     ∃ r : ℕ, r.Prime ∧ ∃ R : Subgroup G,
       R.Normal ∧ R ≠ ⊥ ∧ IsElementaryAbelian r R := by
   classical
-  have hex : ∃ n, derivedSeries G n = ⊥ := Group.IsSolvable.solvable
+  have hex : ∃ n, Subgroup.derivedSeries G n = ⊥ := Group.IsSolvable.solvable
   have hi : Nat.find hex ≠ 0 := by
-    rw [Ne, Nat.find_eq_zero, derivedSeries_zero]
+    rw [Ne, Nat.find_eq_zero, Subgroup.derivedSeries_zero]
     exact top_ne_bot
-  let N := derivedSeries G (Nat.find hex - 1)
+  let N := Subgroup.derivedSeries G (Nat.find hex - 1)
   have hNbot : N ≠ ⊥ := Nat.find_min hex (Nat.sub_one_lt hi)
   have : IsMulCommutative N := by
     apply Subgroup.le_centralizer_iff_isMulCommutative.mp
     apply Subgroup.commutator_eq_bot_iff_le_centralizer.mp
-    rw [← derivedSeries_succ, Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hi)]
+    rw [← Subgroup.derivedSeries_succ, Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hi)]
     exact Nat.find_spec hex
   let : CommGroup N := { N.toGroup with mul_comm := mul_comm' }
   obtain ⟨r, hr, hrdvd⟩ :=
@@ -50,7 +50,8 @@ private theorem exists_normal_isElementaryAbelian (G : Type*) [Group G] [Finite 
     refine Subgroup.characteristic_iff_le_comap.mpr fun f y (hy : y ^ r = 1) => ?_
     change f y ^ r = 1
     rw [← map_pow, hy, map_one]
-  have : (derivedSeries G (Nat.find hex - 1)).Normal := derivedSeries_normal G _
+  have : (Subgroup.derivedSeries G (Nat.find hex - 1)).Normal :=
+    Subgroup.derivedSeries_normal G _
   let R := T.map N.subtype
   have hxT : x ∈ T := by
     change x ^ r = 1

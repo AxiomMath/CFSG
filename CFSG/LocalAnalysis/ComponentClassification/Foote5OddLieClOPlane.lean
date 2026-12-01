@@ -143,8 +143,8 @@ theorem ClO.proper_of_odd (h2 : (2 : K) ≠ 0) {R : GL (Fin d) K}
         · rw [one_apply_ne (Ne.symm hj), he]; ring
         · rw [one_apply_eq, he]; linear_combination hbc
       · rw [ClO.mul_apply_off_right hw hR _ x hy, ClO.oIsoBlock_pair_off hw hR (Or.inr hy),
-          one_apply]
-    · rw [ClO.mul_apply_off_left hw hR _ hx, ClO.oIsoBlock_pair_off hw hR (Or.inl hx), one_apply]
+          Matrix.one_apply]
+    · rw [ClO.mul_apply_off_left hw hR _ hx, ClO.oIsoBlock_pair_off hw hR (Or.inl hx), Matrix.one_apply]
   obtain ⟨k, rfl⟩ := hm
   have hR1 : R = 1 := by
     rw [pow_succ, pow_mul, pow_two, hR2, one_pow, one_mul] at hRm

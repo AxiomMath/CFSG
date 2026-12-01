@@ -258,7 +258,7 @@ private lemma zs4k_H_invariant {f : Module.Basis (Fin 4) (ZMod p) U}
       rw [Submodule.map_comp]
       exact (Submodule.map_mono ihx.2.1).trans ihy.2.1
     · show (x * y) (f 3) = f 3
-      rw [LinearEquiv.mul_apply, ihy.2.2, ihx.2.2]
+      rw [mul_apply_eq_comp, ihy.2.2, ihx.2.2]
   | inv x _ ihx =>
     refine ⟨ihx.2.1, ihx.1, ?_⟩
     have h := congrArg (fun v => (x⁻¹ : U ≃ₗ[ZMod p] U) v) ihx.2.2
@@ -500,7 +500,7 @@ private lemma zs4k_conj_apply_not_mem {f : Module.Basis (Fin 4) (ZMod p) U}
   obtain ⟨t, ht⟩ := Submodule.mem_span_singleton.1 hm
   refine h.apply_not_mem (Submodule.mem_span_singleton.2 ⟨t, ?_⟩)
   have h1 : (k * g * k⁻¹) (f 3) = k (g (f 3)) := by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hk3inv]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hk3inv]
   have h3 := congrArg (fun v => (k⁻¹ : U ≃ₗ[ZMod p] U) v) ht
   rw [h1] at h3
   have hkapp : (k⁻¹ : U ≃ₗ[ZMod p] U) (k (g (f 3))) = g (f 3) :=
@@ -1745,7 +1745,7 @@ private lemma zs4n_hA_matrix {v w : Fin 4 → ZMod p}
   fin_cases i
   all_goals fin_cases j
   all_goals simp [Fin.sum_univ_four, sub_eq_add_neg, hwv']
-  all_goals norm_num
+  norm_num
 
 private lemma zs4n_hdet_of_hA (hp : p ≠ 2) (h : FFourData f a b c g H G)
     {v w : Fin 4 → ZMod p} (hgm : LinearMap.toMatrix f f g.toLinearMap = 1 - Matrix.vecMulVec v w)
@@ -5786,9 +5786,10 @@ private lemma zs4k_unitsSMul_pijMat (β : (ZMod p)ˣ) :
   fin_cases r <;> fin_cases c <;>
     simp +decide only [pijMat, ↓reduceIte, Matrix.cons_val_zero', Matrix.cons_val_succ',
       Units.val_one, Units.val_inv_eq_inv_val]
-  all_goals (try ring_nf)
-  all_goals (try exact mul_inv_cancel₀ (Units.ne_zero β))
-  all_goals (try (rw [inv_inv]; exact inv_mul_cancel₀ (Units.ne_zero β)))
+  all_goals ring_nf
+  · exact mul_inv_cancel₀ (Units.ne_zero β)
+  · rw [inv_inv]
+    exact inv_mul_cancel₀ (Units.ne_zero β)
 
 theorem eq_weylF4_or_eq_isIsom (hp : p ≠ 2) (h : FFourData f a b c g H G) (hT : TFSmallThree p) :
     (∃ f' : Module.Basis (Fin 4) (ZMod p) U, G = basisClosure f' weylF4Mats) ∨
@@ -6431,10 +6432,10 @@ private theorem zs4i_inH_fix {x : U ≃ₗ[ZMod p] U}
     have hcomm : c * h' = h' * c := ((Subgroup.mem_centralizer_iff.mp hc) h' hh').symm
     have hcv : c (h' v) = h' (c v) := by
       have := congrArg (fun e : U ≃ₗ[ZMod p] U => e v) hcomm
-      simpa [LinearEquiv.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     rw [← hcv, (mem_centralizerSpace.mp hv) h' hh']
   have hxv : x v = c v := by
-    rw [hx, LinearEquiv.mul_apply, (mem_centralizerSpace.mp hc_mem) h hh]
+    rw [hx, mul_apply_eq_comp, (mem_centralizerSpace.mp hc_mem) h hh]
   have hmem : c v - v ∈ centralizerSpace H := Submodule.sub_mem _ hc_mem hv
   have hmemV : c v - v ∈ HardMathSupport.Kantor79.commutatorSpace H := by
     have h : x v - v ∈ HardMathSupport.Kantor79.movedSpace x := by

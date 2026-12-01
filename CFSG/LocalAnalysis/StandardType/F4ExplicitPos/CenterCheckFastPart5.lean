@@ -271,7 +271,7 @@ theorem eq_smul_one_of_commute_f4Gen
   refine ext_posVec fun q hq => ?_
   have hq' : q < 52 := hq
   rw [eq_sum_posCoord_smul_posVec (M (posVec Tag.F4 L q))]
-  rw [LinearMap.smul_apply, Module.End.one_apply]
+  rw [LinearMap.smul_apply, one_apply_eq_self]
   rw [Finset.sum_eq_single q]
   · have h := hsol (52 * q + q) (by omega)
     rw [f4Entries_apply M hq'] at h

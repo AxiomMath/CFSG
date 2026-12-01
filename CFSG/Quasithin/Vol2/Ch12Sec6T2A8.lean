@@ -196,7 +196,7 @@ theorem le_alternatingGroup_of_perfect {X : Subgroup (Perm (Fin 8))} (hXp : ⁅X
   refine (Subgroup.commutator_mono le_top le_top).trans ?_
   intro σ hσ
   exact Perm.mem_alternatingGroup.2
-    (Abelianization.commutator_subset_ker (Perm.sign : Perm (Fin 8) →* ℤˣ) hσ)
+    (Group.Abelianization.commutator_le_ker (Perm.sign : Perm (Fin 8) →* ℤˣ) hσ)
 
 theorem false_of_index_seven {X : Subgroup ↥(alternatingGroup (Fin 8))} (h7 : X.index = 7) :
     False := by
@@ -426,7 +426,7 @@ theorem eq_conj_A6s {X : Subgroup (Perm (Fin 8))} (hXp : ⁅X, X⁆ = X) {K : Su
   obtain ⟨τ, hτ⟩ := MulAction.exists_smul_eq (alternatingGroup (Fin 8)) e e'
   have hτi : ∀ i : Fin 2, (τ : Perm (Fin 8)) (e i) = e' i := fun i => by
     have := congrArg (fun f : Fin 2 ↪ Fin 8 => f i) hτ
-    simpa [Function.Embedding.smul_apply, Subgroup.smul_def] using this
+    simpa [smul_apply, Subgroup.smul_def] using this
   have hτ0 : (τ : Perm (Fin 8)) 0 = a := hτi 0
   have hτ1 : (τ : Perm (Fin 8)) 1 = b := hτi 1
   have hτ0' : (τ : Perm (Fin 8))⁻¹ a = 0 := by rw [Perm.inv_eq_iff_eq, hτ0]

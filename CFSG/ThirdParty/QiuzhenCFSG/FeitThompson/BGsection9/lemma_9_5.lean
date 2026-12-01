@@ -841,7 +841,7 @@ private theorem CFSG.section9_c95_low_rank_singleton_of_pPrime_fitting_centraliz
   have hDerived_nil : Group.IsNilpotent (derivedSubgroup M) :=
     theorem_4_20_a (G := M) hMsolv hModd (Or.inr hFrank)
   have hDerived_le_F : derivedSubgroup M ≤ F :=
-    le_sSup ⟨(inferInstance : (derivedSubgroup M).Normal), hDerived_nil⟩
+    le_sSup ⟨Subgroup.derivedSeries_normal M 1, hDerived_nil⟩
   have hQuot_comm : IsMulCommutative (M ⧸ F) := by
     exact
       (Subgroup.Normal.quotient_commutative_iff_commutator_le (N := F)).2 hDerived_le_F
@@ -1271,8 +1271,8 @@ private theorem CFSG.section9_c95_sylow_commutator_le_ambientDerived_inf
     change
       ⁅(P : Subgroup G).subgroupOf I,
           (Subgroup.normalizer ((P : Subgroup G) : Set G)).subgroupOf I⁆ ≤
-        derivedSeries I 1
-    rw [derivedSeries_one]
+        Subgroup.derivedSeries I 1
+    rw [Subgroup.derivedSeries_one]
     exact
       Subgroup.commutator_mono
         (show (P : Subgroup G).subgroupOf I ≤ (⊤ : Subgroup I) by simp)

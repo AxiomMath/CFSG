@@ -58,7 +58,7 @@ theorem trVis_ne :
 
 theorem mem_stabR1_iff (g : Gvis) :
     g ∈ stabR1 ↔ piVis g * piVis (cosetRep 1) = piVis (cosetRep 1) * piVis g := by
-  rw [stabR1, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
+  rw [stabR1, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem rhoQvis_le_stabR1 :
     rhoQvis ≤ stabR1 := by

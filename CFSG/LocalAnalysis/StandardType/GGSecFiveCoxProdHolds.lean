@@ -89,7 +89,7 @@ private theorem p10_pow_sub_mem_span {V : Type*} [AddCommGroup V] [Module ℤ V]
   | succ k ih =>
     have h : (F ^ (k + 1)) v - v = F ((F ^ k) v - v) + (F v - v) := by
       rw [pow_succ']
-      simp only [Module.End.mul_apply, map_sub]
+      simp only [mul_apply_eq_comp, map_sub]
       abel
     rw [h]
     exact S.add_mem (hmaps _ ih) (hsub v)
@@ -129,13 +129,13 @@ private theorem p10_weylAction_pow_eq_one_of_fixes_span {I : Type} [Fintype I] [
   have hinvfix : ∀ s ∈ S, weylAction hC ((t⁻¹) ^ k) s = s := by
     intro s hs
     have h1 : weylAction hC ((t⁻¹) ^ k) (weylAction hC (t ^ k) s) = s := by
-      rw [← weylAction_mul_apply, inv_pow, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← weylAction_mul_apply, inv_pow, inv_mul_cancel, map_one, one_apply_eq_self]
     rw [hfix s hs] at h1
     exact h1
   have hTk_inv_smul : ∀ x : I → ℤ,
       weylAction hC (t ^ k) (weylAction hC ((t⁻¹) ^ k) x) = x := by
     intro x
-    rw [← weylAction_mul_apply, inv_pow, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← weylAction_mul_apply, inv_pow, mul_inv_cancel, map_one, one_apply_eq_self]
   have horth : ∀ v : I → ℤ, ∀ s ∈ S,
       form hC (toRat (weylAction hC (t ^ k) v - v)) (toRat s) = 0 := by
     intro v s hs
@@ -211,12 +211,12 @@ private theorem p10_generic {I : Type} [Fintype I] [DecidableEq I]
     rfl
   have hTmρ : Tm ρ = (a * b - 1) • ρ - b • σ := by
     show (Sρ * Sσ) ρ = _
-    rw [Module.End.mul_apply, hSσ, hSρ]
+    rw [mul_apply_eq_comp, hSσ, hSρ]
     simp only [map_sub, map_smul, hn1ρ, hn1σ, hn2ρ, smul_eq_mul]
     module
   have hTmσ : Tm σ = a • ρ - σ := by
     show (Sρ * Sσ) σ = _
-    rw [Module.End.mul_apply, hSσ, hSρ]
+    rw [mul_apply_eq_comp, hSσ, hSρ]
     simp only [map_sub, map_smul, hn2σ, hn1σ, smul_eq_mul]
     module
   have hspan_mem : ∀ x : I → ℤ,
@@ -227,7 +227,7 @@ private theorem p10_generic {I : Type} [Fintype I] [DecidableEq I]
     have e2 : Sρ (Sσ x) - Sσ x = -(n1 (Sσ x)) • ρ := by rw [hSρ]; module
     have e3 : Tm x - x = (Sρ (Sσ x) - Sσ x) + (Sσ x - x) := by
       show (Sρ * Sσ) x - x = _
-      rw [Module.End.mul_apply]
+      rw [mul_apply_eq_comp]
       abel
     rw [e3, e2, e1]
     exact add_mem (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
@@ -311,10 +311,10 @@ private theorem p10_generic {I : Type} [Fintype I] [DecidableEq I]
       have hT2ρ' : Tm (Tm ρ) = ρ := by rw [hT2ρ, hab0.1, hab0.2]; module
       have hT2σ' : Tm (Tm σ) = σ := by rw [hT2σ, hab0.1, hab0.2]; module
       have hfixρ : weylAction hC (t ^ 2) ρ = ρ := by
-        rw [map_pow, ht, sq, Module.End.mul_apply]
+        rw [map_pow, ht, sq, mul_apply_eq_comp]
         exact hT2ρ'
       have hfixσ : weylAction hC (t ^ 2) σ = σ := by
-        rw [map_pow, ht, sq, Module.End.mul_apply]
+        rw [map_pow, ht, sq, mul_apply_eq_comp]
         exact hT2σ'
       have h1 : weylAction hC (t ^ 2) = 1 :=
         p10_weylAction_pow_eq_one_of_fixes_span hC t ρ σ 2 hspan_mem hfixρ hfixσ
@@ -338,14 +338,14 @@ private theorem p10_generic {I : Type} [Fintype I] [DecidableEq I]
       have hfixρ : weylAction hC (t ^ 3) ρ = ρ := by
         rw [map_pow, ht]
         show (Tm ^ 3) ρ = ρ
-        rw [show Tm ^ 3 = Tm * Tm * Tm by rw [pow_succ, pow_two], Module.End.mul_apply,
-          Module.End.mul_apply]
+        rw [show Tm ^ 3 = Tm * Tm * Tm by rw [pow_succ, pow_two], mul_apply_eq_comp,
+          mul_apply_eq_comp]
         exact hT3ρ
       have hfixσ : weylAction hC (t ^ 3) σ = σ := by
         rw [map_pow, ht]
         show (Tm ^ 3) σ = σ
-        rw [show Tm ^ 3 = Tm * Tm * Tm by rw [pow_succ, pow_two], Module.End.mul_apply,
-          Module.End.mul_apply]
+        rw [show Tm ^ 3 = Tm * Tm * Tm by rw [pow_succ, pow_two], mul_apply_eq_comp,
+          mul_apply_eq_comp]
         exact hT3σ
       have h1 : weylAction hC (t ^ 3) = 1 :=
         p10_weylAction_pow_eq_one_of_fixes_span hC t ρ σ 3 hspan_mem hfixρ hfixσ
@@ -361,14 +361,14 @@ private theorem p10_generic {I : Type} [Fintype I] [DecidableEq I]
         rw [map_pow, ht]
         show (Tm ^ 4) ρ = ρ
         rw [show Tm ^ 4 = Tm ^ 2 * Tm ^ 2 by rw [show (4 : ℕ) = 2 + 2 by norm_num, pow_add],
-          Module.End.mul_apply]
+          mul_apply_eq_comp]
         rw [show (Tm ^ 2) ρ = -ρ from hT2ρ']
         rw [map_neg, show (Tm ^ 2) ρ = -ρ from hT2ρ', neg_neg]
       have hfixσ : weylAction hC (t ^ 4) σ = σ := by
         rw [map_pow, ht]
         show (Tm ^ 4) σ = σ
         rw [show Tm ^ 4 = Tm ^ 2 * Tm ^ 2 by rw [show (4 : ℕ) = 2 + 2 by norm_num, pow_add],
-          Module.End.mul_apply]
+          mul_apply_eq_comp]
         rw [show (Tm ^ 2) σ = -σ from hT2σ']
         rw [map_neg, show (Tm ^ 2) σ = -σ from hT2σ', neg_neg]
       have h1 : weylAction hC (t ^ 4) = 1 :=
@@ -446,7 +446,7 @@ private theorem p10_symmetrizer_B_ne_three (n : ℕ) (hn : 2 ≤ n)
       (m = n - 1 ∧ symmetrizer hFT ⟨m, hm⟩ = 2 * d0) := by
     intro m
     induction m using Nat.strong_induction_on with
-    | h m ih =>
+    | ind m ih =>
       intro hm
       rcases Nat.eq_zero_or_pos m with rfl | hmpos
       · left

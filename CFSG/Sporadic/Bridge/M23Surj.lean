@@ -26,7 +26,7 @@ open CFSG.Sporadic.Mathieu (closure_pair_eq_top)
 private theorem presentation_eq : SporadicName.M23.presentation = Sporadic.m23Presentation := rfl
 
 theorem generatorCount_eq : Sporadic.m23Presentation.generatorCount = 2 := by
-  simp [GroupPresentation.generatorCount]
+  exact Sporadic.m23Presentation_generatorCount
 
 theorem rep_a : CFSG.Sporadic.Th.Rep 23 tabA m23GenA := by
   unfold CFSG.Sporadic.Th.Rep

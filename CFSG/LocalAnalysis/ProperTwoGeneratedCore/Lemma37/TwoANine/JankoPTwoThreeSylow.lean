@@ -61,7 +61,7 @@ private theorem exists_conj_proj_eq_sbar₃ (e : J ⧸ center J ≃* alternating
   have hx1 : x ≠ 1 := by
     rintro rfl
     rw [show centralizer ({1} : Set J) = ⊤ from
-      eq_top_iff.mpr fun g _ => mem_centralizer_singleton_iff.mpr (by rw [mul_one, one_mul]),
+      eq_top_iff.mpr fun g _ => mem_centralizer_singleton_iff.mpr (Commute.one_right g),
       card_top, hJ.card_eq] at hxc
     norm_num at hxc
   obtain ⟨hox, hx3', hx1'⟩ := hJ.orderOf_eq_three_of_pow_three e hx3 hx1
@@ -106,10 +106,9 @@ theorem card_centralizer_inf_eq_six {x b : J} (hx3 : x ^ 3 = 1)
   have heq : centralizer ({x} : Set J) ⊓ centralizer {b} =
       (centralizer {proj e x} ⊓ centralizer {proj e b}).comap (proj e) := by
     refine le_antisymm (fun g hg => ?_) (le_inf ?_ ?_)
-    · rw [mem_comap, mem_inf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
-        ← map_mul, ← map_mul, ← map_mul, ← map_mul, mem_centralizer_singleton_iff.mp hg.1,
-        mem_centralizer_singleton_iff.mp hg.2]
-      exact ⟨rfl, rfl⟩
+    · rw [mem_comap, mem_inf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
+      exact ⟨(mem_centralizer_singleton_iff.mp hg.1).map (proj e),
+        (mem_centralizer_singleton_iff.mp hg.2).map (proj e)⟩
     · rw [hJ.centralizer_eq_comap_of_odd e hxo]
       exact comap_mono inf_le_left
     · exact comap_le_centralizer hJ e hY inf_le_right

@@ -76,7 +76,7 @@ theorem card_mulAut_fusionZStar_of_l2 [Group.IsPerfect J] {q : ℕ} [Fact q.Prim
   let e' : J ⧸ Open.fusionZStar J ≃* AGLEmbedding.PSL2GF q 1 :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans e
   rw [Nat.card_congr (MulAut.congr e').toEquiv, AGLEmbedding.card_mulAut_psl2GF q 1 le_rfl]
-  ring
+  ring_nf
 
 theorem card_mulAut_fusionZStar_dvd [Group.IsPerfect J]
     (hJ : IsL2Type 5 (J ⧸ pPrimeCore 2 J) ∨ IsL2Type 7 (J ⧸ pPrimeCore 2 J) ∨
@@ -101,7 +101,9 @@ theorem padicValNat_le_three_of_dvd {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (
   have hn0 : n ≠ 0 := fun h => by rw [h, zero_dvd_iff] at hn; norm_num at hn
   by_contra h
   push Not at h
-  have h4 : p ^ 4 ∣ n := (padicValNat_dvd_iff_le hn0).mpr h
+  have h4 : p ^ 4 ∣ n := by
+    rw [Nat.padicValNat_def] at h
+    exact (multiplicity_dvd_iff_le hn0).mpr (by omega)
   have h4' : p ^ 4 ∣ 945 := by
     have h1 : p ^ 4 ∣ 2 ^ 8 * 945 := h4.trans hn
     have hcop : Nat.Coprime (p ^ 4) (2 ^ 8) := by
@@ -224,12 +226,15 @@ theorem l34ActiveImageBound_holds : L34ActiveImageBound := by
       _ = (2 ^ 8 * 945) ^ I.card := by
         rw [Finset.prod_const, Finset.card_univ, Fintype.card_coe]
   have hne : (2 ^ 8 * 945) ^ I.card ≠ 0 := pow_ne_zero _ (by norm_num)
-  have hv1 : padicValNat p ((oddIn H).relIndex Y) ≤ padicValNat p ((2 ^ 8 * 945) ^ I.card) :=
-    (padicValNat_dvd_iff_le hne).mp (pow_padicValNat_dvd.trans (hidx.trans hprod))
-  rw [padicValNat.pow] at hv1
-  have hv2 := padicValNat_le_three_of_dvd hp hp2 (dvd_refl (2 ^ 8 * 945))
+  have hv1 : multiplicity p ((oddIn H).relIndex Y) ≤ multiplicity p ((2 ^ 8 * 945) ^ I.card) := by
+    rw [← Nat.pow_dvd_iff_le_multiplicity hp.ne_one hne]
+    exact (pow_multiplicity_dvd p _).trans (hidx.trans hprod)
+  rw [Nat.multiplicity_pow] at hv1
+  have hv2 : multiplicity p (2 ^ 8 * 945) ≤ 3 := by
+    rw [← Nat.padicValNat_def (p := p)]
+    exact padicValNat_le_three_of_dvd hp hp2 (dvd_refl _)
   have hcard : A.ncard = I.card := Set.ncard_eq_toFinset_card A hAfin
-  rw [hcard]
+  rw [hcard, Nat.padicValNat_def (p := p)]
   nlinarith
 
 end CFSG.ComponentClassification.GrSLit.L34Sec5S

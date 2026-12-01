@@ -61,7 +61,7 @@ theorem card_cmSub_of_rk {t : MulAut V} [Finite V] (ht : t * t = 1)
   have hpos : Nat.card ↥(CFSG.Quasithin.commV (Subgroup.zpowers t)) ≠ 0 := Nat.card_pos.ne'
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hdvd : 2 ^ 3 ∣ Nat.card ↥(CFSG.Quasithin.commV (Subgroup.zpowers t)) :=
-    (padicValNat_dvd_iff_le hpos).mpr h
+    (multiplicity_dvd_iff_le hpos).mpr (by simpa [CFSG.Quasithin.rk, Nat.padicValNat_def] using h)
   have := Nat.le_of_dvd (Nat.card_pos) hdvd
   omega
 

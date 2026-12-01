@@ -169,7 +169,7 @@ theorem wAct_eq_rowsEnd_frows
     have hmem : centSel[(s : ℕ)]! ∈ centSel := by
       rw [getElem!_pos centSel (s : ℕ) hs]
       exact List.getElem_mem hs
-    rw [Module.End.mul_apply, rowsEnd_qbW, e, e]
+    rw [mul_apply_eq_comp, rowsEnd_qbW, e, e]
     exact wAct_actD_centW0 hz (hsel _ hmem) hy
   calc wAct v0 (z : Kstab v0) = wAct v0 (z : Kstab v0) * (rowsEnd (bvecs centW0) *
         rowsEnd centBinv) := by rw [rowsEnd_mul, ← frows, centCheck_basis, rowsEnd_idRows, mul_one]

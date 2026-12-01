@@ -50,7 +50,7 @@ include hπ in
 omit [Fintype I] in
 theorem coxeterMatrix_perm (i j : I) :
     (coxeterMatrix hA).M (π i) (π j) = (coxeterMatrix hA).M i j := by
-  simp only [coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply, hπ]
+  simp only [coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply, hπ]
 
 include hπ in
 omit [Fintype I] in
@@ -148,7 +148,7 @@ omit [DecidableEq I] [Fintype I] in
 theorem simple_mul_simple_comm {i j : I} (h : A i j = 0) :
     (cs).simple i * (cs).simple j = (cs).simple j * (cs).simple i := by
   have hM : (coxeterMatrix hA).M i j = 2 := by
-    simp only [coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply, h, zero_mul,
+    simp only [coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply, h, zero_mul,
       TauCeti.coxeterOrder_zero]
   have h2 := (cs).simple_mul_simple_pow i j
   rw [hM, pow_two] at h2

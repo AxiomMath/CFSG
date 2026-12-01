@@ -57,11 +57,11 @@ theorem owL5_E1 {K : Type*} [Field K] [CharP K 3] {U : Type} [AddCommGroup U] [M
   have h := congrArg (fun f : U ≃ₗ[K] U => f a) hbraid
   have hL : (owCr_orthRefl Q a ha * owCr_orthRefl Q b hb * owCr_orthRefl Q a ha) a
       = (1 - y * x) • a + y • b := by
-    simp only [LinearEquiv.mul_apply, map_sub, map_smul, map_neg, hra_a, hra_b, hrb_a]
+    simp only [mul_apply_eq_comp, map_sub, map_smul, map_neg, hra_a, hra_b, hrb_a]
     module
   have hR : (owCr_orthRefl Q b hb * owCr_orthRefl Q a ha * owCr_orthRefl Q b hb) a
       = (y * x - 1) • a + (y * (2 - y * x)) • b := by
-    simp only [LinearEquiv.mul_apply, map_sub, map_smul, map_neg, hra_a, hra_b, hrb_a, hrb_b]
+    simp only [mul_apply_eq_comp, map_sub, map_smul, map_neg, hra_a, hra_b, hrb_a, hrb_b]
     module
   rw [hL, hR] at h
   have h' : (1 - y * x) • (2 • a - y • b)

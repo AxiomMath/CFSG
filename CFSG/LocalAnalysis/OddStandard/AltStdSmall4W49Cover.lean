@@ -72,7 +72,7 @@ theorem oddCoversTrivial_of_sq_not_dvd {K : Type} [Group K] [Finite K]
   let τ : Γ →* ↥(P : Subgroup Γ) := (MonoidHom.id ↥(P : Subgroup Γ)).transfer
   have hτ : τ g = 1 := by
     have h1 : g ∈ commutator Γ := Group.IsPerfect.mem_commutator
-    exact Abelianization.commutator_subset_ker τ h1
+    exact Group.Abelianization.commutator_le_ker τ h1
   have hτg : τ g = ⟨g ^ (P : Subgroup Γ).index, MonoidHom.transfer_eq_pow_aux g (fun k g₀ _ => by
       rw [show g₀⁻¹ * g ^ k * g₀ = g₀⁻¹ * (g ^ k * g₀) by group,
         (Subgroup.mem_center_iff.1 (pow_mem hgc k) g₀).symm, inv_mul_cancel_left])⟩ :=

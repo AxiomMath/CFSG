@@ -42,7 +42,7 @@ theorem step0 (h : Setup28 W K S) (hd : ¬ Concl28d K S) :
     ⟨h.hWS hw, fun k _ => by
       have h1 : ⁅w, k⁆ = w * (k * w⁻¹ * k⁻¹) := by simp only [commutatorElement_def]; group
       rw [h1]
-      exact W.mul_mem hw (Subgroup.Normal.conj_mem inferInstance _ (W.inv_mem hw) k)⟩
+      exact W.mul_mem hw (Subgroup.Normal.conj_mem _ (W.inv_mem hw) k)⟩
   have hw1S : kerAct W K S ≤ S := fun s hs => hs.1
   refine ⟨⟨hq, s0_o2K h, hw1le, hw1S, s0_w1_nrm h, ?_, s0_k_w1 h, hve, hvl, hvn, hnt,
     s0_cent_comm h hq hnt⟩, ?_⟩

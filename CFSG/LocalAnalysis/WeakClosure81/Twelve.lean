@@ -104,7 +104,7 @@ theorem fixSub_sup (A B : Subgroup (LGL 2 V)) : fixSub (A ⊔ B) = fixSub A ⊓ 
           have hs' : s v = v := hs
           have ht' : t v = v := ht
           change (s * t) v = v
-          rw [LinearEquiv.mul_apply, ht', hs']
+          rw [mul_apply_eq_comp, ht', hs']
         inv_mem' := fun {s} hs => by
           have hs' : s v = v := hs
           change s⁻¹ v = v
@@ -123,7 +123,7 @@ theorem mem_fixSub_sup {A B : Subgroup (LGL 2 V)} {v : V} (hA : v ∈ fixSub A)
         have hs' : s v = v := hs
         have ht' : t v = v := ht
         change (s * t) v = v
-        rw [LinearEquiv.mul_apply, ht', hs']
+        rw [mul_apply_eq_comp, ht', hs']
       inv_mem' := fun {s} hs => by
         have hs' : s v = v := hs
         change s⁻¹ v = v

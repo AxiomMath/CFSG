@@ -135,22 +135,27 @@ private theorem twE6Sylow_not_three_dvd_index {ℓ f : ℕ} (hℓ : ℓ.Prime) (
     exact mul_ne_zero hr0 hm0
   have h3pow : 3 ^ (6 * v + 4) ∣ Nat.card X := by
     refine Dvd.dvd.trans ?_ hdvdX
-    have h1 : 3 ^ v ∣ ℓ ^ f + 1 := pow_padicValNat_dvd
+    have h1 : 3 ^ v ∣ ℓ ^ f + 1 := by
+      rw [show v = multiplicity 3 (ℓ ^ f + 1) from Nat.padicValNat_def]
+      exact pow_multiplicity_dvd 3 (ℓ ^ f + 1)
     have h2 : 3 ^ (6 * v) ∣ (ℓ ^ f + 1) ^ 6 := by
       rw [mul_comm, pow_mul]
       exact pow_dvd_pow_of_dvd h1 6
     have h3 : 3 ^ 4 ∣ 51840 := by norm_num
     rw [pow_add]
     exact mul_dvd_mul h2 h3
-  have hvX : 6 * v + 4 ≤ padicValNat 3 (Nat.card X) := (padicValNat_dvd_iff_le hn0).1 h3pow
+  have hvX : 6 * v + 4 ≤ padicValNat 3 (Nat.card X) := by
+    rw [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le hn0).1 h3pow
   have hvsplit : padicValNat 3 (Nat.card X) =
       padicValNat 3 (Y.relIndex X) + padicValNat 3 (Nat.card ↥(Y ⊓ X)) := by
-    rw [← hcardX, padicValNat.mul hr0 hm0]
+    simp only [Nat.padicValNat_def]
+    rw [← hcardX, Nat.multiplicity_mul hr0 hm0]
   have hvr : padicValNat 3 (Y.relIndex X) ≤ 1 := by
     rcases (Nat.dvd_prime Nat.prime_three).1 hrel with h | h
-    · rw [h]
+    · rw [h, Nat.padicValNat_def]
       simp
-    · rw [h, padicValNat_self]
+    · rw [h, Nat.padicValNat_def, Nat.Prime.multiplicity_self]
   have hJcard : Nat.card J = CFSG.Open.ordTwistedE6 (ℓ ^ f) :=
     CFSG.HardMathSupport.Malle.E27Lie.card_graphFixedRootGroup_E6 hℓ hf hK σ.toRingHom hσ'
   have hvJ : padicValNat 3 (Nat.card J) = 6 * v + 3 := by
@@ -158,10 +163,13 @@ private theorem twE6Sylow_not_three_dvd_index {ℓ f : ℕ} (hℓ : ℓ.Prime) (
   have hidx : Z.index * Nat.card Z = Nat.card J := Subgroup.index_mul_card Z
   have hi0 : Z.index ≠ 0 := Subgroup.index_ne_zero_of_finite
   have hvidx : padicValNat 3 (Nat.card J) = padicValNat 3 Z.index + padicValNat 3 (Nat.card Z) := by
-    rw [← hidx, padicValNat.mul hi0 hz0]
+    simp only [Nat.padicValNat_def]
+    rw [← hidx, Nat.multiplicity_mul hi0 hz0]
   rw [hcardZ] at hvidx
   intro h3
-  have h1 : padicValNat 3 Z.index ≠ 0 := (dvd_iff_padicValNat_ne_zero hi0).1 h3
+  have h1 : padicValNat 3 Z.index ≠ 0 := by
+    rw [Nat.padicValNat_def]
+    exact (dvd_iff_multiplicity_ne_zero hi0).1 h3
   omega
 
 theorem twE6SylowMonoTwo_holds :

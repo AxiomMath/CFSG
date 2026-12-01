@@ -302,7 +302,8 @@ theorem members_le_commutator_of_cfg2 (h : Cfg' Ω K π z g) (hF3 : Fin3ActsMode
             rw [pow_two]; exact hR.sq
           · intro h1; exact hR.ne_one (congrArg Subtype.val h1)
         rw [← hτ]; exact orderOf_dvd_natCard τ
-      exact one_le_padicValNat_of_dvd Nat.card_pos.ne' hdvd
+      rw [Nat.padicValNat_def]
+      exact one_le_multiplicity_of_dvd Nat.card_pos.ne' hdvd
     have hcomm := h4b hv
     rw [oddCoreOf_eq_bot_of_isPGroup hR2, oddCoreOf_eq_bot_of_isPGroup (h.std.two _ hΩ),
       inf_bot_eq, le_bot_iff] at hcomm

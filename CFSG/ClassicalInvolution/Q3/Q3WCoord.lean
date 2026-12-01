@@ -129,14 +129,14 @@ theorem map_xp (ψ : K ≃+* K) (t : K) :
   refine Subtype.ext ?_
   rw [Matrix.SpecialLinearGroup.map_apply_coe]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [xp, RingHom.mapMatrix_apply]
+  fin_cases i <;> fin_cases j <;> simp [xp]
 
 theorem map_xm (ψ : K ≃+* K) (t : K) :
     Matrix.SpecialLinearGroup.map (ψ : K →+* K) (xm t) = xm (ψ t) := by
   refine Subtype.ext ?_
   rw [Matrix.SpecialLinearGroup.map_apply_coe]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [xm, RingHom.mapMatrix_apply]
+  fin_cases i <;> fin_cases j <;> simp [xm]
 
 theorem fieldAutSL_xp (ψ : K ≃+* K) (t : K) : fieldAutSL ψ 2 (xp t) = xp (ψ t) :=
   map_xp ψ t

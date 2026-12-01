@@ -275,7 +275,7 @@ theorem rotMatrix_map {S : Type*} [FunLike S F F] [RingHomClass S F F] (φ : S) 
     (rotMatrix (F := F) a b).map φ = rotMatrix a b := by
   ext i j
   simp only [rotMatrix, Matrix.map_apply, Matrix.add_apply, Matrix.sub_apply, single_apply,
-    one_apply]
+    Matrix.one_apply]
   split_ifs <;> simp
 
 theorem rot_sq_apply_left {a b : Fin d} (hab : a ≠ b) :
@@ -375,7 +375,7 @@ theorem mem_center_of_forall_smul (ι : L →* (V ≃ₗ[K] V)) (hι : Function.
   intro x
   apply hι
   refine LinearEquiv.ext fun v => ?_
-  rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hg, hg, map_smul]
+  rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hg, hg, map_smul]
 
 theorem basisMatrixEquiv_apply_self_of_smul {ι : Type*} [Fintype ι] [DecidableEq ι]
     (b : Module.Basis ι K V) (g : V ≃ₗ[K] V) (c : K) (hg : ∀ v, g v = c • v) (i : ι) :

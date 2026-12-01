@@ -153,8 +153,8 @@ theorem card_inf_centralizer_comap {T : Subgroup G}
   refine Nat.card_congr (Equiv.ofBijective
     (fun x : ↥(T0 ⊓ Subgroup.centralizer ({y} : Set H)) =>
       (⟨E.Φ x, Subgroup.mem_inf.2 ⟨(hT x).1 (Subgroup.mem_inf.1 x.2).1, by
-        rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-          Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 x.2).2]⟩⟩ :
+        rw [Subgroup.mem_centralizer_singleton_iff]
+        exact ((Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 x.2).2).map E.Φ)⟩⟩ :
         ↥(T ⊓ Subgroup.centralizer ({E.Φ y} : Set G)))) ⟨?_, ?_⟩)
   · intro x z hxz
     exact Subtype.ext (E.inj (congrArg Subtype.val hxz))

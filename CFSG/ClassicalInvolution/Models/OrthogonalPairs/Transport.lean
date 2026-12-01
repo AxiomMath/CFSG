@@ -52,14 +52,14 @@ theorem map_mem_span (h2 : (2 : K) ≠ 0) (hg : g * F.La (-1) = F.La (-1) * g) {
     (hx : x ∈ F.span) : g x ∈ F.span := by
   rw [mem_span_iff_inv F h2] at hx ⊢
   have := LinearEquiv.congr_fun hg x
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hx, map_neg] at this
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hx, map_neg] at this
   exact this.symm
 
 theorem map_mem_perp (h2 : (2 : K) ≠ 0) (hg : g * F.La (-1) = F.La (-1) * g) {x : V}
     (hx : x ∈ F.perp) : g x ∈ F.perp := by
   rw [mem_perp_iff_fix F h2] at hx ⊢
   have := LinearEquiv.congr_fun hg x
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hx] at this
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hx] at this
   exact this.symm
 
 end Commuting
@@ -95,7 +95,7 @@ theorem coords_map (h2 : (2 : K) ≠ 0) (hg : g * F.La (-1) = F.La (-1) * g) (x 
 theorem transport_mul (h2 : (2 : K) ≠ 0) (hh : h * F.La (-1) = F.La (-1) * h) :
     F.transport (g * h) = F.transport g * F.transport h := by
   refine LinearMap.ext fun Y => ?_
-  rw [Module.End.mul_apply, F.transport_apply g (F.transport h Y), incl_transport h2 hh Y]
+  rw [mul_apply_eq_comp, F.transport_apply g (F.transport h Y), incl_transport h2 hh Y]
   rfl
 
 theorem transport_one : F.transport (1 : V ≃ₗ[K] V) = 1 := by
@@ -165,7 +165,7 @@ theorem embGrp_conj (h2 : (2 : K) ≠ 0) (hg : g * F.La (-1) = F.La (-1) * g)
       Module.End K (Matrix (Fin 2) (Fin 2) K)) =
       F.transport g ∘ₗ (T : Module.End K (Matrix (Fin 2) (Fin 2) K)) ∘ₗ F.transport g⁻¹ :=
     LinearMap.ext fun Y => rfl
-  rw [embGrp_apply, hcoe, ← conj_embLin h2 hg, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [embGrp_apply, hcoe, ← conj_embLin h2 hg, mul_apply_eq_comp, mul_apply_eq_comp,
     embGrp_apply]
 
 theorem conjSubgroup_map_embGrp (h2 : (2 : K) ≠ 0) (hg : g * F.La (-1) = F.La (-1) * g)

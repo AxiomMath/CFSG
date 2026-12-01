@@ -94,7 +94,7 @@ private lemma d'_crossed (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (d : A5 × A5
     intro g h
     change σ (g * h) (v₀ d) - v₀ d =
       (σ g (v₀ d) - v₀ d) + σ g (σ h (v₀ d) - v₀ d)
-    rw [map_mul, LinearEquiv.mul_apply, map_sub]
+    rw [map_mul, mul_apply_eq_comp, map_sub]
     abel
   have hd' : d' σ d = d + e := by
     funext g

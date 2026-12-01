@@ -650,7 +650,7 @@ private theorem kds_two_pow_mod_nine {i : ℕ} (h : 2 ^ i % 9 = 2 ∨ 2 ^ i % 9 
   rw [h6] at h
   have hcases : i % 6 = 0 ∨ i % 6 = 1 ∨ i % 6 = 2 ∨ i % 6 = 3 ∨ i % 6 = 4 ∨ i % 6 = 5 := by
     omega
-  rcases hcases with h0 | h0 | h0 | h0 | h0 | h0 <;> rw [h0] at h <;> (try norm_num at h) <;>
+  rcases hcases with h0 | h0 | h0 | h0 | h0 | h0 <;> rw [h0] at h <;> norm_num at h <;>
     omega
 
 private theorem kds_suThree_odd {L : Type} [Group L] (hQ : CFSG.Open.IsQuasisimple L)

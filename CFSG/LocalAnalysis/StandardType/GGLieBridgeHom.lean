@@ -146,7 +146,7 @@ theorem centralizes_of_trivial_bridge_action {G Y : Type} [Group G] [Group Y] {G
       exact hmul x y)
   rw [Subgroup.mem_centralizer_iff]
   intro x hx
-  have hle : commutator ↥G₀ ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hle : commutator ↥G₀ ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   rw [hperf] at hle
   have hφ1 : φ ⟨x, hx⟩ = 1 := MonoidHom.mem_ker.mp (hle (Subgroup.mem_top _))
   have hval : x⁻¹ * (d * x * d⁻¹) = 1 := by

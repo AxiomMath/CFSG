@@ -68,7 +68,7 @@ private theorem commute_zSU_of_mem_centralizer (h : UnitaryFieldData 2 f K) (p :
   have hZ : (Z : GL (Fin 6) K) = diag3 ζ 1 1 := zSU_eq_diag3 h p hp ζ hζ hζbar
   have hcomm : QuotientGroup.mk' (N6 h) G * QuotientGroup.mk' (N6 h) Z =
       QuotientGroup.mk' (N6 h) Z * QuotientGroup.mk' (N6 h) G := by
-    simpa [hZdef, zbar_eq_mk_zSU] using
+    simpa [hZdef, zbar_eq_mk_zSU, commute_iff_eq] using
       Subgroup.mem_centralizer_singleton_iff.mp hG
   have h1 : QuotientGroup.mk' (N6 h) (G * Z * G⁻¹ * Z⁻¹) = 1 := by
     rw [map_mul, map_mul, map_mul, map_inv, map_inv, hcomm]
@@ -210,9 +210,9 @@ theorem QSU_conj_mem (h : UnitaryFieldData 2 f K) (p : ℕ) [NeZero p] (hp : p.P
   have hcoe : ((G * x * G⁻¹ : ↥(gramSU h (C6 K))) : GL (Fin 6) K) =
       (G : GL (Fin 6) K) * (x : GL (Fin 6) K) * (G : GL (Fin 6) K)⁻¹ := by
     simp
-  rw [hcoe, map_mul, map_mul, map_inv, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [hcoe, map_mul, map_mul, map_inv, mul_apply_eq_comp, mul_apply_eq_comp,
     hx _ (hGiU v hv)]
-  rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+  rw [← mul_apply_eq_comp, mul_inv_cancel]
   rfl
 
 omit [Finite K] in

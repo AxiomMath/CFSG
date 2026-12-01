@@ -56,8 +56,8 @@ theorem exists_stable_pair_of_sq (hp2 : p ≠ 2) {A : GL (HypIndex 1 1) K}
   have hT0 : ∀ v, T0 v = AM *ᵥ v := fun v => rfl
   have hAAend : T0 * T0 = (l ^ 2) • 1 := by
     refine LinearMap.ext fun v => ?_
-    rw [Module.End.mul_apply, hT0, hT0, mulVec_mulVec, hAA, LinearMap.smul_apply,
-      Module.End.one_apply, hl2, Matrix.smul_mulVec, one_mulVec]
+    rw [mul_apply_eq_comp, hT0, hT0, mulVec_mulVec, hAA, LinearMap.smul_apply,
+      one_apply_eq_self, hl2, Matrix.smul_mulVec, one_mulVec]
   have hTT := invSMulOp_mul_self hl0 hAAend
   have hcompl := isCompl_ker_sub_one_ker_add_one h2 hTT
   have hns' : ∀ c' : K, T0 ≠ c' • 1 := by

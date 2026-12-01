@@ -864,7 +864,7 @@ theorem exists_conj_mem_B1 (hS : Setting h L η t Q T) :
     refine key g' ?_ ?_ ?_
     · rw [hg']
       refine mem_centralizer_singleton_iff.2 ?_
-      rw [mul_assoc, hS.comm_t_of_mem_L hyL]
+      rw [commute_iff_eq, mul_assoc, hS.comm_t_of_mem_L hyL]
     · rw [hg']
       exact mul_mem (mem_sup_right hS.t_mem) (mem_sup_left hyL)
     · rw [hg']

@@ -53,7 +53,7 @@ theorem xBar_pow_three : xBar F ^ 3 = 1 := by
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
   rw [pow_succ, pow_succ, pow_one, mat_mul_mulVec, mat_mul_mulVec, xBar_mulVec, xBar_mulVec,
     xBar_mulVec, mat_one, one_mulVec]
-  refine ext4 ?_ ?_ ?_ ?_ <;> simp <;> ring_nf <;> (try simp [h2])
+  refine ext4 ?_ ?_ ?_ ?_ <;> simp <;> ring_nf <;> simp [h2]
   linear_combination v (.inr 1) * h2
 
 theorem xBar_ne_one : xBar F ≠ 1 := by

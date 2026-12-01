@@ -121,7 +121,7 @@ theorem Sp48Setup.normal_dichotomy (S : Sp48Setup e T y)
           group
         rw [this]
         exact K.mul_mem (emb_mem e s)
-          (Subgroup.Normal.conj_mem (inferInstance : K.Normal) _ (K.inv_mem (emb_mem e s)) w)
+          ((inferInstance : K.Normal).conj_mem _ (K.inv_mem (emb_mem e s)) w)
       obtain ⟨k, hk⟩ := exists_emb e h3
       have hk1 : k ∈ W.comap (emb e) := by
         show emb e k ∈ W

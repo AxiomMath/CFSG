@@ -248,7 +248,7 @@ theorem grun_hom' {T : Type} [Group T] [IsMulCommutative T]
   obtain ⟨n, hn, hnq⟩ := Subgroup.mem_map.1 h1
   have hn' : n = ⟨q, hQ.1 hq⟩ := Subtype.ext hnq
   rw [← hn']
-  exact Abelianization.commutator_subset_ker Φ hn
+  exact Group.Abelianization.commutator_le_ker Φ hn
 
 theorem claim113A_clause7' {K Q X A : Subgroup G} {e : G}
     (hsimple : IsSimpleGroup G) (hnonab : ∃ a b : G, a * b ≠ b * a)

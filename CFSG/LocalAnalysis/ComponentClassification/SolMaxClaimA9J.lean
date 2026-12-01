@@ -85,7 +85,8 @@ theorem two_pow_nine_dvd_card_fixed_of_inner
         heP := by
       apply inf_of_le_left
       intro z _
-      rw [mem_centralizer_singleton_iff, mul_one, one_mul]
+      rw [mem_centralizer_singleton_iff]
+      exact Commute.one_right z
     rw [h2, card_heP]
     norm_num
   · have hx2 : orderOf (x : Equiv.Perm (Fin 8330)) = 2 := by

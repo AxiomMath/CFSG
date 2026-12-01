@@ -38,10 +38,8 @@ theorem iota_injective : Function.Injective (iota : SL(2, K) →* projectiveSL 3
 
 theorem map_one_sl (A : SL(2, K)) :
     Matrix.SpecialLinearGroup.map (((1 : K ≃+* K) : K ≃+* K) : K →+* K) A = A := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
   ext i j
-  rfl
+  simp [Matrix.SpecialLinearGroup.map_apply_coe]
 
 theorem closure_pow_three_eq_top {F : Type} [Field F] [Finite F] (hF4 : 4 ≤ Nat.card F) :
     Subgroup.closure {A : SL(2, F) | A ^ 3 = 1} = ⊤ := by

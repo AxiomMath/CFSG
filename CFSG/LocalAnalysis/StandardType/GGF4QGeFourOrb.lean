@@ -72,7 +72,7 @@ theorem exists_f4Triple_map_of_weyl {G : Type} [Group G] [Finite G] {p : ℕ} {B
     | inv x _ hx => rw [map_inv, Subgroup.coe_inv]; exact inv_mem hx
   · intro hz
     have hu : ε.symm ⟨_, hz⟩ ∈ Subgroup.closure (Set.range M'.simple) := by
-      rw [← CoxeterMatrix.toCoxeterSystem_simple, M'.toCoxeterSystem.subgroup_closure_range_simple]
+      rw [← CoxeterMatrix.toCoxeterSystem_simple, M'.toCoxeterSystem.subgroupClosure_range_simple]
       exact Subgroup.mem_top _
     have hz' : φ (ε.symm ⟨_, hz⟩) = z := by
       apply e.injective

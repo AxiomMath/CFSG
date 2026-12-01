@@ -132,11 +132,11 @@ theorem NatDec.commOn_proj (d : NatDec ρ Nbar Nb) (i : Fin m) {A : Subgroup X} 
 @[expose] def trivSub (ρ : Representation (ZMod 2) X V) (S : Submodule (ZMod 2) V) : Subgroup X where
   carrier := {a | ∀ y ∈ S, ρ a y = y}
   mul_mem' {a b} ha hb y hy := by
-    rw [map_mul, Module.End.mul_apply, hb y hy, ha y hy]
+    rw [map_mul, mul_apply_eq_comp, hb y hy, ha y hy]
   one_mem' y _ := by simp
   inv_mem' {a} ha y hy := by
     conv_lhs => rw [← ha y hy]
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 end Module2
 

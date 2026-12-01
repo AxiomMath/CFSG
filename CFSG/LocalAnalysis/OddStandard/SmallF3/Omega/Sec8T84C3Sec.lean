@@ -196,7 +196,7 @@ theorem sec_comm_trivial {V : Type} [CommGroup V] [Finite V] (hsq : ∀ v : V, v
     omega
   have hmem_cent : ∀ m : ↥M, ρ m ∈ Subgroup.centralizer ({ζS} : Set (MulAut S)) := by
     intro m
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hm : (m * ⟨ζ, hζM⟩ : ↥M) = ⟨ζ, hζM⟩ * m := by
       apply Subtype.ext
       exact hMζ m m.2

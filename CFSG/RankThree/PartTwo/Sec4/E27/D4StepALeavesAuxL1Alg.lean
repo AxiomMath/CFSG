@@ -215,7 +215,7 @@ theorem linear_layer_model_of_interface (D C : Subgroup G₀)
     rw [hdY] at h1
     have h2 := congrArg (fun X : GL (Fin 3) Ω => (X : Matrix (Fin 3) (Fin 3) Ω)) h1
     simp only [Matrix.SpecialLinearGroup.coe_GL_coe_matrix, Units.val_mul,
-      Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply] at h2
+      Matrix.SpecialLinearGroup.map_apply_coe] at h2
     refine ⟨((eD ⟨_, hd'⟩ : Matrix.SpecialLinearGroup (Fin 3) k) : Matrix (Fin 3) (Fin 3) k) a b, ?_⟩
     have h3 : (Y : Matrix (Fin 3) (Fin 3) k).map (algebraMap k Ω) =
         1 + Matrix.single i j (1 : Ω) := by
@@ -231,7 +231,7 @@ theorem linear_layer_model_of_interface (D C : Subgroup G₀)
   have h1 := key d d' hdd'
   have h2 := congrArg (fun X : GL (Fin 3) Ω => (X : Matrix (Fin 3) (Fin 3) Ω)) h1
   simp only [Matrix.SpecialLinearGroup.coe_GL_coe_matrix, Units.val_mul,
-    Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply] at h2
+    Matrix.SpecialLinearGroup.map_apply_coe] at h2
   have hBB' : ((M : Matrix (Fin 3) (Fin 3) k).map (algebraMap k Ω)) *
       (((M⁻¹ : GL (Fin 3) k) : Matrix (Fin 3) (Fin 3) k).map (algebraMap k Ω)) = 1 := by
     rw [← Matrix.map_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one,

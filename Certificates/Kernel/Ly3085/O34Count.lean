@@ -104,21 +104,21 @@ theorem s4_parts : CFSG.KD.LyS4.m = 2 ∧ pickL CFSG.KD.LyS4.KS 0 = CFSG.KD.LyOm
   exact ⟨beq_eq a1, beq_eq a2, beq_eq a3, beq_eq a4⟩
 
 theorem beta_rep3
-    [LySeed] : beta (gRep 3 • opE) = fm CFSG.KD.LyOm.BE3 := by
+    (hseed : LySeed) : beta (gRep hseed 3 • opE) = fm CFSG.KD.LyOm.BE3 := by
   ext1
-  rw [fm_smM, rep3.2.2.2.2]
+  rw [fm_smM, (rep3 hseed).2.2.2.2]
 
 theorem beta_rep4
-    [LySeed] : beta (gRep 4 • opE) = fm CFSG.KD.LyOm.BE4 := by
+    (hseed : LySeed) : beta (gRep hseed 4 • opE) = fm CFSG.KD.LyOm.BE4 := by
   ext1
-  rw [fm_smM, rep4.2.2.2.2]
+  rw [fm_smM, (rep4 hseed).2.2.2.2]
 
 theorem card_orbit_o3_pair
-    [LySeed] :
-    2034375 ≤ Nat.card (orbit lyH (pairOp (gRep 3 • opE))) := by
+    (hseed : LySeed) :
+    2034375 ≤ Nat.card (orbit (lyH hseed) (pairOp (gRep hseed 3 • opE))) := by
   obtain ⟨hm, hK0, hK1, hr⟩ := s3_parts
-  obtain ⟨cUT, eUT, -, cBE, -⟩ := rep3
-  obtain ⟨hA, hAi⟩ := small_tree (KX := CFSG.KD.LyS3.KX) (PT := CFSG.KD.LyS3.PT)
+  obtain ⟨cUT, eUT, -, cBE, -⟩ := rep3 hseed
+  obtain ⟨hA, hAi⟩ := small_tree hseed (KX := CFSG.KD.LyS3.KX) (PT := CFSG.KD.LyS3.PT)
     (SG := CFSG.KD.LyS3.SG) (KS := CFSG.KD.LyS3.KS) (m := CFSG.KD.LyS3.m) (n := CFSG.KD.LyS3.n)
     (nl := CFSG.KD.LyS3.nl) hm hK0 hK1 hr cBE (by rw [CFSG.KD.LyS3.n_eq, CFSG.KD.LyS3.nl_eq]; norm_num)
     (fun b hb => CFSG.KD.LyS3.leavesOK b (by
@@ -145,11 +145,11 @@ theorem card_orbit_o3_pair
           (by omega) (by omega)).2.2
       · exact (sSort_sound CFSG.KD.LyS3.s3s99 k (by change 405504 ≤ k; omega)
           (by change k < 405504 + 1370; omega)).2.2)
-  obtain ⟨sp, hB, hBi⟩ := fiber_tree (KX := CFSG.KD.LyF3.KX) (PT := CFSG.KD.LyF3.PT)
+  obtain ⟨sp, hB, hBi⟩ := fiber_tree hseed (KX := CFSG.KD.LyF3.KX) (PT := CFSG.KD.LyF3.PT)
     (WT := CFSG.KD.LyF3.WT) (GT := CFSG.KD.LyF3.GT) (WC := CFSG.KD.LyF3.WC)
     (PI := CFSG.KD.LyF3.PI) (PJ := CFSG.KD.LyF3.PJ) (SG := CFSG.KD.LyF3.SG) (n := CFSG.KD.LyF3.n)
     (nc := CFSG.KD.LyF3.nc) (F := fm CFSG.KD.LyOm.BE3) CFSG.KD.LyF3.nc_eq wf30_lt wf31_lt
-    (fixBeta_stab wf30_lt cBE CFSG.KD.LyOm.fw3_0) (fixBeta_stab wf31_lt cBE CFSG.KD.LyOm.fw3_1)
+    (fixBeta_stab hseed wf30_lt cBE CFSG.KD.LyOm.fw3_0) (fixBeta_stab hseed wf31_lt cBE CFSG.KD.LyOm.fw3_1)
     CFSG.KD.LyOm.f3pi CFSG.KD.LyOm.f3gt CFSG.KD.LyOm.f3wc
     (fun i hi => cRange_sound CFSG.KD.LyF3.f30 i (by change 64 * 0 ≤ i; omega) (by
       rw [CFSG.KD.LyF3.n_eq] at hi
@@ -170,22 +170,22 @@ theorem card_orbit_o3_pair
       exact (cSort_sound CFSG.KD.LyF3.f3s0 k (by change 0 ≤ k; omega)
         (by change k < 0 + 4; omega)).2.2)
     (by rw [CFSG.KD.LyF3.n_eq]; norm_num) cUT eUT CFSG.KD.LyOm.f3root
-  have h := card_of_fiber_pair (gRep 3 • opE) _ _ hA hAi sp hB hBi
+  have h := card_of_fiber_pair hseed (gRep hseed 3 • opE) _ _ hA hAi sp hB hBi
   rw [CFSG.KD.LyS3.n_eq, CFSG.KD.LyF3.n_eq] at h
   unfold pairOp
-  rw [beta_rep3]
+  rw [beta_rep3 hseed]
   exact h
 
 theorem card_orbit_o3
-    [LySeed] : 2034375 ≤ Nat.card (orbit lyH (gRep 3 • opE)) :=
-  card_orbit_o3_pair.trans (card_orbit_le_of_map pairOp pairOp_smulH _)
+    (hseed : LySeed) : 2034375 ≤ Nat.card (orbit (lyH hseed) (gRep hseed 3 • opE)) :=
+  card_orbit_o3_pair hseed |>.trans (card_orbit_le_of_map pairOp (pairOp_smulH hseed) _)
 
 theorem card_orbit_o4_pair
-    [LySeed] :
-    5812500 ≤ Nat.card (orbit lyH (pairOp (gRep 4 • opE))) := by
+    (hseed : LySeed) :
+    5812500 ≤ Nat.card (orbit (lyH hseed) (pairOp (gRep hseed 4 • opE))) := by
   obtain ⟨hm, hK0, hK1, hr⟩ := s4_parts
-  obtain ⟨cUT, eUT, -, cBE, -⟩ := rep4
-  obtain ⟨hA, hAi⟩ := small_tree (KX := CFSG.KD.LyS4.KX) (PT := CFSG.KD.LyS4.PT)
+  obtain ⟨cUT, eUT, -, cBE, -⟩ := rep4 hseed
+  obtain ⟨hA, hAi⟩ := small_tree hseed (KX := CFSG.KD.LyS4.KX) (PT := CFSG.KD.LyS4.PT)
     (SG := CFSG.KD.LyS4.SG) (KS := CFSG.KD.LyS4.KS) (m := CFSG.KD.LyS4.m) (n := CFSG.KD.LyS4.n)
     (nl := 122) hm hK0 hK1 hr cBE (by rw [CFSG.KD.LyS4.n_eq]; norm_num)
     (fun b hb => CFSG.KD.LyS4.leavesOK b (by change b < 122; exact hb))
@@ -209,11 +209,11 @@ theorem card_orbit_o4_pair
           (by change k < 0 + 4096; omega)).2.2
       · exact (sSort_sound CFSG.KD.LyS4.s4s1 k (by change 4096 ≤ k; omega)
           (by change k < 4096 + 3653; omega)).2.2)
-  obtain ⟨sp, hB, hBi⟩ := fiber_tree (KX := CFSG.KD.LyF4.KX) (PT := CFSG.KD.LyF4.PT)
+  obtain ⟨sp, hB, hBi⟩ := fiber_tree hseed (KX := CFSG.KD.LyF4.KX) (PT := CFSG.KD.LyF4.PT)
     (WT := CFSG.KD.LyF4.WT) (GT := CFSG.KD.LyF4.GT) (WC := CFSG.KD.LyF4.WC)
     (PI := CFSG.KD.LyF4.PI) (PJ := CFSG.KD.LyF4.PJ) (SG := CFSG.KD.LyF4.SG) (n := CFSG.KD.LyF4.n)
     (nc := CFSG.KD.LyF4.nc) (F := fm CFSG.KD.LyOm.BE4) CFSG.KD.LyF4.nc_eq wf40_lt wf41_lt
-    (fixBeta_stab wf40_lt cBE CFSG.KD.LyOm.fw4_0) (fixBeta_stab wf41_lt cBE CFSG.KD.LyOm.fw4_1)
+    (fixBeta_stab hseed wf40_lt cBE CFSG.KD.LyOm.fw4_0) (fixBeta_stab hseed wf41_lt cBE CFSG.KD.LyOm.fw4_1)
     CFSG.KD.LyOm.f4pi CFSG.KD.LyOm.f4gt CFSG.KD.LyOm.f4wc
     (fun i hi => cRange_sound (CFSG.KD.LyF4.leavesOK (i / 64) (by
       rw [CFSG.KD.LyF4.n_eq] at hi
@@ -234,15 +234,15 @@ theorem card_orbit_o4_pair
       exact (cSort_sound CFSG.KD.LyF4.f4s0 k (by change 0 ≤ k; omega)
         (by change k < 0 + 749; omega)).2.2)
     (by rw [CFSG.KD.LyF4.n_eq]; norm_num) cUT eUT CFSG.KD.LyOm.f4root
-  have h := card_of_fiber_pair (gRep 4 • opE) _ _ hA hAi sp hB hBi
+  have h := card_of_fiber_pair hseed (gRep hseed 4 • opE) _ _ hA hAi sp hB hBi
   rw [CFSG.KD.LyS4.n_eq, CFSG.KD.LyF4.n_eq] at h
   unfold pairOp
-  rw [beta_rep4]
+  rw [beta_rep4 hseed]
   exact h
 
 theorem card_orbit_o4
-    [LySeed] : 5812500 ≤ Nat.card (orbit lyH (gRep 4 • opE)) :=
-  card_orbit_o4_pair.trans (card_orbit_le_of_map pairOp pairOp_smulH _)
+    (hseed : LySeed) : 5812500 ≤ Nat.card (orbit (lyH hseed) (gRep hseed 4 • opE)) :=
+  card_orbit_o4_pair hseed |>.trans (card_orbit_le_of_map pairOp (pairOp_smulH hseed) _)
 
 end CertificateChecks.KernelLy.Omega
 

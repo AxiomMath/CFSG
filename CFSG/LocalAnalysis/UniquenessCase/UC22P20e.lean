@@ -181,6 +181,8 @@ theorem uc22p20e_subnormal_perfect_eq_top_or_bot {Γ : Type} [Group Γ] [Finite 
     have : Group.IsPerfect (K.map (QuotientGroup.mk' N)) := Group.IsPerfect.map _
     have hcomm : IsMulCommutative (K.map (QuotientGroup.mk' N)) :=
       ⟨⟨fun a b => Subtype.ext (Subgroup.mem_center_iff.1 (hcen a.2) b).symm⟩⟩
+    have : Subsingleton (K.map (QuotientGroup.mk' N)) :=
+      Group.IsPerfect.subsingleton_of_isMulCommutative
     have hbot : K.map (QuotientGroup.mk' N) = ⊥ := Subgroup.eq_bot_of_subsingleton _
     have hKN : K ≤ N := by
       have := (Subgroup.map_eq_bot_iff _).1 hbot
@@ -201,6 +203,10 @@ theorem uc22p20e_cComp_of_calC {L K₀ : Subgroup G} (h : K₀ ∈ calC L) :
     CFSG.Quasithin.A3.isQuasisimple_iff_open.2 hq
   have hne : K₀ ≠ ⊥ := by
     rintro rfl
+    have : Subsingleton
+        ((↥(⊥ : Subgroup G) ⧸ CFSG.pCore 2 ↥(⊥ : Subgroup G)) ⧸
+          center (↥(⊥ : Subgroup G) ⧸ CFSG.pCore 2 ↥(⊥ : Subgroup G))) :=
+      Group.IsPerfect.subsingleton_of_isMulCommutative
     obtain ⟨a, b, hab⟩ := hqs.2.2
     exact hab (Subsingleton.elim _ _)
   refine ⟨hne, hperf, hsub, fun K hKlt hKne hKperf hKsub => ?_⟩

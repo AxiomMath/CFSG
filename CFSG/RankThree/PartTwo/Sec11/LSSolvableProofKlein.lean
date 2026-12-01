@@ -30,23 +30,23 @@ theorem ker_sup_ker_sup_ker_eq_top (h2 : (2 : K) ≠ 0) {a b : Module.End K V}
     (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) :
     LinearMap.ker (a - 1) ⊔ LinearMap.ker (b - 1) ⊔ LinearMap.ker (a * b - 1) = ⊤ := by
   have haa : ∀ v, a (a v) = v := fun v => by
-    rw [← Module.End.mul_apply, ha, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ha, one_apply_eq_self]
   have hbb : ∀ v, b (b v) = v := fun v => by
-    rw [← Module.End.mul_apply, hb, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hb, one_apply_eq_self]
   have hba : ∀ v, a (b v) = b (a v) := fun v => by
-    rw [← Module.End.mul_apply, hab, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, hab, mul_apply_eq_comp]
   rw [eq_top_iff]
   intro v _
   set w := v - a v with hw
   have haw : a w = -w := by rw [hw, map_sub, haa, neg_sub]
   have h1 : v + a v ∈ LinearMap.ker (a - 1) := by
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, map_add, haa]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, map_add, haa]
     abel
   have h2' : w + b w ∈ LinearMap.ker (b - 1) := by
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, map_add, hbb]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, map_add, hbb]
     abel
   have h3 : w - b w ∈ LinearMap.ker (a * b - 1) := by
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, Module.End.mul_apply,
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, mul_apply_eq_comp,
       map_sub, hbb, map_sub, hba, haw, map_neg]
     abel
   have h4 : (4 : K) ≠ 0 := by

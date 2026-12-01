@@ -44,11 +44,11 @@ theorem fix_P1 {T : Subgroup (Equiv.Perm (Fin 8))} {g : Equiv.Perm (Fin 8)}
   rcases fix_conj (hgP e1 t1 a1) (hgP e2 t2 a2) (hgP e3 t3 a3) (hgP e4 t4 a4) with h | h
   · left
     have h' := congrArg (p4insporth_perm8Hom g) h
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one, map_zero] at h'
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, map_zero] at h'
     exact h'
   · right
     have h' := congrArg (p4insporth_perm8Hom g) h
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one] at h'
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one] at h'
     exact h'
 
 theorem s8_stab_isMaxParabolic2 {T : Subgroup (Equiv.Perm (Fin 8))} (hT : IsSylowTwoOf T ⊤)
@@ -89,13 +89,13 @@ theorem s8_stab_isMaxParabolic2 {T : Subgroup (Equiv.Perm (Fin 8))} (hT : IsSylo
         refine (Subgroup.mem_normalizer_iff.1 hxN (x⁻¹ * p * x)).2 ?_
         simpa [mul_assoc] using hp
       have h1 : p4insporth_perm8Hom (x⁻¹ * p * x) w = w := hfix _ hp'.1
-      rw [← LinearEquiv.mul_apply, ← map_mul, show p * x = x * (x⁻¹ * p * x) by group, map_mul,
-        LinearEquiv.mul_apply, h1]
+      rw [← mul_apply_eq_comp, ← map_mul, show p * x = x * (x⁻¹ * p * x) by group, map_mul,
+        mul_apply_eq_comp, h1]
     rcases key _ hfixu with h | h
     · exfalso
       apply hw
       have h' := congrArg (p4insporth_perm8Hom x⁻¹) h
-      rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one, map_zero] at h'
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, map_zero] at h'
       exact h'
     · exact h
   refine ⟨⟨inf_le_left, T ⊓ alternatingGroup (Fin 8), isSylowTwoOf_inf_alt hT, ?_⟩, ?_, ?_⟩

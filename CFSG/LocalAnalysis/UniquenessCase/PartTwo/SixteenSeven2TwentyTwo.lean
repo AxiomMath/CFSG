@@ -101,8 +101,8 @@ theorem s16c167_twenty_two (D : Data G) (hk : D.k = 1)
       rw [conjSubgroup, Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective]
     have hrkg : rk ↥(conjSubgroup I g) = 1 := by
       unfold rk
-      rw [hcardg, hcardI]
-      exact padicValNat_self
+      rw [hcardg, hcardI, Nat.padicValNat_def]
+      exact Nat.Prime.multiplicity_self
     omega
   have hhyp : ∀ C : Subgroup G, C ≤ B₀ → E3.mQuot B₀ C = 1 →
       V ⊓ centralizer (C : Set G) = V ⊓ centralizer (B₀ : Set G) := by

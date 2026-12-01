@@ -111,7 +111,7 @@ public theorem irreducible_iff_end_dimension_one
           obtain ⟨c, hc⟩ :
               ∃ c : ℂ, c • (1 : Representation.IntertwiningMap ρ ρ) = e := by
             exact
-              (finrank_eq_one_iff_of_nonzero'
+              (finrank_eq_one_iff_of_ne_zero'
                 (K := ℂ) (V := Representation.IntertwiningMap ρ ρ)
                 (1 : Representation.IntertwiningMap ρ ρ) one_ne_zero).mp hend e
           obtain ⟨v0, hv0⟩ := exists_ne (0 : V)

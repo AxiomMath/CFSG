@@ -47,7 +47,7 @@ theorem factVMRootInv_holds : FactVMRootInv := by
     exact hz
   rw [hS₁] at h3
   obtain ⟨s, hs, hse⟩ := mem_natSubOf.mp h3
-  obtain ⟨κ, hκ⟩ := (finrank_eq_one_iff_of_nonzero' (⟨u₁, hu₁⟩ : ↥S₁)
+  obtain ⟨κ, hκ⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨u₁, hu₁⟩ : ↥S₁)
     (fun h0 => hu₁0 (congrArg Subtype.val h0))).mp hd₁ ⟨s, hs⟩
   have hκs : κ • u₁ = s := congrArg Subtype.val hκ
   have hv' : v = natEmb a b (Multiplicative.ofAdd (κ • hv)) := by

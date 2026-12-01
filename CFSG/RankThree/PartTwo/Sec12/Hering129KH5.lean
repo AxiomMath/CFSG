@@ -142,7 +142,7 @@ theorem nonempty_autIn_of_lift {G M : Type} [Group G] [Group M] {Y A : Subgroup 
     · intro hh
       obtain ⟨hhY, hhF⟩ := hFt.mp hh
       have hgY : (g : G) * h * (g : G)⁻¹ ∈ Y :=
-        Subgroup.Normal.conj_mem (inferInstance : Y.Normal) h hhY _
+        Subgroup.Normal.conj_mem (H := Y) h hhY _
       apply hFt.mpr ⟨hgY, ?_⟩
       have h1 : ψ g * ((e ⟨h, hhY⟩ : ↥Lh) : M) * (ψ g)⁻¹ =
           ((e ⟨(g : G) * h * (g : G)⁻¹, hgY⟩ : ↥Lh) : M) := hconj g ⟨h, hhY⟩ hgY
@@ -151,7 +151,7 @@ theorem nonempty_autIn_of_lift {G M : Type} [Group G] [Group M] {Y A : Subgroup 
     · intro hh
       obtain ⟨hgY, hgF⟩ := hFt.mp hh
       have hhY : h ∈ Y := by
-        have h2 := Subgroup.Normal.conj_mem (inferInstance : Y.Normal) _ hgY (g : G)⁻¹
+        have h2 := Subgroup.Normal.conj_mem (H := Y) _ hgY (g : G)⁻¹
         convert h2 using 1
         group
       apply hFt.mpr ⟨hhY, ?_⟩
@@ -166,7 +166,7 @@ theorem nonempty_autIn_of_lift {G M : Type} [Group G] [Group M] {Y A : Subgroup 
     · intro hc z hz
       obtain ⟨x, hxz, hxFt⟩ := hlift z hz
       have hgxY : (g : G) * (x : G) * (g : G)⁻¹ ∈ Y :=
-        Subgroup.Normal.conj_mem (inferInstance : Y.Normal) (x : G) x.2 _
+        Subgroup.Normal.conj_mem (H := Y) (x : G) x.2 _
       have h1 : (g : G) * (x : G) * (g : G)⁻¹ = (x : G) := hc (x : G) hxFt
       have h2 : ψ g * ((e x : ↥Lh) : M) * (ψ g)⁻¹ =
           ((e ⟨(g : G) * (x : G) * (g : G)⁻¹, hgxY⟩ : ↥Lh) : M) := hconj g x hgxY
@@ -178,7 +178,7 @@ theorem nonempty_autIn_of_lift {G M : Type} [Group G] [Group M] {Y A : Subgroup 
     · intro hc x hx
       obtain ⟨hxY, hxF⟩ := hFt.mp hx
       have hgxY : (g : G) * x * (g : G)⁻¹ ∈ Y :=
-        Subgroup.Normal.conj_mem (inferInstance : Y.Normal) x hxY _
+        Subgroup.Normal.conj_mem (H := Y) x hxY _
       have h2 : ψ g * ((e ⟨x, hxY⟩ : ↥Lh) : M) * (ψ g)⁻¹ =
           ((e ⟨(g : G) * x * (g : G)⁻¹, hgxY⟩ : ↥Lh) : M) := hconj g ⟨x, hxY⟩ hgxY
       have h4 : ((e ⟨(g : G) * x * (g : G)⁻¹, hgxY⟩ : ↥Lh) : M) =

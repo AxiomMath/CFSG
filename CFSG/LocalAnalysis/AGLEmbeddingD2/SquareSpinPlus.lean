@@ -102,9 +102,9 @@ theorem apply_eq_zero_of_mem_cspan {T : Set (Fin n ⊕ Fin n)} {v : Fin n ⊕ Fi
   mul_mem' := by
     rintro g h ⟨hg, hg'⟩ ⟨hh, hh'⟩
     refine ⟨fun v hv => ?_, fun v hv => ?_⟩
-    · rw [map_mul, LinearEquiv.mul_apply]
+    · rw [map_mul, mul_apply_eq_comp]
       exact hg _ (hh v hv)
-    · rw [mul_inv_rev, map_mul, LinearEquiv.mul_apply]
+    · rw [mul_inv_rev, map_mul, mul_apply_eq_comp]
       exact hh' _ (hg' v hv)
   one_mem' := ⟨fun v hv => by rwa [map_one], fun v hv => by rwa [inv_one, map_one]⟩
   inv_mem' := by
@@ -115,12 +115,12 @@ theorem apply_eq_zero_of_mem_cspan {T : Set (Fin n ⊕ Fin n)} {v : Fin n ⊕ Fi
   carrier := {g | ∀ z ∈ R, spinAction (quadPlus n F) g (Pi.single z 1) = Pi.single z 1}
   mul_mem' := by
     intro g h hg hh z hz
-    rw [map_mul, LinearEquiv.mul_apply, hh z hz, hg z hz]
+    rw [map_mul, mul_apply_eq_comp, hh z hz, hg z hz]
   one_mem' := fun z _ => by rw [map_one]; rfl
   inv_mem' := by
     intro g hg z hz
     conv_lhs => rw [← hg z hz]
-    rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
     rfl
 
 theorem map_cspan_eq {T : Set (Fin n ⊕ Fin n)} {g : spinGroup (quadPlus n F)}
@@ -133,7 +133,7 @@ theorem map_cspan_eq {T : Set (Fin n ⊕ Fin n)} {g : spinGroup (quadPlus n F)}
   · intro v hv
     refine ⟨spinAction (quadPlus n F) g⁻¹ v, hg.2 v hv, ?_⟩
     change spinAction (quadPlus n F) g (spinAction (quadPlus n F) g⁻¹ v) = v
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     rfl
 
 @[expose] noncomputable def resHom (T : Set (Fin n ⊕ Fin n)) :
@@ -617,7 +617,7 @@ theorem torusD_ne_one (hn : 3 ≤ n) (k : Fin n) {τ : Fˣ} (hτ : τ ≠ 1) :
     simp [longCoroot, rootIdxD_ne n (by omega) k]
   rw [hc, zpow_one] at h1
   have := congrFun h1 (.inl (rootIdxD n k))
-  simp only [plusVec, LinearEquiv.coe_one, id_eq, Pi.single_eq_same, Pi.smul_apply, smul_eq_mul,
+  simp only [plusVec, FunLike.coe_one_eq_id, id_eq, Pi.single_eq_same, Pi.smul_apply, smul_eq_mul,
     mul_one] at this
   exact hτ (Units.ext this.symm)
 

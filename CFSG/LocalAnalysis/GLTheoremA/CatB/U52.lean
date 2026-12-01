@@ -89,14 +89,14 @@ theorem Acoord_mul (a c d e a' c' d' e' : F4) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Acoord, x₂Mat, x₃Mat, x₄Mat, Matrix.mul_apply, Fin.sum_univ_five]
-  all_goals linear_combination (-(bar a' * c)) * CFSG.Fischer.F4.two_eq_zero
+  linear_combination (-(bar a' * c)) * CFSG.Fischer.F4.two_eq_zero
 
 theorem Acoord_entries (a c d e : F4) :
     Acoord a c d e 1 0 = a ∧ Acoord a c d e 3 0 = c ∧ Acoord a c d e 2 0 = d ∧
       Acoord a c d e 4 0 = e + bar a * c := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
     simp [Acoord, x₂Mat, x₃Mat, x₄Mat, Matrix.mul_apply, Fin.sum_univ_five]
-  all_goals ring
+  ring
 
 theorem Acoord_inj {a c d e a' c' d' e' : F4}
     (h : Acoord a c d e = Acoord a' c' d' e') : a = a' ∧ c = c' ∧ d = d' ∧ e = e' := by

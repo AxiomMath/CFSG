@@ -80,7 +80,8 @@ theorem qOf_le_two_of_fourSub [Finite V] {X : Subgroup (MulAut V)} {a b : MulAut
   have hrk : rk ↥A = 2 := by
     unfold rk
     rw [card_fourSub ha hb hab ha1 hb1 hne]
-    exact padicValNat.prime_pow (p := 2) 2
+    rw [Nat.padicValNat_def]
+    exact Nat.multiplicity_prime_pow 2
   have hr' : rAV A ≤ 2 := by
     unfold rAV
     rw [hrk, div_le_iff₀ (by norm_num)]

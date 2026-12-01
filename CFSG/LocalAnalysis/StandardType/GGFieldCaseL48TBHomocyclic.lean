@@ -109,7 +109,7 @@ theorem exists_monoidHom_zmod_ne_one_of_homocyclic [Finite G] {p : ℕ} [hp : Fa
     have hyn : y = n := Subtype.ext hyx
     apply hne
     rw [← hyn]
-    exact Abelianization.commutator_subset_ker (homocyclicDet e) hy
+    exact Group.Abelianization.commutator_le_ker (homocyclicDet e) hy
   have hxN' : x ∈ N₀ := by simpa using N₀.inv_mem hxN
   exact exists_monoidHom_zmod_ne_one_of_not_mem_commutator' hxN' hxp hxc
 

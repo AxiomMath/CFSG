@@ -23,8 +23,8 @@ private theorem CFSG.section12_normal_of_derivedSubgroup_le
   refine Subgroup.Normal.mk ?_
   intro n hn g
   have hcomm : ⁅g, n⁆ ∈ derivedSubgroup R := by
-    change ⁅g, n⁆ ∈ derivedSeries R 1
-    rw [derivedSeries_one]
+    change ⁅g, n⁆ ∈ Subgroup.derivedSeries R 1
+    rw [Subgroup.derivedSeries_one]
     exact Subgroup.commutator_mem_commutator
       (H₁ := (⊤ : Subgroup R)) (H₂ := (⊤ : Subgroup R)) (by simp) (by simp)
   have hconj_eq : g * n * g⁻¹ = ⁅g, n⁆ * n := by
@@ -234,7 +234,7 @@ private theorem CFSG.section12_no_tau1_prime_dvd_derivedSubgroup
   have : (P : Subgroup D).Characteristic :=
     Sylow.characteristic_of_normal P hP_normal_D
   have : D.Normal := by
-    dsimp [D]
+    change (Subgroup.derivedSeries H 1).Normal
     infer_instance
   have : Pmap.Normal := by
     change ((P : Subgroup D).map D.subtype).Normal
@@ -332,6 +332,8 @@ private theorem CFSG.section12_ambientDerivedSubgroup_E12_le_E2
           (M := M) (H := E₁₂) (E₁ := E₁) (hE12E.trans hcomp.2.1)
           hE1 hInfBot hnilE12 hpτ1 hpD)
     · exact hpτ2
+  have : (derivedSubgroup E₁₂).Normal :=
+    Subgroup.derivedSeries_normal E₁₂ 1
   have hD12_le_E2sub : derivedSubgroup E₁₂ ≤ E₂.subgroupOf E₁₂ :=
     section12_normal_piSubgroup_le_hall (K := derivedSubgroup E₁₂)
       (L := E₂.subgroupOf E₁₂) hD12π2 hHallE2
@@ -545,6 +547,7 @@ private theorem CFSG.section12_ambientDerivedSubgroup_E_le_E2_sup_E3
       (M := M) (E := E) (E₁₂ := E₁₂) (E₂ := E₂) (E₃ := E₃)
       ⟨hE12E, hHallE12⟩ hE2 ⟨hE3E, hHallE3⟩ hE3normIn
   rcases hK23HallIn with ⟨hK23E, hHallK23⟩
+  have : (derivedSubgroup E).Normal := Subgroup.derivedSeries_normal E 1
   have hD_le_K23sub : derivedSubgroup E ≤ (E₂ ⊔ E₃).subgroupOf E :=
     section12_normal_piSubgroup_le_hall (K := derivedSubgroup E)
       (L := (E₂ ⊔ E₃).subgroupOf E) hDπ23 hHallK23
@@ -627,7 +630,7 @@ public theorem CFSG.section12_sylow_inf_center_eq_bot_of_le_commutator
       let tr := MonoidHom.transferSylow P hNrm_le_cent
       have hP_le_ker : PE ≤ tr.ker := by
         intro x hx
-        exact Abelianization.commutator_subset_ker tr (hPcomm hx)
+        exact Group.Abelianization.commutator_le_ker tr (hPcomm hx)
       have htr_comp : tr.ker.IsComplement' PE :=
         MonoidHom.ker_transferSylow_isComplement' P hNrm_le_cent
       have hP_le_bot : PE ≤ ⊥ := by

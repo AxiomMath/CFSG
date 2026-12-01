@@ -68,7 +68,7 @@ theorem heisD_sylowShape_statedProj_statedOmega {F : Type} [Field F] [Finite F] 
     apply Subtype.ext
     rw [Subgroup.coe_pow, Subgroup.coe_pow, Subgroup.coe_one, Subgroup.coe_one]
     refine LinearEquiv.ext fun v => ?_
-    rw [pow_two, LinearEquiv.mul_apply, hcv v, map_smul, hcv v, smul_smul, ← _root_.sq, hc,
+    rw [pow_two, mul_apply_eq_comp, hcv v, map_smul, hcv v, smul_smul, ← _root_.sq, hc,
       one_smul]
     rfl
   have hsurj : Function.Surjective pj := by

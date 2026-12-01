@@ -103,7 +103,7 @@ theorem exists_SL_of_linear [Finite F] (hF : Nat.card F = 4) (g : (Fin 2 → F) 
     { toFun := g, map_add' := map_add g, map_smul' := fun a q => hlin a q }
   have hgl : gl ^ 2 ^ k = 1 := by
     refine LinearMap.ext fun q => ?_
-    rw [Module.End.pow_apply, Module.End.one_apply]
+    rw [pow_apply_eq_iterate, one_apply_eq_self]
     exact hk q
   have hdet : (LinearMap.toMatrix' gl).det = 1 := by
     have h1 : LinearMap.det gl ^ 2 ^ k = 1 := by

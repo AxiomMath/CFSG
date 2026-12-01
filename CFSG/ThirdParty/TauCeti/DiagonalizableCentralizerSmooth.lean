@@ -86,16 +86,16 @@ noncomputable def conjugationCoactAlgHom : H →ₐ[R] H ⊗[R] MonoidAlgebra R 
 theorem comp_conjugationCoactAlgHom {B : Type x} [CommRing B] [Algebra R B]
     (ψ : H ⊗[R] MonoidAlgebra R X →ₐ[R] B) :
     ψ.comp (conjugationCoactAlgHom π) =
-      (_root_.TauCeti.AlgHom.mapDomain π (toConv (ψ.comp Algebra.TensorProduct.includeRight)) *
+      (BialgHom.mapDomain π (toConv (ψ.comp Algebra.TensorProduct.includeRight)) *
           toConv (ψ.comp Algebra.TensorProduct.includeLeft) *
-          (_root_.TauCeti.AlgHom.mapDomain π (toConv (ψ.comp Algebra.TensorProduct.includeRight)))⁻¹).ofConv := by
+          (BialgHom.mapDomain π (toConv (ψ.comp Algebra.TensorProduct.includeRight)))⁻¹).ofConv := by
   rw [conjugationCoactAlgHom, ← AlgHom.comp_assoc, ← AlgHom.comp_assoc,
     HopfAlgebra.comp_conjugationAlgHom]
   have hleft : toConv (((ψ.comp (Algebra.TensorProduct.comm R (MonoidAlgebra R X) H).toAlgHom).comp
       (Algebra.TensorProduct.map π.toAlgHom (AlgHom.id R H))).comp
         Algebra.TensorProduct.includeLeft) =
-      _root_.TauCeti.AlgHom.mapDomain π (toConv (ψ.comp Algebra.TensorProduct.includeRight)) := by
-    rw [_root_.TauCeti.AlgHom.mapDomain_apply, ofConv_toConv]
+      BialgHom.mapDomain π (toConv (ψ.comp Algebra.TensorProduct.includeRight)) := by
+    rw [BialgHom.mapDomain_apply, ofConv_toConv]
     apply congrArg toConv
     ext h
     simp
@@ -114,7 +114,7 @@ private theorem comp_conjugationCoactAlgHom_eq_iff_commute {B : Type x} [CommRin
     [Algebra R B] (ψ : H ⊗[R] MonoidAlgebra R X →ₐ[R] B) :
     ψ.comp (conjugationCoactAlgHom π) = ψ.comp Algebra.TensorProduct.includeLeft ↔
       Commute (toConv (ψ.comp Algebra.TensorProduct.includeLeft))
-        (_root_.TauCeti.AlgHom.mapDomain π (toConv (ψ.comp Algebra.TensorProduct.includeRight))) := by
+        (BialgHom.mapDomain π (toConv (ψ.comp Algebra.TensorProduct.includeRight))) := by
   rw [comp_conjugationCoactAlgHom, ← ofConv_toConv (ψ.comp Algebra.TensorProduct.includeLeft),
     ofConv_injective.eq_iff, mul_inv_eq_iff_eq_mul, ofConv_toConv, commute_iff_eq, eq_comm]
 
@@ -161,14 +161,14 @@ private theorem comp_assoc_comp_map_conjugationCoactAlgHom {B : Type x} [CommRin
       (Bialgebra.comulAlgHom R (MonoidAlgebra R X)))).comp Algebra.TensorProduct.includeLeft =
       ψ.comp Algebra.TensorProduct.includeLeft := by
     rw [AlgHom.comp_assoc, Algebra.TensorProduct.map_comp_includeLeft, AlgHom.comp_id]
-  have hcomm : _root_.TauCeti.AlgHom.mapDomain π u₂ * _root_.TauCeti.AlgHom.mapDomain π u₁ = _root_.TauCeti.AlgHom.mapDomain π u₁ * _root_.TauCeti.AlgHom.mapDomain π u₂ := by
+  have hcomm : BialgHom.mapDomain π u₂ * BialgHom.mapDomain π u₁ = BialgHom.mapDomain π u₁ * BialgHom.mapDomain π u₂ := by
     rw [← map_mul, ← map_mul, (Commute.all u₂ u₁).eq]
   -- Both sides are conjugation of `g` by the image of `u₁ u₂`.
   have hL : ψ.comp ((Algebra.TensorProduct.assoc R R R H (MonoidAlgebra R X)
       (MonoidAlgebra R X)).toAlgHom.comp ((Algebra.TensorProduct.map (conjugationCoactAlgHom π)
         (AlgHom.id R (MonoidAlgebra R X))).comp (conjugationCoactAlgHom π))) =
-      (_root_.TauCeti.AlgHom.mapDomain π u₂ * (_root_.TauCeti.AlgHom.mapDomain π u₁ * g * (_root_.TauCeti.AlgHom.mapDomain π u₁)⁻¹) *
-        (_root_.TauCeti.AlgHom.mapDomain π u₂)⁻¹).ofConv := by
+      (BialgHom.mapDomain π u₂ * (BialgHom.mapDomain π u₁ * g * (BialgHom.mapDomain π u₁)⁻¹) *
+        (BialgHom.mapDomain π u₂)⁻¹).ofConv := by
     have e1 : ψ.comp ((Algebra.TensorProduct.assoc R R R H (MonoidAlgebra R X)
         (MonoidAlgebra R X)).toAlgHom.comp ((Algebra.TensorProduct.map (conjugationCoactAlgHom π)
           (AlgHom.id R (MonoidAlgebra R X))).comp (conjugationCoactAlgHom π))) =
@@ -184,13 +184,13 @@ private theorem comp_assoc_comp_map_conjugationCoactAlgHom {B : Type x} [CommRin
       hu₂]
   have hR : ψ.comp ((Algebra.TensorProduct.map (AlgHom.id R H)
       (Bialgebra.comulAlgHom R (MonoidAlgebra R X))).comp (conjugationCoactAlgHom π)) =
-      (_root_.TauCeti.AlgHom.mapDomain π u₁ * _root_.TauCeti.AlgHom.mapDomain π u₂ * g * (_root_.TauCeti.AlgHom.mapDomain π u₁ * _root_.TauCeti.AlgHom.mapDomain π u₂)⁻¹).ofConv := by
+      (BialgHom.mapDomain π u₁ * BialgHom.mapDomain π u₂ * g * (BialgHom.mapDomain π u₁ * BialgHom.mapDomain π u₂)⁻¹).ofConv := by
     rw [← AlgHom.comp_assoc, comp_conjugationCoactAlgHom, hcomul, hleft, map_mul]
   rw [hL, hR]
   apply congrArg ofConv
-  calc _root_.TauCeti.AlgHom.mapDomain π u₂ * (_root_.TauCeti.AlgHom.mapDomain π u₁ * g * (_root_.TauCeti.AlgHom.mapDomain π u₁)⁻¹) * (_root_.TauCeti.AlgHom.mapDomain π u₂)⁻¹ =
-      (_root_.TauCeti.AlgHom.mapDomain π u₂ * _root_.TauCeti.AlgHom.mapDomain π u₁) * g * (_root_.TauCeti.AlgHom.mapDomain π u₂ * _root_.TauCeti.AlgHom.mapDomain π u₁)⁻¹ := by group
-    _ = _root_.TauCeti.AlgHom.mapDomain π u₁ * _root_.TauCeti.AlgHom.mapDomain π u₂ * g * (_root_.TauCeti.AlgHom.mapDomain π u₁ * _root_.TauCeti.AlgHom.mapDomain π u₂)⁻¹ := by
+  calc BialgHom.mapDomain π u₂ * (BialgHom.mapDomain π u₁ * g * (BialgHom.mapDomain π u₁)⁻¹) * (BialgHom.mapDomain π u₂)⁻¹ =
+      (BialgHom.mapDomain π u₂ * BialgHom.mapDomain π u₁) * g * (BialgHom.mapDomain π u₂ * BialgHom.mapDomain π u₁)⁻¹ := by group
+    _ = BialgHom.mapDomain π u₁ * BialgHom.mapDomain π u₂ * g * (BialgHom.mapDomain π u₁ * BialgHom.mapDomain π u₂)⁻¹ := by
       rw [hcomm]
 
 /-- The identity of `D(X)` acts trivially, as an equation of algebra maps. -/

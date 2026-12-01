@@ -91,7 +91,7 @@ theorem eq_one_of_scalar_mem_statedSU_four (hn : 1 ≤ n) {l : (GaloisField 2 (2
   rw [Units.val_one]
   exact eq_one_of_pow_four_charTwo (by rw [← Units.val_pow_eq_pow_val, h4, Units.val_one])
 
-noncomputable def statedSUFourEquivProjSU (hn : 1 ≤ n) [Fact (Nat.Prime 2)] :
+noncomputable def statedSUFourEquivProjSU (hn : 1 ≤ n) :
     StatedSU 4 (2 ^ n) (GaloisField 2 (2 * n)) ≃* projSU 4 2 n :=
   (MonoidHom.ofInjective (f := (Matrix.ProjGenLinGroup.mk :
       GL (Fin 4) (GaloisField 2 (2 * n)) →* Matrix.ProjGenLinGroup (Fin 4)

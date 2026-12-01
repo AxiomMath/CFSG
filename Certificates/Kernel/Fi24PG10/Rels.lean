@@ -48,9 +48,8 @@ abbrev G10 : Type := PG n10 X1
 @[expose] def U5 : List ℕ := [0, 1, 2, 3, 4]
 
 theorem m0_eq : m0 = 11 := by
-  change TauCeti.Sporadic.fi24PrimePresentation.generatorNames.length = 11
-  rw [TauCeti.Sporadic.fi24PrimePresentation_generatorNames]
-  rfl
+  change TauCeti.Sporadic.fi24PrimePresentation.generatorCount = 11
+  rw [TauCeti.Sporadic.fi24PrimePresentation_generatorCount]
 
 theorem x0_letters : X0.map toNw = CFSG.KD.OrdFi24p.rels := by
   have h := CFSG.KD.OrdFi24p.rels_eq

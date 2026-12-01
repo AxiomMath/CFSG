@@ -91,7 +91,7 @@ theorem exists_conj_U {X₈ : Subgroup G8} (hX : Nat.card X₈ = 8) :
     obtain ⟨v, hv⟩ := (Finite.injective_iff_surjective.mp hf) ⟨w, hw⟩
     have hv' : γ v = w := congrArg Subtype.val hv
     have e1 : γ⁻¹ w = v := by
-      rw [← hv', ← LinearEquiv.mul_apply, inv_mul_cancel]
+      rw [← hv', ← mul_apply_eq_comp, inv_mul_cancel]
       rfl
     rw [e1]
     exact v.2
@@ -225,10 +225,10 @@ theorem core11 {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] [Finite W]
   obtain ⟨x₀, hx₀X, hx₀⟩ := hx₀
   have h1 : x₀ vc = vc := by
     have h2 := hXa _ (hyX' x₀ hx₀X)
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h2
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at h2
     have h3 : x₀ (y va) = y va := by
       have := congrArg y h2
-      rw [← LinearEquiv.mul_apply, mul_inv_cancel] at this
+      rw [← mul_apply_eq_comp, mul_inv_cancel] at this
       exact this
     rwa [hya] at h3
   rw [h1] at hx₀
@@ -472,9 +472,9 @@ theorem false_of_concl11 (h12813 : Lemma12_8_13)
       obtain ⟨f', hf'⟩ := hNorm (γ⁻¹ : ↥Γ) (γ⁻¹).2 f
       have h1 : (γ : D.V ≃ₗ[ZMod 2] D.V)⁻¹ * χ₀ f * γ = χ₀ f' := by simpa using hf'
       have h2 := hall₀ f'
-      rw [← h1, LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h2
+      rw [← h1, mul_apply_eq_comp, mul_apply_eq_comp] at h2
       have h3 := congrArg (γ : D.V ≃ₗ[ZMod 2] D.V) h2
-      rw [← LinearEquiv.mul_apply (γ : D.V ≃ₗ[ZMod 2] D.V), mul_inv_cancel] at h3
+      rw [← mul_apply_eq_comp (γ : D.V ≃ₗ[ZMod 2] D.V), mul_inv_cancel] at h3
       exact h3
     have hone : ∀ f, χ₀ f = 1 := by
       intro f

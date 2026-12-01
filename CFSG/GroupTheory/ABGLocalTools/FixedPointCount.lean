@@ -89,8 +89,8 @@ theorem finrank_invariants_mul_card_of_free [FiniteDimensional E W] [Finite B] [
       intro x y hxy
       have h1 : σ b (x : W) = σ b (y : W) := congrArg Subtype.val hxy
       have h2 := congrArg (σ b⁻¹) h1
-      rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-        Module.End.one_apply, Module.End.one_apply] at h2
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+        one_apply_eq_self, one_apply_eq_self] at h2
       exact Subtype.ext h2
     intro b i
     apply le_antisymm _ (hle b i)
@@ -135,7 +135,7 @@ theorem finrank_invariants_mul_card_of_free [FiniteDimensional E W] [Finite B] [
     apply Finset.sum_congr rfl
     intro q _
     calc ∑ b : B, σ c (σ b (v q : W)) = ∑ b : B, σ (c * b) (v q : W) := by
-          simp only [map_mul, Module.End.mul_apply]
+          simp only [map_mul, mul_apply_eq_comp]
       _ = ∑ b : B, σ b (v q : W) := Equiv.sum_comp (Equiv.mulLeft c) (fun b => σ b (v q : W))
   have hΦΨ : ∀ v : ∀ q : Q, V q.out,
       Φ ⟨∑ q : Q, ∑ b : B, σ b (v q : W), hΨmem v⟩ = v := by
@@ -146,7 +146,7 @@ theorem finrank_invariants_mul_card_of_free [FiniteDimensional E W] [Finite B] [
     simp only [DirectSum.decompose_sum, DirectSum.sum_apply, Submodule.coe_sum]
     rw [Finset.sum_eq_single q']
     · rw [Finset.sum_eq_single 1]
-      · rw [map_one, Module.End.one_apply]
+      · rw [map_one, one_apply_eq_self]
         exact DirectSum.decompose_of_mem_same V (v q').2
       · intro b _ hb
         apply DirectSum.decompose_of_mem_ne V (hmaps b q'.out _ (v q').2)

@@ -23,11 +23,11 @@ theorem spForm_fixV_movV {t : StatedSp 4 (ZMod 2)} (ht3 : t ^ 3 = 1) {x y : VV}
   obtain ⟨z, rfl⟩ := LinearMap.mem_range.1 (movV_le_range ht3 hy)
   have htx : spEnd t x = x := by
     rw [fixV_eq_ker, LinearMap.mem_ker] at hx
-    simpa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] using hx
+    simpa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] using hx
   have h1 : spForm 4 (ZMod 2) x (spEnd t z) = spForm 4 (ZMod 2) x z := by
     have := I2016Sp.spForm_spEnd t x z
     rwa [htx] at this
-  rw [LinearMap.sub_apply, Module.End.one_apply, map_sub, h1, sub_self]
+  rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, h1, sub_self]
 
 theorem spForm_comm_zero {x y : VV} (h : spForm 4 (ZMod 2) x y = 0) : spForm 4 (ZMod 2) y x = 0 := by
   exact (spForm_isAlt (r := 4) (K := ZMod 2)).eq_iff.1 h
@@ -70,12 +70,12 @@ theorem le_fixV_of_isotropic {t : StatedSp 4 (ZMod 2)} (ht3 : t ^ 3 = 1)
   intro x hx
   have h3 : spEnd t (spEnd t (spEnd t x)) = x := by
     have := congrArg (fun f : Module.End (ZMod 2) VV => f x) (spEnd_pow ht3)
-    simpa [pow_succ, Module.End.mul_apply] using this
+    simpa [pow_succ, mul_apply_eq_comp] using this
   have hc : spEnd t x + spEnd t (spEnd t x) ∈ R₀ ⊓ movV t := by
     refine Submodule.mem_inf.2 ⟨R₀.add_mem (hinv x hx) (hinv _ (hinv x hx)), ?_⟩
     rw [movV, primaryComponent, LinearMap.mem_ker, q2_eq]
-    simp only [pow_two, map_add, map_mul, Polynomial.aeval_X, map_one, Module.End.mul_apply,
-      LinearMap.add_apply, Module.End.one_apply, h3]
+    simp only [pow_two, map_add, map_mul, Polynomial.aeval_X, map_one, mul_apply_eq_comp,
+      LinearMap.add_apply, one_apply_eq_self, h3]
     funext i
     simp only [Pi.add_apply, Pi.zero_apply]
     generalize x i = p
@@ -97,7 +97,7 @@ theorem le_fixV_of_isotropic {t : StatedSp 4 (ZMod 2)} (ht3 : t ^ 3 = 1)
     rw [h3] at this
     exact this
   rw [fixV_eq_ker, LinearMap.mem_ker]
-  simp only [LinearMap.sub_apply, Module.End.one_apply]
+  simp only [LinearMap.sub_apply, one_apply_eq_self]
   rw [hab, hbx, sub_self]
 
 theorem finrank_le_three {t : StatedSp 4 (ZMod 2)} (ht3 : t ^ 3 = 1)
@@ -188,7 +188,7 @@ theorem m1_core (hcard : Nat.card ↥Om8 = 3 ^ 5 * 716800)
     intro x hx
     have h := hle hx
     rw [fixV_eq_ker, LinearMap.mem_ker] at h
-    simp only [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, hspE] at h
+    simp only [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, hspE] at h
     exact h
   obtain ⟨r₀, hr₀, hr₀0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hR0
   suffices h : ∃ P : Subgroup ↥Om8, 27 ∣ Nat.card P ∧ ∃ r ∈ R₀, r ≠ 0 ∧ ∀ x ∈ P, mat x *ᵥ r = r by

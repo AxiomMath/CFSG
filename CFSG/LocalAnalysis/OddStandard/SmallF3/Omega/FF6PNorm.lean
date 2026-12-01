@@ -108,7 +108,7 @@ theorem ff6p_mono_of_normalizes (fr : PFrame Q (Option (Fin 5)) ffC) (γ : simGr
       have hbJ : (fr.signChange K : V ≃ₗ[ZMod 3] V) (X (fr.b i)) =
           X ((fr.signChange J : V ≃ₗ[ZMod 3] V) (fr.b i)) := by
         have hh := congrArg (fun e : V ≃ₗ[ZMod 3] V => X (e (fr.b i))) hX
-        simpa only [LinearEquiv.mul_apply, LinearEquiv.coe_inv,
+        simpa only [mul_apply_eq_comp, LinearEquiv.coe_inv,
           LinearEquiv.apply_symm_apply] using hh
       rw [hbJ, fr.signChange_basis J i]
       by_cases hi : i ∈ J
@@ -127,13 +127,13 @@ theorem ff6p_mono_of_normalizes (fr : PFrame Q (Option (Fin 5)) ffC) (γ : simGr
       have happ : (X⁻¹ * (fr.signChange K : V ≃ₗ[ZMod 3] V) * X) (fr.b i) =
           -((fr.signChange J : V ≃ₗ[ZMod 3] V) (fr.b i)) := by
         have hh := congrArg (fun e : V ≃ₗ[ZMod 3] V => e (fr.b i)) hcoe
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, coe_piOrth_apply] at hh
+        rw [mul_apply_eq_comp, mul_apply_eq_comp, coe_piOrth_apply] at hh
         exact neg_eq_iff_eq_neg.mp hh
       have hbJ : (fr.signChange K : V ≃ₗ[ZMod 3] V) (X (fr.b i)) =
           -X ((fr.signChange J : V ≃ₗ[ZMod 3] V) (fr.b i)) := by
         have hXu : X ((X⁻¹ * (fr.signChange K : V ≃ₗ[ZMod 3] V) * X) (fr.b i)) =
             (fr.signChange K : V ≃ₗ[ZMod 3] V) (X (fr.b i)) := by
-          simp only [LinearEquiv.mul_apply, LinearEquiv.coe_inv,
+          simp only [mul_apply_eq_comp, LinearEquiv.coe_inv,
             LinearEquiv.apply_symm_apply]
         rw [← hXu, happ, map_neg]
       rw [hbJ, fr.signChange_basis J i]

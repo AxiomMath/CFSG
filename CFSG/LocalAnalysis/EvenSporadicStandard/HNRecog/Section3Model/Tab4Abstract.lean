@@ -67,7 +67,7 @@ private theorem conj_ne_one {G : Type} [Group G] {p x : G} (hp : p ≠ 1) (h : I
 
 private theorem orderOf_eq_four_of_pow_four_eq_one_of_sq_ne_one {G : Type} [Group G] {x : G}
     (h4 : x ^ 4 = 1) (h2 : x ^ 2 ≠ 1) : orderOf x = 4 := by
-  refine orderOf_eq_of_pow_and_pow_div_prime (n := 4) (by norm_num) h4 ?_
+  refine orderOf_eq_of_pow_and_pow_div_prime (n := 4) h4 ?_
   intro p hp hpdiv
   have hp_le : p ≤ 4 := Nat.le_of_dvd (by norm_num) hpdiv
   have hp_ge : 2 ≤ p := hp.two_le
@@ -80,7 +80,7 @@ private theorem orderOf_eq_six_of_cube_eq {G : Type} [Group G] {x a : G} (ha2 : 
     (ha_ne : a ≠ 1) (hx3 : x ^ 3 = a) (hx2ne : x ^ 2 ≠ 1) : orderOf x = 6 := by
   have hx6 : x ^ 6 = 1 := by
     rw [show x ^ 6 = (x ^ 3) ^ 2 from by rw [← pow_mul], hx3, ha2]
-  refine orderOf_eq_of_pow_and_pow_div_prime (n := 6) (by norm_num) hx6 ?_
+  refine orderOf_eq_of_pow_and_pow_div_prime (n := 6) hx6 ?_
   intro p hp hpdiv
   have hp_le : p ≤ 6 := Nat.le_of_dvd (by norm_num) hpdiv
   have hp_ge : 2 ≤ p := hp.two_le

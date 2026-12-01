@@ -64,7 +64,7 @@ private theorem map_inv_mul_eq_one_of_mem_center {Y Q : Type*} [Group Y] [Group 
     have hc : ρ b⁻¹ * ρ (a⁻¹ * α a) = ρ (a⁻¹ * α a) * ρ b⁻¹ := mem_center_iff.mp (h a) _
     rw [e1, map_mul ρ (b⁻¹ * (a⁻¹ * α a)) (α b), map_mul ρ b⁻¹ (a⁻¹ * α a), hc, mul_assoc,
       map_mul ρ b⁻¹ (α b)]
-  have hker : commutator Y ≤ δ.ker := Abelianization.commutator_subset_ker δ
+  have hker : commutator Y ≤ δ.ker := Group.Abelianization.commutator_le_ker δ
   rw [Group.IsPerfect.commutator_eq_top] at hker
   exact congrArg Subtype.val (MonoidHom.mem_ker.mp (hker (mem_top y)))
 

@@ -60,7 +60,8 @@ theorem s3l_cent_equiv (hw2 : w * w = 1) [(zpowers w).Normal]
     fun p => rfl
   have hf_cent : ∀ p, f p ∈ centralizer ({((t : Γ) : Γ ⧸ zpowers w)} : Set (Γ ⧸ zpowers w)) := by
     intro p
-    rw [mem_centralizer_singleton_iff, hf_apply, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, hf_apply, ← QuotientGroup.mk_mul,
+      ← QuotientGroup.mk_mul]
     congr 1
     have h1 : (p.2 : Γ) * t = t * (p.2 : Γ) := htA _ p.2.2
     have h2 := s3l_tp_comm (t := t) p.1.toAdd t rfl

@@ -157,7 +157,7 @@ theorem y_comm_zeta : T.y * T.ζ = T.ζ * T.y :=
 @[expose] noncomputable def Mbar0 : Subgroup S.O := S.Mbar ⊓ centralizer {T.ζ}
 
 theorem mem_Mbar0 {σ : S.O} : σ ∈ T.Mbar0 ↔ σ ∈ S.Mbar ∧ σ * T.ζ = T.ζ * σ := by
-  rw [Mbar0, mem_inf, mem_centralizer_singleton_iff]
+  rw [Mbar0, mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem le_card_Mbar0 (hS : S.SixHyp) : 648 ≤ Nat.card T.Mbar0 := by
   have := AS35QTh.finite_O S

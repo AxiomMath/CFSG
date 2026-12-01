@@ -59,10 +59,10 @@ theorem exists_mulEquiv_SL_F4 {X : Type} [Group X]
       invFun := Matrix.SpecialLinearGroup.map ι₄.symm.toRingHom
       left_inv := fun M => by
         ext i j
-        simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+        simp [Matrix.SpecialLinearGroup.map_apply_coe]
       right_inv := fun M => by
         ext i j
-        simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+        simp [Matrix.SpecialLinearGroup.map_apply_coe]
       map_mul' := fun M N => map_mul _ M N }
   exact ⟨((e.trans
     (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSLFourEquivSL F)).trans ΦSL).symm⟩

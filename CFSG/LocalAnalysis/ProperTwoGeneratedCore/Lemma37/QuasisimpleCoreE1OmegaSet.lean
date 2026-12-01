@@ -106,7 +106,7 @@ theorem three_le_ncard_deltaW_inter
   have hy2 := CaseC3BCD.caseC3Word_two (Z := Subgroup.center J) (u := u) (m := m) (y := y)
     (x := x)
   have hyu : (y : J ⧸ Subgroup.center J) ∈ Subgroup.centralizer {(u : J ⧸ Subgroup.center J)} := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hy2,
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hy2,
       ← CaseC3BCD.caseC3Word_thirtytwo (Z := Subgroup.center J) (m := m) (y := y) (x := x),
       hb.caseC3Word_mul, hb.caseC3Word_mul, omega_words.2.2.2.1]
   set yC : Subgroup.centralizer {(u : J ⧸ Subgroup.center J)} := ⟨_, hyu⟩

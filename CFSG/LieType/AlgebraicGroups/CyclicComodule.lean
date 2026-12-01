@@ -29,7 +29,7 @@ theorem exists_subcomodule_span_pointOrbit (m : M) :
     induction hx using Submodule.span_induction with
     | mem x hx =>
       obtain ⟨h, rfl⟩ := hx
-      rw [← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul]
       exact Submodule.subset_span (Set.mem_range_self (g * h))
     | zero => simp
     | add x y _ _ hx hy => rw [map_add]; exact E.add_mem hx hy
@@ -57,7 +57,7 @@ theorem exists_cyclic_pointOrbitSubcomodule (m : M) :
         Submodule.span k (Set.range fun g : WithConv (H →ₐ[k] k) =>
           basePointsRepresentation (H := H) M g m) :=
       Submodule.subset_span (Set.mem_range_self (1 : WithConv (H →ₐ[k] k)))
-    simpa only [map_one, Module.End.one_apply] using hm'
+    simpa only [map_one, one_apply_eq_self] using hm'
   let n : N := ⟨m, hm⟩
   refine ⟨N, hN, n, rfl, ?_⟩
   let f : N →ₗ[k] M := SMulMemClass.subtype N

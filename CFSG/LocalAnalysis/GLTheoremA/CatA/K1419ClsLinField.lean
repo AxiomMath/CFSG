@@ -36,7 +36,7 @@ theorem k1419ClsLinField_dvd_finrank {K L : Type} [Field K] [Field L] [Algebra K
   have hp_monic : p.Monic := by
     rw [hp_def]
     exact minpoly.monic hpa
-  have hdeg3 : (X ^ 3 - C c : Polynomial K).natDegree = 3 := Polynomial.natDegree_X_pow_sub_C
+  have hdeg3 : (X ^ 3 - C c : Polynomial K).natDegree = 3 := Polynomial.natDegree_X_pow_sub_C c
   have hf_ne : (X ^ 3 - C c : Polynomial K) ≠ 0 := by
     intro h
     rw [h, Polynomial.natDegree_zero] at hdeg3

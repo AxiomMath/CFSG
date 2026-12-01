@@ -53,7 +53,7 @@ theorem orthogonal_commSpace_eq {c : D.Cbar} (hcc : (c : S.O) * c = 1)
     (hhalf : 2 * finrank (ZMod 2) (commSpace (ρV c)) = S.width) :
     LinearMap.BilinForm.orthogonal D.QV.polarBilin (commSpace (ρV c)) = commSpace (ρV c) := by
   have htt : ρV c * ρV c = 1 := LinearEquiv.ext fun w => by
-    rw [LinearEquiv.mul_apply, D.resC_resC_apply hcc]
+    rw [mul_apply_eq_comp, D.resC_resC_apply hcc]
     rfl
   have hle : commSpace (ρV c) ≤
       LinearMap.BilinForm.orthogonal D.QV.polarBilin (commSpace (ρV c)) := fun a ha => by

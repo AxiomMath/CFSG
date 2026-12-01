@@ -40,7 +40,7 @@ theorem normalizer_eq_centralizer_of_psl2_model
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hrC : r ∈ Subgroup.centralizer ({d.t} : Set G) := by
       simpa only [d.centralizer, t] using d.R_le hr
-    simpa using congrArg e (Subgroup.mem_centralizer_singleton_iff.mp hrC)
+    simpa using (Subgroup.mem_centralizer_singleton_iff.mp hrC).map e
   have hN := psl2_odd_centralizer_normalizer hK hte X hXne hXodd hXcent
   apply Subgroup.map_injective (f := e.toMonoidHom) e.injective
   change (Subgroup.normalizer (d.R : Set G)).map e.toMonoidHom =

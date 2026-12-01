@@ -21,8 +21,8 @@ theorem componentPointsHom_map_eq_one
     (f : M.obj ⟶ N.obj) (hN : ConnectedSpace (PrimeSpectrum N))
     (x : TauCeti.HopfAlgebra.points (R := k) (H := N) (CommAlgCat.of k k)) :
     TauCeti.FiniteTypeCommHopfAlgCat.componentPointsHom M (CommAlgCat.of k k)
-      (TauCeti.AlgHom.mapDomain f.hom x) = 1 := by
-  rw [TauCeti.FiniteTypeCommHopfAlgCat.componentPointsHom_apply]
+      (BialgHom.mapDomain f.hom x) = 1 := by
+  rw [TauCeti.FiniteTypeCommHopfAlgCat.componentPointsHom_apply, BialgHom.mapDomain_apply]
   exact TauCeti.ConstantGroup.point_comp_eq_one_of_connected
     (ConnectedComponents (PrimeSpectrum M)) hN
     (f.hom.comp (TauCeti.FiniteTypeCommHopfAlgCat.componentCoordinateHom M).hom) x.ofConv
@@ -62,9 +62,9 @@ theorem normThreeBialgHom_comp (σ : H →ₐc[k] H)
     (normThreeBialgHom H σ).comp σ = normThreeBialgHom H σ := by
   apply BialgHom.ext
   intro x
-  have h := congrArg (TauCeti.AlgHom.mapDomain (A := H) σ)
+  have h := congrArg (BialgHom.mapDomain (A := H) σ)
     (normThreeBialgHom_toAlgHom H σ)
-  simp only [map_mul, TauCeti.AlgHom.mapDomain_apply] at h
+  simp only [map_mul, BialgHom.mapDomain_apply] at h
   have hid : (AlgHom.id k H).comp σ.toAlgHom = σ.toAlgHom := AlgHom.id_comp _
   have hs : σ.toAlgHom.comp σ.toAlgHom = (σ.comp σ).toAlgHom := rfl
   have hs2 : (σ.comp σ).toAlgHom.comp σ.toAlgHom = AlgHom.id k H := by
@@ -100,25 +100,25 @@ theorem fixedCoordinateHom_comp (σ : H →ₐc[k] H) :
 
 theorem normThreeBialgHom_on_points (σ : H →ₐc[k] H)
     (x : TauCeti.HopfAlgebra.points (R := k) (H := H) (CommAlgCat.of k k)) :
-    TauCeti.AlgHom.mapDomain (normThreeBialgHom H σ) x =
-      x * TauCeti.AlgHom.mapDomain σ x * TauCeti.AlgHom.mapDomain (σ.comp σ) x := by
+    BialgHom.mapDomain (normThreeBialgHom H σ) x =
+      x * BialgHom.mapDomain σ x * BialgHom.mapDomain (σ.comp σ) x := by
   have h := congrArg (AlgHom.mapValue x.ofConv) (normThreeBialgHom_toAlgHom H σ)
   simpa only [map_mul, AlgHom.mapValue_apply, ofConv_toConv, AlgHom.comp_id,
-    TauCeti.AlgHom.mapDomain_apply] using h
+    BialgHom.mapDomain_apply] using h
 
 omit [Coalgebra.IsCocomm k H] in
 theorem fixedCoordinate_point_fixed (σ : H →ₐc[k] H)
     (x : TauCeti.HopfAlgebra.points (R := k) (H := fixedCoordinate H σ) (CommAlgCat.of k k)) :
-    TauCeti.AlgHom.mapDomain σ
-      (TauCeti.AlgHom.mapDomain
+    BialgHom.mapDomain σ
+      (BialgHom.mapDomain
         (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H (fixedHopfIdeal H σ)).hom.hom x) =
-      TauCeti.AlgHom.mapDomain
+      BialgHom.mapDomain
         (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H (fixedHopfIdeal H σ)).hom.hom x := by
   let q := (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H (fixedHopfIdeal H σ)).hom.hom
   have he : q.comp σ = q := fixedCoordinateHom_comp H σ
-  change (TauCeti.AlgHom.mapDomain σ) ((TauCeti.AlgHom.mapDomain q) x) =
-    (TauCeti.AlgHom.mapDomain q) x
-  rw [← MonoidHom.comp_apply, ← TauCeti.AlgHom.mapDomain_comp, he]
+  change (BialgHom.mapDomain σ) ((BialgHom.mapDomain q) x) =
+    (BialgHom.mapDomain q) x
+  rw [← MonoidHom.comp_apply, ← BialgHom.mapDomain_comp, he]
 
 variable [IsAlgClosed k]
 

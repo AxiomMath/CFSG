@@ -84,7 +84,7 @@ theorem exists_ce_mem [Finite ι] [FiniteDimensional K V] (hcomm : ∀ i j, Comm
     show g i * g j = g j * g i
     ext w
     have := congr_arg (fun F => F (w : V)) (hcomm i j).eq
-    simpa [g, Module.End.mul_apply] using this
+    simpa [g, mul_apply_eq_comp] using this
   have hgpow : ∀ i, g i ^ 5 = 1 := fun i => by
     show (f i).restrict (hW i) ^ 5 = 1
     rw [Module.End.pow_restrict]

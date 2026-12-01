@@ -568,7 +568,7 @@ theorem posUnip_apply_single_inl_zero {g : (Fin 3 ⊕ Fin 3 → K) ≃ₗ[K] (Fi
   induction hg using Subgroup.closure_induction with
   | mem g hg => exact hgen g hg
   | one => rfl
-  | mul g h _ _ hg hh => rw [LinearEquiv.mul_apply, hh, hg]
+  | mul g h _ _ hg hh => rw [mul_apply_eq_comp, hh, hg]
   | inv g _ hg =>
       have h1 : g.symm (g e₀) = e₀ := LinearEquiv.symm_apply_apply g e₀
       rwa [hg] at h1

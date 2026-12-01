@@ -317,7 +317,7 @@ theorem IsShort2.alt3_structure {L : Subgroup G} (hs : IsShort2 L) (ha : IsAltTy
   set Ut : Subgroup L := ⁅Qt, (⊤ : Subgroup L)⁆ with hUt
   have hQmap : blockQ L = Qt.map ι := by
     unfold blockQ pCoreOf
-    try with_reducible rfl
+    with_reducible rfl
   have hUmap : blockU L = Ut.map ι := by
     change ⁅blockQ L, L⁆ = _
     rw [hQmap, hUt, Subgroup.map_commutator]

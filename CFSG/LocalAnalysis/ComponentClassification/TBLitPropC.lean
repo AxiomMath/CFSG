@@ -114,8 +114,8 @@ theorem propC_false (hC : BurgoynePropC) {G : Type} [Group G] [Finite G] {K : Su
     intro N hN hNs hNg hRq
     have hle : N.map ρ ≤ centralizer ({ρ δ₂} : Set α.range) := by
       rintro _ ⟨x, hx, rfl⟩
-      rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-        mem_centralizer_singleton_iff.mp (mem_inf.mp (hN hx)).2]
+      rw [mem_centralizer_singleton_iff]
+      exact (mem_centralizer_singleton_iff.mp (mem_inf.mp (hN hx)).2).map ρ
     refine ⟨hle, (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 _ _ hle).mpr
       ⟨isSubnormal_map_centralizer hZ hδ₂K hδ₂sq hN hNs, ?_, hRq⟩⟩
     rw [← CatalogueBPrimeJoin.primeResidual_map_surjective 2 (ρ.subgroupMap N)

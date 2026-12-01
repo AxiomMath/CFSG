@@ -43,7 +43,7 @@ theorem row_eq_of_isometry_add_single {J : Matrix (Fin m) (Fin m) F} (hJs : Jᵀ
     at h1
   have h2 := sq_injective_of_charTwo h1
   rw [mulVec_single_one, col_apply] at h2
-  rw [h2, Pi.single_apply, one_apply]
+  rw [h2, Pi.single_apply, Matrix.one_apply]
 
 theorem transpose_mul_mul_eq_of_isometry_add_single {J : Matrix (Fin m) (Fin m) F}
     (hJs : Jᵀ = J) (hJd : ∀ i, J i i = 0) (b : Fin m) {g : Matrix (Fin m) (Fin m) F}
@@ -51,9 +51,10 @@ theorem transpose_mul_mul_eq_of_isometry_add_single {J : Matrix (Fin m) (Fin m) 
   have hrow := row_eq_of_isometry_add_single hJs hJd b hg
   have hE : gᵀ * single b b 1 * g = single b b 1 := by
     ext i j
-    rw [mul_apply, Finset.sum_eq_single b (fun k _ hk => by
+    rw [Matrix.mul_apply, Finset.sum_eq_single b (fun k _ hk => by
         rw [mul_single_apply_of_ne (hbj := hk), zero_mul]) (by simp),
-      mul_single_apply_same, transpose_apply, hrow, hrow, one_apply, one_apply, single_apply]
+      mul_single_apply_same, transpose_apply, hrow, hrow, Matrix.one_apply, Matrix.one_apply,
+      single_apply]
     by_cases hi : b = i <;> by_cases hj : b = j <;> simp [hi, hj]
   have h1 := hg
   rw [Matrix.mul_add, Matrix.add_mul, hE] at h1
@@ -72,7 +73,7 @@ theorem col_eq_of_mem_isometry {J : GL (Fin m) F} (hJ2 : J * J = 1) {a b : Fin m
     have h1 : ((g : Matrix (Fin m) (Fin m) F) * ((g⁻¹ : GL (Fin m) F) :
         Matrix (Fin m) (Fin m) F)) b k = (1 : Matrix (Fin m) (Fin m) F) b k := by
       rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-    rw [mul_apply, Finset.sum_eq_single b (fun j _ hj => by
+    rw [Matrix.mul_apply, Finset.sum_eq_single b (fun j _ hj => by
       rw [hrow j, one_apply_ne (Ne.symm hj), zero_mul]) (by simp), hrow b, one_apply_eq,
       one_mul] at h1
     exact h1
@@ -88,12 +89,12 @@ theorem col_eq_of_mem_isometry {J : GL (Fin m) F} (hJ2 : J * J = 1) {a b : Fin m
     rw [hT', ← Matrix.mul_assoc, ← Matrix.mul_assoc, hJJ, Matrix.one_mul, Matrix.mul_assoc, hJJ,
       Matrix.mul_one]
   have hJb' : (J : Matrix (Fin m) (Fin m) F) b a = 1 := by simp [hJa b]
-  rw [hg', mul_apply, Finset.sum_eq_single b (fun l _ hl => by simp [hJa l, hl])
-    (by simp), hJb', mul_one, mul_apply,
+  rw [hg', Matrix.mul_apply, Finset.sum_eq_single b (fun l _ hl => by simp [hJa l, hl])
+    (by simp), hJb', mul_one, Matrix.mul_apply,
     Finset.sum_eq_single b (fun k _ hk => by
       rw [transpose_apply, hinv k, one_apply_ne (Ne.symm hk), mul_zero]) (by simp),
     transpose_apply, hinv b, one_apply_eq, mul_one, hJb i]
-  rw [one_apply]
+  rw [Matrix.one_apply]
 
 omit [CharP F 2] in
 theorem mul_single_eq_single_mul {g : Matrix (Fin m) (Fin m) F} {a b : Fin m}
@@ -195,10 +196,10 @@ theorem coe_spModelSL_siegDiag (p : Fin n) :
   ext i j
   obtain ⟨s, rfl⟩ := (spModelIdx n).surjective i
   obtain ⟨s', rfl⟩ := (spModelIdx n).surjective j
-  simp only [submatrix_apply, Equiv.symm_apply_apply, Matrix.add_apply, single_apply, one_apply,
-    EmbeddingLike.apply_eq_iff_eq]
+  simp only [submatrix_apply, Equiv.symm_apply_apply, Matrix.add_apply, single_apply,
+    Matrix.one_apply, EmbeddingLike.apply_eq_iff_eq]
   rcases s with a | a <;> rcases s' with b | b <;>
-    simp [fromBlocks, one_apply, single_apply, eq_comm]
+    simp [fromBlocks, Matrix.one_apply, single_apply, eq_comm]
 
 end Standard
 
@@ -397,7 +398,8 @@ theorem statedSpMap_siegDiag (σ : K →+* F) (p : Fin n) :
     ← CFSG.LieType.Universal.Symplectic.SpExtras.mat_apply, siegDiag, siegDiag,
     mat_upperUnipotentSp, mat_upperUnipotentSp]
   ext a b
-  rcases a with i | i <;> rcases b with j | j <;> simp [fromBlocks, one_apply, single_apply]
+  rcases a with i | i <;> rcases b with j | j <;>
+    simp [fromBlocks, Matrix.one_apply, single_apply]
 
 theorem map_statedSpMap_centralizer_siegDiag (σ : K ≃+* F) (p : Fin n) :
     (centralizer ({siegDiag K p 1} : Set (StatedSp n K))).map
@@ -406,14 +408,14 @@ theorem map_statedSpMap_centralizer_siegDiag (σ : K ≃+* F) (p : Fin n) :
   apply le_antisymm
   · rintro _ ⟨x, hx, rfl⟩
     rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hx
-    rw [mem_centralizer_singleton_iff]
-    rw [← statedSpMap_siegDiag (σ : K →+* F) p, ← map_mul, ← map_mul, hx]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq]
+    rw [← statedSpMap_siegDiag (σ : K →+* F) p, ← map_mul, ← map_mul, hx.eq]
   · intro x hx
     refine ⟨CFSG.SeitzReduction.F4Pilot.statedSpMap (σ.symm : F →+* K) n x, ?_,
       statedSpMap_symm_apply σ x⟩
     rw [mem_centralizer_singleton_iff] at hx
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-    rw [← statedSpMap_siegDiag (σ.symm : F →+* K) p, ← map_mul, ← map_mul, hx]
+    rw [SetLike.mem_coe, mem_centralizer_singleton_iff, commute_iff_eq]
+    rw [← statedSpMap_siegDiag (σ.symm : F →+* K) p, ← map_mul, ← map_mul, hx.eq]
 
 end FieldMap
 

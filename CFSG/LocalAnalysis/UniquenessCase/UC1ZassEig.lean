@@ -46,7 +46,7 @@ theorem exists_mem_eigen_of_prod_eq_zero [Nontrivial M] (C : Module.End K M) (s 
     · obtain ⟨u, hu⟩ := not_forall.mp hs
       refine ⟨a, Finset.mem_insert_self a s, aeval C (∏ z ∈ s, (X - Polynomial.C z)) u, hu, ?_⟩
       have h1 := h u
-      rw [Finset.prod_insert ha, map_mul, Module.End.mul_apply] at h1
+      rw [Finset.prod_insert ha, map_mul, mul_apply_eq_comp] at h1
       simpa [sub_eq_zero] using h1
 
 theorem exists_eigenvector_of_pow_eq_one [Nontrivial M] {N : ℕ} (hN : 0 < N) {ζ : K}
@@ -63,7 +63,7 @@ theorem pow_apply_eigen {C : Module.End K M} {l : K} {v : M} (hv : C v = l • v
     (C ^ n) v = l ^ n • v := by
   induction n with
   | zero => simp
-  | succ n ih => rw [pow_succ, Module.End.mul_apply, hv, map_smul, ih, smul_smul, pow_succ']
+  | succ n ih => rw [pow_succ, mul_apply_eq_comp, hv, map_smul, ih, smul_smul, pow_succ']
 
 theorem orderOf_eq_two_pow_succ (hk : (2 : K) ≠ 0) {l : K} {t : ℕ} (h : l ^ 2 ^ t = -1) :
     orderOf l = 2 ^ (t + 1) := by

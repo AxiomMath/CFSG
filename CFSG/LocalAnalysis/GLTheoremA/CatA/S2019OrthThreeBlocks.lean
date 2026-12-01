@@ -90,10 +90,10 @@ theorem exists_three_of_modelThree_orth {R : Type*} [Field R] {W : Submodule K V
       intro z
       have h1 := hφ ⟨ψ y, (φ.symm y).2⟩ z z.2
       rw [hφy] at h1
-      rw [LinearMap.sub_apply, Module.End.one_apply, LinearMap.sub_apply, Module.End.one_apply,
+      rw [LinearMap.sub_apply, one_apply_eq_self, LinearMap.sub_apply, one_apply_eq_self,
         Submodule.coe_sub, LinearEquiv.coe_coe]
       rw [← h1]
-    rw [sq, Module.End.mul_apply, hsub ⟨v, hv⟩, hsub, ← Module.End.mul_apply, ← sq, hq,
+    rw [sq, mul_apply_eq_comp, hsub ⟨v, hv⟩, hsub, ← mul_apply_eq_comp, ← sq, hq,
       LinearMap.zero_apply, Submodule.coe_zero]
 
 theorem exists_three_of_modelThree_orth_top {R : Type*} [Field R] {W : Submodule K V}
@@ -223,8 +223,8 @@ theorem orthBlockThree_paired [CharP K 3] (hx : OddOrderIsometry Q p x) (hp : p.
     have h1 := TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hmemO
       ((u : V ≃ₗ[K] V).symm v) y
     rw [LinearEquiv.apply_symm_apply] at h1
-    rw [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe,
-      QuadraticMap.polar_sub_right, h1, hinvact v hv, LinearMap.sub_apply, Module.End.one_apply,
+    rw [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe,
+      QuadraticMap.polar_sub_right, h1, hinvact v hv, LinearMap.sub_apply, one_apply_eq_self,
       Submodule.coe_sub, QuadraticMap.polar_sub_left]
   have hpres : ∀ y ∈ primaryComponent x.toLinearMap (reciprocalPolynomial h),
       (((u : V ≃ₗ[K] V) : V →ₗ[K] V) - 1) y ∈
@@ -234,17 +234,17 @@ theorem orthBlockThree_paired [CharP K 3] (hx : OddOrderIsometry Q p x) (hp : p.
   · exact hWq
   · intro w hw
     apply hx.eq_zero_of_polar_paired_right hh
-      (by rw [sq, Module.End.mul_apply]; exact hpres _ (hpres w hw))
+      (by rw [sq, mul_apply_eq_comp]; exact hpres _ (hpres w hw))
     intro v hv
-    rw [sq, Module.End.mul_apply, key _ (hpres w hw) v hv, key w hw _ (Subtype.prop _)]
+    rw [sq, mul_apply_eq_comp, key _ (hpres w hw) v hv, key w hw _ (Subtype.prop _)]
     simp only [Subtype.coe_eta]
-    rw [← Module.End.mul_apply, ← sq, hGi, LinearMap.zero_apply, Submodule.coe_zero,
+    rw [← mul_apply_eq_comp, ← sq, hGi, LinearMap.zero_apply, Submodule.coe_zero,
       QuadraticMap.polar_zero_left]
   · intro v hv
     have h1 : (u : V ≃ₗ[K] V) v = v := hoth v hv
     have h0 : (((u : V ≃ₗ[K] V) : V →ₗ[K] V) - 1) v = 0 := by
-      rw [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe, h1, sub_self]
-    rw [sq, Module.End.mul_apply, h0, map_zero]
+      rw [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, h1, sub_self]
+    rw [sq, mul_apply_eq_comp, h0, map_zero]
 
 open CFSG.LocalAnalysis.ComponentInitial
 
@@ -360,8 +360,8 @@ theorem orthBlockThree_selfDual [CharP K 3] (hx : OddOrderIsometry Q p x) (hp : 
   · intro v hv
     have h1 : (u : V ≃ₗ[K] V) v = v := hoth v hv
     have h0 : (((u : V ≃ₗ[K] V) : V →ₗ[K] V) - 1) v = 0 := by
-      rw [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe, h1, sub_self]
-    rw [sq, Module.End.mul_apply, h0, map_zero]
+      rw [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, h1, sub_self]
+    rw [sq, mul_apply_eq_comp, h0, map_zero]
 
 end Special
 

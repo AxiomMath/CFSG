@@ -162,7 +162,7 @@ theorem lemmaH {X : Subgroup (V ≃ₗ[ZMod 3] V)} (hXQ : ∀ q ∈ D.Q, ∀ x �
   · exact X.mul_mem (X.mul_mem hyX (hXQ q1 hq1 y hyX)) (hXQ q2 hq2 y hyX)
   · intro h1
     have := congrArg (fun e : V ≃ₗ[ZMod 3] V => e a1) h1
-    simp only [unip_prod_apply hy hq1 hq2, ha1', LinearEquiv.coe_one, id_eq] at this
+    simp only [unip_prod_apply hy hq1 hq2, ha1', FunLike.coe_one_eq_id, id_eq] at this
     apply hf1
     apply add_left_cancel (a := (a1 : V))
     rw [add_zero]

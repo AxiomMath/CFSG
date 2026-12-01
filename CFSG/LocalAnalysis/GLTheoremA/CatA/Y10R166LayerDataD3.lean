@@ -210,7 +210,7 @@ theorem apply_single_eq_zero_of_commute {t : Fin m → Kˣ} {g : (ι → K) ≃�
     · rw [Pi.single_eq_of_ne hjk]
       simp
   have h := congrFun (LinearEquiv.congr_fun hg (Pi.single k 1)) i
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hsingle, map_smul, frameLin_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hsingle, map_smul, frameLin_apply,
     Pi.smul_apply, smul_eq_mul] at h
   have hz : (((frameEntry a b t k : Kˣ) : K) - ((frameEntry a b t i : Kˣ) : K)) *
       (g (Pi.single k 1)) i = 0 := by

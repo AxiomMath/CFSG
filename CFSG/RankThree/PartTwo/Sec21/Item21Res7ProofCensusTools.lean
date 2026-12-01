@@ -159,7 +159,7 @@ theorem range_eq_centralizer {L : Subgroup G}
   set d₀ : L := ⟨d, hdL⟩ with hd₀
   apply le_antisymm
   · rintro _ ⟨k, rfl⟩
-    rw [mem_centralizer_singleton_iff]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq]
     simp only [MonoidHom.comp_apply, QuotientGroup.mk'_apply]
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
     congr 1
@@ -169,7 +169,7 @@ theorem range_eq_centralizer {L : Subgroup G}
     exact h1
   · intro q hq
     obtain ⟨l, rfl⟩ := QuotientGroup.mk'_surjective θ q
-    rw [mem_centralizer_singleton_iff, QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul,
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul,
       ← QuotientGroup.mk_mul, QuotientGroup.eq] at hq
     set t := (l * d₀)⁻¹ * (d₀ * l) with ht
     have htZ : t ∈ center ↥L := hθZ hq

@@ -357,7 +357,7 @@ private theorem comap_twE6Phi_decomp {K : Type} [Field K] [Finite K] {ℓ f : �
     [CharP K ℓ] (hK : Nat.card K = (ℓ ^ f) ^ 2) (hf : 1 ≤ f) {ζ : K} (hζ : ζ ≠ 0)
     (hσζ : unitaryInvolution K ℓ f ζ = -ζ) (P : GL (Fin 6) K)
     (hP : conjTr (unitaryInvolution K ℓ f) (P : Matrix (Fin 6) (Fin 6) K) *
-      (P : Matrix (Fin 6) (Fin 6) K) = antidiag 6) [Fact (Nat.Prime 3)] {c : Kˣ}
+      (P : Matrix (Fin 6) (Fin 6) K) = antidiag 6) {c : Kˣ}
     (hc : orderOf c = 3)
     (hct : unitaryInvolution K ℓ f ((c : K) + ((c⁻¹ : Kˣ) : K)) = (c : K) + ((c⁻¹ : Kˣ) : K))
     {m : ℕ} (φ : (Fin m → Multiplicative (ZMod 3)) →* Su K ℓ f 6) {Ω : Type} [Group Ω]
@@ -386,7 +386,7 @@ private theorem comap_twE6Phi_decomp {K : Type} [Field K] [Finite K] {ℓ f : �
     ext i j
     have := congrArg (fun M : Matrix.SpecialLinearGroup (Fin 2) K =>
       (M : Matrix (Fin 2) (Fin 2) K) i j) h
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, 
       Matrix.map_apply] at this
     exact this
   have hRo : orderOf R = 3 := by
@@ -426,7 +426,7 @@ theorem isElemAbelian_comap_twE6Phi {K : Type} [Field K] [Finite K] {ℓ f : ℕ
     [CharP K ℓ] (hK : Nat.card K = (ℓ ^ f) ^ 2) (hf : 1 ≤ f) (hℓ2 : ℓ ≠ 2) (h3 : 3 ∣ ℓ ^ f + 1)
     {ζ : K} (hζ : ζ ≠ 0) (hσζ : unitaryInvolution K ℓ f ζ = -ζ) (P : GL (Fin 6) K)
     (hP : conjTr (unitaryInvolution K ℓ f) (P : Matrix (Fin 6) (Fin 6) K) *
-      (P : Matrix (Fin 6) (Fin 6) K) = antidiag 6) [Fact (Nat.Prime 3)] {c : Kˣ}
+      (P : Matrix (Fin 6) (Fin 6) K) = antidiag 6) {c : Kˣ}
     (hc : orderOf c = 3)
     (hct : unitaryInvolution K ℓ f ((c : K) + ((c⁻¹ : Kˣ) : K)) = (c : K) + ((c⁻¹ : Kˣ) : K))
     {m : ℕ} (φ : (Fin m → Multiplicative (ZMod 3)) →* Su K ℓ f 6) {Ω : Type} [Group Ω]
@@ -465,7 +465,7 @@ theorem commute_of_mem_comap_twE6Phi {K : Type} [Field K] [Finite K] {ℓ f : �
     [CharP K ℓ] (hK : Nat.card K = (ℓ ^ f) ^ 2) (hf : 1 ≤ f) (hℓ2 : ℓ ≠ 2) (h3 : 3 ∣ ℓ ^ f + 1)
     {ζ : K} (hζ : ζ ≠ 0) (hσζ : unitaryInvolution K ℓ f ζ = -ζ) (P : GL (Fin 6) K)
     (hP : conjTr (unitaryInvolution K ℓ f) (P : Matrix (Fin 6) (Fin 6) K) *
-      (P : Matrix (Fin 6) (Fin 6) K) = antidiag 6) [Fact (Nat.Prime 3)] {c : Kˣ}
+      (P : Matrix (Fin 6) (Fin 6) K) = antidiag 6) {c : Kˣ}
     (hc : orderOf c = 3)
     (hct : unitaryInvolution K ℓ f ((c : K) + ((c⁻¹ : Kˣ) : K)) = (c : K) + ((c⁻¹ : Kˣ) : K))
     {m : ℕ} (φ : (Fin m → Multiplicative (ZMod 3)) →* Su K ℓ f 6) {Ω : Type} [Group Ω]
@@ -545,7 +545,7 @@ theorem commute_of_mem_comap_twE6Phi {K : Type} [Field K] [Finite K] {ℓ f : �
       Matrix.SpecialLinearGroup.map δQ (compSL2 t) = compSL2 (δQ t) := by
     intro t
     apply Subtype.ext
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [compSL2]
   have hδR : Matrix.SpecialLinearGroup.map δQ R = R := by

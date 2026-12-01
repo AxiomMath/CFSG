@@ -350,7 +350,7 @@ theorem order96_cyclic_orderThree_normalizer_fixed_action
     hN5 a b a.injective b.injective
   refine ⟨c, ?_⟩
   ext i
-  simpa [Function.Embedding.smul_apply] using
+  simpa [smul_apply] using
     congrArg Subtype.val (hc i)
 
 private theorem order96_cyclic_orderThree_normalizer_fixed_action_range_eq_top

@@ -77,7 +77,7 @@ theorem d4_congr_eq_fieldAutT {T : Type} [Group T] {K : Type} [Field K] {d : ℕ
 theorem exists_outside_linear {S : Type} [Group S] [Finite S] (K : Type) [Field K] [Finite K]
     (φ : S ≃* matrixProjectiveDerived (coordinateQuadPlus 4 K))
     (hQ : coordinateQuadPlus 4 K ≠ 0)
-    (hab : ∃ m : ℕ, Nat.card (Abelianization (matrixIsometries (coordinateQuadPlus 4 K))) = 2 ^ m)
+    (hab : ∃ m : ℕ, Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadPlus 4 K))) = 2 ^ m)
     (hidx : (matrixProjectiveImage (coordinateQuadPlus 4 K)).index ≤ 3)
     (D : Subgroup (MulAut S)) (hD : CFSG.Open.IsElemAbelian 3 D) (hcard : Nat.card D = 3 ^ 2)
     (hinn : D ⊓ Inn S = ⊥) :

@@ -86,12 +86,12 @@ theorem le_of_perfect_of_centralizes_of_split {V C E : Subgroup G} (hVC : V ⊓ 
         simp only [Subgroup.coe_mul]
         rw [key x.1 x.2 y.1 y.2]
         group }
-  have htop : ∀ n, derivedSeries E n = ⊤ := by
+  have htop : ∀ n, Subgroup.derivedSeries E n = ⊤ := by
     intro n
     induction n with
     | zero => rfl
     | succ n ih =>
-      rw [derivedSeries_succ, ih]
+      rw [Subgroup.derivedSeries_succ, ih]
       have hmap : (⁅(⊤ : Subgroup E), (⊤ : Subgroup E)⁆ : Subgroup E).map E.subtype = E := by
         rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype, hperf]
       apply Subgroup.map_injective E.subtype_injective
@@ -99,7 +99,7 @@ theorem le_of_perfect_of_centralizes_of_split {V C E : Subgroup G} (hVC : V ⊓ 
   obtain ⟨n, hn⟩ := hVs.solvable
   have hf : ∀ e : E, f e = 1 := by
     intro e
-    have h := map_derivedSeries_le_derivedSeries f n
+    have h := Subgroup.map_derivedSeries_le_derivedSeries f n
     rw [htop n, hn] at h
     exact (Subgroup.mem_bot.mp (h ⟨e, Subgroup.mem_top e, rfl⟩))
   intro e he

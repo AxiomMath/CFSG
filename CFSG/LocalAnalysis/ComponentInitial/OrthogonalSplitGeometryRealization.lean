@@ -73,7 +73,7 @@ theorem orthogonal_geometry_split_polar_realization {K : Type*} [Field K] {r : �
     (fun L hL => hfix L (Or.inl hL)) (fun L hL => hfix L (Or.inr hL))
   have hσc : σ c ≠ 0 := (map_ne_zero σ).2 hc
   refine ⟨A₁ * splitScaleEquiv r K hσc, σ, σ c, hσc, fun v => ?_, fun L => ?_⟩
-  · rw [LinearEquiv.mul_apply, map_of_mem hA₁]
+  · rw [mul_apply_eq_comp, map_of_mem hA₁]
     change quadPlus r K (splitScale r K (σ c) (sCoord σ v)) = _
     rw [quadPlus_splitScale, quadPlus_sCoord]
   · have h1 : (φ L).val = semiImage A₁ σ (φ' L).val := by

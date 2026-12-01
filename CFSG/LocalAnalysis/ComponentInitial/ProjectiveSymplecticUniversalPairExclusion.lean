@@ -64,7 +64,7 @@ theorem neg_of_mem_symplecticSummandSet_of_finrank_eq_two [FiniteDimensional K V
   set xA := (spOp x).restrict hxA with hxAdef
   have hrr : xA * xA = 1 := LinearMap.ext fun a => Subtype.ext (by
     change spOp x (spOp x a) = a
-    rw [← Module.End.mul_apply, hxx, Module.End.one_apply])
+    rw [← mul_apply_eq_comp, hxx, one_apply_eq_self])
   have hiso : ∀ u v : A, B.domRestrict₁₂ A A (xA u) (xA v) = B.domRestrict₁₂ A A u v :=
     fun u v => mem_sesqUnitaryGroup.mp x.2 u v
   have hAalt : (B.domRestrict₁₂ A A).IsAlt := fun u => hB u
@@ -73,7 +73,7 @@ theorem neg_of_mem_symplecticSummandSet_of_finrank_eq_two [FiniteDimensional K V
   · exfalso
     refine hx1 (eq_of_isCompl hAW (fun a ha => ?_) fun w hw => ?_)
     · have h2 := congrArg (fun φ : Module.End K A => (φ ⟨a, ha⟩ : V)) h1
-      simp only [hxAdef, LinearMap.restrict_apply, Module.End.one_apply] at h2
+      simp only [hxAdef, LinearMap.restrict_apply, one_apply_eq_self] at h2
       exact h2
     · rw [hxW w hw]
       rfl
@@ -273,7 +273,7 @@ theorem odd_projective_symplectic_commuting_universal_pair_exclusion {p f : ℕ}
     intro hr1
     obtain ⟨a₀, ha₀, ha₀0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hA0
     obtain ⟨y, hy, hy0⟩ := hsep a₀ ha₀ ha₀0
-    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (⟨a₀, ha₀⟩ : A)
+    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨a₀, ha₀⟩ : A)
       (fun h0 => ha₀0 (congrArg Subtype.val h0))).1 hr1 ⟨y, hy⟩
     have hc' : c • a₀ = y := congrArg Subtype.val hc
     rw [← hc', map_smul, hB.self_eq_zero, smul_zero] at hy0
@@ -372,12 +372,12 @@ theorem odd_projective_symplectic_commuting_universal_pair_exclusion {p f : ℕ}
   rcases hA'W' with ⟨rfl, -⟩ | ⟨rfl, -⟩
   ·
     exact hgb (hfix' g hgmem b (LinearMap.mem_ker.2 (by
-      rw [LinearMap.sub_apply, Module.End.one_apply, hSb, sub_self])))
+      rw [LinearMap.sub_apply, one_apply_eq_self, hSb, sub_self])))
   ·
     obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hM'
     have h1 := hfix' S hSmem v hv
     have h2 := LinearMap.mem_ker.1 hv
-    rw [LinearMap.add_apply, Module.End.one_apply, h1] at h2
+    rw [LinearMap.add_apply, one_apply_eq_self, h1] at h2
     exact hv0 ((smul_eq_zero.1 (by rw [two_smul]; exact h2 : (2 : K) • v = 0)).resolve_left htwo)
 
 end CFSG.LocalAnalysis.ComponentInitial.ProjectiveSymplectic

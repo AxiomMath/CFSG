@@ -11,7 +11,7 @@ open scoped commutatorElement
 theorem hom_central_trivial {Γ A : Type*} [Group Γ] [Group.IsPerfect Γ] [Group A]
     [IsMulCommutative A] (f : Γ →* A) (g : Γ) : f g = 1 := by
   have : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have : Subsingleton f.range := inferInstance
+  have : Subsingleton f.range := Group.IsPerfect.subsingleton_of_isMulCommutative
   have h : (⟨f g, g, rfl⟩ : f.range) = 1 := Subsingleton.elim _ _
   exact congrArg Subtype.val h
 

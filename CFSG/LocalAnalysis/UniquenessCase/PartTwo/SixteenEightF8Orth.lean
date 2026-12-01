@@ -220,7 +220,7 @@ theorem s16g_exists_singular_of_nofix [CharP K 2] (Q : QuadraticForm K (ι → K
       induction n with
       | zero => simp
       | succ n ih =>
-          rw [pow_succ', LinearEquiv.mul_apply]
+          rw [pow_succ', mul_apply_eq_comp]
           change (f ((gU ^ n) u) : ι → K) = (f ^ (n + 1)) u
           rw [ih, pow_succ']
           rfl

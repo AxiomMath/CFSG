@@ -50,7 +50,7 @@ private theorem m5a_range_le {t : GL (Fin 6) K} {a f : Fin 6 → K}
     congr 1
     funext i
     fin_cases i <;> rfl
-  rw [hv, LinearMap.sub_apply, Module.End.one_apply, rho_sub_one_ιMulti ht]
+  rw [hv, LinearMap.sub_apply, one_apply_eq_self, rho_sub_one_ιMulti ht]
   refine Submodule.add_mem _ (Submodule.add_mem _ ?_ ?_) ?_
   · exact Submodule.smul_mem _ _ (m5a_gen_mem a (v 1) (v 2))
   · rw [m5a_swap_fst_snd a (v 0) (v 2), smul_neg]
@@ -60,7 +60,7 @@ private theorem m5a_range_le {t : GL (Fin 6) K} {a f : Fin 6 → K}
 
 private theorem m5a_rho_mul_apply (g h : GL (Fin 6) K) (ξ : Cube K) :
     rho K (g * h) ξ = rho K g (rho K h ξ) := by
-  rw [rho_mul, Module.End.mul_apply]
+  rw [rho_mul, mul_apply_eq_comp]
 
 private theorem m5a_rho_one : rho K (1 : GL (Fin 6) K) = 1 :=
   map_one (TauCeti.extPowerRep K 6 3)
@@ -154,7 +154,7 @@ theorem pure_of_range_inf_range_indep {x y : GL (Fin 6) K} {a b f g : Fin 6 → 
   have hU : rho K sG ξ ∈ Usp K := supp_le_Vt (K := K) 2 hsupp
   have hP : IsPure K (rho K sG ξ) := isPure_of_mem_Usp hU
   have hback : rho K sG⁻¹ (rho K sG ξ) = ξ := by
-    rw [← m5a_rho_mul_apply, inv_mul_cancel, m5a_rho_one, Module.End.one_apply]
+    rw [← m5a_rho_mul_apply, inv_mul_cancel, m5a_rho_one, one_apply_eq_self]
   have h2 := hP.rho sG⁻¹
   rw [hback] at h2
   exact h2

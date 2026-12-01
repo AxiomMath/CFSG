@@ -26,6 +26,7 @@ omit [Finite H] in
 theorem K_simple (hd : FF79APData β Z K z₀) :
     IsSimpleGroup ↥K ∧ ∃ x y : ↥K, x * y ≠ y * x := by
   obtain ⟨e⟩ := hd.K_a5
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   obtain ⟨x, y, hxy⟩ := alt5_nonab
   exact ⟨e.isSimpleGroup, e.symm x, e.symm y, fun h => hxy (e.symm.injective (by simpa using h))⟩
 

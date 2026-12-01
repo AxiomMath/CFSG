@@ -22,13 +22,20 @@ theorem rkLin_five_false_of_sq_dvd {Q z : ℕ}
     (h : CFSG.LocalAnalysis.RankThreeUC.S15.eM Q 5 = 1) (h25 : 25 ∣ Q + 1) :
     rkLin 5 false Q 5 z = 4 := by
   have hQ : Q + 1 ≠ 0 := by omega
-  have hval : 2 ≤ padicValNat 5 (Q + 1) :=
-    (padicValNat_dvd_iff_le hQ).mp (by simpa using h25)
+  have hval : 2 ≤ padicValNat 5 (Q + 1) := by
+    rw [Nat.padicValNat_def]
+    exact (Nat.pow_dvd_iff_le_multiplicity (p := 5) (k := 2) (by norm_num) hQ).mp
+      (by simpa using h25)
   have hcond : ¬ (¬ 5 ∣ z ∧ padicValNat 5 (Q + 1) ≤ 1) := by
     rintro ⟨-, hle⟩
     omega
+  have h55 : padicValNat 5 5 = 1 := by
+    rw [Nat.padicValNat_def]
+    exact Nat.multiplicity_self (by norm_num)
+  have hnot : ¬ (¬ 5 ∣ z ∧ padicValNat 5 (Q + 1) ≤ padicValNat 5 5) := by
+    rwa [h55]
   unfold rkLin
-  simp [h, hcond]
+  simp [h, hnot]
 
 theorem Ctx17_42.u5_exceptional_of_prime {D : Data G} {V₀ V L X : Subgroup G} {p n l : ℕ}
     {C Dc : Subgroup G} {Gamma : Set G}

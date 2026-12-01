@@ -20,7 +20,7 @@ variable {K : Type} [Field K]
   carrier := {f | ∀ v, Q (f v) = Q v}
   one_mem' := fun v => rfl
   mul_mem' := fun {f g} hf hg v => by
-    rw [LinearEquiv.mul_apply, hf, hg]
+    rw [mul_apply_eq_comp, hf, hg]
   inv_mem' := fun {f} hf v => by
     have h := hf (f.symm v)
     rw [LinearEquiv.apply_symm_apply] at h

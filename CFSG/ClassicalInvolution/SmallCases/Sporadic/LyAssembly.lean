@@ -11,32 +11,33 @@ namespace LyProof
 
 open CFSG.Sporadic.Ly CFSG.Sporadic.LySchreier
 open CFSG.Sporadic.Schreier (centralizerIn)
+open Certificates.certificate3085 (lySeed)
 
 abbrev GrpEquiv (F F' : Type*) [Group F] [Group F'] : Type _ := F ≃* F'
 
 
-noncomputable abbrev zJ : J := lyz
+noncomputable abbrev zJ : J lySeed := lyz lySeed
 
-noncomputable abbrev KJ : Subgroup J := lyC
+noncomputable abbrev KJ : Subgroup (J lySeed) := lyC lySeed
 
-noncomputable abbrev SJ : Subgroup J := (lySylow : Subgroup J)
+noncomputable abbrev SJ : Subgroup (J lySeed) := (lySylow : Subgroup (J lySeed))
 
 theorem z_facts : zJ * zJ = 1 ∧ zJ ≠ 1 :=
   ⟨lyz_mul_self, fun h => by
     have := orderOf_lyz
-    rw [show lyz = 1 from h, orderOf_one] at this
+    rw [show lyz lySeed = 1 from h, orderOf_one] at this
     exact absurd this (by norm_num)⟩
 
 theorem K_facts :
-    Subgroup.centralizer ({zJ} : Set J) = KJ ∧ CFSG.Open.IsQuasisimple KJ ∧
+    Subgroup.centralizer ({zJ} : Set (J lySeed)) = KJ ∧ CFSG.Open.IsQuasisimple KJ ∧
       Nat.card (Subgroup.center KJ) = 2 ∧ Nat.card KJ = 39916800 := by
   obtain ⟨-, -, -, -, -, -, -, hcard, -⟩ := centralizer_double_cover
   exact ⟨lyC_eq_centralizer.symm,
-    ⟨(Group.isPerfect_def (G := lyC)).1 isQuasisimple_lyC.1, isQuasisimple_lyC.2.1⟩,
+    ⟨(Group.isPerfect_def (G := lyC lySeed)).1 isQuasisimple_lyC.1, isQuasisimple_lyC.2.1⟩,
     card_center_lyC, hcard⟩
 
 theorem S_facts :
-    Nat.card SJ = 256 ∧ ∀ s ∈ SJ, s * s = 1 → s ≠ 1 → ∃ C : J, s = C * zJ * C⁻¹ := by
+    Nat.card SJ = 256 ∧ ∀ s ∈ SJ, s * s = 1 → s ≠ 1 → ∃ C : J lySeed, s = C * zJ * C⁻¹ := by
   refine ⟨card_lyS, fun s _ hss hs1 => ?_⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨c, hc⟩ :=
@@ -44,7 +45,7 @@ theorem S_facts :
   exact ⟨c, hc.symm⟩
 
 theorem S_sylow : IsPGroup 2 SJ ∧ ¬ 2 ∣ (SJ.subgroupOf ⊤).index := by
-  refine ⟨(lySylow : Sylow 2 J).isPGroup, ?_⟩
+  refine ⟨(lySylow : Sylow 2 (J lySeed)).isPGroup, ?_⟩
   have e : (SJ.subgroupOf ⊤).index = SJ.index := by
     rw [← Subgroup.relIndex, Subgroup.relIndex_top_right]
   have hm := SJ.card_mul_index
@@ -54,15 +55,15 @@ theorem S_sylow : IsPGroup 2 SJ ∧ ¬ 2 ∣ (SJ.subgroupOf ⊤).index := by
 
 theorem exists_noncentral_involution : ∃ u ∈ KJ, u * u = 1 ∧ u ≠ 1 ∧ u ≠ zJ := by
   have hea := eaSub_ea e16a_mem
-  have hcard : Nat.card (lyE1 : Subgroup lyS) = 16 := eaSub_card e16a_mem
-  obtain ⟨u, hu, hu'⟩ : ∃ u ∈ (lyE1 : Set lyS), u ∉ ({1, zS} : Set lyS) := by
+  have hcard : Nat.card (lyE1 : Subgroup (lyS lySeed)) = 16 := eaSub_card e16a_mem
+  obtain ⟨u, hu, hu'⟩ : ∃ u ∈ (lyE1 : Set (lyS lySeed)), u ∉ ({1, zS} : Set (lyS lySeed)) := by
     by_contra hc
     push Not at hc
-    have h1 : Nat.card (lyE1 : Subgroup lyS) ≤ ({1, zS} : Set lyS).ncard := by
+    have h1 : Nat.card (lyE1 : Subgroup (lyS lySeed)) ≤ ({1, zS} : Set (lyS lySeed)).ncard := by
       rw [← SetLike.coe_sort_coe, Nat.card_coe_set_eq]
       exact Set.ncard_le_ncard hc (Set.toFinite _)
-    have h2 : ({1, zS} : Set lyS).ncard ≤ 2 := by
-      have := Set.ncard_insert_le (1 : lyS) {zS}
+    have h2 : ({1, zS} : Set (lyS lySeed)).ncard ≤ 2 := by
+      have := Set.ncard_insert_le (1 : lyS lySeed) {zS}
       rw [Set.ncard_singleton] at this
       exact this
     omega
@@ -71,12 +72,12 @@ theorem exists_noncentral_involution : ∃ u ∈ KJ, u * u = 1 ∧ u ≠ 1 ∧ u
   have h2' : u * u = 1 := ea_sq hea hu
   rw [← Subgroup.coe_mul, h2', Subgroup.coe_one]
 
-theorem noNonsolvableClassical_J : NoNonsolvableClassical J := by
+theorem noNonsolvableClassical_J : NoNonsolvableClassical (J lySeed) := by
   obtain ⟨hCK, hq, hcen, hcard⟩ := K_facts
   obtain ⟨hSp, hidx⟩ := S_sylow
   obtain ⟨-, hcover⟩ := S_facts
-  have htop : NoNonsolvableClassical (⊤ : Subgroup J) := by
-    refine noNonsolvableClassical_of_single_class_quasisimple (⊤ : Subgroup J) SJ KJ hSp hidx
+  have htop : NoNonsolvableClassical (⊤ : Subgroup (J lySeed)) := by
+    refine noNonsolvableClassical_of_single_class_quasisimple (⊤ : Subgroup (J lySeed)) SJ KJ hSp hidx
       (Subgroup.mem_top zJ) ?_ ?_ hq hcen (Or.inr hcard)
     · intro s hs hord
       have hss : s * s = 1 := by
@@ -90,12 +91,12 @@ theorem noNonsolvableClassical_J : NoNonsolvableClassical J := by
       exact ⟨C, Subgroup.mem_top C, hC⟩
     · rw [centralizerIn, top_inf_eq]
       exact hCK
-  have e : GrpEquiv J (⊤ : Subgroup J) := (Subgroup.topEquiv (G := J)).symm
+  have e : GrpEquiv (J lySeed) (⊤ : Subgroup (J lySeed)) := (Subgroup.topEquiv (G := J lySeed)).symm
   exact NoNonsolvableClassical.of_mulEquiv e htop
 
 theorem noNonsolvableClassical_Ly_centralizer :
     NoNonsolvableClassical CFSG.Blueprint.NativeSporadic.Ly := by
-  have e : GrpEquiv CFSG.Blueprint.NativeSporadic.Ly J := lyEquivJ
+  have e : GrpEquiv CFSG.Blueprint.NativeSporadic.Ly (J lySeed) := lyEquivJ lySeed
   exact NoNonsolvableClassical.of_mulEquiv e noNonsolvableClassical_J
 
 end LyProof

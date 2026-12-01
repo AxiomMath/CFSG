@@ -179,9 +179,9 @@ theorem overgroups_of_le_stabilizer {n : ℕ} (hn : 4 < n)
         have hk'C : k' ∈ Subgroup.centralizer {σ'} := by
           rw [hK'] at hk'K
           exact (Subgroup.mem_inf.mp hk'K).2
-        rw [Subgroup.mem_centralizer_singleton_iff]
-        rw [← hk'eq, ← hσ'eq, ← map_mul, ← map_mul,
-          Subgroup.mem_centralizer_singleton_iff.mp hk'C]
+        have hC : Commute k' σ' := Subgroup.mem_centralizer_singleton_iff.mp hk'C
+        rw [Subgroup.mem_centralizer_singleton_iff, ← hk'eq, ← hσ'eq]
+        exact hC.map Perm.ofSubtype
       · exact hXK
     · right; right
       have hn9 : n = 9 := by

@@ -15,11 +15,12 @@ open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic CFSG.ClassicalInv
 open CFSG.ClassicalInvolution.WeakCT (LinearBlockStandardPair)
 open scoped MatrixGroups commutatorElement
 
-set_option linter.unusedSectionVars false
-
+instance Q3E8BSix_finiteModelUniv : Finite (modelUniv .POmegaPlus 8 3 1 Nat.prime_three).K :=
+  ModelFacts.finite_modelUniv (by norm_num) Nat.prime_three trivial
+    ⟨Nat.prime_three, le_rfl, by norm_num⟩
 
 theorem false_of_three_pairs3 (hD8 : TypeE8.D8NoThreeAdjPairs 3 .POmegaPlus 8 1)
-    (hY : YData3 .POmegaPlus 8) [Finite (modelUniv .POmegaPlus 8 3 1 Nat.prime_three).K]
+    (hY : YData3 .POmegaPlus 8)
     {X : Type} [Group X] (φ : (modelUniv .POmegaPlus 8 3 1 Nat.prime_three).K →* X)
     (hker : φ.ker ≤ Subgroup.center (modelUniv .POmegaPlus 8 3 1 Nat.prime_three).K)
     (R : Fin 3 → Fin 2 → Subgroup (modelUniv .POmegaPlus 8 3 1 Nat.prime_three).K)
@@ -35,7 +36,7 @@ theorem false_of_three_pairs3 (hD8 : TypeE8.D8NoThreeAdjPairs 3 .POmegaPlus 8 1)
     (hY.pow3 _ (hfund i 1)) (hstd i)
 
 theorem false_of_six3 (hD8 : TypeE8.D8NoThreeAdjPairs 3 .POmegaPlus 8 1)
-    (hY : YData3 .POmegaPlus 8) [Finite (modelUniv .POmegaPlus 8 3 1 Nat.prime_three).K]
+    (hY : YData3 .POmegaPlus 8)
     {X : Type} [Group X] (φ : (modelUniv .POmegaPlus 8 3 1 Nat.prime_three).K →* X)
     (hker : φ.ker ≤ Subgroup.center (modelUniv .POmegaPlus 8 3 1 Nat.prime_three).K)
     {Ra Rb Rc Rd Re Rf : Subgroup (modelUniv .POmegaPlus 8 3 1 Nat.prime_three).K}

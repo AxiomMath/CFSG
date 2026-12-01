@@ -103,8 +103,8 @@ theorem involution_component_normalizes (a : G) (ha : orderOf a = 2)
   have himageKC : K.map q ≤ Cq := by
     rintro k ⟨lift, hlift, rfl⟩
     apply Subgroup.mem_centralizer_singleton_iff.mpr
-    simpa only [map_mul] using congrArg q
-      (Subgroup.mem_centralizer_singleton_iff.mp (hKC hlift))
+    simpa only [map_mul] using
+      (Subgroup.mem_centralizer_singleton_iff.mp (hKC hlift)).map q
   have himageL : IsComponentOf (L.map q) ⊤ :=
     LocalComponents.image hL q (QuotientGroup.mk'_surjective O)
       (component_not_le_solvable_kernel q L hL)

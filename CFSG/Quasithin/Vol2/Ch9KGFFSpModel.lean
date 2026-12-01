@@ -219,7 +219,8 @@ theorem u_e11_mem (δ : Kˣ) (hδ : (δ : K) ^ 2 ≠ 1) (a : K) :
   rw [coe_dT]
   have hd : (δ : K) ^ 2 - 1 ≠ 0 := sub_ne_zero.mpr hδ
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [e11, Fin.sum_univ_two, Matrix.vecMul, dotProduct]
+  fin_cases i <;> fin_cases j <;>
+    simp [e11, Matrix.vecHead, Matrix.vecTail]
   field_simp
 
 theorem u_e22_mem (δ : Kˣ) (hδ : (δ : K) ^ 2 ≠ 1) (a : K) :
@@ -238,7 +239,8 @@ theorem u_e22_mem (δ : Kˣ) (hδ : (δ : K) ^ 2 ≠ 1) (a : K) :
   rw [coe_dT]
   have hd : ((δ⁻¹ : Kˣ) : K) ^ 2 - 1 ≠ 0 := sub_ne_zero.mpr hδ'
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [e22, Fin.sum_univ_two, Matrix.vecMul, dotProduct]
+  fin_cases i <;> fin_cases j <;>
+    simp [e22, Matrix.vecHead, Matrix.vecTail]
   field_simp
 
 theorem u_eAlt_mem (δ : Kˣ) (hδ : (δ : K) ^ 2 ≠ 1) (b : K) :
@@ -253,7 +255,7 @@ theorem u_eAlt_mem (δ : Kˣ) (hδ : (δ : K) ^ 2 ≠ 1) (b : K) :
   rw [coe_upT]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [e11, e22, eAlt, Fin.sum_univ_two, Matrix.vecMul, dotProduct, Matrix.vecHead,
+    simp [e11, e22, eAlt, Matrix.vecHead,
       Matrix.vecTail]
 
 theorem u_mem_comm_H1 (δ : Kˣ) (hδ : (δ : K) ^ 2 ≠ 1) (C : Matrix (Fin 2) (Fin 2) K)
@@ -349,7 +351,7 @@ theorem u_eAlt_mem_H0 (δ : Kˣ) (hδ : (δ : K) ≠ 1) (b : K) :
   have hd : (δ : K) - 1 ≠ 0 := sub_ne_zero.mpr hδ
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [eAlt, Matrix.vecMul, dotProduct, Matrix.vecHead, Matrix.vecTail] <;> field_simp
+    simp [eAlt, Matrix.vecHead, Matrix.vecTail] <;> field_simp
 
 theorem u_e22_mem_H0 (hK : ∃ s : Finset K, s.card = 4) (c : K) :
     u (c • e22) (smul_sym e22_sym c) ∈ ⁅H0 (K := K), H0 (K := K)⁆ := by
@@ -369,7 +371,7 @@ theorem u_e11_mem_H0 [Finite K] [CharP K 2] (δ : Kˣ) (hδ : (δ : K) ≠ 1) (a
   rw [coe_upGL, hr]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [e11, e22, eAlt, Matrix.vecMul, dotProduct, Matrix.vecHead, Matrix.vecTail,
+    simp [e11, e22, eAlt, Matrix.vecHead, Matrix.vecTail,
       CharTwo.neg_eq, CharTwo.add_self_eq_zero]
 
 theorem u_mem_comm_H0 [Finite K] [CharP K 2] (hK : ∃ s : Finset K, s.card = 4) (δ : Kˣ)

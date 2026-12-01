@@ -35,7 +35,7 @@ theorem eq_bot_or_le_of_multiplicity_le_one (hW : ∀ w ∈ W, (x : Module.End K
   have h1 : Module.finrank (AdjoinRoot a) (primaryComponent (x : Module.End K V) a) = 1 :=
     le_antisymm hm hpos
   intro v hv
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' w' hw'0).mp h1 ⟨v, hv⟩
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' w' hw'0).mp h1 ⟨v, hv⟩
   have := coe_smul_mem hW a c (v := w') hwW
   rw [hc] at this
   exact this
@@ -181,7 +181,7 @@ theorem forall_mulVec_mem_of_no_perfect (h : UnitaryFieldData 2 f K) (hf : 2 ≤
       primaryProjection (x : Module.End K (HypIndex r ε → K)) a w = w := by
     have := congrArg (fun T : Module.End K (HypIndex r ε → K) => T w)
       (sum_primaryProjection hsq)
-    simpa only [LinearMap.sum_apply, Module.End.one_apply] using this
+    simpa only [LinearMap.sum_apply, one_apply_eq_self] using this
   have hyw : ((y : GL (HypIndex r ε) K) : Matrix (HypIndex r ε) (HypIndex r ε) K) *ᵥ w =
       ∑ a ∈ primaryFactors (x : Module.End K (HypIndex r ε → K)),
         mulVecLin ((y : GL (HypIndex r ε) K) : Matrix (HypIndex r ε) (HypIndex r ε) K)

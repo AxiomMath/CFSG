@@ -177,7 +177,7 @@ theorem wordElt_apply_mem_XU {l : List (Fin 4 → F4)} (hl : ∀ x ∈ l, x ∈ 
   induction l with
   | nil => simpa [wordElt] using hv
   | cons x l ih =>
-    rw [wordElt, map_mul, LinearEquiv.mul_apply]
+    rw [wordElt, map_mul, mul_apply_eq_comp]
     have hw := ih (fun y hy => hl y (List.mem_cons_of_mem x hy))
     set w := rs ρ (wordElt l) v
     rw [rs_tvU, show ρ (tq (vecK x)) w = (ρ (tq (vecK x)) w - w) + w by abel]

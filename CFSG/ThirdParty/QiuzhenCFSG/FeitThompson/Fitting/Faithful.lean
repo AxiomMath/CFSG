@@ -83,7 +83,7 @@ public theorem CFSG.faithful_on_fitting_of_coprime {G : Type*} [Group G] [Finite
         exact hcoe.symm.trans this
 
       have hconj : g * f * g⁻¹ ∈ fittingSubgroup G :=
-        Subgroup.Normal.conj_mem (inferInstance : (fittingSubgroup G).Normal) f hf g
+        Subgroup.Normal.conj_mem f hf g
 
       have hconj_fix : a • (g * f * g⁻¹) = g * f * g⁻¹ := by
         have h := congrArg Subtype.val (ha ⟨g * f * g⁻¹, hconj⟩)

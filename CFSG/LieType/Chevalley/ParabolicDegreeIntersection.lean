@@ -56,7 +56,7 @@ theorem rootLevi_preserves
     exact pinnedX_mem_graded hα (-c) hx
   | one => simpa using hx
   | mul g h _ _ hg hh =>
-    rw [Units.val_mul, Module.End.mul_apply]
+    rw [Units.val_mul, mul_apply_eq_comp]
     exact hg (hh hx)
 
 theorem eq_one_of_mem_parabolicRadical_of_preserves
@@ -78,7 +78,7 @@ theorem eq_one_of_mem_parabolicRadical_of_preserves
       parabolicGraded τ K J d ⊓ parabolicFiltration τ K J (d + 1) :=
     Submodule.mem_inf.2 ⟨Submodule.sub_mem _ h1 hbV, h2⟩
   rw [parabolicGraded_inf_filtration_succ, Submodule.mem_bot, sub_eq_zero] at h3
-  rw [h3, Units.val_one, Module.End.one_apply]
+  rw [h3, Units.val_one, one_apply_eq_self]
 
 theorem large_Ree_parabolic_degree_intersection
     (τ : Tag) (K : Type) [Field K]
@@ -119,9 +119,9 @@ theorem large_Ree_parabolic_degree_intersection
       refine eq_one_of_mem_parabolicRadical_of_preserves hq fun d x hx => ?_
       have hx' := parabolicLevi_preserves (inv_mem hm) d hx
       have := rootLevi_preserves hgL d hx'
-      rwa [Units.val_mul, Module.End.mul_apply, ← Module.End.mul_apply (f := ((h * v : ModGL τ K) :
+      rwa [Units.val_mul, mul_apply_eq_comp, ← mul_apply_eq_comp (f := ((h * v : ModGL τ K) :
         Module.End K (RootModule τ K))), ← Units.val_mul, mul_inv_cancel, Units.val_one,
-        Module.End.one_apply] at this
+        one_apply_eq_self] at this
     subst hq1
     exact ⟨h, hh, v, hv, by simp⟩
 

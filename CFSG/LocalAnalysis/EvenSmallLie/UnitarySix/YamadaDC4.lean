@@ -299,7 +299,8 @@ include h
 theorem sq_mem_CA₄ [Finite G] {q : G} (hq : q ∈ d.U₄) : q * q ∈ d.CA₄ := by
   refine ⟨(mul_mem hq hq).2, ?_⟩
   change q * q ∈ centralizer ({d.t} : Set G)
-  rw [mem_centralizer_singleton_iff, ← crossed_eq_one_iff h.t_sq, h.crossed_U₄_mul hq hq]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← crossed_eq_one_iff h.t_sq,
+    h.crossed_U₄_mul hq hq]
   exact h.A₄_sq (h.crossed_X₄ hq.1)
 
 theorem commutator_mem_CA₄ [Finite G] {x y : G} (hx : x ∈ d.U₄) (hy : y ∈ d.U₄) :
@@ -309,7 +310,8 @@ theorem commutator_mem_CA₄ [Finite G] {x y : G} (hx : x ∈ d.U₄) (hy : y �
     exact mul_mem (mul_mem (mul_mem hx hy) (inv_mem hx)) (inv_mem hy)
   refine ⟨hc.2, ?_⟩
   change ⁅x, y⁆ ∈ centralizer ({d.t} : Set G)
-  rw [mem_centralizer_singleton_iff, ← crossed_eq_one_iff h.t_sq, commutatorElement_def,
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← crossed_eq_one_iff h.t_sq,
+    commutatorElement_def,
     h.crossed_U₄_mul (mul_mem (mul_mem hx hy) (inv_mem hx)) (inv_mem hy),
     h.crossed_U₄_mul (mul_mem hx hy) (inv_mem hx), h.crossed_U₄_mul hx hy,
     h.crossed_U₄_inv hx, h.crossed_U₄_inv hy]

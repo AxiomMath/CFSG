@@ -158,9 +158,11 @@ theorem smul_mem_centralizer_singleton_iff_of_fixed [Subgroup.Normalizes D T] {x
   constructor
   · intro h
     have h' := congrArg (fun z : ↥T => d⁻¹ • z) h
+    rw [commute_iff_eq]
     simpa [smul_mul', smul_smul, hxfix] using h'
   · intro h
     have h' := congrArg (fun z : ↥T => d • z) h
+    rw [commute_iff_eq]
     simpa [smul_mul', smul_smul, hxfix] using h'
 
 theorem mem_center_of_mem_centralizer (hT : CFSG.IsExtraspecial 2 ↥T)

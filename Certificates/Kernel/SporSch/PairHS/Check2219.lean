@@ -130,7 +130,7 @@ theorem relators : ∀ v ∈ TauCeti.Sporadic.hsPresentation.relatorLetters,
   exact h.unique rep_idA
 
 theorem generatorCount_eq : TauCeti.Sporadic.hsPresentation.generatorCount = 2 := by
-  simp [TauCeti.GroupPresentation.generatorCount]
+  simp
 
 theorem orbits : rawOrbitSizes 3850 hsStrongArrs baseArr = [3850, 960, 6, 2] := by
   rw [rawOrbitSizesK_orb binds perm PHSC.ho (by norm_num)]

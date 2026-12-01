@@ -252,7 +252,7 @@ theorem s9c_K0_nontrivial {E : Type} [Field E] [CharP E 2] {d : ℕ}
     rw [LinearMap.mem_ker] at hw ⊢
     have h1 : T (s9cIndHom (s9cOfN hA hB g) w) = s9cIndHom (s9cOfN hA hB g) (T w) := by
       have := congrArg (fun F => F w) (hcommEnd g)
-      simpa [Module.End.mul_apply] using this.symm
+      simpa [mul_apply_eq_comp] using this.symm
     have hTw : T w = w := by
       simpa [LinearMap.sub_apply, sub_eq_zero] using hw
     simp [LinearMap.sub_apply, h1, hTw]
@@ -281,7 +281,7 @@ theorem s9c_K0_nontrivial {E : Type} [Field E] [CharP E 2] {d : ℕ}
     intro w
     have hz : (T - 1) ((T - 1) w) = 0 := by
       have := congrArg (fun F => F w) hsq
-      simpa [Module.End.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     have hmem : (T - 1) w ∈ LinearMap.ker (T - 1) := LinearMap.mem_ker.mpr hz
     rw [hbot, Submodule.mem_bot] at hmem
     simpa using hmem

@@ -18,7 +18,7 @@ variable {G : Type} [Group G]
 theorem conj_mem_map_subtype {M : Subgroup G} (K : Subgroup ↥M) [K.Normal] {m : G} (hm : m ∈ M)
     {y : G} (hy : y ∈ K.map M.subtype) : m * y * m⁻¹ ∈ K.map M.subtype := by
   obtain ⟨y', hy', rfl⟩ := hy
-  exact ⟨⟨m, hm⟩ * y' * ⟨m, hm⟩⁻¹, Normal.conj_mem ‹K.Normal› y' hy' _, rfl⟩
+  exact ⟨⟨m, hm⟩ * y' * ⟨m, hm⟩⁻¹, ‹K.Normal›.conj_mem y' hy' ⟨m, hm⟩, rfl⟩
 
 theorem Fm_conj_mem (M : Subgroup G) {m : G} (hm : m ∈ M) {y : G} (hy : y ∈ Fm M) :
     m * y * m⁻¹ ∈ Fm M :=

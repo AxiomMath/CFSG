@@ -190,7 +190,7 @@ theorem eq_top_of_torus_le_of_upperSL_mem
     have hker : κ.ker ≤ K := by
       rw [nativeQuotient_ker, Subgroup.zpowers_le]
       apply hT
-      rw [Subgroup.mem_centralizer_singleton_iff, ← weyl_sq]
+      rw [Subgroup.mem_centralizer_singleton_iff, ← weyl_sq, Commute, SemiconjBy]
       group
     rw [← Subgroup.comap_map_eq_self hker]
     change Subgroup.comap κ H = ⊤

@@ -358,8 +358,7 @@ private lemma frattini_lift_fixed {E : Type*} [Group E] [Finite E] {σ₁ σ₂ 
     have h : (x : E ⧸ frattini E) = ((ε x : E) : E ⧸ frattini E) := hz.symm
     exact (QuotientGroup.eq (s := frattini E)).mp h
   have hx : ε x * x⁻¹ ∈ frattini E := by
-    have hconj := Subgroup.Normal.conj_mem (inferInstance : (frattini E).Normal)
-      (x⁻¹ * ε x) hmem x
+    have hconj := (inferInstance : (frattini E).Normal).conj_mem (x⁻¹ * ε x) hmem x
     have e : x * (x⁻¹ * ε x) * x⁻¹ = ε x * x⁻¹ := by group
     rwa [e] at hconj
   obtain ⟨y, hyx, hεy⟩ :=
@@ -367,8 +366,7 @@ private lemma frattini_lift_fixed {E : Type*} [Group E] [Finite E] {σ₁ σ₂ 
       ε he3 (frattini E) inferInstance hΦinv hΦ3 x hx
   have hzy : (y : E ⧸ frattini E) = (x : E ⧸ frattini E) := by
     have hmem2 : x⁻¹ * y ∈ frattini E := by
-      have h := Subgroup.Normal.conj_mem (inferInstance : (frattini E).Normal)
-        (y * x⁻¹) hyx x⁻¹
+      have h := (inferInstance : (frattini E).Normal).conj_mem (y * x⁻¹) hyx x⁻¹
       have e : x⁻¹ * (y * x⁻¹) * (x⁻¹)⁻¹ = x⁻¹ * y := by group
       rwa [e] at h
     exact (QuotientGroup.eq (s := frattini E)).mpr (by

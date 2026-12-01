@@ -39,7 +39,7 @@ theorem adjRep_dC_theta (T : AdjTop τ θ n) (s : Fin τ.rank) (t : Kˣ) :
 theorem adjRep_xC_nC_apply (i : Fin τ.rank) (c : K) (v : RootModule τ K) :
     adjRep τ K (xC τ K i c * nC τ K i) v =
       xOp τ K i c ((weylElt τ K i 1 : Module.End K (RootModule τ K)) v) := by
-  rw [map_mul, Module.End.mul_apply, adjRep_xC, adjRep_nC]
+  rw [map_mul, mul_apply_eq_comp, adjRep_xC, adjRep_nC]
 
 theorem adj_xn_theta_of_ne (T : AdjTop τ θ n) {s : Fin τ.rank} (hs : s ≠ n) (c : K) :
     adjRep τ K (xC τ K s c * nC τ K s) (rootVec τ K θ) = rootVec τ K θ := by

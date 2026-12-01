@@ -30,7 +30,7 @@ theorem slGL_map (A : Matrix.SpecialLinearGroup (Fin 2) K) :
   have hcoe : ((Matrix.SpecialLinearGroup.map D.σ.toRingHom A :
       Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) =
       (A : Matrix (Fin 2) (Fin 2) K).map D.σ := by
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe]
     rfl
   refine Units.ext ?_
   rw [Units.val_mul, Units.val_mul, D.slGL_coe, D.slGL_coe, D.Rg_coe, hcoe, D.matOf_map_σ]

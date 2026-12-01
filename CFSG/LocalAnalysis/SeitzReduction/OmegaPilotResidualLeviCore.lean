@@ -39,7 +39,7 @@ theorem sNil_apply (s : GL (Fin d) K) (v : Fin d → K) : sNil s v = matrixLinea
 theorem sNil_sNil {s : GL (Fin d) K} (hss : s * s = 1) (v : Fin d → K) :
     sNil s (sNil s v) = 0 := by
   have hs2 : matrixLinearEquiv s (matrixLinearEquiv s v) = v := by
-    rw [← LinearEquiv.mul_apply, ← matrixLinearEquiv_mul, hss, matrixLinearEquiv_apply]
+    rw [← mul_apply_eq_comp, ← matrixLinearEquiv_mul, hss, matrixLinearEquiv_apply]
     simp
   rw [sNil_apply, sNil_apply, map_sub, hs2]
   have h0 : (2 : K) • (v - matrixLinearEquiv s v) = 0 := by

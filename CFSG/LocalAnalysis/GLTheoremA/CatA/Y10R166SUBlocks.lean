@@ -167,7 +167,7 @@ theorem centralizer_unitaryProj_diagSU_eq_unitaryBlockDiag {I : Finset (Fin n)}
     have hcomm : A * diagSU h d hd hdet = diagSU h d hd hdet * A :=
       Subgroup.mem_centralizer_singleton_iff.1
         ((centralizer_diagSU_eq_unitaryBlockDiag h hlν hv hd hdet).ge hA)
-    rw [← map_mul, ← map_mul, hcomm]
+    rw [commute_iff_eq, ← map_mul, ← map_mul, hcomm]
 
 theorem commutator_unitaryBlockDiag_le_unitaryBlock {I : Finset (Fin n)} {j₀ : Fin n}
     (hI : Iᶜ = {j₀}) :
@@ -227,7 +227,7 @@ theorem inSubgroup_layer_centralizer_unitaryProj_diagSU {I : Finset (Fin n)}
       Subgroup.mem_centralizer_singleton_iff.1
         ((centralizer_diagSU_eq_unitaryBlockDiag h hlν hv hd hdet).ge
           (unitaryBlock_le_unitaryBlockDiag h I hA))
-    rw [← map_mul, ← map_mul, hcomm]
+    rw [commute_iff_eq, ← map_mul, ← map_mul, hcomm]
   have hcomm : ∀ g ∈ Subgroup.centralizer
         ({unitaryProj h n (diagSU h d hd hdet)} : Set (unitaryPSU h n)),
       ∀ k ∈ Subgroup.centralizer

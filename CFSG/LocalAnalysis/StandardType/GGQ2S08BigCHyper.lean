@@ -171,7 +171,7 @@ theorem ggQ2s08_bigC_hyper (hKG : GGReflClassLargeThree) {V : Type} [AddCommGrou
               calc a'.1 u = (((f a').1 ⟨u, huS⟩ : ↥S) : V) := h2'.symm
                 _ = (((f a).1 ⟨u, huS⟩ : ↥S) : V) := by rw [hval]
                 _ = a.1 u := h1'
-            rw [LinearEquiv.mul_apply, hval_u]
+            rw [mul_apply_eq_comp, hval_u]
             exact LinearEquiv.symm_apply_apply (a.1) u
           have hw : (a.1)⁻¹ * a'.1 = 1 :=
             hWfaith ((a.1)⁻¹ * a'.1) (W.mul_mem (W.inv_mem a.2) a'.2) hfix

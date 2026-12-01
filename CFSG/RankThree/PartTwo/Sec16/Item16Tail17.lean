@@ -77,7 +77,7 @@ theorem step1617_of (hE : KS1617E) (h138 : Item138N) (h1614 : Step1614) : Step16
       by_contra hev
       have hEC' : E ≤ Subgroup.centralizer ({e} : Set G) := fun y hy =>
         Subgroup.mem_centralizer_singleton_iff.mpr
-          (by simpa using congrArg Subtype.val (hEe.1.is_comm.comm ⟨y, hy⟩ ⟨e, he⟩))
+          (congrArg Subtype.val (hEe.1.is_comm.comm ⟨y, hy⟩ ⟨e, he⟩))
       exact hE𝓔 (mem_partTwoE_of_thetaCen hEe hE27 hEC' hev)
     have hodd : ∀ a ∈ A, a ≠ 1 → Odd (Nat.card (thetaCen ({a} : Set G))) := by
       intro a ha ha1

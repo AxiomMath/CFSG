@@ -74,7 +74,7 @@ theorem mQuot_eq_of_iff (hf : IsCoord (linModelNat (StatedSp 2 K)) H Z π f) {n 
     (hK : Nat.card K = 2 ^ n) {C : Subgroup G} {y : Fin 2 ⊕ Fin 2 → K} (hy : y ≠ 0)
     (hC : ∀ v : ↥V, (v : G) ∈ C ↔ Matrix.toBilin' (spJ K) (f v) y = 0) :
     E3.mQuot V (V ⊓ C) = n := by
-  rw [E3.mQuot, relIndex_eq_card hf hy hC, hK, padicValNat.prime_pow]
+  rw [E3.mQuot, relIndex_eq_card hf hy hC, hK, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 end Index
 
@@ -86,7 +86,7 @@ theorem card_autOn_eq_two_pow [Finite G] {A V : Subgroup G} (hA : IsPGroup 2 A)
     Nat.card (autOn A V) = 2 ^ m := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (B6.isPGroup_autOn hA V)
-  rw [E3.mQuot, ← card_autOn_eq_relIndex hAV, hk, padicValNat.prime_pow] at hm
+  rw [E3.mQuot, ← card_autOn_eq_relIndex hAV, hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hm
   rw [hk, hm]
 
 theorem conjV_comm_mem {V E : Subgroup G} {e : G} (he : e ∈ E)

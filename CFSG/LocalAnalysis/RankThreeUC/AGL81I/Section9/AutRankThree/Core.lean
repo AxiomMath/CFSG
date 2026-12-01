@@ -18,8 +18,8 @@ private theorem isPerfect_of_not_isSolvable {G : Type*} [Group G] (hns : ¬ Grou
     (hmin : ∀ H : Subgroup G, H ≠ ⊤ → Group.IsSolvable H) : Group.IsPerfect G := by
   refine ⟨by_contra fun h => hns ?_⟩
   have := hmin _ h
-  exact Group.isSolvable_of_ker_le_range (commutator G).subtype (Abelianization.of (G := G))
-    (by rw [Abelianization.ker_of, Subgroup.range_subtype])
+  exact Group.isSolvable_of_ker_le_range (commutator G).subtype (Group.Abelianization.of (G := G))
+    (by rw [Group.Abelianization.ker_of, Subgroup.range_subtype])
 
 private def fixedSubmodule {Y : Subgroup (GL ι K)} (N : Subgroup Y) : Submodule K (ι → K) where
   carrier := {v | ∀ n ∈ N, ((n : GL ι K) : Matrix ι ι K) *ᵥ v = v}

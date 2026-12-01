@@ -143,7 +143,7 @@ theorem exists_flag_of_isPGroup {U : Subgroup (GL (Fin 3) K)} (hUS : U ≤ unita
     have e := congrFun hv i
     change ((u : Matrix (Fin 3) (Fin 3) K) *ᵥ Pi.single j (1 : K)) i = _ at e
     rw [mulVec_single_one, col_apply] at e
-    rw [e, Units.val_one, one_apply, Pi.single_apply]
+    rw [e, Units.val_one, Matrix.one_apply, Pi.single_apply]
   have hWlt : finrank K W < 3 := by
     have := Submodule.finrank_lt hWtop
     rwa [Module.finrank_fin_fun] at this

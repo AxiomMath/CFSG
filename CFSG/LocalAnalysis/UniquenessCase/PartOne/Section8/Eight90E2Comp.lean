@@ -72,7 +72,7 @@ theorem not_nine_dvd_card_quotient_center {Y C : Subgroup H} (hY : Y.Normal)
   have hYp : IsPGroup 3 ↥Y := IsPGroup.of_card (n := 1) (by rw [hY3, pow_one])
   have hcomm : ⁅C, Y⁆ = ⊥ :=
     (CFSG.LocalCores.component_solvable_centralizer
-      (@IsNilpotent.to_isSolvable ↥Y _ hYp.isNilpotent) hY.isSubnormal).1 C hC
+      (@Group.IsNilpotent.to_isSolvable ↥Y _ hYp.isNilpotent) hY.isSubnormal).1 C hC
   have hYcent : Y ≤ Subgroup.centralizer (C : Set H) := by
     rw [Subgroup.commutator_comm] at hcomm
     exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm

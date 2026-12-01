@@ -21,7 +21,7 @@ open CFSG CFSG.Assembly CFSG.Open CFSG.Blueprint CFSG.LieType.Universal TauCeti
 private lemma ct_tyc_root
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V] [Finite V]
     {Q : QuadraticForm (ZMod 3) V} (hQ : PolarNondeg3 Q)
-    [Fact (Nat.Prime 3)] {G : Type} [Group G] {Bs : Subgroup G}
+    {G : Type} [Group G] {Bs : Subgroup G}
     (ι : Additive ↥Bs ≃+ V) {φ : MulAut ↥Bs} (hφ : GGIsReflection 3 φ)
     (hiso : ggLin (p := 3) ι φ ∈ QuadraticMap.orthogonalGroup Q) :
     ∃ v : V, Q v ≠ 0 ∧
@@ -105,7 +105,7 @@ private lemma ct_tyc_closure_eq
   have htop : (⊤ : Subgroup ↥A) =
       Subgroup.closure (Set.range (fun i : κ => ε (M.simple i))) := by
     rw [← Subgroup.map_top_of_surjective (ε : M.Group →* ↥A) ε.surjective,
-      ← M.toCoxeterSystem.subgroup_closure_range_simple, MonoidHom.map_closure]
+      ← M.toCoxeterSystem.subgroupClosure_range_simple, MonoidHom.map_closure]
     congr 1
     ext y
     simp only [Set.mem_image, Set.mem_range]
@@ -170,10 +170,10 @@ private lemma ct_tyc_fix_iff_orth
       simp
     · simp
     · intro ψ χ hψ hχ ihψ ihχ
-      rw [map_mul, LinearEquiv.mul_apply, ihχ, ihψ]
+      rw [map_mul, mul_apply_eq_comp, ihχ, ihψ]
     · intro ψ hψ ih
       have h := congrArg (ggLin (p := 3) ι ψ⁻¹) ih
-      simpa [← LinearEquiv.mul_apply, ← map_mul] using h.symm
+      simpa [← mul_apply_eq_comp, ← map_mul] using h.symm
 
 private lemma ct_tyc_images_ne
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
@@ -370,10 +370,10 @@ private lemma ct_tyc_fixes_x
     exact (ggLin_fix_iff (p := 3) ι ψ (⟨x, hxBs⟩ : ↥Bs)).mp (hfix_gen ψ hψ)
   · simp
   · intro ψ χ hψ hχ ihψ ihχ
-    rw [map_mul, LinearEquiv.mul_apply, ihχ, ihψ]
+    rw [map_mul, mul_apply_eq_comp, ihχ, ihψ]
   · intro ψ hψ ih
     have h := congrArg (ggLin (p := 3) ι ψ⁻¹) ih
-    simpa [← LinearEquiv.mul_apply, ← map_mul] using h.symm
+    simpa [← mul_apply_eq_comp, ← map_mul] using h.symm
 
 private lemma ct_tyc_fixed_le_span
     {G : Type} [Group G] {Bs : Subgroup G} {x : G} {A : Subgroup (MulAut ↥Bs)}

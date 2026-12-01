@@ -62,7 +62,7 @@ private theorem uc22s2112r34_rho_mapQuotient_center_eq_one {G : Type*} [Group G]
         calc (x * y)⁻¹ * (φ x * φ y) = y⁻¹ * (x⁻¹ * φ x) * φ y := by group
           _ = (x⁻¹ * φ x) * y⁻¹ * φ y := by rw [h1]
           _ = x⁻¹ * φ x * (y⁻¹ * φ y) := by group) }
-  have hker : commutator G ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hker : commutator G ≤ f.ker := Group.Abelianization.commutator_le_ker f
   rw [hperf] at hker
   ext x
   have hx := hker (Subgroup.mem_top x)

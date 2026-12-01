@@ -60,7 +60,7 @@ private theorem f4_xOp_hVec_coeff (i j : Fin Tag.F4.rank) (c d : K) :
   rw [LinearMap.sub_apply, xOp_apply_hVec, xOp_apply_hVec]
   simp [hVec, rootVec_eq_single_of_isRoot (isRoot_single Tag.F4 i),
     sub_eq_add_neg]
-  try ring_nf
+  ring_nf
 
 
 theorem f4_raw_inner_borel_local

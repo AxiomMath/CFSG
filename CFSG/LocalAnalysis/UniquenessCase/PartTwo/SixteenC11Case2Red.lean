@@ -262,8 +262,8 @@ theorem s16c11_padicValNat_three_of_isPGroup_two {A : Type*} [Group A] {P : Subg
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨m, hm⟩ := hP.exists_card_eq
-  refine padicValNat.eq_zero_of_not_dvd ?_
-  rw [hm]
+  rw [Nat.padicValNat_def, hm]
+  refine multiplicity_eq_zero_of_not_dvd ?_
   intro h
   have h3 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h
   omega
@@ -340,7 +340,7 @@ theorem s16c11_routeF_data_of_rf3 [Finite W] {X K L₀ T : Subgroup (MulAut W)} 
     rw [s16c11_padicValNat_three_of_isPGroup_two h2]
     have h9 : 3 ^ 2 ∣ Nat.card ↥(K ⊔ X₀) := s16c11_nine_dvd_card_sup hK hKX₀ hinf' ha
     have hpos : Nat.card ↥(K ⊔ X₀) ≠ 0 := Nat.card_pos.ne'
-    simpa using (padicValNat_dvd_iff_le (p := 3) hpos).1 h9
+    simpa [Nat.padicValNat_def] using (multiplicity_dvd_iff_le (p := 3) hpos).1 h9
 
 theorem s16c11_normalizer_le_of_case2_rf3 {G : Type} [Group G] [Finite G] (D : Data G)
     (h61 : UC6.R6_1 D) (h1610 : R16_10_2 D) (h169 : R16_9 D) {V₀ V L : Subgroup G}

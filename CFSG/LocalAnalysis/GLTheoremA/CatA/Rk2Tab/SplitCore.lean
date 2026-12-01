@@ -100,7 +100,7 @@ private theorem genericOrders_pos_char_two (t : CFSG.Assembly.LowTwoRank.StatedL
   unfold genericOrders
   split
   all_goals simp_all
-  all_goals omega
+  omega
 
 private theorem genericOrders_second_eq_one_char_two (t : CFSG.Assembly.LowTwoRank.StatedLieTag)
     (n f : ℕ) (hf : 1 ≤ f) :
@@ -374,7 +374,10 @@ theorem rk2Mult_le_rank {lab : GLALabel}
     by_cases hm3 : 3 ≤ m
     · exact (rk2Mult_bcd_le (by tauto) hm3).trans (Nat.div_le_self _ _)
     · have hmle : m = 1 ∨ m = 2 := by omega
-      rcases hmle with rfl | rfl <;> simp [rk2Mult, ht]; try (split_ifs <;> omega)
+      rcases hmle with rfl | rfl
+      · simp [rk2Mult, ht]
+      · simp only [rk2Mult, ht]
+        split_ifs <;> omega
 
 theorem rk2Mult_A_le_div_three {lab : GLALabel} (ht : lab.tag = .A) {m : ℕ} (hm : 3 ≤ m) :
     rk2Mult lab m ≤ (lab.rank + 1) / 3 := by

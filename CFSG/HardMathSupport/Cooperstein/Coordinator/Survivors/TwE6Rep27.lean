@@ -78,7 +78,7 @@ theorem minRep_xm_e6Y (i : Fin TwistTag.E6.tag.rank) (c : K) :
   have hw : e6Data.wt (↑(⟨0, by decide⟩ : Fin e6Data.d)) i ≠ -1 := by
     rw [e6_y_wt]; split_ifs <;> decide
   rw [ite_eq_right hw] at h
-  simp only [LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply]
+  simp only [LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply]
   change _ + c • e6Data.rootOp K (Pi.single i 1) (Finsupp.single ⟨0, by decide⟩ 1) = _
   rw [h, smul_zero, add_zero]
 
@@ -95,7 +95,7 @@ theorem minRep_list_prod_fix {M : Type*} [Monoid M] (ρ : M →* Module.End K (F
   induction l with
   | nil => simp
   | cons x l ih =>
-    rw [List.prod_cons, map_mul, Module.End.mul_apply, ih (fun z hz => h z (List.mem_cons_of_mem _ hz)),
+    rw [List.prod_cons, map_mul, mul_apply_eq_comp, ih (fun z hz => h z (List.mem_cons_of_mem _ hz)),
       h x List.mem_cons_self]
 
 end Facts
@@ -155,7 +155,7 @@ theorem rootOp_mem_of_stable (S : Submodule K (Fin e6Data.d →₀ K)) (v : Fin 
       exact hi
     have h1 := hv 1
     rw [minRep_uSL_card_one σ a ha, minRep_xkTerm] at h1
-    simp only [LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply] at h1
+    simp only [LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply] at h1
     rw [hi']
     simpa using h1
   · obtain ⟨hne, hset⟩ := orbit_two_data a ha
@@ -175,7 +175,7 @@ theorem rootOp_mem_of_stable (S : Submodule K (Fin e6Data.d →₀ K)) (v : Fin 
       (fun c => by
         have h1 := hv ⟨c, hmem c⟩
         rw [minRep_uSL_card_two σ a ha, minRep_xkTerm, minRep_xkTerm] at h1
-        simp only [Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply,
+        simp only [mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self,
           LinearMap.smul_apply, map_add, map_smul, pow_zero, pow_one, RingHom.coe_one,
           Equiv.Perm.one_apply, id_eq] at h1
         convert h1 using 1
@@ -406,7 +406,7 @@ theorem twHecke_zero (ha : a ≠ twA0) :
       twRep27 σ (hatX hf hK σ hσ a c * (twistedE6CoverData hf hK σ hσ).nhat a)
         (e6Y27 : Fin e6Data.d →₀ K) = e6Y27 := by
     intro c
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
     have h1 : twRep27 σ ((twistedE6CoverData hf hK σ hσ).nhat a) (e6Y27 : Fin e6Data.d →₀ K) =
         e6Y27 := by
       rw [twRep27_apply, nhat_coe hf hK σ hσ a]
@@ -425,7 +425,7 @@ theorem minRep_Psi_HSL_a0 (u : (orbitField TwistTag.E6 K σ twA0)ˣ) :
   have hprod : ((List.range 2).map fun k => hkTerm σ twA0 k u).prod =
       hkTerm σ twA0 0 u * hkTerm σ twA0 1 u := by
     simp [List.range_succ]
-  rw [hprod, map_mul, Module.End.mul_apply]
+  rw [hprod, map_mul, mul_apply_eq_comp]
   have h1 := minRep_hkTerm_single σ twA0 1 u ⟨0, by decide⟩
   have h0 := minRep_hkTerm_single σ twA0 0 u ⟨0, by decide⟩
   have hw1 : e6Data.wt (↑(⟨0, by decide⟩ : Fin e6Data.d))

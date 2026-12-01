@@ -43,14 +43,14 @@ theorem centralizes {F : Type*} [Field F] {G : Type*} [Group G] [Finite G]
       intro n
       induction n using Int.induction_on with
       | zero => simp
-      | succ m ih => rw [zpow_add_one, map_mul, Module.End.mul_apply, hv', ih]
+      | succ m ih => rw [zpow_add_one, map_mul, mul_apply_eq_comp, hv', ih]
       | pred m ih =>
         have : ρ (d ^ (-(m : ℤ))) v = v := ih
         have h2 : ρ (d ^ (-(m : ℤ) - 1)) v = v := by
-          rw [zpow_sub_one, map_mul, Module.End.mul_apply]
+          rw [zpow_sub_one, map_mul, mul_apply_eq_comp]
           have : ρ d⁻¹ v = v := by
             calc ρ d⁻¹ v = ρ d⁻¹ (ρ d v) := by rw [hv']
-              _ = v := by rw [← Module.End.mul_apply, ← map_mul]; simp
+              _ = v := by rw [← mul_apply_eq_comp, ← map_mul]; simp
           rw [this, ih]
         exact h2
     obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hx

@@ -82,7 +82,7 @@ private lemma cSideT0_sandwich_apply {V' : Type} [AddCommGroup V'] [Module (ZMod
     {b' : V' ≃ₗ[ZMod 2] V'} {σ' : A5 × A5 →* (V' ≃ₗ[ZMod 2] V')} {g h : A5 × A5}
     (hb : b' * σ' g * b'.symm = σ' h) (w : V') : b' (σ' g (b'.symm w)) = σ' h w := by
   have hh := congrArg (fun f : V' ≃ₗ[ZMod 2] V' => f w) hb
-  simpa only [LinearEquiv.mul_apply] using hh
+  simpa only [mul_apply_eq_comp] using hh
 
 theorem cSideFreeSwap_transport {V V' : Type} [AddCommGroup V] [Module (ZMod 2) V]
     [AddCommGroup V'] [Module (ZMod 2) V'] {q : QuadraticForm (ZMod 2) V}
@@ -107,7 +107,7 @@ theorem cSideFreeSwap_transport {V V' : Type} [AddCommGroup V] [Module (ZMod 2) 
   have hconj_apply : ∀ (g : A5 × A5) (v : V),
       (B * σ g * B.symm) v = a.symm (b' (σ' (ψ g) (b'.symm (a v)))) := by
     intro g v
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [hb_symm_apply v, hb_apply, hψ g (a.symm (b'.symm (a v))),
       LinearEquiv.apply_symm_apply]
   have hsigma_apply : ∀ (g : A5 × A5) (v : V),

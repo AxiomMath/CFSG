@@ -50,7 +50,7 @@ theorem spEnd_mem_spPerp {W : Submodule K (Fin r ⊕ Fin r → K)} {e : StatedSp
 
 theorem spEnd_inv_spEnd (g : StatedSp r K) (y : Fin r ⊕ Fin r → K) :
     spEnd g⁻¹ (spEnd g y) = y := by
-  rw [← Module.End.mul_apply, ← spEnd_mul, inv_mul_cancel, spEnd_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one, one_apply_eq_self]
 
 theorem spEnd_pow (g : StatedSp r K) (m : ℕ) : spEnd (g ^ m) = spEnd g ^ m := by
   induction m with
@@ -69,16 +69,16 @@ variable {W : Submodule K (Fin r ⊕ Fin r → K)}
     rintro g h ⟨hg1, hg2, hg3⟩ ⟨hh1, hh2, hh3⟩
     have hWP : ∀ x ∈ W, x ∈ spPerp W := fun x hx w hw => hW w hw x hx
     refine ⟨fun x => ?_, fun x hx => ?_, fun x hx => ?_⟩
-    · rw [spEnd_mul, Module.End.mul_apply]
+    · rw [spEnd_mul, mul_apply_eq_comp]
       have := (spPerp W).add_mem (hg1 (spEnd h x)) (hh1 x)
       simpa using this
     · have hhx : spEnd h x ∈ spPerp W := by
         have := (spPerp W).add_mem hx (hWP _ (hh2 x hx))
         simpa using this
-      rw [spEnd_mul, Module.End.mul_apply]
+      rw [spEnd_mul, mul_apply_eq_comp]
       have := W.add_mem (hg2 _ hhx) (hh2 x hx)
       simpa using this
-    · rw [spEnd_mul, Module.End.mul_apply, hh3 x hx, hg3 x hx]
+    · rw [spEnd_mul, mul_apply_eq_comp, hh3 x hx, hg3 x hx]
   one_mem' := ⟨fun x => by simp [spEnd_one], fun x _ => by simp [spEnd_one],
     fun x _ => by simp [spEnd_one]⟩
   inv_mem' := by
@@ -139,7 +139,7 @@ theorem spEnd_spSiegel {a c : Fin r ⊕ Fin r → K} (hac : spForm r K a c = 0) 
   have hca : spForm r K c a = 0 := spForm_eq_zero_comm hac
   have haa : spForm r K a a = 0 := spForm_isAlt.self_eq_zero a
   have hcc : spForm r K c c = 0 := spForm_isAlt.self_eq_zero c
-  simp only [spSiegel, spEnd_mul, Module.End.mul_apply, spEnd_spTransvection, map_add, map_smul,
+  simp only [spSiegel, spEnd_mul, mul_apply_eq_comp, spEnd_spTransvection, map_add, map_smul,
     hac, hca, haa, hcc, mul_zero, add_zero]
   module
 

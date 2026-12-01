@@ -177,10 +177,10 @@ private lemma l937z_om_rank_sum {ι K : Type} [Fintype ι] [DecidableEq ι] [Fie
     have hle : (⨆ j, ⨆ (_ : j ≠ i), LinearMap.range (e j)) ≤ LinearMap.ker (e i) :=
       iSup₂_le fun j hj => by
         rintro _ ⟨w, rfl⟩
-        rw [LinearMap.mem_ker, ← Module.End.mul_apply, hOrth.ortho (Ne.symm hj),
+        rw [LinearMap.mem_ker, ← mul_apply_eq_comp, hOrth.ortho (Ne.symm hj),
           LinearMap.zero_apply]
     have h1 := hle hv'
-    rw [LinearMap.mem_ker, ← Module.End.mul_apply, (hOrth.idem i).eq] at h1
+    rw [LinearMap.mem_ker, ← mul_apply_eq_comp, (hOrth.idem i).eq] at h1
     exact h1
   have hsum_matrix : (∑ i : {ε // ε ∈ P}, (i : Matrix ι ι K)) = 1 := by
     rw [Finset.univ_eq_attach,

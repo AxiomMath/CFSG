@@ -29,7 +29,7 @@ theorem e16_even_psl_sixteen {K : Type} [Group K] [Finite K] (D : CatE16Data K)
     have hx' : ε x ∈ Subgroup.centralizer ({ε D.κ} :
         Set (Matrix.ProjectiveSpecialLinearGroup (Fin 2) F)) := by
       rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-      rw [← map_mul, ← map_mul, hx]
+      exact hx.map ε
     have := CFSG.Walter.psl2_sq_eq_one_of_mem_centralizer_of_charTwo hκ'2 hx'
     apply ε.injective
     rw [map_mul, map_one, ← sq]

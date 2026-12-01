@@ -132,7 +132,7 @@ private theorem centralizer_mk_eq_map_aux (hs : orderOf s = 3) (hz : z ∈ Y)
   apply le_antisymm
   · intro x hx
     obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective _ x
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
       QuotientGroup.mk'_eq_mk'] at hx
     obtain ⟨n, hn, hyn⟩ := hx
     rw [Subgroup.mem_subgroupOf] at hn
@@ -156,7 +156,7 @@ private theorem centralizer_mk_eq_map_aux (hs : orderOf s = 3) (hz : z ∈ Y)
   · intro x hx
     obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
     rw [Subgroup.mem_subgroupOf] at hy
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     exact congrArg _ (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hy.1))
 
 private theorem card_centralizer_mk_mul_three_aux (hs : orderOf s = 3) (hsY : s ∈ Y) (hz : z ∈ Y)

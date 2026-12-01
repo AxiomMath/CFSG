@@ -110,7 +110,8 @@ theorem s16fh_delta_le_rk_ker (D : Data G) {V L : Subgroup G} (h : Hyp151 D ⊥ 
       inf_eq_right.mpr bot_le
     rw [show imgTil ⊥ V hV (v1Sub D.M ⊥ V hV L ⊓ wSub ⊥ V hV L) = I from rfl,
       hzero] at h
-    have hzero' : mSub (⊥ : Subgroup G) = 0 := by simp [mSub, rk]
+    have hzero' : mSub (⊥ : Subgroup G) = 0 := by
+      simp [mSub, rk, Nat.padicValNat_def, multiplicity_one_right]
     have h' : mSub (v1Sub D.M ⊥ V hV L ⊓ wSub ⊥ V hV L) = rk ↥I := by
       simpa [hzero'] using h
     rw [show delta15 D.M ⊥ V hV L =

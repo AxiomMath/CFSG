@@ -95,7 +95,7 @@ theorem FlagData.mem_of_flagForm_eq_zero (hΛ : FlagData M₀ b W Λ)
   refine hΛ.hWperp _ fun u hu => ?_
   have e := hxψ u hu
   rw [h1] at e
-  simp only [flagPsi, LinearEquiv.coe_one, id_eq, sub_self, map_zero] at e
+  simp only [flagPsi, FunLike.coe_one_eq_id, id_eq, sub_self, map_zero] at e
   rw [Tim79.QuadModel.B_comm, ← e, neg_zero]
 
 theorem FlagData.n_ne_three_five (hΛ : FlagData M₀ b W Λ) (hf₀ : M₀.B f₀ b = 1)

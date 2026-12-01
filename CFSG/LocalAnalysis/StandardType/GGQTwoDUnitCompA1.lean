@@ -137,7 +137,7 @@ theorem qtwoDB7_image_isPCompIn {X : Type} [Group X] [Finite X] {J : Subgroup X}
   have hJbCb : Jb ≤ Cb := by
     rintro _ ⟨j, hj, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa using congrArg π (Subgroup.mem_centralizer_singleton_iff.mp (hJC hj))
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hJC hj)).map π
   have hJbqs : CFSG.IsQuasisimple Jb := qtwoDB7_map_isQuasisimple hJ h3
   have h3' : 3 ∣ Nat.card (Jb ⧸ Subgroup.center Jb) := qtwoDB7_a1_three_dvd_map hJ h3
   have hCb : Cb = C.map π := by

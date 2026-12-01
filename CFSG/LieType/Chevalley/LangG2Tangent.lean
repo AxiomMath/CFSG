@@ -328,10 +328,10 @@ theorem torusElt_of_eq_one_add
     (torusElt τ S i u : Module.End S (RootModule τ S)) =
       (1 : Module.End S (RootModule τ S)) + e • tangentH τ S i := by
   refine rootModule_end_ext (fun j => ?_) fun α hα => ?_
-  · rw [torusElt_hVec, LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply,
+  · rw [torusElt_hVec, LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply,
       tangentH_hVec, smul_zero, add_zero]
   · rw [torusElt_rootVec i _ hα, coe_zpow_of_eq_one_add hu he, LinearMap.add_apply,
-      Module.End.one_apply, LinearMap.smul_apply, tangentH_rootVec i hα]
+      one_apply_eq_self, LinearMap.smul_apply, tangentH_rootVec i hα]
     generalize (∑ j, τ.cartan i j * α j) = m
     rw [add_smul, one_smul, mul_comm, mul_smul]
 

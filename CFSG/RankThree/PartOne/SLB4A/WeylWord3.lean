@@ -34,7 +34,7 @@ theorem HasEig.mul {A B : Module.End K (RootModule τ K)} {v : RootModule τ K} 
     (hB : HasEig B v) : HasEig (A * B) v := by
   obtain ⟨a, ha⟩ := hA
   obtain ⟨b, hb⟩ := hB
-  exact ⟨a * b, by rw [Module.End.mul_apply, hb, map_smul, ha, smul_smul, mul_comm]⟩
+  exact ⟨a * b, by rw [mul_apply_eq_comp, hb, map_smul, ha, smul_smul, mul_comm]⟩
 
 theorem HasEig.one (v : RootModule τ K) : HasEig (1 : Module.End K (RootModule τ K)) v :=
   ⟨1, by simp⟩
@@ -74,7 +74,7 @@ theorem no_torus_mul_wElt (D : adjointGroup τ K) (ω : List (Fin τ.rank)) {k :
       rootVec τ K (τ.rootCertificate.root k) := by
     rw [h, opOf_one]
     rfl
-  rw [opOf_mul, Module.End.mul_apply] at h2
+  rw [opOf_mul, mul_apply_eq_comp] at h2
   have h3 : opOf (wElt ω : adjointGroup τ K) (rootVec τ K (τ.rootCertificate.root k)) =
       ((-1 : K) ^ (walk τ ω k).2) • rootVec τ K (τ.rootCertificate.root (walk τ ω k).1) := h1
   rw [h3, map_smul, hc, smul_smul] at h2

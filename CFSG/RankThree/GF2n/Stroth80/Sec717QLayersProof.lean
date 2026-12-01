@@ -191,7 +191,7 @@ theorem exists_opm_eq_smul_of_layerModel [Finite K] [CharP K 2] [Algebra (ZMod 2
   have hcomm₀ : ∀ r ∈ Rb, ∀ y, D₀ (φ r y) = φ r (D₀ y) := by
     intro r hr y
     have h := DFunLike.congr_fun (congrArg φ (hcent r hr a₀ ha₀)) y
-    rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp] at h
     rw [hD₀, opm_apply, opm_apply, map_sub, h]
   have hΨconj : ∀ (r : ↥Rb) (G : E →ₗ[K] E), IsLayerCorner T (B.orthogonal T) G →
       Ψ ((φ (r : X)).toLinearMap ∘ₗ G ∘ₗ (φ (r : X)⁻¹).toLinearMap) =

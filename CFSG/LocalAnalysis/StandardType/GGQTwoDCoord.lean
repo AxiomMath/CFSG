@@ -113,7 +113,7 @@ private lemma ggQ2x_dot_cc (p m : ℕ) (hm : 4 ≤ m) (i j : Fin m)
   rw [ggQ2x_sum_ggDSimple p m i hi]
   rw [ggQ2x_eval_chain p m j hj i, ggQ2x_eval_chain p m j hj ⟨(i:ℕ)+1, hi⟩]
   simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
-  split_ifs <;> all_goals (first | (exfalso; omega) | norm_num)
+  split_ifs <;> first | (exfalso; omega) | norm_num
 
 private lemma ggQ2x_dot_cf (p m : ℕ) (hm : 4 ≤ m) (i j : Fin m)
     (hi : (i:ℕ)+1 < m) (hj : ¬ (j:ℕ)+1 < m) :
@@ -124,7 +124,7 @@ private lemma ggQ2x_dot_cf (p m : ℕ) (hm : 4 ≤ m) (i j : Fin m)
   rw [ggQ2x_sum_ggDSimple p m i hi]
   rw [ggQ2x_eval_fork p m j hj i, ggQ2x_eval_fork p m j hj ⟨(i:ℕ)+1, hi⟩]
   simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
-  split_ifs <;> all_goals (first | (exfalso; omega) | norm_num)
+  split_ifs <;> first | (exfalso; omega) | norm_num
 
 private lemma ggQ2x_dot_fc (p m : ℕ) (hm : 4 ≤ m) (i j : Fin m)
     (hi : ¬ (i:ℕ)+1 < m) (hj : (j:ℕ)+1 < m) :
@@ -135,7 +135,7 @@ private lemma ggQ2x_dot_fc (p m : ℕ) (hm : 4 ≤ m) (i j : Fin m)
   rw [ggQ2x_sum_ggDSimple_fork p m (by omega) i hi]
   rw [ggQ2x_eval_chain p m j hj ⟨m-2, by omega⟩, ggQ2x_eval_chain p m j hj ⟨m-1, by omega⟩]
   simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
-  split_ifs <;> all_goals (first | (exfalso; omega) | norm_num)
+  split_ifs <;> first | (exfalso; omega) | norm_num
 
 private lemma ggQ2x_dot_ff (p m : ℕ) (hm : 4 ≤ m) (i j : Fin m)
     (hi : ¬ (i:ℕ)+1 < m) (hj : ¬ (j:ℕ)+1 < m) :
@@ -146,7 +146,7 @@ private lemma ggQ2x_dot_ff (p m : ℕ) (hm : 4 ≤ m) (i j : Fin m)
   rw [ggQ2x_sum_ggDSimple_fork p m (by omega) i hi]
   rw [ggQ2x_eval_fork p m j hj ⟨m-2, by omega⟩, ggQ2x_eval_fork p m j hj ⟨m-1, by omega⟩]
   simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
-  split_ifs <;> all_goals (first | (exfalso; omega) | norm_num)
+  split_ifs <;> first | (exfalso; omega) | norm_num
 
 private lemma ggQ2x_simple_dot (p m : ℕ) (hm : 4 ≤ m) (i j : Fin m) :
     ∑ l : Fin m, ggDSimple p m i l * ggDSimple p m j l =
@@ -467,21 +467,21 @@ private lemma ggQ2x_H_u_fix (p m : ℕ) (i : Fin m) (hi1 : 1 ≤ (i:ℕ)) (hi3 :
     ggQ2x_H p m (ggDSimple p m i) = ggDSimple p m i := by
   funext j
   simp only [ggQ2x_H_apply, ggQ2x_sgn, ggDSimple]
-  split_ifs <;> all_goals (first | (exfalso; omega) | norm_num)
+  split_ifs <;> first | (exfalso; omega) | norm_num
 
 private lemma ggQ2x_H_u_m2 (p m : ℕ) (hm : 4 ≤ m) :
     ggQ2x_H p m (ggDSimple p m ⟨m-2, by omega⟩) =
       ggDSimple p m ⟨m-1, by omega⟩ := by
   funext j
   simp only [ggQ2x_H_apply, ggQ2x_sgn, ggDSimple]
-  split_ifs <;> all_goals (first | (exfalso; omega) | norm_num)
+  split_ifs <;> first | (exfalso; omega) | norm_num
 
 private lemma ggQ2x_H_u_m1 (p m : ℕ) (hm : 4 ≤ m) :
     ggQ2x_H p m (ggDSimple p m ⟨m-1, by omega⟩) =
       ggDSimple p m ⟨m-2, by omega⟩ := by
   funext j
   simp only [ggQ2x_H_apply, ggQ2x_sgn, ggDSimple]
-  split_ifs <;> all_goals (first | (exfalso; omega) | norm_num)
+  split_ifs <;> first | (exfalso; omega) | norm_num
 
 private noncomputable def ggQ2x_Q (p m : ℕ) :
     Equiv.Perm (Fin m) →* ((Fin m → ZMod p) ≃ₗ[ZMod p] (Fin m → ZMod p)) where
@@ -611,7 +611,7 @@ private lemma ggQ2x_conj_reflection (p m : ℕ)
     P * ggQ2x_s p m c hc * P.symm = ggQ2x_s p m (P c) (by rw [hP c c, hc]) := by
   apply LinearEquiv.ext
   intro v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ggQ2x_s_apply, ggQ2x_s_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ggQ2x_s_apply, ggQ2x_s_apply,
     map_sub, map_smul, LinearEquiv.apply_symm_apply]
   rw [← hP c (P.symm v), LinearEquiv.apply_symm_apply]
 
@@ -666,7 +666,7 @@ private lemma ggQ2x_H_eq_reflections (p m : ℕ) (hm : 5 ≤ m) :
   have hne : (⟨0, by omega⟩ : Fin m) ≠ ⟨m-1, by omega⟩ := by
     intro h; have := congrArg Fin.val h; simp at this; omega
   ext v j
-  rw [ggQ2x_H_apply, LinearEquiv.mul_apply, ggQ2x_s_apply, ggQ2x_s_apply,
+  rw [ggQ2x_H_apply, mul_apply_eq_comp, ggQ2x_s_apply, ggQ2x_s_apply,
     ggQ2x_dotLin_fvec_add]
   have hd : ggQ2x_dotLin p m
       (ggQ2x_fvec p m ⟨0, by omega⟩ - ggQ2x_fvec p m ⟨m-1, by omega⟩)
@@ -800,7 +800,7 @@ private noncomputable def ggQ2x_conj {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p) {m
   invFun k := τ.trans (k.trans τ.symm)
   left_inv g := by ext x; simp [LinearEquiv.trans_apply]
   right_inv k := by ext y; simp [LinearEquiv.trans_apply]
-  map_mul' g h := by ext y; simp [LinearEquiv.mul_apply, LinearEquiv.trans_apply]
+  map_mul' g h := by ext y; simp [LinearEquiv.trans_apply]
 
 private lemma ggQ2x_conj_simpleRefl {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p) {m : ℕ}
     (hm : 4 ≤ m) (e : Fin m ≃ D.ι) (τ : D.V ≃ₗ[ZMod p] (Fin m → ZMod p))

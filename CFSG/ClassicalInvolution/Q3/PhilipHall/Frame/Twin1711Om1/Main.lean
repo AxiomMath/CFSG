@@ -126,7 +126,7 @@ theorem conj_eq_of_comm {x u : WP} (hx : x ∈ Subgroup.centralizer ({u} : Set W
 
 theorem centralizer_tb : Subgroup.centralizer ({tb} : Set WP) = Subgroup.centralizer {ta} := by
   ext x
-  simp only [Subgroup.mem_centralizer_singleton_iff, tb_eq]
+  simp only [Subgroup.mem_centralizer_singleton_iff, tb_eq, Commute, SemiconjBy]
   constructor
   · intro h
     have h2 : zW * (x * ta) = zW * (ta * x) := by

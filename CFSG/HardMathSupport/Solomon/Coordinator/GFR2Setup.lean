@@ -119,8 +119,7 @@ theorem gfr2_data (h183 : Lemma512Ns.Input18_3) [IsSimpleGroup G]
     constructor
     · rintro ⟨y, hy, rfl⟩
       refine ⟨hΦmem y, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-      have := Subgroup.mem_centralizer_singleton_iff.1 hy
-      rw [← hΦyb, ← map_mul, ← map_mul, this]
+      exact (Subgroup.mem_centralizer_singleton_iff.1 hy).map Φ
     · rintro ⟨hzK, hzc⟩
       obtain ⟨y, rfl⟩ := hΦsurj z hzK
       refine ⟨y, Subgroup.mem_centralizer_singleton_iff.2 (hΦinj ?_), rfl⟩

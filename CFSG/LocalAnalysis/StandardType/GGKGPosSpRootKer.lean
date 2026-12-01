@@ -98,7 +98,7 @@ private theorem mem_R18 (hA : TauCeti.IsFiniteType (Symplectic.cartanC 3)) {β :
   · exact absurd hi (Set.notMem_empty i)
   induction w using (coxeterMatrix hA).toCoxeterSystem.simple_induction_left with
   | one =>
-    rw [map_one, Module.End.one_apply]
+    rw [map_one, one_apply_eq_self]
     fin_cases i
     · exact ⟨(1, 0, 0), by decide, by funext j; fin_cases j <;> rfl⟩
     · exact ⟨(0, 1, 0), by decide, by funext j; fin_cases j <;> rfl⟩
@@ -202,7 +202,7 @@ private theorem Qf_weylAction (hA : TauCeti.IsFiniteType (Symplectic.cartanC 3))
     (w : (coxeterMatrix hA).Group) (u v : Fin 3 → ℤ) :
     Qf (weylAction hA w u) (weylAction hA w v) = Qf u v := by
   induction w using (coxeterMatrix hA).toCoxeterSystem.simple_induction_left with
-  | one => rw [map_one, Module.End.one_apply, Module.End.one_apply]
+  | one => rw [map_one, one_apply_eq_self, one_apply_eq_self]
   | mul_simple_left w k ih =>
     rw [weylAction_mul_apply, weylAction_mul_apply, weylAction_simple, Qf_reflection, ih]
 
@@ -261,7 +261,7 @@ private theorem eq_one_or_conj (hA : TauCeti.IsFiniteType (Symplectic.cartanC 3)
     smul_right_injective _ hc hab
   have hγ : γ ∈ roots hA ∅ := Or.inl ⟨u, i, rfl⟩
   have hsingle : ∀ j : Fin 3, (Pi.single j 1 : Fin 3 → ℤ) ∈ roots hA ∅ := fun j =>
-    Or.inl ⟨1, j, by rw [map_one, Module.End.one_apply]⟩
+    Or.inl ⟨1, j, by rw [map_one, one_apply_eq_self]⟩
   have hext : ∀ w' : (coxeterMatrix hA).Group,
       (∀ j, weylAction hA w (Pi.single j 1) = weylAction hA w' (Pi.single j 1)) → w = w' :=
     fun w' hw => weylAction_injective hA ((Pi.basisFun ℤ (Fin 3)).ext fun j => by
@@ -273,7 +273,7 @@ private theorem eq_one_or_conj (hA : TauCeti.IsFiniteType (Symplectic.cartanC 3)
   rcases h γ hγ with hv | hv
   · left
     refine hext 1 fun j => ?_
-    rw [map_one, Module.End.one_apply]
+    rw [map_one, one_apply_eq_self]
     rcases h _ (hsingle j) with h1 | h1
     · exact h1
     · have hQ : Qf (weylAction hA w (Pi.single j 1)) γ = Qf (Pi.single j 1) γ :=

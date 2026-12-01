@@ -122,7 +122,7 @@ theorem odd_orderOf_of_commute_a6c012 {g : alternatingGroup (Fin 6)}
   set C := centralizer ({(a6c012 : Perm (Fin 6))} : Set (Perm (Fin 6))) with hCdef
   set f : C →* ℤˣ := Perm.sign.comp C.subtype with hf
   have hs : swap (3 : Fin 6) 4 ∈ C := by
-    rw [hCdef, mem_centralizer_singleton_iff]
+    rw [hCdef, mem_centralizer_singleton_iff, commute_iff_eq]
     decide
   have hsurj : Function.Surjective f := by
     intro u

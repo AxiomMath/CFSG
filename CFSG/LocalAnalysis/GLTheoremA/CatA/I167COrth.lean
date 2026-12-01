@@ -146,7 +146,8 @@ theorem i167COrth_fix_map {S T : Type} [Group S] [Group T] (e : S ≃* T) (a₀ 
     rw [mem_fixSubgroup, MulAut.conj_apply]
     have h1 : e.symm y * a₀ = a₀ * e.symm y := by
       apply e.injective
-      simpa using h
+      simp only [map_mul, MulEquiv.apply_symm_apply]
+      simpa using h.eq
     calc a₀ * e.symm y * a₀⁻¹ = (e.symm y * a₀) * a₀⁻¹ := by rw [h1]
       _ = e.symm y := by group
 

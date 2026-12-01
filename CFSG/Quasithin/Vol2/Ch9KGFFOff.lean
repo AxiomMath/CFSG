@@ -470,7 +470,7 @@ theorem ffJ_dichotomy (hV : ∀ v : V, v ^ 2 = 1) {X K R : Subgroup (MulAut V)}
       have e : k = (n : MulAut V) * ((n : MulAut V)⁻¹ * k) := by group
       rw [e]
       exact Subgroup.mul_mem_sup (hNJ hn) h2
-    have hKJ := le_of_le_sup_of_perfect hperf hJR IsNilpotent.to_isSolvable hKJR
+    have hKJ := le_of_le_sup_of_perfect hperf hJR Group.IsNilpotent.to_isSolvable hKJR
     exact ⟨hKJ, fun r hr k hk => (hJR k (hKJ hk) r hr).symm⟩
   ·
     left

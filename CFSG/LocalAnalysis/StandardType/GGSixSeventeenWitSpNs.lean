@@ -190,7 +190,7 @@ theorem witness_psp_nonsplit {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : S
       Subgroup.mem_centralizer_singleton_iff]
     constructor
     · rintro ⟨y, hy, rfl⟩
-      exact ⟨⟨y, rfl⟩, by rw [← map_mul, ← map_mul, hy]⟩
+      exact ⟨⟨y, rfl⟩, hy.map ψ⟩
     · rintro ⟨⟨y, rfl⟩, hy⟩
       exact ⟨y, hψ (by rw [map_mul, map_mul]; exact hy), rfl⟩
   rw [← hmapC] at hL₁

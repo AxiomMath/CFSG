@@ -55,7 +55,7 @@ theorem exists_plane_of_quaternion (ρ : Representation K G M) [Nontrivial M] (h
     | zero => intro x hx; simpa using hx
     | succ k ih =>
       intro x hx
-      rw [pow_succ, map_mul, Module.End.mul_apply]
+      rw [pow_succ, map_mul, mul_apply_eq_comp]
       exact ih _ (hWc x hx)
   refine ⟨W, hW, ?_, ?_⟩
   · intro g x hx
@@ -64,7 +64,7 @@ theorem exists_plane_of_quaternion (ρ : Representation K G M) [Nontrivial M] (h
       rw [quaternion_a_eq_pow i, map_pow]
       exact hpow _ x hx
     | xa i =>
-      rw [quaternion_xa_eq_pow_mul i, map_mul, map_pow, map_mul, Module.End.mul_apply]
+      rw [quaternion_xa_eq_pow_mul i, map_mul, map_pow, map_mul, mul_apply_eq_comp]
       exact hpow _ _ (hWy x hx)
   · intro g hg
     cases g with

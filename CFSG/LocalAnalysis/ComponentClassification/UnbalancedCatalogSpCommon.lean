@@ -146,13 +146,11 @@ theorem map_centralizer_of_injective {X : Type*} [Group X] {ρ : X →* M}
   · rintro ⟨x, hx, rfl⟩
     have hx' := Subgroup.mem_centralizer_singleton_iff.mp hx
     refine Subgroup.mem_inf.mpr ⟨⟨x, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [← map_mul, ← map_mul, hx']
+    exact hx'.map ρ
   · intro hy
     obtain ⟨⟨x, rfl⟩, hc⟩ := Subgroup.mem_inf.mp hy
     have hc' := Subgroup.mem_centralizer_singleton_iff.mp hc
-    refine ⟨x, Subgroup.mem_centralizer_singleton_iff.mpr ?_, rfl⟩
-    apply hρ
-    rw [map_mul, map_mul, hc']
+    exact ⟨x, Subgroup.mem_centralizer_singleton_iff.mpr (hc'.of_map hρ), rfl⟩
 
 @[expose] def centralizerEquivOfInjective {X : Type*} [Group X] {ρ : X →* M}
     (hρ : Function.Injective ρ) (z : X) :

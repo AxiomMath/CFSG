@@ -31,7 +31,7 @@ private theorem gkm5g_S_le :
     Subgroup.closure (Set.range fiveGenG) ≤ Subgroup.closure (Set.range fiveGenG ∪ {m5tB}) :=
   Subgroup.closure_mono Set.subset_union_left
 
-private theorem gkm5g_le_normalizer [Finite Gmat]
+private theorem gkm5g_le_normalizer
     (hS : Subgroup.closure (Set.range fiveGenG) ≤
       Subgroup.normalizer (Subgroup.closure (Set.range qFiveB) : Set Gmat))
     (hb : ∀ g ∈ Subgroup.closure (Set.range qFiveB),
@@ -96,7 +96,7 @@ private theorem gkm5g_actMat_pow (hD : CommData 5 qFiveB xFiveB mFiveB)
         (Subgroup.subset_closure ⟨i, rfl⟩)
     rw [pow_succ, hD.actMat_mul hb' hb, ih, hR, pow_succ]
 
-private theorem gkm5g_dich [Finite Gmat] (hD : CommData 5 qFiveB xFiveB mFiveB)
+private theorem gkm5g_dich (hD : CommData 5 qFiveB xFiveB mFiveB)
     (hz : bcomm (qFiveB 2) (qFiveB 1) = xFiveB)
     (hb : ∀ i : Fin 6, m5tB⁻¹ * qFiveB i * m5tB ∈ Subgroup.closure (Set.range qFiveB))
     (hR : CommData.actMat 5 qFiveB xFiveB mFiveB m5tB = m5tMat)

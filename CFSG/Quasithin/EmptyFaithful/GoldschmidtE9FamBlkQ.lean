@@ -201,7 +201,7 @@ theorem commutator_mem_pCoreOf_of_rigid [Finite G] {L : Subgroup G} {Λ : Type} 
   have hq : (⟨l, hl⟩ : ↥L)⁻¹ * σ ⟨l, hl⟩ ∈ CFSG.pCore 2 ↥L := hker ▸ hl'
   have hmem : (⟨l, hl⟩ : ↥L) * ((⟨l, hl⟩ : ↥L)⁻¹ * σ ⟨l, hl⟩)⁻¹ * (⟨l, hl⟩ : ↥L)⁻¹ ∈
       CFSG.pCore 2 ↥L :=
-    Subgroup.Normal.conj_mem inferInstance _ (Subgroup.inv_mem _ hq) _
+    Subgroup.Normal.conj_mem _ (Subgroup.inv_mem _ hq) _
   have heq : ⁅l, v⁆ = (((⟨l, hl⟩ : ↥L) * ((⟨l, hl⟩ : ↥L)⁻¹ * σ ⟨l, hl⟩)⁻¹ *
       (⟨l, hl⟩ : ↥L)⁻¹ : ↥L) : G) := by
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, hσ, commutatorElement_def]

@@ -212,8 +212,9 @@ theorem actual_field_factor_one_nontrivial_fixed_core_is_regular_and_has_no_inve
   have hSn : Nat.card (S : Subgroup G) = 2 ^ n := by
     rw [← Nat.card_congr fS.toEquiv, CFSG.Semidihedral.card n (by omega)]
   have h2n : 2 ^ n ∣ Nat.card (cT t) := hcTC ▸ hSn ▸ Subgroup.card_dvd_of_le hSC
-  have hv2 : n ≤ padicValNat 2 (Nat.card (cT t)) :=
-    (padicValNat_dvd_iff_le Nat.card_pos.ne').mp h2n
+  have hv2 : n ≤ padicValNat 2 (Nat.card (cT t)) := by
+    rw [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le Nat.card_pos.ne').mp h2n
   have hcardV : Nat.card (V.subgroupOf (cT t)) = 2 ^ 2 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_cT hVK htV)).toEquiv, hVK.card_four]
     rfl

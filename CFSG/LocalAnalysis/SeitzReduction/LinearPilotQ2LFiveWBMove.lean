@@ -31,9 +31,9 @@ theorem modelToG_centralizer_eq (a : L') :
     exact congrArg Subtype.val h2
   · rintro ⟨hgL, hga⟩
     refine ⟨e' ⟨g, hgL⟩, mem_centralizer_singleton_iff.2 ?_, by simp⟩
-    rw [← map_mul, ← map_mul]
+    rw [commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (mem_centralizer_singleton_iff.1 hga)
+    exact Subtype.ext (mem_centralizer_singleton_iff.1 hga).eq
 
 theorem mem_map_subgroupOf_iff (A : Subgroup G) {x : LinearFlag.projectiveSL n K} :
     x ∈ (A.subgroupOf L').map e'.toMonoidHom ↔ ((e'.symm x : L') : G) ∈ A := by

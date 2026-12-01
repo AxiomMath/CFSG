@@ -15,7 +15,8 @@ variable {V : Type*} [CommGroup V] [Finite V]
 
 theorem mRel_add_rk (H K : Subgroup V) : mRel H K + rk ↥(H ⊓ K) = rk K := by
   unfold mRel rk
-  rw [← padicValNat.mul (relIndex_ne_zero_of_finite H K) Nat.card_pos.ne',
+  simp only [Nat.padicValNat_def]
+  rw [← Nat.multiplicity_mul (relIndex_ne_zero_of_finite H K) Nat.card_pos.ne',
     Subgroup.relIndex_mul_card]
 
 omit [Finite V] in
@@ -429,7 +430,9 @@ theorem two_mul_rk_le_rkIdx_of_isSolvable (hV : ∀ v : V, v ^ 2 = 1) {H : Subgr
       rfl
     have hrkA : rk A = rk B + 1 := by
       unfold rk
-      rw [hcardB, padicValNat.mul (by norm_num) Nat.card_pos.ne', padicValNat_self]
+      simp only [Nat.padicValNat_def]
+      rw [hcardB, Nat.multiplicity_mul (by norm_num) Nat.card_pos.ne',
+        Nat.Prime.multiplicity_self]
       ring
     omega
   ·

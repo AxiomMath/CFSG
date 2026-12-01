@@ -215,9 +215,12 @@ private lemma hdRo7A9E8Aux_L_range (φ : Module.Dual (ZMod 3) V)
       ((CartanMatrix.E 8 i j : ℤ) : ZMod 3)) :
     (hdRo7A9E8Aux_L φ ψ hα hP).range =
       Subgroup.closure (Set.range fun i => Module.reflection (hα i)) := by
-  rw [MonoidHom.range_eq_map, ← CoxeterMatrix.E₈.toCoxeterSystem.subgroup_closure_range_simple,
-    MonoidHom.map_closure, ← Set.range_comp]
-  congr 1
+  have h : (hdRo7A9E8Aux_L φ ψ hα hP) ∘ CoxeterMatrix.E₈.toCoxeterSystem.simple =
+      fun i => Module.reflection (hα i) := by
+    funext i
+    exact hdRo7A9E8Aux_L_simple φ ψ hα hP i
+  rw [MonoidHom.range_eq_map, ← CoxeterMatrix.E₈.toCoxeterSystem.subgroupClosure_range_simple,
+    MonoidHom.map_closure, ← Set.range_comp, h]
 
 private lemma hdRo7A9E8Aux_L_inj (φ : Module.Dual (ZMod 3) V)
     (ψ : Fin 8 → Module.Dual (ZMod 3) V)

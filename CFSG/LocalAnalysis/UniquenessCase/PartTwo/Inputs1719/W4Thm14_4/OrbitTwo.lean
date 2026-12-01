@@ -85,7 +85,7 @@ theorem not_orbit_two_of_mem_aSet_two {W : Type} [CommGroup W] [Finite W]
         _ = w := one_smul (MulAut W) w
   have hm : E3.mQuot A B < 2 := by
     show padicValNat 2 (B.relIndex A) < 2
-    rw [hrel, padicValNat_base (by norm_num : 1 < 2)]
+    rw [hrel, Nat.padicValNat_def, Nat.multiplicity_self (by norm_num : 1 < 2)]
     norm_num
   have hfix : fixV B = fixV A := hA'.2.2.2 B hBA hm
   have hwB : w ∈ fixV B := mem_fixV.mpr fun b hb => by

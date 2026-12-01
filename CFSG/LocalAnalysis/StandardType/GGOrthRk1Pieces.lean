@@ -136,7 +136,7 @@ private theorem tbjOmPieces_mapsTo_of_sub (Δ : TBJOmData Q p A r)
   obtain ⟨u', hu'⟩ := hsurj u hu
   have hgy : g (Δ.τ f u') = Δ.τ f (g u') := by
     have h := congrArg (fun e : V ≃ₗ[K] V => e u') hcomm
-    simpa [LinearEquiv.mul_apply] using h.symm
+    simpa [mul_apply_eq_comp] using h.symm
   rw [← hu', map_sub, hgy]
   exact hsub (g u')
 
@@ -256,7 +256,7 @@ theorem TBJOmData.centralizer_two_fix [Fact p.Prime] (hp2 : p ≠ 2) (Δ : TBJOm
       _ = g (Δ.τ f (Δ.θ k d)) := by rw [← hyθ d]
       _ = Δ.τ f (g (Δ.θ k d)) := by
             have h := congrArg (fun e : V ≃ₗ[K] V => e (Δ.θ k d)) hcomm
-            simpa [LinearEquiv.mul_apply] using h.symm
+            simpa [mul_apply_eq_comp] using h.symm
       _ = Δ.τ f (Δ.θ k (g' d)) := by rw [← hg' d]
       _ = Δ.θ k (Δ.c (g' d)) := hyθ (g' d)
       _ = Δ.θ k (((Δ.c : Δ.D →ₗ[K] Δ.D) ∘ₗ g') d) := rfl
@@ -266,7 +266,7 @@ theorem TBJOmData.centralizer_two_fix [Fact p.Prime] (hp2 : p ≠ 2) (Δ : TBJOm
     | zero => intro d; simp
     | succ n ih =>
       intro d
-      rw [pow_succ, Module.End.mul_apply, ih (g' d), hg' d, ← LinearEquiv.mul_apply, ← pow_succ]
+      rw [pow_succ, mul_apply_eq_comp, ih (g' d), hg' d, ← mul_apply_eq_comp, ← pow_succ]
   have hg'pow : g' ^ (2 ^ m) = 1 := by
     ext d
     apply Δ.θ_inj k

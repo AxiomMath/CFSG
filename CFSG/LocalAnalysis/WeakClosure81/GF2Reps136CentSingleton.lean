@@ -222,7 +222,7 @@ theorem w1369_cent_dichotomy_aux :
           (∀ i, Nat.card (I i) ^ 3 = Nat.card Q)) := by
   intro k
   induction k using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro Q instCG instFin hQ Λ I hstab hsimple hspan hind hend hk X hXc hXp
     cases n with
     | zero =>

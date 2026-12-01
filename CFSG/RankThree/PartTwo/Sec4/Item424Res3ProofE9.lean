@@ -70,7 +70,7 @@ theorem det_mThree : (mThree F).det = 1 := by
 theorem mThree_pow_three : mThree F ^ 3 = 1 := by
   rw [pow_three]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mThree, mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> simp [mThree]
 
 variable (F) in
 @[expose] def blkThree (n a : ℕ) (h : a + 2 ≤ n) : Matrix.SpecialLinearGroup (Fin n) F :=
@@ -138,26 +138,26 @@ theorem tvA_pow_three (h3 : (3 : F) = 0) : tvA F ^ 3 = 1 := by
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_pow, Matrix.SpecialLinearGroup.coe_one, pow_three]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [tvA, mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp [tvA]
   linear_combination h3
 
 theorem tvB_pow_three (h3 : (3 : F) = 0) : tvB F ^ 3 = 1 := by
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_pow, Matrix.SpecialLinearGroup.coe_one, pow_three]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [tvB, mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp [tvB]
   linear_combination h3
 
 theorem tvA_comm_tvB : tvA F * tvB F = tvB F * tvA F := by
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [tvA, tvB, mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp [tvA, tvB]
 
 theorem tvA_pow_apply_zero_two {m : ℕ} (hm : m < 3) :
     ((tvA F ^ m : Matrix.SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) 0 2 = 0 := by
   rw [Matrix.SpecialLinearGroup.coe_pow]
-  interval_cases m <;> simp [tvA, pow_succ, mul_apply, Fin.sum_univ_three]
+  interval_cases m <;> simp [tvA, pow_succ]
 
 theorem false_of_isType424_sl_three_char_three {X : Type} [Group X] [Finite X]
     (hT : Sec11.IsType424 X) (hQ : IsQuasisimple X) (h3 : (3 : F) = 0)
@@ -206,7 +206,7 @@ theorem cyc_pow_three : cyc F ^ 3 = 1 := by
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_pow, Matrix.SpecialLinearGroup.coe_one, pow_three]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [cyc, mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp [cyc]
 
 theorem dgW_mul_cyc {ω : F} (hω : ω ^ 3 = 1) : dgW hω * cyc F = scW hω * (cyc F * dgW hω) := by
   ext i j

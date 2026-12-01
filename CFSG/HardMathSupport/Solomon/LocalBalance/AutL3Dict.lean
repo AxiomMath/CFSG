@@ -41,7 +41,8 @@ theorem eq_smul_one_of_commute_diag {M : Matrix (Fin 3) (Fin 3) K} {a b c : K}
   have e21 := e 2 1
   have c02 := cc 0 2
   have c10 := cc 1 0
-  simp [mul_apply, Fin.sum_univ_three] at e01 e02 e10 e12 e20 e21 c02 c10
+  simp only [Matrix.mul_apply, Fin.sum_univ_three] at e01 e02 e10 e12 e20 e21 c02 c10
+  simp at e01 e02 e10 e12 e20 e21 c02 c10
   have m01 : M 0 1 = 0 := aux hab e01
   have m02 : M 0 2 = 0 := aux hac e02
   have m10 : M 1 0 = 0 := aux hab.symm e10
@@ -62,11 +63,11 @@ variable {p f : ℕ}
     by
       have h : (t : K) * ((t⁻¹ : Kˣ) : K) = 1 := by simp
       have h' : ((t⁻¹ : Kˣ) : K) * (t : K) = 1 := by simp
-      ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three],
+      ext i j; fin_cases i <;> fin_cases j <;> simp,
     by
       have h : (t : K) * ((t⁻¹ : Kˣ) : K) = 1 := by simp
       have h' : ((t⁻¹ : Kˣ) : K) * (t : K) = 1 := by simp
-      ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]⟩
+      ext i j; fin_cases i <;> fin_cases j <;> simp⟩
 
 theorem coe_diagInv (t : Kˣ) :
     ((diagInv t : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
@@ -87,7 +88,7 @@ theorem diagInv_mem_unitarySU (h : UnitaryFieldData p f K) {t : Kˣ} (ht : (t : 
     have hb' : h.bar (t : K) * (t : K) = 1 := by rw [mul_comm]; exact ht
     rw [coe_diagInv]
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [mul_apply, Fin.sum_univ_three, transpose_apply, h1, hb, hb']
+      simp [Matrix.mul_apply, Fin.sum_univ_three, transpose_apply, h1, hb, hb']
 
 
 theorem exists_norm_one_sq_ne (h : UnitaryFieldData p f K) (hq : 2 < p ^ f) :

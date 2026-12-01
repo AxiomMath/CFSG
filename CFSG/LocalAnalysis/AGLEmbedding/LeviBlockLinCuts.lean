@@ -210,7 +210,7 @@ theorem commutator_range_linLeviHom_le :
   refine (Subgroup.mem_pi _).mpr fun a _ => ?_
   rw [linBlockSL, SpecialLinearGroup.range_toGL_eq_ker_det, MonoidHom.mem_ker]
   have hc : x ∈ commutator (flagStabilizer n K I) := by rwa [commutator_def]
-  exact Abelianization.commutator_subset_ker
+  exact Group.Abelianization.commutator_le_ker
     (GeneralLinearGroup.det.comp (linBlockHom K n I a)) hc
 
 end CFSG.AGLEmbedding.LeviBlock

@@ -44,10 +44,10 @@ theorem map_ggDer {G' : Type*} [Group G'] (f : G →* G') (H : Subgroup G) (k : 
   | zero => rfl
   | succ k ih => rw [ggDer_succ, Subgroup.map_commutator, ih, ggDer_succ]
 
-theorem ggDer_top (k : ℕ) : ggDer (⊤ : Subgroup G) k = derivedSeries G k := by
+theorem ggDer_top (k : ℕ) : ggDer (⊤ : Subgroup G) k = Subgroup.derivedSeries G k := by
   induction k with
-  | zero => exact (derivedSeries_zero G).symm
-  | succ k ih => rw [ggDer_succ, ih, derivedSeries_succ]
+  | zero => exact (Subgroup.derivedSeries_zero G).symm
+  | succ k ih => rw [ggDer_succ, ih, Subgroup.derivedSeries_succ]
 
 end Der
 

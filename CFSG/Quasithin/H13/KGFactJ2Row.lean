@@ -332,7 +332,7 @@ theorem factJ2Row1321_holds :
   have hdvd : (fixV E).index ∣ 2 ^ 12 := hcard ▸ Subgroup.index_dvd_card (fixV E)
   obtain ⟨m, -, hidx⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
   show 3 ≤ padicValNat 2 (fixV E).index
-  rw [hidx, padicValNat.prime_pow]
+  rw [hidx, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   by_contra hlt
   rw [not_le] at hlt
   rw [hidx] at hbound

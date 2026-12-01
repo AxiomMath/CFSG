@@ -36,7 +36,7 @@ theorem rSU_mul_sSU_pow_four : (rSU h * sSU h) ^ 4 = 1 := by
   apply mat_injective
   ext a b
   rw [show (rSU h * sSU h) ^ 4 = rSU h * sSU h * (rSU h * sSU h) * (rSU h * sSU h) *
-    (rSU h * sSU h) by simp only [pow_succ, pow_zero, one_mul], h4, mat_one, one_apply, hperm]
+    (rSU h * sSU h) by simp only [pow_succ, pow_zero, one_mul], h4, mat_one, Matrix.one_apply, hperm]
 
 end Weyl
 
@@ -399,7 +399,7 @@ theorem uWeylRep_zero_eq_rSU :
   rw [← mat, mat_rSU]
   rcases a with i | k | i <;> rcases b with j | l | j <;> (try fin_cases i) <;>
     (try fin_cases j) <;> (try fin_cases k) <;> (try fin_cases l) <;>
-    simp [Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, single_apply, one_apply,
+    simp [Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, single_apply,
       σr, Equiv.swap_apply_def, CharTwo.neg_eq, CharTwo.add_self_eq_zero]
 
 theorem uWeylRep_one_eq_sSU :
@@ -416,7 +416,7 @@ theorem uWeylRep_one_eq_sSU :
   rw [← mat, mat_sSU]
   rcases a with i | k | i <;> rcases b with j | l | j <;> (try fin_cases i) <;>
     (try fin_cases j) <;> (try fin_cases k) <;> (try fin_cases l) <;>
-    simp [Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, single_apply, one_apply,
+    simp [Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, single_apply,
       σs, Equiv.swap_apply_def, CharTwo.neg_eq, CharTwo.add_self_eq_zero]
 
 theorem eq_top_of_U_le {H : Subgroup (hypSU h 2 1)} (hU : hypUnitriangular h 2 1 ≤ H)
@@ -473,7 +473,7 @@ theorem eq_of_η_eq {x y : hypSU h 2 1} (e : d.η x = d.η y) (hx : mat x ιe₁
   have h2 : x⁻¹ * y = 1 := by
     apply mat_injective
     ext a b
-    rw [hcm, h1, mat_one, one_apply]
+    rw [hcm, h1, mat_one, Matrix.one_apply]
   rw [← mul_inv_cancel_left x y, h2, mul_one]
 
 theorem A₂_inf_conj_r :

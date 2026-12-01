@@ -98,7 +98,7 @@ theorem EGeom.EUniData.exists_ctx_with_class (d : EUniData M Q Z B M₀ ψ φ Γ
   · rintro rfl
     rw [zero_smul] at hc
     exact hp₀ (gC.map_eq_zero_iff.1 hc.symm)
-  · rw [← hc, map_smul, LinearEquiv.mul_apply, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply]
+  · rw [← hc, map_smul, mul_apply_eq_comp, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply]
 
 theorem EGeom.EUniData.pos_classes (hg : GlobalModelData M Q Z γ M₀)
     (d : EUniData M Q Z B M₀ ψ φ Γ p₀ U₀) {n : ℕ} {B' C' : Subgroup G} (hB' : Ctx M Q Z B')

@@ -87,7 +87,7 @@ theorem exists_coboundary_of_odd_index (hA : ∀ x : A, x ^ 2 = 1) (ρ : Γ →*
         simp only [ofMul_mul, ofMul_inv]
         abel }
   have hε : ∀ g, ε g = 1 := fun g =>
-    (Abelianization.commutator_subset_ker ε) (hperf ▸ Subgroup.mem_top g)
+    (Group.Abelianization.commutator_le_ker ε) (hperf ▸ Subgroup.mem_top g)
   exact ⟨m, fun g => (inv_mul_eq_one.mp (hε g)).symm⟩
 
 end Averaging

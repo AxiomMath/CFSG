@@ -51,7 +51,7 @@ theorem ct_rank_two_standard_recognition_of_children (h1 : RankTwoAlternatingSta
   have hLbot : L ≠ ⊥ := by
     rintro rfl
     have hs : IsSimpleGroup (↥(⊥ : Subgroup G) ⧸ Subgroup.center ↥(⊥ : Subgroup G)) := hL.1.2
-    exact not_nontrivial _ hs.toNontrivial
+    exact @not_nontrivial _ (Quotient.instSubsingletonQuotient _) hs.toNontrivial
   have hnn : ¬ L.Normal := fun hN => by
     have := hN
     exact (IsSimpleGroup.eq_bot_or_eq_top_of_normal L).elim hLbot hLtop

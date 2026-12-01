@@ -37,7 +37,7 @@ theorem lift_eq_of_central {E : Type*} [Group E] {ι : Type*} (f f' : ι → E)
       simp only [map_mul, Subgroup.coe_mul, ihx, ihy]
       rw [mul_assoc, ← mul_assoc (χ x : E), ← hc, mul_assoc]
       simp only [mul_assoc]
-  rw [key w, (MonoidHom.mem_ker.1 ((Abelianization.commutator_subset_ker χ) hw))]
+  rw [key w, (MonoidHom.mem_ker.1 ((Group.Abelianization.commutator_le_ker χ) hw))]
   simp
 
 theorem hom_lift {X Y : Type*} [Group X] [Group Y] {ι : Type*} (f : X →* Y) (g : ι → X)

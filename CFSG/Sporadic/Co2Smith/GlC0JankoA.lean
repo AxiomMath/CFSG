@@ -87,11 +87,13 @@ theorem card_mulAut_of_equiv {X : Type*} [Group X]
 @[expose] def centralizerEquivOfEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (j : X) :
     centralizer ({j} : Set X) ≃* centralizer ({e j} : Set Y) where
   toFun g := ⟨e (g : X), mem_centralizer_singleton_iff.2 (by
-    rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 g.2])⟩
+    rw [commute_iff_eq, ← map_mul, ← map_mul,
+      Commute.eq (mem_centralizer_singleton_iff.1 g.2)])⟩
   invFun g := ⟨e.symm (g : Y), mem_centralizer_singleton_iff.2 (by
+    rw [commute_iff_eq]
     apply e.injective
     rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact mem_centralizer_singleton_iff.1 g.2)⟩
+    exact Commute.eq (mem_centralizer_singleton_iff.1 g.2))⟩
   left_inv g := Subtype.ext (e.symm_apply_apply (g : X))
   right_inv g := Subtype.ext (e.apply_symm_apply (g : Y))
   map_mul' g h := Subtype.ext (map_mul e (g : X) (h : X))

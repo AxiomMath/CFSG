@@ -39,9 +39,9 @@ theorem two_mul_finrank_range_le {G : Type} [Group G] (ρ : Representation (ZMod
   have hsq : ∀ w, (ρ g - 1) ((ρ g - 1) w) = 0 := by
     intro w
     have h1 : ρ g (ρ g w) = w := by
-      rw [← Module.End.mul_apply, ← map_mul, hg, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, hg, map_one, one_apply_eq_self]
     have e : (ρ g - 1) ((ρ g - 1) w) = (w + w) - (ρ g w + ρ g w) := by
-      simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, h1]
+      simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, h1]
       abel
     rw [e, add_self_zmod_two, add_self_zmod_two, sub_zero]
   have hle : LinearMap.range (ρ g - 1) ≤ LinearMap.ker (ρ g - 1) := by
@@ -253,7 +253,7 @@ theorem exists_fixed_compl {c : F} (hc0 : c ≠ 0) (hc1 : c ≠ 1)
     intro k g hg v hv
     rw [hmemC] at hv
     have h1 : ρ (dk hc0 k) (ρ g v) = ρ g v := by
-      rw [← Module.End.mul_apply, ← map_mul, ← hg, map_mul, Module.End.mul_apply, hv]
+      rw [← mul_apply_eq_comp, ← map_mul, ← hg, map_mul, mul_apply_eq_comp, hv]
     have h2 : ρ (dk hc0 k) (ρ g v - v) = ρ g v - v := by rw [map_sub, h1, hv]
     exact sub_eq_zero.mp (hWC k _ (hq g v) h2)
   have hdd : ∀ k k', dk hc0 k * dk hc0 k' = dk hc0 k' * dk hc0 k := fun k k' =>
@@ -307,7 +307,7 @@ theorem exists_fixed_compl {c : F} (hc0 : c ≠ 0) (hc1 : c ≠ 1)
     rw [← hCeq k] at hv
     exact hfixC k _ (transvection_mul_dk hc0 hij hki hkj a) v hv
   · intro A B hA hB v hv
-    rw [map_mul, Module.End.mul_apply, hB v hv, hA v hv]
+    rw [map_mul, mul_apply_eq_comp, hB v hv, hA v hv]
 
 end Split
 
@@ -355,7 +355,7 @@ theorem exists_natural_proj (hF : Fintype.card F = 2 ^ f) (hf : 2 ≤ f)
   have hnt' : ∃ x, σ x ≠ 1 := by
     refine ⟨g₀, fun h1 => hv₀ ?_⟩
     have h2 := congrArg (fun T => T (Submodule.Quotient.mk (⟨v₀, hv₀U'⟩ : ↥U'))) h1
-    simp only [Module.End.one_apply] at h2
+    simp only [one_apply_eq_self] at h2
     rw [hσ, sectRep_mk, ← sub_eq_zero, ← Submodule.Quotient.mk_sub,
       Submodule.Quotient.mk_eq_zero] at h2
     exact h2
@@ -418,8 +418,8 @@ theorem exists_natural_proj (hF : Fintype.card F = 2 ^ f) (hf : 2 ≤ f)
       · exact U'.sub_mem (hinv g v hv) hv
       · have hgv : ρ g v ∉ U' := fun h => hv (by
           have := hinv g⁻¹ _ h
-          rwa [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-            Module.End.one_apply] at this)
+          rwa [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+            one_apply_eq_self] at this)
         obtain ⟨a, b, hab, hall⟩ := Nat.card_eq_two_iff.mp hqc
         have hmem : ∀ x : V ⧸ U', x = a ∨ x = b := fun x => by
           have : x ∈ ({a, b} : Set (V ⧸ U')) := by rw [hall]; trivial

@@ -30,7 +30,7 @@ private lemma map_conj_le_centralizer (hA : HypA G n b L) {g : G}
   have h := Commute.map hxcomm.symm (MulAut.conj g)
   have hc : Commute (g * (x * g⁻¹)) b := by
     simpa [MulAut.conj_apply, mul_assoc] using h
-  simpa [mul_assoc] using hc.eq
+  simpa [mul_assoc] using hc
 
 private lemma centralizer_le_normalizer_map_conj (hA : HypA G n b L) {g : G}
     (hg : g * b * g⁻¹ ∈ Subgroup.zpowers b) :

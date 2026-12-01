@@ -66,4 +66,4 @@ elab "#text_lines " pre:ident sId:ident path:str size:num hash:num : command => 
     let tyEq := mkApp3 (mkConst ``Eq [1]) strE (mkConst sN) rhs
     let pfEq := mkApp2 (mkConst ``Eq.refl [1]) strE (mkConst sN)
     withOptions (maxRecDepth.set · 400000) do
-      CFSG.KC.addThmDecl <| (mkTheoremValEx (P ++ `eq) [] tyEq pfEq [])
+      CFSG.KC.addThmDecl <| ({ name := P ++ `eq, levelParams := [], type := tyEq, value := pfEq, all := [] } : TheoremVal)

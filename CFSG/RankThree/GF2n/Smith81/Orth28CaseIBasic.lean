@@ -271,14 +271,14 @@ theorem mem_Rsp_iff (C : OrthCtx M Q Z B) (g : Matrix (Fin 2) (Fin 2) C.K)
   constructor
   · rintro ⟨p, rfl⟩
     refine ⟨-p, ?_⟩
-    simp only [LinearMap.sub_apply, Module.End.one_apply]
+    simp only [LinearMap.sub_apply, one_apply_eq_self]
     have : orthTensor g (⇑o) (-p) = -(orthTensorLin g (o : (C.ι → C.K) →ₗ[C.K] (C.ι → C.K)) p) :=
       map_neg (orthTensorLin g (o : (C.ι → C.K) →ₗ[C.K] (C.ι → C.K))) p
     rw [this]
     abel
   · rintro ⟨p', rfl⟩
     refine ⟨-p', ?_⟩
-    simp only [LinearMap.sub_apply, Module.End.one_apply]
+    simp only [LinearMap.sub_apply, one_apply_eq_self]
     have : orthTensor g (⇑o) p' =
         orthTensorLin g (o : (C.ι → C.K) →ₗ[C.K] (C.ι → C.K)) p' := rfl
     rw [map_neg, ← this]

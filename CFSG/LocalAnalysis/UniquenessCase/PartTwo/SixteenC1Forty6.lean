@@ -36,8 +36,8 @@ theorem s16c1_starImg_sup_pCoreOf {L Y : Subgroup G} (hYL : Y ≤ L) :
 private lemma s16c1_factorization_two_pow_mul {k m : ℕ} (hm : ¬ 2 ∣ m) (hm0 : m ≠ 0) :
     Nat.factorization (2 ^ k * m) 2 = k := by
   rw [Nat.factorization_def _ Nat.prime_two]
-  rw [padicValNat_base_pow_mul (p := 2) (n := m) (by norm_num) hm0]
-  rw [padicValNat.eq_zero_of_not_dvd (p := 2) (n := m) hm]
+  rw [multiplicity_base_pow_mul (p := 2) (n := m) (by norm_num) hm0]
+  rw [multiplicity_eq_zero_of_not_dvd (a := 2) (b := m) hm]
   exact zero_add k
 
 theorem s16c1_isParabolic2In {L Y : Subgroup G} (hYL : Y ≤ L) (hL : Nat.card (Bar2 L) = 25920)

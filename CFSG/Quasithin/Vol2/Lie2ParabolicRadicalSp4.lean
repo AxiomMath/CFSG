@@ -83,7 +83,7 @@ theorem spMat_prod_apply (x c₀ c₁ c₂ : K) :
       spMat (xA x * xC c₀ * xAB c₁ * xB c₂) (Sum.inl 1) (Sum.inr 1) = c₂ := by
   simp only [spMat_mul, spMat_xA, spMat_xC, spMat_xAB, spMat_xB]
   constructor <;>
-    simp [Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, single_apply, one_apply]
+    simp [Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, single_apply]
 
 theorem mem_pCoreOf_perfectCore_Q2 {f : ℕ} (hf : 2 ≤ f) (hK : Nat.card K = 2 ^ f) (j : Fin 2)
     {g : CFSG.Assembly.LowTwoRank.StatedSp 2 K} (hg : g ∈ perfectCore (Q2 K j)) :

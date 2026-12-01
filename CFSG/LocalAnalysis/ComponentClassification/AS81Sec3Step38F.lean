@@ -50,7 +50,7 @@ theorem ρF_mem_omega (f : ↥(sec3F (Q₀ ⊔ Q))) :
     (dicksonHom H.xsub.q H.xsub.q_nondegenerate).comp
       (H.xsub.ρ.comp (Subgroup.inclusion H.F_le_N))
   have hk : f ∈ φ.ker := by
-    have h1 := Abelianization.commutator_subset_ker φ
+    have h1 := Group.Abelianization.commutator_le_ker φ
     rw [commutator_F] at h1
     exact h1 (mem_top f)
   have hk' : H.xsub.ρ (Subgroup.inclusion H.F_le_N f) ∈
@@ -267,7 +267,7 @@ theorem step38_concl :
           centralizer ((Q₀ ⊔ Q : Subgroup G) : Set G))).subgroupOf (sec3F (Q₀ ⊔ Q))) ∧
       ∀ B : Subgroup G, zpowers z ≤ B → B < Q₀ ⊔ Q →
         sec3F (Q₀ ⊔ Q) ≤ normalizer (B : Set G) → ∀ n : ℕ,
-          ∃ k ∈ (derivedSeries ↥(sec3F (Q₀ ⊔ Q)) n).map (sec3F (Q₀ ⊔ Q)).subtype,
+          ∃ k ∈ (Subgroup.derivedSeries ↥(sec3F (Q₀ ⊔ Q)) n).map (sec3F (Q₀ ⊔ Q)).subtype,
             ∃ w ∈ Q₀ ⊔ Q, k⁻¹ * w * k * w⁻¹ ∉ B := by
   have hQF := H.Q₁_le_F hΩ htrans
   refine ⟨hQF, ?_, ?_⟩
@@ -285,10 +285,10 @@ theorem step38_concl :
         MulEquiv.map_eq_one_iff, ← H.ker_ρF hQF, MonoidHom.mem_ker]
       exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
   · intro B hzB hBlt hFB n
-    have hder : derivedSeries ↥(sec3F (Q₀ ⊔ Q)) n = ⊤ := by
+    have hder : Subgroup.derivedSeries ↥(sec3F (Q₀ ⊔ Q)) n = ⊤ := by
       induction n with
-      | zero => exact derivedSeries_zero _
-      | succ n ih => rw [derivedSeries_succ, ih, ← _root_.commutator_def, commutator_F]
+      | zero => exact Subgroup.derivedSeries_zero _
+      | succ n ih => rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def, commutator_F]
     by_contra hcon
     push Not at hcon
     rw [hder, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at hcon

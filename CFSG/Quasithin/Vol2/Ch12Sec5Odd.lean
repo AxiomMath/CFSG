@@ -97,15 +97,15 @@ theorem nFix_eq (x : SL5) : nFix x = (Finset.univ.filter fun v : Fin 10 → ZMod
 
 theorem wedgeRep_mul_apply (a b : SL5) (v : Fin 10 → ZMod 2) :
     JonesParshall.wedgeRep (a * b) v = JonesParshall.wedgeRep a (JonesParshall.wedgeRep b v) := by
-  rw [map_mul, Module.End.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
 
 theorem wedgeRep_inv_apply (a : SL5) (v : Fin 10 → ZMod 2) :
     JonesParshall.wedgeRep a⁻¹ (JonesParshall.wedgeRep a v) = v := by
-  rw [← wedgeRep_mul_apply, inv_mul_cancel, map_one, Module.End.one_apply]
+  rw [← wedgeRep_mul_apply, inv_mul_cancel, map_one, one_apply_eq_self]
 
 theorem wedgeRep_apply_inv (a : SL5) (v : Fin 10 → ZMod 2) :
     JonesParshall.wedgeRep a (JonesParshall.wedgeRep a⁻¹ v) = v := by
-  rw [← wedgeRep_mul_apply, mul_inv_cancel, map_one, Module.End.one_apply]
+  rw [← wedgeRep_mul_apply, mul_inv_cancel, map_one, one_apply_eq_self]
 
 theorem nFix_conj (g x : SL5) : nFix (g⁻¹ * x * g) = nFix x := by
   unfold nFix
@@ -122,7 +122,7 @@ theorem nFix_conj (g x : SL5) : nFix (g⁻¹ * x * g) = nFix x := by
   carrier := {g | JonesParshall.wedgeRep g v = v}
   one_mem' := by
     change JonesParshall.wedgeRep 1 v = v
-    rw [map_one, Module.End.one_apply]
+    rw [map_one, one_apply_eq_self]
   mul_mem' := fun {a b} ha hb => by
     change JonesParshall.wedgeRep (a * b) v = v
     rw [wedgeRep_mul_apply, show JonesParshall.wedgeRep b v = v from hb]

@@ -116,7 +116,7 @@ private theorem exists_elemAbelian_of_ne_top {Y : Type} [Group Y] [Finite Y] (K 
     CFSG.HardMathSupport.Malle.LocalAction.exists_sigma_of_outer K eK hC hK hOut τ hτ hni
   have hcentK : ∀ k : K, τ (eK k) = eK k → (k : Y) * σ = σ * (k : Y) := by
     intro k hk
-    have hk' : σ * k * σ⁻¹ ∈ K := Subgroup.Normal.conj_mem inferInstance (k : Y) k.2 σ
+    have hk' : σ * k * σ⁻¹ ∈ K := (inferInstance : K.Normal).conj_mem (k : Y) k.2 σ
     have h2 := hact k k.2 hk'
     rw [hk] at h2
     have h3 : σ * k * σ⁻¹ = k := congrArg Subtype.val (eK.injective h2)

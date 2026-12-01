@@ -35,11 +35,11 @@ variable (K) in
 
 theorem swapC_mul_apply (M : Matrix (Fin 4) (Fin 4) K) (i j : Fin 4) :
     (swapC K * M) i j = M (Equiv.swap 2 3 i) j := by
-  simp [mul_apply, swapC]
+  simp [Matrix.mul_apply, swapC]
 
 theorem mul_swapC_apply (M : Matrix (Fin 4) (Fin 4) K) (i j : Fin 4) :
     (M * swapC K) i j = M i (Equiv.swap 2 3 j) := by
-  simp only [mul_apply, swapC, of_apply, mul_ite, mul_one, mul_zero]
+  simp only [Matrix.mul_apply, swapC, Matrix.of_apply, mul_ite, mul_one, mul_zero]
   rw [Finset.sum_eq_single (Equiv.swap 2 3 j)]
   · simp
   · intro b _ hb
@@ -50,7 +50,7 @@ theorem mul_swapC_apply (M : Matrix (Fin 4) (Fin 4) K) (i j : Fin 4) :
 theorem swapC_mul_swapC : swapC K * swapC K = 1 := by
   ext i j
   rw [swapC_mul_apply]
-  simp only [swapC, of_apply, Equiv.swap_apply_self, one_apply]
+  simp only [swapC, Matrix.of_apply, Equiv.swap_apply_self, Matrix.one_apply]
 
 theorem swapC_inv : (swapC K)⁻¹ = swapC K :=
   Matrix.inv_eq_left_inv swapC_mul_swapC

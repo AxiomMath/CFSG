@@ -155,7 +155,7 @@ theorem ncard_localClass_le_three_of_pairwise {d : X} (hd : d ∈ E)
       · exact ⟨1, one_mem _, by rw [hgf]; group⟩
       have hfg : f * g ∈ core E d := (hfib' ▸ hgd : g ∈ fib E d f).2
       have hfgc : f * g ∈ Subgroup.centralizer ({c} : Set X) := by
-        rw [Subgroup.mem_centralizer_singleton_iff]
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
         rw [mul_assoc, hgc.2.2, ← mul_assoc, hf.2.2.2, mul_assoc]
       have hnc : g * f ≠ f * g := fun h => hpw f hfD g hgd (Ne.symm hgf) h.symm
       exact ⟨f * g, ⟨hfg, hfgc⟩, Pair.mul_conj_eq hP hfD.1 hgd.1 hnc⟩

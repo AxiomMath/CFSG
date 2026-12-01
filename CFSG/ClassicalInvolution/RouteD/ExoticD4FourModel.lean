@@ -132,7 +132,7 @@ theorem La_neg_one_mul_of_orth (h2 : (2 : K) ≠ 0) (hdim : Module.finrank K V =
   have i1b : F₁.La (-1) b = b := (Frame.mem_perp_iff_fix F₁ h2).mp hb
   have i2a : F₂.La (-1) a = a := (Frame.mem_perp_iff_fix F₂ h2).mp (e₂ ▸ ha)
   have i2b : F₂.La (-1) b = -b := (Frame.mem_span_iff_inv F₂ h2).mp (e₁ ▸ hb)
-  simp [LinearEquiv.mul_apply, map_add, i2a, i2b, i1a, i1b]
+  simp [map_add, i2a, i2b, i1a, i1b]
 
 end Frames
 

@@ -101,6 +101,10 @@ private noncomputable def psuEquivPSUgZero {K : Type} [Field K] {f : ℕ} (h : U
     ⟨fun a b => Subtype.ext (Units.ext (Matrix.ext fun i _ => Fin.elim0 i))⟩
   haveI : Subsingleton ↥(LargeEvenSUGroup (Fin 0) K (2 ^ f)) :=
     ⟨fun a b => Subtype.ext (Units.ext (Matrix.ext fun i _ => Fin.elim0 i))⟩
+  -- The quotient instances are not found by unification through the `HasQuotient`
+  -- projection, so provide them explicitly.
+  haveI : Subsingleton (unitaryPSU h 0) := Quot.Subsingleton
+  haveI : Subsingleton (PSUg 0 K (2 ^ f)) := Quot.Subsingleton
   exact
     { toFun := fun _ => 1
       invFun := fun _ => 1

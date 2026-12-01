@@ -263,18 +263,18 @@ theorem not_pow_two_or_three_dNeg_mul_dTau {a b : Fin (n + 1)} (hab : a ≠ b) :
   have hT : ggLin (p := 3) (tauIota τ) (φ * ψ) = T := by
     rw [map_mul, hφ, hψ, ggLin_ggLinInv, ggLin_ggLinInv, hTdef]
   have hTa : T (dBasis (n + 1) a) = dBasis (n + 1) b := by
-    rw [hTdef, LinearEquiv.mul_apply, dTau_apply_left (n + 1) false hab,
+    rw [hTdef, mul_apply_eq_comp, dTau_apply_left (n + 1) false hab,
       ite_eq_right (by decide : ¬ (false = true)), one_smul,
       dNeg_basis, ite_eq_right (Ne.symm hab), one_smul]
   have hTb : T (dBasis (n + 1) b) = -dBasis (n + 1) a := by
-    rw [hTdef, LinearEquiv.mul_apply, dTau_apply_right (n + 1) false hab,
+    rw [hTdef, mul_apply_eq_comp, dTau_apply_right (n + 1) false hab,
       ite_eq_right (by decide : ¬ (false = true)), one_smul,
       dNeg_basis, ite_eq_left rfl, neg_one_smul]
   have hT2 : (T ^ 2) (dBasis (n + 1) a) = -dBasis (n + 1) a := by
-    rw [pow_two, LinearEquiv.mul_apply, hTa, hTb]
+    rw [pow_two, mul_apply_eq_comp, hTa, hTb]
   have hT3 : (T ^ 3) (dBasis (n + 1) a) = -dBasis (n + 1) b := by
     change (T ^ (2 + 1)) (dBasis (n + 1) a) = -dBasis (n + 1) b
-    rw [pow_succ, LinearEquiv.mul_apply, hTa, pow_two, LinearEquiv.mul_apply, hTb, map_neg,
+    rw [pow_succ, mul_apply_eq_comp, hTa, pow_two, mul_apply_eq_comp, hTb, map_neg,
       hTa]
   have hne_a : -dBasis (n + 1) a ≠ dBasis (n + 1) a := by
     intro heq
@@ -297,11 +297,11 @@ theorem not_pow_two_or_three_dNeg_mul_dTau {a b : Fin (n + 1)} (hab : a ≠ b) :
   rcases hTpow with h2 | h3
   · have hh := congrArg (fun L : (DVec (n + 1) ≃ₗ[ZMod 3] DVec (n + 1)) =>
         L (dBasis (n + 1) a)) h2
-    simp only [hT2, LinearEquiv.coe_one, id_eq] at hh
+    simp only [hT2, FunLike.coe_one_eq_id, id_eq] at hh
     exact hne_a hh
   · have hh := congrArg (fun L : (DVec (n + 1) ≃ₗ[ZMod 3] DVec (n + 1)) =>
         L (dBasis (n + 1) a)) h3
-    simp only [hT3, LinearEquiv.coe_one, id_eq] at hh
+    simp only [hT3, FunLike.coe_one_eq_id, id_eq] at hh
     exact hne_b hh
 
 end Tau

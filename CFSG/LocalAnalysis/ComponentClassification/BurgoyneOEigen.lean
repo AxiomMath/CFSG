@@ -24,11 +24,11 @@ abbrev eigM (A : Matrix (Fin d) (Fin d) K) : Submodule K (Fin d → K) :=
   LinearMap.ker (Matrix.toLin' A + 1)
 
 theorem mem_eigP {A : Matrix (Fin d) (Fin d) K} {v : Fin d → K} : v ∈ eigP A ↔ A *ᵥ v = v := by
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero,
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero,
     Matrix.toLin'_apply]
 
 theorem mem_eigM {A : Matrix (Fin d) (Fin d) K} {v : Fin d → K} : v ∈ eigM A ↔ A *ᵥ v = -v := by
-  rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, Matrix.toLin'_apply,
+  rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, Matrix.toLin'_apply,
     add_eq_zero_iff_eq_neg]
 
 theorem isCompl_eig (h2 : (2 : K) ≠ 0) {A : Matrix (Fin d) (Fin d) K} (hA2 : A * A = 1) :

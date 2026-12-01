@@ -56,7 +56,7 @@ theorem graphFieldSL_graphFieldSL (x : SpecialLinearGroup (Fin n) K) :
   have hinv : (graphFieldSL h n x)⁻¹ = graphFieldSL h n x⁻¹ := (map_inv _ x).symm
   rw [graphFieldSL_apply h n (graphFieldSL h n x), hinv, graphFieldSL_apply, inv_inv]
   ext i j
-  simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+  simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
     SpecialLinearGroup.coe_transpose, transpose_apply, RingEquiv.toRingHom_eq_coe,
     RingHom.coe_coe, barRingEquiv_apply, h.bar_bar]
 

@@ -44,8 +44,7 @@ private theorem w183StatedQuadPlus_map {K K' : Type} [Field K] [Field K'] (e : K
     (r : ℕ) (v : Fin r ⊕ Fin r → K) :
     e (StatedQuadPlus r K v) =
       StatedQuadPlus r K' (w183PiEquiv e (Fin r ⊕ Fin r) v) := by
-  simp only [StatedQuadPlus, map_sum, map_mul,
-    w183PiEquiv_apply]
+  simp only [StatedQuadPlus, map_sum, map_mul, w183PiEquiv_apply]
 
 private theorem w183QuadPlusPolar_map {K K' : Type} [Field K] [Field K'] (e : K ≃+* K')
     (r : ℕ) (v w : Fin r ⊕ Fin r → K) :
@@ -102,7 +101,7 @@ theorem s16nt_gen_plus {K : Type} [Field K] [Finite K] {r : ℕ} (hr : 3 ≤ r)
     exact ⟨S', w183NonemptyOfGen hS'gen (by simpa using w183ExistsNormOnePlus n K),
       by omega, hS'q, hS'gen⟩
   have hmain : ∀ n, 3 ≤ n → C n :=
-    Nat.le_induction (m := 3) (P := fun n _ => C n) hbase hstep
+    Nat.le_induction (m := 3) (motive := fun n _ => C n) hbase hstep
   obtain ⟨S, _, hScard, hSq, hSgen⟩ := hmain r hr
   exact ⟨S, hScard, hSq, (w183S16ntNormOneGen_iff S).mpr hSgen⟩
 

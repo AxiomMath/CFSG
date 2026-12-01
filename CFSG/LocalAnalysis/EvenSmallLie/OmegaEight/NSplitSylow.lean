@@ -291,9 +291,9 @@ theorem card_centralizer_map {A B : Type*} [Group A] [Group B] (f : A ≃* B) (a
     · intro hx
       refine ⟨f.symm x, ?_, by simp⟩
       apply f.injective
-      simp [map_mul, hx]
+      simpa [map_mul] using hx.eq
     · rintro ⟨y, hy, rfl⟩
-      rw [← map_mul, ← map_mul, hy]
+      exact hy.map f.toMonoidHom
   rw [h, Subgroup.card_map_of_injective f.injective]
 
 theorem card_conj_orbit {A : Type*} [Group A] [Finite A] (a : A) :

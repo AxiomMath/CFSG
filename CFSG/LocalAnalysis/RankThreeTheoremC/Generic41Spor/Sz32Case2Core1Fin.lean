@@ -120,7 +120,7 @@ theorem szh1_final_contra
     · have h1 : g * g ∈ H := by
         have e : g * g = (t * (t⁻¹ * g) * t⁻¹) * (t * t) * (t⁻¹ * g) := by group
         rw [e]
-        exact H.mul_mem (H.mul_mem (Subgroup.Normal.conj_mem inferInstance _ hgH t) ht2) hgH
+        exact H.mul_mem (H.mul_mem (Subgroup.Normal.conj_mem _ hgH t) ht2) hgH
       have h2 : Nat.Coprime (orderOf (g * g)) 5 := by
         refine Nat.Coprime.coprime_dvd_left ?_ hg
         rw [← sq]

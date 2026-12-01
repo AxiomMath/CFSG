@@ -58,14 +58,12 @@ theorem card_centralizer_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* 
     · rintro ⟨a', ha', rfl⟩
       rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at ha'
       rw [mem_centralizer_singleton_iff]
-      simp only [MulEquiv.coe_toMonoidHom]
-      rw [← map_mul, ← map_mul, ha']
+      simpa using ha'.map e
     · intro hb
       refine ⟨e.symm b, ?_, by simp⟩
       rw [mem_centralizer_singleton_iff] at hb
       rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-      apply e.injective
-      rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hb]
+      simpa using hb.map e.symm
   rw [← h, Subgroup.card_map_of_injective e.injective]
 
 theorem rAutEquiv_of_mem (p : P) :

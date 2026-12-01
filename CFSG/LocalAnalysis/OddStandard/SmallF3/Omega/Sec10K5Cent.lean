@@ -161,8 +161,8 @@ theorem exists_image (α : MulAut K) (p : Fin 4 ⊕ Fin 4) :
   have hmem : ∀ k ∈ Subgroup.centralizer {h.gen p},
       α k ∈ Subgroup.centralizer {α (h.gen p)} := by
     intro k hk
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-    exact congrArg α (Subgroup.mem_centralizer_singleton_iff.mp hk)
+    exact Subgroup.mem_centralizer_singleton_iff.mpr
+      ((Subgroup.mem_centralizer_singleton_iff.mp hk).map α)
   have hinj : Nat.card ↥(Subgroup.centralizer {h.gen p}) ≤
       Nat.card ↥(Subgroup.centralizer {α (h.gen p)}) := by
     refine Nat.card_le_card_of_injective (fun k => ⟨α k.1, hmem k.1 k.2⟩) ?_

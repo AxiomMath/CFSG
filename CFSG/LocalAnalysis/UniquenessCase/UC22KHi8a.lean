@@ -362,8 +362,8 @@ theorem KLift.pCoreOf_le_centralizer (D : Data G) (Ch : Choice2011 G) (h2 : S22_
   rw [hZ, Subgroup.mem_bot] at hcen
   have hb1 : nb * fi = 1 := congrArg Subtype.val hcen
   intro v hv
-  rw [hrb, map_mul, Module.End.mul_apply, hfI v hv, d.pi_act f i hv, ← Module.End.mul_apply, ← map_mul, hb1,
-    map_one, Module.End.one_apply]
+  rw [hrb, map_mul, mul_apply_eq_comp, hfI v hv, d.pi_act f i hv, ← mul_apply_eq_comp, ← map_mul, hb1,
+    map_one, one_apply_eq_self]
 
 theorem KLift.isTwoReducedIn (D : Data G) (Ch : Choice2011 G) (h2 : S22_3_2 D Ch) (h3 : S22_3_3 D Ch)
     (h51 : S22_5_1 D Ch) (hH : H1930 D) (c : Ctx22c D Ch) {m : ℕ} {Nb : Fin m → Subgroup (MBar D.M D.U)}

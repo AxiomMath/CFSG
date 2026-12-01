@@ -165,7 +165,7 @@ theorem Ez_ne_zero_iff {r : RootSubgroupIndex n} {a b : Fin n ⊕ Fin n} :
 theorem natAbs_Ez {r : RootSubgroupIndex n} {a b : Fin n ⊕ Fin n} (h : Ez r a b ≠ 0) :
     (Ez r a b).natAbs = 1 := by
   cases r <;> simp only [Ez, Matrix.sub_apply, Matrix.add_apply, single_apply] at h ⊢ <;>
-    split_ifs at h ⊢ <;> (try simp_all) <;> grind
+    split_ifs at h ⊢ <;> simp_all <;> grind
 
 @[expose] def κ (a b : Fin n ⊕ Fin n) : ℤ := if a.isLeft = b.isLeft then -1 else 1
 

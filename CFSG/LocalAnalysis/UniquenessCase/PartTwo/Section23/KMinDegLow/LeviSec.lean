@@ -63,7 +63,7 @@ theorem exists_leviData_sec [Finite G]
   have hnot : ¬ Group.IsSolvable T := not_isSolvable_of_isSimpleGroup hTdata.nonab
   have : Fact (Nat.Prime 2) := Nat.fact_prime_two
   have : Group.IsNilpotent ↥(CFSG.pCore 2 ↥L) := CFSG.pCore_isNilpotent
-  have hN : Group.IsSolvable (CFSG.pCore 2 ↥L) := IsNilpotent.to_isSolvable
+  have hN : Group.IsSolvable (CFSG.pCore 2 ↥L) := Group.IsNilpotent.to_isSolvable
   exact ⟨T, hTgrp, hTfin,
     IsSec.quotient_of_isSolvable (N := CFSG.pCore 2 ↥L) hnot hN hT_L, hTdata⟩
 

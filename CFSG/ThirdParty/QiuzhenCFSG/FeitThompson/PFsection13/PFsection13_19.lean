@@ -2387,8 +2387,8 @@ private theorem theorem_13_19_alternative_source
   have hoddInts : Odd zS ∨ Odd zL := by
     by_contra hnot
     push Not at hnot
-    have hzevenS : Even zS := Int.not_odd_iff_even.mp hnot.1
-    have hzevenL : Even zL := Int.not_odd_iff_even.mp hnot.2
+    have hzevenS : Even zS := hnot.1
+    have hzevenL : Even zL := hnot.2
     have hzodd : Odd (zS + zL - 1) :=
       (hzevenS.add hzevenL).sub_odd odd_one
     rw [hzEq] at hzodd

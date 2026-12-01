@@ -133,10 +133,10 @@ theorem bmInv_map_centralizer_singleton {S S' : Type*} [Group S] [Group S'] (φ 
   simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨z, hz, rfl⟩
-    rw [← map_mul, ← map_mul, hz]
+    exact hz.map φ.toMonoidHom
   · intro hy
     refine ⟨φ.symm y, φ.injective ?_, φ.apply_symm_apply y⟩
-    simpa [map_mul] using hy
+    simpa [map_mul] using hy.eq
 
 theorem bmInv_isComponentOf_map {S S' : Type*} [Group S] [Group S'] (φ : S ≃* S') {s : S}
     {K : Subgroup S} (hK : IsComponentOf K (Subgroup.centralizer ({s} : Set S))) :

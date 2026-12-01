@@ -1,12 +1,14 @@
 module
 
 public import CFSG.Monster.Generated.Data
+public import CFSG.Monster.Generated.Centralizer
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeSporAlt
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -105,7 +107,7 @@ theorem tcGenDatum_of_mulEquiv {X Y : Type} [Group X] [Group Y] [Finite X] [Fini
     simp only [Subgroup.mem_map_equiv, map_mul, map_inv, MulEquiv.symm_apply_apply]
     exact key
 
-theorem weakCore_seven_of_tcGen {T : Type} [Group T] [Finite T] [Finite ↥Gmat] [Fact (Nat.Prime 7)]
+theorem weakCore_seven_of_tcGen {T : Type} [Group T] [Finite T]
     (f : T ≃* ↥Gmat) (hTC : TCGenDatum ↥Gmat 7) (S : Sylow 7 T) :
     GLBWeakCore 7 (S : Subgroup T) = ⊤ :=
   weakCoreOfTC T 7 (tcGenDatum_of_mulEquiv f.symm 7 hTC) S

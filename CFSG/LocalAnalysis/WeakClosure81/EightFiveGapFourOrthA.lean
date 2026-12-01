@@ -56,7 +56,7 @@ theorem w85g_apply_eq_of_polar_sq_eq {Q : QuadraticForm K V}
     rw [hu (h y), hu y]
     have hcomm : g (h y) = h (g y) := by
       have h1 := congrArg (fun e : V ≃ₗ[K] V => e y) hhg
-      simpa [LinearEquiv.mul_apply] using h1.symm
+      simpa [mul_apply_eq_comp] using h1.symm
     have h2 : h (g y) - h y = h (g y - y) := by rw [map_sub]
     rw [hcomm, h2, TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup hh]
   have key2 : ∀ x : V, polar Q x (h u) = polar Q x u := by

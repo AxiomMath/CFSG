@@ -211,7 +211,7 @@ theorem mem_rootGroup_or_reflect_mul_mem (hQ : (polarBilin Q).Nondegenerate) {z 
     have hrgO : reflect Q x * g ∈ TauCeti.QuadraticMap.orthogonalGroup Q :=
       mul_mem hrO hg
     have hrgz : (reflect Q x * g) z = z := by
-      rw [LinearEquiv.mul_apply, hgz, reflect_apply hx0, hzx', zero_div, zero_smul, sub_zero]
+      rw [mul_apply_eq_comp, hgz, reflect_apply hx0, hzx', zero_div, zero_smul, sub_zero]
     refine (mem_rootGroup_iff hQ hz hz0).mpr ⟨hrgO, hrgz, ?_⟩
     intro v hv
     have hv' : polar Q z v = 0 := by rwa [polar_comm] at hv
@@ -226,7 +226,7 @@ theorem mem_rootGroup_or_reflect_mul_mem (hQ : (polarBilin Q).Nondegenerate) {z 
         add_zero]
     refine ⟨a, ?_⟩
     have hgv : g v = v + a • z + b • x := by linear_combination (norm := module) hdec.symm
-    rw [LinearEquiv.mul_apply, reflect_apply hx0, hx, hBxg, hgv, hb, polar_comm]
+    rw [mul_apply_eq_comp, reflect_apply hx0, hx, hBxg, hgv, hb, polar_comm]
     module
 
 theorem mem_rootGroup_of_mem_elementaryGroup (hQ : (polarBilin Q).Nondegenerate) {z x : V}
@@ -265,9 +265,9 @@ theorem fix_of_commute_eichler (hF : ∀ a : F, a = 0 ∨ a = 1) (hQ : (polarBil
   have hzform : z = w 1 - eichler Q z x (w 1) := by rw [hEv1]; abel
   have hxform : x - z = eichler Q z x (w 0) - w 0 := by rw [hEv2]; abel
   have hcomm1 : g (eichler Q z x (w 1)) = eichler Q z x (g (w 1)) := by
-    simpa only [LinearEquiv.mul_apply] using LinearEquiv.congr_fun hc (w 1)
+    simpa only [mul_apply_eq_comp] using LinearEquiv.congr_fun hc (w 1)
   have hcomm2 : g (eichler Q z x (w 0)) = eichler Q z x (g (w 0)) := by
-    simpa only [LinearEquiv.mul_apply] using LinearEquiv.congr_fun hc (w 0)
+    simpa only [mul_apply_eq_comp] using LinearEquiv.congr_fun hc (w 0)
   have hgzeq : g z = g (w 1) - eichler Q z x (g (w 1)) := by
     calc g z = g (w 1 - eichler Q z x (w 1)) := congrArg g hzform
       _ = g (w 1) - g (eichler Q z x (w 1)) := by rw [map_sub]

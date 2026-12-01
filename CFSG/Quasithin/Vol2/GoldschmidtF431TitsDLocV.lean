@@ -62,8 +62,8 @@ theorem mem_VD_of_ιD {x : ↥titsD} (h : ιD x ∈ VM) : x ∈ VD := by
 
 theorem mem_cent_tD_iff {x : ↥titsD} : x ∈ Subgroup.centralizer ({tD} : Set ↥titsD) ↔
     ιD x ∈ Subgroup.centralizer ({tM} : Set ↥twoF4M) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, ← ιD_tD,
-    ← map_mul, ← map_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
+    commute_iff_eq, commute_iff_eq, ← ιD_tD, ← map_mul, ← map_mul]
   exact ⟨fun h => by rw [h], fun h => ιD_injective h⟩
 
 theorem V_le_D : VD ≤ Subgroup.centralizer ({tD} : Set ↥titsD) :=

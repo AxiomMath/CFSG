@@ -118,7 +118,7 @@ theorem fld_model [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 
       rw [← hc, mul_inv_cancel_right]
       exact hx
     · intro hx
-      have hc := mem_centralizer_singleton_iff.mp (hEφ hx)
+      have hc := (mem_centralizer_singleton_iff.mp (hEφ hx)).eq
       rw [inv_mul_cancel_right] at hc
       rw [mul_left_cancel hc]
       exact hx

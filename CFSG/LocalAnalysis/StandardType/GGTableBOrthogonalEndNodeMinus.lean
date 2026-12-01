@@ -177,7 +177,8 @@ theorem ggEndNodeElt_omegaMinusGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     intro π hπ
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp
       (permutationGL_mem_centralizer_diagGL (K := K) hπ)
-    rw [Subgroup.mem_centralizer_singleton_iff, ← blockInl_diagGL, ← map_mul, ← map_mul, h1]
+    rw [Subgroup.mem_centralizer_singleton_iff, ← blockInl_diagGL]
+    exact h1.map blockInl
   set D : Subgroup (LargeEvenOmega (LargeEvenQMinus (k + 1) b c)) :=
     ((LargeEvenOmega (LargeEvenQMinus k b c)).map (embHom (minusSplit k))).subgroupOf
       (LargeEvenOmega (LargeEvenQMinus (k + 1) b c)) with hD

@@ -42,11 +42,10 @@ theorem map_subtype_centralizer {M : Type*} [Group M] (H : Subgroup M) (x : H) :
   constructor
   · rintro ⟨h, hh, rfl⟩
     refine ⟨h.2, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    have := congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.1 hh)
-    simpa using this
+    exact Commute.map (Subgroup.mem_centralizer_singleton_iff.1 hh) H.subtype
   · rintro ⟨hg, hgx⟩
-    refine ⟨⟨g, hg⟩, Subgroup.mem_centralizer_singleton_iff.2 (Subtype.ext ?_), rfl⟩
-    simpa using Subgroup.mem_centralizer_singleton_iff.1 hgx
+    refine ⟨⟨g, hg⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_, rfl⟩
+    exact Commute.of_map H.subtype_injective (Subgroup.mem_centralizer_singleton_iff.1 hgx)
 
 theorem commutator_subgroupOf_eq {M : Type*} [Group M] {H M' : Subgroup M} (hle : H ≤ M')
     (h : ⁅H, H⁆ = H) : ⁅H.subgroupOf M', H.subgroupOf M'⁆ = H.subgroupOf M' := by

@@ -39,7 +39,7 @@ theorem card_kerE_pow_succ_le (T : Module.End ℤ M) (j : ℕ) :
     rintro _ ⟨k, rfl⟩
     have hk : (T ^ (j + 1)) (k : M) = 0 := k.2
     change T ((T ^ j) (k : M)) = 0
-    rw [pow_succ', Module.End.mul_apply] at hk
+    rw [pow_succ', mul_apply_eq_comp] at hk
     exact hk
   calc Nat.card K = Nat.card f.ker * Nat.card f.range := h1.symm
     _ ≤ Nat.card (kerE (T ^ j)) * Nat.card (kerE T) :=
@@ -104,7 +104,7 @@ theorem exists_eq_sub_of_geom_sum_eq_zero {p : ℕ} [hp : Fact p.Prime] (hM : �
   have hle : rangeE T ≤ kerE N := by
     rintro _ ⟨w, rfl⟩
     change N (T w) = 0
-    rw [← Module.End.mul_apply, hN, hT, geom_sum_mul, hg, sub_self]
+    rw [← mul_apply_eq_comp, hN, hT, geom_sum_mul, hg, sub_self]
     rfl
   have hfilt := card_kerE_pow_le T (n - 1)
   rw [← hNT] at hfilt
@@ -138,7 +138,7 @@ theorem exists_eq_sub_of_geom_sum_eq_zero {p : ℕ} [hp : Fact p.Prime] (hM : �
   refine ⟨w, ?_⟩
   rw [← hw]
   change T w = g w - w
-  rw [hT, LinearMap.sub_apply, Module.End.one_apply]
+  rw [hT, LinearMap.sub_apply, one_apply_eq_self]
 
 variable {X : Type*} [Group X]
 
@@ -157,7 +157,7 @@ omit [Finite M] in
 theorem cocycle_one (ρ : X →* Module.End ℤ M) {c : X → M}
     (hc : ∀ x y, c (x * y) = c x + ρ x (c y)) : c 1 = 0 := by
   have := hc 1 1
-  rw [one_mul, map_one, Module.End.one_apply] at this
+  rw [one_mul, map_one, one_apply_eq_self] at this
   exact (add_eq_left.mp this.symm)
 
 omit [Finite M] in
@@ -173,7 +173,7 @@ omit [Finite M] in
 theorem coboundary_pow (g : Module.End ℤ M) (i : ℕ) (w : M) :
     (∑ j ∈ range i, g ^ j) (g w - w) = (g ^ i) w - w := by
   have := LinearMap.congr_fun (geom_sum_mul g i) w
-  simpa [Module.End.mul_apply] using this
+  simpa [mul_apply_eq_comp] using this
 
 theorem h1_eq_zero {p : ℕ} [hp : Fact p.Prime] [Finite X] [IsCyclic X]
     (ρ : X →* Module.End ℤ M) (hM : ∀ m : M, p • m = 0)
@@ -204,16 +204,16 @@ theorem h1_eq_zero {p : ℕ} [hp : Fact p.Prime] [Finite X] [IsCyclic X]
     · intro hv
       have := hv h (Subgroup.mem_zpowers h)
       change (ρ h - 1) v = 0
-      rw [LinearMap.sub_apply, this, Module.End.one_apply, sub_self]
+      rw [LinearMap.sub_apply, this, one_apply_eq_self, sub_self]
     · intro hv y hy
       have hv' : ρ h v = v := by
         have : (ρ h - 1) v = 0 := hv
-        rwa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at this
+        rwa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at this
       have hpow : ∀ i : ℕ, (ρ h ^ i) v = v := by
         intro i
         induction i with
         | zero => simp
-        | succ i ih => rw [pow_succ, Module.End.mul_apply, hv', ih]
+        | succ i ih => rw [pow_succ, mul_apply_eq_comp, hv', ih]
       obtain ⟨i, rfl⟩ := mem_powers_iff_mem_zpowers.mpr hy
       rw [map_pow]
       exact hpow i
@@ -230,7 +230,7 @@ theorem h1_eq_zero {p : ℕ} [hp : Fact p.Prime] [Finite X] [IsCyclic X]
   set c' : X → M := fun x => c x - (ρ x w - w) with hc'def
   have hc' : ∀ x y, c' (x * y) = c' x + ρ x (c' y) := by
     intro x y
-    simp only [c', hc, map_mul, Module.End.mul_apply, map_sub]
+    simp only [c', hc, map_mul, mul_apply_eq_comp, map_sub]
     abel
   have hc'P : ∀ y ∈ Subgroup.zpowers h, c' y = 0 := by
     intro y hy

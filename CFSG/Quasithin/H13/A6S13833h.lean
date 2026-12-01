@@ -18,7 +18,7 @@ theorem card_centralizer_tau0213 :
       (Finset.univ.filter fun σ : Perm (Fin 6) => σ * tau0213 = tau0213 * σ).card := by
     rw [← Nat.card_eq_finsetCard]
     exact Nat.card_congr (Equiv.subtypeEquivRight fun σ => by
-      rw [Finset.mem_filter, Subgroup.mem_centralizer_singleton_iff]
+      rw [Finset.mem_filter, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       simp)
   rw [e]
   decide +kernel

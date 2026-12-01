@@ -299,7 +299,10 @@ theorem map_block_inf_centralizer (c c' : Fin 3) (t' : unitarySU p f F 3)
   · rintro ⟨b, hb, rfl⟩
     obtain ⟨hbB, hbC⟩ := Subgroup.mem_inf.mp hb
     have hc : b * t' = t' * b := Subgroup.mem_centralizer_singleton_iff.mp hbC
-    exact ⟨⟨b, hbB, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr (by rw [← map_mul, ← map_mul, hc])⟩
+    refine ⟨⟨b, hbB, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
+    show statedProjMk (unitarySU p f F 3) b * statedProjMk (unitarySU p f F 3) t' =
+      statedProjMk (unitarySU p f F 3) t' * statedProjMk (unitarySU p f F 3) b
+    rw [← map_mul, ← map_mul, hc]
 
 theorem card_map_of_le_block (h : UnitaryFieldData p f F) (c : Fin 3)
     (T : Subgroup (unitarySU p f F 3)) (hT : T ≤ coordBlock p f F c) :

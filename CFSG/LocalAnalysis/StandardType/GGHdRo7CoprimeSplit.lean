@@ -136,7 +136,7 @@ private lemma hdRo7CopSplitAux_pFreePart_mem_centralizer {G : Type} [Group G] [F
     TauCeti.pFreePart p g ∈ Subgroup.centralizer (X : Set G) := by
   have hmem : TauCeti.pFreePart p g ∈
       Subgroup.zpowers (g ^ (p ^ (orderOf g).factorization p)) := by
-    rw [← TauCeti.zpowers_pFreePart_eq_zpowers_pow_ordProj hp hgne]
+    rw [← TauCeti.zpowers_pFreePart_eq_zpowers_pow_ordProj p g]
     exact Subgroup.mem_zpowers _
   exact (Subgroup.zpowers_le.mpr
     (hdRo7CopSplitAux_pow_factorization_mem_centralizer hp hgne hgpc)) hmem
@@ -149,7 +149,7 @@ private lemma hdRo7CopSplitAux_pPart_pow_eq_one {G : Type} [Group G] [Finite G] 
     hdRo7CopSplitAux_factorization_le_one hp hgne
       (by simpa [orderOf_pow' g hp.ne_zero] using hndvd)
   rw [← orderOf_dvd_iff_pow_eq_one]
-  rw [TauCeti.orderOf_pPart hp hgne]
+  rw [TauCeti.orderOf_pPart p g]
   have hdvd : p ^ (orderOf g).factorization p ∣ p ^ 1 :=
     (Nat.pow_dvd_pow_iff_le_right hp.one_lt).mpr (by simpa using he1)
   rw [pow_one] at hdvd

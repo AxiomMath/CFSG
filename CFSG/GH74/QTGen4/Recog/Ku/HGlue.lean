@@ -20,10 +20,10 @@ namespace KuHyp
 
 variable [Finite G] {T M H P : Subgroup G} {z : G}
 
-theorem not_pCore_M_le_pCore_H [KuLeaf LeafEqKuAOfElemAbelian]
-    (h : KuHyp G T M H P z) : ¬ pCoreOf 2 M ≤ pCoreOf 2 H := by
+theorem not_pCore_M_le_pCore_H (h : KuHyp G T M H P z)
+    (hKuLeaf : KuLeaf LeafEqKuAOfElemAbelian) : ¬ pCoreOf 2 M ≤ pCoreOf 2 H := by
   intro hVQ
-  have hV : pCoreOf 2 M = kuA P H := h.eq_kuA_of_elemAbelian hVQ h.vElem h.vCard
+  have hV : pCoreOf 2 M = kuA P H := h.eq_kuA_of_elemAbelian hKuLeaf hVQ h.vElem h.vCard
   have hHM : H ≤ M := by
     intro g hg
     rw [h.mNorm]

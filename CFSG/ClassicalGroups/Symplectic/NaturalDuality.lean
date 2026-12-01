@@ -156,7 +156,7 @@ theorem exists_equiv_of_perfect (B : BilinForm K E) {W₁ W₂ : Submodule K E} 
     have e1 : B (b i : E) (Φ h w) = B (Φ h⁻¹ (b i : E)) w := by
       have h1 := hΦB h (Φ h⁻¹ (b i : E)) w
       have h2 : Φ h (Φ h⁻¹ (b i : E)) = (b i : E) := by
-        rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
         rfl
       rw [h2] at h1
       exact h1

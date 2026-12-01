@@ -45,8 +45,8 @@ theorem commutator_eq_map_perfectResidual {G : Type*} [Group G] [Finite G] (C : 
     intro a ha b hb
     exact ⟨⁅⟨a, ha⟩, ⟨b, hb⟩⁆, commutatorElement_mem_of_index_two hi _ _, rfl⟩
   · have h1 : perfectResidual ↥C ≤ commutator ↥C := by
-      rw [← derivedSeries_one]
-      exact iInf_le (fun n => derivedSeries (↥C) n) 1
+      rw [← Subgroup.derivedSeries_one]
+      exact iInf_le (fun n => Subgroup.derivedSeries (↥C) n) 1
     calc (perfectResidual ↥C).map C.subtype ≤ (commutator ↥C).map C.subtype := map_mono h1
       _ = ⁅C, C⁆ := by
         rw [_root_.commutator_def, map_commutator, ← MonoidHom.range_eq_map, range_subtype]

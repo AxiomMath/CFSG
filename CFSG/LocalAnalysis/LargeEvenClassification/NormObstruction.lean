@@ -38,7 +38,7 @@ theorem normalSquareOneSubgroup_normal {Ambient : Type groupUniverse} [Group Amb
     (normalSquareOneSubgroup Normal hcommute).Normal := by
   constructor
   intro element helement conjugator
-  refine ⟨Subgroup.Normal.conj_mem inferInstance element helement.1 conjugator, ?_⟩
+  refine ⟨(inferInstance : Normal.Normal).conj_mem element helement.1 conjugator, ?_⟩
   have hpow := congrArg (MulAut.conj conjugator) helement.2
   rw [map_pow, map_one] at hpow
   exact hpow

@@ -25,8 +25,8 @@ theorem babyNoPureFourAt_zero : BabyNoPureFourAt 0 := by
   have hS1 : S.map BThreeFi23.phiB ≤
       Subgroup.centralizer {BThreeFi23.phiB (CFSG.Sporadic.Fi23.conjPt 770)} := by
     rintro _ ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    rw [← map_mul, (Subgroup.mem_centralizer_singleton_iff).1 (hSC hy), map_mul]
+    exact (Subgroup.mem_centralizer_singleton_iff.2
+      ((Subgroup.mem_centralizer_singleton_iff.1 (hSC hy)).map BThreeFi23.phiB))
   have hS1card : Nat.card (S.map BThreeFi23.phiB) = 3 ^ (Nat.card (Subgroup.centralizer
       {BThreeFi23.phiB (CFSG.Sporadic.Fi23.conjPt 770)})).factorization 3 := by
     rw [Subgroup.card_map_of_injective BThreeFi23.phiB_injective, hScard, hr.2,

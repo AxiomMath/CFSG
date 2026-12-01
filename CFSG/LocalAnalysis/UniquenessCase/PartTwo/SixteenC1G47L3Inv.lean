@@ -346,15 +346,15 @@ theorem s16c1_G47_L3_outer {F : Type} [Field F] [Finite F] (hF : Nat.card F = 5)
   let L : SL(2, F) := ⟨!![1, 0; 1, 1], by simp [Matrix.det_fin_two_of]⟩
   have eU := congrFun (congrFun (hfix U) 0) 1
   simp [Matrix.mul_apply, Matrix.vecMul_apply_eq_sum, Fin.sum_univ_three,
-    Matrix.transpose_apply, blkMat, U] at eU
+    blkMat, U] at eU
   have h11 : B'' 1 1 = 0 := eU
   have eU02 := congrFun (congrFun (hfix U) 0) 2
   simp [Matrix.mul_apply, Matrix.vecMul_apply_eq_sum, Fin.sum_univ_three,
-    Matrix.transpose_apply, blkMat, U] at eU02
+    blkMat, U] at eU02
   have h12 : B'' 1 2 = 0 := eU02
   have eU00 := congrFun (congrFun (hfix U) 0) 0
   simp [Matrix.mul_apply, Matrix.vecMul_apply_eq_sum, Fin.sum_univ_three,
-    Matrix.transpose_apply, blkMat, U] at eU00
+    blkMat, U] at eU00
   have h01 : B'' 0 1 = 0 := by
     have h01symm : B'' 1 0 = B'' 0 1 := by
       have hs := congrFun (congrFun hB''symm 1) 0
@@ -365,11 +365,11 @@ theorem s16c1_G47_L3_outer {F : Type} [Field F] [Finite F] (hF : Nat.card F = 5)
     exact (mul_eq_zero.mp hmul).resolve_left h2
   have eL := congrFun (congrFun (hfix L) 0) 1
   simp [Matrix.mul_apply, Matrix.vecMul_apply_eq_sum, Fin.sum_univ_three,
-    Matrix.transpose_apply, blkMat, L] at eL
+    blkMat, L] at eL
   have h00 : B'' 0 0 = 0 := eL
   have eL2 := congrFun (congrFun (hfix L) 1) 2
   simp [Matrix.mul_apply, Matrix.vecMul_apply_eq_sum, Fin.sum_univ_three,
-    Matrix.transpose_apply, blkMat, L] at eL2
+    blkMat, L] at eL2
   have h02 : B'' 0 2 = 0 := eL2
   exact hdetB'' (Matrix.det_eq_zero_of_row_eq_zero 0 (by
     intro j

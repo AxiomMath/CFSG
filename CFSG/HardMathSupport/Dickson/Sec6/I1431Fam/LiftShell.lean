@@ -93,7 +93,7 @@ theorem centralizer_map_eq [Finite Xs] (hker : π.ker ≤ Subgroup.center Xs)
     exact (commute_of_lift π hker hZ3 ha3 h').symm
   · rintro ⟨y, hy, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hy
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hy]
+    exact Subgroup.mem_centralizer_singleton_iff.2 (hy.map π)
 
 end Lift
 
@@ -110,7 +110,7 @@ theorem s1431_false_of_lift_blocks (π : Xs →* T) (hπ : Function.Surjective �
       (∀ i, N i ≤ Subgroup.centralizer ({a} : Set Xs)) ∧
       (∀ i, ∀ g ∈ Subgroup.centralizer ({a} : Set Xs), ∀ m ∈ N i, g * m * g⁻¹ ∈ N i) ∧
       (∀ i, CFSG.IsQuasisimple (N i)) ∧
-      (∃ k : ℕ, ∀ g ∈ derivedSeries ↥(Subgroup.centralizer ({a} : Set Xs)) k,
+      (∃ k : ℕ, ∀ g ∈ Subgroup.derivedSeries ↥(Subgroup.centralizer ({a} : Set Xs)) k,
         (g : Xs) ∈ ⨆ i, N i) ∧
       (∀ i, IsTypeL2 q (N i) → ∀ b ∈ Subgroup.centralizer ({a} : Set Xs), b ^ 3 = 1 →
         ∃ s ∈ N i, ∀ m ∈ N i, b * m * b⁻¹ = s * m * s⁻¹)) : False := by
@@ -162,7 +162,7 @@ theorem s1431_false_of_lift_blocks (π : Xs →* T) (hπ : Function.Surjective �
     have hle' : N i ≤ Subgroup.centralizer (N i : Set Xs) := fun g hg =>
       (Subgroup.mem_centralizer_iff).2 fun h hh => (Subgroup.mem_center_iff.mp (hker (hle hg)) h)
     exact not_le_centralizer_of_isQuasisimple (isQuasisimple_open (hNq i)) hle'
-  have hk' : ∃ k : ℕ, ∀ g ∈ derivedSeries ↥X k, (g : T) ∈ ⨆ i, N' i := by
+  have hk' : ∃ k : ℕ, ∀ g ∈ Subgroup.derivedSeries ↥X k, (g : T) ∈ ⨆ i, N' i := by
     obtain ⟨k, hk⟩ := hk
     have hmemX : ∀ g : ↥C, π (g : Xs) ∈ X := by
       intro g
@@ -177,7 +177,7 @@ theorem s1431_false_of_lift_blocks (π : Xs →* T) (hπ : Function.Surjective �
       obtain ⟨g, hg, hgz⟩ := hz
       exact ⟨⟨g, hg⟩, Subtype.ext hgz⟩
     refine ⟨k, fun g hg => ?_⟩
-    rw [← map_derivedSeries_eq hπ's k] at hg
+    rw [← Subgroup.map_derivedSeries_eq hπ's k] at hg
     obtain ⟨g0, hg0, rfl⟩ := hg
     have hmem := hk g0 hg0
     have h2 : π (g0 : Xs) ∈ (⨆ i, N i).map π := ⟨_, hmem, rfl⟩

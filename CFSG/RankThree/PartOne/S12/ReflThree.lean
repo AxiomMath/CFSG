@@ -642,7 +642,7 @@ theorem common_kernel_line (hdim : finrank K V = 3) (h3 : (3 : K) ≠ 0)
   have hxker : x ∈ LinearMap.ker Φ := by
     simp [Φ, hx1, hx2]
   have hnz : (⟨s, hsker⟩ : LinearMap.ker Φ) ≠ 0 := fun e => hs (congrArg Subtype.val e)
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' _ hnz).1 hker ⟨x, hxker⟩
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' _ hnz).1 hker ⟨x, hxker⟩
   exact ⟨c, (congrArg Subtype.val hc).symm⟩
 
 theorem eq_of_comm_pair (hdim : finrank K V = 3) (h2 : (2 : K) ≠ 0) (h3 : (3 : K) ≠ 0)

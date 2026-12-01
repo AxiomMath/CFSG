@@ -69,11 +69,11 @@ theorem not_lieModel_psp_of_card_ZQ_eq_four (S : Setting z E F) {a : G} {w : ℕ
         rw [Set.mem_singleton_iff.mp ht]
         exact hfix
       | one => rw [rhoLin, map_one]; rfl
-      | mul t s _ _ ht hs => rw [rhoLin_mul, LinearEquiv.mul_apply, hs, ht]
+      | mul t s _ _ ht hs => rw [rhoLin_mul, mul_apply_eq_comp, hs, ht]
       | inv t _ ht =>
         rw [rhoLin_inv]
         calc (rhoLin S t)⁻¹ aT = (rhoLin S t)⁻¹ (rhoLin S t aT) := by rw [ht]
-          _ = aT := by rw [← LinearEquiv.mul_apply, inv_mul_cancel]; rfl
+          _ = aT := by rw [← mul_apply_eq_comp, inv_mul_cancel]; rfl
     have hyC := mem_CHbar_of_odd_orderOf S h.mem_Q hYfix (fun t ht => hZX t (hYX ht))
       (Subgroup.subset_closure rfl) (by rwa [Subgroup.orderOf_coe])
     exact Subtype.ext (commute_of_mem_CHbar_of_card_Rbar_eq_two S a hR2 hαR hα1 hyC)
@@ -120,19 +120,19 @@ theorem not_lieModel_psp_of_card_ZQ_eq_four (S : Setting z E F) {a : G} {w : ℕ
         rw [hq_def]
         abel
       have h2 : rhoX S a (y ^ 2) aT = aT := by
-        rw [pow_two, map_mul, LinearEquiv.mul_apply, e1, map_add, hfq, e1, add_assoc,
+        rw [pow_two, map_mul, mul_apply_eq_comp, e1, map_add, hfq, e1, add_assoc,
           ZModModule.add_self, add_zero]
       have h3 : rhoX S a (y ^ 3) aT = aT := by
         rw [hy3, map_one]
         rfl
-      rwa [pow_succ', map_mul, LinearEquiv.mul_apply, h2] at h3
+      rwa [pow_succ', map_mul, mul_apply_eq_comp, h2] at h3
     have hcomm := hcommα y (hodd3 _ (orderOf_dvd_of_pow_eq_one hy3)) hyfix
     have hpres : ∀ v ∈ commSpace (rhoX S a α'), rhoX S a y v ∈ commSpace (rhoX S a α') := by
       intro v hv
       obtain ⟨u, rfl⟩ := mem_commSpace.mp hv
       refine mem_commSpace.mpr ⟨rhoX S a y u, ?_⟩
       have hc : rhoX S a α' (rhoX S a y u) = rhoX S a y (rhoX S a α' u) := by
-        rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← map_mul, ← map_mul, hcomm]
+        rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, hcomm]
       rw [map_sub, hc]
     have hρodd : Odd (orderOf (rhoX S a y)) := by
       rw [orderOf_injective _ hA.2.1 y]

@@ -110,7 +110,7 @@ theorem not_dvd_card_of_normalizer_le_centralizer (hperf : Group.IsPerfect X) (Q
   have h2 : (MonoidHom.transferSylow Q hP).ker = ⊤ := by
     apply eq_top_iff.mpr
     rw [← hperf.commutator_eq_top]
-    exact Abelianization.commutator_subset_ker _
+    exact Group.Abelianization.commutator_le_ker _
   rw [h2, Subgroup.card_top] at h1
   exact h1
 

@@ -52,7 +52,7 @@ theorem commutator_le_inf_of_le_normalizer (Y M : Subgroup H) [M.Normal]
     rw [h]
     exact Y.mul_mem hy hconj
   · rw [commutatorElement_def]
-    exact M.mul_mem (Subgroup.Normal.conj_mem inferInstance m hm y) (M.inv_mem hm)
+    exact M.mul_mem ((inferInstance : M.Normal).conj_mem m hm y) (M.inv_mem hm)
 
 theorem eq_bot_of_odd_of_le_two_group {W P : Subgroup H} (hWP : W ≤ P) (hP : IsPGroup 2 P)
     (hW : Odd (Nat.card W)) : W = ⊥ := by

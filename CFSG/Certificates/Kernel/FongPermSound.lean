@@ -10,6 +10,8 @@ namespace CFSG.KC.FongPerm
 
 open Equiv CFSG.KC.Ord CFSG.KC.LQT.P CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocal
 
+local notation "code" => CFSG.KC.LQT.P.code
+
 theorem letN_eq (y : ℕ) (k : ℕ → ℕ) : letN y k = k y := by
   cases y <;> rfl
 

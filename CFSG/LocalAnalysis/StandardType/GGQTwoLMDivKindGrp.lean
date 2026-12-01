@@ -53,7 +53,7 @@ private theorem qTwoLMDivKindGrp_comm_eq_one {L : Subgroup G} {L0 : Type} [Group
                 (b * (l' : G) * b⁻¹ * (l' : G)⁻¹) := by group }
   have hker : f.ker = ⊤ := by
     rw [eq_top_iff]
-    have h1 := Abelianization.commutator_subset_ker f
+    have h1 := Group.Abelianization.commutator_le_ker f
     rwa [hperf] at h1
   have hfl : f ⟨l, hl⟩ = 1 := by
     have hmemker : (⟨l, hl⟩ : ↥L) ∈ f.ker := by

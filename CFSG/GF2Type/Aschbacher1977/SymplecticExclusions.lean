@@ -89,9 +89,9 @@ theorem false_of_mulEquiv_isSimpleGroup_normal {P : Type} [Group P] (S : Setting
   have hNn : ∀ c ∈ S.M, ∀ n ∈ N, c * n * c⁻¹ ∈ N := by
     intro c hc n hn
     change σ (c * n * c⁻¹) ∈ L
-    have hσc : σ c ∈ centralizer ({σ S.z} : Set P) :=
-      mem_centralizer_singleton_iff.mpr
-        (by simpa [map_mul] using congrArg σ (S.mem_M_iff.mp hc))
+    have hσc : σ c ∈ centralizer ({σ S.z} : Set P) := by
+      rw [mem_centralizer_singleton_iff, commute_iff_eq]
+      simpa [map_mul] using congrArg σ (S.mem_M_iff.mp hc)
     have hσn : σ n ∈ L := Subgroup.mem_comap.mp hn
     simpa [map_mul] using hLn (σ c) hσc (σ n) hσn
   let e : L ≃* N :=

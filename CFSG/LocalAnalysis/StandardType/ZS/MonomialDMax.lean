@@ -71,7 +71,7 @@ private theorem zsmd_perm_pow_three (f : Module.Basis (Fin n) (ZMod p) U)
     have := congrFun (congrArg (fun e : Equiv.Perm (Fin n) => (e : Fin n → Fin n)) hτ) l
     simpa [pow_three, Equiv.Perm.mul_apply] using this
   rw [pow_three]
-  simp only [LinearEquiv.mul_apply, diagMap_apply_basis, permMap_apply_basis, map_smul, smul_smul]
+  simp only [mul_apply_eq_comp, diagMap_apply_basis, permMap_apply_basis, map_smul, smul_smul]
   rw [hτl]
   congr 1
   simp only [Units.val_mul]
@@ -544,7 +544,7 @@ private theorem zsmd_extract_twist (f : Module.Basis (Fin n) (ZMod p) U)
     have h1 : f.equivFun ((diagMap p f d * permMap p f σ) (f i)) m =
         f.equivFun ((diagMap p f (pairUnit p i j c) * permMap p f (Equiv.swap i j))
           (f i)) m := by rw [h]
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, permMap_apply_basis, permMap_apply_basis,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, permMap_apply_basis, permMap_apply_basis,
       Equiv.swap_apply_left, diagMap_apply_basis, diagMap_apply_basis, zsmd_equivFun_smul_apply,
       zsmd_equivFun_smul_apply] at h1
     have hc : pairUnit p i j c j = c⁻¹ := by
@@ -574,7 +574,7 @@ private theorem zsmd_sign_not_mem_gmmn (hp : p ≠ 2) (f : Module.Basis (Fin n) 
     have h1 : f.equivFun (diagMap p f (fun j => if j = k then (-1 : (ZMod p)ˣ) else 1)
           (f i)) m =
         f.equivFun ((diagMap p f d * permMap p f σ) (f i)) m := by rw [hform]
-    rw [diagMap_apply_basis, LinearEquiv.mul_apply, permMap_apply_basis, diagMap_apply_basis,
+    rw [diagMap_apply_basis, mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis,
       zsmd_equivFun_smul_apply, zsmd_equivFun_smul_apply] at h1
     exact h1
   have hsigma : ∀ i, σ i = i := by
@@ -621,7 +621,7 @@ private theorem zsmd_shape_gmmn (hp : p ≠ 2) (f : Module.Basis (Fin n) (ZMod p
   have hmon : ∃ (σ : Equiv.Perm (Fin n)) (c : Fin n → ZMod p), (∀ i, c i ≠ 0) ∧
       ∀ i, x (f i) = c i • f (σ i) := by
     refine ⟨σ, fun i => (d (σ i) : ZMod p), fun i => Units.ne_zero (d (σ i)), fun i => ?_⟩
-    rw [hxform, LinearEquiv.mul_apply, permMap_apply_basis, diagMap_apply_basis]
+    rw [hxform, mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]
   rcases eq_sign_or_eq_twist_of_isRefl hp f hxr hmon with ⟨k, hk⟩ | ⟨i, j, hij, c, hc⟩
   · exact (zsmd_sign_not_mem_gmmn hp f hi k (hk ▸ hx)).elim
   · have hdc : d (σ i) = c⁻¹ := (zsmd_extract_twist f hij (hxform.symm.trans hc)).2
@@ -642,7 +642,7 @@ private theorem zsmd_shape_g2mmn (hp : p ≠ 2) (f : Module.Basis (Fin n) (ZMod 
   have hmon : ∃ (σ : Equiv.Perm (Fin n)) (c : Fin n → ZMod p), (∀ i, c i ≠ 0) ∧
       ∀ i, x (f i) = c i • f (σ i) := by
     refine ⟨σ, fun i => (d (σ i) : ZMod p), fun i => Units.ne_zero (d (σ i)), fun i => ?_⟩
-    rw [hxform, LinearEquiv.mul_apply, permMap_apply_basis, diagMap_apply_basis]
+    rw [hxform, mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]
   rcases eq_sign_or_eq_twist_of_isRefl hp f hxr hmon with ⟨k, hk⟩ | ⟨i, j, hij, c, hc⟩
   · exact Or.inl ⟨k, hk⟩
   · have hdc : d (σ i) = c⁻¹ := (zsmd_extract_twist f hij (hxform.symm.trans hc)).2

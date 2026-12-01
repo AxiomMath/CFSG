@@ -84,6 +84,7 @@ theorem rk_splitSub_dotPerp (n : ℕ) (D : Submodule (ZMod 2) (Fin n → ZMod 2)
   show padicValNat 2 (Nat.card (splitSub n D (dotPerp n D))) = n
   rw [card_splitSub, natCard_submodule_zmod_two, natCard_submodule_zmod_two, ← pow_add,
     add_comm (Module.finrank (ZMod 2) D), h]
-  exact padicValNat.prime_pow n
+  rw [Nat.padicValNat_def]
+  exact Nat.multiplicity_prime_pow (p := 2) n
 
 end CFSG.ASVolI.ChH

@@ -1748,7 +1748,10 @@ theorem barX_ne_bot_aux {p : ℕ} {X L : Subgroup G} (hL : GLAPComponent p X L) 
   obtain ⟨-, hsimple⟩ := h3.2.2
   have := hsimple.toNontrivial
   have hss : Subsingleton (↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) ⧸
-      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) := inferInstance
+      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) := by
+    show Subsingleton (Quotient (QuotientGroup.leftRel
+      (Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)))))
+    infer_instance
   exact (not_subsingleton_iff_nontrivial.2 inferInstance) hss
 
 theorem comp_mem_of_le_sSup {p : ℕ} (_hp : p.Prime) {X L : Subgroup G} (S : Set (Subgroup G))

@@ -328,7 +328,7 @@ theorem uc22p22g_cent_nat (ρ : Representation (ZMod 2) H W) (hfaith : Function.
     have h1 := Subgroup.mem_centralizer_iff.1 hc (h : H) h.2
     have h2 : ρ ((h : H) * c) = ρ (c * (h : H)) := by rw [h1]
     have h3 := congrArg (fun f : W →ₗ[ZMod 2] W => f x) h2
-    simp only [map_mul, Module.End.mul_apply] at h3
+    simp only [map_mul, mul_apply_eq_comp] at h3
     exact h3.symm
   have hTcomm : ∀ g : ↥(StatedSL 2 F), ∀ y,
       T (((g : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) *ᵥ y) =
@@ -362,12 +362,12 @@ theorem uc22p22g_cent_nat (ρ : Representation (ZMod 2) H W) (hfaith : Function.
     | zero => intro x; simp
     | succ j ih =>
       intro x
-      rw [pow_succ, Module.End.mul_apply, ih, hψc, smul_smul, ← pow_succ]
+      rw [pow_succ, mul_apply_eq_comp, ih, hψc, smul_smul, ← pow_succ]
   have hρ1 : (ρ c) ^ (p ^ k) = 1 := by rw [← map_pow, hck, map_one]
   have hμ1 : μ ^ (p ^ k) = 1 := by
     obtain ⟨x, -, hx⟩ := hsurj ![1, 0]
     have h1 := hψpow (p ^ k) x
-    rw [hρ1, Module.End.one_apply, hx] at h1
+    rw [hρ1, one_apply_eq_self, hx] at h1
     have h2 := congrFun h1 0
     simp at h2
     exact h2.symm
@@ -488,7 +488,7 @@ theorem uc22p22g_centRank8_holds :
     have h1 := Subgroup.mem_centralizer_iff.1 hc ((eSL.symm g : ↥L) : H) (eSL.symm g).2
     have h2 : ρ (((eSL.symm g : ↥L) : H) * c) = ρ (c * ((eSL.symm g : ↥L) : H)) := by rw [h1]
     have h3 := congrArg (fun f : W →ₗ[ZMod 2] W => f v) h2
-    simp only [map_mul, Module.End.mul_apply] at h3
+    simp only [map_mul, mul_apply_eq_comp] at h3
     rw [hρ']
     exact h3.symm
   obtain ⟨ψ, hψ⟩ := (mem_endRing_iff ρ' (ρ c)).2 hcomm
@@ -501,7 +501,7 @@ theorem uc22p22g_centRank8_holds :
       rw [h0] at this
       simpa using this.symm
     have h2 : ρ (c⁻¹) (ρ c v) = v := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
       rfl
     rw [h1, map_zero] at h2
     exact h2.symm

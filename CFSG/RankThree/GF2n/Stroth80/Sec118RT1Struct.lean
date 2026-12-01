@@ -148,8 +148,8 @@ theorem Ctx.mem_XbarPre_of_eta_eq_one (hc : Ctx M Q Z B) (h : GlobalModelData M 
     have h2 : φ x' z = z := hc.action_fixes_orthogonal_of_mem_XbarH h φ hφπ x hz
     have h3 : φ x'⁻¹ z = z := by
       calc φ x'⁻¹ z = φ x'⁻¹ (φ x' z) := by rw [h2]
-        _ = z := by rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl
-    rw [map_mul, LinearEquiv.mul_apply, h3, h1]
+        _ = z := by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl
+    rw [map_mul, mul_apply_eq_comp, h3, h1]
   have hq : ((l * x'⁻¹ : ↥(H0 M Z)) : G) ∈ Q :=
     hc.mem_Q_of_tensor_eq_one h φ hφπ hsup e₁ e₂ σ η hT (l * x'⁻¹) hperp hσl' hηl'
   have hxX : ((x' : ↥(H0 M Z)) : G) ∈ XbarPre M Q Z B := (mem_XbarH_iff hc _).mp x.2

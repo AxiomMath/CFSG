@@ -316,7 +316,7 @@ theorem exists_translate0 (H : ℕ) : ∀ n : ND K, (∃ β : ↥Psi0, n β ≠ 
           hhtδ⟩
         refine ⟨g * ⟨⟨xE (-(Pi.single i 1 : Rt)) 1, xE_mem_LamG (neg_mem_Perp hγP) 1⟩,
           xE_mem_linNorm0 (neg_mem_Perp hγP) (Or.inl (by rw [pr_neg0, hγpr, neg_zero])) 1⟩, ?_⟩
-        rw [map_mul, LinearEquiv.mul_apply]
+        rw [map_mul, mul_apply_eq_comp]
         exact hg
 
 theorem lemmaS_D (n : ND K) (hn : n ≠ 0) : ∃ g : ↥(PΛ K), tauD (AdΛ K g n) ≠ 0 := by

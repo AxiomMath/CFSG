@@ -24,7 +24,7 @@ theorem monic_X_pow_three_sub_C : (X ^ 3 - C c : K[X]).Monic :=
   monic_X_pow_sub_C c (by norm_num)
 
 theorem natDegree_X_pow_three_sub_C : (X ^ 3 - C c : K[X]).natDegree = 3 :=
-  natDegree_X_pow_sub_C
+  natDegree_X_pow_sub_C (n := 3) c
 
 section Endomorphism
 
@@ -106,8 +106,8 @@ theorem det_eq_sq_of_finrank_six (hc : ∀ x : K, x ^ 3 ≠ c) {f : V →ₗ[K] 
       have h3 : f (f (f x)) = c • x := by
         have := congrArg (fun g : V →ₗ[K] V => g x) hf
         simpa [pow_succ] using this
-      simp only [pow_succ, pow_zero, one_mul, Module.End.mul_apply, Submodule.mapQ_apply,
-        LinearMap.smul_apply, Module.End.one_apply]
+      simp only [pow_succ, pow_zero, one_mul, mul_apply_eq_comp, Submodule.mapQ_apply,
+        LinearMap.smul_apply, one_apply_eq_self]
       rw [h3]
       rfl
   rw [LinearMap.det_eq_det_mul_det W f hinv, det_eq_of_finrank_three hc hres hW3',

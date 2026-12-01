@@ -189,8 +189,8 @@ theorem concA_of_modelA (H : P3Hyp q S B) (hZ : Subgroup.center ↥S = ⊥) {X :
   have hB'cent : B' ≤ Subgroup.centralizer ({φ t} : Set Ω) := by
     refine sup_le (fun b hb => Subgroup.mem_centralizer_singleton_iff.2 (hB₀S b hb _ htS)) ?_
     rintro _ ⟨a, ha, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.1 (hAt ha)]
+    exact Subgroup.mem_centralizer_singleton_iff.2
+      ((Subgroup.mem_centralizer_singleton_iff.1 (hAt ha)).map φ)
   have htφ1 : φ t ≠ 1 := fun h => ht1 (hφ (h.trans (map_one φ).symm))
   have htφ2 : φ t ^ 2 = 1 := by rw [← map_pow, ht2, map_one]
   have hT2 : IsPGroup 2 (Subgroup.zpowers (φ t)) := by

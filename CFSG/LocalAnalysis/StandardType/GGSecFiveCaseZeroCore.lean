@@ -121,7 +121,7 @@ private lemma ggCZ_image_root {e : Fin m → V} {φ : Fin m → Module.Dual (ZMo
   have hconj : ∀ v, (t * rα * t⁻¹) v = v - ggCZForm φ v (t α) • t α := by
     intro v
     rw [ht_inv]
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [Module.reflection_apply (t v) hα]
     rw [map_sub, map_smul]
     rw [ggCZ_t_involutive hB htu v]

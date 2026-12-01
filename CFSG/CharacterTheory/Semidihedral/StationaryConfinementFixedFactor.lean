@@ -18,7 +18,7 @@ theorem le_normalizer_map_of_normal {G : Type*} [Group G] [Finite G] (K : Subgro
   intro g hg
   apply Subgroup.mem_normalizer_fintype
   rintro _ ⟨y, hy, rfl⟩
-  exact ⟨⟨g, hg⟩ * y * ⟨g, hg⟩⁻¹, Subgroup.Normal.conj_mem inferInstance y hy _, rfl⟩
+  exact ⟨⟨g, hg⟩ * y * ⟨g, hg⟩⁻¹, Subgroup.Normal.conj_mem y hy _, rfl⟩
 
 theorem mul_comm_of_isCyclic {G : Type*} [Group G] {W : Subgroup G} [IsCyclic W] :
     ∀ w ∈ W, ∀ w' ∈ W, w * w' = w' * w := by
@@ -154,6 +154,7 @@ theorem stationary_all_prime_odd_core_has_cyclic_fixed_factor_and_fixed_free_com
     intro _ _ a ha ha1 x hx hax
     have hmem : x ∈ U ⊓ Subgroup.centralizer ({a} : Set G) := by
       refine ⟨hx, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
+      show x * a = a * x
       nth_rewrite 1 [← hax]
       group
     rw [hfree a ha ha1, Subgroup.mem_bot] at hmem

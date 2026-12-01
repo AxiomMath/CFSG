@@ -89,7 +89,7 @@ theorem hB_of_localLieSystems (hp2 : p ≠ 2) (h0 : ModelClauseZero) (hA1 : Fund
       have hcent : D.Q i ≤ Subgroup.centralizer ({t} : Set (OddQuot f₀)) := by
         rw [← hQeq]
         rintro _ ⟨l, hl, rfl⟩
-        rw [Subgroup.mem_centralizer_singleton_iff, ht, ← map_mul, ← map_mul]
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ht, ← map_mul, ← map_mul]
         exact congrArg (oddQuotMk f₀) (Subtype.ext (hz₀.central l hl).symm)
       have hRQ : CFSG.Open.IsQuasisimple ↥(D.Q i ⊓ Subgroup.centralizer ({t} : Set (OddQuot f₀))) :=
         Components.quasisimple_of_equiv

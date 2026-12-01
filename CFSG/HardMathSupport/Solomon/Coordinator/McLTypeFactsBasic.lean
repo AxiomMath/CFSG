@@ -13,21 +13,21 @@ open scoped commutatorElement
       (∀ φ : MulAut W, φ ^ 3 = 1 → ∃ w : W, φ = MulAut.conj w) ∧
         Subgroup.center W = ⊥ ∧ ∀ q : ℕ, q.Prime → q ∣ Nat.card W → q = 2 ∨ q = 3) ∧
     (¬ Group.IsSolvable W →
-      (IsSimpleGroup ↥(⨅ n : ℕ, derivedSeries W n) ∧
-        ∃ a b : ↥(⨅ n : ℕ, derivedSeries W n), a * b ≠ b * a) ∧
-      ∀ q : ℕ, q.Prime → q ≠ 2 → q ∣ Nat.card W → q ∣ Nat.card ↥(⨅ n : ℕ, derivedSeries W n))
+      (IsSimpleGroup ↥(⨅ n : ℕ, Subgroup.derivedSeries W n) ∧
+        ∃ a b : ↥(⨅ n : ℕ, Subgroup.derivedSeries W n), a * b ≠ b * a) ∧
+      ∀ q : ℕ, q.Prime → q ≠ 2 → q ∣ Nat.card W → q ∣ Nat.card ↥(⨅ n : ℕ, Subgroup.derivedSeries W n))
 
 section Transport
 
 variable {W W' : Type} [Group W] [Group W']
 
 theorem mcltf_map_iInf_derivedSeries (e : W ≃* W') :
-    (⨅ n : ℕ, derivedSeries W n).map e.toMonoidHom = ⨅ n : ℕ, derivedSeries W' n := by
+    (⨅ n : ℕ, Subgroup.derivedSeries W n).map e.toMonoidHom = ⨅ n : ℕ, Subgroup.derivedSeries W' n := by
   rw [Subgroup.map_iInf _ e.injective]
-  exact iInf_congr fun n => map_derivedSeries_eq e.surjective n
+  exact iInf_congr fun n => Subgroup.map_derivedSeries_eq e.surjective n
 
 @[expose] noncomputable def mcltf_iInfEquiv (e : W ≃* W') :
-    ↥(⨅ n : ℕ, derivedSeries W n) ≃* ↥(⨅ n : ℕ, derivedSeries W' n) :=
+    ↥(⨅ n : ℕ, Subgroup.derivedSeries W n) ≃* ↥(⨅ n : ℕ, Subgroup.derivedSeries W' n) :=
   (e.subgroupMap _).trans (MulEquiv.subgroupCongr (mcltf_map_iInf_derivedSeries e))
 
 @[expose] def mcltf_autConj (e : W ≃* W') (φ : MulAut W) : MulAut W' :=
@@ -52,8 +52,8 @@ theorem mcltf_facts_of_mulEquiv (e : W ≃* W') (h : mcltf_Facts W') : mcltf_Fac
     ⟨fun _ => Group.isSolvable_of_surjective (f := e.toMonoidHom) e.surjective,
       fun _ => Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective⟩
   have hcard : Nat.card W = Nat.card W' := Nat.card_congr e.toEquiv
-  have hcardD : Nat.card ↥(⨅ n : ℕ, derivedSeries W n) =
-      Nat.card ↥(⨅ n : ℕ, derivedSeries W' n) := Nat.card_congr (mcltf_iInfEquiv e).toEquiv
+  have hcardD : Nat.card ↥(⨅ n : ℕ, Subgroup.derivedSeries W n) =
+      Nat.card ↥(⨅ n : ℕ, Subgroup.derivedSeries W' n) := Nat.card_congr (mcltf_iInfEquiv e).toEquiv
   refine ⟨fun hs => ?_, fun hs => ?_⟩
   · obtain ⟨ha, hc, hp⟩ := h1 (hsolv.mp hs)
     refine ⟨fun φ hφ => ?_, ?_, fun q hq hqd => hp q hq (hcard ▸ hqd)⟩
@@ -98,24 +98,24 @@ theorem mcltf_commutator_eq_self (L : Subgroup W) [IsSimpleGroup L]
     exact hab hc
   · exact h
 
-theorem mcltf_facts_of_derived (L : Subgroup W) (k : ℕ) (hk : derivedSeries W k = L)
+theorem mcltf_facts_of_derived (L : Subgroup W) (k : ℕ) (hk : Subgroup.derivedSeries W k = L)
     (hs : IsSimpleGroup L) (hna : ∃ a b : L, a * b ≠ b * a)
     (hq : ∀ q : ℕ, q.Prime → q ≠ 2 → q ∣ Nat.card W → q ∣ Nat.card L) : mcltf_Facts W := by
   have hperf := mcltf_commutator_eq_self L hna
-  have hD : ∀ j : ℕ, derivedSeries W (k + j) = L := by
+  have hD : ∀ j : ℕ, Subgroup.derivedSeries W (k + j) = L := by
     intro j
     induction j with
     | zero => exact hk
-    | succ j ih => rw [← add_assoc, derivedSeries_succ, ih, hperf]
-  have hinf : (⨅ n : ℕ, derivedSeries W n) = L := by
+    | succ j ih => rw [← add_assoc, Subgroup.derivedSeries_succ, ih, hperf]
+  have hinf : (⨅ n : ℕ, Subgroup.derivedSeries W n) = L := by
     refine le_antisymm ((iInf_le _ k).trans hk.le) (le_iInf fun n => ?_)
     rcases le_total n k with hnk | hkn
-    · exact hk.symm.le.trans (derivedSeries_antitone W hnk)
+    · exact hk.symm.le.trans (Subgroup.derivedSeries_antitone W hnk)
     · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hkn
       exact (hD j).symm.le
   have hns : ¬ Group.IsSolvable W := by
     rintro ⟨n, hn⟩
-    have hle : L ≤ derivedSeries W n := by
+    have hle : L ≤ Subgroup.derivedSeries W n := by
       rw [← hinf]
       exact iInf_le _ n
     rw [hn, le_bot_iff] at hle
@@ -129,7 +129,7 @@ theorem mcltf_facts_of_derived (L : Subgroup W) (k : ℕ) (hk : derivedSeries W 
   exact ⟨⟨hs, hna⟩, hq⟩
 
 theorem mcltf_facts_of_derived_index_two [Finite W] (L : Subgroup W) (k : ℕ)
-    (hk : derivedSeries W k = L) (hs : IsSimpleGroup L) (hna : ∃ a b : L, a * b ≠ b * a)
+    (hk : Subgroup.derivedSeries W k = L) (hs : IsSimpleGroup L) (hna : ∃ a b : L, a * b ≠ b * a)
     (hidx : L.index = 2) : mcltf_Facts W := by
   refine mcltf_facts_of_derived L k hk hs hna fun q hq hq2 hqd => ?_
   rw [← L.card_mul_index, hidx] at hqd
@@ -147,7 +147,7 @@ theorem mcltf_exists_ne_of_perfect {G : Type*} [Group G] [Nontrivial G] (h : com
 
 theorem mcltf_facts_of_simple [IsSimpleGroup W] (hna : ∃ a b : W, a * b ≠ b * a) :
     mcltf_Facts W := by
-  refine mcltf_facts_of_derived ⊤ 0 (derivedSeries_zero W)
+  refine mcltf_facts_of_derived ⊤ 0 (Subgroup.derivedSeries_zero W)
     (Subgroup.topEquiv.isSimpleGroup) ?_ fun q _ _ hqd => ?_
   · obtain ⟨a, b, hab⟩ := hna
     exact ⟨⟨a, Subgroup.mem_top a⟩, ⟨b, Subgroup.mem_top b⟩, fun h => hab (by

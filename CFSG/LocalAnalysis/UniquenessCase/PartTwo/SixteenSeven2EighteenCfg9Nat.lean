@@ -24,7 +24,7 @@ private lemma s16c167_isIrr_of_binaryNatSummand {L : Subgroup (MulAut W)} {I : S
 private lemma s16c167_card_of_binaryNatSummand {L : Subgroup (MulAut W)} {I : Subgroup W}
     (h : BinaryNaturalSL L I ⊥ 3 1) : Nat.card ↥I = 8 := by
   obtain ⟨K, _, _, hKcard, _, hπ⟩ := h
-  have : Fintype K := Fintype.ofFinite K
+  have hfinK : Fintype K := Fintype.ofFinite K
   obtain ⟨e, -⟩ := CFSG.Quasithin.B5.exists_linModel hπ
   rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, Fintype.card_multiplicative,
     Fintype.card_fun, Fintype.card_fin, ← Nat.card_eq_fintype_card, hKcard]
@@ -60,13 +60,13 @@ theorem s16c167_rk_natSum3 {L : Subgroup (MulAut W)} {J : Subgroup W} (h : NatSu
   rw [← hsum]
   have hI₀ : rk ↥I₀ = 3 := by
     show padicValNat 2 (Nat.card ↥I₀) = 3
-    rw [hc₀, show (8 : ℕ) = 2 ^ 3 by norm_num, padicValNat.prime_pow]
+    rw [hc₀, show (8 : ℕ) = 2 ^ 3 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hI₁ : rk ↥I₁ = 3 := by
     show padicValNat 2 (Nat.card ↥I₁) = 3
-    rw [hc₁, show (8 : ℕ) = 2 ^ 3 by norm_num, padicValNat.prime_pow]
+    rw [hc₁, show (8 : ℕ) = 2 ^ 3 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hI₂ : rk ↥I₂ = 3 := by
     show padicValNat 2 (Nat.card ↥I₂) = 3
-    rw [hc₂, show (8 : ℕ) = 2 ^ 3 by norm_num, padicValNat.prime_pow]
+    rw [hc₂, show (8 : ℕ) = 2 ^ 3 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hsup₁ : rk ↥(I₀ ⊔ I₁) = 6 := by
     have h := rk_sup_add_rk_inf I₀ I₁
     rw [h01, rk_bot, hI₀, hI₁] at h

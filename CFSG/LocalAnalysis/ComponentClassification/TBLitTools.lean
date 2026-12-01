@@ -24,7 +24,7 @@ theorem mulAut_eq_one_of_forall_mem_center {Q : Type*} [Group Q] [Group.IsPerfec
           _ = q⁻¹ * σ q * (r⁻¹ * σ r) := by group) }
   have hker : f.ker = ⊤ := by
     rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := Q)]
-    exact Abelianization.commutator_subset_ker f
+    exact Group.Abelianization.commutator_le_ker f
   refine MulEquiv.ext fun q => ?_
   have hq : f q = 1 := MonoidHom.mem_ker.mp (hker ▸ mem_top q)
   have h1 : q⁻¹ * σ q = 1 := congrArg Subtype.val hq

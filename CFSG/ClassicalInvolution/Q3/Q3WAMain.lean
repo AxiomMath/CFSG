@@ -21,7 +21,7 @@ theorem map_blockSL {K K' : Type} [Field K] [Field K'] (e : K →+* K') {m k i :
   rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_blockSL, coe_blockSL,
     Matrix.SpecialLinearGroup.map_apply_coe]
   ext a b
-  simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Phan.blockMat_apply]
+  simp only [Matrix.map_apply, Phan.blockMat_apply]
   split_ifs with hab
   · rfl
   · by_cases hb : a = b

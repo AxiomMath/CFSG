@@ -46,8 +46,8 @@ theorem card_fix_le [Finite F] {n : ℕ} (hn : 1 ≤ n) :
   have := Fintype.ofFinite F
   let P : F[X] := X ^ 2 ^ n - X
   have h2n : 1 < 2 ^ n := Nat.one_lt_two_pow (by omega)
-  have hdeg : P.natDegree = 2 ^ n := FiniteField.X_pow_card_sub_X_natDegree_eq F h2n
-  have hP0 : P ≠ 0 := FiniteField.X_pow_card_sub_X_ne_zero F h2n
+  have hdeg : P.natDegree = 2 ^ n := Polynomial.natDegree_X_pow_sub_X (R := F) h2n
+  have hP0 : P ≠ 0 := Polynomial.X_pow_sub_X_ne_zero (R := F) h2n
   let Z : Finset F := Finset.univ.filter fun x => sig n x = x
   have hZ : Z.val ⊆ P.roots := by
     intro x hx

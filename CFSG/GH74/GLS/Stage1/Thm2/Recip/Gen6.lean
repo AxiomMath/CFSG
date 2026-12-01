@@ -141,7 +141,7 @@ theorem exists_adjust (h44 : II4_44) (hAut : II4_Aut) (hG : IsKProperSimple G) {
   have e3 : phi K (h' : G)⁻¹ (inv_mem hhN) = MulAut.conj (hatMk K h')⁻¹ := by
     have := phi_of_mem K (inv_mem h'.2)
     rw [this, ← map_inv]
-    try rfl
+    rfl
   have hphi : phi K ((h' : G) * s * (h' : G)⁻¹) hs'N = phi K t htN := by
     rw [e1, e2, e3, hqs, hqt, ← map_mul, ← map_mul, hc]
   have h1 : phi K ((h' : G) * s * (h' : G)⁻¹ * t) (mul_mem hs'N htN) = 1 := by

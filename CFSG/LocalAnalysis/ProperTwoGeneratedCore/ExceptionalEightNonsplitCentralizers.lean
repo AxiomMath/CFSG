@@ -27,7 +27,7 @@ theorem ncard_subgroup_conj_mul_card_inf_centralizer (H : Subgroup Y) [Finite H]
   have hstab : MulAction.stabilizer H g = (Subgroup.centralizer {g}).subgroupOf H := by
     ext h
     rw [MulAction.mem_stabilizer_iff, hsmul, Subgroup.mem_subgroupOf,
-      Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
+      Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, mul_inv_eq_iff_eq_mul]
   have hcard := (MulAction.stabilizer H g).index_mul_card
   rw [MulAction.index_stabilizer, horb, hstab, ← Subgroup.inf_subgroupOf_left,
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv] at hcard

@@ -19,7 +19,7 @@ private theorem even_finrank_ker_add_one_of_det_eq_one {K V : Type*} [Field K] [
   have hff : ∀ v : V, f (f v) = v := by
     intro v
     have h := congr($hf v)
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   let Vp : Submodule K V := LinearMap.ker (f - 1)
   let W : Submodule K V := LinearMap.ker (f + 1)
   have hcompl : IsCompl Vp W := by
@@ -35,7 +35,7 @@ private theorem even_finrank_ker_add_one_of_det_eq_one {K V : Type*} [Field K] [
       have hv2 : f v = -v := by
         have h := (Submodule.mem_inf.mp hv).2
         change v ∈ LinearMap.ker (f + 1) at h
-        rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply,
+        rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self,
           add_eq_zero_iff_eq_neg] at h
         exact h
       have hvv : v = -v := hv1.symm.trans hv2
@@ -58,13 +58,13 @@ private theorem even_finrank_ker_add_one_of_det_eq_one {K V : Type*} [Field K] [
       · change (2 : K)⁻¹ • (v + f v) ∈ LinearMap.ker (f - 1)
         rw [LinearMap.mem_ker]
         have hz : (f - 1) (v + f v) = 0 := by
-          rw [LinearMap.sub_apply, Module.End.one_apply, LinearMap.map_add, hff v]
+          rw [LinearMap.sub_apply, one_apply_eq_self, LinearMap.map_add, hff v]
           abel
         rw [LinearMap.map_smul, hz, smul_zero]
       · change (2 : K)⁻¹ • (v - f v) ∈ LinearMap.ker (f + 1)
         rw [LinearMap.mem_ker]
         have hz : (f + 1) (v - f v) = 0 := by
-          rw [LinearMap.add_apply, Module.End.one_apply, LinearMap.map_sub, hff v]
+          rw [LinearMap.add_apply, one_apply_eq_self, LinearMap.map_sub, hff v]
           abel
         rw [LinearMap.map_smul, hz, smul_zero]
   let P : (Vp × W) ≃ₗ[K] V := Submodule.prodEquivOfIsCompl Vp W hcompl
@@ -82,7 +82,7 @@ private theorem even_finrank_ker_add_one_of_det_eq_one {K V : Type*} [Field K] [
     have hy : f (y : V) = -y := by
       have h := y.2
       change (y : V) ∈ LinearMap.ker (f + 1) at h
-      rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply,
+      rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self,
         add_eq_zero_iff_eq_neg] at h
       exact h
     have hPxy : (P : (Vp × W) →ₗ[K] V) (x, y) = (x : V) + (y : V) := by
@@ -115,8 +115,8 @@ theorem t5_cplx_perfect_parity {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
   let u : Module.End (ZMod 3) V := (c : V →ₗ[ZMod 3] V)
   have hu : u * u = (-1 : ZMod 3) • (1 : Module.End (ZMod 3) V) + (0 : ZMod 3) • u := by
     ext v
-    simp only [Module.End.mul_apply, LinearMap.smul_apply,
-      Module.End.one_apply, zero_smul, add_zero]
+    simp only [mul_apply_eq_comp, LinearMap.smul_apply,
+      one_apply_eq_self, zero_smul, add_zero]
     change c (c v) = (-1 : ZMod 3) • v
     rw [hc v]
     simp
@@ -144,7 +144,7 @@ theorem t5_cplx_perfect_parity {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     intro z v
     show f9 z v = z.re • v + z.im • c v
     rw [hf9_apply]
-    simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply]
+    simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self]
     rfl
   let hrho9 (x : A) : V →ₗ[F9] V :=
     { toFun := fun v => ρ x v
@@ -152,7 +152,7 @@ theorem t5_cplx_perfect_parity {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
       map_smul' := fun z v => by
         show ρ x (f9 z v) = f9 z (ρ x v)
         rw [hf9_apply z]
-        simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply]
+        simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self]
         rw [(ρ x).map_add, (ρ x).map_smul, (ρ x).map_smul]
         change z.re • ρ x v + z.im • ρ x (c v) = z.re • ρ x v + z.im • c (ρ x v)
         rw [hcomm x v] }
@@ -180,7 +180,7 @@ theorem t5_cplx_perfect_parity {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
   let δ : A →* F9ˣ := (LinearEquiv.det : (V ≃ₗ[F9] V) →* F9ˣ).comp rho9
   have hda : δ a = 1 := by
     have : Group.IsPerfect ↥P := hP
-    have h := Abelianization.commutator_subset_ker (δ.comp P.subtype)
+    have h := Group.Abelianization.commutator_le_ker (δ.comp P.subtype)
     simp only [Group.IsPerfect.commutator_eq_top] at h
     have hmem := h (Subgroup.mem_top (⟨a, ha⟩ : ↥P))
     rw [MonoidHom.mem_ker] at hmem
@@ -195,8 +195,8 @@ theorem t5_cplx_perfect_parity {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     rwa [hmap] at h2
   have hff : hrho9 a * hrho9 a = 1 := by
     ext v
-    rw [Module.End.mul_apply, hrho9_apply a (hrho9 a v), hrho9_apply a v,
-      Module.End.one_apply]
+    rw [mul_apply_eq_comp, hrho9_apply a (hrho9 a v), hrho9_apply a v,
+      one_apply_eq_self]
     exact ha2 v
   have hneg : (-1 : F9) ≠ 1 := by
     have : Fact (2 < 3) := ⟨by norm_num⟩
@@ -205,7 +205,7 @@ theorem t5_cplx_perfect_parity {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     even_finrank_ker_add_one_of_det_eq_one (hrho9 a) hff hf_det hneg
   have hW9 : ∀ v, v ∈ LinearMap.ker (hrho9 a + 1) ↔ ρ a v = -v := by
     intro v
-    simp only [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply,
+    simp only [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self,
       add_eq_zero_iff_eq_neg, hrho9_apply a v]
   have hWeq : (LinearMap.ker (hrho9 a + 1)).restrictScalars (ZMod 3) = W := by
     ext v

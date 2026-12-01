@@ -109,11 +109,17 @@ theorem exists_isBlockTorusModel {K : Type} [Field K] [Finite K] [CharP K 2] {d 
   rcases Nat.eq_zero_or_pos d with hd | hd
   ·
     subst hd
+    -- `HasQuotient.Quotient` is no longer unfolded by instance search, so the
+    -- `Subsingleton` instance of this quotient of the trivial group must be
+    -- unfolded by hand.
+    have hsub0 : Subsingleton (projectiveSL 0 K) := by
+      change Subsingleton (Quotient (QuotientGroup.leftRel (scalars 0 K)))
+      infer_instance
     have hL1 : Subsingleton L' := by
       have htop : Subgroup.center L' = ⊤ := by
         rw [eq_top_iff]
         intro x _
-        exact hker (by rw [MonoidHom.mem_ker]; exact Subsingleton.elim _ _)
+        exact hker (by rw [MonoidHom.mem_ker]; exact hsub0.elim _ _)
       have hbot : (⊤ : Subgroup L') = ⊥ := by
         rw [← hperf]
         exact (commutator_eq_bot_iff_center_eq_top L').mpr htop

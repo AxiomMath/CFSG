@@ -102,7 +102,7 @@ theorem wSet_eq_singleton_of_normal (hΩ : HypOmegaGen Ω) (h2 : ∀ J ∈ Ω, I
       obtain ⟨k, hk⟩ := hLL'2.exists_card_eq
       have hcard := Subgroup.card_le_of_le hle
       rw [hk] at h1 hcard
-      rw [padicValNat.prime_pow] at h1
+      rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow] at h1
       have : 2 ^ k ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) h1
       omega
     subst hLL'

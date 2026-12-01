@@ -70,7 +70,7 @@ theorem commutator_le_range_toPGL {F₀ : Type*} [Field F₀] [Finite F₀]
   have : IsCyclic (PGL2 F₀ ⧸ S) := isCyclic_of_prime_card (p := 2) hidx
   let : CommGroup (PGL2 F₀ ⧸ S) := IsCyclic.commGroup
   simpa only [QuotientGroup.ker_mk'] using
-    Abelianization.commutator_subset_ker (QuotientGroup.mk' S)
+    Group.Abelianization.commutator_le_ker (QuotientGroup.mk' S)
 
 theorem le_of_isPerfect {G : Type*} [Group G] {N R : Subgroup G} (hN : Group.IsPerfect N)
     (hR : commutator G ≤ R) : N ≤ R :=

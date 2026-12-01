@@ -121,7 +121,7 @@ theorem Hyp.exists_proj_eq_of_mem_HB (hGMS : GMSK.GMSUnitarySharpKRankOneStateme
     ∃ c ∈ normalizer (d.B₁ : Set G) ⊓ centralizer ({d.t} : Set G),
       ∃ hc : c ∈ normalizer (d.F : Set G), proj d.F ⟨c, hc⟩ = x := by
   obtain ⟨⟨n, hnF⟩, -, rfl⟩ := exists_proj_of_mem_bar (Subgroup.mem_inf.1 hx).1
-  have hcomm := mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 hx).2
+  have hcomm := (mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 hx).2).eq
   rw [← map_mul, ← map_mul, proj_eq_proj_iff] at hcomm
   change (n * d.t)⁻¹ * (d.t * n) ∈ d.F at hcomm
   have hnt : (n * d.t * n⁻¹)⁻¹ * d.t ∈ d.F := by
@@ -277,8 +277,8 @@ theorem Hyp.AB_le (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp) :
   have hn' := hd.N₁_le (mem_subgroupOf.1 hn)
   refine Subgroup.mem_inf.2 ⟨proj_mem_bar (hd.normalizer_B₁_le_normalizer_FB₃ hGMS hn'.1),
     mem_centralizer_singleton_iff.2 ?_⟩
-  rw [← map_mul, ← map_mul]
-  exact congrArg _ (Subtype.ext (mem_centralizer_singleton_iff.1 hn'.2))
+  rw [commute_iff_eq, ← map_mul, ← map_mul]
+  exact congrArg _ (Subtype.ext (mem_centralizer_singleton_iff.1 hn'.2).eq)
 
 theorem Hyp.normalizes_AB (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp) :
     ∀ x ∈ HB d ⊓ centralizer ({hd.tB} : Set (Bar d.F)), ∀ g ∈ AB d, ∃ g' ∈ AB d, ∀ w ∈ YB d,
@@ -405,8 +405,8 @@ theorem Hyp.le_BB_of_normal (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd :
     intro c hc hcF
     refine Subgroup.mem_inf.2 ⟨proj_mem_bar (hd.normalizer_B₁_le_normalizer_FB₃ hGMS hc.1),
       mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← map_mul, ← map_mul]
-    exact congrArg _ (Subtype.ext (mem_centralizer_singleton_iff.1 hc.2))
+    rw [commute_iff_eq, ← map_mul, ← map_mul]
+    exact congrArg _ (Subtype.ext (mem_centralizer_singleton_iff.1 hc.2).eq)
   have hR'n : normalizer (d.B₁ : Set G) ⊓ centralizer ({d.t} : Set G) ≤
       normalizer (R' : Set G) := by
     intro c hc

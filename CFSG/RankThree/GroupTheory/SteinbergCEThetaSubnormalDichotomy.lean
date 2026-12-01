@@ -27,7 +27,7 @@ theorem le_of_isPerfect_of_le_sup_of_subgroupOf_normal {H : Type*} [Group H]
     have hxa : (x : H) * a⁻¹ ∈ N := by
       have han' : a * n = (x : H) := han
       rw [← han']
-      exact Subgroup.Normal.conj_mem inferInstance n hn a
+      exact (inferInstance : N.Normal).conj_mem n hn a
     refine ⟨⟨x * a⁻¹, L.mul_mem x.2 (L.inv_mem (hAL ha))⟩, hxa, ?_⟩
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
     have : (⟨x * a⁻¹, L.mul_mem x.2 (L.inv_mem (hAL ha))⟩ : L)⁻¹ * x = ⟨a, hAL ha⟩ :=

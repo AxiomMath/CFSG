@@ -30,7 +30,8 @@ theorem NoNormalZ4OrZ2xZ4.of_conj {C : Type*} [Group C] {H : Subgroup (MulAut C)
         calc ψ * (z * α) * ψ⁻¹ = ψ * z * ψ⁻¹ * (ψ * α * ψ⁻¹) := by group
           _ = ψ * α * ψ⁻¹ * (ψ * z * ψ⁻¹) := hzη
           _ = ψ * (α * z) * ψ⁻¹ := by group
-      simpa using this
+      rw [commute_iff_eq]
+      simpa only [mul_left_inj, mul_right_inj] using this
     · rintro ⟨z, ⟨hz, hzα⟩, rfl⟩
       refine ⟨⟨z, hz, rfl⟩, ?_⟩
       rw [← hψ]

@@ -126,7 +126,7 @@ theorem commutator_mem_of_commutator_mem {T L V : Subgroup G} {n : ℕ}
       intro x hx
       rw [show l ^ (m + 1) * x * (l ^ (m + 1))⁻¹ = l * (l ^ m * x * (l ^ m)⁻¹) * l⁻¹ by group,
         ih x hx, hconj _ (Additive.toMul ((ρ ^ m) (Additive.ofMul ⟨x, hx⟩))).2, pow_succ',
-        LinearEquiv.mul_apply]
+        mul_apply_eq_comp]
       rfl
   have hlV₁ : l ∈ Subgroup.normalizer (V₁ : Set G) := by
     refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun x hx => ?_)
@@ -142,7 +142,7 @@ theorem commutator_mem_of_commutator_mem {T L V : Subgroup G} {n : ℕ}
     (Subgroup.mem_inf.2 ⟨hlL', hlV₁⟩)
   set σ := l ^ 2 ^ k with hσ
   have hρ3' : ρ ^ 3 = 1 := LinearEquiv.ext fun x => by
-    rw [pow_three, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [pow_three, mul_apply_eq_comp, mul_apply_eq_comp]
     exact hρ3 x
   have hred : ρ ^ 2 ^ k = ρ ^ (2 ^ k % 3) := by
     conv_lhs => rw [← Nat.div_add_mod (2 ^ k) 3, pow_add, pow_mul, hρ3', one_pow, one_mul]
@@ -153,7 +153,7 @@ theorem commutator_mem_of_commutator_mem {T L V : Subgroup G} {n : ℕ}
     rcases two_pow_mod_three k with h1 | h2
     · rw [h1, pow_one, hρP _ hcP]
       rfl
-    · rw [h2, pow_two, LinearEquiv.mul_apply, hρP _ hcP, hρP _ hcP]
+    · rw [h2, pow_two, mul_apply_eq_comp, hρP _ hcP, hρP _ hcP]
       rfl
   have hσe : σ * e * σ⁻¹ * e⁻¹ ∉ V₁ := by
     intro hx
@@ -169,7 +169,7 @@ theorem commutator_mem_of_commutator_mem {T L V : Subgroup G} {n : ℕ}
       rw [h4]
       exact Submodule.add_mem _ (Submodule.mem_sup_left (Submodule.mem_sup_left h3))
         (Submodule.mem_sup_right (Submodule.mem_span_singleton_self e'))
-    · rw [h2, pow_two, LinearEquiv.mul_apply, hρa, hρb] at hx
+    · rw [h2, pow_two, mul_apply_eq_comp, hρa, hρb] at hx
       have h3 : (-e' - b') - e' ∈ subOf (V := V) V₁ := by
         rw [hmem, toMul_sub, Subgroup.coe_div, div_eq_mul_inv]
         exact hx

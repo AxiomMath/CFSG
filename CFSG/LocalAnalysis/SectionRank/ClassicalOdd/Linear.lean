@@ -26,7 +26,7 @@ theorem linBlock_zero (n a b : ℕ) : linBlock n a b (0 : Fin a × Fin b → K) 
 theorem linBlock_mul (n a b : ℕ) (s s' : Fin a × Fin b → K) :
     linBlock n a b s * linBlock n a b s' = 0 := by
   ext i k
-  rw [mul_apply, Matrix.zero_apply]
+  rw [Matrix.mul_apply, Matrix.zero_apply]
   refine Finset.sum_eq_zero fun j _ => ?_
   simp only [linBlock, of_apply]
   split_ifs with h1 h2 <;> first | omega | simp

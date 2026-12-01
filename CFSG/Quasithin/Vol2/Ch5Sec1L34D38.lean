@@ -274,7 +274,8 @@ theorem two_mul_rk_autSub_le_map {X B : Subgroup (MulAut W)} {V : Subgroup W} {t
       rk ↥(autSub B' Y) + rk ↥(B' ⊓ centSub Y) = rk ↥B' := by
     intro B' Y hBY
     unfold rk
-    rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', card_autSub_mul hBY]
+    simp only [Nat.padicValNat_def]
+    rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', card_autSub_mul hBY]
   have e1 := hrkAut hB₁V
   have e2 := hrkAut hBV
   have e3 : rk ↥(conjBy t⁻¹ B) = rk ↥B := rk_conjBy t⁻¹ B

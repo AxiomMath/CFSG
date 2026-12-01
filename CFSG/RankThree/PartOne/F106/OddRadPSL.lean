@@ -188,7 +188,7 @@ theorem commutator_fixed_fieldAut_le {n : ℕ} {K : Type} [Field K] (σ : K ≃+
     refine ⟨scalarElement c hc, scalars_le_center n K (scalarElement_mem_scalars c hc), ?_⟩
     apply Subtype.ext
     ext a b
-    simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+    simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
       Matrix.SpecialLinearGroup.coe_mul, coe_scalarElement, scalar_apply, Matrix.mul_diagonal]
     exact hent a b
   obtain ⟨z, hz, hzg⟩ := key g hx
@@ -199,7 +199,7 @@ theorem commutator_fixed_fieldAut_le {n : ℕ} {K : Type} [Field K] (σ : K ≃+
   refine mem_range_linearSubfieldInclusion.mpr ⟨⁅g, h⁆, fun i j => ?_, ?_⟩
   · have h1 := congrArg
       (fun m : SpecialLinearGroup (Fin n) K => (m : Matrix (Fin n) (Fin n) K) i j) hfix
-    simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply] at h1
+    simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply] at h1
     exact RingHom.mem_eqLocusField.mpr h1
   · rw [map_commutatorElement]
 

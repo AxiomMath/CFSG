@@ -89,9 +89,9 @@ theorem card_fixed_pow_two_pow {F : Type*} [Field F] [Finite F] [CharP F 2] {k :
     rw [add_pow_char_pow, ← pow_mul, ← sq, hpow, add_comm]
   have hle : Nat.card T.ker ≤ r := by
     have hp0 : (Polynomial.X ^ r - Polynomial.X : Polynomial F) ≠ 0 :=
-      FiniteField.X_pow_card_sub_X_ne_zero F hr1
+      Polynomial.X_pow_sub_X_ne_zero hr1
     have hdeg : (Polynomial.X ^ r - Polynomial.X : Polynomial F).natDegree = r :=
-      FiniteField.X_pow_card_sub_X_natDegree_eq F hr1
+      Polynomial.natDegree_X_pow_sub_X hr1
     set Z := Finset.univ.filter (fun x : F => x ^ r = x)
     have hZ : Z.val ⊆ (Polynomial.X ^ r - Polynomial.X : Polynomial F).roots := by
       intro x hx

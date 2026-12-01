@@ -284,7 +284,7 @@ abbrev forkCoxeterMatrix : CoxeterMatrix (Fin n) :=
 theorem forkCoxeterMatrix_apply_of_ne {i j : Fin n} (hij : i ≠ j) :
     forkCoxeterMatrix n i j = coxeterEntry i j := by
   rw [forkCoxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrix,
-    TauCeti.coxeterMatrixOfCartanMatrix_apply, forkCartan_apply, forkCartan_apply,
+    CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply, forkCartan_apply, forkCartan_apply,
     ite_eq_right hij, ite_eq_right (Ne.symm hij), coxeterEntry]
   by_cases hadj : (forkGraph n).Adj i j
   · rw [ite_eq_left hadj, ite_eq_left hadj.symm, ite_eq_left hadj]
@@ -383,7 +383,7 @@ theorem simpleRoot_dotProduct_simpleRoot_zero (h : 1 < n) (j : Fin n) :
       Pi.single_apply, one_mul, forkGraph_adj_iff, Fin.ext_iff]
     split_ifs
     all_goals simp_all
-    all_goals omega
+    omega
 
 theorem simpleRoot_dotProduct_simpleRoot (h : 1 < n) (i j : Fin n) :
     simpleRoot ℤ j ⬝ᵥ simpleRoot ℤ i = forkCartan n i j := by

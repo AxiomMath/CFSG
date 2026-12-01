@@ -20,11 +20,12 @@ theorem card_centralizer_singleton_mulEquiv {H : Type*} [Group H] (f : K ≃* H)
     Nat.card (Subgroup.centralizer ({f x} : Set H)) =
       Nat.card (Subgroup.centralizer ({x} : Set K)) := by
   refine Nat.card_congr (Equiv.subtypeEquiv f.symm.toEquiv fun y => ?_)
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
+    commute_iff_eq, commute_iff_eq]
   constructor
   · intro h
-    apply f.injective
-    simpa using h
+    have := congrArg f.symm h
+    simpa using this
   · intro h
     have := congrArg f h
     simpa using this

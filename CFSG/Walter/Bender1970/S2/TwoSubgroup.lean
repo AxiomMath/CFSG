@@ -66,7 +66,7 @@ theorem bender1970_2_1_of_hasAbelianSylowTwo {Y : Type} [Group Y] [Finite Y]
       intro h hh
       exact Subgroup.mem_centralizer_singleton_iff.mp (hle hh)
     apply sup_le
-    · try rw [show CFSG.GorensteinWalter.fittingSubgroupOf (⊤ : Subgroup Y) =
+    · rw [show CFSG.GorensteinWalter.fittingSubgroupOf (⊤ : Subgroup Y) =
         CFSG.fittingSubgroupOf (⊤ : Subgroup Y) from rfl]
       rw [hFit]
       intro f hf

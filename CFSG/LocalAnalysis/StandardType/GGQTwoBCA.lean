@@ -174,7 +174,7 @@ private lemma ggQ2x_conj_reflection {K V : Type*} [CommRing K] [AddCommGroup V] 
         simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
         exact h) := by
   ext w
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp,
     Module.reflection_apply (a.symm w) h, Module.reflection_apply w]
   simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
   rw [map_sub, map_smul, LinearEquiv.apply_symm_apply]

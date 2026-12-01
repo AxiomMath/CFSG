@@ -14,11 +14,11 @@ namespace FieldRankTwoAux
 
 variable {H : Type} [Group H] {Q : Subgroup H}
 
-private def piAddHom (Q : Subgroup H) : Additive Q →+ Additive (Abelianization Q) :=
-  MonoidHom.toAdditive (Abelianization.of : Q →* Abelianization Q)
+private def piAddHom (Q : Subgroup H) : Additive Q →+ Additive (Group.Abelianization Q) :=
+  MonoidHom.toAdditive (Group.Abelianization.of : Q →* Group.Abelianization Q)
 
 private theorem piAddHom_apply (Q : Subgroup H) (x : Q) :
-    piAddHom Q (Additive.ofMul x) = Additive.ofMul (Abelianization.of x) := rfl
+    piAddHom Q (Additive.ofMul x) = Additive.ofMul (Group.Abelianization.of x) := rfl
 
 private theorem natCard_toAddSubgroup (S : Subgroup H) :
     Nat.card (S.toAddSubgroup) = Nat.card S :=
@@ -58,13 +58,13 @@ private theorem card_le_pow_succ_of_isPlusExtraspecial {C : Type} [Group C] {Q :
     (hEab : CFSG.Open.IsElemAbelian 2 E) : Nat.card E ≤ 2 ^ (m + 1) := by
   have : Finite Q := hQ.finite
   have hQe : IsExtraspecialPGroup 2 Q := hQ.isExtraspecialPGroup
-  let : Module (ZMod 2) (Additive (Abelianization Q)) :=
+  let : Module (ZMod 2) (Additive (Group.Abelianization Q)) :=
     CFSG.GroupTheory.extraspecialQuotientModule hQe
   let E' : Subgroup Q := E.comap Q.subtype
   let S : AddSubgroup (Additive Q) := Subgroup.toAddSubgroup E'
-  let φ : S →+ Additive (Abelianization Q) := (FieldRankTwoAux.piAddHom Q).comp S.subtype
-  let Etilde : AddSubgroup (Additive (Abelianization Q)) := φ.range
-  let W : Submodule (ZMod 2) (Additive (Abelianization Q)) :=
+  let φ : S →+ Additive (Group.Abelianization Q) := (FieldRankTwoAux.piAddHom Q).comp S.subtype
+  let Etilde : AddSubgroup (Additive (Group.Abelianization Q)) := φ.range
+  let W : Submodule (ZMod 2) (Additive (Group.Abelianization Q)) :=
     AddSubgroup.toZModSubmodule (n := 2) Etilde
   have hE'card : Nat.card E' = Nat.card E := by
     have hmap : E'.map Q.subtype = E := by
@@ -109,12 +109,12 @@ private theorem card_le_pow_succ_of_isPlusExtraspecial {C : Type} [Group C] {Q :
     obtain ⟨a, rfl⟩ := hx
     obtain ⟨b, rfl⟩ := hy
     have hfa : φ a =
-        Additive.ofMul (Abelianization.of (Additive.toMul a.1)) := by
+        Additive.ofMul (Group.Abelianization.of (Additive.toMul a.1)) := by
       change FieldRankTwoAux.piAddHom Q a.1 = _
       rw [show a.1 = Additive.ofMul (Additive.toMul a.1) from (ofMul_toMul a.1).symm]
       exact FieldRankTwoAux.piAddHom_apply Q _
     have hfb : φ b =
-        Additive.ofMul (Abelianization.of (Additive.toMul b.1)) := by
+        Additive.ofMul (Group.Abelianization.of (Additive.toMul b.1)) := by
       change FieldRankTwoAux.piAddHom Q b.1 = _
       rw [show b.1 = Additive.ofMul (Additive.toMul b.1) from (ofMul_toMul b.1).symm]
       exact FieldRankTwoAux.piAddHom_apply Q _
@@ -130,11 +130,11 @@ private theorem card_le_pow_succ_of_isPlusExtraspecial {C : Type} [Group C] {Q :
     obtain ⟨x, rfl⟩ := exists_ofMul_of v
     rw [ofMul_of_eq_zero_iff hQe, mem_center_iff]
     intro y
-    have h := hv (Additive.ofMul (Abelianization.of y))
+    have h := hv (Additive.ofMul (Group.Abelianization.of y))
     exact ((polar_extraspecialQuadForm_eq_zero_iff hQe x y).1 h).symm
-  have : Module.Finite (ZMod 2) (Additive (Abelianization Q)) := Module.Finite.of_finite
-  have hVfin : finrank (ZMod 2) (Additive (Abelianization Q)) = 2 * m := hQ.finrank_quotient
-  have hdim : 2 * finrank (ZMod 2) W ≤ finrank (ZMod 2) (Additive (Abelianization Q)) :=
+  have : Module.Finite (ZMod 2) (Additive (Group.Abelianization Q)) := Module.Finite.of_finite
+  have hVfin : finrank (ZMod 2) (Additive (Group.Abelianization Q)) = 2 * m := hQ.finrank_quotient
+  have hdim : 2 * finrank (ZMod 2) W ≤ finrank (ZMod 2) (Additive (Group.Abelianization Q)) :=
     two_mul_finrank_le_of_totally_isotropic hnd W hW_iso
   have hWfin : finrank (ZMod 2) W ≤ m := by
     rw [hVfin] at hdim

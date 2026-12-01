@@ -413,12 +413,16 @@ theorem uv_c (m : ℕ) :
 theorem uv_a (m : ℕ) :
     (action m).φuv Torus.a = (1 : ℤ) • Torus.c + (1 : ℤ) • Torus.a + (2*(2 ^ m) + 2 : ℤ) • Torus.b := by
   refine (matAct_gen_of (uvM m) (compat_uv m) 1 (1) (1) (2*(2 ^ m) + 2) ?_ ?_ ?_).trans ?_ <;>
-    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; try ring1)
+    first
+      | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; ring1)
+      | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff])
 
 theorem uv_b (m : ℕ) :
     (action m).φuv Torus.b = (1 : ℤ) • Torus.c + (4*(2 ^ m)^2 + 6*(2 ^ m) + 2 : ℤ) • Torus.a + (1 : ℤ) • Torus.b := by
   refine (matAct_gen_of (uvM m) (compat_uv m) 2 (1) (4*(2 ^ m)^2 + 6*(2 ^ m) + 2) (1) ?_ ?_ ?_).trans ?_ <;>
-    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; try ring1)
+    first
+      | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; ring1)
+      | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff])
 
 theorem t_c (m : ℕ) :
     (action m).φt Torus.c = (1 : ℤ) • Torus.c + (4 : ℤ) • Torus.a := by
@@ -428,12 +432,17 @@ theorem t_c (m : ℕ) :
 theorem t_a (m : ℕ) :
     (action m).φt Torus.a = (2*(2 ^ m) - 1 : ℤ) • Torus.a := by
   refine (matAct_gen_of (tM m) (compat_t m) 1 (0) (2*(2 ^ m) - 1) (0) ?_ ?_ ?_).trans ?_ <;>
-    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; all_goals ring1) | module
+    first
+      | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; ring1)
+      | module
+      | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff])
 
 theorem t_b (m : ℕ) :
     (action m).φt Torus.b = (-2*(2 ^ m) - 1 : ℤ) • Torus.c + (-2*(2 ^ m) - 2 : ℤ) • Torus.a + (-2*(2 ^ m) - 1 : ℤ) • Torus.b := by
   refine (matAct_gen_of (tM m) (compat_t m) 2 (-2*(2 ^ m) - 1) (-2*(2 ^ m) - 2) (-2*(2 ^ m) - 1) ?_ ?_ ?_).trans ?_ <;>
-    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; try ring1)
+    first
+      | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; ring1)
+      | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff])
 
 theorem u_c (m : ℕ) :
     (action m).φu Torus.c = (1 : ℤ) • Torus.c := by

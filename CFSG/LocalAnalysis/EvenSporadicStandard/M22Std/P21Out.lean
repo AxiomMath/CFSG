@@ -17,7 +17,7 @@ theorem natCard_centralizer_congr {U E : Type*} [Group U] [Group E] (e : U ≃* 
       left_inv := fun x => Subtype.ext (by simp)
       right_inv := fun y => Subtype.ext (by simp) }
   · have := mem_centralizer_singleton_iff.1 x.2
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, this]
+    simpa [mem_centralizer_singleton_iff] using this.map e
   · have := mem_centralizer_singleton_iff.1 y.2
     rw [mem_centralizer_singleton_iff]
     apply e.injective

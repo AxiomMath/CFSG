@@ -355,7 +355,7 @@ theorem pointwiseChecks_ok :
   obtain ⟨l1, l2, l3, l4, l5⟩ := letters_ok
   obtain ⟨n1, n2, n3, n4, n5⟩ := nat_small
   unfold pointwiseChecks
-  try dsimp only
+  dsimp only
   rw [hns_n, natTab_alpha, natTab_beta, regs_get (k := 1) (by omega), regs_get (k := 2) (by omega),
     hS_eq, HNIntr.pinvs2, pword_arrJ SJ_arrs _ l1, pword_arrJ SJ_arrs _ l2,
     pword_arrJ SJ_arrs _ l3, pword_arrJ SJ_arrs _ l4, pinvs1]

@@ -25,7 +25,7 @@ open CFSG.Sporadic.He (a b J rep_alpha rep_beta a_inv actionFacts)
 private theorem presentation_eq : SporadicName.He.presentation = Sporadic.hePresentation := rfl
 
 theorem generatorCount_eq : Sporadic.hePresentation.generatorCount = 2 := by
-  simp [GroupPresentation.generatorCount]
+  simp
 
 theorem rep_alpha_inv : Rep 8330 CFSG.Sporadic.He.orb.alpha a⁻¹ := by
   rw [a_inv]

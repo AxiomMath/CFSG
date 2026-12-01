@@ -234,7 +234,7 @@ theorem blockExtension_mul (E : (P × Q) ≃ₗ[F] V) (a b : P ≃ₗ[F] P) :
   ext v
   obtain ⟨⟨x, y⟩, rfl⟩ := E.surjective v
   simp only [blockExtension, LinearEquiv.trans_apply, E.symm_apply_apply,
-    LinearEquiv.prodCongr_apply, LinearEquiv.mul_apply]
+    LinearEquiv.prodCongr_apply, mul_apply_eq_comp]
   apply congrArg E
   apply Prod.ext
   · rfl
@@ -481,12 +481,11 @@ section MatrixCentralizer
 @[expose] def centralizerTransport {G H : Type*} [Group G] [Group H]
     (e : G ≃* H) (z : G) :
     Subgroup.centralizer ({z} : Set G) ≃* Subgroup.centralizer ({e z} : Set H) where
-  toFun g := ⟨e g, Subgroup.mem_centralizer_singleton_iff.mpr (by
-    simpa only [map_mul] using
-      congrArg e (Subgroup.mem_centralizer_singleton_iff.mp g.property))⟩
+  toFun g := ⟨e g, Subgroup.mem_centralizer_singleton_iff.mpr
+    ((Subgroup.mem_centralizer_singleton_iff.mp g.property).map e)⟩
   invFun g := ⟨e.symm g, Subgroup.mem_centralizer_singleton_iff.mpr (by
-    simpa only [map_mul, e.symm_apply_apply] using
-      congrArg e.symm (Subgroup.mem_centralizer_singleton_iff.mp g.property))⟩
+    simpa only [e.symm_apply_apply] using
+      (Subgroup.mem_centralizer_singleton_iff.mp g.property).map e.symm)⟩
   left_inv g := Subtype.ext (e.symm_apply_apply g)
   right_inv g := Subtype.ext (e.apply_symm_apply g)
   map_mul' g h := Subtype.ext (e.map_mul g h)

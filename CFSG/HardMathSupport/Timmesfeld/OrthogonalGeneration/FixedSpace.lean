@@ -126,7 +126,7 @@ section Commute
 theorem apply_mem_fixSub_of_commute {E : Subgroup (V ≃ₗ[K] V)} {g : V ≃ₗ[K] V}
     (hc : ∀ h ∈ E, g * h = h * g) {v : V} (hv : v ∈ fixSub E) : g v ∈ fixSub E := by
   intro h hh
-  rw [← LinearEquiv.mul_apply, ← hc h hh, LinearEquiv.mul_apply, hv h hh]
+  rw [← mul_apply_eq_comp, ← hc h hh, mul_apply_eq_comp, hv h hh]
 
 theorem apply_mem_perpSub_fixSub_of_commute {E : Subgroup (V ≃ₗ[K] V)} {g : V ≃ₗ[K] V}
     (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hc : ∀ h ∈ E, g * h = h * g) {x : V}
@@ -135,7 +135,7 @@ theorem apply_mem_perpSub_fixSub_of_commute {E : Subgroup (V ≃ₗ[K] V)} {g : 
   have hw' : g⁻¹ w ∈ fixSub E := by
     intro h hh
     apply g.injective
-    rw [← LinearEquiv.mul_apply, hc h hh, LinearEquiv.mul_apply, LinearEquiv.apply_inv_apply',
+    rw [← mul_apply_eq_comp, hc h hh, mul_apply_eq_comp, LinearEquiv.apply_inv_apply',
       hw h hh]
   have := polar_map_of_mem hg x (g⁻¹ w)
   rw [LinearEquiv.apply_inv_apply'] at this
@@ -181,9 +181,9 @@ theorem zpow_apply_eq_of_apply_eq {g : V ≃ₗ[K] V} {x : V} (hgx : g x = x) (k
     (g ^ k) x = x := by
   induction k using Int.induction_on with
   | zero => simp
-  | succ n ih => rw [zpow_add_one, LinearEquiv.mul_apply, hgx, ih]
+  | succ n ih => rw [zpow_add_one, mul_apply_eq_comp, hgx, ih]
   | pred n ih =>
-    rw [zpow_sub_one, LinearEquiv.mul_apply]
+    rw [zpow_sub_one, mul_apply_eq_comp]
     have : g⁻¹ x = x := by
       conv_lhs => rw [← hgx]
       exact LinearEquiv.inv_apply_apply' g x

@@ -84,7 +84,7 @@ theorem spLevi_zero_mul_wZ_mul_inv [CharP K 2] (g : Matrix.SpecialLinearGroup (F
     Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two]
   ext (i | i) (j | j) <;> fin_cases i <;> fin_cases j <;>
     simp [pairMat, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, unitri, sym2,
-      Matrix.vecMul, dotProduct, CharTwo.neg_eq] <;>
+      CharTwo.neg_eq, Matrix.vecHead, Matrix.vecTail, Function.swap] <;>
     first
       | ring1
       | linear_combination hdet + ((g : Matrix (Fin 2) (Fin 2) K) 0 1 *
@@ -132,7 +132,8 @@ theorem mem_pCoreOf_N0_iff (hK4 : ∃ s : Finset K, s.card = 4) {M : StatedSp 2 
     · rw [blkQ_apply, spMat_wZ]
       ext i j
       fin_cases i <;> fin_cases j <;>
-        simp [blkIdx, sigma2, unitri, sym2, Matrix.vecMul, dotProduct, Fin.sum_univ_two]
+        simp [blkIdx, sigma2, unitri, sym2, Matrix.vecHead,
+          Matrix.vecTail, Function.swap]
 
 theorem exists_mul_spLevi_zero (hK4 : ∃ s : Finset K, s.card = 4)
     (n : ↥(perfectCore (Q2 K 0))) :
@@ -313,7 +314,8 @@ theorem wZ_injective {x y r x' y' r' : K} (h : wZ x y r = wZ x' y' r') :
   have h1 := congrFun (congrFun hm (Sum.inl 0)) (Sum.inl 1)
   have h2 := congrFun (congrFun hm (Sum.inl 0)) (Sum.inr 1)
   have h3 := congrFun (congrFun hm (Sum.inl 0)) (Sum.inr 0)
-  simp [unitri, sym2, Matrix.vecMul, dotProduct, Fin.sum_univ_two] at h1 h2 h3
+  simp [unitri, sym2, Matrix.vecHead, Matrix.vecTail,
+    Function.swap] at h1 h2 h3
   subst h1 h2
   exact ⟨by linear_combination h3, rfl, rfl⟩
 
@@ -328,8 +330,8 @@ theorem torusHom_mul_wZ_mul_inv (t : Fin 2 → Kˣ) (ht : t 1 = 1) (x y r : K) :
   rw [← map_inv, spMat_mul, spMat_mul, Vol2.Ch11.SecS.C11P9A.spMat_torusHom,
     Vol2.Ch11.SecS.C11P9A.spMat_torusHom, spMat_wZ, spMat_wZ]
   ext (i | i) (j | j) <;> fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, unitri, sym2, ht', diagonal_apply, Matrix.vecMul,
-      dotProduct] <;> field_simp
+    simp [Matrix.mul_apply, unitri, sym2, ht', diagonal_apply, 
+      Matrix.vecHead, Matrix.vecTail, Function.swap] <;> field_simp
 
 variable (K) in
 @[expose] noncomputable def xZero : Subgroup (StatedSp 2 K) :=

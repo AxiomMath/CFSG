@@ -11,6 +11,7 @@ namespace CFSG.RankThree.PartOne
 
 open CFSG.Sporadic.Ly CFSG.Blueprint CFSG.ComponentClassification.OuterAutomorphisms
   CFSG.RankThree.PartOne.LyFive
+open Certificates.certificate3085 (lySeed)
 
 theorem not_sq_dvd_card_Ly {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) (hp5 : p ≠ 5) :
     ¬ p ^ 2 ∣ 51765179004000000 := by
@@ -28,20 +29,22 @@ theorem sporadicPlaneOdd_Ly :
     (SPOR.outer_order_divides_two' (T := T) ⟨e⟩).1
   by_cases hp5 : p = 5
   · subst hp5
-    have e' : T ≃* J := by exact e.trans lyEquivJ
+    have e' : T ≃* J lySeed := by exact e.trans (lyEquivJ lySeed)
     have hnd : ¬ 5 ∣ Nat.card (Outer T) := fun h => by
       have := Nat.le_of_dvd (by norm_num) (h.trans hdvd)
       omega
     refine planeLocalCoreOdd_of_cores hp (isPGroup_le_inner_of_not_dvd_card_outer hp hnd)
       (conj_injective_of_center_eq_bot (center_eq_bot_of_simple hnab)) ?_ ?_
     · intro w hw N hNC hNn hNp
-      have hc := @fiveCoreAt'_of_equiv T J _ inferInstance e' fiveCore_J w hw
+      have hc := @fiveCoreAt'_of_equiv T (J lySeed) _ inferInstance e' fiveCore_J w hw
       exact eq_bot_of_fiveCoreAt' hc N hNC hNn hNp
-    · have H : ∀ w : J, orderOf w = 5 → ∀ f : J → J, (∀ x y, f (x * y) = f x * f y) →
-          (∀ x, f (f x) = x) → (∀ g ∈ Subgroup.centralizer ({w} : Set J), f g = g) →
-          ∃ j : J, ∀ x, f x = j * x * j⁻¹ :=
+    · have H : ∀ w : J lySeed, orderOf w = 5 → ∀ f : J lySeed → J lySeed,
+          (∀ x y, f (x * y) = f x * f y) →
+          (∀ x, f (f x) = x) →
+          (∀ g ∈ Subgroup.centralizer ({w} : Set (J lySeed)), f g = g) →
+          ∃ j : J lySeed, ∀ x, f x = j * x * j⁻¹ :=
         fun w hw f hmul hinv hfix => hpt_all_J_fun hw hmul hinv hfix
-      exact @hpt_of_equiv T J _ inferInstance e' H
+      exact @hpt_of_equiv T (J lySeed) _ inferInstance e' H
   · refine planeLocalCoreOdd_of_not_sq_dvd ?_
     have e0 : NativeSporadic.Carrier .Ly ≃* NativeSporadic.Ly := MulEquiv.refl _
     have hout : Nat.card (Outer (NativeSporadic.Carrier .Ly)) ≤ 2 :=

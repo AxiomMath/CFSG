@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem6Comp
 public import CFSG.LieType.Chevalley.ChevalleySplitBN
+public import TauCeti.GroupTheory.Coxeter.Length
 
 public section
 

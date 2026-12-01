@@ -41,7 +41,9 @@ theorem exists_package {K1 : Subgroup (MulAut W)} (hK1 : K1 ≤ Ls) (hw : WOff U
   have hS8 : Nat.card (S : Subgroup ↥Γ₀) = 8 := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     rw [Sylow.card_eq_multiplicity, hΓ, Nat.factorization_def _ Nat.prime_two]
-    have h3 : padicValNat 2 1080 = 3 := by decide +kernel
+    have h3 : multiplicity 2 1080 = 3 := by
+      rw [← Nat.padicValNat_def]
+      decide +kernel
     rw [h3]
     norm_num
   obtain ⟨Y', hKY, hY60, hYA5, hYgen⟩ := exists_A5_of_hat q hq hker3 hkc h4 hc hs

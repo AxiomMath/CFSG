@@ -4,6 +4,8 @@ public import CFSG.GH74.BNPair.Defs
 
 public section
 
+open scoped Pointwise
+
 namespace CFSG.GH74.BNPair
 
 variable {W : Type*} [Group W] {J : Set W}

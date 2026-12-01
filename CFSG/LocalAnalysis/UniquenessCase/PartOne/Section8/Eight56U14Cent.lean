@@ -37,7 +37,7 @@ private theorem u14g_exists_elemAbelian {G : Type} [Group G] [Finite G]
     (hncyc : ∀ y ∈ Y, ¬ IsCyclic ↥(Q ⊓ centralizer ({y} : Set G))) :
     ∃ E : Subgroup G, E ≤ Q ⊓ centralizer (Y : Set G) ∧ IsElemAbelian 3 E ∧
       Nat.card E = 3 ^ 2 ∧ E ⊓ Y = ⊥ := by
-  obtain ⟨y, hYgen⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top Y).mp hYc
+  obtain ⟨y, hYgen⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq Y).mp hYc
   have hyY : y ∈ Y := hYgen ▸ Subgroup.mem_zpowers y
   have hCQyp : IsPGroup 3 (Q ⊓ centralizer ({y} : Set G) : Subgroup G) := hQp.to_le inf_le_left
   obtain ⟨E, hECQy, hEab, hEcard⟩ :=

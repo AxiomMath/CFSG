@@ -266,8 +266,8 @@ theorem exceptional_eight_involution_coset_normalizer_produces_full_linear_exten
         ← hg]
       group
     have hyc : g⁻¹ * x * g ∈ Subgroup.centralizer {u} := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← hy2, pow_two]
-      group
+      rw [Subgroup.mem_centralizer_singleton_iff, ← hy2]
+      exact Commute.self_pow _ _
     have hy4 : orderOf (g⁻¹ * x * g) = 4 := by
       have h := orderOf_eq_prime_pow (p := 2) (n := 1) (x := g⁻¹ * x * g)
         (by

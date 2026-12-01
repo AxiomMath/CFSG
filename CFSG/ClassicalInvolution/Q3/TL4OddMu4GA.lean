@@ -58,12 +58,12 @@ theorem centralizer_sup_eq_top_of_cover
     intro x hx
     rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
     rw [Subgroup.mem_centralizer_singleton_iff] at hx
-    rw [← map_mul, hx, map_mul]
+    exact hx.map ψ
   by_cases hiZ : i ∈ Subgroup.center G₀
   · have htop : Subgroup.centralizer ({ψ i} : Set X) = ⊤ := by
       refine eq_top_iff.mpr fun x _ => ?_
       obtain ⟨g, rfl⟩ := hψ x
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
         Subgroup.mem_center_iff.mp hiZ g]
     rw [htop, top_sup_eq, top_sup_eq]
   · have h := hgen i J hi hiZ (by rw [hJ]; exact hfZ) (by rw [hJ]; exact hf1) hiJ

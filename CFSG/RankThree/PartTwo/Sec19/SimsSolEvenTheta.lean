@@ -264,7 +264,7 @@ theorem theta_Q (hn : 5 ≤ n) {q : G} (hq : q ∈ CFSG.Open.pCoreOf 2 M) :
     obtain ⟨x, hx⟩ := C.exists_lift hτA
     obtain ⟨s, hs, rfl⟩ := Subgroup.mem_map.1 hσ
     refine Subgroup.mem_map.2 ⟨⟨(x : G), C.S.le x.2⟩ * s * ⟨(x : G), C.S.le x.2⟩⁻¹,
-      Subgroup.Normal.conj_mem inferInstance s hs _, ?_⟩
+      (inferInstance : (CFSG.pCore 2 ↥M).Normal).conj_mem s hs _, ?_⟩
     rw [map_mul, map_mul, map_inv, hx]
   have hfix := block_fixes hN2 (fun σ _ x => by simp) hnorm
     (Or.inr (Or.inr (by simpa using hn)))

@@ -29,7 +29,10 @@ theorem omega4_quot (hΩ : HM T Ω) (h62 : L6_2On Ω) (X : Subgroup G) [X.Normal
           oddCoreOf (K.map (QuotientGroup.mk' X)) ⊓ oddCoreOf (J.map (QuotientGroup.mk' X))) := by
   by_cases heven : 2 ∣ Nat.card ↥(K.map (QuotientGroup.mk' X) ⊓ J.map (QuotientGroup.mk' X))
   swap
-  · rw [padicValNat.eq_zero_of_not_dvd heven]
+  · have h0 : padicValNat 2
+        (Nat.card ↥(K.map (QuotientGroup.mk' X) ⊓ J.map (QuotientGroup.mk' X))) = 0 := by
+      rw [Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd heven]
+    rw [h0]
     exact ⟨zero_le_one, fun h => absurd h (by norm_num)⟩
   obtain ⟨z, hz⟩ := hΩ.exists_uniqueInvolution hK
   obtain ⟨t, ht⟩ := hΩ.exists_uniqueInvolution hJ

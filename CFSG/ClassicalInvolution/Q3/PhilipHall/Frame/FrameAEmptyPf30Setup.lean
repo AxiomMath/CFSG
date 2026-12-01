@@ -142,7 +142,8 @@ theorem twin_comm_mem (d : Std20Frame K K' J S R R' W V z t) {k k' : G} (hk : k 
     have h2z : orderOf z = 2 :=
       orderOf_eq_prime (by rw [pow_two]; exact d.viol.hzK.sq) d.viol.hzK.ne_one
     rw [h2z] at hdvd
-    exact one_le_padicValNat_of_dvd Nat.card_pos.ne' hdvd
+    rw [Nat.padicValNat_def]
+    exact one_le_multiplicity_of_dvd Nat.card_pos.ne' hdvd
   exact h2 hv (Subgroup.commutator_mem_commutator hk hk')
 
 theorem le_trivialOnQuot_K (d : Std20Frame K K' J S R R' W V z t) : K' ≤ trivialOnQuot K := by

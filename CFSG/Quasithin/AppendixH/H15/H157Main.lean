@@ -23,7 +23,7 @@ theorem Is3A.rk_fixW {y : ↥AutPerm} (hy : Is3A y) : rk ↥(fixW y) = 5 := by
   unfold rk
   rw [hy.card_fixW]
   show padicValNat 2 (2 ^ 5) = 5
-  exact padicValNat.prime_pow (p := 2) 5
+  simpa [Nat.padicValNat_def] using Nat.multiplicity_prime_pow (p := 2) 5
 
 theorem isVecOf_iff {a b : Fin 24} {V : Type} [CommGroup V]
     (β : ↥(⊤ : Subgroup V) →* ↥(mathModel false 24 a b M24g).sec ⧸
@@ -56,9 +56,10 @@ theorem sixteen_le_card_fixW {V : Type} [CommGroup V] (ρ : ↥M24g →* MulAut 
   have h4' : 4 ≤ rk ↥(fixW ⟨y, hy⟩) := by
     rw [← rk_fixV_zpowers ρ e he hy]
     exact h4
-  unfold rk at h4'
+  have h4m : 4 ≤ multiplicity 2 (Nat.card ↥(fixW ⟨y, hy⟩)) := by
+    simpa [rk, Nat.padicValNat_def] using h4'
   have hdvd : 2 ^ 4 ∣ Nat.card ↥(fixW ⟨y, hy⟩) :=
-    (pow_dvd_pow 2 h4').trans pow_padicValNat_dvd
+    (pow_dvd_pow 2 h4m).trans (pow_multiplicity_dvd 2 _)
   have := Nat.le_of_dvd Nat.card_pos hdvd
   norm_num at this
   exact this

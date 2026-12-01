@@ -40,7 +40,7 @@ theorem eichler_mul_comm_of_mem {u : V ≃ₗ[ZMod 2] V} (hu : ∀ v, Q (u v) = 
     have h := polar_apply_of_isometry hu x f
     rwa [huf] at h
   refine LinearEquiv.ext fun x => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, eichler_apply_zmod2 hqe hef,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, eichler_apply_zmod2 hqe hef,
     eichler_apply_zmod2 hqe hef, h1, h2, map_add, map_add, map_smul, map_smul, hue, huf]
 
 private theorem comp_sub_eq_zero {P : Submodule (ZMod 2) V} {e : V}
@@ -86,7 +86,7 @@ theorem commute_of_sub_mem_span {P : Submodule (ZMod 2) V}
   have e12 := comp_sub_eq_zero he hqe h₁ h₂ hP₂ hN₁ hN₂ v
   have e21 := comp_sub_eq_zero he hqe h₂ h₁ hP₁ hN₂ hN₁ v
   rw [map_sub] at e12 e21
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   have f12 : c₁ (c₂ v) = c₂ v + c₁ v - v := by
     rw [← sub_eq_zero] at e12 ⊢
     rw [← e12]
@@ -320,7 +320,7 @@ theorem card_le_of_commSpace_eq (hQ : Q.polarBilin.Nondegenerate)
     have hg : (e' : V ≃ₗ[ZMod 2] V)⁻¹ * (e : V ≃ₗ[ZMod 2] V) ∈ A :=
       A.mul_mem (A.inv_mem e'.2) e.2
     have hgξ : ((e' : V ≃ₗ[ZMod 2] V)⁻¹ * (e : V ≃ₗ[ZMod 2] V)) ξ = ξ := by
-      rw [LinearEquiv.mul_apply, h1, ← LinearEquiv.mul_apply, inv_mul_cancel]
+      rw [mul_apply_eq_comp, h1, ← mul_apply_eq_comp, inv_mul_cancel]
       rfl
     by_cases hg1 : (e' : V ≃ₗ[ZMod 2] V)⁻¹ * (e : V ≃ₗ[ZMod 2] V) = 1
     · exact Subtype.ext (inv_mul_eq_one.mp hg1).symm

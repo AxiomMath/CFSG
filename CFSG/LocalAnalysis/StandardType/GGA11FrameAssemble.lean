@@ -410,6 +410,7 @@ theorem a11FrameAssembleInput_holds : A11FrameAssembleInput := by
       · rw [← hrange]; exact ⟨u, rfl⟩
       · change φ₃ u ∈ Subgroup.centralizer ({φ₃ c0} : Set G)
         rw [Subgroup.mem_centralizer_singleton_iff]
+        show φ₃ u * φ₃ c0 = φ₃ c0 * φ₃ u
         rw [← map_mul, ← map_mul]
         congr 1
         exact Subgroup.mem_centralizer_singleton_iff.mp hu
@@ -420,9 +421,10 @@ theorem a11FrameAssembleInput_holds : A11FrameAssembleInput := by
       refine ⟨u, ?_, rfl⟩
       show u ∈ Subgroup.centralizer ({c0} : Set (SL 9))
       rw [Subgroup.mem_centralizer_singleton_iff]
-      have h := Subgroup.mem_centralizer_singleton_iff.mp hycent
-      rw [← map_mul, ← map_mul] at h
-      exact hφinj h
+      have hh : φ₃ u * φ₃ c0 = φ₃ c0 * φ₃ u :=
+        Subgroup.mem_centralizer_singleton_iff.mp hycent
+      rw [← map_mul, ← map_mul] at hh
+      exact hφinj hh
   have hJ9def : J9 = ⁅Subgroup.centralizer ({c0} : Set (SL 9)),
       Subgroup.centralizer ({c0} : Set (SL 9))⁆ := by
     unfold J9

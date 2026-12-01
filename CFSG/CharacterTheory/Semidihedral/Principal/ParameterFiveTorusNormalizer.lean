@@ -58,7 +58,7 @@ theorem perfect_parameter_five_trivial_core_three_torus_inversion_normalizer {G 
     have h := (Subgroup.mem_center_iff.mp (CFSG.Semidihedral.z_mem_center n hn))
       (fS.symm ⟨x, hx⟩)
     have h' := congrArg (fun w => ((fS w : S) : G)) h
-    simpa only [map_mul, Subgroup.coe_mul, MulEquiv.apply_symm_apply] using h'
+    simpa only [map_mul, Subgroup.coe_mul, MulEquiv.apply_symm_apply, commute_iff_eq] using h'
   have hS4 : ∀ x ∈ (S : Subgroup G), orderOf x = 4 → x ^ 2 = t := by
     intro x hx hx4
     have hy : orderOf (fS.symm ⟨x, hx⟩) = 4 := by

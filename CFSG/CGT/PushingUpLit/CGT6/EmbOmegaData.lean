@@ -77,7 +77,7 @@ theorem isPerfect_sl2 {k : ℕ} (hk : 2 ≤ k) :
   have hS := isSimpleGroup_sl2_gf hk
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
     (commutator (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 k))) with h | h
-  · exact absurd ⟨⟨1, by rw [derivedSeries_succ, derivedSeries_zero]; exact h⟩⟩
+  · exact absurd ⟨⟨1, by rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero]; exact h⟩⟩
       (sl2_not_isSolvable hk)
   · exact Group.isPerfect_def.mpr h
 

@@ -52,7 +52,7 @@ theorem coe_opV_pow {f : L[X]} (j : ℕ) (x : Vf s b F f) :
   induction j generalizing x with
   | zero => simp
   | succ j ih =>
-    rw [pow_succ (opV s b F f X) j, Module.End.mul_apply, ih, coe_opV, Matrix.mulVec_mulVec,
+    rw [pow_succ (opV s b F f X) j, mul_apply_eq_comp, ih, coe_opV, Matrix.mulVec_mulVec,
       ← map_mul, ← pow_succ]
 
 theorem coe_aeval_opV {f : L[X]} (q : L[X]) (x : Vf s b F f) :
@@ -62,7 +62,7 @@ theorem coe_aeval_opV {f : L[X]} (q : L[X]) (x : Vf s b F f) :
   | add p q hp hq =>
     rw [map_add, LinearMap.add_apply, Submodule.coe_add, hp, hq, map_add, Matrix.add_mulVec]
   | monomial k c =>
-    rw [aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply, Submodule.coe_smul,
+    rw [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply, Submodule.coe_smul,
       coe_opV_pow, aeval_monomial, Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul,
       Matrix.smul_mulVec, aeval_X_pow]
 

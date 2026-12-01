@@ -222,7 +222,7 @@ theorem centralizes_of_commutator_mem_center_of_perfect {K : Type*} [Group K] {R
               simp only [commutatorElement_def]
               group
           _ = ⁅s, (a : K)⁆ * ⁅s, (b : K)⁆ := by rw [hb]; group }
-  have hker : commutator ↥R ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : commutator ↥R ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   intro q hq
   have hmem : (⟨q, hq⟩ : ↥R) ∈ φ.ker := hker (by rw [hperf.commutator_eq_top]; trivial)
   have h1 : ⁅s, q⁆ = 1 := congrArg Subtype.val (MonoidHom.mem_ker.mp hmem)

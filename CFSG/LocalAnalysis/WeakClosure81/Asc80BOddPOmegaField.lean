@@ -135,7 +135,7 @@ theorem exists_stable_singular_field {K : Type} [Field K] [Finite K] {d : ℕ}
       exact h.symm.trans hβ
     have h1 : Bm (Bm v) = matrixLinearEquiv (gb.val.left * gb.val.left) v := by
       show matrixLinearEquiv gb.val.left (matrixLinearEquiv gb.val.left v) = _
-      rw [matrixLinearEquiv_mul, LinearEquiv.mul_apply]
+      rw [matrixLinearEquiv_mul, mul_apply_eq_comp]
     rw [h1, hmul, matrixLinearEquiv_apply, Matrix.GeneralLinearGroup.coe_scalar,
       Matrix.scalar_apply, Matrix.diagonal_const_mulVec]
   have hstep : ∀ w : Fin d → K,

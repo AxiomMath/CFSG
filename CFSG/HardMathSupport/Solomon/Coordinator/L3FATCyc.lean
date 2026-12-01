@@ -19,8 +19,8 @@ theorem isCyclic_descend_of_members {Y M C : Type} [Group Y] [Group M]
     IsCyclic ↥(Ab.map (centerDescend Y)) := by
   set C₀ : MulAut (Y ⧸ Subgroup.center Y) →* MulAut M := (MulAut.congr e).toMonoidHom with hC₀
   set Φ : MulAut Y →* MulAut M := C₀.comp (centerDescend Y) with hΦ
-  set q : MulAut M →* Abelianization (MulAut M) := Abelianization.of with hq
-  set R : Subgroup (Abelianization (MulAut M)) := (q.comp fld).range with hR
+  set q : MulAut M →* Group.Abelianization (MulAut M) := Group.Abelianization.of with hq
+  set R : Subgroup (Group.Abelianization (MulAut M)) := (q.comp fld).range with hR
   have hRcyc : IsCyclic ↥R := isCyclic_of_surjective (q.comp fld).rangeRestrict
     (q.comp fld).rangeRestrict_surjective
   have hmem' : ∀ β ∈ Ab.map Φ, q β ∈ R := by
@@ -28,7 +28,7 @@ theorem isCyclic_descend_of_members {Y M C : Type} [Group Y] [Group M]
     obtain ⟨d, hd, c, hdc⟩ := hmem α hα
     have hqd : q d = 1 := by
       have : d ∈ commutator (MulAut M) := hP.up hd
-      rw [← Abelianization.ker_of] at this
+      rw [← Group.Abelianization.ker_of] at this
       exact this
     refine ⟨c, ?_⟩
     show (q (fld c)) = q (Φ α)
@@ -41,7 +41,7 @@ theorem isCyclic_descend_of_members {Y M C : Type} [Group Y] [Group M]
     intro β hβ
     have h1 : q β = 1 := congrArg Subtype.val hβ
     have h2 : (β : MulAut M) ∈ commutator (MulAut M) := by
-      rw [← Abelianization.ker_of]
+      rw [← Group.Abelianization.ker_of]
       exact h1
     have h3' := hP.down h2
     obtain ⟨α, hα, hαβ⟩ := β.2

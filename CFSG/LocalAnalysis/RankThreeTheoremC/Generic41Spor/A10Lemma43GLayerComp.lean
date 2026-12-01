@@ -26,6 +26,7 @@ private theorem a10t1_comp_A5_nonab : ∃ a b : alternatingGroup (Fin 5), a * b 
   decide
 
 private theorem a10t1_comp_A5_perfect : Group.IsPerfect (alternatingGroup (Fin 5)) := by
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   rw [Group.isPerfect_def]
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator (alternatingGroup (Fin 5))) with h | h
   · exfalso
@@ -41,6 +42,7 @@ private theorem a10t1_comp_A5_perfect : Group.IsPerfect (alternatingGroup (Fin 5
 private theorem a10t1_comp_quasisimple {H : Type} [Group H] (e : H ≃* alternatingGroup (Fin 5)) :
     CFSG.IsQuasisimple H := by
   have : Group.IsPerfect (alternatingGroup (Fin 5)) := a10t1_comp_A5_perfect
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup H := e.isSimpleGroup
   have : Group.IsPerfect H :=
     Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
@@ -62,6 +64,7 @@ private theorem a10t1_comp_pPrimeCore {H : Type} [Group H] [Finite H] (f : H →
     (hf : Function.Surjective f) (hc : ¬ 5 ∣ Nat.card f.ker) :
     CFSG.pPrimeCore 5 H = f.ker := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   apply le_antisymm
   · have hCn : (CFSG.pPrimeCore 5 H).Normal := CFSG.pPrimeCore_normal
     have hCc : ¬ 5 ∣ Nat.card (CFSG.pPrimeCore 5 H) :=

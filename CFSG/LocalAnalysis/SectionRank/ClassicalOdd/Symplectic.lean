@@ -67,7 +67,7 @@ theorem spHom_mulVec (hn : 2 ≤ n) (x) :
       Pi.single (Sum.inl ⟨0, by omega⟩) 1 = Pi.single (Sum.inl ⟨0, by omega⟩) 1 := by
   rw [spHom, coe_glOfAdd, mulVec_single_one]
   ext i
-  rcases i with i | i <;> simp [one_apply, Pi.single_apply]
+  rcases i with i | i <;> simp [Matrix.one_apply, Pi.single_apply]
 
 theorem le_pRank_Sp (hn : 2 ≤ n) [Finite K] {p f : ℕ} [Fact p.Prime]
     (hK : Nat.card K = p ^ f) :

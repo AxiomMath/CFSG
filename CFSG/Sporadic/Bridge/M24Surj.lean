@@ -26,8 +26,8 @@ open CFSG.Sporadic.Mathieu.Native (m24Data)
 
 private theorem presentation_eq : SporadicName.M24.presentation = Sporadic.m24Presentation := rfl
 
-theorem generatorCount_eq : Sporadic.m24Presentation.generatorCount = 2 := by
-  simp [GroupPresentation.generatorCount]
+theorem generatorCount_eq : Sporadic.m24Presentation.generatorCount = 2 :=
+  TauCeti.Sporadic.m24Presentation_generatorCount
 
 theorem rep_a_inv : CFSG.Sporadic.Th.Rep 24 m24Data.tA (m24a⁻¹) := by
   unfold CFSG.Sporadic.Th.Rep

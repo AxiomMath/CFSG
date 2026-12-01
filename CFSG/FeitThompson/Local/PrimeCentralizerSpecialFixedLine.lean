@@ -176,7 +176,7 @@ theorem representationOfMulAut_eq_one_iff (m : M) :
     representationOfMulAut r σ e m = 1 ↔ σ m = 1 := by
   refine ⟨fun h => MulEquiv.ext fun a => ?_, fun h => LinearMap.ext fun v => ?_⟩
   · have h2 := congrArg (fun f : W →ₗ[ZMod r] W => f (Multiplicative.toAdd (e a))) h
-    simp only [representationOfMulAut_apply_toAdd, Module.End.one_apply] at h2
+    simp only [representationOfMulAut_apply_toAdd, one_apply_eq_self] at h2
     simpa using e.injective (by simpa using congrArg Multiplicative.ofAdd h2)
   · rw [representationOfMulAut_apply, h]
     simp

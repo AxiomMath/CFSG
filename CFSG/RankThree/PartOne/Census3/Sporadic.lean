@@ -16,7 +16,8 @@ open CFSG.Blueprint CFSG.QuasithinUnique.SQTK CFSG.RankThree.PartTwo.Census TauC
   TauCeti.Sporadic
 
 theorem excludedIndex_Fi22 : ExcludedIndex (.sporadic .Fi22) :=
-  excludedIndex_of_equiv (T := NativeSporadic.Fi22) (fun _ => nonempty_mulEquiv_carrier_Fi22)
+  excludedIndex_of_equiv (T := NativeSporadic.Fi22)
+    (fun h => nonempty_mulEquiv_carrier_Fi22 h)
     Nat.prime_three (by norm_num) four_le_localRank_three_Fi22
 
 theorem excludedIndex_M : ExcludedIndex (.sporadic .M) := by

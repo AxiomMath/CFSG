@@ -14,7 +14,7 @@ theorem card_centralizer_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* 
     Nat.card (centralizer ({a} : Set A)) = Nat.card (centralizer ({e a} : Set B)) := by
   refine Nat.card_congr (e.toEquiv.subtypeEquiv fun c => ?_)
   simp only [mem_centralizer_singleton_iff, MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv]
-  rw [← map_mul, ← map_mul, e.injective.eq_iff]
+  exact (commute_map_iff e.injective).symm
 
 theorem card_centralizer_subtype {Ω : Type*} [Group Ω] (P : Subgroup Ω) (y : P) :
     Nat.card (centralizer ({y} : Set P)) = Nat.card ↥(P ⊓ centralizer ({(y : Ω)} : Set Ω)) := by

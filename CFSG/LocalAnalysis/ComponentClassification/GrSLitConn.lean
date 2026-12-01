@@ -447,8 +447,9 @@ theorem abelianConnectedIn_of_normal_elementary [Finite G] {S E A : Subgroup G}
           _ = a₁ * (a₀ * y) * a₁⁻¹ := by rw [h]
           _ = (a₁ * a₀ * a₁⁻¹) * (a₁ * y * a₁⁻¹) := by group
           _ = a₀ * (a₁ * y * a₁⁻¹) := by rw [e3]
+    have hcomm' : Commute y a₀ ↔ Commute (a₁ * y * a₁⁻¹) a₀ := hcomm.symm
     simp only [hE₀def, mem_inf, mem_centralizer_singleton_iff]
-    rw [hEa, hcomm]
+    rw [hEa, hcomm']
   have hE₁4 : 4 ≤ Nat.card E₁ :=
     (le_card_of_le_card_sq hE₁e.isPGroup).1
       (hE₀8.trans (card_le_card_inf_centralizer_sq hE₀e ha₁N ha₁2))

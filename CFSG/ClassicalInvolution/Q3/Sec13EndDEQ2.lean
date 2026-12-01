@@ -2790,7 +2790,7 @@ omit h in
 private theorem deq2_comm_pCore {Γ : Type*} [Group Γ] {q g : Γ} (hq : q ∈ pCore 2 Γ) :
     q * g * q⁻¹ * g⁻¹ ∈ pCore 2 Γ := by
   have h1 : g * q⁻¹ * g⁻¹ ∈ pCore 2 Γ :=
-    Subgroup.Normal.conj_mem inferInstance q⁻¹ (inv_mem hq) g
+    Subgroup.Normal.conj_mem q⁻¹ (inv_mem hq) g
   have e : q * g * q⁻¹ * g⁻¹ = q * (g * q⁻¹ * g⁻¹) := by group
   rw [e]
   exact (pCore 2 Γ).mul_mem hq h1

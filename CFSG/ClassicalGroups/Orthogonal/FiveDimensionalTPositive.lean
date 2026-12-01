@@ -227,7 +227,7 @@ abbrev CSO (F : FrameData Q) :
       have h := congrArg (fun s : TauCeti.QuadraticMap.orthogonalGroup Q =>
         (s : V ≃ₗ[K] V)) (Subgroup.mem_centralizer_singleton_iff.mp g.property)
       have hx := LinearEquiv.congr_fun h x
-      simpa [LinearEquiv.mul_apply, FrameData.tO, tOp, Subgroup.coe_mk] using hx⟩
+      simpa [mul_apply_eq_comp, FrameData.tO, tOp, Subgroup.coe_mk] using hx⟩
   map_one' := rfl
   map_mul' _ _ := rfl
 
@@ -240,7 +240,7 @@ abbrev CSO (F : FrameData Q) :
       apply LinearEquiv.ext
       intro x
       have h := g.property x
-      simpa [LinearEquiv.mul_apply, FrameData.tO, tOp, Subgroup.coe_mk] using h⟩
+      simpa [mul_apply_eq_comp, FrameData.tO, tOp, Subgroup.coe_mk] using h⟩
   map_one' := rfl
   map_mul' _ _ := rfl
 
@@ -649,7 +649,7 @@ private theorem etaX_ker_eq_bot (F : FrameData Q) (hodd : Odd (Nat.card K)) :
     LinearEquiv.det.comp (TauCeti.QuadraticMap.orthogonalGroup
       (Q.comp (Wplus F).subtype)).subtype
   have hdker : d ∈ detA3.ker :=
-    Abelianization.commutator_subset_ker detA3 hd
+    Group.Abelianization.commutator_le_ker detA3 hd
   have hdet1 : LinearEquiv.det (d : Wplus F ≃ₗ[K] Wplus F) = 1 := hdker
   have hlin : (d : Wplus F ≃ₗ[K] Wplus F).toLinearMap = a • LinearMap.id := by
     apply LinearMap.ext
@@ -991,7 +991,7 @@ theorem tPositive_common_centralizer_eq_one (F : FrameData Q)
     have h := congrArg (fun e : V ≃ₗ[K] V => e w)
       (congrArg (fun z : TauCeti.QuadraticMap.orthogonalGroup Q =>
         (z : V ≃ₗ[K] V)) hcomm)
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hs2 : (F.s : V ≃ₗ[K] V) (F.e 2) = F.e 0 := by simp
   have hs3 : (F.s : V ≃ₗ[K] V) (F.e 3) = F.e 1 := by simp
   have hs4 : (F.s : V ≃ₗ[K] V) (F.e 4) = F.e 4 := by simp

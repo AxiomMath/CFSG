@@ -55,7 +55,9 @@ private theorem s16c15t_rk_le_one_of_index_two {Y : Type*} [Group Y] [Finite Y]
   have hle : Nat.card ↥E ≤ Nat.card (↥L₀ ⧸ N.subgroupOf L₀) :=
     Nat.card_le_card_of_injective _ hinj
   have hidx' : Nat.card (↥L₀ ⧸ N.subgroupOf L₀) = 2 := hidx
-  have hdvd : 2 ^ rk ↥E ∣ Nat.card ↥E := pow_padicValNat_dvd
+  have hdvd : 2 ^ rk ↥E ∣ Nat.card ↥E := by
+    rw [rk, Nat.padicValNat_def]
+    exact pow_multiplicity_dvd _ _
   have h2 : 2 ^ rk ↥E ≤ 2 ^ 1 := by
     calc 2 ^ rk ↥E ≤ Nat.card ↥E := Nat.le_of_dvd Nat.card_pos hdvd
       _ ≤ 2 := hidx' ▸ hle

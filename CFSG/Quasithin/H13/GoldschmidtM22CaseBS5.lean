@@ -23,10 +23,11 @@ theorem perm5_normal_eq_top (K : Subgroup (Perm (Fin 5))) [K.Normal] {τ : Perm 
   rintro σ ⟨a, b, hab, rfl⟩
   obtain ⟨c, hc⟩ := isConj_iff.mp (Perm.isConj_swap hxy hab)
   rw [← hc]
-  exact Subgroup.Normal.conj_mem inferInstance _ hτ c
+  exact Subgroup.Normal.conj_mem _ hτ c
 
 theorem perm5_eq_alternating_of_normal (K : Subgroup (Perm (Fin 5))) [K.Normal]
     (hK : K ≤ alternatingGroup (Fin 5)) (hne : K ≠ ⊥) : K = alternatingGroup (Fin 5) := by
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hn : (K.subgroupOf (alternatingGroup (Fin 5))).Normal := inferInstance
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (K.subgroupOf (alternatingGroup (Fin 5)))
     with h | h

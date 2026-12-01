@@ -31,15 +31,15 @@ theorem fixedSubmodule_map_conj (ρ : Representation (ZMod 2) G V) (g : G) (E : 
       intro n hn
       have h1 := h (g * n * g⁻¹) ⟨n, hn, by simp⟩
       have e : ρ n (ρ g⁻¹ v) = ρ g⁻¹ (ρ (g * n * g⁻¹) v) := by
-        rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+        rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
         congr 2; group
       rw [e, h1]
-    · rw [← Module.End.mul_apply, ← map_mul]; simp
+    · rw [← mul_apply_eq_comp, ← map_mul]; simp
   · rintro ⟨w, hw, rfl⟩
     rintro _ ⟨n, hn, rfl⟩
     rw [mem_fixedSubmodule_iff] at hw
     have e : ρ ((MulAut.conj g).toMonoidHom n) (ρ g w) = ρ g (ρ n w) := by
-      rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
       congr 2; simp [MulAut.conj_apply]
     rw [e, hw n hn]
 

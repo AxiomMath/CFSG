@@ -84,7 +84,7 @@ theorem pcoord_endHom_pos {K : Type} [Field K] (i : Fin Tag.D4.rank) (c : K)
       pcoord K v p + c * applyEnt (entries Tag.D4 i 1) (fun q => pcoord K v q) p +
         c ^ 2 * applyEnt (entries Tag.D4 i 2) (fun q => pcoord K v q) p := by
   rw [endHom_xPar_pos]
-  simp only [pcoord, LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply, map_add,
+  simp only [pcoord, LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply, map_add,
     map_smul, smul_eq_mul]
   have h1 := pcoord_entriesOp (entries Tag.D4 i 1) hv1 v p
   have h2 := pcoord_entriesOp (entries Tag.D4 i 2) hv2 v p
@@ -101,7 +101,7 @@ theorem pcoord_endHom_neg {K : Type} [Field K] (i : Fin Tag.D4.rank) (c : K)
         c ^ 2 * applyEnt (entries Tag.D4 ((Tag.rootCertificate Tag.D4).image (i : ℕ) i) 2)
           (fun q => pcoord K v q) p := by
   rw [endHom_xPar_neg]
-  simp only [pcoord, LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply, map_add,
+  simp only [pcoord, LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply, map_add,
     map_smul, smul_eq_mul]
   have h1 := pcoord_entriesOp (entries Tag.D4 ((Tag.rootCertificate Tag.D4).image (i : ℕ) i) 1)
       hv1 v p

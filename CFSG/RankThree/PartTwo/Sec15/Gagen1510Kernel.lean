@@ -310,7 +310,7 @@ private theorem autThetaQuot_le_centralizer_conj {L H : Subgroup G} {b : G}
     (hHcomm : ∀ u ∈ H, ∀ v ∈ H, u * v = v * u) :
     Sec4.autThetaQuot H L ≤ Subgroup.centralizer {β} := by
   intro τ hτ
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   obtain ⟨g, hgN, hgH, hgτ⟩ := Sec4.mem_autThetaQuot_iff.mp hτ
   rw [← hgτ, ← hβeq]
   simp only [← map_mul]

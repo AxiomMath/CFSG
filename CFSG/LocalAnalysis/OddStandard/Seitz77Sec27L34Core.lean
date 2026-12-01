@@ -284,14 +284,14 @@ theorem L34Conf.false (c : L34Conf G S) : False := by
         have h25 : 5 ^ 2 ∣ 63247905 := (pow_dvd_pow 5 h).trans hQdvd
         norm_num at h25
       interval_cases d
-      all_goals norm_num
+      norm_num
     · have hd1 : d ≤ 1 := by
         by_contra h
         push Not at h
         have h289 : 17 ^ 2 ∣ 63247905 := (pow_dvd_pow 17 h).trans hQdvd
         norm_num at h289
       interval_cases d
-      all_goals norm_num
+      norm_num
   have hQc : Q ≤ Subgroup.center G :=
     minimal_normal_le_center c.perf c.π.ker c.odd (fun M hM hRM => by
       have := hM

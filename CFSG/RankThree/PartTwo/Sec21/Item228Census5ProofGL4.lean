@@ -100,12 +100,13 @@ theorem factorization_card_GL_three [Finite K] (hK : ∀ s : K, s * s + s + 1 �
       rw [← ZMod.natCast_mod, Fintype.card_eq_nat_card, hq]
       rfl
     rw [e, orderOf_two_zmod_three]
-  have h2 : padicValNat 3 (Nat.factorial (4 / 2)) = 0 :=
-    padicValNat.eq_zero_of_not_dvd (by decide)
+  have h2 : padicValNat 3 (Nat.factorial (4 / 2)) = 0 := by
+    rw [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd (by decide)
   rw [card_units_cubeAlg hK, Nat.factorization_def (Nat.card K ^ 2 - 1) Nat.prime_three,
     Nat.card_congr (reindexV₄ K).toEquiv,
-    CFSG.GroupTheory.WeirSylow.factorization_card_GL (p := 3) (by decide) K hpK 4, hord, h2,
-    Fintype.card_eq_nat_card]
+    CFSG.GroupTheory.WeirSylow.factorization_card_GL (p := 3) (by decide) K hpK 4, hord,
+    Nat.padicValNat_def, h2, Fintype.card_eq_nat_card]
   ring
 
 theorem exists_conj_cubeTorus [Finite K] (hK : ∀ s : K, s * s + s + 1 ≠ 0)

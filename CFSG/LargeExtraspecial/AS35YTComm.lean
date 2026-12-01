@@ -81,7 +81,7 @@ theorem caseB_YT (hst : S.Asc512Standing) {r : S.Qt} (hrW : r ∈ fixW_YS S)
     exact congrArg Subtype.val hmem
   refine ⟨j, hj, by omega, hcard, fun heq v hvW hvU => ?_⟩
   have h1 : finrank (ZMod 2) R = 1 := by omega
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' _ hr).mp h1
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' _ hr).mp h1
     ⟨⟨v, hvU⟩, mem_radU_of_mem_YT hvW hvU⟩
   have hv : c • r = v := congrArg (fun x : R => ((x : commU_YS S) : S.Qt)) hc
   have h01 : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide

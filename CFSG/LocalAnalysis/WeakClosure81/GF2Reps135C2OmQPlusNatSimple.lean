@@ -110,7 +110,7 @@ private theorem c2slomqns_f_mem_orbit {n : ℕ} (hn : 3 ≤ n) (φ : F →+* k) 
         orbitSpan (omPlusNatRep n φ) (Pi.single (Sum.inl (⟨0, by omega⟩ : Fin n)) (1 : k)) := by
     intro j
     induction j using Nat.strong_induction_on with
-    | h j ih =>
+    | ind j ih =>
       intro hj hj'
       rcases Nat.eq_zero_or_pos j with hj0 | hjpos
       · subst hj0

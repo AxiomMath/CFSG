@@ -151,7 +151,7 @@ theorem blkEquivOf_pow_apply (n : ℕ) (v : V) :
     rw [pow_zero, pow_zero]
     exact (B.blk_id v).symm
   | succ n ih =>
-    rw [pow_succ', LinearEquiv.mul_apply, ih, blkEquivOf_apply, ← blk_comp, pow_succ']
+    rw [pow_succ', mul_apply_eq_comp, ih, blkEquivOf_apply, ← blk_comp, pow_succ']
     rfl
 
 theorem blkEquivOf_pow_eq_one {n : ℕ} (hT : T ^ n = 1) : B.blkEquivOf T T' h1 h2 ^ n = 1 := by
@@ -303,7 +303,7 @@ theorem exists_hyperGen_of_stable_cube {π : elementaryGroup Q →* Cat d}
   obtain ⟨c, hcs⟩ := mem_scalars.mp (hc.ker_scalar _ hz)
   have hgz : (g : V ≃ₗ[K] V) = (a : V ≃ₗ[K] V) * ((a⁻¹ * g : elementaryGroup Q) : V ≃ₗ[K] V) := by
     simp
-  rw [hgz, LinearEquiv.mul_apply]
+  rw [hgz, mul_apply_eq_comp]
   refine hWE a ha _ ?_
   rw [hcs]
   exact W.smul_mem _ hu

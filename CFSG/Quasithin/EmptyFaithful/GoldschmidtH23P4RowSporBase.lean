@@ -22,11 +22,11 @@ theorem card_sylow_two_of_card {X : Type*} [Group X] [Finite X] {T : Subgroup X}
   rw [hs] at hidx ⊢
   have h12 : 2 ^ s * T.index = 2 ^ a * m := hidx.symm.trans hcard
   have e1 : padicValNat 2 (2 ^ s * T.index) = s := by
-    rw [padicValNat.mul (pow_ne_zero _ two_ne_zero) hi0, padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd hodd, add_zero]
+    rw [Nat.padicValNat_def, Nat.multiplicity_mul (pow_ne_zero _ two_ne_zero) hi0,
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hodd, add_zero]
   have e2 : padicValNat 2 (2 ^ a * m) = a := by
-    rw [padicValNat.mul (pow_ne_zero _ two_ne_zero) hm0, padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd hm, add_zero]
+    rw [Nat.padicValNat_def, Nat.multiplicity_mul (pow_ne_zero _ two_ne_zero) hm0,
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hm, add_zero]
   have : s = a := e1.symm.trans ((congrArg (padicValNat 2) h12).trans e2)
   rw [this]
 

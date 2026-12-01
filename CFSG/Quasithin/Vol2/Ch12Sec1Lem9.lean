@@ -60,11 +60,11 @@ theorem exists_abelian_of_solvable {X : Subgroup G} (hX : X ≠ ⊥) (hs : Group
     ∃ B : Subgroup G, B ≤ X ∧ B ≠ ⊥ ∧ IsMulCommutative ↥B ∧
       Subgroup.normalizer (X : Set G) ≤ Subgroup.normalizer (B : Set G) := by
   classical
-  set D : ℕ → Subgroup G := fun i => (derivedSeries ↥X i).map X.subtype with hD
+  set D : ℕ → Subgroup G := fun i => (Subgroup.derivedSeries ↥X i).map X.subtype with hD
   have hD0 : D 0 = X := by
-    simp only [hD, derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+    simp only [hD, Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
   have hDs : ∀ i, D (i + 1) = ⁅D i, D i⁆ := fun i => by
-    simp only [hD, derivedSeries_succ, Subgroup.map_commutator]
+    simp only [hD, Subgroup.derivedSeries_succ, Subgroup.map_commutator]
   have hN : ∀ i, Subgroup.normalizer (X : Set G) ≤ Subgroup.normalizer (D i : Set G) := by
     intro i
     induction i with
@@ -402,7 +402,8 @@ theorem rParam_ge_of (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (h443 : Stmt4_4_3Or
     have hVe := Sec121Thm.isElemAbelian_of_isPrimeReduced hyp.le hyp.reduced
     have := hVe.1
     obtain ⟨-, -, hcard⟩ := Sec1212.card_eq_of_hyp121 hyp
-    rw [hU1, mQuot_bot_eq_rk, rk, hcard, ← pow_add, padicValNat.prime_pow]
+    rw [hU1, mQuot_bot_eq_rk, rk, hcard, ← pow_add, Nat.padicValNat_def,
+      Nat.multiplicity_prime_pow]
     have : 2 ≤ n := by rcases hyp.rank with h | h <;> omega
     exact_mod_cast (by omega : n + 2 ≤ n + n)
   obtain ⟨X, hXMU, hX1, hXo, hXN⟩ := hOdd G T L V V₁ V₂ n hyp hTL U hUV hU1 hUN

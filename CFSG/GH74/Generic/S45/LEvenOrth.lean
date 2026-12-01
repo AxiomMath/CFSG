@@ -77,10 +77,10 @@ theorem orthogonal_component_false {f r : ℕ} {ya : MulAut D} (hya2 : ya * ya =
     constructor
     · intro h
       have := congrArg Θ h
-      simpa using this
+      simpa [commute_iff_eq] using this
     · intro h
       apply Θ.injective
-      simpa using h
+      simpa [commute_iff_eq] using h
   have hD : (CFSG.ComponentClassification.OuterAutomorphisms.inner D ⊓
       Subgroup.centralizer ({ya} : Set (MulAut D))).map Θ.toMonoidHom =
       CFSG.ComponentClassification.OuterAutomorphisms.inner (matrixProjectiveDerived Q) ⊓

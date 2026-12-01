@@ -45,7 +45,7 @@ public theorem theoremB {p : ℕ} [Fact p.Prime] (hpodd : p ≠ 2)
   have hP : ∀ n, P n := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | _ n ih =>
         dsimp only [P]
         intro G _ _ hGcard hInv
         by_cases hpdiv : p ∣ Nat.card G

@@ -6,6 +6,7 @@ public import CFSG.GroupActions.SplitBNPair
 public import CFSG.GH74.BNPair.Basic
 import TauCeti.GroupTheory.SpecificGroups.Dihedral.Basic
 import Mathlib.Tactic.Group
+import TauCeti.GroupTheory.Coxeter.Length
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 
 public section
@@ -45,7 +46,7 @@ theorem card_coxeterGroup_fin_two (M : CoxeterMatrix (Fin 2)) :
       exacts [⟨0, rfl⟩, ⟨1, rfl⟩]
   have hclosure : Subgroup.closure ({cs.simple 0, cs.simple 1} : Set M.Group) = ⊤ := by
     rw [← hr]
-    exact cs.subgroup_closure_range_simple
+    exact cs.subgroupClosure_range_simple
   obtain ⟨e⟩ := TauCeti.nonempty_dihedralGroup_mulEquiv (n := M.M 0 1)
     (cs.simple_mul_simple_self 0) (cs.simple_mul_simple_self 1) (cs.simple_ne_one 0)
     (cs.simple_ne_one 1) (cs.orderOf_simple_mul_simple 0 1) hclosure
@@ -161,7 +162,7 @@ theorem splitBN_of_datum (hnil : Group.IsNilpotent (posUnipotent D)) :
       ((⟨n i, n_mem_weylN i⟩ : weylN n H) : WeylGroup (borel D H) (weylN n H))) = ⊤ := by
     rw [eq_top_iff, ← Subgroup.map_le_map_iff_of_injective (f := e.toMonoidHom) e.injective,
       Subgroup.map_top_of_surjective _ e.surjective, MonoidHom.map_closure,
-      ← (coxeterMatrix D.isFiniteType).toCoxeterSystem.subgroup_closure_range_simple]
+      ← (coxeterMatrix D.isFiniteType).toCoxeterSystem.subgroupClosure_range_simple]
     refine Subgroup.closure_mono ?_
     rintro _ ⟨i, rfl⟩
     exact ⟨_, ⟨i, rfl⟩, he i⟩

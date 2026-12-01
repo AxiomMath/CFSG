@@ -292,9 +292,11 @@ theorem mulVec_tvVec_of_mem_unitaryBlock {m : unitarySU 2 f K n}
   have hj : j ∉ ({i, j}ᶜ : Finset (Fin n)) := by simp
   refine ⟨funext fun a => ?_, funext fun b => ?_⟩
   · rw [mulVec_tvVec_apply, (mem_unitaryBlock h).1 hm a i (Or.inr hi),
-      (mem_unitaryBlock h).1 hm a j (Or.inr hj), tvVec_apply, one_apply, one_apply]
+      (mem_unitaryBlock h).1 hm a j (Or.inr hj), tvVec_apply, Matrix.one_apply,
+      Matrix.one_apply]
   · rw [vecMul_tvVec_apply, (mem_unitaryBlock h).1 hm i b (Or.inl hi),
-      (mem_unitaryBlock h).1 hm j b (Or.inl hj), tvVec_apply, one_apply, one_apply]
+      (mem_unitaryBlock h).1 hm j b (Or.inl hj), tvVec_apply, Matrix.one_apply,
+      Matrix.one_apply]
     simp only [eq_comm]
 
 theorem unitaryBlock_le_centralizer_tvTransSU (hij : i ≠ j) :
@@ -356,10 +358,10 @@ theorem barTranspose_tvBlock_mul_self (hij : i ≠ j) {g : unitarySU 2 f K n}
   have hu := barTranspose_mul_self_of_mem h g
   ext k l
   have h1 := congrFun (congrFun hu k) l
-  rw [mul_apply, sum_eq_sum_compl_add hij] at h1
+  rw [Matrix.mul_apply, sum_eq_sum_compl_add hij] at h1
   simp only [transpose_apply, map_apply] at h1
   rw [hrow k k.2, hrow l l.2, CharTwo.add_self_eq_zero, add_zero] at h1
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   simp only [transpose_apply, map_apply, tvBlock_apply]
   rw [h1]
   by_cases hkl : k = l

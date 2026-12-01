@@ -147,7 +147,7 @@ theorem commute_of_polar {p₁ p₂ : V ≃ₗ[ZMod 2] V} (h₁ : F.InU p₁) (h
     exact sub_eq_zero.mp (F.eq_zero_of_mem_ell hmem hzc hzc')
   refine LinearEquiv.toLinearMap_injective (F.linearMap_ext (fun u ha hb => ?_) ?_ ?_)
   ·
-    simp only [LinearEquiv.coe_coe, LinearEquiv.mul_apply]
+    simp only [LinearEquiv.coe_coe, mul_apply_eq_comp]
     have hz₁ := h₁.sub_mem u ha hb
     have hz₂ := h₂.sub_mem u ha hb
     have e₁ : p₁ (p₂ u) = p₁ u + (p₂ u - u) := by
@@ -160,9 +160,9 @@ theorem commute_of_polar {p₁ p₂ : V ≃ₗ[ZMod 2] V} (h₁ : F.InU p₁) (h
       abel
     rw [e₁, e₂]
     abel
-  · simp only [LinearEquiv.coe_coe, LinearEquiv.mul_apply]
+  · simp only [LinearEquiv.coe_coe, mul_apply_eq_comp]
     exact key F.c (polar_comm _ _ _) (h.trans rfl)
-  · simp only [LinearEquiv.coe_coe, LinearEquiv.mul_apply]
+  · simp only [LinearEquiv.coe_coe, mul_apply_eq_comp]
     refine key F.c' ?_ (polar_comm _ _ _)
     rw [polar_comm q (F.tau p₂ F.c'), polar_comm q (F.tau p₁ F.c')]
     exact h.symm
@@ -186,9 +186,9 @@ theorem tau_conj_of_fix {g : V ≃ₗ[ZMod 2] V} (hg : g ∈ TauCeti.QuadraticMa
     exact h
   have hgi := inv_mem hg
   refine ⟨⟨mul_mem (mul_mem hg hp.mem) hgi, ?_, ?_, ?_⟩, ?_⟩
-  · simp only [LinearEquiv.mul_apply]
+  · simp only [mul_apply_eq_comp]
     rw [hginv _ ga, hp.fix_a, ga]
-  · simp only [LinearEquiv.mul_apply]
+  · simp only [mul_apply_eq_comp]
     rw [hginv _ gb, hp.fix_b, gb]
   · intro v ha hb
     have ha' : polar q (g⁻¹ v) F.a = 0 := by
@@ -201,7 +201,7 @@ theorem tau_conj_of_fix {g : V ≃ₗ[ZMod 2] V} (hg : g ∈ TauCeti.QuadraticMa
       rw [this, hb]
     have hmem := hp.sub_mem _ ha' hb'
     have e : (g * p * g⁻¹) v - v = g (p (g⁻¹ v) - g⁻¹ v) := by
-      simp only [LinearEquiv.mul_apply, map_sub]
+      simp only [mul_apply_eq_comp, map_sub]
       rw [show g (g⁻¹ v) = v from g.apply_symm_apply v]
     rw [e]
     obtain ⟨α, β, hαβ⟩ := Submodule.mem_span_pair.mp hmem
@@ -210,7 +210,7 @@ theorem tau_conj_of_fix {g : V ≃ₗ[ZMod 2] V} (hg : g ∈ TauCeti.QuadraticMa
   · intro v hv
     rw [tau_def, tau_def, ← proj_apply_of_fix hg ga gb gc gc']
     congr 1
-    simp only [LinearEquiv.mul_apply, map_sub]
+    simp only [mul_apply_eq_comp, map_sub]
     rw [hginv v hv, hv]
 
 theorem tau_conj_of_ell {s : V ≃ₗ[ZMod 2] V} (hs : s ∈ TauCeti.QuadraticMap.orthogonalGroup q)
@@ -220,7 +220,7 @@ theorem tau_conj_of_ell {s : V ≃ₗ[ZMod 2] V} (hs : s ∈ TauCeti.QuadraticMa
     F.InU (s * p * s⁻¹) ∧ ∀ v, F.tau (s * p * s⁻¹) v = F.tau p (s v) := by
   have hsinv : s⁻¹ = s := inv_eq_of_mul_eq_one_right hss
   have hss' : ∀ v, s (s v) = v := fun v => by
-    rw [← LinearEquiv.mul_apply, hss]
+    rw [← mul_apply_eq_comp, hss]
     rfl
   have hfix : ∀ {z}, z ∈ F.ell → p z = z := fun hz => apply_eq_of_mem_ell hp.fix_a hp.fix_b hz
   have hperp : ∀ u, polar q u F.a = 0 → polar q u F.b = 0 →
@@ -245,21 +245,21 @@ theorem tau_conj_of_ell {s : V ≃ₗ[ZMod 2] V} (hs : s ∈ TauCeti.QuadraticMa
     rw [e, map_add, F.proj_eq_zero_of_mem_ell (sperp u ha hb), add_zero]
   rw [hsinv]
   refine ⟨⟨mul_mem (mul_mem hs hp.mem) hs, ?_, ?_, ?_⟩, ?_⟩
-  · simp only [LinearEquiv.mul_apply]
+  · simp only [mul_apply_eq_comp]
     rw [hfix sa, hss']
-  · simp only [LinearEquiv.mul_apply]
+  · simp only [mul_apply_eq_comp]
     rw [hfix sb, hss']
   · intro v ha hb
     obtain ⟨ha', hb'⟩ := hperp v ha hb
     have hmem := hp.sub_mem _ ha' hb'
     have e : (s * p * s) v - v = s (p (s v) - s v) := by
-      simp only [LinearEquiv.mul_apply, map_sub]
+      simp only [mul_apply_eq_comp, map_sub]
       rw [hss']
     rw [e]
     exact hsell hmem
   · intro v
     have e : (s * p * s) v - v = s (p (s v) - s v) := by
-      simp only [LinearEquiv.mul_apply, map_sub]
+      simp only [mul_apply_eq_comp, map_sub]
       rw [hss']
     rw [tau_def, tau_def, e, hproj _ (hp.polar_sub_a _) (hp.polar_sub_b _)]
 

@@ -62,8 +62,8 @@ theorem coe_semiConjGL_symm (g : LinearMap.GeneralLinearGroup E V) :
 theorem semiConjEnd_smul_one (c : E) :
     semiConjEnd h τ hτ (c • 1) = h.bar c • (1 : Module.End E V) :=
   LinearMap.ext fun v => by
-    rw [semiConjEnd_apply, LinearMap.smul_apply, Module.End.one_apply, hτ,
-      AddEquiv.apply_symm_apply, LinearMap.smul_apply, Module.End.one_apply]
+    rw [semiConjEnd_apply, LinearMap.smul_apply, one_apply_eq_self, hτ,
+      AddEquiv.apply_symm_apply, LinearMap.smul_apply, one_apply_eq_self]
 
 end SemiConj
 
@@ -301,7 +301,7 @@ theorem negOneUnitary_mem_fixed :
   have h1 : unitaryOp (negOneUnitary B) = -1 := unitaryOp_negOneUnitary B
   rw [mem_fixed_unitaryConj, h1]
   intro v
-  rw [LinearMap.neg_apply, Module.End.one_apply, LinearMap.neg_apply, Module.End.one_apply,
+  rw [LinearMap.neg_apply, one_apply_eq_self, LinearMap.neg_apply, one_apply_eq_self,
     map_neg]
 
 theorem fixed_mem_scalars_iff [FiniteDimensional E V] (hn : 1 ≤ finrank E V)
@@ -315,8 +315,8 @@ theorem fixed_mem_scalars_iff [FiniteDimensional E V] (hn : 1 ≤ finrank E V)
     have hτv : τ v ≠ 0 := fun h0 => hv (τ.injective (h0.trans (map_zero τ).symm))
     have h1 := hcomm v
     have hgc' : unitaryOp (g : sesqUnitaryGroup B) = c • 1 := hgc
-    rw [hgc', LinearMap.smul_apply, Module.End.one_apply, LinearMap.smul_apply,
-      Module.End.one_apply, hτ] at h1
+    rw [hgc', LinearMap.smul_apply, one_apply_eq_self, LinearMap.smul_apply,
+      one_apply_eq_self, hτ] at h1
     have hcb : c = h.bar c := smul_left_injective E hτv h1
     have hcc : c * c = 1 := by
       rw [UnitaryFieldData.norm, ← hcb] at hc
@@ -370,7 +370,7 @@ theorem one_ne_neg_one_end (h : UnitaryFieldData p f E) (hp : p ≠ 2) [FiniteDi
   intro h1
   obtain ⟨v, hv⟩ := (Module.finrank_pos_iff_exists_ne_zero (R := E) (M := V)).mp (by omega)
   have h2 := congrArg (fun φ : Module.End E V => φ v) h1
-  simp only [Module.End.one_apply, LinearMap.neg_apply] at h2
+  simp only [one_apply_eq_self, LinearMap.neg_apply] at h2
   have h3 : (2 : E) • v = 0 := by rw [two_smul]; nth_rewrite 1 [h2]; exact neg_add_cancel v
   exact hv ((smul_eq_zero.mp h3).resolve_left (two_ne_zero_of_odd h hp))
 

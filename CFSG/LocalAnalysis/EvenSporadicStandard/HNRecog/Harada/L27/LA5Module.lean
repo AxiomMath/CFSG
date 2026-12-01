@@ -25,7 +25,7 @@ theorem perfect_trivial_on_orbit_span {W : Type*} [AddCommGroup W] [Module (ZMod
       change σ ((σ ^ i) u) ∈ Submodule.span (ZMod 2) (Set.range fun i : ℕ => (σ ^ i) u)
       exact Submodule.subset_span ⟨i + 1, by
         show (σ ^ (i + 1)) u = σ ((σ ^ i) u)
-        rw [pow_succ', Module.End.mul_apply]⟩
+        rw [pow_succ', mul_apply_eq_comp]⟩
     intro x hx
     exact hle hx
   have hσMpow : ∀ i : ℕ, ∀ y ∈ M, (σ ^ i) y ∈ M := by
@@ -34,7 +34,7 @@ theorem perfect_trivial_on_orbit_span {W : Type*} [AddCommGroup W] [Module (ZMod
     | zero => intro y hy; simpa using hy
     | succ i ih =>
       intro y hy
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       exact hσM _ (ih y hy)
   have hpres : ∀ a ∈ G, ∀ x ∈ M, a x ∈ M := by
     intro a ha
@@ -47,7 +47,7 @@ theorem perfect_trivial_on_orbit_span {W : Type*} [AddCommGroup W] [Module (ZMod
       | zero => simp
       | succ i ih =>
         rw [pow_succ']
-        simp only [Module.End.mul_apply]
+        simp only [mul_apply_eq_comp]
         rw [hcommσ ((σ ^ i) u), ih]
     have hle : M ≤ M.comap (a : W →ₗ[ZMod 2] W) := by
       change Submodule.span (ZMod 2) (Set.range fun i : ℕ => (σ ^ i) u) ≤
@@ -66,7 +66,7 @@ theorem perfect_trivial_on_orbit_span {W : Type*} [AddCommGroup W] [Module (ZMod
       one_mem' := by intro x hx; rfl
       mul_mem' := by
         intro a b ha hb x hx
-        rw [LinearEquiv.mul_apply, hb x hx, ha x hx]
+        rw [mul_apply_eq_comp, hb x hx, ha x hx]
       inv_mem' := by
         intro a ha x hx
         exact a.injective (by simp [ha x hx]) }
@@ -80,8 +80,8 @@ theorem perfect_trivial_on_orbit_span {W : Type*} [AddCommGroup W] [Module (ZMod
         (((g⁻¹ : W ≃ₗ[ZMod 2] W) : W →ₗ[ZMod 2] W))
         (hGσ h hh) (fun y => hGσ g⁻¹ (G.inv_mem hg) y) u
         (hGu h hh) (hGu g⁻¹ (G.inv_mem hg)) hint
-    rw [commutatorElement_def, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-      LinearEquiv.mul_apply, h1]
+    rw [commutatorElement_def, mul_apply_eq_comp, mul_apply_eq_comp,
+      mul_apply_eq_comp, h1]
     simp
   intro g hg x hx
   exact hGK hg x hx
@@ -137,7 +137,7 @@ theorem no_order_five_commuting_a5_pair {W : Type*} [AddCommGroup W] [Module (ZM
       intro i
       induction i with
       | zero => simp
-      | succ i ih => rw [pow_succ, Module.End.mul_apply, hx, ih]
+      | succ i ih => rw [pow_succ, mul_apply_eq_comp, hx, ih]
     change (∑ i ∈ Finset.range 5, σ ^ i) x = x
     rw [LinearMap.sum_apply]
     simp only [hpow]
@@ -150,7 +150,7 @@ theorem no_order_five_commuting_a5_pair {W : Type*} [AddCommGroup W] [Module (ZM
   have hCiff : ∀ x : W, x ∈ C ↔ σ x = x := by
     intro x
     change (σ - 1) x = 0 ↔ σ x = x
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   have hCinfU : C ⊓ U = ⊥ := by
     rw [Submodule.eq_bot_iff]
     intro x hx
@@ -200,7 +200,7 @@ theorem no_order_five_commuting_a5_pair {W : Type*} [AddCommGroup W] [Module (ZM
     apply LinearEquiv.ext
     intro x
     apply Subtype.ext
-    rw [LinearEquiv.coe_pow]
+    rw [FunLike.coe_pow_eq_iterate]
     have hiter : ∀ n : ℕ, ((rU ^[n] x : ↥U) : W) = r^[n] (x : W) := by
       intro n
       induction n with
@@ -208,7 +208,7 @@ theorem no_order_five_commuting_a5_pair {W : Type*} [AddCommGroup W] [Module (ZM
       | succ n ih =>
         rw [Function.iterate_succ_apply' rU n x, Function.iterate_succ_apply' r n (x : W)]
         rw [hrU_apply, ih]
-    rw [hiter 5, ← LinearEquiv.coe_pow r 5, hr5]
+    rw [hiter 5, ← FunLike.coe_pow_eq_iterate r 5, hr5]
     simp
   have hσU5 : σU ^ 5 = 1 := by
     change (rU : ↥U →ₗ[ZMod 2] ↥U) ^ 5 = 1
@@ -266,14 +266,14 @@ theorem no_order_five_commuting_a5_pair {W : Type*} [AddCommGroup W] [Module (ZM
     have h := congrArg (fun g : W ≃ₗ[ZMod 2] W => g x) (hFr f hf)
     change (f : W →ₗ[ZMod 2] W) ((r : W →ₗ[ZMod 2] W) x) =
       (r : W →ₗ[ZMod 2] W) ((f : W →ₗ[ZMod 2] W) x)
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hcommP : ∀ p ∈ P', ∀ x,
       (p : W →ₗ[ZMod 2] W) (σ x) = σ ((p : W →ₗ[ZMod 2] W) x) := by
     intro p hp x
     have h := congrArg (fun g : W ≃ₗ[ZMod 2] W => g x) (hPr p hp)
     change (p : W →ₗ[ZMod 2] W) ((r : W →ₗ[ZMod 2] W) x) =
       (r : W →ₗ[ZMod 2] W) ((p : W →ₗ[ZMod 2] W) x)
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have comm_e : ∀ a : W →ₗ[ZMod 2] W, (∀ x, a (σ x) = σ (a x)) → a * e = e * a := by
     intro a ha
     have hc : Commute a σ := (commute_iff_eq a σ).mpr (LinearMap.ext ha)
@@ -287,7 +287,7 @@ theorem no_order_five_commuting_a5_pair {W : Type*} [AddCommGroup W] [Module (ZM
       (comm_e (f : W →ₗ[ZMod 2] W) (hcommF f hf)).symm
     change e ((f : W →ₗ[ZMod 2] W) x) = 0
     change (e * (f : W →ₗ[ZMod 2] W)) x = 0
-    rw [hfe, Module.End.mul_apply]
+    rw [hfe, mul_apply_eq_comp]
     change (f : W →ₗ[ZMod 2] W) (e x) = 0
     change e x = 0 at hx
     rw [hx, map_zero]
@@ -298,7 +298,7 @@ theorem no_order_five_commuting_a5_pair {W : Type*} [AddCommGroup W] [Module (ZM
       intro i
       induction i with
       | zero => simpa using huU
-      | succ i ih => rw [pow_succ', Module.End.mul_apply]; exact hUstab _ ih
+      | succ i ih => rw [pow_succ', mul_apply_eq_comp]; exact hUstab _ ih
     have hMU : M ≤ U := by
       rw [Submodule.span_le]
       rintro y ⟨i, rfl⟩
@@ -349,7 +349,7 @@ theorem no_order_five_commuting_a5_pair {W : Type*} [AddCommGroup W] [Module (ZM
         change σ ((σ ^ i) w) ∈ Submodule.span (ZMod 2) (Set.range fun i : ℕ => (σ ^ i) w)
         exact Submodule.subset_span ⟨i + 1, by
           show (σ ^ (i + 1)) w = σ ((σ ^ i) w)
-          rw [pow_succ', Module.End.mul_apply]⟩
+          rw [pow_succ', mul_apply_eq_comp]⟩
       intro x hx
       exact hle hx
     have hℓ4 : Module.finrank (ZMod 2) ℓ = 4 :=
@@ -361,13 +361,13 @@ theorem no_order_five_commuting_a5_pair {W : Type*} [AddCommGroup W] [Module (ZM
       | zero => simp
       | succ i ih =>
         rw [pow_succ']
-        simp only [Module.End.mul_apply]
+        simp only [mul_apply_eq_comp]
         rw [hcommP p hp ((σ ^ i) w), ih]
     have hPfixℓ : ∀ p ∈ P', ∀ x ∈ ℓ, (p : W ≃ₗ[ZMod 2] W) x = x := by
       intro p hp x hx
       suffices h : x ∈ LinearMap.ker ((p : W →ₗ[ZMod 2] W) - 1) by
         change ((p : W →ₗ[ZMod 2] W) - 1) x = 0 at h
-        rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h
+        rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h
         exact h
       have hker : ℓ ≤ LinearMap.ker ((p : W →ₗ[ZMod 2] W) - 1) := by
         change Submodule.span (ZMod 2) (Set.range fun i : ℕ => (σ ^ i) w) ≤
@@ -375,7 +375,7 @@ theorem no_order_five_commuting_a5_pair {W : Type*} [AddCommGroup W] [Module (ZM
         rw [Submodule.span_le]
         rintro y ⟨i, rfl⟩
         change ((p : W →ₗ[ZMod 2] W) - 1) ((σ ^ i) w) = 0
-        rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, hPpow p hp i]
+        rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, hPpow p hp i]
         congr 1
         simpa using hPw p hp
       exact hker hx
@@ -396,7 +396,7 @@ theorem no_order_five_commuting_a5_pair {W : Type*} [AddCommGroup W] [Module (ZM
       exact hCbot
     have hTℓ_stab : ∀ x ∈ ℓ, (σ - 1) x ∈ ℓ := by
       intro x hx
-      rw [LinearMap.sub_apply, Module.End.one_apply]
+      rw [LinearMap.sub_apply, one_apply_eq_self]
       exact Submodule.sub_mem ℓ (hℓσ x hx) hx
     let Tℓ : ↥ℓ →ₗ[ZMod 2] ↥ℓ :=
       ((σ - 1).comp ℓ.subtype).codRestrict ℓ (fun x => hTℓ_stab x.1 x.2)
@@ -415,7 +415,7 @@ theorem no_order_five_commuting_a5_pair {W : Type*} [AddCommGroup W] [Module (ZM
       have hrel : (σ - 1) y ∈ ℓ := by
         have h2 := (Submodule.Quotient.eq ℓ).mp
           (show Submodule.Quotient.mk (σ y) = Submodule.Quotient.mk y from hx)
-        simpa [LinearMap.sub_apply, Module.End.one_apply] using h2
+        simpa [LinearMap.sub_apply, one_apply_eq_self] using h2
       obtain ⟨z, hz⟩ := hTℓ_surj ⟨(σ - 1) y, hrel⟩
       have hzy : (z : W) = y := by
         apply hTinj
@@ -435,12 +435,12 @@ theorem no_order_five_commuting_a5_pair {W : Type*} [AddCommGroup W] [Module (ZM
         induction n with
         | zero => simp
         | succ n ih =>
-          rw [pow_succ', Module.End.mul_apply, ih]
+          rw [pow_succ', mul_apply_eq_comp, ih]
           rw [show σbar (Submodule.Quotient.mk ((σ ^ n) y)) =
             Submodule.Quotient.mk (σ ((σ ^ n) y)) from Submodule.mapQ_apply ℓ ℓ σ ((σ ^ n) y)]
           congr 1
-          rw [pow_succ', Module.End.mul_apply]
-      rw [hiter 5, hσ5, Module.End.one_apply, Module.End.one_apply]
+          rw [pow_succ', mul_apply_eq_comp]
+      rw [hiter 5, hσ5, one_apply_eq_self, one_apply_eq_self]
     have hℓmap : ∀ p ∈ P', ℓ.map (p : W →ₗ[ZMod 2] W) = ℓ := by
       intro p hp
       apply le_antisymm
@@ -471,7 +471,7 @@ theorem no_order_five_commuting_a5_pair {W : Type*} [AddCommGroup W] [Module (ZM
           simp only [Submodule.Quotient.equiv_apply, Submodule.mapQ_apply]
           change Submodule.Quotient.mk ((p * q : W ≃ₗ[ZMod 2] W) y) =
             Submodule.Quotient.mk ((p : W ≃ₗ[ZMod 2] W) ((q : W ≃ₗ[ZMod 2] W) y))
-          rw [LinearEquiv.mul_apply] }
+          rw [mul_apply_eq_comp] }
     let GQ : Subgroup (Q ≃ₗ[ZMod 2] Q) := φ.range
     have hGQ : ⁅GQ, GQ⁆ = GQ := by
       have hPperf : Group.IsPerfect P' :=
@@ -576,7 +576,7 @@ theorem no_order_five_commuting_a5_pair {W : Type*} [AddCommGroup W] [Module (ZM
       exact h1.symm
     have hp3sq : (p3 : W ≃ₗ[ZMod 2] W) * (p3 : W ≃ₗ[ZMod 2] W) = 1 := by
       ext x
-      simpa [LinearEquiv.mul_apply] using hsq p3 p3.2 x
+      simpa [mul_apply_eq_comp] using hsq p3 p3.2 x
     have hp3cube : (p3 : W ≃ₗ[ZMod 2] W) ^ 3 = 1 := by
       rw [← hp3ord]
       exact pow_orderOf_eq_one _

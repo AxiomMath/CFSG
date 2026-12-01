@@ -126,9 +126,9 @@ theorem exists_restriction_fixed (_hp : p.Prime) (hpF : (p : F) ≠ 0)
             intro z
             calc (((xE' ^ (m + 1)) z : ↥(fixedSpace xD)) : V)
                 = (((xE' ^ m) (xE' z) : ↥(fixedSpace xD)) : V) := by
-                  rw [pow_succ, LinearEquiv.mul_apply]
+                  rw [pow_succ, mul_apply_eq_comp]
               _ = (xE ^ m) (xE (z : V)) := by rw [ih, hxE'coe]
-              _ = (xE ^ (m + 1)) (z : V) := by rw [pow_succ, LinearEquiv.mul_apply]
+              _ = (xE ^ (m + 1)) (z : V) := by rw [pow_succ, mul_apply_eq_comp]
       rw [hcoe p z, hxEpow]
       rfl
     · intro z hz
@@ -159,13 +159,13 @@ theorem exists_restriction_third_block (_hp : p.Prime) (hpF : (p : F) ≠ 0)
     intro w hw
     have hwD : xD w = w := mem_fixedSpace.mp hw
     refine mem_fixedSpace.mpr ?_
-    rw [← LinearEquiv.mul_apply, ← hcommGD.eq, LinearEquiv.mul_apply, hwD]
+    rw [← mul_apply_eq_comp, ← hcommGD.eq, mul_apply_eq_comp, hwD]
   have hxG_Winv : ∀ w ∈ fixedSpace xD, xG⁻¹ w ∈ fixedSpace xD := by
     intro w hw
     have hwD : xD w = w := mem_fixedSpace.mp hw
     have hc : Commute xG⁻¹ xD := hcommGD.inv_left
     refine mem_fixedSpace.mpr ?_
-    rw [← LinearEquiv.mul_apply, ← hc.eq, LinearEquiv.mul_apply, hwD]
+    rw [← mul_apply_eq_comp, ← hc.eq, mul_apply_eq_comp, hwD]
   let xGW : ↥(fixedSpace xD) ≃ₗ[F] ↥(fixedSpace xD) :=
     restrictEquiv (fixedSpace xD) xG hxG_W hxG_Winv
   have hxGWcoe : ∀ w : ↥(fixedSpace xD), ((xGW w : ↥(fixedSpace xD)) : V) = xG (w : V) :=
@@ -240,11 +240,11 @@ theorem exists_restriction_third_block (_hp : p.Prime) (hpF : (p : F) ≠ 0)
             intro z
             calc ((((xGZ ^ (m + 1)) z : Z) : ↥(fixedSpace xD)) : V)
                 = ((((xGZ ^ m) (xGZ z) : Z) : ↥(fixedSpace xD)) : V) := by
-                  rw [pow_succ, LinearEquiv.mul_apply]
+                  rw [pow_succ, mul_apply_eq_comp]
               _ = (xG ^ m) (((xGZ z : Z) : ↥(fixedSpace xD)) : V) := by rw [ih]
               _ = (xG ^ m) (xG (((z : Z) : ↥(fixedSpace xD)) : V)) := by rw [hxGZcoe]
               _ = (xG ^ (m + 1)) (((z : Z) : ↥(fixedSpace xD)) : V) := by
-                  rw [pow_succ, LinearEquiv.mul_apply]
+                  rw [pow_succ, mul_apply_eq_comp]
       rw [hcoe p z, hxGpow]
       rfl
     · intro z hz

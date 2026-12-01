@@ -23,7 +23,7 @@ private lemma c2slr3_const_of_shift_one {f : ℕ} (hf : 0 < f) (ε : Fin f → F
   have H : ∀ k, (hk : k < f) → ε ⟨k, hk⟩ = ε ⟨0, hf⟩ := by
     intro k
     induction k using Nat.strong_induction_on with
-    | h k ih =>
+    | ind k ih =>
       intro hk
       match k with
       | 0 => exact congrArg ε (Fin.ext rfl)

@@ -15,7 +15,7 @@ theorem map_perfectResidual_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* 
     (CFSG.perfectResidual A).map e.toMonoidHom = CFSG.perfectResidual B := by
   unfold CFSG.perfectResidual
   rw [Subgroup.map_iInf _ e.injective]
-  exact iInf_congr fun n => map_derivedSeries_eq e.surjective n
+  exact iInf_congr fun n => Subgroup.map_derivedSeries_eq e.surjective n
 
 @[expose] noncomputable def perfectResidualCongr {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
     ↥(CFSG.perfectResidual A) ≃* ↥(CFSG.perfectResidual B) :=

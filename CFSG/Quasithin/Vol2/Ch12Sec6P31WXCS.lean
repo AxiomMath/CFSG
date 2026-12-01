@@ -26,7 +26,7 @@ theorem bt_eq_of_inv_mul_mem_center {G H : Type*} [Group G] [Group H] [Group.IsP
               simp only [mul_assoc]
           _ = ((a g)⁻¹ * b g) * (a g')⁻¹ * b g' := by rw [hc']
           _ = (a g)⁻¹ * b g * ((a g')⁻¹ * b g') := by simp only [mul_assoc] }
-  have hker : _root_.commutator G ≤ χ.ker := Abelianization.commutator_subset_ker χ
+  have hker : _root_.commutator G ≤ χ.ker := Group.Abelianization.commutator_le_ker χ
   have htop : _root_.commutator G = ⊤ := Group.IsPerfect.commutator_eq_top
   refine MonoidHom.ext fun g => ?_
   have hg : g ∈ χ.ker := hker (htop ▸ Subgroup.mem_top g)

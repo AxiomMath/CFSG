@@ -10,17 +10,18 @@ namespace CFSG.LocalAnalysis.ComponentInitial
 open Finset
 
 theorem ordProj_two_eq (n : ℕ) : ordProj[2] n = 2 ^ padicValNat 2 n := by
-  rw [Nat.factorization_def n Nat.prime_two]
+  rw [Nat.factorization_def n Nat.prime_two, Nat.padicValNat_def]
 
 theorem ordProj_two_pow_sq_sub_one {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) :
     ordProj[2] ((p ^ f) ^ 2 - 1) = ordProj[2] (p ^ 2 - 1) * ordProj[2] f := by
   have hodd : ¬2 ∣ p := fun h => hp2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).mp h).symm
-  have hA := padicValNat.pow_two_sub_one (n := 2 * f) hp.one_lt hodd (by omega) (even_two_mul f)
-  have hB := padicValNat.pow_two_sub_one (n := 2) hp.one_lt hodd (by omega) even_two
-  have h2f : padicValNat 2 (2 * f) = 1 + padicValNat 2 f := by
-    rw [padicValNat.mul (by norm_num) (by omega), padicValNat.self (by norm_num)]
-  rw [padicValNat.self (by norm_num)] at hB
+  have hA := Nat.multiplicity_pow_two_sub_one (n := 2 * f) hp.one_lt hodd (by omega) (even_two_mul f)
+  have hB := Nat.multiplicity_pow_two_sub_one (n := 2) hp.one_lt hodd (by omega) even_two
+  have h2f : multiplicity 2 (2 * f) = 1 + multiplicity 2 f := by
+    rw [Nat.multiplicity_mul (by norm_num) (by omega), Nat.multiplicity_self (by norm_num)]
+  rw [Nat.multiplicity_self (by norm_num)] at hB
   rw [ordProj_two_eq, ordProj_two_eq, ordProj_two_eq, ← pow_add, ← pow_mul, mul_comm f 2]
+  simp only [Nat.padicValNat_def]
   congr 1
   omega
 

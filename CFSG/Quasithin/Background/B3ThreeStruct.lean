@@ -201,8 +201,7 @@ theorem commG_le_commOn (hperf : commutator Γ = ⊤) (hV : ∀ v : V, v ^ 2 = 1
             rw [hu x y]
             have hρ : ρ x (u y) ∈ M := hMinv x _ (huM y)
             rw [hmulmem _ (huM x) _ hρ, hinvN₁ x _ (huM y)]
-          by_cases h1 : u x ∈ N₁ <;> by_cases h2 : u y ∈ N₁ <;> simp [hxy, h1, h2]
-          all_goals decide }
+          by_cases h1 : u x ∈ N₁ <;> by_cases h2 : u y ∈ N₁ <;> simp [hxy, h1, h2]; decide }
     intro x
     have h := eq_one_of_perfect hperf f x
     by_contra hnot

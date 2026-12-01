@@ -57,13 +57,13 @@ theorem exists_restriction_mem_supportedFixedDerived
     intro w hw
     have hwD : xD w = w := mem_fixedSpace.mp hw
     refine mem_fixedSpace.mpr ?_
-    rw [← LinearEquiv.mul_apply, ← hcommGD.eq, LinearEquiv.mul_apply, hwD]
+    rw [← mul_apply_eq_comp, ← hcommGD.eq, mul_apply_eq_comp, hwD]
   have hxG_Winv : ∀ w ∈ fixedSpace xD, xG⁻¹ w ∈ fixedSpace xD := by
     intro w hw
     have hwD : xD w = w := mem_fixedSpace.mp hw
     have hc : Commute xG⁻¹ xD := hcommGD.inv_left
     refine mem_fixedSpace.mpr ?_
-    rw [← LinearEquiv.mul_apply, ← hc.eq, LinearEquiv.mul_apply, hwD]
+    rw [← mul_apply_eq_comp, ← hc.eq, mul_apply_eq_comp, hwD]
   let xGW : ↥(fixedSpace xD) ≃ₗ[F] ↥(fixedSpace xD) :=
     restrictEquiv (fixedSpace xD) xG hxG_W hxG_Winv
   have hxGWcoe : ∀ w : ↥(fixedSpace xD), ((xGW w : ↥(fixedSpace xD)) : V) = xG (w : V) :=
@@ -86,7 +86,7 @@ theorem exists_restriction_mem_supportedFixedDerived
     have hxG_r : xG (r : V) = (r : V) := by
       rw [hrw]
       have hcx : xG (xE (w : V)) = xE (xG (w : V)) := by
-        rw [← LinearEquiv.mul_apply, ← hcommEG.eq, LinearEquiv.mul_apply]
+        rw [← mul_apply_eq_comp, ← hcommEG.eq, mul_apply_eq_comp]
       calc xG (xE (w : V) - (w : V))
           = xG (xE (w : V)) - xG (w : V) := by rw [map_sub]
         _ = xE (xG (w : V)) - xG (w : V) := by rw [hcx]
@@ -107,7 +107,7 @@ theorem exists_restriction_mem_supportedFixedDerived
       show ((xGW (xE' w) : ↥(fixedSpace xD)) : V) =
         ((xE' (xGW w) : ↥(fixedSpace xD)) : V)
       rw [hxGWcoe, hxE'coe, hxE'coe, hxGWcoe]
-      rw [← LinearEquiv.mul_apply, ← hcommEG.eq, LinearEquiv.mul_apply]
+      rw [← mul_apply_eq_comp, ← hcommEG.eq, mul_apply_eq_comp]
   have hxGW_supp : xGW ∈ supportedBlock (Q.comp (fixedSpace xD).subtype) xE' (X - 1) :=
     mem_supportedBlock.mpr ⟨hxGW_cent, hxGW_fix_others⟩
   have hres_xGZ : (restrictFixed (Q.comp (fixedSpace xD).subtype) xE'
@@ -137,7 +137,7 @@ private theorem blockEnd_mem_fixedSpace_of_ne [Fintype ↥(orthImage Ã)]
       (blockEnd (orthImage Ã) hp hpF hAe t ht D) :=
     blockEnd_commute_of_ne (orthImage Ã) hp hpF hAe t ht hDE.symm
   refine mem_fixedSpace.mpr ?_
-  rw [← LinearEquiv.mul_apply, ← hc.eq, LinearEquiv.mul_apply, mem_fixedSpace.mp hb]
+  rw [← mul_apply_eq_comp, ← hc.eq, mul_apply_eq_comp, mem_fixedSpace.mp hb]
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
 private theorem commute_blockEnd_of_fix_block_of_restrict [Fintype ↥(orthImage Ã)]
@@ -262,7 +262,7 @@ private theorem commute_blockEnd_of_mem_supportedFixedDerived [Fintype ↥(orthI
     intro b hb
     have hc := commute_of_mem_supportedFixedDerived hjSF
     refine mem_fixedSpace.mpr ?_
-    rw [← LinearEquiv.mul_apply, ← hc.eq, LinearEquiv.mul_apply, mem_fixedSpace.mp hb]
+    rw [← mul_apply_eq_comp, ← hc.eq, mul_apply_eq_comp, mem_fixedSpace.mp hb]
   have hΦj_comm : ∀ b : ↥(fixedSpace (blockEnd (orthImage Ã) hp hpF hAe t ht D)),
       (((Φ j (xE' b) : ↥(fixedSpace (blockEnd (orthImage Ã) hp hpF hAe t ht D))) : V)) =
         (((xE' (Φ j b) : ↥(fixedSpace (blockEnd (orthImage Ã) hp hpF hAe t ht D))) : V)) :=

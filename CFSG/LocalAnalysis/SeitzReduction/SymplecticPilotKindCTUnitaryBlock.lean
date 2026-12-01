@@ -108,7 +108,7 @@ theorem blockExt_isometry (σ : F ≃+* F) (he : Function.Injective e)
       simp only [antidiag, of_apply, ← hrev, he.eq_iff]
     · rw [Finset.sum_eq_single (Fin.rev b)]
       · rw [Fin.rev_rev, hB (Fin.rev b) a (Or.inl (fun h' => hb ((hR b).1 h'))),
-          hB b b (Or.inl hb), one_apply_eq, mul_one, antidiag, of_apply, one_apply]
+          hB b b (Or.inl hb), one_apply_eq, mul_one, antidiag, of_apply, Matrix.one_apply]
         by_cases h1 : Fin.rev b = a
         · rw [ite_eq_left h1, ite_eq_left (by rw [← h1, Fin.rev_rev]), map_one]
         · rw [ite_eq_right h1, ite_eq_right (fun h2 => h1 (by rw [h2, Fin.rev_rev])), map_zero]
@@ -118,7 +118,7 @@ theorem blockExt_isometry (σ : F ≃+* F) (he : Function.Injective e)
       · simp
   · rw [Finset.sum_eq_single a]
     · rw [hB a a (Or.inl ha), one_apply_eq, map_one, one_mul,
-        hB (Fin.rev a) b (Or.inl (fun h' => ha ((hR a).1 h'))), antidiag, of_apply, one_apply]
+        hB (Fin.rev a) b (Or.inl (fun h' => ha ((hR a).1 h'))), antidiag, of_apply, Matrix.one_apply]
       by_cases h1 : Fin.rev a = b
       · rw [ite_eq_left h1, ite_eq_left h1.symm]
       · rw [ite_eq_right h1, ite_eq_right (fun h2 => h1 h2.symm)]

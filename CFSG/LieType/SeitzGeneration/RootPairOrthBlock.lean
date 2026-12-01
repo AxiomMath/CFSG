@@ -172,7 +172,7 @@ theorem eichler_conj_similarity {g : V ≃ₗ[K] V} {μ : K} (hμ : μ ≠ 0)
       rw [LinearEquiv.apply_inv_apply'] at this
       rw [this]
       field_simp
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, eichler_apply h.1 h.2,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, eichler_apply h.1 h.2,
       eichler_apply hgu hgw, map_sub, map_add, map_smul, map_smul, LinearEquiv.apply_inv_apply', hx,
       hx, polar_smul_right_eq, map_smul_eq_sq, hg]
     field_simp

@@ -43,7 +43,7 @@ def pk (g : W ≃ₗ[ZMod 2] W) : ℕ := (finFunctionFinEquiv (c.code g)).val
 
 private theorem code_mul (g h : W ≃ₗ[ZMod 2] W) (x : Fin N) :
     c.code (g * h) x = c.code g (c.code h x) := by
-  simp [code, LinearEquiv.mul_apply]
+  simp [code]
 
 private theorem code_one (x : Fin N) : c.code (1 : W ≃ₗ[ZMod 2] W) x = x := by
   simp [code]

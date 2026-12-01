@@ -242,7 +242,7 @@ theorem eq_one_of_pow_of_finrank_le_two {W : Type*} [AddCommGroup W] [Module K W
       rw [hNdef, sub_pow_char_pow_of_commute ℓ n (Commute.one_right _), one_pow, hgn, sub_self]
     have hsurj : Function.Surjective N := LinearMap.range_eq_top.1 htop
     have hsurj' : Function.Surjective (N ^ ℓ ^ n) := by
-      rw [Module.End.coe_pow]
+      rw [FunLike.coe_pow_eq_iterate]
       exact hsurj.iterate _
     rw [hN] at hsurj'
     obtain ⟨w, hw⟩ := exists_ne (0 : W)
@@ -252,7 +252,7 @@ theorem eq_one_of_pow_of_finrank_le_two {W : Type*} [AddCommGroup W] [Module K W
   ext v
   have hv : (g : W ≃ₗ[K] W) v - v ∈ commSpace (g : W ≃ₗ[K] W) := sub_mem_commSpace _ v
   rw [hbot, Submodule.mem_bot, sub_eq_zero] at hv
-  rw [hv, LinearEquiv.coe_one, id]
+  rw [hv, FunLike.coe_one_eq_id, id]
 
 theorem mem_orthDerived_of_odd_orderOf {W : Type*} [AddCommGroup W] [Module K W]
     [FiniteDimensional K W] (R : QuadraticForm K W) (hR : (polarBilin R).Nondegenerate)

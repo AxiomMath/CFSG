@@ -28,10 +28,10 @@ theorem pairMat_transvection {i j : Fin n} (hij : i ≠ j) {p q : Fin 2} (hpq : 
   fin_cases p <;> fin_cases q
   · exact absurd rfl hpq
   · ext x y
-    simp only [pairMat, transvection, of_apply, Matrix.add_apply, one_apply, single_apply]
+    simp only [pairMat, transvection, of_apply, Matrix.add_apply, Matrix.one_apply, single_apply]
     split_ifs <;> simp_all [eq_comm]
   · ext x y
-    simp only [pairMat, transvection, of_apply, Matrix.add_apply, one_apply, single_apply]
+    simp only [pairMat, transvection, of_apply, Matrix.add_apply, Matrix.one_apply, single_apply]
     split_ifs <;> simp_all [eq_comm]
   · exact absurd rfl hpq
 
@@ -109,7 +109,7 @@ theorem rhoSL_uSL {i j : Fin n} (hij : i ≠ j) (a : k) : rhoSL k i j (uSL a) = 
     refine Matrix.SpecialLinearGroup.ext _ _ fun a b => ?_
     rw [Matrix.SpecialLinearGroup.coe_mul]
     fin_cases a <;> fin_cases b <;>
-      simp [swapSLElt, Matrix.SpecialLinearGroup.coe_mul, mul_apply, Fin.sum_univ_two] <;> ring
+      simp [swapSLElt, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
 
 theorem coe_swapSL (g : SpecialLinearGroup (Fin 2) k) :
     ((swapSL g : SpecialLinearGroup (Fin 2) k) : Matrix (Fin 2) (Fin 2) k) =
@@ -181,7 +181,7 @@ theorem sl2ConjDiag_uSL (u : kˣ) (a : k) : sl2ConjDiag u (uSL a) = uSL (a * u�
 theorem uSL_add (a b : k) : uSL (a + b) = uSL a * uSL b := by
   refine Matrix.SpecialLinearGroup.ext _ _ fun x y => ?_
   rw [Matrix.SpecialLinearGroup.coe_mul, coe_uSL, coe_uSL, coe_uSL]
-  fin_cases x <;> fin_cases y <;> simp [mul_apply, Fin.sum_univ_two, add_comm]
+  fin_cases x <;> fin_cases y <;> simp [Matrix.mul_apply, Fin.sum_univ_two, add_comm]
 
 theorem uSL_zero : uSL (0 : k) = 1 := by
   refine Matrix.SpecialLinearGroup.ext _ _ fun x y => ?_

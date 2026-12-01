@@ -46,9 +46,9 @@ theorem unipotentRadicalDefiningIdeal_eq_augmentation_of_borels
       ((TauCeti.geometricallyUnipotentPointsCommHopfAlgProperty_iff k Q.obj).mpr
         ((TauCeti.smoothUnipotentCommHopfAlgProperty_iff k Q).mp hU).2).forall_isUnipotentPoint y
     let q := (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H I).hom.hom
-    have hxU : TauCeti.HopfAlgebra.IsUnipotentPoint (TauCeti.AlgHom.mapDomain q y) :=
+    have hxU : TauCeti.HopfAlgebra.IsUnipotentPoint (BialgHom.mapDomain q y) :=
       hy.mapDomain q
-    have hxI : TauCeti.AlgHom.mapDomain q y ∈
+    have hxI : BialgHom.mapDomain q y ∈
         TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj I (CommAlgCat.of k k) :=
       ⟨y, rfl⟩
     have hxpos := TauCeti.CommHopfAlgCat.quotientPointsSubgroup_le_of_le H.obj

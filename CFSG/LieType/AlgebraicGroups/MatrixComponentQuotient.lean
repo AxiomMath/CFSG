@@ -115,9 +115,9 @@ theorem connectedComponentIn_zeroLocus_subgroupIdeal_closedIdentityComponent
 
 omit [IsAlgClosed k] in
 theorem pointSpec_eq_kernelPoint {A : Type} [CommRing A] [Algebra k A] (y : A →ₐ[k] k) :
-    pointSpec y = TauCeti.AlgHom.kernelPoint y := by
+    pointSpec y = AlgHom.kernelPoint y := by
   apply PrimeSpectrum.ext
-  rw [pointSpec_asIdeal, TauCeti.AlgHom.kernelPoint_asIdeal]
+  rw [pointSpec_asIdeal, AlgHom.kernelPoint_asIdeal]
   rfl
 
 theorem kernelPoint_mem_connectedComponent_augmentation_iff
@@ -125,7 +125,7 @@ theorem kernelPoint_mem_connectedComponent_augmentation_iff
     (hZ : IsPointClosed k (transportPoints (modGLPoint τ k) (Z : Set (ModGL τ k))))
     (φ : WithConv
       ((GLCoord k (Label τ) ⧸ subgroupIdeal (Z.map (modGLPoint τ k).toMonoidHom)) →ₐ[k] k)) :
-    TauCeti.AlgHom.kernelPoint φ.ofConv ∈
+    AlgHom.kernelPoint φ.ofConv ∈
         connectedComponent (TauCeti.Bialgebra.augmentationPoint k
           (GLCoord k (Label τ) ⧸
             subgroupIdeal (Z.map (modGLPoint τ k).toMonoidHom))) ↔
@@ -142,7 +142,7 @@ theorem kernelPoint_mem_connectedComponent_augmentation_iff
   let a : PrimeSpectrum Aq :=
     (TauCeti.Bialgebra.augmentationPoint k Aq : PrimeSpectrum Aq)
   let C : Set (PrimeSpectrum Aq) := connectedComponent a
-  let x : PrimeSpectrum Aq := TauCeti.AlgHom.kernelPoint φ.ofConv
+  let x : PrimeSpectrum Aq := AlgHom.kernelPoint φ.ofConv
   have hpt : (e a : PrimeSpectrum (GLCoord k (Label τ))) =
       pointSpec (1 : WithConv (GLCoord k (Label τ) →ₐ[k] k)).ofConv := by
     rw [PrimeSpectrum.quotientHomeomorphZeroLocus_apply_coe]
@@ -150,7 +150,7 @@ theorem kernelPoint_mem_connectedComponent_augmentation_iff
     rw [PrimeSpectrum.comap_asIdeal, pointSpec_asIdeal]
     have haker : a.asIdeal = RingHom.ker (Bialgebra.counitAlgHom k Aq : Aq →+* k) := by
       dsimp only [a]
-      exact TauCeti.AlgHom.kernelPoint_asIdeal _
+      exact AlgHom.kernelPoint_asIdeal _
     rw [haker]
     change (RingHom.ker (Bialgebra.counitAlgHom k Aq :
         (GLCoord k (Label τ) ⧸ I) →+* k)).comap
@@ -195,7 +195,7 @@ theorem kernelPoint_mem_connectedComponent_augmentation_iff
     rw [PrimeSpectrum.comap_asIdeal, pointSpec_asIdeal]
     have hxker : x.asIdeal = RingHom.ker (φ.ofConv : _ →+* k) := by
       dsimp only [x]
-      exact TauCeti.AlgHom.kernelPoint_asIdeal _
+      exact AlgHom.kernelPoint_asIdeal _
     rw [hxker]
     change (RingHom.ker (φ.ofConv :
         (GLCoord k (Label τ) ⧸ I) →+* k)).comap

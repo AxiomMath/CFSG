@@ -32,6 +32,7 @@ theorem pCore_eq_bot_of_isAlt5 {Y : Type} [Group Y] [Finite Y] (h : IsAlt 5 Y) :
     CFSG.pCore 2 Y = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨e⟩ := h
+  have hA5 : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup Y := e.isSimpleGroup
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (CFSG.pCore 2 Y) with hb | ht
   · exact hb

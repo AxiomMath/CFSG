@@ -305,7 +305,7 @@ theorem add_self_eq_zero_of_charP_two [CharP K 2] {W : Type*} [AddCommGroup W] [
 theorem fixSubGen_closure_singleton {G : Type*} [Group G] (ρ : Representation K G V) (g : G) :
     fixSubGen ρ (Subgroup.closure {g}) = LinearMap.ker (ρ g - 1) := by
   ext w
-  rw [mem_fixSubGen, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  rw [mem_fixSubGen, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   constructor
   · intro h
     exact h g (Subgroup.subset_closure (Set.mem_singleton g))
@@ -314,13 +314,13 @@ theorem fixSubGen_closure_singleton {G : Type*} [Group G] (ρ : Representation K
       { carrier := {y | ρ y w = w}
         mul_mem' := fun {y z} hy hz => by
           change ρ (y * z) w = w
-          rw [map_mul, Module.End.mul_apply, hz, hy]
-        one_mem' := by change ρ 1 w = w; rw [map_one, Module.End.one_apply]
+          rw [map_mul, mul_apply_eq_comp, hz, hy]
+        one_mem' := by change ρ 1 w = w; rw [map_one, one_apply_eq_self]
         inv_mem' := fun {y} hy => by
           change ρ y⁻¹ w = w
           conv_lhs => rw [← hy]
-          rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-            Module.End.one_apply] }
+          rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+            one_apply_eq_self] }
     exact (Subgroup.mem_closure.mp hx) S (fun y hy => by
       rw [Set.mem_singleton_iff] at hy
       subst hy

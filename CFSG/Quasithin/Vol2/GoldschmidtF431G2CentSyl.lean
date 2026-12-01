@@ -109,15 +109,16 @@ theorem card_centralizer_map (φ : MulAut (C K)) (x : C K) :
     ext y
     constructor
     · rintro ⟨w, hw, rfl⟩
-      refine Subgroup.mem_centralizer_singleton_iff.2 ?_
-      have := Subgroup.mem_centralizer_singleton_iff.1 hw
-      simpa using congrArg φ this
+      have hw' : w * x = x * w :=
+        (commute_iff_eq _ _).1 (Subgroup.mem_centralizer_singleton_iff.1 hw)
+      refine Subgroup.mem_centralizer_singleton_iff.2 ((commute_iff_eq _ _).2 ?_)
+      simpa using congrArg φ hw'
     · intro hy
       refine ⟨φ.symm y, ?_, by simp⟩
-      refine Subgroup.mem_centralizer_singleton_iff.2 ?_
-      have := Subgroup.mem_centralizer_singleton_iff.1 hy
-      apply φ.injective
-      simpa using this
+      have hy' : y * φ x = φ x * y :=
+        (commute_iff_eq _ _).1 (Subgroup.mem_centralizer_singleton_iff.1 hy)
+      refine Subgroup.mem_centralizer_singleton_iff.2 ((commute_iff_eq _ _).2 ?_)
+      simpa using congrArg (φ.symm : C K → C K) hy'
   rw [← h]
   exact (Nat.card_congr (Subgroup.equivMapOfInjective _ φ.toMonoidHom φ.injective).toEquiv).symm
 

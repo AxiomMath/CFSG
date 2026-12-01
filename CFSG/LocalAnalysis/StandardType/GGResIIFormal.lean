@@ -100,7 +100,7 @@ theorem ggFPi_word {T : Fin N → Vector R (N + 1)} {h : Fin N → V} {x : V}
   induction ws with
   | nil => rfl
   | cons k ws ih =>
-    rw [List.map_cons, List.prod_cons, LinearEquiv.mul_apply, ih, ggFPi_refl hT hg]
+    rw [List.map_cons, List.prod_cons, mul_apply_eq_comp, ih, ggFPi_refl hT hg]
     rfl
 
 theorem ggFPi_unit (h : Fin N → V) (x : V) (l : Fin N) :
@@ -151,7 +151,7 @@ theorem ggFFun_word {T : Fin N → Vector R (N + 1)} {h : Fin N → V} {x : V}
   induction ws generalizing c with
   | nil => rfl
   | cons k ws ih =>
-    rw [List.map_cons, List.prod_cons, LinearEquiv.mul_apply, ggFFun_refl hT hg, ih]
+    rw [List.map_cons, List.prod_cons, mul_apply_eq_comp, ggFFun_refl hT hg, ih]
     rfl
 
 end Sound

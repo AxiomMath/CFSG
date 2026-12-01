@@ -127,8 +127,8 @@ theorem timmesfeld_10_3_alpha (hCE : CentralExtInput.{u}) (X : Hyp10 S g t) {Xb 
     have e1 : ((x⁻¹ * y * x⁻¹⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) u =
         ((x : S.Qt ≃ₗ[ZMod 2] S.Qt)).symm ((y : S.Qt ≃ₗ[ZMod 2] S.Qt)
           ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) u)) := by
-      rw [inv_inv, Subgroup.coe_mul, Subgroup.coe_mul, LinearEquiv.mul_apply,
-        LinearEquiv.mul_apply]
+      rw [inv_inv, Subgroup.coe_mul, Subgroup.coe_mul, mul_apply_eq_comp,
+        mul_apply_eq_comp]
       rfl
     rw [e1] at h1
     have := congrArg (x : S.Qt ≃ₗ[ZMod 2] S.Qt) h1

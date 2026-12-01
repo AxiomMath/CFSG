@@ -276,7 +276,7 @@ theorem StrothFrame.IsD.false_of_t100_iv (hGold : CFSG.CGT.Timmesfeld75.Goldschm
   have hc₂z : c₂ ∈ Subgroup.centralizer {z} :=
     Subgroup.mem_centralizer_singleton_iff.2 (Commute.pow_pow_self (dD.c : G) _ _).eq
   have hez : e ∈ Subgroup.centralizer {z} :=
-    Subgroup.mem_centralizer_singleton_iff.2 (by rw [← he, mul_assoc])
+    Subgroup.mem_centralizer_singleton_iff.2 (by show e * z = z * e; rw [← he, mul_assoc])
   have hc₂sq : c₂ ^ 2 = z := by
     rw [hc₂def, hz, ← pow_mul, ← pow_succ, show m - 2 + 1 = m - 1 by omega]
   have hc₂4 : c₂ ^ 4 = 1 := by

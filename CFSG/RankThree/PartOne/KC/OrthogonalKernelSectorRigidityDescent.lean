@@ -18,7 +18,7 @@ theorem aeval_apply_mem_of_forall_mem {f : Module.End K V} {S : Submodule K V}
   induction p using Polynomial.induction_on' with
   | add p q hp hq => rw [map_add, LinearMap.add_apply]; exact S.add_mem hp hq
   | monomial n c =>
-    rw [aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply]
+    rw [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply]
     exact S.smul_mem c (Module.End.pow_apply_mem_of_forall_mem n hS v hv)
 
 theorem inf_primaryComponent_ne_bot_of_eigenvector (L : Type) [Field L] [Algebra K L]

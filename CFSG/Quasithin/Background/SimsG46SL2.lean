@@ -219,7 +219,8 @@ theorem sl2_invol_subgroup {F : Type} [Field F] [Finite F]
     rcases sl2_subgroup_cases hn N with hc | ⟨z, hz, -, ⟨e⟩⟩ | ⟨-, ⟨e⟩⟩ | ⟨m, hm0, -, ⟨e⟩⟩
     · exact absurd (hc s (hXN hsX) t (hXN htX) (hT s hs) (hT t ht)) hst
     · exact eq_top_of_mulEquiv_dihedral_odd hz e hY hsY htY hstN
-    · exact eq_top_of_mulEquiv_simple e hY hne
+    · have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
+      exact eq_top_of_mulEquiv_simple e hY hne
     · by_cases hm1 : m = 1
       · subst hm1
         refine eq_top_of_card_eq_six ?_ hsY htY hstN

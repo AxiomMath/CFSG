@@ -256,9 +256,9 @@ theorem ggQTwoDUnitSix_weyl_X (hK : Nat.card K = 4) {L Bs : Subgroup G} {Q : Typ
       dSign 6 a c (βL (Additive.ofMul s)) := by
     intro s
     have h' := congrArg (dSign 6 a c) (hα (α⁻¹ s))
-    rw [show α (α⁻¹ s) = s by rw [MulAut.apply_inv_self], ← LinearEquiv.mul_apply,
+    rw [show α (α⁻¹ s) = s by rw [MulAut.apply_inv_self], ← mul_apply_eq_comp,
       qtwoDB37_dSign_double] at h'
-    simpa [LinearEquiv.coe_one] using h'.symm
+    simpa [FunLike.coe_one_eq_id] using h'.symm
   have hconj : ∀ σ : Equiv.Perm (Fin 6), σ c = c →
       dSign 6 a c * dPerm 6 σ * dSign 6 a c ∈ H := by
     intro σ hσ
@@ -278,7 +278,7 @@ theorem ggQTwoDUnitSix_weyl_X (hK : Nat.card K = 4) {L Bs : Subgroup G} {Q : Typ
         group
       rw [h3]
       group
-    rw [hs, hα, hnact, hαinv, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [hs, hα, hnact, hαinv, mul_apply_eq_comp, mul_apply_eq_comp]
   have hsign : ∀ k : Fin 6, k ≠ a → k ≠ c → dSign 6 a k ∈ H := by
     intro k hka hkc
     have hσ : Equiv.swap a k c = c := Equiv.swap_apply_of_ne_of_ne (Ne.symm hac) (Ne.symm hkc)

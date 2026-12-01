@@ -161,7 +161,7 @@ end FivePower
 section Descent
 
 variable {τ : Tag} {f : ℕ} {K L : Type} [Field K] [Finite K] [Field L] [Algebra K L]
-  [Algebra.IsAlgebraic K L] [CharP L 5] [Fact (Nat.Prime 5)]
+  [Algebra.IsAlgebraic K L] [CharP L 5]
 
 theorem conj_mem_map_of_twistFixed (hf : 1 ≤ f) (hK : Nat.card K = 5 ^ f)
     (hFr : ∀ c, iterateFrobenius L 5 f c = c ^ Nat.card K)
@@ -230,7 +230,7 @@ theorem pinnedX_conj_neg {a : Fin τ.rank → Lˣ} {α : Fin τ.rank → ℤ} (h
   rw [rootDiagUnit_conj_pinnedX a hα, ha]
   simp
 
-theorem frob_eq_of_mul_self_eq_one [Fact (Nat.Prime 5)] (f : ℕ) {ε : L} (hε : ε * ε = 1) :
+theorem frob_eq_of_mul_self_eq_one (f : ℕ) {ε : L} (hε : ε * ε = 1) :
     iterateFrobenius L 5 f ε = ε := by
   have h : (ε - 1) * (ε + 1) = 0 := by linear_combination hε
   rcases mul_eq_zero.1 h with h | h
@@ -239,7 +239,7 @@ theorem frob_eq_of_mul_self_eq_one [Fact (Nat.Prime 5)] (f : ℕ) {ε : L} (hε 
   · have : ε = -1 := by linear_combination h
     rw [this, map_neg, map_one]
 
-theorem exists_fixed_scalar [IsAlgClosed L] [Fact (Nat.Prime 5)] (f : ℕ) (hf : 1 ≤ f) {ε : L}
+theorem exists_fixed_scalar [IsAlgClosed L] (f : ℕ) (hf : 1 ≤ f) {ε : L}
     (hε : ε * ε = 1) : ∃ c : L, c ≠ 0 ∧ ε * iterateFrobenius L 5 f c = c := by
   have hpos : 0 < 5 ^ f - 1 := by
     have : 5 ^ 1 ≤ 5 ^ f := Nat.pow_le_pow_right (by norm_num) hf
@@ -263,7 +263,7 @@ end Pairs
 
 section Types
 
-variable {τ : Tag} {L : Type} [Field L] [CharP L 5] [IsAlgClosed L] [Fact (Nat.Prime 5)]
+variable {τ : Tag} {L : Type} [Field L] [CharP L 5] [IsAlgClosed L]
 
 theorem exists_fixed_root_element (f : ℕ) (hf : 1 ≤ f) (l : List (Fin τ.rank))
     {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) (hωγ : ToralSign.wordElt τ l • γ = γ) :
@@ -485,7 +485,7 @@ end Table
 
 section Main
 
-variable {L : Type} [Field L] [CharP L 5] [IsAlgClosed L] [Fact (Nat.Prime 5)]
+variable {L : Type} [Field L] [CharP L 5] [IsAlgClosed L]
 
 theorem e7_invPair_type1 (f : ℕ) (hf : 1 ≤ f) (m : ℕ) (l : List (Fin Tag.E7.rank))
     (α β : Fin Tag.E7.rank → ℤ)
@@ -549,8 +549,6 @@ theorem e7_five_invData {f : ℕ} (hf : 1 ≤ f) (K : Type) [Field K] [Finite K]
     (hK : Nat.card K = 5 ^ f) (t : ↥(adjointGroup .E7 K)) (ht1 : t ≠ 1) (ht2 : t * t = 1) :
     InvData ↥(adjointGroup .E7 K) t := by
   classical
-  have hp5 : Nat.Prime 5 := Nat.prime_five
-  have : Fact (Nat.Prime 5) := ⟨hp5⟩
   have hp2 : (5 : ℕ) ≠ 2 := by norm_num
   have hodd : Odd (Nat.card K) := by rw [hK]; exact Odd.pow (by decide)
   have : Fintype K := Fintype.ofFinite K

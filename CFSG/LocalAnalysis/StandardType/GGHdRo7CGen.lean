@@ -58,7 +58,7 @@ private lemma hdRo7CGenAux_conj_sgn {p : ℕ} {V : Type} [AddCommGroup V] [Modul
   have hs0sq : s0 * s0 = 1 := by
     apply hdRo7CGenAux_ext (b := b)
     intro k
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     change s0 (s0 (b k)) = b k
     by_cases hk0 : k = 0
     · subst hk0
@@ -73,12 +73,12 @@ private lemma hdRo7CGenAux_conj_sgn {p : ℕ} {V : Type} [AddCommGroup V] [Modul
   rw [hs0inv]
   apply hdRo7CGenAux_ext (b := b)
   intro k
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   by_cases hk0 : k = 0
   · rw [hk0]
     calc (s0 * hdRo7CGenAux_sgn b i * s0) (b 0)
         = s0 (hdRo7CGenAux_sgn b i (s0 (b 0))) := by
-          rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+          rw [mul_apply_eq_comp, mul_apply_eq_comp]
       _ = s0 (hdRo7CGenAux_sgn b i (ε • b i)) := by rw [h0]
       _ = s0 (ε • hdRo7CGenAux_sgn b i (b i)) := by rw [map_smul]
       _ = s0 (ε • ((-1 : ZMod p) • b i)) := by rw [hdRo7CGenAux_sgn_apply, ite_eq_left rfl]
@@ -92,7 +92,7 @@ private lemma hdRo7CGenAux_conj_sgn {p : ℕ} {V : Type} [AddCommGroup V] [Modul
     · rw [hki]
       calc (s0 * hdRo7CGenAux_sgn b i * s0) (b i)
           = s0 (hdRo7CGenAux_sgn b i (s0 (b i))) := by
-            rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+            rw [mul_apply_eq_comp, mul_apply_eq_comp]
         _ = s0 (hdRo7CGenAux_sgn b i (ε • b 0)) := by rw [hi]
         _ = s0 (ε • hdRo7CGenAux_sgn b i (b 0)) := by rw [map_smul]
         _ = s0 (ε • ((1 : ZMod p) • b 0)) := by
@@ -105,7 +105,7 @@ private lemma hdRo7CGenAux_conj_sgn {p : ℕ} {V : Type} [AddCommGroup V] [Modul
         _ = hdRo7CGenAux_sgn b 0 (b i) := by rw [hdRo7CGenAux_sgn_apply, ite_eq_right hi0, one_smul]
     · calc (s0 * hdRo7CGenAux_sgn b i * s0) (b k)
           = s0 (hdRo7CGenAux_sgn b i (s0 (b k))) := by
-            rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+            rw [mul_apply_eq_comp, mul_apply_eq_comp]
         _ = s0 (hdRo7CGenAux_sgn b i (b k)) := by rw [hj k hk0 hki]
         _ = s0 ((1 : ZMod p) • b k) := by rw [hdRo7CGenAux_sgn_apply, ite_eq_right hki]
         _ = s0 (b k) := by rw [one_smul]
@@ -123,7 +123,7 @@ private lemma hdRo7CGenAux_permMap_mul {p : ℕ} {V : Type} [AddCommGroup V] [Mo
     ZS.permMap p b (σ * τ) = ZS.permMap p b σ * ZS.permMap p b τ := by
   apply hdRo7CGenAux_ext (b := b)
   intro k
-  rw [LinearEquiv.mul_apply, hdRo7CGenAux_permMap_apply, hdRo7CGenAux_permMap_apply,
+  rw [mul_apply_eq_comp, hdRo7CGenAux_permMap_apply, hdRo7CGenAux_permMap_apply,
     hdRo7CGenAux_permMap_apply, Equiv.Perm.mul_apply]
 
 private lemma hdRo7CGenAux_permMap_one {p : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
@@ -141,7 +141,7 @@ private lemma hdRo7CGenAux_list_prod_sgn_apply {p : ℕ} {V : Type} [AddCommGrou
   induction l with
   | nil => simp
   | cons i l ih =>
-    simp only [List.map_cons, List.prod_cons, LinearEquiv.mul_apply, ih, map_smul,
+    simp only [List.map_cons, List.prod_cons, mul_apply_eq_comp, ih, map_smul,
       hdRo7CGenAux_sgn_apply, smul_smul]
     rw [mul_comm]
 
@@ -231,7 +231,7 @@ private noncomputable def hdRo7CGenAux_fullSubgroup (p : ℕ) {V : Type} [AddCom
       · right; rw [h, h2]; ring
       · left; rw [h, h2]; ring
     · intro i
-      rw [LinearEquiv.mul_apply, ha', map_smul, ha, Equiv.Perm.mul_apply, smul_smul]
+      rw [mul_apply_eq_comp, ha', map_smul, ha, Equiv.Perm.mul_apply, smul_smul]
   inv_mem' := by
     rintro a ⟨σ, c, hc, ha⟩
     refine ⟨σ.symm, fun j => c (σ.symm j), ?_, ?_⟩
@@ -315,14 +315,14 @@ theorem c2_gen_holds :
         intro k
         by_cases hk0 : k = 0
         · rw [hk0]
-          simp [hdRo7CGenAux_permMap_apply, Equiv.swap_apply_left, LinearEquiv.mul_apply,
+          simp [hdRo7CGenAux_permMap_apply, Equiv.swap_apply_left, 
             hdRo7CGenAux_sgn_apply, ha0', h0i]
         · by_cases hki : k = i
           · rw [hki]
-            simp [hdRo7CGenAux_permMap_apply, Equiv.swap_apply_right, LinearEquiv.mul_apply,
+            simp [hdRo7CGenAux_permMap_apply, Equiv.swap_apply_right, 
               hdRo7CGenAux_sgn_apply, hai', h0i]
           · simp [hdRo7CGenAux_permMap_apply, Equiv.swap_apply_of_ne_of_ne hk0 hki,
-              LinearEquiv.mul_apply, hdRo7CGenAux_sgn_apply, haj k hk0 hki, hki]
+              hdRo7CGenAux_sgn_apply, haj k hk0 hki, hki]
       rw [hui]
       exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hEiM hs0M) hEiM
   have huM : ∀ j, j ≠ 0 → ZS.permMap p b (Equiv.swap 0 j) ∈ M := by
@@ -408,7 +408,7 @@ theorem c2_gen_holds :
     have hdecomp : a = ZS.permMap p b σ * (l.map (fun i => hdRo7CGenAux_sgn b i)).prod := by
       apply hdRo7CGenAux_ext (b := b)
       intro k
-      rw [LinearEquiv.mul_apply, hdRo7CGenAux_list_prod_sgn_apply, map_smul,
+      rw [mul_apply_eq_comp, hdRo7CGenAux_list_prod_sgn_apply, map_smul,
         hdRo7CGenAux_permMap_apply, ha' k, hdRo7CGenAux_list_prod_sign l hnd k]
       congr 1
       by_cases hkl : k ∈ l

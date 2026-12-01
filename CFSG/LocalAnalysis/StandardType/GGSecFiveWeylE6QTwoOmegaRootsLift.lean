@@ -52,10 +52,10 @@ theorem exists_rootRefl_mem_map_of_card_192
         ⟨hv, by rw [← hveq]; exact Subgroup.mem_map_of_mem _ hφL⟩)
     · rfl
     · intro a b _ _ ha hb
-      rw [LinearEquiv.mul_apply, hb, ha]
+      rw [mul_apply_eq_comp, hb, ha]
     · intro a _ ha
       calc (a⁻¹) (ι (Additive.ofMul y)) = a⁻¹ (a (ι (Additive.ofMul y))) := by rw [ha]
-        _ = (a⁻¹ * a) (ι (Additive.ofMul y)) := by rw [LinearEquiv.mul_apply]
+        _ = (a⁻¹ * a) (ι (Additive.ofMul y)) := by rw [mul_apply_eq_comp]
         _ = ι (Additive.ofMul y) := by rw [inv_mul_cancel]; rfl
   let S' : Subgroup (V ≃ₗ[ZMod 3] V) :=
     (MulAction.stabilizer (e6Weyl hα) (ι (Additive.ofMul y))).map

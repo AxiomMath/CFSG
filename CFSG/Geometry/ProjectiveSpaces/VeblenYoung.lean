@@ -247,7 +247,7 @@ theorem IsModel.exists_veblenYoung {E V : Type u} [DivisionRing E] [AddCommGroup
             rw [Projectivization.submodule_eq]
             exact Submodule.mem_span_singleton_self _)
           refine ⟨Projectivization.mk E ⟨(ψ r).rep, hmem⟩
-            (fun h => (ψ r).rep_nonzero (congrArg Subtype.val h)), ?_⟩
+            (fun h => (ψ r).rep_ne_zero (congrArg Subtype.val h)), ?_⟩
           rw [Projectivization.map_mk]
           exact Projectivization.mk_rep _
         · rintro ⟨w, rfl⟩

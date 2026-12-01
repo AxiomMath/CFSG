@@ -40,7 +40,7 @@ theorem map_centralizer_singleton {G G' : Type*} [Group G] [Group G'] (φ : G �
   simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff]
   constructor
   · rintro ⟨x, hx, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, ← map_mul, hx]
+    exact hx.map φ.toMonoidHom
   · intro hy
     refine ⟨φ.symm y, ?_, by simp⟩
     apply φ.injective

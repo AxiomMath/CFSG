@@ -58,7 +58,7 @@ theorem setup_of (hz2 : orderOf z = 2) (hzH : z ∈ H) (hCH : Cen z ≤ H) {a : 
     exact congrArg Subtype.val
       (eq_one_of_odd_of_sq (odd_orderOf_of_cenToBar_eq_one H hCH ⟨x, hx⟩ h1) h3)
   · intro x
-    rw [← hCen, Subgroup.mem_centralizer_singleton_iff]
+    rw [← hCen, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   · rw [piFun_of_mem hCH hzbC]
     exact cenToBar_cenMk H hCH ⟨z, mem_Cen_self z⟩
 

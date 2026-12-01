@@ -89,7 +89,6 @@ private theorem relIndex_parabolicSubgroup_singleton_G2 {K : Type} [Field K] [Fi
         (adjointGroup .G2 K) =
       CFSG.Timmesfeld.ExceptionalOrders.geomSum 6 1 p := by
   classical
-  have : Fintype (WeylGroup .G2) := Fintype.ofFinite _
   have h := CFSG.LieType.SeitzGeneration.parabolicSum_univ_eq_mul_index (τ := .G2)
     (K := K) ({i} : Set (Fin Tag.G2.rank))
   have hsum_univ : CFSG.Timmesfeld.ExceptionalOrders.parabolicSum .G2 Set.univ

@@ -26,9 +26,9 @@ variable {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
   carrier := {g | (∀ x, g x - x ∈ X) ∧ ∀ y ∈ X, g y = y}
   mul_mem' {g h} hg hh := by
     refine ⟨fun x => ?_, fun y hy => ?_⟩
-    · rw [LinearEquiv.mul_apply, ← sub_add_sub_cancel (g (h x)) (h x) x]
+    · rw [mul_apply_eq_comp, ← sub_add_sub_cancel (g (h x)) (h x) x]
       exact add_mem (hg.1 (h x)) (hh.1 x)
-    · rw [LinearEquiv.mul_apply, hh.2 y hy, hg.2 y hy]
+    · rw [mul_apply_eq_comp, hh.2 y hy, hg.2 y hy]
   one_mem' := ⟨fun x => by simp, fun y _ => rfl⟩
   inv_mem' {g} hg := by
     refine ⟨fun x => ?_, fun y hy => ?_⟩
@@ -63,12 +63,12 @@ theorem burnsideB49x_gl_comm_le_fix_iff {E : Subgroup (W ≃ₗ[ZMod 2] W)} :
 
 theorem burnsideB49x_gl_apply_apply {e : W ≃ₗ[ZMod 2] W} (h : e * e = 1) (x : W) :
     e (e x) = x := by
-  rw [← LinearEquiv.mul_apply, h]
+  rw [← mul_apply_eq_comp, h]
   rfl
 
 theorem burnsideB49x_gl_apply_comm {e e' : W ≃ₗ[ZMod 2] W} (h : e * e' = e' * e) (x : W) :
     e (e' x) = e' (e x) := by
-  rw [← LinearEquiv.mul_apply, h, LinearEquiv.mul_apply]
+  rw [← mul_apply_eq_comp, h, mul_apply_eq_comp]
 
 theorem burnsideB49x_gl_apply_sub {e : W ≃ₗ[ZMod 2] W} (h : e * e = 1) (x : W) :
     e (e x - x) = e x - x := by
@@ -281,14 +281,14 @@ theorem burnsideB49x_gl_Q_apply_apply {X : Submodule (ZMod 2) W} {g g' : W ≃�
 theorem burnsideB49x_gl_Q_mul_comm {X : Submodule (ZMod 2) W} {g g' : W ≃ₗ[ZMod 2] W}
     (hg : g ∈ burnsideB49x_gl_Q X) (hg' : g' ∈ burnsideB49x_gl_Q X) : g * g' = g' * g := by
   ext x
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, burnsideB49x_gl_Q_apply_apply hg hg',
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, burnsideB49x_gl_Q_apply_apply hg hg',
     burnsideB49x_gl_Q_apply_apply hg' hg]
   abel
 
 theorem burnsideB49x_gl_Q_mul_self {X : Submodule (ZMod 2) W} {g : W ≃ₗ[ZMod 2] W}
     (hg : g ∈ burnsideB49x_gl_Q X) : g * g = 1 := by
   ext x
-  rw [LinearEquiv.mul_apply, burnsideB49x_gl_Q_apply_apply hg hg, two_sub, ← add_assoc,
+  rw [mul_apply_eq_comp, burnsideB49x_gl_Q_apply_apply hg hg, two_sub, ← add_assoc,
     two_add_self, zero_add]
   rfl
 

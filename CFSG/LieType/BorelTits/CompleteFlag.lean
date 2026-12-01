@@ -142,17 +142,17 @@ theorem IsCompleteFlag.exists_sylow_normalizer_le_flagStab [Finite V] (p : ℕ) 
     have hinj : Function.Injective (ρ g) := by
       intro a b hab
       have := congrArg (ρ g⁻¹) hab
-      rwa [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-        Module.End.one_apply, Module.End.one_apply] at this
+      rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+        one_apply_eq_self, one_apply_eq_self] at this
     obtain ⟨j, hj⟩ := hinv ((C i).map (ρ g)) (by
       rintro s hs _ ⟨w, hw, rfl⟩
       have hs' : g⁻¹ * s * g ∈ (S : Subgroup H) := by
         have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) s).mp hs
         simpa using this
       refine ⟨ρ (g⁻¹ * s * g) w, hCinv i _ hs' w hw, ?_⟩
-      simp only [map_mul, Module.End.mul_apply]
-      rw [← Module.End.mul_apply (ρ g) (ρ g⁻¹), ← map_mul, mul_inv_cancel, map_one,
-        Module.End.one_apply])
+      simp only [map_mul, mul_apply_eq_comp]
+      rw [← mul_apply_eq_comp (ρ g) (ρ g⁻¹), ← map_mul, mul_inv_cancel, map_one,
+        one_apply_eq_self])
     have hrank : Module.finrank K (C j) = Module.finrank K (C i) := by
       rw [← hj]
       exact (LinearEquiv.finrank_eq (Submodule.equivMapOfInjective _ hinj (C i))).symm
@@ -181,7 +181,7 @@ theorem apply_inv_of_transvection {h : H} {x : V} {φ : Module.Dual K V} (hφ : 
     simp [hφ]
   calc ρ h⁻¹ v = ρ h⁻¹ (ρ h (v - φ v • x)) := by rw [h1]
     _ = v - φ v • x := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 theorem mem_flagKernel_of_transvection {C : ℕ → Submodule K V} (hC : Monotone C) {h : H} {x : V}
     {φ : Module.Dual K V} {j : ℕ} (hx : x ∈ C j) (hφ : ∀ v ∈ C j, φ v = 0)
@@ -263,7 +263,7 @@ theorem holds_of_containsTransvections [Finite H] [Finite V] (p : ℕ) [Fact p.P
       intro htop
       refine hR ((Subgroup.eq_bot_iff_forall R).mpr fun g hg => hρinj ?_)
       ext v
-      rw [map_one, Module.End.one_apply]
+      rw [map_one, one_apply_eq_self]
       exact (hfix v).mp (htop ▸ Submodule.mem_top) g hg
     have : Nontrivial V := by
       by_contra hV

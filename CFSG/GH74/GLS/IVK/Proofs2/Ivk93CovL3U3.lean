@@ -67,9 +67,8 @@ theorem ivk93cov_l3_data {J : Type} [Group J] {F : Type} [Field F] [Finite F] (h
   have hcen : ∀ y : J, y ∈ centralizer ({t} : Set J) ↔
       e y ∈ centralizer ({tInv} : Set (projectiveSL 3 F)) := by
     intro y
-    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, ← ht,
-      ← map_mul, ← map_mul]
-    exact ⟨fun h => by rw [h], fun h => e.injective h⟩
+    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, ← ht]
+    exact (commute_map_iff e.injective).symm
   have hmem : ∀ y : J, y ∈ blockSub.map (e.symm : projectiveSL 3 F →* J) ↔ e y ∈ blockSub := by
     intro y
     exact Subgroup.mem_map_equiv (f := e.symm) (K := blockSub) (x := y)

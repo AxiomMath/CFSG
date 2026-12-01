@@ -57,7 +57,7 @@ variable {Kb : Type} [Group Kb]
   · rintro ⟨w, hwc, hwA⟩
     have hk : σ (e7.symm ⟨w, hwA⟩) = e7.symm ⟨w, hwA⟩ := by
       rw [hfix]
-      simpa using (mem_centralizer_singleton_iff.1 hwc).symm
+      simpa using (mem_centralizer_singleton_iff.1 hwc).symm.eq
     exact ⟨⟨e7.symm ⟨w, hwA⟩, hk⟩, Subtype.ext (by simp [f])⟩
 
 theorem fixedEquivA7_apply (e7 : Kb ≃* alternatingGroup (Fin 7)) (σ : MulAut Kb)

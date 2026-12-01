@@ -55,7 +55,7 @@ theorem irreducible_of_perfect_scalar [FiniteDimensional K V] (hV : Module.finra
   have hr4 : Module.finrank K W ≤ 3 := hV ▸ Submodule.finrank_le W
   have hχ : ∀ g : L, detRestrictHom L W hW g = 1 := by
     intro g
-    have hk := Abelianization.commutator_subset_ker (detRestrictHom L W hW).toHomUnits
+    have hk := Group.Abelianization.commutator_le_ker (detRestrictHom L W hW).toHomUnits
     rw [Group.isPerfect_def.1 hperf] at hk
     have := (MonoidHom.mem_ker).1 (hk (Subgroup.mem_top g))
     exact congrArg Units.val this

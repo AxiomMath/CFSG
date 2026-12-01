@@ -130,7 +130,7 @@ theorem perfect_hom_to_commutative_eq_one (group : Type*) [Group group]
   apply MonoidHom.ker_eq_top_iff.mp
   exact top_unique (by
     rw [← Group.IsPerfect.commutator_eq_top (G := group)]
-    exact Abelianization.commutator_subset_ker homomorphism)
+    exact Group.Abelianization.commutator_le_ker homomorphism)
 
 theorem perfect_minFac_sylow_not_cyclic (group : Type*) [Group group] [Finite group]
     [Nontrivial group] [Group.IsPerfect group]

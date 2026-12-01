@@ -56,7 +56,7 @@ theorem liftRep_injective (L : Type*) [Field L] [Algebra K L] {Ã : Subgroup (St
     rw [Matrix.toLin'_one]
     refine LinearMap.ext fun v => ?_
     have := LinearMap.congr_fun ha v
-    rw [liftRep_apply, Module.End.one_apply] at this
+    rw [liftRep_apply, one_apply_eq_self] at this
     rw [Matrix.toLin'_apply, LinearMap.id_apply, this]
   have h2 : mat r K (e.symm a) = 1 :=
     Matrix.map_injective (algebraMap K L).injective

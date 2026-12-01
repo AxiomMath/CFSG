@@ -17,7 +17,7 @@ theorem card_sq_of_card_nine {E : Type} (hE : Nat.card E = 9) : Nat.card E = (3 
 
 section Field
 
-variable {E : Type} [Field E] [Finite E] [Fact (Nat.Prime 3)] [CharP E 3]
+variable {E : Type} [Field E] [Finite E] [CharP E 3]
 
 theorem sigma_apply (z : E) : unitaryInvolution E 3 1 z = z ^ 3 := by
   rw [unitaryInvolution_apply, pow_one]
@@ -26,20 +26,20 @@ theorem sigma_mul_self (z : E) : unitaryInvolution E 3 1 z * z = z ^ 4 := by
   rw [sigma_apply]
   ring
 
-omit [Fact (Nat.Prime 3)] [CharP E 3] in
+omit [CharP E 3] in
 theorem pow_eight_eq_one (hE : Nat.card E = 9) {z : E} (hz : z ≠ 0) : z ^ 8 = 1 := by
   have : Fintype E := Fintype.ofFinite E
   have h1 := FiniteField.pow_card_sub_one_eq_one z hz
   rwa [← Nat.card_eq_fintype_card, hE] at h1
 
-omit [Finite E] [Fact (Nat.Prime 3)] in
+omit [Finite E] in
 theorem two_ne_zero_of_charP_three : (2 : E) ≠ 0 := by
   intro h
   have h' : ((2 : ℕ) : E) = 0 := by exact_mod_cast h
   have := (CharP.cast_eq_zero_iff E 3 2).mp h'
   omega
 
-omit [Fact (Nat.Prime 3)] [CharP E 3] in
+omit [CharP E 3] in
 theorem exists_sq_eq_neg_one (hE : Nat.card E = 9) : ∃ ω : E, ω * ω = -1 := by
   have : Fintype E := Fintype.ofFinite E
   have hcard : Fintype.card E = 9 := by rw [← Nat.card_eq_fintype_card, hE]
@@ -52,7 +52,6 @@ theorem pow_four_eq_one_of_norm_eq_one {c : E} (hc : unitaryInvolution E 3 1 c *
   rw [sigma_mul_self] at hc
   exact hc
 
-omit [Fact (Nat.Prime 3)] in
 theorem exists_sq_eq_of_pow_four_eq_one (hE : Nat.card E = 9) {c : E} (hc : c ^ 4 = 1) :
     ∃ μ : E, μ * μ = c := by
   have : Fintype E := Fintype.ofFinite E
@@ -71,7 +70,7 @@ end Field
 
 section OddCore
 
-variable {E : Type} [Field E] [Finite E] [Fact (Nat.Prime 3)] [CharP E 3]
+variable {E : Type} [Field E] [Finite E] [CharP E 3]
 
 theorem subsingleton_suid_of_le_one' {m : ℕ} (hm : m ≤ 1) :
     Subsingleton (SUid (unitaryInvolution E 3 1) m) := by
@@ -112,7 +111,7 @@ theorem componentOddCore_suid_eq_bot (hE : Nat.card E = 9) (m : ℕ) :
       simpa using pow_eq_one_of_mem_statedScalars (k := 3)
         (by rw [hE]; norm_num) (Subgroup.mem_subgroupOf.mp hz))
 
-omit [Fact (Nat.Prime 3)] [CharP E 3] in
+omit [CharP E 3] in
 theorem componentOddCore_specialLinear_of_card_nine (hE : Nat.card E = 9) (m : ℕ) :
     componentClassificationOddCore SL(m, E) = ⊥ := by
   rcases Nat.lt_or_ge m 3 with hk | hk

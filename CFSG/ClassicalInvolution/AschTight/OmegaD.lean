@@ -55,8 +55,9 @@ theorem odd_card_inf_of_tight (ht : S19R.TightStdDelta p f K z) {K₁ J : Subgro
 theorem padicValNat_card_inf_eq_zero_of_tight (ht : S19R.TightStdDelta p f K z) {K₁ J : Subgroup G}
     (hK₁ : K₁ ∈ CoreAssembly.conjClass K) (hJ : J ∈ CoreAssembly.conjClass K) (hne : K₁ ≠ J) :
     padicValNat 2 (Nat.card ↥(K₁ ⊓ J)) = 0 := by
-  refine padicValNat.eq_zero_of_not_dvd fun h2 => ?_
-  exact (Nat.not_even_iff_odd.mpr (odd_card_inf_of_tight ht hK₁ hJ hne)) (even_iff_two_dvd.mpr h2)
+  rw [Nat.padicValNat_def]
+  exact multiplicity_eq_zero_of_not_dvd fun h2 =>
+    (Nat.not_even_iff_odd.mpr (odd_card_inf_of_tight ht hK₁ hJ hne)) (even_iff_two_dvd.mpr h2)
 
 theorem omega4_of_tight (ht : S19R.TightStdDelta p f K z) :
     ∀ K₁ ∈ CoreAssembly.conjClass K, ∀ J ∈ CoreAssembly.conjClass K, K₁ ≠ J →

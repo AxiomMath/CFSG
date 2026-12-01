@@ -59,7 +59,7 @@ theorem ggRC_card_le_factorial_of_monomial {p : ℕ} [Fact p.Prime] {V : Type} [
       calc
         ((a⁻¹ * b : A) : V ≃ₗ[ZMod p] V) (f i)
             = cb i • ((a : V ≃ₗ[ZMod p] V)⁻¹ (f (σ a i))) := by
-              rw [Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply, hcb i,
+              rw [Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp, hcb i,
                 LinearEquiv.map_smul, ← hab]
         _ = cb i • ((ca i)⁻¹ • f i) := by rw [hz']
         _ = (cb i * (ca i)⁻¹) • f i := (mul_smul _ _ _).symm

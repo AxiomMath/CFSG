@@ -40,7 +40,7 @@ theorem centralizer_eq_map (hker : ψ.ker ≤ Subgroup.center (Matrix.SpecialLin
     exact ⟨h, (SLNS.commute_nsSL_of_map_commute ε hC (SLRep.ker_ggFrame_le hker A₀) hnsplit hCp _
       hgc.symm).symm, rfl⟩
   · rintro ⟨h, hh, rfl⟩
-    exact ⟨⟨h, rfl⟩, by rw [← map_mul, ← map_mul, hh]⟩
+    exact ⟨⟨h, rfl⟩, hh.map (SLRep.ggFrame ψ A₀)⟩
 
 end Setup
 

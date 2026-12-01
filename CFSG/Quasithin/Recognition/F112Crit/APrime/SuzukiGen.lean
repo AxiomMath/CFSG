@@ -17,7 +17,7 @@ theorem suzuki_exists_closure_three_involutions
   obtain ⟨Q⟩ := Sylow.nonempty (p := 2) (G := K)
   obtain ⟨t, hc⟩ := h.exists_benderCore Q
   obtain ⟨d₀, hd₀⟩ :=
-    (Subgroup.isCyclic_iff_exists_zpowers_eq_top (cartan (Q : Subgroup K) t)).mp hc.isCyclic
+    (Subgroup.isCyclic_iff_exists_zpowers_eq (cartan (Q : Subgroup K) t)).mp hc.isCyclic
   have hd₀D : d₀ ∈ cartan (Q : Subgroup K) t := by
     rw [← hd₀]
     exact Subgroup.mem_zpowers d₀

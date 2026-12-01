@@ -151,8 +151,8 @@ theorem moduleForm_of_mulAut {W₀ : Type} [CommGroup W₀] [Finite W₀] [Nontr
     have hw : w = c x := (hc_symm w).symm
     have hy : a₀ x * x⁻¹ ∈ fixV B₁ := hquad (subset_closure ⟨a₀, ha₀, x, rfl⟩)
     have h1 : ((Ψ a₀).val - 1) w = c (a₀ x * x⁻¹) := by
-      rw [LinearMap.sub_apply, Module.End.one_apply, hw, hΨc, hc_mul, hc_inv, sub_eq_add_neg]
-    rw [MulEquiv.coe_toMonoidHom, h1, LinearMap.sub_apply, Module.End.one_apply, hΨc,
+      rw [LinearMap.sub_apply, one_apply_eq_self, hw, hΨc, hc_mul, hc_inv, sub_eq_add_neg]
+    rw [MulEquiv.coe_toMonoidHom, h1, LinearMap.sub_apply, one_apply_eq_self, hΨc,
       hy b₀ hb₀, sub_self]
   · have hcard1 : Nat.card W = Nat.card W₀ :=
       (Nat.card_congr (θ.toEquiv.trans Multiplicative.toAdd)).symm

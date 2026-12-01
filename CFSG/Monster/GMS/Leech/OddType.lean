@@ -59,12 +59,12 @@ theorem image_triple
     obtain ⟨-, hct⟩ := Subgroup.mem_inf.1 hcD'
     rw [Subgroup.mem_centralizer_singleton_iff] at hct hcy
     refine ⟨?_, ?_⟩
-    · rw [← map_mul, ← map_mul]
+    · rw [commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
-      exact Subtype.ext hct
-    · rw [← map_mul, ← map_mul]
+      exact Subtype.ext hct.eq
+    · rw [commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
-      exact Subtype.ext hcy
+      exact Subtype.ext hcy.eq
   · rintro ⟨hr, hs⟩
     obtain ⟨c, rfl⟩ := L.φ_surj x
     have hg : (c : G) ∈ Subgroup.centralizer ({z} : Set G) := c.2

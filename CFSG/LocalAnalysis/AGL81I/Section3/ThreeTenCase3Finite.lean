@@ -307,7 +307,7 @@ theorem no_order_of_commute_order_five {N : Type} [Group N] [Finite N]
         left_inv := fun x => Subtype.ext rfl
         right_inv := fun y => Subtype.ext rfl }
   have hmod := Equiv.Perm.card_fixedPoints_modEq (p := d) (n := 1)
-    (f := γE) (by simpa using hγTd)
+    (f := γE) (by rw [pow_one]; exact hγTd)
   have hmod' : Nat.card T ≡ Nat.card (Function.fixedPoints γE) [MOD d] := by
     simpa using hmod
   rw [hInv, hfixT] at hmod'

@@ -48,7 +48,7 @@ theorem isTransv_conj (g d : V ≃ₗ[F] V) (hd : IsTransv d) : IsTransv (g * d 
     apply LinearMap.ext
     intro x
     simp only [LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.id_apply,
-      LinearEquiv.coe_coe, LinearEquiv.mul_apply, map_sub, mul_inv_apply]
+      LinearEquiv.coe_coe, mul_apply_eq_comp, map_sub, mul_inv_apply]
   refine ⟨?_, ?_⟩
   · rw [hkey, LinearMap.range_comp_of_range_eq_top _ (LinearEquiv.range (g⁻¹ : V ≃ₗ[F] V)),
       LinearMap.range_comp, LinearEquiv.finrank_map_eq]
@@ -131,7 +131,7 @@ theorem core_trivial [Finite V] (G₀ : Subgroup (V ≃ₗ[F] V)) (hirr : IsIrre
     have hc := hPG g⁻¹ (G₀.inv_mem hg) h hh
     rw [inv_inv] at hc
     have e1 : (g⁻¹ * h * g) w = w := hw' _ hc
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at e1
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at e1
     calc h (g w) = g (g⁻¹ (h (g w))) := (mul_inv_apply g _).symm
       _ = g w := by rw [e1]
   rcases hirr W hWinv with hbot | htop

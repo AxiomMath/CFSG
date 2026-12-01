@@ -40,7 +40,7 @@ theorem commute_of_comp_commute_of_ker_le_center {A B : Type*} [Group A] [Group 
             calc φ y * ψ b * (φ y)⁻¹ * (ψ b)⁻¹ * φ x * (ψ b * (φ x)⁻¹ * (ψ b)⁻¹)
                 = φ y * ψ b * (φ y)⁻¹ * (ψ b)⁻¹ * (φ x * ψ b * (φ x)⁻¹ * (ψ b)⁻¹) := by group
               _ = _ := h2.symm }
-  have hker : commutator A ≤ δ.ker := Abelianization.commutator_subset_ker δ
+  have hker : commutator A ≤ δ.ker := Group.Abelianization.commutator_le_ker δ
   rw [Group.IsPerfect.commutator_eq_top] at hker
   have ha : δ a = 1 := hker (mem_top a)
   have ha' : ⁅φ a, ψ b⁆ = 1 := congrArg Subtype.val ha

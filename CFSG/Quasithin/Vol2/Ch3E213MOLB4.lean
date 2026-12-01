@@ -46,7 +46,7 @@ theorem eq_one_or_eq_rootInv {X : Type} [Group X] {K : Subgroup X}
     x = 1 ∨ x = Models.rootInv (GaloisField 3 1) (n := 3) (by norm_num) := by
   set z₀ := Models.rootInv (GaloisField 3 1) (n := 3) (by norm_num) with hz₀
   have hxz : x * z₀ = z₀ * x := by
-    have h1 := Subgroup.mem_centralizer_singleton_iff.mp (hPz hxP)
+    have h1 := (Subgroup.mem_centralizer_singleton_iff.mp (hPz hxP)).eq
     apply ι.injective
     apply Subtype.ext
     simpa [map_mul] using h1
@@ -150,8 +150,8 @@ theorem eq_one_or_eq_rootInv {X : Type} [Group X] {K : Subgroup X}
       fin_cases i <;> fin_cases j <;>
         simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply, hrow, hcol])
     have hrC : (ι r : X) ∈ Subgroup.centralizer ({(ι z₀ : X)} : Set X) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← Subgroup.coe_mul, ← Subgroup.coe_mul,
-        ← map_mul, ← map_mul, hrz]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+      rw [← Subgroup.coe_mul, ← Subgroup.coe_mul, ← map_mul, ← map_mul, hrz]
     have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx2
     have hrinv : r⁻¹ = r * r := inv_eq_of_mul_eq_one_right (by rw [← mul_assoc]; exact hr3)
     have hcomm : x * r * x⁻¹ * r⁻¹ = r := by

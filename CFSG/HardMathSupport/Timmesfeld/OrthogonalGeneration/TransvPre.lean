@@ -20,7 +20,7 @@ theorem eq_one_of_commute_eichler [FiniteDimensional K V] (hQ : (polarBilin Q).N
     intro w hw
     have h1 := hc u w hu hw
     have h2 := congrArg (fun z => z u) h1
-    simp only [LinearEquiv.mul_apply, eichler_apply_self] at h2
+    simp only [mul_apply_eq_comp, eichler_apply_self] at h2
     exact h2.symm
   obtain ⟨c, hc'⟩ := exists_smul_of_fixed_by_rootGroup hQ hd hu hu0 hfix
   rcases IsF2.eq_zero_or_one c with h | h

@@ -42,7 +42,7 @@ theorem SL2_map_algebraMap_range_eq_eqLocus {k Ω : Type} [Field k] [Finite k] [
   · rintro x ⟨g, rfl⟩
     apply Subtype.ext
     ext i j
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, 
       Matrix.map_apply, MonoidHom.id_apply]
     exact DFunLike.congr_fun (CFSG.LieType.Chevalley.frobenius_comp_algebraMap Fr hFr)
       ((g : Matrix (Fin 2) (Fin 2) k) i j)
@@ -52,7 +52,7 @@ theorem SL2_map_algebraMap_range_eq_eqLocus {k Ω : Type} [Field k] [Finite k] [
       apply CFSG.LieType.Chevalley.mem_range_algebraMap_of_pow_card_eq
       have h := congrArg (fun A : Matrix.SpecialLinearGroup (Fin 2) Ω =>
         (A : Matrix (Fin 2) (Fin 2) Ω) i j) hX
-      simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+      simp only [Matrix.SpecialLinearGroup.map_apply_coe, 
         Matrix.map_apply, MonoidHom.id_apply] at h
       exact (hFr ((X : Matrix (Fin 2) (Fin 2) Ω) i j)).symm.trans h
     obtain ⟨Y, hY⟩ :=

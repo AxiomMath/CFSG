@@ -38,17 +38,17 @@ theorem commutator_eq_self_of_qs {X : Subgroup G} (hX : IsShortGroup ↥X)
     have hk' : (c⁻¹ * ⟨g, hg⟩ : ↥X) ^ 2 ^ k = 1 := by
       have := congrArg Subtype.val hk
       simpa using this
-    have hc1 : Abelianization.of c = 1 := by
-      rw [← MonoidHom.mem_ker, Abelianization.ker_of]
+    have hc1 : Group.Abelianization.of c = 1 := by
+      rw [← MonoidHom.mem_ker, Group.Abelianization.ker_of]
       exact hc
-    have h2 : Abelianization.of (⟨g, hg⟩ : ↥X) = Abelianization.of (c⁻¹ * ⟨g, hg⟩) := by
+    have h2 : Group.Abelianization.of (⟨g, hg⟩ : ↥X) = Group.Abelianization.of (c⁻¹ * ⟨g, hg⟩) := by
       have : (⟨g, hg⟩ : ↥X) = c * (c⁻¹ * ⟨g, hg⟩) := by group
       conv_lhs => rw [this]
       rw [map_mul, hc1, one_mul]
-    have hab : Abelianization.of ((⟨g, hg⟩ : ↥X) ^ 2 ^ k) = 1 := by
+    have hab : Group.Abelianization.of ((⟨g, hg⟩ : ↥X) ^ 2 ^ k) = 1 := by
       rw [map_pow, h2, ← map_pow, hk', map_one]
     have h1 : (⟨g, hg⟩ : ↥X) ^ 2 ^ k ∈ commutator ↥X := by
-      rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+      rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
       exact hab
     rw [← map_commutator_subtype]
     exact ⟨_, h1, by simp⟩

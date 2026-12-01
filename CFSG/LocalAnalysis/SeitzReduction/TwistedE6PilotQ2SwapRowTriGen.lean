@@ -179,7 +179,7 @@ theorem graphFixedRootGroup_le_sup_tri (hK : Nat.card K = (2 ^ 1) ^ 2) {σ : K �
       exact commutatorElement_mem_tri (yB34 _) (yB234' 1)
   rw [graphFixedRootGroup_eq_iSup_orbitRankOneGroup hsurj]
   refine iSup_le fun a => (closure_le _).2 ?_
-  fin_cases a <;> (try dsimp only) <;> rintro _ (⟨c, rfl⟩ | ⟨c, rfl⟩) <;> (try dsimp only) <;>
+  fin_cases a <;> dsimp only <;> rintro _ (⟨c, rfl⟩ | ⟨c, rfl⟩) <;> dsimp only <;>
     rw [SetLike.mem_coe]
   · rw [(coe_orbitXY_of_card_two_tri σ (a := ⟨0, by decide⟩) (i := 0) (j := 5)
       (β := triRootA1) (by decide) (by decide) (by decide) (by decide +kernel)

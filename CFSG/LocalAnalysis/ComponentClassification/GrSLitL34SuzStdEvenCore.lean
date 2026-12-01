@@ -27,9 +27,9 @@ private theorem mem_commutator_of_mem_center_of_coprime_index {A : Type*} [Group
     intro k g₀ _
     rw [mul_assoc, ← Subgroup.mem_center_iff.mp (pow_mem ht k) g₀, ← mul_assoc,
       inv_mul_cancel, one_mul]
-  let φ : ↥K →* Abelianization ↥K := Abelianization.of
+  let φ : ↥K →* Group.Abelianization ↥K := Group.Abelianization.of
   have htriv : MonoidHom.transfer φ t = 1 :=
-    Abelianization.commutator_subset_ker (MonoidHom.transfer φ)
+    Group.Abelianization.commutator_le_ker (MonoidHom.transfer φ)
       (by rw [hA.commutator_eq_top]; exact Subgroup.mem_top t)
   have hpow : MonoidHom.transfer φ t = φ ⟨t ^ K.index, MonoidHom.transfer_eq_pow_aux t hkey⟩ :=
     MonoidHom.transfer_eq_pow φ t hkey
@@ -37,7 +37,7 @@ private theorem mem_commutator_of_mem_center_of_coprime_index {A : Type*} [Group
   have hmem : t ^ K.index ∈ ⁅K, K⁆ := by
     have hker : (⟨t ^ K.index, MonoidHom.transfer_eq_pow_aux t hkey⟩ : ↥K) ∈
         commutator ↥K := by
-      rw [← Abelianization.ker_of]
+      rw [← Group.Abelianization.ker_of]
       rw [MonoidHom.mem_ker]
       exact htriv
     have hmap := Subgroup.mem_map_of_mem K.subtype hker

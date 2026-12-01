@@ -50,9 +50,10 @@ open CFSG.Open
 private theorem g1ord_val {k P g : ℕ} (hP : Odd P) (hg : g ∣ P) :
     padicValNat 2 (2 ^ k * P / g) = k := by
   have hgo : Odd g := hP.of_dvd_nat hg
-  rw [padicValNat.div' (Nat.coprime_two_left.2 hgo) (Dvd.dvd.mul_left hg _),
-    padicValNat.mul (by positivity) hP.pos.ne', padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd hP.not_two_dvd_nat, add_zero]
+  rw [Nat.padicValNat_def,
+    Nat.multiplicity_div' (p := 2) (Nat.coprime_two_left.2 hgo) (Dvd.dvd.mul_left hg _),
+    Nat.multiplicity_mul (p := 2) (by positivity) hP.pos.ne', Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd hP.not_two_dvd_nat, add_zero]
 
 private theorem g1ord_even_pow {f i : ℕ} (hf : 1 ≤ f) (hi : 1 ≤ i) : Even ((2 ^ f) ^ i) :=
   Nat.even_pow.2 ⟨Nat.even_pow.2 ⟨even_two, by omega⟩, by omega⟩
@@ -189,9 +190,10 @@ private theorem g1_twoPart_inner {τ : Tag} {L : Type} [Field L] [IsAlgClosed L]
   have h2N :=
     CFSG.HardMathSupport.Dickson.Sec6.Up34Exc.ncard_eq_two_mul_ncard_posRoots hΨ hfin
   change padicValNat 2 (ggCQ (rationalComponent S.ρ S.Γ (rootCharHom a) i)) = _
-  rw [h, hCQ, h2N, Nat.mul_div_cancel_left _ two_pos,
-    padicValNat.mul (pow_ne_zero _ two_ne_zero) hu.pos.ne', padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd hu.not_two_dvd_nat, add_zero]
+  rw [Nat.padicValNat_def, h, hCQ, h2N, Nat.mul_div_cancel_left _ two_pos,
+    Nat.multiplicity_mul (p := 2) (pow_ne_zero _ two_ne_zero) hu.pos.ne',
+    Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd hu.not_two_dvd_nat, add_zero]
 
 private theorem g1_ringChar_eq_two {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ e : ℕ}
     (S : LangSetup τ L p₀) (hq : S.D.q = 2 ^ e) : ringChar L = 2 := by

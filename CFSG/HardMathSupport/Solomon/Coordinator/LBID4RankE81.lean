@@ -42,7 +42,7 @@ theorem eq_zero_of_rot_pow_b (h3 : (3 : K) ≠ 0) (F : EFrame Q) {k : ℕ} (hk :
     rw [pow_one, rot_apply, rotL_b] at h
     exact F.b_ne_b' h3 h.symm
   · exfalso
-    rw [pow_two, LinearEquiv.mul_apply, rot_apply, rot_apply, rotL_b, rotL_b'] at h
+    rw [pow_two, mul_apply_eq_comp, rot_apply, rot_apply, rotL_b, rotL_b'] at h
     exact F.neg_b_sub_b'_ne h3 h
 
 end EFrame
@@ -63,7 +63,7 @@ include hperp
 
 theorem rotProd_apply_of_orth (e : Fin 4 → ℕ) (j : Fin 4) {x : V}
     (hx : ∀ i, i ≠ j → (F i).Orth x) : rotProd F e x = ((F j).rot ^ e j) x := by
-  simp only [rotProd, LinearEquiv.mul_apply]
+  simp only [rotProd, mul_apply_eq_comp]
   fin_cases j
   · rw [(F 3).rot_pow_of_orth (hx 3 (by decide)), (F 2).rot_pow_of_orth (hx 2 (by decide)),
       (F 1).rot_pow_of_orth (hx 1 (by decide))]

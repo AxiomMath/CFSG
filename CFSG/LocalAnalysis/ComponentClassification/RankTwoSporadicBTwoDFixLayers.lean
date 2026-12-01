@@ -370,7 +370,7 @@ theorem conjHom_wordD : ∀ (w : List ℕ), (∀ k ∈ w, k < 44) → ∀ x : �
       apply Subtype.ext
       show wordD (k :: w) = xGen ⟨k, by omega⟩ * wordD w
       rw [wordD_cons, lftD_of_lt hk, h1LiftD_eq_xGen]
-    rw [e, map_mul, LinearEquiv.mul_apply,
+    rw [e, map_mul, mul_apply_eq_comp,
       conjHom_wordD w (fun k' h => hw k' (List.mem_cons_of_mem _ h)) x]
     exact xGenL_bvec ⟨k, by omega⟩ (actWord w x)
 
@@ -700,14 +700,14 @@ theorem kerElt_injective (h : rowsCheck = true) (hp : pauliCheck = true) :
   rw [hm] at e0
   exact Prod.ext hm (eq_of_xhat_pow_eq (mul_left_cancel e0))
 
-theorem card_le_ker (h : rowsCheck = true) (hp : pauliCheck = true) [Finite projL.ker] :
+theorem card_le_ker (h : rowsCheck = true) (hp : pauliCheck = true) :
     65536 ≤ Nat.card projL.ker := by
   have h1 := Nat.card_le_card_of_injective _ (kerElt_injective h hp)
   rw [Nat.card_prod, Nat.card_eq_fintype_card (α := Fin 32768),
     Nat.card_eq_fintype_card (α := Fin 2), Fintype.card_fin, Fintype.card_fin] at h1
   exact h1
 
-theorem card_le_range (h : rowsCheck = true) (hq : qCheck = true) [Finite projL.range] :
+theorem card_le_range (h : rowsCheck = true) (hq : qCheck = true) :
     512 ≤ Nat.card projL.range := by
   have h1 := Nat.card_le_card_of_injective _ (rangeElt_injective h hq)
   rw [Nat.card_eq_fintype_card (α := Fin 512), Fintype.card_fin] at h1

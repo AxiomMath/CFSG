@@ -437,7 +437,7 @@ private lemma restrictOthers_x_ne_smul (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 
         I3 → F)) hc
   have h2 : ((xbeta (b := b) (c := c) hirr t ht :
       ↥(orthDerived (quadMinus 3 F b c))) : (I3 → F) ≃ₗ[F] (I3 → F)) vx = a • vx := by
-    simpa only [coe_restrictOthers_apply, LinearMap.smul_apply, Module.End.one_apply, Submodule.coe_smul] using h1
+    simpa only [coe_restrictOthers_apply, LinearMap.smul_apply, one_apply_eq_self, Submodule.coe_smul] using h1
   have ht_eq : (t : F) = a := by
     have h := congrFun h2 (Sum.inl (0 : Fin (3 - 1)))
     rw [xbeta_vx (b := b) (c := c) hirr t ht] at h
@@ -450,7 +450,7 @@ private lemma restrictOthers_x_ne_smul (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 
         I3 → F)) hc
   have h2' : ((xbeta (b := b) (c := c) hirr t ht :
       ↥(orthDerived (quadMinus 3 F b c))) : (I3 → F) ≃ₗ[F] (I3 → F)) vy = a • vy := by
-    simpa only [coe_restrictOthers_apply, LinearMap.smul_apply, Module.End.one_apply, Submodule.coe_smul] using h1'
+    simpa only [coe_restrictOthers_apply, LinearMap.smul_apply, one_apply_eq_self, Submodule.coe_smul] using h1'
   have htinv_eq : ((t⁻¹ : Fˣ) : F) = a := by
     have h := congrFun h2' (Sum.inr (Sum.inl (0 : Fin (3 - 1))))
     rw [xbeta_vy (b := b) (c := c) hirr t ht] at h
@@ -496,8 +496,8 @@ private lemma commutator_mem_supportedFixedDerived_x (hirr : ∀ s : F, s ^ 2 + 
       mem_othersSpace_of_apply (Subgroup.inv_mem _ (Subgroup.mul_mem _
         (Subgroup.mem_inf.mp hh).2 (Subgroup.mem_inf.mp hg).2)) hr
     have hc : ⁅g, h⁆ = (g * h) * (h * g)⁻¹ := by group
-    rw [hc, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hgh _ hinv,
-      ← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, mul_inv_cancel]
+    rw [hc, mul_apply_eq_comp, mul_apply_eq_comp, hgh _ hinv,
+      ← mul_apply_eq_comp, ← mul_apply_eq_comp, mul_inv_cancel]
     rfl
   refine mem_supportedFixedDerived.mpr ⟨hS, ?_⟩
   have h1 : restrictFixed (quadMinus 3 F b c) x ⟨⁅g, h⁆, hS⟩ =
@@ -669,15 +669,15 @@ private lemma centralizer_subgroupOf_eq (hirr : ∀ s : F, s ^ 2 + b * s + c ≠
   · intro hg
     have hg' := Subgroup.mem_subgroupOf.mp hg
     refine Subgroup.mem_centralizer_singleton_iff.mpr (Subtype.ext ?_)
-    simpa using Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hg').2
+    simpa using (Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hg').2).eq
   · intro hg
     exact Subgroup.mem_subgroupOf.mpr
       (Subgroup.mem_inf.mpr
         ⟨orthDerived_le_orthogonalGroup g.2,
           Subgroup.mem_centralizer_singleton_iff.mpr (by
-            simpa using congrArg (fun z : ↥(orthDerived (quadMinus 3 F b c)) =>
+            exact congrArg (fun z : ↥(orthDerived (quadMinus 3 F b c)) =>
               (z : (I3 → F) ≃ₗ[F] (I3 → F)))
-              (Subgroup.mem_centralizer_singleton_iff.mp hg))⟩)
+              (Subgroup.mem_centralizer_singleton_iff.mp hg).eq)⟩)
 
 private lemma derInf8_subgroupOf_centralizer_eq (hF : Nat.card F = 4)
     (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)

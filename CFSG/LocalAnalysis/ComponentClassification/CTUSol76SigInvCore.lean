@@ -109,9 +109,10 @@ theorem involutionOddCore_eq_bot_of_rigidAt (hZ : center L = ⊥) {x : L}
     intro c hc
     rw [centralizer_zpowers_eq] at hc
     rw [mem_centralizer_singleton_iff]
-    apply Subtype.ext
-    show MulAut.conj c * MulAut.conj x = MulAut.conj x * MulAut.conj c
-    rw [← map_mul, ← map_mul, (mem_centralizer_singleton_iff.mp hc)]
+    have hxc : Commute x c := (mem_centralizer_singleton_iff.mp hc).symm
+    exact Subtype.ext (by
+      show MulAut.conj c * MulAut.conj x = MulAut.conj x * MulAut.conj c
+      rw [← map_mul, ← map_mul, hxc.eq])
   have hYn : ∀ c ∈ Subgroup.centralizer ((zpowers x : Subgroup L) : Set L), ∀ y ∈ Y,
       c * y * c⁻¹ ∈ Y := by
     intro c hc y hy
@@ -150,7 +151,8 @@ theorem involutionOddCore_eq_bot_of_rigidAt (hZ : center L = ⊥) {x : L}
       simpa [mul_assoc] using this
     have hσc : (σ : MulAut L) c ∈ Subgroup.centralizer ({x} : Set L) := by
       rw [mem_centralizer_singleton_iff] at hc ⊢
-      rw [← hσx, ← map_mul, hc, map_mul]
+      rw [← hσx]
+      exact hc.map (σ : MulAut L)
     have hmem : (σ : MulAut L) c * c⁻¹ ∈ Y := by
       refine mem_inf.mpr ⟨⟨σ * τ * σ⁻¹ * τ⁻¹, hcomm, ?_⟩, ?_⟩
       · simp only [coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv, hτ]

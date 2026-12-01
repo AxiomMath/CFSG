@@ -38,8 +38,8 @@ theorem exists_conj_transvection {f f' : Dual (ZMod 2) E} {d d' : E} (h : f d = 
   have hfx : f (g₁.symm (g₂ x)) = f' x := by
     have := congrArg (fun ψ : Dual (ZMod 2) E => ψ x) hg₂f
     simpa [hφ] using this
-  rw [_root_.mul_inv_rev, inv_inv, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-    LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.coe_inv, LinearEquiv.coe_inv,
+  rw [_root_.mul_inv_rev, inv_inv, mul_apply_eq_comp, mul_apply_eq_comp,
+    mul_apply_eq_comp, mul_apply_eq_comp, LinearEquiv.coe_inv, LinearEquiv.coe_inv,
     transvection_apply h, transvection_apply h', map_add, map_smul, LinearEquiv.apply_symm_apply,
     he₁, map_add, map_smul, LinearEquiv.symm_apply_apply, hg₂e', hfx]
 

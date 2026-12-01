@@ -45,8 +45,8 @@ theorem torusMat_inj {u x y x' y' : K} (h2 : (2 : K) ≠ 0) (hu : u ≠ 0)
   have h10 := congrFun (congrFun h 1) 0
   simp only [torusMat, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one] at h00 h10
-  have hsum : x + y = x' + y' := (div_left_inj' h2).1 h00
-  have hdiff : x - y = x' - y' := mul_left_cancel₀ hu ((div_left_inj' h2).1 h10)
+  have hsum : x + y = x' + y' := (div_left_inj₀ h2).1 h00
+  have hdiff : x - y = x' - y' := mul_left_cancel₀ hu ((div_left_inj₀ h2).1 h10)
   exact ⟨mul_left_cancel₀ h2 (by linear_combination hsum + hdiff),
     mul_left_cancel₀ h2 (by linear_combination hsum - hdiff)⟩
 

@@ -53,7 +53,7 @@ theorem exists_asub_chart_field {ℓ f : ℕ} (hX : Nat.card X = (ℓ ^ f) ^ 3)
             N := by
         refine Subtype.ext ?_
         ext i j
-        simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+        simp only [Matrix.SpecialLinearGroup.map_apply_coe, 
           Matrix.map_apply]
         rfl
       rw [this]

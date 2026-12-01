@@ -11,9 +11,9 @@ open Subgroup QuadraticMap CFSG.RankThree.Literature.FSmith CFSG.EvenSporadicSta
 open scoped commutatorElement
 
 variable {C : Type} [Group C] {Q : Subgroup C} [hQn : Q.Normal]
-  [Module (ZMod 2) (Additive (Abelianization Q))]
+  [Module (ZMod 2) (Additive (Group.Abelianization Q))]
 
-omit hQn [Module (ZMod 2) (Additive (Abelianization ↥Q))] in
+omit hQn [Module (ZMod 2) (Additive (Group.Abelianization ↥Q))] in
 theorem cSide_centerOf_eq_map_center :
     centerOf Q = (Subgroup.center ↥Q).map Q.subtype := by
   ext x
@@ -30,13 +30,13 @@ theorem cSide_centerOf_eq_map_center :
     intro h hh
     exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy ⟨h, hh⟩)
 
-omit hQn [Module (ZMod 2) (Additive (Abelianization Q))] in
+omit hQn [Module (ZMod 2) (Additive (Group.Abelianization Q))] in
 theorem cSide_card_centerOf [Finite Q] (hE : IsExtraspecialPGroup 2 Q) :
     Nat.card ↥(centerOf Q) = 2 := by
   rw [cSide_centerOf_eq_map_center, Subgroup.card_map_of_injective Q.subtype_injective,
     hE.2.2.2]
 
-omit [Module (ZMod 2) (Additive (Abelianization ↥Q))] in
+omit [Module (ZMod 2) (Additive (Group.Abelianization ↥Q))] in
 theorem cSide_centerOf_le_cent (hE : IsExtraspecialPGroup 2 Q) (ρ : C) :
     centerOf Q ≤ Q ⊓ Subgroup.centralizer ({ρ} : Set C) := by
   intro c hc
@@ -44,7 +44,7 @@ theorem cSide_centerOf_le_cent (hE : IsExtraspecialPGroup 2 Q) (ρ : C) :
   refine Subgroup.mem_inf.mpr ⟨hcQ, ?_⟩
   rw [Subgroup.mem_centralizer_singleton_iff]
   by_cases hc1 : c = 1
-  · rw [hc1, one_mul, mul_one]
+  · rw [hc1]; exact Commute.one_left ρ
   have hccenter : (⟨c, hcQ⟩ : ↥Q) ∈ Subgroup.center ↥Q :=
     (mem_centerOf_iff ⟨c, hcQ⟩).mp hc
   have hycenter : conjAut hQn ρ ⟨c, hcQ⟩ ∈ Subgroup.center ↥Q := by
@@ -71,11 +71,11 @@ theorem cSide_centerOf_le_cent (hE : IsExtraspecialPGroup 2 Q) (ρ : C) :
 theorem cSide_mem_R_iff [Finite Q] (hE : IsExtraspecialPGroup 2 Q) {ρ : C}
     (hρ : Odd (orderOf ρ)) (x : ↥Q) :
     ((x : C) ∈ Q ⊓ Subgroup.centralizer ({ρ} : Set C) ↔
-      conjLinEquiv hQn ρ (Additive.ofMul (Abelianization.of x)) =
-        Additive.ofMul (Abelianization.of x)) := by
+      conjLinEquiv hQn ρ (Additive.ofMul (Group.Abelianization.of x)) =
+        Additive.ofMul (Group.Abelianization.of x)) := by
   rw [Subgroup.mem_inf, iff_true_intro x.2, true_and]
-  have hiff : conjLinEquiv hQn ρ (Additive.ofMul (Abelianization.of x)) =
-      Additive.ofMul (Abelianization.of x) ↔ ⁅ρ, (x : C)⁆ ∈ centerOf Q :=
+  have hiff : conjLinEquiv hQn ρ (Additive.ofMul (Group.Abelianization.of x)) =
+      Additive.ofMul (Group.Abelianization.of x) ↔ ⁅ρ, (x : C)⁆ ∈ centerOf Q :=
     extraspecialConjOrth_apply_eq_iff hE ρ x
   have hcommiff : ⁅ρ, (x : C)⁆ ∈ centerOf Q ↔
       (x : C) ∈ Subgroup.centralizer ({ρ} : Set C) := by
@@ -92,8 +92,8 @@ theorem cSide_mem_centerOf_of_mem_center [Finite Q] (hE : IsExtraspecialPGroup 2
     (hxcen : ∀ y ∈ Q ⊓ Subgroup.centralizer ({ρ} : Set C), x * y = y * x) :
     x ∈ centerOf Q := by
   have hxQ : x ∈ Q := (Subgroup.mem_inf.mp hxR).1
-  have hxfix : conjLinEquiv hQn ρ (Additive.ofMul (Abelianization.of (⟨x, hxQ⟩ : ↥Q))) =
-      Additive.ofMul (Abelianization.of (⟨x, hxQ⟩ : ↥Q)) := by
+  have hxfix : conjLinEquiv hQn ρ (Additive.ofMul (Group.Abelianization.of (⟨x, hxQ⟩ : ↥Q))) =
+      Additive.ofMul (Group.Abelianization.of (⟨x, hxQ⟩ : ↥Q)) := by
     have hconj : conjAut hQn ρ (⟨x, hxQ⟩ : ↥Q) = ⟨x, hxQ⟩ := by
       apply Subtype.ext
       rw [conjAut_apply]
@@ -110,18 +110,18 @@ theorem cSide_mem_centerOf_of_mem_center [Finite Q] (hE : IsExtraspecialPGroup 2
   have hyR : (y : C) ∈ Q ⊓ Subgroup.centralizer ({ρ} : Set C) :=
     (cSide_mem_R_iff hE hρ y).mpr hwfix
   have horth : polar (extraspecialQuadForm hE)
-      (Additive.ofMul (Abelianization.of (⟨x, hxQ⟩ : ↥Q)))
-      (Additive.ofMul (Abelianization.of y)) = 0 := by
+      (Additive.ofMul (Group.Abelianization.of (⟨x, hxQ⟩ : ↥Q)))
+      (Additive.ofMul (Group.Abelianization.of y)) = 0 := by
     have hcommxy : (⟨x, hxQ⟩ : ↥Q) * y = y * ⟨x, hxQ⟩ :=
       Subtype.ext (hxcen (y : C) hyR)
     exact (polar_extraspecialQuadForm_eq_zero_iff hE (⟨x, hxQ⟩ : ↥Q) y).mpr hcommxy
   exact hwne horth
 
 noncomputable def cSide_ofMulHom (Q : Subgroup C) :
-    ↥Q →* Multiplicative (Additive (Abelianization Q)) :=
-  MonoidHom.mk' (fun q => Additive.ofMul (Abelianization.of q)) (fun x y => by
-    change Additive.ofMul (Abelianization.of (x * y)) =
-      Additive.ofMul (Abelianization.of x) + Additive.ofMul (Abelianization.of y)
+    ↥Q →* Multiplicative (Additive (Group.Abelianization Q)) :=
+  MonoidHom.mk' (fun q => Additive.ofMul (Group.Abelianization.of q)) (fun x y => by
+    change Additive.ofMul (Group.Abelianization.of (x * y)) =
+      Additive.ofMul (Group.Abelianization.of x) + Additive.ofMul (Group.Abelianization.of y)
     rw [ofMul_of_mul])
 
 theorem cSide_mul_self_eq_one {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
@@ -214,7 +214,7 @@ theorem cSide_exists_two_ne_one {α : Type*} [Group α] (h : 3 ≤ Nat.card α) 
     rwa [Set.ncard_univ, Set.ncard_pair (Ne.symm hv)] at hle
   omega
 
-omit hQn [Module (ZMod 2) (Additive (Abelianization ↥Q))] in
+omit hQn [Module (ZMod 2) (Additive (Group.Abelianization ↥Q))] in
 theorem cSide_center_eq_one_or {z : ↥Q} (hz : z ∈ Subgroup.center ↥Q) (_hz1 : z ≠ 1)
     (hzuniq : ∀ y : Subgroup.center ↥Q, y ≠ 1 → y = ⟨z, hz⟩)
     {a : ↥Q} (ha : a ∈ Subgroup.center ↥Q) : a = 1 ∨ a = z := by

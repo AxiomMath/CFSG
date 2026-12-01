@@ -149,7 +149,7 @@ theorem det_eq_scalar_of_heis (hp : p.Prime) (hp2 : p ≠ 2) {g h : GL (Fin p) K
       inv_one, map_one, one_mul]
   have hcoef : ∀ k, 0 < k → k < p → (g : Matrix (Fin p) (Fin p) K).charpoly.coeff k = 0 := by
     intro k hk0 hkp
-    have h1 := congrArg (fun q => Polynomial.coeff q k) hscal
+    have h1 := congrArg (fun q => q.coeff k) hscal
     simp only [Polynomial.comp_C_mul_X_coeff] at h1
     have hne : (ζ⁻¹) ^ k ≠ 1 := by
       intro h2

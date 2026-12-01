@@ -187,7 +187,7 @@ theorem odd_pGroup_fixedGeneration {group : Type*} [Group group] [Finite group]
   classical
   generalize order_eq : Nat.card group = order
   induction order using Nat.strong_induction_on generalizing group with
-  | h order induction_hypothesis =>
+  | ind order induction_hypothesis =>
       by_cases trivial : Subsingleton group
       · let := trivial
         intro subgroup _ _ _

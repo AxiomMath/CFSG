@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
-public import TauCeti.GroupTheory.Sylow
+public import TauCeti.GroupTheory.Sylow.Basic
 
 public section
 

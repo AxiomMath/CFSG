@@ -196,14 +196,14 @@ theorem apply_e7a6Vec {g : ModGL Tag.E7 K} (hg : g ∈ subsystemGroup Tag.E7 K e
 
 theorem e7a6Mat_one : e7a6Mat (1 : ModGL Tag.E7 K) = 1 := by
   ext i j
-  rw [e7a6Mat, Matrix.of_apply, Units.val_one, Module.End.one_apply, e7a6Vec_apply,
+  rw [e7a6Mat, Matrix.of_apply, Units.val_one, one_apply_eq_self, e7a6Vec_apply,
     Matrix.one_apply]
 
 theorem e7a6Mat_mul {g h : ModGL Tag.E7 K} (_hg : g ∈ subsystemGroup Tag.E7 K e7a6support)
     (hh : h ∈ subsystemGroup Tag.E7 K e7a6support) :
     e7a6Mat (g * h) = e7a6Mat g * e7a6Mat h := by
   ext i j
-  rw [e7a6Mat, Matrix.of_apply, Units.val_mul, Module.End.mul_apply, apply_e7a6Vec hh, map_sum,
+  rw [e7a6Mat, Matrix.of_apply, Units.val_mul, mul_apply_eq_comp, apply_e7a6Vec hh, map_sum,
     Finsupp.finsetSum_apply, Matrix.mul_apply]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [map_smul, Finsupp.smul_apply, smul_eq_mul, mul_comm]

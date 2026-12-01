@@ -36,7 +36,7 @@ theorem commutator_blockHom_range_le {M : GL (Fin 3) K}
   rw [← Subgroup.map_commutator] at hM
   obtain ⟨B, hB, rfl⟩ := hM
   have hdet : GeneralLinearGroup.det B = 1 :=
-    Abelianization.commutator_subset_ker (GeneralLinearGroup.det : GL (Fin 2) K →* Kˣ) hB
+    Group.Abelianization.commutator_le_ker (GeneralLinearGroup.det : GL (Fin 2) K →* Kˣ) hB
   rw [blockHom_zero_zero, hdet, inv_one, Units.val_one]
 
 theorem blockHom_mem_commutator [Finite K] (hK4 : 4 ≤ Nat.card K) {B : GL (Fin 2) K}

@@ -23,12 +23,12 @@ theorem burnsideF4m_mem_normalizer_inf {Gp M : Subgroup E} [Gp.Normal] {g : E} (
   intro x
   constructor
   · rintro ⟨hxG, hxM⟩
-    exact ⟨Subgroup.Normal.conj_mem inferInstance x hxG g,
+    exact ⟨(inferInstance : Gp.Normal).conj_mem x hxG g,
       M.mul_mem (M.mul_mem hg hxM) (M.inv_mem hg)⟩
   · rintro ⟨hxG, hxM⟩
     have h1 : x = g⁻¹ * (g * x * g⁻¹) * g := by group
     refine ⟨?_, ?_⟩
-    · have := Subgroup.Normal.conj_mem (inferInstance : Gp.Normal) _ hxG g⁻¹
+    · have := (inferInstance : Gp.Normal).conj_mem _ hxG g⁻¹
       rw [inv_inv] at this
       rw [h1]
       exact this
@@ -59,9 +59,9 @@ theorem burnsideF4m_pCoreOf_inf_le' [Finite E] (Gp : Subgroup E) [Gp.Normal] (M 
   have h2 : x ∈ Gp ↔ g * x * g⁻¹ ∈ Gp := by
     constructor
     · intro hx
-      exact Subgroup.Normal.conj_mem inferInstance x hx g
+      exact (inferInstance : Gp.Normal).conj_mem x hx g
     · intro hx
-      have := Subgroup.Normal.conj_mem (inferInstance : Gp.Normal) _ hx g⁻¹
+      have := (inferInstance : Gp.Normal).conj_mem _ hx g⁻¹
       simpa [mul_assoc] using this
   exact and_congr h1 h2
 

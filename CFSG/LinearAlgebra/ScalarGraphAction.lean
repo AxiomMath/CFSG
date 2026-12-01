@@ -1416,8 +1416,8 @@ theorem cube_shear_of_graph_translation
   change e (e (e (r, p))) = (r + b * φ p, p)
   rw [he_formula, he_formula, he_formula]
   simp [hφα_lam, hα3n, mul_add, add_assoc]
-  try ring_nf
-  all_goals simp [hlam3, hthree]
+  ring_nf
+  simp [hlam3, hthree]
 
 end TranslationCubes
 

@@ -56,7 +56,7 @@ theorem order_le_finrank (q : ℕ) [hq : Fact q.Prime] (hq2 : q ≠ 2)
       have : ∀ i, (s ^ i) (v : W) = v := by
         intro i; induction i with
         | zero => rfl
-        | succ i ih => rw [pow_succ, Module.End.mul_apply, hsv, ih]
+        | succ i ih => rw [pow_succ, mul_apply_eq_comp, hsv, ih]
       simp [this]
       exact (Nat.cast_smul_eq_nsmul _ _ _).symm
     have hodd : (q : ZMod 2) = 1 := by

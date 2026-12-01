@@ -41,7 +41,7 @@ theorem eq_bot_of_normal_isPGroup (N : Subgroup (Perm (Fin 3))) [N.Normal] (hN :
       exact absurd (eq_one_of_cube (congrArg Subtype.val hm) h) hg1
   have hg2 := hsq g hgN hg1
   obtain ⟨h, hh⟩ := exists_noncomm g hg1 hg2
-  have hg'N : h * g * h⁻¹ ∈ N := Subgroup.Normal.conj_mem inferInstance g hgN h
+  have hg'N : h * g * h⁻¹ ∈ N := Subgroup.Normal.conj_mem (H := N) g hgN h
   have hg'1 : h * g * h⁻¹ ≠ 1 := by
     intro h1
     apply hg1

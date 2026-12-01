@@ -6,7 +6,6 @@ public import CFSG.ClassicalInvolution.Q3.Q3T8AFFin
 public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
 
 namespace CFSG.ClassicalInvolution.Q3.Q3T8.Asc77
 
@@ -69,6 +68,7 @@ theorem c27_setupB (hs : AscStand Ω K) (hnt : ∀ K' ∈ twinSet Ω K, K' = K) 
       hW := ⟨⟨η, ⟨S, hη, hηinv⟩, rfl⟩, iSup₂_le fun U hU => (hη.1 hU).2,
         fun s hs' => mem_normalizer_iff_conjSub_eq.mp (hSN hs')⟩ }⟩
 
+omit [Finite G] in
 theorem sigmaNorm_eq_top_of_dConnected (hΩ : ConjInvariant Ω) (hK : K ∈ Ω)
     (hconn : DConnected Ω) : sigmaNorm Ω K = ⊤ := by
   refine top_unique fun g _ => ?_
@@ -109,11 +109,11 @@ theorem alphaOf_odd_of_triangle [IsSimpleGroup G] {K₀ : Subgroup G}
 theorem alphaOf_eq_bot_of_fuzzyFrame [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t)
     (hconn : DConnected Ω) (hframe : ∃ A₀ : Subgroup G, Q3NL.FuzzyFrame3 Ω A₀) :
     alphaOf (Subgroup.closure ({t, z} : Set G)) = ⊥ := by
-  have : Fact AlphaFrame3 := ⟨alphaFrame3_proved⟩
+  have hAF : Fact AlphaFrame3 := ⟨alphaFrame3_proved⟩
   have hΩ : HypOmegaMod Ω := hs.stand.hyp
   have hnt : ∀ M ∈ Ω, ∀ M' ∈ twinSet Ω M, M' = M := fun M hM =>
     T8.noTwins_of_mem hΩ.conjInvariant hs.stand.trans hs.noTwins hM
-  have hN := T8YY.sigmaNorm_le_normalizer_alpha hs hframe
+  have hN := T8YY.sigmaNorm_le_normalizer_alpha hAF hs hframe
   rw [sigmaNorm_eq_top_of_dConnected hΩ.conjInvariant hs.stand.mem hconn, top_le_iff] at hN
   have hnorm : (alphaOf (Subgroup.closure ({t, z} : Set G))).Normal :=
     Subgroup.normalizer_eq_top_iff.mp hN
@@ -123,7 +123,7 @@ theorem alphaOf_eq_bot_of_fuzzyFrame [IsSimpleGroup G] (hs : Std8 Ω K J S R T W
     hind
   have hconst : alphaOf (Subgroup.closure ({t, z} : Set G)) =
       alphaOf (Subgroup.closure ({tA, z} : Set G)) :=
-    T8U.alphaOf_eq_of_omegaNbr_frame hs.stand hs.noTwins hframe hs.hz htA hs.ht hA hs.hJ
+    T8U.alphaOf_eq_of_omegaNbr_frame hAF hs.stand hs.noTwins hframe hs.hz htA hs.ht hA hs.hJ
   rcases hnorm.eq_bot_or_eq_top with h | h
   · exact h
   · exfalso

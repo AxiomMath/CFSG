@@ -26,9 +26,8 @@ theorem card_centralizer_three_le
   refine Nat.card_le_card_of_injective
     (fun c => (⟨Subgroup.inclusion hs100P_le_R c.1, ?_⟩ :
       ↥(centralizer ({u'} : Set ↥hs100R)))) ?_
-  · rw [mem_centralizer_singleton_iff]
-    have := mem_centralizer_singleton_iff.1 c.2
-    rw [hu', ← map_mul, ← map_mul, this]
+  · rw [mem_centralizer_singleton_iff, hu']
+    exact Commute.map (mem_centralizer_singleton_iff.1 c.2) (Subgroup.inclusion hs100P_le_R)
   · intro c d h
     have := Subgroup.inclusion_injective hs100P_le_R (congrArg Subtype.val h)
     exact Subtype.ext this

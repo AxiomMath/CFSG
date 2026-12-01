@@ -1164,7 +1164,7 @@ theorem eq_one_of_commute_heis [CharP F 2] {p : ℕ} (hp : p.Prime) (hn : n = p)
     exact Units.ext (by rw [Units.val_one]; exact hTone)
   ·
     push Not at hsplit
-    have hirr : Irreducible (X ^ p - C β : F[X]) := X_pow_sub_C_irreducible_of_prime hp hsplit
+    have hirr : Irreducible (X ^ p - C β : F[X]) := irreducible_X_pow_sub_C_of_prime hp hsplit
     set N : Matrix (Fin n) (Fin n) F := T - 1 with hN
     let Cs : Submodule F (Fin n → F) := LinearMap.ker (Matrix.toLin' N)
     have hmemC : ∀ w, w ∈ Cs ↔ T.mulVec w = w := fun w => by

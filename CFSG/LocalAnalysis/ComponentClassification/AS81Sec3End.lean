@@ -129,7 +129,7 @@ theorem center_quotient_center_eq_bot {H : Type*} [Group H]
               group
           _ = x * h * x⁻¹ * (h⁻¹ * (x * k * x⁻¹ * k⁻¹)) := by rw [hck]
           _ = x * h * x⁻¹ * h⁻¹ * (x * k * x⁻¹ * k⁻¹) := by group) }
-  have hcomm : commutator H ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hcomm : commutator H ≤ f.ker := Group.Abelianization.commutator_le_ker f
   have hcen : center H ≤ f.ker := fun c hc' => by
     rw [MonoidHom.mem_ker]
     apply Subtype.ext

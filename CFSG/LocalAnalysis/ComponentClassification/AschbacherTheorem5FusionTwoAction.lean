@@ -123,7 +123,7 @@ theorem eq_of_inv_mul_mem_center {Y : Type*} [Group Y] [Group.IsPerfect Y] (σ :
         calc (x * z)⁻¹ * (σ x * σ z) = z⁻¹ * (x⁻¹ * σ x) * σ z := by group
           _ = (x⁻¹ * σ x) * z⁻¹ * σ z := by rw [hc]
           _ = x⁻¹ * σ x * (z⁻¹ * σ z) := by group }
-  have hker := Abelianization.commutator_subset_ker f
+  have hker := Group.Abelianization.commutator_le_ker f
   rw [Group.IsPerfect.commutator_eq_top] at hker
   have hy : f y = 1 := hker (Subgroup.mem_top y)
   have := congrArg Subtype.val hy

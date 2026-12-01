@@ -45,16 +45,16 @@ theorem center_eq_of_mul {N V : Type*} [Group N] [AddCommGroup V] [Module (ZMod 
   obtain ⟨w₂, hw21, hw22⟩ := exists_apply_eq_one_eq_zero hQ hc₀0 (Ne.symm hne)
   rw [polarBilin_apply_apply] at hw11 hw12 hw21 hw22
   have e1 : φ (n * n₀) w₁ - w₁ = c := by
-    rw [map_mul, LinearEquiv.mul_apply, hc₀v, polar_comm Q w₁ c₀, hw12, zero_smul, add_zero,
+    rw [map_mul, mul_apply_eq_comp, hc₀v, polar_comm Q w₁ c₀, hw12, zero_smul, add_zero,
       hcv, polar_comm Q w₁ c, hw11, one_smul]
     abel
   have e2 : φ (n * n₀) w₂ - w₂ = c₀ + polar Q c₀ c • c := by
-    rw [map_mul, LinearEquiv.mul_apply, hc₀v, polar_comm Q w₂ c₀, hw21, one_smul, hcv,
+    rw [map_mul, mul_apply_eq_comp, hc₀v, polar_comm Q w₂ c₀, hw21, one_smul, hcv,
       polar_add_left, polar_comm Q w₂ c, hw22, zero_add]
     abel
   have hn1 : φ (n * n₀) ≠ 1 := by
     intro h1
-    rw [h1, LinearEquiv.coe_one, id_eq, sub_self] at e1
+    rw [h1, FunLike.coe_one_eq_id, id_eq, sub_self] at e1
     exact hc0 e1.symm
   obtain ⟨c', -, -, hc's⟩ := hasch (n * n₀) hn1
   have hm1 : c ∈ (ZMod 2) ∙ c' := by rw [← hc's, ← e1]; exact sub_mem_commSpace _ _
@@ -86,7 +86,7 @@ theorem exists_center_of_hom {N V : Type*} [Group N] [AddCommGroup V] [Module (Z
     exact ⟨c, hc, hcv, hcs⟩
   by_cases hex : ∀ n, φ n = 1
   · refine ⟨0, Or.inl rfl, fun n v => ?_⟩
-    rw [hex n, LinearEquiv.coe_one, id_eq, sub_self]
+    rw [hex n, FunLike.coe_one_eq_id, id_eq, sub_self]
     exact zero_mem _
   push Not at hex
   obtain ⟨n₀, hn₀⟩ := hex
@@ -99,7 +99,7 @@ theorem exists_center_of_hom {N V : Type*} [Group N] [AddCommGroup V] [Module (Z
     exact mem_commSpace.mp this
   refine ⟨c₀, Or.inr ⟨n₀, v₀, hv₀⟩, fun n v => ?_⟩
   by_cases hn1 : φ n = 1
-  · rw [hn1, LinearEquiv.coe_one, id_eq, sub_self]
+  · rw [hn1, FunLike.coe_one_eq_id, id_eq, sub_self]
     exact zero_mem _
   · obtain ⟨c, hc, hcv, -⟩ := hasch n hn1
     rw [← huniq n c hc hcv, hcv, add_sub_cancel_left]

@@ -405,7 +405,7 @@ theorem exists_conj_of_permFour_even
     refine ⟨M.mul_mem (M.mul_mem hg hxM) (M.inv_mem hg), ?_⟩
     change e (⟨g, hg⟩ * ⟨x, hxM⟩ * (⟨g, hg⟩ : M)⁻¹) ∈ alternatingGroup (Fin 4)
     rw [map_mul, map_mul, map_inv]
-    exact Subgroup.Normal.conj_mem inferInstance _ hxA _
+    exact Subgroup.Normal.conj_mem (H := alternatingGroup (Fin 4)) (e ⟨x, hxM⟩) hxA _
   obtain ⟨V, hVcard, hV⟩ := exists_kleinFour e₄
   have horder : ∀ x ∈ M₄, x ^ 2 = 1 ∨ x ^ 3 = 1 :=
     fun x hx => pow_of_mulEquiv_alternatingFour e₄ hx

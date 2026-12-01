@@ -246,7 +246,7 @@ theorem alphaOf_eq_bot_of_layers (L : Subgroup G) [L.Normal]
     have hcL : ⁅g, b⁆ ∈ L := by
       have e : (⁅g, b⁆ : G) = (g * b * g⁻¹) * b⁻¹ := commutatorElement_def g b
       rw [e]
-      exact L.mul_mem (Subgroup.Normal.conj_mem ‹L.Normal› b hbL g) (L.inv_mem hbL)
+      exact L.mul_mem (Subgroup.Normal.conj_mem b hbL g) (L.inv_mem hbL)
     have hcM : ⁅g, b⁆ ∈ involutionOddCore a ⊓ L := ⟨hcN, hcL⟩
     have hcb : ⁅g, b⁆ * b = b * ⁅g, b⁆ :=
       comm_of_commutator_eq_bot (hB a ha ha1 _ hMle hMnorm hModd) hcM hb
@@ -289,7 +289,7 @@ theorem alphaOf_eq_bot_of_layers (L : Subgroup G) [L.Normal]
             (conj_mem_involutionOddCore a (hPle hq).2 ((involutionOddCore a).inv_mem hg))
         · have e : (⁅g, q⁆ : G) = (g * q * g⁻¹) * q⁻¹ := commutatorElement_def g q
           rw [e]
-          exact L.mul_mem (Subgroup.Normal.conj_mem ‹L.Normal› q (hPle hq).1 g)
+          exact L.mul_mem (Subgroup.Normal.conj_mem q (hPle hq).1 g)
             (L.inv_mem (hPle hq).1)
       have hMP : ⁅M, P⁆ = ⊥ := hPN M hMle hMnorm hModd
       have h1 : ⁅⁅involutionOddCore a, P⁆, P⁆ = ⊥ :=

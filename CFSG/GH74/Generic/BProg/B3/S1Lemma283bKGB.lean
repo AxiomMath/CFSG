@@ -66,6 +66,8 @@ theorem bar_data (hc : Ctx21 G x K A a D J) {Ji : Subgroup G}
     rintro _ ⟨j, hj, rfl⟩
     refine Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2 ?_,
       ⟨j, Subgroup.mem_subgroupOf.2 (hJiJ (Subgroup.mem_subgroupOf.1 hj)), rfl⟩⟩
+    show barMk ↥(centralizer ({a} : Set G)) j * barMk ↥(centralizer ({a} : Set G)) ⟨x * a, hxaY⟩ =
+        barMk ↥(centralizer ({a} : Set G)) ⟨x * a, hxaY⟩ * barMk ↥(centralizer ({a} : Set G)) j
     rw [← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext

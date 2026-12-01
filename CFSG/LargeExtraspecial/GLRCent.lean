@@ -52,7 +52,7 @@ theorem sub_id_comp_sub_id_eq_zero {g : V ≃ₗ[F] V} (hg : g * g = 1) :
   have h2 : ∀ x : V, x + x = 0 := fun x => by
     rw [← two_smul F x, CharTwo.two_eq_zero, zero_smul]
   have hgg : ∀ v, g (g v) = v := fun v => by
-    rw [← LinearEquiv.mul_apply, hg]
+    rw [← mul_apply_eq_comp, hg]
     rfl
   ext v
   simp only [LinearMap.comp_apply, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
@@ -70,11 +70,11 @@ theorem mem_centralizer_iff_commute_sub_id {g h : V ≃ₗ[F] V} :
     sub_left_inj]
   constructor
   · intro hc v
-    rw [← LinearEquiv.mul_apply, hc, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, hc, mul_apply_eq_comp]
   · intro hc
     apply LinearEquiv.ext
     intro v
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hc]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hc]
 
 theorem two_mul_finrank_range_sub_id_le {g : V ≃ₗ[F] V} (hg : g * g = 1) :
     2 * finrank F (LinearMap.range ((g : V →ₗ[F] V) - LinearMap.id)) ≤ finrank F V :=

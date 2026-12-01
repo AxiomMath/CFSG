@@ -15,6 +15,9 @@ open CFSG.Blueprint CFSG.SectionRank CFSG.SectionRank.Native CFSG.AGLEmbedding.R
 section
 
 
+instance finite_carrier_Th_three : Finite (NativeSporadic.Carrier .Th) :=
+  inferInstanceAs (Finite NativeSporadic.Th)
+
 theorem tcGenDatum_Th_three :
     TCGenDatum NativeSporadic.Th 3 :=
   tcGenDatum_of_zcheck (D := thTzSpec) Nat.prime_three Certificates.certificate9522
@@ -23,8 +26,7 @@ theorem coverPointDatum_Th_three :
     CoverPointDatum NativeSporadic.Th 3 :=
   coverPointDatum_of_zcheck (D := thCzSpec) Nat.prime_three Certificates.certificate9523
 
-theorem sporCaseThreePrimeData_Th_three
-    [Finite (NativeSporadic.Carrier .Th)] [Fact (Nat.Prime 3)] :
+theorem sporCaseThreePrimeData_Th_three :
     SporCaseThreePrimeData (NativeSporadic.Carrier .Th) 3 :=
   sporCaseThreePrimeData_of_tc_cp (X := NativeSporadic.Th) (by norm_num) tcGenDatum_Th_three
     coverPointDatum_Th_three

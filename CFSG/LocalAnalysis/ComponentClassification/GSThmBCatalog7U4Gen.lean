@@ -44,11 +44,12 @@ theorem isPComponent_factor (hZ : Z ≤ center S) {g : S} {T : Type*} [Group T]
   set N := N₀.map π with hN
   have hAC : A ≤ C := by
     rintro _ ⟨U, rfl⟩
-    rw [hC, mem_centralizer_singleton_iff, MonoidHom.comp_apply, ← map_mul, ← map_mul, hιg]
+    rw [hC, mem_centralizer_singleton_iff, commute_iff_eq, MonoidHom.comp_apply, ← map_mul,
+      ← map_mul, hιg]
   have hNC : N ≤ C := by
     rintro _ ⟨W, hW, rfl⟩
-    rw [hC, mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      (mem_centralizer_singleton_iff.mp hW)]
+    rw [hC, mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+      (mem_centralizer_singleton_iff.mp hW).eq]
   have hAN : A ≤ N := by
     rintro _ ⟨U, rfl⟩
     exact ⟨ι U, mem_centralizer_singleton_iff.mpr (hιg U), rfl⟩

@@ -16,12 +16,13 @@ theorem nonempty_mulEquiv_map_mk_of_isPGroup {p : ℕ} [Fact p.Prime] {N : Subgr
   obtain ⟨k, hk⟩ := hP.exists_card_eq
   have hcop : (Nat.card P).Coprime (Nat.card N) :=
     hk ▸ Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd Fact.out).2 hN)
+  have hbot : P ⊓ N = ⊥ := (Subgroup.disjoint_of_coprime_natCard hcop).eq_bot
   have hinj : Function.Injective ((QuotientGroup.mk' N).subgroupMap P) := by
     rw [← MonoidHom.ker_eq_bot_iff, Subgroup.ker_subgroupMap, QuotientGroup.ker_mk',
       eq_bot_iff]
     intro x hx
     have hx' : (x : G) ∈ P ⊓ N := ⟨x.2, Subgroup.mem_subgroupOf.1 hx⟩
-    rw [(Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard hcop)), Subgroup.mem_bot] at hx'
+    rw [hbot, Subgroup.mem_bot] at hx'
     exact (Subgroup.mem_bot).2 (Subtype.ext hx')
   exact ⟨MulEquiv.ofBijective _ ⟨hinj, (QuotientGroup.mk' N).subgroupMap_surjective P⟩⟩
 

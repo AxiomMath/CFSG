@@ -298,7 +298,7 @@ theorem exists_splitCover_of_fieldPart [Finite X] {p : ℕ} [Fact p.Prime]
     exact hπz
   have hQcyc : IsCyclic ↥(E' ⊓ (outerAction L).range) := Subgroup.isCyclic_of_le inf_le_left
   obtain ⟨q, hq⟩ :=
-    (Subgroup.isCyclic_iff_exists_zpowers_eq_top (E' ⊓ (outerAction L).range)).mp hQcyc
+    (Subgroup.isCyclic_iff_exists_zpowers_eq (E' ⊓ (outerAction L).range)).mp hQcyc
   set y : Outer (↥L ⧸ Subgroup.center ↥L) := Group.pSingular p q with hy
   have hyps : CFSG.IsPSingular p y := Group.isPSingular_pSingular (p := p) (a := q)
   obtain ⟨k, hk⟩ := hyps
@@ -398,7 +398,7 @@ theorem exists_splitCover_of_cyclicOuter [Finite X] {p : ℕ} [Fact p.Prime]
   have : Group.IsPerfect ↥L := hL.1.1
   have : IsCyclic (Outer (↥L ⧸ Subgroup.center ↥L)) := hcyc
   have hHcyc : IsCyclic ↥((outerAction L).range) := Subgroup.isCyclic_of_le le_top
-  obtain ⟨q, hq⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top (outerAction L).range).mp hHcyc
+  obtain ⟨q, hq⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq (outerAction L).range).mp hHcyc
   set y : Outer (↥L ⧸ Subgroup.center ↥L) := Group.pSingular p q with hy
   have hyps : CFSG.IsPSingular p y := Group.isPSingular_pSingular (p := p) (a := q)
   obtain ⟨k, hk⟩ := hyps

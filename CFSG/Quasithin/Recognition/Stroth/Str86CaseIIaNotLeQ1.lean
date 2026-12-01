@@ -60,7 +60,8 @@ theorem str86_caseIIa_notLe_q1_eq_z1
     hQ2S.trans (hSH.trans hHZ)
   have hmod : Z1 L1 L2 S ⊔ (Q1 L1 L2 S ⊓ Q2 L1 L2 S) = Q1 L1 L2 S := by
     have h := Subgroup.inf_sup_assoc_of_le (H := Q2 L1 L2 S) (K := Q1 L1 L2 S)
-      (N := Z1 L1 L2 S) hQ2NZ1 hZ1Q1
+      (N := Z1 L1 L2 S)
+      (Subgroup.coe_mul_of_left_le_normalizer_right (Q2 L1 L2 S) (Z1 L1 L2 S) hQ2NZ1) hZ1Q1
     rw [sup_comm (Q2 L1 L2 S) (Z1 L1 L2 S), hZQ2S, inf_eq_left.mpr hQ1S] at h
     rw [sup_comm]
     exact h

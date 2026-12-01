@@ -45,7 +45,7 @@ theorem commutator_centralizer_s_facts (C : ThCore G)
     rw [Subgroup.mem_center_iff]
     intro y
     apply Subtype.ext
-    simpa using Subgroup.mem_centralizer_singleton_iff.mp y.2
+    exact Subgroup.mem_centralizer_singleton_iff.mp y.2
   have : N.Normal := Subgroup.normal_of_le_center (Subgroup.zpowers_le.mpr hcenter)
   let X : Type := ↥CS ⧸ N
   let π : ↥CS →* X := QuotientGroup.mk' N
@@ -199,7 +199,7 @@ theorem psi_D8_le_L (C : ThCore G)
     rw [Subgroup.mem_center_iff]
     intro y
     apply Subtype.ext
-    simpa using Subgroup.mem_centralizer_singleton_iff.mp y.2
+    exact Subgroup.mem_centralizer_singleton_iff.mp y.2
   have : N.Normal := Subgroup.normal_of_le_center (Subgroup.zpowers_le.mpr hcenter)
   have hA := commutator_centralizer_s_facts C sM hsM hM7
   have hdisj : L ⊓ Subgroup.zpowers s = ⊥ := hA.1
@@ -224,7 +224,7 @@ theorem psi_D8_le_L (C : ThCore G)
         ((C.ψ sM : ↥(Subgroup.centralizer ({C.z} : Set G))) : G) *
         ((C.ψ d : ↥(Subgroup.centralizer ({C.z} : Set G))) : G) :=
       congrArg (fun y : ↥(Subgroup.centralizer ({C.z} : Set G)) => (y : G)) hc
-    simpa [s] using hc'
+    simpa [Commute, SemiconjBy] using hc'
   have hx8 : (C.ψ d : G) ^ 8 = 1 := by
     have hdvd : orderOf d ∣ 8 := by
       have h := Subgroup.orderOf_dvd_natCard D8 hd

@@ -71,7 +71,7 @@ theorem exists_odd_of_not_mem_centralizer {W : Type} [CommGroup W] [Finite W]
         have hpP : p ∈ P := (Subgroup.mem_inf.mp hp).1
         have hpXH : p ∈ XH := (Subgroup.mem_inf.mp hp).2
         have hconjP : xH * p * xH⁻¹ ∈ P :=
-          Subgroup.Normal.conj_mem hPnormP p hpP xH
+          @Subgroup.Normal.conj_mem H _ P hPnormP p hpP xH
         have hconjXH : xH * p * xH⁻¹ ∈ XH := by
           rw [Subgroup.mem_subgroupOf] at hpXH ⊢
           change x * (p : MulAut W) * x⁻¹ ∈ X

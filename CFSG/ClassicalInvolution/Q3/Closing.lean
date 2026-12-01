@@ -159,7 +159,7 @@ theorem center_eq_map_center_of_central_kernel {K G : Type} [Group K] [Group G] 
             = (x * k₁ * x⁻¹ * k₁⁻¹) * (k₁ * (x * k₂ * x⁻¹ * k₂⁻¹) * k₁⁻¹) := by group
           _ = (x * k₁ * x⁻¹ * k₁⁻¹) * ((x * k₂ * x⁻¹ * k₂⁻¹) * k₁ * k₁⁻¹) := by rw [← h2]
           _ = (x * k₁ * x⁻¹ * k₁⁻¹) * (x * k₂ * x⁻¹ * k₂⁻¹) := by group }
-  have hker' : commutator K ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker' : commutator K ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   refine ⟨x, ?_, rfl⟩
   show x ∈ Subgroup.center K
   rw [Subgroup.mem_center_iff]

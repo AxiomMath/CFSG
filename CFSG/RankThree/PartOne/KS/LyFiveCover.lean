@@ -159,8 +159,9 @@ theorem card_dvd_centralizer_of_equiv (e : T ≃* J) (b : T) (K : Subgroup T)
     (hK : ∀ x ∈ K, b * x = x * b) : Nat.card K ∣ Nat.card (centralizer ({e b} : Set J)) := by
   have hKle : K.map e.toMonoidHom ≤ centralizer ({e b} : Set J) := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom, ← map_mul, ← map_mul,
-      hK x hx]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show e x * e b = e b * e x
+    rw [← map_mul, ← map_mul, hK x hx]
   have h1 := Subgroup.card_dvd_of_le hKle
   rwa [Subgroup.card_map_of_injective e.injective] at h1
 

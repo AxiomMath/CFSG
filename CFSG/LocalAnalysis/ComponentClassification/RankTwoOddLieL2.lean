@@ -181,7 +181,7 @@ theorem Hyp46.le_of_psl2_seven_nine [Finite H] (h : Hyp46 B T X) {p f : ℕ} [Fa
   have hb'2' : (⟨b', hb'⟩ : B) ^ 2 = 1 := Subtype.ext (by simpa using hb'2)
   have hβ'2 : β' ^ 2 = 1 := by rw [hβ'def, ← map_pow, hb'2', map_one]
   have hβ'C : β' ∈ centralizer ({β} : Set PSL(2, GaloisField p f)) := by
-    rw [mem_centralizer_singleton_iff, hβdef, hβ'def, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, hβdef, hβ'def, ← map_mul, ← map_mul]
     exact congrArg e (Subtype.ext hcomm.symm)
   have hβ'Z : β' ∉ zpowers β := by
     intro hmem

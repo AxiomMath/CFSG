@@ -319,9 +319,9 @@ private theorem pow_eq_one_of_pow_mul_eq_one (F : SevOm.Frame Q p E r) {i j : Fi
       intro n
       induction n with
       | zero => rfl
-      | succ n ih => rw [pow_succ', LinearEquiv.mul_apply, ih, hzj_u]
+      | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, hzj_u]
     have h2 : (zi ^ a * zj ^ b) u0 = u0 := by rw [hab]; rfl
-    rw [LinearEquiv.mul_apply, hzj_pow b] at h2
+    rw [mul_apply_eq_comp, hzj_pow b] at h2
     exact h2
   have hfix_perp : ∀ n : ℕ, (zi ^ n) w0 = w0 := by
     intro n
@@ -330,7 +330,7 @@ private theorem pow_eq_one_of_pow_mul_eq_one (F : SevOm.Frame Q p E r) {i j : Fi
     have hzi_w : zi w0 = w0 := hziFix w0 hw0'
     induction n with
     | zero => rfl
-    | succ n ih => rw [pow_succ', LinearEquiv.mul_apply, ih, hzi_w]
+    | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, hzi_w]
   change (zi ^ a) u0 + (zi ^ a) w0 = u0 + w0
   rw [hfix_i, hfix_perp a]
 omit [CharP K 2] in

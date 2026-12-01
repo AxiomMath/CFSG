@@ -122,10 +122,11 @@ theorem false_of_fieldAut_fixes_seventeen (hK : Nat.card K = 16) {σ : K ≃+* K
         simp only [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, RingHom.id_apply] at ha
         simp [Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X, ← hσ, ha])
       (by
-        rw [Finset.card_map, Finset.card_univ, FiniteField.X_pow_card_sub_X_natDegree_eq K
+        rw [Finset.card_map, Finset.card_univ,
+          Polynomial.natDegree_X_pow_sub_X (R := K) (n := 4)
           (by norm_num : 1 < 4)]
         omega)
-    exact FiniteField.X_pow_card_sub_X_ne_zero K (by norm_num : 1 < 4) hp
+    exact Polynomial.X_pow_sub_X_ne_zero (R := K) (n := 4) (by norm_num : 1 < 4) hp
   exact not_dvd_card_SL_three h2 h4 hdvd
 
 end FieldInvolution
@@ -175,7 +176,8 @@ theorem false_of_lieModel_PSL3_four {H : Type} [Group H] [Finite H] {D : Subgrou
     set C := centralizer ({g} : Set (projectiveSL 3 K)) with hC
     have hmemC : ∀ d : D, e d ∈ C ↔ a * (d : H) = d * a := by
       intro d
-      rw [← hfix, hyc, mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul, eq_comm]
+      rw [← hfix, hyc, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+        mul_inv_eq_iff_eq_mul, eq_comm]
     set J' : Subgroup (projectiveSL 3 K) := (J.subgroupOf D).map e.toMonoidHom with hJ'
     have hJ'C : J' ≤ C := by
       rintro _ ⟨d, hd, rfl⟩

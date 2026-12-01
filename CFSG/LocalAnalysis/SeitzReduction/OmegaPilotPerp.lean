@@ -123,7 +123,7 @@ theorem extendLin_apply_perp (hab : a ≠ b) (g : perpSub K a b ≃ₗ[K] perpSu
 theorem extendLin_apply_plane (hab : a ≠ b) (g : perpSub K a b ≃ₗ[K] perpSub K a b)
     {w : ι → K} (hw : w ∈ planeSub K a b) : extendLin hab g w = w := by
   have h := glue_apply (isCompl_perpSub_planeSub hab) g 1 0 ⟨w, hw⟩
-  simp only [Submodule.coe_zero, zero_add, map_zero, LinearEquiv.coe_one, id_eq] at h
+  simp only [Submodule.coe_zero, zero_add, map_zero, FunLike.coe_one_eq_id, id_eq] at h
   exact h
 
 theorem single_left_mem_planeSub : (Pi.single a (1 : K)) ∈ planeSub K a b := by

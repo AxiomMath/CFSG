@@ -83,11 +83,11 @@ theorem exists_threePrime_not_fixed {σ : F ≃+* F} (hσ : orderOf σ = 3)
           have := (Nat.dvd_sub h h3')
           simp [Nat.sub_sub_self (by omega : 1 ≤ q₀)] at this
         omega
-      have := padicValNat.pow_sub_pow (p := 3) (x := q₀) (y := 1) ⟨1, rfl⟩ hq₀1
+      have := Nat.multiplicity_pow_sub_pow (p := 3) (x := q₀) (y := 1) ⟨1, rfl⟩ hq₀1
         (by simpa using h3') h3q (n := 3) (by norm_num)
       rw [one_pow] at this
       rw [ha, Nat.factorization_def n Nat.prime_three,
-        Nat.factorization_def (q₀ - 1) Nat.prime_three, hn, this, padicValNat_self]
+        Nat.factorization_def (q₀ - 1) Nat.prime_three, hn, this, Nat.Prime.multiplicity_self]
     have h3v : 3 ^ (q₀ - 1).factorization 3 ≤ q₀ - 1 := Nat.ordProj_le 3 (by omega)
     have hpa : 3 ^ a ≤ 3 * (q₀ - 1) := by
       rw [hlte, pow_succ]; linarith

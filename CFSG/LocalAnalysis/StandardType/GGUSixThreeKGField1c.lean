@@ -144,7 +144,7 @@ private lemma exists_smul_on_invariant_eigenspace (f h M : Module.End K V)
     intro v hv
     rw [Module.End.mem_eigenspace_iff] at hv ⊢
     have h2 : (f * h) v = (h * f) v := by rw [hfh]
-    rw [Module.End.mul_apply, Module.End.mul_apply] at h2
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at h2
     rw [h2, hv, map_smul]
   have hEbot : f.eigenspace c ≠ ⊥ := by
     intro hbot
@@ -168,12 +168,12 @@ private lemma exists_smul_on_invariant_eigenspace (f h M : Module.End K V)
     refine ⟨?_, ?_⟩
     · rw [Module.End.mem_eigenspace_iff] at hv ⊢
       have h2 : (f * M) v = (M * f) v := by rw [hMf]
-      rw [Module.End.mul_apply, Module.End.mul_apply] at h2
+      rw [mul_apply_eq_comp, mul_apply_eq_comp] at h2
       rw [h2, hv.1, map_smul]
     · have hv2 : h v = μ • v := Module.End.mem_eigenspace_iff.mp hv.2
       rw [Module.End.mem_eigenspace_iff]
       have h2 : (h * M) v = (M * h) v := by rw [hMh]
-      rw [Module.End.mul_apply, Module.End.mul_apply] at h2
+      rw [mul_apply_eq_comp, mul_apply_eq_comp] at h2
       rw [h2, hv2, map_smul]
   have hμ3 : μ ^ 3 = 1 := by
     obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hμ
@@ -184,7 +184,7 @@ private lemma exists_smul_on_invariant_eigenspace (f h M : Module.End K V)
       induction n with
       | zero => simp
       | succ n ih =>
-        rw [pow_succ', Module.End.mul_apply, ih, map_smul, hvμ, smul_smul, pow_succ]
+        rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hvμ, smul_smul, pow_succ]
     have h3 := hpow 3
     rw [hh] at h3
     have hzero : (μ ^ 3 - 1) • v = 0 := by
@@ -253,14 +253,14 @@ private lemma exists_scalar_pow_of_two_eigenspaces {f h : Module.End K V}
     | zero => intro v _; simp
     | succ n ih =>
       intro v hv
-      rw [pow_succ', Module.End.mul_apply, ih v hv, map_smul, hfU v hv, smul_smul, pow_succ]
+      rw [pow_succ', mul_apply_eq_comp, ih v hv, map_smul, hfU v hv, smul_smul, pow_succ]
   have hfpowW : ∀ n : ℕ, ∀ v ∈ W, (f ^ n) v = b ^ n • v := by
     intro n
     induction n with
     | zero => intro v _; simp
     | succ n ih =>
       intro v hv
-      rw [pow_succ', Module.End.mul_apply, ih v hv, map_smul, hfW v hv, smul_smul, pow_succ]
+      rw [pow_succ', mul_apply_eq_comp, ih v hv, map_smul, hfW v hv, smul_smul, pow_succ]
   refine ⟨d * (a ^ k)⁻¹, k, ?_, ?_⟩
   · rw [mul_pow, inv_pow, ← pow_mul, mul_comm k 3, pow_mul, ha, one_pow, inv_one, hd, mul_one]
   · apply LinearMap.ext
@@ -270,11 +270,11 @@ private lemma exists_scalar_pow_of_two_eigenspaces {f h : Module.End K V}
     congr 1
     · rw [hhd u hu, show (((d * (a ^ k)⁻¹) • 1) * f ^ k) u
           = (d * (a ^ k)⁻¹) • ((f ^ k) u) from by
-            rw [Module.End.mul_apply, LinearMap.smul_apply, Module.End.one_apply],
+            rw [mul_apply_eq_comp, LinearMap.smul_apply, one_apply_eq_self],
         hfpowU k u hu, smul_smul, mul_assoc, inv_mul_cancel₀ (pow_ne_zero k ha0), mul_one]
     · rw [hhe w hw, show (((d * (a ^ k)⁻¹) • 1) * f ^ k) w
           = (d * (a ^ k)⁻¹) • ((f ^ k) w) from by
-            rw [Module.End.mul_apply, LinearMap.smul_apply, Module.End.one_apply],
+            rw [mul_apply_eq_comp, LinearMap.smul_apply, one_apply_eq_self],
         hfpowW k w hw, smul_smul, hckb]
 
 end Match
@@ -371,7 +371,7 @@ theorem exists_eq_scalar_mul_pow_of_commute {M g g' : GL (Fin 6) K} {l ζ : Kˣ}
     intro v hv
     rw [Module.End.mem_eigenspace_iff] at hv ⊢
     have h2 : (f * M') v = (M' * f) v := by rw [hMf]
-    rw [Module.End.mul_apply, Module.End.mul_apply] at h2
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at h2
     rw [h2, hv, map_smul]
   have hdiv1 : 3 ∣ finrank K (f.eigenspace 1) :=
     three_dvd_finrank_of_invariant hlK hM'3 _ (hM_inv 1)

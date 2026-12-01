@@ -145,7 +145,7 @@ theorem spNonsplitFrame_norm {G : Type} [Group G] {n f p : ℕ} (hf : 1 ≤ f) (
       exact (mul_eq_zero.mp h0).resolve_left (sub_ne_zero.mpr hμ)
   have hpowp : ∀ μ : AdjoinRoot g, μ ^ p = 1 → LinearMap.mulLeft (GaloisField 2 f) μ ^ p = 1 :=
     fun μ hμ => LinearMap.ext fun d => by
-      rw [LinearMap.pow_mulLeft, LinearMap.mulLeft_apply, hμ, one_mul, Module.End.one_apply]
+      rw [LinearMap.pow_mulLeft, LinearMap.mulLeft_apply, hμ, one_mul, one_apply_eq_self]
   have hζp' : (AdjoinRoot.root g ^ (p - 1)) ^ p = 1 := by
     rw [← pow_mul, mul_comm, pow_mul, hζ.pow_eq_one, one_pow]
   by_cases hσ : aeval (AdjoinRoot.root g ^ (p - 1)) g = 0

@@ -39,8 +39,8 @@ noncomputable def innerDataMap {H G : Type*} [Group H] [Group G] {z₀ : H} {L :
   have hC : ∀ x : H, ψ x ∈ L ⊓ centralizer ({z} : Set G) ↔
       x ∈ (⊤ : Subgroup H) ⊓ centralizer ({z₀} : Set H) := by
     intro x
-    rw [mem_inf, mem_inf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, ← hz,
-      ← map_mul, ← map_mul, hψ.eq_iff]
+    rw [mem_inf, mem_inf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
+      commute_iff_eq, commute_iff_eq, ← hz, ← map_mul, ← map_mul, hψ.eq_iff]
     exact ⟨fun h => ⟨mem_top _, h.2⟩, fun h => ⟨hmemL x, h.2⟩⟩
   have hconj : ∀ (a b : H), (∃ k ∈ (⊤ : Subgroup H), k * a * k⁻¹ = b) →
       ∃ k ∈ L, k * ψ a * k⁻¹ = ψ b := by

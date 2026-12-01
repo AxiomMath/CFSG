@@ -57,7 +57,7 @@ private theorem claim_5_Q1_eq_bot_from_star_card
         simpa [nearFieldStar] using claim_4 H D Q K V W Q0 S Q1 P t s p hch
       _ = 8 ^ p := by rw [hStarF92]
   have hQ1_dvd_Q : Nat.card Q1 ∣ Nat.card Q := by
-    simpa [Nat.card] using
+    exact
       (Subgroup.card_dvd_of_le hch.section3.section2.Q1_le_Q :
         Nat.card Q1 ∣ Nat.card Q)
   have hQ1_dvd_two_pow : Nat.card Q1 ∣ 2 ^ (3 * p) := by
@@ -68,10 +68,10 @@ private theorem claim_5_Q1_eq_bot_from_star_card
     simpa [h8pow] using hQ1_dvd_eight_pow
   have hQ1_odd : Odd (Nat.card Q1) := hch.section3.section2.Q1_odd_order
   have hcoprime : Nat.Coprime (Nat.card Q1) (2 ^ (3 * p)) := by
-    simpa [Nat.card] using (hQ1_odd.coprime_two_left.pow_left (3 * p)).symm
+    exact (hQ1_odd.coprime_two_left.pow_left (3 * p)).symm
   have hQ1_card : Nat.card Q1 = 1 :=
     Nat.eq_one_of_dvd_coprimes hcoprime dvd_rfl hQ1_dvd_two_pow
-  exact Subgroup.eq_bot_of_card_eq (H := Q1) (by simpa [Nat.card] using hQ1_card)
+  exact Subgroup.eq_bot_of_card_eq (H := Q1) hQ1_card
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem claim5_classify_dickson_of_cyclic_index_two_center_index

@@ -53,14 +53,14 @@ theorem commSpace_conj (g t : V ≃ₗ[K] V) :
   · rintro ⟨v, rfl⟩
     refine ⟨t (g⁻¹ v) - g⁻¹ v, sub_mem_commSpace t _, ?_⟩
     change g (t (g⁻¹ v) - g⁻¹ v) = (g * t * g⁻¹) v - v
-    rw [map_sub, LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← LinearEquiv.mul_apply g g⁻¹,
-      mul_inv_cancel, LinearEquiv.coe_one, id]
+    rw [map_sub, mul_apply_eq_comp, mul_apply_eq_comp, ← mul_apply_eq_comp g g⁻¹,
+      mul_inv_cancel, FunLike.coe_one_eq_id, id]
   · rintro ⟨y, hy, rfl⟩
     obtain ⟨w, rfl⟩ := mem_commSpace.mp hy
     refine ⟨g w, ?_⟩
     change (g * t * g⁻¹) (g w) - g w = g (t w - w)
-    rw [map_sub, LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← LinearEquiv.mul_apply g⁻¹ g,
-      inv_mul_cancel, LinearEquiv.coe_one, id]
+    rw [map_sub, mul_apply_eq_comp, mul_apply_eq_comp, ← mul_apply_eq_comp g⁻¹ g,
+      inv_mul_cancel, FunLike.coe_one_eq_id, id]
 
 theorem suzukiLetter_conj [FiniteDimensional K V] {Q : QuadraticForm K V} {g : V ≃ₗ[K] V}
     (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (t : V ≃ₗ[K] V) :
@@ -173,9 +173,9 @@ theorem exists_conj_of_isometryEquiv [FiniteDimensional K V] {Q : QuadraticForm 
   refine ⟨g, hgO, ?_⟩
   ext v
   have hk := key (g⁻¹ v)
-  rw [map_sub, sub_left_inj, ← LinearEquiv.mul_apply g g⁻¹, mul_inv_cancel,
-    LinearEquiv.coe_one, id] at hk
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hk]
+  rw [map_sub, sub_left_inj, ← mul_apply_eq_comp g g⁻¹, mul_inv_cancel,
+    FunLike.coe_one_eq_id, id] at hk
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hk]
 
 omit [CharP K 2] in
 theorem equivalent_of_isAlt_of_finrank_eq {X Y : Type*} [AddCommGroup X] [Module K X]

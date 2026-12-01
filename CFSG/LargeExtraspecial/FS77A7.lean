@@ -111,13 +111,13 @@ theorem tEichProd_emb6 (ω : List (Fin 3)) (v : V6) :
     tEichProd (q := q) e ω (emb6 e v) = emb6 e (tComp ω v) := by
   induction ω with
   | nil => rfl
-  | cons k ks ih => rw [tEichProd, LinearEquiv.mul_apply, ih, tEich_emb6 hq hB]; rfl
+  | cons k ks ih => rw [tEichProd, mul_apply_eq_comp, ih, tEich_emb6 hq hB]; rfl
 
 theorem tEichProd_of_perp (ω : List (Fin 3)) {x : V} (hx : ∀ i, polar q x (e i) = 0) :
     tEichProd (q := q) e ω x = x := by
   induction ω with
   | nil => rfl
-  | cons k ks ih => rw [tEichProd, LinearEquiv.mul_apply, ih, tEich_of_perp k hx]
+  | cons k ks ih => rw [tEichProd, mul_apply_eq_comp, ih, tEich_of_perp k hx]
 
 @[expose] def partner : Fin 6 → Fin 6 := ![1, 0, 3, 2, 5, 4]
 

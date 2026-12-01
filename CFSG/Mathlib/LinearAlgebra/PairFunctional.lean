@@ -28,7 +28,7 @@ theorem prod_surjective_of_linearIndependent {f g : V →ₗ[K] K}
     ext x
     have hx := hz x
     rw [hφ (f x) (g x)] at hx
-    rw [add_apply, smul_apply, smul_apply, smul_eq_mul, smul_eq_mul, zero_apply,
+    rw [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply, smul_eq_mul, smul_eq_mul, LinearMap.zero_apply,
       mul_comm (φ (1, 0)) (f x), mul_comm (φ (0, 1)) (g x)]
     exact hx
   obtain ⟨h1, h2⟩ := (LinearIndependent.pair_iff.mp h) (φ (1, 0)) (φ (0, 1)) hzero
@@ -63,7 +63,7 @@ theorem prod_surjective_of_not_proportional {f g : V →ₗ[K] K}
         calc
           f x = (-(t * g x)) * s⁻¹ := h2
           _ = (-(t * s⁻¹)) * g x := by ring
-          _ = ((-(t * s⁻¹)) • g) x := by simp [smul_apply, smul_eq_mul]
+          _ = ((-(t * s⁻¹)) • g) x := by simp [smul_eq_mul]
       exact h (-(t * s⁻¹)) hfg
   subst ht
   have hs : s = 0 := by

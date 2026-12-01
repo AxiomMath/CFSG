@@ -178,7 +178,7 @@ theorem ggActsDiag_of_compat {X : Type} [Group X] {F : Type} [Field F] [Finite F
     CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hn
   have hker_top : uc.ker = ⊤ := eq_top_iff.mpr (by
     rw [← hperf.commutator_eq_top]
-    exact Abelianization.commutator_subset_ker uc)
+    exact Group.Abelianization.commutator_le_ker uc)
   have huc1 : uc = 1 := MonoidHom.ker_eq_top_iff.mp hker_top
   have hF0_one : ∀ t, F0 t = 1 := by
     intro t

@@ -86,7 +86,7 @@ theorem eq_one_of_toSquareBlock_eq_one [NeZero p] {t : ι → K} {u : K} (hu : I
       by_cases hj : t j = α₀
       · by_cases hi : t i = α₀
         · have h3 := congrFun (congrFun hc ⟨i, hi⟩) ⟨j, hj⟩
-          simp only [toSquareBlock_def, of_apply, one_apply, Subtype.mk.injEq] at h3
+          simp only [toSquareBlock_def, of_apply, Matrix.one_apply, Subtype.mk.injEq] at h3
           rw [h3]
           by_cases hij : i = j
           · subst hij
@@ -139,7 +139,7 @@ theorem eq_one_of_toSquareBlock_eq_one [NeZero p] {t : ι → K} {u : K} (hu : I
   ext i j
   have := congrFun (hcol j) i
   rw [mulVec_single_one] at this
-  simpa [Matrix.col_apply, Pi.single_apply, one_apply, eq_comm] using this
+  simpa [Matrix.col_apply, Pi.single_apply, Matrix.one_apply, eq_comm] using this
 
 end Kernel
 

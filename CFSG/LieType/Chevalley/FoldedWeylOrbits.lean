@@ -150,7 +150,7 @@ private theorem orbitWeyl_mem_and_complement
     rw [rootReflection_inv (isRoot_of_mem_unionSimpleRoots (hO hγ))]
     exact ⟨fun α hα => rootReflection_smul_mem_orbitRoots hO hγ hα,
       fun α hα hαO => rootReflection_smul_pos_of_not_mem hO hγ hα hαO⟩
-  | one => exact ⟨fun α hα => by simpa using hα, fun α hα hαO => ⟨hα, hαO⟩⟩
+  | one => exact ⟨fun α hα => by simpa using hα, fun α hα hαO => ⟨by simpa using hα, by simpa using hαO⟩⟩
   | mul x y hxmem hymem ihx ihy =>
     refine ⟨fun α hα => ?_, fun α hα hαO => ?_⟩
     · rw [mul_smul]; exact ihx.1 _ (ihy.1 α hα)

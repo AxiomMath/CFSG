@@ -202,7 +202,7 @@ theorem caseIISplit_holds :
       obtain ⟨u, rfl⟩ := hβ x
       have e1 : ((g * h : ↥H) : GLV V) u - u =
           ((g : GLV V) ((h : GLV V) u) - (h : GLV V) u) + ((h : GLV V) u - u) := by
-        simp only [Subgroup.coe_mul, LinearEquiv.mul_apply]
+        simp only [Subgroup.coe_mul, mul_apply_eq_comp]
         abel
       have h2 : μ ((g : GLV V) ((h : GLV V) u) - (h : GLV V) u) =
           pf (β ⟨(h : GLV V) u, hinv h h.2 u u.2⟩) (y g) := hy g ⟨_, hinv h h.2 u u.2⟩
@@ -240,7 +240,7 @@ theorem caseIISplit_holds :
               hinv g g.2 _ (sub_mem_commSpace k.2 Submodule.mem_top)⟩ +
             ⟨(g : GLV V) v - v, sub_mem_commSpace g.2 Submodule.mem_top⟩ := by
         apply Subtype.ext
-        simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, Submodule.coe_add, map_sub]
+        simp only [Subgroup.coe_mul, mul_apply_eq_comp, Submodule.coe_add, map_sub]
         abel
       show M ⟨((g * k : ↥H) : GLV V) v - v, _⟩ = M ⟨(g : GLV V) v - v, _⟩ + M ⟨(k : GLV V) v - v, _⟩
       rw [e, map_add, hMinv g ⟨_, sub_mem_commSpace k.2 Submodule.mem_top⟩, add_comm]

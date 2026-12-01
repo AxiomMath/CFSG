@@ -32,7 +32,7 @@ theorem frobTensor_pow_tmul (i : ℕ) (c : F) (w : W) :
   induction i with
   | zero => simp
   | succ i ih =>
-    rw [pow_succ', Module.End.mul_apply, ih, frobTensor_tmul, ← pow_mul, ← pow_succ]
+    rw [pow_succ', mul_apply_eq_comp, ih, frobTensor_tmul, ← pow_mul, ← pow_succ]
 
 theorem sum_frobTensor_pow (y : F ⊗[ZMod p] W) :
     ∑ i ∈ Finset.range (Module.finrank (ZMod p) F), (frobTensor W ^ i) y =
@@ -86,7 +86,7 @@ theorem frobTensor_stable_eq_bot_or_top (σ : Representation (ZMod p) G W)
     | zero => intro y hy; simpa using hy
     | succ i ih =>
       intro y hy
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       exact hΦ _ (ih y hy)
   have hrat : ∀ x ∈ T, ∀ c : F, (1 : F) ⊗ₜ[ZMod p] traceTensor (c • x) ∈ T := by
     intro x hx c

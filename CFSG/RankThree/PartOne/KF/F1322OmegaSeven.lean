@@ -63,7 +63,9 @@ theorem nonempty_omegaGL_equiv_psl2 {p : ℕ} [Fact p.Prime] (hp : 5 ≤ p)
     QuotientGroup.quotientMulEquivOfEq (ker_adGL_eq_center hp2)
   exact ⟨e1.symm.trans (e2.trans (e3.symm.trans e4))⟩
 
-theorem nonempty_omegaGL_equiv_GL_three_two [Fact (Nat.Prime 7)]
+local instance : Fact (Nat.Prime 7) := ⟨by norm_num⟩
+
+theorem nonempty_omegaGL_equiv_GL_three_two
     {M : Matrix (Fin 3) (Fin 3) (ZMod 7)} (hMt : Mᵀ = M)
     (hdet : M.det ≠ 0) : Nonempty (omegaGL M ≃* GL (Fin 3) (ZMod 2)) := by
   obtain ⟨e⟩ := nonempty_omegaGL_equiv_psl2 (by norm_num : 5 ≤ 7) hMt hdet

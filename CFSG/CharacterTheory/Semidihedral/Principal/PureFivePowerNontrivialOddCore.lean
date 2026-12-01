@@ -214,7 +214,7 @@ theorem perfect_field_factor_one_pure_five_power_parameter_has_nontrivial_odd_co
       have h := (Subgroup.mem_center_iff.mp (CFSG.Semidihedral.z_mem_center n hn))
         (fS.symm ⟨x, hx⟩)
       have h' := congrArg (fun w => ((fS w : S) : G)) h
-      simpa only [map_mul, Subgroup.coe_mul, MulEquiv.apply_symm_apply] using h'
+      simpa only [map_mul, Subgroup.coe_mul, MulEquiv.apply_symm_apply, commute_iff_eq] using h'
     obtain ⟨g₀, hg₀, hGcard⟩ := PrimeTorusExclusion.card_eq_two_pow_mul_odd (by omega) S fS ⊤
       le_top
     obtain ⟨c₀, hc₀, hCcard⟩ := PrimeTorusExclusion.card_eq_two_pow_mul_odd (by omega) S fS (C t)

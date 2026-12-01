@@ -468,7 +468,7 @@ theorem maskOf_mem_US {φ : MulAut W11} (hφ : φ ∈ stabSub US) {u : ℕ} (hu 
   rw [← (Parab.maskOf_spec (φ (toW 11 u))).2] at h1
   exact (toW_mem_US_iff (Parab.maskOf_spec _).1).1 h1
 
-theorem card_centUS_mul_le [Finite (MulAut W11)] :
+theorem card_centUS_mul_le :
     360 * Nat.card ↥(imgCd sxP0 ⊓ centSub US) ≤ Nat.card ↥(imgCd sxP0) := by
   have hgen : ∀ g : ℕ, ∃ ρ ∈ imgCd sxP0, ActsBy ρ (if g = 0 then sxG1C else sxG2C) := by
     intro g
@@ -526,7 +526,7 @@ theorem isPGroup_imgCd_KS : IsPGroup 2 ↥(imgCd sxKS) := by
     isPGroup_KS.of_equiv (Subgroup.subgroupOfEquivOfLe (sxKS_le_P0.trans sxP0_le)).symm
   exact h.map _
 
-theorem le_card_imgCd_KS [Finite (MulAut W11)] : 64 ≤ Nat.card ↥(imgCd sxKS) := by
+theorem le_card_imgCd_KS : 64 ≤ Nat.card ↥(imgCd sxKS) := by
   have hgen : ∀ g : ℕ, rhoCd (ks6_autPerm (g % 6)) ∈ imgCd sxKS ∧
       ActsBy (rhoCd (ks6_autPerm (g % 6))) (ksC6 (g % 6)) := fun g =>
     ⟨rhoCd_mem_imgCd _ (ks6_mem_KS ⟨g % 6, Nat.mod_lt _ (by norm_num)⟩),
@@ -557,7 +557,7 @@ theorem orderOf_rho_sxZ : orderOf (rhoCd sxZ_autPerm) = 3 := by
     rhoC11_injective AutPerm le_rfl (h.trans (map_one _).symm)
   exact congrArg Subtype.val this
 
-theorem le_card_centUS [Finite (MulAut W11)] :
+theorem le_card_centUS :
     192 ≤ Nat.card ↥(imgCd sxP0 ⊓ centSub US) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hpos : 0 < Nat.card ↥(imgCd sxP0 ⊓ centSub US) := Nat.card_pos

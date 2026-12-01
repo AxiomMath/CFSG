@@ -44,7 +44,7 @@ theorem exists_conj_zA_eq_HSL (ω : Kˣ) (hω : (ω : K) ^ 2 + ω + 1 = 0) (hω1
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_zA, hM]
     simp only [HSL, hinv]
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two] <;>
-      (try field_simp) <;>
+      field_simp <;>
       first
         | ring1
         | linear_combination (-1 : K) * hω

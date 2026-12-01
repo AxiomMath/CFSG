@@ -38,7 +38,7 @@ theorem uc22pwex_torusCoordHom_ker_pTorsion {τ : Tag} {R : Type*} [CommRing R]
     {t : Fin τ.rank → Rˣ} (ht : ∀ i, t i ^ p = 1) (h : torusCoordHom τ R t = 1) : t = 1 := by
   refine uc22pwex_eq_one_of_prod_zpow_eq_one hB hcop ht fun j => Units.ext ?_
   have h' := torusCoordHom_apply_rootVec_single (R := R) t j
-  rw [h, OneMemClass.coe_one, Units.val_one, Module.End.one_apply,
+  rw [h, OneMemClass.coe_one, Units.val_one, one_apply_eq_self,
     rootVec_eq_single_of_isRoot (isRoot_single τ j)] at h'
   have h'' := congrArg (fun v : RootModule τ R =>
     v (Sum.inr ⟨Pi.single j 1, isRoot_single τ j⟩)) h'

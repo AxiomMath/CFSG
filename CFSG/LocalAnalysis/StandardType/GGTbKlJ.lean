@@ -76,7 +76,7 @@ private theorem tbklj_inf_centralizer {G : Type} [Group G] {L D : Subgroup G} {x
       intro a ha
       rcases ha with rfl | rfl
       · exact Subgroup.mem_centralizer_singleton_iff.mpr hxl.eq
-      · exact Subgroup.mem_centralizer_singleton_iff.mpr (by simpa using hyl.eq)
+      · exact Subgroup.mem_centralizer_singleton_iff.mpr hyl
     exact Subgroup.mem_centralizer_iff.mpr fun d hd =>
       Subgroup.mem_centralizer_singleton_iff.mp (hDle hd)
 

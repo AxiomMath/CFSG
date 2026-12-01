@@ -316,7 +316,7 @@ variable (K E) in
     simp
   map_mul' u v := by
     refine LinearEquiv.ext fun ⟨a, b⟩ => ?_
-    simp only [pairedRotation_apply, LinearEquiv.mul_apply, Units.val_mul, mul_inv_rev,
+    simp only [pairedRotation_apply, mul_apply_eq_comp, Units.val_mul, mul_inv_rev,
       Prod.mk.injEq]
     constructor <;> ring
 

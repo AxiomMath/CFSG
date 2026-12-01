@@ -67,8 +67,8 @@ theorem pointConjugation_preserves_lieSubalgebra
 @[expose] def quotientCocharacterPoints (I : HopfIdeal k H)
     (γ : (H ⧸ I.toIdeal) →ₐc[k] LaurentPolynomial k) :
     kˣ →* WithConv (H →ₐ[k] k) :=
-  (AlgHom.mapDomain (A := k) (_root_.Bialgebra.Quotient.mkBialgHom I.toIdeal)).comp
-    ((AlgHom.mapDomain (A := k) γ).comp
+  (BialgHom.mapDomain (A := k) (_root_.Bialgebra.Quotient.mkBialgHom I.toIdeal)).comp
+    ((BialgHom.mapDomain (A := k) γ).comp
       (TauCeti.MultiplicativeGroup.pointsMulEquiv (R := k) (A := k)).symm.toMonoidHom)
 
 theorem quotientCocharacterPoints_mem (I : HopfIdeal k H)
@@ -78,7 +78,7 @@ theorem quotientCocharacterPoints_mem (I : HopfIdeal k H)
   rw [CommHopfAlgCat.mem_quotientPointsSubgroup_iff]
   intro a ha
   simp only [quotientCocharacterPoints, MonoidHom.comp_apply,
-    AlgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_apply]
+    BialgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_apply]
   rw [_root_.Bialgebra.Quotient.mkBialgHom_toAlgHom]
   have hzero : (Ideal.Quotient.mkₐ k I.toIdeal) a = 0 :=
     Ideal.Quotient.eq_zero_iff_mem.mpr ha
@@ -161,12 +161,12 @@ theorem quotientCocharacterPoints_comp_coordinateEquiv (I : HopfIdeal k H)
     (s : kˣ) :
     quotientCocharacterPoints (I.conjugate g)
         (γ.comp (coordinateEquiv I g).toBialgHom) s =
-      AlgHom.mapDomain (A := k)
+      BialgHom.mapDomain (A := k)
         (TauCeti.HopfAlgebra.pointConjugationBialgEquiv g).toBialgHom
         (quotientCocharacterPoints I γ s) := by
   apply WithConv.ext
   ext a
-  simp only [quotientCocharacterPoints, MonoidHom.comp_apply, AlgHom.mapDomain_apply,
+  simp only [quotientCocharacterPoints, MonoidHom.comp_apply, BialgHom.mapDomain_apply,
     ofConv_toConv, AlgHom.comp_apply, BialgHom.coe_toAlgHom, BialgHom.comp_apply]
   congr 2
   exact DFunLike.congr_fun (coordinateEquiv_comp_mk I g) a

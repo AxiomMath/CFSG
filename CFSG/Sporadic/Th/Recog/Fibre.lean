@@ -257,7 +257,7 @@ theorem one_mk_mem_F_iff (Fd : FibreData S) (m : Max3.M) :
 end FibreData
 
 private noncomputable instance instModuleQM :
-    Module (ZMod 2) (Additive (Abelianization ↥(Max3.Q.subgroupOf Max3.M))) :=
+    Module (ZMod 2) (Additive (Group.Abelianization ↥(Max3.Q.subgroupOf Max3.M))) :=
   CFSG.GroupTheory.extraspecialQuotientModule (Q := ↥(Max3.Q.subgroupOf Max3.M)) isExtraspecial_Q_M
 
 private noncomputable def fibrePsi : ↥(Max3.Q.subgroupOf Max3.M) →* Multiplicative V8 :=
@@ -326,11 +326,11 @@ private theorem fibrePsi_ker : fibrePsi.ker = commutator ↥(Max3.Q.subgroupOf M
   exact le_antisymm hle hcomm'
 
 private noncomputable def fibreL :
-    Additive (Abelianization ↥(Max3.Q.subgroupOf Max3.M)) ≃ₗ[ZMod 2] V8 :=
+    Additive (Group.Abelianization ↥(Max3.Q.subgroupOf Max3.M)) ≃ₗ[ZMod 2] V8 :=
   CFSG.ComponentClassification.BMCase.abelianizationEquiv fibrePsi fibrePsi_surj fibrePsi_ker
 
 private theorem fibreL_apply : ∀ x : ↥(Max3.Q.subgroupOf Max3.M),
-    fibreL (Additive.ofMul (Abelianization.of x)) = Multiplicative.toAdd (fibrePsi x) :=
+    fibreL (Additive.ofMul (Group.Abelianization.of x)) = Multiplicative.toAdd (fibrePsi x) :=
   fun x => CFSG.ComponentClassification.BMCase.abelianizationEquiv_apply
     fibrePsi fibrePsi_surj fibrePsi_ker x
 
@@ -352,7 +352,7 @@ private theorem fibre_sq_same : ∀ (c w : ↥Max3.Q),
     _ = (c * k) * (c * k) := by rw [hcomm]
     _ = w ^ 2 := by rw [← hw, pow_two]
 
-private theorem fibreHqf : ∀ u : Additive (Abelianization ↥(Max3.Q.subgroupOf Max3.M)),
+private theorem fibreHqf : ∀ u : Additive (Group.Abelianization ↥(Max3.Q.subgroupOf Max3.M)),
     extraspecialQuadForm isExtraspecial_Q_M u = qf (fibreL u) := by
   intro u
   obtain ⟨x, rfl⟩ := CFSG.RankThree.Literature.FSmith.exists_ofMul_of u
@@ -399,21 +399,21 @@ private theorem fibreHqf : ∀ u : Additive (Abelianization ↥(Max3.Q.subgroupO
   · rw [ite_eq_right (fun hx => by rw [hiff.mp hx] at h1; exact absurd h1 (by decide)), h1]
 
 private theorem fibreHL_conj : ∀ (m : Max3.M) (y : ↥(Max3.Q.subgroupOf Max3.M)),
-    fibreL (Additive.ofMul (Abelianization.of (conjAut instNormalQSubgroupOfM m y))) =
-      rho8a (kap m) (fibreL (Additive.ofMul (Abelianization.of y))) := by
+    fibreL (Additive.ofMul (Group.Abelianization.of (conjAut instNormalQSubgroupOfM m y))) =
+      rho8a (kap m) (fibreL (Additive.ofMul (Group.Abelianization.of y))) := by
   intro m y
-  have htheta : theta (Multiplicative.ofAdd (fibreL (Additive.ofMul (Abelianization.of y)))) =
+  have htheta : theta (Multiplicative.ofAdd (fibreL (Additive.ofMul (Group.Abelianization.of y)))) =
       QuotientGroup.mk (eQM y) := by
     rw [fibreL_apply y]
     show theta (fibrePsi y) = (QuotientGroup.mk (eQM y) :
       ↥Max3.Q ⧸ Subgroup.center ↥Max3.Q)
     exact theta.apply_symm_apply _
   have h2 : theta (Multiplicative.ofAdd (rho8a (kap m)
-        (fibreL (Additive.ofMul (Abelianization.of y))))) =
+        (fibreL (Additive.ofMul (Group.Abelianization.of y))))) =
       QuotientGroup.mk (eQM (conjAut instNormalQSubgroupOfM m y)) := by
-    rw [theta_rho8a_kap m (eQM y) (fibreL (Additive.ofMul (Abelianization.of y))) htheta]
+    rw [theta_rho8a_kap m (eQM y) (fibreL (Additive.ofMul (Group.Abelianization.of y))) htheta]
     congr 1
-  have h1 : theta (Multiplicative.ofAdd (fibreL (Additive.ofMul (Abelianization.of
+  have h1 : theta (Multiplicative.ofAdd (fibreL (Additive.ofMul (Group.Abelianization.of
         (conjAut instNormalQSubgroupOfM m y))))) =
       QuotientGroup.mk (eQM (conjAut instNormalQSubgroupOfM m y)) := by
     rw [fibreL_apply]
@@ -460,7 +460,7 @@ theorem nonempty_fibreData_of_iso (S : ThSetting G) {σ : Equiv.Perm (Fin 9)}
       rw [h1, map_one]
   let L := fibreL
   let a : S.toSetting.Qt ≃ₗ[ZMod 2]
-      Additive (Abelianization ↥(Max3.Q.subgroupOf Max3.M)) := e.trans L.symm
+      Additive (Group.Abelianization ↥(Max3.Q.subgroupOf Max3.M)) := e.trans L.symm
   have ha : ∀ v, extraspecialQuadForm isExtraspecial_Q_M (a v) =
       extraspecialQuadForm S.toSetting.extraspecial v := by
     intro v
@@ -470,8 +470,8 @@ theorem nonempty_fibreData_of_iso (S : ThSetting G) {σ : Equiv.Perm (Fin 9)}
   obtain ⟨φQ, hφQ⟩ := CFSG.EvenSporadicStandard.HNRecog.ML1.exists_mulEquiv_of_isometry
     S.toSetting.extraspecial isExtraspecial_Q_M a ha
   have hclass : ∀ (h : S.toSetting.M) (m : Max3.M), kap m = θ h → ∀ x : S.toSetting.Q,
-      Additive.ofMul (Abelianization.of (φQ (conjAut S.toSetting.normal h x))) =
-        Additive.ofMul (Abelianization.of (conjAut instNormalQSubgroupOfM m (φQ x))) := by
+      Additive.ofMul (Group.Abelianization.of (φQ (conjAut S.toSetting.normal h x))) =
+        Additive.ofMul (Group.Abelianization.of (conjAut instNormalQSubgroupOfM m (φQ x))) := by
     intro h m hm x
     have hρθ : S.rho (S.θ (toH h)) = (↑(S.toSetting.ρ h) :
         S.toSetting.Qt ≃ₗ[ZMod 2] S.toSetting.Qt) := by
@@ -482,18 +482,18 @@ theorem nonempty_fibreData_of_iso (S : ThSetting G) {σ : Equiv.Perm (Fin 9)}
       rw [← S.toSetting.ρ_toQt h x, ← hρθ, he]
       rw [show conjA σ (S.θ (toH h)) = θ h from rfl, ← hm]
     have hRHS : e (S.toSetting.toQt (conjAut S.toSetting.normal h x)) =
-        L (Additive.ofMul (Abelianization.of (conjAut instNormalQSubgroupOfM m (φQ x)))) := by
+        L (Additive.ofMul (Group.Abelianization.of (conjAut instNormalQSubgroupOfM m (φQ x)))) := by
       rw [hLHS, fibreHL_conj m (φQ x), ← hφQ x]
       show rho8a (kap m) (e (S.toSetting.toQt x)) =
         rho8a (kap m) (L (a (S.toSetting.toQt x)))
       rw [show a (S.toSetting.toQt x) = L.symm (e (S.toSetting.toQt x)) from rfl,
         L.apply_symm_apply]
-    calc Additive.ofMul (Abelianization.of (φQ (conjAut S.toSetting.normal h x)))
+    calc Additive.ofMul (Group.Abelianization.of (φQ (conjAut S.toSetting.normal h x)))
         = a (S.toSetting.toQt (conjAut S.toSetting.normal h x)) := (hφQ _).symm
       _ = L.symm (e (S.toSetting.toQt (conjAut S.toSetting.normal h x))) := rfl
-      _ = L.symm (L (Additive.ofMul (Abelianization.of
+      _ = L.symm (L (Additive.ofMul (Group.Abelianization.of
             (conjAut instNormalQSubgroupOfM m (φQ x))))) := by rw [hRHS]
-      _ = Additive.ofMul (Abelianization.of (conjAut instNormalQSubgroupOfM m (φQ x))) :=
+      _ = Additive.ofMul (Group.Abelianization.of (conjAut instNormalQSubgroupOfM m (φQ x))) :=
         L.symm_apply_apply _
   have fwd : ∀ h : S.toSetting.M, ∃ m : Max3.M, kap m = θ h ∧ ∀ x : S.toSetting.Q,
       φQ (conjAut S.toSetting.normal h x) = conjAut instNormalQSubgroupOfM m (φQ x) := by

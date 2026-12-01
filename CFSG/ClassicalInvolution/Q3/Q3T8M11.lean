@@ -20,10 +20,10 @@ private theorem sd_check : ∀ p q : Fin 8 × Fin 2,
 private theorem card_m11SdS_eq_sylow :
     Nat.card m11SdS = 2 ^ (Nat.card ↥NativeSporadic.M11).factorization 2 := by
   rw [card_m11SdS, card_m11_kernel]
-  have hv : padicValNat 2 7920 = 4 := by
+  have hv : multiplicity 2 7920 = 4 := by
     have h : (7920 : ℕ) = 2 ^ 4 * 495 := by norm_num
-    rw [h, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow]
-    have : padicValNat 2 495 = 0 := padicValNat.eq_zero_of_not_dvd (by norm_num)
+    rw [h, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow]
+    have : multiplicity 2 495 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
     omega
   have h2 : (7920 : ℕ).factorization 2 = 4 := by
     rw [Nat.factorization_def _ Nat.prime_two]

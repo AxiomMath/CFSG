@@ -732,7 +732,7 @@ theorem commute_of_commute_of_pow_eq_scalar {L : Type} [Field L] {A B C : Matrix
     (hB : Commute A B) (hC : Commute A C) : Commute B C := by
   classical
   set P : L[X] := X ^ 5 - Polynomial.C c with hPdef
-  have hP : Irreducible P := X_pow_sub_C_irreducible_of_prime (by norm_num) hc
+  have hP : Irreducible P := irreducible_X_pow_sub_C_of_prime (by norm_num) hc
   have hPA : aeval A P = 0 := by
     rw [hPdef, map_sub, map_pow, aeval_X, aeval_C, hA, Matrix.algebraMap_eq_diagonal, Matrix.scalar_apply]
     exact sub_self _
@@ -1273,18 +1273,18 @@ section HighTools
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 
 theorem exists_derivedSeries_succ_eq (G : Type*) [Group G] [Finite G] :
-    ∃ i, derivedSeries G (i + 1) = derivedSeries G i := by
+    ∃ i, Subgroup.derivedSeries G (i + 1) = Subgroup.derivedSeries G i := by
   by_contra hne
   push Not at hne
-  have hlt : ∀ i, Nat.card (derivedSeries G (i + 1)) < Nat.card (derivedSeries G i) := fun i =>
-    Subgroup.card_lt_of_lt (lt_of_le_of_ne (derivedSeries_antitone G (Nat.le_succ i)) (hne i))
-  have hle : ∀ i, Nat.card (derivedSeries G i) + i ≤ Nat.card G := by
+  have hlt : ∀ i, Nat.card (Subgroup.derivedSeries G (i + 1)) < Nat.card (Subgroup.derivedSeries G i) := fun i =>
+    Subgroup.card_lt_of_lt (lt_of_le_of_ne (Subgroup.derivedSeries_antitone G (Nat.le_succ i)) (hne i))
+  have hle : ∀ i, Nat.card (Subgroup.derivedSeries G i) + i ≤ Nat.card G := by
     intro i
     induction i with
-    | zero => rw [derivedSeries_zero, Subgroup.card_top, add_zero]
+    | zero => rw [Subgroup.derivedSeries_zero, Subgroup.card_top, add_zero]
     | succ i ih => have := hlt i; omega
   have h1 := hle (Nat.card G + 1)
-  have h2 : 0 < Nat.card (derivedSeries G (Nat.card G + 1)) := Nat.card_pos
+  have h2 : 0 < Nat.card (Subgroup.derivedSeries G (Nat.card G + 1)) := Nat.card_pos
   omega
 
 theorem eq_of_perfect_subnormal {F : Type*} [Group F] {S P : Subgroup F}
@@ -1341,15 +1341,15 @@ theorem isQuasisimple_unitarySpecial_two {f : ℕ} {E : Type} [Field E] (hE : Un
     e.injective).trans (MulEquiv.subgroupCongr hmap))).2 hq
 
 theorem derivedSeries_alternatingGroup_five (i : ℕ) :
-    derivedSeries ↥(alternatingGroup (Fin 5)) i = ⊤ := by
+    Subgroup.derivedSeries ↥(alternatingGroup (Fin 5)) i = ⊤ := by
   induction i with
-  | zero => exact derivedSeries_zero _
+  | zero => exact Subgroup.derivedSeries_zero _
   | succ i ih =>
-    rw [derivedSeries_succ, ih, ← commutator_def]
-    have := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+    rw [Subgroup.derivedSeries_succ, ih, ← commutator_def]
+    have := alternatingGroup.isSimpleGroup (by simp : 5 ≤ Nat.card (Fin 5))
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator ↥(alternatingGroup (Fin 5))) with h | h
     · exfalso
-      exact not_isSolvable_alternatingGroup_five ⟨⟨1, by rw [derivedSeries_one, h]⟩⟩
+      exact not_isSolvable_alternatingGroup_five ⟨⟨1, by rw [Subgroup.derivedSeries_one, h]⟩⟩
     · exact h
 
 end HighTools
@@ -1470,7 +1470,7 @@ theorem pow_five_eq_one_of_pumpup_high (hGA : CFSG.Open.GriessAllModelsStatement
   set J₀ : Subgroup ↥(StatedSU n (2 ^ 2) L) := J₁.comap φ with hJ₀
   have hJ₀N : CFSG.Open.IsSubnormal J₀ N₀ := CFSG.Open.IsSubnormal.comap φ hJ₁.2.1
   obtain ⟨i₀, hi₀⟩ := exists_derivedSeries_succ_eq ↥J₀
-  set D₀ : Subgroup ↥J₀ := derivedSeries ↥J₀ i₀ with hD₀
+  set D₀ : Subgroup ↥J₀ := Subgroup.derivedSeries ↥J₀ i₀ with hD₀
   set D : Subgroup ↥(StatedSU n (2 ^ 2) L) := D₀.map J₀.subtype with hD
   have hDJ : D ≤ J₀ := by
     rintro _ ⟨u, -, rfl⟩
@@ -1480,9 +1480,9 @@ theorem pow_five_eq_one_of_pumpup_high (hGA : CFSG.Open.GriessAllModelsStatement
     have h1 : D.subgroupOf J₀ = D₀ :=
       Subgroup.comap_map_eq_self_of_injective J₀.subtype_injective _
     rw [h1, hD₀]
-    exact derivedSeries_normal _ _
+    exact Subgroup.derivedSeries_normal _ _
   have hDperf : ⁅D, D⁆ = D := by
-    rw [hD, ← Subgroup.map_commutator, hD₀, ← derivedSeries_succ, hi₀]
+    rw [hD, ← Subgroup.map_commutator, hD₀, ← Subgroup.derivedSeries_succ, hi₀]
   set Dg : Subgroup (GL (Fin n) L) := D.map (StatedSU n (2 ^ 2) L).subtype with hDg
   have hDgsub : CFSG.Open.IsSubnormal Dg N := hDsub.map _
   have hDgperf : ⁅Dg, Dg⁆ = Dg := by rw [hDg, ← Subgroup.map_commutator, hDperf]
@@ -1493,7 +1493,7 @@ theorem pow_five_eq_one_of_pumpup_high (hGA : CFSG.Open.GriessAllModelsStatement
     exact (Subgroup.mem_centralizer_singleton_iff.1
       (hNA (Subgroup.commutator_mono hDgN hDgN hd))).symm
   set P : L[X] := X ^ 5 - Polynomial.C (c : L) with hP
-  have hPirr : Irreducible P := X_pow_sub_C_irreducible_of_prime (by norm_num) hcp
+  have hPirr : Irreducible P := irreducible_X_pow_sub_C_of_prime (by norm_num) hcp
   have : Fact (Irreducible P) := ⟨hPirr⟩
   have hP0 : P ≠ 0 := hPirr.ne_zero
   set xA : Module.End L (Fin n → L) :=
@@ -1681,7 +1681,7 @@ theorem pow_five_eq_one_of_pumpup_high (hGA : CFSG.Open.GriessAllModelsStatement
       Algebra.commute_of_mem_adjoin_singleton_of_commute (R := L)
         (by rw [Algebra.adjoin_singleton_eq_range_aeval]; exact ⟨p, rfl⟩) hc1
     have h3 := LinearMap.congr_fun hc2.eq v
-    rw [Module.End.mul_apply, Module.End.mul_apply, Matrix.toLinAlgEquiv'_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, Matrix.toLinAlgEquiv'_apply,
       Matrix.toLinAlgEquiv'_apply] at h3
     exact h3
   have hlift : ∀ s : GL (Fin n) L, s ∈ primeFormUnitary h (idGram L n) →
@@ -1786,7 +1786,7 @@ theorem pow_five_eq_one_of_pumpup_high (hGA : CFSG.Open.GriessAllModelsStatement
   have hψ₀ : Function.Surjective ψ₀ :=
     eJ.surjective.comp ((QuotientGroup.mk'_surjective _).comp hψJ)
   have hD₀map : D₀.map ψ₀ = ⊤ := by
-    rw [hD₀, map_derivedSeries_eq hψ₀, derivedSeries_alternatingGroup_five]
+    rw [hD₀, Subgroup.map_derivedSeries_eq hψ₀, derivedSeries_alternatingGroup_five]
   have h60 : Nat.card (D₀.map ψ₀) = 60 := by
     rw [hD₀map, Subgroup.card_top, nat_card_alternatingGroup]
     simp [Nat.factorial]
@@ -1827,7 +1827,7 @@ theorem pow_five_eq_one_of_pumpup_high (hGA : CFSG.Open.GriessAllModelsStatement
       have hgζ : ((g : LinearMap.GeneralLinearGroup (AdjoinRoot P) (Fin n → L)) :
           Module.End (AdjoinRoot P) (Fin n → L)) = algebraMap L (AdjoinRoot P) (ζ : L) • 1 := by
         refine LinearMap.ext fun v => ?_
-        rw [← hτv, hgu, hζ, LinearMap.smul_apply, Module.End.one_apply, algebraMap_smul,
+        rw [← hτv, hgu, hζ, LinearMap.smul_apply, one_apply_eq_self, algebraMap_smul,
           Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply]
         funext i
         rw [Matrix.mulVec_diagonal, Pi.smul_apply, smul_eq_mul]

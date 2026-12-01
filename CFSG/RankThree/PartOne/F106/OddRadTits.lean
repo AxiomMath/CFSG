@@ -245,8 +245,8 @@ theorem solvable_centralizer_of_frame {n g₀ : ModGL ReeTag.F4.tag L}
     Subtype.ext (hψC (congrArg Subtype.val h))
   have hcs : Group.IsSolvable ↥(commutator ↥C) := Group.isSolvable_of_isSolvable_injective hφ
   refine Group.isSolvable_of_ker_le_range (commutator ↥C).subtype
-    (Abelianization.of : ↥C →* Abelianization ↥C) ?_
-  rw [Abelianization.ker_of, Subgroup.range_subtype]
+    (Group.Abelianization.of : ↥C →* Group.Abelianization ↥C) ?_
+  rw [Group.Abelianization.ker_of, Subgroup.range_subtype]
 
 end Main
 

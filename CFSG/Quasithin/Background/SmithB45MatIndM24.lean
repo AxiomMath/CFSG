@@ -80,8 +80,8 @@ theorem m24_exists_std
     rw [m24K_eq]
     refine indMap_lin ρ m24t ψ (fun k hk => m24pi_lt z hk) (fun k _ => m24Xcol_lt i z k)
       (fun k hk w => ?_) v
-    rw [hψ z k hk w, ← Module.End.mul_apply, ← map_mul, m24_coset_rel, map_mul,
-      Module.End.mul_apply]
+    rw [hψ z k hk w, ← mul_apply_eq_comp, ← map_mul, m24_coset_rel, map_mul,
+      mul_apply_eq_comp]
   have hsurj := indMap_surjective ρ closure_m24g hirr m24t ψ hK hψ0 (by norm_num)
   have hflag : m24FlagOK i = true := by
     obtain ⟨-, h0, h1, h2⟩ := m24_ind_checks
@@ -108,9 +108,9 @@ theorem forall_of_gens24 {X : Type*} [AddCommGroup X]
   have : Finite ↥AutPerm := Subgroup.instFiniteSubtypeMem AutPerm
   refine forall_of_closure closure_m24g (fun g => ∀ s, Ψ (Matrix.toLin' (mulAutMat n (R g)) s) =
     ρ g (Ψ s)) (fun s => ?_) (fun s ⟨z, hz⟩ => hz ▸ h z) (fun g g' hg hg' s => ?_)
-  · rw [map_one, map_one, Matrix.toLin'_one, map_one, LinearMap.id_apply, Module.End.one_apply]
+  · rw [map_one, map_one, Matrix.toLin'_one, map_one, LinearMap.id_apply, one_apply_eq_self]
   · rw [map_mul, map_mul, Matrix.toLin'_mul, LinearMap.comp_apply, hg, hg', map_mul,
-      Module.End.mul_apply]
+      mul_apply_eq_comp]
 
 theorem m24_conclude {X : Type} [AddCommGroup X]
     [Module (ZMod 2) X] [FiniteDimensional (ZMod 2) X] (ρ : Representation (ZMod 2) ↥AutPerm X)
@@ -133,8 +133,8 @@ theorem m24_conclude {X : Type} [AddCommGroup X]
       obtain ⟨s, rfl⟩ := Ψ.surjective v
       rw [← hΨ, lin_m24Std_one, LinearMap.id_apply]
     exact forall_of_closure closure_m24g (fun g => ∀ v, ρ g v = v)
-      (fun v => by rw [map_one, Module.End.one_apply]) (fun s ⟨z, hz⟩ => hz ▸ hgen z)
-      (fun g g' hg hg' v => by rw [map_mul, Module.End.mul_apply, hg', hg])
+      (fun v => by rw [map_one, one_apply_eq_self]) (fun s ⟨z, hz⟩ => hz ▸ hgen z)
+      (fun g g' hg hg' v => by rw [map_mul, mul_apply_eq_comp, hg', hg])
   · have hd' : d = 11 := hd
     subst hd'
     right

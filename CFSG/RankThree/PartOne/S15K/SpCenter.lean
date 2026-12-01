@@ -49,7 +49,7 @@ theorem sp_specialBlock_center_pow {p : ℕ} {x : StatedSp r K} (hp : p.Prime)
     | zero => intro w; simp
     | succ n ih =>
       intro w
-      rw [pow_succ, Module.End.mul_apply, LinearMap.smul_apply, LinearMap.id_apply, map_smul, ih,
+      rw [pow_succ, mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.id_apply, map_smul, ih,
         pow_succ, mul_smul]
       exact smul_comm c (c ^ n) w
   have hcp : c ^ p = 1 := by

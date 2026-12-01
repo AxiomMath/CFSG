@@ -40,7 +40,7 @@ theorem blockAct_mul (m ε : ℕ) (x y : Fin m → F4ˣ) :
     blockAct m ε (x * y) = blockAct m ε x * blockAct m ε y := by
   apply LinearEquiv.ext
   rintro ⟨v, c⟩
-  simp only [blockAct, LinearEquiv.mul_apply, LinearEquiv.prodCongr_apply, LinearEquiv.refl_apply,
+  simp only [blockAct, mul_apply_eq_comp, LinearEquiv.prodCongr_apply, LinearEquiv.refl_apply,
     Pi.mul_apply]
   refine Prod.ext (funext fun j => ?_) rfl
   simp [LinearEquiv.piCongrRight_apply, mulUnitEquiv_apply, mul_assoc]
@@ -95,7 +95,7 @@ theorem isElemAbelian_map' {G H : Type*} [Group G] [Group H] (f : G →* H) {K :
   MonoidHom.mk' (fun g => e.trans (g.trans e.symm)) (fun g h => by
     apply LinearEquiv.ext
     intro x
-    simp only [LinearEquiv.trans_apply, LinearEquiv.mul_apply, LinearEquiv.apply_symm_apply])
+    simp only [LinearEquiv.trans_apply, mul_apply_eq_comp, LinearEquiv.apply_symm_apply])
 
 theorem conjHom_injective {V W : Type} [AddCommGroup V] [Module (ZMod 2) V]
     [AddCommGroup W] [Module (ZMod 2) W] (e : V ≃ₗ[ZMod 2] W) : Function.Injective (conjHom e) := by

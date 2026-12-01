@@ -337,7 +337,7 @@ theorem eq_urad {E : Subgroup SL5} (h1 : ∀ u ∈ E, S125.IsUpperTri u) (h2 : �
     obtain ⟨b, rfl⟩ := hub u hu
     have hb : b = 0 := ub_faithful b fun k => by
       have := h4 ⊥ bot_le hrel (Pi.single k 1) (fun u hu => by
-        rw [Subgroup.mem_bot.1 hu, map_one, Module.End.one_apply]) (Ub b) hu
+        rw [Subgroup.mem_bot.1 hu, map_one, one_apply_eq_self]) (Ub b) hu
       rwa [hfix] at this
     rw [Subgroup.mem_bot, hb]
     exact Subtype.ext ub_zero

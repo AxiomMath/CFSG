@@ -61,13 +61,13 @@ theorem exists_linearEquiv_of_hasType {V W : Type*} [AddCommGroup V] [Module (ZM
   obtain ⟨f', hfA', hfB'⟩ := h'
   refine ⟨f.trans f'.symm, ?_⟩
   have hρ1 : ∀ (g : NativeSporadic.Carrier .M23) (x : V), ρ g (ρ g⁻¹ x) = x := fun g x => by
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]; rfl
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]; rfl
   have hρ2 : ∀ (g : NativeSporadic.Carrier .M23) (x : W), ρ' g⁻¹ (ρ' g x) = x := fun g x => by
-    rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl
   let S : Subgroup (NativeSporadic.Carrier .M23) :=
     { carrier := {g | ∀ v, (f.trans f'.symm) (ρ g v) = ρ' g ((f.trans f'.symm) v)}
       mul_mem' := fun {g h} hg hh v => by
-        simp only [map_mul, LinearEquiv.mul_apply]
+        simp only [map_mul, mul_apply_eq_comp]
         rw [hg (ρ h v), hh v]
       one_mem' := fun v => by simp
       inv_mem' := fun {g} hg v => by

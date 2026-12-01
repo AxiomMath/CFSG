@@ -34,7 +34,7 @@ theorem eq_one_of_fix_of_sub_mem (σ : Representation (ZMod 2) G W) {g : G}
     have h' : σ g (σ g w) = w + ((σ g w - w) + (σ g w - w)) := by
       rw [sub_eq_iff_eq_add.mp hu]
       abel
-    rw [pow_two, Module.End.mul_apply, Module.End.one_apply, h', ZModModule.add_self, add_zero]
+    rw [pow_two, mul_apply_eq_comp, one_apply_eq_self, h', ZModModule.add_self, add_zero]
   obtain ⟨t, ht⟩ := hg
   have hpow : σ g ^ (2 * t + 1) = 1 := by
     rw [← map_pow, ← ht, pow_orderOf_eq_one, map_one]
@@ -90,7 +90,7 @@ private theorem sub_mem_of_quotient {U : Submodule (ZMod 2) W} (hU : ∀ x, ∀ 
   have hmk : (subrep σ hU).quotient x (Submodule.Quotient.mk (p := U) w) =
       (Submodule.Quotient.mk (p := U) (σ x w) : W ⧸ U) :=
     Subrepresentation.quotient_apply_mk (subrep σ hU) x w
-  rw [hmk, Module.End.one_apply] at hx
+  rw [hmk, one_apply_eq_self] at hx
   exact (Submodule.Quotient.eq U).mp hx
 
 include hG hr hk hg hgZ in
@@ -115,7 +115,7 @@ omit [Finite W] hr hk hg in
 theorem apply_ne_one_of_ppd (hσ : ∃ x w, σ x w ≠ w) : σ g ≠ 1 := by
   intro h1
   obtain ⟨x, w, hw⟩ := hσ
-  exact hw (by rw [eq_one_of_apply_eq_one hG hgZ σ h1 x, Module.End.one_apply])
+  exact hw (by rw [eq_one_of_apply_eq_one hG hgZ σ h1 x, one_apply_eq_self])
 
 include hG hr hk hg hgZ in
 theorem eq_bot_or_eq_top_of_ppd (hσ : ∃ x w, σ x w ≠ w) (hW : Nat.card W ≤ 2 ^ k)

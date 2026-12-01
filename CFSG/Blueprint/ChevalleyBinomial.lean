@@ -72,7 +72,7 @@ private theorem end_ext {f g : Module.End R (Fin (m + 1) →₀ R)}
 private theorem mul_single_apply (f g : Module.End R (Fin (m + 1) →₀ R)) (i j : Fin (m + 1)) :
     (f * g) (Finsupp.single j 1) i =
       ∑ l, f (Finsupp.single l 1) i * g (Finsupp.single j 1) l := by
-  conv_lhs => rw [Module.End.mul_apply, ← Finsupp.univ_sum_single (g (Finsupp.single j 1))]
+  conv_lhs => rw [mul_apply_eq_comp, ← Finsupp.univ_sum_single (g (Finsupp.single j 1))]
   simp only [map_sum, Finsupp.finsetSum_apply]
   refine Finset.sum_congr rfl fun l _ => ?_
   rw [← Finsupp.smul_single_one, map_smul, Finsupp.smul_apply, smul_eq_mul, mul_comm]
@@ -88,7 +88,7 @@ private theorem sum_fin_eq_sum_range_add {M : Type*} [AddCommMonoid M] (g : ℕ 
 
 theorem binomX_zero : binomX m (0 : R) = 1 := by
   refine end_ext fun i j => ?_
-  rw [binomX_single_apply, Module.End.one_apply, Finsupp.single_apply]
+  rw [binomX_single_apply, one_apply_eq_self, Finsupp.single_apply]
   rcases lt_trichotomy (i : ℕ) j with h | h | h
   · rw [Nat.choose_eq_zero_of_lt h, Nat.cast_zero, zero_mul, ite_eq_right (by omega)]
   · rw [ite_eq_left (Fin.ext h.symm), h, Nat.choose_self, Nat.sub_self, pow_zero, Nat.cast_one,
@@ -140,11 +140,11 @@ private theorem revOp_apply (v : Fin (m + 1) →₀ R) (i : Fin (m + 1)) :
 
 private theorem revOp_mul_revOp : revOp m * revOp m = (1 : Module.End R (Fin (m + 1) →₀ R)) := by
   refine end_ext fun i j => ?_
-  rw [Module.End.mul_apply, revOp_single, revOp_single, Fin.rev_rev, Module.End.one_apply]
+  rw [mul_apply_eq_comp, revOp_single, revOp_single, Fin.rev_rev, one_apply_eq_self]
 
 private theorem binomY_eq (c : R) : binomY m c = revOp m * binomX m c * revOp m := by
   refine end_ext fun i j => ?_
-  rw [Module.End.mul_apply, Module.End.mul_apply, revOp_single, revOp_apply, binomX_single_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, revOp_single, revOp_apply, binomX_single_apply,
     binomY_single_apply, Fin.val_rev, Fin.val_rev, show m + 1 - ((i : ℕ) + 1) = m - i by omega,
     show m + 1 - ((j : ℕ) + 1) = m - j by omega, show m - (i : ℕ) - (m - j) = j - i by omega]
 
@@ -246,8 +246,8 @@ private theorem torusOp_apply (a : Rˣ) (v : Fin (m + 1) →₀ R) (i : Fin (m +
 private theorem torusOp_mul_torusOp_inv (a : Rˣ) :
     torusOp m a * torusOp m a⁻¹ = (1 : Module.End R (Fin (m + 1) →₀ R)) := by
   refine end_ext fun i j => ?_
-  rw [Module.End.mul_apply, torusOp_apply, torusOp_single, Finsupp.smul_apply, smul_eq_mul,
-    Module.End.one_apply, Finsupp.single_apply]
+  rw [mul_apply_eq_comp, torusOp_apply, torusOp_single, Finsupp.smul_apply, smul_eq_mul,
+    one_apply_eq_self, Finsupp.single_apply]
   split_ifs with h
   · subst h
     rw [mul_one, ← mul_pow, Units.mul_inv, one_pow]
@@ -256,7 +256,7 @@ private theorem torusOp_mul_torusOp_inv (a : Rˣ) :
 private theorem torusOp_mul_binomX (a : Rˣ) (c : R) :
     torusOp m a * binomX m c = binomX m (a * c) * torusOp m a := by
   refine end_ext fun i j => ?_
-  rw [Module.End.mul_apply, Module.End.mul_apply, torusOp_apply, torusOp_single, map_smul,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, torusOp_apply, torusOp_single, map_smul,
     Finsupp.smul_apply, smul_eq_mul, binomX_single_apply, binomX_single_apply]
   rcases le_or_gt (j : ℕ) i with h | h
   · rw [mul_pow, ← Nat.add_sub_cancel' h, pow_add, Nat.add_sub_cancel_left]
@@ -266,7 +266,7 @@ private theorem torusOp_mul_binomX (a : Rˣ) (c : R) :
 private theorem torusOp_mul_binomY (a : Rˣ) (c : R) :
     torusOp m a * binomY m c = binomY m (((a⁻¹ : Rˣ) : R) * c) * torusOp m a := by
   refine end_ext fun i j => ?_
-  rw [Module.End.mul_apply, Module.End.mul_apply, torusOp_apply, torusOp_single, map_smul,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, torusOp_apply, torusOp_single, map_smul,
     Finsupp.smul_apply, smul_eq_mul, binomY_single_apply, binomY_single_apply]
   rcases le_or_gt (i : ℕ) j with h | h
   · have ha : (a : R) ^ (j : ℕ) * ((a⁻¹ : Rˣ) : R) ^ ((j : ℕ) - i) = (a : R) ^ (i : ℕ) := by
@@ -279,7 +279,7 @@ private theorem torusOp_mul_binomY (a : Rˣ) (c : R) :
 private theorem binomY_neg_one_mul_binomX_one :
     binomY m (-1 : R) * binomX m 1 = binomX m (-1) * (revOp m * torusOp m (-1)) := by
   refine end_ext fun i j => ?_
-  rw [mul_single_apply, Module.End.mul_apply, Module.End.mul_apply, torusOp_single, map_smul,
+  rw [mul_single_apply, mul_apply_eq_comp, mul_apply_eq_comp, torusOp_single, map_smul,
     map_smul, revOp_single, Finsupp.smul_apply, smul_eq_mul, binomX_single_apply, Fin.val_rev,
     show m + 1 - ((j : ℕ) + 1) = m - j by omega, Units.val_neg, Units.val_one]
   simp only [binomY_single_apply, binomX_single_apply, one_pow, mul_one]
@@ -311,7 +311,7 @@ theorem binomN_single (t : Rˣ) (j : Fin (m + 1)) :
     congr 1
     push_cast [Nat.cast_sub (Nat.le_of_lt_succ j.2)]
     ring
-  simp only [binomN_eq, Module.End.mul_apply, torusOp_single, map_smul, revOp_single, smul_smul]
+  simp only [binomN_eq, mul_apply_eq_comp, torusOp_single, map_smul, revOp_single, smul_smul]
   congr 1
   rw [hz, Fin.val_rev, show m + 1 - ((j : ℕ) + 1) = m - j by omega, Units.val_mul,
     Units.val_pow_eq_pow_val, Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one]

@@ -134,13 +134,13 @@ theorem kd264X1SpPart_holds : KD264X1SpPart := by
   have hpA : CFSG.Open.pRank 3 A = kA := pRank_eq_of_card Nat.prime_three hA hkA
   obtain ⟨ιs⟩ := exists_stdIso n
   let ι := ψ.trans ιs
-  let E' : Subgroup ↥(TauCeti.BilinForm.isometryGroup (stdForm n)) := E.map ι.toMonoidHom
+  let E' : Subgroup ↥(LinearMap.BilinForm.isometryGroup (stdForm n)) := E.map ι.toMonoidHom
   have hE'el : IsElemAbelian 3 E' := isElemAbelian_map_hom 3 _ hEel
   have : Fintype E' := Fintype.ofFinite _
   have hE'card : Nat.card E' = 3 ^ kA := by
     rw [Subgroup.card_map_of_injective (f := ι.toMonoidHom) ι.injective, hEcard, hkA]
   let EΓ : Subgroup ((Fin n ⊕ Fin n → ZMod 2) ≃ₗ[ZMod 2] (Fin n ⊕ Fin n → ZMod 2)) :=
-    E'.map (TauCeti.BilinForm.isometryGroup (stdForm n)).subtype
+    E'.map (LinearMap.BilinForm.isometryGroup (stdForm n)).subtype
   have : Fintype EΓ := Fintype.ofFinite _
   have hEΓel : IsElemAbelian 3 EΓ := isElemAbelian_map_hom 3 _ hE'el
   have hEΓcard : Fintype.card EΓ = 3 ^ kA := by

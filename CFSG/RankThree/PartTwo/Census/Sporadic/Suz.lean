@@ -47,8 +47,7 @@ theorem card_centralizer_Suz_of_seven_dvd
   · rw [hcard, hcM 1 (by norm_num)] at h7
     exact absurd h7 (by decide)
 
-theorem not_isCharTwoType_Suz
-    [Finite NativeSporadic.Suz] :
+theorem not_isCharTwoType_Suz :
     ¬ CFSG.Assembly.IsCharTwoType NativeSporadic.Suz :=
   not_isCharTwoType_of_nc2Facts' suzNC2_check fun u hu hq => by
     rw [card_centralizer_Suz_of_seven_dvd hu hq,

@@ -115,6 +115,7 @@ theorem PspSetting.t_mem_centralizer (hset : PspSetting Ω K J S R T W z t K') :
 theorem PspSetting.mul_mem_centralizer (hset : PspSetting Ω K J S R T W z t K') :
     z * t ∈ Subgroup.centralizer ({z} : Set G) := by
   refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
+  show z * t * z = z * (z * t)
   rw [mul_assoc, ← hset.mul_comm_zt]
 
 theorem PspSetting.nbr_involution_mem_coset (hset : PspSetting Ω K J S R T W z t K')
@@ -265,8 +266,10 @@ theorem PspSetting.exists_normalized_partner (hset : PspSetting Ω K J S R T W z
       rwa [conjSub_inv_conjSub] at this
     · intro w hw
       rw [mem_conjSub_iff, inv_inv] at hw
-      have h1 := Subgroup.mem_centralizer_singleton_iff.mp (hPC hw)
+      have h1 : (y * w * y⁻¹) * z = z * (y * w * y⁻¹) :=
+        (Subgroup.mem_centralizer_singleton_iff.mp (hPC hw)).eq
       rw [Subgroup.mem_centralizer_singleton_iff]
+      show w * z = z * w
       have e1 : w * z = y⁻¹ * ((y * w * y⁻¹) * z) * y := by
         calc w * z = y⁻¹ * ((y * w * y⁻¹) * (y * z * y⁻¹)) * y := by group
           _ = y⁻¹ * ((y * w * y⁻¹) * z) * y := by rw [hyzc]

@@ -114,7 +114,7 @@ theorem of_mem_autL {c : List ℕ} (hc : c ∈ A6Facts.Core.autL) :
     A6Facts.code_mul Y R⟩
 
 theorem gc_eq {gc : List ℕ} (hg : A6Facts.Core.pslGenC.map S.codeL = gc) :
-    gc = A6Facts.pslGens.map code := by
+    gc = A6Facts.pslGens.map (code : P10 → ℕ) := by
   subst hg
   rw [← A6Facts.pslGens_code, List.map_map, codeL_comp]
 
@@ -221,7 +221,7 @@ theorem mul_pow_code (b : P10) (m n : ℕ) :
   rw [code_mul h10, pow_add]
 
 theorem expB_iff (b : P10) : expB (code b) = true ↔ b ^ 120 = 1 := by
-  have e : code b = code (b ^ 1) := by rw [pow_one]
+  have e : code b = P.code (b ^ 1) := by rw [pow_one]
   rw [e]
   simp only [expB, letB_eq, mul_pow_code, Nat.reduceAdd, I10_eq, beq_iff, code_eq_iff h10]
 
@@ -236,7 +236,7 @@ theorem ord_of {lc gx : List ℕ} (hl : A6Facts.Core.pslLit.map S.codeL = lc) {U
         (Ord4 x → ∃ g ∈ A6Models.psl29, g * U = x * g) := by
   intro x hx
   obtain ⟨g, h⟩ := zipAll_mem hOrd _ ((mem_lc hl x).2 hx)
-  have e : code x = code (x ^ 1) := by rw [pow_one]
+  have e : code x = P.code (x ^ 1) := by rw [pow_one]
   rw [e] at h
   simp only [ordRow, letB_eq, andB_iff, orB_iff, notB_iff, impB_iff, beq_iff, I10_eq,
     mul_pow_code, Nat.reduceAdd, code_eq_iff h10, S.memL_iff] at h

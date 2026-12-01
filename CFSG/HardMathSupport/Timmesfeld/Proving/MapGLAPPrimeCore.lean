@@ -57,7 +57,7 @@ theorem map_GLAPPrimeCoreOf_centralizer_le_of_le [Finite G] {Z : Type*} [Group Z
         intro g hg a ha
         obtain ⟨q, hq, rfl⟩ := Subgroup.mem_map.1 ha
         exact Subgroup.mem_map.2 ⟨⟨g, hg⟩ * q * (⟨g, hg⟩ : P)⁻¹,
-          Subgroup.Normal.conj_mem hQn q hq ⟨g, hg⟩, by simp⟩
+          hQn.conj_mem q hq ⟨g, hg⟩, by simp⟩
       have hφ : ∀ b ∈ P, ∃ a ∈ A, φ b = φ a := by
         intro b hb
         obtain ⟨β, hβ, m, hm, rfl⟩ := Subgroup.mem_sup_of_normal_right.1 (hPN hb)

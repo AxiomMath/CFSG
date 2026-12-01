@@ -34,8 +34,7 @@ def centralizerEquivOfMulEquiv {X : Type*} [Group X] (ψ : X ≃* ruP) (t : X) :
       (ruP ⊓ Subgroup.centralizer {((ψ t : ruP) : Equiv.Perm (Fin 4060))} : Subgroup _) where
   toFun c := ⟨ψ c, Subgroup.mem_inf.2 ⟨(ψ c).2, Subgroup.mem_centralizer_singleton_iff.2 (by
       have h := Subgroup.mem_centralizer_singleton_iff.1 c.2
-      have := congrArg (fun y => ((ψ y : ruP) : Equiv.Perm (Fin 4060))) h
-      simpa only [map_mul, Subgroup.coe_mul] using this)⟩⟩
+      exact Subtype.ext_iff.mp (h.map ψ))⟩⟩
   invFun d := ⟨ψ.symm ⟨d, (Subgroup.mem_inf.1 d.2).1⟩,
     Subgroup.mem_centralizer_singleton_iff.2 (by
       have h := Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 d.2).2

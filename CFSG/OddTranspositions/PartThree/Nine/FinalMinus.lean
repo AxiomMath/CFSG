@@ -61,11 +61,11 @@ theorem minus_or_unitary_of_wcl_abelian (hC : HypothesisC D) (hH : Th91Hyp D hC)
     obtain ⟨a, b, hab⟩ := IsBenderGroup.exists_not_commute hLB
     have hc := IsBenderGroup.commutator_eq_top hLB
     obtain ⟨n, hn⟩ := hsol.solvable
-    have htop : ∀ k, derivedSeries L k = ⊤ := by
+    have htop : ∀ k, Subgroup.derivedSeries (↥L) k = ⊤ := by
       intro k
       induction k with
       | zero => rfl
-      | succ k ih => rw [derivedSeries_succ, ih, ← commutator_def, hc]
+      | succ k ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hc]
     rw [htop n] at hn
     have ha : a = 1 := by
       have : a ∈ (⊥ : Subgroup L) := hn ▸ Subgroup.mem_top a

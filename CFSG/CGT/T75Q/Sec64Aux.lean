@@ -100,7 +100,7 @@ theorem mem_left_of_centralizes (hS : Sec3 T T₁) {q : ℕ} (hX : IsL2Pair XQ T
   have hs₀T : (s₀ : G) ∈ T := Subgroup.mem_subgroupOf.1 hs₀
   have hū : QuotientGroup.mk' ((cfgM T T₁).subgroupOf (T ⊔ T₁)) ⟨u, hu⟩ ∈
       Subgroup.centralizer ({s} : Set XQ) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hss₀, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hss₀, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     exact huC _ hs₀T

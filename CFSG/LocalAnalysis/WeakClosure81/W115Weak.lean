@@ -45,7 +45,8 @@ theorem w4Lem11_5Weak_holds :
       intro h
       obtain ⟨a, b, hab⟩ := hq.2.2
       have hsub : Subsingleton ↥L := by rw [h]; infer_instance
-      have : Subsingleton (↥L ⧸ Subgroup.center ↥L) := inferInstance
+      have : Subsingleton (↥L ⧸ Subgroup.center ↥L) :=
+        Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (Subgroup.center ↥L))
       exact hab (Subsingleton.elim (a * b) (b * a))
     have hfix : fixV L = ⊥ := w115_fixV_eq_bot_of_isIrrOn hirr hL1
     unfold E3.mParam

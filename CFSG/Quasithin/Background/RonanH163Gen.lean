@@ -135,15 +135,15 @@ theorem card_U9 : Nat.card ↥U9 = 2 ^ 9 :=
 
 theorem rk_U4 : rk ↥U4 = 4 := by
   unfold rk
-  rw [card_U4, padicValNat.prime_pow]
+  rw [card_U4, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem rk_U8 : rk ↥U8 = 8 := by
   unfold rk
-  rw [card_U8, padicValNat.prime_pow]
+  rw [card_U8, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem rk_U9 : rk ↥U9 = 9 := by
   unfold rk
-  rw [card_U9, padicValNat.prime_pow]
+  rw [card_U9, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem U4_le_U8 : U4 ≤ U8 := by
   intro v hv

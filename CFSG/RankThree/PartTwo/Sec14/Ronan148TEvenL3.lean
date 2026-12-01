@@ -182,7 +182,7 @@ theorem exists_sl2_of_reducible {F : Type} [Field F] [Finite F] [CharP F 2]
       intro v
       have h3 := congrArg (fun u : (Module.End F ((Fin 3 → F) ⧸ W))ˣ =>
         ((u : Module.End F ((Fin 3 → F) ⧸ W)) (W.mkQ v))) h2
-      simp only [MonoidHom.toHomUnits, baseQ, Units.val_one, Module.End.one_apply] at h3
+      simp only [MonoidHom.toHomUnits, baseQ, Units.val_one, one_apply_eq_self] at h3
       change W.mkQ (Matrix.toLin' gm v) = W.mkQ v at h3
       rw [Submodule.mkQ_apply, Submodule.mkQ_apply, Submodule.Quotient.eq,
         Matrix.toLin'_apply] at h3

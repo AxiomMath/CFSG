@@ -63,7 +63,7 @@ private theorem exists_not_mem_and_map_eq_torU {K : Type} [Field K] [Finite K]
   exact ⟨hxL, φ, hmapφ⟩
 
 private theorem exists_e6_model
-    [Fact (Nat.Prime 3)] {Bs L M : Subgroup G} (hNT : GGNoTransvection 3 Bs)
+    {Bs L M : Subgroup G} (hNT : GGNoTransvection 3 Bs)
     (hW : GGWeylOfType 3 CoxeterMatrix.E₆ (ggAutomizer L Bs ⊔ ggAutomizer M Bs))
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Finite V]
     (ι : Additive ↥Bs ≃+ V) (hVcard : Nat.card V = 3 ^ 5) :
@@ -97,7 +97,7 @@ private theorem exists_e6_model
   exact ⟨h, α, hα, β, hP, hβ, hWcard, hmapA, hmem_e6⟩
 
 private theorem exists_vx_and_stabilizer {K : Type} [Field K] [Finite K]
-    [Fact (Nat.Prime 3)] (hK4 : Nat.card K = 4) {Bs L M : Subgroup G} {x : G}
+    (hK4 : Nat.card K = 4) {Bs L M : Subgroup G} {x : G}
     (φ : L ≃* LargeEvenProj (LargeEvenSUGroup (Fin 6) K (2 ^ 1)))
     (hmapφ : ((Bs ⊓ L).subgroupOf L).map φ.toMonoidHom = USixTwo.torU K)
     (hBs : IsElemAbelian 3 Bs) (hcard : Nat.card Bs = 3 ^ 5) (hxB : x ∈ Bs)
@@ -162,7 +162,7 @@ private theorem exists_vx_and_stabilizer {K : Type} [Field K] [Finite K]
   exact ⟨vx, hvxdef, hvx, hfixv, hBxx, himg_eq⟩
 
 omit [Finite G] in
-private theorem mem_ggAutomizer_of_fix [Fact (Nat.Prime 3)] {Bs L M : Subgroup G} {x : G}
+private theorem mem_ggAutomizer_of_fix {Bs L M : Subgroup G} {x : G}
     (hxB : x ∈ Bs) {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     (ι : Additive ↥Bs ≃+ V) {h : Fin 6 → V} {α : Fin 6 → Module.Dual (ZMod 3) V}
     (hα : ∀ i, α i (h i) = 2) {vx : V}
@@ -244,7 +244,7 @@ private theorem exists_weyl_preimage {Bs L M : Subgroup G} {x : G} (hxB : x ∈ 
     rwa [mul_inv_cancel_left] at h3
 
 private theorem exists_reflecting_element {K : Type} [Field K] [Finite K]
-    [Fact (Nat.Prime 3)] (hK4 : Nat.card K = 4) {Bs L M : Subgroup G} {x : G}
+    (hK4 : Nat.card K = 4) {Bs L M : Subgroup G} {x : G}
     (φ : L ≃* LargeEvenProj (LargeEvenSUGroup (Fin 6) K (2 ^ 1)))
     (hmapφ : ((Bs ⊓ L).subgroupOf L).map φ.toMonoidHom = USixTwo.torU K)
     (hBs : IsElemAbelian 3 Bs) (hcard : Nat.card Bs = 3 ^ 5) (hxB : x ∈ Bs)
@@ -311,7 +311,7 @@ private theorem exists_reflecting_element {K : Type} [Field K] [Finite K]
     rw [← hgψ ⟨z, hzBs⟩, hψz]
   exact ⟨g, hgW, hgz, hgx⟩
 
-private theorem exists_threeA_conj {K : Type} [Field K] [Finite K] [Fact (Nat.Prime 3)]
+private theorem exists_threeA_conj {K : Type} [Field K] [Finite K]
     (hK4 : Nat.card K = 4) {ω : K} (hω : ω ^ 2 + ω + 1 = 0) {Bs L M : Subgroup G} {x : G}
     (φ : L ≃* LargeEvenProj (LargeEvenSUGroup (Fin 6) K (2 ^ 1)))
     (hmapφ : ((Bs ⊓ L).subgroupOf L).map φ.toMonoidHom = USixTwo.torU K)
@@ -397,7 +397,6 @@ theorem E6QTwo.exists_localSetting_and_package
   classical
   obtain ⟨ω, hω⟩ := USixTwo.exists_root_omega (K := K) hK4
   have horderx : orderOf x = 3 := orderOf_eq_prime (hBs.2 x hxB) hx1
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨hxL, φ, hmapφ⟩ :=
     exists_not_mem_and_map_eq_torU hG hK4 hω θ hperf hBs hNT hcard hxB hx1 hLx hN hcyc
       hstar hBsN hI hW

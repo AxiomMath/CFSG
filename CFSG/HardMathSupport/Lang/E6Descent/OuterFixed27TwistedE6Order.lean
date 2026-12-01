@@ -17,9 +17,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThr
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.SeitzReduction.E6Pilot (numTwistedE6)
 
-set_option linter.unusedSectionVars false
-
-
 theorem card_graphFixedRootGroup_E6_mul_gcd {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) {K : Type}
     [Field K] [Finite K] (hK : Nat.card K = (ℓ ^ f) ^ 2) {σ : K →+* K}
     (hσ : ∀ c, σ c = c ^ (ℓ ^ f)) :
@@ -28,7 +25,6 @@ theorem card_graphFixedRootGroup_E6_mul_gcd {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf
   classical
   have hσsurj : Function.Surjective σ := Finite.surjective_of_injective σ.injective
   have hq1 : 1 ≤ ℓ ^ f := Nat.one_le_pow _ _ hℓ.pos
-  have : Fintype (WeylGroup TwistTag.E6.tag) := Fintype.ofFinite _
   have hC0 := card_graphFixedRootGroup hσsurj
     (card_orbitField (t := TwistTag.E6) hℓ hf hK hσ)
   rw [sum_length_relWeylTwist_E6, ncard_posRoots_twistedE6] at hC0

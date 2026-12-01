@@ -112,7 +112,7 @@ private theorem le_centralizerSpace_closure {S : Set (U ≃ₗ[ZMod p] U)}
   induction hg using Subgroup.closure_induction with
   | mem t ht => exact hS t ht w hw
   | one => rfl
-  | mul a b _ _ iha ihb => rw [LinearEquiv.mul_apply, ihb, iha]
+  | mul a b _ _ iha ihb => rw [mul_apply_eq_comp, ihb, iha]
   | inv a _ iha =>
       calc a⁻¹ w = a⁻¹ (a w) := by rw [iha]
         _ = w := a.symm_apply_apply w

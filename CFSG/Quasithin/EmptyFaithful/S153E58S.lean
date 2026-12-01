@@ -132,7 +132,7 @@ theorem card_of_sq_eq_one {E : Subgroup G} (h : ∀ x ∈ E, x ^ 2 = 1) [Finite 
     rw [← hm, ← hmul]
     exact Dvd.intro _ rfl
   obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  rw [mIdx, hk, padicValNat.prime_pow] at hr
+  rw [mIdx, hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hr
   rw [← hmul, hk, hr, pow_succ]
 
 theorem isExtraspecialPlus_U (cx : Ctx15350 T Mc M V₁ V₂ t) (c : Chain15356 cx N₁ N₂ g s y t₁)

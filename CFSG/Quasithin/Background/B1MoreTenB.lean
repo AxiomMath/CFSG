@@ -198,8 +198,8 @@ theorem centralizer_fittingOf_le_fittingOf {G K A : Subgroup (MulAut V)}
     apply Subtype.ext
     exact hMF z z.2 _ (hMcomm x x.2 y y.2)
   have hMnil : Group.IsNilpotent ↥M := by
-    apply Subgroup.isNilpotent_of_ker_le_center (Abelianization.of (G := ↥M))
-    rwa [Abelianization.ker_of]
+    apply Subgroup.isNilpotent_of_ker_le_center (Group.Abelianization.of (G := ↥M))
+    rwa [Group.Abelianization.ker_of]
   have hMleF : M ≤ F := le_fittingOf_of_nilpotent_normal hMG hMn
   set D := G ⊓ Subgroup.centralizer (F : Set (MulAut V)) with hDdef
   have hDG : D ≤ G := inf_le_left

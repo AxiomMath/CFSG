@@ -108,9 +108,9 @@ theorem NLAct.false_of_om10minus {Ω : Type} [Group Ω] [Finite Ω] {X J B D : S
     simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
     refine ⟨?_, fun ht => ⟨ψ.symm t, ?_, ψ.apply_symm_apply t⟩⟩
     · rintro ⟨g, hg, rfl⟩
-      rw [← map_mul, hg, map_mul]
+      exact hg.map ψ.toMonoidHom
     · apply ψ.injective
-      rw [map_mul, map_mul, ψ.apply_symm_apply, ht]
+      rw [map_mul, map_mul, ψ.apply_symm_apply, ht.eq]
   obtain ⟨a, haA, ha1, haL⟩ := S265A.exists_glaPLayer_ne_bot_om10 (by simpa using hF) hQ
     (by simpa using hdim) (hAe.map ψ.toMonoidHom) (by
       rw [← Nat.card_congr (Subgroup.equivMapOfInjective A ψ.toMonoidHom ψ.injective).toEquiv,

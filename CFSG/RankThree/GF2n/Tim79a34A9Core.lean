@@ -42,14 +42,14 @@ theorem perm_hom_eq_one {L X : Type*} [Group L] [Finite X] (hX : Nat.card X ≤ 
     calc (⊤ : Subgroup L).map π = (⁅(⊤ : Subgroup L), ⊤⁆ : Subgroup L).map π := by rw [hL']
       _ = ⁅(⊤ : Subgroup L).map π, (⊤ : Subgroup L).map π⁆ := by
         rw [Subgroup.map_commutator]
-  have hle : ∀ m : ℕ, (⊤ : Subgroup L).map π ≤ derivedSeries (Equiv.Perm X) m := by
+  have hle : ∀ m : ℕ, (⊤ : Subgroup L).map π ≤ Subgroup.derivedSeries (Equiv.Perm X) m := by
     intro m
     induction m with
     | zero =>
-      rw [derivedSeries_zero]
+      rw [Subgroup.derivedSeries_zero]
       exact le_top
     | succ m ih =>
-      rw [derivedSeries_succ]
+      rw [Subgroup.derivedSeries_succ]
       exact (le_of_eq hmap).trans (Subgroup.commutator_mono ih ih)
   have hbot : (⊤ : Subgroup L).map π ≤ ⊥ := by
     have h := hle n
@@ -64,15 +64,15 @@ theorem perm_hom_eq_one {L X : Type*} [Group L] [Finite X] (hX : Nat.card X ≤ 
     { toFun := ρA g
       invFun := ρA g⁻¹
       left_inv := fun x => by
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
       right_inv := fun x => by
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply] }
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self] }
   map_one' := Equiv.ext fun x => by
     change ρA 1 x = x
-    rw [map_one, Module.End.one_apply]
+    rw [map_one, one_apply_eq_self]
   map_mul' g h := Equiv.ext fun x => by
     change ρA (g * h) x = ρA g (ρA h x)
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
 
 @[expose] def conjRep {G V W : Type*} [Group G] [AddCommGroup V] [Module (ZMod 2) V]
     [AddCommGroup W] [Module (ZMod 2) W] (e : V ≃ₗ[ZMod 2] W)
@@ -83,7 +83,7 @@ theorem perm_hom_eq_one {L X : Type*} [Group L] [Finite X] (hX : Nat.card X ≤ 
     simp
   map_mul' g h := by
     ext w
-    simp [map_mul, Module.End.mul_apply]
+    simp [map_mul, mul_apply_eq_comp]
 
 @[expose] def conjRepEquiv {G V W : Type*} [Group G] [AddCommGroup V] [Module (ZMod 2) V]
     [AddCommGroup W] [Module (ZMod 2) W] (e : V ≃ₗ[ZMod 2] W)
@@ -148,7 +148,7 @@ theorem no_A9_of_equivariant_pairing (hI : A9AbsIrrStatement)
   have hκinv : ∀ (g : L) (x y : U), κ (ρ g x) (ρ g y) = κ x y := by
     intro g x y
     have h := hκ g x y
-    rw [hρA1 g, Module.End.one_apply] at h
+    rw [hρA1 g, one_apply_eq_self] at h
     exact h
   let ρ9 : Representation (ZMod 2) (alternatingGroup (Fin 9)) U := ρ.comp e.symm.toMonoidHom
   have hρ9 : Function.Injective ρ9 := by

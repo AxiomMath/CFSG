@@ -182,7 +182,8 @@ theorem uc22r899c3_suzuki_torus_frame {X : Type} [Group X]
   have hC := centralizer_suzukiDElt hK hμ1
   have hS : ∀ s ∈ (Q : Subgroup X), e s ∈ suzukiT a K := by
     intro s hs
-    rw [← hC, Subgroup.mem_centralizer_singleton_iff, ← hez, ← map_mul, ← map_mul, hz0c s hs]
+    rw [← hC, Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, ← hez,
+      ← map_mul, ← map_mul, hz0c s hs]
   refine ⟨a, K, hKf, hKfin, e, ha, rfl, hK, ?_, fun g' hg' => ?_⟩
   · rintro _ ⟨s, hs, rfl⟩
     exact hS s hs

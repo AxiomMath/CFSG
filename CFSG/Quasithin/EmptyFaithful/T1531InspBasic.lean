@@ -120,7 +120,7 @@ theorem barQ_thompsonJ_le_of_normal {T : Subgroup G} (hT : IsSylowTwoOf T I)
     {K : Subgroup (↥I ⧸ Q)} [K.Normal] (hJK : barQ I Q (thompsonJ T) ≤ K) :
     barQ I Q (thompsonJ I) ≤ K := by
   set K' : Subgroup ↥I := K.comap (QuotientGroup.mk' Q) with hK'
-  have : K'.Normal := Subgroup.Normal.comap inferInstance _
+  have hK'N : K'.Normal := Subgroup.Normal.comap inferInstance _
   set Kh : Subgroup G := K'.map I.subtype with hKh
   have h1 : thompsonJ T ≤ Kh := by
     intro x hx
@@ -132,7 +132,7 @@ theorem barQ_thompsonJ_le_of_normal {T : Subgroup G} (hT : IsSylowTwoOf T I)
     have key : ∀ g' ∈ I, ∀ y ∈ Kh, g' * y * g'⁻¹ ∈ Kh := by
       intro g' hg' y hy
       obtain ⟨y', hy', rfl⟩ := hy
-      exact ⟨⟨g', hg'⟩ * y' * ⟨g', hg'⟩⁻¹, Subgroup.Normal.conj_mem inferInstance y' hy' _, by simp⟩
+      exact ⟨⟨g', hg'⟩ * y' * ⟨g', hg'⟩⁻¹, Subgroup.Normal.conj_mem (H := K') (self := hK'N) y' hy' _, by simp⟩
     exact B6.mem_normalizer_of_forall_mem (key g hg) (fun y hy => by
       simpa using key g⁻¹ (I.inv_mem hg) y hy)
   have h3 : thompsonJ I ≤ Kh := B6.thompsonJ_le_of_sylow_of_le hT h1 h2

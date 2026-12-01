@@ -128,9 +128,8 @@ theorem centralizer_quotient_equiv (hz : orderOf z = 2)
     · rintro ⟨p, rfl⟩
       rw [mem_centralizer_singleton_iff]
       have hp : Φ p ∈ centralizer ({z} : Set K) := hΦrange ▸ ⟨p, rfl⟩
-      have h1 := mem_centralizer_singleton_iff.1 hp
-      rw [hψ, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-      exact congrArg QuotientGroup.mk h1
+      have h1 : Commute (Φ p) z := mem_centralizer_singleton_iff.1 hp
+      exact h1.map (QuotientGroup.mk' O)
     · intro hy
       obtain ⟨x, hx, hxy⟩ := CFSG.GorensteinWalter.exists_centralizer_lift_of_odd_kernel O hOodd
         ⟨hz1, hz2⟩ y hy

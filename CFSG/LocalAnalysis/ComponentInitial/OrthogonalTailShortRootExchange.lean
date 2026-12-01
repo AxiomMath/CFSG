@@ -64,7 +64,7 @@ theorem map_shortWeyl_eq (hA : A ≤ P.perp) (hbA : b ∈ A) :
     exact hmaps z hz
   · refine ⟨shortWeyl P b z, hmaps z hz, ?_⟩
     change (shortWeyl P b * shortWeyl P b) z = z
-    rw [shortWeyl_mul_self P hb hd, LinearEquiv.coe_one, id_eq]
+    rw [shortWeyl_mul_self P hb hd, FunLike.coe_one_eq_id, id_eq]
 
 end Weyl
 
@@ -77,7 +77,7 @@ theorem shortWeyl_mul_inv_e :
     (shortWeyl P a₀ * (shortWeyl P (-a))⁻¹) P.e = ((Q a)⁻¹ * Q a₀) • P.e := by
   have ha' : -a ∈ P.perp := neg_mem ha
   have hd' : Q (-a) ≠ 0 := by rwa [QuadraticMap.map_neg]
-  rw [shortWeyl_inv P ha' hd', LinearEquiv.mul_apply, shortWeyl_e P ha' hd', map_smul,
+  rw [shortWeyl_inv P ha' hd', mul_apply_eq_comp, shortWeyl_e P ha' hd', map_smul,
     shortWeyl_f P ha₀ hd₀, QuadraticMap.map_neg, smul_smul]
   congr 1
   ring
@@ -86,7 +86,7 @@ theorem shortWeyl_mul_inv_f :
     (shortWeyl P a₀ * (shortWeyl P (-a))⁻¹) P.f = (Q a * (Q a₀)⁻¹) • P.f := by
   have ha' : -a ∈ P.perp := neg_mem ha
   have hd' : Q (-a) ≠ 0 := by rwa [QuadraticMap.map_neg]
-  rw [shortWeyl_inv P ha' hd', LinearEquiv.mul_apply, shortWeyl_f P ha' hd', map_smul,
+  rw [shortWeyl_inv P ha' hd', mul_apply_eq_comp, shortWeyl_f P ha' hd', map_smul,
     shortWeyl_e P ha₀ hd₀, QuadraticMap.map_neg, smul_smul]
   congr 1
   ring

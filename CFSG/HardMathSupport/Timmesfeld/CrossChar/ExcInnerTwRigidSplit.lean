@@ -20,7 +20,7 @@ private theorem sl2_map_HSL {K₀ L : Type} [Field K₀] [Field L] (ι : K₀ �
   refine Subtype.ext ?_
   rw [Matrix.SpecialLinearGroup.map_apply_coe]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [HSL, RingHom.mapMatrix_apply]
+  fin_cases i <;> fin_cases j <;> simp [HSL]
 
 section Big
 

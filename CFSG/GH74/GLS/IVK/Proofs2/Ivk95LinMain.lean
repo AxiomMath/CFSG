@@ -116,8 +116,8 @@ theorem ivk95l_centralizer_solvable [Finite k] (hk : Nat.card k = 3) {a b : ℕ}
   let fN : ↥(Subgroup.centralizer ({g} : Set SL(m, k))) →*
       ↥(Subgroup.centralizer ({Matrix.SpecialLinearGroup.toGL g} : Set (GL (Fin m) k))) :=
     { toFun := fun n => ⟨Matrix.SpecialLinearGroup.toGL (n : SL(m, k)), by
-        rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-        exact congrArg _ (Subgroup.mem_centralizer_singleton_iff.1 n.2)⟩
+        rw [Subgroup.mem_centralizer_singleton_iff]
+        exact (Subgroup.mem_centralizer_singleton_iff.1 n.2).map Matrix.SpecialLinearGroup.toGL⟩
       map_one' := Subtype.ext (by simp)
       map_mul' := fun x y => Subtype.ext (by simp) }
   have hfN : Function.Injective fN := fun x y h =>

@@ -47,8 +47,8 @@ theorem le_of_perfect_le_sup_oddCore {U K : Subgroup G} [U.Normal] (hK : commuta
   have hS : Group.IsSolvable (K.map π) :=
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hKT)
   have hSperf : commutator (K.map π) = ⊤ := by
-    have h1 := map_derivedSeries_eq (π.subgroupMap_surjective K) 1
-    rw [derivedSeries_one, derivedSeries_one, hK, Subgroup.map_top_of_surjective _
+    have h1 := Subgroup.map_derivedSeries_eq (π.subgroupMap_surjective K) 1
+    rw [Subgroup.derivedSeries_one, Subgroup.derivedSeries_one, hK, Subgroup.map_top_of_surjective _
       (π.subgroupMap_surjective K)] at h1
     exact h1.symm
   by_contra hne

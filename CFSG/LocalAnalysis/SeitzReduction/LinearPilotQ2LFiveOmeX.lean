@@ -29,7 +29,7 @@ theorem isColRadical_conj {A B : SpecialLinearGroup (Fin 4) F} (hA : A ∈ leviQ
   have hBQ := mem_leviQ_of_isColRadical hB
   have hBb : (B : Matrix (Fin 4) (Fin 4) F).submatrix Fin.castSucc Fin.castSucc = 1 := by
     ext i j
-    rw [submatrix_apply, hB.1, one_apply, one_apply]
+    rw [submatrix_apply, hB.1, Matrix.one_apply, Matrix.one_apply]
     simp only [Fin.castSucc_inj]
   refine isColRadical_of_mem_leviQ (mul_mem (mul_mem hA hBQ) (inv_mem hA)) ?_
   rw [leviBlock_mul (inv_mem hA), leviBlock_mul hBQ, hBb, Matrix.mul_one,
@@ -52,7 +52,7 @@ theorem transvection_mem_leviQ {i k : Fin 4} (hik : i ≠ k) (hi : i ≠ Fin.las
 theorem eq_one_of_commutator_eq_self {G : Type*} [Group G] {H : Subgroup G} (hH : ⁅H, H⁆ = H)
     {A : Type*} [CommGroup A] (f : H →* A) (x : H) : f x = 1 := by
   have : Group.IsPerfect H := Subgroup.isPerfect_iff.2 hH
-  exact Abelianization.commutator_subset_ker f Group.IsPerfect.mem_commutator
+  exact Group.Abelianization.commutator_le_ker f Group.IsPerfect.mem_commutator
 
 end Generic
 

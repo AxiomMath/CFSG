@@ -526,10 +526,18 @@ theorem defect_klein_four_three_local_blocks_exact_order_gen {G : Type} [Group G
     have hcne : c ≠ 0 := Nat.card_pos.ne'
     have hwne : w ≠ 0 := hw.ne'
     have hval := congrArg (padicValNat ℓ) hkeyN
-    rw [padicValNat.mul (by positivity) (pow_ne_zero 2 hdne), padicValNat.mul hGne hFne,
-      padicValNat.pow d 2, padicValNat.mul (by positivity) hhpos.ne',
-      padicValNat.mul (pow_ne_zero 3 hcne) (pow_ne_zero 2 hwne), padicValNat.pow c 3,
-      padicValNat.pow w 2, padicValNat.eq_zero_of_not_dvd hndvd] at hval
+    simp only [Nat.padicValNat_def] at hval ⊢
+    rw [Nat.multiplicity_mul (p := ℓ) (a := Nat.card G * (f 0 * f 1 * f 2)) (b := d ^ 2)
+        (Nat.mul_ne_zero hGne hFne) (pow_ne_zero 2 hdne),
+      Nat.multiplicity_mul (p := ℓ) (a := Nat.card G) (b := f 0 * f 1 * f 2) hGne hFne,
+      Nat.multiplicity_pow (p := ℓ) (a := d) (n := 2),
+      Nat.multiplicity_mul (p := ℓ) (a := c ^ 3 * w ^ 2) (b := h)
+        (Nat.mul_ne_zero (pow_ne_zero 3 hcne) (pow_ne_zero 2 hwne)) hhpos.ne',
+      Nat.multiplicity_mul (p := ℓ) (a := c ^ 3) (b := w ^ 2)
+        (pow_ne_zero 3 hcne) (pow_ne_zero 2 hwne),
+      Nat.multiplicity_pow (p := ℓ) (a := c) (n := 3),
+      Nat.multiplicity_pow (p := ℓ) (a := w) (n := 2),
+      multiplicity_eq_zero_of_not_dvd hndvd] at hval
     constructor
     · omega
     · omega

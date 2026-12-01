@@ -71,7 +71,7 @@ private theorem spLineCount_spTransvection_noncomm {a b : Fin k ⊕ Fin k → F}
   intro h
   have hb : b ≠ 0 := fun h0 => hB (by rw [h0, map_zero])
   have h1 := congrArg (fun g : ↥(StatedSp k F) => spEnd g b) h
-  simp only [spEnd_mul, Module.End.mul_apply, spEnd_spTransvection] at h1
+  simp only [spEnd_mul, mul_apply_eq_comp, spEnd_spTransvection] at h1
   have h0 : spForm k F b b = 0 := spForm_isAlt b
   simp only [h0, mul_zero, zero_smul, add_zero, map_add, map_smul, LinearMap.add_apply,
     LinearMap.smul_apply, smul_eq_mul, one_mul] at h1
@@ -114,8 +114,8 @@ theorem setOf_isConj_spTransvection {a : Fin k ⊕ Fin k → F} (ha : a ≠ 0) (
     have hne : spEnd g a ≠ 0 := by
       intro h0
       have h1 : spEnd (g⁻¹ * g) a = a := by
-        rw [inv_mul_cancel, spEnd_one, Module.End.one_apply]
-      rw [spEnd_mul, Module.End.mul_apply, h0, map_zero] at h1
+        rw [inv_mul_cancel, spEnd_one, one_apply_eq_self]
+      rw [spEnd_mul, mul_apply_eq_comp, h0, map_zero] at h1
       exact ha h1.symm
     refine ⟨spEnd g a, hne, ?_⟩
     rw [← hg, spTransvection_conj]

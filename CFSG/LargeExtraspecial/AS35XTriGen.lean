@@ -39,11 +39,11 @@ theorem map_mk_fischerQ_inf_centralizer (hZ : ∀ c ∈ center L, c * c = 1 → 
   · rintro ⟨x, hx, rfl⟩
     obtain ⟨hxQ, hxt⟩ := mem_inf.mp hx
     refine mem_inf.mpr ⟨⟨x, hxQ, rfl⟩, mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.mp hxt]
+    exact (mem_centralizer_singleton_iff.mp hxt).map (QuotientGroup.mk' (center L))
   · intro hy
     obtain ⟨⟨x, hxQ, rfl⟩, hyt⟩ := mem_inf.mp hy
     refine ⟨x, mem_inf.mpr ⟨hxQ, mem_centralizer_singleton_iff.mpr ?_⟩, rfl⟩
-    exact commute_of_mk hZ ht (mem_centralizer_singleton_iff.mp hyt)
+    exact commute_of_mk hZ ht (mem_centralizer_singleton_iff.mp hyt).eq
 
 end Image
 

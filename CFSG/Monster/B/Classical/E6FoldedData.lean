@@ -314,14 +314,17 @@ theorem xWords_image : ∀ i < 24, ∀ a < 24,
     a ∈ xList.getD i [] ↔ ∃ y ∈ sIdx, (codeWord (xWords.getD i [])).getD y 0 = a := by
   decide +kernel
 
+set_option synthInstance.maxSize 1024 in
 theorem xList_closed : ∀ i < 24, ∀ k : Fin 4, ∃ m < 24, ∀ a < 24,
     a ∈ xList.getD m [] ↔ ∃ y ∈ xList.getD i [], gidx k y = a := by
   decide +kernel
 
+set_option synthInstance.maxSize 1024 in
 theorem xList_distinct : ∀ i < 24, ∀ m < 24, i = m ∨
     ∃ a < 24, ¬(a ∈ xList.getD i [] ↔ a ∈ xList.getD m []) := by
   decide +kernel
 
+set_option synthInstance.maxSize 1024 in
 theorem xList_pair : ∀ a < 24, ∀ b < 24, a = b ∨
     ((∃ i < 24, a ∈ xList.getD i [] ∧ b ∈ xList.getD i []) ↔
       (form (pv a) (pv b) = 1 ∨ form (pv a) (pv b) = 0)) := by

@@ -47,7 +47,7 @@ theorem commute_of_mem_H
   obtain ⟨μ, hμ⟩ := exists_apply_single_eq_smul_of_mem_H hh b
   obtain ⟨μ', hμ'⟩ := exists_apply_single_eq_smul_of_mem_H hh' b
   simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, Subgroup.coe_mul, Units.val_mul,
-    Module.End.mul_apply, hμ, hμ', map_smul, smul_smul, mul_comm]
+    mul_apply_eq_comp, hμ, hμ', map_smul, smul_smul, mul_comm]
 
 theorem H_inf_U_eq_bot
     (p : ℕ) [Fact p.Prime] [CharP K p] :
@@ -138,15 +138,15 @@ theorem iterate_hStep_single (i j k : Fin τ.rank) :
 theorem isLiftable_hStepLin :
     (CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan τ)).IsLiftable (hStepLin τ) := by
   intro i j
-  simp only [CFSG.LieType.RootSystem.coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply,
+  simp only [CFSG.LieType.RootSystem.coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply,
     coxeterOrder_eq_braidLength]
   refine LinearMap.pi_ext fun k x => ?_
   have h1 : ((hStepLin τ i * hStepLin τ j) ^ braidLength (τ.cartan i j * τ.cartan j i))
       (Pi.single k 1) = Pi.single k 1 := by
-    rw [Module.End.pow_apply]
+    rw [pow_apply_eq_iterate]
     exact iterate_hStep_single i j k
   rw [show (Pi.single k x : Fin τ.rank → ℤ) = x • Pi.single k 1 by
-    rw [← Pi.single_smul, smul_eq_mul, mul_one], map_smul, map_smul, h1, Module.End.one_apply]
+    rw [← Pi.single_smul, smul_eq_mul, mul_one], map_smul, map_smul, h1, one_apply_eq_self]
 
 variable (τ) in
 @[expose] noncomputable def cartanAction
@@ -173,11 +173,11 @@ theorem apply_hVecSum_of_mem_monomialGroup
     rcases hx with ⟨i, rfl⟩ | ⟨⟨i, t⟩, rfl⟩
     · rw [weylHom_weylElement, cartanAction_simple]
       exact weylElt_hVecSum i 1 c
-    · rw [weylHom_torusElement, map_one, Module.End.one_apply]
+    · rw [weylHom_torusElement, map_one, one_apply_eq_self]
       exact torusElt_hVecSum i t c
   | one =>
     have h1 : weylHom τ K ⟨1, one_mem _⟩ = 1 := map_one _
-    rw [h1, map_one, Module.End.one_apply]
+    rw [h1, map_one, one_apply_eq_self]
     rfl
   | mul x y hx hy ihx ihy =>
     have hxy : weylHom τ K ⟨x * y, mul_mem (show x ∈ monomialGroup τ K from hx)
@@ -185,7 +185,7 @@ theorem apply_hVecSum_of_mem_monomialGroup
         weylHom τ K ⟨x, hx⟩ * weylHom τ K ⟨y, hy⟩ := by
       rw [← map_mul]
       rfl
-    rw [hxy, map_mul, Module.End.mul_apply, ← ihx, ← ihy]
+    rw [hxy, map_mul, mul_apply_eq_comp, ← ihx, ← ihy]
     rfl
   | inv x hx ihx =>
     have hinv : weylHom τ K ⟨x⁻¹, inv_mem (show x ∈ monomialGroup τ K from hx)⟩ =
@@ -194,9 +194,9 @@ theorem apply_hVecSum_of_mem_monomialGroup
       rfl
     rw [hinv]
     have h := ihx (cartanAction τ (weylHom τ K ⟨x, hx⟩)⁻¹ c)
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply] at h
-    rw [← h, ← Module.End.mul_apply, Subgroup.coe_inv, ← Units.val_mul, inv_mul_cancel,
-      Units.val_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self] at h
+    rw [← h, ← mul_apply_eq_comp, Subgroup.coe_inv, ← Units.val_mul, inv_mul_cancel,
+      Units.val_one, one_apply_eq_self]
 
 theorem apply_hVec_of_mem_H
     {h : adjointGroup τ K} (hh : h ∈ (nativeData τ K).H)
@@ -206,7 +206,7 @@ theorem apply_hVec_of_mem_H
   have hkN' : k ∈ monomialGroup τ K := hkN
   have hk' : weylHom τ K ⟨k, hkN'⟩ = 1 := hk
   rw [← hVecSum_single, apply_hVecSum_of_mem_monomialGroup hkN', hk', map_one,
-    Module.End.one_apply]
+    one_apply_eq_self]
 
 theorem exists_apply_single_inr_eq_smul
     (m : monomialGroup τ K) (β : Root τ) :
@@ -242,10 +242,10 @@ theorem conj_apply_single_inr
       μ • (((m : adjointGroup τ K) : ModGL τ K) : Module.End K (RootModule τ K))
         (Finsupp.single (.inr β) 1) := by
     rw [hc, map_smul, hμ, smul_comm]
-  simp only [Subgroup.coe_mul, Subgroup.coe_inv, Units.val_mul, Module.End.mul_apply, key,
+  simp only [Subgroup.coe_mul, Subgroup.coe_inv, Units.val_mul, mul_apply_eq_comp, key,
     map_smul]
-  rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+    one_apply_eq_self]
 
 theorem mul_eq_one_of_mem_H_simple
     {h : adjointGroup τ K} (hh : h ∈ (nativeData τ K).H)
@@ -265,7 +265,7 @@ theorem mul_eq_one_of_mem_H_simple
   obtain ⟨c, hc⟩ := exists_mul_xOp_eq_of_mem_H hh i
   have key := congrArg (fun f : Module.End K (RootModule τ K) =>
     f (rootVec τ K (-Pi.single i 1))) hc
-  simp only [Module.End.mul_apply] at key
+  simp only [mul_apply_eq_comp] at key
   rw [xOp_rootVec_neg_single', h₂, map_smul, xOp_rootVec_neg_single', map_add, map_add,
     map_smul, map_smul, apply_hVec_of_mem_H hh i, h₁, h₂, one_smul, one_pow, one_smul] at key
   have hne : (-simpleRoot τ i : Root τ) ≠ simpleRoot τ i := fun h => by
@@ -329,8 +329,8 @@ theorem nrep_conj_of_mem_H
           ((h : ModGL τ K) : Module.End K (RootModule τ K)) (μ' • Finsupp.single (.inr α) 1) := by
         rw [map_smul, hμ, smul_smul, mul_comm, h1, one_smul]
       conv_lhs => rw [e]
-      rw [← Module.End.mul_apply, Subgroup.coe_inv, ← Units.val_mul, inv_mul_cancel,
-        Units.val_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, Subgroup.coe_inv, ← Units.val_mul, inv_mul_cancel,
+        Units.val_one, one_apply_eq_self]
     exact hL.trans hR.symm
 
 section Ree

@@ -73,35 +73,36 @@ theorem exists_complement_pCore (h : KuHyp G T M H P z) :
       rw [← hx']
       exact Subgroup.mul_mem _ h1 h2
 
-theorem exists_complement_kuA [KuLeaf LeafIsMulCommutativeKuA] [KuLeaf LeafEqKuAOfElemAbelian]
-    [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW]
-    (h : KuHyp G T M H P z)
+theorem exists_complement_kuA (h : KuHyp G T M H P z)
+    (hComm : KuLeaf LeafIsMulCommutativeKuA) (hEq : KuLeaf LeafEqKuAOfElemAbelian)
+    (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA) (hV2W : KuLeaf LeafKuV2LeKuW)
     (Ψ : KuA6Model (kuA P H) (kuW P H) (kuV2 T M) (kuN P H) z) :
     ∃ K : Subgroup G, K ≤ pCoreOf 2 M ∧ kuA P H ⊓ K = ⊥ ∧ kuA P H ⊔ K = kuR T M := by
   obtain ⟨K, hKV, hKd, hKs⟩ := h.exists_complement_pCore
   have hV2A : kuV2 T M ≤ kuA P H := by
-    rw [← h.kuA_inf_pCore_M]; exact inf_le_left
+    rw [← h.kuA_inf_pCore_M hEq hTC hV2W]; exact inf_le_left
   refine ⟨K, hKV, ?_, ?_⟩
   · refine (Subgroup.eq_bot_iff_forall _).mpr fun x hx => ?_
     obtain ⟨hxE, hxK⟩ := Subgroup.mem_inf.mp hx
     have hxV : x ∈ kuA P H ⊓ pCoreOf 2 M := Subgroup.mem_inf.mpr ⟨hxE, hKV hxK⟩
-    rw [h.kuA_inf_pCore_M] at hxV
+    rw [h.kuA_inf_pCore_M hEq hTC hV2W] at hxV
     have hx3 : x ∈ kuV2 T M ⊓ K := Subgroup.mem_inf.mpr ⟨hxV, hxK⟩
     rw [hKd, Subgroup.mem_bot] at hx3
     exact hx3
   · apply le_antisymm
-    · exact sup_le h.kuA_le_kuR (hKV.trans h.pCore_le_kuR)
-    · have hE := h.E_sup_pCore ⟨h.kuA_le_kuR, Ψ.elem_abelian, Ψ.card_E, h.kuA_inf_pCore_M⟩
+    · exact sup_le (h.kuA_le_kuR hComm hV2W) (hKV.trans h.pCore_le_kuR)
+    · have hE := h.E_sup_pCore
+        ⟨h.kuA_le_kuR hComm hV2W, Ψ.elem_abelian, Ψ.card_E, h.kuA_inf_pCore_M hEq hTC hV2W⟩
       rw [← hE]
       exact sup_le le_sup_left (by rw [← hKs]; exact sup_le (hV2A.trans le_sup_left) le_sup_right)
 
-theorem exists_complement_L2 [KuLeaf LeafIsMulCommutativeKuA] [KuLeaf LeafEqKuAOfElemAbelian]
-    [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW]
-    (h : KuHyp G T M H P z)
+theorem exists_complement_L2 (h : KuHyp G T M H P z)
+    (hComm : KuLeaf LeafIsMulCommutativeKuA) (hEq : KuLeaf LeafEqKuAOfElemAbelian)
+    (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA) (hV2W : KuLeaf LeafKuV2LeKuW)
     (Ψ : KuA6Model (kuA P H) (kuW P H) (kuV2 T M) (kuN P H) z) :
     ∃ C : Subgroup G, C ≤ Ψ.L2 ∧ kuA P H ⊓ C = ⊥ ∧ Nat.card C = 60 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨K, hKV, hKd, hKs⟩ := h.exists_complement_kuA Ψ
+  obtain ⟨K, hKV, hKd, hKs⟩ := h.exists_complement_kuA hComm hEq hTC hV2W Ψ
   have hEL : kuA P H ≤ Ψ.L2 := kuA_le_pre Ψ lamS
   have hRL : kuR T M ≤ Ψ.L2 := by
     rw [h.kuR_eq_pre_kleinS Ψ]; exact Ψ.pre_mono kleinS_le_lamS
@@ -161,12 +162,12 @@ theorem exists_complement_L2 [KuLeaf LeafIsMulCommutativeKuA] [KuLeaf LeafEqKuAO
     rw [Subgroup.card_map_of_injective Ψ.L2.subtype_injective]
     omega
 
-theorem exists_isParabolic_L2 [KuLeaf LeafIsMulCommutativeKuA] [KuLeaf LeafEqKuAOfElemAbelian]
-    [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW]
-    (h : KuHyp G T M H P z)
+theorem exists_isParabolic_L2 (h : KuHyp G T M H P z)
+    (hComm : KuLeaf LeafIsMulCommutativeKuA) (hEq : KuLeaf LeafEqKuAOfElemAbelian)
+    (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA) (hV2W : KuLeaf LeafKuV2LeKuW)
     (Ψ : KuA6Model (kuA P H) (kuW P H) (kuV2 T M) (kuN P H) z) :
     ∃ a b : G, IsParabolic Ψ.L2 (kuA P H) a b := by
-  obtain ⟨C, hCL, hBC, hCc⟩ := h.exists_complement_L2 Ψ
+  obtain ⟨C, hCL, hBC, hCc⟩ := h.exists_complement_L2 hComm hEq hTC hV2W Ψ
   have hCN : C ≤ kuN P H := hCL.trans (pre_le_kuN Ψ lamS)
   set πC : ↥C →* Equiv.Perm (Fin 6) := Ψ.π.comp (Subgroup.inclusion hCN) with hπCdef
   have hπC : ∀ c : ↥C, πC c = Ψ.π ⟨c, hCN c.2⟩ := fun c => rfl

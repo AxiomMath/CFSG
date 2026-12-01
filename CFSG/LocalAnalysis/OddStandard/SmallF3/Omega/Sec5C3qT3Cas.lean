@@ -16,22 +16,22 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMo
 omit [FiniteDimensional (ZMod 3) V] in
 theorem sec5c3q_comm_apply {a b : Module.End (ZMod 3) V} (h : a * b = b * a) (x : V) :
     a (b x) = b (a x) := by
-  simpa [Module.End.mul_apply] using congrArg (fun f => f x) h
+  simpa [mul_apply_eq_comp] using congrArg (fun f => f x) h
 
 omit [FiniteDimensional (ZMod 3) V] in
 theorem sec5c3q_anticomm_apply {a b : Module.End (ZMod 3) V} (h : a * b = -(b * a)) (x : V) :
     a (b x) = -b (a x) := by
-  simpa [Module.End.mul_apply] using congrArg (fun f => f x) h
+  simpa [mul_apply_eq_comp] using congrArg (fun f => f x) h
 
 omit [FiniteDimensional (ZMod 3) V] in
 theorem sec5c3q_mem_ker_sub_one {t : Module.End (ZMod 3) V} {x : V} :
     x ∈ LinearMap.ker (t - 1) ↔ t x = x := by
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
 
 omit [FiniteDimensional (ZMod 3) V] in
 theorem sec5c3q_mem_ker_add_one {t : Module.End (ZMod 3) V} {x : V} :
     x ∈ LinearMap.ker (t + 1) ↔ t x = -x := by
-  rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, add_eq_zero_iff_eq_neg]
+  rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, add_eq_zero_iff_eq_neg]
 
 omit [FiniteDimensional (ZMod 3) V] in
 theorem sec5c3q_stable_of_comm {t T : Module.End (ZMod 3) V} (h : t * T = T * t) :
@@ -51,15 +51,15 @@ theorem sec5c3q_not_comm_comm {t T₁ T₂ : Module.End (ZMod 3) V} (h₁ : T₁
   · apply LinearMap.ext
     intro x
     apply Subtype.ext
-    simpa [Module.End.mul_apply] using sec5c3q_apply_apply h₁ (x : V)
+    simpa [mul_apply_eq_comp] using sec5c3q_apply_apply h₁ (x : V)
   · apply LinearMap.ext
     intro x
     apply Subtype.ext
-    simpa [Module.End.mul_apply] using sec5c3q_apply_apply h₂ (x : V)
+    simpa [mul_apply_eq_comp] using sec5c3q_apply_apply h₂ (x : V)
   · apply LinearMap.ext
     intro x
     apply Subtype.ext
-    simpa [Module.End.mul_apply] using sec5c3q_anticomm_apply h12 (x : V)
+    simpa [mul_apply_eq_comp] using sec5c3q_anticomm_apply h12 (x : V)
 
 theorem sec5c3q_not_anti_anti {t T₁ T₂ : Module.End (ZMod 3) V} (h₁ : T₁ * T₁ = 1)
     (h₂ : T₂ * T₂ = 1) (h12 : T₁ * T₂ = -(T₂ * T₁))
@@ -82,7 +82,7 @@ theorem sec5c3q_not_anti_anti {t T₁ T₂ : Module.End (ZMod 3) V} (h₁ : T₁
   apply LinearMap.ext
   intro x
   apply Subtype.ext
-  simpa [Module.End.mul_apply] using congrArg (fun f => f (x : V)) hjj
+  simpa [mul_apply_eq_comp] using congrArg (fun f => f (x : V)) hjj
 
 theorem sec5c3q_branch_ncard_le {T₁ T₂ : Module.End (ZMod 3) V} (h₁ : T₁ * T₁ = 1)
     (h₂ : T₂ * T₂ = 1) (h12 : T₁ * T₂ = -(T₂ * T₁))
@@ -105,7 +105,7 @@ theorem sec5c3q_branch_ncard_le {T₁ T₂ : Module.End (ZMod 3) V} (h₁ : T₁
     apply LinearMap.ext
     intro x
     apply Subtype.ext
-    simpa [hρ, Module.End.mul_apply] using sec5c3q_apply_apply (hsq t t.2) (x : V)
+    simpa [hρ, mul_apply_eq_comp] using sec5c3q_apply_apply (hsq t t.2) (x : V)
   have hρcomm : ∀ t t' : S, Commute (ρ t) (ρ t') := by
     intro t t'
     rcases hcomm t t.2 t' t'.2 with h | h
@@ -113,13 +113,13 @@ theorem sec5c3q_branch_ncard_le {T₁ T₂ : Module.End (ZMod 3) V} (h₁ : T₁
       apply LinearMap.ext
       intro x
       apply Subtype.ext
-      simpa [hρ, Module.End.mul_apply] using sec5c3q_comm_apply h (x : V)
+      simpa [hρ, mul_apply_eq_comp] using sec5c3q_comm_apply h (x : V)
     · exfalso
       refine sec5c3q_no_anticomm hU (hρsq t) (hρsq t') ?_
       apply LinearMap.ext
       intro x
       apply Subtype.ext
-      simpa [hρ, Module.End.mul_apply] using sec5c3q_anticomm_apply h (x : V)
+      simpa [hρ, mul_apply_eq_comp] using sec5c3q_anticomm_apply h (x : V)
   have hρinj : Function.Injective ρ := by
     intro t t' htt
     have hagree : ∀ x ∈ LinearMap.ker (T₁ - 1),

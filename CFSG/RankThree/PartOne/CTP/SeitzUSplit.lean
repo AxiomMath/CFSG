@@ -60,7 +60,7 @@ theorem exists_hyperbolic_pair_of_finrank_two [Finite K] {B : V →ₛₗ[h.bar]
     | zero => intro w; simp
     | succ n ih =>
       intro w
-      rw [pow_succ, pow_succ, Module.End.mul_apply, Module.End.mul_apply, ih, hSw]
+      rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih, hSw]
   have hcommw : ∀ i j, Commute (Sw i) (Sw j) := fun i j => by
     refine LinearMap.ext fun w => Subtype.ext ?_
     have := congrArg (fun T : Module.End K V => T (w : V)) (hcomm i j).eq
@@ -86,7 +86,7 @@ theorem exists_hyperbolic_pair_of_finrank_two [Finite K] {B : V →ₛₗ[h.bar]
       have := Module.End.HasEigenvector.pow_apply (f := S i) (μ := μ' i j) (v := u j)
         ⟨Module.End.mem_eigenspace_iff.mpr (hu i j), hu0 j⟩ p
       exact this
-    rw [hpow i, Module.End.one_apply] at h1
+    rw [hpow i, one_apply_eq_self] at h1
     have h2 : (μ' i j ^ p - 1) • u j = 0 := by rw [sub_smul, ← h1, one_smul, sub_self]
     exact sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right (hu0 j))
   have hbar : ∀ i j, h.bar (μ' i j) = μ' i j := fun i j =>

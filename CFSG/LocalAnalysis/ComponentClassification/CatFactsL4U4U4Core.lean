@@ -41,7 +41,7 @@ theorem toSesq_scalar_val {n : ℕ} (A : ClassicalGroups.UnitaryFlag.unitarySU p
       (c : K) • (1 : Module.End K (Fin n → K)) := by
   refine LinearMap.ext fun v => ?_
   rw [toSesq_apply, hA, Matrix.GeneralLinearGroup.coe_scalar, LinearMap.smul_apply,
-    Module.End.one_apply, Matrix.scalar_apply]
+    one_apply_eq_self, Matrix.scalar_apply]
   funext i
   rw [Matrix.mulVec_diagonal]
   simp
@@ -70,7 +70,7 @@ theorem mem_statedScalars_of_toSesq_mem {n : ℕ}
   apply Units.ext
   refine LinearMap.ext fun v => ?_
   have h1 := congrArg (fun g : Module.End K (Fin n → K) => g v) hAc
-  simp only [LinearMap.smul_apply, Module.End.one_apply] at h1
+  simp only [LinearMap.smul_apply, one_apply_eq_self] at h1
   have h2 : ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).mulVec v = c • v := by
     rw [← toSesq_apply]
     exact h1
@@ -257,12 +257,12 @@ theorem unitary_four_core (hp2 : p ≠ 2) (A g : ClassicalGroups.UnitaryFlag.uni
         (-l) ^ Module.finrank K (eigenMinus l (unitaryOp Asq)) by rw [hdP, hdM]]
       refine det_eq_of_isCompl_smul hcompl (fun v hv => ?_) (fun v hv => ?_)
       · have hv' : (invSMulOp l (unitaryOp Asq) - 1) v = 0 := hv
-        rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, invSMulOp,
+        rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, invSMulOp,
           LinearMap.smul_apply] at hv'
         conv_rhs => rw [← hv']
         rw [smul_smul, mul_inv_cancel₀ hl0, one_smul]
       · have hv' : (invSMulOp l (unitaryOp Asq) + 1) v = 0 := hv
-        rw [LinearMap.add_apply, Module.End.one_apply, add_eq_zero_iff_eq_neg, invSMulOp,
+        rw [LinearMap.add_apply, one_apply_eq_self, add_eq_zero_iff_eq_neg, invSMulOp,
           LinearMap.smul_apply] at hv'
         have : unitaryOp Asq v = l • (l⁻¹ • unitaryOp Asq v) := by
           rw [smul_smul, mul_inv_cancel₀ hl0, one_smul]

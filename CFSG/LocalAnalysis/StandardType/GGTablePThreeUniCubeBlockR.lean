@@ -407,7 +407,7 @@ private theorem uniCubeBlock_center_ne_bot {K : Type} [Field K] [Finite K] [Char
     intro x
     obtain ⟨p, hp, q, hq, rfl⟩ :=
       Submodule.mem_sup.mp (show x ∈ cubeEigen d μ ⊔ W from hVW ▸ Submodule.mem_top)
-    rw [Module.End.mul_apply, Module.End.one_apply, map_add, hz'μ p hp, hz'W q hq, map_add,
+    rw [mul_apply_eq_comp, one_apply_eq_self, map_add, hz'μ p hp, hz'W q hq, map_add,
       map_smul, hzμ p hp, hzW q hq, smul_smul]
     rw [show ω ^ 2 * ω = 1 from by rw [← pow_succ, hω3], one_smul]
   have hz'z : zEnd' * zEnd = 1 := by
@@ -415,19 +415,19 @@ private theorem uniCubeBlock_center_ne_bot {K : Type} [Field K] [Finite K] [Char
     intro x
     obtain ⟨p, hp, q, hq, rfl⟩ :=
       Submodule.mem_sup.mp (show x ∈ cubeEigen d μ ⊔ W from hVW ▸ Submodule.mem_top)
-    rw [Module.End.mul_apply, Module.End.one_apply, map_add, hzμ p hp, hzW q hq, map_add,
+    rw [mul_apply_eq_comp, one_apply_eq_self, map_add, hzμ p hp, hzW q hq, map_add,
       map_smul, hz'μ p hp, hz'W q hq, smul_smul]
     rw [show ω * ω ^ 2 = 1 from by rw [← pow_succ', hω3], one_smul]
   have hbij : Function.Bijective zEnd := by
     refine ⟨fun x y hxy => ?_, fun y => ⟨zEnd' y, ?_⟩⟩
     · have h := congrArg zEnd' hxy
       have h1 : zEnd' (zEnd x) = x := by
-        rw [← Module.End.mul_apply, hz'z, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, hz'z, one_apply_eq_self]
       have h2 : zEnd' (zEnd y) = y := by
-        rw [← Module.End.mul_apply, hz'z, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, hz'z, one_apply_eq_self]
       rw [h1, h2] at h
       exact h
-    · rw [← Module.End.mul_apply, hzz', Module.End.one_apply]
+    · rw [← mul_apply_eq_comp, hzz', one_apply_eq_self]
   have hunit : IsUnit zEnd := (Module.End.isUnit_iff zEnd).mpr hbij
   let zUnit : ((Fin N → K) →ₗ[K] (Fin N → K))ˣ := hunit.unit
   have hzUnit_coe : (zUnit : Module.End K (Fin N → K)) = zEnd := IsUnit.unit_spec hunit
@@ -582,10 +582,10 @@ private theorem uniCubeBlock_center_ne_bot {K : Type} [Field K] [Finite K] [Char
       obtain ⟨p, hp, q, hq, rfl⟩ :=
         Submodule.mem_sup.mp (show x ∈ cubeEigen d μ ⊔ W from hVW ▸ Submodule.mem_top)
       have hL : (zEnd * gEnd) (p + q) = ω • gEnd p + q := by
-        rw [Module.End.mul_apply, map_add, hgq q hq, map_add, hzμ (gEnd p) (hgp p hp),
+        rw [mul_apply_eq_comp, map_add, hgq q hq, map_add, hzμ (gEnd p) (hgp p hp),
           hzW q hq]
       have hR : (gEnd * zEnd) (p + q) = ω • gEnd p + q := by
-        rw [Module.End.mul_apply, map_add, hzμ p hp, hzW q hq, map_add, map_smul, hgq q hq]
+        rw [mul_apply_eq_comp, map_add, hzμ p hp, hzW q hq, map_add, map_smul, hgq q hq]
       rw [hL, hR]
     apply Matrix.GeneralLinearGroup.toLin.injective
     rw [map_mul, map_mul]

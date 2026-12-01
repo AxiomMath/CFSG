@@ -17,7 +17,7 @@ open CFSG CFSG.Assembly
     rintro b₁ b₂ ⟨a₁, ha₁R, h₁⟩ ⟨a₂, ha₂R, h₂⟩
     refine ⟨a₁ * a₂, R.mul_mem ha₁R ha₂R, ?_⟩
     intro h
-    rw [LinearEquiv.mul_apply, h₁ (b₂ h), h₂ h, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, h₁ (b₂ h), h₂ h, mul_apply_eq_comp]
   one_mem' := by
     refine ⟨1, R.one_mem, ?_⟩
     intro h
@@ -104,8 +104,8 @@ theorem ggQ2s08core_res_refl {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
   refine ⟨b, hbRes, hbprop, ?_⟩
   constructor
   · ext h
-    rw [LinearEquiv.mul_apply, hbprop (b h), hbprop h]
-    rw [← LinearEquiv.mul_apply, ha2]
+    rw [mul_apply_eq_comp, hbprop (b h), hbprop h]
+    rw [← mul_apply_eq_comp, ha2]
     rfl
   · have hrange : ggLinMove b = ZMod 3 ∙ c' := by
       apply le_antisymm

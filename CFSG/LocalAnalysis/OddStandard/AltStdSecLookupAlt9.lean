@@ -110,7 +110,7 @@ theorem lookup_false_of_alt9_order_four {H : Type} [Group H]
   · rintro _ ⟨_, ⟨w, -, rfl⟩, rfl⟩
     exact (ψ w).2
   · rintro _ ⟨_, ⟨w, hw, rfl⟩, rfl⟩
-    rw [mem_centralizer_singleton_iff]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq]
     have h1 := congrArg (fun x => ((ψ x : alternatingGroup (Fin 9)) : Perm (Fin 9))) (hc w hw)
     simpa using h1
   · rw [Subgroup.card_map_of_injective (alternatingGroup (Fin 9)).subtype_injective,

@@ -342,12 +342,12 @@ theorem str83G4_z1_eq_inf_centralizer
         exact hu)
       have h2 : ρW (x * u * x⁻¹) v = v := mem_fixedSub.mp hv _ huA
       calc ρW u (ρW x⁻¹ v) = ρW x⁻¹ (ρW (x * u * x⁻¹) v) := by
-            rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+            rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
             congr 1
             group
         _ = ρW x⁻¹ v := by rw [h2]
     have h3 : ρW x (ρW x⁻¹ v) = v := by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     rw [← h3]
     exact Nsub.apply_mem_toSubmodule x (hL h1)
   have hupper : Z1 L1 L2 S ≤ V := by

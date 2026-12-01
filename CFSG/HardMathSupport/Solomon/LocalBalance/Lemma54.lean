@@ -166,7 +166,7 @@ theorem barX_ne_bot_of_comp [Finite G] {p : ℕ} {X L : Subgroup G} (hL : GLAPCo
   obtain ⟨-, hsimple⟩ := h3.2.2
   have := hsimple.toNontrivial
   have hss : Subsingleton (↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) ⧸
-      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) := inferInstance
+      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) := Quotient.instSubsingletonQuotient _
   exact (not_subsingleton_iff_nontrivial.2 inferInstance) hss
 
 theorem not_slob_of_le_lambdaOf [Finite G] {B : Subgroup G} {b : G} {L : Subgroup G}

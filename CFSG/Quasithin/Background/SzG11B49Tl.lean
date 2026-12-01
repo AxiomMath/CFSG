@@ -92,7 +92,7 @@ theorem exists_equiv_triple_of_eq {W : Type*} [AddCommGroup W] [Module (ZMod 2) 
     rw [hg₁z, hz₂']
   obtain ⟨g₂, hg₂z, hg₂₁, hg₂₂⟩ := exists_equiv_of_two_forms h₂ h₁₂ hψ0 hψ1 hz₂ hψz
   refine ⟨g₁ * g₂, ?_, ?_, ?_⟩
-  · rw [LinearEquiv.mul_apply, hg₂z, hg₁z]
+  · rw [mul_apply_eq_comp, hg₂z, hg₁z]
   · rw [coe_mul_eq_comp, ← LinearMap.comp_assoc, hg₁, hg₂₁]
   · rw [coe_mul_eq_comp, ← LinearMap.comp_assoc, hg₂₂]
 
@@ -110,7 +110,7 @@ theorem exists_equiv_triple {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
     (comp_equiv_ne_zero t h₁') (comp_equiv_ne_zero t h₂') (fun h => h₁₂' (comp_equiv_inj t h))
     hz₁ hz₂ (by change φ₁' (t z) = 0; rw [hfz, hz₁']) (by change φ₂' (t z) = 0; rw [hfz, hz₂'])
   refine ⟨t * g, ?_, ?_, ?_⟩
-  · rw [LinearEquiv.mul_apply, hgz, hfz]
+  · rw [mul_apply_eq_comp, hgz, hfz]
   · rw [coe_mul_eq_comp, ← LinearMap.comp_assoc]
     exact hg₁
   · rw [coe_mul_eq_comp, ← LinearMap.comp_assoc]

@@ -136,7 +136,7 @@ theorem rot_mem : F.rot ∈ TauCeti.QuadraticMap.orthogonalGroup Q :=
 
 theorem rot_pow_three : F.rot ^ 3 = 1 := by
   ext v
-  rw [pow_three, LinearEquiv.mul_apply, LinearEquiv.mul_apply, rot_apply, rot_apply, rot_apply,
+  rw [pow_three, mul_apply_eq_comp, mul_apply_eq_comp, rot_apply, rot_apply, rot_apply,
     rotL_cube]
   rfl
 
@@ -161,7 +161,7 @@ theorem rot_comm {G : EFrame Q} (h : F.Perp G) : F.rot * G.rot = G.rot * F.rot :
 theorem rot_pow_of_orth {v : V} (hv : F.Orth v) (n : ℕ) : (F.rot ^ n) v = v := by
   induction n with
   | zero => rfl
-  | succ n ih => rw [pow_succ, LinearEquiv.mul_apply, rot_apply, F.rotL_of_orth hv, ih]
+  | succ n ih => rw [pow_succ, mul_apply_eq_comp, rot_apply, F.rotL_of_orth hv, ih]
 
 theorem orth_rotL {G : EFrame Q} (h : F.Perp G) {v : V} (hv : G.Orth v) : G.Orth (F.rotL v) := by
   have h1 : G.Orth F.b := h.symm.1
@@ -173,7 +173,7 @@ theorem orth_rot_pow {G : EFrame Q} (h : F.Perp G) {v : V} (hv : G.Orth v) (n : 
     G.Orth ((F.rot ^ n) v) := by
   induction n with
   | zero => exact hv
-  | succ n ih => rw [pow_succ', LinearEquiv.mul_apply, rot_apply]; exact F.orth_rotL h ih
+  | succ n ih => rw [pow_succ', mul_apply_eq_comp, rot_apply]; exact F.orth_rotL h ih
 
 @[expose] noncomputable def proj : V →ₗ[K] V :=
   ((3 * F.c)⁻¹ • ((2 : K) • pol Q F.b + pol Q F.b')).smulRight F.b +

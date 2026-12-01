@@ -146,7 +146,7 @@ theorem dSL_sym2 (α : Kˣ) (a b c : K) :
   have hα0 : (α : K) ≠ 0 := α.ne_zero
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [dSL, sym2, Matrix.mul_apply, Fin.sum_univ_two, Matrix.transpose_apply] <;>
+    simp [dSL, sym2, Matrix.mul_apply, Fin.sum_univ_two] <;>
     first
       | (rw [mul_comm (α : K) b, mul_assoc, mul_inv_cancel₀ hα0, mul_one])
       | (rw [mul_comm _ b, mul_assoc, inv_mul_cancel₀ hα0, mul_one])
@@ -404,7 +404,7 @@ theorem torusHom_mul_tau_mul_inv (t : Fin 2 → Kˣ) {D : Matrix (Fin 2) (Fin 2)
       from coe_tau _]
   ext (i | i) (j | j) <;>
     simp [Matrix.mul_apply, diagonal_apply, fromBlocks_apply₁₁, fromBlocks_apply₁₂,
-      fromBlocks_apply₂₁, fromBlocks_apply₂₂, one_apply] <;> fin_cases i <;> fin_cases j <;> simp
+      fromBlocks_apply₂₁, fromBlocks_apply₂₂] <;> fin_cases i <;> fin_cases j <;> simp
 
 omit [Finite K] [CharP K 2] in
 theorem tau_zero : tau (transpose_zero (m := Fin 2) (n := Fin 2) (α := K)) = 1 := by

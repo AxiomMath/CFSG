@@ -112,7 +112,7 @@ theorem block_commutator_le (h : Setup28 W K S) (hR : Red28 W K S)
         rwa [h.hK.2.1] at this
       · have : ⁅k, r⁆ = (k * r * k⁻¹) * r⁻¹ := rfl
         rw [this]
-        exact W.mul_mem (Subgroup.Normal.conj_mem inferInstance r hr.2 k) (W.inv_mem hr.2)
+        exact W.mul_mem (Subgroup.Normal.conj_mem r hr.2 k) (W.inv_mem hr.2)
     exact hle hx
   exact ⟨hxR, hxV.2.2, fun r hr => V_central hxV r (pCoreOf_le_w1 hR hr)⟩
 

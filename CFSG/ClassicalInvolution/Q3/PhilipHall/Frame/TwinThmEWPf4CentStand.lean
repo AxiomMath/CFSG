@@ -10,8 +10,6 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWQuotCent
 
 public section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
 
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
@@ -25,7 +23,7 @@ open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE
 
 section CentStand
 
-variable [PrintedQuotOdd] [PrintedQuotCent]
+variable (hOdd : PrintedQuotOdd) (hCent : PrintedQuotCent)
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {N : Subgroup G} [N.Normal]
   {K : Subgroup G} {S : Sylow 2 G} {R W H : Subgroup G}
@@ -63,6 +61,7 @@ theorem CentQuotQ8.exists_lift_dstarComp (c : CentQuotQ8 Ω N) {K : Subgroup G} 
   exact CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE.CentEng.exists_lift_dstarComp
     c.toCentQuotGen hK hMb
 
+include hCent in
 theorem MinCexQ8.cent_quot_stand (c : MinCexQ8 Ω K S R W H) (hc : CentQuotQ8 Ω N) (hNH : N ≤ H) :
     ∃ (Sb : Sylow 2 (G ⧸ N)) (Rb Wb : Subgroup (G ⧸ N)),
       EStandQ8 (quotFamily Ω N) (K.map (QuotientGroup.mk' N)) Sb Rb Wb ∧
@@ -120,12 +119,13 @@ theorem MinCexQ8.cent_quot_trans (c : MinCexQ8 Ω K S R W H) (hc : CentQuotQ8 Ω
   refine ⟨QuotientGroup.mk' N h, Subgroup.mem_map_of_mem _ hhH, ?_⟩
   rw [← hMeq, ← hh, AscQuot.map_conjSub]
 
+include hCent in
 theorem MinCexQ8.eq_bot_of_central (c : MinCexQ8 Ω K S R W H) {N : Subgroup G} [N.Normal]
     (hNc : N ≤ Subgroup.center G) (hN2 : IsPGroup 2 ↥N) (hNH : N ≤ H)
     (hmeet : ∀ J ∈ Ω, J ⊓ N = ⊥) : N = ⊥ := by
   by_contra hne
   have hc : CentQuotQ8 Ω N := centQuotQ8 c.stand.hyp c.stand.q8 hNc hN2 hmeet
-  obtain ⟨Sb, Rb, Wb, hst, hCb⟩ := c.cent_quot_stand hc hNH
+  obtain ⟨Sb, Rb, Wb, hst, hCb⟩ := c.cent_quot_stand hCent hc hNH
   have h1 := c.minimal (G ⧸ N) (AscE186.natCard_quotient_lt hne) (quotFamily Ω N)
     (K.map (QuotientGroup.mk' N)) Sb Rb Wb (H.map (QuotientGroup.mk' N)) hst
     ⟨c.cent_quot_trans hc, hCb⟩

@@ -75,7 +75,7 @@ theorem cq_card_centralizer_dvd_alt {n : ℕ} (t : alternatingGroup (Fin n)) :
   have hx' : x * t = t * x := Subgroup.mem_centralizer_singleton_iff.1 hx
   rw [Subgroup.mem_centralizer_singleton_iff]
   have h := congrArg (fun y : alternatingGroup (Fin n) => (y : Equiv.Perm (Fin n))) hx'
-  simpa using h
+  exact h
 
 theorem cq_card_centralizer_replicate {n q k : ℕ} (σ : Equiv.Perm (Fin n)) (hk1 : 1 ≤ k)
     (hk : σ.cycleType = Multiset.replicate k q) :
@@ -115,7 +115,7 @@ theorem centCompQuasi_alt_eight_three_cycle {x : alternatingGroup (Fin 8)}
     rw [Finset.card_compl, h1]
     simp
   obtain ⟨e⟩ := nonempty_range_ofSubtype_equiv σ.supportᶜ 5 hcard5
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup ↥(alternatingGroup.ofSubtype σ.supportᶜ).range := e.isSimpleGroup
   have hJeq : J = (alternatingGroup.ofSubtype σ.supportᶜ).range :=
     eq_of_isSubnormal_of_isSimpleGroup (glaPComponent_of_le hr hJ hJF hFC).2.1

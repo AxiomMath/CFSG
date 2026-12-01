@@ -17,7 +17,8 @@ variable {β : MulAut H} {Z K : Subgroup H} {z₀ : H}
 omit [Finite H] in
 theorem e34_K_simple (hd : FF79APData β Z K z₀) : IsSimpleGroup ↥K := by
   obtain ⟨e⟩ := hd.K_a5
-  have := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) :=
+    alternatingGroup.isSimpleGroup (by simp)
   exact e.isSimpleGroup
 
 omit [Finite H] in

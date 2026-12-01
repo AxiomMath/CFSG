@@ -558,7 +558,7 @@ theorem colNode_sound {G : Mats} {T : Tabs} {D : CRec} (hG : MatsOK G) (hT : tab
       refine ⟨mask, ?_⟩
       rw [inv_one, mul_one, one_mul, e]
       group
-      all_goals rfl
+      rw [hbv, hr]
     ·
       rw [ite_eq_right hk1, Bool.and_eq_true] at hk
       obtain ⟨-, hk⟩ := hk
@@ -594,7 +594,7 @@ theorem colNode_sound {G : Mats} {T : Tabs} {D : CRec} (hG : MatsOK G) (hT : tab
       refine ⟨mask, ?_⟩
       rw [e2]
       group
-      all_goals rfl
+      rw [hbv, hr]
 
 end Sound
 

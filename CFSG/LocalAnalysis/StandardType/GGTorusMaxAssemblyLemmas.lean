@@ -103,7 +103,9 @@ theorem tmAsm_case_parabolic {G : Type*} [Group G] [Finite G] (E P H : Subgroup 
   have h2 : 3 ^ (c + 1) ∣ Nat.card (H ⧸ P.subgroupOf H) := hdvd.trans h1
   have hpos : Nat.card (H ⧸ P.subgroupOf H) ≠ 0 := Nat.card_pos.ne'
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h3 := (padicValNat_dvd_iff_le (p := 3) hpos).1 h2
+  have h3 : c + 1 ≤ padicValNat 3 (Nat.card (H ⧸ P.subgroupOf H)) := by
+    rw [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le (p := 3) hpos).1 h2
   omega
 
 theorem tmAsm_case_normal_three {G : Type*} [Group G] [Finite G] (E H Q : Subgroup G)

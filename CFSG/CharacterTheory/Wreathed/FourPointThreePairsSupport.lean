@@ -18,7 +18,7 @@ theorem end_commute_of_finrank_eq_one {V : Type*} [AddCommGroup V] [Module ℂ V
   obtain ⟨c₂, hc₂⟩ := hv (f₂ v)
   ext w
   obtain ⟨c, rfl⟩ := hv w
-  simp only [Module.End.mul_apply, map_smul]
+  simp only [mul_apply_eq_comp, map_smul]
   rw [← hc₂, ← hc₁, map_smul, map_smul, ← hc₁, ← hc₂]
   simp only [smul_smul, mul_comm c₂ c₁]
 

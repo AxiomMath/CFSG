@@ -61,7 +61,7 @@ private lemma mulLeftEquiv_symm_toLinearMap (s : Eˣ) :
 private lemma mulLeftEquiv_mul (s t : Eˣ) :
     mulLeftEquiv k s * mulLeftEquiv k t = mulLeftEquiv k (s * t) := by
   ext x
-  rw [LinearEquiv.mul_apply, mulLeftEquiv_apply, mulLeftEquiv_apply, mulLeftEquiv_apply,
+  rw [mul_apply_eq_comp, mulLeftEquiv_apply, mulLeftEquiv_apply, mulLeftEquiv_apply,
     Units.val_mul, mul_assoc]
 
 private lemma mulLeftEquiv_one : mulLeftEquiv k (1 : Eˣ) = 1 := by

@@ -34,7 +34,7 @@ private theorem spinAction_rankOne_vec0 (h0 : 0 < n - 1) {k : Fin (n - 1)} (hk :
     { carrier := {y | ∀ u, spinAction (quadMinus n F b c) y (minusVec n ⟨0, h0⟩ u) =
         minusVec n ⟨0, h0⟩ u}
       mul_mem' := fun {x y} hx hy u => by
-        rw [map_mul, LinearEquiv.mul_apply, hy u, hx u]
+        rw [map_mul, mul_apply_eq_comp, hy u, hx u]
       one_mem' := fun u => by simp
       inv_mem' := fun {x} hx u => by
         have h1 := hx u
@@ -42,7 +42,7 @@ private theorem spinAction_rankOne_vec0 (h0 : 0 < n - 1) {k : Fin (n - 1)} (hk :
             = spinAction (quadMinus n F b c) x⁻¹
                 (spinAction (quadMinus n F b c) x (minusVec n ⟨0, h0⟩ u)) := by rw [h1]
           _ = minusVec n ⟨0, h0⟩ u := by
-            rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+            rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
             rfl }
   have hle : rankOne (minusDatum n hirr).rootGroup k ≤ Fix0 := by
     unfold rankOne

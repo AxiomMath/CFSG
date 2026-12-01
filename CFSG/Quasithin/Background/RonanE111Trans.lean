@@ -33,7 +33,7 @@ theorem transfer_mk_comm_iff {H K : Subgroup G} [H.Normal] [K.Normal] (hHK : H �
       b * a = a * b := by
   constructor
   · intro h
-    have hconj : a * b * a⁻¹ ∈ H := Subgroup.Normal.conj_mem inferInstance b hb a
+    have hconj : a * b * a⁻¹ ∈ H := Subgroup.Normal.conj_mem b hb a
     have hc : a * b * a⁻¹ * b⁻¹ ∈ H := H.mul_mem hconj (H.inv_mem hb)
     have hπ : QuotientGroup.mk' K (a * b * a⁻¹ * b⁻¹) = QuotientGroup.mk' K 1 := by
       rw [map_one]
@@ -80,7 +80,7 @@ theorem transfer_normalizer {H K T : Subgroup G} [H.Normal] [K.Normal] (hHK : H 
       simp only [map_mul, map_inv]
     rw [← h2] at h1
     obtain ⟨t', ht', hpt⟩ := Subgroup.mem_map.mp h1
-    have hzt : z * t * z⁻¹ ∈ H := Subgroup.Normal.conj_mem inferInstance t (hTH ht) z
+    have hzt : z * t * z⁻¹ ∈ H := Subgroup.Normal.conj_mem t (hTH ht) z
     have heq : t' = z * t * z⁻¹ := transfer_eq_of_mk_eq hHK (hTH ht') hzt hpt
     rw [← heq]
     exact ht'

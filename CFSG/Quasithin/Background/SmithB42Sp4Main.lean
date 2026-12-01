@@ -99,7 +99,8 @@ theorem natural_facts (hV : ∀ v : V, v ^ 2 = 1) {G L : Subgroup (MulAut V)} (h
       exact h1
     · have hrk : rk ↥R = 3 * n := by
         rw [← rk_map_congrHom e, hRe, rk, card_radImage, hK, ← pow_mul, mul_comm]
-        exact @padicValNat.prime_pow 2 ⟨Nat.prime_two⟩ _
+        rw [Nat.padicValNat_def]
+        exact Nat.multiplicity_prime_pow (p := 2) _
       have hidx : rkIdx (fixV R) = 2 * n := by
         rw [← rkIdx_fixV_map_congrHom e, hRe]
         have h1 := (fixV (radImage K)).card_mul_index
@@ -111,7 +112,8 @@ theorem natural_facts (hV : ∀ v : V, v ^ 2 = 1) {G L : Subgroup (MulAut V)} (h
             ring
           rw [Nat.eq_of_mul_eq_mul_left (by positivity) h3, ← pow_mul, mul_comm]
         rw [rkIdx, h2]
-        exact @padicValNat.prime_pow 2 ⟨Nat.prime_two⟩ _
+        rw [Nat.padicValNat_def]
+        exact Nat.multiplicity_prime_pow (p := 2) _
       rw [rAV, hrk, hidx]
       have hn0 : (n : ℚ) ≠ 0 := by
         rw [Nat.cast_ne_zero]

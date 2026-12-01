@@ -132,8 +132,8 @@ private theorem w183_finrank_range_norm_inv (A A' : Q →ₗ[ZMod 2] Q)
       rw [LinearMap.range_eq_top]
       intro y
       refine ⟨(A' ^ (r - 1)) y, ?_⟩
-      rw [← Module.End.mul_apply, ← hcomm.symm.mul_pow, hAA', one_pow,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← hcomm.symm.mul_pow, hAA', one_pow,
+        one_apply_eq_self]
     have hBA : (∑ i ∈ Finset.range r, A' ^ i) * A ^ (r - 1) =
         (∑ i ∈ Finset.range r, A ^ i) := by
       rw [Finset.sum_mul, ← Finset.sum_range_reflect (fun i => A ^ i) r]

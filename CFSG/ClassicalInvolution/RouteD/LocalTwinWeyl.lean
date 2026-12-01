@@ -43,7 +43,7 @@ theorem exists_weyl_of_charReach {v w : Fin D.rank → ZMod 2} (h : CharReach D.
     ∃ W₀ : (coxeterMatrix D.isFiniteType).Group, ∀ j,
       charOf v (weylAction D.isFiniteType W₀ (Pi.single j 1)) = w j := by
   induction h with
-  | refl => exact ⟨1, fun j => by rw [map_one, Module.End.one_apply, charOf_single]⟩
+  | refl => exact ⟨1, fun j => by rw [map_one, one_apply_eq_self, charOf_single]⟩
   | @tail b c _ hs ih =>
     obtain ⟨i, rfl⟩ := hs
     obtain ⟨W₀, hW₀⟩ := ih

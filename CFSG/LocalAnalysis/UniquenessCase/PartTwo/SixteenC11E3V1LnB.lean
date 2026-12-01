@@ -62,7 +62,7 @@ theorem s1611e3_v1_ln3_comm_rank {J : Type} [CommGroup J]
     s hs hs1 (by rw [pow_two]; exact hs2)
   have hrk : rk ↥(commSub (⊤ : Subgroup J) (Subgroup.zpowers s)) = 2 := by
     unfold rk
-    rw [hcover.1, show (4 : ℕ) = 2 ^ 2 by norm_num, padicValNat.prime_pow]
+    rw [hcover.1, show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   exact hrk.ge
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

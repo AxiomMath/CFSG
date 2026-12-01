@@ -28,7 +28,7 @@ variable {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V]
     apply LinearMap.ext
     intro x
     simp only [QuadraticAlgebra.re_mul, QuadraticAlgebra.im_mul, LinearMap.add_apply,
-      LinearMap.smul_apply, Module.End.one_apply, LinearEquiv.coe_toLinearMap, Module.End.mul_apply,
+      LinearMap.smul_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap, mul_apply_eq_comp,
       map_add, map_smul, hsq]
     module
   map_zero' := by ext x; simp
@@ -36,7 +36,7 @@ variable {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V]
     apply LinearMap.ext
     intro x
     simp only [QuadraticAlgebra.re_add, QuadraticAlgebra.im_add, LinearMap.add_apply,
-      LinearMap.smul_apply, Module.End.one_apply, LinearEquiv.coe_toLinearMap]
+      LinearMap.smul_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap]
     module
 
 @[expose, instance_reducible] def modE (A : V ≃ₗ[K] V) (c₀ : K) (hsq : ∀ x, A (A x) = c₀ • x) :

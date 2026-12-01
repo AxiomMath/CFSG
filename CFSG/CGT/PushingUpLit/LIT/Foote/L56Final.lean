@@ -194,7 +194,7 @@ theorem not_conj_le_of_ne {J T S V : Subgroup G} (hS : SylowFrame J T S)
       refine sup_le (fun x hx => ?_) (fun s hs => ?_)
       · rw [Subgroup.mem_centralizer_singleton_iff]
         exact hVc x (hQV hx) _ haV
-      · rw [Subgroup.mem_centralizer_singleton_iff]
+      · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
         rw [mem_rightConjugate_iff] at hs
         have hc := hQc q hq _ hs
         have e1 : s * (y⁻¹ * q * y) = y⁻¹ * ((y * s * y⁻¹) * q) * y := by group

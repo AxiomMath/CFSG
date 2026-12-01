@@ -68,7 +68,7 @@ theorem rootScale_of_nf (σ : Representation K G X) {j : ℕ}
   have key : σ (D.x α c) - 1 = c ^ 2 ^ j • (σ (D.x α 1) - 1) := by
     refine LinearMap.ext_on hb.span_eq ?_
     rintro _ ⟨a, ha, rfl⟩
-    simp only [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply,
+    simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
       hb.root α hα c a ha, hb.root α hα 1 a ha, one_pow, one_smul, add_sub_cancel_left]
     split_ifs <;> simp
   have := LinearMap.congr_fun key y
@@ -103,12 +103,12 @@ theorem addSubgroup_eq_of_rootScale (S : Submodule K X) (hS : ∀ g, ∀ x ∈ S
       exact M.sub_mem (hM _ _ hy) hy
     | one =>
       intro y hy k
-      rw [map_one, Module.End.one_apply, sub_self, smul_zero]
+      rw [map_one, one_apply_eq_self, sub_self, smul_zero]
       exact M.zero_mem
     | mul g h _ _ ihg ihh =>
       intro y hy k
       have e : ρ (g * h) y - y = ρ g (ρ h y - y) + (ρ g y - y) := by
-        rw [map_mul, Module.End.mul_apply, map_sub]
+        rw [map_mul, mul_apply_eq_comp, map_sub]
         abel
       rw [e, smul_add, ← map_smul]
       exact M.add_mem (hM _ _ (ihh y hy k)) (ihg y hy k)
@@ -116,7 +116,7 @@ theorem addSubgroup_eq_of_rootScale (S : Submodule K X) (hS : ∀ g, ∀ x ∈ S
       intro y hy k
       have hy' : ρ g⁻¹ y ∈ M := hM _ _ hy
       have e : ρ g (ρ g⁻¹ y) = y := by
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
       have := M.neg_mem (ihg _ hy' k)
       rw [e, ← smul_neg, neg_sub] at this
       exact this
@@ -136,7 +136,7 @@ theorem addSubgroup_eq_of_rootScale (S : Submodule K X) (hS : ∀ g, ∀ x ∈ S
     have : N ≤ N.comap (ρ h) := Submodule.span_le.2 (by
       rintro _ ⟨g, rfl⟩
       have e : ρ h (ρ g y - y) = (ρ (h * g) y - y) - (ρ h y - y) := by
-        rw [map_sub, map_mul, Module.End.mul_apply]
+        rw [map_sub, map_mul, mul_apply_eq_comp]
         abel
       show ρ h (ρ g y - y) ∈ N
       rw [e]

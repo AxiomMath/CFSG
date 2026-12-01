@@ -14,6 +14,7 @@ open CFSG.Quasithin.H13.Cor332 (TwoLocalsSolvable twoLocalsSolvable_of_fusionIsB
 
 theorem not_isSolvable_alt5 : ¬ Group.IsSolvable (alternatingGroup (Fin 5)) := by
   intro h
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hc := (IsSimpleGroup.comm_iff_isSolvable (G := alternatingGroup (Fin 5))).2 h
   let a : alternatingGroup (Fin 5) :=
     ⟨Equiv.swap 0 1 * Equiv.swap 1 2, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩

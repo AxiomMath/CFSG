@@ -108,7 +108,7 @@ theorem eq_or_fixfree_on {M : Type*} [AddCommGroup M] [Module (ZMod 2) M]
     | zero => intro a; rfl
     | succ k ih =>
       intro a
-      rw [pow_succ', LinearEquiv.mul_apply, pow_succ', LinearEquiv.mul_apply, ← ih]
+      rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_apply_eq_comp, ← ih]
       rfl
   have he5 : eA ^ 5 = 1 := LinearEquiv.ext fun a => Subtype.ext (by rw [hpow, hf]; rfl)
   rcases eq_or_fixfree_of_pow_five hA he5 with h | h

@@ -243,16 +243,16 @@ theorem G38_of
       refine ⟨Subgroup.mem_top _, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
       have hqa : (q : G) * a' = a' * q :=
         Subgroup.mem_centralizer_singleton_iff.mp (hQn.1 (Subgroup.mem_subgroupOf.mp hq)).2
+      show π q * π a' = π a' * π q
       rw [← map_mul, ← map_mul]
-      congr 1
-      exact Subtype.ext hqa
+      exact congrArg π (Subtype.ext hqa)
     · rintro _ ⟨q, hq, rfl⟩
       refine ⟨Subgroup.mem_top _, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
       have hqa : (q : G) * a' = a' * q :=
         Subgroup.mem_centralizer_singleton_iff.mp (hQn.1 (Subgroup.mem_subgroupOf.mp hq)).2
+      show π q * π a' = π a' * π q
       rw [← map_mul, ← map_mul]
-      congr 1
-      exact Subtype.ext hqa
+      exact congrArg π (Subtype.ext hqa)
     ·
       intro x hx y hy
       have : Fact (IsPGroup 2 (Subgroup.zpowers a')) := ⟨by

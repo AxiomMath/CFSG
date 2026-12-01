@@ -105,11 +105,11 @@ variable (W) in
       map_smul' := fun c φ => LinearMap.comp_smul _ _ _ }
   map_one' := LinearMap.ext fun φ => LinearMap.ext fun x => by
     change τ (1, 1) (φ x) = φ x
-    rw [show ((1, 1) : G₁ × G₂) = 1 from rfl, map_one, Module.End.one_apply]
+    rw [show ((1, 1) : G₁ × G₂) = 1 from rfl, map_one, one_apply_eq_self]
   map_mul' h h' := LinearMap.ext fun φ => LinearMap.ext fun x => by
     change τ (1, h * h') (φ x) = τ (1, h) (τ (1, h') (φ x))
     rw [show ((1, h * h') : G₁ × G₂) = (1, h) * (1, h') by rw [Prod.mk_mul_mk, one_mul], map_mul,
-      Module.End.mul_apply]
+      mul_apply_eq_comp]
 
 theorem homRep_apply (τ : Representation k (G₁ × G₂) U) (h : G₂) (φ : W →ₗ[k] U) (x : W) :
     homRep W τ h φ x = τ (1, h) (φ x) :=
@@ -117,12 +117,12 @@ theorem homRep_apply (τ : Representation k (G₁ × G₂) U) (h : G₂) (φ : W
 
 theorem rep_one_mul (τ : Representation k (G₁ × G₂) U) (g : G₁) (h : G₂) (v : U) :
     τ (1, h) (τ (g, 1) v) = τ (g, h) v := by
-  rw [← Module.End.mul_apply, ← map_mul, Prod.mk_mul_mk, one_mul, mul_one]
+  rw [← mul_apply_eq_comp, ← map_mul, Prod.mk_mul_mk, one_mul, mul_one]
 
 theorem isInv_homSpace (τ : Representation k (G₁ × G₂) U) (A : Representation k G₁ W) :
     IsInv (homRep W τ) (homSpace τ A) := by
   intro h φ hφ g x
-  rw [homRep_apply, homRep_apply, hφ, rep_one_mul, ← Module.End.mul_apply, ← map_mul,
+  rw [homRep_apply, homRep_apply, hφ, rep_one_mul, ← mul_apply_eq_comp, ← map_mul,
     Prod.mk_mul_mk, one_mul, mul_one]
 
 theorem lift_flip_outer (τ : Representation k (G₁ × G₂) U) (A : Representation k G₁ W)

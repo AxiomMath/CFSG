@@ -84,11 +84,11 @@ theorem exists_equiv {C : Finset (Fin 4 → ZMod (Nat.card Kˣ))} {j : ℕ}
       mul_mem' := by
         intro g h hg hh x
         calc e (ρ (g * h) x) = e (ρ g (ρ h x)) := by
-              simp only [map_mul, Module.End.mul_apply]
+              simp only [map_mul, mul_apply_eq_comp]
           _ = ρ' g (e (ρ h x)) := hg _
           _ = ρ' g (ρ' h (e x)) := by rw [hh]
           _ = ρ' (g * h) (e x) := by
-              simp only [map_mul, Module.End.mul_apply]
+              simp only [map_mul, mul_apply_eq_comp]
       inv_mem' := by
         intro g hg x
         have h1 : ρ' g (e (ρ g⁻¹ x)) = e x := by
@@ -141,7 +141,7 @@ private theorem exists_eq_smul_b {C : Finset (Fin 4 → ZMod (Nat.card Kˣ))} {j
     rw [mem_wtSpace]
     intro t
     have h := congrArg (fun f : Module.End K X => f (b a)) (hT (D.h t))
-    simp only [Module.End.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     rw [hb.rho_h t a.2, map_smul] at h
     exact h.symm
   let d : C → K := fun x => hb.basis.repr (T (b a)) x
@@ -192,7 +192,7 @@ private theorem coeff_step {C : Finset (Fin 4 → ZMod (Nat.card Kˣ))} {j : ℕ
     rw [hb.act α hα 1 a a.2, ite_eq_left hcond, h.symm]
     simp
   have h := congrArg (fun f : Module.End K X => f (b a)) (hT (D.x α 1))
-  simp only [Module.End.mul_apply] at h
+  simp only [mul_apply_eq_comp] at h
   rw [hact, map_add, hca, hca', map_smul, hact, smul_add] at h
   have hcoef := congrArg (fun z : X => hb.basis.repr z a') (add_left_cancel h)
   simpa [← hb.basis_apply] using hcoef
@@ -236,7 +236,7 @@ theorem exists_eq_smul {C : Finset (Fin 4 → ZMod (Nat.card Kˣ))} {j : ℕ}
   refine ⟨c a₀', ?_⟩
   refine hb.basis.ext fun a => ?_
   rw [hb.basis_apply a]
-  simp only [LinearMap.smul_apply, Module.End.one_apply]
+  simp only [LinearMap.smul_apply, one_apply_eq_self]
   rw [hc a, hall a]
 
 end IsNormalForm

@@ -153,7 +153,7 @@ theorem eq_bot_of_normal_isPGroup {U : Type*} [Group U] [IsKleinFour U]
   obtain ⟨c, hccube⟩ := c0
   have hc3 : c ^ 3 = 1 := mem_cubeSubgroup.mp hccube
   have hc1 : c ≠ 1 := fun h => hc0 (Subtype.ext h)
-  have hconj : c * T * c⁻¹ ∈ N := Subgroup.Normal.conj_mem inferInstance _ hTN _
+  have hconj : c * T * c⁻¹ ∈ N := Subgroup.Normal.conj_mem _ hTN _
   have hne1 : (⟨c * T * c⁻¹, hconj⟩ : ↥N) ≠ 1 := by
     intro h
     apply hT1

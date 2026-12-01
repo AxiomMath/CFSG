@@ -73,7 +73,7 @@ theorem rootGroup_simple_reflect_le {K : Subgroup G} {j : Fin D.rank} (hj : n j 
     weylAction_mem_roots D.isFiniteType ((cs).simple j) hγ
   have hss : ρ ((cs).simple j) (ρ ((cs).simple j) γ) = γ := by
     rw [← weylAction_mul_apply D.isFiniteType, CoxeterSystem.simple_mul_simple_self cs j, map_one,
-      Module.End.one_apply]
+      one_apply_eq_self]
   have h₁ : n j * y * (n j)⁻¹ ∈ D.rootGroup γ := by
     simpa only [hss] using hct.conj_mem j _ hmem y hy
   have h₂ : (n j)⁻¹ * (n j * y * (n j)⁻¹) * n j ∈ K :=
@@ -87,7 +87,7 @@ theorem rootGroup_wordProd_single_le_leviC {ω : List (Fin D.rank)}
   induction ω with
   | nil => simpa using rootGroup_single_le_leviC_of_mem_range (D := D) hm'
   | cons j ω ih =>
-    rw [CoxeterSystem.wordProd_cons cs, map_mul, Module.End.mul_apply]
+    rw [CoxeterSystem.wordProd_cons cs, map_mul, mul_apply_eq_comp]
     have hΦ := isCTRootSystem D.isFiniteType D.divisible
     exact rootGroup_simple_reflect_le hct (n_mem_leviC_of_mem_range hct (hω j (by simp)))
       (weylAction_mem_roots D.isFiniteType _ (hΦ.single_mem m'))

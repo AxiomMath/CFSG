@@ -15,30 +15,30 @@ instance perfectResidual_characteristic' : (perfectResidual G).Characteristic :=
   CFSG.RankThreeCoreUniqueness.Helpers.perfectResidual_characteristic (G := G)
 
 theorem exists_perfectResidual_eq_derivedSeries [Finite G] :
-    ∃ n : ℕ, perfectResidual G = derivedSeries G n ∧
-      derivedSeries G n = derivedSeries G (n + 1) := by
+    ∃ n : ℕ, perfectResidual G = Subgroup.derivedSeries G n ∧
+      Subgroup.derivedSeries G n = Subgroup.derivedSeries G (n + 1) := by
   obtain ⟨n, hn⟩ := finite_perfectResidual_eq_derivedSeries (G := G)
-  refine ⟨n, hn, le_antisymm ?_ (derivedSeries_antitone G (Nat.le_succ n))⟩
+  refine ⟨n, hn, le_antisymm ?_ (Subgroup.derivedSeries_antitone G (Nat.le_succ n))⟩
   rw [← hn]
   exact iInf_le _ (n + 1)
 
 theorem isSolvable_quotient_iff_exists_derivedSeries_le (N : Subgroup G) [N.Normal] :
-    Group.IsSolvable (G ⧸ N) ↔ ∃ r : ℕ, derivedSeries G r ≤ N := by
+    Group.IsSolvable (G ⧸ N) ↔ ∃ r : ℕ, Subgroup.derivedSeries G r ≤ N := by
   constructor
   · rintro ⟨r, hr⟩
     refine ⟨r, ?_⟩
-    have h := map_derivedSeries_eq (QuotientGroup.mk'_surjective N) r
+    have h := Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective N) r
     rw [hr, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
     exact h
   · rintro ⟨r, hr⟩
     refine ⟨r, ?_⟩
-    rw [← map_derivedSeries_eq (QuotientGroup.mk'_surjective N) r, Subgroup.map_eq_bot_iff,
+    rw [← Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective N) r, Subgroup.map_eq_bot_iff,
       QuotientGroup.ker_mk']
     exact hr
 
 theorem perfect_residual_characterization [Finite G] :
-    (∃ n : ℕ, perfectResidual G = derivedSeries G n ∧
-      derivedSeries G n = derivedSeries G (n + 1)) ∧
+    (∃ n : ℕ, perfectResidual G = Subgroup.derivedSeries G n ∧
+      Subgroup.derivedSeries G n = Subgroup.derivedSeries G (n + 1)) ∧
     (perfectResidual G).Characteristic ∧ Group.IsPerfect (perfectResidual G) ∧
     Group.IsSolvable (G ⧸ perfectResidual G) ∧
     (∀ (N : Subgroup G) [N.Normal], Group.IsSolvable (G ⧸ N) ↔ perfectResidual G ≤ N) ∧

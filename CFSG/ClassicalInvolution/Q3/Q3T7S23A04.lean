@@ -372,11 +372,11 @@ theorem c23_9_genX_of (hE : Q3T7E.ThmEWithSylow3) : Q3T8.Asc77.C23_9_genX := by
     (Q3T8.Asc77.T7Y.sup_centralizer_eq_top hE (Q3T8.Asc77.c23_2_trans_proved) hs hd)
     (Q3T8.Asc77.c23_GammaU_proved G Ω K K' W z u e g hs hd) hs hd
 
-theorem c23_9_noZX_proved [Fact Q3T7E.ThmEWithSylow3] : Q3T8.Asc77.C23_9_noZX :=
-  Q3T8.Asc77.c23_9_noZX_of (Fact.out : Q3T7E.ThmEWithSylow3)
+theorem c23_9_noZX_proved (hE : Q3T7E.ThmEWithSylow3) : Q3T8.Asc77.C23_9_noZX :=
+  Q3T8.Asc77.c23_9_noZX_of hE
 
-theorem c23_9_genX_proved [Fact Q3T7E.ThmEWithSylow3] : Q3T8.Asc77.C23_9_genX :=
-  Q3T8.Asc77.c23_9_genX_of (Fact.out : Q3T7E.ThmEWithSylow3)
+theorem c23_9_genX_proved (hE : Q3T7E.ThmEWithSylow3) : Q3T8.Asc77.C23_9_genX :=
+  Q3T8.Asc77.c23_9_genX_of hE
 end Asc77
 
 end

@@ -81,7 +81,7 @@ theorem isSwap_theta_symm_transv (c : ZMod 2 ≃+* K) {v : V4 K} (hv : v ≠ 0) 
 theorem transv_not_mem_commutator (c : ZMod 2 ≃+* K) {v : V4 K} (hv : v ≠ 0) :
     transv v 1 ∉ commutator (Sp4 K) := by
   intro h
-  have hle := Abelianization.commutator_subset_ker
+  have hle := Group.Abelianization.commutator_le_ker
     (Equiv.Perm.sign.comp (B5FinSp.theta c).symm.toMonoidHom)
   have h1 := hle h
   rw [MonoidHom.mem_ker, MonoidHom.comp_apply] at h1

@@ -248,7 +248,7 @@ theorem ggCartanRefl_lift {p : ℕ} {Λ : Type*} [Fintype Λ] [DecidableEq Λ] {
     have hss : s i * s i = 1 := by
       apply LinearEquiv.ext
       intro v
-      simp only [LinearEquiv.mul_apply, LinearEquiv.coe_one, id_eq, hs i, map_sub, map_smul,
+      simp only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq, hs i, map_sub, map_smul,
         htβ, hCd i]
       module
     exact mul_eq_one_iff_inv_eq.mp hss
@@ -277,9 +277,9 @@ theorem ggCartanRefl_lift {p : ℕ} {Λ : Type*} [Fintype Λ] [DecidableEq Λ] {
           _ = U₂ᵀ * C * U₂ := by rw [h3]
           _ = C := k3
       · intro c
-        rw [LinearEquiv.mul_apply, k4 c, h4 (U₂ *ᵥ c), ← Matrix.mulVec_mulVec]
+        rw [mul_apply_eq_comp, k4 c, h4 (U₂ *ᵥ c), ← Matrix.mulVec_mulVec]
       · intro a v
-        rw [_root_.mul_inv_rev, LinearEquiv.mul_apply, k5 a (u₁⁻¹ v), h5 (U₂ *ᵥ a) v,
+        rw [_root_.mul_inv_rev, mul_apply_eq_comp, k5 a (u₁⁻¹ v), h5 (U₂ *ᵥ a) v,
           Matrix.mulVec_mulVec]
     · rintro u _ ⟨U, Ui, h1, h2, h3, h4, h5⟩
       refine ⟨Ui, U, h2, h1, ?_, ?_, ?_⟩
@@ -290,12 +290,12 @@ theorem ggCartanRefl_lift {p : ℕ} {Λ : Type*} [Fintype Λ] [DecidableEq Λ] {
         have hthis : u (∑ l, (((Ui *ᵥ c) l : ℤ) : ZMod p) • t l) =
             ∑ l, ((c l : ℤ) : ZMod p) • t l := by
           rw [h4 (Ui *ᵥ c), Matrix.mulVec_mulVec, h1, Matrix.one_mulVec]
-        rw [← hthis, ← LinearEquiv.mul_apply, inv_mul_cancel]
+        rw [← hthis, ← mul_apply_eq_comp, inv_mul_cancel]
         simp
       · intro a v
         rw [inv_inv]
         have h := h5 (Ui *ᵥ a) (u v)
-        simp only [← LinearEquiv.mul_apply, inv_mul_cancel, LinearEquiv.coe_one, id_eq] at h
+        simp only [← mul_apply_eq_comp, inv_mul_cancel, FunLike.coe_one_eq_id, id_eq] at h
         rw [Matrix.mulVec_mulVec, h1, Matrix.one_mulVec] at h
         exact h.symm
   exact key u hu
@@ -329,7 +329,7 @@ theorem ggCartanRefl_conj_apply {p : ℕ} {Λ : Type*} [Fintype Λ] [DecidableEq
     rw [← hsum_β, hUβ (Pi.single i (1 : ℤ)) v]
   calc
     (u * s i * u⁻¹) v = u (s i (u⁻¹ v)) := by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp]
     _ = u (u⁻¹ v - β i (u⁻¹ v) • t i) := by rw [hs]
     _ = u (u⁻¹ v) - β i (u⁻¹ v) • u (t i) := by rw [map_sub, map_smul]
     _ = v - (∑ l, (((U *ᵥ Pi.single i (1 : ℤ)) l : ℤ) : ZMod p) • β l) v •
@@ -491,7 +491,7 @@ theorem ggReflConj_of_reflClosed {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {V : Ty
     r ∈ ggReflConj s := by
   have hr2 : r ^ 2 = 1 := by
     refine LinearEquiv.ext fun v => ?_
-    rw [pow_two, LinearEquiv.mul_apply]
+    rw [pow_two, mul_apply_eq_comp]
     change r (r v) = v
     rw [hr v, hr (v - α v • h)]
     exact ggReflConj_of_reflClosed_sq_aux α h hα v

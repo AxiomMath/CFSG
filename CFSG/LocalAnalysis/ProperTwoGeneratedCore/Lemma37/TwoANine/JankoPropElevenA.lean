@@ -95,7 +95,9 @@ theorem mem_normalizer_centralizer {A : Subgroup G} {g : G} (hg : g ∈ normaliz
 
 theorem mem_centralizer_singleton_iff_conj {u x : G} :
     x ∈ centralizer ({u} : Set G) ↔ u * x * u⁻¹ = x := by
-  rw [mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul, eq_comm]
+  exact mem_centralizer_singleton_iff.trans <|
+    (commute_iff_eq x u).trans <|
+      eq_comm.trans mul_inv_eq_iff_eq_mul.symm
 
 theorem mem_normalizer_centralizer_singleton {u g : G} (h : g * u = u * g) :
     g ∈ normalizer (centralizer ({u} : Set G) : Set G) := by

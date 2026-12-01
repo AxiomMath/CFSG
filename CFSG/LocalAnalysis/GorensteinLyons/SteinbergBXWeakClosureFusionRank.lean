@@ -200,7 +200,7 @@ theorem goldschmidt_weak_closure_fusion_rank_frontier [Finite D] (S : Sylow 2 D)
     rw [← h3, h1, h2]
   set C := E ⊓ centralizer ({t} : Set D) with hCdef
   have hmemC : ∀ e, e ∈ C ↔ e ∈ E ∧ e * t = t * e := fun e => by
-    rw [hCdef, mem_inf, mem_centralizer_singleton_iff]
+    rw [hCdef, mem_inf, mem_centralizer_singleton_iff, Commute, SemiconjBy]
   have hδC : ∀ e ∈ E, δ e = 1 ↔ e * t = t * e := by
     intro e he
     simp only [hδdef]

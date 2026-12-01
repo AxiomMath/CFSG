@@ -272,7 +272,7 @@ theorem finrank_range_eq {d : ℕ} (hDcard : Nat.card (EndRing ρ) = 2 ^ d) {m :
     exact Nat.pow_left_injective he0.ne' h1
   have hker : Nat.card {w : W // ρ z w = w} = Nat.card (LinearMap.ker (ρ z - 1)) :=
     Nat.card_congr (Equiv.subtypeEquivRight fun w => by
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero])
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero])
   have hkerF : Module.finrank (ZMod 2) (LinearMap.ker (ρ z - 1)) = d * (4 ^ S.card - r) := by
     have h1 := natCard_eq_two_pow_finrank (LinearMap.ker (ρ z - 1))
     rw [← hker, hfixW] at h1

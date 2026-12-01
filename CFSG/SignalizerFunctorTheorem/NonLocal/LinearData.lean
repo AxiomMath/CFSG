@@ -46,7 +46,7 @@ theorem coe_map_tvElt (i j : Fin n) (hij : i ≠ j) (c : k) :
       Matrix (Fin n) (Fin n) K) = transvection i j (c : K) := by
   ext a b
   rw [SpecialLinearGroup.map_apply_coe]
-  simp only [tvElt, transvection, RingHom.mapMatrix_apply, Matrix.add_apply, Matrix.map_apply]
+  simp only [tvElt, transvection, Matrix.add_apply, Matrix.map_apply]
   rw [map_add]
   congr 1
   · by_cases hab : a = b <;> simp [Matrix.one_apply, hab]

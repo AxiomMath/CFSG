@@ -1434,36 +1434,36 @@ theorem derivedInf_le' (H : Subgroup G) : derivedInf H ≤ H := by
   exact y.2
 
 theorem derivedInf_perfect (H : Subgroup G) : ⁅derivedInf H, derivedInf H⁆ = derivedInf H := by
-  have hstep : ∀ n : ℕ, derivedSeries ↥H (n + 1) ≤ derivedSeries ↥H n := fun n => by
-    rw [derivedSeries_succ]
+  have hstep : ∀ n : ℕ, Subgroup.derivedSeries ↥H (n + 1) ≤ Subgroup.derivedSeries ↥H n := fun n => by
+    rw [Subgroup.derivedSeries_succ]
     exact Subgroup.commutator_le_left _ _
-  have hanti : Antitone (derivedSeries ↥H) := antitone_nat_of_succ_le hstep
-  obtain ⟨N, hN⟩ : ∃ N : ℕ, derivedSeries ↥H (N + 1) = derivedSeries ↥H N := by
+  have hanti : Antitone (Subgroup.derivedSeries ↥H) := antitone_nat_of_succ_le hstep
+  obtain ⟨N, hN⟩ : ∃ N : ℕ, Subgroup.derivedSeries ↥H (N + 1) = Subgroup.derivedSeries ↥H N := by
     by_contra hne
     push Not at hne
-    have hlt : ∀ n : ℕ, Nat.card (derivedSeries ↥H (n + 1)) < Nat.card (derivedSeries ↥H n) := fun n =>
+    have hlt : ∀ n : ℕ, Nat.card (Subgroup.derivedSeries ↥H (n + 1)) < Nat.card (Subgroup.derivedSeries ↥H n) := fun n =>
       lt_of_le_of_ne (Subgroup.card_le_of_le (hstep n))
         (fun h => hne n (Subgroup.eq_of_le_of_card_ge (hstep n) h.ge))
-    have key : ∀ n : ℕ, Nat.card (derivedSeries ↥H n) + n ≤ Nat.card (derivedSeries ↥H 0) := by
+    have key : ∀ n : ℕ, Nat.card (Subgroup.derivedSeries ↥H n) + n ≤ Nat.card (Subgroup.derivedSeries ↥H 0) := by
       intro n
       induction n with
       | zero => simp
       | succ n ih => have := hlt n; omega
-    have h1 := key (Nat.card (derivedSeries ↥H 0) + 1)
+    have h1 := key (Nat.card (Subgroup.derivedSeries ↥H 0) + 1)
     omega
-  have hconst : ∀ k : ℕ, derivedSeries ↥H (N + k) = derivedSeries ↥H N := by
+  have hconst : ∀ k : ℕ, Subgroup.derivedSeries ↥H (N + k) = Subgroup.derivedSeries ↥H N := by
     intro k
     induction k with
     | zero => rfl
-    | succ k ih => rw [← add_assoc, derivedSeries_succ, ih, ← derivedSeries_succ, hN]
-  have hD : derivedInf H = (derivedSeries ↥H N).map H.subtype := by
+    | succ k ih => rw [← add_assoc, Subgroup.derivedSeries_succ, ih, ← Subgroup.derivedSeries_succ, hN]
+  have hD : derivedInf H = (Subgroup.derivedSeries ↥H N).map H.subtype := by
     unfold derivedInf
     refine le_antisymm (iInf_le _ N) (le_iInf fun n => ?_)
     rcases le_total n N with hn | hn
     · exact Subgroup.map_mono (hanti hn)
     · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hn
-      rw [hconst k]
-  rw [hD, ← Subgroup.map_commutator, ← derivedSeries_succ, hN]
+      exact Subgroup.map_mono (le_of_eq (hconst k).symm)
+  rw [hD, ← Subgroup.map_commutator, ← Subgroup.derivedSeries_succ, hN]
 
 theorem pCoreOf_two_inf_le {H K' : Subgroup G} (hK'H : K' ≤ H) :
     pCoreOf 2 H ⊓ K' ≤ pCoreOf 2 K' := by

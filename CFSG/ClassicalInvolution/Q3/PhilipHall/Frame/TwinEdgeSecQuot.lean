@@ -89,15 +89,18 @@ theorem omega4_quot_odd (hΛ : HypOmegaGen Λ) (hN : Odd (Nat.card N)) {K J : Su
   have hVN : V ⊓ N = ⊥ :=
     AscQuot.inf_eq_bot_of_isPGroup_of_odd N hV2 (le_refl V) (odd_natCard_inf hN V)
   have hWcard : Nat.card W = 2 ^ padicValNat 2 (Nat.card A) := by
-    rw [natCard_eq_pow_of_isSylow2In hW, Nat.factorization_def _ Nat.prime_two]
+    rw [natCard_eq_pow_of_isSylow2In hW, Nat.factorization_def _ Nat.prime_two, Nat.padicValNat_def]
   have hVcard : Nat.card V = Nat.card W := by
     rw [← hVW]
     exact Nat.card_congr (AscQuot.quotRestrictEquiv hVN).toEquiv
   have hdvd : 2 ^ padicValNat 2 (Nat.card A) ∣ Nat.card ↥(conjSub n K ⊓ J) := by
     rw [← hWcard, ← hVcard]
     exact Subgroup.card_dvd_of_le hVle
-  have hv : padicValNat 2 (Nat.card A) ≤ padicValNat 2 (Nat.card ↥(conjSub n K ⊓ J)) :=
-    (padicValNat_dvd_iff_le Nat.card_pos.ne').mp hdvd
+  have hv : padicValNat 2 (Nat.card A) ≤ padicValNat 2 (Nat.card ↥(conjSub n K ⊓ J)) := by
+    have hdvd' : 2 ^ multiplicity 2 (Nat.card A) ∣ Nat.card ↥(conjSub n K ⊓ J) := by
+      simpa only [Nat.padicValNat_def] using hdvd
+    simp only [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le Nat.card_pos.ne').mp hdvd'
   refine ⟨hv.trans h4.1, fun h1 => ?_⟩
   have h1' : padicValNat 2 (Nat.card ↥(conjSub n K ⊓ J)) = 1 := le_antisymm h4.1 (h1 ▸ hv)
   have hc := h4.2 h1'

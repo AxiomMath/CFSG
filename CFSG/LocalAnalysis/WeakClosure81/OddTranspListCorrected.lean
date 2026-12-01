@@ -49,7 +49,7 @@ open CFSG.LocalAnalysis.WeakClosure81.SevenK
     CFSG.Timmesfeld.Bridge.Asc72.IsOddTransp {x : X | IsConj s x} →
     Subgroup.normalClosure ({s} : Set X) = ⊤ → CFSG.pCore 2 X = ⊥ →
     fusionOddCore X ≤ Subgroup.center X →
-    derivedSeries (X ⧸ Subgroup.center X) 1 = derivedSeries (X ⧸ Subgroup.center X) 2 →
+    Subgroup.derivedSeries (X ⧸ Subgroup.center X) 1 = Subgroup.derivedSeries (X ⧸ Subgroup.center X) 2 →
     OddTranspListAlt X s
 
 end CFSG.LocalAnalysis.WeakClosure81

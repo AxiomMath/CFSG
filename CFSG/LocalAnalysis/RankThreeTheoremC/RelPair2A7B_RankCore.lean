@@ -37,8 +37,8 @@ theorem range_sub_one_inf_eq_inf_of_filtration {V : Type*} [AddCommGroup V]
   refine le_antisymm (le_inf inf_le_left ?_) (inf_le_inf_left _ h12)
   rintro y ⟨⟨v, hv⟩, hyE⟩
   have key : Z (Z y) - Z y = y := by
-    calc Z (Z y) - Z y = (Z - 1) (Z y) := by rw [LinearMap.sub_apply, Module.End.one_apply]
-      _ = ((Z - 1) * Z * (Z - 1)) v := by simp only [Module.End.mul_apply, hv]
+    calc Z (Z y) - Z y = (Z - 1) (Z y) := by rw [LinearMap.sub_apply, one_apply_eq_self]
+      _ = ((Z - 1) * Z * (Z - 1)) v := by simp only [mul_apply_eq_comp, hv]
       _ = (Z - 1) v := by rw [sub_one_mul_self_mul_sub_one_eq hZ]
       _ = y := hv
   rw [← key]

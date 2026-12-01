@@ -29,7 +29,7 @@ theorem conj_mem_dinf {H : Subgroup G} {b : G}
   rw [derivedInf, Subgroup.mem_iInf] at hx ⊢
   intro n
   obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.1 (hx n)
-  refine Subgroup.mem_map.2 ⟨σ y, map_derivedSeries_le_derivedSeries σ n
+  refine Subgroup.mem_map.2 ⟨σ y, Subgroup.map_derivedSeries_le_derivedSeries σ n
     (Subgroup.mem_map_of_mem σ hy), ?_⟩
   rw [← hyx]
   exact hσ y
@@ -54,54 +54,54 @@ theorem dinf_normal (H : Subgroup G) : ((derivedInf H).subgroupOf H).Normal :=
     mem_normalizer_dinf (Subgroup.le_normalizer hh)
 
 theorem exists_derivedSeries_eq (Γ : Type*) [Group Γ] [Finite Γ] :
-    ∃ N : ℕ, ∀ n, N ≤ n → derivedSeries Γ n = derivedSeries Γ N := by
-  have hanti : ∀ n, Nat.card (derivedSeries Γ (n + 1)) ≤ Nat.card (derivedSeries Γ n) :=
-    fun n => Subgroup.card_le_of_le (derivedSeries_antitone Γ (Nat.le_succ n))
-  obtain ⟨N, hN⟩ : ∃ N, Nat.card (derivedSeries Γ (N + 1)) = Nat.card (derivedSeries Γ N) := by
+    ∃ N : ℕ, ∀ n, N ≤ n → Subgroup.derivedSeries Γ n = Subgroup.derivedSeries Γ N := by
+  have hanti : ∀ n, Nat.card (Subgroup.derivedSeries Γ (n + 1)) ≤ Nat.card (Subgroup.derivedSeries Γ n) :=
+    fun n => Subgroup.card_le_of_le (Subgroup.derivedSeries_antitone Γ (Nat.le_succ n))
+  obtain ⟨N, hN⟩ : ∃ N, Nat.card (Subgroup.derivedSeries Γ (N + 1)) = Nat.card (Subgroup.derivedSeries Γ N) := by
     by_contra h
     push Not at h
-    have hlt : ∀ n, Nat.card (derivedSeries Γ n) + n ≤ Nat.card (derivedSeries Γ 0) := by
+    have hlt : ∀ n, Nat.card (Subgroup.derivedSeries Γ n) + n ≤ Nat.card (Subgroup.derivedSeries Γ 0) := by
       intro n
       induction n with
       | zero => simp
       | succ n ih =>
         have := lt_of_le_of_ne (hanti n) (h n)
         omega
-    have := hlt (Nat.card (derivedSeries Γ 0) + 1)
+    have := hlt (Nat.card (Subgroup.derivedSeries Γ 0) + 1)
     omega
-  have hEq : derivedSeries Γ (N + 1) = derivedSeries Γ N :=
-    Subgroup.eq_of_le_of_card_ge (derivedSeries_antitone Γ (Nat.le_succ N)) hN.ge
+  have hEq : Subgroup.derivedSeries Γ (N + 1) = Subgroup.derivedSeries Γ N :=
+    Subgroup.eq_of_le_of_card_ge (Subgroup.derivedSeries_antitone Γ (Nat.le_succ N)) hN.ge
   refine ⟨N, fun n hn => ?_⟩
   induction n, hn using Nat.le_induction with
   | base => rfl
-  | succ n hn ih => rw [derivedSeries_succ, ih, ← derivedSeries_succ, hEq]
+  | succ n hn ih => rw [Subgroup.derivedSeries_succ, ih, ← Subgroup.derivedSeries_succ, hEq]
 
 variable [Finite G]
 
 theorem dinf_eq_map (H : Subgroup G) :
-    ∃ N : ℕ, derivedInf H = (derivedSeries ↥H N).map H.subtype ∧
-      derivedSeries ↥H (N + 1) = derivedSeries ↥H N := by
+    ∃ N : ℕ, derivedInf H = (Subgroup.derivedSeries ↥H N).map H.subtype ∧
+      Subgroup.derivedSeries ↥H (N + 1) = Subgroup.derivedSeries ↥H N := by
   obtain ⟨N, hN⟩ := exists_derivedSeries_eq ↥H
   refine ⟨N, le_antisymm (iInf_le _ N) (le_iInf fun n => ?_), hN (N + 1) (Nat.le_succ N)⟩
   rcases le_total n N with h | h
-  · exact Subgroup.map_mono (derivedSeries_antitone ↥H h)
-  · rw [hN n h]
+  · exact Subgroup.map_mono (Subgroup.derivedSeries_antitone ↥H h)
+  · exact Subgroup.map_mono (le_of_eq (hN n h).symm)
 
 theorem dinf_perfect (H : Subgroup G) : ⁅derivedInf H, derivedInf H⁆ = derivedInf H := by
   obtain ⟨N, hEq, hN⟩ := dinf_eq_map H
-  rw [hEq, ← Subgroup.map_commutator, ← derivedSeries_succ, hN]
+  rw [hEq, ← Subgroup.map_commutator, ← Subgroup.derivedSeries_succ, hN]
 
 theorem exists_dinf_of_surjective {H : Subgroup G} {Q : Type*} [Group Q] (f : ↥H →* Q)
     (hf : Function.Surjective f) (hQ : commutator Q = ⊤) (q : Q) :
     ∃ c : ↥H, (c : G) ∈ derivedInf H ∧ f c = q := by
-  have htop : ∀ n, derivedSeries Q n = ⊤ := by
+  have htop : ∀ n, Subgroup.derivedSeries Q n = ⊤ := by
     intro n
     induction n with
-    | zero => exact derivedSeries_zero Q
-    | succ n ih => rw [derivedSeries_succ, ih]; exact hQ
+    | zero => exact Subgroup.derivedSeries_zero Q
+    | succ n ih => rw [Subgroup.derivedSeries_succ, ih]; exact hQ
   obtain ⟨N, hEq, -⟩ := dinf_eq_map H
-  have hq : q ∈ (derivedSeries ↥H N).map f := by
-    rw [map_derivedSeries_eq hf, htop N]
+  have hq : q ∈ (Subgroup.derivedSeries ↥H N).map f := by
+    rw [Subgroup.map_derivedSeries_eq hf, htop N]
     exact Subgroup.mem_top q
   obtain ⟨c, hc, rfl⟩ := hq
   refine ⟨c, ?_, rfl⟩
@@ -492,7 +492,7 @@ theorem conj_mem_Lset (M : Subgroup G) {b : G} (hbM : b ∈ M) :
       exact hw'
     · show π ⟨b * (w : G) * b⁻¹, _⟩ = π ⟨b, hbM⟩ * π w * (π ⟨b, hbM⟩)⁻¹
       rw [← map_inv, ← map_mul, ← map_mul]
-      try rfl
+      rfl
 
 omit [Finite G] in
 theorem le_alphaOf_of_JPred {M J' : Subgroup G} (hJ' : JPred 3 M J') : J' ≤ alphaOf 3 M := by
@@ -505,7 +505,7 @@ theorem alpha_le_sSup (M : Subgroup G) :
   have hα : alphaOf 3 M = pCoreOf 2 M ⊔ ⨆ x : {J' : Subgroup G // JPred 3 M J'}, x.1 := by
     unfold alphaOf
     rw [iSup_subtype']
-    try rfl
+    rfl
   have hle1 : (⨆ x : {J' : Subgroup G // JPred 3 M J'}, x.1) ≤ M :=
     iSup_le fun x => x.2.2.1
   have hle2 : pCoreOf 2 M ≤ M := CFSG.LieType.BorelTits.pCoreOf_le 2 M
@@ -562,10 +562,11 @@ theorem sSup_inf_centralizer (M : Subgroup G) {b : G} (hbM : b ∈ M)
     have hyX : (y : G) ∈ alphaOf 3 M ⊓ Cg b := (Subgroup.mem_subgroupOf).1 hy
     refine ⟨alpha_le_sSup M ⟨y, (Subgroup.mem_subgroupOf).2 hyX.1, rfl⟩, ?_⟩
     refine Subgroup.mem_centralizer_singleton_iff.2 ?_
+    show π y * bt = bt * π y
     rw [hbt, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
-    exact Subgroup.mem_centralizer_singleton_iff.1 hyX.2
+    exact (Subgroup.mem_centralizer_singleton_iff.1 hyX.2).eq
 
 theorem typeWeak_gen {M : Subgroup G} {b : G} (hbM : b ∈ M) (hb3 : b ^ 3 = 1) {J : Subgroup G}
     (hJX : IsTwoPrimeComp (alphaOf 3 M ⊓ Cg b) J) :
@@ -599,11 +600,13 @@ theorem typeWeak_gen {M : Subgroup G} {b : G} (hbM : b ∈ M) (hb3 : b ^ 3 = 1) 
   have hιb : ι.range ≤ Subgroup.centralizer ({bt} : Set (↥M ⧸ N)) := by
     rw [hιr]
     rintro _ ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hbt, ← map_mul, ← map_mul]
+    refine Subgroup.mem_centralizer_singleton_iff.2 ?_
+    show π y * bt = bt * π y
+    rw [hbt, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     have hyJ : (y : G) ∈ J := (Subgroup.mem_subgroupOf).1 hy
-    exact Subgroup.mem_centralizer_singleton_iff.1 (hJle hyJ).2
+    exact (Subgroup.mem_centralizer_singleton_iff.1 (hJle hyJ).2).eq
   have hbz : IsPGroup 3 ↥(Subgroup.zpowers b) := l119_isPGroup_zpowers hb3
   have hperf : commutator ↥J = ⊤ := Group.isPerfect_def.1 (Subgroup.isPerfect_iff.2 hJX.2.2.1)
   have hO2 : IsPGroup 2 ↥(CFSG.pCore 2 ↥J) := CFSG.LieType.BorelTits.pCore_isPGroup 2

@@ -11,7 +11,17 @@ namespace CFSG.LocalAnalysis.GLTheoremA.I2016Sp
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremA.CatB CFSG.LocalAnalysis.GLTheoremA.CatB.U4Sp8
   CFSG.LocalAnalysis.GLTheoremA.I2016 CFSG.LocalAnalysis.GLTheoremA.CatB.KFacts
 
-theorem noT_sp8 (hGap : FpfIrrGap) [IsSimpleGroup (StatedSp 4 (ZMod 2))]
+/-- `StatedSp 4 (ZMod 2)` is simple: this is recorded as a global instance (with a name unique to
+this file) instead of a local instance assumption, since it is a provable statement about a concrete
+group. -/
+instance I2016SpMain_isSimpleGroupStatedSp4 : IsSimpleGroup (StatedSp 4 (ZMod 2)) := by
+  have hP : IsSimpleGroup (StatedProj (StatedSp 4 (ZMod 2))) :=
+    CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp (ZMod 2) 4 (by norm_num)
+      (Or.inr (Or.inr (And.intro (Nat.card_zmod 2) (by norm_num))))
+  exact (CFSG.Monster.Existence.Compat.statedProjEquivOfBot (StatedSp 4 (ZMod 2))
+    (CFSG.Monster.Existence.Compat.statedScalars_eq_bot (Nat.card_zmod 2))).symm.isSimpleGroup
+
+theorem noT_sp8 (hGap : FpfIrrGap)
     {g : StatedSp 4 (ZMod 2)} (hg3 : g ^ 3 = 1)
     {I A T : Subgroup (StatedSp 4 (ZMod 2))}
     (hI : CFSG.Open.IsSubnormal I (Subgroup.centralizer ({g} : Set (StatedSp 4 (ZMod 2)))))

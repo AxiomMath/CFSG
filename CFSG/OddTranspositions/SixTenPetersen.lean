@@ -50,7 +50,7 @@ theorem sixTen_of_petersen (hC : HypothesisC D) {x : G}
       blockDist hC hC.alpha δ = n → FixesPerpBlocks D x δ := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro δ hδ hdist
       have hαc := mem_blockClass_self hC.alpha
       by_cases h0 : blockDist hC hC.alpha δ = 0

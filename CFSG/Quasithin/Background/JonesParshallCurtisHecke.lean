@@ -74,7 +74,7 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] (ρ : Representation (
 theorem mem_fixU {x : V} : x ∈ fixU ρ ↔ ∀ u ∈ Ugrp, ρ u x = x := Iff.rfl
 
 theorem act_act (g h : G5) (x : V) : ρ g (ρ h x) = ρ (g * h) x := by
-  rw [map_mul, Module.End.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
 
 theorem act_rootProd (l l' : List (Bool × Fin 4)) (x : V) :
     ρ (rootProd l) (ρ (rootProd l') x) = ρ (rootProd (l ++ l')) x := by
@@ -264,7 +264,7 @@ theorem Th_eq_zero_iff
     have e4 : ρ (xE s * yE s) (ρ (xE s * yE s) x) = x := by rw [e1, e2]
     have e5 : ρ (xE s * yE s) x = x := by
       have h' := congrArg (ρ (xE s * yE s)) e4
-      rw [act_act, act_act, h3, map_one, Module.End.one_apply] at h'
+      rw [act_act, act_act, h3, map_one, one_apply_eq_self] at h'
       exact h'.symm
     rw [sE_def, ← act_act, hxx, e5]
   · intro h

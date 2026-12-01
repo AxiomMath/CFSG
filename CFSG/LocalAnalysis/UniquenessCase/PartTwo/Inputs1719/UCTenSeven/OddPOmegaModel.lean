@@ -194,7 +194,7 @@ theorem pairedModel_pow_four_eq_one_of_mem_center (D : PairedOrthogonalModel t n
   have hcQ' : c * c = 1 := by rw [← pow_two, hcQ]
   have hsq : D.π z * D.π z = 1 := by
     refine LinearEquiv.ext fun v => ?_
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     change D.π z (D.π z v) = v
     rw [hc, hc, smul_smul, hcQ', one_smul]
   have hz2ker : z ^ 2 ∈ D.π.ker := by

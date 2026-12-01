@@ -110,7 +110,7 @@ private lemma frameW_mem_of_comm {K V : Type} [Field K] [AddCommGroup V] [Module
   change g (g (h v)) + g (h v) + h v = 0
   have hgen : ∀ w : V, g (h w) = h (g w) := by
     intro w
-    rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, hcomm]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, hcomm]
   have h1 : g (h v) = h (g v) := hgen v
   have h2 : g (g (h v)) = h (g (g v)) := by
     rw [hgen v, hgen (g v)]
@@ -182,7 +182,7 @@ private lemma frame_coeff_ne_one {K M U V : Type} [Field K] [Finite K] [CharP K 
         (mem_fixingSubgroup_iff (V ≃ₗ[K] V)).mp hnFix _ hvW
       calc ((c : V ≃ₗ[K] V) * (n : V ≃ₗ[K] V) * (c : V ≃ₗ[K] V)⁻¹) v
           = (c : V ≃ₗ[K] V) ((n : V ≃ₗ[K] V) (((c⁻¹ : ↥(orthDerived Q)) : V ≃ₗ[K] V) v)) := by
-              simp [LinearEquiv.mul_apply]
+              simp [mul_apply_eq_comp]
         _ = (c : V ≃ₗ[K] V) (((c⁻¹ : ↥(orthDerived Q)) : V ≃ₗ[K] V) v) := by rw [hnfix]
         _ = v := by simp
     exact Subgroup.mem_inf.mpr ⟨hcC, Subgroup.mem_comap.mpr hcncFix⟩
@@ -213,7 +213,7 @@ private lemma frame_coeff_ne_one {K M U V : Type} [Field K] [Finite K] [CharP K 
     apply LinearEquiv.ext
     intro v
     obtain ⟨⟨d, w⟩, rfl⟩ := Φ.surjective v
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply]
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp]
     rw [htb, hxa, hxa, htb]
     exact congrArg Φ (Prod.ext (by ext i; ring) rfl)
   have htFix : (t : V ≃ₗ[K] V) ∈ frameFix (x : V ≃ₗ[K] V) := by

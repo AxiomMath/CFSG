@@ -98,7 +98,7 @@ theorem oddCoreImg_centralizer_le (hNc : N ≤ Subgroup.center Y) (hN2 : IsPGrou
   have hC1Cb : (Subgroup.centralizer ({t} : Set Y)).map (QuotientGroup.mk' N) ≤
       Subgroup.centralizer ({QuotientGroup.mk' N t} : Set (Y ⧸ N)) := by
     rintro _ ⟨g, hg, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
       Subgroup.mem_centralizer_singleton_iff.mp hg]
   have hodd : Odd (Nat.card (oddCoreImg
       (Subgroup.centralizer ({QuotientGroup.mk' N t} : Set (Y ⧸ N))))) :=
@@ -142,7 +142,7 @@ theorem good_of_partial (hd : TightDatum R S t) (hNc : N ≤ Subgroup.center Y)
   have hC1Cb : C.map (QuotientGroup.mk' N) ≤
       Subgroup.centralizer ({QuotientGroup.mk' N t} : Set (Y ⧸ N)) := by
     rintro _ ⟨g, hg, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
       Subgroup.mem_centralizer_singleton_iff.mp hg]
   refine ⟨x', k, hx'C, hx'3, ?_, ?_⟩
   · obtain ⟨r, hr, rfl⟩ := hrb
@@ -152,7 +152,7 @@ theorem good_of_partial (hd : TightDatum R S t) (hNc : N ≤ Subgroup.center Y)
   · intro y hyC hyR
     have hyb : QuotientGroup.mk' N y ∈
         Subgroup.centralizer ({QuotientGroup.mk' N t} : Set (Y ⧸ N)) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
         Subgroup.mem_centralizer_singleton_iff.mp hyC]
     have hyRb : ∀ rb ∈ R.map (QuotientGroup.mk' N),
         ⁅QuotientGroup.mk' N y, rb⁆ ∈ oddCoreImg (R.map (QuotientGroup.mk' N)) := by
@@ -220,7 +220,7 @@ theorem good_of_twin (hd : TightDatum R S t) (hNc : N ≤ Subgroup.center Y) (hN
   have hC1Cb : (Subgroup.centralizer ({t} : Set Y)).map (QuotientGroup.mk' N) ≤
       Subgroup.centralizer ({QuotientGroup.mk' N t} : Set (Y ⧸ N)) := by
     rintro _ ⟨g, hg, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
       Subgroup.mem_centralizer_singleton_iff.mp hg]
   refine good_of_partial hd hNc hN2 htN ⟨QuotientGroup.mk' N x0, k, hxbC, ?_, hxb3, hnt, ?_⟩
   · rw [← hgx]

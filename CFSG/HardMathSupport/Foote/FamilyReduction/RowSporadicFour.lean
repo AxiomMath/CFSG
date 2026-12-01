@@ -293,11 +293,11 @@ theorem false_of_comm_five {G : Type} [Group G] {M : Subgroup G}
 
 @[expose] def centralizerEquivOf {S T : Type*} [Group S] [Group T] (e : S ≃* T) (s : S) :
     ↥(centralizer ({s} : Set S)) ≃* ↥(centralizer ({e s} : Set T)) where
-  toFun x := ⟨e x.1, mem_centralizer_singleton_iff.mpr (by
-    rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.mp x.2])⟩
-  invFun y := ⟨e.symm y, mem_centralizer_singleton_iff.mpr (by
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply, mem_centralizer_singleton_iff.mp y.2])⟩
+  toFun x :=
+    ⟨e x.1, mem_centralizer_singleton_iff.mpr ((mem_centralizer_singleton_iff.mp x.2).map e)⟩
+  invFun y :=
+    ⟨e.symm y, mem_centralizer_singleton_iff.mpr (by
+      simpa using ((mem_centralizer_singleton_iff.mp y.2).map e.symm))⟩
   left_inv x := Subtype.ext (e.symm_apply_apply x.1)
   right_inv y := Subtype.ext (e.apply_symm_apply y.1)
   map_mul' x y := Subtype.ext (map_mul e x.1 y.1)

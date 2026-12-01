@@ -39,7 +39,7 @@ theorem fpf_quotient (ρ : Representation (ZMod 2) G V) (W : Submodule (ZMod 2) 
       Submodule.Quotient.mk (ρ g y) := fun y => by simp
   have h5 : ρ g (ρ g (ρ g (ρ g (ρ g x)))) = x := by
     have : (ρ (g ^ 5)) x = x := by rw [hg5, map_one]; rfl
-    simpa [map_pow, pow_succ, Module.End.mul_apply] using this
+    simpa [map_pow, pow_succ, mul_apply_eq_comp] using this
   set u : V := x + ρ g x + ρ g (ρ g x) + ρ g (ρ g (ρ g x)) + ρ g (ρ g (ρ g (ρ g x))) with hu
   have hfix : ρ g u = u := by
     simp only [hu, map_add, h5]

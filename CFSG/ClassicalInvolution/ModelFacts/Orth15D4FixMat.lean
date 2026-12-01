@@ -155,7 +155,7 @@ theorem eich_of_commute (hp2 : (2 : F) ≠ 0) [CharP F p] (hpodd : Odd p)
     induction n with
     | zero => simp
     | succ n ih =>
-      rw [pow_succ', LinearEquiv.mul_apply, ih, map_smul, hκ, smul_smul, pow_succ]
+      rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hκ, smul_smul, pow_succ]
   have hκp : κ ^ p = 1 := by
     have h1 := congrFun (hpowe0 p) (Sum.inl 0)
     rw [hpow] at h1
@@ -313,9 +313,9 @@ theorem eich_of_commute (hp2 : (2 : F) ≠ 0) [CharP F p] (hpodd : Odd p)
     | zero => intro v hv; simp
     | succ m ih =>
       intro v hv
-      have e1 : (h * h) (ve0 F) = ve0 F := by rw [LinearEquiv.mul_apply, he0, he0]
+      have e1 : (h * h) (ve0 F) = ve0 F := by rw [mul_apply_eq_comp, he0, he0]
       have e2 : (h * h) v = v + (2 * (h v) (Sum.inl 0)) • ve0 F := hh v hv
-      rw [pow_succ', LinearEquiv.mul_apply, ih v hv, map_add, map_smul, e1, e2]
+      rw [pow_succ', mul_apply_eq_comp, ih v hv, map_add, map_smul, e1, e2]
       push_cast
       module
   obtain ⟨m, hm⟩ := hpodd

@@ -215,7 +215,7 @@ theorem negDiag_mem_slPi {π : Bool} (hπ : π = false → UnitaryFieldData p f 
     refine ⟨hdet, ?_⟩
     rw [coe_negDiag]
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [mul_apply, diagonal_apply]
+      simp
   · rw [mem_slPi_true]
     exact hdet
 
@@ -231,7 +231,7 @@ theorem diagTau_mul_negDiag {τ : K} (hτ : τ ^ 3 = 1) :
     diagTau hτ * (negDiag : GL (Fin 3) K) = negDiag * diagTau hτ := by
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, coe_negDiag, coe_diagTau]
-  ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, diagonal_apply]
+  ext i j; fin_cases i <;> fin_cases j <;> simp
 
 theorem elemWitness_odd {π : Bool} (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     (hp2 : p ≠ 2) : ElemWitness (projImage (slPi π 3 (p ^ f) K)) := by
@@ -297,13 +297,13 @@ theorem diagUnits_pow (a b c : Kˣ) (m : ℕ) :
 theorem negSwap01_sq : (negSwap01 : GL (Fin 3) K) ^ 2 = 1 := by
   apply Units.ext
   rw [Units.val_pow_eq_pow_val, coe_negSwap01, Units.val_one]
-  ext i j; fin_cases i <;> fin_cases j <;> simp [sq, mul_apply, Fin.sum_univ_three]
+  ext i j; fin_cases i <;> fin_cases j <;> simp [sq]
 
 theorem diagUnits_mul_negSwap01 (a c : Kˣ) :
     diagUnits a a c * (negSwap01 : GL (Fin 3) K) = negSwap01 * diagUnits a a c := by
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, coe_diagUnits, coe_negSwap01]
-  ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, diagonal_apply]
+  ext i j; fin_cases i <;> fin_cases j <;> simp
 
 theorem elemWitness_unitary_nine (hK : PiField false 2 f K) (h9 : 9 ∣ 2 ^ f + 1) :
     ElemWitness (projImage (slPi false 3 (2 ^ f) K)) := by
@@ -396,7 +396,7 @@ theorem elemWitness_unitary_nine (hK : PiField false 2 f K) (h9 : 9 ∣ 2 ^ f + 
   · congr 1
     apply Units.ext
     rw [Units.val_mul, Units.val_mul, hJdef, coe_diagUnits, coe_diagTau]
-    ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, diagonal_apply] <;>
+    ext i j; fin_cases i <;> fin_cases j <;> simp <;>
       ring
   · intro m hm heq
     obtain ⟨u, hu⟩ := exists_scalar_of_mk_eq_mk heq
@@ -419,8 +419,8 @@ variable {K : Type} [Field K] {f : ℕ}
 
 @[expose] def transvec02 (a : K) : GL (Fin 3) K :=
   ⟨!![1, 0, a; 0, 1, 0; 0, 0, 1], !![1, 0, -a; 0, 1, 0; 0, 0, 1],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]⟩
+    by ext i j; fin_cases i <;> fin_cases j <;> simp,
+    by ext i j; fin_cases i <;> fin_cases j <;> simp⟩
 
 theorem coe_transvec02 (a : K) :
     ((transvec02 a : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = !![1, 0, a; 0, 1, 0; 0, 0, 1] :=
@@ -429,7 +429,7 @@ theorem coe_transvec02 (a : K) :
 theorem transvec02_add (a b : K) : transvec02 (a + b) = transvec02 a * transvec02 b := by
   apply Units.ext
   rw [Units.val_mul, coe_transvec02, coe_transvec02, coe_transvec02]
-  ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, add_comm]
+  ext i j; fin_cases i <;> fin_cases j <;> simp [add_comm]
 
 theorem transvec02_zero : transvec02 (0 : K) = 1 := by
   apply Units.ext
@@ -453,7 +453,7 @@ theorem diagTau_conj_transvec02 {τ : K} (hτ : τ ^ 3 = 1) (a : K) :
   rw [Units.val_mul, Units.val_mul, coe_transvec02, coe_transvec02, coe_diagTau,
     show (((diagTau hτ)⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
       !![τ ^ 2, 0, 0; 0, τ, 0; 0, 0, 1] from rfl]
-  ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, h1, h2]
+  ext i j; fin_cases i <;> fin_cases j <;> simp [h1, h2]
 
 theorem elemWitness_linear_two (hK : PiField true 2 f K) (hq : ModThree true (2 ^ f)) :
     ElemWitness (projImage (slPi true 3 (2 ^ f) K)) := by

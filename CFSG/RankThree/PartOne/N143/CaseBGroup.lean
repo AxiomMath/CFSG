@@ -166,17 +166,17 @@ theorem three_pow_pred_dvd_sub_one {a r : ℕ} (hr : 1 ≤ r) (h : 3 ^ a ∣ r ^
   have hxy : 3 ∣ r - 1 := by omega
   have hx : ¬ 3 ∣ r := by omega
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hlte := padicValNat.pow_sub_pow (p := 3) (x := r) (y := 1) (by decide) (by omega) hxy hx
+  have hlte := Nat.multiplicity_pow_sub_pow (p := 3) (x := r) (y := 1) (by decide) (by omega) hxy hx
     (n := 3) (by norm_num)
   rw [one_pow] at hlte
   have hne : r ^ 3 - 1 ≠ 0 := by
     have : 1 < r ^ 3 := Nat.one_lt_pow (by norm_num) (by omega)
     omega
   have hne' : r - 1 ≠ 0 := by omega
-  have h1 := (padicValNat_dvd_iff_le (p := 3) hne).1 h
-  have h33 : padicValNat 3 3 = 1 := padicValNat_self
+  have h1 := (multiplicity_dvd_iff_le (p := 3) hne).1 h
+  have h33 : multiplicity 3 3 = 1 := Nat.multiplicity_self (by norm_num)
   rw [hlte, h33] at h1
-  exact (padicValNat_dvd_iff_le (p := 3) hne').2 (by omega)
+  exact (multiplicity_dvd_iff_le (p := 3) hne').2 (by omega)
 
 section Cyclic
 

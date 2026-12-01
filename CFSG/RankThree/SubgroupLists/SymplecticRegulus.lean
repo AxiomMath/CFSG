@@ -860,7 +860,7 @@ theorem commute_of_forall_conj_eq_smul {G : Subgroup (GL V₄ K)} [Group.IsPerfe
       map_mul' := by intro g h; ext; simp [hcmul] }
   intro g hg
   have hker : (⟨g, hg⟩ : G) ∈ χ.ker :=
-    Abelianization.commutator_subset_ker χ Group.IsPerfect.mem_commutator
+    Group.Abelianization.commutator_le_ker χ Group.IsPerfect.mem_commutator
   have hcg : c ⟨g, hg⟩ = 1 := by
     have := congrArg Units.val (MonoidHom.mem_ker.mp hker)
     simpa [χ] using this

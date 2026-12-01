@@ -41,7 +41,7 @@ theorem inf_centralizer_le_centralizer_of_isStdElt {p : ℕ} {A T : Subgroup G�
   have hNsolv : Group.IsSolvable ↥(T ⊓ Subgroup.centralizer ({e} : Set G₀)) := by
     have : Group.IsNilpotent ↥(T ⊓ Subgroup.centralizer ({e} : Set G₀)) :=
       IsPGroup.isNilpotent (hT2.to_le hN)
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   have hSN : ∀ s ∈ stdLayer e, ∀ n ∈ T ⊓ Subgroup.centralizer ({e} : Set G₀),
       s * n * s⁻¹ ∈ T ⊓ Subgroup.centralizer ({e} : Set G₀) := by
     intro s hs n hn

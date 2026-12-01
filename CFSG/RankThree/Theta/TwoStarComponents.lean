@@ -112,8 +112,8 @@ theorem pCore_centralizer_le_map (hNc : N ≤ Subgroup.center C) (hN3 : ∀ z �
     · intro h hh
       have hhY : h ∈ Yh := by
         change π h ∈ D
-        rw [hD, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-          Subgroup.mem_centralizer_singleton_iff.mp hh]
+        rw [hD, Subgroup.mem_centralizer_singleton_iff]
+        exact (Subgroup.mem_centralizer_singleton_iff.mp hh).map π
       exact hYT hhY
   rintro _ ⟨⟨s, hsD⟩, hs, rfl⟩
   have hs2 : IsPGroup 2 (CFSG.pCore 2 D) := CFSG.pCore_isPGroup

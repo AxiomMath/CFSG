@@ -115,7 +115,7 @@ private theorem exists_fixed_vector_over_zmod_two {Γ : Type} [Group Γ] [Finite
   have hbase : LinearMap.baseChange K f = LinearMap.baseChange K (ρ e) - 1 := by
     rw [LinearMap.baseChange_sub, LinearMap.baseChange_one]
   have hvker : LinearMap.baseChange K f v = 0 := by
-    rw [hbase, LinearMap.sub_apply, Module.End.one_apply]
+    rw [hbase, LinearMap.sub_apply, one_apply_eq_self]
     change (ρK e) v - v = 0
     rw [hve, sub_self]
   have hfnot : ¬ Function.Injective f := by
@@ -129,7 +129,7 @@ private theorem exists_fixed_vector_over_zmod_two {Γ : Type} [Group Γ] [Finite
   refine ⟨a, ha0, ?_⟩
   have hfa : f a = 0 := ha
   have : ρ e a - a = 0 := by
-    simpa only [f, LinearMap.sub_apply, Module.End.one_apply] using hfa
+    simpa only [f, LinearMap.sub_apply, one_apply_eq_self] using hfa
   exact sub_eq_zero.mp this
 
 theorem fixed_vector_descent {Γ : Type} [Group Γ] [Finite Γ] (e : Γ) (_hodd : Odd (orderOf e))

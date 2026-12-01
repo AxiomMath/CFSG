@@ -48,7 +48,7 @@ theorem commSpace_conj (X : Hyp10 S g t) (x : S.O) :
   · rintro ⟨v, rfl⟩
     refine ⟨((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v, ?_⟩
     change _ = ((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) _
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, map_sub]
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp, map_sub]
     rw [inv_apply_apply_O]
   · rintro ⟨v, hv⟩
     change _ = ((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w at hv
@@ -56,7 +56,7 @@ theorem commSpace_conj (X : Hyp10 S g t) (x : S.O) :
     have hw : w = (x : S.Qt ≃ₗ[ZMod 2] S.Qt) (((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w) :=
       (apply_inv_apply_O _ _).symm
     rw [hw, ← hv]
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, map_sub]
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp, map_sub]
     rw [inv_apply_apply_O]
 
 theorem StronglyClosedL.mem_Lbar_of_mem_commSpace_conj (hSC : StronglyClosedL S g t)
@@ -77,7 +77,7 @@ theorem apply_mem_Vt_Wt_of_commute (X : Hyp10 S g t) {x : S.Qt ≃ₗ[ZMod 2] S.
     (∀ v ∈ Vt S g t, x v ∈ Vt S g t) ∧ (∀ w ∈ Wt S g t, x w ∈ Wt S g t) := by
   obtain ⟨hcomm, hfix⟩ := commSpace_t_eq X.H X.C X.ht X.ht1 X.hVQ
   have hxtv : ∀ v, x ((t : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = (t : S.Qt ≃ₗ[ZMod 2] S.Qt) (x v) :=
-    fun v => by rw [← LinearEquiv.mul_apply, hxt, LinearEquiv.mul_apply]
+    fun v => by rw [← mul_apply_eq_comp, hxt, mul_apply_eq_comp]
   refine ⟨fun v hv => ?_, fun w hw => ?_⟩
   · rw [← hcomm] at hv ⊢
     obtain ⟨u, rfl⟩ := mem_commSpace.mp hv

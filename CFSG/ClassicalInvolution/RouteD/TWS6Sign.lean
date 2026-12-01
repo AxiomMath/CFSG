@@ -139,7 +139,7 @@ theorem commute_of_commutator_mem_scalars_small (hodd : Odd (Nat.card K))
     have := hcv (F₂.La (-1) v)
     have e1 : (F₁.La (-1))⁻¹ = F₁.La (-1) := inv_eq_of_mul_eq_one_right hi₁
     have e2 : (F₂.La (-1))⁻¹ = F₂.La (-1) := inv_eq_of_mul_eq_one_right hi₂
-    simp only [commutatorElement_def, e1, e2, LinearEquiv.mul_apply, hi₂'] at this
+    simp only [commutatorElement_def, e1, e2, mul_apply_eq_comp, hi₂'] at this
     exact this
   have hneg : ∀ v ∈ F₂.span, F₂.La (-1) v = -v := by
     intro v hv
@@ -357,9 +357,9 @@ theorem commute_of_orth_eight (hodd : Odd (Nat.card K)) (hdim : Module.finrank K
       hfix F₃ a (e₁₃ ▸ ha), hneg F₃ b (e₃₁ ▸ hb)]
     abel
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hneg3, hneg3, map_neg]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hneg3, hneg3, map_neg]
   have := congrArg (fun m : V ≃ₗ[K] V => m v) hg
-  simp only [LinearEquiv.mul_apply] at this
+  simp only [mul_apply_eq_comp] at this
   rw [this]
 
 variable {p f : ℕ} [Fact p.Prime] {K' : Type} [Field K'] [Finite K'] [CharP K' p]

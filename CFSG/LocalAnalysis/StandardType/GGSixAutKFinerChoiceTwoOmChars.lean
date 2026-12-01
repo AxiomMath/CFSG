@@ -77,12 +77,12 @@ theorem preserves_plane {f₀ f₁ : Fin C.s → ZMod 3} {i : Fin C.s} (hf0 : f�
   obtain ⟨⟨d, x⟩, hdx⟩ := C.Φ.surjective (g v)
   have hw0 : C.tor f₀ (g v) = g v := by
     have := congrArg (fun h : V ≃ₗ[K] V => h v) hg0
-    simp only [LinearEquiv.mul_apply, hv0] at this
+    simp only [mul_apply_eq_comp, hv0] at this
     exact this.symm
   have hw1 : C.tor f₁ (C.tor f₁ (g v)) + C.tor f₁ (g v) + g v = 0 := by
     have e : ∀ w, g (C.tor f₁ w) = C.tor f₁ (g w) := fun w => by
       have := congrArg (fun h : V ≃ₗ[K] V => h w) hg1
-      simpa only [LinearEquiv.mul_apply] using this
+      simpa only [mul_apply_eq_comp] using this
     rw [← e, ← e, ← map_add, ← map_add, hv1, map_zero]
   rw [← hdx] at hw0 hw1
   have hd0 := (C.tor_Φ_eq_iff f₀ d x).mp hw0
@@ -116,7 +116,7 @@ theorem commute_zL_of_zpow {a : ZMod 3} (ha : a ≠ 0) {T : (K × K) →ₗ[K] (
   · have := hT c
     rwa [h1] at this
   · have e : ∀ x : K × K, zL K x = (zL K * zL K) ((zL K * zL K) x) := fun x => by
-      simp only [LinearEquiv.mul_apply]
+      simp only [mul_apply_eq_comp]
       rw [zL_three]
     rw [e, e (T c)]
     have h' : ∀ x, T ((zL K * zL K) x) = (zL K * zL K) (T x) := fun x => by
@@ -137,12 +137,12 @@ theorem fix_plane {f₀ f₁ : Fin C.s → ZMod 3} {i : Fin C.s} (hf0 : f₀ i =
     intro h hh
     refine commute_zL_of_zpow hf1 fun c => ?_
     have e := congrArg (fun k : V ≃ₗ[K] V => k (C.Φ (Pi.single i c, 0))) (hJ1 h hh)
-    simp only [LinearEquiv.mul_apply, C.tor_single, happ h hh] at e
+    simp only [mul_apply_eq_comp, C.tor_single, happ h hh] at e
     exact C.single_injective e
   have hinv : ∀ h ∈ J, ∀ c, C.planeMap i h (C.planeMap i h⁻¹ c) = c := by
     intro h hh c
     have e : h (h⁻¹ (C.Φ (Pi.single i c, 0))) = C.Φ (Pi.single i c, 0) := by
-      rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+      rw [← mul_apply_eq_comp, mul_inv_cancel]
       rfl
     rw [happ _ (J.inv_mem hh), happ h hh] at e
     exact C.single_injective e
@@ -177,7 +177,7 @@ theorem commute_tor_of_fix {i : Fin C.s} {g : V ≃ₗ[K] V}
     rw [hd'', ← hg c, polar_map_of_isom hgQ, hv', polar_single, hv'0, pn_zero_left]
   have hd''i := C.coord_eq_zero_of_perp hperp
   have htg : C.tor f (g v') = g v' := by rw [← hd'']; exact htriv _ _ hd''i
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [hsplit, map_add, map_add, C.tor_single, hg, htv', map_add, hg, map_add, C.tor_single, htg]
 
 theorem pow_card_le (U : Finset (Fin C.s)) {H : Subgroup (V ≃ₗ[K] V)} [Finite H]

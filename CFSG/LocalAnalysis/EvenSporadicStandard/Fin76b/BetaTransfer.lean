@@ -49,14 +49,14 @@ theorem mem_commutator_of_a6 {C : Type*} [Group C] [Finite C]
     intro y
     simp only [π, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, QuotientGroup.mk'_apply]
     rw [e.map_eq_one_iff, QuotientGroup.eq_one_iff]
-  have hperf : derivedSeries (alternatingGroup (Fin 6)) 1 = ⊤ := by
-    rw [derivedSeries_one]
+  have hperf : Subgroup.derivedSeries (alternatingGroup (Fin 6)) 1 = ⊤ := by
+    rw [Subgroup.derivedSeries_one]
     exact commutator_alternatingGroup_eq_top (by simp)
-  have h2 := map_derivedSeries_eq hπ 1
+  have h2 := Subgroup.map_derivedSeries_eq hπ 1
   rw [hperf] at h2
-  have hxm : π x ∈ (derivedSeries C 1).map π := by rw [h2]; trivial
+  have hxm : π x ∈ (Subgroup.derivedSeries C 1).map π := by rw [h2]; trivial
   obtain ⟨c, hc, hcx⟩ := hxm
-  rw [derivedSeries_one] at hc
+  rw [Subgroup.derivedSeries_one] at hc
   have hn : c⁻¹ * x ∈ fusionOddCore C := by
     rw [← hker, map_mul, map_inv, hcx, inv_mul_cancel]
   let p := QuotientGroup.mk' (_root_.commutator C)
@@ -85,8 +85,8 @@ theorem subgroupOf_le_commutator_of_a6 {G : Type*} [Group G] [Finite G] {K C D :
     have := congrArg Subtype.val hk
     simpa using this
   have hc := mem_commutator_of_a6 hA6 hk'
-  have h1 := map_derivedSeries_le_derivedSeries (Subgroup.inclusion hCK) 1
-  rw [derivedSeries_one, derivedSeries_one] at h1
+  have h1 := Subgroup.map_derivedSeries_le_derivedSeries (Subgroup.inclusion hCK) 1
+  rw [Subgroup.derivedSeries_one, Subgroup.derivedSeries_one] at h1
   exact h1 ⟨_, hc, rfl⟩
 
 theorem map_conj_inf_centralizer {G : Type*} [Group G] {L : Subgroup G} {t : G} {E : Subgroup G}

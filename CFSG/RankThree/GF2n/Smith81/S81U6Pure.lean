@@ -22,7 +22,7 @@ theorem rho_mem_RootPt [CharP K 2] {g : GL (Fin 6) K} (hg : g ∈ SUid σ 6) {ξ
   intro h0
   apply hξ.2.1
   have h1 : rho K g⁻¹ (rho K g ξ) = ξ := by
-    rw [← Module.End.mul_apply, ← rho_mul, inv_mul_cancel, rho_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← rho_mul, inv_mul_cancel, rho_one, one_apply_eq_self]
   rw [← h1, h0, map_zero]
 
 theorem smul_mem_RootPt {c : K} (hc : σ c = c) (hc0 : c ≠ 0) {ξ : Cube K} (hξ : ξ ∈ RootPt σ) :

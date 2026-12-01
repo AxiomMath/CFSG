@@ -45,7 +45,7 @@ theorem commute_of_central_commute {S S' X L : Type} [Group S] [Group S'] [Group
           _ = (a A' * y * (a A')⁻¹ * y⁻¹) * (a A * y * (a A)⁻¹ * y⁻¹) := by group
           _ = (a A * y * (a A)⁻¹ * y⁻¹) * (a A' * y * (a A')⁻¹ * y⁻¹) := by
             exact hcen A (a A' * y * (a A')⁻¹ * y⁻¹) }
-  have hc : commutator S ≤ c.ker := Abelianization.commutator_subset_ker c
+  have hc : commutator S ≤ c.ker := Group.Abelianization.commutator_le_ker c
   rw [Group.IsPerfect.commutator_eq_top (G := S)] at hc
   have hA : c A = 1 := MonoidHom.mem_ker.mp (hc (Subgroup.mem_top A))
   have h1 : a A * y * (a A)⁻¹ * y⁻¹ = 1 := congrArg Subtype.val hA

@@ -144,10 +144,10 @@ theorem ggQ2xd_gammaX_of_datumPM (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInpu
     have heq : M.model (Additive.ofMul ((ψ * φ) b)) =
         (T * w * T⁻¹) (ggLin (p := 3) M.model φ (M.model (Additive.ofMul b))) := by
       rw [← ggLin_apply_ofMul (p := 3) M.model (ψ * φ) b, map_mul,
-        LinearEquiv.mul_apply, hψw]
+        mul_apply_eq_comp, hψw]
     have hTv : (T * w * T⁻¹) (T (M.model (Additive.ofMul b))) =
         T (w (M.model (Additive.ofMul b))) := by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp]
       congr 2
       exact T.symm_apply_apply _
     have hs1 : T (w (M.model (Additive.ofMul b))) =

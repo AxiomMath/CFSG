@@ -40,7 +40,7 @@ theorem eq_one_of_mem_center {K : Type*} [Group K] [Finite K] [Group.IsPerfect K
     (hz2 : z ^ 2 = 1) : z = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set τ : K →* (P : Subgroup K) := MonoidHom.transfer (MonoidHom.id (P : Subgroup K)) with hτ
-  have h1 : τ z = 1 := Abelianization.commutator_subset_ker τ Group.IsPerfect.mem_commutator
+  have h1 : τ z = 1 := Group.Abelianization.commutator_le_ker τ Group.IsPerfect.mem_commutator
   have hkey : ∀ (k : ℕ) (g₀ : K), g₀⁻¹ * z ^ k * g₀ ∈ (P : Subgroup K) →
       g₀⁻¹ * z ^ k * g₀ = z ^ k := fun k g₀ _ => by
     rw [mul_assoc, ← (mem_center_iff.mp (pow_mem hz k) g₀)]

@@ -43,7 +43,9 @@ theorem coe_slConjugation_map_inv_transpose_tvSL (A : GL (Fin n) K) (σ : K ≃+
     ext i j
     simp [RingHom.mapMatrix_apply, Matrix.vecMulVec_apply]
   rw [Matrix.transpose_sub, Matrix.transpose_one, Matrix.transpose_vecMulVec,
-    map_sub, map_one, hmap]
+    Matrix.map_sub (⇑σ.toRingHom) (fun x y => σ.toRingHom.map_sub x y),
+    Matrix.map_one (⇑σ.toRingHom) (map_zero σ.toRingHom) (map_one σ.toRingHom),
+    ← RingHom.mapMatrix_apply σ.toRingHom (Matrix.vecMulVec f a), hmap]
   have hAB : (A : Matrix (Fin n) (Fin n) K) *
       ((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = 1 := by
     rw [← GeneralLinearGroup.coe_mul, mul_inv_cancel, GeneralLinearGroup.coe_one]

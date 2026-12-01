@@ -96,7 +96,7 @@ theorem isCompositionFactor_oddClassSub {Y : Type} [Group Y] [Finite Y] {a : Y}
       rw [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
       exact hk
     have : Group.IsNilpotent (Y ⧸ N) := hP.isNilpotent
-    have : Group.IsSolvable (Y ⧸ N) := IsNilpotent.to_isSolvable
+    have : Group.IsSolvable (Y ⧸ N) := Group.IsNilpotent.to_isSolvable
     obtain ⟨u, v, huv⟩ := hnab
     exact absurd
       (CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p20a_abelian_of_compositionFactor

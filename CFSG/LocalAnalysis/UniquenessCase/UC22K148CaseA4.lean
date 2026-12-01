@@ -32,7 +32,7 @@ theorem isCompl_commOn_fixSub_of_odd {X : Subgroup G} [Finite ↥X] (hX : Odd (N
       refine Submodule.span_le.2 ?_
       rintro _ ⟨x, hx, u, -, rfl⟩
       have h := eSum_apply_sub_one (ρ := ρ) hx u
-      rw [LinearMap.sub_apply, Module.End.one_apply] at h
+      rw [LinearMap.sub_apply, one_apply_eq_self] at h
       exact h
     exact fun v hv => hle hv
   have himg : ∀ v, eSum ρ X v ∈ fixSub ρ X := fun v => by
@@ -40,7 +40,7 @@ theorem isCompl_commOn_fixSub_of_odd {X : Subgroup G} [Finite ↥X] (hX : Odd (N
     intro y hy
     rw [eSum_apply, map_sum]
     exact Fintype.sum_equiv (Equiv.mulLeft (⟨y, hy⟩ : ↥X)) _ _ fun h => by
-      rw [Equiv.coe_mulLeft, Subgroup.coe_mul, Subgroup.coe_mk, map_mul, Module.End.mul_apply]
+      rw [Equiv.coe_mulLeft, Subgroup.coe_mul, Subgroup.coe_mk, map_mul, mul_apply_eq_comp]
   have hsub : ∀ v, v - eSum ρ X v ∈ commOn ρ X ⊤ := fun v => by
     have hmem : ∑ x : ↥X, (ρ x v - v) ∈ commOn ρ X ⊤ :=
       Submodule.sum_mem _ fun x _ => sub_mem_commOn x.2 Submodule.mem_top

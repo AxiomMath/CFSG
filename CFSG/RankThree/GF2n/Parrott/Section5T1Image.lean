@@ -63,7 +63,7 @@ private theorem inf_centralizer_eq_map_centralizer_subtype (y : H z) :
     refine Subgroup.mem_map.mpr ⟨⟨g, hgH⟩, ?_, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     refine Subtype.ext ?_
-    simpa using Subgroup.mem_centralizer_singleton_iff.mp hgC
+    simpa using (Subgroup.mem_centralizer_singleton_iff.mp hgC).eq
   · rintro ⟨h, hh, rfl⟩
     exact ⟨h.2, Subgroup.mem_centralizer_singleton_iff.mpr
       (congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hh))⟩

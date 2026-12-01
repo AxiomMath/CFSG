@@ -58,7 +58,8 @@ theorem e6_six_p_dvd_card_P {K : Type} [Field K] [Finite K] {Ω : Type} [Field �
   have hφ : ∀ A : SL(3, k₂), φ A = n⁻¹ * twoA2Mul Ω (h₁ * Matrix.SpecialLinearGroup.map k₂.subtype A *
       h₁⁻¹, h₂ * Matrix.SpecialLinearGroup.map Fr (Matrix.SpecialLinearGroup.map k₂.subtype A) *
         h₂⁻¹) * n := fun A => by
-    simp [φ, MulAut.conj_apply]
+    simp only [φ, MulEquiv.coe_toMonoidHom, MonoidHom.comp_apply, MulAut.conj_apply,
+      MonoidHom.prod_apply, inv_inv]
   have hφP : φ.range ≤ phi6P Ω Fr (torusRootKernel x) := by
     rintro _ ⟨A, rfl⟩
     rw [hφ]

@@ -340,16 +340,16 @@ theorem burnsideF4d_normalizer_iff [Gp.Normal] (P : Subgroup E) (e : E) :
     · intro hx
       exact (this.mp ⟨x.2, hx⟩).2
     · intro hx
-      have hG : e * (x : E) * e⁻¹ ∈ Gp := Subgroup.Normal.conj_mem inferInstance (x : E) x.2 e
+      have hG : e * (x : E) * e⁻¹ ∈ Gp := (inferInstance : Gp.Normal).conj_mem (x : E) x.2 e
       exact (this.mpr ⟨hG, hx⟩).2
   · intro h y
     simp only [Subgroup.mem_inf]
     constructor
     · rintro ⟨hy, hyP⟩
-      exact ⟨Subgroup.Normal.conj_mem inferInstance y hy e, (h ⟨y, hy⟩).mp hyP⟩
+      exact ⟨(inferInstance : Gp.Normal).conj_mem y hy e, (h ⟨y, hy⟩).mp hyP⟩
     · rintro ⟨hy, hyP⟩
       have hy' : y ∈ Gp := by
-        have := Subgroup.Normal.conj_mem (inferInstance : Gp.Normal) _ hy e⁻¹
+        have := (inferInstance : Gp.Normal).conj_mem _ hy e⁻¹
         simpa [mul_assoc] using this
       exact ⟨hy', (h ⟨y, hy'⟩).mpr hyP⟩
 
@@ -431,7 +431,7 @@ theorem burnsideF4d_rho_mem_stab_iff [Gp.Normal] (M : Subgroup E)
     have hnM : ((⟨n, hn⟩ : ↥Gp) : E) ∈ M := by
       refine hself ⟨n, hn⟩ (fun x => ?_)
       have hy : h⁻¹ * (x : E) * h ∈ Gp := by
-        have := Subgroup.Normal.conj_mem (inferInstance : Gp.Normal) _ x.2 h⁻¹
+        have := (inferInstance : Gp.Normal).conj_mem _ x.2 h⁻¹
         simpa using this
       have h1 := H' ⟨_, hy⟩
       simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul, InvMemClass.coe_inv]
@@ -732,7 +732,7 @@ theorem burnsideF4d_Out_not_mem_commutator {G : Type} [Group G] [Finite G] {M₁
 
 theorem burnsideF4d_mem_commutator_of_oTwoRes {G : Type} [Group G]
     (hO2 : oTwoRes (⊤ : Subgroup G) = ⊤) {x : G} (hx : x * x = 1) : x ∈ commutator G := by
-  let T : Subgroup (Abelianization G) :=
+  let T : Subgroup (Group.Abelianization G) :=
     { carrier := {a | ∃ n : ℕ, Odd n ∧ a ^ n = 1}
       one_mem' := ⟨1, odd_one, one_pow 1⟩
       mul_mem' := by
@@ -742,17 +742,17 @@ theorem burnsideF4d_mem_commutator_of_oTwoRes {G : Type} [Group G]
       inv_mem' := by
         rintro a ⟨m, hm, ha⟩
         exact ⟨m, hm, by rw [inv_pow, ha, inv_one]⟩ }
-  have hle : oTwoRes (⊤ : Subgroup G) ≤ T.comap (Abelianization.of : G →* Abelianization G) := by
+  have hle : oTwoRes (⊤ : Subgroup G) ≤ T.comap (Group.Abelianization.of : G →* Group.Abelianization G) := by
     refine (Subgroup.closure_le _).mpr ?_
     rintro y ⟨-, m, hm, hy⟩
     exact ⟨m, hm, by rw [← map_pow, hy, map_one]⟩
   rw [hO2] at hle
   obtain ⟨n, hn, hxn⟩ := hle (Subgroup.mem_top x)
-  have h2 : (Abelianization.of x) ^ 2 = 1 := by rw [pow_two, ← map_mul, hx, map_one]
+  have h2 : (Group.Abelianization.of x) ^ 2 = 1 := by rw [pow_two, ← map_mul, hx, map_one]
   have hg : Nat.gcd 2 n = 1 := (Nat.coprime_two_left.mpr hn)
-  have h1 : (Abelianization.of x) ^ (Nat.gcd 2 n) = 1 := pow_gcd_eq_one.mpr ⟨h2, hxn⟩
+  have h1 : (Group.Abelianization.of x) ^ (Nat.gcd 2 n) = 1 := pow_gcd_eq_one.mpr ⟨h2, hxn⟩
   rw [hg, pow_one] at h1
-  rw [← Abelianization.ker_of (G := G), MonoidHom.mem_ker]
+  rw [← Group.Abelianization.ker_of (G := G), MonoidHom.mem_ker]
   exact h1
 
 end Out
@@ -1138,10 +1138,10 @@ theorem burnsideF4d_pCoreOf_inf_eq (K : Subgroup E) (hle : pCoreOf 2 K ≤ Gp) :
       intro x
       constructor
       · rintro ⟨hx, hxK⟩
-        exact ⟨Subgroup.Normal.conj_mem inferInstance x hx k, K.mul_mem (K.mul_mem hk hxK) (K.inv_mem hk)⟩
+        exact ⟨(inferInstance : Gp.Normal).conj_mem x hx k, K.mul_mem (K.mul_mem hk hxK) (K.inv_mem hk)⟩
       · rintro ⟨hx, hxK⟩
         refine ⟨?_, ?_⟩
-        · have := Subgroup.Normal.conj_mem (inferInstance : Gp.Normal) _ hx k⁻¹
+        · have := (inferInstance : Gp.Normal).conj_mem _ hx k⁻¹
           simpa [mul_assoc] using this
         · have := K.mul_mem (K.mul_mem (K.inv_mem hk) hxK) hk
           simpa [mul_assoc] using this
@@ -1677,11 +1677,11 @@ theorem burnsideF4d_Z1_mem_normalizer_inf (Gp : Subgroup G) [Gp.Normal] {N : Sub
   simp only [Subgroup.mem_inf]
   constructor
   · rintro ⟨hy, hyN⟩
-    exact ⟨Subgroup.Normal.conj_mem inferInstance y hy n,
+    exact ⟨(inferInstance : Gp.Normal).conj_mem y hy n,
       N.mul_mem (N.mul_mem hn hyN) (N.inv_mem hn)⟩
   · rintro ⟨hy, hyN⟩
     refine ⟨?_, ?_⟩
-    · have := Subgroup.Normal.conj_mem (inferInstance : Gp.Normal) _ hy n⁻¹
+    · have := (inferInstance : Gp.Normal).conj_mem _ hy n⁻¹
       simpa [mul_assoc] using this
     · have := N.mul_mem (N.mul_mem (N.inv_mem hn) hyN) hn
       simpa [mul_assoc] using this

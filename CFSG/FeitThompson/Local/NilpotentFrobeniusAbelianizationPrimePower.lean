@@ -24,7 +24,7 @@ private noncomputable abbrev mkComp (H : Subgroup L) [H.Normal] : ↥H →* L �
   (QuotientGroup.mk' ⁅H, H⁆).comp H.subtype
 
 noncomputable def quotientFactorCommutatorSelfMulEquiv (H : Subgroup L) [H.Normal] :
-    Abelianization ↥H ≃* ↥(quotientFactor H ⁅H, H⁆) :=
+    Group.Abelianization ↥H ≃* ↥(quotientFactor H ⁅H, H⁆) :=
   (QuotientGroup.quotientMulEquivOfEq
     (by rw [← commutator_self_subgroupOf_self (H := H),
       ← ker_mk'_comp_subtype_eq_subgroupOf H ⁅H, H⁆] :
@@ -33,7 +33,7 @@ noncomputable def quotientFactorCommutatorSelfMulEquiv (H : Subgroup L) [H.Norma
       (MulEquiv.subgroupCongr (range_mk'_comp_subtype_eq_quotientFactor H ⁅H, H⁆)))
 
 theorem coe_quotientFactorCommutatorSelfMulEquiv_of [H.Normal] (x : ↥H) :
-    ((quotientFactorCommutatorSelfMulEquiv H (Abelianization.of x) :
+    ((quotientFactorCommutatorSelfMulEquiv H (Group.Abelianization.of x) :
       ↥(quotientFactor H ⁅H, H⁆)) : L ⧸ ⁅H, H⁆) = ((x : L) : L ⧸ ⁅H, H⁆) := (rfl)
 
 instance isMulCommutative_quotientFactor_commutator_self [H.Normal] :
@@ -46,8 +46,8 @@ instance isSolvable_quotientFactor_commutator_self [H.Normal] :
 
 theorem natCard_quotientFactor_commutator_self [H.Normal] :
     Nat.card ↥(quotientFactor H ⁅H, H⁆) = (_root_.commutator ↥H).index := by
-  rw [← natCard_abelianization_eq_index_commutator,
-    Nat.card_congr (quotientFactorCommutatorSelfMulEquiv H).symm.toEquiv]
+  rw [← Nat.card_congr (quotientFactorCommutatorSelfMulEquiv H).toEquiv, Subgroup.index_eq_card]
+  rfl
 
 section Main
 
@@ -83,7 +83,7 @@ theorem exists_prime_pow_natCard_nonempty_mulEquiv_quotientFactor_commutator_sel
 
 theorem exists_prime_pow_natCard_nonempty_mulEquiv_abelianization :
     ∃ p a d : ℕ, p.Prime ∧ 1 ≤ a ∧ 1 ≤ d ∧ Nat.card ↥H = p ^ a ∧
-      Nonempty (Abelianization ↥H ≃* Multiplicative (Fin d → ZMod p)) := by
+      Nonempty (Group.Abelianization ↥H ≃* Multiplicative (Fin d → ZMod p)) := by
   obtain ⟨p, a, d, hp, ha, hd, hcard, ⟨e⟩⟩ :=
     exists_prime_pow_natCard_nonempty_mulEquiv_quotientFactor_commutator_self hL hH hC hbd
   exact ⟨p, a, d, hp, ha, hd, hcard, ⟨(quotientFactorCommutatorSelfMulEquiv H).trans e⟩⟩

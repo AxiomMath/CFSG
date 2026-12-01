@@ -18,14 +18,14 @@ variable {p f : ℕ} {E : Type} [Field E] {V : Type} [AddCommGroup V] [Module E 
 theorem mem_eigenPlus_iff' {l : E} (hl : l ≠ 0) {A : Module.End E V} {v : V} :
     v ∈ eigenPlus l A ↔ A v = l • v := by
   unfold eigenPlus
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   unfold invSMulOp
   rw [LinearMap.smul_apply, inv_smul_eq_iff₀ hl]
 
 theorem mem_eigenMinus_iff' {l : E} (hl : l ≠ 0) {A : Module.End E V} {v : V} :
     v ∈ eigenMinus l A ↔ A v = -(l • v) := by
   unfold eigenMinus
-  rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, add_eq_zero_iff_eq_neg]
+  rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, add_eq_zero_iff_eq_neg]
   unfold invSMulOp
   rw [LinearMap.smul_apply, inv_smul_eq_iff₀ hl, smul_neg]
 

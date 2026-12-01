@@ -283,11 +283,11 @@ private theorem genGL_empty_mul_ne_one {a b : Fin 6} (hab : a ≠ b) :
       (lin (genGL hab ∅) * lin (genGL hab.symm ∅)) ≠ 1 := by
   intro h
   have hxy : (lin (genGL hab ∅) * lin (genGL hab.symm ∅)) (vecE b) = vecE b + vecE a := by
-    rw [LinearEquiv.mul_apply, lin_genGL_symm_empty_apply_vecE_self hab,
+    rw [mul_apply_eq_comp, lin_genGL_symm_empty_apply_vecE_self hab,
       lin_genGL_empty_apply_vecE_other hab]
   have hsq : (lin (genGL hab ∅) * lin (genGL hab.symm ∅))
       ((lin (genGL hab ∅) * lin (genGL hab.symm ∅)) (vecE b)) = vecE a := by
-    rw [hxy, LinearEquiv.mul_apply, map_add,
+    rw [hxy, mul_apply_eq_comp, map_add,
       lin_genGL_symm_empty_apply_vecE_self hab, lin_genGL_symm_empty_apply_vecE_other hab,
       show vecE b + (vecE a + vecE b) = vecE a by
         rw [add_comm (vecE a) (vecE b), ← add_assoc, add_self_vec (ZMod 2), zero_add],
@@ -308,12 +308,12 @@ private theorem genGL_symm_empty_mul_ne_one {a b : Fin 6} (hab : a ≠ b) :
       (lin (genGL hab.symm ∅) * lin (genGL hab ∅)) ≠ 1 := by
   intro h
   have hyx : (lin (genGL hab.symm ∅) * lin (genGL hab ∅)) (vecE b) = vecE a := by
-    rw [LinearEquiv.mul_apply, lin_genGL_empty_apply_vecE_other hab, map_add,
+    rw [mul_apply_eq_comp, lin_genGL_empty_apply_vecE_other hab, map_add,
       lin_genGL_symm_empty_apply_vecE_self hab, lin_genGL_symm_empty_apply_vecE_other hab,
       add_comm (vecE a) (vecE b), ← add_assoc, add_self_vec (ZMod 2), zero_add]
   have hsq : (lin (genGL hab.symm ∅) * lin (genGL hab ∅))
       ((lin (genGL hab.symm ∅) * lin (genGL hab ∅)) (vecE b)) = vecE a + vecE b := by
-    rw [hyx, LinearEquiv.mul_apply, lin_genGL_empty_apply_vecE_self hab,
+    rw [hyx, mul_apply_eq_comp, lin_genGL_empty_apply_vecE_self hab,
       lin_genGL_symm_empty_apply_vecE_other hab]
   have hleft : (lin (genGL hab.symm ∅) * lin (genGL hab ∅))
       ((lin (genGL hab.symm ∅) * lin (genGL hab ∅)) (vecE b)) = vecE b := by

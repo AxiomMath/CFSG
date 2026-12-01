@@ -252,12 +252,12 @@ theorem le_of_isSolvable [Finite G] {O M Γ : Subgroup G} {a m : ℕ} (hO : Grou
       Γ ≤ Subgroup.normalizer (P : Set G) → ⁅P, P⁆ ≤ R → (∀ x ∈ P, x ^ 2 ^ a ∈ R) → R ≤ M →
         P ≤ M) :
     O ≤ M := by
-  set ds : ℕ → Subgroup G := fun n => (derivedSeries ↥O n).map O.subtype with hds
+  set ds : ℕ → Subgroup G := fun n => (Subgroup.derivedSeries ↥O n).map O.subtype with hds
   have hds0 : ds 0 = O := by
-    simp only [hds, derivedSeries_zero]
+    simp only [hds, Subgroup.derivedSeries_zero]
     rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
   have hdsS : ∀ n, ds (n + 1) = ⁅ds n, ds n⁆ := fun n => by
-    simp only [hds, derivedSeries_succ, Subgroup.map_commutator]
+    simp only [hds, Subgroup.derivedSeries_succ, Subgroup.map_commutator]
   have hdsO : ∀ n, ds n ≤ O := fun n => Subgroup.map_subtype_le _
   have hdsΓ : ∀ n, Γ ≤ Subgroup.normalizer (ds n : Set G) := by
     intro n

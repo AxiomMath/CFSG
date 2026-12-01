@@ -148,10 +148,10 @@ theorem map_fixSubGen_of_conj_mem {U : Subgroup G} {h : G}
   have h' : u * h = h * (h⁻¹ * u * h) := by group
   calc endFieldRep ρ u (endFieldRep ρ h w)
       = endFieldRep ρ (u * h) w := by
-        rw [← Module.End.mul_apply, ← map_mul]
+        rw [← mul_apply_eq_comp, ← map_mul]
     _ = endFieldRep ρ (h * (h⁻¹ * u * h)) w := by rw [h']
     _ = endFieldRep ρ h (endFieldRep ρ (h⁻¹ * u * h) w) := by
-        rw [map_mul, Module.End.mul_apply]
+        rw [map_mul, mul_apply_eq_comp]
     _ = endFieldRep ρ h w := by
         rw [hw _ (conj_inv_mem_of_conj_mem hh u hu)]
 

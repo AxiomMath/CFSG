@@ -85,7 +85,7 @@ private theorem normalizer_fixedAction_range_isMultiplyPretransitive
   apply Function.Embedding.ext
   intro i
   apply Subtype.ext
-  simpa [P, rho, Function.Embedding.smul_apply, Subgroup.smul_def,
+  simpa [P, rho, smul_apply, Subgroup.smul_def,
     Equiv.Perm.smul_def] using hz i
 
 private theorem alternatingGroup_le_normalizer_fixedAction_of_card_six
@@ -258,7 +258,7 @@ private theorem false_of_alternating_normalizer_and_odd_setwise_lift
     have hr := hPbase r.prop
     rw [MulAction.mem_stabilizer_iff] at hr
     have hi := congrArg (fun a : Fin 4 ↪ X => a i) hr
-    simpa [Function.Embedding.smul_apply, Subgroup.smul_def] using hi
+    simpa [smul_apply, Subgroup.smul_def] using hi
   let eF : Fin 4 → F := fun i => ⟨e i, heFixed i⟩
   have hzFix (i : Fin 4) : (zK : G) • e i = e i := by
     have heFx : eF i ≠ x := by

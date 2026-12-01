@@ -170,7 +170,7 @@ theorem finrank_range_conj (g h : StatedSp n K) :
   have hc : Matrix.toLin' (mat n K (h⁻¹ * g * h)) - 1 = A ∘ₗ B ∘ₗ C := by
     apply LinearMap.ext
     intro v
-    simp only [hA, hB, hC, LinearMap.comp_apply, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [hA, hB, hC, LinearMap.comp_apply, LinearMap.sub_apply, one_apply_eq_self,
       Matrix.toLin'_apply, map_mul, ← mulVec_mulVec]
     rw [mulVec_sub, mulVec_inv_mulVec]
   have hCtop : LinearMap.range C = ⊤ := by
@@ -238,14 +238,14 @@ theorem three_le_finrank_nsElt_mul (k : Fin n) {y : StatedSp n K} (hy : y ∈ co
   have hf1 : f (Pi.single (Sum.inl k) 1) = Pi.single (Sum.inr k) 1 - Pi.single (Sum.inl k) 1 := by
     rw [hf, LinearMap.sub_apply, Matrix.toLin'_apply, map_mul, ← mulVec_mulVec,
       mulVec_single_of_mem_complSp hy (inl_mem_coords k), mat_nsElt_mulVec_inl,
-      Module.End.one_apply]
+      one_apply_eq_self]
   have hf2 : f (Pi.single (Sum.inr k) 1) = Pi.single (Sum.inl k) 1 := by
     rw [hf, LinearMap.sub_apply, Matrix.toLin'_apply, map_mul, ← mulVec_mulVec,
       mulVec_single_of_mem_complSp hy (inr_mem_coords k), mat_nsElt_mulVec_inr,
-      Module.End.one_apply, add_sub_cancel_right]
+      one_apply_eq_self, add_sub_cancel_right]
   have hf3 : f (Pi.single t 1) = z := by
     rw [hf, LinearMap.sub_apply, Matrix.toLin'_apply, map_mul, ← mulVec_mulVec,
-      Module.End.one_apply, mat_nsElt_mulVec_of_eq_zero k (hyt _ (inl_mem_coords k))
+      one_apply_eq_self, mat_nsElt_mulVec_of_eq_zero k (hyt _ (inl_mem_coords k))
         (hyt _ (inr_mem_coords k))]
   refine card_le_finrank_range f
     ![Pi.single (Sum.inl k) 1, Pi.single (Sum.inr k) 1, Pi.single t 1] ?_
@@ -301,7 +301,7 @@ theorem five_le_finrank_nsElt_mul {m : ℕ} {y : StatedSp (m + 2) K} (hy0 : y �
   have hfe : ∀ v, f v = mat (m + 2) K (nsElt 0) *ᵥ (mat (m + 2) K (nsElt 1) *ᵥ
       (mat (m + 2) K y *ᵥ v)) - v := fun v => by
     rw [hf, LinearMap.sub_apply, Matrix.toLin'_apply, map_mul, map_mul, ← mulVec_mulVec,
-      ← mulVec_mulVec, Module.End.one_apply]
+      ← mulVec_mulVec, one_apply_eq_self]
   have hf1 : f (Pi.single (Sum.inl 0) 1) =
       Pi.single (Sum.inr 0) 1 - Pi.single (Sum.inl 0) 1 := by
     rw [hfe, mulVec_single_of_mem_complSp hy0 (inl_mem_coords 0), hN1 _ (inl_mem_coords 0),
@@ -376,7 +376,7 @@ theorem finrank_range_nsElt_le (k : Fin n) :
         (isSupp_longBlock (K := K) k zThreeSL) v hr, sub_self]
     have hv : (Matrix.toLin' (mat n K (nsElt k)) - 1) v =
         w (Sum.inl k) • Pi.single (Sum.inl k) 1 + w (Sum.inr k) • Pi.single (Sum.inr k) 1 := by
-      rw [LinearMap.sub_apply, Matrix.toLin'_apply, Module.End.one_apply, ← hw]
+      rw [LinearMap.sub_apply, Matrix.toLin'_apply, one_apply_eq_self, ← hw]
       funext r
       by_cases h1 : r = Sum.inl k
       · subst h1

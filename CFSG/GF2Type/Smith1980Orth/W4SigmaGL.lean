@@ -58,7 +58,7 @@ theorem eq_top_of_transitive_of_transvection_mem {V : Type*} [AddCommGroup V]
     have hconj : LinearEquiv.transvection hfd =
         h * LinearEquiv.transvection hfh * h⁻¹ := by
       ext x
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, transvection_apply, transvection_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, transvection_apply, transvection_apply]
       change _ = h (h.symm x + _)
       rw [map_add, map_smul, hhz, LinearEquiv.apply_symm_apply]
       simp

@@ -31,7 +31,8 @@ theorem two_mul_rk_lt_rkIdx_of_swap {V V' CV : Subgroup W} (hsum : V ⊔ V' = �
       rk ↥(autSub B Y) + rk ↥(B ⊓ centSub Y) = rk ↥B := by
     intro B Y hBY
     unfold rk
-    rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', card_autSub_mul hBY]
+    rw [Nat.padicValNat_def, Nat.padicValNat_def, Nat.padicValNat_def,
+      ← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', card_autSub_mul hBY]
   obtain ⟨hVa, hV'a⟩ : V.map a.toMonoidHom = V' ∧ V'.map a.toMonoidHom = V := by
     rcases hperm a haA with ⟨h, -⟩ | h
     · exact absurd h haV
@@ -71,7 +72,8 @@ theorem two_mul_rk_lt_rkIdx_of_swap {V V' CV : Subgroup W} (hsum : V ⊔ V' = �
     omega
   have hrkA : rk ↥A = rk ↥A₀ + 1 := by
     unfold rk
-    rw [hcardA, padicValNat.mul (by norm_num) Nat.card_pos.ne', padicValNat_self, add_comm]
+    rw [Nat.padicValNat_def, Nat.padicValNat_def, hcardA,
+      Nat.multiplicity_mul (by norm_num) Nat.card_pos.ne', Nat.Prime.multiplicity_self, add_comm]
   have hA₀f : A₀ ⊓ centSub V = ⊥ := by
     rw [eq_bot_iff]
     rintro g ⟨⟨hgA, hgs⟩, hgV⟩

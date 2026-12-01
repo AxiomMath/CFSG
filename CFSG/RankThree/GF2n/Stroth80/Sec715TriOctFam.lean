@@ -399,7 +399,7 @@ theorem exists_smul_eq_of_range_mulRight_eq {y y' : Oct K} (hy0 : y ≠ 0) (hy :
     refine ⟨⟨y', rfl⟩, ?_⟩
     rw [h]
     exact ⟨z, rfl⟩
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' _ hv).mp h1 ⟨octMul z y', hmem⟩
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' _ hv).mp h1 ⟨octMul z y', hmem⟩
   have hc' : c • octMul z y = octMul z y' := congrArg Subtype.val hc
   have hzs : octMul z (y' - c • y) = 0 := by
     rw [octMul_sub_right, octMul_smul_right, hc', sub_self]

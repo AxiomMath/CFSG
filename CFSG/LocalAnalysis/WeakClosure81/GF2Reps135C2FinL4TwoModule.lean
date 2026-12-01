@@ -170,7 +170,7 @@ theorem commutant_eq_zero_or_one {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     intro v
     have := LinearMap.congr_fun h1 (ρ'.asModuleEquiv.symm v)
     simp only [c, LinearMap.coe_mk, AddHom.coe_mk, LinearEquiv.apply_symm_apply,
-      Module.End.one_apply] at this
+      one_apply_eq_self] at this
     have h2 := congrArg ρ'.asModuleEquiv this
     simpa using h2
 

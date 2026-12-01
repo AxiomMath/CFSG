@@ -69,8 +69,9 @@ private theorem conj_mem_u33Stab
     (hg : g ∈ Subgroup.normalizer (u33T : Set U33G)) : MulAut.conj g ∈ u33Stab :=
   (mem_u33Stab_iff (MulAut.conj g)).mpr (map_conj_eq_self_of_mem_normalizer hg)
 
-private theorem map_eq_self_of_mapsTo [Finite U33G] {C : Subgroup U33G} {φ : MulAut U33G}
+private theorem map_eq_self_of_mapsTo {C : Subgroup U33G} {φ : MulAut U33G}
     (h : ∀ x ∈ C, φ x ∈ C) : C.map φ.toMonoidHom = C := by
+  have : Finite U33G := u33Pres_finite_card_le.1
   refine Subgroup.eq_of_le_of_card_ge ?_ ?_
   · intro x hx
     obtain ⟨y, hy, rfl⟩ := hx
@@ -111,11 +112,11 @@ private theorem card_u33Stab_le :
   rw [hcard]
   exact card_stabilizer_u33SylowT_le
 
-private theorem u33_phi'_mem_stab [Finite U33G] :
+private theorem u33_phi'_mem_stab :
     u33Phi' ∈ u33Stab :=
   (mem_u33Stab_iff u33Phi').mpr (map_eq_self_of_mapsTo (fun x hx => u33Phi'_T x hx))
 
-private theorem u33_phi'_fixes [Finite U33G] :
+private theorem u33_phi'_fixes :
     ∀ X ∈ ({u33Data.A, u33Data.B} : Set (Subgroup U33G)),
       X.map u33Phi'.toMonoidHom = X := by
   intro X hX

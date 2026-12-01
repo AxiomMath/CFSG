@@ -106,8 +106,6 @@ theorem f4ChainA1A2_check : chainCheck f4ChainA1A2 13 = true := by
 theorem f4ChainB3_check : chainCheck f4ChainB3 7 = true := by
   decide +kernel
 
-variable [Fintype (WeylGroup .F4)]
-
 theorem parabolicSum_F4_two_C3 :
     parabolicSum .F4 (maskSet .F4 14) 2 = 2835 := by
   rw [parabolicSum_eq_of_chainCheck 2 _ _ f4ChainC3_check]
@@ -128,7 +126,6 @@ theorem parabolicSum_F4_two_B3 :
   rw [parabolicSum_eq_of_chainCheck 2 _ _ f4ChainB3_check]
   simp [f4ChainB3, ChainStep.value, geomSum, Finset.sum_range_succ]
 
-omit [Fintype (WeylGroup .F4)] in
 theorem not_sq_dvd_two_values {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {n : ℕ}
     (hn : n = 2835 ∨ n = 63) : ¬ p ^ 2 ∣ n := by
   intro h

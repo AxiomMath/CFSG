@@ -18,7 +18,8 @@ theorem facts134Five_he :
     rw [Nat.card_congr e.toEquiv]
     exact (CFSG.Sporadic.He.card_He).trans (by norm_num)
   obtain ⟨S, Y, hS, hSY, -, hY⟩ := hcfg.exists_sylow_le_of_card (by norm_num) hL
-  rcases he_overgroups ⟨e⟩ hS hSY with htop | ⟨m, hm, hord, -, -⟩
+  rcases he_overgroups (inferInstance : HeOverFacts) ⟨e⟩ hS hSY with
+    htop | ⟨m, hm, hord, -, -⟩
   · rw [htop, Subgroup.card_top, hL] at hY
     norm_num at hY
   · rw [hord] at hY

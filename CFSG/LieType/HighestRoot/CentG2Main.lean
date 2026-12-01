@@ -341,10 +341,8 @@ theorem not_highestRootCZ_G2_three
     have e : eL₀.symm x * eL₀.symm y = eL₀.symm y * eL₀.symm x := Subtype.ext (Subtype.ext hc.eq)
     simpa using congrArg eL₀ e
   · rintro _ ⟨l, hl, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    have h := Subgroup.mem_centralizer_singleton_iff.1 (hL₀C hl)
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, h]
+    exact Subgroup.mem_centralizer_singleton_iff.2
+      ((Subgroup.mem_centralizer_singleton_iff.1 (hL₀C hl)).map φ.toMonoidHom)
   · rw [← Subgroup.map_equiv_normalizer_eq]
     intro g hg
     rw [Subgroup.mem_map_equiv]

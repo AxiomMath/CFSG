@@ -88,7 +88,7 @@ theorem exists_sector_planes3 (hp : p.Prime) (hpne : p ≠ 2) (hK4 : 4 ≤ Nat.c
     have hpw : ∀ n : ℕ, (ρ b ^ n) w = w := fun n => by
       induction n with
       | zero => simp
-      | succ n ih => rw [pow_succ, LinearEquiv.mul_apply, hw, ih]
+      | succ n ih => rw [pow_succ, mul_apply_eq_comp, hw, ih]
     rw [← hρy, hk y, hpw]
   obtain ⟨ι, hι, φ', s, hs0, hinj, hnorm, horth, hact, hspan, hreg⟩ :=
     hβ.exists_plane_family3 hp hpne hK4 hpq hfixβ hE hζ

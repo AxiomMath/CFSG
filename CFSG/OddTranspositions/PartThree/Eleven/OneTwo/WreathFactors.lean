@@ -193,8 +193,7 @@ private theorem conj_coordHom (y : W2) (hy : y.right = sw) (p : P2) :
   congr 1
   funext k
   fin_cases k <;> simp [sw, permAct_apply_two, Pi.mulSingle, Equiv.swap,
-      Function.update_self, Function.update_of_ne,
-      swapCore_zero, swapCore_one]
+      Function.update_self, Function.update_of_ne, swapCore_zero, swapCore_one]
 
 private theorem factor_swap (y : W2) (hy : y ∉ commutator W2) :
     (factor 0).map (MulAut.conj y).toMonoidHom = factor 1 := by
@@ -203,7 +202,7 @@ private theorem factor_swap (y : W2) (hy : y ∉ commutator W2) :
     apply hy
     rw [commutator_eq_base]
     exact ⟨y.left, by ext <;> simp [hr]⟩
-  have hrσ : y.right = sw := (TauCeti.perm_fin_two_eq_one_or_swap y.right).resolve_left hright
+  have hrσ : y.right = sw := (Equiv.Perm.eq_one_or_swap_fin_two y.right).resolve_left hright
   ext z
   constructor
   · rintro ⟨a, ha, rfl⟩

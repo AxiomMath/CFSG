@@ -8,32 +8,32 @@ namespace CFSG.OddOrderBasics
 
 theorem derived_series_transport {G K : Type*} [Group G] [Group K] (f : G →* K)
     (H : Subgroup G) (r : ℕ) :
-    (derivedSeries G r).map f = (derivedSeries f.range r).map f.range.subtype ∧
-    (derivedSeries H r).map H.subtype ≤ derivedSeries G r ∧
+    (Subgroup.derivedSeries G r).map f = (Subgroup.derivedSeries f.range r).map f.range.subtype ∧
+    (Subgroup.derivedSeries H r).map H.subtype ≤ Subgroup.derivedSeries G r ∧
     (Group.IsSolvable G → Group.IsSolvable H ∧ Group.IsSolvable f.range) := by
-  refine ⟨?_, map_derivedSeries_le_derivedSeries H.subtype r, fun _ =>
+  refine ⟨?_, Subgroup.map_derivedSeries_le_derivedSeries H.subtype r, fun _ =>
     ⟨inferInstance, Group.isSolvable_of_surjective f.rangeRestrict_surjective⟩⟩
-  rw [← map_derivedSeries_eq f.rangeRestrict_surjective r, Subgroup.map_map,
+  rw [← Subgroup.map_derivedSeries_eq f.rangeRestrict_surjective r, Subgroup.map_map,
     MonoidHom.subtype_comp_rangeRestrict]
 
 theorem derivedSeries_add_le_map {G : Type*} [Group G] (N : Subgroup G) {b : ℕ}
-    (hb : derivedSeries G b ≤ N) (a : ℕ) :
-    derivedSeries G (b + a) ≤ (derivedSeries N a).map N.subtype := by
+    (hb : Subgroup.derivedSeries G b ≤ N) (a : ℕ) :
+    Subgroup.derivedSeries G (b + a) ≤ (Subgroup.derivedSeries N a).map N.subtype := by
   induction a with
   | zero =>
-    rw [add_zero, derivedSeries_zero, Subgroup.map_top, Subgroup.range_subtype]
+    rw [add_zero, Subgroup.derivedSeries_zero, Subgroup.map_top, Subgroup.range_subtype]
     exact hb
   | succ a ih =>
-    rw [← add_assoc, derivedSeries_succ, derivedSeries_succ, Subgroup.map_commutator]
+    rw [← add_assoc, Subgroup.derivedSeries_succ, Subgroup.derivedSeries_succ, Subgroup.map_commutator]
     exact Subgroup.commutator_mono ih ih
 
 theorem solvability_extensions {G : Type*} [Group G] (N : Subgroup G) [N.Normal] :
     (Group.IsSolvable G ↔ Group.IsSolvable N ∧ Group.IsSolvable (G ⧸ N)) ∧
-    ∀ a b : ℕ, derivedSeries N a = ⊥ → derivedSeries (G ⧸ N) b = ⊥ →
-      derivedSeries G (a + b) = ⊥ := by
+    ∀ a b : ℕ, Subgroup.derivedSeries N a = ⊥ → Subgroup.derivedSeries (G ⧸ N) b = ⊥ →
+      Subgroup.derivedSeries G (a + b) = ⊥ := by
   refine ⟨Group.isSolvable_iff_subgroup_quotient N, fun a b ha hb => ?_⟩
-  have hGb : derivedSeries G b ≤ N := by
-    have h := map_derivedSeries_eq (QuotientGroup.mk'_surjective N) b
+  have hGb : Subgroup.derivedSeries G b ≤ N := by
+    have h := Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective N) b
     rw [hb, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
     exact h
   have hle := derivedSeries_add_le_map N hGb a
@@ -105,7 +105,7 @@ theorem p_group_cyclic_abelianization {p : ℕ} [Fact p.Prime] {P : Type*} [Grou
     have : IsCyclic (P ⧸ M) := isCyclic_of_prime_card hcard
     have : IsMulCommutative (P ⧸ M) := IsCyclic.isMulCommutative
     rw [← QuotientGroup.ker_mk' M]
-    exact Abelianization.commutator_subset_ker (QuotientGroup.mk' M)
+    exact Group.Abelianization.commutator_le_ker (QuotientGroup.mk' M)
   have hall : ∀ z : P, z ∈ M := by
     intro z
     obtain ⟨k, hk⟩ := hdecomp z

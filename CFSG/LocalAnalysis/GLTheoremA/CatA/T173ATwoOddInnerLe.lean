@@ -22,7 +22,7 @@ private theorem linTwo_ds_conj (n x : V ≃ₗ[ZMod 2] V) (v : V) :
     S172A.GL.ds (n * x * n⁻¹) (n v) = n (S172A.GL.ds x v) := by
   rw [S172A.GL.ds_apply, S172A.GL.ds_apply, map_sub]
   congr 1
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   simp
 
 omit [FiniteDimensional (ZMod 2) V] in
@@ -60,7 +60,7 @@ private theorem linTwo_comSp_le_iSup_P {E : Subgroup (V ≃ₗ[ZMod 2] V)} {r : 
     induction k with
     | zero => simpa using hz
     | succ k ih =>
-        rw [pow_succ', LinearEquiv.mul_apply]
+        rw [pow_succ', mul_apply_eq_comp]
         exact hstep (((x j) ^ k) z) ih
   have haW : a u ∈ ⨆ j, P j := by
     refine Submodule.iSup_induction P (motive := fun z => a z ∈ ⨆ j, P j) hu ?_ ?_ ?_
@@ -149,17 +149,17 @@ private theorem linTwo_conj_mem_linTwoOddBlock {g n h : V ≃ₗ[ZMod 2] V}
   obtain ⟨hhfix, hhcom⟩ := hh
   refine ⟨?_, ?_⟩
   · intro v hv
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hhfix (n⁻¹ v) (hnV0 v hv)]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hhfix (n⁻¹ v) (hnV0 v hv)]
     simp
   · intro w
     constructor
     · intro hw
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp]
       exact hnW _ ((hhcom (n⁻¹ w)).1 (hnWi w hw))
     · intro hw
       have h1 : h (n⁻¹ w) ∈ comSp g := by
         have hthis := hnWi _ hw
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at hthis
+        rw [mul_apply_eq_comp, mul_apply_eq_comp] at hthis
         simpa using hthis
       have h2 : n⁻¹ w ∈ comSp g := (hhcom (n⁻¹ w)).2 h1
       simpa using hnW _ h2
@@ -208,7 +208,7 @@ theorem lin_two_oddFull_innerClosure_le (hV : 6 ≤ Module.finrank (ZMod 2) V)
     have hco : n⁻¹ * (n * x i * n⁻¹) * n = x i := by group
     calc x i (n⁻¹ v) = (n⁻¹ * (n * x i * n⁻¹) * n) (n⁻¹ v) := by rw [hco]
       _ = n⁻¹ ((n * x i * n⁻¹) (n (n⁻¹ v))) := by
-            rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+            rw [mul_apply_eq_comp, mul_apply_eq_comp]
       _ = n⁻¹ ((n * x i * n⁻¹) v) := by simp
       _ = n⁻¹ v := by rw [hafix]
   have hnW : ∀ w ∈ comSp g, n w ∈ comSp g := by

@@ -17,6 +17,7 @@ import Mathlib.Algebra.Module.Submodule.Lattice
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum
 import TauCeti.LinearAlgebra.Eigenspace.Separation
+import Mathlib.Algebra.Group.End
 
 public section
 
@@ -29,11 +30,12 @@ private lemma five_pow_modEq_thirteen {j k : ℕ} (hj : j ≤ k) (hk : k ≤ 3)
   interval_cases k <;> interval_cases j <;> first | rfl | exact absurd h (by decide)
 
 private lemma le_eigenspace_one_of_finrank_le_three {V : Type*} [AddCommGroup V]
-    [Module (ZMod 5) V] [Fintype V] [Fact (Nat.Prime 5)] {C : Module.End (ZMod 5) V}
+    [Module (ZMod 5) V] [Fintype V] {C : Module.End (ZMod 5) V}
     (hC13 : C ^ 13 = 1)
     {W : Submodule (ZMod 5) V} (hCW : ∀ x ∈ W, C x ∈ W)
     (hk : Module.finrank (ZMod 5) W ≤ 3) : W ≤ C.eigenspace 1 := by
   classical
+  have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have : Fact (Nat.Prime 13) := ⟨by decide⟩
   have : Finite W := Finite.of_injective (Subtype.val : W → V) Subtype.val_injective
   have : Fintype W := Fintype.ofFinite W
@@ -55,6 +57,10 @@ private lemma le_eigenspace_one_of_finrank_le_three {V : Type*} [AddCommGroup V]
     show ((g^[13]) y : V) = y.1
     rw [hgpow 13 y, hC13]
     rfl
+  have hg13iter : (gE : W → W)^[13] = id := by
+    have h := hom_coe_pow (fun f : Function.End W => f) rfl (fun f g => rfl) gE 13
+    rw [hg13] at h
+    exact h.symm
   let e : {y : W // g y = y} ≃ ↥(W ⊓ C.eigenspace 1) :=
     { toFun := fun y => ⟨y.1.1, y.1.2, by
         simpa [Module.End.mem_eigenspace_iff, g] using congrArg Subtype.val y.2⟩
@@ -75,7 +81,7 @@ private lemma le_eigenspace_one_of_finrank_le_three {V : Type*} [AddCommGroup V]
     have h := Module.card_eq_pow_finrank (K := ZMod 5) (V := ↥(W ⊓ C.eigenspace 1))
     simpa using h
   have hmod := Equiv.Perm.card_fixedPoints_modEq (α := W) (f := gE) (p := 13) (n := 1)
-    (by simpa using hg13)
+    (by simpa only [gE, pow_one] using hg13iter)
   rw [hcardW, hcardFix] at hmod
   have hle : Module.finrank (ZMod 5) ↥(W ⊓ C.eigenspace 1) ≤
       Module.finrank (ZMod 5) W :=
@@ -137,7 +143,7 @@ theorem eq_one_or_eq_neg_one_or_exists_eigenline_of_commute {t c : GL (Fin 5) (Z
     rw [← LinearEquiv.coe_toLinearMap_mul, ← LinearEquiv.coe_toLinearMap_mul, hED]
   have hT : Function.Involutive T := fun x => by
     have h := congrArg (fun f : Module.End (ZMod 5) V => f x) hT2
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have h2unit : IsUnit (2 : ZMod 5) := by
     rw [isUnit_iff_ne_zero]
     have h : ((2 : ℕ) : ZMod 5) ≠ 0 := by
@@ -250,7 +256,7 @@ theorem eq_one_or_eq_neg_one_or_exists_eigenline_of_commute {t c : GL (Fin 5) (Z
       constructor
       · intro hx
         have hxmem : x ∈ Wm := (hmem_neg x).mpr hx
-        have hspan := (finrank_eq_one_iff_of_nonzero' (⟨w, hwmem⟩ : Wm)
+        have hspan := (finrank_eq_one_iff_of_ne_zero' (⟨w, hwmem⟩ : Wm)
           (by intro h; exact hwnz (by simpa using congrArg Subtype.val h))).mp
           (by simpa [km] using hkm1)
         obtain ⟨a, ha⟩ := hspan ⟨x, hxmem⟩
@@ -295,7 +301,7 @@ theorem eq_one_or_eq_neg_one_or_exists_eigenline_of_commute {t c : GL (Fin 5) (Z
       constructor
       · intro hx
         have hxmem : x ∈ Wp := (hmem_pos x).mpr hx
-        have hspan := (finrank_eq_one_iff_of_nonzero' (⟨w, hwmem⟩ : Wp)
+        have hspan := (finrank_eq_one_iff_of_ne_zero' (⟨w, hwmem⟩ : Wp)
           (by intro h; exact hwnz (by simpa using congrArg Subtype.val h))).mp
           (by simpa [kp] using hkp1)
         obtain ⟨a, ha⟩ := hspan ⟨x, hxmem⟩

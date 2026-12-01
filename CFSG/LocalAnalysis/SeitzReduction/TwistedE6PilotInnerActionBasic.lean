@@ -72,8 +72,10 @@ theorem exists_inner_of_not_dvd_of_eq (hset : StandardSetting G L) {C : Type*} [
     have hlt' : (l : G) ∈ centralizer ({t'} : Set G) := by
       rw [mem_centralizer_singleton_iff]
       rcases hg with h | h
-      · rw [h, hlw]
-      · rw [h, ← mul_assoc, (mem_centralizer_singleton_iff.1 hlt), mul_assoc, hlw, mul_assoc]
+      · rw [h]
+        exact hlw
+      · rw [h]
+        exact (mem_centralizer_singleton_iff.1 hlt).mul_right hlw
     have hlY : (l : G) ∈ Y := mem_inf.2 ⟨hlt, hlt'⟩
     refine ⟨⟨l, hlY⟩, ?_⟩
     change normalizerAut e (Subgroup.inclusion hYN ⟨l, hlY⟩) = MulAut.conj c

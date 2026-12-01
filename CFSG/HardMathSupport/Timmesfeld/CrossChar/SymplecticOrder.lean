@@ -197,9 +197,9 @@ theorem exists_mem_spFixedFactor {ℓ f p : ℕ} {x y : StatedSp r K}
       ∀ w ∈ primaryComponent (spEnd x) (X - 1), spEnd z w ∈ primaryComponent (spEnd x) (X - 1) := by
     intro z hz w hw
     rw [hWk] at hw ⊢
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hw ⊢
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hw ⊢
     have := congrArg (fun g => spEnd g w) hz
-    simp only [spEnd_mul, Module.End.mul_apply] at this
+    simp only [spEnd_mul, mul_apply_eq_comp] at this
     rw [← this, hw]
   have hyinv : y⁻¹ * x = x * y⁻¹ := (Commute.inv_left (show Commute y x from hxy)).eq
   set fy : Module.End K (primaryComponent (spEnd x) (X - 1)) := (spEnd y).restrict (hc y hxy)
@@ -208,10 +208,10 @@ theorem exists_mem_spFixedFactor {ℓ f p : ℕ} {x y : StatedSp r K}
     (spEnd y⁻¹).restrict (hc y⁻¹ hyinv) with hfyi
   have h1 : fy * fyi = 1 := LinearMap.ext fun w => Subtype.ext (by
     change spEnd y (spEnd y⁻¹ w) = w
-    rw [← Module.End.mul_apply, ← spEnd_mul, mul_inv_cancel, spEnd_one, Module.End.one_apply])
+    rw [← mul_apply_eq_comp, ← spEnd_mul, mul_inv_cancel, spEnd_one, one_apply_eq_self])
   have h2 : fyi * fy = 1 := LinearMap.ext fun w => Subtype.ext (by
     change spEnd y⁻¹ (spEnd y w) = w
-    rw [← Module.End.mul_apply, ← spEnd_mul, inv_mul_cancel, spEnd_one, Module.End.one_apply])
+    rw [← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one, one_apply_eq_self])
   set δ : LinearMap.GeneralLinearGroup K (primaryComponent (spEnd x) (X - 1)) :=
     ⟨fy, fyi, h1, h2⟩ with hδdef
   have hδ : δ ∈ sesqUnitaryGroup ((spForm r K).restrict (primaryComponent (spEnd x) (X - 1))) :=
@@ -227,7 +227,7 @@ theorem exists_mem_spFixedFactor {ℓ f p : ℕ} {x y : StatedSp r K}
     | zero => intro w; rfl
     | succ n ih =>
       intro w
-      rw [pow_succ, Units.val_mul, Module.End.mul_apply, ih, pow_succ, Module.End.mul_apply]
+      rw [pow_succ, Units.val_mul, mul_apply_eq_comp, ih, pow_succ, mul_apply_eq_comp]
       rfl
   have hδp : δ ^ p = 1 := by
     refine Units.ext (LinearMap.ext fun w => Subtype.ext ?_)

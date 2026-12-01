@@ -969,7 +969,7 @@ private theorem wcgapsp_wMat_commute_unitriangular (c : F)
   fin_cases i <;> fin_cases j <;>
     simp [wMat, wM, Matrix.mul_apply, Fin.sum_univ_three, h00, h11, h22, h10, h20,
       h21]
-  all_goals ring
+  ring
 
 private theorem wcgapsp_central (_hF : Nat.card F = 4) :
     ∀ a ∈ radSub (k := F), a ∈ wcgapsp_radSub1 (F := F) →

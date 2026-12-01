@@ -93,8 +93,9 @@ variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {n : ℕ} {Q : Subgrou
   {H : Subgroup G}
 
 private theorem padicValNat_two_le_of_dvd {a b : ℕ} (hb : b ≠ 0) (h : a ∣ b) :
-    padicValNat 2 a ≤ padicValNat 2 b :=
-  (padicValNat_dvd_iff_le hb).1 (pow_padicValNat_dvd.trans h)
+    padicValNat 2 a ≤ padicValNat 2 b := by
+  simpa only [Nat.padicValNat_def] using
+    (multiplicity_dvd_iff_le hb).1 ((pow_multiplicity_dvd 2 a).trans h)
 
 omit [Finite G] in
 private theorem zpow_eq_one_or_self_of_sq {w : G} (hw2 : w * w = 1) (k : ℤ) :
@@ -143,11 +144,17 @@ theorem false_of_fixes_pair (hn : 11 ≤ n) (hH : WreathPair L z n H) {w : G} (h
   have hv₁ : padicValNat 2 (Nat.card (centralizer ({π₁} : Set (Equiv.Perm (Fin n))))) ≤
       1 + padicValNat 2 (Nat.card X₁) := by
     have := padicValNat_two_le_of_dvd (mul_ne_zero two_ne_zero hX₁pos) hd₁
-    rwa [padicValNat.mul two_ne_zero hX₁pos, padicValNat_self] at this
+    simp only [Nat.padicValNat_def] at this ⊢
+    rw [Nat.multiplicity_mul two_ne_zero hX₁pos, Nat.multiplicity_self (by norm_num : 1 < 2)]
+      at this
+    exact this
   have hv₂ : padicValNat 2 (Nat.card (centralizer ({π₂} : Set (Equiv.Perm (Fin n))))) ≤
       1 + padicValNat 2 (Nat.card X₂) := by
     have := padicValNat_two_le_of_dvd (mul_ne_zero two_ne_zero hX₂pos) hd₂
-    rwa [padicValNat.mul two_ne_zero hX₂pos, padicValNat_self] at this
+    simp only [Nat.padicValNat_def] at this ⊢
+    rw [Nat.multiplicity_mul two_ne_zero hX₂pos, Nat.multiplicity_self (by norm_num : 1 < 2)]
+      at this
+    exact this
   have hcomm12 : ∀ a ∈ X₁, ∀ b ∈ X₂, a * b = b * a := fun a ha b hb => hH.comm' ha.1 hb.1
   have hnorm : X₂ ≤ normalizer (X₁ : Set G) := fun b hb => by
     apply Subgroup.centralizer_le_normalizer
@@ -192,7 +199,8 @@ theorem false_of_fixes_pair (hn : 11 ≤ n) (hH : WreathPair L z n H) {w : G} (h
   have hv₃ : padicValNat 2 (Nat.card X₁) + padicValNat 2 (Nat.card X₂) ≤
       padicValNat 2 n.factorial := by
     have := padicValNat_two_le_of_dvd (Nat.factorial_ne_zero n) hdvd'
-    rwa [padicValNat.mul hX₁pos hX₂pos] at this
+    simp only [Nat.padicValNat_def] at this ⊢
+    rwa [Nat.multiplicity_mul hX₁pos hX₂pos] at this
   omega
 
 omit [Finite G] in

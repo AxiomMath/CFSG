@@ -72,7 +72,7 @@ theorem pgl2_pow_three_eq_one_of_commute_upper {K : Type*} [Field K] [CharP K 3]
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_two, Matrix.scalar_apply]
-    all_goals first
+    first
       | linear_combination (a ^ 2 * b) * h3
       | linear_combination (-(a ^ 2 * b)) * h3
 

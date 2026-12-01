@@ -33,16 +33,16 @@ private theorem exists_perfect_map_eq_top {G Q : Type*} [Group G] [Finite G] [Gr
     [Group.IsPerfect Q] (θ : G →* Q) (hθ : Function.Surjective θ) :
     ∃ D : Subgroup G, Group.IsPerfect D ∧ D.map θ = ⊤ := by
   classical
-  obtain ⟨n, hn⟩ : ∃ n, derivedSeries G (n + 1) = derivedSeries G n := by
+  obtain ⟨n, hn⟩ : ∃ n, Subgroup.derivedSeries G (n + 1) = Subgroup.derivedSeries G n := by
     obtain ⟨a, b, hab, hfab⟩ :=
-      Finite.exists_ne_map_eq_of_infinite (fun n : ℕ => derivedSeries G n)
+      Finite.exists_ne_map_eq_of_infinite (fun n : ℕ => Subgroup.derivedSeries G n)
     rcases lt_or_gt_of_ne hab with h | h
-    · exact ⟨a, le_antisymm (derivedSeries_antitone G (Nat.le_succ a))
-        (hfab.le.trans (derivedSeries_antitone G (Nat.succ_le_of_lt h)))⟩
-    · exact ⟨b, le_antisymm (derivedSeries_antitone G (Nat.le_succ b))
-        (hfab.ge.trans (derivedSeries_antitone G (Nat.succ_le_of_lt h)))⟩
-  refine ⟨derivedSeries G n, Subgroup.isPerfect_iff.mpr (by rw [← derivedSeries_succ, hn]), ?_⟩
-  rw [map_derivedSeries_eq hθ, Group.IsPerfect.derivedSeries_eq_top]
+    · exact ⟨a, le_antisymm (Subgroup.derivedSeries_antitone G (Nat.le_succ a))
+        (hfab.le.trans (Subgroup.derivedSeries_antitone G (Nat.succ_le_of_lt h)))⟩
+    · exact ⟨b, le_antisymm (Subgroup.derivedSeries_antitone G (Nat.le_succ b))
+        (hfab.ge.trans (Subgroup.derivedSeries_antitone G (Nat.succ_le_of_lt h)))⟩
+  refine ⟨Subgroup.derivedSeries G n, Subgroup.isPerfect_iff.mpr (by rw [← Subgroup.derivedSeries_succ, hn]), ?_⟩
+  rw [Subgroup.map_derivedSeries_eq hθ, Group.IsPerfect.derivedSeries_eq_top]
 
 private def InList (e : ℕ) (K : Type) [Group K] : Prop :=
   (∃ j : ℕ, 2 ≤ j ∧ StatedClassicalModel K .PSL 2 2 j) ∨
@@ -203,7 +203,7 @@ private theorem reducible_case {F : Type} [Field F] [Finite F]
       intro v
       have h3 := congrArg (fun u : (Module.End F ((Fin 3 → F) ⧸ W))ˣ =>
         ((u : Module.End F ((Fin 3 → F) ⧸ W)) (W.mkQ v))) h2
-      simp only [MonoidHom.toHomUnits, baseQ, Units.val_one, Module.End.one_apply] at h3
+      simp only [MonoidHom.toHomUnits, baseQ, Units.val_one, one_apply_eq_self] at h3
       change W.mkQ (Matrix.toLin' gm v) = W.mkQ v at h3
       rw [Submodule.mkQ_apply, Submodule.mkQ_apply, Submodule.Quotient.eq,
         Matrix.toLin'_apply] at h3

@@ -13,8 +13,10 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 
 namespace P211
 
-theorem v2_odd {q : ℕ} (hq : Odd q) : padicValNat 2 q = 0 :=
-  padicValNat.eq_zero_of_not_dvd fun h => (Nat.not_even_iff_odd.mpr hq) (even_iff_two_dvd.mpr h)
+theorem v2_odd {q : ℕ} (hq : Odd q) : padicValNat 2 q = 0 := by
+  rw [Nat.padicValNat_def]
+  exact multiplicity_eq_zero_of_not_dvd fun h =>
+    (Nat.not_even_iff_odd.mpr hq) (even_iff_two_dvd.mpr h)
 
 theorem eight_dvd_sq_sub_one {q : ℕ} (hq : Odd q) : 8 ∣ q ^ 2 - 1 := by
   obtain ⟨k, rfl⟩ := hq
@@ -29,7 +31,8 @@ theorem three_le_v2 {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) : 3 ≤ padicValNat 2
   have h0 : q ^ 2 - 1 ≠ 0 := by
     have : 9 ≤ q ^ 2 := by nlinarith
     omega
-  exact (padicValNat_dvd_iff_le h0).mp (by simpa using eight_dvd_sq_sub_one hq)
+  rw [Nat.padicValNat_def]
+  exact (multiplicity_dvd_iff_le h0).mp (by simpa using eight_dvd_sq_sub_one hq)
 
 theorem v2_four {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) :
     padicValNat 2 (q ^ 4 - 1) = padicValNat 2 (q ^ 2 - 1) + 1 := by
@@ -42,8 +45,13 @@ theorem v2_four {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) :
   have h0 : (2 * k + 1) ^ 2 - 1 ≠ 0 := by
     have : 9 ≤ (2 * k + 1) ^ 2 := by nlinarith
     omega
-  rw [h1, padicValNat.mul h0 (by positivity), padicValNat.mul (by norm_num) (by positivity),
-    padicValNat.self (by norm_num), v2_odd (q := 2 * k * k + 2 * k + 1) ⟨k * k + k, by ring⟩]
+  have hv2 : multiplicity 2 (2 * k * k + 2 * k + 1) = 0 := by
+    rw [← Nat.padicValNat_def]
+    exact v2_odd (q := 2 * k * k + 2 * k + 1) ⟨k * k + k, by ring⟩
+  simp only [Nat.padicValNat_def]
+  rw [h1, Nat.multiplicity_mul h0 (by positivity),
+    Nat.multiplicity_mul (by norm_num) (by positivity),
+    Nat.multiplicity_self (p := 2) (by norm_num), hv2]
 
 theorem v2_SL2 {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) :
     padicValNat 2 (q * (q ^ 2 - 1)) = padicValNat 2 (q ^ 2 - 1) := by
@@ -51,7 +59,11 @@ theorem v2_SL2 {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) :
   have h0 : q ^ 2 - 1 ≠ 0 := by
     have : 9 ≤ q ^ 2 := by nlinarith
     omega
-  rw [padicValNat.mul (by omega) h0, v2_odd hq, zero_add]
+  have hv2 : multiplicity 2 q = 0 := by
+    rw [← Nat.padicValNat_def]
+    exact v2_odd hq
+  simp only [Nat.padicValNat_def]
+  rw [Nat.multiplicity_mul (by omega) h0, hv2, zero_add]
 
 theorem v2_ordA {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) :
     padicValNat 2 (Open.ordA 1 (q ^ 2)) = padicValNat 2 (q ^ 2 - 1) := by
@@ -73,10 +85,15 @@ theorem v2_ordA {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) :
     intro h
     rw [h, zero_mul] at hx
     exact Nat.mul_ne_zero (by positivity) h4 hx.symm
+  have hv : multiplicity 2 (2 * k + 1) = 0 := by
+    simpa only [Nat.padicValNat_def] using v2_odd (q := 2 * k + 1) ⟨k, rfl⟩
+  have hfour : multiplicity 2 ((2 * k + 1) ^ 4 - 1) =
+      multiplicity 2 ((2 * k + 1) ^ 2 - 1) + 1 := by
+    simpa only [Nat.padicValNat_def] using v2_four (q := 2 * k + 1) ⟨k, rfl⟩ hq3
   have := congrArg (padicValNat 2) hx
-  rw [padicValNat.mul hx0 (by norm_num), padicValNat.self (by norm_num),
-    padicValNat.mul (by positivity) h4, padicValNat.pow, v2_odd ⟨k, rfl⟩,
-    v2_four ⟨k, rfl⟩ hq3] at this
+  simp only [Nat.padicValNat_def] at this ⊢
+  rw [Nat.multiplicity_mul hx0 (by norm_num), Nat.multiplicity_self (p := 2) (by norm_num),
+    Nat.multiplicity_mul (by positivity) h4, Nat.multiplicity_pow, hv, hfour] at this
   omega
 
 theorem v2_ordBC {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) :
@@ -95,24 +112,33 @@ theorem v2_ordBC {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) :
     intro h
     rw [h, zero_mul] at hx
     exact Nat.mul_ne_zero (by positivity) (Nat.mul_ne_zero h0 h4) hx.symm
+  have hv : multiplicity 2 q = 0 := by
+    simpa only [Nat.padicValNat_def] using v2_odd hq
+  have hfour : multiplicity 2 (q ^ 4 - 1) = multiplicity 2 (q ^ 2 - 1) + 1 := by
+    simpa only [Nat.padicValNat_def] using v2_four hq hq3
   have := congrArg (padicValNat 2) hx
-  rw [padicValNat.mul hx0 (by norm_num), padicValNat.self (by norm_num),
-    padicValNat.mul (by positivity) (Nat.mul_ne_zero h0 h4), padicValNat.pow,
-    v2_odd hq, padicValNat.mul h0 h4, v2_four hq hq3] at this
+  simp only [Nat.padicValNat_def] at this ⊢
+  rw [Nat.multiplicity_mul hx0 (by norm_num), Nat.multiplicity_self (p := 2) (by norm_num),
+    Nat.multiplicity_mul (by positivity) (Nat.mul_ne_zero h0 h4), Nat.multiplicity_pow,
+    hv, Nat.multiplicity_mul h0 h4, hfour] at this
   omega
 
 theorem le_v2_of_dvd {k y x : ℕ} (hx : x ≠ 0) (hk : 2 ^ k ∣ y) (hy : y ∣ x) :
     k ≤ padicValNat 2 x := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact (padicValNat_dvd_iff_le hx).mp (hk.trans hy)
+  rw [Nat.padicValNat_def]
+  exact (multiplicity_dvd_iff_le hx).mp (hk.trans hy)
 
 theorem v2_card_quot {Y : Type*} [Group Y] [Finite Y] :
     padicValNat 2 (Nat.card Y) = padicValNat 2 (Nat.card (Y ⧸ pPrimeCore 2 Y)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hO := Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 Y)
   have hcop : Nat.Coprime 2 (Nat.card (pPrimeCore 2 Y)) := pPrimeCore_coprime_card
-  rw [hO, padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne',
-    v2_odd (Nat.coprime_two_left.mp hcop), add_zero]
+  have hv : multiplicity 2 (Nat.card (pPrimeCore 2 Y)) = 0 := by
+    simpa only [Nat.padicValNat_def] using
+      v2_odd (q := Nat.card (pPrimeCore 2 Y)) (Nat.coprime_two_left.mp hcop)
+  simp only [Nat.padicValNat_def]
+  rw [hO, Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', hv, add_zero]
 
 end P211
 
@@ -144,22 +170,24 @@ theorem cf81E6P211Sp4 : CF81E6P211Sp4 := by
   have hD : Nat.card D = 2 ^ m := by
     obtain ⟨R, hR⟩ := hDsyl
     have h1 := R.card_eq_multiplicity
-    rw [hR, Nat.factorization_def _ Nat.prime_two, v2_card_quot, card_sec8J hJt,
-      show p ^ (2 * f) = (p ^ f) ^ 2 by ring, v2_ordA hqodd hq3] at h1
+    rw [hR, Nat.factorization_def _ Nat.prime_two, ← Nat.padicValNat_def, v2_card_quot,
+      card_sec8J hJt, show p ^ (2 * f) = (p ^ f) ^ 2 by ring, v2_ordA hqodd hq3] at h1
     rw [← h1]
     exact (Nat.card_congr (subgroupOfEquivOfLe hDJ).toEquiv).symm
   have hKv : 2 ^ (2 * m) ∣ Nat.card K := by
     refine dvd_trans ?_ (Subgroup.card_quotient_dvd_card (pPrimeCore 2 ↥K))
     rcases hKt with hL | ⟨rfl, rfl, ⟨eA⟩⟩
     · rw [GH74.card_of_lieModel_PSp (by norm_num) hp2 hL, ← v2_ordBC hqodd hq3]
-      exact pow_padicValNat_dvd
+      simpa only [Nat.padicValNat_def] using pow_multiplicity_dvd 2 (Open.ordBC 2 (p ^ f))
     · rw [Nat.card_congr eA.toEquiv, nat_card_alternatingGroup, Nat.card_fin, hm,
-        show (3 ^ 1) ^ 2 - 1 = 2 ^ 3 by norm_num, padicValNat.prime_pow]
+        show (3 ^ 1) ^ 2 - 1 = 2 ^ 3 by norm_num]
+      simp only [Nat.padicValNat_def, Nat.multiplicity_prime_pow]
       decide
   have hnm : n ≤ m := by
     obtain ⟨T⟩ : Nonempty (Sylow 2 ↥F) := inferInstance
     have hT := T.card_eq_multiplicity
-    rw [Nat.factorization_def _ Nat.prime_two, hFcard, v2_ordBC hq'odd hq'3] at hT
+    rw [Nat.factorization_def _ Nat.prime_two, ← Nat.padicValNat_def, hFcard,
+      v2_ordBC hq'odd hq'3] at hT
     have hb2 := hbound ((T : Subgroup ↥F).map F.subtype) (map_subtype_le _) (T.isPGroup.map _)
     rw [Subgroup.card_map_of_injective F.subtype_injective, hT, hD, ← pow_mul 2 m 2,
       ← pow_succ'] at hb2
@@ -236,9 +264,14 @@ theorem cf81E6P211Sp4 : CF81E6P211Sp4 := by
           _ ≤ (p' ^ f') ^ 4 := Nat.pow_le_pow_left hq'3 4
       omega
     have h0 : (p' ^ f') ^ 2 * ((p' ^ f') ^ 4 - 1) ≠ 0 := Nat.mul_ne_zero (by positivity) h4
+    have hv : multiplicity 2 (p' ^ f') = 0 := by
+      simpa only [Nat.padicValNat_def] using v2_odd hq'odd
+    have hfour : multiplicity 2 ((p' ^ f') ^ 4 - 1) =
+        multiplicity 2 ((p' ^ f') ^ 2 - 1) + 1 := by
+      simpa only [Nat.padicValNat_def] using v2_four hq'odd hq'3
     have := le_v2_of_dvd h0 hK2n h
-    rw [padicValNat.mul (by positivity) h4, padicValNat.pow, v2_odd hq'odd,
-      v2_four hq'odd hq'3] at this
+    simp only [Nat.padicValNat_def] at this hn ⊢
+    rw [Nat.multiplicity_mul (by positivity) h4, Nat.multiplicity_pow, hv, hfour] at this
     omega
   · rw [hcardM] at h
     have hkodd : Odd k := by
@@ -258,11 +291,18 @@ theorem cf81E6P211Sp4 : CF81E6P211Sp4 := by
       omega
     have h0 : k ^ 4 * ((k ^ 2 - 1) * (k ^ 4 - 1)) ≠ 0 :=
       Nat.mul_ne_zero (by positivity) (Nat.mul_ne_zero h2k h4k)
-    have := le_v2_of_dvd h0 hK2n h
-    rw [padicValNat.mul (by positivity) (Nat.mul_ne_zero h2k h4k), padicValNat.pow,
-      v2_odd hkodd, padicValNat.mul h2k h4k, v2_four hkodd hk3] at this
     have hnk : n = padicValNat 2 (k ^ 2 - 1) + 1 := by
       rw [hn, ← hk, ← pow_mul, v2_four hkodd hk3]
+    have hnk' : n = multiplicity 2 (k ^ 2 - 1) + 1 := by
+      simpa only [Nat.padicValNat_def] using hnk
+    have hv : multiplicity 2 k = 0 := by
+      simpa only [Nat.padicValNat_def] using v2_odd hkodd
+    have hfour : multiplicity 2 (k ^ 4 - 1) = multiplicity 2 (k ^ 2 - 1) + 1 := by
+      simpa only [Nat.padicValNat_def] using v2_four hkodd hk3
+    have := le_v2_of_dvd h0 hK2n h
+    simp only [Nat.padicValNat_def] at this hn ⊢
+    rw [Nat.multiplicity_mul (by positivity) (Nat.mul_ne_zero h2k h4k), Nat.multiplicity_pow,
+      hv, Nat.multiplicity_mul h2k h4k, hfour] at this
     omega
 
 end CFSG.ComponentClassification.GSThmB

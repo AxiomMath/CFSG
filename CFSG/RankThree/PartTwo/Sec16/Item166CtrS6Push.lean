@@ -532,7 +532,7 @@ private theorem mem_scriptY4_and_omg_of_tripleCover (h : Sec17Std G A c L Y₀)
       rw [QuotientGroup.ker_mk']
       have : Group.IsNilpotent ↥(CFSG.pCore 2 ↥X) :=
         (CFSG.pCore_isPGroup (p := 2) (G := ↥X)).isNilpotent
-      exact IsNilpotent.to_isSolvable
+      exact Group.IsNilpotent.to_isSolvable
     have h := Proof171Steps.eq_oPrimeResidualOf_of_hom hXperf
       (QuotientGroup.mk' (CFSG.pCore 2 ↥X)) hker ?_
     · exact h

@@ -172,7 +172,7 @@ theorem pairConfig_projectiveSymplectic_false {ℓ f : ℕ} (hℓ : ℓ.Prime) (
       have hgP : ∀ v ∈ eigenPlus l (A : Module.End K V), g.val v = l • v := by
         intro v hv
         have h3 : (invSMulOp l (A : Module.End K V) - 1) v = 0 := hv
-        simp only [invSMulOp, LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply,
+        simp only [invSMulOp, LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
           sub_eq_zero] at h3
         calc g.val v = (A : Module.End K V) v := rfl
           _ = l • (l⁻¹ • (A : Module.End K V) v) := by
@@ -181,7 +181,7 @@ theorem pairConfig_projectiveSymplectic_false {ℓ f : ℕ} (hℓ : ℓ.Prime) (
       have hgM : ∀ v ∈ eigenMinus l (A : Module.End K V), g.val v = (-l) • v := by
         intro v hv
         have h3 : (invSMulOp l (A : Module.End K V) + 1) v = 0 := hv
-        simp only [invSMulOp, LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply,
+        simp only [invSMulOp, LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self,
           add_eq_zero_iff_eq_neg] at h3
         calc g.val v = (A : Module.End K V) v := rfl
           _ = l • (l⁻¹ • (A : Module.End K V) v) := by

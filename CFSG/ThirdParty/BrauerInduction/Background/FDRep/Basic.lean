@@ -6,6 +6,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Colimits
 public import Mathlib.CategoryTheory.Preadditive.Schur
 public import Mathlib.CategoryTheory.Limits.Shapes.ZeroObjects
 public import Mathlib.RepresentationTheory.FDRep
+public import TauCeti.RepresentationTheory.FDRep.Basic
 
 public section
 
@@ -149,36 +150,6 @@ lemma homToLinearMap_rho_apply {H : Type v} [Group H]
   have hcat := Action.Hom.comm f h
   let hlin := congrArg (fun φ => φ.hom.hom) hcat
   exact LinearMap.congr_fun hlin x
-
-@[simp]
-lemma forget₂_map_forget₂HomLinearEquiv
-    {k : Type u} [CommRing k]
-    {G : Type u} [Group G]
-    {X Y : FDRep k G}
-    (f :
-      (forget₂ (FDRep k G) (Rep k G)).obj X ⟶
-        (forget₂ (FDRep k G) (Rep k G)).obj Y) :
-    (forget₂ (FDRep k G) (Rep k G)).map
-        (FDRep.forget₂HomLinearEquiv X Y f) = f := by
-  change
-    (FDRep.forget₂HomLinearEquiv X Y).symm
-      ((FDRep.forget₂HomLinearEquiv X Y) f) = f
-  simp
-
-@[simp]
-lemma forget₂HomLinearEquiv_symm_apply
-    {k : Type u} [CommRing k]
-    {G : Type u} [Group G]
-    {X Y : FDRep k G}
-    (f : X ⟶ Y) :
-    (FDRep.forget₂HomLinearEquiv X Y).symm f =
-      (forget₂ (FDRep k G) (Rep k G)).map f := by
-  apply (FDRep.forget₂HomLinearEquiv X Y).injective
-  rw [LinearEquiv.apply_symm_apply]
-  apply (forget₂ (FDRep k G) (Rep k G)).map_injective
-  simp only [FGModuleCat.obj_carrier,
-    forget₂_map_forget₂HomLinearEquiv
-        ((forget₂ (FDRep k G) (Rep k G)).map f)]
 
 /--
 Build an `FDRep` morphism from an equivariant linear map.

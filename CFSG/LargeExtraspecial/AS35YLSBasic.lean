@@ -66,7 +66,7 @@ theorem apply_eq_of_fix_of_pow_three_YL [FiniteDimensional (ZMod 2) V] {g : V �
   obtain ⟨a, b, hab⟩ := Submodule.mem_span_pair.mp hgv
   have hg3 : g (g (g v)) = v := by
     have h := LinearEquiv.congr_fun h3 v
-    rwa [pow_three, LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h
+    rwa [pow_three, mul_apply_eq_comp, mul_apply_eq_comp] at h
   rcases zmod2_cases_YL a with rfl | rfl <;> rcases zmod2_cases_YL b with rfl | rfl
   · simp only [zero_smul, add_zero] at hab
     exact absurd (g.injective (hab.symm.trans (map_zero g).symm)) hv0
@@ -84,7 +84,7 @@ theorem map_mem_commSpace_of_commute_YL {g α : V ≃ₗ[ZMod 2] V} (h : g * α 
   obtain ⟨w, rfl⟩ := mem_commSpace.mp hx
   refine mem_commSpace.mpr ⟨g w, ?_⟩
   have e := LinearEquiv.congr_fun h w
-  simp only [LinearEquiv.mul_apply] at e
+  simp only [mul_apply_eq_comp] at e
   rw [map_sub, e]
 
 variable {q : QuadraticForm (ZMod 2) V}
@@ -154,7 +154,7 @@ theorem inv_apply_mem_commSpace_conj_YL {g d : V ≃ₗ[ZMod 2] V} {x : V}
     (hx : x ∈ commSpace (g * d * g⁻¹)) : g⁻¹ x ∈ commSpace d := by
   obtain ⟨u, rfl⟩ := mem_commSpace.mp hx
   refine mem_commSpace.mpr ⟨g⁻¹ u, ?_⟩
-  simp only [LinearEquiv.mul_apply, map_sub]
+  simp only [mul_apply_eq_comp, map_sub]
   rw [show g⁻¹ (g (d (g⁻¹ u))) = d (g⁻¹ u) from g.symm_apply_apply _]
 
 section Image

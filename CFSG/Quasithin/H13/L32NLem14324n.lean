@@ -269,18 +269,18 @@ theorem exists_e9 [Finite V] {S : Subgroup (V ≃ₗ[ZMod 2] V)} (hS : IsSylowTw
       ⟨s, ⟨hs.1, hAK hs.2⟩, rfl⟩
     obtain ⟨y, ⟨t, ht, rfl⟩, hys⟩ := (hγT _).mp hs'
     rw [hys, hw]
-    simp only [LinearEquiv.mul_apply, MulEquiv.coe_toMonoidHom, p4insporth_cg_apply,
+    simp only [mul_apply_eq_comp, MulEquiv.coe_toMonoidHom, p4insporth_cg_apply,
       LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply]
     rw [hfix t ht]
   have hww := fixed_class8 w hw0 hwfix
   refine ⟨g⁻¹, M.K.inv_mem hgK, ?_, ?_⟩
   all_goals
-    rw [ψ_apply, inv_inv, map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [ψ_apply, inv_inv, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       ← hw, hww]
-  · rw [e9_fix.1, ← hww, hw, ← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-      LinearEquiv.coe_one, id, LinearEquiv.symm_apply_apply]
-  · rw [e9_fix.2, ← hww, hw, ← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-      LinearEquiv.coe_one, id, LinearEquiv.symm_apply_apply]
+  · rw [e9_fix.1, ← hww, hw, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+      FunLike.coe_one_eq_id, id, LinearEquiv.symm_apply_apply]
+  · rw [e9_fix.2, ← hww, hw, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+      FunLike.coe_one_eq_id, id, LinearEquiv.symm_apply_apply]
 
 theorem exists_E9 [Finite V] {S : Subgroup (V ≃ₗ[ZMod 2] V)} (hS : IsSylowTwoOf S Γ) {v : V}
     (hv : v ≠ 0) (hfix : ∀ s ∈ S, s v = v) :
@@ -302,7 +302,7 @@ theorem exists_E9 [Finite V] {S : Subgroup (V ≃ₗ[ZMod 2] V)} (hS : IsSylowTw
     intro x hx n
     induction n with
     | zero => rfl
-    | succ n ih => rw [pow_succ, LinearEquiv.mul_apply, hx, ih]
+    | succ n ih => rw [pow_succ, mul_apply_eq_comp, hx, ih]
   refine ⟨P, ?_, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨_, ⟨x, hx, rfl⟩, rfl⟩
     refine ⟨c x, ?_, rfl⟩
@@ -316,7 +316,7 @@ theorem exists_E9 [Finite V] {S : Subgroup (V ≃ₗ[ZMod 2] V)} (hS : IsSylowTw
     rw [← map_pow, ← map_pow, E9_cube x hx, map_one, map_one]
   · intro x hx
     obtain ⟨i, j, rfl⟩ := hmem x hx
-    rw [LinearEquiv.mul_apply, hpow _ hβ, hpow _ hα]
+    rw [mul_apply_eq_comp, hpow _ hβ, hpow _ hα]
 
 end Model5
 

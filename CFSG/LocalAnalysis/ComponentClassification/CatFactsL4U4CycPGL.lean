@@ -29,17 +29,19 @@ theorem factorization_eq {q : ℕ} (hq : q % 4 = 1) :
   have e1 : 4 * t + 1 - 1 = 4 * t := by omega
   have e2 : (4 * t + 1) ^ 2 - 1 = 4 * t * (2 * (2 * t + 1)) := by
     rw [show (4 * t + 1) ^ 2 = 4 * t * (2 * (2 * t + 1)) + 1 by ring, Nat.add_sub_cancel]
-  have h1 : padicValNat 2 (2 * (4 * t)) = 1 + padicValNat 2 (4 * t) := by
-    rw [padicValNat.mul (by norm_num) (by omega), padicValNat.self (by norm_num)]
-  have h2 : padicValNat 2 (2 * (2 * t + 1)) = 1 := by
-    rw [padicValNat.mul (by norm_num) (by omega), padicValNat.self (by norm_num),
-      padicValNat.eq_zero_of_not_dvd (by omega : ¬ 2 ∣ 2 * t + 1)]
-  have h3 : padicValNat 2 ((4 * t + 1) * (4 * t * (2 * (2 * t + 1)))) =
-      padicValNat 2 (4 * t) + 1 := by
-    rw [padicValNat.mul (by omega) (by positivity), padicValNat.mul (by omega) (by omega), h2,
-      padicValNat.eq_zero_of_not_dvd (by omega : ¬ 2 ∣ 4 * t + 1)]
+  have h1 : multiplicity 2 (2 * (4 * t)) = 1 + multiplicity 2 (4 * t) := by
+    rw [Nat.multiplicity_mul (by norm_num) (by omega), Nat.multiplicity_self (by norm_num)]
+  have h2 : multiplicity 2 (2 * (2 * t + 1)) = 1 := by
+    rw [Nat.multiplicity_mul (by norm_num) (by omega), Nat.multiplicity_self (by norm_num),
+      multiplicity_eq_zero_of_not_dvd (by omega : ¬ 2 ∣ 2 * t + 1)]
+  have h3 : multiplicity 2 ((4 * t + 1) * (4 * t * (2 * (2 * t + 1)))) =
+      multiplicity 2 (4 * t) + 1 := by
+    rw [Nat.multiplicity_mul (by omega) (by positivity),
+      Nat.multiplicity_mul (by omega) (by omega), h2,
+      multiplicity_eq_zero_of_not_dvd (by omega : ¬ 2 ∣ 4 * t + 1)]
     ring
-  rw [e1, e2, Nat.factorization_def _ Nat.prime_two, Nat.factorization_def _ Nat.prime_two, h1, h3]
+  rw [e1, e2, Nat.factorization_def _ Nat.prime_two, Nat.factorization_def _ Nat.prime_two,
+    h1, h3]
   ring
 
 theorem exists_conj_mem_sup (hF : IsOddPrimePower (Nat.card F)) (hF4 : Nat.card F % 4 = 1) :

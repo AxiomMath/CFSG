@@ -101,10 +101,13 @@ theorem FooteK.innerComp5 (h : FooteK Q L Y z π) :
     set C : Subgroup (MulAut V) := L ⊓ Subgroup.centralizer ({z} : Set (MulAut V)) with hC
     let ψ : ↥C →* ↥(Subgroup.centralizer ({π ⟨z, h.mem_L⟩} : Set Q)) :=
       { toFun := fun x => ⟨π ⟨(x : MulAut V), x.2.1⟩, by
-          rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+          rw [Subgroup.mem_centralizer_singleton_iff]
+          change π ⟨(x : MulAut V), x.2.1⟩ * π ⟨z, h.mem_L⟩ =
+            π ⟨z, h.mem_L⟩ * π ⟨(x : MulAut V), x.2.1⟩
+          rw [← map_mul, ← map_mul]
           congr 1
           apply Subtype.ext
-          exact ((Subgroup.mem_centralizer_singleton_iff.mp x.2.2))⟩
+          exact (Subgroup.mem_centralizer_singleton_iff.mp x.2.2).eq⟩
         map_one' := by
           apply Subtype.ext
           show π ⟨1, _⟩ = 1

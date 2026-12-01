@@ -295,7 +295,7 @@ theorem kc_apply (hd : 0 < d) (hnd : (polarBilin Q).Nondegenerate)
       have := congrArg e.symm h1
       rw [map_mul, map_mul, ← heπ, MulEquiv.symm_apply_apply] at this
       exact this
-    rw [hκ, liftConj_apply, ← hxa, ← map_mul, ← map_mul, h2]
+    rw [commute_iff_eq, hκ, liftConj_apply, ← hxa, ← map_mul, ← map_mul, h2]
   refine ⟨hne, hq, hLle, ?_⟩
   rw [isComponent_map_iff e D a ((C i).map κ), hLmap, hεa]
   exact hcB

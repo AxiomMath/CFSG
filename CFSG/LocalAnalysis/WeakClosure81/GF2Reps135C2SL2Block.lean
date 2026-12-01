@@ -44,7 +44,7 @@ variable {F k V : Type*} [Field F] [Fintype F] [CharP F 2]
 omit [Fintype F] [CharP F 2] [Finite k] [CharP k 2] in
 private theorem map_uSL_mul (π : Representation k (SL2 F) V) (d c : F) (v : V) :
     π (uSL d) (π (uSL c) v) = π (uSL (c + d)) v := by
-  rw [← Module.End.mul_apply, ← map_mul, uSL_mul_uSL_eq, add_comm]
+  rw [← mul_apply_eq_comp, ← map_mul, uSL_mul_uSL_eq, add_comm]
 
 omit [Fintype F] [Finite k] [CharP k 2] in
 private theorem map_WSL_WSL (π : Representation k (SL2 F) V) (z : V) :
@@ -58,7 +58,7 @@ private theorem map_WSL_uSL_WSL (π : Representation k (SL2 F) V) {z : V}
     {c : F} (hc : c ≠ 0) :
     π WSL (π (uSL c) (π WSL z)) = π (uSL c⁻¹) (π WSL z) := by
   have h := congrArg (fun g : SL2 F => π g z) (WSL_mul_uSL_mul_WSL_eq_of_charTwo (F := F) hc)
-  simpa [map_mul, Module.End.mul_apply, hu, hh] using h
+  simpa [map_mul, mul_apply_eq_comp, hu, hh] using h
 
 omit [Finite k] [CharP k 2] in
 private theorem sum_uSL_WSL_ne_zero (π : Representation k (SL2 F) V) {z : V}

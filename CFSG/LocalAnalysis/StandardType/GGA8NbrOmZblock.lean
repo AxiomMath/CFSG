@@ -116,6 +116,7 @@ theorem omZblock_thirteen_dvd {A : Subgroup (OmV ≃ₗ[GaloisField 2 3] OmV)} (
     rintro hbot
     obtain ⟨p, q, hpq⟩ := hJperf.2.2
     have : Subsingleton ↥J := by rw [hbot]; infer_instance
+    have : Subsingleton (↥J ⧸ Subgroup.center ↥J) := Quotient.instSubsingletonQuotient _
     exact hpq (Subsingleton.elim (p * q) (q * p))
   have hJeq : J = supportedFixedDerived omQ a := by
     rcases CFSG.LocalAnalysis.ComponentInitial.isComponentOf_eq_or_commute hJ hSFcomp with

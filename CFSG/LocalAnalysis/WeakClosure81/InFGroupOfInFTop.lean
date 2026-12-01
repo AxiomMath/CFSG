@@ -154,7 +154,9 @@ private theorem inCalEi_of_isEP {G : Type} [Group G] [Finite G] {i : ℕ} {T A K
     obtain ⟨-, -, -, L, hL, -, halt⟩ := hE2
     rcases halt with hLb | ⟨hnot, -⟩
     · rw [hbar, Subgroup.commutator_bot_right] at hLb
-      have : Subsingleton ↥L := by rw [hLb]; infer_instance
+      have hLbot : Subsingleton ↥L := by rw [hLb]; infer_instance
+      have hquot : Subsingleton (↥L ⧸ Subgroup.center ↥L) :=
+        Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (Subgroup.center ↥L))
       obtain ⟨-, -, a, b, hab⟩ := hL.1
       exact hab (Subsingleton.elim (a * b) (b * a))
     · exact hnot (hbar ▸ bot_le)

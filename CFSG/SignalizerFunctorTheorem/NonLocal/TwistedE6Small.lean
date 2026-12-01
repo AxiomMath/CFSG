@@ -23,7 +23,7 @@ theorem exists_pow_ne_self {k : Type} [Field k] [Finite k] {ℓ : ℕ} (hℓ : 1
   have := Fintype.ofFinite k
   have hcard : Fintype.card k = ℓ ^ 2 := by rw [← Nat.card_eq_fintype_card, hk]
   have hdeg : (Polynomial.X ^ ℓ - Polynomial.X : Polynomial k).natDegree = ℓ :=
-    FiniteField.X_pow_card_sub_X_natDegree_eq k hℓ
+    Polynomial.natDegree_X_pow_sub_X hℓ
   have hne : (Polynomial.X ^ ℓ - Polynomial.X : Polynomial k) ≠ 0 := fun h0 => by
     rw [h0, Polynomial.natDegree_zero] at hdeg
     omega

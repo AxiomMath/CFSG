@@ -213,7 +213,8 @@ theorem exists_mem_heMems [Finite A]
   obtain ⟨T, hT, hTX⟩ := exists_sylow_le_he (card_S hSs) (Y := X.subgroupOf S)
     (by rw [hcardX]; exact hX)
   obtain ⟨e⟩ := hSs
-  rcases Ch1.SporLat.He.he_overgroups ⟨e⟩ hT (hTX.trans hXY) with htop | ⟨m, hm, hord, ho2, -⟩
+  rcases Ch1.SporLat.He.he_overgroups (inferInstance : Ch1.SporLat.He.HeOverFacts) ⟨e⟩ hT (hTX.trans hXY) with
+    htop | ⟨m, hm, hord, ho2, -⟩
   ·
     exfalso
     have : IsSimpleGroup ↥S := @MulEquiv.isSimpleGroup _ _ _ _

@@ -25,7 +25,7 @@ theorem card_centralizer_map_equiv {H : Type*} [Group H] (e : G ≃* H) (a : G) 
       apply e.injective
       rw [map_mul, map_mul, e.apply_symm_apply, hy]
     · rintro ⟨z, hz, rfl⟩
-      rw [← map_mul, hz, map_mul]
+      exact hz.map e.toMonoidHom
   rw [h, Subgroup.card_map_of_injective e.injective]
 
 theorem card_centralizer_conj (g a : G) :
@@ -43,9 +43,9 @@ theorem card_centralizer_subgroup_eq (K : Subgroup G) (x : K) :
       Subgroup.coe_subtype]
     constructor
     · rintro ⟨z, hz, rfl⟩
-      exact ⟨by simpa only [Subgroup.coe_mul] using congrArg Subtype.val hz, z.2⟩
+      exact ⟨hz.map K.subtype, z.2⟩
     · rintro ⟨hy, hyK⟩
-      exact ⟨⟨y, hyK⟩, Subtype.ext (by simpa only [Subgroup.coe_mul] using hy), rfl⟩
+      exact ⟨⟨y, hyK⟩, Subtype.ext (by simpa only [Subgroup.coe_mul] using hy.eq), rfl⟩
   rw [← h, Subgroup.card_map_of_injective K.subtype_injective]
 
 theorem centralizer_singleton_eq_of_zpowers_eq {x y : G}

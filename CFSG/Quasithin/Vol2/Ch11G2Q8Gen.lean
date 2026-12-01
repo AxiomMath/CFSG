@@ -75,42 +75,42 @@ theorem g2Act_x0q (t a b c d e f : F) :
   rw [g2Act_g2X]
   simp only [q6, Sum.elim_inl, Sum.elim_inr, cons_val_zero, cons_val_one, cons_val_two,
     head_cons, tail_cons]
-  congr 1 <;> funext k <;> fin_cases k <;> (simp; try ring)
+  congr 1 <;> funext k <;> fin_cases k <;> (first | (simp; ring) | simp)
 
 theorem g2Act_x1q (t a b c d e f : F) :
     g2Act (g2X ![0, t, 0]) (q6 a b c d e f) = q6 a (b + t * t * e) c (d + t * c) e (f + t * a) := by
   rw [g2Act_g2X]
   simp only [q6, Sum.elim_inl, Sum.elim_inr, cons_val_zero, cons_val_one, cons_val_two,
     head_cons, tail_cons]
-  congr 1 <;> funext k <;> fin_cases k <;> (simp; try ring)
+  congr 1 <;> funext k <;> fin_cases k <;> (first | (simp; ring) | simp)
 
 theorem g2Act_x2q (t a b c d e f : F) :
     g2Act (g2X ![0, 0, t]) (q6 a b c d e f) = q6 a b (c + t * t * f) (d + t * b) (e + t * a) f := by
   rw [g2Act_g2X]
   simp only [q6, Sum.elim_inl, Sum.elim_inr, cons_val_zero, cons_val_one, cons_val_two,
     head_cons, tail_cons]
-  congr 1 <;> funext k <;> fin_cases k <;> (simp; try ring)
+  congr 1 <;> funext k <;> fin_cases k <;> (first | (simp; ring) | simp)
 
 theorem g2Act_y0q (t a b c d e f : F) :
     g2Act (g2Y ![t, 0, 0]) (q6 a b c d e f) = q6 a (b + t * f) (c + t * e) (d + t * t * a) e f := by
   rw [g2Act_g2Y]
   simp only [q6, Sum.elim_inl, Sum.elim_inr, cons_val_zero, cons_val_one, cons_val_two,
     head_cons, tail_cons]
-  congr 1 <;> funext k <;> fin_cases k <;> (simp; try ring)
+  congr 1 <;> funext k <;> fin_cases k <;> (first | (simp; ring) | simp)
 
 theorem g2Act_y1q (t a b c d e f : F) :
     g2Act (g2Y ![0, t, 0]) (q6 a b c d e f) = q6 (a + t * f) b (c + t * d) d (e + t * t * b) f := by
   rw [g2Act_g2Y]
   simp only [q6, Sum.elim_inl, Sum.elim_inr, cons_val_zero, cons_val_one, cons_val_two,
     head_cons, tail_cons]
-  congr 1 <;> funext k <;> fin_cases k <;> (simp; try ring)
+  congr 1 <;> funext k <;> fin_cases k <;> (first | (simp; ring) | simp)
 
 theorem g2Act_y2q (t a b c d e f : F) :
     g2Act (g2Y ![0, 0, t]) (q6 a b c d e f) = q6 (a + t * e) (b + t * d) c d e (f + t * t * c) := by
   rw [g2Act_g2Y]
   simp only [q6, Sum.elim_inl, Sum.elim_inr, cons_val_zero, cons_val_one, cons_val_two,
     head_cons, tail_cons]
-  congr 1 <;> funext k <;> fin_cases k <;> (simp; try ring)
+  congr 1 <;> funext k <;> fin_cases k <;> (first | (simp; ring) | simp)
 
 theorem comm_x1_y2 (t u : F) :
     ⁅g2X ![0, t, 0], g2Y ![0, 0, u]⁆ = g2A (tv 1 2 (by decide) (t * u)) := by
@@ -120,7 +120,7 @@ theorem comm_x1_y2 (t u : F) :
     g2Act_y2q, g2Act_x1q, g2Act_tv]
   funext k
   rcases k with k | k <;> fin_cases k <;>
-    (simp [q6]; try ring_nf; try simp [CharTwo.two_eq_zero, three_eq_one'])
+    (first | (simp [q6]; ring_nf; simp [CharTwo.two_eq_zero, three_eq_one']) | simp [q6])
 
 theorem comm_x2_y1 (t u : F) :
     ⁅g2X ![0, 0, t], g2Y ![0, u, 0]⁆ = g2A (tv 2 1 (by decide) (t * u)) := by
@@ -130,7 +130,7 @@ theorem comm_x2_y1 (t u : F) :
     g2Act_y1q, g2Act_x2q, g2Act_tv]
   funext k
   rcases k with k | k <;> fin_cases k <;>
-    (simp [q6]; try ring_nf; try simp [CharTwo.two_eq_zero, three_eq_one'])
+    (first | (simp [q6]; ring_nf; simp [CharTwo.two_eq_zero, three_eq_one']) | simp [q6])
 
 theorem comm_y1_y2 (t u : F) :
     ⁅g2Y ![0, t, 0], g2Y ![0, 0, u]⁆ = g2A (uSL (t * t * u) (t * u * u) 0) := by
@@ -140,7 +140,7 @@ theorem comm_y1_y2 (t u : F) :
     g2Act_y2q, g2Act_y1q, g2Act_g2A_uSL]
   funext k
   rcases k with k | k <;> fin_cases k <;>
-    (simp [q6]; try ring_nf; try simp [CharTwo.two_eq_zero, three_eq_one'])
+    (first | (simp [q6]; ring_nf; simp [CharTwo.two_eq_zero, three_eq_one']) | simp [q6])
 
 @[expose] def lSL (a b : F) : SL3 F :=
   ⟨!![1, 0, 0; a, 1, 0; b, 0, 1], by simp [det_fin_three]⟩
@@ -194,7 +194,7 @@ theorem comm_x1_x2 (t u : F) :
     g2Act_x2q, g2Act_x1q, g2Act_g2A_lSL]
   funext k
   rcases k with k | k <;> fin_cases k <;>
-    (simp [q6]; try ring_nf; try simp [CharTwo.two_eq_zero, three_eq_one'])
+    (first | (simp [q6]; ring_nf; simp [CharTwo.two_eq_zero, three_eq_one']) | simp [q6])
 
 omit [CharP F 2] in
 theorem uSL_coe (a b c : F) :
@@ -243,7 +243,7 @@ theorem comm_uSL_tv21 (a b c : F) :
   rw [uSL_coe, uSL_coe, tv21_lit, tv01_lit, mul_fin_three, mul_fin_three, mul_fin_three]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    (simp [CharTwo.neg_eq]; try (ring_nf; try simp [CharTwo.two_eq_zero, three_eq_one']))
+    (first | (simp [CharTwo.neg_eq]; ring_nf; simp [CharTwo.two_eq_zero, three_eq_one']) | simp [CharTwo.neg_eq])
 
 theorem comm_uSL_tv12 (a b c : F) :
     ⁅uSL a b 0, tv 1 2 (by decide) c⁆ = tv 0 2 (by decide) (a * c) := by
@@ -254,7 +254,7 @@ theorem comm_uSL_tv12 (a b c : F) :
   rw [uSL_coe, uSL_coe, tv12_lit, tv02_lit, mul_fin_three, mul_fin_three, mul_fin_three]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    (simp [CharTwo.neg_eq]; try (ring_nf; try simp [CharTwo.two_eq_zero, three_eq_one']))
+    (first | (simp [CharTwo.neg_eq]; ring_nf; simp [CharTwo.two_eq_zero, three_eq_one']) | simp [CharTwo.neg_eq])
 
 theorem comm_lSL_tv12 (a b c : F) :
     ⁅lSL a b, tv 1 2 (by decide) c⁆ = tv 1 0 (by decide) (b * c) := by
@@ -265,7 +265,7 @@ theorem comm_lSL_tv12 (a b c : F) :
   rw [lSL_coe, lSL_coe, tv12_lit, tv10_lit, mul_fin_three, mul_fin_three, mul_fin_three]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    (simp [CharTwo.neg_eq]; try (ring_nf; try simp [CharTwo.two_eq_zero]))
+    (first | (simp [CharTwo.neg_eq]; ring_nf; simp [CharTwo.two_eq_zero]) | simp [CharTwo.neg_eq])
 
 theorem comm_lSL_tv21 (a b c : F) :
     ⁅lSL a b, tv 2 1 (by decide) c⁆ = tv 2 0 (by decide) (a * c) := by
@@ -276,7 +276,7 @@ theorem comm_lSL_tv21 (a b c : F) :
   rw [lSL_coe, lSL_coe, tv21_lit, tv20_lit, mul_fin_three, mul_fin_three, mul_fin_three]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    (simp [CharTwo.neg_eq]; try (ring_nf; try simp [CharTwo.two_eq_zero]))
+    (first | (simp [CharTwo.neg_eq]; ring_nf; simp [CharTwo.two_eq_zero]) | simp [CharTwo.neg_eq])
 
 @[expose] def swap12 : SL3 F :=
   ⟨!![1, 0, 0; 0, 0, 1; 0, 1, 0], by simp [det_fin_three, CharTwo.neg_eq]⟩

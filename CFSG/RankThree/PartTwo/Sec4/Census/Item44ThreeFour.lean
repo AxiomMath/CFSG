@@ -287,17 +287,17 @@ theorem eq_top_of_extraspecial {Y : Type} [Group Y] [Finite Y] (hperf : Group.Is
   by_contra hQ
   have hexpD : ∀ x : D, x ^ 3 = 1 := fun x => Subtype.ext (by
     rw [Subgroup.coe_pow, h.exp x x.2, Subgroup.coe_one])
-  let _ : Module (ZMod 3) (Additive (Abelianization D)) :=
+  let _ : Module (ZMod 3) (Additive (Group.Abelianization D)) :=
     AddCommGroup.zmodModule (nsmul_abelianization_eq_zero hexpD)
-  have : Finite (Additive (Abelianization D)) :=
-    Finite.of_surjective (fun x : D => Additive.ofMul (Abelianization.of x))
+  have : Finite (Additive (Group.Abelianization D)) :=
+    Finite.of_surjective (fun x : D => Additive.ofMul (Group.Abelianization.of x))
       fun v => QuotientGroup.mk_surjective (Additive.toMul v)
-  have : Module.Finite (ZMod 3) (Additive (Abelianization D)) := Module.Finite.of_finite
+  have : Module.Finite (ZMod 3) (Additive (Group.Abelianization D)) := Module.Finite.of_finite
   obtain ⟨ε⟩ := nonempty_center_mulEquiv hZ3
   obtain ⟨B, hBa, hBn, hB⟩ := exists_commForm hZ ε
   have hfixZ : ∀ (y : Y) (c : D), c ∈ Subgroup.center D → h.conjD y c = c :=
     fun y c hc => conjD_center_eq hperf h hZ3 y hc
-  have hBinv : ∀ (y : Y) (u v : Additive (Abelianization D)),
+  have hBinv : ∀ (y : Y) (u v : Additive (Group.Abelianization D)),
       B (abEnd h y u) (abEnd h y v) = B u v := by
     intro y u v
     obtain ⟨u', rfl⟩ : ∃ u', Additive.ofMul u' = u := ⟨Additive.toMul u, rfl⟩
@@ -306,23 +306,23 @@ theorem eq_top_of_extraspecial {Y : Type} [Group Y] [Finite Y] (hperf : Group.Is
     | H x =>
       induction v' using QuotientGroup.induction_on with
       | H x' =>
-        change B (abEnd h y (Additive.ofMul (Abelianization.of x)))
-            (abEnd h y (Additive.ofMul (Abelianization.of x'))) =
-          B (Additive.ofMul (Abelianization.of x)) (Additive.ofMul (Abelianization.of x'))
+        change B (abEnd h y (Additive.ofMul (Group.Abelianization.of x)))
+            (abEnd h y (Additive.ofMul (Group.Abelianization.of x'))) =
+          B (Additive.ofMul (Group.Abelianization.of x)) (Additive.ofMul (Group.Abelianization.of x'))
         rw [abEnd_of, abEnd_of, hB, hB]
         congr 2
         apply Subtype.ext
         change ⁅h.conjD y x, h.conjD y x'⁆ = ⁅x, x'⁆
         rw [← map_commutatorElement]
         exact hfixZ y _ (commutatorElement_mem_center hZ x x')
-  have hcardV : Nat.card (Additive (Abelianization D)) = 3 ^ 4 := by
+  have hcardV : Nat.card (Additive (Group.Abelianization D)) = 3 ^ 4 := by
     have h1 := card_eq_card_abelianization_mul hZ hZ3
     rw [hD5] at h1
-    change Nat.card (Abelianization D) = 3 ^ 4
+    change Nat.card (Group.Abelianization D) = 3 ^ 4
     norm_num at h1 ⊢
     omega
-  have hfin : Module.finrank (ZMod 3) (Additive (Abelianization D)) = 4 := by
-    have h1 := Module.natCard_eq_pow_finrank (K := ZMod 3) (V := Additive (Abelianization D))
+  have hfin : Module.finrank (ZMod 3) (Additive (Group.Abelianization D)) = 4 := by
+    have h1 := Module.natCard_eq_pow_finrank (K := ZMod 3) (V := Additive (Group.Abelianization D))
     rw [hcardV, Nat.card_zmod] at h1
     exact (Nat.pow_right_injective (le_refl 2 |>.trans (by norm_num)) h1).symm
   obtain ⟨m, b, hb⟩ := hBa.exists_basis_toMatrix_eq_J hBn
@@ -379,11 +379,11 @@ theorem eq_top_of_extraspecial {Y : Type} [Group Y] [Finite Y] (hperf : Group.Is
       rw [← sq]
       exact hg
     · rw [map_pow, hy₀, Odd.neg_one_pow hmodd]
-  have hzinv : ∀ x : D, Abelianization.of (h.conjD z x) = (Abelianization.of x)⁻¹ :=
+  have hzinv : ∀ x : D, Group.Abelianization.of (h.conjD z x) = (Group.Abelianization.of x)⁻¹ :=
     (abEnd_eq_neg_one_iff h z).mp ((abMat_eq_neg_one_iff h b z).mp hzρ)
   have hτ : ∀ d : D, h.conjD z d * d ∈ Subgroup.center D := by
     intro d
-    rw [hZ, ← Abelianization.ker_of, MonoidHom.mem_ker, map_mul, hzinv, inv_mul_cancel]
+    rw [hZ, ← Group.Abelianization.ker_of, MonoidHom.mem_ker, map_mul, hzinv, inv_mul_cancel]
   have hCz : ∀ d : D, h.conjD z d = d → d ∈ Subgroup.center D := by
     intro d hd
     have h1 := hτ d
@@ -479,10 +479,10 @@ theorem eq_top_of_extraspecial {Y : Type} [Group Y] [Finite Y] (hperf : Group.Is
     convert this using 1
     ext i
     fin_cases i <;> rfl
-  obtain ⟨d₁, hd₁⟩ : ∃ d : D, Additive.ofMul (Abelianization.of d) = v₁ :=
+  obtain ⟨d₁, hd₁⟩ : ∃ d : D, Additive.ofMul (Group.Abelianization.of d) = v₁ :=
     ⟨(QuotientGroup.mk_surjective (Additive.toMul v₁)).choose,
       (QuotientGroup.mk_surjective (Additive.toMul v₁)).choose_spec⟩
-  obtain ⟨d₂, hd₂⟩ : ∃ d : D, Additive.ofMul (Abelianization.of d) = v₂ :=
+  obtain ⟨d₂, hd₂⟩ : ∃ d : D, Additive.ofMul (Group.Abelianization.of d) = v₂ :=
     ⟨(QuotientGroup.mk_surjective (Additive.toMul v₂)).choose,
       (QuotientGroup.mk_surjective (Additive.toMul v₂)).choose_spec⟩
   have hd12 : d₁ * d₂ = d₂ * d₁ := by
@@ -497,14 +497,14 @@ theorem eq_top_of_extraspecial {Y : Type} [Group Y] [Finite Y] (hperf : Group.Is
     exact commutatorElement_eq_one_iff_mul_comm.mp h3
   have hστ : h.conjD x * h.conjD z = h.conjD z * h.conjD x := by
     rw [← map_mul, ← map_mul, hxz]
-  have hxfix : ∀ d : D, abEnd h x (Additive.ofMul (Abelianization.of d)) =
-      Additive.ofMul (Abelianization.of d) → h.conjD x d = d := by
+  have hxfix : ∀ d : D, abEnd h x (Additive.ofMul (Group.Abelianization.of d)) =
+      Additive.ofMul (Group.Abelianization.of d) → h.conjD x d = d := by
     intro d hd
     refine eq_of_commute_inv hexpD hστ (hfixZ x) (hfixZ z) hτ ?_
     rw [abEnd_of] at hd
-    have hd' : Abelianization.of (h.conjD x d) = Abelianization.of d :=
+    have hd' : Group.Abelianization.of (h.conjD x d) = Group.Abelianization.of d :=
       Additive.ofMul.injective hd
-    rw [hZ, ← Abelianization.ker_of, MonoidHom.mem_ker, map_mul, map_inv, hd', mul_inv_cancel]
+    rw [hZ, ← Group.Abelianization.ker_of, MonoidHom.mem_ker, map_mul, map_inv, hd', mul_inv_cancel]
   have hxd₁ : h.conjD x d₁ = d₁ := hxfix d₁ (by rw [hd₁]; exact hfix w₁ hw₁)
   have hxd₂ : h.conjD x d₂ = d₂ := hxfix d₂ (by rw [hd₂]; exact hfix w₂ hw₂)
   have hxcomm : ∀ d : D, h.conjD x d = d → x * (d : Y) = (d : Y) * x := by
@@ -533,9 +533,9 @@ theorem eq_top_of_extraspecial {Y : Type} [Group Y] [Finite Y] (hperf : Group.Is
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hexpD, one_zpow]
   have hK₁c : Nat.card (Subgroup.zpowers (c₀ : D)) = 3 ^ 1 := by
     rw [Nat.card_zpowers, orderOf_eq_prime (hexpD _) hc₀, pow_one]
-  have hofZ : ∀ d : D, d ∈ Subgroup.center D → Abelianization.of d = 1 := by
+  have hofZ : ∀ d : D, d ∈ Subgroup.center D → Group.Abelianization.of d = 1 := by
     intro d hd
-    rw [← MonoidHom.mem_ker, Abelianization.ker_of, ← hZ]
+    rw [← MonoidHom.mem_ker, Group.Abelianization.ker_of, ← hZ]
     exact hd
   have hv₁ne : v₁ ≠ 0 := hind'.ne_zero 0
   have hd₁K : d₁ ∉ Subgroup.zpowers (c₀ : D) := by
@@ -560,8 +560,8 @@ theorem eq_top_of_extraspecial {Y : Type} [Group Y] [Finite Y] (hperf : Group.Is
     exact (Subgroup.mem_centralizer_singleton_iff.mp (hle (hL₂le ha))).symm
   have hd₂L : d₂ ∉ L₂ := by
     intro hmem
-    have h1 : Abelianization.of d₂ ∈ Subgroup.zpowers (Abelianization.of d₁) := by
-      have h2 := Subgroup.mem_map_of_mem (Abelianization.of : D →* Abelianization D)
+    have h1 : Group.Abelianization.of d₂ ∈ Subgroup.zpowers (Group.Abelianization.of d₁) := by
+      have h2 := Subgroup.mem_map_of_mem (Group.Abelianization.of : D →* Group.Abelianization D)
         (hL₂le hmem)
       rw [Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers, hofZ _ hc₀Z,
         Subgroup.zpowers_one_eq_bot, bot_sup_eq] at h2

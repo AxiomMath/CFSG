@@ -414,7 +414,7 @@ theorem conj_mem_pSub {k p : (E × ZMod 2) ≃ᵃ[ZMod 2] (E × ZMod 2)} (hk : k
   have hkr := linear_rV hE hb hnd hQ hK hk
   have hpr := linear_rV hE hb hnd hQ hK hpK
   rw [indE_mul (by rw [show (k * p).linear = k.linear * p.linear from rfl,
-    LinearEquiv.mul_apply, hpr, hkr]), indE_mul hkr, hp1, ← indE_mul hkr, mul_inv_cancel]
+    mul_apply_eq_comp, hpr, hkr]), indE_mul hkr, hp1, ← indE_mul hkr, mul_inv_cancel]
   rfl
 
 theorem indHom_toAff_hEquiv (s : bilinIsometryGroup b) :

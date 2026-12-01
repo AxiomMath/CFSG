@@ -83,7 +83,7 @@ theorem exists_orth_partner [FiniteDimensional F V] (h2 : (2 : F) ≠ 0) {A : Su
   have hb'A := ((hmemΛ _).mp hb'Λ).1
   refine ⟨b', hb'A, hb'0, ((hmemΛ _).mp hb'Λ).2, fun x hx => ?_⟩
   obtain ⟨α, hα⟩ := hsplit x hx
-  have hone := (finrank_eq_one_iff_of_nonzero' (⟨b', hb'Λ⟩ : Λ)
+  have hone := (finrank_eq_one_iff_of_ne_zero' (⟨b', hb'Λ⟩ : Λ)
     (fun h => hb'0 (congrArg Subtype.val h))).mp hrank ⟨x - α • b, hα⟩
   obtain ⟨β, hβ⟩ := hone
   refine ⟨α, β, ?_⟩

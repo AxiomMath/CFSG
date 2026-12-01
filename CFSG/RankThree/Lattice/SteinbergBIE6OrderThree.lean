@@ -105,7 +105,10 @@ theorem e6T3_parabolic_card (S : Finset (Fin Tag.E6.rank)) :
 
 instance fact_prime_seven : Fact (Nat.Prime 7) := ⟨by norm_num⟩
 
-theorem E6_order_three_Weyl_lattice_and_seven_root_kernels [Fintype (WeylGroup Tag.E6)] :
+instance instFintypeWeylGroupE6SteinbergBIE6OrderThree : Fintype (WeylGroup Tag.E6) :=
+  Fintype.ofFinite _
+
+theorem E6_order_three_Weyl_lattice_and_seven_root_kernels :
     Nat.card (WeylGroup Tag.E6) = 51840 ∧
     ∑ a : WeylGroup Tag.E6, (X : ℤ[X]) ^ (coxeterSystem Tag.E6).length a =
       (([2, 5, 6, 8, 9, 12] : List ℕ).map fun d => ∑ i ∈ Finset.range d, (X : ℤ[X]) ^ i).prod ∧
@@ -144,9 +147,9 @@ theorem E6_order_three_Weyl_lattice_and_seven_root_kernels [Fintype (WeylGroup T
   · simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, eval_mul,
       eval_finsetSum, eval_pow, eval_X, mul_one]
     decide
-  · rw [show (3126356394525 : ℕ) = 7 ^ 3 * 9114741675 by norm_num,
-      padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd (by norm_num)]
+  · rw [Nat.padicValNat_def, show (3126356394525 : ℕ) = 7 ^ 3 * 9114741675 by norm_num,
+      Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd (by norm_num)]
   · rw [weylMatrix_e6T3W]
     show toMat 6 e6T3MList = _
     decide +kernel

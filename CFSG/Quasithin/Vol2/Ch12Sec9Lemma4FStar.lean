@@ -150,7 +150,8 @@ theorem map_conj_eq_or_eq (hF : genFittingFStar G = L ⊔ L')
     simpa [mul_assoc] using this
   have hLnorm : ∀ f ∈ F, ∀ l ∈ L, f * l * f⁻¹ ∈ L := fun f hf l hl =>
     conj_mem_of_mem_sup hc hf hl
-  have hsimple : IsSimpleGroup ↥L := eL.isSimpleGroup
+  have hsimple : IsSimpleGroup ↥L :=
+    eL.isSimpleGroup_congr.mpr (alternatingGroup.isSimpleGroup (by simp))
   have hnorm : ((M ⊓ L).subgroupOf L).Normal := ⟨fun x hx l => by
     rw [Subgroup.mem_subgroupOf] at hx ⊢
     exact ⟨hMnorm _ (hLF l.2) _ hx.1, L.mul_mem (L.mul_mem l.2 hx.2) (L.inv_mem l.2)⟩⟩

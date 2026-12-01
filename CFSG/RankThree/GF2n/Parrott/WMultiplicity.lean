@@ -72,7 +72,7 @@ theorem conjVLinearMap_comm_of_commute {x y : ↥(H z)} (hcomm : Commute x y) :
   let : CommGroup (QuotientV.V z) := commGroupV h
   let : Module (ZMod 2) (Additive (QuotientV.V z)) := moduleV h
   ext v
-  simp only [Module.End.mul_apply, conjVLinearMap_apply, toMul_ofMul]
+  simp only [mul_apply_eq_comp, conjVLinearMap_apply, toMul_ofMul]
   set w : QuotientV.V z := Additive.toMul v
   calc conjV h x (conjV h y w)
       = (conjV h x * conjV h y) w := by rw [MulAut.mul_apply]
@@ -121,7 +121,7 @@ theorem Wsigma2Map_comp_Wc (σ₂ : ↥(H z))
   intro v
   apply Subtype.ext
   simpa [Wsigma2Map, Wc, sigma1O3H, Wact_apply, LinearMap.restrict_apply,
-    LinearMap.comp_apply, Module.End.mul_apply] using LinearMap.congr_fun
+    LinearMap.comp_apply, mul_apply_eq_comp] using LinearMap.congr_fun
     (conjVLinearMap_comm_of_commute (z := z) (h := h) hcomm.symm)
     (v : Additive (QuotientV.V z))
 

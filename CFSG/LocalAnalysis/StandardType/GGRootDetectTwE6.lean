@@ -30,10 +30,10 @@ theorem exists_frobQ_ne (f : ℕ) (hf : 1 ≤ f) :
     rw [Fintype.card_eq_nat_card, GaloisField.card 2 (2 * f) (by omega), ← pow_mul, mul_comm]
   have hlt : (Polynomial.X ^ 2 ^ f - Polynomial.X :
       Polynomial (GaloisField 2 (2 * f))).natDegree < Cardinal.mk (GaloisField 2 (2 * f)) := by
-    rw [FiniteField.X_pow_card_sub_X_natDegree_eq _ h1, Cardinal.mk_fintype, Nat.cast_lt, hcard]
+    rw [Polynomial.natDegree_X_pow_sub_X h1, Cardinal.mk_fintype, Nat.cast_lt, hcard]
     nlinarith
   obtain ⟨b, hb⟩ := Polynomial.exists_eval_ne_zero_of_natDegree_lt_card _
-    (FiniteField.X_pow_card_sub_X_ne_zero _ h1) hlt
+    (Polynomial.X_pow_sub_X_ne_zero h1) hlt
   refine ⟨b, fun h => hb ?_⟩
   rw [frobQ_apply] at h
   simp [h]

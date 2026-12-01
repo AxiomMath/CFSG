@@ -605,7 +605,7 @@ theorem kMod_quad_repSec
       (hs := hs) (n := ⟨_, _⟩)
       (Subgroup.mem_inf.mpr ⟨(Pc M V).inv_mem hc.1, (kOf V H).inv_mem hc.2⟩)
   have hfix := kMod_subSec_inf_Pc_le_fixedSub h hPH ψ hs hmem
-  rw [LinearMap.comp_apply, LinearMap.sub_apply, Module.End.one_apply]
+  rw [LinearMap.comp_apply, LinearMap.sub_apply, one_apply_eq_self]
   exact sub_eq_zero.mpr (mem_fixedSub.mp hfix a ha)
 
 theorem kMod_fixedSub_sup_eq_top

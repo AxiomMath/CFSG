@@ -255,12 +255,36 @@ theorem relator_eval (hR : RelsT g) : ∀ t ∈ TauCeti.Sporadic.BabyMonster.rel
       simpa [mul_assoc] using F12
 
 theorem rels_of_relsT (hR : RelsT g) : ∀ v ∈ pres.relatorLetters, wordProd g v = 1 := by
+  -- `pres` is a sealed row: its generator count is `11` only propositionally, so the relators
+  -- transported along `presentation_transcribed` need that equality unpacked before
+  -- `relator_eval`, which is stated for `Fin 11`, applies.
+  have mem_cast_list : ∀ {A B : Type} {h : A = B} {l : List A} {x : B},
+      x ∈ cast (congrArg List h) l → ∃ y ∈ l, cast h y = x := by
+    intro A B h l x hx
+    cases h
+    exact ⟨x, hx, rfl⟩
+  have lift_cast : ∀ {n m : ℕ} (h : n = m) (r : Relator (Fin n)),
+      FreeGroup.lift (fun i : Fin m => g i.val)
+          (cast (congrArg (fun k => Relator (Fin k)) h) r).toFreeGroup =
+        FreeGroup.lift (fun i : Fin n => g i.val) r.toFreeGroup := by
+    intro n m h r
+    cases h
+    simp
   intro v hv
   rw [GroupPresentation.relatorLetters_def, GroupPresentation.relators_def, List.map_map,
     List.mem_map] at hv
   obtain ⟨t, ht, rfl⟩ := hv
   rw [Function.comp_apply, ← lift_mk, Relator.toWord_toFreeGroup]
-  exact relator_eval hR t ht
+  have h11 : (11 : ℕ) = pres.generatorCount :=
+    TauCeti.Sporadic.BabyMonster.presentation_generatorCount.symm
+  have htrans : pres.transcribed =
+      cast (congrArg (fun k => List (Relator (Fin k))) h11)
+        TauCeti.Sporadic.BabyMonster.relatorList := by
+    rw [TauCeti.Sporadic.BabyMonster.presentation_transcribed]
+  rw [htrans] at ht
+  obtain ⟨r, hr, hrt⟩ := mem_cast_list ht
+  rw [← hrt, lift_cast h11 r]
+  exact relator_eval hR r hr
 
 end Group
 

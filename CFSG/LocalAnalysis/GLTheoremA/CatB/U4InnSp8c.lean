@@ -67,7 +67,7 @@ theorem pPrimeCore_of_unitary_four (hsymm : Hf.IsSymm) (hsep : Hf.SeparatingLeft
     let g : ↥L →* Eˣ := (CFSG.LinearGroups.unitaryDet Hf).comp (ι.comp L.subtype)
     have h1 : (⟨l, hl⟩ : ↥L) ∈ commutator ↥L := by
       rw [hLp.commutator_eq_top]; exact Subgroup.mem_top _
-    exact Abelianization.commutator_subset_ker g h1
+    exact Group.Abelianization.commutator_le_ker g h1
   have hkercard : Nat.card ↥(CFSG.LinearGroups.unitaryDet Hf).ker = 25920 := by
     rw [hker, ← hSUcard]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (sesqSpecialUnitaryGroup_le Hf)).toEquiv

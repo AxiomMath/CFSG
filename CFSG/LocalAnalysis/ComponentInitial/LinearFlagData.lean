@@ -60,7 +60,7 @@ variable {n K}
 theorem mul_apply_self_of_isUpperTriangular {M N : Matrix (Fin n) (Fin n) K}
     (hM : M.IsUpperTriangular) (hN : N.IsUpperTriangular) (i : Fin n) :
     (M * N) i i = M i i * N i i := by
-  rw [mul_apply, Finset.sum_eq_single i]
+  rw [Matrix.mul_apply, Finset.sum_eq_single i]
   · intro k _ hki
     rcases lt_or_gt_of_ne hki with h | h
     · rw [hM h, zero_mul]
@@ -266,7 +266,7 @@ theorem reflectionMatrix_eq (i : ℕ) (hi : 1 ≤ i) (hin : i < n) :
         diagonal (fun b : Fin n => if (b : ℕ) = i then -1 else 1) := by
   ext a b
   rw [mul_diagonal, permMatrix_apply, reflectionMatrix, of_apply, Equiv.swap_apply_def]
-  split_ifs <;> (try simp only [Fin.ext_iff] at *) <;> first | (exfalso; omega) | norm_num
+  split_ifs <;> simp only [Fin.ext_iff] at * <;> first | (exfalso; omega) | norm_num
 
 theorem det_reflectionMatrix (i : ℕ) (hi : 1 ≤ i) (hin : i < n) :
     (reflectionMatrix n K i).det = 1 := by

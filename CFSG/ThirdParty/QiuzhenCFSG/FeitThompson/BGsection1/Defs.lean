@@ -102,7 +102,7 @@ public def CFSG.pElementsSubgroup (p : ℕ) (G : Type*) [Group G] : Subgroup G :
 
 /-- The (first) derived subgroup of `G`. -/
 public abbrev CFSG.derivedSubgroup (G : Type*) [Group G] : Subgroup G :=
-  derivedSeries G 1
+  Subgroup.derivedSeries G 1
 
 /-! ### Placeholder definitions used in this file -/
 

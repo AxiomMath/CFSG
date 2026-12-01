@@ -83,7 +83,7 @@ variable {T X : Type*} [Group T] [Group X]
 theorem twist_mem {κ : T →* X} {E : Subgroup T} [E.Normal] {a c : T} (hc : c ∈ E)
     (hac : κ a * κ c = κ c * κ a) :
     c⁻¹ * (a * c * a⁻¹) ∈ E ∧ κ (c⁻¹ * (a * c * a⁻¹)) = 1 := by
-  refine ⟨mul_mem (inv_mem hc) (Normal.conj_mem ‹E.Normal› c hc a), ?_⟩
+  refine ⟨mul_mem (inv_mem hc) (Normal.conj_mem c hc a), ?_⟩
   simp only [map_mul, map_inv]
   rw [hac]
   group
@@ -170,7 +170,8 @@ theorem orbit_mul_card_le [Finite T] [Finite X] (κ : T →* X) (hκ : Function.
     rintro _ ⟨e, he, rfl⟩
     obtain ⟨-, hec⟩ := mem_inf.1 he
     rw [mem_centralizer_singleton_iff] at hec
-    rw [hCdef, mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hec]
+    rw [hCdef, mem_centralizer_singleton_iff]
+    exact hec.map κ
   have hcomap : K.comap κ ≤ centralizer ({y} : Set T) := by
     intro g hg
     obtain ⟨e, he, hegg⟩ := hKL (mem_comap.1 hg)

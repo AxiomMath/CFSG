@@ -161,7 +161,7 @@ theorem conj_mem_pElements {H : Type*} [Group H] {p : ℕ} {L : Subgroup H} [L.N
     (g : H) (hx : x ∈ L ∧ ∃ k : ℕ, orderOf x = p ^ k) :
     g * x * g⁻¹ ∈ L ∧ ∃ k : ℕ, orderOf (g * x * g⁻¹) = p ^ k := by
   obtain ⟨hxL, k, hk⟩ := hx
-  refine ⟨Subgroup.Normal.conj_mem ‹L.Normal› x hxL g, k, ?_⟩
+  refine ⟨‹L.Normal›.conj_mem x hxL g, k, ?_⟩
   rw [← hk]
   exact orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
 
@@ -197,7 +197,7 @@ theorem eq_oPrimeResidual_of_star {H : Type} [Group H] [Finite H] {p : ℕ} [hp 
       (hk ▸ orderOf_map_dvd (QuotientGroup.mk' (CFSG.pPrimeCore p H)) x)
     exact ⟨j, hj⟩
 
-theorem eq_thetaOf_of_star {H : Type} [Group H] [Finite H] [hp : Fact (Nat.Prime 3)]
+theorem eq_thetaOf_of_star {H : Type} [Group H] [Finite H]
     {L : Subgroup H} [L.Normal] (hperf : ⁅L, L⁆ = L)
     (hsolv : Group.IsSolvable ↥((CFSG.pPrimeCore 3 H).subgroupOf L))
     (hS : starImage 3 L = thetaOf (⊤ : Subgroup (PStar 3 H))) :
@@ -207,7 +207,7 @@ theorem eq_thetaOf_of_star {H : Type} [Group H] [Finite H] [hp : Fact (Nat.Prime
     exact CFSG.pPrimeCore_coprime_card
   have hL : L = Subgroup.closure {x : H | x ∈ L ∧ orderOf x = 3} := by
     refine eq_closure_of_star hperf hsolv (fun x hx => hx.1) (fun g x hx => ?_) (fun l hl => ?_)
-    · refine ⟨Subgroup.Normal.conj_mem ‹L.Normal› x hx.1 g, ?_⟩
+    · refine ⟨‹L.Normal›.conj_mem x hx.1 g, ?_⟩
       rw [← hx.2]
       exact orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
     have hmem : QuotientGroup.mk' (CFSG.pPrimeCore 3 H) l ∈ starImage 3 L := ⟨l, hl, rfl⟩

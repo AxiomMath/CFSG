@@ -45,7 +45,7 @@ noncomputable def Psi0 : Matrix.SpecialLinearGroup (Fin (3 + 1)) (ZMod 2) →*
     rw [sl4Lin_apply, Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec]
     rfl
   map_mul' g h := LinearEquiv.ext fun x => by
-    rw [LinearEquiv.mul_apply, sl4Lin_apply, sl4Lin_apply, sl4Lin_apply,
+    rw [mul_apply_eq_comp, sl4Lin_apply, sl4Lin_apply, sl4Lin_apply,
       Matrix.SpecialLinearGroup.coe_mul, Matrix.mulVec_mulVec]
 
 noncomputable def conjE {I : Type} [AddCommGroup I] [Module (ZMod 2) I]

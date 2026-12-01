@@ -49,9 +49,9 @@ theorem le_normalizer_map_subtype (M : Subgroup G) (K : Subgroup M) [K.Normal] :
   intro x
   constructor
   · rintro ⟨y, hy, rfl⟩
-    exact ⟨⟨m, hm⟩ * y * ⟨m, hm⟩⁻¹, Normal.conj_mem ‹K.Normal› y hy _, rfl⟩
+    exact ⟨⟨m, hm⟩ * y * ⟨m, hm⟩⁻¹, Normal.conj_mem y hy _, rfl⟩
   · rintro ⟨y, hy, hyx⟩
-    refine ⟨⟨m, hm⟩⁻¹ * y * ⟨m, hm⟩⁻¹⁻¹, Normal.conj_mem ‹K.Normal› y hy _, ?_⟩
+    refine ⟨⟨m, hm⟩⁻¹ * y * ⟨m, hm⟩⁻¹⁻¹, Normal.conj_mem y hy _, ?_⟩
     have h1 : (y : G) = m * x * m⁻¹ := hyx
     show (m⁻¹ * (y : G) * m⁻¹⁻¹ : G) = x
     rw [h1]

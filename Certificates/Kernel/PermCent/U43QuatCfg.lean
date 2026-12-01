@@ -156,7 +156,7 @@ theorem cfg_classify {g : Equiv.Perm (Fin 820)} (hg : g ∈ P)
     exact cy.mul_left (commute_tP_r0 k).inv_left
   have hgP : phi g ∈ psi.range ⊓ centralizer ({tRep 0} : Set (Equiv.Perm (Fin 820))) := by
     refine mem_inf.2 ⟨P_eq_range ▸ phi_mem hg, mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← conj_r0, ← map_mul, ← map_mul, cg.eq]
+    rw [commute_iff_eq, ← conj_r0, ← map_mul, ← map_mul, cg.eq]
   obtain ⟨i, hi, hpi⟩ := cen0_facts.1 _ hgP
   have hY : PRep 820 10 (mulK 820 10 (CgIn.T i) (sF k)) (phi (g * tP k)) := by
     rw [map_mul]
@@ -201,7 +201,7 @@ theorem cfg_classify {g : Equiv.Perm (Fin 820)} (hg : g ∈ P)
     exact absurd hm List.not_mem_nil
   | true =>
     have hk2 := Nat.eq_of_beq_eq_true e
-    rw [e, _root_.Bool.cond_true] at hm
+    rw [e, Bool.cond_true] at hm
     subst hk2
     obtain ⟨j, hj, hji⟩ := List.getElem_of_mem hm
     obtain ⟨-, -, hcf, hlen⟩ := frame_facts

@@ -223,7 +223,7 @@ theorem tvEquiv_single {k : ℕ} (hk : k < 365211) (m : Fin 32) :
 
 theorem tvEquiv_mul_self {k : ℕ} (hk : k < 365211) : tvEquiv k * tvEquiv k = 1 := by
   ext v
-  rw [LinearEquiv.mul_apply, tvEquiv_apply hk, tvEquiv_apply hk, tvLin_tvLin hk]
+  rw [mul_apply_eq_comp, tvEquiv_apply hk, tvEquiv_apply hk, tvLin_tvLin hk]
   rfl
 
 theorem fModel_tvEquiv {k : ℕ} (hk : k < 365211) (v w : V) :

@@ -89,7 +89,7 @@ theorem fixCount_ker_o8 {L : List ℕ} (hL : ∀ j < 6, L.getD j 0 < 64) :
   have hT : ∀ z < 64, (colsAct L z == z) = true ↔
       (mulVecLin (colMat L) - 1) (toVec 6 z) = 0 := by
     intro z hz
-    rw [beq_iff_eq, LinearMap.sub_apply, mulVecLin_apply, Module.End.one_apply, sub_eq_zero,
+    rw [beq_iff_eq, LinearMap.sub_apply, mulVecLin_apply, one_apply_eq_self, sub_eq_zero,
       ← colsAct_mulVec_o8]
     exact ⟨congrArg (toVec 6), dtoVec_inj (colsActAux_lt_o8 hL z 6 le_rfl) hz⟩
   have h2 : ((Finset.range 64).filter fun x => (colsAct L x == x) = true).card =
@@ -134,7 +134,7 @@ theorem invol_fix16 {L : List ℕ} (hl : L.length = 6) (hc : ∀ x ∈ L, x < 64
     have := congrFun (hj j) i
     rw [mulVec_mulVec, mulVec_single_one] at this
     change (colMat L * colMat L) i j = _ at this
-    rw [this, Pi.single_apply, one_apply]
+    rw [this, Pi.single_apply, Matrix.one_apply]
   have h2 : ∀ a : Vd, a + a = 0 := fun a => by
     funext i
     exact CharTwo.add_self_eq_zero (a i)
@@ -142,7 +142,7 @@ theorem invol_fix16 {L : List ℕ} (hl : L.length = 6) (hc : ∀ x ∈ L, x < 64
       LinearMap.ker (mulVecLin (colMat L) - 1) := by
     rintro _ ⟨v, rfl⟩
     rw [LinearMap.mem_ker]
-    simp only [LinearMap.sub_apply, mulVecLin_apply, Module.End.one_apply, mulVec_sub,
+    simp only [LinearMap.sub_apply, mulVecLin_apply, one_apply_eq_self, mulVec_sub,
       mulVec_mulVec, hM2, one_mulVec]
     rw [sub_eq_add_d, sub_eq_add_d, sub_eq_add_d, add_comm (colMat L *ᵥ v) v]
     exact h2 _
@@ -166,7 +166,7 @@ theorem invol_fix16 {L : List ℕ} (hl : L.length = 6) (hc : ∀ x ∈ L, x < 64
       intro j h1 _
       rw [List.getElem_map, List.getElem_range, ← List.getD_eq_getElem L 0 h1]
       have hz := LinearMap.congr_fun hcr (Pi.single ⟨j, by omega⟩ 1)
-      rw [LinearMap.sub_apply, mulVecLin_apply, Module.End.one_apply, LinearMap.zero_apply,
+      rw [LinearMap.sub_apply, mulVecLin_apply, one_apply_eq_self, LinearMap.zero_apply,
         sub_eq_zero, colMat_mulVec_single] at hz
       exact dtoVec_inj (hL j (by omega)) (pow_lt64 ⟨j, by omega⟩)
         (hz.trans (dtoVec_two_pow ⟨j, by omega⟩).symm)

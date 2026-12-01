@@ -189,7 +189,7 @@ theorem mul_inv_conj_mem_of_inv {U U' U₃ : Subgroup G} {τ : G}
     ∀ u ∈ U, u * (τ * u * τ⁻¹)⁻¹ ∈ U₃ := by
   have hcomm : ∀ a ∈ U, ∀ b ∈ U', a * b = b * a := fun a ha b hb =>
     hab a (mem_sup_left ha) b (mem_sup_right hb)
-  obtain ⟨w, hw⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top U₃).mp hU₃c
+  obtain ⟨w, hw⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq U₃).mp hU₃c
   have hwU₃ : w ∈ U₃ := hw ▸ mem_zpowers w
   obtain ⟨a, ha, b, hb, hwab⟩ := (mem_sup_iff_of_commute hcomm).mp (hU₃ hwU₃)
   have ha' := hτU a ha

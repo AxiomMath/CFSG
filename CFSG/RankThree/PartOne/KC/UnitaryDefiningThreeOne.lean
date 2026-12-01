@@ -166,7 +166,7 @@ theorem exists_three_one_family [FiniteDimensional K V] (hp3 : 3 < p) (hB : B.Is
   obtain ⟨y, hy0⟩ : ∃ y : LinearMap.ker Φ, y ≠ 0 :=
     Module.finrank_pos_iff_exists_ne_zero.mp hpos
   have hy1 : ∀ w : LinearMap.ker Φ, ∃ c : K, c • y = w :=
-    (finrank_eq_one_iff_of_nonzero' y hy0).mp hker
+    (finrank_eq_one_iff_of_ne_zero' y hy0).mp hker
   have hyB : ∀ j, B (bb j) (y : V) = 0 := fun j => by
     have := congrFun (LinearMap.mem_ker.mp y.2) j
     exact this

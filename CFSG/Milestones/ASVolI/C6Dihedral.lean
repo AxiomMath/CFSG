@@ -1852,7 +1852,7 @@ theorem burnsideC6h_c64a_cocycle_stab (γ : Equiv.Perm (Fin 7) → Fin 7 → ZMo
   have hker : ψ.ker = ⊤ := by
     refine top_unique ?_
     rw [← commutator_alternatingGroup_eq_top hcard]
-    exact Abelianization.commutator_subset_ker ψ
+    exact Group.Abelianization.commutator_le_ker ψ
   intro k hk hk6
   have hk1 : ∀ x, (fun i : Fin 7 => i ≠ 6) (k x) ↔ (fun i : Fin 7 => i ≠ 6) x := by
     intro x

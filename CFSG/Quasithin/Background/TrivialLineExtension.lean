@@ -40,12 +40,12 @@ variable {B Q : Type*} [Group B] [AddCommGroup Q] [Module (ZMod 2) Q]
     simp only [LinearMap.add_apply, Representation.dual_apply, Module.Dual.transpose_apply,
       LinearMap.comp_apply] at hc
     have hq : ρQ g⁻¹ (ρQ (g * h) q) = ρQ h q := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel_left]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel_left]
     rw [hq] at hc
-    simp only [map_mul, Module.End.mul_apply] at hc
+    simp only [map_mul, mul_apply_eq_comp] at hc
     change (a + d (g * h) (ρQ (g * h) q), ρQ (g * h) q) =
       (a + d h (ρQ h q) + d g (ρQ g (ρQ h q)), ρQ g (ρQ h q))
-    simp only [map_mul, Module.End.mul_apply]
+    simp only [map_mul, mul_apply_eq_comp]
     rw [hc]
     abel_nf
 

@@ -98,7 +98,7 @@ theorem orthDerived_inf_centralizer_reflect {W : Type} [AddCommGroup W] [Module 
       Module.nontrivial_of_finrank_pos (R := ZMod 2) (by omega)
     exact exists_ne 0
   have hS : IsSimpleGroup
-      (TauCeti.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y))) :=
+      (LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y))) :=
     isSimpleGroup_isometryGroup _ hAlt₀ hndW hdim₀ (by omega)
   let tC : Subgroup.centralizer ({t} : Set (TauCeti.QuadraticMap.orthogonalGroup Q)) :=
     ⟨⟨(t : W ≃ₗ[ZMod 2] W), t.2⟩,
@@ -131,7 +131,7 @@ theorem orthDerived_inf_centralizer_reflect {W : Type} [AddCommGroup W] [Module 
     Subtype.ext (congrArg
       (fun z : Subgroup.centralizer ({t} : Set (TauCeti.QuadraticMap.orthogonalGroup Q)) =>
         ((z : TauCeti.QuadraticMap.orthogonalGroup Q) : W ≃ₗ[ZMod 2] W)) hab)
-  let Φ : H →* TauCeti.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y)) :=
+  let Φ : H →* LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y)) :=
     (rho hnd hv hyv t ht).comp ψ
   have hΦsurj : Function.Surjective Φ := by
     intro σ
@@ -143,7 +143,7 @@ theorem orthDerived_inf_centralizer_reflect {W : Type} [AddCommGroup W] [Module 
           have hcc : (c : W ≃ₗ[ZMod 2] W) * (t : W ≃ₗ[ZMod 2] W) =
               (t : W ≃ₗ[ZMod 2] W) * (c : W ≃ₗ[ZMod 2] W) :=
             congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp c.2)
-          simpa using hcc)
+          exact hcc)
       refine ⟨⟨c.1, ⟨hcΩ, hc_cent⟩⟩, ?_⟩
       have hψ : ψ ⟨c.1, ⟨hcΩ, hc_cent⟩⟩ = c := Subtype.ext (Subtype.ext rfl)
       have hΦx : Φ ⟨c.1, ⟨hcΩ, hc_cent⟩⟩ =
@@ -201,7 +201,7 @@ theorem orthDerived_inf_centralizer_reflect {W : Type} [AddCommGroup W] [Module 
         simpa [hψval] using (a * b⁻¹).2.1
       rw [hval] at hmemΩ
       exact htNotMem hmemΩ
-  let e : H ≃* TauCeti.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y)) :=
+  let e : H ≃* LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y)) :=
     MulEquiv.ofBijective Φ ⟨hΦinj, hΦsurj⟩
   have hHsimple : IsSimpleGroup H := by
     exact @MulEquiv.isSimpleGroup _ _ _ _ hS e
@@ -210,7 +210,7 @@ theorem orthDerived_inf_centralizer_reflect {W : Type} [AddCommGroup W] [Module 
     intro g hg
     rw [Subgroup.mem_bot]
     have hmap : e g ∈ Subgroup.center
-        (TauCeti.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y))) := by
+        (LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y))) := by
       rw [Subgroup.mem_center_iff] at hg ⊢
       intro s
       obtain ⟨s', rfl⟩ := e.surjective s
@@ -262,7 +262,7 @@ theorem orthDerived_inf_centralizer_reflect {W : Type} [AddCommGroup W] [Module 
         polar Q z b • b + (polar Q z a + polar Q z b * polar Q b a) • a = 0 := by
       intro a b ha hb hav hbv hab
       have hzab := hz _ (hpair a b ha hb hav hbv hab)
-      rw [LinearEquiv.mul_apply, reflect_apply_of_map_eq_one hb,
+      rw [mul_apply_eq_comp, reflect_apply_of_map_eq_one hb,
         reflect_apply_of_map_eq_one ha] at hzab
       have hcoef : polar Q (z + polar Q z b • b) a =
           polar Q z a + polar Q z b * polar Q b a := by

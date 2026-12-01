@@ -355,11 +355,9 @@ private theorem ggRKC_mem_centralizer_iff {τ : Tag} {K : Type} [Field K] [Finit
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro h
-    rw [← hwγ, ← map_mul, ← map_mul, h]
+    simpa only [← hwγ] using h.map (ggKGExcY F)
   · intro h
-    apply ggKGExcY_injective F
-    rw [map_mul, map_mul, hwγ]
-    exact h
+    exact Commute.of_map (ggKGExcY_injective F) (by simpa only [← hwγ] using h)
 
 private theorem ggRKC_inf_centralizer_eq_hyp {τ : Tag} {K : Type} [Field K] [Finite K] {p : ℕ}
     {E : Subgroup (adjointGroup τ K)} (F : ExcFrame τ K p E)

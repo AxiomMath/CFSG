@@ -166,6 +166,7 @@ theorem projConj_mk_eq_iff (hτ : ∀ i ∈ S, ∀ j ∈ S, τ i = τ j) (hS : S
 theorem mem_cenSU {D : GL (Fin d) K} {s : ↥(unitarySU 2 n K d)} :
     s ∈ cenSU D ↔ (s : GL (Fin d) K) * D = D * s := by
   rw [cenSU, Subgroup.mem_comap, Subgroup.coe_subtype, Subgroup.mem_centralizer_singleton_iff]
+  exact Iff.rfl
 
 theorem ggFix_projConj_eq (hτ : ∀ i ∈ S, ∀ j ∈ S, τ i = τ j) (hS : Sᶜ.card < S.card)
     (hD : diagHom d τ ∈ Subgroup.normalizer (unitarySU 2 n K d : Set (GL (Fin d) K))) :

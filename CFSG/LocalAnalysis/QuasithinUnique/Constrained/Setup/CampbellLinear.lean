@@ -21,10 +21,10 @@ theorem involution_image_fixed_lift {k E V : Type*} [Field k] [CharP k 2] [AddCo
   obtain ⟨x, rfl⟩ := hφ v
   have hc : ∀ y, φ (bE y) = bV (φ y) := fun y => LinearMap.congr_fun hcomm y
   have hv' : bV (φ x) - φ x = φ e := by
-    rw [LinearMap.sub_apply, Module.End.one_apply] at hv
+    rw [LinearMap.sub_apply, one_apply_eq_self] at hv
     exact hv
   have h1 : φ (e - (bE - 1) x) = 0 := by
-    rw [LinearMap.sub_apply, Module.End.one_apply, map_sub, map_sub, hc, ← hv']
+    rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, map_sub, hc, ← hv']
     abel
   have hz : bE (e - (bE - 1) x) = e - (bE - 1) x := hker _ (LinearMap.mem_ker.mpr h1)
   have h2 : ((bE - 1) * (bE - 1)) = 0 := by
@@ -40,11 +40,11 @@ theorem involution_image_fixed_lift {k E V : Type*} [Field k] [CharP k 2] [AddCo
     rw [hsplit, map_add]
     have h4 : (bE - 1) ((bE - 1) x) = 0 := by
       have := LinearMap.congr_fun h2 x
-      simpa [Module.End.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     have h5 : (bE - 1) (e - (bE - 1) x) = 0 := by
-      rw [LinearMap.sub_apply, Module.End.one_apply, hz, sub_self]
+      rw [LinearMap.sub_apply, one_apply_eq_self, hz, sub_self]
     rw [h4, h5, add_zero]
-  rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h3
+  rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h3
   exact h3
 
 

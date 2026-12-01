@@ -24,7 +24,7 @@ theorem exists_fixed_line [Finite K] {R : Subgroup (GL (Fin 3) K)} (hR : IsPGrou
     rw [hcard]
     exact Nat.two_dvd_ne_zero.2 (Nat.odd_iff.1 (Nat.even_mul_succ_self _).one_add)
   obtain ⟨x, hx⟩ := hR.nonempty_fixed_point_of_prime_not_dvd_card (ℙ K (Fin 3 → K)) hodd
-  refine ⟨x.rep, x.rep_nonzero, fun r hr => ?_⟩
+  refine ⟨x.rep, x.rep_ne_zero, fun r hr => ?_⟩
   have h := MulAction.mem_fixedPoints.1 hx ⟨r, hr⟩
   rw [← Projectivization.mk_rep x] at h
   change Projectivization.mk K ((r : Matrix (Fin 3) (Fin 3) K) *ᵥ x.rep) _ = _ at h

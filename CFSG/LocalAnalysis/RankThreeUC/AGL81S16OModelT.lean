@@ -74,8 +74,9 @@ theorem Tfun_Tinv (hb : b ≠ 0) (z : Fin 3 → QuadraticAlgebra F (-c) b) :
     linear_combination (c * ((z 0).im + (z 1).im)) * h2
   funext i
   fin_cases i <;> (apply QuadraticAlgebra.ext <;>
-    simp only [Tfun, hq, hp, Fin.zero_eta, Fin.mk_one, Matrix.cons_val_zero, Matrix.cons_val_one] <;> simp [Tinv, mkW]; try
-    first | linear_combination (z 1).re * h2 | linear_combination (z 0).im * h2)
+    simp only [Tfun, hq, hp, Fin.zero_eta, Fin.mk_one, Matrix.cons_val_zero, Matrix.cons_val_one] <;>
+    simp [Tinv, mkW])
+  all_goals first | linear_combination (z 1).re * h2 | linear_combination (z 0).im * h2
 
 @[expose] noncomputable def Tequiv (hb : b ≠ 0) :
     OW F ≃ₗ[F] (Fin 3 → QuadraticAlgebra F (-c) b) where
@@ -190,7 +191,7 @@ noncomputable abbrev Mu (b c : F) : Subgroup (QA b c)ˣ := rootsOfUnity (Nat.car
       triMul_one_apply _
     simpa using congrArg (Tequiv (c := c) hb).symm this
   map_mul' t t' := LinearEquiv.ext fun w => by
-    simp only [LinearEquiv.trans_apply, LinearEquiv.mul_apply, LinearEquiv.apply_symm_apply]
+    simp only [LinearEquiv.trans_apply, mul_apply_eq_comp, LinearEquiv.apply_symm_apply]
     rw [triMul_mul_apply]
     rfl
 

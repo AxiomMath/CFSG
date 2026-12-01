@@ -1071,11 +1071,11 @@ theorem symm_mem_of_pow_three_eq_one {K : Type} [Field K] {V : Type} [AddCommGro
     have h : g * g ^ 2 = 1 := by rw [pow_two, ← pow_three, hg]
     ext v
     change g.symm v = (g ^ 2) v
-    rw [LinearEquiv.symm_apply_eq, ← LinearEquiv.mul_apply, h]
+    rw [LinearEquiv.symm_apply_eq, ← mul_apply_eq_comp, h]
     rfl
   intro u hu
   rw [hg2]
-  simpa [pow_two, LinearEquiv.mul_apply] using hU (g u) (hU u hu)
+  simpa [pow_two, mul_apply_eq_comp] using hU (g u) (hU u hu)
 
 theorem exists_pow_eq_of_card_six {G : Type} [Group G] (hG : Nat.card G = 6) {g h : G}
     (hg3 : g ^ 3 = 1) (hh3 : h ^ 3 = 1) (hg1 : g ≠ 1) (hh1 : h ≠ 1) :
@@ -1208,7 +1208,7 @@ theorem not_mem_zpowers_of_fixes_orthPerp_fixedSpace {K : Type} [Field K] [Finit
       rw [← pow_mul, show 2 * 2 = 4 by norm_num, show 4 = 3 + 1 by norm_num, pow_succ,
         hx3', one_mul]
     have hfixu : x u = u := by
-      rw [hx4, pow_two, LinearEquiv.mul_apply, hx2u, hx2u]
+      rw [hx4, pow_two, mul_apply_eq_comp, hx2u, hx2u]
     exact hu0 (eq_zero_of_mem_orthPerp_fixedSpace_of_apply_eq hUW hu hfixu)
 
 theorem conj_mapsTo_and_fixes_of_map_orthPerp_eq {K : Type} [Field K] {V : Type}
@@ -1219,13 +1219,13 @@ theorem conj_mapsTo_and_fixes_of_map_orthPerp_eq {K : Type} [Field K] {V : Type}
     (hg : (orthPerp Q (fixedSpace x)).map (g : V →ₗ[K] V) = P) :
     (∀ v ∈ P, (g * x * g⁻¹) v ∈ P) ∧ ∀ v ∈ orthPerp Q P, (g * x * g⁻¹) v = v := by
   have hgg : ∀ v, g (g⁻¹ v) = v := fun v => by
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel, LinearEquiv.coe_one, id]
+    rw [← mul_apply_eq_comp, mul_inv_cancel, FunLike.coe_one_eq_id, id]
   constructor
   · intro v hv
     rw [← hg] at hv ⊢
     obtain ⟨u, hu, rfl⟩ := hv
     have hgu : g⁻¹ (g u) = u := by
-      rw [← LinearEquiv.mul_apply, inv_mul_cancel, LinearEquiv.coe_one, id]
+      rw [← mul_apply_eq_comp, inv_mul_cancel, FunLike.coe_one_eq_id, id]
     refine ⟨x u, maps_orthPerp_fixedSpace_of_mem_orthogonalGroup hxO u hu, ?_⟩
     change g (x u) = g (x (g⁻¹ (g u)))
     rw [hgu]

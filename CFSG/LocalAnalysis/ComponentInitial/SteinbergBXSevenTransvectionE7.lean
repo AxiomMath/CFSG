@@ -341,7 +341,7 @@ theorem card_commutator_w7 : Nat.card (commutator (YGroup 3 2 1)) = 1451520 := b
   have : Finite (YGroup 3 2 1) := CFSG.YGroups.y321.1
   have hW : Nat.card (YGroup 3 2 1) = 2903040 :=
     MonE7.e7_exact_order_and_central_involution.2.2.1
-  set π := (Abelianization.of : YGroup 3 2 1 →* Abelianization (YGroup 3 2 1)) with hπ
+  set π := (Group.Abelianization.of : YGroup 3 2 1 →* Group.Abelianization (YGroup 3 2 1)) with hπ
   have hπs : ∀ i : Fin 7, π (yGen 3 2 1 i) ^ 2 = 1 := fun i => by
     rw [← map_pow, isW7Family_yGen.1 i, map_one]
   have hadj : ∀ i j : Fin 7, s(i, j) ∈ e7Edges → π (yGen 3 2 1 i) = π (yGen 3 2 1 j) :=
@@ -363,8 +363,8 @@ theorem card_commutator_w7 : Nat.card (commutator (YGroup 3 2 1)) = 1451520 := b
     · exact e04.symm
     · exact (e04.trans e45).symm
     · exact e06.symm
-  have hle : Nat.card (Abelianization (YGroup 3 2 1)) ≤ 2 := by
-    have htop : (⊤ : Subgroup (Abelianization (YGroup 3 2 1))) ≤
+  have hle : Nat.card (Group.Abelianization (YGroup 3 2 1)) ≤ 2 := by
+    have htop : (⊤ : Subgroup (Group.Abelianization (YGroup 3 2 1))) ≤
         Subgroup.zpowers (π (yGen 3 2 1 0)) := by
       have hrange : π.range = ⊤ := MonoidHom.range_eq_top.mpr fun q => by
         obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective (s := commutator (YGroup 3 2 1)) q
@@ -401,7 +401,7 @@ theorem card_commutator_w7 : Nat.card (commutator (YGroup 3 2 1)) = 1451520 := b
         exact ⟨_, rfl⟩
     rw [hσtop, Subgroup.card_top, Nat.card_eq_fintype_card]
     rfl
-  have hker : commutator (YGroup 3 2 1) ≤ σ.ker := Abelianization.commutator_subset_ker σ
+  have hker : commutator (YGroup 3 2 1) ≤ σ.ker := Group.Abelianization.commutator_le_ker σ
   have hdvd : 2 ∣ (commutator (YGroup 3 2 1)).index := by
     have h := Subgroup.index_dvd_of_le hker
     rwa [Subgroup.index_ker, hσrange] at h

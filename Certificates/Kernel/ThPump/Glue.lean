@@ -190,11 +190,11 @@ theorem conjRow_eq (k : Fin 100) :
   have hinv : (uElt k)⁻¹ =
       ((P.U[k.val]'(by rw [len_ok]; exact k.2)).reverse.map fun r => (R5 r)⁻¹).prod := by
     rw [uElt, List.prod_inv_reverse, List.map_map, ← List.map_reverse]
-    try rfl
+    rfl
   rw [pkVec_conjRow hk, prod_mat (fun r hr => selL_letter hr) hw,
     prod_mat (X := fun r => (R5 r)⁻¹) (fun r hr => selL_letter_inv hr) hwr, ← hinv,
     ← mat_letter (Or.inl rfl), mat_mul, mat_mul]
-  try rfl
+  rfl
 
 theorem thPump_kernel {t : J} (ht3 : orderOf t = 3) (htc : t * c5 = c5 * t) :
     Nat.card ↥(Subgroup.centralizer ({c5} : Set J) ⊓ Subgroup.centralizer ({t} : Set J)) ≤ 30 := by

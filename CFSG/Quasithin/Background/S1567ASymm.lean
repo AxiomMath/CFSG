@@ -66,7 +66,7 @@ private theorem perm3Sq_eq_bot_of_normal_isPGroup
   intro x hx
   by_contra hx1
   obtain ⟨g, h3, h1⟩ := perm3Sq_exists_order_three x hx1
-  have hy : x * (g * x * g⁻¹) ∈ N := N.mul_mem hx (Subgroup.Normal.conj_mem inferInstance x hx g)
+  have hy : x * (g * x * g⁻¹) ∈ N := N.mul_mem hx (Subgroup.Normal.conj_mem x hx g)
   obtain ⟨k, hk⟩ := hN ⟨_, hy⟩
   have hk' : (x * (g * x * g⁻¹)) ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
   have hcop : Nat.Coprime (2 ^ k) 3 := Nat.Coprime.pow_left k (by norm_num)

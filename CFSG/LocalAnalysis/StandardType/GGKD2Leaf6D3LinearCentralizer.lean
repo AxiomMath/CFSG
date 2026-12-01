@@ -71,7 +71,7 @@ private theorem ltrd3j2_adjoin_eq_top {K E : Type} [Field K] [Field E] [Algebra 
     (hα : α ^ 3 = algebraMap K E (κ : K)) (hκ : ∀ c : K, c ^ 3 ≠ (κ : K)) :
     Algebra.adjoin K ({α} : Set E) = ⊤ := by
   have hp : Irreducible (Polynomial.X ^ 3 - Polynomial.C (κ : K)) :=
-    X_pow_sub_C_irreducible_of_prime (by norm_num) hκ
+    irreducible_X_pow_sub_C_of_prime (by norm_num) hκ
   have hroot : Polynomial.aeval α (Polynomial.X ^ 3 - Polynomial.C (κ : K)) = 0 := by
     simp [hα]
   have hmin : Polynomial.X ^ 3 - Polynomial.C (κ : K) = minpoly K α :=

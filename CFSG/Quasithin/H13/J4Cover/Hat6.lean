@@ -44,9 +44,9 @@ private theorem eq_of_card_of_unique
       [1, 315, 63, 135, 21, 9, 21, 3, 3, 3, 9, 3, 9, 239085].getD i 0 * 1024 = Nat.card A →
       [1, 315, 63, 135, 21, 9, 21, 3, 3, 3, 9, 3, 9, 239085].getD j 0 * 1024 = Nat.card A →
       i = j) : A = B := by
-  obtain ⟨ψ, hψ⟩ := M24.exists_equiv ⟨MulEquiv.refl G24⟩ hS
-  obtain ⟨i, hi, hAi, hci⟩ := M24.exists_member_map ψ hψ hA
-  obtain ⟨j, hj, hBj, hcj⟩ := M24.exists_member_map ψ hψ hB
+  obtain ⟨ψ, hψ⟩ := M24.exists_equiv CFSG.QuasithinUnique.Ch1.SporLat.M24.m24Lat_of_cert ⟨MulEquiv.refl G24⟩ hS
+  obtain ⟨i, hi, hAi, hci⟩ := M24.exists_member_map CFSG.QuasithinUnique.Ch1.SporLat.M24.m24Lat_of_cert ψ hψ hA
+  obtain ⟨j, hj, hBj, hcj⟩ := M24.exists_member_map CFSG.QuasithinUnique.Ch1.SporLat.M24.m24Lat_of_cert ψ hψ hB
   have hij : i = j := huniq i hi j hj hci.symm (hcj.symm.trans hAB.symm)
   apply Subgroup.map_injective (f := ψ.toMonoidHom) ψ.injective
   rw [hAi, hBj, hij]

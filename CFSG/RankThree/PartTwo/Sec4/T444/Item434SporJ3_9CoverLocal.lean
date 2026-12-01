@@ -100,6 +100,7 @@ theorem dich_of_mulEquiv
     · rintro ⟨y, hy, rfl⟩
       have hy' : y * u = u * y := Subgroup.mem_centralizer_singleton_iff.mp hy
       refine ⟨Subgroup.mem_centralizer_singleton_iff.mpr ?_, hψmem y⟩
+      show ψ y * ψ u = ψ u * ψ y
       rw [← map_mul, ← map_mul, hy']
     · rintro ⟨hp1, hp2⟩
       obtain ⟨q, hq⟩ := φ.surjective ⟨p, hp2⟩
@@ -130,11 +131,11 @@ theorem dich_of_mulEquiv
   rcases hc with rfl | rfl
   · right
     rw [hcard', ← (j3t_caseA).1, (j3t_caseA).2]
-    all_goals norm_num
+    norm_num
   · left
     refine IsPGroup.of_card (n := 5) ?_
     rw [hcard', ← (j3t_caseB).1, (j3t_caseB).2]
-    all_goals norm_num
+    norm_num
 
 theorem j3_e9_split
     (hOR : KFactJ3OuterRank)

@@ -97,7 +97,7 @@ private theorem apply_mem_iSup_of_mem_normalizer_aux1 {m : ℕ} {U : Fin m → S
       | zero => intro z hz; simpa using hz
       | succ n ih =>
         intro z hz
-        rw [pow_succ, LinearEquiv.mul_apply]
+        rw [pow_succ, mul_apply_eq_comp]
         exact ih _ (hF.maps_to j z hz)
     rw [hk y hy]
     exact Submodule.mem_iSup_of_mem j (hpow k y hy)
@@ -150,7 +150,7 @@ theorem apply_mem_iSup_of_mem_normalizer {m : ℕ} {U : Fin m → Submodule F V}
       exact h
     have hbgy : ((g * e j * g⁻¹ : ↥(orthDerived Q)) : V ≃ₗ[F] V) ((g : V ≃ₗ[F] V) (y' : V)) =
         (g : V ≃ₗ[F] V) ((e j : V ≃ₗ[F] V) (y' : V)) := by
-      simp [LinearEquiv.mul_apply]
+      simp [mul_apply_eq_comp]
     rw [hxy, map_sub]
     simpa [hbgy] using apply_mem_iSup_of_mem_normalizer_aux2 hF hb ((g : V ≃ₗ[F] V) (y' : V))
   · rw [map_zero]; exact Submodule.zero_mem _
@@ -182,7 +182,7 @@ private theorem exists_mem_normalizer_conj_eq_of_isEvenFlip_aux1 {W : Type} [Add
   have hkO : reflect R (g v - v) * g ∈ TauCeti.QuadraticMap.orthogonalGroup R :=
     mul_mem (reflect_mem_orthogonalGroup R _) hg
   have hkv : (reflect R (g v - v) * g) v = v := by
-    rw [LinearEquiv.mul_apply]; exact hEq
+    rw [mul_apply_eq_comp]; exact hEq
   rcases orthogonal_char_two_plane_vector_stabilizer hdim hQ hv hkO hkv with h1 | h1
   · exfalso
     have hgr : g = reflect R (g v - v) := by
@@ -261,7 +261,7 @@ private theorem exists_mem_normalizer_conj_eq_of_isEvenFlip_aux4 {n : ℕ}
   intro x hx
   have hkey' : (reflect Qw ⟨v, hvU⟩)
       (gU ((reflect Qw ⟨v, hvU⟩) ⟨x, hx⟩)) = gU⁻¹ ⟨x, hx⟩ := by
-    simpa only [LinearEquiv.mul_apply, reflect_inv] using
+    simpa only [mul_apply_eq_comp, reflect_inv] using
       congrArg (fun f : Uj ≃ₗ[F] Uj => f ⟨x, hx⟩) key
   have hk2 := congrArg (fun z : Uj => (z : V)) hkey'
   have hmid : ((gU ((reflect Qw ⟨v, hvU⟩) ⟨x, hx⟩) : Uj) : V) = E (reflect Q v x) := by
@@ -271,7 +271,7 @@ private theorem exists_mem_normalizer_conj_eq_of_isEvenFlip_aux4 {n : ℕ}
       reflect Q v (E (reflect Q v x)) := by
     rw [exists_mem_normalizer_conj_eq_of_isEvenFlip_aux2, hmid]
   have hcoeright : ((gU⁻¹ ⟨x, hx⟩ : Uj) : V) = E⁻¹ x := hcoe_inv ⟨x, hx⟩
-  rw [hcoetop, hcoeright] at hk2; simpa only [LinearEquiv.mul_apply, reflect_inv] using hk2
+  rw [hcoetop, hcoeright] at hk2; simpa only [mul_apply_eq_comp, reflect_inv] using hk2
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
 private theorem exists_mem_normalizer_conj_eq_of_isEvenFlip_aux5 {n : ℕ}
@@ -299,7 +299,7 @@ private theorem exists_mem_normalizer_conj_eq_of_isEvenFlip_aux6 {n : ℕ}
     | zero => intro z hz; simpa using hz
     | succ t ih =>
         intro z hz
-        rw [pow_succ, LinearEquiv.mul_apply]
+        rw [pow_succ, mul_apply_eq_comp]
         exact ih _ (hF.maps_to i z hz)
   intro y hy
   rw [hk y hy]
@@ -346,9 +346,9 @@ private theorem exists_mem_normalizer_conj_eq_of_isEvenFlip_aux8 {n : ℕ}
       rw [show (d : V ≃ₗ[F] V) ((d : V ≃ₗ[F] V)⁻¹ x) = x from
         LinearEquiv.apply_symm_apply (d : V ≃ₗ[F] V) x]
       exact (hfix x hx).symm
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp,
       show (reflect Q v)⁻¹ = reflect Q v from reflect_inv Q v,
-      h1, ← LinearEquiv.mul_apply, reflect_mul_self, h2]
+      h1, ← mul_apply_eq_comp, reflect_mul_self, h2]
     rfl
   · intro x hx
     exact exists_mem_normalizer_conj_eq_of_isEvenFlip_aux4 hF.toIsPlaneSystem i hvU hvQ hE
@@ -367,7 +367,7 @@ private theorem exists_mem_normalizer_conj_eq_of_isEvenFlip_aux9 {n : ℕ}
   induction J using Finset.induction_on with
   | empty => simp
   | insert a s ha ih =>
-      rw [Finset.noncommProd_insert_of_notMem _ _ _ _ ha, LinearEquiv.mul_apply]
+      rw [Finset.noncommProd_insert_of_notMem _ _ _ _ ha, mul_apply_eq_comp]
       rw [ih (comm.mono (fun x hx => Finset.mem_insert_of_mem hx))]
       by_cases hia : i = a
       · rw [hia]
@@ -394,7 +394,7 @@ private theorem exists_mem_normalizer_conj_eq_of_isEvenFlip_aux10 {n : ℕ}
   induction J using Finset.induction_on with
   | empty => simp
   | insert a s ha ih =>
-      rw [Finset.noncommProd_insert_of_notMem _ _ _ _ ha, LinearEquiv.mul_apply]
+      rw [Finset.noncommProd_insert_of_notMem _ _ _ _ ha, mul_apply_eq_comp]
       rw [ih (comm.mono (fun x hx => Finset.mem_insert_of_mem hx))]
       exact reflect_apply_of_polar_eq_zero
         (mem_polarPerp_iff.1 hx (v a) (Submodule.mem_iSup_of_mem a (hvU a)))
@@ -479,7 +479,7 @@ private theorem exists_mem_normalizer_conj_eq_of_isEvenFlip_aux22 {n : ℕ}
     (i : Fin n) {x : V} (hx : x ∈ U i) :
     (P * (e i : V ≃ₗ[F] V) * P⁻¹) x =
       (if i ∈ J then ((e i : V ≃ₗ[F] V))⁻¹ else (e i : V ≃ₗ[F] V)) x := by
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   by_cases hi : i ∈ J
   · rw [hPinv i hx, ite_eq_left hi, ite_eq_left hi]
     have hmem : (e i : V ≃ₗ[F] V) (reflect Q (v i) x) ∈ U i :=
@@ -490,7 +490,7 @@ private theorem exists_mem_normalizer_conj_eq_of_isEvenFlip_aux22 {n : ℕ}
       rw [hPeq, hPinv i hmem, ite_eq_left hi]]
     rw [show reflect Q (v i) ((e i : V ≃ₗ[F] V) (reflect Q (v i) x)) =
         (reflect Q (v i) * (e i : V ≃ₗ[F] V) * (reflect Q (v i))⁻¹) x from by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, reflect_inv]]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, reflect_inv]]
     exact exists_mem_normalizer_conj_eq_of_isEvenFlip_aux8 hF hp (hF.mem i) i
       (hvU i) (hvQ i) x hx
   · rw [hPinv i hx, ite_eq_right hi, ite_eq_right hi]
@@ -509,7 +509,7 @@ private theorem exists_mem_normalizer_conj_eq_of_isEvenFlip_aux23 {n : ℕ}
     (j i : Fin n) (hij : i ≠ j) {x : V} (hx : x ∈ U i) :
     (P * (e j : V ≃ₗ[F] V) * P⁻¹) x =
       (if j ∈ J then ((e j : V ≃ₗ[F] V))⁻¹ else (e j : V ≃ₗ[F] V)) x := by
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   have hfix_i : ∀ y ∈ U i, (e j : V ≃ₗ[F] V) y = y := by
     intro y hy
     exact hF.apply_of_perp j y (mem_polarPerp_iff.2 fun a ha => by
@@ -529,7 +529,7 @@ private theorem exists_mem_normalizer_conj_eq_of_isEvenFlip_aux23 {n : ℕ}
     rw [hfix_i _ htau]
     have hPtau : P (reflect Q (v i) x) = x := by
       rw [hPeq, hPinv i htau, ite_eq_left hi]
-      rw [← LinearEquiv.mul_apply, reflect_mul_self]
+      rw [← mul_apply_eq_comp, reflect_mul_self]
       rfl
     rw [hPtau]
     by_cases hj : j ∈ J
@@ -562,7 +562,7 @@ private theorem exists_mem_normalizer_conj_eq_of_isEvenFlip_aux14 {n : ℕ}
       exact exists_mem_normalizer_conj_eq_of_isEvenFlip_aux22 hF hp hvU hvQ J hPeq hPinv i hx
     · exact exists_mem_normalizer_conj_eq_of_isEvenFlip_aux23 hF hvU hvQ J hPeq hPinv j i hij hx
   · intro x hx
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hPperp hx,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hPperp hx,
       hF.apply_eq_of_mem_polarPerp_iSup (hF.mem j) hx]
     have hPx : P x = x := by rw [hPeq]; exact hPperp hx
     rw [hPx]
@@ -614,7 +614,7 @@ private theorem exists_mem_normalizer_conj_eq_of_isEvenFlip_aux21 {n : ℕ}
   refine exists_mem_normalizer_conj_eq_of_isEvenFlip_aux11 hF
     (P := (g : V ≃ₗ[F] V) * (g : V ≃ₗ[F] V)) (R := 1) ?_ ?_
   · intro i x hx
-    rw [LinearEquiv.mul_apply,
+    rw [mul_apply_eq_comp,
       show (g : V ≃ₗ[F] V) x = if i ∈ J then reflect Q (v i) x else x from by
         rw [hg, hPeq]; exact hPinv i hx]
     by_cases hi : i ∈ J
@@ -624,12 +624,12 @@ private theorem exists_mem_normalizer_conj_eq_of_isEvenFlip_aux21 {n : ℕ}
       rw [show (g : V ≃ₗ[F] V) (reflect Q (v i) x) =
           if i ∈ J then reflect Q (v i) (reflect Q (v i) x) else reflect Q (v i) x from by
         rw [hg, hPeq]; exact hPinv i htau]
-      rw [ite_eq_left hi, ← LinearEquiv.mul_apply, reflect_mul_self]
+      rw [ite_eq_left hi, ← mul_apply_eq_comp, reflect_mul_self]
     · rw [ite_eq_right hi]
       rw [show (g : V ≃ₗ[F] V) x = x from by rw [hg, hPeq, hPinv i hx, ite_eq_right hi]]
       simp
   · intro x hx
-    rw [LinearEquiv.mul_apply,
+    rw [mul_apply_eq_comp,
       show (g : V ≃ₗ[F] V) x = x from by rw [hg, hPeq]; exact hPperp hx,
       show (g : V ≃ₗ[F] V) x = x from by rw [hg, hPeq]; exact hPperp hx]
     simp
@@ -698,7 +698,7 @@ private theorem exists_mem_normalizer_conj_eq_of_isEvenFlip_aux17 {n : ℕ}
   refine exists_mem_normalizer_conj_eq_of_isEvenFlip_aux11 hF.toIsPlaneSystem
     (P := P * (d : V ≃ₗ[F] V) * P⁻¹) (R := d') ?_ ?_
   · intro i x hx
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     by_cases hi : i ∈ J
     · rw [hPinv i hx, ite_eq_left hi]
       have hmem : (d : V ≃ₗ[F] V) (reflect Q (v i) x) ∈ U i :=
@@ -710,7 +710,7 @@ private theorem exists_mem_normalizer_conj_eq_of_isEvenFlip_aux17 {n : ℕ}
         rw [hPeq, hPinv i hmem, ite_eq_left hi]]
       rw [show reflect Q (v i) ((d : V ≃ₗ[F] V) (reflect Q (v i) x)) =
           (reflect Q (v i) * (d : V ≃ₗ[F] V) * (reflect Q (v i))⁻¹) x from by
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, reflect_inv]]
+        rw [mul_apply_eq_comp, mul_apply_eq_comp, reflect_inv]]
       rw [exists_mem_normalizer_conj_eq_of_isEvenFlip_aux8 hF hp hd i (hvU i) (hvQ i) x hx]
       rw [hJflip.2.2 i x hx, ite_eq_left hi]
     · rw [hPinv i hx, ite_eq_right hi]
@@ -720,7 +720,7 @@ private theorem exists_mem_normalizer_conj_eq_of_isEvenFlip_aux17 {n : ℕ}
         rw [hPeq, hPinv i hmem, ite_eq_right hi]]
       rw [hJflip.2.2 i x hx, ite_eq_right hi]
   · intro x hx
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hPperp hx,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hPperp hx,
       hF.apply_eq_of_mem_polarPerp_iSup hd hx]
     rw [show P x = x from hPperp' hx]
     exact (hJflip.2.1 x hx).symm
@@ -744,7 +744,7 @@ private theorem exists_mem_normalizer_conj_eq_of_isEvenFlip_aux18 {n : ℕ}
         exists_mem_normalizer_conj_eq_of_isEvenFlip_aux3 hF i (hvU i) (hvQ i) x hx
       have h1 : (g : V ≃ₗ[F] V) (reflect Q (v i) x) = x := by
         rw [hgcoe, exists_mem_normalizer_conj_eq_of_isEvenFlip_aux9 hF hvU hvQ J comm htau,
-          ite_eq_left hi, ← LinearEquiv.mul_apply, reflect_mul_self]
+          ite_eq_left hi, ← mul_apply_eq_comp, reflect_mul_self]
         rfl
       exact ((LinearEquiv.symm_apply_eq (g : V ≃ₗ[F] V)).2 h1.symm)
     · rw [ite_eq_right hi]
@@ -1084,8 +1084,8 @@ private theorem exists_mem_normalizer_map_eq_aux16 {W : Submodule F V} {E : V �
   induction n generalizing u with
   | zero => rfl
   | succ n ih =>
-    rw [pow_succ (restrictEquiv W E h1 h2) n, LinearEquiv.mul_apply, ih, pow_succ E n,
-      LinearEquiv.mul_apply]
+    rw [pow_succ (restrictEquiv W E h1 h2) n, mul_apply_eq_comp, ih, pow_succ E n,
+      mul_apply_eq_comp]
     rfl
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
@@ -1138,7 +1138,7 @@ private theorem exists_mem_normalizer_map_eq_aux20 {E : V ≃ₗ[F] V} {y : V} (
     (n : ℕ) : (E ^ n) y = y := by
   induction n with
   | zero => rfl
-  | succ n ih => rw [pow_succ, LinearEquiv.mul_apply, hy, ih]
+  | succ n ih => rw [pow_succ, mul_apply_eq_comp, hy, ih]
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
 private theorem exists_mem_normalizer_map_eq_aux21 {W : Submodule F V}
@@ -1549,7 +1549,7 @@ private theorem specialBlock_conj_aux_aeval_apply {x k : V ≃ₗ[F] V} (p : F[X
     aeval ((k * x * k⁻¹).toLinearMap) p ((k : V ≃ₗ[F] V) v) =
       (k : V ≃ₗ[F] V) (aeval x.toLinearMap p v) := by
   have h1 := LinearMap.congr_fun (specialBlock_conj_aux_aeval (x := x) (k := k) p) ((k : V ≃ₗ[F] V) v)
-  simpa [LinearEquiv.conjAlgEquiv_apply, LinearEquiv.mul_apply] using h1
+  simpa [LinearEquiv.conjAlgEquiv_apply, mul_apply_eq_comp] using h1
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
 private theorem specialBlock_conj_aux1 {x k : V ≃ₗ[F] V} (h : F[X]) :
@@ -1563,7 +1563,7 @@ private theorem specialBlock_conj_aux1 {x k : V ≃ₗ[F] V} (h : F[X]) :
     have h1 := LinearMap.congr_fun (specialBlock_conj_aux_aeval (x := x) (k := k) h) v
     rw [hv] at h1
     have h3 := congrArg (fun w => (k : V ≃ₗ[F] V)⁻¹ w) h1.symm
-    simpa [LinearEquiv.conjAlgEquiv_apply, LinearEquiv.mul_apply] using h3
+    simpa [LinearEquiv.conjAlgEquiv_apply, mul_apply_eq_comp] using h3
   · rintro ⟨w, hw, rfl⟩
     rw [specialBlock_conj_aux_aeval]
     simp [LinearEquiv.conjAlgEquiv_apply, hw]
@@ -1598,15 +1598,15 @@ private theorem specialBlock_conj_aux_supported {x k : V ≃ₗ[F] V}
   refine mem_supportedBlock.mpr ⟨mem_isometryCentralizer.mpr ⟨?_, ?_⟩, ?_⟩
   · intro v
     rw [show (k * s * k⁻¹) v = (k : V ≃ₗ[F] V) (s ((k : V ≃ₗ[F] V)⁻¹ v)) by
-      simp [LinearEquiv.mul_apply]]
+      simp [mul_apply_eq_comp]]
     rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp hk]
     rw [hsQ]
     exact TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp (Subgroup.inv_mem _ hk) v
   · intro v
     rw [show (k * s * k⁻¹) ((k * x * k⁻¹) v) =
-        (k : V ≃ₗ[F] V) (s (x ((k : V ≃ₗ[F] V)⁻¹ v))) by simp [LinearEquiv.mul_apply]]
+        (k : V ≃ₗ[F] V) (s (x ((k : V ≃ₗ[F] V)⁻¹ v))) by simp [mul_apply_eq_comp]]
     rw [show (k * x * k⁻¹) ((k * s * k⁻¹) v) =
-        (k : V ≃ₗ[F] V) (x (s ((k : V ≃ₗ[F] V)⁻¹ v))) by simp [LinearEquiv.mul_apply]]
+        (k : V ≃ₗ[F] V) (x (s ((k : V ≃ₗ[F] V)⁻¹ v))) by simp [mul_apply_eq_comp]]
     rw [hsc]
   · intro v hv
     rw [specialBlock_conj_aux3 (x := x) (k := k) h] at hv
@@ -1614,7 +1614,7 @@ private theorem specialBlock_conj_aux_supported {x k : V ≃ₗ[F] V}
     show (k * s * k⁻¹) ((k : V ≃ₗ[F] V) w) = (k : V ≃ₗ[F] V) w
     rw [show (k * s * k⁻¹) ((k : V ≃ₗ[F] V) w) =
         (k : V ≃ₗ[F] V) (s ((k : V ≃ₗ[F] V)⁻¹ ((k : V ≃ₗ[F] V) w))) by
-      simp [LinearEquiv.mul_apply]]
+      simp [mul_apply_eq_comp]]
     have h1 : (k : V ≃ₗ[F] V)⁻¹ ((k : V ≃ₗ[F] V) w) = w := by simp
     rw [h1, hsfix w hw]
 
@@ -1712,7 +1712,7 @@ private theorem specialBlock_conj_aux_blockDet {x k : V ≃ₗ[F] V}
     change ((k * b * k⁻¹ : V ≃ₗ[F] V)) (w : V) =
       (e (((blockGL Q x h ⟨b, hb⟩ : BlockGL x h) : Module.End E M₁) (e.symm w)) : V)
     rw [he_apply, coe_blockGL, he_symm_apply]
-    simp [LinearEquiv.mul_apply]
+    simp [mul_apply_eq_comp]
   rw [blockDet_apply, blockDet_apply, heq, LinearMap.det_conj]
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in

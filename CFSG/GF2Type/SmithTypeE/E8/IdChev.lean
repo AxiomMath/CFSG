@@ -108,10 +108,10 @@ theorem chv_conj_fix_iff {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {G : T
     (ρ : Representation (ZMod 2) G V) (g h : G) (y : V) :
     ρ (g⁻¹ * h * g) y = y ↔ ρ h (ρ g y) = ρ g y := by
   have hg : ∀ w : V, ρ g (ρ g⁻¹ w) = w := fun w => by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   have hg' : ∀ w : V, ρ g⁻¹ (ρ g w) = w := fun w => by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
-  rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
+  rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
   constructor
   · intro h1
     have := congrArg (ρ g) h1
@@ -142,7 +142,7 @@ theorem isChevType_of_stab {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     have hkey : ρ (nC .E7 (ZMod 2) i) y + ρ (xC .E7 (ZMod 2) i 1 * nC .E7 (ZMod 2) i) y = 0 ↔
         ρ (yC .E7 (ZMod 2) i 1) y = y := by
       rw [chv_add_eq_zero_iff_eq, ← chv_nC_inv_mul_xC_mul_nC, chv_conj_fix_iff, map_mul,
-        Module.End.mul_apply]
+        mul_apply_eq_comp]
     have hY : ρ (yC .E7 (ZMod 2) i 1) y = y ↔ i ≠ e7n6 := by
       rw [hstab]
       exact chv_yUnit_mem_parabolic_iff {i | i ≠ e7n6} i

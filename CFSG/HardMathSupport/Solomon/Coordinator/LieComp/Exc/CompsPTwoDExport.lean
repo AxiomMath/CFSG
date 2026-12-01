@@ -150,7 +150,7 @@ theorem exists_twoD_datum_pinned (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ �
       J := Set.univ
       isThetaOrbit := ⟨⟦⟨α₀, hα₀k⟩⟧, by
         refine (Set.eq_univ_of_forall fun j => ?_).symm
-        refine ⟨0, α₀, ?_, α₀, ?_, by rw [pow_zero, Module.End.one_apply]⟩
+        refine ⟨0, α₀, ?_, α₀, ?_, by rw [pow_zero, one_apply_eq_self]⟩
         · rw [componentRoots_spanChar i]
           exact hα₀Ψ
         · rw [componentRoots_spanChar i]

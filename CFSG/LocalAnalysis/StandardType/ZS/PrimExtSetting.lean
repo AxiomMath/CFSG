@@ -98,7 +98,7 @@ private theorem closure_insert_apply_mem [Module.Finite (ZMod p) U] {W : Submodu
     · exact hH x hx
   · intro x hx; simpa using hx
   · intro x y _ _ px py z hz
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     exact px _ (py _ hz)
   · intro x _ px z hz
     have hxle : W.map (x : U →ₗ[ZMod p] U) ≤ W := Submodule.map_le_iff_le_comap.mpr px
@@ -188,7 +188,7 @@ private theorem basisClosure_blockSucc_apply_last {m : ℕ}
     induction i using Fin.lastCases <;> simp
   · simp
   · intro x y _ _ px py
-    rw [LinearEquiv.mul_apply, py, px]
+    rw [mul_apply_eq_comp, py, px]
   · intro x _ px
     simpa using (congrArg (fun v => x⁻¹ v) px).symm
 

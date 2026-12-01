@@ -20,13 +20,13 @@ variable (F ρ) in
   mul_mem' := by
     rintro g h ⟨hg1, hg2⟩ ⟨hh1, hh2⟩
     refine ⟨fun w hw => ?_, fun v hv => ?_⟩
-    · rw [map_mul, Module.End.mul_apply, hh1 w hw, hg1 w hw]
+    · rw [map_mul, mul_apply_eq_comp, hh1 w hw, hg1 w hw]
     · have hhv : ρ h v ∈ F.perp W := by
         have h' : ρ h v = (ρ h v - v) + v := by abel
         rw [h']
         exact add_mem (hW (hh2 v hv)) hv
       have : ρ (g * h) v - v = (ρ g (ρ h v) - ρ h v) + (ρ h v - v) := by
-        rw [map_mul, Module.End.mul_apply]
+        rw [map_mul, mul_apply_eq_comp]
         abel
       rw [this]
       exact add_mem (hg2 _ hhv) (hh2 v hv)
@@ -34,12 +34,12 @@ variable (F ρ) in
     rintro g ⟨hg1, hg2⟩
     have hinv : ∀ w ∈ W, ρ g⁻¹ w = w := fun w hw => by
       have h1 : ρ g⁻¹ (ρ g w) = ρ g⁻¹ w := by rw [hg1 w hw]
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] at h1
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] at h1
       exact h1.symm
     refine ⟨hinv, fun v hv => ?_⟩
     have h1 := hinv _ (hg2 v hv)
-    rw [map_sub, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-      Module.End.one_apply] at h1
+    rw [map_sub, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+      one_apply_eq_self] at h1
     have h2 : ρ g⁻¹ v - v = -(ρ g v - v) := by
       rw [← h1]
       abel
@@ -55,12 +55,12 @@ theorem rad_conj_mem (hρ : IsIsometric F ρ) {W : Submodule K V} {hW : F.IsTota
     (hg : g ∈ rad F ρ W hW) : q * g * q⁻¹ ∈ rad F ρ W hW := by
   obtain ⟨hg1, hg2⟩ := hg
   refine ⟨fun w hw => ?_, fun v hv => ?_⟩
-  · rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, hg1 _ (hq' w hw),
+  · rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hg1 _ (hq' w hw),
       rep_apply_inv_apply]
   · have hv' : ρ q⁻¹ v ∈ F.perp W :=
       hρ.apply_mem_perp_of_forall (fun w hw => by simpa using hq w hw) hv
     have : ρ (q * g * q⁻¹) v - v = ρ q (ρ g (ρ q⁻¹ v) - ρ q⁻¹ v) := by
-      rw [map_sub, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply,
+      rw [map_sub, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
         rep_apply_inv_apply]
     rw [this]
     exact hq _ (hg2 _ hv')
@@ -116,7 +116,7 @@ theorem rep_conj_apply (hρ : IsIsometric F ρ) {h : H} {x a y b : V}
     ρ (g * h * g⁻¹) v = v + F.β (ρ g x) v • ρ g a + F.β (ρ g y) v • ρ g b := by
   have hβ : ∀ z, F.β z (ρ g⁻¹ v) = F.β (ρ g z) v := fun z => by
     rw [← hρ g z (ρ g⁻¹ v), rep_apply_inv_apply]
-  rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, hh, map_add, map_add,
+  rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hh, map_add, map_add,
     map_smul, map_smul, rep_apply_inv_apply, hβ, hβ]
 
 theorem eq_of_commute {h g : H} (hgh : g * h = h * g) : g * h * g⁻¹ = h := by
@@ -144,7 +144,7 @@ theorem fix_of_commute_transvection [CharP K 2] (hσ : F.σ = RingEquiv.refl K)
     exact (add_left_cancel h1).symm
   have hu' : ρ g u ≠ 0 := fun h0 => hu (by
     have := congrArg (ρ g⁻¹) h0
-    rwa [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply,
+    rwa [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self,
       map_zero] at this)
   have hsm : ∀ (c : K) (a b : V), F.β (c • a) b = c * F.β a b := fun c a b => by
     rw [F.smul_left, hσ]

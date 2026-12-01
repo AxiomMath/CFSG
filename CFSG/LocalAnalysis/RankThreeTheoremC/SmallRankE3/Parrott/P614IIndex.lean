@@ -76,7 +76,7 @@ theorem relIndex_centralizer_le_card_commutator (Q : Subgroup G) (z : G) :
       change (a : G) * z * (a : G)⁻¹ * z⁻¹ = (b : G) * z * (b : G)⁻¹ * z⁻¹
       have e : (b : G) = a * ((a : G)⁻¹ * b) := by group
       have hab' : ((a : G)⁻¹ * b) * z = z * ((a : G)⁻¹ * b) := by
-        simpa [Subgroup.coe_mul, Subgroup.coe_inv] using hab
+        simpa [Subgroup.coe_mul, Subgroup.coe_inv] using hab.eq
       calc (a : G) * z * (a : G)⁻¹ * z⁻¹
           = (a : G) * (z * ((a : G)⁻¹ * b)) * ((a : G)⁻¹ * b)⁻¹ * (a : G)⁻¹ * z⁻¹ := by group
         _ = (a : G) * (((a : G)⁻¹ * b) * z) * ((a : G)⁻¹ * b)⁻¹ * (a : G)⁻¹ * z⁻¹ := by
@@ -182,7 +182,7 @@ theorem relIndex_centralizer_le_card_of_conj_mem (Q : Subgroup G) (z : G) (A : S
       apply Subtype.ext
       change (a : G) * z * (a : G)⁻¹ = (b : G) * z * (b : G)⁻¹
       have hab' : ((a : G)⁻¹ * b) * z = z * ((a : G)⁻¹ * b) := by
-        simpa [Subgroup.coe_mul, Subgroup.coe_inv] using hab
+        simpa [Subgroup.coe_mul, Subgroup.coe_inv] using hab.eq
       calc (a : G) * z * (a : G)⁻¹
           = (a : G) * (z * ((a : G)⁻¹ * b)) * ((a : G)⁻¹ * b)⁻¹ * (a : G)⁻¹ := by group
         _ = (a : G) * (((a : G)⁻¹ * b) * z) * ((a : G)⁻¹ * b)⁻¹ * (a : G)⁻¹ := by rw [hab']

@@ -127,7 +127,7 @@ theorem exists_twist_data (hq : Nat.card K % 3 = 2) (hcard : Nat.card K₂ = Nat
   have hσσ : Matrix.SpecialLinearGroup.map σ (Matrix.SpecialLinearGroup.map σ Q) = Q := by
     apply Subtype.ext
     ext i j
-    simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, frob_frob hcard hσ]
+    simp [Matrix.SpecialLinearGroup.map_apply_coe, frob_frob hcard hσ]
   have hc' : nSL (Units.map σ.toMonoidHom c) = (nSL c)⁻¹ := by
     have h := hσσ
     rw [hσQ', map_mul, hσQ', mapSL_nSL, mul_assoc] at h

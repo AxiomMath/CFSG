@@ -10,13 +10,14 @@ public import Mathlib.Algebra.Module.StablyFree.Basic
 public import Mathlib.Algebra.Order.Floor.Extended
 public import Mathlib.Algebra.Order.Interval.Basic
 public import Mathlib.Algebra.Order.Ring.Star
+public import Mathlib.Algebra.Order.Star.Int
 public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
 public import Mathlib.Analysis.SpecialFunctions.Bernstein
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import Mathlib.Combinatorics.Enumerative.DyckWord
 public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Algebra.Order.Star.Int
+
 public import Mathlib.Data.NNRat.Floor
 public import Mathlib.Data.Nat.Choose.Multinomial
 public import Mathlib.Geometry.Euclidean.Volume.Basic
@@ -132,7 +133,7 @@ private theorem pow_four_eq_one_of_pow_two_pow {V : Type*} [AddCommGroup V] [Mod
   rw [map_pow, h2, map_one]
 
 private theorem two_nsmul_eq_zero_of_extraspecial {Q : Type*} [Group Q] [Finite Q]
-    (hQ : IsExtraspecialPGroup 2 Q) (v : Additive (Abelianization Q)) : 2 • v = 0 := by
+    (hQ : IsExtraspecialPGroup 2 Q) (v : Additive (Group.Abelianization Q)) : 2 • v = 0 := by
   obtain ⟨x, rfl⟩ := exists_ofMul_of v
   rw [two_nsmul, ← ofMul_of_mul, ofMul_of_eq_zero_iff hQ, ← pow_two]
   exact sq_mem_center hQ x
@@ -141,18 +142,18 @@ private theorem pow_four_mem_of_extraspecial {H : Type*} [Group H] [Finite H] (h
     {Q : Subgroup H} (hQn : Q.Normal) (hQ : IsExtraspecialPGroup 2 Q) (hcard : Nat.card Q = 32)
     (hCQ : centralizer (Q : Set H) ≤ Q) (g : H) : g ^ 4 ∈ Q := by
   classical
-  let : Module (ZMod 2) (Additive (Abelianization Q)) :=
+  let : Module (ZMod 2) (Additive (Group.Abelianization Q)) :=
     AddCommGroup.zmodModule (two_nsmul_eq_zero_of_extraspecial hQ)
-  have : Finite (Abelianization Q) := Quotient.finite _
-  have hfin : Module.Finite (ZMod 2) (Additive (Abelianization Q)) := Module.Finite.of_finite
-  have hcardV : Nat.card (Additive (Abelianization Q)) = 16 := by
-    have h1 : Nat.card Q = Nat.card (Abelianization Q) * Nat.card (commutator Q) :=
+  have : Finite (Group.Abelianization Q) := Quotient.finite _
+  have hfin : Module.Finite (ZMod 2) (Additive (Group.Abelianization Q)) := Module.Finite.of_finite
+  have hcardV : Nat.card (Additive (Group.Abelianization Q)) = 16 := by
+    have h1 : Nat.card Q = Nat.card (Group.Abelianization Q) * Nat.card (commutator Q) :=
       Subgroup.card_eq_card_quotient_mul_card_subgroup (commutator Q)
     rw [hQ.2.1, hQ.2.2.2, hcard] at h1
     rw [Nat.card_congr Additive.toMul]
     omega
-  have hrank : Module.finrank (ZMod 2) (Additive (Abelianization Q)) = 4 := by
-    have h := Module.natCard_eq_pow_finrank (K := ZMod 2) (V := Additive (Abelianization Q))
+  have hrank : Module.finrank (ZMod 2) (Additive (Group.Abelianization Q)) = 4 := by
+    have h := Module.natCard_eq_pow_finrank (K := ZMod 2) (V := Additive (Group.Abelianization Q))
     rw [hcardV, Nat.card_zmod] at h
     exact Nat.pow_right_injective (le_refl 2) (by omega : 2 ^ _ = 2 ^ 4)
   have hL4 : (conjEndo hQn g) ^ 4 = 1 := by
@@ -163,8 +164,8 @@ private theorem pow_four_mem_of_extraspecial {H : Type*} [Group H] [Finite H] (h
   refine Subtype.ext (LinearEquiv.ext fun v => ?_)
   obtain ⟨x, rfl⟩ := exists_ofMul_of v
   have h1 := LinearMap.congr_fun (by rw [map_pow, hL4] : conjEndo hQn (g ^ 4) = 1)
-    (Additive.ofMul (Abelianization.of x))
-  rw [conjEndo_apply, Module.End.one_apply] at h1
+    (Additive.ofMul (Group.Abelianization.of x))
+  rw [conjEndo_apply, one_apply_eq_self] at h1
   rw [extraspecialConjOrth_apply, h1]
   rfl
 

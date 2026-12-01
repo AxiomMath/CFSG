@@ -69,11 +69,11 @@ theorem sq_add_self_add_one (h3 : (3 : K) ≠ 0) (hΓ : Nat.card Γ = 27) (hexp 
   have hxF : av ρ F (Qf ρ (some F) y0) = Qf ρ (some F) y0 := by
     have : av ρ F * Qf ρ (some F) = Qf ρ (some F) := by
       rw [Qf_some_of_mem hF, mul_sub, av_mul_self ρ (hnc F), av_mul_avTop ρ F (hnc F)]
-    simpa [Module.End.mul_apply] using congrArg (fun f : Module.End K V => f y0) this
+    simpa [mul_apply_eq_comp] using congrArg (fun f : Module.End K V => f y0) this
   have hxT : av ρ ⊤ (Qf ρ (some F) y0) = 0 := by
     have : av ρ ⊤ * Qf ρ (some F) = 0 := by
       rw [Qf_some_of_mem hF, mul_sub, top_mul_av ρ F (hnc F), av_top_mul_top h3 hΓ, sub_self]
-    simpa [Module.End.mul_apply] using congrArg (fun f : Module.End K V => f y0) this
+    simpa [mul_apply_eq_comp] using congrArg (fun f : Module.End K V => f y0) this
   generalize Qf ρ (some F) y0 = x at hxF hxT ⊢
   have hg3 : g * g * g = 1 := by
     have := hexp g
@@ -82,16 +82,16 @@ theorem sq_add_self_add_one (h3 : (3 : K) ≠ 0) (hΓ : Nat.card Γ = 27) (hexp 
     intro z
     have := congrArg (fun f : Module.End K V => f z) (show ρ g * ρ g * ρ g = 1 by
       rw [← map_mul, ← map_mul, hg3, map_one])
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hFx : ∀ d ∈ F, ρ d x = x := by
     intro d hd
     have := congrArg (fun f : Module.End K V => f x) (left_mul_av (ρ := ρ) hd)
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [hxF] at this
     exact this
   have hcommρ : ∀ (a b : Γ) (z : V), ρ a (ρ b z) = ρ b (ρ a z) := by
     intro a b z
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, hcomm]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, hcomm]
   set y := ρ g (ρ g x) + ρ g x + x with hy
   have hgy : ρ g y = y := by
     rw [hy, map_add, map_add, hρ3]
@@ -120,7 +120,7 @@ theorem sq_add_self_add_one (h3 : (3 : K) ≠ 0) (hΓ : Nat.card Γ = 27) (hexp 
         have ha' : ρ a y = y := ha
         have hb' : ρ b y = y := hb
         show ρ (a * b) y = y
-        rw [map_mul, Module.End.mul_apply, hb', ha']
+        rw [map_mul, mul_apply_eq_comp, hb', ha']
       one_mem' := by
         show ρ 1 y = y
         rw [map_one]
@@ -129,7 +129,7 @@ theorem sq_add_self_add_one (h3 : (3 : K) ≠ 0) (hΓ : Nat.card Γ = 27) (hexp 
         have ha' : ρ a y = y := ha
         show ρ a⁻¹ y = y
         have : ρ a⁻¹ (ρ a y) = y := by
-          rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+          rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
           rfl
         rwa [ha'] at this }
   have hSle : (⊤ : Subgroup Γ) ≤ S := by
@@ -140,7 +140,7 @@ theorem sq_add_self_add_one (h3 : (3 : K) ≠ 0) (hΓ : Nat.card Γ = 27) (hexp 
   have hrt : ∀ z : V, av ρ ⊤ (ρ g z) = av ρ ⊤ z := by
     intro z
     have := congrArg (fun f : Module.End K V => f z) (right_mul_av (ρ := ρ) (Subgroup.mem_top g))
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have h2 : av ρ ⊤ y = 0 := by
     rw [hy, map_add, map_add, hrt, hrt, hxT]
     simp

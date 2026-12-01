@@ -26,14 +26,14 @@ private theorem zmod5_two_ne_zero : (2 : ZMod 5) ≠ 0 := by decide
 
 private theorem zmod5_neg_two_ne_zero : (-2 : ZMod 5) ≠ 0 := by decide
 
-private theorem exists_singular_orth_a [Fact (Nat.Prime 5)]
+private theorem exists_singular_orth_a
     (f : LinearMap.BilinForm (ZMod 5) (Fin 4 → ZMod 5)) (a : Fin 4 → ZMod 5) :
     ∃ s : Fin 4 → ZMod 5, s ≠ 0 ∧ f s s = 0 ∧ f s a = 0 := by
   obtain ⟨s, hs0, hss, hsa⟩ :=
     exists_ne_zero_isotropic_orth f (p := 5) (m := 4) ![a] (by norm_num)
   exact ⟨s, hs0, hss, by simpa using hsa 0⟩
 
-private theorem exists_hyperbolic_partner_orth_a [Fact (Nat.Prime 5)]
+private theorem exists_hyperbolic_partner_orth_a
     (f : LinearMap.BilinForm (ZMod 5) (Fin 4 → ZMod 5))
     (hf : ∀ x y, f x y = f y x) (hnd : ∀ x, (∀ y, f x y = 0) → x = 0)
     {a s : Fin 4 → ZMod 5} (ha : f a a = -2) (hs0 : s ≠ 0) (hss : f s s = 0)
@@ -94,7 +94,7 @@ private theorem smul_two_norm_one_orth_four
     ring_nf
     rw [zmod5_sixteen_eq_one]
 
-private theorem exists_norm_one_orth_four [Fact (Nat.Prime 5)]
+private theorem exists_norm_one_orth_four
     (f : LinearMap.BilinForm (ZMod 5) (Fin 4 → ZMod 5))
     (hf : ∀ x y, f x y = f y x)
     (hW : ∀ a b : Fin 4 → ZMod 5, f a a = 0 → f a b = 0 → f b b = 0 →
@@ -149,7 +149,7 @@ private theorem exists_norm_one_orth_four [Fact (Nat.Prime 5)]
   · obtain ⟨h1, h2, h3, h4⟩ := smul_two_norm_one_orth_four f hb0s hb0s' hb0a hq
     exact ⟨(2 : ZMod 5) • b0, h1, h2, h3, h4⟩
 
-private theorem span_of_dual [Fact (Nat.Prime 5)]
+private theorem span_of_dual
     (f : LinearMap.BilinForm (ZMod 5) (Fin 4 → ZMod 5))
     (hf : ∀ x y, f x y = f y x)
     {s s' a b : Fin 4 → ZMod 5}
@@ -206,7 +206,6 @@ theorem exists_orthFrameFive (f : LinearMap.BilinForm (ZMod 5) (Fin 4 → ZMod 5
     (hW : ∀ a b : Fin 4 → ZMod 5, f a a = 0 → f a b = 0 → f b b = 0 →
       ∃ c d : ZMod 5, (c ≠ 0 ∨ d ≠ 0) ∧ c • a + d • b = 0)
     {a : Fin 4 → ZMod 5} (ha : f a a = -2) : ∃ F : OrthFrameFive f, F.a = a := by
-  have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   obtain ⟨s, hs0, hss, hsa⟩ := exists_singular_orth_a f a
   obtain ⟨s', hpair, hs's', hs'a⟩ :=
     exists_hyperbolic_partner_orth_a f hf hnd ha hs0 hss hsa

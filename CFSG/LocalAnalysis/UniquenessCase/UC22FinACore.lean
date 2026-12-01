@@ -77,7 +77,7 @@ theorem fina_core (hq : 8 ≤ Nat.card K) (φ : Γ →* projectiveSL 3 K)
     intro b hb
     apply hker
     · have hconj : b * y₁⁻¹ * b⁻¹ ∈ Y :=
-        Subgroup.Normal.conj_mem inferInstance _ (Y.inv_mem hy₁) b
+        Subgroup.Normal.conj_mem _ (Y.inv_mem hy₁) b
       simpa [mul_assoc] using Y.mul_mem hy₁ hconj
     · have hc := hCcent g g.2 (φ b) (Subgroup.mem_map_of_mem φ hb)
       simp only [map_mul, map_inv, hφy₁]

@@ -300,28 +300,28 @@ theorem exists_isHypDiag_mem_orthDerived {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
         · by_cases hij : i = j
           · subst i
             have hge : (g : V ≃ₗ[F] V) (e j) = e j := by simpa [hjs] using hg.1 j
-            rw [LinearEquiv.mul_apply, he', map_smul, hge]
+            rw [mul_apply_eq_comp, he', map_smul, hge]
             simp
           · by_cases his : i ∈ s
-            · rw [LinearEquiv.mul_apply, (hfix i hij).1, hg.1 i]
+            · rw [mul_apply_eq_comp, (hfix i hij).1, hg.1 i]
               simp [his]
             · have hmi : i ∉ insert j s := fun h =>
                 his (Finset.mem_of_mem_insert_of_ne h hij)
-              rw [LinearEquiv.mul_apply, (hfix i hij).1, hg.1 i]
+              rw [mul_apply_eq_comp, (hfix i hij).1, hg.1 i]
               simp [his, hmi]
         · by_cases hij : i = j
           · subst i
             have hgf : (g : V ≃ₗ[F] V) (f j) = f j := by simpa [hjs] using hg.2.1 j
-            rw [LinearEquiv.mul_apply, hf', map_smul, hgf]
+            rw [mul_apply_eq_comp, hf', map_smul, hgf]
             simp
           · by_cases his : i ∈ s
-            · rw [LinearEquiv.mul_apply, (hfix i hij).2, hg.2.1 i]
+            · rw [mul_apply_eq_comp, (hfix i hij).2, hg.2.1 i]
               simp [his]
             · have hmi : i ∉ insert j s := fun h =>
                 his (Finset.mem_of_mem_insert_of_ne h hij)
-              rw [LinearEquiv.mul_apply, (hfix i hij).2, hg.2.1 i]
+              rw [mul_apply_eq_comp, (hfix i hij).2, hg.2.1 i]
               simp [his, hmi]
-        · rw [LinearEquiv.mul_apply, hperp v (hv1 j) (hv2 j)]
+        · rw [mul_apply_eq_comp, hperp v (hv1 j) (hv2 j)]
           exact hg.2.2 v (fun i => hv1 i) (fun i => hv2 i)
   obtain ⟨g, hg⟩ := key Finset.univ
   refine ⟨g, ?_⟩

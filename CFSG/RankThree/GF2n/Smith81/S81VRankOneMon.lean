@@ -95,7 +95,7 @@ theorem Exp.down (X : D.Exp f) {B C : Finset (Fin f)} (hBC : B ⊆ C) (hC : X.E 
   apply hC
   have hsplit : X.E C = X.E (C \ B) * X.E B := by
     rw [X.hprod (C \ B) B, ite_eq_left Finset.sdiff_disjoint, Finset.sdiff_union_of_subset hBC]
-  rw [hsplit, Module.End.mul_apply, hB, map_zero]
+  rw [hsplit, mul_apply_eq_comp, hB, map_zero]
 
 theorem Exp.maximal_fix [FiniteDimensional K V] (X : D.Exp f) (h : D.Setup v₀ k)
     {B : Finset (Fin f)} (_hB : X.E B (D.s v₀) ≠ 0)
@@ -103,7 +103,7 @@ theorem Exp.maximal_fix [FiniteDimensional K V] (X : D.Exp f) (h : D.Setup v₀ 
   have hzS : X.E B (D.s v₀) ∈ D.S v₀ := D.E_apply_mem_S X.hspan B
   have hCz : ∀ C : Finset (Fin f), C ≠ ∅ → X.E C (X.E B (D.s v₀)) = 0 := by
     intro C hCne
-    rw [← Module.End.mul_apply, X.hprod C B]
+    rw [← mul_apply_eq_comp, X.hprod C B]
     by_cases hdisj : Disjoint C B
     · rw [ite_eq_left hdisj]
       have hlt : B ⊂ C ∪ B := by
@@ -113,7 +113,7 @@ theorem Exp.maximal_fix [FiniteDimensional K V] (X : D.Exp f) (h : D.Setup v₀ 
       exact hmax (C ∪ B) hlt
     · rw [ite_eq_right hdisj, LinearMap.zero_apply]
   have hE0' : X.E ∅ (X.E B (D.s v₀)) = X.E B (D.s v₀) := by
-    rw [X.hE0, Module.End.one_apply]
+    rw [X.hE0, one_apply_eq_self]
   have hX : ∀ t : K, D.X t (X.E B (D.s v₀)) = X.E B (D.s v₀) := by
     intro t
     have h1 : (D.X t : V →ₗ[K] V) (X.E B (D.s v₀)) =
@@ -134,7 +134,7 @@ theorem Exp.maximal_mod [FiniteDimensional K V] (X : D.Exp f) (h : D.Setup v₀ 
     bitSum B % (Fintype.card K - 1) = k % (Fintype.card K - 1) := by
   obtain ⟨c0, hc0⟩ : ∃ c0 : K, c0 • v₀ = X.E B (D.s v₀) := by
     have hv : (⟨v₀, h.mem⟩ : D.fix) ≠ 0 := fun h' => h.ne0 (congrArg Subtype.val h')
-    obtain ⟨c0, hc0⟩ := (finrank_eq_one_iff_of_nonzero' _ hv).1 h.fix1 ⟨_, hz⟩
+    obtain ⟨c0, hc0⟩ := (finrank_eq_one_iff_of_ne_zero' _ hv).1 h.fix1 ⟨_, hz⟩
     exact ⟨c0, congrArg Subtype.val hc0⟩
   have hkey : ∀ c : Kˣ, (c : K) ^ (2 * bitSum B) * ((c⁻¹ : Kˣ) : K) ^ k = (c : K) ^ k := by
     intro c
@@ -197,11 +197,11 @@ theorem Exp.exists_nonempty [FiniteDimensional K V] (X : D.Exp f) (h : D.Setup v
         t ^ bitSum (∅ : Finset (Fin f)) • X.E ∅ (D.s v₀) :=
       Finset.sum_eq_single_of_mem _ (Finset.mem_univ _) fun C _ hC => by
         rw [hcon C (Finset.nonempty_iff_ne_empty.2 hC), smul_zero]
-    rw [h2, bitSum_empty_s, pow_zero, one_smul, X.hE0, Module.End.one_apply] at h1
+    rw [h2, bitSum_empty_s, pow_zero, one_smul, X.hE0, one_apply_eq_self] at h1
     exact h1
   have hzS : D.s v₀ ∈ D.S v₀ := by
     have h0 : X.E ∅ (D.s v₀) ∈ D.S v₀ := D.E_apply_mem_S X.hspan ∅
-    rwa [X.hE0, Module.End.one_apply] at h0
+    rwa [X.hE0, one_apply_eq_self] at h0
   exact h.sv (D.mem_fix_of_X_fixed h.fix1 h.mem h.ne0 hzS hX)
 
 theorem Exp.monomial_structure [FiniteDimensional K V] (_hf2 : 2 ≤ f) (X : D.Exp f) (h : D.Setup v₀ k) :

@@ -140,7 +140,7 @@ private theorem dConj_apply (X : Matrix (Fin 2) (Fin 2) K) : dConj X = dMat * X 
 private theorem dConj_mul_dConj :
     (dConj : Module.End K (Matrix (Fin 2) (Fin 2) K)) * dConj = 1 := by
   refine LinearMap.ext fun X => ?_
-  rw [Module.End.mul_apply, dConj_apply, dConj_apply, Module.End.one_apply,
+  rw [mul_apply_eq_comp, dConj_apply, dConj_apply, one_apply_eq_self,
     show dMat * (dMat * X * dMat) * dMat = (dMat * dMat) * X * (dMat * dMat) by
       simp only [Matrix.mul_assoc], dMat_mul_dMat, Matrix.one_mul, Matrix.mul_one]
 
@@ -163,7 +163,7 @@ private theorem dEquiv_mem (F : Frame Q) :
 
 private theorem dEquiv_mul_self (F : Frame Q) : dEquiv F * dEquiv F = 1 :=
   LinearEquiv.ext fun x => by
-    rw [LinearEquiv.mul_apply, dEquiv_apply, dEquiv_apply, ← Module.End.mul_apply,
+    rw [mul_apply_eq_comp, dEquiv_apply, dEquiv_apply, ← mul_apply_eq_comp,
       ← Frame.embLin_mul, dConj_mul_dConj, Frame.embLin_one]
     rfl
 
@@ -179,7 +179,7 @@ private theorem dConj_rhoL :
     fin_cases i <;> fin_cases j <;>
       simp [dMat, coe_sl2I, Matrix.mul_apply, Fin.sum_univ_two, Matrix.adjugate_fin_two]
   refine LinearMap.ext fun X => ?_
-  simp only [Module.End.mul_apply, dConj_apply, Frame.rhoL, MonoidHom.coe_mk, OneHom.coe_mk,
+  simp only [mul_apply_eq_comp, dConj_apply, Frame.rhoL, MonoidHom.coe_mk, OneHom.coe_mk,
     LinearMap.mulLeft_apply, Matrix.SpecialLinearGroup.coe_inv,
     Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one]
   calc dMat * (((sl2I : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) * (dMat * (Matrix.adjugate
@@ -193,9 +193,9 @@ theorem La_neg_one_mem_orthDerived (F : Frame Q) : F.La (-1) ∈ orthDerived Q :
   have key : ⁅dEquiv F, F.La sl2I⁆ = F.La (-1) := by
     refine LinearEquiv.ext fun x => ?_
     have hinv : (dEquiv F)⁻¹ = dEquiv F := inv_eq_of_mul_eq_one_right (dEquiv_mul_self F)
-    rw [commutatorElement_def, hinv, ← map_inv, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-      LinearEquiv.mul_apply, dEquiv_apply, dEquiv_apply, La_apply_embLin, La_apply_embLin,
-      La_apply_embLin, ← Module.End.mul_apply, ← Module.End.mul_apply, ← Module.End.mul_apply,
+    rw [commutatorElement_def, hinv, ← map_inv, mul_apply_eq_comp, mul_apply_eq_comp,
+      mul_apply_eq_comp, dEquiv_apply, dEquiv_apply, La_apply_embLin, La_apply_embLin,
+      La_apply_embLin, ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← mul_apply_eq_comp,
       ← Frame.embLin_mul, ← Frame.embLin_mul, ← Frame.embLin_mul, dConj_rhoL]
   rw [← key]
   exact Subgroup.commutator_mem_commutator (dEquiv_mem F) (F.La_mem_orthogonalGroup _)

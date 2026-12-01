@@ -33,12 +33,12 @@ theorem exists_monoidHom_zmod_ne_one_of_commGroup {A : Type*} [CommGroup A] [Fin
 theorem exists_monoidHom_zmod_ne_one_of_not_mem_commutator {H : Type*} [Group H] [Finite H]
     {p : ℕ} [Fact p.Prime] {x : H} (hxp : x ^ p = 1) (hx : x ∉ commutator H) :
     ∃ ψ : H →* Multiplicative (ZMod p), ψ ≠ 1 := by
-  have : Finite (Abelianization H) := inferInstanceAs (Finite (H ⧸ commutator H))
-  have ha : Abelianization.of x ≠ 1 := by
+  have : Finite (Group.Abelianization H) := inferInstanceAs (Finite (H ⧸ commutator H))
+  have ha : Group.Abelianization.of x ≠ 1 := by
     intro h
-    exact hx (Abelianization.ker_of (G := H) ▸ (MonoidHom.mem_ker.mpr h))
+    exact hx (Group.Abelianization.ker_of (G := H) ▸ (MonoidHom.mem_ker.mpr h))
   obtain ⟨ψ, hψ⟩ := exists_monoidHom_zmod_ne_one_of_commGroup ha (by rw [← map_pow, hxp, map_one])
-  refine ⟨ψ.comp Abelianization.of, fun h => hψ (Abelianization.hom_ext _ _ ?_)⟩
+  refine ⟨ψ.comp Group.Abelianization.of, fun h => hψ (Group.Abelianization.hom_ext _ _ ?_)⟩
   rw [h, MonoidHom.one_comp]
 
 theorem exists_monoidHom_zmod_ne_one_of_not_mem_commutator' {G : Type*} [Group G]

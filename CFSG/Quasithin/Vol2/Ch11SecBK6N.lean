@@ -112,7 +112,8 @@ theorem r2Line_sp4 (hfl : Flag24 L V X T V₁ V₂ n) (hk : KindSp4 L V n) {A : 
     rw [← hK]
     exact relIndex_le_of_line_sp hsurj hact hfix huv ht
   · unfold E3.mQuot
-    rw [relIndex_inf_centralizer_sp hmul hsurj hact hfix huv ht ht₀, hK, padicValNat.prime_pow]
+    rw [relIndex_inf_centralizer_sp hmul hsurj hact hfix huv ht ht₀, hK, Nat.padicValNat_def,
+      Nat.multiplicity_prime_pow]
   have hr : (![r₀, r₁] : Fin 2 → K) ≠ 0 := fun h => by
     have e0 : r₀ = 0 := by simpa using congrFun h 0
     have e1 : r₁ = 0 := by simpa using congrFun h 1

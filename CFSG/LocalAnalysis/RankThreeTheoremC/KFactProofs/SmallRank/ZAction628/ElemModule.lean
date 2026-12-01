@@ -286,7 +286,7 @@ theorem elemMod_fix_zpowers {G : Type} [Group G] [Finite G] {R W : Type} [CommRi
   clear hn ht
   induction n with
   | zero => simp
-  | succ n ih => rw [pow_succ, map_mul, Module.End.mul_apply, hw, ih]
+  | succ n ih => rw [pow_succ, map_mul, mul_apply_eq_comp, hw, ih]
 
 theorem exists_module {p f : ℕ} {S X N : Subgroup K} {z : K} (h : Setup628 p f S X N z) :
     ∃ (W : Type) (_ : AddCommGroup W) (_ : Module (ZMod f) W) (_ : Module.Finite (ZMod f) W)

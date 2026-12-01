@@ -30,7 +30,7 @@ theorem one_dimensional_linear_pElement_eq_one {field : Type u} {space : Type v}
     induction power with
     | zero => simp
     | succ power ih =>
-      rw [pow_succ', LinearEquiv.mul_apply, ih, map_smul, ← hscalar, smul_smul, ← pow_succ]
+      rw [pow_succ', mul_apply_eq_comp, ih, map_smul, ← hscalar, smul_smul, ← pow_succ]
   have hscalarPower : scalar ^ (prime ^ exponent) = 1 := by
     have heq := hiterate (prime ^ exponent)
     rw [hpower] at heq

@@ -101,8 +101,9 @@ theorem rkIdx_fixV_sTr_le : rkIdx (fixV (Subgroup.zpowers sTr)) ≤ 3 := by
     have := Nat.mul_lt_mul_of_lt_of_le h card_fixV_sTr_ge (by norm_num)
     omega
   unfold rkIdx
-  calc padicValNat 2 (fixV (Subgroup.zpowers sTr)).index
-      ≤ Nat.log 2 (fixV (Subgroup.zpowers sTr)).index := padicValNat_le_nat_log _
+  rw [Nat.padicValNat_def]
+  calc multiplicity 2 (fixV (Subgroup.zpowers sTr)).index
+      ≤ Nat.log 2 (fixV (Subgroup.zpowers sTr)).index := multiplicity_le_nat_log _
     _ ≤ Nat.log 2 (2 ^ 3) := Nat.log_mono_right (by norm_num; exact h2)
     _ = 3 := Nat.log_pow (by norm_num) 3
 

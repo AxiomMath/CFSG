@@ -30,7 +30,7 @@ theorem exists_mul_mem_inf_centralizer' {A R T : Subgroup G} {g : G}
   show r ∈ centralizer ({u} : Set G)
   rw [mem_centralizer_singleton_iff, hur]
   have hc : Commute a r := commute_of_mem_centralizer ha (hR.le hr)
-  rw [← mul_assoc, ← hc.eq]
+  exact hc.symm.mul_right (Commute.refl r)
 
 omit [Finite G] in
 theorem card_omegaOne_eq_of_mulEquiv {C T : Subgroup G} (hC : IsMulCommutative C)

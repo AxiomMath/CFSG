@@ -81,7 +81,7 @@ private lemma isMonomialPM1_mul {n : ℕ} {b : Module.Basis (Fin n) (ZMod p) U}
   · intro i
     rcases hc' i with h1 | h1 <;> rcases hc (σ' i) with h2 | h2 <;> simp [h1, h2]
   · intro i
-    rw [LinearEquiv.mul_apply, hval' i, map_smul, hval (σ' i), smul_smul]
+    rw [mul_apply_eq_comp, hval' i, map_smul, hval (σ' i), smul_smul]
     rfl
 
 private lemma isMonomialPM1_inv [Fact p.Prime] {n : ℕ} {b : Module.Basis (Fin n) (ZMod p) U}

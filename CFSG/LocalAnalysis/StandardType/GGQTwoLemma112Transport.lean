@@ -29,7 +29,7 @@ private theorem ggQ2xKDt_sub_mem (D : GGQ2Lin 3) (g : D.V ≃ₗ[ZMod 3] D.V)
   · intro v
     simp
   · intro a b ha hb iha ihb v
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     have h1 := iha (b v)
     have h2 := ihb v
     have heq : a (b v) - v = (a (b v) - b v) + (b v - v) := by abel
@@ -58,7 +58,7 @@ private theorem ggQ2xKDt_conj_coroot_mem (D : GGQ2Lin 3) (S : D.V ≃ₗ[ZMod 3]
   have hmem : (S * D.simpleRefl j * S⁻¹) (S v0) - S v0 ∈ ggQ2xKDt_U0 D :=
     ggQ2xKDt_sub_mem D _ (hS j) (S v0)
   have hkey : (S * D.simpleRefl j * S⁻¹) (S v0) = S (D.simpleRefl j v0) := by
-    simp [LinearEquiv.mul_apply]
+    simp [mul_apply_eq_comp]
   have heq : S (D.coroot j) =
       S v0 - (S * D.simpleRefl j * S⁻¹) (S v0) := by
     rw [hkey, ← map_sub, hvr]
@@ -263,7 +263,7 @@ private theorem ggQ2xKDt_res_injective (D : GGQ2Lin 3) {n : ℕ}
     rw [← hcomp, MonoidHom.comp_apply, MonoidHom.comp_apply, hab]
   have hsurj : Function.Surjective Ψ := by
     have hrange : Ψ.range = ⊤ := by
-      rw [MonoidHom.range_eq_map, ← M.toCoxeterSystem.subgroup_closure_range_simple,
+      rw [MonoidHom.range_eq_map, ← M.toCoxeterSystem.subgroupClosure_range_simple,
         MonoidHom.map_closure]
       have himg : Ψ '' Set.range M.toCoxeterSystem.simple = Set.range sW := by
         ext y; constructor
@@ -364,7 +364,7 @@ theorem ggQ2xKDt_T'_conj (D : GGQ2Lin 3) (T : D.V ≃ₗ[ZMod 3] D.V)
   apply LinearEquiv.ext
   intro v
   apply Subtype.ext
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ggQ2xKDt_T'_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ggQ2xKDt_T'_apply,
     ggQ2xKDt_res_apply, ggQ2xKDt_T'_inv_apply]
   rfl
 
@@ -378,7 +378,7 @@ theorem ggQ2xKDt_T'_inv_conj (D : GGQ2Lin 3) (T : D.V ≃ₗ[ZMod 3] D.V)
   apply LinearEquiv.ext
   intro v
   apply Subtype.ext
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ggQ2xKDt_T'_inv_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ggQ2xKDt_T'_inv_apply,
     ggQ2xKDt_res_apply, ggQ2xKDt_T'_apply]
   rfl
 

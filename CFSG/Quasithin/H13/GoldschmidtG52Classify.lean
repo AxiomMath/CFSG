@@ -41,7 +41,7 @@ variable {V W : Type*} [AddCommGroup V] [Module (ZMod 2) V] [AddCommGroup W] [Mo
 
 theorem rep_tt_tt {U : Type*} [AddCommGroup U] [Module (ZMod 2) U]
     (π : Representation (ZMod 2) (Perm (Fin 6)) U) (u : U) : π tt (π tt u) = u := by
-  rw [← Module.End.mul_apply, ← map_mul, tt_mul_self, map_one]
+  rw [← mul_apply_eq_comp, ← map_mul, tt_mul_self, map_one]
   rfl
 
 theorem twist_twist (f : V →ₗ[ZMod 2] W) : twist ρ τ (twist ρ τ f) = f := by
@@ -63,10 +63,10 @@ theorem isAltHom_twist {f : V →ₗ[ZMod 2] W} (hf : IsAltHom ρ τ f) :
     rw [← mul_assoc, ← mul_assoc, tt_mul_self, one_mul]
   have h1 : ρ tt (ρ (a : Perm (Fin 6)) v) =
       ρ (tt * (a : Perm (Fin 6)) * tt) (ρ tt v) := by
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, ← e1]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, ← e1]
   have h2 : τ tt (τ (tt * (a : Perm (Fin 6)) * tt) (f (ρ tt v))) =
       τ (a : Perm (Fin 6)) (τ tt (f (ρ tt v))) := by
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, e2]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, e2]
   simp only [twist, LinearMap.comp_apply]
   rw [h1, hf ⟨_, hmem⟩ (ρ tt v), h2]
 
@@ -86,7 +86,7 @@ theorem isIntertwining_of_twist {f : V →ₗ[ZMod 2] W} (hf : IsAltHom ρ τ f)
       _ = τ (σ * tt) (f (ρ tt v)) := hf ⟨_, hmem⟩ (ρ tt v)
       _ = τ (σ * tt) (τ tt (f v)) := by rw [ht]
       _ = τ σ (f v) := by
-        rw [← Module.End.mul_apply, ← map_mul, mul_assoc, tt_mul_self, mul_one]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_assoc, tt_mul_self, mul_one]
 
 theorem exists_intertwining_of_alt {ι : V →ₗ[ZMod 2] W} (hι : IsAltHom ρ τ ι) (hne : ι ≠ 0) :
     ∃ f : V →ₗ[ZMod 2] W, f ≠ 0 ∧ ∀ σ v, f (ρ σ v) = τ σ (f v) := by

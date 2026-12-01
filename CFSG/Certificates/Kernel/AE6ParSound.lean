@@ -545,7 +545,7 @@ theorem vk_dtl {a b c d : Fin 8} (hab : a < b) (hbc : b < c) (hcd : c < d) :
 
 theorem card_inter_of_symmDiff {α β : Finset (Fin 8)} (ha : α.card = 4) (hb : β.card = 4)
     (h : (symmDiff α β).card = 4) : (α ∩ β).card = 2 := by
-  rw [symmDiff_def, sup_eq_union, card_union_of_disjoint disjoint_sdiff_sdiff] at h
+  rw [symmDiff_def, card_union_of_disjoint disjoint_sdiff_sdiff] at h
   have h1 := card_sdiff_add_card_inter α β
   have h2 := card_sdiff_add_card_inter β α
   rw [inter_comm] at h2

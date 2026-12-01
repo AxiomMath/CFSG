@@ -143,7 +143,7 @@ theorem exists_basis_heis (hω : IsPrimitiveRoot ω 3) (h3 : (3 : K) ≠ 0)
         have := apply_pow_of_eigen hTS hu (3 - (j : ℕ))
         rwa [show (j : ℕ) + (3 - (j : ℕ)) = 3 by omega, hω3, one_smul] at this
       have huu : u = (S ^ (j : ℕ)) u₀ := by
-        rw [hu₀, ← Module.End.mul_apply, ← pow_add, show (j : ℕ) + (3 - (j : ℕ)) = 3 by omega,
+        rw [hu₀, ← mul_apply_eq_comp, ← pow_add, show (j : ℕ) + (3 - (j : ℕ)) = 3 by omega,
           hS]; rfl
       have hrepr := b.sum_repr ⟨u₀, (hmem u₀).2 hT0⟩
       rw [huu]

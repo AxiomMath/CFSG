@@ -241,7 +241,7 @@ section Fixer
     rw [twE6Frame_mul]
     exact units_mul_apply_eq_self (hx γ hγ) (hy γ hγ)
   one_mem' γ _ := by
-    rw [twE6Frame_one, Units.val_one, Module.End.one_apply]
+    rw [twE6Frame_one, Units.val_one, one_apply_eq_self]
   inv_mem' {x} hx γ hγ := by
     rw [twE6Frame_inv]
     exact units_inv_apply_eq_self (hx γ hγ)

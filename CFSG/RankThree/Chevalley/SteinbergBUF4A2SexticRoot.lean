@@ -114,7 +114,7 @@ theorem semilinearConj_swapGL2_involutive (σ : L ≃+* L) (hσ : ∀ c, σ (σ 
     semilinearConj swapGL2 σ (semilinearConj swapGL2 σ A) = A := by
   apply Subtype.ext
   simp only [semilinearConj, MonoidHom.comp_apply, coe_conjSL,
-    Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, coe_swapGL2,
+    Matrix.SpecialLinearGroup.map_apply_coe, coe_swapGL2,
     coe_swapGL2_inv, swapTwo_mul_mul_swapTwo]
   ext a b
   fin_cases a <;> fin_cases b <;> simp [hσ]
@@ -125,7 +125,7 @@ theorem unitary_of_semilinearConj_swapGL2_eq [CharP L 2] (σ : L ≃+* L)
   have h := congrArg (fun A : Matrix.SpecialLinearGroup (Fin 2) L =>
     (A : Matrix (Fin 2) (Fin 2) L)) hB
   simp only [semilinearConj, MonoidHom.comp_apply, coe_conjSL,
-    Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, coe_swapGL2,
+    Matrix.SpecialLinearGroup.map_apply_coe, coe_swapGL2,
     coe_swapGL2_inv, swapTwo_mul_mul_swapTwo] at h
   have h00 := congrFun (congrFun h 0) 0
   have h01 := congrFun (congrFun h 0) 1

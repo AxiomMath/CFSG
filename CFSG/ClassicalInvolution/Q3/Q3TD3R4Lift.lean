@@ -148,7 +148,7 @@ theorem exists_isometry_lift3 {fr' : OFrame Q₄} {α : spinGroup Q₄ ≃* spin
     intro y
     refine LinearEquiv.ext fun v => ?_
     have := hθa y (a.symm v)
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   refine ⟨θ x * a * (θ x)⁻¹, fun v => ?_, fun y => ?_⟩
   · show Q₄ (θ x (a ((θ x)⁻¹ v))) = Q₄ v
     rw [map_spinAction, hQa, show (θ x)⁻¹ = θ x⁻¹ from (map_inv θ x).symm, map_spinAction]
@@ -245,13 +245,13 @@ theorem exists_lift_isometry3 {X : Type} [Group X] (ψ : spinGroup Q₄ →* X)
   have ha : w₀ = sm * w := by rw [hw, ← mul_assoc, hsm_inv, one_mul]
   have hwspan : ∀ x ∈ fr.span, w x = x := by
     intro x hx
-    rw [hw, LinearEquiv.mul_apply, hc x hx]
+    rw [hw, mul_apply_eq_comp, hc x hx]
     simp [sm', hc0]
   have hwO : w ∈ TauCeti.QuadraticMap.orthogonalGroup Q₄ := by
     rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
     intro x
     have h1 : w x = c⁻¹ • w₀ x := by
-      rw [hw, LinearEquiv.mul_apply]
+      rw [hw, mul_apply_eq_comp]
       simp [sm']
     rw [h1, QuadraticMap.map_smul, hw₀Q]
     simp only [smul_eq_mul]
@@ -293,7 +293,7 @@ theorem exists_lift_isometry3 {X : Type} [Group X] (ψ : spinGroup Q₄ →* X)
     simp at this
   have hμ1 : μ = 1 := by
     have h1 : (w * w) fr.e₁ = fr.e₁ := by
-      rw [LinearEquiv.mul_apply, hwspan _ he₁, hwspan _ he₁]
+      rw [mul_apply_eq_comp, hwspan _ he₁, hwspan _ he₁]
     rw [hww] at h1
     have h2' : (μ - 1) • fr.e₁ = 0 := by rw [sub_smul, h1, one_smul, sub_self]
     exact sub_eq_zero.mp ((smul_eq_zero.mp h2').resolve_right he₁0)

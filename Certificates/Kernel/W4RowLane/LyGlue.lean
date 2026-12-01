@@ -61,6 +61,7 @@ public section
 namespace CFSG.KD.W4RowLane.Ly
 
 open CFSG.KC.SporCov CFSG.KD.SporCov CFSG.KC.Ord CFSG.KS.Ord CFSG.KS.J4Hub CFSG.Sporadic.Ly
+open Certificates.certificate3085 (lySeed)
 
 private theorem wE_pW {G : Type} [Group G] (x y : G) :
     wE (fLn x y []) pW = x * ((y * x * y * x * y) * x * (y * x * y * x * y)⁻¹) := by
@@ -68,7 +69,8 @@ private theorem wE_pW {G : Type} [Group G] (x y : G) :
   group
 
 theorem orderOf_dih67 :
-    orderOf (a * ((b * a * b * a * b) * a * (b * a * b * a * b)⁻¹)) = 67 := by
+    orderOf (a lySeed * ((b lySeed * a lySeed * b lySeed * a lySeed * b lySeed) * a lySeed *
+      (b lySeed * a lySeed * b lySeed * a lySeed * b lySeed)⁻¹)) = 67 := by
   have hc := CFSG.KD.FamLySeed.consts
   have hs : CertificateChecks.KernelHomG.LayoutSound
       (fun X => validM 5 147852 CFSG.KD.FamLySeed.L CFSG.KD.FamLySeed.H X = true)
@@ -76,14 +78,14 @@ theorem orderOf_dih67 :
       CFSG.KD.FamLySeed.ONE :=
     ⟨fun _ _ hA hB => mul_sound' hc rfl hA hB, (one_sound' hc rfl).1, (one_sound' hc rfl).2,
       fun _ h => h⟩
-  let ρ : J →* Matrix (Fin 111) (Fin 111) (ZMod 5) :=
-    (Units.coeHom (Matrix (Fin 111) (Fin 111) (ZMod 5))).comp J.subtype
-  have hρ : Function.Injective ρ := mat_injective
+  let ρ : J lySeed →* Matrix (Fin 111) (Fin 111) (ZMod 5) :=
+    (Units.coeHom (Matrix (Fin 111) (Fin 111) (ZMod 5))).comp (Subgroup.subtype (J lySeed))
+  have hρ : Function.Injective ρ := mat_injective lySeed
   have vB := CertificateChecks.KernelLy.s_v2
   have vBi := (CertificateChecks.KernelWP.powR_sound hs vB 4).1
-  have hA : ordMat 5 111 12 1332 (CFSG.KD.FamLySeed.RW 1) = ρ a :=
+  have hA : ordMat 5 111 12 1332 (CFSG.KD.FamLySeed.RW 1) = ρ (a lySeed) :=
     CertificateChecks.KernelLy.s_mA.symm
-  have hB : ordMat 5 111 12 1332 (CFSG.KD.FamLySeed.RW 2) = ρ b :=
+  have hB : ordMat 5 111 12 1332 (CFSG.KD.FamLySeed.RW 2) = ρ (b lySeed) :=
     CertificateChecks.KernelLy.s_mB.symm
   obtain ⟨mw, hk, hmw⟩ := kitLn_sound hc (nb := 147852) rfl CertificateChecks.KernelLy.s_v1
     CertificateChecks.KernelLy.s_v1 vB vBi hA hB Ck.ok
@@ -95,8 +97,9 @@ theorem ly_dih67 :
     ∀ t : CFSG.Blueprint.NativeSporadic.Ly, t * t = 1 → t ≠ 1 →
       ∃ c : CFSG.Blueprint.NativeSporadic.Ly, orderOf (t * (c * t * c⁻¹)) = 67 := by
   intro t ht2 ht1
-  set t₀ : CFSG.Blueprint.NativeSporadic.Ly := lyEquivJ.symm a with ht₀
-  set c₀ : CFSG.Blueprint.NativeSporadic.Ly := lyEquivJ.symm (b * a * b * a * b) with hc₀
+  set t₀ : CFSG.Blueprint.NativeSporadic.Ly := (lyEquivJ lySeed).symm (a lySeed) with ht₀
+  set c₀ : CFSG.Blueprint.NativeSporadic.Ly :=
+    (lyEquivJ lySeed).symm (b lySeed * a lySeed * b lySeed * a lySeed * b lySeed) with hc₀
   have h₀ : orderOf (t₀ * (c₀ * t₀ * c₀⁻¹)) = 67 := by
     rw [ht₀, hc₀, ← map_inv, ← map_mul, ← map_mul, ← map_mul, MulEquiv.orderOf_eq,
       orderOf_dih67]

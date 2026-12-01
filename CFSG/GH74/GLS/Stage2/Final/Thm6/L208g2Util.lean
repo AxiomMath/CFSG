@@ -28,22 +28,22 @@ theorem exists_abelian_normalized [Finite Y] {Bb : Subgroup Y} (hodd : Odd (Nat.
     ∃ W : Subgroup Y, W ≤ Bb ∧ W ≠ ⊥ ∧ (∀ x ∈ W, ∀ y ∈ W, x * y = y * x) ∧
       ∀ m ∈ M, ∀ w ∈ W, m * w * m⁻¹ ∈ W := by
   have hsolv : Group.IsSolvable ↥Bb := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-  have hex : ∃ n : ℕ, derivedSeries ↥Bb n = ⊥ := hsolv.solvable
+  have hex : ∃ n : ℕ, Subgroup.derivedSeries ↥Bb n = ⊥ := hsolv.solvable
   classical
   set n₀ := Nat.find hex with hn₀
-  have hn₀spec : derivedSeries ↥Bb n₀ = ⊥ := Nat.find_spec hex
+  have hn₀spec : Subgroup.derivedSeries ↥Bb n₀ = ⊥ := Nat.find_spec hex
   have hnt : Nontrivial ↥Bb := (Subgroup.nontrivial_iff_ne_bot Bb).2 hne
   have hn₀pos : n₀ ≠ 0 := by
     intro h0
-    rw [h0, derivedSeries_zero] at hn₀spec
+    rw [h0, Subgroup.derivedSeries_zero] at hn₀spec
     simp at hn₀spec
   obtain ⟨j, hj⟩ : ∃ j, n₀ = j + 1 := Nat.exists_eq_succ_of_ne_zero hn₀pos
-  have hjne : derivedSeries ↥Bb j ≠ ⊥ := Nat.find_min hex (by omega)
-  have hcomm : ⁅derivedSeries ↥Bb j, derivedSeries ↥Bb j⁆ = ⊥ := by
-    rw [← derivedSeries_succ, ← hj]; exact hn₀spec
-  have hle : derivedSeries ↥Bb j ≤ centralizer (derivedSeries ↥Bb j : Set ↥Bb) :=
+  have hjne : Subgroup.derivedSeries ↥Bb j ≠ ⊥ := Nat.find_min hex (by omega)
+  have hcomm : ⁅Subgroup.derivedSeries ↥Bb j, Subgroup.derivedSeries ↥Bb j⁆ = ⊥ := by
+    rw [← Subgroup.derivedSeries_succ, ← hj]; exact hn₀spec
+  have hle : Subgroup.derivedSeries ↥Bb j ≤ centralizer (Subgroup.derivedSeries ↥Bb j : Set ↥Bb) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.1 hcomm
-  refine ⟨(derivedSeries ↥Bb j).map Bb.subtype, Subgroup.map_subtype_le _, ?_, ?_, ?_⟩
+  refine ⟨(Subgroup.derivedSeries ↥Bb j).map Bb.subtype, Subgroup.map_subtype_le _, ?_, ?_, ?_⟩
   · intro h
     apply hjne
     rw [Subgroup.map_eq_bot_iff_of_injective _ Bb.subtype_injective] at h
@@ -57,8 +57,8 @@ theorem exists_abelian_normalized [Finite Y] {Bb : Subgroup Y} (hodd : Odd (Nat.
       { toFun := fun x => ⟨m * x * m⁻¹, hn m hm x x.2⟩
         map_one' := by ext; simp
         map_mul' := by intro x y; ext; simp [mul_assoc] }
-    have h1 : f w' ∈ derivedSeries ↥Bb j :=
-      map_derivedSeries_le_derivedSeries f j ⟨w', hw', rfl⟩
+    have h1 : f w' ∈ Subgroup.derivedSeries ↥Bb j :=
+      Subgroup.map_derivedSeries_le_derivedSeries f j ⟨w', hw', rfl⟩
     exact ⟨f w', h1, rfl⟩
 
 end Util

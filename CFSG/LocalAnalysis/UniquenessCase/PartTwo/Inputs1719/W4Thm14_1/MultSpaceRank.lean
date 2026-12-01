@@ -15,7 +15,7 @@ variable {W : Type} [CommGroup W]
 
 private theorem rk_of_card_two {H : Subgroup W} (h : Nat.card ↥H = 2) : rk ↥H = 1 := by
   unfold rk
-  rw [h, padicValNat_self]
+  rw [h, Nat.padicValNat_def, Nat.multiplicity_self (by norm_num)]
 
 private theorem stableUnder_fixV_zpowers_of_mem_centralizer {L : Subgroup (MulAut W)}
     {b : MulAut W} (hb : b ∈ Subgroup.centralizer (L : Set (MulAut W))) :

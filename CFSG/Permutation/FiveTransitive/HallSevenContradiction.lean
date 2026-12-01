@@ -138,7 +138,7 @@ theorem false_of_sevenPointConfiguration_card_ge_twentySeven
         have hz := ambientSylow_le_stabilizer e Q z.prop
         rw [MulAction.mem_stabilizer_iff] at hz
         have hi := congrArg (fun f : Fin 4 ↪ X ↦ f i) hz
-        simpa [Function.Embedding.smul_apply, Subgroup.smul_def] using hi
+        simpa [smul_apply, Subgroup.smul_def] using hi
       obtain ⟨z, hzbase, hzp, hzq, hzr⟩ :=
         exists_oriented_threeCycle_of_isPGroup_orbit
           A hA e hbase p q r hpq hpr hqr horbitTriple

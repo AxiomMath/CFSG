@@ -41,7 +41,7 @@ theorem comm_mem {s n : G} (hs : s ∈ c.S) (hn : n ∈ c.N) : s * n * s⁻¹ * 
     rw [this]
     exact c.S.mul_mem hs (c.hSn n (c.hNM hn) s⁻¹ (c.S.inv_mem hs) |> fun h => by
       simpa [mul_assoc] using h)
-  · exact c.N.mul_mem (Subgroup.Normal.conj_mem hNn n hn s) (c.N.inv_mem hn)
+  · exact c.N.mul_mem (hNn.conj_mem n hn s) (c.N.inv_mem hn)
 
 theorem J_le_N : c.J ≤ c.N := inf_le_right
 

@@ -104,9 +104,9 @@ theorem regular_action {q : ℕ} [Fact q.Prime] (hV : Nat.card V = q + 1) {x : V
       intro a b hab hbq hh
       have h1 : (x ^ (b - a)) v = v := by
         have e1 : (x ^ b) v = (x ^ (b - a)) ((x ^ a) v) := by
-          rw [← LinearEquiv.mul_apply, ← pow_add]; congr 2; omega
+          rw [← mul_apply_eq_comp, ← pow_add]; congr 2; omega
         have e2 : (x ^ (b - a)) ((x ^ a) v) = (x ^ a) ((x ^ (b - a)) v) := by
-          rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← pow_add, ← pow_add, add_comm]
+          rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← pow_add, ← pow_add, add_comm]
         rw [e1, e2] at hh
         exact (x ^ a).injective hh.symm
       have := pow_fix_iff hV hx hv h1

@@ -11,6 +11,8 @@ namespace GGOppRadExc
 open CFSG.Open CFSG.LieType.BorelTits CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.Chevalley.EvenOddRadical
 
+open scoped Pointwise
+
 variable {τ : Tag} {K : Type} [Field K]
 
 theorem oppRadicalRoots_eq_neg (J : Set (Fin τ.rank)) :

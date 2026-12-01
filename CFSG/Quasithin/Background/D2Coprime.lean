@@ -191,7 +191,8 @@ theorem rk_map_add_rk_inf_ker [Finite V] {V' : Type*} [CommGroup V'] (f : V →*
   rw [h1] at h3
   rw [h3, h2, h5] at h4
   unfold rk
-  rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', mul_comm, h4]
+  simp only [Nat.padicValNat_def]
+  rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', mul_comm, h4]
 
 theorem commV_zpowers_eq_map [Finite V] (g : MulAut V) :
     commV (Subgroup.zpowers g) = (⊤ : Subgroup V).map (commHom g) := by
@@ -407,7 +408,7 @@ theorem card_mulAut_eq [Finite V] (hV : ∀ v : V, v ^ 2 = 1) :
     rw [Nat.card_congr (Additive.toMul : Additive V ≃ V)] at this
     simpa using this
   have hrk : padicValNat 2 (Nat.card V) = Module.finrank (ZMod 2) (Additive V) := by
-    rw [hcard, padicValNat.prime_pow]
+    rw [hcard, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rw [hrk]
   set d := Module.finrank (ZMod 2) (Additive V) with hd
   have hb : Nonempty (Additive V ≃ₗ[ZMod 2] (Fin d → ZMod 2)) :=

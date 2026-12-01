@@ -13,7 +13,7 @@ open CFSG.Open
 @[expose] def S_G71 : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (S : Sylow 2 G) (A : Subgroup G), GoldSetting G S A →
     8 ≤ Nat.card A → ∀ a ∈ A, a ≠ 1 → ∀ H ∈ CFSG.Walter.benderM a,
-    ∃ n : ℕ, (derivedSeries (normalClosureIn H A) n).map (normalClosureIn H A).subtype ≤
+    ∃ n : ℕ, (Subgroup.derivedSeries (normalClosureIn H A) n).map (normalClosureIn H A).subtype ≤
       GorensteinWalter.componentLayerOf (normalClosureIn H A)
 
 @[expose] def S_G72 : Prop :=

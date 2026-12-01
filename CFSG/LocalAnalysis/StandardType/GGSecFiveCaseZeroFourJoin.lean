@@ -93,7 +93,7 @@ private theorem czRDRefl_conj_czSRefl {p : ℕ} [Fact p.Prime] {V : Type} [AddCo
     czRDRefl (φ := φ) hd hij * czSRefl (e := e) hd j *
         (czRDRefl (φ := φ) hd hij)⁻¹ = czSRefl (e := e) hd i := by
   ext v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, czRDRefl_inv]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, czRDRefl_inv]
   have hd' : ∀ a b, φ a (e b) = if a = b then 1 else 0 := hd
   have hji : j ≠ i := fun h => hij h.symm
   simp only [czRDRefl_apply, czSRefl_apply, map_sub, map_smul, hd', hij, hji, ite_true,
@@ -113,7 +113,7 @@ private theorem czSRefl_conj_czHForm {p : ℕ} [Fact p.Prime] {V : Type} [AddCom
       czHForm (e := e) (φ := φ) (Function.update w k (- w k)) v := by
   have hd' : ∀ i j, φ i (e j) = if i = j then 1 else 0 := hd
   rw [czSRefl_inv]
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [hr]
   fin_cases k <;>
     simp only [czHForm, czSRefl_apply, Fin.sum_univ_four, Function.update_apply,
@@ -462,7 +462,7 @@ private theorem ggCZ_exists_psi (hp2 : p ≠ 2) (ιV : Additive ↥Bs ≃+ V)
     fin_cases i <;> ext v
     all_goals simp [rgen, czAlpha, czHvec, czRDRefl_apply, czSRefl_apply, czHForm_czW3_apply,
       hrHform, Module.reflection_apply]
-    all_goals module
+    module
   exact ⟨ψ, hψA', hψlin, hψ_ind, hlin⟩
 
 omit [Finite G] in

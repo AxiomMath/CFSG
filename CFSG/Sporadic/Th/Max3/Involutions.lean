@@ -15,7 +15,8 @@ namespace InvRep
 
 @[expose] noncomputable def kap :
     ↥M →* alternatingGroup (Fin 9) :=
-  (kappa : AltQuot.MQ ≃* alternatingGroup (Fin 9)).toMonoidHom.comp AltQuot.proj
+  (kappa : AltQuot.MQ ≃* alternatingGroup (Fin 9)).toMonoidHom.comp
+    (AltQuot.proj instNormalQSubgroupOfM)
 
 private theorem native_involution_facts :
     (∀ k : Fin 512, eqRows (mulRows (rowsNfAt k) (rowsNfAt k)) idRows = false ∨
@@ -65,15 +66,15 @@ theorem exists_conj_of_mem_Q
 
 theorem kap_surjective :
     Function.Surjective kap :=
-  kappa.surjective.comp AltQuot.proj_surjective
+  kappa.surjective.comp (AltQuot.proj_surjective instNormalQSubgroupOfM)
 
 theorem kap_eq_iff
     {g h : ↥M} : kap g = kap h ↔ (g : J)⁻¹ * h ∈ Q :=
-  kappa.injective.eq_iff.trans AltQuot.proj_eq_proj_iff
+  kappa.injective.eq_iff.trans (AltQuot.proj_eq_proj_iff instNormalQSubgroupOfM)
 
 theorem kap_eq_one_iff
     {g : ↥M} : kap g = 1 ↔ (g : J) ∈ Q :=
-  (map_eq_one_iff kappa kappa.injective).trans AltQuot.proj_eq_one_iff
+  (map_eq_one_iff kappa kappa.injective).trans (AltQuot.proj_eq_one_iff instNormalQSubgroupOfM)
 
 theorem kap_genM
     (l : Gen) : (kap (genM l) : Equiv.Perm (Fin 9)) = Gen.eval aPerm bPerm l := by

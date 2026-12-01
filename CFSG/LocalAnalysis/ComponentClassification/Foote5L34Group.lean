@@ -68,7 +68,7 @@ theorem commute_of_mem_derived {a b : Equiv.Perm (Fin 42)}
 theorem le_derived_of_odd {P : Subgroup (Equiv.Perm (Fin 42))}
     (hP : P ≤ C₄) (hodd : Odd (Nat.card P)) : P ≤ ambientDerived C₄ 2 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hD9 : Nat.card (derivedSeries C₄ 2) = 9 := by
+  have hD9 : Nat.card (Subgroup.derivedSeries C₄ 2) = 9 := by
     rw [card_derivedSeries]
     rw [← card_derivedSeries]
     exact card_derivedSeries_C₄.2.2.1
@@ -85,15 +85,15 @@ theorem le_derived_of_odd {P : Subgroup (Equiv.Perm (Fin 42))}
   have hP'card : Nat.card P' = Nat.card P := Nat.card_congr (subgroupOfEquivOfLe hP).toEquiv
   obtain ⟨i, hi⟩ := hpow (hP'card ▸ hodd) (hC72 ▸ card_subgroup_dvd_card P')
   have hPp : IsPGroup 3 P' := IsPGroup.of_card hi
-  have hDp : IsPGroup 3 (derivedSeries C₄ 2) := IsPGroup.of_card (n := 2) (by rw [hD9]; rfl)
+  have hDp : IsPGroup 3 (Subgroup.derivedSeries C₄ 2) := IsPGroup.of_card (n := 2) (by rw [hD9]; norm_num)
   have hsup := hPp.to_sup_of_normal_right hDp
   obtain ⟨k, hk⟩ := hsup.exists_card_eq
-  have hodd' : Odd (Nat.card ↥(P' ⊔ derivedSeries C₄ 2)) := by
+  have hodd' : Odd (Nat.card ↥(P' ⊔ Subgroup.derivedSeries C₄ 2)) := by
     rw [hk]
     exact Odd.pow (by decide)
   obtain ⟨j, hj⟩ := hpow hodd' (hC72 ▸ card_subgroup_dvd_card _)
-  have hle9 : Nat.card ↥(P' ⊔ derivedSeries C₄ 2) ≤ 9 := by
-    have hdvd : Nat.card ↥(P' ⊔ derivedSeries C₄ 2) ∣ 72 :=
+  have hle9 : Nat.card ↥(P' ⊔ Subgroup.derivedSeries C₄ 2) ≤ 9 := by
+    have hdvd : Nat.card ↥(P' ⊔ Subgroup.derivedSeries C₄ 2) ∣ 72 :=
       (show Nat.card C₄ = 72 from card_C₄) ▸ card_subgroup_dvd_card _
     rw [hj] at hdvd ⊢
     have hj2 : j ≤ 2 := by
@@ -102,10 +102,10 @@ theorem le_derived_of_odd {P : Subgroup (Equiv.Perm (Fin 42))}
       omega
     calc 3 ^ j ≤ 3 ^ 2 := Nat.pow_le_pow_right (by norm_num) hj2
       _ = 9 := by norm_num
-  have heq : derivedSeries C₄ 2 = P' ⊔ derivedSeries C₄ 2 :=
+  have heq : Subgroup.derivedSeries C₄ 2 = P' ⊔ Subgroup.derivedSeries C₄ 2 :=
     eq_of_le_of_card_ge le_sup_right (by rw [hD9]; exact hle9)
   intro x hx
-  have hx' : (⟨x, hP hx⟩ : C₄) ∈ derivedSeries C₄ 2 := heq ▸ mem_sup_left hx
+  have hx' : (⟨x, hP hx⟩ : C₄) ∈ Subgroup.derivedSeries C₄ 2 := heq ▸ mem_sup_left hx
   rw [← map_derivedSeries]
   exact ⟨_, hx', rfl⟩
 

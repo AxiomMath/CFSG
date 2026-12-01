@@ -33,7 +33,7 @@ theorem invTransposeSL_map_n {S : Type} [Field S] (f : L →+* S) (A : SL(ν, L)
     ((SpecialLinearGroup.map f (invTransposeSL A) : SL(ν, S)) : Matrix (Fin ν) (Fin ν) S)
   rw [coe_invTransposeSL, ← map_inv, SpecialLinearGroup.map_apply_coe,
     SpecialLinearGroup.map_apply_coe, coe_invTransposeSL]
-  simp [RingHom.mapMatrix_apply, Matrix.transpose_map]
+  simp [Matrix.transpose_map]
 
 end Basic
 
@@ -67,13 +67,13 @@ theorem an_split_model (hν : 3 ≤ ν) {f₀ p : ℕ} (hf₀ : 1 ≤ f₀) (hK�
   have hΘB : ∀ X : SL(ν, L), Θ X = B * SpecialLinearGroup.map Φ₀ X * B⁻¹ := fun X =>
     Subtype.ext (by
       rw [hA X, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-        Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, hB, hΦ₀f])
+        Matrix.SpecialLinearGroup.map_apply_coe, hB, hΦ₀f])
   obtain ⟨-, hlang⟩ := matrix_frobenius_lang (ℓ := 2) (f := f₀) (K := K₀) (Ω := L) Nat.prime_two
     hf₀ hK₀ (by omega : 1 ≤ ν) (SpecialLinearGroup.toGL B)
   obtain ⟨H, hHdet, hBH⟩ := hlang B.2
   set Hs : SL(ν, L) := ⟨H, hHdet⟩ with hHsdef
   have hBHs : B = Hs⁻¹ * SpecialLinearGroup.map Φ₀ Hs := Subtype.ext (by
-    rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+    rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.map_apply_coe,
       hΦ₀f, coe_inv_eq_nonsing_inv]
     change (SpecialLinearGroup.toGL B : Matrix (Fin ν) (Fin ν) L) = _
     rw [hBH, Matrix.coe_units_inv])

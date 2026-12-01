@@ -65,7 +65,7 @@ theorem owL5_T_invariant {K : Type*} [Field K] [CharP K 3] {U : Type}
     obtain ⟨hxyv, _⟩ := ix (y v) hyv
     obtain ⟨_, hxiv⟩ := ix v hv
     obtain ⟨_, hyi⟩ := iy (x⁻¹ v) hxiv
-    exact ⟨hxyv, by rw [mul_inv_rev, LinearEquiv.mul_apply]; exact hyi⟩
+    exact ⟨hxyv, by rw [mul_inv_rev, mul_apply_eq_comp]; exact hyi⟩
   · intro x hx ix v hv
     obtain ⟨hxv, hxiv⟩ := ix v hv
     exact ⟨hxiv, by rw [inv_inv]; exact hxv⟩
@@ -86,13 +86,13 @@ theorem owL5_T_subset_orbit {K : Type*} [Field K] [CharP K 3] {U : Type}
   have hg1 : ∀ x y z : K, (owCr_orthRefl Q a ha * owCr_orthRefl Q (a - u) hbu)
       (x • a + y • u + z • u') = x • a + (y + 2 * x) • u + z • u' := by
     intro x y z
-    rw [LinearEquiv.mul_apply, owL5_form_au Q ha hu hu' hau hau' huu' hbu x y z,
+    rw [mul_apply_eq_comp, owL5_form_au Q ha hu hu' hau hau' huu' hbu x y z,
       owL5_form_a Q ha hu hu' hau hau' huu' (-x) (y + 2 * x) z]
     simp
   have hg2 : ∀ x y z : K, (owCr_orthRefl Q a ha * owCr_orthRefl Q (a - u') hbu')
       (x • a + y • u + z • u') = x • a + y • u + (z + 2 * x) • u' := by
     intro x y z
-    rw [LinearEquiv.mul_apply, owL5_form_au' Q ha hu hu' hau hau' huu' hbu' x y z,
+    rw [mul_apply_eq_comp, owL5_form_au' Q ha hu hu' hau hau' huu' hbu' x y z,
       owL5_form_a Q ha hu hu' hau hau' huu' (-x) y (z + 2 * x)]
     simp
   have hpow1 : ∀ i : ℕ, ((owCr_orthRefl Q a ha * owCr_orthRefl Q (a - u) hbu) ^ i) a
@@ -101,7 +101,7 @@ theorem owL5_T_subset_orbit {K : Type*} [Field K] [CharP K 3] {U : Type}
     induction i with
     | zero => simp
     | succ i ih =>
-      rw [pow_succ', LinearEquiv.mul_apply, ih]
+      rw [pow_succ', mul_apply_eq_comp, ih]
       rw [show a + (2 * (i : K)) • u = (1 : K) • a + (2 * (i : K)) • u + (0 : K) • u' by
         rw [one_smul, zero_smul, add_zero], hg1]
       simp only [one_smul, zero_smul, add_zero, mul_one]
@@ -114,7 +114,7 @@ theorem owL5_T_subset_orbit {K : Type*} [Field K] [CharP K 3] {U : Type}
     induction j with
     | zero => simp
     | succ j ih =>
-      rw [pow_succ', LinearEquiv.mul_apply, ih]
+      rw [pow_succ', mul_apply_eq_comp, ih]
       rw [show a + c • u + (2 * (j : K)) • u' = (1 : K) • a + c • u + (2 * (j : K)) • u' by
         rw [one_smul], hg2]
       simp only [one_smul, mul_one]
@@ -129,7 +129,7 @@ theorem owL5_T_subset_orbit {K : Type*} [Field K] [CharP K 3] {U : Type}
   have hval : ((owCr_orthRefl Q a ha * owCr_orthRefl Q (a - u') hbu') ^ j
       * (owCr_orthRefl Q a ha * owCr_orthRefl Q (a - u) hbu) ^ i) a
       = a + y • u + z • u' := by
-    rw [LinearEquiv.mul_apply, hpow1, hpow2, hiy, hiz]
+    rw [mul_apply_eq_comp, hpow1, hpow2, hiy, hiz]
   have hmem1 : ((owCr_orthRefl Q a ha * owCr_orthRefl Q (a - u') hbu') ^ j
       * (owCr_orthRefl Q a ha * owCr_orthRefl Q (a - u) hbu) ^ i) ∈
       Subgroup.closure ({owCr_orthRefl Q a ha, owCr_orthRefl Q (a - u) hbu,

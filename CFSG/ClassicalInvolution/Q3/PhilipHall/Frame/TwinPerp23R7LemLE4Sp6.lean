@@ -145,7 +145,8 @@ theorem e4S3TwinW_sp6
         _ = m * (y₀ * z₀ * y₀⁻¹ * z₀⁻¹) * m⁻¹ := by rw [hk]
         _ = _ := by group
     have hcent : ∀ J : Subgroup M, J ≤ Subgroup.centralizer ({1} : Set M) := fun J w _ => by
-      rw [Subgroup.mem_centralizer_singleton_iff, one_mul, mul_one]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact Commute.one_right w
     have hy1 : m * y₀ * m⁻¹ ∈ Ea (CoreAssembly.conjClass K) 1 := by
       have hJ : conjSub (m * m₁) K ∈ CoreAssembly.conjClass K := ⟨m * m₁, rfl⟩
       refine le_Ea hJ (hcent _) ?_

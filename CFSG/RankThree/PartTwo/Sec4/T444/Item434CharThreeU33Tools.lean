@@ -302,7 +302,7 @@ theorem card_lineU_le {a₀ : F} (ha₀ : a₀ ≠ 0) :
     have h1 := congrArg (fun v => ((v.1 : CFSG.LieType.Steinberg.fixedSubfield F 3 f) : F)) hgg
     have h2 := congrArg (fun v => ((v.2 : traceZero (unitaryInvolution F 3 f)) : F)) hgg
     simp only [φ] at h1 h2
-    rw [ha, ha', div_left_inj' ha₀] at h1
+    rw [ha, ha', div_left_inj₀ ha₀] at h1
     subst h1
     rw [ha, ha', hb, hb', sub_left_inj] at h2
     subst h2

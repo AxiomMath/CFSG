@@ -330,6 +330,8 @@ theorem map_quotient_eq_bot_of_odd_of_isAlt {L M : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set π := QuotientGroup.mk' (CFSG.pCore 2 L) with hπ
   obtain ⟨e⟩ := halt
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) :=
+    alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup (Bar2 L) := e.isSimpleGroup
   have hnormal : ((M.subgroupOf L).map π).Normal :=
     hMn.map π (QuotientGroup.mk'_surjective _)

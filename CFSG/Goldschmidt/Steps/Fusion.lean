@@ -345,7 +345,7 @@ theorem N5b :
   have hSN := le_normalizer_of_stronglyClosed hAS hcl
   apply le_antisymm
   · have hfoc := CFSG.sylow_inf_derivedSubgroup_eq_focalSubgroup 2 S
-    rw [show CFSG.derivedSubgroup G = commutator G from derivedSeries_one G] at hfoc
+    rw [show CFSG.derivedSubgroup G = commutator G from Subgroup.derivedSeries_one G] at hfoc
     rw [hfoc, Subgroup.closure_le]
     rintro z ⟨x, hx, y, hy, hxy, rfl⟩
     obtain ⟨c, rfl⟩ := isConj_iff.1 hxy

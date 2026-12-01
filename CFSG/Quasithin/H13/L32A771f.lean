@@ -107,8 +107,8 @@ theorem inf_centralizer_R1_le :
     have hrH : r ∈ hz T V := hR1H (Subgroup.mem_inf.mp hr).1
     have hqH : q ∈ hz T V := pCoreOf_le 2 _ hq
     have e : d = ⟨r, hrH⟩ * ⟨q, hqH⟩ := Subtype.ext hrq.symm
-    rw [Subgroup.mem_centralizer_singleton_iff, e, map_mul, (hφ1 ⟨q, hqH⟩).mpr hq, mul_one,
-      ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, e, map_mul,
+      (hφ1 ⟨q, hqH⟩).mpr hq, mul_one, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hr).2)
   have h6 : (pCoreOf 2 (hz T V)).relIndex D ∣ 6 := by

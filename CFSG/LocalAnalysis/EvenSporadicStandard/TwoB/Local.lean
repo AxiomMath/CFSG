@@ -13,12 +13,12 @@ open Subgroup CFSG.Blueprint.NativeSporadic CFSG.EvenSporadicStandard.TwoFi22
 @[expose] def centralizerEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (z : X) :
     centralizer ({z} : Set X) ≃* centralizer ({e z} : Set Y) where
   toFun y := ⟨e y, by
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.1 y.2]⟩
+    rw [mem_centralizer_singleton_iff]
+    simpa using (mem_centralizer_singleton_iff.1 y.2).map e.toMonoidHom⟩
   invFun y := ⟨e.symm y, by
     rw [mem_centralizer_singleton_iff]
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, mem_centralizer_singleton_iff.1 y.2]⟩
+    refine Commute.of_map e.injective ?_
+    simpa using mem_centralizer_singleton_iff.1 y.2⟩
   left_inv y := Subtype.ext (e.symm_apply_apply y)
   right_inv y := Subtype.ext (e.apply_symm_apply y)
   map_mul' a b := Subtype.ext (map_mul e (a : X) (b : X))
@@ -26,9 +26,12 @@ open Subgroup CFSG.Blueprint.NativeSporadic CFSG.EvenSporadicStandard.TwoFi22
 theorem O2In_centralizer_map {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (z : X) :
     O2In (centralizer ({e z} : Set Y)) = (O2In (centralizer ({z} : Set X))).map e.toMonoidHom := by
   have h := CFSG.pCore_map_iso 2 (centralizerEquiv e z)
+  have hcomp : (centralizer ({e z} : Set Y)).subtype.comp (centralizerEquiv e z).toMonoidHom =
+      e.toMonoidHom.comp (centralizer ({z} : Set X)).subtype := by
+    ext y
+    rfl
   unfold O2In
-  rw [← h, Subgroup.map_map, Subgroup.map_map]
-  rfl
+  rw [← h, Subgroup.map_map, Subgroup.map_map, hcomp]
 
 variable {X : Type} [Group X]
 
@@ -84,10 +87,9 @@ theorem map_centralizer_singleton {X Y : Type} [Group X] [Group Y] (e : X ≃* Y
     mem_centralizer_singleton_iff]
   constructor
   · intro h
-    rw [← map_mul, ← map_mul, h]
+    exact h.map e.toMonoidHom
   · intro h
-    apply e.injective
-    rw [map_mul, map_mul, h]
+    exact Commute.of_map e.injective h
 
 theorem LocalR0.map {t z : X} (h : LocalR0 X t z) (e : X ≃* Y) : LocalR0 Y (e t) (e z) where
   r0 := by
@@ -95,9 +97,7 @@ theorem LocalR0.map {t z : X} (h : LocalR0 X t z) (e : X ≃* Y) : LocalR0 Y (e 
     refine ⟨R₀.map e.toMonoidHom, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · rintro _ ⟨r, hr, rfl⟩
       rw [mem_centralizer_singleton_iff]
-      have := mem_centralizer_singleton_iff.1 (hle hr)
-      show e r * e z = e z * e r
-      rw [← map_mul, ← map_mul, this]
+      exact (mem_centralizer_singleton_iff.1 (hle hr)).map e.toMonoidHom
     · exact RankThree.PartOne.Torsion37.isExtraspecialPGroup_of_mulEquiv
         (R₀.equivMapOfInjective e.toMonoidHom e.injective) hext
     · rw [Subgroup.card_map_of_injective e.injective]; exact hcard

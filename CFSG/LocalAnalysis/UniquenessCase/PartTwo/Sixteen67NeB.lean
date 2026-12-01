@@ -72,8 +72,8 @@ theorem card_U (h : Cfg1667Ne M V₀ V W₁ W₂) (hg : InCalO 1 M V₀ V g) :
   have hV : IsPGroup 2 V := IsElemAbelian.isPGroup h.elemAbelian
   have hm : E3.mQuot V (V ⊓ conjSubgroup M g) = 1 := by
     show padicValNat 2 ((V ⊓ conjSubgroup M g).relIndex V) = 1
-    rw [relIndex_U h hg]
-    exact padicValNat_self
+    rw [relIndex_U h hg, Nat.padicValNat_def]
+    exact Nat.Prime.multiplicity_self
   have hc := E3.card_eq_two_pow_mul hV (inf_le_left : V ⊓ conjSubgroup M g ≤ V)
   rw [hm, pow_one, card_V h] at hc
   omega

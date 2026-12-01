@@ -18,7 +18,8 @@ theorem action_eq_one_of_comm {Λ : Type} [Group Λ] [Group.IsPerfect Λ] (Φ : 
     rintro ⟨_, a, rfl⟩ ⟨_, b, rfl⟩
     exact Subtype.ext (hcomm a b)⟩⟩
   have : Group.IsPerfect Φ.range := Group.IsPerfect.range Φ
-  have h := Subsingleton.elim (⟨Φ l, l, rfl⟩ : Φ.range) 1
+  have hsub : Subsingleton Φ.range := Group.IsPerfect.subsingleton_of_isMulCommutative
+  have h := hsub.elim (⟨Φ l, l, rfl⟩ : Φ.range) 1
   exact congrArg Subtype.val h
 
 theorem action_eq_one_L2

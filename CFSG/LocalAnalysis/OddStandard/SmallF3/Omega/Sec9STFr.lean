@@ -46,8 +46,8 @@ private lemma sec9t_mu_eq_one_or_neg_one
     {μ : E → Fin n → ZMod 3} (hb : ∀ g j, f g (b j) = μ g j • b j)
     (hsq : ∀ g, f g ^ 2 = 1) : ∀ g j, μ g j = 1 ∨ μ g j = -1 := by
   intro g j
-  have h1 : (f g ^ 2) (b j) = b j := by rw [hsq g, Module.End.one_apply]
-  rw [sq, Module.End.mul_apply, hb, map_smul, hb, smul_smul] at h1
+  have h1 : (f g ^ 2) (b j) = b j := by rw [hsq g, one_apply_eq_self]
+  rw [sq, mul_apply_eq_comp, hb, map_smul, hb, smul_smul] at h1
   have h3 : (μ g j * μ g j - 1) • b j = 0 := by rw [sub_smul, h1, one_smul, sub_self]
   have h4 : μ g j * μ g j = 1 :=
     sub_eq_zero.1 ((smul_eq_zero.1 h3).resolve_right (b.ne_zero j))
@@ -64,7 +64,7 @@ private lemma sec9t_card
     intro j
     calc (f g - 1) (b j) = f g (b j) - (1 : Module.End (ZMod 3) V) (b j) := by
           rw [LinearMap.sub_apply]
-      _ = μ g j • b j - b j := by rw [Module.End.one_apply, hb]
+      _ = μ g j • b j - b j := by rw [one_apply_eq_self, hb]
       _ = μ g j • b j - (1 : ZMod 3) • b j := by rw [one_smul]
       _ = (μ g j - 1) • b j := by rw [sub_smul]
   have hdiag : LinearMap.toMatrix b b (f g - 1) = Matrix.diagonal (fun j => μ g j - 1) := by

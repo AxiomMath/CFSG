@@ -398,7 +398,7 @@ theorem lin_count_of_card_Kx {G : Type} [Group G] [Finite G]
     have h1 : φ ((⟨(a : G), hLH a⟩ : ↥(H0 M Z)) * ⟨(a : G), hLH a⟩) = 1 := by
       rw [hsq, map_one]
     have := LinearEquiv.congr_fun h1 e
-    rwa [map_mul, LinearEquiv.mul_apply] at this
+    rwa [map_mul, mul_apply_eq_comp] at this
   have hψfix : ∀ a, ∀ k ∈ LinearMap.ker N, ψ a k = k := by
     intro a k hk
     obtain ⟨c, hcK, hcQ, rfl⟩ := (hKtimg k).mp hk

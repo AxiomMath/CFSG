@@ -199,7 +199,7 @@ theorem h1Zero_threeAltSix (h6 : A6NoSixDimIrr) [Finite N] (hdim : Module.finran
     have hu' : (z : GLV N) u = u := hu
     show (z : GLV N) (k u) = k u
     have h := congrArg (fun g : ↥Y => (g : GLV N) u) (hzc ⟨k, hk⟩)
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply] at h
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp] at h
     rw [h, hu']
   rcases hirr.2.2 J hJ bot_le le_top with h | h
   · have hvJ : v ∈ J := hv

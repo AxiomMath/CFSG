@@ -154,7 +154,7 @@ private theorem mul_eq_one_of_pow_five {A : Type*} [CommGroup A] {a b : A} (ha :
 theorem LineConfig.commutator_eq_top {n : ℕ} (hn : 2 ≤ n) {d c : G} {x : Fin n → G}
     (h : LineConfig d c x) (hgen : Subgroup.closure (insert d (insert c (Set.range x))) = ⊤) :
     commutator G = ⊤ := by
-  set f : G →* Abelianization G := Abelianization.of
+  set f : G →* Group.Abelianization G := Group.Abelianization.of
   have hD : f d * f d = 1 := by rw [← map_mul, h.d_sq, map_one]
   have hC : f c * f c = 1 := by rw [← map_mul, h.c_sq, map_one]
   have hX : ∀ i, f (x i) * f (x i) = 1 := fun i => by rw [← map_mul, h.x_sq i, map_one]
@@ -170,7 +170,7 @@ theorem LineConfig.commutator_eq_top {n : ℕ} (hn : 2 ≤ n) {d c : G} {x : Fin
   have hx1 : ∀ i, f (x i) = 1 := fun i => by
     have := hCX i
     rwa [hc1, one_mul] at this
-  rw [eq_top_iff, ← hgen, ← Abelianization.ker_of, Subgroup.closure_le]
+  rw [eq_top_iff, ← hgen, ← Group.Abelianization.ker_of, Subgroup.closure_le]
   rintro y (rfl | rfl | ⟨i, rfl⟩)
   · exact hd1
   · exact hc1

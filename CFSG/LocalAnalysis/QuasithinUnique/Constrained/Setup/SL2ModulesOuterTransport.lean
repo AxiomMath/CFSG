@@ -133,7 +133,7 @@ theorem outer_involution_count {s : ℕ} (hs : 1 ≤ s) (hF : Fintype.card F = 2
     have e : {y : (J → Fin 2) → E // tauHom ρ b ιD J Φ a y = y} ≃
         ↥(LinearMap.ker (tauHom ρ b ιD J Φ a - 1)) :=
       Equiv.subtypeEquivRight (fun y => by
-        simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero])
+        simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero])
     rw [Nat.card_congr e, Module.natCard_eq_pow_finrank (K := E), hker]
   have ht : 0 < (letI := ιD.toAlgebra; Module.finrank (EndRing ρ) E) := by
     let _ := ιD.toAlgebra

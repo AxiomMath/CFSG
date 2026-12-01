@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecAKE15
 public import CFSG.Dihedral.Glauberman.DicksonMaxUp
 public import CFSG.LinearAlgebra.LinearGroups.TameProjectiveSubgroups
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -60,7 +61,7 @@ theorem sylow_nonabelian (hK : Nat.card K = 5 ^ 2)
   rw [map_mul, map_mul]
   exact Subtype.ext h
 
-theorem psl225_subgroup [Fact (Nat.Prime 5)] (hK : Nat.card K = 5 ^ 2)
+theorem psl225_subgroup (hK : Nat.card K = 5 ^ 2)
     (H : Subgroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) K))
     (hns : ¬ Group.IsSolvable H) :
     Nat.card H = 60 ∨ Nat.card H = 7800 ∨

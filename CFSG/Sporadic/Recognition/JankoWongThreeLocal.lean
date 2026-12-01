@@ -381,7 +381,9 @@ theorem card_le_three_of_three_subgroup (h : IsCover8 ρ z) [Finite E] {t : E} (
   have hty := h.type2222_of_involution ht2 ht1 htz
   have hmem : ∀ x : X, ρ x.1 ∈ centralizer ({ρ t} : Set (Perm (Fin 8))) := by
     intro x
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hXt x.1 x.2]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show ρ x.1 * ρ t = ρ t * ρ x.1
+    rw [← map_mul, ← map_mul, hXt x.1 x.2]
   let f : ↥X →* ↥(centralizer ({ρ t} : Set (Perm (Fin 8)))) :=
     { toFun := fun x => ⟨ρ x.1, hmem x⟩
       map_one' := by apply Subtype.ext; simp

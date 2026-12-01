@@ -254,7 +254,7 @@ theorem s16c11_case5_ann_card_ne_eight (hK : Nat.card K = 4) {P : AddSubgroup (K
   classical
   have : Fintype K := Fintype.ofFinite K
   let : CharP K 2 := s16c11_case5_alg_charP hK
-  obtain ⟨ω, hω⟩ := TauCeti.exists_sq_add_self_add_one_eq_zero_of_card_eq_four hK
+  obtain ⟨ω, hω⟩ := TauCeti.exists_sq_add_self_add_one_eq_zero_of_natCard_eq_four hK
   have hωsq : ω ^ 2 = ω + 1 := by
     have h : ω ^ 2 + (ω + 1) = 0 := by rw [← hω]; ring
     rw [eq_neg_of_add_eq_zero_left h, CharTwo.neg_eq]

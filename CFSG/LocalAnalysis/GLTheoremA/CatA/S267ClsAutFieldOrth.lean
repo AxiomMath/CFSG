@@ -109,7 +109,7 @@ omit [Finite Ω] in
 theorem exists_clsData_orth_of [Finite K] (hp : p.Prime) (hp2 : p ≠ 2)
     (hcore : GLAPPrimeCore p ↥S = ⊥) (hZ : Subgroup.center ↥S = ⊥)
     (Q : QuadraticForm K (Fin d → K)) (hQ0 : ∃ v, Q v ≠ 0)
-    (hab : ∃ m : ℕ, Nat.card (Abelianization (matrixIsometries Q)) = 2 ^ m)
+    (hab : ∃ m : ℕ, Nat.card (Group.Abelianization (matrixIsometries Q)) = 2 ^ m)
     (hOut : OutPChain p (matrixProjectiveDerived Q))
     (himg : ∀ γ : MulAut (matrixProjectiveDerived Q), γ ^ p = 1 → γ ∈ matrixProjectiveImage Q)
     (hdesc : ∀ γ ∈ matrixProjectiveImage Q, γ ∉ (linearConjugationHom Q).range →

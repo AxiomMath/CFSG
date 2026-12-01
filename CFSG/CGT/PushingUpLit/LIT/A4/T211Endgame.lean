@@ -194,7 +194,7 @@ variable {A : Subgroup R}
 
 theorem delta_mem [A.Normal] {x a : R} (ha : a ∈ A) : delta x a ∈ A := by
   rw [delta_eq]
-  exact A.mul_mem (A.inv_mem ha) (Normal.conj_mem ‹A.Normal› a ha x)
+  exact A.mul_mem (A.inv_mem ha) ((‹A.Normal›).conj_mem a ha x)
 
 theorem delta_mul [A.Normal] (hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) {x a b : R} (ha : a ∈ A)
     (hb : b ∈ A) : delta x (a * b) = delta x a * delta x b := by

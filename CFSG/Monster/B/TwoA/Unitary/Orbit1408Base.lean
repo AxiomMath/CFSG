@@ -60,11 +60,11 @@ theorem wAct_mem_OmegaW
   obtain ⟨k₀, hk₀⟩ := hx
   refine ⟨k₀ * k, ?_⟩
   change wAct v0 (k₀ * k) sigmaW = wAct v0 k x
-  rw [wAct_mul, Module.End.mul_apply, ← hk₀]
+  rw [wAct_mul, mul_apply_eq_comp, ← hk₀]
 
 theorem sigmaW_mem_OmegaW :
     sigmaW ∈ OmegaW :=
-  ⟨1, by change wAct v0 1 sigmaW = sigmaW; rw [wAct_one, Module.End.one_apply]⟩
+  ⟨1, by change wAct v0 1 sigmaW = sigmaW; rw [wAct_one, one_apply_eq_self]⟩
 
 theorem sigmaW_add_n6vec
     (j : Fin 891) :
@@ -153,10 +153,10 @@ instance mulActionOmegaPt :
   smul k x := ⟨wAct v0 k⁻¹ x, wAct_mem_OmegaW k⁻¹ x.2⟩
   one_smul x := Subtype.ext (by
     change wAct v0 1⁻¹ (x : Wv v0) = x
-    rw [inv_one, wAct_one, Module.End.one_apply])
+    rw [inv_one, wAct_one, one_apply_eq_self])
   mul_smul k k' x := Subtype.ext (by
     change wAct v0 (k * k')⁻¹ (x : Wv v0) = wAct v0 k⁻¹ (wAct v0 k'⁻¹ x)
-    rw [mul_inv_rev, wAct_mul, Module.End.mul_apply])
+    rw [mul_inv_rev, wAct_mul, mul_apply_eq_comp])
 
 theorem coe_smul_OmegaPt
     (k : Kstab v0) (x : OmegaPt) :

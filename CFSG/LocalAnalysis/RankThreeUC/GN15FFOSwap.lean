@@ -95,7 +95,7 @@ private theorem two_mul_card_le_of_card_fixed_le_two {E M : Type*} [Group E] [Ad
       refine ⟨σ e y, ?_⟩
       have hc : σ e * σ k = σ k * σ e := by rw [← map_mul, ← map_mul, hcomm]
       have := congrArg (fun T : Module.End (ZMod 2) M => T y) hc
-      simp only [Module.End.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       simp [this]
     obtain ⟨t, htN, ht0, htfix⟩ := exists_ne_zero_fixed_submodule hE σ N hNne hinv
     have hts : t = s := (hs t htfix).resolve_left ht0
@@ -105,7 +105,7 @@ private theorem two_mul_card_le_of_card_fixed_le_two {E M : Type*} [Group E] [Ad
       rw [← hy]
       have := congrArg (fun φ : Module.Dual (ZMod 2) M => φ y) hk
       simp only [LinearMap.comp_apply] at this
-      simp only [LinearMap.sub_apply, Module.End.one_apply]
+      simp only [LinearMap.sub_apply, one_apply_eq_self]
       have h2 : f ((σ k) y - y) = f ((σ k) y) - f y := map_sub f _ _
       rw [h2, this, sub_self]
     rw [hf] at hfs
@@ -233,9 +233,9 @@ theorem card_le_two_of_swap {G : Type} [Group G] [Finite G] {W : Type} [AddCommG
   have hcomm : ∀ g ∈ A, ∀ h ∈ A, g * h = h * g := fun g hg h hh =>
     congrArg Subtype.val (hAel.toIsMulCommutative.is_comm.comm (⟨g, hg⟩ : A) ⟨h, hh⟩)
   have hτ : ∀ w, ρ a (ρ a w) = w := fun w => by
-    rw [← Module.End.mul_apply, ← map_mul, hsq a ha, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, hsq a ha, map_one, one_apply_eq_self]
   have hρc : ∀ b ∈ A₀, ∀ w, ρ b (ρ a w) = ρ a (ρ b w) := fun b hb w => by
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul,
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul,
       hcomm b (hA₀ hb) a ha]
   set V : Submodule (ZMod 2) W := I ⊔ I.map (ρ a)
   have hA2 : Nat.card A ≤ 2 * Nat.card A₀ := by
@@ -280,10 +280,10 @@ theorem card_le_two_of_swap {G : Type} [Group G] [Finite G] {W : Type} [AddCommG
     let Stab : Subgroup G :=
       { carrier := {g | (∀ v ∈ V, ρ g v ∈ V) ∧ ∀ v ∈ V, ρ g⁻¹ v ∈ V}
         mul_mem' := fun {g h} hg hh =>
-          ⟨fun v hv => by rw [map_mul, Module.End.mul_apply]; exact hg.1 _ (hh.1 v hv),
-            fun v hv => by rw [mul_inv_rev, map_mul, Module.End.mul_apply]; exact hh.2 _ (hg.2 v hv)⟩
-        one_mem' := ⟨fun v hv => by rwa [map_one, Module.End.one_apply],
-          fun v hv => by rwa [inv_one, map_one, Module.End.one_apply]⟩
+          ⟨fun v hv => by rw [map_mul, mul_apply_eq_comp]; exact hg.1 _ (hh.1 v hv),
+            fun v hv => by rw [mul_inv_rev, map_mul, mul_apply_eq_comp]; exact hh.2 _ (hg.2 v hv)⟩
+        one_mem' := ⟨fun v hv => by rwa [map_one, one_apply_eq_self],
+          fun v hv => by rwa [inv_one, map_one, one_apply_eq_self]⟩
         inv_mem' := fun {g} hg => ⟨hg.2, by simpa using hg.1⟩ }
     have hA₀S : A₀ ≤ Stab := fun b hb' => ⟨hb b hb', hb b⁻¹ (A₀.inv_mem hb')⟩
     have haS : a ∈ Stab := ⟨ha', by
@@ -292,8 +292,8 @@ theorem card_le_two_of_swap {G : Type} [Group G] [Finite G] {W : Type} [AddCommG
   have hbo : IsBestOffenderOn ρ A ⊤ := by
     refine ⟨fun g hg h hh => ⟨fun u _ => ?_, fun u _ => ?_⟩, fun B hB => ?_⟩
     · have : g * h * g⁻¹ * h⁻¹ = 1 := by rw [hcomm g hg h hh]; group
-      rw [this, map_one, Module.End.one_apply]
-    · rw [hsq g hg, map_one, Module.End.one_apply]
+      rw [this, map_one, one_apply_eq_self]
+    · rw [hsq g hg, map_one, one_apply_eq_self]
     · simpa only [fixOn_top] using hA B hB
   have hoff := (hbo.forall_isInvariant_isOffenderOn V hVinv).2
   have hcen : cenOn ρ A₀ I ≤ cenOn ρ A V := by

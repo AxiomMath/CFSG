@@ -46,7 +46,7 @@ theorem ggTPNRankJ_of_deletedUnitary1836 (hrig : GGLabelRigidInput) {Y : Type} [
   subst hl
   rw [ggLabelIso_twA_left (r := d - 1) (by omega) (hrig _ lab _ hΛ hlab hhJ hhas)] at hrk
   rcases hrk with ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, h, -⟩
-  all_goals simp at h
+  simp at h
 
 @[expose] def GGDelUExcOneThreeRK : Prop :=
   GGTablePKnownRK fun p n labJ labX =>

@@ -118,7 +118,7 @@ theorem ggQ2s08r4_mul_single_lin_model_x
         ggQ2s08r4_singleEquiv M (ggQ2s08r4_basis M f hf) j)
         (M.model (Additive.ofMul ⟨x, M.hx⟩)) =
       M.model (Additive.ofMul (⟨x, M.hx⟩ * ggQ2s08r4_b M f k * ggQ2s08r4_b M f j)) := by
-  rw [LinearEquiv.mul_apply, ggQ2s08r4_single_lin_model_x M f hf j]
+  rw [mul_apply_eq_comp, ggQ2s08r4_single_lin_model_x M f hf j]
   calc ggQ2s08r4_singleEquiv M (ggQ2s08r4_basis M f hf) k
         (M.model (Additive.ofMul (⟨x, M.hx⟩ * ggQ2s08r4_b M f j)))
       = ggQ2s08r4_singleEquiv M (ggQ2s08r4_basis M f hf) k

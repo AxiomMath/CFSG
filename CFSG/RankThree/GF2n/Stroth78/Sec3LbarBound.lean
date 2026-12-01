@@ -57,7 +57,7 @@ theorem rhoLin_apply_eq_of_mem_fixSpace_of_normalizes (S : Setting z E F) {a : G
     (hnorm : ∀ ℓ ∈ Lbar S a, ℓ * ω * ℓ⁻¹ = ω ∨ ℓ * ω * ℓ⁻¹ = ω⁻¹)
     {ℓ : Hbar z} (hℓ : ℓ ∈ Lbar S a) {v : Additive (QbarOf S)}
     (hv : v ∈ fixSpace (rhoLin S ω)) : rhoLin S ℓ v = v := by
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   have : FiniteDimensional (ZMod 2) (Additive (QbarOf S)) := Module.Finite.of_finite
   have hωq : ∀ u, qS S (rhoLin S ω u) = qS S u :=
     fun u => TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp (rhoBar S ω).2 u
@@ -105,7 +105,7 @@ theorem card_Lbar_le_four_of_normalizes (S : Setting z E F) {a : G} {w : ℕ}
     (haω : aVec S h.mem_Q ∈ commSpace (rhoLin S ω))
     (hnorm : ∀ ℓ ∈ Lbar S a, ℓ * ω * ℓ⁻¹ = ω ∨ ℓ * ω * ℓ⁻¹ = ω⁻¹) :
     Nat.card (Lbar S a) ≤ 4 := by
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   have : FiniteDimensional (ZMod 2) (Additive (QbarOf S)) := Module.Finite.of_finite
   have hφinj : Function.Injective (rhoGL S) := rhoGL_injective S
   have hω3' : orderOf (rhoLin S ω) = 3 := by rw [orderOf_rhoLin, hω3]

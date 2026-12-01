@@ -45,7 +45,7 @@ private theorem eq_top_of_isComponentOf_top {R : Type} [Group R] [IsSimpleGroup 
   refine (eq_bot_or_top_of_isSubnormal hsub rfl).resolve_left ?_
   rintro rfl
   have := hq.2.toNontrivial
-  exact not_nontrivial_iff_subsingleton.2 inferInstance this
+  exact not_nontrivial_iff_subsingleton.2 (QuotientGroup.subsingleton_iff.mpr Subgroup.center_eq_top) this
 
 theorem largeEvenLabelAll_not_ggOutsideInndiag_top {lab : LargeEvenLabel}
     (hlab : LargeEvenInLambda2 lab) :

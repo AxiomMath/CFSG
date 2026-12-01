@@ -107,7 +107,7 @@ theorem rho_stab_S {V V₁ : Subgroup G} (D : HatModelU (u128 V V₁)) {S : Subm
   · intro hw
     have h1 := fwd x⁻¹ (Subgroup.inv_mem _ hxV) (Subgroup.inv_mem _ hxU) _ hw
     have hinv : D.ρ ⟨x⁻¹, Subgroup.inv_mem _ hxU⟩ (D.ρ ⟨x, hxU⟩ w) = w := by
-      rw [← LinearEquiv.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul]
       have h1' : (⟨x⁻¹, Subgroup.inv_mem _ hxU⟩ * ⟨x, hxU⟩ :
           Subgroup.normalizer (u128 V V₁ : Set G)) = 1 := Subtype.ext (by simp)
       rw [h1', map_one]

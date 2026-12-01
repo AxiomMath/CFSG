@@ -203,7 +203,7 @@ public theorem pgl2_concrete_nonsplit_torus_centralizer_data
     subst h
     exact hlamNS IsSquare.zero
   have : Fact (Irreducible (X ^ 2 - C lam : K[X])) := ⟨
-    (X_pow_sub_C_irreducible_iff_of_prime (K := K) Nat.prime_two).2 (by
+    (irreducible_X_pow_sub_C_iff_of_prime (K := K) Nat.prime_two).2 (by
       intro b hb
       exact hlamNS ⟨b, by simpa [pow_two] using hb.symm⟩)⟩
   let f : K[X] := X ^ 2 - C lam

@@ -79,8 +79,8 @@ theorem pgl_sigma_pow_eq_one {K : Type} [Field K] [Finite K] (h2 : (2 : K) ≠ 0
     have h1 : 1 < Nat.card K := Finite.one_lt_card
     rw [hcardK, h0, pow_zero] at h1
     exact lt_irrefl 1 h1
-  have hN' : padicValNat 2 (p ^ f - 1) = r := by
-    rw [← hcardK]
+  have hN' : multiplicity 2 (p ^ f - 1) = r := by
+    rw [← hcardK, ← Nat.padicValNat_def]
     exact hN
   obtain ⟨i, -, hσi⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hσ)
   have hσf : orderOf σ ∣ f := by
@@ -96,9 +96,9 @@ theorem pgl_sigma_pow_eq_one {K : Type} [Field K] [Finite K] (h2 : (2 : K) ≠ 0
     have hev : Even f := by
       rw [even_iff_two_dvd]
       exact (dvd_pow_self 2 hpos.ne').trans h2i
-    have hbound := padicValNat.pow_two_sub_one_ge hp.one_lt hx hf0 hev
+    have hbound := Nat.multiplicity_pow_two_sub_one_ge hp.one_lt hx hf0 hev
     rw [hN'] at hbound
-    have hi2 : i ≤ padicValNat 2 f := (padicValNat_dvd_iff_le (p := 2) hf0).mp h2i
+    have hi2 : i ≤ multiplicity 2 f := (multiplicity_dvd_iff_le (p := 2) hf0).mp h2i
     omega
 
 theorem l2_pow_dichotomy {K : Type} [Field K] [Finite K] (h2 : (2 : K) ≠ 0) {r : ℕ} (hr : 4 ≤ r)

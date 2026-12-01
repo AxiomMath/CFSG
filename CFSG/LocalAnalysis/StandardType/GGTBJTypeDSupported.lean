@@ -400,7 +400,7 @@ theorem ggTBJTypeD_sideDatum_evenSupported {G : Type} [Group G] [Finite G] {p m 
     have hτi : ∀ i, τ (f2 i) = f1 i := by
       intro i
       have hh := congrArg (fun e : Fin S.card ↪ Fin m => e i) hτ
-      simpa only [Function.Embedding.smul_apply, Equiv.Perm.smul_def] using hh
+      simpa only [smul_apply, Equiv.Perm.smul_def] using hh
     refine ⟨τ, ?_⟩
     ext x
     constructor

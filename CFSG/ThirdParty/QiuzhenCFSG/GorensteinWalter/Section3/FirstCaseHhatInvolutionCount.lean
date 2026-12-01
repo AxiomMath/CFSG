@@ -515,7 +515,7 @@ public theorem firstCase_klein_commuting_fiber_card
       rw [c.H_eq_centralizer, Subgroup.mem_centralizer_singleton_iff]
       have hcomm : Commute (g * v * g⁻¹) (g * (z.1 : G) * g⁻¹) :=
         (z.2).conj g
-      simpa [hgv] using hcomm.eq.symm⟩
+      simpa [hgv] using hcomm.symm⟩
   let fInv : B → A := fun z =>
     ⟨⟨g⁻¹ * (z : G) * g, by
       refine ⟨?_, ?_⟩
@@ -534,7 +534,7 @@ public theorem firstCase_klein_commuting_fiber_card
           (c.Hhat.mul_mem (c.Hhat.inv_mem hgHhat) (c.H_le_Hhat z.2.2)) hgHhat⟩,
       by
         have hcomm : Commute (g⁻¹ * c.t * g) (g⁻¹ * (z : G) * g) := by
-          have hzC : (z : G) * c.t = c.t * (z : G) := by
+          have hzC : Commute (z : G) c.t := by
             simpa [c.H_eq_centralizer, Subgroup.mem_centralizer_singleton_iff]
               using z.2.2
           simpa [inv_inv] using (show Commute c.t (z : G) from hzC.symm).conj g⁻¹

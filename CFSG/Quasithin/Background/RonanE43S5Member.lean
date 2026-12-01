@@ -56,7 +56,7 @@ theorem s5_good {T H A V : Subgroup G} (hT : IsSylowIn 2 T ⊤) (hTH : T ≤ H) 
   have hMnorm : (((Y ⊓ A) ⊔ V).subgroupOf A).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hMA).mpr (hAH.trans hMn)
   have := hMnorm
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hmapn : ((((Y ⊓ A) ⊔ V).subgroupOf A).map φ).Normal := hMnorm.map φ hφs
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
     ((((Y ⊓ A) ⊔ V).subgroupOf A).map φ) with hbot | htop
@@ -119,7 +119,7 @@ theorem s5_pRank {T H A V : Subgroup G} (hT : IsSylowIn 2 T ⊤) (hAH : A ≤ H)
     CFSG.Open.pRank 2 (⊤ : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)) ≤ 2 := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   set R' : Subgroup ↥H := CFSG.pCore 2 ↥H with hR'
   set A' : Subgroup ↥H := A.subgroupOf H with hA'
   have hA'n : A'.Normal := Subgroup.normal_subgroupOf_of_le_normalizer hAn

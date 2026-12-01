@@ -63,7 +63,7 @@ private theorem shape240_card_centralizer_A5 {x : alternatingGroup (Fin 5)} (hx2
   rw [← h]
   congr 1
   ext y
-  simp [Subgroup.mem_centralizer_singleton_iff]
+  simp only [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 private noncomputable def shape240_conjCentralizerMulEquiv (b u : A5WrTwo) :
     ↥(Subgroup.centralizer ({u} : Set A5WrTwo)) ≃*

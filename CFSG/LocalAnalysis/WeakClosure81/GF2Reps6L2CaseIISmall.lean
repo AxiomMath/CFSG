@@ -272,7 +272,7 @@ private theorem parrottGen_reduce {K : Type*} [Field K] [Finite K]
     (by rw [hcommJ]; exact hb0J) (by rw [hcommJ]; exact hβJ))
   let t' : PGL2 K := c⁻¹ * t * c
   have ht'J : t' ∈ pslRange K := by
-    simpa [t'] using Subgroup.Normal.conj_mem (inferInstance : (pslRange K).Normal) t htJ c⁻¹
+    simpa [t'] using (inferInstance : (pslRange K).Normal).conj_mem t htJ c⁻¹
   have ht'sq : t' * t' = 1 := by
     simp only [t']
     calc (c⁻¹ * t * c) * (c⁻¹ * t * c) = c⁻¹ * (t * t) * c := by group

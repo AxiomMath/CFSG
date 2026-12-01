@@ -270,7 +270,8 @@ theorem step148HJHJCent4_of_cent5
     intro h
     apply hdc
     refine HJRes148.mem_sectionCentralizer_of_le_centralizer hJM hdA fun x _ => ?_
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hdαdef, h, one_mul, mul_one]
+    rw [Subgroup.mem_centralizer_singleton_iff, ← hdαdef, h]
+    simp
   obtain ⟨hYdeq, hYd6, -, hYdZ, hYdθ⟩ :=
     img148_yd_facts_of_j2 hY.2 hdA (hA3 d hdA) hYd hJ hYdJ hAJ hA6 hθ φ hdYd hdα1 hdα3
   have hdJα : dα ∈ img148 A Y J :=
@@ -294,7 +295,7 @@ theorem step148HJHJCent4_of_cent5
   obtain ⟨ψ5⟩ := hZ5
   have hZs : IsSimpleGroup ↥(img148 A Y (deltaZero A (lB A) (centPre148 A Y J))) := by
     have : IsSimpleGroup (alternatingGroup (Fin 5)) :=
-      (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+      alternatingGroup.isSimpleGroup (by simp)
     exact MulEquiv.isSimpleGroup ψ5
   have h3Z : 3 ∣ Nat.card ↥(img148 A Y (deltaZero A (lB A) (centPre148 A Y J))) := by
     rw [Nat.card_congr ψ5.toEquiv, KFacts.KS14.card_alternatingGroup_five_seven_ten.1]

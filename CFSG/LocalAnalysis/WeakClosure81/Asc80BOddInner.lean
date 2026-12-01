@@ -54,7 +54,7 @@ theorem involutionCentralizersGenerate_of_mulEquiv {X Y : Type} [Group X] [Group
     · intro hy
       refine ⟨e.symm y, ?_, by simp⟩
       apply e.injective
-      simpa using hy
+      simpa using hy.eq
   rw [hc', hc', hc', map_mul]
   simp
 

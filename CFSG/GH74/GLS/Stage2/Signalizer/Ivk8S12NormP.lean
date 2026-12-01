@@ -166,7 +166,7 @@ theorem exists_cent_part {M : Type*} [Group M] [Finite M] {G S₀ H : Subgroup M
           _ = e * (a * x * a⁻¹) := h
           _ = (a * e * a⁻¹) * (a * x * a⁻¹) := by rw [hae]
           _ = a * (e * x) * a⁻¹ := by group
-      simpa using h'
+      exact (commute_iff_eq x e).2 (by simpa using h')
   refine ⟨e, he, U, fun x hx => hW'G (inf_le_left (a := W') hx), fun x hx => ?_,
     hW'p.to_le inf_le_left, ?_, hnormU⟩
   · rw [hU, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff] at hx

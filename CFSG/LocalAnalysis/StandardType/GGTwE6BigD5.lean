@@ -43,7 +43,9 @@ private theorem ggTwE6BigD5_eq_twD_of_dict {lab : LargeEvenLabel}
       subst hr
       subst hd
       rfl
-  all_goals ((try split_ifs at ht); try exact absurd ht (by decide))
+  case D =>
+    split_ifs at ht
+  all_goals exact absurd ht (by decide)
 
 theorem ggTwE6BigD5_holds :
     GGTwE6BigD5 := by

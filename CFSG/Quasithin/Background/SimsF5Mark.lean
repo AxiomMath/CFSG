@@ -344,7 +344,7 @@ theorem mkTrvMat_act (φ : K ≃+* F4) {σ : K →+* K} (hσ : ∀ x, σ x = x ^
   fin_cases i <;>
   · simp [tU, hU, mkTrvMat, Matrix.mulVec, dotProduct, Fin.sum_univ_four, Matrix.one_apply,
       Matrix.vecMulVec_apply, hσ, sq]
-    try ring
+    ring
 
 @[expose] def mkXi (φ : K ≃+* F4) (j : Fin 45) : Fin 4 → K := fun i => φ.symm (uPt j i)
 

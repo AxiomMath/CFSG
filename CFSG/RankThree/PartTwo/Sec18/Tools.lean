@@ -16,7 +16,7 @@ theorem map_perfectResidual_le {X Y : Type*} [Group X] [Group Y] (f : X →* Y) 
     (perfectResidual X).map f ≤ perfectResidual Y := by
   rw [perfectResidual, perfectResidual]
   refine le_iInf fun n => ?_
-  exact (Subgroup.map_mono (iInf_le _ n)).trans (map_derivedSeries_le_derivedSeries f n)
+  exact (Subgroup.map_mono (iInf_le _ n)).trans (Subgroup.map_derivedSeries_le_derivedSeries f n)
 
 theorem exists_map_conj_eq_of_isSylowOf {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {B B' N : Subgroup G} (hB : CFSG.ABGLocalTools.IsSylowOf p B N)

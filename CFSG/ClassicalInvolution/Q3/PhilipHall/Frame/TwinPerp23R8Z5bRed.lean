@@ -27,8 +27,10 @@ theorem no_order_four_inf {Ω : Set (Subgroup Y)} (hΩ : HypOmegaGen Ω) {K J : 
     Subgroup.orderOf_dvd_natCard _ (Subgroup.mem_inf.mpr ⟨hxK, hxJ⟩)
   rw [hx4] at hdvd
   have hne0 : Nat.card ↥(K ⊓ J) ≠ 0 := Nat.card_pos.ne'
-  have h2 : 2 ≤ padicValNat 2 (Nat.card ↥(K ⊓ J)) :=
-    (padicValNat_dvd_iff_le (p := 2) hne0).mp (by rw [show (2 : ℕ) ^ 2 = 4 by norm_num]; exact hdvd)
+  have h2 : 2 ≤ padicValNat 2 (Nat.card ↥(K ⊓ J)) := by
+    rw [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le (p := 2) hne0).mp
+      (by rw [show (2 : ℕ) ^ 2 = 4 by norm_num]; exact hdvd)
   have h1 := (hΩ.omega4 K hK J hJ hne).1
   omega
 

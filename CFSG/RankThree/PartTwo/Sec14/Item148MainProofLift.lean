@@ -89,7 +89,8 @@ theorem img148_inf_centralizer_alpha148 (hAY : A ≤ Subgroup.normalizer (Y : Se
   · rintro x hx
     obtain ⟨d, hdM, ⟨hdJ, hdc⟩, rfl⟩ := mem_img148_iff.mp hx
     refine Subgroup.mem_inf.mpr ⟨mem_img148_iff.mpr ⟨d, hdM, hdJ, rfl⟩, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, alpha148_eq_mk', ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, alpha148_eq_mk',
+      ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hdc)
 

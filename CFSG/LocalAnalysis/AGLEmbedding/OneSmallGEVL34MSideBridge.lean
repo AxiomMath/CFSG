@@ -222,7 +222,7 @@ theorem L34MSide.hasPrimeConstraint_of_l34 (hKZ : KFactMSideAlmostSimpleE27)
     rw [Sylow.coe_mapSurjective, Sylow.coe_subgroup_smul, hSPc]
     rintro _ ⟨w, hw, rfl⟩
     obtain ⟨y, hy, rfl⟩ := Subgroup.mem_smul_pointwise_iff_exists _ _ _ |>.mp hw
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     have hyP : (y : G) ∈ (P : Subgroup G) := Subgroup.mem_subgroupOf.mp hy

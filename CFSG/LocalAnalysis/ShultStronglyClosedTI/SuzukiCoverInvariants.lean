@@ -54,7 +54,7 @@ theorem suzukiCoverDerived_irreducible (hm : 0 < m) :
       exact ht ▸ hR t w.val w.property
 
 theorem suzukiCoverAbelian_additive_action (hm : 0 < m) (x : Kˣ)
-    (v : Additive (Abelianization (suzukiCoverRoot m))) :
+    (v : Additive (Group.Abelianization (suzukiCoverRoot m))) :
     (suzukiCoverAbelianEquiv m hm).toAdditiveLeft
       (Additive.ofMul (coverAbelianAction (suzukiCoverRoot m) (suzukiCoverTorus m)
         (suzukiCoverTorus_le_normalizer m) (suzukiCoverTorusHom m x) v.toMul)) =
@@ -71,8 +71,8 @@ theorem suzukiCoverAbelian_inverse_action (hm : 0 < m) (x : Kˣ) (v : K) :
     AddEquiv.apply_symm_apply]
 
 theorem suzukiCoverAbelian_invariant_eq_zero (hm : 0 < m)
-    (b : Additive (Abelianization (suzukiCoverRoot m)) →+
-      Additive (Abelianization (suzukiCoverRoot m)) →+ ZMod 2)
+    (b : Additive (Group.Abelianization (suzukiCoverRoot m)) →+
+      Additive (Group.Abelianization (suzukiCoverRoot m)) →+ ZMod 2)
     (hb : CoverAbelianInvariant (suzukiCoverRoot m) (suzukiCoverTorus m)
       (suzukiCoverTorus_le_normalizer m) b) : b = 0 := by
   let e := (suzukiCoverAbelianEquiv m hm).toAdditiveLeft

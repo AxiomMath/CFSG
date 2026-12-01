@@ -19,8 +19,7 @@ private lemma ntpA2lang_toGL_map {L : Type*} [Field L] (Fr : L →+* L) (X : SL(
       Matrix.GeneralLinearGroup.map Fr (Matrix.SpecialLinearGroup.toGL X) := by
   apply Units.ext
   simp only [Matrix.SpecialLinearGroup.coe_GL_coe_matrix,
-    Matrix.SpecialLinearGroup.map_apply_coe, Matrix.GeneralLinearGroup.val_map_apply,
-    RingHom.mapMatrix_apply]
+    Matrix.SpecialLinearGroup.map_apply_coe, Matrix.GeneralLinearGroup.val_map_apply]
 
 theorem ntpA2_lang
     {f : ℕ} (hf : 1 ≤ f) {L : Type} [Field L] [IsAlgClosed L] [CharP L 2]

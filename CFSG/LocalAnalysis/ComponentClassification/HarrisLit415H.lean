@@ -146,10 +146,9 @@ theorem isPGroup_centralizer_K₂_of {X : Type} [Group X] [Finite X] {β t z₁ 
       mem_centralizer_singleton_iff.mp (mem_inf.mp (mem_inf.mp hx').1).1
     have hxK : ∀ k ∈ K₂, k * x = x * k := mem_centralizer_iff.mp (mem_inf.mp hx').2
     refine mem_inf.mpr ⟨?_, ?_⟩
-    · rw [mem_centralizer_singleton_iff, QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul,
-        ← QuotientGroup.mk_mul]
-      congr 1
-      exact Subtype.ext hxz
+    · rw [mem_centralizer_singleton_iff]
+      have hxM : Commute x (⟨z₁, hz₁M⟩ : ↥M) := Subtype.ext hxz
+      exact hxM.map (QuotientGroup.mk' (pPrimeCore 2 ↥M))
     · rw [mem_centralizer_iff]
       intro k hk
       rw [← hK₂map] at hk

@@ -243,7 +243,7 @@ theorem conj_mem_stab {G : Type} [Group G] (T Inn E : Subgroup G) [Inn.Normal] {
     (Subgroup.normalizer (E : Set G)).mul_mem
       ((Subgroup.normalizer (E : Set G)).mul_mem hwE hg.1.2)
       ((Subgroup.normalizer (E : Set G)).inv_mem hwE)⟩, ?_⟩
-  · exact Subgroup.Normal.conj_mem inferInstance g hg.1.1.2 w
+  · exact Subgroup.Normal.conj_mem (H := Inn) (self := inferInstance) g hg.1.1.2 w
   · refine Subgroup.mem_centralizer_iff.mpr ?_
     intro h hh
     rw [Set.mem_singleton_iff] at hh

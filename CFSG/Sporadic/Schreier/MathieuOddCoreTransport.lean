@@ -27,7 +27,7 @@ theorem map_centralizer_equiv (ψ : G ≃* H) (t : G) :
   simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨g, hg, rfl⟩
-    rw [← map_mul, ← map_mul, hg]
+    exact hg.map ψ.toMonoidHom
   · intro hh
     refine ⟨ψ.symm h, ?_, by simp⟩
     apply ψ.injective

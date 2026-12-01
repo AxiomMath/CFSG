@@ -102,11 +102,11 @@ theorem exists_normal_section_blockPL₂ {M S L T : Subgroup G} (h : BlockL28Hyp
 theorem perfectCoreThree_of_perfect {Q : Type*} [Group Q] [Finite Q]
     (hQ : commutator Q = ⊤) (h3 : 3 ∣ Nat.card Q) : PerfectCoreThree Q := by
   intro k hk
-  have hall : ∀ n, derivedSeries Q n = ⊤ := by
+  have hall : ∀ n, Subgroup.derivedSeries Q n = ⊤ := by
     intro n
     induction n with
-    | zero => exact derivedSeries_zero Q
-    | succ n ih => rw [derivedSeries_succ, ih, ← commutator_def]; exact hQ
+    | zero => exact Subgroup.derivedSeries_zero Q
+    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def]; exact hQ
   right
   rw [hall k, Subgroup.card_top]
   exact h3
@@ -137,11 +137,11 @@ theorem perfectCoreThree_of_hasLeviBlocks {Q P : Type} [Group Q] [Finite Q] [Gro
     (hπ : Function.Surjective π) : PerfectCoreThree P := by
   have : Finite P := Finite.of_surjective π hπ
   intro k hk
-  by_cases hbot : derivedSeries P k = ⊥
+  by_cases hbot : Subgroup.derivedSeries P k = ⊥
   · exact Or.inl hbot
   right
-  set D := derivedSeries P k with hD
-  have hDD : ⁅D, D⁆ = D := by rw [hD, ← derivedSeries_succ]; exact hk
+  set D := Subgroup.derivedSeries P k with hD
+  have hDD : ⁅D, D⁆ = D := by rw [hD, ← Subgroup.derivedSeries_succ]; exact hk
   have : Nontrivial ↥D := (Subgroup.nontrivial_iff_ne_bot D).mpr hbot
   have : Group.IsPerfect ↥D := Subgroup.isPerfect_iff.mpr hDD
   obtain ⟨M, hMn, -, hsimple⟩ :=
@@ -155,7 +155,7 @@ theorem perfectCoreThree_of_hasLeviBlocks {Q P : Type} [Group Q] [Finite Q] [Gro
     have : IsMulCommutative (↥D ⧸ M) := ⟨⟨fun a b => hcomm a b⟩⟩
     have : Nontrivial (↥D ⧸ M) := hsimple.toNontrivial
     exact Group.IsPerfect.not_isMulCommutative (↥D ⧸ M) inferInstance
-  have hNn : (D.comap π).Normal := Subgroup.Normal.comap inferInstance π
+  have hNn : (D.comap π).Normal := (Subgroup.derivedSeries_normal P k).comap π
   let f : ↥(D.comap π) →* ↥D ⧸ M := (QuotientGroup.mk' M).comp (π.subgroupComap D)
   have hf : Function.Surjective f := by
     refine (QuotientGroup.mk'_surjective M).comp ?_

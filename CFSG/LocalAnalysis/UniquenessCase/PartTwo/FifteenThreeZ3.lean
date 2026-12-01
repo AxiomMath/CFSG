@@ -810,7 +810,7 @@ theorem s15_Three_rk_tilde (h1217 : R1217 D) (h : Hyp151 D V₀ V L) (hV : IsEle
   change Nat.card (Vtil (v1Sub D.M V₀ V hV L) V hV) = 4 at hc
   rw [v1Sub_of_ne_bot D.M V₀ V hV L hV0] at hc
   show padicValNat 2 (Nat.card ↥(⊤ : Subgroup (Vtil V₀ V hV))) = 2
-  rw [Subgroup.card_top, hc, show (4 : ℕ) = 2 ^ 2 by norm_num, padicValNat.prime_pow]
+  rw [Subgroup.card_top, hc, show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem s15_Three_case_three (h127 : R127 D) (h1217 : R1217 D) (hTen : RTenP153 D)
     (h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 V) (hL : barSub V₀ V hV L ≠ ⊥)

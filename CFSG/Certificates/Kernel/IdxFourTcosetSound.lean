@@ -59,7 +59,7 @@ theorem thPow_spec {n : ℕ} (hn : n < 4096) :
   | i + 1 => by
     obtain ⟨h1, h2⟩ := thPow_spec hn i
     change thK (thPow i n) < 4096 ∧ vecOf (thK (thPow i n)) = _
-    rw [thK_eq, vecOf_theta0N h1, h2, pow_succ', LinearEquiv.mul_apply, thetaU_apply]
+    rw [thK_eq, vecOf_theta0N h1, h2, pow_succ', mul_apply_eq_comp, thetaU_apply]
     exact ⟨theta0N_lt h1, rfl⟩
 
 theorem fld_xor (a b c : ℕ) : fld (a ^^^ b) c = fld a c ^^^ fld b c := by

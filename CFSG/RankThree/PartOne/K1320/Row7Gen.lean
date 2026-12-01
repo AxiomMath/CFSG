@@ -100,7 +100,7 @@ theorem spRevEquiv_shortBlock [CharP K 2] (A : SL(2, K)) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [CFSG.LieType.Steinberg.Sp.blockMat, blk4, spIdx, Matrix.one_apply, Matrix.fromBlocks,
-      h3, Matrix.adjugate_fin_two, Matrix.transpose_apply]
+      h3, Matrix.adjugate_fin_two, Function.swap_def]
   all_goals exact CharTwo.neg_eq _
 
 theorem spBlock_sup_spBlock'_eq_top [CharP K 2] :

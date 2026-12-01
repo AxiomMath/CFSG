@@ -267,7 +267,7 @@ theorem ggFieldOuterInvAt_of_modelData
       refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
       have h := congrArg (fun x : C => Θ x) hg
       rw [map_mul, map_mul, hb'Θ] at h
-      simpa only [Subgroup.coe_mul] using Subtype.ext_iff.mp h
+      exact Subtype.ext_iff.mp h
   have hcomp : ∃ L₁' : Subgroup C, IsComponentOf L₁' (Subgroup.centralizer {b'}) := by
     refine ⟨(L₁.subgroupOf (ggG0 p B x L D J)).map Θ.symm.toMonoidHom, ?_⟩
     have hKQ : IsComponentOf (L₁.subgroupOf (ggG0 p B x L D J))
@@ -287,7 +287,7 @@ theorem ggFieldOuterInvAt_of_modelData
     rw [Subgroup.mem_centralizer_singleton_iff] at hg ⊢
     have h := congrArg (fun x : C => Θ x) hg
     rw [map_mul, map_mul, hb'Θ] at h
-    simpa only [Subgroup.coe_mul] using Subtype.ext_iff.mp h
+    exact Subtype.ext_iff.mp h
   have hgr : (Θ g : G) ∈ Subgroup.centralizer {r} :=
     hle (Subgroup.mem_inf.mpr ⟨hgG0, hgb⟩)
   have hfix : φr (Θ g) = Θ g := by

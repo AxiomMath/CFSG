@@ -34,7 +34,7 @@ theorem ggIndep_order_ineq {p N : ℕ} (hp : 5 ≤ p) (hN : 10 ≤ N) :
     8 * (p ^ (N - 1) * (6 * (p - 1) * Nat.factorial N)) < p ^ ((N - 1) * (N - 2) / 2) := by
   have hp0 : 0 < p := by omega
   refine Nat.le_induction (m := 10)
-    (P := fun n _ => 8 * (p ^ (n - 1) * (6 * (p - 1) * Nat.factorial n)) <
+    (motive := fun n _ => 8 * (p ^ (n - 1) * (6 * (p - 1) * Nat.factorial n)) <
       p ^ ((n - 1) * (n - 2) / 2)) ?base ?step N hN
   · have hExp : (10 - 1) * (10 - 2) / 2 = 36 := by norm_num
     rw [hExp]
@@ -97,7 +97,7 @@ theorem ggIndep_order_ineq_N {p N : ℕ} (hp : 3 ≤ p) (hN : 9 ≤ N) :
     8 * (p ^ N * (6 * (p - 1) * Nat.factorial N)) < p ^ (N * (N - 1) / 2) := by
   have hp0 : 0 < p := by omega
   refine Nat.le_induction (m := 9)
-    (P := fun n _ => 8 * (p ^ n * (6 * (p - 1) * Nat.factorial n)) <
+    (motive := fun n _ => 8 * (p ^ n * (6 * (p - 1) * Nat.factorial n)) <
       p ^ (n * (n - 1) / 2)) ?base ?step N hN
   · have hExp : 9 * (9 - 1) / 2 = 36 := by norm_num
     rw [hExp]

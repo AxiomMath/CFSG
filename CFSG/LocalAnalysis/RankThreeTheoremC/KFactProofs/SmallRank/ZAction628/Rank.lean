@@ -856,7 +856,7 @@ theorem fixedSpace_exists_sub {R : Subgroup K} {t : K} (hR : IsExt2 R t) {f : �
       ∀ u ∈ U, ρ ⟨t, hR.t_mem⟩ u = -u := by
   have hmem : ∀ u : W, u ∈ LinearMap.ker (ρ ⟨t, hR.t_mem⟩ + 1) ↔ ρ ⟨t, hR.t_mem⟩ u = -u := by
     intro u
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply]
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self]
     exact add_eq_zero_iff_eq_neg
   refine ⟨LinearMap.ker (ρ ⟨t, hR.t_mem⟩ + 1), ?_, ?_, fun u hu => (hmem u).1 hu⟩
   · obtain ⟨w₀, hw₀⟩ := hnt

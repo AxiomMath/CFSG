@@ -107,7 +107,7 @@ theorem Rbar_le_sup_of_spCase (hSp : SpCase H C ht ht1 hVQ) :
     set e := resV H.conj_mem t ⟨S.ρ j, hj⟩ with he
     have heR : e ∈ RmodN S g t := by rw [← range_resV H.conj_mem t]; exact ⟨_, rfl⟩
     have hea := resV_aV H.conj_mem ht hj htj
-    have heI : e ∈ TauCeti.BilinForm.isometryGroup β := hSp.eq_sp ▸ heR
+    have heI : e ∈ LinearMap.BilinForm.isometryGroup β := hSp.eq_sp ▸ heR
     rw [LhmodN_eq_map_conj H ht htj heR hea, hSp.LmodN_eq]
     apply le_antisymm
     · rintro _ ⟨w, hw, rfl⟩

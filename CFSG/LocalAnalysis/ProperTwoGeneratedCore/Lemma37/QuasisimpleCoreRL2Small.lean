@@ -143,7 +143,7 @@ theorem false_of_isCyclic_sup [Finite G] (hperf : Group.IsPerfect G) (hc : PartC
     (hy : y ∉ Q ⊔ P₁) (hyy : y * y ∈ P₁)
     (hPc : IsCyclic (P₁ ⊔ Subgroup.zpowers y : Subgroup G)) : False := by
   obtain ⟨c, n, hcP, hco, hn, -⟩ := hc.exists_generator hcyc
-  obtain ⟨g, hgP⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top _).mp hPc
+  obtain ⟨g, hgP⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq _).mp hPc
   have hgP' : g ∈ P₁ ⊔ Subgroup.zpowers y := hgP ▸ Subgroup.mem_zpowers g
   have hgo : orderOf g = 2 ^ (n + 1) := by
     rw [← Nat.card_zpowers, hgP, hc.card_sup_zpowers hyT hy hyy, ← hcP, Nat.card_zpowers, hco,

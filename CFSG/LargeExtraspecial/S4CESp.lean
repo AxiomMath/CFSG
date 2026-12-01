@@ -102,7 +102,7 @@ theorem IsSpBasis.toMatrix_eq (hc : IsSpBasis β c) :
     simp
 
 theorem IsSpBasis.le_range_spIota (hc : IsSpBasis β c) :
-    TauCeti.BilinForm.isometryGroup β ≤ (spIota c).range := by
+    LinearMap.BilinForm.isometryGroup β ≤ (spIota c).range := by
   intro f hf
   set M := (glAut c).symm f
   have hM : M ∈ StatedSp n (ZMod 2) := by
@@ -110,7 +110,7 @@ theorem IsSpBasis.le_range_spIota (hc : IsSpBasis β c) :
     have hcomp : β.comp ((f : V ≃ₗ[ZMod 2] V) : V →ₗ[ZMod 2] V)
         ((f : V ≃ₗ[ZMod 2] V) : V →ₗ[ZMod 2] V) = β := by
       ext x y
-      exact TauCeti.BilinForm.mem_isometryGroup_iff.mp hf x y
+      exact LinearMap.BilinForm.mem_isometryGroup_iff.mp hf x y
     have h := LinearMap.BilinForm.toMatrix_comp c c β ((f : V ≃ₗ[ZMod 2] V) : V →ₗ[ZMod 2] V)
       ((f : V ≃ₗ[ZMod 2] V) : V →ₗ[ZMod 2] V)
     rw [hcomp, show f = glAut c M from (MulEquiv.apply_symm_apply _ f).symm, toMatrix_glAut,

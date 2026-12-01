@@ -294,7 +294,7 @@ private theorem matAut_x_mul_G (N : Matrix (Fin 4) (Fin 4) (ZMod 2)) (w w' : Fin
     simp only [Matrix.mul_apply, Fin.sum_univ_six] <;>
     simp [matAut_x_row_zero, matAut_x_row_ne, matAut_G_row0, matAut_G_row1, matAut_G_row2,
       matAut_G_row3, matAut_G_row4, matAut_G_row5, matAut_predIdx, matAut_add_self] <;>
-    try ring
+    ring
 
 private theorem matAut_y_mul_G (N : Matrix (Fin 4) (Fin 4) (ZMod 2)) (w w' : Fin 4 → ZMod 2)
     (k : Fin 4) :
@@ -306,7 +306,7 @@ private theorem matAut_y_mul_G (N : Matrix (Fin 4) (Fin 4) (ZMod 2)) (w w' : Fin
     simp [matAut_y_col_five, matAut_y_col_ne, matAut_G_row0, matAut_G_row1, matAut_G_row2,
       matAut_G_row3, matAut_G_row4, matAut_G_row5, matAut_predIdx, Pi.single_apply,
       matAut_sum_single] <;>
-    try ring
+    ring
 
 private theorem matAut_t_mul_G (N : Matrix (Fin 4) (Fin 4) (ZMod 2)) (w w' : Fin 4 → ZMod 2) :
     matAut_x (0 : Fin 4 → ZMod 2) 1 * matAut_G N w w' =
@@ -398,7 +398,7 @@ private theorem matAut_mat_mul_same (i : Fin 6) (hi0 : i ≠ 0) :
       Matrix.single (0 : Fin 6) (5 : Fin 6) 1 = 0 := by
     rw [Matrix.single_mul_single_of_ne (h := hi0)]
   simp only [Matrix.add_mul, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one, hAB, hBA, hBE,
-    hAE, Matrix.zero_mul]; try abel
+    hAE, Matrix.zero_mul]; abel
 
 private theorem matAut_mat_mul_diff (i j : Fin 6) (hij : i ≠ j) :
     (1 + Matrix.single (0 : Fin 6) i (1 : ZMod 2)) *
@@ -409,7 +409,7 @@ private theorem matAut_mat_mul_diff (i j : Fin 6) (hij : i ≠ j) :
     rw [Matrix.single_mul_single_of_ne (h := hij)]
   have hBA : Matrix.single j (5 : Fin 6) (1 : ZMod 2) * Matrix.single (0 : Fin 6) i 1 = 0 := by
     rw [Matrix.single_mul_single_of_ne (h := (by decide : (5 : Fin 6) ≠ 0))]
-  simp only [Matrix.add_mul, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one, hAB, hBA]; try abel
+  simp only [Matrix.add_mul, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one, hAB, hBA]; abel
 
 private theorem matAut_elem_comm (k l : Fin 4) :
     elem 0 (matAut_succIdx k) * elem (matAut_succIdx l) 5 =

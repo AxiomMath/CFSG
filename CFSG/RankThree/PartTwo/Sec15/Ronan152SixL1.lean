@@ -165,17 +165,18 @@ theorem exists_mem_pCoreOf_centralizer (h142 : Item142AllS14) {A L : Subgroup G}
       exact ⟨⟨d, hdL⟩, hdS3, rfl⟩
     · rw [Sylow.coe_mapSurjective]
       rintro _ ⟨s, hs, rfl⟩
-      have hs' := hS3d hs
-      rw [Subgroup.mem_centralizer_singleton_iff] at hs' ⊢
-      rw [hz, ← map_mul, ← map_mul, hs']
+      have hs' : Commute s (⟨d, hdL⟩ : ↥L) :=
+        Subgroup.mem_centralizer_singleton_iff.mp (hS3d hs)
+      rw [Subgroup.mem_centralizer_singleton_iff, hz]
+      exact hs'.map ρ
   have hDz : (D.subgroupOf L).map ρ ≤ Subgroup.centralizer ({z} : Set (↥L ⧸ θ)) := by
     rintro _ ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    have hyd : (y : G) * d = d * y :=
-      Subgroup.mem_centralizer_singleton_iff.mp (hDd (Subgroup.mem_subgroupOf.mp hy))
-    rw [hz, ← map_mul, ← map_mul]
-    congr 1
-    exact Subtype.ext hyd
+    have hyc : Commute y (⟨d, hdL⟩ : ↥L) := by
+      rw [commute_iff_eq]
+      exact Subtype.ext
+        (Subgroup.mem_centralizer_singleton_iff.mp (hDd (Subgroup.mem_subgroupOf.mp hy))).eq
+    rw [Subgroup.mem_centralizer_singleton_iff, hz]
+    exact hyc.map ρ
   have hθL2 : IsPGroup 2 θ := isPGroup_theta_of_j2 h hJ
   have hF60 := card_map_eq_sixty hXs hX60 hJ hθL2 hDX hDL hDtop hDp hz1 hzc hDz
   have hD120 : 120 ∣ Nat.card D := by

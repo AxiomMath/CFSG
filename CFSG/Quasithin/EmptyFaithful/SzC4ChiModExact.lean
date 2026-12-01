@@ -200,8 +200,12 @@ theorem delta_exact {A M B : Type} [Group A] [Group M] [Group B] [Finite A] [Fin
   let _ : CommGroup M := { ‹Group M› with mul_comm := mul_comm_of_sq hM }
   have hP := card_Kp_exact hM ι π hι hπ hex φA φM φB h7 h1 h2
   have hT := card_Kt_exact hM ι π hι hπ hex φA φM φB h7 h1 h2
-  rw [delta, delta, delta, hP, hT, padicValNat.mul (card_Kp_pos φA).ne' (card_Kp_pos φB).ne',
-    padicValNat.mul (card_Kt_pos φA).ne' (card_Kt_pos φB).ne']
+  have hmul : ∀ {a b : ℕ}, a ≠ 0 → b ≠ 0 →
+      padicValNat 2 (a * b) = padicValNat 2 a + padicValNat 2 b := by
+    intro a b ha hb
+    rw [Nat.padicValNat_def, Nat.padicValNat_def, Nat.padicValNat_def, Nat.multiplicity_mul ha hb]
+  rw [delta, delta, delta, hP, hT, hmul (card_Kp_pos φA).ne' (card_Kp_pos φB).ne',
+    hmul (card_Kt_pos φA).ne' (card_Kt_pos φB).ne']
   push_cast
   ring
 

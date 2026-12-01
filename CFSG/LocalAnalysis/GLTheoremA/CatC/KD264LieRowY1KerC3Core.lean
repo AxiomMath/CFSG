@@ -125,7 +125,7 @@ omit [FiniteDimensional K V] in
 theorem decomp (h3 : (3 : K) ≠ 0) (hΓ : Nat.card Γ = 27) (hexp : ∀ g : Γ, g ^ 3 = 1)
     (hcomm : ∀ g h : Γ, g * h = h * g) (v : V) : v = ∑ o, Qf ρ o v := by
   have h := congrArg (fun f : Module.End K V => f v) (Qf_sum (ρ := ρ) h3 hΓ hexp hcomm).symm
-  simpa [LinearMap.sum_apply, Module.End.one_apply] using h
+  simpa [LinearMap.sum_apply, one_apply_eq_self] using h
 
 omit [FiniteDimensional K V] in
 theorem Qf_bilin (B : LinearMap.BilinForm K V)
@@ -163,7 +163,7 @@ theorem range_nondeg (h3 : (3 : K) ≠ 0) (hΓ : Nat.card Γ = 27) (hexp : ∀ g
     have h0 : Qf ρ (some F) (Qf ρ o v) = 0 := by
       have := congrArg (fun f : Module.End K V => f v)
         (Qf_orth (ρ := ρ) h3 hΓ hexp hcomm (o₁ := some F) (o₂ := o) (fun h => ho h.symm))
-      simpa [Module.End.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     rw [h0, map_zero]
 
 theorem range_two_le (h3 : (3 : K) ≠ 0) (hΓ : Nat.card Γ = 27) (hexp : ∀ g : Γ, g ^ 3 = 1)
@@ -180,7 +180,7 @@ theorem range_two_le (h3 : (3 : K) ≠ 0) (hΓ : Nat.card Γ = 27) (hexp : ∀ g
   obtain ⟨w0, hw0mem, hw0ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
   have hw0 : (⟨w0, hw0mem⟩ : LinearMap.range (Qf ρ (some F))) ≠ 0 :=
     fun h => hw0ne (congrArg Subtype.val h)
-  have key := (finrank_eq_one_iff_of_nonzero' _ hw0).1 h1
+  have key := (finrank_eq_one_iff_of_ne_zero' _ hw0).1 h1
   apply hw0ne
   apply range_nondeg h3 hΓ hexp hcomm B hB hnd F w0 hw0mem
   intro w' hw'
@@ -276,7 +276,7 @@ theorem core_exists (h3 : (3 : K) ≠ 0) (hΓ : Nat.card Γ = 27) (hexp : ∀ g 
     cases o with
     | none =>
       have := congrArg (fun f : Module.End K V => f v) (left_mul_avTop (ρ := ρ) g)
-      simpa [Module.End.mul_apply, Qf] using this
+      simpa [mul_apply_eq_comp, Qf] using this
     | some F =>
       by_cases hr : LinearMap.range (Qf ρ (some F)) = ⊥
       · have h0 : Qf ρ (some F) = 0 := LinearMap.range_eq_bot.1 hr
@@ -289,7 +289,7 @@ theorem core_exists (h3 : (3 : K) ≠ 0) (hΓ : Nat.card Γ = 27) (hexp : ∀ g 
         have := congrArg (fun f : Module.End K V => f v)
           (show ρ g * Qf ρ (some F) = Qf ρ (some F) by
             rw [Qf_some_of_mem hmem, mul_sub, left_mul_av hgFg, left_mul_avTop g])
-        simpa [Module.End.mul_apply] using this
+        simpa [mul_apply_eq_comp] using this
   have hTzero : Module.finrank K (LinearMap.range (Qf ρ none)) = 0 := by
     have hAS : 6 ≤ ∑ F ∈ S, Module.finrank K (LinearMap.range (Qf ρ (some F))) := by
       have : 3 * 2 ≤ S.card * 2 := Nat.mul_le_mul_right 2 hS3

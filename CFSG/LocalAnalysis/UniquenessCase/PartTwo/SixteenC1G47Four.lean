@@ -43,7 +43,7 @@ private theorem selfRecip_dvd {p : (ZMod 2)[X]} (hm : p.Monic) (hd : p.natDegree
     · simp [Finset.sum_range_succ, h0, h1] at hsum
       refine ⟨3, by norm_num, by norm_num, ?_⟩
       rw [hsum]
-      exact ⟨X + 1, by rw [CharTwo.sub_eq_add]; ring_nf; try reduce_mod_char⟩
+      exact ⟨X + 1, by rw [CharTwo.sub_eq_add]; ring_nf; reduce_mod_char⟩
   · have h0 : p.coeff 0 = 1 := by
       have := hc 0 (by norm_num)
       simpa [hlead] using this
@@ -58,7 +58,7 @@ private theorem selfRecip_dvd {p : (ZMod 2)[X]} (hm : p.Monic) (hd : p.natDegree
       simp [Finset.sum_range_succ, h0, h1, h2] at hsum
       refine ⟨4, by norm_num, by norm_num, ?_⟩
       rw [hsum]
-      exact ⟨X + 1, by rw [CharTwo.sub_eq_add]; ring_nf; try reduce_mod_char⟩
+      exact ⟨X + 1, by rw [CharTwo.sub_eq_add]; ring_nf; reduce_mod_char⟩
   · have h0 : p.coeff 0 = 1 := by
       have := hc 0 (by norm_num)
       simpa [hlead] using this
@@ -73,17 +73,17 @@ private theorem selfRecip_dvd {p : (ZMod 2)[X]} (hm : p.Monic) (hd : p.natDegree
       simp [Finset.sum_range_succ, h0, h1, h2, h3] at hsum
       refine ⟨6, by norm_num, by norm_num, ?_⟩
       rw [hsum]
-      exact ⟨X ^ 2 + X + 1, by rw [CharTwo.sub_eq_add]; ring_nf; try reduce_mod_char⟩
+      exact ⟨X ^ 2 + X + 1, by rw [CharTwo.sub_eq_add]; ring_nf; reduce_mod_char⟩
     · have h1 : p.coeff 1 = 0 := h13 ▸ h3
       simp [Finset.sum_range_succ, h0, h1, h2, h3] at hsum
       refine ⟨6, by norm_num, by norm_num, ?_⟩
       rw [hsum]
-      exact ⟨X ^ 2 + 1, by rw [CharTwo.sub_eq_add]; ring_nf; try reduce_mod_char⟩
+      exact ⟨X ^ 2 + 1, by rw [CharTwo.sub_eq_add]; ring_nf; reduce_mod_char⟩
     · have h1 : p.coeff 1 = 1 := h13 ▸ h3
       simp [Finset.sum_range_succ, h0, h1, h2, h3] at hsum
       refine ⟨5, by norm_num, by norm_num, ?_⟩
       rw [hsum]
-      exact ⟨X + 1, by rw [CharTwo.sub_eq_add]; ring_nf; try reduce_mod_char⟩
+      exact ⟨X + 1, by rw [CharTwo.sub_eq_add]; ring_nf; reduce_mod_char⟩
 
 private theorem charpoly_inv_eq_reverse {d : ℕ} (A : Matrix (Fin d) (Fin d) (ZMod 2))
     (hA : IsUnit A) : A⁻¹.charpoly = A.charpoly.reverse := by

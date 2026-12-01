@@ -193,7 +193,7 @@ theorem ctufSiegel_transvection {p q : Fin N} (hpq : p ≠ q) (a : F) {i j : Fin
   obtain ⟨w, rfl⟩ := (ctuCoord N ε).surjective a'
   obtain ⟨w', rfl⟩ := (ctuCoord N ε).surjective b'
   rw [ctufSiegel_apply_ctuCoord, Matrix.sub_apply, Matrix.add_apply, single_apply, single_apply,
-    one_apply]
+    Matrix.one_apply]
   simp only [(ctuCoord N ε).injective.eq_iff]
   rcases w with (u | u) | k <;> rcases w' with (v | v) | k'
   · simp only [fromBlocks_apply₁₁, ctufSiegelMat, SpecialLinearGroup.transvection_coe,
@@ -606,7 +606,7 @@ theorem spThreeUnitaryOddSiegelAlignInput_holds : SpThreeUnitaryOddSiegelAlignIn
     intro A B hAB
     ext i j
     have h := congrArg (fun X : SL(2, F') => (X : Matrix (Fin 2) (Fin 2) F') i j) hAB
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, map_apply] at h
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, map_apply] at h
     exact θ.injective h
   have hmapθs : Function.Surjective (SpecialLinearGroup.map (n := Fin 2) (θ : F →+* F')) := by
     intro B

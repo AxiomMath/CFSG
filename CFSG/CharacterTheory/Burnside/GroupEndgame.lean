@@ -132,7 +132,7 @@ theorem isSolvable_of_card_eq_prime_pow_mul_prime_pow_of_simple_case
   have hP : ∀ n, P n := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro H _ _ c e hHcard hn
       by_cases hsimple : IsSimpleGroup H
       · exact simple_case H c e (hHcard.trans hn) hsimple

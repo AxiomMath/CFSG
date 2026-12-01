@@ -169,6 +169,6 @@ theorem mem_of_sq_eq_one {G : Type*} [Group G] {K S O Y : Subgroup G}
 theorem conj_mem_map_subtype {G : Type*} [Group G] {P : Subgroup G} (Y : Subgroup ↥P) [Y.Normal]
     {p y : G} (hp : p ∈ P) (hy : y ∈ Y.map P.subtype) : p * y * p⁻¹ ∈ Y.map P.subtype := by
   obtain ⟨y', hy', rfl⟩ := hy
-  exact ⟨⟨p, hp⟩ * y' * ⟨p, hp⟩⁻¹, Subgroup.Normal.conj_mem inferInstance y' hy' _, rfl⟩
+  exact ⟨⟨p, hp⟩ * y' * ⟨p, hp⟩⁻¹, (inferInstance : Y.Normal).conj_mem y' hy' ⟨p, hp⟩, rfl⟩
 
 end CFSG.Quasithin.SzVB.KerAux

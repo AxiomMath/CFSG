@@ -48,7 +48,7 @@ theorem diagramMap_d4_pow_three : diagramMap TwistTag.D4 L ^ 3 = 1 := by
   intro b
   ext l
   simp only [pow_succ, pow_zero, one_mul, Units.val_mul, Units.val_one,
-    LinearMap.comp_apply, Finsupp.lsingle_apply, Module.End.mul_apply, Module.End.one_apply,
+    LinearMap.comp_apply, Finsupp.lsingle_apply, mul_apply_eq_comp, one_apply_eq_self,
     diagramMap_single', labelPerm_d4_cube]
 
 theorem diagramMap_conj_pinnedX_of_fixed {β : Fin TwistTag.D4.tag.rank → ℤ}

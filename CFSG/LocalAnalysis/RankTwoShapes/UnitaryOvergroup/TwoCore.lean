@@ -300,7 +300,7 @@ theorem exists_elementaryEight_of_unitaryFour_twoCore (Q : Subgroup H)
   have hsolve : ∀ m : ℕ, (m = 1 ∨ m = 2) → ∀ q₀ ∈ Q, ∃ q ∈ Q, q * r ^ m * q⁻¹ = q₀ * r ^ m := by
     intro m hm q₀ hq₀
     let θ : Q → Q := fun q => ⟨q * (r ^ m * (q : H)⁻¹ * (r ^ m)⁻¹),
-      Q.mul_mem q.2 (Subgroup.Normal.conj_mem inferInstance _ (Q.inv_mem q.2) _)⟩
+      Q.mul_mem q.2 (Subgroup.Normal.conj_mem _ (Q.inv_mem q.2) _)⟩
     have hθ : Function.Injective θ := by
       intro q₁ q₂ h
       have h' : (q₁ : H) * (r ^ m * (q₁ : H)⁻¹ * (r ^ m)⁻¹) =
@@ -382,7 +382,7 @@ theorem exists_elementaryEight_of_unitaryFour_twoCore (Q : Subgroup H)
     have h2 : q * r * q⁻¹ * r⁻¹ ∈ Q := by
       have h : q * r * q⁻¹ * r⁻¹ = q * (r * q⁻¹ * r⁻¹) := by group
       rw [h]
-      exact Q.mul_mem hq (Subgroup.Normal.conj_mem inferInstance _ (Q.inv_mem hq) r)
+      exact Q.mul_mem hq (Subgroup.Normal.conj_mem _ (Q.inv_mem hq) r)
     have h3' : q * r * q⁻¹ * r⁻¹ ∈ R := R.mul_mem h1 (R.inv_mem (Subgroup.mem_zpowers r))
     have h4 := hQ3 _ h2 (hR3 _ h3')
     apply hfix q hq
@@ -410,7 +410,7 @@ theorem exists_elementaryEight_of_unitaryFour_twoCore (Q : Subgroup H)
       group
     rw [h]
     exact Q.mul_mem (Q.mul_mem (Q.inv_mem hq)
-      (Subgroup.Normal.conj_mem inferInstance _ (Q.inv_mem hq) x)) hx2
+      (Subgroup.Normal.conj_mem _ (Q.inv_mem hq) x)) hx2
   have ht2 : t ^ 2 = 1 := hQM _ ht2Q (M.pow_mem hqM 2)
   have ht1 : t ≠ 1 := fun h => htQ (h ▸ Q.one_mem)
   obtain ⟨c', j', hc'V, hc'Z⟩ := exists_units_fin_four_of_mulEquiv (ψ t)

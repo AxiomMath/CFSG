@@ -39,7 +39,7 @@ theorem Mat_conj_rootDiagUnit (b : Fin τ.rank → Kˣ) {g : ModGL τ K}
       ∑ i, (((rootChar b (w i) : Kˣ) : K) * D.Mat g i c *
         (((rootChar b (w c))⁻¹ : Kˣ) : K)) • D.vec K i := by
     intro c
-    rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+    rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       D.rootDiagUnit_inv_vec, map_smul, D.apply_vec hg, map_smul, map_sum, Finset.smul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [map_smul, D.rootDiagUnit_vec, smul_smul, smul_smul]

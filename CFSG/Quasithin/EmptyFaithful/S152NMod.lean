@@ -55,7 +55,7 @@ theorem mem_Qset_autI {V M B : Subgroup G} (hV : IsElemAbelian 2 V)
     have hpos : 0 < rk (autI hV B) := hA2.rk_pos
     have hrk : rkIdx (fixV (autI hV B)) = 2 * rk (autI hV B) := by
       unfold rkIdx rk
-      rw [hidx, padicValNat.pow]
+      rw [hidx, Nat.padicValNat_def, Nat.multiplicity_pow, Nat.padicValNat_def]
     show rAV (autI hV B) ≤ 2
     unfold rAV
     rw [hrk]

@@ -30,11 +30,11 @@ noncomputable def restrictUnit (g : S) : (Module.End F U)ˣ where
     (hUinv g⁻¹ (S.inv_mem g.2))
   val_inv := by
     ext x
-    simp only [Module.End.mul_apply, LinearMap.restrict_apply]
+    simp only [mul_apply_eq_comp, LinearMap.restrict_apply]
     exact congrArg (fun f : Module.End F W => f (x : W)) (Units.mul_inv ((g : (Module.End F W)ˣ)))
   inv_val := by
     ext x
-    simp only [Module.End.mul_apply, LinearMap.restrict_apply]
+    simp only [mul_apply_eq_comp, LinearMap.restrict_apply]
     exact congrArg (fun f : Module.End F W => f (x : W)) (Units.inv_mul ((g : (Module.End F W)ˣ)))
 
 noncomputable def restrictHom : S →* (Module.End F U)ˣ where
@@ -45,7 +45,7 @@ noncomputable def restrictHom : S →* (Module.End F U)ˣ where
   map_mul' := by
     intro a b
     ext x
-    simp [restrictUnit, Module.End.mul_apply]
+    simp [restrictUnit]
 
 noncomputable def quotientUnit (g : S) : (Module.End F (W ⧸ U))ˣ where
   val := U.mapQ U ((g : (Module.End F W)ˣ) : Module.End F W) (hUinv g g.2)
@@ -53,7 +53,7 @@ noncomputable def quotientUnit (g : S) : (Module.End F (W ⧸ U))ˣ where
   val_inv := by
     apply LinearMap.ext
     intro x
-    rw [Module.End.mul_apply]
+    rw [mul_apply_eq_comp]
     refine Submodule.Quotient.induction_on (p := U) x ?_
     intro y
     have h : ((g : (Module.End F W)ˣ) : Module.End F W) *
@@ -62,11 +62,11 @@ noncomputable def quotientUnit (g : S) : (Module.End F (W ⧸ U))ˣ where
     simp only [Submodule.mapQ_apply]
     change Submodule.Quotient.mk ((((g : (Module.End F W)ˣ) : Module.End F W) *
       (((g⁻¹ : ↥S) : (Module.End F W)ˣ) : Module.End F W)) y) = Submodule.Quotient.mk y
-    rw [h, Module.End.one_apply]
+    rw [h, one_apply_eq_self]
   inv_val := by
     apply LinearMap.ext
     intro x
-    rw [Module.End.mul_apply]
+    rw [mul_apply_eq_comp]
     refine Submodule.Quotient.induction_on (p := U) x ?_
     intro y
     have h : (((g⁻¹ : ↥S) : (Module.End F W)ˣ) : Module.End F W) *
@@ -75,7 +75,7 @@ noncomputable def quotientUnit (g : S) : (Module.End F (W ⧸ U))ˣ where
     simp only [Submodule.mapQ_apply]
     change Submodule.Quotient.mk (((((g⁻¹ : ↥S) : (Module.End F W)ˣ) : Module.End F W) *
       ((g : (Module.End F W)ˣ) : Module.End F W)) y) = Submodule.Quotient.mk y
-    rw [h, Module.End.one_apply]
+    rw [h, one_apply_eq_self]
 
 noncomputable def quotientHom : S →* (Module.End F (W ⧸ U))ˣ where
   toFun := quotientUnit hUinv
@@ -93,7 +93,7 @@ noncomputable def quotientHom : S →* (Module.End F (W ⧸ U))ˣ where
     intro x
     refine Submodule.Quotient.induction_on (p := U) x ?_
     intro y
-    simp [quotientUnit, Submodule.mapQ_apply, Module.End.mul_apply]
+    simp [quotientUnit, Submodule.mapQ_apply]
 
 end Restrict
 
@@ -140,7 +140,7 @@ private theorem eq_one_of_fixes_invariant
   have hn2 : n * n = 0 := by
     apply LinearMap.ext
     intro w
-    rw [Module.End.mul_apply]
+    rw [mul_apply_eq_comp]
     have h1 : n w ∈ U := by
       simpa [hn, LinearMap.sub_apply] using hfixQ w
     have h2 : ∀ u ∈ U, n u = 0 := by
@@ -369,7 +369,7 @@ private theorem kernel_scalar_invariant {q : ℕ} [Fact q.Prime]
     congrArg Units.val (Subgroup.mem_centralizer_iff.mp hzc g hg)
   have hcommw : (g : Module.End (ZMod q) W) ((z : Module.End (ZMod q) W) w) =
       (z : Module.End (ZMod q) W) ((g : Module.End (ZMod q) W) w) := by
-    simpa [Module.End.mul_apply] using congrArg (fun h => h w) hcomm
+    simpa [mul_apply_eq_comp] using congrArg (fun h => h w) hcomm
   have hscalw : (g : Module.End (ZMod q) W)
       (algebraMap (ZMod q) (Module.End (ZMod q) W) lam w) =
       algebraMap (ZMod q) (Module.End (ZMod q) W) lam

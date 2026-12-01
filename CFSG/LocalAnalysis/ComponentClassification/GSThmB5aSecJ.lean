@@ -179,7 +179,7 @@ theorem orderOf_secA : orderOf hc.secA = 2 := by
 
 theorem secJ_le : h.secImage y (h.secJ0 y) ≤ centralizer ({hc.secA} : Set (h.secBar y)) := by
   rintro _ ⟨j, hj, rfl⟩
-  rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
   congr 1
   exact Subtype.ext (mem_centralizer_singleton_iff.mp ((mem_inf.mp (h.secJ0_le y hj)).1))
 
@@ -200,7 +200,7 @@ theorem centralizer_le_secYa :
   intro g hg
   have hgG : g ∈ h.secG0 y := h.centralizer_le_G0 y (mem_inf.mp hg).2
   refine ⟨⟨g, hgG⟩, ?_, rfl⟩
-  rw [SetLike.mem_coe, mem_comap, mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+  rw [SetLike.mem_coe, mem_comap, mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
   congr 1
   exact Subtype.ext (mem_centralizer_singleton_iff.mp (mem_inf.mp hg).1)
 
@@ -218,7 +218,7 @@ theorem secYa_le_normalizer : hc.secYa ≤
     ·
       have h1 : h.secMk y g'⁻¹ ∈ centralizer ({hc.secA} : Set (h.secBar y)) :=
         inv_mem (show h.secMk y g' ∈ centralizer ({hc.secA} : Set (h.secBar y)) from hg')
-      rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul] at h1
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul] at h1
       have h1' : h.secMk y (g'⁻¹ * ⟨h.a, hc.a_mem_G0⟩ * g') = h.secMk y ⟨h.a, hc.a_mem_G0⟩ := by
         rw [map_mul, h1, ← map_mul, inv_mul_cancel_right]
       have h2 : (h.a)⁻¹ * ((g' : X)⁻¹ * h.a * g') ∈ h.secB0 y := by
@@ -282,7 +282,7 @@ theorem secS_le : h.secImage y h.S ≤ centralizer ({hc.secA} : Set (h.secBar y)
   have hs' : (s : X) ∈ h.S := hs
   obtain ⟨hsa, hsJ⟩ := mem_inf.mp (h.S_le hs')
   refine mem_inf.mpr ⟨?_, ?_⟩
-  · rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+  · rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (mem_centralizer_singleton_iff.mp hsa)
   · have hconj : conjugate (h.secJ0 y) s = h.secJ0 y := by

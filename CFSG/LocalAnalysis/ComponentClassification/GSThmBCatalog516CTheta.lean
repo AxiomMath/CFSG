@@ -68,7 +68,7 @@ theorem theta_pairElt {L : Type} [Group L] [Finite K] (hirr : ∀ s : K, s ^ 2 +
       QuotientGroup.mk' ((scalarSigns (qM K b c)).subgroupOf (orthogonalDerived (qM K b c))) g := by
   apply theta_spin hirr φ hQ0
   intro v
-  rw [hg, spinAction_pairElt, LinearEquiv.mul_apply, LinearEquiv.mul_apply, reIdx_reflect,
+  rw [hg, spinAction_pairElt, mul_apply_eq_comp, mul_apply_eq_comp, reIdx_reflect,
     reIdx_reflect, LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
 
 end CFSG.ComponentClassification.GSThmB.Cent516

@@ -104,7 +104,7 @@ theorem mem_pCoreOf_of_mem_centralizer (hb : IsMatrixBlockTypeWith K Hm α β) (
     apply Units.ext
     ext i j
     have h := congrFun (hfix (Pi.single j 1)) i
-    simpa [mulVec, dotProduct, Pi.single_apply, one_apply, eq_comm] using h
+    simpa [mulVec, dotProduct, Pi.single_apply, Matrix.one_apply, eq_comm] using h
   have h2 : k ∈ α.ker := MonoidHom.mem_ker.mpr h1
   rw [hker] at h2
   exact (mem_pCoreOf_iff' k).mpr h2

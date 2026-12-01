@@ -792,7 +792,9 @@ private theorem rk2KRank_A_one_two {K : Type} [Group K] [Finite K]
   rw [hpr]
   by_cases hp5 : p ≤ 5
   · have hp35 : p = 3 ∨ p = 5 := by
-      interval_cases p <;> (try norm_num at hp; try norm_num at hp2; try norm_num)
+      have h2 : 2 ≤ p := hp.two_le
+      have h4 : p ≠ 4 := by rintro rfl; norm_num at hp
+      omega
     rcases hp35 with rfl | rfl
     · rw [rk2Ord_three_two]; norm_num [rk2Mult]
     · rw [rk2Ord_five_two]; norm_num [rk2Mult]
@@ -827,7 +829,11 @@ private theorem rk2KRank_A_three_one {K : Type} [Group K] [Finite K]
   intro p hp hp2
   by_cases hp8 : p ≤ 8
   · have hp357 : p = 3 ∨ p = 5 ∨ p = 7 := by
-      interval_cases p <;> (try norm_num at hp; try norm_num at hp2; try norm_num)
+      have h2 : 2 ≤ p := hp.two_le
+      have h4 : p ≠ 4 := by rintro rfl; norm_num at hp
+      have h6 : p ≠ 6 := by rintro rfl; norm_num at hp
+      have h8 : p ≠ 8 := by rintro rfl; norm_num at hp
+      omega
     rcases hp357 with rfl | rfl | rfl
     · rw [rk2Ord_three_one_eq_two]; norm_num [rk2Mult]
     · rw [rk2Ord_five_one_eq_four]; norm_num [rk2Mult]
@@ -852,7 +858,11 @@ private theorem rk2KRank_D_three_one {K : Type} [Group K] [Finite K]
   intro p hp hp2
   by_cases hp8 : p ≤ 8
   · have hp357 : p = 3 ∨ p = 5 ∨ p = 7 := by
-      interval_cases p <;> (try norm_num at hp; try norm_num at hp2; try norm_num)
+      have h2 : 2 ≤ p := hp.two_le
+      have h4 : p ≠ 4 := by rintro rfl; norm_num at hp
+      have h6 : p ≠ 6 := by rintro rfl; norm_num at hp
+      have h8 : p ≠ 8 := by rintro rfl; norm_num at hp
+      omega
     rcases hp357 with rfl | rfl | rfl
     · rw [rk2Ord_three_one_eq_two]; norm_num [rk2Mult]
     · rw [rk2Ord_five_one_eq_four]; norm_num [rk2Mult]
@@ -877,7 +887,9 @@ private theorem rk2KRank_twD_two_one {K : Type} [Group K] [Finite K]
   intro p hp hp2
   by_cases hp5 : p ≤ 5
   · have hp35 : p = 3 ∨ p = 5 := by
-      interval_cases p <;> (try norm_num at hp; try norm_num at hp2; try norm_num)
+      have h2 : 2 ≤ p := hp.two_le
+      have h4 : p ≠ 4 := by rintro rfl; norm_num at hp
+      omega
     rcases hp35 with rfl | rfl
     · rw [rk2Ord_three_one_eq_two]; norm_num [rk2Mult]
     · rw [rk2Ord_five_one_eq_four]; norm_num [rk2Mult]

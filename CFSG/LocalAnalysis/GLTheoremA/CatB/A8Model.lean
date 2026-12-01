@@ -318,7 +318,8 @@ theorem a8ι_injective : Function.Injective a8ι := by
   MonoidHom.ofInjective a8ι_injective
 
 theorem a8Kb_simple : IsSimpleGroup a8Kb := by
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := inferInstance
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) :=
+    alternatingGroup.isSimpleGroup (by simp)
   exact MulEquiv.isSimpleGroup a8KbEquiv.symm
 
 theorem a8Kb_card : Nat.card a8Kb = 60 := by

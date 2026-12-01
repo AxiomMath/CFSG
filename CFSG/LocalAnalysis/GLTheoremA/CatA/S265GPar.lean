@@ -32,7 +32,7 @@ end Entrywise
 section Index
 
 
-theorem parabolicSum_thirteen [Fintype (WeylGroup .F4)] (q : ℕ) :
+theorem parabolicSum_thirteen (q : ℕ) :
     parabolicSum .F4 (maskSet .F4 13 : Set (Fin Tag.F4.rank)) q =
       (1 + q + q ^ 2) * parabolicSum .F4 (maskSet .F4 5 : Set (Fin Tag.F4.rank)) q := by
   have htail : chainCheck CFSG.RankThree.PartOne.KFU.f4ChainA1A2.tail 5 = true := by
@@ -59,7 +59,6 @@ theorem index_five_thirteen :
         ((parabolicSubgroup .F4 K (maskSet .F4 13 : Set (Fin Tag.F4.rank))).subgroupOf
           (adjointGroup .F4 K))).index = 1 + Nat.card K + Nat.card K ^ 2 := by
   classical
-  have : Fintype (WeylGroup .F4) := Fintype.ofFinite _
   have : Finite (ModGL .F4 K) := finite_modGL
   set P5 := parabolicSubgroup .F4 K (maskSet .F4 5 : Set (Fin Tag.F4.rank)) with hP5
   set P13 := parabolicSubgroup .F4 K (maskSet .F4 13 : Set (Fin Tag.F4.rank)) with hP13

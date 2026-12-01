@@ -469,7 +469,7 @@ theorem irreducible_odd_abelian_offender_forces_binary_natural_three_actor
         have hmem : w ∈ (Submodule.span F {w₀}).restrictScalars k := by
           rw [h]; exact Submodule.mem_top
         rwa [Submodule.restrictScalars_mem] at hmem
-    exact (finrank_eq_one_iff_of_nonzero' w₀ hw₀).2
+    exact (finrank_eq_one_iff_of_ne_zero' w₀ hw₀).2
       (fun w => Submodule.mem_span_singleton.1 (hline w))
   have hsemiB : ∀ b ∈ B, ∃ σ : F ≃+* F, IsSemilinearWith (glToPerm b) σ := by
     intro b hb
@@ -482,10 +482,10 @@ theorem irreducible_odd_abelian_offender_forces_binary_natural_three_actor
     congrArg (fun x : W ≃ₗ[k] W => x w) (hB2 b hb)
   have hlinB : ∀ b ∈ B, IsSemilinearWith (glToPerm b) (1 : F ≃+* F) → b = 1 := by
     intro b hb hlin
-    obtain ⟨d, hd⟩ := (finrank_eq_one_iff_of_nonzero' w₀ hw₀).1 hfin1 (b w₀)
+    obtain ⟨d, hd⟩ := (finrank_eq_one_iff_of_ne_zero' w₀ hw₀).1 hfin1 (b w₀)
     have hbs : ∀ w, b w = d • w := by
       intro w
-      obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_nonzero' w₀ hw₀).1 hfin1 w
+      obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_ne_zero' w₀ hw₀).1 hfin1 w
       have h1 : b (c • w₀) = c • b w₀ := hlin c w₀
       rw [h1, ← hd, smul_smul, smul_smul, mul_comm]
     have hdd : d * d = 1 := by

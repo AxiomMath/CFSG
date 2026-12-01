@@ -152,14 +152,16 @@ theorem not_conj_b_bz (hNN : CF81NoNilp)
         calc c * (w * h.a) * c⁻¹ = c * w * c⁻¹ * t := by rw [ht]; group
           _ = t * (c * w * c⁻¹) := hw1'
           _ = c * (h.a * w) * c⁻¹ := by rw [ht]; group
-      simpa using h1
+      have h2 : w * h.a = h.a * w := by simpa using h1
+      exact h2
     · have h1 : c * (w * (d.b * d.z)) * c⁻¹ = c * (d.b * d.z * w) * c⁻¹ := by
         calc c * (w * (d.b * d.z)) * c⁻¹ = c * w * c⁻¹ * (c * (d.b * d.z) * c⁻¹) := by group
           _ = c * w * c⁻¹ * d.b := by rw [hbz]
           _ = d.b * (c * w * c⁻¹) := hwb
           _ = c * (d.b * d.z) * c⁻¹ * (c * w * c⁻¹) := by rw [hbz]
           _ = c * (d.b * d.z * w) * c⁻¹ := by group
-      simpa using h1
+      have h2 : w * (d.b * d.z) = d.b * d.z * w := by simpa using h1
+      exact h2
   have hconj : HasNormalPComplement 2 ↥(conjugate X c) := hasNormalPComplement_of_le 2 hXY hY'
   have hXn : HasNormalPComplement 2 ↥X := by
     have e : ↥X ≃* ↥(conjugate X c) :=

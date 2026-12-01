@@ -38,7 +38,8 @@ omit [Finite W] in
 private theorem s16h_e3_l3_rk_le_of_card_le {Z : Subgroup W} {m : ℕ}
     (h : Nat.card ↥Z ≤ 2 ^ m) : rk ↥Z ≤ m := by
   change padicValNat 2 (Nat.card ↥Z) ≤ m
-  calc padicValNat 2 (Nat.card ↥Z) ≤ Nat.log 2 (Nat.card ↥Z) := padicValNat_le_nat_log _
+  rw [Nat.padicValNat_def]
+  calc multiplicity 2 (Nat.card ↥Z) ≤ Nat.log 2 (Nat.card ↥Z) := multiplicity_le_nat_log _
     _ ≤ Nat.log 2 (2 ^ m) := Nat.log_mono_right h
     _ = m := Nat.log_pow (by norm_num) m
 

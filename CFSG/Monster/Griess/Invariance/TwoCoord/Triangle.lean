@@ -92,7 +92,7 @@ theorem trace_basisA_mul3 (p q r : LtPair) :
       (basisA (ltEdge q) : Matrix (Fin 24) (Fin 24) ℚ) *
       (basisA (ltEdge r) : Matrix (Fin 24) (Fin 24) ℚ)) = ∑ a, ∑ c, ∑ b,
         if s(a, b) = ltEdge p ∧ s(b, c) = ltEdge q ∧ s(c, a) = ltEdge r then (1 : ℚ) else 0 := by
-    simp only [trace, diag, mul_apply, basisA_apply, Finset.sum_mul, ind3]
+    simp only [trace, diag, Matrix.mul_apply, basisA_apply, Finset.sum_mul, ind3]
   rw [e]
   by_cases h : IsPairTriangle p q r
   · rw [ite_eq_left h]

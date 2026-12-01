@@ -582,7 +582,7 @@ theorem fixV_A2 : fixV A2 = fixV (Subgroup.zpowers (rho (1, t02))) := by
 
 theorem padicValNat_four : padicValNat 2 4 = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [show (4 : ℕ) = 2 ^ 2 by norm_num, padicValNat.prime_pow]
+  rw [Nat.padicValNat_def, show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.multiplicity_prime_pow]
 
 theorem A1_mem_aSet {Y : Subgroup (MulAut WMod)} (hY : (U3.prod U3).map rho ≤ Y) :
     A1 ∈ E3.aSet 2 Y := by

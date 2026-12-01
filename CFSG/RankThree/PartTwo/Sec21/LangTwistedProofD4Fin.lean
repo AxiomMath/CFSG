@@ -49,13 +49,13 @@ theorem exists_finite_subfield_card_modEq_one {p : ℕ} [hp : Fact p.Prime] {k :
     intro y
     rw [mem_rootSet]
     simp only [map_sub, map_pow, aeval_X, sub_eq_zero]
-    exact ⟨fun h => h.2, fun h => ⟨FiniteField.X_pow_card_sub_X_ne_zero k hq1, h⟩⟩
+    exact ⟨fun h => h.2, fun h => ⟨X_pow_sub_X_ne_zero hq1, h⟩⟩
   have hset : (K : Set k) = (X ^ q - X : k[X]).rootSet k :=
     Set.ext fun y => (hmem y).trans (hroot y).symm
   have hcard : Nat.card K = q := by
     have hsep : (X ^ q - X : k[X]).Separable := galois_poly_separable p q (dvd_pow_self p hN0.ne')
     have h1 := card_rootSet_eq_natDegree (K := k) hsep (IsAlgClosed.splits _)
-    rw [FiniteField.X_pow_card_sub_X_natDegree_eq k hq1] at h1
+    rw [natDegree_X_pow_sub_X hq1] at h1
     rw [← h1, ← Nat.card_eq_fintype_card]
     change Nat.card ↥(K : Set k) = _
     rw [hset]

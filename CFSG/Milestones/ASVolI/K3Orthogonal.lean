@@ -556,7 +556,7 @@ theorem burnsideK312_map_sg_uMat (x : F) :
   rw [Matrix.SpecialLinearGroup.map_apply_coe, CFSG.Quasithin.JonesParshall.uMat_coe,
     CFSG.Quasithin.JonesParshall.uMat_coe]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [RingHom.mapMatrix_apply, burnsideK312_sg_apply]
+  fin_cases i <;> fin_cases j <;> simp [burnsideK312_sg_apply]
 
 theorem burnsideK312_sh_uMat (c : OrthogonalFourCoordinates L s F) (x : F) :
     burnsideK312_sh c * burnsideK312_actHom c (CFSG.Quasithin.JonesParshall.uMat x) *
@@ -1255,12 +1255,12 @@ theorem burnsideK312_sylow_of_isSylow (c : OrthogonalFourCoordinates L s F)
     have hkk : 1 ≤ k' * k' := Nat.mul_pos hk1 hk1
     rw [e4]
     omega
-  have hqv : padicValNat 2 (Nat.card F) = e := by
+  have hqv : multiplicity 2 (Nat.card F) = e := by
     rw [he]
-    exact padicValNat.prime_pow e
-  have hkv : padicValNat 2 (Nat.card S) = k := by
+    exact Nat.multiplicity_prime_pow e
+  have hkv : multiplicity 2 (Nat.card S) = k := by
     rw [hk]
-    exact padicValNat.prime_pow k
+    exact Nat.multiplicity_prime_pow k
   have hq2 : 2 ≤ Nat.card F := by
     have : Fintype F := Fintype.ofFinite F
     rw [Nat.card_eq_fintype_card]
@@ -1268,10 +1268,11 @@ theorem burnsideK312_sylow_of_isSylow (c : OrthogonalFourCoordinates L s F)
   have hq1 : Nat.card F ^ 2 - 1 ≠ 0 := by
     have : 4 ≤ Nat.card F ^ 2 := by nlinarith
     omega
-  have hv := congrArg (padicValNat 2) h1
-  rw [padicValNat.mul (Subgroup.index_ne_zero_of_finite) Nat.card_pos.ne',
-    padicValNat.mul Nat.card_pos.ne' hq1, padicValNat.eq_zero_of_not_dvd hSidx, hkv, hqv,
-    padicValNat.eq_zero_of_not_dvd hqodd] at hv
+  have hv := congrArg (multiplicity 2) h1
+  rw [Nat.multiplicity_mul (p := 2) (Subgroup.index_ne_zero_of_finite) Nat.card_pos.ne',
+    Nat.multiplicity_mul (p := 2) Nat.card_pos.ne' hq1,
+    multiplicity_eq_zero_of_not_dvd hSidx, hkv, hqv,
+    multiplicity_eq_zero_of_not_dvd hqodd] at hv
   have hke : k = e := by omega
   rw [hk, he, hke]
 
@@ -1303,7 +1304,7 @@ theorem burnsideK312_Cl_cocycle_borel (hF : Nat.card F = 2 ^ (2 * s)) {h0 : SL(2
     simpa using this
   have hcoc' := congrArg (fun g : SL(2, F) => (g : Matrix (Fin 2) (Fin 2) F)) hcoc
   simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.map_apply_coe,
-    RingHom.mapMatrix_apply, Matrix.SpecialLinearGroup.coe_one] at hcoc'
+    Matrix.SpecialLinearGroup.coe_one] at hcoc'
   have e00 := congrFun (congrFun hcoc' 0) 0
   have e01 := congrFun (congrFun hcoc' 0) 1
   simp [Matrix.mul_apply, Fin.sum_univ_two, burnsideK312_sg_apply, h10] at e00 e01
@@ -1359,8 +1360,7 @@ theorem burnsideK312_Cl_cocycle_borel (hF : Nat.card F = 2 ^ (2 * s)) {h0 : SL(2
       conv_rhs => rw [hy]
       rw [mul_inv]
   ext i j
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.map_apply_coe,
-    RingHom.mapMatrix_apply, key]
+  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.map_apply_coe, key]
 
 omit [Finite F] [CharP F 2] in
 theorem burnsideK312_Cl_conj_uMat {b : SL(2, F)}
@@ -1417,7 +1417,7 @@ theorem burnsideK312_Cl_sgmap_sgmap (hF : Nat.card F = 2 ^ (2 * s)) (g : SL(2, F
       (Matrix.SpecialLinearGroup.map (burnsideK312_sg F s) g) = g := by
   apply Matrix.SpecialLinearGroup.ext
   intro i j
-  simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+  simp [Matrix.SpecialLinearGroup.map_apply_coe, 
     burnsideK312_sg_sg hF]
 
 theorem burnsideK312_pair (c : OrthogonalFourCoordinates L s F)
@@ -1717,7 +1717,7 @@ theorem burnsideK312_Geo_starJ (g : SL(2, F)) :
     simp [Matrix.mul_apply, Fin.sum_univ_two, frobPow] at e00 e01 e10 e11
     apply Matrix.SpecialLinearGroup.ext
     intro i j
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, hgm]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, hgm]
     fin_cases i <;> fin_cases j <;> simp [burnsideK312_sg_apply]
     · linear_combination (-(p ^ 2 ^ s)) * hdet + r * e00 + p * e10 + (-(p * r * q ^ 2 ^ s)) * h2
     · linear_combination (-(q ^ 2 ^ s)) * hdet + w * e00 + q * e10 + (-(w * q * p ^ 2 ^ s)) * h2
@@ -1725,7 +1725,7 @@ theorem burnsideK312_Geo_starJ (g : SL(2, F)) :
     · linear_combination (-(w ^ 2 ^ s)) * hdet + w * e01 + q * e11 + (-(w * q * r ^ 2 ^ s)) * h2
   · intro h
     have h' := congrArg (fun m : SL(2, F) => (m : Matrix (Fin 2) (Fin 2) F)) h
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, hgm] at h'
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, hgm] at h'
     have e00 := congrFun (congrFun h' 0) 0
     have e01 := congrFun (congrFun h' 0) 1
     have e10 := congrFun (congrFun h' 1) 0
@@ -1822,7 +1822,7 @@ theorem burnsideK312_Geo_incl_fixed (g : SL(2, ↥(burnsideK312_K F s))) :
       burnsideK312_Geo_incl g := by
   apply Matrix.SpecialLinearGroup.ext
   intro i j
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
     burnsideK312_Geo_incl_coe, burnsideK312_sg_apply]
   exact burnsideK312_mem_K.mp (g i j).2
 
@@ -1976,7 +1976,7 @@ theorem burnsideK312_Geo_iso_matrix (_hF : Nat.card F = 2 ^ (2 * s))
   refine ⟨g, ?_, ?_, ?_⟩
   · apply Matrix.SpecialLinearGroup.ext
     intro i j
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, hg]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, hg]
     fin_cases i <;> fin_cases j <;> simp [burnsideK312_sg_apply, hx1f, hz1f, hx3f, hz3f]
   · rw [hg]
     ext i j
@@ -2386,7 +2386,8 @@ theorem burnsideK312_RU_card_pow (c : OrthogonalFourCoordinates L s F) (H : Subg
 theorem burnsideK312_RU_rk_of_card {W : Type*} [Group W] {m : ℕ} (h : Nat.card W = 2 ^ m) :
     rk W = m := by
   unfold rk
-  rw [h, padicValNat.prime_pow]
+  rw [h, Nat.padicValNat_def]
+  exact Nat.multiplicity_prime_pow m
 
 theorem burnsideK312_RU_rk_le (c : OrthogonalFourCoordinates L s F) {H : Subgroup V} {m : ℕ}
     (h : Nat.card H ≤ 2 ^ m) : rk H ≤ m := by
@@ -2669,7 +2670,7 @@ theorem burnsideK312_RU_card_fix_iso (c : OrthogonalFourCoordinates L s F)
       intro v w hvw
       have e1 : c.matrix v.1 0 0 = c.matrix w.1 0 0 := congrArg (fun p => p.1.1) hvw
       have e2 : c.matrix v.1 0 1 / x0 = c.matrix w.1 0 1 / x0 := congrArg (fun p => p.2.1) hvw
-      have e2' : c.matrix v.1 0 1 = c.matrix w.1 0 1 := (div_left_inj' hx0).mp e2
+      have e2' : c.matrix v.1 0 1 = c.matrix w.1 0 1 := (div_left_inj₀ hx0).mp e2
       have hv11 := ((burnsideK312_RU_mem_fixV_iff c hA hx0S hx0 v.1).mp v.2).1
       have hw11 := ((burnsideK312_RU_mem_fixV_iff c hA hx0S hx0 w.1).mp w.2).1
       have hv10 := burnsideK312_herm_apply (burnsideK312_matrix_herm c v.1) 1 0
@@ -2737,7 +2738,7 @@ theorem burnsideK312_RU_toK_injective (c : OrthogonalFourCoordinates L s F)
     Function.Injective (burnsideK312_RU_toK c hx0S hx0 hiso) := by
   intro y z h
   have h' : y.1 / x0 = z.1 / x0 := congrArg Subtype.val h
-  exact Subtype.ext ((div_left_inj' hx0).mp h')
+  exact Subtype.ext ((div_left_inj₀ hx0).mp h')
 
 omit [Finite V] in
 theorem burnsideK312_RU_card_S_iso_le (c : OrthogonalFourCoordinates L s F)
@@ -4426,7 +4427,6 @@ theorem burnsideK312_AS_fieldMatrix (c : OrthogonalFourCoordinates L s F) (h : S
             Matrix.SpecialLinearGroup.coe_one])
       rw [hinv, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
         Matrix.SpecialLinearGroup.map_apply_coe, burnsideK312_frobPow_eq_map]
-      rfl
     · show burnsideK312_actHom c (h * Matrix.SpecialLinearGroup.map (burnsideK312_sg F s) γ' * h⁻¹) =
         (burnsideK312_actHom c h * burnsideK312_sh c) * burnsideK312_actHom c γ' *
           (burnsideK312_actHom c h * burnsideK312_sh c)⁻¹

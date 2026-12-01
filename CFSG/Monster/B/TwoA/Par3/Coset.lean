@@ -33,12 +33,12 @@ theorem NU_good
   ·
     set g := alpha23K * sgnK
     have hg : wAct v0 g wFr = sW := by
-      rw [wAct_mul, Module.End.mul_apply, alpha23K_wFr, map_add, sgnK_wFr, sgnK_sW, ← add_assoc,
+      rw [wAct_mul, mul_apply_eq_comp, alpha23K_wFr, map_add, sgnK_wFr, sgnK_sW, ← add_assoc,
         two_add_self, zero_add]
     have hgN : g ∈ NU := NU.mul_mem alpha23K_mem_NU sgnK_mem_NU
     have hm : k * g⁻¹ ∈ NU ⊓ Mfr := by
       refine ⟨NU.mul_mem hk (NU.inv_mem hgN), mem_Mfr_of_fix ?_⟩
-      rw [wAct_mul, Module.End.mul_apply, h, ← hg, wAct_inv_apply]
+      rw [wAct_mul, mul_apply_eq_comp, h, ← hg, wAct_inv_apply]
     have e : k = (k * g⁻¹) * alpha23K * sgnK := by
       rw [mul_assoc (k * g⁻¹), inv_mul_cancel_right]
     rw [e]
@@ -47,7 +47,7 @@ theorem NU_good
   ·
     have hm : k * alpha23K⁻¹ ∈ NU ⊓ Mfr := by
       refine ⟨NU.mul_mem hk (NU.inv_mem alpha23K_mem_NU), mem_Mfr_of_fix ?_⟩
-      rw [wAct_mul, Module.End.mul_apply, h, ← alpha23K_wFr, wAct_inv_apply]
+      rw [wAct_mul, mul_apply_eq_comp, h, ← alpha23K_wFr, wAct_inv_apply]
     have e : k = (k * alpha23K⁻¹) * alpha23K := by rw [inv_mul_cancel_right]
     rw [e]
     exact good_mul (good_of_mem_NUw hm) good_alpha23K alpha23K_mem_NU

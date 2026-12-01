@@ -112,7 +112,7 @@ variable (hQ : ∃ v, Q v ≠ 0) (X : Subgroup (matrixProjectiveDerived Q))
     intro w
     apply Subtype.ext
     simp only [LinearMap.restrict_apply, LinearMap.comp_apply, Subgroup.coe_mul, projLift_mul,
-      Module.End.mul_apply, LinearEquiv.coe_coe, LinearEquiv.mul_apply]
+      mul_apply_eq_comp, LinearEquiv.coe_coe, mul_apply_eq_comp]
     have e1 : wallProj (Q := Q) xs zy (projLift hQ (y : matrixProjectiveDerived Q) w) =
         projLift hQ (y : matrixProjectiveDerived Q) w -
           QuadraticMap.polar Q (projLift hQ (y : matrixProjectiveDerived Q) w) zy • xs :=

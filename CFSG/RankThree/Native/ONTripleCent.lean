@@ -249,11 +249,11 @@ theorem card_centralizer_x0_le :
   have hmem : ∀ (c : C) (k : Fin 3), (c : GM) * xG 3 ^ k.val ∈ Ch := by
     intro c k
     rw [Subgroup.mem_comap, mem_centralizer_singleton_iff, map_mul, map_pow]
-    have hc : phiM c * phiM (xG 0) = phiM (xG 0) * phiM c := by
-      rw [← map_mul, ← map_mul, (mem_centralizer_singleton_iff.1 c.2)]
+    have hc : Commute (phiM c) (phiM (xG 0)) :=
+      (mem_centralizer_singleton_iff.1 c.2).map phiM
     have h3 : Commute (phiM (xG 3) ^ k.val) (phiM (xG 0)) :=
       (Commute.pow_left (phiM_x0_x3_comm).symm _)
-    rw [mul_assoc, h3.eq, ← mul_assoc, hc, mul_assoc]
+    exact hc.mul_left h3
   let f : C × Fin 3 → Ch := fun p => ⟨p.1 * xG 3 ^ p.2.val, hmem p.1 p.2⟩
   have hf : Function.Injective f := by
     rintro ⟨c, k⟩ ⟨c', k'⟩ hcc

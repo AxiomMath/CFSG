@@ -36,7 +36,8 @@ theorem narrowGamma_map_le {K L : Type*} [Group K] [Finite K] [Group L] [Finite 
     obtain ⟨E, hET, hE, hEc⟩ := CFSG.SectionRank.exists_isElemAbelian_card_of_le_pRank h2
     have hcent : ∀ k : K, k ∈ Subgroup.centralizer ({x} : Set K) →
         e k ∈ Subgroup.centralizer ({e x} : Set L) := fun k hk => by
-      rw [Subgroup.mem_centralizer_singleton_iff] at hk ⊢
+      rw [Subgroup.mem_centralizer_singleton_iff] at hk
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       rw [← map_mul, ← map_mul, hk]
     refine le_trans ?_ (centralizer_le_narrowGamma (x := e x) ⟨x, hxT, rfl⟩
       (by rw [MulEquiv.orderOf_eq, hxo]) ?_)

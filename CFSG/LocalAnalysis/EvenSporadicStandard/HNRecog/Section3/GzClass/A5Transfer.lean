@@ -33,7 +33,7 @@ private theorem a5Transfer_card_centralizer {Γ : Type*} [Group Γ] (e : Γ ≃*
       MulEquiv.coe_toMonoidHom]
     constructor
     · rintro ⟨z, hz, rfl⟩
-      rw [← map_mul, ← map_mul, hz]
+      exact hz.map e
     · intro hy
       refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
       apply e.injective

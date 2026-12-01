@@ -233,26 +233,26 @@ theorem exists_abelian_elemental_normal_of_solvable {N : Subgroup X} (hN : N.Nor
     ∃ (p : ℕ) (_ : p.Prime) (B : Subgroup X), B.Normal ∧ B ≠ ⊥ ∧ B ≤ N ∧
       (∀ b ∈ B, b ^ p = 1) ∧ ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := by
   classical
-  have hex : ∃ n, derivedSeries ↥N n = ⊥ := (Group.isSolvable_def _).mp hs
-  have h0 : derivedSeries ↥N (Nat.find hex) = ⊥ := Nat.find_spec hex
+  have hex : ∃ n, Subgroup.derivedSeries ↥N n = ⊥ := (Group.isSolvable_def _).mp hs
+  have h0 : Subgroup.derivedSeries ↥N (Nat.find hex) = ⊥ := Nat.find_spec hex
   have hn₀ : Nat.find hex ≠ 0 := by
     intro h
-    rw [h, derivedSeries_zero] at h0
+    rw [h, Subgroup.derivedSeries_zero] at h0
     apply hne
     rw [eq_bot_iff]
     intro x hx
     have : (⟨x, hx⟩ : ↥N) ∈ (⊥ : Subgroup ↥N) := h0 ▸ Subgroup.mem_top _
     simpa using congrArg Subtype.val (Subgroup.mem_bot.mp this)
   obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero hn₀
-  have hD : derivedSeries ↥N n ≠ ⊥ := Nat.find_min hex (by omega)
-  have hD1 : derivedSeries ↥N (n + 1) = ⊥ := by rw [← Nat.succ_eq_add_one, ← hn]; exact h0
-  have hcomm : ∀ a ∈ derivedSeries ↥N n, ∀ b ∈ derivedSeries ↥N n, a * b = b * a := by
+  have hD : Subgroup.derivedSeries ↥N n ≠ ⊥ := Nat.find_min hex (by omega)
+  have hD1 : Subgroup.derivedSeries ↥N (n + 1) = ⊥ := by rw [← Nat.succ_eq_add_one, ← hn]; exact h0
+  have hcomm : ∀ a ∈ Subgroup.derivedSeries ↥N n, ∀ b ∈ Subgroup.derivedSeries ↥N n, a * b = b * a := by
     intro a ha b hb
     have h := Subgroup.commutator_mem_commutator ha hb
-    rw [← derivedSeries_succ, hD1, Subgroup.mem_bot] at h
+    rw [← Subgroup.derivedSeries_succ, hD1, Subgroup.mem_bot] at h
     exact commutatorElement_eq_one_iff_mul_comm.mp h
   have := hN
-  let A : Subgroup X := (derivedSeries ↥N n).map N.subtype
+  let A : Subgroup X := (Subgroup.derivedSeries ↥N n).map N.subtype
   have hAn : A.Normal := inferInstance
   have hAN : A ≤ N := Subgroup.map_subtype_le _
   have hAcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := by

@@ -51,26 +51,23 @@ theorem compsSatisfy_not_three_of_card {K : Type} [Group K] (h : ¬ 3 ∣ Nat.ca
 
 @[expose] def centralizerEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (x : G) :
     ↥(centralizer ({x} : Set G)) ≃* ↥(centralizer ({e x} : Set H)) where
-  toFun g := ⟨e g, mem_centralizer_singleton_iff.mpr (by
-    rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.mp g.2])⟩
-  invFun g := ⟨e.symm g, mem_centralizer_singleton_iff.mpr (by
-    have hg := mem_centralizer_singleton_iff.mp g.2
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hg])⟩
+  toFun g := ⟨e g, mem_centralizer_singleton_iff.mpr
+    ((mem_centralizer_singleton_iff.mp g.2).map e)⟩
+  invFun g := ⟨e.symm g, mem_centralizer_singleton_iff.mpr
+    (Commute.of_map e.injective (by simpa using mem_centralizer_singleton_iff.mp g.2))⟩
   left_inv g := Subtype.ext (e.symm_apply_apply (g : G))
   right_inv g := Subtype.ext (e.apply_symm_apply (g : H))
   map_mul' g h := Subtype.ext (map_mul e (g : G) h)
 
 @[expose] def centralizerSubtypeEquiv {M : Type*} [Group M] (H : Subgroup M) (t : H) :
     ↥(centralizer ({t} : Set H)) ≃* ↥(H ⊓ centralizer ({(t : M)} : Set M)) where
-  toFun g := ⟨g.1, g.1.2, mem_centralizer_singleton_iff.mpr (by
-    have := congrArg Subtype.val (mem_centralizer_singleton_iff.mp g.2)
-    simpa using this)⟩
-  invFun g := ⟨⟨g.1, g.2.1⟩, mem_centralizer_singleton_iff.mpr (Subtype.ext (by
-    simpa using mem_centralizer_singleton_iff.mp g.2.2))⟩
-  left_inv g := rfl
-  right_inv g := rfl
-  map_mul' g h := rfl
+  toFun g := ⟨g.1, g.1.2, mem_centralizer_singleton_iff.mpr
+    ((mem_centralizer_singleton_iff.mp g.2).map H.subtype)⟩
+  invFun g := ⟨⟨g.1, g.2.1⟩, mem_centralizer_singleton_iff.mpr
+    ((mem_centralizer_singleton_iff.mp g.2.2).of_map H.subtype_injective)⟩
+  left_inv _g := rfl
+  right_inv _g := rfl
+  map_mul' _g _h := rfl
 
 @[expose] def conjEquiv {M : Type*} [Group M] (K : Subgroup M) (c : M) :
     ↥K ≃* ↥(K.map (MulAut.conj c).toMonoidHom) :=

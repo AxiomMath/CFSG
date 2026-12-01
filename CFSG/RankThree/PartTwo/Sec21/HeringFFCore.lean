@@ -28,7 +28,7 @@ theorem ffNotWeaklyClosed_of_not_normalizer_le {A : Subgroup G} {a : G}
   · rintro _ ⟨x, hx, rfl⟩
     have hxA : x ∈ A := hzA hx
     have h1 : w * x * w⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp hwA x).mp hxA
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     simpa [MulAut.conj_apply] using (hAc a haA _ h1).symm
   · intro heq
     apply hwa

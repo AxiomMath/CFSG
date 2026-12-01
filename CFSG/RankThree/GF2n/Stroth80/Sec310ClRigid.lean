@@ -177,7 +177,7 @@ theorem same_form_of_common_opposite (hnd : F.Nondegenerate) (halt : F.IsAlt)
     abel
   have hg₀s : g₀ s = f + κ • e := by
     have h2 : g₀ (g₀ (f + κ • e)) = f + κ • e := by
-      rw [← LinearEquiv.mul_apply, hg₀sq]
+      rw [← mul_apply_eq_comp, hg₀sq]
       rfl
     rw [hgs] at h2
     exact h2
@@ -228,7 +228,7 @@ theorem same_form_of_common_opposite (hnd : F.Nondegenerate) (halt : F.IsAlt)
       exact (pointRadSubgroup F e).mul_mem hguP hg₀P
     obtain ⟨s', hs'def⟩ : ∃ s' : V, s' = kk s := ⟨_, rfl⟩
     have hs'eq : s' = f + u + (a u + κ) • e := by
-      rw [hs'def, hkk, LinearEquiv.mul_apply, hg₀s, map_add, map_smul, hgue, hguf', add_smul]
+      rw [hs'def, hkk, mul_apply_eq_comp, hg₀s, map_add, map_smul, hgue, hguf', add_smul]
       abel
     have hs'0 : s' ≠ 0 := by
       rw [hs'def]

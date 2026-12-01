@@ -29,9 +29,11 @@ def S6K2 : Subgroup S6 := S6G2 ⊓ alternatingGroup (Fin 6)
 
 theorem mem_S6G1 {g : S6} : g ∈ S6G1 ↔ g * s6e1 = s6e1 * g := by
   rw [S6G1, Subgroup.mem_centralizer_singleton_iff]
+  exact Iff.rfl
 
 theorem mem_S6G2 {g : S6} : g ∈ S6G2 ↔ g * s6e2 = s6e2 * g := by
   rw [S6G2, Subgroup.mem_centralizer_singleton_iff]
+  exact Iff.rfl
 
 theorem mem_S6K1 {g : S6} : g ∈ S6K1 ↔ g * s6e1 = s6e1 * g ∧ Equiv.Perm.sign g = 1 := by
   rw [S6K1, Subgroup.mem_inf, mem_S6G1, Equiv.Perm.mem_alternatingGroup]

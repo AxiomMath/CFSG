@@ -48,10 +48,10 @@ theorem conjSub_mem_of_mem {x : V ≃ₗ[k] V} {X : Subgroup (V ≃ₗ[k] V)} {a
   simpa [mul_assoc] using ha
 
 theorem gl_inv_apply (x : V ≃ₗ[k] V) (v : V) : x⁻¹ (x v) = v := by
-  rw [← LinearEquiv.mul_apply, inv_mul_cancel]; rfl
+  rw [← mul_apply_eq_comp, inv_mul_cancel]; rfl
 
 theorem gl_apply_inv (x : V ≃ₗ[k] V) (v : V) : x (x⁻¹ v) = v := by
-  rw [← LinearEquiv.mul_apply, mul_inv_cancel]; rfl
+  rw [← mul_apply_eq_comp, mul_inv_cancel]; rfl
 
 theorem natCard_map_linearEquiv (x : V ≃ₗ[k] V) (U : Submodule k V) :
     Nat.card ↥(U.map (x : V →ₗ[k] V)) = Nat.card ↥U :=

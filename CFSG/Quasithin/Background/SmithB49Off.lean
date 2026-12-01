@@ -249,9 +249,9 @@ theorem rk_U_V (D : ExtData L U π (dmatHom 4)) : rk ↥U = 4 ∧ rk V = 8 := by
     norm_num
   constructor
   · unfold rk
-    rw [hU, padicValNat.prime_pow]
+    rw [hU, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   · unfold rk
-    rw [hV, padicValNat.prime_pow]
+    rw [hV, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem no_offender_D4 (hV : ∀ v : V, v ^ 2 = 1) (hU : RealM L U ⊥ π mat)
     (hQ : RealM L ⊤ U π dmat) (D : ExtData L U π (dmatHom 4)) {x₀ : Fin 4 × Fin 4 → ZMod 2}

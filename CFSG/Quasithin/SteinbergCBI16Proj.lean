@@ -37,7 +37,7 @@ theorem traceFun_asAlgebraHom (ρ : Representation k G W) (l : W →ₗ[k] k)
     simp only [traceFun, Finset.mul_sum, mul_smul_comm, ← map_mul]
     exact Fintype.sum_equiv (Equiv.mulLeft g'⁻¹) _ _ fun g => by
       simp only [Equiv.coe_mulLeft, mul_inv_cancel_left, mul_inv_rev, inv_inv,
-        ← Module.End.mul_apply, ← map_mul]
+        ← mul_apply_eq_comp, ← map_mul]
   | add x y hx hy =>
     rw [map_add, LinearMap.add_apply, traceFun_add, hx, hy, add_mul]
   | smul r x hx =>

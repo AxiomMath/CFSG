@@ -145,7 +145,7 @@ theorem comm_mem_linearRange {e₁ e₂ : MulAut (matrixProjectiveDerived Q)}
 
 theorem le_inner_of_commutator_eq_self
     (hnd : (QuadraticMap.polarBilin Q).Nondegenerate) (hQ : ∃ v, Q v ≠ 0)
-    (hab : Nat.card (Abelianization (matrixIsometries Q)) ≤ 4)
+    (hab : Nat.card (Group.Abelianization (matrixIsometries Q)) ≤ 4)
     (hneg : ∃ A : matrixIsometries Q, isometryDet Q A ≠ 1)
     (hidx : (matrixProjectiveImage Q).index ≤ 3)
     {P T : Subgroup (MulAut (matrixProjectiveDerived Q))}
@@ -156,7 +156,7 @@ theorem le_inner_of_commutator_eq_self
   have hNK : Inn (matrixProjectiveDerived Q) ≤
       (specialIsometries Q).map (isometryConjugationHom Q) := by
     rw [inner_eq_map_commutator Q]
-    exact Subgroup.map_mono (Abelianization.commutator_subset_ker (isometryDet Q))
+    exact Subgroup.map_mono (Group.Abelianization.commutator_le_ker (isometryDet Q))
   have hKO : (specialIsometries Q).map (isometryConjugationHom Q) ≤
       (isometryConjugationHom Q).range := Subgroup.map_le_range _ _
   have hOD : (isometryConjugationHom Q).range ≤ (linearConjugationHom Q).range :=
@@ -196,7 +196,7 @@ theorem d4Facts {K : Type} [Field K] [Finite K] {r f : ℕ} (hr : r.Prime) (hr2 
     (hf : 1 ≤ f) (hK : Nat.card K = r ^ f) :
     (QuadraticMap.polarBilin (coordinateQuadPlus 4 K)).Nondegenerate ∧
       (∃ v, coordinateQuadPlus 4 K v ≠ 0) ∧
-      Nat.card (Abelianization (matrixIsometries (coordinateQuadPlus 4 K))) ≤ 4 ∧
+      Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadPlus 4 K))) ≤ 4 ∧
       (∃ A : matrixIsometries (coordinateQuadPlus 4 K), isometryDet (coordinateQuadPlus 4 K) A ≠ 1) ∧
       (matrixProjectiveImage (coordinateQuadPlus 4 K)).index ≤ 3 := by
   let e : D4Model K ≃* StatedProj (StatedOmega (StatedQuadPlus 4 K)) :=

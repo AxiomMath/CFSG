@@ -41,7 +41,7 @@ theorem map_smul_of_add {f : V →+ M} (c : ZMod 3) (x : V) : f (c • x) = c �
     rw [← Nat.cast_smul_eq_nsmul (ZMod 3), ZMod.natCast_zmod_val]
   rw [h1, h2, map_nsmul]
 
-@[expose] def ml2 (f : V →+ V →+ M) : MultilinearMap (ZMod 3) (fun _ : Fin 2 => V) M where
+@[expose] def ml2 (f : V →+ V →+ M) : MultilinearMap (RingHom.id (ZMod 3)) (fun _ : Fin 2 => V) M where
   toFun m := f (m 0) (m 1)
   map_update_add' := by
     intro inst m i x y
@@ -55,7 +55,7 @@ theorem map_smul_of_add {f : V →+ M} (c : ZMod 3) (x : V) : f (c • x) = c �
       rfl
     · exact map_smul_of_add c x
 
-@[expose] def ml3 (f : V →+ V →+ V →+ M) : MultilinearMap (ZMod 3) (fun _ : Fin 3 => V) M where
+@[expose] def ml3 (f : V →+ V →+ V →+ M) : MultilinearMap (RingHom.id (ZMod 3)) (fun _ : Fin 3 => V) M where
   toFun m := f (m 0) (m 1) (m 2)
   map_update_add' := by
     intro inst m i x y
@@ -72,7 +72,7 @@ theorem map_smul_of_add {f : V →+ M} (c : ZMod 3) (x : V) : f (c • x) = c �
     · exact map_smul_of_add c x
 
 @[expose] def ml4 (f : V →+ V →+ V →+ V →+ M) :
-    MultilinearMap (ZMod 3) (fun _ : Fin 4 => V) M where
+    MultilinearMap (RingHom.id (ZMod 3)) (fun _ : Fin 4 => V) M where
   toFun m := f (m 0) (m 1) (m 2) (m 3)
   map_update_add' := by
     intro inst m i x y
@@ -125,7 +125,7 @@ theorem eq_one_of_fixed {n i k : ℕ} [Module (ZMod 3) (Additive (LayerQ P 0))]
     (hT : ∀ v : LayerQ P 0, (layerConj g hg 0)^[3 ^ n - 1] v = v)
     (hfree : ∀ j, 0 < j → j < 3 ^ n - 1 → ∀ v, (layerConj g hg 0)^[j] v = v → v = 1)
     (hk1 : 1 ≤ k) (hk : k < 2 * n)
-    (c : MultilinearMap (ZMod 3) (fun _ : Fin k => Additive (LayerQ P 0)) (Additive (LayerQ P i)))
+    (c : MultilinearMap (RingHom.id (ZMod 3)) (fun _ : Fin k => Additive (LayerQ P 0)) (Additive (LayerQ P i)))
     (hc : ∀ x, c (fun j => addConj P g hg 0 (x j)) = addConj P g hg i (c x))
     (hθ : ∀ m : LayerQ P i, (layerConj g hg i)^[3 ^ n - 1] m = m)
     (hgen : Subgroup.closure (Set.range fun x => Additive.toMul (c x)) = ⊤)
@@ -139,11 +139,11 @@ theorem eq_one_of_fixed {n i k : ℕ} [Module (ZMod 3) (Additive (LayerQ P 0))]
     (addConj P g hg 0).toZModLinearMap 3
   have hTpow : ∀ (j : ℕ) (v : Additive (LayerQ P 0)), (T ^ j) v = (addConj P g hg 0)^[j] v := by
     intro j v
-    rw [Module.End.coe_pow]
+    rw [FunLike.coe_pow_eq_iterate]
     rfl
   have hT1 : T ^ (q - 1) = 1 := by
     ext v
-    rw [hTpow, addConj_iterate, hT, Module.End.one_apply]
+    rw [hTpow, addConj_iterate, hT, one_apply_eq_self]
     rfl
   have hfreeT : ∀ j, 0 < j → j < q - 1 → ∀ v, (T ^ j) v = v → v = 0 := by
     intro j hj0 hjq v hv

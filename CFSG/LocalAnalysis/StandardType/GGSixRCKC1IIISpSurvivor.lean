@@ -59,7 +59,7 @@ theorem spMul_eq_of_one_add_mul_one_add {E : Type*} [Ring E] {M N : E}
 theorem spAltMap_mul_spAltMap (w b c : SpMod m) (hwb : spB m w b = 0) (hwc : spB m w c = 0)
     (v : SpMod m) :
     (spAltMap w b * spAltMap w c) v = (spB m v w * spB m b c) • w := by
-  rw [Module.End.mul_apply, spAltMap_apply, spAltMap_apply, spB_add_left, spB_add_left,
+  rw [mul_apply_eq_comp, spAltMap_apply, spAltMap_apply, spB_add_left, spB_add_left,
     spB_smul_left, spB_smul_left, spB_smul_left, spB_smul_left, hwb,
     show spB m c w = 0 from spB_refl hwc, spB_self, spB_symm (m := m) c b]
   simp
@@ -388,7 +388,7 @@ theorem exists_isotropic_triple_of_pure_shortRoot_fourGroup
       have hpure_rs : spB m v ((natRep (StatedSp m (GaloisField 2 1)) (r * s) - 1) v) = 0 := by
         have h := spSiegel_beta_moved hrs v
         rw [spAct_eq_natRep] at h
-        simpa only [LinearMap.sub_apply, Module.End.one_apply] using h
+        simpa only [LinearMap.sub_apply, one_apply_eq_self] using h
       have hbc_final : spB m b c = 0 := by
         have hp : spB m v (b + c + spB m b c • w) = 0 := by
           rw [← hval]
@@ -437,7 +437,7 @@ theorem spAct_mem_span_of_commutes {r g : SpG m} {a b : SpMod m}
   obtain ⟨v, rfl⟩ := hu'
   have happ : spAct g (spAltMap a b v) = spAltMap a b (spAct g v) := by
     have h := congrArg (fun e : SpMod m →ₗ[GaloisField 2 1] SpMod m => e v) hgM
-    simpa only [Module.End.mul_apply, spAct_eq_natRep] using h
+    simpa only [mul_apply_eq_comp, spAct_eq_natRep] using h
   rw [happ, ← spAltMap_range a b haLI hBab]
   exact ⟨spAct g v, rfl⟩
 

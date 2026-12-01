@@ -143,7 +143,7 @@ theorem exists_quadratic_extension (hK : ringChar K ≠ 2) :
     ∃ (L : Type) (_ : Field L) (_ : Algebra K L), Module.finrank K L = 2 ∧ Module.Finite K L := by
   obtain ⟨c, hc⟩ := FiniteField.exists_nonsquare hK
   have hirr : Irreducible (Polynomial.X ^ 2 - Polynomial.C c : Polynomial K) := by
-    apply X_pow_sub_C_irreducible_of_prime Nat.prime_two
+    apply irreducible_X_pow_sub_C_of_prime Nat.prime_two
     intro b hb
     exact hc ⟨b, by rw [← hb]; ring⟩
   have : Fact (Irreducible (Polynomial.X ^ 2 - Polynomial.C c : Polynomial K)) := ⟨hirr⟩

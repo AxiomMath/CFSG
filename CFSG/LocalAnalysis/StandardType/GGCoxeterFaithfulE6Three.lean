@@ -117,7 +117,7 @@ private theorem ef_rho_intertwine {R : Type} [CommRing R] {V₁ V₂ : Type} [Ad
   induction g using CoxeterMatrix.E₆.toCoxeterSystem.simple_induction_left generalizing x with
   | one => simp
   | mul_simple_left w i ih =>
-    rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       CoxeterMatrix.toCoxeterSystem_simple, ef_rho_simple, ef_rho_simple, hπ]
     rw [ih]
 
@@ -148,7 +148,7 @@ private theorem ef_rhoP3_rv (w : ef_W) : ef_rhoP 3 w ef_rv = ef_rv := by
   induction w using CoxeterMatrix.E₆.toCoxeterSystem.simple_induction_left with
   | one => simp
   | mul_simple_left w i ih =>
-    rw [map_mul, LinearEquiv.mul_apply, ih, CoxeterMatrix.toCoxeterSystem_simple, ef_rhoP_simple,
+    rw [map_mul, mul_apply_eq_comp, ih, CoxeterMatrix.toCoxeterSystem_simple, ef_rhoP_simple,
       ef_refl_apply]
     have : ef_phi 3 i ef_rv = 0 := by
       rw [ef_phi_apply]
@@ -188,7 +188,7 @@ private theorem ef_lam_one : ef_lam 1 = 0 := by
 private theorem ef_shape_mul {g g' : ef_W} (hg : ef_Shape g) (hg' : ef_Shape g') :
     ef_Shape (g * g') ∧ ef_lam (g * g') = ef_lam g + ef_lam g' := by
   have key : ∀ x, ef_rhoP 3 (g * g') x = x + (ef_lam g x + ef_lam g' x) • ef_rv := fun x => by
-    rw [map_mul, LinearEquiv.mul_apply, ef_shape_eq hg', map_add, map_smul, ef_rhoP3_rv,
+    rw [map_mul, mul_apply_eq_comp, ef_shape_eq hg', map_add, map_smul, ef_rhoP3_rv,
       ef_shape_eq hg, add_smul]
     abel
   refine ⟨fun x => ?_, ?_⟩
@@ -205,10 +205,10 @@ private theorem ef_shape_conj {g : ef_W} (hg : ef_Shape g) (w : ef_W) :
     ef_Shape (w * g * w⁻¹) ∧
       ef_lam (w * g * w⁻¹) = ef_lam g ∘ₗ (ef_rhoP 3 w⁻¹ : ef_P 3 →ₗ[ZMod 3] ef_P 3) := by
   have key : ∀ x, ef_rhoP 3 (w * g * w⁻¹) x = x + ef_lam g (ef_rhoP 3 w⁻¹ x) • ef_rv := fun x => by
-    rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, ef_shape_eq hg, map_add,
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, ef_shape_eq hg, map_add,
       map_smul, ef_rhoP3_rv]
     have : ef_rhoP 3 w (ef_rhoP 3 w⁻¹ x) = x := by
-      rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]; rfl
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]; rfl
     rw [this]
   refine ⟨fun x => ?_, ?_⟩
   · rw [key]
@@ -421,7 +421,7 @@ private theorem ef_iso {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
   have hcomp : (⇑F ∘ CoxeterMatrix.E₆.toCoxeterSystem.simple) = s := funext fun i => by
     rw [Function.comp_apply, CoxeterMatrix.toCoxeterSystem_simple, hsimple]
   have hrange : F.range = Subgroup.closure (Set.range s) := by
-    rw [MonoidHom.range_eq_map, ← CoxeterMatrix.E₆.toCoxeterSystem.subgroup_closure_range_simple,
+    rw [MonoidHom.range_eq_map, ← CoxeterMatrix.E₆.toCoxeterSystem.subgroupClosure_range_simple,
       MonoidHom.map_closure, ← Set.range_comp, hcomp]
   refine ⟨(MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange), fun i => ?_⟩
   rw [MulEquiv.trans_apply, MulEquiv.subgroupCongr_apply, MonoidHom.ofInjective_apply, hsimple]

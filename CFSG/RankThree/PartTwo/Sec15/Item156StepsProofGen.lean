@@ -281,17 +281,16 @@ theorem ks156HJGen_of
       exact ⟨⟨d, hdL⟩, hdS3, rfl⟩
     · rw [Sylow.coe_mapSurjective]
       rintro _ ⟨s, hs, rfl⟩
-      have hs' := hS3d hs
-      rw [Subgroup.mem_centralizer_singleton_iff] at hs' ⊢
-      rw [hz, ← map_mul, ← map_mul, hs']
+      have hs' : Commute s (⟨d, hdL⟩ : ↥L) :=
+        Subgroup.mem_centralizer_singleton_iff.mp (hS3d hs)
+      rw [Subgroup.mem_centralizer_singleton_iff, hz]
+      exact hs'.map ρ
   have hD'z : (D'.subgroupOf L).map ρ ≤ Subgroup.centralizer ({z} : Set (↥L ⧸ θ)) := by
     rintro _ ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, hz]
     have hyd : (y : G) * d = d * y :=
       Subgroup.mem_centralizer_singleton_iff.mp (hD'd (Subgroup.mem_subgroupOf.mp hy))
-    rw [hz, ← map_mul, ← map_mul]
-    congr 1
-    exact Subtype.ext hyd
+    exact (show Commute y (⟨d, hdL⟩ : ↥L) from Subtype.ext hyd).map ρ
   obtain ⟨F₀, hF₀D, hF₀p, hF₀60, hF₀z⟩ := exists_sixty_of_cover hXq htype hJ
     (isPGroup_theta_of_j2 h hJ) hD'X hD'L hD'top hD'p hz1 hzc hD'z
   have htop := ks152J2Gen_holds (↥L ⧸ θ) hJ z hz1 hzc _ F₀ hQ2 hQ64 hF₀z hF₀p hF₀60

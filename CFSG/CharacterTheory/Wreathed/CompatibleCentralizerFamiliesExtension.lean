@@ -41,7 +41,7 @@ theorem apply_x2_swap (hn : 2 ≤ n)
         commutator (Subgroup.centralizer {wreathModelHom S e (Original.x (2 ^ n))}) := by
     rw [commutator_def, commutator_def, Subgroup.map_commutator]
     exact Subgroup.commutator_mono le_top le_top
-  exact Abelianization.commutator_subset_ker lam (hle hcomm)
+  exact Group.Abelianization.commutator_le_ker lam (hle hcomm)
 
 omit [Finite G] [IsSimpleGroup G] in
 theorem apply_sylow_of_base_swap (hn : 2 ≤ n)

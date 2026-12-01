@@ -129,8 +129,9 @@ theorem kU6CentL2eightFact_of_gaps (hA : KU6CentGapOne) (hB : KU6CentGapNine) :
     exact dvd_trans (by norm_num) h504
   have hE6C : E.map (autTr e) ≤ Subgroup.centralizer ({β} : Set (MulAut S6)) := by
     rintro _ ⟨x, hx, rfl⟩
-    have hxα : x * α = α * x := Subgroup.mem_centralizer_singleton_iff.1 (hEC hx)
-    rw [Subgroup.mem_centralizer_singleton_iff, hβdef, ← map_mul, ← map_mul, hxα]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    have hxα : Commute x α := Subgroup.mem_centralizer_singleton_iff.1 (hEC hx)
+    simpa [hβdef] using hxα.map (autTr e)
   have hcardE6 : Nat.card (E.map (autTr e)) = Nat.card E :=
     Subgroup.card_map_of_injective (autTr_injective e)
   rw [← hcardE6]

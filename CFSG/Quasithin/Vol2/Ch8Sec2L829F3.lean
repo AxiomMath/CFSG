@@ -255,7 +255,7 @@ theorem exists_f_cocode_829 (hLU : HLU82) (hcard : Mathieu.StmtH13Card) (h827 : 
     have hn3 : n = 3 := by
       rw [← hrk]
       unfold rk
-      rw [hn, padicValNat.prime_pow]
+      rw [hn, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     rw [hn, hn3]
     norm_num
   exact exists_pow_three_not_mem_centralizer_of_gl32 hLUU hq

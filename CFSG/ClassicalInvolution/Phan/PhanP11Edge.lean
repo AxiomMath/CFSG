@@ -38,7 +38,7 @@ theorem edge_core [Finite F] (hK : Nat.card K = (p ^ f) ^ 2) (hg : GoodFamily S)
   have hrel' : ∀ y, spinAction (quadPlus 4 F) h (spinAction (quadPlus 4 F) ρ' y) =
       spinAction (quadPlus 4 F) ρ (spinAction (quadPlus 4 F) k y) := fun y => by
     have := LinearEquiv.congr_fun (congrArg (spinAction (quadPlus 4 F)) hrel) y
-    simpa only [map_mul, LinearEquiv.mul_apply] using this
+    simpa only [map_mul, mul_apply_eq_comp] using this
   have hW : ∀ x ∈ (frame0 (F := F)).span,
       spinAction (quadPlus 4 F) h x ∈ (frame0 (F := F)).span := by
     intro x hx
@@ -63,7 +63,7 @@ theorem edge_core [Finite F] (hK : Nat.card K = (p ^ f) ^ 2) (hg : GoodFamily S)
   have hfix : ∀ x ∈ (frame0 (F := F)).span,
       spinAction (quadPlus 4 F) (t⁻¹ * h) x = x := by
     intro x hx
-    rw [map_mul, LinearEquiv.mul_apply, ← hteq x hx, ← LinearEquiv.mul_apply, ← map_mul,
+    rw [map_mul, mul_apply_eq_comp, ← hteq x hx, ← mul_apply_eq_comp, ← map_mul,
       inv_mul_cancel, map_one]
     rfl
   obtain ⟨A, B, hAB⟩ := exists_La_mul_of_fix h2 hfix

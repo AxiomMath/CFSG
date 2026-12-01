@@ -846,7 +846,9 @@ private theorem S_le_centralizer_mul_conj (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀
                 _ = u * x * y := by group
     have h := congrArg (· * k) hkσ'
     simpa [mul_assoc] using h
-  exact Subgroup.mem_centralizer_singleton_iff.mpr (by simpa [hσ, hx, hy] using hkσ)
+  exact Subgroup.mem_centralizer_singleton_iff.mpr (by
+    rw [commute_iff_eq]
+    simpa [hσ, hx, hy] using hkσ)
 
 private theorem edgeSylow_one_le_centralizer_mul_conj (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀)
     (hZ : Y.Zt 0 = ⊥) (h2 : centerOf Y.S = Y.Z 0) (h4 : Y.Z 0 ≤ Y.Q 1) {a b : G}
@@ -955,7 +957,9 @@ private theorem edgeSylow_one_le_centralizer_mul_conj (Y : Setup Γ G) (H : Y.Se
                 _ = u * x * y := by group
     have h := congrArg (· * k) hkσ'
     simpa [mul_assoc] using h
-  exact Subgroup.mem_centralizer_singleton_iff.mpr (by simpa [hσ, hx, hy] using hkσ)
+  exact Subgroup.mem_centralizer_singleton_iff.mpr (by
+    rw [commute_iff_eq]
+    simpa [hσ, hx, hy] using hkσ)
 
 private theorem conjSub_Z_zero_le_sup_of_not (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀)
     (hZ : Y.Zt 0 = ⊥) (h2 : centerOf Y.S = Y.Z 0) (h3 : centerOf (Y.L 1) = ⊥)

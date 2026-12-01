@@ -359,7 +359,7 @@ theorem l34_false (hc : HarrisContra) (hF : FusionA) {G : Type}
         _ = w * g' := by rw [hg'w]
     apply hnc
     refine ⟨oMk (Cen a.y) ⟨g', mem_Cen.2 hg'y⟩, ?_, ?_⟩
-    · rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    · rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
       exact congrArg _ (Subtype.ext hg'w')
     · rw [← map_inv, ← map_mul, ← map_mul, ← map_mul]
       exact congrArg _ (Subtype.ext hg't)
@@ -408,7 +408,7 @@ theorem l34_false (hc : HarrisContra) (hF : FusionA) {G : Type}
       have hab' : ab ∈ Cen w := hAle hab
       have hxA : (⟨ab, hab'⟩ : ↥(Cen w)) ∈ Ab.subgroupOf (Cen w) := hab
       rcases hVmem v hv with h | h | h | h
-      · exact ⟨1, Or.inl rfl, ⟨ab, hab'⟩, hxA, Subtype.ext (by rw [hgeq, h]; try rfl)⟩
+      · exact ⟨1, Or.inl rfl, ⟨ab, hab'⟩, hxA, Subtype.ext (by rw [hgeq, h]; simp)⟩
       · exact ⟨t', Or.inr (Or.inl rfl), ⟨ab, hab'⟩, hxA, Subtype.ext (by
           rw [hgeq, h, Subgroup.coe_mul, ht'v])⟩
       · exact ⟨w', Or.inr (Or.inr (Or.inl rfl)), ⟨ab, hab'⟩, hxA, Subtype.ext (by

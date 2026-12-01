@@ -2,7 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGWeylSimpleSystemsConj
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRootRefl
-public import TauCeti.GroupTheory.Coxeter.Geometric
+public import TauCeti.GroupTheory.Coxeter.Geometric.Basic
 
 public section
 
@@ -18,7 +18,7 @@ private theorem l6w2_entry_of_finiteType {ι : Type} [Fintype ι] [DecidableEq �
     M.M i j = 2 ∨ M.M i j = 3 ∨ M.M i j = 4 ∨ M.M i j = 6 := by
   have hcoe : M.M i j = TauCeti.coxeterOrder (C i j * C j i) := by
     rw [← hMe]
-    simp only [CFSG.LieType.RootSystem.coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply]
+    simp only [CFSG.LieType.RootSystem.coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply]
   rw [hcoe]
   have hmem := TauCeti.coxeterOrder_mem (hC.apply_mul_apply_mem_of_ne hij)
   simpa [Set.mem_insert_iff, Set.mem_singleton_iff] using hmem
@@ -61,7 +61,7 @@ private theorem l6w2_bonds_of_finiteType {ι : Type} [Fintype ι] [DecidableEq �
   intro i j hij
   have hcoe : M.M i j = TauCeti.coxeterOrder (C i j * C j i) := by
     rw [← hMe]
-    simp only [CFSG.LieType.RootSystem.coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply]
+    simp only [CFSG.LieType.RootSystem.coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply]
   rw [hcoe]
   have hiff : C i j ≠ 0 ↔ C i j * C j i ≠ 0 := by
     constructor

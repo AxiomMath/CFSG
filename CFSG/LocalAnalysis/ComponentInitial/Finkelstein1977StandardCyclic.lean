@@ -192,6 +192,7 @@ theorem not_hypothesisOne_of_full_conj {G : Type*} [Group G] [Finite G] {L : Sub
   have hmemCx : ∀ n : N, (n : G) * t = t * n → π n ∈ Cx := by
     intro n hn
     refine ⟨⟨n, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
+    change π n * x = x * π n
     rw [hxdef, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext hn

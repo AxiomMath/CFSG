@@ -68,7 +68,7 @@ theorem dTau_conj_dTau (m : ℕ) (ε ε' : Bool) {a b c d : Fin m} (hab : a ≠ 
   refine ⟨ε'', Equiv.swap c d a, Equiv.swap c d b, hab', ?_⟩
   rw [dTau_inv m ε hcd]
   refine LinearEquiv.ext fun v => funext fun i => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, plnf_dTau_coord m ε hcd]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, plnf_dTau_coord m ε hcd]
   by_cases h1 : i = Equiv.swap c d a
   · rw [h1, Equiv.swap_apply_self, dTau_coord_left m ε' hab, plnf_dTau_coord m ε hcd v b,
       dTau_coord_left m ε'' hab', hε'', plnf_chi_swap]

@@ -48,7 +48,7 @@ private lemma qtwoDB35_join_acts {Bs : Subgroup G} {x : G} {L : Subgroup G}
     obtain ⟨sgn, a, b, hab, hrs⟩ := hc.coxRoot _ hr
     refine ⟨dTau m sgn a b * w, mul_mem (dTau_mem_dEven m sgn hab) hw, fun s => ?_⟩
     rw [CoxeterMatrix.toCoxeterSystem_simple, map_mul, Subgroup.coe_mul, MulAut.mul_apply,
-      hrs, hws, LinearEquiv.mul_apply]
+      hrs, hws, mul_apply_eq_comp]
 
 omit [Finite G] in
 theorem qtwoUnitCoords_rmBaseCoord {Bs : Subgroup G} {x : G} {L : Subgroup G}

@@ -558,12 +558,13 @@ theorem u4Odd_transport {n : ℕ} (hodd : Odd n) {S : Type} [Group S] [Finite S]
     ext g
     constructor
     · rintro ⟨y, hy, rfl⟩
-      have hxy : y * x = x * y := Subgroup.mem_centralizer_singleton_iff.mp hy
+      have hxy : y * x = x * y := (Subgroup.mem_centralizer_singleton_iff.mp hy).eq
       refine ⟨hρU y, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
+      show ρ y * ρ x = ρ x * ρ y
       rw [← map_mul, ← map_mul, hxy]
     · rintro ⟨hgU, hgC⟩
       obtain ⟨y, rfl⟩ := hρsurj _ hgU
-      have hgC' := Subgroup.mem_centralizer_singleton_iff.mp hgC
+      have hgC' : ρ y * ρ x = ρ x * ρ y := (Subgroup.mem_centralizer_singleton_iff.mp hgC).eq
       rw [← map_mul, ← map_mul] at hgC'
       exact ⟨y, Subgroup.mem_centralizer_singleton_iff.mpr (hρinj hgC'), rfl⟩
   refine ⟨ρ, ω, hρinj, hω3, hω1, hmapC, ?_⟩

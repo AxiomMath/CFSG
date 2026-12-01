@@ -43,11 +43,11 @@ theorem index_fixV_zpowers_eq (θ : V ≃* Multiplicative M) (t : MulAut V) :
         invFun := fun w => ⟨θ.symm (Multiplicative.ofAdd w.1), ?_⟩
         left_inv := fun v => by simp
         right_inv := fun w => by simp }
-    · rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero,
+    · rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero,
         LinearEquiv.coe_coe, CFSG.Quasithin.B42L2.toAdd_binPsi]
       rw [mem_fixV_zpowers_iff.mp v.2]
     · have hw := w.2
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero,
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero,
         LinearEquiv.coe_coe] at hw
       refine mem_fixV_zpowers_iff.mpr ?_
       apply θ.injective

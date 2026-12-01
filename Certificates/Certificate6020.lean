@@ -88,7 +88,7 @@ theorem kap_vecX (x : ℕ) : kap (vecX x) = vecX (kapA x) := by
 
 theorem sub_one_vecX (x : ℕ) :
     (kap - 1 : Module.End (ZMod 2) L2) (vecX x) = vecX (x ^^^ kapA x) := by
-  rw [vecX_xor, ← kap_vecX, LinearMap.sub_apply, Module.End.one_apply, sub_eq_add_neg,
+  rw [vecX_xor, ← kap_vecX, LinearMap.sub_apply, one_apply_eq_self, sub_eq_add_neg,
     ZModModule.neg_eq_self, add_comm]
 
 theorem le_finrank_of_pairsOK {S : Submodule (ZMod 2) L2} {zs ys : List ℕ} {n : ℕ}

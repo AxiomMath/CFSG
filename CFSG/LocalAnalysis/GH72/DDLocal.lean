@@ -305,7 +305,7 @@ theorem card_inf_centralizer_of_not_mem {T : Subgroup G} (hTS : T ≤ S) {V₁ V
           hw hy
         have hmc : w * (y₁ * y₂)⁻¹ ∈ C (y₁ * y₂) := by
           rw [mem_centralizer_singleton_iff] at hwc ⊢
-          rw [inv_mul_cancel_right, ← mul_assoc, ← hwc, mul_inv_cancel_right]
+          exact hwc.mul_left (Commute.inv_left_self _)
         have hK' : w * (y₁ * y₂)⁻¹ ∈ K := hKeq ▸ mem_inf.2 ⟨hm, hmc⟩
         rw [show w = w * (y₁ * y₂)⁻¹ * (y₁ * y₂) by group]
         exact mul_mem (mem_sup_left hK') (mem_sup_right (mem_zpowers _))
@@ -357,7 +357,7 @@ theorem commutator_sup_eq_of_commute {A B : Subgroup G} (hc : ∀ a ∈ A, ∀ b
 theorem dih_eq_of_mem_commutator {k : ℕ} (hk : 1 ≤ k) {x : DihedralGroup (2 ^ k)}
     (hx : x ∈ commutator (DihedralGroup (2 ^ k))) (hx2 : x * x = 1) :
     x = 1 ∨ x = CFSG.CGT.Foote81L6.zc k := by
-  have hker := Abelianization.commutator_subset_ker (TauCeti.dihedralReflectionParity (2 ^ k)) hx
+  have hker := Group.Abelianization.commutator_le_ker (TauCeti.dihedralReflectionParity (2 ^ k)) hx
   cases x with
   | r i => exact CFSG.CGT.Foote81L6.TStruct.r_eq_of_mul_self hk hx2
   | sr i =>

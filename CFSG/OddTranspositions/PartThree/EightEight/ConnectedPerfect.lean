@@ -108,9 +108,9 @@ theorem commutator_le_commutator_commutator_of_connected (hS : Setup X E)
 theorem derivedSeries_one_eq_two_of_not_disconnected {X : Type*} [Group X] [Finite X]
     {E : Set X} (hS : CFSG.Timmesfeld.Bridge.Asc72.Setup X E)
     (hconn : ¬ CFSG.Timmesfeld.Connectivity.Disconnected E) :
-    derivedSeries X 1 = derivedSeries X 2 := by
+    Subgroup.derivedSeries X 1 = Subgroup.derivedSeries X 2 := by
   have hle := commutator_le_commutator_commutator_of_connected hS hconn
-  rw [derivedSeries_one, derivedSeries_succ X 1, derivedSeries_one]
+  rw [Subgroup.derivedSeries_one, Subgroup.derivedSeries_succ X 1, Subgroup.derivedSeries_one]
   exact le_antisymm hle (Subgroup.commutator_le_self (commutator X))
 
 end CFSG.OddTranspositions.PartThree

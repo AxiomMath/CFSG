@@ -53,7 +53,7 @@ theorem map_centralizer_sigma1Nine_eq (h : Tim79a.ParrottHyp z) :
         sigma1Nine (z := z) D * (k : ↥(H z)) :=
       Subgroup.mem_centralizer_singleton_iff.mp hk
     have hq := congrArg (qH D) hk'
-    simpa [map_mul, qH_sigma1Nine] using hq
+    simpa [map_mul, qH_sigma1Nine, Commute, SemiconjBy] using hq
   have hcard : Nat.card ↥(Subgroup.centralizer
       ({(⟨sigma1, sigma1_mem_A⟩ : QA45.originalSubgroup)} : Set QA45.originalSubgroup)) ≤
       Nat.card ↥f.range := by

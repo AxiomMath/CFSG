@@ -162,11 +162,11 @@ theorem exists_factor [Finite K] {L M : Subgroup ↥E0} (hL : L ∈ lines p E0) 
     have hfixed : act ρ c (primaryProjection x (X - C 1) v) = primaryProjection x (X - C 1) v := by
       have := mem_primaryComponent.mp hv
       simp only [map_sub, aeval_X, map_one, LinearMap.sub_apply,
-        Module.End.one_apply] at this
+        one_apply_eq_self] at this
       exact sub_eq_zero.mp this
     have hfs : primaryProjection x (X - C 1) v ∈ fixedSpace ρ M :=
       fixedSpace_of_apply_eq ρ hP (mem_lines.mp hM) hcM hc1 hfixed
-    rw [Module.End.mul_apply, projLine_apply_of_mem_fixedSpace E0 hP hpK (mem_lines.mp hL)
+    rw [mul_apply_eq_comp, projLine_apply_of_mem_fixedSpace E0 hP hpK (mem_lines.mp hL)
       (mem_lines.mp hM) hLM hfs]
     rfl
   · exact hcon h hh hX

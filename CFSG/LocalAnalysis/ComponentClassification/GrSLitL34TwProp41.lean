@@ -97,10 +97,11 @@ theorem prop41
       refine le_trans hbig (Nat.card_le_card_of_surjective
         (fun z : ↥P0 => (⟨ρ ⟨z.1, hTM (mem_inf.mp z.2).1⟩, ?_⟩ :
           ↥(imgT T (normalizer (W : Set G)) ρ ⊓ centralizer ({ρ m'} : Set WrE)))) ?_)
-      · refine mem_inf.mpr ⟨mem_imgT_iff.mpr ⟨_, (mem_inf.mp z.2).1, rfl⟩, ?_⟩
-        rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-        congr 1
-        exact Subtype.ext (mem_centralizer_singleton_iff.mp (mem_inf.mp z.2).2)
+      · obtain ⟨hzT, hzC⟩ := mem_inf.mp z.2
+        refine mem_inf.mpr ⟨mem_imgT_iff.mpr ⟨_, hzT, rfl⟩, ?_⟩
+        have hcomm : Commute (⟨z.1, hTM hzT⟩ : ↥(normalizer (W : Set G))) m' :=
+          Subtype.ext (mem_centralizer_singleton_iff.mp hzC).eq
+        exact mem_centralizer_singleton_iff.mpr (hcomm.map ρ)
       · rintro ⟨z, hz⟩
         obtain ⟨hzX, hzC⟩ := mem_inf.mp hz
         obtain ⟨m₂, hm₂T, rfl⟩ := mem_imgT_iff.mp hzX

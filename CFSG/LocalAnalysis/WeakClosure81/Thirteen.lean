@@ -105,7 +105,7 @@ private theorem apply_eq_of_sq_apply_eq_of_odd {g : LGL 2 V} {w : V}
     | succ j ih =>
         rw [pow_succ']
         change (g ^ 2) (((g ^ 2) ^ j) w) = w
-        rw [ih, pow_two, LinearEquiv.mul_apply]
+        rw [ih, pow_two, mul_apply_eq_comp]
         exact h
   rw [hg]
   exact hpow (m + 1)
@@ -136,9 +136,9 @@ private theorem apply_eq_of_quadratic_conj {A : Subgroup (LGL 2 V)}
     simpa [mul_inv_rev, inv_eq_of_mul_eq_one_right ha₁sq] using h
   have hx₂invw : x₂⁻¹ w = a₁ (x₂⁻¹ v) - x₂⁻¹ v := by
     rw [hw]
-    calc x₂⁻¹ (a₁ v - v) = (x₂⁻¹ * a₁) v - x₂⁻¹ v := by rw [map_sub, LinearEquiv.mul_apply]
+    calc x₂⁻¹ (a₁ v - v) = (x₂⁻¹ * a₁) v - x₂⁻¹ v := by rw [map_sub, mul_apply_eq_comp]
       _ = (a₁ * x₂⁻¹) v - x₂⁻¹ v := by rw [hcomm']
-      _ = a₁ (x₂⁻¹ v) - x₂⁻¹ v := by rw [LinearEquiv.mul_apply]
+      _ = a₁ (x₂⁻¹ v) - x₂⁻¹ v := by rw [mul_apply_eq_comp]
   have ha₂x₂invw : a₂ (x₂⁻¹ w) = x₂⁻¹ w := by
     rw [hx₂invw]
     exact quadratic_apply_sub hquad ha₁ ha₂ (x₂⁻¹ v)
@@ -162,7 +162,7 @@ private theorem apply_eq_of_quadratic_conj {A : Subgroup (LGL 2 V)}
       have h7 : (x₂ * x₂) ((x₂ * x₂)⁻¹ w) = w := LinearEquiv.apply_symm_apply (x₂ * x₂) w
       rw [h7] at h6
       exact h6.symm
-    rwa [LinearEquiv.mul_apply] at h4
+    rwa [mul_apply_eq_comp] at h4
   exact apply_eq_of_sq_apply_eq_of_odd hodd hsq
 
 omit [Finite V] in
@@ -174,16 +174,16 @@ private theorem x1_fixes_span_of_forall_apply_eq {a₁ x₁ : LGL 2 V}
   have ha₁fix : ∀ v : V, a₁ (a₁ v - v) = a₁ v - v := by
     intro v
     calc a₁ (a₁ v - v) = a₁ (a₁ v) - a₁ v := map_sub a₁ (a₁ v) v
-      _ = (a₁ * a₁) v - a₁ v := by rw [← LinearEquiv.mul_apply]
+      _ = (a₁ * a₁) v - a₁ v := by rw [← mul_apply_eq_comp]
       _ = v - a₁ v := by rw [ha₁sq]; rfl
       _ = a₁ v - v := by rw [sub_eq_add_two, sub_eq_add_two, add_comm]
   have ha₁x₁ : a₁ * x₁ = x₁⁻¹ * a₁ := by rw [← hinv]; group
   have hgen : ∀ v : V, x₁ (a₁ v - v) = a₁ v - v := by
     intro v
     have h1 : a₁ (x₁ (a₁ v - v)) = x₁⁻¹ (a₁ v - v) := by
-      calc a₁ (x₁ (a₁ v - v)) = (a₁ * x₁) (a₁ v - v) := (LinearEquiv.mul_apply a₁ x₁ _).symm
+      calc a₁ (x₁ (a₁ v - v)) = (a₁ * x₁) (a₁ v - v) := (mul_apply_eq_comp a₁ x₁ _).symm
         _ = (x₁⁻¹ * a₁) (a₁ v - v) := by rw [ha₁x₁]
-        _ = x₁⁻¹ (a₁ (a₁ v - v)) := LinearEquiv.mul_apply x₁⁻¹ a₁ _
+        _ = x₁⁻¹ (a₁ (a₁ v - v)) := mul_apply_eq_comp x₁⁻¹ a₁ _
         _ = x₁⁻¹ (a₁ v - v) := by rw [ha₁fix v]
     have hx₁inv : x₁⁻¹ (a₁ v - v) = x₁ (a₁ v - v) := by rw [← h1, hno v]
     have hsq : x₁ (x₁ (a₁ v - v)) = a₁ v - v := by
@@ -205,7 +205,7 @@ private theorem x1_pow_four_eq_one_of_fixes_span {a₁ x₁ : LGL 2 V}
   have ha₁fix : ∀ v : V, a₁ (a₁ v - v) = a₁ v - v := by
     intro v
     calc a₁ (a₁ v - v) = a₁ (a₁ v) - a₁ v := map_sub a₁ (a₁ v) v
-      _ = (a₁ * a₁) v - a₁ v := by rw [← LinearEquiv.mul_apply]
+      _ = (a₁ * a₁) v - a₁ v := by rw [← mul_apply_eq_comp]
       _ = v - a₁ v := by rw [ha₁sq]; rfl
       _ = a₁ v - v := by rw [sub_eq_add_two, sub_eq_add_two, add_comm]
   have ha₁inv_eq : a₁⁻¹ = a₁ := inv_eq_of_mul_eq_one_right ha₁sq
@@ -231,7 +231,7 @@ private theorem x1_pow_four_eq_one_of_fixes_span {a₁ x₁ : LGL 2 V}
         a₁ ((x₁ * a₁ * x₁⁻¹) v - v) + (a₁ v - v) := by rw [map_sub]; abel
     have hsum : (x₁⁻¹ * x₁⁻¹) v - v =
         a₁ ((x₁ * a₁ * x₁⁻¹) v - v) + (a₁ v - v) := by
-      rw [hsq_eq, LinearEquiv.mul_apply, hlin]
+      rw [hsq_eq, mul_apply_eq_comp, hlin]
     rw [hsum]
     apply Submodule.add_mem
     · have : a₁ ((x₁ * a₁ * x₁⁻¹) v - v) = a₁ (x₁⁻¹ v) - x₁⁻¹ v := by
@@ -246,7 +246,7 @@ private theorem x1_pow_four_eq_one_of_fixes_span {a₁ x₁ : LGL 2 V}
       conv_lhs => rw [← hzfix]
       exact LinearEquiv.symm_apply_apply x₁ ((x₁⁻¹ * x₁⁻¹) v - v)
     change (x₁⁻¹ * x₁⁻¹) (((x₁⁻¹ * x₁⁻¹) v) - v) = ((x₁⁻¹ * x₁⁻¹) v) - v
-    rw [LinearEquiv.mul_apply, hzfix', hzfix']
+    rw [mul_apply_eq_comp, hzfix', hzfix']
   have hfour : ∀ v : V, (x₁⁻¹ * x₁⁻¹) ((x₁⁻¹ * x₁⁻¹) v) = v := by
     intro v
     have hzv' : (x₁⁻¹ * x₁⁻¹) v = ((x₁⁻¹ * x₁⁻¹) v - v) + v := by
@@ -263,7 +263,7 @@ private theorem x1_pow_four_eq_one_of_fixes_span {a₁ x₁ : LGL 2 V}
     apply LinearEquiv.ext
     intro v
     change ((x₁⁻¹ * x₁⁻¹) * (x₁⁻¹ * x₁⁻¹)) v = v
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     exact hfour v
   have hx₁2 : x₁ * x₁ = x₁⁻¹ * x₁⁻¹ := by
     have hyinv : (x₁⁻¹ * x₁⁻¹)⁻¹ = x₁⁻¹ * x₁⁻¹ := inv_eq_of_mul_eq_one_right hyy
@@ -344,9 +344,9 @@ theorem index_centralizer_le_two (h : Assumption131 G Γ VA i) {A : Subgroup (LG
       have hcent : d.x₁ * g = g * d.x₁ :=
         (Subgroup.mem_centralizer_iff.mp hgcent) d.x₁ d.x₁_mem
       calc g u = g (d.x₁ (d.a₁ v₀ - v₀)) := by rw [hu]
-        _ = (g * d.x₁) (d.a₁ v₀ - v₀) := (LinearEquiv.mul_apply g d.x₁ _).symm
+        _ = (g * d.x₁) (d.a₁ v₀ - v₀) := (mul_apply_eq_comp g d.x₁ _).symm
         _ = (d.x₁ * g) (d.a₁ v₀ - v₀) := by rw [hcent]
-        _ = d.x₁ (g (d.a₁ v₀ - v₀)) := LinearEquiv.mul_apply d.x₁ g _
+        _ = d.x₁ (g (d.a₁ v₀ - v₀)) := mul_apply_eq_comp d.x₁ g _
         _ = d.x₁ (d.a₁ v₀ - v₀) := by rw [hgw₀]
         _ = u := by rw [hu]
     have hzp_le : Subgroup.zpowers d.a₂ ≤ fixingSubgroup u := by
@@ -357,9 +357,9 @@ theorem index_centralizer_le_two (h : Assumption131 G Γ VA i) {A : Subgroup (LG
         mul_comm_of_conj_eq_self d.a₂_centralizes
       show d.a₂ u = u
       calc d.a₂ u = d.a₂ (d.x₁ (d.a₁ v₀ - v₀)) := by rw [hu]
-        _ = (d.a₂ * d.x₁) (d.a₁ v₀ - v₀) := (LinearEquiv.mul_apply d.a₂ d.x₁ _).symm
+        _ = (d.a₂ * d.x₁) (d.a₁ v₀ - v₀) := (mul_apply_eq_comp d.a₂ d.x₁ _).symm
         _ = (d.x₁ * d.a₂) (d.a₁ v₀ - v₀) := by rw [ha₂x₁]
-        _ = d.x₁ (d.a₂ (d.a₁ v₀ - v₀)) := LinearEquiv.mul_apply d.x₁ d.a₂ _
+        _ = d.x₁ (d.a₂ (d.a₁ v₀ - v₀)) := mul_apply_eq_comp d.x₁ d.a₂ _
         _ = d.x₁ (d.a₁ v₀ - v₀) := by rw [ha₂w₀]
         _ = u := by rw [hu]
     exact (sup_le hD_le hzp_le) hb
@@ -374,9 +374,9 @@ theorem index_centralizer_le_two (h : Assumption131 G Γ VA i) {A : Subgroup (LG
         (mul_comm_of_conj_eq_self d.a₁_centralizes) d.a₂_inverts hx₂odd v₀
     have hx₂x₁ : d.x₂ * d.x₁ = d.x₁ * d.x₂ := d.x_comm.symm
     calc d.x₂ u = d.x₂ (d.x₁ (d.a₁ v₀ - v₀)) := by rw [hu]
-      _ = (d.x₂ * d.x₁) (d.a₁ v₀ - v₀) := (LinearEquiv.mul_apply d.x₂ d.x₁ _).symm
+      _ = (d.x₂ * d.x₁) (d.a₁ v₀ - v₀) := (mul_apply_eq_comp d.x₂ d.x₁ _).symm
       _ = (d.x₁ * d.x₂) (d.a₁ v₀ - v₀) := by rw [hx₂x₁]
-      _ = d.x₁ (d.x₂ (d.a₁ v₀ - v₀)) := LinearEquiv.mul_apply d.x₁ d.x₂ _
+      _ = d.x₁ (d.x₂ (d.a₁ v₀ - v₀)) := mul_apply_eq_comp d.x₁ d.x₂ _
       _ = d.x₁ (d.a₁ v₀ - v₀) := by rw [hx₂w₀]
       _ = u := by rw [hu]
   have hx₂w : d.x₂ w = w := by
@@ -384,9 +384,9 @@ theorem index_centralizer_le_two (h : Assumption131 G Γ VA i) {A : Subgroup (LG
       (mul_comm_of_conj_eq_self d.a₁_centralizes).symm
     calc d.x₂ w = d.x₂ (d.a₁ u - u) := by rw [hw]
       _ = d.x₂ (d.a₁ u) - d.x₂ u := map_sub d.x₂ _ _
-      _ = (d.x₂ * d.a₁) u - u := by rw [LinearEquiv.mul_apply, hx₂u]
+      _ = (d.x₂ * d.a₁) u - u := by rw [mul_apply_eq_comp, hx₂u]
       _ = (d.a₁ * d.x₂) u - u := by rw [hcomm]
-      _ = d.a₁ (d.x₂ u) - u := by rw [LinearEquiv.mul_apply]
+      _ = d.a₁ (d.x₂ u) - u := by rw [mul_apply_eq_comp]
       _ = d.a₁ u - u := by rw [hx₂u]
       _ = w := by rw [hw]
   have hwVA' : w ∈ VA (cj d.x₂ A) := by

@@ -86,8 +86,8 @@ theorem blockProj_conj_le {M : GL (Fin n) F}
       H ⊓ Subgroup.centralizer ({conjAut n F M} : Set (MulAut PSLn)) := by
   rintro _ ⟨t, ⟨s, hs, rfl⟩, rfl⟩
   refine Subgroup.mem_inf.2 ⟨hH ⟨proj n F s, rfl⟩, ?_⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, ← conjAut_toGL, ← map_mul, ← map_mul,
-    commute_of_mem_blockImage_of_toLin' hM hs]
+  rw [Subgroup.mem_centralizer_singleton_iff, ← conjAut_toGL, commute_iff_eq, ← map_mul,
+    ← map_mul, commute_of_mem_blockImage_of_toLin' hM hs]
 
 theorem blockComap_isQuasisimple (hgood : GoodBlock h) :
     CFSG.IsQuasisimple ((blockImage hsq h).comap
@@ -151,8 +151,8 @@ theorem blockProj_isComponent [Finite F] (hn : 3 ≤ n)
         (commute_of_mem_blockImage_of_toLin' hM hs), rfl⟩, rfl⟩
     · rintro _ ⟨t, ⟨c, hc, rfl⟩, rfl⟩
       refine Subgroup.mem_inf.2 ⟨⟨proj n F c, rfl⟩, ?_⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, he, ← conjAut_toGL, ← map_mul, ← map_mul,
-        Subgroup.mem_centralizer_singleton_iff.1 hc]
+      rw [Subgroup.mem_centralizer_singleton_iff, he, ← conjAut_toGL, commute_iff_eq, ← map_mul,
+        ← map_mul, (Subgroup.mem_centralizer_singleton_iff.1 hc).eq]
     · intro y hy
       exact Subgroup.mem_inf.2 ⟨hH (Subgroup.mem_inf.1 hy).1, (Subgroup.mem_inf.1 hy).2⟩
     · rintro _ ⟨_, ⟨c, hc, rfl⟩, rfl⟩ _ ⟨_, ⟨s, hs, rfl⟩, rfl⟩

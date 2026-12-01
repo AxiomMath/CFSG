@@ -23,7 +23,8 @@ theorem card_centralizer_aut_eq {G : Type*} [Group G] (α : MulAut G) (x : G) :
     simp only [map_mul, MulEquiv.apply_symm_apply]
     exact h
   · have h := Subgroup.mem_centralizer_singleton_iff.1 g.2
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, h]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact h.map α
 
 section Pt
 

@@ -324,7 +324,7 @@ theorem three_lt_mParam (hW : ∀ w : W, w * w = 1) {p : ℕ} (hp : p.Prime) (hp
     have h16 := sixteen_le_index hW hp hp5 hA hAc hSA hSf hSc (hXA htX) ht2' hb htb
     obtain ⟨k, hk⟩ := hidx (fixV (zpowers t))
     unfold rkIdx
-    rw [hk, padicValNat.prime_pow]
+    rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     rw [hk] at h16
     by_contra hle
     have hk3 : k ≤ 3 := by omega
@@ -342,7 +342,7 @@ theorem three_lt_mParam (hW : ∀ w : W, w * w = 1) {p : ℕ} (hp : p.Prime) (hp
       exact Nat.le_of_dvd Nat.card_pos (fixV (zpowers x)).index_dvd_card
     have h8m : 8 ≤ m := (Nat.pow_le_pow_iff_right (by norm_num)).1 (le_trans h8 hle)
     unfold rk
-    rw [hm, padicValNat.prime_pow]
+    rw [hm, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     omega
 
 end TwelveNineteen

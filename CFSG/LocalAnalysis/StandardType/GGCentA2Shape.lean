@@ -192,7 +192,7 @@ private theorem ntpA2shape_frame_core
         slGraphAut 3 L (Matrix.SpecialLinearGroup.map Fr X) := by
       apply Subtype.ext
       simp only [Matrix.SpecialLinearGroup.map_apply_coe, slGraphAut_matrix, ← map_inv,
-        RingHom.mapMatrix_apply, Matrix.transpose_map]
+        Matrix.transpose_map]
     have h1 := hB (slGraphAut 3 L X)
     simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, hδδ] at h1
     rw [h1, hmap]

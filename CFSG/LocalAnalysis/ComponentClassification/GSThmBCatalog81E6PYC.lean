@@ -89,7 +89,8 @@ theorem p211For_McL :
       rw [hg', ← Subgroup.coe_mul, ← map_mul, hy, MulEquiv.symm_apply_apply, hsb]
     have hg'C : g' ∈ generalizedFitting X ⊓ centralizer ({b} : Set X) := by
       refine mem_inf.mpr ⟨(θ.symm y).2, mem_centralizer_singleton_iff.mpr ?_⟩
-      rw [← hgg, mul_assoc]
+      rw [← hgg]
+      exact Commute.mul_right (Commute.refl g') (Commute.refl g')
     have hsq := sq_mem_of_card_le_two_mul (le_inf hKF hKC) (by omega) hg'C
     rw [hgg] at hsq
     exact hbK hsq

@@ -32,7 +32,7 @@ theorem pow_apply_eq_of_apply_eq {ρ : V ≃ₗ[ZMod 2] V} {x : V} (hx : ρ x = 
     (ρ ^ j) x = x := by
   induction j with
   | zero => rfl
-  | succ j ih => rw [pow_succ, LinearEquiv.mul_apply, hx, ih]
+  | succ j ih => rw [pow_succ, mul_apply_eq_comp, hx, ih]
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem rot_apply_mem_planeSpan {p : V × V} (hp : MinusPair Q p.1 p.2) {x : V}
@@ -47,7 +47,7 @@ theorem rot_pow_apply_mem_planeSpan {p : V × V} (hp : MinusPair Q p.1 p.2) (k :
   induction k with
   | zero => simpa using hx
   | succ k ih =>
-    rw [pow_succ', LinearEquiv.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
     exact rot_apply_mem_planeSpan hp ih
 
 omit [FiniteDimensional (ZMod 2) V] in
@@ -77,8 +77,8 @@ theorem exists_pow_rot_apply_planeSpan {l : List (V × V)} (hl : IsFrame Q l) {p
     obtain ⟨k₁, h₁⟩ := ihs
     obtain ⟨k₂, h₂⟩ := iht
     refine ⟨k₁ + k₂, fun x hx => ?_⟩
-    rw [LinearEquiv.mul_apply, h₂ x hx, h₁ _ (rot_pow_apply_mem_planeSpan hpp k₂ hx), pow_add,
-      LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, h₂ x hx, h₁ _ (rot_pow_apply_mem_planeSpan hpp k₂ hx), pow_add,
+      mul_apply_eq_comp]
   | inv t ht iht =>
     obtain ⟨k, hk⟩ := iht
     refine ⟨2 * k, fun x hx => ?_⟩
@@ -86,7 +86,7 @@ theorem exists_pow_rot_apply_planeSpan {l : List (V × V)} (hl : IsFrame Q l) {p
     have h3 : rot Q p.1 p.2 ^ (k + 2 * k) = 1 := by
       rw [show k + 2 * k = 3 * k by ring, pow_mul, rot_pow_three hpp, one_pow]
     show t.symm x = _
-    rw [LinearEquiv.symm_apply_eq, hk _ hmem, ← LinearEquiv.mul_apply, ← pow_add, h3]
+    rw [LinearEquiv.symm_apply_eq, hk _ hmem, ← mul_apply_eq_comp, ← pow_add, h3]
     rfl
 
 omit [FiniteDimensional (ZMod 2) V] in
@@ -99,7 +99,7 @@ theorem exists_pow_rot_mul_apply_left_eq {l : List (V × V)} (hl : IsFrame Q l) 
   have hmem := rot_pow_apply_mem_planeSpan hpp (2 * k) (left_mem_planeSpan p)
   have h3 : rot Q p.1 p.2 ^ (k + 2 * k) = 1 := by
     rw [show k + 2 * k = 3 * k by ring, pow_mul, rot_pow_three hpp, one_pow]
-  rw [LinearEquiv.mul_apply, hk _ hmem, ← LinearEquiv.mul_apply, ← pow_add, h3]
+  rw [mul_apply_eq_comp, hk _ hmem, ← mul_apply_eq_comp, ← pow_add, h3]
   rfl
 
 omit [FiniteDimensional (ZMod 2) V] in
@@ -117,7 +117,7 @@ theorem mem_zpowers_rot_of_fixes_perpPlane {l : List (V × V)} (hl : IsFrame Q l
       have hperp : p.1 ∈ perpPlane Q p₀ := (mem_perpPlane_iff p₀ p.1).2 ⟨e1, e3⟩
       have hfx : (rot Q p₀.1 p₀.2 ^ j) p.1 = p.1 :=
         pow_apply_eq_of_apply_eq (rot_apply_left_of_ne hl hp₀ hp (Ne.symm hpp)) j
-      rw [LinearEquiv.mul_apply, hfx]
+      rw [mul_apply_eq_comp, hfx]
       exact hfix _ hperp
   have : b = (rot Q p₀.1 p₀.2 ^ j)⁻¹ := eq_inv_of_mul_eq_one_left h1
   rw [this]
@@ -160,7 +160,7 @@ theorem exists_pair_adjust {l : List (V × V)} (hl : IsFrame Q l) {p₁ : V × V
     fixes_planeSpan_of_apply_left hl hp₁ hd₂t hj
   have hother : ∀ p ∈ l, p ≠ p₁ → (d * rot Q p₁.1 p₁.2 ^ j) p.1 ≠ p.1 := by
     intro p hp hne
-    rw [LinearEquiv.mul_apply,
+    rw [mul_apply_eq_comp,
       pow_apply_eq_of_apply_eq (rot_apply_left_of_ne hl hp₁ hp (Ne.symm hne)) j]
     exact hmov p hp
   refine ⟨j, hj, hother, ?_, fun v hv => hid v (mem_planeSpan_of_rot_sq_add (hl.pair p₁ hp₁) hv)⟩
@@ -168,14 +168,14 @@ theorem exists_pair_adjust {l : List (V × V)} (hl : IsFrame Q l) {p₁ : V × V
     intro p hp
     by_cases hpp : p = p₁
     · subst hpp
-      rw [LinearEquiv.mul_apply, rot_apply_left (hl.pair p hp), hid _ (right_mem_planeSpan p)]
+      rw [mul_apply_eq_comp, rot_apply_left (hl.pair p hp), hid _ (right_mem_planeSpan p)]
       exact (hl.pair p hp).ne.symm
-    · rw [LinearEquiv.mul_apply, rot_apply_left_of_ne hl hp₁ hp (Ne.symm hpp)]
+    · rw [mul_apply_eq_comp, rot_apply_left_of_ne hl hp₁ hp (Ne.symm hpp)]
       exact hother p hp hpp
   have hfs := fixedSpace_eq_perpL hl (mul_mem hd₂t hρt) hallmov
   apply le_antisymm
   · rintro x ⟨hx1, hx2⟩
-    rw [← hfs, mem_fixedSpace, LinearEquiv.mul_apply, mem_fixedSpace.1 hx2, mem_fixedSpace.1 hx1]
+    rw [← hfs, mem_fixedSpace, mul_apply_eq_comp, mem_fixedSpace.1 hx2, mem_fixedSpace.1 hx1]
   · intro x hx
     have hx' : ∀ p ∈ l, polar Q x p.1 = 0 ∧ polar Q x p.2 = 0 := fun p hp => by
       have := (mem_perpL_iff l x).1 hx p hp

@@ -71,7 +71,7 @@ theorem pow_modEq_one_of_invariant {r : ℕ} (hr : r.Prime) (g : V ≃ₗ[F] V) 
       | zero => intro w; simp
       | succ n ih =>
         intro w
-        rw [pow_succ, Equiv.Perm.mul_apply, pow_succ, LinearEquiv.mul_apply, ih (σ w), hσw]
+        rw [pow_succ, Equiv.Perm.mul_apply, pow_succ, mul_apply_eq_comp, ih (σ w), hσw]
     have := key r w
     rw [hg] at this
     simpa using this
@@ -104,7 +104,7 @@ theorem submodule_eq_bot_or_top_of_ppd {r : ℕ} (hr : r.Prime) (g : V ≃ₗ[F]
       | zero => intro x; simp
       | succ n ih =>
         intro x
-        rw [pow_succ, Equiv.Perm.mul_apply, pow_succ, LinearEquiv.mul_apply, ih]
+        rw [pow_succ, Equiv.Perm.mul_apply, pow_succ, mul_apply_eq_comp, ih]
         rfl
     have hmod := card_modEq_card_fixed_of_pow_eq_one hr g.toEquiv (by
       ext x
@@ -186,7 +186,7 @@ theorem eq_bot_of_irreducible_normalizing [Nontrivial V] (R : Subgroup (V ≃ₗ
     intro w hw x hx
     have hx' : g⁻¹ * x * g ∈ R := hg x hx
     have h1 : (g⁻¹ * x * g) w = w := hw _ hx'
-    have h2 : g⁻¹ (x (g w)) = w := by simpa [LinearEquiv.mul_apply] using h1
+    have h2 : g⁻¹ (x (g w)) = w := by simpa [mul_apply_eq_comp] using h1
     have h3 : g (g⁻¹ (x (g w))) = x (g w) := by
       have : (g * g⁻¹) (x (g w)) = x (g w) := by simp
       simp

@@ -39,8 +39,8 @@ theorem Co2Hyp.map {G H : Type} [Group G] [Group H] (ψ : G →* H) (hψ : Funct
     (Subgroup.card_map_of_injective hψ).trans h.card_R0, hN R0 h.norm_R0, h.pgroup_R1.map ψ,
     hN R1 h.norm_R1, (Subgroup.map_lt_map_iff_of_injective hψ).2 h.lt⟩
   · rintro _ ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.1 (h.le_cent hx)]
+    exact Subgroup.mem_centralizer_singleton_iff.2
+      ((Subgroup.mem_centralizer_singleton_iff.1 (h.le_cent hx)).map ψ)
   · obtain ⟨i, hi, f, hf⟩ := h.maps_A6
     exact ⟨i, hi, f.comp (Subgroup.equivMapOfInjective K ψ hψ).symm.toMonoidHom,
       hf.comp (Subgroup.equivMapOfInjective K ψ hψ).symm.surjective⟩

@@ -81,6 +81,7 @@ instance (D : Data) : Decidable D.InvSpec := by
   D.T 0 0 ∈ D.m0 ∧ D.T 0 2 ∈ D.m0 ∧ D.T 0 4 ∈ D.m0 ∧
   ∀ x < 512, D.pow4 x = 0 → x ∉ D.m0 → Crit 64 (D.D4 x) fun a b => D.mt a b ≠ D.mt b a
 
+set_option synthInstance.maxSize 1024 in
 instance (D : Data) : Decidable D.MSpec := by
   unfold Data.MSpec
   infer_instance
@@ -158,6 +159,7 @@ instance (D : Data) (k y : ℕ) : Decidable (D.sqz k y) := by
   (∀ a ∈ D.u0 k, ∀ b ∈ D.u0 k, D.cz k a b) ∧
   ∀ x < 1024, D.sqz k x → x ∉ D.u0 k → Crit 128 (D.Dz k x) fun a b => ¬ D.cz k a b
 
+set_option synthInstance.maxSize 1024 in
 instance (D : Data) (k : ℕ) : Decidable (D.USpec k) := by
   unfold Data.USpec
   infer_instance

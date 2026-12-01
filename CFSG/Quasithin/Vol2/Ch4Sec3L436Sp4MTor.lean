@@ -89,7 +89,7 @@ theorem conj_y1_xAB (s : Fˣ) (t : F) : y1Hom s * xAB t * (y1Hom s)⁻¹ = xAB (
   ext x y
   rcases x with x | x <;> rcases y with y | y <;> fin_cases x <;> fin_cases y <;>
     simp
-  all_goals field_simp
+  field_simp
 
 theorem det_blk0_of_mem_Q0 {g : StatedSp 2 F} (hg : g ∈ Q2 F 0) :
     (blkIdx (sigma2 0) (spMat g)).det = 1 := by

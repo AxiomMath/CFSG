@@ -70,6 +70,7 @@ private theorem centralizer_card_eq_nineteen_of_not_alternating
       centMap hcentMapInjective
   have huC : u ∈ C := by
     rw [Subgroup.mem_centralizer_singleton_iff]
+    exact Commute.refl u
   have hZC : Subgroup.zpowers u ≤ C :=
     Subgroup.zpowers_le.mpr huC
   have hnineteenDvdC : 19 ∣ Nat.card C := by

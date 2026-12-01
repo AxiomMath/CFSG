@@ -44,7 +44,7 @@ theorem centralizer_map_eq_of_noTorsion (hπ : Function.Surjective π)
       _ = t * g := by rw [hgt]
   · rintro _ ⟨g, hg, rfl⟩
     have hg' := Subgroup.mem_centralizer_singleton_iff.mp hg
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hg']
+    exact Subgroup.mem_centralizer_singleton_iff.mpr (hg'.map π)
 
 theorem isEndNode_map_of_cover (hker : π.ker ≤ Subgroup.center H) {A : Subgroup H}
     (hinj : ∀ y ∈ A, π y = 1 → y = 1) {t : H} (htA : t ∈ A) (ht1 : t ≠ 1) {J : Subgroup H}

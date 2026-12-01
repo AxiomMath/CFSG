@@ -41,7 +41,7 @@ theorem mem_Cs_iff (d : EUniData M Q Z B M₀ ψ φ (Gam K) (p0 K) (U0 K)) {x : 
     (hxL : x ∈ Lgen M (LB M Q B)) (Tx : XAct M₀ x) {t : GL (Fin 6) K}
     (hφ : φ ⟨x, hxL⟩ = rhoEquiv K t) {e : M₀.E} :
     e ∈ Cs Tx ↔ ψ e ∈ LinearMap.ker (rho K t - 1) := by
-  rw [mem_Cs, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero,
+  rw [mem_Cs, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero,
     ← psi_T d hxL Tx hφ, ψ.injective.eq_iff]
 
 omit [Finite G] [Finite K] [CharP K 2] in
@@ -53,11 +53,11 @@ theorem mem_Rs_iff (d : EUniData M Q Z B M₀ ψ φ (Gam K) (p0 K) (U0 K)) {x : 
   constructor
   · rintro ⟨e, he⟩
     refine ⟨ψ e, ?_⟩
-    rw [LinearMap.sub_apply, Module.End.one_apply, ← psi_T d hxL Tx hφ, ← map_sub, he]
+    rw [LinearMap.sub_apply, one_apply_eq_self, ← psi_T d hxL Tx hφ, ← map_sub, he]
   · rintro ⟨ξ, hξ⟩
     refine ⟨ψ.symm ξ, ψ.injective ?_⟩
     rw [map_sub, psi_T d hxL Tx hφ, LinearEquiv.apply_symm_apply, ← hξ,
-      LinearMap.sub_apply, Module.End.one_apply]
+      LinearMap.sub_apply, one_apply_eq_self]
 
 omit [Finite K] [CharP K 2] in
 theorem rootPt_of_pure (d : EUniData M Q Z B M₀ ψ φ (Gam K) (p0 K) (U0 K))

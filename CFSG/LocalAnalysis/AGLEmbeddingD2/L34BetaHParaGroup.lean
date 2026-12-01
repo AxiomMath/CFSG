@@ -127,7 +127,7 @@ theorem exists_subgroup_card_three_invariant [Finite Γ] (φ : Γ →* X) (L : S
     rw [MonoidHom.map_zpowers, hzp]
   refine ⟨Subgroup.zpowers y, Subgroup.zpowers_le.mpr hyL, hYcard,
     hmapY ▸ Subgroup.mem_zpowers y₀, fun g hg => ?_⟩
-  have hcL : g * y * g⁻¹ ∈ L := Subgroup.Normal.conj_mem inferInstance y hyL g
+  have hcL : g * y * g⁻¹ ∈ L := Subgroup.Normal.conj_mem y hyL g
   have hc3 : (g * y * g⁻¹) ^ 3 = 1 := by rw [conj_pow, hy3, mul_one, mul_inv_cancel]
   have hφc : φ (g * y * g⁻¹) ∈ Subgroup.zpowers (φ y) := by
     have h1 := (Subgroup.mem_normalizer_iff.mp hg (y₀ ^ t)).mp

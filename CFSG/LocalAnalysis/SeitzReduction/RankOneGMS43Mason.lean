@@ -54,7 +54,7 @@ theorem exists_isConj_iff_mul_zpow_aux (n : ℕ) : ∀ {Q : Type u} [Group Q] [F
     have hg : g ∈ zpowers j := htop ▸ mem_top g
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hg
     exact (Commute.zpow_left (Commute.refl j) i).eq
-  obtain ⟨M, hMcard, hjMle⟩ := Sylow.exists_subgroup_card_pow_prime_le 2 (n := 1) (m := k - 1)
+  obtain ⟨M, hMcard, hjMle⟩ := Sylow.exists_subgroup_card_pow_prime_ge 2 (n := 1) (m := k - 1)
     (by rw [hk]; exact pow_dvd_pow 2 (by omega)) (zpowers j) hzj (by omega)
   have hM2 : M.index = 2 := by
     have h1 := Subgroup.card_mul_index M

@@ -115,7 +115,7 @@ private theorem fiveB_card_cent_dvd
     intro y hy
     rcases hy with rfl | rfl | rfl | rfl
     · exact Subgroup.mem_inf.2
-        ⟨Subgroup.mem_centralizer_singleton_iff.2 (by rw [hxeq]), hkGA⟩
+        ⟨Subgroup.mem_centralizer_singleton_iff.2 (by rw [hxeq]; exact Commute.refl _), hkGA⟩
     · exact Subgroup.mem_inf.2
         ⟨Subgroup.mem_centralizer_singleton_iff.2 (by rw [hxeq]; exact hkx.symm), hx₁⟩
     · exact Subgroup.mem_inf.2

@@ -36,7 +36,7 @@ theorem exists_pairFrame {A : hypSU h 2 0} {l : K} {e g : Fin 2 → HypIndex 2 0
   have hG : ((colMat (Sum.elim e g)).map h.bar)ᵀ * hypGram 2 0 K * colMat (Sum.elim e g) =
       pairGram K := by
     rw [gram_colMat_eq_hypForm]
-    ext (i | i) (j | j) <;> simp [pairGram, hee, hgg, heg, hge, one_apply]
+    ext (i | i) (j | j) <;> simp [pairGram, hee, hgg, heg, hge, Matrix.one_apply]
   have hFE : pairF h (colMat (Sum.elim e g)) * colMat (Sum.elim e g) = 1 := by
     rw [pairF, Matrix.mul_assoc, Matrix.mul_assoc, ← Matrix.mul_assoc _ (hypGram 2 0 K), hG,
       pairGram_mul_self]

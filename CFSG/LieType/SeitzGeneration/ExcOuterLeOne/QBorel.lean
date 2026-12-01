@@ -104,7 +104,7 @@ theorem bigCell_conj_borel (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8 ∨ τ = .F
     unfold entry
     have hv : (Finsupp.single (rootLabel hθ.1) (1 : K) : RootModule τ K) = rootVec τ K θ :=
       (rootVec_eq_single hθ.1).symm
-    rw [hv, hg, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, hv₂, map_smul, hvw,
+    rw [hv, hg, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hv₂, map_smul, hvw,
       map_smul, map_smul, Finsupp.smul_apply, Finsupp.smul_apply, hz₁]
     simp only [smul_eq_mul]
     ring
@@ -176,8 +176,7 @@ theorem bigCell_conj_Q (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (
       q * (m * xPar (rootOperatorFamily τ) (-hiRoot τ) (μ * c) * m⁻¹) * q⁻¹ := by group
   rw [hg c, e, hm2 (μ * c)]
   congr 2
-  rw [Units.val_inv_eq_inv_val, hχm, ← hε2]
-  ring
+  rw [Units.val_inv_eq_inv_val, hχm, ← hε2, mul_assoc]
 
 end QBorel
 

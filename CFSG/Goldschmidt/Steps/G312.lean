@@ -232,11 +232,11 @@ theorem G312 : S_G312 := by
       (by rw [MonoidHom.ker_rangeRestrict, Subgroup.range_subtype])
   obtain ⟨n, hn⟩ := hσ₀solv.solvable
   refine ⟨⟨n, ?_⟩, hPZ, hPp, fun Q hQZ hQp hPQ => ?_⟩
-  · have hmap := map_derivedSeries_eq σ₀.rangeRestrict_surjective n
+  · have hmap := Subgroup.map_derivedSeries_eq σ₀.rangeRestrict_surjective n
     rw [hn] at hmap
     rintro _ ⟨x, hx, rfl⟩
     have hx1 : σ₀ x = 1 := by
-      have : σ₀.rangeRestrict x ∈ (derivedSeries H₀ n).map σ₀.rangeRestrict := ⟨x, hx, rfl⟩
+      have : σ₀.rangeRestrict x ∈ (Subgroup.derivedSeries H₀ n).map σ₀.rangeRestrict := ⟨x, hx, rfl⟩
       rw [hmap, Subgroup.mem_bot] at this
       exact congrArg Subtype.val this
     rw [Subgroup.mem_centralizer_iff]

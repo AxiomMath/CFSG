@@ -120,7 +120,7 @@ theorem padicValInt_nine : padicValInt 2 ((9 : ℕ) - (if 9 % 4 = 1 then (1 : �
     norm_num
   rw [h, padicValInt.of_nat]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact padicValNat.prime_pow 3
+  exact Nat.multiplicity_prime_pow 3
 
 theorem m_eq_eight (hW : IsWModel σ φ) (h9 : σ.p ^ σ.f = 9) : m = 8 := by
   have h := hW.two_part

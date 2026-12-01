@@ -31,7 +31,7 @@ theorem eq_of_perfect_of_mul_inv_mem {G : Type*} [Group G] (L C : Subgroup G)
           _ = φ m * (m : G)⁻¹ * φ l * (l : G)⁻¹ := by rw [h]
           _ = φ m * (m : G)⁻¹ * (φ l * (l : G)⁻¹) := by group
           _ = φ l * (l : G)⁻¹ * (φ m * (m : G)⁻¹) := hC _ (hδ m m.2) _ (hδ l l.2) }
-  have hker : commutator ↥L ≤ δ.ker := Abelianization.commutator_subset_ker δ
+  have hker : commutator ↥L ≤ δ.ker := Group.Abelianization.commutator_le_ker δ
   intro l hl
   have h1 : (⟨l, hl⟩ : L) ∈ δ.ker := hker (hL ▸ Subgroup.mem_top _)
   rw [MonoidHom.mem_ker] at h1

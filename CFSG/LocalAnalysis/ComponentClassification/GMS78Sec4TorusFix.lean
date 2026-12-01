@@ -113,7 +113,7 @@ theorem card_zpowers_add_one [Finite A]
     Nat.card (zpowers δ) + 1 = Nat.card A := by
   have h := card_inf_centralizer_add_one (σ := 1) htr (by simp) ha₀ rfl
   have h1 : (zpowers δ ⊓ centralizer {(1 : MulAut A)} : Subgroup (MulAut A)) = zpowers δ :=
-    inf_eq_left.mpr fun π _ => mem_centralizer_singleton_iff.mpr (by rw [mul_one, one_mul])
+    inf_eq_left.mpr fun π _ => mem_centralizer_singleton_iff.mpr (Commute.one_right π)
   rw [h1] at h
   rw [h]
   exact Nat.card_congr (Equiv.subtypeUnivEquiv fun a => rfl)

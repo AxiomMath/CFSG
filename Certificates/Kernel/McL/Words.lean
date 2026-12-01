@@ -199,8 +199,8 @@ theorem tc_letters_small : ∀ w ∈ Sporadic.mclPresentation.relatorLetters,
   intro w hw
   rw [GroupPresentation.relatorLetters_def, List.mem_map] at hw
   obtain ⟨r, hr, rfl⟩ := hw
-  have hgc : Sporadic.mclPresentation.generatorCount = 2 := by
-    simp [GroupPresentation.generatorCount, Sporadic.mclPresentation_generatorNames]
+  have hgc : Sporadic.mclPresentation.generatorCount = 2 :=
+    Sporadic.mclPresentation_generatorCount
   refine ⟨?_, ?_⟩
   · rw [List.length_map]
     have hlen := List.mem_map_of_mem (f := List.length) hr

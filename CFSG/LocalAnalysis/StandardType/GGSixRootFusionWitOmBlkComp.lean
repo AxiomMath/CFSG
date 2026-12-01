@@ -108,12 +108,12 @@ theorem exists_component_block (hQ : Q.polarBilin.Nondegenerate) {p : ℕ} (hp :
   · refine hxo.conj_mem_supportedFixedDerived (mem_isometryCentralizer.mpr ⟨fun v => ?_,
       fun v => ?_⟩) hl
     · exact TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup (hΩO hg) v
-    · rw [← LinearEquiv.mul_apply, hgx, LinearEquiv.mul_apply]
+    · rw [← mul_apply_eq_comp, hgx, mul_apply_eq_comp]
   · refine fixes_of_commute_of_eight hxo hQ h8 (mem_isometryCentralizer.mpr ⟨fun v => ?_,
       fun v => ?_⟩) (fun f hf v => ?_) y (hle hy)
     · exact TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup hc v
-    · rw [← LinearEquiv.mul_apply, hcx, LinearEquiv.mul_apply]
-    · rw [← LinearEquiv.mul_apply, hcL f hf, LinearEquiv.mul_apply]
+    · rw [← mul_apply_eq_comp, hcx, mul_apply_eq_comp]
+    · rw [← mul_apply_eq_comp, hcL f hf, mul_apply_eq_comp]
 
 end WitOmBlk
 

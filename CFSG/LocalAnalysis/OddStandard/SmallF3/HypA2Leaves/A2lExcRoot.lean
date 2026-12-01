@@ -186,7 +186,7 @@ theorem a2l_datum_adjoint_of_root {K : Type} [Field K] [Finite K] (hK2 : ringCha
     intro x hx
     obtain ⟨A, hA⟩ := e.surjective ⟨x, hx⟩
     have hx' : x = rootSL2 τ K θ A := by rw [← he, hA]
-    rw [mem_centralizer_singleton_iff, hx', ← hHSL, ← map_mul, ← map_mul,
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, hx', ← hHSL, ← map_mul, ← map_mul,
       a2l_HSL_neg_one_comm]
   obtain ⟨hSX, hSN, -⟩ :=
     odd_toral_involution_centralizer_p_component_root_reduction τ K hK2 a ha

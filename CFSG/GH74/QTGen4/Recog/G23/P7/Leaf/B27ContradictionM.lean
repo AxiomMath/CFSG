@@ -33,7 +33,7 @@ theorem cube_one_of_conj [Finite G] {H H₁ H₂ : Subgroup G} {e : Fin 6 → G}
   calc x ^ 3 = c0 * (c0⁻¹ * x ^ 3 * c0) * c0⁻¹ := by group
     _ = 1 := by rw [h3, mul_one, mul_inv_cancel]
 
-theorem main_contradiction [Finite G] [G23Leaf LeafGL3Facts]
+theorem main_contradiction [Finite G]
     {T H H₁ H₂ M : Subgroup G} {e : Fin 6 → G} {M₁ M₂ Pb Np Nm W₁ Mf : Subgroup G} {t' : G}
     (h : Setup G T H H₁ H₂ M e) (hF : HFacts H H₁ H₂ e) (hO : OneClass e)
     (hL : Local3 e H H₁ H₂ M₁ M₂ Pb Np Nm) (hPb : Nat.card Pb = 27)

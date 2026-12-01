@@ -600,7 +600,7 @@ public theorem CFSG.proposition_1_2 {G : Type*} [Group G] [Finite G] (hsolv : Gr
     have h_centralizing_le_F (N : Subgroup G) (hN_norm : N.Normal) (hN_le_H : N ≤ H)
         (hN_centralizes : ∀ cf : ChiefFactor G, cf.U ≤ F → N ≤ centralizerOfChiefFactor (G := G) H cf) :
         N ≤ F := by
-      by_contra! hN_not_le_F
+      by_contra hN_not_le_F
       -- Choose K of minimal cardinality among {K normal, K ≤ N, K ⊈ F}
       let T : Set (Subgroup G) := {K | K.Normal ∧ K ≤ N ∧ ¬ K ≤ F}
       have hT_nonempty : T.Nonempty := ⟨N, hN_norm, le_rfl, hN_not_le_F⟩

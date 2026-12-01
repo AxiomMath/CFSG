@@ -213,7 +213,7 @@ theorem sl3_autRigid {Ŝ : Subgroup (SpecialLinearGroup (Fin 3) F)} (hŜ : IsSyl
           simp only [MulAut.mul_apply, ← map_inv, conjAut_proj, fieldAut_proj]
         exact inv_mul_eq_one.mp (hscal _ (proj_eq_proj_iff.mp h1))
       rw [e, CFSG.LocalAnalysis.ComponentInitial.LinearFlag.coe_slConjugation,
-        Matrix.trace_units_conj, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+        Matrix.trace_units_conj, Matrix.SpecialLinearGroup.map_apply_coe,
         ← AddMonoidHom.map_trace σ.toRingHom, CFSG.LocalAnalysis.ComponentInitial.LinearFlag.coe_slConjugation,
         Matrix.trace_units_conj]
       rfl

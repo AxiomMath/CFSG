@@ -171,7 +171,8 @@ theorem le_padicValNat_three_factorial_div_two {n k : ℕ} (hn : 2 ≤ n)
   have hpos : Nat.factorial n / 2 ≠ 0 := by
     have : 2 ≤ Nat.factorial n := (Nat.self_le_factorial n).trans' hn
     omega
-  exact (padicValNat_dvd_iff_le hpos).mp (Nat.dvd_div_of_mul_dvd h)
+  simpa [Nat.padicValNat_def] using
+    (multiplicity_dvd_iff_le hpos).mp (Nat.dvd_div_of_mul_dvd h)
 
 theorem kf_altOrder :
     ∀ (X : Type) [Group X] [Finite X] (n : ℕ), Nonempty (X ≃* alternatingGroup (Fin n)) →

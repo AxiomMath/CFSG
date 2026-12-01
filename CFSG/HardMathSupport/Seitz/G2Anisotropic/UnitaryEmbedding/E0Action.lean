@@ -34,7 +34,7 @@ theorem exists_conj_rootDiagUnit {n : ModGL .G2 L} (hn : n ∈ monomialSubgroup 
     exact Finsupp.single_ne_zero.2 one_ne_zero
   have h1 := congrArg (fun g : ModGL .G2 L =>
     (g : Module.End L (RootModule .G2 L)) (rootVec .G2 L γ)) hcomm
-  simp only [Units.val_mul, Module.End.mul_apply] at h1
+  simp only [Units.val_mul, mul_apply_eq_comp] at h1
   have hd : ∀ b : Fin Tag.G2.rank → Lˣ, ∀ δ, IsRoot .G2 δ →
       (rootDiagUnit .G2 b : Module.End L (RootModule .G2 L)) (rootVec .G2 L δ) =
         ((rootChar b δ : Lˣ) : L) • rootVec .G2 L δ := fun b δ hδ =>

@@ -241,7 +241,9 @@ theorem he_goodPair_abstract (hl : HeLat J)
       have h8j : hl.Y 8 ≤ hl.Y j := hjeq ▸ le_sup_left
       have h10j : hl.Y 10 ≤ hl.Y j := hjeq ▸ le_sup_right
       have hj7 : hl.Y j ≤ hl.Y 7 := hjeq ▸ hle
-      have key : ∀ j < 11, j ∈ heIncl[8]! → j ∈ heIncl[10]! → 7 ∈ heIncl[j]! → j = 7 := by decide
+      have key : ∀ j < 11, j ∈ heIncl[8]! → j ∈ heIncl[10]! → 7 ∈ heIncl[j]! → j = 7 := by
+        intro j hj
+        interval_cases j <;> decide
       rw [hjeq, key j hj ((hl.le_iff (by norm_num) hj).mp h8j)
         ((hl.le_iff (by norm_num) hj).mp h10j) ((hl.le_iff hj (by norm_num)).mp hj7)]
     · have h4 : (hl.Y 4).map α.toMonoidHom = hl.Y 4 := by
@@ -250,10 +252,10 @@ theorem he_goodPair_abstract (hl : HeLat J)
         · exact absurd (h3.symm.trans (hfix α hα)).symm (Y3_ne_Y4 hl)
       exact ⟨map_of_below hl (h𝒜 α hα) (a := 8) (b := 3) (c := 7) (a' := 8) (b' := 3) (c' := 7)
           (by norm_num) (by norm_num) (by norm_num) (by norm_num) h83 h87 (hfix α hα) (h7 α hα)
-          (by decide),
+          (by intro j hj; interval_cases j <;> decide),
         map_of_below hl (h𝒜 α hα) (a := 10) (b := 4) (c := 7) (a' := 10) (b' := 4) (c' := 7)
           (by norm_num) (by norm_num) (by norm_num) (by norm_num) h104 h107 h4 (h7 α hα)
-          (by decide)⟩
+          (by intro j hj; interval_cases j <;> decide)⟩
   ·
     right
     push Not at hfix
@@ -268,11 +270,11 @@ theorem he_goodPair_abstract (hl : HeLat J)
     have h8 : (hl.Y 8).map α₀.toMonoidHom = hl.Y 10 :=
       map_of_below hl (h𝒜 α₀ hα₀) (a := 8) (b := 3) (c := 7) (a' := 10) (b' := 4) (c' := 7)
         (by norm_num) (by norm_num) (by norm_num) (by norm_num) h83 h87 h3 (h7 α₀ hα₀)
-        (by decide)
+        (by intro j hj; interval_cases j <;> decide)
     have h10 : (hl.Y 10).map α₀.toMonoidHom = hl.Y 8 :=
       map_of_below hl (h𝒜 α₀ hα₀) (a := 10) (b := 4) (c := 7) (a' := 8) (b' := 3) (c' := 7)
         (by norm_num) (by norm_num) (by norm_num) (by norm_num) h104 h107 h4 (h7 α₀ hα₀)
-        (by decide)
+        (by intro j hj; interval_cases j <;> decide)
     refine ⟨fun X hSX hXP hinv => ?_, hlev⟩
     have hXne : X ≠ ⊤ := fun h => by
       have : hl.Y 7 = ⊤ := top_le_iff.mp (h ▸ hXP)

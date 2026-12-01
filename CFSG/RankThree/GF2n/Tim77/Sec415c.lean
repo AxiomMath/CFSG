@@ -70,7 +70,7 @@ theorem sec415c_inf_pCore_le [Finite G] {A Abar S₀ B : Subgroup G}
   have hβinv : β⁻¹ = β := inv_eq_of_mul_eq_one_right hββ
   have hsq : (x * β) ^ 2 ∈ pCore 2 G := by
     have hc : β * x * β⁻¹ ∈ pCore 2 G :=
-      Subgroup.Normal.conj_mem (pCore_normal (p := 2) (G := G)) x hxO β
+      (pCore_normal (p := 2) (G := G)).conj_mem x hxO β
     have e : (x * β) ^ 2 = x * (β * x * β⁻¹) := by
       rw [sq, hβinv]
       group
@@ -102,7 +102,7 @@ theorem sec415c_conj_inf_pCore_le [Finite G] {A Abar S₀ B : Subgroup G}
   obtain ⟨hxc, hxO⟩ := Subgroup.mem_inf.mp hx
   have h1 : c⁻¹ * x * c ∈ A ⊓ pCore 2 G := by
     refine Subgroup.mem_inf.mpr ⟨mem_conjSubgroup.mp hxc, ?_⟩
-    have h := Subgroup.Normal.conj_mem (pCore_normal (p := 2) (G := G)) x hxO c⁻¹
+    have h := (pCore_normal (p := 2) (G := G)).conj_mem x hxO c⁻¹
     rwa [inv_inv] at h
   exact mem_conjSubgroup.mpr (sec415c_inf_pCore_le hctx h1)
 
@@ -120,7 +120,7 @@ theorem sec415c_commutatorElement_mem [Finite G] {A Abar S₀ B : Subgroup G}
     (conjSubgroup c A).mul_mem h1 ((conjSubgroup c A).inv_mem ht)
   have h3 : o * t * o⁻¹ * t⁻¹ ∈ pCore 2 G := by
     have hc : t * o⁻¹ * t⁻¹ ∈ pCore 2 G :=
-      Subgroup.Normal.conj_mem (pCore_normal (p := 2) (G := G)) o⁻¹ ((pCore 2 G).inv_mem ho) t
+      (pCore_normal (p := 2) (G := G)).conj_mem o⁻¹ ((pCore 2 G).inv_mem ho) t
     have e : o * t * o⁻¹ * t⁻¹ = o * (t * o⁻¹ * t⁻¹) := by group
     rw [e]
     exact (pCore 2 G).mul_mem ho hc

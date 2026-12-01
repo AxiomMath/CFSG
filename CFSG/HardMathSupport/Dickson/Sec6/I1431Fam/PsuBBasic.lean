@@ -40,19 +40,19 @@ theorem t6psub_isSolvable_fixSub (π : Xs →* T) (hπ : Function.Surjective π)
     Group.isSolvable_of_isSolvable_injective
       (f := (Subgroup.subgroupOfEquivOfLe hX₀X).toMonoidHom)
       (Subgroup.subgroupOfEquivOfLe hX₀X).injective
-  have hbase : derivedSeries ↥X 1 ≤ N := by
-    rw [derivedSeries_succ, derivedSeries_zero]
+  have hbase : Subgroup.derivedSeries ↥X 1 ≤ N := by
+    rw [Subgroup.derivedSeries_one]
     refine Subgroup.commutator_le.2 fun a _ b _ => ?_
     rw [hN, Subgroup.mem_subgroupOf]
     exact hcomm a a.2 b b.2
-  have hstep : ∀ k : ℕ, derivedSeries ↥X (k + 1) ≤ (derivedSeries ↥N k).map N.subtype := by
+  have hstep : ∀ k : ℕ, Subgroup.derivedSeries ↥X (k + 1) ≤ (Subgroup.derivedSeries ↥N k).map N.subtype := by
     intro k
     induction k with
     | zero =>
-      rw [derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+      rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero ↥N, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
       exact hbase
     | succ k ih =>
-      rw [derivedSeries_succ, derivedSeries_succ ↥N k, Subgroup.map_commutator]
+      rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_succ ↥N k, Subgroup.map_commutator]
       exact Subgroup.commutator_mono ih ih
   obtain ⟨d, hd⟩ := (inferInstance : Group.IsSolvable ↥N).solvable
   refine ⟨⟨d + 1, ?_⟩⟩
@@ -99,7 +99,7 @@ theorem t6psub_hact (B : primeFormUnitary h (idGram K n)) (x : ↥(gramSU h (idG
 theorem t6psub_mem_fix_iff (B : primeFormUnitary h (idGram K n)) (x : ↥(gramSU h (idGram K n))) :
     x ∈ fixSubgroup (t6psub_actSU h n B) ↔
       t6psuh_toLinSU h n x ∈ gl_centralizer (t6psub_toLin B) := by
-  rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff]
+  rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have e : t6psuh_toLinSU h n x * t6psub_toLin B = t6psub_toLin B * t6psuh_toLinSU h n x ↔
       (x : GL (Fin n) K) * (B : GL (Fin n) K) = (B : GL (Fin n) K) * (x : GL (Fin n) K) := by
     change Matrix.GeneralLinearGroup.toLin (x : GL (Fin n) K) *
@@ -138,11 +138,11 @@ theorem t6psub_injective_of_glUnit {W : Type*} [AddCommGroup W] [Module K W]
   intro a b hab
   have h1 : ((u⁻¹ : LinearMap.GeneralLinearGroup K W) : Module.End K W)
       ((u : Module.End K W) a) = a := by
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]
     rfl
   have h2 : ((u⁻¹ : LinearMap.GeneralLinearGroup K W) : Module.End K W)
       ((u : Module.End K W) b) = b := by
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]
     rfl
   rw [← h1, ← h2, hab]
 
@@ -210,7 +210,7 @@ theorem t6psub_no_twist {G M : GL (Fin 3) K} {μ : Kˣ}
     have h1 := congrArg (fun u : GL (Fin 3) K =>
       ((Matrix.GeneralLinearGroup.toLin u : LinearMap.GeneralLinearGroup K (Fin 3 → K)) :
         Module.End K (Fin 3 → K)) v) hGM
-    simp only [map_mul, Units.val_mul, Module.End.mul_apply, t6psub_glA_scalar_apply] at h1
+    simp only [map_mul, Units.val_mul, mul_apply_eq_comp, t6psub_glA_scalar_apply] at h1
     exact h1
   exact eigen_twist_false _ (t6psub_injective_of_glUnit _) (by simp) (M :=
     ((Matrix.GeneralLinearGroup.toLin M : LinearMap.GeneralLinearGroup K (Fin 3 → K)) :

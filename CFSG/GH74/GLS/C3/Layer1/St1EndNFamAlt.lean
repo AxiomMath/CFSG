@@ -200,7 +200,7 @@ theorem lem711_alt :
   have hσ1 : σ ≠ 1 := fun h1 => hx1 (hι (by rw [← hσdef, h1, map_one]))
   have hsign : sign σ = 1 := by
     have hker : x ∈ ((sign : Perm (Fin n) →* ℤˣ).comp ι).ker :=
-      Abelianization.commutator_subset_ker _ h.x_mem_commutator
+      Group.Abelianization.commutator_le_ker _ h.x_mem_commutator
     have := MonoidHom.mem_ker.1 hker
     rwa [MonoidHom.comp_apply, ← hσdef] at this
   obtain ⟨hcard, hsg⟩ := involution_cycle_data hσ2
@@ -227,8 +227,10 @@ theorem lem711_alt :
   have hK1 : K ≠ ⊥ := by
     intro hK
     obtain ⟨a, b, hab⟩ := h.K_quasi.2.2
-    have : Subsingleton ↥K := by rw [hK]; infer_instance
-    exact hab (Subsingleton.elim _ _)
+    have hsub : Subsingleton (↥K ⧸ Subgroup.center ↥K) := by
+      rw [hK]
+      exact Quotient.instSubsingletonQuotient _
+    exact hab (hsub.elim _ _)
   have hK1' : K.map ι ≠ ⊥ := by
     intro hK
     exact hK1 ((Subgroup.map_eq_bot_iff_of_injective K hι).1 hK)

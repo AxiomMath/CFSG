@@ -91,8 +91,9 @@ private theorem wb_e8T3W1_zero :
   refine wb_chain_e8T3W1 (l0 := [1, 0, 1, 1, 0, 0, 0, 0]) (l1 := [1, 0, 1, 0, 0, 0, 0, 0])
     (l2 := [0, 0, 1, 1, 1, 0, 0, 0]) (l3 := [0, 0, 0, 1, 1, 1, 0, 0])
     (l4 := [1, 0, 1, 1, 1, 1, 1, 0]) (l5 := [0, 1, 1, 2, 2, 1, 1, 0])
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+    (by rw [wordProd_smul_toVec]; decide +kernel) (by rw [wordProd_smul_toVec]; decide +kernel)
+    (by rw [wordProd_smul_toVec]; decide +kernel) (by rw [wordProd_smul_toVec]; decide +kernel)
+    (by rw [wordProd_smul_toVec]; decide +kernel)
 
 private theorem wb_e8T3W1_one :
     wbE8 ((coxeterSystem Tag.E8).wordProd e8T3W1) 1 =
@@ -101,8 +102,9 @@ private theorem wb_e8T3W1_one :
   refine wb_chain_e8T3W1 (l0 := [0, 0, 1, 1, 0, 0, 0, 0]) (l1 := [0, 0, 1, 0, 0, 0, 0, 0])
     (l2 := [0, 0, 0, 0, 1, 0, 0, 0]) (l3 := [0, 0, 0, 0, 1, 1, 0, 0])
     (l4 := [0, 0, 1, 1, 1, 1, 1, 0]) (l5 := [0, 1, 1, 2, 1, 1, 1, 0])
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+    (by rw [wordProd_smul_toVec]; decide +kernel) (by rw [wordProd_smul_toVec]; decide +kernel)
+    (by rw [wordProd_smul_toVec]; decide +kernel) (by rw [wordProd_smul_toVec]; decide +kernel)
+    (by rw [wordProd_smul_toVec]; decide +kernel)
 
 private theorem wb_e8T3W1_two :
     wbE8 ((coxeterSystem Tag.E8).wordProd e8T3W1) 2 =
@@ -111,29 +113,30 @@ private theorem wb_e8T3W1_two :
   refine wb_chain_e8T3W1 (l0 := [0, 0, 0, 1, 0, 0, 0, 0]) (l1 := [0, 0, 0, -1, 0, 0, 0, 0])
     (l2 := [-1, -1, -1, -2, -1, -1, 0, 0]) (l3 := [-1, -2, -2, -3, -2, -1, -1, 0])
     (l4 := [-1, -2, -2, -3, -3, -2, -1, -1]) (l5 := [-2, -2, -3, -4, -3, -2, -1, -1])
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+    (by rw [wordProd_smul_toVec]; decide +kernel) (by rw [wordProd_smul_toVec]; decide +kernel)
+    (by rw [wordProd_smul_toVec]; decide +kernel) (by rw [wordProd_smul_toVec]; decide +kernel)
+    (by rw [wordProd_smul_toVec]; decide +kernel)
 
 private theorem wb_e8T3W2_zero :
     wbE8 ((coxeterSystem Tag.E8).wordProd e8T3W2) 0 =
       toVec Tag.E8.rank [1, 0, 1, 0, 0, 0, 0, 0] := by
   rw [wbE8, e8a2Weight_zero]
   refine wb_chain_e8T3W2 (l0 := [1, 0, 1, 1, 0, 0, 0, 0]) (l1 := [1, 0, 0, 0, 0, 0, 0, 0])
-    (l2 := [1, 0, 1, 0, 0, 0, 0, 0]) (by decide +kernel) (by decide +kernel)
+    (by rw [wordProd_smul_toVec]; decide +kernel) (by rw [wordProd_smul_toVec]; decide +kernel)
 
 private theorem wb_e8T3W2_one :
     wbE8 ((coxeterSystem Tag.E8).wordProd e8T3W2) 1 =
       toVec Tag.E8.rank [0, -1, -1, -2, -2, -2, -1, 0] := by
   rw [wbE8, e8a2Weight_one]
   refine wb_chain_e8T3W2 (l0 := [0, 0, 1, 1, 0, 0, 0, 0]) (l1 := [0, -1, -1, -1, -1, 0, 0, 0])
-    (l2 := [0, -1, -1, -2, -2, -2, -1, 0]) (by decide +kernel) (by decide +kernel)
+    (by rw [wordProd_smul_toVec]; decide +kernel) (by rw [wordProd_smul_toVec]; decide +kernel)
 
 private theorem wb_e8T3W2_two :
     wbE8 ((coxeterSystem Tag.E8).wordProd e8T3W2) 2 =
       toVec Tag.E8.rank [0, -1, -1, -2, -2, -2, -2, -1] := by
   rw [wbE8, e8a2Weight_two]
   refine wb_chain_e8T3W2 (l0 := [0, 0, 0, 1, 0, 0, 0, 0]) (l1 := [0, -1, -1, -2, -2, -1, 0, 0])
-    (l2 := [0, -1, -1, -2, -2, -2, -2, -1]) (by decide +kernel) (by decide +kernel)
+    (by rw [wordProd_smul_toVec]; decide +kernel) (by rw [wordProd_smul_toVec]; decide +kernel)
 
 private theorem toVec_sub_toVec (u v : List ℤ) :
     toVec Tag.E8.rank u - toVec Tag.E8.rank v =

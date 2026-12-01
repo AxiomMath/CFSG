@@ -24,7 +24,7 @@ open Subgroup CFSG.Open CFSG.ComponentClassification.CatFC.DS81
         Subgroup.coe_subtype]
       constructor
       · rintro ⟨x, hx, rfl⟩
-        exact ⟨x.2, by rw [← Subgroup.coe_mul, hx, Subgroup.coe_mul]⟩
+        exact ⟨x.2, by simpa only [Subgroup.coe_subtype] using hx.map H.subtype⟩
       · rintro ⟨hy, hya⟩
         exact ⟨⟨y, hy⟩, Subtype.ext hya, rfl⟩))
 

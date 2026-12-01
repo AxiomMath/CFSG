@@ -86,13 +86,14 @@ theorem commutatorHom_apply (g : projCentralizerPreimage A) :
 theorem centralizer_le_preimage :
     Subgroup.centralizer {A} ≤ projCentralizerPreimage A := fun g hg => by
   refine Subgroup.mem_comap.mpr (Subgroup.mem_centralizer_singleton_iff.mpr ?_)
-  rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hg]
+  exact (Subgroup.mem_centralizer_singleton_iff.mp hg).map
+    (QuotientGroup.mk' (sesqNormOneScalars h B))
 
 theorem ker_commutatorHom :
     (commutatorHom A).ker = (Subgroup.centralizer {A}).subgroupOf (projCentralizerPreimage A) := by
   ext g
   rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff,
-    commutatorHom_apply, mul_inv_eq_one, mul_inv_eq_iff_eq_mul]
+    commutatorHom_apply, mul_inv_eq_one, mul_inv_eq_iff_eq_mul, commute_iff_eq]
 
 theorem card_range_commutatorHom_le [Nontrivial V] {l : E}
     (hl0 : l ≠ 0) (hAA : unitaryOp A * unitaryOp A = (l ^ 2) • 1) :
@@ -130,7 +131,7 @@ theorem card_range_commutatorHom_le [Nontrivial V] {l : E}
     have hc2 : c * c = 1 := by
       obtain ⟨v, hv⟩ := exists_ne (0 : V)
       have h1 := congrArg (fun φ : Module.End E V => φ v) hsq
-      simp only [LinearMap.smul_apply, Module.End.one_apply] at h1
+      simp only [LinearMap.smul_apply, one_apply_eq_self] at h1
       have h3 : (c * c * l ^ 2 - l ^ 2) • v = 0 := by rw [sub_smul, h1, sub_self]
       have h4 := (smul_eq_zero.mp h3).resolve_right hv
       have h5 : (c * c - 1) * l ^ 2 = 0 := by linear_combination h4
@@ -284,6 +285,7 @@ theorem projective_unitary_involution_centralizer_matrix_structure
     sesqNormOneScalars_le_centralizer A, fun g _ => QuotientGroup.eq_one_iff g⟩
   rintro _ ⟨g, hg, rfl⟩
   refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-  rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hg]
+  exact (Subgroup.mem_centralizer_singleton_iff.mp hg).map
+    (QuotientGroup.mk' (sesqNormOneScalars h B))
 
 end CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher

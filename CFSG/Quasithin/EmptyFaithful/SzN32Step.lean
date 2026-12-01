@@ -98,7 +98,7 @@ theorem step {G : Type*} [Group G] [Finite G] (hG : IsPGroup 3 G) (Z₀ H : Subg
         exact ⟨⟨x, hxH⟩, by rw [MonoidHom.mem_ker, hν]; exact hx3, rfl⟩
     refine ⟨ν.ker.map H.subtype, ⟨fun n hn g => (hmem _).2 ⟨?_, ?_⟩⟩,
       fun x hx => ((hmem x).1 hx).1, ?_, fun x hx => ((hmem x).1 hx).2⟩
-    · exact Subgroup.Normal.conj_mem inferInstance n ((hmem n).1 hn).1 g
+    · exact (inferInstance : H.Normal).conj_mem n ((hmem n).1 hn).1 g
     · rw [conj_pow, ((hmem n).1 hn).2, mul_one, mul_inv_cancel]
     · exact (Subgroup.card_subtype H ν.ker).trans hker
 

@@ -4,6 +4,6 @@ public import Certificates.Kernel.CosetCC.C24052
 
 public section
 
-#kb_family_part "data/C24052.json" 6760 10545522085738272926 18
+#kb_family_part "data/C24052.json" 6752 2446564254084884083 18
 
 end

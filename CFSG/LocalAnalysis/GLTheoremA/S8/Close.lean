@@ -140,7 +140,8 @@ theorem five_transfer_component {M L N : Subgroup G} {x : G} (hxM : x ∈ M) (hx
     have h3 : N.subgroupOf M = (⊤ : Subgroup ↥M) ⊓ Subgroup.centralizer ({x'} : Set ↥M) := by
       rw [← hMN]
       ext z
-      simp [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff, hx', Subtype.ext_iff]
+      simp [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff, hx', commute_iff_eq,
+        Subtype.ext_iff]
     rw [h3] at h2
     have h4 := glaPComponent_map_of_ker_le hp5 hker (K := ⊤) (by simp) hy h2
     rw [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _), top_inf_eq] at h4
@@ -185,7 +186,8 @@ theorem five_transfer_res {H : Type} [Group H] [Finite H] {y : H} (hy : orderOf 
     have h2 := glaPComponent_subgroupOf hp5 (inf_le_right : cx y ⊓ Y ≤ Y) h1
     have h3 : (cx y ⊓ Y).subgroupOf Y = cx (⟨y, hyY⟩ : ↥Y) := by
       ext z
-      simp [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff, Subtype.ext_iff]
+      simp [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+        Subtype.ext_iff]
     rw [h3] at h2
     exact h2
   · obtain ⟨g⟩ := nonempty_pQuot_equiv_subgroupOf 5 hJY

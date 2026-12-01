@@ -144,10 +144,10 @@ theorem fixesPoint_conj {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     ∃ v' : V, v' ≠ 0 ∧ ∀ g ∈ H, ρ g v' = v' := by
   have key : ∀ (x y : ↥(alternatingGroup (Fin 6))) (z : V), ρ x (ρ y z) = ρ (x * y) z := by
     intro x y z
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
   have hinv : ∀ z : V, ρ c (ρ c⁻¹ z) = z := by
     intro z
-    rw [key, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [key, mul_inv_cancel, map_one, one_apply_eq_self]
   refine ⟨ρ c⁻¹ v, ?_, ?_⟩
   · intro h
     apply hv
@@ -168,10 +168,10 @@ theorem fixesLine_conj {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     ∃ L' : AddSubgroup V, Nat.card L' = 4 ∧ ∀ g ∈ H, ∀ l ∈ L', ρ g l ∈ L' := by
   have key : ∀ (x y : ↥(alternatingGroup (Fin 6))) (z : V), ρ x (ρ y z) = ρ (x * y) z := by
     intro x y z
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
   have hinv : ∀ z : V, ρ c (ρ c⁻¹ z) = z := by
     intro z
-    rw [key, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [key, mul_inv_cancel, map_one, one_apply_eq_self]
   obtain ⟨f, hf⟩ : ∃ f : V →+ V, ∀ z, f z = ρ c⁻¹ z :=
     ⟨(ρ c⁻¹).toAddMonoidHom, fun z => rfl⟩
   have hfinj : Function.Injective f := by

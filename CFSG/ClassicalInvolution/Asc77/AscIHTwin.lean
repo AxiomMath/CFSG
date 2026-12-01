@@ -118,7 +118,8 @@ theorem false_of_g2_pair (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmega p f 
   have hcard0 : Nat.card ↥(K₀ ⊓ J) ≠ 0 := Nat.card_pos.ne'
   have hcomm : Commutes K₀ J := by
     apply hcommv
-    have := one_le_padicValNat_of_dvd hcard0 hdvd2
+    rw [Nat.padicValNat_def] at hv ⊢
+    have := one_le_multiplicity_of_dvd hcard0 hdvd2
     omega
   obtain ⟨eK⟩ := hzK0.nonempty_equiv_sl2 (hΩ.exact K hK)
   obtain ⟨eJ⟩ := hzJ0.nonempty_equiv_sl2 (hΩ.exact J hJ)
@@ -182,7 +183,8 @@ theorem false_of_g2_pair (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmega p f 
     have h4 : 2 ^ 2 ∣ Nat.card ↥(K₀ ⊓ J) := by
       have := Subgroup.orderOf_dvd_natCard (K₀ ⊓ J) hmem
       rwa [hjo'] at this
-    have := (padicValNat_dvd_iff_le hcard0).mp h4
+    have := (multiplicity_dvd_iff_le (p := 2) (a := Nat.card ↥(K₀ ⊓ J)) hcard0).mp h4
+    rw [Nat.padicValNat_def] at hv
     omega
   have hm₁1 : m₁ ≠ 1 := fun h => hz₁1 (by rw [← hψm₁, h, map_one])
   obtain ⟨h, hh⟩ := g2_model_involutions_conj hG2 hp2 (D.admissible i) hrR2 hm₁sq hrR1 hm₁1

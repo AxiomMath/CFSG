@@ -14,7 +14,7 @@ variable {G : Type*} [Group G] {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 
 theorem glRep_mul_apply (ρ : Representation (ZMod 2) G V) (a b : G) (v : V) :
     ρ (a * b) v = ρ a (ρ b v) := by
-  rw [map_mul, Module.End.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
 
 theorem glRep_inv_apply (ρ : Representation (ZMod 2) G V) (a : G) (v : V) :
     ρ a⁻¹ (ρ a v) = v := by

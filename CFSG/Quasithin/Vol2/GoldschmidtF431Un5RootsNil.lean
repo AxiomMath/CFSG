@@ -26,7 +26,7 @@ theorem pow_five_eq_zero {N : Matrix (Fin 5) (Fin 5) F}
       exact h (one_apply_ne (fun e => hlt (by simp [e])))
     | succ k ih =>
       intro a b h
-      rw [pow_succ, mul_apply] at h
+      rw [pow_succ, Matrix.mul_apply] at h
       obtain ⟨c, -, hc⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
       have h1 := ih a c (left_ne_zero_of_mul hc)
       have h2 : c.val < b.val := by

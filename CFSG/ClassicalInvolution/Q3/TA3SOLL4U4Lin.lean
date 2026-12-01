@@ -96,7 +96,7 @@ theorem twoSL2Shape_of_frame {g : SL(4, K)} {l : K} (hl0 : l ≠ 0) (P : GL (Fin
   have hC : ∀ x : SL(2, K) × SL(2, K), proj 4 K (c (InvClassL.bdSL x)) ∈
       Subgroup.centralizer ({proj 4 K g} : Set (projectiveSL 4 K)) := by
     intro x
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_slConjugation,

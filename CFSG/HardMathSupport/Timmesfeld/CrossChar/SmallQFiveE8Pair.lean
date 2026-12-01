@@ -45,7 +45,7 @@ theorem map_map_frobenius (A : SL2 L) :
         (Matrix.SpecialLinearGroup.map (iterateFrobenius L 2 1) A) =
       Matrix.SpecialLinearGroup.map ((iterateFrobenius L 2 1).comp (iterateFrobenius L 2 1)) A :=
   Subtype.ext (by
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_map]
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_map]
     rfl)
 
 theorem swap_map_sq_conj' {K₂ : Type} [Field K₂] [Algebra K₂ L]
@@ -65,7 +65,7 @@ theorem swap_map_sq_conj' {K₂ : Type} [Field K₂] [Algebra K₂ L]
         (algebraMap K₂ L x) = algebraMap K₂ L x := fun x => by
       rw [iterateFrobenius_comp_two]
       exact (hK _).1 ⟨x, rfl⟩
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
       hx]
   rw [CFSG.RankThree.QuadraticSL2.map_conjSL, hC, ← conjSL_mul,
     swap_mul_glMap_Pmat h5 h1 (iterateFrobenius L 2 1) iterateFrobenius_two_one]

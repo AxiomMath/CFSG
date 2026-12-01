@@ -33,12 +33,12 @@ theorem sq_dvd_two_pow_add_one {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpf :
     exact hdvd
   have hnr : ¬ p ∣ r := fun h =>
     hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h))
-  have hv := padicValNat.pow_add_pow (x := r) (y := 1) (hp.odd_of_ne_two hp2) (by simpa using hr)
+  have hv := Nat.multiplicity_pow_add_pow (x := r) (y := 1) (hp.odd_of_ne_two hp2) (by simpa using hr)
     hnr (hp.odd_of_ne_two hp2)
   rw [one_pow] at hv
   have hne : r ^ p + 1 ≠ 0 := by omega
-  rw [padicValNat_dvd_iff_le hne, hv, padicValNat_self]
-  have : 1 ≤ padicValNat p (r + 1) := one_le_padicValNat_of_dvd (n := r + 1) (by positivity) hr
+  rw [multiplicity_dvd_iff_le hne, hv, Nat.Prime.multiplicity_self]
+  have : 1 ≤ multiplicity p (r + 1) := one_le_multiplicity_of_dvd (n := r + 1) (by positivity) hr
   omega
 
 variable {G : Type} [Group G] {n f : ℕ} {F : Type} [Field F]

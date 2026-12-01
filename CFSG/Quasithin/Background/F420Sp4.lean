@@ -27,7 +27,7 @@ theorem spU_symplectic : (spU F)ᵀ * spJ F * spU F = spJ F := by
   have hneg : (-1 : F) = 1 := CharTwo.neg_eq 1
   simp only [spU, spJ, Matrix.fromBlocks_transpose, Matrix.fromBlocks_multiply]
   congr 1 <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, hneg] <;> (try rw [← two_mul, h2]) <;> simp
+    simp [Matrix.mul_apply, Fin.sum_univ_two, hneg] <;> rw [← two_mul, h2] <;> simp
 
 theorem spU_mul_spU :
     spU F * spU F = Matrix.fromBlocks 1 !![1, 1; 1, 0] 0 1 := by

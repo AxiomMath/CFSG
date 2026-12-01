@@ -63,9 +63,10 @@ theorem fixedSpaceLayerRepresentation_cyclic_sections [Fintype G]
   have hzX : Odd (orderOf (z : K ⧸ O)) := by rwa [Subgroup.orderOf_coe]
   have hzyX : (z : K ⧸ O) ∈
       Subgroup.centralizer ({QuotientGroup.mk' O y} : Set (K ⧸ O)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff] at hzy ⊢
-    have h := congrArg Subtype.val hzy
-    simpa only [Subgroup.coe_mul, hyL] using h
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    have h : (z : K ⧸ O) * (yL : K ⧸ O) = (yL : K ⧸ O) * (z : K ⧸ O) :=
+      congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hzy)
+    simpa only [Subgroup.coe_mul, hyL, commute_iff_eq] using h
   have hvalue := (odd_kernel_fixed_space_character_preserves_cyclic_two_sections
     K O hO y a ha hy ρ c hc).2.2.1 h hh (z : K ⧸ O) hzX hzyX
   rw [fixedSpaceLayerRepresentation_character]

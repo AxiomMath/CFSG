@@ -148,7 +148,7 @@ theorem coe_ctuEmbed_diagSp (t : Fin N → Kˣ) :
     · simp
   · simp
   · simp
-  · rw [fromBlocks_apply₂₂, one_apply]
+  · rw [fromBlocks_apply₂₂, Matrix.one_apply]
     simp only [Sum.inr.injEq]
     split_ifs with h
     · subst h

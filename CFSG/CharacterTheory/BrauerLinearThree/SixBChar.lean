@@ -97,21 +97,24 @@ theorem exists_principal_characters
       exact (Nat.prime_dvd_prime_iff_eq hrc hp).mp (hrc.dvd_of_dvd_pow hdvd)
     rw [hpc] at hcop
     have h1 : padicValNat p (Nat.card G * Nat.card Z) = padicValNat p (Nat.card G) := by
-      rw [padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne',
-        padicValNat.eq_zero_of_not_dvd ((Nat.Prime.coprime_iff_not_dvd hp).mp hcop.1), add_zero]
+      simp only [Nat.padicValNat_def]
+      rw [Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne',
+        multiplicity_eq_zero_of_not_dvd ((Nat.Prime.coprime_iff_not_dvd hp).mp hcop.1), add_zero]
     have hq1 : 1 < Nat.card F := by omega
-    have e1 : padicValNat p (Nat.card F ^ 3) = 3 * f := by
-      rw [hF, ← pow_mul, padicValNat.prime_pow]
+    have e1 : multiplicity p (Nat.card F ^ 3) = 3 * f := by
+      rw [hF, ← pow_mul, Nat.multiplicity_prime_pow]
       ring
-    have e2 : padicValNat p ((Nat.card F ^ 3 - 1) * (Nat.card F ^ 2 - 1)) = 0 :=
-      padicValNat.eq_zero_of_not_dvd ((Nat.Prime.coprime_iff_not_dvd hp).mp hcop.2.2)
+    have e2 : multiplicity p ((Nat.card F ^ 3 - 1) * (Nat.card F ^ 2 - 1)) = 0 :=
+      multiplicity_eq_zero_of_not_dvd ((Nat.Prime.coprime_iff_not_dvd hp).mp hcop.2.2)
     have hne : (Nat.card F ^ 3 - 1) * (Nat.card F ^ 2 - 1) ≠ 0 := by
       have h3' : 1 < Nat.card F ^ 3 := Nat.one_lt_pow (by norm_num) hq1
       have h2' : 1 < Nat.card F ^ 2 := Nat.one_lt_pow (by norm_num) hq1
       exact Nat.mul_ne_zero (by omega) (by omega)
     have h3 : padicValNat p (Nat.card F ^ 3 * (Nat.card F ^ 3 - 1) * (Nat.card F ^ 2 - 1)) =
         3 * f := by
-      rw [mul_assoc, padicValNat.mul (by positivity) hne, e1, e2, add_zero]
+      rw [mul_assoc]
+      simp only [Nat.padicValNat_def]
+      rw [Nat.multiplicity_mul (pow_ne_zero _ Nat.card_pos.ne') hne, e1, e2, add_zero]
     rw [← h1, hcard, h3]
   have hval : 3 * (padicValNat p (Nat.card (Subgroup.centralizer ({J} : Set G))) : ℤ) -
       2 * (padicValNat p (Nat.card (Subgroup.centralizer ({J} : Set G) ⊓

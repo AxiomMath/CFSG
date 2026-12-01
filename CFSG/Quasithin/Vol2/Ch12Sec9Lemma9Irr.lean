@@ -90,21 +90,21 @@ theorem eq_or_eq_of_lOne_le_normalizer [Finite G] {T L V : Subgroup G} {n : ℕ}
       intro x hx
       rw [show l ^ (m + 1) * x * (l ^ (m + 1))⁻¹ = l * (l ^ m * x * (l ^ m)⁻¹) * l⁻¹ by group,
         ih x hx, hconj _ (Additive.toMul ((ρ ^ m) (Additive.ofMul ⟨x, hx⟩))).2, pow_succ',
-        LinearEquiv.mul_apply]
+        mul_apply_eq_comp]
       rfl
   have hW' : (ρ ^ 2 ^ k) a' ∈ subOf (V := V) W := by
     have h1 := (Subgroup.mem_normalizer_iff.1 hkX a).1 haW
     rw [hpow (2 ^ k) a haV] at h1
     exact mem_subOf.2 h1
   have hρ3' : ρ ^ 3 = 1 := LinearEquiv.ext fun x => by
-    rw [pow_three, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [pow_three, mul_apply_eq_comp, mul_apply_eq_comp]
     exact hρ3 x
   have hred : ρ ^ 2 ^ k = ρ ^ (2 ^ k % 3) := by
     conv_lhs => rw [← Nat.div_add_mod (2 ^ k) 3, pow_add, pow_mul, hρ3', one_pow, one_mul]
   rcases two_pow_mod_three k with h1 | h2
   · rw [hred, h1, pow_one, hρa] at hW'
     exact hb'W hW'
-  · rw [hred, h2, pow_two, LinearEquiv.mul_apply, hρa, hρb] at hW'
+  · rw [hred, h2, pow_two, mul_apply_eq_comp, hρa, hρb] at hW'
     apply hb'W
     have e : b' = -(-a' - b') - a' := by abel
     rw [e]

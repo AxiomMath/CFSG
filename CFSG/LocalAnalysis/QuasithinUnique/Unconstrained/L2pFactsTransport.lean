@@ -42,7 +42,7 @@ theorem l2pData_of_mulEquiv [Finite X] (e : X ≃* Y) (h : L2pData Y) : L2pData 
     have hg : e (g : X) ∈ Subgroup.centralizer ({e i} : Set Y) := by
       rw [Subgroup.mem_centralizer_singleton_iff]
       have := Subgroup.mem_centralizer_singleton_iff.mp g.2
-      simpa using congrArg e this
+      simpa only [Commute, SemiconjBy, map_mul] using congrArg e this
     obtain ⟨n, hn⟩ := h.cent_two (e i) hi' ⟨e g, hg⟩
     refine ⟨n, Subtype.ext (e.injective ?_)⟩
     simpa using congrArg Subtype.val hn

@@ -115,7 +115,7 @@ theorem sec5cd_mem_twoRes_iff {φ : ↥L →* omegaGroup hQ} (hinj : Function.In
         exact hodd
     · rintro ⟨l, ⟨hl1, hl2⟩, rfl⟩
       refine ⟨Subgroup.mem_inf.mpr ⟨(φ l).2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩, ?_⟩
-      · rw [← map_mul, ← map_mul, hl1]
+      · rw [commute_iff_eq, ← map_mul, ← map_mul, hl1]
       · rw [orderOf_injective _ hΦ]
         exact hl2
   rw [hG, hΩ]

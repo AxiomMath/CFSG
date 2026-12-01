@@ -49,7 +49,8 @@ local macro "qe_act" : tactic =>
 
 theorem qexpElt_mul (a b c a' b' c' : F3) :
     qexpElt a b c * qexpElt a' b' c' = qexpElt (a + a') (b + b') (c + c' + a * b' - a' * b) := by
-  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> (qe_act; try module)
+  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> qe_act
+  all_goals module
 
 theorem qexpElt_mul_eq {a b c a' b' c' a'' b'' c'' : F3} (h1 : a + a' = a'')
     (h2 : b + b' = b'') (h3 : c + c' + a * b' - a' * b = c'') :
@@ -58,7 +59,8 @@ theorem qexpElt_mul_eq {a b c a' b' c' a'' b'' c'' : F3} (h1 : a + a' = a'')
   exact qexpElt_congr h1 h2 h3
 
 theorem qexpElt_zero : qexpElt 0 0 0 = 1 := by
-  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> (qe_act; try module)
+  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> qe_act
+  all_goals module
 
 theorem qexpElt_mul_neg (a b c : F3) : qexpElt a b c * qexpElt (-a) (-b) (-c) = 1 := by
   rw [qexpElt_mul, add_neg_cancel, add_neg_cancel, show c + -c + a * -b - -a * b = 0 by ring,
@@ -69,19 +71,21 @@ theorem qexpElt_inv (a b c : F3) : (qexpElt a b c)⁻¹ = qexpElt (-a) (-b) (-c)
 
 theorem sbU_eq_qexpElt : sbU = qexpElt 1 0 0 := by
   refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;>
-    (simp only [sbU_eq, sb_usl_e0, sb_usl_e1, sb_usl_f0, sb_usl_f1, qexpElt_e0, qexpElt_e1,
-      qexpElt_f0, qexpElt_f1]; try module)
+    simp only [sbU_eq, sb_usl_e0, sb_usl_e1, sb_usl_f0, sb_usl_f1, qexpElt_e0, qexpElt_e1,
+      qexpElt_f0, qexpElt_f1]
+  all_goals module
 
 theorem qSp_eq_qexpElt : qSp = qexpElt 0 1 0 := by
   refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;>
-    (simp only [qSp_e0, qSp_e1, qSp_f0, qSp_f1, qexpElt_e0, qexpElt_e1, qexpElt_f0, qexpElt_f1];
-      try module)
+    simp only [qSp_e0, qSp_e1, qSp_f0, qSp_f1, qexpElt_e0, qexpElt_e1, qexpElt_f0, qexpElt_f1]
+  all_goals module
 
 theorem tHub_eq_qexpElt : tHub = qexpElt 0 0 1 := by
   unfold tHub
   refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;>
-    (simp only [uSL_eq, lb0u_e0, lb0u_e1, lb0u_f0, lb0u_f1, qexpElt_e0, qexpElt_e1,
-      qexpElt_f0, qexpElt_f1]; try module)
+    simp only [uSL_eq, lb0u_e0, lb0u_e1, lb0u_f0, lb0u_f1, qexpElt_e0, qexpElt_e1,
+      qexpElt_f0, qexpElt_f1]
+  all_goals module
 
 local macro "lb_act" : tactic =>
   `(tactic| simp only [map_mul, ← Matrix.mulVec_mulVec, qexpElt_e0, qexpElt_e1, qexpElt_f0,
@@ -90,11 +94,13 @@ local macro "lb_act" : tactic =>
 
 theorem lb1U_mul_qexpElt (a b c : F3) :
     longBlock F3 2 1 uSL * qexpElt a b c = qexpElt a (b - a) c * longBlock F3 2 1 uSL := by
-  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> (lb_act; try module)
+  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> lb_act
+  all_goals module
 
 theorem lb1L_mul_qexpElt (a b c : F3) :
     longBlock F3 2 1 lSL * qexpElt a b c = qexpElt (a - b) b c * longBlock F3 2 1 lSL := by
-  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> (lb_act; try module)
+  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> lb_act
+  all_goals module
 
 theorem qexpElt_mem_DHub (a b c : F3) : qexpElt a b c ∈ DHub := by
   rw [mem_DHub, tHub_eq_qexpElt, qexpElt_mul, qexpElt_mul]

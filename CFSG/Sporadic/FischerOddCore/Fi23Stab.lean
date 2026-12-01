@@ -21,7 +21,8 @@ theorem oddCore_centralizer_fi22J
     have htop : Subgroup.centralizer ({1} : Set CFSG.Sporadic.Fi22.J) = ⊤ := by
       rw [eq_top_iff]
       intro g _
-      rw [Subgroup.mem_centralizer_singleton_iff, mul_one, one_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact Commute.one_right g
     have : IsSimpleGroup CFSG.Sporadic.Fi22.J := CFSG.Sporadic.Fi22.isSimpleGroup_J
     have hJ : CFSG.oddCore CFSG.Sporadic.Fi22.J = ⊥ :=
       oddCore_eq_bot_of_isSimpleGroup (by rw [CFSG.Sporadic.Fi22.card_J]; decide)

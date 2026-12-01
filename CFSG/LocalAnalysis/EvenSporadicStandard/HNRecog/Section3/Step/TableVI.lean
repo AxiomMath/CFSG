@@ -133,13 +133,15 @@ private theorem tableVI_at (hI : TwoHSInterface) (hS : SuborbitFacts) {G : Type}
       by_contra hcon
       have hlt : 2 < padicValNat 2 (Nat.card ↥(Gxy a c)) := not_le.mp hcon
       have h3dvd : 2 ^ 3 ∣ Nat.card ↥(Gxy a c) :=
-        (padicValNat_dvd_iff_le (p := 2) (a := Nat.card ↥(Gxy a c)) (n := 3) hne).2 (by omega)
+        (multiplicity_dvd_iff_le (p := 2) (a := Nat.card ↥(Gxy a c)) (n := 3) hne).2
+          (by rw [← Nat.padicValNat_def]; omega)
       have h3dvd' : 2 ^ 3 ∣ Nat.card ↥(Gx ρ) := h3dvd.trans (Subgroup.card_dvd_of_le hle_sub)
       have hneρ : Nat.card ↥(Gx ρ) ≠ 0 := by
         have : Nonempty ↥(Gx ρ) := ⟨1⟩
         exact (Nat.card_pos (α := ↥(Gx ρ))).ne'
-      have hge3 : 3 ≤ padicValNat 2 (Nat.card ↥(Gx ρ)) :=
-        (padicValNat_dvd_iff_le (p := 2) (a := Nat.card ↥(Gx ρ)) (n := 3) hneρ).1 h3dvd'
+      have hge3 : 3 ≤ padicValNat 2 (Nat.card ↥(Gx ρ)) := by
+        rw [Nat.padicValNat_def]
+        exact (multiplicity_dvd_iff_le (p := 2) (a := Nat.card ↥(Gx ρ)) (n := 3) hneρ).1 h3dvd'
       omega
     have h20 : Nat.card ↥(Gxy a b ⊓ Gx c) = 20 := by
       have h := hstab 6 c hc
@@ -153,7 +155,8 @@ private theorem tableVI_at (hI : TwoHSInterface) (hS : SuborbitFacts) {G : Type}
     have hcard_ge : 2 ≤ padicValNat 2 (Nat.card ↥(Gxy a c)) := by
       have h4 : 2 ^ 2 ∣ Nat.card ↥(Gxy a c) :=
         dvd_trans (by norm_num : 2 ^ 2 ∣ 20) h20dvd
-      exact (padicValNat_dvd_iff_le (p := 2) (a := Nat.card ↥(Gxy a c)) (n := 2) hne).1 h4
+      rw [Nat.padicValNat_def]
+      exact (multiplicity_dvd_iff_le (p := 2) (a := Nat.card ↥(Gxy a c)) (n := 2) hne).1 h4
     exact le_antisymm hcard_le hcard_ge
 
 theorem tableVIInput_holds :

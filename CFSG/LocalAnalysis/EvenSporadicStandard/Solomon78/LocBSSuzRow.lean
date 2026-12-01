@@ -47,7 +47,7 @@ theorem suz_outModel : Nonempty (OutRowModel suzM (invE 0) rho0 suzD (suzInv 0))
     D_fuse := ?_ }⟩
   · intro y
     rw [invE_eq_centM (by norm_num : 0 < 4), centM, Subgroup.mem_inf,
-      Subgroup.mem_centralizer_singleton_iff, and_comm]
+      Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, and_comm]
   · rw [Subgroup.orderOf_mk]
     exact odd_orderOf_of_pow_three hA3
   · rw [Subgroup.orderOf_mk]

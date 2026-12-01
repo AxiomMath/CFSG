@@ -20,10 +20,10 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {q : QuadraticForm (ZM
     (∀ x ∈ LinearMap.BilinForm.orthogonal q.polarBilin U, t x = x) ∧ ∀ v, t v - v ∈ U}
   mul_mem' := by
     rintro s t ⟨hs, hs1, hs2⟩ ⟨ht, ht1, ht2⟩
-    refine ⟨mul_mem hs ht, fun x hx => by rw [LinearEquiv.mul_apply, ht1 x hx, hs1 x hx],
+    refine ⟨mul_mem hs ht, fun x hx => by rw [mul_apply_eq_comp, ht1 x hx, hs1 x hx],
       fun v => ?_⟩
     have e : (s * t) v - v = (s (t v) - t v) + (t v - v) := by
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       abel
     rw [e]
     exact Submodule.add_mem _ (hs2 _) (ht2 v)
@@ -97,7 +97,7 @@ theorem isElementaryAbelian_fixPerpGroup {U : Submodule (ZMod 2) V} (hU : ∀ u 
       ((s * t : fixPerpGroup q U) : V ≃ₗ[ZMod 2] V) v =
         (s : V ≃ₗ[ZMod 2] V) v + ((t : V ≃ₗ[ZMod 2] V) v - v) := by
     intro s t v
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply,
+    rw [Subgroup.coe_mul, mul_apply_eq_comp,
       ← sub_add_cancel ((s : V ≃ₗ[ZMod 2] V) ((t : V ≃ₗ[ZMod 2] V) v))
         ((t : V ≃ₗ[ZMod 2] V) v),
       apply_apply_sub_of_mem_fixPerpGroup hU s.2 t.2]
@@ -110,7 +110,7 @@ theorem isElementaryAbelian_fixPerpGroup {U : Submodule (ZMod 2) V} (hU : ∀ u 
   have hsq : ∀ t : fixPerpGroup q U, t ^ 2 = 1 := by
     intro t
     refine Subtype.ext (LinearEquiv.ext fun v => ?_)
-    rw [pow_two, key, OneMemClass.coe_one, LinearEquiv.coe_one, id, vec_sub, ← add_assoc,
+    rw [pow_two, key, OneMemClass.coe_one, FunLike.coe_one_eq_id, id, vec_sub, ← add_assoc,
       vec_add_self, zero_add]
   exact { is_comm := ⟨hcomm⟩
           exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one hsq }
@@ -136,13 +136,13 @@ theorem fixPerpGroup_mulEquiv [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.
         congr 1
         refine Subtype.ext (LinearMap.ext₂ fun x y => ?_)
         change commForm q 1 x y = 0
-        rw [commForm_apply, LinearEquiv.coe_one, id, sub_self, polar_zero_left]
+        rw [commForm_apply, FunLike.coe_one_eq_id, id, sub_self, polar_zero_left]
       map_mul' := fun s t => by
         change Multiplicative.ofAdd _ = Multiplicative.ofAdd (_ + _)
         congr 1
         refine Subtype.ext (LinearMap.ext₂ fun x y => ?_)
         change commForm q ((s : V ≃ₗ[ZMod 2] V) * t) x y = commForm q s x y + commForm q t x y
-        rw [commForm_apply, commForm_apply, commForm_apply, LinearEquiv.mul_apply,
+        rw [commForm_apply, commForm_apply, commForm_apply, mul_apply_eq_comp,
           ← polar_add_left]
         congr 1
         rw [← apply_apply_sub_of_mem_fixPerpGroup hU s.2 t.2 x]

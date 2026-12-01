@@ -22,7 +22,7 @@ theorem FA_mem_Xk [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (P : B19Loc G A) :
   unfold rk
   rw [hW4]
   have h4 : (4 : ℕ) = 2 ^ 2 := by norm_num
-  rw [h4, padicValNat.prime_pow]
+  rw [h4, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem commV_FA_sup_fixV [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (P : B19Loc G A) :
     commV (FAsub G A) ⊔ fixV (FAsub G A) = ⊤ :=

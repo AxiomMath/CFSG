@@ -81,12 +81,12 @@ theorem s12_eight_caseA {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z
     have hrel : x * z = z ^ 2 * x := by
       calc x * z = x * z * x⁻¹ * x := by group
         _ = z ^ 2 * x := by rw [hxz]
-    rw [hbcl, ← LinearEquiv.mul_apply, ← Subgroup.coe_mul, hrel, Subgroup.coe_mul,
-      LinearEquiv.mul_apply, hxa]
+    rw [hbcl, ← mul_apply_eq_comp, ← Subgroup.coe_mul, hrel, Subgroup.coe_mul,
+      mul_apply_eq_comp, hxa]
     intro e
     have e' : (z : S.Qt ≃ₗ[ZMod 2] S.Qt) ((z : S.Qt ≃ₗ[ZMod 2] S.Qt) ã) =
         (z : S.Qt ≃ₗ[ZMod 2] S.Qt) ã := by
-      rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, ← pow_two, e]
+      rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, ← pow_two, e]
     have := (z : S.Qt ≃ₗ[ZMod 2] S.Qt).injective e'
     apply hab
     rw [hbcl, this]

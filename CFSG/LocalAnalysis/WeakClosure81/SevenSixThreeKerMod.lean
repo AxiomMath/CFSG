@@ -76,8 +76,8 @@ theorem commSpace_inf_fixSub_eq_bot (ρ : Representation (ZMod 2) G W) {Q : Subg
     calc ∑ x : Q, ρ (x : G) ((ρ y - 1) v)
         = ∑ x : Q, (ρ ((x : G) * (y : G)) v - ρ (x : G) v) := by
           refine Finset.sum_congr rfl fun x _ => ?_
-          rw [LinearMap.sub_apply, map_sub, Module.End.one_apply,
-            ← Module.End.mul_apply, ← map_mul]
+          rw [LinearMap.sub_apply, map_sub, one_apply_eq_self,
+            ← mul_apply_eq_comp, ← map_mul]
       _ = (∑ x : Q, ρ ((x : G) * (y : G)) v) - ∑ x : Q, ρ (x : G) v := by
           rw [Finset.sum_sub_distrib]
       _ = 0 := by rw [hreindex, sub_self]
@@ -104,13 +104,13 @@ theorem map_mem_commSpace (ρ : Representation (ZMod 2) G W) {Q : Subgroup G} {g
       have hgy : (g * y * g⁻¹) * g = g * y := by group
       calc (ρ (g * y * g⁻¹) - 1) (ρ g z)
           = ρ (g * y * g⁻¹) (ρ g z) - ρ g z := by
-            rw [LinearMap.sub_apply, Module.End.one_apply]
+            rw [LinearMap.sub_apply, one_apply_eq_self]
         _ = ρ ((g * y * g⁻¹) * g) z - ρ g z := by
-            rw [← Module.End.mul_apply, ← map_mul]
+            rw [← mul_apply_eq_comp, ← map_mul]
         _ = ρ (g * y) z - ρ g z := by rw [hgy]
-        _ = ρ g (ρ y z) - ρ g z := by rw [map_mul, Module.End.mul_apply]
+        _ = ρ g (ρ y z) - ρ g z := by rw [map_mul, mul_apply_eq_comp]
         _ = ρ g ((ρ y - 1) z) := by
-            rw [LinearMap.sub_apply, map_sub, Module.End.one_apply]
+            rw [LinearMap.sub_apply, map_sub, one_apply_eq_self]
     exact hsub.trans (le_iSup₂ (f := fun y (_ : y ∈ Q) => LinearMap.range (ρ y - 1))
       (g * y * g⁻¹) (hy' y hy))
   exact hmap (Submodule.mem_map_of_mem hw)
@@ -125,9 +125,9 @@ theorem forall_map_mem_of_sup_zpowers_eq_top (ρ : Representation (ZMod 2) G W) 
       mul_mem' := by
         intro a b ha hb w hw
         refine ⟨?_, ?_⟩
-        · rw [map_mul, Module.End.mul_apply]
+        · rw [map_mul, mul_apply_eq_comp]
           exact (ha _ (hb w hw).1).1
-        · rw [mul_inv_rev, map_mul, Module.End.mul_apply]
+        · rw [mul_inv_rev, map_mul, mul_apply_eq_comp]
           exact (hb _ (ha w hw).2).2
       one_mem' := by
         intro w hw
@@ -301,18 +301,18 @@ theorem PInvol.exists_irreducible_restriction (ρ : Representation (ZMod 2) G W)
     have hu_fix : ∀ w : W₂, restrictRep ρ W₂ hW₂ u w = w := by
       intro w
       have h1 : (restrictRep ρ W₂ hW₂ u - 1) w = 0 := by rw [hzero]; simp
-      rw [LinearMap.sub_apply, Module.End.one_apply] at h1
+      rw [LinearMap.sub_apply, one_apply_eq_self] at h1
       exact sub_eq_zero.mp h1
     have hu1 : restrictRep ρ W₂ hW₂ u = 1 := by
       apply LinearMap.ext
       intro w
-      rw [Module.End.one_apply]
+      rw [one_apply_eq_self]
       exact hu_fix w
     let K : Subgroup G :=
       { carrier := {g : G | ∀ w ∈ W₂, ρ g w = w}
         mul_mem' := by
           intro a b ha hb w hw
-          rw [map_mul, Module.End.mul_apply, hb w hw]
+          rw [map_mul, mul_apply_eq_comp, hb w hw]
           exact ha w hw
         one_mem' := by
           intro w hw
@@ -320,7 +320,7 @@ theorem PInvol.exists_irreducible_restriction (ρ : Representation (ZMod 2) G W)
         inv_mem' := by
           intro a ha w hw
           calc ρ a⁻¹ w = ρ a⁻¹ (ρ a w) := by rw [ha w hw]
-            _ = ρ (a⁻¹ * a) w := by rw [← Module.End.mul_apply, ← map_mul]
+            _ = ρ (a⁻¹ * a) w := by rw [← mul_apply_eq_comp, ← map_mul]
             _ = w := by simp }
     have hcommK : ⁅Q, Subgroup.zpowers u⁆ ≤ K := by
       rw [Subgroup.commutator_le]

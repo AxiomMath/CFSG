@@ -14,7 +14,7 @@ variable {K : Type} [Field K] [CharP K 2] {d : ℕ}
 omit [CharP K 2] in
 theorem bigInv_of_swapframe [Finite K] (Q : QuadraticForm K (Fin d → K)) (g : similarityPairs Q)
     (hgg : g * g = 1) (hZ : matrixDerivedScalars Q = ⊥)
-    (hab : Nat.card (Abelianization (matrixIsometries Q)) ≤ 2)
+    (hab : Nat.card (Group.Abelianization (matrixIsometries Q)) ≤ 2)
     (_hσσ : ∀ x, g.val.right (g.val.right x) = x)
     (hTQ : ∀ v, Q (coordSemilinear g.val v) = g.val.right (Q v))
     {r : ℕ} (F : HFrame Q r)
@@ -61,19 +61,19 @@ theorem bigInv_of_swapframe [Finite K] (Q : QuadraticForm K (Fin d → K)) (g : 
   have htD : t ∈ matrixDerived Q := by
     let tO : matrixIsometries Q := ⟨t, htiso⟩
     have hpow : tO ^ p = 1 := Subtype.ext (by simpa using htp)
-    have h1 : (Abelianization.of tO) ^ p = 1 := by rw [← map_pow, hpow, map_one]
-    have hfin : Finite (Abelianization (matrixIsometries Q)) := inferInstance
-    have h2 : orderOf (Abelianization.of tO) ∣ Nat.card (Abelianization (matrixIsometries Q)) :=
+    have h1 : (Group.Abelianization.of tO) ^ p = 1 := by rw [← map_pow, hpow, map_one]
+    have hfin : Finite (Group.Abelianization (matrixIsometries Q)) := inferInstance
+    have h2 : orderOf (Group.Abelianization.of tO) ∣ Nat.card (Group.Abelianization (matrixIsometries Q)) :=
       orderOf_dvd_natCard _
-    have h3 : orderOf (Abelianization.of tO) ∣ p := orderOf_dvd_of_pow_eq_one h1
-    have hpos : 0 < Nat.card (Abelianization (matrixIsometries Q)) := Nat.card_pos
-    have h4 : orderOf (Abelianization.of tO) = 1 := by
-      have hle : orderOf (Abelianization.of tO) ≤ 2 := (Nat.le_of_dvd hpos h2).trans hab
+    have h3 : orderOf (Group.Abelianization.of tO) ∣ p := orderOf_dvd_of_pow_eq_one h1
+    have hpos : 0 < Nat.card (Group.Abelianization (matrixIsometries Q)) := Nat.card_pos
+    have h4 : orderOf (Group.Abelianization.of tO) = 1 := by
+      have hle : orderOf (Group.Abelianization.of tO) ≤ 2 := (Nat.le_of_dvd hpos h2).trans hab
       have hpr := (Nat.dvd_prime hp).mp h3
       rcases hpr with h | h
       · exact h
       · omega
-    have h5 : Abelianization.of tO = 1 := orderOf_eq_one_iff.mp h4
+    have h5 : Group.Abelianization.of tO = 1 := orderOf_eq_one_iff.mp h4
     have h6 : tO ∈ commutator (matrixIsometries Q) := (QuotientGroup.eq_one_iff tO).mp h5
     rw [matrixDerived_eq_map_commutator]
     exact ⟨tO, h6, rfl⟩

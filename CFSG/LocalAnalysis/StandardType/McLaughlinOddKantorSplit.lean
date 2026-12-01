@@ -138,8 +138,8 @@ theorem false_of_neg (hp : p ≠ 2) {z : V ≃ₗ[ZMod p] V} (hz : z ∈ T)
     have hk : g * z * (z * g)⁻¹ ∈ T := T.mul_mem (T.mul_mem hg hz) (T.inv_mem (T.mul_mem hz hg))
     refine mul_inv_eq_one.mp (hS.unip _ hk fun x => ?_)
     obtain ⟨y, rfl⟩ : ∃ y, (z * g) y = x := ⟨(z * g).symm x, (z * g).apply_symm_apply _⟩
-    rw [← LinearEquiv.mul_apply, inv_mul_cancel_right, LinearEquiv.mul_apply,
-      LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, inv_mul_cancel_right, mul_apply_eq_comp,
+      mul_apply_eq_comp]
     have e : g (z y) - z (g y) = g (z y + y) - (z (g y) + g y) := by rw [map_add]; abel
     rw [e, hS.fix_mem hg (hzneg y)]
     exact Submodule.sub_mem _ (hzneg y) (hzneg (g y))
@@ -152,7 +152,7 @@ theorem false_of_neg (hp : p ≠ 2) {z : V ≃ₗ[ZMod p] V} (hz : z ∈ T)
         exact h.2.1 (LinearMap.ext hno)
       exact ⟨(f x)⁻¹ • x, by rw [map_smul, smul_eq_mul, inv_mul_cancel₀ hx]⟩
     have e := LinearEquiv.congr_fun (hcen t (hS.sub ht)) x
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, h.2.2.2, h.2.2.2, map_add, map_smul, hx,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, h.2.2.2, h.2.2.2, map_add, map_smul, hx,
       one_smul] at e
     have hzv : z v = f (z x) • v := (add_left_cancel e).symm
     have hmem : (f (z x) + 1) • v ∈ Submodule.span (ZMod p) {r} := by

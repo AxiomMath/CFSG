@@ -239,7 +239,7 @@ theorem mQuot_add_eq_822 [Finite G] {V P : Subgroup G} {h : G} {k : ℕ}
     rw [h2, hidx]
   have e5 : mQuot (B6.conjSub h V) (B6.conjSub h V ⊓ P) = k := by
     unfold mQuot
-    rw [hidx', padicValNat.prime_pow]
+    rw [hidx', Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hcard : Nat.card ↥(B6.conjSub h V) = Nat.card ↥V :=
     Subgroup.card_map_of_injective (MulAut.conj h).injective
   have e4 : rk ↥(B6.conjSub h V) = rk ↥V := by

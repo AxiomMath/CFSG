@@ -112,7 +112,8 @@ theorem s16c11_v1_rMV_alt_ten (D : Data G) (hin : In10 D) (h1217 : R1217 D) (_h1
     unfold rk
     rw [hcard]
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact padicValNat.prime_pow 10
+    rw [Nat.padicValNat_def]
+    exact Nat.multiplicity_prime_pow 10
   rw [hB'bar, hrk10] at hle
   have hp6 : CFSG.Open.pRank 2 (Mbar D.M ⊥ V hV) ≤ 6 := by
     have h := s16c11_big_pRank_le hdir hK hL₀

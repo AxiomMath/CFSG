@@ -553,7 +553,7 @@ private theorem s16c1610_linEquiv_comm {κ l : MulAut W} (h : κ * l = l * κ)
   have h' : CFSG.Quasithin.H13.Mult.linEquiv κ * CFSG.Quasithin.H13.Mult.linEquiv l =
       CFSG.Quasithin.H13.Mult.linEquiv l * CFSG.Quasithin.H13.Mult.linEquiv κ := by
     rw [← map_mul, ← map_mul, h]
-  simpa only [LinearEquiv.mul_apply] using congrArg
+  simpa only [mul_apply_eq_comp] using congrArg
     (fun f : Additive W ≃ₗ[ZMod 2] Additive W => f y) h'
 
 private noncomputable def s16c1610_D
@@ -1236,7 +1236,7 @@ private theorem s16c1610_assemble {ρ0 : ↥Lb ≃* GL (Fin m) (ZMod 2)}
     rw [hγ]
     change (s16c1610_tensorEquiv m)
       (c (CFSG.Quasithin.H13.Mult.linEquiv (κ0 * l0) (Additive.ofMul w))) = _
-    rw [map_mul, LinearEquiv.mul_apply, hκ]
+    rw [map_mul, mul_apply_eq_comp, hκ]
     rw [s16c1610_actA_smul, s16c1610_tensorEquiv_apply]
     rw [← TensorProduct.smul_tmul, ← TensorProduct.smul_tmul, ← TensorProduct.add_tmul]
     rw [← hc']

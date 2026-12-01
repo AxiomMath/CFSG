@@ -134,6 +134,7 @@ theorem sect8Hyp_conj {C₁ : ECoord G} {f n : G} {S₀ : Subgroup G} (hLF : Lis
         have := mul_mem (mul_mem hcN hx) (inv_mem hcN)
         rwa [show c * (c⁻¹ * x * c) * c⁻¹ = x by group] at this
     intro x
+    change Commute x (f ^ 2) ↔ Commute (c⁻¹ * x * c) (f ^ 2)
     rw [← mem_centralizer_singleton_iff, ← mem_centralizer_singleton_iff]
     exact hmem x
   have hfc : c⁻¹ * f * c = f := by

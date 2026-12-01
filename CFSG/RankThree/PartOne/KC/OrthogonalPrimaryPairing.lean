@@ -40,7 +40,7 @@ theorem OddOrderIsometry.polar_pow (hx : OddOrderIsometry Q p x) (n : ℕ) (v w 
   induction n generalizing v w with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ, Module.End.mul_apply, ih, pow_succ' x.symm.toLinearMap, Module.End.mul_apply]
+    rw [pow_succ, mul_apply_eq_comp, ih, pow_succ' x.symm.toLinearMap, mul_apply_eq_comp]
     exact hx.polar_apply v _
 
 theorem OddOrderIsometry.polar_aeval (hx : OddOrderIsometry Q p x) (f : K[X]) (v w : V) :
@@ -52,8 +52,8 @@ theorem OddOrderIsometry.polar_aeval (hx : OddOrderIsometry Q p x) (f : K[X]) (v
       QuadraticMap.polar_add_right, hf, hg]
   | monomial n c =>
     simp only [aeval_monomial, Algebra.algebraMap_eq_smul_one, LinearMap.smul_apply,
-      Module.End.mul_apply, QuadraticMap.polar_smul_left, QuadraticMap.polar_smul_right,
-      Module.End.one_apply]
+      mul_apply_eq_comp, QuadraticMap.polar_smul_left, QuadraticMap.polar_smul_right,
+      one_apply_eq_self]
     rw [hx.polar_pow]
 
 theorem toLinearMap_pow (x : V ≃ₗ[K] V) (n : ℕ) : (x ^ n).toLinearMap = x.toLinearMap ^ n :=
@@ -127,9 +127,9 @@ theorem mem_primaryComponent_reciprocalPolynomial {h : K[X]} (h0 : h.coeff 0 ≠
   have := aeval_reciprocalPolynomial_of_unit (isometryUnit x) h
   rw [isometryUnit_val, isometryUnit_inv_val] at this
   rw [this]
-  simp only [LinearMap.smul_apply, Module.End.mul_apply, smul_eq_zero, inv_eq_zero, h0, false_or]
+  simp only [LinearMap.smul_apply, mul_apply_eq_comp, smul_eq_zero, inv_eq_zero, h0, false_or]
   have hinj : Function.Injective (x.toLinearMap ^ h.natDegree) := by
-    rw [Module.End.coe_pow]
+    rw [FunLike.coe_pow_eq_iterate]
     exact Function.Injective.iterate x.injective h.natDegree
   exact map_eq_zero_iff _ hinj
 
@@ -172,7 +172,7 @@ theorem OddOrderIsometry.eq_zero_of_polar_primaryComponent {v : V}
   refine hx.regular v fun w => ?_
   have hsum := congrArg (fun f : Module.End K V => f w)
     (sum_primaryProjection (x := x.toLinearMap) hx.squarefree_minpoly)
-  simp only [LinearMap.sum_apply, Module.End.one_apply] at hsum
+  simp only [LinearMap.sum_apply, one_apply_eq_self] at hsum
   have h1 : QuadraticMap.polar Q v w = ∑ k ∈ primaryFactors x.toLinearMap,
       QuadraticMap.polar Q v (primaryProjection x.toLinearMap k w) := by
     conv_lhs => rw [← hsum]

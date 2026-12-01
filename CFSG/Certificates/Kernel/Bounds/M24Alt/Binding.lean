@@ -2,7 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.J4.M24Rs
 public import CFSG.Certificates.Kernel.J4.M24Data.M24R
-public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Mathieu.TwentyFour
+public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Mathieu.TwentyFour.Presentation
 import CFSG.Certificates.Kernel.Common.Harness
 import Std.Tactic.BVDecide.Normalize.Bool
 

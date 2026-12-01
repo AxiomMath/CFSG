@@ -26,7 +26,7 @@ theorem card_pCore_of_card_pCoreOf {Y : Subgroup Γ} {k : ℕ}
     (h : Nat.card (CFSG.Open.pCoreOf 2 Y) = k) : Nat.card (CFSG.pCore 2 ↥Y) = k := by
   have h1 : CFSG.Open.pCoreOf 2 Y = (CFSG.pCore 2 ↥Y).map Y.subtype := by
     unfold CFSG.Open.pCoreOf
-    try with_reducible rfl
+    with_reducible rfl
   rwa [h1, Subgroup.card_map_of_injective Y.subtype_injective] at h
 
 end Rows

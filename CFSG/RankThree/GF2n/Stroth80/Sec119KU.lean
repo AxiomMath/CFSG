@@ -93,7 +93,7 @@ theorem xbarAct_mem_range (hc : Ctx M Q Z B) {K : Type} [Field K] {γ : G → K}
     xbarAct hc φ hφker p u ∈ LinearMap.range ((T : M₀.E →ₗ[K] M₀.E) - 1) := by
   obtain ⟨w, rfl⟩ := hu
   refine ⟨xbarAct hc φ hφker p w, ?_⟩
-  simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply, map_sub,
+  simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, map_sub,
     xbarAct_comm hc hφker hT htp]
 
 theorem Ctx.forall_mem_fixA2Plane_or (hc : Ctx M Q Z B) {a : G} (ha : a ∈ LB M Q B)

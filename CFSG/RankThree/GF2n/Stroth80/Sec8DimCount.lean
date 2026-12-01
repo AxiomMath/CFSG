@@ -103,9 +103,9 @@ theorem sec8_dimCount_of_K {K : Type} [Field K] [Finite K] [CharP K 2] {E : Type
   obtain ⟨Bp₀, hBp₀⟩ : ∃ T : Submodule (ZMod 2) E, ∀ x, x ∈ T ↔ x ∈ Bpt :=
     ⟨AddSubgroup.toZModSubmodule 2 Bpt, fun x => AddSubgroup.mem_toZModSubmodule 2⟩
   have hsubz : ∀ y, (Xz - 1) y = (X - 1) y := fun y => by
-    simp only [LinearMap.sub_apply, Module.End.one_apply, hXz]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, hXz]
   have hsubz' : ∀ y, (Xz' - 1) y = (X' - 1) y := fun y => by
-    simp only [LinearMap.sub_apply, Module.End.one_apply, hXz']
+    simp only [LinearMap.sub_apply, one_apply_eq_self, hXz']
   have hrange1 : ∀ e : E, e ∈ LinearMap.range (Xz - 1) ↔ e ∈ LinearMap.range (X - 1) := by
     intro e
     simp only [LinearMap.mem_range, hsubz]
@@ -193,14 +193,14 @@ theorem sec8_dimCount_of_K {K : Type} [Field K] [Finite K] [CharP K 2] {E : Type
     intro s hs
     rw [hBp₀]
     have h1 : (Xz' * Xz - 1) s = X' (X s) - s := by
-      rw [LinearMap.sub_apply, Module.End.mul_apply, Module.End.one_apply, hXz, hXz']
+      rw [LinearMap.sub_apply, mul_apply_eq_comp, one_apply_eq_self, hXz, hXz']
     rw [h1]
     exact hSe s ((hS₀ s).mp hs)
   have hSL₀ : ∀ s ∈ S₀, (Lz - 1) s ∈ Bp₀ := by
     intro s hs
     rw [hBp₀]
     have h1 : (Lz - 1) s = L s - s := by
-      rw [LinearMap.sub_apply, Module.End.one_apply, hLz]
+      rw [LinearMap.sub_apply, one_apply_eq_self, hLz]
     rw [h1]
     exact hSL s ((hS₀ s).mp hs)
   exact thm111_core β hnd₀ hrefl₀ Xz Xz' Lz hXiso₀ hX'iso₀ hXs₀ hX's₀ haa₀ hEz hdisj₀

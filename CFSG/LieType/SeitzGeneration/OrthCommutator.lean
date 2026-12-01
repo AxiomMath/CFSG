@@ -173,7 +173,7 @@ theorem commute_of_blocks {S₁ S₂ : Submodule K V} {g₁ g₂ : V ≃ₗ[K] V
     rw [this]
     exact hsep.symm s hs u hu
   have h4 : g₂ u = u := F1 u hu
-  simp only [LinearEquiv.mul_apply, map_add, h1, h2, h3, h4]
+  simp only [mul_apply_eq_comp, map_add, h1, h2, h3, h4]
 
 omit [Finite K] in
 theorem zpow_eq_one_of_fix {S : Submodule K V} {g : V ≃ₗ[K] V} (hS : PolarNondegOn Q S)
@@ -216,13 +216,13 @@ theorem false_of_three_blocks (hQ : (polarBilin Q).Nondegenerate)
   have F32 : ∀ u ∈ S₂, g₃ u = u := fun u hu => b₃.fix u fun s hs => s23.symm s hs u hu
   have hi : g₁ ^ i = 1 := zpow_eq_one_of_fix h₁ b₁ fun u hu => by
     have := congrArg (fun f : V ≃ₗ[K] V => f u) h'
-    simp only [LinearEquiv.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [show (1 : V ≃ₗ[K] V) u = u from rfl] at this
     rwa [zpow_apply_of_fixed (F31 u hu) k, zpow_apply_of_fixed (F21 u hu) j] at this
   rw [hi, one_mul] at h'
   have hj : g₂ ^ j = 1 := zpow_eq_one_of_fix h₂ b₂ fun u hu => by
     have := congrArg (fun f : V ≃ₗ[K] V => f u) h'
-    simp only [LinearEquiv.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [show (1 : V ≃ₗ[K] V) u = u from rfl] at this
     rwa [zpow_apply_of_fixed (F32 u hu) k] at this
   rw [hj, one_mul] at h'

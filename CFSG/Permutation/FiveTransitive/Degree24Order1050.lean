@@ -302,7 +302,7 @@ theorem five_point_stabilizer_card_ne_one_thousand_fifty
     have hrOneOrTwo :
         C.relIndex N = 1 ∨ C.relIndex N = 2 := by
       interval_cases C.relIndex N
-      all_goals try norm_num at hrDvd
+      all_goals norm_num at hrDvd
       all_goals omega
     rcases hrOneOrTwo with hrOne | hrTwo
     · have hCcard : Nat.card C = 70 := by

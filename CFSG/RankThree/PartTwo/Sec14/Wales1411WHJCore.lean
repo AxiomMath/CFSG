@@ -557,7 +557,7 @@ theorem claim1411HJConfCoreR_of_kfact
         le_centralizer_a := by
           intro x hx
           obtain ⟨y, hyK, hyY, rfl⟩ := exists_of_mem_img hx
-          rw [Subgroup.mem_centralizer_singleton_iff]
+          rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
           have hya : y * a = a * y := Subgroup.mem_centralizer_singleton_iff.mp (hYa hyY)
           rw [habar, ← map_mul, ← map_mul]
           congr 1
@@ -605,7 +605,7 @@ theorem claim1411HJConfCoreR_of_kfact
         apply hne
         intro x hx
         obtain ⟨y, hyK, hyY, rfl⟩ := exists_of_mem_img hx
-        rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
         congr 1
         exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp (h hyY))
       have he1 : e ≠ 1 := by

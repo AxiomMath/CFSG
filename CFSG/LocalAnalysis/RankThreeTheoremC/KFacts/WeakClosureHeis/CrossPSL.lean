@@ -53,7 +53,8 @@ theorem one_le_padicValNat_card [Fintype F] {p : ℕ} (hp : p.Prime) (hpF : ¬ p
   have he := orderOf_pos_card (F := F) hp hpF
   have hq : 1 < Fintype.card F := Fintype.one_lt_card
   have hlt : 1 < Fintype.card F ^ orderOf (Fintype.card F : ZMod p) := Nat.one_lt_pow he.ne' hq
-  refine one_le_padicValNat_of_dvd (by omega) ?_
+  rw [Nat.padicValNat_def]
+  refine one_le_multiplicity_of_dvd (Nat.sub_ne_zero_of_lt hlt) ?_
   rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub hlt.le, Nat.cast_pow, pow_orderOf_eq_one,
     Nat.cast_one, sub_self]
 

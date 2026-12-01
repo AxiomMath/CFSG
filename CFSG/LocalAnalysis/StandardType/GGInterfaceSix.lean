@@ -68,7 +68,7 @@ theorem centralizer_conj_le {M : Subgroup G} {r m : G} (hC : Subgroup.centralize
     (hm : m ∈ M) : Subgroup.centralizer {m * r * m⁻¹} ≤ M := by
   intro g hg
   have hg' : m⁻¹ * g * m ∈ Subgroup.centralizer {r} := by
-    rw [Subgroup.mem_centralizer_singleton_iff] at hg ⊢
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hg ⊢
     have := congrArg (fun y => m⁻¹ * y * m) hg
     simp only [mul_assoc, inv_mul_cancel_left] at this ⊢
     calc m⁻¹ * (g * (m * r)) = m⁻¹ * (g * (m * (r * (m⁻¹ * m)))) := by group

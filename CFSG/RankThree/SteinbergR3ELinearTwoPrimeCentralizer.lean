@@ -648,7 +648,8 @@ theorem linear_two_inner_prime_centralizer_alternatives (K : Type u) [Field K] [
     · rintro ⟨y, hy, rfl⟩
       refine Subgroup.mem_inf.mpr ⟨by rw [← coordinatePGLAction_range_eq_D]; exact ⟨y, rfl⟩,
         Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-      rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hy]
+      rw [commute_iff_eq, ← map_mul, ← map_mul,
+        (Subgroup.mem_centralizer_singleton_iff.mp hy).eq]
   refine ⟨fun hpℓ => ?_, fun hpℓ => ?_⟩
   ·
     have := isCyclic_centralizer_of_ne_ringChar hp hp3 hpℓ hg

@@ -122,7 +122,7 @@ theorem card_sg_fixed_le (hK : Nat.card K = (2 ^ f) ^ 2) :
   set P : Polynomial K := Polynomial.X ^ 2 ^ f - Polynomial.X with hP
   have hdeg : P.natDegree = 2 ^ f := by
     rw [hP]
-    exact FiniteField.X_pow_card_sub_X_natDegree_eq K hq
+    exact Polynomial.natDegree_X_pow_sub_X hq
   have hp : P ≠ 0 := by
     intro h0
     rw [h0, Polynomial.natDegree_zero] at hdeg

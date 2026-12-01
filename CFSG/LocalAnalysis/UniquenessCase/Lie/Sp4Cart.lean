@@ -14,7 +14,7 @@ theorem uc22pwI2_prime_dvd_prod_iff (S : Finset ℕ) (hS : ∀ q ∈ S, q.Prime)
     p ∣ ∏ q ∈ S, q ↔ p ∈ S := by
   constructor
   · intro h
-    obtain ⟨q, hq, hpq⟩ := (Prime.dvd_finsetProd_iff hp.prime _).mp h
+    obtain ⟨q, hq, hpq⟩ := (Prime.dvd_finsetProd_iff hp.prime (fun q => q)).mp h
     rwa [(Nat.prime_dvd_prime_iff_eq hp (hS q hq)).mp hpq]
   · intro h
     exact Finset.dvd_prod_of_mem _ h

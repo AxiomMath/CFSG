@@ -41,7 +41,7 @@ theorem eq_one_of_commutes_sq_one (ρ : Representation (ZMod 2) SL(3, F) U) (hir
     have h1 : a (a u) = u := by
       have := LinearEquiv.congr_fun hsq u
       simpa using this
-    simp only [c, LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply, map_sub, h1]
+    simp only [c, LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, map_sub, h1]
     have h2 := add_self_eq_zero_of_zmod_two u
     have h3 := add_self_eq_zero_of_zmod_two (a u)
     calc u - a u - (a u - u) = (u + u) - (a u + a u) := by abel
@@ -270,7 +270,7 @@ theorem self_dual_full_normalizer_no_offender (h6 : SelfDualInvolutionRank) {f :
           ρ x' ((repEquiv ρ t⁻¹ * (a : U ≃ₗ[ZMod 2] U)) u) := by
         intro x' u
         show ρ t⁻¹ ((a : U ≃ₗ[ZMod 2] U) (ρ x' u)) = ρ x' (ρ t⁻¹ ((a : U ≃ₗ[ZMod 2] U) u))
-        rw [hb x' u, MulAut.conj_apply, ← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply,
+        rw [hb x' u, MulAut.conj_apply, ← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp,
           ← map_mul]
         congr 2
         group
@@ -282,7 +282,7 @@ theorem self_dual_full_normalizer_no_offender (h6 : SelfDualInvolutionRank) {f :
         have haa : (a : U ≃ₗ[ZMod 2] U) ((a : U ≃ₗ[ZMod 2] U) u) = u := by
           have := LinearEquiv.congr_fun (hA2 a a.2) u
           simpa using this
-        rw [h1, haa, MulAut.conj_apply, ← Module.End.mul_apply, ← map_mul]
+        rw [h1, haa, MulAut.conj_apply, ← mul_apply_eq_comp, ← map_mul]
         have h3 : t⁻¹ * (t * t⁻¹ * t⁻¹) = 1 := by
           calc t⁻¹ * (t * t⁻¹ * t⁻¹) = (t * t)⁻¹ := by group
             _ = 1 := by rw [htsq, inv_one]
@@ -294,7 +294,7 @@ theorem self_dual_full_normalizer_no_offender (h6 : SelfDualInvolutionRank) {f :
         have := LinearEquiv.congr_fun hc1 u
         have h2 : ρ t⁻¹ ((a : U ≃ₗ[ZMod 2] U) u) = u := this
         calc (a : U ≃ₗ[ZMod 2] U) u = ρ t (ρ t⁻¹ ((a : U ≃ₗ[ZMod 2] U) u)) := by
-              rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one]; rfl
+              rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]; rfl
           _ = ρ t u := by rw [h2]
       have hrank : (a : U ≃ₗ[ZMod 2] U).toLinearMap - 1 = ρ t - 1 := by
         refine LinearMap.ext fun u => ?_

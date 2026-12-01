@@ -185,25 +185,25 @@ theorem map_irreducible {x : (Module.End k S)ˣ} (hx : ∀ d ∈ D, x * d = d * 
   have hcomm : ∀ d ∈ D, ∀ v, (x : Module.End k S) ((d : Module.End k S) v) =
       (d : Module.End k S) ((x : Module.End k S) v) := fun d hd v => by
     have h := congrArg (fun u : (Module.End k S)ˣ => (u : Module.End k S) v) (hx d hd)
-    simpa only [Units.val_mul, Module.End.mul_apply] using h
+    simpa only [Units.val_mul, mul_apply_eq_comp] using h
   have hcomm' : ∀ d ∈ D, ∀ v, ((x⁻¹ : (Module.End k S)ˣ) : Module.End k S)
       ((d : Module.End k S) v) = (d : Module.End k S) ((x⁻¹ : (Module.End k S)ˣ).val v) := by
     intro d hd v
     have h := hcomm d hd ((x⁻¹ : (Module.End k S)ˣ).val v)
     have e : (x : Module.End k S) ((x⁻¹ : (Module.End k S)ˣ).val v) = v := by
-      rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+        one_apply_eq_self]
     rw [e] at h
-    rw [← h, ← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← h, ← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self]
   refine ⟨?_, fun U hU hUD => ?_⟩
   · rintro d hd _ ⟨v, hv, rfl⟩
     exact ⟨(d : Module.End k S) v, hDI d hd v hv, hcomm d hd v⟩
   · have hU' : U.map (x⁻¹ : (Module.End k S)ˣ).val ≤ I := by
       rintro _ ⟨w, hw, rfl⟩
       obtain ⟨v, hv, rfl⟩ := hU hw
-      rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+        one_apply_eq_self]
       exact hv
     have hUD' : ∀ d ∈ D, ∀ v ∈ U.map (x⁻¹ : (Module.End k S)ˣ).val,
         (d : Module.End k S) v ∈ U.map (x⁻¹ : (Module.End k S)ˣ).val := by
@@ -289,7 +289,7 @@ theorem exists_isotypic_equiv (hXD : ∀ x ∈ X, ∀ d ∈ D, x * d = d * x)
     · intro y hy v hv
       apply hle (x * y) (X.mul_mem hx (hsX y hy))
       obtain ⟨w, hw, rfl⟩ := hv
-      exact ⟨w, hw, by rw [Units.val_mul, Module.End.mul_apply]⟩
+      exact ⟨w, hw, by rw [Units.val_mul, mul_apply_eq_comp]⟩
   have htop : s.sup f = ⊤ := by
     rcases hirr _ (invariant_sup hsupX hsupD) with h | h
     · exfalso
@@ -320,8 +320,8 @@ theorem exists_isotypic_equiv (hXD : ∀ x ∈ X, ∀ d ∈ D, x * d = d * x)
     have h1 := h0 i (Finset.mem_univ i)
     have e2 : ((v i : I) : S) =
         ((xs i)⁻¹ : (Module.End k S)ˣ).val ((xs i : Module.End k S) (v i)) := by
-      rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+        one_apply_eq_self]
     rw [e2]
     change (xs i : Module.End k S) (v i) = 0 at h1
     rw [h1, map_zero]
@@ -343,7 +343,7 @@ theorem exists_isotypic_equiv (hXD : ∀ x ∈ X, ∀ d ∈ D, x * d = d * x)
   rw [coe_resD]
   have h := congrArg (fun u : (Module.End k S)ˣ => (u : Module.End k S) (v i))
     (hXD (xs i) (hxsX i) d d.2)
-  simpa only [Units.val_mul, Module.End.mul_apply] using h
+  simpa only [Units.val_mul, mul_apply_eq_comp] using h
 
 end Decomposition
 
@@ -365,7 +365,7 @@ theorem injective_of_mem_commutantD
     refine ⟨resD hDI ⟨d, hd⟩ v, ?_, rfl⟩
     rw [SetLike.mem_coe, LinearMap.mem_ker] at hv ⊢
     have h := LinearMap.congr_fun (hφ ⟨d, hd⟩) v
-    rw [Module.End.mul_apply, Module.End.mul_apply, hv, map_zero] at h
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hv, map_zero] at h
     exact h.symm
   rcases hIirr _ hK hKD with h | h
   · exact Submodule.map_injective_of_injective I.injective_subtype
@@ -434,7 +434,7 @@ theorem faithful_on_I
   have hres : ∀ u : I, resD hDI ⟨d, hd⟩ u = u := fun u => Subtype.ext (h u u.2)
   have e := hΦ ⟨d, hd⟩ (Φ.symm w)
   simp only [hres, LinearEquiv.apply_symm_apply] at e
-  rw [Units.val_one, Module.End.one_apply]
+  rw [Units.val_one, one_apply_eq_self]
   exact e.symm
 
 @[expose] def matOf : Module.End k S ≃+* Matrix (Fin r) (Fin r) (Module.End k I) :=

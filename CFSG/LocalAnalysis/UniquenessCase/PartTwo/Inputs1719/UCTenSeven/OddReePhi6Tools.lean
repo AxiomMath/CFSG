@@ -549,7 +549,7 @@ theorem exists_jtHyp_subgroup {G : Type} [Group G] [Finite G] (J : CFSG.Walter.J
           show J.t * (J.t * (x : G)) = (x : G)
           rw [← mul_assoc, J.t_mul_t, one_mul])] at h
     · apply sup_le
-      · rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff]
+      · exact Subgroup.zpowers_le_centralizer_singleton _
       · intro x hx
         rw [Subgroup.mem_centralizer_singleton_iff]
         exact Subtype.ext (J.commute_of_mem_F hx)

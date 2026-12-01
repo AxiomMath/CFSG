@@ -11,8 +11,6 @@ namespace CFSG.HardMathSupport.Malle.E27Lie.ExcCross
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.E6 CFSG.RankThree.Lattice
 
-set_option linter.unusedSectionVars false
-
 section Weyl
 
 
@@ -132,8 +130,8 @@ theorem padicValNat_three_card_weylGroup_E6 :
     (Nat.card (WeylGroup Tag.E6)).factorization 3 = 4 := by
   rw [card_weylGroup_E6, Nat.factorization_def _ Nat.prime_three,
     show (51840 : ℕ) = 3 ^ 4 * 640 by norm_num,
-    padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem exists_conj_mem_e6SylP (p : WeylGroup Tag.E6) (hp : p ^ 3 = 1) :
     ∃ g : WeylGroup Tag.E6, g⁻¹ * p * g ∈ e6SylP := by

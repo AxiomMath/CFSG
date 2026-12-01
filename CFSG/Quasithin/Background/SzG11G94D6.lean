@@ -202,7 +202,7 @@ theorem commute_of_centralizes_of_simple [Nontrivial V] {P : Subgroup (GLV V)}
           have hc := (hmemS _).1 a.2 p hp
           have hcv : (a : Module.End (ZMod 2) V) (p v) = p ((a : Module.End (ZMod 2) V) v) := by
             have := congrArg (fun f : Module.End (ZMod 2) V => f v) hc
-            simpa [Module.End.mul_apply] using this
+            simpa [mul_apply_eq_comp] using this
           rw [LinearMap.mem_ker] at hv ⊢
           rw [hcv, hv]
           simp
@@ -223,12 +223,12 @@ theorem commute_of_centralizes_of_simple [Nontrivial V] {P : Subgroup (GLV V)}
         intro p hp
         have hc := (hmemS _).1 a.2 p hp
         ext v
-        simp only [Module.End.mul_apply]
+        simp only [mul_apply_eq_comp]
         have hcv : (a : Module.End (ZMod 2) V) (p (e.symm v)) = p v := by
           have := congrArg (fun f : Module.End (ZMod 2) V => f (e.symm v)) hc
           have h2 : (a : Module.End (ZMod 2) V) (p (e.symm v)) =
               p ((a : Module.End (ZMod 2) V) (e.symm v)) := by
-            simpa [Module.End.mul_apply] using this
+            simpa [mul_apply_eq_comp] using this
           rw [h2]
           congr 1
           exact e.apply_symm_apply v

@@ -46,10 +46,10 @@ theorem mem_normalizer_map (N : Subgroup M5) [N.Normal] (x : M5) :
   intro y
   constructor
   · rintro ⟨n, hn, rfl⟩
-    exact ⟨x * n * x⁻¹, Subgroup.Normal.conj_mem inferInstance n hn x, by simp⟩
+    exact ⟨x * n * x⁻¹, Subgroup.Normal.conj_mem n hn x, by simp⟩
   · rintro ⟨n, hn, hny⟩
     refine ⟨x⁻¹ * n * x, ?_, ?_⟩
-    · have := Subgroup.Normal.conj_mem inferInstance n hn x⁻¹
+    · have := Subgroup.Normal.conj_mem n hn x⁻¹
       simpa using this
     · rw [map_mul, map_mul, map_inv, hny]
       group

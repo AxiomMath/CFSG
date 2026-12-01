@@ -145,8 +145,9 @@ theorem s16c1_G47_perfect_cyclic {Γ : Type*} [Group Γ] {X C : Subgroup Γ} [Fi
   have : IsMulCommutative ρ.range :=
     IsMulCommutative.of_comm fun a b =>
       Subtype.ext (mulAut_mul_comm_of_isCyclic (a : MulAut C) (b : MulAut C))
+  have hsub : Subsingleton ρ.range := Group.IsPerfect.subsingleton_of_isMulCommutative
   have h1 : ρ ⟨x, hx⟩ = 1 := by
-    have := Subsingleton.elim (⟨ρ ⟨x, hx⟩, ⟨x, hx⟩, rfl⟩ : ρ.range) 1
+    have := hsub.elim (⟨ρ ⟨x, hx⟩, ⟨x, hx⟩, rfl⟩ : ρ.range) 1
     simpa using congrArg Subtype.val this
   have h2 := congrArg (fun σ : MulAut C => ((σ ⟨c, hc⟩ : C) : Γ)) h1
   exact h2

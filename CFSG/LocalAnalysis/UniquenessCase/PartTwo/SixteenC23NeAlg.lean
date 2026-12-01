@@ -144,6 +144,7 @@ theorem c23ne_cross_centralizes {A : Type*} [CommGroup A] {K : Subgroup (MulAut 
   have htriv : φ ⟨k, hk⟩ = 1 := by
     have : IsMulCommutative φ.range := inferInstance
     have : Group.IsPerfect φ.range := Group.IsPerfect.range φ
+    have : Subsingleton φ.range := Group.IsPerfect.subsingleton_of_isMulCommutative
     exact congrArg Subtype.val
       (Subsingleton.elim (⟨φ ⟨k, hk⟩, ⟨k, hk⟩, rfl⟩ : φ.range) 1)
   exact mul_inv_eq_one.1 htriv

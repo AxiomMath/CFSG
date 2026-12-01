@@ -256,7 +256,7 @@ theorem qtwoDB17_dSign_one_apply (m : ℕ) (a b i : Fin m) :
 theorem qtwoDB17_dSign_mul_self (m : ℕ) (a b : Fin m) :
     dSign m a b * dSign m a b = 1 := by
   refine (dBasis m).ext' fun i => ?_
-  rw [LinearEquiv.mul_apply, dSign_apply, map_smul, dSign_apply, smul_smul]
+  rw [mul_apply_eq_comp, dSign_apply, map_smul, dSign_apply, smul_smul]
   by_cases h : i = a ∨ i = b <;> simp [h]
 
 theorem qtwoDB17_dSign_invol (m : ℕ) (a b : Fin m) (v : DVec m) :

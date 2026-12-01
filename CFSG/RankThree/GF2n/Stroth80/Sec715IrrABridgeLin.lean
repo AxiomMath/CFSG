@@ -43,7 +43,7 @@ theorem eq_one_of_coord {L : Type*} [AddCommGroup L] [Module K L] (a : H →* (X
   have h1 := congrFun (he h (e.symm (Pi.single 0 c))) 0
   rw [hh, LinearEquiv.apply_symm_apply] at h1
   simp only [Pi.single_eq_same] at h1
-  rw [LinearEquiv.coe_one, id]
+  rw [FunLike.coe_one_eq_id, id]
   exact h1.symm.trans (by rw [show (1 : X ≃ₗ[K] X) (e.symm (Pi.single 0 c)) =
     e.symm (Pi.single 0 c) from rfl, LinearEquiv.apply_symm_apply, Pi.single_eq_same])
 

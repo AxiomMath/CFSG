@@ -46,7 +46,8 @@ theorem card_le_four_of_le_centralizer_outer (hp : p.Prime) (hp5 : 5 ≤ p) (hF 
     · rintro ⟨y, hy, rfl⟩
       replace hy : y ∈ Subgroup.centralizer ({β.left} : Set (PGL2 F)) := hy
       rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-      rw [← hβg, ← map_mul, ← map_mul, hy]
+      rw [← hβg]
+      exact hy.map (SemidirectProduct.inl : PGL2 F →* PGammaL2 F)
     · intro hx
       refine ⟨x.left, ?_, Ch3E213M.P3.inl_left_eq hp hF x⟩
       show x.left ∈ Subgroup.centralizer ({β.left} : Set (PGL2 F))
@@ -255,8 +256,8 @@ theorem paired_inf_of_sylow
         exact h1.map _
       have hPC : Ch3E213M.P3.autSub θ S ≤ Subgroup.centralizer ({β} : Set (PGammaL2 F)) := by
         rintro _ ⟨s, hs, rfl⟩
-        rw [Subgroup.mem_centralizer_singleton_iff, ← hβ, ← map_mul, ← map_mul]
-        congr 1
+        rw [Subgroup.mem_centralizer_singleton_iff, ← hβ]
+        refine Commute.map ?_ (Ch3E213M.P3.act θ)
         apply Subtype.ext
         have hsS : (s : Y) ∈ S := Subgroup.mem_subgroupOf.mp hs
         have hsA : (s : Y) * b * (s : Y)⁻¹ ∈ A₂ := by

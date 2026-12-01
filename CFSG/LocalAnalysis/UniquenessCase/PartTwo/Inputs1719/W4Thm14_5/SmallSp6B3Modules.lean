@@ -40,7 +40,7 @@ theorem le_finrank_range_sub_one_of_sl2_irreducible {F : Type} [Field F] [Fintyp
     simp only [Nat.card_zmod] at hkcard
     have heq : ↥(LinearMap.ker (ρ t - 1)) ≃ {w : W // ρ t w = w} :=
       Equiv.subtypeEquivRight fun w => by
-        simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+        simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     rw [← hkcard, Nat.card_congr heq, hc, hD, ← pow_mul]
   have hJpos : 1 ≤ J.card := Finset.card_pos.mpr hJ
   have hpow : 2 ^ J.card = 2 * 2 ^ (J.card - 1) := by
@@ -73,7 +73,7 @@ theorem le_finrank_range_sub_one_of_sl2 {F : Type} [Field F] [Fintype F] [CharP 
     intro V _ _ σ
     ext v
     simp only [mem_repFixedSpace, Set.mem_singleton_iff, forall_eq, LinearMap.mem_ker,
-      LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   have key := rep_induction (k := ZMod 2) (G := SL(2, F))
     (fun {V} _ _ _ σ => (∃ g, σ g ≠ 1) →
       n ≤ Module.finrank (ZMod 2) V - Module.finrank (ZMod 2) (repFixedSpace σ {t}))

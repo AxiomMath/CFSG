@@ -399,7 +399,7 @@ theorem dParam_pos {p : ℕ} (hp : p.Prime) (h2 : p ≠ 2) : 0 < dParam p := by
 theorem card_eq_two_pow_mSub {U : Subgroup G} [Finite G] (hU : IsPGroup 2 U) :
     Nat.card U = 2 ^ mSub U := by
   obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 2)).1 hU
-  rw [mSub, rk, hn, padicValNat.prime_pow]
+  rw [mSub, rk, hn, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 structure PairFacts (M V₀ V : Subgroup G) : Prop where
   elemAbelian : IsElemAbelian 2 V

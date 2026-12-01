@@ -148,7 +148,7 @@ theorem lemma_5_2 (h3 : Theorem3Statement) (h1 : Asc76Theorem1) :
   push Not at hno
   have hno' : ∀ m ∈ M, rightConjugate J m ≠ J →
       Odd (Nat.card ↥(J ⊓ rightConjugate J m)) := fun m hm hne =>
-    Nat.not_even_iff_odd.1 (hno m hm hne)
+    hno m hm hne
   have hJt := c.tightlyEmbedded_of hno'
   have := c.simple
   have hJ := c.block

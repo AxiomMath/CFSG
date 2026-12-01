@@ -178,6 +178,8 @@ theorem map_conj_eq_or_eq_of_normalizes {G : Type*} [Group G] {L₁ L₂ : Subgr
   have hXmap : X.map φ.toMonoidHom = X := by
     have h := Subgroup.mem_normalizer_iff_map_conj_eq.mp ha
     simpa [X, φ] using h
+  have hsimpleA : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
+    alternatingGroup.isSimpleGroup (α := Fin 5) (by norm_num)
   have : IsSimpleGroup ↥L₁ := e₁.isSimpleGroup
   have : IsSimpleGroup ↥L₂ := e₂.isSimpleGroup
   have : IsSimpleGroup ↥K := by

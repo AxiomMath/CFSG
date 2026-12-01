@@ -95,7 +95,7 @@ theorem false_of_q81Data
       centralizer {hσ.tBar i j} := by
     intro a ha
     obtain ⟨d, hd, rfl⟩ := mem_barOf.mp ha
-    rw [mem_centralizer_singleton_iff, Standing.Setup42.tBar, ← QuotientGroup.mk_mul,
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, Standing.Setup42.tBar, ← QuotientGroup.mk_mul,
       ← QuotientGroup.mk_mul]
     congr 1
     exact Subtype.ext (mem_centralizer_singleton_iff.mp (hs.standing.config.le_centralizer hd.2))

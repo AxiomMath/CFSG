@@ -21,7 +21,7 @@ theorem card_le_nine_of_commute_pow_three_eq_one {K : Type*} [Field K] {V : Type
   set a : K[X] := X ^ 3 - C l with ha
   have : Fact (Irreducible a) := ⟨hirr⟩
   have : NeZero (3 : ℕ) := ⟨by norm_num⟩
-  have hdeg : a.natDegree = 3 := natDegree_X_pow_sub_C
+  have hdeg : a.natDegree = 3 := by rw [ha]; exact natDegree_X_pow_sub_C l
   have htop : primaryComponent x a = ⊤ := by
     rw [eq_top_iff]
     intro v _
@@ -59,7 +59,7 @@ theorem card_le_nine_of_commute_pow_three_eq_one {K : Type*} [Field K] {V : Type
     have hev : (f i).HasEigenvector (μ i j) (b j) :=
       ⟨Module.End.mem_eigenspace_iff.2 (hb i j), b.ne_zero j⟩
     have h1 := hev.pow_apply 3
-    rw [hfpow i, Module.End.one_apply] at h1
+    rw [hfpow i, one_apply_eq_self] at h1
     have h2 : μ i j ^ 3 • b j = (1 : AdjoinRoot a) • b j := by rw [one_smul]; exact h1.symm
     exact smul_left_injective _ (b.ne_zero j) h2
   set R : Finset (AdjoinRoot a) := nthRootsFinset 3 (1 : AdjoinRoot a) with hR

@@ -298,7 +298,7 @@ theorem commutator_le_of_central (h : PUHyp M T L) (hd : S5.IsSp4Data M T L 1 F 
           rw [hdd, ← mul_assoc, hsq, one_mul]
         have e4 : d a₂ * d a₁ * d a₂ = d a₁ := by rw [mul_assoc, e3]
         fin_cases i <;> fin_cases j
-        all_goals (try simp at hij ⊢)
+        all_goals (simp at hij ⊢)
         all_goals (try simp only [hd₁i, hd₂i])
         all_goals first
           | exact hn₁

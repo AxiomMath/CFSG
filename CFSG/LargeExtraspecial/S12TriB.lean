@@ -228,7 +228,8 @@ theorem triGood_of_local (hH : Hyp X D) (hna : ∃ a b : commutator X, a * b ≠
     split_ifs with h
     · exact ⟨h, hLC l.2⟩
     · refine mem_inf.mpr ⟨(Subgroup.mul_mem_iff_of_index_two h2).2 (iff_of_false h hdX), ?_⟩
-      rw [mem_centralizer_singleton_iff, ← mul_assoc, ← hld]
+      rw [mem_centralizer_singleton_iff]
+      exact Commute.mul_left hld (Commute.refl d)
   have hconj : ∀ c ∈ commutator X ⊓ centralizer {d}, ∀ n ∈ N, c * n * c⁻¹ ∈ N := by
     rintro c ⟨hcX, hcd⟩ _ ⟨l, rfl⟩
     have hcd' : c * d = d * c := mem_centralizer_singleton_iff.mp hcd

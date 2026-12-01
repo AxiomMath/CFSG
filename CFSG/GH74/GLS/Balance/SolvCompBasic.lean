@@ -156,7 +156,7 @@ theorem pPrimeCoreOf_le_of_solv {C V : Subgroup X} (hV : IsSolvTwoCompSL23In C V
 theorem pPrimeCoreOf_conj_mem {C : Subgroup X} {c o : X} (hc : c ∈ C) (ho : o ∈ pPrimeCoreOf 2 C) :
     c * o * c⁻¹ ∈ pPrimeCoreOf 2 C := by
   obtain ⟨o', ho', rfl⟩ := ho
-  exact ⟨⟨c, hc⟩ * o' * ⟨c, hc⟩⁻¹, Subgroup.Normal.conj_mem inferInstance o' ho' ⟨c, hc⟩, rfl⟩
+  exact ⟨⟨c, hc⟩ * o' * ⟨c, hc⟩⁻¹, Subgroup.Normal.conj_mem o' ho' ⟨c, hc⟩, rfl⟩
 
 end NoFinite
 

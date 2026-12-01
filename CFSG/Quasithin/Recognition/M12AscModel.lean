@@ -531,6 +531,7 @@ theorem le_tSub_of_isPGroup [Finite G] (hyp : Asc03Hyp G z) {S : Subgroup G} (hS
     · exact h
   have hnH : n ∈ ascH z := by
     rw [Subgroup.mem_centralizer_singleton_iff]
+    show n * z = z * n
     have := congrArg (fun w => w * n) hzc
     simpa [mul_assoc] using this
   set A : Subgroup G := m.tSub ⊔ Subgroup.zpowers n with hA

@@ -56,11 +56,11 @@ theorem ClU.uSplitInput (hgen : ClU.UBlockThreeGen) : ClU.USplitInput := by
       · obtain ⟨a, ha⟩ := hne
         refine ⟨-1, neg_ne_zero.2 one_ne_zero, ?_⟩
         ext i j
-        simp [signMat, diagonal_apply, one_apply, hcon a ha i]
+        simp [signMat, diagonal_apply, Matrix.one_apply, hcon a ha i]
       · rw [Finset.not_nonempty_iff_eq_empty] at hne
         refine ⟨1, one_ne_zero, ?_⟩
         ext i j
-        simp [signMat, diagonal_apply, one_apply, hne]
+        simp [signMat, diagonal_apply, Matrix.one_apply, hne]
     have e : l⁻¹ • M = s • 1 := by
       calc l⁻¹ • M = (l⁻¹ • M) * (Hm * (Hm.map h.bar)ᵀ) := by rw [hHH, Matrix.mul_one]
         _ = (Hm * signMat K J) * (Hm.map h.bar)ᵀ := by rw [← Matrix.mul_assoc, hHA]

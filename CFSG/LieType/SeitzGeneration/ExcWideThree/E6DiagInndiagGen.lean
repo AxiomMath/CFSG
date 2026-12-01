@@ -78,12 +78,12 @@ theorem exists_conj_mem_parabolic_sup_of_normalizes {k : Type} [Field k] (D : Ro
   have hsapp : ∀ v, s v = (t : Module.End k (RootModule D.tag k)) v := fun v => rfl
   have hssymm : ∀ v, s.symm v = ((t⁻¹ : ModGL D.tag k) : Module.End k (RootModule D.tag k)) v :=
     fun v => by
-      rw [LinearEquiv.symm_apply_eq, hsapp, ← Module.End.mul_apply, ← Units.val_mul,
-        mul_inv_cancel, Units.val_one, Module.End.one_apply]
+      rw [LinearEquiv.symm_apply_eq, hsapp, ← mul_apply_eq_comp, ← Units.val_mul,
+        mul_inv_cancel, Units.val_one, one_apply_eq_self]
   have hconj : ∀ g : ModGL D.tag k, semilinearConjUnit s g = t * g * t⁻¹ := fun g =>
     Units.ext (LinearMap.ext fun v => by
       rw [coe_semilinearConjUnit, semilinearConj_apply, hssymm, hsapp]
-      simp only [Units.val_mul, Module.End.mul_apply])
+      simp only [Units.val_mul, mul_apply_eq_comp])
   have hnorm : ∀ g : ModGL D.tag k, semilinearConjUnit s g ∈ D.group ↔ g ∈ D.group := fun g => by
     rw [hconj]
     exact (Subgroup.mem_normalizer_iff.1 (hTN ht) g).symm

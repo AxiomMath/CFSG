@@ -27,10 +27,10 @@ variable {R S : Type*} [CommRing R] [CommRing S]
     (SpecialLinearGroup.map e.symm.toRingHom)
     (by
       ext g i j
-      simp [SpecialLinearGroup.map_apply_coe])
+      simp)
     (by
       ext g i j
-      simp [SpecialLinearGroup.map_apply_coe])
+      simp)
 
 theorem slEquiv_symm (e : R ≃+* S) :
     (slEquiv e).symm = (slEquiv e.symm : SpecialLinearGroup (Fin n) S ≃* _) :=

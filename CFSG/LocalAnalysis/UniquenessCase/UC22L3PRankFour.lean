@@ -68,12 +68,12 @@ theorem uc22l3p4_false_of_kf7 {D : Data G} (hKF7 : KF7Use D) {p : ℕ} (hpσ : p
     rintro _ ⟨x, rfl⟩
     exact Subgroup.mem_map_of_mem _
       (Subgroup.mem_subgroupOf.mpr (hJ x.2))
-  have hKD : ∀ m : ℕ, K ≤ (derivedSeries ↥J m).map f := by
+  have hKD : ∀ m : ℕ, K ≤ (Subgroup.derivedSeries ↥J m).map f := by
     intro m
     induction m with
-    | zero => simpa only [derivedSeries_zero, Subgroup.map_top] using hKf
+    | zero => simpa only [Subgroup.derivedSeries_zero, Subgroup.map_top] using hKf
     | succ m ih =>
-      rw [derivedSeries_succ (G := ↥J) m, Subgroup.map_commutator, ← hK]
+      rw [Subgroup.derivedSeries_succ (G := ↥J) m, Subgroup.map_commutator, ← hK]
       exact Subgroup.commutator_mono ih ih
   rcases hKF with hsolv | ⟨hp5', -⟩
   · have : Group.IsSolvable
@@ -83,10 +83,10 @@ theorem uc22l3p4_false_of_kf7 {D : Data G} (hKF7 : KF7Use D) {p : ℕ} (hpσ : p
         (Subgroup.inclusion_injective hψle)
     obtain ⟨n, hn⟩ :=
       (Group.isSolvable_def ↥ψ.range).mp (inferInstance : Group.IsSolvable ↥ψ.range)
-    have hmap : (derivedSeries ↥J n).map ψ.rangeRestrict = ⊥ := by
-      rw [map_derivedSeries_eq (MonoidHom.rangeRestrict_surjective ψ) n, hn]
-    have hker : derivedSeries ↥J n ≤ ψ.ker := by
-      have h := (Subgroup.map_eq_bot_iff (derivedSeries ↥J n)
+    have hmap : (Subgroup.derivedSeries ↥J n).map ψ.rangeRestrict = ⊥ := by
+      rw [Subgroup.map_derivedSeries_eq (MonoidHom.rangeRestrict_surjective ψ) n, hn]
+    have hker : Subgroup.derivedSeries ↥J n ≤ ψ.ker := by
+      have h := (Subgroup.map_eq_bot_iff (Subgroup.derivedSeries ↥J n)
         (f := ψ.rangeRestrict)).1 hmap
       rwa [MonoidHom.ker_rangeRestrict] at h
     have hKmap : K ≤ (ψ.ker).map f := (hKD n).trans (Subgroup.map_mono hker)

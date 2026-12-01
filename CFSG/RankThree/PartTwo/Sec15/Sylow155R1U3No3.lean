@@ -130,13 +130,13 @@ theorem l2EvenSolvableMinDegree_no3 :
       have := congrArg (fun φ : (V ⧸ W) →ₗ[ZMod p] (V ⧸ W) => φ (Submodule.Quotient.mk v))
         (hρQ x)
       simp only [ρQ, MonoidHom.coe_mk, OneHom.coe_mk, Submodule.mapQ_apply,
-        Module.End.one_apply] at this
+        one_apply_eq_self] at this
       exact (Submodule.Quotient.eq W).mp this
     have hcomm : ∀ x y, ρ x * ρ y = ρ y * ρ x := by
       intro x y
       apply LinearMap.ext
       intro v
-      rw [Module.End.mul_apply, Module.End.mul_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp]
       have ha := hfixQ x v
       have hb := hfixQ y v
       have e1 : ρ y v = v + (ρ y v - v) := by abel

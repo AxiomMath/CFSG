@@ -73,7 +73,7 @@ private theorem altFacts_exists_d8Hom (n : ℕ) (hn : n = 6 ∨ n = 7) :
 
 private theorem altFacts_card_factorization (n : ℕ) (hn : n = 6 ∨ n = 7) :
     (Nat.card (alternatingGroup (Fin n))).factorization 2 = 3 := by
-  rw [Nat.factorization_def _ Nat.prime_two]
+  rw [Nat.factorization_def _ Nat.prime_two, (Nat.padicValNat_def (p := 2)).symm]
   rcases hn with rfl | rfl <;>
   · rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
     decide +kernel

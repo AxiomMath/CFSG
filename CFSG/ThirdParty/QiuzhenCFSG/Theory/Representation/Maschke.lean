@@ -114,7 +114,7 @@ $$ \frac{1}{|G|} \sum_{g \in G} g⁻¹ • π(g • -). $$
 
 public theorem equivariantProjection'_apply (v : W) :
     π.equivariantProjection' G v = Ring.inverse (Fintype.card G : k) • ∑ g : G, π.conjugate' g v := by
-  simp only [equivariantProjection', smul_apply, sumOfConjugates'Equivariant_apply]
+  simp only [equivariantProjection', LinearMap.smul_apply, sumOfConjugates'Equivariant_apply]
 
 public theorem equivariantProjection'_condition (hcard : IsUnit (Fintype.card G : k))
     (h : ∀ v : V, π (i v) = v) (v : V) : (π.equivariantProjection' G) (i v) = v := by

@@ -63,7 +63,7 @@ theorem exists_order_three (h3 : Nat.card (L ⧸ CFSG.pCore 2 L) = 3) :
     exact hi.symm
   have hy₁ : x⁻¹ * a ^ j ∈ CFSG.pCore 2 L := QuotientGroup.eq.1 hxj
   refine ⟨a ^ j * (x⁻¹ * a ^ j)⁻¹ * (a ^ j)⁻¹, ?_, j, ?_⟩
-  · exact Subgroup.Normal.conj_mem inferInstance _ ((CFSG.pCore 2 L).inv_mem hy₁) (a ^ j)
+  · exact Subgroup.Normal.conj_mem _ ((CFSG.pCore 2 L).inv_mem hy₁) (a ^ j)
   · group
 
 
@@ -211,7 +211,7 @@ theorem fixed_eq_one_three (hL : IsShortGroup L) {a : L} (ha : orderOf a = 3)
   have hmem : ∀ y₀ ∈ CFSG.pCore 2 L, ∀ x : L, ⁅y₀, x⁆ ∈ CFSG.pCore 2 L := by
     intro y₀ hy₀ x
     have h1 : x * y₀⁻¹ * x⁻¹ ∈ CFSG.pCore 2 L :=
-      Subgroup.Normal.conj_mem inferInstance _ ((CFSG.pCore 2 L).inv_mem hy₀) x
+      Subgroup.Normal.conj_mem _ ((CFSG.pCore 2 L).inv_mem hy₀) x
     have : ⁅y₀, x⁆ = y₀ * (x * y₀⁻¹ * x⁻¹) := by
       simp only [commutatorElement_def]
       group

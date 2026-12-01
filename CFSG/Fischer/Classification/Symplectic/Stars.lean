@@ -510,11 +510,11 @@ section Perm
 variable {G : Type*} [Group G]
 
 theorem inv_apply_apply (τ : G →* V ≃ₗ[ZMod 2] V) (g : G) (x : V) : τ g⁻¹ (τ g x) = x := by
-  rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
   rfl
 
 theorem apply_inv_apply (τ : G →* V ≃ₗ[ZMod 2] V) (g : G) (x : V) : τ g (τ g⁻¹ x) = x := by
-  rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
   rfl
 
 @[expose] noncomputable def starPerm (τ : G →* V ≃ₗ[ZMod 2] V)

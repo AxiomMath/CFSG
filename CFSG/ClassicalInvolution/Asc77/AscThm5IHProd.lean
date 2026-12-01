@@ -99,11 +99,11 @@ theorem thm5IH_centralizerProd_of_quasisimple [Finite Y] {π : S →* Y}
   A_le := by
     rintro _ ⟨q, hq, rfl⟩
     exact ⟨⟨q, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr
-      (by rw [← map_mul, ← map_mul, hy₁ q hq])⟩
+      (by rw [commute_iff_eq, ← map_mul, ← map_mul, hy₁ q hq])⟩
   B_le := by
     rintro _ ⟨q, hq, rfl⟩
     exact ⟨⟨q, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr
-      (by rw [← map_mul, ← map_mul, hy₂ q hq])⟩
+      (by rw [commute_iff_eq, ← map_mul, ← map_mul, hy₂ q hq])⟩
   comm := by
     rintro _ ⟨q₁, h1, rfl⟩ _ ⟨q₂, h2, rfl⟩
     rw [← map_mul, ← map_mul, h₁₂ q₁ h1 q₂ h2]

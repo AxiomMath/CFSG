@@ -243,14 +243,14 @@ theorem wE_act_mem_augL
     {k : V} (hk : k ∈ fixU ρ) (hka : k ∈ augL ρ) (j : Fin 120) :
     ρ (wE j) k ∈ augL ρ := by
   induction j using canW_induction with
-  | h0 => rw [wE_zero, map_one, Module.End.one_apply]; exact hka
+  | h0 => rw [wE_zero, map_one, one_apply_eq_self]; exact hka
   | hstep j hj ih =>
     rw [wE_eq_cons hj, ← act_act]
     exact sE_mem_augL ρ _ ih (xE_fix_tail ρ hj hk)
 
 theorem cell_act {g : G5} {q : G5} {j : Fin 120} {u : G5} (e : g = q * wE j * u) (x : V) :
     ρ g x = ρ q (ρ (wE j) (ρ u x)) := by
-  rw [e, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply]
+  rw [e, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
 
 theorem fixU_inf_augL
     {ρ : Representation (ZMod 2) G5 V} (hρ : IsSimpleRep ρ) [Finite V]
@@ -297,7 +297,7 @@ theorem coinv_formula
     ρ (wE j) v - hW ρ (canW j) v ∈ augL ρ := by
   induction j using canW_induction with
   | h0 =>
-    rw [wE_zero, map_one, Module.End.one_apply, canW_zero, hW_nil, sub_self]
+    rw [wE_zero, map_one, one_apply_eq_self, canW_zero, hW_nil, sub_self]
     exact zero_mem _
   | hstep j hj ih =>
     set n := ρ (wE (tailIdx j)) v

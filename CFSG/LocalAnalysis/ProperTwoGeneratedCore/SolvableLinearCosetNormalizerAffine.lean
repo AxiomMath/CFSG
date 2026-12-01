@@ -284,7 +284,8 @@ theorem translation_subgroup_structure [Finite G] {U : Subgroup G} {u : G} (hu :
     ext x
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
     change (⟨involutionDisplacement u x, _⟩ : U) = 1 ↔ _
-    rw [← Subtype.coe_inj, OneMemClass.coe_one, involutionDisplacement_eq_one_iff hu]
+    rw [← Subtype.coe_inj, OneMemClass.coe_one, involutionDisplacement_eq_one_iff hu,
+      commute_iff_eq]
   have hkercard : Nat.card θ.ker = 2 * Nat.card U := by
     rw [hker, ← Subgroup.inf_subgroupOf_left, ← hEcard, ← hQE]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv

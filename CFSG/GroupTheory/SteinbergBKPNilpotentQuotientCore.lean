@@ -110,7 +110,8 @@ theorem p_nilpotent_quotient_core_centralizer (hO : CFSG.pPrimeCore p G = ⊥)
       intro q hq
       have hqH : q ∈ H := hQH hq
       have h1 : q * (r : G) * q⁻¹ * (r : G)⁻¹ ∈ Q := by
-        have h := Subgroup.Normal.conj_mem inferInstance q⁻¹ (inv_mem hq) (r : G)
+        have h : (r : G) * q⁻¹ * (r : G)⁻¹ ∈ Q :=
+          Subgroup.Normal.conj_mem (H := Q) q⁻¹ (inv_mem hq) (r : G)
         rw [show q * (r : G) * q⁻¹ * (r : G)⁻¹ = q * ((r : G) * q⁻¹ * (r : G)⁻¹) by group]
         exact mul_mem hq h
       have h2 : (⟨q, hqH⟩ : H) * r * (⟨q, hqH⟩ : H)⁻¹ * r⁻¹ ∈ RH :=

@@ -45,7 +45,7 @@ private lemma l6ka_monomial_mul {p n : ℕ} [Fact p.Prime] {U : Type} [AddCommGr
   obtain ⟨j, c, hc, hbc⟩ := hb i
   obtain ⟨k, c', hc', hac⟩ := ha j
   refine ⟨k, c * c', mul_ne_zero hc hc', ?_⟩
-  rw [LinearEquiv.mul_apply, hbc, map_smul, hac, smul_smul]
+  rw [mul_apply_eq_comp, hbc, map_smul, hac, smul_smul]
 
 private lemma l6ka_monomial_symm {p n : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U]
     [Module (ZMod p) U] (f : Module.Basis (Fin n) (ZMod p) U) (a : U ≃ₗ[ZMod p] U)
@@ -100,7 +100,7 @@ private lemma l6ka_isom_closure {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGrou
       one_mem' := by intro v; simp
       mul_mem' := by
         intro a b ha hb v
-        rw [LinearEquiv.mul_apply, ha (b v), hb v]
+        rw [mul_apply_eq_comp, ha (b v), hb v]
       inv_mem' := by
         intro a ha
         show ZS.IsIsom p Q0 a.symm

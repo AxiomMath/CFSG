@@ -127,11 +127,11 @@ theorem five_le_rank_of_finrank_sixteen
       left_inv := by
         intro A
         ext i j
-        simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+        simp [Matrix.SpecialLinearGroup.map_apply_coe]
       right_inv := by
         intro A
         ext i j
-        simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+        simp [Matrix.SpecialLinearGroup.map_apply_coe]
       map_mul' := by intro A B; exact map_mul _ A B }
   let ρF4 : Representation (ZMod 2) SL(3, CFSG.Fischer.F4) U := ρ.comp φSL.symm.toMonoidHom
   let e : U ≃ₗ[ZMod 2] (Fin 16 → ZMod 2) :=
@@ -140,12 +140,12 @@ theorem five_le_rank_of_finrank_sixteen
     { toFun := fun g => e.toLinearMap ∘ₗ ρF4 g ∘ₗ e.symm.toLinearMap
       map_one' := by
         ext v
-        simp only [LinearMap.coe_comp, Function.comp_apply, map_one, Module.End.one_apply,
+        simp only [LinearMap.coe_comp, Function.comp_apply, map_one, one_apply_eq_self,
           LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
       map_mul' := by
         intro g h
         ext v
-        simp only [LinearMap.coe_comp, Function.comp_apply, map_mul, Module.End.mul_apply,
+        simp only [LinearMap.coe_comp, Function.comp_apply, map_mul, mul_apply_eq_comp,
           LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply] }
   let ρ₀ : SL(3, CFSG.Fischer.F4) →* Matrix (Fin 16) (Fin 16) (ZMod 2) :=
     { toFun := fun g => LinearMap.toMatrix' (ρ₁ g)
@@ -336,7 +336,7 @@ theorem five_le_rank_of_finrank_sixteen
             rw [LinearMap.mem_ker, Matrix.toLin'_apply, hTid]
             have hu : a (u : U) = u := by
               have h := u.2
-              simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+              simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
                 sub_eq_zero] at h
               exact h
             have hA : (A₀ - 1).mulVec (e (u : U)) = 0 := by
@@ -345,7 +345,7 @@ theorem five_le_rank_of_finrank_sixteen
             rw [hA, Matrix.mulVec_zero]⟩
         invFun := fun w =>
           ⟨e.symm (N.mulVec (w : Fin 16 → ZMod 2)), by
-            rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+            rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
             have hw : ((M * A₀ * N) - 1).mulVec (w : Fin 16 → ZMod 2) = 0 := by
               have h := w.2
               rwa [LinearMap.mem_ker, Matrix.toLin'_apply] at h

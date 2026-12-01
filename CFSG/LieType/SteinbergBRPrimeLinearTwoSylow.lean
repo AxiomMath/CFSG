@@ -143,7 +143,7 @@ theorem exists_line_of_normal_isPGroup [Finite F] {p : ℕ} [Fact p.Prime] (hF :
     have e := congrFun hv i
     change ((u : Matrix (Fin 2) (Fin 2) F) *ᵥ Pi.single j (1 : F)) i = _ at e
     rw [mulVec_single_one, col_apply] at e
-    rw [e, Units.val_one, one_apply, Pi.single_apply]
+    rw [e, Units.val_one, Matrix.one_apply, Pi.single_apply]
   have h1 : 1 ≤ finrank F W := Submodule.one_le_finrank_iff.2 hW0
   have h2 : finrank F W < 2 := by
     have := Submodule.finrank_lt hWtop

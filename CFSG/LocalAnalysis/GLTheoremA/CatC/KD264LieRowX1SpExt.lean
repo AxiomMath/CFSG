@@ -112,9 +112,9 @@ theorem conj_extFun (g : W ≃ₗ[ZMod 2] W) (hU : ∀ u ∈ U, g u ∈ U)
   have hwW : g.symm (w : W) ∈ Wc := hWi w w.2
   have hw' : extFun U Wc hc φ (g.symm (w : W)) = g.symm (w : W) :=
     extFun_on_Wc U Wc hc φ ⟨g.symm w, hwW⟩
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hsplit, map_add, map_add, hsymu,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hsplit, map_add, map_add, hsymu,
     extFun_on_U, hw', LinearEquiv.apply_symm_apply, ← restrictU_apply U g hU hUi]
-  rw [extFun_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [extFun_apply, mul_apply_eq_comp, mul_apply_eq_comp]
 
 end Ext
 

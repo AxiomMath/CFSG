@@ -89,7 +89,7 @@ theorem pmw_ext_map_one :
   apply LinearMap.ext; intro v; funext i
   change pmw_extFun (F := F) m hm (1 : Module.End F (Fin 3 → K)) v i = v i
   by_cases h : m - 2 ≤ i.val
-  · rw [pmw_extFun_apply_of_le (F := F) m hm _ v i h, Module.End.one_apply]
+  · rw [pmw_extFun_apply_of_le (F := F) m hm _ v i h, one_apply_eq_self]
     exact congrArg v (Fin.ext (by simp only; omega))
   · rw [pmw_extFun_apply_of_lt (F := F) m hm _ v i (not_le.1 h)]
 
@@ -102,7 +102,7 @@ theorem pmw_ext_map_mul (φ ψ : Module.End F (Fin 3 → K)) :
   by_cases h : m - 2 ≤ i.val
   · rw [pmw_extFun_apply_of_le (F := F) m hm (φ * ψ) v i h,
         pmw_extFun_apply_of_le (F := F) m hm φ (pmw_extFun (F := F) m hm ψ v) i h,
-        Module.End.mul_apply]
+        mul_apply_eq_comp]
     refine congrArg (fun x => φ x ⟨i.val - (m - 2), by omega⟩) ?_
     funext t
     rw [pmw_extFun_apply_window (F := F) m hm ψ v t]

@@ -192,6 +192,7 @@ theorem map_Q_eq :
     have hqa := H.comm_a_of_mem_Q (show (q : X) ∈ h.Q from hq)
     have haN : h.a ∈ normalizer (h.K : Set X) := H.a_mem_normalizer_K
     have : H.rhoA = Eight.oddBarAction h.K ⟨h.a, haN⟩ := rfl
+    show Eight.oddBarAction h.K q * H.rhoA = H.rhoA * Eight.oddBarAction h.K q
     rw [this, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext hqa

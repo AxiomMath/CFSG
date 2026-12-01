@@ -86,7 +86,7 @@ theorem eq_zero_of_mem_normalizer_long {k : Fin n} (hk : k.val + 1 < n) {c : K}
   obtain ⟨d, rfl⟩ := Multiplicative.ofAdd.surjective d
   rw [negRootB_of_lt K hk rfl hkk'.symm, rootB_of_lt K hk rfl hkk', inv_longRoot] at hd
   have h1 := congrArg (fun g => spinAction (quadOdd n K) g ((oddFrame n K).vec k true)) hd
-  simp only [map_mul, LinearEquiv.mul_apply, HypFrame.spinAction_longRoot_vec_left,
+  simp only [map_mul, mul_apply_eq_comp, HypFrame.spinAction_longRoot_vec_left,
     spinAction_longRoot_vec_true, map_add, map_smul] at h1
   have h2 := congrFun h1 (Sum.inl k)
   simp [hkk'] at h2
@@ -102,7 +102,7 @@ theorem sq_eq_one_of_mem_normalizer_short {k : Fin n} (hk : ¬k.val + 1 < n) {c 
   obtain ⟨d, rfl⟩ := Multiplicative.ofAdd.surjective d
   rw [negRootB_of_not_lt K hk, negRootB_of_not_lt K hk, rootB_of_not_lt K hk, inv_shortRoot] at hd
   have h1 := congrArg (fun g => spinAction (quadOdd n K) g ((oddFrame n K).vec k true)) hd
-  simp only [map_mul, LinearEquiv.mul_apply, OddFrame.spinAction_shortRoot_vec_self,
+  simp only [map_mul, mul_apply_eq_comp, OddFrame.spinAction_shortRoot_vec_self,
     spinAction_shortRoot_false_vec_true, map_add, map_sub, map_smul,
     OddFrame.spinAction_shortRoot_z, spinAction_shortRoot_true_vec_false] at h1
   have h2 := congrFun h1 (Sum.inl k)

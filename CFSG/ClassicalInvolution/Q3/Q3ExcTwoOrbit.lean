@@ -153,7 +153,7 @@ theorem exc3_two_orbit_data (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .
   have hnβ₀i : -β₀ ∈ componentRoots D.χ i₀ := hΨ₀.neg_mem β₀ hβ₀i
   have hcls₀ : ∀ γ ∈ componentRoots D.χ i₀, γ = β₀ ∨ γ = -β₀ := exc3_class_of_isolated hβ₀ hiso
   have hθpow : ∀ m : ℕ, (D.θ ^ m) (toReal β₀) = toReal β₀ := fun m => by
-    rw [Module.End.pow_apply]
+    rw [pow_apply_eq_iterate]
     exact Function.iterate_fixed hθβ₀ m
   have hθpm : ∀ (m : ℕ) (α : Fin τ.rank → ℤ), (α = β₀ ∨ α = -β₀) →
       ∀ β : Fin τ.rank → ℤ, (D.θ ^ m) (toReal α) = toReal β → β = β₀ ∨ β = -β₀ := by

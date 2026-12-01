@@ -29,7 +29,7 @@ theorem sp_rank_bound {n : ℕ} (hn : 3 ≤ n) {K : Type} [Field K] [Finite K] (
     (H := (⊤ : Subgroup (StatedSp n (ZMod 2)))) (k := n) Nat.prime_three
     (CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194.le_pRank_statedSp (K := ZMod 2) (n := n)
       (r := 3) Nat.prime_three (by rw [Nat.card_zmod]; norm_num))
-  let E0 : Subgroup ↥(TauCeti.BilinForm.isometryGroup (stdForm n)) := E0S.map stdIso.toMonoidHom
+  let E0 : Subgroup ↥(LinearMap.BilinForm.isometryGroup (stdForm n)) := E0S.map stdIso.toMonoidHom
   have hE0ab : IsElemAbelian 3 (E0.map ι) :=
     isElemAbelian_map_gen ι (isElemAbelian_map_gen _ hE0S)
   have hc : Nat.card (E0.map ι) = 3 ^ n := by

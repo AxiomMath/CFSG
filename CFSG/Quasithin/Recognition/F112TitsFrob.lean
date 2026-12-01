@@ -57,7 +57,7 @@ theorem cent_or_inv_of_order_five {X : Type} [Group X] {N : Subgroup X} [N.Norma
   set n₀ : X := (g : X) with hn₀
   have hn₀ord : orderOf n₀ = 5 := by rw [hn₀, Subgroup.orderOf_coe, hord]
   have hn₀N : n₀ ∈ N := g.2
-  have hσN : a * n₀ * a⁻¹ ∈ N := Subgroup.Normal.conj_mem inferInstance n₀ hn₀N a
+  have hσN : a * n₀ * a⁻¹ ∈ N := Subgroup.Normal.conj_mem n₀ hn₀N a
   obtain ⟨k, hk⟩ := hg ⟨a * n₀ * a⁻¹, hσN⟩
   have hk' : n₀ ^ k = a * n₀ * a⁻¹ := by
     have := congrArg Subtype.val hk

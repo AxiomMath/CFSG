@@ -514,13 +514,13 @@ theorem flagWt_swapE {m m' : Fin n} (hm : m.val + 1 = n) (hm' : m'.val + 2 = n) 
     · simp only [hj, ite_true, flagWt, nodeCowt]
       split_ifs <;> simp_all <;> omega
     · simp only [hj, ite_false, flagWt, nodeCowt]
-      split_ifs <;> (simp_all; try omega)
+      split_ifs <;> simp_all; omega
   · rw [swapE_inr hm]
     by_cases hj : j.val + 1 = n
     · simp only [hj, ite_true, flagWt, nodeCowt]
       split_ifs <;> simp_all <;> omega
     · simp only [hj, ite_false, flagWt, nodeCowt]
-      split_ifs <;> (simp_all; try omega)
+      split_ifs <;> simp_all; omega
 
 theorem comap_flagSpace_swapE {m m' : Fin n} (hm : m.val + 1 = n) (hm' : m'.val + 2 = n)
     (k : Fin n) :

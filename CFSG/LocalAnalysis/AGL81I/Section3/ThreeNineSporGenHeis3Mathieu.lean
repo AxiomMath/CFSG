@@ -311,7 +311,10 @@ theorem m22_eq_closure : NativeSporadic.M22 = Subgroup.closure {m22A, m22B} := r
 
 
 
-theorem centGen_M24_three_of_cert [IsSimpleGroup ↥NativeSporadic.M24]
+instance threeNineSporGenHeis3MathieuM24IsSimpleGroup : IsSimpleGroup ↥NativeSporadic.M24 :=
+  CFSG.Sporadic.Mathieu.fam_m24_simplicity.2.2
+
+theorem centGen_M24_three_of_cert
     (hcard : ¬ 3 ^ 4 ∣ Nat.card ↥NativeSporadic.M24) (A : Subgroup ↥NativeSporadic.M24)
     (hA : IsElemAbelian 3 A) (hAc : Nat.card A = 9) : centGen A = ⊤ := by
   obtain ⟨hwx, hwy, hwz, hwg11, hwg12, hwg13, hwg21, hwg22, hwg23, hww2, hww4, f_hx, f_hy, f_hz,

@@ -22,7 +22,7 @@ theorem w183l39_exists_swapper_moving {Y T L₁ L₂ : Subgroup (LGL 2 V)}
       · rw [cj_mul, hdL, hswap]
       · intro h
         have h' : a (d v) = v := by
-          rwa [LinearEquiv.mul_apply] at h
+          rwa [mul_apply_eq_comp] at h
         have hdveq : d v = v := by
           have hcongr := congrArg (fun w => a.symm w) h'
           rw [LinearEquiv.symm_apply_apply] at hcongr

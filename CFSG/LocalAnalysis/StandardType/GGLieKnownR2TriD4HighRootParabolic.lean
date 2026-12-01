@@ -81,21 +81,17 @@ theorem pCore_graphFixedParabolic_D4
     have hmem := orbitReflection_mem_parabolicWeylGroup (t := TwistTag.D4)
       (J := ({(0 : Fin 2)} : Set (Fin TwistTag.D4.foldedTag.rank))) (a := (0 : Fin 2))
       (Set.mem_singleton _)
-    have hw0 : TwistTag.D4.orbitReflection (0 : Fin 2) =
-        simple TwistTag.D4.tag (0 : Fin 4) * (simple TwistTag.D4.tag (1 : Fin 4) *
-          (simple TwistTag.D4.tag (3 : Fin 4) * 1)) := rfl
     have hneg : ∀ i ∈ TwistTag.D4.orbitUnion
         ({(0 : Fin 2)} : Set (Fin TwistTag.D4.foldedTag.rank)),
         height (TwistTag.D4.orbitReflection (0 : Fin 2) •
           (Pi.single i 1 : Fin TwistTag.D4.tag.rank → ℤ)) < 0 := by
       intro i hi
       rw [mem_orbitUnion_iff_orbitIndex] at hi
-      have key : ∀ i : Fin 4, (![0, 0, 1, 0] : Fin 4 → Fin 2) i = 0 → i = 0 ∨ i = 1 ∨ i = 3 := by
-        decide
-      rw [hw0]
-      rcases key i hi with rfl | rfl | rfl <;>
-      · simp only [mul_smul, one_smul]
-        decide +kernel
+      have hi' : i ∈ TwistTag.D4.orbit (0 : Fin 2) := by
+        rw [← Set.mem_singleton_iff.1 hi]
+        exact TwistTag.D4.mem_orbit_orbitIndex i
+      rw [TwistTag.D4.orbitReflection_smul_single hi', height_neg, height_single]
+      norm_num
     have h1 := (neg_mem_parabolicPosRoots_of_simple_neg hmem hneg hα).2.2
     rw [height_neg] at h1
     omega

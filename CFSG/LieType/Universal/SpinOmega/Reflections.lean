@@ -61,7 +61,7 @@ private theorem reflect_hyp_mul_reflect_hyp_apply (P : HypPair Q) {c d : K} (hc 
     (hd : d ≠ 0) (x : V) :
     (reflect Q (P.e + c • P.f) * reflect Q (P.e + d • P.f)) x =
       x + ((d / c - 1) * polar Q P.f x) • P.e + ((c / d - 1) * polar Q P.e x) • P.f := by
-  rw [LinearEquiv.mul_apply, reflect_apply (map_hyp_ne_zero P hd), map_hyp, polar_hyp,
+  rw [mul_apply_eq_comp, reflect_apply (map_hyp_ne_zero P hd), map_hyp, polar_hyp,
     reflect_apply (map_hyp_ne_zero P hc), map_hyp, polar_hyp]
   simp only [polar_sub_right, polar_smul_right_eq, polar_add_right, P.polar_ee, P.polar_ef,
     P.polar_fe, P.polar_ff]
@@ -81,7 +81,7 @@ private theorem reflect_hyp_mul_reflect_hyp_mul (P : HypPair Q) {c d : K} (hc : 
         (reflect Q (P.e + (1 : K) • P.f) * reflect Q (P.e + d • P.f)) =
       reflect Q (P.e + (1 : K) • P.f) * reflect Q (P.e + (c * d) • P.f) := by
   refine LinearEquiv.ext fun x => ?_
-  rw [LinearEquiv.mul_apply, reflect_hyp_mul_reflect_hyp_apply P one_ne_zero hd,
+  rw [mul_apply_eq_comp, reflect_hyp_mul_reflect_hyp_apply P one_ne_zero hd,
     reflect_hyp_mul_reflect_hyp_apply P one_ne_zero hc,
     reflect_hyp_mul_reflect_hyp_apply P one_ne_zero (mul_ne_zero hc hd)]
   simp only [polar_add_right, polar_smul_right_eq, P.polar_ee, P.polar_ef, P.polar_fe, P.polar_ff]

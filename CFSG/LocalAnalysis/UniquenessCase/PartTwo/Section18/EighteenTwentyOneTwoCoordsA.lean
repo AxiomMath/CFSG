@@ -177,13 +177,13 @@ private theorem pullback_T3J4 {A : Subgroup (MulAut W)} {E : Subgroup (SUid σ 4
   rw [e₂] at hcm₂ hfx₂
   refine ⟨a₁, a₂, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [rk, hcm₁, show coordsEps (ε := ε) hS ⟨(a₁ : MulAut W), hAH a₁.2⟩ = f a₁ from rfl,
-      hc₁, padicValNat.prime_pow]
+      hc₁, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   · rw [rk, hfx₁, show coordsEps (ε := ε) hS ⟨(a₁ : MulAut W), hAH a₁.2⟩ = f a₁ from rfl,
-      hf₁, padicValNat.prime_pow]
+      hf₁, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   · rw [rk, hcm₂, show coordsEps (ε := ε) hS ⟨(a₂ : MulAut W), hAH a₂.2⟩ = f a₂ from rfl,
-      hc₂, padicValNat.prime_pow]
+      hc₂, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   · rw [rk, hfx₂, show coordsEps (ε := ε) hS ⟨(a₂ : MulAut W), hAH a₂.2⟩ = f a₂ from rfl,
-      hf₂, padicValNat.prime_pow]
+      hf₂, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   · exact (ne_sup_T3J4 hS hψ f hz₁ hz₂ e₁ e₂ hne hsup).1
   · exact (ne_sup_T3J4 hS hψ f hz₁ hz₂ e₁ e₂ hne hsup).2
 

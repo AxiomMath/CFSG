@@ -187,8 +187,8 @@ theorem ggChainConj_apply (hP : GGChainPairing m hJ αJ ha αa) (S : ℕ → (M 
     have hinv : (S k)⁻¹ = S k := by
       rw [inv_eq_of_mul_eq_one_left]
       refine LinearEquiv.ext fun w => ?_
-      rw [LinearEquiv.mul_apply, hS k hkm, hS k hkm, map_sub, map_smul, smul_eq_mul, hkk,
-        LinearEquiv.coe_one, id_eq]
+      rw [mul_apply_eq_comp, hS k hkm, hS k hkm, map_sub, map_smul, smul_eq_mul, hkk,
+        FunLike.coe_one_eq_id, id_eq]
       module
     intro z
     rw [ggChainProd_of_lt S hkm, mul_inv_rev, hinv]
@@ -196,7 +196,7 @@ theorem ggChainConj_apply (hP : GGChainPairing m hJ αJ ha αa) (S : ℕ → (M 
       (Q := (ggChainProd m S (k + 1) * T * (ggChainProd m S (k + 1))⁻¹).toLinearMap)
       (S := (S k).toLinearMap) (fun w => ih' w) (fun w => hS k hkm w) hkk z
     simp only [LinearEquiv.coe_coe] at key
-    simp only [LinearEquiv.mul_apply] at key ⊢
+    simp only [mul_apply_eq_comp] at key ⊢
     rw [key, hP.chainRoot_succ_apply hkm, hP.root_coroot_succ hkm, ggChainRoot_of_lt hkm,
       ggChainCoroot_of_lt hkm, LinearMap.add_apply]
     module

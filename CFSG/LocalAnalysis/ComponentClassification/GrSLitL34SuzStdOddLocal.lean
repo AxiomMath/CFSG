@@ -612,7 +612,7 @@ private lemma l34SuzOdd_image_le_centralizer (hD : L34SuzOddData A V K y) {v : G
         ({QuotientGroup.mk' (Subgroup.center ↥A) ⟨v, hD.le_A hv⟩} :
           Set (↥A ⧸ Subgroup.center ↥A)) := by
   rintro y ⟨x, hx, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   rw [← map_mul, ← map_mul]
   congr 1
   have hxv : (x : ↥A) * ⟨v, hD.le_A hv⟩ = ⟨v, hD.le_A hv⟩ * x := by
@@ -743,8 +743,8 @@ theorem mem_commutator_centralizer_of_l34SuzOdd
     rw [Subgroup.map_commutator]
     have hle : CA.map A.subtype ≤ Subgroup.centralizer ({v} : Set G) := by
       rintro x ⟨y, hy, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      have h := Subgroup.mem_centralizer_singleton_iff.mp hy
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+      have h : y * vA = vA * y := (Subgroup.mem_centralizer_singleton_iff.mp hy).eq
       simpa using congrArg A.subtype h
     exact Subgroup.commutator_mono hle hle
   exact hmap_le hvinMapA

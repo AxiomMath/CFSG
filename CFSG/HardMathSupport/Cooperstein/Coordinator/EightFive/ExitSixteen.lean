@@ -62,7 +62,7 @@ theorem exitSixteenTransitive : ExitSixteenTransitive := by
     have hbH := (hBA.trans hA.1) hb
     refine (coe_mem_preSub (x := ⟨b, hbH⟩)).2
       ⟨Subgroup.mem_centralizer_singleton_iff.2 ?_, hBΓ ⟨b, hbH⟩ hb⟩
-    rw [← map_mul, ← map_mul]
+    rw [commute_iff_eq, ← map_mul, ← map_mul]
     exact congrArg ψ (Subtype.ext (hcomm _ (hBA hb) _ haA))
   have hnormal : ∀ {K : Subgroup (MulAut V)}, (∀ k ∈ K, k * (a : MulAut V) = a * k) →
       K ≤ Subgroup.normalizer (Subgroup.zpowers (a : MulAut V) : Set (MulAut V)) :=

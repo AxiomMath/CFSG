@@ -128,7 +128,9 @@ theorem l2c_ne_bot_of_comp {G : Type} [Group G] [Finite G] {X S : Subgroup G}
   intro h
   subst h
   have := l2c_nontrivial_pQuot (isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hS)
-  have : Subsingleton (PQuot 3 (⊥ : Subgroup G)) := by unfold PQuot; infer_instance
+  have : Subsingleton (PQuot 3 (⊥ : Subgroup G)) := by
+    unfold PQuot
+    exact Quotient.instSubsingletonQuotient _
   exact not_subsingleton _ this
 
 theorem l2c_core_ne_top {G : Type} [Group G] [Finite G] {X : Subgroup G}

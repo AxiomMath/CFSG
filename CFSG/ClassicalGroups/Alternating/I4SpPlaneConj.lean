@@ -78,7 +78,7 @@ theorem exists_gsp_map_chain (T : Finset ℕ) {F F' : ℕ → Submodule K N}
   obtain ⟨r, hr⟩ := hBN.even_finrank hBNnd
   obtain ⟨e, he, heF⟩ := CFSG.Monster.B.TwoA.Sp8.exists_isometry_map_chain hBN hBNnd
     (r := r) (by omega) T hF hF' hd hd' hi hi'
-  have hiso : ∀ x y, BN (e x) (e y) = BN x y := TauCeti.BilinForm.mem_isometryGroup_iff.mp he
+  have hiso : ∀ x y, BN (e x) (e y) = BN x y := LinearMap.BilinForm.mem_isometryGroup_iff.mp he
   exact ⟨⟨LinearMap.GeneralLinearGroup.ofLinearEquiv e,
     CFSG.LocalAnalysis.ComponentInitial.mem_bilinIsometryGroup.mpr hiso⟩, heF⟩
 

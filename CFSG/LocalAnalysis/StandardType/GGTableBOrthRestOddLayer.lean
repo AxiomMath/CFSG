@@ -41,9 +41,9 @@ theorem aeval_apply_of_fixed {x : V ≃ₗ[K] V} (f : K[X]) {v : V} (hv : x v = 
       intro k
       induction k with
       | zero => rfl
-      | succ k ih => rw [pow_succ, Module.End.mul_apply, LinearEquiv.coe_toLinearMap, hv, ih]
-    rw [aeval_monomial, Module.End.mul_apply, hpow, eval_monomial, one_pow, mul_one,
-      Algebra.algebraMap_eq_smul_one, LinearMap.smul_apply, Module.End.one_apply]
+      | succ k ih => rw [pow_succ, mul_apply_eq_comp, LinearEquiv.coe_toLinearMap, hv, ih]
+    rw [aeval_monomial, mul_apply_eq_comp, hpow, eval_monomial, one_pow, mul_one,
+      Algebra.algebraMap_eq_smul_one, LinearMap.smul_apply, one_apply_eq_self]
 
 theorem aeval_mem_commSpace {x : V ≃ₗ[K] V} (f : K[X]) {v : V}
     (hv : v ∈ CFSG.RankThree.PartOne.LIT.commSpace x) :
@@ -53,7 +53,7 @@ theorem aeval_mem_commSpace {x : V ≃ₗ[K] V} (f : K[X]) {v : V}
   have hc : Commute x.toLinearMap (aeval x.toLinearMap f) :=
     commute_aeval (Commute.refl x.toLinearMap) f
   have h1 := LinearMap.congr_fun hc.eq y
-  simp only [Module.End.mul_apply, LinearEquiv.coe_toLinearMap] at h1
+  simp only [mul_apply_eq_comp, LinearEquiv.coe_toLinearMap] at h1
   rw [map_sub, ← h1]
 
 variable [FiniteDimensional K V]
@@ -425,7 +425,7 @@ theorem isEndNode_of_commSpace_two (hQ : (QuadraticMap.polarBilin Q).Nondegenera
         have hgs := hsD ⟨g.1, hD₀Ω hgD⟩ (Subgroup.mem_subgroupOf.mpr hgD)
         apply Subtype.ext
         refine LinearEquiv.ext fun w => Subtype.ext ?_
-        simp only [Subgroup.coe_mul, LinearEquiv.mul_apply]
+        simp only [Subgroup.coe_mul, mul_apply_eq_comp]
         rw [← hg, coe_restrictFixed, hr, coe_isometryRestrictFixed, coe_isometryRestrictFixed,
           coe_restrictFixed]
         exact (LinearEquiv.congr_fun (congrArg Subtype.val hgs) (w : V)).symm

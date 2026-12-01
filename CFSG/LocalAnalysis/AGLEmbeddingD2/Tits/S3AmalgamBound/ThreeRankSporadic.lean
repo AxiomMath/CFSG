@@ -77,7 +77,7 @@ theorem two_le_pRank_three_sporadic_ne_J1
       obtain ⟨e⟩ := hS
       have e' : S ≃* NativeSporadic.Carrier .M := e.trans b.symm
       have : Nontrivial NativeSporadic.M := (show S ≃* NativeSporadic.M from e').symm.toEquiv.nontrivial
-      obtain ⟨E, hE, hcard⟩ := M_nontrivial_elementary_three_rank_four
+      obtain ⟨E, hE, hcard⟩ := M_nontrivial_elementary_three_rank_four this
       exact CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.two_le_pRank_three_sporadic
         (s := .M) ⟨E, hE, 4, by norm_num, hcard⟩ ⟨b⟩ ⟨e⟩
     · exact CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.two_le_pRank_three_sporadic_all

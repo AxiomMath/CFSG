@@ -23,8 +23,6 @@ theorem packedF : Packed T12s2 E where
 
 theorem lenPF : P.length = 36 := by rw [pOK]; simp [lenOK.1]
 
-variable [Fact (T12s2.check = true)]
-
 theorem invDataF : InvData T12s2 E inv P :=
   ⟨by rw [invols_idx packedF, invOK], pOK⟩
 

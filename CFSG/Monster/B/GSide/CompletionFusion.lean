@@ -362,7 +362,7 @@ theorem h2C_of_FA_FB
 theorem map_mem_centralizer_of_commute {S : Type*} [Group S] (Φ : S →* G) {a b : S}
     (h : a * b = b * a) :
     Φ a ∈ Subgroup.centralizer {Φ b} :=
-  Subgroup.mem_centralizer_singleton_iff.2 (by rw [← map_mul, ← map_mul, h])
+  Subgroup.mem_centralizer_singleton_iff.2 ((commute_iff_eq a b).mpr h |>.map Φ)
 
 theorem natCard_centralizer_eq_inf {K : Subgroup G} (x : K) :
     Nat.card (Subgroup.centralizer {x}) =
@@ -370,8 +370,8 @@ theorem natCard_centralizer_eq_inf {K : Subgroup G} (x : K) :
   have e : Subgroup.centralizer {x} = (Subgroup.centralizer {(x : G)}).subgroupOf K := by
     ext y
     rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf,
-      Subgroup.mem_centralizer_singleton_iff, Subtype.ext_iff]
-    rfl
+      Subgroup.mem_centralizer_singleton_iff]
+    exact ⟨fun h => h.map K.subtype, fun h => h.of_map K.subtype_injective⟩
   rw [e, ← Subgroup.card_map_of_injective K.subtype_injective, Subgroup.subgroupOf_map_subtype]
 
 theorem natCard_centralizer_inf_map {S : Type*} [Group S] {Φ : S →* G}
@@ -386,9 +386,12 @@ theorem natCard_centralizer_inf_map {S : Type*} [Group S] {Φ : S →* G}
       have hx1 := (Subgroup.mem_inf.1 hx).1
       have hx2 := (Subgroup.mem_inf.1 hx).2
       obtain ⟨s, rfl⟩ := h hx1
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul] at hx1 hx2
-      exact ⟨s, ⟨Subgroup.mem_centralizer_singleton_iff.2 (hinj hx1),
-        Subgroup.mem_centralizer_singleton_iff.2 (hinj hx2)⟩, rfl⟩
+      have hx1' : Commute s a :=
+        (Subgroup.mem_centralizer_singleton_iff.1 hx1).of_map hinj
+      have hx2' : Commute s b :=
+        (Subgroup.mem_centralizer_singleton_iff.1 hx2).of_map hinj
+      exact ⟨s, ⟨Subgroup.mem_centralizer_singleton_iff.2 hx1',
+        Subgroup.mem_centralizer_singleton_iff.2 hx2'⟩, rfl⟩
     · rintro ⟨s, ⟨hs1, hs2⟩, rfl⟩
       exact ⟨map_mem_centralizer_of_commute Φ (Subgroup.mem_centralizer_singleton_iff.1 hs1),
         map_mem_centralizer_of_commute Φ (Subgroup.mem_centralizer_singleton_iff.1 hs2)⟩

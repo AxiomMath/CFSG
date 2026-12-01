@@ -107,7 +107,7 @@ private theorem ggQ2s08at_xV_ne_zero {G : Type} [Group G] {Bs L : Subgroup G} {x
         rw [map_one]
         rfl
     | mul a b _ _ iha ihb =>
-        rw [map_mul, LinearEquiv.mul_apply, ihb, iha]
+        rw [map_mul, mul_apply_eq_comp, ihb, iha]
     | inv a _ iha =>
         rw [map_inv]
         have h1 : (ggLin (p := 3) M.model a)⁻¹ u
@@ -252,7 +252,7 @@ theorem ggQ2s08_bigA_test (hKG : GGReflClassLargeThree) [Finite G] (M : GGQ2LDat
           have h1 : g (h u) - h u ∈ U := hg (h u)
           have h2 : h u - u ∈ U := hh u
           have heq : (g * h) u - u = (g (h u) - h u) + (h u - u) := by
-            rw [LinearEquiv.mul_apply]; abel
+            rw [mul_apply_eq_comp]; abel
           rw [heq]; exact U.add_mem h1 h2
         inv_mem' := by
           intro g hg u
@@ -294,9 +294,9 @@ theorem ggQ2s08_bigA_test (hKG : GGReflClassLargeThree) [Finite G] (M : GGQ2LDat
       | one => exact ⟨fun _ hu => hu, fun _ hu => hu⟩
       | mul a b _ _ iha ihb =>
           refine ⟨fun u hu => ?_, fun u hu => ?_⟩
-          · rw [LinearEquiv.mul_apply]
+          · rw [mul_apply_eq_comp]
             exact iha.1 (b u) (ihb.1 u hu)
-          · rw [_root_.mul_inv_rev, LinearEquiv.mul_apply]
+          · rw [_root_.mul_inv_rev, mul_apply_eq_comp]
             exact ihb.2 (a⁻¹ u) (iha.2 u hu)
       | inv a _ iha => exact ⟨iha.2, iha.1⟩
     exact hprop w hw
@@ -409,7 +409,7 @@ theorem ggQ2s08_bigA_test (hKG : GGReflClassLargeThree) [Finite G] (M : GGQ2LDat
         one_mem' := by intro u _; rfl
         mul_mem' := by
           intro g h hg hh u hu
-          rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hh u hu, hg u hu]
+          rw [Subgroup.coe_mul, mul_apply_eq_comp, hh u hu, hg u hu]
         inv_mem' := by
           intro g hg u hu
           rw [Subgroup.coe_inv]
@@ -433,8 +433,8 @@ theorem ggQ2s08_bigA_test (hKG : GGReflClassLargeThree) [Finite G] (M : GGQ2LDat
         exact (hUinv g g.2).2 u hu
       show ((g * n * g⁻¹ : ↥W) :
         Vn (lab.rank + 1) ≃ₗ[ZMod 3] Vn (lab.rank + 1)) u = u
-      rw [Subgroup.coe_mul, Subgroup.coe_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-        hn _ hgu, ← LinearEquiv.mul_apply, ← Subgroup.coe_mul, mul_inv_cancel,
+      rw [Subgroup.coe_mul, Subgroup.coe_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+        hn _ hgu, ← mul_apply_eq_comp, ← Subgroup.coe_mul, mul_inv_cancel,
         Subgroup.coe_one]
       rfl
     let K' : Subgroup (Equiv.Perm (Fin (lab.rank + 1))) := K.map eW.toMonoidHom
@@ -521,7 +521,7 @@ theorem ggQ2s08_bigA_test (hKG : GGReflClassLargeThree) [Finite G] (M : GGQ2LDat
         show κ.symm (hroot k1) = M.coroot (e k1) by simp [hroot], hα01]
       rw [show (2 : ZMod 3) = -1 by decide, neg_one_smul, sub_neg_eq_add]
     have hcomp : (s k0 * s k1) (hroot k0) = hroot k1 := by
-      rw [LinearEquiv.mul_apply, hs1h0, map_add, hs0h0, hs0h1]
+      rw [mul_apply_eq_comp, hs1h0, map_add, hs0h0, hs0h1]
       abel
     have hroot_ne : hroot k0 ≠ hroot k1 := by
       intro hh

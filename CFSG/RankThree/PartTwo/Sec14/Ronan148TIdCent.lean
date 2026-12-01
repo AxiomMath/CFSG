@@ -267,7 +267,7 @@ theorem fix_solvable_of_type13 {X : Type} [Group X] [Finite X] (hF : PiField π 
   refine ⟨?_, ?_⟩
   · rw [Group.isSolvable_def]
     refine ⟨2, ?_⟩
-    rw [derivedSeries_succ, derivedSeries_succ, derivedSeries_zero, ← commutator_def,
+    rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero, ← commutator_def,
       Subgroup.commutator_eq_bot_iff_le_centralizer]
     intro a ha
     rw [Subgroup.mem_centralizer_iff]

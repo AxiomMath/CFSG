@@ -320,7 +320,7 @@ theorem IsoCfg.false_of_linCase {t y : S.O} (C : IsoCfg S t y) (hy : Hyp S g)
     C.polar_eq_zero hy h3 ht hL (Or.inr (Or.inl rfl)) haV h₂,
     C.polar_eq_zero hy h3 ht hL (Or.inr (Or.inr rfl)) haV h₃]
   have h1 := C.polar_eq_zero hy h3 ht hL (Or.inl rfl) haV h₁
-  simp only [OneMemClass.coe_one, LinearEquiv.coe_one, id_eq] at h1
+  simp only [OneMemClass.coe_one, FunLike.coe_one_eq_id, id_eq] at h1
   rw [h1, add_zero, add_zero]
 
 end CFSG.LargeExtraspecial.S11

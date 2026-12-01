@@ -20,7 +20,7 @@ theorem endField_charP (p : ℕ) [CharP F p] : CharP (End F[G] ρ.asModule) p :=
   refine (CharP.charP_iff_prime_eq_zero (CharP.char_is_prime F p)).2 ?_
   ext m
   change (p : Module.End F[G] ρ.asModule) m = 0
-  rw [Module.End.natCast_apply, ← Nat.cast_smul_eq_nsmul F, CharP.cast_eq_zero F p, zero_smul]
+  rw [natCast_apply_eq_smul, ← Nat.cast_smul_eq_nsmul F, CharP.cast_eq_zero F p, zero_smul]
 
 section Descent
 

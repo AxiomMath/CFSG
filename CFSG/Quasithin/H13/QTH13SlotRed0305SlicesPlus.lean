@@ -914,12 +914,22 @@ theorem ys04_of_slots_big_slicesPlus
   have hGM := CFSG.ASVolI.as_G_11_2M
   have hcase2 := CFSG.Quasithin.H13.stmt6_2_19Case2_of_a2M2 hL0 h432 h512 h614 h615 h625 h626 h6210 h6211 h6212 hG hA2M hGM
   have hKu := CFSG.GH74.QTGen4.Ku.stmtKuM22_of_leaves CFSG.GH74.QTGen4.Ku.leafCardKuA
-      CFSG.GH74.QTGen4.Ku.leafIsMulCommutativeKuA CFSG.GH74.QTGen4.Ku.leafHInfCentralizerKuA
+      CFSG.GH74.QTGen4.Ku.leafIsMulCommutativeKuA
+      (CFSG.GH74.QTGen4.Ku.leafHInfCentralizerKuA inferInstance)
       CFSG.GH74.QTGen4.Ku.leafEqKuAOfElemAbelian CFSG.GH74.QTGen4.Ku.leafTInfCentralizerKuWLeKuA
-      CFSG.GH74.QTGen4.Ku.leafKuV2LeKuW CFSG.GH74.QTGen4.Ku.leafExistsIsParabolicL1
-      CFSG.GH74.QTGen4.Ku.leafOTwoUpperInfL2 CFSG.GH74.QTGen4.Ku.leafCardOTwoUpperInfL2
-      CFSG.GH74.QTGen4.Ku.leafKuNEqL2DoubleCoset CFSG.GH74.QTGen4.Ku.leafExistsA6Model
-      CFSG.GH74.QTGen4.Ku.leafKuCloseHolds
+      (CFSG.GH74.QTGen4.Ku.leafKuV2LeKuW inferInstance)
+      (CFSG.GH74.QTGen4.Ku.leafExistsIsParabolicL1 inferInstance inferInstance inferInstance
+        inferInstance inferInstance)
+      (CFSG.GH74.QTGen4.Ku.leafOTwoUpperInfL2 inferInstance inferInstance inferInstance inferInstance
+        inferInstance)
+      (CFSG.GH74.QTGen4.Ku.leafCardOTwoUpperInfL2 inferInstance inferInstance inferInstance
+        inferInstance inferInstance)
+      (CFSG.GH74.QTGen4.Ku.leafKuNEqL2DoubleCoset inferInstance inferInstance inferInstance
+        inferInstance inferInstance)
+      (CFSG.GH74.QTGen4.Ku.leafExistsA6Model inferInstance inferInstance inferInstance inferInstance
+        inferInstance inferInstance)
+      (CFSG.GH74.QTGen4.Ku.leafKuCloseHolds inferInstance inferInstance inferInstance inferInstance
+        inferInstance inferInstance inferInstance inferInstance inferInstance)
   have h6213 := CFSG.Quasithin.H13.stmt6_2_13_of_holds_asB56 hKu h56 h311 hL0 h432 h512 h513 h614 h615 hE63 hE612 hRes627FF hF713 hG31
   have hsec2 := CFSG.Quasithin.H13.stmt6_2_19Sec2_of h6213 hcase2
   have h6219 := CFSG.Quasithin.H13.stmt6_2_19_of h6127 hsec2

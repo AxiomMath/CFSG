@@ -21,7 +21,7 @@ theorem s16h_sl4_sup_pRank_two (D : Data G) {V L : Subgroup G} (h : Setting16 D 
     {x : G} (hxM : x ∈ D.M) (hxn : x ∉ nBar D.M ⊥ V h.hyp151.isElemAbelian L) :
     2 ≤ CFSG.Open.pRank 3 (L ⊔ conjSubgroup L x) := by
   obtain ⟨e⟩ := s16h_sl4_isAlt_of_rowSL2 hrow
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup ↥(lBar ⊥ V h.hyp151.isElemAbelian L) := MulEquiv.isSimpleGroup e
   refine s16h_e3_sup_pRank_two D h hxM hxn Nat.prime_three (by norm_num) inferInstance ?_
   rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup]

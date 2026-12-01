@@ -35,18 +35,18 @@ theorem card_dvd_pred_mul_card_inf_centralizer [Finite G] {L H : Subgroup G}
 theorem exists_normal_comm_ne_bot [Finite G] [Nontrivial G] (hs : Group.IsSolvable G) :
     ∃ V : Subgroup G, V.Normal ∧ V ≠ ⊥ ∧ ∀ x ∈ V, ∀ y ∈ V, x * y = y * x := by
   classical
-  have hex : ∃ n, derivedSeries G n = ⊥ := hs.solvable
-  have h0 : derivedSeries G (Nat.find hex) = ⊥ := Nat.find_spec hex
+  have hex : ∃ n, Subgroup.derivedSeries G n = ⊥ := hs.solvable
+  have h0 : Subgroup.derivedSeries G (Nat.find hex) = ⊥ := Nat.find_spec hex
   have hn0 : Nat.find hex ≠ 0 := by
     intro h
-    rw [h, derivedSeries_zero] at h0
+    rw [h, Subgroup.derivedSeries_zero] at h0
     exact top_ne_bot h0
   obtain ⟨m, hm⟩ : ∃ m, Nat.find hex = m + 1 := ⟨Nat.find hex - 1, by omega⟩
-  have hD : derivedSeries G m ≠ ⊥ := Nat.find_min hex (by omega)
-  have hDcomm : ⁅derivedSeries G m, derivedSeries G m⁆ = ⊥ := by
-    rw [← derivedSeries_succ, ← hm]
+  have hD : Subgroup.derivedSeries G m ≠ ⊥ := Nat.find_min hex (by omega)
+  have hDcomm : ⁅Subgroup.derivedSeries G m, Subgroup.derivedSeries G m⁆ = ⊥ := by
+    rw [← Subgroup.derivedSeries_succ, ← hm]
     exact h0
-  refine ⟨derivedSeries G m, derivedSeries_normal G m, hD, fun x hx y hy => ?_⟩
+  refine ⟨Subgroup.derivedSeries G m, Subgroup.derivedSeries_normal G m, hD, fun x hx y hy => ?_⟩
   have := Subgroup.commutator_mem_commutator hx hy
   rwa [hDcomm, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
 

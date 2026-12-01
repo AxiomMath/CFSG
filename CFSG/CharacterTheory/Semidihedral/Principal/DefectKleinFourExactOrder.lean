@@ -506,10 +506,19 @@ theorem defect_klein_four_three_local_blocks_exact_nonprincipal_order {G : Type}
       positivity
     have hdne : d ≠ 0 := Nat.card_pos.ne'
     have hcne : c ≠ 0 := Nat.card_pos.ne'
+    have hmul : ∀ a b : ℕ, a ≠ 0 → b ≠ 0 →
+        padicValNat ℓ (a * b) = padicValNat ℓ a + padicValNat ℓ b := fun a b ha hb => by
+      rw [Nat.padicValNat_def, Nat.multiplicity_mul ha hb, Nat.padicValNat_def, Nat.padicValNat_def]
+    have hpow : ∀ a n : ℕ, padicValNat ℓ (a ^ n) = n * padicValNat ℓ a := fun a n => by
+      rw [Nat.padicValNat_def, Nat.padicValNat_def, Nat.multiplicity_pow]
+    have hzero : padicValNat ℓ (f 0 * f 1 * f 2) = 0 := by
+      rw [Nat.padicValNat_def]
+      exact multiplicity_eq_zero_of_not_dvd hndvd
     have hval := congrArg (padicValNat ℓ) hkeyN
-    rw [padicValNat.mul (by positivity) (pow_ne_zero 2 hdne), padicValNat.mul hGne hFne,
-      padicValNat.pow d 2, padicValNat.mul (pow_ne_zero 3 hcne) hhpos.ne',
-      padicValNat.pow c 3, padicValNat.eq_zero_of_not_dvd hndvd] at hval
+    rw [hmul (Nat.card G * (f 0 * f 1 * f 2)) (d ^ 2) (mul_ne_zero hGne hFne)
+        (pow_ne_zero 2 hdne),
+      hmul (Nat.card G) (f 0 * f 1 * f 2) hGne hFne, hpow d 2, hzero,
+      hmul (c ^ 3) h (pow_ne_zero 3 hcne) hhpos.ne', hpow c 3] at hval
     constructor
     · omega
     · omega

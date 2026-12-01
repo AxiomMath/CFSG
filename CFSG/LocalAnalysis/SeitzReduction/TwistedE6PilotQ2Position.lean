@@ -176,7 +176,8 @@ theorem exists_le_centralizer_mulEquiv_of_conj_eq_mul_twistedE6_two [CharP K 2]
     rw [hΛeq]
     rintro _ ⟨a, ha, rfl⟩
     refine mem_inf.2 ⟨hφr ▸ ⟨a, rfl⟩, ?_⟩
-    rw [mem_centralizer_singleton_iff, hydef, ← map_mul, ← map_mul, hW₁y a ha]
+    rw [mem_centralizer_singleton_iff, hydef]
+    exact Commute.map (show Commute a rep from hW₁y a ha) φ
   have hU₀L' : U₀ ≤ φ'₀.range := hφ'₀r ▸ hU₀Λ.trans (hΛL'.trans inf_le_right)
   set W := U₀.comap φ'₀ with hWdef
   have hWcard : Nat.card W = Nat.card (UC : Subgroup (graphFixedRootGroup TwistTag.E6 K σ)) := by

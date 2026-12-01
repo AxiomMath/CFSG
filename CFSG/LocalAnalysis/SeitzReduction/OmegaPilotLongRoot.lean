@@ -59,8 +59,8 @@ theorem exists_mem_elementaryGroup_apply_pair (hQ : (polarBilin Q).Nondegenerate
     exact one_ne_zero this
   obtain ⟨g₂, hg₂, hg₂e, hg₂x⟩ := exists_fix_apply_eq_of_polar_eq_zero h₁₂ h₁₃ h₂₃ hQ hx hex hxe
   refine ⟨g₂ * g₁, mul_mem hg₂ hg₁, ?_, ?_⟩
-  · rw [LinearEquiv.mul_apply, hg₁u, hg₂e]
-  · rw [LinearEquiv.mul_apply, hg₂x]
+  · rw [mul_apply_eq_comp, hg₁u, hg₂e]
+  · rw [mul_apply_eq_comp, hg₂x]
 
 theorem isConj_of_isLongRoot [Finite K] (hQ : (polarBilin Q).Nondegenerate)
     {P₁ P₂ P₃ : HypPair Q} (h₁₂ : P₁.Orth P₂) (h₁₃ : P₁.Orth P₃) (h₂₃ : P₂.Orth P₃)
@@ -77,9 +77,9 @@ theorem isConj_of_isLongRoot [Finite K] (hQ : (polarBilin Q).Nondegenerate)
   have hhE : h ∈ elementaryGroup Q := mul_mem (inv_mem hg') hg
   have hhO := elementaryGroup_le_orthogonalGroup Q hhE
   have hhu : h u = u' := by
-    rw [hh, LinearEquiv.mul_apply, hgu, ← hg'u, LinearEquiv.inv_apply_apply']
+    rw [hh, mul_apply_eq_comp, hgu, ← hg'u, LinearEquiv.inv_apply_apply']
   have hhw : h w = w' := by
-    rw [hh, LinearEquiv.mul_apply, hgw, ← hg'w, LinearEquiv.inv_apply_apply']
+    rw [hh, mul_apply_eq_comp, hgw, ← hg'w, LinearEquiv.inv_apply_apply']
   rw [isConj_iff]
   refine ⟨projHom Q ⟨h, hEΩ hhE⟩, ?_⟩
   rw [← map_inv, ← map_mul, ← map_mul]
@@ -129,7 +129,7 @@ theorem isLongRoot_of_commute_rootSylow [Finite K] [CharP K 2]
     intro x
     have h := hcommR ⟨eichler Q P₂.e w, eichler_mem_orthDerived hQ hT _ _⟩
       (eichler_mem_rootSylowSub_right h₁₂.ee h2w h1w) x
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [← hZE, ← hZE]
     exact h.symm
   set c := polar Q x₀ P₂.f with hc

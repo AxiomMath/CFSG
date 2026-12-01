@@ -91,12 +91,12 @@ theorem case3_abs {Y : Type*} [Group Y] [Finite Y]
     constructor
     · rintro ⟨hxM, hxK⟩
       exact ⟨Ms.mul_mem (Ms.mul_mem hm hxM) (Ms.inv_mem hm),
-        Subgroup.Normal.conj_mem inferInstance x hxK m⟩
+        Subgroup.Normal.conj_mem x hxK m⟩
     · rintro ⟨hxM, hxK⟩
       refine ⟨?_, ?_⟩
       · have := Ms.mul_mem (Ms.mul_mem (Ms.inv_mem hm) hxM) hm
         simpa [mul_assoc] using this
-      · have := Subgroup.Normal.conj_mem (inferInstance : Ks.Normal) _ hxK m⁻¹
+      · have := Subgroup.Normal.conj_mem (H := Ks) _ hxK m⁻¹
         simpa [mul_assoc] using this
   have hS₀le : S₀ ≤ Ms ⊓ Ks := by
     rw [hKM]

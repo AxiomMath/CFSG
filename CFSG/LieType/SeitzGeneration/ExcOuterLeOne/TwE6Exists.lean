@@ -84,7 +84,7 @@ private theorem twE6X1_core (σ : K ≃+* K) (A : Module.End K (RootModule Twist
     σ (A (Finsupp.single b 1) a) = A (Finsupp.single b 1) a := by
   have key := congrArg
     (fun F : Module.End K (RootModule TwistTag.E6.tag K) => F (Finsupp.single b 1)) hcomm
-  simp only [Module.End.mul_apply, twE6X1_P_single, hb] at key
+  simp only [mul_apply_eq_comp, twE6X1_P_single, hb] at key
   have h3 := twE6X1_P_apply_labelPerm (entrywise σ.toRingHom A (Finsupp.single b 1)) a
   rw [ha, key] at h3
   rw [entrywise_single, Finsupp.mapRange_apply] at h3
@@ -134,7 +134,7 @@ private theorem twE6X2_map_u2 (c : ↥(fixSubfield σ)) :
   refine Subtype.ext ?_
   rw [Matrix.SpecialLinearGroup.map_apply_coe, u2_coe, u2_coe]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [RingHom.mapMatrix_apply]
+  fin_cases i <;> fin_cases j <;> simp
 
 omit [Finite K] in
 private theorem twE6X2_map_l2 (c : ↥(fixSubfield σ)) :
@@ -142,7 +142,7 @@ private theorem twE6X2_map_l2 (c : ↥(fixSubfield σ)) :
   refine Subtype.ext ?_
   rw [Matrix.SpecialLinearGroup.map_apply_coe, l2_coe, l2_coe]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [RingHom.mapMatrix_apply]
+  fin_cases i <;> fin_cases j <;> simp
 
 private theorem twE6X2_aux (hS : TwE6Setup K σ η p) {θ : Fin Tag.E6.rank → ℤ}
     (hθ : IsMaxHeightRoot Tag.E6 θ)

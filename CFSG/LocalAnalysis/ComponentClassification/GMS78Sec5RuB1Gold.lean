@@ -188,11 +188,11 @@ theorem le_of_perfect_of_le_sup {P W K : Subgroup H} (hP : IsPGroup 2 P)
     have hs := QuotientGroup.mk'_surjective N
     rw [commutator_def, ← map_top_of_surjective _ hs, ← map_commutator, ← commutator_def, hK,
       map_top_of_surjective _ hs]
-  have hder : ∀ n, derivedSeries (K ⧸ N) n = ⊤ := by
+  have hder : ∀ n, Subgroup.derivedSeries (K ⧸ N) n = ⊤ := by
     intro n
     induction n with
     | zero => rfl
-    | succ n ih => rw [derivedSeries_succ, ih, ← commutator_def, hQtop]
+    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hQtop]
   obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := K ⧸ N)
   rw [hder] at hn
   intro k hk

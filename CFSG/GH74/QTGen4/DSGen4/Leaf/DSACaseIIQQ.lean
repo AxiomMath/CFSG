@@ -72,9 +72,11 @@ theorem dsOmega1_centerOf_le {G : Type} [Group G] (X : Subgroup G) :
 
 end DSACaseIIQQ
 
-theorem leafDSACaseIIQQ [DSLeaf LeafDSANoField] [DSLeaf LeafDSACaseIIOmega] [DSLeaf LeafZiStructure] [DSLeaf LeafZiChief] [DSLeaf LeafM5] [DSLeaf LeafSylowS] : LeafDSACaseIIQQ := by
+theorem leafDSACaseIIQQ (hDSANoField : DSLeaf LeafDSANoField) (_hDSACaseIIOmega : DSLeaf LeafDSACaseIIOmega)
+    (hZiStructure : DSLeaf LeafZiStructure) (_hZiChief : DSLeaf LeafZiChief) (hM5 : DSLeaf LeafM5)
+    (_hSylowS : DSLeaf LeafSylowS) : LeafDSACaseIIQQ := by
   intro G _ _ L1 L2 S h _ _
-  obtain ⟨hdec1, hdec2, hbn⟩ := dsa_no_field h
+  obtain ⟨hdec1, hdec2, hbn⟩ := dsa_no_field hDSANoField h
   have hQ1S : dsQ L1 L2 S ≤ S := le_sup_right.trans hdec1.symm.le
   have hQ2S : dsQ L2 L1 S ≤ S := le_sup_right.trans hdec2.symm.le
   have hJS : dsQ L1 L2 S ⊔ dsQ L2 L1 S ≤ S := sup_le hQ1S hQ2S
@@ -120,11 +122,11 @@ theorem leafDSACaseIIQQ [DSLeaf LeafDSANoField] [DSLeaf LeafDSACaseIIOmega] [DSL
     hN2.trans (F1.le_normalizer_sup hBQ1' hBQ2)
   have hQ1p : pCoreOf 2 (pStar L1 (bigB L1 L2 S)) = dsQ L1 L2 S := F1.pCoreOf_pStar h.hyp
   have hQ2p : pCoreOf 2 (pStar L2 (bigB L2 L1 S)) = dsQ L2 L1 S := F1.pCoreOf_pStar h.hyp.symm
-  have hm1 := (m5 (DSACaseIIQQ.isL2Quot_pStar h.hyp hA1.quot) hsyl1).1
+  have hm1 := (m5 hM5 (DSACaseIIQQ.isL2Quot_pStar h.hyp hA1.quot) hsyl1).1
     (dsQ L1 L2 S ⊔ dsQ L2 L1 S) ((le_of_eq hQ1p).trans le_sup_left) hJS hJ1
   rcases hm1 with hJa | hJa
   ·
-    have hm2 := (m5 (DSACaseIIQQ.isL2Quot_pStar h.hyp.symm hA2.quot) hsyl2).1
+    have hm2 := (m5 hM5 (DSACaseIIQQ.isL2Quot_pStar h.hyp.symm hA2.quot) hsyl2).1
       (dsQ L1 L2 S ⊔ dsQ L2 L1 S) ((le_of_eq hQ2p).trans le_sup_right) hJS hJ2
     rcases hm2 with hJb | hJb
     · exfalso
@@ -134,7 +136,7 @@ theorem leafDSACaseIIQQ [DSLeaf LeafDSANoField] [DSLeaf LeafDSACaseIIOmega] [DSL
         · exact CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
         · rw [hQeq]; exact le_sup_left.trans hP2N
         · exact (le_sup_right : S ≤ bigB L1 L2 S).trans (le_sup_right.trans hP1N)
-      have hz := zi_structure (⟨h.hyp, hbn⟩ : ZSetting L1 L2 S)
+      have hz := zi_structure hZiStructure (⟨h.hyp, hbn⟩ : ZSetting L1 L2 S)
       have hzle : dsZ S ≤ dsQ L1 L2 S :=
         hz.2.1.trans (hz.2.2.1.trans (DSACaseIIQQ.dsOmega1_centerOf_le _))
       rw [hQ1bot, le_bot_iff] at hzle

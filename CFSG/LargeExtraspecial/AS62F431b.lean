@@ -45,6 +45,7 @@ theorem pCoreOf_H (hc : ConfHyp S H) : pCoreOf 2 H = closure (S.zConj H) := by
       refine ⟨h₀ * q * h₀⁻¹, CFSG.pCore_normal.conj_mem q hq h₀, ?_⟩
       rw [map_mul, map_mul, map_inv, hh₀, hqn]
       rfl⟩
+    have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with hb | ht
     · have hmem : (⟨L.σ x, hP'A ⟨x, hx, rfl⟩⟩ : alternatingGroup (Fin 5)) ∈ N :=
         mem_subgroupOf.mpr ⟨x, hx, rfl⟩

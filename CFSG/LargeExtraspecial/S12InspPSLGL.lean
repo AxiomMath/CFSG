@@ -41,8 +41,8 @@ theorem psl_isF2Transvection_of_mem_Ebar12 {g : G} {t : S.O} (hS : S.S12Standing
     hU ⟨x⁻¹, (S.Xbar12 g).inv_mem hx⟩ _ hu
   have happ : ∀ u, S.actX12 g e u = (x : S.Qt ≃ₗ[ZMod 2] S.Qt)
       ((t : S.Qt ≃ₗ[ZMod 2] S.Qt) (((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) u)) := fun u => by
-    rw [actX12_apply, hex, Subgroup.coe_mul, Subgroup.coe_mul, LinearEquiv.mul_apply,
-      LinearEquiv.mul_apply]
+    rw [actX12_apply, hex, Subgroup.coe_mul, Subgroup.coe_mul, mul_apply_eq_comp,
+      mul_apply_eq_comp]
   refine isF2Transvection_resGL hU (hxU hc) (fun u hu => ?_) ?_
   · have h := htc _ (hx'U hu)
     rw [mem_span_singleton_iff] at h ⊢

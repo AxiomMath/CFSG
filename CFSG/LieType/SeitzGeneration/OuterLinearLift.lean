@@ -60,8 +60,8 @@ theorem exists_rational_lift [Finite K] {ℓ e p : ℕ} (hp : p.Prime) (hℓ : �
     rw [Matrix.SpecialLinearGroup.coe_mul, hc] at h3
     ext i j
     have h4 := congrFun (congrFun h3 i) j
-    simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
-      Matrix.mul_apply, Matrix.scalar_apply, Matrix.diagonal_apply] at h4
+    simp only [SpecialLinearGroup.map_apply_coe, Matrix.mul_apply,
+      Matrix.scalar_apply, Matrix.diagonal_apply] at h4
     simp only [Matrix.map_apply, Matrix.smul_apply, smul_eq_mul]
     simpa [mul_comm] using h4
   have hX0 : (X : Matrix (Fin n) (Fin n) K) ≠ 0 := by

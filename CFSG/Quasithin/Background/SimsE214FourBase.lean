@@ -502,7 +502,7 @@ theorem exists_dvd_two_pow_sub_one_le [Finite Γ] {Y₁ Y₂ : Subgroup Γ} {c :
   refine ⟨f, hf0, hcop.dvd_of_dvd_mul_right hdvd, ?_⟩
   unfold E3.mQuot
   rw [← Subgroup.relIndex_mul_relIndex Y₂ F Y₁ hY₂F hFY₁, he, hf, ← pow_add,
-    padicValNat.prime_pow]
+    Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   omega
 
 theorem exists_conj_of_forall_involution {Y : Type*} [Group Y] [Finite Y] {v e : Y}

@@ -67,7 +67,7 @@ theorem exists_isTransvectionWith_of_card_le [Finite V] (hV : finrank (ZMod 3) V
   have key : ∀ x, t (t (t x)) = x := fun x => by
     have h := congrArg (fun T : V ≃ₗ[ZMod 3] V => T x) ht3
     have h1 : (1 : V ≃ₗ[ZMod 3] V) x = x := rfl
-    simp only [pow_three, LinearEquiv.mul_apply] at h
+    simp only [pow_three, mul_apply_eq_comp] at h
     rw [h1] at h
     exact h
   have hcube : ∀ x, t (t (t x)) = x + (φ x * φ u ^ 2) • u := fun x => by

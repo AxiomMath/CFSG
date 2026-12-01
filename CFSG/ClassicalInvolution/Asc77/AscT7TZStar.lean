@@ -54,7 +54,7 @@ theorem le_centralizer_of_mem_zStarOf {H T : Subgroup G} {z : G} (hz : z ∈ zSt
     exact T.mul_mem (T.inv_mem (T.mul_mem hy hzT')) (T.mul_mem hzT' hy)
   have h5 : (⟨y, hTH hy⟩ : ↥H) * h = h * ⟨y, hTH hy⟩ := inv_mul_eq_one.mp hcT
   have h6 := congrArg Subtype.val h5
-  simpa using h6
+  exact h6
 
 
 theorem comm_of_sq_eq_one {A : Subgroup G} (hA : ∀ x ∈ A, x * x = 1) {x y : G} (hx : x ∈ A)

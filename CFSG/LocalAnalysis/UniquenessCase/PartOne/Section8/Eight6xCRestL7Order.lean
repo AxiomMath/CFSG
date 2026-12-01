@@ -14,9 +14,10 @@ private theorem k1566l7b_padicValNat_three_pow_three_sub_one {q : ℕ} (hq : q %
   have hodd : Odd 3 := by decide
   have hdvd : 3 ∣ q - 1 := by omega
   have hnd : ¬ 3 ∣ q := by omega
-  have h := padicValNat.pow_sub_pow (p := 3) (x := q) (y := 1) hodd hq1 hdvd hnd
+  simp only [Nat.padicValNat_def]
+  have h := Nat.multiplicity_pow_sub_pow (p := 3) (x := q) (y := 1) hodd hq1 hdvd hnd
     (by norm_num : (3 : ℕ) ≠ 0)
-  rw [one_pow, padicValNat_self] at h
+  rw [one_pow, Nat.Prime.multiplicity_self] at h
   exact h
 
 private theorem k1566l7b_padicValNat_sq_add {q : ℕ} (hq : q % 3 = 1) :
@@ -25,9 +26,10 @@ private theorem k1566l7b_padicValNat_sq_add {q : ℕ} (hq : q % 3 = 1) :
   obtain ⟨t, rfl⟩ : ∃ t, q = 3 * t + 1 := ⟨q / 3, by omega⟩
   have hne : 3 * t ^ 2 + 3 * t + 1 ≠ 0 := by positivity
   have e : (3 * t + 1) ^ 2 + (3 * t + 1) + 1 = 3 * (3 * t ^ 2 + 3 * t + 1) := by ring
-  rw [e, padicValNat.mul (by norm_num) hne, padicValNat_self]
-  have h3 : padicValNat 3 (3 * t ^ 2 + 3 * t + 1) = 0 := by
-    refine padicValNat.eq_zero_of_not_dvd ?_
+  simp only [Nat.padicValNat_def]
+  rw [e, Nat.multiplicity_mul (by norm_num) hne, Nat.Prime.multiplicity_self]
+  have h3 : multiplicity 3 (3 * t ^ 2 + 3 * t + 1) = 0 := by
+    refine multiplicity_eq_zero_of_not_dvd ?_
     intro h
     have h1 : (3 : ℤ) ∣ 3 * (t : ℤ) ^ 2 + 3 * (t : ℤ) + 1 := by exact_mod_cast h
     omega
@@ -65,18 +67,21 @@ private theorem k1566l7b_padicValNat_D4_order_l7o {q a : ℕ} (hq2 : 2 ≤ q)
     have h1 : 1 < q ^ 2 := by nlinarith
     omega
   have hne3 : q ^ 8 + q ^ 4 + 1 ≠ 0 := by positivity
-  have h12 : padicValNat 3 (q ^ 12) = 0 := by
-    rw [padicValNat.pow, padicValNat.eq_zero_of_not_dvd h3q, mul_zero]
-  have h6 : padicValNat 3 (q ^ 6 - 1) = a + 1 := by
+  simp only [Nat.padicValNat_def] at h2 ⊢
+  have h12 : multiplicity 3 (q ^ 12) = 0 := by
+    rw [Nat.multiplicity_pow, multiplicity_eq_zero_of_not_dvd h3q, mul_zero]
+  have h6 : multiplicity 3 (q ^ 6 - 1) = a + 1 := by
     have h := k1566l7b_padicValNat_three_pow_three_sub_one (q := q ^ 2) hq2mod (by nlinarith)
-    rw [show (q ^ 2) ^ 3 = q ^ 6 by ring, h2] at h
+    rw [show (q ^ 2) ^ 3 = q ^ 6 by ring] at h
+    simp only [Nat.padicValNat_def] at h
+    rw [h2] at h
     exact h
-  have h8 : padicValNat 3 (q ^ 8 + q ^ 4 + 1) = 1 := by
+  have h8 : multiplicity 3 (q ^ 8 + q ^ 4 + 1) = 1 := by
     have h := k1566l7b_padicValNat_sq_add (q := q ^ 4) hq4mod
     rw [show (q ^ 4) ^ 2 + q ^ 4 + 1 = q ^ 8 + q ^ 4 + 1 by ring] at h
-    exact h
-  rw [padicValNat.mul (mul_ne_zero (mul_ne_zero hne0 hne1) hne2) hne3,
-    padicValNat.mul (mul_ne_zero hne0 hne1) hne2, padicValNat.mul hne0 hne1,
+    simpa only [Nat.padicValNat_def] using h
+  rw [Nat.multiplicity_mul (mul_ne_zero (mul_ne_zero hne0 hne1) hne2) hne3,
+    Nat.multiplicity_mul (mul_ne_zero hne0 hne1) hne2, Nat.multiplicity_mul hne0 hne1,
     h12, h2, h6, h8]
   ring
 
@@ -94,13 +99,16 @@ private theorem k1566l7b_D4_order_one_l7o {p f q : ℕ} (hq2 : 2 ≤ q) (hqdef :
       ring
     rw [hcast, Int.natAbs_natCast]
   have h2 : padicValNat 3 (q ^ 2 - 1) = padicValNat 3 (q - 1) := by
+    simp only [Nat.padicValNat_def]
     have hfac : q ^ 2 - 1 = (q - 1) * (q + 1) := by
       have h := Nat.sq_sub_sq q 1
       rw [one_pow, Nat.mul_comm] at h
       exact h
-    rw [hfac, padicValNat.mul (by omega) (by omega)]
-    have h1 : padicValNat 3 (q + 1) = 0 := by
-      refine padicValNat.eq_zero_of_not_dvd ?_
+    have hm1 : q - 1 ≠ 0 := by omega
+    have hm2 : q + 1 ≠ 0 := by omega
+    rw [hfac, Nat.multiplicity_mul hm1 hm2]
+    have h1 : multiplicity 3 (q + 1) = 0 := by
+      refine multiplicity_eq_zero_of_not_dvd ?_
       omega
     rw [h1, add_zero]
   rw [ha]
@@ -121,13 +129,16 @@ private theorem k1566l7b_D4_order_two_l7o {p f q : ℕ} (hq2 : 2 ≤ q) (hqdef :
       ring
     rw [hcast, Int.natAbs_natCast]
   have h2 : padicValNat 3 (q ^ 2 - 1) = padicValNat 3 (q + 1) := by
+    simp only [Nat.padicValNat_def]
     have hfac : q ^ 2 - 1 = (q - 1) * (q + 1) := by
       have h := Nat.sq_sub_sq q 1
       rw [one_pow, Nat.mul_comm] at h
       exact h
-    rw [hfac, padicValNat.mul (by omega) (by omega)]
-    have h1 : padicValNat 3 (q - 1) = 0 := by
-      refine padicValNat.eq_zero_of_not_dvd ?_
+    have hm1 : q - 1 ≠ 0 := by omega
+    have hm2 : q + 1 ≠ 0 := by omega
+    rw [hfac, Nat.multiplicity_mul hm1 hm2]
+    have h1 : multiplicity 3 (q - 1) = 0 := by
+      refine multiplicity_eq_zero_of_not_dvd ?_
       omega
     rw [h1, zero_add]
   rw [ha]

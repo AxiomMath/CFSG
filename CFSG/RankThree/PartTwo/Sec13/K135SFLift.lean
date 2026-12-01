@@ -37,7 +37,7 @@ theorem pRank_fixed_quotient_le {M : Type*} [Group M] [Finite M] (N₀ : Subgrou
   let α : Subgroup.zpowers t →* MulAut M :=
     (MulAut.conj : M →* MulAut M).comp (Subgroup.zpowers t).subtype
   have hN : ∀ a : Subgroup.zpowers t, ∀ n ∈ N₀, α a n ∈ N₀ :=
-    fun a n hn => Subgroup.Normal.conj_mem (inferInstance : N₀.Normal) n hn (a : M)
+    fun a n hn => Subgroup.Normal.conj_mem n hn (a : M)
   have key := CFSG.Semidihedral.Principal.coprime_fixed_point_lifting 2 hA2 α N₀ hN h2
   have hlift : ∀ g : M, Commute (QuotientGroup.mk' N₀ t) (QuotientGroup.mk' N₀ g) →
       ∃ c : M, Commute t c ∧ (c : M ⧸ N₀) = (g : M ⧸ N₀) := by

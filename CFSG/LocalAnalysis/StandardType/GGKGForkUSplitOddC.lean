@@ -1031,8 +1031,7 @@ private theorem ggKGUo_exists_odd_minimalPeriod {ι : Type*} [Fintype ι] [Decid
   classical
   by_contra hcon
   push Not at hcon
-  have hall : ∀ i, Even (Function.minimalPeriod τ i) := fun i =>
-    Nat.not_odd_iff_even.mp (hcon i)
+  have hall : ∀ i, Even (Function.minimalPeriod τ i) := hcon
   have hnoFix : ∀ i, τ i ≠ i := by
     intro i hi
     have h1 : Function.minimalPeriod τ i = 1 :=

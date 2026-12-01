@@ -198,8 +198,8 @@ theorem card_statedSp_four (hF : Nat.card F = 4) : Nat.card (StatedSp 2 F) = 979
 theorem factorization_card_statedSp_four (hF : Nat.card F = 4) :
     (Nat.card (StatedSp 2 F)).factorization 3 = 2 := by
   rw [card_statedSp_four hF, Nat.factorization_def _ Nat.prime_three,
-    show (979200 : ℕ) = 3 ^ 2 * 108800 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    show (979200 : ℕ) = 3 ^ 2 * 108800 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem noInvCommNine_sp44 (hF : Nat.card F = 4) : NoInvCommNine (StatedSp 2 F) := by
   have := LinearFieldFour.finite_of_card_eq_four hF

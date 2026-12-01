@@ -325,7 +325,7 @@ theorem nonempty_mulEquiv_QD32_of_isQ8D8Type {X : Type} [Group X] (hX : IsQ8D8Ty
     hzc hzz rfl hy2 hu2 hv2 hxy huv hxu hxv hyu hyv hgen
   exact ⟨e.symm⟩
 
-private theorem card_ker_conjNormal_le_two [Fact (Nat.Prime 5)]
+private theorem card_ker_conjNormal_le_two
     {G : Subgroup (GL (Fin 2 ⊕ Fin 2) (ZMod 5))}
     (hC : ∀ g : ↥G, (∀ q ∈ CFSG.pCore 2 ↥G, g * q = q * g) →
       (g : GL (Fin 2 ⊕ Fin 2) (ZMod 5)) = 1 ∨ (g : GL (Fin 2 ⊕ Fin 2) (ZMod 5)) = -1) :
@@ -365,7 +365,7 @@ private theorem card_ker_conjNormal_le_two [Fact (Nat.Prime 5)]
   have := Nat.card_le_card_of_injective _ hinj
   simpa using this
 
-private theorem dvd_card_of_pCore_two_isQ8D8Type [Fact (Nat.Prime 5)]
+private theorem dvd_card_of_pCore_two_isQ8D8Type
     {G : Subgroup (GL (Fin 2 ⊕ Fin 2) (ZMod 5))} (hGS : G ≤ CFSG.Open.StatedSp 2 (ZMod 5))
     (hQ : IsQ8D8Type ↥(CFSG.pCore 2 ↥G)) (hcard : Nat.card ↥(CFSG.pCore 2 ↥G) = 32)
     (hC : ∀ g : ↥G, (∀ q ∈ CFSG.pCore 2 ↥G, g * q = q * g) →
@@ -408,7 +408,7 @@ private theorem dvd_card_of_pCore_two_isQ8D8Type [Fact (Nat.Prime 5)]
   rwa [show Nat.gcd (2 ^ 8 * 3 * 5) (2 ^ 7 * 3 ^ 2 * 5 ^ 4 * 13) =
     2 ^ 7 * 3 * 5 from by norm_num] at h
 
-private theorem dvd_card_quot_pCore_two [Fact (Nat.Prime 5)]
+private theorem dvd_card_quot_pCore_two
     {G : Subgroup (GL (Fin 2 ⊕ Fin 2) (ZMod 5))}
     (hdvdG : Nat.card ↥G ∣ 2 ^ 7 * 3 * 5)
     (hcard : Nat.card ↥(CFSG.pCore 2 ↥G) = 32) :
@@ -427,7 +427,7 @@ private theorem dvd_card_quot_pCore_two [Fact (Nat.Prime 5)]
       _ = 60 * 32 := by norm_num
   exact (Nat.mul_right_cancel (by norm_num : (0:ℕ) < 32) h2).symm
 
-private theorem closure_orderOf_five_quot_pCore_two [Fact (Nat.Prime 5)]
+private theorem closure_orderOf_five_quot_pCore_two
     {G : Subgroup (GL (Fin 2 ⊕ Fin 2) (ZMod 5))} (hG : oPPrimeHull 5 G = G)
     (hdvd_quot : Nat.card (↥G ⧸ CFSG.pCore 2 ↥G) ∣ 60) :
     Subgroup.closure {y : ↥G ⧸ CFSG.pCore 2 ↥G | orderOf y = 5} = ⊤ := by
@@ -468,7 +468,7 @@ private theorem closure_orderOf_five_quot_pCore_two [Fact (Nat.Prime 5)]
       norm_num
     exact Subgroup.subset_closure h1
 
-private theorem nontrivial_quot_pCore_two [Fact (Nat.Prime 5)]
+private theorem nontrivial_quot_pCore_two
     {G : Subgroup (GL (Fin 2 ⊕ Fin 2) (ZMod 5))}
     (hG : oPPrimeHull 5 G = G) (hcard : Nat.card ↥(CFSG.pCore 2 ↥G) = 32) :
     Nontrivial (↥G ⧸ CFSG.pCore 2 ↥G) := by
@@ -531,7 +531,7 @@ private theorem bijective_quot_of_inf_eq_bot_of_sup_eq_top {H : Type} [Group H]
       _ = (QuotientGroup.mk' K) (q * k) := (map_mul _ _ _).symm
       _ = (QuotientGroup.mk' K) g := by rw [hqk]
 
-private theorem not_exists_normal_complement_pCore_two [Fact (Nat.Prime 5)]
+private theorem not_exists_normal_complement_pCore_two
     {G : Subgroup (GL (Fin 2 ⊕ Fin 2) (ZMod 5))} (hG : oPPrimeHull 5 G = G)
     (hcard : Nat.card ↥(CFSG.pCore 2 ↥G) = 32) :
     ¬ ∃ K : Subgroup ↥G, K.Normal ∧ CFSG.pCore 2 ↥G ⊓ K = ⊥ ∧

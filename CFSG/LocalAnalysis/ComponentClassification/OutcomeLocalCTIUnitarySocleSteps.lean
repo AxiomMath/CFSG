@@ -148,7 +148,7 @@ theorem symplectic_component_dichotomy {G O : Type*} [Group G] [Group O] [Finite
       PresentationLocal.isSimpleGroup_commutator_sympFour
     have : IsSimpleGroup (commutator O) := eC.isSimpleGroup
     have hab : IsMulCommutative (O ⧸ commutator O) :=
-      inferInstanceAs (IsMulCommutative (Abelianization O))
+      inferInstanceAs (IsMulCommutative (Group.Abelianization O))
     have hX₀ : X.comap c = commutator O :=
       SymmetricLocal.isComponent_eq_of_simple_normal (commutator O) hab ‹_› hX0
     have hXc : X = ⁅c.range, c.range⁆ := by rw [← hXmap, hX₀, hNc]

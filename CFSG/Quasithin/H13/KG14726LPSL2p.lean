@@ -54,7 +54,7 @@ theorem kg115L2pInput_holds :
         exact hpj
       exact_mod_cast this
     have hy' : e y ∈ centralizer ({e t} : Set (CFSG.GorensteinWalter.PSL2 K)) :=
-      mem_centralizer_singleton_iff.mpr (by rw [← map_mul, ← map_mul, hy])
+      mem_centralizer_singleton_iff.mpr (by rw [commute_iff_eq, ← map_mul, ← map_mul, hy])
     have hdvd := (centralizer ({e t} : Set (CFSG.GorensteinWalter.PSL2 K))).orderOf_dvd_natCard hy'
     rw [hcard, MulEquiv.orderOf_eq] at hdvd
     intro h3

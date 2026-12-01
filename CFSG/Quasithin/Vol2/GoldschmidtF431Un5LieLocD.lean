@@ -121,7 +121,7 @@ theorem comm_upper_vE22 (s : h.fixedField) :
     slM_upperSL2, Yof_vE22, Yof_vE11, Yof_vJ]
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.vecMul_transpose]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.vecHead, Matrix.vecTail, Function.swap]
   linear_combination h2
 
 theorem vJ_mem_comm (hf : 2 ≤ f) (s : h.fixedField) : vJ s ∈ ⁅Kt h, Kt h⁆ := by

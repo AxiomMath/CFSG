@@ -44,7 +44,7 @@ private lemma linSubOne_mem_orthogonal (B : LinearMap.BilinForm K E)
   rw [bilin_comm B hBalt]
   have h := hu e v
   rw [huV v hv] at h
-  rw [linSubOne, LinearMap.sub_apply, Module.End.one_apply, map_sub,
+  rw [linSubOne, LinearMap.sub_apply, one_apply_eq_self, map_sub,
     LinearMap.sub_apply]
   exact sub_eq_zero.mpr h
 
@@ -236,7 +236,7 @@ private lemma linSubOne_mul_apply {V : Submodule K E} {τ : E ≃ₗ[K] E}
       linSubOne u (linSubOne τ x) + linSubOne v (linSubOne τ x) := by
   change (u * v) (linSubOne τ x) - linSubOne τ x =
     (u (linSubOne τ x) - linSubOne τ x) + (v (linSubOne τ x) - linSubOne τ x)
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   have h2 : u (v (linSubOne τ x) - linSubOne τ x) =
       v (linSubOne τ x) - linSubOne τ x := huV _ (hNv x)
   rw [map_sub] at h2
@@ -260,7 +260,7 @@ private lemma linSubOne_conj {τ : E ≃ₗ[K] E} {u w : E ≃ₗ[K] E}
     simpa using (huτ (u.symm z)).symm
   change (u * w * u.symm) (τ x - x) - (τ x - x) =
     u (w (τ (u.symm x) - u.symm x) - (τ (u.symm x) - u.symm x))
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   simp only [map_sub]
   rw [huinv x, huτ, hwτ, huτ, LinearEquiv.apply_symm_apply]
 

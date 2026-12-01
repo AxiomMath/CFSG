@@ -19,13 +19,13 @@ variable {K : Type} [Field K]
 
 @[expose] def nswap12 : GL (Fin 3) K :=
   ⟨!![-1, 0, 0; 0, 0, -1; 0, -1, 0], !![-1, 0, 0; 0, 0, -1; 0, -1, 0],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]⟩
+    by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three],
+    by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]⟩
 
 @[expose] def nswap01 : GL (Fin 3) K :=
   ⟨!![0, -1, 0; -1, 0, 0; 0, 0, -1], !![0, -1, 0; -1, 0, 0; 0, 0, -1],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]⟩
+    by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three],
+    by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]⟩
 
 theorem coe_nswap12 :
     ((nswap12 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = !![-1, 0, 0; 0, 0, -1; 0, -1, 0] :=
@@ -38,7 +38,7 @@ theorem coe_nswap01 :
 theorem nswap12_sq : (nswap12 : GL (Fin 3) K) ^ 2 = 1 := by
   apply Units.ext
   rw [Units.val_pow_eq_pow_val, coe_nswap12, Units.val_one]
-  ext i j; fin_cases i <;> fin_cases j <;> simp [sq, mul_apply, Fin.sum_univ_three]
+  ext i j; fin_cases i <;> fin_cases j <;> simp [sq, Matrix.mul_apply, Fin.sum_univ_three]
 
 variable {p f : ℕ}
 
@@ -46,13 +46,13 @@ theorem nswap12_mem_slPi (h : UnitaryFieldData p f K) : nswap12 ∈ slPi false 3
   rw [mem_slPi_false h]
   refine ⟨by rw [coe_nswap12, det_fin_three]; simp, ?_⟩
   rw [coe_nswap12]
-  ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, transpose_apply]
+  ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three, transpose_apply]
 
 theorem nswap01_mem_slPi (h : UnitaryFieldData p f K) : nswap01 ∈ slPi false 3 (p ^ f) K := by
   rw [mem_slPi_false h]
   refine ⟨by rw [coe_nswap01, det_fin_three]; simp, ?_⟩
   rw [coe_nswap01]
-  ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, transpose_apply]
+  ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three, transpose_apply]
 
 theorem diagE_mem_glPi (h : UnitaryFieldData p f K) {e : Kˣ} (he : (e : K) ^ (p ^ f + 1) = 1) :
     diagE e ∈ glPi false 3 (p ^ f) K := by
@@ -70,13 +70,13 @@ theorem diagE_mem_glPi (h : UnitaryFieldData p f K) {e : Kˣ} (he : (e : K) ^ (p
 theorem diagE_mul_nswap12 (e : Kˣ) : diagE e * (nswap12 : GL (Fin 3) K) = nswap12 * diagE e := by
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, coe_diagE, coe_nswap12]
-  ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, diagonal]
+  ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, diagonal]
 
 theorem diagE_mul_diagTau (e : Kˣ) {τ : K} (hτ : τ ^ 3 = 1) :
     diagE e * diagTau hτ = diagTau hτ * diagE e := by
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, coe_diagE, coe_diagTau]
-  ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, diagonal, mul_comm]
+  ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, diagonal, mul_comm]
 
 theorem diagE_pow_three {e : Kˣ} (he : e ^ 3 = 1) : diagE e ^ 3 = 1 := by
   apply Units.ext
@@ -97,7 +97,7 @@ theorem eq_one_of_mk_diagE_nswap01 {e : Kˣ}
   simp only [Units.val_mul, coe_diagE, coe_nswap01, GeneralLinearGroup.coe_scalar] at h'
   have h22 := congrFun (congrFun h' 2) 2
   have h01 := congrFun (congrFun h' 0) 1
-  simp [mul_apply, diagonal, Matrix.scalar_apply] at h22 h01
+  simp [Matrix.mul_apply, diagonal, Matrix.scalar_apply] at h22 h01
   apply Units.ext
   rw [Units.val_one]
   rw [h22, Units.val_one, mul_one] at h01
@@ -111,7 +111,7 @@ theorem false_of_mk_diagTau_nswap12 {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1
   simp only [Units.val_mul, coe_diagTau, coe_nswap12, GeneralLinearGroup.coe_scalar] at h'
   have h00 := congrFun (congrFun h' 0) 0
   have h12 := congrFun (congrFun h' 1) 2
-  simp [mul_apply, Fin.sum_univ_three, Matrix.scalar_apply] at h00 h12
+  simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.scalar_apply] at h00 h12
   have hτ0 : τ ≠ 0 := by
     rintro rfl
     simp at hτ

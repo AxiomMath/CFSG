@@ -41,7 +41,7 @@ private theorem mk_eq_of_commute_mk (hP : Pair X E) {N : Subgroup X} [N.Normal]
 
 theorem isSimpleGroup_commutator_of_derivedSeries (hP : Pair X E)
     (hsolv : ∀ N : Subgroup X, N.Normal → Group.IsSolvable N → N = ⊥)
-    (hder : derivedSeries X 1 = derivedSeries X 2) : IsSimpleGroup (commutator X) := by
+    (hder : Subgroup.derivedSeries X 1 = Subgroup.derivedSeries X 2) : IsSimpleGroup (commutator X) := by
   classical
   have := Pair.finite hP
   have hZ : Subgroup.center X = ⊥ := hsolv _ inferInstance inferInstance
@@ -179,17 +179,17 @@ theorem isSimpleGroup_commutator_of_derivedSeries (hP : Pair X E)
       Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hle)
     have hperf : ⁅commutator (X ⧸ N), commutator (X ⧸ N)⁆ = commutator (X ⧸ N) := by
       have h := congrArg (Subgroup.map (QuotientGroup.mk' N)) hder
-      rw [map_derivedSeries_eq (QuotientGroup.mk'_surjective N),
-        map_derivedSeries_eq (QuotientGroup.mk'_surjective N)] at h
-      rw [← derivedSeries_one, ← derivedSeries_succ]
+      rw [Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective N),
+        Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective N)] at h
+      rw [← Subgroup.derivedSeries_one, ← Subgroup.derivedSeries_succ]
       exact h.symm
     have : Group.IsPerfect (commutator (X ⧸ N)) := Subgroup.isPerfect_iff.mpr hperf
     by_contra hne
     have : Nontrivial (commutator (X ⧸ N)) := (Subgroup.nontrivial_iff_ne_bot _).mpr hne
     exact Group.IsPerfect.not_isSolvable (G := commutator (X ⧸ N)) inferInstance
   have hle : commutator X ≤ N := by
-    have h := map_derivedSeries_eq (QuotientGroup.mk'_surjective N) 1
-    rw [derivedSeries_one, derivedSeries_one, hYcomm, Subgroup.map_eq_bot_iff,
+    have h := Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective N) 1
+    rw [Subgroup.derivedSeries_one, Subgroup.derivedSeries_one, hYcomm, Subgroup.map_eq_bot_iff,
       QuotientGroup.ker_mk'] at h
     exact h
   rw [le_antisymm hle hNle]

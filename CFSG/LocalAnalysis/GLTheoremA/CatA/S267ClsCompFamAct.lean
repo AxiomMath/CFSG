@@ -34,7 +34,7 @@ theorem commute_on_U (hUW : IsCompl U W) (horth : ∀ u ∈ U, ∀ w ∈ W, β u
     glEquiv y (s v : ι → K) = (s ⟨glEquiv y v, hyU v v.2⟩ : ι → K) := by
   have h := congrArg (fun g : GL ι K => glEquiv g (v : ι → K))
     (hy _ (extU_mem_blkI hUW horth hs))
-  simp only [map_mul, LinearEquiv.mul_apply, MulEquiv.apply_symm_apply] at h
+  simp only [map_mul, mul_apply_eq_comp, MulEquiv.apply_symm_apply] at h
   rw [extU_apply_mem hUW s v] at h
   rw [h]
   exact extU_apply_mem hUW s ⟨glEquiv y v, hyU v v.2⟩

@@ -46,7 +46,7 @@ public theorem firstCase_global_commuting_involution_card
       rw [c.H_eq_centralizer, Subgroup.mem_centralizer_singleton_iff]
       have hcomm : Commute (g * s * g⁻¹) (g * (x : G) * g⁻¹) :=
         x.2.2.conj g
-      simpa [hgs] using hcomm.eq.symm⟩
+      simpa [hgs] using hcomm.symm⟩
   let fInv : B → A := fun x =>
     ⟨g⁻¹ * (x : G) * g, by
       refine ⟨?_, ?_⟩
@@ -62,9 +62,10 @@ public theorem firstCase_global_commuting_involution_card
                 g⁻¹ * ((x : G) * (x : G)) * g := by group
             _ = 1 := by rw [← pow_two, x.2.1.2]; simp
       · have hcomm : Commute (g⁻¹ * c.t * g) (g⁻¹ * (x : G) * g) := by
-          have hxC : (x : G) * c.t = c.t * (x : G) := by
-            simpa [c.H_eq_centralizer, Subgroup.mem_centralizer_singleton_iff]
-              using x.2.2
+          have hxC : (x : G) * c.t = c.t * (x : G) :=
+            (show Commute (x : G) c.t from by
+              simpa [c.H_eq_centralizer, Subgroup.mem_centralizer_singleton_iff]
+                using x.2.2).eq
           simpa [inv_inv] using (show Commute c.t (x : G) from hxC.symm).conj g⁻¹
         have hgs' : g⁻¹ * c.t * g = s := by
           calc

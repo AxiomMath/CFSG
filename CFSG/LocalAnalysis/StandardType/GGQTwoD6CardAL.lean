@@ -55,7 +55,7 @@ private lemma ggQ2d6l_largeEvenLayer_le {G : Type} [Group G] (H : Subgroup G) :
   exact sSup_le fun K hK => hK.1
 
 private lemma ggQ2d6l_model_simple_refl {G : Type} [Group G] [Finite G]
-    {Bs : Subgroup G} {x : G} {L D J : Subgroup G} [Fact (Nat.Prime 3)] {y' : G}
+    {Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y' : G}
     {K' : Subgroup G} (M' : GGQTwoModel 3 Bs x y' D L J K') (i : M'.ι) :
     GGIsReflection 3 (M'.simple i) := by
   have hfx : M'.root i (M'.coroot i) = 2 := by

@@ -156,7 +156,7 @@ theorem false_of_toral_three_ib (h : D1MSideAt M S) (hMtop : M ≠ ⊤) (hRM : R
   refine hblkB L₁ hL₁ hzL₁ (barM M E) ((barM_mono hER).trans hRL) ?_
     (isElemAbelian_barM hEel) ?_
   · rintro _ ⟨⟨e, heM⟩, he, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hzb, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, hzb, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (hRz e (hER (Subgroup.mem_subgroupOf.mp he))).symm
   · rw [card_barM_of_isPGroup hp hp2 (hER.trans hRM)

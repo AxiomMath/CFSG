@@ -119,7 +119,7 @@ theorem sigN_block {v : Fin 3 → ZMod 3} {p : Fin 3} (hp : v p = 0) {x y : Fin 
     (hxy : ext v x ≠ ext v y) : sigN p x y = 0 :=
   single_apply_eq_zero (by
     simp only [ext, Sum.elim_inl, Sum.elim_inr, Pi.neg_apply, hp]
-    try rfl) hxy
+    rfl) hxy
 
 theorem levN_block {v : Fin 3 → ZMod 3} {p q : Fin 3} (hpq : v p = v q) {x y : Fin 3 ⊕ Fin 3}
     (hxy : ext v x ≠ ext v y) : levN p q x y = 0 := by

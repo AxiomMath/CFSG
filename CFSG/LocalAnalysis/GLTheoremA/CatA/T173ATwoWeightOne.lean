@@ -23,7 +23,7 @@ private theorem pow_apply_of_fixed (e : V ≃ₗ[ZMod 2] V) {w : V} (hw : e w = 
     (e ^ n) w = w := by
   induction n with
   | zero => rfl
-  | succ n ih => rw [pow_succ, LinearEquiv.mul_apply, hw, ih]
+  | succ n ih => rw [pow_succ, mul_apply_eq_comp, hw, ih]
 
 omit [FiniteDimensional (ZMod 2) V] in
 private theorem sum_pow_apply (e : V ≃ₗ[ZMod 2] V) (n : ℕ) (v : V) :
@@ -72,7 +72,7 @@ private theorem map_fixSp_conj (σ e : V ≃ₗ[ZMod 2] V) :
     change σ (e (σ.symm v)) = σ (σ.symm v)
     rw [LinearEquiv.apply_symm_apply]
     have hv' : σ (e (σ.symm v)) = v := by
-      simpa only [LinearEquiv.mul_apply] using hv
+      simpa only [mul_apply_eq_comp] using hv
     exact hv'
 
 omit [FiniteDimensional (ZMod 2) V] in
@@ -98,7 +98,7 @@ private theorem map_comSp_conj (σ e : V ≃ₗ[ZMod 2] V) :
     · change σ (e (σ.symm u) - σ.symm u) = v
       rw [map_sub, LinearEquiv.apply_symm_apply]
       have hv' : σ (e (σ.symm u)) - u = v := by
-        simpa only [LinearEquiv.mul_apply] using hu
+        simpa only [mul_apply_eq_comp] using hu
       exact hv'
 
 private theorem map_Nsub_conj {e e' : V ≃ₗ[ZMod 2] V} (σ : V ≃ₗ[ZMod 2] V)
@@ -151,7 +151,7 @@ private theorem map_Nsub_conj {e e' : V ≃ₗ[ZMod 2] V} (σ : V ≃ₗ[ZMod 2]
           rw [← hzσ]
           exact σ.symm_apply_apply z
         rw [show (σ.symm * h * σ) w = σ.symm (h (σ w)) by
-          simp only [LinearEquiv.mul_apply]]
+          simp only [mul_apply_eq_comp]]
         rw [hzw]
         exact hz
     · change MulAut.conj σ (σ⁻¹ * h * σ) = h

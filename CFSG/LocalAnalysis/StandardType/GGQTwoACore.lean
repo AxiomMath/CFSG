@@ -349,7 +349,7 @@ private lemma ggQ2xA_full_support_mod3 (m : ℕ) [NeZero m] (hm : 6 ≤ m) (h3 :
         · exact absurd (by rw [h1a, h1b]) hab0
         · rw [h1a, h1b]
       · rcases h1b with h1b | h1b
-        · rw [h1a, h1b]; try decide
+        · rw [h1a, h1b]; decide
         · exact absurd (by rw [h1a, h1b]) hab0
     have hz0ne : z ⬝ᵥ z ≠ 0 := hZ0 z hz
     set rho : GGBCV m := Pi.single a (1 : ZMod 3) - Pi.single b (1 : ZMod 3) with hrho

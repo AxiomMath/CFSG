@@ -29,7 +29,7 @@ theorem rkIdx_fixV_zpowers_eq_dispRank
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let : Module (ZMod 2) (Additive U) := CFSG.Quasithin.SmithD37.zmodModule hU
   rw [rkIdx, CFSG.Quasithin.B45Sz.index_fixV_zpowers_eq CFSG.Quasithin.SmithD37.theta t,
-    padicValNat.prime_pow]
+    Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rfl
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Lem14_6

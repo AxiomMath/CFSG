@@ -93,7 +93,7 @@ private theorem gke_cen
   exact centralizer_pow_eq_of_prime orderOf_x11 hj1
 
 private theorem gke_main
-    [Finite Gmat] (k : Gmat) (hk : orderOf k = 11) :
+    (k : Gmat) (hk : orderOf k = 11) :
     ∃ C : Subgroup Gmat, gke_P 11 (Subgroup.centralizer {k}) C := by
   obtain ⟨g, j, hgj, hj1⟩ := gke_conj_pow hk
   have h0 := gke_at_x11 gke_bound
@@ -107,7 +107,15 @@ theorem ggSporK_bmElevenComp_gmat
     : BMElevenComp CFSG.Monster.Generated.Gmat :=
   fun k hk => gke_main k hk
 
-theorem ggSporK_bmElevenComp_M_of_simple [Finite (TauCeti.CFSGIndex.sporadic .M).Group]
+/-- The presented carrier `TauCeti.CFSGIndex.sporadic .M` is the Monster, hence finite;
+recorded as a global instance so it need not be assumed locally. -/
+instance GGSporKElevenComp_finiteSporadicM : Finite (TauCeti.CFSGIndex.sporadic .M).Group := by
+  obtain ⟨e⟩ := CFSG.Sporadic.Bridge.Y443.nonempty_mulEquiv
+  have : Finite (CFSG.Blueprint.NativeSporadic.Carrier .M) :=
+    CFSG.Sporadic.finite_carrier_M_of_card CFSG.Milestones.fam_m_finiteness
+  exact Finite.of_equiv _ e.toEquiv
+
+theorem ggSporK_bmElevenComp_M_of_simple
     (hS : IsSimpleGroup (TauCeti.CFSGIndex.sporadic .M).Group) :
     BMElevenComp (TauCeti.CFSGIndex.sporadic .M).Group := by
   obtain ⟨e⟩ := CFSG.Blueprint.NativeSporadic.MonsterModel.iso_y443Derived_tauCeti

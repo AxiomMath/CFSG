@@ -120,8 +120,8 @@ theorem mN : toMat 154 n0Rows = Mt (MT 2) := by
   rw [he]
   unfold n0Rows
   rw [toMat_ofFn']
-  congr 1
-  exact trit_of ONN0.eq ha hl (hN ▸ idx_lt3 i.isLt j.isLt)
+  exact congrArg (fun x : ℕ => (x : ZMod 3))
+    (trit_of ONN0.eq ha hl (hN ▸ idx_lt3 i.isLt j.isLt))
 
 theorem cN : canonM 154 n0Rows = true := canonM_ofFn' _
 
@@ -131,8 +131,8 @@ theorem mR : toMat 154 rRows = Mt (MT 3) := by
   rw [he]
   unfold rRows
   rw [toMat_ofFn']
-  congr 1
-  exact trit_of ONR.eq ha hl (hN ▸ idx_lt3 i.isLt j.isLt)
+  exact congrArg (fun x : ℕ => (x : ZMod 3))
+    (trit_of ONR.eq ha hl (hN ▸ idx_lt3 i.isLt j.isLt))
 
 theorem cR : canonM 154 rRows = true := canonM_ofFn' _
 
@@ -145,8 +145,7 @@ theorem mV : ∀ i : Fin 154, vVec.val i.val = Mt (MT 4) i 0 := by
   rw [he, ite_eq_left z0]
   unfold vVec vecOfCode
   rw [V.val_ofFn, ite_eq_left i.isLt]
-  congr 1
-  exact trit_of ONV.eq ha hl i.isLt
+  exact congrArg (fun x : ℕ => (x : ZMod 3)) (trit_of ONV.eq ha hl i.isLt)
 
 theorem mU : ∀ j : Fin 154, uVec.val j.val = Mt (MT 5) 0 j := by
   have hm : Nat.land (MT 5) (Nat.lor (2 ^ 154 - 1) (Nat.shiftLeft (2 ^ 154 - 1) 23716)) = MT 5 := by
@@ -157,8 +156,7 @@ theorem mU : ∀ j : Fin 154, uVec.val j.val = Mt (MT 5) 0 j := by
   rw [he, ite_eq_left z0]
   unfold uVec vecOfCode
   rw [V.val_ofFn, ite_eq_left j.isLt]
-  congr 1
-  exact trit_of ONU.eq ha hl j.isLt
+  exact congrArg (fun x : ℕ => (x : ZMod 3)) (trit_of ONU.eq ha hl j.isLt)
 
 theorem rV : RowC 154 vVec := by unfold vVec vecOfCode; exact rowC_ofFn _ _
 

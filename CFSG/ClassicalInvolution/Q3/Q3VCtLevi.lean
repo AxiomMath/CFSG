@@ -31,8 +31,8 @@ theorem mem_coords_of_wt_sub {b a : Fin n} {p q : Fin n ⊕ Fin n} (hpq : p ≠ 
       have h2 := key j
       by_cases hij : i = j
       · subst hij
-        simp [wt, mem_coords] at h1 h2 hpq ⊢
-        try tauto
+        simp [wt, mem_coords] at h1 h2 ⊢
+        tauto
       · simp [wt, hij, Ne.symm hij, mem_coords] at h1 h2 ⊢
         tauto
 

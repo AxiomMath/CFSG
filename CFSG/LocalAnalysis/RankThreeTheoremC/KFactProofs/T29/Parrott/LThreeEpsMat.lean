@@ -124,13 +124,13 @@ theorem cycThree_pow_three : (cycThree : GL (Fin 3) K) ^ 3 = 1 := by
   apply Units.ext
   rw [Units.val_pow_eq_pow_val, coe_cycThree, Units.val_one, pow_three]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp
 
 theorem cycThree_mul_diagUnits_not_mem (a b c : Kˣ) :
     cycThree * diagUnits a b c ∉ StatedScalars (Fin 3) K := by
   refine not_mem_statedScalars_of_entry_eq_zero 0 ?_
   rw [Units.val_mul, coe_cycThree, coe_diagUnits]
-  simp [mul_apply, Fin.sum_univ_three]
+  simp
 
 theorem diagTau_conj_cycThree {τ : K} (hτ : τ ^ 3 = 1) (hτ0 : τ ≠ 0) :
     diagTau hτ * cycThree * (diagTau hτ)⁻¹ =
@@ -144,7 +144,7 @@ theorem diagTau_conj_cycThree {τ : K} (hτ : τ ^ 3 = 1) (hτ0 : τ ≠ 0) :
   rw [Units.val_mul, Units.val_mul, Units.val_mul, hinv, coe_diagTau, coe_cycThree,
     GeneralLinearGroup.coe_scalar, Matrix.scalar_apply]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, h4]
+  fin_cases i <;> fin_cases j <;> simp [h4]
 
 theorem frobGL_diagUnits (σ : K ≃+* K) (a b c : Kˣ) :
     frobGL σ (diagUnits a b c) = diagUnits (Units.map (σ : K →* K) a)

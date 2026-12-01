@@ -93,9 +93,9 @@ theorem eq_normalizer_or_top_alt_five {X : Type} [Group X] [Finite X]
   have hfac : Nat.factorization 60 2 = 2 := by
     rw [Nat.factorization_def 60 Nat.prime_two]
     have h60 : (60 : ℕ) = 2 ^ 2 * 15 := by norm_num
-    rw [h60, padicValNat.mul (p := 2) (show (2 : ℕ) ^ 2 ≠ 0 by norm_num)
-      (show (15 : ℕ) ≠ 0 by norm_num), padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd (show ¬ 2 ∣ 15 by norm_num)]
+    rw [h60, Nat.multiplicity_mul (p := 2) (show (2 : ℕ) ^ 2 ≠ 0 by norm_num)
+      (show (15 : ℕ) ≠ 0 by norm_num), Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd (show ¬ 2 ∣ 15 by norm_num)]
   have hT4 : Nat.card (T : Subgroup X) = 4 := by
     have h := Sylow.card_eq_multiplicity T
     rw [hX, hfac] at h

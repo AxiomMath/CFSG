@@ -235,30 +235,30 @@ theorem D4E0Shape.mul {g g' : Module.End K (RootModule Tag.D4 K)}
     ⟨x + x' * B 0 0 ^ 2 + y' * (2 * B 0 0 * B 0 1) + z' * B 0 1 ^ 2,
       y + x' * (B 0 0 * B 1 0) + y' * (B 0 0 * B 1 1 + B 0 1 * B 1 0) + z' * (B 0 1 * B 1 1),
       z + x' * B 1 0 ^ 2 + y' * (2 * B 1 0 * B 1 1) + z' * B 1 1 ^ 2, ?_⟩⟩
-  · rw [Module.End.mul_apply, h'.top m m' hm, map_add, map_smul, map_smul, h.top m m' hm,
+  · rw [mul_apply_eq_comp, h'.top m m' hm, map_add, map_smul, map_smul, h.top m m' hm,
       h.bot m m' hm]
     simp only [Matrix.mul_apply, Fin.sum_univ_two]
     module
-  · rw [Module.End.mul_apply, h'.bot m m' hm, map_add, map_smul, map_smul, h.top m m' hm,
+  · rw [mul_apply_eq_comp, h'.bot m m' hm, map_add, map_smul, map_smul, h.top m m' hm,
       h.bot m m' hm]
     simp only [Matrix.mul_apply, Fin.sum_univ_two]
     module
-  · rw [Module.End.mul_apply, h'.fix m hm, h.fix m hm]
-  · rw [Module.End.mul_apply, h'.pos, map_add, map_add, map_smul, map_smul, map_smul, h.pos,
+  · rw [mul_apply_eq_comp, h'.fix m hm, h.fix m hm]
+  · rw [mul_apply_eq_comp, h'.pos, map_add, map_add, map_smul, map_smul, map_smul, h.pos,
       h.cartan, h.neg]
     simp only [Matrix.mul_apply, Fin.sum_univ_two]
     module
-  · rw [Module.End.mul_apply, h'.cartan, map_add, map_add, map_smul, map_smul, map_smul, h.pos,
+  · rw [mul_apply_eq_comp, h'.cartan, map_add, map_add, map_smul, map_smul, map_smul, h.pos,
       h.cartan, h.neg]
     simp only [Matrix.mul_apply, Fin.sum_univ_two]
     module
-  · rw [Module.End.mul_apply, h'.neg, map_add, map_add, map_smul, map_smul, map_smul, h.pos,
+  · rw [mul_apply_eq_comp, h'.neg, map_add, map_add, map_smul, map_smul, map_smul, h.pos,
       h.cartan, h.neg]
     simp only [Matrix.mul_apply, Fin.sum_univ_two]
     module
-  · rw [Module.End.mul_apply, h'.h1, h.h1]
-  · rw [Module.End.mul_apply, h'.h3, h.h3]
-  · rw [Module.End.mul_apply, h2', map_add, map_add, map_add, map_smul, map_smul, map_smul, h2,
+  · rw [mul_apply_eq_comp, h'.h1, h.h1]
+  · rw [mul_apply_eq_comp, h'.h3, h.h3]
+  · rw [mul_apply_eq_comp, h2', map_add, map_add, map_add, map_smul, map_smul, map_smul, h2,
       h.pos, h.cartan, h.neg]
     module
 

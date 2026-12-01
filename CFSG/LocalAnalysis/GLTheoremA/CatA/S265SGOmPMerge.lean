@@ -89,7 +89,7 @@ theorem SG.exists_merged_block {F V : Type} [Field F] [CharP F 2] [AddCommGroup 
       ((isOfFinOrder_of_finite t).mem_powers_iff_mem_zpowers.2 hz)
     refine ⟨k, fun u hu => ?_⟩
     change ((l * t ^ k : ↥X) : V ≃ₗ[F] V) u = _
-    rw [Subgroup.coe_mul, Subgroup.coe_pow, LinearEquiv.mul_apply]
+    rw [Subgroup.coe_mul, Subgroup.coe_pow, mul_apply_eq_comp]
     exact hUL l hl _ (hUinv t k u hu)
 
 end CFSG.LocalAnalysis.GLTheoremA.S265

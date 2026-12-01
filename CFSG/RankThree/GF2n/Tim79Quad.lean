@@ -36,7 +36,7 @@ private theorem pow_apply_eigen (τ : E →ₗ[K] E) {x : E} {ν : K} (hx : τ x
   induction i with
   | zero => simp
   | succ i ih =>
-    rw [pow_succ, Module.End.mul_apply, hx, map_smul, ih, smul_smul, ← pow_succ']
+    rw [pow_succ, mul_apply_eq_comp, hx, map_smul, ih, smul_smul, ← pow_succ']
 
 omit [CharP K 2] in
 private theorem idem_apply_ne (τ : E →ₗ[K] E) {x : E} {ν : K} (hν : ν ≠ 0) (hx : τ x = ν • x)
@@ -70,13 +70,13 @@ private theorem apply_idem (τ : E →ₗ[K] E) (hτ : ∀ x, (τ ^ (Nat.card K 
   have hμm : μ ^ m = 1 := pow_card_sub_one μ hμ
   set a : ℕ → E := fun i => μ ^ (m + 1 - i) • (τ ^ i) x with ha
   have h0 : a 0 = μ • x := by
-    simp only [ha, pow_zero, Nat.sub_zero, pow_succ, hμm, one_mul, Module.End.one_apply]
+    simp only [ha, pow_zero, Nat.sub_zero, pow_succ, hμm, one_mul, one_apply_eq_self]
   have hlast : a m = μ • x := by
     simp only [ha, hτ, Nat.add_sub_cancel_left, pow_one]
   have key1 : τ (idem τ μ x) = ∑ i ∈ range m, a (i + 1) := by
     rw [idem_apply, ← hmdef, map_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [map_smul, ← Module.End.mul_apply, ← pow_succ' τ i]
+    rw [map_smul, ← mul_apply_eq_comp, ← pow_succ' τ i]
     simp only [ha, Nat.add_sub_add_right]
   have key2 : μ • idem τ μ x = ∑ i ∈ range m, a i := by
     rw [idem_apply, ← hmdef, Finset.smul_sum]
@@ -128,7 +128,7 @@ private theorem idem_mem (τ : E →ₗ[K] E) (μ : K) {P : Submodule K E}
     induction i with
     | zero => simpa using hx
     | succ i ih =>
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       exact hP _ ih
   rw [idem_apply]
   exact Submodule.sum_mem _ fun i _ => P.smul_mem _ (hpow i)
@@ -373,7 +373,7 @@ theorem exists_isCompl_totallySingular_of_eigenvector {K : Type*} [Field K] [Fin
     | zero => intro x; simp
     | succ i ih =>
       intro x
-      rw [pow_succ, Module.End.mul_apply, ih, hℓτ, pow_succ]
+      rw [pow_succ, mul_apply_eq_comp, ih, hℓτ, pow_succ]
       ring
   obtain ⟨y₀, hy₀⟩ : ∃ y, B e₀ y ≠ 0 := by
     by_contra h

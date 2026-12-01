@@ -96,7 +96,7 @@ theorem cobFb6_eq {ε : Eps} {G : List ℕ} (hG : GenBind ε G) (v : ℕ) : cobF
   rw [cobFb6, packN_eq_proved]
   refine orN_congr fun s hs => ?_
   rw [packM_bxor_proved, packM_bmul_proved, packM_bmul_proved, packM_unpackN_proved, (hG s hs).1]
-  all_goals rfl
+  rfl
 
 theorem gamBlock_eq {ε : Eps} {G : List ℕ} (hG : GenBind ε G) (v : ℕ) {k : ℕ} (hk : k < 48) :
     packM 6 (gamBlock ε (unpackN 6 v) k) = gamBlockK G v k := by
@@ -104,12 +104,12 @@ theorem gamBlock_eq {ε : Eps} {G : List ℕ} (hG : GenBind ε G) (v : ℕ) {k :
   · have hb : Nat.blt k 6 = true := Nat.blt_eq ▸ h6
     rw [gamBlock, ite_eq_left h6, gamBlockK, hb, packM_bxor_proved, packM_btr_proved,
       packM_unpackN_proved]
-    all_goals rfl
+    rfl
   have hb6 : Nat.blt k 6 = false := Bool.eq_false_iff.2 fun h => h6 (Nat.blt_eq ▸ h)
   by_cases h12 : k < 12
   · have hb : Nat.blt k 12 = true := Nat.blt_eq ▸ h12
     rw [gamBlock, ite_eq_right h6, ite_eq_left h12, gamBlockK, hb6, hb, packM_diag6, packM_unpackN_proved]
-    all_goals rfl
+    rfl
   have hb12 : Nat.blt k 12 = false := Bool.eq_false_iff.2 fun h => h12 (Nat.blt_eq ▸ h)
   have ha : (k - 12) / 6 < 6 := by omega
   have hr : (k - 12) % 6 < 6 := Nat.mod_lt _ (by decide)
@@ -118,7 +118,7 @@ theorem gamBlock_eq {ε : Eps} {G : List ℕ} (hG : GenBind ε G) (v : ℕ) {k :
   rw [gamBlock, ite_eq_right h6, ite_eq_right h12, gamBlockK, hb6, hb12]
   simp only [packM_bxor_proved, packM_combo6, packM_bmul_proved, packM_btr_proved, packM_outer6,
     packM_unpackN_proved, getD_unpackN_proved v 6 ha, hP, hrow]
-  all_goals rfl
+  rfl
 
 theorem gamFb_eq {ε : Eps} {G : List ℕ} (hG : GenBind ε G) (v : ℕ) : gamFb ε v = gamK G v := by
   rw [gamFb, packN_eq_proved]
@@ -135,13 +135,13 @@ theorem modBlock_eq {ε : Eps} {G : List ℕ} (hG : GenBind ε G) (v : ℕ) {k :
   rw [modBlock, modBlockK]
   simp only [packM_bxor_proved, packM_combo6, packM_bmul_proved, packM_unpackN_proved, packM_ite,
     packM_zero6, getD_unpackN_proved v 6 hi, hP, hcol, F2W.bit_eq, nIf_eq_ite]
-  all_goals rfl
+  rfl
 
 theorem modFb_eq {ε : Eps} {G : List ℕ} (hG : GenBind ε G) (v : ℕ) : modFb ε v = modK G v := by
   rw [modFb, packN_eq_proved]
   refine orN_congr fun k hk => ?_
   rw [modBlock_eq hG v hk]
-  all_goals rfl
+  rfl
 
 theorem urPair6_eq (ε : Eps) (C : ℕ → Array ℕ) (w : List ℕ) :
     urPair6 ε C w = urPairG 6 id6 zero6 (genRows ε) C w := by
@@ -165,7 +165,7 @@ theorem extFb_eq {ε : Eps} {G : List ℕ} (hG : GenBind ε G)
       getLD 0 ((List.range 6).map fun s => blk v s) s = packM 6 (unpackN 6 v s) := by
     intro s hs
     rw [getLD_map_range _ _ (hw s hs), packM_unpackN_proved]
-    all_goals rfl
+    rfl
   rw [urPair6_eq, getLD_eq_getD [] (extRels ε) k,
     urPairK_eq_proved (I := id6) (Z := zero6) (gen := genRows ε) (C := unpackN 6 v)
       (fun s hs => ((hG s (hw s hs)).1).symm) hC packM_id6F packM_zero6]

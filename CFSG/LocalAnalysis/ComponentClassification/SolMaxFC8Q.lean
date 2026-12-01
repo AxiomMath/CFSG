@@ -18,7 +18,7 @@ theorem eq_zpowers_of_split {Q : Subgroup X} {t s q m : X} (htQ : t ∈ Q)
   have hcomm : ∀ y ∈ Q, y * q = q * y → y ∈ Q ⊓ centralizer ({s} : Set X) := by
     intro y hy hyq
     refine mem_inf.mpr ⟨hy, mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [hs, ← mul_assoc, hyq, mul_assoc, hm y hy, mul_assoc]
+    rw [commute_iff_eq, hs, ← mul_assoc, hyq, mul_assoc, hm y hy, mul_assoc]
   obtain ⟨k, hk⟩ := mem_zpowers_iff.mp (hC (hcomm q hqQ rfl))
   have hqZ : ∀ y ∈ Q, y * q = q * y := by
     intro y hy

@@ -28,7 +28,7 @@ theorem eq_of_inv_mul_mem_center_of_isPerfect {Y H : Type*} [Group Y] [Group H]
               simp only [mul_assoc]
           _ = ((a y)⁻¹ * b y) * (a y')⁻¹ * b y' := by rw [hc]
           _ = (a y)⁻¹ * b y * ((a y')⁻¹ * b y') := by simp only [mul_assoc] }
-  have hker : _root_.commutator Y ≤ χ.ker := Abelianization.commutator_subset_ker χ
+  have hker : _root_.commutator Y ≤ χ.ker := Group.Abelianization.commutator_le_ker χ
   have htop : _root_.commutator Y = ⊤ := Group.IsPerfect.commutator_eq_top
   refine MonoidHom.ext fun y => ?_
   have hy : y ∈ χ.ker := hker (htop ▸ Subgroup.mem_top y)

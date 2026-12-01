@@ -72,7 +72,7 @@ private theorem mem_center_of_commutator_mem_center {G : Type*} [Group G]
     have hX : X ∈ commutator G := by
       rw [Group.isPerfect_def.1 hG]
       exact Subgroup.mem_top X
-    exact Abelianization.commutator_subset_ker f hX
+    exact Group.Abelianization.commutator_le_ker f hX
   rw [Subgroup.mem_center_iff]
   intro X
   have h1 := congrArg Subtype.val (hf X)

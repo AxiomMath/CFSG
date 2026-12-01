@@ -229,11 +229,11 @@ theorem chief_module (p : ℕ) [Fact p.Prime] {H X Y : Subgroup G} (hc : IsChief
         have e : ⁅q, (n : ↥H ⧸ Yh)⁆ = (q * (n : ↥H ⧸ Yh) * q⁻¹) * (n : ↥H ⧸ Yh)⁻¹ := by
           simp only [commutatorElement_def]
         rw [e]
-        exact N.mul_mem (Normal.conj_mem inferInstance _ n.2 q) (N.inv_mem n.2)⟩
+        exact N.mul_mem ((inferInstance : N.Normal).conj_mem _ n.2 q) (N.inv_mem n.2)⟩
     have hcm : ∀ (q : ↥H ⧸ Yh) (n : N),
         (ρ' q - 1) (Additive.ofMul n) = Additive.ofMul (cm q n) := by
       intro q n
-      rw [LinearMap.sub_apply, hev, Module.End.one_apply, ← ofMul_div]
+      rw [LinearMap.sub_apply, hev, one_apply_eq_self, ← ofMul_div]
       congr 1
       apply Subtype.ext
       have h1 : ((MulAut.conjNormal (H := N) q n : N) : ↥H ⧸ Yh) = q * (n : ↥H ⧸ Yh) * q⁻¹ :=
@@ -244,7 +244,7 @@ theorem chief_module (p : ℕ) [Fact p.Prime] {H X Y : Subgroup G} (hc : IsChief
       intro q hq'
       ext v
       obtain ⟨n, rfl⟩ := Additive.ofMul.surjective v
-      simp only [Module.End.mul_apply, LinearMap.zero_apply]
+      simp only [mul_apply_eq_comp, LinearMap.zero_apply]
       rw [hcm, hcm]
       have : cm q (cm q n) = 1 := by
         apply Subtype.ext

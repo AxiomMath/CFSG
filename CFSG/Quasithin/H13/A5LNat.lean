@@ -391,8 +391,7 @@ theorem factLNatRow1321 : FactLNatRow1321 := by
     rw [h3] at hidx
     exact Nat.eq_of_mul_eq_mul_left (by positivity) hidx
   unfold rkIdx
-  rw [h2]
-  simp
+  rw [h2, Nat.padicValNat_def, Nat.multiplicity_self (by norm_num)]
 
 end Fact
 

@@ -764,7 +764,7 @@ theorem todd_fixedPointFree
     | zero => exact fun i => rfl
     | succ n ih =>
       intro i
-      rw [pow_succ, Module.End.mul_apply, hr, hρg, ih, pow_succ, Equiv.Perm.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp, hr, hρg, ih, pow_succ, Equiv.Perm.mul_apply]
   have h11 : r ^ 11 = 1 := by
     have heq : ∀ w ∈ Submodule.span (ZMod 2) (Set.range x), (r ^ 11) w = w := by
       intro w hw
@@ -785,7 +785,7 @@ theorem todd_fixedPointFree
       intro n
       induction n with
       | zero => rfl
-      | succ n ih => rw [Function.iterate_succ_apply', ih, pow_succ', Module.End.mul_apply]
+      | succ n ih => rw [Function.iterate_succ_apply', ih, pow_succ', mul_apply_eq_comp]
     rw [this, pow_one, h11]
     rfl
   have hmod := Equiv.Perm.card_fixedPoints_modEq (p := 11) (n := 1) hf

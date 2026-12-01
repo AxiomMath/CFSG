@@ -84,10 +84,10 @@ theorem innerCoordinate_cube (M : Subgroup (WithConv (A →ₐ[k] k)))
 theorem innerCoordinate_on_points (M : Subgroup (WithConv (A →ₐ[k] k)))
     (a : WithConv (A →ₐ[k] k)) (ha : ∀ y ∈ M, a * y * a⁻¹ ∈ M)
     (x : WithConv ((A ⧸ subgroupIdeal M) →ₐ[k] k)) :
-    (TauCeti.AlgHom.mapDomain (innerCoordinate M a ha) x).ofConv.comp
+    (BialgHom.mapDomain (innerCoordinate M a ha) x).ofConv.comp
       (Ideal.Quotient.mkₐ k (subgroupIdeal M)) =
     (a * toConv (x.ofConv.comp (Ideal.Quotient.mkₐ k (subgroupIdeal M))) * a⁻¹).ofConv := by
-  rw [TauCeti.AlgHom.mapDomain_apply]
+  rw [BialgHom.mapDomain_apply]
   change (x.ofConv.comp (innerCoordinate M a ha).toAlgHom).comp _ = _
   rw [AlgHom.comp_assoc, innerCoordinate_toAlgHom, ← AlgHom.comp_assoc]
   exact congrArg ofConv (point_comp_innerCo

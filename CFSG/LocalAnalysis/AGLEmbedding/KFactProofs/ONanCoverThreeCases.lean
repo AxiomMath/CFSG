@@ -78,8 +78,13 @@ theorem smallCover_M22
   exact smallCover_conclusion hK hZp hZ e hdvd (by norm_num [sporadicMultiplierOrder])
     (by rw [hcard]; norm_num) (by rw [hcard]; norm_num) hOut
 
-theorem coverWeakGen_ONan_three
-    [Finite (NativeSporadic.Carrier .ONan)] :
+/-- The carrier `NativeSporadic.Carrier .ONan` is a definition by cases, so instance search
+cannot see through it: this local instance makes `Finite (NativeSporadic.Carrier .ONan)`
+synthesizable in this file (it is `local`, so it is not exported to importing modules). -/
+local instance finite_carrier_ONan_three : Finite (NativeSporadic.Carrier .ONan) :=
+  inferInstanceAs (Finite NativeSporadic.ON)
+
+theorem coverWeakGen_ONan_three :
     @CoverWeakGen (NativeSporadic.Carrier .ONan) _ 3 ⟨Nat.prime_three⟩ :=
   coverWeakGen_of_coverPointDatum (by norm_num)
     (coverPointDatum_of_check (spec3 154) (D := cpSpec) Nat.prime_three

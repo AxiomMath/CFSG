@@ -19,6 +19,27 @@ private theorem toRatQ_single {ι : Type*} [DecidableEq ι] (i : ι) :
   ext j
   by_cases h : j = i <;> simp [toRatQ, h]
 
+-- The TauCeti lemma `AddSubgroup.exists_nat_mul_eq_intCast_of_mem_span` was generalized to
+-- `AddSubgroup.mem_rat_span_iff_exists_nsmul_mem`; this restores the shape used below.
+/-- An element of the rational span of a subgroup `P` of `ι → ℤ` becomes an element of `P`
+after multiplication by some positive integer. -/
+private theorem exists_nat_mul_eq_intCast_of_mem_span {ι : Type*} {P : AddSubgroup (ι → ℤ)}
+    {x : ι → ℚ} (hx : x ∈ Submodule.span ℚ (toRatQ '' (P : Set (ι → ℤ)))) :
+    ∃ N : ℕ, 0 < N ∧ ∃ p ∈ P, ∀ i, (p i : ℚ) = N * x i := by
+  set f : (ι → ℤ) →+ (ι → ℚ) := (Int.castAddHom ℚ).compLeft ι
+  have hset : toRatQ '' (P : Set (ι → ℤ)) =
+      ((P.map f : AddSubgroup (ι → ℚ)) : Set (ι → ℚ)) := by
+    rw [AddSubgroup.coe_map]
+    exact Set.image_congr fun p _ => by ext i; simp [f, toRatQ]
+  rw [hset] at hx
+  obtain ⟨N, hN, hxN⟩ := (P.map f).mem_rat_span_iff_exists_nsmul_mem.1 hx
+  obtain ⟨p, hp, hpx⟩ := AddSubgroup.mem_map.1 hxN
+  refine ⟨N, hN, p, hp, fun i => ?_⟩
+  have hi := congrFun hpx i
+  simp only [f, AddMonoidHom.compLeft_apply, Function.comp_apply, Int.coe_castAddHom,
+    Pi.smul_apply] at hi
+  rw [hi, nsmul_eq_mul]
+
 private noncomputable def formQ (τ : Tag) : LinearMap.BilinForm ℚ (Fin τ.rank → ℚ) :=
   Matrix.toBilin' (τ.symmetrizedCartan.map (Int.cast : ℤ → ℚ))
 
@@ -195,7 +216,7 @@ private theorem mem_span_perpOf_of_dot_eq_zero {τ : Tag} {Ψ : Set (Fin τ.rank
     rw [hv]
     refine Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ ?_
     exact Submodule.subset_span ⟨Pi.single i 1, AddSubgroup.mem_top _, by rw [toRatQ_single]⟩
-  obtain ⟨N, hN, z, hzmem, hz⟩ := TauCeti.AddSubgroup.exists_nat_mul_eq_intCast_of_mem_span
+  obtain ⟨N, hN, z, hzmem, hz⟩ := exists_nat_mul_eq_intCast_of_mem_span
     (P := ⊤) (x := x) (by rw [htop]; exact Submodule.mem_top)
   have hzperp : PerpOf Ψ z := by
     intro α hα
@@ -273,7 +294,7 @@ theorem exists_pos_nsmul_single_mem_closure_perp_coroot {τ : Tag}
       rw [hspan] at hle
       exact hle Submodule.mem_top
     obtain ⟨Ni, hNi, p, hp, hpx⟩ :=
-      TauCeti.AddSubgroup.exists_nat_mul_eq_intCast_of_mem_span
+      exists_nat_mul_eq_intCast_of_mem_span
         (P := AddSubgroup.closure S) (x := (Pi.single i 1 : Fin τ.rank → ℚ)) hxmem
     refine ⟨Ni, hNi, p, hp, ?_⟩
     ext j

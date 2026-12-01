@@ -1055,7 +1055,7 @@ theorem cond [Finite G] [Finite K] (hS : TwoCoreSetup L K n t) (hMC : ¬ 𝐌 �
     exact (h x).symm
   have hzero : ∀ g : 𝐌, ρ g 0 = 0 ↔ (g : G) ∈ 𝐂 := by
     intro g
-    rw [hA.affRep_zero_eq_zero_iff, mem_centralizer_singleton_iff]
+    rw [hA.affRep_zero_eq_zero_iff, mem_centralizer_singleton_iff, commute_iff_eq]
   have hscalar : ∀ a : K, a ≠ 0 → ∃ z : 𝐌, (z : G) ∈ Z ∧ (z : G) ∈ 𝐂 ∧ ∀ x, ρ z x = a * x := by
     intro a ha
     obtain ⟨y, hy⟩ := exists_sq_eq a

@@ -86,7 +86,7 @@ theorem vanish_top {σ : K ≃+* K} [CharP K 2]
       obtain ⟨r, hr, rfl⟩ := hy
       have e1 := Bf_inv_all r (vTheta K) (endHom K r⁻¹ z)
       have e2 : endHom K r (endHom K r⁻¹ z) = z := by
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
       rw [e2] at e1
       rw [e1, Bf_vTheta, pcoord_eq_negLabel]
       exact mem_vanishSub.1 hz r⁻¹ (inv_mem hr)
@@ -96,7 +96,7 @@ theorem vanish_top {σ : K ≃+* K} [CharP K 2]
   have e3 : Bf K (vTheta K) (endHom K x z) = Bf K (endHom K x⁻¹ (vTheta K)) z := by
     have := Bf_inv_all x (endHom K x⁻¹ (vTheta K)) z
     have e : endHom K x (endHom K x⁻¹ (vTheta K)) = vTheta K := by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     rwa [e] at this
   rw [← pcoord_eq_negLabel, ← Bf_vTheta, e3]
   exact hBz _
@@ -126,7 +126,7 @@ theorem mem_fixedSubgroup_of_entries_F2 [CharP K 2] {θ : Fin Tag.D4.rank → �
       (endHom K r (endHom K x (endHom K r' (rootVec Tag.D4 K (d4Root 22))))) (negLabel hθ.1) =
         entry (r * x * r') (negLabel hθ.1) (rootLabel hθ.1) := by
     intro r _ r' _ x
-    rw [hvθ', entry, ← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul,
+    rw [hvθ', entry, ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul,
       mul_assoc]
   have hD0 : ∀ r' ∈ (fixedSubgroup (d4Twist 1 σ)), ∀ r ∈ (fixedSubgroup (d4Twist 1 σ)),
       entry (r * d4Twist 1 σ g * r') (negLabel hθ.1) (rootLabel hθ.1) =
@@ -154,10 +154,10 @@ theorem mem_fixedSubgroup_of_entries_F2 [CharP K 2] {θ : Fin Tag.D4.rank → �
   have hx : ∀ v, endHom K (d4Twist 1 σ g * g⁻¹) v - v ∈ Z := by
     intro v
     have hgv : endHom K g (endHom K g⁻¹ v) = v := by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     have e : endHom K (d4Twist 1 σ g * g⁻¹) v - v =
         (endHom K (d4Twist 1 σ g) - endHom K g) (endHom K g⁻¹ v) := by
-      rw [map_mul, Module.End.mul_apply, LinearMap.sub_apply, hgv]
+      rw [map_mul, mul_apply_eq_comp, LinearMap.sub_apply, hgv]
     rw [e]
     exact hDW _
   have hx1 : d4Twist 1 σ g * g⁻¹ = 1 :=

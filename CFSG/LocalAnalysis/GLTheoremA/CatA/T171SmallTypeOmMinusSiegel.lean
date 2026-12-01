@@ -58,7 +58,7 @@ theorem exists_twoLocal_of_frame (hQ : (polarBilin Q).Nondegenerate)
   have hgpow : g ^ 3 = 1 := hTel.2 g hgT
   have hg_a0 : ((g : ↥(orthDerived Q)) : V ≃ₗ[ZMod 2] V) (a 0) = b 0 := by
     dsimp only [g, r]
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply]
+    rw [Subgroup.coe_mul, mul_apply_eq_comp]
     have h0 : (rotOrthDerived Q (hp 0) : V ≃ₗ[ZMod 2] V) = rot Q (a 0) (b 0) := rfl
     have h1 : (rotOrthDerived Q (hp 1) : V ≃ₗ[ZMod 2] V) = rot Q (a 1) (b 1) := rfl
     rw [h0, h1]
@@ -78,7 +78,7 @@ theorem exists_twoLocal_of_frame (hQ : (polarBilin Q).Nondegenerate)
         simpa [r] using frame_rot_fix_a_zero (Q := Q) hp hperp (Fin.succ (Fin.succ i)) hne
     | one => rfl
     | mul x y hx hy ihx ihy =>
-        rw [Subgroup.coe_mul, LinearEquiv.mul_apply, ihy, ihx]
+        rw [Subgroup.coe_mul, mul_apply_eq_comp, ihy, ihx]
     | inv x hx ih =>
         have h1 : ((x : ↥(orthDerived Q)) : V ≃ₗ[ZMod 2] V).symm (a 0) = a 0 :=
           (congrArg ((x : ↥(orthDerived Q)) : V ≃ₗ[ZMod 2] V).symm ih.symm).trans
@@ -245,7 +245,7 @@ theorem exists_twoLocal_of_frame (hQ : (polarBilin Q).Nondegenerate)
     rw [map_add, hfix0, hfix1]
   have hg_u : ((g : ↥(orthDerived Q)) : V ≃ₗ[ZMod 2] V) u = v := by
     dsimp only [g, r, u, v]
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply]
+    rw [Subgroup.coe_mul, mul_apply_eq_comp]
     have h0 : (rotOrthDerived Q (hp 0) : V ≃ₗ[ZMod 2] V) = rot Q (a 0) (b 0) := rfl
     have h1 : (rotOrthDerived Q (hp 1) : V ≃ₗ[ZMod 2] V) = rot Q (a 1) (b 1) := rfl
     rw [h0, h1]
@@ -258,7 +258,7 @@ theorem exists_twoLocal_of_frame (hQ : (polarBilin Q).Nondegenerate)
     rw [map_add, hfix0, hmov1, map_add, hmov0, hfix1]
   have hg_v : ((g : ↥(orthDerived Q)) : V ≃ₗ[ZMod 2] V) v = u + v := by
     dsimp only [g, r, u, v]
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply]
+    rw [Subgroup.coe_mul, mul_apply_eq_comp]
     have h0 : (rotOrthDerived Q (hp 0) : V ≃ₗ[ZMod 2] V) = rot Q (a 0) (b 0) := rfl
     have h1 : (rotOrthDerived Q (hp 1) : V ≃ₗ[ZMod 2] V) = rot Q (a 1) (b 1) := rfl
     rw [h0, h1]

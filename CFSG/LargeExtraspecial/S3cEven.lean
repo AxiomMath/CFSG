@@ -70,7 +70,7 @@ theorem theta_psi {v : V} (hv : polar q a v = 1) {p : V} (hp : polar q a p = 0) 
   carrier := {φ | C.sOf φ p = p}
   add_mem' {φ φ'} hφ hφ' := by
     change C.sOf (φ + φ') p = p
-    rw [C.sOf_add, LinearEquiv.mul_apply]
+    rw [C.sOf_add, mul_apply_eq_comp]
     rw [show C.sOf φ' p = p from hφ']
     exact hφ
   zero_mem' := by
@@ -111,7 +111,7 @@ theorem finrank_contractRad_le [FiniteDimensional (ZMod 2) V] {v : V} (hv : pola
     rcases hR φ hφ with h0 | h1
     · exact Submodule.mem_sup_left h0
     · have hsum : φ + φ₁ ∈ C.fixK p := by
-        rw [C.mem_fixK, C.sOf_add, LinearEquiv.mul_apply, hφ₁a, map_add, h1, C.fix _ (C.sOf_mem φ),
+        rw [C.mem_fixK, C.sOf_add, mul_apply_eq_comp, hφ₁a, map_add, h1, C.fix _ (C.sOf_mem φ),
           add_assoc, vec_add_self, add_zero]
       have : φ = (φ + φ₁) - φ₁ := by abel
       rw [this]

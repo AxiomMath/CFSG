@@ -9,9 +9,9 @@ namespace CFSG.OddStandard.HigherRank.YamadaG23
 
 open Y63Chk
 
-variable {D : Data} [Group Y63TG]
+variable {D : Data} (hG : Group Y63TG)
 
-omit [Group Y63TG] in
+omit hG in
 theorem y63_mem_nn {n : ℕ} : n ∈ D.nn ↔ n ∈ D.m0 ∧ D.mt n n = 0 := by
   simp [Data.nn, List.mem_filter]
 
@@ -25,7 +25,7 @@ theorem y63_S_inter (hM : D.MSpec) (hn8 : D.nn.length = 8) (M₁ : Subgroup Y63T
     (hN : ∀ x : Y63TG, x.val ∈ D.nn → x ∈ B) (hBM : B ⊔ M₁ = ⊤) :
     ∀ x : Y63TG, x ∈ B → x ∈ M₁ → x.val ∈ D.nn := by
   classical
-  have hM64 := y63_card_M1 hM M₁ hMset
+  have hM64 := y63_card_M1 hG hM M₁ hMset
   obtain ⟨hnd, -, hlt, -⟩ := hM
   have hndn : D.nn.Nodup := hnd.filter _
   have hltn : ∀ a ∈ D.nn, a < 512 := fun a ha => hlt a (List.mem_of_mem_filter ha)
@@ -87,14 +87,14 @@ theorem y63_S_classify (hmul : ∀ x y : Y63TG, (x * y).val = D.mt x.val y.val)
   classical
   have hS' := hS
   obtain ⟨hn8, hsk, hrepM, -, hpair⟩ := hS'
-  have hinter := y63_S_inter hM hn8 M₁ hMset B hB hN hBM
-  have hM64 := y63_card_M1 hM M₁ hMset
+  have hinter := y63_S_inter hG hM hn8 M₁ hMset B hB hN hBM
+  have hM64 := y63_card_M1 hG hM M₁ hMset
   have hM' := hM
   obtain ⟨hnd, -, hlt, hu, hv, hw, -⟩ := hM'
   have hndn : D.nn.Nodup := hnd.filter _
   have hltn : ∀ a ∈ D.nn, a < 512 := fun a ha => hlt a (List.mem_of_mem_filter ha)
-  obtain ⟨i, hi, mi, hmi, hri⟩ := y63_S_rep hmul hM hS M₁ hMset B hN hBM (gen 3)
-  obtain ⟨j, hj, mj, hmj, hsj⟩ := y63_S_rep hmul hM hS M₁ hMset B hN hBM (gen 4)
+  obtain ⟨i, hi, mi, hmi, hri⟩ := y63_S_rep hG hmul hM hS M₁ hMset B hN hBM (gen 3)
+  obtain ⟨j, hj, mj, hmj, hsj⟩ := y63_S_rep hG hmul hM hS M₁ hMset B hN hBM (gen 4)
   obtain ⟨a, ha⟩ : ∃ a : Y63TG, a = gen 3 * mi := ⟨_, rfl⟩
   obtain ⟨b, hb⟩ : ∃ b : Y63TG, b = gen 4 * mj := ⟨_, rfl⟩
   have haB : a ∈ B := by rw [ha]; exact hri
@@ -112,9 +112,9 @@ theorem y63_S_classify (hmul : ∀ x y : Y63TG, (x * y).val = D.mt x.val y.val)
       rwa [hmul, hav] at this
     · exfalso
       refine hnn ?_
-      have hM1 : b ^ 4 ∈ M₁ := (hMset _).mpr (by rw [y63_pow4_val hmul, hbv]; exact hm0)
+      have hM1 : b ^ 4 ∈ M₁ := (hMset _).mpr (by rw [y63_pow4_val hG hmul, hbv]; exact hm0)
       have := hinter _ (pow_mem hbB 4) hM1
-      rwa [y63_pow4_val hmul, hbv] at this
+      rwa [y63_pow4_val hG hmul, hbv] at this
     · exfalso
       refine hnn ?_
       have hM1 : a * b * (a * b) ∈ M₁ :=
@@ -126,9 +126,9 @@ theorem y63_S_classify (hmul : ∀ x y : Y63TG, (x * y).val = D.mt x.val y.val)
   obtain ⟨hsknd, hsklen, hsklt, hsk0, hskcl, hskinv, hsknn⟩ := hsk _ hk4
   let gE : Y63TG := ⟨(D.cj i j).2, hg512⟩
   refine ⟨(D.cj i j).1, hk4, gE, ?_⟩
-  let Sk : Subgroup Y63TG := y63ListSub hmul h1 hI hsk0 hskcl hskinv
+  let Sk : Subgroup Y63TG := y63ListSub hG hmul h1 hI hsk0 hskcl hskinv
   have hSkcard : Nat.card Sk = 64 := by
-    rw [y63ListSub_card hmul h1 hI hsk0 hskcl hskinv hsknd hsklt, hsklen]
+    rw [y63ListSub_card hG hmul h1 hI hsk0 hskcl hskinv hsknd hsklt, hsklen]
   let C : Subgroup Y63TG := Sk.comap (MulAut.conj gE⁻¹).toMonoidHom
   have hCmem : ∀ x : Y63TG, x ∈ C ↔ (gE⁻¹ * x * gE).val ∈ D.sk (D.cj i j).1 := by
     intro x
@@ -154,8 +154,8 @@ theorem y63_S_classify (hmul : ∀ x y : Y63TG, (x * y).val = D.mt x.val y.val)
     have hyv : D.mt (gE⁻¹ * x * gE).val (gE⁻¹ * x * gE).val = 0 := by
       rw [← hmul, hysq, h1]
     exact hsknn _ (y63_mem_nn.mpr ⟨(hMset _).mp hyM, hyv⟩)
-  have haC : a ∈ C := (hCmem a).mpr (by rw [hmul, hmul, y63_inv_val hmul h1 hI, hav]; exact hak)
-  have hbC : b ∈ C := (hCmem b).mpr (by rw [hmul, hmul, y63_inv_val hmul h1 hI, hbv]; exact hbk)
+  have haC : a ∈ C := (hCmem a).mpr (by rw [hmul, hmul, y63_inv_val hG hmul h1 hI, hav]; exact hak)
+  have hbC : b ∈ C := (hCmem b).mpr (by rw [hmul, hmul, y63_inv_val hG hmul h1 hI, hbv]; exact hbk)
   let T : Subgroup Y63TG := Subgroup.closure ({a, b} ∪ {x : Y63TG | x.val ∈ D.nn})
   have hTB : T ≤ B := by
     refine (Subgroup.closure_le _).mpr (Set.union_subset ?_ ?_)

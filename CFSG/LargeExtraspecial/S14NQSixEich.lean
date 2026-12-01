@@ -67,7 +67,7 @@ theorem comm_a'b' : eichler q f₁ f₂ * eichler q f₁ e₂ = eichler q f₁ e
 theorem z_apply (x : V) : (eichler q e₁ e₂ * eichler q f₁ f₂) x =
     x + (polar q x f₁ • f₂ + polar q x f₂ • f₁ + (polar q x e₁ + polar q x f₂) • e₂ +
       (polar q x e₂ + polar q x f₁) • e₁) := by
-  rw [LinearEquiv.mul_apply, eichler_apply_zmod2 B.qf₁ B.f₁f₂, eichler_apply_zmod2 B.qe₁ B.e₁e₂]
+  rw [mul_apply_eq_comp, eichler_apply_zmod2 B.qf₁ B.f₁f₂, eichler_apply_zmod2 B.qe₁ B.e₁e₂]
   simp only [polar_add_left, polar_smul_left, smul_eq_mul, B.qf₂, B.qe₂, B.f₂e₁, B.f₁e₁,
     B.f₂e₂, B.f₁e₂, zero_mul, mul_zero, add_zero, mul_one]
   module

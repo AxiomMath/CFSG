@@ -149,7 +149,7 @@ theorem mem_axisD_mul_iff {g : G} (hxQ : g * S.z * g⁻¹ ∈ S.QG) (hxz : g * S
       exfalso
       apply hv
       have := hW m _ (axisD_le_spanD g h)
-      rwa [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, ← map_mul, mul_inv_cancel, map_one]
+      rwa [← mul_apply_eq_comp, ← Subgroup.coe_mul, ← map_mul, mul_inv_cancel, map_one]
         at this
 
 theorem finrank_axisD_eq {g h : G} (hxQ : g * S.z * g⁻¹ ∈ S.QG) (hxz : g * S.z * g⁻¹ ≠ S.z)
@@ -254,7 +254,7 @@ theorem axisD_le_sup {g h : G} (hxQ : g * S.z * g⁻¹ ∈ S.QG) (hxz : g * S.z 
     exact h1.resolve_left (S.s12_conj_z_ne_one g))
   have heq := axisD_eq_of_cl_eq hWs hmxQ hmxz hxQ hxz hcl
   have h1 : ((S.ρ m : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) s ∈ axisD S g := by
-    rw [← heq, mem_axisD_mul_iff hWs hxQ hxz m, ← LinearEquiv.mul_apply, ← Subgroup.coe_mul,
+    rw [← heq, mem_axisD_mul_iff hWs hxQ hxz m, ← mul_apply_eq_comp, ← Subgroup.coe_mul,
       ← map_mul, inv_mul_cancel, map_one]
     exact hs
   change ((S.ρ m : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) s = s + c' at hts

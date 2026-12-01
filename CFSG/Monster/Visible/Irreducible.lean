@@ -23,11 +23,11 @@ instance finite_L2 : Finite L2 := Nat.finite_of_card_ne_zero (by
   smul a w := ⟨modTwoEnd (gO (Multiplicative.toAdd a)) w, hW _ _ w.2⟩
   one_smul w := Subtype.ext (by
     change modTwoEnd (gO (Multiplicative.toAdd 1)) w = w
-    rw [toAdd_one, gO_zero, modTwoEnd_one, Module.End.one_apply])
+    rw [toAdd_one, gO_zero, modTwoEnd_one, one_apply_eq_self])
   mul_smul a b w := Subtype.ext (by
     change modTwoEnd (gO (Multiplicative.toAdd (a * b))) w =
       modTwoEnd (gO (Multiplicative.toAdd a)) (modTwoEnd (gO (Multiplicative.toAdd b)) w)
-    rw [toAdd_mul, add_comm, gO_add, modTwoEnd_mul, Module.End.mul_apply])
+    rw [toAdd_mul, add_comm, gO_add, modTwoEnd_mul, mul_apply_eq_comp])
 
 theorem isPGroup_multiplicative_C : IsPGroup 2 (Multiplicative C) :=
   IsPGroup.of_card (n := 12) ((Nat.card_congr Multiplicative.toAdd).trans natCard_C)

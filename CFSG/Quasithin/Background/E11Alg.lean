@@ -58,7 +58,7 @@ theorem stable_of_invariant {J : Submodule (ZMod 2) V} (hJ : Invariant H J)
     rw [LinearMap.add_apply]
     exact J.add_mem (hx hv) (hy hv)
   | mul x y _ _ hx hy =>
-    rw [Module.End.mul_apply]
+    rw [mul_apply_eq_comp]
     exact hx (hy hv)
 
 @[expose] def ofInvariant (J : Submodule (ZMod 2) V) (hJ : Invariant H J) :

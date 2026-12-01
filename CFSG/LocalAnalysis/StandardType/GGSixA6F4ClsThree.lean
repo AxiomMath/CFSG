@@ -30,12 +30,12 @@ theorem ggA6F4_three
     constructor
     · rintro ⟨z, hz, rfl⟩
       rw [Subgroup.mem_centralizer_singleton_iff] at hz ⊢
-      simpa using congrArg e hz
+      simpa using hz.map (e : G →* ↥(adjointGroup .F4 K))
     · intro hy
       refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
       rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
       apply e.injective
-      simpa using hy
+      simpa using hy.eq
   have hL' : CFSG.Open.IsComponentOf (L.map (e : G →* ↥(adjointGroup .F4 K)))
       (Subgroup.centralizer ({e x} : Set ↥(adjointGroup .F4 K))) := by
     have h0 := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e

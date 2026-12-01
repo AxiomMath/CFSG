@@ -158,7 +158,7 @@ private theorem sl3_normal_bot (N : Subgroup (SL2 (ZMod 3))) [N.Normal]
   · exact hz (h ▸ N.pow_mem hn 3)
   · apply hz
     rw [← hg]
-    exact N.pow_mem (N.mul_mem (Subgroup.Normal.conj_mem inferInstance n hn g) (N.inv_mem hn)) 2
+    exact N.pow_mem (N.mul_mem (Subgroup.Normal.conj_mem n hn g) (N.inv_mem hn)) 2
 
 theorem t6_normal_sl2_bot {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F))
     (N : Subgroup (SL2 F)) [hN : N.Normal] (hz : negOne F ∉ N) : N = ⊥ := by
@@ -229,7 +229,7 @@ theorem t6_sec_faithful {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K A B : Subgro
     intro h1
     obtain ⟨a, haA, haB⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hBA hne)
     have h3 := hz ⟨a, haA⟩
-    rw [h1, Module.End.one_apply] at h3
+    rw [h1, one_apply_eq_self] at h3
     have h4 : (2 : ZMod p) • π ⟨a, haA⟩ = 0 := by
       rw [two_smul]
       nth_rewrite 1 [h3]
@@ -350,7 +350,7 @@ theorem t6_nat_rep {H : Type} [Group H] {p m : ℕ} (hp : p.Prime) {F : Type} [F
   have f2 : ∀ a b, f (a * b) = f a * f b := by
     intro a b
     ext v : 1
-    rw [Module.End.mul_apply, hf, hf, hf, map_mul, Matrix.SpecialLinearGroup.coe_mul,
+    rw [mul_apply_eq_comp, hf, hf, hf, map_mul, Matrix.SpecialLinearGroup.coe_mul,
       Matrix.mulVec_mulVec]
   let ρ' : Representation (ZMod p) H (Fin 2 → F) := MonoidHom.mk ⟨f, f1⟩ f2
   have hρ' : ∀ h v, ρ' h v = (e h : Matrix (Fin 2) (Fin 2) F).mulVec v := fun h v => rfl

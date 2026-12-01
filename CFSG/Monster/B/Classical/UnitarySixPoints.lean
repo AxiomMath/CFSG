@@ -83,7 +83,7 @@ theorem IsoPt.ind {P : IsoPt → Prop} (h : ∀ (v : V) (hv0 : v ≠ 0) (hv : he
   induction p using Projectivization.ind with
   | h v hv0 => exact h v hv0 ((isIsoPt_mk hv0).mp hp)
 
-theorem pt_rep (p : IsoPt) : pt p.1.rep p.1.rep_nonzero (isIsoPt_of p) = p :=
+theorem pt_rep (p : IsoPt) : pt p.1.rep p.1.rep_ne_zero (isIsoPt_of p) = p :=
   Subtype.ext (Projectivization.mk_rep _)
 
 theorem pt_eq_pt_iff {v w : V} (hv0 : v ≠ 0) (hw0 : w ≠ 0) (hv : herm v v = 0)
@@ -141,7 +141,7 @@ theorem frame_iso {e : Fin 6 → V} (he : IsFrame e) (i : Fin 6) : herm (e i) (e
   simp [this i]
 
 theorem exists_SU_smul_stdPt (p : IsoPt) : ∃ g : SU frobeniusF4 6, g • stdPt 0 = p := by
-  obtain ⟨e, he, he0⟩ := exists_frame_of_isotropic p.1.rep_nonzero (isIsoPt_of p)
+  obtain ⟨e, he, he0⟩ := exists_frame_of_isotropic p.1.rep_ne_zero (isIsoPt_of p)
   obtain ⟨g, hg⟩ := exists_SU_smul_stdPt_of_frame he
   refine ⟨g, ?_⟩
   rw [hg 0 (frame_ne_zero he 0) (frame_iso he 0)]

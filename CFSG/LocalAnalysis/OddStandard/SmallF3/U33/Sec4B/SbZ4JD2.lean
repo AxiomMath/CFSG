@@ -75,7 +75,8 @@ theorem E_cent_mod_Q {a e : H} (he : e ∈ centralizer (Y : Set H)) : a * e * a�
   have hQK : Q ≤ K := by
     intro x hx
     rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
-    rw [(hφ1 x).mpr hx, one_mul, mul_one]
+    rw [(hφ1 x).mpr hx]
+    exact Commute.one_left _
   have hτK : τ ∈ K := by
     rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
     have hcomm : ⁅φ a, φ τ⁆ = 1 := by
@@ -131,6 +132,7 @@ theorem Mh_comm_t {m : H} (hm : m ∈ Mh) : m * t * m⁻¹ * t⁻¹ ∈ Q := by
       intro x _ y _
       exact hcomm x y
     · rw [Subgroup.zpowers_le, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
+      show φ τ * φ t = φ t * φ τ
       rw [← map_mul, ← map_mul, h.t_tau]
   have hmK : m ∈ K := hKsup (h.Mh_le_comm_sup hMh hm)
   rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff] at hmK

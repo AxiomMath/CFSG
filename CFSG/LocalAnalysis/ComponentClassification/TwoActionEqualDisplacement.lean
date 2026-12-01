@@ -181,6 +181,7 @@ theorem image_le_conjugate {G : Type*} [Group G] (ambient acting intersection fi
     have hcommutes := congrArg Subtype.val (Subgroup.mem_center_iff.mp hcentral preimage)
     change preimage.val * central.val = central.val * preimage.val at hcommutes
     have hconjugateEq := congrArg (fun value : G => actor * value * actor⁻¹) hcommutes
+    rw [commute_iff_eq]
     convert hconjugateEq using 1 <;> group
   have hdisplacementCentral : member ∈ Subgroup.centralizer {actor * central.val * actor⁻¹} := by
     rw [← heq, hformula]
@@ -193,6 +194,7 @@ theorem image_le_conjugate {G : Type*} [Group G] (ambient acting intersection fi
     apply Subgroup.mem_centralizer_singleton_iff.mpr
     have hequal := congrArg (fun value : G => actor⁻¹ * value * actor)
       (Subgroup.mem_centralizer_singleton_iff.mp hdisplacementCentral)
+    rw [commute_iff_eq]
     convert hequal using 1 <;> group
   apply Subgroup.mem_map.mpr
   refine ⟨actor⁻¹ * member * actor,

@@ -67,7 +67,7 @@ theorem reflProd_vec {m : ℕ} {cs : List ℕ}
   | cons c cs ih =>
     show (reflect (quadQ m) (vec m c) * reflProd m cs) (vec m x) =
       vec m (reflCode m c (reflChain m cs x))
-    rw [LinearEquiv.mul_apply, ih (fun d hd => hcs d (List.mem_cons_of_mem c hd)) x,
+    rw [mul_apply_eq_comp, ih (fun d hd => hcs d (List.mem_cons_of_mem c hd)) x,
       reflect_vec (hcs c (List.mem_cons_self ..)) (reflChain m cs x)]
 
 theorem reflProd_append (m : ℕ) (X Y : List ℕ) :
@@ -206,7 +206,7 @@ theorem omegaMinusTwo_le_closure {m k : ℕ} (hm : 2 ≤ m)
     have hy : y = vec m (code y) := (vec_code y).symm
     rw [hy, MulEquiv.coe_toMonoidHom, CFSG.ClassicalGroups.Orthogonal.toLinEquiv_apply,
       wordEval_vec hcols hgen w (code_lt y), hw (code y) (code_lt y),
-      LinearEquiv.mul_apply,
+      mul_apply_eq_comp,
       ← reflect_vec (m := m) (u := code v) hu_ne, hvec,
       ← reflect_vec (m := m) (u := v₀) hv₀]
   rw [omegaMinusTwo_eq_comap]
@@ -270,7 +270,7 @@ noncomputable def codeMu (m : ℕ) :
           ((codeAddEquiv m) ((codeAddEquiv m).symm
             ((CFSG.ClassicalGroups.Orthogonal.toLinEquiv
               (Fin m ⊕ Fin m ⊕ Fin 2) (ZMod 2) h) ((codeAddEquiv m) v)))))
-    rw [map_mul, LinearEquiv.mul_apply, AddEquiv.apply_symm_apply]
+    rw [map_mul, mul_apply_eq_comp, AddEquiv.apply_symm_apply]
 
 noncomputable def omegaAction (m : ℕ) :
     ↥(omegaMinusTwo m) →* AddMonoid.End (Fin (m + (m + 2)) → ZMod 2) :=

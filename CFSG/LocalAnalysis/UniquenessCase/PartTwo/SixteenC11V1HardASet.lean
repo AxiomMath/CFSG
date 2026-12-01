@@ -14,9 +14,9 @@ private theorem s16c11_v1_rkIdx_prod_self {G : Type*} [Group G] [Finite G]
     (S : Subgroup G) : rkIdx (S.prod S) = 2 * rkIdx S := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   unfold rkIdx
-  rw [Subgroup.index_prod]
-  rw [padicValNat.mul (Subgroup.index_ne_zero_of_finite (H := S))
-    (Subgroup.index_ne_zero_of_finite (H := S))]
+  rw [Subgroup.index_prod, Nat.padicValNat_def,
+    Nat.multiplicity_mul (Subgroup.index_ne_zero_of_finite (H := S))
+      (Subgroup.index_ne_zero_of_finite (H := S)), Nat.padicValNat_def]
   ring
 
 private theorem s16c11_v1_rkIdx_map_equiv {G N : Type*} [Group G] [Group N]

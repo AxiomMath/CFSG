@@ -28,8 +28,8 @@ theorem spFixedFactor_conj {a g f : StatedSp r K} (hg : g ∈ Subgroup.centraliz
     (hf : f ∈ spFixedFactor a) : g * f * g⁻¹ ∈ spFixedFactor a := by
   have hgu : spLin r K g ∈ unitaryCentralizer (spForm r K) (spLin r K a) := by
     refine ⟨spLin_mem g, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    have := Subgroup.mem_centralizer_singleton_iff.mp hg
-    rw [← map_mul, ← map_mul, this]
+    have hcomm := Subgroup.mem_centralizer_singleton_iff.mp hg
+    exact hcomm.map (spLin r K)
   have hconj := conj_mem_supportedUnitary hgu
     (show spLin r K f ∈ supportedUnitary (spForm r K) (spLin r K a) {X - 1} from hf)
   change spLin r K (g * f * g⁻¹) ∈ supportedUnitary (spForm r K) (spLin r K a) {X - 1}
@@ -50,8 +50,8 @@ theorem two_mem_spFixedFactor [Finite K] [CharP K 2] {a : StatedSp r K} (hodd : 
 theorem spEnd_injective' (g : StatedSp r K) : Function.Injective (spEnd g) := by
   intro x y h
   have h1 := congrArg (spEnd g⁻¹) h
-  rwa [← Module.End.mul_apply, ← Module.End.mul_apply, ← spEnd_mul, inv_mul_cancel, spEnd_one,
-    Module.End.one_apply, Module.End.one_apply] at h1
+  rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one,
+    one_apply_eq_self, one_apply_eq_self] at h1
 
 theorem scalar_on_fix_of_centralizes {a g : StatedSp r K}
     (hgD : g ∈ Subgroup.centralizer (spFixedFactor a : Set (StatedSp r K))) :
@@ -67,7 +67,7 @@ theorem scalar_on_fix_of_centralizes {a g : StatedSp r K}
       have hmem := spTransvection_mem_spFixedFactor hua t
       have h1 := (Subgroup.mem_centralizer_iff.mp hgD) _ hmem
       have h2 := congrArg (fun f : Module.End K _ => f y) (spEnd_comm_iff.mp h1.symm)
-      simp only [Module.End.mul_apply, spEnd_spTransvection] at h2
+      simp only [mul_apply_eq_comp, spEnd_spTransvection] at h2
       exact h2)
   exact ⟨c, hc⟩
 

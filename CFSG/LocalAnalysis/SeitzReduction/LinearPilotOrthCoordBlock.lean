@@ -26,7 +26,7 @@ theorem blockComplProj_mul_self (I : Finset (Fin n)) :
 theorem blockComplProj_compl (I : Finset (Fin n)) :
     blockComplProj (K := K) Iᶜ = 1 - blockComplProj I := by
   ext i j
-  rw [blockComplProj, blockComplProj, Matrix.sub_apply, diagonal_apply, diagonal_apply, one_apply]
+  rw [blockComplProj, blockComplProj, Matrix.sub_apply, diagonal_apply, diagonal_apply, Matrix.one_apply]
   by_cases hij : i = j
   · subst hij
     by_cases hi : i ∈ I <;> simp [hi]

@@ -61,7 +61,7 @@ theorem exists_involution_of_psl28 (e : K ≃* PSL(2, GaloisField 2 3)) (hidx : 
     constructor
     · intro h
       have h' : k * e.symm tL = e.symm tL * k := Subtype.ext h
-      simpa using congrArg e h'
+      simpa [Commute, SemiconjBy] using congrArg e h'
     · intro h
       have h' : e.symm (e k * tL) = e.symm (tL * e k) := congrArg e.symm h
       simp only [map_mul, MulEquiv.symm_apply_apply] at h'

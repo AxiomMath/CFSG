@@ -160,7 +160,7 @@ theorem corefree_quasisimple_small_quotient_action_kernel (hcore : pPrimeCore 2 
       have hδ : ∀ q : Q, δ q = 1 := fun q => by
         have htop : (⊤ : Subgroup Q) ≤ δ.ker := by
           rw [← Group.isPerfect_def.mp hQ.1]
-          exact Abelianization.commutator_subset_ker δ
+          exact Group.Abelianization.commutator_le_ker δ
         exact htop (mem_top q)
       refine mem_centralizer_iff.mpr fun q hq => ?_
       have h1 := congrArg (fun z : center Q => ((z : Q) : K)) (hδ ⟨q, hq⟩)

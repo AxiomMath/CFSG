@@ -231,7 +231,7 @@ theorem kmap_injective (h : Y13Hyp t D₁ V₁ A₁ K₁ D₂ θ ιG) : Function
   have hθ : ∀ u, ((θ k : GL (Fin 8) (ZMod 2)) : Mat8) *ᵥ u = u := by
     intro u
     apply iotaL_injective h
-    rw [← piG_kmap_iota, hk, map_one, Module.End.one_apply]
+    rw [← piG_kmap_iota, hk, map_one, one_apply_eq_self]
   have h1 : θ k = 1 := Subtype.ext (Units.ext (mat_eq_one_of_mulVec hθ))
   rw [Subgroup.mem_bot, ← θ.map_eq_one_iff, h1]
 
@@ -439,7 +439,7 @@ theorem Y13Hyp.r3_Dinj {γ} (hγ : γ ∈ DG h) (hπ : piG h γ = 1) : γ = 1 :=
   have hd : (d : G) ∈ D₁ := by
     refine h.Dinj d d.2 fun x hx => ?_
     have := LinearMap.congr_fun hπ (secMk ⟨x, hx⟩)
-    rw [h.piG_dmap, Module.End.one_apply, secMk_eq_iff] at this
+    rw [h.piG_dmap, one_apply_eq_self, secMk_eq_iff] at this
     exact this
   rw [dmap, MonoidHom.comp_apply, ← map_one (mkG D₁ K₁ D₂), Y13Hyp.mkG_eq_iff]
   simpa using hd
@@ -451,7 +451,7 @@ theorem Y13Hyp.r3_Kr (g : ↥(nOne D₁ K₁ D₂) ⧸ D₁.subgroupOf (nOne D�
     refine h.Kr n n.2 (fun y hy => ?_) ?_
     · have := LinearMap.congr_fun hπ (secMk ⟨y, hy⟩)
       rw [show ((n : ↥(nOne D₁ K₁ D₂) ⧸ D₁.subgroupOf (nOne D₁ K₁ D₂))) = mkG D₁ K₁ D₂ n from rfl,
-        piG_mk, Module.End.one_apply, secMk_eq_iff] at this
+        piG_mk, one_apply_eq_self, secMk_eq_iff] at this
       exact this
     · have h1 : mkG D₁ K₁ D₂ (conjD t h.t_mem_normalizer n) = mkG D₁ K₁ D₂ n := hτ
       rw [Y13Hyp.mkG_eq_iff] at h1

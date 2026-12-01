@@ -343,7 +343,7 @@ theorem commute_of_forall_commutator_mem_center {Y : Type*} [Group Y] {J : Subgr
       _ = ((a : Y) * ((c b : ↥J) : Y) * (a : Y)⁻¹) * ((a : Y) * y * (a : Y)⁻¹ * y⁻¹) := by group
       _ = ((c b : ↥J) : Y) * ((c a : ↥J) : Y) := by rw [hcen, hca]; group
       _ = ((c a : ↥J) : Y) * ((c b : ↥J) : Y) := hcomm.symm)
-  have hker : commutator ↥J ≤ δ.ker := Abelianization.commutator_subset_ker δ
+  have hker : commutator ↥J ≤ δ.ker := Group.Abelianization.commutator_le_ker δ
   rw [hperf] at hker
   intro j hj
   have h1 : δ ⟨j, hj⟩ = 1 := MonoidHom.mem_ker.1 (hker (Subgroup.mem_top _))

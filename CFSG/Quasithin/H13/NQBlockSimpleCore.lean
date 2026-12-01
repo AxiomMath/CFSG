@@ -183,13 +183,13 @@ theorem tensor_lift [FiniteDimensional (ZMod 2) D]
   have hγγ : ∀ c : ↥C, γC (γC' c) = c := fun c => Subtype.ext (by
     change (γ : Module.End (ZMod 2) D) (((γ⁻¹ : (Module.End (ZMod 2) D)ˣ) :
       Module.End (ZMod 2) D) c) = c
-    rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Module.End.one_apply])
+    rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      one_apply_eq_self])
   have hγγ' : ∀ c : ↥C, γC' (γC c) = c := fun c => Subtype.ext (by
     change ((γ⁻¹ : (Module.End (ZMod 2) D)ˣ) : Module.End (ZMod 2) D)
       ((γ : Module.End (ZMod 2) D) c) = c
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply])
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self])
   have hγx : ∀ (x : ↥X) (c : ↥C),
       γC ⟨((x : (Module.End (ZMod 2) D)ˣ) : Module.End (ZMod 2) D) c, hXC x x.2 c c.2⟩ =
       ⟨((x : (Module.End (ZMod 2) D)ˣ) : Module.End (ZMod 2) D) (γC c), hXC x x.2 _ (γC c).2⟩ :=
@@ -197,7 +197,7 @@ theorem tensor_lift [FiniteDimensional (ZMod 2) D]
     change (γ : Module.End (ZMod 2) D) (((x : (Module.End (ZMod 2) D)ˣ) :
       Module.End (ZMod 2) D) c) = ((x : (Module.End (ZMod 2) D)ˣ) : Module.End (ZMod 2) D)
         ((γ : Module.End (ZMod 2) D) c)
-    rw [← Module.End.mul_apply, ← Units.val_mul, hγX x x.2, Units.val_mul, Module.End.mul_apply])
+    rw [← mul_apply_eq_comp, ← Units.val_mul, hγX x x.2, Units.val_mul, mul_apply_eq_comp])
   have hγx' : ∀ (x : ↥X) (c : ↥C),
       γC' ⟨((x : (Module.End (ZMod 2) D)ˣ) : Module.End (ZMod 2) D) c, hXC x x.2 c c.2⟩ =
       ⟨((x : (Module.End (ZMod 2) D)ˣ) : Module.End (ZMod 2) D) (γC' c), hXC x x.2 _ (γC' c).2⟩ :=
@@ -208,7 +208,7 @@ theorem tensor_lift [FiniteDimensional (ZMod 2) D]
         (((γ⁻¹ : (Module.End (ZMod 2) D)ˣ) : Module.End (ZMod 2) D) c)
     have h1 : γ⁻¹ * (x : (Module.End (ZMod 2) D)ˣ) = x * γ⁻¹ := by
       rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, hγX x x.2, mul_assoc, mul_inv_cancel, mul_one]
-    rw [← Module.End.mul_apply, ← Units.val_mul, h1, Units.val_mul, Module.End.mul_apply])
+    rw [← mul_apply_eq_comp, ← Units.val_mul, h1, Units.val_mul, mul_apply_eq_comp])
   have hcommX : ∀ (ψ : Module.End (ZMod 2) ↥C),
       (∀ (x : ↥X) (c : ↥C),
         ψ ⟨((x : (Module.End (ZMod 2) D)ˣ) : Module.End (ZMod 2) D) c, hXC x x.2 c c.2⟩ =
@@ -380,7 +380,7 @@ theorem simple_head_package [FiniteDimensional (ZMod 2) D] (hA5 : MixedA5RankBud
     have h1 : ⁅Y, A⁆ = ⊥ := by
       rw [h0, Subgroup.commutator_bot_right]
     rw [h1, Subgroup.mem_bot] at hg₀
-    rw [hg₀, Units.val_one, Module.End.one_apply]
+    rw [hg₀, Units.val_one, one_apply_eq_self]
   obtain ⟨N, hN⟩ := hNex hUne
   obtain ⟨hXnt, -, hXf, hYf⟩ := hNall N hN
   have hXfaith := hXf hXs
@@ -658,6 +658,7 @@ theorem simple_source_linear_core [FiniteDimensional (ZMod 2) D] (hA5 : MixedA5R
   obtain ⟨hYs, hYp⟩ : IsSimpleGroup Y ∧ ⁅Y, Y⁆ = Y := by
     rcases hYcases with hY5 | hY3
     · obtain ⟨eY⟩ := hY5
+      have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
       obtain ⟨h1, h2⟩ := simple_perfect_of_equiv eY alternatingGroup_five_noncomm
       exact ⟨h1, Subgroup.isPerfect_iff.mp h2⟩
     · obtain ⟨eY⟩ := hY3
@@ -700,14 +701,14 @@ theorem simple_source_linear_core [FiniteDimensional (ZMod 2) D] (hA5 : MixedA5R
       intro c hc
       change ((y⁻¹ : (Module.End (ZMod 2) D)ˣ) : Module.End (ZMod 2) D)
         ((r : Module.End (ZMod 2) D) c) = c
-      rw [hry c hc, ← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-        Module.End.one_apply]
+      rw [hry c hc, ← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+        one_apply_eq_self]
     have hδC' : ∀ c ∈ C,
         (((y⁻¹ * r)⁻¹ : (Module.End (ZMod 2) D)ˣ) : Module.End (ZMod 2) D) c = c := by
       intro c hc
       conv_lhs => rw [← hδC c hc]
-      rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+        one_apply_eq_self]
     have hδY : ∀ y' ∈ Y, (y⁻¹ * r) * y' = y' * (y⁻¹ * r) := by
       intro y' hy'
       have hz : (y⁻¹ * r) * y' * (y⁻¹ * r)⁻¹ ∈ Y :=

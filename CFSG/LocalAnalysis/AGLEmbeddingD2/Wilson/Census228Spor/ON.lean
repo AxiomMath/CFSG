@@ -68,10 +68,8 @@ theorem exists_alt6_embedding {X : Type*} [Group X] (φ : GM →* X) (hker : φ.
     exact hle' this
   · intro a
     obtain ⟨k, rfl⟩ := hψ a
-    rw [hι, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-    have hc := K0G_le_centralizer k.2
-    rw [Subgroup.mem_centralizer_singleton_iff] at hc
-    rw [hc]
+    rw [hι, Subgroup.mem_centralizer_singleton_iff]
+    exact Commute.map (Subgroup.mem_centralizer_singleton_iff.1 (K0G_le_centralizer k.2)) φ
 
 end Embedding
 

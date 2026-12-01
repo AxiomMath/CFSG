@@ -271,9 +271,9 @@ theorem topActor_isOffenderOn
         rw [show a⁻¹ = a from inv_eq_of_mul_eq_one_right ha2,
           show b⁻¹ = b from inv_eq_of_mul_eq_one_right hb2]
         simpa [mul_assoc] using hab
-      rw [hc1, map_one, Module.End.one_apply]
+      rw [hc1, map_one, one_apply_eq_self]
     · intro u hu
-      rw [show a * a = 1 from Subtype.ext (hD2W a a.2), map_one, Module.End.one_apply]
+      rw [show a * a = 1 from Subtype.ext (hD2W a a.2), map_one, one_apply_eq_self]
   · rw [hcardZ, hcen, hcardFix]
     exact hoffW.2
 

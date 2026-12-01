@@ -14,7 +14,7 @@ open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData (AutThreePowInner)
 
 theorem exists_zpowers_eq_of_card_eq_prime {G : Type*} [Group G] {p : ℕ} [Fact p.Prime]
     {H : Subgroup G} (hH : Nat.card H = p) : ∃ g : G, Subgroup.zpowers g = H :=
-  (Subgroup.isCyclic_iff_exists_zpowers_eq_top H).1 (isCyclic_of_prime_card hH)
+  (Subgroup.isCyclic_iff_exists_zpowers_eq H).1 (isCyclic_of_prime_card hH)
 
 theorem centralizer_zpowers_eq {G : Type*} [Group G] (d : G) :
     Subgroup.centralizer ((Subgroup.zpowers d : Subgroup G) : Set G) =

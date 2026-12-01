@@ -123,7 +123,7 @@ theorem irgA1_ggLongRoot_PSL (F : Type) [Field F] {β : Fin 1 → ℤ}
       simp
   rcases hcases with rfl | rfl
   · refine ⟨1, Pi.single (0 : Fin 1) 1, hαmem, hsum, ?_⟩
-    rw [map_one, Module.End.one_apply]
+    rw [map_one, one_apply_eq_self]
     rfl
   · refine ⟨(coxeterMatrix (SpecialLinear.isFiniteType_A 1)).toCoxeterSystem.simple 0,
       Pi.single (0 : Fin 1) 1, hαmem, hsum, ?_⟩

@@ -126,9 +126,9 @@ theorem zElt_ne_one {u : kˣ} (hu : u ^ 3 = 1) (hθu : Units.map (θ : k →* k)
   rw [zElt_val_eq θ hθ hu hθu] at h1
   have h2 := congrArg (fun g => e6Data_valid.endo k g (Finsupp.single e6TopWeight (1 : k))) h1
   obtain ⟨w0, w2, w4, w5⟩ := wt_e6TopWeight
-  simp only [MinData.Valid.endo_mul, MinData.Valid.endo_hm, Module.End.mul_apply,
+  simp only [MinData.Valid.endo_mul, MinData.Valid.endo_hm, mul_apply_eq_comp,
     MinData.hDiag_single, w0, w2, w4, w5, zpow_zero, zpow_one, Units.val_one, one_smul,
-    MinData.Valid.endo_one, Module.End.one_apply] at h2
+    MinData.Valid.endo_one, one_apply_eq_self] at h2
   have h3 := congrArg (fun v : Fin e6Data.d →₀ k => v e6TopWeight) h2
   simp at h3
   exact hu1 h3

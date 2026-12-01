@@ -74,8 +74,8 @@ theorem mem_hyperFix_perm (h : HeisHyp σ lam ω) : proj 3 F permSL ∈ hyperFix
     fin_cases i <;> fin_cases j <;>
       simp [CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner.diagGL, Matrix.mul_apply,
         Fin.sum_univ_three]
-    all_goals (try field_simp)
-    all_goals exact h3.symm
+    all_goals field_simp
+    exact h3.symm
 
 @[expose] noncomputable def polyXSL (lam : Fˣ) (α : F) (μ : Fˣ)
     (hμ : (μ : F) ^ 3 * (α ^ 3 + lam) = 1) : SL(3, F) :=
@@ -171,7 +171,7 @@ theorem cX_proj_twistSL (σ : F ≃+* F) (a μ : Fˣ) (hμ : (μ : F) ^ 3 * ((a 
   ext i j
   simp only [Matrix.mul_apply, Fin.sum_univ_three, Matrix.diagonal_apply]
   fin_cases i <;> fin_cases j <;> simp [monomGL]
-  all_goals (try field_simp)
+  field_simp
 
 theorem mem_hyperFix_twisted (h : HeisHyp σ lam ω) (a μ : Fˣ)
     (hμ : (μ : F) ^ 3 * ((a : F) * σ a * σ (σ a)) = 1) :

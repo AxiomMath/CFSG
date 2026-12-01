@@ -76,7 +76,7 @@ theorem outFacts_of_quotient (hodd : Odd (Nat.card (center ↥L)))
       Subtype.ext (mem_centralizer_singleton_iff.1 hcu)
     have hcq : q ↥L ⟨c, hcL⟩ ∈ (⊤ : Subgroup (↥L ⧸ center ↥L)) ⊓
         centralizer ({q ↥L ⟨u, hu⟩} : Set (↥L ⧸ center ↥L)) :=
-      ⟨Subgroup.mem_top _, mem_centralizer_singleton_iff.2 (by rw [← map_mul, ← map_mul, hcu'])⟩
+      ⟨Subgroup.mem_top _, mem_centralizer_singleton_iff.2 (Commute.map hcu' (q ↥L))⟩
     have h1 := hnorm _ hcq
     have h2 : (K.subgroupOf L).map (conjHom (⟨c, hcL⟩ : ↥L)) = K.subgroupOf L := by
       refine map_conj_eq_of_perfect hK'perf' fun k hk => ?_

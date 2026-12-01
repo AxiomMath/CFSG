@@ -177,7 +177,7 @@ theorem dcompat {H : Subgroup (GLV V)} {φ : ↥H ≃* ↥(alternatingGroup (Fin
     set g : ↥H := ⟨d * (γ : GLV V) * d⁻¹, hN γ γ.2⟩ with hg
     have hdγ : d ((γ : GLV V) (b : V)) = (g : GLV V) (d (b : V)) := by
       show d ((γ : GLV V) (b : V)) = (d * (γ : GLV V) * d⁻¹) (d (b : V))
-      simp [LinearEquiv.mul_apply]
+      simp [mul_apply_eq_comp]
     have hdb : d (b : V) ∈ B := hdB b b.2
     have hgdb : (g : GLV V) (d (b : V)) ∈ B := hB g g.2 _ hdb
     have h1 : (T y' : Fin 5 → ZMod 2) =

@@ -19,7 +19,7 @@ local notation "P45" => Equiv.Perm (Fin 45)
 abbrev CB : Subgroup P45 := A ⊓ centralizer ({b5} : Set P45)
 
 theorem mem_CB {x : P45} : x ∈ CB ↔ x ∈ A ∧ x * b5 = b5 * x := by
-  rw [mem_inf, mem_centralizer_singleton_iff]
+  rw [mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem card_CB_dvd : Nat.card CB ∣ 51840 := by
   rw [← card_A]

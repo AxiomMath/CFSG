@@ -118,12 +118,12 @@ theorem card_of_isE2 {n : ℕ} {V : Type} [Group V] (h : IsE2 n V) : Nat.card V 
   rw [Nat.card_congr (e.toEquiv.trans Multiplicative.toAdd), Nat.card_fun, Nat.card_zmod]
   simp
 
-theorem false_of_e64_G24 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
-    {B : Subgroup G24} (hB : B ∈ lFamily m24CtxE.S)
-    (hBtop : B ≠ ⊤) (hSB : m24CtxE.S ≤ Subgroup.normalizer (B : Set G24))
-    (hcardB : Nat.card ↥B = 10752) {z : G24} (hzS : z ∈ m24CtxE.S) (hz1 : z ≠ 1)
-    (hzc : ∀ t ∈ m24CtxE.S, z * t = t * z) (hzB : ∀ b ∈ B, z * b = b * z) : False := by
-  have hsup : B ⊔ m24CtxE.S ≠ ⊤ := by
+theorem false_of_e64_G24 (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
+    {B : Subgroup G24} (hB : B ∈ lFamily (m24CtxE hM24Lat).S)
+    (hBtop : B ≠ ⊤) (hSB : (m24CtxE hM24Lat).S ≤ Subgroup.normalizer (B : Set G24))
+    (hcardB : Nat.card ↥B = 10752) {z : G24} (hzS : z ∈ (m24CtxE hM24Lat).S) (hz1 : z ≠ 1)
+    (hzc : ∀ t ∈ (m24CtxE hM24Lat).S, z * t = t * z) (hzB : ∀ b ∈ B, z * b = b * z) : False := by
+  have hsup : B ⊔ (m24CtxE hM24Lat).S ≠ ⊤ := by
     intro htop
     have hBn : B.Normal := Subgroup.normalizer_eq_top_iff.mp
       (top_le_iff.mp (htop ▸ sup_le Subgroup.le_normalizer hSB))
@@ -132,7 +132,7 @@ theorem false_of_e64_G24 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
     · rw [h, Subgroup.card_bot] at hcardB
       omega
     · exact hBtop h
-  obtain ⟨j, hj, hY, hc⟩ := overgroup_member le_sup_right hsup
+  obtain ⟨j, hj, hY, hc⟩ := overgroup_member hM24Lat le_sup_right hsup
   have hdvd : 10752 ∣ memIdx[j]! * 2 ^ 10 := by
     rw [← hcardB, ← hc]
     exact Subgroup.card_dvd_of_le le_sup_left
@@ -143,9 +143,9 @@ theorem false_of_e64_G24 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
   have hcardY : ∀ {W : Subgroup ↥B} {a b : ℕ}, Nat.card ↥W = a → Nat.card (↥B ⧸ W) = b →
       Nat.card ↥B = b * a := fun {W a b} hW hQ => by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup W, hQ, hW]
-  have hZ46 : ∀ i, i = 4 ∨ i = 6 → m24CtxE.Y i = Z4 ∨ m24CtxE.Y i = Z6 := by
-    obtain ⟨-, a, ha, hZa⟩ := Z4_eq
-    obtain ⟨-, b, hb, hZb⟩ := Z6_eq
+  have hZ46 : ∀ i, i = 4 ∨ i = 6 → (m24CtxE hM24Lat).Y i = Z4 ∨ (m24CtxE hM24Lat).Y i = Z6 := by
+    obtain ⟨-, a, ha, hZa⟩ := Z4_eq hM24Lat
+    obtain ⟨-, b, hb, hZb⟩ := Z6_eq hM24Lat
     have hab : a ≠ b := fun h => Z4_ne_Z6 (hZa.trans (h ▸ hZb.symm))
     intro i hi
     rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> rcases hi with rfl | rfl <;>
@@ -153,27 +153,27 @@ theorem false_of_e64_G24 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
         | exact absurd rfl hab
         | with_reducible exact Or.inl hZa.symm
         | with_reducible exact Or.inr hZb.symm
-  have hZ6 : B ⊔ m24CtxE.S = Z6 → False := fun h6 => by
+  have hZ6 : B ⊔ (m24CtxE hM24Lat).S = Z6 → False := fun h6 => by
     have hcz : ∀ g ∈ Z6, z * g = g * z := by
-      have hle : B ⊔ m24CtxE.S ≤ Subgroup.centralizer ({z} : Set G24) :=
+      have hle : B ⊔ (m24CtxE hM24Lat).S ≤ Subgroup.centralizer ({z} : Set G24) :=
         sup_le (fun b hb => Subgroup.mem_centralizer_singleton_iff.mpr (hzB b hb).symm)
           (fun t ht => Subgroup.mem_centralizer_singleton_iff.mpr (hzc t ht).symm)
       intro g hg
       exact (Subgroup.mem_centralizer_singleton_iff.mp (hle (by rw [h6]; exact hg))).symm
-    exact hz1 (eq_one_of_comm_Z6 (S_le_Z6 hzS) hcz)
-  have hZ4 : B ⊔ m24CtxE.S = Z4 → False := fun h4 => by
-    obtain ⟨W, hWn, hW, hQ⟩ := isExt_Z4 hB h4
+    exact hz1 (eq_one_of_comm_Z6 (S_le_Z6 hM24Lat hzS) hcz)
+  have hZ4 : B ⊔ (m24CtxE hM24Lat).S = Z4 → False := fun h4 => by
+    obtain ⟨W, hWn, hW, hQ⟩ := isExt_Z4 hM24Lat hB h4
     have h := hcardY hW.2 ((CFSG.Timmesfeld.card_statedClassicalModel_two hQ).1 rfl)
     rw [hcardB] at h
     revert h
     decide
   rcases hj' with rfl | rfl | rfl | rfl
-  · obtain ⟨W, hWn, hW, hQ⟩ := isExt_Z1 hB (hY.trans Z1_eq_Y1.2.symm)
+  · obtain ⟨W, hWn, hW, hQ⟩ := isExt_Z1 hM24Lat hB (hY.trans (Z1_eq_Y1 hM24Lat).2.symm)
     have h := hcardY (card_of_isE2 hW) ((CFSG.Timmesfeld.card_statedClassicalModel_two hQ).1 rfl)
     rw [hcardB] at h
     revert h
     decide
-  · exact false_Z2 hB (hY.trans Z2_eq_Y2.2.symm)
+  · exact false_Z2 hM24Lat hB (hY.trans (Z2_eq_Y2 hM24Lat).2.symm)
   · rcases hZ46 4 (Or.inl rfl) with h | h
     · exact hZ4 (hY.trans h)
     · exact hZ6 (hY.trans h)
@@ -183,7 +183,7 @@ theorem false_of_e64_G24 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
 
 end Z6
 
-theorem false_of_m24_e64 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
+theorem false_of_m24_e64 (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     {X : Type} [Group X] [Finite X] {T B : Subgroup X}
     (hM24 : IsSporadic .M24 ↥(⊤ : Subgroup X)) (hT : IsSylowTwoOf T ⊤) (hB : B ∈ lFamily T)
     (hBtop : B ≠ ⊤) (hTB : T ≤ Subgroup.normalizer (B : Set X))
@@ -193,9 +193,10 @@ theorem false_of_m24_e64 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
   let ψ : X ≃* CFSG.Quasithin.A312M24.G24 :=
     (Subgroup.topEquiv.symm : X ≃* ↥(⊤ : Subgroup X)).trans e
   obtain ⟨g, hg⟩ := Vol2Native.A312L.exists_conj_of_isSylowTwoOf
-    (A312.isSylowTwoOf_top_map ψ.toMonoidHom ψ.surjective hT) CFSG.Quasithin.A312M24.m24_S_sylow'
+    (A312.isSylowTwoOf_top_map ψ.toMonoidHom ψ.surjective hT)
+    (CFSG.Quasithin.A312M24.m24_S_sylow' hM24Lat)
   let φ : X ≃* CFSG.Quasithin.A312M24.G24 := ψ.trans (MulAut.conj g)
-  have hTφ : T.map φ.toMonoidHom = CFSG.Quasithin.A312M24.m24CtxE.S := by
+  have hTφ : T.map φ.toMonoidHom = (CFSG.Quasithin.A312M24.m24CtxE hM24Lat).S := by
     rw [← hg, Subgroup.map_map]
     exact congrArg (Subgroup.map · T) (MonoidHom.ext fun _ => rfl)
   have hB' := map_mem_lFamily_equiv φ hB
@@ -206,11 +207,11 @@ theorem false_of_m24_e64 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
       Subgroup.card_eq_card_quotient_mul_card_subgroup W, card_of_isE2 hW,
       (CFSG.Timmesfeld.card_statedClassicalModel_two hQ).1 rfl]
     decide
-  have hmapT : ∀ t ∈ CFSG.Quasithin.A312M24.m24CtxE.S, ∃ t₀ ∈ T, φ t₀ = t := fun t ht => by
+  have hmapT : ∀ t ∈ (CFSG.Quasithin.A312M24.m24CtxE hM24Lat).S, ∃ t₀ ∈ T, φ t₀ = t := fun t ht => by
     rw [← hTφ] at ht
     obtain ⟨t₀, ht₀, rfl⟩ := ht
     exact ⟨t₀, ht₀, rfl⟩
-  refine false_of_e64_G24 hB' (map_ne_top_equiv φ hBtop) ?_ hcardB (z := φ z)
+  refine false_of_e64_G24 hM24Lat hB' (map_ne_top_equiv φ hBtop) ?_ hcardB (z := φ z)
     (by rw [← hTφ]; exact ⟨z, hzT, rfl⟩) (fun h => hz1 (φ.injective (by rw [h, map_one]))) ?_ ?_
   · intro t ht
     obtain ⟨t₀, ht₀, rfl⟩ := hmapT t ht
@@ -228,7 +229,7 @@ theorem false_of_m24_e64 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
     show φ z * φ b = φ b * φ z
     rw [← map_mul, ← map_mul, hzB b hb]
 
-theorem a312ZCentM24_holds [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
+theorem a312ZCentM24_holds (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
     A312ZCentM24 := by
   intro X _ _ T B hcase hc
   obtain ⟨-, -, -, hT, hB, hBtop, hTB, htypes, ⟨z, hzT, hz1, hzc, hzB⟩, V, hVB, hV, hBV, hcomm,
@@ -236,7 +237,7 @@ theorem a312ZCentM24_holds [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
   obtain ⟨hcase, hM24⟩ := hcase
   rcases hcase with h1 | h2 | h3 | h4
   · exact false_of_c14_rest hB (Or.inl h1) htypes hVB hV hBV hcomm hV1 hcV
-  · exact false_of_m24_e64 hM24 hT hB hBtop hTB h2 hzT hz1 hzc hzB
+  · exact false_of_m24_e64 hM24Lat hM24 hT hB hBtop hTB h2 hzT hz1 hzc hzB
   · exact false_of_c14_rest hB (Or.inr (Or.inl h3)) htypes hVB hV hBV hcomm hV1 hcV
   · exact false_of_c14_rest hB (Or.inr (Or.inr h4)) htypes hVB hV hBV hcomm hV1 hcV
 

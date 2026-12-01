@@ -41,7 +41,7 @@ theorem card_le_mul_card_inf_centralizer_of_conj_mem {G : Type*} [Group G] [Fini
   have hmemC : ∀ a b : S, (a : G)⁻¹ * b * w = w * ((a : G)⁻¹ * b) ↔ a⁻¹ * b ∈ C := by
     intro a b
     rw [hC, mem_subgroupOf, mem_centralizer_singleton_iff]
-    simp only [coe_mul, coe_inv]
+    exact Iff.rfl
   have hwd : ∀ a b : S, a⁻¹ * b ∈ C →
       (a : G) * w * (a : G)⁻¹ = (b : G) * w * (b : G)⁻¹ := by
     intro a b hab

@@ -77,7 +77,7 @@ theorem split_root_counts
     simp only [EmbeddingLike.apply_eq_iff_eq, hj.eq_iff]
   have hu : cj (j v) = j (h₀ * v * h₀⁻¹) := by
     rw [hcjapp]; simp
-  have hv'Q : h₀ * v * h₀⁻¹ ∈ Q := Subgroup.Normal.conj_mem inferInstance v hvQ h₀
+  have hv'Q : h₀ * v * h₀⁻¹ ∈ Q := Subgroup.Normal.conj_mem v hvQ h₀
   have huQs : cj (j v) ∈ Qs := by
     rw [hu, ← hQ]; exact Subgroup.mem_map_of_mem j hv'Q
   have hu2 : cj (j v) * cj (j v) = 1 := by

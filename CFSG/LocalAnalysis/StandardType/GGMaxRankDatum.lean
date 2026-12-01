@@ -216,7 +216,7 @@ theorem ggMaxRankDatum_mk {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prim
   have hgenJ : ggAutomizer J Bs = Subgroup.closure (Set.range fun j : Fin 8 => Nφ (Sum.inl j)) := by
     have hsimple : Subgroup.closure (Set.range ((CoxeterMatrix.A 8).simple)) = ⊤ := by
       rw [← CoxeterMatrix.toCoxeterSystem_simple]
-      exact (CoxeterMatrix.A 8).toCoxeterSystem.subgroup_closure_range_simple
+      exact (CoxeterMatrix.A 8).toCoxeterSystem.subgroupClosure_range_simple
     have hT : Subgroup.closure
         (Set.range fun j : Fin 8 => eJ ((CoxeterMatrix.A 8).simple j)) = ⊤ := by
       have h1 : Subgroup.closure

@@ -20,7 +20,7 @@ theorem F_pow_apply (hFx : ∀ v, F (x v) = x (F v)) (n : ℕ) (v : V) :
     F ((x ^ n) v) = (x ^ n) (F v) := by
   induction n generalizing v with
   | zero => simp
-  | succ n ih => rw [pow_succ, Module.End.mul_apply, ih, hFx, Module.End.mul_apply]
+  | succ n ih => rw [pow_succ, mul_apply_eq_comp, ih, hFx, mul_apply_eq_comp]
 
 theorem F_aeval (hF : ∀ (c : K) (v : V), F (c • v) = σ c • F v)
     (hFx : ∀ v, F (x v) = x (F v)) (f : K[X]) (v : V) :
@@ -30,8 +30,8 @@ theorem F_aeval (hF : ∀ (c : K) (v : V), F (c • v) = σ c • F v)
     simp only [Polynomial.map_add, map_add, LinearMap.add_apply]
     rw [hp, hq]
   | monomial n c =>
-    rw [Polynomial.map_monomial, aeval_monomial, aeval_monomial, Module.End.mul_apply,
-      Module.End.mul_apply, Module.algebraMap_end_apply, Module.algebraMap_end_apply, hF,
+    rw [Polynomial.map_monomial, aeval_monomial, aeval_monomial, mul_apply_eq_comp,
+      mul_apply_eq_comp, Module.algebraMap_end_apply, Module.algebraMap_end_apply, hF,
       F_pow_apply F hFx]
     rfl
 
@@ -143,7 +143,7 @@ theorem card_primaryFactors_erase_le {p : ℕ} (hp : p.Prime) (hsq : Squarefree 
     have h1 := natDegree_le_of_dvd hprod hX0
     rw [natDegree_mul (X_sub_C_ne_zero 1) hg0, natDegree_X_sub_C] at h1
     have h2 : (X ^ p - 1 : K[X]).natDegree = p := by
-      simpa using natDegree_X_pow_sub_C (n := p) (r := (1 : K))
+      simpa using natDegree_X_pow_sub_C (n := p) (a := (1 : K))
     omega
   have hsum : F'.card * 1 ≤ g.natDegree := by
     have h1 := Finset.card_nsmul_le_sum F' (fun h => h.natDegree) 1 fun h hh =>

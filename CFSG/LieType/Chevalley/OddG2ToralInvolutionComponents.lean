@@ -239,7 +239,7 @@ theorem odd_G2_toral_two_pair
     ((rootSpan .G2 K (rootCharKernel a)).subgroupOf (toralCentralizer .G2 K a)).Normal ∧
     Group.IsSolvable (toralCentralizer .G2 K a ⧸
       (rootSpan .G2 K (rootCharKernel a)).subgroupOf (toralCentralizer .G2 K a)) ∧
-    derivedSeries (toralCentralizer .G2 K a ⧸
+    Subgroup.derivedSeries (toralCentralizer .G2 K a ⧸
       (rootSpan .G2 K (rootCharKernel a)).subgroupOf (toralCentralizer .G2 K a)) 2 = ⊥ ∧
     (Nat.card K = 3 → Group.IsSolvable (toralCentralizer .G2 K a) ∧
       ∀ (p : ℕ) (L : Subgroup (toralCentralizer .G2 K a)), ¬ CFSG.IsPComponent p L) := by
@@ -298,7 +298,7 @@ theorem odd_G2_toral_involution_fixed_p_components
       ((rootSpan .G2 K (rootCharKernel a)).subgroupOf (toralCentralizer .G2 K a)).Normal ∧
       Group.IsSolvable (toralCentralizer .G2 K a ⧸
         (rootSpan .G2 K (rootCharKernel a)).subgroupOf (toralCentralizer .G2 K a)) ∧
-      derivedSeries (toralCentralizer .G2 K a ⧸
+      Subgroup.derivedSeries (toralCentralizer .G2 K a ⧸
         (rootSpan .G2 K (rootCharKernel a)).subgroupOf (toralCentralizer .G2 K a)) 2 = ⊥) ∧
     (Nat.card K = 3 → a ≠ 1 → Group.IsSolvable (toralCentralizer .G2 K a) ∧
       ∀ (p : ℕ) (L : Subgroup (toralCentralizer .G2 K a)), ¬ CFSG.IsPComponent p L) := by

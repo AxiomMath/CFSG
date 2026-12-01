@@ -8,6 +8,8 @@ public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.UC6
 
+set_option linter.unusedSectionVars false
+
 open Subgroup CFSG.Open CFSG.ABGLocalTools CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.Yardstones.Mf4cdcdf2e013 (Standing4 Setup4 TheoremCAt SigmaOne4)
 open CFSG.RankThree.PartOne (IsStronglyPEmbedded)
@@ -62,8 +64,8 @@ theorem exists_conj_eq_of_pRank_two (hU : uniqueFourUnique G) {M : Subgroup G}
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨E, hEN, hEel, hEcard⟩ := CFSG.PreuniquenessRankFour.Helpers.pRank_attained p hp N
   have hdvd : p ^ 2 ∣ Nat.card E := by rw [hEcard]; exact pow_dvd_pow p hNp
-  obtain ⟨K, hKcard, -⟩ := Sylow.exists_subgroup_card_pow_prime_le (G := ↥E) p (n := 0) (m := 2)
-    hdvd ⊥ (by simp) (by norm_num)
+  obtain ⟨K, hKcard, -⟩ := Sylow.exists_subgroup_card_pow_prime_le (G := ↥E) hp (n := 2) ⊤
+    (by simpa using hdvd)
   set E' : Subgroup G := K.map E.subtype with hE'
   have hE'E : E' ≤ E := Subgroup.map_subtype_le K
   have hE'N : E' ≤ N := hE'E.trans hEN

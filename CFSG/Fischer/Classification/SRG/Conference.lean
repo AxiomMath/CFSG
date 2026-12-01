@@ -80,7 +80,7 @@ theorem exists_add_eq_finrank_and_trace {K M : Type*} [Field K] [AddCommGroup M]
   set Q : M →ₗ[K] M := T - s • LinearMap.id with hQ
   have hQQ : Q * Q = (r - s) • Q := by
     ext m
-    simp only [hQ, Module.End.mul_apply, LinearMap.sub_apply, LinearMap.smul_apply,
+    simp only [hQ, mul_apply_eq_comp, LinearMap.sub_apply, LinearMap.smul_apply,
       LinearMap.id_apply, map_sub, map_smul, hT]
     module
   set P : M →ₗ[K] M := (r - s)⁻¹ • Q with hP

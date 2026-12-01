@@ -81,9 +81,9 @@ theorem exists_split_basis [Finite F] (hF : ringChar F ≠ 2) {c m : F} (hc : ¬
   set Vp := LinearMap.ker (g - 1) with hVp
   set Vm := LinearMap.ker (g + 1) with hVm
   have hmemp : ∀ u, u ∈ Vp ↔ z *ᵥ u = u := fun u => by
-    rw [hVp, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]; simp [hg]
+    rw [hVp, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]; simp [hg]
   have hmemm : ∀ u, u ∈ Vm ↔ z *ᵥ u = -u := fun u => by
-    rw [hVm, LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, add_eq_zero_iff_eq_neg]; simp [hg]
+    rw [hVm, LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, add_eq_zero_iff_eq_neg]; simp [hg]
   have hdim : finrank F Vp + finrank F Vm = 4 := by
     rw [Submodule.finrank_add_eq_of_isCompl hC]; simp
   have hxmul : ∀ u : Fin 4 → F, x *ᵥ (x *ᵥ u) = c • u := fun u => by

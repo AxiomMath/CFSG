@@ -667,7 +667,7 @@ theorem mem_QOf_of_commutator_mem_zStar {A : Subgroup X} (hA : IsTwoGenQuasi ↥
   let ψ' : Q →* ↥(center Q) := QuotientGroup.lift (pPrimeCore 2 ↥A) ψ hker
   have hall : ∀ q : Q, ψ' q = 1 := by
     intro q
-    have h1 : commutator Q ≤ ψ'.ker := Abelianization.commutator_subset_ker ψ'
+    have h1 : commutator Q ≤ ψ'.ker := Group.Abelianization.commutator_le_ker ψ'
     rw [Group.isPerfect_def.mp hA.2.1] at h1
     exact h1 (Subgroup.mem_top q)
   refine mem_QOf_iff.2 ⟨hxA, fun a ha => ?_⟩
@@ -780,7 +780,7 @@ theorem mem_QOf_of_mem_sec6K
     have hJ'C : J.subgroupOf G₀ ≤ C₀ := by
       intro j hj
       show π₀ j ∈ centralizer _
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
       apply Subtype.ext
       have hjx : (j : X) * x = x * j := Subgroup.mem_centralizer_singleton_iff.1 (hH (hJpc.1 hj))
@@ -872,6 +872,12 @@ theorem exists_involution_sec6M (hS : Sec6Setting X n t) (hK : Sec6Lemma51 X n) 
     by_contra hnot
     rw [not_nontrivial_iff_subsingleton] at hnot
     obtain ⟨a, b, hab⟩ := hq.2.2.2
+    have h1 : Subsingleton (↥M ⧸ pPrimeCore 2 ↥M) :=
+      Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (pPrimeCore 2 ↥M))
+    have h2 : Subsingleton ((↥M ⧸ pPrimeCore 2 ↥M) ⧸
+        center (↥M ⧸ pPrimeCore 2 ↥M)) :=
+      Quotient.instSubsingletonQuotient
+        (QuotientGroup.leftRel (Subgroup.center (↥M ⧸ pPrimeCore 2 ↥M)))
     exact hab (Subsingleton.elim (a * b) (b * a))
   have hdvd : 2 ∣ Nat.card ↥M := by
     by_contra hnd

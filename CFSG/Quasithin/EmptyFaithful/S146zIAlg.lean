@@ -136,7 +136,7 @@ theorem index_le_two_of_forall {Γ : Type*} [Group Γ] [Finite Γ] (D : Subgroup
     _ = 2 := by simp
 
 theorem padicValNat_two_le_one {n : ℕ} (h0 : 0 < n) (h2 : n ≤ 2) : padicValNat 2 n ≤ 1 := by
-  interval_cases n <;> simp
+  interval_cases n <;> simp [padicValNat]
 
 theorem eq_one_or_eq_of_card_subgroup_two {G : Type*} [Group G] (K : Subgroup G) (hK : Nat.card K = 2) {x : G}
     (hx : x ∈ K) (hx1 : x ≠ 1) {x' : G} (hx' : x' ∈ K) : x' = 1 ∨ x' = x := by

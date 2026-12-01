@@ -58,7 +58,7 @@ theorem eq_one_of_autQuot_eq_one [Finite G] {I : Subgroup G} (hI : IsQuasisimple
     { toFun := fun x => ⟨x⁻¹ * α x, hz x⟩
       map_one' := by ext; simp
       map_mul' := fun x x' => Subtype.ext (hmul x x') }
-  have hker : commutator ↥I ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hker : commutator ↥I ≤ f.ker := Group.Abelianization.commutator_le_ker f
   rw [Group.isPerfect_def.mp hI.1] at hker
   refine MulEquiv.ext fun x => ?_
   have hx : f x = 1 := hker (Subgroup.mem_top x)

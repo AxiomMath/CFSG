@@ -290,7 +290,7 @@ theorem isSolvable_map_borel_subtype (h : BorelQuotient D n H π e) :
     Group.IsSolvable ↥(((borel D H).map π).map L.subtype) := by
   have hP2 : IsPGroup 2 ↥(posUnipotent D) := isPGroup_iSup_pos h.extras h.pGroup
   have hSolU : Group.IsSolvable ↥(posUnipotent D) :=
-    @IsNilpotent.to_isSolvable ↥(posUnipotent D) _ hP2.isNilpotent
+    @Group.IsNilpotent.to_isSolvable ↥(posUnipotent D) _ hP2.isNilpotent
   have hBsol : Group.IsSolvable ↥(borel D H) :=
     CFSG.LieType.TitsSimplicity.isSolvable_borel h.ct h.extras hSolU
   have h1 : Group.IsSolvable ↥((borel D H).map π) := by

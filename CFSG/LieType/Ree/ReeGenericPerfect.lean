@@ -173,8 +173,8 @@ theorem ree_generic_fixed_group_perfect
       exact Subgroup.mem_top y
     rw [hbot, Subgroup.mem_bot] at hx hy
     exact hxy (hx.trans hy.symm)
-  · rw [← derivedSeries_one, ← map_derivedSeries_eq
-      (QuotientGroup.mk'_surjective (Subgroup.center (t.reeGamma K a))) 1, derivedSeries_one,
+  · rw [← Subgroup.derivedSeries_one, ← Subgroup.map_derivedSeries_eq
+      (QuotientGroup.mk'_surjective (Subgroup.center (t.reeGamma K a))) 1, Subgroup.derivedSeries_one,
       hcomm, Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]
 
 end ReeTag

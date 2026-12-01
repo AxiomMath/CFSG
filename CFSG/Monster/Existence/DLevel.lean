@@ -57,8 +57,8 @@ theorem centralizer_uHatA_eq_map
     exact hy
   · rintro _ ⟨b, hb, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hb
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    rw [uHatA, ← map_mul, ← map_mul, hb]
+    rw [Subgroup.mem_centralizer_singleton_iff, uHatA]
+    exact hb.map iotaA
 
 noncomputable def centralizerUHatEquiv
     (hNF : ∀ c : CfullA, (c * uA * c⁻¹ = uA ∨ c * uA * c⁻¹ = uA * tStarA) →
@@ -76,7 +76,7 @@ noncomputable def centralizerMulEquiv {X Y : Type*} [Group X] [Group Y] (φ : X 
         MulEquiv.coe_toMonoidHom]
       constructor
       · rintro ⟨b, hb, rfl⟩
-        rw [← map_mul, ← map_mul, hb]
+        exact hb.map φ
       · intro hy
         refine ⟨φ.symm y, ?_, φ.apply_symm_apply y⟩
         apply φ.injective

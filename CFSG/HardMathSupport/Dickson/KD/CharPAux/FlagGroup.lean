@@ -17,7 +17,7 @@ theorem inFlag_one_add {E : Module.End K V} (hc : E * Z = Z * E)
     (hw : ∀ x ∈ LinearMap.ker Z ⊓ LinearMap.range Z, E x = 0) : InFlag Z (1 + E) := by
   refine ⟨fun x => ?_, fun x hx => ?_, fun x hx => ?_⟩
   · have h := LinearMap.congr_fun hc x
-    simp only [Module.End.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     simp [h]
   · simpa using hb x hx
   · simp [hw x hx]

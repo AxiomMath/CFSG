@@ -27,7 +27,7 @@ private theorem aux_conj_forward :
         ((p : V ≃ₗ[ZMod 3] V) v) = (q : V' ≃ₗ[ZMod 3] V') ((e : V ≃ₗ[ZMod 3] V') v) := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro V V' _ _ _ _ _ _ Q Q' hdim hdim' hQ hQ' p hp q hq
     rcases Nat.eq_zero_or_pos n with hn0 | hnpos
     · subst hn0
@@ -89,7 +89,7 @@ private theorem aux_conj_forward :
         intro x
         apply Subtype.ext
         unfold pC
-        simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, LinearEquiv.ofSubmodules_apply,
+        simp only [Subgroup.coe_mul, mul_apply_eq_comp, LinearEquiv.ofSubmodules_apply,
           coe_piOrth_apply]
         rw [aux_p_apply_apply hp (x : V)]
         simp
@@ -105,7 +105,7 @@ private theorem aux_conj_forward :
         intro x
         apply Subtype.ext
         unfold qC
-        simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, LinearEquiv.ofSubmodules_apply,
+        simp only [Subgroup.coe_mul, mul_apply_eq_comp, LinearEquiv.ofSubmodules_apply,
           coe_piOrth_apply]
         rw [aux_p_apply_apply hq (x : V')]
         simp

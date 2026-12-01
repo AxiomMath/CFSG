@@ -67,7 +67,9 @@ theorem rk_eq_add_one_of_split {G : Type*} [Group G] [Finite G] {A B : Subgroup 
   have h3 : B.relIndex A = 2 := by omega
   rw [h3] at hmul
   unfold rk
-  rw [← hmul, padicValNat.mul two_ne_zero Nat.card_pos.ne', padicValNat_self]
+  simp only [Nat.padicValNat_def]
+  rw [← hmul, Nat.multiplicity_mul two_ne_zero Nat.card_pos.ne',
+    Nat.Prime.multiplicity_self]
   omega
 
 theorem conj_eq_or_eq_inv {G : Type*} [Group G] [Finite G] {P : Subgroup G} (hP : IsCyclic ↥P)
@@ -248,7 +250,7 @@ theorem commSub_commSub_eq {W : Type} [CommGroup W] {K : Subgroup (MulAut W)} (h
           cgroup
         rw [e]
         exact U'.inv_mem h1 }
-  have hker : commutator ↥K ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hker : commutator ↥K ≤ f.ker := Group.Abelianization.commutator_le_ker f
   have hperf' : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.2 hperf
   have h1 : (⟨x, hx⟩ : ↥K) ∈ f.ker := hker (by rw [hperf'.commutator_eq_top]; trivial)
   exact (QuotientGroup.eq_one_iff _).1 h1
@@ -291,7 +293,8 @@ private theorem rk_map_add {G H : Type*} [Group G] [Group H] [Finite G] [Finite 
     (f : G →* H) : rk ↥(K.map f) + rk ↥(K ⊓ f.ker) = rk ↥K := by
   have h1 := B1More.card_map_mul_card_inf_ker K f
   unfold rk
-  rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', h1]
+  simp only [Nat.padicValNat_def]
+  rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', h1]
 
 theorem rkIdx_fixV_autSec_le_nB {W : Type} [CommGroup W] [Finite W] {M : Subgroup (MulAut W)}
     {Q : Type*} [CommGroup Q] [Finite Q] [MulDistribMulAction ↥M Q] (π : W →* Q)
@@ -335,7 +338,8 @@ theorem rkIdx_fixV_autSec_le_nB {W : Type} [CommGroup W] [Finite W] {M : Subgrou
     rw [hkerρ, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right.trans hUX)).toEquiv]
   have e2 : rk (Sec X U) + rk ↥U = rk ↥X := by
     unfold rk
-    rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', card_sec_mul hUX]
+    simp only [Nat.padicValNat_def]
+    rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', card_sec_mul hUX]
   have e3 : rk ↥(fixV (autSec A X U)) + rkIdx (fixV (autSec A X U)) = rk (Sec X U) :=
     rk_add_rkIdx (fixV (autSec A X U))
   have e4 : rk ↥(J'.map ρ) ≤ rk ↥(fixV (autSec A X U)) := rk_mono himg
@@ -639,7 +643,7 @@ theorem le_centralizer_pCoreOf_three {M T L : Subgroup (MulAut W)} {V : Subgroup
   set B₁ := A ⊓ Subgroup.centralizer ({y} : Set (MulAut W)) with hB₁def
   have hB₁A : B₁ ≤ A := inf_le_left
   have hmemB₁ : ∀ x, x ∈ B₁ ↔ x ∈ A ∧ x * y = y * x := fun x => by
-    rw [hB₁def, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+    rw [hB₁def, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hsplit : ∀ x ∈ A, x ∈ B₁ ∨ a⁻¹ * x ∈ B₁ := by
     intro x hx
     rcases conj_eq_or_eq_inv hPcyc hyP hy3 hy1 (hnP x (hAMC hx) y hyP) with h | h
@@ -1336,7 +1340,8 @@ theorem exists_small_irr (hS : D310USit M T L V t A r k)
     have h := card_autSec_mul hAX hAU
     rw [hc] at h
     unfold rk
-    rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', h]
+    simp only [Nat.padicValNat_def]
+    rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', h]
   have hrk₁ := hrk hAX₁ hAU₁ hcent₁
   have hrk₂ := hrk hAX₂ hAU₂ hcent₂
   have hAc : ∀ x ∈ A, ∀ z ∈ A, x * z = z * x := hS.isA2.isElemAbelian2.1
@@ -1493,7 +1498,8 @@ theorem le_centralizer_of_three_dvd_of_clif (hClif : ClifStep) (hS : D310USit M 
   have hrkaut : rk ↥(autSec A X U) + rk ↥(A ⊓ centSec X U) = rk ↥A := by
     have h := card_autSec_mul hAX hAU
     unfold rk
-    rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', h]
+    simp only [Nat.padicValNat_def]
+    rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', h]
   have hr' : 3 * nB A' Y₁ ≤ rk ↥A' - rk ↥(A' ⊓ fixingSubgroup ↥H (Y₁ : Set (Sec X U))) := by
     rw [hnB, hrkA']
     omega

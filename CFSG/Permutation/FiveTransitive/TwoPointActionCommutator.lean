@@ -17,7 +17,7 @@ theorem apply_eq_one
     Equiv.Perm.isMulCommutative_iff_card_le_two.mpr hcard
   let : CommGroup (Equiv.Perm Y) :=
     { Equiv.Perm.permGroup with mul_comm := isMulCommutative_iff.mp hc }
-  exact Abelianization.commutator_subset_ker f ha
+  exact Group.Abelianization.commutator_le_ker f ha
 
 end FiveTransitive.TwoPointActionCommutator
 

@@ -20,7 +20,7 @@ variable {K : Type u} [Field K]
     (hcard : Nat.card K = q ^ 2)
     (hfixed : Nat.card {x : K // J.conj x = x} = q)
     (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0]) :
-    Abelianization (unitaryCoverRoot J hJ) ≃* Multiplicative K :=
+    Group.Abelianization (unitaryCoverRoot J hJ) ≃* Multiplicative K :=
   unitaryCoverQuotientEquiv J q hcard hfixed hJ
 
 @[simp] theorem unitaryCoverAbelianEquiv_of [Finite K] [CharP K 2]
@@ -28,7 +28,7 @@ variable {K : Type u} [Field K]
     (hcard : Nat.card K = q ^ 2)
     (hfixed : Nat.card {x : K // J.conj x = x} = q)
     (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0]) (r : unitaryCoverRoot J hJ) :
-    unitaryCoverAbelianEquiv J q hcard hfixed hJ (Abelianization.of r) =
+    unitaryCoverAbelianEquiv J q hcard hfixed hJ (Group.Abelianization.of r) =
       unitaryCoverRootFirstCoord J hJ r :=
   unitaryCoverQuotientEquiv_mk J q hcard hfixed hJ r
 
@@ -49,7 +49,7 @@ theorem unitaryCoverAbelianAction_parameter [Finite K] [CharP K 2]
     (hcard : Nat.card K = q ^ 2)
     (hfixed : Nat.card {x : K // J.conj x = x} = q)
     (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0])
-    (k : Kˣ) (v : Abelianization (unitaryCoverRoot J hJ)) :
+    (k : Kˣ) (v : Group.Abelianization (unitaryCoverRoot J hJ)) :
     Multiplicative.toAdd (unitaryCoverAbelianEquiv J q hcard hfixed hJ
       (coverAbelianAction (unitaryCoverRoot J hJ) (unitaryCoverTorus J hJ)
         (unitaryCoverTorus_le_normalizer J hJ)
@@ -59,14 +59,14 @@ theorem unitaryCoverAbelianAction_parameter [Finite K] [CharP K 2]
   obtain ⟨r, rfl⟩ := QuotientGroup.mk'_surjective (commutator (unitaryCoverRoot J hJ)) v
   obtain ⟨z, rfl⟩ := (unitaryCoverRootEquiv J hJ).surjective r
   change Multiplicative.toAdd (unitaryCoverAbelianEquiv J q hcard hfixed hJ
-    (Abelianization.map _ (Abelianization.of (unitaryCoverRootEquiv J hJ z)))) = _
-  rw [Abelianization.map_of]
+    (Group.Abelianization.map _ (Group.Abelianization.of (unitaryCoverRootEquiv J hJ z)))) = _
+  rw [Group.Abelianization.map_of]
   change Multiplicative.toAdd (unitaryCoverAbelianEquiv J q hcard hfixed hJ
-    (Abelianization.of (coverNormalizerAction (unitaryCoverRoot J hJ) (unitaryCoverTorus J hJ)
+    (Group.Abelianization.of (coverNormalizerAction (unitaryCoverRoot J hJ) (unitaryCoverTorus J hJ)
       (unitaryCoverTorus_le_normalizer J hJ)
       ((hermitianTorusPSU J hJ).rangeRestrict k) (unitaryCoverRootEquiv J hJ z)))) =
     (unitaryCoverScalar J k : K) * Multiplicative.toAdd
-      (unitaryCoverAbelianEquiv J q hcard hfixed hJ (Abelianization.of (unitaryCoverRootEquiv J hJ z)))
+      (unitaryCoverAbelianEquiv J q hcard hfixed hJ (Group.Abelianization.of (unitaryCoverRootEquiv J hJ z)))
   rw [unitaryCoverNormalizerAction_root,
     unitaryCoverAbelianEquiv_of, unitaryCoverAbelianEquiv_of,
     unitaryCoverRootFirstCoord_apply, unitaryCoverRootFirstCoord_apply]
@@ -112,7 +112,7 @@ theorem unitaryCoverAbelianAction_equivariant [Finite K] [CharP K 2]
     (hcard : Nat.card K = q ^ 2)
     (hfixed : Nat.card {x : K // J.conj x = x} = q)
     (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0])
-    (t : unitaryCoverTorus J hJ) (v : Abelianization (unitaryCoverRoot J hJ)) :
+    (t : unitaryCoverTorus J hJ) (v : Group.Abelianization (unitaryCoverRoot J hJ)) :
     Multiplicative.toAdd (unitaryCoverAbelianEquiv J q hcard hfixed hJ
       (coverAbelianAction (unitaryCoverRoot J hJ) (unitaryCoverTorus J hJ)
         (unitaryCoverTorus_le_normalizer J hJ) t v)) =
@@ -157,7 +157,7 @@ theorem unitaryCoverMixedInvariant_eq_zero [Finite K] [CharP K 2]
     (hfixed : Nat.card {x : K // J.conj x = x} = 2 ^ f)
     (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0])
     (b : Additive (commutator (unitaryCoverRoot J hJ)) →+
-      Additive (Abelianization (unitaryCoverRoot J hJ)) →+ ZMod 2)
+      Additive (Group.Abelianization (unitaryCoverRoot J hJ)) →+ ZMod 2)
     (hinvariant : CoverMixedInvariant (unitaryCoverRoot J hJ) (unitaryCoverTorus J hJ)
       (unitaryCoverTorus_le_normalizer J hJ) b) : b = 0 := by
   have hq : 2 < 2 ^ f := by
@@ -177,9 +177,9 @@ theorem unitaryCoverMixedInvariant_eq_zero [Finite K] [CharP K 2]
     apply Subtype.ext
     simpa only [ht, hnorm, one_mul] using
       unitaryCoverDerivedAction_equivariant J (2 ^ f) hcard hfixed hJ t w
-  let e : Additive (Abelianization (unitaryCoverRoot J hJ)) ≃+ K :=
+  let e : Additive (Group.Abelianization (unitaryCoverRoot J hJ)) ≃+ K :=
     MulEquiv.toAdditiveLeft (unitaryCoverAbelianEquiv J (2 ^ f) hcard hfixed hJ)
-  have hequiv (v : Abelianization (unitaryCoverRoot J hJ)) :
+  have hequiv (v : Group.Abelianization (unitaryCoverRoot J hJ)) :
       e (Additive.ofMul (coverAbelianAction (unitaryCoverRoot J hJ) (unitaryCoverTorus J hJ)
         (unitaryCoverTorus_le_normalizer J hJ) t v)) = (h.val : K) * e (Additive.ofMul v) := by
     exact (unitaryCoverAbelianAction_equivariant J (2 ^ f) hcard hfixed hJ t v).trans
@@ -215,11 +215,11 @@ theorem unitaryCoverAbelianInvariant_eq_zero [Finite K] [CharP K 2]
     (hcard : Nat.card K = (2 ^ f) ^ 2)
     (hfixed : Nat.card {x : K // J.conj x = x} = 2 ^ f)
     (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0])
-    (b : Additive (Abelianization (unitaryCoverRoot J hJ)) →+
-      Additive (Abelianization (unitaryCoverRoot J hJ)) →+ ZMod 2)
+    (b : Additive (Group.Abelianization (unitaryCoverRoot J hJ)) →+
+      Additive (Group.Abelianization (unitaryCoverRoot J hJ)) →+ ZMod 2)
     (hinvariant : CoverAbelianInvariant (unitaryCoverRoot J hJ) (unitaryCoverTorus J hJ)
       (unitaryCoverTorus_le_normalizer J hJ) b) : b = 0 := by
-  let e : Additive (Abelianization (unitaryCoverRoot J hJ)) ≃+ K :=
+  let e : Additive (Group.Abelianization (unitaryCoverRoot J hJ)) ≃+ K :=
     MulEquiv.toAdditiveLeft (unitaryCoverAbelianEquiv J (2 ^ f) hcard hfixed hJ)
   let c : K →+ K →+ ZMod 2 :=
     (b.compl₂ e.symm.toAddMonoidHom).comp e.symm.toAddMonoidHom

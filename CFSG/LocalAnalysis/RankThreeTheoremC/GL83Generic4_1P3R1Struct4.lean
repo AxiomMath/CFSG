@@ -20,7 +20,7 @@ theorem r1s_eq_one_of_center_sylow {L : Type*} [Group L] [Finite L] [Group.IsPer
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set V := MonoidHom.transfer (MonoidHom.id (S : Subgroup L)) with hV
   have hker : ⊤ ≤ V.ker := by
-    have h1 := Abelianization.commutator_subset_ker V
+    have h1 := Group.Abelianization.commutator_le_ker V
     rwa [Group.IsPerfect.commutator_eq_top] at h1
   have hVz : V z = 1 := MonoidHom.mem_ker.mp (hker (mem_top z))
   have key : ∀ (k : ℕ) (g₀ : L), g₀⁻¹ * z ^ k * g₀ ∈ (S : Subgroup L) →

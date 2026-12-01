@@ -80,11 +80,11 @@ namespace KuHyp
 
 variable [Finite G] {T M H P : Subgroup G} {z : G}
 
-theorem fpf_pCore_of_order_three [KuLeaf LeafExistsIsParabolicL1]
+theorem fpf_pCore_of_order_three (hPar : KuLeaf LeafExistsIsParabolicL1)
     (h : KuHyp G T M H P z) {y : G} (hy : y ∈ oTwoUpper M)
     (hy3 : orderOf y = 3) : ∀ v ∈ pCoreOf 2 M, y * v = v * y → v = 1 := by
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  obtain ⟨a, b, hP⟩ := h.exists_isParabolic_L1
+  obtain ⟨a, b, hP⟩ := h.exists_isParabolic_L1 hPar
   have hb1 : b ≠ 1 := by
     intro hb
     have hnt : Nontrivial ↥(pCoreOf 2 M) :=
@@ -95,8 +95,8 @@ theorem fpf_pCore_of_order_three [KuLeaf LeafExistsIsParabolicL1]
   have hb3 : orderOf b = 3 := orderOf_eq_prime hP.hb hb1
   have hfac : (Nat.card (oTwoUpper M)).factorization 3 = 1 := by
     rw [hP.card, Nat.factorization_def _ Nat.prime_three]
-    rw [show (960 : ℕ) = 3 * 320 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.self (by norm_num), padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    rw [show (960 : ℕ) = 3 * 320 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),
+      Nat.multiplicity_self (by norm_num), multiplicity_eq_zero_of_not_dvd (by norm_num)]
   intro v hv hvy
   obtain ⟨g, hgK, hgz⟩ := conj_zpowers_of_factorization hfac hy hP.mem_b hy3 hb3
   have hvb : Commute v (g * b * g⁻¹) := by
@@ -194,8 +194,8 @@ theorem exists_invol_commute (h : KuHyp G T M H P z) {y : G} (hyM : y ∈ M) (hy
   have hc1 : c = 1 := Subtype.ext h1
   rw [hc1, map_one]
 
-theorem invol_M_conj_z [KuLeaf LeafEqKuAOfElemAbelian] [KuLeaf LeafTInfCentralizerKuWLeKuA]
-    [KuLeaf LeafKuV2LeKuW]
+theorem invol_M_conj_z (hKuEq : KuLeaf LeafEqKuAOfElemAbelian)
+    (hKuT : KuLeaf LeafTInfCentralizerKuWLeKuA) (hKuV2 : KuLeaf LeafKuV2LeKuW)
     (h : KuHyp G T M H P z)
     (Ψ : KuA6Model (kuA P H) (kuW P H) (kuV2 T M) (kuN P H) z) {i : G} (hiM : i ∈ M)
     (hi : i * i = 1) (hi1 : i ≠ 1) : ∃ g : G, g * z * g⁻¹ = i := by
@@ -219,7 +219,7 @@ theorem invol_M_conj_z [KuLeaf LeafEqKuAOfElemAbelian] [KuLeaf LeafTInfCentraliz
     by_contra hcon
     have hVA : pCoreOf 2 M ≤ kuA P H := fun x hx => Classical.byContradiction fun hx' => hcon ⟨x, hx, hx'⟩
     have heq : kuA P H ⊓ pCoreOf 2 M = pCoreOf 2 M := inf_eq_right.mpr hVA
-    have hk := h.kuA_inf_pCore_M
+    have hk := h.kuA_inf_pCore_M hKuEq hKuT hKuV2
     rw [heq] at hk
     have hc := h.card_kuV2
     rw [← hk, h.vCard] at hc

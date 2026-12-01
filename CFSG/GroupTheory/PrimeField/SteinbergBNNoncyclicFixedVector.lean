@@ -68,7 +68,7 @@ theorem exists_fixed_of_pow_eq_one {k V A : Type*} [Field k] [AddCommGroup V] [M
     apply H g hg1 _ hne
     rw [map_sum]
     have hf : ∀ i, ρ g (ρ (g ^ i) v) = ρ (g ^ (i + 1)) v := fun i => by
-      rw [pow_succ', map_mul, Module.End.mul_apply]
+      rw [pow_succ', map_mul, mul_apply_eq_comp]
     simp only [hf]
     have := Finset.sum_range_succ' (fun i => ρ (g ^ i) v) r
     rw [Finset.sum_range_succ, hg, pow_zero] at this
@@ -87,7 +87,7 @@ theorem exists_fixed_of_pow_eq_one {k V A : Type*} [Field k] [AddCommGroup V] [M
       ρ (x ^ i) (∑ j ∈ Finset.range r, ρ ((y ^ i) ^ j) v) := fun i _ => by
     rw [map_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [← Module.End.mul_apply, ← map_mul, mul_pow, ← pow_mul, ← pow_mul, mul_comm i j]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_pow, ← pow_mul, ← pow_mul, mul_comm i j]
   rw [Finset.sum_congr rfl hterm] at hsum
   obtain ⟨r', rfl⟩ : ∃ r', r = r' + 1 := ⟨r - 1, by have := hr.pos; omega⟩
   rw [Finset.sum_range_succ'] at hsum
@@ -96,7 +96,7 @@ theorem exists_fixed_of_pow_eq_one {k V A : Type*} [Field k] [AddCommGroup V] [M
       (pow_ne_one_of_lt_orderOf (Nat.succ_ne_zero i)
         (by rw [hyo]; exact Nat.succ_lt_succ (Finset.mem_range.1 hi))), map_zero]),
     zero_add] at hsum
-  simp only [pow_zero, one_pow, map_one, Module.End.one_apply, Finset.sum_const,
+  simp only [pow_zero, one_pow, map_one, one_apply_eq_self, Finset.sum_const,
     Finset.card_range] at hsum
   rw [← Nat.cast_smul_eq_nsmul k] at hsum
   exact (smul_eq_zero.1 hsum).resolve_left hrk

@@ -79,7 +79,7 @@ theorem map_centralizer (x : S.X) :
   simp only [mem_map, mem_inf, mem_centralizer_singleton_iff]
   constructor
   · rintro ⟨y, hy, rfl⟩
-    exact ⟨S.mem_L y, by rw [← map_mul, ← map_mul, hy]⟩
+    exact ⟨S.mem_L y, hy.map S.φ⟩
   · rintro ⟨hgL, hg⟩
     obtain ⟨y, rfl⟩ := S.exists_eq_of_mem_L hgL
     refine ⟨y, S.hφ ?_, rfl⟩

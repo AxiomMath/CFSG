@@ -53,7 +53,7 @@ theorem nilpotent_class_two_of_characteristic_abelian_central
       commutator Value ≤ Subgroup.center Value := by
     intro index
     induction index using Nat.strong_induction_on with
-    | h index inductionHypothesis =>
+    | ind index inductionHypothesis =>
       intro hvanishing
       by_cases hsmall : index ≤ 2
       · have htwo : (⊤ : Subgroup Value).lowerCentralSeries 2 = ⊥ := by
@@ -144,7 +144,7 @@ theorem odd_pGroup_normalized_actor_fixed_order_prime_lemma
         otherAction otherElement element = element := by
     intro cardinal
     induction cardinal using Nat.strong_induction_on with
-    | h cardinal inductionHypothesis =>
+    | ind cardinal inductionHypothesis =>
       intro ValueGroup groupInstance finiteInstance hcardinal actorAction otherAction
         hgroup hgroupCoprime hactionsCompatibility hfixedCentralized
       let : MulDistribMulAction Actor ValueGroup :=

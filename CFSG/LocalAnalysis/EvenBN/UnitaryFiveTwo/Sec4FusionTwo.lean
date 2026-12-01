@@ -48,7 +48,7 @@ theorem relIndex_centralizer_eq_ncard {G : Type*} [Group G] (X : Subgroup G) (t 
   have hstab : MulAction.stabilizer X t = (centralizer ({t} : Set G)).subgroupOf X := by
     ext x
     rw [MulAction.mem_stabilizer_iff, hsmul, mem_subgroupOf, mem_centralizer_singleton_iff,
-      mul_inv_eq_iff_eq_mul, eq_comm]
+      mul_inv_eq_iff_eq_mul, commute_iff_eq]
   have horb : MulAction.orbit X t = {y : G | ∃ x ∈ X, x⁻¹ * t * x = y} := by
     ext y
     rw [MulAction.mem_orbit_iff]

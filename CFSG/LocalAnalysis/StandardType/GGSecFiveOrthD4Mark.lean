@@ -90,7 +90,7 @@ theorem ggOrthD4_marking
   have hx3 : x ^ 3 = 1 := habel.2 x hxBs
   have hx1 : x ≠ 1 := (S.cfg.1.1).1.2.2.2.2.2.2.1.2.2.1
   have hxord : orderOf x = 3 := by
-    refine orderOf_eq_of_pow_and_pow_div_prime (n := 3) (by norm_num) hx3 ?_
+    refine orderOf_eq_of_pow_and_pow_div_prime (n := 3) hx3 ?_
     intro p hpp hpdvd
     have hp3 : p = 3 := (Nat.prime_dvd_prime_iff_eq hpp (by norm_num)).mp hpdvd
     rw [hp3]

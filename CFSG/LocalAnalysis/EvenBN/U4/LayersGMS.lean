@@ -30,7 +30,7 @@ theorem centralizer_singleton_subgroupOf {t : G} (ht : t ∈ H) :
     centralizer ({⟨t, ht⟩} : Set H) = (centralizer ({t} : Set G)).subgroupOf H := by
   ext x
   rw [mem_subgroupOf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
-    Subtype.ext_iff]
+    commute_iff_eq, commute_iff_eq, Subtype.ext_iff]
   rfl
 
 theorem normalizer_subgroupOf' (hA : A ≤ H) :

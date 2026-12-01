@@ -2049,7 +2049,9 @@ theorem as_E_6_26 : E_6_26 := by
       have hcard := CFSG.Quasithin.VolI.E54.card_le_two_pow_pRank_of_le hVS hV
       have h2 : rk (IntMod V hV) ≤ CFSG.Open.pRank 2 S := by
         show padicValNat 2 (Nat.card V) ≤ _
-        calc padicValNat 2 (Nat.card V) ≤ Nat.log 2 (Nat.card V) := padicValNat_le_nat_log _
+        have hlog : padicValNat 2 (Nat.card V) ≤ Nat.log 2 (Nat.card V) :=
+          by simpa only [Nat.padicValNat_def] using multiplicity_le_nat_log (p := 2) _
+        calc padicValNat 2 (Nat.card V) ≤ Nat.log 2 (Nat.card V) := hlog
           _ ≤ Nat.log 2 (2 ^ CFSG.Open.pRank 2 S) := Nat.log_mono_right hcard
           _ = CFSG.Open.pRank 2 S := Nat.log_pow (by norm_num) _
       have h3 : rParam V ≤ (j : ℕ∞) := h1.trans (by exact_mod_cast h2.trans hpS)
@@ -2093,7 +2095,9 @@ theorem as_E_6_27
   have hrk : rk (IntMod V h.isElemAbelian) ≤
       CFSG.Open.pRank 2 (M ⊓ Subgroup.centralizer (U : Set G)) := by
     show padicValNat 2 (Nat.card V) ≤ _
-    calc padicValNat 2 (Nat.card V) ≤ Nat.log 2 (Nat.card V) := padicValNat_le_nat_log _
+    have hlog : padicValNat 2 (Nat.card V) ≤ Nat.log 2 (Nat.card V) :=
+      by simpa only [Nat.padicValNat_def] using multiplicity_le_nat_log (p := 2) _
+    calc padicValNat 2 (Nat.card V) ≤ Nat.log 2 (Nat.card V) := hlog
       _ ≤ Nat.log 2 (2 ^ CFSG.Open.pRank 2 (M ⊓ Subgroup.centralizer (U : Set G))) :=
           Nat.log_mono_right hcard
       _ = CFSG.Open.pRank 2 (M ⊓ Subgroup.centralizer (U : Set G)) := Nat.log_pow (by norm_num) _

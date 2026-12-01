@@ -62,7 +62,7 @@ theorem sec4FCl_ctrQ_dvd_centralizer [Finite G] {L : Subgroup G} (hL : IsOmega7G
     intro k
     have hcomm : ((Subgroup.inclusion hKL k : ↥L) : G) * s =
         s * ((Subgroup.inclusion hKL k : ↥L) : G) := by
-      simpa using Subgroup.mem_centralizer_singleton_iff.mp (hKs k.2)
+      simpa using (Subgroup.mem_centralizer_singleton_iff.mp (hKs k.2)).eq
     have hl : ((Subgroup.inclusion hKL k : ↥L) : G) =
         s * (Subgroup.inclusion hKL k : ↥L) * s⁻¹ := by
       rw [← hcomm]
@@ -71,7 +71,7 @@ theorem sec4FCl_ctrQ_dvd_centralizer [Finite G] {L : Subgroup G} (hL : IsOmega7G
     have h2' : f k = y * f k * y⁻¹ := by
       rw [hf_apply k]
       exact h2
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]
     nth_rewrite 1 [h2']
     group
   let C : Subgroup (ProjOrth Sec4IQ) := Subgroup.centralizer ({y} : Set (ProjOrth Sec4IQ))

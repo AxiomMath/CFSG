@@ -81,7 +81,7 @@ theorem aSet_normalizes {A : Subgroup (MulAut W)} (hA : A ∈ E3.aSet 2 Mb) {a :
     simp only [b.2, true_and, mul_mem b.2 ha]
     tauto
   have hfix : fixV A₀ = fixV A := hAfix A₀ inf_le_left (by
-    rw [E3.mQuot, Subgroup.relIndex, hidx, padicValNat.self (by norm_num)]
+    rw [E3.mQuot, Subgroup.relIndex, hidx, Nat.padicValNat_def, Nat.multiplicity_self (by norm_num)]
     norm_num)
   have hP : IsPGroup 2 ↥A₀ := fun g => ⟨1, Subtype.ext (by
     simpa using hAab.2 g g.2.1)⟩

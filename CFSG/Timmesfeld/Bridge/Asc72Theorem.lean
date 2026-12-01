@@ -38,7 +38,7 @@ theorem commutator_ne_top_of_l2Wreath {K : Type*} [Group K] {f n : ℕ} (hn : 2 
   intro htop
   set φ : K →* ℤˣ :=
     Equiv.Perm.sign.comp ((SemidirectProduct.rightHom).comp e.toMonoidHom) with hφ
-  have hker : commutator K ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : commutator K ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   rw [htop] at hker
   set σ : Equiv.Perm (Fin n) := Equiv.swap ⟨0, by omega⟩ ⟨1, by omega⟩
   obtain ⟨k, hk⟩ := e.surjective (SemidirectProduct.inr σ)
@@ -50,10 +50,10 @@ theorem commutator_ne_top_of_l2Wreath {K : Type*} [Group K] {f n : ℕ} (hn : 2 
 theorem top_eq_bot_of_isSolvable_of_commutator_eq_top {K : Type*} [Group K]
     (hsol : Group.IsSolvable K) (htop : commutator K = ⊤) : (⊤ : Subgroup K) = ⊥ := by
   obtain ⟨n, hn⟩ := (Group.isSolvable_def K).mp hsol
-  have hall : ∀ m, derivedSeries K m = ⊤ := fun m => by
+  have hall : ∀ m, Subgroup.derivedSeries K m = ⊤ := fun m => by
     induction m with
     | zero => rfl
-    | succ m ih => rw [derivedSeries_succ, ih, ← commutator_def, htop]
+    | succ m ih => rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def, htop]
   rw [← hall n, hn]
 
 theorem eq_of_commute_of_odd {G : Type*} [Group G] {D : Set G} (hD : IsOddTransp D)

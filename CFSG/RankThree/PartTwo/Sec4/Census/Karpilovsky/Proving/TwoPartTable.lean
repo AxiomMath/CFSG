@@ -11,8 +11,8 @@ open CFSG.EvenSporadicStandard CFSG.RankThree.PartTwo.Sec4.Census
 
 theorem factorization_pow_mul (p k m : ℕ) [hp : Fact p.Prime] (hm : ¬ p ∣ m) (hm0 : m ≠ 0) :
     (p ^ k * m).factorization p = k := by
-  rw [Nat.factorization_def _ hp.out, padicValNat.mul (pow_ne_zero _ hp.out.ne_zero) hm0,
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hm, add_zero]
+  rw [Nat.factorization_def _ hp.out, Nat.multiplicity_mul (pow_ne_zero _ hp.out.ne_zero) hm0,
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hm, add_zero]
 
 theorem factorization_12_two : (12 : ℕ).factorization 2 = 2 :=
   factorization_pow_mul (p := 2) 2 3 (by norm_num) (by norm_num)

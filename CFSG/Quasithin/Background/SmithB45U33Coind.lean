@@ -95,7 +95,7 @@ theorem nontrivial_coind [Nontrivial M] : Nontrivial (coind σ) := by
     by_cases hg : g ∈ H
     · have hhg : (h : Γ) * g ∈ H := H.mul_mem h.2 hg
       simp only [F, hg, hhg, dite_true]
-      rw [← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul]
       rfl
     · have hhg : (h : Γ) * g ∉ H := fun h' => hg (by
         have := H.mul_mem (H.inv_mem h.2) h'
@@ -132,10 +132,10 @@ variable {W : Type*} [AddCommGroup W] [Module k W] (ρ : Representation k Γ W)
   toFun g := (ρ g).restrict (hX g)
   map_one' := LinearMap.ext fun x => Subtype.ext (by
     change ρ 1 (x : W) = (x : W)
-    rw [map_one, Module.End.one_apply])
+    rw [map_one, one_apply_eq_self])
   map_mul' g g' := LinearMap.ext fun x => Subtype.ext (by
     change ρ (g * g') (x : W) = ρ g (ρ g' (x : W))
-    rw [map_mul, Module.End.mul_apply])
+    rw [map_mul, mul_apply_eq_comp])
 
 theorem subRep_apply (g : Γ) (x : X) : ((subRep ρ X hX g x : X) : W) = ρ g x := rfl
 
@@ -183,10 +183,10 @@ variable {W W' : Type*} [AddCommMonoid W] [Module k W] [AddCommMonoid W'] [Modul
   toFun g := e.toLinearMap ∘ₗ ρ g ∘ₗ e.symm.toLinearMap
   map_one' := LinearMap.ext fun x => by
     change e (ρ 1 (e.symm x)) = x
-    rw [map_one, Module.End.one_apply, LinearEquiv.apply_symm_apply]
+    rw [map_one, one_apply_eq_self, LinearEquiv.apply_symm_apply]
   map_mul' g g' := LinearMap.ext fun x => by
     change e (ρ (g * g') (e.symm x)) = e (ρ g (e.symm (e (ρ g' (e.symm x)))))
-    rw [map_mul, Module.End.mul_apply, LinearEquiv.symm_apply_apply]
+    rw [map_mul, mul_apply_eq_comp, LinearEquiv.symm_apply_apply]
 
 theorem transRep_apply (ρ : Representation k Γ W) (e : W ≃ₗ[k] W') (g : Γ) (x : W') :
     transRep ρ e g x = e (ρ g (e.symm x)) := rfl

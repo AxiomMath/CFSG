@@ -65,7 +65,7 @@ theorem centralizer_le_extendedCentralizer {G : Type*} [Group G] (x : G) :
 theorem extendedCentralizer_inv_mul_mem {G : Type*} [Group G] (x g g' : G)
     (hg : g⁻¹ * x * g = x⁻¹) (hg' : g'⁻¹ * x * g' = x⁻¹) :
     g⁻¹ * g' ∈ Subgroup.centralizer {x} := by
-  rw [Subgroup.mem_centralizer_singleton_iff, ← conj_eq_self_iff_mul_comm]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← conj_eq_self_iff_mul_comm]
   have h1 : g * x⁻¹ * g⁻¹ = x := by
     have := conj_inv_of_conj_eq_inv hg
     calc g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
@@ -78,7 +78,7 @@ theorem extendedCentralizer_inv_mul_mem {G : Type*} [Group G] (x g g' : G)
 theorem conj_eq_of_inv_mul_mem_centralizer {G : Type*} [Group G] (x g g' : G)
     (hg : g ∈ extendedCentralizer x) (hc : g⁻¹ * g' ∈ Subgroup.centralizer {x}) :
     g'⁻¹ * x * g' = g⁻¹ * x * g := by
-  rw [Subgroup.mem_centralizer_singleton_iff, ← conj_eq_self_iff_mul_comm] at hc
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← conj_eq_self_iff_mul_comm] at hc
   have hcinv : (g⁻¹ * g')⁻¹ * x⁻¹ * (g⁻¹ * g') = x⁻¹ := by
     rw [show (g⁻¹ * g')⁻¹ * x⁻¹ * (g⁻¹ * g') = ((g⁻¹ * g')⁻¹ * x * (g⁻¹ * g'))⁻¹ by group, hc]
   have hsplit : g'⁻¹ * x * g' = (g⁻¹ * g')⁻¹ * (g⁻¹ * x * g) * (g⁻¹ * g') := by group

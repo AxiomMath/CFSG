@@ -273,7 +273,7 @@ theorem verifyC_sound {Q : SPt} [Fact Q.pt.p.Prime] (hwf : Q.pt.WF) {c : CWit} (
   have hψδ : ψ * δ = 1 := by
     apply pff_le_eq_one_of_unit P
     intro j
-    rw [LinearEquiv.mul_apply, hδ, hψ]
+    rw [mul_apply_eq_comp, hδ, hψ]
     exact pff_applyWord_reverse_inv P hwf c.psi hpsi (P.unit j)
   have hψinv : ψ⁻¹ = δ := by
     calc ψ⁻¹ = ψ⁻¹ * 1 := by rw [mul_one]
@@ -303,7 +303,7 @@ theorem verifyC_sound {Q : SPt} [Fact Q.pt.p.Prime] (hwf : Q.pt.WF) {c : CWit} (
     show ψ (rj (δ w)) = w - αt w • ht
     rw [hrj, map_sub, map_smul]
     have h1 : ψ (δ w) = w := by
-      rw [← LinearEquiv.mul_apply, hψδ]
+      rw [← mul_apply_eq_comp, hψδ]
       rfl
     rw [h1]
     rfl

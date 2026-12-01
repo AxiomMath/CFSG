@@ -144,7 +144,7 @@ theorem inv_mul_mem_of_card_eq_two_mul {S : Type*} [Group S] [Finite S] {H N : S
     group
   have h5 : (⟨a, ha⟩ : N)⁻¹ * ⟨b, hb⟩ ∈ H' := by
     rw [h4]
-    exact (Subgroup.Normal.conj_mem inferInstance _ h3 c)
+    exact Subgroup.Normal.conj_mem (H := H') _ h3 c
   simpa [hH', Subgroup.mem_subgroupOf] using h5
 
 theorem exists_eq_one_or_eq_of_card_eq_two {S : Type*} [Group S] {H : Subgroup S}

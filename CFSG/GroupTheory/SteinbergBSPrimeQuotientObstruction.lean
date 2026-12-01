@@ -83,7 +83,7 @@ theorem false_of_pointwise_fixed [H.Normal]
       inv_mem' := fun {a} ha =>
         ⟨H.inv_mem ha.1, fun m hm => by rw [inv_smul_eq_iff, ha.2 m hm]⟩ }
   have hKn : Pb ≤ normalizer (K : Set Γ) := le_normalizer_of_conj_mem fun x hx k hk =>
-    ⟨Normal.conj_mem inferInstance k hk.1 x, fun m hm => by
+    ⟨Normal.conj_mem k hk.1 x, fun m hm => by
       rw [mul_smul, mul_smul, hMP x⁻¹ (Pb.inv_mem hx) m hm, hk.2 m hm, hMP x hx m hm]⟩
   rcases hirr K (fun h hh => hh.1) hKn with hK | hK
   · apply hnt
@@ -92,7 +92,7 @@ theorem false_of_pointwise_fixed [H.Normal]
     intro h hh
     have hc : h * x * h⁻¹ * x⁻¹ ∈ K := by
       refine ⟨?_, fun m hm => ?_⟩
-      · have h1 : x * h⁻¹ * x⁻¹ ∈ H := Normal.conj_mem inferInstance _ (H.inv_mem hh) x
+      · have h1 : x * h⁻¹ * x⁻¹ ∈ H := Normal.conj_mem _ (H.inv_mem hh) x
         have h2 := H.mul_mem hh h1
         rwa [show h * (x * h⁻¹ * x⁻¹) = h * x * h⁻¹ * x⁻¹ by group] at h2
       · rw [mul_smul, mul_smul, mul_smul, hMP x⁻¹ (Pb.inv_mem hx) m hm,
@@ -110,7 +110,7 @@ theorem false_of_fixed_conj [H.Normal]
     (hvP : ∀ x ∈ Pb, x • v = v) {h : Γ} (hh : h ∈ H) (h1 : h ≠ 1)
     (hvP' : ∀ x ∈ Pb, (h * x * h⁻¹) • v = v) : False := by
   have hKn : Pb ≤ normalizer ((H ⊓ MulAction.stabilizer Γ v : Subgroup Γ) : Set Γ) :=
-    le_normalizer_of_conj_mem fun x hx k hk => ⟨Normal.conj_mem inferInstance k hk.1 x,
+    le_normalizer_of_conj_mem fun x hx k hk => ⟨Normal.conj_mem k hk.1 x,
       MulAction.mem_stabilizer_iff.2 (by
         rw [mul_smul, mul_smul, hvP x⁻¹ (Pb.inv_mem hx), MulAction.mem_stabilizer_iff.1 hk.2,
           hvP x hx])⟩
@@ -119,7 +119,7 @@ theorem false_of_fixed_conj [H.Normal]
       refine ⟨hh, mem_centralizer_iff.2 fun x hx => ?_⟩
       have hmem : h * x * h⁻¹ * x⁻¹ ∈ H ⊓ MulAction.stabilizer Γ v := by
         refine ⟨?_, ?_⟩
-        · have h2 : x * h⁻¹ * x⁻¹ ∈ H := Normal.conj_mem inferInstance _ (H.inv_mem hh) x
+        · have h2 : x * h⁻¹ * x⁻¹ ∈ H := Normal.conj_mem _ (H.inv_mem hh) x
           have h3 := H.mul_mem hh h2
           rwa [show h * (x * h⁻¹ * x⁻¹) = h * x * h⁻¹ * x⁻¹ by group] at h3
         · exact MulAction.mem_stabilizer_iff.2 (by
@@ -228,7 +228,7 @@ theorem false_of_card_eq_prime_or_sq {Γ X : Type*} [Group Γ] [Finite Γ] [AddC
     rw [h1]
     exact hv
   have hHLn : Pb ≤ normalizer (HL : Set Γ) := le_normalizer_of_conj_mem fun x hx k hk =>
-    ⟨Normal.conj_mem inferInstance k hk.1 x, fun v => by
+    ⟨Normal.conj_mem k hk.1 x, fun v => by
       rw [mul_smul, mul_smul, ← hLP x hx, ← hk.2, ← hLP x⁻¹ (Pb.inv_mem hx)]⟩
   have hmul : ∀ u ∈ L, u ≠ 0 → ∀ w ∈ L, ∃ n : ℤ, w = n • u := by
     intro u hu hu0 w hw
@@ -360,7 +360,7 @@ theorem isPGroup_of_hasNormalPComplement [Finite G] {p : ℕ} [Fact p.Prime] {Q 
       have hc : n * ((⟨x, hQC hx⟩ : C) * n⁻¹ * (⟨x, hQC hx⟩ : C)⁻¹) ∈ N :=
         N.mul_mem hn (hN.conj_mem _ (N.inv_mem hn) _)
       have hcQ : (n : G) * (x * (n : G)⁻¹ * x⁻¹) ∈ Q := by
-        have h1 : (n : G) * x * (n : G)⁻¹ ∈ Q := Normal.conj_mem inferInstance x hx n
+        have h1 : (n : G) * x * (n : G)⁻¹ ∈ Q := Normal.conj_mem x hx n
         have h2 := Q.mul_mem h1 (Q.inv_mem hx)
         rwa [show (n : G) * x * (n : G)⁻¹ * x⁻¹ = (n : G) * (x * (n : G)⁻¹ * x⁻¹) by group]
           at h2
@@ -389,8 +389,8 @@ theorem map_conj_eq_of_normal (V : Subgroup G) [V.Normal] (g : G) :
     V.map (MulAut.conj g).toMonoidHom = V := by
   refine le_antisymm ?_ fun x hx => ⟨g⁻¹ * x * g, ?_, ?_⟩
   · rintro _ ⟨y, hy, rfl⟩
-    exact Normal.conj_mem inferInstance y hy g
-  · have h1 := Normal.conj_mem (inferInstance : V.Normal) x hx g⁻¹
+    exact Normal.conj_mem y hy g
+  · have h1 := Normal.conj_mem x hx g⁻¹
     rwa [inv_inv] at h1
   · change g * (g⁻¹ * x * g) * g⁻¹ = x
     group
@@ -521,7 +521,7 @@ theorem maximal_elementary_sylow_prime_quotient_obstruction {G : Type*} [Group G
   let _ : CommGroup Z := { (inferInstance : Group Z) with mul_comm := hZcomm.is_comm.comm }
   let _ := quotientConjAct Q Z hQZ
   have hsm : ∀ (y z : G) (hz : z ∈ Z), QuotientGroup.mk' Q y • Additive.ofMul (⟨z, hz⟩ : Z) =
-      Additive.ofMul (⟨y * z * y⁻¹, Normal.conj_mem inferInstance z hz y⟩ : Z) :=
+      Additive.ofMul (⟨y * z * y⁻¹, Normal.conj_mem z hz y⟩ : Z) :=
     fun _ _ _ => rfl
   have hZp : IsPGroup p Z := hQ.to_le hCQ
   have hHq : IsPGroup q H := IsElementaryAbelian.isPGroup q H
@@ -592,7 +592,7 @@ theorem maximal_elementary_sylow_prime_quotient_obstruction {G : Type*} [Group G
       inv_mem' := fun {a} ha => ⟨Z.inv_mem ha.fst, V.neg_mem ha.snd⟩ }
   have hV'Z : V' ≤ Z := fun x hx => hx.fst
   have hV'Q : V' ≤ Q := hV'Z.trans hCQ
-  have hV'n : V'.Normal := ⟨fun x hx g => ⟨Normal.conj_mem inferInstance x hx.fst g, by
+  have hV'n : V'.Normal := ⟨fun x hx g => ⟨Normal.conj_mem x hx.fst g, by
     have h1 := hVinv (QuotientGroup.mk' Q g) _ hx.snd
     rwa [hsm] at h1⟩⟩
   have hV'e : IsElementaryAbelian p V' :=
@@ -626,7 +626,7 @@ theorem maximal_elementary_sylow_prime_quotient_obstruction {G : Type*} [Group G
         · exact congrArg Subtype.val (mul_comm' (⟨z, hz⟩ : A) ⟨y, hyA⟩)
       exact fun z hz => mem_centralizer_singleton_iff.1 (hle hz)
     have hgxZ : g⁻¹ * x * g ∈ Z := by
-      have h1 := Normal.conj_mem (inferInstance : Z.Normal) x hxZ g⁻¹
+      have h1 := Normal.conj_mem x hxZ g⁻¹
       rwa [inv_inv] at h1
     have hPx := hcent x hxZ hxA
     have hPgx := hcent _ hgxZ hgxA

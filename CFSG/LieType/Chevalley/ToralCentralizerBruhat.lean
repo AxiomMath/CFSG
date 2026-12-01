@@ -29,7 +29,8 @@ variable (τ K) in
 theorem conj_eq_iff_mem_centralizer {a : Fin τ.rank → Kˣ} {g : ModGL τ K} :
     rootDiagUnit τ a * g * (rootDiagUnit τ a)⁻¹ = g ↔
       g ∈ Subgroup.centralizer {rootDiagUnit τ a} := by
-  rw [Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul, eq_comm]
+  rw [Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul, Commute, SemiconjBy,
+    eq_comm]
 
 theorem mem_toralCentralizer {a : Fin τ.rank → Kˣ} {g : ModGL τ K} :
     g ∈ toralCentralizer τ K a ↔
@@ -149,7 +150,7 @@ theorem conj_canonicalRep_rootVec
     ((rootDiagUnit τ a * canonicalRep (coxeterSystem τ) K w * (rootDiagUnit τ a)⁻¹ : ModGL τ K) :
         Module.End K (RootModule τ K)) (rootVec τ K α) =
       ((((rootChar a α)⁻¹ * rootChar a (w • α)) : Kˣ) : K) • ((c : K) • rootVec τ K (w • α)) := by
-  rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+  rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
     rootDiagUnit_inv_rootVec a hα, map_smul, hc, map_smul, map_smul]
   rw [show ((rootDiagUnit τ a : ModGL τ K) : Module.End K (RootModule τ K)) = rootDiag a from rfl,
     rootDiag_rootVec _ (IsRoot.smul hα w)]
@@ -186,7 +187,7 @@ theorem conj_canonicalRep_eq_iff
       have h1 := conj_canonicalRep_rootVec a w hα hc
       have hw' : ∀ v, rootChar a (w • v) = rootChar a v := hw
       rw [hw', inv_mul_cancel, Units.val_one, one_smul, heq, Units.val_mul,
-        Module.End.mul_apply, hc, map_smul, smul_inv_smul] at h1
+        mul_apply_eq_comp, hc, map_smul, smul_inv_smul] at h1
       have h2 : (c : K) • ((t : Module.End K (RootModule τ K)) (rootVec τ K β)) =
           (c : K) • rootVec τ K β := h1
       have h3 := congrArg (fun v => ((c⁻¹ : Kˣ) : K) • v) h2

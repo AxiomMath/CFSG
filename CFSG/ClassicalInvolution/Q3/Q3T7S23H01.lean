@@ -24,7 +24,6 @@ public import CFSG.Sporadic.J4.QTOutChar
 public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
 
 namespace CFSG.ClassicalInvolution.Q3.Q3T7S23
 
@@ -70,7 +69,7 @@ theorem spin_twin_sq_false3 (hodd : Odd (Nat.card F)) (hQ : (polarBilin Q).Nonde
     rw [hμ w, QuadraticMap.map_smul, smul_eq_mul] at h1
     exact mul_right_cancel₀ hw (by rw [one_mul]; exact h1)
   have hθcc : θ c * θ c = 1 := LinearEquiv.ext fun v => by
-    rw [LinearEquiv.mul_apply, hμ v, map_smul, hμ v, smul_smul, hμ2, one_smul]
+    rw [mul_apply_eq_comp, hμ v, map_smul, hμ v, smul_smul, hμ2, one_smul]
     rfl
   have hxx' : θ x * θ x' = 1 := by
     rw [← map_mul, ← hcc, map_mul]
@@ -134,7 +133,7 @@ theorem spin_twin_sq_false3 (hodd : Odd (Nat.card F)) (hQ : (polarBilin Q).Nonde
     have hms : minusSp (twinInv F₁ (J2 F) (J2 F) * LinearEquiv.neg F) =
         plusSp (twinInv F₁ (J2 F) (J2 F)) := by
       ext v
-      rw [mem_minusSp, mem_plusSp, LinearEquiv.mul_apply, LinearEquiv.neg_apply, map_neg, neg_inj]
+      rw [mem_minusSp, mem_plusSp, mul_apply_eq_comp, LinearEquiv.neg_apply, map_neg, neg_inj]
     rw [hθv, hθc, hneg, hms, finrank_plusSp_twinInv h2 F₁ hAA hAA hdetu] at h4
     exact hV4 h4
 

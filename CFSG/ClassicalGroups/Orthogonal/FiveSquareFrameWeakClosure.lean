@@ -138,14 +138,14 @@ theorem rD_ne_one : rD ≠ 1 := by
   intro h
   have h' : ((rD : G) : V ≃ₗ[F] V) (e 0) = ((1 : G) : V ≃ₗ[F] V) (e 0) := by rw [h]
   rw [rD_e0] at h'
-  simp only [Subgroup.coe_one, LinearEquiv.coe_one, id_eq] at h'
+  simp only [Subgroup.coe_one, FunLike.coe_one_eq_id, id_eq] at h'
   exact e_ne (by decide : (0 : Fin 5) ≠ 1) h'.symm
 
 theorem sD_ne_one : sD ≠ 1 := by
   intro h
   have h' : ((sD : G) : V ≃ₗ[F] V) (e 0) = ((1 : G) : V ≃ₗ[F] V) (e 0) := by rw [h]
   rw [sD_e0] at h'
-  simp only [Subgroup.coe_one, LinearEquiv.coe_one, id_eq] at h'
+  simp only [Subgroup.coe_one, FunLike.coe_one_eq_id, id_eq] at h'
   exact e_ne (by decide : (2 : Fin 5) ≠ 0) h'
 
 theorem rD_ne_sD : rD ≠ sD := by
@@ -240,7 +240,7 @@ noncomputable def hadamardLinear : V ≃ₗ[F] V :=
 theorem hadamardLinear_apply (x : V) :
     hadamardLinear x =
       x - (2 * x 4) • e 4 - (4 * x 0 + x 1 + x 2 + x 3) • hadamardP := by
-  rw [hadamardLinear, LinearEquiv.mul_apply]
+  rw [hadamardLinear, mul_apply_eq_comp]
   have hp : Q hadamardP ≠ 0 :=
     Q_hadamardP ▸ (by decide : (1 : F) ≠ 0)
   have hq : Q hadamardQ ≠ 0 :=

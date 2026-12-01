@@ -49,7 +49,7 @@ theorem exists_symplectic_basis_pair {V : Type*} [AddCommGroup V] [Module K V]
   have hc' : ∀ x y, B (c x) (c y) = Matrix.J (Fin m') K x y := fun x y => by
     rw [← hc, LinearMap.BilinForm.toMatrix_apply, LinearMap.BilinForm.restrict_apply,
       LinearMap.domRestrict_apply]
-  obtain ⟨b, hb, hbd⟩ := hAlt.exists_basis_apply_eq_J_of_basis_orthogonal_span_pair hnd hfe c hc'
+  obtain ⟨b, hb, hbd⟩ := hAlt.exists_basis_apply_eq_J_of_basis_orthogonal_span_pair hfe c hc'
   exact ⟨m', b, hb, by rw [hbd]; simp, by rw [hbd]; simp⟩
 
 theorem exists_symplectic_basis (u w : Fin (m + 1) ⊕ Fin (m + 1) → K) (h : form u w = 1) :
@@ -112,7 +112,7 @@ theorem exists_symplectic_basis_two (u₁ w₁ u₂ w₂ : Fin (m + 1 + 1) ⊕ F
   obtain ⟨m', c, hc, hcl, hcr⟩ := exists_symplectic_basis_pair hZ hZnd hfe₂
   have hc' : ∀ x y, B (c x) (c y) = Matrix.J (Fin (m' + 1)) K x y := fun x y => by
     rw [← hc x y, LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply]
-  obtain ⟨b, hb, hbd⟩ := hAlt.exists_basis_apply_eq_J_of_basis_orthogonal_span_pair hnd hfe₁ c hc'
+  obtain ⟨b, hb, hbd⟩ := hAlt.exists_basis_apply_eq_J_of_basis_orthogonal_span_pair hfe₁ c hc'
   have hm' : m' = m := by
     have h1 := Module.finrank_eq_card_basis b
     rw [Module.finrank_pi] at h1

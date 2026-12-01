@@ -35,7 +35,7 @@ theorem s16c1610_card_of_realizes_nat {ι : Type} [Fintype ι] [DecidableEq ι] 
 theorem s16c1610_rk_of_card_two_pow {A : Type*} [Group A] {e : ℕ} (h : Nat.card A = 2 ^ e) :
     rk A = e := by
   unfold rk
-  rw [h, padicValNat.prime_pow]
+  rw [h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem s16c1610_rk_natOmegaPlus {H : Subgroup (MulAut V)} {U : Subgroup V} {n a : ℕ}
     (h : NatOmegaPlus H U ⊥ n a) : rk ↥U = a * n := by

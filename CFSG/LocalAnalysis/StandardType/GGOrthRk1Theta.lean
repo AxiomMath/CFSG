@@ -126,7 +126,7 @@ theorem TBJOmData.exists_rk1_theta (Δ : TBJOmData Q p A r)
       (by
         intro g h
         ext v
-        simp only [LinearEquiv.trans_apply, LinearEquiv.mul_apply, map_mul,
+        simp only [LinearEquiv.trans_apply, mul_apply_eq_comp, map_mul,
           LinearEquiv.prodCongr_apply, LinearEquiv.refl_apply,
           LinearEquiv.symm_apply_apply])
   have θ_apply : ∀ (g : Matrix.SpecialLinearGroup (Fin 2) K) (v : V),
@@ -228,7 +228,7 @@ theorem TBJOmData.exists_rk1_theta (Δ : TBJOmData Q p A r)
       intro u hu
       exact hle hu
     ext v
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     let x : Δ.D × Δ.D := (L.symm v).1
     let y : W' := (L.symm v).2
     have hyx : L.symm v = (x, y) := rfl

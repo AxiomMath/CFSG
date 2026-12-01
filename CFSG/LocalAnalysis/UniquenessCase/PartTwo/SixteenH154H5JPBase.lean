@@ -64,7 +64,7 @@ theorem s16jp_commSub_commSub {L : Subgroup (MulAut W)} (hperf : Group.IsPerfect
           rw [e1, s16jp_comm_ident]
           exact E.inv_mem hgen }
     have hker : Ψ.ker = ⊤ := by
-      have := Abelianization.commutator_subset_ker Ψ
+      have := Group.Abelianization.commutator_le_ker Ψ
       rw [Group.IsPerfect.commutator_eq_top] at this
       exact top_le_iff.mp this
     have h1 : Ψ ⟨x, hx⟩ = 1 := by

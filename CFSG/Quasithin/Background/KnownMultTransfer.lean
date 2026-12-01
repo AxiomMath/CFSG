@@ -33,8 +33,8 @@ theorem mem_commutator_sylow_of_mem_center {p : ℕ} [Fact p.Prime] (P : Sylow p
   classical
   set H : Subgroup X := (P : Subgroup X) with hH
   have haP : a ∈ H := mem_sylow_of_mem_center P haZ hak
-  set ϕ : ↥H →* Abelianization ↥H := Abelianization.of with hϕ
-  have hT : ϕ.transfer a = 1 := Abelianization.commutator_subset_ker _ haX
+  set ϕ : ↥H →* Group.Abelianization ↥H := Group.Abelianization.of with hϕ
+  have hT : ϕ.transfer a = 1 := Group.Abelianization.commutator_le_ker _ haX
   have key : ∀ (k : ℕ) (g₀ : X), g₀⁻¹ * a ^ k * g₀ ∈ H → g₀⁻¹ * a ^ k * g₀ = a ^ k := by
     intro k g₀ _
     have hc : g₀ * a ^ k = a ^ k * g₀ :=
@@ -42,7 +42,7 @@ theorem mem_commutator_sylow_of_mem_center {p : ℕ} [Fact p.Prime] (P : Sylow p
     rw [mul_assoc, ← hc, inv_mul_cancel_left]
   rw [MonoidHom.transfer_eq_pow ϕ a key] at hT
   have hmem : (⟨a ^ H.index, MonoidHom.transfer_eq_pow_aux a key⟩ : ↥H) ∈ commutator ↥H := by
-    rw [← Abelianization.ker_of]
+    rw [← Group.Abelianization.ker_of]
     exact hT
   have hpow : (⟨a ^ H.index, MonoidHom.transfer_eq_pow_aux a key⟩ : ↥H) =
       (⟨a, haP⟩ : ↥H) ^ H.index := Subtype.ext (by simp)

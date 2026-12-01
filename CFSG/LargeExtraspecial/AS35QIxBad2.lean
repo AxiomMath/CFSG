@@ -123,7 +123,7 @@ theorem a0_sq : T.a0 * T.a0 = 1 ∨ T.a0 * T.a0 = S.z := by
 @[expose] noncomputable def CQ : Subgroup G := S.QG ⊓ centralizer {T.xh}
 
 theorem mem_CQ {u : G} : u ∈ T.CQ ↔ u ∈ S.QG ∧ u * T.xh = T.xh * u := by
-  rw [CQ, mem_inf, mem_centralizer_singleton_iff]
+  rw [CQ, mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem mem_CQ_iff {u : G} (hu : u ∈ S.QG) :
     u ∈ T.CQ ↔ (T.β : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl u) = S.cl u := by

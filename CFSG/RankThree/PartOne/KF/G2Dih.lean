@@ -155,7 +155,7 @@ theorem g2rot_cube_ne_one (hp : p.Prime) (h5 : 5 ≤ p) (hζ : ∃ ζ : Kˣ, IsP
 
 theorem orderOf_g2rot (hp : p.Prime) (h5 : 5 ≤ p) (hζ : ∃ ζ : Kˣ, IsPrimitiveRoot ζ p) :
     orderOf (g2rot p K) = 6 := by
-  refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) (g2_braid hp h5) fun q hq hqd => ?_
+  refine orderOf_eq_of_pow_and_pow_div_prime (g2_braid hp h5) fun q hq hqd => ?_
   rcases (Nat.Prime.dvd_mul hq).mp (show q ∣ 2 * 3 from hqd) with h | h
   · obtain rfl := (Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp h
     exact g2rot_cube_ne_one hp h5 hζ

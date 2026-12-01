@@ -392,11 +392,11 @@ theorem le_radicalP_of_isPGroup [Finite K] [CharP K 2] (hq : 4 ≤ Nat.card K)
       intro h _
       exact (Subgroup.mem_center_iff.1 hzc h)
     · rw [hcoe, scalar_apply, mul_diagonal, hBu a b, ← hrs a, one_apply_of_injective P.u_injective,
-        one_apply]
+        Matrix.one_apply]
       split_ifs with hab
       · exact mul_inv_cancel₀ (by rw [hrs a]; exact hs0)
       · exact zero_mul _
-    · rw [hcoe, scalar_apply, mul_diagonal, hBf i j hi hj, one_apply]
+    · rw [hcoe, scalar_apply, mul_diagonal, hBf i j hi hj, Matrix.one_apply]
       split_ifs with hij
       · exact mul_inv_cancel₀ hs0
       · exact zero_mul _

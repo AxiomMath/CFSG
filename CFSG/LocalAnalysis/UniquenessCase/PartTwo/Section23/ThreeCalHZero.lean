@@ -39,7 +39,7 @@ theorem eq_bot_of_isPerfect_of_isSylowIn_normal {L S : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hS2 : IsPGroup 2 (S.subgroupOf L) := hSyl.isPGroup.comap_subtype
   have hnil : Group.IsNilpotent ↥(S.subgroupOf L) := hS2.isNilpotent
-  have : Group.IsSolvable ↥(S.subgroupOf L) := @IsNilpotent.to_isSolvable _ _ hnil
+  have : Group.IsSolvable ↥(S.subgroupOf L) := @Group.IsNilpotent.to_isSolvable _ _ hnil
   have hrel : (S.subgroupOf L).index = S.relIndex L := by
     rw [← Subgroup.relIndex_top_right (H := S.subgroupOf L), ← Subgroup.subgroupOf_self L,
       Subgroup.relIndex_subgroupOf (le_rfl : L ≤ L)]

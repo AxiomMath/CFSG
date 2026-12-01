@@ -335,7 +335,7 @@ theorem uc22p22f_normalizer_barPreimage (M : Subgroup G) (Y : Subgroup (Bar2 M))
   refine uc22p21c_mem_barPreimage.2 ⟨hmem, ?_⟩
   have e : (⟨m * n * m⁻¹, hmem⟩ : ↥M) = ⟨m, hm⟩ * ⟨n, hnM⟩ * (⟨m, hm⟩ : ↥M)⁻¹ := Subtype.ext rfl
   rw [e, map_mul, map_mul, map_inv]
-  exact Normal.conj_mem inferInstance _ hnY _
+  exact Normal.conj_mem _ hnY _
 
 theorem uc22p22f_exists_conj_sylow {p : ℕ} [Fact p.Prime] {K P P' : Subgroup G}
     (hP : CFSG.ABGLocalTools.IsSylowOf p P K) (hP' : CFSG.ABGLocalTools.IsSylowOf p P' K) :
@@ -423,7 +423,8 @@ theorem uc22p22f_conj_decomp {M R : Subgroup G} (hRM : R ≤ M) (hR : (barImage 
     have hrR : uc22p21cPi M ⟨r, hRM hr⟩ ∈ barImage M R :=
       uc22p21c_mem_barImage.2 ⟨⟨r, hRM hr⟩, hr, rfl⟩
     rw [e, map_mul, map_mul, map_inv]
-    exact Normal.conj_mem hR _ hrR _
+    have : (barImage M R).Normal := hR
+    exact Normal.conj_mem _ hrR _
   obtain ⟨m', hm'R, hm'⟩ := uc22p21c_mem_barImage.1 hπx
   refine ⟨(m' : G), hm'R, ⟨((m')⁻¹ * x : ↥M), ?_, ?_⟩, ⟨(x * m'⁻¹ : ↥M), ?_, ?_⟩⟩
   · refine ⟨(m')⁻¹ * x, ?_, rfl⟩

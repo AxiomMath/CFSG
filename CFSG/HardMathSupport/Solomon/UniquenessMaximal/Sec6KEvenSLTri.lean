@@ -90,7 +90,7 @@ theorem exists_triangular_basis {S : Type} [Group S] (hS : IsPGroup 2 S)
     intro s v
     have h1 := eq_one_of_finrank_eq_one hS (qAct ρ L2 hL2inv) hQ2 s
     have := congrArg (fun f => f (Submodule.Quotient.mk v)) h1
-    simp only [qAct_mk, Module.End.one_apply] at this
+    simp only [qAct_mk, one_apply_eq_self] at this
     exact (Submodule.Quotient.eq L2).1 this
   have hL2ne : L2 ≠ ⊤ := fun h => by
     rw [h, finrank_top, hfV] at hL2rank

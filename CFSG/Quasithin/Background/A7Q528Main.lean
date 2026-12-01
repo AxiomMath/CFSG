@@ -42,7 +42,7 @@ theorem eq_top_of_card_quot {ρ : Representation (ZMod 2) A7 M} {H : Subgroup A7
   intro g _ v
   have hg : ρQ g = 1 := MonoidHom.mem_ker.mp (hker ▸ Subgroup.mem_top g)
   have h1 : ρQ g (Submodule.Quotient.mk v) = Submodule.Quotient.mk v := by
-    rw [hg, Module.End.one_apply]
+    rw [hg, one_apply_eq_self]
   have h2 : (Submodule.Quotient.mk (ρ g v) : M ⧸ U') = Submodule.Quotient.mk v := h1
   exact (Submodule.Quotient.eq U').mp h2
 

@@ -21,7 +21,7 @@ theorem mem_of_pow_three_of_map_mem {Q : Type*} [Group Q] (N K' : Subgroup Q) [N
     exact congrArg Subtype.val this
   have hxk : (QuotientGroup.mk x : Q ⧸ K') = QuotientGroup.mk (k⁻¹ * x) := by
     rw [QuotientGroup.eq]
-    have := Subgroup.Normal.conj_mem inferInstance k⁻¹ (K'.inv_mem hk) x⁻¹
+    have := (inferInstance : K'.Normal).conj_mem k⁻¹ (K'.inv_mem hk) x⁻¹
     simpa [mul_assoc] using this
   have h2 : (QuotientGroup.mk x : Q ⧸ K') ^ Nat.card N = 1 := by
     rw [hxk, ← QuotientGroup.mk_pow, h1, QuotientGroup.mk_one]

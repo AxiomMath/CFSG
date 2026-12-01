@@ -442,7 +442,7 @@ theorem MinCounter.false_of_situationH (h22 : Asc76Lemma22) {S : Subgroup G}
     intro e he
     rw [mem_centralizer_singleton_iff]
     rcases mem_fourGroup.mp he with rfl | rfl | rfl | rfl
-    · group
+    · exact Commute.one_left t
     · exact htz₂.symm
     · exact htz₁.symm
     · calc z₂ * z₁ * t = z₂ * (z₁ * t) := by group

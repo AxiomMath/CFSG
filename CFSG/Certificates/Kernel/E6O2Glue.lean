@@ -100,14 +100,14 @@ theorem o2At_conj {y : WeylGroup Tag.E6} {c : ZMod 3} (h : O2At y c) (g : WeylGr
 theorem factorization_E6_two : (51840 : ℕ).factorization 2 = 7 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have e : (51840 : ℕ) = 2 ^ 7 * 405 := by norm_num
-  rw [Nat.factorization_def _ Nat.prime_two, e, padicValNat.mul (by norm_num) (by norm_num),
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+  rw [Nat.factorization_def _ Nat.prime_two, e, Nat.multiplicity_mul (by norm_num) (by norm_num),
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem factorization_E6_five : (51840 : ℕ).factorization 5 = 1 := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have e : (51840 : ℕ) = 5 ^ 1 * 10368 := by norm_num
-  rw [Nat.factorization_def _ (by norm_num), e, padicValNat.mul (by norm_num) (by norm_num),
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+  rw [Nat.factorization_def _ (by norm_num), e, Nat.multiplicity_mul (by norm_num) (by norm_num),
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem prime_dvd_51840 {p : ℕ} (hp : p.Prime) (h : p ∣ 51840) : p = 2 ∨ p = 3 ∨ p = 5 := by
   have e : (51840 : ℕ) = 2 ^ 7 * 3 ^ 4 * 5 := by norm_num

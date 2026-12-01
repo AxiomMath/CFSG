@@ -73,11 +73,11 @@ theorem eq_bot_of_full_of_card_two {F : Type*} [Field F] [Finite F] (hF : Nat.ca
       map_one' := by
         refine LinearMap.ext fun v => ?_
         change ρ 1 v = v
-        rw [map_one, Module.End.one_apply]
+        rw [map_one, one_apply_eq_self]
       map_mul' := fun g h => by
         refine LinearMap.ext fun v => ?_
         change ρ (g * h) v = ρ g (ρ h v)
-        rw [map_mul, Module.End.mul_apply] }
+        rw [map_mul, mul_apply_eq_comp] }
   refine CFSG.LocalAnalysis.GLTheoremA.CatB.Rank3.eq_bot_of_full B' ⟨?_, ?_⟩ ?_ (hfin ▸ heven)
     ρ' ?_ ?_ hcomm hE3 hT hN (hfin ▸ hcard)
   · intro x hx
@@ -193,7 +193,7 @@ theorem exists_full_quadratic_image_of_D4two_marking {G : Type} [Group G] [Finit
     have hzc : z ∈ commutator ↥L := by
       rw [hperf]
       exact Subgroup.mem_top z
-    have hz : f z = 1 := MonoidHom.mem_ker.mp (Abelianization.commutator_subset_ker f hzc)
+    have hz : f z = 1 := MonoidHom.mem_ker.mp (Group.Abelianization.commutator_le_ker f hzc)
     have h2 : z⁻¹ * ggGamma L hN b z = 1 := congrArg Subtype.val hz
     rw [MulAut.one_apply]
     calc ggGamma L hN b z = z * (z⁻¹ * ggGamma L hN b z) := by group
@@ -294,7 +294,7 @@ private theorem ggGamma_eq_one_of_map_eq_one {G : Type} [Group G] {L Bs : Subgro
   have hzc : z ∈ commutator ↥L := by
     rw [hperf]
     exact Subgroup.mem_top z
-  have hz : f z = 1 := MonoidHom.mem_ker.mp (Abelianization.commutator_subset_ker f hzc)
+  have hz : f z = 1 := MonoidHom.mem_ker.mp (Group.Abelianization.commutator_le_ker f hzc)
   have h2 : z⁻¹ * ggGamma L hN b z = 1 := congrArg Subtype.val hz
   rw [MulAut.one_apply]
   calc ggGamma L hN b z = z * (z⁻¹ * ggGamma L hN b z) := by group

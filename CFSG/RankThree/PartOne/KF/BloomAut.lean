@@ -24,7 +24,7 @@ theorem aut_eq_one_of_central_perfect {H : Type*} [Group H] [hperf : Group.IsPer
           _ = h⁻¹ * α h * (k⁻¹ * α k) := by group }
   have hker : φ.ker = ⊤ := by
     rw [eq_top_iff, ← hperf.commutator_eq_top]
-    exact Abelianization.commutator_subset_ker φ
+    exact Group.Abelianization.commutator_le_ker φ
   ext h
   have : φ h = 1 := (MonoidHom.mem_ker.mp (by rw [hker]; trivial))
   have h2 : h⁻¹ * α h = 1 := congrArg Subtype.val this

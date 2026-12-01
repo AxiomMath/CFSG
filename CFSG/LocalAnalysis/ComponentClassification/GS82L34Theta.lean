@@ -68,8 +68,8 @@ theorem theta2
   set C := centralizer ({gb} : Set P) ⊓ ⊤
   have hyC : (y : P) ∈ C := by
     refine Subgroup.mem_inf.mpr ⟨?_, Subgroup.mem_top _⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hyg.eq]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, Commute.eq hyg]
   have h64 : (y : P) ^ 64 = 1 := by
     have := pow_card_eq_one' (G := ↥C) (x := ⟨(y : P), hyC⟩)
     rw [hcard] at this

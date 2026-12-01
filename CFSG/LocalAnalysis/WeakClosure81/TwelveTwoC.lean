@@ -35,13 +35,13 @@ theorem Setting12One.exists_nontrivial_of_cartan [Finite G]
     have h1 : ρ x₀⁻¹ z = z := hcon x₀⁻¹ (T.inv_mem hx₀T) z hz
     have h2 : ρ s' z ∈ Z := (h.stab s').mp (hSB' hs') z hz
     have h3 : ρ x₀ (ρ s' z) = ρ s' z := hcon x₀ hx₀T _ h2
-    rw [map_mul, map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-      LinearEquiv.mul_apply, h1, h3, ← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+    rw [map_mul, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+      mul_apply_eq_comp, h1, h3, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
     rfl
   have hBfix : ∀ b ∈ B, ∀ z ∈ Z, ρ b z = z := by
     intro b hb z hz
     obtain ⟨s, hs, x, hx, rfl⟩ := hBST b hb
-    rw [map_mul, LinearEquiv.mul_apply, hcon x hx z hz, hSfix s hs z hz]
+    rw [map_mul, mul_apply_eq_comp, hcon x hx z hz, hSfix s hs z hz]
   have hA4 : 4 ≤ Nat.card A := by
     rw [h.A_card]
     calc 4 = 2 ^ 2 := by norm_num
@@ -69,7 +69,7 @@ theorem sylow_trivial_of_regular (ρ : G →* LGL 2 V) {S : Sylow 2 G} {T : Subg
   have hconj : x⁻¹ * s * x ∈ (S : Subgroup G) :=
     (Subgroup.mem_set_normalizer_iff''.mp (hT hxT) s).mp hs
   have key : ρ x (ρ (x⁻¹ * s * x) w) = ρ s (ρ x w) := by
-    rw [← LinearEquiv.mul_apply, ← map_mul, ← LinearEquiv.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
     congr 2
     group
   rw [← hxw, ← key, hwfix _ hconj]
@@ -93,7 +93,7 @@ theorem eq_zero_of_fixed_of_odd_mem_borel (ρ : G →* LGL 2 V) {S : Sylow 2 G}
   have hyz : ρ y z ∈ Z := hBZ y (hTB hy) z hz
   have hyfix : ρ y z = z := by
     have : ρ s (ρ y z) = ρ y z := hS s hs _ hyz
-    rw [map_mul, LinearEquiv.mul_apply, this] at hfix
+    rw [map_mul, mul_apply_eq_comp, this] at hfix
     exact hfix
   by_cases hy1 : y = 1
   · exfalso

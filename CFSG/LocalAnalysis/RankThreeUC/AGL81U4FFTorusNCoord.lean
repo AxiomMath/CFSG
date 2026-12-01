@@ -167,7 +167,7 @@ private theorem aeval_scaleAut_coord [CharP F 2] [Algebra (ZMod 2) F] (a : Fin �
         Polynomial.aeval (a i : F) (r * Polynomial.X) =
           Polynomial.aeval (a i : F) r * (a i : F) := fun r => by
       rw [map_mul, Polynomial.aeval_X]
-    rw [pow_succ, ← mul_assoc, e1, e2, Module.End.mul_apply, linOf_apply, hc (scaleAut a x) i,
+    rw [pow_succ, ← mul_assoc, e1, e2, mul_apply_eq_comp, linOf_apply, hc (scaleAut a x) i,
       scaleAut_apply]
     ring
 

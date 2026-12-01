@@ -54,8 +54,8 @@ theorem card_centralizer_equiv {G H : Type} [Group G] [Group H] (φ : G ≃* H) 
     Nat.card ↥(centralizer ({z} : Set G)) = Nat.card ↥(centralizer ({φ z} : Set H)) :=
   Nat.card_congr
     { toFun := fun x => ⟨φ x, by
-        rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-        exact congrArg φ (Subgroup.mem_centralizer_singleton_iff.1 x.2)⟩
+        rw [Subgroup.mem_centralizer_singleton_iff]
+        exact (Subgroup.mem_centralizer_singleton_iff.1 x.2).map φ⟩
       invFun := fun y => ⟨φ.symm y, by
         rw [Subgroup.mem_centralizer_singleton_iff]
         apply φ.injective

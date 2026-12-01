@@ -10,16 +10,17 @@ namespace CFSG.Sporadic.LySchreier
 
 open CFSG.Sporadic.Ly CFSG.Blueprint
 open CFSG.ComponentClassification.OuterAutomorphisms
+open Certificates.certificate3085 (lySeed)
 
 instance lyC_isPerfect :
-    Group.IsPerfect lyC := ⟨commutator_lyC⟩
+    Group.IsPerfect (lyC lySeed) := ⟨commutator_lyC⟩
 
 @[expose] def lyCenterEquiv :
-    lyC ⧸ Subgroup.center lyC ≃* alternatingGroup (Fin 11) :=
+    lyC lySeed ⧸ Subgroup.center (lyC lySeed) ≃* alternatingGroup (Fin 11) :=
   (QuotientGroup.quotientMulEquivOfEq center_lyC).trans lyCoverEquiv
 
 theorem card_center_lyC :
-    Nat.card (Subgroup.center lyC) = 2 := by
+    Nat.card (Subgroup.center (lyC lySeed)) = 2 := by
   rw [center_lyC, zGroup, Nat.card_zpowers, orderOf_zC]
 
 theorem alternating_eleven_not_comm :
@@ -33,7 +34,7 @@ theorem alternating_eleven_not_comm :
     decide
 
 theorem isQuasisimple_lyC :
-    CFSG.IsQuasisimple lyC := by
+    CFSG.IsQuasisimple (lyC lySeed) := by
   have : IsSimpleGroup (alternatingGroup (Fin 11)) := alternatingGroup.isSimpleGroup (by simp)
   refine ⟨lyC_isPerfect, lyCenterEquiv.isSimpleGroup, ?_⟩
   obtain ⟨a, b, hab⟩ := alternating_eleven_not_comm
@@ -44,13 +45,12 @@ theorem isQuasisimple_lyC :
 @[expose] def centralizerCongr {G H : Type*} [Group G] [Group H] (e : G ≃* H) (g : G) :
     Subgroup.centralizer ({g} : Set G) ≃* Subgroup.centralizer ({e g} : Set H) where
   toFun x := ⟨e (x : G), by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.1 x.2]⟩
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact Commute.map (Subgroup.mem_centralizer_singleton_iff.1 x.2) e⟩
   invFun y := ⟨e.symm (y : H), by
     rw [Subgroup.mem_centralizer_singleton_iff]
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply,
-      Subgroup.mem_centralizer_singleton_iff.1 y.2]⟩
+    simpa only [MulEquiv.symm_apply_apply] using
+      Commute.map (Subgroup.mem_centralizer_singleton_iff.1 y.2) e.symm⟩
   left_inv x := Subtype.ext (e.symm_apply_apply (x : G))
   right_inv y := Subtype.ext (e.apply_symm_apply (y : H))
   map_mul' x y := Subtype.ext (map_mul e (x : G) (y : G))
@@ -92,10 +92,10 @@ theorem centralizer_equiv_of_fusion {T G : Type*} [Group T] [Group G] (e : T ≃
 
 theorem centralizer_equiv_lyC
     {T : Type*} [Group T] (hT : Nonempty (T ≃* NativeSporadic.Ly))
-    (t : T) (ht : orderOf t = 2) : Nonempty (Subgroup.centralizer ({t} : Set T) ≃* lyC) := by
+    (t : T) (ht : orderOf t = 2) : Nonempty (Subgroup.centralizer ({t} : Set T) ≃* lyC lySeed) := by
   obtain ⟨e₀⟩ := hT
-  obtain ⟨E⟩ := centralizer_equiv_of_fusion (T := T) (G := J) (by exact e₀.trans lyEquivJ)
-    (z := lyz) (by exact involution_centralizer_fusion_generator.2) t ht
+  obtain ⟨E⟩ := centralizer_equiv_of_fusion (T := T) (G := J lySeed) (by exact e₀.trans (lyEquivJ lySeed))
+    (z := lyz lySeed) (by exact involution_centralizer_fusion_generator.2) t ht
   exact ⟨E.trans (MulEquiv.subgroupCongr lyC_eq_centralizer.symm)⟩
 
 theorem involution_centralizers_quasisimple
@@ -107,104 +107,105 @@ theorem involution_centralizers_quasisimple
         Subgroup.center (Subgroup.centralizer ({t} : Set T)) ≃* alternatingGroup (Fin 11)) := by
   obtain ⟨E⟩ := centralizer_equiv_lyC hT t ht
   have hq : CFSG.IsQuasisimple (Subgroup.centralizer ({t} : Set T)) :=
-    CFSG.LocalCores.isQuasisimple_of_mulEquiv (A := lyC) (B := Subgroup.centralizer ({t} : Set T))
+    CFSG.LocalCores.isQuasisimple_of_mulEquiv (A := lyC lySeed) (B := Subgroup.centralizer ({t} : Set T))
       E.symm isQuasisimple_lyC
   refine ⟨hq, ?_, ?_⟩
   · rw [← card_center_lyC]
-    exact card_center_eq_of_mulEquiv (A := Subgroup.centralizer ({t} : Set T)) (B := lyC) E
-  · exact centerQuotient_equiv_of_mulEquiv (A := Subgroup.centralizer ({t} : Set T)) (B := lyC)
+    exact card_center_eq_of_mulEquiv (A := Subgroup.centralizer ({t} : Set T)) (B := lyC lySeed) E
+  · exact centerQuotient_equiv_of_mulEquiv (A := Subgroup.centralizer ({t} : Set T)) (B := lyC lySeed)
       E lyCenterEquiv
 
 open CFSG.ComponentClassification.CatalogueSchreierAlternating
   (outer_card_dvd_two_of_equiv_outside_six) in
 theorem card_outer_lyC_dvd :
-    Nat.card (Outer lyC) ∣ 2 :=
-  (Subgroup.card_dvd_of_injective (centerQuotientOuterHom lyC)
-    (centerQuotient_outer_injective lyC)).trans
+    Nat.card (Outer (lyC lySeed)) ∣ 2 :=
+  (Subgroup.card_dvd_of_injective (centerQuotientOuterHom (lyC lySeed))
+    (centerQuotient_outer_injective (lyC lySeed))).trans
     (outer_card_dvd_two_of_equiv_outside_six (Or.inr (by norm_num)) lyCenterEquiv)
 
 @[expose] def autZ :
-    Subgroup (MulAut J) := MulAction.stabilizer (MulAut J) lyz
+    Subgroup (MulAut (J lySeed)) := MulAction.stabilizer (MulAut (J lySeed)) (lyz lySeed)
 
 theorem mem_autZ
-    {α : MulAut J} : α ∈ autZ ↔ α lyz = lyz := MulAction.mem_stabilizer_iff
+    {α : MulAut (J lySeed)} : α ∈ autZ ↔ α (lyz lySeed) = lyz lySeed := MulAction.mem_stabilizer_iff
 
 theorem apply_mem_lyC
-    {α : MulAut J} (hα : α ∈ autZ) {x : J} (hx : x ∈ lyC) : α x ∈ lyC := by
+    {α : MulAut (J lySeed)} (hα : α ∈ autZ) {x : J lySeed} (hx : x ∈ lyC lySeed) : α x ∈ lyC lySeed := by
   rw [lyC_eq_centralizer, Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-  rw [← mem_autZ.1 hα, ← map_mul, ← map_mul, hx]
+  rw [← mem_autZ.1 hα]
+  exact hx.map (α : J lySeed →* J lySeed)
 
 @[expose] def restrictC :
-    autZ →* MulAut lyC where
+    autZ →* MulAut (lyC lySeed) where
   toFun a :=
-    { toFun := fun x => ⟨(a : MulAut J) (x : J), apply_mem_lyC a.2 x.2⟩
-      invFun := fun x => ⟨((a⁻¹ : autZ) : MulAut J) (x : J), apply_mem_lyC (a⁻¹).2 x.2⟩
+    { toFun := fun x => ⟨(a : MulAut (J lySeed)) (x : J lySeed), apply_mem_lyC a.2 x.2⟩
+      invFun := fun x => ⟨((a⁻¹ : autZ) : MulAut (J lySeed)) (x : J lySeed), apply_mem_lyC (a⁻¹).2 x.2⟩
       left_inv := fun x => Subtype.ext (by
-        change ((a⁻¹ : autZ) : MulAut J) ((a : MulAut J) (x : J)) = x
+        change ((a⁻¹ : autZ) : MulAut (J lySeed)) ((a : MulAut (J lySeed)) (x : J lySeed)) = x
         rw [Subgroup.coe_inv, ← MulAut.mul_apply, inv_mul_cancel, MulAut.one_apply])
       right_inv := fun x => Subtype.ext (by
-        change (a : MulAut J) (((a⁻¹ : autZ) : MulAut J) (x : J)) = x
+        change (a : MulAut (J lySeed)) (((a⁻¹ : autZ) : MulAut (J lySeed)) (x : J lySeed)) = x
         rw [Subgroup.coe_inv, ← MulAut.mul_apply, mul_inv_cancel, MulAut.one_apply])
-      map_mul' := fun x y => Subtype.ext (map_mul (a : MulAut J) (x : J) (y : J)) }
+      map_mul' := fun x y => Subtype.ext (map_mul (a : MulAut (J lySeed)) (x : J lySeed) (y : J lySeed)) }
   map_one' := MulEquiv.ext fun x => Subtype.ext rfl
   map_mul' a b := MulEquiv.ext fun x => Subtype.ext rfl
 
 theorem restrictC_apply
-    (a : autZ) (x : lyC) : (restrictC a x : J) = (a : MulAut J) (x : J) :=
+    (a : autZ) (x : lyC lySeed) : (restrictC a x : J lySeed) = (a : MulAut (J lySeed)) (x : J lySeed) :=
   rfl
 
 @[expose] def autZToOuterC :
-    autZ →* Outer lyC := (QuotientGroup.mk' (inner lyC)).comp restrictC
+    autZ →* Outer (lyC lySeed) := (QuotientGroup.mk' (inner (lyC lySeed))).comp restrictC
 
 @[expose] def autZToOuterJ :
-    autZ →* Outer J := (QuotientGroup.mk' (inner J)).comp autZ.subtype
+    autZ →* Outer (J lySeed) := (QuotientGroup.mk' (inner (J lySeed))).comp autZ.subtype
 
 theorem autZToOuterJ_surjective :
     Function.Surjective autZToOuterJ := by
   intro q
-  obtain ⟨α, rfl⟩ := QuotientGroup.mk'_surjective (inner J) q
-  have h2 : orderOf (α lyz) = 2 := by rw [MulEquiv.orderOf_eq, orderOf_lyz]
+  obtain ⟨α, rfl⟩ := QuotientGroup.mk'_surjective (inner (J lySeed)) q
+  have h2 : orderOf (α (lyz lySeed)) = 2 := by rw [MulEquiv.orderOf_eq, orderOf_lyz]
   obtain ⟨x, hx⟩ := involution_centralizer_fusion_generator.2 _ h2
   have hmem : MulAut.conj x⁻¹ * α ∈ autZ := by
     rw [mem_autZ, MulAut.mul_apply, ← hx, MulAut.conj_apply]
     group
   refine ⟨⟨_, hmem⟩, ?_⟩
-  · show QuotientGroup.mk' (inner J) (MulAut.conj x⁻¹ * α) = QuotientGroup.mk' (inner J) α
-    have h1 : QuotientGroup.mk' (inner J) (MulAut.conj x⁻¹) = 1 :=
-      (QuotientGroup.eq_one_iff (N := inner J) (MulAut.conj x⁻¹)).2 ⟨x⁻¹, rfl⟩
+  · show QuotientGroup.mk' (inner (J lySeed)) (MulAut.conj x⁻¹ * α) = QuotientGroup.mk' (inner (J lySeed)) α
+    have h1 : QuotientGroup.mk' (inner (J lySeed)) (MulAut.conj x⁻¹) = 1 :=
+      (QuotientGroup.eq_one_iff (N := inner (J lySeed)) (MulAut.conj x⁻¹)).2 ⟨x⁻¹, rfl⟩
     rw [map_mul, h1, one_mul]
 
 theorem ker_autZToOuterC_le :
     autZToOuterC.ker ≤ autZToOuterJ.ker := by
   intro a ha
   rw [MonoidHom.mem_ker] at ha ⊢
-  have hin : restrictC a ∈ inner lyC := (QuotientGroup.eq_one_iff _).1 ha
+  have hin : restrictC a ∈ inner (lyC lySeed) := (QuotientGroup.eq_one_iff _).1 ha
   obtain ⟨c, hc⟩ := hin
-  have hfix : ∀ y ∈ lyC, (MulAut.conj (c : J)⁻¹ * (a : MulAut J)) y = y := by
+  have hfix : ∀ y ∈ lyC lySeed, (MulAut.conj (c : J lySeed)⁻¹ * (a : MulAut (J lySeed))) y = y := by
     intro y hy
-    have h1 := congrArg (fun γ : MulAut lyC => (γ ⟨y, hy⟩ : J)) hc
-    have h2 : (c : J) * y * (c : J)⁻¹ = (a : MulAut J) y := h1
+    have h1 := congrArg (fun γ : MulAut (lyC lySeed) => (γ ⟨y, hy⟩ : J lySeed)) hc
+    have h2 : (c : J lySeed) * y * (c : J lySeed)⁻¹ = (a : MulAut (J lySeed)) y := h1
     rw [MulAut.mul_apply, ← h2, MulAut.conj_apply]
     group
-  show QuotientGroup.mk' (inner J) (a : MulAut J) = 1
+  show QuotientGroup.mk' (inner (J lySeed)) (a : MulAut (J lySeed)) = 1
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
   rcases fixes_C_cases hfix with h | h
-  · refine ⟨(c : J), ?_⟩
-    have h2 : (a : MulAut J) = (MulAut.conj (c : J)⁻¹)⁻¹ := eq_inv_of_mul_eq_one_right h
+  · refine ⟨(c : J lySeed), ?_⟩
+    have h2 : (a : MulAut (J lySeed)) = (MulAut.conj (c : J lySeed)⁻¹)⁻¹ := eq_inv_of_mul_eq_one_right h
     rw [h2, map_inv, inv_inv]
-  · refine ⟨(c : J) * lyz, ?_⟩
-    have h' : (a : MulAut J) = MulAut.conj (c : J) * MulAut.conj lyz := by
+  · refine ⟨(c : J lySeed) * lyz lySeed, ?_⟩
+    have h' : (a : MulAut (J lySeed)) = MulAut.conj (c : J lySeed) * MulAut.conj (lyz lySeed) := by
       rw [← h, ← mul_assoc, ← map_mul, mul_inv_cancel, map_one, one_mul]
     rw [h', map_mul]
 
 theorem card_outer_J_dvd :
-    Nat.card (Outer J) ∣ 2 := by
-  have h1 : Nat.card (Outer J) = autZToOuterJ.ker.index := by
+    Nat.card (Outer (J lySeed)) ∣ 2 := by
+  have h1 : Nat.card (Outer (J lySeed)) = autZToOuterJ.ker.index := by
     rw [Subgroup.index_ker, MonoidHom.range_eq_top.2 autZToOuterJ_surjective, Subgroup.card_top]
   have h2 : autZToOuterJ.ker.index ∣ autZToOuterC.ker.index :=
     Subgroup.index_dvd_of_le ker_autZToOuterC_le
   have h3 : autZToOuterC.ker.index = Nat.card autZToOuterC.range := Subgroup.index_ker _
-  have h4 : Nat.card autZToOuterC.range ∣ Nat.card (Outer lyC) :=
+  have h4 : Nat.card autZToOuterC.range ∣ Nat.card (Outer (lyC lySeed)) :=
     Subgroup.card_subgroup_dvd_card _
   rw [h1]
   exact h2.trans (h3 ▸ h4.trans card_outer_lyC_dvd)
@@ -213,8 +214,8 @@ theorem outer_order_divides_two
     {T : Type*} [Group T] (hT : Nonempty (T ≃* NativeSporadic.Ly)) :
     Nat.card (Outer T) ∣ 2 ∧ (Nat.card (Outer T) = 1 ∨ Nat.card (Outer T) = 2) := by
   obtain ⟨e⟩ := hT
-  have eq := CFSG.ComponentClassification.OuterAutomorphisms.equivalence (G := T) (H := J)
-    (by exact e.trans lyEquivJ)
+  have eq := CFSG.ComponentClassification.OuterAutomorphisms.equivalence (G := T) (H := J lySeed)
+    (by exact e.trans (lyEquivJ lySeed))
   have h : Nat.card (Outer T) ∣ 2 := by
     rw [Nat.card_congr eq.toEquiv]
     exact card_outer_J_dvd

@@ -97,7 +97,7 @@ theorem IsParentWordFamily.intertwine (hP : IsParentWordFamily A p ℓ P)
   have all : ∀ a : ℕ, ∀ j : Fin d, j.val = a → F * P j = Q j * F := by
     intro a
     induction a using Nat.strong_induction_on with
-    | h a ih =>
+    | ind a ih =>
       intro j hja
       rcases Nat.eq_zero_or_pos j.val with h0 | hpos
       · rw [hP.root j h0, hQ.root j h0, mul_one, one_mul]

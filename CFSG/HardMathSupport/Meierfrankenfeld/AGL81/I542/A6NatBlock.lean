@@ -58,7 +58,7 @@ theorem intertwine_word {i : ℕ} (σ0 : S6 →* (W ≃ₗ[ZMod 2] W)) (Ψ : Vec
   induction w generalizing s with
   | nil => simp [blkWord, evalG]
   | cons b w ih =>
-    simp only [blkWord, LinearMap.comp_apply, evalG, map_mul, LinearEquiv.mul_apply]
+    simp only [blkWord, LinearMap.comp_apply, evalG, map_mul, mul_apply_eq_comp]
     rw [hΨ, ih]
 
 theorem two_pow_finrank_ker {d : ℕ} (Ψ : Vec d ≃ₗ[ZMod 2] W) (M : Vec d →ₗ[ZMod 2] Vec d)

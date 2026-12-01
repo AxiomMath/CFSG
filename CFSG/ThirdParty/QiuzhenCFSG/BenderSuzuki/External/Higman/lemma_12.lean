@@ -359,7 +359,7 @@ private theorem lemma12_exists_isCompl_invariant_of_odd_linearEquiv
     induction j with
     | zero => simpa using hv
     | succ j ih =>
-        rw [pow_succ', LinearEquiv.mul_apply]
+        rw [pow_succ', mul_apply_eq_comp]
         exact hU _ ih
   have hUinv : U ∈ ρ.invtSubmodule := by
     rw [Representation.mem_invtSubmodule]
@@ -462,7 +462,7 @@ private theorem lemma12_irreducible_pow_two_of_irreducible
       simpa [w] using sub_ne_zero.mpr hv
     have hS_apply_apply : S (S v) = v := by
       calc
-        S (S v) = (S * S) v := by rw [LinearEquiv.mul_apply]
+        S (S v) = (S * S) v := by rw [mul_apply_eq_comp]
         _ = v := by rw [← pow_two, hS_sq]; rfl
     have hw_fixed : S w = w := by
       dsimp [w]
@@ -504,7 +504,7 @@ private theorem lemma12_irreducible_pow_two_of_irreducible
     induction j with
     | zero => simpa using hv
     | succ j ih =>
-        rw [pow_succ', LinearEquiv.mul_apply]
+        rw [pow_succ', mul_apply_eq_comp]
         exact hW _ ih
   have hrecover : T = (T ^ (2 ^ k)) ^ r := by
     simpa [pow_mul] using hr.symm
@@ -970,7 +970,7 @@ private theorem lemma12_frobenius_shift_normalize
 set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 800000 in
 private theorem lemma12_linear_pair_case_core
-    {P : Type u} [Group P] [Finite P] [Fact (Nat.Prime 2)]
+    {P : Type u} [Group P] [Finite P]
     [Fact (IsPGroup 2 P)] [Group.IsNilpotent P]
     (xi : MulAut P) (n : ℕ) (hn : 2 ≤ n)
     (U : Submodule (ZMod 2) (Additive (LowerCentralFactor P 0)))
@@ -2371,7 +2371,7 @@ private theorem lemma12_cyclic_two_pow_normalize
         (∑ i ∈ t, 2 ^ i.val) := by
   classical
   induction hcard : l.card using Nat.strong_induction_on generalizing l with
-  | h k ih =>
+  | ind k ih =>
     by_cases hnodup : l.Nodup
     · refine ⟨l.toFinset, ?_, ?_, ?_, ?_⟩
       · intro hl
@@ -2999,7 +2999,7 @@ private theorem lemma12_distinct_pair_gap_of_cross_seed
 set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 800000 in
 private theorem lemma12_same_pair_typeB_core
-    {P : Type u} [Group P] [Finite P] [Fact (Nat.Prime 2)]
+    {P : Type u} [Group P] [Finite P]
     [Fact (IsPGroup 2 P)] [Group.IsNilpotent P]
     (n : ℕ) (hn : 2 ≤ n)
     (U V : Submodule (ZMod 2) (Additive (LowerCentralFactor P 0)))
@@ -4131,7 +4131,7 @@ private theorem lemma12_same_pair_typeB_core
 set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 800000 in
 private theorem lemma12_distinct_pair_typeD_forward_data
-    {P : Type u} [Group P] [Finite P] [Fact (Nat.Prime 2)]
+    {P : Type u} [Group P] [Finite P]
     [Fact (IsPGroup 2 P)] [Group.IsNilpotent P]
     (n : ℕ) (hn : 2 ≤ n)
     (U V : Submodule (ZMod 2) (Additive (LowerCentralFactor P 0)))
@@ -4527,7 +4527,7 @@ private theorem lemma12_distinct_pair_typeD_forward_data
 set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 800000 in
 private theorem lemma12_distinct_pair_typeD_normal_form_core
-    {P : Type u} [Group P] [Finite P] [Fact (Nat.Prime 2)]
+    {P : Type u} [Group P] [Finite P]
     [Fact (IsPGroup 2 P)] [Group.IsNilpotent P]
     (n : ℕ) (hn : 2 ≤ n)
     (U V : Submodule (ZMod 2) (Additive (LowerCentralFactor P 0)))
@@ -5917,7 +5917,7 @@ public theorem lemma12_chain_typeBCD_with_isomorphic_criterion
       induction j with
       | zero => simpa using hv
       | succ j ih =>
-          rw [pow_succ', LinearEquiv.mul_apply]
+          rw [pow_succ', mul_apply_eq_comp]
           exact hW _ ih
     have hforward : ∀ x : X, ∀ p : P, p ∈ pull W → x • p ∈ pull W := by
       intro x p hp
@@ -6035,7 +6035,7 @@ public theorem lemma12_chain_typeBCD_with_isomorphic_criterion
     | zero => rfl
     | succ j ih =>
         rw [show tauU ^ (j + 1) = tauU * tauU ^ j by rw [pow_succ'],
-          LinearEquiv.mul_apply]
+          mul_apply_eq_comp]
         change lowerCentralFactorLinearAut tau 0
             ((((tauU ^ j) u : U) : Additive (LowerCentralFactor P 0))) =
           (lowerCentralFactorLinearAut tau 0 ^ (j + 1)) u
@@ -6043,7 +6043,7 @@ public theorem lemma12_chain_typeBCD_with_isomorphic_criterion
         rw [show lowerCentralFactorLinearAut tau 0 ^ (j + 1) =
             lowerCentralFactorLinearAut tau 0 *
               lowerCentralFactorLinearAut tau 0 ^ j by rw [pow_succ'],
-          LinearEquiv.mul_apply]
+          mul_apply_eq_comp]
   have hxiU_val (u : U) :
       ((xiU u : U) : Additive (LowerCentralFactor P 0)) =
         lowerCentralFactorLinearAut xi 0
@@ -6120,7 +6120,7 @@ public theorem lemma12_chain_typeBCD_with_isomorphic_criterion
     | zero => rfl
     | succ j ih =>
         rw [show tauQ ^ (j + 1) = tauQ * tauQ ^ j by rw [pow_succ'],
-          LinearEquiv.mul_apply, ih]
+          mul_apply_eq_comp, ih]
         change tauQMap
             (Submodule.Quotient.mk
               ((lowerCentralFactorLinearAut tau 0 ^ j) v)) = _
@@ -6130,7 +6130,7 @@ public theorem lemma12_chain_typeBCD_with_isomorphic_criterion
         rw [show lowerCentralFactorLinearAut tau 0 ^ (j + 1) =
             lowerCentralFactorLinearAut tau 0 *
               lowerCentralFactorLinearAut tau 0 ^ j by rw [pow_succ'],
-          LinearEquiv.mul_apply]
+          mul_apply_eq_comp]
         rfl
   let xiQ :
       (Additive (LowerCentralFactor P 0) ⧸ U) ≃ₗ[ZMod 2]
@@ -6155,7 +6155,7 @@ public theorem lemma12_chain_typeBCD_with_isomorphic_criterion
     induction j with
     | zero => simpa using hv
     | succ j ih =>
-        rw [pow_succ', LinearEquiv.mul_apply]
+        rw [pow_succ', mul_apply_eq_comp]
         exact hU_tau _ ih
   have hU_xi : ∀ v : Additive (LowerCentralFactor P 0),
       v ∈ U → lowerCentralFactorLinearAut xi 0 v ∈ U := by
@@ -6367,10 +6367,10 @@ public theorem lemma12_chain_typeBCD_with_isomorphic_criterion
     | zero => rfl
     | succ j ih =>
         rw [show xiU ^ (j + 1) = xiU * xiU ^ j by rw [pow_succ'],
-          LinearEquiv.mul_apply]
+          mul_apply_eq_comp]
         rw [hxiU_val, hsquare_equivariant, ih]
         rw [show S ^ (j + 1) = S * S ^ j by rw [pow_succ'],
-          LinearEquiv.mul_apply]
+          mul_apply_eq_comp]
   have hsquare_xiV_pow : ∀ j : ℕ, ∀ v : V,
       squareMap (((xiV ^ j) v : V) : Additive (LowerCentralFactor P 0)) =
         (S ^ j) (squareMap (v : Additive (LowerCentralFactor P 0))) := by
@@ -6379,10 +6379,10 @@ public theorem lemma12_chain_typeBCD_with_isomorphic_criterion
     | zero => rfl
     | succ j ih =>
         rw [show xiV ^ (j + 1) = xiV * xiV ^ j by rw [pow_succ'],
-          LinearEquiv.mul_apply]
+          mul_apply_eq_comp]
         rw [hxiV_val, hsquare_equivariant, ih]
         rw [show S ^ (j + 1) = S * S ^ j by rw [pow_succ'],
-          LinearEquiv.mul_apply]
+          mul_apply_eq_comp]
   have hsquareU_surjective : Function.Surjective
       (fun u : U => squareMap
         (u : Additive (LowerCentralFactor P 0))) := by
@@ -6597,12 +6597,12 @@ public theorem lemma12_chain_typeBCD_with_isomorphic_criterion
     | zero => rfl
     | succ j ih =>
         rw [show xiU ^ (j + 1) = xiU * xiU ^ j by rw [pow_succ'],
-          LinearEquiv.mul_apply]
+          mul_apply_eq_comp]
         rw [hxiU_val, ih]
         rw [show lowerCentralFactorLinearAut xi 0 ^ (j + 1) =
             lowerCentralFactorLinearAut xi 0 *
               lowerCentralFactorLinearAut xi 0 ^ j by rw [pow_succ'],
-          LinearEquiv.mul_apply]
+          mul_apply_eq_comp]
   have hxiV_pow_val_ambient : ∀ j : ℕ, ∀ v : V,
       (((xiV ^ j) v : V) : Additive (LowerCentralFactor P 0)) =
         (lowerCentralFactorLinearAut xi 0 ^ j)
@@ -6612,12 +6612,12 @@ public theorem lemma12_chain_typeBCD_with_isomorphic_criterion
     | zero => rfl
     | succ j ih =>
         rw [show xiV ^ (j + 1) = xiV * xiV ^ j by rw [pow_succ'],
-          LinearEquiv.mul_apply]
+          mul_apply_eq_comp]
         rw [hxiV_val, ih]
         rw [show lowerCentralFactorLinearAut xi 0 ^ (j + 1) =
             lowerCentralFactorLinearAut xi 0 *
               lowerCentralFactorLinearAut xi 0 ^ j by rw [pow_succ'],
-          LinearEquiv.mul_apply]
+          mul_apply_eq_comp]
   have hxiU_order_dvd_xi : orderOf xiU ∣ orderOf xi := by
     apply orderOf_dvd_of_pow_eq_one
     apply LinearEquiv.ext

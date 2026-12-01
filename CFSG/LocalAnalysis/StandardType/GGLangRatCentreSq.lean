@@ -334,7 +334,7 @@ theorem langRatCentreSq_of_stageD
         (4 : ℤ) • ((w ^ (2 * m)) • (x : Fin τ.rank → ℤ) - (x : Fin τ.rank → ℤ)) := by
     intro x
     simp only [LinearMap.smul_apply, LinearMap.sub_apply, Submodule.coe_smul, Submodule.coe_sub,
-      langRatWRestrict_pow_coe, Module.End.one_apply]
+      langRatWRestrict_pow_coe, one_apply_eq_self]
   have hz0 := hA1 τ L _ _ ((4 : ℤ) • ((wRestrict _ w hw) ^ (2 * m) - 1)) hfac hh z hz
   have h2q : 2 ∣ S.D.q := (CharP.cast_eq_zero_iff L 2 S.D.q).1 S.hqpow.2
   have h4 : (4 : ℤ) ∣ (S.D.q : ℤ) ^ (2 * m) := by

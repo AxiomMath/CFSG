@@ -71,10 +71,7 @@ theorem sec74_B_not_one [Finite G] (h36 : Asc82Lemma36) (h73 : Asc82Lemma73)
       (hP.i4_one_class G L hLP z (u * (g⁻¹ * t * g)) hctx.z_mem_L husL hz2 hus2 hz4 hus4)
   have hC : u * (g⁻¹ * t * g) ∈ centralizer ({g⁻¹ * t * g} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have hsu : (g⁻¹ * t * g) * u = u * (g⁻¹ * t * g) :=
-      (Subgroup.mem_centralizer_singleton_iff.mp huC).symm
-    rw [show (g⁻¹ * t * g) * (u * (g⁻¹ * t * g)) =
-      ((g⁻¹ * t * g) * u) * (g⁻¹ * t * g) by group, hsu]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp huC).mul_left (Commute.refl _)
   have hsC : g⁻¹ * t * g ∈ centralizer ((CFSG.conjugate L g : Subgroup G) : Set G) :=
     hctxg.t_mem_centralizer
   have hus_type_g : KindP (CFSG.conjugate L g) (u * (g⁻¹ * t * g)) 1 :=

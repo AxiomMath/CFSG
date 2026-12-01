@@ -191,7 +191,7 @@ theorem SplitCoord.exists_move (hb : CoordEichler H S) {p j : Fin d} (hjp : j �
       simp [this]
     simp [this]
     abel
-  rw [LinearEquiv.mul_apply, e1, ← e2, ← LinearEquiv.mul_apply, inv_mul_cancel]
+  rw [mul_apply_eq_comp, e1, ← e2, ← mul_apply_eq_comp, inv_mul_cancel]
   rfl
 
 theorem SplitCoord.elementaryGroup_le_of_rootLine (hd : 5 < d)
@@ -208,7 +208,7 @@ theorem SplitCoord.elementaryGroup_le_of_rootLine (hd : 5 < d)
     (by rw [S.star_star]; exact fun h => hj.1 h.symm)
   have hf : IsRootCenter Q H (Pi.single (S.star p) 1 : Fin d → K) := by
     have := he.map hH (H.mul_mem hh₂ hh₁)
-    rwa [LinearEquiv.mul_apply, e₁, e₂] at this
+    rwa [mul_apply_eq_comp, e₁, e₂] at this
   have hpair : polar Q (Pi.single p 1 : Fin d → K) (Pi.single (S.star p) 1) = 1 := by
     rw [S.polar_single_single]; simp
   exact elementaryGroup_le_of_hypPair S.nondegenerate hH
@@ -248,10 +248,10 @@ theorem SplitCoord.elementaryGroup_le_of_basic_line (hd : 5 < d)
     set E := eichler Q (Pi.single j 1 : Fin d → K) (Pi.single a 1) with hEdef
     have hx : E⁻¹ ((Pi.single a 1 : Fin d → K) + Pi.single (S.star j) 1) =
         Pi.single (S.star j) 1 := by
-      rw [← e1, ← LinearEquiv.mul_apply, inv_mul_cancel]; rfl
+      rw [← e1, ← mul_apply_eq_comp, inv_mul_cancel]; rfl
     have hy : E⁻¹ (Pi.single j 1 - Pi.single (S.star a) 1 : Fin d → K) =
         -Pi.single (S.star a) 1 := by
-      rw [← e2, ← LinearEquiv.mul_apply, inv_mul_cancel]; rfl
+      rw [← e2, ← mul_apply_eq_comp, inv_mul_cancel]; rfl
     have hline' : ∀ t : K, eichler Q (Pi.single (S.star j) 1 : Fin d → K)
         (t • Pi.single (S.star a) 1) ∈ H := by
       intro t

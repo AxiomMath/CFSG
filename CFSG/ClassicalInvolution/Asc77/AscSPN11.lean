@@ -221,7 +221,7 @@ theorem elementaryGroup_le_of_overlap (hodd : Odd (Nat.card F))
   have hs : Q a * s * 1 = 1 := by rw [hs_def, mul_inv_cancel₀ hca, mul_one]
   have hweyl : (eichler Q P.e (s • a) * eichler Q P.f ((1 : F) • a) * eichler Q P.e (s • a)) P.e =
       (-((1 : F) ^ 2 * Q a)) • P.f := by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, eichler_e_apply_e, eichler_f_apply_e P haP,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, eichler_e_apply_e, eichler_f_apply_e P haP,
       map_sub, map_add, map_smul, map_smul, eichler_e_apply_e, eichler_e_apply_a P haP,
       eichler_e_apply_f P haP]
     match_scalars

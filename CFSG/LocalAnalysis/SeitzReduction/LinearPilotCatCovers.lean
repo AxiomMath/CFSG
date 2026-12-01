@@ -197,7 +197,7 @@ theorem fixed_and_mem_centralizer_of_two_element {D : Subgroup (fixedSubgroup τ
           _ = (u * ι a * u⁻¹ * (ι a)⁻¹) * (u * ι b * u⁻¹ * (ι b)⁻¹) := by group }
   have hγ : ∀ d : D, u * ι d = ι d * u := by
     intro d
-    have h1 : γ d = 1 := Abelianization.commutator_subset_ker γ Group.IsPerfect.mem_commutator
+    have h1 : γ d = 1 := Group.Abelianization.commutator_le_ker γ Group.IsPerfect.mem_commutator
     have h2 : u * ι d * u⁻¹ * (ι d)⁻¹ = 1 := congrArg Subtype.val h1
     calc u * ι d = (u * ι d * u⁻¹ * (ι d)⁻¹) * (ι d * u) := by group
       _ = ι d * u := by rw [h2, one_mul]

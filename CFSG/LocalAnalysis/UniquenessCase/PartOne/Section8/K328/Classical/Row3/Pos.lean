@@ -471,7 +471,7 @@ private theorem k328r3p_Y_le_stdComp {F : Type} [Field F] (b c : F) {ω : F} (h�
       StatedOmega (StatedQuadMinus 4 F b c) ⊓ Subgroup.centralizer {z₀} := by
     refine le_inf (k328r3p_Y_le b c) ?_
     rintro _ ⟨A, -, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hzι, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hzι, ← map_mul, ← map_mul]
     congr 1
     refine Units.ext ?_
     rw [Units.val_mul, Units.val_mul, coe_diagGL]

@@ -341,8 +341,8 @@ theorem card_normalizer (E A : Subgroup C) (hCcard : Nat.card C = 1152) (hEn : E
     have h48 : (48 : ℕ).factorization 2 = 4 := by
       rw [Nat.factorization_def _ Nat.prime_two]
       have : (48 : ℕ) = 2 ^ 4 * 3 := by norm_num
-      rw [this, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-        padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3)]
+      rw [this, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+        multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3)]
     rw [hAcard, hC0card, h48]
     norm_num
   have hfratt : ∀ c : C, ∃ w' ∈ zpowers w, ∃ r ∈ N, c = w' * r := by

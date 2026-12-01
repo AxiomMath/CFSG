@@ -144,6 +144,6 @@ theorem exists_eq_toPGL_of_commute {t : F} (ht : t ≠ 0) {g : PGL(2, F)}
   apply Units.ext
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, hc, had] <;>
-    try field_simp
+    field_simp
 
 end CFSG.GH74.GLS.IVK.L2Borel

@@ -78,5 +78,5 @@ public theorem CFSG.IsMinCE.pSubgroup_ne_top {G : Type*} [Group G] [Finite G] [I
     htop_p.of_equiv (Subgroup.topEquiv : (⊤ : Subgroup G) ≃* G)
   have hnilpotent : Group.IsNilpotent G :=
     IsPGroup.isNilpotent (p := p) (G := G) (h := hGp)
-  have hsolvable : Group.IsSolvable G := @IsNilpotent.to_isSolvable G _ hnilpotent
+  have hsolvable : Group.IsSolvable G := @Group.IsNilpotent.to_isSolvable G _ hnilpotent
   exact IsMinCE.not_solvable (G := G) hsolvable

@@ -114,7 +114,7 @@ theorem centralizer_subgroup_eq (t : G') :
       (Subgroup.centralizer ({(t : G)} : Set G)).subgroupOf G' := by
   ext c
   rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff, Subtype.ext_iff, Subgroup.coe_mul, Subgroup.coe_mul]
+    Subgroup.mem_centralizer_singleton_iff, Submonoid.commute_coe_coe]
 
 @[expose] def centralizerEquivOfLe {t : G'}
     (ht : Subgroup.centralizer ({(t : G)} : Set G) ≤ G') :

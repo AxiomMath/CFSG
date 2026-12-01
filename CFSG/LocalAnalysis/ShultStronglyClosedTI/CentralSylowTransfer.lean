@@ -17,7 +17,7 @@ theorem central_element_mem_sylow_derived {E : Type*} [Group E] [Finite E]
     [Group.IsPerfect E] {p : ℕ} [Fact p.Prime] (P : Sylow p E)
     (a : (P : Subgroup E)) (hcentral : (a : E) ∈ Subgroup.center E) :
     a ∈ commutator (P : Subgroup E) := by
-  let φ : (P : Subgroup E) →* Abelianization (P : Subgroup E) := Abelianization.of
+  let φ : (P : Subgroup E) →* Group.Abelianization (P : Subgroup E) := Group.Abelianization.of
   have htrivial : φ.transfer = 1 :=
     CFSG.ComponentClassification.PerfectAutomorphisms.hom_eq_one_of_commutative φ.transfer
   have hkey : ∀ (k : ℕ) (g : E),
@@ -32,7 +32,7 @@ theorem central_element_mem_sylow_derived {E : Type*} [Group E] [Finite E]
       _ = (a : E) ^ k := inv_mul_cancel_left g _
   have hindex : (φ a) ^ (P : Subgroup E).index = 1 := by
     have hvalue : φ.transfer (a : E) = 1 :=
-      congrArg (fun f : E →* Abelianization (P : Subgroup E) => f (a : E)) htrivial
+      congrArg (fun f : E →* Group.Abelianization (P : Subgroup E) => f (a : E)) htrivial
     rw [MonoidHom.transfer_eq_pow φ (a : E) hkey] at hvalue
     change φ (a ^ (P : Subgroup E).index) = 1 at hvalue
     simpa only [map_pow] using hvalue
@@ -40,7 +40,7 @@ theorem central_element_mem_sylow_derived {E : Type*} [Group E] [Finite E]
     rw [← map_pow, pow_card_eq_one', map_one]
   have hone : φ a = 1 :=
     (pow_eq_one_iff_of_coprime P.card_coprime_index).mp ⟨hcard, hindex⟩
-  rw [← Abelianization.ker_of (P : Subgroup E)]
+  rw [← Group.Abelianization.ker_of (P : Subgroup E)]
   exact hone
 
 theorem central_pSubgroup_le_sylow_derived {E : Type*} [Group E] [Finite E]

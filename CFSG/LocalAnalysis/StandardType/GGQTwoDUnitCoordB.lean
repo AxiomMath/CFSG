@@ -92,7 +92,7 @@ theorem qtwoDB19_conj_mem_dEven {P : DVec m ≃ₗ[ZMod 3] DVec m}
     simp
   · intro i
     change (P * g * P⁻¹) (dBasis m i) = _
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, qtwoDB19_inv_basis' ht hP i,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, qtwoDB19_inv_basis' ht hP i,
       map_smul, hact (π⁻¹ i), map_smul, map_smul, hP (σ (π⁻¹ i)), smul_smul, smul_smul]
     rw [show t (π⁻¹ i) * c (π⁻¹ i) * t (σ (π⁻¹ i)) =
       c (π⁻¹ i) * (t (π⁻¹ i) * t (σ (π⁻¹ i))) by ring]
@@ -111,7 +111,7 @@ theorem qtwoDB19_conj_dTau {P : DVec m ≃ₗ[ZMod 3] DVec m}
   refine ⟨decide (t a * (if sgn then (-1 : ZMod 3) else 1) * t b = -1), ?_⟩
   refine (dBasis m).ext' fun k => ?_
   obtain ⟨i, rfl⟩ := π.surjective k
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, qtwoDB19_inv_basis ht hP i, map_smul]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, qtwoDB19_inv_basis ht hP i, map_smul]
   by_cases hia : i = a
   · rw [hia] at *
     rw [dTau_apply_left m sgn hab, map_smul, map_smul, hP b, dTau_apply_left m _ hpia]
@@ -227,7 +227,7 @@ lemma qtwoDB19_ggLin_trans {Bs : Subgroup G} {m : ℕ} (β : Additive ↥Bs ≃+
     (P : DVec m ≃ₗ[ZMod 3] DVec m) (φ : MulAut ↥Bs) :
     ggLin (p := 3) (β.trans P.toAddEquiv) φ = P * ggLin (p := 3) β φ * P⁻¹ := by
   refine LinearEquiv.ext fun v => ?_
-  rw [ggLin_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply, ggLin_apply]
+  rw [ggLin_apply, mul_apply_eq_comp, mul_apply_eq_comp, ggLin_apply]
   rfl
 
 end Helpers

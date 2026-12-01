@@ -359,10 +359,16 @@ theorem rk_le_add_of_layer [Finite Γ] [Finite Q] (hQ : ∀ q : Q, q ^ 2 = 1) {�
       _ = 2 ^ (e * d * c) := by rw [← pow_mul, mul_assoc]
   have h2 : padicValNat 2 (Nat.card (↥X ⧸ K)) ≤ e * d * c := by
     have h3 : 2 ^ padicValNat 2 (Nat.card (↥X ⧸ K)) ≤ Nat.card (↥X ⧸ K) :=
-      Nat.le_of_dvd Nat.card_pos pow_padicValNat_dvd
+      Nat.le_of_dvd Nat.card_pos (by
+        rw [Nat.padicValNat_def]
+        exact pow_multiplicity_dvd 2 _)
     exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 (h3.trans hquot)
   unfold rk
-  rw [h1, padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', hcardK]
+  have hmul : padicValNat 2 (Nat.card (↥X ⧸ K) * Nat.card ↥K) =
+      padicValNat 2 (Nat.card (↥X ⧸ K)) + padicValNat 2 (Nat.card ↥K) := by
+    rw [Nat.padicValNat_def, Nat.padicValNat_def, Nat.padicValNat_def]
+    exact Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne'
+  rw [h1, hmul, hcardK]
   omega
 
 @[instance_reducible] private noncomputable def cosetAct {B : Subgroup Γ} {T Y : Subgroup Q}

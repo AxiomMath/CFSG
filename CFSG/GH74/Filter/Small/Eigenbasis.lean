@@ -75,7 +75,7 @@ theorem iSup_eigenspace_eq_top_of_sq_eq_one (h2 : (2 : K) ≠ 0) {f : End K V} (
     ⨆ μ, f.eigenspace μ = ⊤ := by
   refine top_unique fun v _ => ?_
   have hff : ∀ w : V, f (f w) = w := fun w => by
-    rw [← Module.End.mul_apply, ← sq, hf, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← sq, hf, one_apply_eq_self]
   have h1 : (2 : K)⁻¹ • (v + f v) ∈ f.eigenspace 1 := by
     rw [mem_eigenspace_iff, one_smul, map_smul, map_add, hff, add_comm]
   have h2' : (2 : K)⁻¹ • (v - f v) ∈ f.eigenspace (-1) := by
@@ -155,8 +155,8 @@ theorem card_le_two_pow_of_elemAbelian_det (h2 : (2 : K) ≠ 0) {n : ℕ}
     simp only [b, Basis.reindex_apply, μ]
     exact hb₀ g _
   have hμsq : ∀ g j, μ g j * μ g j = 1 := fun g j => by
-    have h1 : (F g ^ 2) (b j) = b j := by rw [hFsq, Module.End.one_apply]
-    rw [sq, Module.End.mul_apply, hb, map_smul, hb, smul_smul] at h1
+    have h1 : (F g ^ 2) (b j) = b j := by rw [hFsq, one_apply_eq_self]
+    rw [sq, mul_apply_eq_comp, hb, map_smul, hb, smul_smul] at h1
     have h3 : (μ g j * μ g j - 1) • b j = 0 := by rw [sub_smul, h1, one_smul, sub_self]
     exact sub_eq_zero.1 ((smul_eq_zero.1 h3).resolve_right (b.ne_zero j))
   have hdetμ : ∀ g, ∏ j, μ g j = 1 := fun g => by

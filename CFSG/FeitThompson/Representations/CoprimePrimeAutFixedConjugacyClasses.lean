@@ -113,7 +113,7 @@ theorem setOf_conj_eq_smul_centralizer {x y t₀ : K} (ht₀ : t₀ * x * t₀�
   subst ht₀
   ext t
   simp only [Set.mem_ofPred_eq, Set.mem_smul_set_iff_inv_smul_mem, SetLike.mem_coe,
-    Subgroup.mem_centralizer_singleton_iff, smul_eq_mul]
+    Subgroup.mem_centralizer_singleton_iff, smul_eq_mul, commute_iff_eq]
   constructor
   · intro h
     have := congrArg (fun z => t₀⁻¹ * z * t) h

@@ -215,7 +215,6 @@ theorem s7_exists_conf {Γ : Type*} [Group Γ] (e : Γ ≃* Perm (Fin 7)) {T : S
   exact ⟨_, _, _, h'⟩
 
 theorem s7_factorization_two : Nat.factorization 5040 2 = 3 + 1 := by
-  rw [Nat.factorization_def _ Nat.prime_two]
   decide +kernel
 
 theorem s7_card_le_eight {Γ : Type*} [Group Γ] (e : Γ ≃* Perm (Fin 7)) {X : Subgroup Γ}

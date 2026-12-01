@@ -150,7 +150,7 @@ variable (hV) in
     refine LinearEquiv.ext fun e => ?_
     obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ e
     simp only [Submodule.Quotient.equiv_apply, Submodule.mapQ_apply, LinearEquiv.coe_coe,
-      LinearEquiv.mul_apply]
+      mul_apply_eq_comp]
     congr 1
     show linAct hV ⟨(g * h).1, _⟩ x = _
     have : linAct hV ⟨(g * h).1, (g * h).2.1⟩ =

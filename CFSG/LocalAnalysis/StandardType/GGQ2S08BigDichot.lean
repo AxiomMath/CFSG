@@ -94,7 +94,7 @@ theorem ggQ2s08_big_dichotomy [Finite G] (M : GGQ2LDatum 3 Bs L x) {lab : LargeE
           obtain ⟨i, rfl⟩ := hψ
           exact hgen i
       | one => exact map_one (ggLin (p := 3) M.model) ▸ rfl
-      | mul a b _ _ iha ihb => rw [map_mul, LinearEquiv.mul_apply, ihb, iha]
+      | mul a b _ _ iha ihb => rw [map_mul, mul_apply_eq_comp, ihb, iha]
       | inv a _ iha =>
           rw [map_inv]
           calc (ggLin (p := 3) M.model a)⁻¹ u

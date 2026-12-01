@@ -80,7 +80,7 @@ theorem commuting_normal_factors_control_odd_inverted_subgroups (J R : Subgroup 
     have hjQ : ((j : K) : K ⧸ (J ⊔ V)) = 1 :=
       (QuotientGroup.eq_one_iff _).mpr (Subgroup.mem_sup_left hj)
     have hajQ : ((a * j * a⁻¹ : K) : K ⧸ (J ⊔ V)) = 1 :=
-      (QuotientGroup.eq_one_iff _).mpr (Subgroup.mem_sup_left (Subgroup.Normal.conj_mem ‹_› j hj a))
+      (QuotientGroup.eq_one_iff _).mpr (Subgroup.mem_sup_left (Subgroup.Normal.conj_mem j hj a))
     have harQ : ((a * r * a⁻¹ : K) : K ⧸ (J ⊔ V)) = (r : K ⧸ (J ⊔ V)) := by
       rw [eq_comm, QuotientGroup.eq]
       exact Subgroup.mem_sup_right (hRV r hr)

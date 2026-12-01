@@ -101,11 +101,11 @@ theorem ThreeQuaternaryData.no_fixed_point (hD : ThreeQuaternaryData F V L) (x :
     have h1 := h g hg
     have h2 : lineAction F V g x = Projectivization.mk F (g x.rep) (by
         intro h0
-        exact x.rep_nonzero (g.injective (by rw [h0, map_zero]))) := by
+        exact x.rep_ne_zero (g.injective (by rw [h0, map_zero]))) := by
       conv_lhs => rw [← Projectivization.mk_rep x]
       rfl
     rw [h2] at h1
-    have h3 := (Projectivization.mk_eq_mk_iff' F (g x.rep) x.rep _ x.rep_nonzero).1
+    have h3 := (Projectivization.mk_eq_mk_iff' F (g x.rep) x.rep _ x.rep_ne_zero).1
       (h1.trans (Projectivization.mk_rep x).symm)
     obtain ⟨a, ha⟩ := h3
     rw [Projectivization.submodule_eq, Submodule.mem_span_singleton] at hw ⊢
@@ -115,7 +115,7 @@ theorem ThreeQuaternaryData.no_fixed_point (hD : ThreeQuaternaryData F V L) (x :
   · have : x.rep ∈ x.submodule := by
       rw [Projectivization.submodule_eq]; exact Submodule.mem_span_singleton_self _
     rw [h0] at this
-    exact x.rep_nonzero ((Submodule.mem_bot F).1 this)
+    exact x.rep_ne_zero ((Submodule.mem_bot F).1 this)
   · have h1 := Projectivization.finrank_submodule x
     rw [h0, finrank_top, hD.finrank_eq] at h1
     omega

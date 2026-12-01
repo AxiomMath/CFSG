@@ -34,7 +34,7 @@ theorem step148HJHJCent5_holds (h134 : Item134) (h48 : Sec4.Item4_8) :
     intro h
     apply hdc
     refine HJRes148.mem_sectionCentralizer_of_le_centralizer hJM hdA fun x _ => ?_
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hdαdef, h, one_mul, mul_one]
+    rw [Subgroup.mem_centralizer_singleton_iff, ← hdαdef, h, commute_iff_eq, one_mul, mul_one]
   obtain ⟨-, hYd6, hYdp, -, -⟩ :=
     img148_yd_facts_of_j2 hY.2 hdA (hA3 d hdA) hYd hJ hYdJ hAJ hA6 hθ φ hdYd hdα1 hdα3
   have hdJα : dα ∈ img148 A Y J :=
@@ -57,12 +57,12 @@ theorem step148HJHJCent5_holds (h134 : Item134) (h48 : Sec4.Item4_8) :
   ·
     intro x hx
     obtain ⟨g, hgM, hgYd, rfl⟩ := mem_img148_iff.mp hx
-    rw [Subgroup.mem_centralizer_singleton_iff, alpha148_eq_mk', ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, alpha148_eq_mk', commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     have hgd := Subgroup.mem_centralizer_singleton_iff.mp
       ((le_of_mem_thetaComponentsIn hYd) hgYd).2
-    simpa using hgd
+    simpa using hgd.eq
   ·
     intro x hx
     exact Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr (img148_mono hYdJ)) (hZC hx).2

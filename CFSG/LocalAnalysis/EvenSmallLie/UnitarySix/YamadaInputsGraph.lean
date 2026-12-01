@@ -195,7 +195,7 @@ theorem reindex_fromBlocks_swap (h : r + r = n) :
   · have ha := a.isLt
     have hb := b.isLt
     simp only [fromBlocks_apply₁₁, fromBlocks_apply₁₂, fromBlocks_apply₂₁, fromBlocks_apply₂₂,
-      Matrix.zero_apply, one_apply, val_graphSumEquiv_inl, val_graphSumEquiv_inr, Fin.ext_iff]
+      Matrix.zero_apply, Matrix.one_apply, val_graphSumEquiv_inl, val_graphSumEquiv_inr, Fin.ext_iff]
     split_ifs <;> first | rfl | (exfalso; omega)
 
 theorem reindex_single_inr (h : r + r = n) (hr : 0 < r) :
@@ -286,13 +286,13 @@ variable {F}
 theorem graphP4Inv_mul [CharP F 2] : graphP4Inv F * graphP4 F = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [graphP4, graphP4Inv, mul_apply, Fin.sum_univ_four, one_apply, CharTwo.add_self_eq_zero]
+    simp [graphP4, graphP4Inv, Matrix.mul_apply, Fin.sum_univ_four, CharTwo.add_self_eq_zero]
 
 theorem transpose_graphP4_mul [CharP F 2] :
     (graphP4 F)ᵀ * graphP4 F = blockSwapJ 4 2 + single 2 2 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [graphP4, mul_apply, Fin.sum_univ_four, blockSwapJ, CharTwo.add_self_eq_zero]
+    simp [graphP4, Matrix.mul_apply, Fin.sum_univ_four, blockSwapJ, CharTwo.add_self_eq_zero]
 
 variable (F) in
 def graphP6 : Matrix (Fin 6) (Fin 6) F :=
@@ -307,13 +307,13 @@ def graphP6Inv : Matrix (Fin 6) (Fin 6) F :=
 theorem graphP6Inv_mul [CharP F 2] : graphP6Inv F * graphP6 F = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [graphP6, graphP6Inv, mul_apply, Fin.sum_univ_six, one_apply, CharTwo.add_self_eq_zero]
+    simp [graphP6, graphP6Inv, Matrix.mul_apply, Fin.sum_univ_six, CharTwo.add_self_eq_zero]
 
 theorem transpose_graphP6_mul [CharP F 2] :
     (graphP6 F)ᵀ * graphP6 F = blockSwapJ 6 3 + single 3 3 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [graphP6, mul_apply, Fin.sum_univ_six, blockSwapJ, CharTwo.add_self_eq_zero]
+    simp [graphP6, Matrix.mul_apply, Fin.sum_univ_six, blockSwapJ, CharTwo.add_self_eq_zero]
 
 end Matrices
 

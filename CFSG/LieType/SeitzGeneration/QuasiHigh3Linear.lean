@@ -173,18 +173,18 @@ theorem exists_prime_dvd_pow_sub_one {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
     have h1 : p ∣ q - (q - 1) := Nat.dvd_sub h hpq
     rw [show q - (q - 1) = 1 by omega] at h1
     exact hp.one_lt.ne' (Nat.dvd_one.1 h1)
-  have hval : padicValNat p (q ^ p - 1) = padicValNat p (q - 1) + 1 := by
-    have h1 := padicValNat.pow_sub_pow (x := q) (y := 1) (p := p) (hp.odd_of_ne_two hp2)
+  have hval : multiplicity p (q ^ p - 1) = multiplicity p (q - 1) + 1 := by
+    have h1 := Nat.multiplicity_pow_sub_pow (p := p) (hp.odd_of_ne_two hp2) (x := q) (y := 1)
       (by omega) (by simpa using hpq) hpq0 (n := p) hp.ne_zero
-    simpa [padicValNat_self] using h1
-  have hvm : padicValNat p m = 1 := by
-    rw [← hmul, padicValNat.mul hm0 hq1] at hval
+    simpa [Nat.Prime.multiplicity_self] using h1
+  have hvm : multiplicity p m = 1 := by
+    rw [← hmul, Nat.multiplicity_mul hm0 hq1] at hval
     omega
   obtain ⟨m', hm'⟩ := hpm
   have hpm' : ¬ p ∣ m' := by
     rintro ⟨m'', rfl⟩
     have h1 : p ^ 2 ∣ m := ⟨m'', by rw [hm']; ring⟩
-    have h2 := (padicValNat_dvd_iff_le hm0).1 h1
+    have h2 := (multiplicity_dvd_iff_le (p := p) hm0).1 h1
     omega
   have hm'1 : m' ≠ 1 := by
     rintro rfl
@@ -255,7 +255,7 @@ theorem map_shiftSL (f : F →+* F) {p : ℕ} (hp : Odd p) :
   apply sl_ext
   rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_shiftSL]
   ext i j
-  simp only [RingHom.mapMatrix_apply, Matrix.map_apply, heisShiftMat_entry]
+  simp only [Matrix.map_apply, heisShiftMat_entry]
   split_ifs <;> simp
 
 theorem diag_mul_comm {n : ℕ} {A B : SpecialLinearGroup (Fin n) F} {a b : Fin n → F}
@@ -413,7 +413,7 @@ theorem proj_diag_mem_closure_hyperLiftSet [Finite F] {p : ℕ} (hp : p.Prime) (
         exact div_self (inv_ne_zero hP0)
       · rw [Matrix.SpecialLinearGroup.map_apply_coe, htcoe]
         ext i j
-        simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.smul_apply, smul_eq_mul,
+        simp only [Matrix.map_apply, Matrix.smul_apply, smul_eq_mul,
           diagonal_apply]
         split_ifs with hij
         · subst hij
@@ -550,7 +550,7 @@ theorem slSub_le_comap_closure_hyperLiftSet [Finite F] {p : ℕ} (hp : p.Prime) 
   have hιc : ∀ g' : Matrix.SpecialLinearGroup (Fin p) k,
       ((ι g' : Matrix.SpecialLinearGroup (Fin p) F) : Matrix (Fin p) (Fin p) F) =
         (g' : Matrix (Fin p) (Fin p) k).map k.subtype := fun g' => by
-    rw [hι, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    rw [hι, Matrix.SpecialLinearGroup.map_apply_coe]
   have hισ : ∀ g' : Matrix.SpecialLinearGroup (Fin p) k,
       ((ι g' : Matrix.SpecialLinearGroup (Fin p) F) : Matrix (Fin p) (Fin p) F).map σ =
         ((ι g' : Matrix.SpecialLinearGroup (Fin p) F) : Matrix (Fin p) (Fin p) F) := by
@@ -703,7 +703,7 @@ theorem closure_hyperLiftSet_std [Finite F] {p : ℕ} (hp : p.Prime)
   have htS : Matrix.SpecialLinearGroup.map σ.toRingHom t * S = S * t := by
     apply sl_ext
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-      Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, htcoe, hSdef, coe_shiftSL,
+      Matrix.SpecialLinearGroup.map_apply_coe, htcoe, hSdef, coe_shiftSL,
       diagonal_map (map_zero _)]
     ext i j
     rw [diagonal_mul, mul_diagonal, heisShiftMat_entry]
@@ -1441,7 +1441,7 @@ theorem invPairAt_of_idempotent (_hn : 3 ≤ n) {p : ℕ} (hp : p.Prime) (hpF : 
       refine ⟨Matrix.SpecialLinearGroup.map σ.toRingHom g, mem_elationSubgroup_iff.2 ?_,
         (fieldAut_proj σ g).symm⟩
       have h1 := map_mem_thetaSpace σ hWσ hWσ' (mem_elationSubgroup_iff.1 hg)
-      rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+      rw [Matrix.SpecialLinearGroup.map_apply_coe]
       rw [Matrix.map_sub _ (fun a b => map_sub σ a b), Matrix.map_one _ (map_zero σ) (map_one σ)]
         at h1
       exact h1

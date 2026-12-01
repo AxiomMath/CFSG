@@ -93,7 +93,7 @@ theorem exists_mem_Lbar_mul_inv_eq (S : Setting z E F) {a : G} {w : ℕ} (h : Se
   have hfixy : ∀ l ∈ Lbar S a, ∀ y : Hbar z, l * y = y * l →
       rhoLin S l (rhoLin S y (aVec S h.mem_Q)) = rhoLin S y (aVec S h.mem_Q) := by
     intro l hl y hly
-    rw [← LinearEquiv.mul_apply, ← rhoLin_mul, hly, rhoLin_mul, LinearEquiv.mul_apply,
+    rw [← mul_apply_eq_comp, ← rhoLin_mul, hly, rhoLin_mul, mul_apply_eq_comp,
       hfixa l hl]
   obtain ⟨⟨α₀, hα₀R⟩, hα₀1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp h.Rbar_ne_bot
   have hα₀1' : α₀ ≠ 1 := fun h1 => hα₀1 (Subtype.ext h1)

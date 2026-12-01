@@ -16,7 +16,7 @@ variable {K : Type} [Field K] [Finite K] {p : ℕ} [hp : Fact p.Prime]
 theorem crossAt_statedProj_B_odd (hp5 : 5 ≤ p) {r : ℕ} (hr : 1 ≤ r) (hpK : ¬ p ∣ Nat.card K)
     {e : ℕ} (he : 0 < e) (heo : Odd e) (hpe : ∀ j : ℕ, p ∣ Nat.card K ^ j - 1 ↔ e ∣ j)
     (hab : CFSG.IsElementaryAbelian 2
-      (Abelianization (TauCeti.QuadraticMap.orthogonalGroup (quadOdd r K))))
+      (Group.Abelianization (TauCeti.QuadraticMap.orthogonalGroup (quadOdd r K))))
     (hord : Nat.card (StatedProj (StatedOmega (StatedQuadOdd r K))) = ordBC r (Nat.card K)) :
     (CFSG.Open.pRank p (⊤ : Subgroup (StatedProj (StatedOmega (StatedQuadOdd r K)))) = 2 →
       ∀ R : Sylow p (StatedProj (StatedOmega (StatedQuadOdd r K))),
@@ -36,7 +36,7 @@ theorem crossAt_statedProj_twistedD_odd (hp5 : 5 ≤ p) {r : ℕ} (hr : 1 ≤ r)
     (hpK : ¬ p ∣ Nat.card K) {e : ℕ} (he : 0 < e) (heo : Odd e)
     (hpe : ∀ j : ℕ, p ∣ Nat.card K ^ j - 1 ↔ e ∣ j) (b c : K)
     (hab : CFSG.IsElementaryAbelian 2
-      (Abelianization (TauCeti.QuadraticMap.orthogonalGroup (quadMinus r K b c))))
+      (Group.Abelianization (TauCeti.QuadraticMap.orthogonalGroup (quadMinus r K b c))))
     (hord : Nat.card (StatedProj (StatedOmega (StatedQuadMinus r K b c))) =
       ordTwistedD r (Nat.card K)) :
     (CFSG.Open.pRank p (⊤ : Subgroup (StatedProj (StatedOmega (StatedQuadMinus r K b c)))) = 2 →

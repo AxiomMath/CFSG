@@ -780,7 +780,7 @@ private theorem proj_mem_sup_of_mem_Q3 [Finite F] {M : Matrix.SpecialLinearGroup
     rw [hLmat]
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [T, Matrix.mul_apply, Fin.sum_univ_three] <;> field_simp <;> try rw [hmu]; ring
+      simp [T, Matrix.mul_apply, Fin.sum_univ_three] <;> field_simp <;> rw [hmu] <;> ring
   have hUmat : (U : Matrix (Fin 3) (Fin 3) F) = !![1, u1, u2; 0, 1, 0; 0, 0, 1] := by
     show (↑(xMat u1 * wMat u2) : Matrix (Fin 3) (Fin 3) F) = _
     rw [coe_xMat_mul_wMat]
@@ -1328,7 +1328,7 @@ private theorem proj_mem_sup_of_mem_Q3_one [Finite F] {M : Matrix.SpecialLinearG
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [Matrix.diagonal_mul, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one] <;> field_simp
-    all_goals try rw [h1]
+    all_goals rw [h1]
     all_goals ring
   have hUmat : (U : Matrix (Fin 3) (Fin 3) F) =
       !![1, 0, e * lam⁻¹; 0, 1, f * lam⁻¹; 0, 0, 1] := by
@@ -1348,7 +1348,7 @@ private theorem proj_mem_sup_of_mem_Q3_one [Finite F] {M : Matrix.SpecialLinearG
       apply Subtype.ext
       ext i j
       fin_cases i <;> fin_cases j <;> simp [T, dMat]
-      all_goals try rw [inv_mul_cancel_left₀ hnu0]
+      rw [inv_mul_cancel_left₀ hnu0]
     rw [hT]
     exact dP_mem_torus3 _ _
   have hLmem : proj 3 F L ∈ (levV2 (F := F)).range :=

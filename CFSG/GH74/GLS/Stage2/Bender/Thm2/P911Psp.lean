@@ -57,7 +57,7 @@ variable (r K) in
     apply Units.ext
     rw [coe_diagGsp]
     ext x y
-    rcases x with i | i <;> rcases y with j | j <;> simp [diagonal_apply, one_apply]
+    rcases x with i | i <;> rcases y with j | j <;> simp [diagonal_apply, Matrix.one_apply]
   map_mul' u v := by
     apply Subtype.ext
     apply Units.ext

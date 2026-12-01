@@ -58,12 +58,12 @@ private noncomputable def restrictEquiv {g : StatedSp 4 (ZMod 2)} (hg : g * t = 
   left_inv v := by
     apply Subtype.ext
     change spEnd g⁻¹ (spEnd g v) = v
-    rw [← Module.End.mul_apply, ← spEnd_mul, inv_mul_cancel, spEnd_one]
+    rw [← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one]
     rfl
   right_inv v := by
     apply Subtype.ext
     change spEnd g (spEnd g⁻¹ v) = v
-    rw [← Module.End.mul_apply, ← spEnd_mul, mul_inv_cancel, spEnd_one]
+    rw [← mul_apply_eq_comp, ← spEnd_mul, mul_inv_cancel, spEnd_one]
     rfl
   map_add' v w := by
     apply Subtype.ext
@@ -83,7 +83,7 @@ private theorem restrictEquiv_mul {g h : StatedSp 4 (ZMod 2)}
   intro v
   apply Subtype.ext
   change spEnd (g * h) v = spEnd g (spEnd h v)
-  rw [spEnd_mul, Module.End.mul_apply]
+  rw [spEnd_mul, mul_apply_eq_comp]
 
 private theorem one_comm : (1 : StatedSp 4 (ZMod 2)) * t = t * 1 := by
   rw [one_mul, mul_one]
@@ -112,7 +112,7 @@ private theorem commSpace_restrictEquiv_eq (ht3 : t ^ 3 = 1) {g : StatedSp 4 (ZM
       spEnd g - 1 := by
     apply LinearMap.ext
     intro v
-    simp only [LinearMap.sub_apply, Module.End.one_apply]
+    simp only [LinearMap.sub_apply, one_apply_eq_self]
     exact congrArg (fun x => x - v) (toLinEquiv_apply g v)
   rw [commSpace, commSpace, htl, ← LinearMap.range_comp]
   apply le_antisymm
@@ -126,7 +126,7 @@ private theorem commSpace_restrictEquiv_eq (ht3 : t ^ 3 = 1) {g : StatedSp 4 (ZM
     refine ⟨⟨a, ha⟩, ?_⟩
     rw [hcomp]
     change (spEnd g) a - a = (spEnd g - 1) (a + b)
-    rw [LinearMap.sub_apply, Module.End.one_apply, map_add, htriv b hb]
+    rw [LinearMap.sub_apply, one_apply_eq_self, map_add, htriv b hb]
     abel
 
 theorem finrank_fixV (ht3 : t ^ 3 = 1) (ht1 : t ≠ 1) :
@@ -240,7 +240,7 @@ private noncomputable def restrictHom (ht3 : t ^ 3 = 1) :
         (v : Fin 4 ⊕ Fin 4 → ZMod 2) =
       spEnd (g : StatedSp 4 (ZMod 2)) (spEnd (h : StatedSp 4 (ZMod 2))
         (v : Fin 4 ⊕ Fin 4 → ZMod 2))
-    rw [spEnd_mul, Module.End.mul_apply]
+    rw [spEnd_mul, mul_apply_eq_comp]
 
 private noncomputable def restrictOmegaHom (ht3 : t ^ 3 = 1) (_ht1 : t ≠ 1)
     (hQ : (fixQ t).polarBilin.Nondegenerate) :

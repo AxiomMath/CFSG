@@ -44,7 +44,7 @@ private theorem actEquiv_symm_toLinearMap (e : ↥E0) :
     (actEquiv e).symm.toLinearMap = act ρ₀ e⁻¹ := by
   refine LinearMap.ext fun v => (actEquiv e).injective ?_
   change actEquiv e ((actEquiv e).symm v) = actEquiv e (actEquiv e⁻¹ v)
-  rw [LinearEquiv.apply_symm_apply, ← LinearEquiv.mul_apply, ← actEquiv_mul, mul_inv_cancel,
+  rw [LinearEquiv.apply_symm_apply, ← mul_apply_eq_comp, ← actEquiv_mul, mul_inv_cancel,
     actEquiv_one]
   rfl
 
@@ -66,7 +66,7 @@ theorem mem_zpowers_of_smul {L L' : Subgroup ↥E0} (hL : L ∈ lines p E0)
     Commute.mul_pow ((IsMulCommutative.is_comm (M := ↥E0)).comm b' c) t
   have hu1 : act ρ₀ (l * c ^ t) u = act ρ₀ ((b' * c) ^ t) u := by
     have hcu := stable_range_projLine E0 (c ^ t) L u huL
-    rw [hpowa, act_mul, act_mul, Module.End.mul_apply, Module.End.mul_apply,
+    rw [hpowa, act_mul, act_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       fix_range_projLine E0 hl _ hcu, fix_range_projLine E0 (L.pow_mem hb' t) _ hcu]
   have hs1 : s = AdjoinRoot.mk h (X ^ t) := by
     by_contra hne
@@ -82,16 +82,16 @@ theorem mem_zpowers_of_smul {L L' : Subgroup ↥E0} (hL : L ∈ lines p E0)
   have hy1 : act ρ₀ l y = act ρ₀ (b' ^ t) y := by
     have h1 := hs ⟨y, hy⟩
     have h2 : act ρ₀ (l * c ^ t) y = act ρ₀ l y := by
-      rw [act_mul, Module.End.mul_apply, fix_range_projLine E0 (L'.pow_mem hcL' t) y hyL']
+      rw [act_mul, mul_apply_eq_comp, fix_range_projLine E0 (L'.pow_mem hcL' t) y hyL']
     have h3 : ((AdjoinRoot.mk h (X ^ t) • (⟨y, hy⟩ : primaryComponent (act ρ₀ (b' * c)) h) :
         primaryComponent (act ρ₀ (b' * c)) h) : Fin n → K) = act ρ₀ (b' ^ t) y := by
       rw [coe_mk_smul_primaryComponent, aeval_X_pow, ← act_pow, hpowa, act_mul,
-        Module.End.mul_apply, fix_range_projLine E0 (L'.pow_mem hcL' t) y hyL']
+        mul_apply_eq_comp, fix_range_projLine E0 (L'.pow_mem hcL' t) y hyL']
     rw [← h2, ← h3, ← hs1]
     exact h1
   have hfix : act ρ₀ ((b' ^ t)⁻¹ * l) y = y := by
-    rw [act_mul, Module.End.mul_apply, hy1, ← Module.End.mul_apply, ← act_mul, inv_mul_cancel,
-      act_one, Module.End.one_apply]
+    rw [act_mul, mul_apply_eq_comp, hy1, ← mul_apply_eq_comp, ← act_mul, inv_mul_cancel,
+      act_one, one_apply_eq_self]
   have hmemL' : (b' ^ t)⁻¹ * l ∈ L' := by
     by_contra hn
     exact hy0 (eq_zero_of_mem_range_projLine hP hpK hL' hn hyL' hfix)
@@ -147,8 +147,8 @@ theorem exists_mixed_element [Finite K] (hEQ : ∀ e : ↥E0, ∀ v, Q (act ρ�
     have hagree : ∀ w ∈ LinearMap.range (projLine ρ₀ L'),
         act ρ₀ (b⁻¹ ^ j * c) w = act ρ₀ (b ^ j * c)⁻¹ w := by
       intro w hw
-      rw [act_mul, Module.End.mul_apply, fix_range_projLine E0 hcL' w hw, _root_.mul_inv_rev,
-        act_mul, Module.End.mul_apply, fix_range_projLine E0 (L'.inv_mem hcL') _
+      rw [act_mul, mul_apply_eq_comp, fix_range_projLine E0 hcL' w hw, _root_.mul_inv_rev,
+        act_mul, mul_apply_eq_comp, fix_range_projLine E0 (L'.inv_mem hcL') _
           (stable_range_projLine E0 _ L' w hw), inv_pow]
     rw [mem_primaryComponent,
       aeval_apply_eq_of_agree (stable_range_projLine E0 _ L') hagree h hy₂M]
@@ -290,8 +290,9 @@ theorem orthBlockConcl_of_piece [Finite K] [CharP K 2]
     intro hâc
     have hGz : actEquiv â ∈ Subgroup.centralizer
         ({actEquiv (b' * c)} : Set ((Fin n → K) ≃ₗ[K] (Fin n → K))) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← actEquiv_mul, ← actEquiv_mul,
-        (IsMulCommutative.is_comm (M := ↥E0)).comm]
+      refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
+      show actEquiv â * actEquiv (b' * c) = actEquiv (b' * c) * actEquiv â
+      rw [← actEquiv_mul, ← actEquiv_mul, (IsMulCommutative.is_comm (M := ↥E0)).comm]
     obtain ⟨s, hs⟩ :=
       CFSG.HardMathSupport.Timmesfeld.CrossChar.orth2_exists_smul_of_commute_specialBlock hz
         hp2' hhz hX1 hself.symm hm2z hGz

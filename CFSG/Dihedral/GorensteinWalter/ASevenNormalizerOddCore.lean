@@ -39,7 +39,8 @@ theorem a7ThreeNormalizer_normal_odd_le_U (W : Subgroup ASevenCosetGroup)
     rw [Subgroup.mem_centralizer_singleton_iff]
     change a7t * x * a7t⁻¹ * x⁻¹ = 1 at hzone
     have h := congrArg (fun y => y * x * a7t) hzone
-    simpa only [mul_assoc, inv_mul_cancel_left, one_mul, inv_mul_cancel, mul_one] using h.symm
+    simpa only [commute_iff_eq, mul_assoc, inv_mul_cancel_left, one_mul, inv_mul_cancel,
+      mul_one] using h.symm
   rw [a7U_eq_zpowers]
   exact aSeven_odd_subgroup_centralizing_a7t_le_zpowers
     (fun x hx => hodd.of_dvd_nat (W.orderOf_dvd_natCard hx)) hWcent

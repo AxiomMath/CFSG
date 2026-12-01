@@ -829,7 +829,6 @@ private theorem card_four_dvd_automizer_actualA
   exact hdvd
 
 private theorem not_lineJDatum_A2_actualA
-    [Fact (Nat.Prime 3)]
     (hBs : IsElemAbelian 3 Bs)
     (hSC : ∀ x ∈ Subgroup.centralizer (Bs : Set G), x ^ 3 = 1 → x ∈ Bs)
     (hNoTr : GGNoTransvection 3 Bs)
@@ -854,7 +853,6 @@ private theorem not_lineJDatum_A2_actualA
   norm_num at h4
 
 private theorem not_lineJDatum_A3_actualA
-    [Fact (Nat.Prime 3)]
     (hBs : IsElemAbelian 3 Bs)
     (hSC : ∀ x ∈ Subgroup.centralizer (Bs : Set G), x ^ 3 = 1 → x ∈ Bs)
     (hNoTr : GGNoTransvection 3 Bs)
@@ -1324,7 +1322,6 @@ variable (hN : Bs ≤ Subgroup.normalizer (J : Set G))
   (hgd : g ∣ cyclotomic 3 K) (hζ : AdjoinRoot.root g ^ 3 = 1)
   (hNoTr : GGNoTransvection 3 Bs)
   (hZ : Nat.card ↥(Bs ⊓ J ⊓ Subgroup.centralizer (J : Set G)) ≤ 3)
-  [Fact (Nat.Prime 3)]
 
 private theorem not_lineJDatum_A2_actualA_of_boundary
     (hBs : IsElemAbelian 3 Bs)
@@ -1467,7 +1464,6 @@ theorem not_lineJDatum_A3_of_paired_gl_action
     (hn3 := hn3) (hY := hY) (hD := hD)
 
 
-omit [Fact (Nat.Prime 3)] in
 theorem card_gamma_nine_of_GGResHyp
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
     (hN : Bs ≤ Subgroup.normalizer (J : Set G))
@@ -1481,7 +1477,6 @@ theorem card_gamma_nine_of_GGResHyp
   rw [hsub]
   simpa using h
 
-omit [Fact (Nat.Prime 3)] in
 theorem exists_actual_oppositeLinear_cover_of_marking_of_sections
     {B : Subgroup G} {x : G} {L D : Subgroup G} {y : G} {Ksub : Subgroup G}
     (hH : GGResHyp 3 B Bs x L D J y Ksub)
@@ -1600,7 +1595,6 @@ theorem exists_actual_oppositeLinear_cover_of_marking_of_sections
     exact ⟨θ'⟩
   exact ⟨F, hFfield, hFfinite, inferInstance, hFcard, hFsign, φ, hφsurj, hkerφ, hYact, hHas⟩
 
-omit [Fact (Nat.Prime 3)] in
 theorem exists_actual_oppositeLinear_cover_of_marking
     {B : Subgroup G} {x : G} {L D : Subgroup G} {y : G} {Ksub : Subgroup G}
     (hH : GGResHyp 3 B Bs x L D J y Ksub)
@@ -2653,7 +2647,6 @@ private theorem a3MarkingMono {G : Type} [Group G] {Bs J : Subgroup G}
 private theorem exists_lineJLabel_A3_of_actual_label
     {G : Type} [Group G] [Finite G]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
-    [Fact (Nat.Prime 3)]
     (hH : GGResHyp 3 B Bs x L D J y K) (hD : GGResLineJDatum 3 Bs J .A3)
     (lab0 : LargeEvenLabel) (hΛ0 : LargeEvenInLambda2 lab0)
     (hHas0 : GGHasLabel lab0 (J ⧸ Subgroup.center J))

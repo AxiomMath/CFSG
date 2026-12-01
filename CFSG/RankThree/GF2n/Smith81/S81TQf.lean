@@ -19,7 +19,7 @@ theorem beta_tOp_selfAdj {S : List Rt} (hS : SOrth S) (u w : V K) :
   have h := E_isometry (K := K) (tS_mem (K := K) S) u (tOp K S w)
   rw [tS_val] at h
   have hww : tOp K S (tOp K S w) = w := by
-    rw [← Module.End.mul_apply, tOp_mul_self (K := K) hS, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, tOp_mul_self (K := K) hS, one_apply_eq_self]
   rw [hww] at h
   exact h
 
@@ -69,7 +69,7 @@ theorem aux_beta_tOp_sum {S : List Rt} (hS : SOrth S) (v : V K) :
 theorem beta_NOp {S : List Rt} (hS : SOrth S) (v : V K) :
     beta (NOp K S v) v = ∑ a, (v a) ^ 2 * (cntW S a (-(e7Data.wt a)) : K) := by
   have hN : NOp K S v = tOp K S v - v := by
-    rw [NOp_eq, LinearMap.sub_apply, Module.End.one_apply]
+    rw [NOp_eq, LinearMap.sub_apply, one_apply_eq_self]
   have hq : beta (tOp K S v - v) v = beta (tOp K S v) v := by
     have h1 : beta (tOp K S v - v) v + beta v v = beta (tOp K S v) v := by
       rw [← beta_add_left, sub_add_cancel]
@@ -89,7 +89,7 @@ theorem beta_tOp_eq_zero_of_even {S : List Rt} (hS : SOrth S) {inL : Fin e7Data.
     (hpar : ∀ a, inL a → cntW S a (-(e7Data.wt a)) % 2 = 0) {v : V K} (hv : ∀ a, v a ≠ 0 → inL a) :
     beta (tOp K S v) v = 0 := by
   have h := beta_NOp (K := K) hS v
-  rw [NOp_eq, LinearMap.sub_apply, Module.End.one_apply] at h
+  rw [NOp_eq, LinearMap.sub_apply, one_apply_eq_self] at h
   have hq : beta (tOp K S v) v = ∑ a, (v a) ^ 2 * (cntW S a (-(e7Data.wt a)) : K) := by
     have h1 : beta (tOp K S v - v) v + beta v v = beta (tOp K S v) v := by
       rw [← beta_add_left, sub_add_cancel]

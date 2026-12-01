@@ -22,7 +22,7 @@ theorem torusElt_mul_four_apply_single (i₁ i₂ i₃ i₄ k : Fin τ.rank) (a 
       (((ζ ^ a) ^ τ.cartan i₁ k * (ζ ^ b) ^ τ.cartan i₂ k * (ζ ^ c) ^ τ.cartan i₃ k *
         (ζ ^ d) ^ τ.cartan i₄ k : Kˣ) : K) • rootVec τ K (Pi.single k 1) := by
   have hr : IsRoot τ (Pi.single k (1 : ℤ)) := isRoot_single τ k
-  simp only [Units.val_mul, Module.End.mul_apply, torusElt_rootVec _ _ hr, map_smul, smul_smul,
+  simp only [Units.val_mul, mul_apply_eq_comp, torusElt_rootVec _ _ hr, map_smul, smul_smul,
     sum_cartan_single]
   congr 1
   ring
@@ -69,7 +69,7 @@ theorem e6ThreeRankFour_holds : E6ThreeRankFour := by
     intro k
     have h1 := torusElt_mul_four_apply_single (τ := Tag.E6) (K := K) (0 : Fin 6) (2 : Fin 6)
       (3 : Fin 6) (4 : Fin 6) k a b c d ζ
-    rw [hu, Units.val_one, Module.End.one_apply] at h1
+    rw [hu, Units.val_one, one_apply_eq_self] at h1
     have h2 := rootVec_single_ne k _ h1.symm
     have h3 : ((ζ ^ a) ^ Tag.cartan Tag.E6 (0 : Fin 6) k *
         (ζ ^ b) ^ Tag.cartan Tag.E6 (2 : Fin 6) k * (ζ ^ c) ^ Tag.cartan Tag.E6 (3 : Fin 6) k *

@@ -158,7 +158,7 @@ theorem sl2Pair_swap_false (hq : 4 ≤ Fintype.card F)
         le_iSup (fun i => factorSub ρ i) 1 h1
       have h2 := hU (repLin ρ (1, m.2)) hsup1 u hu
       have h3 := hU (repLin ρ (m.1, 1)) hsup0 (repLin ρ (1, m.2) u) h2
-      rw [← repLin_apply, hm, LinearEquiv.mul_apply]
+      rw [← repLin_apply, hm, mul_apply_eq_comp]
       exact h3
     exact ((isIrreducible_iff ρ).mp Fact.out).2 U hUρ
   have hcard_fac : ∀ i, Nat.card (factorSub ρ i) = Nat.card (SL(2, F)) := by
@@ -180,7 +180,7 @@ theorem sl2Pair_swap_false (hq : 4 ≤ Fintype.card F)
     have hz : δ d ((sectionLin δ d)⁻¹ z) = z := by
       exact (sectionLin δ d).apply_symm_apply z
     rw [hz] at h
-    simpa [sectionLin_apply, repLin_apply, Module.End.mul_apply] using h
+    simpa [sectionLin_apply, repLin_apply, mul_apply_eq_comp] using h
   have hle_zero_false : ∀ (d : D) (A₁ A₂ : GL (Fin 2) F) (σ : F ≃+* F),
       (∀ m z, δ d (ρ m z) = ρ (pairAut A₁ A₂ σ false m) (δ d z)) →
       conjSub (sectionLin δ d) (factorSub ρ 0) ≤ factorSub ρ 0 := by
@@ -281,7 +281,7 @@ theorem sl2Pair_swap_false (hq : 4 ≤ Fintype.card F)
     apply LinearEquiv.ext
     intro z
     have h := congrArg (fun f : Module.End (ZMod 2) Z => f z) (hD2 d)
-    simpa [sectionLin_apply, Module.End.mul_apply] using h
+    simpa [sectionLin_apply, mul_apply_eq_comp] using h
   have hAel : CFSG.IsElementaryAbelian 2 (sectionSub δ) := by
     refine { toIsMulCommutative := ⟨⟨fun x y => ?_⟩⟩, exponent_dvd_p := ?_ }
     · apply Subtype.ext

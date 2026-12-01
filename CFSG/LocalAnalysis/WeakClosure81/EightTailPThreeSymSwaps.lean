@@ -36,7 +36,8 @@ private theorem wc85sw_centralizer_swap_eq_stabilizer {m : ℕ} {a b : Fin m} (h
   ext g
   rw [Subgroup.mem_centralizer_singleton_iff, MulAction.mem_stabilizer_iff, Set.smul_set_insert,
     Set.smul_set_singleton, Perm.smul_def, Perm.smul_def]
-  have hconj : g * swap a b = swap a b * g ↔ swap (g a) (g b) = swap a b := by
+  have hconj : Commute g (swap a b) ↔ swap (g a) (g b) = swap a b := by
+    rw [commute_iff_eq]
     rw [Equiv.swap_apply_apply]
     constructor
     · intro h

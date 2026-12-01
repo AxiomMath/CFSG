@@ -69,10 +69,10 @@ variable (K b c) in
   carrier := {x | ∀ w, P w → spinAction (quadMinus n K b c) x w = w}
   one_mem' := fun w _ => by simp
   mul_mem' := fun {x y} hx hy w hw => by
-    rw [map_mul, LinearEquiv.mul_apply, hy w hw, hx w hw]
+    rw [map_mul, mul_apply_eq_comp, hy w hw, hx w hw]
   inv_mem' := fun {x} hx w hw => by
     conv_lhs => rw [← hx w hw]
-    rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
     rfl
 
 @[expose] def peSuppM (J : Finset (Fin (n - 1))) : Finset (Fin (n - 1)) :=
@@ -239,7 +239,7 @@ theorem spinAction_peShortWord (i : Fin (n - 1)) (x : Fin (n - 1) ⊕ Fin (n - 1
         (x (.inr (.inl i)) + x (.inr (.inr 1))) •
           (Pi.single (.inl i) 1 + Pi.single (.inr (.inr 0)) 1) := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  rw [peShortWord, map_mul, LinearEquiv.mul_apply, spinAction_twShortRoot n hirr i false,
+  rw [peShortWord, map_mul, mul_apply_eq_comp, spinAction_twShortRoot n hirr i false,
     spinAction_twShortRoot n hirr i true]
   simp only [minusVec_true, minusVec_false, eVec, fVec, polar_quadMinus_single_inl,
     polar_quadMinus_single_inr_inl, pe_planeNorm_planeOne, pe_planeVec_planeOne,

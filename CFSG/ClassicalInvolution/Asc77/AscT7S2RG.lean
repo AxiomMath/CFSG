@@ -46,7 +46,7 @@ theorem comm_La_neg_one_of_involution (F : Frame Q) {g : V ≃ₗ[K] V}
   have hgy : g y = g (F.incl (F.coords y)) + g (y - F.incl (F.coords y)) := by
     conv_lhs => rw [hy]
     rw [map_add]
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, e1, map_add, map_neg, hgy, map_add,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, e1, map_add, map_neg, hgy, map_add,
     CFSG.ClassicalInvolution.Balance.Bootstrap.La_neg_one_of_mem_span F hgu,
     CFSG.ClassicalInvolution.Balance.Bootstrap.La_neg_one_of_mem_perp F hgr]
 

@@ -137,7 +137,7 @@ theorem forall_comm_rhoWV_pgl25 {τ : S.O} (hτL : τ ∈ S.Lbar g) (hτN : τ �
       rw [← range_resV haQ t] at hx
       obtain ⟨r, rfl⟩ := hx
       have h1 := LinearEquiv.congr_fun (hcen r) (aV ht)
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hea] at h1
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hea] at h1
       rw [← hxa]
       exact h1.symm
     exact LinearEquiv.ext hfixv

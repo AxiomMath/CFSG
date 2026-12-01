@@ -65,7 +65,7 @@ theorem fixSubgroup_conj_eq_cx {Y : Type} [Group Y] (y : Y) :
     fixSubgroup (MulAut.conj y) = CFSG.LocalAnalysis.GLTheoremA.S8.cx y := by
   ext a
   rw [mem_fixSubgroup, CFSG.LocalAnalysis.GLTheoremA.S8.cx, Subgroup.mem_centralizer_singleton_iff,
-    MulAut.conj_apply, mul_inv_eq_iff_eq_mul, eq_comm]
+    MulAut.conj_apply, mul_inv_eq_iff_eq_mul, commute_iff_eq, eq_comm]
 
 theorem conj_ne_one_of_orderOf {Y : Type} [Group Y] (hY : IsSimpleGroup Y)
     (hnab : ∃ a b : Y, a * b ≠ b * a) {y : Y} (hy : orderOf y = 5) : MulAut.conj y ≠ 1 := by

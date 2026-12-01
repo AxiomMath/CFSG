@@ -37,7 +37,7 @@ theorem card_centralizer_sylow_five_le [Finite G] [IsSimpleGroup G] (P : Sylow 5
       rintro _ ⟨g, hg, rfl⟩
       have hg' : g ∈ centralizer ({(y : G)} : Set G) := hg
       rw [mem_centralizer_singleton_iff] at hg' ⊢
-      rw [← map_mul, hg', map_mul]
+      exact hg'.map (MulAction.toPermHom G (Sylow 5 G))
     have := Subgroup.card_le_of_le hle
     rwa [Subgroup.card_map_of_injective hinj, hcent, Nat.card_zpowers, hσ] at this
   exact (Subgroup.card_le_of_le

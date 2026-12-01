@@ -127,8 +127,8 @@ private theorem pCoreOf_le_range_of_decomp {F : Type} [Field F] [Finite F] [Char
         rw [hM]
         refine ⟨Subgroup.le_normalizer ⟨m, rfl⟩, ?_⟩
         change ψ m ∈ Subgroup.centralizer ({ψ x₀} : Set G)
-        rw [Subgroup.mem_centralizer_singleton_iff] at hm ⊢
-        rw [← map_mul, ← map_mul, hm]
+        exact Subgroup.mem_centralizer_singleton_iff.mpr
+          ((Subgroup.mem_centralizer_singleton_iff.mp hm).map ψ)
       have hψtP : ψ t ∈ P := ht.1
       rw [Subgroup.mem_comap, map_mul, map_mul, map_inv]
       exact (Subgroup.mem_normalizer_iff.mp (hMN hψmM) (ψ t)).mp hψtP
@@ -145,8 +145,8 @@ private theorem pCoreOf_le_range_of_decomp {F : Type} [Field F] [Finite F] [Char
     rw [hM]
     refine ⟨Subgroup.le_normalizer ⟨k, rfl⟩, ?_⟩
     change ψ k ∈ Subgroup.centralizer ({ψ x₀} : Set G)
-    rw [Subgroup.mem_centralizer_singleton_iff] at hk ⊢
-    rw [← map_mul, ← map_mul, hk]
+    exact Subgroup.mem_centralizer_singleton_iff.mpr
+      ((Subgroup.mem_centralizer_singleton_iff.mp hk).map ψ)
   have hkey : ∀ c : F,
       h * SymplecticHigher.fieldSp n F σ (Symplectic.SpExtras.elt ρ c) * h⁻¹ =
         Symplectic.SpExtras.elt ρ c := by

@@ -447,7 +447,7 @@ theorem Hyp.exists_conj_eq_t_mul_z_of_conj_eq_t_mul_v
     have hA : ∀ x : G, x ∈ centralizer ({d.t} : Set G) ⊓ centralizer ({d.v} : Set G) ↔
         x * s = s * x ∧ x * d.v = d.v * x := by
       intro x
-      rw [mem_inf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
+      rw [mem_inf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, commute_iff_eq]
       constructor
       · rintro ⟨h1, h2⟩
         refine ⟨?_, h2⟩
@@ -469,7 +469,8 @@ theorem Hyp.exists_conj_eq_t_mul_z_of_conj_eq_t_mul_v
       rw [hA (k * x * k⁻¹), ← hkt]
       nth_rewrite 2 [← hkv]
       nth_rewrite 3 [← hkv]
-      rw [hc, hc, mem_inf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
+      rw [hc, hc, mem_inf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
+        commute_iff_eq, commute_iff_eq]
     obtain ⟨u, hu⟩ : ∃ u, u = d.u₁ * d.u₂ := ⟨_, rfl⟩
     have huU : u ∈ d.U₁₁ := (hmem _).2 (Or.inr (Or.inr (Or.inr hu)))
     have hu1 : u ≠ 1 := fun e => ne12 ((eq_inv_of_mul_eq_one_left (hu.symm.trans e)).trans

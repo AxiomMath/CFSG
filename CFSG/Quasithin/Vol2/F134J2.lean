@@ -586,7 +586,7 @@ theorem card_inf_centralizer_map {X Y : Type*} [Group X] [Group Y] (φ : X →* 
     simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
     constructor
     · rintro ⟨x, ⟨hxH, hxy⟩, rfl⟩
-      exact ⟨⟨x, hxH, rfl⟩, by rw [← map_mul, hxy, map_mul]⟩
+      exact ⟨⟨x, hxH, rfl⟩, by simpa using hxy.map φ⟩
     · rintro ⟨⟨x, hxH, rfl⟩, hxy⟩
       refine ⟨x, ⟨hxH, hφ ?_⟩, rfl⟩
       rw [map_mul, map_mul, hxy]

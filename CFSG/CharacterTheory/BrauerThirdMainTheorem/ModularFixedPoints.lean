@@ -70,7 +70,7 @@ theorem pGroup_representation_exists_fixed (prime : ℕ) (hprime : prime.Prime)
       apply Submodule.span_le.mpr
       rintro _ ⟨_, ⟨factor, rfl⟩, rfl⟩
       change representation element (representation factor base) ∈ orbitSpan
-      rw [← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul]
       exact Submodule.subset_span ⟨element * factor, rfl⟩
     exact (Submodule.map_le_iff_le_comap.mp hmap) hvector
   let : MulAction G orbitSpan := {
@@ -83,7 +83,7 @@ theorem pGroup_representation_exists_fixed (prime : ℕ) (hprime : prime.Prime)
       apply Subtype.ext
       change representation (left * right) vector.val =
         representation left (representation right vector.val)
-      rw [map_mul, Module.End.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
   }
   have hnonzeroBase : (⟨base, hbaseMem⟩ : orbitSpan) ≠ 0 := by
     intro hequal

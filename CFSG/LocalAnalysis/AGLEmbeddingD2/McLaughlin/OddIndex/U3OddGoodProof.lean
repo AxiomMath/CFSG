@@ -38,14 +38,22 @@ theorem not_two_dvd_index_of_count {G P : Type*} [Group G] [Finite G] [Group P] 
   have hPpos : Nat.card P ≠ 0 := Nat.card_pos.ne'
   have hHpos : Nat.card H ≠ 0 := Nat.card_pos.ne'
   have hWKpos : Nat.card (W ⊓ K : Subgroup G) ≠ 0 := Nat.card_pos.ne'
+  have hmul : ∀ a b : ℕ, a ≠ 0 → b ≠ 0 →
+      padicValNat 2 (a * b) = padicValNat 2 a + padicValNat 2 b := by
+    intro a b ha hb
+    simp only [Nat.padicValNat_def]
+    exact Nat.multiplicity_mul ha hb
+  have h22 : padicValNat 2 2 = 1 := by
+    rw [Nat.padicValNat_def, Nat.Prime.multiplicity_self]
   have hPv : padicValNat 2 (Nat.card P) + 1 = padicValNat 2 (q ^ 2 - 1) := by
     have h1 := congrArg (padicValNat 2) hPe
-    rw [padicValNat.mul hPpos (by norm_num), padicValNat.mul hq0 hsub,
-      u3two_padic_of_odd hodd, padicValNat_self] at h1
+    rw [hmul (Nat.card P) 2 hPpos (by norm_num), hmul q (q ^ 2 - 1) hq0 hsub,
+      u3two_padic_of_odd hodd, h22] at h1
     omega
   have hcv := congrArg (padicValNat 2) hcount
-  rw [padicValNat.mul hWKpos hq10, padicValNat.mul (mul_ne_zero (by norm_num) hHpos) hsub,
-    padicValNat.mul (by norm_num) hHpos, padicValNat_self] at hcv
+  rw [hmul (Nat.card (W ⊓ K : Subgroup G)) (q - 1) hWKpos hq10,
+    hmul (2 * Nat.card H) (q ^ 2 - 1) (mul_ne_zero (by norm_num) hHpos) hsub,
+    hmul 2 (Nat.card H) (by norm_num) hHpos, h22] at hcv
   have hGv := u3two_padic_order q hodd hq1
   rw [← hG] at hGv
   have hWK : padicValNat 2 (Nat.card (W ⊓ K : Subgroup G)) = padicValNat 2 (Nat.card G) := by
@@ -62,11 +70,12 @@ theorem not_two_dvd_index_of_count {G P : Type*} [Group G] [Finite G] [Group P] 
     rw [h0, mul_zero] at hGW
     exact Nat.card_pos.ne' hGW.symm
   have h1 := congrArg (padicValNat 2) hm
-  rw [padicValNat.mul hWKpos hm0] at h1
+  rw [hmul (Nat.card (W ⊓ K : Subgroup G)) m hWKpos hm0] at h1
   have h2 := congrArg (padicValNat 2) hGW
-  rw [padicValNat.mul hWpos hidx0] at h2
+  rw [hmul (Nat.card W) W.index hWpos hidx0] at h2
   have h3 : padicValNat 2 W.index = 0 := by omega
-  rcases padicValNat.eq_zero_iff.1 h3 with h | h | h
+  rw [Nat.padicValNat_def] at h3
+  rcases Nat.multiplicity_eq_zero_iff.1 h3 with h | h | h
   · omega
   · exact absurd h hidx0
   · exact h

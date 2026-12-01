@@ -21,7 +21,7 @@ noncomputable def specialLinearEmbedding (E P : Submodule K V) (h : IsCompl E P)
     intro g g'
     ext v
     simp only [LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply,
-      LinearEquiv.prodCongr_apply, SpecialLinearGroup.coe_mul, LinearEquiv.mul_apply,
+      LinearEquiv.prodCongr_apply, SpecialLinearGroup.coe_mul, mul_apply_eq_comp,
       LinearEquiv.refl_apply]
 
 @[simp] theorem specialLinearEmbedding_apply_add {E P : Submodule K V} (h : IsCompl E P)

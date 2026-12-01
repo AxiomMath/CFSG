@@ -31,7 +31,7 @@ theorem pow_two_pow_apply_ne {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
       have h3 : 3 ∣ 2 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three (Nat.dvd_of_mod_eq_zero h0)
       omega
     omega
-  rw [LinearEquiv.coe_pow, ← Nat.mod_add_div (2 ^ k) 3, Function.iterate_add_apply,
+  rw [FunLike.coe_pow_eq_iterate, ← Nat.mod_add_div (2 ^ k) 3, Function.iterate_add_apply,
     Function.iterate_mul, Function.iterate_fixed hf3]
   rcases hmod with h | h <;> rw [h]
   · simpa [h1] using hpa
@@ -155,14 +155,14 @@ theorem card_Lbar_fix_le_two (hTI : WeaklyClosedTITransitive.{u}) (hn : 3 ≤ S.
     hxb (by rw [e, hxa])
   have hcyc1 : ((x * y : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) =
       S.cl ((h * g) * S.z * (h * g)⁻¹) := by
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hya, map_add, hxa, hxb']
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, hya, map_add, hxa, hxb']
     calc S.cl (g * S.z * g⁻¹) + (S.cl ((h * g) * S.z * (h * g)⁻¹) + S.cl (g * S.z * g⁻¹)) =
         S.cl ((h * g) * S.z * (h * g)⁻¹) + (S.cl (g * S.z * g⁻¹) + S.cl (g * S.z * g⁻¹)) := by
           abel
       _ = _ := by rw [vec_add_self, add_zero]
   have hcyc2 : ((x * y : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl ((h * g) * S.z * (h * g)⁻¹)) =
       S.cl ((h * g) * S.z * (h * g)⁻¹) + S.cl (g * S.z * g⁻¹) := by
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hyb, hxb']
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, hyb, hxb']
   have h2 : ∀ k : ℕ, (x * y) ^ (2 ^ k) ≠ 1 := by
     intro k h1
     apply pow_two_pow_apply_ne hcyc1 hcyc2 hb0 hba k

@@ -97,7 +97,7 @@ private theorem l05nTK_refl_mul_comm {p : ℕ} [Fact p.Prime] {V : Type} [AddCom
   have h1 : rc ha = ha := by rw [hc' ha, h0c, zero_smul, sub_zero]
   have h2 : ra hc = hc := by rw [ha' hc, h0a, zero_smul, sub_zero]
   ext v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   have hl : rc (ra v) = v - αc v • hc - αa v • ha := by
     calc rc (ra v) = rc (v - αa v • ha) := by rw [ha' v]
       _ = rc v - rc (αa v • ha) := by rw [map_sub]
@@ -231,7 +231,7 @@ private theorem l05nTK3_moves {p : ℕ} [Fact p.Prime] {G : Type} [Group G] [Fin
         ggLin (p := p) ι a (ggLin (p := p) ι b w - w) + (ggLin (p := p) ι a w - w) := by
       rw [map_sub]
       abel_nf
-    rw [map_mul, LinearEquiv.mul_apply, hmul]
+    rw [map_mul, mul_apply_eq_comp, hmul]
     exact Submodule.add_mem _ h3 h4
   have hinvQ : ∀ a : MulAut ↥Bs, Q a → Q a⁻¹ := by
     intro a ha w

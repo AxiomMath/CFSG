@@ -86,7 +86,7 @@ theorem transport_single :
       transportInv h R =
       vecMulVec (R *ᵥ Pi.single hE 1) (h.bar ∘ (R *ᵥ Pi.single hE 1)) := by
   ext i j
-  simp [mul_apply, transportInv, hypGram_apply, Matrix.single, vecMulVec_apply,
+  simp [Matrix.mul_apply, transportInv, hypGram_apply, Matrix.single, vecMulVec_apply,
     Fintype.sum_sum_type, transpose_apply, map_apply, hypPartner]
 
 theorem eq_of_commute_eichU {Z : Matrix (Fin (2 * 1 + ε)) (Fin (2 * 1 + ε)) K}

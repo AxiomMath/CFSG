@@ -82,9 +82,9 @@ private lemma permModuleMap_mul_rootDiagUnit {τ : Tag} {K : Type} [Field K]
       (CFSG.RankThree.Chevalley.permModuleMap hπ K :
         Module.End K (RootModule τ K))
   refine rootModule_end_ext (fun j => ?_) fun α hα => ?_
-  · rw [Module.End.mul_apply, Module.End.mul_apply, rootDiag_hVec,
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, rootDiag_hVec,
       CFSG.RankThree.Chevalley.permModuleMap_hVec, rootDiag_hVec]
-  · rw [Module.End.mul_apply, Module.End.mul_apply, rootDiag_rootVec a hα, map_smul,
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, rootDiag_rootVec a hα, map_smul,
       CFSG.RankThree.Chevalley.permModuleMap_rootVec hπ K α hα,
       rootDiag_rootVec (fun i => a (π.symm i)) (hα.permLattice hπ), rootChar_permLattice]
     simp [Equiv.symm_apply_apply]

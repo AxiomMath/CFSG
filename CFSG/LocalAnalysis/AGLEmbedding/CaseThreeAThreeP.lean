@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.AThreePLift
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -9,7 +10,7 @@ namespace CFSG.AGLEmbedding
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers
 
 @[expose] def D1CaseThreeA15 : Prop :=
-  ∀ (G : Type) [Group G] [Finite G] [Fact (Nat.Prime 5)] (P : Sylow 5 G)
+  ∀ (G : Type) [Group G] [Finite G] (P : Sylow 5 G)
     (M H R : Subgroup G) (Rbar : Sylow 5 (H ⧸ primeComplementCore (G := H) 5)),
     D1ComponentConfig 5 P M H R Rbar →
     ∀ K : Subgroup (H ⧸ primeComplementCore (G := H) 5), IsComponentOf K ⊤ →

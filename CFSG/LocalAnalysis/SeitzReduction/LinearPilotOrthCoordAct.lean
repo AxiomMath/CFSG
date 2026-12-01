@@ -116,7 +116,7 @@ theorem map_inf_centralizer_singleton {H' : Type*} [Group H'] {φ : H' →* G}
   simp only [mem_map, mem_inf, mem_centralizer_singleton_iff]
   constructor
   · rintro ⟨h, ⟨hh, hx⟩, rfl⟩
-    exact ⟨⟨h, hh, rfl⟩, by rw [← map_mul, ← map_mul, hx]⟩
+    exact ⟨⟨h, hh, rfl⟩, hx.map φ⟩
   · rintro ⟨⟨h, hh, rfl⟩, hx⟩
     exact ⟨h, ⟨hh, hφ (by rw [map_mul, map_mul, hx])⟩, rfl⟩
 
@@ -306,7 +306,8 @@ theorem map_le_centralizer_singleton_of_mem {G H' : Type*} [Group G] [Group H'] 
     {H : Subgroup H'} {y : H'} (hy : y ∈ centralizer (H : Set H')) :
     H.map φ ≤ centralizer ({φ y} : Set G) := by
   rintro _ ⟨x, hx, rfl⟩
-  rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, mem_centralizer_iff.1 hy x hx]
+  rw [mem_centralizer_singleton_iff]
+  exact ((commute_iff_eq x y).2 (mem_centralizer_iff.1 hy x hx)).map φ
 
 variable {G : Type*} [Group G] [Finite G] {n : ℕ} {K : Type*} [Field K] [Finite K] [CharP K 2]
   {φ φ' : projectiveSL n K →* G}

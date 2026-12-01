@@ -128,7 +128,8 @@ theorem isExtremal_of_max (hS : IsSylow2In S ⊤) (ψ : ↥S ≃* M) {t' : M}
       calc c0 * (a * (c0⁻¹ * u' * c0)) * c0⁻¹ = (c0 * a * c0⁻¹) * u' := by group
         _ = u' * (c0 * a * c0⁻¹) := hc
         _ = c0 * ((c0⁻¹ * u' * c0) * a) * c0⁻¹ := by group
-    simpa using this
+    show a * (c0⁻¹ * u' * c0) = c0⁻¹ * u' * c0 * a
+    exact mul_left_cancel (mul_right_cancel this)
   have h2 : Nat.card Q ≤ Nat.card P := by
     calc Nat.card Q = Nat.card (Hconj c0 Q) := (Hconj_card c0 Q).symm
       _ ≤ Nat.card ↥(S ⊓ Subgroup.centralizer ({c0⁻¹ * u' * c0} : Set G)) :=
@@ -225,7 +226,7 @@ theorem thompson_bridge (hIG : IG_15_15) (hsimple : IsSimpleGroup G)
       Nat.card ↥(Subgroup.centralizer ({u''} : Set M)) ≤
         Nat.card ↥(Subgroup.centralizer ({u'} : Set M)) := by
   have hSp : IsPGroup 2 ↥S := hS.2.1
-  have : H.Normal := Subgroup.normal_of_index_eq_two hH
+  have hNnormal : H.Normal := Subgroup.normal_of_index_eq_two hH
   set N : Subgroup G := (H.comap ψ.toMonoidHom).map S.subtype with hN
   have hmemN : ∀ y : G, ∀ hy : y ∈ S, y ∈ N ↔ ψ ⟨y, hy⟩ ∈ H := by
     intro y hy
@@ -276,7 +277,7 @@ theorem thompson_bridge (hIG : IG_15_15) (hsimple : IsSimpleGroup G)
       rw [← map_inv, ← map_mul, ← map_mul]
       rfl
     rw [this]
-    exact Subgroup.Normal.conj_mem inferInstance _ hq' _
+    exact hNnormal.conj_mem _ hq' _
   have hne : N ≠ S := fun hNe => hu₀N (hNe ▸ hu₀S)
   have hcyc : ∃ b ∈ S, ∀ t ∈ S, ∃ k : ℤ, (b ^ k)⁻¹ * t ∈ N := by
     refine ⟨u₀, hu₀S, fun t ht => ?_⟩

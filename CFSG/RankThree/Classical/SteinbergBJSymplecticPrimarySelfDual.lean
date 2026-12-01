@@ -120,7 +120,7 @@ theorem smul_adjoint (e : AdjoinRoot a) (v w : primaryComponent (x : Module.End 
         primaryComponent (x : Module.End K V) a) : V) = (w : V) := by
       rw [smul_inv_smul₀ hρ]
     rw [coe_root_smul_primaryComponent] at h2
-    rw [← h2, ← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel]
+    rw [← h2, ← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]
     rfl
   have hP_add : ∀ e e', P e → P e' → P (e + e') := by
     intro e e' he he' v w
@@ -339,7 +339,7 @@ theorem primaryComponent_X_sub_one (y : Module.End K V) :
 
 theorem mem_primaryComponent_X_sub_one {y : Module.End K V} {v : V} :
     v ∈ primaryComponent y (X - 1) ↔ y v = v := by
-  rw [primaryComponent_X_sub_one, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+  rw [primaryComponent_X_sub_one, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
     sub_eq_zero]
 
 theorem mk_X_sub_one_eq (g : K[X]) :
@@ -375,12 +375,12 @@ theorem fixedBlockEnd_apply (y : Module.End K V) (f : Module.End K (primaryCompo
       LinearMap.ext fun v => Subtype.ext (by
         change ((g : LinearMap.GeneralLinearGroup K V) : Module.End K V)
           ((((g⁻¹ : gl_centralizer x) : LinearMap.GeneralLinearGroup K V) : Module.End K V) v) = v
-        rw [← Module.End.mul_apply, ← Units.val_mul, ← Subgroup.coe_mul, mul_inv_cancel]
+        rw [← mul_apply_eq_comp, ← Units.val_mul, ← Subgroup.coe_mul, mul_inv_cancel]
         rfl),
       LinearMap.ext fun v => Subtype.ext (by
         change (((g⁻¹ : gl_centralizer x) : LinearMap.GeneralLinearGroup K V) : Module.End K V)
           (((g : LinearMap.GeneralLinearGroup K V) : Module.End K V) v) = v
-        rw [← Module.End.mul_apply, ← Units.val_mul, ← Subgroup.coe_mul, inv_mul_cancel]
+        rw [← mul_apply_eq_comp, ← Units.val_mul, ← Subgroup.coe_mul, inv_mul_cancel]
         rfl)⟩
   map_one' := Units.ext (LinearMap.ext fun _ => rfl)
   map_mul' _ _ := Units.ext (LinearMap.ext fun _ => rfl)

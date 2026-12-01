@@ -465,8 +465,8 @@ theorem exists_isL24_or_isL24Sz_of_comap_ne_top {Lb : Subgroup (H ⧸ M.normalCo
       rw [show S ⊔ D = (S.map π).comap π by rw [comap_map_eq, hker], relIndex_comap, hmapL₁]
     have h3 : S.relIndex ((S ⊔ D) ⊓ L₁) = Nat.card D := by
       have hX : (S ⊔ D) ⊓ L₁ = (S ⊓ L₁) ⊔ D := by
-        rw [inf_comm, ← Subgroup.inf_sup_assoc_of_le
-          (by rw [normalizer_eq_top_iff.mpr inferInstance]; exact le_top) hDL₁, inf_comm L₁ S]
+        rw [inf_comm, ← Subgroup.inf_sup_assoc_of_le (Subgroup.mul_normal S D) hDL₁,
+          inf_comm L₁ S]
       have hSX : S ⊓ ((S ⊔ D) ⊓ L₁) = S ⊓ L₁ := by
         rw [← inf_assoc, inf_of_le_left (le_sup_left : S ≤ S ⊔ D)]
       have hSLD : S ⊓ L₁ ⊓ D = ⊥ := by

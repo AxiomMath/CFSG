@@ -251,7 +251,9 @@ theorem cj_A2_eq
     have hc : b⁻¹ * t1B = t1B * b⁻¹ :=
       Subtype.ext (comm_of_comp_comm atRepL_t1A hrep (atCom_of_mem_Ttl h))
     have h1 : iso.toG b⁻¹ ∈ Subgroup.centralizer ({iso.toG t1B} : Set G) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← AutIso.toG_mul, ← AutIso.toG_mul, hc]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      show iso.toG b⁻¹ * iso.toG t1B = iso.toG t1B * iso.toG b⁻¹
+      rw [← AutIso.toG_mul, ← AutIso.toG_mul, hc]
     have h2 := Subgroup.inv_mem _ h1
     rwa [← AutIso.toG_inv, inv_inv] at h2
   · have hyy : yB * yB = 1 := Subtype.ext yA_sq

@@ -19,7 +19,7 @@ theorem commutator_le_centralizer_of_normal_isCyclic {G : Type*} [Group G]
     commutator G ≤ Subgroup.centralizer (N : Set G) := by
   have : IsMulCommutative (MulAut N) := IsMulCommutative.of_comm (mulAut_mul_comm_of_isCyclic N)
   intro x hx
-  have hker := Abelianization.commutator_subset_ker (MulAut.conjNormal (H := N)) hx
+  have hker := Group.Abelianization.commutator_le_ker (MulAut.conjNormal (H := N)) hx
   rw [MonoidHom.mem_ker] at hker
   rw [Subgroup.mem_centralizer_iff]
   intro n hn

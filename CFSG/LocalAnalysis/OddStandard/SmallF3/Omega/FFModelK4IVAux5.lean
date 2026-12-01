@@ -121,7 +121,7 @@ theorem ff_k4iv_sigma_u1 (hu₁ : Q u₁ = 1) (hu₂ : Q u₂ = 1) (h12 : polar 
     simp
   have h1 : ((reflTot Q (R (u₁ - u₂)) : OGroup Q) : V ≃ₗ[ZMod 3] V) u₁ = u₁ := by
     rw [coe_reflTot_apply, h0]; simp
-  rw [Subgroup.coe_mul, LinearEquiv.mul_apply, h1, coe_reflTot_apply, ff_k4iv_polar_diff hu₁ h12,
+  rw [Subgroup.coe_mul, mul_apply_eq_comp, h1, coe_reflTot_apply, ff_k4iv_polar_diff hu₁ h12,
     ff_k4iv_Q_diff hu₁ hu₂ h12]
   have hdiv : (2 : ZMod 3) / 2 = 1 := div_self (by decide)
   rw [hdiv, one_smul]
@@ -142,7 +142,7 @@ theorem ff_k4iv_sigma_Ru1 (hu₁ : Q u₁ = 1) (hu₂ : Q u₂ = 1) (h12 : polar
     abel
   have h3 : polar Q (u₁ - u₂) (R u₂) = 0 := by
     rw [QuadraticMap.polar_sub_left, h1R2, h2R2]; simp
-  rw [Subgroup.coe_mul, LinearEquiv.mul_apply, h1, coe_reflTot_apply, h3, zero_div, zero_smul,
+  rw [Subgroup.coe_mul, mul_apply_eq_comp, h1, coe_reflTot_apply, h3, zero_div, zero_smul,
     sub_zero]
 
 omit [FiniteDimensional (ZMod 3) V] in

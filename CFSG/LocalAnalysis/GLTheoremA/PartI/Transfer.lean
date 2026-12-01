@@ -73,7 +73,7 @@ theorem map_inf_centralizer_of_ker_le (hp : p.Prime) {ψ : A →* Q} (hN : ¬ p 
     rw [map_mul, MonoidHom.mem_ker.1 hn, mul_one]
   · rintro _ ⟨c, ⟨hcK, hcC⟩, rfl⟩
     refine ⟨⟨c, hcK, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 hcC]
+    exact (Subgroup.mem_centralizer_singleton_iff.1 hcC).map ψ
 
 theorem glaPComponent_map_of_ker_le (hp : p.Prime) {ψ : A →* Q} (hN : ¬ p ∣ Nat.card ψ.ker)
     {K : Subgroup A} (hK : ψ.ker ≤ K) {y : A} (hy : IsPGroup p (Subgroup.zpowers y))

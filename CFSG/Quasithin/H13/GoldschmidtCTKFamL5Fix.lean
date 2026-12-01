@@ -93,7 +93,7 @@ theorem modEq_fixSet [Finite W] {x : Γ} (hx : orderOf x = 5) (U : Set W)
       intro n
       induction n with
       | zero => simp
-      | succ n ih => rw [pow_succ', map_mul, LinearEquiv.mul_apply, ih, h]
+      | succ n ih => rw [pow_succ', map_mul, mul_apply_eq_comp, ih, h]
     have h1 : x ^ k = x ^ (k % 5).toNat := by
       rw [← zpow_mod_orderOf, hx, ← zpow_natCast,
         Int.toNat_of_nonneg (Int.emod_nonneg k (by norm_num))]

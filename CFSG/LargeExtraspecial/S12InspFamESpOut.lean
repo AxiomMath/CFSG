@@ -19,17 +19,17 @@ namespace S12InspSp
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
 
 theorem nonempty_SpG_mulEquiv_isometryGroup (b : LinearMap.BilinForm (ZMod 2) (ι → ZMod 2)) :
-    Nonempty (SpG b ≃* TauCeti.BilinForm.isometryGroup b) := by
+    Nonempty (SpG b ≃* LinearMap.BilinForm.isometryGroup b) := by
   let e : GL ι (ZMod 2) ≃* ((ι → ZMod 2) ≃ₗ[ZMod 2] (ι → ZMod 2)) :=
     Matrix.GeneralLinearGroup.toLin.trans
       (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) (ι → ZMod 2))
   have he : ∀ (A : GL ι (ZMod 2)) x, e A x = (A : Matrix ι ι (ZMod 2)) *ᵥ x := fun _ _ => rfl
-  have hcomap : SpG b = (TauCeti.BilinForm.isometryGroup b).comap e.toMonoidHom := by
+  have hcomap : SpG b = (LinearMap.BilinForm.isometryGroup b).comap e.toMonoidHom := by
     ext A
     rw [Subgroup.mem_comap, mem_fischerMatrixGroup_bilin_iff,
-      TauCeti.BilinForm.mem_isometryGroup_iff]
+      LinearMap.BilinForm.mem_isometryGroup_iff]
     simp only [MulEquiv.coe_toMonoidHom, he]
-  have hmap : (SpG b).map e.toMonoidHom = TauCeti.BilinForm.isometryGroup b := by
+  have hmap : (SpG b).map e.toMonoidHom = LinearMap.BilinForm.isometryGroup b := by
     rw [hcomap, Subgroup.map_comap_eq_self_of_surjective e.surjective]
   exact ⟨(e.subgroupMap (SpG b)).trans (MulEquiv.subgroupCongr hmap)⟩
 

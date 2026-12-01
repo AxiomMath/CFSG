@@ -42,9 +42,8 @@ theorem congr_projectiveSLCongr_fieldAut_mul_dualAut (r : K' ≃+* K) (φ : K' �
       SpecialLinearGroup.map r.symm.toRingHom g⁻¹ := (map_inv _ g).symm
   rw [hinv]
   ext i j
-  simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
-    SpecialLinearGroup.coe_transpose, transpose_apply, RingEquiv.toRingHom_eq_coe,
-    RingHom.coe_coe]
+  simp only [SpecialLinearGroup.map_apply_coe,
+    SpecialLinearGroup.coe_transpose]
   rfl
 
 variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) {K' : Type} [Field K']

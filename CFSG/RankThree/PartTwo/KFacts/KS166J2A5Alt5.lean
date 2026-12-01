@@ -104,7 +104,7 @@ theorem eq_of_thirty_dvd {K H : Subgroup G} (φ : ↥K ≃* alternatingGroup (Fi
       omega
     have : ((H.subgroupOf K).map φ.toMonoidHom).Normal :=
       Subgroup.normal_of_index_eq_two hidx
-    have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+    have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
       ((H.subgroupOf K).map φ.toMonoidHom) with h | h
     · rw [h, Subgroup.card_bot] at hcard'

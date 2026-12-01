@@ -169,13 +169,13 @@ theorem sLThreeGraphFieldFixInput : SLThreeGraphFieldFixInput := by
       invFun := Matrix.SpecialLinearGroup.map ι.symm.toRingHom
       left_inv := fun M => by
         ext i j
-        simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+        simp [Matrix.SpecialLinearGroup.map_apply_coe]
       right_inv := fun M => by
         ext i j
-        simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+        simp [Matrix.SpecialLinearGroup.map_apply_coe]
       map_mul' := fun M N => map_mul _ M N } with hΦ
   have hΦapply : ∀ (M : SpecialLinearGroup (Fin 3) F) i j, (Φ M) i j = ι (M i j) := fun M i j => by
-    simp [hΦ, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    simp [hΦ, Matrix.SpecialLinearGroup.map_apply_coe]
   have hΦθ : ∀ M, Φ (graphFieldSL F M) = graphFieldSL F4 (Φ M) := by
     intro M
     ext i j

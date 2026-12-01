@@ -66,7 +66,7 @@ theorem natCard_modEq_natCard_inf_ker {p k : ℕ} [Fact p.Prime] {f : Module.End
     | zero => intro v; rfl
     | succ m ih =>
       intro v
-      rw [pow_succ, pow_succ, Module.End.mul_apply]
+      rw [pow_succ, pow_succ, mul_apply_eq_comp]
       exact ih (g v)
   have hg1 : g ^ p ^ k = 1 := by
     funext v
@@ -75,10 +75,10 @@ theorem natCard_modEq_natCard_inf_ker {p k : ℕ} [Fact p.Prime] {f : Module.End
   let e : Function.fixedPoints g ≃ ↥(N ⊓ LinearMap.ker (f - 1)) :=
     { toFun := fun v => ⟨v.1.1, Submodule.mem_inf.2 ⟨v.1.2, LinearMap.mem_ker.2 (by
         have hv : f v.1.1 = v.1.1 := congrArg Subtype.val v.2
-        rw [LinearMap.sub_apply, Module.End.one_apply, hv, sub_self])⟩⟩
+        rw [LinearMap.sub_apply, one_apply_eq_self, hv, sub_self])⟩⟩
       invFun := fun w => ⟨⟨w.1, (Submodule.mem_inf.1 w.2).1⟩, by
         have hw : (f - 1) w.1 = 0 := LinearMap.mem_ker.1 (Submodule.mem_inf.1 w.2).2
-        rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hw
+        rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hw
         exact Subtype.ext hw⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
@@ -111,7 +111,7 @@ theorem injective_of_commute {p k : ℕ} [Fact p.Prime] {f : Module.End K W}
   have hN : ∀ v ∈ LinearMap.ker T, f v ∈ LinearMap.ker T := by
     intro v hv
     rw [LinearMap.mem_ker] at hv ⊢
-    rw [← Module.End.mul_apply, hT.eq, Module.End.mul_apply, hv, map_zero]
+    rw [← mul_apply_eq_comp, hT.eq, mul_apply_eq_comp, hv, map_zero]
   have h := orderOf_dvd_finrank_sub hf hN hq
   rw [hfix, inf_bot_eq, finrank_bot, Nat.sub_zero, ← hW] at h
   rw [← LinearMap.ker_eq_bot]
@@ -181,8 +181,8 @@ theorem isCyclic_of_isPGroup_of_finrank_lt {G : Type*} [Group G] [Finite G] {p :
       rw [map_one]
       refine LinearMap.ext fun v => ?_
       have hv : v ∈ LinearMap.ker (ρ g - 1) := htop ▸ Submodule.mem_top
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
-      rw [hv, Module.End.one_apply]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
+      rw [hv, one_apply_eq_self]
     have := Nat.le_of_dvd (by omega) h
     omega
   rcases subsingleton_or_nontrivial G with hsub | hnt
@@ -200,7 +200,7 @@ theorem isCyclic_of_isPGroup_of_finrank_lt {G : Type*} [Group G] [Finite G] {p :
     intro g v hv
     obtain ⟨w, rfl⟩ := LinearMap.mem_range.1 hv
     refine LinearMap.mem_range.2 ⟨ρ g w, ?_⟩
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, mul_sub, sub_mul, mul_one, one_mul,
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, mul_sub, sub_mul, mul_one, one_mul,
       (hcomm g).eq]
   have hxle := hfixdim x hx
   have hrank := LinearMap.finrank_range_add_finrank_ker (ρ x - 1)
@@ -234,8 +234,8 @@ theorem isCyclic_of_isPGroup_of_finrank_lt {G : Type*} [Group G] [Finite G] {p :
     have hgle := hfixdim g hg1
     have hsub : U ≤ LinearMap.ker (ρ g - 1) := fun v hv => by
       have := congrArg (fun T : Module.End K U => (T ⟨v, hv⟩ : W)) hg
-      simp only [hρU, Module.End.one_apply] at this
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, this, sub_self]
+      simp only [hρU, one_apply_eq_self] at this
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, this, sub_self]
     have := Submodule.finrank_mono hsub
     omega
   refine isCyclic_of_commute (k := k) (f := ρU x) ?_ ?_ (hUdim.trans he.symm) (by omega) ρU
@@ -243,10 +243,10 @@ theorem isCyclic_of_isPGroup_of_finrank_lt {G : Type*} [Group G] [Finite G] {p :
   · rw [← map_pow, hxk, map_one]
   · rw [eq_bot_iff]
     intro v hv
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
     have hv' : (v : W) ∈ U ⊓ LinearMap.ker (ρ x - 1) := by
       refine Submodule.mem_inf.2 ⟨v.2, ?_⟩
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       exact congrArg Subtype.val hv
     rw [hUfix, Submodule.mem_bot] at hv'
     exact (Submodule.mem_bot K).2 (Subtype.ext hv')
@@ -256,7 +256,7 @@ theorem orderOf_eq_six_of_sq_sub_add_one {R : Type*} [CommRing R] {x : R}
     (h0 : x ^ 2 - x + 1 = 0) (h2 : (2 : R) ≠ 0) (h3 : (3 : R) ≠ 0) : orderOf x = 6 := by
   have hx3 : x ^ 3 = -1 := by linear_combination (x + 1) * h0
   have hx6 : x ^ 6 = 1 := by linear_combination (x ^ 3 - 1) * hx3
-  refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) hx6 fun r hr hr6 => ?_
+  refine orderOf_eq_of_pow_and_pow_div_prime hx6 fun r hr hr6 => ?_
   have hr' : r = 2 ∨ r = 3 := by
     rcases (Nat.Prime.dvd_mul hr).1 (show r ∣ 2 * 3 from hr6) with h | h
     · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 h)

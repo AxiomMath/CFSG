@@ -74,7 +74,7 @@ theorem J2_typeS_fix (hK2 : ringChar K ≠ 2) {φ : ModGL Tag.D4 K →* ModGL Ta
       (lconj G.n₁ hd * lconj G.n₂ hd) (coordMap hd c) =
         coordMap hd (fun i => (((rootChar b₁ i.1 : Kˣ) : K) * ((rootChar b₂ i.1 : Kˣ) : K)) * c i) := by
     intro d hd c
-    rw [Module.End.mul_apply, hD₂ hd, hD₁ hd]
+    rw [mul_apply_eq_comp, hD₂ hd, hD₁ hd]
     congr 1
     funext i
     ring

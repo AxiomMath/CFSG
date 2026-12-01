@@ -110,7 +110,7 @@ theorem caseI_K0_simple (h1434 : Lemma1434One) (X : CaseI T L V g D e)
     have e' := (q.trans r.symm).trans e5
     refine ⟨(MulEquiv.isSimpleGroup_congr e').mpr this, Or.inl ?_⟩
     rw [Nat.card_congr e'.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
-    try rfl
+    decide
   · obtain ⟨eL⟩ := nonempty_equiv_SL32_of_lieModel h3
     have e' := (q.trans r.symm).trans eL
     refine ⟨(MulEquiv.isSimpleGroup_congr (q.trans r.symm)).mpr

@@ -41,7 +41,8 @@ theorem w135c2_card_le_of_generation (W : Type) [CommGroup W] [Finite W]
     rw [hk] at hd
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hd
     have := hc x hx
-    simp only [E3.mQuot, Subgroup.relIndex_top_right, hj, padicValNat.prime_pow] at this
+    simp only [E3.mQuot, Subgroup.relIndex_top_right, hj, Nat.padicValNat_def,
+      Nat.multiplicity_prime_pow] at this
     rw [hj]
     exact Nat.pow_le_pow_right (by norm_num) this
   let f : T → Subgroup W := fun x => fixV (Subgroup.zpowers x.1)
@@ -77,7 +78,7 @@ theorem w135c2_rk_le_of_generation (W : Type) [CommGroup W] [Finite W]
   rw [hk] at hle
   have hk' : k ≤ T.card * c := (Nat.pow_le_pow_iff_right (by norm_num)).1 hle
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  simpa [rk, hk] using hk'
+  simpa [rk, hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow] using hk'
 
 private theorem w135c2_fixV_conj {W : Type} [CommGroup W] (g x : MulAut W) :
     fixV (Subgroup.zpowers (g * x * g⁻¹)) =

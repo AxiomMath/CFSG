@@ -19,7 +19,7 @@ theorem ggKGPosLocalHyp_comp_conj
       Subgroup.map_top, hrange]
   refine ⟨hA, ⟨fun z hz => ?_, hr, ht, hp⟩, hC, fun b hb => ?_, hE⟩
   · have hc := hker (show ψ (k * z * k⁻¹) = 1 from hz)
-    have := Subgroup.Normal.conj_mem inferInstance _ hc k⁻¹
+    have := Subgroup.Normal.conj_mem _ hc k⁻¹
     simpa [mul_assoc] using this
   · obtain ⟨g, hg, hγ⟩ := hdiag b hb
     have ha : ψ k ∈ X := hrange ▸ ⟨k, rfl⟩

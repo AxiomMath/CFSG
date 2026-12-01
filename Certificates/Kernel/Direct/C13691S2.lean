@@ -251,6 +251,6 @@ theorem e8ThreeStab2_ok : (e8ThreeStab2.check e8Certificate &&
   have hall : e8ThreeStab2.keys.all (stepK e8Certificate e8ThreeStab2) = true :=
     (congrArg (fun f => e8ThreeStab2.keys.all f) (funext (stepK_eq _ _ _ _ lanes_ok))).trans hallP
   rw [check_eq, head_ok, hall, pass_ok]
-  all_goals rfl
+  rfl
 
 end CertificateChecks.KernelDirect.C13691

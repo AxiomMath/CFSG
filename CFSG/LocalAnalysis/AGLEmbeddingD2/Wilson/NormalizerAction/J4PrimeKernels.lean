@@ -38,7 +38,7 @@ theorem vecMulLinear_pow (M : Matrix (Fin 112) (Fin 112) (ZMod 2)) (n : ℕ) :
   | succ n ih =>
     rw [pow_succ, pow_succ', ← ih]
     exact LinearMap.ext fun w => by
-      simp [Module.End.mul_apply, Matrix.vecMul_vecMul]
+      simp [Matrix.vecMul_vecMul]
 
 theorem aeval_polyOf_vecMulLinear (M : Matrix (Fin 112) (Fin 112) (ZMod 2)) (es : List ℕ) :
     Polynomial.aeval (Matrix.vecMulLinear M : Module.End (ZMod 2) (Fin 112 → ZMod 2))

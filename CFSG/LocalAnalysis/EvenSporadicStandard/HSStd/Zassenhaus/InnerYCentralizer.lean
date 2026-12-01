@@ -130,11 +130,10 @@ theorem centralizer_equiv_of_equiv {A B : Type*} [Group A] [Group B] (φ : A ≃
   ⟨{ toFun := fun k => ⟨φ.symm k, by
         rw [mem_centralizer_singleton_iff]
         have := mem_centralizer_singleton_iff.1 k.2
-        apply φ.injective
-        simpa using this⟩
+        simpa using this.map φ.symm⟩
      invFun := fun k => ⟨φ k, by
-        rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-          mem_centralizer_singleton_iff.1 k.2]⟩
+        rw [mem_centralizer_singleton_iff]
+        exact Commute.map (mem_centralizer_singleton_iff.1 k.2) φ⟩
      left_inv := fun k => by ext; simp
      right_inv := fun k => by ext; simp
      map_mul' := fun k l => Subtype.ext (map_mul φ.symm _ _) }⟩
@@ -695,12 +694,13 @@ theorem centralizer_xbar_eq (hρ : c.rho.range = ⊤) :
     have : g = ⟨z0, c.Zc_le_Jc hz0⟩ * ⟨c.Phi0 p, c.Phi0_mem_J p⟩ := Subtype.ext hge
     rw [this, map_mul, (c.mkY_eq_one_iff ⟨z0, c.Zc_le_Jc hz0⟩).2 hz0, one_mul]
   · rintro ⟨p, hp⟩
-    rw [mem_centralizer_singleton_iff, ← hp, Phi1_apply, xbar, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hp, Phi1_apply, xbar,
+      ← map_mul, ← map_mul]
     congr 1
     have hR : c.Phi0 p ∈ c.Rc := by
       rw [c.Rc_eq]
       exact mem_sup_right ⟨p, rfl⟩
-    exact Subtype.ext (mem_centralizer_singleton_iff.1 hR.2)
+    exact Subtype.ext (mem_centralizer_singleton_iff.1 hR.2).eq
 
 theorem centralizer_xbar_equiv (hρ : c.rho.range = ⊤) :
     Nonempty (↥(centralizer ({c.xbar} : Set c.Yq)) ≃*

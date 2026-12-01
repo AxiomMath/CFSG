@@ -296,8 +296,8 @@ theorem plhToLinear_mem_orthogonalGroup (E : QuadExt F K (unitaryInvolution K 2 
     apply Subtype.ext
     apply LinearEquiv.ext
     intro z
-    rw [plhToEquiv_apply, Subgroup.coe_mul, Subgroup.coe_mul, LinearEquiv.mul_apply,
-      LinearEquiv.mul_apply]
+    rw [plhToEquiv_apply, Subgroup.coe_mul, Subgroup.coe_mul, mul_apply_eq_comp,
+      mul_apply_eq_comp]
     have hw : h.1 (plhExt (F := F) (K := K) m a ha z) ∈
         torStdV₀ (F := F) (K := K) m a :=
       plh_mem_torStdV₀_of_mem_torE₀ E hζ m a ha h.2
@@ -335,7 +335,7 @@ theorem plhPsiLinear_comp (E : QuadExt F K (unitaryInvolution K 2 1))
       (plh_sub_plhExt_plhRes_mem_torStdV₁ (F := F) (K := K) m a ha v), add_zero]]
   rw [show h.1 ((h⁻¹).1 (plhRes (F := F) (K := K) m a ha v)) =
       plhRes (F := F) (K := K) m a ha v from by
-    rw [← LinearEquiv.mul_apply, Subgroup.coe_inv, mul_inv_cancel]
+    rw [← mul_apply_eq_comp, Subgroup.coe_inv, mul_inv_cancel]
     rfl]
   abel
 
@@ -353,7 +353,7 @@ theorem plhPsiLinear_comp' (E : QuadExt F K (unitaryInvolution K 2 1))
       (plh_sub_plhExt_plhRes_mem_torStdV₁ (F := F) (K := K) m a ha v), add_zero]]
   rw [show (h⁻¹).1 (h.1 (plhRes (F := F) (K := K) m a ha v)) =
       plhRes (F := F) (K := K) m a ha v from by
-    rw [← LinearEquiv.mul_apply, Subgroup.coe_inv, inv_mul_cancel]
+    rw [← mul_apply_eq_comp, Subgroup.coe_inv, inv_mul_cancel]
     rfl]
   abel
 

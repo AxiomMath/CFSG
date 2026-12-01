@@ -121,9 +121,9 @@ theorem exceptional_Lang_root_rank_one_torus_transport
           ((((pinnedWeyl τ K β)⁻¹ : (Module.End K (RootModule τ K))ˣ) :
             Module.End K (RootModule τ K)) (rootVec τ K γ)) := by
       rw [hu, map_smul, torusElt_rootVec j c (IsRoot.smul hγ w⁻¹), smul_comm, e2]
-    rw [hd, Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply, e1,
-      map_smul, ← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [hd, Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, e1,
+      map_smul, ← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      one_apply_eq_self]
   have hH : ∀ t ∈ torusGroup τ K, ∃! a : Fin τ.rank → Kˣ, t = rootDiagUnit τ a := by
     intro t ht
     have hrange : torusGroup τ K ≤ (rootDiagUnitHom τ K).range := by

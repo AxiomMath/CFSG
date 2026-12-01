@@ -117,7 +117,7 @@ theorem ggSL9W_mem_J {i j : Fin 3} (hij : i ≠ j) (e : ZMod 3) :
 theorem ggSL9W_apply {i j : Fin 3} (hij : i ≠ j) (e : ZMod 3) (v : GGSL9V) (l : Fin 3) :
     ggSL9W i j hij e v l =
       if l = i then v j ^ 2 ^ (-e).val else if l = j then v i ^ 2 ^ e.val else v l := by
-  rw [ggSL9W, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [ggSL9W, mul_apply_eq_comp, mul_apply_eq_comp,
     ggSL9Root_apply, ggSL9Root_apply, ggSL9Root_apply]
   by_cases hli : l = i
   · rw [hli]
@@ -152,7 +152,7 @@ theorem ggSL9W_mul_self {i j : Fin 3} (hij : i ≠ j) (e : ZMod 3) :
   apply LinearEquiv.ext
   intro v
   funext l
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   simp only [ggSL9W_apply]
   by_cases hli : l = i
   · rw [ite_eq_left hli]
@@ -243,7 +243,7 @@ theorem ggSL9W_conj_torusCoord {i j : Fin 3} (hij : i ≠ j) (e : ZMod 3)
   apply LinearEquiv.ext
   intro v
   funext l
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   simp only [ggSL9W_apply]
   by_cases hli : l = i
   · rw [ite_eq_left hli]
@@ -505,7 +505,7 @@ theorem ggSL9BlockFun_one (i j : Fin 3) (e : ZMod 3) (v : GGSL9V) :
 @[expose] noncomputable def ggSL9BlockGL (i j : Fin 3) (hij : i ≠ j) (e : ZMod 3) :
     GL (Fin 2) (GaloisField 2 3) →* (GGSL9V ≃ₗ[ZMod 2] GGSL9V) :=
   MonoidHom.mk' (ggSL9BlockEquiv i j hij e) fun M N => LinearEquiv.ext fun v => by
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     change ggSL9BlockFun i j e ((M * N : GL (Fin 2) (GaloisField 2 3)) :
       Matrix (Fin 2) (Fin 2) (GaloisField 2 3)) v = ggSL9BlockFun i j e _ (ggSL9BlockFun i j e _ v)
     rw [Units.val_mul, ggSL9BlockFun_mul hij]

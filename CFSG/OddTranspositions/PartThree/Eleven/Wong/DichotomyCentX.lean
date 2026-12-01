@@ -197,7 +197,7 @@ theorem WongHyp.card_centralizer_inf_dvd [Finite G] (h : WongHyp t i₁.range i�
           (hM * x = -(x * hM) ∧ hM * y = -(y * hM)) := by
       intro x y
       rw [hDc]
-      rw [mem_centralizer_singleton_iff, hprod x y hM hM, hprod hM hM x y,
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, hprod x y hM hM, hprod hM hM x y,
         prodHom_eq_iff hi₁ hi₂ h.orderOf_t hcommSL h.inf_eq]
     have hmap : (comap (prodHom hcommSL) Dc).map (prodHom hcommSL) = K ⊓ Dc := by
       rw [map_comap_eq, range_prodHom]

@@ -79,8 +79,8 @@ theorem ordTwistedA_three_eq {b : ℕ} (hb : 1 ≤ b) :
 
 theorem padicValNat_two_pow_mul_odd {k x : ℕ} (hx : Odd x) :
     padicValNat 2 (2 ^ k * x) = k := by
-  rw [padicValNat.mul (by positivity) hx.pos.ne', padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd hx.not_two_dvd_nat, add_zero]
+  rw [Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) hx.pos.ne',
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hx.not_two_dvd_nat, add_zero]
 
 theorem padicValNat_pow_two_pow_mul_odd {a k x : ℕ} (hx : Odd x) :
     padicValNat 2 ((2 ^ a) ^ k * x) = a * k := by

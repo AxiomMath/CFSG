@@ -79,7 +79,7 @@ theorem lem1025_mem_normalizer_cent {G : Type} [Group G] {L : Subgroup G} {z b :
     calc z * (b * h * b⁻¹) = (z * b) * h * b⁻¹ := by group
       _ = (b * z) * h * b⁻¹ := by rw [hbz]
       _ = b * (z * h) * b⁻¹ := by group
-  rw [e1, e2]
+  rw [commute_iff_eq, commute_iff_eq, e1, e2]
   constructor
   · intro h1
     rw [h1]

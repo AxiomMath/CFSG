@@ -104,7 +104,7 @@ theorem exists_levi :
       refine ⟨mem_centralizer_singleton_iff.2 ?_, mem_centralizer_iff.2 fun q hq => ?_⟩
       · have hxt := hXC x hx
         have hxt' : x⁻¹ * t = t * x⁻¹ := (Commute.inv_left hxt).eq
-        rw [mul_assoc, hyt, ← mul_assoc, hxt', mul_assoc]
+        rw [commute_iff_eq, mul_assoc, hyt, ← mul_assoc, hxt', mul_assoc]
       · obtain ⟨v, rfl⟩ := hR.mem_ψ q hq
         have h1 : lin ψ (x⁻¹ * y) v = v := by
           rw [hR.lin_mul (inv_mem hxN) hyN]

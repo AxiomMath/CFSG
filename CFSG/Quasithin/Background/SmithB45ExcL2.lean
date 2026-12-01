@@ -171,6 +171,8 @@ section Bound
 
 theorem fact_prime_thirteen : Fact (Nat.Prime 13) := ⟨by norm_num⟩
 
+theorem fact_prime_nineteen : Fact (Nat.Prime 19) := ⟨by norm_num⟩
+
 theorem fact_prime_twentythree : Fact (Nat.Prime 23) := ⟨by norm_num⟩
 
 theorem fact_prime_eleven : Fact (Nat.Prime 11) := ⟨by norm_num⟩
@@ -292,7 +294,8 @@ theorem p2_not_thirteen [Nontrivial E]
   have := hrkall s hs1 hs2
   omega
 
-theorem p2_not_nineteen [Fact (Nat.Prime 19)] [Nontrivial E]
+attribute [local instance] fact_prime_nineteen in
+theorem p2_not_nineteen [Nontrivial E]
     (ρ : projectiveSL 2 (ZMod 19) →* (E ≃ₗ[ZMod 2] E)) (hE : QuasithinUnique.Setup.Family.commSub ρ ⊤ = ⊤)
     {a : projectiveSL 2 (ZMod 19)} (ha1 : a ≠ 1) (ha2 : a * a = 1)
     (hrk : finrank (ZMod 2) (LinearMap.range (disp ρ a)) ≤ 4) : False := by
@@ -373,14 +376,14 @@ theorem ker_disp_conj_le {ρ : G →* (E ≃ₗ[ZMod 2] E)} {a v : G} (h : G)
   intro x hx
   rw [mem_ker_disp] at hx ⊢
   have hinv : ∀ y : E, ρ h (ρ h⁻¹ y) = y := fun y => by
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]; rfl
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]; rfl
   have hinv' : ∀ y : E, ρ h⁻¹ (ρ h y) = y := fun y => by
-    rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl
   have h1 : ρ a (ρ h⁻¹ x) = ρ h⁻¹ x := by
     have := congrArg (ρ h⁻¹) hx
-    simpa [map_mul, LinearEquiv.mul_apply, hinv'] using this
+    simpa [map_mul, mul_apply_eq_comp, hinv'] using this
   have h2 : ρ v (ρ h⁻¹ x) = ρ h⁻¹ x := mem_ker_disp.1 (hker (mem_ker_disp.2 h1))
-  simp only [map_mul, LinearEquiv.mul_apply, h2, hinv]
+  simp only [map_mul, mul_apply_eq_comp, h2, hinv]
 
 theorem ker_disp_le_rot (ρ : G →* (E ≃ₗ[ZMod 2] E)) {a v g : G} (hv2 : v * v = 1)
     (hvg : v * g * v = g⁻¹) (hga : g * a = a * g)
@@ -394,16 +397,16 @@ theorem ker_disp_le_rot (ρ : G →* (E ≃ₗ[ZMod 2] E)) {a v g : G} (hv2 : v 
       _ = g⁻¹ * (a * g) * g⁻¹ := by rw [hga]
       _ = g⁻¹ * a := by group
   have h1 : ρ a (ρ g⁻¹ x) = ρ g⁻¹ x := by
-    rw [← LinearEquiv.mul_apply, ← map_mul, hag, map_mul, LinearEquiv.mul_apply, hax]
+    rw [← mul_apply_eq_comp, ← map_mul, hag, map_mul, mul_apply_eq_comp, hax]
   have h2 : ρ v (ρ g⁻¹ x) = ρ g⁻¹ x := mem_ker_disp.1 (hker (mem_ker_disp.2 h1))
   have hw : g⁻¹ * g⁻¹ = v * (g * (v * g⁻¹)) := by
     have hvinv : v⁻¹ = v := inv_eq_of_mul_eq_one_right hv2
     calc g⁻¹ * g⁻¹ = (v * g * v) * g⁻¹ := by rw [hvg]
       _ = v * (g * (v * g⁻¹)) := by group
-  rw [mem_ker_disp, hw, map_mul, LinearEquiv.mul_apply, map_mul, LinearEquiv.mul_apply,
-    map_mul, LinearEquiv.mul_apply, h2]
+  rw [mem_ker_disp, hw, map_mul, mul_apply_eq_comp, map_mul, mul_apply_eq_comp,
+    map_mul, mul_apply_eq_comp, h2]
   have h3 : ρ g (ρ g⁻¹ x) = x := by
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]; rfl
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]; rfl
   rw [h3, hvx]
 
 theorem rank_le_of_ker_le [Module.Finite (ZMod 2) E] {ρ : G →* (E ≃ₗ[ZMod 2] E)} {a x : G}
@@ -419,18 +422,18 @@ theorem eq_one_of_ker_sub1_eq {T : E ≃ₗ[ZMod 2] E} (h4 : T ^ 4 = 1)
     (hk : ∀ v : E, T (T v) = v → T v = v) : T = 1 := by
   have hD : ∀ v : E, sub1 T (sub1 T v) = sub1 (T ^ 2) v := by
     intro v
-    simp only [sub1_apply', map_add, pow_two, LinearEquiv.mul_apply]
+    simp only [sub1_apply', map_add, pow_two, mul_apply_eq_comp]
     rw [add_assoc, ← add_assoc (T v), e_add_self, zero_add]
   have hK : ∀ v : E, sub1 T (sub1 T v) = 0 → sub1 T v = 0 := by
     intro v hv
-    rw [hD, sub1_apply, sub_eq_zero, pow_two, LinearEquiv.mul_apply] at hv
+    rw [hD, sub1_apply, sub_eq_zero, pow_two, mul_apply_eq_comp] at hv
     rw [sub1_apply, sub_eq_zero]
     exact hk v hv
   have h4' : ∀ v : E, sub1 T (sub1 T (sub1 T (sub1 T v))) = 0 := by
     intro v
     rw [hD, hD]
     have h1 : (T ^ 2) ((T ^ 2) v) = v := by
-      rw [← LinearEquiv.mul_apply, ← pow_add, h4]; rfl
+      rw [← mul_apply_eq_comp, ← pow_add, h4]; rfl
     have h2 : ∀ x y : E, x - y - (y - x) = (x + x) - (y + y) := by intro x y; abel
     rw [sub1_apply, sub1_apply, map_sub, h1, h2, e_add_self, e_add_self, sub_zero]
   ext v
@@ -594,7 +597,7 @@ theorem p2_final_seventeen [Nontrivial E] (ρ : projectiveSL 2 (ZMod 17) →* (E
   have hk : ∀ v : E, T (T v) = v → T v = v := by
     intro v hv
     have h1 : v ∈ LinearMap.ker (disp ρ (pA (ZMod 17))) := by
-      rw [mem_ker_disp, ← hxx, map_mul, LinearEquiv.mul_apply]
+      rw [mem_ker_disp, ← hxx, map_mul, mul_apply_eq_comp]
       exact hv
     exact mem_ker_disp.1 (hker h1)
   have hT1 := eq_one_of_ker_sub1_eq hT4 hk
@@ -898,7 +901,7 @@ theorem pgl2_offender2F
           LinearMap.ker (disp ρ (t * t')) := by
         intro x hx
         obtain ⟨hx1, hx2⟩ := Submodule.mem_inf.1 hx
-        rw [mem_ker_disp, map_mul, LinearEquiv.mul_apply, mem_ker_disp.1 hx2, mem_ker_disp.1 hx1]
+        rw [mem_ker_disp, map_mul, mul_apply_eq_comp, mem_ker_disp.1 hx2, mem_ker_disp.1 hx1]
       have h1 := LinearMap.finrank_range_add_finrank_ker (disp ρ t)
       have h2 := LinearMap.finrank_range_add_finrank_ker (disp ρ t')
       have h3 := LinearMap.finrank_range_add_finrank_ker (disp ρ (t * t'))

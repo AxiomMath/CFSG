@@ -150,9 +150,9 @@ theorem sporadicNine_M24
       CFSG.AGLEmbeddingD2.Wilson.MaximalityAmbient.M24ThreeLocal.mulAut_eq_inner_of_m24
         (MulEquiv.refl _) φ
     exact ⟨g, hg.symm⟩
-  have hP : Nat.card (m24Ctx.Y 5) = 9 * 2 ^ 10 := m24_card_Y 5 (by decide)
-  have hPi : ¬ 2 ∣ (m24Ctx.Y 5).index := by
-    have h1 := Subgroup.card_mul_index (m24Ctx.Y 5)
+  have hP : Nat.card ((m24Ctx m24Lat_of_cert).Y 5) = 9 * 2 ^ 10 := m24_card_Y 5 (by decide)
+  have hPi : ¬ 2 ∣ ((m24Ctx m24Lat_of_cert).Y 5).index := by
+    have h1 := Subgroup.card_mul_index ((m24Ctx m24Lat_of_cert).Y 5)
     rw [hP, m24_card_top] at h1
     omega
   have hH := exists_overgroup_of_eq_top' hKtop hKY.2.2.2.2.2 hP (by norm_num) hPi eN
@@ -328,7 +328,7 @@ theorem sporadicNine_J4
     rw [ker_starHom, Nat.card_congr (Subgroup.subgroupOfEquivOfLe Eg_le_Hj).toEquiv]
     exact card_Eg_uJ hM
   set X : Subgroup ↥starHom.range :=
-    (m24Ctx.Y 5).map (MulEquiv.subgroupCongr range_starHom_eq).symm.toMonoidHom with hXdef
+    ((m24Ctx m24Lat_of_cert).Y 5).map (MulEquiv.subgroupCongr range_starHom_eq).symm.toMonoidHom with hXdef
   have hX : Nat.card X = 9 * 2 ^ 10 := by
     rw [hXdef, Subgroup.card_map_of_injective (MulEquiv.injective _), m24_card_Y 5 (by decide)]
     rfl

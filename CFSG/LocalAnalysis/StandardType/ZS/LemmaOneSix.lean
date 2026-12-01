@@ -106,7 +106,7 @@ private theorem zsr8A_centralizerSpace_inf_le (hS : LemmaOneSixSetting F H a l) 
       · exact hva'
       · exact hvH y hy
   | one => rfl
-  | mul y z hy hz ihy ihz => rw [LinearEquiv.mul_apply, ihz, ihy]
+  | mul y z hy hz ihy ihz => rw [mul_apply_eq_comp, ihz, ihy]
   | inv y hy ihy =>
       calc y⁻¹ v = y⁻¹ (y v) := by rw [ihy]
         _ = v := LinearEquiv.symm_apply_apply y v
@@ -125,7 +125,7 @@ private def zsr8A_kerSub (F : Subgroup (U ≃ₗ[ZMod p] U)) :
     have h1 := hs (t v) htv
     have h2 := ht v hv
     have heq : (s * t) v - v = (s (t v) - t v) + (t v - v) := by
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       abel
     rw [heq]
     exact (zsr8A_Vc F).add_mem h1 h2
@@ -432,7 +432,7 @@ private theorem zsr8C_mem_kerSection {F : Subgroup (U ≃ₗ[ZMod p] U)} {t : U 
           exact Submodule.mem_map_of_mem (f := (b : U →ₗ[ZMod p] U)) hv
         have h1 : a (b v) - b v ∈ centralizerSpace F := ha (b v) hbv
         have h2 : b v - v ∈ centralizerSpace F := hb v hv
-        rw [LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp]
         rw [show a (b v) - v = (a (b v) - b v) + (b v - v) by abel]
         exact (centralizerSpace F).add_mem h1 h2
       inv_mem' := by
@@ -677,7 +677,7 @@ private theorem kerSection_sub_mem_centralizerSpace {F : Subgroup (U ≃ₗ[ZMod
         have h1 : y v - v ∈ centralizerSpace F := ihy.2 v hv
         have h2 : x (y v) - y v ∈ centralizerSpace F := ihx.2 (y v) hyv
         have hxy : (x * y) v - v = (x (y v) - y v) + (y v - v) := by
-          rw [LinearEquiv.mul_apply]; abel
+          rw [mul_apply_eq_comp]; abel
         rw [hxy]
         exact (centralizerSpace F).add_mem h2 h1
     | inv x hx ihx =>
@@ -720,7 +720,7 @@ private def zsr8R8_translateSub (W : Submodule (ZMod p) U) : Subgroup (U ≃ₗ[
   one_mem' := by intro v; simp
   mul_mem' := by
     rintro a b ha hb v
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     rw [show a (b v) - v = (a (b v) - b v) + (b v - v) by abel]
     exact W.add_mem (ha (b v)) (hb v)
   inv_mem' := by
@@ -946,7 +946,7 @@ private theorem zsr8R8_A_invariant {u₀ : U} {A : Submodule (ZMod p) U}
     rw [mem_centralizerSpace] at hw ⊢
     intro g hg
     have hmem : f⁻¹ * g * f ∈ F := F.mul_mem (F.mul_mem (F.inv_mem hf) hg) hf
-    calc g (f w) = f ((f⁻¹ * g * f) w) := by simp [LinearEquiv.mul_apply]
+    calc g (f w) = f ((f⁻¹ * g * f) w) := by simp [mul_apply_eq_comp]
       _ = f w := by rw [hw _ hmem]
 
 private theorem zsr8R8_A_inf_commutatorSpace (hS : LemmaOneSixSetting F H a l)
@@ -989,7 +989,7 @@ private theorem zsr8R8_A_fix (hS : LemmaOneSixSetting F H a l) {u₀ : U}
       have hc := hcon t htT
       rw [Commute] at hc
       have h2 := congrArg (fun e : U ≃ₗ[ZMod p] U => e u₀) hc
-      simpa [LinearEquiv.mul_apply] using h2
+      simpa [mul_apply_eq_comp] using h2
     have hhu : (h : U →ₗ[ZMod p] U) u₀ - u₀ ∈ HardMathSupport.Kantor79.commutatorSpace F :=
       HardMathSupport.Kantor79.movedSpace_le_commutatorSpace (H_le_F hS hh) ⟨u₀, rfl⟩
     have hkey : (h : U →ₗ[ZMod p] U) ((t : U →ₗ[ZMod p] U) u₀ - u₀) -
@@ -1130,7 +1130,7 @@ private theorem zsr8R8_commutator_apply_mem_decomp {h t : U ≃ₗ[ZMod p] U} (v
   have hval : (h * t * h⁻¹ * t⁻¹ : U ≃ₗ[ZMod p] U) v =
       h w + ((t⁻¹ : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U) v := by
     rw [show (h * t * h⁻¹ * t⁻¹ : U ≃ₗ[ZMod p] U) v = h ((t : U →ₗ[ZMod p] U) u) by
-      simp only [LinearEquiv.mul_apply, hu]; rfl]
+      simp only [mul_apply_eq_comp, hu]; rfl]
     have htu : (t : U →ₗ[ZMod p] U) u = w + u := by rw [hw]; abel
     rw [htu, map_add]
     have hhu : h u = ((t⁻¹ : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U) v := by rw [hu]; simp
@@ -1307,7 +1307,7 @@ private theorem zsr8C_commutatorSpace_sup (A B : Subgroup (U ≃ₗ[ZMod p] U)) 
       intro v
       have h1 := iha (b v)
       have h2 := ihb v
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       rw [show a (b v) - v = (a (b v) - b v) + (b v - v) by abel]
       exact (commutatorSpace A ⊔ commutatorSpace B).add_mem h1 h2
     | inv a ha iha =>
@@ -1338,7 +1338,7 @@ private theorem zsr8C_apply_eq_neg_of_mem_movedSpace {x : U ≃ₗ[ZMod p] U} (h
   rw [map_sub]
   have hxx : x (x w) = w := by
     have h := congrArg (fun e : U ≃ₗ[ZMod p] U => e w) hx
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   rw [hxx]
   abel
 
@@ -1521,7 +1521,7 @@ private theorem zsr8C_fixes_of_no_reflection {H₁ : Subgroup (U ≃ₗ[ZMod p] 
   | one => intro x hx; rfl
   | mul a b ha hb iha ihb =>
     intro x hx
-    rw [LinearEquiv.mul_apply, ihb x hx, iha x hx]
+    rw [mul_apply_eq_comp, ihb x hx, iha x hx]
   | inv a ha iha =>
     intro x hx
     have haH₁ : a ∈ H₁ := by rw [hH₁']; exact ha
@@ -1672,7 +1672,7 @@ private theorem zsr8D_kerSection_sub_mem_centralizerSpace {F : Subgroup (U ≃�
         have h1 : y v - v ∈ centralizerSpace F := ihy.2 v hv
         have h2 : x (y v) - y v ∈ centralizerSpace F := ihx.2 (y v) hyv
         have hxy : (x * y) v - v = (x (y v) - y v) + (y v - v) := by
-          rw [LinearEquiv.mul_apply]; abel
+          rw [mul_apply_eq_comp]; abel
         rw [hxy]
         exact (centralizerSpace F).add_mem h2 h1
     | inv x hx ihx =>
@@ -1744,7 +1744,7 @@ private theorem zsr8D_special_element (hS : LemmaOneSixSetting F H a l) (hHleF :
     have hmem : g (h⁻¹ v) - h (h⁻¹ v) ∈ centralizerSpace F :=
       hh_agree (h⁻¹ v) (zsr8D_apply_mem_commutatorSpace (F.inv_mem hhF) hvF)
     have ht_eq : t v - v = g (h⁻¹ v) - h (h⁻¹ v) := by
-      simp [t, LinearEquiv.mul_apply]
+      simp [t]
     rw [ht_eq]
     exact hmem
   have ht_ne : t ≠ 1 := by
@@ -1777,7 +1777,7 @@ private theorem zsr8D_movedSpace_g_not_le (hS : LemmaOneSixSetting F H a l) (hp 
     intro v hv
     have hv' : h⁻¹ v ∈ HardMathSupport.Kantor79.commutatorSpace H :=
       zsr8D_apply_mem_commutatorSpace (H.inv_mem hhH) hv
-    simpa [ht, LinearEquiv.mul_apply] using hg_pres (h⁻¹ v) hv'
+    simpa [ht, mul_apply_eq_comp] using hg_pres (h⁻¹ v) hv'
   have ht_fix_VH : ∀ v ∈ HardMathSupport.Kantor79.commutatorSpace H, t v = v := by
     intro v hv
     have hdiff : t v - v ∈ centralizerSpace F :=
@@ -2066,7 +2066,7 @@ private def zsr8D_kerSectionSubgroup (F : Subgroup (U ≃ₗ[ZMod p] U)) :
     have h1 : t (s v) - s v ∈ centralizerSpace F := ht (s v) hsv
     have h2 : s v - v ∈ centralizerSpace F := hs v hv
     have hsum : (t * s) v - v = (t (s v) - s v) + (s v - v) := by
-      rw [LinearEquiv.mul_apply]; abel
+      rw [mul_apply_eq_comp]; abel
     rw [hsum]
     exact (centralizerSpace F).add_mem h1 h2
   inv_mem' := by
@@ -2110,7 +2110,7 @@ private theorem zsr8D_commutator_le_kerSection {F H₁ : Subgroup (U ≃ₗ[ZMod
       rwa [map_centralizerSpace_of_mem_normalizer (H := F)
         (Subgroup.le_normalizer (hH₁F hg))] at hm
     have heq : (g * t * g⁻¹) v - v = g (t (g⁻¹ v) - g⁻¹ v) := by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, map_sub,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, map_sub,
         show g (g⁻¹ v) = v from LinearEquiv.apply_symm_apply g v]
     rw [heq]
     exact hgw
@@ -2139,7 +2139,7 @@ private theorem zsr8D_movedSpace_le_sup_span_of_codim_one {s : U ≃ₗ[ZMod p] 
     rw [hx]
     exact Submodule.mem_sup_right (by
       have hval : ((s : U →ₗ[ZMod p] U) - 1) u = s u - u := by
-        rw [LinearMap.sub_apply, Module.End.one_apply]; rfl
+        rw [LinearMap.sub_apply, one_apply_eq_self]; rfl
       rw [hval]
       exact Submodule.subset_span (Set.mem_singleton _))
 
@@ -2275,7 +2275,7 @@ private theorem zsr8D_pow_phi_add (hS : LemmaOneSixSetting F H a l) (hp : p ≠ 
         (((s : Sgrp) : U ≃ₗ[ZMod p] U)
           (((s' : Sgrp) : U ≃ₗ[ZMod p] U) u₀ - u₀) -
             (((s' : Sgrp) : U ≃ₗ[ZMod p] U) u₀ - u₀)) := by
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, map_sub]
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp, map_sub]
     abel
   rw [hkey, map_add, map_add]
   have hqN : q (((s : Sgrp) : U ≃ₗ[ZMod p] U)

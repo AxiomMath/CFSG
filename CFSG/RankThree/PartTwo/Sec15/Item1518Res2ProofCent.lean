@@ -109,7 +109,9 @@ theorem step1519CentAut_of (hE : Step1519HessE9) : Step1519CentAut := by
     obtain ⟨hxR, hxC⟩ := Subgroup.mem_inf.mp hx
     have hxs : s * x = x * s := Subgroup.mem_centralizer_iff.mp hxC s hsS
     have hρx : ρ x ∈ Subgroup.centralizer ({ρ s} : Set (MulAut (↥Y₀ ⧸ CFSG.pCore 2 ↥Y₀))) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hxs]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      show ρ x * ρ s = ρ s * ρ x
+      rw [← map_mul, ← map_mul, hxs]
     obtain ⟨k, hk⟩ := hR'p ⟨x, hxR⟩
     have hxk : x ^ p ^ k = 1 := congrArg Subtype.val hk
     have ho1 : orderOf (ρ x) ∣ p ^ k :=

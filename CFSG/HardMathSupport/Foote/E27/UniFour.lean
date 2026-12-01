@@ -250,7 +250,7 @@ theorem Smono_le_centralizer_rj (P : Subgroup (Equiv.Perm (Fin 4))) (g : Eˣ) (h
   intro x hx
   obtain ⟨c, σ, hσP, rfl⟩ := exists_mono_of_mem_Smono hU P hx
   show _ ∈ centralizer _
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   rw [rj, ← map_mul, ← map_mul]
   congr 1
   apply Subtype.ext

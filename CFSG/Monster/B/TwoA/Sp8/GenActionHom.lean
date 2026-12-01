@@ -192,7 +192,7 @@ theorem gramCheck : ∀ k : Fin 45, ∀ i j : Fin 8,
 
 theorem xGenL_mem_isometryGroup
     (k : Fin 45) :
-    xGenL k ∈ TauCeti.BilinForm.isometryGroup b0 :=
+    xGenL k ∈ LinearMap.BilinForm.isometryGroup b0 :=
   mem_isometryGroup_of_basis fun i j => by
     rw [xGenL_single, xGenL_single, b0_single, b0, Matrix.toBilin'_apply]
     exact gramCheck k i j
@@ -227,7 +227,7 @@ theorem conjImage_Ehat :
   exact map_subgroupOf_closure_range conjHom _ fun i => xGen_mem_NA8 _
 
 theorem conjImage_X_le :
-    (Xgrp.subgroupOf NA8).map conjHom ≤ TauCeti.BilinForm.isometryGroup b0 := by
+    (Xgrp.subgroupOf NA8).map conjHom ≤ LinearMap.BilinForm.isometryGroup b0 := by
   rw [conjImage_X, Subgroup.closure_le]
   rintro _ ⟨k, rfl⟩
   exact xGenL_mem_isometryGroup k

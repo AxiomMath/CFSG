@@ -27,7 +27,7 @@ theorem bstarWit_of_component {G Γ : Type} [Group G] [Finite G] [Group Γ] {p :
   have hle : U.map φ ≤ φ.range ⊓ Subgroup.centralizer {φ a} := by
     rintro _ ⟨l, hl, rfl⟩
     refine ⟨⟨l, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [← map_mul, ← map_mul, hUa l hl]
+    exact (commute_iff_eq _ _).mpr (by rw [← map_mul, ← map_mul, hUa l hl])
   refine ⟨haB, fun h => ha1 (hφ (h.trans (map_one φ).symm)), U.map φ,
     ⟨hle, ?_, SURepair.isQuasisimple_map_of_isQuasisimple hker hUq⟩, Or.inl ?_⟩
   · refine IsSubnormal.step hle ?_ (IsSubnormal.refl _)

@@ -94,7 +94,7 @@ private theorem comm_on_cyclic {Z T T' : W →ₗ[ZMod 2] W} (hZ3 : ∀ w, Z (Z 
   have hZsJ : Z (Z s) ∈ J := hJ ▸ Submodule.subset_span (by simp)
   let K : Submodule (ZMod 2) W := J ⊓ LinearMap.ker (T * T' - T' * T)
   have hK : ∀ w, w ∈ K ↔ w ∈ J ∧ T (T' w) = T' (T w) := fun w => by
-    simp only [K, Submodule.mem_inf, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.mul_apply,
+    simp only [K, Submodule.mem_inf, LinearMap.mem_ker, LinearMap.sub_apply, mul_apply_eq_comp,
       sub_eq_zero]
   have hsK : s ∈ K := by
     rw [hK]
@@ -152,7 +152,7 @@ theorem false_of_inverts_central_three [Finite G] (hρ : Function.Injective ρ)
   have hz3' : z * z * z = 1 := by rw [← pow_three']; exact hz3
   have hZ3 : ∀ w, Z (Z (Z w)) = w := fun w => by
     have : ρ (z * z * z) w = w := by rw [hz3', map_one]; rfl
-    simpa [map_mul, Module.End.mul_apply] using this
+    simpa [map_mul, mul_apply_eq_comp] using this
   have hZinj : Function.Injective Z := fun x y h => by
     have h' : Z (Z (Z x)) = Z (Z (Z y)) := by rw [h]
     rwa [hZ3, hZ3] at h'
@@ -165,7 +165,7 @@ theorem false_of_inverts_central_three [Finite G] (hρ : Function.Injective ρ)
     exact LinearMap.ext hcon
   have hsq : a * a = 1 := elem_sq_eq_one hAel ha
   have hss : ∀ w, ρ a (ρ a w) = w := fun w => by
-    rw [← Module.End.mul_apply, ← map_mul, hsq, map_one]; rfl
+    rw [← mul_apply_eq_comp, ← map_mul, hsq, map_one]; rfl
   have hZa : ∀ w, ρ a (Z w) = Z (Z (ρ a w)) := fun w => by
     have h1 : a * z = z * z * a := by
       have h3 : z⁻¹ = z * z := by rw [inv_eq_iff_mul_eq_one, ← mul_assoc]; exact hz3'
@@ -173,22 +173,22 @@ theorem false_of_inverts_central_three [Finite G] (hρ : Function.Injective ρ)
       rw [h4, h3]
     calc ρ a (Z w) = ρ (a * z) w := by rw [map_mul]; rfl
       _ = ρ (z * z * a) w := by rw [h1]
-      _ = Z (Z (ρ a w)) := by simp [map_mul, Module.End.mul_apply, hZdef]
+      _ = Z (Z (ρ a w)) := by simp [map_mul, hZdef]
   have hZa2 : ∀ w, ρ a (Z (Z w)) = Z (ρ a w) := fun w => by
     rw [hZa, hZa, hZ3]
   have hcomm_b : ∀ b ∈ A₀, ∀ w, ρ b (Z w) = Z (ρ b w) := fun b hb w => by
     have hbz : b * z = z * b := ((hmemA₀ b).1 hb).2
     show ρ b (ρ z w) = ρ z (ρ b w)
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, hbz]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, hbz]
   have hcomm_ba : ∀ b ∈ A₀, ∀ w, ρ b (ρ a w) = ρ a (ρ b w) := fun b hb w => by
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul,
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul,
       elem_mul_comm hAel (hA₀A hb) ha]
   have hcomm_L : ∀ l ∈ L, ∀ w, ρ l (Z w) = Z (ρ l w) := fun l hl w => by
     show ρ l (ρ z w) = ρ z (ρ l w)
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, hLz l hl]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, hLz l hl]
   set J : Submodule (ZMod 2) W := LinearMap.ker (1 + Z + Z * Z) with hJdef
   have hmemJ : ∀ w, w ∈ J ↔ w + Z w + Z (Z w) = 0 := fun w => by
-    simp [hJdef, LinearMap.mem_ker, LinearMap.add_apply, Module.End.mul_apply]
+    simp [hJdef, LinearMap.mem_ker, LinearMap.add_apply]
   have hJZ : ∀ w ∈ J, Z w ∈ J := fun w hw => by
     rw [hmemJ] at hw ⊢
     rw [hZ3]
@@ -267,7 +267,7 @@ theorem false_of_inverts_central_three [Finite G] (hρ : Function.Injective ρ)
     have e : Z u + Z (Z u) = u := hxy _ _ (by
       calc Z u + Z (Z u) + u = u + Z u + Z (Z u) := by abel
         _ = 0 := hP)
-    simp only [Module.End.mul_apply, map_add, hZa]
+    simp only [mul_apply_eq_comp, map_add, hZa]
     calc Z u + Z (Z (ρ a u)) + (Z (Z u) + Z (Z (ρ a u)))
         = (Z u + Z (Z u)) + (Z (Z (ρ a u)) + Z (Z (ρ a u))) := by abel
       _ = u := by rw [e, hxx, add_zero]
@@ -293,7 +293,7 @@ theorem false_of_inverts_central_three [Finite G] (hρ : Function.Injective ρ)
     omega
   have hS₀span : ∀ t ∈ S₀, ∃ c : ZMod 2, c • s = t := by
     intro t ht
-    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (⟨s, hsS⟩ : S₀)
+    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨s, hsS⟩ : S₀)
       (fun h => hs0 (congrArg Subtype.val h))).1 hfin1 ⟨t, ht⟩
     exact ⟨c, congrArg Subtype.val hc⟩
   have hsJ : s ∈ J := ((hmemS₀ s).1 hsS).1
@@ -305,7 +305,7 @@ theorem false_of_inverts_central_three [Finite G] (hρ : Function.Injective ρ)
       obtain ⟨t', ht', rfl⟩ := Submodule.mem_map.1 ht₂
       obtain ⟨c₂, rfl⟩ := hS₀span t' ht'
       refine Submodule.add_mem _ (Submodule.smul_mem _ c₁ (Submodule.subset_span (by simp))) ?_
-      have : (Z * Z) (c₂ • s) = c₂ • Z (Z s) := by simp [Module.End.mul_apply]
+      have : (Z * Z) (c₂ • s) = c₂ • Z (Z s) := by simp [mul_apply_eq_comp]
       rw [this]
       exact Submodule.smul_mem _ c₂ (Submodule.subset_span (by simp))
     · rw [Submodule.span_le]
@@ -319,7 +319,7 @@ theorem false_of_inverts_central_three [Finite G] (hρ : Function.Injective ρ)
     fun g hg g' hg' => comm_on_cyclic hZ3 (hcomm_L g hg) (hcomm_L g' hg') hJspan hJZ (hJL g hg)
       (hJL g' hg')
   have hρinv : ∀ (g : G) (w : W), ρ g (ρ g⁻¹ w) = w := fun g w => by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one]; rfl
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]; rfl
   have hLL : ⁅L, L⁆ = L := by
     have h1 := Subgroup.map_commutator (⊤ : Subgroup ↥L) (⊤ : Subgroup ↥L) L.subtype
     have h2 : ⁅(⊤ : Subgroup ↥L), (⊤ : Subgroup ↥L)⁆ = ⊤ := by
@@ -338,7 +338,7 @@ theorem false_of_inverts_central_three [Finite G] (hρ : Function.Injective ρ)
     have hw₂ : ρ g₁⁻¹ (ρ g₂⁻¹ w) ∈ J := hJL _ (L.inv_mem hg₁) _ hw₁
     have hc := hcomm_on g₂ hg₂ g₁⁻¹ (L.inv_mem hg₁) (ρ g₂⁻¹ w) hw₁
     rw [commutatorElement_def]
-    simp only [map_mul, Module.End.mul_apply]
+    simp only [map_mul, mul_apply_eq_comp]
     rw [hc, hρinv g₂ w, hρinv g₁ w]
   have hzfix : ∀ w ∈ J, Z w = w := fun w hw => by
     have := (hLL ▸ hcen) hzL

@@ -174,7 +174,7 @@ private theorem tch_E_labelClass_scale {F : ℕ} (l : TcrLab) (hl : l.t = .A →
 
 private theorem tch_E_component_A {r N n : ℕ} (k : TcrKind)
     (h : (tcrComponentLabel r N k n).t = .A) : (tcrComponentLabel r N k n).r = r := by
-  cases k <;> simp only [tcrComponentLabel] at h ⊢ <;> (try split_ifs at h ⊢)
+  cases k <;> simp only [tcrComponentLabel] at h ⊢ <;> split_ifs at h ⊢
   rfl
 
 private theorem tch_E_labsOf_scale (F : ℕ) (d : TcrCData) (hr : 2 ≤ d.r) :

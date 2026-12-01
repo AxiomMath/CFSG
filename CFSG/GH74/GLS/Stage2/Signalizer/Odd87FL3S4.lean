@@ -166,7 +166,7 @@ theorem fl3_s4_false {A : Type} [Group A] [Finite A] (K : Subgroup A) [K.Normal]
     have h1 : (j : A) * x * (j : A)⁻¹ ∈ X := (Subgroup.mem_normalizer_iff.1 hjn x).1 hx
     have h2 : (j : A) * x * (j : A)⁻¹ * x⁻¹ ∈ X := mul_mem h1 (inv_mem hx)
     have h3 : (j : A) * x * (j : A)⁻¹ * x⁻¹ ∈ K := by
-      have h4 : x * (j : A)⁻¹ * x⁻¹ ∈ K := Subgroup.Normal.conj_mem inferInstance _ (inv_mem j.2) x
+      have h4 : x * (j : A)⁻¹ * x⁻¹ ∈ K := Subgroup.Normal.conj_mem (H := K) _ (inv_mem j.2) x
       simpa [mul_assoc] using mul_mem j.2 h4
     have h5 := hXK _ h2 h3
     rw [mul_inv_eq_one] at h5

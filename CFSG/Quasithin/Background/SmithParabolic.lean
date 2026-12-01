@@ -32,11 +32,11 @@ theorem mem_fixSub_sup (ρ : Representation k G V) {S T : Subgroup G} {v : V}
     rcases hx with hx | hx
     · exact hS x hx
     · exact hT x hx
-  | one => rw [map_one, Module.End.one_apply]
-  | mul x y _ _ hx hy => rw [map_mul, Module.End.mul_apply, hy, hx]
+  | one => rw [map_one, one_apply_eq_self]
+  | mul x y _ _ hx hy => rw [map_mul, mul_apply_eq_comp, hy, hx]
   | inv x _ hx =>
     have h := act_mul ρ x⁻¹ x v
-    rw [hx, inv_mul_cancel, map_one, Module.End.one_apply] at h
+    rw [hx, inv_mul_cancel, map_one, one_apply_eq_self] at h
     exact h
 
 theorem eq_zero_of_mem_augSub_of_fixed (ρ : Representation k G V) {S : Subgroup G}
@@ -142,14 +142,14 @@ theorem act_mem_orbit_sup_augSub (ρ : Representation k G V) {N' P : Subgroup G}
     exact add_mem hw' (Submodule.mem_sup_right (sub_mem_augSub ρ hn w))
   let K : Subgroup G :=
     { carrier := {g | (∀ w ∈ W, ρ g w ∈ W) ∧ (∀ w ∈ W, ρ g⁻¹ w ∈ W)}
-      one_mem' := ⟨fun w hw => by rw [map_one, Module.End.one_apply]; exact hw,
-        fun w hw => by rw [inv_one, map_one, Module.End.one_apply]; exact hw⟩
+      one_mem' := ⟨fun w hw => by rw [map_one, one_apply_eq_self]; exact hw,
+        fun w hw => by rw [inv_one, map_one, one_apply_eq_self]; exact hw⟩
       mul_mem' := fun {g h} hg hh =>
         ⟨fun w hw => by
-          rw [map_mul, Module.End.mul_apply]
+          rw [map_mul, mul_apply_eq_comp]
           exact hg.1 _ (hh.1 w hw),
          fun w hw => by
-          rw [mul_inv_rev, map_mul, Module.End.mul_apply]
+          rw [mul_inv_rev, map_mul, mul_apply_eq_comp]
           exact hh.2 _ (hg.2 w hw)⟩
       inv_mem' := fun {g} hg =>
         ⟨fun w hw => hg.2 w hw, fun w hw => by simpa using hg.1 w hw⟩ }

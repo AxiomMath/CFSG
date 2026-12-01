@@ -25,6 +25,6 @@ theorem sporadicSchreierCase_Co1 : SporadicSchreierCase .Co1 := by
     fun K _ e => Sporadic.Co2Schreier.AT_Co2_model_Schreier K e
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have := hp.isNilpotent
-  exact sporadicSchreierCase_of_outer (IsNilpotent.to_isSolvable (h := this))
+  exact sporadicSchreierCase_of_outer (Group.IsNilpotent.to_isSolvable (h := this))
 
 end CFSG.ComponentClassification.CatalogSchreierCases

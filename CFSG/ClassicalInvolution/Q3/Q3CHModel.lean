@@ -74,7 +74,7 @@ theorem exists_layer0 (u : StatedSp 2 F) (hu : mat 2 F u * mat 2 F u = -1) :
     have h1 := hcentR _ hy
     have e1 : u * y = Q * (gComplex 2 * (Q⁻¹ * y * Q)) * Q⁻¹ := by rw [hu']; group
     have e2 : y * u = Q * ((Q⁻¹ * y * Q) * gComplex 2) * Q⁻¹ := by rw [hu']; group
-    rw [e1, e2, h1]
+    rw [commute_iff_eq, e1, e2, h1]
   · intro x hx y hy
     rw [hmem] at hy ⊢
     have hx1 : Q⁻¹ * x * Q ∈ Subgroup.centralizer ({gComplex 2} : Set (StatedSp 2 F)) := by
@@ -139,7 +139,7 @@ theorem exists_layer_bar {Xb : Type*} [Group Xb] (ψ : StatedSp 2 F →* Xb)
   obtain ⟨L0, hL0c, hL0n, hu0L, ⟨e0⟩⟩ := exists_layer0 u0 hmat
   refine ⟨L0.map ψ, ?_, ?_, ?_, ⟨(Subgroup.equivMapOfInjective L0 ψ hinj).symm.trans e0⟩⟩
   · rintro _ ⟨l, hl, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
       Subgroup.mem_centralizer_singleton_iff.mp (hL0c hl)]
   · rintro xb hxb _ ⟨l, hl, rfl⟩
     obtain ⟨x, rfl⟩ := hψ xb

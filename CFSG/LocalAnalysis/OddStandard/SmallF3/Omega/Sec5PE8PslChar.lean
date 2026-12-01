@@ -38,10 +38,10 @@ theorem sec5pe8_restrict {Y : Type} [Group Y] [Finite Y] (J : Subgroup Y) [J.Nor
           rw [Subgroup.mem_inf]
           constructor
           · simpa only [mul_assoc] using
-              J.mul_mem ha (Subgroup.Normal.conj_mem (inferInstance : J.Normal) (a⁻¹)
+              J.mul_mem ha (Normal.conj_mem (a⁻¹)
                 (J.inv_mem ha) b)
           · simpa only [mul_assoc] using
-              J'.mul_mem (Subgroup.Normal.conj_mem (inferInstance : J'.Normal) b hb a)
+              J'.mul_mem (Normal.conj_mem b hb a)
                 (J'.inv_mem hb)
         have h1 : a * b * a⁻¹ * b⁻¹ = 1 := by
           have : a * b * a⁻¹ * b⁻¹ ∈ (⊥ : Subgroup Y) := hinf ▸ hmem
@@ -72,7 +72,7 @@ theorem sec5pe8_restrict {Y : Type} [Group Y] [Finite Y] (J : Subgroup Y) [J.Nor
         intro f hf
         have hconj : κ y * f * (κ y)⁻¹ = y * f * y⁻¹ := by
           have hb : y * f * y⁻¹ ∈ J :=
-            Subgroup.Normal.conj_mem (inferInstance : J.Normal) f hf y
+            Normal.conj_mem f hf y
           have h1 : κ (y * f * y⁻¹) = y * f * y⁻¹ := hfix _ hb
           have h3 : κ (y * f * y⁻¹) = κ y * f * (κ y)⁻¹ := by
             simp only [map_mul, map_inv, hfix f hf]

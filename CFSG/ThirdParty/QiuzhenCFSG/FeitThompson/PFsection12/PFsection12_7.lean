@@ -770,7 +770,7 @@ public theorem theorem_12_17_lowerBoundData_source_leaf
           Section1.degree ζ = ((H i).relIndex (L i) : ℂ) := by
     rcases (hMF i).1 with ⟨hHL, _hHnormal, hHnil, _hHall⟩
     let : Group.IsNilpotent (H i) := hHnil
-    have : Group.IsSolvable (H i) := IsNilpotent.to_isSolvable
+    have : Group.IsSolvable (H i) := Group.IsNilpotent.to_isSolvable
     let e : (H i).subgroupOf (L i) ≃* H i :=
       Subgroup.subgroupOfEquivOfLe hHL
     have hKsolv : Group.IsSolvable ((H i).subgroupOf (L i)) :=

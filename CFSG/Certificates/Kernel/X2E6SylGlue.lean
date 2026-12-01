@@ -47,7 +47,7 @@ theorem isLiftable_reflGL :
   (coxeterSystem Tag.E6).lift ⟨fun i : Fin Tag.E6.rank => reflGL i, isLiftable_reflGL⟩
 
 theorem range_wHom : wHom.range = W3 := by
-  rw [MonoidHom.range_eq_map, ← (coxeterSystem Tag.E6).subgroup_closure_range_simple,
+  rw [MonoidHom.range_eq_map, ← (coxeterSystem Tag.E6).subgroupClosure_range_simple,
     MonoidHom.map_closure, W3, ← Set.range_comp]
   congr 1
   ext g
@@ -73,8 +73,8 @@ theorem factorization_card_W3
     (Nat.factorization_le_iff_dvd hne (by norm_num)).2 hd 3
   have h5 : (51840 : ℕ).factorization 3 = 4 := by
     rw [Nat.factorization_def _ Nat.prime_three, show (51840 : ℕ) = 3 ^ 4 * 640 by norm_num,
-      padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd (by norm_num)]
+      Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd (by norm_num)]
   omega
 
 theorem exists_conj_le_qSub

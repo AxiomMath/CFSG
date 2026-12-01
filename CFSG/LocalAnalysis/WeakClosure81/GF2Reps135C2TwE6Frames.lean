@@ -567,13 +567,13 @@ theorem tw2e6_rep_eq_of_coverHom_eq {k V : Type} [Field k] [AddCommGroup V] [Mod
   set W : Submodule k V := LinearMap.ker (ρ c - 1) with hW
   have hstable : ∀ g : ↥(TwistedE6.fixedGroup K σ), ∀ w ∈ W, ρ g w ∈ W := by
     intro g w hw
-    rw [hW, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hw ⊢
+    rw [hW, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hw ⊢
     calc ρ c (ρ g w) = (ρ c * ρ g) w := rfl
       _ = (ρ g * ρ c) w := by rw [hcg]
       _ = ρ g (ρ c w) := rfl
       _ = ρ g w := by rw [hw]
   have hyW : y ∈ W := by
-    rw [hW, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [hW, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     exact hcy
   have hWtop : W = ⊤ := by
     rcases hρ.2 W hstable with h | h
@@ -586,7 +586,7 @@ theorem tw2e6_rep_eq_of_coverHom_eq {k V : Type} [Field k] [AddCommGroup V] [Mod
   have hc1 : ρ c = 1 := by
     refine LinearMap.ext fun v => ?_
     have hv : v ∈ W := by rw [hWtop]; exact Submodule.mem_top
-    rw [hW, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+    rw [hW, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
     simpa using hv
   have hz' : z' = z * c := by rw [hcdef]; group
   rw [hz', map_mul, hc1, mul_one]

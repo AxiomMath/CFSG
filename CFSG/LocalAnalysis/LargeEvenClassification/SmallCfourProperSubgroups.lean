@@ -84,12 +84,12 @@ theorem smallCfourEvenLeadingHom_commutator
     (u : Q) (houtside : u.val ∉ smallCfourEvenSubgroup) (v : smallCfourEvenKernel Q) :
     smallCfourEvenLeadingHom Q
       ⟨u * v.val * u⁻¹ * v.val⁻¹, (smallCfourEvenKernel Q).mul_mem
-        (Subgroup.Normal.conj_mem inferInstance v.val v.property u)
+        (Subgroup.Normal.conj_mem (H := smallCfourEvenKernel Q) v.val v.property u)
         ((smallCfourEvenKernel Q).inv_mem v.property)⟩ =
       Multiplicative.ofAdd (smallCfourShearDifference (smallCfourEvenLeadingHom Q v).toAdd) := by
   let commutator : smallCfourEvenKernel Q :=
     ⟨u * v.val * u⁻¹ * v.val⁻¹, (smallCfourEvenKernel Q).mul_mem
-      (Subgroup.Normal.conj_mem inferInstance v.val v.property u)
+      (Subgroup.Normal.conj_mem (H := smallCfourEvenKernel Q) v.val v.property u)
       ((smallCfourEvenKernel Q).inv_mem v.property)⟩
   let x := (smallCfourEvenLeadingHom Q v).toAdd
   have hspec := smallCfourEvenLeadingHom_spec Q commutator
@@ -113,7 +113,7 @@ theorem smallCfourShearDifference_le_killed
   obtain ⟨v, hv⟩ := (binaryHomRange_mem _ _).mp hy
   let commutator : smallCfourEvenKernel Q :=
     ⟨u * v.val * u⁻¹ * v.val⁻¹, (smallCfourEvenKernel Q).mul_mem
-      (Subgroup.Normal.conj_mem inferInstance v.val v.property u)
+      (Subgroup.Normal.conj_mem (H := smallCfourEvenKernel Q) v.val v.property u)
       ((smallCfourEvenKernel Q).inv_mem v.property)⟩
   have hkilled : commutator.val ∈ frattini Q := pGroup_commutator_mem_frattini Nat.prime_two hpgroup u v.val
   apply (binaryHomRange_mem _ _).mpr
@@ -200,7 +200,7 @@ theorem smallCfourEvenLeadingHom_stable
   intro x hx
   obtain ⟨v, hv⟩ := (binaryHomRange_mem _ _).mp hx
   let conjugate : smallCfourEvenKernel H :=
-    ⟨outer * v.val * outer⁻¹, Subgroup.Normal.conj_mem inferInstance v.val v.property outer⟩
+    ⟨outer * v.val * outer⁻¹, Subgroup.Normal.conj_mem (H := smallCfourEvenKernel H) v.val v.property outer⟩
   have hconj := smallCfourSylow_conjugation_even u (hle hu) houtside x
   have hspec := smallCfourEvenLeadingHom_spec H v
   rw [hv] at hspec

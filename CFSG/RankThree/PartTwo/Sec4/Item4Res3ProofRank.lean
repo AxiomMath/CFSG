@@ -93,7 +93,8 @@ theorem eq_one_of_mem_center_of_sylow_comm {X : Type*} [Group X] [Finite X]
     (hP : ∀ a ∈ (P : Subgroup X), ∀ b ∈ (P : Subgroup X), a * b = b * a)
     {z : X} (hz : z ∈ Subgroup.center X) {k : ℕ} (hzp : orderOf z = p ^ k) : z = 1 := by
   classical
-  let ϕ : (P : Subgroup X) →* Abelianization (P : Subgroup X) := Abelianization.of
+  let ϕ : (P : Subgroup X) →* Group.Abelianization (P : Subgroup X) :=
+    Group.Abelianization.of
   have hkey : ∀ (k : ℕ) (g₀ : X), g₀⁻¹ * z ^ k * g₀ ∈ (P : Subgroup X) →
       g₀⁻¹ * z ^ k * g₀ = z ^ k := by
     intro k g₀ _
@@ -103,7 +104,7 @@ theorem eq_one_of_mem_center_of_sylow_comm {X : Type*} [Group X] [Finite X]
   have h1 := MonoidHom.transfer_eq_pow ϕ z hkey
   have h2 : ϕ.transfer z = 1 := by
     have : z ∈ commutator X := hX ▸ Subgroup.mem_top z
-    exact (Abelianization.commutator_subset_ker ϕ.transfer) this
+    exact (Group.Abelianization.commutator_le_ker ϕ.transfer) this
   rw [h2] at h1
   have hcomm : commutator (P : Subgroup X) = ⊥ := by
     rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]

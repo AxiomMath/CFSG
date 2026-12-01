@@ -31,7 +31,7 @@ theorem odd_card_center_of_perfect {K : Type*} [Group K] [Finite K]
   have hV := MonoidHom.transfer_eq_pow (MonoidHom.id (S : Subgroup K)) t
     (fun k g₀ _ => hcentral k g₀)
   have hker : t ∈ (MonoidHom.transfer (MonoidHom.id (S : Subgroup K))).ker := by
-    have h := Abelianization.commutator_subset_ker
+    have h := Group.Abelianization.commutator_le_ker
       (MonoidHom.transfer (MonoidHom.id (S : Subgroup K)))
     rw [hperf] at h
     exact h (Subgroup.mem_top t)

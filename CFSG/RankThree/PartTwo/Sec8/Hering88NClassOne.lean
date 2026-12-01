@@ -117,7 +117,8 @@ theorem classOne_of_model {G : Type} [Group G] [Finite G] {Y : Subgroup G} {c d 
       refine ⟨⟨n, rfl⟩, ?_⟩
       show ι n ∈ Subgroup.centralizer ({w'} : Set M)
       rw [Subgroup.mem_centralizer_singleton_iff] at hn' ⊢
-      rw [hw'eq, ← map_mul, ← map_mul, hn']
+      rw [hw'eq]
+      exact hn'.map ι
   have hZmap : (barCentralizer (Subgroup.zpowers c) Y ⊓ barCentralizer (Subgroup.zpowers d) Y).map
       E₂.toMonoidHom = N.map ι := by
     rw [Subgroup.map_inf_eq _ _ _ E₂.injective, hHmap, hCmap, hS1]

@@ -114,7 +114,7 @@ theorem sl1_conj_sup {M : Type*} [Group M] (R : Subgroup M) [R.Normal] (c g : M)
       (R ⊔ Subgroup.zpowers c).comap (MulAut.conj g).toMonoidHom := by
     refine sup_le ?_ ?_
     · intro r hr
-      exact Subgroup.mem_comap.mpr (Subgroup.mem_sup_left (Subgroup.Normal.conj_mem ‹R.Normal› r hr g))
+      exact Subgroup.mem_comap.mpr (Subgroup.mem_sup_left (Subgroup.Normal.conj_mem r hr g))
     · rw [Subgroup.zpowers_le]
       exact Subgroup.mem_comap.mpr hg
   intro x hx
@@ -232,7 +232,7 @@ theorem frattini_cover {M : Type*} [Group M] [Finite M] (R I S : Subgroup M) [R.
     mul_mem (Subgroup.le_normalizer (H := S) hck) hag
   have hr' : c ^ (-k) * r₁ * c ^ k ∈ R := by
     have e1 : (c ^ (-k))⁻¹ = c ^ k := by rw [zpow_neg, inv_inv]
-    have h := Subgroup.Normal.conj_mem ‹R.Normal› r₁ hr₁ (c ^ (-k))
+    have h := Subgroup.Normal.conj_mem r₁ hr₁ (c ^ (-k))
     rw [e1] at h
     exact h
   have hnI : c ^ (-k) * (r₁ * c ^ k * g) ∈ I := by

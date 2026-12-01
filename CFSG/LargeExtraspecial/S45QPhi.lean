@@ -105,7 +105,7 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZM
 
 theorem nonempty_isometryGroup_equiv_perm (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     (h4 : finrank (ZMod 2) V = 4) :
-    Nonempty (TauCeti.BilinForm.isometryGroup β ≃* Perm (Fin 6)) := by
+    Nonempty (LinearMap.BilinForm.isometryGroup β ≃* Perm (Fin 6)) := by
   obtain ⟨m, b, hm, hb⟩ :=
     CFSG.ComponentClassification.CatalogueBAlternatingIsometry.exists_symplectic_basis β hβ hnd
   obtain rfl : m = 2 := by omega
@@ -119,15 +119,15 @@ theorem finite_linearEquiv : Finite (V ≃ₗ[ZMod 2] V) := by
 
 theorem commutator_isometryGroup_four (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     (h4 : finrank (ZMod 2) V = 4) :
-    (⁅TauCeti.BilinForm.isometryGroup β, TauCeti.BilinForm.isometryGroup β⁆.subgroupOf
-        (TauCeti.BilinForm.isometryGroup β)).Normal ∧
-      IsSimpleGroup (⁅TauCeti.BilinForm.isometryGroup β, TauCeti.BilinForm.isometryGroup β⁆ :
+    (⁅LinearMap.BilinForm.isometryGroup β, LinearMap.BilinForm.isometryGroup β⁆.subgroupOf
+        (LinearMap.BilinForm.isometryGroup β)).Normal ∧
+      IsSimpleGroup (⁅LinearMap.BilinForm.isometryGroup β, LinearMap.BilinForm.isometryGroup β⁆ :
         Subgroup (V ≃ₗ[ZMod 2] V)) ∧
-      ⁅TauCeti.BilinForm.isometryGroup β, TauCeti.BilinForm.isometryGroup β⁆.relIndex
-        (TauCeti.BilinForm.isometryGroup β) = 2 ∧
+      ⁅LinearMap.BilinForm.isometryGroup β, LinearMap.BilinForm.isometryGroup β⁆.relIndex
+        (LinearMap.BilinForm.isometryGroup β) = 2 ∧
       S5.NonabelianSylowTwo
-        ⁅TauCeti.BilinForm.isometryGroup β, TauCeti.BilinForm.isometryGroup β⁆ := by
-  set Sp := TauCeti.BilinForm.isometryGroup β
+        ⁅LinearMap.BilinForm.isometryGroup β, LinearMap.BilinForm.isometryGroup β⁆ := by
+  set Sp := LinearMap.BilinForm.isometryGroup β
   obtain ⟨Φ⟩ := nonempty_isometryGroup_equiv_perm hβ hnd h4
   have hle : ⁅Sp, Sp⁆ ≤ Sp := commutator_le_self Sp
   have himg := img_commutator Φ
@@ -156,9 +156,9 @@ theorem commutator_isometryGroup_four (hβ : β.IsAlt) (hnd : β.Nondegenerate)
 
 theorem exists_simple_normal_of_fifteen_dvd (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     (h4 : finrank (ZMod 2) V = 4) {X : Subgroup (V ≃ₗ[ZMod 2] V)}
-    (hX : X ≤ TauCeti.BilinForm.isometryGroup β) (h15 : 15 ∣ Nat.card X) :
+    (hX : X ≤ LinearMap.BilinForm.isometryGroup β) (h15 : 15 ∣ Nat.card X) :
     ∃ M₀ ≤ X, (M₀.subgroupOf X).Normal ∧ IsSimpleGroup M₀ ∧ M₀.relIndex X ≤ 2 := by
-  set Sp := TauCeti.BilinForm.isometryGroup β
+  set Sp := LinearMap.BilinForm.isometryGroup β
   have : Finite (V ≃ₗ[ZMod 2] V) := finite_linearEquiv
   obtain ⟨Φ⟩ := nonempty_isometryGroup_equiv_perm hβ hnd h4
   have hNle : ⁅Sp, Sp⁆ ≤ Sp := commutator_le_self Sp
@@ -202,8 +202,8 @@ theorem polarBilin_isAlt (Q : QuadraticForm (ZMod 2) V) : Q.polarBilin.IsAlt := 
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem orthogonalGroup_le_isometryGroup (Q : QuadraticForm (ZMod 2) V) :
-    TauCeti.QuadraticMap.orthogonalGroup Q ≤ TauCeti.BilinForm.isometryGroup Q.polarBilin :=
-  fun _ hg => TauCeti.BilinForm.mem_isometryGroup_iff.mpr fun x y => by
+    TauCeti.QuadraticMap.orthogonalGroup Q ≤ LinearMap.BilinForm.isometryGroup Q.polarBilin :=
+  fun _ hg => LinearMap.BilinForm.mem_isometryGroup_iff.mpr fun x y => by
     rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polarBilin_apply_apply,
       TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hg]
 

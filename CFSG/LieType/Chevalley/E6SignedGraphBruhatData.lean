@@ -110,7 +110,7 @@ theorem rootChar_inv_mul_eq_of_conj
   have hwα : w • α = Pi.single j 1 := smul_inv_smul w _
   obtain ⟨c, hc⟩ := mapsRootLines_canonicalRep (R := K) w α hα
   have h1 := conj_canonicalRep_rootVec (signTuple K) w hα hc
-  rw [h, Units.val_mul, Module.End.mul_apply, hc, map_smul] at h1
+  rw [h, Units.val_mul, mul_apply_eq_comp, hc, map_smul] at h1
   change (c : K) • rootDiag m (rootVec TwistTag.E6.tag K (w • α)) = _ at h1
   rw [hwα] at h1
   rw [rootDiag_rootVec m (isRoot_single _ j), smul_smul, smul_smul] at h1

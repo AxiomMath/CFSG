@@ -85,15 +85,15 @@ theorem cFix_total {KX PT XM : ℕ → ℕ} {n k : ℕ} (hn : n ≤ 64 * k) :
   bigM (CFSG.KD.LyO1.PJ (chartOf (getRec CFSG.KD.LyO1.PT 32 i))) * TIm)⟩
 
 theorem o1_node_ok
-    [LySeed] {x : J} {XM : ℕ → ℕ} {P : ℕ} (cP : LCanon 12 111 111 P)
-    (hP : Tm * bigM P * TIm = (mat x)ᵀ)
+    (hLy : LySeed) {x : J hLy} {XM : ℕ → ℕ} {P : ℕ} (cP : LCanon 12 111 111 P)
+    (hP : Tm * bigM P * TIm = (mat hLy x)ᵀ)
     (hX : tabX CFSG.KD.LyOm.BC CFSG.KD.LyO1.PI XM P CFSG.KD.LyO1.nc = true) {i : ℕ}
     (hi : i < CFSG.KD.LyO1.n) (hfix : x • o1sp i = o1sp i) :
     sameSpanL CFSG.KD.LyOm.BC (getRec CFSG.KD.LyO1.KX 9324 i)
       (bMul CFSG.KD.LyOm.BC (getRec CFSG.KD.LyO1.KX 9324 i)
         (XM (chartOf (getRec CFSG.KD.LyO1.PT 32 i)))) = true := by
   have hnc : CFSG.KD.LyO1.nc ≤ 8 := by rw [CFSG.KD.LyO1.nc_eq]
-  obtain ⟨hcan, -, -⟩ := o1_tree
+  obtain ⟨hcan, -, -⟩ := o1_tree hLy
   obtain ⟨cN, hch, hlast⟩ := hcan i hi
   set N := blkM (getRec CFSG.KD.LyO1.KX 9324 i)
   set c := chartOf (getRec CFSG.KD.LyO1.PT 32 i)
@@ -117,8 +117,8 @@ theorem o1_node_ok
           rw [← Matrix.mul_assoc, ePJ, Matrix.one_mul]
   have hfix' := hfix
   change x • (⟨rs (N * PJ * TIm)⟩ : LySp) = ⟨rs (N * PJ * TIm)⟩ at hfix'
-  rw [smul_rs] at hfix'
-  have e1 : N * PJ * TIm * (mat x)ᵀ = N * bigM (XM c) * (PJ * TIm) := by
+  rw [smul_rs hLy] at hfix'
+  have e1 : N * PJ * TIm * (mat hLy x)ᵀ = N * bigM (XM c) * (PJ * TIm) := by
     rw [← hP]
     calc N * PJ * TIm * (Tm * bigM P * TIm) = N * (PJ * (TIm * Tm) * bigM P) * TIm := by
           simp only [Matrix.mul_assoc]
@@ -152,51 +152,51 @@ theorem o1_node_ok
   rw [b.2, hNX, hl]
 
 theorem o1_fix_le
-    [LySeed] (ho : Nat.card (orbit lyH (gRep 1 • opE)) = 19530) {x : J}
-    (hx : x ∈ lyH) {XM : ℕ → ℕ} {P : ℕ} (cP : LCanon 12 111 111 P)
-    (hP : Tm * bigM P * TIm = (mat x)ᵀ)
+    (hLy : LySeed) (ho : Nat.card (orbit (lyH hLy) (gRep hLy 1 • opE)) = 19530) {x : J hLy}
+    (hx : x ∈ lyH hLy) {XM : ℕ → ℕ} {P : ℕ} (cP : LCanon 12 111 111 P)
+    (hP : Tm * bigM P * TIm = (mat hLy x)ᵀ)
     (hX : tabX CFSG.KD.LyOm.BC CFSG.KD.LyO1.PI XM P CFSG.KD.LyO1.nc = true) :
-    Nat.card {y : orbit lyH (gRep 1 • opE) // (⟨x, hx⟩ : lyH) • y = y} ≤
+    Nat.card {y : orbit (lyH hLy) (gRep hLy 1 • opE) // (⟨x, hx⟩ : lyH hLy) • y = y} ≤
       ∑ b ∈ Finset.range 306, cFix CFSG.KD.LyOm.BC CFSG.KD.LyO1.KX CFSG.KD.LyO1.PT XM
         CFSG.KD.LyO1.n b 1 := by
   classical
   have hn := CFSG.KD.LyO1.n_eq
   rw [cFix_total (by rw [hn]; norm_num), ← card_fin_filter]
-  obtain ⟨-, hmem, hinj⟩ := o1_tree
-  let g : Fin CFSG.KD.LyO1.n → orbit lyH (imOp (gRep 1 • opE)) := fun i => ⟨o1sp i.val, hmem i.val i.2⟩
+  obtain ⟨-, hmem, hinj⟩ := o1_tree hLy
+  let g : Fin CFSG.KD.LyO1.n → orbit (lyH hLy) (imOp (gRep hLy 1 • opE)) := fun i => ⟨o1sp i.val, hmem i.val i.2⟩
   have hgi : Function.Injective g := fun i j e =>
     Fin.ext (hinj i.val i.2 j.val j.2 (congrArg LySp.V (congrArg Subtype.val e)))
-  have hfin : Finite (orbit lyH (gRep 1 • opE)) := Set.finite_coe_iff.2 (Set.toFinite _)
-  have hle := card_orbit_le_of_map (G := lyH) imOp (imOp_smulS lyH) (gRep 1 • opE)
+  have hfin : Finite (orbit (lyH hLy) (gRep hLy 1 • opE)) := Set.finite_coe_iff.2 (Set.toFinite _)
+  have hle := card_orbit_le_of_map (G := lyH hLy) imOp (imOp_smulS hLy (lyH hLy)) (gRep hLy 1 • opE)
   have hgb : Function.Bijective g := hgi.bijective_of_nat_card_le (by
     rw [Nat.card_eq_fintype_card (α := Fin CFSG.KD.LyO1.n), Fintype.card_fin, hn]
     omega)
-  let ψ : orbit lyH (gRep 1 • opE) → orbit lyH (imOp (gRep 1 • opE)) := fun y =>
+  let ψ : orbit (lyH hLy) (gRep hLy 1 • opE) → orbit (lyH hLy) (imOp (gRep hLy 1 • opE)) := fun y =>
     ⟨imOp y.1, by
       obtain ⟨h, hh⟩ := y.2
       refine ⟨h, ?_⟩
-      change h • imOp (gRep 1 • opE) = imOp y.1
-      rw [← imOp_smulS, ← hh]⟩
+      change h • imOp (gRep hLy 1 • opE) = imOp y.1
+      rw [← imOp_smulS hLy, ← hh]⟩
   have hψs : Function.Surjective ψ := by
     rintro ⟨_, h, rfl⟩
-    exact ⟨⟨h • (gRep 1 • opE), h, rfl⟩, Subtype.ext (imOp_smulS lyH h _)⟩
+    exact ⟨⟨h • (gRep hLy 1 • opE), h, rfl⟩, Subtype.ext (imOp_smulS hLy (lyH hLy) h _)⟩
   have hψb : Function.Bijective ψ := hψs.bijective_of_nat_card_le (by
     rw [ho]
     have := Nat.card_le_card_of_injective g hgi
     rw [Nat.card_eq_fintype_card (α := Fin CFSG.KD.LyO1.n), Fintype.card_fin, hn] at this
     exact this)
   let e := Equiv.ofBijective g hgb
-  have key : ∀ y : orbit lyH (gRep 1 • opE), (⟨x, hx⟩ : lyH) • y = y →
+  have key : ∀ y : orbit (lyH hLy) (gRep hLy 1 • opE), (⟨x, hx⟩ : lyH hLy) • y = y →
       sameSpanL CFSG.KD.LyOm.BC (getRec CFSG.KD.LyO1.KX 9324 (e.symm (ψ y)).val)
         (bMul CFSG.KD.LyOm.BC (getRec CFSG.KD.LyO1.KX 9324 (e.symm (ψ y)).val)
           (XM (chartOf (getRec CFSG.KD.LyO1.PT 32 (e.symm (ψ y)).val)))) = true := by
     intro y hy
-    refine o1_node_ok cP hP hX (e.symm (ψ y)).isLt ?_
+    refine o1_node_ok hLy cP hP hX (e.symm (ψ y)).isLt ?_
     have hsp : o1sp (e.symm (ψ y)).val = imOp y.1 := congrArg Subtype.val (e.apply_symm_apply (ψ y))
-    rw [hsp, ← imOp_smul]
+    rw [hsp, ← imOp_smul hLy]
     have := congrArg Subtype.val hy
     exact congrArg imOp this
-  let φ : {y : orbit lyH (gRep 1 • opE) // (⟨x, hx⟩ : lyH) • y = y} →
+  let φ : {y : orbit (lyH hLy) (gRep hLy 1 • opE) // (⟨x, hx⟩ : lyH hLy) • y = y} →
       {i : Fin CFSG.KD.LyO1.n // sameSpanL CFSG.KD.LyOm.BC (getRec CFSG.KD.LyO1.KX 9324 i.val)
         (bMul CFSG.KD.LyOm.BC (getRec CFSG.KD.LyO1.KX 9324 i.val)
           (XM (chartOf (getRec CFSG.KD.LyO1.PT 32 i.val)))) = true} := fun y =>

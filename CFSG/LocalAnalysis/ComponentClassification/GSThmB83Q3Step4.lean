@@ -40,7 +40,7 @@ theorem map_RM_inf_centralizer_z (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentra
     · rw [d.c_R]
       exact mem_map_of_mem _ hm.1
     · show H.rho m ∈ centralizer ({d.c.z} : Set _)
-      rw [mem_centralizer_singleton_iff, d.c_z, ← map_mul, ← map_mul]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, d.c_z, ← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext (mem_centralizer_singleton_iff.mp hm.2)
   · rintro y ⟨hyR, hyz⟩
@@ -49,8 +49,8 @@ theorem map_RM_inf_centralizer_z (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentra
     refine mem_map_of_mem _ ⟨hm, ?_⟩
     show (m : X) ∈ centralizer ({d.z} : Set X)
     rw [mem_centralizer_singleton_iff]
-    have hmz := mem_centralizer_singleton_iff.mp
-      (show H.rho m ∈ centralizer ({d.c.z} : Set _) from hyz)
+    have hmz := (mem_centralizer_singleton_iff.mp
+      (show H.rho m ∈ centralizer ({d.c.z} : Set _) from hyz)).eq
     rw [d.c_z, ← map_mul, ← map_mul] at hmz
     have hmR : (m : X) ∈ d.RM := hm
     exact congrArg Subtype.val (Eight.injOn_of_isPGroup (H.not_two_dvd_card_ker_modelHom hCF1 hCF2)
@@ -100,9 +100,9 @@ theorem isPGroup_R0 (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) : IsPG
 theorem R0_le_centralizer_bz : d.R0 ≤ centralizer ({d.b * d.z} : Set X) := by
   rintro r ⟨hrR, hrz⟩
   rw [mem_centralizer_singleton_iff]
-  have hrb := mem_centralizer_singleton_iff.mp (d.R_le_centralizer_b hrR)
-  have hrz' := mem_centralizer_singleton_iff.mp hrz
-  rw [← mul_assoc, hrb, mul_assoc, hrz', ← mul_assoc]
+  have hrb := (mem_centralizer_singleton_iff.mp (d.R_le_centralizer_b hrR)).eq
+  have hrz' := (mem_centralizer_singleton_iff.mp hrz).eq
+  rw [commute_iff_eq, ← mul_assoc, hrb, mul_assoc, hrz', ← mul_assoc]
 
 theorem commutator_R0_le : ⁅d.R0, d.R0⁆ ≤ h.M3 := by
   have h4 : ⁅d.R, d.R⁆ ≤ d.RM := by

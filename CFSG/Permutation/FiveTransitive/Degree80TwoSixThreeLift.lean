@@ -76,7 +76,7 @@ theorem exists_three_two_exterior
   have hle := Nat.card_le_card_of_injective f hf
   have hgloballe : Nat.card (Function.fixedPoints g.val.val) ≤ 5 := by omega
   let a : Function.End F := (rho g).toFun
-  have ha : a ^ 3 = 1 := by
+  have ha : a^[3] = id := by
     funext x
     change ((rho g) ^ 3) x = x
     rw [← map_pow,hg5,map_one]

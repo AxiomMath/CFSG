@@ -237,7 +237,7 @@ theorem gElt_of_conj_action (hC : CentData z ι) {g₀ : G} {σ : Perm (Fin 8)}
     { toFun := fun ρ => ⟨e ρ, heE ρ⟩
       map_one' := Subtype.ext e_one
       map_mul' := fun ρ τ => Subtype.ext (e_mul ρ τ) }
-  have hker : commutator (Perm (Fin 8)) ≤ ehom.ker := Abelianization.commutator_subset_ker ehom
+  have hker : commutator (Perm (Fin 8)) ≤ ehom.ker := Group.Abelianization.commutator_le_ker ehom
   have hgz : σt⁻¹ * (g₀ * z * g₀⁻¹) * σt = ι τ₀ := by rw [hz, hστ]
   have hgx : σt⁻¹ * (g₀ * (ι τ₀) * g₀⁻¹) * σt = z := by rw [hx, hσz]
   have hz' : (σt⁻¹ * g₀) * z * (σt⁻¹ * g₀)⁻¹ = ι τ₀ := by

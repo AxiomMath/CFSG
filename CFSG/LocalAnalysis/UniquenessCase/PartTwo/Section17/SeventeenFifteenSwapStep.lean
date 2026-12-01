@@ -908,7 +908,7 @@ theorem gap17_15_barImage_minimal (hK : K_L27PermutesS3) (hC : Ctx17_6 D V₀ V 
       intro n hn
       have hnN : (n : Bar2 H) ∈ N := Subgroup.mem_subgroupOf.mp hn
       rw [Subgroup.mem_subgroupOf]
-      exact Subgroup.Normal.conj_mem hN (n : Bar2 H) hnN dQ
+      exact hN.conj_mem (n : Bar2 H) hnN dQ
     have hmain := @CFSG.GroupTheory.eq_left_or_right_of_aut_inverts_fixes ↥R
       (@IsMulCommutative.instCommGroup ↥R _ hRcomm) _
       (A.subgroupOf R) (B.subgroupOf R) (N.subgroupOf R) hA'3 hB'3 hN'3 hdisj' hsup'

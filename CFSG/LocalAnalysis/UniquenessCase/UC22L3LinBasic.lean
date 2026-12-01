@@ -194,8 +194,8 @@ noncomputable abbrev CS : Subgroup (MulAut (projectiveSL 3 F)) :=
 
 theorem conjAut_mem_CS {A : GL (Fin 3) F} (hA : A ∈ CenG F) : conjAut 3 F A ∈ CS F := by
   refine Subgroup.mem_inf.2 ⟨⟨A, rfl⟩, ?_⟩
-  rw [mem_centralizer_singleton_iff, eA_sq, ← map_mul, ← map_mul,
-    (mem_centralizer_singleton_iff.1 hA)]
+  rw [mem_centralizer_singleton_iff, eA_sq]
+  exact (mem_centralizer_singleton_iff.1 hA).map (conjAut 3 F)
 
 @[expose] noncomputable def piC : ↥(CenG F) →* ↥(CS F) :=
   ((conjAut 3 F).comp (CenG F).subtype).codRestrict _ fun A => conjAut_mem_CS A.2

@@ -109,7 +109,7 @@ theorem mul_self_eq_one_of_blk {M : Matrix (Fin 3) (Fin 3) K} (hM : LZ M) (h00 :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_three, h1, h2, h00, b11, b12, b21, b22] <;>
-    (try first | linear_combination (M 0 1) * h2' | linear_combination (M 0 2) * h2')
+    (first | linear_combination (M 0 1) * h2' | linear_combination (M 0 2) * h2')
 
 theorem order_facts (Dt : Subgroup (SpecialLinearGroup (Fin 3) K)) (hDp : ⁅Dt, Dt⁆ = Dt)
     (hDQ : Dt ≤ stabilizer (flagSpace 3 K 1)) {b : ℕ} {st : SpecialLinearGroup (Fin 3) K}
@@ -212,7 +212,6 @@ theorem rel_of_fixes {n : ℕ} (Dt : Subgroup (SpecialLinearGroup (Fin n) K)) (h
   simp only [hφ, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
     CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation_matrix,
     Matrix.SpecialLinearGroup.map_apply_coe] at h2
-  rw [RingHom.mapMatrix_apply] at h2
   calc (A : Matrix (Fin n) (Fin n) K) * (g : Matrix (Fin n) (Fin n) K).map σ
       = ((A : Matrix (Fin n) (Fin n) K) * (g : Matrix (Fin n) (Fin n) K).map σ *
           ((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) * (A : Matrix (Fin n) (Fin n) K) := by
@@ -620,8 +619,8 @@ theorem cyclic_of_fixing_perfect (D : Subgroup (projectiveSL 3 K)) (hDp : ⁅D, 
   classical
   set b := padicValNat 3 (Nat.card K ^ 2 - 1) with hb
   have hb1 : 1 ≤ b := by
-    rw [hb]
-    exact one_le_padicValNat_of_dvd (by
+    rw [hb, Nat.padicValNat_def]
+    exact one_le_multiplicity_of_dvd (by
       have : 1 < Nat.card K := Finite.one_lt_card
       have : 1 < Nat.card K ^ 2 := by nlinarith
       omega) three_dvd_card_sq_sub_one
@@ -701,7 +700,7 @@ theorem cyclic_of_fixing_perfect (D : Subgroup (projectiveSL 3 K)) (hDp : ⁅D, 
         simp [Matrix.mul_apply, Fin.sum_univ_three, h10, h20, h12, h21, h22, ← h11, ← heq, sq] <;>
         (try linear_combination (B.1 : Matrix (Fin 3) (Fin 3) K) 0 0 *
           (B.1 : Matrix (Fin 3) (Fin 3) K) 0 1 * h2');
-        (try linear_combination (B.1 : Matrix (Fin 3) (Fin 3) K) 0 0 *
+        (linear_combination (B.1 : Matrix (Fin 3) (Fin 3) K) 0 0 *
           (B.1 : Matrix (Fin 3) (Fin 3) K) 0 2 * h2')
     have hsq : (conjAut 3 K B.1) ^ 2 = 1 := by
       rw [sq, ← map_mul, hBB, conjAut_scalar]

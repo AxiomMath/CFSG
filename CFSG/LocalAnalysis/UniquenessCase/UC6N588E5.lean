@@ -15,23 +15,23 @@ namespace Mz614
 variable {G : Type} [Group G] [Finite G] (m : Mz614 G)
 
 theorem derivedSeries_Hbar_perfect :
-    ⁅derivedSeries m.Hbar (Nat.card ↥m.H), derivedSeries m.Hbar (Nat.card ↥m.H)⁆ =
-      derivedSeries m.Hbar (Nat.card ↥m.H) := by
-  rw [← derivedSeries_succ]
+    ⁅Subgroup.derivedSeries m.Hbar (Nat.card ↥m.H), Subgroup.derivedSeries m.Hbar (Nat.card ↥m.H)⁆ =
+      Subgroup.derivedSeries m.Hbar (Nat.card ↥m.H) := by
+  rw [← Subgroup.derivedSeries_succ]
   exact N588.derivedSeries_succ_eq_of_card_le
     (Nat.card_le_card_of_surjective _ (QuotientGroup.mk'_surjective m.OH))
 
 theorem le_derivedSeries_of_perfect {K : Subgroup m.Hbar} (hK : ⁅K, K⁆ = K) (n : ℕ) :
-    K ≤ derivedSeries m.Hbar n := by
+    K ≤ Subgroup.derivedSeries m.Hbar n := by
   induction n with
   | zero => exact le_top
   | succ n ih =>
-    rw [derivedSeries_succ]
+    rw [Subgroup.derivedSeries_succ]
     calc K = ⁅K, K⁆ := hK.symm
-      _ ≤ ⁅derivedSeries m.Hbar n, derivedSeries m.Hbar n⁆ := Subgroup.commutator_mono ih ih
+      _ ≤ ⁅Subgroup.derivedSeries m.Hbar n, Subgroup.derivedSeries m.Hbar n⁆ := Subgroup.commutator_mono ih ih
 
-theorem bar_inftyOf : m.bar (inftyOf m.H) = derivedSeries m.Hbar (Nat.card ↥m.H) := by
-  rw [bar, inftyOf, ← map_derivedSeries_eq (QuotientGroup.mk'_surjective m.OH)]
+theorem bar_inftyOf : m.bar (inftyOf m.H) = Subgroup.derivedSeries m.Hbar (Nat.card ↥m.H) := by
+  rw [bar, inftyOf, ← Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective m.OH)]
   congr 1
   exact Subgroup.comap_map_eq_self_of_injective m.H.subtype_injective _
 
@@ -54,9 +54,9 @@ variable (hKM : UCK.KMult) (hK3 : UCK.KMult3) (h69 : R6_9 (dataOfSetup4 m.hS m.h
 include hKM hK3 h69
 
 theorem derivedSeries_le_component (hSch : UCK.KSch) {K : Subgroup m.Hbar}
-    (hK : IsComponentOf K ⊤) : derivedSeries m.Hbar (Nat.card ↥m.H) ≤ K := by
+    (hK : IsComponentOf K ⊤) : Subgroup.derivedSeries m.Hbar (Nat.card ↥m.H) ≤ K := by
   have hKn := m.component_normal hKM hK3 h69 hK
-  set D := derivedSeries m.Hbar (Nat.card ↥m.H) with hD
+  set D := Subgroup.derivedSeries m.Hbar (Nat.card ↥m.H) with hD
   set C := centralizer (K : Set m.Hbar) with hC
   have hDperf : ⁅D, D⁆ = D := m.derivedSeries_Hbar_perfect
   have hDK : D ≤ normalizer (K : Set m.Hbar) := le_top.trans (normalizer_eq_top (H := K)).ge
@@ -147,7 +147,7 @@ theorem bar_L_eq (hSch : UCK.KSch) {K : Subgroup m.Hbar} (hK : IsComponentOf K �
       rw [Subgroup.orderOf_coe, hx] at h3
       exact (Nat.Prime.coprime_iff_not_dvd m.hr).1 CFSG.pPrimeCore_coprime_card h3
     have hn : ((inftyOf m.H).subgroupOf m.H).Normal := by
-      have h1 : (inftyOf m.H).subgroupOf m.H = derivedSeries ↥m.H (Nat.card ↥m.H) :=
+      have h1 : (inftyOf m.H).subgroupOf m.H = Subgroup.derivedSeries ↥m.H (Nat.card ↥m.H) :=
         Subgroup.comap_map_eq_self_of_injective m.H.subtype_injective _
       rw [h1]
       infer_instance

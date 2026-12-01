@@ -146,9 +146,8 @@ theorem not_card_sylow_seven_eq_eight (h8 : Nat.card (Sylow 7 G) = 8) : False :=
     have hle : (centralizer ({(y : G)} : Set G)).map (MulAction.toPermHom G (Sylow 7 G)) ≤
         centralizer {MulAction.toPermHom G (Sylow 7 G) y} := by
       rintro _ ⟨g, hg, rfl⟩
-      have hg' : g ∈ centralizer ({(y : G)} : Set G) := hg
-      rw [mem_centralizer_singleton_iff] at hg' ⊢
-      rw [← map_mul, hg', map_mul]
+      have hg' : Commute g (y : G) := mem_centralizer_singleton_iff.mp hg
+      exact mem_centralizer_singleton_iff.mpr (hg'.map (MulAction.toPermHom G (Sylow 7 G)))
     have := Subgroup.card_le_of_le hle
     rwa [Subgroup.card_map_of_injective hinj, hcent, Nat.card_zpowers, hσ] at this
   have hCP : Nat.card (centralizer ((P : Subgroup G) : Set G)) ≤ 7 :=

@@ -126,6 +126,22 @@ theorem not_hasType424_of_quasisimple {Γ : Type} [Group Γ] [Finite Γ] (N : Su
       exact le_bot_iff.mp h2
     subst hLb
     obtain ⟨-, -, u, v, huv⟩ := hLq
+    -- `HasQuotient.Quotient` is no longer unfolded by instance search, so the
+    -- `Subsingleton` instances of these quotients of the trivial group must be
+    -- unfolded by hand.
+    have h1 : Subsingleton ((⊥ : Subgroup Γ) ⧸
+        aschbacherSolvableCore 3 ↥(⊥ : Subgroup Γ)) := by
+      change Subsingleton (Quotient (QuotientGroup.leftRel
+        (aschbacherSolvableCore 3 ↥(⊥ : Subgroup Γ))))
+      infer_instance
+    have h2 : Subsingleton (((⊥ : Subgroup Γ) ⧸
+          aschbacherSolvableCore 3 ↥(⊥ : Subgroup Γ)) ⧸
+        Subgroup.center ((⊥ : Subgroup Γ) ⧸
+          aschbacherSolvableCore 3 ↥(⊥ : Subgroup Γ))) := by
+      change Subsingleton (Quotient (QuotientGroup.leftRel
+        (Subgroup.center ((⊥ : Subgroup Γ) ⧸
+          aschbacherSolvableCore 3 ↥(⊥ : Subgroup Γ)))))
+      infer_instance
     exact huv (Subsingleton.elim _ _)
 
 end CFSG.RankThree.PartTwo.Sec11.RonanD4Odd

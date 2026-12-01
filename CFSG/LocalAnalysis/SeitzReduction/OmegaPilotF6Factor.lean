@@ -76,10 +76,10 @@ theorem stabPairsBar_subgroupOf_normal (hi : IsHypCoord Q a a') (hj : IsHypCoord
     intro α β
     rw [map_add, map_smul, map_smul, hXa, hXb]
   have hga : g (Pi.single a 1) = Pi.single a 1 := by
-    rw [hg, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hYa, hXP, ← hYa,
+    rw [hg, mul_apply_eq_comp, mul_apply_eq_comp, hYa, hXP, ← hYa,
       LinearEquiv.apply_inv_apply']
   have hgb : g (Pi.single b 1) = Pi.single b 1 := by
-    rw [hg, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hYb, hXP, ← hYb,
+    rw [hg, mul_apply_eq_comp, mul_apply_eq_comp, hYb, hXP, ← hYb,
       LinearEquiv.apply_inv_apply']
   have hXL : (X : (Fin d → K) ≃ₗ[K] (Fin d → K)) ∈ rootLevi Q hi.hypPair hj.hypPair :=
     mem_rootLevi_of_fix (Subgroup.commutator_le_self _ X.2) hXa hXa' hXb hXb'
@@ -202,7 +202,7 @@ theorem card_lt_of_inf_stabPairsBar_eq_bot (hi : IsHypCoord Q a a') (hj : IsHypC
       rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_inv,
         projLift_mul, projLift_inv]
     have hfix : ∀ v, ℓ x v = ℓ y v → ℓ (x⁻¹ * y) v = v := fun v hv => by
-      rw [hzl, LinearEquiv.mul_apply, ← hv, LinearEquiv.inv_apply_apply']
+      rw [hzl, mul_apply_eq_comp, ← hv, LinearEquiv.inv_apply_apply']
     have hza := hfix _ ea
     have hzb := hfix _ eb
     obtain ⟨hza', hzb'⟩ := apply_f_of_mem_rootLevi h₁₂ (hLevi (x⁻¹ * y)) hza hzb

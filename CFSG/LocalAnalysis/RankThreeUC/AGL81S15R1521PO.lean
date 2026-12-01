@@ -89,7 +89,7 @@ theorem eq_bot_of_perfect_central_odd {P : Type} [Group P] [Finite P]
   have : IsMulCommutative ↥H :=
     f.rangeRestrict.isMulCommutative_of_isCyclic_of_ker_le_center (by rwa [MonoidHom.ker_rangeRestrict])
   have hidx : ¬ p ∣ H.index := Sylow.not_dvd_index Q
-  let ϕ : ↥H →* Abelianization ↥H := Abelianization.of
+  let ϕ : ↥H →* Group.Abelianization ↥H := Group.Abelianization.of
   have key : ∀ (k : ℕ) (g₀ : P), g₀⁻¹ * (z : P) ^ k * g₀ ∈ H →
       g₀⁻¹ * (z : P) ^ k * g₀ = (z : P) ^ k := by
     intro k g₀ _
@@ -98,12 +98,12 @@ theorem eq_bot_of_perfect_central_odd {P : Type} [Group P] [Finite P]
     rw [h, mul_assoc, inv_mul_cancel, mul_one]
   have h1 := MonoidHom.transfer_eq_pow ϕ (z : P) key
   have h2 : MonoidHom.transfer ϕ (z : P) = 1 := by
-    have h := Abelianization.commutator_subset_ker (MonoidHom.transfer ϕ)
+    have h := Group.Abelianization.commutator_le_ker (MonoidHom.transfer ϕ)
     rw [hP] at h
     exact MonoidHom.mem_ker.1 (h (Subgroup.mem_top _))
   rw [h2] at h1
   have h3 := MonoidHom.mem_ker.2 h1.symm
-  rw [Abelianization.ker_of, _root_.commutator_eq_bot] at h3
+  rw [Group.Abelianization.ker_of, _root_.commutator_eq_bot] at h3
   have h4 := congrArg Subtype.val (Subgroup.mem_bot.1 h3)
   have h5 : orderOf (z : P) ∣ H.index := orderOf_dvd_of_pow_eq_one h4
   rw [hz'ord] at h5

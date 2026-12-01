@@ -381,7 +381,7 @@ theorem localDeltaIn_eq_bot_primeFormP (h : UnitaryFieldData ℓ f K) (hn : 3 �
         have hfix : ∀ v : Fin n → K, xlin h n x v = v → xlin h n t.1 v = v := by
           intro v hv
           have hv' : v ∈ LinearMap.ker (act (planeRep h n Ahat) x' - 1) := by
-            rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+            rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
             exact hv
           rw [hW, hVL, sup_bot_eq] at hv'
           exact hv' t (Subgroup.mem_top t)

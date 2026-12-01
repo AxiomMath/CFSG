@@ -46,7 +46,7 @@ theorem singerNormalizerCyclic : SingerNormalizerCyclic := by
     · intro hn x hx
       have h1 := congrArg (fun g : LinearMap.GeneralLinearGroup (ZMod 2) (Additive Z) =>
         (((g : Module.End (ZMod 2) (Additive Z)) (Additive.ofMul ⟨x, hx⟩)).toMul : G)) hn
-      simp only [hρ₀, toMul_ofMul, Units.val_one, Module.End.one_apply] at h1
+      simp only [hρ₀, toMul_ofMul, Units.val_one, one_apply_eq_self] at h1
       calc x * (n : G) = (n : G) * x * (n : G)⁻¹ * n := by rw [h1]
         _ = n * x := by group
     · intro hn

@@ -366,7 +366,7 @@ theorem mem_ggOTwoPrime_of_ggCentChar_eq_one [CharP F 2] (hm : 1 ≤ m)
   obtain ⟨v, hv, rfl⟩ := Subgroup.mem_map.mp hx
   refine ⟨⟨v, rfl⟩, ?_⟩
   have hv' := Subgroup.mem_centralizer_singleton_iff.mp hv
-  exact Subgroup.mem_centralizer_singleton_iff.mpr (by rw [← map_mul, hv', map_mul])
+  exact Subgroup.mem_centralizer_singleton_iff.mpr (hv'.map ψ)
 
 theorem exists_zpowers_sup_ggOTwoPrime_sl [Finite F] [CharP F 2] (hm : 1 ≤ m)
     (ψ : SpecialLinearGroup (Fin (m + 1)) F →* G)

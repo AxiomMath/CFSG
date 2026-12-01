@@ -331,7 +331,7 @@ private theorem isQuasisimple_of_isSimpleGroup {L : Type*} [Group L] [IsSimpleGr
     exact hs (IsSimpleGroup.comm_iff_isSolvable.mp hcon)
   have hperf : Group.IsPerfect L := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator L) with h | h
-    · exact absurd ⟨⟨1, by rw [derivedSeries_one]; exact h⟩⟩ hs
+    · exact absurd ⟨⟨1, by rw [Subgroup.derivedSeries_one]; exact h⟩⟩ hs
     · exact ⟨h⟩
   exact isQuasisimple_of_central_cover (MonoidHom.id L) Function.surjective_id
     (by rw [MonoidHom.ker_id]; exact bot_le) hperf hnc

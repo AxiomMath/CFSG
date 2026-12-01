@@ -137,8 +137,10 @@ theorem eight_dvd_sq_sub_one {q : ℕ} (hq : Odd q) : 8 ∣ q ^ 2 - 1 := by
   rw [h2]
   exact Nat.mul_dvd_mul_left 4 (Nat.even_mul_succ_self m).two_dvd
 
-theorem padicValNat_two_of_odd {n : ℕ} (hn : Odd n) : padicValNat 2 n = 0 :=
-  padicValNat.eq_zero_of_not_dvd (by simpa [Nat.two_dvd_ne_zero] using Nat.odd_iff.mp hn)
+theorem padicValNat_two_of_odd {n : ℕ} (hn : Odd n) : padicValNat 2 n = 0 := by
+  rw [Nat.padicValNat_def]
+  exact multiplicity_eq_zero_of_not_dvd
+    (by simpa [Nat.two_dvd_ne_zero] using Nat.odd_iff.mp hn)
 
 theorem padicValNat_two_cube_sub_one {x : ℕ} (hx : Odd x) (hx2 : 2 ≤ x) :
     padicValNat 2 (x ^ 3 - 1) = padicValNat 2 (x - 1) := by
@@ -150,29 +152,39 @@ theorem padicValNat_two_cube_sub_one {x : ℕ} (hx : Odd x) (hx2 : 2 ≤ x) :
   have hodd : Odd (x ^ 2 + x + 1) := by
     obtain ⟨m, rfl⟩ := hx
     exact ⟨2 * m ^ 2 + 3 * m + 1, by ring⟩
-  rw [h, padicValNat.mul (by omega) (by positivity), padicValNat_two_of_odd hodd, add_zero]
+  rw [h, Nat.padicValNat_def]
+  rw [Nat.multiplicity_mul (by omega) (by positivity),
+    show multiplicity 2 (x ^ 2 + x + 1) = 0 by
+      rw [← Nat.padicValNat_def]
+      exact padicValNat_two_of_odd hodd, add_zero, ← Nat.padicValNat_def]
 
 theorem two_pow_padicValNat_dvd_pow_sub_one (x k : ℕ) :
     2 ^ padicValNat 2 (x - 1) ∣ x ^ k - 1 := by
-  have h1 : 2 ^ padicValNat 2 (x - 1) ∣ x - 1 := pow_padicValNat_dvd
+  have h1 : 2 ^ padicValNat 2 (x - 1) ∣ x - 1 := by
+    rw [Nat.padicValNat_def]
+    exact pow_multiplicity_dvd 2 (x - 1)
   have h2 : x - 1 ∣ x ^ k - 1 := by simpa using Nat.sub_dvd_pow_sub_pow x 1 k
   exact h1.trans h2
 
 theorem false_of_dvd_of_padicValNat {N M s : ℕ} (hs : 3 ≤ s) (hN : s ≤ padicValNat 2 N)
     (hM : padicValNat 2 M ≤ 2 * s) (hM0 : M ≠ 0) (h : N * N * N ∣ 4 * M) : False := by
   have h1 : 2 ^ (3 * padicValNat 2 N) ∣ N * N * N := by
-    have : 2 ^ padicValNat 2 N ∣ N := pow_padicValNat_dvd
+    have : 2 ^ padicValNat 2 N ∣ N := by
+      rw [Nat.padicValNat_def]
+      exact pow_multiplicity_dvd 2 N
     have := Nat.mul_dvd_mul (Nat.mul_dvd_mul this this) this
     rw [show 3 * padicValNat 2 N = padicValNat 2 N + padicValNat 2 N + padicValNat 2 N by ring,
       pow_add, pow_add]
     exact this
   have h2 : 2 ^ (3 * padicValNat 2 N) ∣ 4 * M := h1.trans h
-  have h3 : 3 * padicValNat 2 N ≤ padicValNat 2 (4 * M) := by
-    have := (padicValNat_dvd_iff_le (p := 2) (by positivity : 4 * M ≠ 0)).mp h2
-    exact this
-  rw [padicValNat.mul (by norm_num) hM0] at h3
-  have h4 : padicValNat 2 4 = 2 := by
-    rw [show (4 : ℕ) = 2 ^ 2 by norm_num, padicValNat.prime_pow]
+  have h3 : 3 * multiplicity 2 N ≤ multiplicity 2 (2 ^ 2 * M) := by
+    have := (multiplicity_dvd_iff_le (p := 2) (by positivity : 4 * M ≠ 0)).mp h2
+    rw [show (4 * M : ℕ) = 2 ^ 2 * M by ring] at this
+    rwa [Nat.padicValNat_def] at this
+  rw [Nat.multiplicity_mul (show (2 : ℕ) ^ 2 ≠ 0 by norm_num) hM0,
+    Nat.multiplicity_prime_pow] at h3
+  have hN' : s ≤ multiplicity 2 N := by rwa [Nat.padicValNat_def] at hN
+  have hM' : multiplicity 2 M ≤ 2 * s := by rwa [Nat.padicValNat_def] at hM
   omega
 
 end Arith
@@ -261,17 +273,28 @@ theorem padicValNat_card_modelUniv (hp2 : p ≠ 2) {t : StatedLieTag}
     ((hodd.pow : Odd ((p ^ e) ^ 8)).add_odd (hodd.pow : Odd ((p ^ e) ^ 4))).add_one
   have hmod6 : Odd ((p ^ e) ^ 6) := hodd.pow
   have hmod12 : Odd ((p ^ e) ^ 12) := hodd.pow
+  have hcube' : multiplicity 2 ((p ^ e) ^ 6 - 1) = multiplicity 2 ((p ^ e) ^ 2 - 1) := by
+    simpa only [Nat.padicValNat_def] using hcube
+  have h06 : multiplicity 2 ((p ^ e) ^ 6) = 0 := by
+    rw [← Nat.padicValNat_def]
+    exact padicValNat_two_of_odd hmod6
+  have h012 : multiplicity 2 ((p ^ e) ^ 12) = 0 := by
+    rw [← Nat.padicValNat_def]
+    exact padicValNat_two_of_odd hmod12
+  have h08 : multiplicity 2 ((p ^ e) ^ 8 + (p ^ e) ^ 4 + 1) = 0 := by
+    rw [← Nat.padicValNat_def]
+    exact padicValNat_two_of_odd hodd8
   rcases ht with rfl | rfl
   · show padicValNat 2 (Nat.card (adjointGroup .G2 (GaloisField p e))) = _
     rw [CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_G2, GaloisField.card p e (by omega),
-      ordG2, padicValNat.mul (by positivity) hne1, padicValNat.mul (by positivity) hne6,
-      padicValNat_two_of_odd hmod6, hcube]
+      ordG2, Nat.padicValNat_def]
+    rw [Nat.multiplicity_mul (by positivity) hne1, Nat.multiplicity_mul (by positivity) hne6,
+      h06, hcube', Nat.padicValNat_def]
     ring
   · show padicValNat 2 (Nat.card (twistedGroup (iterateFrobenius (GaloisField p (3 * e)) p e))) = _
-    rw [card_twistedGroup_iterateFrobenius p e hp2 he, ordTrialityD4,
-      padicValNat.mul (by positivity) hne1, padicValNat.mul (by positivity) hne6,
-      padicValNat.mul (by positivity) hne8, padicValNat_two_of_odd hmod12,
-      padicValNat_two_of_odd hodd8, hcube]
+    rw [card_twistedGroup_iterateFrobenius p e hp2 he, ordTrialityD4, Nat.padicValNat_def]
+    rw [Nat.multiplicity_mul (by positivity) hne1, Nat.multiplicity_mul (by positivity) hne6,
+      Nat.multiplicity_mul (by positivity) hne8, h012, h08, hcube', Nat.padicValNat_def]
     ring
 
 end Orders
@@ -312,34 +335,44 @@ theorem false_of_three_commuting_sl2 (hp2 : p ≠ 2) {t : StatedLieTag}
     have hne : (p ^ e) ^ 2 - 1 ≠ 0 := by
       have : 1 < (p ^ e) ^ 2 := by nlinarith
       omega
-    exact (padicValNat_dvd_iff_le (p := 2) hne).mp h8
+    have h8' : 3 ≤ multiplicity 2 ((p ^ e) ^ 2 - 1) :=
+      (multiplicity_dvd_iff_le (p := 2) hne).mp h8
+    rw [hs, Nat.padicValNat_def]
+    exact h8'
   have hM := padicValNat_card_modelUniv p e hp2 ht n he
   have hM0 : Nat.card (modelUniv t n p e Fact.out).K ≠ 0 := by
     intro h0
-    rw [h0, padicValNat_zero_right] at hM
+    rw [h0, Nat.padicValNat_def, multiplicity_zero_right] at hM
     omega
   have hcardF : Nat.card (GaloisField p f) = p ^ f := GaloisField.card p f (by omega)
   have hN : Nat.card SL(2, GaloisField p f) = p ^ f * ((p ^ f) ^ 2 - 1) := by
     rw [card_sl2_field, hcardF]
   have hx2 : 2 ≤ (p ^ e) ^ 2 := by nlinarith
-  have hNs : s ≤ padicValNat 2 (Nat.card SL(2, GaloisField p f)) := by
+  have hNs : s ≤ multiplicity 2 (Nat.card SL(2, GaloisField p f)) := by
     have hdvd : 2 ^ s ∣ (p ^ f) ^ 2 - 1 := by
       rcases hef with rfl | ⟨-, rfl⟩
-      · exact pow_padicValNat_dvd
-      · have h6 : (p ^ (3 * e)) ^ 2 = ((p ^ e) ^ 2) ^ 3 := by ring
+      · rw [hs, Nat.padicValNat_def]
+        exact pow_multiplicity_dvd 2 _
+      · rw [hs]
+        have h6 : (p ^ (3 * e)) ^ 2 = ((p ^ e) ^ 2) ^ 3 := by ring
         rw [h6]
         exact two_pow_padicValNat_dvd_pow_sub_one ((p ^ e) ^ 2) 3
-    have hNne : Nat.card SL(2, GaloisField p f) ≠ 0 := Nat.card_pos.ne'
-    refine (padicValNat_dvd_iff_le (p := 2) hNne).mp ?_
     rw [hN]
-    exact hdvd.trans (Dvd.intro_left _ rfl)
+    exact (multiplicity_dvd_iff_le (p := 2)
+      (Nat.mul_ne_zero (pow_ne_zero f (Fact.out : p.Prime).ne_zero)
+        (by
+          have hpf : 1 < p ^ f := Nat.one_lt_pow (by omega) (Fact.out : p.Prime).one_lt
+          have : 1 < (p ^ f) ^ 2 := by nlinarith
+          omega))).mp
+      (hdvd.trans (Dvd.intro_left _ rfl))
   have hdvd := card_mul_dvd_of_commute_triple h₁ h₂ h₃ c₁₂ c₁₃ c₂₃ z₁ z₂
   rw [n₁, n₂, n₃] at hdvd
   have hQ : Nat.card φ.range ∣ Nat.card (modelUniv t n p e Fact.out).K := Subgroup.card_range_dvd φ
   have hdvd' : Nat.card SL(2, GaloisField p f) * Nat.card SL(2, GaloisField p f) *
       Nat.card SL(2, GaloisField p f) ∣ 4 * Nat.card (modelUniv t n p e Fact.out).K :=
     hdvd.trans (Nat.mul_dvd_mul_left 4 hQ)
-  exact false_of_dvd_of_padicValNat hs3 hNs (by omega) hM0 hdvd'
+  exact false_of_dvd_of_padicValNat hs3 (by rw [Nat.padicValNat_def]; exact hNs)
+    (by omega) hM0 hdvd'
 
 end Count
 

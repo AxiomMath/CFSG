@@ -34,9 +34,9 @@ theorem nonempty_centerQuotient_equiv_of_quotientFixed_commutator {X : Type*} [G
   have hsolv : Group.IsSolvable (F ⧸ Dbar) := by
     refine ⟨⟨2, ?_⟩⟩
     rw [eq_bot_iff]
-    refine (derivedSeries_le_map_derivedSeries (QuotientGroup.mk'_surjective Dbar) 2).trans ?_
-    rw [le_bot_iff, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk', hDbar, derivedSeries_succ,
-      derivedSeries_succ, derivedSeries_zero]
+    refine (Subgroup.derivedSeries_le_map_derivedSeries (QuotientGroup.mk'_surjective Dbar) 2).trans ?_
+    rw [le_bot_iff, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk', hDbar, Subgroup.derivedSeries_succ,
+      Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero]
     exact Subgroup.commutator_mono hFF hFF
   set πD := π.subgroupMap D
   have hsurjD : Function.Surjective πD := π.subgroupMap_surjective D

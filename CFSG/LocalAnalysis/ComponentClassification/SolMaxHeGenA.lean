@@ -113,7 +113,7 @@ theorem exists_smul_eq_of_card_four {S₀ S : Finset (Fin 7)} (h₀ : S₀.card 
     (S₀.orderEmbOfFin h₀).toEmbedding (S.orderEmbOfFin h).toEmbedding
   have hσi : ∀ i, σ • (S₀.orderEmbOfFin h₀) i = (S.orderEmbOfFin h) i := fun i => by
     have := congrArg (fun e : Fin 4 ↪ Fin 7 => e i) hσ
-    simpa only [Function.Embedding.smul_apply, RelEmbedding.coe_toEmbedding] using this
+    simpa only [smul_apply, RelEmbedding.coe_toEmbedding] using this
   refine ⟨σ, Finset.coe_injective ?_⟩
   rw [Finset.coe_smul_finset, ← Finset.range_orderEmbOfFin S₀ h₀,
     ← Finset.range_orderEmbOfFin S h]

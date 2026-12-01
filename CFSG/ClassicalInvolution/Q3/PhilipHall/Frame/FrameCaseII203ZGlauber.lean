@@ -91,13 +91,13 @@ theorem padicValNat_card_le_one_of_zStar {Q : Type} [Group Q] [Finite Q]
   have hOodd : Odd (Nat.card (CFSG.oddCore Q)) := card_oddCore_odd Q
   have hOpos : Nat.card (CFSG.oddCore Q) ≠ 0 := hOodd.pos.ne'
   have hm : 0 < Nat.card (Q ⧸ CFSG.oddCore Q) := Nat.card_pos
-  rw [hcard_eq]
+  rw [hcard_eq, Nat.padicValNat_def]
   rcases (by omega : Nat.card (Q ⧸ CFSG.oddCore Q) = 1 ∨
       Nat.card (Q ⧸ CFSG.oddCore Q) = 2) with h | h
-  · rw [h, mul_one, padicValNat.eq_zero_of_not_dvd hOodd.not_two_dvd_nat]
+  · rw [h, mul_one, multiplicity_eq_zero_of_not_dvd hOodd.not_two_dvd_nat]
     exact Nat.zero_le _
-  · rw [h, padicValNat.mul hOpos two_ne_zero,
-      padicValNat.eq_zero_of_not_dvd hOodd.not_two_dvd_nat, padicValNat.self (by norm_num)]
+  · rw [h, Nat.multiplicity_mul hOpos two_ne_zero,
+      multiplicity_eq_zero_of_not_dvd hOodd.not_two_dvd_nat, Nat.multiplicity_self (by norm_num)]
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf
 

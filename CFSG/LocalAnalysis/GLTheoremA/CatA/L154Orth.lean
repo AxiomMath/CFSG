@@ -1574,7 +1574,7 @@ theorem orthTorus_apply (t : Kˣ) (v : V) :
 
 theorem orthTorus_mul (s t : Kˣ) : orthTorus he hf hef s * orthTorus he hf hef t = orthTorus he hf hef (s * t) :=
   LinearEquiv.ext fun v => by
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     exact orthTorusLin_comp he hf hef s.ne_zero t.ne_zero v
 
 theorem orth_Q_add_ef : Q (e + f) = 1 := by
@@ -1597,7 +1597,7 @@ theorem orth_reflect_torus_reflect (t : Kˣ) :
     rw [hrv, CFSG.ClassicalGroups.Orthogonal.polar_self_eq_zero hf, hef]
     simp
   have hrr : ∀ v, r (r v) = v := fun v => by
-    rw [← LinearEquiv.mul_apply, hr, CFSG.ClassicalGroups.Orthogonal.reflect_mul_self]
+    rw [← mul_apply_eq_comp, hr, CFSG.ClassicalGroups.Orthogonal.reflect_mul_self]
     rfl
   have hpe : ∀ v, polar Q (r v) e = -polar Q v f := by
     intro v
@@ -1610,7 +1610,7 @@ theorem orth_reflect_torus_reflect (t : Kˣ) :
       hef, polar_comm Q e v, polar_comm Q f v]
     ring
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, orthTorus_apply, map_add, map_add, map_smul, map_smul,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, orthTorus_apply, map_add, map_add, map_smul, map_smul,
     hrr, hre, hrf, hpe, hpf, orthTorus_apply, Units.val_inv_eq_inv_val, inv_inv]
   module
 

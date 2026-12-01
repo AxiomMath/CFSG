@@ -55,7 +55,7 @@ private theorem frame_x_pow_mem_P {E : Subgroup (V ≃ₗ[ZMod 2] V)} {r : ℕ}
   induction k with
   | zero => simpa using hv
   | succ k ih =>
-    rw [pow_succ', LinearEquiv.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
     exact frame_x_mem_P hF j ih
 
 omit [FiniteDimensional (ZMod 2) V] in
@@ -65,7 +65,7 @@ private theorem frame_x_pow_fixed_V0 {E : Subgroup (V ≃ₗ[ZMod 2] V)} {r : �
     (x j ^ k) v = v := by
   induction k with
   | zero => rfl
-  | succ k ih => rw [pow_succ', LinearEquiv.mul_apply, ih, hF.2.2.2.2.2.1 j v hv]
+  | succ k ih => rw [pow_succ', mul_apply_eq_comp, ih, hF.2.2.2.2.2.1 j v hv]
 
 omit [FiniteDimensional (ZMod 2) V] in
 private theorem frame_x_pow_fixed_P {E : Subgroup (V ≃ₗ[ZMod 2] V)} {r : ℕ}
@@ -74,7 +74,7 @@ private theorem frame_x_pow_fixed_P {E : Subgroup (V ≃ₗ[ZMod 2] V)} {r : ℕ
     (hv : v ∈ P j) : (x i ^ k) v = v := by
   induction k with
   | zero => rfl
-  | succ k ih => rw [pow_succ', LinearEquiv.mul_apply, ih, hF.2.2.2.2.2.2 i j hij v hv]
+  | succ k ih => rw [pow_succ', mul_apply_eq_comp, ih, hF.2.2.2.2.2.2 i j hij v hv]
 
 omit [FiniteDimensional (ZMod 2) V] in
 private theorem frame_x_pow_eq_one_of_dvd {E : Subgroup (V ≃ₗ[ZMod 2] V)} {r : ℕ}
@@ -106,7 +106,7 @@ private theorem frame_x_pow_eq_self_imp {E : Subgroup (V ≃ₗ[ZMod 2] V)} {r :
   · rw [h2] at hfix
     have hx : x j v = v := by
       have h1 : (x j * x j ^ 2) v = x j v := by
-        simpa only [LinearEquiv.mul_apply] using congrArg (fun w => x j w) hfix
+        simpa only [mul_apply_eq_comp] using congrArg (fun w => x j w) hfix
       rw [← pow_succ', h3] at h1
       simpa using h1.symm
     exact eq_zero_of_mem_comSp_fixed h3 hvcom hx
@@ -124,8 +124,8 @@ omit [FiniteDimensional (ZMod 2) V] in
 private theorem zpow_apply_eq_self {f : V ≃ₗ[ZMod 2] V} {v : V} (hv : f v = v) (m : ℤ) :
     (f ^ m) v = v :=
   zpow_induction_right (g := f) (P := fun a => a v = v) rfl
-    (fun a ha => by rw [LinearEquiv.mul_apply, hv, ha])
-    (fun a ha => by rw [LinearEquiv.mul_apply, inv_apply_of_fix hv, ha])
+    (fun a ha => by rw [mul_apply_eq_comp, hv, ha])
+    (fun a ha => by rw [mul_apply_eq_comp, inv_apply_of_fix hv, ha])
     m
 
 private theorem frame_P_le_comSp_of_not_dvd {E : Subgroup (V ≃ₗ[ZMod 2] V)} {r : ℕ}
@@ -204,7 +204,7 @@ private theorem frame_mul_comm_of_action {E : Subgroup (V ≃ₗ[ZMod 2] V)} {r 
       rw [hact i v hv, hact i (x i v) hv']
       have hc : x i * x i ^ k i = x i ^ k i * x i :=
         ((Commute.refl (x i)).pow_right (k i)).eq
-      simp only [← LinearEquiv.mul_apply]
+      simp only [← mul_apply_eq_comp]
       rw [hc]
     · have hij : i ≠ j := Ne.symm hji
       have hxv : x i v = v := hF.2.2.2.2.2.2 i j hij v hv
@@ -270,12 +270,12 @@ theorem lin_two_frame_action {E : Subgroup (V ≃ₗ[ZMod 2] V)} {r : ℕ}
       ((∀ v ∈ V0, b v = v) ∧ ∀ j, ∃ k : ℕ, ∀ v ∈ P j, b v = (x j ^ k) v) →
       ((∀ v ∈ V0, (a * b) v = v) ∧ ∀ j, ∃ k : ℕ, ∀ v ∈ P j, (a * b) v = (x j ^ k) v) := by
     rintro a b ⟨ha0, ha⟩ ⟨hb0, hb⟩
-    refine ⟨fun v hv => by rw [LinearEquiv.mul_apply, hb0 v hv, ha0 v hv], fun j => ?_⟩
+    refine ⟨fun v hv => by rw [mul_apply_eq_comp, hb0 v hv, ha0 v hv], fun j => ?_⟩
     obtain ⟨ka, hka⟩ := ha j
     obtain ⟨kb, hkb⟩ := hb j
     refine ⟨ka + kb, fun v hv => ?_⟩
-    rw [LinearEquiv.mul_apply, hkb v hv, hka _ (frame_x_pow_mem_P hF j kb hv)]
-    rw [← LinearEquiv.mul_apply, pow_add]
+    rw [mul_apply_eq_comp, hkb v hv, hka _ (frame_x_pow_mem_P hF j kb hv)]
+    rw [← mul_apply_eq_comp, pow_add]
   exact Subgroup.iSup_induction (S := fun i => Subgroup.zpowers (x i))
     (C := fun y : V ≃ₗ[ZMod 2] V =>
       (∀ v ∈ V0, y v = v) ∧ ∀ j, ∃ k : ℕ, ∀ v ∈ P j, y v = (x j ^ k) v)

@@ -183,12 +183,12 @@ theorem d4Mod3_stab_card_le (hV : Nat.card V = 3 ^ 4) (h : Fin 4 → V)
       obtain ⟨M, hM, hMx⟩ := ih
       obtain ⟨i, rfl⟩ := hy
       refine ⟨M * rM i, spe_closed M hM i, fun u => ?_⟩
-      rw [LinearEquiv.mul_apply, hMx, hΦR, Matrix.mulVec_mulVec]
+      rw [mul_apply_eq_comp, hMx, hΦR, Matrix.mulVec_mulVec]
     | mul_inv_cancel x hx y hy ih =>
       obtain ⟨M, hM, hMx⟩ := ih
       obtain ⟨i, rfl⟩ := hy
       refine ⟨M * rM i, spe_closed M hM i, fun u => ?_⟩
-      rw [Module.reflection_inv, LinearEquiv.mul_apply, hMx, hΦR, Matrix.mulVec_mulVec]
+      rw [Module.reflection_inv, mul_apply_eq_comp, hMx, hΦR, Matrix.mulVec_mulVec]
   have hΦv : Φ v ≠ 0 := fun h0 => hv (hΦinj (h0.trans (map_zero Φ).symm))
   let P : Mat → Prop := fun M => M ∈ spe ∧ M.mulVec (Φ v) = Φ v
   let f : {g : ↥(Subgroup.closure (Set.range fun i => Module.reflection (hα i))) //

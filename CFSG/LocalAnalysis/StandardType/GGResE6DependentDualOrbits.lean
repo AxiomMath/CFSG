@@ -94,7 +94,7 @@ lemma lwordProd_apply (w : List (Fin 6)) (v : V7) :
   induction w generalizing v with
   | nil => simp
   | cons i w ih =>
-      rw [lwordProd_cons, LinearEquiv.mul_apply, ih, applyUWord_cons]
+      rw [lwordProd_cons, mul_apply_eq_comp, ih, applyUWord_cons]
       have hs : ucoord ((s i) v) = sU i (ucoord v) := by
         funext j
         simp [ucoord, sU, s_apply_apply]

@@ -351,7 +351,7 @@ theorem step142PGLCore_of (hInn : KS142InndiagNormal) (hKer : Step142PGLKer) :
       ψ v ∈ Subgroup.centralizer ({ψ db} : Set (projImage (slPi π 3 (p ^ f) K))) := by
     intro v hv
     rw [mem_thetaFix_iff, thetaQuotMulAut_of_mem hdL, MulAut.conj_apply] at hv
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     calc v * db = db * v * db⁻¹ * db := by rw [hv]
       _ = db * v := by group

@@ -117,8 +117,7 @@ theorem conjTr_normOneTorusMat_mul_self (hσ : ∀ c, σ (σ c) = c) (h2 : (2 : 
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [normOneTorusMat, Matrix.mul_apply, Fin.sum_univ_three]
-  all_goals try ring
-  all_goals linear_combination h
+  all_goals first | ring1 | linear_combination h
 
 theorem det_normOneTorusMat (h2 : (2 : K) ≠ 0) : (normOneTorusMat u).det = 1 := by
   rw [Matrix.det_fin_three]

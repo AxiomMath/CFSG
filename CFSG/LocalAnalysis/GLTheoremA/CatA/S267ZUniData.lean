@@ -402,7 +402,7 @@ theorem centMod_RU (hK : Nat.card K = (ℓ ^ f) ^ 2) (hq : 5 ≤ ℓ ^ f) {p : �
   have hsj : s * j₁ = j₁ * s := by
     have hle : RU h hlamn hζn ≤ Subgroup.centralizer ({j₁} : Set (PU h)) := by
       refine sup_le (Subgroup.zpowers_le.2 ?_) (Subgroup.zpowers_le.2 ?_) <;>
-        rw [Subgroup.mem_centralizer_singleton_iff, hj₁, ← map_mul, ← map_mul] <;>
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hj₁, ← map_mul, ← map_mul] <;>
         exact congrArg _ diagU_mul_comm
     exact Subgroup.mem_centralizer_singleton_iff.1 (hle hs)
   have hk1 : fieldAut h σ ^ k = 1 := by

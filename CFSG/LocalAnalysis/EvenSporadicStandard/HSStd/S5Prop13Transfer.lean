@@ -76,7 +76,7 @@ theorem sq_mem_of_mem_sup_zpowers {M : Subgroup H} [M.Normal] {t : H} (ht : orde
       calc (m * t) ^ 2 = m * (t * m * t⁻¹) * (t * t) := by rw [pow_two]; group
         _ = m * (t * m * t⁻¹) := by rw [ht1, mul_one]
     rw [h1]
-    exact M.mul_mem hm (Subgroup.Normal.conj_mem inferInstance m hm t)
+    exact M.mul_mem hm (Subgroup.Normal.conj_mem m hm t)
 
 theorem pRank_two_centralizer_subgroupOf [Finite H] {A X : Subgroup H} (hAX : A ≤ X) {t : H}
     (htX : t ∈ X) (ht : orderOf t = 2) (htC : t ∈ centralizer (A : Set H))

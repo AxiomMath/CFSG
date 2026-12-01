@@ -193,10 +193,10 @@ theorem OddOrderIsometry.disjoint_supportedBlock (hx : OddOrderIsometry Q p x) {
     intro a ha har v hv
     refine Subgroup.iSup_induction (fun s => ⨆ (_ : s ∈ Rep.erase r), supportedBlock Q x s)
       (C := fun g => g v = v) hg' (fun s g hg => ?_) rfl (fun g g' hg hg' => by
-        rw [LinearEquiv.mul_apply, hg', hg])
+        rw [mul_apply_eq_comp, hg', hg])
     refine Subgroup.iSup_induction (fun _ : s ∈ Rep.erase r => supportedBlock Q x s)
       (C := fun g => g v = v) hg (fun hs g hg => ?_) rfl (fun g g' hg hg' => by
-        rw [LinearEquiv.mul_apply, hg', hg])
+        rw [mul_apply_eq_comp, hg', hg])
     have hs' := Finset.mem_erase.mp hs
     refine apply_eq_of_mem_supportedBlock hg ha (fun e => hs'.1 ?_) (fun e => hs'.1 ?_) hv
     · obtain ⟨r₀, -, hr₀⟩ := hRep.2 a ha

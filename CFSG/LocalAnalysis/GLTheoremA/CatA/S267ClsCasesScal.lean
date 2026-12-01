@@ -17,12 +17,12 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K] {τ : K 
   mul_mem' := by
     rintro g h ⟨c, hc⟩ ⟨d, hd⟩
     refine ⟨c * d, fun u hu => ?_⟩
-    rw [map_mul, LinearEquiv.mul_apply, hd u hu, map_smul, hc u hu, smul_smul, mul_comm]
+    rw [map_mul, mul_apply_eq_comp, hd u hu, map_smul, hc u hu, smul_smul, mul_comm]
   inv_mem' := by
     rintro g ⟨c, hc⟩
     refine ⟨c⁻¹, fun u hu => ?_⟩
     apply (glEquiv g).injective
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one, map_smul, hc u hu,
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, map_smul, hc u hu,
       smul_smul]
     by_cases h0 : c = 0
     · have h1 : glEquiv g u = 0 := by rw [hc u hu, h0, zero_smul]
@@ -40,7 +40,7 @@ theorem scalarGL_mul_comm (c : Kˣ) (g : GL ι K) :
     Matrix.GeneralLinearGroup.scalar ι c * g = g * Matrix.GeneralLinearGroup.scalar ι c := by
   apply glEquiv.injective
   refine LinearEquiv.ext fun v => ?_
-  rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, glEquiv_scalar_apply,
+  rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, glEquiv_scalar_apply,
     glEquiv_scalar_apply, map_smul]
 
 private theorem card_comap_eq_mul_ker {G N : Type*} [Group G] [Finite G] [Group N] (f : G →* N)
@@ -127,7 +127,7 @@ theorem concA_of_weights_scal (hp : p.Prime) [hSn : S.Normal] (hB : IsElemAbelia
       (fun c v => map_smul (ρ a) c v)
       (fun a' v => by
         show ρ a (ρ a' v) = ρ a' (ρ a v)
-        rw [← Module.End.mul_apply, ← map_mul, mul_comm, map_mul, Module.End.mul_apply]) i hv
+        rw [← mul_apply_eq_comp, ← map_mul, mul_comm, map_mul, mul_apply_eq_comp]) i hv
   have hUW : IsCompl U W := isCompl_ker_range_projI ρ hp hA hpK I
   have hpres : ∀ f : (ι → K) →+ (ι → K), (∀ i, ∀ v ∈ weightFamily (p := p) ρ i,
       f v ∈ weightFamily (p := p) ρ i) →
@@ -264,7 +264,7 @@ theorem concA_of_weights_scal (hp : p.Prime) [hSn : S.Normal] (hB : IsElemAbelia
       obtain ⟨c', hc', hc'A⟩ := hscal g hgA c hc
       have hgF : (Matrix.GeneralLinearGroup.scalar ι c')⁻¹ * g ∈ F := by
         refine (hmemF _).mpr ⟨Aε.mul_mem (Aε.inv_mem hc'A) hgA, fun u hu => ?_⟩
-        rw [map_mul, LinearEquiv.mul_apply, hc u hu, map_smul, ← map_inv, glEquiv_scalar_apply,
+        rw [map_mul, mul_apply_eq_comp, hc u hu, map_smul, ← map_inv, glEquiv_scalar_apply,
           smul_smul, ← hc', Units.val_inv_eq_inv_val, mul_inv_cancel₀ (Units.ne_zero c'),
           one_smul]
       have h1 : g = Matrix.GeneralLinearGroup.scalar ι c' *
@@ -363,7 +363,7 @@ theorem concA_of_weights_scal (hp : p.Prime) [hSn : S.Normal] (hB : IsElemAbelia
   have hx₁D : (x₁ : Ω) ∈ D := by
     rw [hD]
     refine ⟨c₁, fun u hu => ?_⟩
-    rw [show (Dat.θ x₁ : GL ι K) = θ' x₁ from rfl, hx₁, map_mul, LinearEquiv.mul_apply,
+    rw [show (Dat.θ x₁ : GL ι K) = θ' x₁ from rfl, hx₁, map_mul, mul_apply_eq_comp,
       hxIU u hu, glEquiv_scalar_apply]
   have hCpres : ∀ g ∈ H, (∀ x : ↥(innerPart S B), (x : Ω) ∈ D →
       g * (Dat.θ x : GL ι K) = Dat.θ x * g) →
@@ -381,7 +381,7 @@ theorem concA_of_weights_scal (hp : p.Prime) [hSn : S.Normal] (hB : IsElemAbelia
     have hcomm : ∀ v, (glEquiv g : (ι → K) →ₗ[K] (ι → K)) (ρ xI v) = ρ xI (glEquiv g v) := by
       intro v
       simp only [hρdef, glRep_apply_eq_glEquiv, LinearEquiv.coe_coe]
-      rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← map_mul, ← map_mul, hgx]
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, hgx]
     exact preserves_of_comm_supported ρ hp hA hpK hxI hxI' _ hcomm
   have hs0 : s ≠ 0 := by
     rintro rfl
@@ -391,9 +391,9 @@ theorem concA_of_weights_scal (hp : p.Prime) [hSn : S.Normal] (hB : IsElemAbelia
     apply glEquiv.injective
     rw [map_pow, map_one, pow_two]
     refine linearEquiv_ext_of_isCompl hUW (fun u hu => ?_) fun w hw => ?_
-    · rw [LinearEquiv.mul_apply, hzU u hu, map_smul, hzU u hu, smul_smul, hs, one_smul]
+    · rw [mul_apply_eq_comp, hzU u hu, map_smul, hzU u hu, smul_smul, hs, one_smul]
       rfl
-    · rw [LinearEquiv.mul_apply, hzW w hw, map_smul, hzW w hw, smul_smul, neg_mul_neg, hs,
+    · rw [mul_apply_eq_comp, hzW w hw, map_smul, hzW w hw, smul_smul, neg_mul_neg, hs,
         one_smul]
       rfl
   have hε : s ≠ -s := by
@@ -436,11 +436,11 @@ theorem concA_of_weights_scal (hp : p.Prime) [hSn : S.Normal] (hB : IsElemAbelia
       · obtain ⟨d, hd⟩ := (hD x).mp hxD
         refine ⟨(c : K)⁻¹ * d, fun u hu => ?_⟩
         have h1 := hd u hu
-        rw [hxa, map_mul, LinearEquiv.mul_apply, glEquiv_scalar_apply] at h1
+        rw [hxa, map_mul, mul_apply_eq_comp, glEquiv_scalar_apply] at h1
         rw [mul_smul, ← h1, smul_smul, inv_mul_cancel₀ (Units.ne_zero c), one_smul]
       · have hC : Subgroup.centralizer {(Dat.θ x : GL ι K)} = Subgroup.centralizer {a} := by
           ext g
-          simp only [Subgroup.mem_centralizer_singleton_iff, hxa]
+          simp only [Subgroup.mem_centralizer_singleton_iff, hxa, commute_iff_eq]
           have e1 : g * (Matrix.GeneralLinearGroup.scalar ι c * a) =
               Matrix.GeneralLinearGroup.scalar ι c * (g * a) := by
             rw [← mul_assoc, ← scalarGL_mul_comm c g, mul_assoc]

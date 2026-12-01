@@ -200,7 +200,7 @@ theorem outTowerAt_of_series {K : Type*} [Group K] [Finite K]
 
 theorem outTowerAt_matrixProjectiveDerived {K : Type} [Field K] [Finite K] {d : ℕ}
     (Q : QuadraticForm K (Fin d → K)) (hQ : Q ≠ 0)
-    (hab : Nat.card (Abelianization (matrixIsometries Q)) ≤ 4)
+    (hab : Nat.card (Group.Abelianization (matrixIsometries Q)) ≤ 4)
     (hidx : (matrixProjectiveImage Q).index ≤ 3) {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) :
     OutTowerAt (matrixProjectiveDerived Q) p := by
   have hQv := exists_nonzero_value Q hQ

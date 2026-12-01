@@ -74,7 +74,7 @@ theorem HypOmega.of_commuting {Y : Type} [Group Y] [Finite Y] {Λ : Set (Subgrou
     have hcard : Nat.card ↥(K ⊓ J) = Nat.card ((K ⊓ J).subgroupOf K) :=
       (Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left : K ⊓ J ≤ K)).toEquiv).symm
     rw [hcard]
-    rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h <;> rw [h] <;> simp
+    rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h <;> rw [h] <;> simp [Nat.padicValNat_def]
   omega5 K hK J hJ hKJ _ _ v hvJ _ _ _ :=
     mem_normalizer_iff_conjSub_eq.mpr (conjSub_eq_of_mem_of_commutes hvJ (hcomm K hK J hJ hKJ).symm)
 

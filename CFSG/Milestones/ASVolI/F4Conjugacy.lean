@@ -2762,7 +2762,7 @@ theorem burnsideF4gD4_wordUnit_central :
     List.prod_singleton]
   simp only [burnsideF4gD4_wordUnit, List.map_singleton, List.reverse_singleton,
     List.prod_singleton]
-  try rfl
+  rfl
 
 end Reps
 
@@ -4712,7 +4712,7 @@ theorem burnsideF4gU4InvW_not_conj {z t : hypSU h 2 0} (hz : z ∈ zRad h) (hz1 
   have e2 := burnsideF4gU4InvW_conj_entry h _ _ hGG c ie1 if2
   have e3 := burnsideF4gU4InvW_conj_entry h _ _ hGG c ie2 if2
   rw [hmat] at e1 e2 e3
-  simp [sMat_apply, ie1, ie2, if1, if2, one_apply] at e1 e2 e3
+  simp [sMat_apply, ie1, ie2, if1, if2, Matrix.one_apply] at e1 e2 e3
   rcases e3 with (h3 | h3) | h3
   · exact hc0 h3
   · rw [h3] at e1
@@ -4813,7 +4813,7 @@ theorem burnsideF4gU4InvW_conj_sElt (x : hypSU h 2 0) (v : Ix → Ix → K)
   rw [hXG i a, congrFun (hX a) i, Matrix.mul_apply, sum_ix]
   simp only [hg, sMat_apply]
   rcases ix_cases a with rfl | rfl | rfl | rfl <;>
-    simp [one_apply, ie1, ie2, if1, if2] <;> ring
+    simp [Matrix.one_apply, ie1, ie2, if1, if2] <;> ring
 
 theorem burnsideF4gU4InvW_rank_one (N : (Ix → K) →ₗ[K] (Ix → K))
     (hNN : ∀ v, N (N v) = 0)
@@ -5119,9 +5119,9 @@ theorem burnsideF4gU4Inv_radQ_le_U : radQ h ≤ hypUnitriangular h 2 0 := by
   · intro i j hij
     rcases ix_cases i with rfl | rfl | rfl | rfl <;>
       rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-      simp [sMat_apply, one_apply, ie1, ie2, if1, if2] at hij ⊢
+      simp [sMat_apply, ie1, ie2, if1, if2] at hij ⊢
   · rcases ix_cases a with rfl | rfl | rfl | rfl <;>
-      simp [sMat_apply, one_apply, ie1, ie2, if1, if2]
+      simp [sMat_apply, ie1, ie2, if1, if2]
 
 theorem burnsideF4gU4Inv_mem_zRad_of_comm {z : hypSU h 2 0} (hz : z ∈ parP h)
     (hchi : chi h z = 1) (hcomm : ∀ g ∈ radQ h, z * g = g * z) : z ∈ zRad h := by
@@ -5149,32 +5149,32 @@ theorem burnsideF4gU4Inv_mem_zRad_of_comm {z : hypSU h 2 0} (hz : z ∈ parP h)
     simpa only [coe_mul_hypSU, coe_sElt] using this
   have e12 : ∀ t : K, Z ie1 ie2 * t = h.bar t * Z if2 if1 := fun t => by
     have := congrFun (congrFun (hX t) ie1) if1
-    rw [mul_apply, mul_apply, sum_ix, sum_ix] at this
-    simp [sMat_apply, one_apply, hc11, hf11] at this
+    rw [Matrix.mul_apply, Matrix.mul_apply, sum_ix, sum_ix] at this
+    simp [sMat_apply, hc11, hf11] at this
     linear_combination this
   have e22 : ∀ t : K, Z ie2 ie2 * t = t := fun t => by
     have := congrFun (congrFun (hX t) ie2) if1
-    rw [mul_apply, mul_apply, sum_ix, sum_ix] at this
-    simp [sMat_apply, one_apply, hf11, c2] at this
+    rw [Matrix.mul_apply, Matrix.mul_apply, sum_ix, sum_ix] at this
+    simp [sMat_apply, hf11, c2] at this
     linear_combination this
   have e33 : ∀ t : K, Z if2 if2 * h.bar t = h.bar t := fun t => by
     have := congrFun (congrFun (hX t) ie1) if2
-    rw [mul_apply, mul_apply, sum_ix, sum_ix] at this
-    simp [sMat_apply, one_apply, hc11, r2] at this
+    rw [Matrix.mul_apply, Matrix.mul_apply, sum_ix, sum_ix] at this
+    simp [sMat_apply, hc11, r2] at this
     linear_combination -this
   have m21 : Z if2 ie2 = 0 := by
     have := congrFun (congrFun (hX 1) if2) if1
-    rw [mul_apply, mul_apply, sum_ix, sum_ix] at this
-    simpa [sMat_apply, one_apply, hc11, hf11, c2, c3, c4, r1, r2] using this
+    rw [Matrix.mul_apply, Matrix.mul_apply, sum_ix, sum_ix] at this
+    simpa [sMat_apply, Matrix.one_apply, hc11, hf11, c2, c3, c4, r1, r2] using this
   have f12 : ∀ t : K, Z ie1 if2 * t = h.bar t * Z ie2 if1 := fun t => by
     have := congrFun (congrFun (hY t) ie1) if1
-    rw [mul_apply, mul_apply, sum_ix, sum_ix] at this
-    simp [sMat_apply, one_apply, hc11, hf11] at this
+    rw [Matrix.mul_apply, Matrix.mul_apply, sum_ix, sum_ix] at this
+    simp [sMat_apply, hc11, hf11] at this
     linear_combination this
   have m12 : Z ie2 if2 = 0 := by
     have := congrFun (congrFun (hY 1) ie2) if1
-    rw [mul_apply, mul_apply, sum_ix, sum_ix] at this
-    simpa [sMat_apply, one_apply, hc11, hf11, c2, c3, c4, r1, r2] using this
+    rw [Matrix.mul_apply, Matrix.mul_apply, sum_ix, sum_ix] at this
+    simpa [sMat_apply, Matrix.one_apply, hc11, hf11, c2, c3, c4, r1, r2] using this
   have hne : ω - h.bar ω ≠ 0 := fun e => hω (sub_eq_zero.mp e).symm
   have hp : Z ie1 ie2 = 0 ∧ Z if2 if1 = 0 := by
     have h1 := e12 1
@@ -5198,7 +5198,7 @@ theorem burnsideF4gU4Inv_mem_zRad_of_comm {z : hypSU h 2 0} (hz : z ∈ parP h)
   have entry : ∀ i j, ∑ k, h.bar (Z (hypPartner k) i) * Z k j = hypGram 2 0 K i j := by
     intro i j
     have := congrFun (congrFun hgram i) j
-    rw [mul_apply] at this
+    rw [Matrix.mul_apply] at this
     simpa only [mul_hypGram_apply, transpose_apply, map_apply] using this
   have hbar : h.bar (Z ie1 if1) = Z ie1 if1 := by
     have := entry if1 if1
@@ -5211,7 +5211,7 @@ theorem burnsideF4gU4Inv_mem_zRad_of_comm {z : hypSU h 2 0} (hz : z ∈ parP h)
   rw [← hZ]
   ext i j
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-    simp [sMat_apply, one_apply, hc11, hf11, c2, c3, c4, r1, r2, hp.1, hp.2, hr.1, hr.2,
+    simp [sMat_apply, hc11, hf11, c2, c3, c4, r1, r2, hp.1, hp.2, hr.1, hr.2,
       m11, m22, m21, m12]
 
 theorem burnsideF4gU4Inv_U_entries {g : hypSU h 2 0} (hg : g ∈ hypUnitriangular h 2 0) :
@@ -5233,9 +5233,9 @@ theorem burnsideF4gU4Inv_zRad_le_centralizer_U :
   apply hypSU_ext
   rw [coe_mul_hypSU, coe_mul_hypSU, hz]
   ext i j
-  rw [mul_apply, mul_apply, sum_ix, sum_ix]
+  rw [Matrix.mul_apply, Matrix.mul_apply, sum_ix, sum_ix]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-    simp [sMat_apply, one_apply, u1, u2, u3, u4, u5, u6, u7]; ring
+    simp [sMat_apply, u1, u2, u3, u4, u5, u6, u7]; ring
 
 theorem burnsideF4gU4Inv_ctr_U : ctr (hypUnitriangular h 2 0) = zRad h := by
   apply le_antisymm
@@ -5298,7 +5298,7 @@ theorem burnsideF4gU4Inv_centralizer_zRad_le {z : hypSU h 2 0} (hz : z ∈ zRad 
     apply hypSU_ext
     rw [hzc]
     ext i j
-    simp [sMat_apply, one_apply]
+    simp [sMat_apply, Matrix.one_apply]
   intro g hg
   rw [Subgroup.mem_centralizer_singleton_iff] at hg
   have hcomm := congrArg (fun x : hypSU h 2 0 => ((x : GL Ix K) : Matrix Ix Ix K)) hg
@@ -5306,11 +5306,11 @@ theorem burnsideF4gU4Inv_centralizer_zRad_le {z : hypSU h 2 0} (hz : z ∈ zRad 
   rw [mem_parP_iff]
   intro a ha
   have := congrFun (congrFun hcomm a) if1
-  rw [mul_apply, mul_apply, sum_ix, sum_ix] at this
+  rw [Matrix.mul_apply, Matrix.mul_apply, sum_ix, sum_ix] at this
   rcases ix_cases a with rfl | rfl | rfl | rfl
   · exact absurd rfl ha
   all_goals
-    simp [sMat_apply, one_apply] at this
+    simp [sMat_apply] at this
     first
       | exact this.resolve_right hc0
 
@@ -5338,7 +5338,7 @@ theorem burnsideF4gU4Inv_zRad_sq {z : hypSU h 2 0} (hz : z ∈ zRad h) : z * z =
   have : c + c + (h.bar 0 * 0 + h.bar 0 * 0) = 0 := by simp [CharTwo.add_self_eq_zero]
   rw [this]
   ext i j
-  simp [sMat_apply, one_apply]
+  simp [sMat_apply, Matrix.one_apply]
 
 theorem burnsideF4gU4Inv_short_sq {t : hypSU h 2 0} (ht : t ∈ burnsideF4gU4Inv_short h) :
     t * t = 1 := by
@@ -5350,14 +5350,14 @@ theorem burnsideF4gU4Inv_short_sq {t : hypSU h 2 0} (ht : t ∈ burnsideF4gU4Inv
   have e2 : (0 : K) + 0 + (h.bar 0 * x + h.bar x * 0) = 0 := by simp
   rw [e, e2]
   ext i j
-  simp [sMat_apply, one_apply]
+  simp [sMat_apply, Matrix.one_apply]
 
 theorem burnsideF4gU4Inv_short_ne_one {t : hypSU h 2 0} {x : K}
     (htc : ((t : GL Ix K) : Matrix Ix Ix K) = sMat h x 0 0) (hx : x ≠ 0) : t ≠ 1 := by
   intro e
   have := congrFun (congrFun htc ie2) if1
   rw [e, sMat_ie2_if1] at this
-  simp [one_apply] at this
+  simp at this
   exact hx this.symm
 
 theorem burnsideF4gU4Inv_centralizer_short_le {t : hypSU h 2 0}
@@ -5370,7 +5370,7 @@ theorem burnsideF4gU4Inv_centralizer_short_le {t : hypSU h 2 0}
     apply hypSU_ext
     rw [htc]
     ext i j
-    simp [sMat_apply, one_apply]
+    simp [sMat_apply, Matrix.one_apply]
   intro g hg
   rw [Subgroup.mem_centralizer_singleton_iff] at hg
   have hcomm := congrArg (fun x : hypSU h 2 0 => ((x : GL Ix K) : Matrix Ix Ix K)) hg
@@ -5380,8 +5380,8 @@ theorem burnsideF4gU4Inv_centralizer_short_le {t : hypSU h 2 0}
   have k2 := congrFun (congrFun hcomm ie1) ie1
   have k3 := congrFun (congrFun hcomm ie2) ie2
   have k4 := congrFun (congrFun hcomm ie1) ie2
-  rw [mul_apply, mul_apply, sum_ix, sum_ix] at k1 k2 k3 k4
-  simp [sMat_apply, one_apply] at k1 k2 k3 k4
+  rw [Matrix.mul_apply, Matrix.mul_apply, sum_ix, sum_ix] at k1 k2 k3 k4
+  simp [sMat_apply] at k1 k2 k3 k4
   exact ⟨k1.resolve_left hx, k3.resolve_left hx, k2.resolve_left hx, k4.resolve_left hx⟩
 
 theorem burnsideF4gU4Inv_short_le_pCore {t : hypSU h 2 0} (ht : t ∈ burnsideF4gU4Inv_short h) :
@@ -5390,7 +5390,7 @@ theorem burnsideF4gU4Inv_short_le_pCore {t : hypSU h 2 0} (ht : t ∈ burnsideF4
   refine radQ2_le_pCoreOf_parP2 h ?_
   show IsQ2Mat ((t : GL Ix K) : Matrix Ix Ix K)
   rw [htc]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [sMat_apply, one_apply]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [sMat_apply]
 
 
 end InvP
@@ -5494,7 +5494,7 @@ theorem burnsideF4gU4Inv_submatrix_zRad (c : K) :
       unitaryRootFour (2 ^ m) .longOne c := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [sMat_apply, one_apply, unitaryRootFour, matrixUnit, burnsideF4gU4Inv_symm_zero,
+    simp [sMat_apply, unitaryRootFour, matrixUnit, burnsideF4gU4Inv_symm_zero,
       burnsideF4gU4Inv_symm_one, burnsideF4gU4Inv_symm_two, burnsideF4gU4Inv_symm_three]
 
 theorem burnsideF4gU4Inv_submatrix_short (x : K) :
@@ -5504,7 +5504,7 @@ theorem burnsideF4gU4Inv_submatrix_short (x : K) :
   ext i j
   have hb : (h.bar x) ^ 2 ^ m = x := by rw [← h.bar_apply, h.bar_bar]
   fin_cases i <;> fin_cases j <;>
-    simp [sMat_apply, one_apply, unitaryRootFour, matrixUnit, burnsideF4gU4Inv_symm_zero,
+    simp [sMat_apply, unitaryRootFour, matrixUnit, burnsideF4gU4Inv_symm_zero,
       burnsideF4gU4Inv_symm_one, burnsideF4gU4Inv_symm_two, burnsideF4gU4Inv_symm_three, hb,
       CharTwo.neg_eq]
 
@@ -5803,6 +5803,7 @@ theorem burnsideF4gU4Inv_Data_map (Ψ : Y ≃* E) {P P₂ L S : Subgroup Y}
     have ha1 : a ≠ 1 := fun e => h1 (by rw [e, map_one])
     refine ⟨b, D.centralizer_long a ha ha1 ?_, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
+    rw [commute_iff_eq] at hx ⊢
     exact Ψ.injective (by simpa using hx)
   short_pCore := by
     obtain ⟨t, ht, ht1, htp, htc⟩ := D.short_pCore
@@ -5813,6 +5814,7 @@ theorem burnsideF4gU4Inv_Data_map (Ψ : Y ≃* E) {P P₂ L S : Subgroup Y}
       obtain ⟨b, rfl⟩ := Ψ.surjective x
       refine ⟨b, htc ?_, rfl⟩
       rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
+      rw [commute_iff_eq] at hx ⊢
       exact Ψ.injective (by simpa using hx)
 
 end InvMap
@@ -5864,7 +5866,7 @@ theorem burnsideF4gU4Inv_long_ne : ∃ z ∈ zRad h, z ≠ 1 := by
   have := congrFun (congrFun (congrArg (fun g : hypSU h 2 0 => ((g : GL Ix K) : Matrix Ix Ix K)) e)
     ie1) if1
   rw [coe_sElt, sMat_ie1_if1] at this
-  simp [one_apply] at this
+  simp at this
 
 theorem burnsideF4gU4Inv_short_ne : ∃ t ∈ burnsideF4gU4Inv_short h, t ≠ 1 :=
   ⟨sElt h (sAdm_x_zero h 1), ⟨1, rfl⟩,
@@ -6834,7 +6836,7 @@ theorem burnsideF4gSpInv_lam_one_mem_oPPrime [Finite K] [CharP K 2]
       rw [coe_lam, burnsideF4gSpInv_a2, coe_pairRootElt, pairRootMat_inl_inr_self,
         TransvectionStruct.toSpecialLinearGroup_def]
       ext (x | x) (y | y) <;>
-        simp [pairMat, Matrix.SpecialLinearGroup.transvection, transvection, one_apply,
+        simp [pairMat, Matrix.SpecialLinearGroup.transvection, transvection, Matrix.one_apply,
           single_apply] <;> split_ifs <;> aesop
     have hmem := burnsideF4gSpInv_a2_mem_oPPrime (K := K) c
     rw [← h] at hmem
@@ -6845,7 +6847,7 @@ theorem burnsideF4gSpInv_lam_one_mem_oPPrime [Finite K] [CharP K 2]
       rw [coe_lam, burnsideF4gSpInv_b2, coe_pairRootElt, pairRootMat_inr_inl_self,
         TransvectionStruct.toSpecialLinearGroup_def]
       ext (x | x) (y | y) <;>
-        simp [pairMat, Matrix.SpecialLinearGroup.transvection, transvection, one_apply,
+        simp [pairMat, Matrix.SpecialLinearGroup.transvection, transvection, Matrix.one_apply,
           single_apply] <;> split_ifs <;> aesop
     have hmem := burnsideF4gSpInv_b2_mem_oPPrime (K := K) c
     rw [← h] at hmem
@@ -7302,10 +7304,10 @@ theorem burnsideF4gSpInv_centralizer_map (Ψ : G ≃* E) (x : G) :
     refine ⟨Ψ.symm y, ?_, by simp⟩
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
     apply Ψ.injective
-    simpa using h
+    simpa [Commute, SemiconjBy] using h
   · rintro ⟨g, hg, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hg
-    simpa using congrArg Ψ hg
+    simpa [Commute, SemiconjBy] using congrArg Ψ hg
 
 theorem burnsideF4gSpInv_pCoreOf_map (Ψ : G ≃* E) (H : Subgroup G) :
     pCoreOf 2 (H.map Ψ.toMonoidHom) = (pCoreOf 2 H).map Ψ.toMonoidHom :=
@@ -7883,9 +7885,9 @@ theorem burnsideF4gG2Inv_centralizer_map (Ψ : G ≃* E) (x : G) :
   · intro hy
     refine ⟨Ψ.symm y, ?_, by simp⟩
     apply Ψ.injective
-    simpa using hy
+    simpa [Commute, SemiconjBy] using hy
   · rintro ⟨g, hg, rfl⟩
-    simpa using congrArg Ψ hg
+    simpa [Commute, SemiconjBy] using congrArg Ψ hg
 
 theorem burnsideF4gG2Inv_oPPrime_le (H : Subgroup G) : oPPrime 2 H ≤ H :=
   (Subgroup.closure_le _).2 fun _ hx => hx.1
@@ -11268,10 +11270,10 @@ theorem burnsideF4gD4Inv_map_centralizer_singleton (φ : G ≃* G') (x : G) :
   constructor
   · intro h
     have := congrArg φ h
-    simpa using this
+    simpa [Commute, SemiconjBy] using this
   · intro h
     apply φ.injective
-    simpa using h
+    simpa [Commute, SemiconjBy] using h
 
 theorem burnsideF4gD4Inv_map_ctr (φ : G ≃* G') (K : Subgroup G) :
     ctr (K.map φ.toMonoidHom) = (ctr K).map φ.toMonoidHom := by
@@ -13880,7 +13882,8 @@ theorem burnsideF4gU5Inv_centralizer_map (hsurj : Function.Surjective θ) {A : G
       _ = A * g := by rw [h4]
   · rintro ⟨g, hg, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hg
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hg]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    simpa [Commute, SemiconjBy] using congrArg θ hg
 
 include hcent hodd in
 theorem burnsideF4gU5Inv_centralizer_map_subgroup (hsurj : Function.Surjective θ)

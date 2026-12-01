@@ -923,7 +923,7 @@ theorem exists_isMaxReg (hs : IsSingularity Γ G s) (hodd : Odd s)
     intro k hk
     have h1 : n₀ ≤ f k := hmin k
     have h2 : f k ≤ f m₀ :=
-      Nat.le_induction (m := m₀) (P := fun l _ => f l ≤ f m₀) le_rfl
+      Nat.le_induction (m := m₀) (motive := fun l _ => f l ≤ f m₀) le_rfl
         (fun l _ ih => (hfanti l).trans ih) k hk
     omega
   have hconst : ∀ k : ℕ, m₀ ≤ k →

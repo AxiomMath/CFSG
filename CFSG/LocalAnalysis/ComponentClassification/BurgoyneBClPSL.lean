@@ -171,7 +171,7 @@ theorem noL2At_conjAut (hK : ringChar K ≠ 2) (hn : 6 ≤ n) {A : GL (Fin n) K}
       rw [Units.val_mul] at this
       rw [← this]
       ext i j
-      simp [GeneralLinearGroup.scalar, Matrix.smul_apply, one_apply, diagonal_apply]
+      simp [GeneralLinearGroup.scalar, Matrix.smul_apply, Matrix.one_apply, diagonal_apply]
     obtain ⟨H, hH⟩ := exists_quad_normal_form hsq hAm
     have hHGL : H * A * H⁻¹ = quadGL (c : K) m hsq := Units.ext hH
     refine NoL2At.of_conj (conjAut (m * 2) K H) ?_

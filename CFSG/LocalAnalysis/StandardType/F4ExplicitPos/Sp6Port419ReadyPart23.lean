@@ -147,7 +147,7 @@ theorem zero_without117 : BaseChange (τ := τ) f 0 0 := fun b => by simp
 theorem mul_without117 {A A' : Module.End R (RootModule τ R)}
     {B B' : Module.End S (RootModule τ S)} (h : BaseChange f A B) (h' : BaseChange f A' B') :
     BaseChange f (A * A') (B * B') := fun b => by
-  rw [Module.End.mul_apply, apply_without117 h, h' b, Module.End.mul_apply]
+  rw [mul_apply_eq_comp, apply_without117 h, h' b, mul_apply_eq_comp]
 
 theorem add_without117 {A A' : Module.End R (RootModule τ R)}
     {B B' : Module.End S (RootModule τ S)} (h : BaseChange f A B) (h' : BaseChange f A' B') :
@@ -184,12 +184,12 @@ theorem units_inv_without117 {u : (Module.End R (RootModule τ R))ˣ}
     intro x y hxy
     have := congrArg (((v⁻¹ : (Module.End S (RootModule τ S))ˣ) :
       Module.End S (RootModule τ S))) hxy
-    rwa [← Module.End.mul_apply, ← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel,
-      Units.val_one, Module.End.one_apply, Module.End.one_apply] at this
+    rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel,
+      Units.val_one, one_apply_eq_self, one_apply_eq_self] at this
   apply hv
-  rw [← apply_without117 h, ← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-    Module.End.one_apply, ← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-    Module.End.one_apply]
+  rw [← apply_without117 h, ← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+    one_apply_eq_self, ← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+    one_apply_eq_self]
   simp
 
 theorem xCoeff_without117

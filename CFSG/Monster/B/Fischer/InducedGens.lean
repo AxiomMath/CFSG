@@ -74,7 +74,7 @@ theorem rho₀_wordM22 (w : List ℤ) (m : ℕ) :
     rw [wordM22, List.map_nil, List.prod_nil, map_one]
     rfl
   | cons z w ih =>
-    rw [wordM22, List.map_cons, List.prod_cons, map_mul, Module.End.mul_apply, ← wordM22, ih,
+    rw [wordM22, List.map_cons, List.prod_cons, map_mul, mul_apply_eq_comp, ← wordM22, ih,
       rho₀_letter]
     rfl
 

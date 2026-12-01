@@ -66,7 +66,7 @@ private theorem pmow_diagHom_comm_qtwoStdWin (m k d : ℕ) (h : k + d ≤ m + 1)
       qtwoStdWin (F := F) (K := K) m k d h s *
         diagHom F (unitaryInvolution K 2 1) (m + 1) u := by
   apply LinearEquiv.ext; intro v; funext i
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, diagHom_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, diagHom_apply]
   by_cases hi : k ≤ i.val ∧ i.val < k + d
   · have hix : i = blockIdx k h ⟨i.val - k, by omega⟩ := by
       ext; simp only [blockIdx_val]; omega

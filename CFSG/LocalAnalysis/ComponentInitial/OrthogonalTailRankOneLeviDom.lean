@@ -104,7 +104,7 @@ theorem tailCoeff_mul {i : Fin r} (hi : i.val + 1 < r) {g h : TailModel K A r}
     tailCoeff (g * h) a b = ∑ k : Fin r, tailCoeff g a k * tailCoeff h k b := by
   have h1 : (g * h) (hypVec K A (.inl b)) =
       ∑ k : Fin r, tailCoeff h k b • g (hypVec K A (.inl k)) := by
-    rw [LinearEquiv.mul_apply, tailLeviDom_apply_hypVec_inl (qA := qA) hi hh b]
+    rw [mul_apply_eq_comp, tailLeviDom_apply_hypVec_inl (qA := qA) hi hh b]
     simp only [map_sum, map_smul]
   show ((g * h) (hypVec K A (.inl b))).1 (.inl a) =
     ∑ k : Fin r, tailCoeff g a k * tailCoeff h k b

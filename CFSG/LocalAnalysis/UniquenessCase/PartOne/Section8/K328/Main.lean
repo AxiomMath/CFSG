@@ -48,14 +48,14 @@ theorem rankThreeGamma_eq_top_of_eq_normal {G : Type} [Group G] [Finite G] (K : 
     rw [hZeq] at hz ⊢
     obtain ⟨z', hz', rfl⟩ := hz
     have hzK : g * (z' : G) * g⁻¹ ∈ K := by
-      have := Subgroup.Normal.conj_mem inferInstance (z' : G) z'.2 g
+      have := Subgroup.Normal.conj_mem (z' : G) z'.2 g
       simpa using this
     refine ⟨⟨_, hzK⟩, ?_, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_center_iff]
     intro k
     apply Subtype.ext
     have hk' : g⁻¹ * (k : G) * g ∈ K := by
-      have := Subgroup.Normal.conj_mem inferInstance (k : G) k.2 g⁻¹
+      have := Subgroup.Normal.conj_mem (k : G) k.2 g⁻¹
       simpa using this
     have hcomm := Subgroup.mem_center_iff.1 hz' ⟨_, hk'⟩
     have hcomm' := congrArg Subtype.val hcomm

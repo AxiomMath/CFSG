@@ -200,7 +200,7 @@ theorem sym_two_congr_invariant_dichotomy {K : Type*} [Field K] [Finite K] [Char
       have h00 : ((w : Matrix (Fin 2) (Fin 2) K) * s *
           (w : Matrix (Fin 2) (Fin 2) K)ᵀ) 0 0 = s 1 1 := by
         rw [hwc, Matrix.eta_fin_two s]
-        simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.transpose_apply]
+        simp [Matrix.mul_apply, Fin.sum_univ_two]
       exact sym_mem_of_diag_ne_zero hK hsym' hmem hinv (by rw [h00]; exact hc)
 
 end CFSG.LinearAlgebra

@@ -176,7 +176,7 @@ theorem ggIOneUnitaryFiveRootInput_holds : GGIOneUnitaryFiveRootInput := by
     rw [hconj a₀, ha₀eq]
   have hfix₀ : ggFix (MulAut.conj g₀) = Subgroup.centralizer ({g₀} : Set L') := by
     ext x
-    rw [mem_ggFix, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff,
+    rw [mem_ggFix, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
       mul_inv_eq_iff_eq_mul, eq_comm]
   have hL : (LargeEvenLayer (Subgroup.centralizer ({t₀} : Set (UnitaryR K 1 5)))).map
       e.symm.toMonoidHom = LargeEvenLayer (Subgroup.centralizer ({g₀} : Set L')) := by

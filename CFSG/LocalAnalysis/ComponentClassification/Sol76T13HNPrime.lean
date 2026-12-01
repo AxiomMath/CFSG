@@ -52,7 +52,7 @@ theorem lemma313NarrowInputFor_of_nPrime_twoPart (hq : QuasisimpleTwoPartInput)
         rw [← hs2]
         exact (orderOf_injective (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective s₀).symm
       have hx1 : x * (g⁻¹ * s₀ * g) = g⁻¹ * s₀ * g * x := by
-        have h := mem_centralizer_singleton_iff.mp hx
+        have h := (mem_centralizer_singleton_iff.mp hx).eq
         simpa [MulAut.conj_apply] using h
       have hx' : g * x * g⁻¹ ∈ centralizer ({s₀} : Set G) := by
         rw [mem_centralizer_singleton_iff]

@@ -539,7 +539,7 @@ private theorem k89sp_caseA (hAct : S889Act) (hSch : CFSG.LocalAnalysis.Uniquene
     intro y
     have hT'W : T.map (MulAut.conj y).toMonoidHom ≤ W := by
       rintro _ ⟨t, ht, rfl⟩
-      exact Subgroup.Normal.conj_mem inferInstance t (hTW ht) y
+      exact Subgroup.Normal.conj_mem t (hTW ht) y
     have hT'p : IsPGroup 3 ↥(T.map (MulAut.conj y).toMonoidHom) := hTp.map _
     have hT'card : Nat.card (T.map (MulAut.conj y).toMonoidHom) = Nat.card T :=
       Subgroup.card_map_of_injective (MulAut.conj y).injective

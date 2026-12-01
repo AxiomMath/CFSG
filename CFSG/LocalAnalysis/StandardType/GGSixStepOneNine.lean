@@ -54,11 +54,11 @@ theorem two_dvd_card_of_isQuasisimple {J : Subgroup G} (hJ : CFSG.Assembly.IsQua
   have hodd : Odd (Nat.card J) := Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp h2)
   have hsol : Group.IsSolvable ↥J := CFSG.Milestones.odd_order_solvable hodd
   obtain ⟨k, hk⟩ := (Group.isSolvable_def ↥J).mp hsol
-  have htop : ∀ m : ℕ, derivedSeries ↥J m = ⊤ := by
+  have htop : ∀ m : ℕ, Subgroup.derivedSeries ↥J m = ⊤ := by
     intro m
     induction m with
-    | zero => exact derivedSeries_zero _
-    | succ m ih => rw [derivedSeries_succ, ih, ← commutator_def, hJ.1]
+    | zero => exact Subgroup.derivedSeries_zero _
+    | succ m ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hJ.1]
   have hbot : (⊤ : Subgroup ↥J) = ⊥ := by rw [← htop k, hk]
   have h1 : ∀ a : ↥J, a = 1 := fun a => by
     have : a ∈ (⊤ : Subgroup ↥J) := Subgroup.mem_top a

@@ -144,7 +144,7 @@ theorem i196_exists_inner_of_tower_le {G : Type*} [Group G] [Finite G] {I D E X 
 
 theorem i196_exists_inner_of_matrixProjectiveDerived_le {K : Type} [Field K] [Finite K] {d : ℕ}
     (Q : QuadraticForm K (Fin d → K)) (hQ : Q ≠ 0)
-    (hab : ∃ m : ℕ, Nat.card (Abelianization (matrixIsometries Q)) = 2 ^ m)
+    (hab : ∃ m : ℕ, Nat.card (Group.Abelianization (matrixIsometries Q)) = 2 ^ m)
     {p m : ℕ} (hidx : (matrixProjectiveImage Q).index ≤ m) (hp : p.Prime) (hp2 : p ≠ 2)
     (X : Subgroup (MulAut (matrixProjectiveDerived Q))) (hexp : ∀ x ∈ X, x ^ p = 1)
     (hcard : m * p < Nat.card X) :

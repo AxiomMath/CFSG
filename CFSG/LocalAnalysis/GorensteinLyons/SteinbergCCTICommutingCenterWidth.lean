@@ -34,24 +34,24 @@ theorem center_map_equiv {K H : Type*} [Group K] [Group H] (e : K ≃* H) :
 
 section Image
 
-variable {K : Type*} [Group K] [Module (ZMod 2) (Additive (Abelianization K))]
+variable {K : Type*} [Group K] [Module (ZMod 2) (Additive (Group.Abelianization K))]
 
 @[expose] noncomputable def img (A : Subgroup K) :
-    Submodule (ZMod 2) (Additive (Abelianization K)) :=
-  AddSubgroup.toZModSubmodule 2 (Subgroup.toAddSubgroup (A.map Abelianization.of))
+    Submodule (ZMod 2) (Additive (Group.Abelianization K)) :=
+  AddSubgroup.toZModSubmodule 2 (Subgroup.toAddSubgroup (A.map Group.Abelianization.of))
 
-theorem mem_img {A : Subgroup K} {v : Additive (Abelianization K)} :
-    v ∈ img A ↔ ∃ a ∈ A, Additive.ofMul (Abelianization.of a) = v := by
+theorem mem_img {A : Subgroup K} {v : Additive (Group.Abelianization K)} :
+    v ∈ img A ↔ ∃ a ∈ A, Additive.ofMul (Group.Abelianization.of a) = v := by
   rw [img, AddSubgroup.mem_toZModSubmodule, Additive.mem_toAddSubgroup, Subgroup.mem_map]
   rfl
 
 theorem ofMul_mem_img_iff (hK : IsExtraspecialPGroup 2 K) {A : Subgroup K} (hA : center K ≤ A)
-    (y : K) : Additive.ofMul (Abelianization.of y) ∈ img A ↔ y ∈ A := by
+    (y : K) : Additive.ofMul (Group.Abelianization.of y) ∈ img A ↔ y ∈ A := by
   rw [mem_img]
   constructor
   · rintro ⟨a, ha, h⟩
-    have h' : Abelianization.of a = Abelianization.of y := Additive.ofMul.injective h
-    rw [MonoidHom.eq_iff, Abelianization.ker_of, hK.2.1] at h'
+    have h' : Group.Abelianization.of a = Group.Abelianization.of y := Additive.ofMul.injective h
+    rw [MonoidHom.eq_iff, Group.Abelianization.ker_of, hK.2.1] at h'
     have := mul_mem ha (inv_mem (hA h'))
     simpa using this
   · intro hy
@@ -65,9 +65,9 @@ theorem preim_img (hK : IsExtraspecialPGroup 2 K) {A : Subgroup K} (hA : center 
 
 theorem finrank_eq [Finite K] (hK : IsExtraspecialPGroup 2 K) {w : ℕ}
     (hw : Nat.card K = 2 ^ (1 + 2 * w)) :
-    finrank (ZMod 2) (Additive (Abelianization K)) = 2 * w := by
-  have h := card_preim hK (⊤ : Submodule (ZMod 2) (Additive (Abelianization K)))
-  have htop : preim (⊤ : Submodule (ZMod 2) (Additive (Abelianization K))) = ⊤ := by
+    finrank (ZMod 2) (Additive (Group.Abelianization K)) = 2 * w := by
+  have h := card_preim hK (⊤ : Submodule (ZMod 2) (Additive (Group.Abelianization K)))
+  have htop : preim (⊤ : Submodule (ZMod 2) (Additive (Group.Abelianization K))) = ⊤ := by
     ext y
     simp [mem_preim]
   rw [htop, Subgroup.card_top, hw, finrank_top, pow_add, pow_one, mul_comm] at h

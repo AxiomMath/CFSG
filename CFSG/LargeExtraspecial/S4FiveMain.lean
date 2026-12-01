@@ -55,15 +55,15 @@ structure LinCase (g : G) {t : S.O} (ht : t ∈ S.Lbar g) : Prop where
 
 structure SpCase (H : Hyp4 S g) (C : Cons311 S g) {t : S.O} (ht : t ∈ S.Lbar g) (ht1 : t ≠ 1)
     (hVQ : ¬ V S g t ≤ S.Qa g) : Prop where
-  eq_sp : RmodN S g t = TauCeti.BilinForm.isometryGroup (beta H C ht ht1 hVQ)
+  eq_sp : RmodN S g t = LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ)
   LmodN_eq : LmodN S g t = spPointRadical (beta H C ht ht1 hVQ) (aV ht)
   transitive : ∀ v : Vt S g t, v ≠ 0 → ∃ x ∈ RmodN S g t, x (aV ht) = v
 
 structure A6Case (H : Hyp4 S g) (C : Cons311 S g) {t : S.O} (ht : t ∈ S.Lbar g) (ht1 : t ≠ 1)
     (hVQ : ¬ V S g t ≤ S.Qa g) : Prop where
   finrank_eq : finrank (ZMod 2) (Vt S g t) = 4
-  eq_commutator : RmodN S g t = ⁅TauCeti.BilinForm.isometryGroup (beta H C ht ht1 hVQ),
-    TauCeti.BilinForm.isometryGroup (beta H C ht ht1 hVQ)⁆
+  eq_commutator : RmodN S g t = ⁅LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ),
+    LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ)⁆
   transitive : ∀ v : Vt S g t, v ≠ 0 → ∃ x ∈ RmodN S g t, x (aV ht) = v
   tau_not_mem : spTransvection _ (beta_isAlt H C ht ht1 hVQ) (aV ht) ∉ LmodN S g t
   no_typeA : ∀ d (hd : beta H C ht ht1 hVQ (aV ht) d = 0), d ∉ (ZMod 2) ∙ aV ht →

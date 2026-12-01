@@ -128,7 +128,7 @@ lemma rhoEquiv_mul {K M U V : Type} [Field K] [Field M] [Algebra K M]
     rhoEquiv Φ (A * B) = rhoEquiv Φ A * rhoEquiv Φ B := by
   ext v
   obtain ⟨⟨d, w⟩, rfl⟩ := Φ.surjective v
-  rw [LinearEquiv.mul_apply, rhoEquiv_apply, rhoEquiv_apply, rhoEquiv_apply,
+  rw [mul_apply_eq_comp, rhoEquiv_apply, rhoEquiv_apply, rhoEquiv_apply,
     Matrix.mulVec_mulVec, ← Units.val_mul]
 
 lemma rhoEquiv_one {K M U V : Type} [Field K] [Field M] [Algebra K M]
@@ -223,7 +223,7 @@ lemma frobEquivV_mul_self {K M U V : Type} [Field K] [Finite K] [Field M]
     frobEquivV hK hτ Φ i * frobEquivV hK hτ Φ i = 1 := by
   ext v
   obtain ⟨⟨d, w⟩, rfl⟩ := Φ.surjective v
-  rw [LinearEquiv.mul_apply, frobEquivV_apply, frobEquivV_apply, Function.update_idem,
+  rw [mul_apply_eq_comp, frobEquivV_apply, frobEquivV_apply, Function.update_idem,
     Function.update_self, hτ, Function.update_eq_self]
   rfl
 

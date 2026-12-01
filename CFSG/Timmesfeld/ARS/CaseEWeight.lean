@@ -83,7 +83,7 @@ theorem exists_mem_parabolic_eq_of_level_one (hpd : (A.map (Int.cast : ℤ → �
   induction hn : (∑ m, β m).toNat using Nat.strong_induction_on generalizing β with
   | _ N ih =>
     by_cases hβα : β = Pi.single j 1
-    · exact ⟨1, one_mem _, by rw [hβα, map_one, Module.End.one_apply]⟩
+    · exact ⟨1, one_mem _, by rw [hβα, map_one, one_apply_eq_self]⟩
     have hpos' : ∀ m, 0 ≤ β m := fun m => by simpa using hpos m
     have hq := cartanForm_eq_two hA hsymm hβ
     have hcj : coroot A j β ≤ 1 := coroot_le_one hA hpd hβ hβα
@@ -128,7 +128,7 @@ theorem exists_mem_parabolic_eq_of_level_one (hpd : (A.map (Int.cast : ℤ → �
     obtain ⟨u, hu, hue⟩ := ih _ hht hβ' hβ'j hβ'pos rfl
     refine ⟨cs.simple k * u, mul_mem (cs.simple_mem_parabolic hkj) hu, ?_⟩
     rw [weylAction_mul_apply, hue, ← hs, ← weylAction_mul_apply,
-      CoxeterSystem.simple_mul_simple_self, map_one, Module.End.one_apply]
+      CoxeterSystem.simple_mul_simple_self, map_one, one_apply_eq_self]
 
 @[expose] def levelInv (j : I) (x : (coxeterMatrix hA).Group) : Set (I → ℤ) :=
   {β | β ∈ roots hA ∅ ∧ β j = 1 ∧ weylAction hA x⁻¹ β j = 1}
@@ -178,7 +178,7 @@ theorem exists_two_mem_levelInv (hpd : (A.map (Int.cast : ℤ → ℚ)).PosDef) 
     · obtain ⟨β₁, β₂, hne, hβ⟩ := hstar _ hαj (by simp)
       have key : ∀ β ∈ ({β₁, β₂} : Set (I → ℤ)), β ∈ levelInv hA j 1 := fun β hmem => by
         obtain ⟨h1, h2, -, -⟩ := hβ β hmem
-        exact ⟨h1, h2, by rw [inv_one, map_one, Module.End.one_apply, h2]⟩
+        exact ⟨h1, h2, by rw [inv_one, map_one, one_apply_eq_self, h2]⟩
       exact ⟨β₁, β₂, hne, key _ (by simp), key _ (by simp)⟩
     · obtain ⟨β₁, β₂, hne, hβ⟩ := hstar _ hαj (by simp)
       have key : ∀ β ∈ ({β₁, β₂} : Set (I → ℤ)), β ∈ levelInv hA j (cs.simple j) :=

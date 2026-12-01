@@ -73,7 +73,7 @@ theorem owR53_neg_half (w : Fin 3 → ZMod 5) (h0 : w 0 ≠ 0) (h1 : w 1 ≠ 0) 
   have hprod : s0 * s1 * s2 = LinearEquiv.neg (ZMod 5) := by
     apply LinearEquiv.ext
     intro v
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.neg_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, LinearEquiv.neg_apply]
     change s0 (s1 (s2 v)) = -v
     rw [hs0, hs1, hs2]
     exact owR53_neg_prod w h0 h1 h2 c hc hsq v

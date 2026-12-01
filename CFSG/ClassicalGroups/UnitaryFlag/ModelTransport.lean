@@ -73,7 +73,7 @@ theorem exists_isHypTransport (h : UnitaryFieldData p f K) :
     (stdHermForm_separatingLeft h (2 * r + ε)) (r := r) (ε := ε) (Module.finrank_fin_fun K)
   refine ⟨Matrix.of fun k x => w x k, ?_⟩
   ext x y
-  rw [← hw x y, stdHermForm_apply, mul_apply]
+  rw [← hw x y, stdHermForm_apply, Matrix.mul_apply]
   rfl
 
 section Conj

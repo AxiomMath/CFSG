@@ -28,7 +28,7 @@ theorem orthTransvection_not_mem_commutator {ι : Type} [Fintype ι] [DecidableE
   let ψ : S12Tri.OG Q →* TauCeti.QuadraticMap.orthogonalGroup Q :=
     ((toLinEquiv ι (ZMod 2)).toMonoidHom.comp (S12Tri.OG Q).subtype).codRestrict _ hmem
   intro hc
-  have hk := Abelianization.commutator_subset_ker ((dicksonHom Q hQ).comp ψ) hc
+  have hk := Group.Abelianization.commutator_le_ker ((dicksonHom Q hQ).comp ψ) hc
   rw [MonoidHom.mem_ker, MonoidHom.comp_apply, dicksonHom_apply] at hk
   have hψ : ((ψ h : TauCeti.QuadraticMap.orthogonalGroup Q) :
       (ι → ZMod 2) ≃ₗ[ZMod 2] (ι → ZMod 2)) = reflect Q v := by

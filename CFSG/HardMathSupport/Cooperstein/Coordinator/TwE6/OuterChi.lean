@@ -198,7 +198,7 @@ theorem chi_pow_of_twist {L : Type} [Group L] [Finite L]
       _ = ρ (φ ĝ⁻¹) (ρ (β (φ x'')) (B y)) := by rw [hx'']
       _ = ρ (φ ĝ⁻¹) (B (ρ (φ x'') y)) := by
         have := congrArg (fun F : Module.End k (Fin m → k) => F y) (hBρ' (φ x''))
-        simp only [Module.End.mul_apply] at this
+        simp only [mul_apply_eq_comp] at this
         rw [this]
       _ = B' y := by rw [hy]; rfl
   obtain ⟨c, hc⟩ := (twistedE6CoverData hf hK σe.toRingHom hσ).datum.fixU_eq_smul hρ hμs hfix
@@ -239,7 +239,7 @@ theorem chi_pow_of_twist {L : Type} [Group L] [Finite L]
         (Units.map (orbitFieldRestrict TwistTag.E6 σe σe b).toRingHom.toMonoidHom w))) (B' y) =
         χ (hatH hf hK σe.toRingHom hσ b w) • B' y := by
       have := congrArg (fun F : Module.End k (Fin m → k) => F y) (hrel b w)
-      simp only [Module.End.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       rw [this]
       have hh := ht.2.2.1 _ (hmem w)
       show B' (ρ (φ (hatH hf hK σe.toRingHom hσ b w)) y) = _

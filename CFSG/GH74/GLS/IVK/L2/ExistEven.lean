@@ -137,9 +137,10 @@ theorem exists_notation_of_even (hF : L2Field F) (hev : Even (Nat.card (fieldAut
     have h1 := hA'fac
     rw [Nat.factorization_def _ Nat.prime_two, Nat.factorization_def _ Nat.prime_two] at h1
     rw [Nat.factorization_def _ Nat.prime_two, Nat.factorization_def _ Nat.prime_two,
-      padicValNat.mul Nat.card_pos.ne' h2a.ne', padicValNat.prime_pow,
-      padicValNat.mul Nat.card_pos.ne' (Nat.mul_ne_zero h2a.ne' hm0.ne'),
-      padicValNat.mul h2a.ne' hm0.ne', padicValNat.prime_pow, padicValNat_two_of_odd hm]
+      Nat.multiplicity_mul Nat.card_pos.ne' h2a.ne', Nat.multiplicity_prime_pow,
+      Nat.multiplicity_mul Nat.card_pos.ne' (Nat.mul_ne_zero h2a.ne' hm0.ne'),
+      Nat.multiplicity_mul h2a.ne' hm0.ne', Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd hm.not_two_dvd_nat]
     omega
   obtain ⟨T, hT⟩ : ∃ T : Sylow 2 (MulAut K), (T : Subgroup (MulAut K)) = T₀ :=
     ⟨Sylow.ofCard T₀ hT₀card, rfl⟩
@@ -191,7 +192,7 @@ theorem exists_notation_of_even (hF : L2Field F) (hev : Even (Nat.card (fieldAut
     rw [card_innDiagSub e hF, Nat.factorization_mul (by norm_num) hKpos.ne']
     simp only [Finsupp.add_apply]
     have h3 : (2 : ℕ).factorization 2 = 1 := by
-      rw [Nat.factorization_def _ Nat.prime_two]; exact padicValNat_self
+      rw [Nat.factorization_def _ Nat.prime_two]; exact Nat.Prime.multiplicity_self
     rw [h3]
     ring
   obtain ⟨m', hm', ⟨φ⟩⟩ := dihedral_of_sylow_inf_innDiag e hF T

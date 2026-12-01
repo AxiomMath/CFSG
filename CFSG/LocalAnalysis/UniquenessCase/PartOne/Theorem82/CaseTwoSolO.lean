@@ -68,7 +68,7 @@ private lemma pCore_two_sol (N : Subgroup G) :
       (Subgroup.normal_subgroupOf_iff_le_normalizer hQ0O).mpr
         (hOD.trans ((t.Dn_le N).trans hNQ0))
     have hsolv : Group.IsSolvable ↥(Q0.subgroupOf O) :=
-      @IsNilpotent.to_isSolvable ↥(Q0.subgroupOf O) _
+      @Group.IsNilpotent.to_isSolvable ↥(Q0.subgroupOf O) _
         (hQ0_2.of_equiv (Subgroup.subgroupOfEquivOfLe hQ0O).symm).isNilpotent
     have h := Subgroup.map_mono (f := O.subtype)
       (CFSG.SignalizerFunctorTheorem.Nonsolvable.le_solvableRadical hnormal hsolv)

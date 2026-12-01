@@ -238,7 +238,7 @@ theorem not_pSolvable_statedProj_sp_two_two {k : Type} [Field k] [Finite k] (hk 
   have hcard : Nat.card (StatedProj (StatedSp 2 k)) = 720 := by
     rw [← Nat.card_congr eP.toEquiv,
       CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp_two, hk]
-    all_goals norm_num
+    norm_num
   have : Finite (StatedProj (StatedSp 2 k)) :=
     Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have hp360 : p ∣ 360 := by

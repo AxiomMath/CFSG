@@ -55,7 +55,7 @@ theorem parabolicLeviUnipotent_le_centralizer_pinnedX_d6HighRoot (c : K) :
   by_cases heq : α = d6HighRoot
   · subst heq
     obtain ⟨d, rfl⟩ := mem_rootSubgroup.1 hy
-    rw [← pinnedX_add, ← pinnedX_add, add_comm]
+    rw [commute_iff_eq, ← pinnedX_add, ← pinnedX_add, add_comm]
   · have hne' : α ≠ -d6HighRoot := by
       rintro rfl
       have : height (-d6HighRoot) < 0 := by decide

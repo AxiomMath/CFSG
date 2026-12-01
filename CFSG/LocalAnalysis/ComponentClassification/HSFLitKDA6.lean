@@ -48,8 +48,8 @@ theorem card_centralizer_of_HS {X : Type*} [Group X] (e : X ≃* NativeSporadic.
         left_inv := fun g => Subtype.ext (by simp)
         right_inv := fun p => Subtype.ext (by simp) }
     · have h := mem_centralizer_singleton_iff.mp g.2
-      rw [mem_centralizer_singleton_iff, hτ, ← Subgroup.coe_mul, ← Subgroup.coe_mul, ← map_mul,
-        ← map_mul, h]
+      rw [mem_centralizer_singleton_iff]
+      exact (h.map φ).map (Subgroup.subtype hsP)
     · have h := mem_centralizer_singleton_iff.mp (mem_inf.mp p.2).2
       rw [mem_centralizer_singleton_iff]
       apply φ.injective

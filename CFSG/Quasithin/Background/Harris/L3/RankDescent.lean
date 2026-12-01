@@ -23,7 +23,7 @@ theorem card_fixed_le (hk : 1 ≤ k) {σ : F ≃+* F} (hσ : ∀ x, σ x = x ^ 2
     Nat.card {x : F // σ x = x} ≤ 2 ^ k := by
   classical
   have hk' : 1 < 2 ^ k := Nat.one_lt_two_pow (by omega)
-  have hdeg := FiniteField.X_pow_card_sub_X_natDegree_eq F hk'
+  have hdeg := Polynomial.natDegree_X_pow_sub_X (R := F) hk'
   have hp : (Polynomial.X ^ 2 ^ k - Polynomial.X : Polynomial F) ≠ 0 := by
     intro h
     rw [h, Polynomial.natDegree_zero] at hdeg

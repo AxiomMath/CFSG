@@ -80,7 +80,7 @@ theorem plusDatum_le_rankOne (hn : 3 ≤ n) :
 private theorem coxeterMatrix_cartanD_apply (i j : Fin n) :
     coxeterMatrix (isFiniteType_cartanD n) i j =
       TauCeti.coxeterOrder (cartanD n i j * cartanD n j i) :=
-  TauCeti.coxeterMatrixOfCartanMatrix_apply _ _ _ i j
+  CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply _ _ _ i j
 
 private theorem coxeterMatrix_cartanD_of_adj {i j : Fin n} (hij : i ≠ j)
     (h : (i.val + 1 = j.val ∧ j.val + 1 < n) ∨ (j.val + 1 = i.val ∧ i.val + 1 < n) ∨

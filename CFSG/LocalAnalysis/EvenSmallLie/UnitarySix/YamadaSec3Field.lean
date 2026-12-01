@@ -23,8 +23,8 @@ theorem slMap_transvection {n : ℕ} {i j : Fin n} (h : i ≠ j) (c : F) :
       SpecialLinearGroup.transvection h (φ c) := by
   ext a b
   rw [slMap_coe, SpecialLinearGroup.transvection_coe, SpecialLinearGroup.transvection_coe,
-    Matrix.add_apply, Matrix.add_apply, map_add, one_apply, one_apply, single_apply,
-    single_apply]
+    Matrix.add_apply, Matrix.add_apply, map_add, Matrix.one_apply, Matrix.one_apply,
+    Matrix.single_apply, Matrix.single_apply]
   split_ifs <;> simp
 
 theorem slMap_comp_blockSL {m k i : ℕ} (h : i + k ≤ m) :

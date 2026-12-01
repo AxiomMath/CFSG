@@ -183,7 +183,7 @@ theorem even_F4_canonical_field_full_centralizer
   have hcentJ : ∀ (g : C) (j : ℕ), MulAut.conj g * φ ^ j ∈ Subgroup.centralizer {δ} ↔
       (g : ModGL ReeTag.F4.tag K) ∈ J := by
     intro g j
-    rw [Subgroup.mem_centralizer_singleton_iff, hmemJ, hconjδ]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hmemJ, hconjδ]
     constructor
     · intro h
       exact hinj (mul_right_cancel (mul_right_cancel h.symm))

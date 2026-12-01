@@ -16,7 +16,8 @@ theorem sxc_rk_autSec_add {A : Subgroup (MulAut Y)} {I J : Subgroup Y} (hAI : A 
     (hAJ : A ≤ stabSub J) : rk (autSec A I J) + rk ↥(A ⊓ centSec I J) = rk A := by
   have := card_autSec_mul hAI hAJ
   unfold rk
-  rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', this]
+  simp only [Nat.padicValNat_def]
+  rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', this]
 
 omit [Finite Y] in
 theorem sxc_mk_mem_fixV_autSec {B : Subgroup (MulAut Y)} {W J : Subgroup Y} (hBW : B ≤ stabSub W)

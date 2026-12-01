@@ -73,12 +73,12 @@ theorem rM_mul_hM : rM * LinearFieldFour.hM ω = ω • (LinearFieldFour.hM ω *
   simp only [rM, LinearFieldFour.hM, mul_fin_three, smul_of, smul_cons, smul_empty]
   ext i j
   fin_cases i <;> fin_cases j <;> simp
-  all_goals grind
+  grind
 
 theorem hM_mul_hiM : LinearFieldFour.hM ω * hiM ω = 1 := by
   simp only [hiM, LinearFieldFour.hM, mul_fin_three]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [one_apply] <;> grind
+  fin_cases i <;> fin_cases j <;> simp <;> grind
 
 theorem fM_mul_hM : fM ω * LinearFieldFour.hM ω = rM * fM ω := by
   simp only [fM, LinearFieldFour.hM, rM, mul_fin_three]
@@ -430,7 +430,8 @@ theorem centralizer_conj_eq {G : Type*} [Group G] {E : Subgroup G} {n y : G}
       calc z * (n * y * n⁻¹) = n * (n⁻¹ * z * n * y) * n⁻¹ := by group
         _ = n * (y * (n⁻¹ * z * n)) * n⁻¹ := by rw [h]
         _ = n * y * n⁻¹ * z := by group
-  rw [key, ← Subgroup.mem_centralizer_singleton_iff, hy]
+  rw [commute_iff_eq, key]
+  rw [← commute_iff_eq, ← Subgroup.mem_centralizer_singleton_iff, hy]
   have hn' := (Subgroup.mem_normalizer_iff.mp (inv_mem hn) z)
   rw [inv_inv] at hn'
   exact hn'.symm

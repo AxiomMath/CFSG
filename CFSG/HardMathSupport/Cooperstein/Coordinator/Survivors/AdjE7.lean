@@ -187,8 +187,8 @@ variable (K) in
         ((g⁻¹ : ModGL .E7 K) : Module.End K (RootModule .E7 K))
           ((g : Module.End K (RootModule .E7 K)) (e7Hc K)) := by rw [hg']
       _ = e7Hc K := by
-        rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-          Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+          one_apply_eq_self]
 
 theorem adjointGroup_le_hcStab : adjointGroup .E7 K ≤ hcStab K := by
   refine (Subgroup.closure_le _).2 ?_

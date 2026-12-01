@@ -130,7 +130,7 @@ theorem centralizes_of_isolated {J L : Subgroup G} [L.Normal] (hLJ : L ≤ J)
     exact ⟨_, this, by simp⟩
   have hcL : l * t * l⁻¹ * t⁻¹ ∈ L := by
     have h1 : t * l⁻¹ * t⁻¹ ∈ L := by
-      have := Subgroup.Normal.conj_mem ‹L.Normal› l⁻¹ (L.inv_mem hl) t
+      have := (‹L.Normal› : L.Normal).conj_mem l⁻¹ (L.inv_mem hl) t
       simpa using this
     simpa [mul_assoc] using L.mul_mem hl h1
   have h1 : l * t * l⁻¹ * t⁻¹ = 1 := by
@@ -265,7 +265,7 @@ theorem exists_isolated_outer {J L Q : Subgroup G} [L.Normal] (hQ : IsSylowTwoOf
         (Subgroup.normalizer (Q : Set G)).inv_mem hn.2
       have := (Subgroup.mem_normalizer_iff.mp hn' t).mp htQ
       simpa using this
-    · have := Subgroup.Normal.conj_mem ‹L.Normal› _ h n
+    · have := (‹L.Normal› : L.Normal).conj_mem _ h n
       simpa [mul_assoc] using this
   have hCt : ∀ t, t ∈ C t := fun t => ⟨1, N.one_mem, by simp⟩
   by_contra hcon
@@ -350,12 +350,12 @@ theorem conj_mem_sup_zpowers {L : Subgroup G} [L.Normal] {A : Subgroup G}
   have hLJ : L ≤ L ⊔ Subgroup.zpowers a := le_sup_left
   have haJ : a ∈ L ⊔ Subgroup.zpowers a := Subgroup.mem_sup_right (Subgroup.mem_zpowers a)
   rcases mem_sup_zpowers_of_sq ha2 hj with h | ⟨l, hl, rfl⟩
-  · exact hLJ (Subgroup.Normal.conj_mem ‹L.Normal› j h b)
+  · exact hLJ ((‹L.Normal› : L.Normal).conj_mem j h b)
   · have hba : b * a = a * b := congrArg Subtype.val (hA.is_comm.comm ⟨b, hb⟩ ⟨a, ha⟩)
     have h1 : b * a * b⁻¹ = a := by rw [hba]; group
     have : b * (l * a) * b⁻¹ = (b * l * b⁻¹) * (b * a * b⁻¹) := by group
     rw [this, h1]
-    exact (L ⊔ Subgroup.zpowers a).mul_mem (hLJ (Subgroup.Normal.conj_mem ‹L.Normal› l hl b)) haJ
+    exact (L ⊔ Subgroup.zpowers a).mul_mem (hLJ ((‹L.Normal› : L.Normal).conj_mem l hl b)) haJ
 
 theorem centralizes_of_inf_bot {L A Q : Subgroup G} [L.Normal] (hL : IsSimpleGroup L)
     (hev : 2 ∣ Nat.card L) {a : G} (ha : a ∈ A) (ha1 : a ≠ 1) (ha2 : a * a = 1)
@@ -464,7 +464,7 @@ theorem core_four {L : Subgroup G} [L.Normal] (hL : IsSimpleGroup L)
       intro g hg hgQ
       have h1 := hclJ c ⟨hc.1, hcJ⟩ g hg hgQ
       have h2 : g⁻¹ * c * g ∈ L := by
-        have := Subgroup.Normal.conj_mem ‹L.Normal› c hc.2 g⁻¹
+        have := (‹L.Normal› : L.Normal).conj_mem c hc.2 g⁻¹
         simpa using this
       rcases huniq _ ⟨h1.1, h2⟩ with h | h
       · exfalso; apply hc1
@@ -531,7 +531,7 @@ theorem core_four {L : Subgroup G} [L.Normal] (hL : IsSimpleGroup L)
     rcases mem_sup_zpowers_of_sq ha2 htJ with h | ⟨l₁, hl₁, rfl⟩
     · exact absurd h htL
     · refine ⟨a⁻¹ * l₁ * a, ?_, ?_⟩
-      · have := Subgroup.Normal.conj_mem ‹L.Normal› l₁ hl₁ a⁻¹
+      · have := (‹L.Normal› : L.Normal).conj_mem l₁ hl₁ a⁻¹
         simpa using this
       · have : a * (a⁻¹ * l₁ * a) = l₁ * a := by group
         rw [this]; exact hcent

@@ -446,8 +446,11 @@ theorem qOf_dualSub_le_two (A : Subgroup (MulAut V)) (hne : A ≠ ⊥) (hel : Is
     rw [card_dualSub hV]
   obtain ⟨m, hm⟩ := (IsElemAbelian2.isPGroup hel).exists_card_eq
   obtain ⟨k, hk⟩ := (isPGroup_two_subgroup hV (commV A)).exists_card_eq
-  have hrkA : rk ↥A = m := by unfold rk; rw [hm, padicValNat.prime_pow]
-  have hkk : padicValNat 2 (Nat.card (commV A)) = k := by rw [hk, padicValNat.prime_pow]
+  have hrkA : rk ↥A = m := by
+    unfold rk
+    rw [hm, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
+  have hkk : padicValNat 2 (Nat.card (commV A)) = k := by
+    rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hle : k ≤ 2 * m := by
     have h1 : 2 ^ k ≤ 2 ^ (2 * m) := by
       calc 2 ^ k = Nat.card (commV A) := hk.symm

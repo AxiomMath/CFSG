@@ -17,7 +17,7 @@ theorem adMat_map (τ : k →+* F) (S : SL(2, k)) :
     (adMat S).map τ = adMat (Matrix.SpecialLinearGroup.map τ S) := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [adMat, Matrix.map_apply, SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, map_ofNat]
+    simp [adMat, Matrix.map_apply, SpecialLinearGroup.map_apply_coe, map_ofNat]
 
 @[expose] def baseConj (τ : k →+* F) (Q : GL (Fin 3) F) (M : Matrix (Fin 3) (Fin 3) k) :
     Matrix (Fin 3) (Fin 3) F :=
@@ -96,12 +96,12 @@ section Param
 theorem map_uElt (τ : k →+* F) : (Matrix.SpecialLinearGroup.map τ (uElt : SL(2, k)) : SL(2, F)) = uElt := by
   ext i j
   rw [SpecialLinearGroup.map_apply_coe]
-  fin_cases i <;> fin_cases j <;> simp [uElt, RingHom.mapMatrix_apply, Matrix.map_apply]
+  fin_cases i <;> fin_cases j <;> simp [uElt]
 
 theorem map_vElt (τ : k →+* F) : (Matrix.SpecialLinearGroup.map τ (vElt : SL(2, k)) : SL(2, F)) = vElt := by
   ext i j
   rw [SpecialLinearGroup.map_apply_coe]
-  fin_cases i <;> fin_cases j <;> simp [vElt, RingHom.mapMatrix_apply, Matrix.map_apply]
+  fin_cases i <;> fin_cases j <;> simp [vElt]
 
 variable {ι : SL(2, k) →* SL(3, k)} {P P' : Matrix (Fin 3) (Fin 3) k}
 

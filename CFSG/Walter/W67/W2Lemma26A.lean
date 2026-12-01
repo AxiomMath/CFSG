@@ -20,7 +20,7 @@ theorem index_ne_two_of_perfect {X : Type} [Group X] (hperf : commutator X = ⊤
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : IsCyclic (X ⧸ N) :=
     isCyclic_of_prime_card (p := 2) (by rw [← Subgroup.index_eq_card, h2])
-  have h1 := Abelianization.commutator_subset_ker (QuotientGroup.mk' N)
+  have h1 := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' N)
   rw [QuotientGroup.ker_mk', hperf, top_le_iff] at h1
   rw [h1, Subgroup.index_top] at h2
   omega

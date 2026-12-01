@@ -120,8 +120,9 @@ theorem padicValNat_add_lt_of_not_dvd {r a b c : ℕ} (hr : r.Prime) (ha : ¬ r 
     (hb : ¬ r ∣ b) (hc : c ≠ 0) (hrc : r ∣ c) :
     padicValNat r a + padicValNat r b < padicValNat r c := by
   have : Fact r.Prime := ⟨hr⟩
-  rw [padicValNat.eq_zero_of_not_dvd ha, padicValNat.eq_zero_of_not_dvd hb, zero_add]
-  exact one_le_padicValNat_of_dvd hc hrc
+  rw [Nat.padicValNat_def, Nat.padicValNat_def, Nat.padicValNat_def,
+    multiplicity_eq_zero_of_not_dvd ha, multiplicity_eq_zero_of_not_dvd hb, zero_add]
+  exact one_le_multiplicity_of_dvd hc hrc
 
 theorem sub_one_mul_add_one {A : ℕ} (hA : 1 ≤ A) : (A - 1) * (A + 1) = A * A - 1 := by
   obtain ⟨B, rfl⟩ : ∃ B, A = B + 1 := ⟨A - 1, by omega⟩

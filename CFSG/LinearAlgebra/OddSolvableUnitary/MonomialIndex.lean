@@ -290,7 +290,7 @@ theorem ncard_conj_mul_card_inf_centralizer (P : Subgroup G) [Finite P] (g : G) 
   have hstab : MulAction.stabilizer P g = (centralizer {g}).subgroupOf P := by
     ext x
     rw [MulAction.mem_stabilizer_iff, hsmul, mem_subgroupOf, mem_centralizer_singleton_iff,
-      mul_inv_eq_iff_eq_mul]
+      commute_iff_eq, mul_inv_eq_iff_eq_mul]
   have h := (MulAction.stabilizer P g).index_mul_card
   rw [MulAction.index_stabilizer, horb, hstab, ← inf_subgroupOf_left,
     Nat.card_congr (subgroupOfEquivOfLe inf_le_left).toEquiv] at h
@@ -424,7 +424,7 @@ theorem inf_centralizer_map_monomialSU [Finite K] :
       group
     exact ⟨x, (mem_homologyTorus_of_mul_eq _ hxX hrel).2, rfl⟩
   · rintro _ ⟨x, hx, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     obtain ⟨a, ha⟩ := hx
     apply Subtype.ext

@@ -238,7 +238,6 @@ theorem exists_special
       CFSG.GMS78Ru.canon p q = true ∧
       (∀ t, RuCode.toGF t ∈ Λ ↔ t ∈ CFSG.GMS78Ru.lamList p q) ∧
       (c', e', p, q) ∈ CFSG.GMS78Ru.specialList := by
-  have : Fintype (BinaryGaloisField (2 * 1 + 1)) := Fintype.ofFinite _
   have hK : Fintype.card (BinaryGaloisField (2 * 1 + 1)) = 2 ^ (2 * 1 + 1) := by
     rw [← Nat.card_eq_fintype_card]
     simpa [BinaryGaloisField] using GaloisField.card 2 (2 * 1 + 1) (by omega)

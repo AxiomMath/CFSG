@@ -227,7 +227,7 @@ omit [Finite H] [Finite G] in
 theorem Jq_cen_b : Q.Jq (J' := J') ≤ Cen (Q.φ ⟨b, D.b_mem⟩) := by
   rintro x hx
   obtain ⟨j, hj, rfl⟩ := (Q.mem_Jq_iff).mp hx
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
   congr 1
   exact Subtype.ext (D.J'_comm_b _ hj)
 
@@ -235,7 +235,7 @@ omit [Finite H] [Finite G] in
 theorem Jq_cen_t : Q.Jq (J' := J') ≤ Cen (Q.φ ⟨t, D.t_mem⟩) := by
   rintro x hx
   obtain ⟨j, hj, rfl⟩ := (Q.mem_Jq_iff).mp hx
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
   congr 1
   exact Subtype.ext (D.J'_comm_t _ hj)
 

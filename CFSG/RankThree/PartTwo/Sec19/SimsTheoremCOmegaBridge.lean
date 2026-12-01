@@ -117,7 +117,7 @@ theorem exists_odd_of_int_eq {N a : ℕ} {r : ℤ} (hr : Odd r) (hN : (N : ℤ) 
     omega
   refine ⟨r.toNat, ?_, ?_⟩
   · have : ((r.toNat : ℕ) : ℤ) = r := Int.toNat_of_nonneg hr0
-    rw [← Int.odd_coe_nat, this]
+    rw [← Int.odd_natCast, this]
     exact hr
   · have : ((r.toNat : ℕ) : ℤ) = r := Int.toNat_of_nonneg hr0
     exact_mod_cast (show (N : ℤ) = 2 ^ a * (r.toNat : ℤ) by rw [this, hN])

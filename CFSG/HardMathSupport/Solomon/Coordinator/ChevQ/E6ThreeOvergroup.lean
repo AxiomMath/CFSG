@@ -51,10 +51,10 @@ theorem mem_subfieldGroup_of_entries_of_le (hτ : τ = .E6 ∨ τ = .E7 ∨ τ =
     have h1 := hent r hr r' hr'
     unfold entry at h1
     rw [hv]
-    simp only [LinearMap.sub_apply, map_sub, Finsupp.sub_apply, ← Module.End.mul_apply,
-      ← map_mul] at h1 ⊢
+    simp only [LinearMap.sub_apply, map_sub, Finsupp.sub_apply, map_mul,
+      mul_apply_eq_comp] at h1 ⊢
     rw [sub_eq_zero]
-    simpa [mul_assoc, Module.End.mul_apply] using h1
+    simpa [mul_assoc] using h1
   have hspan := span_orbit_eq_top hτ h3 hrat hθ
   have hle : Submodule.span K {x | ∃ r ∈ R, x = endHom K r (rootVec τ K θ)} ≤
       Z.comap (endHom K g₂ - endHom K g) := by
@@ -68,9 +68,9 @@ theorem mem_subfieldGroup_of_entries_of_le (hτ : τ = .E6 ∨ τ = .E7 ∨ τ =
     intro v
     have h1 := hDV (endHom K g⁻¹ v)
     have e1 : endHom K g (endHom K g⁻¹ v) = v := by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     rw [LinearMap.sub_apply, e1] at h1
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
     exact h1
   have h1 := eq_one_of_sub_mem_vanishSub hτ h3 hrat hθ (g₂ * g⁻¹) hx
   have h2 : g₂ = g := mul_inv_eq_one.1 h1

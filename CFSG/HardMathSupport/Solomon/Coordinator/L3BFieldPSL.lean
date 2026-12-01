@@ -123,7 +123,7 @@ theorem ker_l3bG : (l3bG σ).ker = Subgroup.center (SpecialLinearGroup (Fin 3) (
       simpa using h2
     · rw [Matrix.SpecialLinearGroup.map_apply_coe, ← hrx]
       ext i j
-      simp only [scalar_apply, diagonal_apply, RingHom.mapMatrix_apply, Matrix.map_apply]
+      simp only [scalar_apply, diagonal_apply, Matrix.map_apply]
       split_ifs <;> simp
 
 @[expose] noncomputable def l3bTEquiv :

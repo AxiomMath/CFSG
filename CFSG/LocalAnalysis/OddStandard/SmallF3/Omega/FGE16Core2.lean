@@ -43,7 +43,7 @@ theorem fgT_conj (g : ↥B) (v : V) :
       ((f : OGroup Q) : V ≃ₗ[ZMod 3] V) (fgT B g v) := by
   show ((f * (g : OGroup Q) * f⁻¹ : OGroup Q) : V ≃ₗ[ZMod 3] V)
     (((f : OGroup Q) : V ≃ₗ[ZMod 3] V) v) = _
-  simp [Subgroup.coe_mul, LinearEquiv.mul_apply, fgT]
+  simp [Subgroup.coe_mul, fgT]
 
 omit [FiniteDimensional (ZMod 3) V] [Fintype ↥B] [DecidableEq ↥B] in
 theorem fgWt_map_f (χ : ↥B → ZMod 3) :

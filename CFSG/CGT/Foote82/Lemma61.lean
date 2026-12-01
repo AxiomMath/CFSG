@@ -107,7 +107,7 @@ private theorem apply_eq_zero_of_commSpace {L : Subgroup (GLV V)} (hperf : ⁅L,
       | zero => exact ⟨by simpa using hwW, by simpa using hwC⟩
       | succ j ih =>
         have hx : (N ^ (j + 1)) w = N ((N ^ j) w) := by
-          rw [pow_succ', Module.End.mul_apply]
+          rw [pow_succ', mul_apply_eq_comp]
         rw [hx]
         refine ⟨hNW _ ih.1, fun hC => ih.2 ?_⟩
         rw [← hKeq]

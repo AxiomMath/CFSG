@@ -67,7 +67,8 @@ theorem oddCore_inf_centralizer_of_simple {Q : Type*} [Group Q] [Finite Q] [IsSi
     have htop : Subgroup.centralizer ({φ ⟨1, hm⟩} : Set Q) = ⊤ := by
       rw [show (⟨1, hm⟩ : K) = 1 from rfl, map_one, eq_top_iff]
       intro g _
-      rw [Subgroup.mem_centralizer_singleton_iff, mul_one, one_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact Commute.one_right g
     rw [htop]
     exact oddCore_eq_bot_of_mulEquiv Subgroup.topEquiv.symm (oddCore_eq_bot_of_isSimpleGroup hQ)
   · apply hinv

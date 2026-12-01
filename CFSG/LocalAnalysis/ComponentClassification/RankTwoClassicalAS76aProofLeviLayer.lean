@@ -106,7 +106,7 @@ theorem layerCentralizer_eq_levLift {S : Subgroup P} (hperf : ⁅S, S⁆ = S)
       rwa [← QuotientGroup.mk'_apply, map_commutatorElement] at h
     rw [Group.isSolvable_def]
     refine ⟨2, ?_⟩
-    rw [derivedSeries_succ, derivedSeries_one, eq_bot_iff]
+    rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_one, eq_bot_iff]
     refine (commutator_mono hle hle).trans ?_
     rw [(commutator_eq_bot_iff_le_centralizer).mpr (center_le_centralizer _)]
   have hlayer := CFSG.RankThree.PartOne.KFU.layer_eq_of_normal hnorm' hq hsolv

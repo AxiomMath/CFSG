@@ -79,13 +79,13 @@ theorem threeFactors (hq : 4 ≤ Nat.card K) : ThreeFactors (cubeF 3 K) (cubeE 3
     obtain ⟨A, -, hA⟩ := mem_cubeF.mp hx
     obtain ⟨B, -, hB⟩ := mem_cubeF.mp hy
     refine LinearEquiv.ext fun v => ?_
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hA, hB, hA, hB]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hA, hB, hA, hB]
     exact LinearMap.congr_fun (actMap_comm hij A B) v
   gen := fun e he => by
     obtain ⟨k, hk, hv⟩ := mem_cubeE.mp he
     refine ⟨actSL 0 (mkSL (k 0) (hk 0)), actSL_mem 0 _, actSL 1 (mkSL (k 1) (hk 1)),
       actSL_mem 1 _, actSL 2 (mkSL (k 2) (hk 2)), actSL_mem 2 _, LinearEquiv.ext fun v => ?_⟩
-    rw [hv, kronMap_fin3, LinearEquiv.mul_apply, LinearEquiv.mul_apply, actSL_apply, actSL_apply,
+    rw [hv, kronMap_fin3, mul_apply_eq_comp, mul_apply_eq_comp, actSL_apply, actSL_apply,
       actSL_apply]
     rfl
 

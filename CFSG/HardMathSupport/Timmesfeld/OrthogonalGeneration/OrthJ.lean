@@ -87,7 +87,7 @@ theorem apply_eq_of_mem_orthJ {x : V ≃ₗ[K] V} (hx : x ∈ orthJ Q W) {z : V}
     obtain ⟨u, hu, w, hw, rfl⟩ := hy
     exact eichler_apply_of_polar_eq_zero (hz u hu) (hz w hw)
   | one => rfl
-  | mul a b _ _ iha ihb => rw [LinearEquiv.mul_apply, ihb, iha]
+  | mul a b _ _ iha ihb => rw [mul_apply_eq_comp, ihb, iha]
   | inv a _ iha =>
     apply a.injective
     rw [LinearEquiv.apply_inv_apply', iha]

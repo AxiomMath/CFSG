@@ -115,6 +115,7 @@ theorem false_of_cComp_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1334
   have hsimp : IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K) := by
     rcases hmodel with h5 | hlin
     · obtain ⟨e⟩ := h5
+      have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
       exact (MulEquiv.isSimpleGroup_congr e).mpr inferInstance
     · obtain ⟨e⟩ := LieType.SteinbergBR.AltFiveGL3.nonempty_equiv_GL32 hlin
       exact (MulEquiv.isSimpleGroup_congr e).mpr

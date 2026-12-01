@@ -3,8 +3,6 @@ module
 public import CFSG.Assembly.Defs
 public import CFSG.Quasithin.Background.SmithCurtisChevType
 
-set_option linter.unusedSectionVars false
-
 public noncomputable section
 
 namespace CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc
@@ -23,6 +21,7 @@ variable {τ : Tag} {K : Type} [Field K] [Finite K] [CharP K 2]
 @[expose] def kpow (K : Type) [Field K] {k : Type} [Field k] [Algebra K k] (t : Kˣ) (e : ℤ) : k :=
   (algebraMap K k (t : K)) ^ e
 
+omit [Finite K] [CharP K 2] [CharP k 2] in
 theorem kpow_add (t : Kˣ) (e f : ℤ) : kpow (k := k) K t (e + f) = kpow K t e * kpow K t f := by
   unfold kpow
   rw [zpow_add₀ (by simp)]
@@ -42,6 +41,7 @@ theorem mExp_reflect (j i : Fin τ.rank) (ν : Fin τ.rank → ℤ) :
     Finset.sum_sub_distrib, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
     ite_true]
 
+omit [Finite K] in
 theorem nC_inv_eq (j : Fin τ.rank) : (nC τ K j)⁻¹ = nC τ K j := by
   apply Subtype.ext
   show ((weylElt τ K j 1)⁻¹ : ModGL τ K) = weylElt τ K j 1
@@ -49,6 +49,7 @@ theorem nC_inv_eq (j : Fin τ.rank) : (nC τ K j)⁻¹ = nC τ K j := by
   congr 1
   exact Units.ext (by simp [CharTwo.neg_eq])
 
+omit [Finite K] in
 theorem nC_mul_dC_mul_nC (j i : Fin τ.rank) (t : Kˣ) :
     nC τ K j * dC τ K i t * nC τ K j = dC τ K i t * dC τ K j (t ^ (-τ.cartan i j)) := by
   apply Subtype.ext
@@ -60,10 +61,12 @@ theorem nC_mul_dC_mul_nC (j i : Fin τ.rank) (t : Kˣ) :
   rw [e] at h
   exact h
 
+omit [Finite K] [CharP K 2] [CharP k 2] in
 theorem kpow_zpow_unit (t : Kˣ) (e f : ℤ) : kpow (k := k) K (t ^ e) f = kpow K t (e * f) := by
   unfold kpow
   rw [Units.val_zpow_eq_zpow_val, map_zpow₀, ← zpow_mul]
 
+omit [Finite K] [CharP k 2] in
 theorem wt_nC (ρ : Representation k (adjointGroup τ K) V) (j : Fin τ.rank)
     {ν : Fin τ.rank → ℤ} {v : V} (hv : v ∈ wtSpace ρ ν) :
     ρ (nC τ K j) v ∈ wtSpace ρ (reflect τ j ν) := by
@@ -84,6 +87,7 @@ theorem wt_nC (ρ : Representation k (adjointGroup τ K) V) (j : Fin τ.rank)
   congr 2
   ring
 
+omit [CharP k 2] in
 theorem wt_nWC (hw : ∃ w₁ : WeylGroup τ, ∀ α : Fin τ.rank → ℤ, w₁ • α = -α)
     (ρ : Representation k (adjointGroup τ K) V) (w : WeylGroup τ) {ν : Fin τ.rank → ℤ} {v : V}
     (hv : v ∈ wtSpace ρ ν) : ρ (nWC τ K w) v ∈ wtSpace ρ (w • ν) := by
@@ -93,7 +97,7 @@ theorem wt_nWC (hw : ∃ w₁ : WeylGroup τ, ∀ α : Fin τ.rank → ℤ, w₁
   | nil =>
     intro ν v hv
     have h1 : nWC τ K ((coxeterSystem τ).wordProd []) = 1 := (chevDatum τ K 2 hw).nW_one
-    rw [h1, (coxeterSystem τ).wordProd_nil, one_smul, map_one, Module.End.one_apply]
+    rw [h1, (coxeterSystem τ).wordProd_nil, one_smul, map_one, one_apply_eq_self]
     exact hv
   | cons s ω ih =>
     intro ν v hv
@@ -115,6 +119,7 @@ theorem wt_nWC (hw : ∃ w₁ : WeylGroup τ, ∀ α : Fin τ.rank → ℤ, w₁
     (ν : Fin τ.rank → ℤ) : Fin τ.rank × Kˣ → k :=
   fun p => kpow (k := k) K p.2 (mExp τ p.1 ν)
 
+omit [Finite K] [CharP K 2] [CharP k 2] in
 theorem wtSpace_le_gen (_hw : ∃ w₁ : WeylGroup τ, ∀ α : Fin τ.rank → ℤ, w₁ • α = -α)
     (ρ : Representation k (adjointGroup τ K) V) (ν : Fin τ.rank → ℤ) :
     wtSpace ρ ν ≤ ⨅ p : Fin τ.rank × Kˣ,
@@ -126,6 +131,7 @@ theorem wtSpace_le_gen (_hw : ∃ w₁ : WeylGroup τ, ∀ α : Fin τ.rank → 
   rw [Module.End.mem_eigenspace_iff]
   exact hv p.1 p.2
 
+omit [Algebra K k] [CharP k 2] in
 theorem iSupIndep_gen (hw : ∃ w₁ : WeylGroup τ, ∀ α : Fin τ.rank → ℤ, w₁ • α = -α)
     (ρ : Representation k (adjointGroup τ K) V) :
     iSupIndep fun c : Fin τ.rank × Kˣ → k =>
@@ -139,6 +145,7 @@ theorem iSupIndep_gen (hw : ∃ w₁ : WeylGroup τ, ∀ α : Fin τ.rank → �
   rw [map_mul, map_mul] at this
   exact this
 
+omit [CharP K 2] [CharP k 2] in
 theorem dvd_of_wcls_eq {ν ν' : Fin τ.rank → ℤ} (h : wcls τ K k ν = wcls τ K k ν')
     (i : Fin τ.rank) : ((Nat.card Kˣ : ℕ) : ℤ) ∣ mExp τ i ν - mExp τ i ν' := by
   obtain ⟨g, hg⟩ := (inferInstance : IsCyclic Kˣ)
@@ -155,6 +162,7 @@ theorem dvd_of_wcls_eq {ν ν' : Fin τ.rank → ℤ} (h : wcls τ K k ν = wcls
   rw [← hord]
   exact orderOf_dvd_iff_zpow_eq_one.2 h4
 
+omit [CharP k 2] in
 theorem linearIndependent_of_wcls
     (hw : ∃ w₁ : WeylGroup τ, ∀ α : Fin τ.rank → ℤ, w₁ • α = -α)
     (ρ : Representation k (adjointGroup τ K) V) {ι : Type*} (v : ι → V)

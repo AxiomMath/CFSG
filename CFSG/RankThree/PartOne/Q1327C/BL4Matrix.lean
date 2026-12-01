@@ -291,7 +291,7 @@ theorem exists_separating [Finite k] {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
 
 theorem perfect_hom_eq_one {H : Type} [Group H] (hH : Group.IsPerfect H) (φ : H →* k) (h : H) :
     φ h = 1 := by
-  have h1 : commutator H ≤ φ.toHomUnits.ker := Abelianization.commutator_subset_ker φ.toHomUnits
+  have h1 : commutator H ≤ φ.toHomUnits.ker := Group.Abelianization.commutator_le_ker φ.toHomUnits
   have h2 : h ∈ commutator H := by
     rw [hH.commutator_eq_top]
     exact Subgroup.mem_top h

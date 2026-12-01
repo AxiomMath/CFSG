@@ -57,7 +57,7 @@ theorem sum_character_mul_of_invariant {χ : G → ℂ} (hχ : χ ∈ BlocksIrr 
     have hTz : T ∘ₗ ρ z = ∑ x ∈ X, ρ (x * z) := by
       apply LinearMap.ext
       intro v
-      simp only [hT, LinearMap.comp_apply, LinearMap.sum_apply, map_mul, Module.End.mul_apply]
+      simp only [hT, LinearMap.comp_apply, LinearMap.sum_apply, map_mul, mul_apply_eq_comp]
     have : ∑ x ∈ X, ρ.character (x * z) = LinearMap.trace ℂ V (T ∘ₗ ρ z) := by
       rw [hTz, map_sum]
       rfl

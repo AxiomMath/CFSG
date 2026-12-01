@@ -108,7 +108,7 @@ theorem bc_mul_aux {τ : Tag} {R S : Type*} [CommRing R] [CommRing S] (f : R →
     {A A' : Module.End R (RootModule τ R)} {B B' : Module.End S (RootModule τ S)}
     (h : BaseChange f A B) (h' : BaseChange f A' B') :
     BaseChange f (A * A') (B * B') := fun b => by
-  rw [Module.End.mul_apply, bc_apply_aux f h, h' b, Module.End.mul_apply]
+  rw [mul_apply_eq_comp, bc_apply_aux f h, h' b, mul_apply_eq_comp]
 
 private theorem bc_add_aux {τ : Tag} {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
     {A A' : Module.End R (RootModule τ R)} {B B' : Module.End S (RootModule τ S)}

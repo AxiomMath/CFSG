@@ -196,7 +196,7 @@ theorem rho_diag_cover (pd : PairData P K t) (Ab J : Subgroup G)
     rw [← Nat.card_congr (MonoidHom.ofInjective hφinj).toEquiv, hAb]
   have hRc : φ.range ≤ centralizer ({tau} : Set (Wr2 (MulAut ↥K))) := by
     rintro _ ⟨x, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← pd.rho_t, hφ, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← pd.rho_t, hφ, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (hAbt x x.2)
   have hτ : (tau : Wr2 (MulAut ↥K)) ∉ φ.range := by

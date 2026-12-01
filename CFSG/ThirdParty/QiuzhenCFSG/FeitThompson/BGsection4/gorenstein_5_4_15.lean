@@ -2793,7 +2793,7 @@ private theorem CFSG.pairwise_mul_pow_eq_one_of_order_p_centralizer_stabilizes_o
           (u * v) ^ p = 1 := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro u huC v hvC hup hvp hcard_le
       by_contra hbad
       let T : Subgroup R := Subgroup.closure ({u, v} : Set R)

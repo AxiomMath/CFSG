@@ -114,8 +114,8 @@ theorem thetaOrbit_four_e6
         toReal (Pi.single (t1Node 3) 1 : Fin TwistTag.E6.tag.rank → ℤ) := by
     intro m
     induction m with
-    | zero => rw [pow_zero, Module.End.one_apply]
-    | succ m ih => rw [pow_succ, Module.End.mul_apply, h1, ih]
+    | zero => rw [pow_zero, one_apply_eq_self]
+    | succ m ih => rw [pow_succ, mul_apply_eq_comp, h1, ih]
   ext β
   simp only [thetaOrbit, Set.mem_ofPred_eq, Set.mem_singleton_iff]
   constructor
@@ -123,7 +123,7 @@ theorem thetaOrbit_four_e6
     rw [hpow] at hm
     exact (toReal_injective hm).symm
   · rintro rfl
-    exact ⟨0, by rw [pow_zero, Module.End.one_apply]⟩
+    exact ⟨0, by rw [pow_zero, one_apply_eq_self]⟩
 
 theorem rootSL2_mem_orbitGroup_four {K : Type} [Field K] [Finite K] [Algebra K k]
     (hK : Nat.card K = p ^ D.e)

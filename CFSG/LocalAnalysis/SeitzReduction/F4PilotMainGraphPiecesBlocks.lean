@@ -65,9 +65,9 @@ theorem mul_apply_of_offDiag_eq_zero {d x : Matrix (Fin n) (Fin n) F}
     (hd : ∀ i j, i ≠ j → d i j = 0) (i j : Fin n) :
     (d * x) i j = d i i * x i j ∧ (x * d) i j = x i j * d j j := by
   refine ⟨?_, ?_⟩
-  · rw [mul_apply, Finset.sum_eq_single i (fun k _ hki => by rw [hd i k (Ne.symm hki), zero_mul])
+  · rw [Matrix.mul_apply, Finset.sum_eq_single i (fun k _ hki => by rw [hd i k (Ne.symm hki), zero_mul])
       (fun h => absurd (Finset.mem_univ i) h)]
-  · rw [mul_apply, Finset.sum_eq_single j (fun k _ hkj => by rw [hd k j hkj, mul_zero])
+  · rw [Matrix.mul_apply, Finset.sum_eq_single j (fun k _ hkj => by rw [hd k j hkj, mul_zero])
       (fun h => absurd (Finset.mem_univ j) h)]
 
 theorem diag_ne_zero_of_offDiag_eq_zero {d : SpecialLinearGroup (Fin n) F}
@@ -120,7 +120,7 @@ theorem TwoBlockDiag.symm {x : Matrix (Fin n) (Fin n) F} (hx : TwoBlockDiag I₁
 theorem TwoBlockDiag.mul (h : Disjoint I₁ I₂) {x y : Matrix (Fin n) (Fin n) F}
     (hx : TwoBlockDiag I₁ I₂ x) (hy : TwoBlockDiag I₁ I₂ y) : TwoBlockDiag I₁ I₂ (x * y) := by
   intro i j hij h₁ h₂
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   refine Finset.sum_eq_zero fun k _ => ?_
   by_cases hxk : x i k = 0
   · rw [hxk, zero_mul]
@@ -144,7 +144,7 @@ theorem TwoBlockDiag.mul (h : Disjoint I₁ I₂) {x y : Matrix (Fin n) (Fin n) 
 theorem TwoBlockDiag.mul_apply_self {x : Matrix (Fin n) (Fin n) F} (hx : TwoBlockDiag I₁ I₂ x)
     (y : Matrix (Fin n) (Fin n) F) {j : Fin n} (hj₁ : j ∉ I₁) (hj₂ : j ∉ I₂) :
     (x * y) j j = x j j * y j j := by
-  rw [mul_apply, Finset.sum_eq_single j (fun k _ hkj => by
+  rw [Matrix.mul_apply, Finset.sum_eq_single j (fun k _ hkj => by
       rw [hx j k (Ne.symm hkj) (fun h' => hj₁ h'.1) (fun h' => hj₂ h'.1), zero_mul])
     (fun h' => absurd (Finset.mem_univ j) h')]
 
@@ -154,7 +154,7 @@ theorem TwoBlockDiag.submatrix_mul (h : Disjoint I₁ I₂) {x : Matrix (Fin n) 
       x.submatrix (Subtype.val : I₁ → Fin n) (Subtype.val : I₁ → Fin n) *
         y.submatrix (Subtype.val : I₁ → Fin n) (Subtype.val : I₁ → Fin n) := by
   ext a b
-  simp only [submatrix_apply, mul_apply]
+  simp only [submatrix_apply, Matrix.mul_apply]
   rw [Finset.sum_coe_sort I₁ (fun k => x a k * y k b)]
   refine (Finset.sum_subset (Finset.subset_univ I₁) fun k _ hk => ?_).symm
   have hak : (a : Fin n) ≠ k := fun h' => hk (h' ▸ a.2)

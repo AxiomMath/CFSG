@@ -467,8 +467,8 @@ theorem rckIIpSLFourBridge : RCKIIpSLFourBridge := by
       refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
       · rw [← hHmap]
         exact Subgroup.mem_map_of_mem φ (hYH hy)
-      · rw [Subgroup.mem_centralizer_singleton_iff]
-        rw [← hr₀r, ← map_mul, ← map_mul, hYr y hy]
+      · rw [Subgroup.mem_centralizer_singleton_iff, ← hr₀r]
+        exact Commute.map (show Commute y r₀ from hYr y hy) φ
     have hQp : IsPGroup 2 (Y₀.map φ) := by
       intro q
       obtain ⟨y, hy, hq⟩ := Subgroup.mem_map.mp q.2

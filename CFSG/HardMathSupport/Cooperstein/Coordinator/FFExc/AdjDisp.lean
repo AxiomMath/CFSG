@@ -6,8 +6,6 @@ public import CFSG.LieType.Chevalley.RootCommutator
 
 public noncomputable section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg Module
@@ -31,9 +29,11 @@ theorem End_apply_coord (φ : Module.End K (ι →₀ K)) (w : ι →₀ K) (j :
 
 variable {F : ι → ℤ}
 
+omit [Fintype ι] in
 theorem IsShiftL.zero (s : ℤ) : IsShiftL F s (0 : Module.End K (ι →₀ K)) := fun b j h => by
   simp at h
 
+omit [Fintype ι] in
 theorem IsShiftL.add {s : ℤ} {φ ψ : Module.End K (ι →₀ K)} (hφ : IsShiftL F s φ)
     (hψ : IsShiftL F s ψ) : IsShiftL F s (φ + ψ) := fun b j h => by
   by_cases h1 : φ (Finsupp.single b 1) j = 0
@@ -42,27 +42,31 @@ theorem IsShiftL.add {s : ℤ} {φ ψ : Module.End K (ι →₀ K)} (hφ : IsShi
     exact hψ b j this
   · exact hφ b j h1
 
+omit [Fintype ι] in
 theorem IsShiftL.smul {s : ℤ} {φ : Module.End K (ι →₀ K)} (c : K) (hφ : IsShiftL F s φ) :
     IsShiftL F s (c • φ) := fun b j h => by
   apply hφ b j
   intro h0; apply h; simp [h0]
 
+omit [Fintype ι] in
 theorem IsShiftL.mono {s t : ℤ} {φ : Module.End K (ι →₀ K)} (h : t ≤ s) (hφ : IsShiftL F s φ) :
     IsShiftL F t φ := fun b j hb => by have := hφ b j hb; omega
 
+omit [Fintype ι] in
 theorem IsShiftL.neg {s : ℤ} {φ : Module.End K (ι →₀ K)} (hφ : IsShiftL F s φ) :
     IsShiftL F s (-φ) := by
   intro b j h
   apply hφ b j
   intro h0; apply h; simp [h0]
 
+omit [Fintype ι] in
 theorem IsShiftL.sub {s : ℤ} {φ ψ : Module.End K (ι →₀ K)} (hφ : IsShiftL F s φ)
     (hψ : IsShiftL F s ψ) : IsShiftL F s (φ - ψ) := by
   exact (sub_eq_add_neg φ ψ).symm ▸ hφ.add hψ.neg
 
 theorem IsShiftL.mul {s t : ℤ} {φ ψ : Module.End K (ι →₀ K)} (hφ : IsShiftL F s φ)
     (hψ : IsShiftL F t ψ) : IsShiftL F (s + t) (φ * ψ) := fun b j h => by
-  rw [Module.End.mul_apply, End_apply_coord φ] at h
+  rw [mul_apply_eq_comp, End_apply_coord φ] at h
   obtain ⟨i, -, hi⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
   have h1 : ψ (Finsupp.single b 1) i ≠ 0 := left_ne_zero_of_mul hi
   have h2 : φ (Finsupp.single i 1) j ≠ 0 := right_ne_zero_of_mul hi

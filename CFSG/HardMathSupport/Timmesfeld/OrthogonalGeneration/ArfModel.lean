@@ -102,7 +102,7 @@ theorem swap_mul_torusPlus (u : Lˣ) :
     LinearEquiv.prodComm (ZMod 2) L L * torusPlus L u =
       torusPlus L u⁻¹ * LinearEquiv.prodComm (ZMod 2) L L := by
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   simp only [torusPlus_apply, LinearEquiv.prodComm_apply, Prod.swap, inv_inv]
 
 end Field
@@ -215,7 +215,7 @@ omit [Finite M] in
     Mˣ →* (M ≃ₗ[ZMod 2] M) where
   toFun := mulEquivM
   map_one' := LinearEquiv.ext fun x => by simp
-  map_mul' u v := LinearEquiv.ext fun x => by simp [LinearEquiv.mul_apply, mul_assoc]
+  map_mul' u v := LinearEquiv.ext fun x => by simp [mul_apply_eq_comp, mul_assoc]
 
 @[simp] theorem torusMinus_apply (u : Mˣ) (x : M) : torusMinus M u x = u * x := rfl
 
@@ -259,7 +259,7 @@ theorem frobAlg_mul_torusMinus {n : ℕ} {u : Mˣ} (hu : u ^ (2 ^ n + 1) = 1) :
   have h1 : u ^ 2 ^ n = u⁻¹ := eq_inv_of_mul_eq_one_left (by rw [← pow_succ]; exact hu)
   have h2 : (u : M) ^ 2 ^ n = ↑u⁻¹ := by
     rw [← h1, Units.val_pow_eq_pow_val]
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   simp only [torusMinus_apply, AlgEquiv.toLinearEquiv_apply, frobAlg_apply, mul_pow, h2]
 
 omit [Algebra (ZMod 2) M] in
@@ -270,7 +270,8 @@ theorem exists_pow_ne {n : ℕ} (hM : Nat.card M = (2 ^ n) ^ 2) (hn : 1 ≤ n) :
   by_contra hall
   push Not at hall
   have hq : 1 < 2 ^ n := Nat.one_lt_two_pow (by omega)
-  have hdeg := FiniteField.X_pow_card_sub_X_natDegree_eq M hq
+  have hdeg : (Polynomial.X ^ 2 ^ n - Polynomial.X : Polynomial M).natDegree = 2 ^ n :=
+    Polynomial.natDegree_X_pow_sub_X hq
   have hne : (Polynomial.X ^ 2 ^ n - Polynomial.X : Polynomial M) ≠ 0 := by
     intro h
     rw [h, Polynomial.natDegree_zero] at hdeg

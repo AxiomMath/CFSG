@@ -145,7 +145,8 @@ theorem map_cenGen {G H : Type} [Group G] [Group H] (φ : G ≃* H) (D : Set G) 
   · rintro ⟨y, ⟨hyD, hyC⟩, rfl⟩
     refine ⟨⟨y, hyD, rfl⟩, ?_⟩
     have hyC' : y * d = d * y := (Subgroup.mem_centralizer_singleton_iff).mp hyC
-    exact (Subgroup.mem_centralizer_singleton_iff).mpr (by simpa using congrArg φ hyC')
+    refine (Subgroup.mem_centralizer_singleton_iff).mpr ((commute_iff_eq _ _).mpr ?_)
+    simpa using congrArg φ hyC'
   · rintro ⟨⟨y, hyD, rfl⟩, hxC⟩
     refine ⟨y, ⟨hyD, ?_⟩, rfl⟩
     have hxC' : φ y * φ d = φ d * φ y := (Subgroup.mem_centralizer_singleton_iff).mp hxC

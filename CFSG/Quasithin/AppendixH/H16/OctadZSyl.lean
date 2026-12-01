@@ -234,7 +234,9 @@ theorem card_pCoreOf_cent_koOne :
     rw [pCoreOf, pCoreOf, Subgroup.card_map_of_injective C.subtype_injective,
       Subgroup.card_map_of_injective Y.subtype_injective]
     exact hpc
-  rcases CFSG.QuasithinUnique.Ch1.SporLat.M24.m24_overgroups hX hTsylow hTY with htop | ⟨m, hm, hord, ho2, -⟩
+  rcases CFSG.QuasithinUnique.Ch1.SporLat.M24.m24_overgroups
+    CFSG.QuasithinUnique.Ch1.SporLat.M24.m24Lat_of_cert hX hTsylow hTY with
+    htop | ⟨m, hm, hord, ho2, -⟩
   · exfalso
     rw [htop, Subgroup.card_top, hXcard] at hY
     norm_num at hY

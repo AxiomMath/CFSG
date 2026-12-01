@@ -155,7 +155,7 @@ theorem fr_MComp [Fact p.Prime] (hK : FrobKFacts) (hG : FrobGlobal G) (hl : Frob
   have hUbarx : (U.subgroupOf M).map (QuotientGroup.mk' O) ≤
       centralizer ({QuotientGroup.mk' O ⟨x, hxM⟩} : Set (M ⧸ O)) := by
     rintro _ ⟨u, hu, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, Commute, SemiconjBy, ← map_mul, ← map_mul]
     exact congrArg _ (Subtype.ext (mem_centralizer_iff.mp (fr_x_mem_Z0 hl).2 _ hu.2))
   exact frobMComp_holds hK.weak hK.inner
     ⟨hl.p5, primeComplementCore_quotient_eq_bot p,

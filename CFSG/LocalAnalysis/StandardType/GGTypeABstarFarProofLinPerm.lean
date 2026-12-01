@@ -89,7 +89,7 @@ theorem linRefl_stab_fix (hp2 : p ≠ 2) (T : Equiv.Perm α →* (V ≃ₗ[ZMod 
         rw [hσ', hτ, Equiv.swap_mul_self_mul]
       calc T σ v = T (τ * σ') v := by rw [hστ]
         _ = (T τ * T σ') v := by rw [map_mul]
-        _ = T τ (T σ' v) := by rw [LinearEquiv.mul_apply]
+        _ = T τ (T σ' v) := by rw [mul_apply_eq_comp]
         _ = T τ v := by rw [hind]
         _ = v := hτv
 
@@ -163,7 +163,7 @@ theorem isSwap_of_isLinRefl (hp2 : p ≠ 2) (T : Equiv.Perm α →* (V ≃ₗ[ZM
   have hTπv₁ : T π v₁ = -v₁ := by
     rw [show π = Equiv.swap a b * (Equiv.swap a b * π) from
       (Equiv.swap_mul_self_mul a b π).symm, map_mul]
-    rw [LinearEquiv.mul_apply, hρv₁, hv₁]
+    rw [mul_apply_eq_comp, hρv₁, hv₁]
   obtain ⟨v₂, hv₂ne, hv₂⟩ := IsLinRefl.exists_anti hp2 (hsw c d hcd)
   have hρ'a : (Equiv.swap c d * π) c = c := by
     show Equiv.swap c d (π c) = c
@@ -176,7 +176,7 @@ theorem isSwap_of_isLinRefl (hp2 : p ≠ 2) (T : Equiv.Perm α →* (V ≃ₗ[ZM
   have hTπv₂ : T π v₂ = -v₂ := by
     rw [show π = Equiv.swap c d * (Equiv.swap c d * π) from
       (Equiv.swap_mul_self_mul c d π).symm, map_mul]
-    rw [LinearEquiv.mul_apply, hρ'v₂, hv₂]
+    rw [mul_apply_eq_comp, hρ'v₂, hv₂]
   obtain ⟨s, hs⟩ := IsLinRefl.anti_eq_smul hp2 h hv₁ne hTπv₁ hTπv₂
   have hsne : s ≠ 0 := by
     intro h0

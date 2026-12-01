@@ -41,32 +41,32 @@ theorem not_firstKind (hN : IsNormalSet D) (hD : Asc72.IsOddTransp D)
     hconj hvK hwK h.2.1 h.2.2.1 h.2.2.2.2.2.2
   have huvw : IsConj (⟨u * v, huvK⟩ : K) (⟨w, hwK⟩ : K) :=
     hconj huvK hwK huvD h.2.2.1 fun hc => hnc hc.symm
-  have hab : ∀ {x y : K}, IsConj x y → Abelianization.of x = Abelianization.of y := by
+  have hab : ∀ {x y : K}, IsConj x y → Group.Abelianization.of x = Group.Abelianization.of y := by
     intro x y hxy
     obtain ⟨g, hg⟩ := isConj_iff.mp hxy
     rw [← hg, map_mul, map_mul, map_inv]
-    exact (mul_inv_cancel_comm (a := Abelianization.of g) (b := Abelianization.of x)).symm
-  let t : Abelianization K := Abelianization.of ⟨u, huK⟩
-  have htw : Abelianization.of ⟨w, hwK⟩ = t := by
+    exact (mul_inv_cancel_comm (a := Group.Abelianization.of g) (b := Group.Abelianization.of x)).symm
+  let t : Group.Abelianization K := Group.Abelianization.of ⟨u, huK⟩
+  have htw : Group.Abelianization.of ⟨w, hwK⟩ = t := by
     rw [← hab huw]
-  have htv : Abelianization.of ⟨v, hvK⟩ = t := (hab hvw).trans htw
-  have htuv : Abelianization.of ⟨u * v, huvK⟩ = t := (hab huvw).trans htw
+  have htv : Group.Abelianization.of ⟨v, hvK⟩ = t := (hab hvw).trans htw
+  have htuv : Group.Abelianization.of ⟨u * v, huvK⟩ = t := (hab huvw).trans htw
   have ht2 : t = t * t := by
-    calc t = Abelianization.of ⟨u * v, huvK⟩ := htuv.symm
-      _ = Abelianization.of (⟨u, huK⟩ * ⟨v, hvK⟩) := by
+    calc t = Group.Abelianization.of ⟨u * v, huvK⟩ := htuv.symm
+      _ = Group.Abelianization.of (⟨u, huK⟩ * ⟨v, hvK⟩) := by
         rw [show (⟨u, huK⟩ * ⟨v, hvK⟩ : K) = ⟨u * v, huvK⟩ from rfl]
-      _ = Abelianization.of ⟨u, huK⟩ * Abelianization.of ⟨v, hvK⟩ := map_mul _ _ _
-      _ = t * t := by rw [show Abelianization.of ⟨u, huK⟩ = t from rfl, htv]
+      _ = Group.Abelianization.of ⟨u, huK⟩ * Group.Abelianization.of ⟨v, hvK⟩ := map_mul _ _ _
+      _ = t * t := by rw [show Group.Abelianization.of ⟨u, huK⟩ = t from rfl, htv]
   have ht1 : t = 1 := by
     have h : t * t = 1 * t := by rw [one_mul, ← ht2]
     exact mul_right_cancel h
   have huC : (⟨u, huK⟩ : K) ∈ commutator K := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker,
-      show Abelianization.of ⟨u, huK⟩ = t from rfl, ht1]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker,
+      show Group.Abelianization.of ⟨u, huK⟩ = t from rfl, ht1]
   have hwC : (⟨w, hwK⟩ : K) ∈ commutator K := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker, htw, ht1]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker, htw, ht1]
   have hvC : (⟨v, hvK⟩ : K) ∈ commutator K := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker, htv, ht1]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker, htv, ht1]
   have hpre : Subgroup.closure (((↑) : K → G) ⁻¹' ({u, w, v} : Set G)) = ⊤ :=
     Subgroup.closure_closure_coe_preimage
   have hle : (⊤ : Subgroup K) ≤ commutator K := by

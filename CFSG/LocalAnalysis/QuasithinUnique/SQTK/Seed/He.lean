@@ -14,7 +14,7 @@ open TauCeti
 private theorem presentation_eq : SporadicName.He.presentation = Sporadic.hePresentation := rfl
 
 theorem nonempty_mulEquiv_carrier_He
-    [IsSimpleGroup SporadicName.He.Group] :
+    (h : IsSimpleGroup SporadicName.He.Group) :
     Nonempty (SporadicName.He.Group ≃* Blueprint.NativeSporadic.Carrier .He) := by
   have : Nontrivial CFSG.Sporadic.He.J :=
     nontrivial_of_two_le_natCard (k := 4030387200) (by norm_num)

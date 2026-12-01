@@ -22,7 +22,7 @@ theorem pow_apply_of_apply_eq_smul {Y : Module.End E W} {μ : E} {v : W} (hv : Y
     (n : ℕ) : (Y ^ n) v = μ ^ n • v := by
   induction n with
   | zero => simp
-  | succ n ih => rw [pow_succ', Module.End.mul_apply, ih, map_smul, hv, smul_smul, pow_succ]
+  | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hv, smul_smul, pow_succ]
 
 theorem finrank_eigenspace_le_pow_four [FiniteDimensional E W] {Y G' : Module.End E W}
     (hYG' : Y * G' = G' * Y ^ 4) (hG' : Function.Injective G') (μ : E) :
@@ -31,7 +31,7 @@ theorem finrank_eigenspace_le_pow_four [FiniteDimensional E W] {Y G' : Module.En
     intro v hv
     rw [Module.End.mem_eigenspace_iff] at hv ⊢
     have h := congrArg (fun T : Module.End E W => T v) hYG'
-    simp only [Module.End.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     rw [h, pow_apply_of_apply_eq_smul hv, map_smul]
   apply LinearMap.finrank_le_finrank_of_injective (f := G'.restrict hmaps)
   intro v w hvw
@@ -50,8 +50,8 @@ theorem exists_finrank_eq_finrank_eigenspace_one_add_two_mul [FiniteDimensional 
       _ = G' * Y ^ 4 := by rw [hconj]
   have hG' : Function.Injective G' := by
     intro v w h
-    have hv : G (G' v) = v := by rw [← Module.End.mul_apply G G' v, hGG', Module.End.one_apply]
-    have hw : G (G' w) = w := by rw [← Module.End.mul_apply G G' w, hGG', Module.End.one_apply]
+    have hv : G (G' v) = v := by rw [← mul_apply_eq_comp G G' v, hGG', one_apply_eq_self]
+    have hw : G (G' w) = w := by rw [← mul_apply_eq_comp G G' w, hGG', one_apply_eq_self]
     rw [← hv, ← hw, h]
   have hle := finrank_eigenspace_le_pow_four hYG' hG'
   have hsym : ∀ i : ℕ, finrank E (Y.eigenspace (ζ ^ i)) =
@@ -93,7 +93,7 @@ theorem finrank_range_sub_one_add_finrank_fixedSubmodule [FiniteDimensional E W]
   have hker : LinearMap.ker (x - 1) = x.fixedSubmodule := by
     ext v
     rw [LinearMap.mem_ker, LinearMap.mem_fixedSubmodule_iff, LinearMap.sub_apply,
-      Module.End.one_apply, sub_eq_zero]
+      one_apply_eq_self, sub_eq_zero]
   rw [← hker]
   exact LinearMap.finrank_range_add_finrank_ker (x - 1)
 
@@ -122,18 +122,18 @@ theorem isCompl_fixedSubmodule_range_sub_one [CharP E 2] {x : Module.End E W} (h
   have hdec : ∀ v, P v - (x - 1) (R v) = v := by
     intro v
     have h3 := LinearMap.congr_fun hbez v
-    rwa [LinearMap.sub_apply, Module.End.mul_apply, Module.End.one_apply] at h3
+    rwa [LinearMap.sub_apply, mul_apply_eq_comp, one_apply_eq_self] at h3
   refine ⟨?_, ?_⟩
   · rw [Submodule.disjoint_def]
     rintro v hv ⟨w, rfl⟩
     rw [LinearMap.mem_fixedSubmodule_iff] at hv
     have h1 : P ((x - 1) w) = 0 := by
-      rw [← Module.End.mul_apply, hPN, LinearMap.zero_apply]
+      rw [← mul_apply_eq_comp, hPN, LinearMap.zero_apply]
     have h0 : (x - 1) ((x - 1) w) = 0 := by
-      rw [LinearMap.sub_apply ((x : Module.End E W)) 1 ((x - 1) w), hv, Module.End.one_apply,
+      rw [LinearMap.sub_apply ((x : Module.End E W)) 1 ((x - 1) w), hv, one_apply_eq_self,
         sub_self]
     have h1' : (x - 1) (R ((x - 1) w)) = 0 := by
-      rw [← Module.End.mul_apply, ← hRN, Module.End.mul_apply, h0, map_zero]
+      rw [← mul_apply_eq_comp, ← hRN, mul_apply_eq_comp, h0, map_zero]
     have h3 := hdec ((x - 1) w)
     rw [h1, h1', sub_zero] at h3
     exact h3.symm
@@ -144,7 +144,7 @@ theorem isCompl_fixedSubmodule_range_sub_one [CharP E 2] {x : Module.End E W} (h
       (Submodule.mem_sup_right (LinearMap.mem_range.mpr ⟨R v, rfl⟩))
     rw [LinearMap.mem_fixedSubmodule_iff]
     have h := LinearMap.congr_fun hNP v
-    rwa [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply, LinearMap.zero_apply,
+    rwa [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self, LinearMap.zero_apply,
       sub_eq_zero] at h
 
 end Eigen
@@ -348,7 +348,7 @@ theorem range_le_fixedSubmodule_or_mem_zpowers (hF : Nat.card F = 4)
     | succ n ih =>
       intro w
       rw [pow_succ', mul_smul, coe_root_smul_primaryComponent, ih, pow_succ',
-        Module.End.mul_apply]
+        mul_apply_eq_comp]
   have hlift : ∀ (c : AdjoinRoot q) (T : Module.End F (Fin 6 → F)), c ≠ 1 →
       (∀ w : primaryComponent (sl6End F a) q, T w = ((c • w : primaryComponent _ q) : Fin 6 → F)) →
       primaryComponent (sl6End F a) q ≤ LinearMap.range (T - 1) := by
@@ -358,7 +358,7 @@ theorem range_le_fixedSubmodule_or_mem_zpowers (hF : Nat.card F = 4)
       fun u => by rw [smul_smul, ← sub_smul, ← sub_one_mul, mul_inv_cancel₀ hc1, one_smul]
     refine ⟨(((c - 1)⁻¹ • (⟨v, hv⟩ : primaryComponent (sl6End F a) q) :
       primaryComponent (sl6End F a) q) : Fin 6 → F), ?_⟩
-    rw [LinearMap.sub_apply, Module.End.one_apply, hT, ← Submodule.coe_sub, hw]
+    rw [LinearMap.sub_apply, one_apply_eq_self, hT, ← Submodule.coe_sub, hw]
   have hVqA : primaryComponent (sl6End F a) q ≤ LinearMap.range (sl6End F a - 1) :=
     hlift _ _ (hζ.ne_one (by norm_num)) fun w =>
       (coe_root_smul_primaryComponent (sl6End F a) q w).symm
@@ -387,12 +387,12 @@ theorem range_le_fixedSubmodule_or_mem_zpowers (hF : Nat.card F = 4)
     | zero => intro w; simp
     | succ n ih =>
       intro w
-      rw [pow_succ', Module.End.mul_apply, ih, hyv, smul_smul, ← pow_succ']
+      rw [pow_succ', mul_apply_eq_comp, ih, hyv, smul_smul, ← pow_succ']
   have hc5 : c ^ 5 = 1 := by
     obtain ⟨w, hw⟩ := (Submodule.ne_bot_iff _).mp (primaryComponent_ne_bot hsq hq)
     obtain ⟨hwq, hw0⟩ := hw
     have h := hyvn 5 ⟨w, hwq⟩
-    rw [sl6End_pow_five hb, Module.End.one_apply] at h
+    rw [sl6End_pow_five hb, one_apply_eq_self] at h
     have h' : (c ^ 5 - 1) • (⟨w, hwq⟩ : primaryComponent (sl6End F a) q) = 0 := by
       rw [sub_smul, one_smul, sub_eq_zero]
       exact Subtype.ext h.symm
@@ -415,10 +415,10 @@ theorem range_le_fixedSubmodule_or_mem_zpowers (hF : Nat.card F = 4)
       intro v hv
       have h1 : sl6End F b v - v ∈ LinearMap.range (sl6End F a - 1) := by
         rw [hAB]
-        exact ⟨v, by rw [LinearMap.sub_apply, Module.End.one_apply]⟩
+        exact ⟨v, by rw [LinearMap.sub_apply, one_apply_eq_self]⟩
       have h2 : sl6End F b v - v ∈ (sl6End F a).fixedSubmodule := by
         rw [LinearMap.mem_fixedSubmodule_iff] at hv ⊢
-        rw [map_sub, hv, ← Module.End.mul_apply, hxy.eq, Module.End.mul_apply, hv]
+        rw [map_sub, hv, ← mul_apply_eq_comp, hxy.eq, mul_apply_eq_comp, hv]
       exact sub_eq_zero.mp (Submodule.disjoint_def.mp hcomplA.disjoint _ h2 h1)
     have hyx : sl6End F b = sl6End F a ^ k := by
       apply LinearMap.ext

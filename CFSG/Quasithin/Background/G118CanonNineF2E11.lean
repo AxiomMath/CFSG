@@ -67,6 +67,8 @@ theorem faithful_of_E11 {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     (D : E11Data H I) (hF : Nat.card D.F = 2) (hI4 : Module.finrank (ZMod 2) I = 4)
     (φH : ↥H ≃* ↥(alternatingGroup (Fin 5))) :
     ∀ h : H, (∀ v ∈ I, (h : GLV V) v = v) → h = 1 := by
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
+    alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup ↥H := φH.isSimpleGroup
   intro h hh
   rcases Subgroup.Normal.eq_bot_or_eq_top (restrictHom H I hHI).ker with hbot | htop

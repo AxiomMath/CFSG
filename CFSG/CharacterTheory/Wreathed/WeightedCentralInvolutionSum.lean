@@ -116,7 +116,8 @@ theorem conjugatorCount_self {G : Type u} [Group G] [Fintype G] (selected : G) :
     constructor
     · intro h
       have heq := congrArg (fun g : G => g * member) h
-      simpa only [mul_assoc, inv_mul_cancel, mul_one] using heq
+      exact (commute_iff_eq member selected).mpr
+        (by simpa only [mul_assoc, inv_mul_cancel, mul_one] using heq)
     · intro h
       rw [h]
       group

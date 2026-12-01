@@ -152,7 +152,7 @@ theorem card_dvd_of_perfect_normalized
     rintro _ ⟨k, hk, rfl⟩
     rw [hC, Subgroup.mem_centralizer_singleton_iff]
     have := Subgroup.mem_centralizer_singleton_iff.mp (hKz hk)
-    rw [← map_mul, ← map_mul, this]
+    exact this.map π
   set KC : Subgroup ↥C := Kb.subgroupOf C with hKC
   set U : Subgroup (↥C ⧸ O) := KC.map ρ with hU
   have hKbperf : ⁅Kb, Kb⁆ = Kb := by rw [hKb, ← Subgroup.map_commutator, hKperf]

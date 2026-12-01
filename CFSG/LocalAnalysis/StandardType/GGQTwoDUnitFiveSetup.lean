@@ -95,7 +95,7 @@ theorem qtwoDU5_dSign_dPerm_comm {m : ℕ} {a b d₁ d₂ : Fin m} (h1a : d₁ �
     (h2a : d₂ ≠ a) (h2b : d₂ ≠ b) :
     dSign m a b * dPerm m (Equiv.swap d₁ d₂) = dPerm m (Equiv.swap d₁ d₂) * dSign m a b := by
   refine (dBasis m).ext' fun i => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, dPerm_apply, dSign_apply, dSign_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, dPerm_apply, dSign_apply, dSign_apply,
     map_smul, dPerm_apply]
   congr 1
   have ha : Equiv.swap d₁ d₂ a = a := Equiv.swap_apply_of_ne_of_ne (Ne.symm h1a) (Ne.symm h2a)
@@ -169,7 +169,7 @@ theorem qtwoDU5_P_conj (hcfg : GGQTwoDCfg 3 B Bs x L D J 𝒦 M e)
     refine MulEquiv.ext fun s => ?_
     have hc := DFunLike.congr_fun (qtwoDU5_dSign_dPerm_comm h1a h1b h2a h2b)
       (βL (Additive.ofMul s))
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at hc
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at hc
     have h : βL (Additive.ofMul ((α * r) s)) = βL (Additive.ofMul ((r * α) s)) := by
       rw [MulAut.mul_apply, MulAut.mul_apply, hdel.sign, hrdef, hcoords.perm, hcoords.perm,
         hdel.sign]

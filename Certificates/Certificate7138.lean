@@ -36,6 +36,6 @@ theorem certificate7138 : ∀ {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [F
     (((Nonempty (↥Γ ≃* ↥(alternatingGroup (Fin 6))) ∧ Nat.card ↥(Γ ⊓ fixW W) = 4) ∨
       (Nonempty (↥Γ ≃* Equiv.Perm (Fin 6)) ∧ Nat.card ↥(Γ ⊓ fixW W) = 8 ∧
         ∀ γ ∈ Γ, (∀ f ∈ Γ ⊓ fixW W, f * γ = γ * f) → γ ∈ fixW W)) ∧ QuadMoved B Γ u w) :=
-  fun halt hnd hd hΓ h1018 => CFSG.Quasithin.H13.Sp4Cert.sp4_classify_of halt hnd hd hΓ h1018
+  fun halt hnd hd hΓ h1018 => CFSG.Quasithin.H13.Sp4Cert.sp4_classify_of CertificateChecks.Batch7138.sp4Data halt hnd hd hΓ h1018
 
 end Certificates

@@ -18,7 +18,7 @@ omit [Finite G] in
 private theorem c2aux_pCoreOf_eq_map (K : Subgroup G) :
     pCoreOf 2 K = (CFSG.pCore 2 ↥K).map K.subtype := by
   unfold pCoreOf
-  try with_reducible rfl
+  with_reducible rfl
 
 omit [Finite G] in
 private theorem c2aux_conj_mem_centralizer {S : Subgroup G} {g c : G}

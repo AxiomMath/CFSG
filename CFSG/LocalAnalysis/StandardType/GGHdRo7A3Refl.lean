@@ -198,7 +198,7 @@ private theorem hdRo7A3ReflAux_dual_eq_sum {m : ℕ} {V : Type} [AddCommGroup V]
     _ = ∑ i, φ (θ (Pi.single i 1)) * u i := Finset.sum_congr rfl fun i _ => h2 i
 
 private theorem hdRo7A3ReflAux_levels {m : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    [Fact (Nat.Prime 3)] {θ : (Fin m → ZMod 3) →ₗ[ZMod 3] V} {z : V}
+    {θ : (Fin m → ZMod 3) →ₗ[ZMod 3] V} {z : V}
     {H A : Subgroup (V ≃ₗ[ZMod 3] V)} (hD : A3LinData 3 m V θ z H A)
     (hpm : 3 ∣ m) (hm : 3 ≤ m) {r : V ≃ₗ[ZMod 3] V} (hrH : r ∈ H)
     {c : V} {φ : Module.Dual (ZMod 3) V} (hφc : φ c = 2) (hrf : ∀ v, r v = v - φ v • c)
@@ -424,7 +424,7 @@ theorem a3_reflM9_holds : A3ReflM9Leaf := by
     have hr'form : ∀ v, (s * r * s⁻¹) v = v - ψ' v • (-c) := by
       intro v
       have h1 : (s * r * s⁻¹) v = s (r (s.symm v)) := by
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp, mul_apply_eq_comp]
         rfl
       rw [h1, hrf, map_sub, map_smul, LinearEquiv.apply_symm_apply, hsh]
       rfl

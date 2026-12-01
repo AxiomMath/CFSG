@@ -37,7 +37,7 @@ theorem map_conj_subgroupOf {p : ℕ} {H F : Subgroup G} (hFH : F ≤ H) (t : H)
     simp [MulAut.conj_apply]
 
 theorem stmtReeF4Data_of (hK : KFactReeF4Local) : StmtReeF4Data := by
-  intro G _ _ _ d hd T _ _ eT P M H R U h
+  intro G _ _ d hd T _ _ eT P M H R U h
   obtain ⟨K, hKn, ⟨eK⟩, hC, hUK⟩ := h.socle
   obtain ⟨eT⟩ := eT
   obtain ⟨Rbar, hRbar, hred⟩ := h.ext.reducedNongeneration

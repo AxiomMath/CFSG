@@ -21,7 +21,7 @@ theorem le_map_ker_of_perfect {A : Type} [CommGroup A] (f : X →* P) (ψ : X �
   rw [← hperf]
   calc ⁅L, L⁆ ≤ ⁅f.range, f.range⁆ := Subgroup.commutator_mono hLX hLX
     _ = Subgroup.map f ⁅(⊤ : Subgroup X), ⊤⁆ := by rw [MonoidHom.range_eq_map, Subgroup.map_commutator]
-    _ ≤ ψ.ker.map f := Subgroup.map_mono (Abelianization.commutator_subset_ker ψ)
+    _ ≤ ψ.ker.map f := Subgroup.map_mono (Group.Abelianization.commutator_le_ker ψ)
 
 theorem le_map_ker_of_quasisimple {W : Type} [Monoid W] (f : X →* P) (φ : X →* W) {L : Subgroup P}
     (hq : CFSG.IsQuasisimple ↥L) (hLX : L ≤ f.range) {u : X} (hu : φ u = 1) (huL : f u ∈ L)
@@ -86,7 +86,7 @@ theorem centralizer_map_mulEquiv (e : Y ≃* Y') (t : Y) :
   constructor
   · rintro ⟨w, hw, rfl⟩
     have hw' : w * t = t * w := Subgroup.mem_centralizer_singleton_iff.1 hw
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     simp only [MulEquiv.coe_toMonoidHom]
     rw [← map_mul, ← map_mul, hw']
   · intro hz
@@ -401,7 +401,7 @@ theorem centralizer_proj {t : ↥S} (ht : t * t = 1) :
     exact ⟨c, Subgroup.mem_centralizer_singleton_iff.2 (M.comm_of_comm ht hx), rfl⟩
   · rintro ⟨c, hc, rfl⟩
     have hc' : c * t = t * c := Subgroup.mem_centralizer_singleton_iff.1 hc
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hc']
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hc']
 
 theorem exists_lift_sq {a : P} (ha : a * a = 1) : ∃ b : ↥S, b * b = 1 ∧ π b = a := by
   obtain ⟨b, hb⟩ := M.surj a

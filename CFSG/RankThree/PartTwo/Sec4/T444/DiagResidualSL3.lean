@@ -106,7 +106,7 @@ theorem fM_pow_four : fM ω * fM ω * (fM ω * fM ω) = (ω * ω) • (1 : Matri
   rw [fM_sq hω]
   simp only [mul_fin_three]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [one_apply]
+  fin_cases i <;> fin_cases j <;> simp
 
 end Elements
 

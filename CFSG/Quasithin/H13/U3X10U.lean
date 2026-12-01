@@ -41,7 +41,7 @@ theorem exists_ne_one_mem_center_of_normal {T Z : Subgroup G} (hT2 : IsPGroup 2 
     change glLin a (vecOf 15) = vecOf 15 at ha
     change glLin b (vecOf 15) = vecOf 15 at hb
     change glLin (a * b) (vecOf 15) = vecOf 15
-    rw [map_mul, LinearEquiv.mul_apply, hb, ha]
+    rw [map_mul, mul_apply_eq_comp, hb, ha]
   one_mem' := by
     change glLin 1 (vecOf 15) = vecOf 15
     rw [map_one]
@@ -51,7 +51,7 @@ theorem exists_ne_one_mem_center_of_normal {T Z : Subgroup G} (hT2 : IsPGroup 2 
     change glLin a (vecOf 15) = vecOf 15 at ha
     change glLin a⁻¹ (vecOf 15) = vecOf 15
     have h1 : glLin a⁻¹ (glLin a (vecOf 15)) = vecOf 15 := by
-      rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
       rfl
     rwa [ha] at h1
 

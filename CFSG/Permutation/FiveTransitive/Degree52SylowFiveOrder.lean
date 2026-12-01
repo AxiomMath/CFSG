@@ -121,7 +121,7 @@ theorem fixed_card_two_or_seven
   · exact Or.inr (fixed_card_eq_seven P hcard h5 hnotAlt g hg hfixed)
   · let _ : Fact (Nat.Prime 5) := ⟨by decide⟩
     let f : Function.End X := g.val.toFun
-    have hf : f ^ 5 = 1 := by
+    have hf : f^[5] = id := by
       funext x
       change (g ^ 5).val x = x
       rw [← hg,pow_orderOf_eq_one]

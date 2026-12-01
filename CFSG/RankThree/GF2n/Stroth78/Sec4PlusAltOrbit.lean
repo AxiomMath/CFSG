@@ -154,8 +154,8 @@ theorem four_dvd_relIndex_H_of_not_mem_Xsub (S : Setting z E F) (a : G)
       (Subgroup.centralizer ({ι x} : Set (Equiv.Perm (Fin 8)))) =
       Subgroup.centralizer ({x} : Set (Hbar z)) := by
     ext h
-    simp only [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom,
-      ← map_mul, ι.injective.eq_iff]
+    simp only [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
+    exact commute_map_iff ι.injective
   have h5 : (Subgroup.centralizer ({x} : Set (Hbar z))).index =
       (Subgroup.centralizer ({ι x} : Set (Equiv.Perm (Fin 8)))).index := by
     rw [← hcomap]
@@ -166,10 +166,10 @@ theorem four_dvd_relIndex_H_of_not_mem_Xsub (S : Setting z E F) (a : G)
         Subgroup.centralizer ({x} : Set (Hbar z)) := by
     rintro _ ⟨h', hh', rfl⟩
     have hh'' : (h' : G) ∈ H z ⊓ Subgroup.centralizer ({y} : Set G) := hh'
-    rw [Subgroup.mem_centralizer_singleton_iff, QuotientGroup.mk'_apply, hx, ← QuotientGroup.mk_mul,
-      ← QuotientGroup.mk_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, QuotientGroup.mk'_apply, hx,
+      ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
     congr 1
-    exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hh''.2)
+    exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hh''.2).eq
   rw [relIndex_centralizer_H_eq S y]
   exact Dvd.dvd.mul_left (by rw [← h5] at h4; exact h4.trans (Subgroup.index_dvd_of_le hle)) _
 
@@ -191,7 +191,7 @@ theorem exists_mem_Xsub_apply_aVec_eq (S : Setting z E F) {a : G} {w : ℕ} (h :
     ∃ x ∈ Xsub S a, rhoLin S x (aVec S h.mem_Q) = Additive.ofMul (mkQbar S ⟨y, hyQ⟩) := by
   classical
   have : FiniteDimensional (ZMod 2) (Additive (QbarOf S)) := Module.Finite.of_finite
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   have hdim : finrank (ZMod 2) (Additive (QbarOf S)) < 16 := by
     rw [finrank_QbarOf_eq_two_mul S h.card_F, hw]
     norm_num

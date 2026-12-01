@@ -26,7 +26,7 @@ theorem specialLinear_map_slConjugation {m : ℕ} (ι : K →+* F) (D : GL (Fin 
       slConjugation m F (GeneralLinearGroup.map ι D) (SpecialLinearGroup.map ι x) := by
   apply Subtype.ext
   rw [SpecialLinearGroup.map_apply_coe, LinearFlag.coe_slConjugation,
-    LinearFlag.coe_slConjugation, SpecialLinearGroup.map_apply_coe, map_mul, map_mul,
+    LinearFlag.coe_slConjugation, SpecialLinearGroup.map_apply_coe, Matrix.map_mul, Matrix.map_mul,
     ← Matrix.GeneralLinearGroup.map_inv]
   rfl
 

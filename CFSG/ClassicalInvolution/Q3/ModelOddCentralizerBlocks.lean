@@ -276,13 +276,10 @@ theorem oddCoreIn_centralizer_eq_bot_of_mulEquiv (e : X ≃* X') (z : X)
     simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff]
     constructor
     · rintro ⟨y, hy, rfl⟩
-      simp only [MulEquiv.coe_toMonoidHom]
-      rw [← map_mul, ← map_mul, hy]
+      simpa only [MulEquiv.coe_toMonoidHom] using hy.map e.toMonoidHom
     · intro hx
       refine ⟨e.symm x, ?_, by simp⟩
-      apply e.injective
-      rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-      exact hx
+      simpa using hx.map e.symm.toMonoidHom
   have h1 := map_oddCoreIn_le e.toMonoidHom hmap
   rw [h, le_bot_iff] at h1
   exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp h1

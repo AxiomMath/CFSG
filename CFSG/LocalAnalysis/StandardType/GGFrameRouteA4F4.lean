@@ -114,7 +114,7 @@ theorem ggFrameA4Input_of_twoClasses {ι : Type} {M : CoxeterMatrix ι} (hTBF : 
         (MulAction.stabilizer (MulAut ↥Bs) z').comap
           ((ggAutomizer L Bs ⊔ ggAutomizer K Bs).subtype.comp e.toMonoidHom)
       have hT : (⊤ : Subgroup M.Group) ≤ T := by
-        rw [← M.toCoxeterSystem.subgroup_closure_range_simple, Subgroup.closure_le]
+        rw [← M.toCoxeterSystem.subgroupClosure_range_simple, Subgroup.closure_le]
         rintro _ ⟨i, rfl⟩
         simp only [CoxeterMatrix.toCoxeterSystem_simple]
         rw [SetLike.mem_coe, Subgroup.mem_comap, MulAction.mem_stabilizer_iff]

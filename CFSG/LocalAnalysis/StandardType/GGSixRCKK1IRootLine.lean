@@ -29,7 +29,7 @@ open CFSG.LieType.Universal CFSG.LieType.Steinberg CFSG.StandardType.RCKC1
 theorem rckExists_longRoot (M : LieUniversal) (hr : 0 < M.D.rank) :
     ∃ β : Fin M.D.rank → ℤ, β ∈ M.D.roots ∧ CFSG.StandardType.GGLongRoot M.D β := by
   obtain ⟨γ₀, hγ₀, hmax⟩ := CFSG.StandardType.exists_maxHeight (D := M.D) hr
-  exact ⟨γ₀, hγ₀, 1, γ₀, hγ₀, hmax, by rw [map_one, Module.End.one_apply]⟩
+  exact ⟨γ₀, hγ₀, 1, γ₀, hγ₀, hmax, by rw [map_one, one_apply_eq_self]⟩
 
 theorem rckRootLineAt_of_all {M : LieUniversal} {f : ℕ} (h : RCKRootLineAll M f) (hr : 0 < M.D.rank) :
     RCKRootLineAt M f := by
@@ -127,7 +127,7 @@ theorem rckRootLine_of_chevalleyExtras {K : Type} [Group K] {D : UniversalRootDa
       (CFSG.LieType.RootSystem.reflection D.cartan i β) = β := by
     have h := congrArg (fun f : Module.End ℤ (Fin D.rank → ℤ) => f β)
       (CFSG.LieType.RootSystem.reflection_mul_self (D.isFiniteType.apply_self i))
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hrefl : CFSG.LieType.RootSystem.reflection D.cartan i β ∈ D.roots := by
     have h := (CFSG.LieType.Steinberg.RootSystem.ofCartan D.isFiniteType D.divisible).refl_mem
       i β hβ

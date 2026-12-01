@@ -17,7 +17,7 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 private theorem presentation_eq : SporadicName.Fi22.presentation = Sporadic.fi22Presentation := rfl
 
 theorem nonempty_mulEquiv_carrier_Fi22
-    [IsSimpleGroup SporadicName.Fi22.Group] :
+    (h : IsSimpleGroup SporadicName.Fi22.Group) :
     Nonempty (SporadicName.Fi22.Group ≃* Blueprint.NativeSporadic.Carrier .Fi22) := by
   have : Nontrivial CFSG.Sporadic.Fi22.J :=
     nontrivial_of_two_le_natCard (k := 64561751654400) (by norm_num)
@@ -31,7 +31,7 @@ theorem nonempty_mulEquiv_carrier_Fi22
 theorem tcExcludedSporadic_Fi22 :
     TCExcludedSporadic .Fi22 :=
   tcExcludedSporadic_of_equiv .Fi22 (T := Blueprint.NativeSporadic.Carrier .Fi22)
-    (fun _ => nonempty_mulEquiv_carrier_Fi22) (by
+    (fun h => nonempty_mulEquiv_carrier_Fi22 h) (by
       obtain ⟨E, hE, hc⟩ := CFSG.SectionRank.Fi22_elementary_three_rank_four
       exact ⟨E, hE, 4, by norm_num, hc⟩)
 

@@ -48,7 +48,9 @@ theorem stroth_4_7_inv_conj_notMem_of_one_le :
   · have he_sq : e * e = (dD.c : G) ^ 2 ^ (m - 1) := by
       rcases hrel with hrel | hrel <;> exact hrel.e_sq
     have heC : e ∈ Subgroup.centralizer {(dD.c : G) ^ 2 ^ (m - 1)} :=
-      Subgroup.mem_centralizer_singleton_iff.2 (by rw [← he_sq, mul_assoc])
+      Subgroup.mem_centralizer_singleton_iff.2 (by
+        rw [← he_sq]
+        exact Commute.mul_right (Commute.refl e) (Commute.refl e))
     have hgc := Subgroup.mem_centralizer_singleton_iff.1 hg
     refine Stroth47Core.t200_mul_self_ne_c₁_of_eq_one dD (by omega)
       (Subgroup.mem_inf.2 ⟨hmem, Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ hg)

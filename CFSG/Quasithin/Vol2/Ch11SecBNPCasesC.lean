@@ -84,8 +84,8 @@ theorem isSolvable_kerIn_of_e22CasesNoN {H T M K : Subgroup Γ} (hc : E2.E22Case
       apply Subtype.ext
       simpa [j] using congrArg Subtype.val hab
     have : Group.IsSolvable ↥(commutator ↥J) := Group.isSolvable_of_isSolvable_injective hj
-    have hab : Group.IsSolvable (Abelianization ↥J) := inferInstance
-    refine Group.isSolvable_of_ker_le_range (commutator ↥J).subtype (Abelianization.of) ?_
-    rw [Abelianization.ker_of, Subgroup.range_subtype]
+    have hab : Group.IsSolvable (Group.Abelianization ↥J) := inferInstance
+    refine Group.isSolvable_of_ker_le_range (commutator ↥J).subtype Group.Abelianization.of ?_
+    rw [Group.Abelianization.ker_of, Subgroup.range_subtype]
 
 end CFSG.Quasithin.Vol2.Ch11.SecB

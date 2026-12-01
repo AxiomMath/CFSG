@@ -127,7 +127,7 @@ theorem fact12A5 : Fact12A5 := by
     have hmq : E3.mQuot E B < q := by
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       unfold E3.mQuot
-      rw [hrel, padicValNat_self]
+      rw [hrel, Nat.padicValNat_def, Nat.Prime.multiplicity_self]
       exact hq1
     have hfixB := hq B (fun _ h => h.1) hmq
     obtain ⟨wu, hwu⟩ := honto u hu

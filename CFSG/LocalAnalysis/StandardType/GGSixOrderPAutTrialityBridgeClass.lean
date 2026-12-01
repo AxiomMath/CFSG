@@ -14,20 +14,17 @@ namespace TriBridge
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.AlgebraicGroups
   CFSG.StandardType.Triality CFSG.RankThree.PartTwo.Sec8
 
-set_option linter.unusedSectionVars false
-
-
 section Lang
 
 variable {L : Type} [Field L] [IsAlgClosed L] [CharP L 2]
 
-theorem frobTwistGL_one_mem [Fact (Nat.Prime 2)] (e : ℕ) {g : ModGL TwistTag.D4.tag L}
+theorem frobTwistGL_one_mem (e : ℕ) {g : ModGL TwistTag.D4.tag L}
     (hg : g ∈ adjointGroup TwistTag.D4.tag L) :
     frobTwistGL TwistTag.D4.tag L 2 e 1 g ∈ adjointGroup TwistTag.D4.tag L := by
   rw [frobTwistGL_apply, one_mul, inv_one, mul_one]
   exact entrywiseFrobGL_mem 2 e hg
 
-theorem exists_inv_mul_frob_untw [Fact (Nat.Prime 2)] {e : ℕ} (he : 1 ≤ e)
+theorem exists_inv_mul_frob_untw {e : ℕ} (he : 1 ≤ e)
     {A : ModGL TwistTag.D4.tag L} (hA : frobTwistGL TwistTag.D4.tag L 2 e 1 A = A)
     (hirr : IsPointIrreducible L (transportPoints (modGLPoint TwistTag.D4.tag L)
       (graphCentralizer TwistTag.D4.tag L A))) :
@@ -38,16 +35,16 @@ theorem exists_inv_mul_frob_untw [Fact (Nat.Prime 2)] {e : ℕ} (he : 1 ≤ e)
       frobTwistGL TwistTag.D4.tag L 2 e 1 g ∈ graphCentralizer TwistTag.D4.tag L A := by
     intro g hg
     obtain ⟨hgG, hgc⟩ := Subgroup.mem_inf.1 hg
-    rw [Subgroup.mem_centralizer_singleton_iff] at hgc
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hgc
     refine Subgroup.mem_inf.2 ⟨frobTwistGL_one_mem e hgG, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     conv_lhs => rw [← hA]
     conv_rhs => rw [← hA]
     rw [← map_mul, ← map_mul, hgc]
   obtain ⟨-, -, -, hlang⟩ := exists_frobTwist_restriction 2 hZ he 1 hFZ
   exact hlang
 
-theorem exists_fixed_conj_of_lang_untw [Fact (Nat.Prime 2)] {e : ℕ} (he : 1 ≤ e)
+theorem exists_fixed_conj_of_lang_untw {e : ℕ} (he : 1 ≤ e)
     {A s x : ModGL TwistTag.D4.tag L} (hA : frobTwistGL TwistTag.D4.tag L 2 e 1 A = A)
     (hs : frobTwistGL TwistTag.D4.tag L 2 e 1 s = s)
     (hirr : IsPointIrreducible L (transportPoints (modGLPoint TwistTag.D4.tag L)
@@ -61,14 +58,14 @@ theorem exists_fixed_conj_of_lang_untw [Fact (Nat.Prime 2)] {e : ℕ} (he : 1 �
     rwa [map_mul, map_mul, map_inv, hs, hA] at h
   have hcZ : x * (F x)⁻¹ ∈ graphCentralizer TwistTag.D4.tag L A := by
     refine Subgroup.mem_inf.2 ⟨mul_mem hx (inv_mem (frobTwistGL_one_mem e hx)), ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     calc x * (F x)⁻¹ * A = x * ((F x)⁻¹ * A * F x) * (F x)⁻¹ := by group
       _ = x * s * x⁻¹ * (x * (F x)⁻¹) := by rw [← hFx]; group
       _ = A * (x * (F x)⁻¹) := by rw [hxs]
   obtain ⟨z, hzZ, hzc⟩ := exists_inv_mul_frob_untw he hA hirr _ hcZ
   have hzc' : z⁻¹ * F z = x * (F x)⁻¹ := hzc
   obtain ⟨hzG, hzA⟩ := Subgroup.mem_inf.1 hzZ
-  rw [Subgroup.mem_centralizer_singleton_iff] at hzA
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hzA
   refine ⟨z * x, mul_mem hzG hx, ?_, ?_⟩
   · have hFz : F z = z * (x * (F x)⁻¹) := by rw [← hzc']; group
     rw [map_mul, hFz]

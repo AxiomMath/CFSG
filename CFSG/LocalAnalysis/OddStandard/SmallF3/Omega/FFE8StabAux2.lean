@@ -85,7 +85,7 @@ theorem ffE8Stab_simAct_reflection {γ : simGroup Q} {μ : (ZMod 3)ˣ}
   apply LinearEquiv.ext
   intro x
   rw [coe_simAct, TauCeti.QuadraticMap.coe_reflectionOrthogonal,
-    TauCeti.QuadraticMap.coe_reflectionOrthogonal, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    TauCeti.QuadraticMap.coe_reflectionOrthogonal, mul_apply_eq_comp, mul_apply_eq_comp,
     ← ffE8Stab_reflection_apply hγ w]
   simp [LinearEquiv.coe_inv]
 
@@ -101,7 +101,7 @@ theorem ffE8Stab_conj_mem_normalizer {ε : ZMod 3} (hε : ε = 1 ∨ ε = -1)
     intro x
     have h := congrArg (fun g : OGroup Q =>
       ((g : OGroup Q) : V ≃ₗ[ZMod 3] V) ((γ : V ≃ₗ[ZMod 3] V) x)) hz
-    simp only [coe_simAct, LinearEquiv.mul_apply, LinearEquiv.coe_inv,
+    simp only [coe_simAct, mul_apply_eq_comp, LinearEquiv.coe_inv,
       LinearEquiv.symm_apply_apply] at h
     exact h.symm
   have hne : -ε ≠ 0 := by rcases hε with rfl | rfl <;> decide

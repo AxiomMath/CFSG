@@ -17,7 +17,7 @@ theorem four_dvd_card_sub_card_fixedBy {G : Type*} [Group G] {Ω : Type*} [MulAc
   have : Fintype Ω := Fintype.ofFinite Ω
   let π : G →* Equiv.Perm Ω := MulAction.toPermHom G Ω
   have hsign : Equiv.Perm.sign (π t) = 1 := by
-    have h := Abelianization.commutator_subset_ker
+    have h := Group.Abelianization.commutator_le_ker
       ((Equiv.Perm.sign : Equiv.Perm Ω →* ℤˣ).comp π) htG
     exact MonoidHom.mem_ker.mp h
   have hpow : π t ^ 2 = 1 := by rw [← map_pow, ht, map_one]

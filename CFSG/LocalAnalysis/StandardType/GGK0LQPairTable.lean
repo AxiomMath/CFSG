@@ -365,33 +365,33 @@ theorem lq_pair_ncard_table
     dsimp only [absTag] at ⊢
     interval_cases y <;> interval_cases x <;>
       (try (exfalso; exact absurd hadj (by decide))) <;>
-      (try (rw [ite_eq_left (by decide)])) <;>
+      (rw [ite_eq_left (by decide)]) <;>
       (first | apply lk0xlqpair_ncard_six) <;>
       (try (exact lk0xlqpair_noG2_E6)) <;>
       (try decide) <;>
-      (try (rw [isRoot_iff_mem_artifactRoots]; decide))
+      (rw [isRoot_iff_mem_artifactRoots]; decide)
   case E7 =>
     change y < 8 at hy
     change 0 < (K0Diag.adj k0E7Diag x y) at hadj
     dsimp only [absTag] at ⊢
     interval_cases y <;> interval_cases x <;>
       (try (exfalso; exact absurd hadj (by decide))) <;>
-      (try (rw [ite_eq_left (by decide)])) <;>
+      (rw [ite_eq_left (by decide)]) <;>
       (first | apply lk0xlqpair_ncard_six) <;>
       (try (exact lk0xlqpair_noG2_E7)) <;>
       (try decide) <;>
-      (try (rw [isRoot_iff_mem_artifactRoots]; decide))
+      (rw [isRoot_iff_mem_artifactRoots]; decide)
   case E8 =>
     change y < 9 at hy
     change 0 < (K0Diag.adj k0E8Diag x y) at hadj
     dsimp only [absTag] at ⊢
     interval_cases y <;> interval_cases x <;>
       (try (exfalso; exact absurd hadj (by decide))) <;>
-      (try (rw [ite_eq_left (by decide)])) <;>
+      (rw [ite_eq_left (by decide)]) <;>
       (first | apply lk0xlqpair_ncard_six) <;>
       (try (exact lk0xlqpair_noG2_E8)) <;>
       (try decide) <;>
-      (try (rw [isRoot_iff_mem_artifactRoots]; decide))
+      (rw [isRoot_iff_mem_artifactRoots]; decide)
   case F4 =>
     change y < 5 at hy
     change 0 < (K0Diag.adj k0F4Diag x y) at hadj
@@ -403,7 +403,7 @@ theorem lq_pair_ncard_table
       (first | apply lk0xlqpair_ncard_six | apply lk0xlqpair_ncard_eight) <;>
       (try (exact lk0xlqpair_noG2_F4)) <;>
       (try decide) <;>
-      (try (rw [isRoot_iff_mem_artifactRoots]; decide))
+      (rw [isRoot_iff_mem_artifactRoots]; decide)
 
 end CFSG.StandardType.GGK0LQ
 

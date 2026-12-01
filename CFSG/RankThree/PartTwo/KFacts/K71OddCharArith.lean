@@ -13,18 +13,56 @@ open Finset
 
 variable {q : ℕ}
 
+namespace PadicValNatAux
+
+variable {p a b n : ℕ}
+
+theorem mul [Fact p.Prime] (ha : a ≠ 0) (hb : b ≠ 0) :
+    padicValNat p (a * b) = padicValNat p a + padicValNat p b := by
+  simp only [Nat.padicValNat_def]
+  exact Nat.multiplicity_mul ha hb
+
+theorem pow [Fact p.Prime] (a n : ℕ) :
+    padicValNat p (a ^ n) = n * padicValNat p a := by
+  simp only [Nat.padicValNat_def]
+  exact Nat.multiplicity_pow a n
+
+theorem self (hp : 1 < p) : padicValNat p p = 1 := by
+  simp only [Nat.padicValNat_def]
+  exact Nat.multiplicity_self hp
+
+theorem eq_zero_of_not_dvd (h : ¬ p ∣ n) : padicValNat p n = 0 := by
+  simp only [Nat.padicValNat_def]
+  exact multiplicity_eq_zero_of_not_dvd h
+
+theorem pow_two_sub_one {x n : ℕ} (h1x : 1 < x) (hx : ¬ 2 ∣ x) (hn : n ≠ 0)
+    (hneven : Even n) :
+    padicValNat 2 (x ^ n - 1) + 1 =
+      padicValNat 2 (x + 1) + padicValNat 2 (x - 1) + padicValNat 2 n := by
+  simpa only [Nat.padicValNat_def] using Nat.multiplicity_pow_two_sub_one h1x hx hn hneven
+
+theorem dvd_iff_le [Fact p.Prime] (ha : a ≠ 0) : p ^ n ∣ a ↔ n ≤ padicValNat p a := by
+  simp only [Nat.padicValNat_def]
+  exact multiplicity_dvd_iff_le ha
+
+theorem pow_dvd {p n : ℕ} : p ^ padicValNat p n ∣ n := by
+  simp only [Nat.padicValNat_def]
+  exact pow_multiplicity_dvd p n
+
+end PadicValNatAux
+
 theorem two_pow_padicValNat_le {n : ℕ} (hn : n ≠ 0) : 2 ^ padicValNat 2 n ≤ n :=
-  Nat.le_of_dvd (Nat.pos_of_ne_zero hn) pow_padicValNat_dvd
+  Nat.le_of_dvd (Nat.pos_of_ne_zero hn) PadicValNatAux.pow_dvd
 
 theorem padicValNat_odd_pow_mul (hq : Odd q) (a : ℕ) {x : ℕ} (hx : x ≠ 0) :
     padicValNat 2 (q ^ a * x) = padicValNat 2 x := by
-  rw [padicValNat.mul (pow_ne_zero _ hq.pos.ne') hx, padicValNat.pow,
-    padicValNat.eq_zero_of_not_dvd hq.not_two_dvd_nat, mul_zero, zero_add]
+  rw [PadicValNatAux.mul (pow_ne_zero _ hq.pos.ne') hx, PadicValNatAux.pow,
+    PadicValNatAux.eq_zero_of_not_dvd hq.not_two_dvd_nat, mul_zero, zero_add]
 
 theorem padicValNat_eq_one_of_mod_four {n : ℕ} (hn : n % 4 = 2) : padicValNat 2 n = 1 := by
   obtain ⟨k, rfl⟩ : ∃ k, n = 2 * (2 * k + 1) := ⟨n / 4, by omega⟩
-  rw [padicValNat.mul two_ne_zero (by omega), padicValNat.self one_lt_two,
-    padicValNat.eq_zero_of_not_dvd (by omega)]
+  rw [PadicValNatAux.mul two_ne_zero (by omega), PadicValNatAux.self one_lt_two,
+    PadicValNatAux.eq_zero_of_not_dvd (by omega)]
 
 theorem padicValNat_sub_one_eq_one_or (hq : Odd q) :
     padicValNat 2 (q - 1) = 1 ∨ padicValNat 2 (q + 1) = 1 := by
@@ -35,15 +73,15 @@ theorem padicValNat_sub_one_eq_one_or (hq : Odd q) :
 
 theorem padicValNat_sq_sub_one (hq : Odd q) (hq1 : 1 < q) :
     padicValNat 2 (q ^ 2 - 1) = padicValNat 2 (q - 1) + padicValNat 2 (q + 1) := by
-  have h := padicValNat.pow_two_sub_one hq1 hq.not_two_dvd_nat two_ne_zero even_two
-  rw [padicValNat.self one_lt_two] at h
+  have h := PadicValNatAux.pow_two_sub_one hq1 hq.not_two_dvd_nat two_ne_zero even_two
+  rw [PadicValNatAux.self one_lt_two] at h
   omega
 
 theorem padicValNat_pow_two_mul_sub_one (hq : Odd q) (hq1 : 1 < q) {k : ℕ} (hk : k ≠ 0) :
     padicValNat 2 (q ^ (2 * k) - 1) = padicValNat 2 (q ^ 2 - 1) + padicValNat 2 k := by
-  have h := padicValNat.pow_two_sub_one hq1 hq.not_two_dvd_nat (n := 2 * k) (by omega)
+  have h := PadicValNatAux.pow_two_sub_one hq1 hq.not_two_dvd_nat (n := 2 * k) (by omega)
     (even_two_mul k)
-  rw [padicValNat.mul two_ne_zero hk, padicValNat.self one_lt_two] at h
+  rw [PadicValNatAux.mul two_ne_zero hk, PadicValNatAux.self one_lt_two] at h
   rw [padicValNat_sq_sub_one hq hq1]
   omega
 
@@ -56,14 +94,14 @@ theorem padicValNat_pow_three_sub_one (hq : Odd q) (hq1 : 1 < q) :
     omega
   have h1 : 2 * s + 1 - 1 ≠ 0 := by omega
   have h2 : ¬ 2 ∣ 2 * (2 * s ^ 2 + 3 * s + 1) + 1 := by omega
-  rw [he, padicValNat.mul h1 (by omega), padicValNat.eq_zero_of_not_dvd h2, add_zero]
+  rw [he, PadicValNatAux.mul h1 (by omega), PadicValNatAux.eq_zero_of_not_dvd h2, add_zero]
 
 theorem padicValNat_pow_three_add_one (hq : Odd q) :
     padicValNat 2 (q ^ 3 + 1) = padicValNat 2 (q + 1) := by
   obtain ⟨s, rfl⟩ := hq
   have he : (2 * s + 1) ^ 3 + 1 = (2 * s + 1 + 1) * (2 * (s * (2 * s + 1)) + 1) := by ring
   have h2 : ¬ 2 ∣ 2 * (s * (2 * s + 1)) + 1 := by omega
-  rw [he, padicValNat.mul (by omega) (by omega), padicValNat.eq_zero_of_not_dvd h2, add_zero]
+  rw [he, PadicValNatAux.mul (by omega) (by omega), PadicValNatAux.eq_zero_of_not_dvd h2, add_zero]
 
 theorem padicValNat_pow_sub_one_le_of_odd (hq : Odd q) (hq1 : 1 < q) {j : ℕ} (hj : Odd j) :
     padicValNat 2 (q ^ j - 1) ≤ padicValNat 2 (q ^ 2 - 1) := by
@@ -75,9 +113,9 @@ theorem padicValNat_pow_sub_one_le_of_odd (hq : Odd q) (hq1 : 1 < q) {j : ℕ} (
     rw [mul_comm, pow_mul]
     exact Nat.sub_one_dvd_pow_sub_one _ _
   have hle : padicValNat 2 (q ^ j - 1) ≤ padicValNat 2 (q ^ (2 * j) - 1) :=
-    (padicValNat_dvd_iff_le h2j).mp (pow_padicValNat_dvd.trans hdvd)
+    (PadicValNatAux.dvd_iff_le h2j).mp (dvd_trans PadicValNatAux.pow_dvd hdvd)
   rwa [padicValNat_pow_two_mul_sub_one hq hq1 hj0,
-    padicValNat.eq_zero_of_not_dvd hj.not_two_dvd_nat, add_zero] at hle
+    PadicValNatAux.eq_zero_of_not_dvd hj.not_two_dvd_nat, add_zero] at hle
 
 theorem two_pow_padicValNat_sq_sub_one_le (hq : Odd q) (hq1 : 1 < q) :
     2 ^ padicValNat 2 (q ^ 2 - 1) ≤ 2 * (q + 1) := by
@@ -256,12 +294,12 @@ theorem two_pow_padicValNat_su3_le (hq : Odd q) (hq1 : 1 < q) :
 theorem padicValNat_pow_four_sub_one (hq : Odd q) (hq1 : 1 < q) :
     padicValNat 2 (q ^ 4 - 1) = padicValNat 2 (q ^ 2 - 1) + 1 := by
   have h := padicValNat_pow_two_mul_sub_one hq hq1 (k := 2) two_ne_zero
-  rwa [padicValNat.self one_lt_two] at h
+  rwa [PadicValNatAux.self one_lt_two] at h
 
 theorem padicValNat_pow_six_sub_one (hq : Odd q) (hq1 : 1 < q) :
     padicValNat 2 (q ^ 6 - 1) = padicValNat 2 (q ^ 2 - 1) := by
   have h := padicValNat_pow_two_mul_sub_one hq hq1 (k := 3) (by norm_num)
-  rwa [padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3), add_zero] at h
+  rwa [PadicValNatAux.eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3), add_zero] at h
 
 theorem pow_sub_one_ne_zero (hq1 : 1 < q) {j : ℕ} (hj : j ≠ 0) : q ^ j - 1 ≠ 0 := by
   have : 1 < q ^ j := Nat.one_lt_pow hj hq1
@@ -295,7 +333,7 @@ theorem two_pow_mul_le_slOrd (hq : Odd q) (hq3 : 3 ≤ q) {n : ℕ} (hn : 3 ≤ 
     have h2 := pow_sub_one_ne_zero hq1 (j := 2) (by norm_num)
     have h3 := pow_sub_one_ne_zero hq1 (j := 3) (by norm_num)
     rw [show 3 * (3 - 1) / 2 = 3 by norm_num, hprod,
-      padicValNat_odd_pow_mul hq _ (Nat.mul_ne_zero h2 h3), padicValNat.mul h2 h3, pow_mul']
+      padicValNat_odd_pow_mul hq _ (Nat.mul_ne_zero h2 h3), PadicValNatAux.mul h2 h3, pow_mul']
     calc (2 ^ (padicValNat 2 (q ^ 2 - 1) + padicValNat 2 (q ^ 3 - 1))) ^ 8 * (q - 1) ^ 3
         ≤ (2 * (q ^ 2 - 1)) ^ 8 * (q - 1) ^ 3 :=
           Nat.mul_le_mul_right _ (Nat.pow_le_pow_left (two_pow_padicValNat_sl_three_le hq hq3) 8)
@@ -310,7 +348,7 @@ theorem two_pow_mul_le_slOrd (hq : Odd q) (hq3 : 3 ≤ q) {n : ℕ} (hn : 3 ≤ 
             Nat.pow_le_pow_left (two_pow_padicValNat_pow_sub_one_le hq hq1 (by omega)) 8
         _ ≤ (q ^ (n + 1 - 1) * (q ^ (n + 1) - 1)) ^ 3 := poly_step hq3 (by omega)
         _ = (q ^ n * (q ^ (n + 1) - 1)) ^ 3 := by rw [Nat.add_sub_cancel]
-    rw [slOrd_succ q (by omega), padicValNat.mul (slOrd_pos hq1 n).ne' hF]
+    rw [slOrd_succ q (by omega), PadicValNatAux.mul (slOrd_pos hq1 n).ne' hF]
     calc 2 ^ (8 * (padicValNat 2 (q ^ (n * (n - 1) / 2) * ∏ j ∈ Icc 2 n, (q ^ j - 1)) +
           padicValNat 2 (q ^ n * (q ^ (n + 1) - 1)))) * (q - 1) ^ 3
         = (2 ^ (8 * padicValNat 2 (q ^ (n * (n - 1) / 2) * ∏ j ∈ Icc 2 n, (q ^ j - 1))) *
@@ -328,7 +366,7 @@ theorem two_pow_le_of_mul_eq_slOrd (hq : Odd q) (hq3 : 3 ≤ q) {n N g : ℕ} (h
   have hg0 : g ≠ 0 := by rintro rfl; simp at hA
   have hgq : g ≤ q - 1 := Nat.le_of_dvd (by omega) hg
   have h := two_pow_mul_le_slOrd hq hq3 hn
-  rw [← hN, padicValNat.mul hN0 hg0] at h
+  rw [← hN, PadicValNatAux.mul hN0 hg0] at h
   have : 2 ^ (8 * padicValNat 2 N) * g ^ 3 ≤ N ^ 3 * g ^ 3 :=
     calc 2 ^ (8 * padicValNat 2 N) * g ^ 3
         ≤ 2 ^ (8 * (padicValNat 2 N + padicValNat 2 g)) * (q - 1) ^ 3 :=
@@ -368,7 +406,7 @@ theorem two_pow_le_spOrd (hq : Odd q) (hq3 : 3 ≤ q) {r : ℕ} (hr : 3 ≤ r �
         ring
       rw [show 3 ^ 2 = 9 by norm_num, hprod,
         padicValNat_odd_pow_mul hq _ (Nat.mul_ne_zero (Nat.mul_ne_zero h2 h4) h6),
-        padicValNat.mul (Nat.mul_ne_zero h2 h4) h6, padicValNat.mul h2 h4, h24, h26, pow_mul']
+        PadicValNatAux.mul (Nat.mul_ne_zero h2 h4) h6, PadicValNatAux.mul h2 h4, h24, h26, pow_mul']
       calc (2 ^ (padicValNat 2 (q ^ 2 - 1) + (padicValNat 2 (q ^ 2 - 1) + 1) +
             padicValNat 2 (q ^ 2 - 1))) ^ 8
           = (2 * (2 ^ padicValNat 2 (q ^ 2 - 1)) ^ 3) ^ 8 := by ring
@@ -386,7 +424,7 @@ theorem two_pow_le_spOrd (hq : Odd q) (hq3 : 3 ≤ q) {r : ℕ} (hr : 3 ≤ r �
         calc (2 ^ padicValNat 2 (q ^ (2 * (r + 1)) - 1)) ^ 8 ≤ ((q + 1) * (2 * (r + 1))) ^ 8 :=
               Nat.pow_le_pow_left (two_pow_padicValNat_pow_sub_one_le hq hq1 (by omega)) 8
           _ ≤ _ := poly_step hq3 (by omega)
-      rw [spOrd_succ, padicValNat.mul (spOrd_pos hq1 r).ne' hF]
+      rw [spOrd_succ, PadicValNatAux.mul (spOrd_pos hq1 r).ne' hF]
       calc 2 ^ (8 * (padicValNat 2 (q ^ (r ^ 2) * ∏ j ∈ Icc 1 r, (q ^ (2 * j) - 1)) +
             padicValNat 2 (q ^ (2 * (r + 1) - 1) * (q ^ (2 * (r + 1)) - 1))))
           = 2 ^ (8 * padicValNat 2 (q ^ (r ^ 2) * ∏ j ∈ Icc 1 r, (q ^ (2 * j) - 1))) *
@@ -398,7 +436,7 @@ theorem two_pow_le_spOrd (hq : Odd q) (hq3 : 3 ≤ q) {r : ℕ} (hr : 3 ≤ r �
   · have hprod : ∏ j ∈ Icc 1 2, (q ^ (2 * j) - 1) = (q ^ 2 - 1) * (q ^ 4 - 1) := by
       rw [show Icc 1 2 = {1, 2} by rfl, prod_pair (by norm_num)]
     rw [show 2 ^ 2 = 4 by norm_num, hprod, padicValNat_odd_pow_mul hq _ (Nat.mul_ne_zero h2 h4),
-      padicValNat.mul h2 h4, h24, pow_mul']
+      PadicValNatAux.mul h2 h4, h24, pow_mul']
     calc (2 ^ (padicValNat 2 (q ^ 2 - 1) + (padicValNat 2 (q ^ 2 - 1) + 1))) ^ 8
         = (2 * (2 ^ padicValNat 2 (q ^ 2 - 1)) ^ 2) ^ 8 := by ring
       _ ≤ (2 * (2 * (q + 1)) ^ 2) ^ 8 :=
@@ -414,7 +452,7 @@ theorem two_pow_le_of_mul_two_eq_spOrd (hq : Odd q) (hq3 : 3 ≤ q) {r N : ℕ}
   rw [← hN] at hA
   have hN0 : N ≠ 0 := by rintro rfl; simp at hA
   have h := two_pow_le_spOrd hq hq3 hr
-  rw [← hN, padicValNat.mul hN0 two_ne_zero, padicValNat.self one_lt_two] at h
+  rw [← hN, PadicValNatAux.mul hN0 two_ne_zero, PadicValNatAux.self one_lt_two] at h
   have : 2 ^ (8 * padicValNat 2 N) * 256 ≤ N ^ 3 * 256 :=
     calc 2 ^ (8 * padicValNat 2 N) * 256 = 2 ^ (8 * (padicValNat 2 N + 1)) := by ring
       _ ≤ 32 * (N * 2) ^ 3 := h
@@ -431,7 +469,7 @@ theorem two_pow_le_of_mul_two_eq_psl_two (hq : Odd q) (hq1 : 1 < q) {N : ℕ}
     omega
   have hv : padicValNat 2 N + 1 = padicValNat 2 (q ^ 2 - 1) := by
     have h := congrArg (padicValNat 2) hN
-    rw [padicValNat.mul hN0 two_ne_zero, padicValNat.self one_lt_two,
+    rw [PadicValNatAux.mul hN0 two_ne_zero, PadicValNatAux.self one_lt_two,
       show q * (q ^ 2 - 1) = q ^ 1 * (q ^ 2 - 1) by rw [pow_one],
       padicValNat_odd_pow_mul hq _ h2] at h
     exact h
@@ -456,7 +494,7 @@ theorem two_pow_le_g2 (hq : Odd q) (hq3 : 3 ≤ q) :
   have h2 := pow_sub_one_ne_zero hq1 (j := 2) (by norm_num)
   have h6 := pow_sub_one_ne_zero hq1 (j := 6) (by norm_num)
   have he := two_pow_padicValNat_sq_sub_one_le hq hq1
-  rw [mul_assoc, padicValNat_odd_pow_mul hq _ (Nat.mul_ne_zero h6 h2), padicValNat.mul h6 h2,
+  rw [mul_assoc, padicValNat_odd_pow_mul hq _ (Nat.mul_ne_zero h6 h2), PadicValNatAux.mul h6 h2,
     padicValNat_pow_six_sub_one hq hq1, ← mul_assoc]
   calc 2 ^ (8 * (padicValNat 2 (q ^ 2 - 1) + padicValNat 2 (q ^ 2 - 1)))
       = ((2 ^ padicValNat 2 (q ^ 2 - 1)) ^ 2) ^ 8 := by ring
@@ -477,8 +515,8 @@ theorem two_pow_le_of_mul_eq_su3 (hq : Odd q) (hq1 : 1 < q) {N g : ℕ}
   have hN0 : N ≠ 0 := by rintro rfl; omega
   have hv : padicValNat 2 N = padicValNat 2 (q ^ 2 - 1) + padicValNat 2 (q ^ 3 + 1) := by
     have h := congrArg (padicValNat 2) hN
-    rw [padicValNat.mul hN0 hg0, padicValNat.eq_zero_of_not_dvd hg2, add_zero, mul_assoc,
-      padicValNat_odd_pow_mul hq _ (Nat.mul_ne_zero h2 h3), padicValNat.mul h2 h3] at h
+    rw [PadicValNatAux.mul hN0 hg0, PadicValNatAux.eq_zero_of_not_dvd hg2, add_zero, mul_assoc,
+      padicValNat_odd_pow_mul hq _ (Nat.mul_ne_zero h2 h3), PadicValNatAux.mul h2 h3] at h
     exact h
   have hb : 2 ^ padicValNat 2 N ≤ 2 * (q + 1) ^ 2 := hv ▸ two_pow_padicValNat_su3_le hq hq1
   have hq5 : 5 ≤ q := by

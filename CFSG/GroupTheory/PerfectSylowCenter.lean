@@ -48,7 +48,7 @@ theorem center_subgroupOf_sylow_le_frattini [Group.IsPerfect Q] (P : Sylow p Q) 
     rw [htr]
     congr 1
   have hker : π.transfer (z : Q) = 1 := by
-    refine Abelianization.commutator_subset_ker π.transfer ?_
+    refine Group.Abelianization.commutator_le_ker π.transfer ?_
     rw [Group.IsPerfect.commutator_eq_top]
     exact Subgroup.mem_top _
   have hpow : (π zP) ^ (P : Subgroup Q).index = 1 := hval ▸ hker
@@ -75,7 +75,7 @@ theorem not_isCyclic_sylow_quotient_of_center [Group.IsPerfect Q]
   have hS₀nc : ¬ IsCyclic ↥(S₀ : Subgroup (Q ⧸ Z₀)) := by
     intro hcyc
     obtain ⟨g, hgS⟩ :=
-      (Subgroup.isCyclic_iff_exists_zpowers_eq_top (S₀ : Subgroup (Q ⧸ Z₀))).mp hcyc
+      (Subgroup.isCyclic_iff_exists_zpowers_eq (S₀ : Subgroup (Q ⧸ Z₀))).mp hcyc
     have hg_mem : g ∈ (P : Subgroup Q).map π := by
       rw [← hS₀coe, ← hgS]
       exact Subgroup.mem_zpowers g
@@ -109,7 +109,7 @@ theorem not_isCyclic_sylow_quotient_of_center [Group.IsPerfect Q]
       have : IsCoatomic (Subgroup ↥(P : Subgroup Q)) := Finite.to_isCoatomic
       exact frattini_nongenerating hsup
     have hcycTop : IsCyclic ↥(⊤ : Subgroup ↥(P : Subgroup Q)) :=
-      (Subgroup.isCyclic_iff_exists_zpowers_eq_top
+      (Subgroup.isCyclic_iff_exists_zpowers_eq
         (⊤ : Subgroup ↥(P : Subgroup Q))).mpr ⟨xP, hxPtop⟩
     exact hPnc (Subgroup.topEquiv.isCyclic.mp hcycTop)
   intro S hScyc

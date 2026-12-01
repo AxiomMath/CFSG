@@ -69,7 +69,7 @@ theorem fixed_card_cases
     rw [← hg,pow_orderOf_eq_one]
     rfl
   have hm := Equiv.Perm.card_fixedPoints_modEq (f := a) (p := 5) (n := 1)
-    (by simpa only [pow_one] using ha)
+    (by funext x; exact congrFun ha x)
   change Fintype.card X % 5 = Fintype.card (Function.fixedPoints g.val) % 5 at hm
   rw [hcard,← Nat.card_eq_fintype_card] at hm
   exact Or.inl (by omega)

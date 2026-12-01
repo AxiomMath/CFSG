@@ -25,9 +25,11 @@ theorem p_dvd_card_SL_of_orderOf_eq {K : Type} [Field K] [Finite K] {n p : ℕ} 
     exact (dvd_pow_sub_one_iff hq1 hord).2 dvd_rfl
   have hne : Fintype.card K ^ n - 1 ≠ 0 :=
     Nat.sub_ne_zero_of_lt (one_lt_pow₀ Fintype.one_lt_card (by omega))
-  have hpos : 0 < padicValNat p (Fintype.card K ^ n - 1) := one_le_padicValNat_of_dvd hne hdvd
-  rw [← hval] at hpos
-  exact dvd_of_one_le_padicValNat hpos
+  have hpos : 0 < padicValNat p (Fintype.card K ^ n - 1) := by
+    rw [Nat.padicValNat_def]
+    exact one_le_multiplicity_of_dvd hne hdvd
+  rw [← hval, Nat.padicValNat_def] at hpos
+  exact dvd_of_one_le_multiplicity hpos
 
 section Layer
 

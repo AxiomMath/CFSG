@@ -59,7 +59,7 @@ theorem stmtCPUShortBlock_holds :
     intro X
     rw [← NQBlock.map_inSubgroup_pCore]
     unfold inSubgroup pCoreOf
-    try with_reducible rfl
+    with_reducible rfl
   have hSmap : S.map B.subtype = R := by
     rw [hS, subgroupOf_map_subtype, inf_eq_left.mpr hRB]
   have hSO' : S = pCoreOf 2 (normalizer (S : Set ↥B)) := by

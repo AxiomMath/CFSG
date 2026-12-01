@@ -21,8 +21,8 @@ theorem map_centralizer_singleton_of_injective {C M : Type*} [Group C] [Group M]
   ext y
   constructor
   · rintro ⟨c, hc, rfl⟩
-    refine ⟨⟨c, rfl⟩, mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hc]
+    exact ⟨⟨c, rfl⟩, mem_centralizer_singleton_iff.2
+      ((mem_centralizer_singleton_iff.1 hc).map F)⟩
   · rintro ⟨⟨c, rfl⟩, hc⟩
     refine ⟨c, mem_centralizer_singleton_iff.2 (hF ?_), rfl⟩
     rw [map_mul, map_mul]
@@ -71,7 +71,7 @@ theorem exists_quadratic_frobenius {K : Type} [Field K] [Finite K] (hK2 : ringCh
   obtain ⟨δ, hδ⟩ := FiniteField.exists_nonsquare hK2
   set P : Polynomial K := Polynomial.X ^ 2 - Polynomial.C δ with hP
   have hirr : Irreducible P := by
-    apply X_pow_sub_C_irreducible_of_prime Nat.prime_two
+    apply irreducible_X_pow_sub_C_of_prime Nat.prime_two
     intro c hc
     exact hδ ⟨c, by rw [← hc, sq]⟩
   have : Fact (Irreducible P) := ⟨hirr⟩
@@ -315,8 +315,7 @@ theorem exists_trace_eq_algebraMap {K K₂ : Type} [Field K] [Field K₂] [Algeb
   refine ⟨conjSL P (Matrix.SpecialLinearGroup.map (algebraMap K K₂) X₀),
     ⟨_, ⟨X₀, rfl⟩, rfl⟩, ?_⟩
   rw [coe_conjSL, Matrix.trace_units_conj, Matrix.trace_fin_two,
-    Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
-    Matrix.map_apply]
+    Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply, Matrix.map_apply]
   simp [X₀]
 
 end SteinbergBN

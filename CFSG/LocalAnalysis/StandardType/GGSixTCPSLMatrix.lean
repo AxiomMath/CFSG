@@ -86,7 +86,7 @@ theorem card_le_of_nonpow_matrix {N p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hginj : ∀ i j (w : Fˣ), g i = g j * Matrix.GeneralLinearGroup.scalar (Fin N) w → i = j) :
     ∃ n, N = p * n ∧ Nat.card ι ≤ p ^ n := by
   classical
-  have hirr : Irreducible (X ^ p - C (u : F)) := X_pow_sub_C_irreducible_of_prime hp hu
+  have hirr : Irreducible (X ^ p - C (u : F)) := irreducible_X_pow_sub_C_of_prime hp hu
   have : Fact (Irreducible (X ^ p - C (u : F))) := ⟨hirr⟩
   have hne : (X ^ p - C (u : F)) ≠ 0 := hirr.ne_zero
   have : Module.Finite F (AdjoinRoot (X ^ p - C (u : F))) := (AdjoinRoot.powerBasis hne).finite

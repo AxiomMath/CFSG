@@ -35,9 +35,9 @@ private theorem isSolvable_pi_of_finite' {ι : Type*} [Finite ι] {H : ι → Ty
   intro x hx
   rw [Subgroup.mem_bot]
   funext i
-  have h1 : x i ∈ derivedSeries (H i) (Finset.univ.sup n) :=
-    map_derivedSeries_le_derivedSeries (Pi.evalMonoidHom H i) _ ⟨x, hx, rfl⟩
-  have h2 := derivedSeries_antitone (H i) (Finset.le_sup (Finset.mem_univ i)) h1
+  have h1 : x i ∈ Subgroup.derivedSeries (H i) (Finset.univ.sup n) :=
+    Subgroup.map_derivedSeries_le_derivedSeries (Pi.evalMonoidHom H i) _ ⟨x, hx, rfl⟩
+  have h2 := Subgroup.derivedSeries_antitone (H i) (Finset.le_sup (Finset.mem_univ i)) h1
   rw [hn i] at h2
   exact Subgroup.mem_bot.1 h2
 

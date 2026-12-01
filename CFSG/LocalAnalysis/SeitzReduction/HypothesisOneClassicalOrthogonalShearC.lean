@@ -31,7 +31,7 @@ abbrev Comm {F : Type*} [FunLike F V V] (T : F) (g : V ≃ₗ[K] V) : Prop :=
 
 theorem Comm.mul {F : Type*} [FunLike F V V] {T : F} {g g' : V ≃ₗ[K] V} (h : Comm T g)
     (h' : Comm T g') : Comm T (g * g') := fun v => by
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, h, h']
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, h, h']
 
 theorem Comm.inv {F : Type*} [FunLike F V V] {T : F} {g : V ≃ₗ[K] V} (h : Comm T g) :
     Comm T g⁻¹ := fun v => by

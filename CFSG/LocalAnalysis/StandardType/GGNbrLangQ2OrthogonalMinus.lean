@@ -207,7 +207,7 @@ theorem q2_orthogonalMinus : Q2RowSolverInput .orthogonalMinus := by
   have hcent_eq : Subgroup.centralizer ({s} : Set ↥(LargeEvenOmega ⇑Φ)) = Cc := by
     ext g
     simp only [Cc, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.coe_subtype, Subtype.ext_iff, Subgroup.coe_mul]
+      Subgroup.coe_subtype, Commute, SemiconjBy, Subtype.ext_iff, Subgroup.coe_mul]
   have hAΩCc : AΩ ≤ Cc := by
     intro x hx
     change x ∈ σ.range at hx

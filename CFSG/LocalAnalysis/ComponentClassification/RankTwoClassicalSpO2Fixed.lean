@@ -139,13 +139,13 @@ theorem eq_top_of_basisScale_basisSwap {c : E} (hc : c ≠ 1) (W : Submodule E U
   val := basisScale b c i
   inv := basisScale b (c⁻¹ : Eˣ) i
   val_inv := b.ext fun k => by
-    rw [Module.End.mul_apply, basisScale_basis, Module.End.one_apply]
+    rw [mul_apply_eq_comp, basisScale_basis, one_apply_eq_self]
     by_cases hk : k = i
     · simp only [hk, ↓reduceIte, map_smul, basisScale_basis, smul_smul]
       rw [← Units.val_mul, inv_mul_cancel, Units.val_one, one_smul]
     · simp only [hk, ↓reduceIte, basisScale_basis]
   inv_val := b.ext fun k => by
-    rw [Module.End.mul_apply, basisScale_basis, Module.End.one_apply]
+    rw [mul_apply_eq_comp, basisScale_basis, one_apply_eq_self]
     by_cases hk : k = i
     · simp only [hk, ↓reduceIte, map_smul, basisScale_basis, smul_smul]
       rw [← Units.val_mul, mul_inv_cancel, Units.val_one, one_smul]
@@ -155,11 +155,11 @@ theorem eq_top_of_basisScale_basisSwap {c : E} (hc : c ≠ 1) (W : Submodule E U
   val := basisSwap b i j
   inv := basisSwap b i j
   val_inv := b.ext fun k => by
-    rw [Module.End.mul_apply, basisSwap_basis, basisSwap_basis, Equiv.swap_apply_self,
-      Module.End.one_apply]
+    rw [mul_apply_eq_comp, basisSwap_basis, basisSwap_basis, Equiv.swap_apply_self,
+      one_apply_eq_self]
   inv_val := b.ext fun k => by
-    rw [Module.End.mul_apply, basisSwap_basis, basisSwap_basis, Equiv.swap_apply_self,
-      Module.End.one_apply]
+    rw [mul_apply_eq_comp, basisSwap_basis, basisSwap_basis, Equiv.swap_apply_self,
+      one_apply_eq_self]
 
 theorem sesq_eq_sum_of_orthonormal {σ : E →+* E} {H : U →ₛₗ[σ] U →ₗ[E] E}
     (hb : ∀ i j, H (b i) (b j) = if i = j then 1 else 0) (u w : U) :

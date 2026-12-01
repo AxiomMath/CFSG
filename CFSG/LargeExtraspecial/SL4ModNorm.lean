@@ -79,7 +79,7 @@ theorem sum_translate_smul [Fintype G] (σ : G →* (W ≃ₗ[ZMod 2] W)) (w : W
   rw [map_sum]
   refine Fintype.sum_equiv (Equiv.mulLeft h⁻¹) _ _ fun g => ?_
   change c (h⁻¹ * g) • σ g w = σ h (c (h⁻¹ * g) • σ (h⁻¹ * g) w)
-  rw [map_smul, ← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel_left]
+  rw [map_smul, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
 
 theorem sum_apply_eq_zero_of_relation [Fintype G] (hG : IsPGroup 2 G)
     (σ : G →* (W ≃ₗ[ZMod 2] W)) (w : W) {c : G → ZMod 2} (hc : ∑ g, c g • σ g w = 0)

@@ -10,30 +10,31 @@ public section
 namespace CFSG.LocalAnalysis.RankFourTheoremC
 
 open CFSG.Open Subgroup CFSG.RankThree.Native CFSG.Sporadic.Ly
+open Certificates.certificate3085 (lySeed)
 open scoped commutatorElement
 
 section CertificateInstances
 
 
 
-theorem lyJ_factorization_five : (Nat.card J).factorization 5 = 6 := by
+theorem lyJ_factorization_five : (Nat.card (J lySeed)).factorization 5 = 6 := by
   rw [card_J, Nat.factorization_def _ Nat.prime_five,
     show (51765179004000000 : ℕ) = 5 ^ 6 * 3312971456256 by norm_num,
-    padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem lyCxJ_factorization_five :
-    (Nat.card (centralizer ({lyFiveXJ} : Set J))).factorization 5 = 6 := by
+    (Nat.card (centralizer ({lyFiveXJ} : Set (J lySeed)))).factorization 5 = 6 := by
   rw [CFSG.RankThree.PartOne.LyFive.lyFive_card_x, Nat.factorization_def _ Nat.prime_five,
     show (2250000 : ℕ) = 5 ^ 6 * 144 by norm_num,
-    padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem rankThreeWitness_xJ_pow (e : ℕ) : RankThreeWitness 5 (lyFiveXJ ^ e) := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  set C := centralizer ({lyFiveXJ} : Set J)
+  set C := centralizer ({lyFiveXJ} : Set (J lySeed))
   obtain ⟨P⟩ := (inferInstance : Nonempty (Sylow 5 C))
-  have hP : Nat.card (P.map C.subtype) = 5 ^ (Nat.card J).factorization 5 := by
+  have hP : Nat.card (P.map C.subtype) = 5 ^ (Nat.card (J lySeed)).factorization 5 := by
     rw [Subgroup.card_map_of_injective C.subtype_injective, Sylow.card_eq_multiplicity,
       lyCxJ_factorization_five, lyJ_factorization_five]
   refine Or.inl ⟨Sylow.ofCard _ hP, ?_⟩
@@ -92,7 +93,7 @@ theorem sporadicClassWitnessNative_Ly_five :
       ∀ x : S, orderOf x = 5 → RankThreeWitness 5 x := by
   intro S _ _ ⟨e⟩ x hx
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  obtain ⟨f, -⟩ : ∃ f : S ≃* J, f = e.trans lyEquivJ := ⟨_, rfl⟩
+  obtain ⟨f, -⟩ : ∃ f : S ≃* J lySeed, f = e.trans (lyEquivJ lySeed) := ⟨_, rfl⟩
   have hfx : orderOf (f x) = 5 := by rw [MulEquiv.orderOf_eq]; exact hx
   obtain ⟨g, r, hr, k, hk1, hk4, hg⟩ := CFSG.RankThree.PartOne.LyFive.lyFive_cover_J (f x) hfx
   have hw : RankThreeWitness 5 (r ^ k) := by
@@ -102,7 +103,8 @@ theorem sporadicClassWitnessNative_Ly_five :
       subst hr
       exact rankThreeWitness_yJ_pow k hk1 hk4
   rw [← hg] at hw
-  exact @RankThreeWitness.of_mulEquiv S J _ inferInstance _ 5 _ f x (RankThreeWitness.of_conj g hw)
+  exact @RankThreeWitness.of_mulEquiv S (J lySeed) _ inferInstance _ 5 _ f x
+    (RankThreeWitness.of_conj g hw)
 
 
 end CertificateInstances

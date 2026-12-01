@@ -690,7 +690,7 @@ private lemma ggJSo1_blk_mem_statedOmega {ι K : Type} [Fintype ι] [DecidableEq
         intro w
         apply Subtype.ext
         rw [CFSG.RankThree.PartOne.KCOrthogonal.coe_isometryRestrictFixed,
-          LinearEquiv.coe_one, id_eq]
+          FunLike.coe_one_eq_id, id_eq]
         rw [CFSG.ClassicalGroups.Orthogonal.toLinEquiv_apply]
         have hbw : (b : Matrix ι ι K) *ᵥ (w : ι → K) = (w : ι → K) := by
           have hw := (CFSG.RankThree.PartOne.KCOrthogonal.mem_fixedSpace).mp w.2

@@ -24,10 +24,10 @@ theorem map_conj_eq_of_normal_d48 {G : Type*} [Group G] (N : Subgroup G) [N.Norm
     N.map (MulAut.conj g).toMonoidHom = N := by
   apply le_antisymm
   · rintro _ ⟨n, hn, rfl⟩
-    exact Subgroup.Normal.conj_mem inferInstance n hn g
+    exact Subgroup.Normal.conj_mem n hn g
   · intro n hn
     refine ⟨g⁻¹ * n * g, ?_, ?_⟩
-    · simpa using Subgroup.Normal.conj_mem inferInstance n hn g⁻¹
+    · simpa using Subgroup.Normal.conj_mem n hn g⁻¹
     · simp [MulAut.conj_apply, mul_assoc]
 
 theorem exists_pow_eight_ne {k : Type} [Field k] [Finite k] (hk : Nat.card k = 8 ^ 3) :

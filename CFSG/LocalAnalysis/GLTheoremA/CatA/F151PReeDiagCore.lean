@@ -81,7 +81,7 @@ theorem inner_of_glaPComponent_reeF4_of_three_lt (m : ℕ)
   have hJN : J.map e.toMonoidHom = N := huniq _ hD'
   have hc' : e c ∈ Subgroup.centralizer ({e x} : Set ↥(ReeTag.F4.reeGamma K m)) := by
     rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
-    simpa using congrArg e hc
+    simpa [Commute, SemiconjBy] using congrArg e hc
   obtain ⟨n', hn', hact⟩ :=
     CFSG.LocalAnalysis.GLTheoremA.T171Sh.inner_of_reeGamma hm1 hKcard hp hp3 (e x) hX N hNle
       huniq hNcomp (e c) hc'

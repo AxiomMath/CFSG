@@ -53,6 +53,7 @@ private theorem s16h_zcount_shape_one (hsl3 : IsSLn ↥L 3 1) {I : Subgroup U}
     exact inf_le_right
   · rw [iSup_const, sup_eq_right.mpr hZI]
 
+omit [Finite U] in
 private theorem s16h_zcount_quot_summands (hq : CFSG.Open.IsQuasisimple ↥L) {k : ℕ}
     {I : Fin k → Subgroup U} (hZI : ∀ i, fixV L ≤ I i)
     (hind : ∀ i, I i ⊓ (fixV L ⊔ ⨆ (j : Fin k) (_ : j ≠ i), I j) ≤ fixV L)

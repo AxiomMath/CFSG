@@ -128,7 +128,7 @@ theorem exists_eq_smul_mul_transpose [Finite F] (h2 : (2 : F) ≠ 0)
     congr 1
     ext i
     fin_cases i <;> simp [hlam]
-    all_goals ring
+    ring
   have h3 : R₃ᵀ * Matrix.diagonal ![lam, lam, lam ^ 3] * R₃ =
       lam • (1 : Matrix (Fin 3) (Fin 3) F) := by
     rw [Matrix.smul_one_eq_diagonal, Matrix.diagonal_transpose, Matrix.diagonal_mul_diagonal,
@@ -136,7 +136,7 @@ theorem exists_eq_smul_mul_transpose [Finite F] (h2 : (2 : F) ≠ 0)
     congr 1
     funext i
     fin_cases i <;> simp
-    all_goals field_simp
+    field_simp
   set Q := P * R₁ * R₂ * R₃ with hQ
   have hQB : Qᵀ * B * Q = lam • (1 : Matrix (Fin 3) (Fin 3) F) := by
     rw [hQ]

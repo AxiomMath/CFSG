@@ -122,10 +122,7 @@ theorem mem_H_of_conj_z_mem_centerIn (h : Tim79a.ParrottHyp z) {g : G}
     intro x
     rw [hHy, H_eq_centralizer, Subgroup.mem_centralizer_singleton_iff,
       Subgroup.mem_centralizer_singleton_iff]
-    have e : ∀ a b : G, (g * a * g⁻¹) * (g * b * g⁻¹) = g * (a * b) * g⁻¹ := by
-      intro a b
-      group
-    rw [e, e, mul_left_inj, mul_right_inj]
+    exact Commute.conj_iff g
   have hgN : g ∈ Subgroup.normalizer (H z : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
     intro x

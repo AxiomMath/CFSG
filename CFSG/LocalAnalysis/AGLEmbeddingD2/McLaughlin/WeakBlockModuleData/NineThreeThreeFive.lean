@@ -161,7 +161,7 @@ theorem isAlt5_or_lin2 {L : Subgroup G} (hshort : IsShort2 L) (hperf : ⁅L, L�
             _ = (ℓ' • u * u⁻¹) * (ℓ • u * u⁻¹) := by rw [mul_assoc]
             _ = (ℓ • u * u⁻¹) * (ℓ' • u * u⁻¹) := hcomm _ _ }
     have hk : ∀ ℓ : ↥L, c ℓ = 1 := fun ℓ =>
-      Abelianization.commutator_subset_ker c (hcommL ▸ Subgroup.mem_top ℓ)
+      Group.Abelianization.commutator_le_ker c (hcommL ▸ Subgroup.mem_top ℓ)
     have hfix : ∀ ℓ : ↥L, ℓ • u = u := fun ℓ => by
       have h1 : ℓ • u * u⁻¹ = 1 := congrArg Subtype.val (hk ℓ)
       exact mul_inv_eq_one.mp h1

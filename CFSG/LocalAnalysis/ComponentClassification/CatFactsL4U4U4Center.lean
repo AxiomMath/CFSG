@@ -163,13 +163,13 @@ theorem center_eq_bot_of_inner_U4 {Y : Type} [Group Y] [Finite Y] [Group.IsPerfe
     apply Subtype.ext
     rw [Subgroup.coe_mul, Subgroup.coe_mul, hm, neg_one_mul, mul_neg_one]
   have hmC : toSesq h 4 m ∈ Subgroup.centralizer {Asq} := by
-    rw [Subgroup.mem_centralizer_singleton_iff, hAsq, ← map_mul, ← map_mul, hmc]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hAsq, ← map_mul, ← map_mul, hmc]
   have heC1 : ((eC ⟨toSesq h 4 m, hmC⟩ : LinearMap.GeneralLinearGroup K
       (eigenPlus l (unitaryOp Asq))) : Module.End K (eigenPlus l (unitaryOp Asq))) = -1 := by
     refine LinearMap.ext fun v => Subtype.ext ?_
     have h1 := congrArg (fun F => F v) (heC ⟨toSesq h 4 m, hmC⟩)
     simp only [LinearMap.comp_apply, Submodule.subtype_apply] at h1
-    rw [h1, LinearMap.neg_apply, Module.End.one_apply, Submodule.coe_neg]
+    rw [h1, LinearMap.neg_apply, one_apply_eq_self, Submodule.coe_neg]
     show (((toSesq h 4 m : sesqUnitaryGroup (stdHermForm h 4)) :
       LinearMap.GeneralLinearGroup K (Fin 4 → K)) : (Fin 4 → K) →ₗ[K] Fin 4 → K)
         (v : Fin 4 → K) = _

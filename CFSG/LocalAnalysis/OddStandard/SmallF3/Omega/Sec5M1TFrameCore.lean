@@ -73,7 +73,7 @@ theorem sec5m1t_core_frame (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3
       simp only [γ, mul_assoc, inv_mul_cancel, mul_one] at h
       exact h
     have hL : ((x * x : simGroup Q) : V ≃ₗ[ZMod 3] V) (fr.b 0) = fr.b 0 := by
-      rw [Subgroup.coe_mul, LinearEquiv.mul_apply, ha 0 (by decide), map_smul, ha 0 (by decide),
+      rw [Subgroup.coe_mul, mul_apply_eq_comp, ha 0 (by decide), map_smul, ha 0 (by decide),
         ← smul_assoc, smul_eq_mul, sec5m1t_aux_mul_self a ha0, one_smul]
     have hR : ((orthToSim Q t0 : simGroup Q) : V ≃ₗ[ZMod 3] V) (fr.b 0) = -fr.b 0 := by
       rw [coe_orthToSim, show (t0 : V ≃ₗ[ZMod 3] V) (fr.b 0) =

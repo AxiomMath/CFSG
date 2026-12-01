@@ -111,7 +111,7 @@ theorem rootLeviBar_normal_isPGroup_eq_bot_of (hi : IsHypCoord Q a a') (hj : IsH
     rintro m hm v hv _ ⟨X, hX, rfl⟩
     have h := hv _ ⟨m⁻¹ * X * m, hNlconj m hm X hX, rfl⟩
     simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv,
-      LinearEquiv.mul_apply] at h ⊢
+      mul_apply_eq_comp] at h ⊢
     calc (X : (Fin d → K) ≃ₗ[K] (Fin d → K))
           ((m : (Fin d → K) ≃ₗ[K] (Fin d → K)) v) =
         (m : (Fin d → K) ≃ₗ[K] (Fin d → K))
@@ -212,10 +212,12 @@ theorem rootLeviBar_normal_isPGroup_eq_bot_of (hi : IsHypCoord Q a a') (hj : IsH
       have := congrArg Subtype.val hk
       simpa using this
     have hnt : Nontrivial (stabPairsBar Q a a' b b') := by
-      obtain ⟨-, -, a, b, hab⟩ := hQS.1
       by_contra h
       rw [not_nontrivial_iff_subsingleton] at h
-      exact hab (Subsingleton.elim _ _)
+      have hsub : Subsingleton (↥(stabPairsBar Q a a' b b') ⧸ center ↥(stabPairsBar Q a a' b b')) :=
+        Quotient.instSubsingletonQuotient _
+      obtain ⟨-, -, a, b, hab⟩ := hQS.1
+      exact hab (hsub.elim (a * b) (b * a))
     have hc := h2S.center_nontrivial
     rw [hQS.2] at hc
     exact (Subgroup.nontrivial_iff_ne_bot _).mp hc rfl

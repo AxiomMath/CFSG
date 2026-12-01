@@ -27,7 +27,7 @@ private lemma c2sp_sq_pm (x : ZMod 3) (h : x = 1 ∨ x = -1) : x * x = 1 := by
       change d i * c (τ i) = 1 ∨ d i * c (τ i) = -1
       rcases hd i with h | h <;> rcases hc (τ i) with h' | h' <;> rw [h, h'] <;> decide
     · intro i
-      calc (s * t) (b i) = s (t (b i)) := LinearEquiv.mul_apply s t (b i)
+      calc (s * t) (b i) = s (t (b i)) := mul_apply_eq_comp s t (b i)
         _ = s (d i • b (τ i)) := by rw [ht i]
         _ = d i • s (b (τ i)) := by rw [map_smul]
         _ = d i • (c (τ i) • b (σ (τ i))) := by rw [hs (τ i)]

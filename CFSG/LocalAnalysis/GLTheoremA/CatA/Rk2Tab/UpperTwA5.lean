@@ -43,19 +43,21 @@ private lemma rkLin_six_false_three_eq_four {n : ℕ} (ho : Odd n) (h3 : ¬ 3 �
     simp only [eM, hqcast]
     norm_num
   have hv3 : padicValNat 3 (2 ^ n + 1) = 1 := by
-    have hmain := padicValNat.pow_add_pow (p := 3) (x := 2) (y := 1)
+    rw [Nat.padicValNat_def]
+    have hmain := Nat.multiplicity_pow_add_pow (p := 3) (x := 2) (y := 1)
       (by decide : Odd 3) (by norm_num : 3 ∣ 2 + 1) (by norm_num : ¬ 3 ∣ 2) ho
     rw [one_pow] at hmain
-    have h31 : padicValNat 3 (2 + 1) = 1 := by norm_num [padicValNat]
-    have h3n : padicValNat 3 n = 0 := padicValNat.eq_zero_of_not_dvd h3
+    have h31 : multiplicity 3 (2 + 1) = 1 := by norm_num [Nat.Prime.multiplicity_self]
+    have h3n : multiplicity 3 n = 0 := multiplicity_eq_zero_of_not_dvd h3
     rw [h31, h3n, add_zero] at hmain
     exact hmain
   have h36 : padicValNat 3 6 = 1 := by
-    have h1 : 1 ≤ padicValNat 3 6 := one_le_padicValNat_of_dvd (by norm_num) (by norm_num)
-    have h2 : ¬ (2 ≤ padicValNat 3 6) := by
+    rw [Nat.padicValNat_def]
+    have h1 : 1 ≤ multiplicity 3 6 := one_le_multiplicity_of_dvd (by norm_num) (by norm_num)
+    have h2 : ¬ (2 ≤ multiplicity 3 6) := by
       intro hh
       have h9 : 3 ^ 2 ∣ 6 :=
-        (padicValNat_dvd_iff_le (p := 3) (a := 6) (by norm_num : (6 : ℕ) ≠ 0)).mpr hh
+        (multiplicity_dvd_iff_le (p := 3) (a := 6) (by norm_num : (6 : ℕ) ≠ 0)).mpr hh
       norm_num at h9
     omega
   have hcond : ¬ 3 ∣ 1 ∧ 3 ∣ 6 ∧ 4 ≤ 6 ∧ padicValNat 3 (2 ^ n + 1) ≤ padicValNat 3 6 := by
@@ -126,18 +128,18 @@ theorem rk2_pRank_twa5_eq_four_of_three (hG : CFSG.Open.GriessAllModelsStatement
   rw [rkLin_six_false_three_eq_four hnodd hn3]
 
 private lemma nine_dvd_two_pow_add_one_of_odd {n : ℕ} (h3 : 3 ∣ n) (ho : Odd n) : 9 ∣ 2 ^ n + 1 := by
-  have hmain := padicValNat.pow_add_pow (p := 3) (x := 2) (y := 1)
+  have hmain := Nat.multiplicity_pow_add_pow (p := 3) (x := 2) (y := 1)
     (by decide : Odd 3) (by norm_num : 3 ∣ 2 + 1) (by norm_num : ¬ 3 ∣ 2) ho
   rw [one_pow] at hmain
-  have h31 : padicValNat 3 (2 + 1) = 1 := by norm_num [padicValNat]
+  have h31 : multiplicity 3 (2 + 1) = 1 := by norm_num [Nat.Prime.multiplicity_self]
   have hn0 : n ≠ 0 := by
     rintro rfl
     simp at ho
-  have h3n : 1 ≤ padicValNat 3 n := one_le_padicValNat_of_dvd hn0 h3
+  have h3n : 1 ≤ multiplicity 3 n := one_le_multiplicity_of_dvd hn0 h3
   rw [h31] at hmain
-  have h2 : 2 ≤ padicValNat 3 (2 ^ n + 1) := by omega
+  have h2 : 2 ≤ multiplicity 3 (2 ^ n + 1) := by omega
   have h9 : 3 ^ 2 ∣ 2 ^ n + 1 :=
-    (padicValNat_dvd_iff_le (p := 3) (a := 2 ^ n + 1) (by positivity)).mpr h2
+    (multiplicity_dvd_iff_le (p := 3) (a := 2 ^ n + 1) (by positivity)).mpr h2
   simpa using h9
 
 theorem rk2_up_twa5 {K : Type} [Group K] [Finite K] {lab : GLALabel} (hK : Rk2IsLabel K lab)

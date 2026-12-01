@@ -360,7 +360,7 @@ private theorem card_pSimple_glaLayer_top_orthDerived_aux4
   have hr1 : r ≠ 1 := by
     intro h
     have h2 := congrArg (fun g : ↥(orthDerived Q) => (g : V ≃ₗ[ZMod 2] V) a) h
-    simp only [OneMemClass.coe_one, LinearEquiv.coe_one, id_eq] at h2
+    simp only [OneMemClass.coe_one, FunLike.coe_one_eq_id, id_eq] at h2
     rw [rot_apply_left hab] at h2
     exact hab.ne h2.symm
   have hord : orderOf r = 3 := orderOf_eq_prime hr3 hr1

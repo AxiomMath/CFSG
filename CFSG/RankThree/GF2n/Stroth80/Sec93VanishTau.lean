@@ -34,7 +34,7 @@ theorem tau_conj_rho' {K : Type} [Field K] (A B : Matrix.SpecialLinearGroup (Fin
   rw [hinv]
   apply LinearEquiv.ext
   intro X
-  simp only [LinearEquiv.mul_apply, tau_apply, rho'_apply, inv_inv,
+  simp only [mul_apply_eq_comp, tau_apply, rho'_apply, inv_inv,
     Matrix.SpecialLinearGroup.coe_transpose, Matrix.transpose_mul, Matrix.transpose_transpose,
     Matrix.mul_assoc]
 

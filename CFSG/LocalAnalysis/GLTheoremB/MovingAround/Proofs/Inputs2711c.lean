@@ -122,6 +122,7 @@ theorem isSolvable_inf_centralizer {L : Subgroup X} {e : X}
     exact (congrArg Subtype.val hab).symm
   exact Group.isSolvable_of_ker_le_range g.ker.subtype g (by rw [Subgroup.range_subtype])
 
+omit [Finite X] in
 theorem not_glaPComponent_of_solvable {Y I : Subgroup X} (hY : Group.IsSolvable ↥Y)
     (hI : GLAPComponent p Y I) : False := by
   have hIY : I ≤ Y := hI.1

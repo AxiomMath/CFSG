@@ -529,7 +529,7 @@ theorem conj_mem_sesqSpecialUnitaryGroup {k M : Type*} [Field k] {σ : k →+* k
   refine ⟨?_, ?_⟩
   · rw [mem_sesqUnitaryGroup]
     intro x y
-    rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply]
+    rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp]
     exact (hgU _ _).trans (((mem_sesqUnitaryGroup.mp hsu) _ _).trans (hgiU _ _))
   · have hgg : (((g : LinearMap.GeneralLinearGroup k M) : M →ₗ[k] M) *
         ((↑(g⁻¹) : LinearMap.GeneralLinearGroup k M) : M →ₗ[k] M)) = 1 := by

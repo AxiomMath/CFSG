@@ -182,7 +182,7 @@ theorem generator_eigenspaces [Finite G] (ρ : Representation ℂ G W) (H P : Su
     ext v
     have hv : v ∈ E j₀ := htop ▸ Submodule.mem_top
     rw [hE₀, Module.End.mem_eigenspace_iff, one_smul] at hv
-    rw [hv, Module.End.one_apply]
+    rw [hv, one_apply_eq_self]
   obtain ⟨j₁, hj₁, hj₁pos⟩ := hpos
   have hmult : ∀ j : Fin ℓ, (j : ℕ) ≠ 0 → ∃ m : ℕ, 0 < m ∧
       Module.finrank ℂ (E j) = Nat.card H * m := by
@@ -201,7 +201,7 @@ theorem generator_eigenspaces [Finite G] (ρ : Representation ℂ G W) (H P : Su
     rw [Module.End.pow_restrict]
     ext v
     change (ρ h ^ orderOf h) (v : W) = v
-    rw [← map_pow, pow_orderOf_eq_one, map_one, Module.End.one_apply]
+    rw [← map_pow, pow_orderOf_eq_one, map_one, one_apply_eq_self]
   refine ⟨fun μ hμ hμ1 => ?_, fun h hh h1 => hE₀ ▸ hprin h hh h1, fun h hh h1 => ?_⟩
   · obtain ⟨i, hi, rfl⟩ := hζ.eq_pow_of_pow_eq_one hμ
     have hi0 : i ≠ 0 := fun h0 => hμ1 (by rw [h0, pow_zero])

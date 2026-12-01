@@ -90,7 +90,7 @@ theorem Cond1321.qhatOf_le_two (hV : ∀ w : V, w ^ 2 = 1) {G L : Subgroup (MulA
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hsq, one_zpow]
   · have hrk1 : rk ↥(Subgroup.zpowers v) = 1 := by
       unfold rk
-      rw [Nat.card_zpowers, hord]
+      rw [Nat.card_zpowers, hord, Nat.padicValNat_def]
       simp
     unfold rAV
     rw [hrk1]

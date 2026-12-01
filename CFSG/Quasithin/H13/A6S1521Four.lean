@@ -189,12 +189,10 @@ theorem input13521Four_of_cent
     rintro _ ⟨k, hk, rfl⟩
     refine ⟨⟨Subgroup.inclusion le_sup_left k, Subgroup.mem_subgroupOf.mpr k.2, rfl⟩,
       Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    have hkb : (Subgroup.inclusion le_sup_left k : ↥(P.K ⊔ Subgroup.zpowers P.b)) *
-        ⟨P.b, Subgroup.mem_sup_right (Subgroup.mem_zpowers P.b)⟩ =
-        ⟨P.b, Subgroup.mem_sup_right (Subgroup.mem_zpowers P.b)⟩ *
-          Subgroup.inclusion le_sup_left k :=
+    have hkb : Commute (Subgroup.inclusion le_sup_left k : ↥(P.K ⊔ Subgroup.zpowers P.b))
+        ⟨P.b, Subgroup.mem_sup_right (Subgroup.mem_zpowers P.b)⟩ :=
       Subtype.ext (QL.comm _ (Subgroup.mem_subgroupOf.mp hk))
-    rw [hf, MonoidHom.comp_apply, ← map_mul, hkb, map_mul]
+    exact hkb.map ψ
   have hcard : Nat.card ((QL.L.subgroupOf P.K).map f) = Nat.card QL.L := by
     rw [Subgroup.card_map_of_injective hinj]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hLK).toEquiv

@@ -709,13 +709,13 @@ theorem exists_eq_twistedD_four {d : TauCeti.LieTypeIndex} (hl : RankThreeList d
     all_goals try exact hl.elim
     all_goals try exact absurd rfl (hA3 q)
     all_goals try exact absurd rfl (hA5 q)
-    all_goals exact absurd rfl (hA6 q)
+    exact absurd rfl (hA6 q)
   | twistedA l q =>
     rcases l with _ | _ | _ | _ | _ | _ | _ | l
     all_goals try exact hl.elim
     all_goals try exact absurd rfl (hU3 q)
     all_goals try exact absurd rfl (hU5 q)
-    all_goals exact absurd rfl (hU6 q)
+    exact absurd rfl (hU6 q)
   | B l q =>
     rcases l with _ | _ | _ | _ | l
     all_goals first | exact hl.elim | exact absurd rfl (hB q)

@@ -182,8 +182,8 @@ theorem klein_map (φ : G ≃* G) :
 @[expose] def e8 (a b c : G) (hb : b * b = 1) (hab : a * b = b * a) (hc : c * c = 1)
     (hac : a * c = c * a) (hbc : b * c = c * b) : Subgroup G :=
   extInv (klein a b hb hab) c hc fun _ hk =>
-    mem_centralizer_singleton_iff.mp ((klein_le (H := centralizer {c})
-      (mem_centralizer_singleton_iff.mpr hac) (mem_centralizer_singleton_iff.mpr hbc)) hk)
+    (mem_centralizer_singleton_iff.mp ((klein_le (H := centralizer {c})
+      (mem_centralizer_singleton_iff.mpr hac) (mem_centralizer_singleton_iff.mpr hbc)) hk)).eq
 
 variable {c : G} {hc : c * c = 1} {hac : a * c = c * a} {hbc : b * c = c * b}
 

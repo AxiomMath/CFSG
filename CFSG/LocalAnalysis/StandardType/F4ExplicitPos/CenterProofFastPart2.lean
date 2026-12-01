@@ -19,7 +19,7 @@ def Bsub
   one_mem' := by intro u w; simp
   mul_mem' := by
     intro g h hg hh u w
-    simp only [Subgroup.coe_mul, Units.val_mul, Module.End.mul_apply]
+    simp only [Subgroup.coe_mul, Units.val_mul, mul_apply_eq_comp]
     rw [hg, hh]
   inv_mem' := by
     intro g hg u w
@@ -27,8 +27,8 @@ def Bsub
         (((g : ModGL .F4 K) : Module.End K (RootModule Tag.F4 K))
           ((((g : ModGL .F4 K)⁻¹ : ModGL .F4 K) : Module.End K
             (RootModule Tag.F4 K)) x)) = x := fun x => by
-      rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+        one_apply_eq_self]
     have h := hg
       ((((g : ModGL .F4 K)⁻¹ : ModGL .F4 K) : Module.End K (RootModule Tag.F4 K)) u)
       ((((g : ModGL .F4 K)⁻¹ : ModGL .F4 K) : Module.End K (RootModule Tag.F4 K)) w)
@@ -101,7 +101,7 @@ theorem center_adjointGroup_F4_charTwo_eq_bot :
     have := Bf_inv_all z (posVec Tag.F4 K 0) (posVec Tag.F4 K 1)
     simpa [hMdef] using this
   rw [ha] at hB
-  simp only [LinearMap.smul_apply, Module.End.one_apply] at hB
+  simp only [LinearMap.smul_apply, one_apply_eq_self] at hB
   rw [Bf_smul_left, Bf_smul_right, Bf_basis (by norm_num) (by norm_num),
     gramZ_zero_one, Int.cast_one, mul_one] at hB
   have haa : a * a = 1 := by simpa using hB

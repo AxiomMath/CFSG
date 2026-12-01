@@ -300,9 +300,9 @@ theorem le_twoLayerIn_inf_centralizer {X J : Subgroup G} {s : G} (hsX : s ∈ X)
   have hJXs : J ≤ Xs := le_inf hJX' hJs
   have hFmem : ∀ x : ↥Xs, π (Subgroup.inclusion (inf_le_left : Xs ≤ X) x) ∈ Cg := by
     intro x
-    rw [hCg, mem_centralizer_singleton_iff, hg, ← map_mul, ← map_mul]
+    rw [hCg, mem_centralizer_singleton_iff, commute_iff_eq, hg, ← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (mem_centralizer_singleton_iff.mp (mem_inf.mp x.2).2)
+    exact Subtype.ext (mem_centralizer_singleton_iff.mp (mem_inf.mp x.2).2).eq
   let F : ↥Xs →* ↥Cg := (π.comp (Subgroup.inclusion (inf_le_left : Xs ≤ X))).codRestrict Cg hFmem
   have hF : ∀ x : ↥Xs, (F x : ↥X ⧸ O) = π ⟨x, (mem_inf.mp x.2).1⟩ := fun _ => rfl
   have hzs : zpowers xs = (zpowers s).subgroupOf X := by

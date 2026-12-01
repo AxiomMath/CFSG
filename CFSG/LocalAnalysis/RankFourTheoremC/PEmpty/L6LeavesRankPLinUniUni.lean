@@ -29,7 +29,9 @@ theorem exists_lift_unitary {K' : Type} [Group K'] [Finite F] {q f n : ℕ} [Fac
   obtain ⟨f₀, hqf, hdata⟩ := exists_unitaryFieldData F hFq
   have hCa : Nat.card (unitsPPart F f) = f ^ padicValNat f (q + 1) :=
     card_unitsPPart_of_dvd_add_one hf2 hFq hfq
-  have ha : 1 ≤ padicValNat f (q + 1) := one_le_padicValNat_of_dvd (by omega) hfq
+  have ha : 1 ≤ padicValNat f (q + 1) := by
+    rw [Nat.padicValNat_def]
+    exact one_le_multiplicity_of_dvd (by omega) hfq
   have hrange : (StatedSU n q F).subtype.range = StatedSU n q F := Subgroup.range_subtype _
   have hcq : ¬ f ∣ q := fun h => by
     have h1 : f ∣ q + 1 - q := Nat.dvd_sub hfq h
@@ -40,7 +42,7 @@ theorem exists_lift_unitary {K' : Type} [Group K'] [Finite F] {q f n : ℕ} [Fac
   have hneg : -(q : ZMod f) = 1 := neg_eq_of_add_eq_zero_right hq1
   have hval : padicValInt f ((-(q : ℤ)) ^ 1 - 1) = padicValNat f (q + 1) := by
     rw [pow_one, show -(q : ℤ) - 1 = -((q + 1 : ℕ) : ℤ) by push_cast; ring, padicValInt,
-      Int.natAbs_neg, Int.natAbs_natCast]
+      Int.natAbs_neg, Int.natAbs_natCast, Nat.padicValNat_def]
   have hΓ : (Nat.card (StatedGU n q F)).factorization f =
       padicValNat f (q + 1) * n + padicValNat f n.factorial := by
     rw [factorization_card_statedGU (hp.odd_of_ne_two hf2) F hFq hcq (by omega : 1 ≤ n), hneg,

@@ -20,12 +20,12 @@ theorem false_of_isQuasisimple_of_isSolvable {X : Type*} [Group X] (hq : CFSG.Is
     (hs : Group.IsSolvable X) : False := by
   have hnt := CFSG.LocalCores.isQuasisimple_nontrivial hq
   have hp : Group.IsPerfect X := hq.1
-  have htop : ∀ m : ℕ, derivedSeries X m = ⊤ := by
+  have htop : ∀ m : ℕ, Subgroup.derivedSeries X m = ⊤ := by
     intro m
     induction m with
     | zero => rfl
     | succ m ih =>
-      rw [derivedSeries_succ, ih]
+      rw [Subgroup.derivedSeries_succ, ih]
       exact Group.IsPerfect.commutator_eq_top
   obtain ⟨n, hn⟩ := hs.solvable
   rw [htop n] at hn

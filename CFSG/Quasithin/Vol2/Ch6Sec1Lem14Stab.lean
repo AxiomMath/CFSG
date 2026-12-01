@@ -170,8 +170,7 @@ theorem slFormHom_injective (hdet : det2 u₁ u₂ ≠ 0) :
   ext i j
   have := congrArg (fun X : Matrix.SpecialLinearGroup (Fin 2) F =>
     (X : Matrix (Fin 2) (Fin 2) F) i j) hMM'
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-    Matrix.map_apply] at this
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply] at this
   exact this
 
 theorem slFormHom_mulVec (hdet : det2 u₁ u₂ ≠ 0)

@@ -55,10 +55,10 @@ theorem exp_eq_of_mul_eq {p a o i j : ℕ} [hp : Fact p.Prime] (ha : ¬ p ∣ a)
     (h : a * p ^ i = o * p ^ j) : i = j := by
   have ha0 : a ≠ 0 := by rintro rfl; exact ha (dvd_zero p)
   have ho0 : o ≠ 0 := by rintro rfl; exact ho (dvd_zero p)
-  have h1 := congrArg (padicValNat p) h
-  rw [padicValNat.mul ha0 (pow_ne_zero _ hp.out.ne_zero), padicValNat.mul ho0 (pow_ne_zero _ hp.out.ne_zero),
-    padicValNat.prime_pow, padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd ha,
-    padicValNat.eq_zero_of_not_dvd ho] at h1
+  have h1 : multiplicity p (a * p ^ i) = multiplicity p (o * p ^ j) := congrArg (multiplicity p) h
+  rw [mul_comm a (p ^ i), mul_comm o (p ^ j), multiplicity_base_pow_mul hp.out.one_lt ha0,
+    multiplicity_base_pow_mul hp.out.one_lt ho0, multiplicity_eq_zero_of_not_dvd ha,
+    multiplicity_eq_zero_of_not_dvd ho] at h1
   simpa using h1
 
 

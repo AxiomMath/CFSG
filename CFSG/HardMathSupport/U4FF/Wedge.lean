@@ -30,7 +30,7 @@ theorem xmat_spinAction (D : KleinDataEven F K σ₀ b c) (s : spinGroup (quadMi
       (D.PhiMon s * D.Xmat v * D.Hs (D.PhiMon s⁻¹)) *ᵥ D.rv x := by
     intro x
     have h := congrArg (fun a => D.Psi a x) (ι_spinAction (quadMinus 3 F b c) s v)
-    simp only [map_mul, Module.End.mul_apply, KleinDataEven.Psi_ι, KleinDataEven.Psi_spin] at h
+    simp only [map_mul, mul_apply_eq_comp, KleinDataEven.Psi_ι, KleinDataEven.Psi_spin] at h
     rw [KleinDataEven.gam_apply] at h
     rw [h, KleinDataEven.gam_apply, rv_mulVec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
   have key' : ∀ y : Fin 4 → K, D.Xmat (spinAction (quadMinus 3 F b c) s v) *ᵥ y =

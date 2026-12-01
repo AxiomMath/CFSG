@@ -830,8 +830,7 @@ private lemma claim14_prime_card_subgroup_eq_closure_of_mem_ne_one
     {x : G} (hxA : x ∈ A) (hxne : x ≠ 1) :
     A = Subgroup.closure ({x} : Set G) := by
   have : Fact p.Prime := ⟨hp⟩
-  have hAcard' : Nat.card A = p := by
-    simpa [Nat.card, Nat.card_coe_set_eq] using hAcard
+  have hAcard' : Nat.card A = p := hAcard
   apply le_antisymm
   · intro y hyA
     let xA : A := ⟨x, hxA⟩

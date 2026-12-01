@@ -14,16 +14,16 @@ open Polynomial Module Matrix CFSG.RankThree.PartOne CFSG.RankThree.PartOne.KCPr
 section Perfect
 
 private theorem exists_derivedSeries_succ_eq (G : Type*) [Group G] [Finite G] :
-    ∃ k : ℕ, derivedSeries G (k + 1) = derivedSeries G k := by
+    ∃ k : ℕ, Subgroup.derivedSeries G (k + 1) = Subgroup.derivedSeries G k := by
   by_contra h
   push Not at h
-  have hlt : ∀ k, Nat.card (derivedSeries G (k + 1)) < Nat.card (derivedSeries G k) := by
+  have hlt : ∀ k, Nat.card (Subgroup.derivedSeries G (k + 1)) < Nat.card (Subgroup.derivedSeries G k) := by
     intro k
-    have hle : derivedSeries G (k + 1) ≤ derivedSeries G k := by
-      rw [derivedSeries_succ]
+    have hle : Subgroup.derivedSeries G (k + 1) ≤ Subgroup.derivedSeries G k := by
+      rw [Subgroup.derivedSeries_succ]
       exact Subgroup.commutator_le_left _ _
     exact Subgroup.card_lt_of_lt (lt_of_le_of_ne hle (h k))
-  have hbound : ∀ k, Nat.card (derivedSeries G k) + k ≤ Nat.card G := by
+  have hbound : ∀ k, Nat.card (Subgroup.derivedSeries G k) + k ≤ Nat.card G := by
     intro k
     induction k with
     | zero => simp
@@ -31,14 +31,14 @@ private theorem exists_derivedSeries_succ_eq (G : Type*) [Group G] [Finite G] :
       have := hlt k
       omega
   have h1 := hbound (Nat.card G + 1)
-  have h2 : 0 < Nat.card (derivedSeries G (Nat.card G + 1)) := Nat.card_pos
+  have h2 : 0 < Nat.card (Subgroup.derivedSeries G (Nat.card G + 1)) := Nat.card_pos
   omega
 
 private theorem exists_isPerfect_ne_bot {G : Type*} [Group G] [Finite G]
     (h : ¬ Group.IsSolvable G) : ∃ D : Subgroup G, Group.IsPerfect ↥D ∧ D ≠ ⊥ := by
   obtain ⟨k, hk⟩ := exists_derivedSeries_succ_eq G
-  refine ⟨derivedSeries G k, ?_, fun hbot => h ⟨⟨k, hbot⟩⟩⟩
-  rw [Subgroup.isPerfect_iff, ← derivedSeries_succ, hk]
+  refine ⟨Subgroup.derivedSeries G k, ?_, fun hbot => h ⟨⟨k, hbot⟩⟩⟩
+  rw [Subgroup.isPerfect_iff, ← Subgroup.derivedSeries_succ, hk]
 
 end Perfect
 

@@ -40,7 +40,7 @@ theorem eq_one_of_involution_commute (ρ : Representation k₀ G W) (hirr : ρ.I
     intro g w hw
     rw [LinearMap.mem_ker] at hw ⊢
     have := congrArg (fun f : Module.End k₀ W => f w) (hδcomm g)
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [this, hw, map_zero]
   have hker : LinearMap.ker δ = ⊤ := by
     rcases hWirr _ hinv with h | h

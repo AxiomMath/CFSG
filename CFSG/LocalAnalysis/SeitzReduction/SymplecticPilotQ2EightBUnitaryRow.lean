@@ -100,7 +100,8 @@ theorem commute_productPiece_odd {G : Type*} [Group G] {F : Type} [Field F] {σ 
     have h1' : Φ 0 ⟨y, hy0⟩ = Φ 1 ⟨y, hy1⟩ := hagree 0 1 y hy0 hy1
     have h2 : (⟨z, hz1⟩ : ctuBlock σ 1 ({1} : Finset (Fin 4))) * ⟨y, hy1⟩ = ⟨y, hy1⟩ * ⟨z, hz1⟩ :=
       Subtype.ext (hcommz (by decide) (by decide) z hz123)
-    rw [hC, mem_centralizer_singleton_iff, h1, h1', ← map_mul, h2, map_mul]
+    rw [hC, mem_centralizer_singleton_iff, h1, h1']
+    exact Commute.map ((commute_iff_eq _ _).2 h2) (Φ 1)
   have hheis1 : ∀ (i : Fin (2 * 4 + 1)) (hi : i ≠ Fin.rev i) (him : i ≠ m),
       i ∉ ctuPlanes 1 ({0, 2, 3} : Finset (Fin 4)) → heisenbergSubgroup σ hσ hi him hm ≤ M := by
     intro i hi him hiR z hz
@@ -111,7 +112,8 @@ theorem commute_productPiece_odd {G : Type*} [Group G] {F : Type} [Field F] {σ 
     have h1 : Φ 2 ⟨z, hz2⟩ = Φ 0 ⟨z, hz0⟩ := hagree 2 0 z hz2 hz0
     have h2 : (⟨z, hz0⟩ : ctuBlock σ 1 ({0} : Finset (Fin 4))) * ⟨y, hy0⟩ = ⟨y, hy0⟩ * ⟨z, hz0⟩ :=
       Subtype.ext (hcommz (by decide) (by decide) z hz023)
-    rw [hC, mem_centralizer_singleton_iff, h1, ← map_mul, h2, map_mul]
+    rw [hC, mem_centralizer_singleton_iff, h1]
+    exact Commute.map ((commute_iff_eq _ _).2 h2) (Φ 0)
   have hL₀ : rankOne (rootGroup σ hσ (2 * 4 + 1)) ⟨0, by norm_num⟩ ≤ M := by
     refine rankOne_short_le_of_heisenberg htr h0 hm fun i hi him hcase => ?_
     rcases hcase with rfl | rfl | rfl | rfl

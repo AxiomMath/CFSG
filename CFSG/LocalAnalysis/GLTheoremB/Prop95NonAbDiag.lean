@@ -46,7 +46,7 @@ theorem exists_odd_orderOf {T : Type*} [Group T] [Finite T] [IsSimpleGroup T]
     intro h
     rw [h, orderOf_one] at hg
     exact hr.one_lt.ne hg
-  exact hno g hg1 (hg ▸ hodd)
+  exact (Nat.not_even_iff_odd.2 (hg ▸ hodd)) (hno g hg1)
 
 
 section Diag
@@ -119,7 +119,7 @@ theorem exists_diag [Finite ι] (hF : IsFactorization N S) {p : ℕ} (hp : p.Pri
     intro k l hkl x y
     exact hF.commute (fun h => hkl (hidx h)) (hrange k ⟨x, rfl⟩) (hrange l ⟨y, rfl⟩)
   let ψ : (ZMod p → ↥(S i)) →* Q := MonoidHom.noncommPiCoprod ι' hcomm
-  let δ : ↥(S i) →* (ZMod p → ↥(S i)) := _root_.MonoidHom.pi fun _ => MonoidHom.id ↥(S i)
+  let δ : ↥(S i) →* (ZMod p → ↥(S i)) := MonoidHom.pi fun _ => MonoidHom.id ↥(S i)
   let Φ : ↥(S i) →* Q := ψ.comp δ
   have hΦapply : ∀ s, Φ s = Finset.univ.noncommProd (fun k => ι' k s)
       (fun k _ l _ hkl => hcomm hkl s s) := fun s => MonoidHom.noncommPiCoprod_apply (hcomm := hcomm) ι' (fun _ => s)

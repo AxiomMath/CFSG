@@ -181,7 +181,7 @@ theorem exists_negTheta (hκ : ∀ v, Q' (κ v) = - Q v) (φ : Γ →* spinGroup
   have hmul : ∀ (a b : Γ) (x : W), spinAction Q' (θ (a * b)) x =
       spinAction Q' (θ a) (spinAction Q' (θ b) x) := by
     intro a b x
-    rw [map_mul, map_mul, LinearEquiv.mul_apply]
+    rw [map_mul, map_mul, mul_apply_eq_comp]
   have hone : ∀ x : W, spinAction Q' (θ 1) x = x := by
     intro x
     rw [map_one, map_one]
@@ -201,13 +201,13 @@ theorem exists_negTheta (hκ : ∀ v, Q' (κ v) = - Q v) (φ : Γ →* spinGroup
     | mul a b _ _ ha hb =>
       intro v
       have e : spinAction Q (φ (a * b)) v = spinAction Q (φ a) (spinAction Q (φ b) v) := by
-        rw [map_mul, map_mul, LinearEquiv.mul_apply]
+        rw [map_mul, map_mul, mul_apply_eq_comp]
       rw [hmul, hb, ha, e]
     | inv a _ ha =>
       intro v
       apply (spinAction Q' (θ a)).injective
       have e : spinAction Q (φ a) (spinAction Q (φ a⁻¹) v) = v := by
-        rw [← LinearEquiv.mul_apply, ← map_mul, ← map_mul, mul_inv_cancel, map_one, map_one]
+        rw [← mul_apply_eq_comp, ← map_mul, ← map_mul, mul_inv_cancel, map_one, map_one]
         rfl
       rw [hinv, ha, e]
   · intro g p hp

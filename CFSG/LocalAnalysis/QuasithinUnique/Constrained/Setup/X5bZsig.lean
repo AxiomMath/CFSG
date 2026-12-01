@@ -205,7 +205,9 @@ theorem exists_prime_orderOf_two_eq_six_mul {f : ℕ} (hf : 2 ≤ f) :
     have hpow := Nat.eq_prime_pow_of_unique_prime_dvd (by omega : Φ ≠ 0)
       (fun hd hdΦ => huniq hd hdΦ)
     set k := Φ.primeFactorsList.length
-    have hk : padicValNat ℓ Φ = k := by rw [hpow]; exact padicValNat.prime_pow k
+    have hk : padicValNat ℓ Φ = k := by
+      rw [hpow, Nat.padicValNat_def]
+      exact Nat.multiplicity_prime_pow k
     have hk1 : k ≤ 1 := hk ▸ hv
     interval_cases k
     · rw [pow_zero] at hpow; omega

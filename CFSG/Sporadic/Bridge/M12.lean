@@ -12,13 +12,13 @@ namespace CFSG.Sporadic.Bridge.M12
 
 open CFSG.Certificates CFSG.Certificates.CosetEnumeration TauCeti Equiv
 
-theorem generatorCount_eq : Sporadic.m12Presentation.generatorCount = 2 := by
-  simp [GroupPresentation.generatorCount]
+theorem generatorCount_eq : Sporadic.m12Presentation.generatorCount = 2 :=
+  Sporadic.m12Presentation_generatorCount
 
 private theorem presentation_eq : SporadicName.M12.presentation = Sporadic.m12Presentation := rfl
 
 @[expose] def subWord : List (Fin Sporadic.m12Presentation.generatorCount × Bool) :=
-  [(⟨1, by simp [generatorCount_eq]⟩, false), (⟨0, by simp [generatorCount_eq]⟩, true)]
+  [(⟨1, by simp⟩, false), (⟨0, by simp⟩, true)]
 
 noncomputable def subElt : Sporadic.m12Presentation.Group :=
   PresentedGroup.mk _ (FreeGroup.mk subWord)

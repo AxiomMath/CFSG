@@ -35,7 +35,7 @@ private lemma ggQ2s08cb_tri (m : ℕ) (hm : 1 ≤ m) :
 private lemma ggQ2s08cb_count_c {r : ℕ} (hr : 11 ≤ r) :
     8 * (3 ^ (r + 1) * (4 * (2 ^ r * r.factorial))) < 3 ^ ((r - 1) * (r - 2) / 2) := by
   refine Nat.le_induction (m := 11)
-    (P := fun r _ => 8 * (3 ^ (r + 1) * (4 * (2 ^ r * r.factorial))) <
+    (motive := fun r _ => 8 * (3 ^ (r + 1) * (4 * (2 ^ r * r.factorial))) <
       3 ^ ((r - 1) * (r - 2) / 2)) ?base ?step r hr
   · norm_num [Nat.factorial]
   · intro m hm ih

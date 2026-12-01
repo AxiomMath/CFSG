@@ -248,7 +248,7 @@ private theorem chief_quotient_facts {L A U W : Subgroup G} {r s : ℕ}
       ext v
       simp only [Submodule.mem_top, iff_true]
       intro a ha
-      rw [hle ha, Module.End.one_apply]
+      rw [hle ha, one_apply_eq_self]
     exact hbot_top (by rw [← hfixA', htop])
   let Ā : Subgroup (↥L ⧸ ρ.ker) := A'.map (QuotientGroup.mk' ρ.ker)
   have hĀcard : Nat.card Ā = s := by

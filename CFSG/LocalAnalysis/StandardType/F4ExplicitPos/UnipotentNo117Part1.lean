@@ -55,7 +55,7 @@ theorem raises_sum {ι : Type*} (s : Finset ι) {m : ℤ} {A : ι → Module.End
 
 theorem raises_mul {m n : ℤ} {A B : Module.End R (RootModule τ R)} (hA : Raises φ m A)
     (hB : Raises φ n B) : Raises φ (m + n) (A * B) := fun a b hab => by
-  rw [Module.End.mul_apply, ← Finsupp.sum_single (B (Finsupp.single b 1)), Finsupp.sum,
+  rw [mul_apply_eq_comp, ← Finsupp.sum_single (B (Finsupp.single b 1)), Finsupp.sum,
     map_sum, Finsupp.finsetSum_apply] at hab
   obtain ⟨c, hc, hc'⟩ := Finset.exists_ne_zero_of_sum_ne_zero hab
   rw [← Finsupp.smul_single_one, map_smul, Finsupp.smul_apply, smul_eq_mul] at hc'
@@ -111,7 +111,7 @@ theorem D_apply_eq_zero_of_shift_w
     F.D R α k (Finsupp.single b 1) a = 0 := by
   by_contra hne
   rcases Nat.eq_zero_or_pos k with rfl | hk0
-  · rw [F.D_zero, Module.End.one_apply, Finsupp.single_apply] at hne
+  · rw [F.D_zero, one_apply_eq_self, Finsupp.single_apply] at hne
     split_ifs at hne with hba
     · subst hba
       have : α.1 = 0 := by simpa using hab
@@ -325,7 +325,7 @@ theorem prod_eltOr_injective_w
 
 theorem raises_zero_one_w {R : Type} [CommRing R] {φ : (Fin τ.rank → ℤ) →+ ℤ} :
     Raises φ 0 (1 : Module.End R (RootModule τ R)) := fun a b hab => by
-  rw [Module.End.one_apply, Finsupp.single_apply] at hab
+  rw [one_apply_eq_self, Finsupp.single_apply] at hab
   split_ifs at hab with h
   · subst h
     omega

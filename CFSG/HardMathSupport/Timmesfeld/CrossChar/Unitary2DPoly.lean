@@ -57,12 +57,12 @@ theorem aeval_mul_apply_of_eigen (Q₀ T : Module.End K V) (hc : Commute Q₀ T)
       induction k with
       | zero => simp
       | succ j ih =>
-        rw [pow_succ, Module.End.mul_apply, hw, map_smul, ih, smul_smul, pow_succ, mul_comm]
+        rw [pow_succ, mul_apply_eq_comp, hw, map_smul, ih, smul_smul, pow_succ, mul_comm]
     have hmul : (Q₀ * T) ^ k = Q₀ ^ k * T ^ k := hc.mul_pow k
     have hcomp : (monomial k a : K[X]).comp (C ν * X) = monomial k (a * ν ^ k) := by
       rw [monomial_comp, mul_pow, ← C_pow, ← mul_assoc, ← C_mul, C_mul_X_pow_eq_monomial]
     rw [hcomp, aeval_monomial, aeval_monomial, hmul]
-    simp only [Module.End.mul_apply, Module.algebraMap_end_apply, hTk, map_smul, smul_smul]
+    simp only [mul_apply_eq_comp, Module.algebraMap_end_apply, hTk, map_smul, smul_smul]
     ring_nf
 
 theorem dvd_of_aeval_apply_eq_zero (Q : Module.End K V) {f : K[X]} (hf : Irreducible f)
@@ -70,8 +70,8 @@ theorem dvd_of_aeval_apply_eq_zero (Q : Module.End K V) {f : K[X]} (hf : Irreduc
   by_contra hnd
   obtain ⟨s, t, hst⟩ := (Irreducible.coprime_iff_not_dvd hf).mpr hnd
   have h1 := congrArg (fun r : K[X] => aeval Q r w) hst
-  simp only [map_add, map_mul, map_one, LinearMap.add_apply, Module.End.mul_apply, hf0, hu,
-    map_zero, Module.End.one_apply] at h1
+  simp only [map_add, map_mul, map_one, LinearMap.add_apply, mul_apply_eq_comp, hf0, hu,
+    map_zero, one_apply_eq_self] at h1
   exact hw (by simpa using h1.symm)
 
 theorem aeval_eq_const (Q₀ T : Module.End K V) (hc : Commute Q₀ T) {f : K[X]}

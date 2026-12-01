@@ -241,8 +241,9 @@ theorem w183b2ed_rk_range_le (x : Ctx188 D V₀ V H i j) {g : G}
     rwa [inf_eq_left.2 (Subgroup.map_le_range f H0)] at h
   have hrk : rk ↥f.range =
       padicValNat 2 ((H0.map f).relIndex f.range) + rk ↥(H0.map f) := by
-    rw [rk, ← hcard,
-      padicValNat.mul (E3.relIndex_ne_zero' f.range (H0.map f)) (Nat.card_pos.ne'), rk]
+    simp only [rk, Nat.padicValNat_def]
+    rw [← hcard,
+      Nat.multiplicity_mul (E3.relIndex_ne_zero' f.range (H0.map f)) (Nat.card_pos.ne')]
   have hmap : (H0.map f).relIndex f.range = (H0 ⊔ f.ker).relIndex ⊤ := by
     rw [MonoidHom.range_eq_map f, Subgroup.relIndex_map_map, top_sup_eq]
   have hdvd : (H0 ⊔ f.ker).relIndex ⊤ ∣ H0.relIndex ⊤ := by

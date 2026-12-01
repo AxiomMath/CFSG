@@ -16,7 +16,7 @@ private theorem lred_eq_alt8 {K : Subgroup (Equiv.Perm (Fin 8))} (hn : K.Normal)
     (hperf : commutator ↥K = ⊤) (hbot : K ≠ ⊥) : K = alternatingGroup (Fin 8) := by
   have hle : K ≤ alternatingGroup (Fin 8) := by
     intro k hk
-    have hker := Abelianization.commutator_subset_ker
+    have hker := Group.Abelianization.commutator_le_ker
       ((Equiv.Perm.sign : Equiv.Perm (Fin 8) →* ℤˣ).comp K.subtype)
     have hmem : (⟨k, hk⟩ : ↥K) ∈ commutator ↥K := by rw [hperf]; trivial
     have := hker hmem

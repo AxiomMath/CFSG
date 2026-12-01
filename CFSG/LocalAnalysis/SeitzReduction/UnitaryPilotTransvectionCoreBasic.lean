@@ -139,8 +139,8 @@ theorem tvBlock_mul [CharP K 2] {i j : Fin n} (hij : i ≠ j) {M M' : Matrix (Fi
     (hM' : ∀ l ∈ ({i, j}ᶜ : Finset (Fin n)), M' i l = M' j l) :
     tvBlock i j (M * M') = tvBlock i j M * tvBlock i j M' := by
   ext k l
-  rw [tvBlock_apply, mul_apply, sum_eq_sum_compl_add hij, hM k k.2, hM' l l.2,
-    CharTwo.add_self_eq_zero, add_zero, mul_apply]
+  rw [tvBlock_apply, Matrix.mul_apply, sum_eq_sum_compl_add hij, hM k k.2, hM' l l.2,
+    CharTwo.add_self_eq_zero, add_zero, Matrix.mul_apply]
   rfl
 
 theorem commute_tvNil_iff {i j : Fin n} (hij : i ≠ j) {M : Matrix (Fin n) (Fin n) K} :
@@ -405,7 +405,7 @@ theorem eq_tvE_of_unitary (hij : i ≠ j) {r : Matrix (Fin n) (Fin n) K}
   have hU : ∀ a b, ∑ c, h.bar (r c a) * r c b = (1 : Matrix (Fin n) (Fin n) K) a b :=
     fun a b => by
       have h4 := congrFun (congrFun hu a) b
-      rw [mul_apply] at h4
+      rw [Matrix.mul_apply] at h4
       exact h4
   have F4 : ∀ l ∈ ({i, j}ᶜ : Finset (Fin n)), r i l = h.bar (r l i) := by
     intro l hl

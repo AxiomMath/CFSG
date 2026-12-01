@@ -46,7 +46,7 @@ private theorem lr2opsl_hlin {n f : ℕ} (h7q : ¬ 7 ∣ 2 ^ f - 1) {K : Type} [
     apply LinearMap.ext
     intro v
     have h1 : ((φ.toLinearMap) ^ (7 ^ k)) v = (φ.toLinearMap)^[7 ^ k] v :=
-      Module.End.pow_apply φ.toLinearMap (7 ^ k) v
+      pow_apply_eq_iterate φ.toLinearMap (7 ^ k) v
     rw [h1]
     have h2 : (⇑φ.toLinearMap : (Fin n → K) → (Fin n → K)) = ⇑r := rfl
     rw [h2, ← Equiv.Perm.coe_pow, hrpow]

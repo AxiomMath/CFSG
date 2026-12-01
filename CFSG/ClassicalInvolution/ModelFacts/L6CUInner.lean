@@ -189,12 +189,12 @@ theorem exists_frame_eigen (hp2 : p ≠ 2) {M : 𝕄₄} (hM : uadj h M * M = 1)
   have hc : IsCompl V V' :=
     CFSG.LocalAnalysis.ComponentInitial.LinearFlag.isCompl_eigenspaces hK2 hBB
   have hBV : ∀ v ∈ V, B *ᵥ v = v := fun v hv => by
-    rw [hV, LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply, Module.End.one_apply,
+    rw [hV, LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply, one_apply_eq_self,
       sub_eq_zero] at hv
     exact hv
   have hBV' : ∀ v ∈ V', B *ᵥ v = -v := fun v hv => by
     rw [hV', LinearMap.mem_ker, LinearMap.add_apply, Matrix.toLin'_apply,
-      Module.End.one_apply] at hv
+      one_apply_eq_self] at hv
     exact eq_neg_of_add_eq_zero_left hv
   have horth : ∀ x ∈ V, ∀ y ∈ V', stdHermForm h 4 x y = 0 := by
     intro x hx y hy
@@ -268,7 +268,7 @@ theorem exists_frame_inner (hp2 : p ≠ 2) (hq4 : p ^ f % 4 = 1) {M : 𝕄₄} (
           LinearMap.ker (Matrix.toLin' (μ⁻¹ • M) + 1) := by
         ext v
         simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.add_apply,
-          Matrix.toLin'_apply, Module.End.one_apply, neg_mulVec]
+          Matrix.toLin'_apply, one_apply_eq_self, neg_mulVec]
         rw [← neg_add', neg_eq_zero]
       refine exists_frame_eigen h hp2 hM (neg_ne_zero.mpr hμ0)
         (by rw [map_neg, neg_mul_neg]; exact hν) (B := -(μ⁻¹ • M))

@@ -62,8 +62,8 @@ theorem map_eq_map_iff (hW : IsWModel σ φ) (g h : σ.N) :
 
 theorem map_mem_modelC (hW : IsWModel σ φ) (g : σ.N) (hg : (g : G) ∈ σ.C) :
     φ g ∈ ModelSignalizers.modelC b m hm heven Sigma hSigma := by
-  rw [ModelSignalizers.modelC, Subgroup.mem_centralizer_singleton_iff, ← hW.model.map_x₂,
-    ← map_mul, ← map_mul]
+  rw [ModelSignalizers.modelC, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+    ← hW.model.map_x₂, ← map_mul, ← map_mul]
   congr 1
   exact Subtype.ext ((TIFacts.mem_C_iff σ g.2).mp hg)
 
@@ -95,8 +95,8 @@ theorem commutator_mem_ON (hW : IsWModel σ φ) {a c : G} (ha : a ∈ σ.C ⊓ �
     obtain ⟨v, hv⟩ := (hW.mem_L_iff ⟨g, hgN⟩).mp hg.2
     refine ⟨v, ?_, hv.symm⟩
     have hC := hW.map_mem_modelC ⟨g, hgN⟩ hg.1
-    rw [← hv, ModelSignalizers.modelC, Subgroup.mem_centralizer_singleton_iff, modelY_eq_inl_yV,
-      ← map_mul, ← map_mul] at hC
+    rw [← hv, ModelSignalizers.modelC, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+      modelY_eq_inl_yV, ← map_mul, ← map_mul] at hC
     exact Subgroup.mem_centralizer_singleton_iff.mpr (SemidirectProduct.inl_injective hC)
   obtain ⟨v, hv, hav⟩ := key ha haN
   obtain ⟨w, hw, hcw⟩ := key hc hcN
@@ -227,8 +227,8 @@ theorem L_centralizer_D_odd_le (hW : IsWModel σ φ) :
     ((Subgroup.mem_centralizer_iff.mp hyD σ.x₂ hW.x₂_mem_D).symm)
   have hvC : v ∈ Subgroup.centralizer {yV b m hm heven} := by
     have hC := hW.map_mem_modelC ⟨y, hyN⟩ hyC
-    rw [← hv, ModelSignalizers.modelC, Subgroup.mem_centralizer_singleton_iff, modelY_eq_inl_yV,
-      ← map_mul, ← map_mul] at hC
+    rw [← hv, ModelSignalizers.modelC, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+      modelY_eq_inl_yV, ← map_mul, ← map_mul] at hC
     exact Subgroup.mem_centralizer_singleton_iff.mpr (SemidirectProduct.inl_injective hC)
   have hvodd : Odd (orderOf v) := by
     have h1 : orderOf (φ ⟨y, hyN⟩) ∣ orderOf (⟨y, hyN⟩ : σ.N) := orderOf_map_dvd φ _

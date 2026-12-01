@@ -338,7 +338,8 @@ theorem exists_not_triv (hD : Case1Data X) (hrF : r ∣ Nat.card (CFSG.fittingSu
       have hfx : ⁅f, x⁆ ∈ CFSG.fittingSubgroup X := by
         rw [commutatorElement_def, show f * x * f⁻¹ * x⁻¹ = f * (x * f⁻¹ * x⁻¹) by group]
         exact Subgroup.mul_mem _ hf
-          (Subgroup.Normal.conj_mem inferInstance _ (Subgroup.inv_mem _ hf) x)
+          (Subgroup.Normal.conj_mem (H := CFSG.fittingSubgroup X)
+            (self := CFSG.fittingSubgroup_normal) _ (Subgroup.inv_mem _ hf) x)
       refine ⟨hfx, ?_⟩
       have hf' := hFle hf
       rw [← SetLike.mem_coe, Subgroup.mul_normal] at hf'
@@ -353,8 +354,8 @@ theorem exists_not_triv (hD : Case1Data X) (hrF : r ∣ Nat.card (CFSG.fittingSu
           _ = b * x * b⁻¹ * a * a⁻¹ * x⁻¹ := by rw [ha' (b * x * b⁻¹)]
           _ = b * (x * b⁻¹ * x⁻¹) := by group
       rw [e]
-      exact Subgroup.mul_mem _ hb (Subgroup.Normal.conj_mem CFSG.pPrimeCore_normal _
-        (Subgroup.inv_mem _ hb) x)
+      exact Subgroup.mul_mem _ hb (Subgroup.Normal.conj_mem (H := CFSG.pPrimeCore r X)
+        (self := CFSG.pPrimeCore_normal) _ (Subgroup.inv_mem _ hb) x)
     have hFQ := SecD.sl2pMultFact_holds X ⊤ (CFSG.fittingSubgroup X) Q q hq (by omega) hperf
       inf_le_left le_top (Subgroup.normalizer_eq_top_iff.mpr inferInstance).ge
       (Subgroup.normalizer_eq_top_iff.mpr hQn).ge hcomm'

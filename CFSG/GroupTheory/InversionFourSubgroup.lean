@@ -143,7 +143,7 @@ theorem four_le_card_inf_centralizer_of_c4_prod_c4 {G : Type u} [Group G] {W : S
   have hcentral : 4 ≤ Nat.card ↥((Subgroup.centralizer ({t} : Set G)).subgroupOf W) := by
     change 4 ≤ Nat.card {w : W // (w : G) ∈ Subgroup.centralizer ({t} : Set G)}
     simp only [mul_inv_eq_iff_eq_mul] at hfixed
-    simpa only [Subgroup.mem_centralizer_singleton_iff, eq_comm] using hfixed
+    simpa only [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, eq_comm] using hfixed
   have hcard : Nat.card ↥((W ⊓ Subgroup.centralizer ({t} : Set G)).subgroupOf W) =
       Nat.card ↥(W ⊓ Subgroup.centralizer ({t} : Set G)) :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe

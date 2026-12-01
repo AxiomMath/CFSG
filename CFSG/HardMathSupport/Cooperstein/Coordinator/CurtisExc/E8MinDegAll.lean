@@ -47,7 +47,7 @@ theorem e8MinDeg
       refine LinearMap.ext fun v => ?_
       have := hcon (xC .E8 (ZMod 2) n8 1) v
       change ρ (baseChangeAdjE8 (ιF K) (xC .E8 (ZMod 2) n8 1)) v = v at this
-      rw [this, map_one, map_one, Module.End.one_apply]
+      rw [this, map_one, map_one, one_apply_eq_self]
     exact xC_ne_one n8 1 h1
   obtain ⟨Q, _, _, _, σ, hσ, hσnt, hQ⟩ := exists_nontrivial_simple_subquotient
     (CFSG.LieType.Steinberg.Adjoint.isPerfect_e8 (ZMod 2)).commutator_eq_top m (Fin m → k) ρ'

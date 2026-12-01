@@ -58,7 +58,7 @@ theorem spinAction_eq_of_mem_ggTorus_of_commute [CharP K 2]
       calc t * z = t * z * t⁻¹ * t := by group
         _ = z * t := by rw [hz]
     have h := congrArg (fun y => spinAction (quadMinus 4 K b c) y v) hzt
-    simpa only [map_mul, LinearEquiv.mul_apply] using h
+    simpa only [map_mul, mul_apply_eq_comp] using h
   obtain ⟨μ2e, hμ2e⟩ := hvec 2 true
   obtain ⟨μ2f, hμ2f⟩ := hvec 2 false
   obtain ⟨μ1e, hμ1e⟩ := hvec 1 true

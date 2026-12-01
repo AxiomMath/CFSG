@@ -119,7 +119,7 @@ theorem recOp_weyl_without117
           Module.End R (RootModule τ R)) =
       (D.weylSign k i : R) • D.recOp R (D.img k i) := by
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, Module.End.mul_apply,
+  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, mul_apply_eq_comp,
     LinearMap.smul_apply]
   rw [← interp_ofLabel_without117 R b, weylElt_inv_interp_without117 hT i (ofLabel_wf_without117 b),
     recOp_interp_without117 _ _ (actNinv_wf_without117 hT i (ofLabel_wf_without117 b)),
@@ -161,7 +161,7 @@ theorem recOp_bracket_simple_without117
       else ((((D.pairDig l j % 8 : ℕ) : ℤ) - 4 : ℤ) : R) • D.recOp R (D.pairDig l j / 8 - 1) := by
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
   simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, LinearMap.sub_apply,
-    Module.End.mul_apply]
+    mul_apply_eq_comp]
   have hb := ofLabel_wf_without117 b
   have hlu : (D.act l (ofLabel b)).WF τ := act_wf_without117 hl (actWF_without117 hT hS hW hl) hb
   have hju : (D.act j (ofLabel b)).WF τ :=

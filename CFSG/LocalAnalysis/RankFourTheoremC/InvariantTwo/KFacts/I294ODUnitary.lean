@@ -368,7 +368,8 @@ theorem od_unitary_false {p n q : ℕ} [hpp : Fact p.Prime] (hT : I294ODUnitaryT
     rcases Nat.eq_zero_or_pos n with rfl | hn0
     · obtain ⟨a, b, hab⟩ := hnab
       have : Nontrivial L := ⟨⟨a, b, fun h => hab (by rw [h])⟩⟩
-      have : Subsingleton (StatedProj (StatedSU 0 q K)) := inferInstance
+      have : Subsingleton (StatedProj (StatedSU 0 q K)) :=
+        QuotientGroup.mk_surjective.subsingleton
       exact absurd e.injective.subsingleton (not_subsingleton _)
     · exact hn0
   obtain ⟨r, m, hr, hchar, -, hKr⟩ := exists_char_pow_card K

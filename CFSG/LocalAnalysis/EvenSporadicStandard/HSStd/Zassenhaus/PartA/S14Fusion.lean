@@ -119,7 +119,7 @@ theorem card_P_inf_centralizer_x (hA : AutFacts ↥c.L₁) :
     simp only [mem_subgroupOf, mem_comap, mem_inf, mem_centralizer_singleton_iff]
     constructor
     · rintro ⟨-, h⟩
-      rw [← map_mul, ← map_mul]
+      rw [commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext h
     · intro h

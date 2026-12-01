@@ -392,7 +392,7 @@ theorem case_cyclic (h22 : Asc76Lemma22) (hΩ : Assumption41 Ω) (hs : Setting22
       interval_cases n <;> simp_all
     calc 4 = 2 ^ 2 := rfl
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
-  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top V).mp hVc
+  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq V).mp hVc
   have hgV : g ∈ V := hg ▸ mem_zpowers g
   have hgo : orderOf g = Nat.card V := by rw [← hg, Nat.card_zpowers]
   have hgg : g * g ≠ 1 := by
@@ -401,7 +401,7 @@ theorem case_cyclic (h22 : Asc76Lemma22) (hΩ : Assumption41 Ω) (hs : Setting22
     have := Nat.le_of_dvd (by norm_num) h2
     omega
   have hAc : IsCyclic A := isCyclic_of_surjective eA.symm.toMonoidHom eA.symm.surjective
-  obtain ⟨a, ha⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top A).mp hAc
+  obtain ⟨a, ha⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq A).mp hAc
   have haA : a ∈ A := ha ▸ mem_zpowers a
   have hao : orderOf a = Nat.card V := by rw [← hAcard, ← ha, Nat.card_zpowers]
   have haa : a * a ≠ 1 := by

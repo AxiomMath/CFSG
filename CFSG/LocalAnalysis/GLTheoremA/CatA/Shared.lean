@@ -148,7 +148,7 @@ theorem i7_psl_iso_of_surjective (r : ℕ) [Fact r.Prime] (h5 : 5 ≤ r) {S : Ty
   have hnotTop : Subgroup.center S ≠ ⊤ := by
     intro htop
     have hmc : IsMulCommutative S := Subgroup.center_eq_top_iff.mp htop
-    exact not_subsingleton S inferInstance
+    exact not_subsingleton S (Group.IsPerfect.subsingleton_of_isMulCommutative (G := S))
   have hZ : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (ZMod r)) ≤ ψ.ker := by
     intro z hz
     rw [MonoidHom.mem_ker]

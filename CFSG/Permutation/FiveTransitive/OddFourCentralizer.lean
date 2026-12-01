@@ -97,7 +97,7 @@ theorem centralizerCorrection_of_sameBaseInvolutionConjugacy
     rw [MulAction.mem_stabilizer_iff] at hhfix
     have hi : h • e i = e i := by
       have := congrArg (fun b : Fin 4 ↪ X => b i) hhfix
-      simpa [Function.Embedding.smul_apply] using this
+      exact this
     rw [hi]
     exact hq i
 

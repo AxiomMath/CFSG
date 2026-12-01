@@ -128,12 +128,12 @@ theorem not_isPGroup_of_isQuasisimple {L : Subgroup (MulAut V)} (hq : CFSG.IsQua
   have : Group.IsNilpotent ↥L := h2.isNilpotent
   have : Group.IsPerfect ↥L := hq.1
   have hbot : (⊤ : Subgroup ↥L) = ⊥ := by
-    have key : ∀ n, derivedSeries ↥L n = ⊤ := by
+    have key : ∀ n, Subgroup.derivedSeries ↥L n = ⊤ := by
       intro n
       induction n with
       | zero => rfl
       | succ n ih =>
-        rw [derivedSeries_succ, ih, ← commutator_def ↥L, Group.IsPerfect.commutator_eq_top]
+        rw [Subgroup.derivedSeries_succ, ih, ← commutator_def ↥L, Group.IsPerfect.commutator_eq_top]
     obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := ↥L)
     rw [← key n, hn]
   have := FFL.nontrivial_of_isQuasisimple hq

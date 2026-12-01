@@ -185,7 +185,7 @@ private theorem k329u3c_mem_centralizer_subtype {G H : Type} [Group G] [Group H]
       f a ∈ Subgroup.centralizer ({(f x)} : Set H) := by
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
   constructor
-  · intro h; rw [← map_mul, ← map_mul, h]
+  · intro h; exact h.map f
   · intro h; exact hf (by rw [map_mul, map_mul, h])
 
 private theorem k329u3c_iSup_subtype_eq {M : Type} [Group M] {r : ℕ} (p : Fin r → Prop)
@@ -2043,7 +2043,7 @@ theorem k329_S4_PSU (n : ℕ) (hadm : StatedLieAdmissible .PSU n 2 3) (K : Type)
     have htGL : (t : GL (Fin n) K) ∈ (T k).map θ := Subgroup.mem_subgroupOf.mp ht
     have hrange : (t : GL (Fin n) K) ∈ θ.range := Subgroup.map_le_range θ (T k) htGL
     rw [hθrange] at hrange
-    simpa [s] using Subgroup.mem_centralizer_singleton_iff.mp hrange.1
+    simpa [s] using (Subgroup.mem_centralizer_singleton_iff.mp hrange.1).eq
   have hTk'_res : ∀ k, Tk' k ≤ K329Lres x := fun k =>
     k329_perfect_le_res (hTk'_cent k) (hTk'_perf k)
   have hRL : R ≤ Subgroup.centralizer (K329Lres x : Set ↥(StatedSU n (2 ^ 3) K)) :=
@@ -2515,7 +2515,7 @@ private theorem k329u5e_comm_mem_Lres {n : ℕ} {K : Type} [Field K] [Finite K]
     have htGL : (t : GL (Fin n) K) ∈ (T k).map θ := Subgroup.mem_subgroupOf.mp ht
     have hrange : (t : GL (Fin n) K) ∈ θ.range := Subgroup.map_le_range θ (T k) htGL
     rw [hθrange] at hrange
-    simpa [s] using Subgroup.mem_centralizer_singleton_iff.mp hrange.1
+    simpa [s] using (Subgroup.mem_centralizer_singleton_iff.mp hrange.1).eq
   have hTk'_res : ∀ k, Tk' k ≤ K329Lres x := fun k =>
     k329_perfect_le_res (hTk'_cent k) (hTk'_perf k)
   have hsingle : ∀ (k : Fin r) (t : H k), t ∈ commutator (H k) →

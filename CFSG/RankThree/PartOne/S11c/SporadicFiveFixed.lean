@@ -122,6 +122,7 @@ theorem noFiveFixedPSU3_of_model_card (h : AutModel P R) (hidx : Nat.card R ≤ 
       have hle : K.map φ ≤ R ⊓ centralizer ({φ b} : Set M) := by
         rintro _ ⟨x, hx, rfl⟩
         refine ⟨h.le ((eT.trans e) x).2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
+        show φ x * φ b = φ b * φ x
         rw [← map_mul, ← map_mul, hKc x hx]
       exact hb (φ b) ((eT.trans e) b).2 (by rw [orderOf_injective φ hφ, hbo]) (K.map φ) hle
         (by rw [Subgroup.card_map_of_injective hφ]; exact hcard))

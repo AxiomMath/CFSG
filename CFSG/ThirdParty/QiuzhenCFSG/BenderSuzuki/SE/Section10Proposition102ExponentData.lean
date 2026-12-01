@@ -240,6 +240,8 @@ public theorem proposition102_exponent_data_of_prime_dvd
     simpa [S1, S2] using
       proposition102_internalDirectProduct_map_subtype_top hprod0
   have htNormH : t ∈ Subgroup.normalizer (H : Set X) := by
+    have : (derivedSubgroup E).Characteristic :=
+      Subgroup.derivedSeries_characteristic E 1
     simpa [H] using
       (proposition102_normalizer_le_normalizer_map_subtype_of_characteristic
         E (derivedSubgroup E)) htnormE
@@ -271,7 +273,7 @@ public theorem proposition102_exponent_data_of_prime_dvd
     have hHnormalE : (H.subgroupOf E).Normal := by
       change (((derivedSubgroup E).map E.subtype).subgroupOf E).Normal
       rw [subgroupOf_map_subtype_eq]
-      infer_instance
+      exact Subgroup.derivedSeries_normal E 1
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer hHleE).mp hHnormalE
   have hPnormH : P ≤ Subgroup.normalizer (H : Set X) := hPE.trans hHnormE
   have hPnormS1 : P ≤ Subgroup.normalizer (S1 : Set X) := by

@@ -39,11 +39,11 @@ theorem mem_commutator_sylow_of_mem_center (hX : commutator X = ⊤) {p : ℕ} [
       ((Subgroup.mem_center_iff.mp (Subgroup.pow_mem _ hz k)) g₀).symm
     rw [mul_assoc, hc, ← mul_assoc, inv_mul_cancel, one_mul]
   have h1 := MonoidHom.transfer_eq_pow
-    (Abelianization.of : (P : Subgroup X) →* Abelianization (P : Subgroup X)) z hkey
+    (Group.Abelianization.of : (P : Subgroup X) →* Group.Abelianization (P : Subgroup X)) z hkey
   have h2 : MonoidHom.transfer
-      (Abelianization.of : (P : Subgroup X) →* Abelianization (P : Subgroup X)) z = 1 := by
+      (Group.Abelianization.of : (P : Subgroup X) →* Group.Abelianization (P : Subgroup X)) z = 1 := by
     have hle : commutator X ≤ (MonoidHom.transfer
-        (Abelianization.of : (P : Subgroup X) →* Abelianization (P : Subgroup X))).ker := by
+        (Group.Abelianization.of : (P : Subgroup X) →* Group.Abelianization (P : Subgroup X))).ker := by
       rw [_root_.commutator_def, Subgroup.commutator_le]
       intro a _ b _
       rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
@@ -53,7 +53,7 @@ theorem mem_commutator_sylow_of_mem_center (hX : commutator X = ⊤) {p : ℕ} [
   rw [h2] at h1
   have hmem : (⟨z ^ (P : Subgroup X).index, MonoidHom.transfer_eq_pow_aux z hkey⟩ :
       (P : Subgroup X)) ∈ commutator (P : Subgroup X) := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     exact h1.symm
   have hmem' : z ^ (P : Subgroup X).index ∈ ⁅(P : Subgroup X), (P : Subgroup X)⁆ := by
     rw [← Subgroup.map_subtype_commutator]

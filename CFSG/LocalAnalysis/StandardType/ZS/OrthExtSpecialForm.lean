@@ -106,7 +106,7 @@ private theorem isCyclicRootTriple_mem_reflStab (hp : p ≠ 2) {H : Subgroup (U 
     rw [hspan i, Submodule.span_le]
     rintro x rfl
     exact LinearMap.mem_ker.mpr (by
-      simpa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] using hfix i hi)
+      simpa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] using hfix i hi)
   show r i ∈ reflSubgroupIn p H (LinearMap.ker ((h : U →ₗ[ZMod p] U) - 1))
   exact mem_reflSubgroupIn_of_movedSpace_le (hT.1 i).1 (hT.1 i).2.1 hle
 
@@ -181,7 +181,7 @@ private theorem finrank_commutatorSpace_inf_ker_eq_two (hp : p ≠ 2)
     intro hmem0
     have hfix0 : h (e 0) = e 0 := by
       have := LinearMap.mem_ker.mp hmem0
-      simpa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] using this
+      simpa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] using this
     exact hT.2.2.1.ne_zero 0 (eq_zero_of_eq_neg (ZMod.prime_ne_zero p 2 hp)
       ((hhe0.symm.trans hfix0).symm))
   have h := IsRefl.finrank_inf_ker_sub_one_add_one hp hD.isRefl
@@ -215,11 +215,11 @@ private theorem isCyclicRootTriple_commutatorSpace_reflStab (hp : p ≠ 2)
     rintro x (rfl | rfl)
     · exact ⟨isCyclicRootTriple_root_mem_commutatorSpace hp hT 1,
         LinearMap.mem_ker.mpr (by
-          simpa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] using
+          simpa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] using
             hfix 1 (by norm_num))⟩
     · exact ⟨isCyclicRootTriple_root_mem_commutatorSpace hp hT 2,
         LinearMap.mem_ker.mpr (by
-          simpa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] using
+          simpa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] using
             hfix 2 (by norm_num))⟩
   refine (Submodule.eq_of_le_of_finrank_eq hle ?_).symm
   rw [finrank_span_pair_eq_two hT.2.2.1,

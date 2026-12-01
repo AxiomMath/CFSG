@@ -327,18 +327,22 @@ private theorem not_dvd_index_l7a {H : Type*} [Group H] [Finite H] {Q : Subgroup
     exact hcardH_ne_zero h1.symm
   have hpadic_mul : padicValNat 3 (Nat.card H) =
       padicValNat 3 (Nat.card Q) + padicValNat 3 Q.index := by
-    rw [← Subgroup.card_mul_index Q, padicValNat.mul hcardQ_ne_zero hindex_ne_zero]
+    rw [Nat.padicValNat_def]
+    rw [← Subgroup.card_mul_index Q, Nat.multiplicity_mul hcardQ_ne_zero hindex_ne_zero,
+      Nat.padicValNat_def, Nat.padicValNat_def]
   have hcardQ' : Nat.card Q = 3 ^ (e1 + e2 + 1) := by
     rw [hcardQ, pow_succ]
   have hpadic_Q : padicValNat 3 (Nat.card Q) = e1 + e2 + 1 := by
-    rw [hcardQ', padicValNat.prime_pow]
+    rw [hcardQ', Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hpadic_index : padicValNat 3 Q.index = 0 := by
     have h1 : e1 + e2 + 1 = (e1 + e2 + 1) + padicValNat 3 Q.index := by
       conv_lhs => rw [← hcard]
       rw [hpadic_mul, hpadic_Q]
     omega
   intro hdvd
-  have h := (padicValNat.eq_zero_iff (p := 3) (n := Q.index)).mp hpadic_index
+  have hpadic_index_m : multiplicity 3 Q.index = 0 := by
+    simpa [Nat.padicValNat_def] using hpadic_index
+  have h := (Nat.multiplicity_eq_zero_iff (p := 3) (n := Q.index)).mp hpadic_index_m
   rcases h with h1 | h2 | h3
   · norm_num at h1
   · exact hindex_ne_zero h2

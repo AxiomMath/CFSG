@@ -21,7 +21,7 @@ theorem sign_psiExt_pairActN (ψ : ↥(Mg 4) ≃* Equiv.Perm (Fin 8)) (A : GL (F
   have hA : A ∈ commutator (GL (Fin 4) (ZMod 2)) := by
     rw [Group.isPerfect_def.mp hperf]
     trivial
-  have h : A ∈ χ.ker := Abelianization.commutator_subset_ker χ hA
+  have h : A ∈ χ.ker := Group.Abelianization.commutator_le_ker χ hA
   rw [psiExt_of_mem ψ (Lg_le_Mg (pairActN_mem_Lg A))]
   exact h
 

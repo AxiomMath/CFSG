@@ -113,7 +113,7 @@ theorem commutator_fix_of_restrict {J T P : Subgroup (LinearMap.GeneralLinearGro
   let K : Subgroup (LinearMap.GeneralLinearGroup F V) :=
     { carrier := {k | k ∈ J ∧ ∀ w ∈ W, ((k : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) w = w}
       mul_mem' := fun ha hb => ⟨mul_mem ha.1 hb.1, fun w hw => by
-        rw [Units.val_mul, Module.End.mul_apply, hb.2 w hw, ha.2 w hw]⟩
+        rw [Units.val_mul, mul_apply_eq_comp, hb.2 w hw, ha.2 w hw]⟩
       one_mem' := ⟨one_mem _, fun w _ => rfl⟩
       inv_mem' := fun {k} hk => ⟨inv_mem hk.1, fun w hw => by
         have h1 := hk.2 w hw
@@ -121,8 +121,8 @@ theorem commutator_fix_of_restrict {J T P : Subgroup (LinearMap.GeneralLinearGro
             = ((k⁻¹ : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V)
               (((k : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) w) := by rw [h1]
           _ = w := by
-            rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-              Module.End.one_apply]⟩ }
+            rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+              one_apply_eq_self]⟩ }
   have hKJ : K ≤ J := fun k hk => hk.1
   have hJK : J ≤ Subgroup.normalizer (K : Set (LinearMap.GeneralLinearGroup F V)) := by
     intro j hj
@@ -130,9 +130,9 @@ theorem commutator_fix_of_restrict {J T P : Subgroup (LinearMap.GeneralLinearGro
       intro g hg k hk
       refine ⟨mul_mem (mul_mem hg hk.1) (inv_mem hg), fun w hw => ?_⟩
       have hgw : ((g⁻¹ : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) w ∈ W := (hJW hg).2 w hw
-      simp only [Units.val_mul, Module.End.mul_apply]
-      rw [hk.2 _ hgw, ← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-        Module.End.one_apply]
+      simp only [Units.val_mul, mul_apply_eq_comp]
+      rw [hk.2 _ hgw, ← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+        one_apply_eq_self]
     rw [Subgroup.mem_normalizer_iff]
     intro k
     refine ⟨fun hk => hconj j hj k hk, fun hk => ?_⟩
@@ -242,7 +242,7 @@ theorem commutator_fix_of_restrict {J T P : Subgroup (LinearMap.GeneralLinearGro
     have hq := hPq u huP' hucP hu3'
     ext w
     have h1 := LinearMap.congr_fun hq (w : V)
-    simp only [pow_two, Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [pow_two, mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
       LinearMap.zero_apply] at h1 ⊢
     rw [Submodule.coe_sub, restrictGL_apply, Submodule.coe_sub, restrictGL_apply]
     simpa using h1
@@ -389,7 +389,7 @@ theorem core_three (d : ℕ) :
     have hall : ∀ v : V, v = 0 := by
       intro v
       have h1 := congrArg (fun k : LinearMap.GeneralLinearGroup F V => (k : V →ₗ[F] V) v) h
-      simp only [hzdef, Units.val_neg, Units.val_one, LinearMap.neg_apply, Module.End.one_apply]
+      simp only [hzdef, Units.val_neg, Units.val_one, LinearMap.neg_apply, one_apply_eq_self]
         at h1
       have h2 : (2 : F) • v = 0 := by
         rw [two_smul]
@@ -445,13 +445,13 @@ theorem core_three (d : ℕ) :
         intro k hk
         have hk' : ∀ v, (c : V →ₗ[F] V) (k v) = k ((c : V →ₗ[F] V) v) := fun v => by
           have := LinearMap.congr_fun hk v
-          simpa only [Module.End.mul_apply] using this
+          simpa only [mul_apply_eq_comp] using this
         constructor
         · intro w hw
-          rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply] at hw ⊢
+          rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self] at hw ⊢
           rw [hk', ← map_sub, hw, map_zero]
         · intro w hw
-          rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply] at hw ⊢
+          rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self] at hw ⊢
           rw [hk', ← map_add, hw, map_zero]
       obtain ⟨h1, h2⟩ := key _ hgE
       obtain ⟨h3, h4⟩ := key _ hgE'
@@ -468,17 +468,17 @@ theorem core_three (d : ℕ) :
       apply Units.ext
       ext v
       have hv : v ∈ LinearMap.ker ((c : V →ₗ[F] V) - 1) := by rw [h]; exact Submodule.mem_top
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
-      rw [hv, Units.val_one, Module.End.one_apply]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
+      rw [hv, Units.val_one, one_apply_eq_self]
     have hWm : LinearMap.ker ((c : V →ₗ[F] V) + 1) ≠ ⊤ := by
       intro h
       apply hcz
       apply Units.ext
       ext v
       have hv : v ∈ LinearMap.ker ((c : V →ₗ[F] V) + 1) := by rw [h]; exact Submodule.mem_top
-      rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, add_eq_zero_iff_eq_neg]
+      rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, add_eq_zero_iff_eq_neg]
         at hv
-      rw [hv, hzdef, Units.val_neg, Units.val_one, LinearMap.neg_apply, Module.End.one_apply]
+      rw [hv, hzdef, Units.val_neg, Units.val_one, LinearMap.neg_apply, one_apply_eq_self]
     have hfp := hrestr _ hWp hJT hT2 (fun g hg => (hTW g hg).1) (fun g hg => (hJW g hg).1)
     have hfm := hrestr _ hWm hJT hT2 (fun g hg => (hTW g hg).2) (fun g hg => (hJW g hg).2)
     apply hne

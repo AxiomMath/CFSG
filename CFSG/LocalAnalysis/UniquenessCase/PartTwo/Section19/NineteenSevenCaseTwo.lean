@@ -72,7 +72,8 @@ theorem nineteen_seven_mQuot_UOf_eq_two
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hmQuot : E3.mQuot V (UOf D.M V g) = 2 * k := by
     rw [mQuot_UOf_eq_rkIdx h64' hgen, rkIdx, hidx_eq, hSK,
-      show (4 : ℕ) = 2 ^ 2 by norm_num, ← pow_mul, padicValNat.prime_pow]
+      show (4 : ℕ) = 2 ^ 2 by norm_num, ← pow_mul, Nat.padicValNat_def,
+      Nat.multiplicity_prime_pow]
   have hmk_le : 2 * k ≤ 2 := by
     have h1 := mQuot_UOf_le hO
     rwa [hmQuot] at h1

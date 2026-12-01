@@ -21,8 +21,8 @@ theorem exists_pow_ne {K : Type} [Field K] [Finite K] {q : ℕ} (hq : 2 ≤ q)
   push Not at h
   have := Fintype.ofFinite K
   have hq1 : 1 < q := hq
-  have hne := FiniteField.X_pow_card_sub_X_ne_zero K hq1
-  have hdeg := FiniteField.X_pow_card_sub_X_natDegree_eq K hq1
+  have hne := X_pow_sub_X_ne_zero (R := K) hq1
+  have hdeg := natDegree_X_pow_sub_X (R := K) hq1
   have hsub : (Finset.univ : Finset K).val ⊆ (X ^ q - X : K[X]).roots := by
     intro c _
     rw [mem_roots hne]

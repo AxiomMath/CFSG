@@ -15,7 +15,7 @@ variable {F : Type} [Field F]
 
 theorem mem_center_of_conj_mem_center {S : Type*} [Group S] {g a : S}
     (h : g * a * g⁻¹ ∈ Subgroup.center S) : a ∈ Subgroup.center S := by
-  have := Subgroup.Normal.conj_mem inferInstance _ h g⁻¹
+  have := Subgroup.Normal.conj_mem (H := Subgroup.center S) _ h g⁻¹
   have e : g⁻¹ * (g * a * g⁻¹) * g⁻¹⁻¹ = a := by group
   rwa [e] at this
 

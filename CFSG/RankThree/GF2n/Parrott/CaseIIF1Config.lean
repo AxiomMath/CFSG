@@ -33,10 +33,12 @@ private abbrev Nsub (z j y : G) : Subgroup G :=
 private abbrev Esub (z j y : G) : Subgroup G := Qsub z j ⊓ Nsub z j y
 
 private theorem mem_Ksub {x : G} : x ∈ Ksub z j ↔ x ∈ H z ∧ x * j = j * x := by
-  rw [Ksub, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+  simp only [Ksub, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, Commute,
+    SemiconjBy]
 
 private theorem mem_Qsub {x : G} : x ∈ Qsub z j ↔ x ∈ J z ∧ x * j = j * x := by
-  rw [Qsub, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+  simp only [Qsub, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, Commute,
+    SemiconjBy]
 
 private theorem mem_Nsub {n : G} :
     n ∈ Nsub z j y ↔ ∃ k ∈ Qsub z j, y * k * y⁻¹ = n := by

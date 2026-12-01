@@ -70,13 +70,13 @@ theorem kleinFour_comm : ∀ a ∈ kleinFour, ∀ b ∈ kleinFour, a * b = b * a
 theorem card_centralizer_kleinA :
     Nat.card ↥(Subgroup.centralizer ({kleinA} : Set (Equiv.Perm (Fin 4)))) = 8 := by
   rw [Nat.subtype_card (Finset.univ.filter fun g : Equiv.Perm (Fin 4) => g * kleinA = kleinA * g)
-    (fun g => by simp [Subgroup.mem_centralizer_singleton_iff])]
+    (fun g => by simp [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy])]
   decide +kernel
 
 theorem card_centralizer_kleinB :
     Nat.card ↥(Subgroup.centralizer ({kleinB} : Set (Equiv.Perm (Fin 4)))) = 8 := by
   rw [Nat.subtype_card (Finset.univ.filter fun g : Equiv.Perm (Fin 4) => g * kleinB = kleinB * g)
-    (fun g => by simp [Subgroup.mem_centralizer_singleton_iff])]
+    (fun g => by simp [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy])]
   decide +kernel
 
 theorem card_perm_four : Nat.card (Equiv.Perm (Fin 4)) = 24 := by

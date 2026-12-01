@@ -154,7 +154,7 @@ theorem core_three_klein {K : Type} [Field K] (h2 : (2 : K) ≠ 0) {P : Type*} [
     push Not at hall
     apply hne1
     refine b'.ext fun j => ?_
-    rw [hε j, Module.End.one_apply]
+    rw [hε j, one_apply_eq_self]
     fin_cases j
     · simp [hall.1]
     · simp [hall.2.1]
@@ -164,7 +164,7 @@ theorem core_three_klein {K : Type} [Field K] (h2 : (2 : K) ≠ 0) {P : Type*} [
     push Not at hall
     apply hne2
     refine b'.ext fun j => ?_
-    rw [hδ j, Module.End.one_apply]
+    rw [hδ j, one_apply_eq_self]
     fin_cases j
     · simp [hall.1]
     · simp [hall.2.1]
@@ -203,12 +203,12 @@ theorem core_three_klein {K : Type} [Field K] (h2 : (2 : K) ≠ 0) {P : Type*} [
     set w := fa (b' j) with hw
     have hw1 : ρ z₁ w = ε j • w := by
       have := congrArg (fun m : Module.End K (Fin 3 → K) => m (b' j)) (hfa z₁)
-      simp only [Module.End.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       rw [hε j, map_smul] at this
       exact this
     have hw2 : ρ z₂ w = δ j • w := by
       have := congrArg (fun m : Module.End K (Fin 3 → K) => m (b' j)) (hfa z₂)
-      simp only [Module.End.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       rw [hδ j, map_smul] at this
       exact this
     have hc1 := diag_coord_eigen b' (ρ z₁) ε hε (ε j) w hw1
@@ -232,7 +232,7 @@ theorem core_three_klein {K : Type} [Field K] (h2 : (2 : K) ≠ 0) {P : Type*} [
       · exfalso
         apply hns (α 0)
         refine b'.ext fun j => ?_
-        rw [hα j, LinearMap.smul_apply, Module.End.one_apply]
+        rw [hα j, LinearMap.smul_apply, one_apply_eq_self]
         fin_cases j
         · rfl
         · simp [h01]
@@ -261,14 +261,14 @@ theorem core_three_klein {K : Type} [Field K] (h2 : (2 : K) ≠ 0) {P : Type*} [
     intro y
     have hw : fa (ρ y (b' k)) = α k • ρ y (b' k) := by
       have := congrArg (fun m : Module.End K (Fin 3 → K) => m (b' k)) (hfa y)
-      simp only [Module.End.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       rw [hα k, map_smul] at this
       exact this.symm
     have hmem : ∀ y : P, ρ y (b' k) ∈ Submodule.span K {b' k} := by
       intro y'
       have hw' : fa (ρ y' (b' k)) = α k • ρ y' (b' k) := by
         have := congrArg (fun m : Module.End K (Fin 3 → K) => m (b' k)) (hfa y')
-        simp only [Module.End.mul_apply] at this
+        simp only [mul_apply_eq_comp] at this
         rw [hα k, map_smul] at this
         exact this.symm
       have hdiagα : ∀ j, fa (b' j) = α j • b' j := hα
@@ -358,7 +358,7 @@ theorem statedProj_three_no_klein {K : Type} [Field K] [Finite K] (h2 : (2 : K) 
     have hg : g ∈ commutator ↥P₀ := by
       rw [hP₀perf.commutator_eq_top]
       exact Subgroup.mem_top g
-    exact MonoidHom.mem_ker.1 (Abelianization.commutator_subset_ker δ hg)
+    exact MonoidHom.mem_ker.1 (Group.Abelianization.commutator_le_ker δ hg)
   let e : Matrix (Fin 3) (Fin 3) K ≃ₐ[K] Module.End K (Fin 3 → K) := Matrix.toLinAlgEquiv'
   let ρ : ↥P₀ →* Module.End K (Fin 3 → K) :=
     (e.toRingEquiv.toMonoidHom).comp ((Units.coeHom (Matrix (Fin 3) (Fin 3) K)).comp σ)

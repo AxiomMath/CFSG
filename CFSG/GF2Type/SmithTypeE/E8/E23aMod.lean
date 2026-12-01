@@ -153,7 +153,7 @@ theorem reach_single (N : ℕ) : ∀ a ∈ reachIter e7Data 0 N, ∃ h : a < e7D
       refine ⟨hlt, nC .E7 (ZMod 2) i * g, ?_⟩
       have e : (⟨e7Data.weyl b i, hlt⟩ : Fin e7Data.d) = e7Data_valid.sRefl i ⟨b, hbd⟩ :=
         Fin.ext (e7Data_valid.sRefl_val i ⟨b, hbd⟩).symm
-      rw [e, map_mul, Module.End.mul_apply, hg, e7Rep56_nC_single]
+      rw [e, map_mul, mul_apply_eq_comp, hg, e7Rep56_nC_single]
 
 theorem single_mem_weightVec (a : Fin e7Data.d) : Finsupp.single a (1 : ZMod 2) ∈ weightVec := by
   have h := e7_reach
@@ -170,7 +170,8 @@ theorem rootSubgroup_le_centralizer_of_commute (β : Fin (Tag.rank .E7) → ℤ)
   rintro _ ⟨c, rfl⟩
   rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
   rcases zmod_two_cases c with rfl | rfl
-  · rw [pinnedX_zero, one_mul, mul_one]
+  · rw [pinnedX_zero]
+    exact Commute.one_left g
   · exact h
 
 theorem pinnedX_highRoot_mem_highRootSL2 :

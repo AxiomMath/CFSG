@@ -250,7 +250,7 @@ variable {W : Type} [CommGroup W]
 
 theorem s16c1610_rk_eq_of_card {m : ℕ} (h : Nat.card W = 4 ^ m) : rk W = 2 * m := by
   unfold rk
-  rw [h, show (4 : ℕ) = 2 ^ 2 from rfl, ← pow_mul, padicValNat.prime_pow]
+  rw [h, show (4 : ℕ) = 2 ^ 2 from rfl, ← pow_mul, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 private noncomputable def s16c1610_permCore3Proj :
     ↥(CFSG.Quasithin.permCore 3) →ₗ[ZMod 2] (Fin 2 → ZMod 2) where

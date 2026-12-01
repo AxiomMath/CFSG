@@ -52,11 +52,11 @@ private theorem ggA6_SL_coreFamily_aux {F : Type} [Field F] [Finite F] [CharP F 
         (isQuasisimple_blockSL b.1 b.2.1 b.2.2)
     · obtain ⟨k, hk⟩ := exists_derivedSeries_le_goodSL (E := D) (m := d)
       refine ⟨k, ?_⟩
-      have h1 : ggDer θ.range k = (derivedSeries (PiGL D d) k).map θ := by
+      have h1 : ggDer θ.range k = (Subgroup.derivedSeries (PiGL D d) k).map θ := by
         rw [← ggDer_top (G := PiGL D d) k, map_ggDer θ (⊤ : Subgroup (PiGL D d)) k,
           Subgroup.map_top]
       rw [h1]
-      calc (derivedSeries (PiGL D d) k).map θ ≤ (goodSL D d).map θ := Subgroup.map_mono hk
+      calc (Subgroup.derivedSeries (PiGL D d) k).map θ ≤ (goodSL D d).map θ := Subgroup.map_mono hk
         _ = ⨆ b, S b := by
             rw [goodSL, Subgroup.map_iSup]
     · intro z hz hzc hz2
@@ -82,7 +82,7 @@ private theorem ggA6_SL_coreFamily_aux {F : Type} [Field F] [Finite F] [CharP F 
           _ ≤ ⁅(⊤ : Subgroup (GL (Fin N) F)), ⊤⁆ := Subgroup.commutator_mono le_top le_top
           _ ≤ Matrix.SpecialLinearGroup.toGL.range := by
               rw [SpecialLinearGroup.range_toGL_eq_ker_det]
-              exact Abelianization.commutator_subset_ker GeneralLinearGroup.det
+              exact Group.Abelianization.commutator_le_ker GeneralLinearGroup.det
       exact hle hx
     · show x ∈ Subgroup.centralizer (P : Set (GL (Fin N) F))
       have hle : S b ≤ Subgroup.centralizer (P : Set (GL (Fin N) F)) := by

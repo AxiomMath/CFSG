@@ -81,6 +81,7 @@ private theorem l49b_le_glaPPrimeCoreOf {p : ℕ} {N K : Subgroup G} (hNK : N �
   intro n hn'
   exact ⟨⟨n, hNK hn'⟩, hle hn', rfl⟩
 
+omit [Finite G] in
 private theorem l49b_glaPComponent_ne_bot {p : ℕ} {X L : Subgroup G} (h : GLAPComponent p X L) :
     L ≠ ⊥ := by
   intro hL
@@ -92,7 +93,8 @@ private theorem l49b_glaPComponent_ne_bot {p : ℕ} {X L : Subgroup G} (h : GLAP
   obtain ⟨-, hsimple⟩ := h3.2.2
   have := hsimple.toNontrivial
   have hss : Subsingleton (↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) ⧸
-      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) := inferInstance
+      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) :=
+    Quot.Subsingleton
   exact (not_subsingleton_iff_nontrivial.2 inferInstance) hss
 
 theorem glaPLayer_inf_centralizer_sup_ne_bot {p : ℕ} (hp : p.Prime) {C L A F Z : Subgroup G}

@@ -15,7 +15,7 @@ theorem false_of_isClassicalMember3_of_central_cover [Finite K] [Finite X] (Φ :
     (hψ : Function.Surjective ψ) (hψker : ψ.ker ≤ Subgroup.center K)
     (hP : ∀ w : K', w * w = 1 → ∀ N : Subgroup K', N ≤ Subgroup.centralizer ({w} : Set K') →
       IsSubnormal N (Subgroup.centralizer ({w} : Set K')) → Group.IsSolvable N →
-        IsOddGenerated N → derivedSeries ↥N 2 = ⊥)
+        IsOddGenerated N → Subgroup.derivedSeries ↥N 2 = ⊥)
     {L : Subgroup X} {z : X} (h : IsClassicalMember3 L z) (hz : z ∉ Subgroup.center X) :
     False := by
   classical

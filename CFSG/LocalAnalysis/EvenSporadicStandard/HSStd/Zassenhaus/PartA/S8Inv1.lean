@@ -19,7 +19,7 @@ variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {t : G} {E W : Subgrou
 theorem derivedIn_conj {A : Subgroup G} {x j : G} (hx : x ∈ A) (hj : j ∈ derivedIn A) :
     x * j * x⁻¹ ∈ derivedIn A := by
   obtain ⟨c, hc, rfl⟩ := hj
-  have := Subgroup.Normal.conj_mem (inferInstance : (commutator ↥A).Normal) c hc ⟨x, hx⟩
+  have := (inferInstance : (commutator ↥A).Normal).conj_mem c hc ⟨x, hx⟩
   exact ⟨_, this, rfl⟩
 
 theorem PA7.u1_comm_c (hb : PAB G L t E W z) (a : PA7 L t E z) (hd : a.dcase = DCase.d8) {c : G}

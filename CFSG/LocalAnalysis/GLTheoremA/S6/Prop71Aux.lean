@@ -434,7 +434,7 @@ theorem l71_core_odd (i61 : I61L62At) {X K : Subgroup G} (hK : GLAPComponent 3 X
   have hN'W' : N' ≤ W' := by
     refine Subgroup.commutator_le.2 fun g _ w hw => ?_
     rw [commutatorElement_def]
-    exact W'.mul_mem (Subgroup.Normal.conj_mem inferInstance w hw g) (W'.inv_mem hw)
+    exact W'.mul_mem (Subgroup.Normal.conj_mem w hw g) (W'.inv_mem hw)
   have hK_top : Subgroup.map K.subtype (⊤ : Subgroup ↥K) = K := by
     rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
   have hmapN : Subgroup.map K.subtype N' = ⁅K, W⁆ := by

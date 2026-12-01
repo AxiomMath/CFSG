@@ -37,9 +37,10 @@ private theorem pPrimeCore_centralizer_eq_bot_of_injective {p : ℕ} {Y G' : Typ
   have hmemT : ∀ c : Subgroup.centralizer ({w} : Set Y),
       ρ (c : Y) ∈ ρ.range ⊓ Subgroup.centralizer ({ρ w} : Set G') := by
     intro c
-    have hc : (c : Y) * w = w * (c : Y) := Subgroup.mem_centralizer_singleton_iff.1 c.2
+    have hc : Commute (c : Y) w := Subgroup.mem_centralizer_singleton_iff.1 c.2
     refine Subgroup.mem_inf.2 ⟨MonoidHom.mem_range.2 ⟨(c : Y), rfl⟩, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hc]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact hc.map ρ
   refine pPrimeCore_eq_bot_of_bijective
     ((ρ.comp (Subgroup.centralizer ({w} : Set Y)).subtype).codRestrict
       (ρ.range ⊓ Subgroup.centralizer ({ρ w} : Set G')) hmemT) ⟨?_, ?_⟩ hcore

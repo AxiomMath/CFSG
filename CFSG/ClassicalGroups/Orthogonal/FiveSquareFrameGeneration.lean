@@ -276,7 +276,7 @@ public theorem reflect_sub_apply_right (K : Type) [Field K] [CharP K 5] {i j : F
     (hij : i ≠ j) : reflect (Q K) (e K i - e K j) (e K j) = e K i := by
   have h := congrArg (fun g : (Fin 5 → K) ≃ₗ[K] (Fin 5 → K) => g (e K i))
     (reflect_mul_self (Q K) (e K i - e K j))
-  simp only [LinearEquiv.mul_apply, LinearEquiv.coe_one, id_eq] at h
+  simp only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq] at h
   rw [reflect_sub_apply_left K hij] at h
   exact h
 
@@ -719,7 +719,7 @@ theorem k_not_mem_zCentralizer (K : Type) [Field K] [CharP K 5] :
   have hcomm : k K * z K = z K * k K :=
     Subtype.ext_iff.mp (Subgroup.mem_centralizer_singleton_iff.mp hk)
   have h := congrArg (fun g : (Fin 5 → K) ≃ₗ[K] (Fin 5 → K) => g (e K 4)) hcomm
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, z_e4, k_e4, z_e3] at h
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, z_e4, k_e4, z_e3] at h
   have h2 : (2 : K) • e K 3 = 0 := by
     have hh : e K 3 + e K 3 = 0 := by
       have h' := congrArg (fun x : Fin 5 → K => x + e K 3) h

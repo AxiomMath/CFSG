@@ -33,7 +33,7 @@ theorem toQuotientSup_surjective : Function.Surjective (toQuotientSup H K) := by
     rw [toQuotientSup_apply, QuotientGroup.eq]
     change (k : G)⁻¹ * (y : G) ∈ H
     rw [← hhk, ← mul_assoc]
-    simpa using (Subgroup.Normal.conj_mem ‹H.Normal› h hh k⁻¹)
+    simpa using (Subgroup.Normal.conj_mem (H := H) h hh k⁻¹)
 
 theorem ker_toQuotientSup : (toQuotientSup H K).ker = (H ⊓ K).subgroupOf K := by
   ext k

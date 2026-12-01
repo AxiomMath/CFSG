@@ -386,7 +386,7 @@ private lemma feomegm_block_trivial (n : ℕ) {F : Type} [Field F] [Finite F] [C
   let : Finite K := finiteK
   have hfin : Module.finrank F K = 1 := by rw [hπdeg, hdeg1]
   have hspan : Submodule.span F ({1} : Set K) = ⊤ :=
-    (finrank_eq_one_iff_of_nonzero (1 : K) one_ne_zero).mp hfin
+    (finrank_eq_one_iff_of_ne_zero (1 : K) one_ne_zero).mp hfin
   let eA : A := ⟨ε, hprim.1⟩
   let gfun : A → A := fun a =>
     ⟨formAdj (RingHom.id F) G (a : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
@@ -1183,7 +1183,7 @@ private noncomputable def feomegm_aux_orthogonalGroup_extend_two
         apply LinearEquiv.ext
         intro v
         rw [show xof (a * b) = xof a * xof b from map_mul xof a b]
-        simp [LinearEquiv.trans_apply, LinearEquiv.mul_apply] }
+        simp [LinearEquiv.trans_apply] }
   Φlin.codRestrict (TauCeti.QuadraticMap.orthogonalGroup Q) (by
     intro a
     rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]

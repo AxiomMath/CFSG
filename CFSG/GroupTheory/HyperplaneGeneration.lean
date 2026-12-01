@@ -48,7 +48,7 @@ theorem abelian_irreducible_action_cyclic_image {k V A : Type*} [Field k] [Finit
     have hker := hirr (LinearMap.ker r) (fun a v hv => by
       rw [LinearMap.mem_ker] at hv ⊢
       have h := congrArg (fun f : V →ₗ[k] V => f v) (hcent r hr a)
-      simp only [Module.End.mul_apply] at h
+      simp only [mul_apply_eq_comp] at h
       rw [h, hv, map_zero])
     rcases hker with h | h
     · exact LinearMap.ker_eq_bot.mp h
@@ -66,7 +66,7 @@ theorem abelian_irreducible_action_cyclic_image {k V A : Type*} [Field k] [Finit
     apply hy
     ext v
     have h := congrArg (fun z : R => (z : V →ₗ[k] V) v) hxy
-    simp only [Subalgebra.coe_mul, Module.End.mul_apply, ZeroMemClass.coe_zero,
+    simp only [Subalgebra.coe_mul, mul_apply_eq_comp, ZeroMemClass.coe_zero,
       LinearMap.zero_apply] at h
     exact hinj x x.2 hx (h.trans (map_zero _).symm)
   have hnt : Nontrivial R := by
@@ -74,7 +74,7 @@ theorem abelian_irreducible_action_cyclic_image {k V A : Type*} [Field k] [Finit
     obtain ⟨v, hv⟩ := exists_ne (0 : V)
     have h' := congrArg (fun z : R => (z : V →ₗ[k] V) v) h
     simp only [ZeroMemClass.coe_zero, LinearMap.zero_apply, OneMemClass.coe_one,
-      Module.End.one_apply] at h'
+      one_apply_eq_self] at h'
     exact hv h'.symm
   have : IsDomain R := NoZeroDivisors.to_isDomain R
   let φ : ρ.range →* R :=

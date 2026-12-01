@@ -15,7 +15,7 @@ theorem map_centralizer_singleton' {A B : Type*} [Group A] [Group B] (φ : A ≃
   simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff]
   constructor
   · rintro ⟨x, hx, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, ← map_mul, hx]
+    simpa only [MulEquiv.coe_toMonoidHom] using hx.map φ.toMonoidHom
   · intro hy
     refine ⟨φ.symm y, ?_, by simp⟩
     apply φ.injective

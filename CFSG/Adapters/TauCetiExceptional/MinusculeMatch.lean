@@ -64,7 +64,7 @@ variable {A} in
 theorem diagUnit_mul
     {d : ℕ} (f g : Fin d → Aˣ) : diagUnit (f * g) = diagUnit f * diagUnit g := by
   refine Units.ext (ext_single fun a => ?_)
-  rw [Units.val_mul, Module.End.mul_apply, diagUnit_single, diagUnit_single, map_smul,
+  rw [Units.val_mul, mul_apply_eq_comp, diagUnit_single, diagUnit_single, map_smul,
     diagUnit_single, smul_smul, Pi.mul_apply, Units.val_mul, mul_comm]
 
 theorem coe_diagUnit_eq_diagOp
@@ -126,7 +126,7 @@ theorem coe_torusElt
       have hh : (((hV.hm k i (s i) : hV.minGroup k) : (Module.End k (Fin D.d →₀ k))ˣ) :
           Module.End k (Fin D.d →₀ k)) = D.hDiag k i (s i) := hV.endo_hm k i (s i)
       refine Units.ext (ext_single fun a => ?_)
-      rw [Units.val_mul, Module.End.mul_apply, diagUnit_single, map_smul, hh,
+      rw [Units.val_mul, mul_apply_eq_comp, diagUnit_single, map_smul, hh,
         MinData.hDiag_single, smul_smul, diagUnit_single, Units.val_mul, mul_comm]
   rw [torusElt, key]
   simp only [Fin.prod_univ_def, TauCeti.torusCharacter_def]
@@ -253,7 +253,7 @@ theorem toMat_one_add_smul {g : (Module.End A (Fin D.d →₀ A))ˣ} {X : Module
     ((toMat M.lab A g : Matrix.GeneralLinearGroup (Fin n) A) : Matrix (Fin n) (Fin n) A) =
       1 + c • E.map (Int.cast : ℤ → A) := by
   ext r s
-  rw [toMat_apply, hg, LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply,
+  rw [toMat_apply, hg, LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self,
     Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul, ← hE, Matrix.add_apply, Matrix.one_apply,
     Matrix.smul_apply, Matrix.map_apply, smul_eq_mul, Finsupp.single_apply]
   by_cases h : s = r

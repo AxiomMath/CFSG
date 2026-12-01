@@ -130,7 +130,7 @@ theorem cartanB_of_far {i j : Fin n} (hij : i ≠ j) (h₁ : i.val + 1 ≠ j.val
 theorem coxeterMatrix_cartanB_apply (i j : Fin n) :
     coxeterMatrix (isFiniteType_cartanB n) i j =
       TauCeti.coxeterOrder (cartanB n i j * cartanB n j i) :=
-  TauCeti.coxeterMatrixOfCartanMatrix_apply _ _ _ i j
+  CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply _ _ _ i j
 
 theorem coxeterMatrix_of_succ {i j : Fin n} (h : i.val + 1 = j.val) (hj : j.val + 1 < n) :
     coxeterMatrix (isFiniteType_cartanB n) i j = 3 := by

@@ -71,7 +71,7 @@ theorem chev_conj_mem_glaPPrimeCoreOf {p : ℕ} {L : Subgroup G} {l y : G} (hl :
     (hy : y ∈ GLAPPrimeCoreOf p L) : l * y * l⁻¹ ∈ GLAPPrimeCoreOf p L := by
   obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.1 hy
   exact Subgroup.mem_map.2 ⟨⟨l, hl⟩ * z * (⟨l, hl⟩ : ↥L)⁻¹,
-    Subgroup.Normal.conj_mem (GLAPPrimeCore.normal p ↥L) z hz ⟨l, hl⟩, rfl⟩
+    (GLAPPrimeCore.normal p ↥L).conj_mem z hz ⟨l, hl⟩, rfl⟩
 
 theorem chev_coe_normalizerMonoidHom {L : Subgroup G} (γ : ↥(Subgroup.normalizer (L : Set G)))
     (x : ↥L) : ((L.normalizerMonoidHom γ x : ↥L) : G) = (γ : G) * (x : G) * (γ : G)⁻¹ := rfl

@@ -171,7 +171,7 @@ private theorem torus_apply_planeSpan_cases_aux1 {l : List (V × V)} (hl : IsFra
   | one => intro x hx; simpa using hx
   | mul s u hs hu ihs ihu =>
       intro x hx
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       exact ihs (u x) (ihu x hx)
   | inv t ht iht =>
       intro x hx
@@ -179,7 +179,7 @@ private theorem torus_apply_planeSpan_cases_aux1 {l : List (V × V)} (hl : IsFra
       have ht3 : t ^ 3 = 1 := torus_pow_three hl t ht
       have hx3 : t (t (t x)) = x := by
         have h := congrArg (fun e : V ≃ₗ[ZMod 2] V => e x) ht3
-        simpa [pow_succ, pow_two, LinearEquiv.mul_apply] using h
+        simpa [pow_succ, pow_two, mul_apply_eq_comp] using h
       have hsymm : t.symm x = t (t x) := by
         conv_lhs => rw [← hx3]
         exact LinearEquiv.symm_apply_apply t (t (t x))
@@ -214,7 +214,7 @@ private theorem torus_apply_planeSpan_cases_aux2 {l : List (V × V)} (hl : IsFra
       obtain ⟨i, hi⟩ := ihu
       refine ⟨j + i, fun x hx => ?_⟩
       have hux : u x ∈ planeSpan p := torus_apply_planeSpan_cases_aux1 hl hp u hu x hx
-      rw [LinearEquiv.mul_apply, hj (u x) hux, hi x hx, ← LinearEquiv.mul_apply, ← pow_add]
+      rw [mul_apply_eq_comp, hj (u x) hux, hi x hx, ← mul_apply_eq_comp, ← pow_add]
   | inv t ht iht =>
       obtain ⟨k, hk⟩ := iht
       refine ⟨k + k, fun x hx => ?_⟩
@@ -222,7 +222,7 @@ private theorem torus_apply_planeSpan_cases_aux2 {l : List (V × V)} (hl : IsFra
       have ht3 : t ^ 3 = 1 := torus_pow_three hl t ht
       have hx3 : t (t (t x)) = x := by
         have h := congrArg (fun e : V ≃ₗ[ZMod 2] V => e x) ht3
-        simpa [pow_succ, pow_two, LinearEquiv.mul_apply] using h
+        simpa [pow_succ, pow_two, mul_apply_eq_comp] using h
       have hsymm : t.symm x = t (t x) := by
         conv_lhs => rw [← hx3]
         exact LinearEquiv.symm_apply_apply t (t (t x))
@@ -230,7 +230,7 @@ private theorem torus_apply_planeSpan_cases_aux2 {l : List (V × V)} (hl : IsFra
       rw [hsymm]
       have h1 : t (t x) = (rot Q p.1 p.2 ^ k) ((rot Q p.1 p.2 ^ k) x) := by
         rw [hk (t x) htx, hk x hx]
-      rw [h1, ← LinearEquiv.mul_apply, ← pow_add]
+      rw [h1, ← mul_apply_eq_comp, ← pow_add]
 
 omit [FiniteDimensional (ZMod 2) V] in
 private theorem torus_apply_planeSpan_cases_aux3 {p : V × V} (h : MinusPair Q p.1 p.2) :
@@ -240,7 +240,7 @@ private theorem torus_apply_planeSpan_cases_aux3 {p : V × V} (h : MinusPair Q p
   obtain ⟨y, hy⟩ := exists_rot_sub_eq h hx
   have hpow : rot Q p.1 p.2 (rot Q p.1 p.2 (rot Q p.1 p.2 y)) = y := by
     have hh := congrArg (fun e : V ≃ₗ[ZMod 2] V => e y) hρ3
-    simpa [pow_succ, pow_two, LinearEquiv.mul_apply] using hh
+    simpa [pow_succ, pow_two, mul_apply_eq_comp] using hh
   rw [← hy]
   simp only [map_sub]
   rw [hpow]
@@ -260,7 +260,7 @@ omit [FiniteDimensional (ZMod 2) V] in
 private theorem torus_apply_planeSpan_cases_aux5 {p : V × V} (h : MinusPair Q p.1 p.2) :
     (rot Q p.1 p.2 ^ 2) p.1 ≠ p.1 := by
   intro hcon
-  rw [pow_two, LinearEquiv.mul_apply, rot_apply_left h, rot_apply_right h] at hcon
+  rw [pow_two, mul_apply_eq_comp, rot_apply_left h, rot_apply_right h] at hcon
   have hz : p.2 = 0 := by simpa using hcon
   have hq := h.qb
   rw [hz, QuadraticMap.map_zero] at hq
@@ -302,9 +302,9 @@ private theorem torus_apply_planeSpan_cases_aux7 {l : List (V × V)} (hl : IsFra
     rw [show (4 : ℕ) = 3 + 1 by norm_num, pow_add, hρ3, one_mul, pow_one]
   have hcomb : ∀ x, (ρ ^ 2) ((ρ ^ 2) x) = ρ x := by
     intro x
-    rw [← LinearEquiv.mul_apply, ← pow_add, show (2 : ℕ) + 2 = 4 by norm_num, hρ4]
+    rw [← mul_apply_eq_comp, ← pow_add, show (2 : ℕ) + 2 = 4 by norm_num, hρ4]
   have hsq : ∀ x, (ρ ^ 2) x = ρ (ρ x) := by
-    intro x; rw [pow_two, LinearEquiv.mul_apply]
+    intro x; rw [pow_two, mul_apply_eq_comp]
   refine ⟨?_, ?_, ?_⟩
   · rw [ht_eq p.1 (left_mem_planeSpan p)]
     intro hcon
@@ -317,7 +317,7 @@ private theorem torus_apply_planeSpan_cases_aux7 {l : List (V × V)} (hl : IsFra
   · intro x hx hx'
     have hρ2x : (ρ ^ 2) x = x := by rw [← ht_eq x hx]; exact hx'
     have hL : ρ ((ρ ^ 2) x) = x := by
-      rw [← LinearEquiv.mul_apply, ← pow_succ', show (2 : ℕ) + 1 = 3 by norm_num, hρ3]
+      rw [← mul_apply_eq_comp, ← pow_succ', show (2 : ℕ) + 1 = 3 by norm_num, hρ3]
       rfl
     have hρx : ρ x = x := by
       have h := congrArg (fun v => ρ v) hρ2x

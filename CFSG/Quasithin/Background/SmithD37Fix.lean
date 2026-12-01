@@ -147,7 +147,7 @@ theorem trivial_of_perfect {L : Subgroup (MulAut U)} [Group.IsPerfect ↥L] {C :
           mul_comm (disp _ u), mul_assoc, mul_assoc, mul_comm u⁻¹] }
   intro l hl u
   have hker : (⟨l, hl⟩ : ↥L) ∈ θ.ker :=
-    Abelianization.commutator_subset_ker θ Group.IsPerfect.mem_commutator
+    Group.Abelianization.commutator_le_ker θ Group.IsPerfect.mem_commutator
   have := congrFun (MonoidHom.mem_ker.mp hker) u
   exact (disp_eq_one_iff l u).mp this
 

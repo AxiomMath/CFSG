@@ -94,21 +94,21 @@ theorem local_core3 (D : F431LieK T M1 M2 I z) (C : F431Comp M1 M2 b1 b2) (hI : 
     have hGz : Subgroup.centralizer ({amalgamMap b1 b2 z} : Set G) = f1.range := by
       refine le_antisymm (fun x hx => ?_) ?_
       · obtain ⟨m, rfl⟩ := hb hx
-        have hcomm := Subgroup.mem_centralizer_singleton_iff.1 hx
+        have hcomm := (Subgroup.mem_centralizer_singleton_iff.1 hx).eq
         rw [hβz, ← map_mul, ← map_mul] at hcomm
         have hm : (m : Mb) ∈ Cz := by
-          rw [hCz, Subgroup.mem_centralizer_singleton_iff]
+          rw [hCz, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
           exact congrArg Subtype.val (C.inj₁ hcomm)
         exact ⟨⟨m, hm⟩, rfl⟩
       · rintro _ ⟨c, rfl⟩
-        rw [Subgroup.mem_centralizer_singleton_iff, hβz]
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hβz]
         simp only [hf1def, MonoidHom.comp_apply, ← map_mul]
-        exact congrArg b1 (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 c.2))
+        exact congrArg b1 (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 c.2).eq)
     have hGt : f2.range ≤ Subgroup.centralizer ({amalgamMap b1 b2 t} : Set G) := by
       rintro _ ⟨c, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, hβt]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hβt]
       simp only [hf2def, MonoidHom.comp_apply, ← map_mul]
-      exact congrArg b2 (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 c.2))
+      exact congrArg b2 (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 c.2).eq)
     have hcard1 : Nat.card ↥⁅Subgroup.centralizer ({amalgamMap b1 b2 z} : Set G),
         Subgroup.centralizer ({amalgamMap b1 b2 z} : Set G)⁆ = Nat.card ↥⁅Cz, Cz⁆ := by
       rw [hGz]

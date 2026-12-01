@@ -153,10 +153,10 @@ theorem fix_unipotent_family {p : ℕ} [Fact p.Prime] [CharP K p]
   have hmap : ∀ c, ((SpecialLinearGroup.map τ.toRingHom (g c) : SpecialLinearGroup (Fin n) K) :
       Matrix (Fin n) (Fin n) K) = 1 + τ c • N.map τ := by
     intro c
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, hg, RingHom.mapMatrix_apply]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, hg]
     ext x y
     have e : ∀ z, τ.toRingHom z = τ z := fun z => rfl
-    simp only [Matrix.map_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, one_apply, e]
+    simp only [Matrix.map_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply, e]
     rw [map_add, map_mul]
     split_ifs <;> simp
   have key : ∀ c : K, M * (τ c • N.map τ) * Mi = c • N := by

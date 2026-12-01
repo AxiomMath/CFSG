@@ -145,9 +145,9 @@ theorem genMax_card_ne_27 {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.
     have hcz : glin c z ∈ V0.orthogonalBilin B := hV0Aorth c hc z hz
     have hum : glin u m ∈ V0 := huV0 m hm
     have hL : (glin u * glin c) (m + z) = glin u m + glin c z := by
-      rw [Module.End.mul_apply, map_add, hV0triv c hc m hm, map_add, hu_orth (glin c z) hcz]
+      rw [mul_apply_eq_comp, map_add, hV0triv c hc m hm, map_add, hu_orth (glin c z) hcz]
     have hR : (glin c * glin u) (m + z) = glin u m + glin c z := by
-      rw [Module.End.mul_apply, map_add, hu_orth z hz, map_add, hV0triv c hc (glin u m) hum]
+      rw [mul_apply_eq_comp, map_add, hu_orth z hz, map_add, hV0triv c hc (glin u m) hum]
     rw [hL, hR]
   have huA : u ∈ A := hA.max u huDer hu3 hucomm
   have hu1 : u = 1 := hterm u huA huX

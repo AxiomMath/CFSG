@@ -690,6 +690,7 @@ theorem card_centralizer_eq_three_mul_fix [Finite G] {M : Subgroup G} {τ z σ :
   have hCsub : ∀ x : ↥M, x ∈ Csub ↔ (x : G) * σ = σ * (x : G) := by
     intro x
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
+    exact Iff.rfl
   let π : Csub →* (↥M ⧸ (Subgroup.zpowers τ).subgroupOf M) :=
     (QuotientGroup.mk' ((Subgroup.zpowers τ).subgroupOf M)).comp Csub.subtype
   have hπ : ∀ x : Csub, π x = QuotientGroup.mk (x : ↥M) := fun x => rfl

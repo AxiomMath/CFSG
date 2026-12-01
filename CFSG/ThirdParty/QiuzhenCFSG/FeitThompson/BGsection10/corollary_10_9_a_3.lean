@@ -526,9 +526,12 @@ private theorem CFSG.section10_mbeta_sup_ambient_derived_sylow_normal
   have hLchar : L.Characteristic := by
     simpa [L, KsubD, K, D] using
       section10_mbeta_sup_local_derived_sylow_characteristic hM XD
-  have : D.Characteristic := by infer_instance
+  have hDchar : D.Characteristic := by
+    change (Subgroup.derivedSeries M 1).Characteristic
+    infer_instance
   have hLmap_char : (L.map D.subtype).Characteristic := by
     let : L.Characteristic := hLchar
+    let : D.Characteristic := hDchar
     simpa using characteristic_map_subtype_of_characteristic (G := M) D L
   have hKsubD_map : KsubD.map D.subtype = K := by
     simpa [KsubD, K, D] using
@@ -595,9 +598,12 @@ public theorem CFSG.section10_malpha_sup_ambient_derived_sylow_normal
   let L : Subgroup D := KsubD ⊔ (XD : Subgroup D)
   have hLchar : L.Characteristic := by
     simpa [L, hcomap_eq] using hcomap_char
-  have : D.Characteristic := by infer_instance
+  have hDchar : D.Characteristic := by
+    change (Subgroup.derivedSeries M 1).Characteristic
+    infer_instance
   have hLmap_char : (L.map D.subtype).Characteristic := by
     let : L.Characteristic := hLchar
+    let : D.Characteristic := hDchar
     simpa using characteristic_map_subtype_of_characteristic (G := M) D L
   have hKsubD_map : KsubD.map D.subtype = K := by
     simpa [KsubD, K, D] using

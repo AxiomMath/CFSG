@@ -199,7 +199,7 @@ theorem comm_of_beta {K E : Type*} [Field K] [AddCommGroup E] [Module K E] (β :
     (f ν : E ≃ₗ[K] E) (c : K) (hν : ∀ e, ν e = e + c • β e) (hf : ∀ e, β (f e) = f (β e)) :
     ν * f = f * ν := by
   refine LinearEquiv.ext fun e => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hν (f e), hν e, map_add, map_smul, hf]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hν (f e), hν e, map_add, map_smul, hf]
 
 theorem Nt_le_thY (hc : Ctx M Q Z B) (ht : t ∈ LB M Q B) (hNL : Nt M (LB M Q B) t ≤ LB M Q B)
     (AM : ActionModel M Q Z) {β : AM.M₀.E →ₗ[AM.K] AM.M₀.E}
@@ -388,7 +388,7 @@ theorem quotSat_nilpotent_of_line (hc : Ctx M Q Z B) (AM : ActionModel M Q Z) {A
     obtain ⟨c, hc'⟩ := hline a ha
     obtain ⟨d, hd'⟩ := hline b hb
     exact (phi_comm_iff_mem AM (hA ha) (hA hb)).mp <| LinearEquiv.ext fun e => by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp,
         phi_mul_apply β hββ _ _ c d hc' hd' e, phi_mul_apply β hββ _ _ d c hd' hc' e, add_comm c d]
   have hcommQ : ∀ x y : A ⧸ Q.subgroupOf A, x * y = y * x := by
     intro x y

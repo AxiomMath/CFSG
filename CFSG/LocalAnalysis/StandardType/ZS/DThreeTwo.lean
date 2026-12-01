@@ -148,7 +148,7 @@ private theorem za2_false_of_scalarFrame_spT {m : ℕ} (hm : 4 ≤ m)
     (halt : ∀ x, b x x = 0) (hnd : ∀ x, (∀ y, b x y = 0) → x = 0)
     (hp : p ≠ 2) (hn : 3 ≤ Module.finrank (ZMod p) U) (hirr : AbsIrred p A)
     (h3 : ∀ x ∈ A, ∀ y ∈ A, IsRefl p x → IsRefl p y → orderOf (x * y) ≤ 3)
-    {Φ : ↥A ⧸ Subgroup.center ↥A ≃* TauCeti.BilinForm.isometryGroup b}
+    {Φ : ↥A ⧸ Subgroup.center ↥A ≃* LinearMap.BilinForm.isometryGroup b}
     (hEF : ∀ g, g ∈ reflImage p A ↔
       Φ g ∈ {g | ∃ v, v ≠ 0 ∧ g = spT (f := b) halt v}) : False := by
   obtain ⟨d, e, hframe, hall⟩ := exists_scalarFrame_spT hm halt hnd
@@ -254,10 +254,10 @@ theorem family_of_mulEquiv_isometryGroup (hp : p ≠ 2) (hn : 4 ≤ Module.finra
     (h3 : ∀ x ∈ A, ∀ y ∈ A, IsRefl p x → IsRefl p y → orderOf (x * y) ≤ 3)
     {m : ℕ} (hm : 2 ≤ m) {b : LinearMap.BilinForm (ZMod 2) (Fin (2 * m) → ZMod 2)}
     (halt : ∀ x, b x x = 0) (hnd : ∀ x, (∀ y, b x y = 0) → x = 0)
-    (Φ : ↥A ⧸ Subgroup.center ↥A ≃* TauCeti.BilinForm.isometryGroup b)
+    (Φ : ↥A ⧸ Subgroup.center ↥A ≃* LinearMap.BilinForm.isometryGroup b)
     (hΦ : ∀ g, g ∈ reflImage p A ↔ ∃ v, v ≠ 0 ∧ Φ g = spT (f := b) halt v) : Family p A := by
   have hn3 : 3 ≤ Module.finrank (ZMod p) U := by omega
-  let F : Set (TauCeti.BilinForm.isometryGroup b) :=
+  let F : Set (LinearMap.BilinForm.isometryGroup b) :=
     {g | ∃ v, v ≠ 0 ∧ g = spT (f := b) halt v}
   have hΦ' : Φ '' reflImage p A = F := image_eq_of_forall_mem_iff Φ hΦ
   have htop : Subgroup.closure F = ⊤ :=

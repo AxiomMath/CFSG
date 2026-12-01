@@ -57,7 +57,7 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 theorem pow_five_of_eigen {T : End K V} (hT : T ^ 5 = 1) {μ : K} {x : V} (hx : T.HasEigenvector μ x) :
     μ ^ 5 = 1 := by
   have h := hx.pow_apply 5
-  rw [hT, Module.End.one_apply] at h
+  rw [hT, one_apply_eq_self] at h
   have h0 : (μ ^ 5 - 1) • x = 0 := by rw [sub_smul, ← h, one_smul, sub_self]
   exact sub_eq_zero.1 ((smul_eq_zero.1 h0).resolve_right hx.2)
 
@@ -66,7 +66,7 @@ theorem exists_hasEigenvector_ne_one [IsAlgClosed K] [FiniteDimensional K V] (h5
   set U := LinearMap.range (T - 1)
   have hUT : ∀ x ∈ U, T x ∈ U := by
     rintro _ ⟨y, rfl⟩
-    exact ⟨T y, by simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]⟩
+    exact ⟨T y, by simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]⟩
   have hU : U ≠ ⊥ := by
     intro h
     apply hT1
@@ -87,7 +87,7 @@ theorem exists_hasEigenvector_ne_one [IsAlgClosed K] [FiniteDimensional K V] (h5
   intro hγ1
   obtain ⟨y, hy⟩ := w.2
   have key : (∑ i ∈ Finset.range 5, T ^ i) ((T - 1) y) = 0 := by
-    rw [← Module.End.mul_apply, geom_sum_mul, hT, sub_self, LinearMap.zero_apply]
+    rw [← mul_apply_eq_comp, geom_sum_mul, hT, sub_self, LinearMap.zero_apply]
   rw [hy, LinearMap.sum_apply] at key
   simp only [hwT.pow_apply, hγ1, one_pow, one_smul, Finset.sum_const, Finset.card_range] at key
   have h5w : (5 : K) • (w : V) = 0 := by
@@ -102,7 +102,7 @@ theorem exists_common_eigen_ne_one [IsAlgClosed K] [FiniteDimensional K V] (h5 :
   have hBE : ∀ x ∈ A.eigenspace α, B x ∈ A.eigenspace α := by
     intro x hx
     rw [Module.End.mem_eigenspace_iff] at hx ⊢
-    rw [← Module.End.mul_apply, hAB, Module.End.mul_apply, hx, map_smul]
+    rw [← mul_apply_eq_comp, hAB, mul_apply_eq_comp, hx, map_smul]
   have : Nontrivial (A.eigenspace α) := Submodule.nontrivial_iff_ne_bot.2
     (Module.End.hasEigenvalue_iff.1 (Module.End.hasEigenvalue_of_hasEigenvector hw))
   obtain ⟨β, hβ⟩ := Module.End.exists_eigenvalue (B.restrict hBE)
@@ -117,9 +117,9 @@ theorem exists_common_eigen_ne_one [IsAlgClosed K] [FiniteDimensional K V] (h5 :
 theorem hasEigenvector_pow_twist {T M : End K V} (h : T * M = M * T ^ 2) (hM : Function.Injective M) {μ : K}
     {x : V} (hx : T.HasEigenvector μ x) (k : ℕ) : T.HasEigenvector (μ ^ (2 ^ k)) ((M ^ k) x) := by
   refine Module.End.hasEigenvector_iff.2 ⟨Module.End.mem_eigenspace_iff.2 ?_, ?_⟩
-  · rw [← Module.End.mul_apply, mul_pow_twist h k, Module.End.mul_apply, hx.pow_apply, map_smul]
+  · rw [← mul_apply_eq_comp, mul_pow_twist h k, mul_apply_eq_comp, hx.pow_apply, map_smul]
   · have hMk : Function.Injective (M ^ k) := by
-      rw [Module.End.coe_pow]
+      rw [FunLike.coe_pow_eq_iterate]
       exact hM.iterate k
     exact fun h0 => hx.2 (hMk (by rw [h0, map_zero]))
 
@@ -153,7 +153,7 @@ theorem exists_pow_mul_pow_eq_one [IsAlgClosed K] [FiniteDimensional K V] (h5 : 
     have hjs : α ^ (j + s) = 1 := by
       rw [hαp.pow_eq_one_iff_dvd]
       omega
-    rw [hg, Module.End.mul_apply, hBv.apply_eq_smul, map_smul, hAv.pow_apply, smul_smul, ← hjβ, ← pow_add,
+    rw [hg, mul_apply_eq_comp, hBv.apply_eq_smul, map_smul, hAv.pow_apply, smul_smul, ← hjβ, ← pow_add,
       hjs]
   by_contra hg1
   obtain ⟨γ, w, hγ1, hw⟩ := exists_hasEigenvector_ne_one h5 hg5 hg1
@@ -168,13 +168,13 @@ theorem exists_pow_mul_pow_eq_one [IsAlgClosed K] [FiniteDimensional K V] (h5 : 
     refine four_le_finrank_of_mem hli_u (fun k => ?_)
     have h := (hasEigenvector_pow_twist hgM hM hgv k).apply_eq_smul
     rw [one_pow, one_smul] at h
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, h, Module.End.one_apply, sub_self]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, h, one_apply_eq_self, sub_self]
   have hrange : 4 ≤ finrank K (LinearMap.range (g - 1)) := by
     refine four_le_finrank_of_mem hli_w (fun k => ?_)
     have h := (hasEigenvector_pow_twist hgM hM hw k).apply_eq_smul
     have hne : γ ^ (2 ^ (k : ℕ)) - 1 ≠ 0 := sub_ne_zero.2 (pow_two_pow_ne_one hγp _)
     have h' : (g - 1) ((M ^ (k : ℕ)) w) = (γ ^ (2 ^ (k : ℕ)) - 1) • (M ^ (k : ℕ)) w := by
-      rw [LinearMap.sub_apply, h, Module.End.one_apply, sub_smul, one_smul]
+      rw [LinearMap.sub_apply, h, one_apply_eq_self, sub_smul, one_smul]
     refine ⟨(γ ^ (2 ^ (k : ℕ)) - 1)⁻¹ • (M ^ (k : ℕ)) w, ?_⟩
     rw [map_smul, h', smul_smul, inv_mul_cancel₀ hne, one_smul]
   have hsum := LinearMap.finrank_range_add_finrank_ker (g - 1)
@@ -209,7 +209,7 @@ theorem exists_pow_mul_pow_eq_one_GL {F : Type*} [Field F] (h5 : (5 : F) ≠ 0) 
   have hMinj : Function.Injective (Φ M⁻¹) := by
     intro x y hxy
     have h := congrArg (Φ M) hxy
-    rwa [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one] at h
+    rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one] at h
   obtain ⟨s, t, hs, ht, hst, h⟩ := exists_pow_mul_pow_eq_one h5L (by rwa [Module.finrank_fin_fun])
     (by rw [← map_pow, hA, map_one]) (by rw [← map_pow, hB, map_one]) (by rw [← map_mul, hAB, map_mul])
     hMinj (htw A hMA) (htw B hMB)

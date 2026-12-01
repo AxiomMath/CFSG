@@ -928,28 +928,28 @@ theorem card_eq_pow_one_add_two_mul_of_pow_mem {D : Type*} [Group D] [Finite D] 
     [Fact r.Prime] (hD : ∀ x : D, x ^ r ∈ commutator D) (hZ : center D = commutator D)
     (hc : Nat.card (center D) = r) : ∃ a : ℕ, Nat.card D = r ^ (1 + 2 * a) := by
   obtain ⟨ε⟩ := OddSolvableUnitary.nonempty_center_mulEquiv hc
-  have hkill : ∀ v : Additive (Abelianization D), r • v = 0 := by
+  have hkill : ∀ v : Additive (Group.Abelianization D), r • v = 0 := by
     intro v
     obtain ⟨u, rfl⟩ : ∃ u, Additive.ofMul u = v := ⟨Additive.toMul v, rfl⟩
     induction u using QuotientGroup.induction_on with
     | H x =>
-      change r • Additive.ofMul (Abelianization.of x) = 0
+      change r • Additive.ofMul (Group.Abelianization.of x) = 0
       rw [← ofMul_pow, ← map_pow]
-      have : Abelianization.of (x ^ r) = 1 := by
-        rw [← MonoidHom.mem_ker, Abelianization.ker_of]
+      have : Group.Abelianization.of (x ^ r) = 1 := by
+        rw [← MonoidHom.mem_ker, Group.Abelianization.ker_of]
         exact hD x
       rw [this]
       rfl
   have := AddCommGroup.zmodModule hkill
   obtain ⟨B, hBa, hBn, -⟩ := OddSolvableUnitary.exists_commForm hZ ε
-  have : Finite (Additive (Abelianization D)) :=
-    Finite.of_surjective (fun x : D => Additive.ofMul (Abelianization.of x))
+  have : Finite (Additive (Group.Abelianization D)) :=
+    Finite.of_surjective (fun x : D => Additive.ofMul (Group.Abelianization.of x))
       fun v => QuotientGroup.mk_surjective (Additive.toMul v)
-  have : Module.Finite (ZMod r) (Additive (Abelianization D)) := Module.Finite.of_finite
+  have : Module.Finite (ZMod r) (Additive (Group.Abelianization D)) := Module.Finite.of_finite
   obtain ⟨a, ha⟩ := LinearMap.BilinForm.IsAlt.even_finrank (K := ZMod r) hBa hBn
   refine ⟨a, ?_⟩
-  have h1 : Nat.card (Abelianization D) = r ^ (2 * a) := by
-    change Nat.card (Additive (Abelianization D)) = _
+  have h1 : Nat.card (Group.Abelianization D) = r ^ (2 * a) := by
+    change Nat.card (Additive (Group.Abelianization D)) = _
     rw [Module.natCard_eq_pow_finrank (K := ZMod r), Nat.card_zmod, ha, two_mul]
   rw [OddSolvableUnitary.card_eq_card_abelianization_mul hZ hc, h1, pow_add, pow_one, mul_comm]
 

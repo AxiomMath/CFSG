@@ -111,9 +111,8 @@ theorem mem_sylow_mul_centralizer_of_fix_omega (hp2 : p ≠ 2) (S : Sylow p K) {
         _ = w * v := by rw [h2]
     exact h3.symm
   have hupow : IsPGroup p ↥(Subgroup.zpowers u) := by
-    refine IsPGroup.of_card (n := (orderOf c).factorization p) ?_
-    rw [Nat.card_zpowers, show u = TauCeti.pPart p c from hu_def,
-      TauCeti.orderOf_pPart Fact.out (orderOf_pos c).ne']
+    rw [hu_def]
+    exact TauCeti.isPGroup_zpowers_pPart p c
   have hsup : IsPGroup p ↥((S : Subgroup K) ⊔ Subgroup.zpowers u) :=
     IsPGroup.to_sup_of_normal_left' S.isPGroup hupow (Subgroup.zpowers_le.mpr huN)
   have hSeq : (S : Subgroup K) ⊔ Subgroup.zpowers u = (S : Subgroup K) :=

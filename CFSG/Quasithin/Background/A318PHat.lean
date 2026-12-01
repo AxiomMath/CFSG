@@ -43,7 +43,7 @@ theorem mulAut_eq_one_of_inv_mul_mem_center {S : Type*} [Group S] [Group.IsPerfe
           _ = (s⁻¹ * α s) * (t⁻¹ * α t) := by group }
   have hker : z.ker = ⊤ := by
     rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := S)]
-    exact Abelianization.commutator_subset_ker z
+    exact Group.Abelianization.commutator_le_ker z
   ext s
   have h1 : z s = 1 := (MonoidHom.mem_ker).mp (hker ▸ Subgroup.mem_top s)
   have h2 := congrArg Subtype.val h1

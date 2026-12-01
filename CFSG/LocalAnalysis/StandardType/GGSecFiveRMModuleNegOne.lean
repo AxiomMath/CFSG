@@ -40,7 +40,7 @@ theorem ggLin_eq_com_of_neg_one
   have hεε : ∀ v : V, ε (ε v) = v := by
     intro v
     have h := congrArg (fun e : V ≃ₗ[ZMod p] V => e v) hεsq
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   let Z : Submodule (ZMod p) V := ggLinFix ({ε} : Set (V ≃ₗ[ZMod p] V))
   have hZmem : ∀ w : V, w ∈ Z ↔ ε w = w := by
     intro w
@@ -48,7 +48,7 @@ theorem ggLin_eq_com_of_neg_one
   have hZstab : ∀ a ∈ A, ∀ w ∈ Z, a w ∈ Z := by
     intro a ha w hw
     have hw' : ε w = w := (hZmem w).mp hw
-    rw [hZmem (a w), ← LinearEquiv.mul_apply, ← hεc a ha, LinearEquiv.mul_apply, hw']
+    rw [hZmem (a w), ← mul_apply_eq_comp, ← hεc a ha, mul_apply_eq_comp, hw']
   rcases hprop Z hZstab with hZle | hcomZ
   ·
     have hZbot : Z = ⊥ := le_bot_iff.mp (hZle.trans (le_of_eq hfix))

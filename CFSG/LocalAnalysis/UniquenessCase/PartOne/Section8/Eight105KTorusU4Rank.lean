@@ -235,7 +235,7 @@ private theorem commutator_one_zero_two {σ : F ≃+* F} (hσσ : ∀ c, σ (σ 
     fin_cases i <;> fin_cases j <;>
       simp [rootMatrix, longRootMatrix, Matrix.mul_apply, Fin.sum_univ_four, Matrix.single,
         CharTwo.sub_eq_add, CharTwo.add_self_eq_zero]
-    all_goals rw [add_assoc, CharTwo.add_self_eq_zero, add_zero]
+    rw [add_assoc, CharTwo.add_self_eq_zero, add_zero]
   rw [hcomm]
   rw [coe_longRootHom]
   simp [c, longRootMatrix, Matrix.single]
@@ -263,7 +263,7 @@ private theorem commutator_two_zero_zero_one {σ : F ≃+* F} (hσσ : ∀ c, σ
     fin_cases i <;> fin_cases j <;>
       simp [rootMatrix, longRootMatrix, Matrix.mul_apply, Fin.sum_univ_four, Matrix.single,
         CharTwo.sub_eq_add, CharTwo.add_self_eq_zero]
-    all_goals rw [add_assoc, CharTwo.add_self_eq_zero, add_zero]
+    rw [add_assoc, CharTwo.add_self_eq_zero, add_zero]
   rw [hcomm]
   rw [coe_longRootHom]
   simp [c, longRootMatrix, Matrix.single]

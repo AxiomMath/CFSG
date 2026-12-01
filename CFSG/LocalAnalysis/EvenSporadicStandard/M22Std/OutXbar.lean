@@ -120,8 +120,8 @@ theorem mk_mem_centralizer_iff (x : ↥(normalizer (L1 : Set G))) :
     (QuotientGroup.mk x : Xbar L1) ∈ centralizer ({(QuotientGroup.mk S.zX : Xbar L1)} :
       Set (Xbar L1)) ↔ z * ((x : G) * z * (x : G)⁻¹) ∈ centralizer (L1 : Set G) := by
   have hxX : (x : G) ∈ normalizer (L1 : Set G) := x.2
-  rw [mem_centralizer_singleton_iff, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
-    QuotientGroup.eq, Subgroup.mem_subgroupOf]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← QuotientGroup.mk_mul,
+    ← QuotientGroup.mk_mul, QuotientGroup.eq, Subgroup.mem_subgroupOf]
   have hz2 : z * z = 1 := S.one.z_mul_self
   have hzi : z⁻¹ = z := inv_eq_of_mul_eq_one_right hz2
   have hCX : ∀ g ∈ normalizer (L1 : Set G), ∀ c ∈ centralizer (L1 : Set G),

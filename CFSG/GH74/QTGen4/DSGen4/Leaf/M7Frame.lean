@@ -172,7 +172,8 @@ end Pre
 
 variable [Finite G] {L P : Subgroup G} {d k t : G}
 
-theorem Ctx.frame_ker [DSLeaf LeafFrattiniFaithful] (h : Ctx L P d k t) (F : QFrame P) :
+theorem Ctx.frame_ker (hFrattiniFaithful : DSLeaf LeafFrattiniFaithful) (h : Ctx L P d k t)
+    (F : QFrame P) :
     ∀ p : ↥P, F.M p = 1 ↔ (p : G) ∈ pCoreOf 2 P := by
   have hQ : IsPGroup 2 (pCoreOf 2 P) :=
     CFSG.RankThree.PartOne.SectionalRank.isPGroup_pCoreOf 2 P
@@ -181,7 +182,7 @@ theorem Ctx.frame_ker [DSLeaf LeafFrattiniFaithful] (h : Ctx L P d k t) (F : QFr
   intro p
   constructor
   · intro hp1
-    exact frattini_faithful h.hchar (p : G) p.2
+    exact frattini_faithful hFrattiniFaithful h.hchar (p : G) p.2
       (fun q hq => ElemFrame.comm_mem_of_M_eq_one F hPQ p hp1 hq)
   · intro hp
     exact ElemFrame.M_eq_one F hPQ p

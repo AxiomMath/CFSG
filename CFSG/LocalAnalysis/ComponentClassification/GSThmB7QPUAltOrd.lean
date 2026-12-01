@@ -71,9 +71,9 @@ theorem factorial_ne_two_mul_card_psp4 {p f m : ℕ} (hp : p.Prime) (hp2 : p ≠
     rcases (Nat.Prime.dvd_mul hp).mp hd with h1 | h1
     · exact not_dvd_pow_sub_one hp hf (by norm_num) h1
     · exact not_dvd_pow_sub_one hp hf (by norm_num) h1
-  have hv : padicValNat p m.factorial = 4 * f := by
-    rw [h, padicValNat.mul (by positivity) hX, padicValNat.eq_zero_of_not_dvd hndvd, add_zero,
-      ← pow_mul, padicValNat.prime_pow]
+  have hv : multiplicity p m.factorial = 4 * f := by
+    rw [h, Nat.multiplicity_mul (by positivity) hX, multiplicity_eq_zero_of_not_dvd hndvd, add_zero,
+      ← pow_mul, Nat.multiplicity_prime_pow]
     ring
   have hm0 : m ≠ 0 := by
     rintro rfl
@@ -84,7 +84,7 @@ theorem factorial_ne_two_mul_card_psp4 {p f m : ℕ} (hp : p.Prime) (hp2 : p ≠
     have h2 : 81 ≤ (p ^ f) ^ 4 * (((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 4 - 1)) :=
       h1.trans (Nat.le_mul_of_pos_right _ (Nat.pos_of_ne_zero hX))
     omega
-  have hlt := sub_one_mul_padicValNat_factorial_lt_of_ne_zero (p := p) hm0
+  have hlt := sub_one_mul_multiplicity_factorial_lt_of_ne_zero (p := p) hm0
   rw [hv] at hlt
   have hlow : (p ^ f) ^ 10 ≤ m.factorial :=
     (pow_le_factorial hp3 hf).trans (Nat.factorial_le (by omega))

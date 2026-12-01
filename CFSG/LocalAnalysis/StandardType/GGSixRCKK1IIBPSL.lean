@@ -101,7 +101,8 @@ theorem rckIIPair_PSL
         simp [β, CFSG.LieType.Steinberg.ht]
       rw [hβht]
       exact rckPSL_ht_root_le hδ
-    · rfl
+    · rw [map_one]
+      rfl
   have hroot : (SpecialLinear.rootDatum m F).rootGroup β = Subgroup.zpowers x := by
     have hstd : SpecialLinear.toStd m β =
         Pi.single 0 1 - Pi.single (Fin.last m) 1 := rckPSL_toStd_one hm

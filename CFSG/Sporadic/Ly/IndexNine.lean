@@ -11,17 +11,19 @@ namespace CFSG.Sporadic.Ly
 
 open Subgroup CFSG.Sporadic.SmallOddCore CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier
 open CFSG.Sporadic.Schreier.Native CFSG.Sporadic.LySchreier
+open Certificates.certificate3085 (lySeed)
 
 section
 
-noncomputable abbrev lyCcover : Subgroup ↥CFSG.Sporadic.Ly.J := CFSG.Sporadic.LySchreier.lyC
+noncomputable abbrev lyCcover : Subgroup ↥(CFSG.Sporadic.Ly.J lySeed) :=
+  CFSG.Sporadic.LySchreier.lyC lySeed
 
-noncomputable abbrev lyCz : Subgroup ↥CFSG.Sporadic.Ly.J :=
-  Subgroup.centralizer {CFSG.Sporadic.LySchreier.lyz}
+noncomputable abbrev lyCz : Subgroup ↥(CFSG.Sporadic.Ly.J lySeed) :=
+  Subgroup.centralizer {CFSG.Sporadic.LySchreier.lyz lySeed}
 
 private theorem lyCs_eq_lyCz : lyCcover = lyCz := by
-  show CFSG.Sporadic.LySchreier.lyC =
-    Subgroup.centralizer {CFSG.Sporadic.LySchreier.lyz}
+  show CFSG.Sporadic.LySchreier.lyC lySeed =
+    Subgroup.centralizer {CFSG.Sporadic.LySchreier.lyz lySeed}
   exact CFSG.Sporadic.LySchreier.full_involution_centralizer.1
 
 noncomputable def lyCzToCs (x : ↥lyCz) : ↥lyCcover :=
@@ -81,7 +83,7 @@ private theorem lyPiC_isPGroup : IsPGroup 2 lyPiC.ker := by
     have h := Subgroup.card_comap_dvd_of_injective CFSG.Sporadic.LySchreier.zGroup
       lyCzToCsHom (by
         intro x y h
-        exact Subtype.ext (congrArg (fun z : ↥lyCcover => (z : ↥J)) h))
+        exact Subtype.ext (congrArg (fun z : ↥lyCcover => (z : ↥(J lySeed))) h))
     simpa [lyZGroupCard] using h
   have hdvd' : Nat.card ↥(CFSG.Sporadic.LySchreier.zGroup.comap lyCzToCsHom) ∣ 2 ^ 1 := by
     rw [pow_one]
@@ -93,7 +95,7 @@ private theorem lyPiC_isPGroup : IsPGroup 2 lyPiC.ker := by
     (p := 2) (n := k) hk
 
 private theorem lyS_isSylow : CFSG.QuasithinUnique.IsSylowTwoOf
-    CFSG.Sporadic.LySchreier.lyS ⊤ := by
+    (CFSG.Sporadic.LySchreier.lyS lySeed) ⊤ := by
   refine CFSG.QuasithinUnique.isSylowTwoOf_of_card_eq le_top ?_ ?_
   · exact IsPGroup.of_card (n := 8) (by rw [CFSG.Sporadic.LySchreier.card_lyS]; norm_num)
   · have hfac : (51765179004000000 : ℕ).factorization 2 = 8 := by
@@ -103,9 +105,9 @@ private theorem lyS_isSylow : CFSG.QuasithinUnique.IsSylowTwoOf
     exact CFSG.Sporadic.LySchreier.card_lyS
 
 private theorem lyCenter_characterization :
-    ∀ x ∈ lyS, (∀ p ∈ lyS, x * p = p * x) → x = 1 ∨ x = lyz := by
+    ∀ x ∈ lyS lySeed, (∀ p ∈ lyS lySeed, x * p = p * x) → x = 1 ∨ x = lyz lySeed := by
   intro x hx hc
-  have hcen : (⟨x, hx⟩ : lyS) ∈ Subgroup.center lyS := by
+  have hcen : (⟨x, hx⟩ : lyS lySeed) ∈ Subgroup.center (lyS lySeed) := by
     rw [Subgroup.mem_center_iff]
     intro p
     apply Subtype.ext
@@ -120,9 +122,9 @@ private theorem lyCenter_characterization :
   · right
     exact congrArg Subtype.val h
 
-private theorem lyS_map_eq {α : ↥J ≃* ↥J}
-    (hα : lyS.map (α : ↥J →* ↥J) = lyS) :
-    α lyz = lyz :=
+private theorem lyS_map_eq {α : ↥(J lySeed) ≃* ↥(J lySeed)}
+    (hα : (lyS lySeed).map (α : ↥(J lySeed) →* ↥(J lySeed)) = lyS lySeed) :
+    α (lyz lySeed) = lyz lySeed :=
   CFSG.LocalAnalysis.WeakClosure81.apply_eq_of_center_eq_pair
     lyz_mem_lyS lyz_ne_one (fun p hp => (lyz_comm_S p hp).symm)
     lyCenter_characterization hα
@@ -144,24 +146,26 @@ private theorem alt_no_normal_two :
     have h32 : ¬ (3 : ℕ) ∣ 2 := by norm_num
     exact h32 (Nat.Prime.dvd_of_dvd_pow (p := 3) (m := 2) (n := k) (by norm_num) h3)
 
-private theorem lyCz_map_of_aut {α : ↥J ≃* ↥J}
-    (hα : lyS.map (α : ↥J →* ↥J) = lyS) :
-    lyCz.map (α : ↥J →* ↥J) = lyCz ∧
-      (lyPiC.ker.map lyCz.subtype).map (α : ↥J →* ↥J) =
+private theorem lyCz_map_of_aut {α : ↥(J lySeed) ≃* ↥(J lySeed)}
+    (hα : (lyS lySeed).map (α : ↥(J lySeed) →* ↥(J lySeed)) = lyS lySeed) :
+    lyCz.map (α : ↥(J lySeed) →* ↥(J lySeed)) = lyCz ∧
+      (lyPiC.ker.map lyCz.subtype).map (α : ↥(J lySeed) →* ↥(J lySeed)) =
         lyPiC.ker.map lyCz.subtype := by
   refine CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.char_of_centralizer
-    (z := lyz) ?_ lyPiC lyPiC_surjective lyPiC_isPGroup alt_no_normal_two α hα
+    (z := lyz lySeed) ?_ lyPiC lyPiC_surjective lyPiC_isPGroup alt_no_normal_two α hα
   intro β hβ
   exact lyS_map_eq (α := β) hβ
 
 theorem ly_index_nine_package :
-    CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.IndexNinePackage ↥CFSG.Sporadic.Ly.J := by
-  have hUC : lyS ≤ lyCz := by
-    rw [lyCz, ← full_involution_centralizer.1]
+    CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.IndexNinePackage
+      ↥(CFSG.Sporadic.Ly.J lySeed) := by
+  have hUC : lyS lySeed ≤ lyCz := by
+    change lyS lySeed ≤ Subgroup.centralizer {lyz lySeed}
+    rw [← CFSG.Sporadic.LySchreier.full_involution_centralizer.1]
     exact lyS_le_lyC
   exact CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.indexNinePackage_of_char_quotient
-    (Γ := ↥CFSG.Sporadic.Ly.J) (Δ := ↥(alternatingGroup (Fin 11)))
-    (U := lyS) (C := lyCz) lyS_isSylow hUC lyPiC lyPiC_surjective lyPiC_isPGroup
+    (Γ := ↥(CFSG.Sporadic.Ly.J lySeed)) (Δ := ↥(alternatingGroup (Fin 11)))
+    (U := lyS lySeed) (C := lyCz) lyS_isSylow hUC lyPiC lyPiC_surjective lyPiC_isPGroup
     (fun α hα => lyCz_map_of_aut hα) lyA11_index_nine_package
 
 end

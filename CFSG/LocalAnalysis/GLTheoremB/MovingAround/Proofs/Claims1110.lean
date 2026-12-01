@@ -225,7 +225,7 @@ theorem card_A {m : ℕ} {B M E A : Subgroup G} {a : G} {K : Subgroup G}
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hzA).toEquiv, Nat.card_zpowers,
         orderOf_a h, pow_one]
     obtain ⟨F', hF'c, hHF'⟩ :=
-      Sylow.exists_subgroup_card_pow_prime_le 5 hdvd _ hHc (by norm_num : 1 ≤ 4)
+      Sylow.exists_subgroup_card_pow_prime_ge 5 hdvd _ hHc (by norm_num : 1 ≤ 4)
     have hFA : F'.map A.subtype ≤ A := Subgroup.map_subtype_le F'
     have haF : a ∈ F'.map A.subtype :=
       ⟨⟨a, h.ha.1⟩, hHF' (Subgroup.mem_subgroupOf.2 (Subgroup.mem_zpowers a)), rfl⟩

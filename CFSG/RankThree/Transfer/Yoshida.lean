@@ -118,7 +118,7 @@ local notation "N" => Subgroup.normalizer (((P : Sylow p G) : Subgroup G) : Set 
 theorem inf_commutator_sup_oResidual_le :
     (P : Subgroup G) ⊓ (commutator G ⊔ oResidual p G) ≤ commutator G := by
   have hle : commutator G ⊔ oResidual p G ≤ (P : Subgroup G).transferFocal.ker :=
-    sup_le (Abelianization.commutator_subset_ker _)
+    sup_le (Group.Abelianization.commutator_le_ker _)
       (oResidual_le_ker_of_isPGroup _ (P.isPGroup.to_quotient _))
   calc (P : Subgroup G) ⊓ (commutator G ⊔ oResidual p G)
       ≤ (P : Subgroup G).transferFocal.ker ⊓ P := by

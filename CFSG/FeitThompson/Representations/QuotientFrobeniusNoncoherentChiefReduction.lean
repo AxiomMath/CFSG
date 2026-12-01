@@ -40,7 +40,7 @@ theorem mem_commutator_of_fixesOnlyCommutatorCoset [K.Normal]
     (hfree : FixesOnlyCommutatorCoset K E) {u : L} (hu : u ∈ E) (hu1 : u ≠ 1) {k : L}
     (hk : k ∈ K) (hmem : k⁻¹ * (u⁻¹ * k * u) ∈ (⁅K, K⁆ : Subgroup L)) :
     k ∈ (⁅K, K⁆ : Subgroup L) := by
-  have h := fixedPointFree_conjAbelianizationAut hfree hu hu1 (Abelianization.of ⟨k, hk⟩)
+  have h := fixedPointFree_conjAbelianizationAut hfree hu hu1 (Group.Abelianization.of ⟨k, hk⟩)
     ((conjAbelianizationAut_of_eq_self_iff u hk).2 hmem)
   rw [abelianization_of_eq_one_iff] at h
   simpa using (coe_mem_commutator_iff (K := K)).2 h
@@ -55,7 +55,7 @@ theorem inf_centralizer_quotientFactor_eq_bot [K.Normal] (hfree : FixesOnlyCommu
   obtain ⟨k, hkK, rfl⟩ := (mem_quotientFactor K _).1 hxK
   have hcomm : ((k * u : L) : L ⧸ (⁅K, K⁆ : Subgroup L)) = ((u * k : L) : L ⧸ ⁅K, K⁆) := by
     have h := Subgroup.mem_centralizer_singleton_iff.1 hxC
-    simpa using h
+    simpa using h.eq
   have hmem : k⁻¹ * (u⁻¹ * k * u) ∈ (⁅K, K⁆ : Subgroup L) := by
     have h := QuotientGroup.eq.1 hcomm
     have he : (k * u)⁻¹ * (u * k) = (k⁻¹ * (u⁻¹ * k * u))⁻¹ := by group
@@ -154,10 +154,11 @@ theorem isCyclic_of_dvd_sub_one [Finite L] [K.Normal] {p a d : ℕ} (hodd : Odd 
     omega
   subst hd1
   have hfact : Fact p.Prime := ⟨hp⟩
-  have habcard : Nat.card (Abelianization ↥K) = p := by
-    rw [natCard_abelianization_eq_index_commutator,
+  have habcard : Nat.card (Group.Abelianization ↥K) = p := by
+    rw [show Nat.card (Group.Abelianization ↥K) = (commutator ↥K).index from
+        natCard_abelianization_eq_index_commutator ↥K,
       ← relIndex_commutator_self_eq_index_commutator, hidx, pow_one]
-  have : IsCyclic (Abelianization ↥K) := isCyclic_of_prime_card habcard
+  have : IsCyclic (Group.Abelianization ↥K) := isCyclic_of_prime_card habcard
   exact isCyclic_of_natCard_eq_prime_pow_of_isCyclic_abelianization hp hcard
 
 section Baseline
@@ -219,7 +220,7 @@ variable [Group.IsNilpotent ↥K]
 
 theorem relIndex_commutator_self_le_index_sq_of_not_isCoherent :
     (⁅K, K⁆ : Subgroup L).relIndex K ≤ 4 * K.index ^ 2 + 1 := by
-  have hsolv : Group.IsSolvable ↥K := IsNilpotent.to_isSolvable
+  have hsolv : Group.IsSolvable ↥K := Group.IsNilpotent.to_isSolvable
   refine le_of_not_gt fun hlt => hnc ?_
   exact isCoherent_kerLayerIndFam_of_isNilpotent_quotient_of_eq_bot hc hS inferInstance
     inferInstance bot_le (Subgroup.commutator_le_self K) le_rfl hlt

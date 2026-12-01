@@ -131,7 +131,7 @@ theorem conjEquiv_mul (hπsurj : Function.Surjective π)
   obtain ⟨x, hx⟩ := hπsurj (Multiplicative.ofAdd w)
   have hxw : Multiplicative.toAdd (π x) = w := by rw [hx, toAdd_ofAdd]
   rw [← hxw]
-  simp only [conjEquiv_apply, LinearEquiv.mul_apply]
+  simp only [conjEquiv_apply, mul_apply_eq_comp]
   congr 1
   rw [map_mul, MulAut.mul_apply]
 

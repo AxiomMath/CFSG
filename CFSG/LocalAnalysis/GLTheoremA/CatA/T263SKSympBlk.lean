@@ -179,15 +179,15 @@ theorem skGood_GU (hHf : Hf.IsSymm) (hHfl : Hf.SeparatingLeft) (hm : 2 ≤ finra
       intro k
       induction k with
       | zero => simp
-      | succ k ih => rw [pow_succ, Module.End.mul_apply, hcw, map_smul, ih, smul_smul, pow_succ, mul_comm]
+      | succ k ih => rw [pow_succ, mul_apply_eq_comp, hcw, map_smul, ih, smul_smul, pow_succ, mul_comm]
     have hz1 : γ ^ 2 ^ n = 1 := by
       have h2 := congrArg (fun g : ↥(sesqUnitaryGroup Hf) =>
         ((g : LinearMap.GeneralLinearGroup E W) : Module.End E W)) hzn
       simpa [hγ, Subgroup.coe_pow, Units.val_pow_eq_pow_val] using h2
     have h3 : (c ^ 2 ^ n - 1) • w = 0 := by
-      rw [sub_smul, one_smul, ← hγpow, hz1, Module.End.one_apply, sub_self]
+      rw [sub_smul, one_smul, ← hγpow, hz1, one_apply_eq_self, sub_self]
     have hc1 : c = 1 := sk_eq_one_of_pow_two_pow (sub_eq_zero.1 ((smul_eq_zero.1 h3).resolve_right hw))
-    have hγ1 : γ = 1 := LinearMap.ext fun v => by rw [hcw, hc1, one_smul, Module.End.one_apply]
+    have hγ1 : γ = 1 := LinearMap.ext fun v => by rw [hcw, hc1, one_smul, one_apply_eq_self]
     exact Subtype.ext (Units.ext hγ1)
   ·
     rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (sesqSpecialUnitaryGroup_le Hf)).toEquiv]

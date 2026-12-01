@@ -29,8 +29,8 @@ theorem normal_subgroup_coprime_of_sylow_inf_bot (prime : ℕ) (prime_prime : pr
     rwa [ambient_eq] at mapped
   have conjugated_normal : conjugateSubgroup conjugator embedded ≤ normal := by
     rintro _ ⟨original, member, rfl⟩
-    exact Subgroup.Normal.conj_mem (inferInstance : normal.Normal) original
-      ((Subgroup.map_subtype_le _) member) conjugator
+    exact (inferInstance : normal.Normal).conj_mem original
+      (Subgroup.map_subtype_le _ member) conjugator
   have conjugated_bot : conjugateSubgroup conjugator embedded = ⊥ :=
     le_bot_iff.mp ((le_inf conjugated_normal conjugated_le).trans trivial.le)
   have embedded_bot : embedded = ⊥ :=

@@ -326,7 +326,7 @@ theorem ggAutLattice_cartan {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {Bs X : Sub
         ← ggLin_apply_ofMul (p := p) ι (t j) b, ← hv]
     convert hmem using 1
     rw [map_mul, map_mul]
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
   exact ⟨m, Q, w, μ, hQ, hwroot, hμ, hcart, hc4, hc5⟩
 
 end Internal

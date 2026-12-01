@@ -35,7 +35,7 @@ theorem three_dvd_card_of_perm {Q₀ : QuadraticForm k (Fin d → k)}
     apply matrixLinearIso.injective
     rw [map_mul, map_mul, map_one, hxL]
     ext v i
-    simp only [LinearEquiv.mul_apply, LinearEquiv.coe_one, hLv, Function.comp_apply, id_eq]
+    simp only [mul_apply_eq_comp, FunLike.coe_one_eq_id, hLv, Function.comp_apply, id_eq]
     rw [hπ3]
   have hxd : x ∈ matrixDerived Q₀ := by
     have h := mul_mem (sq_mem_matrixDerived k hnd hT hx) (sq_mem_matrixDerived k hnd hT hx)

@@ -65,7 +65,7 @@ public noncomputable def forbiddenConfiguration_brauerSuzukiWallHypotheses
   have hsInv : IsInvolution s :=
     centralizerSetup_reflection_isInvolution c hs
   let haExists :=
-    (Subgroup.isCyclic_iff_exists_zpowers_eq_top c.S0).mp c.S0_cyclic
+    (Subgroup.isCyclic_iff_exists_zpowers_eq c.S0).mp c.S0_cyclic
   let a : G := Classical.choose haExists
   have ha : Subgroup.zpowers a = c.S0 := Classical.choose_spec haExists
   have haS0 : a ∈ c.S0 := by

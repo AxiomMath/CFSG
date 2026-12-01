@@ -109,7 +109,7 @@ theorem conj_d8 (i j l : Bool) :
     simp only [d8, twist, Bool.false_eq_true, ↓reduceIte, conj_mul, hE.conj_uv, hE.conj_t,
       hE.conj_u, one_mul, mul_one, inv_mul_cancel, add_zero, zero_add, map_zero, ofTorus_zero,
       SigmaFourAction.d8Act, AddMonoidHom.comp_apply, AddMonoidHom.id_apply] <;>
-    (try simp only [mul_assoc, dD.uv_mul_ofTorus_mul, ofTorus_mul_ofTorus_mul])
+    simp only [mul_assoc, dD.uv_mul_ofTorus_mul, ofTorus_mul_ofTorus_mul]
 
 theorem conj_nf (v : Torus τ.k) (i j l : Bool) :
     e⁻¹ * (dD.ofTorus v * dD.d8 i j l) * e =

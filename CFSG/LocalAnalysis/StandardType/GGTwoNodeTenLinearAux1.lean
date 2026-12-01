@@ -177,7 +177,7 @@ theorem tenLinAux_comm_of_zero {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {
     (hr : ∀ i v, r i v = v - α i v • h i) {a b : ι}
     (hab : α a (h b) = 0) (hba : α b (h a) = 0) : r a * r b = r b * r a := by
   ext v
-  simp only [LinearEquiv.mul_apply, hr, map_sub, map_smul, smul_eq_mul, hab, hba,
+  simp only [mul_apply_eq_comp, hr, map_sub, map_smul, smul_eq_mul, hab, hba,
     mul_zero, sub_zero]
   abel
 

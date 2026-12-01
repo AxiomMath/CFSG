@@ -31,7 +31,7 @@ private theorem eq_self_of_mem_center {H : Type*} [Group H] (hH : commutator H =
         calc y⁻¹ * x⁻¹ * (α x * α y) = y⁻¹ * (x⁻¹ * α x) * α y := by group
           _ = x⁻¹ * α x * y⁻¹ * α y := by rw [hc]
           _ = x⁻¹ * α x * (y⁻¹ * α y) := by group }
-  have hle : commutator H ≤ c.ker := Abelianization.commutator_subset_ker c
+  have hle : commutator H ≤ c.ker := Group.Abelianization.commutator_le_ker c
   rw [hH] at hle
   have hx : c x = 1 := MonoidHom.mem_ker.mp (hle (Subgroup.mem_top x))
   have hx' : x⁻¹ * α x = 1 := congrArg Subtype.val hx

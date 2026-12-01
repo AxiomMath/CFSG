@@ -359,12 +359,12 @@ theorem ggQ2s08rN_fswap (M : GGQ2LDatum 3 Bs L x) (hsurj : Function.Surjective M
     have hT : ggQ2s08rNS M (e k) * ggQ2s08rNS M (e l) =
         ggQ2s08rNS M (e l) * ggQ2s08rNS M (e k) :=
       ggQ2s08rN_eq_of_frame M f hf (fun i => by
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp, mul_apply_eq_comp]
         exact hbasis i)
     have hpoint : ggQ2s08rNS M (e k) (ggQ2s08rNS M (e l) v) =
         ggQ2s08rNS M (e l) (ggQ2s08rNS M (e k) v) := by
       have := congrArg (fun (g : M.V ≃ₗ[ZMod 3] M.V) => g v) hT
-      simpa only [LinearEquiv.mul_apply] using this
+      simpa only [mul_apply_eq_comp] using this
     rw [hpoint, sub_self]
     exact Submodule.zero_mem _
   have hdistinct : ∀ k l : Fin n, k ≠ l → (k : ℕ) + 1 ≠ l → (l : ℕ) + 1 ≠ k →

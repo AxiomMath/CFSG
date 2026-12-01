@@ -22,7 +22,7 @@ theorem no_index_two {K : Subgroup G} (hperf : ⁅K, K⁆ = K) (N : Subgroup ↥
   have : Fact (Nat.Prime (Nat.card (↥K ⧸ N))) := ⟨by rw [hcard]; exact Nat.prime_two⟩
   have : IsCyclic (↥K ⧸ N) := isCyclic_of_prime_card rfl
   let _ : CommGroup (↥K ⧸ N) := IsCyclic.commGroup
-  have h1 := Abelianization.commutator_subset_ker (QuotientGroup.mk' N)
+  have h1 := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' N)
   rw [perfect_coe hperf, QuotientGroup.ker_mk'] at h1
   have : N = ⊤ := top_le_iff.mp h1
   rw [this, Subgroup.index_top] at hN

@@ -123,7 +123,7 @@ theorem t_mem_normalizer_yamadaD₂ (h : Setup G L f t) (d : G2Data L K) (hK : N
         _ = x⁻¹ * (x * t) * x⁻¹ := by rw [hxt]
         _ = t * x⁻¹ := by group
     have hyt : y ∈ centralizer ({t} : Set G) := by
-      rw [mem_centralizer_singleton_iff]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq]
       have hy' : y = x⁻¹ * t := by
         rw [e]
         group

@@ -21,10 +21,10 @@ private theorem map_centralizer_equiv {G H : Type*} [Group G] [Group H] (e : G �
   constructor
   · intro h
     have h' := congrArg (⇑e) h
-    simpa only [map_mul, MulEquiv.apply_symm_apply] using h'
+    simpa only [map_mul, MulEquiv.apply_symm_apply, commute_iff_eq] using h'
   · intro h
     apply e.injective
-    simpa only [map_mul, MulEquiv.apply_symm_apply] using h
+    simpa only [map_mul, MulEquiv.apply_symm_apply, commute_iff_eq] using h
 
 private theorem card_centralizer_conj {G : Type*} [Group G] (g x : G) :
     Nat.card (centralizer ({g * x * g⁻¹} : Set G)) = Nat.card (centralizer ({x} : Set G)) := by

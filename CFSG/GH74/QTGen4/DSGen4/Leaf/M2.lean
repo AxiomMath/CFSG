@@ -38,14 +38,14 @@ theorem m2_of_model {G : Type} [Group G] [Finite G] {L P S : Subgroup G} {H NH T
   have hcore := m2_core hN hQ2 hS hQS M.F.M hker M.normP h4
   exact ⟨hcore.1, m2_odd hC M.F.M hker M.surjL, hcore.2⟩
 
-theorem leafM2
-    [DSLeaf LeafFrattiniChief] [DSLeaf LeafFrattiniFaithful] : LeafM2 := by
+theorem leafM2 (hFrattiniChief : DSLeaf LeafFrattiniChief) (hFrattiniFaithful : DSLeaf LeafFrattiniFaithful) :
+    LeafM2 := by
   intro G _ _ L P S h hS hQS
-  have hC := frattini_chief h
+  have hC := frattini_chief hFrattiniChief h
   have hpre := hC.toPre
   have hF := a5Facts
   have hF2 := a5Facts2
-  have hfaith := frattini_faithful h.charTwo
+  have hfaith := frattini_faithful hFrattiniFaithful h.charTwo
   rcases hpre.exists_model hF with ⟨_, ⟨M⟩⟩ | ⟨_, ⟨M⟩⟩
   · exact m2_of_model h hS hQS hF.groupN hF2.normN hF2.centN hpre hfaith M
   · exact m2_of_model h hS hQS hF.groupO hF2.normO hF2.centO hpre hfaith M

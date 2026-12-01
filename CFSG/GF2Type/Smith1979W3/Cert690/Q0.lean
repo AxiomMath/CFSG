@@ -135,7 +135,7 @@ theorem isExtraspecialPGroup_Q0 : IsExtraspecialPGroup 2 Q0 :=
     commutator_mem_Q0Z sq_mem_Q0Z (fun _ hx => mem_Q0Z_of_forall_mul_comm hx)
     exists_not_mem_Q0Z
 
-noncomputable instance : Module (ZMod 2) (Additive (Abelianization Q0)) :=
+noncomputable instance : Module (ZMod 2) (Additive (Group.Abelianization Q0)) :=
   CFSG.GroupTheory.extraspecialQuotientModule isExtraspecialPGroup_Q0
 
 @[expose] def q0Hom : Q0 →* Multiplicative V₀ where
@@ -158,15 +158,15 @@ theorem q0Hom_ker : q0Hom.ker = commutator Q0 := by
     rw [q0Hom_apply, h]
     rfl
 
-@[expose] noncomputable def q0Equiv : Additive (Abelianization Q0) ≃ₗ[ZMod 2] V₀ :=
+@[expose] noncomputable def q0Equiv : Additive (Group.Abelianization Q0) ≃ₗ[ZMod 2] V₀ :=
   CFSG.ComponentClassification.BMCase.abelianizationEquiv q0Hom
     (fun w => ⟨⟨0, Multiplicative.toAdd w⟩, rfl⟩) q0Hom_ker
 
 theorem q0Equiv_of (x : Q0) :
-    q0Equiv (Additive.ofMul (Abelianization.of x)) = x.v :=
+    q0Equiv (Additive.ofMul (Group.Abelianization.of x)) = x.v :=
   rfl
 
-theorem qPlus_q0Equiv (u : Additive (Abelianization Q0)) :
+theorem qPlus_q0Equiv (u : Additive (Group.Abelianization Q0)) :
     CFSG.LargeExtraspecial.O62.qPlus (q0Equiv u) =
       CFSG.RankThree.Literature.FSmith.extraspecialQuadForm isExtraspecialPGroup_Q0 u := by
   obtain ⟨x, rfl⟩ := CFSG.RankThree.Literature.FSmith.exists_ofMul_of u

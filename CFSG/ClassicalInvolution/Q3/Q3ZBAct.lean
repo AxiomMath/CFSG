@@ -339,14 +339,15 @@ local macro "act_close" : tactic =>
 
 theorem lb0U_sbL_inv : longBlock F3 2 0 uSL * sbL⁻¹ =
     (longBlock F3 2 1 uSL)⁻¹ * qSp * sbL⁻¹ * longBlock F3 2 0 uSL := by
-  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> (act_simp; try act_close)
+  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> act_simp <;> act_close
 
 theorem lb0L_qSp : longBlock F3 2 0 lSL * qSp =
     (longBlock F3 2 1 uSL)⁻¹ * qSp * sbL⁻¹ * longBlock F3 2 0 lSL := by
-  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> (act_simp; try act_close)
+  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> act_simp <;> act_close
 
 theorem lb0L_sbL : longBlock F3 2 0 lSL * sbL = sbL * longBlock F3 2 0 lSL := by
-  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> (act_simp; try act_close)
+  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> act_simp
+  act_close
 
 theorem iota_qSp : iotaHom qSp = qSp⁻¹ := by
   have h1 : iotaHom weyl₁ = weyl₁ := iota_lb1 wSL

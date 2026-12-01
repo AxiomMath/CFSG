@@ -303,6 +303,8 @@ private theorem subgroupOf_inf_ker_le_pCore {Γ T : Type*} [Group Γ] [Finite Γ
       Group.isPerfect_def.mpr (commutator_alternatingGroup_eq_top (by simp))
     exact (Group.IsPerfect.not_isSolvable (G := alternatingGroup (Fin 5))) hsolv
   have hQbot : Nsub.map q = ⊥ := by
+    have : IsSimpleGroup (alternatingGroup (Fin 5)) :=
+      alternatingGroup.isSimpleGroup (by simp)
     have : IsSimpleGroup (↥I ⧸ O) := e5.isSimpleGroup
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Nsub.map q) with h | h
     · exact h

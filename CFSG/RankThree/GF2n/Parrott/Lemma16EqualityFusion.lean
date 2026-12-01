@@ -345,7 +345,7 @@ theorem conj_mem_CJ_sigma1Nine (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H z)}
   rw [mem_J0sub_iff' D] at hc
   obtain ⟨hcJ, hcc⟩ := hc
   refine mem_CJ.mpr ⟨Subgroup.mem_centralizer_singleton_iff.mpr ?_, ?_⟩
-  · simpa using hcc
+  · exact (commute_iff_eq _ _).mpr hcc
   · simpa using hcJ
 
 theorem centerIn_le_CJ_sigma1Nine (h : Tim79a.ParrottHyp z) :
@@ -806,7 +806,8 @@ theorem conj_mul_inv_mem_centerIn_of_mem_CJ_mul_inv (h : Tim79a.ParrottHyp z)
   have hgbσ : qH D ⟨g, hgH⟩ ∈ Subgroup.centralizer
       ({(⟨sigma1, sigma1_mem_A⟩ : QA45.originalSubgroup) *
         (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup)⁻¹} : Set QA45.originalSubgroup) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hqσ, ← map_mul, ← map_mul, hgσ']
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hqσ, ← map_mul, ← map_mul,
+      hgσ']
   have hgbx : qH D ⟨g, hgH⟩ ∈ Subgroup.centralizer
       ({(⟨u, u_mem_A⟩ : QA45.originalSubgroup) * ⟨v, v_mem_A⟩ * ⟨t, t_mem_A⟩} :
         Set QA45.originalSubgroup) :=

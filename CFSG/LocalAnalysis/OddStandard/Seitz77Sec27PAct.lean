@@ -217,7 +217,8 @@ theorem exists_pstruct27_of_hom {G : Type} [Group G] [Finite G] {A R : Subgroup 
   have e₂ : Λ.range ≃* K :=
     (MulEquiv.subgroupCongr (MonoidHom.range_eq_top.mpr hΛs)).trans Subgroup.topEquiv
   let eS : ↥ρ.range ≃* alternatingGroup (Fin 5) := e₁.trans (e₂.trans eK)
-  have hsimple : IsSimpleGroup ↥ρ.range := eS.isSimpleGroup
+  have hsimple : IsSimpleGroup ↥ρ.range :=
+    (MulEquiv.isSimpleGroup_congr eS).2 (alternatingGroup.isSimpleGroup (by simp))
   have hcard : Nat.card ↥ρ.range = 60 := (Nat.card_congr eS.toEquiv).trans s27_nat_card_alt5
   have hperf : commutator ↥ρ.range = ⊤ := s27_commutator_eq_top_of_equiv_alt5 eS
   obtain ⟨P₀, hP₀perf, hP₀map, hP₀char⟩ :=
@@ -254,7 +255,7 @@ theorem exists_pstruct27_of_hom {G : Type} [Group G] [Finite G] {A R : Subgroup 
       simp [coe_conjAct27, hρ]
   have eP : ↥(conjAct27 R P hPn).range ≃* alternatingGroup (Fin 5) :=
     (MulEquiv.subgroupCongr hrange).trans eS
-  refine ⟨P, ⟨?_, hPNAR.trans hNARA, hPn, ?_, eP.isSimpleGroup, ?_, ?_, ?_⟩⟩
+  refine ⟨P, ⟨?_, hPNAR.trans hNARA, hPn, ?_, (MulEquiv.isSimpleGroup_congr eP).2 (alternatingGroup.isSimpleGroup (by simp)), ?_, ?_, ?_⟩⟩
   ·
     rw [← Subgroup.map_commutator, hP₀perf]
   ·

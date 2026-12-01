@@ -50,11 +50,11 @@ theorem commute_of_commute_nonscalar_two {N g h : Matrix (Fin 2) (Fin 2) K}
   have hh00 := e h hh 0 0
   have hh01 := e h hh 0 1
   have hh10 := e h hh 1 0
-  simp only [mul_apply, Fin.sum_univ_two] at hg00 hg01 hg10 hh00 hh01 hh10
+  simp only [Matrix.mul_apply, Fin.sum_univ_two] at hg00 hg01 hg10 hh00 hh01 hh10
   obtain ⟨k1, k2, k3⟩ :=
     commute_entries_of_commute_nonscalar_two hN hg00 hg01 hg10 hh00 hh01 hh10
   ext i j
-  fin_cases i <;> fin_cases j <;> simp only [mul_apply, Fin.sum_univ_two] <;>
+  fin_cases i <;> fin_cases j <;> simp only [Matrix.mul_apply, Fin.sum_univ_two] <;>
     simp only [Fin.zero_eta, Fin.isValue, Fin.mk_one] <;>
     first
     | linear_combination k1

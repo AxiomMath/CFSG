@@ -39,7 +39,7 @@ abbrev Cg2 (x y : G) : Subgroup G := Subgroup.centralizer ({x, y} : Set G)
 @[expose] noncomputable def thompsonJ [Finite G] (p : ℕ) (R : Subgroup G) : Subgroup G :=
   ⨆ (E : Subgroup G) (_ : IsEkIn p (CFSG.Open.pRank p R) R E), E
 
-@[expose] def derivedInf (H : Subgroup G) : Subgroup G := ⨅ n : ℕ, (derivedSeries ↥H n).map H.subtype
+@[expose] def derivedInf (H : Subgroup G) : Subgroup G := ⨅ n : ℕ, (Subgroup.derivedSeries ↥H n).map H.subtype
 
 @[expose] def Covers (p : ℕ) (X M K : Subgroup G) : Prop := barX p X K ≤ barX p X M
 

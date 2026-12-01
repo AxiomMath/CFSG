@@ -220,7 +220,7 @@ structure SpFrame (K : Type) [Field K] (n : ℕ) {L : Type} [Field L] [Algebra K
 variable {K : Type} [Field K] {n : ℕ}
 
 theorem spEnd_mul (Y Z : StatedSp n K) : spEnd (Y * Z) = spEnd Y * spEnd Z :=
-  LinearMap.ext fun v => (spEnd_mul_apply Y Z v).trans (Module.End.mul_apply _ _ _).symm
+  LinearMap.ext fun v => (spEnd_mul_apply Y Z v).trans (mul_apply_eq_comp _ _ _).symm
 
 theorem spEnd_one : spEnd (1 : StatedSp n K) = 1 := LinearMap.ext fun v => spEnd_one_apply v
 

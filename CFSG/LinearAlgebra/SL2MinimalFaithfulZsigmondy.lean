@@ -98,24 +98,26 @@ theorem padicValNat_le_one {n p e m a : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
     rwa [Int.natAbs_mul, natAbs_pow_sub_one (by omega), natAbs_pow_sub_one (by omega)] at h
   have h1 : 1 < a ^ d := Nat.one_lt_pow hd0.ne' ha
   have hn1 : 1 < a ^ n := Nat.one_lt_pow hn0 ha
-  have hlte : padicValNat p (a ^ n - 1) = padicValNat p (a ^ d - 1) + 1 := by
+  have hlte : multiplicity p (a ^ n - 1) = multiplicity p (a ^ d - 1) + 1 := by
     have h2 : p ∣ a ^ d - 1 := (dvd_pow_sub_one_iff (by omega) d).mpr
       (orderOf_dvd_iff_pow_eq_one.mp (hm ▸ dvd_mul_left m _))
     have h3 : ¬ p ∣ a ^ d := fun h => by
       have := Nat.dvd_sub h h2
       rw [Nat.sub_sub_self h1.le] at this
       exact hp.out.one_lt.ne' (Nat.dvd_one.mp this)
-    have := padicValNat.pow_sub_pow (p := p) (x := a ^ d) (y := 1)
+    have := Nat.multiplicity_pow_sub_pow (p := p) (x := a ^ d) (y := 1)
       (hp.out.odd_of_ne_two hp2) h1 (by simpa using h2) h3 (n := p) hp.out.ne_zero
-    rwa [one_pow, ← pow_mul, ← hnd, padicValNat_self] at this
+    rwa [one_pow, ← pow_mul, ← hnd, Nat.Prime.multiplicity_self] at this
   have hΦ0 : ((cyclotomic n ℤ).eval (a : ℤ)).natAbs ≠ 0 := by
     intro h0
     rw [h0, mul_zero, zero_dvd_iff] at hnat
     omega
   have hd1 : a ^ d - 1 ≠ 0 := by omega
   have hn2 : a ^ n - 1 ≠ 0 := by omega
-  have hle := (padicValNat_dvd_iff_le (p := p) hn2).mp (pow_padicValNat_dvd.trans hnat)
-  rw [padicValNat.mul hd1 hΦ0, hlte] at hle
+  have hle := (multiplicity_dvd_iff_le (p := p) hn2).mp
+    ((pow_multiplicity_dvd p _).trans hnat)
+  rw [Nat.multiplicity_mul hd1 hΦ0, hlte] at hle
+  rw [Nat.padicValNat_def]
   omega
 
 theorem natAbs_cyclotomic_two_pow_eval_mod_four {a e : ℕ} (ha : a % 2 = 1) (he : 2 ≤ e) :
@@ -213,7 +215,8 @@ theorem exists_primitive_prime_dvd_pow_sub_one {a n : ℕ} (ha : 3 ≤ a) (hn : 
       rw [← hnm, ← hΦ] at h4
       rw [h2]
       by_contra hv
-      have h5 : 2 ^ 2 ∣ Φ := (pow_dvd_pow 2 (by omega)).trans pow_padicValNat_dvd
+      rw [Nat.padicValNat_def] at hv
+      have h5 : 2 ^ 2 ∣ Φ := (pow_dvd_pow 2 (by omega)).trans (pow_multiplicity_dvd 2 Φ)
       norm_num at h5
       omega
     · exact padicValNat_le_one h2 he hnm hord hm0 (by omega)
@@ -221,7 +224,8 @@ theorem exists_primitive_prime_dvd_pow_sub_one {a n : ℕ} (ha : 3 ≤ a) (hn : 
     have hpow := Nat.eq_prime_pow_of_unique_prime_dvd (by omega : Φ ≠ 0)
       (fun hd hdΦ => huniq hd hdΦ)
     set k := Φ.primeFactorsList.length
-    have hk : padicValNat ℓ Φ = k := by rw [hpow]; exact padicValNat.prime_pow k
+    have hk : padicValNat ℓ Φ = k := by
+      rw [hpow, Nat.padicValNat_def]; exact Nat.multiplicity_prime_pow k
     have hk1 : k ≤ 1 := hk ▸ hv
     interval_cases k
     · rw [pow_zero] at hpow; omega

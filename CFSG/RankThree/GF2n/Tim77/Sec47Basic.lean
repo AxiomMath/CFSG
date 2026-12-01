@@ -307,7 +307,7 @@ end
 
 public section
 @[expose] def sec47_conjN {H : Type} [Group H] (N : Subgroup H) [N.Normal] (h : H) : N →* N where
-  toFun n := ⟨h * n * h⁻¹, Subgroup.Normal.conj_mem inferInstance (n : H) n.2 h⟩
+  toFun n := ⟨h * n * h⁻¹, (inferInstance : N.Normal).conj_mem (n : H) n.2 h⟩
   map_one' := Subtype.ext (by simp)
   map_mul' a b := Subtype.ext (by simp only [Subgroup.coe_mul]; group)
 
@@ -389,7 +389,7 @@ theorem sec47_quot_action {H : Type} [Group H] (N C : Subgroup H) [N.Normal] [C.
     (hN : CFSG.Open.IsElemAbelian 2 N) (_hCN : C ≤ N) (hC : C ≤ Subgroup.center H) :
     ∃ ρ : (H ⧸ N) →* MulAut (N ⧸ C.subgroupOf N),
       (∀ (h : H) (n : N), ρ (QuotientGroup.mk h) (QuotientGroup.mk n) =
-        QuotientGroup.mk ⟨h * n * h⁻¹, Subgroup.Normal.conj_mem inferInstance (n : H) n.2 h⟩) ∧
+        QuotientGroup.mk ⟨h * n * h⁻¹, (inferInstance : N.Normal).conj_mem (n : H) n.2 h⟩) ∧
       CFSG.Open.IsElemAbelian 2 (⊤ : Subgroup (N ⧸ C.subgroupOf N)) := by
   obtain ⟨hcomm, hexp⟩ := hN
   have hcommN : ∀ a b : N, a * b = b * a := fun a b => hcomm.is_comm.comm a b

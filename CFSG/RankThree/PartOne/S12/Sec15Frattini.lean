@@ -45,7 +45,7 @@ theorem exists_mem_normalizer_of_normal {K R : Subgroup G} [K.Normal]
     have h1 : g * (k * r) * g⁻¹ = (g * k * g⁻¹) * (g * r * g⁻¹) := by group
     show g * (k * r) * g⁻¹ ∈ K ⊔ R
     rw [h1]
-    exact (K ⊔ R).mul_mem (Subgroup.mem_sup_left (Subgroup.Normal.conj_mem ‹K.Normal› k hk g)) (hconj r hr)
+    exact (K ⊔ R).mul_mem (Subgroup.mem_sup_left (‹K.Normal›.conj_mem k hk g)) (hconj r hr)
   have heq : (K ⊔ R).map (MulAut.conj g).toMonoidHom = K ⊔ R :=
     Subgroup.eq_of_le_of_card_ge hle (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
   have hg : g ∈ Subgroup.normalizer ((K ⊔ R : Subgroup G) : Set G) := by

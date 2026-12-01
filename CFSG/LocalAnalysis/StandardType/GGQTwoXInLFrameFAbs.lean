@@ -71,7 +71,7 @@ private lemma signedPermSet_eq (n : ℕ) :
     refine ⟨σ, fun v i => ?_⟩
     change MulAut.conj (d0 n) Q v i = _
     rw [MulAut.conj_apply]
-    simp only [LinearEquiv.mul_apply, LinearEquiv.coe_inv]
+    simp only [mul_apply_eq_comp, LinearEquiv.coe_inv]
     rw [d0_symm]
     have hQfun : Q ((d0 n) v) = fun j => ((d0 n) v) (σ j) :=
       funext fun j => hσ ((d0 n) v) j
@@ -86,7 +86,7 @@ private lemma signedPermSet_eq (n : ℕ) :
     · ext v i
       change MulAut.conj (d0 n) Q v i = T v i
       rw [MulAut.conj_apply]
-      simp only [LinearEquiv.mul_apply, LinearEquiv.coe_inv]
+      simp only [mul_apply_eq_comp, LinearEquiv.coe_inv]
       rw [d0_symm]
       have hQfun : Q ((d0 n) v) = fun j => ((d0 n) v) (σ j) := by
         funext j

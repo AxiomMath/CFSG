@@ -241,10 +241,10 @@ theorem mem_centralizer_of_mem_M1 (S : Setting G M L)
   have hCN : C ≤ Subgroup.normalizer (L : Set G) :=
     Subgroup.centralizer_le_normalizer (L : Set G)
   obtain ⟨l, hl, c, hcC, hxlc⟩ :=
-    (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left (H := L) (K := C) hCN).mp hxLC
+    (Subgroup.mem_sup_of_right_le_normalizer_left (H := L) (K := C) hCN).mp hxLC
   have hlc : Commute l c := Subgroup.mem_centralizer_iff.mp hcC l hl
   have hpow : l ^ (2 ^ k) * c ^ (2 ^ k) = 1 := by
-    rw [hxlc, hlc.mul_pow] at hxk
+    rw [← hxlc, hlc.mul_pow] at hxk
     exact hxk
   have hc_pow_eq : c ^ (2 ^ k) = (l ^ (2 ^ k))⁻¹ :=
     eq_inv_of_mul_eq_one_right hpow
@@ -259,7 +259,7 @@ theorem mem_centralizer_of_mem_M1 (S : Setting G M L)
     CFSG.Quasithin.EmptyFaithfulMultiple.L3213.mem_of_pow_mem_of_pow_mem
       hcop hc_pow_H hc_r_H
   have hxH : x ∈ H := by
-    rw [hxlc]
+    rw [← hxlc]
     exact H.mul_mem (hLleH hl) hcH
   simpa [H, W, C] using hxH
 
@@ -361,12 +361,12 @@ theorem commute_of_pow_two_pow_eq_one (S : Setting G M L)
       have hCN : C ≤ Subgroup.normalizer (L : Set G) :=
         Subgroup.centralizer_le_normalizer (L : Set G)
       obtain ⟨l, hl, c, hcC, hdecomp⟩ :=
-        (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left (H := L) (K := C)
+        (Subgroup.mem_sup_of_right_le_normalizer_left (H := L) (K := C)
           hCN).mp hxLC
       have hcM : c ∈ M := S.centralizer_le hcC
       have hx_eq : x = (l * c) * x₀ := by
         calc x = (x * x₀⁻¹) * x₀ := by group
-          _ = (l * c) * x₀ := by rw [hdecomp]
+          _ = (l * c) * x₀ := by rw [hdecomp.symm]
       have hact : ∀ v ∈ W, x * v * x⁻¹ = c * v * c⁻¹ := by
         intro v hv
         have hcw : c * v * c⁻¹ ∈ W :=

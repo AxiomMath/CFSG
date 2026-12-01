@@ -889,7 +889,7 @@ theorem nonempty_psuLayer_of_layerOrth {c : G}
     · exact absurd (hit.symm.trans h) (by rw [htn.1]; decide)
   exact nonempty_psuLayer_of_omegaLie D hcard i (hit.trans htn.1) (hir.trans htn.2) hie
 
-theorem oddCore_layer_eq_bot_neg [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.OddCoreLayerNeg3]
+theorem oddCore_layer_eq_bot_neg (hOdd : Q3T8.Asc77.OddCoreLayerNeg3)
     [IsSimpleGroup G] {K K' K₃ : Subgroup G} {z₀ u₁ u₂ u₃ : G}
     (h22 : Q3T8.Asc77.Hyp22 Ω K K' K₃ z₀ u₁ u₂ u₃) {c z : G} (hc1 : c ≠ 1)
     (hα : alphaOf (Subgroup.closure ({c, z} : Set G)) = ⊥)
@@ -897,8 +897,7 @@ theorem oddCore_layer_eq_bot_neg [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Od
         (hz2 : z * z = 1)
     (hmove : ¬ ∀ y ∈ Q3T8.Asc77.ExactLayer.exactLayer Ω c, y * z = z * y) :
     classicalInvolutionOddCore ↥(Q3T8.Asc77.ExactLayer.exactLayer Ω c) = ⊥ := by
-  have h : Q3T8.Asc77.OddCoreLayerNeg3 := @Fact.out _ inferInstance
-  exact h G Ω K K' K₃ z₀ u₁ u₂ u₃ h22 c z hc1 hα hL hzY hz2 hmove
+  exact hOdd G Ω K K' K₃ z₀ u₁ u₂ u₃ h22 c z hc1 hα hL hzY hz2 hmove
 end C22N
 end Asc77
 

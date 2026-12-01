@@ -24,7 +24,7 @@ omit [Finite V] in
 theorem mem_centR {X : Subgroup (MulAut V)} {x p : MulAut V} :
     p ∈ centR X x ↔ p ∈ pCoreOf 3 X ∧ p * x = x * p := by
   unfold centR
-  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 section Basic
 

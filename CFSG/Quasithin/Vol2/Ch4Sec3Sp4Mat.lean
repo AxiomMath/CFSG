@@ -62,7 +62,7 @@ variable {F : Type} [Field F] {Λ : Type} [Group Λ] (f : Λ →* GL (Fin 2 ⊕ 
 
 theorem det_blockHom_eq_one (hperf : commutator Λ = ⊤) (x : Λ) : (blockHom f h21 x).det = 1 := by
   set φ : Λ →* F := Matrix.detMonoidHom.comp (blockHom f h21) with hφ
-  have h := Abelianization.commutator_subset_ker φ.toHomUnits
+  have h := Group.Abelianization.commutator_le_ker φ.toHomUnits
   rw [hperf] at h
   have hx : φ.toHomUnits x = 1 := h (Subgroup.mem_top x)
   have := congrArg Units.val hx
@@ -466,14 +466,14 @@ theorem blocks_of_mem_radical {M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F}
   refine ⟨?_, ?_, ?_⟩
   · ext i j
     have h := congrFun (h1 _ (hs j)) (Sum.inl i)
-    simpa [toBlocks₁₁, mulVec, dotProduct, Pi.single_apply, one_apply, eq_comm] using h
+    simpa [toBlocks₁₁, mulVec, dotProduct, Pi.single_apply, Matrix.one_apply, eq_comm] using h
   · ext i j
     have h := congrFun (h1 _ (hs j)) (Sum.inr i)
     simpa [toBlocks₂₁, mulVec, dotProduct, Pi.single_apply] using h
   · ext i j
     have h := mem_stdPlane.mp (h2 (Pi.single (Sum.inr j) 1)) i
     simp [Pi.single_apply, sub_eq_zero] at h
-    simp [toBlocks₂₂, one_apply, h]
+    simp [toBlocks₂₂, Matrix.one_apply, h]
 
 @[expose] def conjHom (g : GL (Fin 2 ⊕ Fin 2) F) {Λ : Type} [Group Λ]
     (f : Λ →* GL (Fin 2 ⊕ Fin 2) F) : Λ →* GL (Fin 2 ⊕ Fin 2) F :=

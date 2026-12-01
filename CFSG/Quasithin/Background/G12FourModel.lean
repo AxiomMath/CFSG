@@ -308,7 +308,8 @@ theorem fourSemi_of_mem {g : GLV FourV} (hg : g ∈ fourM0) : FourSemi g := by
 
 theorem mem_fourA0_iff {g : GLV FourV} :
     g ∈ fourA0 ↔ g ∈ fourM0 ∧ g * fourOm * g⁻¹ = fourOm := by
-  rw [fourA0, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
+  rw [fourA0, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+    mul_inv_eq_iff_eq_mul]
 
 theorem fourA0_index : (fourA0.subgroupOf fourM0).index = 2 := by
   rw [Subgroup.index_eq_two_iff]

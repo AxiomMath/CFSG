@@ -29,7 +29,7 @@ lemma l05nL6_refl_invol {p N : ℕ} (c f : GGDepAE p N) (h : ggDepAdot f c = 2) 
   apply LinearMap.ext; intro v
   ext j
   have hone : (1 : Module.End (ZMod p) (GGDepAE p N)) v = v := rfl
-  simp only [Module.End.mul_apply, l05nPT_refl_apply, Pi.sub_apply, Pi.smul_apply,
+  simp only [mul_apply_eq_comp, l05nPT_refl_apply, Pi.sub_apply, Pi.smul_apply,
     l05nL6_dot_sub, l05nL6_dot_smul, h]
   rw [hone]
   ring
@@ -121,7 +121,7 @@ lemma l05nL6_sim_step {news : List GGDepANPair}
     · rw [List.getD_append_right E _ _ _ (by rw [hlen]),
         List.getD_append_right P _ [] P.length le_rfl, hlen, Nat.sub_self,
         List.getD_cons_zero]
-      rw [Module.End.mul_apply, happly e.1 he]
+      rw [mul_apply_eq_comp, happly e.1 he]
       show ggTWRefl (ggTWNToZ 3 6 (ggTWNGen 3 6 news e.2).1)
           (ggTWNToZ 3 6 (ggTWNGen 3 6 news e.2).2) (ggTWNToZ 3 6 (P.getD e.1 [])) =
         ggTWNToZ 3 6 (ggTWNRefl 3 (ggTWNGen 3 6 news e.2) (P.getD e.1 []))

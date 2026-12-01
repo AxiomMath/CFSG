@@ -73,7 +73,7 @@ theorem index_eq_two_pow [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (H : Subgroup V)
   rw [hV2] at hd
   obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hd
   unfold rkIdx
-  rw [hk, padicValNat.prime_pow]
+  rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem card_elemAbelian [Finite V] {A : Subgroup (MulAut V)} (h : IsElemAbelian2 A) :
     Nat.card A = 2 ^ rk A :=

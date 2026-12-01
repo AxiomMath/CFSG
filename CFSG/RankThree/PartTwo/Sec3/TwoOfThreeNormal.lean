@@ -293,7 +293,8 @@ theorem relIndex_ne_four (hEnn : ¬ (omegaG (jG (T : Subgroup G) 1)).Normal) {A 
       _ = 1 := by rw [hπy3, h2, inv_one, one_mul])
   set Cy : Subgroup G := (centralizer ({π y} : Set (G ⧸ Q))).comap π with hCydef
   have hmemCy : ∀ g, g ∈ Cy ↔ g * y * g⁻¹ * y⁻¹ ∈ Q := fun g => by
-    rw [hCydef, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, hcomm_iff]
+    rw [hCydef, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+      hcomm_iff]
   have hQCy : Q ≤ Cy := fun q hq => by
     rw [hmemCy, hcomm_iff, hπQ q hq, one_mul, mul_one]
   set A₀ := A ⊓ Cy with hA₀def

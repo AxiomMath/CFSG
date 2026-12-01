@@ -75,6 +75,7 @@ theorem oddCoreIn_le_of_inO2_gen {G : Type} [Group G] [Finite G] {z u : G}
     have hn : (n' : G) ∈ N := Subgroup.mem_subgroupOf.mp hn'
     have hc : (n' : G) * z = z * n' := Subgroup.mem_centralizer_singleton_iff.mp (hNz hn)
     have : n' * zH = zH * n' := Subtype.ext hc
+    show π n' * π zH = π zH * π n'
     rw [← map_mul, ← map_mul, this]
   have hfwd : ∀ g ∈ Subgroup.centralizer ({π zH} : Set (↥H ⧸ O)), ∀ x ∈ Nb, g * x * g⁻¹ ∈ Nb := by
     intro g hg x hx

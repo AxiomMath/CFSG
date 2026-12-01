@@ -115,7 +115,7 @@ theorem step148RankImgGeFieldTopDich_of (hKF : KF148SubfieldOver) :
       Subgroup.centralizer ({alpha148 A Y e he} : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) := by
     intro z hz
     obtain ⟨k, hkM, hkK, rfl⟩ := mem_img148_iff.mp hz
-    rw [Subgroup.mem_centralizer_singleton_iff, alpha148_eq_mk', ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, alpha148_eq_mk', ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp (hKe hkK))
   rcases hKF _ (img148 A Y J) (img148 A Y K) (img148 A Y (deltaZero A (lB A) Y))

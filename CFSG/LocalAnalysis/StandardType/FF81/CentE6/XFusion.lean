@@ -29,10 +29,10 @@ theorem isTransvec_eL_of_isConj {X : Type} [Group X] (S : CubeSetting X) {x : X}
     rw [← map_mul, inv_mul_cancel, map_one]
   have hE'_apply : ∀ v, S.ρ (c⁻¹) (S.ρ c v) = v := by
     intro v
-    rw [← Module.End.mul_apply, hE', Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hE', one_apply_eq_self]
   have hE_apply : ∀ v, S.ρ c (S.ρ (c⁻¹) v) = v := by
     intro v
-    rw [← Module.End.mul_apply, hE, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hE, one_apply_eq_self]
   have hE_inj : Function.Injective (S.ρ c) := by
     intro u v huv
     have h1 := hE'_apply u
@@ -43,12 +43,12 @@ theorem isTransvec_eL_of_isConj {X : Type} [Group X] (S : CubeSetting X) {x : X}
   have hsub : S.ρ x - 1 = S.ρ c * (S.ρ S.z - 1) * S.ρ (c⁻¹) := by
     apply LinearMap.ext
     intro v
-    simp only [hρx, LinearMap.sub_apply, Module.End.one_apply, Module.End.mul_apply,
+    simp only [hρx, LinearMap.sub_apply, one_apply_eq_self, mul_apply_eq_comp,
       LinearMap.map_sub, hE_apply]
   let φ : LinearMap.ker (S.ρ S.z - 1) →ₗ[ZMod 2] LinearMap.ker (S.ρ x - 1) :=
     (S.ρ c).restrict fun w hw => by
       rw [LinearMap.mem_ker, hsub]
-      simp only [Module.End.mul_apply]
+      simp only [mul_apply_eq_comp]
       rw [hE'_apply w, LinearMap.mem_ker.mp hw, map_zero]
   have hφ : Function.Bijective φ := by
     constructor
@@ -65,10 +65,10 @@ theorem isTransvec_eL_of_isConj {X : Type} [Group X] (S : CubeSetting X) {x : X}
           have h6 := congrArg (fun T => T (v : A5Cube.Cube (ZMod 2))) hsub
           rw [← h6]
           exact LinearMap.mem_ker.mp v.2
-        simpa only [Module.End.mul_apply] using h5
+        simpa only [mul_apply_eq_comp] using h5
       · apply Subtype.ext
         show S.ρ c (S.ρ (c⁻¹) v) = v
-        rw [← Module.End.mul_apply, hE, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, hE, one_apply_eq_self]
   have hdim : fixedDim (S.ρ x) = fixedDim (S.ρ S.z) :=
     (LinearEquiv.ofBijective φ hφ).finrank_eq.symm
   have hle : 14 ≤ fixedDim (cubeAct (S.eL zx)) := by

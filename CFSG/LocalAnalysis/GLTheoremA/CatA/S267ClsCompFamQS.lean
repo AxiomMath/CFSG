@@ -187,7 +187,7 @@ section Symplectic
   (Matrix.toBilin' J).compl₁₂ U.subtype U.subtype
 
 theorem isomU_toBilin'_eq (J : Matrix ι ι K) (U : Submodule K (ι → K)) :
-    isomU (Matrix.toBilin' J) U = TauCeti.BilinForm.isometryGroup (resBilin J U) := by
+    isomU (Matrix.toBilin' J) U = LinearMap.BilinForm.isometryGroup (resBilin J U) := by
   ext g
   rw [mem_isomU, CatalogueBAlternatingIsometry.mem_isometryGroup_iff]
   rfl

@@ -87,6 +87,7 @@ theorem det_eq_one_of_isPerfect (Λ : Subgroup (E ≃ₗ[F] E)) [Group.IsPerfect
   let f : Λ →* Fˣ := (LinearEquiv.det : (E ≃ₗ[F] E) →* Fˣ).comp Λ.subtype
   have : Group.IsPerfect f.range := Group.IsPerfect.range f
   have : IsMulCommutative f.range := inferInstance
+  have : Subsingleton f.range := Group.IsPerfect.subsingleton_of_isMulCommutative
   have hmem : f g ∈ f.range := MonoidHom.mem_range.mpr ⟨g, rfl⟩
   have h1 : (⟨f g, hmem⟩ : f.range) = 1 := Subsingleton.elim _ _
   exact congrArg Subtype.val h1

@@ -58,6 +58,7 @@ public theorem
         _ = z := by simp [rightConjugateElem]
     change c ∈ Subgroup.centralizer ({z} : Set X)
     apply Subgroup.mem_centralizer_singleton_iff.mpr
+    rw [commute_iff_eq]
     have h := congrArg (fun y : X => c * y) hcfix
     simpa [rightConjugateElem, mul_assoc] using h.symm
 

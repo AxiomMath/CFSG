@@ -121,14 +121,14 @@ private theorem exists_pair (hQ : Q.polarBilin.Nondegenerate) (hdim : 5 ≤ finr
     { toFun := fun g => (T g).restrict (hT g)
       map_one' := by
         refine LinearMap.ext fun x => Subtype.ext ?_
-        rw [LinearMap.coe_restrict_apply, hTapp, map_one, Module.End.one_apply,
+        rw [LinearMap.coe_restrict_apply, hTapp, map_one, one_apply_eq_self,
           ((hmemU x).1 x.2).2, zero_smul, sub_zero]
         rfl
       map_mul' := fun g h => by
         refine LinearMap.ext fun x => Subtype.ext ?_
-        rw [Module.End.mul_apply, LinearMap.coe_restrict_apply, LinearMap.coe_restrict_apply,
+        rw [mul_apply_eq_comp, LinearMap.coe_restrict_apply, LinearMap.coe_restrict_apply,
           LinearMap.coe_restrict_apply, hTapp, hTapp, hTapp, map_sub, map_smul, hρv, map_mul,
-          Module.End.mul_apply, polar_sub_right, polar_smul_right, hc₀v, smul_eq_mul, mul_one,
+          mul_apply_eq_comp, polar_sub_right, polar_smul_right, hc₀v, smul_eq_mul, mul_one,
           sub_smul]
         abel }
   let QU : QuadraticForm k U := Q.comp U.subtype
@@ -193,7 +193,7 @@ private theorem card_le_of_pair (hQ : Q.polarBilin.Nondegenerate) (hρ : Functio
   have hfixW : ∀ g ∈ ρW.asGroupHom.ker, ∀ x ∈ W, ρ g x = x := fun g hg x hx => by
     have h1 : ρW g = 1 := by
       rw [← Representation.asGroupHom_apply, (MonoidHom.mem_ker).1 hg, Units.val_one]
-    rw [← hρWapp g ⟨x, hx⟩, h1, Module.End.one_apply]
+    rw [← hρWapp g ⟨x, hx⟩, h1, one_apply_eq_self]
   have hzero : ∀ z, (∀ y ∈ W, polar Q z y = 0) → polar Q z c₀ = 0 → polar Q z c₁ = 0 →
       z = 0 := by
     intro z hW h0 h1

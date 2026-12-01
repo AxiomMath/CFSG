@@ -611,7 +611,7 @@ theorem e214_ten {Γ : Type} [Group Γ] [Finite Γ] (H T M V : Subgroup Γ)
   ·
     show E3.mQuot (liftSec (U i)) Z' = 2 * E2.dParamPrime p
     unfold E3.mQuot
-    rw [relIndex_liftSec hZP, (hU i).2.2.1, padicValNat.prime_pow]
+    rw [relIndex_liftSec hZP, (hU i).2.2.1, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   ·
     show liftSec (U i) ⊓ ⨆ j, ⨆ (_ : j ≠ i), liftSec (U j) ≤ Z'
     calc liftSec (U i) ⊓ ⨆ j, ⨆ (_ : j ≠ i), liftSec (U j) ≤

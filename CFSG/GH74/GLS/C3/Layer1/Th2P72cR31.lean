@@ -411,6 +411,7 @@ theorem exists_Phi5_decomp (σ : Perm (Fin 7)) (hcomm : σ * swap 5 6 = swap 5 6
       · have h1 : σ * swap 5 6 * swap 5 6 = σ := by rw [mul_assoc, Equiv.swap_mul_self, mul_one]
         have h2 : swap 5 6 * (σ * swap 5 6) = σ := by
           rw [← mul_assoc, ← hcomm, mul_assoc, Equiv.swap_mul_self, mul_one]
+        show σ * swap 5 6 * swap 5 6 = swap 5 6 * (σ * swap 5 6)
         rw [h1, h2]
       · rw [Perm.sign_mul, hs', Perm.sign_swap (by decide)]
         decide

@@ -57,7 +57,7 @@ theorem exists_ystar (hCE : CentralExtInput.{u}) {F : Frame X} {y : S.O} (hyY : 
   · have e1 : (⟨y * e, Lbar_le_Rbar X.ht (mul_mem hyL heA.1)⟩ : Rbar S g t) =
         ⟨y, Lbar_le_Rbar X.ht hyL⟩ * ⟨e, Lbar_le_Rbar X.ht heA.1⟩ := rfl
     rw [e1, map_mul, hπy, (F.ker _).mpr heA.2, mul_one]
-  · rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hea, map_add, hya, hyfa, add_assoc,
+  · rw [Subgroup.coe_mul, mul_apply_eq_comp, hea, map_add, hya, hyfa, add_assoc,
       ZModModule.add_self, add_zero]
   ·
     obtain ⟨k₀, hk₀, hb₀, -⟩ := X.exists_pair
@@ -76,7 +76,7 @@ theorem exists_ystar (hCE : CentralExtInput.{u}) {F : Frame X} {y : S.O} (hyY : 
       calc y * e * n * (y * e)⁻¹ = y * (e * n * e⁻¹) * y⁻¹ := by group
         _ = e * n * e⁻¹ := h1
         _ = n * (n⁻¹ * e * n * e⁻¹) := by group
-    rw [e2, Subgroup.coe_mul, LinearEquiv.mul_apply, hcv]
+    rw [e2, Subgroup.coe_mul, mul_apply_eq_comp, hcv]
 
 omit D in
 theorem fix_τ₂_of_sub {F : Frame X} {n w : S.O} (hw : w ∈ S.Lbar g)
@@ -89,7 +89,7 @@ theorem fix_τ₂_of_sub {F : Frame X} {n w : S.O} (hw : w ∈ S.Lbar g)
       (n : S.Qt ≃ₗ[ZMod 2] S.Qt) v - v := by
     have e1 : (w : S.Qt ≃ₗ[ZMod 2] S.Qt) ((n : S.Qt ≃ₗ[ZMod 2] S.Qt) v) =
         ((w * n * w⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) ((w : S.Qt ≃ₗ[ZMod 2] S.Qt) v) := by
-      simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, inv_apply_apply_O]
+      simp only [Subgroup.coe_mul, mul_apply_eq_comp, inv_apply_apply_O]
     rw [map_sub, e1, hwv, hwn]
   have hres : resV X.haQ t ⟨w, Lbar_le_Rbar X.ht hw⟩ ⟨_, hc⟩ = ⟨_, hc⟩ :=
     Subtype.ext (by rw [coe_resV_apply]; exact hwc)

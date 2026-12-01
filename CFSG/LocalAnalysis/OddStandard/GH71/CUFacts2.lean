@@ -51,7 +51,7 @@ theorem le_pPrimeCoreOf_centralizer_U (h : Ctx71 G z S U u) (hB1 : SpecB1) (hB2 
     intro c hc
     have hcM : c ∈ Cen z := hCM hc
     have hcu : π ⟨c, hcM⟩ ∈ centralizer ({π ⟨u, huC⟩} : Set (HBar (Cen z))) := by
-      rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
       apply Subtype.ext
       exact (mem_centralizer_iff.mp hc u h.u_mem).symm

@@ -176,11 +176,18 @@ theorem diagUnits_geometric (a ω t : Kˣ) (e : ℕ) :
         GeneralLinearGroup.scalar (Fin 3) (t * (a ^ e)⁻¹) := by
   rw [diagUnits_pow, scalar_eq_diagUnits, diagUnits_mul, diagUnits_eq_iff]
   have ha := a.ne_zero
-  refine ⟨?_, ?_, ?_⟩ <;>
+  refine ⟨?_, ?_, ?_⟩
   · apply Units.ext
     simp only [Units.val_mul, Units.val_pow_eq_pow_val, Units.val_inv_eq_inv_val]
     field_simp
-    try ring
+  · apply Units.ext
+    simp only [Units.val_mul, Units.val_pow_eq_pow_val, Units.val_inv_eq_inv_val]
+    field_simp
+    ring
+  · apply Units.ext
+    simp only [Units.val_mul, Units.val_pow_eq_pow_val, Units.val_inv_eq_inv_val]
+    field_simp
+    ring
 
 theorem exists_pow_mul_scalar {a ω t₀ t₁ t₂ : Kˣ} (hω1 : ω ≠ 1) (hω3 : ω ^ 3 = 1)
     (ha3 : a ^ 3 = 1) (h0 : t₀ ^ 3 = 1) (h1 : t₁ ^ 3 = 1) (hprod : t₀ * t₁ * t₂ = 1) :

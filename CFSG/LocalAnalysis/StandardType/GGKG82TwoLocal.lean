@@ -93,7 +93,7 @@ theorem ggTwoLocalAt_of_cases {R : Type} [Group R] {p r : ℕ} [hp : Fact p.Prim
   obtain ⟨E₁, U, hE₁, hE₁c, hU, hU2, hEU, hfE, hfU⟩ := h2 f' hf'F hf'o
   have hf'N : f' ∉ (MulAut.conj : R →* MulAut R).range := fun h => hna (by
     rw [e]
-    exact Subgroup.Normal.conj_mem inferInstance f' h u')
+    exact (inferInstance : (MulAut.conj : R →* MulAut R).range.Normal).conj_mem f' h u')
   have hf'p : f' ^ p = 1 := by
     rw [← hf'o]
     exact pow_orderOf_eq_one f'

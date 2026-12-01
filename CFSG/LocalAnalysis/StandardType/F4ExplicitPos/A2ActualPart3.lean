@@ -54,9 +54,9 @@ theorem f4_mat_eq_one_min
     have hn' : canonicalRep (coxeterSystem Tag.F4) K w' = b⁻¹ * (g : ModGL Tag.F4 K) * v⁻¹ := by
       rw [← hgbv]
       group
-    rw [hn', Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+    rw [hn', Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       hfix _ (D.mem_module_of_mem (inv_mem hvS) (D.vec_mem j)), Units.val_mul,
-      Module.End.mul_apply]
+      mul_apply_eq_comp]
   have hprec : ∀ j j' : Fin n, w j' = w' • w j → ¬j < j' := by
     intro j j' hj' hlt
     obtain ⟨ε, hε, hne⟩ := canonicalRep_rootVec_of_isRoot (K := K) w' (D.isRoot j)

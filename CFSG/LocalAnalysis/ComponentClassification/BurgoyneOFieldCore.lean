@@ -142,9 +142,8 @@ theorem conj_mem_omegaF {wF : Fin d → h.fixedField} (hwF : ∀ i, wF i ≠ 0)
                 ((g⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K).map h.bar),
                 ← inv_mul_cancel₀ hc0, mul_smul, e1]
             rw [this, Matrix.mul_smul, Matrix.mul_one]
-    rw [show (r⁻¹ • ((g⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)).map h.bar =
-      h.bar r⁻¹ • ((g⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K).map h.bar by
-        ext i j; simp [map_mul], hgi, smul_smul, map_inv₀, ← hr]
+    rw [Matrix.map_smulₛₗ h.bar h.bar r⁻¹ (by intro a; simp only [smul_eq_mul, map_mul]) _]
+    rw [hgi, smul_smul, map_inv₀, ← hr]
     congr 1
     field_simp
   obtain ⟨Yi, hYi⟩ := hYi

@@ -149,7 +149,8 @@ theorem centralizer_map_eq (hφ : Function.Surjective φ) (hker : φ.ker ≤ Sub
     exact ⟨g, Subgroup.mem_centralizer_singleton_iff.2 hgzc, rfl⟩
   · rintro _ ⟨g, hg, rfl⟩
     have hg' := Subgroup.mem_centralizer_singleton_iff.1 hg
-    exact Subgroup.mem_centralizer_singleton_iff.2 (by rw [← map_mul, hg', map_mul])
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact hg'.map φ
 
 theorem exists_twoPart [Finite G] (hker : φ.ker ≤ Subgroup.center G) {H : Subgroup G}
     (hH : IsPGroup 2 (H.map φ)) :

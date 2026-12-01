@@ -17,7 +17,7 @@ theorem isSolvable_pi_const {ι T : Type*} [Group T] (hT : Group.IsSolvable T) :
   intro g hg
   rw [Subgroup.mem_bot]
   funext i
-  have := map_derivedSeries_le_derivedSeries (Pi.evalMonoidHom (fun _ : ι => T) i) n
+  have := Subgroup.map_derivedSeries_le_derivedSeries (Pi.evalMonoidHom (fun _ : ι => T) i) n
     (Subgroup.mem_map_of_mem _ hg)
   rw [hn, Subgroup.mem_bot] at this
   exact this

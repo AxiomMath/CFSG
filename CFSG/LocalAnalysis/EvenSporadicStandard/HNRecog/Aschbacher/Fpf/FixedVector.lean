@@ -154,7 +154,7 @@ theorem exists_fixed_vector (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (h8 : finr
     intro u hu
     apply hg u
     apply hf (g u)
-    simpa [Module.End.mul_apply] using hu
+    simpa [mul_apply_eq_comp] using hu
   have hex : ∃ i : ℕ, (i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4) ∧ LinearMap.ker (β - α ^ i) ≠ ⊥ := by
     by_contra h
     push Not at h
@@ -180,7 +180,7 @@ theorem exists_fixed_vector (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (h8 : finr
   refine ⟨v, hv_ne, 5 - i, by omega, by omega, ?_⟩
   change (↑(σ (a₀ ^ (5 - i), a₀)) : Module.End (ZMod 2) V) v = v
   rw [hσpow]
-  rw [Module.End.mul_apply, hβv, ← Module.End.mul_apply, ← pow_add]
-  rw [show 5 - i + i = 5 by omega, h5a, Module.End.one_apply]
+  rw [mul_apply_eq_comp, hβv, ← mul_apply_eq_comp, ← pow_add]
+  rw [show 5 - i + i = 5 by omega, h5a, one_apply_eq_self]
 
 end CFSG.EvenSporadicStandard.HNRecog.Fpf

@@ -109,7 +109,7 @@ theorem mem_center_of_mk_mem_center {E : Type*} [Group E] (hE : Group.IsPerfect 
             = m * x * m⁻¹ * (m * y * m⁻¹ * y⁻¹ * x⁻¹) := by group
           _ = m * x * m⁻¹ * (x⁻¹ * (m * y * m⁻¹ * y⁻¹)) := by rw [hy]
           _ = m * x * m⁻¹ * x⁻¹ * (m * y * m⁻¹ * y⁻¹) := by group }
-  have hker : commutator E ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hker : commutator E ≤ f.ker := Group.Abelianization.commutator_le_ker f
   rw [Group.IsPerfect.commutator_eq_top] at hker
   rw [Subgroup.mem_center_iff]
   intro x

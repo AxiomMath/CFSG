@@ -1161,7 +1161,8 @@ theorem stepF (hF : AE6ModelF) (hW1 : V3AE6NoWt1 n) (H : AE6Hyp n R S t K K' K�
       ae6Emb e x ∈ Subgroup.centralizer ({t} : Set Y) := by
     intro x hx
     rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-    rw [← hT.z_eq, ← map_mul, ← map_mul, hx]
+    rw [← hT.z_eq]
+    exact hx.map (ae6Emb e)
   have hconjV : ∀ c ∈ Subgroup.centralizer ({t} : Set Y), ∀ J ∈ twinSet Ω[R] K,
       conjSub c J ∈ twinSet Ω[R] K := by
     intro c hc J hJ

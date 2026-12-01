@@ -64,7 +64,7 @@ private lemma ggQ2s08k13_monoEven_mul {V : Type} [AddCommGroup V] [Module (ZMod 
     decide
   · intro i
     show (a * r) (b i) = (εr i * εa (σr i)) • b ((σa * σr) i)
-    rw [LinearEquiv.mul_apply, hr i, map_smul, ha (σr i), smul_smul, Equiv.Perm.mul_apply]
+    rw [mul_apply_eq_comp, hr i, map_smul, ha (σr i), smul_smul, Equiv.Perm.mul_apply]
 
 private lemma ggQ2s08k13_closure_eq_of_eq {G : Type} [Group G] {W R : Subgroup G} {r : G}
     (h : W = R) (hr : r ∈ R) : Subgroup.closure ((W : Set G) ∪ {r}) = R := by

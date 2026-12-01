@@ -30,6 +30,7 @@ theorem map_centralizer_subgroupOf {H L : Subgroup G} {b : G} (hLH : L ≤ H) (h
     refine Subgroup.mem_inf.2 ⟨Subgroup.mem_subgroupOf.1 hyL, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hyC ⊢
     have := congrArg Subtype.val hyC
+    rw [commute_iff_eq]
     simpa using this
   · intro hx
     obtain ⟨hxL, hxC⟩ := Subgroup.mem_inf.1 hx
@@ -37,7 +38,7 @@ theorem map_centralizer_subgroupOf {H L : Subgroup G} {b : G} (hLH : L ≤ H) (h
     refine Subgroup.mem_inf.2 ⟨Subgroup.mem_subgroupOf.2 hxL, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hxC ⊢
     apply Subtype.ext
-    simpa using hxC
+    simpa using hxC.eq
 
 theorem map_centralizer_omega {p : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {A : Type} [Group A] [Finite A]
     {M : Subgroup A} {b : A} (π : A →* Ω) (hN : ¬ p ∣ Nat.card π.ker) (hp : p.Prime)

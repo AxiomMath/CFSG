@@ -218,9 +218,9 @@ theorem commOn_map {V : Type} [AddCommGroup V] [Module (ZMod 2) V] {ρ : Represe
     obtain ⟨a, ha, u, hu, rfl⟩ := hw
     have h1 : ρ g (ρ a u - u) = ρ (g * a * g⁻¹) (ρ g u) - ρ g u := by
       rw [map_sub, show ρ (g * a * g⁻¹) (ρ g u) = ρ g (ρ a u) from ?_]
-      rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply,
+      rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
         show ρ g⁻¹ (ρ g u) = u from ?_]
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     rw [h1]
     exact P22x.sub_mem_commOn (hgA a ha) (hgU u hu)
   | zero => rw [map_zero]; exact Submodule.zero_mem _

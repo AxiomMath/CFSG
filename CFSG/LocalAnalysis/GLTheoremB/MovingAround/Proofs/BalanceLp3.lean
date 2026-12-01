@@ -266,7 +266,9 @@ theorem commute_conjAut_two (hp : p.Prime) (hp2 : p ≠ 2) (hpF : p ∣ Nat.card
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Finite (projectiveSL p F) := finite_projectiveSL
   have hwC : conjAut p F w ∈ H ⊓ Subgroup.centralizer ({conjAut p F A} : Set (MulAut (projectiveSL p F))) :=
-    ⟨hH hwi, Subgroup.mem_centralizer_singleton_iff.2 (by rw [← map_mul, ← map_mul, hw])⟩
+    ⟨hH hwi, Subgroup.mem_centralizer_singleton_iff.2 (by
+      show conjAut p F w * conjAut p F A = conjAut p F A * conjAut p F w
+      rw [← map_mul, ← map_mul, hw])⟩
   have hcO : t * conjAut p F w * t⁻¹ * (conjAut p F w)⁻¹ ∈
       pCoreOf 2 (H ⊓ Subgroup.centralizer ({conjAut p F A} : Set (MulAut (projectiveSL p F)))) := by
     have h1 : conjAut p F w * t⁻¹ * (conjAut p F w)⁻¹ ∈

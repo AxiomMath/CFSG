@@ -34,7 +34,7 @@ private theorem r10h3_eq_one_of_finrank_le_one {K V : Type*} [Field K] [AddCommG
     rw [hr, LinearMap.det_smul, h1, map_one, mul_one, pow_one] at hd
     refine LinearEquiv.ext fun x => ?_
     have hx := LinearMap.congr_fun hr x
-    rw [hd, LinearMap.smul_apply, Module.End.one_apply, one_smul] at hx
+    rw [hd, LinearMap.smul_apply, one_apply_eq_self, one_smul] at hx
     simpa using hx
 
 private theorem r10h3_sq_eq_one_of_smul {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
@@ -46,7 +46,7 @@ private theorem r10h3_sq_eq_one_of_smul {K V : Type*} [Field K] [AddCommGroup V]
     simpa using h
   have hc : ∀ x, c x = r • x := fun x => by simpa using LinearMap.congr_fun hr x
   ext x
-  rw [pow_two, LinearEquiv.mul_apply, hc, hc, ← mul_smul, ← pow_two, h1, one_smul]
+  rw [pow_two, mul_apply_eq_comp, hc, hc, ← mul_smul, ← pow_two, h1, one_smul]
   rfl
 
 private theorem r10h3_eq_one_of_smul {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
@@ -118,7 +118,7 @@ private theorem r10h3_lin_zero {K V : Type*} [Field K] [AddCommGroup V] [Module 
     apply hns
     refine ⟨-(q⁻¹ * p), LinearMap.ext fun x => ?_⟩
     have h1 : q • f x = -(p • x) := by linear_combination (norm := module) h x
-    rw [LinearMap.smul_apply, Module.End.one_apply]
+    rw [LinearMap.smul_apply, one_apply_eq_self]
     calc f x = q⁻¹ • (q • f x) := (inv_smul_smul₀ hq (f x)).symm
       _ = q⁻¹ • (-(p • x)) := by rw [h1]
       _ = (-(q⁻¹ * p)) • x := by rw [smul_neg, smul_smul, neg_smul]
@@ -158,7 +158,7 @@ private theorem r10h3_quad {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
   have hc3x : ∀ x, (c : V →ₗ[K] V) ((c : V →ₗ[K] V) ((c : V →ₗ[K] V) x)) = x := by
     intro x
     have h := LinearEquiv.congr_fun hc3 x
-    simpa [pow_succ, LinearEquiv.mul_apply] using h
+    simpa [pow_succ, mul_apply_eq_comp] using h
   have hcube : ∀ x, (-(1 + b)) • x + (b ^ 2 - 1) • (c : V →ₗ[K] V) x = 0 := by
     intro x
     linear_combination (norm := module) hc3x x - hq ((c : V →ₗ[K] V) x) - b • hq x
@@ -206,7 +206,7 @@ private theorem r10h3_mem_three {K V : Type*} [Field K] [AddCommGroup V] [Module
     refine ⟨α, LinearMap.ext fun x => ?_⟩
     have h := hex x
     rw [hβ, zero_smul, add_zero] at h
-    rw [LinearMap.smul_apply, Module.End.one_apply]
+    rw [LinearMap.smul_apply, one_apply_eq_self]
     exact h
   · have hβ2 : 2 * α - β + 1 = 0 := by
       have h5 : β * (2 * α - β + 1) = 0 := by linear_combination hq
@@ -225,7 +225,7 @@ private theorem r10h3_mem_three {K V : Type*} [Field K] [AddCommGroup V] [Module
       have hβ' : β = -1 := by linear_combination (-1 : K) * hβ2 + 2 * hα
       apply LinearEquiv.ext
       intro x
-      rw [pow_two, LinearEquiv.mul_apply, hqm x, hex x, hα', hβ', neg_one_smul, neg_one_smul]
+      rw [pow_two, mul_apply_eq_comp, hqm x, hex x, hα', hβ', neg_one_smul, neg_one_smul]
       abel
 
 theorem card_le_three_of_det_eq_one {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
@@ -247,7 +247,7 @@ theorem card_le_three_of_det_eq_one {K V : Type*} [Field K] [AddCommGroup V] [Mo
         have hnse := r10h3_not_smul h2 e (hE3 e he) (hdet e he) he1
         have hnsm := r10h3_not_smul h2 m (hE3 m hmE) (hdet m hmE) hm1
         have hcomm : ∀ x, e (m x) = m (e x) := fun x => by
-          simpa only [LinearEquiv.mul_apply] using LinearEquiv.congr_fun (hEc e he m hmE) x
+          simpa only [mul_apply_eq_comp] using LinearEquiv.congr_fun (hEc e he m hmE) x
         rcases r10h3_mem_three hK m e v hv0 hspan hqm hqe hcomm hnsm hnse with h | h
         · exact Or.inr (Or.inl h)
         · exact Or.inr (Or.inr h)

@@ -178,7 +178,7 @@ theorem normalClosure_eq_top {H A T : Subgroup G} (hAH : A ≤ H) (hT : fusionIs
       exact hk
     have hnaK : (n : G) * a * (n : G)⁻¹ ∈ K := hAK hnaA
     refine ⟨⟨(k : G), hkK⟩ * ⟨_, hnaK⟩ * ⟨(k : G), hkK⟩⁻¹, ?_, ?_⟩
-    · exact Subgroup.Normal.conj_mem inferInstance _
+    · exact Subgroup.Normal.conj_mem _
         (Subgroup.subset_normalClosure (show (⟨_, hnaK⟩ : K) ∈ A.subgroupOf K from hnaA)) _
     · simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv]
       group

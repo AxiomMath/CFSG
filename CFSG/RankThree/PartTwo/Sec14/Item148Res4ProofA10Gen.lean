@@ -218,8 +218,8 @@ theorem kf148A10Gen_holds :
   have hσ1 : σ ≠ 1 := fun h => hx1 (hιinj (h.trans (map_one ι).symm))
   have hKC : K.map ι ≤ Subgroup.centralizer {σ} := by
     rintro _ ⟨k, hk, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hσ, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp (hKx hk)]
+    rw [Subgroup.mem_centralizer_singleton_iff, hσ]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hKx hk)).map ι
   have h7 : 7 ∣ Nat.card (Subgroup.centralizer {σ}) := by
     have h1 := Subgroup.card_dvd_of_le hKC
     rw [Subgroup.card_map_of_injective hιinj, hK7] at h1
@@ -243,13 +243,9 @@ theorem kf148A10Gen_holds :
   have hKnp : Group.IsPerfect ↥Kn := Group.IsPerfect.map _
   have hKnC : Kn.map ι ≤ Subgroup.centralizer {σ'} := by
     rintro _ ⟨_, ⟨k, hk, rfl⟩, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hσ', ← map_mul, ← map_mul]
-    congr 1
-    change n * k * n⁻¹ * (n * x * n⁻¹) = n * x * n⁻¹ * (n * k * n⁻¹)
-    have := Subgroup.mem_centralizer_singleton_iff.mp (hKx hk)
-    calc n * k * n⁻¹ * (n * x * n⁻¹) = n * (k * x) * n⁻¹ := by group
-      _ = n * (x * k) * n⁻¹ := by rw [this]
-      _ = n * x * n⁻¹ * (n * k * n⁻¹) := by group
+    rw [Subgroup.mem_centralizer_singleton_iff, hσ']
+    exact ((Subgroup.mem_centralizer_singleton_iff.mp (hKx hk)).map
+      (MulAut.conj n).toMonoidHom).map ι
   have hKmp : Group.IsPerfect ↥(K.map ι) := Group.IsPerfect.map _
   have hKnmp : Group.IsPerfect ↥(Kn.map ι) := Group.IsPerfect.map _
   have hfix : ∀ k ∈ K ⊓ Kn, ∀ i ∈ σ.support ∪ σ'.support, ι k i = i := by

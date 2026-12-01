@@ -60,6 +60,8 @@ theorem s8d_cent_five {f : S8A}
 
 theorem s8d_endA5_dich (β : ↥(alternatingGroup (Fin 5)) →* ↥(alternatingGroup (Fin 5))) :
     (∀ a, β a = 1) ∨ Function.Bijective β := by
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
+    alternatingGroup.isSimpleGroup (by simp)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal β.ker with h | h
   · right
     exact ((MonoidHom.ker_eq_bot_iff β).mp h).bijective_of_finite

@@ -57,8 +57,8 @@ theorem sq_eq_one_of_isUnipotentRadical {W : Submodule F V} {g : Module.End F V}
     ext v
     have hv : (g - 1) v ∈ W := by simpa using hg.2 v
     have : ((g - 1) ^ 2 : Module.End F V) v = (g - 1) ((g - 1) v) := by
-      rw [sq, Module.End.mul_apply]
-    rw [this, LinearMap.zero_apply, LinearMap.sub_apply, Module.End.one_apply, hg.1 _ hv,
+      rw [sq, mul_apply_eq_comp]
+    rw [this, LinearMap.zero_apply, LinearMap.sub_apply, one_apply_eq_self, hg.1 _ hv,
       sub_self]
   have h1 : (-1 : Module.End F V) = 1 := by
     rw [neg_eq_iff_add_eq_zero, one_add_one_eq_two, h2]
@@ -90,7 +90,7 @@ theorem sq_mem_unipotentRadical_of_pow_two_pow_eq_one [FiniteDimensional F V]
     have h := sq_eq_one_of_pow_two_pow_eq_one hVW hq
     have h' := congrArg (fun f : Module.End F (V ⧸ W) => f (Submodule.Quotient.mk v)) h
     rw [← Submodule.mapQ_pow] at h'
-    simp only [Submodule.mapQ_apply, Module.End.one_apply] at h'
+    simp only [Submodule.mapQ_apply, one_apply_eq_self] at h'
     exact (Submodule.Quotient.eq W).mp h'
 
 section SL3
@@ -131,8 +131,8 @@ theorem rho3_injective : Function.Injective (rho3 F) := by
   mul_mem' := by
     intro s t hs ht
     refine ⟨fun w hw => ?_, fun v => ?_⟩
-    · rw [map_mul, Module.End.mul_apply, ht.1 w hw, hs.1 w hw]
-    · rw [map_mul, Module.End.mul_apply]
+    · rw [map_mul, mul_apply_eq_comp, ht.1 w hw, hs.1 w hw]
+    · rw [map_mul, mul_apply_eq_comp]
       have e : rho3 F s (rho3 F t v) - v = (rho3 F s (rho3 F t v) - rho3 F t v) +
           (rho3 F t v - v) := by abel
       rw [e]
@@ -140,7 +140,7 @@ theorem rho3_injective : Function.Injective (rho3 F) := by
   inv_mem' := by
     intro s hs
     have hss : ∀ v, rho3 F s (rho3 F s⁻¹ v) = v := fun v => by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     refine ⟨fun w hw => ?_, fun v => ?_⟩
     · have h := hs.1 (rho3 F s⁻¹ w) ?_
       · rw [hss] at h
@@ -178,7 +178,7 @@ theorem fixedSpace_ne_top {D : Subgroup SL(3, F)} (hD : D ≠ ⊥) : fixedSpace 
   apply rho3_injective
   refine LinearMap.ext fun v => ?_
   have hv : v ∈ fixedSpace D := htop ▸ Submodule.mem_top
-  rw [hv d hd, map_one, Module.End.one_apply]
+  rw [hv d hd, map_one, one_apply_eq_self]
 
 omit [CharP F 2] [Finite F] in
 theorem mapsTo_fixedSpace {D : Subgroup SL(3, F)} {s : SL(3, F)}
@@ -190,7 +190,7 @@ theorem mapsTo_fixedSpace {D : Subgroup SL(3, F)} {s : SL(3, F)}
     simpa using this
   have h := hw _ hd'
   calc rho3 F d (rho3 F s w) = rho3 F s (rho3 F (s⁻¹ * d * s) w) := by
-        rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+        rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
         congr 2
         group
     _ = rho3 F s w := by rw [h]
@@ -228,12 +228,12 @@ theorem sq_mem_pCore_of_le_normalizer {K : Type*} [Group K] [Finite K] (ρ : K �
     have hgW := mapsTo_fixedSpace hs
     have hgiW := mapsTo_fixedSpace hsi
     have hgg : ∀ v, rho3 F (ρ g) (rho3 F (ρ g⁻¹) v) = v := fun v => by
-      rw [← Module.End.mul_apply, ← map_mul, ← map_mul, mul_inv_cancel, map_one, map_one,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, ← map_mul, mul_inv_cancel, map_one, map_one,
+        one_apply_eq_self]
     show IsUnipotentRadical W (rho3 F (ρ (g * x * g⁻¹)))
     have e : ∀ v, rho3 F (ρ (g * x * g⁻¹)) v =
         rho3 F (ρ g) (rho3 F (ρ x) (rho3 F (ρ g⁻¹) v)) := fun v => by
-      rw [map_mul, map_mul, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply]
+      rw [map_mul, map_mul, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
     refine ⟨fun w hw => ?_, fun v => ?_⟩
     · rw [e, hx'.1 _ (hgiW w hw), hgg]
     · rw [e]

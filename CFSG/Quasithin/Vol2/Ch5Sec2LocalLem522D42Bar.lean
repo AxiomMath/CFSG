@@ -78,6 +78,7 @@ theorem bar_facts {S X K Kh : Subgroup G} (l : EmbLoc G S X K Kh)
       have : Subsingleton ↥(modO2Image X K) := by
         rw [← hKb, hbot]
         infer_instance
+      show Subsingleton (Quotient (QuotientGroup.leftRel (CFSG.pCore 2 ↥(modO2Image X K))))
       infer_instance
     have : Nontrivial (O2Q K) := hsimple.toNontrivial
     obtain ⟨a, b, hab⟩ := exists_pair_ne (O2Q K)

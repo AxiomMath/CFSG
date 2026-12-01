@@ -52,7 +52,7 @@ theorem finrank_range_conj (ρ : Representation (ZMod 2) G U) (z s t : G) (hst :
     rw [LinearMap.range_eq_top]
     intro x
     refine ⟨ρ z x, ?_⟩
-    rw [← Module.End.mul_apply, h2]
+    rw [← mul_apply_eq_comp, h2]
     rfl
   have hcomp : ρ z * (ρ t - 1) * ρ z⁻¹ = (e : U →ₗ[ZMod 2] U) ∘ₗ ((ρ t - 1) ∘ₗ ρ z⁻¹) := rfl
   rw [hrel, hcomp, LinearMap.range_comp, LinearMap.range_comp_of_range_eq_top _ hsurj,
@@ -268,7 +268,7 @@ theorem false_of_dual_pair {f : ℕ} (hf : 2 ≤ f) (hF : Fintype.card F = 2 ^ f
       rintro _ ⟨a, -, rfl⟩ _ ⟨c, -, rfl⟩
       refine LinearMap.ext fun u => Subtype.ext ?_
       have h2 := hquad c c.2 a a.2 (u : V)
-      simp only [LinearMap.comp_apply, LinearMap.sub_apply, Module.End.one_apply,
+      simp only [LinearMap.comp_apply, LinearMap.sub_apply, one_apply_eq_self,
         LinearMap.zero_apply, Submodule.coe_sub, Submodule.coe_zero, LinearEquiv.coe_coe,
         coe_resHom_apply]
       rw [map_sub, sub_eq_zero]

@@ -9,7 +9,7 @@ namespace CFSG.Quasithin.H13.Sp4Cert
 
 open KGCert CFSG.ComponentClassification.PresentationLocal Matrix
 
-theorem lineOk_apply [Sp4Data] {s : Node} (hs : s ∈ ov5K ∨ s ∈ ov9K)
+theorem lineOk_apply (hD : Sp4Data) {s : Node} (hs : s ∈ ov5K ∨ s ∈ ov9K)
     {l : List ℕ} (hl : l ∈ tiLinesC) (hf : feasible s.els l = true) : concl specK s l = true := by
   have h6 := Sp4Data.line5
   have h7 := Sp4Data.line9
@@ -21,7 +21,7 @@ theorem lineOk_apply [Sp4Data] {s : Node} (hs : s ∈ ov5K ∨ s ∈ ov9K)
   · exact key _ h6 hs
   · exact key _ h7 hs
 
-theorem quadOk_apply [Sp4Data] {s : Node} (hs : s ∈ ov5K ∨ s ∈ ov9K)
+theorem quadOk_apply (hD : Sp4Data) {s : Node} (hs : s ∈ ov5K ∨ s ∈ ov9K)
     (hcase : s.mask = specK.s120.2 ∨ 360 ≤ s.els.length) {a : ℕ} (ha : a < 16) {l : List ℕ}
     (hl : l ∈ tiLinesC) (hz : (l.all fun y => !qJ a y) = true) :
     (s.els.any fun d => (List.range 16).any fun v => qJ a (mulVecC d v) != qJ a v) = true := by
@@ -92,41 +92,41 @@ theorem feasible_of (h : IsNodeOf b Γ s) (hW : ∀ x ∈ W, x = 0 ∨ x = u ∨
     exact ⟨cf b t, hmemN t htΓ htW, (invl_cf b t).mpr ⟨ht1, ht2⟩,
       (isNT_cf b hW huW hwW t).mpr hmove⟩
 
-theorem specialOk_get [Sp4Data] {c : Bool} (hc : c ∈ specialChecks specK) :
+theorem specialOk_get (hD : Sp4Data) {c : Bool} (hc : c ∈ specialChecks specK) :
     c = true := by
   exact List.all_eq_true.mp Sp4Data.special c hc
 
-theorem specK_a36_mask [Sp4Data] : specK.a36.2 = maskOf specK.a36.1 := by
-  have := specialOk_get (c := specK.a36.2 == maskOf specK.a36.1) (by simp [specialChecks])
+theorem specK_a36_mask (hD : Sp4Data) : specK.a36.2 = maskOf specK.a36.1 := by
+  have := specialOk_get hD (c := specK.a36.2 == maskOf specK.a36.1) (by simp [specialChecks])
   simpa using this
 
-theorem specK_b36_mask [Sp4Data] : specK.b36.2 = maskOf specK.b36.1 := by
-  have := specialOk_get (c := specK.b36.2 == maskOf specK.b36.1) (by simp [specialChecks])
+theorem specK_b36_mask (hD : Sp4Data) : specK.b36.2 = maskOf specK.b36.1 := by
+  have := specialOk_get hD (c := specK.b36.2 == maskOf specK.b36.1) (by simp [specialChecks])
   simpa using this
 
-theorem specK_s36_mask [Sp4Data] : specK.s36.2 = maskOf specK.s36.1 := by
-  have := specialOk_get (c := specK.s36.2 == maskOf specK.s36.1) (by simp [specialChecks])
+theorem specK_s36_mask (hD : Sp4Data) : specK.s36.2 = maskOf specK.s36.1 := by
+  have := specialOk_get hD (c := specK.s36.2 == maskOf specK.s36.1) (by simp [specialChecks])
   simpa using this
 
-theorem specK_s120_mask [Sp4Data] :
+theorem specK_s120_mask (hD : Sp4Data) :
     specK.s120.2 = maskOf specK.s120.1 := by
-  have := specialOk_get (c := specK.s120.2 == maskOf specK.s120.1) (by simp [specialChecks])
+  have := specialOk_get hD (c := specK.s120.2 == maskOf specK.s120.1) (by simp [specialChecks])
   simpa using this
 
 theorem valid_of_all {l : List (List ℕ)} (h : l.all validB = true) : ∀ x ∈ l, ValidC4 x :=
   fun x hx => validB_iff.mp (List.all_eq_true.mp h x hx)
 
-theorem specK_a36_valid [Sp4Data] : ∀ x ∈ specK.a36.1, ValidC4 x :=
-  valid_of_all (specialOk_get (c := specK.a36.1.all validB) (by simp [specialChecks]))
+theorem specK_a36_valid (hD : Sp4Data) : ∀ x ∈ specK.a36.1, ValidC4 x :=
+  valid_of_all (specialOk_get hD (c := specK.a36.1.all validB) (by simp [specialChecks]))
 
-theorem specK_b36_valid [Sp4Data] : ∀ x ∈ specK.b36.1, ValidC4 x :=
-  valid_of_all (specialOk_get (c := specK.b36.1.all validB) (by simp [specialChecks]))
+theorem specK_b36_valid (hD : Sp4Data) : ∀ x ∈ specK.b36.1, ValidC4 x :=
+  valid_of_all (specialOk_get hD (c := specK.b36.1.all validB) (by simp [specialChecks]))
 
-theorem specK_s36_valid [Sp4Data] : ∀ x ∈ specK.s36.1, ValidC4 x :=
-  valid_of_all (specialOk_get (c := specK.s36.1.all validB) (by simp [specialChecks]))
+theorem specK_s36_valid (hD : Sp4Data) : ∀ x ∈ specK.s36.1, ValidC4 x :=
+  valid_of_all (specialOk_get hD (c := specK.s36.1.all validB) (by simp [specialChecks]))
 
-theorem specK_s120_valid [Sp4Data] : ∀ x ∈ specK.s120.1, ValidC4 x :=
-  valid_of_all (specialOk_get (c := specK.s120.1.all validB) (by simp [specialChecks]))
+theorem specK_s120_valid (hD : Sp4Data) : ∀ x ∈ specK.s120.1, ValidC4 x :=
+  valid_of_all (specialOk_get hD (c := specK.s120.1.all validB) (by simp [specialChecks]))
 
 theorem mem_iff_of_mask {s : Node} {l : List (List ℕ)} (hs : s.mask = maskOf s.els)
     (hsv : ∀ x ∈ s.els, ValidC4 x) (hl : ∀ x ∈ l, ValidC4 x) (hm : s.mask = maskOf l)
@@ -141,15 +141,15 @@ theorem mem_iff_of_mask {s : Node} {l : List (List ℕ)} (hs : s.mask = maskOf s
     rw [← hm, hs] at this
     exact mem_of_memM_maskOf hsv (hl x hx) this
 
-theorem node_facts [Sp4Data] {s : Node} (hsL : s ∈ ov5K ∨ s ∈ ov9K) :
+theorem node_facts (hD : Sp4Data) {s : Node} (hsL : s ∈ ov5K ∨ s ∈ ov9K) :
     s.mask = maskOf s.els ∧ ∀ x ∈ s.els, ValidC4 x :=
   ⟨(Sp4Data.facts s hsL).1, (Sp4Data.facts s hsL).2.1⟩
 
-theorem node_nodup [Sp4Data] {s : Node} (hsL : s ∈ ov5K ∨ s ∈ ov9K) :
+theorem node_nodup (hD : Sp4Data) {s : Node} (hsL : s ∈ ov5K ∨ s ∈ ov9K) :
     s.els.Nodup :=
   (Sp4Data.facts s hsL).2.2
 
-theorem concl_cases [Sp4Data] (hsL : s ∈ ov5K ∨ s ∈ ov9K)
+theorem concl_cases (hD : Sp4Data) (hsL : s ∈ ov5K ∨ s ∈ ov9K)
     (h : IsNodeOf b Γ s) (hW : ∀ x ∈ W, x = 0 ∨ x = u ∨ x = w ∨ x = u + w) (huW : u ∈ W)
     (hwW : w ∈ W) (hu : u ≠ 0) (hw : w ≠ 0) (huw : u ≠ w)
     (hc : concl specK s (lineOf b u w) = true) :
@@ -166,7 +166,7 @@ theorem concl_cases [Sp4Data] (hsL : s ∈ ov5K ∨ s ∈ ov9K)
     (Nat.card Γ = 360 ∧ Nat.card ↥(Γ ⊓ fixW W) = 4) ∨
     (Nat.card Γ = 720 ∧ Nat.card ↥(Γ ⊓ fixW W) = 8 ∧
       ∀ γ ∈ Γ, (∀ f ∈ Γ ⊓ fixW W, f * γ = γ * f) → γ ∈ fixW W) := by
-  obtain ⟨hsm, hsv⟩ := node_facts hsL
+  obtain ⟨hsm, hsv⟩ := node_facts hD hsL
   have hF := card_fix h hW huW hwW
   have hG := h.card_eq
   have hfixmem : ∀ γ ∈ Γ ⊓ fixW W, cf b γ ∈ fixL s.els (lineOf b u w) := by
@@ -183,7 +183,7 @@ theorem concl_cases [Sp4Data] (hsL : s ∈ ov5K ∨ s ∈ ov9K)
     ⟨h360, hF4⟩) | ⟨⟨h720, hF8⟩, hC⟩
   · exact Or.inl (hG.trans h18)
   · right; left
-    refine ⟨fun x => mem_iff_of_mask hsm hsv specK_s36_valid (hm36.trans specK_s36_mask),
+    refine ⟨fun x => mem_iff_of_mask hsm hsv (specK_s36_valid hD) (hm36.trans (specK_s36_mask hD)),
       hF.trans hF2, ?_⟩
     · have key : ∀ (X : List (List ℕ) × ℕ), X.2 = maskOf X.1 → (∀ x ∈ X.1, ValidC4 x) →
           ((∀ x ∈ fixL s.els (lineOf b u w), memM X.2 x = true) ∧
@@ -206,11 +206,11 @@ theorem concl_cases [Sp4Data] (hsL : s ∈ ov5K ∨ s ∈ ov9K)
             rw [(isNT_cf b hW huW hwW γ).mpr ⟨x, hx', hne⟩] at hx
             exact absurd hx (by decide)
       rcases hAB with hA | hB
-      · exact Or.inl (key _ specK_a36_mask specK_a36_valid hA)
-      · exact Or.inr (key _ specK_b36_mask specK_b36_valid hB)
+      · exact Or.inl (key _ (specK_a36_mask hD) (specK_a36_valid hD) hA)
+      · exact Or.inr (key _ (specK_b36_mask hD) (specK_b36_valid hD) hB)
   · right; right; left
-    refine ⟨hm120, fun x => mem_iff_of_mask hsm hsv specK_s120_valid
-      (hm120.trans specK_s120_mask), fun γ hγ => hF60 _ (hfixmem γ hγ),
+    refine ⟨hm120, fun x => mem_iff_of_mask hsm hsv (specK_s120_valid hD)
+      (hm120.trans (specK_s120_mask hD)), fun γ hγ => hF60 _ (hfixmem γ hγ),
       fun t ht ht1 ht2 hmove => ?_⟩
     · rcases hcen _ (hnrmmem t ht) with (hx | hx) | hx
       · rw [(invl_cf b t).mpr ⟨ht1, ht2⟩] at hx

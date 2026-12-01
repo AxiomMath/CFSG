@@ -4,8 +4,6 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWPf9Sev3
 
 public section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
 
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
@@ -16,8 +14,6 @@ open scoped commutatorElement
 namespace TwinThmEW
 
 section Orbit4
-
-variable [PrintedQuotOdd] [PrintedQuotCent] [PrintedHull]
 
 theorem e187Orbit4Q8_proved : E187Orbit4Q8 := by
   intro G _ _ Ω K S R W H c z g t d₁ d₂ hz hzW hzH hSylz hg ht htS hCS hCSyl g₁ g₂ g₃ hc hd₁W hd₂W

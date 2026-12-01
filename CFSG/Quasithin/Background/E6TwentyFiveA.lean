@@ -232,7 +232,7 @@ theorem e625_of (h624 : E624Stmt) (h611 : E611Strong) (hS2 : E625SLeTwo) (hN2 : 
         exact h1
       have hrkW : rk (IntMod V hV) = 2 * E3.mQuot V U := by
         unfold rk
-        rw [hcardW, ← pow_add, padicValNat.prime_pow]
+        rw [hcardW, ← pow_add, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
         ring
       have hY1 : Y i ≠ ⊥ := hi ▸ hXne
       have hY01 : Y 0 ≠ Y 1 := by
@@ -318,7 +318,7 @@ theorem e625_of (h624 : E624Stmt) (h611 : E611Strong) (hS2 : E625SLeTwo) (hN2 : 
     have hcardW : Nat.card (IntMod V hV) = 8 := hcardV
     have hrkW : rk (IntMod V hV) = 3 := by
       unfold rk
-      rw [hcardW, show (8 : ℕ) = 2 ^ 3 by norm_num, padicValNat.prime_pow]
+      rw [hcardW, show (8 : ℕ) = 2 ^ 3 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     have hModd : Odd (Nat.card (autI hV M)) := by
       by_contra hev
       rw [Nat.not_odd_iff_even] at hev

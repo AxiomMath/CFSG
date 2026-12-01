@@ -181,7 +181,7 @@ theorem hermCoreInputLie_holds : HermCoreInputLie := by
     · have hxU : x ∈ matUnitary hT := Subgroup.commutator_le_self _ hx
       have hxdet : x ∈ (Matrix.GeneralLinearGroup.det : GL (Fin d) D →* Dˣ).ker :=
         ((Subgroup.commutator_mono le_top le_top).trans
-          (Abelianization.commutator_subset_ker _)) hx
+          (Group.Abelianization.commutator_le_ker _)) hx
       refine ⟨(hU x).mp hxU, ?_⟩
       rw [MonoidHom.mem_ker, Units.ext_iff, Matrix.GeneralLinearGroup.val_det_apply] at hxdet
       exact hxdet

@@ -309,7 +309,7 @@ omit [Finite G] in
 theorem Lbar_le_centralizer (w : WData d Vi q) (D : LeviData A Vi K) :
     w.Lbar D.lev.range ≤ centralizer ({w.tbar} : Set w.Nbar) := by
   rintro _ ⟨z, hz, rfl⟩
-  rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
   congr 1
   obtain ⟨B, hB⟩ := (mem_subgroupOf.mp hz)
   exact Subtype.ext (by

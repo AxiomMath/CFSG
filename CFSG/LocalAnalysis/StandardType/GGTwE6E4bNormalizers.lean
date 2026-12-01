@@ -184,22 +184,22 @@ theorem normRoute_PQ
   have hY3 := hYroot 3 hroot3 hc3
   have hn1 : (n : Module.End L (RootModule Tag.E6 L)) (rootVec Tag.E6 L (Pi.single 1 1)) =
       (b 2 : L) • rootVec Tag.E6 L (Pi.single 2 1) := by
-    rw [hn_eq, Units.val_mul, Module.End.mul_apply, hY1]
+    rw [hn_eq, Units.val_mul, mul_apply_eq_comp, hY1]
     change (rootDiag b) (rootVec Tag.E6 L (Pi.single 2 1)) = _
     rw [rootDiag_rootVec b hroot2, rootChar_pi_single]
   have hn2 : (n : Module.End L (RootModule Tag.E6 L)) (rootVec Tag.E6 L (Pi.single 2 1)) =
       (b 4 : L) • rootVec Tag.E6 L (Pi.single 4 1) := by
-    rw [hn_eq, Units.val_mul, Module.End.mul_apply, hY2]
+    rw [hn_eq, Units.val_mul, mul_apply_eq_comp, hY2]
     change (rootDiag b) (rootVec Tag.E6 L (Pi.single 4 1)) = _
     rw [rootDiag_rootVec b hroot4, rootChar_pi_single]
   have hn4 : (n : Module.End L (RootModule Tag.E6 L)) (rootVec Tag.E6 L (Pi.single 4 1)) =
       (b 1 : L) • rootVec Tag.E6 L (Pi.single 1 1) := by
-    rw [hn_eq, Units.val_mul, Module.End.mul_apply, hY4]
+    rw [hn_eq, Units.val_mul, mul_apply_eq_comp, hY4]
     change (rootDiag b) (rootVec Tag.E6 L (Pi.single 1 1)) = _
     rw [rootDiag_rootVec b hroot1, rootChar_pi_single]
   have hn3 : (n : Module.End L (RootModule Tag.E6 L)) (rootVec Tag.E6 L (Pi.single 3 1)) =
       (b 3 : L) • rootVec Tag.E6 L (Pi.single 3 1) := by
-    rw [hn_eq, Units.val_mul, Module.End.mul_apply, hY3]
+    rw [hn_eq, Units.val_mul, mul_apply_eq_comp, hY3]
     change (rootDiag b) (rootVec Tag.E6 L (Pi.single 3 1)) = _
     rw [rootDiag_rootVec b hroot3, rootChar_pi_single]
   have hn3pow : n ^ 3 = 1 := hE.2 n hnE
@@ -222,7 +222,7 @@ theorem normRoute_PQ
     have hcomp : (n ^ 3 : ModGL Tag.E6 L) = n * n * n := by
       rw [show (3 : ℕ) = 2 + 1 by norm_num, pow_succ,
         show (2 : ℕ) = 1 + 1 by norm_num, pow_succ, pow_one]
-    rw [hcomp, Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+    rw [hcomp, Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       hcalc1] at h
     simpa using h
   have hPfield : (((b 1 * b 2 * b 4 : Lˣ) : L)) = 1 := by
@@ -242,7 +242,7 @@ theorem normRoute_PQ
     have hcomp : (n ^ 3 : ModGL Tag.E6 L) = n * n * n := by
       rw [show (3 : ℕ) = 2 + 1 by norm_num, pow_succ,
         show (2 : ℕ) = 1 + 1 by norm_num, pow_succ, pow_one]
-    rw [hcomp, Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+    rw [hcomp, Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       hcalc3] at h
     simpa using h
   have hQfield : ((b 3 ^ 3 : Lˣ) : L) = 1 := by
@@ -268,7 +268,7 @@ theorem n_rootVec_fixed {n : ModGL Tag.E6 L} {b : Fin Tag.E6.rank → Lˣ}
     {γ : Fin Tag.E6.rank → ℤ} (hγ : γ ∈ fixedA2E6) :
     (n : Module.End L (RootModule Tag.E6 L)) (rootVec Tag.E6 L γ) =
       (rootChar b γ : L) • rootVec Tag.E6 L γ := by
-  rw [hn, Units.val_mul, Module.End.mul_apply, canonicalY_fixes_rootVec hγ]
+  rw [hn, Units.val_mul, mul_apply_eq_comp, canonicalY_fixes_rootVec hγ]
   change (rootDiag b) (rootVec Tag.E6 L γ) = _
   rw [rootDiag_rootVec b (isRoot_of_mem_fixedA2E6 hγ)]
 
@@ -291,7 +291,7 @@ theorem frameT_pow_rootVec_fixed (m : ℕ) {γ : Fin Tag.E6.rank → ℤ}
   induction m with
   | zero => simp
   | succ m ih =>
-      rw [pow_succ, Units.val_mul, Module.End.mul_apply, frameT_rootVec_fixed hγ,
+      rw [pow_succ, Units.val_mul, mul_apply_eq_comp, frameT_rootVec_fixed hγ,
         map_smul, ih, smul_smul, pow_succ, mul_comm]
 
 theorem frameT_orderOf : orderOf (frameT (L := L)) = 3 := by
@@ -413,7 +413,7 @@ theorem n1_rootVec_fixed {n : ModGL Tag.E6 L} {b : Fin Tag.E6.rank → Lˣ}
     (actualn' (L := L) n (2 * (r : ℤ)) : Module.End L (RootModule Tag.E6 L))
         (rootVec Tag.E6 L γ) = rootVec Tag.E6 L γ := by
   unfold actualn'
-  rw [Units.val_mul, Module.End.mul_apply, n_rootVec_fixed hn hγ, map_smul,
+  rw [Units.val_mul, mul_apply_eq_comp, n_rootVec_fixed hn hγ, map_smul,
     frameT_zpow_neg_two_mul r, frameT_pow_rootVec_fixed (r : ℕ) hγ, smul_smul,
     n1_scalar_eq_one hb3 hP γ hγ, one_smul]
 

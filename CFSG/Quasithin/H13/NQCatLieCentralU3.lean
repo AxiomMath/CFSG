@@ -55,7 +55,7 @@ theorem eq_zero_of_relIndex_le_two (h : UnitaryFieldData 2 f K) (hf : 2 ≤ f) {
       linear_combination hc
     · have h2 := congrArg Subtype.val hcc
       simp only at h2
-      exact Subtype.ext (Multiplicative.toAdd.injective ((div_left_inj' ha).1 h2))
+      exact Subtype.ext (Multiplicative.toAdd.injective ((div_left_inj₀ ha).1 h2))
   have h3 := Subgroup.card_mul_index (AddMonoidHom.toMultiplicative (commHom h a)).ker
   rw [Subgroup.index_ker, show Nat.card (Multiplicative K) = Nat.card K from
     Nat.card_congr Multiplicative.toAdd, h.card_eq_sq] at h3

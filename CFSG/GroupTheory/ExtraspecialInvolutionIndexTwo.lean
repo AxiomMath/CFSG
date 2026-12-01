@@ -46,15 +46,15 @@ theorem exists_conj_eq_of_forall_apply_mul_inv_mem_center [Finite Q]
         rfl
       map_mul' := fun x y => by
         rw [hind, ofAdd_add] }
-  let μ' : Additive (Abelianization Q) →+ ZMod 2 :=
-    MonoidHom.toAdditive (Abelianization.lift μ)
-  have : Module.Finite (ZMod 2) (Additive (Abelianization Q)) := Module.Finite.of_finite
+  let μ' : Additive (Group.Abelianization Q) →+ ZMod 2 :=
+    MonoidHom.toAdditive (Group.Abelianization.lift μ)
+  have : Module.Finite (ZMod 2) (Additive (Group.Abelianization Q)) := Module.Finite.of_finite
   obtain ⟨u, hu⟩ := (LinearMap.BilinForm.toDual (extraspecialQuadForm hQ).polarBilin
     (extraspecialQuadForm_nondegenerate hQ)).surjective (AddMonoidHom.toZModLinearMap 2 μ')
   obtain ⟨q₀, rfl⟩ := exists_ofMul_of u
   refine ⟨q₀, fun x => ?_⟩
   have key : σ x * x⁻¹ = ⁅q₀, x⁆ := by
-    have h := LinearMap.congr_fun hu (Additive.ofMul (Abelianization.of x))
+    have h := LinearMap.congr_fun hu (Additive.ofMul (Group.Abelianization.of x))
     rw [LinearMap.BilinForm.toDual_def, QuadraticMap.polarBilin_apply_apply,
       polar_extraspecialQuadForm_apply] at h
     have h' : ind ⁅q₀, x⁆ = ind (σ x * x⁻¹) := h

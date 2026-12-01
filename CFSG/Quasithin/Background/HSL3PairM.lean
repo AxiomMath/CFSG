@@ -105,7 +105,7 @@ theorem le_mParam [CharP K 2] {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n)
           ring
   · rw [rk, hV]
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    rw [padicValNat.prime_pow]
+    rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     omega
 
 theorem H4_SL3Pair_mParam {V : Type*} [CommGroup V] [Finite V] {H M : Subgroup (MulAut V)}

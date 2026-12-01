@@ -76,7 +76,7 @@ private theorem exists_smul_of_mem_of_isTransvection {l : ℕ} {F : Type} [Field
   have hmul : ∀ (x y : StatedSp l F) (v : Fin l ⊕ Fin l → F),
       spEnd (x * y) v = spEnd x (spEnd y v) := by
     intro x y v
-    rw [spEnd_mul, Module.End.mul_apply]
+    rw [spEnd_mul, mul_apply_eq_comp]
   have hz2 : spEnd (spTransvection a c * spTransvection a' c') u₂ = u₂ + c • a := by
     rw [hmul, spEnd_spTransvection a' c' u₂, hu₂a', spEnd_spTransvection a c _]
     simp [hu₂a]
@@ -86,7 +86,7 @@ private theorem exists_smul_of_mem_of_isTransvection {l : ℕ} {F : Type} [Field
     simp [map_add, map_smul, hu₁a, add_assoc]
   have hne1 : spTransvection a c * spTransvection a' c' ≠ 1 := by
     intro h
-    rw [h, spEnd_one, Module.End.one_apply] at hz2
+    rw [h, spEnd_one, one_apply_eq_self] at hz2
     have h3 : c • a = 0 := by simpa using hz2
     rcases smul_eq_zero.mp h3 with h | h
     · exact hc h

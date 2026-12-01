@@ -224,7 +224,7 @@ theorem false_of_frame627 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615 : Stmt6_1_
       have h5 : C.relIndex UH * Nat.card C = 4 * Nat.card C := by omega
       exact Nat.eq_of_mul_eq_mul_right hCpos h5
     unfold mQuot
-    rw [h4, show (4 : ℕ) = 2 ^ 2 by norm_num, padicValNat.prime_pow]
+    rw [h4, show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hU0 : ∀ U₀ : Subgroup G, UH ⊓ Subgroup.centralizer (A : Set G) < U₀ → U₀ ≤ UH →
       A ⊓ Subgroup.centralizer (U₀ : Set G) = ⁅V, A⁆ := by
     intro U₀ hlt hle

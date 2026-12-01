@@ -57,8 +57,8 @@ theorem siegelEquiv_apply {u w : V12} (h : TsPair u w) (x : V12) :
 theorem siegelEquiv_mul_self {u w : V12} (h : TsPair u w) :
     siegelEquiv u w * siegelEquiv u w = 1 := by
   refine LinearEquiv.ext fun x => ?_
-  rw [LinearEquiv.mul_apply, siegelEquiv_eq_ofInvolutive h]
-  simp only [LinearEquiv.coe_ofInvolutive, LinearEquiv.coe_one, id_eq]
+  rw [mul_apply_eq_comp, siegelEquiv_eq_ofInvolutive h]
+  simp only [LinearEquiv.coe_ofInvolutive, FunLike.coe_one_eq_id, id_eq]
   exact siegelLin_siegelLin h x
 
 theorem siegelEquiv_inv {u w : V12} (h : TsPair u w) : (siegelEquiv u w)⁻¹ = siegelEquiv u w :=
@@ -127,7 +127,7 @@ theorem conj_siegelEquiv {g : V12 ≃ₗ[ZMod 2] V12} (hg : ∀ x, q12 (g x) = q
     rw [← B12_of_isometry hg (g⁻¹ y) w, hgy]
   have hB2 : B12 (g⁻¹ y) u = B12 y (g u) := by
     rw [← B12_of_isometry hg (g⁻¹ y) u, hgy]
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, siegelEquiv_apply h,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, siegelEquiv_apply h,
     siegelEquiv_apply (tsPair_map hg h), map_add, map_add, map_smul, map_smul, hgy, hB1, hB2]
 
 theorem siegelEquiv_mem_isometries {u w : V12} (h : TsPair u w) :

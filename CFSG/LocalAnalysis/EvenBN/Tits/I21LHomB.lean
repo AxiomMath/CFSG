@@ -139,13 +139,13 @@ theorem finrank_range_add {F a : Module.End (ZMod 2) V} (hF : F * F = F) (ha : a
         refine ⟨F w, ?_⟩
         have h1 := congrArg (fun y => y w) hF
         have h2 := congrArg (fun y => y w) haF
-        simp only [LinearMap.add_apply, Module.End.mul_apply, LinearMap.zero_apply] at h1 h2 ⊢
+        simp only [LinearMap.add_apply, mul_apply_eq_comp, LinearMap.zero_apply] at h1 h2 ⊢
         rw [h1, h2, add_zero]
       · rintro x ⟨w, rfl⟩
         refine ⟨a w, ?_⟩
         have h1 := congrArg (fun y => y w) ha
         have h2 := congrArg (fun y => y w) hFa
-        simp only [LinearMap.add_apply, Module.End.mul_apply, LinearMap.zero_apply] at h1 h2 ⊢
+        simp only [LinearMap.add_apply, mul_apply_eq_comp, LinearMap.zero_apply] at h1 h2 ⊢
         rw [h1, h2, zero_add]
   have hdisj : Disjoint (LinearMap.range F) (LinearMap.range a) := by
     rw [Submodule.disjoint_def]

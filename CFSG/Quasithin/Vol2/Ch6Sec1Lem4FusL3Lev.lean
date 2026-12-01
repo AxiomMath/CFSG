@@ -28,7 +28,7 @@ theorem centralizer_mem_of_perfect_action614 {Γ : Type*} [Group Γ] {L : Subgro
       _ = ((α a)⁻¹ * a) * ((α b)⁻¹ * b) := by group
   let f : ↥L →* ↥(Subgroup.center ↥L) :=
     MonoidHom.mk' (fun k => ⟨(α k)⁻¹ * k, hz k⟩) (fun a b => Subtype.ext (hf_mul a b))
-  have hker := Abelianization.commutator_subset_ker f
+  have hker := Group.Abelianization.commutator_le_ker f
   rw [hperf.commutator_eq_top] at hker
   have hf : ∀ k : ↥L, f k = 1 := fun k => MonoidHom.mem_ker.mp (hker (Subgroup.mem_top k))
   have hαk : ∀ k : ↥L, α k = k := fun k => by

@@ -41,7 +41,7 @@ theorem centralizes {F : Type*} [Field F] [IsAlgClosed F] {G : Type*} [Group G] 
       intro m
       induction m with
       | zero => simp
-      | succ m ih => rw [pow_succ, map_mul, Module.End.mul_apply, hv', ih]
+      | succ m ih => rw [pow_succ, map_mul, mul_apply_eq_comp, hv', ih]
     rw [← hn, this, sub_self]
   let ψ : G →* (V ≃ₗ[F] V) :=
     (LinearMap.GeneralLinearGroup.generalLinearEquiv F V).toMonoidHom.comp (MonoidHom.toHomUnits ρ)
@@ -83,7 +83,7 @@ theorem centralizes {F : Type*} [Field F] [IsAlgClosed F] {G : Type*} [Group G] 
     intro g v
     have : ((α g : E) : G) = d * g * d⁻¹ := rfl
     simp only [τ, MonoidHom.comp_apply, Subgroup.coe_subtype, this, hσ, hψ, map_mul]
-    rw [Module.End.mul_apply, Module.End.mul_apply, ← Module.End.mul_apply (ρ d⁻¹), ← map_mul, inv_mul_cancel, map_one]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, ← mul_apply_eq_comp (ρ d⁻¹), ← map_mul, inv_mul_cancel, map_one]
     rfl
   have hspan := CFSG.LinearAlgebra.CoprimeActions.AbelianCoprimeWeightSpaceDecomposition.span_eq_top τ hEF
   have hcomm := CFSG.LinearAlgebra.CoprimeActions.FixedFreeNormalizerPreservesWeights.commutes_if_weights_span
@@ -96,7 +96,7 @@ theorem centralizes {F : Type*} [Field F] [IsAlgClosed F] {G : Type*} [Group G] 
     ext v
     have := h1 v
     simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at this
-    simp only [map_mul, Module.End.mul_apply]
+    simp only [map_mul, mul_apply_eq_comp]
     exact this.symm
   rw [← hzp, Subgroup.zpowers_le]
   exact hdc

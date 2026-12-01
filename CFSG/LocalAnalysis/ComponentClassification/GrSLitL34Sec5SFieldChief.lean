@@ -198,7 +198,7 @@ theorem exists_irreducible_chiefFactor_dvd_card_centralizer {U Y : Subgroup X} [
       map_one' := LinearMap.ext fun v => Additive.toMul.injective (by
         rw [hf, map_one]; rfl)
       map_mul' := fun g h => LinearMap.ext fun v => Additive.toMul.injective (by
-        rw [hf, Module.End.mul_apply, hf, hf, map_mul]; rfl) }
+        rw [hf, mul_apply_eq_comp, hf, hf, map_mul]; rfl) }
   have hρ : ∀ (g : X) (v : Additive W), ρ g v = Additive.ofMul (θ g (Additive.toMul v)) :=
     fun _ _ => rfl
   have hθ : ∀ (g : X) (w : W), ((θ g w : W) : X ⧸ R) = π g * w * (π g)⁻¹ := fun _ _ => rfl
@@ -353,9 +353,9 @@ theorem exists_irreducible_chiefFactor_dvd_card_centralizer {U Y : Subgroup X} [
           left_inv := fun v => rfl
           right_inv := fun w => rfl }
       · have hv := v.2
-        rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+        rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
         exact hv
-      · rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      · rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
         exact (hrange w).mp w.2
     have : Fintype (Additive W) := Fintype.ofFinite _
     have : Fintype ↥(LinearMap.ker (ρ u - 1)) := Fintype.ofFinite _

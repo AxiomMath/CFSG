@@ -63,11 +63,11 @@ theorem chainMap_of_ker (hz : ∀ x y, polar Q (z x) y = -polar Q x (z y)) {x : 
 theorem polar_chain (h2 : (2 : K) ≠ 0) (hz : ∀ x y, polar Q (z x) y = -polar Q x (z y))
     (h4 : z ^ 4 = 0) {e : V} (hQ : Q e = 0) (hB : polar Q e ((z ^ 2) e) = 0) (i j : ℕ) :
     polar Q ((z ^ i) e) ((z ^ j) e) = 0 := by
-  rw [polar_pow_left hz, ← Module.End.mul_apply, ← pow_add]
+  rw [polar_pow_left hz, ← mul_apply_eq_comp, ← pow_add]
   rcases Nat.even_or_odd (i + j) with ⟨m, hm⟩ | hodd
   · rcases Nat.lt_or_ge m 2 with hm2 | hm2
     · interval_cases m
-      · rw [hm, pow_zero, Module.End.one_apply, polar_self, hQ, smul_zero, mul_zero]
+      · rw [hm, pow_zero, one_apply_eq_self, polar_self, hQ, smul_zero, mul_zero]
       · rw [hm, hB, mul_zero]
     · have : z ^ (i + j) = 0 := by
         rw [show i + j = 4 + (i + j - 4) by omega, pow_add, h4, zero_mul]
@@ -75,7 +75,7 @@ theorem polar_chain (h2 : (2 : K) ≠ 0) (hz : ∀ x y, polar Q (z x) y = -polar
   · rw [polar_pow_self_odd h2 hz hodd, mul_zero]
 
 theorem pow_four_eq_zero (h4 : ∀ x, z (z (z (z x))) = 0) : z ^ 4 = 0 :=
-  LinearMap.ext fun x => by simpa [pow_succ, Module.End.mul_apply] using h4 x
+  LinearMap.ext fun x => by simpa [pow_succ, mul_apply_eq_comp] using h4 x
 
 theorem polar_isotropic_chain (h2 : (2 : K) ≠ 0) (hz : ∀ x y, polar Q (z x) y = -polar Q x (z y))
     (h4 : ∀ x, z (z (z (z x))) = 0) {e : V} (hQ : Q e = 0) (hB : polar Q e (z (z e)) = 0) :
@@ -87,10 +87,10 @@ theorem polar_isotropic_chain (h2 : (2 : K) ≠ 0) (hz : ∀ x y, polar Q (z x) 
     rcases hu with rfl | rfl | rfl | rfl
     · exact ⟨0, by simp⟩
     · exact ⟨1, by simp⟩
-    · exact ⟨2, by simp [pow_succ, Module.End.mul_apply]⟩
-    · exact ⟨3, by simp [pow_succ, Module.End.mul_apply]⟩
+    · exact ⟨2, by simp [pow_succ]⟩
+    · exact ⟨3, by simp [pow_succ]⟩
   have hB' : polar Q e ((z ^ 2) e) = 0 := by
-    rw [pow_two, Module.End.mul_apply, hB]
+    rw [pow_two, mul_apply_eq_comp, hB]
   intro u hu v hv
   obtain ⟨i, rfl⟩ := hpow u hu
   obtain ⟨j, rfl⟩ := hpow v hv

@@ -516,12 +516,12 @@ theorem mem_commutator_of_neg_on_aniso_planes {Q : QuadraticForm K V} (h2 : (2 :
     rw [hρ_apply, hrQ]
   have hτ_mul : τ * τ = 1 := by
     ext v
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     change τ (τ v) = v
     rw [hτ_apply, hτ_apply, hττ]
   have hρ_mul : ρ * ρ = 1 := by
     ext v
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     change ρ (ρ v) = v
     rw [hρ_apply, hρ_apply, hrr]
   have hτ_inv : τ⁻¹ = τ := inv_eq_of_mul_eq_one_right hτ_mul
@@ -529,7 +529,7 @@ theorem mem_commutator_of_neg_on_aniso_planes {Q : QuadraticForm K V} (h2 : (2 :
   have hcomm₁ : ∀ a : P₁, ⁅τ, ρ⁆ (a : V) = -(a : V) := by
     intro a
     rw [commutatorElement_def]
-    simp only [LinearEquiv.mul_apply, hτ_inv, hρ_inv]
+    simp only [mul_apply_eq_comp, hτ_inv, hρ_inv]
     have h1 : τ (-(a : V)) = -((σ a : P₂) : V) := by
       have h := hτa (-a)
       simpa using h
@@ -543,7 +543,7 @@ theorem mem_commutator_of_neg_on_aniso_planes {Q : QuadraticForm K V} (h2 : (2 :
   have hcomm₂ : ∀ b : P₂, ⁅τ, ρ⁆ (b : V) = -(b : V) := by
     intro b
     rw [commutatorElement_def]
-    simp only [LinearEquiv.mul_apply, hτ_inv, hρ_inv]
+    simp only [mul_apply_eq_comp, hτ_inv, hρ_inv]
     have h1 : τ (-(σ.symm b : V)) = -(b : V) := by
       have h := hτa (-(σ.symm b))
       simpa using h
@@ -551,7 +551,7 @@ theorem mem_commutator_of_neg_on_aniso_planes {Q : QuadraticForm K V} (h2 : (2 :
   have hcomm₀ : ∀ w : U', ⁅τ, ρ⁆ (w : V) = (w : V) := by
     intro w
     rw [commutatorElement_def]
-    simp only [LinearEquiv.mul_apply, hτ_inv, hρ_inv]
+    simp only [mul_apply_eq_comp, hτ_inv, hρ_inv]
     rw [hρw w, hτw w, hρw w, hτw w]
   have hTeq : T = ⁅τ, ρ⁆ := by
     ext v

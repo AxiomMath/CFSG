@@ -118,6 +118,7 @@ theorem centralizer_longSL2_not_neg_one :
       Subgroup.centralizer ({F₀.longSL2 hij s t (-1)} : Set (spinGroup Q)) := by
   ext c
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
+    commute_iff_eq, commute_iff_eq,
     ← Subtype.coe_inj, ← Subtype.coe_inj, Submonoid.coe_mul, Submonoid.coe_mul,
     Submonoid.coe_mul, Submonoid.coe_mul, coe_longSL2_not_neg_one, mul_neg, neg_mul, neg_inj]
 

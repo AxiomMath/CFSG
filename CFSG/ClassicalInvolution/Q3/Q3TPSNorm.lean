@@ -144,7 +144,7 @@ theorem lin_pair_zmod {G : Type} [Group G] {W K N : Subgroup G}
     intro a b hab
     apply Subtype.ext
     have h' := congrArg Subtype.val hab
-    simp only [Φ3, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply] at h'
+    simp only [Φ3, Matrix.SpecialLinearGroup.map_apply_coe] at h'
     exact Matrix.map_injective e.symm.injective h'
   have hΦ2 : Function.Surjective Φ2 := by
     intro b

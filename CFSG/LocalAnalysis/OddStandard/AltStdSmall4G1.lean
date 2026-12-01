@@ -32,7 +32,7 @@ private def conjEquiv (g : G) {A B : Subgroup G} (h : ∀ w, w ∈ B ↔ g⁻¹ 
 omit [Finite G] in
 private theorem conj_mem_centralizer_iff (g w a : G) :
     g⁻¹ * w * g ∈ centralizer ({g⁻¹ * a * g} : Set G) ↔ w ∈ centralizer ({a} : Set G) := by
-  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
+  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq,
     show g⁻¹ * w * g * (g⁻¹ * a * g) = g⁻¹ * (w * a) * g by group,
     show g⁻¹ * a * g * (g⁻¹ * w * g) = g⁻¹ * (a * w) * g by group, mul_left_inj, mul_right_inj]
 
@@ -116,7 +116,8 @@ private theorem z_ne_mul (c : Config G L Q n θ z) (hH : HData θ c.hn8 z T) {q 
     mem_centralizer_iff.1 (c.ot.cyc.le c.ot.cyc.mem) l⁻¹ (L.inv_mem hl)
   have hqC : q ∈ T ⊓ centralizer ({z} : Set G) := by
     refine mem_inf.2 ⟨hq, ?_⟩
-    rw [mem_centralizer_singleton_iff, show q = z * l⁻¹ by rw [hzql]; group, mul_assoc, hlz]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq,
+      show q = z * l⁻¹ by rw [hzql]; group, mul_assoc, hlz]
   rw [hH.n0.cent] at hqC
   exact AltStdCycTwo.not_conj_mem_L c.ot.std θ c.hn8 c.ot.cyc c.ot.card 1
     (by rw [one_mul, inv_one, mul_one, hzql]; exact L.mul_mem (E_le c.hn8 hqC) hl)
@@ -145,7 +146,8 @@ private theorem card_cent_T (c : Config G L Q n θ z) (hH : HData θ c.hn8 z T) 
     · intro h
       have h' : (x : G) * (z * (x : G)⁻¹ * z⁻¹) = 1 := congrArg Subtype.val h
       exact ⟨x.2, by
-        rw [show (x : G) * z = (x * (z * (x : G)⁻¹ * z⁻¹)) * z * x by group, h', one_mul]⟩
+        rw [commute_iff_eq,
+          show (x : G) * z = (x * (z * (x : G)⁻¹ * z⁻¹)) * z * x by group, h', one_mul]⟩
     · rintro ⟨-, h⟩
       refine Subtype.ext (show (x : G) * (z * (x : G)⁻¹ * z⁻¹) = 1 from ?_)
       rw [show (x : G) * (z * (x : G)⁻¹ * z⁻¹) = x * z * (x : G)⁻¹ * z⁻¹ by group, h]

@@ -137,35 +137,35 @@ theorem centralCoverLiftAction_fixes_kernel {E J : Type*} [Group E] [Group J]
     rfl
 
 @[expose] def coverAbelianAction {J : Type*} [Group J] (Q T : Subgroup J)
-    (hT : T ≤ Subgroup.normalizer (Q : Set J)) : T →* Monoid.End (Abelianization Q) where
-  toFun t := Abelianization.map (coverNormalizerAction Q T hT t).toMonoidHom
+    (hT : T ≤ Subgroup.normalizer (Q : Set J)) : T →* Monoid.End (Group.Abelianization Q) where
+  toFun t := Group.Abelianization.map (coverNormalizerAction Q T hT t).toMonoidHom
   map_one' := by
     apply MonoidHom.ext
     intro x
     obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (commutator Q) x
-    change Abelianization.map _ (Abelianization.of y) = Abelianization.of y
-    rw [Abelianization.map_of, map_one]
+    change Group.Abelianization.map _ (Group.Abelianization.of y) = Group.Abelianization.of y
+    rw [Group.Abelianization.map_of, map_one]
     rfl
   map_mul' t s := by
     apply MonoidHom.ext
     intro x
     obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (commutator Q) x
-    change Abelianization.map _ (Abelianization.of y) = Abelianization.map _
-      (Abelianization.map _ (Abelianization.of y))
-    simp only [Abelianization.map_of, map_mul]
+    change Group.Abelianization.map _ (Group.Abelianization.of y) = Group.Abelianization.map _
+      (Group.Abelianization.map _ (Group.Abelianization.of y))
+    simp only [Group.Abelianization.map_of, map_mul]
     rfl
 
 @[expose] def CoverMixedInvariant {J : Type*} [Group J] (Q T : Subgroup J)
     (hT : T ≤ Subgroup.normalizer (Q : Set J))
-    (b : Additive (commutator Q) →+ Additive (Abelianization Q) →+ ZMod 2) : Prop :=
-  ∀ (t : T) (w : commutator Q) (v : Abelianization Q),
+    (b : Additive (commutator Q) →+ Additive (Group.Abelianization Q) →+ ZMod 2) : Prop :=
+  ∀ (t : T) (w : commutator Q) (v : Group.Abelianization Q),
     b (Additive.ofMul (coverDerivedAction Q T hT t w))
       (Additive.ofMul (coverAbelianAction Q T hT t v)) = b (Additive.ofMul w) (Additive.ofMul v)
 
 @[expose] def CoverAbelianInvariant {J : Type*} [Group J] (Q T : Subgroup J)
     (hT : T ≤ Subgroup.normalizer (Q : Set J))
-    (b : Additive (Abelianization Q) →+ Additive (Abelianization Q) →+ ZMod 2) : Prop :=
-  ∀ (t : T) (v w : Abelianization Q),
+    (b : Additive (Group.Abelianization Q) →+ Additive (Group.Abelianization Q) →+ ZMod 2) : Prop :=
+  ∀ (t : T) (v w : Group.Abelianization Q),
     b (Additive.ofMul (coverAbelianAction Q T hT t v))
       (Additive.ofMul (coverAbelianAction Q T hT t w)) = b (Additive.ofMul v) (Additive.ofMul w)
 
@@ -209,20 +209,20 @@ theorem centralCoverMixedPairing_invariant {G H : Type*} [Group G] [Group H]
     (hk : f.ker ≤ commutator G) (hc : f.ker ≤ Subgroup.center G)
     (hq : commutator H ≤ Subgroup.center H)
     (e : MulAut G) (a : MulAut H) (he : ∀ x, f (e x) = a (f x))
-    (hfix : ∀ x ∈ f.ker, e x = x) (w : commutator H) (v : Abelianization H) :
+    (hfix : ∀ x ∈ f.ker, e x = x) (w : commutator H) (v : Group.Abelianization H) :
     centralCoverMixedPairing f hf hk hc hq (derivedHom a.toMonoidHom w)
-      (Abelianization.map a.toMonoidHom v) = centralCoverMixedPairing f hf hk hc hq w v := by
+      (Group.Abelianization.map a.toMonoidHom v) = centralCoverMixedPairing f hf hk hc hq w v := by
   obtain ⟨r, rfl⟩ := derivedHom_surjective f hf w
   obtain ⟨s, rfl⟩ := coverAbelianProjection_surjective f hf v
   have her : derivedHom a.toMonoidHom (derivedHom f r) =
       derivedHom f (derivedHom e.toMonoidHom r) := by
     apply Subtype.ext
     exact (he r.val).symm
-  have hes : Abelianization.map a.toMonoidHom (coverAbelianProjection f s) =
+  have hes : Group.Abelianization.map a.toMonoidHom (coverAbelianProjection f s) =
       coverAbelianProjection f (e s) := by
-    change Abelianization.map a.toMonoidHom (Abelianization.of (f s)) =
-      Abelianization.of (f (e s))
-    rw [Abelianization.map_of, he]
+    change Group.Abelianization.map a.toMonoidHom (Group.Abelianization.of (f s)) =
+      Group.Abelianization.of (f (e s))
+    rw [Group.Abelianization.map_of, he]
     rfl
   rw [her, hes]
   apply Subtype.ext
@@ -236,17 +236,17 @@ theorem centralCoverClassTwoPairing_equivariant {G H : Type*} [Group G] [Group H
     (f : G →* H) (hf : Function.Surjective f) (hk : f.ker ≤ commutator G)
     (hc : commutator G ≤ Subgroup.center G)
     (e : MulAut G) (a : MulAut H) (he : ∀ x, f (e x) = a (f x))
-    (v w : Abelianization H) :
-    centralCoverClassTwoPairing f hf hk hc (Abelianization.map a.toMonoidHom v)
-      (Abelianization.map a.toMonoidHom w) =
+    (v w : Group.Abelianization H) :
+    centralCoverClassTwoPairing f hf hk hc (Group.Abelianization.map a.toMonoidHom v)
+      (Group.Abelianization.map a.toMonoidHom w) =
       derivedHom e.toMonoidHom (centralCoverClassTwoPairing f hf hk hc v w) := by
   obtain ⟨r, rfl⟩ := coverAbelianProjection_surjective f hf v
   obtain ⟨s, rfl⟩ := coverAbelianProjection_surjective f hf w
-  have heq (x : G) : Abelianization.map a.toMonoidHom (coverAbelianProjection f x) =
+  have heq (x : G) : Group.Abelianization.map a.toMonoidHom (coverAbelianProjection f x) =
       coverAbelianProjection f (e x) := by
-    change Abelianization.map a.toMonoidHom (Abelianization.of (f x)) =
-      Abelianization.of (f (e x))
-    rw [Abelianization.map_of, he]
+    change Group.Abelianization.map a.toMonoidHom (Group.Abelianization.of (f x)) =
+      Group.Abelianization.of (f (e x))
+    rw [Group.Abelianization.map_of, he]
     rfl
   rw [heq, heq]
   apply Subtype.ext
@@ -255,21 +255,21 @@ theorem centralCoverClassTwoPairing_equivariant {G H : Type*} [Group G] [Group H
 
 theorem centralCover_square_mem_derived {G H : Type*} [Group G] [Group H]
     (f : G →* H) (hf : Function.Surjective f) (hk : f.ker ≤ commutator G)
-    [IsElementaryAbelian 2 (Abelianization H)] (x : G) : x ^ 2 ∈ commutator G := by
+    [IsElementaryAbelian 2 (Group.Abelianization H)] (x : G) : x ^ 2 ∈ commutator G := by
   rw [← coverAbelianProjection_ker f hf hk]
   apply MonoidHom.mem_ker.mpr
   rw [map_pow]
   exact Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
-    (IsElementaryAbelian.exponent_dvd_p 2 (Abelianization H)) _
+    (IsElementaryAbelian.exponent_dvd_p 2 (Group.Abelianization H)) _
 
 theorem centralCover_mixed_obstruction {E J : Type*} [Group E] [Finite E]
     [Group.IsPerfect E] [Group J] (η : E →* J) (hη : Function.Surjective η)
     (hc : η.ker ≤ Subgroup.center E) (hp : IsPGroup 2 η.ker)
     (Q : Sylow 2 J) (hq : commutator (Q : Subgroup J) ≤ Subgroup.center (Q : Subgroup J))
-    [IsElementaryAbelian 2 (Abelianization (Q : Subgroup J))]
+    [IsElementaryAbelian 2 (Group.Abelianization (Q : Subgroup J))]
     (T : Subgroup J) (hT : T ≤ Subgroup.normalizer (Q : Set J))
     (hforms : ∀ b : Additive (commutator (Q : Subgroup J)) →+
-      Additive (Abelianization (Q : Subgroup J)) →+ ZMod 2,
+      Additive (Group.Abelianization (Q : Subgroup J)) →+ ZMod 2,
       CoverMixedInvariant (Q : Subgroup J) T hT b → b = 0) :
     commutator ((Q : Subgroup J).comap η) ≤ Subgroup.center ((Q : Subgroup J).comap η) := by
   let f := coverPreimageMap η (Q : Subgroup J)
@@ -281,14 +281,14 @@ theorem centralCover_mixed_obstruction {E J : Type*} [Group E] [Finite E]
   let := classThree_third_elementary hthird (centralCover_square_mem_derived f hf hk)
   let β := centralCoverMixedPairing f hf hk hfc hq
   have hinv (t : T) (w : commutator (Q : Subgroup J))
-      (v : Abelianization (Q : Subgroup J)) :
+      (v : Group.Abelianization (Q : Subgroup J)) :
       β (coverDerivedAction (Q : Subgroup J) T hT t w)
         (coverAbelianAction (Q : Subgroup J) T hT t v) = β w v := by
     apply centralCoverMixedPairing_invariant
     · exact centralCoverLiftAction_equivariant η hη hc (Q : Subgroup J) T hT t
     · intro x hx
       exact centralCoverLiftAction_fixes_kernel η hη hc (Q : Subgroup J) T hT t ⟨x, hx⟩
-  have hzero (w : commutator (Q : Subgroup J)) (v : Abelianization (Q : Subgroup J)) :
+  have hzero (w : commutator (Q : Subgroup J)) (v : Group.Abelianization (Q : Subgroup J)) :
       β w v = 1 := by
     apply Additive.toMul.injective
     apply binary_functionals_separate (Additive.ofMul (β w v))
@@ -322,7 +322,7 @@ theorem derivedHom_ker {G H : Type*} [Group G] [Group H] (f : G →* H) :
 
 @[expose] def centralCoverAbelianizationEquiv {G H : Type*} [Group G] [Group H]
     (f : G →* H) (hf : Function.Surjective f) (hk : f.ker ≤ commutator G) :
-    Abelianization G ≃* Abelianization H :=
+    Group.Abelianization G ≃* Group.Abelianization H :=
   (QuotientGroup.quotientMulEquivOfEq (coverAbelianProjection_ker f hf hk).symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective (coverAbelianProjection f)
       (coverAbelianProjection_surjective f hf))
@@ -375,11 +375,11 @@ theorem coverPreimageMap_ker_eq_bot_iff {E J : Type*} [Group E] [Group J]
 theorem centralCover_classTwo_abelian_obstruction {E J : Type*} [Group E] [Finite E]
     [Group.IsPerfect E] [Group J] (η : E →* J) (hη : Function.Surjective η)
     (hc : η.ker ≤ Subgroup.center E) (hp : IsPGroup 2 η.ker) (Q : Sylow 2 J)
-    [IsElementaryAbelian 2 (Abelianization (Q : Subgroup J))]
+    [IsElementaryAbelian 2 (Group.Abelianization (Q : Subgroup J))]
     (T : Subgroup J) [Finite T] (hT : T ≤ Subgroup.normalizer (Q : Set J))
     (hodd : Odd (Nat.card T))
-    (hforms : ∀ b : Additive (Abelianization (Q : Subgroup J)) →+
-      Additive (Abelianization (Q : Subgroup J)) →+ ZMod 2,
+    (hforms : ∀ b : Additive (Group.Abelianization (Q : Subgroup J)) →+
+      Additive (Group.Abelianization (Q : Subgroup J)) →+ ZMod 2,
       CoverAbelianInvariant (Q : Subgroup J) T hT b → b = 0)
     (hclass : commutator ((Q : Subgroup J).comap η) ≤
       Subgroup.center ((Q : Subgroup J).comap η)) : η.ker = ⊥ := by
@@ -402,12 +402,12 @@ theorem centralCover_classTwo_abelian_obstruction {E J : Type*} [Group E] [Finit
   obtain ⟨r, hr, hinv⟩ := exists_oddInvariant_retraction hodd αa ia
     (additive_inclusion_injective hk) hfixed
   let β := centralCoverClassTwoPairing f hf hk hclass
-  have hβ (t : T) (v w : Abelianization (Q : Subgroup J)) :
+  have hβ (t : T) (v w : Group.Abelianization (Q : Subgroup J)) :
       β (coverAbelianAction (Q : Subgroup J) T hT t v)
         (coverAbelianAction (Q : Subgroup J) T hT t w) = αd t (β v w) := by
     apply centralCoverClassTwoPairing_equivariant
     exact centralCoverLiftAction_equivariant η hη hc (Q : Subgroup J) T hT t
-  have hz (v w : Abelianization (Q : Subgroup J)) : r (Additive.ofMul (β v w)) = 0 := by
+  have hz (v w : Group.Abelianization (Q : Subgroup J)) : r (Additive.ofMul (β v w)) = 0 := by
     apply binary_functionals_separate
     intro l
     let b := additivePairingComp (additivePairingComp (additivePairing β) r) l
@@ -439,13 +439,13 @@ theorem central_two_cover_bilinear_Sylow_obstruction {E J : Type*}
     (hc : η.ker ≤ Subgroup.center E) (hp : IsPGroup 2 η.ker) (Q : Sylow 2 J)
     (hq : commutator (Q : Subgroup J) ≤ Subgroup.center (Q : Subgroup J))
     [IsElementaryAbelian 2 (commutator (Q : Subgroup J))]
-    [IsElementaryAbelian 2 (Abelianization (Q : Subgroup J))]
+    [IsElementaryAbelian 2 (Group.Abelianization (Q : Subgroup J))]
     (T : Subgroup J) (hT : T ≤ Subgroup.normalizer (Q : Set J)) (hodd : Odd (Nat.card T))
     (hmixed : ∀ b : Additive (commutator (Q : Subgroup J)) →+
-      Additive (Abelianization (Q : Subgroup J)) →+ ZMod 2,
+      Additive (Group.Abelianization (Q : Subgroup J)) →+ ZMod 2,
       CoverMixedInvariant (Q : Subgroup J) T hT b → b = 0)
-    (habelian : ∀ b : Additive (Abelianization (Q : Subgroup J)) →+
-      Additive (Abelianization (Q : Subgroup J)) →+ ZMod 2,
+    (habelian : ∀ b : Additive (Group.Abelianization (Q : Subgroup J)) →+
+      Additive (Group.Abelianization (Q : Subgroup J)) →+ ZMod 2,
       CoverAbelianInvariant (Q : Subgroup J) T hT b → b = 0) : η.ker = ⊥ := by
   exact centralCover_classTwo_abelian_obstruction η hη hc hp Q T hT hodd habelian
     (centralCover_mixed_obstruction η hη hc hp Q hq T hT hmixed)

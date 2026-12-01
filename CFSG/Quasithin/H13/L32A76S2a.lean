@@ -524,7 +524,7 @@ theorem offender {B : Subgroup (MulAut W)} (hB : IsElemAbelian2 B) (hne : B ≠ 
       · exact Subgroup.one_mem _
       · exact Subgroup.mem_zpowers _
     have hrkB : rk B = 1 := by
-      rw [rk, hBz, hz2 s hs hs1]; norm_num
+      rw [rk, hBz, hz2 s hs hs1]; norm_num [Nat.padicValNat_def]
     have h4 := h.four_le_of_swap hc hc5 hsw
     rw [hBz] at hr hrkB
     rw [hfixz, hrkB] at hr
@@ -589,17 +589,18 @@ theorem offender {B : Subgroup (MulAut W)} (hB : IsElemAbelian2 B) (hne : B ≠ 
     have hpos : 0 < Nat.card B := Nat.card_pos
     unfold rk
     interval_cases hc : Nat.card B
-    · simp
-    · simp
-    · rw [padicValNat.eq_zero_of_not_dvd (by norm_num)]; norm_num
-    · rw [show (4 : ℕ) = 2 ^ 2 by norm_num, padicValNat.prime_pow]
+    · simp [Nat.padicValNat_def]
+    · simp [Nat.padicValNat_def]
+    · rw [Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd (by norm_num)]; norm_num
+    · rw [show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.padicValNat_def,
+        Nat.multiplicity_prime_pow]
   obtain ⟨b, hb, hb1⟩ : ∃ b ∈ B, b ≠ 1 := by
     obtain ⟨⟨b, hb⟩, hb1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hne
     exact ⟨b, hb, fun he => hb1 (Subtype.ext he)⟩
   by_cases hBz : B = Subgroup.zpowers b
   · left
     refine ⟨b, hb, hBz, ?_⟩
-    have hrkB : rk B = 1 := by rw [rk, hBz, hz2 b hb hb1]; norm_num
+    have hrkB : rk B = 1 := by rw [rk, hBz, hz2 b hb hb1]; norm_num [Nat.padicValNat_def]
     rw [hBz] at hr hrkB
     rw [hfixz, hrkB] at hr
     have hnc : ¬ (b * d₁ * b⁻¹ = d₁ ∧ b * d₂ * b⁻¹ = d₂) := fun ⟨h1, h2⟩ =>

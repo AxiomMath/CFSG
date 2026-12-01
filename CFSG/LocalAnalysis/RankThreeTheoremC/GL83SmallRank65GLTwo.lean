@@ -26,7 +26,7 @@ private theorem gl65_commute_of_finrank_le_one {K V : Type*} [Field K] [AddCommG
   have ha : ∀ x, a x = r • x := fun x => by simpa using LinearMap.congr_fun hr x
   have hb : ∀ x, b x = s • x := fun x => by simpa using LinearMap.congr_fun hs x
   ext x
-  simp only [LinearEquiv.mul_apply, ha, hb, smul_comm r s]
+  simp only [mul_apply_eq_comp, ha, hb, smul_comm r s]
 
 private theorem gl65_commute_of_span {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (c g₁ g₂ : V →ₗ[K] V) (v : V) (hspan : Submodule.span K {v, c v} = ⊤)
@@ -60,7 +60,7 @@ private theorem gl65_sq_eq_one_of_smul {K V : Type*} [Field K] [AddCommGroup V] 
     simpa using h
   have hc : ∀ x, c x = r • x := fun x => by simpa using LinearMap.congr_fun hr x
   ext x
-  rw [pow_two, LinearEquiv.mul_apply, hc, hc, ← mul_smul, ← pow_two, h1, one_smul]
+  rw [pow_two, mul_apply_eq_comp, hc, hc, ← mul_smul, ← pow_two, h1, one_smul]
   rfl
 
 theorem gl65_commute_of_isPGroup_three {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
@@ -99,7 +99,7 @@ theorem gl65_commute_of_isPGroup_three {K V : Type*} [Field K] [AddCommGroup V] 
       have := hv.span_eq_top_of_card_eq_finrank' (by simp [hV2])
       rwa [Matrix.range_cons_cons_empty] at this
     ext x
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     exact gl65_commute_of_span (m : V ≃ₗ[K] V).toLinearMap a.toLinearMap b.toLinearMap v hspan
       (hcomm a ha) (hcomm b hb) x
 

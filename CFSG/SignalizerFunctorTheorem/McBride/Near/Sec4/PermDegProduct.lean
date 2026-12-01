@@ -85,7 +85,7 @@ theorem mulSingle_mem_of_mem_suppOf [DecidableEq ι] [∀ i, IsSimpleGroup (G i)
       · simp [hj, commutatorElement_def]
     rw [h1, commutatorElement_def]
     have h2 : Pi.mulSingle i g * y⁻¹ * (Pi.mulSingle i g)⁻¹ ∈ N :=
-      Subgroup.Normal.conj_mem (inferInstance : N.Normal) y⁻¹ (inv_mem hyN) (Pi.mulSingle i g)
+      Subgroup.Normal.conj_mem y⁻¹ (inv_mem hyN) (Pi.mulSingle i g)
     have e : y * Pi.mulSingle i g * y⁻¹ * (Pi.mulSingle i g)⁻¹ =
         y * (Pi.mulSingle i g * y⁻¹ * (Pi.mulSingle i g)⁻¹) := by group
     rw [e]

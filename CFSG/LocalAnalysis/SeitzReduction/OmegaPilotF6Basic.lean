@@ -30,7 +30,7 @@ theorem rootPairElt_ne_one {K : Type} [Field K] [Finite K] [CharP K 2] {d : ℕ}
   rw [rootPairElt, ← map_one (projHom Q)] at h1
   have h := congrArg (fun g : orthDerived Q => (g : (Fin d → K) ≃ₗ[K] (Fin d → K)) P₁.f)
     (projHom_injective (exists_map_ne_zero_of_hypPair P₁) h1)
-  simp only [Subgroup.coe_one, LinearEquiv.coe_one, id] at h
+  simp only [Subgroup.coe_one, FunLike.coe_one_eq_id, id] at h
   rw [eichler_apply P₁.Q_e h₁₂.ee, P₁.polar_fe, h₁₂.fe, P₂.Q_e] at h
   simp only [one_smul, mul_one, add_zero, zero_smul, sub_zero, add_eq_left] at h
   exact P₂.e_ne_zero h

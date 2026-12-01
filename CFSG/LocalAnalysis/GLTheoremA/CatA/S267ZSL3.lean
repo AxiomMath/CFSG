@@ -43,7 +43,7 @@ theorem mem_centralizer_diag3_iff {d : Fin 3 → F} {hd : ∏ i, d i = 1}
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_diag3,
       mul_diagonal, diagonal_mul]
     exact ⟨rfl, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, Matrix.SpecialLinearGroup.ext_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, Matrix.SpecialLinearGroup.ext_iff]
   constructor
   · intro h i j hij
     have h1 := h i j
@@ -124,7 +124,7 @@ theorem corner_ne_zero {g : SpecialLinearGroup (Fin 3) F} (hg : g ∈ cent d hd)
 theorem corner_mul {g h : SpecialLinearGroup (Fin 3) F} (hg : g ∈ cent d hd) :
     ((g * h : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) 0 0 =
       (g : Matrix (Fin 3) (Fin 3) F) 0 0 * (h : Matrix (Fin 3) (Fin 3) F) 0 0 := by
-  rw [Matrix.SpecialLinearGroup.coe_mul, mul_apply, Finset.sum_eq_single 0]
+  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Finset.sum_eq_single 0]
   · intro b _ hb
     rw [(corner_entries hd0 hg hb).1, zero_mul]
   · simp
@@ -236,7 +236,8 @@ theorem centralizer_proj_diag3 (hd : ∏ i, d i = 1) (h12 : d 1 = d 2) :
   apply le_antisymm
   · intro x hx
     obtain ⟨g, rfl⟩ := proj_surjective 3 F x
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, proj_eq_proj_iff] at hx
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+      proj_eq_proj_iff] at hx
     obtain ⟨c, -, hc⟩ := mem_scalars.1 hx
     set X : SpecialLinearGroup (Fin 3) F := (g * diag3 d hd)⁻¹ * (diag3 d hd * g) with hX
     have hrel : (diag3 d hd * g : SpecialLinearGroup (Fin 3) F) = (g * diag3 d hd) * X := by
@@ -261,7 +262,8 @@ theorem centralizer_proj_diag3 (hd : ∏ i, d i = 1) (h12 : d 1 = d 2) :
     exact this.symm
   · rintro _ ⟨g, hg, rfl⟩
     have hg' : g * diag3 d hd = diag3 d hd * g := Subgroup.mem_centralizer_singleton_iff.1 hg
-    exact Subgroup.mem_centralizer_singleton_iff.2 (by rw [← map_mul, ← map_mul, hg'])
+    exact Subgroup.mem_centralizer_singleton_iff.2
+      (by rw [commute_iff_eq, ← map_mul, ← map_mul, hg'])
 
 variable (F) in
 abbrev J3 : Subgroup (projectiveSL 3 F) := (coordBlockSL F blk).map (proj 3 F)

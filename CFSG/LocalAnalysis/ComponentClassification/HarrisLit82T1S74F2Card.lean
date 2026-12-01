@@ -96,7 +96,7 @@ theorem eichlerPair_vZero_vOne (h00 : polar (quadOdd 3 K) m₀ (oddVec 3 K 0 tru
       hp', oddVec_true, oddVec_false, polar_quadOdd_single_inl, polar_quadOdd_single_inr_inl,
       polar_single_inl_left, polar_single_inr_inl_left, h00, h01, h10]
     simp
-    try ring
+    ring
   refine ⟨?_, ?_⟩
   · rw [eichlerPair_apply_fZero e00 e0f e1f0, hQy0]
     simp only [vZero]
@@ -246,8 +246,8 @@ theorem uMap_pairCoords {g : (Fin 3 ⊕ Fin 3 ⊕ Unit → K) ≃ₗ[K] (Fin 3 �
   rw [← hu] at hf0 hf1
   have h := eq_one_of_mem_radU (mul_mem (inv_mem (uMap_mem
       (pairCoords (g (oddVec 3 K 0 false)) (g (oddVec 3 K 1 false))))) hg)
-    (by rw [LinearEquiv.mul_apply]; exact (LinearEquiv.symm_apply_eq _).mpr hf0.symm)
-    (by rw [LinearEquiv.mul_apply]; exact (LinearEquiv.symm_apply_eq _).mpr hf1.symm)
+    (by rw [mul_apply_eq_comp]; exact (LinearEquiv.symm_apply_eq _).mpr hf0.symm)
+    (by rw [mul_apply_eq_comp]; exact (LinearEquiv.symm_apply_eq _).mpr hf1.symm)
   exact inv_mul_eq_one.mp h
 
 theorem card_radU [Finite K] : Nat.card (radU K) = Nat.card K ^ 7 := by

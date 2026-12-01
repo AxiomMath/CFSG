@@ -16,7 +16,7 @@ variable {X : Type*} [Group X]
 
 theorem hom_trivial_of_perfect {P : Type*} [Group P] (hP : commutator P = ⊤) {M : Type*}
     [CommGroup M] (f : P →* M) (x : P) : f x = 1 := by
-  have h := Abelianization.commutator_subset_ker f
+  have h := Group.Abelianization.commutator_le_ker f
   rw [hP] at h
   exact MonoidHom.mem_ker.1 (h (Subgroup.mem_top x))
 

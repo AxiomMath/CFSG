@@ -71,7 +71,9 @@ theorem two_pow_dvd_card_of_isGammaTypeL2 {X : Type} [Group X] {m : ℕ} (hm : 1
     rw [← pow_mul]
     exact Nat.pow_dvd_pow 2 (by omega)
   · have h1 := (KFacts.padicValNat_card_and_card_cube_lt (by omega) e).1
-    have h2 := pow_padicValNat_dvd (p := 2) (n := Nat.card X)
+    have h2 : 2 ^ padicValNat 2 (Nat.card X) ∣ Nat.card X := by
+      rw [Nat.padicValNat_def]
+      exact pow_multiplicity_dvd 2 _
     rw [h1] at h2
     exact (Nat.pow_dvd_pow 2 (by omega)).trans h2
   · rw [Nat.card_congr e.toEquiv, card_statedSU_three_two hFc]

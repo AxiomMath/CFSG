@@ -248,7 +248,7 @@ theorem two_pow_dvd_card_centralizer [Finite G] {C P : Subgroup G} {u : G} (hu :
   have hmem : ∀ x : P, u⁻¹ * ((x : G) * u * (x : G)⁻¹) ∈ C ⊓ centralizer {u} := by
     intro x
     refine Subgroup.mem_inf.2 ⟨hPu x x.2, ?_⟩
-    rw [mem_centralizer_singleton_iff, mul_inv_cancel_left]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, mul_inv_cancel_left]
     set v := (x : G) * u * (x : G)⁻¹ with hv
     have hv2 : v * v = 1 := by
       rw [hv]

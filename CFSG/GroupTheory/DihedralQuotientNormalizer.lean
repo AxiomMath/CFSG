@@ -1045,7 +1045,7 @@ theorem exists_orderOf_eq_prime_mem_normalizer_of_kfact
   have hxNcomm : xN ∈ ⁅(⊤ : Subgroup N), (⊤ : Subgroup N)⁆ :=
     Subgroup.commutator_mem_commutator (Subgroup.mem_top x1) (Subgroup.mem_top x2)
   have hxker : xN ∈ ψ.ker :=
-    Abelianization.commutator_subset_ker ψ hxNcomm
+    Group.Abelianization.commutator_le_ker ψ hxNcomm
   rw [Subgroup.normalizerMonoidHom_ker] at hxker
   have hxcen : (xN : Γ) ∈ Subgroup.centralizer (PJΓ : Set Γ) :=
     Subgroup.mem_subgroupOf.mp hxker

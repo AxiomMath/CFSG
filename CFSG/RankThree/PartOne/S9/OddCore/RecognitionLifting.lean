@@ -29,10 +29,10 @@ theorem le_normalizer_map_subtype (H : Subgroup G) (N : Subgroup ↥H) [N.Normal
   intro g
   constructor
   · rintro ⟨n, hn, rfl⟩
-    exact ⟨⟨h, hh⟩ * n * ⟨h, hh⟩⁻¹, Subgroup.Normal.conj_mem inferInstance n hn ⟨h, hh⟩, rfl⟩
+    exact ⟨⟨h, hh⟩ * n * ⟨h, hh⟩⁻¹, Subgroup.Normal.conj_mem n hn ⟨h, hh⟩, rfl⟩
   · rintro ⟨n, hn, hne⟩
     refine ⟨⟨h, hh⟩⁻¹ * n * ⟨h, hh⟩, by
-      simpa using Subgroup.Normal.conj_mem inferInstance n hn ⟨h, hh⟩⁻¹, ?_⟩
+      simpa using Subgroup.Normal.conj_mem n hn ⟨h, hh⟩⁻¹, ?_⟩
     have hne' : (n : G) = h * g * h⁻¹ := hne
     change h⁻¹ * (n : G) * h = g
     rw [hne']

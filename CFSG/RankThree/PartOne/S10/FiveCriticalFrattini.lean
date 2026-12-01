@@ -69,7 +69,7 @@ theorem frattiniRep_eq_one_of_pow_eq_one {q : ℕ} [hq : Fact q.Prime] {P : Type
     intro x
     have h1 := congrArg (fun f : Module.End (ZMod q) (Additive (P ⧸ frattini P)) =>
       f (Additive.ofMul (x : P ⧸ frattini P))) h
-    simp only [frattiniRep_apply, Module.End.one_apply] at h1
+    simp only [frattiniRep_apply, one_apply_eq_self] at h1
     exact congrArg Additive.toMul h1
   have hqker := CFSG.OrderReductions.FrattiniAutomorphisms.frattini_automorphism_kernel_isPGroup
     q hP
@@ -117,7 +117,7 @@ theorem exists_frattini_scalar_character [Finite G] {q : ℕ} (hq : q.Prime) (hq
     obtain ⟨v₀, hv₀⟩ := exists_ne (0 : Additive (↥D ⧸ frattini ↥D))
     apply hv₀
     have h1 : rep t (rep t⁻¹ v₀) = v₀ := by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     rw [hrepapp, h0, zero_smul] at h1
     exact h1.symm
   have hmem : ∀ t : E, rep.asGroupHom t ∈ φ.range := by
@@ -149,7 +149,7 @@ theorem exists_frattini_scalar_character [Finite G] {q : ℕ} (hq : q.Prime) (hq
         intro v
         have h := hχrep t v
         rw [h1, Units.val_one, one_smul] at h
-        rw [Module.End.one_apply]
+        rw [one_apply_eq_self]
         exact h
       have h5 : (Subgroup.inclusion hEN t) ^ 5 = 1 := Subtype.ext (hE5 t t.2)
       have hρ := frattiniRep_eq_one_of_pow_eq_one hD D.normalizerMonoidHom

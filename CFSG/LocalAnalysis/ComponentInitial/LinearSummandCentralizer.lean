@@ -165,13 +165,13 @@ theorem mem_centralizer_summandSL_iff (hm : 2 ≤ m)
     have h₁ : ∀ x, (g : (Fin m → E) × W →ₗ[k] (Fin m → E) × W)
         (((g⁻¹ : LinearMap.GeneralLinearGroup k ((Fin m → E) × W)) :
           (Fin m → E) × W →ₗ[k] (Fin m → E) × W) x) = x := fun x => by
-      rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+        one_apply_eq_self]
     have h₂ : ∀ x, ((g⁻¹ : LinearMap.GeneralLinearGroup k ((Fin m → E) × W)) :
         (Fin m → E) × W →ₗ[k] (Fin m → E) × W)
           ((g : (Fin m → E) × W →ₗ[k] (Fin m → E) × W) x) = x := fun x => by
-      rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+        one_apply_eq_self]
     let i₀ : Fin m := ⟨0, by omega⟩
     have hcc : c * c' = 1 := by
       have := congrArg (fun x => x.1 i₀) (h₁ (Pi.single i₀ 1, 0))
@@ -199,12 +199,12 @@ theorem apply_inl_eq_of_isPerfect_of_le_centralizer (hm : 2 ≤ m)
   let F : Subgroup (LinearMap.GeneralLinearGroup k ((Fin m → E) × W)) :=
     { carrier := {g | ∀ v : Fin m → E, (g : (Fin m → E) × W →ₗ[k] (Fin m → E) × W) (v, 0) = (v, 0)}
       mul_mem' := fun {a b} ha hb v => by
-        rw [Units.val_mul, Module.End.mul_apply, hb v, ha v]
+        rw [Units.val_mul, mul_apply_eq_comp, hb v, ha v]
       one_mem' := fun v => rfl
       inv_mem' := fun {a} ha v => by
         conv_lhs => rw [← ha v]
-        rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-          Module.End.one_apply] }
+        rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+          one_apply_eq_self] }
   have hscalar : ∀ a : LinearMap.GeneralLinearGroup k ((Fin m → E) × W),
       a ∈ Subgroup.centralizer ((summandSL k E W m).range : Set _) → ∃ c : Eˣ,
       (∀ v, (a : (Fin m → E) × W →ₗ[k] (Fin m → E) × W) (v, 0) = ((c : E) • v, 0)) ∧
@@ -216,8 +216,8 @@ theorem apply_inl_eq_of_isPerfect_of_le_centralizer (hm : 2 ≤ m)
     have h : (a : (Fin m → E) × W →ₗ[k] (Fin m → E) × W) (((c⁻¹ : Eˣ) : E) • v, 0) = (v, 0) := by
       simp [hcD, smul_smul]
     conv_lhs => rw [← h]
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self]
   have hC : ∀ a b : LinearMap.GeneralLinearGroup k ((Fin m → E) × W),
       a ∈ Subgroup.centralizer ((summandSL k E W m).range : Set _) →
       b ∈ Subgroup.centralizer ((summandSL k E W m).range : Set _) → ⁅a, b⁆ ∈ F := by
@@ -228,8 +228,8 @@ theorem apply_inl_eq_of_isPerfect_of_le_centralizer (hm : 2 ≤ m)
       rw [mul_right_comm (ca : E), Units.mul_inv, one_mul, Units.mul_inv]
     show ((⁅a, b⁆ : LinearMap.GeneralLinearGroup k ((Fin m → E) × W)) :
       (Fin m → E) × W →ₗ[k] (Fin m → E) × W) (v, 0) = (v, 0)
-    rw [commutatorElement_def, Units.val_mul, Units.val_mul, Units.val_mul, Module.End.mul_apply,
-      Module.End.mul_apply, Module.End.mul_apply, hcb', hca', hcb, hca, smul_smul, smul_smul,
+    rw [commutatorElement_def, Units.val_mul, Units.val_mul, Units.val_mul, mul_apply_eq_comp,
+      mul_apply_eq_comp, mul_apply_eq_comp, hcb', hca', hcb, hca, smul_smul, smul_smul,
       smul_smul, hsc, one_smul]
   have hRF : R ≤ F := calc
     R = ⁅R, R⁆ := (Subgroup.isPerfect_iff.mp hRp).symm

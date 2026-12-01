@@ -35,7 +35,7 @@ theorem semiConj_apply (hF : ∀ (c : K) (v : V), F (c • v) = σ c • F v) (g
     rw [semiConj_apply]
     exact F.apply_symm_apply v
   map_mul' g h := LinearEquiv.ext fun v => by
-    simp only [LinearEquiv.mul_apply, semiConj_apply, AddEquiv.symm_apply_apply]
+    simp only [mul_apply_eq_comp, semiConj_apply, AddEquiv.symm_apply_apply]
 
 theorem semiConjHom_apply (hF : ∀ (c : K) (v : V), F (c • v) = σ c • F v) (g : V ≃ₗ[K] V) :
     semiConjHom hF g = semiConj hF g :=
@@ -83,7 +83,7 @@ theorem eq_one_of_mem_scalars_of_mem_orthDerived {K V : Type*} [Field K] [AddCom
   have hdet : LinearEquiv.det g = 1 := by
     have hle : orthDerived Q ≤ commutator (V ≃ₗ[K] V) := Subgroup.commutator_mono le_top le_top
     exact MonoidHom.mem_ker.mp
-      ((hle.trans (Abelianization.commutator_subset_ker LinearEquiv.det)) hg)
+      ((hle.trans (Group.Abelianization.commutator_le_ker LinearEquiv.det)) hg)
   have hlin : (g : V →ₗ[K] V) = c • LinearMap.id := LinearMap.ext fun v => by
     rw [LinearEquiv.coe_coe, hc]
     rfl

@@ -268,7 +268,7 @@ theorem conj_mem_P {c : G} (hcK : c ∈ oTwoUpper (l32nH T V))
   have hcF : ∀ w ∈ F, ρc w ∈ F := fun w hw => by
     rw [hmemF] at hw ⊢
     have := congrArg (fun γ : D.V ≃ₗ[ZMod 2] D.V => γ w) hcomm
-    simp only [LinearEquiv.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [← hρσ, ← hρc] at this
     rw [this, hw]
   have hpU := S.P_le_U M hp

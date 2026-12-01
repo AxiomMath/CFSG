@@ -88,7 +88,7 @@ theorem commutes_of_commutes_oddQuotient {Y : Type} [Group Y]
           _ = ((y : Y) * l * (y : Y)⁻¹ * l⁻¹) * ((x : Y) * l * (x : Y)⁻¹ * l⁻¹) := by group
           _ = ((x : Y) * l * (x : Y)⁻¹ * l⁻¹) * ((y : Y) * l * (y : Y)⁻¹ * l⁻¹) :=
               hx ((y : Y) * l * (y : Y)⁻¹ * l⁻¹) }
-  have hker : commutator K ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : commutator K ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   have hmem : (⟨k, hk⟩ : K) ∈ φ.ker := hker (by rw [hK.1]; exact Subgroup.mem_top _)
   have h1 : k * l * k⁻¹ * l⁻¹ = 1 := congrArg Subtype.val (MonoidHom.mem_ker.mp hmem)
   calc k * l = k * l * k⁻¹ * l⁻¹ * l * k := by group
@@ -172,7 +172,8 @@ theorem localLieSystems_of_citBelowU [Finite G] {Ω : Set (Subgroup G)}
       le_bot_iff.mp (iSup₂_le fun L hL => (hne ⟨L, hL⟩).elim)
     have hsub : Subsingleton ↥(centralizingLayer Ω A) := by rw [hbot]; infer_instance
     have hq : Subsingleton (↥(centralizingLayer Ω A) ⧸
-        classicalInvolutionOddCore ↥(centralizingLayer Ω A)) := inferInstance
+        classicalInvolutionOddCore ↥(centralizingLayer Ω A)) :=
+      Quotient.instSubsingletonQuotient _
     exact LieSystem.of_empty p f (by rw [hrf]; simp [oddQuotientFamily])
 
 end CFSG.ClassicalInvolution.Generic

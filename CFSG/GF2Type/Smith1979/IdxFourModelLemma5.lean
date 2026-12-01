@@ -23,7 +23,7 @@ theorem normal_two_subgroup_card_le_four
     obtain ⟨B, hB, hBy⟩ := Certificates.certificate17606 _ ((inOmega_iff _).1 y.2)
     refine ⟨⟨B * A⁻¹, genGrp_pGens_le (mul_mem hB (inv_mem hA))⟩, Subtype.ext ?_⟩
     change (B * A⁻¹) x.1 = y.1
-    rw [LinearEquiv.mul_apply, ← hAx, inv_apply_apply, hBy]⟩
+    rw [mul_apply_eq_comp, ← hAx, inv_apply_apply, hBy]⟩
   have hodd : Odd (Nat.card OmegaTy) := by
     rw [card_InOmega]
     decide

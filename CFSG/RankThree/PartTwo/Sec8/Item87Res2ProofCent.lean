@@ -35,7 +35,7 @@ theorem isQuasisimple_inSubgroup_perfectResidual_of_projSp {Q : Type} [Group Q] 
     have heq : perfectResidual C = commutator C := by
       refine le_antisymm ?_ (le_perfectResidual_of_isPerfect hq.1)
       refine (iInf_le _ 1).trans ?_
-      rw [derivedSeries_one]
+      rw [Subgroup.derivedSeries_one]
     exact LocalCores.isQuasisimple_of_mulEquiv
       ((MulEquiv.subgroupCongr heq.symm).trans ι) hq
   · have h4 : 4 ≤ Nat.card (GaloisField 2 m) := by

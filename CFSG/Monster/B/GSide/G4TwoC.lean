@@ -346,8 +346,13 @@ theorem rkCell_eq_four_iff
     {x y : CVert} : rkCell x y = 4 ↔ y ∈ sphereDistThree x :=
   rkCell_eq_iff.trans Iff.rfl
 
+/-- The vertex set of the short `F4` involution coset graph is finite, so the explicit
+`Fintype` assumption of `card_filter_adj_rkCell` can be discharged globally. -/
+instance G4TwoC_fintypeCVert : Fintype CVert :=
+  Fintype.ofFinite CVert
+
 theorem card_filter_adj_rkCell
-    [Fintype CVert] [DecidableRel cgraph.Adj] (x y : CVert)
+    [DecidableRel cgraph.Adj] (x y : CVert)
     (j : Fin 5) :
     ((Finset.univ.filter fun z => cgraph.Adj y z ∧ rkCell x z = j).card : ℚ) =
       nbrQ (rkCell x y) j := by
@@ -433,8 +438,6 @@ theorem sphereDistThree_inter_eq_empty
     {p q : CVert} (hpq : cgraph.dist p q = 3) :
     sphereDistThree p ∩ sphereDistThree q = ∅ := by
   classical
-  have : Finite CVert := short_F4_involution_coset_graph_data.1
-  have : Fintype CVert := Fintype.ofFinite CVert
   set A := cgraph.adjMatrix ℚ with hA
   have hpow : ∀ (x : CVert) (k : ℕ) (c : Fin 5 → ℚ),
       (A ^ k) *ᵥ (c ∘ rkCell x) = (nbrQ ^ k *ᵥ c) ∘ rkCell x := fun x k c =>
@@ -760,7 +763,6 @@ theorem h2C_rank_1860
       congr 1
       ext s
       rw [hu, Subgroup.mem_centralizer_singleton_iff, ← commute_clabelS_iff_mem u s]
-      exact Iff.rfl
     rw [e, natCard_vStab_inf_of_adj hadj] at hcard
     norm_num at hcard
   · have h3' := rankS_cV0_mul_clabelS (mem_sphereDistThree.2 h3)

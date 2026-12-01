@@ -36,7 +36,7 @@ theorem center_eq_zpowers_of_sl {F : Type} [Field F] {L : Type*} [Group L] (e : 
         apply Subtype.ext
         rw [← hre, he, eq_neg_of_add_eq_zero_left h]
         ext i j
-        by_cases hij : i = j <;> simp [hij, one_apply]
+        by_cases hij : i = j <;> simp [hij]
       rw [h1]
       exact mem_zpowers u
   · rw [zpowers_le, mem_center_iff]
@@ -129,7 +129,7 @@ theorem slice_le_range :
 theorem slice_le_centralizer (hLu : ∀ g ∈ L, g * u₀ = u₀ * g) :
     slice L ≤ centralizer ({conjProjH H u₀} : Set (MulAut (StatedProj H))) := by
   rintro _ ⟨g, hg, rfl⟩
-  rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hLu g hg]
+  rw [mem_centralizer_singleton_iff, Commute, SemiconjBy, ← map_mul, ← map_mul, hLu g hg]
 
 variable {F : Type} [Field F]
 
@@ -214,7 +214,7 @@ theorem slice_isPComponent [Finite (StatedProj H)] [Finite F]
   have hC₁C₂ : C₁ ≤ Inn ⊓ Hc := by
     rintro _ ⟨h, hh, rfl⟩
     refine ⟨⟨_, rfl⟩, hB ⟨_, rfl⟩, mem_centralizer_singleton_iff.2 ?_⟩
-    rw [hu, ← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hh]
+    rw [hu, Commute, SemiconjBy, ← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hh]
   have hnC₁ : ∀ c ∈ Inn ⊓ Hc, ∀ x ∈ C₁, c * x * c⁻¹ ∈ C₁ := by
     rintro c ⟨⟨y, rfl⟩, -, hcu⟩ _ ⟨h, hh, rfl⟩
     obtain ⟨h₁, rfl⟩ := projH_surjective y

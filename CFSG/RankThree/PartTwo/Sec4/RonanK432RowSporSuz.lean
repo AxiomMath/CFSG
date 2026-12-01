@@ -250,11 +250,11 @@ theorem listRow_suzM :
       exact suz_three_dvd_index_y yS hyS
   exact listRow_of_cover_or_index ({dA, dB, yS} : Set ↥suzM) hR hcov hw
 
-theorem listRow_suz [Finite NativeSporadic.Suz] :
+theorem listRow_suz :
     ListRow NativeSporadic.Suz :=
   ListRow.of_mulEquiv suzEquivM.symm listRow_suzM
 
-theorem outerRow_suz [Finite NativeSporadic.Suz] :
+theorem outerRow_suz :
     OuterRow NativeSporadic.Suz := by
   refine outerRow_of_not_three_dvd_outer ?_
   have h2 : Nat.card (Outer NativeSporadic.Suz) = 2 := outer_carrier_suz.1
@@ -263,7 +263,6 @@ theorem outerRow_suz [Finite NativeSporadic.Suz] :
 
 theorem row_carrier_suz :
     RowOf (NativeSporadic.Carrier .Suz) := by
-  have : Finite NativeSporadic.Suz := Finite.of_equiv _ suzEquivM.symm.toEquiv
   intro S _ _ _ _ ⟨e⟩
   exact GoodRow.of_mulEquiv (S := NativeSporadic.Suz) e.symm ⟨listRow_suz, outerRow_suz⟩
 

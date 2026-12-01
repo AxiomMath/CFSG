@@ -88,8 +88,7 @@ theorem isNaturalSL2Module (hI : L2OddInnerFact) :
     ext i j
     have := congrArg (fun C : SL(2, GaloisField 2 n) =>
       (C : Matrix (Fin 2) (Fin 2) (GaloisField 2 n)) i j) hAB
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-      Matrix.map_apply] at this
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe] at this
     exact e.injective this
   have hmapsurj : Function.Surjective
       (Matrix.SpecialLinearGroup.map (n := Fin 2) e.toRingHom) := by

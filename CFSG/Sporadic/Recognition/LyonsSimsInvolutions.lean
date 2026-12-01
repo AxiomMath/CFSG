@@ -9,6 +9,7 @@ namespace CFSG.Sporadic.Recognition.LyonsSims
 
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.Stage12.McLRec
   CFSG.Sporadic.LySchreier CFSG.Sporadic.Ly CFSG.ComponentClassification.StandardRecognition
+open Certificates.certificate3085 (lySeed)
 
 theorem mem_centralizer_singleton_self {G : Type*} [Group G] (t : G) :
     t ∈ centralizer ({t} : Set G) :=
@@ -39,9 +40,9 @@ theorem SylowData.of_mulEquiv {E F : Type} [Group E] [Group F] {z : E} (h : Sylo
 section Model
 
 theorem eq_one_or_zC_of_central
-    {x : lyC} (hx : (x : J) ∈ lyS)
-    (hcomm : ∀ s ∈ lyS, s * (x : J) = (x : J) * s) : x = 1 ∨ x = zC := by
-  have hcen : (⟨(x : J), hx⟩ : lyS) ∈ Subgroup.center lyS := by
+    {x : lyC lySeed} (hx : (x : J lySeed) ∈ lyS lySeed)
+    (hcomm : ∀ s ∈ lyS lySeed, s * (x : J lySeed) = (x : J lySeed) * s) : x = 1 ∨ x = zC := by
+  have hcen : (⟨(x : J lySeed), hx⟩ : lyS lySeed) ∈ Subgroup.center (lyS lySeed) := by
     rw [Subgroup.mem_center_iff]
     intro g
     apply Subtype.ext
@@ -51,28 +52,31 @@ theorem eq_one_or_zC_of_central
   rcases hcen with h | h
   · left
     apply Subtype.ext
-    have h0 : ((⟨(x : J), hx⟩ : lyS) : J) = ((1 : lyS) : J) := congrArg Subtype.val h
+    have h0 : ((⟨(x : J lySeed), hx⟩ : lyS lySeed) : J lySeed)
+        = ((1 : lyS lySeed) : J lySeed) := congrArg Subtype.val h
     exact h0
   · right
     apply Subtype.ext
-    have h0 : ((⟨(x : J), hx⟩ : lyS) : J) = ((zS : lyS) : J) := congrArg Subtype.val h
+    have h0 : ((⟨(x : J lySeed), hx⟩ : lyS lySeed) : J lySeed)
+        = ((zS : lyS lySeed) : J lySeed) := congrArg Subtype.val h
     exact h0
 
 theorem sylowData_lyC :
-    SylowData lyC zC := by
-  have hS2 : IsPGroup 2 lyS := IsPGroup.of_card (n := 8) (by rw [card_lyS]; norm_num)
-  have hcardT : Nat.card (lyS.subgroupOf lyC) = 256 := by
+    SylowData (lyC lySeed) zC := by
+  have hS2 : IsPGroup 2 (lyS lySeed) := IsPGroup.of_card (n := 8) (by rw [card_lyS]; norm_num)
+  have hcardT : Nat.card ((lyS lySeed).subgroupOf (lyC lySeed)) = 256 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe lyS_le_lyC).toEquiv, card_lyS]
-  refine ⟨lyS.subgroupOf lyC, fC, hS2.of_equiv (Subgroup.subgroupOfEquivOfLe lyS_le_lyC).symm,
+  refine ⟨(lyS lySeed).subgroupOf (lyC lySeed), fC,
+    hS2.of_equiv (Subgroup.subgroupOfEquivOfLe lyS_le_lyC).symm,
     ?_, Subgroup.mem_subgroupOf.2 lyz_mem_lyS, ?_, ?_⟩
-  · have h := Subgroup.card_mul_index (lyS.subgroupOf lyC)
+  · have h := Subgroup.card_mul_index ((lyS lySeed).subgroupOf (lyC lySeed))
     rw [hcardT, card_lyC] at h
-    have : (lyS.subgroupOf lyC).index = 155925 := by omega
+    have : ((lyS lySeed).subgroupOf (lyC lySeed)).index = 155925 := by omega
     rw [this]
     norm_num
   · intro x hx hx2 hcen
     rw [Subgroup.mem_subgroupOf] at hx
-    have hc : ∀ s ∈ lyS, s * (x : J) = (x : J) * s := by
+    have hc : ∀ s ∈ lyS lySeed, s * (x : J lySeed) = (x : J lySeed) * s := by
       intro s hs
       have := hcen ⟨s, lyS_le_lyC hs⟩ (Subgroup.mem_subgroupOf.2 hs)
       have h := congrArg Subtype.val this
@@ -84,13 +88,13 @@ theorem sylowData_lyC :
     · exact h
   · intro x hx hx2 hne
     rw [Subgroup.mem_subgroupOf] at hx
-    have hnc : ¬∀ s ∈ lyS, s * (x : J) = (x : J) * s := by
+    have hnc : ¬∀ s ∈ lyS lySeed, s * (x : J lySeed) = (x : J lySeed) * s := by
       intro hc
       rcases eq_one_or_zC_of_central hx hc with h | h
       · rw [h, orderOf_one] at hx2
         exact absurd hx2 (by norm_num)
       · exact hne h
-    have hx2' : orderOf (x : J) = 2 := by rw [Subgroup.orderOf_coe]; exact hx2
+    have hx2' : orderOf (x : J lySeed) = 2 := by rw [Subgroup.orderOf_coe]; exact hx2
     obtain ⟨c, hc, hcf⟩ := conj_to_f hx hx2' hnc
     refine (isConj_comm.1 ?_)
     refine isConj_iff.2 ⟨⟨c, hc⟩, Subtype.ext ?_⟩

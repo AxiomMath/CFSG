@@ -25,10 +25,10 @@ theorem card_centralizer_singleton_map {G H : Type*} [Group G] [Group H] (φ : G
   constructor
   · intro h
     have := congrArg φ.symm h
-    simpa [map_mul] using this
+    simpa [commute_iff_eq, map_mul] using this
   · intro h
     have := congrArg φ h
-    simpa [map_mul] using this
+    simpa [commute_iff_eq, map_mul] using this
 
 theorem orderOf_mul_eq_two {D : Type*} [Group D] {a b : D} (ha : orderOf a = 2)
     (hb : orderOf b = 2) (hab : a ≠ b) (hcomm : a * b = b * a) : orderOf (a * b) = 2 := by

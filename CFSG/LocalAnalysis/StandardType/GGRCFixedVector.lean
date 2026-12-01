@@ -84,7 +84,7 @@ theorem ggRC_fixed_vector_of_diag {p : ℕ} [Fact p.Prime] {W : Type} [AddCommGr
         simp only
         group
     have h := hbij.sum_comp (fun x : Δ => (x : W ≃ₗ[ZMod p] W) w₀)
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hwfix : ∀ d : W ≃ₗ[ZMod p] W, d ∈ Δ → d w = w := by
     intro d hd
     dsimp only [w]
@@ -95,10 +95,10 @@ theorem ggRC_fixed_vector_of_diag {p : ℕ} [Fact p.Prime] {W : Type} [AddCommGr
       intro d hd
       have hb : a⁻¹ * d * a ∈ Δ := by
         simpa using hΔn a⁻¹ (A.inv_mem ha) d hd
-      calc d (a w) = (d * a) w := by rw [LinearEquiv.mul_apply]
+      calc d (a w) = (d * a) w := by rw [mul_apply_eq_comp]
         _ = (a * (a⁻¹ * d * a)) w := by
               rw [show d * a = a * (a⁻¹ * d * a) by group]
-        _ = a ((a⁻¹ * d * a) w) := by rw [LinearEquiv.mul_apply]
+        _ = a ((a⁻¹ * d * a) w) := by rw [mul_apply_eq_comp]
         _ = a w := by rw [hwfix (a⁻¹ * d * a) hb]
     have hmem : a w - w ∈ U := hAU a ha w
     have hfix_diff : ∀ d : W ≃ₗ[ZMod p] W, d ∈ Δ → d (a w - w) = a w - w := by

@@ -115,7 +115,7 @@ theorem eq_bot_of_perfect_of_invariant [Finite K] [CharP K 2]
     have h1 := Sec6.BThreeCensus.eq_one_of_finrank_le_two hQdim hJp hJ3 baseQ.toHomUnits ⟨g, hg⟩
     have h2 := congrArg (fun u : (Module.End K ((Fin 3 → K) ⧸ W))ˣ =>
       ((u : Module.End K ((Fin 3 → K) ⧸ W)) (W.mkQ v))) h1
-    simp only [MonoidHom.toHomUnits, baseQ, Units.val_one, Module.End.one_apply] at h2
+    simp only [MonoidHom.toHomUnits, baseQ, Units.val_one, one_apply_eq_self] at h2
     change W.mkQ (Matrix.toLin' ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) v) = W.mkQ v at h2
     rw [Submodule.mkQ_apply, Submodule.mkQ_apply, Submodule.Quotient.eq,
       Matrix.toLin'_apply] at h2

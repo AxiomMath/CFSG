@@ -522,7 +522,7 @@ theorem t200inv1_conj_De_one {j : ℕ} (hm : m = 1) (hj : j = 0 ∨ j = 2 ^ (m +
             t200_add_vec, t200_ofInt_eq_iff]
           simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
             Matrix.head_cons, Matrix.tail_cons]
-          all_goals (rw [Int.dvd_iff_emod_eq_zero]; omega)
+          (rw [Int.dvd_iff_emod_eq_zero]; omega)
         refine Or.inr ⟨dD.uv * dD.ofTorus quv, ?_, ?_⟩
         · have huvS : dD.uv ∈
               D ⊔ Subgroup.closure {dD.uv, dD.t, dD.u} ⊔ Subgroup.zpowers e := by
@@ -568,7 +568,7 @@ theorem t200inv1_conj_De_one {j : ℕ} (hm : m = 1) (hj : j = 0 ∨ j = 2 ^ (m +
           t200_add_vec, t200_ofInt_eq_iff]
         simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
           Matrix.head_cons, Matrix.tail_cons]
-        all_goals (rw [Int.dvd_iff_emod_eq_zero]; omega)
+        (rw [Int.dvd_iff_emod_eq_zero]; omega)
       refine Or.inr ⟨dD.t * dD.ofTorus qt, ?_, ?_⟩
       · have htS : dD.t ∈
             D ⊔ Subgroup.closure {dD.uv, dD.t, dD.u} ⊔ Subgroup.zpowers e := by

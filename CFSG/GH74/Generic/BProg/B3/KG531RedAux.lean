@@ -23,7 +23,7 @@ theorem not_le_center_of_isQuasisimple {X : Type*} [Group X] {J : Subgroup X}
 theorem conj_mem_centralizer {Q : Type*} [Group Q] {u q c : Q}
     (hq : QuotientGroup.mk' (center Q) q ∈ centralizer ({QuotientGroup.mk' (center Q) u} : Set _))
     (hc : c ∈ centralizer ({u} : Set Q)) : q * c * q⁻¹ ∈ centralizer ({u} : Set Q) := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at hq hc ⊢
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hq hc ⊢
   have hq' : (u⁻¹ * q⁻¹ * u * q) ∈ center Q := by
     have := hq
     rw [← map_mul, ← map_mul, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
@@ -49,7 +49,7 @@ theorem range_le_centralizer {K Q : Type*} [Group K] [Group Q] (κ : K →* Q) {
       centralizer ({QuotientGroup.mk' (center Q) u} : Set (Q ⧸ center Q)) := by
   rintro _ ⟨k, rfl⟩
   have : κ k ∈ centralizer ({u} : Set Q) := hrange ▸ ⟨k, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff] at this ⊢
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at this ⊢
   simp only [MonoidHom.comp_apply]
   rw [← map_mul, ← map_mul, this]
 

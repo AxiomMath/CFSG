@@ -2312,9 +2312,11 @@ private theorem e6a3xd2_eps_omega_sq : e6a3xd2_eps (f4Omega ^ 2) = !![1, 1; 1, 0
 
 private theorem e6a3xd2_B0_mul_B0inv : e6a3xd2_B0 * e6a3xd2_B0inv = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;>
-    (simp [e6a3xd2_B0, e6a3xd2_B0inv, e6a3xd2_omega_sq,
-      CharTwo.add_self_eq_zero]; try
-     (ring_nf; simp [CharTwo.two_eq_zero, CharTwo.add_self_eq_zero]))
+    (first
+      | (simp [e6a3xd2_B0, e6a3xd2_B0inv, e6a3xd2_omega_sq, CharTwo.add_self_eq_zero]
+         ring_nf
+         simp [CharTwo.two_eq_zero, CharTwo.add_self_eq_zero])
+      | simp [e6a3xd2_B0, e6a3xd2_B0inv, e6a3xd2_omega_sq, CharTwo.add_self_eq_zero])
 
 private theorem e6a3xd2_conj_eps (a : F4) :
     e6a3xd2_B0inv * e6a3xd2_eps a * e6a3xd2_B0 =
@@ -2338,8 +2340,10 @@ private theorem e6a3xd2_conj_eps (a : F4) :
          | linear_combination (1 : F4) * f4Omega_sq +
              (1 : F4) * CharTwo.add_self_eq_zero f4Omega +
              (1 : F4) * CharTwo.add_self_eq_zero (1 : F4)
-         | (ring_nf; simp [e6a3xd2_omega_sq, CharTwo.two_eq_zero]; try
-            (ring_nf; simp [CharTwo.two_eq_zero])))
+         | (first
+            | (ring_nf; simp [e6a3xd2_omega_sq, CharTwo.two_eq_zero];
+               ring_nf; simp [CharTwo.two_eq_zero])
+            | (ring_nf; simp [e6a3xd2_omega_sq, CharTwo.two_eq_zero])))
   · rw [e6a3xd2_eps_omega]
     ext i j; fin_cases i <;> fin_cases j <;>
       (simp [e6a3xd2_B0, e6a3xd2_B0inv];
@@ -2579,7 +2583,7 @@ private theorem e6a3xd2_re_transvection_even (k k' : Fin 3) (h : k ≠ k') (c : 
       Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, Matrix.add_apply]
   all_goals
     fin_cases a <;> fin_cases b <;>
-      (simp only [Fin.ext_iff]; split_ifs <;> simp_all; try omega)
+      (simp only [Fin.ext_iff]; split_ifs <;> simp_all) <;> omega
 
 private theorem e6a3xd2_re_transvection_odd (k k' : Fin 3) (h : k ≠ k') (c : F4) :
     e6a3xd2_re ((Matrix.SpecialLinearGroup.transvection
@@ -2595,7 +2599,7 @@ private theorem e6a3xd2_re_transvection_odd (k k' : Fin 3) (h : k ≠ k') (c : F
       Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, Matrix.add_apply]
   all_goals
     fin_cases a <;> fin_cases b <;>
-      (simp only [Fin.ext_iff]; split_ifs <;> simp_all; try omega)
+      (simp only [Fin.ext_iff]; split_ifs <;> simp_all) <;> omega
 
 private theorem e6a3xd2_even_mem (k k' : Fin 3) (h : k ≠ k') (c : F4)
     (hij : (⟨2 * k.val, by omega⟩ : Fin 6) ≠ ⟨2 * k'.val, by omega⟩) :
@@ -2627,7 +2631,7 @@ private theorem e6a3xe1_re_scalar (r : F4) :
       Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂, Matrix.zero_apply]
   all_goals
     fin_cases a <;> fin_cases b <;>
-      (simp only [Fin.ext_iff]; try split_ifs <;> simp_all)
+      (simp [Fin.ext_iff])
 
 private theorem e6a3xe1_decomp :
     ∀ i j : Fin 6, i ≠ j → (i : ℕ) % 2 = (j : ℕ) % 2 →
@@ -2747,10 +2751,12 @@ private theorem e6a3xe2_resF4_scalar :
     e6a3xd2_resF4 (Matrix.scalar (Fin 3) f4Omega) =
       ((Matrix.SpecialLinearGroup.map e6a3_iota zeta5 : Matrix.SpecialLinearGroup (Fin 6) F4) :
         Matrix (Fin 6) (Fin 6) F4) := by
-  rw [e6a3xd2_resF4, Matrix.SpecialLinearGroup.map_apply_coe]
-  congr 1
-  rw [zeta5_eq, coe_resGL]
-  congr 1
+  have homega : (Matrix.scalar (Fin 3) f4Omega : Matrix (Fin 3) (Fin 3) F4) =
+      (omegaScalar : Matrix (Fin 3) (Fin 3) F4) := by
+    rw [omegaScalar, Units.coe_map]
+    rfl
+  rw [e6a3xd2_resF4, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+    zeta5_eq, coe_resGL, homega]
 
 private theorem e6a3xe2_re_BDhom
     (p : Matrix.SpecialLinearGroup (Fin 3) F4 × Matrix.SpecialLinearGroup (Fin 3) F4) :
@@ -2785,7 +2791,7 @@ private theorem e6a3xe2_map_iota_injective :
   have h1 := congrArg (fun M : Matrix.SpecialLinearGroup (Fin 6) F4 =>
     (M : Matrix (Fin 6) (Fin 6) F4) i j) h
   rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.map_apply_coe,
-    RingHom.mapMatrix_apply, RingHom.mapMatrix_apply] at h1
+    Matrix.map_apply, Matrix.map_apply] at h1
   exact RingHom.injective e6a3_iota h1
 
 private theorem e6a3xe2_exists_M {y : Matrix.SpecialLinearGroup (Fin 6) F4}
@@ -2834,11 +2840,14 @@ private theorem e6a3xd2_fwd (A : Matrix.SpecialLinearGroup (Fin 6) F2)
     exact hcomm
   rw [centralizer_zeta5] at hcent
   obtain ⟨g, hg⟩ := MonoidHom.mem_range.mp hcent
+  have hgcoe : ((Matrix.SpecialLinearGroup.map e6a3_iota A :
+      Matrix.SpecialLinearGroup (Fin 6) F4) : Matrix (Fin 6) (Fin 6) F4) =
+      (resMat 3 (g : Matrix (Fin 3) (Fin 3) F4)).map e6a3_iota := by
+    rw [← hg, Matrix.SpecialLinearGroup.map_apply_coe, coe_resGL]
   have hresF4 : e6a3xd2_resF4 (g : Matrix (Fin 3) (Fin 3) F4) =
       ((Matrix.SpecialLinearGroup.map e6a3_iota A : Matrix.SpecialLinearGroup (Fin 6) F4) :
         Matrix (Fin 6) (Fin 6) F4) := by
-    rw [e6a3xd2_resF4, Matrix.SpecialLinearGroup.map_apply_coe, ← hg,
-      coe_resGL]
+    rw [e6a3xd2_resF4, hgcoe, RingHom.mapMatrix_apply]
   have hconj' : (e6a3xc_P' : Matrix (Fin 6) (Fin 6) F4) *
         e6a3xd2_blk (g : Matrix (Fin 3) (Fin 3) F4)
           ((g : Matrix (Fin 3) (Fin 3) F4).map (fun a => a ^ 2)) =

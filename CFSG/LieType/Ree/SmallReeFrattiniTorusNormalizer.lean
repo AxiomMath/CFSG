@@ -44,7 +44,7 @@ theorem small_Ree_Frattini_torus_normalizer_solvable (p : ℕ) [Fact p.Prime] [F
     (hP : IsPGroup p P) (n : ℕ) (hn : 1 ≤ n) (hK : Nat.card K = p ^ n)
     (e : Additive (P ⧸ frattini P) ≃+ K) (T : Subgroup (MulAut P))
     (hT : T.map (frattiniScalarRep e) = scalarAddAut K) :
-    IsPGroup p (derivedSeries (Subgroup.normalizer (T : Set (MulAut P))) 2) ∧
+    IsPGroup p (Subgroup.derivedSeries (Subgroup.normalizer (T : Set (MulAut P))) 2) ∧
       Group.IsSolvable (Subgroup.normalizer (T : Set (MulAut P))) := by
   set N := Subgroup.normalizer (T : Set (MulAut P))
   set ρ := frattiniScalarRep e
@@ -67,26 +67,26 @@ theorem small_Ree_Frattini_torus_normalizer_solvable (p : ℕ) [Fact p.Prime] [F
   let ρN : N →* Subgroup.normalizer (scalarAddAut K : Set (Multiplicative (AddAut K))) :=
     (ρ.comp N.subtype).codRestrict _ fun α => hNS α α.2
   have hder := (small_Ree_additive_scalar_normalizer p n Fact.out hn K hK).2
-  have hmap := map_derivedSeries_le_derivedSeries ρN 2
+  have hmap := Subgroup.map_derivedSeries_le_derivedSeries ρN 2
   rw [hder, le_bot_iff, Subgroup.map_eq_bot_iff] at hmap
-  have hmem : ∀ x : derivedSeries N 2,
+  have hmem : ∀ x : Subgroup.derivedSeries N 2,
       ((x : N) : MulAut P) ∈ (quotientAutomorphism (frattini P)).ker := fun x =>
     mem_ker_of_frattiniScalarRep_eq_one e (congrArg Subtype.val (MonoidHom.mem_ker.1 (hmap x.2)))
-  let φ : derivedSeries N 2 →* (quotientAutomorphism (frattini P)).ker :=
-    (N.subtype.comp (derivedSeries N 2).subtype).codRestrict _ hmem
+  let φ : Subgroup.derivedSeries N 2 →* (quotientAutomorphism (frattini P)).ker :=
+    (N.subtype.comp (Subgroup.derivedSeries N 2).subtype).codRestrict _ hmem
   have hφ : Function.Injective φ := fun x y h => by
     have h' : ((φ x : (quotientAutomorphism (frattini P)).ker) : MulAut P) =
         ((φ y : (quotientAutomorphism (frattini P)).ker) : MulAut P) := congrArg Subtype.val h
     exact Subtype.ext (Subtype.ext h')
-  have hp : IsPGroup p (derivedSeries N 2) :=
+  have hp : IsPGroup p (Subgroup.derivedSeries N 2) :=
     (CFSG.GroupTheory.frattini_automorphism_kernel hP).2.of_injective φ hφ
   refine ⟨hp, ?_⟩
-  have : Group.IsNilpotent (derivedSeries N 2) := hp.isNilpotent
-  have hQ : Group.IsSolvable (N ⧸ derivedSeries N 2) := by
+  have : Group.IsNilpotent (Subgroup.derivedSeries N 2) := hp.isNilpotent
+  have hQ : Group.IsSolvable (N ⧸ Subgroup.derivedSeries N 2) := by
     refine (Group.isSolvable_def _).2 ⟨2, ?_⟩
-    rw [← map_derivedSeries_eq (QuotientGroup.mk'_surjective (derivedSeries N 2)) 2,
+    rw [← Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective (Subgroup.derivedSeries N 2)) 2,
       Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
-  exact Group.isSolvable_of_ker_le_range (derivedSeries N 2).subtype
-    (QuotientGroup.mk' (derivedSeries N 2)) (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
+  exact Group.isSolvable_of_ker_le_range (Subgroup.derivedSeries N 2).subtype
+    (QuotientGroup.mk' (Subgroup.derivedSeries N 2)) (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
 
 end CFSG.LieType.Ree

@@ -338,8 +338,8 @@ theorem card_barSub_B (h : Cfg1667Ne M V₀ V W₁ W₂) (hs : InCalOStar 1 M V�
 
 theorem rk_barSub_B (h : Cfg1667Ne M V₀ V W₁ W₂) (hs : InCalOStar 1 M V₀ V g) :
     rk ↥(barSub V₀ V h.elemAbelian (conjSubgroup V g ⊓ M)) = 2 := by
-  rw [rk, card_barSub_B h hs, show (4 : ℕ) = 2 ^ 2 by norm_num]
-  exact padicValNat.prime_pow (p := 2) 2
+  rw [rk, card_barSub_B h hs, show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.padicValNat_def]
+  exact Nat.multiplicity_prime_pow 2
 
 end Cfg1667Ne
 

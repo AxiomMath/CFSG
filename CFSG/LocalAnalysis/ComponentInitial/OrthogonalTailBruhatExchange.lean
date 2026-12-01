@@ -205,7 +205,7 @@ theorem exists_tailWeylElt_mul_eq (i : Fin r) {x : ((Fin r ⊕ Fin r → K) × A
             polar_hypVec_tail, zero_mul, zero_smul, sub_zero]
         have hneg : -((0 : Fin r ⊕ Fin r → K), a) = ((0 : Fin r ⊕ Fin r → K), -a) := by
           rw [Prod.neg_mk, neg_zero]
-        rw [one_smul, ht, LinearEquiv.mul_apply, hneg, shortWeyl_inv P (tail_mem_perp_hypPairT i _)
+        rw [one_smul, ht, mul_apply_eq_comp, hneg, shortWeyl_inv P (tail_mem_perp_hypPairT i _)
           (by rwa [quadTail_tail, QuadraticMap.map_neg]), hfix (-a)
           (by rwa [QuadraticMap.map_neg]), hfix a₀ hq₀]
     have hneg : -((0 : Fin r ⊕ Fin r → K), a) = ((0 : Fin r ⊕ Fin r → K), -a) := by

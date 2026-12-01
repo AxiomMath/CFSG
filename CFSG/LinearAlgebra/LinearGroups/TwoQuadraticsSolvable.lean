@@ -24,7 +24,7 @@ theorem eq_one_of_quadratic_of_finrank_le_one [FiniteDimensional K V]
   have hN : N * N = 0 := by rw [hNdef, ← sq]; exact ha
   have hle : LinearMap.range N ≤ LinearMap.ker N := by
     rintro _ ⟨v, rfl⟩
-    rw [LinearMap.mem_ker, ← Module.End.mul_apply, hN, LinearMap.zero_apply]
+    rw [LinearMap.mem_ker, ← mul_apply_eq_comp, hN, LinearMap.zero_apply]
   have h1 := LinearMap.finrank_range_add_finrank_ker N
   have h2 := Submodule.finrank_mono hle
   have h3 : Module.finrank K (LinearMap.range N) = 0 := by omega
@@ -73,10 +73,10 @@ theorem invariantQuotient_quadratic (H : Subgroup (LinearMap.GeneralLinearGroup 
       (V ⧸ W) →ₗ[K] V ⧸ W) - 1) ^ 2 = 0 := by
   ext v
   have := congrArg (fun φ : Module.End K V => φ v) hg
-  simp only [sq, Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+  simp only [sq, mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
     LinearMap.zero_apply, map_sub] at this
   simp only [sq, LinearMap.coe_comp, Function.comp_apply, Submodule.mkQ_apply,
-    Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply, invariantQuotient_apply_mk,
+    mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self, invariantQuotient_apply_mk,
     LinearMap.zero_apply, ← Submodule.Quotient.mk_sub, map_sub]
   rw [this, Submodule.Quotient.mk_zero]
 

@@ -33,7 +33,7 @@ theorem le_of_perfect_of_relIndex_le_two {Y Y₀ : Subgroup G} (hY : ⁅Y, Y⁆ 
         · show Nat.card (↥Y ⧸ H) = 2
           exact h2'
       let _ : CommGroup (↥Y ⧸ H) := IsCyclic.commGroup
-      have hk := Abelianization.commutator_subset_ker (QuotientGroup.mk' H)
+      have hk := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' H)
       rw [Group.isPerfect_def.mp hP] at hk
       rw [QuotientGroup.ker_mk'] at hk
       exact eq_top_iff.mpr hk

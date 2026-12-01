@@ -20,8 +20,7 @@ theorem mem_R0' (w : List (Fin 8 × Bool)) (hw : w ∈ R0') :
       (w.all fun l => l.1 ≠ 1) ||
         (w.any (fun l => l.1 = 1) && w.all fun l => l.1 ≠ 5) ||
           decide (w = sbWord)) = true := by
-    simp only [R0', TauCeti.GroupPresentation.relators_def,
-      TauCeti.Sporadic.Thompson.presentation, TauCeti.Sporadic.Thompson.relatorList,
+    simp only [R0', TauCeti.Sporadic.Thompson.relatorList,
       TauCeti.Sporadic.Thompson.relatorsOne, TauCeti.Sporadic.Thompson.relatorsTwo,
       TauCeti.Sporadic.Thompson.relatorsThree, TauCeti.Sporadic.Thompson.relatorsFour,
       TauCeti.Sporadic.Thompson.relatorsFive, TauCeti.Sporadic.Thompson.relatorsSix,

@@ -91,7 +91,7 @@ theorem le_centralizer_of_isPerfect {G : Type*} [Group G] {D : Subgroup G} [Grou
               group) }
   have hker : c.ker = ⊤ := by
     rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := D)]
-    exact Abelianization.commutator_subset_ker c
+    exact Group.Abelianization.commutator_le_ker c
   intro d hd
   have h1 : c ⟨d, hd⟩ = 1 := (MonoidHom.mem_ker).mp (hker ▸ Subgroup.mem_top _)
   have h3 : d * w * d⁻¹ * w⁻¹ = 1 := congrArg Subtype.val h1
@@ -250,7 +250,7 @@ theorem oddCenterFree : OddCenterFree := by
         let δ : D →* Fˣ := Matrix.GeneralLinearGroup.det.comp θ
         have hker : δ.ker = ⊤ := by
           rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := D)]
-          exact Abelianization.commutator_subset_ker δ
+          exact Group.Abelianization.commutator_le_ker δ
         have h1 : δ ⟨w, hwD⟩ = 1 := (MonoidHom.mem_ker).mp (hker ▸ Subgroup.mem_top _)
         exact h1
       have hc2 : c ^ 2 = 1 := by

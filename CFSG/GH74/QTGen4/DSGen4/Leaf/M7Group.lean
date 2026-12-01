@@ -314,14 +314,16 @@ theorem actHom_eq_one_iff {P E K : Subgroup G} [(K.subgroupOf E).Normal]
     exact E.mul_mem ((Subgroup.mem_normalizer_iff.mp (hPE p.2) e).mp he) (E.inv_mem he)
   have hiff : ∀ (x z : ↥E), x⁻¹ * (z * x) ∈ K.subgroupOf E ↔ z ∈ K.subgroupOf E := by
     intro x z
+    have hN : (K.subgroupOf E).Normal := inferInstance
     constructor
     · intro h
       have h' : x * (x⁻¹ * (z * x)) * x⁻¹ ∈ K.subgroupOf E :=
-        Subgroup.Normal.conj_mem inferInstance _ h x
-      simpa using h'
+        hN.conj_mem _ h x
+      have h'' : x * (x⁻¹ * (z * x)) * x⁻¹ = z := by group
+      rwa [h''] at h'
     · intro h
       have h' : x⁻¹ * z * x⁻¹⁻¹ ∈ K.subgroupOf E :=
-        Subgroup.Normal.conj_mem inferInstance _ h x⁻¹
+        hN.conj_mem _ h x⁻¹
       simpa [mul_assoc] using h'
   have key : ∀ x : ↥E,
       (QuotientGroup.mk (conjE hPE p x) : ↥E ⧸ K.subgroupOf E) = QuotientGroup.mk x ↔
@@ -382,8 +384,9 @@ theorem finite_mulAut_of_finite {W : Type*} [Group W] [Finite W] : Finite (MulAu
   Finite.of_injective (fun _f : MulAut W => (_f : W → W))
     (fun _f _g hfg => MulEquiv.ext (fun x => congrFun hfg x))
 
-theorem Ctx.relIndex_sixteen [Finite4 G] [DSLeaf LeafFrattiniFaithful] [DSLeaf LeafRankBounds]
-    (h : Ctx L P d k t) : (dsFrattini (pCoreOf 2 P)).relIndex (pCoreOf 2 P) = 16 := by
+theorem Ctx.relIndex_sixteen [Finite4 G] (hFrattiniFaithful : DSLeaf LeafFrattiniFaithful)
+    (hRankBounds : DSLeaf LeafRankBounds) (h : Ctx L P d k t) :
+    (dsFrattini (pCoreOf 2 P)).relIndex (pCoreOf 2 P) = 16 := by
   have hQ : IsPGroup 2 (pCoreOf 2 P) := CFSG.RankThree.PartOne.SectionalRank.isPGroup_pCoreOf 2 P
   have hPQ : P ≤ Subgroup.normalizer ((pCoreOf 2 P : Subgroup G) : Set G) :=
     CFSG.RankThree.PartOne.SectionalRank.le_normalizer_pCoreOf 2 P
@@ -394,7 +397,7 @@ theorem Ctx.relIndex_sixteen [Finite4 G] [DSLeaf LeafFrattiniFaithful] [DSLeaf L
   have : ((dsFrattini (pCoreOf 2 P)).subgroupOf (pCoreOf 2 P)).Normal :=
     hsec.normal_subgroupOf
   have hle : (dsFrattini (pCoreOf 2 P)).relIndex (pCoreOf 2 P) ≤ 16 :=
-    (rank_bounds (G := G)).1 _ hQ
+    (rank_bounds hRankBounds (G := G)).1 _ hQ
   have hpow : ∀ a : ↥(pCoreOf 2 P) ⧸ (dsFrattini (pCoreOf 2 P)).subgroupOf (pCoreOf 2 P),
       a ^ 2 = 1 := by
     intro a
@@ -442,7 +445,7 @@ theorem Ctx.relIndex_sixteen [Finite4 G] [DSLeaf LeafFrattiniFaithful] [DSLeaf L
   have hker : ∀ p : ↥P, actHom hPQ hPΦ p = 1 ↔ (p : G) ∈ pCoreOf 2 P := by
     intro p
     rw [actHom_eq_one_iff hPQ hPΦ p]
-    exact ⟨fun hp => frattini_faithful h.hchar (p : G) p.2 hp,
+    exact ⟨fun hp => frattini_faithful hFrattiniFaithful h.hchar (p : G) p.2 hp,
       fun hp q hq => frattiniChief_comm_mem (pCoreOf 2 P) hQ hp hq⟩
   obtain ⟨ha3, ha1, hb3, hb1, -, hca, hba, hbc, -, -⟩ := h.rel (actHom hPQ hPΦ) hker
   obtain ⟨hne1, hne2⟩ := ne_and_ne_sq_of_inverts ha3 ha1 hca hbc

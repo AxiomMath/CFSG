@@ -277,14 +277,14 @@ theorem isCompl_fixSp_range_nu (g : V ≃ₗ[ZMod 2] V) (hg : Odd (orderOf g)) :
       intro i
       induction i with
       | zero => simp
-      | succ i ih => rw [pow_succ', LinearEquiv.mul_apply, ih, hv]
+      | succ i ih => rw [pow_succ', mul_apply_eq_comp, ih, hv]
     simp only [e, this, Finset.sum_const, Finset.card_range]
     rw [← Nat.cast_smul_eq_nsmul (ZMod 2), hnodd, one_smul]
   have hen : ∀ w, e (nu g w) = 0 := by
     intro w
     have hcomm : ∀ i : ℕ, (g ^ i) (g w) = g ((g ^ i) w) := by
       intro i
-      rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← pow_succ, ← pow_succ']
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← pow_succ, ← pow_succ']
     rw [nu_apply]
     simp only [e, map_sub, Finset.sum_sub_distrib, hcomm]
     have : ∑ i ∈ Finset.range n, g ((g ^ i) w) = g (e w) := by
@@ -298,7 +298,7 @@ theorem isCompl_fixSp_range_nu (g : V ≃ₗ[ZMod 2] V) (hg : Odd (orderOf g)) :
     | zero => simp
     | succ i ih =>
       have e1 : v - (g ^ (i + 1)) v = -(nu g v) + g (v - (g ^ i) v) := by
-        rw [nu_apply, pow_succ', LinearEquiv.mul_apply, map_sub]
+        rw [nu_apply, pow_succ', mul_apply_eq_comp, map_sub]
         abel
       rw [e1]
       refine add_mem (neg_mem ⟨v, rfl⟩) ?_
@@ -442,7 +442,7 @@ theorem stable_pow_six {a : V ≃ₗ[ZMod 2] V} {N : Submodule (ZMod 2) V}
     | zero => intro x; simp
     | succ n ih =>
       intro x
-      rw [pow_succ', pow_succ', Equiv.Perm.mul_apply, LinearEquiv.mul_apply, ← ih x]
+      rw [pow_succ', pow_succ', Equiv.Perm.mul_apply, mul_apply_eq_comp, ← ih x]
       rfl
   intro v hv
   by_cases h0 : v = 0
@@ -467,7 +467,7 @@ theorem orderOf_mul_ne_five {j₁ j₂ : V ≃ₗ[ZMod 2] V} (h₁ : j₁ * j₁
   have hmem : ∀ v, a v - v ∈ N := by
     intro v
     have e : a v - v = nu j₁ (j₂ v) + nu j₂ v := by
-      rw [ha, LinearEquiv.mul_apply, nu_apply, nu_apply]
+      rw [ha, mul_apply_eq_comp, nu_apply, nu_apply]
       abel
     rw [e]
     exact Submodule.add_mem _ (Submodule.mem_sup_left ⟨_, rfl⟩) (Submodule.mem_sup_right ⟨_, rfl⟩)
@@ -483,7 +483,7 @@ theorem orderOf_mul_ne_five {j₁ j₂ : V ≃ₗ[ZMod 2] V} (h₁ : j₁ * j₁
     | succ i ih =>
       intro v
       have e : (a ^ (i + 1)) v - v = a ((a ^ i) v - v) + (a v - v) := by
-        rw [pow_succ', LinearEquiv.mul_apply, map_sub]
+        rw [pow_succ', mul_apply_eq_comp, map_sub]
         abel
       rw [e]
       exact N.add_mem (hstab _ (ih v)) (hmem v)
@@ -492,7 +492,7 @@ theorem orderOf_mul_ne_five {j₁ j₂ : V ≃ₗ[ZMod 2] V} (h₁ : j₁ * j₁
     intro v
     have hw : (a ^ 6) v - v ∈ N := hpow 6 v
     have e1 : (a ^ 12) v = (a ^ 6) ((a ^ 6) v) := by
-      rw [show (12 : ℕ) = 6 + 6 by norm_num, pow_add, LinearEquiv.mul_apply]
+      rw [show (12 : ℕ) = 6 + 6 by norm_num, pow_add, mul_apply_eq_comp]
     have e2 : (a ^ 6) ((a ^ 6) v) = v := by
       set w : V := (a ^ 6) v - v with hwdef
       have hv : (a ^ 6) v = v + w := by rw [hwdef]; abel

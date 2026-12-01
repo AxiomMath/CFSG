@@ -351,7 +351,7 @@ private theorem exists_linear_det_one {W : Type} [CommGroup W] [Finite W]
   have hLpow : L ^ (2 ^ k) = 1 := by
     apply LinearEquiv.ext
     intro x
-    rw [LinearEquiv.coe_pow, hLfun]
+    rw [FunLike.coe_pow_eq_iterate, hLfun]
     change ((coordAddEquiv e f)^[2 ^ k]) x = x
     rw [coordAddEquiv_iterate_eq_id e f hfpow]
     rfl

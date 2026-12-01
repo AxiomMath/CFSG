@@ -27,7 +27,7 @@ theorem spinAction_jFour_vec (h2 : (2 : K) = 0) (m : Fin (4 - 1)) (r : Bool) :
       minusVec 4 m (!r) := by
   have e := (minusFrame 4 b c).spinAction_shortWeyl_vec 2 true m r
   simp only [minusFrame_vec, longWeylSign_eq_one h2, one_smul] at e
-  rw [jFour, map_mul, LinearEquiv.mul_apply, e, spinAction_wSwap_vec h2]
+  rw [jFour, map_mul, mul_apply_eq_comp, e, spinAction_wSwap_vec h2]
   fin_cases m <;> simp [shortWeylBool]
 
 theorem jFour_conj_lr (h2 : (2 : K) = 0) {i j : Fin (4 - 1)} (hij : i ≠ j) (s t : Bool) :

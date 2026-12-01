@@ -62,6 +62,7 @@ theorem ivk73_alt : ∀ n : ℕ, 7 ≤ n → n ≤ 11 →
       intro hK
       obtain ⟨a, b, hab⟩ := h.K_quasi.2.2
       have : Subsingleton ↥K := by rw [hK]; infer_instance
+      have : Subsingleton (↥K ⧸ Subgroup.center ↥K) := Quotient.instSubsingletonQuotient _
       exact hab (Subsingleton.elim _ _)
     have hK1' : K.map ι ≠ ⊥ := by
       intro hK

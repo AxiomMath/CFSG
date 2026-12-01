@@ -114,7 +114,7 @@ theorem tauMat_mem_dyadic : ∀ x y, tauMat x y ∈ dyadic :=
 theorem diagonal_tnorm : diagonal tnorm = diag2 1 (diag2 ((2 : ℚ) • 1) (diag2 1 1)) := by
   ext x y
   rcases x with i | q | q | o <;> rcases y with j | q' | q' | o' <;>
-    simp [diag2, diagonal_apply, tnorm, one_apply]
+    simp [diag2, diagonal_apply, tnorm, Matrix.one_apply]
 
 theorem tauMat_mul_diagonal_tnorm : tauMat * diagonal tnorm * tauMatᵀ = diagonal tnorm := by
   rw [diagonal_tnorm, tauMat, diag2_transpose, diag2_transpose, diag2_transpose, diag2_mul,
@@ -125,7 +125,7 @@ theorem tauMat_mul_diagonal_tnorm : tauMat * diagonal tnorm * tauMatᵀ = diagon
 theorem tauMat_diag_apply (i : Fin 24) (y : TIdx) :
     tauMat (.inl i) y = if y = .inl i then 1 else 0 := by
   rcases y with j | q | q | o
-  · simp [tauMat, diag2_apply_inl_inl, one_apply, eq_comm]
+  · simp [tauMat, diag2_apply_inl_inl, Matrix.one_apply, eq_comm]
   · simp [tauMat, diag2_apply_inl_inr]
   · simp [tauMat, diag2_apply_inl_inr]
   · simp [tauMat, diag2_apply_inl_inr]
@@ -134,7 +134,7 @@ theorem tauMat_pair_apply (p : LtPair) (k : Fin 3) (y : TIdx) :
     tauMat (.inr (.inl (p, k))) y = if y = .inr (.inl (p, k + 1)) then 1 else 0 := by
   rcases y with j | ⟨p', k'⟩ | q | o
   · simp [tauMat, diag2_apply_inr_inl]
-  · simp only [tauMat, diag2_apply_inr_inr, diag2_apply_inl_inl, pairBlock, kron1_apply, one_apply,
+  · simp only [tauMat, diag2_apply_inr_inr, diag2_apply_inl_inl, pairBlock, kron1_apply, Matrix.one_apply,
       cyc3_apply, Sum.inr.injEq, Sum.inl.injEq, Prod.mk.injEq]
     by_cases hp : p = p' <;> by_cases hk : k' = k + 1 <;> simp [hp, hk, eq_comm]
   · simp [tauMat, diag2_apply_inr_inr, diag2_apply_inl_inr]
@@ -146,7 +146,7 @@ theorem tauMat_odd_apply (c : C₀) (i : Fin 24) (k : Fin 3) (y : TIdx) :
   rcases y with j | q | ⟨c', i', k'⟩ | o
   · simp [tauMat, diag2_apply_inr_inl]
   · simp [tauMat, diag2_apply_inr_inr, diag2_apply_inr_inl]
-  · simp only [tauMat, diag2_apply_inr_inr, diag2_apply_inl_inl, oddBlock, kron1_apply, one_apply,
+  · simp only [tauMat, diag2_apply_inr_inr, diag2_apply_inl_inl, oddBlock, kron1_apply, Matrix.one_apply,
       cyc3_apply, Sum.inr.injEq, Sum.inl.injEq, Prod.mk.injEq]
     by_cases hc : c = c' <;> by_cases hi : i = i' <;> by_cases hk : k' = k + 1 <;>
       simp [hc, hi, hk, eq_comm]

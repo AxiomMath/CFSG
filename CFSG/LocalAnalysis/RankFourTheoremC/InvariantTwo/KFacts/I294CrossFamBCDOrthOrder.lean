@@ -18,7 +18,13 @@ theorem padicValNat_div_of_dvd {A g : ℕ} (hg : g ∣ A) (hpg : ¬ p ∣ g) (hA
   have h1 : A = A / g * g := (Nat.div_mul_cancel hg).symm
   have h2 : A / g ≠ 0 := fun h => hA (by rw [h1, h, zero_mul])
   conv_rhs => rw [h1]
-  rw [padicValNat.mul h2 hg0, padicValNat.eq_zero_of_not_dvd hpg, add_zero]
+  have hmul : padicValNat p (A / g * g) = padicValNat p (A / g) + padicValNat p g := by
+    simp only [Nat.padicValNat_def]
+    exact Nat.multiplicity_mul h2 hg0
+  have hz : padicValNat p g = 0 := by
+    simp only [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd hpg
+  rw [hmul, hz, add_zero]
 
 theorem padicValNat_sq_sub_one_eq (hp5 : 5 ≤ p) (heo : Odd e)
     (hpe : ∀ j : ℕ, p ∣ Q ^ j - 1 ↔ e ∣ j) (hQ : 1 < Q) {j : ℕ} (hj : 1 ≤ j) :
@@ -29,9 +35,15 @@ theorem padicValNat_sq_sub_one_eq (hp5 : 5 ≤ p) (heo : Odd e)
     have := Nat.sq_sub_sq (Q ^ j) 1
     simpa using this
   have hlt : 0 < Q ^ j - 1 := Nat.sub_pos_of_lt (Nat.one_lt_pow (by omega) hQ)
-  rw [hfac, padicValNat.mul (by omega) hlt.ne',
-    padicValNat.eq_zero_of_not_dvd (not_dvd_pow_add_one_of_odd hp5 heo hpe j (by omega)),
-    zero_add]
+  have hmul : padicValNat p ((Q ^ j + 1) * (Q ^ j - 1)) =
+      padicValNat p (Q ^ j + 1) + padicValNat p (Q ^ j - 1) := by
+    simp only [Nat.padicValNat_def]
+    exact Nat.multiplicity_mul (by omega) hlt.ne'
+  have hz : padicValNat p (Q ^ j + 1) = 0 := by
+    simp only [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd
+      (not_dvd_pow_add_one_of_odd hp5 heo hpe j (by omega))
+  rw [hfac, hmul, hz, zero_add]
 
 theorem padicValNat_prod_sq_sub_one (hp5 : 5 ≤ p) (heo : Odd e)
     (hpe : ∀ j : ℕ, p ∣ Q ^ j - 1 ↔ e ∣ j) (hQ : 1 < Q) (n : ℕ) :
@@ -71,10 +83,15 @@ theorem padicValNat_ordBC (hp5 : 5 ≤ p) (heo : Odd e) (hpe : ∀ j : ℕ, p �
       Finset.dvd_prod_of_mem (fun i => Q ^ (2 * i) - 1) (Finset.mem_Icc.2 ⟨le_rfl, hr⟩)
     exact Dvd.dvd.mul_left (h1.trans (h2.trans h3)) _
   unfold ordBC
-  rw [padicValNat_div_of_dvd hdvd (not_dvd_gcd_two hp5 _) hA,
-    padicValNat.mul (pow_ne_zero _ (by omega)) hprod0,
-    padicValNat.eq_zero_of_not_dvd (fun h => hpQ (hp.out.dvd_of_dvd_pow h)), zero_add,
-    padicValNat_prod_sq_sub_one hp5 heo hpe hQ]
+  rw [padicValNat_div_of_dvd hdvd (not_dvd_gcd_two hp5 _) hA]
+  have hmul : padicValNat p (Q ^ (r * r) * ∏ i ∈ Finset.Icc 1 r, (Q ^ (2 * i) - 1)) =
+      padicValNat p (Q ^ (r * r)) + padicValNat p (∏ i ∈ Finset.Icc 1 r, (Q ^ (2 * i) - 1)) := by
+    simp only [Nat.padicValNat_def]
+    exact Nat.multiplicity_mul (pow_ne_zero _ (by omega)) hprod0
+  have hz : padicValNat p (Q ^ (r * r)) = 0 := by
+    simp only [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd (fun h => hpQ (hp.out.dvd_of_dvd_pow h))
+  rw [hmul, hz, zero_add, padicValNat_prod_sq_sub_one hp5 heo hpe hQ]
 
 theorem padicValNat_ordD (hp5 : 5 ≤ p) (heo : Odd e) (hpe : ∀ j : ℕ, p ∣ Q ^ j - 1 ↔ e ∣ j)
     (hpQ : ¬ p ∣ Q) (hQ : 1 < Q) {r : ℕ} (hr : 1 ≤ r) :
@@ -93,11 +110,20 @@ theorem padicValNat_ordD (hp5 : 5 ≤ p) (heo : Odd e) (hpe : ∀ j : ℕ, p ∣
     Dvd.dvd.mul_right (Dvd.dvd.mul_left (Nat.gcd_dvd_right _ _) _) _
   unfold ordD
   rw [padicValNat_div_of_dvd hdvd (not_dvd_gcd_four hp5 _) hA, Nat.add_sub_cancel] at *
-  rw [padicValNat.mul (mul_ne_zero (pow_ne_zero _ (by omega)) hr1) hprod0,
-    padicValNat.mul (pow_ne_zero _ (by omega)) hr1,
-    padicValNat.eq_zero_of_not_dvd (fun h => hpQ (hp.out.dvd_of_dvd_pow h)), zero_add,
-    padicValNat_prod_sq_sub_one hp5 heo hpe hQ, Finset.sum_Ioc_succ_top (Nat.zero_le r'),
-    add_comm]
+  have hmul1 : padicValNat p (Q ^ ((r' + 1) * r') * (Q ^ (r' + 1) - 1) * ∏ i ∈ Finset.Icc 1 r', (Q ^ (2 * i) - 1)) =
+      padicValNat p (Q ^ ((r' + 1) * r') * (Q ^ (r' + 1) - 1)) +
+        padicValNat p (∏ i ∈ Finset.Icc 1 r', (Q ^ (2 * i) - 1)) := by
+    simp only [Nat.padicValNat_def]
+    exact Nat.multiplicity_mul (mul_ne_zero (pow_ne_zero _ (by omega)) hr1) hprod0
+  have hmul2 : padicValNat p (Q ^ ((r' + 1) * r') * (Q ^ (r' + 1) - 1)) =
+      padicValNat p (Q ^ ((r' + 1) * r')) + padicValNat p (Q ^ (r' + 1) - 1) := by
+    simp only [Nat.padicValNat_def]
+    exact Nat.multiplicity_mul (pow_ne_zero _ (by omega)) hr1
+  have hz : padicValNat p (Q ^ ((r' + 1) * r')) = 0 := by
+    simp only [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd (fun h => hpQ (hp.out.dvd_of_dvd_pow h))
+  rw [hmul1, hmul2, hz, zero_add, padicValNat_prod_sq_sub_one hp5 heo hpe hQ,
+    Finset.sum_Ioc_succ_top (Nat.zero_le r'), add_comm]
 
 theorem padicValNat_ordTwistedD (hp5 : 5 ≤ p) (heo : Odd e)
     (hpe : ∀ j : ℕ, p ∣ Q ^ j - 1 ↔ e ∣ j) (hpQ : ¬ p ∣ Q) (hQ : 1 < Q) {r : ℕ} (hr : 1 ≤ r) :
@@ -116,11 +142,23 @@ theorem padicValNat_ordTwistedD (hp5 : 5 ≤ p) (heo : Odd e)
     Dvd.dvd.mul_right (Dvd.dvd.mul_left (Nat.gcd_dvd_right _ _) _) _
   unfold ordTwistedD
   rw [padicValNat_div_of_dvd hdvd (not_dvd_gcd_four hp5 _) hA, Nat.add_sub_cancel] at *
-  rw [padicValNat.mul (mul_ne_zero (pow_ne_zero _ (by omega)) hr1) hprod0,
-    padicValNat.mul (pow_ne_zero _ (by omega)) hr1,
-    padicValNat.eq_zero_of_not_dvd (fun h => hpQ (hp.out.dvd_of_dvd_pow h)), zero_add,
-    padicValNat.eq_zero_of_not_dvd (not_dvd_pow_add_one_of_odd hp5 heo hpe (r' + 1) (by omega)),
-    zero_add, padicValNat_prod_sq_sub_one hp5 heo hpe hQ]
+  have hmul1 : padicValNat p (Q ^ ((r' + 1) * r') * (Q ^ (r' + 1) + 1) * ∏ i ∈ Finset.Icc 1 r', (Q ^ (2 * i) - 1)) =
+      padicValNat p (Q ^ ((r' + 1) * r') * (Q ^ (r' + 1) + 1)) +
+        padicValNat p (∏ i ∈ Finset.Icc 1 r', (Q ^ (2 * i) - 1)) := by
+    simp only [Nat.padicValNat_def]
+    exact Nat.multiplicity_mul (mul_ne_zero (pow_ne_zero _ (by omega)) hr1) hprod0
+  have hmul2 : padicValNat p (Q ^ ((r' + 1) * r') * (Q ^ (r' + 1) + 1)) =
+      padicValNat p (Q ^ ((r' + 1) * r')) + padicValNat p (Q ^ (r' + 1) + 1) := by
+    simp only [Nat.padicValNat_def]
+    exact Nat.multiplicity_mul (pow_ne_zero _ (by omega)) hr1
+  have hz : padicValNat p (Q ^ ((r' + 1) * r')) = 0 := by
+    simp only [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd (fun h => hpQ (hp.out.dvd_of_dvd_pow h))
+  have hz2 : padicValNat p (Q ^ (r' + 1) + 1) = 0 := by
+    simp only [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd
+      (not_dvd_pow_add_one_of_odd hp5 heo hpe (r' + 1) (by omega))
+  rw [hmul1, hmul2, hz, zero_add, hz2, zero_add, padicValNat_prod_sq_sub_one hp5 heo hpe hQ]
 
 end Order
 

@@ -338,7 +338,7 @@ public theorem theorem_12_11_source_leaf
         exact hS_ML.trans (inf_le_left.trans hMnormK)
       have hKsolv : Group.IsSolvable K := by
         let : Group.IsNilpotent K := hK.1.2.2.1
-        exact IsNilpotent.to_isSolvable
+        exact Group.IsNilpotent.to_isSolvable
       have haction : Section9.frobeniusActionData S P0 A K :=
         ⟨hcompP0A, hfrobP0A, hS_norm_K, hKsolv, hcopKS⟩
       rcases hTypeIM with ⟨U, U1, U0, hF, _hTypeICases⟩

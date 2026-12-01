@@ -32,6 +32,20 @@ theorem finite_spin_minus {n : ℕ} (hadm : StatedLieAdmissible .POmegaMinus n 3
     Finite (spinGroup (quadMinus n 𝔽₃ (minusCoeffs 3 1).1 (minusCoeffs 3 1).2)) :=
   ModelFacts.finite_modelUniv (t := .POmegaMinus) (by norm_num) Nat.prime_three trivial hadm
 
+theorem finite_spin_odd_three : Finite (spinGroup (quadOdd 3 𝔽₃)) :=
+  finite_spin_odd ⟨Nat.prime_three, le_rfl, le_rfl, by norm_num⟩
+
+theorem finite_spin_minus_four : Finite
+    (spinGroup (quadMinus 4 𝔽₃ (minusCoeffs 3 1).1 (minusCoeffs 3 1).2)) :=
+  finite_spin_minus ⟨Nat.prime_three, le_rfl, le_rfl⟩
+
+instance Q3EXOrthSmall_finiteSpinOddThree : Finite (spinGroup (quadOdd 3 𝔽₃)) :=
+  finite_spin_odd_three
+
+instance Q3EXOrthSmall_finiteSpinMinusFour : Finite
+    (spinGroup (quadMinus 4 𝔽₃ (minusCoeffs 3 1).1 (minusCoeffs 3 1).2)) :=
+  finite_spin_minus_four
+
 theorem central3_odd {n : ℕ} (hadm : StatedLieAdmissible .POmegaOdd n 3 1)
     [Finite (spinGroup (quadOdd n 𝔽₃))] :
     Central3 (spinAction (quadOdd n 𝔽₃)) (fundamentalSubgroups .POmegaOdd (oddDatum n 𝔽₃))
@@ -106,7 +120,7 @@ end Quotients
 section Fixed
 
 theorem oddTwinFixed3_spin (hadm : StatedLieAdmissible .POmegaOdd 3 3 1)
-    [Finite (spinGroup (quadOdd 3 𝔽₃))] {X : Type} [Group X]
+    {X : Type} [Group X]
     (ψ : spinGroup (quadOdd 3 𝔽₃) →* X)
     (hψker : ψ.ker ≤ Subgroup.center (spinGroup (quadOdd 3 𝔽₃)))
     (σ : X ≃* X) (hσ2 : ∀ x, σ (σ x) = x) (hσr : ∀ k, σ (ψ k) ∈ ψ.range)
@@ -164,7 +178,6 @@ theorem oddTwinFixed3_spin (hadm : StatedLieAdmissible .POmegaOdd 3 3 1)
   rw [← hαψ, hfixR' r' hr']
 
 theorem minusTwinFixed3_spin (hadm : StatedLieAdmissible .POmegaMinus 4 3 1)
-    [Finite (spinGroup (quadMinus 4 𝔽₃ (minusCoeffs 3 1).1 (minusCoeffs 3 1).2))]
     {X : Type} [Group X]
     (ψ : spinGroup (quadMinus 4 𝔽₃ (minusCoeffs 3 1).1 (minusCoeffs 3 1).2) →* X)
     (hψker : ψ.ker ≤ Subgroup.center

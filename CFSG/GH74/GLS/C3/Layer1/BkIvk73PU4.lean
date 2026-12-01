@@ -213,7 +213,8 @@ theorem RN_inf_centralizer_conj {x n : G} (hn : n ∈ NW x) (y : G) :
       (RN x ⊓ centralizer ({y} : Set G)).map (MulAut.conj n).toMonoidHom := by
   ext u
   rw [mem_map_conjHom_iff, Subgroup.mem_inf, Subgroup.mem_inf,
-    Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+    Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
+    commute_iff_eq, commute_iff_eq]
   have hnR := mem_normalizer_RN hn
   have h1 : u ∈ RN x ↔ n⁻¹ * u * n ∈ RN x := by
     simpa using Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hnR) u

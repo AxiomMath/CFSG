@@ -36,7 +36,7 @@ theorem natVia_top_of_swap {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, 
     exact hτ1 (MulEquiv.ext fun x => (h x).trans rfl)
   have hwr : autRep H τ (Additive.ofMul v) - Additive.ofMul v ∈
       LinearMap.range (autRep H τ - 1) :=
-    ⟨Additive.ofMul v, by rw [LinearMap.sub_apply, Module.End.one_apply]⟩
+    ⟨Additive.ofMul v, by rw [LinearMap.sub_apply, one_apply_eq_self]⟩
   have hw0 : autRep H τ (Additive.ofMul v) - Additive.ofMul v ≠ 0 := by
     rw [sub_ne_zero, autRep_apply, toMul_ofMul]
     exact fun h => hv (Additive.ofMul.injective h)

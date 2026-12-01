@@ -70,7 +70,7 @@ theorem card_le_length_mul_card_inf_centralizer {K : Subgroup G} {y : G} {l : Li
   have hstab : MulAction.stabilizer K y = (centralizer {y}).subgroupOf K := by
     ext x
     rw [MulAction.mem_stabilizer_iff, hsmul, mem_subgroupOf, mem_centralizer_singleton_iff,
-      mul_inv_eq_iff_eq_mul]
+      commute_iff_eq, mul_inv_eq_iff_eq_mul]
   have horb : MulAction.orbit K y ⊆ (l.toFinset : Set G) := by
     rintro _ ⟨x, rfl⟩
     change x • y ∈ _
@@ -203,7 +203,7 @@ theorem mem_centralizer_of {k : G} (hz : k * z₀ = z₀ * k) (hv : k * v = v * 
     · simp
     · exact hz.symm
     · exact hv.symm
-    · rw [mul_assoc, ← hv, ← mul_assoc, ← hz, mul_assoc]
+    · rw [commute_iff_eq, mul_assoc, ← hv, ← mul_assoc, ← hz, mul_assoc]
   exact mem_centralizer_iff.mpr fun y hy => mem_centralizer_singleton_iff.mp (hle hy)
 
 theorem le_centralizer :
@@ -432,7 +432,7 @@ theorem not_isPGroup (hS : Setting310 A R g T V₀) (hD : IIbData A R T V₀ P t
     by_cases hk₀X : k₀ ∈ rankTwoX A
     · exact ⟨k₀, mem_inf.mpr ⟨hk₀X, mem_centralizer_singleton_iff.mpr hk₀z⟩, hk₀v⟩
     · refine ⟨k₀ * σ, mem_inf.mpr ⟨hS.mul_mem_X_of_not_mem hD.outer hk₀X hσX, ?_⟩, ?_⟩
-      · rw [mem_centralizer_singleton_iff, mul_assoc, hσz, ← mul_assoc, hk₀z, mul_assoc]
+      · rw [mem_centralizer_singleton_iff, commute_iff_eq, mul_assoc, hσz, ← mul_assoc, hk₀z, mul_assoc]
       · rwa [show k₀ * σ * v * (k₀ * σ)⁻¹ = k₀ * (σ * v * σ⁻¹) * k₀⁻¹ by group, hσv]
   intro hK2
   have hsylX : IsSylowOf 2 ((P ⊔ zpowers t) ⊓ rankTwoX A) (rankTwoX A) :=

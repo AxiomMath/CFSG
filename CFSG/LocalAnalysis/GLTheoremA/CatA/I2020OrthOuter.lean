@@ -50,7 +50,7 @@ private theorem pComponent_eq_bot_or_eq_subfield {K : Type} [Field K] [Finite K]
   have : Group.IsSolvable
       (↥(subfieldFixedGroup k Q₀ Q) ⧸
         (subfieldDerivedImage k hext).subgroupOf (subfieldFixedGroup k Q₀ Q)) :=
-    IsNilpotent.to_isSolvable
+    Group.IsNilpotent.to_isSolvable
   have hfix : fixSubgroup (fieldAutT Q σ hQσ) = subfieldFixedGroup k Q₀ Q :=
     Subgroup.ext hfixiff
   have hperf : ⁅J, J⁆ = J := CFSG.LocalAnalysis.GLTheoremB.glaPComponent_perfect hJ
@@ -86,9 +86,10 @@ private theorem false_of_pComponent_subfield {K : Type} [Field K] [Finite K] {d 
       rw [hbot]
       change Subsingleton (↥(⊥ : Subgroup (matrixProjectiveDerived Q)) ⧸
         GLAPPrimeCore p ↥(⊥ : Subgroup (matrixProjectiveDerived Q)))
-      infer_instance
-    have : Subsingleton (PQuot p J ⧸ Subgroup.center (PQuot p J)) := inferInstance
-    exact (not_subsingleton_iff_nontrivial.mpr hq'.2.toNontrivial) inferInstance
+      exact Quotient.instSubsingletonQuotient _
+    have hsub : Subsingleton (PQuot p J ⧸ Subgroup.center (PQuot p J)) :=
+      Quotient.instSubsingletonQuotient _
+    exact (not_subsingleton_iff_nontrivial.mpr hq'.2.toNontrivial) (hbot ▸ hsub)
   have hJ₀ : J = subfieldDerivedImage k hext := hcases.resolve_left hJne
   rw [hJ₀] at hJ hJT
   obtain ⟨⟨-, hJs, hnonab⟩, -, hfixiff, hJ₀N, hJ₀norm, hquot, -⟩ := hconc
@@ -104,10 +105,11 @@ private theorem false_of_pComponent_subfield {K : Type} [Field K] [Finite K] {d 
           GLAPPrimeCore p ↥(subfieldDerivedImage k hext))
         rw [h]
         exact QuotientGroup.subsingleton_quotient_top
-      have : Subsingleton
+      have hsub : Subsingleton
           (PQuot p (subfieldDerivedImage k hext) ⧸
-            Subgroup.center (PQuot p (subfieldDerivedImage k hext))) := inferInstance
-      exact (not_subsingleton_iff_nontrivial.mpr hqJ.2.toNontrivial) inferInstance
+            Subgroup.center (PQuot p (subfieldDerivedImage k hext))) :=
+        Quotient.instSubsingletonQuotient _
+      exact (not_subsingleton_iff_nontrivial.mpr hqJ.2.toNontrivial) hsub
   have hZ : Subgroup.center ↥(subfieldDerivedImage k hext) = ⊥ :=
     CFSG.HardMathSupport.Dickson.I271.center_eq_bot_of_simple_nonab hnonab
   have hmodel' : StatedClassicalModel (PSimple p (subfieldDerivedImage k hext)) t n q f :=

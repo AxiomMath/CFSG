@@ -11,8 +11,8 @@ open CFSG.ComponentClassification.OuterAutomorphisms
 
 theorem factorization_card_titsD : (17971200 : ℕ).factorization 2 = 11 := by
   rw [Nat.factorization_def _ Nat.prime_two, show (17971200 : ℕ) = 2 ^ 11 * 8775 by norm_num,
-    padicValNat.mul (by positivity) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by decide)]
+    Nat.multiplicity_mul (by positivity) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by decide)]
 
 theorem CTI_Tits_model_outer_two_part_bound
     (T : Type) [Group T] (p f : ℕ)

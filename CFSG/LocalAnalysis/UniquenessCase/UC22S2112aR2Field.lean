@@ -112,7 +112,7 @@ theorem uc22s2112r2_exists_sub_one_sq {p : ℕ} [Fact p.Prime] {F : Type} [Field
     ⟨1, (Ideal.torsionOf_eq_bot_iff_of_isTorsionFree (ZMod p) (1 : F)).2 one_ne_zero⟩
   have hT : T ^ p = 1 := by
     ext t
-    rw [Module.End.pow_apply, Module.End.one_apply]
+    rw [pow_apply_eq_iterate, one_apply_eq_self]
     have h1 : ∀ k : ℕ, T^[k] t = (τ ^ k) t := by
       intro k
       induction k generalizing t with
@@ -140,7 +140,7 @@ theorem uc22s2112r2_exists_sub_one_sq {p : ℕ} [Fact p.Prime] {F : Type} [Field
       intro t ht
       apply key
       apply ih
-      rw [pow_succ, Module.End.mul_apply] at ht
+      rw [pow_succ, mul_apply_eq_comp] at ht
       exact ht
   apply hτ
   ext t

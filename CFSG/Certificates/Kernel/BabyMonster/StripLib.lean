@@ -587,8 +587,7 @@ theorem testBit_chunk (r q P : Nat) :
   have h63 : (P - 4032 * q) % 63 < 63 := Nat.mod_lt _ (by norm_num)
   rw [decide_eq_true h63, Bool.and_true]
   by_cases h1 : 4032 * q ≤ P <;> by_cases h2 : P - 4032 * q < 3969 <;>
-    by_cases h3 : (P - 4032 * q) % 64 = 0 <;> simp [h1, h2, h3]
-  all_goals omega
+    by_cases h3 : (P - 4032 * q) % 64 = 0 <;> simp [h1, h2, h3] ; omega
 
 theorem spreadRow_rec (r : Nat) : ∀ m P, (Nat.rec (motive := fun _ => Nat) (nat_lit 0)
     (fun q acc => Nat.lor acc (chunk r q)) m : Nat).testBit P = true ↔

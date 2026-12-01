@@ -30,7 +30,7 @@ theorem bridge_hom :
 private theorem presentation_eq : SporadicName.Co1.presentation = Sporadic.co1Presentation := rfl
 
 theorem generatorCount_eq : Sporadic.co1Presentation.generatorCount = co1Spec.m := by
-  simp [GroupPresentation.generatorCount, co1Spec]
+  simp [co1Spec]
 
 theorem relatorLetters_eq : Sporadic.co1Presentation.relatorLetters = co1Spec.rels := by
   rw [Sporadic.co1Presentation_relatorLetters]

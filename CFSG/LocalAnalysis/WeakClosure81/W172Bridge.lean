@@ -30,7 +30,8 @@ theorem w172_finrank_sp_le (S : Subgroup G) :
     rw [← h2, ← hcard]
     exact Subgroup.card_dvd_of_le inf_le_left
   unfold rk
-  exact (padicValNat_dvd_iff_le Nat.card_pos.ne').1 hdvd
+  rw [Nat.padicValNat_def]
+  exact (multiplicity_dvd_iff_le Nat.card_pos.ne').1 hdvd
 
 end ModDataE
 

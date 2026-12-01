@@ -214,8 +214,8 @@ private theorem exists_normal_range_hom {Z : Type*} [Group Z] {K E : Subgroup Z}
     refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
     · rw [hι_range]
       exact mem_range_conj_of_mem_sup_centralizer (hEsup (Subgroup.mem_inf.mp m.2).2) _
-    · rw [Subgroup.mem_centralizer_singleton_iff, hb_def, MonoidHom.comp_apply, ← map_mul,
-        ← map_mul]
+    · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hb_def,
+        MonoidHom.comp_apply, ← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp m.2).1)
   refine ⟨((Subgroup.normalizerMonoidHom K).comp (Subgroup.inclusion hMN)).codRestrict _ hψ₀D,

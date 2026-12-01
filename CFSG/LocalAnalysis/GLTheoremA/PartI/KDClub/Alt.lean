@@ -50,8 +50,7 @@ private theorem isSolvable_centralizer_alt {n : ℕ} (hn : n = 5 ∨ n = 6 ∨ n
     rintro _ ⟨x, hx, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hx
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have h := congrArg (fun y : alternatingGroup (Fin n) => (y : Equiv.Perm (Fin n))) hx
-    simpa using h
+    exact hx.map (alternatingGroup (Fin n)).subtype
   have ha1' : (a : Equiv.Perm (Fin n)) ≠ 1 := by
     intro h
     apply ha1

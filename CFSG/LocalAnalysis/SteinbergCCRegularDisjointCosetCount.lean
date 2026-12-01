@@ -68,7 +68,7 @@ theorem binary_regular_disjoint_subspace_coset_count {V : Type*} [AddCommGroup V
   have hdiffU : ∀ h ∈ H, ∀ x : V, h x - x ∈ U := by
     intro h hh x
     by_cases hne : h = 1
-    · rw [hne, LinearEquiv.coe_one, id, sub_self]
+    · rw [hne, FunLike.coe_one_eq_id, id, sub_self]
       exact U.zero_mem
     · rw [← (hkr h hh hne).2]
       exact ⟨x, rfl⟩

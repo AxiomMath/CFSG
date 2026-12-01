@@ -286,11 +286,14 @@ theorem ly_involution_data_five {K : Type} [Group K] [Finite K] (hK : IsSporadic
     have hle : (φ.comp (F.subgroupOf C).subtype).range ≤
         Subgroup.centralizer ({ū} : Set (Equiv.Perm (Fin 11))) := by
       rintro _ ⟨x, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, hū, MonoidHom.comp_apply, ← map_mul, ← map_mul]
-      congr 1
-      apply Subtype.ext
-      show ((x : ↥C) : K) * u = u * ((x : ↥C) : K)
-      exact (Subgroup.mem_centralizer_iff.1 hufF) _ (Subgroup.mem_subgroupOf.1 x.2)
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      have hcomm : ((F.subgroupOf C).subtype x : ↥C) * ⟨u, huC⟩ =
+          ⟨u, huC⟩ * ((F.subgroupOf C).subtype x : ↥C) :=
+        Subtype.ext ((Subgroup.mem_centralizer_iff.1 hufF) _ (Subgroup.mem_subgroupOf.1 x.2))
+      calc φ ((F.subgroupOf C).subtype x) * φ ⟨u, huC⟩
+          = φ (((F.subgroupOf C).subtype x) * ⟨u, huC⟩) := (map_mul φ _ _).symm
+        _ = φ (⟨u, huC⟩ * (F.subgroupOf C).subtype x) := by rw [hcomm]
+        _ = φ ⟨u, huC⟩ * φ ((F.subgroupOf C).subtype x) := map_mul φ _ _
     have h25 := Subgroup.card_dvd_of_le hle
     rw [hc, hF25] at h25
     exact not_dvd_card_centralizer_of_even_involution_five hū2 hūs h25

@@ -47,7 +47,7 @@ theorem blk3_mul (A' : Matrix (Fin r) (Fin r) K) (X' : Matrix (Fin r) (Fin ε) K
         (D * D') := by
   ext a b
   rcases a with i | k | i <;> rcases b with j | l | j <;>
-    simp [mul_apply, Fintype.sum_sum_type, Matrix.add_apply, add_assoc]
+    simp [Matrix.mul_apply, Fintype.sum_sum_type, Matrix.add_apply, add_assoc]
 
 theorem det_blk3 : (blk3 A X Y P Q D).det = A.det * P.det * D.det := by
   rw [blk3, det_fromBlocks_zero₂₁, det_fromBlocks_zero₂₁, mul_assoc]
@@ -57,7 +57,7 @@ end Blk3
 theorem conjTranspose_hypGram_mul_apply (h : UnitaryFieldData p f K)
     (M : Matrix (HypIndex r ε) (HypIndex r ε) K) (a b : HypIndex r ε) :
     ((M.map h.bar)ᵀ * hypGram r ε K * M) a b = ∑ x, h.bar (M x a) * M (hypPartner x) b := by
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   simp only [mul_hypGram_apply, transpose_apply, map_apply]
   exact Fintype.sum_equiv (Function.Involutive.toPerm _ hypPartner_involutive) _ _
     fun x => by simp
@@ -86,42 +86,42 @@ theorem blk3_gram_iff :
   set G := ((blk3 A X Y P Q D).map h.bar)ᵀ * hypGram r ε K * blk3 A X Y P Q D with hG
   have e11 : ∀ i j, G (.inl i) (.inl j) = 0 := by
     intro i j
-    simp [hG, Fintype.sum_sum_type, mul_apply]
+    simp [hG, Fintype.sum_sum_type, Matrix.mul_apply]
   have e12 : ∀ i l, G (.inl i) (.inr (.inl l)) = 0 := by
     intro i l
-    simp [hG, Fintype.sum_sum_type, mul_apply]
+    simp [hG, Fintype.sum_sum_type, Matrix.mul_apply]
   have e13 : ∀ i j, G (.inl i) (.inr (.inr j)) = ((A.map h.bar)ᵀ * D) i j := by
     intro i j
-    simp [hG, Fintype.sum_sum_type, mul_apply]
+    simp [hG, Fintype.sum_sum_type, Matrix.mul_apply]
   have e21 : ∀ k j, G (.inr (.inl k)) (.inl j) = 0 := by
     intro k j
-    simp [hG, Fintype.sum_sum_type, mul_apply]
+    simp [hG, Fintype.sum_sum_type, Matrix.mul_apply]
   have e22 : ∀ k l, G (.inr (.inl k)) (.inr (.inl l)) = ((P.map h.bar)ᵀ * P) k l := by
     intro k l
-    simp [hG, Fintype.sum_sum_type, mul_apply]
+    simp [hG, Fintype.sum_sum_type, Matrix.mul_apply]
   have e23 : ∀ k j, G (.inr (.inl k)) (.inr (.inr j)) =
       ((X.map h.bar)ᵀ * D + (P.map h.bar)ᵀ * Q) k j := by
     intro k j
-    simp [hG, Fintype.sum_sum_type, mul_apply]
+    simp [hG, Fintype.sum_sum_type, Matrix.mul_apply]
     ring
   have e31 : ∀ i j, G (.inr (.inr i)) (.inl j) = ((D.map h.bar)ᵀ * A) i j := by
     intro i j
-    simp [hG, Fintype.sum_sum_type, mul_apply]
+    simp [hG, Fintype.sum_sum_type, Matrix.mul_apply]
   have e32 : ∀ i l, G (.inr (.inr i)) (.inr (.inl l)) =
       ((D.map h.bar)ᵀ * X + (Q.map h.bar)ᵀ * P) i l := by
     intro i l
-    simp [hG, Fintype.sum_sum_type, mul_apply]
+    simp [hG, Fintype.sum_sum_type, Matrix.mul_apply]
   have e33 : ∀ i j, G (.inr (.inr i)) (.inr (.inr j)) =
       ((Y.map h.bar)ᵀ * D + (Q.map h.bar)ᵀ * Q + (D.map h.bar)ᵀ * Y) i j := by
     intro i j
-    simp [hG, Fintype.sum_sum_type, mul_apply]
+    simp [hG, Fintype.sum_sum_type, Matrix.mul_apply]
     ring
   constructor
   · intro hJ
     have hJ' : ∀ a b, G a b = hypGram r ε K a b := fun a b => by rw [hJ]
     refine ⟨?_, ?_, ?_, ?_⟩ <;> ext a b
-    · rw [← e13, hJ', hypGram_inl_inr_inr, one_apply]
-    · rw [← e22, hJ', hypGram_inr_inl_inr_inl, one_apply]
+    · rw [← e13, hJ', hypGram_inl_inr_inr, Matrix.one_apply]
+    · rw [← e22, hJ', hypGram_inr_inl_inr_inl, Matrix.one_apply]
     · rw [← e23, hJ', hypGram_inr_inl_inr_inr, Matrix.zero_apply]
     · rw [← e33, hJ', hypGram_inr_inr_inr_inr, Matrix.zero_apply]
   · rintro ⟨h1, h2, h3, h4⟩
@@ -138,11 +138,11 @@ theorem blk3_gram_iff :
     rcases a with i | k | i <;> rcases b with j | l | j
     · rw [e11, hypGram_inl_inl]
     · rw [e12, hypGram_inl_inr_inl]
-    · rw [e13, h1, hypGram_inl_inr_inr, one_apply]
+    · rw [e13, h1, hypGram_inl_inr_inr, Matrix.one_apply]
     · rw [e21, hypGram_inr_inl_inl]
-    · rw [e22, h2, hypGram_inr_inl_inr_inl, one_apply]
+    · rw [e22, h2, hypGram_inr_inl_inr_inl, Matrix.one_apply]
     · rw [e23, h3, hypGram_inr_inl_inr_inr, Matrix.zero_apply]
-    · rw [e31, h1', hypGram_inr_inr_inl, one_apply]
+    · rw [e31, h1', hypGram_inr_inr_inl, Matrix.one_apply]
     · rw [e32, h3', hypGram_inr_inr_inr_inl, Matrix.zero_apply]
     · rw [e33, h4, hypGram_inr_inr_inr_inr, Matrix.zero_apply]
 
@@ -461,7 +461,7 @@ theorem oddDiag_mul_oddUni (A : Matrix (Fin r) (Fin r) K) (d : K) (x : Fin r →
   · rw [Matrix.zero_mul, Matrix.zero_mul, add_zero, add_zero]
   · rw [Matrix.mul_one]
   · ext k j
-    simp [mul_apply]
+    simp [Matrix.mul_apply]
   · rw [Matrix.mul_one]
 
 theorem conjTranspose_row_mul_row (x : Fin r → K) (d : K) (hd : h.bar d * d = 1) :
@@ -469,7 +469,7 @@ theorem conjTranspose_row_mul_row (x : Fin r → K) (d : K) (hd : h.bar d * d = 
         of fun (_ : Fin 1) (j : Fin r) => -d * h.bar (x j)) =
       vecMulVec x fun j => h.bar (x j) := by
   ext i j
-  simp only [mul_apply, transpose_apply, map_apply, of_apply, Finset.univ_unique,
+  simp only [Matrix.mul_apply, transpose_apply, map_apply, of_apply, Finset.univ_unique,
     Finset.sum_singleton, map_mul, map_neg, h.bar_bar, vecMulVec_apply]
   linear_combination (x i * h.bar (x j)) * hd
 
@@ -480,10 +480,10 @@ theorem oddProd_gram {A C : Matrix (Fin r) (Fin r) K} {x : Fin r → K} {d : K} 
   rw [oddDiag_mul_oddUni]
   refine (blk3_gram_iff h _ _ _ _ _ _).mpr ⟨conjTranspose_mul_barInvT hA, ?_, ?_, ?_⟩
   · ext k l
-    simp [mul_apply, hd, one_apply, Subsingleton.elim k l]
+    simp [Matrix.mul_apply, hd, Matrix.one_apply, Subsingleton.elim k l]
   · rw [conjTranspose_mul', Matrix.mul_assoc, conjTranspose_mul_barInvT hA, Matrix.mul_one]
     ext k j
-    simp only [Matrix.add_apply, mul_apply, transpose_apply, map_apply, replicateCol_apply,
+    simp only [Matrix.add_apply, Matrix.mul_apply, transpose_apply, map_apply, replicateCol_apply,
       of_apply, Finset.univ_unique, Finset.sum_singleton, Matrix.zero_apply]
     linear_combination (-h.bar (x j)) * hd
   · rw [conjTranspose_mul', Matrix.mul_assoc, conjTranspose_mul_barInvT hA, Matrix.mul_one,
@@ -546,7 +546,7 @@ theorem exists_oddProd_of_mem_hypBorel {g : hypSU h r 1} (hg : g ∈ hypBorel h 
     rfl
   have hdd : h.bar d * d = 1 := by
     have := congrFun (congrFun h2 0) 0
-    simpa [mul_apply, hP] using this
+    simpa [Matrix.mul_apply, hP] using this
   set x : Fin r → K := fun i => ((blkA M)⁻¹ * blkX M) i 0 with hx
   have hX : blkX M = blkA M * replicateCol (Fin 1) x := by
     have : replicateCol (Fin 1) x = (blkA M)⁻¹ * blkX M := by
@@ -562,7 +562,7 @@ theorem exists_oddProd_of_mem_hypBorel {g : hypSU h r 1} (hg : g ∈ hypBorel h 
     ext k j
     rw [Subsingleton.elim k 0]
     have := congrFun (congrFun h3 0) j
-    simp only [Matrix.add_apply, mul_apply, transpose_apply, map_apply, replicateCol_apply,
+    simp only [Matrix.add_apply, Matrix.mul_apply, transpose_apply, map_apply, replicateCol_apply,
       of_apply, Finset.univ_unique, Finset.sum_singleton, Matrix.zero_apply] at this
     rw [of_apply]
     linear_combination d * this - blkQ M 0 j * hdd

@@ -27,7 +27,7 @@ theorem S_spec (hζ : IsPrimitiveRoot ζ p) (hp : 0 < p) (hSp : S ^ p = 1) (i : 
   set T : ℕ → Fin n → K := fun m => ζ⁻¹ ^ (i * m) • (S ^ m) w with hT
   have h1 : ∀ j, ζ⁻¹ ^ (i * j) • S ((S ^ j) w) = ζ ^ i • T (j + 1) := by
     intro j
-    have e1 : S ((S ^ j) w) = (S ^ (j + 1)) w := by rw [pow_succ', Module.End.mul_apply]
+    have e1 : S ((S ^ j) w) = (S ^ (j + 1)) w := by rw [pow_succ', mul_apply_eq_comp]
     have e2 : ζ ^ i * ζ⁻¹ ^ (i * (j + 1)) = ζ⁻¹ ^ (i * j) := by
       have h0 : ζ ^ i * ζ⁻¹ ^ i = 1 := by rw [← mul_pow, mul_inv_cancel₀ hζ0, one_pow]
       calc ζ ^ i * ζ⁻¹ ^ (i * (j + 1)) = (ζ ^ i * ζ⁻¹ ^ i) * ζ⁻¹ ^ (i * j) := by
@@ -92,7 +92,7 @@ theorem spec_mem {W : Submodule K (Fin n → K)} (hW : ∀ x ∈ W, S x ∈ W) {
     induction j with
     | zero => simpa using hw
     | succ j ih =>
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       exact hW _ ih
   exact W.smul_mem _ (W.sum_mem fun j _ => W.smul_mem _ (hpow j))
 

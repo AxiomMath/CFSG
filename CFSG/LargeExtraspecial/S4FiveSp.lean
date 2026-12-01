@@ -22,7 +22,7 @@ variable {U : Type*} [AddCommGroup U] [Module (ZMod 2) U] [FiniteDimensional (ZM
 theorem eq_spPointRadical_of_normalized (hβ : β.IsAlt) (hnd : β.Nondegenerate) {a : U}
     (ha : a ≠ 0) {E : Subgroup (U ≃ₗ[ZMod 2] U)} (hEU : E ≤ spPointRadical β a)
     (hidx : Nat.card (spPointRadical β a) ≤ 2 * Nat.card E) (hτ : spTransvection β hβ a ∈ E)
-    (hnorm : ∀ x ∈ TauCeti.BilinForm.isometryGroup β, x a = a →
+    (hnorm : ∀ x ∈ LinearMap.BilinForm.isometryGroup β, x a = a →
       x ∈ normalizer (E : Set (U ≃ₗ[ZMod 2] U))) :
     E = spPointRadical β a := by
   have : Finite U := Module.finite_of_finite (ZMod 2)
@@ -114,7 +114,7 @@ theorem RmodN_le_closure_conj_of_transitive
   RmodN_le_closure_conj H ht fun _ hth => htr _ (bV_ne_zero H hth)
 
 theorem LmodN_eq_spPointRadical
-    (hSp : RmodN S g t = TauCeti.BilinForm.isometryGroup (beta H C ht ht1 hVQ))
+    (hSp : RmodN S g t = LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ))
     (hτ : spTransvection _ (beta_isAlt H C ht ht1 hVQ) (aV ht) ∈ LmodN S g t) :
     LmodN S g t = spPointRadical (beta H C ht ht1 hVQ) (aV ht) :=
   eq_spPointRadical_of_normalized (beta_isAlt H C ht ht1 hVQ) (beta_nondegenerate H C ht ht1 hVQ)
@@ -124,7 +124,7 @@ theorem LmodN_eq_spPointRadical
 
 theorem RmodN_eq_isometryGroup_of_six (h6 : 6 ≤ finrank (ZMod 2) (Vt S g t))
     (htr : ∀ v : Vt S g t, v ≠ 0 → ∃ x ∈ RmodN S g t, x (aV ht) = v) :
-    RmodN S g t = TauCeti.BilinForm.isometryGroup (beta H C ht ht1 hVQ) ∧
+    RmodN S g t = LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ) ∧
       spTransvection _ (beta_isAlt H C ht ht1 hVQ) (aV ht) ∈ LmodN S g t :=
   ⟨eq_isometryGroup_of_transitive (beta_isAlt H C ht ht1 hVQ) (beta_nondegenerate H C ht ht1 hVQ)
       h6 (RmodN_le_isometryGroup H C ht ht1 hVQ) (aV_ne_zero H ht) (LmodN_le_RmodN ht)
@@ -139,7 +139,7 @@ theorem RmodN_eq_isometryGroup_of_six (h6 : 6 ≤ finrank (ZMod 2) (Vt S g t))
 theorem RmodN_eq_isometryGroup_of_tau_mem
     (hτ : spTransvection _ (beta_isAlt H C ht ht1 hVQ) (aV ht) ∈ LmodN S g t)
     (htr : ∀ v : Vt S g t, v ≠ 0 → ∃ x ∈ RmodN S g t, x (aV ht) = v) :
-    RmodN S g t = TauCeti.BilinForm.isometryGroup (beta H C ht ht1 hVQ) :=
+    RmodN S g t = LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ) :=
   eq_isometryGroup_of_spTransvection_mem (beta_isAlt H C ht ht1 hVQ)
     (beta_nondegenerate H C ht ht1 hVQ) (RmodN_le_isometryGroup H C ht ht1 hVQ)
     (spTransvection_mem_of_one (beta_isAlt H C ht ht1 hVQ) (RmodN_le_isometryGroup H C ht ht1 hVQ)
@@ -150,8 +150,8 @@ theorem RmodN_eq_commutator (h4 : finrank (ZMod 2) (Vt S g t) = 4)
     (hτ : spTransvection _ (beta_isAlt H C ht ht1 hVQ) (aV ht) ∉ LmodN S g t)
     (hno : ∀ d (hd : beta H C ht ht1 hVQ (aV ht) d = 0), d ∉ (ZMod 2) ∙ aV ht →
       spRho (beta_isAlt H C ht ht1 hVQ) hd 0 ∉ LmodN S g t) :
-    RmodN S g t = ⁅TauCeti.BilinForm.isometryGroup (beta H C ht ht1 hVQ),
-      TauCeti.BilinForm.isometryGroup (beta H C ht ht1 hVQ)⁆ :=
+    RmodN S g t = ⁅LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ),
+      LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ)⁆ :=
   eq_commutator_of_transitive_four (beta_isAlt H C ht ht1 hVQ) (beta_nondegenerate H C ht ht1 hVQ)
     h4 (RmodN_le_isometryGroup H C ht ht1 hVQ) (aV_ne_zero H ht) (LmodN_le_RmodN ht)
     (LmodN_le_spPointRadical H C ht ht1 hVQ) (card_spPointRadical_le_two_mul H C ht ht1 hVQ) hτ

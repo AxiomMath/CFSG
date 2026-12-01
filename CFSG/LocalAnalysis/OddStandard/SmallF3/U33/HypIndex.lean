@@ -145,19 +145,19 @@ theorem inSubgroup_perfectResidual_invCent_eq
     commutator_le_of_index_le_two K hKindex
   have hper : CFSG.perfectResidual ↥(invCent t) ≤ L' := by
     calc CFSG.perfectResidual ↥(invCent t)
-        = ⨅ n, derivedSeries ↥(invCent t) n := rfl
-      _ ≤ derivedSeries ↥(invCent t) 2 := iInf_le _ 2
+        = ⨅ n, Subgroup.derivedSeries ↥(invCent t) n := rfl
+      _ ≤ Subgroup.derivedSeries ↥(invCent t) 2 := iInf_le _ 2
       _ = ⁅_root_.commutator ↥(invCent t), _root_.commutator ↥(invCent t)⁆ := by
-            rw [show (2 : ℕ) = 1 + 1 from rfl, derivedSeries_succ, derivedSeries_one]
+            rw [show (2 : ℕ) = 1 + 1 from rfl, Subgroup.derivedSeries_succ, Subgroup.derivedSeries_one]
       _ ≤ ⁅K, K⁆ := Subgroup.commutator_mono hcomm hcomm
       _ = L' := hKcomm
   have hle : L' ≤ CFSG.perfectResidual ↥(invCent t) := by
-    change L' ≤ ⨅ n, derivedSeries ↥(invCent t) n
+    change L' ≤ ⨅ n, Subgroup.derivedSeries ↥(invCent t) n
     refine le_iInf fun n => ?_
     induction n with
     | zero => exact le_top
     | succ n ih =>
-        rw [derivedSeries_succ, ← hLL']
+        rw [Subgroup.derivedSeries_succ, ← hLL']
         exact Subgroup.commutator_mono ih ih
   have hEq : CFSG.perfectResidual ↥(invCent t) = L' := le_antisymm hper hle
   calc CFSG.inSubgroup CFSG.perfectResidual (invCent t)

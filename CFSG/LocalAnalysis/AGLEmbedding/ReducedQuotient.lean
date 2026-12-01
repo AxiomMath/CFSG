@@ -90,7 +90,7 @@ theorem prime_dvd_card_center_quotient_of_isComponentOf {p : ℕ} (hp : p.Prime)
   have hpow : ∀ g : K, g ^ (Subgroup.center K).index = 1 := by
     intro g
     have hker : g ∈ (MonoidHom.transferCenterPow K).ker :=
-      Abelianization.commutator_subset_ker _ (hK.2.2.1 ▸ Subgroup.mem_top g)
+      Group.Abelianization.commutator_le_ker _ (hK.2.2.1 ▸ Subgroup.mem_top g)
     rw [MonoidHom.mem_ker] at hker
     rw [← MonoidHom.transferCenterPow_apply, hker, Subgroup.coe_one]
   have hcop : p.Coprime (Nat.card K) := by

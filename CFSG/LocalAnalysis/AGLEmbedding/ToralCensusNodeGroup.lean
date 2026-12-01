@@ -35,7 +35,7 @@ theorem eq_one_of_mem_center_of_perfect_cyclic [Finite G] [Group.IsPerfect G] {p
   have hτ := MonoidHom.transfer_eq_pow (MonoidHom.id P) z fun k g₀ _ => by
     rw [mul_assoc, ← Subgroup.mem_center_iff.1 (Subgroup.pow_mem _ hz k) g₀, inv_mul_cancel_left]
   have h1 : MonoidHom.transfer (MonoidHom.id P) z = 1 :=
-    Abelianization.commutator_subset_ker _ Group.IsPerfect.mem_commutator
+    Group.Abelianization.commutator_le_ker _ Group.IsPerfect.mem_commutator
   have h2 : z ^ (P : Subgroup G).index = 1 := by
     have := congrArg Subtype.val (hτ.symm.trans h1)
     simpa using this
@@ -174,7 +174,7 @@ theorem le_map_of_perfect_of_commute {X : Type*} [Group X] {ψ : G →* X}
     intro x hx
     rw [← Subgroup.map_subtype_commutator] at hx
     obtain ⟨y, hy, rfl⟩ := hx
-    have h1 : f y = 1 := Abelianization.commutator_subset_ker f hy
+    have h1 : f y = 1 := Group.Abelianization.commutator_le_ker f hy
     have h2 : (y : G) * v * (y : G)⁻¹ * v⁻¹ = 1 := congrArg Subtype.val h1
     apply hfix
     calc v * (y : G) * v⁻¹ = ((y : G) * v * (y : G)⁻¹ * v⁻¹)⁻¹ * y := by group

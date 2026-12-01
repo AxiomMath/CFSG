@@ -23,7 +23,7 @@ theorem MapsRootLines.mul
   obtain ⟨c', h'⟩ := hg' α hα
   obtain ⟨c, h⟩ := hg (w' • α) (IsRoot.smul hα w')
   refine ⟨c' * c, ?_⟩
-  rw [Units.val_mul, Module.End.mul_apply, h', map_smul, h, smul_smul, mul_smul w w' α,
+  rw [Units.val_mul, mul_apply_eq_comp, h', map_smul, h, smul_smul, mul_smul w w' α,
     Units.val_mul]
 
 theorem MapsRootLines.inv
@@ -35,8 +35,8 @@ theorem MapsRootLines.inv
   refine ⟨c⁻¹, ?_⟩
   have h2 := congrArg (fun v => ((g⁻¹ : (Module.End R (RootModule τ R))ˣ) :
     Module.End R (RootModule τ R)) v) h
-  simp only [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    Module.End.one_apply, map_smul] at h2
+  simp only [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+    one_apply_eq_self, map_smul] at h2
   rw [h2, smul_smul, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_smul]
 
 theorem eq_of_smul_rootVec_eq
@@ -241,7 +241,7 @@ theorem Weyl_normalizer_quotient
   have hn : ∀ i, ρ ⟨weylElt τ R i 1, weylElt_mem_monomialSubgroup i⟩ = simple τ i := fun i =>
     weylQuotientHom_eq (mapsRootLines_weylElt i)
   have hsurj : Function.Surjective ρ := by
-    rw [← MonoidHom.range_eq_top, eq_top_iff, ← (coxeterSystem τ).subgroup_closure_range_simple,
+    rw [← MonoidHom.range_eq_top, eq_top_iff, ← (coxeterSystem τ).subgroupClosure_range_simple,
       Subgroup.closure_le]
     rintro _ ⟨i, rfl⟩
     exact ⟨_, hn i⟩

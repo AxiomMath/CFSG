@@ -167,7 +167,7 @@ theorem ggSeitzExc_card_quotComponent_dvd
   set π : ↥H →* GGHypQuot H := QuotientGroup.mk' Q with hπ
   have hCN : C ≤ N.map π := by
     have h1 := ggLe_derivedSeries_of_perfect (ggComponent_perfect hC) k
-    rw [← map_derivedSeries_eq (QuotientGroup.mk'_surjective Q) k] at h1
+    rw [← Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective Q) k] at h1
     exact h1.trans (Subgroup.map_mono hk)
   calc Nat.card ↥C ∣ Nat.card ↥(N.map π) := Subgroup.card_dvd_of_le hCN
     _ ∣ Nat.card ↥N := Subgroup.card_map_dvd (H := N) π

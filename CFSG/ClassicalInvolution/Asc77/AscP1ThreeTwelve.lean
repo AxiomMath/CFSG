@@ -235,7 +235,7 @@ omit [Finite G] in
 theorem orderOf_zpow_odd {y : G} {m : ℕ} (hy : orderOf y = 2 ^ m) {e : ℤ} (he : Odd e) :
     orderOf (y ^ e) = 2 ^ m := by
   obtain ⟨n, rfl | rfl⟩ := Int.eq_nat_or_neg e
-  · have hn : Odd n := Int.odd_coe_nat n |>.mp he
+  · have hn : Odd n := Int.odd_natCast n |>.mp he
     rw [zpow_natCast, orderOf_pow' _ (Nat.pos_of_ne_zero (by rintro rfl; simp at hn)).ne', hy]
     have hcop : Nat.Coprime (2 ^ m) n := (Nat.coprime_two_left.mpr hn).pow_left m
     rw [hcop.gcd_eq_one, Nat.div_one]

@@ -150,7 +150,7 @@ theorem k3_mem_zpowers_nine {W : Type*} [Group W] [Finite W] [IsCyclic W] {a b :
     IsCyclic.card_pow_eq_one_le (by norm_num)
   omega
 
-theorem k3_mem_zpowers_of_mem {N : Subgroup K3.W3} [Finite K3.W3] [IsCyclic N] {m : N}
+theorem k3_mem_zpowers_of_mem {N : Subgroup K3.W3} [IsCyclic N] {m : N}
     (hm : orderOf m = 9) {y : K3.W3} (hyN : y ∈ N) (hy : y ^ 9 = 1) :
     y ∈ Subgroup.zpowers (m : K3.W3) := by
   have h := k3_mem_zpowers_nine (a := (⟨y, hyN⟩ : N)) (b := m)
@@ -170,7 +170,7 @@ theorem W3_no_normal_cyclic_big {N : Subgroup K3.W3} [N.Normal] (hc : IsCyclic N
   have h9dvd : 9 ∣ Nat.card N := by
     obtain ⟨k, hk, hkeq⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 hdvd81
     rw [hkeq] at h9 ⊢
-    interval_cases k <;> (try norm_num at h9) <;> norm_num
+    interval_cases k <;> norm_num at h9 <;> norm_num
   obtain ⟨g, hgord⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := ↥N)
   have hm9 : orderOf (g ^ (Nat.card N / 9)) = 9 := by
     have h1 : orderOf g ≠ 0 := (orderOf_pos g).ne'
@@ -195,7 +195,7 @@ theorem W3_no_normal_cyclic_big {N : Subgroup K3.W3} [N.Normal] (hc : IsCyclic N
   have hMnorm : (Subgroup.zpowers (m : K3.W3)).Normal := by
     refine ⟨fun n hn h => ?_⟩
     have hnN : n ∈ N := hMN hn
-    have hyN : h * n * h⁻¹ ∈ N := Subgroup.Normal.conj_mem inferInstance n hnN h
+    have hyN : h * n * h⁻¹ ∈ N := Subgroup.Normal.conj_mem n hnN h
     have hy9 : (h * n * h⁻¹) ^ 9 = 1 := by
       rw [conj_pow, hMexp n hn]
       simp
@@ -333,13 +333,13 @@ theorem exists_normal_index_three_of_field (h : T29Setup X L x)
     rw [map_one, hkey]
     exact hc
   have hyc := not_mem_commutator_of_fieldAut hq hT3 hf' h1'
-  have hab : (Abelianization.of : X →* Abelianization X) y ≠ 1 := by
+  have hab : (Group.Abelianization.of : X →* Group.Abelianization X) y ≠ 1 := by
     intro h0
     apply hyc
-    rw [← Abelianization.ker_of X, MonoidHom.mem_ker]
+    rw [← Group.Abelianization.ker_of X, MonoidHom.mem_ker]
     exact h0
-  exact exists_normal_index_three_of_hom (B := Abelianization X)
-    (fun a b => mul_comm a b) Abelianization.of hy hab
+  exact exists_normal_index_three_of_hom (B := Group.Abelianization X)
+    (fun a b => mul_comm a b) Group.Abelianization.of hy hab
 
 end ComponentCore
 

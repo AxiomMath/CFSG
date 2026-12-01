@@ -166,7 +166,7 @@ theorem commute_of_actYHom_eq_one (hq : IsQuasisimple ↥K) {g : Γ} (h1 : actYH
               group
           _ = (y⁻¹ * φ y * z⁻¹) * φ z := by rw [hc]
           _ = (y⁻¹ * φ y) * (z⁻¹ * φ z) := by group }
-  have hker : commutator ↥K ≤ δ.ker := Abelianization.commutator_subset_ker δ
+  have hker : commutator ↥K ≤ δ.ker := Group.Abelianization.commutator_le_ker δ
   rw [hq.1.commutator_eq_top] at hker
   have hδ : ∀ y : ↥K, φ y = y := by
     intro y

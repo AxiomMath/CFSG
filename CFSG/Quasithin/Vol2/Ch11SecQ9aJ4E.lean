@@ -114,7 +114,7 @@ theorem not_le_Hj
     Subgroup.map_mono fun x hx =>
       Subgroup.mem_subgroupOf.mpr ((le_sup_right : P0 ≤ B ⊔ P0) (Subgroup.mem_subgroupOf.mp hx))
   have hall : ∀ r ∈ m24Mems, r.order ≠ 15360 := by decide
-  rcases m24_overgroups nonempty_quot_equiv_m24 hT hTY with h | ⟨r, hr, hrc, -⟩
+  rcases m24_overgroups m24Lat_of_cert nonempty_quot_equiv_m24 hT hTY with h | ⟨r, hr, hrc, -⟩
   · rw [h, Subgroup.card_top, card_Hj_quotient] at hYc
     norm_num at hYc
   · rw [hYc] at hrc

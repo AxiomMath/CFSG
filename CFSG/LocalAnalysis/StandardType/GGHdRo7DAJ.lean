@@ -222,7 +222,7 @@ private theorem hdRo7DAJAux_repr_unitsSMul {p : ℕ} [Fact p.Prime] {V : Type} [
     rw [map_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [map_smul, hf i, smul_smul]
-  rw [hfun, map_sum, _root_.Finsupp.finsetSum_apply]
+  rw [hfun, map_sum, Finsupp.finsetSum_apply]
   have hterm : ∀ i, b.repr (((b.repr v) i * (u i : ZMod p)) • b i) j
       = ((b.repr v) i * (u i : ZMod p)) * (if i = j then 1 else 0) := by
     intro i

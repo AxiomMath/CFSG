@@ -26,7 +26,7 @@ variable {H : Type} [Group H] [Finite H] {q : ℕ} {w y : H} {J₂ J₄ : Subgro
 include h
 
 theorem mem_cent_iff (g : H) : g ∈ centralizer ({w * y} : Set H) ↔ g * y = y * g := by
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have e1 : w * y * g = w * (y * g) := by rw [mul_assoc]
   have e2 : g * (w * y) = w * (g * y) := by rw [← mul_assoc, h.w_central g, mul_assoc]
   rw [e1, e2]
@@ -34,7 +34,7 @@ theorem mem_cent_iff (g : H) : g ∈ centralizer ({w * y} : Set H) ↔ g * y = y
 
 theorem cent_eq : centralizer ({w * y} : Set H) = centralizer ({y} : Set H) := by
   ext g
-  rw [h.mem_cent_iff, Subgroup.mem_centralizer_singleton_iff]
+  rw [h.mem_cent_iff, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem J₂_le_cent : J₂ ≤ centralizer ({w * y} : Set H) := fun a ha =>
   (h.mem_cent_iff a).2 (h.comm a ha y h.y_mem)

@@ -29,7 +29,8 @@ theorem glA_scalar_smul {N : ℕ} {K : Type} [Field K] (u : Kˣ) :
     ((glA (Matrix.GeneralLinearGroup.scalar (Fin N) u)) : Module.End K (Fin N → K)) =
       (u : K) • 1 := by
   ext v i
-  simp [glA, Matrix.GeneralLinearGroup.toLin, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.mulVec_diagonal]
+  simp [glA, Matrix.GeneralLinearGroup.toLin,
+    Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.mulVec_diagonal]
 
 theorem linTypeOneNonComm_holds : LinTypeOneNonComm := by
   intro G _ _ p N n L J A d b K _ _ hcard hN θ hact hS hsetup M hc hnc
@@ -217,10 +218,10 @@ theorem linTypeOneNonComm_holds : LinTypeOneNonComm := by
     intro w
     have hbinv : Mbinv (Mblin w) = w := by
       show ((MbinvG : Module.End K (Fin N → K))) ((MblinG : Module.End K (Fin N → K)) w) = w
-      rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+        one_apply_eq_self]
     have h := congrArg (fun T : Module.End K (Fin N → K) => T (Mblin w)) hlinconj
-    simpa [Module.End.mul_apply, Mbinv, MbinvG, hbinv] using h
+    simpa [mul_apply_eq_comp, Mbinv, MbinvG, hbinv] using h
   have hVε : primaryComponent (glA D : Module.End K (Fin N → K)) f =
       Module.End.eigenspace (glA D : Module.End K (Fin N → K)) ε := by
     rw [hform']
@@ -232,13 +233,13 @@ theorem linTypeOneNonComm_holds : LinTypeOneNonComm := by
   have hbinvL : ∀ w : Fin N → K, Mbinv (Mblin w) = w := by
     intro w
     show ((MbinvG : Module.End K (Fin N → K))) ((MblinG : Module.End K (Fin N → K)) w) = w
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self]
   have hbinvR : ∀ w : Fin N → K, Mblin (Mbinv w) = w := by
     intro w
     show ((MblinG : Module.End K (Fin N → K))) ((MbinvG : Module.End K (Fin N → K)) w) = w
-    rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      one_apply_eq_self]
   have hMinj : Function.Injective Mblin := by
     intro x y hxy
     have h := congrArg Mbinv hxy
@@ -371,11 +372,11 @@ theorem linTypeOneNonComm_holds : LinTypeOneNonComm := by
       have hyv : (slGL N K (y : Matrix.SpecialLinearGroup (Fin N) K) :
           Module.End K (Fin N → K)) v ∈ primaryComponent (glA D : Module.End K (Fin N → K)) f :=
         apply_mem_primaryComponent hyc hv
-      simp only [Module.End.mul_apply]
+      simp only [mul_apply_eq_comp]
       rw [hμ _ hyv, hμ _ hv, map_smul]
     · have hxf := hfix_of_mem (x : Matrix.SpecialLinearGroup (Fin N) K) x.2 hj hje v hv
       have hyf := hfix_of_mem (y : Matrix.SpecialLinearGroup (Fin N) K) y.2 hj hje v hv
-      simp only [Module.End.mul_apply]
+      simp only [mul_apply_eq_comp]
       rw [hyf, hxf]
       exact hyf
   have hnoncomm : ∃ a b : ↥(specialFactor D f), a * b ≠ b * a := by
@@ -447,7 +448,7 @@ theorem linTypeOneNonComm_holds : LinTypeOneNonComm := by
     rw [map_mul, hscalarGL] at h
     have h2 := congrArg (fun u : LinearMap.GeneralLinearGroup K (Fin N → K) =>
       (u : Module.End K (Fin N → K)) v) h
-    rw [Units.val_mul, Module.End.mul_apply, glA_scalar_smul] at h2
+    rw [Units.val_mul, mul_apply_eq_comp, glA_scalar_smul] at h2
     have hxv : (slGL N K x' : Module.End K (Fin N → K)) v = v :=
       hfix_of_mem x' hx'mem hgmem hgf v hv
     have h2' : v = (slGL N K (slConjugation N K Mb
@@ -469,7 +470,7 @@ theorem linTypeOneNonComm_holds : LinTypeOneNonComm := by
       Module.End K (Fin N → K)) w) = ((c⁻¹ : Kˣ) : K) • Mblin w := by
     have h := hact_g (Mblin w) hMv
     rw [hslconj] at h
-    rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+    rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       hbinvL] at h
     exact h
   exact hMinj (h1.trans (map_smul Mblin ((c⁻¹ : Kˣ) : K) w).symm)

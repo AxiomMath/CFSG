@@ -123,7 +123,7 @@ theorem mem_normalizer_inf_of_normal {n : H} {E Y : Subgroup H} [Y.Normal]
     (hn : n ∈ Subgroup.normalizer (E : Set H)) :
     n ∈ Subgroup.normalizer ((E ⊓ Y : Subgroup H) : Set H) := by
   refine Subgroup.mem_normalizer_fintype fun f hf => ?_
-  exact ⟨(Subgroup.mem_normalizer_iff.mp hn f).mp hf.1, Subgroup.Normal.conj_mem ‹_› f hf.2 n⟩
+  exact ⟨(Subgroup.mem_normalizer_iff.mp hn f).mp hf.1, Subgroup.Normal.conj_mem f hf.2 n⟩
 
 end Central
 

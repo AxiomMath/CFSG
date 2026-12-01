@@ -105,10 +105,9 @@ theorem conjugate_reflection_torus_odd_centralizer
   intro u hux y hy
   have hux0 : e.symm u * e.symm x * (e.symm u)⁻¹ = (e.symm x)⁻¹ := by
     simpa only [map_mul, map_inv] using congrArg e.symm hux
-  have hy0 : e.symm y ∈ Subgroup.centralizer ({e.symm x} : Set G) := by
-    apply Subgroup.mem_centralizer_singleton_iff.mpr
-    simpa only [map_mul] using congrArg e.symm
-      (Subgroup.mem_centralizer_singleton_iff.mp hy)
+  have hy0 : e.symm y ∈ Subgroup.centralizer ({e.symm x} : Set G) :=
+    Subgroup.mem_centralizer_singleton_iff.mpr
+      ((Subgroup.mem_centralizer_singleton_iff.mp hy).map e.symm)
   apply e.symm.injective
   simpa only [map_mul, map_inv] using hwholeinv (e.symm u) hux0 (e.symm y) hy0
 

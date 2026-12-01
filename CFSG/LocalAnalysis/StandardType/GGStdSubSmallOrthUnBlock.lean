@@ -57,7 +57,7 @@ theorem commute_of_fix_orbit (hx : OddOrderIsometry Q p a) {h : K[X]}
   obtain ⟨u, hu, r, hr, rfl⟩ := exists_add_of_isCompl (hx.isCompl_orbit_others hh) v
   have hbr : b r ∈ othersSpace a.toLinearMap h := mem_othersSpace_of_apply hb hr
   have hdu : d u ∈ orbitSpace a.toLinearMap h := mem_orbitSpace_of_apply hdc hu
-  simp only [LinearEquiv.mul_apply, map_add]
+  simp only [mul_apply_eq_comp, map_add]
   rw [hdR r hr, hbU u hu, hbU _ hdu, hdR _ hbr]
 
 end Split

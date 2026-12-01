@@ -113,6 +113,7 @@ theorem A5WrTwo.eq_bot_of_normal_isPGroup (N : Subgroup A5WrTwo) [N.Normal] (hN 
           d * (m : A5WrTwo).left x * d⁻¹
         exact constEmb_conj_left d (m : A5WrTwo) ((mem_wrBase _).mp m.2.2) x
     have hbot : ψ.range = ⊥ := by
+      have : IsSimpleGroup a5g := alternatingGroup.isSimpleGroup (by simp)
       rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ψ.range with h | h
       · exact h
       · exfalso

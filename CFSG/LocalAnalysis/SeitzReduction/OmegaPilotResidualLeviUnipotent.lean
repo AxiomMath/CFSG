@@ -42,7 +42,7 @@ theorem sub_one_pow_apply_eq_zero_of_chain {g : V ≃ₗ[K] V} (F : ℕ → Subm
     rw [hx, map_zero]
   | succ i ih =>
     intro hi x hx
-    rw [pow_succ, Module.End.mul_apply]
+    rw [pow_succ, mul_apply_eq_comp]
     exact ih (by omega) _ (by simpa using hstep i (by omega) x hx)
 
 theorem symm_mem_of_mapsTo [FiniteDimensional K V] {g : V ≃ₗ[K] V} {F : Submodule K V}
@@ -84,14 +84,14 @@ theorem sub_one_pow_eq_zero_of_isotropic_flag [FiniteDimensional K V]
     | zero =>
       intro _ x hx
       rw [Nat.sub_zero] at hx
-      rw [Nat.add_zero, pow_succ, Module.End.mul_apply, hux]
+      rw [Nat.add_zero, pow_succ, mul_apply_eq_comp, hux]
       exact hA k le_rfl _ (htop x hx)
     | succ j ih =>
       intro hj x hx
       have hi : k - j = k - (j + 1) + 1 := by omega
       have hdual := sub_one_mapsTo_orthogonal B hg (F := F (k - (j + 1)))
         (F' := F (k - j)) (by rw [hi]; exact hstep _ (by omega)) (hinv _ (by omega)) x hx
-      rw [show k + 1 + (j + 1) = k + 1 + j + 1 by ring, pow_succ, Module.End.mul_apply, hux]
+      rw [show k + 1 + (j + 1) = k + 1 + j + 1 by ring, pow_succ, mul_apply_eq_comp, hux]
       exact ih (by omega) _ hdual
   ext x
   have h := hC k le_rfl x (by
@@ -119,11 +119,11 @@ theorem pow_two_pow_eq_one_of_sub_one_pow_eq_zero [CharP K 2] {g : V ≃ₗ[K] V
       add_zero]
   ext x
   have hx := congrArg (fun f : Module.End K V => f x) hpow
-  simp only [Module.End.one_apply] at hx
-  rw [LinearEquiv.coe_pow]
+  simp only [one_apply_eq_self] at hx
+  rw [FunLike.coe_pow_eq_iterate]
   change (⇑g)^[2 ^ m] x = x
   calc (⇑g)^[2 ^ m] x = (((g : V →ₗ[K] V)) ^ (2 ^ m)) x := by
-        rw [Module.End.coe_pow]; rfl
+        rw [FunLike.coe_pow_eq_iterate]; rfl
     _ = x := hx
 
 theorem isPGroup_two_of_forall_sub_one_pow_eq_zero [CharP K 2] (H : Subgroup (V ≃ₗ[K] V))

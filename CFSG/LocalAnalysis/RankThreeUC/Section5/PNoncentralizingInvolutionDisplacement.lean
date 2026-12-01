@@ -58,7 +58,7 @@ theorem apply_mem_fixedSubmodule (hc : BinaryActionRankCounterexample G p P T B 
   rw [QuadraticSetConjugationTransport.mem_fixedSubmodule_iff] at hu ⊢
   intro d hd
   have h1 : ρ d (ρ x u) = ρ x (ρ d u) := by
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, mul_comm_of_mem hc (hEP hd) hx]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, mul_comm_of_mem hc (hEP hd) hx]
   rw [h1, hu d hd]
 
 theorem eq_zero_of_apply_eq (hc : BinaryActionRankCounterexample G p P T B e ρ) {E : Subgroup G}
@@ -84,14 +84,14 @@ theorem eq_zero_of_apply_eq (hc : BinaryActionRankCounterexample G p P T B e ρ)
     { carrier := {g | ρ g u = u}
       mul_mem' := fun {a b} (ha : ρ a u = u) (hb : ρ b u = u) => by
         show ρ (a * b) u = u
-        rw [map_mul, Module.End.mul_apply, hb, ha]
+        rw [map_mul, mul_apply_eq_comp, hb, ha]
       one_mem' := by
         show ρ 1 u = u
-        rw [map_one, Module.End.one_apply]
+        rw [map_one, one_apply_eq_self]
       inv_mem' := fun {a} (ha : ρ a u = u) => by
         show ρ a⁻¹ u = u
         conv_lhs => rw [← ha]
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] }
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] }
   have hES : E ≤ Stab := fun d hd => (QuadraticSetConjugationTransport.mem_fixedSubmodule_iff ρ E u).mp hu d hd
   have hxS : Subgroup.zpowers x ≤ Stab := (Subgroup.zpowers_le).mpr hxu
   have huP : u ∈ fixedSubmodule ρ P :=
@@ -113,7 +113,7 @@ theorem exists_linearIndependent_pair (hc : BinaryActionRankCounterexample G p P
     intro h
     apply hu0
     have h1 : ρ x⁻¹ (ρ x u) = u := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     rw [← h1, h, map_zero]
   have hxu1 : ρ x u ≠ u := fun h => hu0 (eq_zero_of_apply_eq hc ⟨hEP, hidx, hne⟩ hxP hxE hu h)
   refine ⟨![u, ρ x u], (LinearIndependent.pair_iff' hu0).mpr fun a ha => ?_, Fin.forall_fin_two.mpr ⟨hu, hxu⟩⟩
@@ -147,7 +147,7 @@ theorem exists_apply_ne_of_inverts (hc : BinaryActionRankCounterexample G p P T 
       _ = ρ x⁻¹ (ρ t u) := hmul _ _ _
       _ = ρ x⁻¹ u := by rw [hall u hu]
   have h2 : ρ (x * x) u = u := by
-    rw [hmul, h1, ← hmul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [hmul, h1, ← hmul, mul_inv_cancel, map_one, one_apply_eq_self]
   have hx2E : x * x ∉ E := by
     intro h
     obtain ⟨k, hk⟩ := hS.odd

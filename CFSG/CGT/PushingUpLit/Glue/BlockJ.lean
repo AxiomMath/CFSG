@@ -17,7 +17,7 @@ variable {Γ : Type} [Group Γ]
 theorem oTwoIn_eq_pCoreOf' (E : Subgroup Γ) : oTwoIn E = CFSG.Open.pCoreOf 2 E := by
   unfold oTwoIn CFSG.Open.pCoreOf inSubgroup
   show Subgroup.map E.subtype (CFSG.pCore 2 ↥E) = Subgroup.map E.subtype (CFSG.Open.pCore 2 ↥E)
-  try with_reducible rfl
+  with_reducible rfl
 
 theorem conj_mem_centralizer {W : Subgroup Γ} {g x : Γ} (hg : g ∈ Subgroup.normalizer (W : Set Γ))
     (hx : x ∈ Subgroup.centralizer (W : Set Γ)) :

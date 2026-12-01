@@ -521,7 +521,7 @@ theorem q2cSp_statedSp_split_component_psl {F : Type} [Field F] [Finite F] [Char
         Set (GL (Fin ℓ ⊕ Fin ℓ) F))).comap (CFSG.Open.StatedSp ℓ F).subtype := by
     ext g
     simp only [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, Subgroup.coe_subtype,
-      Subtype.ext_iff, Subgroup.coe_mul]
+      Subtype.ext_iff, Subgroup.coe_mul, Commute, SemiconjBy]
   have hCa : CFSG.Assembly.IsComponentOf C
       ((Subgroup.centralizer ({(s : GL (Fin ℓ ⊕ Fin ℓ) F)} :
         Set (GL (Fin ℓ ⊕ Fin ℓ) F))).comap (CFSG.Open.StatedSp ℓ F).subtype) := by

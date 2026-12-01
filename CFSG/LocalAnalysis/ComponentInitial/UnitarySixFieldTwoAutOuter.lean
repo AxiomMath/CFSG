@@ -77,13 +77,13 @@ theorem nMat_apply_mem_bot {B : Matrix (Fin 3) (Fin 3) F} (hB : ∀ i j, B i j �
     (a b : Fin 6) : nMat B a b ∈ (⊥ : Subfield F) := by
   rw [nMat, reindex_apply, submatrix_apply]
   rcases sixEquiv.symm a with i | i <;> rcases sixEquiv.symm b with j | j
-  · rw [fromBlocks_apply₁₁, one_apply]
+  · rw [fromBlocks_apply₁₁, Matrix.one_apply]
     exact mem_bot_of_ite _
   · rw [fromBlocks_apply₁₂]
     exact hB i j
   · rw [fromBlocks_apply₂₁, Matrix.zero_apply]
     exact zero_mem _
-  · rw [fromBlocks_apply₂₂, one_apply]
+  · rw [fromBlocks_apply₂₂, Matrix.one_apply]
     exact mem_bot_of_ite _
 
 theorem tElt_mem_binarySp (k : ℕ) : tElt h k ∈ binarySp h := by
@@ -212,7 +212,7 @@ theorem exists_fixed_norm_one_of_psi_eq (ω : F) (hω : ω ^ 2 + ω + 1 = 0) (A 
     funext i
     fin_cases i <;>
       simp [hv, mulVec, dotProduct, Fin.sum_univ_six, scalar_apply, diagonal_apply,
-        one_apply, single_apply, bar_eq_sq h]
+        single_apply, bar_eq_sq h]
     · linear_combination ((c : F) ^ 2 * (ω ^ 2 + 1)) * hc3 + (c : F) ^ 2 * hω'
     · linear_combination (c : F) ^ 2 * hc3
   · rw [gramForm_sixJ]

@@ -70,7 +70,7 @@ theorem sum_eq_sum_centralizer_of_conjInvariant
         rw [Subgroup.mem_centralizer_singleton_iff]
         have hfix' := congrArg (fun z : G => z * w) hfix
         dsimp only [c] at hfix'
-        simpa only [mul_assoc, inv_mul_cancel, mul_one] using hfix'.symm)
+        simpa only [Commute, SemiconjBy, mul_assoc, inv_mul_cancel, mul_one] using hfix'.symm)
       (by
         intro g hg
         rw [Finset.mem_filter] at hg ⊢

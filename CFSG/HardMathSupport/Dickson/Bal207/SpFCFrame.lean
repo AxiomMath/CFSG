@@ -38,7 +38,7 @@ theorem blockSU_eq_commutator {f n : ℕ} {E : Type} [Field E] (h : UnitaryField
     rw [← Subgroup.inclusion_range (gramSU_le_primeFormUnitary h), MonoidHom.range_eq_map, ← hT,
       commutator_def, Subgroup.map_commutator, commutator_def]
     exact Subgroup.commutator_mono le_top le_top
-  · have hdet := Abelianization.commutator_subset_ker
+  · have hdet := Group.Abelianization.commutator_le_ker
       (Matrix.GeneralLinearGroup.det.comp (primeFormUnitary h (oneGram E n)).subtype) hg
     have h1 := congrArg Units.val (MonoidHom.mem_ker.mp hdet)
     rw [MonoidHom.comp_apply, Matrix.GeneralLinearGroup.val_det_apply] at h1
@@ -140,8 +140,8 @@ theorem exists_semiStab_lift {X : Type} [Group X] {K B : Subgroup X} (hB : IsSCp
     show uniAut e ⟨a, hBK ha⟩ = spNormalFormHom r F ⟨x, 1⟩
     rw [spNormalFormHom_apply, map_one, mul_one, conjAut_statedSp, hax])
   have hmem : ∀ b, ν b ∈ semiStab x := fun b => by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hνa, ← map_mul, ← map_mul]
-    exact congrArg ν (hB.2.1.1.is_comm.comm b ⟨a, ha⟩)
+    rw [Subgroup.mem_centralizer_singleton_iff, ← hνa]
+    exact Commute.map (show Commute b ⟨a, ha⟩ from hB.2.1.1.is_comm.comm b ⟨a, ha⟩) ν
   exact ⟨ν.codRestrict _ hmem, hν⟩
 
 end Lift

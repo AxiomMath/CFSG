@@ -91,8 +91,8 @@ private theorem omfoi_finrank_commSpace_model {n : ℕ} (hirrQ : ∀ s : K, s ^ 
     congr 1
     apply Set.EqOn.image_eq
     rintro _ ⟨x, rfl⟩
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearEquiv.mul_apply, hfix x,
-      Module.End.one_apply]
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, mul_apply_eq_comp, hfix x,
+      one_apply_eq_self]
   have hlow : 2 * k ≤ finrank K (commSpace (T * r)) := by
     have h1 := omqnf_finrank_map_hyp hT hσ
     rw [omqnf_support_card_A hk, ← hhyp] at h1
@@ -105,7 +105,7 @@ private theorem omfoi_finrank_commSpace_model {n : ℕ} (hirrQ : ∀ s : K, s ^ 
       intro v hv
       obtain ⟨w, rfl⟩ := mem_commSpace.mp hv
       have hw : (T * r) w - w = (T (r w) - r w) + (r w - w) := by
-        rw [LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp]
         abel
       rw [hw]
       exact Submodule.add_mem_sup (sub_mem_commSpace T (r w)) (sub_mem_commSpace r w)

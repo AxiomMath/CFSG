@@ -201,7 +201,7 @@ theorem omWit_field_unitary [Finite K] (hK : ringChar K ≠ 2) [FiniteDimensiona
     simp only [LinearEquiv.coe_coe, LinearMap.smul_apply, LinearMap.id_apply] at h2
     change (e.symm _).val.val x = a • x at h2
     rw [he] at h2
-    rw [← hψ, LinearMap.smul_apply, Module.End.one_apply, algebraMap_smul]
+    rw [← hψ, LinearMap.smul_apply, one_apply_eq_self, algebraMap_smul]
     exact h2
   refine map_ne_smul_one φ (N := N (slQuatI K)) (fun c hc => ?_) (φ a)
     (FourGroupOddUnitary.toLin_eq_smul_id ob' h1)

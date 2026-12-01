@@ -506,8 +506,7 @@ theorem Sec6Hyp.stmt65a_of (hB : OddTranspBender) (hS : Sec6Hyp M V) :
     exact orderOf_eq_prime (by simpa [pow_two] using hd2) (classD_ne_one hd)
   · intro d hd e he
     by_contra h
-    push Not at h
-    obtain ⟨U, B, α, β, hm⟩ := exists_minBad hd he (fun h' => h'.elim h.1 h.2)
+    obtain ⟨U, B, α, β, hm⟩ := exists_minBad hd he h
     exact MinBad.false hB hS h64 hnc hm
 
 end CFSG.RankThree.GF2n.Tim81

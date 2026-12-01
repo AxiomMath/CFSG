@@ -5,8 +5,6 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc.F4SylowE6
 
 public noncomputable section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc
 
 open CFSG.LieType.Steinberg CFSG.LieType.Steinberg.Minuscule CFSG.Blueprint.Chevalley
@@ -17,15 +15,15 @@ variable {τ : Tag} {D : MinData τ} (hV : D.Valid) (k : Type*) [Field k]
 
 theorem endo_mul_apply' (g h : hV.minGroup k) (v : Fin D.d →₀ k) :
     hV.endo k (g * h) v = hV.endo k g (hV.endo k h v) := by
-  rw [MinData.Valid.endo_mul, Module.End.mul_apply]
+  rw [MinData.Valid.endo_mul, mul_apply_eq_comp]
 
 theorem endo_inv_apply' (g : hV.minGroup k) (v : Fin D.d →₀ k) :
     hV.endo k g⁻¹ (hV.endo k g v) = v := by
-  rw [← Module.End.mul_apply, MinData.Valid.endo_inv_mul, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, MinData.Valid.endo_inv_mul, one_apply_eq_self]
 
 theorem endo_apply_inv' (g : hV.minGroup k) (v : Fin D.d →₀ k) :
     hV.endo k g (hV.endo k g⁻¹ v) = v := by
-  rw [← Module.End.mul_apply, MinData.Valid.endo_mul_inv, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, MinData.Valid.endo_mul_inv, one_apply_eq_self]
 
 theorem fixedSub_map_conj (A : Subgroup (hV.minGroup k)) (g : hV.minGroup k) :
     fixedSub (hV := hV) (k := k) (A.map (MulAut.conj g).toMonoidHom) =
@@ -109,6 +107,7 @@ section E6
 
 variable (K : Type) [Field K] [Finite K] [CharP K 2]
 
+omit [Finite K] [CharP K 2] in
 theorem posU6_eq : posU6 K = posUnip e6Data_valid K := by
   unfold posU6 posUnip
   simp only [one_mul]

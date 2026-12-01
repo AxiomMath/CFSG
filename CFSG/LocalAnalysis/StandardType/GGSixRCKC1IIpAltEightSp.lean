@@ -128,8 +128,9 @@ theorem rckIIp_false_of_alt_eight_PSp
   have hv6 : f * r ^ 2 = 6 := by
     have h6 : padicValNat 2 20160 = 6 := by
       have h20160 : 20160 = 2 ^ 6 * 315 := by norm_num
-      rw [h20160, padicValNat.mul (by positivity) (by norm_num), padicValNat.prime_pow,
-        padicValNat.eq_zero_of_not_dvd (by norm_num), add_zero]
+      rw [h20160, Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) (by norm_num),
+        Nat.multiplicity_prime_pow, (multiplicity_eq_zero_of_not_dvd (by norm_num)),
+        add_zero]
     rw [hcardG, h6] at hv
     exact hv.symm
   have hr0 : r ≠ 0 := by

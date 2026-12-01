@@ -63,7 +63,7 @@ private theorem rh3_one_sub_vecMulVec_h3BlockMat {K : Type} [Field K] {α : K}
           fin_cases r <;> (fin_cases s <;>
             simp [Matrix.sub_apply, h3BlockMat] <;>
             field_simp [h2] <;>
-            ((try ring); try linear_combination -hα))
+            (first | ring1 | linear_combination -hα))
 
 omit [Module.Finite (ZMod p) W] in
 private theorem rh3_toMatrix_reflection_h3BlockMat {f : Module.Basis (Fin 4) (ZMod p) W}

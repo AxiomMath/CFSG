@@ -88,8 +88,8 @@ theorem card_sylow3 [Finite Γ] (hΓ : Nat.card Γ = 2880) (Q : Sylow 3 Γ) :
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   rw [Sylow.card_eq_multiplicity, hΓ, Nat.factorization_def _ Nat.prime_three,
     show (2880 : ℕ) = 3 ^ 2 * 320 by norm_num,
-    padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num)]
   norm_num
 
 theorem conj_of_sylow [Finite Γ] (hΓ : Nat.card Γ = 2880) {s₁ s₂ y₀ : Γ} (h₁ : s₁ ^ 3 = 1)

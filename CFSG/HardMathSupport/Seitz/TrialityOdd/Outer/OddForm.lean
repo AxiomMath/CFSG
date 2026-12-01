@@ -164,13 +164,13 @@ theorem jFormO_yOp_comm (i : Fin d4.rank) (c : K) (x y : RootModule d4 K) :
 
 theorem jFormO_xOp (i : Fin d4.rank) (c : K) (x y : RootModule d4 K) :
     jFormO K (xOp d4 K i c x) (xOp d4 K i c y) = jFormO K x y := by
-  rw [jFormO_xOp_comm, ← Module.End.mul_apply (xOp d4 K i (-c)) (xOp d4 K i c) y,
+  rw [jFormO_xOp_comm, ← mul_apply_eq_comp (xOp d4 K i (-c)) (xOp d4 K i c) y,
     xOp_neg_mul_xOp (upTransport d4)]
   rfl
 
 theorem jFormO_yOp (i : Fin d4.rank) (c : K) (x y : RootModule d4 K) :
     jFormO K (yOp d4 K i c x) (yOp d4 K i c y) = jFormO K x y := by
-  rw [jFormO_yOp_comm, ← Module.End.mul_apply (yOp d4 K i (-c)) (yOp d4 K i c) y,
+  rw [jFormO_yOp_comm, ← mul_apply_eq_comp (yOp d4 K i (-c)) (yOp d4 K i c) y,
     yOp_neg_mul_yOp (downTransport d4)]
   rfl
 
@@ -180,7 +180,7 @@ theorem jFormO_yOp (i : Fin d4.rank) (c : K) (x y : RootModule d4 K) :
       jFormO K x y}
   mul_mem' := by
     intro a b ha hb x y
-    rw [Units.val_mul, Module.End.mul_apply, Module.End.mul_apply, ha, hb]
+    rw [Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, ha, hb]
   one_mem' := by
     intro x y
     simp
@@ -188,7 +188,7 @@ theorem jFormO_yOp (i : Fin d4.rank) (c : K) (x y : RootModule d4 K) :
     intro a ha x y
     have h1 : ∀ z : RootModule d4 K, (a : Module.End K (RootModule d4 K))
         (((a⁻¹ : ModGL d4 K) : Module.End K (RootModule d4 K)) z) = z := fun z => by
-      rw [← Module.End.mul_apply, Units.mul_inv]
+      rw [← mul_apply_eq_comp, Units.mul_inv]
       rfl
     have := ha (((a⁻¹ : ModGL d4 K) : Module.End K (RootModule d4 K)) x)
       (((a⁻¹ : ModGL d4 K) : Module.End K (RootModule d4 K)) y)

@@ -38,7 +38,7 @@ private theorem fittingSubgroupOf_pPrimeCore_eq_bot (hθ : aschbacherSolvableCor
     refine (solvable_prime_complement_core_characterization (H := X) Nat.prime_three).2.2.2.1
       (CFSG.fittingSubgroupOf (G := X) (CFSG.pPrimeCore 3 X))
       (CFSG.fittingSubgroupOf_normal (G := X) (CFSG.pPrimeCore 3 X)
-        (CFSG.pPrimeCore_normal (p := 3) (G := X))) IsNilpotent.to_isSolvable ?_
+        (CFSG.pPrimeCore_normal (p := 3) (G := X))) Group.IsNilpotent.to_isSolvable ?_
     intro h3
     exact hN3 (h3.trans (Subgroup.card_dvd_of_le
       (CFSG.fittingSubgroupOf_le (G := X) (CFSG.pPrimeCore 3 X))))

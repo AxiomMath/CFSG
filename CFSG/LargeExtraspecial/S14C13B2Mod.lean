@@ -101,7 +101,7 @@ theorem sq_eq_zero_of_nilpotent {m : ℕ} (hm : 2 ≤ m) (hdim : finrank (ZMod 2
     exact h1 this.symm
   have hd1 := dvd_finrank_range ρ (by omega) hdim hp0 hp hp₁ hpp₁ hc hψ
   have hψψ : ∀ g v, (ψ * ψ) (ρ g v) = ρ g ((ψ * ψ) v) := fun g v => by
-    simp only [Module.End.mul_apply, hψ]
+    simp only [mul_apply_eq_comp, hψ]
   have hd2 := dvd_finrank_range ρ (by omega) hdim hp0 hp hp₁ hpp₁ hc hψψ
   have hle : LinearMap.range (ψ * ψ) ≤ LinearMap.range ψ := by
     rw [Module.End.mul_eq_comp]; exact LinearMap.range_comp_le_range _ _
@@ -138,7 +138,7 @@ theorem sq_eq_zero_of_nilpotent {m : ℕ} (hm : 2 ≤ m) (hdim : finrank (ZMod 2
       exact Nat.le_mul_of_pos_right _ hcpos
   have hrk : LinearMap.range ψ ≤ LinearMap.ker ψ := by
     rintro _ ⟨w, rfl⟩
-    rw [LinearMap.mem_ker, ← Module.End.mul_apply, hsq, LinearMap.zero_apply]
+    rw [LinearMap.mem_ker, ← mul_apply_eq_comp, hsq, LinearMap.zero_apply]
   have hker := LinearMap.finrank_range_add_finrank_ker ψ
   refine ⟨hsq, Submodule.eq_of_le_of_finrank_le hrk (by omega), hr1⟩
 
@@ -160,7 +160,7 @@ theorem eq_of_nilpotent {m : ℕ} (hm : 2 ≤ m) (hdim : finrank (ZMod 2) V = 2 
     rw [perp_bot, finrank_top]; exact hdim
   have hU' : ∀ v ∈ LinearMap.range ψ, ψ' v ∈ LinearMap.range ψ := by
     rintro _ ⟨w, rfl⟩
-    exact ⟨ψ' w, by rw [← Module.End.mul_apply, hcomm, Module.End.mul_apply]⟩
+    exact ⟨ψ' w, by rw [← mul_apply_eq_comp, hcomm, mul_apply_eq_comp]⟩
   obtain ⟨c, hcU⟩ := timmesfeld_2_6_1_omega ρ m (bot_inf_eq _) hm hdimF hUinv (hperp p)
     (hperp p₁) hp0 hp hp₁ hpp₁ hUD hr ψ' hU' (fun g _ v _ => hψ' g v)
   have hUne : LinearMap.range ψ ≠ ⊥ := fun h => hψ0 (LinearMap.range_eq_bot.mp h)
@@ -170,7 +170,7 @@ theorem eq_of_nilpotent {m : ℕ} (hm : 2 ≤ m) (hdim : finrank (ZMod 2) V = 2 
     · exfalso
       obtain ⟨u, hu, hu0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hUne
       have h1 : ψ' u = u := by rw [hcU u hu, h, one_smul]
-      have h2 : ψ' (ψ' u) = 0 := by rw [← Module.End.mul_apply, hsq', LinearMap.zero_apply]
+      have h2 : ψ' (ψ' u) = 0 := by rw [← mul_apply_eq_comp, hsq', LinearMap.zero_apply]
       rw [h1, h1] at h2
       exact hu0 h2
   have hUle : LinearMap.range ψ ≤ LinearMap.range ψ' := by

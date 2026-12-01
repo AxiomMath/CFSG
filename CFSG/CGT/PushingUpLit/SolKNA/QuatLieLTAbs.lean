@@ -27,7 +27,9 @@ theorem component_of_normal {K X : Type*} [Group K] [Group X] [Finite X] (ψ : K
   refine ⟨E₀.map ψ, ?_, isQuasisimple_quotient_oddCore hq⟩
   have hEC : E₀.map ψ ≤ Subgroup.centralizer ({ψ i} : Set X) := by
     rintro _ ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hC y hy]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show ψ y * ψ i = ψ i * ψ y
+    rw [← map_mul, ← map_mul, hC y hy]
   refine CFSG.Open.IsSubnormal.step hEC ?_ (CFSG.Open.IsSubnormal.refl _)
   rw [Subgroup.normal_subgroupOf_iff hEC]
   intro h x hh hx

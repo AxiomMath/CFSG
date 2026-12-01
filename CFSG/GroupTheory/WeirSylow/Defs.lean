@@ -99,9 +99,9 @@ theorem digitTowerSum_digits (p : ℕ) [hp : Fact p.Prime] (a m : ℕ) :
   obtain ⟨k, hk⟩ : ∃ k, p = k + 1 := ⟨p - 1, by have := hp.out.one_lt; omega⟩
   have hk0 : 0 < k := by have := hp.out.one_lt; omega
   have h1 := mul_digitTowerSum_add_sum k (Nat.digits p m) a
-  have h2 := sub_one_mul_padicValNat_factorial (p := p) m
+  have h2 := Nat.Prime.sub_one_mul_multiplicity_factorial (p := p) (n := m) hp.out
   rw [← hk, Nat.ofDigits_digits] at h1
-  rw [show p - 1 = k by omega] at h2
+  rw [show p - 1 = k by omega, ← Nat.padicValNat_def] at h2
   have hle := Nat.digit_sum_le p m
   refine Nat.eq_of_mul_eq_mul_left hk0 ?_
   have h3 : k * (a * m + padicValNat p m.factorial) = k * a * m + (m - (Nat.digits p m).sum) := by

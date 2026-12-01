@@ -263,7 +263,7 @@ theorem not_isGraphType_of_strictMin {G : Type} [Group G] [Finite G] {W : Type}
       have h1 := htriv ⟨l, hl⟩
       have h2 : SU.toRepresentation (MonoidHom.inl ↥L ↥B ⟨l, hl⟩) ⟨u, hu⟩ = ⟨u, hu⟩ := by
         have h2 := LinearMap.congr_fun h1 ⟨u, hu⟩
-        rwa [Module.End.one_apply] at h2
+        rwa [one_apply_eq_self] at h2
       have h3 : (ρ.comp π) (MonoidHom.inl ↥L ↥B ⟨l, hl⟩) u = u :=
         (Subrepresentation.toRepresentation_apply_mk).mp h2
       rw [show MonoidHom.inl ↥L ↥B ⟨l, hl⟩ = ((⟨l, hl⟩, 1) : ↥L × ↥B) from rfl] at h3
@@ -404,7 +404,7 @@ theorem exists_eq_slConjugation_mul_slFieldAut_of_offender {G : Type} [Group G] 
       apply Subtype.ext
       apply hρ
       ext v
-      rw [Subgroup.coe_one, map_one, Module.End.one_apply]
+      rw [Subgroup.coe_one, map_one, one_apply_eq_self]
       exact (mem_cenOn.mp (h k.2)).2 v Submodule.mem_top
     obtain ⟨a, b, hab⟩ := hquasi.2.exists_pair_ne
     obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a

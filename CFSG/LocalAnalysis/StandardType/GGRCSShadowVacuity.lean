@@ -28,11 +28,11 @@ private theorem ggShV_component_of_pCore_eq_bot {W : Type} [Group W] [Finite W]
     exact QuotientGroup.mk'_surjective Q
   obtain ⟨Cbar, hCbar⟩ := ggExists_component_of_layer_ne_bot hL
   obtain ⟨k, hk⟩ := ggShadow_exists_derivedSeries_le (W := W) (H := H) hperf
-  have hkM : derivedSeries ↥H k ≤ M := hk
+  have hkM : Subgroup.derivedSeries ↥H k ≤ M := hk
   have hCbarM : Cbar ≤ M.map π := by
-    have h1 : Cbar ≤ derivedSeries (GGHypQuot H) k :=
+    have h1 : Cbar ≤ Subgroup.derivedSeries (GGHypQuot H) k :=
       ggLe_derivedSeries_of_perfect (ggComponent_perfect hCbar) k
-    rw [← map_derivedSeries_eq hπs k] at h1
+    rw [← Subgroup.map_derivedSeries_eq hπs k] at h1
     exact h1.trans (Subgroup.map_mono hkM)
   have hMX : M.map H.subtype = H ⊓ K := by
     rw [inf_comm]

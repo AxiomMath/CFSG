@@ -73,7 +73,7 @@ theorem commutator_mem_quatIn_of_member {U : Subgroup Y} [U.Normal] [Finite Y]
   have hAn : (A.subgroupOf H).Normal := by
     rw [Subgroup.normal_subgroupOf_iff hAH]
     intro n h hnA hhH
-    exact ⟨Subgroup.Normal.conj_mem inferInstance n hnA.1 h, H.mul_mem (H.mul_mem hhH (hAH hnA))
+    exact ⟨Subgroup.Normal.conj_mem n hnA.1 h, H.mul_mem (H.mul_mem hhH (hAH hnA))
       (H.inv_mem hhH)⟩
   have hcop : ¬ 3 ∣ Nat.card A := not_three_dvd_card_of_isPGroup_two (hU.to_le hAU)
   have hP : IsPGroup 3 (Subgroup.zpowers g) := isPGroup_zpowers (j := 1) (by simpa using hg3)
@@ -88,7 +88,7 @@ theorem commutator_mem_quatIn_of_member {U : Subgroup Y} [U.Normal] [Finite Y]
     group
   rw [he] at hc
   have hcU : x⁻¹ * (g * x * g⁻¹) ∈ U :=
-    U.mul_mem (U.inv_mem hxU) (Subgroup.Normal.conj_mem inferInstance x hxU g)
+    U.mul_mem (U.inv_mem hxU) (Subgroup.Normal.conj_mem x hxU g)
   obtain ⟨k, hk⟩ := hU ⟨_, hcU⟩
   exact mem_quatIn_of_pow_two_pow e hc (n := k) (by simpa using congrArg Subtype.val hk)
 
@@ -256,11 +256,11 @@ theorem mul_comm_of_involution_central {U : Subgroup Y} [U.Normal] {J : Subgroup
     calc g * z * g⁻¹ = z * g * g⁻¹ := by rw [← h]
       _ = z := by group
   have hggg : g * g * g = 1 := by simpa [pow_succ] using hg3
-  have hw'U : g * w * g⁻¹ ∈ U := Subgroup.Normal.conj_mem inferInstance w hwU g
+  have hw'U : g * w * g⁻¹ ∈ U := Subgroup.Normal.conj_mem w hwU g
   have hw'c : ∀ u ∈ U, u * (g * w * g⁻¹) = (g * w * g⁻¹) * u := by
     intro u hu
     have hu' : g⁻¹ * u * g ∈ U := by
-      simpa using Subgroup.Normal.conj_mem inferInstance u hu g⁻¹
+      simpa using Subgroup.Normal.conj_mem u hu g⁻¹
     have := hwc _ hu'
     calc u * (g * w * g⁻¹) = g * ((g⁻¹ * u * g) * w) * g⁻¹ := by group
       _ = g * (w * (g⁻¹ * u * g)) * g⁻¹ := by rw [this]

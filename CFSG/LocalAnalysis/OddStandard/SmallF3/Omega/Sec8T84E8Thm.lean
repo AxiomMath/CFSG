@@ -47,7 +47,7 @@ theorem sec8t84_thompson_false {G : Type} [Group G] [Finite G] (hsimple : IsSimp
       _ = b * a := by rw [ha, hb]
   have : IsMulCommutative G := IsMulCommutative.of_comm hcomm
   obtain ⟨g, hg⟩ : ∃ g : G, g ≠ 1 := exists_ne 1
-  have : (Subgroup.zpowers g).Normal := normal_of_isMulCommutative _
+  have : (Subgroup.zpowers g).Normal := Subgroup.normal_of_isMulCommutative _
   have hne : Subgroup.zpowers g ≠ ⊥ := by
     intro h
     have hgH : g ∈ Subgroup.zpowers g := Subgroup.mem_zpowers g

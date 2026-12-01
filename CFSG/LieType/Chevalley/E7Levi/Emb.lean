@@ -275,15 +275,15 @@ theorem inv_comp_e7Emb {g : ModGL τ K} {g' : ModGL Tag.E7 K}
     intro v
     have h1 := LinearMap.congr_fun hg (((g'⁻¹ : ModGL Tag.E7 K) : Module.End K _) v)
     rw [LinearMap.comp_apply, LinearMap.comp_apply] at h1
-    rw [h1, ← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Module.End.one_apply, ← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel,
-      Units.val_one, Module.End.one_apply]
+    rw [h1, ← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      one_apply_eq_self, ← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel,
+      Units.val_one, one_apply_eq_self]
   refine LinearMap.ext fun v => ?_
   have hinj : Function.Injective (g : Module.End K (RootModule τ K)) := fun x y hxy => by
     have := congrArg ((g⁻¹ : ModGL τ K) : Module.End K (RootModule τ K)) hxy
-    rwa [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply, ← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel,
-      Units.val_one, Module.End.one_apply] at this
+    rwa [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self, ← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel,
+      Units.val_one, one_apply_eq_self] at this
   exact hinj (e v)
 
 variable (τ K) in

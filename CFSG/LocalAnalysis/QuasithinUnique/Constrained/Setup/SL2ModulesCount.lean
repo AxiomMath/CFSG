@@ -85,7 +85,7 @@ theorem natCard_fixW_involution {m : ℕ} (b : Module.Basis (Fin m) (EndRing ρ)
     have h2 : {y : (J → Fin 2) → E // ∀ _ : Unit, frobTensor F E J a y = y} ≃
         ↥(LinearMap.ker (frobTensor F E J a - 1)) :=
       Equiv.subtypeEquivRight (fun y => by
-        simp only [forall_const, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+        simp only [forall_const, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
           sub_eq_zero])
     rw [Nat.card_congr h2, Module.natCard_eq_pow_finrank (K := E)]
     congr 1

@@ -339,12 +339,14 @@ theorem exists_unitary_conj (h2 : (2 : K) = 0) (hσσ : ∀ c, σ (σ c) = c)
   set Hs : SpecialLinearGroup (Fin 6) K := ⟨H, hHdet⟩
   set Hs' : SpecialLinearGroup (Fin 6) K := ⟨H', hH'det⟩
   have hBHs : B * Matrix.SpecialLinearGroup.map σ Hs = Hs := Subtype.ext (by
-    rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.map_apply_coe,
-      RingHom.mapMatrix_apply]
+    show (B : Matrix (Fin 6) (Fin 6) K) * (Hs : Matrix (Fin 6) (Fin 6) K).map σ =
+      (Hs : Matrix (Fin 6) (Fin 6) K)
+    rw [show (Hs : Matrix (Fin 6) (Fin 6) K) = H from rfl]
     exact hBH)
   have hBHs' : B' * Matrix.SpecialLinearGroup.map σ Hs' = Hs' := Subtype.ext (by
-    rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.map_apply_coe,
-      RingHom.mapMatrix_apply]
+    show (B' : Matrix (Fin 6) (Fin 6) K) * (Hs' : Matrix (Fin 6) (Fin 6) K).map σ =
+      (Hs' : Matrix (Fin 6) (Fin 6) K)
+    rw [show (Hs' : Matrix (Fin 6) (Fin 6) K) = H' from rfl]
     exact hBH')
   refine ⟨Hs' * Hs⁻¹, ?_, ?_⟩
   · rw [mem_unitarySL_iff]
@@ -435,7 +437,7 @@ theorem mul_map_eq_one_of_sq_eq_one
   have hfix : σ l = l := by
     have e := congrArg (fun C : SpecialLinearGroup (Fin 6) K => (C : Matrix (Fin 6) (Fin 6) K) 0 0)
       hZσ
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
       hl, Matrix.scalar_apply, Matrix.diagonal_apply_eq] at e
     exact e
   have hl1 : l = 1 := by

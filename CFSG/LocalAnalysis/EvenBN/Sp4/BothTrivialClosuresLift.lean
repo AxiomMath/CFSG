@@ -20,7 +20,7 @@ open scoped MatrixGroups
 theorem eq_one_of_isPerfect {G M : Type*} [Group G] [Group.IsPerfect G] [Group M]
     (hM : ∀ a b : M, a * b = b * a) (f : G →* M) (x : G) : f x = 1 := by
   let _ : CommGroup M := { (inferInstance : Group M) with mul_comm := hM }
-  have h : commutator G ≤ f.ker := Abelianization.commutator_subset_ker f
+  have h : commutator G ≤ f.ker := Group.Abelianization.commutator_le_ker f
   rw [Group.IsPerfect.commutator_eq_top (G := G)] at h
   exact h (mem_top x)
 

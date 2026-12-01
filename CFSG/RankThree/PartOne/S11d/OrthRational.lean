@@ -65,7 +65,7 @@ theorem eichler_pair_noncomm (P : HypPair Q) {w : V} (hw : w ∈ P.perp) (hQw : 
   have hEf_f : eichler Q P.f w P.f = P.f := eichler_apply_self _ _
   intro hcomm
   have h1 := congrArg (fun g : V ≃ₗ[K] V => g P.f) hcomm
-  simp only [LinearEquiv.mul_apply, hEf_f, hEe_f, map_sub, map_add, map_smul, hEf_w,
+  simp only [mul_apply_eq_comp, hEf_f, hEe_f, map_sub, map_add, map_smul, hEf_w,
     hEf_e] at h1
   have h5 : Q w • (w - Q w • P.f) = 0 := by
     have h1' := sub_eq_zero.mpr h1
@@ -141,7 +141,7 @@ theorem coordinateFieldMap_pow
   induction j generalizing v with
   | zero => rfl
   | succ j ih =>
-    rw [pow_succ, Module.End.mul_apply, Module.End.mul_apply, ih]
+    rw [pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih]
     exact congrArg ((x.toLinearMap ^ j)) (hSx v)
 
 omit [Finite K] in

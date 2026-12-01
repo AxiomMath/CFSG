@@ -43,8 +43,8 @@ theorem fixW_YS_invariant (hst : S.Asc512Standing) {m : S.O} (hm : m ∈ S.Mbar)
   intro g hg
   have hg' : m⁻¹ * g * m⁻¹⁻¹ ∈ S.LbarAsc := hst.normal m⁻¹ (S.Mbar.inv_mem hm) g hg
   have e := hw _ hg'
-  rw [inv_inv, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply,
-    LinearEquiv.mul_apply] at e
+  rw [inv_inv, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp,
+    mul_apply_eq_comp] at e
   have e' := congrArg (m : S.Qt ≃ₗ[ZMod 2] S.Qt) e
   rwa [show (m : S.Qt ≃ₗ[ZMod 2] S.Qt) ((m : S.Qt ≃ₗ[ZMod 2] S.Qt)⁻¹
     ((g : S.Qt ≃ₗ[ZMod 2] S.Qt) ((m : S.Qt ≃ₗ[ZMod 2] S.Qt) w))) =
@@ -57,7 +57,7 @@ theorem commU_YS_invariant (hst : S.Asc512Standing) {m : S.O} (hm : m ∈ S.Mbar
   intro w hw
   have hw' := fixW_YS_invariant hst (S.Mbar.inv_mem hm) hw
   have e : w = (m : S.Qt ≃ₗ[ZMod 2] S.Qt) (((m⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w) := by
-    rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, mul_inv_cancel]
+    rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, mul_inv_cancel]
     rfl
   rw [e, polar_O_YS]
   exact hu _ hw'

@@ -13,7 +13,7 @@ theorem invariants_eq_iInf_ker {k G V : Type*} [CommRing k] [Group G] [AddCommGr
   ext v
   rw [Representation.mem_invariants, Submodule.mem_iInf]
   refine forall_congr' fun g => ?_
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
 
 theorem finrank_invariants_le_of_matrix {K k : Type*} [Field K] [Field k] (ι : K →+* k)
     {G : Type*} [Group G] [Finite G] {m : ℕ}

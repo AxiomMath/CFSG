@@ -149,18 +149,18 @@ theorem eq_bot_of_normal_of_charP [Finite K] [Nonempty ι] {p : ℕ} [Fact p.Pri
   have hmem : ∀ w : ι → K, w ∈ W ↔ ∀ a : A, ρ (a : H) w = w := by
     intro w
     simp only [W, Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.sub_apply,
-      Module.End.one_apply, sub_eq_zero]
+      one_apply_eq_self, sub_eq_zero]
   have hinv : ∀ h : H, ∀ w ∈ W, ρ h w ∈ W := by
     intro h w hw
     rw [hmem] at hw ⊢
     intro a
     have hconj : h⁻¹ * (a : H) * h ∈ A :=
-      Subgroup.Normal.conj_mem inferInstance (a : H) a.2 h⁻¹
+      (inferInstance : A.Normal).conj_mem (a : H) a.2 h⁻¹
     have hfix := hw ⟨h⁻¹ * (a : H) * h, hconj⟩
-    calc ρ (a : H) (ρ h w) = ρ ((a : H) * h) w := by rw [map_mul, Module.End.mul_apply]
+    calc ρ (a : H) (ρ h w) = ρ ((a : H) * h) w := by rw [map_mul, mul_apply_eq_comp]
       _ = ρ (h * (h⁻¹ * (a : H) * h)) w := by
             rw [show (a : H) * h = h * (h⁻¹ * (a : H) * h) by group]
-      _ = ρ h (ρ (h⁻¹ * (a : H) * h) w) := by rw [map_mul, Module.End.mul_apply]
+      _ = ρ h (ρ (h⁻¹ * (a : H) * h) w) := by rw [map_mul, mul_apply_eq_comp]
       _ = ρ h w := by rw [hfix]
   obtain ⟨v, hv0, hv⟩ := exists_fixed_ne_zero ρ p A hA
   have hvW : v ∈ W := by

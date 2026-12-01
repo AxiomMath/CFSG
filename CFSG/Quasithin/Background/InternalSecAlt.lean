@@ -122,7 +122,7 @@ theorem alternatingNatural_of_b42Case5 (hV : ∀ v : V, v ^ 2 = 1) {G L A : Subg
   have hPA : P ≤ alternatingGroup (Fin n) := by
     intro σ hσ
     rw [Equiv.Perm.mem_alternatingGroup]
-    have h1 := Abelianization.commutator_subset_ker (Equiv.Perm.sign.comp P.subtype)
+    have h1 := Group.Abelianization.commutator_le_ker (Equiv.Perm.sign.comp P.subtype)
     rw [Group.IsPerfect.commutator_eq_top] at h1
     exact MonoidHom.mem_ker.1 (h1 (Subgroup.mem_top ⟨σ, hσ⟩))
   have : IsSimpleGroup ↥(alternatingGroup (Fin n)) :=

@@ -218,7 +218,7 @@ theorem commutator_eq_bot_of_not_mem_twinOrbit (hF : RowCentralizerFacts) (hΦ :
   ·
     have hML : M ⊓ L = ⊥ := by
       obtain ⟨k, hk⟩ := (hM2.to_le (inf_le_left : M ⊓ L ≤ M)).exists_card_eq
-      rw [hk, padicValNat.prime_pow] at hlt
+      rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hlt
       have hk0 : k = 0 := by omega
       rw [hk0, pow_zero] at hk
       exact Subgroup.eq_bot_of_card_eq _ hk

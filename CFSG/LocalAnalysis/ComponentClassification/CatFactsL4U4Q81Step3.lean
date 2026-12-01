@@ -162,7 +162,7 @@ theorem Q81Data.not_isSylowOf_T (hD : Q81Data hσ i j) (hF : L4U4ThreeInvolution
     rw [mem_centralizer_singleton_iff]
     have htb : hσ.tBar i j = QuotientGroup.mk' (pPrimeCore 2 ↥(centralizer
         ({w ^ (orderOf w / 2) * t ^ i * z ^ j} : Set X))) ⟨t, htβ⟩ := rfl
-    rw [htb, ← map_mul, ← map_mul]
+    rw [htb, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext hxt
   have hbb2 : orderOf (betaBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)) = 2 := by

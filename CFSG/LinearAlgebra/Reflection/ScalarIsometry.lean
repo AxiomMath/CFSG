@@ -33,10 +33,10 @@ theorem sq_eq_one_of_smul_of_preserves (B : LinearMap.BilinForm k V)
     exists_bilin_ne_zero_of_finrank_add_one B hB hfix hdim
   have hsv : s v = v := by
     have h := LinearMap.mem_ker.1 hv
-    rwa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h
+    rwa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h
   have hsu : s u = u := by
     have h := LinearMap.mem_ker.1 hu
-    rwa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h
+    rwa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h
   have hv' : v = c • w v := hsv.symm.trans (hs v)
   have hu' : u = c • w u := hsu.symm.trans (hs u)
   have hkey : B v u = c ^ 2 * B v u := by

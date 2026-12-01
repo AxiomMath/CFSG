@@ -64,7 +64,7 @@ theorem minpoly_linEnd_of_pow_scalar_irreducible (hp : p.Prime) {y : GL (Fin n) 
     (hn0 : n ≠ 0) :
     minpoly K (linEnd y) = X ^ p - C (c : K) ∧ Irreducible (minpoly K (linEnd y)) := by
   have : NeZero n := ⟨hn0⟩
-  have hirr : Irreducible (X ^ p - C (c : K) : K[X]) := X_pow_sub_C_irreducible_of_prime hp hnp
+  have hirr : Irreducible (X ^ p - C (c : K) : K[X]) := irreducible_X_pow_sub_C_of_prime hp hnp
   have hmin : (X ^ p - C (c : K) : K[X]) = minpoly K (linEnd y) :=
     minpoly.eq_of_irreducible_of_monic hirr (aeval_linEnd_X_pow_sub_C c hyp)
       (monic_X_pow_sub_C _ hp.ne_zero)

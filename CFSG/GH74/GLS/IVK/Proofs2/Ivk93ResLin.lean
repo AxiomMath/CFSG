@@ -81,7 +81,7 @@ theorem ivk93res_sl2_lin [Finite F] (hq : Nat.card F % 4 = 3) :
     Subgroup.mem_centralizer_singleton_iff.1 (e.symm (Matrix.SpecialLinearGroup.toGL g)).2
   have hdet : ∀ g, ((ψ₀ g : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F).det = 1 := by
     have hker : commutator SL(2, E) ≤ (Matrix.GeneralLinearGroup.det.comp ψ₀).ker :=
-      Abelianization.commutator_subset_ker _
+      Group.Abelianization.commutator_le_ker _
     intro g
     have hg : g ∈ (Matrix.GeneralLinearGroup.det.comp ψ₀).ker := hker (hperf ▸ Subgroup.mem_top g)
     have h1 : Matrix.GeneralLinearGroup.det (ψ₀ g) = 1 := hg

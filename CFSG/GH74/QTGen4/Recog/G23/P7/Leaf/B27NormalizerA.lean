@@ -121,8 +121,8 @@ theorem normal_of_index_three [Finite G] {K H : Subgroup G} (hHK : H ≤ K)
     norm_num
   have hN : (H.subgroupOf K).Normal := Subgroup.normal_of_index_eq_minFac_card hidx
   intro g hg h hh
-  have hmem := Subgroup.Normal.conj_mem hN (⟨h, hHK hh⟩ : ↥K) (Subgroup.mem_subgroupOf.mpr hh)
-    (⟨g, hg⟩ : ↥K)
+  have hmem := Subgroup.Normal.conj_mem (self := hN) (⟨h, hHK hh⟩ : ↥K)
+    (Subgroup.mem_subgroupOf.mpr hh) (⟨g, hg⟩ : ↥K)
   have h' := Subgroup.mem_subgroupOf.mp hmem
   simpa using h'
 
@@ -603,7 +603,7 @@ def wOne (C : Core a b t z H H₁ H₂ M₁ M₂ Pb) : Subgroup G :=
 theorem mem_wOne (C : Core a b t z H H₁ H₂ M₁ M₂ Pb) {x : G} :
     x ∈ wOne C ↔ (x ∈ M₁ ∧ z * x * z⁻¹ = x⁻¹) ∧ x * b = b * x := by
   unfold wOne
-  rw [Subgroup.mem_inf, mem_vMinus, Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_inf, mem_vMinus, Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]
 
 theorem wOne_le_M₁ (C : Core a b t z H H₁ H₂ M₁ M₂ Pb) : wOne C ≤ M₁ :=
   fun _x hx => ((mem_wOne C).mp hx).1.1

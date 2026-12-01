@@ -57,6 +57,7 @@ theorem card_fixV_Rg4 : Nat.card ↥(fixV Rg4) = 16 := by
 theorem rk_fixV_Rg4 : rk ↥(fixV Rg4) = 4 := by
   unfold rk
   rw [card_fixV_Rg4, show (16 : ℕ) = 2 ^ 4 by norm_num]
-  exact padicValNat.prime_pow 4
+  rw [Nat.padicValNat_def]
+  exact Nat.multiplicity_prime_pow (p := 2) 4
 
 end CFSG.ASVolI.ChH

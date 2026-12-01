@@ -311,7 +311,7 @@ theorem on_outer_not_lieModel_psl_three_two {S : Type} [Group S] [Finite S]
   have hxo : orderOf (ψ qK) = 4 := by rw [orderOf_injective ψ hψinj, hqKo]
   have hle : W'.map ψ ≤ centralizer {ψ qK} := by
     rintro _ ⟨w, hw, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hW'q w hw]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hW'q w hw]
   have h32 : 32 ≤ Nat.card (centralizer ({ψ qK} : Set (D ⧸ center D))) := by
     have h1 := Subgroup.card_le_of_le hle
     rwa [Subgroup.card_map_of_injective hψinj, hW'card] at h1

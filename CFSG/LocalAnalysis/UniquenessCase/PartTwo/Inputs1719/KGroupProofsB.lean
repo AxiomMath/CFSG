@@ -338,11 +338,12 @@ theorem kU5OddTorusRank_holds :
       rw [← Nat.card_eq_fintype_card]
       exact hK
     have hpv : padicValNat 5 (2 ^ n + 1) = 1 := by
+      rw [Nat.padicValNat_def]
       apply le_antisymm
       · by_contra h
-        have h2 : 2 ≤ padicValNat 5 (2 ^ n + 1) := by omega
-        exact h25 ((padicValNat_dvd_iff_le (by omega : 2 ^ n + 1 ≠ 0)).mpr h2)
-      · exact one_le_padicValNat_of_dvd (by omega) hdvd
+        have h2 : 2 ≤ multiplicity 5 (2 ^ n + 1) := by omega
+        exact h25 ((multiplicity_dvd_iff_le (p := 5) (n := 2) (a := 2 ^ n + 1) (by omega)).mpr h2)
+      · exact one_le_multiplicity_of_dvd (p := 5) (n := 2 ^ n + 1) (by omega) hdvd
     have hcalc : CFSG.Open.pRank 5 (⊤ : Subgroup
         (StatedProj (StatedSU 5 (2 ^ n) K))) = 3 := by
       have h := CFSG.LocalAnalysis.RankThreeUC.S15.uniCoreMatrix K (2 ^ n) 5 5
@@ -351,7 +352,7 @@ theorem kU5OddTorusRank_holds :
       rw [ite_eq_left] at h
       · simpa using h
       · refine ⟨rfl, by norm_num, ?_⟩
-        rw [hpv, padicValNat_self]
+        rw [hpv, Nat.padicValNat_def, Nat.Prime.multiplicity_self]
     rw [hbr 5, htrans]
     omega
   · exact hlow1 ⟨rfl, h25⟩

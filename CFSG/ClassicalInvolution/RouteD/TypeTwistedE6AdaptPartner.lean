@@ -112,10 +112,10 @@ theorem te6AdaptedFrames_of_isolated' (hf : 1 ≤ f) (hMFZ : Gaps.FundNoncentral
       rw [centralizingMembers_mul_iff, mem_centralizingMembers_pair]
       refine ⟨hRmem, ?_⟩
       rintro _ ⟨x, hx, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← hw0, ← map_mul, ← map_mul]
-      have := planeGroupU_le_centralizer hp2 hf hWnd hW2 hWE hx
-      rw [Subgroup.mem_centralizer_singleton_iff] at this
-      rw [this]
+      have hcent := planeGroupU_le_centralizer hp2 hf hWnd hW2 hWE hx
+      rw [Subgroup.mem_centralizer_singleton_iff] at hcent
+      rw [Subgroup.mem_centralizer_singleton_iff, ← hw0]
+      exact hcent.map Θ
     exact hF1 N hN hNK hNj _ hvis hRK hcomm
   · have hdata : IsotropicData (unitaryInvolution (GaloisField p (2 * f)) p f) Gm lam :=
       ⟨hIso, hν⟩

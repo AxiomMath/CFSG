@@ -148,7 +148,7 @@ theorem modelThree_lin [CharP E 3] [Finite E] (b : Module.Basis ι E M) (hij : i
     intro h
     have h1 := LinearMap.congr_fun h (b i)
     have hνa : ν a = a • nb b i j := rfl
-    simp only [hνa, Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply,
+    simp only [hνa, mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self,
       LinearMap.smul_apply, nb_apply, map_add, map_smul, coord_self', coord_ne' b hij,
       smul_zero, zero_smul, zero_add, one_smul, smul_smul,
       map_zero] at h1
@@ -223,7 +223,7 @@ theorem modelThree_herm [CharP E 3] (hH : H.IsSymm) (hv : H v v = 0) (hw : H w w
     intro h
     have h1 := LinearMap.congr_fun h w
     have hνa : ν a = ((a : E) * η) • nh H v := rfl
-    simp only [hνa, Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply,
+    simp only [hνa, mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self,
       LinearMap.smul_apply, nh_apply,
       map_smul, hw, hvw, hwv, smul_zero, zero_smul, add_zero, one_smul] at h1
     have h2 : ((l⁻¹ ^ 2 - 1) * (η * ((a : E) * η))) • w = 0 := by
@@ -289,7 +289,7 @@ theorem modelThree_alt_root [CharP K 3] [Finite K] (hB : B.IsAlt) (hvw : B v w =
     intro h
     have h1 := LinearMap.congr_fun h w
     have hνa : ν a = a • nv B v := rfl
-    simp only [hνa, Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply,
+    simp only [hνa, mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self,
       LinearMap.smul_apply, nv_apply,
       map_smul, hB.self_eq_zero, hvw, hwv, smul_zero, zero_smul, add_zero,
       one_smul] at h1
@@ -324,11 +324,11 @@ theorem modelThree_alt_two [CharP K 3] [Finite K] (hB : B.IsAlt)
   have h3K : (3 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 3
   have h12 : nv B v * nv B v' = 0 := by
     refine LinearMap.ext fun z => ?_
-    rw [Module.End.mul_apply, nv_apply, nv_apply, map_smul, hvv', smul_zero, zero_smul,
+    rw [mul_apply_eq_comp, nv_apply, nv_apply, map_smul, hvv', smul_zero, zero_smul,
       LinearMap.zero_apply]
   have h21 : nv B v' * nv B v = 0 := by
     refine LinearMap.ext fun z => ?_
-    rw [Module.End.mul_apply, nv_apply, nv_apply, map_smul, hv'v, smul_zero, zero_smul,
+    rw [mul_apply_eq_comp, nv_apply, nv_apply, map_smul, hv'v, smul_zero, zero_smul,
       LinearMap.zero_apply]
   let ν : K × K →+ (M →ₗ[K] M) :=
     AddMonoidHom.mk' (fun ab => ab.1 • nv B v + ab.2 • nv B v') (fun ab ab' => by
@@ -370,7 +370,7 @@ theorem modelThree_alt_two [CharP K 3] [Finite K] (hB : B.IsAlt)
       rw [tv_val, one_smul]
       intro h
       have h1 := LinearMap.congr_fun h w'
-      simp only [Module.End.mul_apply, hν, LinearMap.add_apply, Module.End.one_apply, nv_apply,
+      simp only [mul_apply_eq_comp, hν, LinearMap.add_apply, one_apply_eq_self, nv_apply,
         map_smul, hB.self_eq_zero, hv'w', hw'v', ha1, zero_smul, zero_add,
         add_zero, one_smul] at h1
       have h2 : (a.2 * -1) • w' = 0 := by
@@ -380,7 +380,7 @@ theorem modelThree_alt_two [CharP K 3] [Finite K] (hB : B.IsAlt)
       rw [tv_val, one_smul]
       intro h
       have h1 := LinearMap.congr_fun h w
-      simp only [Module.End.mul_apply, hν, LinearMap.add_apply, Module.End.one_apply, nv_apply,
+      simp only [mul_apply_eq_comp, hν, LinearMap.add_apply, one_apply_eq_self, nv_apply,
         map_smul, hB.self_eq_zero, hvw, hwv, hv'w, zero_smul, smul_zero, add_zero, one_smul] at h1
       have h2 : (a.1 * -1) • w = 0 := by
         linear_combination (norm := module) -h1

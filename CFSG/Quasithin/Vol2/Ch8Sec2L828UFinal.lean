@@ -132,7 +132,7 @@ theorem ob5_main (c : S828Ctx T L I H h k)
       exact h1.symm.trans Matrix.SpecialLinearGroup.coe_one
     refine AddMonoidHom.ext fun m => ?_
     have h2 := hφ x m
-    rw [hφx, Units.val_one, Module.End.one_apply] at h2
+    rw [hφx, Units.val_one, one_apply_eq_self] at h2
     exact h2.symm
   have hnt := ob5_LU_nontriv c hMB2 hcard hrow hQB16
   obtain ⟨l, hl, hlL, hlne⟩ := hnt

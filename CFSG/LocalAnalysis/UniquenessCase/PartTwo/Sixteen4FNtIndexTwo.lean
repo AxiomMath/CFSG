@@ -144,7 +144,7 @@ private lemma w183_tauLin_mem_Z1 {G : Type} [Group G] {H : Subgroup G} [H.Normal
     f (w183_conjH s h1) + ρ ((w183_conjH s h1 : H) : G) (f (w183_conjH s h2)) at h
   rw [h, map_add]
   congr 1
-  rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
   rw [w183_s_mul_conjH s hs h1]
 
 private lemma w183_add_self {M : Type} [AddCommGroup M] [Module (ZMod 2) M] (x : M) :
@@ -167,7 +167,7 @@ private lemma w183_tauLin_comp_self {G : Type} [Group G] {H : Subgroup G} [H.Nor
     have := congrArg (fun e : H ≃* H => e h) h1
     simpa using this
   rw [hconj]
-  rw [← Module.End.mul_apply, ← map_mul, hss, map_one]
+  rw [← mul_apply_eq_comp, ← map_mul, hss, map_one]
   rfl
 
 private lemma w183_tauLin_coboundary {G : Type} [Group G] {H : Subgroup G} [H.Normal]
@@ -179,7 +179,7 @@ private lemma w183_tauLin_coboundary {G : Type} [Group G] {H : Subgroup G} [H.No
   change ρ s (ρ (w183_conjH s h : G) n - n) = ρ (h : G) (ρ s n) - ρ s n
   rw [map_sub]
   congr 1
-  rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
   rw [w183_s_mul_conjH s hs h]
 
 private def w183_tauZ {G : Type} [Group G] {H : Subgroup G} [H.Normal] {N : Type}
@@ -246,7 +246,7 @@ private lemma w183_sub_eq_add {M : Type} [AddCommGroup M] [Module (ZMod 2) M] (x
 private lemma w183_rho_mul_apply {G : Type} [Group G] {N : Type} [AddCommGroup N]
     [Module (ZMod 2) N] (ρ : Representation (ZMod 2) G N) (a b : G) (x : N) :
     ρ (a * b) x = ρ a (ρ b x) := by
-  rw [map_mul, Module.End.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
 
 private lemma w183_conj_mul {G : Type} [Group G] {s : G} (hs : s ^ 2 = 1) (a b : G) :
     (a * s) * (s * b) = a * b := by
@@ -598,7 +598,7 @@ private lemma w183_Z1_tau_restrict {G : Type} [Group G] {H : Subgroup G} [H.Norm
   have hss : s * s = 1 := by simpa [pow_two] using hs
   have hF1 : F 1 = 0 := by
     have h := hF 1 1
-    simp only [one_mul, map_one, Module.End.one_apply] at h
+    simp only [one_mul, map_one, one_apply_eq_self] at h
     have h' : F 1 + 0 = F 1 + F 1 := by rw [add_zero]; exact h
     exact (add_left_cancel h').symm
   have hFs : ρ s (F s) = F s := by
@@ -617,9 +617,9 @@ private lemma w183_Z1_tau_restrict {G : Type} [Group G] {H : Subgroup G} [H.Norm
     rw [hr3, hr1]
     simp only [map_add]
     rw [show ρ s (ρ s (F (h : G))) = F (h : G) by
-          rw [← Module.End.mul_apply, ← map_mul, hss, map_one, Module.End.one_apply]]
+          rw [← mul_apply_eq_comp, ← map_mul, hss, map_one, one_apply_eq_self]]
     rw [show ρ s (ρ (s * (h : G)) (F s)) = ρ (h : G) (F s) by
-          rw [← Module.End.mul_apply, ← map_mul, show s * (s * (h : G)) = (h : G) by
+          rw [← mul_apply_eq_comp, ← map_mul, show s * (s * (h : G)) = (h : G) by
                 rw [← mul_assoc, hss, one_mul]]]
   calc ρ s (F (w183_conjH s h)) - F (h : G)
       = (ρ s (F s) + F (h : G) + ρ (h : G) (F s)) - F (h : G) := by rw [hstep]
@@ -669,8 +669,8 @@ private lemma w183_tauBar_sub_one_comp_self {G : Type} [Group G] {H : Subgroup G
     simpa using this
   have hinner : (w183_tauBar (H := H) ρ s hs - 1) x =
       w183_tauBar (H := H) ρ s hs x - x := by
-    rw [LinearMap.sub_apply, Module.End.one_apply]
-  rw [hinner, LinearMap.sub_apply, Module.End.one_apply, map_sub, hT]
+    rw [LinearMap.sub_apply, one_apply_eq_self]
+  rw [hinner, LinearMap.sub_apply, one_apply_eq_self, map_sub, hT]
   simp only [w183_sub_eq_add]
   rw [show (x + w183_tauBar (H := H) ρ s hs x) +
         (w183_tauBar (H := H) ρ s hs x + x) =
@@ -736,7 +736,7 @@ private lemma w183_range_resBar_eq_ker {G : Type} [Group G] {H : Subgroup G} [H.
     refine Submodule.Quotient.induction_on
       (p := (B1 (ρ.comp H.subtype)).comap (Z1 (ρ.comp H.subtype)).subtype) x ?_
     intro f hx
-    rw [LinearMap.sub_apply, Module.End.one_apply] at hx
+    rw [LinearMap.sub_apply, one_apply_eq_self] at hx
     have hTf : w183_tauBar (H := H) ρ s hs (Submodule.Quotient.mk f) =
         Submodule.Quotient.mk f := sub_eq_zero.mp hx
     have hmem : w183_tauZ (H := H) ρ s hs f - f ∈ w183_B1H H ρ := by
@@ -751,7 +751,7 @@ private lemma w183_range_resBar_eq_ker {G : Type} [Group G] {H : Subgroup G} [H.
     have hTR : w183_tauBar (H := H) ρ s hs (w183_resBar (H := H) ρ y) =
         w183_resBar (H := H) ρ y := by
       rw [← LinearMap.comp_apply, w183_resBar_tauBar (H := H) ρ s hs]
-    rw [LinearMap.sub_apply, Module.End.one_apply, hTR, sub_self]
+    rw [LinearMap.sub_apply, one_apply_eq_self, hTR, sub_self]
 
 theorem s16nt_h1_index_two {G : Type} [Group G] [Finite G] {N : Type} [AddCommGroup N]
     [Module (ZMod 2) N] [Finite N] (ρ : Representation (ZMod 2) G N) (H : Subgroup G)

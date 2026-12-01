@@ -81,7 +81,7 @@ theorem centEl_map (hf : Function.Injective f) (V : Subgroup Γ₁) (y : Γ₁) 
     simp only [centEl, Subgroup.mem_inf]
     refine ⟨Subgroup.mem_map_of_mem f hxV, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hxC ⊢
-    rw [← map_mul, ← map_mul, hxC]
+    exact hxC.map f
 
 theorem conjSub_map (c : Γ₁) (Y : Subgroup Γ₁) :
     conjSub (f c) (Y.map f) = (conjSub c Y).map f := by

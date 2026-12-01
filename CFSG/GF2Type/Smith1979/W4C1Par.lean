@@ -33,12 +33,12 @@ variable (ρ : Γ →* (V ≃ₗ[ZMod 2] V)) {D : Submodule (ZMod 2) V}
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem apply_inv_apply' (g : Γ) (d : V) : ρ g (ρ g⁻¹ d) = d := by
-  rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
   rfl
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem inv_apply_apply' (g : Γ) (d : V) : ρ g⁻¹ (ρ g d) = d := by
-  rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
   rfl
 
 variable (hO : ∀ g, ρ g ∈ TauCeti.QuadraticMap.orthogonalGroup Q)
@@ -75,7 +75,7 @@ theorem map_E (g : Γ) : (perp Q D).map (ρ g : V →ₗ[ZMod 2] V) = perp Q D :
 @[expose] noncomputable def resD : Γ →* (D ≃ₗ[ZMod 2] D) :=
   MonoidHom.mk' (fun g => (ρ g).ofSubmodules D D (map_D ρ hD g)) fun g h => by
     ext d
-    simp only [LinearEquiv.ofSubmodules_apply, LinearEquiv.mul_apply, map_mul]
+    simp only [LinearEquiv.ofSubmodules_apply, mul_apply_eq_comp, map_mul]
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem resD_apply (g : Γ) (d : D) : ((resD ρ hD g d : D) : V) = ρ g d := rfl
@@ -105,7 +105,7 @@ theorem map_subE (g : Γ) :
     fun g h => by
       ext w
       obtain ⟨e, rfl⟩ := Submodule.Quotient.mk_surjective _ w
-      simp only [LinearEquiv.mul_apply, Submodule.Quotient.equiv_apply, Submodule.mapQ_apply,
+      simp only [mul_apply_eq_comp, Submodule.Quotient.equiv_apply, Submodule.mapQ_apply,
         LinearEquiv.coe_coe, map_mul]
       rfl
 
@@ -130,11 +130,11 @@ theorem resW_eq_one_iff (g : Γ) : resW ρ hO hD g = 1 ↔ ∀ e ∈ perp Q D, �
   constructor
   · intro h e he
     have := h (Submodule.Quotient.mk ⟨e, he⟩)
-    rw [resW_mk, LinearEquiv.coe_one, id_eq, Submodule.Quotient.eq] at this
+    rw [resW_mk, FunLike.coe_one_eq_id, id_eq, Submodule.Quotient.eq] at this
     exact this
   · intro h w
     obtain ⟨e, rfl⟩ := Submodule.Quotient.mk_surjective _ w
-    rw [resW_mk, LinearEquiv.coe_one, id_eq, Submodule.Quotient.eq]
+    rw [resW_mk, FunLike.coe_one_eq_id, id_eq, Submodule.Quotient.eq]
     exact h e e.2
 
 omit [FiniteDimensional (ZMod 2) V] in
@@ -153,7 +153,7 @@ theorem pow_four_eq_one {g : Γ} (h1 : ∀ d ∈ D, ρ g d = d)
     rw [h1 d hd] at h3
     rw [polar_sub_right, h3, sub_self]
   ext v
-  simp only [map_mul, LinearEquiv.mul_apply, LinearEquiv.coe_one, id_eq]
+  simp only [map_mul, mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq]
   set a := ρ g v - v with ha_def
   set b := ρ g a - a with hb_def
   have hb : b ∈ D := h2 a (ha v)
@@ -511,7 +511,7 @@ theorem ker_resD_comm (hDeq : perp Q D = D) {g h : Γ} (hg : resD ρ hD g = 1)
     (hh : resD ρ hD h = 1) : g * h = h * g := by
   apply hρ
   ext v
-  simp only [map_mul, LinearEquiv.mul_apply]
+  simp only [map_mul, mul_apply_eq_comp]
   have ha : ρ g v - v ∈ D := hDeq ▸ sub_mem_perp_of_resD ρ hO hD g hg v
   have hb : ρ h v - v ∈ D := hDeq ▸ sub_mem_perp_of_resD ρ hO hD h hh v
   have e1 : ρ g (ρ h v) = ρ g v + (ρ h v - v) := by
@@ -532,7 +532,7 @@ omit [FiniteDimensional (ZMod 2) V] in
 theorem ker_resD_sq (hDeq : perp Q D = D) {g : Γ} (hg : resD ρ hD g = 1) : g * g = 1 := by
   apply hρ
   ext v
-  simp only [map_mul, LinearEquiv.mul_apply, map_one, LinearEquiv.coe_one, id_eq]
+  simp only [map_mul, mul_apply_eq_comp, map_one, FunLike.coe_one_eq_id, id_eq]
   have ha : ρ g v - v ∈ D := hDeq ▸ sub_mem_perp_of_resD ρ hO hD g hg v
   have h5 := (resD_eq_one_iff ρ hD g).mp hg _ ha
   have e1 : ρ g (ρ g v) = ρ g v + (ρ g v - v) := by

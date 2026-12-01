@@ -332,11 +332,11 @@ private theorem exists_torusFrame_aux2 {m : ℕ} {U : Fin m → Submodule F V} {
       (Function.onFun Commute σ) :=
     fun _ hx _ hy hxy => comm (Finset.mem_of_mem_erase hx) (Finset.mem_of_mem_erase hy) hxy
   rw [← Finset.noncommProd_erase_mul Finset.univ (Finset.mem_univ j) σ comm hcomm',
-    LinearEquiv.mul_apply]
+    mul_apply_eq_comp]
   have herase : ∀ y ∈ U j, (Finset.univ.erase j).noncommProd σ hcomm' y = y := by
     intro y hy
     refine Finset.noncommProd_induction (Finset.univ.erase j) σ hcomm' (fun g => g y = y)
-      (fun a b ha hb => by rw [LinearEquiv.mul_apply, hb, ha]) rfl (fun i hi => ?_)
+      (fun a b ha hb => by rw [mul_apply_eq_comp, hb, ha]) rfl (fun i hi => ?_)
     exact hfix i j (Finset.mem_erase.mp hi).1 y hy
   exact herase (σ j x) (hmap j x hx)
 
@@ -474,7 +474,7 @@ private theorem isPlaneFrame_update_pow_aux3
     intro n
     induction n with
     | zero => simp
-    | succ n ih => rw [pow_succ', LinearEquiv.mul_apply, ih, hF.apply_of_perp j x hx]
+    | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, hF.apply_of_perp j x hx]
   simpa only [Subgroup.coe_pow] using hpow c
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
@@ -486,7 +486,7 @@ private theorem isPlaneFrame_update_pow_aux4
     intro n
     induction n with
     | zero => simpa using hx
-    | succ n ih => rw [pow_succ', LinearEquiv.mul_apply]; exact hF.maps_to j _ ih
+    | succ n ih => rw [pow_succ', mul_apply_eq_comp]; exact hF.maps_to j _ ih
   simpa only [Subgroup.coe_pow] using hpow c
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
@@ -507,7 +507,7 @@ private theorem isPlaneFrame_update_pow_aux5 (hp : p.Prime)
     intro n
     induction n with
     | zero => simp
-    | succ n ih => rw [pow_succ', LinearEquiv.mul_apply, ih, hfixc]
+    | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, hfixc]
   exact hF.eq_zero_of_apply_eq j x hx (by rw [← hm']; exact hpowfix m)
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
@@ -559,7 +559,7 @@ private theorem separated_or_pair_aux1 (hF : IsPlaneFrame Q p U ρ (Subgroup.clo
   | one => intro x _; rfl
   | mul a b _ _ iha ihb =>
     intro x hx
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, ihb x hx, iha x hx]
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, ihb x hx, iha x hx]
   | inv a _ iha =>
     intro x hx
     rw [Subgroup.coe_inv]
@@ -580,7 +580,7 @@ private theorem separated_or_pair_aux3 {k : Fin l} {a b : ↥(orthDerived Q)}
   intro h
   refine ha fun x hx => ?_
   have h1 := h x hx
-  rwa [Subgroup.coe_mul, LinearEquiv.mul_apply, hb x hx] at h1
+  rwa [Subgroup.coe_mul, mul_apply_eq_comp, hb x hx] at h1
 
 omit [Finite F] [CharP F 2] in
 private theorem separated_or_pair_aux4 (hp : p.Prime) (hl : l ≠ 0)

@@ -22,7 +22,7 @@ theorem fixedCount_eq_two_pow_finrank (M : Matrix (Fin n) (Fin n) (ZMod 2)) :
     rw [← Nat.card_eq_fintype_card]
     apply Nat.card_congr
     refine Equiv.subtypeEquivRight (fun v => ?_)
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Matrix.mulVecLin_apply, Module.End.one_apply,
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, Matrix.mulVecLin_apply, one_apply_eq_self,
       sub_eq_zero]
   rw [h1, Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
 

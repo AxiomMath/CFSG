@@ -814,13 +814,14 @@ theorem wreath_of_quotData {M B D P : Subgroup G} (hBM : B ≤ M) (_hDM : D ≤ 
       obtain ⟨hbB, hbd⟩ := Subgroup.mem_inf.1 hbBC
       refine Subgroup.mem_inf.2 ⟨mk_mem_barX hbM hbB, ?_⟩
       rw [Subgroup.mem_centralizer_singleton_iff] at hbd ⊢
-      rw [← hdδ, ← map_mul, ← map_mul]
+      rw [commute_iff_eq, ← hdδ, ← map_mul, ← map_mul]
       congr 1
-      exact Subtype.ext hbd
+      exact Subtype.ext hbd.eq
     · intro hz
       obtain ⟨hzB, hzd⟩ := Subgroup.mem_inf.1 hz
       obtain ⟨b, hbB, hbM, rfl⟩ := exists_of_mem_barX hzB
-      rw [Subgroup.mem_centralizer_singleton_iff, ← hdδ, ← map_mul, ← map_mul] at hzd
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hdδ, ← map_mul,
+        ← map_mul] at hzd
       have hbd : b * d = d * b := by
         have h1 := mk_injOn hPM hP (P.mul_mem (hBP hbB) hdP) (P.mul_mem hdP (hBP hbB))
           (y := b * d) (y' := d * b) hzd
@@ -1117,7 +1118,8 @@ theorem inf_centralizer_eq (w : Wreath P B d) {x : G} (hxP : x ∈ P) (hxB : x �
   have hsq : ∀ b : G, b ∈ Subgroup.centralizer ({d * d} : Set G) ↔
       b ∈ Subgroup.centralizer ({d} : Set G) := by
     intro b
-    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
+      commute_iff_eq]
     constructor
     · intro h
       calc b * d = b * (d * d * (d * d)) := by rw [hd4]
@@ -1550,7 +1552,7 @@ theorem Wreath.false_of_alperin {P B : Subgroup G} {d : G} (w : Wreath P B d) {F
   have hx3 : x ^ 3 ∈ W := by
     rw [hW]
     exact Subgroup.mem_inf.2 ⟨w.pow_three_mem hxP,
-      Subgroup.mem_centralizer_singleton_iff.2 (by group)⟩
+      Subgroup.mem_centralizer_singleton_iff.2 ((Commute.refl x).pow_left 3)⟩
   set Y := transv F W x with hYdef
   set φ := transvHom (F := F) (x := x) hWc with hφdef
   have hYcard := card_transv hFab hxF hWF hFsup hWc

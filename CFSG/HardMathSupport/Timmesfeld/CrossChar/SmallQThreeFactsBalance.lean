@@ -108,7 +108,7 @@ theorem inner_inf_centralizer_conj (hinj : Function.Injective (MulAut.conj : K �
     exact h
   · rintro ⟨y, hy, rfl⟩
     refine ⟨⟨y, rfl⟩, ?_⟩
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 hy]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp hy).map (MulAut.conj : K →* MulAut K)
 
 theorem gLAPPrimeCoreOf_inf_centralizer_conj_eq_bot
     (hinj : Function.Injective (MulAut.conj : K →* MulAut K)) {t : K}

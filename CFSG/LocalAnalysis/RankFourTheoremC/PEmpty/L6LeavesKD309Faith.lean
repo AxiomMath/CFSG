@@ -16,7 +16,7 @@ def vecStab (ρ : Representation (ZMod 2) Y V) (v : V) : Subgroup Y where
   one_mem' := by simp
   mul_mem' {a b} ha hb := by
     change ρ (a * b) v = v
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
     change ρ a v = v at ha
     change ρ b v = v at hb
     rw [hb, ha]
@@ -24,7 +24,7 @@ def vecStab (ρ : Representation (ZMod 2) Y V) (v : V) : Subgroup Y where
     change ρ a⁻¹ v = v
     change ρ a v = v at ha
     conv_lhs => rw [← ha]
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
     rfl
 
 theorem fixed_of_mem_zpowers {ρ : Representation (ZMod 2) Y V} {z : Y} {v : V}
@@ -41,7 +41,7 @@ theorem ker_inf_range_eq_bot [Finite Y] {ρ : Representation (ZMod 2) Y V} {z : 
     decide
   refine Disjoint.mono ?_ ?_ (disjoint_fixSub_commSub ρ (zpowers z) hodd)
   · intro v hv
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
     exact mem_fixSub.mpr fun h hh => fixed_of_mem_zpowers hv hh
   · rintro _ ⟨w, rfl⟩
     exact apply_sub_one_mem_commSub (mem_zpowers z) w
@@ -51,8 +51,8 @@ theorem range_invariant {ρ : Representation (ZMod 2) Y V} {z g : Y} (hg : g * z
   obtain ⟨w, rfl⟩ := hv
   refine ⟨ρ g w, ?_⟩
   have h : ρ g * ρ z = ρ z * ρ g := by rw [← map_mul, ← map_mul, hg]
-  simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
-  rw [← Module.End.mul_apply, ← Module.End.mul_apply, h]
+  simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, h]
 
 theorem faithful_on_range [Finite Y] {ρ : Representation (ZMod 2) Y V}
     (hker : IsPGroup 2 ρ.ker) {P : Subgroup Y} (hP : IsPGroup 5 P) {z : Y} (_hzP : z ∈ P)
@@ -68,12 +68,12 @@ theorem faithful_on_range [Finite Y] {ρ : Representation (ZMod 2) Y V}
       mul_mem' := by
         intro a b ha hb v hv
         change ρ ((a : Y) * (b : Y)) v = v
-        rw [map_mul, Module.End.mul_apply, hb v hv, ha v hv]
+        rw [map_mul, mul_apply_eq_comp, hb v hv, ha v hv]
       inv_mem' := by
         intro a ha v hv
         change ρ ((a : Y)⁻¹) v = v
         conv_lhs => rw [← ha v hv]
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
         rfl }
   have hKn : K.Normal := by
     refine ⟨fun k hk x v hv => ?_⟩
@@ -87,9 +87,9 @@ theorem faithful_on_range [Finite Y] {ρ : Representation (ZMod 2) Y V}
             _ = (x : Y)⁻¹ * (x * z) * (x : Y)⁻¹ := by rw [this]
             _ = z * (x : Y)⁻¹ := by group) hu
     change ρ ((x : Y) * (k : Y) * (x : Y)⁻¹) v = v
-    rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply]
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
     have h1 := hk (ρ ((x : Y)⁻¹) v) (hx' v hv)
-    rw [h1, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [h1, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     rfl
   have hKne : K ≠ ⊥ := by
     intro h
@@ -133,10 +133,10 @@ theorem faithful_on_range [Finite Y] {ρ : Representation (ZMod 2) Y V}
     refine LinearMap.ext fun u => ?_
     have h1 : (ρ z - 1) u ∈ LinearMap.range (ρ z - 1) := ⟨u, rfl⟩
     have h2 : (ρ z - 1) u ∈ LinearMap.ker (ρ z - 1) := by
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       exact hzfix _ h1
     have h3 := (Submodule.disjoint_def.mp (ker_inf_range_eq_bot (ρ := ρ) hz)) _ h2 h1
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h3
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h3
     exact h3
   have hzker : z ∈ ρ.ker := by rw [MonoidHom.mem_ker]; exact hzone
   obtain ⟨k, hk⟩ := hker ⟨z, hzker⟩

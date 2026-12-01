@@ -261,7 +261,7 @@ theorem rhoL_blockW {r : Q} (v : SpaceB) :
   apply LinearMap.ext
   intro N
   change (rhoEquiv r (gmul v (0, 0, N))).2.2 = _
-  rw [rhoEquiv_snd_snd, Module.End.mul_apply, lr_apply, Matrix.mul_one]
+  rw [rhoEquiv_snd_snd, mul_apply_eq_comp, lr_apply, Matrix.mul_one]
   rfl
 
 theorem trace_Kc (c : ShortIdx) : trace (Kc c) = 16 := by

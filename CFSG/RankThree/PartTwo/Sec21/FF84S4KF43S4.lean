@@ -57,7 +57,7 @@ theorem s43_kfactS4_of (h41 : PartTwo.Sec4.Item4_1LargeAll)
     rw [Census.localRank_eq_of_mulEquiv ε Nat.prime_five] at h5
     omega
   obtain ⟨e5⟩ := CFSG.ComponentClassification.RankTwoClassical.nonempty_equiv_a5_of_psl hKt
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := inferInstance
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hPs : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := e5.isSimpleGroup
   have hPn : ∃ x y : ↥K ⧸ Subgroup.center ↥K, x * y ≠ y * x := by
     obtain ⟨a, b, hab⟩ := kf43s4_alt5_nonab

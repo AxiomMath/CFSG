@@ -96,9 +96,9 @@ theorem p4inspsp_nondeg {f : LinearMap.BilinForm (ZMod 2) U} (h : IsSymplectic f
   exact h
 
 theorem p4inspsp_spSub_eq (f : LinearMap.BilinForm (ZMod 2) U) :
-    spSub f = TauCeti.BilinForm.isometryGroup f := by
+    spSub f = LinearMap.BilinForm.isometryGroup f := by
   ext g
-  exact TauCeti.BilinForm.mem_isometryGroup_iff.symm
+  exact LinearMap.BilinForm.mem_isometryGroup_iff.symm
 
 theorem p4inspsp_card_spSub_four [Finite U] {f : LinearMap.BilinForm (ZMod 2) U}
     (h : IsSymplectic f) (hd : Module.finrank (ZMod 2) U = 4) : Nat.card ↥(spSub f) = 720 := by

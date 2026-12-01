@@ -23,7 +23,7 @@ private theorem sec8t84t_aux_twist_apply [FiniteDimensional (ZMod 3) V] {ρ : �
     have h := congrArg (fun e : OGroup Q => (e : V ≃ₗ[ZMod 3] V)) htw
     simpa only [coe_simAct, Subgroup.coe_mul] using h
   have h := congrArg (fun e : V ≃ₗ[ZMod 3] V => e ((ρ : V ≃ₗ[ZMod 3] V) w)) hcoe
-  simpa only [LinearEquiv.mul_apply, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply,
+  simpa only [mul_apply_eq_comp, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply,
     coe_piOrth_apply] using h
 
 theorem sec8t84t_gi_twisted_false (hQ : Q.Nondegenerate)

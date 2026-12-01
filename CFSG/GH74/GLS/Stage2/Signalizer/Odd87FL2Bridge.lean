@@ -99,7 +99,7 @@ variable {A : Type} [Group A]
 
 theorem actOnQuot_mk (K : Subgroup A) [K.Normal] (a : A) (k : ↥K) :
     actOnQuot K a (QuotientGroup.mk k) =
-      QuotientGroup.mk ⟨a * k * a⁻¹, Subgroup.Normal.conj_mem inferInstance _ k.2 a⟩ := by
+      QuotientGroup.mk ⟨a * k * a⁻¹, Subgroup.Normal.conj_mem _ k.2 a⟩ := by
   rfl
 
 omit [Group A] in
@@ -127,7 +127,7 @@ theorem centralizes_of_actOnQuot_eq_one (K : Subgroup A) [K.Normal] (hperf : com
     have h1 := actOnQuot_mk K d k
     rw [hd, MulAut.one_apply] at h1
     have h2 := (QuotientGroup.eq (a := k)
-      (b := ⟨d * k * d⁻¹, Subgroup.Normal.conj_mem inferInstance _ k.2 d⟩)).mp h1
+      (b := ⟨d * k * d⁻¹, Subgroup.Normal.conj_mem _ k.2 d⟩)).mp h1
     exact ⟨k⁻¹ * φ k, h2, by simp⟩
   have hfix : ∀ x y : ↥K, φ ⁅x, y⁆ = ⁅x, y⁆ := by
     intro x y
@@ -138,7 +138,7 @@ theorem centralizes_of_actOnQuot_eq_one (K : Subgroup A) [K.Normal] (hperf : com
       (Subgroup.mem_center_iff.mp hz₂)
   have hall : ∀ k : ↥K, φ k = k := by
     have hle : commutator ↥K ≤ MonoidHom.eqLocus (φ : ↥K →* ↥K) (MonoidHom.id ↥K) := by
-      rw [commutator_def, Subgroup.commutator_le]
+      rw [_root_.commutator_def, Subgroup.commutator_le]
       intro x _ y _
       exact hfix x y
     intro k

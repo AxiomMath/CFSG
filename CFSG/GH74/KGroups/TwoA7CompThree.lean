@@ -114,7 +114,7 @@ theorem nonempty_equiv_sl23_comap
       rw [← hker]
       exact Subtype.ext_iff
     rw [MonoidHom.mem_ker, MonoidHom.mem_ker, h1, h2,
-      mem_zpowers_iff_of_orderOf_eq_two (orderOf_z h)]
+      Subgroup.mem_zpowers_iff_of_orderOf_eq_two (orderOf_z h)]
   obtain ⟨eN⟩ := nonempty_mulEquiv_of_ker_eq ψ θ hψ hθ hkers
   let eN' : ↥N ≃* CFSG.GorensteinWalter.PSL2 (ZMod 3) :=
     eN.trans CFSG.GorensteinWalter.psl2_three_equiv_alternatingGroup.symm

@@ -177,8 +177,8 @@ theorem normal_map_centralizer (hZ : center T = ⊥) {B : Subgroup (MulAut T)}
       B ⊓ centralizer ({MulAut.conj x} : Set (MulAut T)) := by
     rintro _ ⟨g, hg, rfl⟩
     refine Subgroup.mem_inf.2 ⟨hB ⟨g, rfl⟩, ?_⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      (mem_centralizer_singleton_iff.1 hg)]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+      (mem_centralizer_singleton_iff.1 hg).eq]
   refine ⟨hle, (normal_subgroupOf_iff hle).2 ?_⟩
   rintro _ k ⟨g, hg, rfl⟩ hk
   have hk' : k ∈ centralizer ({MulAut.conj x} : Set (MulAut T)) := (Subgroup.mem_inf.1 hk).2
@@ -186,8 +186,8 @@ theorem normal_map_centralizer (hZ : center T = ⊥) {B : Subgroup (MulAut T)}
   have hkx : k x = x := apply_eq_of_commute_conj hZ (mem_centralizer_singleton_iff.1 hk')
   have hg' : g ∈ centralizer ({x} : Set T) := hg
   show k g ∈ centralizer ({x} : Set T)
-  rw [mem_centralizer_singleton_iff, ← hkx, ← map_mul, ← map_mul,
-    (mem_centralizer_singleton_iff.1 hg')]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hkx, ← map_mul, ← map_mul,
+    (mem_centralizer_singleton_iff.1 hg').eq]
 
 theorem normal_map_fixedSubgroup {B : Subgroup (MulAut T)}
     (hB : (MulAut.conj : T →* MulAut T).range ≤ B) (α : MulAut T) :

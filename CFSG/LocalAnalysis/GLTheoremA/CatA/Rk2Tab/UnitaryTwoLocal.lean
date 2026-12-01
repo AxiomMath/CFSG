@@ -79,8 +79,8 @@ theorem commutative_det_one_card_le_pow_sub_two_of_fixed {p : ℕ} [Fact p.Prime
       induction k with
       | zero => simp
       | succ k ih =>
-        rw [pow_succ, Module.End.mul_apply, hb g j, map_smul, ih, smul_smul, ← pow_succ']
-    have h2 : (f g ^ p) (b j) = b j := by rw [hfpow g, Module.End.one_apply]
+        rw [pow_succ, mul_apply_eq_comp, hb g j, map_smul, ih, smul_smul, ← pow_succ']
+    have h2 : (f g ^ p) (b j) = b j := by rw [hfpow g, one_apply_eq_self]
     rw [key p] at h2
     have h3 : ((μ g j) ^ p - 1) • b j = 0 := by rw [sub_smul, h2, one_smul, sub_self]
     exact sub_eq_zero.1 ((smul_eq_zero.1 h3).resolve_right (b.ne_zero j))

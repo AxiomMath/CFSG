@@ -45,9 +45,11 @@ theorem centralizer_sq_eq_of_pow_three {d : G} (hd : d ^ 3 = 1) :
   · intro h
     have hdd : d = (d ^ 2) ^ 2 := by
       rw [← pow_mul, show 2 * 2 = 3 + 1 by norm_num, pow_add, hd, one_mul, pow_one]
-    rw [hdd, pow_two, ← mul_assoc, h, mul_assoc, h, mul_assoc]
+    rw [hdd, pow_two]
+    exact h.mul_right h
   · intro h
-    rw [pow_two, ← mul_assoc, h, mul_assoc, h, mul_assoc]
+    rw [pow_two]
+    exact h.mul_right h
 
 theorem commute_of_card_le_two {K : Subgroup G} [Finite K] (hK : Nat.card K ≤ 2) {c : G}
     (hc : c ∈ normalizer (K : Set G)) {s : G} (hs : s ∈ K) : s * c = c * s := by

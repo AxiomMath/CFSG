@@ -40,7 +40,7 @@ theorem s3a_not_preserved (h : DShape D t K) (ψ : ↥K ≃* Perm (Fin 5)) (E : 
   have hMC : M ≤ centralizer ({t} : Set D) := inf_le_right
   have hM : ∀ c ∈ centralizer ({t} : Set D), ∀ m ∈ M, c * m * c⁻¹ ∈ M := by
     intro c hc m hm
-    refine ⟨Normal.conj_mem inferInstance m hm.1 c, ?_⟩
+    refine ⟨(inferInstance : E.Normal).conj_mem m hm.1 c, ?_⟩
     exact (centralizer ({t} : Set D)).mul_mem
       ((centralizer ({t} : Set D)).mul_mem hc hm.2) ((centralizer ({t} : Set D)).inv_mem hc)
   rcases s3a_normal_dichotomy h ψ M hMC hM with hall | hι
@@ -123,13 +123,13 @@ theorem s3a_faithful (h : DShape D t K) (ψ : ↥K ≃* Perm (Fin 5)) (hz : fusi
   have hMC : M ≤ centralizer ({t} : Set D) := inf_le_right
   have hM : ∀ c ∈ centralizer ({t} : Set D), ∀ m ∈ M, c * m * c⁻¹ ∈ M := by
     intro c hc m hm
-    refine ⟨Normal.conj_mem hRn m hm.1 c, ?_⟩
+    refine ⟨hRn.conj_mem m hm.1 c, ?_⟩
     exact (centralizer ({t} : Set D)).mul_mem
       ((centralizer ({t} : Set D)).mul_mem hc hm.2) ((centralizer ({t} : Set D)).inv_mem hc)
   have hdR : d ∈ R := fun x hx => (hd x hx).symm
   have hR : R = ⊥ := by
     rcases s3a_normal_dichotomy h ψ M hMC hM with hall | hι
-    · have hn : ∀ o ∈ R, t * o * t⁻¹ ∈ R := fun o ho => Normal.conj_mem hRn o ho t
+    · have hn : ∀ o ∈ R, t * o * t⁻¹ ∈ R := fun o ho => hRn.conj_mem o ho t
       have hfix : ∀ o ∈ R, t * o = o * t → o = 1 := by
         intro o ho hoc
         rcases hall o ⟨ho, hmemC o hoc⟩ with e1 | e1
@@ -168,7 +168,7 @@ theorem s3a_faithful (h : DShape D t K) (ψ : ↥K ≃* Perm (Fin 5)) (hz : fusi
         ⟨(a₀, 1), (b₀, 1), fun hh => hab₀ (congrArg Prod.fst hh)⟩ s3a_prod_comm_exists ?_ ?_
       · intro b
         have hmem : t * s3a_fE E e b * t⁻¹ ∈ E :=
-          Normal.conj_mem inferInstance _ (s3a_fE_mem E e b) t
+          (inferInstance : E.Normal).conj_mem _ (s3a_fE_mem E e b) t
         obtain ⟨c, hc⟩ := s3a_fE_surj E e hmem
         exact ⟨c, hc.symm⟩
       · intro b a

@@ -23,11 +23,11 @@ theorem perfectCoreThree_of_card_quotient {P Q : Type*} [Group P] [Finite P] [Gr
     (g : P →* Q) (hg : ∀ x ∈ g.ker, x ∈ Subgroup.center P) {a b k p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hQ : Nat.card Q ∣ 2 ^ a * 3 ^ k * p ^ b) : PerfectCoreThree P := by
   intro j hj
-  set D := derivedSeries P j with hD
+  set D := Subgroup.derivedSeries P j with hD
   by_cases h3 : 3 ∣ Nat.card D
   · exact Or.inr h3
   left
-  have hDD : ⁅D, D⁆ = D := by rw [hD, ← derivedSeries_succ]; exact hj
+  have hDD : ⁅D, D⁆ = D := by rw [hD, ← Subgroup.derivedSeries_succ]; exact hj
   have hperf : Group.IsPerfect ↥D := Subgroup.isPerfect_iff.mpr hDD
   let f : ↥D →* Q := g.comp D.subtype
   have hRD : Nat.card f.range ∣ Nat.card D := Subgroup.card_range_dvd f

@@ -210,7 +210,7 @@ theorem conj_lift_eq (hZ : Subgroup.center ↥S = ⊥) {H : Type*} [Group H] (φ
         _ = b * s⁻¹ * (x * b⁻¹) := by rw [hbx']
         _ = b * (s⁻¹ * x) * b⁻¹ := by group
     rw [h1]
-    exact Subgroup.Normal.conj_mem inferInstance _ (hθ x) b
+    exact Subgroup.Normal.conj_mem _ (hθ x) b
   have h2 : (b * s * b⁻¹)⁻¹ * s ∈ Subgroup.centralizer (S : Set Ω) := by
     have e : (b * s * b⁻¹)⁻¹ * s = ((b * s * b⁻¹)⁻¹ * x) * (s⁻¹ * x)⁻¹ := by group
     rw [e]

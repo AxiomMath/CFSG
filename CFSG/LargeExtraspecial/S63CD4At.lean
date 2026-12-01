@@ -58,7 +58,7 @@ theorem map_centralizer_singleton {H H' : Type*} [Group H] [Group H'] (e : H ≃
   simp only [mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨y, hy, rfl⟩
-    rw [← map_mul, ← map_mul, hy]
+    exact hy.map e.toMonoidHom
   · intro hx
     refine ⟨e.symm x, e.injective ?_, e.apply_symm_apply x⟩
     rw [map_mul, map_mul, e.apply_symm_apply, hx]

@@ -82,7 +82,7 @@ theorem rootDiag_mul_of_mapsLabelWt (a : Fin τ.rank → Kˣ) {f : Module.End K 
     {v : Fin τ.rank → ℤ} (hf : MapsLabelWt f (· + v)) :
     rootDiag a * f = ((rootChar a v : Kˣ) : K) • (f * rootDiag a) := by
   refine end_ext_single fun b => Finsupp.ext fun c => ?_
-  simp only [Module.End.mul_apply, LinearMap.smul_apply, rootDiag_single, map_smul,
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply, rootDiag_single, map_smul,
     Finsupp.smul_apply, smul_eq_mul]
   rw [← Finsupp.sum_single (f (Finsupp.single b 1))]
   simp only [Finsupp.sum, map_sum, Finsupp.finsetSum_apply, Finset.mul_sum]
@@ -127,7 +127,7 @@ theorem rootDiag_mul_yOp (a : Fin τ.rank → Kˣ) (i : Fin τ.rank) (c : K) :
 theorem rootDiag_mul_rootDiag (a b : Fin τ.rank → Kˣ) :
     rootDiag a * rootDiag b = rootDiag (a * b) := by
   refine end_ext_single fun c => ?_
-  rw [Module.End.mul_apply, rootDiag_single, map_smul, rootDiag_single, rootDiag_single, smul_smul,
+  rw [mul_apply_eq_comp, rootDiag_single, map_smul, rootDiag_single, rootDiag_single, smul_smul,
     ← Units.val_mul]
   congr 2
   simp only [rootChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib, mul_comm]

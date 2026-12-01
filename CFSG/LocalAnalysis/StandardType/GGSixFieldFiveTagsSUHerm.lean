@@ -127,7 +127,7 @@ theorem herm_core_facts {D : Type} [Field D] [Finite D] [CharP D 2] {d : ℕ}
       have hg' : g ∈ ⁅S, S⁆ := by rw [LayerFacts.ggCommutator_eq_of_isQuasisimple hq]; exact hg
       have hgdet : g ∈ (Matrix.GeneralLinearGroup.det : GL (Fin d) D →* Dˣ).ker :=
         ((Subgroup.commutator_mono le_top le_top).trans
-          (Abelianization.commutator_subset_ker _)) hg'
+          (Group.Abelianization.commutator_le_ker _)) hg'
       rw [MonoidHom.mem_ker, Units.ext_iff, Matrix.GeneralLinearGroup.val_det_apply,
         Units.val_one] at hgdet
       exact ⟨(hU g).mp (hSU hg), hgdet⟩

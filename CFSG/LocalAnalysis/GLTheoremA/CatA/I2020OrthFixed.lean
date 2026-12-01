@@ -60,7 +60,8 @@ private theorem three_le_finrank_fixedSpace (hx : OddOrderIsometry Q p x)
     Subtype.ext (hFcomm' a.1 a.2 b.1 b.2)
   have : Group.IsPerfect ↥F := hFq.1
   have : IsMulCommutative ↥F := IsMulCommutative.of_comm hFcomm
-  have : Subsingleton ↥F := inferInstance
+  have : Subsingleton ↥F := Group.IsPerfect.subsingleton_of_isMulCommutative
+  have : Subsingleton (↥F ⧸ Subgroup.center ↥F) := Quotient.instSubsingletonQuotient _
   obtain ⟨a, b, hab⟩ := hFq.2.2
   exact hab (Subsingleton.elim _ _)
 
@@ -99,7 +100,7 @@ private theorem eq_supportedFixedDerived_of_quasisimple_normal (hx : OddOrderIso
         rcases hFq with ⟨-, -, a, b, hab⟩
         by_contra hnt
         have : Subsingleton ↥F := not_nontrivial_iff_subsingleton.mp hnt
-        have : Subsingleton (↥F ⧸ Subgroup.center ↥F) := inferInstance
+        have : Subsingleton (↥F ⧸ Subgroup.center ↥F) := Quotient.instSubsingletonQuotient _
         exact hab (Subsingleton.elim _ _)
       exact Group.IsPerfect.not_isSolvable ↥F hFsol
     · have hns : ¬ (Module.finrank K ↥(fixedSpace x) = 4 ∧
@@ -141,7 +142,8 @@ private theorem eq_supportedFixedDerived_of_quasisimple_normal (hx : OddOrderIso
       Subtype.ext (hFcomm' a.1 a.2 b.1 b.2)
     have : Group.IsPerfect ↥F := hFq.1
     have : IsMulCommutative ↥F := IsMulCommutative.of_comm hFcomm
-    have : Subsingleton ↥F := inferInstance
+    have : Subsingleton ↥F := Group.IsPerfect.subsingleton_of_isMulCommutative
+    have : Subsingleton (↥F ⧸ Subgroup.center ↥F) := Quotient.instSubsingletonQuotient _
     obtain ⟨a, b, hab⟩ := hFq.2.2
     exact hab (Subsingleton.elim _ _)
 

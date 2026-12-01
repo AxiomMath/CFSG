@@ -56,7 +56,7 @@ theorem factorization_of_dvd {m : ℕ} (h1 : 81 ∣ m) (h2 : m ∣ 51840) : m.fa
     Nat.factorization_eq_zero_of_not_dvd h3, add_zero]
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   rw [Nat.factorization_def _ Nat.prime_three, show (81 : ℕ) = 3 ^ 4 by norm_num,
-    padicValNat.prime_pow]
+    Nat.multiplicity_prime_pow]
 
 theorem exists_conj_yIN {gw wd lt : List (List ℕ)} (hF : QFacts gw wd lt)
     (hcard : Nat.card (qSub gw) = 81) (hQN : qSub gw ≤ nodeSub)

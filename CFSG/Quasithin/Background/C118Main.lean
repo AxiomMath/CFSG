@@ -198,10 +198,10 @@ theorem le_normalizer_map_subtype {Ω : Type} [Group Ω] (H : Subgroup Ω) (N : 
   intro x
   constructor
   · rintro ⟨n, hn, rfl⟩
-    exact ⟨⟨g, hg⟩ * n * ⟨g, hg⟩⁻¹, Subgroup.Normal.conj_mem inferInstance n hn ⟨g, hg⟩, rfl⟩
+    exact ⟨⟨g, hg⟩ * n * ⟨g, hg⟩⁻¹, Subgroup.Normal.conj_mem n hn ⟨g, hg⟩, rfl⟩
   · rintro ⟨n, hn, hnx⟩
     have h1 : (⟨g, hg⟩ : ↥H)⁻¹ * n * (⟨g, hg⟩ : ↥H) ∈ N := by
-      simpa using Subgroup.Normal.conj_mem inferInstance n hn (⟨g, hg⟩ : ↥H)⁻¹
+      simpa using Subgroup.Normal.conj_mem n hn (⟨g, hg⟩ : ↥H)⁻¹
     refine ⟨_, h1, ?_⟩
     show g⁻¹ * (n : Ω) * g = x
     have : (n : Ω) = g * x * g⁻¹ := hnx

@@ -30,7 +30,7 @@ theorem inv_mul_apply_mem_centralizer [Q.Normal] {α : MulAut L} (hα : α ∈ p
     (x : L) : x⁻¹ * α x ∈ Subgroup.centralizer (Q : Set L) := by
   rw [Subgroup.mem_centralizer_iff]
   intro q hq
-  have h1 : x * q * x⁻¹ ∈ Q := Subgroup.Normal.conj_mem ‹_› q hq x
+  have h1 : x * q * x⁻¹ ∈ Q := (inferInstance : Q.Normal).conj_mem q hq x
   have h2 : α (x * q * x⁻¹) = x * q * x⁻¹ := hα _ h1
   rw [map_mul, map_mul, map_inv, hα q hq] at h2
   have h3 : q * (x⁻¹ * α x) = (x⁻¹ * α x) * q := by

@@ -273,7 +273,7 @@ private theorem torus_centralizer_card_of_reflected
         _ = a ^ (m + n) := by rw [add_comm]
         _ = a ^ m * a ^ n := by rw [zpow_add]
         _ = (⟨t, htT⟩ : T) * (⟨x, hx⟩ : T) := by simp [← hm, ← hn]
-    simpa using congrArg Subtype.val hab
+    exact congrArg Subtype.val hab
   have hsC : s ∈ Subgroup.centralizer ({t} : Set (PSL2 K)) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
     have htinv : t⁻¹ = t := by
@@ -329,7 +329,9 @@ private theorem centralizer_conj_mem_fixed
   have h' : g⁻¹ * (x * (g * t * g⁻¹)) * g =
       g⁻¹ * ((g * t * g⁻¹) * x) * g :=
     congrArg (fun z : G => g⁻¹ * z * g) hx
-  simpa [mul_assoc] using h'
+  have h2 : g⁻¹ * x * g * t = t * (g⁻¹ * x * g) := by
+    simpa [mul_assoc] using h'
+  exact h2
 
 /-- The quotient reflected torus with exact cardinality: a cyclic torus
 `T ≤ E/Z(E)` containing the quotient involution `q ⟨t, _⟩`, of even order
@@ -596,7 +598,7 @@ public theorem secondCase_psl2_quotient_torus_card
             rw [Subgroup.mem_centralizer_singleton_iff]
             have hcomm : y * tQ = tQ * y :=
               Subgroup.mem_centralizer_singleton_iff.mp hy
-            dsimp [tP]
+            show e.some y * e.some tQ = e.some tQ * e.some y
             rw [← map_mul, ← map_mul]
             exact congrArg e.some hcomm
           exact Subgroup.mem_map.mpr ⟨e.some y, hx, by
@@ -787,7 +789,7 @@ public theorem secondCase_psl2_quotient_torus_card
             rw [Subgroup.mem_centralizer_singleton_iff]
             have hcomm : y * tQ = tQ * y :=
               Subgroup.mem_centralizer_singleton_iff.mp hy
-            dsimp [tP]
+            show e.some y * e.some tQ = e.some tQ * e.some y
             rw [← map_mul, ← map_mul]
             exact congrArg e.some hcomm
           exact Subgroup.mem_map.mpr ⟨e.some y, hx, by

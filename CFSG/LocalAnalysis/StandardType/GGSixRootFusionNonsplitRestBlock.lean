@@ -28,7 +28,7 @@ theorem ker_aeval_le_of_dvd {V : Type} [AddCommGroup V] [Module K V] (x : Module
   obtain ⟨R, rfl⟩ := h
   intro v hv
   rw [LinearMap.mem_ker] at hv ⊢
-  rw [mul_comm, map_mul, Module.End.mul_apply, hv, map_zero]
+  rw [mul_comm, map_mul, mul_apply_eq_comp, hv, map_zero]
 
 theorem exists_pow_ker_ne_bot {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
     (hℓ : ℓ.Prime) (hℓK : (ℓ : K) ≠ 0) (hgd : g ∣ cyclotomic ℓ K) {x : Module.End K V}
@@ -100,23 +100,23 @@ theorem exists_lineFrame {W : Type} [AddCommGroup W] [Module K W] [FiniteDimensi
     { toFun := x
       map_add' := x.map_add
       map_smul' := fun l v => by
-        rw [hsmul, hsmul, RingHom.id_apply, ← Module.End.mul_apply, (hcommφ x hx l).eq,
-          Module.End.mul_apply] }
+        rw [hsmul, hsmul, RingHom.id_apply, ← mul_apply_eq_comp, (hcommφ x hx l).eq,
+          mul_apply_eq_comp] }
   have : Finite (Module.End K W) := Module.finite_of_finite K
   let fT : T → Module.End (AdjoinRoot g) W := fun x => toL x.1 (hTy x.1 x.2)
   have hfc : ∀ i j, Commute (fT i) (fT j) := fun i j =>
     LinearMap.ext fun v => LinearMap.congr_fun (hTc i.1 i.2 j.1 j.2).eq v
   have hfp : ∀ i, fT i ^ ℓ = 1 := fun i => LinearMap.ext fun v => by
-    rw [Module.End.pow_apply, Module.End.one_apply]
+    rw [pow_apply_eq_iterate, one_apply_eq_self]
     have h1 := LinearMap.congr_fun (hTp i.1 i.2) v
-    rw [Module.End.pow_apply, Module.End.one_apply] at h1
+    rw [pow_apply_eq_iterate, one_apply_eq_self] at h1
     exact h1
   obtain ⟨b, μ, hb⟩ :=
     CFSG.RankThree.PartOne.exists_basis_common_eigenvectors_of_pow_eq_one hζ fT hfc hfp
   have hμp : ∀ i k, μ i k ^ ℓ = 1 := by
     intro i k
     have h1 := OrdPNS.pow_apply_of_apply_eq_smul (hb i k) ℓ
-    rw [hfp i, Module.End.one_apply] at h1
+    rw [hfp i, one_apply_eq_self] at h1
     have h2 : (μ i k ^ ℓ - 1) • b k = 0 := by rw [sub_smul, ← h1, one_smul, sub_self]
     exact sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right (b.ne_zero k))
   refine ⟨Fin (finrank (AdjoinRoot g) W), inferInstance, b.equivFun.symm.restrictScalars K, ?_⟩
@@ -143,7 +143,7 @@ theorem exists_blockFrame (hℓ : ℓ.Prime) (hℓK : (ℓ : K) ≠ 0) (hgd : g 
   · refine ⟨Empty, Fin (finrank K V), inferInstance, inferInstance,
       LinearEquiv.uniqueProd.trans (Module.finBasis K V).equivFun.symm,
       fun x hx => ⟨Empty.elim, fun u w => ?_⟩⟩
-    rw [hS1 x hx, Module.End.one_apply]
+    rw [hS1 x hx, one_apply_eq_self]
     congr 1
     exact Prod.ext (Subsingleton.elim _ _) rfl
   simp only [not_forall] at hS1

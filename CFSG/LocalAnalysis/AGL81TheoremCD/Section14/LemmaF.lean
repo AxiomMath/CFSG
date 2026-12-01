@@ -557,7 +557,9 @@ private theorem pCoreOf_two_ne_bot_of_l34
     intro hbot
     subst hbot
     have hcard1 : Nat.card ((⊥ : Subgroup X) ⧸ CFSG.pCore 2 (⊥ : Subgroup X)) = 1 :=
-      Nat.card_eq_one_iff_unique.mpr ⟨inferInstance, ⟨1⟩⟩
+      Nat.card_eq_one_iff_unique.mpr
+        ⟨inferInstanceAs (Subsingleton (Quotient (QuotientGroup.leftRel
+          (CFSG.pCore 2 (⊥ : Subgroup X))))), ⟨1⟩⟩
     rw [hcard1] at hKcard
     omega
   have hF1 : K ⊓ O = CFSG.Open.pCoreOf 2 K := pCoreOf_two_inf_eq_pCoreOf_two (X := X) (K := K) hKn

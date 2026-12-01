@@ -65,13 +65,13 @@ theorem relsP_of (H : Hyp) (h : mSmallK = true) :
   rintro r hr
   obtain ⟨w, hw, rfl⟩ := List.mem_map.1 hr
   rw [lift_mk_gen2 hl]
-  have hw' := List.all_eq_true.1 hrel (w.map code) (List.mem_map_of_mem (f := fun w =>
+  have hw' := List.all_eq_true.1 hrel (w.map CM.code) (List.mem_map_of_mem (f := fun w =>
     w.map fun l => 2 * l.1.val + (if l.2 then 0 else 1)) hw)
-  have hlt : ∀ c ∈ (w.map code).flatMap substG2, c < 12 := by
+  have hlt : ∀ c ∈ (w.map CM.code).flatMap substG2, c < 12 := by
     intro c hc
     obtain ⟨d, hd, hc⟩ := List.mem_flatMap.1 hc
     obtain ⟨l, -, rfl⟩ := List.mem_map.1 hd
-    exact lt12_substG2 _ (code_lt l) c hc
+    exact lt12_substG2 _ (CM.code_lt l) c hc
   rw [eqB_eq H hlt lt12_nil hw', wordPerm_nil]
 
 theorem conj_inv_of_mul {G : Type*} [Group G] {m y f : G} (hmf : m * f = f * m)

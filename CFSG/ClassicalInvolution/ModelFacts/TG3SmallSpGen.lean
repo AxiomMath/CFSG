@@ -27,7 +27,7 @@ theorem spTransvection_comm_of_form_zero {u v : Fin r ⊕ Fin r → K}
   refine Units.ext (LinearMap.ext fun y => ?_)
   change spEnd (spTransvection u s * spTransvection v t) y =
     spEnd (spTransvection v t * spTransvection u s) y
-  rw [spEnd_mul, spEnd_mul, Module.End.mul_apply, Module.End.mul_apply, spEnd_spTransvection,
+  rw [spEnd_mul, spEnd_mul, mul_apply_eq_comp, mul_apply_eq_comp, spEnd_spTransvection,
     spEnd_spTransvection, spEnd_spTransvection, spEnd_spTransvection]
   simp only [map_add, LinearMap.add_apply, map_smul, LinearMap.smul_apply, smul_eq_mul, h, h',
     mul_zero, add_zero]
@@ -111,9 +111,9 @@ theorem sp_gen (h2 : (2 : K) ≠ 0) (hno : ∀ a : K, a * a ≠ -1)
     Subgroup.centralizer ({i} : Set (StatedSp r K)) ⊔
       Subgroup.centralizer ({J} : Set (StatedSp r K)) with hH
   have hiv : ∀ v, spEnd i (spEnd i v) = v := fun v => by
-    rw [← Module.End.mul_apply, ← spEnd_mul, hi, spEnd_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← spEnd_mul, hi, spEnd_one, one_apply_eq_self]
   have hiJv : ∀ v, spEnd i (spEnd J v) = spEnd J (spEnd i v) := fun v => by
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← spEnd_mul, ← spEnd_mul, hiJ]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← spEnd_mul, ← spEnd_mul, hiJ]
   have hJ₁ : ∀ v ∈ P₁, spEnd J v ∈ P₁ := fun v hv => by
     rw [hP₁] at hv ⊢
     rw [hiJv, hv, map_neg]
@@ -226,7 +226,7 @@ theorem sp_gen (h2 : (2 : K) ≠ 0) (hno : ∀ a : K, a * a ≠ -1)
     rw [spEnd_spTransvection, hxJc]
     simp
   have hTx : spEnd T x = (x + ν • spEnd J x) + ν • c₂ := by
-    rw [hT, spEnd_mul, Module.End.mul_apply, hX, spEnd_spTransvection, hxc, hcdef]
+    rw [hT, spEnd_mul, mul_apply_eq_comp, hX, spEnd_spTransvection, hxc, hcdef]
     simp only [one_mul, smul_add]
     abel
   set y : Fin r ⊕ Fin r → K := x + ν • spEnd J x with hydef
@@ -261,7 +261,7 @@ theorem sp_gen (h2 : (2 : K) ≠ 0) (hno : ∀ a : K, a * a ≠ -1)
     have h1 : spEnd g₁ y' = y' := hg₁z y' fun c hc => horth' y' hy' c hc
     have h2 : spEnd g₂ Y = Y := hg₂z Y fun c hc => horth Y hY c hc
     have := hmix'.map (H.mul_mem hg₂ hg₁)
-    rwa [spEnd_mul, Module.End.mul_apply, map_add, hg₁y, h1, map_add, h2, hg₂y] at this
+    rwa [spEnd_mul, mul_apply_eq_comp, map_add, hg₁y, h1, map_add, h2, hg₂y] at this
   have hall : ∀ v, TransCenter H v := by
     refine transCenter_of_pairs (Vs := ![P₁, P₂]) ?_ ?_ ?_ ?_ ?_
     · rw [← htop]

@@ -10,6 +10,8 @@ namespace CFSG.StandardType.FrameRoute
 
 open CFSG CFSG.Assembly
 
+open scoped Pointwise
+
 variable {G : Type} [Group G] {Bs L : Subgroup G} {x : G} {n : ℕ}
 
 theorem coe_submonoidClosure_image_frameReflSet (ψ : Additive ↥Bs ≃+ FEVec n)

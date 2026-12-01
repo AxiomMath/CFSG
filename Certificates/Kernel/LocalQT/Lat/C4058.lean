@@ -20,6 +20,10 @@ namespace CFSG.KD.LQT.C4058
 open CFSG.KC.LQT.L CFSG.KC.LQT.P CFSG.QuasithinUnique.Vol2Native.A312L.Seven
 open CFSG.KC.LQT.S hiding code
 
+-- `code` is ambiguous with Lean's `_root_.code` (a Verso doc role), so pin it to the
+-- permutation code here.
+local notation "code" => CFSG.KC.LQT.P.code
+
 @[expose] def C : List Lvl :=
   [(0, [6614517792, 5574330369, 6614516738, 5574296579, 6613435396, 4499506181, 5506139142], [0, 1, 2, 3, 4, 5, 6], 7),
     (1, [0, 6614517792, 5574329408, 6614484064, 5573248128, 6579881120, 4465951936], [0, 0, 1, 2, 3, 4, 5], 6),

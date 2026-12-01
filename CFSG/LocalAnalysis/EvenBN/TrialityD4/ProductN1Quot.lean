@@ -444,7 +444,7 @@ theorem actionFixed_top_eq_bot {A : Type} [CommGroup A] [Finite A] {n : ℕ} (hn
       exact hc
     · intro hx
       exact ⟨x, hx, hx j (Subgroup.mem_top j)⟩
-  have : C.Normal := normal_of_isMulCommutative C
+  have : C.Normal := Subgroup.normal_of_isMulCommutative C
   set ρb := CFSG.SL2MinimalFaithful.quotientAction ρ C hmap with hρbdef
   by_cases hρb : ρb = 1
   · apply hρ
@@ -1029,7 +1029,7 @@ theorem regular_of_fpf {E Z T B : Subgroup G} {n : ℕ} (hn : 1 ≤ n)
   obtain ⟨b, hbB, hbZ⟩ := Set.not_subset.1 hBZ
   have : IsMulCommutative B :=
     ⟨⟨fun x y => Subtype.ext (hEab x (hBE x.2) y (hBE y.2))⟩⟩
-  have : (Z.subgroupOf B).Normal := normal_of_isMulCommutative _
+  have : (Z.subgroupOf B).Normal := Subgroup.normal_of_isMulCommutative _
   let F : Option ↥T → ↥B ⧸ Z.subgroupOf B := fun o =>
     match o with
     | none => 1
@@ -3313,7 +3313,7 @@ theorem sectionIso_of_decomp {t : G} (htt : t * t = 1) {Y K₅ N L YL : Subgroup
       have hx₀L : (x₀ : G) ∈ L := hx₀
       refine ⟨NormalizerQuotient.proj_mem_bar (hLN hx₀L), ?_⟩
       show proj Y x₀ ∈ centralizer ({proj Y ⟨t, htY⟩} : Set (Bar Y))
-      rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext (hLt _ hx₀L)
   have hnK₅ : (Y.subgroupOf K₅).Normal := normal_subgroupOf_of_le_normalizer' hK₅Y

@@ -92,7 +92,7 @@ private theorem sp6Act_isometry (s : StatedSp 3 (ZMod 2)) (u v : V₆) :
 private theorem fixedByEnd_sp6Act (s : StatedSp 3 (ZMod 2)) :
     fixedByEnd (sp6Act s) = LinearMap.ker (spEnd s - 1) := by
   ext v
-  rw [mem_fixedByEnd, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero,
+  rw [mem_fixedByEnd, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero,
     sp6Act_apply]
 
 theorem false_of_sp6_big {X J B D : Subgroup Ω} (hN : NLAct 3 X J B D) (hB : IsElemAbelian 3 B)

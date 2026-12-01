@@ -55,7 +55,7 @@ theorem fixes_span_of_commute {fr : OFrame Q₄}
       have e1 : g (fr.incl 1) = c • fr.incl 1 := hc _ hx
       have e2 : g (c • fr.incl 1) = c • (c • fr.incl 1) := by rw [map_smul, e1]
       have e3 : g (c • (c • fr.incl 1)) = c • (c • (c • fr.incl 1)) := by rw [map_smul, e2]
-      rw [pow_succ, pow_succ, pow_one, LinearEquiv.mul_apply, LinearEquiv.mul_apply, e1, e2]
+      rw [pow_succ, pow_succ, pow_one, mul_apply_eq_comp, mul_apply_eq_comp, e1, e2]
       rw [e3]
       simp only [smul_smul]
       congr 1
@@ -82,7 +82,7 @@ theorem involution_fixes_span3 {fr F : OFrame Q₄}
       (by rw [← map_pow, hA3, map_one]) (fun B' => hLa A' B') (fun B' => hsw A' B') x hx
   intro x hx
   have e : (-1 : SL(2, 𝔽₃)) = a * (a⁻¹ * (-1) * b⁻¹) * b := by group
-  rw [e, map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, key b hb x hx,
+  rw [e, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, key b hb x hx,
     key _ hab x hx, key a ha x hx]
 
 theorem span_eq_perp_of_fix3 {fr F : OFrame Q₄} (hfix : ∀ x ∈ fr.span, F.La (-1) x = x) :

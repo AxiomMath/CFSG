@@ -25,8 +25,8 @@ variable {ι : Fin 2 → Fin n}
 theorem inclM_transpose_mul (hι : Function.Injective ι) :
     (inclM (F := F) ι)ᵀ * inclM (F := F) ι = 1 := by
   ext b b'
-  simp only [inclM, mul_apply, transpose_apply, of_apply, mul_ite, mul_one, mul_zero]
-  rw [Finset.sum_ite_eq' Finset.univ (ι b'), ite_eq_left (Finset.mem_univ _), one_apply]
+  simp only [inclM, Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply, mul_ite, mul_one, mul_zero]
+  rw [Finset.sum_ite_eq' Finset.univ (ι b'), ite_eq_left (Finset.mem_univ _), Matrix.one_apply]
   by_cases h : b = b'
   · subst h
     simp

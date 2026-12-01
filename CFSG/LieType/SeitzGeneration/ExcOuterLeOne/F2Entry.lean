@@ -158,9 +158,9 @@ private theorem f2E_cartan_eq {z : RootModule τ K}
   classical
   ext a
   rcases a with j | ⟨β, hβ⟩
-  · simp [hVec, _root_.Finsupp.finsetSum_apply, Finsupp.single_apply]
+  · simp [hVec, Finsupp.finsetSum_apply, Finsupp.single_apply]
   · have h : z (Sum.inr ⟨β, hβ⟩) = 0 := hz β hβ
-    simp [hVec, _root_.Finsupp.finsetSum_apply, h]
+    simp [hVec, Finsupp.finsetSum_apply, h]
 
 private theorem f2E_fix_of_coord (op : K → Module.End K (RootModule τ K)) (A : Fin τ.rank → K)
     {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) {z : RootModule τ K}
@@ -201,7 +201,7 @@ theorem vanishSub_le_top_f2_E (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {k : Su
   have hRinv : ∀ r' ∈ R, endHom K r' z ∈ vanishSub R (negLabel hθ.1) := by
     intro r' hr'
     refine mem_vanishSub.2 fun r hr => ?_
-    rw [← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul]
     exact mem_vanishSub.1 hz (r * r') (R.mul_mem hr hr')
   have hxz : ∀ i : Fin τ.rank, xOp τ K i 1 z ∈ vanishSub R (negLabel hθ.1) := by
     intro i
@@ -234,18 +234,18 @@ theorem vanishSub_le_top_f2_E (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {k : Su
       { carrier := {g | endHom K g z = z}
         one_mem' := by
           show endHom K 1 z = z
-          rw [map_one, Module.End.one_apply]
+          rw [map_one, one_apply_eq_self]
         mul_mem' := fun {g₁ g₂} h1 h2 => by
           show endHom K (g₁ * g₂) z = z
           have h1' : endHom K g₁ z = z := h1
           have h2' : endHom K g₂ z = z := h2
-          rw [map_mul, Module.End.mul_apply, h2', h1']
+          rw [map_mul, mul_apply_eq_comp, h2', h1']
         inv_mem' := fun {g} h => by
           have h' : endHom K g z = z := h
           show endHom K g⁻¹ z = z
           calc endHom K g⁻¹ z = endHom K g⁻¹ (endHom K g z) := by rw [h']
             _ = z := by
-              rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] }
+              rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] }
     have htop : Stab = ⊤ := by
       set S : Set (ModGL τ K) := {g | ∃ (i : Fin τ.rank) (c : K),
         (g : Module.End K (RootModule τ K)) = xOp τ K i c ∨
@@ -269,7 +269,7 @@ theorem vanishSub_le_top_f2_E (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {k : Su
   intro g _
   rw [hall g]
   have h0 := mem_vanishSub.1 hz 1 R.one_mem
-  rw [map_one, Module.End.one_apply] at h0
+  rw [map_one, one_apply_eq_self] at h0
   exact h0
 
 private theorem f4_two_eq_zero {k : Subfield K} (hk : Nat.card k = 2) : (2 : K) = 0 := by
@@ -442,7 +442,7 @@ private theorem f4_xOp_coord_simple (i : Fin Tag.F4.rank) (c : K) (z : RootModul
             rcases (isRoot_smul_single_iff i (1 - (k : ℤ))).1 (hα' ▸ hα) with h | h
             · exact h1 (by rw [hα', h, one_smul])
             · exact h2 (by rw [hα', h, neg_one_smul])
-          rw [CFSG.Blueprint.Chevalley.xOp_apply_rootVec_of_ne i c hα h1 h2, _root_.Finsupp.finsetSum_apply, ite_eq_right h1, ite_eq_right h2]
+          rw [CFSG.Blueprint.Chevalley.xOp_apply_rootVec_of_ne i c hα h1 h2, Finsupp.finsetSum_apply, ite_eq_right h1, ite_eq_right h2]
           rw [Finset.sum_eq_zero, mul_zero, mul_zero, add_zero]
           intro k _
           rw [Finsupp.smul_apply, rootVec_apply_rootLabel, ite_eq_right (hk k), smul_eq_mul, mul_zero]
@@ -457,7 +457,7 @@ private theorem f4_vanishSub_cartan (h2 : (2 : K) = 0) {k : Subfield K}
   have hRinv : ∀ r' ∈ R, endHom K r' z ∈ vanishSub R (negLabel hθ.1) := by
     intro r' hr'
     refine mem_vanishSub.2 fun r hr => ?_
-    rw [← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul]
     exact mem_vanishSub.1 hz (r * r') (R.mul_mem hr hr')
   have hxz : ∀ i : Fin Tag.F4.rank, xOp Tag.F4 K i 1 z ∈ vanishSub R (negLabel hθ.1) := by
     intro i
@@ -632,7 +632,7 @@ private theorem f4_yOp_rootVec_long (h2 : (2 : K) = 0) (i : Fin Tag.F4.rank) (c 
     (h₁ : β ≠ Pi.single i 1) (h₂ : β ≠ -Pi.single i 1)
     {γ : Fin Tag.F4.rank → ℤ} (hγ : IsRoot Tag.F4 γ) (hγn : rootNorm Tag.F4 γ = 4) :
     (yOp Tag.F4 K i c (rootVec Tag.F4 K β)) (rootLabel hγ) = 0 := by
-  rw [yOp_apply_rootVec_of_ne i c hβ h₁ h₂, _root_.Finsupp.finsetSum_apply]
+  rw [yOp_apply_rootVec_of_ne i c hβ h₁ h₂, Finsupp.finsetSum_apply]
   refine Finset.sum_eq_zero fun k hk => ?_
   rw [Finsupp.smul_apply, rootVec_apply_rootLabel, smul_eq_mul]
   split_ifs with heq
@@ -727,9 +727,9 @@ private theorem stable_of_generators (T : Submodule K (RootModule τ K))
     { carrier := {g | (∀ z ∈ T, endHom K g z ∈ T) ∧ (∀ z ∈ T, endHom K g⁻¹ z ∈ T)}
       one_mem' := ⟨fun z hz => by simpa using hz, fun z hz => by simpa using hz⟩
       mul_mem' := fun {g₁ g₂} h1 h2 => ⟨fun z hz => by
-          rw [map_mul, Module.End.mul_apply]
+          rw [map_mul, mul_apply_eq_comp]
           exact h1.1 _ (h2.1 z hz), fun z hz => by
-          rw [mul_inv_rev, map_mul, Module.End.mul_apply]
+          rw [mul_inv_rev, map_mul, mul_apply_eq_comp]
           exact h2.2 _ (h1.2 z hz)⟩
       inv_mem' := fun {g} h => ⟨h.2, fun z hz => by simpa using h.1 z hz⟩ }
   have hinvgen : ∀ (i : Fin τ.rank) (c : K), xPar (rootOperatorFamily τ) (Pi.single i 1) c ∈ Stab ∧
@@ -830,9 +830,9 @@ theorem mem_subfieldGroup_of_entries_f2 (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E
     have h1 := hent r hr r' hr'
     unfold entry at h1
     rw [hv]
-    simp only [LinearMap.sub_apply, map_sub, Finsupp.sub_apply, ← Module.End.mul_apply, ← map_mul] at h1 ⊢
+    simp only [LinearMap.sub_apply, map_sub, Finsupp.sub_apply]
     rw [sub_eq_zero]
-    simpa [mul_assoc, Module.End.mul_apply] using h1
+    simpa only [map_mul, mul_apply_eq_comp] using h1
   have hspan := span_orbit_eq_top_f2 hτ hk hrat hθ
   have hle : Submodule.span K {x | ∃ r ∈ R, x = endHom K r (rootVec τ K θ)} ≤
       Z.comap (endHom K g₂ - endHom K g) := by
@@ -845,9 +845,9 @@ theorem mem_subfieldGroup_of_entries_f2 (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E
     intro v
     have h1 := hDV (endHom K g⁻¹ v)
     have e1 : endHom K g (endHom K g⁻¹ v) = v := by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     rw [LinearMap.sub_apply, e1] at h1
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
     exact h1
   have hx' : ∀ v : RootModule τ K, endHom K (g₂ * g⁻¹) v - v ∈
       vanishSub (⊤ : Subgroup ↥(adjointGroup τ K)) (negLabel hθ.1) :=

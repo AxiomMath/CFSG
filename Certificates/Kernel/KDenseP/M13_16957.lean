@@ -159,7 +159,7 @@ theorem fix_code {s : Bool} {A D : ℕ} (hA : A < 4096) (hD : D < 4096)
   rw [himg] at hc
   have hvs : validB (s ^^ P.1, 0, 0) = true := by simp [validB]
   have e := eq_of_rhoG_eq (validB_mul hvs vi) (by simp [validB, hA, hD]) (mul_right_cancel hc)
-  have e2 := congrArg code e
+  have e2 := congrArg CFSG.KD.M13.r16957.code e
   rw [code_mul hvs vi, ci] at e2
   have e3 : code (s ^^ P.1, 0, 0) = 0 := rfl
   rw [e3, Nat.zero_xor] at e2

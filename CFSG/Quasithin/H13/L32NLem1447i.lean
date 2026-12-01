@@ -175,8 +175,8 @@ theorem exists_ctx3 (B : Base G T L V V₂ g) (h3 : Case1442Three T V V₂ g D) 
     have hφe : φ' = φ := matOf_injective e hφφ'
     subst hφe
     have hcomm : φ' ∈ Subgroup.centralizer ({xs} : Set (D.V ≃ₗ[ZMod 2] D.V)) := by
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      have h1 := Subgroup.mem_centralizer_singleton_iff.mp hzc
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+      have h1 := (Subgroup.mem_centralizer_singleton_iff.mp hzc).eq
       rw [← map_mul, ← map_mul] at h1
       exact matOf_injective e h1
     have hmem : φ' ∈ D.img (CFSG.conjugate (l32nW T V V₂) g) := by

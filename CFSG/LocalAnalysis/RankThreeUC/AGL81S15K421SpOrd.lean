@@ -193,7 +193,8 @@ theorem factorization_Rall :
     have := card_Tall (F := F)
     rw [h0] at this
     exact Nat.card_pos.ne' this
-  rw [Nat.factorization_mul (by norm_num) (pow_ne_zero 3 hne), Nat.factorization_pow]
+  rw [Nat.factorization_mul (by norm_num) (pow_ne_zero 3 hne), Nat.factorization_pow,
+    Nat.padicValNat_def]
   simp [Nat.factorization_def _ Nat.prime_three]
   ring
 

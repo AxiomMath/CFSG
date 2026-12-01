@@ -232,15 +232,15 @@ theorem StdLevi.ε_commute (hext : SteinbergExtras D n H) {i j : Fin D.rank}
     rintro rfl
     have h1 : coxeterMatrix D.isFiniteType i i = 1 := by
       unfold CFSG.LieType.RootSystem.coxeterMatrix
-      rw [TauCeti.coxeterMatrixOfCartanMatrix_apply, D.isFiniteType.apply_self]
+      rw [CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply, D.isFiniteType.apply_self]
       norm_num [TauCeti.coxeterOrder_four]
     rw [h1] at h2
     omega
   have hsymm : ∀ i j : Fin D.rank, D.cartan i j = 0 → D.cartan j i = 0 :=
     fun i j h => (D.isFiniteType.apply_eq_zero_iff).1 h
   have hA : D.cartan i j = 0 :=
-    (TauCeti.coxeterMatrixOfCartanMatrix_apply_eq_two_iff D.cartan D.isFiniteType.apply_self
-      (fun _ _ h => D.isFiniteType.apply_mul_apply_mem_of_ne h) hsymm hij).1 h2
+    (CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply_eq_two_iff D.cartan D.isFiniteType.apply_self
+      (fun _ _ h => D.isFiniteType.apply_mul_apply_mem_of_ne h) hsymm).1 h2
   exact (commute_iff_eq _ _).2
     (hmbFam_commutes_rankOne hext hij hA _ (hmbFam_mem_rankOne L i A) _
       (hmbFam_mem_rankOne L j B))

@@ -200,7 +200,7 @@ private theorem altOn_le_centralizer (R : Subgroup (Perm (Fin m))) :
 private theorem le_alternatingGroup {K : Subgroup (Perm (Fin m))} (hK : commutator K = ⊤) :
     K ≤ alternatingGroup (Fin m) := by
   intro k hk
-  have h1 := Abelianization.commutator_subset_ker (Equiv.Perm.sign.comp K.subtype)
+  have h1 := Group.Abelianization.commutator_le_ker (Equiv.Perm.sign.comp K.subtype)
   rw [hK] at h1
   have h2 := MonoidHom.mem_ker.1 (h1 (Subgroup.mem_top ⟨k, hk⟩))
   exact Equiv.Perm.mem_alternatingGroup.2 h2

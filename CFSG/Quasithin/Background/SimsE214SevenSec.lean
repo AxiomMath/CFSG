@@ -67,7 +67,7 @@ theorem relIndex_eq_two_pow_mQuot {X : Subgroup Γ} (hX : IsPGroup 2 X) (U : Sub
     U.relIndex X = 2 ^ E3.mQuot X U := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨a, ha⟩ := E213M.exists_relIndex_eq_two_pow hX U
-  rw [E3.mQuot, ha, padicValNat.prime_pow]
+  rw [E3.mQuot, ha, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem eq_or_eq_of_chief {I P Z : Subgroup Γ} (hP2 : IsPGroup 2 P) {m : ℕ}
     (hchief : ∀ Y₁ Y₂ : Subgroup Γ, Z ≤ Y₂ → Y₂ < Y₁ → Y₁ ≤ P →

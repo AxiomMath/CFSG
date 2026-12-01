@@ -245,7 +245,7 @@ theorem s2jn_exists_sl2_of_tableBPos {G : Type} [Group G] [Finite G]
     rw [ggRankOneIn_map_conj hga r₁, hX, hra]
   have hlevi₁ : ggRankOneIn X Bs r₁ = (ggRootLevi (ggU t n f).D (Pi.single i₁ 1)).map ψ := by
     have h := hεlevi 1 i₁
-    simp only [one_mul, inv_one, mul_one, map_one, Module.End.one_apply] at h
+    simp only [one_mul, inv_one, mul_one, map_one, one_apply_eq_self] at h
     exact h
   have hMod : GGRankOneModel (ggU t n f).D (GaloisField 2 f) := ggRankOneModel_of_tag ht hadm h3t
   obtain ⟨φ, hφinj, hφrange⟩ := s2jn_exists_sl2_range_rankOne hMod i₁

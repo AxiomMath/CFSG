@@ -51,7 +51,7 @@ theorem le_normalizer_twoLayerIn (C : Subgroup G) : C ≤ normalizer (twoLayerIn
   have : (pLayer ↥C 2).Characteristic := CatalogueBPrimeJoin.pLayer_characteristic
   refine le_normalizer_of_forall_conj_mem fun c hc x hx => ?_
   obtain ⟨y, hy, rfl⟩ := hx
-  refine ⟨⟨c, hc⟩ * y * ⟨c, hc⟩⁻¹, Normal.conj_mem inferInstance y hy _, ?_⟩
+  refine ⟨⟨c, hc⟩ * y * ⟨c, hc⟩⁻¹, (inferInstance : (pLayer ↥C 2).Normal).conj_mem y hy _, ?_⟩
   simp
 
 omit [Finite G] in

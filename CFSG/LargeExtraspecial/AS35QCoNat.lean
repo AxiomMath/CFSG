@@ -22,7 +22,7 @@ theorem isTypeA_conj {t g : V ≃ₗ[ZMod 2] V} {l : ℕ} (ht : IsTypeA q t l)
     (hg : ∀ v, q (g v) = q v) : IsTypeA q (g * t * g⁻¹) l := by
   have hgi : ∀ v, q (g⁻¹ v) = q v := fun v => by rw [← hg (g⁻¹ v), mul_inv_apply]
   refine ⟨fun v => ?_, fun h => ht.2.1 ?_, ?_, ?_, ?_⟩
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hg, ht.1, hgi]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, hg, ht.1, hgi]
   · calc t = g⁻¹ * (g * t * g⁻¹) * g := by group
       _ = 1 := by rw [h]; group
   · calc g * t * g⁻¹ * (g * t * g⁻¹) = g * (t * t) * g⁻¹ := by group
@@ -119,8 +119,8 @@ theorem fixL_invariant (hst : S.Asc512Standing) {m : S.O} (hm : m ∈ S.Mbar) {w
   intro g hg
   have hg' : m⁻¹ * g * m⁻¹⁻¹ ∈ S.LbarAsc := hst.normal m⁻¹ (S.Mbar.inv_mem hm) g hg
   have e := hw _ hg'
-  rw [inv_inv, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply,
-    LinearEquiv.mul_apply] at e
+  rw [inv_inv, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp,
+    mul_apply_eq_comp] at e
   calc (g : S.Qt ≃ₗ[ZMod 2] S.Qt) ((m : S.Qt ≃ₗ[ZMod 2] S.Qt) w) =
       (m : S.Qt ≃ₗ[ZMod 2] S.Qt) ((m : S.Qt ≃ₗ[ZMod 2] S.Qt)⁻¹
         ((g : S.Qt ≃ₗ[ZMod 2] S.Qt) ((m : S.Qt ≃ₗ[ZMod 2] S.Qt) w))) := (mul_inv_apply _ _).symm

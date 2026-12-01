@@ -57,15 +57,15 @@ theorem commutator_mem_map_inl {x y : SemiGL (HypIndex r ε) K}
 variable (h r ε)
 
 theorem derivedSeries_two_semilinearSimilitudes_le :
-    derivedSeries (semilinearSimilitudes h r ε) 2 ≤
+    Subgroup.derivedSeries (semilinearSimilitudes h r ε) 2 ≤
       ((hypSU h r ε).map SemidirectProduct.inl).comap (semilinearSimilitudes h r ε).subtype := by
-  have h1 : derivedSeries (semilinearSimilitudes h r ε) 1 ≤
+  have h1 : Subgroup.derivedSeries (semilinearSimilitudes h r ε) 1 ≤
       (SemidirectProduct.rightHom.comp (semilinearSimilitudes h r ε).subtype).ker := by
-    rw [derivedSeries_one, commutator_def, Subgroup.commutator_le]
+    rw [Subgroup.derivedSeries_one, commutator_def, Subgroup.commutator_le]
     intro x _ y _
     rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
     exact fieldAut_mul_comm h _ _
-  rw [derivedSeries_succ, Subgroup.commutator_le]
+  rw [Subgroup.derivedSeries_succ, Subgroup.commutator_le]
   intro x hx y hy
   have hx1 := h1 hx
   have hy1 := h1 hy
@@ -89,8 +89,8 @@ theorem pointActionOnto_surjective : Function.Surjective (pointActionOnto h r ε
   exact ⟨x, rfl⟩
 
 theorem derivedSeries_two_semilinearPointGroup_le :
-    derivedSeries (semilinearPointGroup h r ε) 2 ≤ projLineImage h r ε := by
-  rw [← map_derivedSeries_eq (pointActionOnto_surjective h r ε), Subgroup.map_le_iff_le_comap]
+    Subgroup.derivedSeries (semilinearPointGroup h r ε) 2 ≤ projLineImage h r ε := by
+  rw [← Subgroup.map_derivedSeries_eq (pointActionOnto_surjective h r ε), Subgroup.map_le_iff_le_comap]
   refine (derivedSeries_two_semilinearSimilitudes_le h r ε).trans ?_
   rintro x ⟨g, hg, hgx⟩
   rw [Subgroup.mem_comap, Subgroup.mem_subgroupOf]
@@ -100,10 +100,10 @@ theorem derivedSeries_two_semilinearPointGroup_le :
 
 theorem unitary_semilinear_point_quotient :
     (projLineImage h r ε).Normal ∧
-      derivedSeries (semilinearPointGroup h r ε ⧸ projLineImage h r ε) 2 = ⊥ ∧
+      Subgroup.derivedSeries (semilinearPointGroup h r ε ⧸ projLineImage h r ε) 2 = ⊥ ∧
       Group.IsSolvable (semilinearPointGroup h r ε ⧸ projLineImage h r ε) := by
-  have h2 : derivedSeries (semilinearPointGroup h r ε ⧸ projLineImage h r ε) 2 = ⊥ := by
-    rw [← map_derivedSeries_eq (QuotientGroup.mk'_surjective _), Subgroup.map_eq_bot_iff,
+  have h2 : Subgroup.derivedSeries (semilinearPointGroup h r ε ⧸ projLineImage h r ε) 2 = ⊥ := by
+    rw [← Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective _), Subgroup.map_eq_bot_iff,
       QuotientGroup.ker_mk']
     exact derivedSeries_two_semilinearPointGroup_le h r ε
   exact ⟨inferInstance, h2, (Group.isSolvable_def _).mpr ⟨2, h2⟩⟩

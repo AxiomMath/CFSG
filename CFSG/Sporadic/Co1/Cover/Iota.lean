@@ -198,7 +198,7 @@ theorem iota_conj
   · intro p _ hp x
     have h := hp (Multiplicative.ofAdd (rho p⁻¹ (Multiplicative.toAdd x)))
     have h2 : rho p (rho p⁻¹ (Multiplicative.toAdd x)) = Multiplicative.toAdd x := by
-      rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
       rfl
     simp only [toAdd_ofAdd, h2, ofAdd_toAdd] at h
     rw [map_inv, ← h]

@@ -179,7 +179,7 @@ theorem ext_core {Y : Subgroup Γ} {ol : List Γ} {t : Γ} (hid : IdxTwoData Y o
     intro a
     have hk : commutator ↥(Subgroup.closure {x | x ∈ ol}) ≤
         (Equiv.Perm.sign.comp (actOn Y (Subgroup.closure {x | x ∈ ol}) hAY pt hpt hY)).ker :=
-      Abelianization.commutator_subset_ker _
+      Group.Abelianization.commutator_le_ker _
     rw [hAperf] at hk
     exact MonoidHom.mem_ker.mp (hk (Subgroup.mem_top a))
   refine ⟨_, hVn, actOn Y (Subgroup.closure {x | x ∈ ol}) hAY pt hpt hY,

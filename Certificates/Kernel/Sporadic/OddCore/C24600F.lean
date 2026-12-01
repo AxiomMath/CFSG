@@ -212,7 +212,7 @@ theorem countSq :
     rw [hC1]
     refine mem_inf.mpr ⟨by rwa [j2P_eq_original], mem_centralizer_singleton_iff.mpr ?_⟩
     rw [← hs']
-    group
+    exact Commute.mul_right (Commute.refl s) (Commute.refl s)
   obtain ⟨-, -, hcov, -⟩ := enumOK_spec (by norm_num) j2_C1Gens_perm J2Loc.c1_enum
   obtain ⟨k, hk, hkrep⟩ := hcov s hsC
   have hrec : mulClosureH 315 j2C1Gens.toArray 300 = hRec 315 9 J2C1.cnt J2C1.T J2C1.PL :=

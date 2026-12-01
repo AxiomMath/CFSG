@@ -45,7 +45,7 @@ private theorem ggL45E67_zpow_eq_self {G : Type*} [Group G] {t : G} {c : ℤ}
 
 private theorem ggL45E67_isPElt_pPart {K : Type*} [Group K] [Finite K] (α : MulAut K) :
     GGL45IsPElt 3 (TauCeti.pPart 3 α) := by
-  have h := TauCeti.orderOf_pPart (p := 3) (x := α) Nat.prime_three (orderOf_pos α).ne'
+  have h := TauCeti.orderOf_pPart (p := 3) (x := α)
   exact ⟨(orderOf α).factorization 3, orderOf_dvd_iff_pow_eq_one.mp (by rw [h])⟩
 
 private theorem ggL45E67_isPGroup_zpowers {K : Type*} [Group K] {a : MulAut K}

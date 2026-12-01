@@ -120,7 +120,7 @@ theorem r38_mQuot_UOf_eq (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : D.sig 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hmQuot : E3.mQuot V (UOf D.M V g) = m * k := by
     rw [mQuot_UOf_eq_rkIdx h64' hgen, rkIdx, hidx_eq, hSK, ← pow_mul,
-      padicValNat.prime_pow]
+      Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hmk_le_n : m * k ≤ n := by
     have h1 := mQuot_UOf_le hO
     rwa [hmQuot] at h1

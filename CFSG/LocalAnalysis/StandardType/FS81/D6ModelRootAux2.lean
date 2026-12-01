@@ -140,7 +140,7 @@ theorem subCommSpace_rootL_empty {a b : Fin 6} (hab : a ≠ b) :
         have h1 := hz (w v)
         have h2 := hw v
         rw [show (z * w) v - v = (z (w v) - w v) + (w v - v) by
-          rw [LinearEquiv.mul_apply]; abel]
+          rw [mul_apply_eq_comp]; abel]
         exact P.add_mem h1 h2
       inv_mem' := by
         intro z hz v
@@ -231,12 +231,12 @@ theorem rootL_apply_eq_self_empty {a b : Fin 6} (hab : a ≠ b) {v : V12}
       mul_mem' := by
         intro z w hz hw
         change (z * w) v = v
-        rw [LinearEquiv.mul_apply, hw, hz]
+        rw [mul_apply_eq_comp, hw, hz]
       inv_mem' := by
         intro z hz
         change z⁻¹ v = v
         calc z⁻¹ v = z⁻¹ (z v) := by rw [hz]
-          _ = v := by rw [← LinearEquiv.mul_apply, inv_mul_cancel, LinearEquiv.coe_one, id] }
+          _ = v := by rw [← mul_apply_eq_comp, inv_mul_cancel, FunLike.coe_one_eq_id, id] }
   have hx : lin (genGL hab ∅) ∈ H := by
     change lin (genGL hab ∅) v = v
     rw [lin_genGL_empty_apply hab, hb, ha]
@@ -291,9 +291,9 @@ theorem rootL_apply_mem_empty {a b : Fin 6} (hab : a ≠ b) {S : Finset (Fin 6)}
       mul_mem' := by
         intro z w hz hw
         refine ⟨fun v hv => ?_, fun v hv => ?_⟩
-        · rw [LinearEquiv.mul_apply]
+        · rw [mul_apply_eq_comp]
           exact hz.1 (w v) (hw.1 v hv)
-        · rw [mul_inv_rev, LinearEquiv.mul_apply]
+        · rw [mul_inv_rev, mul_apply_eq_comp]
           exact hw.2 (z⁻¹ v) (hz.2 v hv)
       inv_mem' := by
         intro z hz

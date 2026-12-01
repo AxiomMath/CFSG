@@ -640,7 +640,7 @@ theorem supp_S2 : ∀ a : ZMod 3, ∀ i : Fin 3 ⊕ Fin 3, i ∉ {i | ext (std 1
 
 theorem δ_mem_centralizer (v w : Fin 3 → ZMod 3) :
     δ (Multiplicative.ofAdd w) ∈ Subgroup.centralizer ({δ (Multiplicative.ofAdd v)} : Set Sp) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul δ, ← map_mul δ, mul_comm]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul δ, ← map_mul δ, mul_comm]
 
 theorem δ_mem_Levi2 (a : ZMod 3) : δ (Multiplicative.ofAdd ![a, -a, 0]) ∈ Levi2 := by
   refine ⟨⟨⟨_, δ_mem_centralizer _ _⟩, ?_, rfl⟩, ?_⟩
@@ -767,7 +767,7 @@ theorem Y2_le_S3 : layerCent (⊤ : Subgroup Sp) (Bs 2) ≤ leviSL3.range := by
     rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
       Subgroup.range_subtype]
   rw [← e]
-  exact Subgroup.map_mono (Abelianization.commutator_subset_ker _)
+  exact Subgroup.map_mono (Group.Abelianization.commutator_le_ker _)
 
 theorem Y2_eq : layerCent (⊤ : Subgroup Sp) (Bs 2) = leviSL3.range :=
   le_antisymm Y2_le_S3 S3_le_Y2

@@ -77,29 +77,29 @@ theorem exists_sq_eq_of_norm_eq_one (h : UnitaryFieldData p f E) (hp : p ≠ 2) 
 theorem isCompl_ker_sub_one_ker_add_one (h2 : (2 : E) ≠ 0) {T : Module.End E V}
     (hT : T * T = 1) : IsCompl (LinearMap.ker (T - 1)) (LinearMap.ker (T + 1)) := by
   have hTT : ∀ v, T (T v) = v := fun v => by
-    rw [← Module.End.mul_apply, hT, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hT, one_apply_eq_self]
   refine ⟨Submodule.disjoint_def.mpr fun v hv hv' => ?_,
     Submodule.codisjoint_iff_exists_add_eq.mpr fun v => ?_⟩
-  · rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, hv] at hv'
+  · rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, hv] at hv'
     have h3 : (2 : E) • v = 0 := by rw [two_smul]; exact hv'
     exact (smul_eq_zero.mp h3).resolve_left h2
   · refine ⟨(2 : E)⁻¹ • (v + T v), (2 : E)⁻¹ • (v - T v), ?_, ?_, ?_⟩
-    · rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, map_smul, map_add, hTT,
+    · rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, map_smul, map_add, hTT,
         add_comm (T v), sub_self]
-    · rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, map_smul, map_sub, hTT,
+    · rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, map_smul, map_sub, hTT,
         ← smul_add, sub_add_sub_cancel', sub_self, smul_zero]
     · rw [← smul_add, add_add_sub_cancel, ← two_smul E v, smul_smul, inv_mul_cancel₀ h2,
         one_smul]
 
 theorem apply_eq_of_mem_ker_sub_one {T : Module.End E V} {v : V}
     (hv : v ∈ LinearMap.ker (T - 1)) : T v = v := by
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
   exact hv
 
 theorem apply_eq_neg_of_mem_ker_add_one {T : Module.End E V} {v : V}
     (hv : v ∈ LinearMap.ker (T + 1)) : T v = -v := by
-  rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply] at hv
+  rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self] at hv
   exact eq_neg_of_add_eq_zero_left hv
 
 section Lift
@@ -120,7 +120,7 @@ theorem norm_eq_one_of_scalar_mem [Nontrivial V] (hBl : B.SeparatingLeft) {g : s
     exact hv (hBl v h0)
   have h1 := g.2 v w
   rw [hg] at h1
-  simp only [LinearMap.smul_apply, Module.End.one_apply] at h1
+  simp only [LinearMap.smul_apply, one_apply_eq_self] at h1
   rw [sesq_smul_smul] at h1
   have h2 : (h.norm c - 1) * B v w = 0 := by linear_combination h1
   exact sub_eq_zero.mp ((mul_eq_zero.mp h2).resolve_right hw)
@@ -216,7 +216,7 @@ theorem eigen_ne_bot (h2 : (2 : E) ≠ 0) {l : E} (hl0 : l ≠ 0) {A : Module.En
       rwa [h0, bot_sup_eq] at this
     refine hA (-l) (LinearMap.ext fun v => ?_)
     have hv : v ∈ LinearMap.ker (invSMulOp l A + 1) := by rw [htop]; exact Submodule.mem_top
-    rw [hAT, apply_eq_neg_of_mem_ker_add_one hv, LinearMap.smul_apply, Module.End.one_apply,
+    rw [hAT, apply_eq_neg_of_mem_ker_add_one hv, LinearMap.smul_apply, one_apply_eq_self,
       smul_neg, neg_smul]
   · intro h0
     have htop : LinearMap.ker (invSMulOp l A - 1) = ⊤ := by
@@ -224,7 +224,7 @@ theorem eigen_ne_bot (h2 : (2 : E) ≠ 0) {l : E} (hl0 : l ≠ 0) {A : Module.En
       rwa [h0, sup_bot_eq] at this
     refine hA l (LinearMap.ext fun v => ?_)
     have hv : v ∈ LinearMap.ker (invSMulOp l A - 1) := by rw [htop]; exact Submodule.mem_top
-    rw [hAT, apply_eq_of_mem_ker_sub_one hv, LinearMap.smul_apply, Module.End.one_apply]
+    rw [hAT, apply_eq_of_mem_ker_sub_one hv, LinearMap.smul_apply, one_apply_eq_self]
 
 theorem mapsTo_eigen_of_commute {l : E} {A g : Module.End E V} (hg : g * A = A * g)
     {s : E} {v : V} (hv : v ∈ LinearMap.ker (invSMulOp l A - s • 1)) :
@@ -233,7 +233,7 @@ theorem mapsTo_eigen_of_commute {l : E} {A g : Module.End E V} (hg : g * A = A *
   have h1 : (invSMulOp l A - s • 1) * g = g * (invSMulOp l A - s • 1) := by
     rw [invSMulOp, sub_mul, mul_sub, smul_mul_assoc, mul_smul_comm, hg, smul_mul_assoc,
       mul_smul_comm, one_mul, mul_one]
-  rw [← Module.End.mul_apply, h1, Module.End.mul_apply, hv, map_zero]
+  rw [← mul_apply_eq_comp, h1, mul_apply_eq_comp, hv, map_zero]
 
 theorem commute_of_mapsTo_eigen (h2 : (2 : E) ≠ 0) {l : E} (hl0 : l ≠ 0) {A g : Module.End E V}
     (hAA : A * A = (l ^ 2) • 1)
@@ -246,7 +246,7 @@ theorem commute_of_mapsTo_eigen (h2 : (2 : E) ≠ 0) {l : E} (hl0 : l ≠ 0) {A 
   have hT : g * invSMulOp l A = invSMulOp l A * g := by
     refine LinearMap.ext fun v => ?_
     obtain ⟨x, y, hx, hy, rfl⟩ := Submodule.codisjoint_iff_exists_add_eq.mp hc.codisjoint v
-    simp only [Module.End.mul_apply, map_add, apply_eq_of_mem_ker_sub_one hx,
+    simp only [mul_apply_eq_comp, map_add, apply_eq_of_mem_ker_sub_one hx,
       apply_eq_neg_of_mem_ker_add_one hy, apply_eq_of_mem_ker_sub_one (hp x hx),
       apply_eq_neg_of_mem_ker_add_one (hm y hy), map_neg]
   rw [hAT, mul_smul_comm, smul_mul_assoc, hT]

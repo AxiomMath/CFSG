@@ -116,7 +116,7 @@ theorem MonoHyp.conj {d : CoreData K} (h : MonoHyp d) : MonoHyp (d.conj P) := by
   ·
     show d.X.map (cj P).toMonoidHom = Subgroup.closure (cj P '' d.D)
     rw [h.gen, MonoidHom.map_closure]
-    try rfl
+    rfl
   ·
     intro x hx g hg
     rw [hX] at hx
@@ -132,13 +132,13 @@ theorem MonoHyp.conj {d : CoreData K} (h : MonoHyp d) : MonoHyp (d.conj P) := by
     have h1 : cj P '' d.D ∩ ((d.Lm.map (cj P).toMonoidHom : Subgroup (GL (Fin 3) K)) :
         Set (GL (Fin 3) K)) = cj P '' (d.D ∩ (d.Lm : Set (GL (Fin 3) K))) := by
       rw [Set.image_inter (cj P).injective]
-      try rfl
+      rfl
     show Subgroup.closure (cj P '' d.D ∩ ((d.Lm.map (cj P).toMonoidHom : Subgroup (GL (Fin 3) K)) :
       Set (GL (Fin 3) K))) = d.Lm.map (cj P).toMonoidHom
     rw [h1]
     calc Subgroup.closure (cj P '' (d.D ∩ (d.Lm : Set (GL (Fin 3) K))))
         = (Subgroup.closure (d.D ∩ (d.Lm : Set (GL (Fin 3) K)))).map (cj P).toMonoidHom := by
-          rw [MonoidHom.map_closure]; try rfl
+          rw [MonoidHom.map_closure]; rfl
       _ = d.Lm.map (cj P).toMonoidHom := by rw [h.Lgen]
   ·
     obtain ⟨e⟩ := h.Ldih

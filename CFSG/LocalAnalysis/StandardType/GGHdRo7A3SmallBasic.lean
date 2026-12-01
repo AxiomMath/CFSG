@@ -159,7 +159,7 @@ theorem a9Lift_mul {g g' : V ≃ₗ[ZMod 3] V}
     A9Lift θ z (g * g') (ρ ∘ ρ') := by
   
   intro u hu c
-  rw [LinearEquiv.mul_apply, hg' u hu c, hg _ (hρ' u hu c) _]
+  rw [mul_apply_eq_comp, hg' u hu c, hg _ (hρ' u hu c) _]
   rfl
 
 
@@ -469,9 +469,9 @@ theorem a9_P_le (hfr : A3Frame 3 9 θ z) (K : Subgroup (V ≃ₗ[ZMod 3] V))
       have hbc : ∀ u ∈ a3Aug 3 9, (b * c) (θ u) =
           θ (fun i => u ((x * y).symm i)) := by
         intro u hu
-        rw [LinearEquiv.mul_apply, hc u hu, hb _ (a3Aug_perm hu y.symm)]
+        rw [mul_apply_eq_comp, hc u hu, hb _ (a3Aug_perm hu y.symm)]
         rfl
-      have hbcz : (b * c) z = z := by rw [LinearEquiv.mul_apply, hcz, hbz]
+      have hbcz : (b * c) z = z := by rw [mul_apply_eq_comp, hcz, hbz]
       have heq : a = b * c := a3P_ext hfr ha haz hbc hbcz
       rw [heq]
       exact K.mul_mem (hx b hb hbz) (hy c hc hcz)
@@ -503,7 +503,7 @@ theorem a9_cz_comm (hfr : A3Frame 3 9 θ z) {c a : V ≃ₗ[ZMod 3] V} (hc : A9R
   obtain ⟨u, hu, k, rfl⟩ := hsurj v
   have hav : a (θ u + k • z) = θ (fun i => u (σ.symm i)) + k • z := by
     rw [map_add, map_smul, hσ u hu, haz]
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hav, hcform u hu k,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hav, hcform u hu k,
     hcform _ (a3Aug_perm hu σ.symm) k, haform u hu k]
 
 

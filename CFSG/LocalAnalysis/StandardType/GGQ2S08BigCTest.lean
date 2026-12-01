@@ -180,7 +180,7 @@ private theorem ggQ2s08ct_commutator_eq {n : ℕ}
     simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
     ring
   calc (s * k * s⁻¹ * k⁻¹) v
-      = s (k (s⁻¹ (k⁻¹ v))) := by simp only [LinearEquiv.mul_apply]
+      = s (k (s⁻¹ (k⁻¹ v))) := by simp only [mul_apply_eq_comp]
     _ = s (k (s (k⁻¹ v))) := by rw [hsinv]
     _ = s (k (s (v - φ v))) := by rw [hkinv]
     _ = s (k ((v - φ v) - α (v - φ v) • h)) := by rw [h1]
@@ -306,7 +306,7 @@ theorem ggQ2s08_bigC_test (hKG : GGReflClassLargeThree) [Finite G] (M : GGQ2LDat
           have h1 : g (h v) - h v ∈ H := hg (h v)
           have h2 : h v - v ∈ H := hh v
           have heq : (g * h) v - v = (g (h v) - h v) + (h v - v) := by
-            rw [LinearEquiv.mul_apply]; abel
+            rw [mul_apply_eq_comp]; abel
           rw [heq]; exact H.add_mem h1 h2
         inv_mem' := by
           intro g hg v
@@ -458,7 +458,7 @@ theorem ggQ2s08_bigC_test (hKG : GGReflClassLargeThree) [Finite G] (M : GGQ2LDat
           rw [hs_form i, hβi, zero_smul, sub_zero]
         · rfl
         · intro a b _ _ iha ihb
-          rw [LinearEquiv.mul_apply, ihb, iha]
+          rw [mul_apply_eq_comp, ihb, iha]
         · intro a _ iha
           calc a⁻¹ (φ v) = a⁻¹ (a (φ v)) := by rw [iha]
             _ = φ v := LinearEquiv.symm_apply_apply a (φ v)

@@ -113,7 +113,7 @@ private lemma rhoApply_mul (m n : rootNorm k E X) (v : DSpace E X) :
     rhoApply (m * n) v = rhoApply m (rhoApply n v) := by
   change SpecialLinearGroup.toLinearEquiv ((m : SpecialLinearGroup k (DSpace E X)) *
       (n : SpecialLinearGroup k (DSpace E X))) v = _
-  rw [map_mul, LinearEquiv.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
 
 omit [Finite k] [Module.Finite k X] [CharP k 2] in
 private lemma units_smul_one_pow (c : kˣ) (n : ℕ) :
@@ -125,7 +125,7 @@ private lemma units_smul_one_pow (c : kˣ) (n : ℕ) :
   | succ n ih =>
     rw [pow_succ, ih, pow_succ]
     ext x
-    simp [LinearEquiv.mul_apply, LinearEquiv.smul_apply, smul_smul, Units.val_mul, mul_comm]
+    simp [smul_smul, Units.val_mul, mul_comm]
 
 private noncomputable def rhoHom : rootNorm k E X →* (X ≃ₗ[k] X) where
   toFun := rhoEquiv
@@ -134,7 +134,7 @@ private noncomputable def rhoHom : rootNorm k E X →* (X ≃ₗ[k] X) where
     simp [rhoEquiv_apply]
   map_mul' m n := by
     ext x
-    rw [LinearEquiv.mul_apply, rhoEquiv_apply, rhoEquiv_apply, rhoEquiv_apply, rhoApply_mul]
+    rw [mul_apply_eq_comp, rhoEquiv_apply, rhoEquiv_apply, rhoEquiv_apply, rhoApply_mul]
     set w : DSpace E X := rhoApply n (0, x, 0) with hw
     have hwK : w ∈ flagK k E X :=
       (mem_flagK_iff_of_mem_normalizer n.2 (0, x, 0)).mpr (by rw [flagK_coord])

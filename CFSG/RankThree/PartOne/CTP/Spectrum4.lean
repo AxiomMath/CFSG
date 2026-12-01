@@ -144,7 +144,7 @@ theorem pow_eq_one_iff_forall_isRoot_charpoly {K : Type*} [Field K] [Finite K] {
     obtain ⟨v, hv⟩ := ((hroot r).mp hr).exists_hasEigenvector
     have hfe : f ^ e = 1 := by rw [hf_def, ← map_pow, hxe, map_one]
     have h1 := hv.pow_apply e
-    rw [hfe, Module.End.one_apply] at h1
+    rw [hfe, one_apply_eq_self] at h1
     have h2 : (r ^ e - 1) • v = 0 := by rw [sub_smul, ← h1, one_smul, sub_self]
     rcases smul_eq_zero.mp h2 with h3 | h3
     · exact sub_eq_zero.mp h3
@@ -177,8 +177,8 @@ theorem mem_subfield_of_pow_natCard_sub_one {K : Type*} [Field K] [Finite K] (L 
   have hpos : 0 < Nat.card L := Nat.card_pos
   have hlt : 1 < Fintype.card L := Fintype.one_lt_card
   set P : K[X] := X ^ Fintype.card L - X with hP
-  have hP0 : P ≠ 0 := FiniteField.X_pow_card_sub_X_ne_zero K hlt
-  have hdeg : P.natDegree = Fintype.card L := FiniteField.X_pow_card_sub_X_natDegree_eq K hlt
+  have hP0 : P ≠ 0 := X_pow_sub_X_ne_zero (R := K) hlt
+  have hdeg : P.natDegree = Fintype.card L := natDegree_X_pow_sub_X (R := K) hlt
   have hroots : (Finset.univ.image (fun b : L => (b : K))) ⊆ P.roots.toFinset := by
     intro y hy
     obtain ⟨b, -, rfl⟩ := Finset.mem_image.mp hy

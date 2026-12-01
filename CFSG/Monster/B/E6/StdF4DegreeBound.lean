@@ -87,13 +87,13 @@ theorem mem_wSpace_charOfMask
   rw [zMap_apply]
   refine Finset.prod_induction _ (fun g => rhoZ ρ g v = (charOfMask a g : ℂ) • v) ?_ ?_ ?_
   · intro g g' hg hg'
-    rw [rhoZ_mul, Module.End.mul_apply, hg', map_smul, hg, smul_smul, map_mul, Units.val_mul,
+    rw [rhoZ_mul, mul_apply_eq_comp, hg', map_smul, hg, smul_smul, map_mul, Units.val_mul,
       mul_comm]
-  · rw [rhoZ_one, map_one, Units.val_one, one_smul, Module.End.one_apply]
+  · rw [rhoZ_one, map_one, Units.val_one, one_smul, one_apply_eq_self]
   · intro j _
     rcases zmod_two_cases (u.toAdd j) with h0 | h1
     · rw [h0, val_zero_two, pow_zero, rhoZ_one, map_one, Units.val_one, one_smul,
-        Module.End.one_apply]
+        one_apply_eq_self]
     · rw [h1, val_one_two, pow_one, h j, charOfMask_zBZ]
 
 theorem tZ_mem_groupJ :
@@ -125,7 +125,7 @@ theorem exists_negChar_wSpace
     exact ht (LinearMap.ext fun w => not_not.1 fun hw => h ⟨w, hw⟩)
   have hv0 : T w - w ≠ 0 := sub_ne_zero.2 hw
   have hTv : T (T w - w) = -(T w - w) := by
-    rw [map_sub, ← Module.End.mul_apply, hT2, Module.End.one_apply, neg_sub]
+    rw [map_sub, ← mul_apply_eq_comp, hT2, one_apply_eq_self, neg_sub]
   let W := Module.End.eigenspace T (-1)
   have hW : W ≠ ⊥ :=
     (Submodule.ne_bot_iff _).2 ⟨_, Module.End.mem_eigenspace_iff.2 (by rw [hTv, neg_one_smul]),
@@ -144,7 +144,7 @@ theorem exists_negChar_wSpace
     (fun S hS w hw => by
       obtain ⟨j, rfl⟩ := hmem S hS
       rw [Module.End.mem_eigenspace_iff] at hw ⊢
-      rw [← Module.End.mul_apply, ← rhoZ_comm, Module.End.mul_apply, hw, map_smul])
+      rw [← mul_apply_eq_comp, ← rhoZ_comm, mul_apply_eq_comp, hw, map_smul])
   have hvj : ∀ j, rhoZ ρ (zBZ j) v = v ∨ rhoZ ρ (zBZ j) v = -v := fun j =>
     hv _ (List.mem_map.2 ⟨j, List.mem_finRange j, rfl⟩)
   let a : Fin 7 → ZMod 2 := fun j => if rhoZ ρ (zBZ j) v = v then 0 else 1
@@ -180,7 +180,7 @@ theorem rho_mem_wSpace_charConj
       ⟨g, leviL0_le_groupJ hg⟩ * ⟨(g : ModGL Tag.E6 K)⁻¹ * z * g, radicalZ_le_groupJ hw⟩ :=
     Subtype.ext (by simp only [Subgroup.coe_mul]; group)
   have h1 := hv ⟨_, hw⟩
-  rw [rhoZ, rhoAt, ← Module.End.mul_apply, ← map_mul, e, map_mul, Module.End.mul_apply]
+  rw [rhoZ, rhoAt, ← mul_apply_eq_comp, ← map_mul, e, map_mul, mul_apply_eq_comp]
   rw [rhoZ] at h1
   rw [h1, map_smul]
 
@@ -189,8 +189,8 @@ theorem rhoAt_injective {g : ModGL Tag.E6 K} (hg : g ∈ groupJ) :
   intro v w h
   have e : ρ (⟨g, hg⟩ : groupJ)⁻¹ * ρ ⟨g, hg⟩ = 1 := by rw [← map_mul, inv_mul_cancel, map_one]
   have := congrArg (ρ (⟨g, hg⟩ : groupJ)⁻¹) h
-  rwa [← Module.End.mul_apply, e, ← Module.End.mul_apply, e, Module.End.one_apply,
-    Module.End.one_apply] at this
+  rwa [← mul_apply_eq_comp, e, ← mul_apply_eq_comp, e, one_apply_eq_self,
+    one_apply_eq_self] at this
 
 theorem wSpace_charConj_ne_bot
     (g : NZ) (hg : (g : ModGL Tag.E6 K) ∈ leviL0)
@@ -270,7 +270,7 @@ theorem rhoAt_mem_wSpace
     (hv : v ∈ wSpace ρ χ) : rhoAt ρ x (radicalQ_le_groupJ hx) v ∈ wSpace ρ χ := by
   rw [mem_wSpace] at hv ⊢
   intro z
-  rw [← Module.End.mul_apply, rhoZ_comm_rhoAt ρ z hx, Module.End.mul_apply, hv z, map_smul]
+  rw [← mul_apply_eq_comp, rhoZ_comm_rhoAt ρ z hx, mul_apply_eq_comp, hv z, map_smul]
 
 theorem opA_mem_wSpace
     (i : Fin 4) {χ : radicalZ →* ℂˣ} {v : V} (hv : v ∈ wSpace ρ χ) :
@@ -292,9 +292,9 @@ theorem opA_opB
   have hc : ⁅sympA i, sympB j⁆ ∈ groupJ :=
     radicalQ_le_groupJ (commutator_mem_zpowers (sympA_mem i) (sympB_mem j) |>
       fun h => radicalZ_le_radicalQ (zpowers_rootInvM_le_radicalZ h))
-  rw [opA, opB, ← Module.End.mul_apply, rhoAt_mul, rhoAt_congr ρ _ e, ← rhoAt_mul ρ hc
-    (mul_mem (sympB_mem_groupJ j) (sympA_mem_groupJ i)), ← rhoAt_mul, Module.End.mul_apply,
-    Module.End.mul_apply]
+  rw [opA, opB, ← mul_apply_eq_comp, rhoAt_mul, rhoAt_congr ρ _ e, ← rhoAt_mul ρ hc
+    (mul_mem (sympB_mem_groupJ j) (sympA_mem_groupJ i)), ← rhoAt_mul, mul_apply_eq_comp,
+    mul_apply_eq_comp]
   by_cases hij : i = j
   · rw [ite_eq_left hij] at hrel ⊢
     rw [rhoAt_congr ρ hc hrel]
@@ -304,7 +304,7 @@ theorem opA_opB
     change ρ tJ _ = _
     rw [← rhoZ_tZ, this, Units.val_neg, Units.val_one]
   · rw [ite_eq_right hij] at hrel ⊢
-    rw [rhoAt_congr ρ hc hrel, rhoAt_one, Module.End.one_apply, one_smul]
+    rw [rhoAt_congr ρ hc hrel, rhoAt_one, one_apply_eq_self, one_smul]
 
 @[expose] def bPow
     (ε : Fin 4 → Bool) (j : Fin 4) (w : V) : V := if ε j then opB ρ j w else w
@@ -340,7 +340,7 @@ theorem bPow_ne_zero
   · intro h
     apply hw
     have := congrArg (opB ρ j) h
-    rwa [← Module.End.mul_apply, opB_mul_self, Module.End.one_apply, map_zero] at this
+    rwa [← mul_apply_eq_comp, opB_mul_self, one_apply_eq_self, map_zero] at this
   · exact hw
 
 theorem bvec_mem

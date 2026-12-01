@@ -229,7 +229,7 @@ theorem pow_eight_eq_one_of_commute_sign [Finite K] (h3 : Nat.card K = 3) (hn3 :
     · exact Finset.mem_compl.2 h)
   have e := congrFun hx y
   rw [mulVec_single_one, Matrix.col_apply] at e
-  rw [e, Pi.single_apply, one_apply, eq_comm]
+  rw [e, Pi.single_apply, Matrix.one_apply, eq_comm]
 
 theorem conj_mem_oddCoreIn {G : Type} [Group G] {B : Subgroup G} {t y c : G}
     (hy : y ∈ oddCoreIn B t) (hc : c ∈ B ⊓ centralizer ({t} : Set G)) :
@@ -271,7 +271,7 @@ theorem similitude_of_commute_conjAut_dualAut [Finite K] (hn : 3 ≤ n) {D A : G
   have hsc : ((GeneralLinearGroup.scalar (Fin n) c : GL (Fin n) K) :
       Matrix (Fin n) (Fin n) K) = (c : K) • 1 := by
     ext a b
-    simp [GeneralLinearGroup.scalar, Matrix.smul_apply, one_apply, diagonal_apply]
+    simp [GeneralLinearGroup.scalar, Matrix.smul_apply, Matrix.one_apply, diagonal_apply]
   rw [hsc, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, Matrix.mul_assoc,
     ← transpose_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, transpose_one,
     Matrix.mul_one]

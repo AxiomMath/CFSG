@@ -208,7 +208,7 @@ theorem apply_eq_of_perfect {Λ : Type} [Group Λ] (f : Λ →* Perm (Fin 7)) {a
         rcases fix_or_swap_of_commute hab (hf y) with ⟨hy1, hy2⟩ | ⟨hy1, hy2⟩ <;>
           rcases fix_or_swap_of_commute hab (hf z) with ⟨hz1, hz2⟩ | ⟨hz1, hz2⟩ <;>
           simp [Perm.mul_apply, hy1, hy2, hz1, hab.symm] }
-  have hk := Abelianization.commutator_subset_ker χ
+  have hk := Group.Abelianization.commutator_le_ker χ
   rw [hperf] at hk
   have hx : χ x = 1 := hk (Subgroup.mem_top x)
   have hxa : f x a = a := by

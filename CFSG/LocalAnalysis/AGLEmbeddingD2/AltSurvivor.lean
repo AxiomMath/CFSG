@@ -550,10 +550,10 @@ theorem not_pow_three_dvd_card_alternatingGroup {p : ℕ} (hp : p.Prime) (hp2 : 
   have h2 : 2 * Nat.card (alternatingGroup (Fin (2 * p))) = (2 * p).factorial := by
     rw [two_mul_nat_card_alternatingGroup, Nat.card_perm, Nat.card_eq_fintype_card,
       Fintype.card_fin]
-  have hval : padicValNat p (2 * p).factorial = 2 := by
-    rw [mul_comm 2 p, padicValNat_factorial_mul]
-    have : padicValNat p (Nat.factorial 2) = 0 := by
-      apply padicValNat.eq_zero_of_not_dvd
+  have hval : multiplicity p (2 * p).factorial = 2 := by
+    rw [mul_comm 2 p, multiplicity_factorial_mul]
+    have : multiplicity p (Nat.factorial 2) = 0 := by
+      apply multiplicity_eq_zero_of_not_dvd
       intro h
       rw [Nat.factorial_two] at h
       have := Nat.le_of_dvd (by decide) h
@@ -562,7 +562,7 @@ theorem not_pow_three_dvd_card_alternatingGroup {p : ℕ} (hp : p.Prime) (hp2 : 
   intro hdvd
   have hne : (2 * p).factorial ≠ 0 := Nat.factorial_ne_zero _
   have : p ^ 3 ∣ (2 * p).factorial := h2 ▸ Dvd.dvd.mul_left hdvd 2
-  rw [padicValNat_dvd_iff_le hne, hval] at this
+  rw [multiplicity_dvd_iff_le hne, hval] at this
   omega
 
 end AltSurvivor

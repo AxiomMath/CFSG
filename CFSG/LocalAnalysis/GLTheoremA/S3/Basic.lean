@@ -51,6 +51,7 @@ structure Star3 (G : Type) [Group G] [Finite G] (p : ℕ) (B : Subgroup G) : Pro
 
 namespace S3
 
+omit [Finite G] in
 theorem glaPLayer_ne_bot_iff {p : ℕ} (_hp : p.Prime) {X : Subgroup G} :
     GLAPLayer p X ≠ ⊥ ↔ ∃ L : Subgroup G, GLAPComponent p X L := by
   constructor

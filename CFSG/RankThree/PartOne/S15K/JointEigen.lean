@@ -75,14 +75,14 @@ theorem stable_le_iSup_iInf_eigenspace {ι : Type*} [FiniteDimensional E W] {p :
     | zero => intro n; rfl
     | succ k ih =>
       intro n
-      rw [pow_succ, Module.End.mul_apply, ih, pow_succ, Module.End.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp, ih, pow_succ, mul_apply_eq_comp]
       rfl
   have hT' : ∀ i, T' i ^ p = 1 := fun i =>
     LinearMap.ext fun n => Subtype.ext (by rw [hpow, hT]; rfl)
   have hcomm' : Pairwise fun i j => Commute (T' i) (T' j) := fun i j hij =>
     LinearMap.ext fun n => Subtype.ext (by
       have := congrArg (fun A : Module.End E W => A (n : W)) (hcomm hij).eq
-      simpa [Module.End.mul_apply, hcoe] using this)
+      simpa [mul_apply_eq_comp, hcoe] using this)
   have h := iSup_iInf_eigenspace_eq_top hp hpE hζ T' hcomm' hT'
   intro w hw
   have hw' : (⟨w, hw⟩ : N) ∈ ⨆ χ : ι → E, ⨅ i, (T' i).eigenspace (χ i) := by rw [h]; trivial

@@ -298,8 +298,7 @@ theorem toZ2_eq_transvection {t : Matrix.SpecialLinearGroup (Fin 3) 𝔽₂} {i 
   apply Subtype.ext
   rw [toZ2, Matrix.SpecialLinearGroup.map_apply_coe, h,
     Matrix.SpecialLinearGroup.transvection_coe]
-  rw [RingHom.mapMatrix_apply, Matrix.map_add _ (map_add _),
-    Matrix.map_one _ (map_zero _) (map_one _)]
+  rw [Matrix.map_add _ (map_add _), Matrix.map_one _ (map_zero _) (map_one _)]
   congr 1
   ext a b
   simp [Matrix.single_apply]

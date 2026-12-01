@@ -8,7 +8,7 @@ namespace CFSG.CGT.Stroth76
 
 open CFSG.CGT.Stroth77.Arch76
 
-variable {G : Type*} [Group G] [Finite G] (K : Config G) [Fact (Nat.Prime 2)]
+variable {G : Type*} [Group G] [Finite G] (K : Config G)
 
 theorem eq_of_le_centralizer_w
     (hfusE : ∀ e ∈ Subgroup.closure {K.x ^ 2, K.y ^ 2, K.uv, K.t}, e ≠ 1 →

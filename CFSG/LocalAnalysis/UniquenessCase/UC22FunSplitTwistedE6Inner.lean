@@ -65,7 +65,7 @@ theorem e6IsogenyFixed_nodeHom0_sl2Diag
       rw [Matrix.SpecialLinearGroup.map_apply_coe]
       ext i j
       fin_cases i <;> fin_cases j <;>
-        simp [RingHom.mapMatrix_apply, Matrix.map_apply, sl2Diag, s]
+        simp [Matrix.map_apply, sl2Diag, s]
     rw [hmap]
     change (rootSL2 .E6 k (Pi.single a 1) (sl2Diag k s)) =
       rootDiagUnit .E6 (fun j => s ^ Tag.E6.cartan a j)

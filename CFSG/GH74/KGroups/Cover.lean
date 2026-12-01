@@ -38,7 +38,7 @@ theorem hom_center_trivial (hK : Group.IsPerfect K) (f : K →* Subgroup.center 
       apply Subtype.ext
       apply Subtype.ext
       exact (b.1.2.comm ?_).symm
-    infer_instance
+    exact Group.IsPerfect.subsingleton_of_isMulCommutative
   intro x
   have : (⟨f x, x, rfl⟩ : f.range) = 1 := Subsingleton.elim _ _
   exact congrArg Subtype.val this

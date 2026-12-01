@@ -171,7 +171,7 @@ theorem y63_isPres26_pi : IsPres26 2 false (PresentedGroup (rels26 2 false))
   rw [hto]
   exact Function.bijective_id
 
-theorem y63_equiv_P [Group Y63TG] (f : PresentedGroup (rels26 2 false) ≃* Y63TG)
+theorem y63_equiv_P (inst : Group Y63TG) (f : PresentedGroup (rels26 2 false) ≃* Y63TG)
     (h26HS : Lemma26HS) (_hfin : Finite TauCeti.SporadicName.HS.Group) {P : Type} [Group P]
     (hP : IsHSType P) : Nonempty (P ≃* Y63TG) := by
   have hPi : IsHSType (PresentedGroup (rels26 2 false)) :=

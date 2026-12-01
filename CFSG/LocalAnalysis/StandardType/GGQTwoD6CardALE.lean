@@ -28,7 +28,7 @@ private theorem ggQ2d6l_false_of_int_cartan {Γ : Type} {M : CoxeterMatrix Γ}
     exact absurd h9 (by norm_num)
 
 theorem ggQ2d6l_adjacent_noncomm {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
-    {L D J : Subgroup G} [Fact (Nat.Prime 3)] (hS : GGQTwoSetting 3 B Bs x L D J) {y' : G}
+    {L D J : Subgroup G} (hS : GGQTwoSetting 3 B Bs x L D J) {y' : G}
     {K' : Subgroup G} (M' : GGQTwoModel 3 Bs x y' D L J K') (j k : M'.ι) (hj : j ≠ M'.a)
     (hk : k ≠ M'.a) (hjk : j ≠ k) (hC : M'.cartan j k ≠ 0) (hne : M'.simple j ≠ M'.simple k) :
     M'.simple j * M'.simple k ≠ M'.simple k * M'.simple j := by

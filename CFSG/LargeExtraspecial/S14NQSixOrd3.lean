@@ -92,8 +92,8 @@ theorem two_dvd_finrank_of_le_normKer {S : Submodule (ZMod 2) M} (hS : ∀ v ∈
     refine LinearMap.ext fun w => Subtype.ext ?_
     have h := hSN w.2
     rw [mem_normKer] at h
-    rw [LinearMap.add_apply, LinearMap.add_apply, pow_two, Module.End.mul_apply,
-      Module.End.one_apply]
+    rw [LinearMap.add_apply, LinearMap.add_apply, pow_two, mul_apply_eq_comp,
+      one_apply_eq_self]
     simp only [Submodule.coe_add, LinearMap.zero_apply, Submodule.coe_zero, T,
       LinearMap.restrict_apply, LinearEquiv.coe_coe]
     rw [← h]
@@ -137,7 +137,7 @@ theorem finrank_inf_fixSpace_eq_two {A R₁ R₂ : Submodule (ZMod 2) M}
       intro v hv
       rw [Submodule.mem_inf, Submodule.mem_inf, Submodule.mem_inf, mem_fixSpace,
         mem_fixSpace] at hv
-      rw [Submodule.mem_inf, mem_fixSpace, hZ, LinearEquiv.mul_apply, hv.2.2, hv.1.2]
+      rw [Submodule.mem_inf, mem_fixSpace, hZ, mul_apply_eq_comp, hv.2.2, hv.1.2]
       exact ⟨hv.1.1, rfl⟩
     have hinf : (A ⊓ fixSpace Ta) ⊓ (A ⊓ fixSpace Ta') = ⊥ :=
       eq_bot_iff.mpr (hle.trans hfix0.le)

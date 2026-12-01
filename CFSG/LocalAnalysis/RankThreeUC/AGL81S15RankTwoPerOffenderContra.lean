@@ -43,7 +43,7 @@ private theorem NatQuot.exists_rho_eq_of_conjAgree {G : Type*} [Group G] {V : Ty
   have hcI : ∀ v ∈ N.I, ρ (l'⁻¹ * k) v ∈ N.I := by
     intro v hv
     have h := N.inv l'⁻¹ (L.inv_mem hl') (ρ k v) (hkI v hv)
-    simpa only [map_mul, Module.End.mul_apply] using h
+    simpa only [map_mul, mul_apply_eq_comp] using h
   have hcc : (l'⁻¹ * k) * (l'⁻¹ * k) = 1 := by
     calc l'⁻¹ * k * (l'⁻¹ * k) = l'⁻¹ * (k * l'⁻¹) * k := by group
       _ = l'⁻¹ * (l'⁻¹ * k) * k := by rw [hki]
@@ -52,11 +52,11 @@ private theorem NatQuot.exists_rho_eq_of_conjAgree {G : Type*} [Group G] {V : Ty
       _ = 1 := by rw [hl'2, hk2]; simp
   have hc2v : ∀ v ∈ N.I, ρ (l'⁻¹ * k) (ρ (l'⁻¹ * k) v) = v := by
     intro v hv
-    rw [← Module.End.mul_apply, ← map_mul, hcc, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, hcc, map_one, one_apply_eq_self]
   have hfix := NatQuot.rho_eq_of_commute_sq N hS hIcomm (l'⁻¹ * k) hc_comm hcI hc2v
   refine ⟨l', hl', fun v hv => ?_⟩
   have hk_eq : k = l' * (l'⁻¹ * k) := by group
-  rw [hk_eq, map_mul, Module.End.mul_apply, hfix v hv]
+  rw [hk_eq, map_mul, mul_apply_eq_comp, hfix v hv]
 
 private theorem exists_index_two_complement {G : Type*} [Group G] [Finite G] {A K : Subgroup G}
     (hKA : K ≤ A) (hrel : K.relIndex A ≤ 2) (hne : ¬ A ≤ K) :

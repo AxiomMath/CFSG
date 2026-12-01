@@ -335,7 +335,7 @@ private theorem isAlt_bar2_K49L
     CFSG.CGT.PushingUpLit.CGT6.isSimpleGroup_of_quasisimple_of_center_eq_bot
       hqs.2.1 hc
   have hSimpleA5 : IsSimpleGroup (alternatingGroup (Fin 5)) :=
-    (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+    alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge
   have hInj : Function.Injective g := by
     rw [← MonoidHom.ker_eq_bot_iff g]
     by_contra hker

@@ -187,7 +187,7 @@ theorem finrank_cyc_le {V : Type} [AddCommGroup V] [Module K V] [FiniteDimension
     obtain ⟨t, rfl⟩ := (mem_cyc_iff Y w v).mp hv
     have ht : aeval Y t w = aeval Y (t %ₘ g) w := by
       conv_lhs => rw [← modByMonic_add_div t g]
-      rw [map_add, LinearMap.add_apply, mul_comm g (t /ₘ g), map_mul, Module.End.mul_apply, hw,
+      rw [map_add, LinearMap.add_apply, mul_comm g (t /ₘ g), map_mul, mul_apply_eq_comp, hw,
         map_zero, add_zero]
     rw [ht, aeval_eq_sum_range' (natDegree_modByMonic_lt t hgm hg1), LinearMap.sum_apply]
     refine Submodule.sum_mem _ fun i hi => ?_

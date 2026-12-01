@@ -51,12 +51,12 @@ theorem exists_conj_isSylowIn_centralizer {T : Subgroup Q} (hT : IsSylowIn 2 T �
       Subgroup.mem_centralizer_singleton_iff]
     constructor
     · intro hx
-      have hx' : (c⁻¹ * x * c) * b = b * (c⁻¹ * x * c) := by simpa using hx
+      have hx' : (c⁻¹ * x * c) * b = b * (c⁻¹ * x * c) := by simpa using hx.eq
       calc x * (c * b * c⁻¹) = c * ((c⁻¹ * x * c) * b) * c⁻¹ := by group
         _ = c * (b * (c⁻¹ * x * c)) * c⁻¹ := by rw [hx']
         _ = (c * b * c⁻¹) * x := by group
     · intro hx
-      have hx' : x * (c * b * c⁻¹) = (c * b * c⁻¹) * x := hx
+      have hx' : x * (c * b * c⁻¹) = (c * b * c⁻¹) * x := by simpa using hx.eq
       simp only [inv_inv] at hx' ⊢
       calc (c⁻¹ * x * c) * b = c⁻¹ * (x * (c * b * c⁻¹)) * c := by group
         _ = c⁻¹ * ((c * b * c⁻¹) * x) * c := by rw [hx']

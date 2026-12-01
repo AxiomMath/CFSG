@@ -29,16 +29,16 @@ theorem mem_span_singleton_iff {x v : S.Qt} :
 theorem apply_conj (p r : S.O) (v : S.Qt) :
     ((p * r * p⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) ((p : S.Qt ≃ₗ[ZMod 2] S.Qt) v) =
       (p : S.Qt ≃ₗ[ZMod 2] S.Qt) ((r : S.Qt ≃ₗ[ZMod 2] S.Qt) v) := by
-  rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, show p * r * p⁻¹ * p = p * r by group,
-    Subgroup.coe_mul, LinearEquiv.mul_apply]
+  rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, show p * r * p⁻¹ * p = p * r by group,
+    Subgroup.coe_mul, mul_apply_eq_comp]
 
 @[expose] noncomputable def rootGroup (A : Submodule (ZMod 2) S.Qt) (α : S.Qt) : Subgroup S.O where
   carrier := {e | (e : S.Qt ≃ₗ[ZMod 2] S.Qt) α = α ∧
     ∀ a ∈ A, (e : S.Qt ≃ₗ[ZMod 2] S.Qt) a - a ∈ Submodule.span (ZMod 2) ({α} : Set S.Qt)}
   mul_mem' := by
     rintro x y ⟨hxα, hx⟩ ⟨hyα, hy⟩
-    refine ⟨by rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hyα, hxα], fun a ha => ?_⟩
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply]
+    refine ⟨by rw [Subgroup.coe_mul, mul_apply_eq_comp, hyα, hxα], fun a ha => ?_⟩
+    rw [Subgroup.coe_mul, mul_apply_eq_comp]
     have e : (x : S.Qt ≃ₗ[ZMod 2] S.Qt) ((y : S.Qt ≃ₗ[ZMod 2] S.Qt) a) - a =
         (x : S.Qt ≃ₗ[ZMod 2] S.Qt) ((y : S.Qt ≃ₗ[ZMod 2] S.Qt) a - a) +
           ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) a - a) := by rw [map_sub]; abel
@@ -53,7 +53,7 @@ theorem apply_conj (p r : S.O) (v : S.Qt) :
   inv_mem' := by
     rintro x ⟨hxα, hx⟩
     have hinv : ∀ v, ((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = v :=
-      fun v => by rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, inv_mul_cancel]; rfl
+      fun v => by rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, inv_mul_cancel]; rfl
     have hα : ((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) α = α := by
       conv_lhs => rw [← hxα]
       exact hinv α
@@ -91,9 +91,9 @@ theorem rootGroup_injOn (h : Pair S X A B) {α b₀ : S.Qt}
   have hd : e'⁻¹ * e ∈ rootGroup A α ⊓ X := (rootGroup A α ⊓ X).mul_mem
     ((rootGroup A α ⊓ X).inv_mem he') he
   have hinv : ∀ v, ((e'⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) ((e' : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = v :=
-    fun v => by rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, inv_mul_cancel]; rfl
+    fun v => by rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, inv_mul_cancel]; rfl
   have hdb : ((e'⁻¹ * e : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) b₀ = b₀ := by
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hee, hinv]
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, hee, hinv]
   have hfix : ∀ a ∈ A, ((e'⁻¹ * e : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) a = a := by
     intro a ha
     have hpol := TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup (e'⁻¹ * e).2 a b₀

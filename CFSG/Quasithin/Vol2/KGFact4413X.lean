@@ -20,15 +20,15 @@ theorem pow_index_mem_commutator {X : Type*} [Group X] [Finite X] (hperf : commu
     calc g₀⁻¹ * ζ ^ k * g₀ = g₀⁻¹ * (ζ ^ k * g₀) := mul_assoc _ _ _
       _ = g₀⁻¹ * (g₀ * ζ ^ k) := by rw [h]
       _ = ζ ^ k := by group
-  have htr := MonoidHom.transfer_eq_pow (Abelianization.of : ↥L →* Abelianization ↥L) ζ hkey
-  have h1 : MonoidHom.transfer (Abelianization.of : ↥L →* Abelianization ↥L) ζ = 1 := by
+  have htr := MonoidHom.transfer_eq_pow (Group.Abelianization.of : ↥L →* Group.Abelianization ↥L) ζ hkey
+  have h1 : MonoidHom.transfer (Group.Abelianization.of : ↥L →* Group.Abelianization ↥L) ζ = 1 := by
     have hx : ζ ∈ commutator X := by
       rw [hperf]
       trivial
-    exact Abelianization.commutator_subset_ker _ hx
+    exact Group.Abelianization.commutator_le_ker _ hx
   rw [htr] at h1
   have h2 : (⟨ζ ^ L.index, MonoidHom.transfer_eq_pow_aux ζ hkey⟩ : ↥L) ∈ commutator ↥L := by
-    rw [← Abelianization.ker_of]
+    rw [← Group.Abelianization.ker_of]
     exact h1
   rw [← Subgroup.map_subtype_commutator]
   exact ⟨_, h2, rfl⟩

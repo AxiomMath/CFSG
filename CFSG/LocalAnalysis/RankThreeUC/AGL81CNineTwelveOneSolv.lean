@@ -107,24 +107,24 @@ theorem isSolvable_of_layer_eq_bot (hK3 : KFactAutRankThreeSolvable) {Z : Type} 
       exact MonoidHom.normal_ker _)
   have hKquot : Group.IsSolvable (Z ⧸ K) := by
     have hderiv : ∀ r : (Nat.card Z).primeFactors,
-        ∃ n, derivedSeries Z n ≤ C (r : ℕ) := by
+        ∃ n, Subgroup.derivedSeries Z n ≤ C (r : ℕ) := by
       intro r
       obtain ⟨n, hn⟩ := (Group.isSolvable_def _).mp (hquot r)
       refine ⟨n, ?_⟩
-      have hmap : (derivedSeries Z n).map (QuotientGroup.mk' (C (r : ℕ))) = ⊥ := by
-        rw [map_derivedSeries_eq (QuotientGroup.mk'_surjective (C (r : ℕ))) n, hn]
+      have hmap : (Subgroup.derivedSeries Z n).map (QuotientGroup.mk' (C (r : ℕ))) = ⊥ := by
+        rw [Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective (C (r : ℕ))) n, hn]
       simpa [QuotientGroup.ker_mk'] using
-        (Subgroup.map_eq_bot_iff (derivedSeries Z n)).mp hmap
+        (Subgroup.map_eq_bot_iff (Subgroup.derivedSeries Z n)).mp hmap
     let n : (Nat.card Z).primeFactors → ℕ := fun r => Classical.choose (hderiv r)
-    have hn : ∀ r, derivedSeries Z (n r) ≤ C (r : ℕ) :=
+    have hn : ∀ r, Subgroup.derivedSeries Z (n r) ≤ C (r : ℕ) :=
       fun r => Classical.choose_spec (hderiv r)
     let N : ℕ := Finset.univ.sup n
-    have hNle : derivedSeries Z N ≤ K := by
+    have hNle : Subgroup.derivedSeries Z N ≤ K := by
       refine le_iInf (fun r => ?_)
-      exact (derivedSeries_antitone Z (Finset.le_sup (f := n) (Finset.mem_univ r))).trans
+      exact (Subgroup.derivedSeries_antitone Z (Finset.le_sup (f := n) (Finset.mem_univ r))).trans
         (hn r)
     refine (Group.isSolvable_def (Z ⧸ K)).mpr ⟨N, ?_⟩
-    rw [← map_derivedSeries_eq (QuotientGroup.mk'_surjective K) N, Subgroup.map_eq_bot_iff]
+    rw [← Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective K) N, Subgroup.map_eq_bot_iff]
     simpa [QuotientGroup.ker_mk'] using hNle
   exact Group.isSolvable_of_subgroup_quotient K
 

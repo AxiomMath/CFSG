@@ -17,10 +17,11 @@ theorem card_centralizer_mul_ncard {G : Type*} [Group G] (t : G) :
 
 noncomputable def aK : K := ⟨gen 0, Subgroup.subset_closure ⟨0, rfl⟩⟩
 
-theorem fix_orb_le [Finite P] (v : P) (t : K) {m n c : ℕ} (hm : m ≤ Nat.card (stabK v))
+theorem fix_orb_le (hfin : Finite P) (v : P) (t : K) {m n c : ℕ} (hm : m ≤ Nat.card (stabK v))
     (hn : Nat.card {k : P // k ∈ stabK v ∧ ∃ g ∈ K, g * t * g⁻¹ = k} ≤ n)
     (hc : Nat.card (Subgroup.centralizer ({t} : Set K)) ≤ c) :
     Nat.card {p : orb v // t • p = p} * m ≤ c * n := by
+  have := hfin
   have := CFSG.GroupAction.card_fix_mul_card_stabilizer (G := K) (X := orb v)
     ⟨pt v, mem_orbit_self _⟩ t
   have hs : stabilizer K (⟨pt v, mem_orbit_self _⟩ : orb v) = stabilizer K (pt v) := by

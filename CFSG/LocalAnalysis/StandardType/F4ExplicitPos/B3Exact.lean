@@ -21,8 +21,8 @@ theorem eq_of_eqOn_narrow {t : ReeTag} {K : Type} [Field K] (hf : t.ShortFaithfu
       (g : Module.End K (RootModule t.tag K)) v = (g' : Module.End K (RootModule t.tag K)) v) :
     g = g' := by
   have h1 := hf (g'⁻¹ * g) (mul_mem (inv_mem hg') hg) fun v hv => by
-    rw [Units.val_mul, Module.End.mul_apply, h v hv, ← Module.End.mul_apply, ← Units.val_mul,
-      inv_mul_cancel, Units.val_one, Module.End.one_apply]
+    rw [Units.val_mul, mul_apply_eq_comp, h v hv, ← mul_apply_eq_comp, ← Units.val_mul,
+      inv_mul_cancel, Units.val_one, one_apply_eq_self]
   rwa [inv_mul_eq_one, eq_comm] at h1
 
 theorem twist_unique_narrow
@@ -33,7 +33,7 @@ theorem twist_unique_narrow
       (g₂ : Module.End K (RootModule t.tag K)) * t.lengthMap K) : g₁ = g₂ :=
   eq_of_eqOn_narrow hf h₁ h₂ fun v hv => by
     obtain ⟨u, rfl⟩ : v ∈ LinearMap.range (t.lengthMap K) := by rwa [ReeTag.range_lengthMap K]
-    rw [← Module.End.mul_apply, h, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, h, mul_apply_eq_comp]
 
 theorem twist_spec_narrow
     {t : ReeTag} {K : Type} [Field K] (hp : (t.prime : K) = 0)

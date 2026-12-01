@@ -122,7 +122,7 @@ theorem exists_odd_normal_seven {M : Subgroup G} {x w g : G} (hxM : x ∈ M) (hw
   set ga : ↥M := ⟨g * ((a : ↥M) : G) * g⁻¹, hgaM⟩ with hga
   have hgax : ga * x' = x' * ga := Subtype.ext (mem_centralizer_singleton_iff.1 (hconj _ hawG))
   have hy0mem : barMk ↥M ga ∈ centralizer ({barMk ↥M x'} : Set (Mb M)) := by
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hgax]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hgax]
   have hy0pow : (barMk ↥M ga) ^ 480 = 1 := by
     have h1 := pow_card_eq_one'
       (x := (⟨barMk ↥M ga, hy0mem⟩ : ↥(centralizer ({barMk ↥M x'} : Set (Mb M)))))
@@ -150,9 +150,9 @@ theorem exists_odd_normal_seven {M : Subgroup G} {x w g : G} (hxM : x ∈ M) (hw
     intro r hr
     obtain ⟨m, hm, rfl⟩ := mem_imgM_iff.1 hr
     have hmw := mem_centralizer_singleton_iff.1 ((hmemN₁ _).1 hm).1
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext hmw
+    exact Subtype.ext hmw.eq
   have hRnorm : ∀ z ∈ centralizer ({barMk ↥M w'} : Set (Mb M)), ∀ r ∈ imgM M N₁,
       z * r * z⁻¹ ∈ imgM M N₁ := by
     intro z hz r hr

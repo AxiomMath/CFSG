@@ -507,7 +507,7 @@ theorem step3_main (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) (F5 : FactF5)
     · intro hv
       have h1 := fwd t⁻¹ (Subgroup.inv_mem _ (hTV ht)) (Subgroup.inv_mem _ htU) _ hv
       have hinv : D.ρ ⟨t⁻¹, Subgroup.inv_mem _ htU⟩ (D.ρ ⟨t, htU⟩ v) = v := by
-        rw [← LinearEquiv.mul_apply, ← map_mul]
+        rw [← mul_apply_eq_comp, ← map_mul]
         have h1' : (⟨t⁻¹, Subgroup.inv_mem _ htU⟩ * ⟨t, htU⟩ :
             Subgroup.normalizer (u128 V V₁ : Set G)) = 1 := Subtype.ext (by simp)
         rw [h1', map_one]

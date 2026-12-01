@@ -53,7 +53,10 @@ theorem isPSL_Lq : IsPSL 3 2 1 (↥Lq ⧸ CFSG.pCore 2 ↥Lq) := by
   exact E8.isPSL_of_equiv3 ((QuotientGroup.quotientMulEquivOfEq hpk).trans
     (QuotientGroup.quotientKerEquivOfSurjective _ surjective_e3Hom_u5))
 
-theorem binaryNaturalSL_u5 [IsMulCommutative ↥(eSub basis_u5)] :
+instance M24ConclU5_eSub_basis_u5_isMulCommutative : IsMulCommutative ↥(eSub basis_u5) :=
+  IsMulCommutative.of_setLike_mul_comm fun x hx y hy => eSub_comm basis_u5 x y hx hy
+
+theorem binaryNaturalSL_u5 :
     BinaryNaturalSL (V := ↥(eSub basis_u5)) (autOn Lq (eSub basis_u5)) ⊤ ⊥ 3 1 := by
   let α := E8.e3Hom basis_u5 Lq_le
   let β : ↥(eSub basis_u5) →* Multiplicative (Fin 3 → ZMod 2) := (ecoords basis_u5).toMonoidHom
@@ -107,7 +110,6 @@ theorem conclK_m24_u5 (MK : Subgroup G₀) :
     (isNaturalSection_iff_isSumOfNaturalModules_one _ _ bot_le).mp hsec
   have hcommV : IsMulCommutative ↥(eSub basis_u5) :=
     IsMulCommutative.of_setLike_mul_comm fun x hx y hy => eSub_comm basis_u5 x y hx hy
-  let : IsMulCommutative ↥(eSub basis_u5) := hcommV
   have hFFL : IsFFModule (autOn Lq (eSub basis_u5)) :=
     FFn.isFFModule_autOn_of_sum (n := 2) (k := 1) (by decide) le_rfl (by norm_num) hsum
   have hFF : IsFFModule (autOn (Subgroup.normalizer (eSub basis_u5 : Set G₀))

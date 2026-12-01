@@ -403,7 +403,8 @@ theorem sThree_pow_ne (e : ℕ) (h : rowsMat 3 8 (lpow sRows e) ≠ 1) : sThree 
   rw [← coe_sThree_pow, h', Units.val_one]
 
 theorem orderOf_sThree : orderOf sThree = 12 := by
-  refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) sThree_pow_twelve fun r hr hr12 => ?_
+  refine orderOf_eq_of_pow_and_pow_div_prime (n := 12) (x := sThree) sThree_pow_twelve
+    fun r hr hr12 => ?_
   have hr' : r ∈ ({2, 3} : Finset ℕ) := by
     have hle : r ≤ 12 := Nat.le_of_dvd (by norm_num) hr12
     interval_cases r <;> simp_all <;> norm_num at hr

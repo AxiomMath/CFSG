@@ -34,16 +34,16 @@ noncomputable abbrev omFixDim (x : Om8 K) : ℕ := fixDim (omRep x)
 
 theorem mem_ker_omRep_sub_one {x : Om8 K} {v : Fin (2 * 4) → K} :
     v ∈ LinearMap.ker (omRep x - 1) ↔ (x : GL (Fin (2 * 4)) K).val *ᵥ v = v := by
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, omRep_apply]
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, omRep_apply]
 
 theorem fixDim_conj {V : Type*} [AddCommGroup V] [Module K V] {f u w : Module.End K V}
     (huw : u * w = 1) (hwu : w * u = 1) : fixDim (u * f * w) = fixDim f := by
   let e : V ≃ₗ[K] V := LinearEquiv.ofLinearMap u w huw hwu
-  have hwu' : ∀ v, w (u v) = v := fun v => by rw [← Module.End.mul_apply, hwu]; rfl
-  have huw' : ∀ v, u (w v) = v := fun v => by rw [← Module.End.mul_apply, huw]; rfl
+  have hwu' : ∀ v, w (u v) = v := fun v => by rw [← mul_apply_eq_comp, hwu]; rfl
+  have huw' : ∀ v, u (w v) = v := fun v => by rw [← mul_apply_eq_comp, huw]; rfl
   have h : LinearMap.ker (u * f * w - 1) = (LinearMap.ker (f - 1)).map e.toLinearMap := by
     ext v
-    simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.mul_apply, Module.End.one_apply,
+    simp only [LinearMap.mem_ker, LinearMap.sub_apply, mul_apply_eq_comp, one_apply_eq_self,
       sub_eq_zero, Submodule.mem_map]
     constructor
     · intro hv

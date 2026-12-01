@@ -147,7 +147,7 @@ theorem le_dNormTwo_of_weylOfType {n : ℕ} {ι : Type} {M : CoxeterMatrix ι}
     obtain ⟨w, hw⟩ := f.surjective ⟨g, hg⟩
     have hw' : w ∈ Subgroup.closure (Set.range M.simple) := by
       rw [← CoxeterMatrix.toCoxeterSystem_simple]
-      rw [M.toCoxeterSystem.subgroup_closure_range_simple]
+      rw [M.toCoxeterSystem.subgroupClosure_range_simple]
       exact Subgroup.mem_top w
     have key : ∀ u ∈ Subgroup.closure (Set.range M.simple),
         (f u : DVec n ≃ₗ[ZMod 3] DVec n) ∈

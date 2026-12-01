@@ -144,9 +144,9 @@ theorem rigidInner_form (Φ : ReflForm F V) (Sing : V → Prop) (TS : Submodule 
     { toFun := ρ x
       invFun := ρ x⁻¹
       left_inv := fun v => by
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
       right_inv := fun v => by
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply] }
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self] }
   have hrv : ∀ v, r v = ρ x v := fun v => rfl
   have hr : r ∈ semilinGroup F V :=
     ⟨fun u v => by rw [hrv, hrv, hrv]; exact map_add (ρ x) u v, RingEquiv.refl F,
@@ -158,7 +158,7 @@ theorem rigidInner_form (Φ : ReflForm F V) (Sing : V → Prop) (TS : Submodule 
     | zero => intro v; simp
     | succ k ih =>
       intro v
-      rw [pow_succ', Equiv.Perm.mul_apply, ih, hrv, pow_succ', Module.End.mul_apply]
+      rw [pow_succ', Equiv.Perm.mul_apply, ih, hrv, pow_succ', mul_apply_eq_comp]
   have hrn : r ^ orderOf x = 1 := by
     refine Equiv.ext fun v => ?_
     rw [hpow, ← map_pow, pow_orderOf_eq_one, map_one]
@@ -166,7 +166,7 @@ theorem rigidInner_form (Φ : ReflForm F V) (Sing : V → Prop) (TS : Submodule 
   have hcommV : ∀ h ∈ flagKernel ρ (isoCompletion Φ X m), ∀ v, r (ρ h v) = ρ h (r v) := by
     intro h hh v
     have := congrArg (fun z : H => ρ z v) (hcomm h hh)
-    simp only [map_mul, Module.End.mul_apply] at this
+    simp only [map_mul, mul_apply_eq_comp] at this
     rw [hrv, hrv]
     exact this
   obtain ⟨c, hc⟩ := rigid_of_comm_form Φ Sing TS ρ hε hσΦ hdim hTS hTSsing hinj hE1 hroute X m hX0

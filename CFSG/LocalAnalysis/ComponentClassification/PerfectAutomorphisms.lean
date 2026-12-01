@@ -14,7 +14,8 @@ theorem hom_eq_one_of_commutative {G H : Type*} [Group G] [Group H]
     [Group.IsPerfect G] [IsMulCommutative H] (homomorphism : G →* H) :
     homomorphism = 1 := by
   let : Group.IsPerfect homomorphism.range := Group.IsPerfect.range homomorphism
-  have hsubsingleton : Subsingleton homomorphism.range := inferInstance
+  have hsubsingleton : Subsingleton homomorphism.range :=
+    Group.IsPerfect.subsingleton_of_isMulCommutative
   ext element
   have hone : (⟨homomorphism element, ⟨element, rfl⟩⟩ : homomorphism.range) = 1 :=
     hsubsingleton.elim _ _

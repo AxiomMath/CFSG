@@ -13,18 +13,19 @@ open CFSG.Semidihedral.ProjectiveSL2Cover CFSG.GorensteinWalter
 theorem torus_two_mul_dvd {n X : ℕ} (hn : n ≠ 0) (h1 : n ∣ X)
     (h2 : 2 * 2 ^ padicValNat 2 n ∣ X) : 2 * n ∣ X := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨o, ho⟩ := (pow_padicValNat_dvd : 2 ^ padicValNat 2 n ∣ n)
+  rw [Nat.padicValNat_def] at h2
+  obtain ⟨o, ho⟩ := (pow_multiplicity_dvd 2 n : 2 ^ multiplicity 2 n ∣ n)
   have hodd : ¬ 2 ∣ o := by
     rintro ⟨c, hc⟩
-    apply pow_succ_padicValNat_not_dvd (p := 2) hn
+    apply pow_succ_multiplicity_not_dvd (p := 2) hn
     refine ⟨c, ?_⟩
-    calc n = 2 ^ padicValNat 2 n * o := ho
-      _ = 2 ^ (padicValNat 2 n + 1) * c := by rw [hc, pow_succ]; ring
-  have hcop : Nat.Coprime (2 * 2 ^ padicValNat 2 n) o := by
+    calc n = 2 ^ multiplicity 2 n * o := ho
+      _ = 2 ^ (multiplicity 2 n + 1) * c := by rw [hc, pow_succ]; ring
+  have hcop : Nat.Coprime (2 * 2 ^ multiplicity 2 n) o := by
     rw [← pow_succ']
     exact Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr hodd)
   have h3 : o ∣ X := (Dvd.intro_left _ ho.symm).trans h1
-  calc 2 * n = 2 * 2 ^ padicValNat 2 n * o := by rw [mul_assoc, ← ho]
+  calc 2 * n = 2 * 2 ^ multiplicity 2 n * o := by rw [mul_assoc, ← ho]
     _ ∣ X := hcop.mul_dvd_of_dvd_of_dvd h2 h3
 
 theorem torus_alternatingGroup_four_cases :
@@ -199,7 +200,7 @@ theorem eq_top_of_torus_le
   have hF : ringChar F ≠ 2 := ringChar_ne_two_of_card hpodd hcard
   rw [← hTcard, padicValInt.of_nat] at hm
   obtain ⟨g, rfl⟩ : ∃ g, Subgroup.zpowers g = T :=
-    (Subgroup.isCyclic_iff_exists_zpowers_eq_top T).mp hT
+    (Subgroup.isCyclic_iff_exists_zpowers_eq T).mp hT
   have hgA : g ∈ A := hTA (Subgroup.mem_zpowers g)
   have hTeq : Nat.card (Subgroup.zpowers g) = orderOf g := Nat.card_zpowers g
   rw [hTeq] at hm hTcard
@@ -232,7 +233,7 @@ theorem eq_top_of_torus_le
     obtain ⟨k, hk⟩ := hqodd
     exact ⟨k, by omega⟩
   have hnA : n ∣ Nat.card A := hTeq ▸ Subgroup.card_dvd_of_le hTA
-  have h2nA : 2 * n ∣ Nat.card A := torus_two_mul_dvd (by omega) hnA (hm ▸ h2)
+  have h2nA : 2 * n ∣ Nat.card A := torus_two_mul_dvd (by omega) hnA (by rw [Nat.padicValNat_def]; exact hm ▸ h2)
   have hTeven : Even (Nat.card (Subgroup.zpowers g)) := by
     rw [hTeq]
     exact even_iff_two_dvd.mpr (dvd_trans (by norm_num) h4n)

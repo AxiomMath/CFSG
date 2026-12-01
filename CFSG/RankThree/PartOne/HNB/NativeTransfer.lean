@@ -26,7 +26,7 @@ theorem nativeData_of_mulEquiv {M N : Type} [Group M] [Group N] (e : M ≃* N) (
   · rintro _ ⟨k, hk, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     have := Subgroup.mem_centralizer_singleton_iff.mp (hKf hk)
-    rw [← map_mul, ← map_mul, this]
+    exact this.map φ
   · refine ⟨fun n hn g => ?_⟩
     obtain ⟨k, hk, hkn⟩ := Subgroup.mem_subgroupOf.mp hn
     have hgC : e (g : M) ∈ Subgroup.centralizer ({f} : Set N) := by

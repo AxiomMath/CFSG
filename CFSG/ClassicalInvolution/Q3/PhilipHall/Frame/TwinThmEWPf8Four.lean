@@ -9,8 +9,6 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEPf8Cls
 
 public section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
 
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
@@ -23,11 +21,12 @@ open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE
 
 section FourC
 
-variable [PrintedQuotOdd] [PrintedQuotCent] [PrintedHull]
+variable (hHull : PrintedHull)
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {K : Subgroup G}
   {S : Sylow 2 G} {R W H : Subgroup G}
 
+omit [Finite G] in
 private theorem sq_eq_of_orderOf_four' {J : Subgroup G} {z u : G} (hz : IsUniqueInvolution J z)
     (hu : u ∈ J) (h4 : orderOf u = 4) : u * u = z := by
   have h1 : (u * u) * (u * u) = 1 := by
@@ -182,6 +181,7 @@ theorem MinCexQ8.oddCoreOf_le' (c : MinCexQ8 Ω K S R W H) {K' : Subgroup G}
     (fun u hu => mem_normalizer_oddCoreOf (hUY hu)) (odd_natCard_oddCoreOf Y)
     (fun e he he1 => inf_le_right.trans (hC e he he1))
 
+include hHull in
 theorem MinCexQ8.e18_4C (c : MinCexQ8 Ω K S R W H) (hT4 : Thm4RTwinBelow 3 (Nat.card G))
     {K' : Subgroup G} (hK'tw : K' ∈ twinSet Ω K) (hK'ne : K' ≠ K) {R' : Subgroup G}
     (hR' : R' ∈ RSet Ω) (hR'K' : R' ≤ K') (hRR2 : IsPGroup 2 ↥(R ⊔ R')) {w : G} (hw1 : w ≠ 1)
@@ -288,7 +288,7 @@ theorem MinCexQ8.e18_4C (c : MinCexQ8 Ω K S R W H) (hT4 : Thm4RTwinBelow 3 (Nat
     have hJ₀conj : J₀ = conjSub (ι y) K :=
       eq_conjSub_of_hull_eq hΩ hc2 hKm hJ₀ y hJ₀eq.symm
     exact Subgroup.mem_comap.mpr ((e18_1Q8 G Ω K S R W H c).1 (ι y) (hJ₀conj ▸ hJ₀K))
-  have hWex := PrintedHull.exists_W G Ω K S R W H w c hw1 hw2 S₁ (by
+  have hWex := hHull.exists_W G Ω K S R W H w c hw1 hw2 S₁ (by
     rw [← hmapR]
     exact Subgroup.map_mono (le_sup_left.trans hS₁))
   have hsec := c.section_le_H_hom hT4 ι hι hXlt hΛ hΛcls hΛq8 hΛ2 S₁

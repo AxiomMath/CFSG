@@ -151,7 +151,7 @@ theorem false_nat (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
     rw [hρt₁] at h1
     rw [hρt₂] at h2
     simp only [hUdef, mem_inf, mem_centralizer_singleton_iff]
-    rw [hcomm_iff, hcomm_iff]
+    rw [commute_iff_eq, commute_iff_eq, hcomm_iff, hcomm_iff]
     exact ⟨fun h => ⟨h1.1 h.1.2, h2.1 h.2⟩, fun h => ⟨⟨hw, h1.2 h.1⟩, h2.2 h.2⟩⟩
   have hw₀U : w₀ ∈ U := (hmemU w₀ hw₀W).2 (by rw [hψw₀]; exact inS4_e0123.2)
   have hconjU : ∀ x : ↥(normalizer (W : Set G)),

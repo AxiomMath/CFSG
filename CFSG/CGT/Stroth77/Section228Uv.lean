@@ -221,10 +221,12 @@ theorem t100_uv_fixed_group (F : StrothFrame G) :
     · refine ⟨mem_omegaIn_one_of_mul_self (Subgroup.pow_mem F.A (F.dA.a : F.A).2 2) ?_, ?_⟩
       · rw [← pow_add]; norm_num [ha4]
       · have h := congrArg (fun x => F.dA.uv * x) (t100_uv_fixes_a_sq F)
+        rw [commute_iff_eq]
         simpa [mul_assoc, F.dA.uv_sq] using h
     · refine ⟨mem_omegaIn_one_of_mul_self (Subgroup.pow_mem F.A (F.dA.b : F.A).2 2) ?_, ?_⟩
       · rw [← pow_add]; norm_num [hb4]
       · have h := congrArg (fun x => F.dA.uv * x) (t100_uv_fixes_b_sq F)
+        rw [commute_iff_eq]
         simpa [mul_assoc, F.dA.uv_sq] using h
 
 theorem t100_uv_fixed_set (F : StrothFrame G) :
@@ -238,6 +240,7 @@ theorem t100_uv_fixed_set (F : StrothFrame G) :
     change g ∈ Subgroup.centralizer ({(F.dA.uv : G)} : Set G)
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h := congrArg (fun x => F.dA.uv * x) hfix
+    rw [commute_iff_eq]
     simpa [mul_assoc, F.dA.uv_sq] using h
   · rintro ⟨hg, hgc⟩
     refine ⟨hg, ?_⟩

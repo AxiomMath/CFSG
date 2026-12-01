@@ -52,7 +52,7 @@ private theorem om3_pow_val_add {M : Type*} [Monoid M] {x : M} (hx : x ^ 7 = 1)
 
 private lemma om3_conj_apply {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V]
     (w e : V ≃ₗ[K] V) (x : V) : (w⁻¹ * e * w) x = w⁻¹ (e (w x)) := by
-  rw [mul_assoc, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_assoc, mul_apply_eq_comp, mul_apply_eq_comp]
 
 private theorem om3_frameConj {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V]
     {Q : QuadraticForm K V} {p : ℕ} {A : Subgroup (V ≃ₗ[K] V)} {r : ℕ}

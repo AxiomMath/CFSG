@@ -33,7 +33,8 @@ theorem le_rkIdx_of_card_le (hV : ∀ v : V, v ^ 2 = 1) (hc : Nat.card V = 4096)
     {j : ℕ} (hH : Nat.card H ≤ 2 ^ j) : 12 - j ≤ rkIdx H := by
   have h1 := rk_add_rkIdx H
   have h2 : rk V = 12 := by
-    rw [rk, hc, show (4096 : ℕ) = 2 ^ 12 by norm_num, padicValNat.prime_pow]
+    rw [rk, hc, show (4096 : ℕ) = 2 ^ 12 by norm_num, Nat.padicValNat_def,
+      Nat.multiplicity_prime_pow]
   have h3 : rk H ≤ j := by
     rw [card_eq_two_pow hV H] at hH
     exact (Nat.pow_le_pow_iff_right (by norm_num)).mp hH

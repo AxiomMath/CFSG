@@ -47,7 +47,7 @@ theorem ker_le_ker_dualPoly_pow (h : UnitaryFieldData 2 f K) {p : ℕ} {g : K[X]
   obtain ⟨d, hd⟩ := hdvd
   have e1 : aeval (Y ^ m) (dualPoly h.bar g) = aeval Y ((dualPoly h.bar g).comp (X ^ m)) := by
     rw [aeval_comp, map_pow, aeval_X]
-  rw [e1, hd, mul_comm, map_mul, Module.End.mul_apply, hv, map_zero]
+  rw [e1, hd, mul_comm, map_mul, mul_apply_eq_comp, hv, map_zero]
 
 end Dual
 
@@ -144,13 +144,13 @@ variable {p : ℕ} {A : Subgroup ↥(unitarySU 2 f K n)}
 theorem lin_mul_pow_apply_left (F : PieceFrame f n K h p A) {i j : Fin F.r} (hij : i ≠ j)
     (m : ℕ) {u : Fin n → K} (hu : u ∈ rng (F.y i)) :
     lin (F.b i * F.b j ^ m) u = lin (F.y i) u := by
-  rw [lin_mul, Module.End.mul_apply,
+  rw [lin_mul, mul_apply_eq_comp,
     lin_pow_apply_of_fix (lin_b_apply_of_ne F (Ne.symm hij) hu) m, F.b_on i u hu]
 
 theorem lin_mul_pow_apply_right (hA : MaxElemAb p A) (F : PieceFrame f n K h p A) {i j : Fin F.r}
     (hij : i ≠ j) (m : ℕ) {w : Fin n → K} (hw : w ∈ rng (F.y j)) :
     lin (F.b i * F.b j ^ m) w = lin (F.y j ^ m) w := by
-  rw [lin_mul, Module.End.mul_apply, lin_b_apply_of_ne F hij
+  rw [lin_mul, mul_apply_eq_comp, lin_b_apply_of_ne F hij
     (rng_inv hA (F.y_mem j) (A.pow_mem (F.b_mem j) m) w hw), lin_b_pow_on hA F j m hw]
 
 theorem aeval_mul_pow_eq_zero (hA : MaxElemAb p A) (F : PieceFrame f n K h p A) {i j l : Fin F.r}

@@ -28,21 +28,21 @@ namespace CommTerm
   | comm a b => leaves a ++ leaves b
 
 theorem derivedSeries_antitone {G : Type*} [Group G] {m n : ℕ} (h : m ≤ n) :
-    derivedSeries G n ≤ derivedSeries G m := by
+    Subgroup.derivedSeries G n ≤ Subgroup.derivedSeries G m := by
   induction h with
   | refl => exact le_rfl
   | step _ ih =>
     refine le_trans ?_ ih
-    rw [derivedSeries_succ]
+    rw [Subgroup.derivedSeries_succ]
     exact Subgroup.commutator_le_left _ _
 
 theorem eval_mem {G : Type*} [Group G] (f : ℕ → G) :
-    ∀ t : CommTerm, t.eval f ∈ derivedSeries G t.depth
+    ∀ t : CommTerm, t.eval f ∈ Subgroup.derivedSeries G t.depth
   | leaf i => by
-    rw [depth, derivedSeries_zero]
+    rw [depth, Subgroup.derivedSeries_zero]
     exact Subgroup.mem_top _
   | comm a b => by
-    rw [eval, depth, derivedSeries_succ]
+    rw [eval, depth, Subgroup.derivedSeries_succ]
     exact Subgroup.commutator_mem_commutator
       (derivedSeries_antitone (min_le_left _ _) (eval_mem f a))
       (derivedSeries_antitone (min_le_right _ _) (eval_mem f b))

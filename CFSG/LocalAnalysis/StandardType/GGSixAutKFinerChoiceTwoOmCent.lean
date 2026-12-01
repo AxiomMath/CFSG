@@ -100,7 +100,7 @@ theorem zpow_sq_add (a : ZMod 3) (ha : a ≠ 0) (c : K × K) :
     · show c.2 + (c.1 + c.2) + (c.1 + c.2) + c.2 = 0
       linear_combination (c.1 + 2 * c.2) * add_self_K (1 : K)
   · rw [h2]
-    simp only [LinearEquiv.mul_apply, zL_three]
+    simp only [mul_apply_eq_comp, zL_three]
     refine Prod.ext ?_ ?_
     · show c.2 + (c.1 + c.2) + c.1 = 0
       linear_combination (c.1 + c.2) * add_self_K (1 : K)
@@ -121,7 +121,7 @@ theorem phi3_Φ_eq_zero_iff (β : Fin C.s → ZMod 3) (d : Fin C.s → K × K) (
     simp only [Pi.add_apply, torC_apply, hi, zpow_zero, Pi.zero_apply] at this
     have h3 : d i + d i + d i = d i := by
       rw [show d i + d i = 0 from Prod.ext (add_self_K _) (add_self_K _), zero_add]
-    rwa [LinearEquiv.coe_one, id, id, h3] at this
+    rwa [FunLike.coe_one_eq_id, id, id, h3] at this
   · rintro ⟨rfl, h⟩
     refine ⟨funext fun i => ?_, rfl⟩
     simp only [Pi.add_apply, torC_apply, Pi.zero_apply]

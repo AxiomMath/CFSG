@@ -110,9 +110,9 @@ omit [CharP K 2] in
 theorem wmat_symp : wmatᵀ * JJ K * wmat = JJ K := by
   ext a b
   rcases a with i | i <;> rcases b with j | j <;> fin_cases i <;> fin_cases j <;>
-    simp [wmat, JJ, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, plane, pos,
-      Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁,
-      Matrix.fromBlocks_apply₂₂, Matrix.one_apply]
+    simp [wmat, JJ, Function.swap_def, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two,
+      plane, pos, Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂,
+      Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂, Matrix.one_apply]
 
 @[expose] def wU : GL Ix K := ⟨wmat, wmat, wmat_mul_self, wmat_mul_self⟩
 

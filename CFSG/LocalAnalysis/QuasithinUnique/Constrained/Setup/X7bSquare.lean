@@ -481,7 +481,7 @@ theorem surj5 (y : Fin 4 → k) : ∃ X ∈ kerTau k, coordPL k X = y := by
   · exact mem_kerTau.mpr (by simp)
   · funext q
     fin_cases q <;> simp [coordPL, coordL_apply, pMap_apply, minorIdx_zero, minorIdx_one,
-      minorIdx_two, minorIdx_three]
+      minorIdx_two, minorIdx_three, vecHead, vecTail, Function.swap_def]
 
 omit [CharP k 2] in
 theorem ker6 {X : Matrix (Fin 4) (Fin 4) k} : tauL k X = 0 ↔ X ∈ kerTau k := Iff.rfl
@@ -676,7 +676,7 @@ theorem actL_vecMulVec (H : Matrix (Fin 4) (Fin 4) k) (w v : Fin 4 → k) :
       (sqRep k i) :=
   Representation.Equiv.mk (TensorProduct.piScalarRight k k (Fin 4 → k) (Fin 4)) (fun g => by
     refine TensorProduct.ext' fun v w => ?_
-    simp only [LinearMap.comp_apply, tprod_apply, TensorProduct.map_tmul]
+    simp only [LinearMap.comp_apply, Representation.tprod_apply, TensorProduct.map_tmul]
     show Matrix.vecMulVec ((natRepS k i g).mulVec w) ((natRepS k i g).mulVec v) =
       actL (natRepS k i g) (Matrix.vecMulVec w v)
     rw [actL_vecMulVec])

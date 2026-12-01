@@ -76,7 +76,6 @@ theorem odd_centralizer_sylow_le_center (hm : 2 ≤ m)
   have hyconj : y = (MulAut.conj g⁻¹) (x : S) := by
     simp only [y, MulAut.conj_apply]
     simp [mul_assoc]
-    exact (inv_inv g).symm
   have hyodd : Odd (orderOf y) := by
     rw [hyconj, MulEquiv.orderOf_eq]
     exact hxodd

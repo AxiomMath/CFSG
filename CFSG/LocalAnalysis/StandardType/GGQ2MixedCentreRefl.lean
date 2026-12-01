@@ -141,7 +141,7 @@ theorem GGQ2LDatum.mem_span_xV_of_root {G : Type} [Group G] {Bs L : Subgroup G} 
       rw [M.simple_apply i, hz i, zero_smul, sub_zero]
     · simp
     · intro a b _ _ ha hb
-      rw [map_mul, LinearEquiv.mul_apply, hb, ha]
+      rw [map_mul, mul_apply_eq_comp, hb, ha]
     · intro a _ ha
       rw [map_inv]
       have h0 := LinearEquiv.symm_apply_apply (ggLin (p := 3) M.model a) z
@@ -199,7 +199,7 @@ theorem ggQ2_coSpan_of_mem_normalizer {G : Type} [Group G] {Bs L : Subgroup G} {
     · intro v
       simp
     · intro a b _ _ ha hb v
-      rw [map_mul, LinearEquiv.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
       have h : ggLin (p := 3) M.model a (ggLin (p := 3) M.model b v) - v =
           (ggLin (p := 3) M.model a (ggLin (p := 3) M.model b v) -
             ggLin (p := 3) M.model b v) +
@@ -230,7 +230,7 @@ theorem ggQ2_coSpan_of_mem_normalizer {G : Type} [Group G] {Bs L : Subgroup G} {
         (ggLin (p := 3) M.model φ (M.coroot i)) =
         ggLin (p := 3) M.model φ
           (ggLin (p := 3) M.model (M.simple i) (M.coroot i)) := by
-      simp [map_mul, LinearEquiv.mul_apply]
+      simp [map_mul]
     rw [h2] at h1
     rw [← map_sub, hsc] at h1
     exact h1

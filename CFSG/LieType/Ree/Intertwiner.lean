@@ -110,15 +110,15 @@ theorem lengthMap_mul_eq_of_coeffCheck
   · have h1k := h1 k hk
     split_ifs at h1k ⊢
     · exact ext_of_opEq hC R hp
-        (fun a => by rw [Module.End.mul_apply, hX, map_toVec hC R hP])
-        (fun a => by rw [Module.End.mul_apply, hP, map_toVec hC R (hX _ _)]) h1k
+        (fun a => by rw [mul_apply_eq_comp, hX, map_toVec hC R hP])
+        (fun a => by rw [mul_apply_eq_comp, hP, map_toVec hC R (hX _ _)]) h1k
     · exact ext_of_opEq hC R hp
-        (fun a => by rw [Module.End.mul_apply, hX, map_toVec hC R hP])
+        (fun a => by rw [mul_apply_eq_comp, hX, map_toVec hC R hP])
         (fun a => by rw [LinearMap.zero_apply, toVec_none]) h1k
   · rcases h2 k hk with h | h
     · omega
     · exact ext_of_opEq hC R hp
-        (fun a => by rw [Module.End.mul_apply, hP, map_toVec hC R (hX _ _)])
+        (fun a => by rw [mul_apply_eq_comp, hP, map_toVec hC R (hX _ _)])
         (fun a => by rw [LinearMap.zero_apply, toVec_none]) h
 
 theorem sum_range_four_smul_eq {M : Type*} [AddCommMonoid M] [Module R M]
@@ -194,13 +194,13 @@ theorem xOp_mem_shortModule (hp : (t.prime : R) = 0) (i : Fin t.tag.rank) (c : R
     {v : RootModule t.tag R} (hv : v ∈ t.shortModule R) :
     xOp t.tag R i c v ∈ t.shortModule R := by
   rw [← ker_lengthMap, LinearMap.mem_ker] at hv ⊢
-  rw [← Module.End.mul_apply, lengthMap_mul_xOp R hp, Module.End.mul_apply, hv, map_zero]
+  rw [← mul_apply_eq_comp, lengthMap_mul_xOp R hp, mul_apply_eq_comp, hv, map_zero]
 
 theorem yOp_mem_shortModule (hp : (t.prime : R) = 0) (i : Fin t.tag.rank) (c : R)
     {v : RootModule t.tag R} (hv : v ∈ t.shortModule R) :
     yOp t.tag R i c v ∈ t.shortModule R := by
   rw [← ker_lengthMap, LinearMap.mem_ker] at hv ⊢
-  rw [← Module.End.mul_apply, lengthMap_mul_yOp R hp, Module.End.mul_apply, hv, map_zero]
+  rw [← mul_apply_eq_comp, lengthMap_mul_yOp R hp, mul_apply_eq_comp, hv, map_zero]
 
 theorem map_xOp_shortModule (hp : (t.prime : R) = 0) (i : Fin t.tag.rank) (c : R) :
     (t.shortModule R).map (xOp t.tag R i c) = t.shortModule R := by
@@ -208,8 +208,8 @@ theorem map_xOp_shortModule (hp : (t.prime : R) = 0) (i : Fin t.tag.rank) (c : R
   · rintro _ ⟨v, hv, rfl⟩
     exact xOp_mem_shortModule R hp i c hv
   · refine ⟨xOp t.tag R i (-c) v, xOp_mem_shortModule R hp i (-c) hv, ?_⟩
-    rw [← Module.End.mul_apply,
-      ((simple_root_parameter_addition_of_tag t.tag R i).2.2.2.2.1 c).1, Module.End.one_apply]
+    rw [← mul_apply_eq_comp,
+      ((simple_root_parameter_addition_of_tag t.tag R i).2.2.2.2.1 c).1, one_apply_eq_self]
 
 theorem map_yOp_shortModule (hp : (t.prime : R) = 0) (i : Fin t.tag.rank) (c : R) :
     (t.shortModule R).map (yOp t.tag R i c) = t.shortModule R := by
@@ -217,8 +217,8 @@ theorem map_yOp_shortModule (hp : (t.prime : R) = 0) (i : Fin t.tag.rank) (c : R
   · rintro _ ⟨v, hv, rfl⟩
     exact yOp_mem_shortModule R hp i c hv
   · refine ⟨yOp t.tag R i (-c) v, yOp_mem_shortModule R hp i (-c) hv, ?_⟩
-    rw [← Module.End.mul_apply,
-      ((simple_root_parameter_addition_of_tag t.tag R i).2.2.2.2.2.1 c).1, Module.End.one_apply]
+    rw [← mul_apply_eq_comp,
+      ((simple_root_parameter_addition_of_tag t.tag R i).2.2.2.2.2.1 c).1, one_apply_eq_self]
 
 end ReeTag
 

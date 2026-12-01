@@ -43,7 +43,7 @@ theorem conj_unip_eq (γ : T3E K) (a b : K) (hb : b ≠ 0)
   have key : ∀ T, γ (lineNil (γ.symm T)) = (a / b) • lineNil T := by
     intro T
     have h1 := LinearEquiv.congr_fun h T
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, act0E_unipSL_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, act0E_unipSL_apply,
       act0E_unipSL_apply] at h1
     change γ (γ.symm T + b • lineNil (γ.symm T)) = T + a • lineNil T at h1
     rw [map_add, map_smul, LinearEquiv.apply_symm_apply] at h1
@@ -51,7 +51,7 @@ theorem conj_unip_eq (γ : T3E K) (a b : K) (hb : b ≠ 0)
     rw [div_eq_inv_mul, mul_smul, ← h2, smul_smul, inv_mul_cancel₀ hb, one_smul]
   apply LinearEquiv.ext
   intro T
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, act0E_unipSL_apply, act0E_unipSL_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, act0E_unipSL_apply, act0E_unipSL_apply]
   change γ (γ.symm T + d • lineNil (γ.symm T)) = T + (d * a / b) • lineNil T
   rw [map_add, map_smul, LinearEquiv.apply_symm_apply, key, smul_smul]
   congr 2

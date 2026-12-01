@@ -54,7 +54,7 @@ theorem isQuasisimple_of_isCoverOverTwo {Y X : Type*} [Group Y] [Group X] [hX : 
   apply e.symm.injective
   rw [map_mul, map_mul, h]
 
-theorem sz_one_simple_nonabelian [Finite (Open.Sz 1)] :
+theorem sz_one_simple_nonabelian :
     IsSimpleGroup (Open.Sz 1) ∧ ∃ a b : Open.Sz 1, a * b ≠ b * a := by
   have hB : Open.fusionIsBenderGroup (Open.Sz 1) := Or.inr (Or.inr ⟨1, le_rfl, ⟨MulEquiv.refl _⟩⟩)
   refine ⟨QuasithinUnique.RankOneRecog.isSimpleGroup_of_fusionIsBenderGroup hB, ?_⟩
@@ -76,7 +76,6 @@ theorem sq_eq_one_of_sq_mem_center_sz {Y : Type*} [Group Y] [Finite Y]
     (h : IsCoverOverTwo Y (Open.Sz 1)) {y : Y} (hy : y ^ 2 ∈ center Y) : y ^ 2 = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨π, hπs, hKZ, hKC, hK2⟩ := h
-  have : Finite (Open.Sz 1) := Finite.of_surjective π hπs
   obtain ⟨hsimp, hna⟩ := sz_one_simple_nonabelian
   obtain ⟨-, hker⟩ := isQuasisimple_of_isCoverOverTwo hna hπs hKZ hKC
   have hZ2 : ∀ z ∈ center Y, z ^ 2 = 1 := by

@@ -133,8 +133,9 @@ theorem exists_diag_lift {f : ℕ} [hf : Fact f.Prime] (hf2 : f ≠ 2) [Finite C
       have := Subgroup.card_subgroup_dvd_card π.range
       rwa [Nat.card_perm, Nat.card_fin] at this
     rw [hk] at hdvd ⊢
-    exact Nat.pow_le_pow_right hf.out.pos
-      ((padicValNat_dvd_iff_le (Nat.factorial_ne_zero n)).1 hdvd)
+    refine Nat.pow_le_pow_right hf.out.pos ?_
+    rw [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le (Nat.factorial_ne_zero n)).1 hdvd
   obtain ⟨g, hginj, -⟩ := exists_injective_ker hdet
   have hkerle : Nat.card π.ker ≤ Nat.card C ^ (n - 1) := by
     rw [← card_entryProd_ker (by omega : 1 ≤ n)]

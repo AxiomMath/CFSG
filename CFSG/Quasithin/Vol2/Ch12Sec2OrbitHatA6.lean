@@ -71,7 +71,7 @@ theorem hatA6_index_not_small {G : Type*} [Group G] [Finite G] (hG : Nat.card G 
     have : Fact (Nat.card (G ⧸ φ.ker)).Prime := ⟨by rw [← Subgroup.index]; exact hprime⟩
     have : IsCyclic (G ⧸ φ.ker) := isCyclic_of_prime_card rfl
     have : IsMulCommutative (G ⧸ φ.ker) := ⟨⟨fun a b => IsCyclic.commGroup.mul_comm a b⟩⟩
-    have hcomm := Abelianization.commutator_subset_ker (QuotientGroup.mk' φ.ker)
+    have hcomm := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' φ.ker)
     rw [hperf, QuotientGroup.ker_mk'] at hcomm
     have : φ.ker = ⊤ := top_le_iff.1 hcomm
     rw [this, Subgroup.index_top] at hge2

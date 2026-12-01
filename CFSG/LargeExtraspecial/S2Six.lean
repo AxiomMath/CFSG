@@ -141,14 +141,14 @@ section Sp
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {f : BilinForm (ZMod 2) V}
 variable [FiniteDimensional (ZMod 2) V]
-variable (ρ : TauCeti.BilinForm.isometryGroup f →* (M ≃ₗ[ZMod 2] M))
+variable (ρ : LinearMap.BilinForm.isometryGroup f →* (M ≃ₗ[ZMod 2] M))
 
 theorem timmesfeld_2_6_1_sp (hf : f.IsAlt) (hnd : f.Nondegenerate) : ∀ (m : ℕ)
     {F : Submodule (ZMod 2) V} {N : Submodule (ZMod 2) M} {p p₁ : V}, F ⊓ spPerp f F = ⊥ →
     1 ≤ m → finrank (ZMod 2) (spPerp f F) = 2 * m → SpInvariant ρ F N → p ∈ spPerp f F →
     p₁ ∈ spPerp f F → f p p₁ = 1 → SpRadDecomp ρ F N p p₁ → finrank (ZMod 2) N = 2 ^ m →
     ∀ φ : M →ₗ[ZMod 2] M, (∀ v ∈ N, φ v ∈ N) →
-    (∀ g : TauCeti.BilinForm.isometryGroup f, (g : V ≃ₗ[ZMod 2] V) ∈ fixGroup F → ∀ v ∈ N,
+    (∀ g : LinearMap.BilinForm.isometryGroup f, (g : V ≃ₗ[ZMod 2] V) ∈ fixGroup F → ∀ v ∈ N,
       φ (ρ g v) = ρ g (φ v)) → ∃ c : ZMod 2, ∀ v ∈ N, φ v = c • v := by
   intro m
   induction m using Nat.strong_induction_on with
@@ -194,7 +194,7 @@ theorem timmesfeld_2_6_1_sp (hf : f.IsAlt) (hnd : f.Nondegenerate) : ∀ (m : �
   obtain ⟨c₁, hc₁⟩ := hscal p₁ p hp₁F hpF hp₁p hD.symm (by rw [htwo.1, hdimW])
   obtain ⟨g, hg, hgp⟩ := exists_mem_spRadGen_apply_eq hf hnd hF hpF hp₁F hp0 hp₁0
   have hgS := spRadGen_le_spFix F hg
-  set g' : TauCeti.BilinForm.isometryGroup f := ⟨g, hgS.1⟩ with hg'
+  set g' : LinearMap.BilinForm.isometryGroup f := ⟨g, hgS.1⟩ with hg'
   have hmap := map_inf_fixOf_spRadFix ρ hf hnd hN g' hgS.2 hpF hp0
   have hgp' : (g' : V ≃ₗ[ZMod 2] V) p = p₁ := hgp
   rw [hgp'] at hmap
@@ -213,7 +213,7 @@ theorem timmesfeld_2_6_1_spGroup (hf : f.IsAlt) (hnd : f.Nondegenerate) {m : ℕ
     (hc : IsCompl (fixOf ρ (spPointRadical f p : Set (V ≃ₗ[ZMod 2] V)))
       (fixOf ρ (spPointRadical f p₁ : Set (V ≃ₗ[ZMod 2] V))))
     (hdimM : finrank (ZMod 2) M = 2 ^ m) {φ : M →ₗ[ZMod 2] M}
-    (hcomm : ∀ (g : TauCeti.BilinForm.isometryGroup f) (v : M), φ (ρ g v) = ρ g (φ v)) :
+    (hcomm : ∀ (g : LinearMap.BilinForm.isometryGroup f) (v : M), φ (ρ g v) = ρ g (φ v)) :
     ∃ c : ZMod 2, φ = c • LinearMap.id := by
   have hD : SpRadDecomp ρ ⊥ ⊤ p p₁ := by
     rw [SpRadDecomp, spRadFix_bot, spRadFix_bot, top_inf_eq, top_inf_eq]

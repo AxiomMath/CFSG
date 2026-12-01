@@ -41,7 +41,7 @@ theorem map_mem {p : ℕ} {P : Subgroup G} (hP : P.Normal) (ρ : Representation 
     have h2 := congrArg (Submodule.map (ρ g⁻¹)) h
     rw [Submodule.map_bot, ← Submodule.map_comp] at h2
     have : (ρ g⁻¹).comp (ρ g) = LinearMap.id := by
-      ext v; simp [← Module.End.mul_apply, ← map_mul]
+      ext v; simp [← mul_apply_eq_comp, ← map_mul]
     rw [this] at h2
     simpa using h2
 

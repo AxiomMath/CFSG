@@ -38,11 +38,13 @@ theorem centralizer_conj_eq (t x : G) :
   · intro h
     have e1 : x⁻¹⁻¹ * z * x⁻¹ * t = x⁻¹⁻¹ * (z * (x⁻¹ * t * x)) * x⁻¹ := by group
     have e2 : t * (x⁻¹⁻¹ * z * x⁻¹) = x⁻¹⁻¹ * ((x⁻¹ * t * x) * z) * x⁻¹ := by group
-    rw [e1, e2, h]
+    show (x⁻¹⁻¹ * z * x⁻¹) * t = t * (x⁻¹⁻¹ * z * x⁻¹)
+    rw [e1, h.eq, ← e2]
   · intro h
     have e1 : z * (x⁻¹ * t * x) = x⁻¹ * (x⁻¹⁻¹ * z * x⁻¹ * t) * x := by group
     have e2 : x⁻¹ * t * x * z = x⁻¹ * (t * (x⁻¹⁻¹ * z * x⁻¹)) * x := by group
-    rw [e1, e2, h]
+    show z * (x⁻¹ * t * x) = (x⁻¹ * t * x) * z
+    rw [e1, h.eq, ← e2]
 
 end Conj
 

@@ -100,6 +100,7 @@ theorem hsru_le_of_fixed {R V : Subgroup G} (hVR : V ≤ R) (hR2 : IsPGroup 2 �
   obtain ⟨k₂, hk₂⟩ : ∃ k, Nat.card W = 2 ^ k := (hR2.to_le hWR).exists_card_eq
   have hmemW : ∀ w : G, w ∈ W ↔ w ∈ V ∧ w * u = u * w := fun w => by
     rw [hW, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+    exact Iff.rfl
   have hnormW : ∀ w ∈ W, y * w * y⁻¹ ∈ W := fun w hw => by
     rw [hmemW] at hw ⊢
     exact ⟨hVy w hw.1, hcomm w hw.2⟩

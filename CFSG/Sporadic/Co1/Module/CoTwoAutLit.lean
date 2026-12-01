@@ -97,7 +97,7 @@ theorem forest_orbit
   obtain ⟨hi, hpt⟩ := hin
   obtain ⟨i, hidef⟩ : ∃ i, ((posTable 24 (orbitOf 2 98280).pts)[c]!).toNat = i := ⟨_, rfl⟩
   rw [hidef] at hi
-  try rw [hidef] at hpt
+  rw [hidef] at hpt
   have hcov := hF.cov i hi
   unfold covAt at hcov
   have hib : Nat.blt i 98280 = true := Nat.blt_eq.mpr hi
@@ -163,7 +163,7 @@ theorem aut_gens {D : AutW} (hD : AutOK D) {W : List (List ℕ)}
   exact pm_act hpm (htr l hl) v
 
 theorem v₂_mem_orbit0 : v₂ ∈ co1Orbit 0 :=
-  ⟨1, by simp only [map_one, Module.End.one_apply]; rfl⟩
+  ⟨1, by simp only [map_one, one_apply_eq_self]; rfl⟩
 
 theorem mem_stab_of_act {x : NativeSporadic.Co1} {c : ℕ} {GT : List ℕ} {l : ℕ}
     (hx : ∀ v, co1Act x (toVecD 24 v) = toVecD 24 (vmF 24 (getL 0 GT l) v))

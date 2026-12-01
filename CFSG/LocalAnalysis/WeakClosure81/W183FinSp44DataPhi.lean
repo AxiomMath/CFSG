@@ -77,6 +77,7 @@ theorem noE16 : ∀ r ∈ phiRows, r.1.length = 3 → ∀ w ∈ I2, w ∉ span2 
     ∃ g ∈ r.1, gmulE g w ≠ gmulE w g := by
   decide +kernel
 
+set_option synthInstance.maxSize 1024 in
 theorem rows_ok : ∀ r ∈ phiRows, (r.1.length = 2 ∨ r.1.length = 3) ∧ (∀ g ∈ r.1, g ∈ I2) ∧
     commInv r.1 = true ∧ nodupE (span2 r.1) = true ∧ (span2 r.1).length = 2 ^ r.1.length ∧
     (∀ x ∈ span2 r.1, x ∈ span2 (phiE :: r.1) ∧ gmulE phiE x ∈ span2 (phiE :: r.1)) ∧

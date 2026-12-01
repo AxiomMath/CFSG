@@ -47,7 +47,7 @@ instance stabSeries_normal (V Q : Subgroup G) [V.Normal] [Q.Normal] : (stabSerie
   conj_mem x hx g := by
     obtain ⟨hxc, hxq⟩ := hx
     refine ⟨?_, fun q hq => ?_⟩
-    · exact Subgroup.Normal.conj_mem inferInstance x hxc g
+    · exact Subgroup.Normal.conj_mem (H := Subgroup.centralizer (V : Set G)) x hxc g
     · have h1 := hxq (g⁻¹ * q * g) (by simpa using (inferInstance : Q.Normal).conj_mem q hq g⁻¹)
       have h2 := (inferInstance : V.Normal).conj_mem _ h1 g
       have e : g * ⁅x, g⁻¹ * q * g⁆ * g⁻¹ = ⁅g * x * g⁻¹, q⁆ := by

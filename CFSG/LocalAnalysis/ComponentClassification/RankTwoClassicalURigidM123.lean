@@ -86,7 +86,7 @@ theorem unitary_m123 [Finite K] [CharP K 2] (hf : 2 ≤ f) (hε : 2 ≤ ε)
   have hK2 : ⁅Xbar, Xbar⁆ = Xbar := by rw [hXbar, ← map_commutator, commutator_stabU h hR hf hε]
   have hK3 : Xbar ≤ centralizer ({Mbar} : Set (StatedProj (StatedSU (2 * 1 + ε) (2 ^ f) K))) := by
     rintro _ ⟨g, hg, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← hπM, ← map_mul, ← map_mul, hK1 g hg]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hπM, ← map_mul, ← map_mul, hK1 g hg]
   have hK4 := CFSG.Quasithin.le_perfectCore_of_perfect hK3 hK2
   set Sbar := (S : Subgroup (StatedSU (2 * 1 + ε) (2 ^ f) K)).map π with hSbar
   have hK5 : Sbar ≤ perfectCore (centralizer ({Mbar} :

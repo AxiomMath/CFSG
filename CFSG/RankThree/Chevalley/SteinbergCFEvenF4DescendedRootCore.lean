@@ -296,7 +296,7 @@ theorem even_F4_central_derived_layer_and_descended_root_local_core_odd {f : ℕ
     have hηx : η x = x := hη ▸ hfixx s hs
     have hηu : η u ∈ D := by
       rw [hD, mem_centralizer_singleton_iff] at hu ⊢
-      rw [← hηx, ← map_mul, ← map_mul, hu]
+      simpa only [hηx] using Commute.map hu η
     have hzR : z ∈ D ⊓ centralizer (R : Set (adjointGroup .F4 K)) := by
       refine Subgroup.mem_inf.2 ⟨hz ▸ mul_mem hηu (inv_mem hu),
         Subgroup.mem_centralizer_iff.2 fun r hr => ?_⟩

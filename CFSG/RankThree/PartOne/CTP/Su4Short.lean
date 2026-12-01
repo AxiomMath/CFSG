@@ -56,7 +56,7 @@ variable {V : Type*} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
 omit [FiniteDimensional K V] in
 theorem eq_smul_of_finrank_eq_one {S : Submodule K V} (hS : Module.finrank K S = 1) {v : V}
     (hv : v ∈ S) (hv0 : v ≠ 0) {w : V} (hw : w ∈ S) : ∃ c : K, w = c • v := by
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (⟨v, hv⟩ : S)
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨v, hv⟩ : S)
     (fun h => hv0 (congrArg Subtype.val h))).mp hS ⟨w, hw⟩
   exact ⟨c, (congrArg Subtype.val hc).symm⟩
 

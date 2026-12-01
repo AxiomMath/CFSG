@@ -504,7 +504,7 @@ theorem ker_proj_comp_gI (ha : a ≠ 0) :
       refine ⟨-1, by simp, ?_⟩
       rw [kron_one_injective h']
       ext i j
-      by_cases hij : i = j <;> simp [hij, one_apply]
+      by_cases hij : i = j <;> simp [hij]
   · rintro ⟨r, hr, hg⟩
     rw [Fintype.card_fin, pow_two] at hr
     rw [← hg]

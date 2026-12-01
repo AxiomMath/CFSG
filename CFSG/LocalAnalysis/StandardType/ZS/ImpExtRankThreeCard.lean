@@ -293,7 +293,7 @@ theorem finrank_commutatorSpace_le_two_of_mem_span {va vb vc : U}
     | one => intro v; simp
     | mul x y _ _ ihx ihy =>
       intro v
-      rw [LinearEquiv.mul_apply, show x (y v) - v = (x (y v) - y v) + (y v - v) by abel]
+      rw [mul_apply_eq_comp, show x (y v) - v = (x (y v) - y v) + (y v - v) by abel]
       exact Submodule.add_mem _ (ihx (y v)) (ihy v)
     | inv x _ ihx =>
       intro v

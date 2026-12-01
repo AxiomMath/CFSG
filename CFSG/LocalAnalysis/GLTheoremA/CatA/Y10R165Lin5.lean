@@ -66,7 +66,7 @@ theorem symm_apply_eq_self_of_apply_eq_self {g : V ≃ₗ[F] V} {u : V} (h : g u
     rintro g h ⟨hgU, hgT⟩ ⟨hhU, hhT⟩
     refine ⟨fun u hu => ?_, fun t ht => ?_⟩
     · change (((g : V ≃ₗ[F] V) * (h : V ≃ₗ[F] V)) u) = u
-      rw [LinearEquiv.mul_apply, hhU u hu, hgU u hu]
+      rw [mul_apply_eq_comp, hhU u hu, hgU u hu]
     · change (((g : V ≃ₗ[F] V) * (h : V ≃ₗ[F] V)) * t) = t * ((g : V ≃ₗ[F] V) * (h : V ≃ₗ[F] V))
       rw [mul_assoc, hhT t ht, ← mul_assoc, hgT t ht, mul_assoc]
   inv_mem' := by
@@ -102,7 +102,7 @@ theorem mapsTo_fixedBySet {T : Set (V ≃ₗ[F] V)} {g : V ≃ₗ[F] V}
   intro w hw
   rw [mem_fixedBySet] at hw ⊢
   intro t ht
-  rw [← LinearEquiv.mul_apply, ← hg t ht, LinearEquiv.mul_apply, hw t ht]
+  rw [← mul_apply_eq_comp, ← hg t ht, mul_apply_eq_comp, hw t ht]
 
 theorem mapsTo_fixedBySet_inv {T : Set (V ≃ₗ[F] V)} {g : V ≃ₗ[F] V}
     (hg : ∀ t ∈ T, g * t = t * g) : ∀ w ∈ fixedBySet T, g.symm w ∈ fixedBySet T := by
@@ -115,7 +115,7 @@ theorem mapsTo_fixedBySet_inv {T : Set (V ≃ₗ[F] V)} {g : V ≃ₗ[F] V}
   intro w hw
   rw [mem_fixedBySet] at hw ⊢
   intro t ht
-  rw [← LinearEquiv.mul_apply, ← hginv t ht, LinearEquiv.mul_apply, hw t ht]
+  rw [← mul_apply_eq_comp, ← hginv t ht, mul_apply_eq_comp, hw t ht]
 
 variable [FiniteDimensional F V]
 
@@ -209,7 +209,7 @@ noncomputable def restrictStabEquiv {U W : Submodule F V} (hc : IsCompl U W)
       have htu : t (u : V) ∈ U := hU t ht u u.2
       have htw : t (w : V) = (w : V) := hfixW t ht w w.2
       have hsw : ((s : W ≃ₗ[F] W) w : V) ∈ W := ((s : W ≃ₗ[F] W) w).2
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp]
       have h1 : t ((u : V) + (w : V)) = t (u : V) + (w : V) := by rw [map_add, htw]
       have e1 : t (u : V) = ((⟨t (u : V), htu⟩ : U) : V) := rfl
       have e2 : glue hc 1 (s : W ≃ₗ[F] W) ((u : V) + (w : V)) =

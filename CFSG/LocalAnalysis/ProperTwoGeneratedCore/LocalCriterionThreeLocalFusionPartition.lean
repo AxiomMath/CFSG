@@ -109,6 +109,7 @@ theorem normalizer_le_centralizer_of_class_intersection_singleton
       (show rightConjugateElem u g ∈ involutionPointClass u ∩
         (centralizerSylowImage u T : Set G) from ⟨⟨g, rfl⟩, hconjT⟩))
   apply Subgroup.mem_centralizer_singleton_iff.mpr
+  rw [commute_iff_eq]
   have hm := congrArg (fun x : G => g * x) heq
   simpa only [rightConjugateElem, mul_assoc, mul_inv_cancel_left] using hm.symm
 

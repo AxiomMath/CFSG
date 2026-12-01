@@ -136,7 +136,7 @@ def c2slomqnt_stab {n : ℕ} (φ : F →+* k) (v : Fin n ⊕ Fin n → k) :
     have ha' : (omPlusNatRep n φ) a v = v := ha
     have hb' : (omPlusNatRep n φ) b v = v := hb
     change (omPlusNatRep n φ) (a * b) v = v
-    rw [map_mul, Module.End.mul_apply, hb', ha']
+    rw [map_mul, mul_apply_eq_comp, hb', ha']
   inv_mem' := by
     intro a ha
     have ha' : (omPlusNatRep n φ) a v = v := ha
@@ -144,7 +144,7 @@ def c2slomqnt_stab {n : ℕ} (φ : F →+* k) (v : Fin n ⊕ Fin n → k) :
     have h1 : (omPlusNatRep n φ) a⁻¹ * (omPlusNatRep n φ) a = 1 := by
       rw [← map_mul, inv_mul_cancel, map_one]
     have h2 : (omPlusNatRep n φ) a⁻¹ ((omPlusNatRep n φ) a v) = v := by
-      rw [← Module.End.mul_apply, h1, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, h1, one_apply_eq_self]
     rwa [ha'] at h2
 
 omit [CharP k 2] in

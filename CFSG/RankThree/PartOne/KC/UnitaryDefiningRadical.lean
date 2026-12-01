@@ -46,8 +46,10 @@ theorem normalPrimeComplementsTrivial_of_radical_data (hp3 : 3 < p) (hn : 3 ≤ 
     ?_ ?_ ?_ ?_ B hB S hSC hSn hSp
   ·
     rintro _ ⟨r, hr, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul,
-      ← QuotientGroup.mk_mul, hRu r hr]
+    simp only [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]
+    simpa only [QuotientGroup.mk'_apply, QuotientGroup.mk_mul] using
+      congrArg (QuotientGroup.mk' (normOneScalars h (gramSU h (C : Matrix (Fin n) (Fin n) K)) n))
+        (hRu r hr)
   ·
     rintro _ ⟨r, hr, rfl⟩
     rw [← map_pow, hRp r hr, map_one]

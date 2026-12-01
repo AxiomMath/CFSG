@@ -529,7 +529,7 @@ private def ccOrbit (n : ℕ) (θ e : Fin (n / 2) → ℤ) : Prop :=
     toStd n (weylAction (isFiniteType_cartan n) w θ) = e
 
 private theorem ccOrbit_self {n : ℕ} (θ : Fin (n / 2) → ℤ) : ccOrbit n θ (toStd n θ) :=
-  ⟨1, by rw [map_one, Module.End.one_apply]⟩
+  ⟨1, by rw [map_one, one_apply_eq_self]⟩
 
 private theorem ccOrbit_geo_stdRefl {n : ℕ} {θ e : Fin (n / 2) → ℤ} (h : ccOrbit n θ e)
     (k : Fin (n / 2)) : ccOrbit n θ (geo_stdRefl k e) := by

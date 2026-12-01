@@ -45,12 +45,12 @@ theorem isCompl_ker_involution_of_two_ne_zero (h2 : (2 : F) ≠ 0) (f : V →ₗ
   · rw [codisjoint_iff, Submodule.eq_top_iff']
     intro v
     have ha : (2 : F)⁻¹ • (v + f v) ∈ LinearMap.ker (f - 1) := by
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self]
       have hfa : f ((2 : F)⁻¹ • (v + f v)) = (2 : F)⁻¹ • (v + f v) := by
         rw [map_smul, map_add, hff, add_comm]
       rw [hfa, sub_self]
     have hb : (2 : F)⁻¹ • (v - f v) ∈ LinearMap.ker (f + 1) := by
-      rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply]
+      rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self]
       have hfb : f ((2 : F)⁻¹ • (v - f v)) = -((2 : F)⁻¹ • (v - f v)) := by
         rw [map_smul, map_sub, hff, show f v - v = -(v - f v) by abel, smul_neg]
       rw [hfb, neg_add_cancel]
@@ -74,12 +74,12 @@ theorem charpoly_involution (h2 : (2 : F) ≠ 0) (f : V →ₗ[F] V) (hf : f ∘
   have hfa : ∀ a : Kp, f (a : V) = a := by
     intro a
     have ha : (f - 1) (a : V) = 0 := LinearMap.mem_ker.mp a.2
-    rw [LinearMap.sub_apply, Module.End.one_apply] at ha
+    rw [LinearMap.sub_apply, one_apply_eq_self] at ha
     exact sub_eq_zero.mp ha
   have hfb : ∀ b : Km, f (b : V) = -b := by
     intro b
     have hb : (f + 1) (b : V) = 0 := LinearMap.mem_ker.mp b.2
-    rw [LinearMap.add_apply, Module.End.one_apply] at hb
+    rw [LinearMap.add_apply, one_apply_eq_self] at hb
     exact add_eq_zero_iff_eq_neg.mp hb
   have hconj : e.conj g = f := by
     ext v

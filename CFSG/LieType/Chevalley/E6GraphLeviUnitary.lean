@@ -29,7 +29,7 @@ theorem map_graphSL {K' : Type} [Field K'] (σ : K →+* K') (B : SpecialLinearG
       graphSL K' (Matrix.SpecialLinearGroup.map σ B) := by
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_graphSL, coe_graphSL, ← map_inv,
-    Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, RingHom.mapMatrix_apply,
+    Matrix.SpecialLinearGroup.map_apply_coe,
     Matrix.map_mul, Matrix.map_mul, antiId_map, Matrix.transpose_map]
 
 theorem graphSL_graphSL (B : SpecialLinearGroup (Fin 6) K) : graphSL K (graphSL K B) = B := by
@@ -69,7 +69,7 @@ theorem mem_unitarySL_iff {B : SpecialLinearGroup (Fin 6) K} :
     rw [hN, hN', ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel,
       Matrix.SpecialLinearGroup.coe_one]
   have hNmap : N = (B : Matrix (Fin 6) (Fin 6) K).map σ := by
-    rw [hN, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    rw [hN, Matrix.SpecialLinearGroup.map_apply_coe]
   have hψ : ((unitaryTwist σ B : SpecialLinearGroup (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) =
       antiId K * N'ᵀ * antiId K := coe_graphSL _
   rw [← hNmap]
@@ -97,7 +97,7 @@ theorem map_map_of_involutive (hσσ : ∀ c, σ (σ c) = c) (B : SpecialLinearG
     Matrix.SpecialLinearGroup.map σ (Matrix.SpecialLinearGroup.map σ B) = B := by
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.map_apply_coe,
-    RingHom.mapMatrix_apply, RingHom.mapMatrix_apply, Matrix.map_map]
+    Matrix.map_map]
   ext i j
   exact hσσ _
 
@@ -182,7 +182,7 @@ section Finite
 
 open CFSG.LieType.Universal.Unitary CFSG.LieType.BorelTits CFSG.Assembly.LowTwoRank
 
-variable [Finite K] {f : ℕ} [Fact (Nat.Prime 2)] [CharP K 2]
+variable [Finite K] {f : ℕ} [CharP K 2]
 
 theorem conjTr_unitaryInvolution (hσ : ∀ c, σ c = c ^ 2 ^ f) (M : Matrix (Fin 6) (Fin 6) K) :
     conjTr (unitaryInvolution K 2 f) M = (M.map σ)ᵀ := by

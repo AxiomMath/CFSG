@@ -28,7 +28,7 @@ private theorem w183b2_rho_injective (ρ : Representation k G Q) (d : G) :
     Function.Injective (ρ d) := by
   have hl : Function.LeftInverse (ρ d⁻¹) (ρ d) := by
     intro u
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   exact hl.injective
 
 private theorem w183b2_conj_mul (ρ : Representation k G Q) (n d : G) :
@@ -63,7 +63,7 @@ private theorem w183b2_map_translate_le {ρ : Representation k G Q} {A₁ A₂ �
   rintro _ ⟨w, hw, rfl⟩
   obtain ⟨u, hu, rfl⟩ := Submodule.mem_map.mp hw
   have h1 : ρ n (ρ d u) = ρ d (ρ (d⁻¹ * n * d) u) := by
-    simpa only [Module.End.mul_apply] using
+    simpa only [mul_apply_eq_comp] using
       congrArg (fun F : Module.End k Q => F u) (w183b2_conj_mul ρ n d)
   rw [h1]
   exact Submodule.mem_map.mpr ⟨ρ (d⁻¹ * n * d) u,
@@ -124,7 +124,7 @@ theorem w183b2_simple_translate {ρ : Representation k G Q} {A₁ A₂ Δ : Subg
       intro n hn w hw
       obtain ⟨v, hv, rfl⟩ := Submodule.mem_map.mp hw
       have h1 : ρ n (ρ d⁻¹ v) = ρ d⁻¹ (ρ (d * n * d⁻¹) v) := by
-        simpa only [Module.End.mul_apply] using
+        simpa only [mul_apply_eq_comp] using
           congrArg (fun F : Module.End k Q => F v) (w183b2_conj_mul_inv ρ n d)
       rw [h1]
       exact Submodule.mem_map.mpr ⟨ρ (d * n * d⁻¹) v,
@@ -133,7 +133,7 @@ theorem w183b2_simple_translate {ρ : Representation k G Q} {A₁ A₂ Δ : Subg
       rintro w ⟨v, hv, rfl⟩
       obtain ⟨u, hu, rfl⟩ := Submodule.mem_map.mp (hle hv)
       have h2 : ρ d⁻¹ (ρ d u) = u := by
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
       rwa [h2]
     rcases hUmin (V.map (ρ d⁻¹)) hVinv' hle' with hbot | hU'
     · left
@@ -146,8 +146,8 @@ theorem w183b2_simple_translate {ρ : Representation k G Q} {A₁ A₂ Δ : Subg
       have hmapid : (V.map (ρ d⁻¹)).map (ρ d) = V := by
         have hcomp : (ρ d).comp (ρ d⁻¹) = LinearMap.id := by
           ext w
-          rw [LinearMap.comp_apply, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one,
-            Module.End.one_apply]
+          rw [LinearMap.comp_apply, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+            one_apply_eq_self]
           rfl
         rw [← Submodule.map_comp, hcomp, Submodule.map_id]
       rw [← hmapid, hU']
@@ -171,7 +171,7 @@ theorem w183b2_cover_translates {ρ : Representation k G Q} {A₁ A₂ Δ : Subg
     obtain ⟨u, hu, rfl⟩ := Submodule.mem_map.mp hw
     have hmem : ρ d (ρ (e : G) u) ∈ U.map (ρ (d * (e : G))) := by
       refine Submodule.mem_map.mpr ⟨u, hu, ?_⟩
-      simp only [map_mul, Module.End.mul_apply]
+      simp only [map_mul, mul_apply_eq_comp]
     exact le_iSup (fun f : Δ => U.map (ρ (f : G)))
       ⟨d * (e : G), Δ.mul_mem hd e.2⟩ hmem
   let St : Subgroup G :=
@@ -180,10 +180,10 @@ theorem w183b2_cover_translates {ρ : Representation k G Q} {A₁ A₂ Δ : Subg
         intro a b ha hb s hs
         refine ⟨?_, ?_⟩
         · have h2 : ρ a (ρ b s) ∈ S := (ha (ρ b s) (hb s hs).1).1
-          simpa only [map_mul, Module.End.mul_apply] using h2
+          simpa only [map_mul, mul_apply_eq_comp] using h2
         · have h2 : ρ b⁻¹ (ρ a⁻¹ s) ∈ S := (hb (ρ a⁻¹ s) (ha s hs).2).2
           have h3 : ρ (a * b)⁻¹ s = ρ b⁻¹ (ρ a⁻¹ s) := by
-            rw [mul_inv_rev, map_mul, Module.End.mul_apply]
+            rw [mul_inv_rev, map_mul, mul_apply_eq_comp]
           rw [h3]
           exact h2
       one_mem' := by
@@ -239,16 +239,16 @@ theorem w183b2_stab_triv {ρ : Representation k G Q} {A₁ A₂ Δ : Subgroup G}
     have hker : (⨆ e ∈ Δ, U.map (ρ e)) ≤ LinearMap.ker (ρ f - 1) := by
       refine iSup_le (fun e => iSup_le (fun he => ?_))
       rintro w ⟨u, hu, rfl⟩
-      simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       have hcomm : ρ f (ρ e u) = ρ e (ρ f u) := by
-        simpa only [Module.End.mul_apply] using
+        simpa only [mul_apply_eq_comp] using
           congrArg (fun F : Module.End k Q => F u) (w183b2_rho_comm h hf he)
       rw [hcomm, hfixU u hu]
     intro q
     have hq : q ∈ (⨆ e ∈ Δ, U.map (ρ e)) := by
       rw [w183b2_cover_translates h hU]
       exact Submodule.mem_top
-    simpa only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    simpa only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       using hker hq
   exact h.faith f hf hfixall
 
@@ -277,7 +277,7 @@ theorem w183b2_twist_iso {ρ : Representation k G Q} {A₁ A₂ Δ : Subgroup G}
       obtain ⟨u', hu', heu'⟩ := Submodule.mem_map.mp heu
       have hthis : e' u = ρ (x⁻¹ * y) u' := by
         rw [he'_apply, ← heu']
-        simp only [← Module.End.mul_apply, ← map_mul]
+        simp only [← mul_apply_eq_comp, ← map_mul]
       rw [hthis]
       exact Submodule.mem_map.mpr ⟨u', hu', rfl⟩
     · rintro ⟨u, hu, rfl⟩
@@ -289,22 +289,22 @@ theorem w183b2_twist_iso {ρ : Representation k G Q} {A₁ A₂ Δ : Subgroup G}
       have hφv : φ (φ.symm v) = v := LinearEquiv.apply_symm_apply φ v
       have hthis : e' (φ.symm v) = ρ (x⁻¹ * y) u := by
         rw [he'_apply, hφv, hv]
-        simp only [← Module.End.mul_apply, ← map_mul]
+        simp only [← mul_apply_eq_comp, ← map_mul]
       exact hthis
   · intro n hn u v huv
     have hn' : x * n * x⁻¹ ∈ A₁ ⊔ A₂ := hN.conj_mem n hn x
     have hrel : ρ (x * n * x⁻¹) ((φ u : U.map (ρ x)) : Q) = ((φ v : U.map (ρ x)) : Q) := by
       rw [Submodule.coe_equivMapOfInjective_apply, Submodule.coe_equivMapOfInjective_apply]
       rw [show ρ x (v : Q) = ρ x (ρ n (u : Q)) from by rw [huv]]
-      simpa only [Module.End.mul_apply] using
+      simpa only [mul_apply_eq_comp] using
         congrArg (fun F : Module.End k Q => F (u : Q)) (w183b2_conj_mul_left ρ n x)
     have hev : e (φ v) = ρ (x * n * x⁻¹) (e (φ u)) :=
       he_lin (x * n * x⁻¹) hn' (φ u) (φ v) hrel
     calc e' v = ρ x⁻¹ (e (φ v)) := he'_apply v
       _ = ρ x⁻¹ (ρ (x * n * x⁻¹) (e (φ u))) := by rw [hev]
-      _ = (ρ x⁻¹ * ρ (x * n * x⁻¹)) (e (φ u)) := by rw [Module.End.mul_apply]
+      _ = (ρ x⁻¹ * ρ (x * n * x⁻¹)) (e (φ u)) := by rw [mul_apply_eq_comp]
       _ = (ρ n * ρ x⁻¹) (e (φ u)) := by rw [w183b2_conj_mul_left_inv]
-      _ = ρ n (ρ x⁻¹ (e (φ u))) := by rw [Module.End.mul_apply]
+      _ = ρ n (ρ x⁻¹ (e (φ u))) := by rw [mul_apply_eq_comp]
       _ = ρ n (e' u) := by rw [he'_apply]
 
 end CFSG.LocalAnalysis.WeakClosure81

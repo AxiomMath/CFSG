@@ -309,7 +309,7 @@ private theorem gRank_fold {G : Mats} (hc : G.c = rep 1 128 112) (hrm : G.rm = 2
       rw [e, Nat.testBit_xor]
       cases hb1 : (g i).testBit p <;> cases hb2 : (g i).testBit j <;>
         cases hb3 : (g t).testBit j <;> simp [hb3]
-      all_goals decide
+      decide
     have hU'p : ∀ u ∈ rv g' '' {i | i < t}, u ⟨p, hp112⟩ = 0 := by
       rintro _ ⟨i, hi, rfl⟩
       rw [hrv' i hi, Pi.add_apply, Pi.smul_apply, hwp, smul_eq_mul, mul_one]

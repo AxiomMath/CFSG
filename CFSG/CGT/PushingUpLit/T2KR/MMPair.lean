@@ -133,7 +133,7 @@ theorem relIndex_sq_le_card_of_commute (X : Subgroup G) (hX : X ≤ L ⊔ QM L M
       have h1 : Classical.choose (hr r) / s₀ = Classical.choose (hr r') / s₀ :=
         congrArg Subtype.val h
       have h2 : Classical.choose (hr r) = Classical.choose (hr r') :=
-        (div_left_inj' hs₀ne).1 h1
+        (div_left_inj₀ hs₀ne).1 h1
       apply Subtype.ext
       rw [(Classical.choose_spec (hr r)).1, (Classical.choose_spec (hr r')).1, h2]
     have hcard := Nat.card_le_card_of_injective f hf

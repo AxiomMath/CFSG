@@ -234,7 +234,7 @@ theorem false_of_mul_eq_pow_mul {W : Type*} [AddCommGroup W] [Module F W]
     refine LinearMap.ext fun w => ?_
     obtain ⟨v, rfl⟩ := hm w
     have h' := LinearMap.congr_fun h v
-    rw [LinearMap.zero_apply, Module.End.mul_apply] at h'
+    rw [LinearMap.zero_apply, mul_apply_eq_comp] at h'
     rw [LinearMap.zero_apply]
     exact h'.symm
   have hPcomp : P ∣ P.comp (X ^ (r ^ a - 1)) :=

@@ -91,7 +91,7 @@ theorem Ortho6.La_comm (h : Ortho6 Q p) (h2 : (2 : F) ≠ 0) (hxy : x * x + y * 
     simp only [map_add, map_smul, map_neg, p1_0, p1_1, p1_2, p1_3, p1_4, p1_5, p2_0, p2_1, p2_2,
       p2_3, p2_4, p2_5, hw1, hw2]
   refine LinearEquiv.ext fun u => ?_
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   have := key (polar Q u (p 0) / 2) (polar Q u (p 1) / 2) (polar Q u (p 2) / 2)
     (polar Q u (p 3) / 2) (polar Q u (p 4) / 2) (polar Q u (p 5) / 2) _ (h.decomp h2 u)
   rwa [add_sub_cancel] at this
@@ -115,7 +115,7 @@ theorem Ortho6.not_scalar (h : Ortho6 Q p) (h2 : (2 : F) ≠ 0) (hxy : x * x + y
   have p2_2 : F₂.La r0 (p 2) = p 2 := p2_p _ (by simp [e]) (by simp [e]) (by simp [e]) (by simp [e])
   have h0 := hμ (p 0)
   have h2' := hμ (p 2)
-  simp only [LinearEquiv.mul_apply, p1_0, p1_1, p1_2, p1_3, p2_0, p2_1, p2_2, map_neg, neg_neg]
+  simp only [mul_apply_eq_comp, p1_0, p1_1, p1_2, p1_3, p2_0, p2_1, p2_2, map_neg, neg_neg]
     at h0 h2'
   have hp0 : p 0 ≠ 0 := by
     intro hz

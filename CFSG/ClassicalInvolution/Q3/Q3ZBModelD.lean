@@ -19,7 +19,7 @@ open Matrix
 @[expose] noncomputable def DHub : Subgroup (StatedSp 2 F3) := Subgroup.centralizer {tHub}
 
 theorem mem_DHub {g : StatedSp 2 F3} : g ∈ DHub ↔ g * tHub = tHub * g := by
-  rw [DHub, Subgroup.mem_centralizer_singleton_iff]
+  rw [DHub, Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]
 
 theorem entries_of_mem_DHub {g : StatedSp 2 F3} (hg : g ∈ DHub) :
     mat 2 F3 g (Sum.inl 1) (Sum.inl 0) = 0 ∧ mat 2 F3 g (Sum.inr 0) (Sum.inl 0) = 0 ∧

@@ -91,13 +91,13 @@ theorem card_le_two_pow_finrank (h2 : (2 : K) ≠ 0) (n : ℕ) :
       intro f hf v hv
       rw [hWp_mem] at hv ⊢
       have := congrArg (fun T : End K V => T v) (hS2 g hgS f hf)
-      simp only [Module.End.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       rw [this, hv]
     have hpresM : ∀ f ∈ S, ∀ v ∈ Wm, f v ∈ Wm := by
       intro f hf v hv
       rw [hWm_mem] at hv ⊢
       have := congrArg (fun T : End K V => T v) (hS2 g hgS f hf)
-      simp only [Module.End.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       rw [this, hv, map_neg]
     let rP : End K V → End K Wp := fun f =>
       if h : ∀ v ∈ Wp, f v ∈ Wp then f.restrict h else 0
@@ -121,7 +121,7 @@ theorem card_le_two_pow_finrank (h2 : (2 : K) ≠ 0) (n : ℕ) :
       have h1 := rP_apply f hf (rP f v)
       have h2 := rP_apply f hf v
       have h3 := congrArg (fun T : End K V => T v) (hS1 f hf)
-      simp only [Module.End.mul_apply, Module.End.one_apply] at h3 ⊢
+      simp only [mul_apply_eq_comp, one_apply_eq_self] at h3 ⊢
       rw [h1, h2, h3]
     have hrM1 : ∀ f ∈ S, rM f * rM f = 1 := by
       intro f hf
@@ -131,7 +131,7 @@ theorem card_le_two_pow_finrank (h2 : (2 : K) ≠ 0) (n : ℕ) :
       have h1 := rM_apply f hf (rM f v)
       have h2 := rM_apply f hf v
       have h3 := congrArg (fun T : End K V => T v) (hS1 f hf)
-      simp only [Module.End.mul_apply, Module.End.one_apply] at h3 ⊢
+      simp only [mul_apply_eq_comp, one_apply_eq_self] at h3 ⊢
       rw [h1, h2, h3]
     have hrPc : ∀ f ∈ S, ∀ f' ∈ S, rP f * rP f' = rP f' * rP f := by
       intro f hf f' hf'
@@ -143,7 +143,7 @@ theorem card_le_two_pow_finrank (h2 : (2 : K) ≠ 0) (n : ℕ) :
       have h1' := rP_apply f' hf' (rP f v)
       have h2' := rP_apply f hf v
       have h3 := congrArg (fun T : End K V => T v) (hS2 f hf f' hf')
-      simp only [Module.End.mul_apply] at h3 ⊢
+      simp only [mul_apply_eq_comp] at h3 ⊢
       rw [h1, h2, h1', h2', h3]
     have hrMc : ∀ f ∈ S, ∀ f' ∈ S, rM f * rM f' = rM f' * rM f := by
       intro f hf f' hf'
@@ -155,7 +155,7 @@ theorem card_le_two_pow_finrank (h2 : (2 : K) ≠ 0) (n : ℕ) :
       have h1' := rM_apply f' hf' (rM f v)
       have h2' := rM_apply f hf v
       have h3 := congrArg (fun T : End K V => T v) (hS2 f hf f' hf')
-      simp only [Module.End.mul_apply] at h3 ⊢
+      simp only [mul_apply_eq_comp] at h3 ⊢
       rw [h1, h2, h1', h2', h3]
     have hP : (S.image rP).card ≤ 2 ^ finrank K Wp :=
       ih (finrank K Wp) (by omega) Wp rfl (S.image rP)

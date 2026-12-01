@@ -73,7 +73,7 @@ theorem sigma_count_abstract {Y : Type} [Group Y] [Finite Y] (I N : Subgroup Y) 
       exact J.mul_mem (hiJ i hi) (J.zpow_mem hxJ k)
     rw [htop, index_top] at hJ2
     exact absurd hJ2 (by norm_num)
-  have hσ : ∀ i ∈ I, x * i * x⁻¹ ∈ I := fun i hi => Normal.conj_mem inferInstance i hi x
+  have hσ : ∀ i ∈ I, x * i * x⁻¹ ∈ I := fun i hi => (inferInstance : I.Normal).conj_mem i hi x
   have key : ∀ i ∈ I, ((i * x : Y) : Y ⧸ N) ^ 2 = 1 ↔ i * (x * i * x⁻¹) = 1 := by
     intro i hi
     rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, sq_mul_eq]
@@ -108,7 +108,7 @@ theorem sigma_count_abstract {Y : Type} [Group Y] [Finite Y] (I N : Subgroup Y) 
     have h' : ((i * x : Y) : Y ⧸ N) = ((j * x : Y) : Y ⧸ N) := congrArg Subtype.val h
     have h1 : (i * x)⁻¹ * (j * x) ∈ N := QuotientGroup.eq.mp h'
     have h2 : i⁻¹ * j ∈ N := by
-      have h4 := Normal.conj_mem inferInstance _ h1 x
+      have h4 := (inferInstance : N.Normal).conj_mem _ h1 x
       have e : x * ((i * x)⁻¹ * (j * x)) * x⁻¹ = i⁻¹ * j := by group
       rwa [e] at h4
     have h3 : i⁻¹ * j ∈ I ⊓ N := ⟨I.mul_mem (I.inv_mem hi) hj, h2⟩

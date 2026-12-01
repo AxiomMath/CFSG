@@ -259,7 +259,7 @@ theorem exists_weyl_commutant_character {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
   have hmul (g k : H) : μ (g * k) = μ g * μ k := by
     apply (huniq (g * k) _ ?_).symm
     intro i v
-    rw [map_mul, LinearEquiv.mul_apply, hμ, hμ, mul_assoc]
+    rw [map_mul, mul_apply_eq_comp, hμ, hμ, mul_assoc]
   let mu : H →* (ZMod p)ˣ := MonoidHom.mk'
     (fun g => Units.mk0 (μ g) (hμne g)) (fun g k => Units.ext (hmul g k))
   refine ⟨mu, fun g i v => hμ g i v, ?_⟩

@@ -13,19 +13,19 @@ open Subgroup Module QuadraticMap CFSG.RankThree.Literature.FSmith
 open scoped commutatorElement
 
 variable {C : Type} [Group C] {Q : Subgroup C} [hQn : Q.Normal] [Finite Q]
-  [Module (ZMod 2) (Additive (Abelianization Q))]
+  [Module (ZMod 2) (Additive (Group.Abelianization Q))]
 
 @[expose] def CrossedHomVanishing (hE : IsExtraspecialPGroup 2 Q) (L : Subgroup C) : Prop :=
-  ∀ d : L → Additive (Abelianization Q),
+  ∀ d : L → Additive (Group.Abelianization Q),
     (∀ l l' : L, d (l * l') = d l +
       ((extraspecialConjOrth hE hQn (l : C) : TauCeti.QuadraticMap.orthogonalGroup
-        (extraspecialQuadForm hE)) : Additive (Abelianization Q) ≃ₗ[ZMod 2]
-          Additive (Abelianization Q)) (d l')) →
+        (extraspecialQuadForm hE)) : Additive (Group.Abelianization Q) ≃ₗ[ZMod 2]
+          Additive (Group.Abelianization Q)) (d l')) →
     (∀ x : L, (x : C) ∈ Q → d x = 0) →
-    ∃ v : Additive (Abelianization Q), ∀ l : L, d l =
+    ∃ v : Additive (Group.Abelianization Q), ∀ l : L, d l =
       ((extraspecialConjOrth hE hQn (l : C) : TauCeti.QuadraticMap.orthogonalGroup
-        (extraspecialQuadForm hE)) : Additive (Abelianization Q) ≃ₗ[ZMod 2]
-          Additive (Abelianization Q)) v + v
+        (extraspecialQuadForm hE)) : Additive (Group.Abelianization Q) ≃ₗ[ZMod 2]
+          Additive (Group.Abelianization Q)) v + v
 
 theorem exists_conj_of_forall_mem_centerOf {L : Subgroup C} (hE : IsExtraspecialPGroup 2 Q)
     (hCQ : centralizer (Q : Set C) ≤ Q) (hQL : Q ≤ L) (hperf : commutator L = ⊤)
@@ -33,15 +33,15 @@ theorem exists_conj_of_forall_mem_centerOf {L : Subgroup C} (hE : IsExtraspecial
     (hγ : ∀ x : L, (x : C) ∈ Q → ((γ x : L) : C) * (x : C)⁻¹ ∈ centerOf Q) :
     ∃ q ∈ Q, ∀ l : L, ((γ l : L) : C) = q * (l : C) * q⁻¹ := by
   classical
-  let π : Q → Additive (Abelianization Q) := fun x => Additive.ofMul (Abelianization.of x)
-  let ρ : C → (Additive (Abelianization Q) ≃ₗ[ZMod 2] Additive (Abelianization Q)) :=
-    fun g => (extraspecialConjOrth hE hQn g : Additive (Abelianization Q) ≃ₗ[ZMod 2]
-      Additive (Abelianization Q))
+  let π : Q → Additive (Group.Abelianization Q) := fun x => Additive.ofMul (Group.Abelianization.of x)
+  let ρ : C → (Additive (Group.Abelianization Q) ≃ₗ[ZMod 2] Additive (Group.Abelianization Q)) :=
+    fun g => (extraspecialConjOrth hE hQn g : Additive (Group.Abelianization Q) ≃ₗ[ZMod 2]
+      Additive (Group.Abelianization Q))
   have hπmul : ∀ x y : Q, π (x * y) = π x + π y := fun x y => ofMul_of_mul x y
   have hπzero : ∀ x : Q, π x = 0 ↔ x ∈ Subgroup.center Q := fun x => ofMul_of_eq_zero_iff hE x
   have hπinv : ∀ x : Q, π (x⁻¹) = -π x := by
     intro x
-    change Additive.ofMul (Abelianization.of x⁻¹) = -Additive.ofMul (Abelianization.of x)
+    change Additive.ofMul (Group.Abelianization.of x⁻¹) = -Additive.ofMul (Group.Abelianization.of x)
     rw [map_inv, ofMul_inv]
   have hπ_eq_iff : ∀ a b : Q, π a = π b ↔ (a : C) * (b : C)⁻¹ ∈ centerOf Q := by
     intro a b
@@ -89,13 +89,13 @@ theorem exists_conj_of_forall_mem_centerOf {L : Subgroup C} (hE : IsExtraspecial
       _ = ρ (l : C) (π x) := by rw [extraspecialConjOrth_apply]
   have step1 : ∀ l : L, ρ ((γ l : L) : C) = ρ (l : C) := fun l =>
     congrArg (fun x : TauCeti.QuadraticMap.orthogonalGroup (extraspecialQuadForm hE) =>
-      (x : Additive (Abelianization Q) ≃ₗ[ZMod 2] Additive (Abelianization Q))) (step1O l)
+      (x : Additive (Group.Abelianization Q) ≃ₗ[ZMod 2] Additive (Group.Abelianization Q))) (step1O l)
   have hmem : ∀ l : L, ((γ l : L) : C) * (l : C)⁻¹ ∈ Q := by
     intro l
     refine mem_of_extraspecialConjOrth_eq_one hE hQn hCQ ?_
     rw [map_mul, map_inv, step1O l, mul_inv_cancel]
   let u : L → Q := fun l => ⟨((γ l : L) : C) * (l : C)⁻¹, hmem l⟩
-  let d : L → Additive (Abelianization Q) := fun l => π (u l)
+  let d : L → Additive (Group.Abelianization Q) := fun l => π (u l)
   have hd : ∀ l l' : L, d (l * l') = d l + ρ (l : C) (d l') := by
     intro l l'
     have hu : u (l * l') = u l * conjAut hQn (l : C) (u l') := by
@@ -120,11 +120,11 @@ theorem exists_conj_of_forall_mem_centerOf {L : Subgroup C} (hE : IsExtraspecial
     have h := hv l
     rw [← hq] at h
     exact h
-  have hVaddself : ∀ vv : Additive (Abelianization Q), vv + vv = 0 := by
+  have hVaddself : ∀ vv : Additive (Group.Abelianization Q), vv + vv = 0 := by
     intro vv
     have h2 : (2 : ZMod 2) = 0 := by decide
     rw [← two_smul (ZMod 2) vv, h2, zero_smul]
-  have hVneg : ∀ vv : Additive (Abelianization Q), -vv = vv := by
+  have hVneg : ∀ vv : Additive (Group.Abelianization Q), -vv = vv := by
     intro vv
     calc -vv = -vv + 0 := (add_zero _).symm
       _ = -vv + (vv + vv) := by rw [hVaddself vv]
@@ -212,7 +212,7 @@ theorem exists_conj_of_forall_mem_centerOf {L : Subgroup C} (hE : IsExtraspecial
         dsimp only [μ]
         simp
       map_mul' := fun l l' => Subtype.ext (hμmul l l') }
-  have hker : commutator L ≤ M.ker := Abelianization.commutator_subset_ker M
+  have hker : commutator L ≤ M.ker := Group.Abelianization.commutator_le_ker M
   have hM1 : ∀ l : L, M l = 1 := fun l =>
     MonoidHom.mem_ker.1 (hker (by rw [hperf]; exact Subgroup.mem_top l))
   refine ⟨(q : C), q.2, fun l => ?_⟩

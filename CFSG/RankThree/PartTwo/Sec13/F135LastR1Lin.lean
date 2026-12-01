@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec13.Item13Res7ProofGL
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -204,18 +205,18 @@ theorem r1_dim_ge_four {Y : Type*} [Group Y] [Finite Y] (O : Subgroup Y)
     have hle2 := Nat.le_of_dvd (by norm_num) hdvd
     omega
 
-theorem r1p_not_seven_dvd_GL [Fact (Nat.Prime 5)] (d : ℕ) (hd : d ≤ 4) :
+theorem r1p_not_seven_dvd_GL (d : ℕ) (hd : d ≤ 4) :
     ¬ 7 ∣ Nat.card (GL (Fin d) (ZMod 5)) := by
   rw [Matrix.card_GL_field, ZMod.card]
   interval_cases d <;> decide
 
-theorem r1p_card_units_end [Fact (Nat.Prime 5)] (W : Type*) [AddCommGroup W]
+theorem r1p_card_units_end (W : Type*) [AddCommGroup W]
     [Module (ZMod 5) W] [FiniteDimensional (ZMod 5) W] :
     Nat.card (Module.End (ZMod 5) W)ˣ = Nat.card (GL (Fin (Module.finrank (ZMod 5) W)) (ZMod 5)) :=
   Nat.card_congr
     (Units.mapEquiv (LinearMap.toMatrixAlgEquiv (Module.finBasis (ZMod 5) W)).toMulEquiv).toEquiv
 
-theorem r1_not_five [Fact (Nat.Prime 5)] {Y : Type*} [Group Y] [Finite Y] {W : Type*} [AddCommGroup W]
+theorem r1_not_five {Y : Type*} [Group Y] [Finite Y] {W : Type*} [AddCommGroup W]
     [Module (ZMod 5) W] [FiniteDimensional (ZMod 5) W] (hW : Module.finrank (ZMod 5) W ≤ 4)
     (ρ : Y →* Module.End (ZMod 5) W) {T : Type*} [Group T] [Finite T] (h7 : 7 ∣ Nat.card T)
     (ψ : Y →* T) (hψ : Function.Surjective ψ) (hker : ∀ y, (∀ w, ρ y w = w) → ψ y = 1) :
@@ -229,7 +230,7 @@ theorem r1_not_five [Fact (Nat.Prime 5)] {Y : Type*} [Group Y] [Finite Y] {W : T
       exact h
     apply hker
     intro w
-    rw [h1, Module.End.one_apply]
+    rw [h1, one_apply_eq_self]
   have h1 : ψ.ker.index ∣ ρ.toHomUnits.ker.index := Subgroup.index_dvd_of_le hle
   have h2 : ψ.ker.index = Nat.card T := by
     rw [Subgroup.index_ker, MonoidHom.range_eq_top_of_surjective ψ hψ, Subgroup.card_top]

@@ -17,9 +17,12 @@ variable (p : ℕ) [Fact p.Prime]
 theorem padicValNat_le_of_dvd' {a b : ℕ} (hb : b ≠ 0) (h : a ∣ b) :
     padicValNat p a ≤ padicValNat p b := by
   rcases eq_or_ne a 0 with rfl | ha
-  · simp
-  · rw [← padicValNat_dvd_iff_le hb]
-    exact pow_padicValNat_dvd.trans h
+  · simp only [Nat.padicValNat_def, multiplicity_zero_right]
+    exact Nat.zero_le _
+  · have h' : multiplicity p a ≤ multiplicity p b := by
+      rw [← multiplicity_dvd_iff_le hb]
+      exact (pow_multiplicity_dvd p a).trans h
+    simpa only [Nat.padicValNat_def] using h'
 
 variable {G : Type*} [Group G] [Finite G]
 
@@ -32,8 +35,12 @@ theorem nu_sup_add_nu_inf {A B : Subgroup G} (hB : B ≤ normalizer (A : Set G))
         padicValNat p (Nat.card (A ⊓ B : Subgroup G)) =
       padicValNat p (Nat.card A) + padicValNat p (Nat.card B) := by
   have h := RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hB
-  rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne',
-    ← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', h]
+  have h' : multiplicity p (Nat.card (A ⊔ B : Subgroup G)) +
+        multiplicity p (Nat.card (A ⊓ B : Subgroup G)) =
+      multiplicity p (Nat.card A) + multiplicity p (Nat.card B) := by
+    rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne',
+      ← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', h]
+  simpa only [Nat.padicValNat_def] using h'
 
 theorem nu_add_le {A X M : Subgroup G} (hMAX : M ≤ A ⊔ X)
     (hMN : M ≤ normalizer (X : Set G)) :
@@ -302,7 +309,8 @@ theorem nu_center_le_one {J : Type*} [Group J] [Finite J] {K : Type*} [Field K] 
     have hodd : ¬ 2 ∣ Nat.card ψ.ker := fun h2 =>
       (Nat.prime_two.coprime_iff_not_dvd).mp (pPrimeCore_coprime_card (p := 2) (G := J))
         (h2.trans hdvd)
-    exact padicValNat.eq_zero_of_not_dvd hodd
+    rw [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd hodd
   have himg : (center J).map φ ≤ zpowers (-1 : Matrix.SpecialLinearGroup (Fin 2) K) := by
     rintro _ ⟨z, hz, rfl⟩
     have hzc : φ z ∈ center (Matrix.SpecialLinearGroup (Fin 2) K) := by
@@ -320,9 +328,15 @@ theorem nu_center_le_one {J : Type*} [Group J] [Finite J] {K : Type*} [Field K] 
     exact orderOf_dvd_of_pow_eq_one (by rw [pow_two, neg_mul_neg, mul_one])
   have h2 : padicValNat 2 (Nat.card ((center J).map φ)) ≤ 1 := by
     have h3 := padicValNat_le_of_dvd' 2 (by norm_num) ((card_dvd_of_le himg).trans hord)
-    rwa [padicValNat_self] at h3
-  rw [← h1, padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', hker, zero_add]
-  exact h2
+    have h4 : padicValNat 2 2 = 1 := by
+      rw [Nat.padicValNat_def, Nat.multiplicity_self (p := 2) (by norm_num)]
+    rwa [h4] at h3
+  have hker' : multiplicity 2 (Nat.card ψ.ker) = 0 := by
+    rw [← Nat.padicValNat_def]
+    exact hker
+  rw [← h1, Nat.padicValNat_def, Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne',
+    hker', zero_add]
+  simpa only [Nat.padicValNat_def] using h2
 
 end Center
 

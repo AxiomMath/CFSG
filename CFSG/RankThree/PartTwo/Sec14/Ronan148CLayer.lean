@@ -374,10 +374,10 @@ theorem le_core_aux (hM : CFSG.pPrimeCore 3 M = ⊥) {J Q : Subgroup M} (hJ : Is
   have hρq : ∀ q (hq : q ∈ Q), descAut J ⟨q, hQN hq⟩ ∈
       Subgroup.centralizer ({e} : Set (MulAut (J ⧸ Subgroup.center J))) := by
     intro q hq
-    rw [Subgroup.mem_centralizer_singleton_iff, he, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, he, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
-    exact Subgroup.mem_centralizer_singleton_iff.mp (hQC hq)
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hQC hq)).eq
   have hRP : aBar hQN ≤ P := by
     refine le_inf (aBar_mono hQN hTN (le_inf hQT hQN)) (le_inf (aBar_mono hQN hDN le_sup_right) ?_)
     intro x hx

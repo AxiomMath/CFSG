@@ -95,7 +95,7 @@ theorem on_inFacts {G : Type} [Group G] [Finite G] {L K : Subgroup G} {u : G}
     have hdM : Ψ ⟨d, hdL⟩ ∈ onM := by
       rw [onM_eq_centralizer_z]
       refine ⟨hΨL _, mem_centralizer_singleton_iff.2 ?_⟩
-      rw [← hΨu, ← map_mul, ← map_mul]
+      rw [commute_iff_eq, ← hΨu, ← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext hdu
     have hle : K.map (conjHom d) ≤ K := by

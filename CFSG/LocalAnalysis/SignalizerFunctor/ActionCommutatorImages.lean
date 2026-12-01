@@ -74,8 +74,8 @@ theorem action_commutator_centralizes_fixed_normal (normal : Subgroup GroupType)
   rintro _ ⟨actorElement, element, rfl⟩
   apply Subgroup.mem_centralizer_iff.mpr
   intro normalElement member
-  have conjugated_member := Subgroup.Normal.conj_mem (inferInstance : normal.Normal)
-    normalElement member element
+  have conjugated_member : element * normalElement * element⁻¹ ∈ normal :=
+    (inferInstance : normal.Normal).conj_mem normalElement member element
   have preserved := fixed actorElement _ conjugated_member
   rw [MulDistribMulAction.smul_mul, MulDistribMulAction.smul_mul, fixed actorElement normalElement member,
     smul_inv'] at preserved

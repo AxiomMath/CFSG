@@ -51,7 +51,8 @@ theorem uniqueMember_omegaPrime [IsSimpleGroup G] (ht : S19R.TightStd p f K z)
     omega
   have hdvd : 2 ^ 2 ∣ Nat.card ↥(J ⊓ J') :=
     (pow_dvd_pow 2 hk2).trans (hk ▸ Subgroup.card_dvd_of_le (le_inf hUJ hUJ'))
-  have := (padicValNat_dvd_iff_le Nat.card_pos.ne').mp hdvd
+  have this := (multiplicity_dvd_iff_le Nat.card_pos.ne').mp hdvd
+  rw [Nat.padicValNat_def] at h1
   omega
 
 theorem invariant_mem_USet_omegaPrime [IsSimpleGroup G] (ht : S19R.TightStd p f K z)

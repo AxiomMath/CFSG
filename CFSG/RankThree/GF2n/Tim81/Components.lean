@@ -317,7 +317,7 @@ theorem false_of_isComponent_le_of_fitting_eq_pCore {K M : Subgroup G}
   have hK2 : IsPGroup 2 K := (inSubgroup_pCore_two M).1.to_le hKQ
   let : Group.IsPerfect K := hK.1.1
   let : Nontrivial K := CFSG.LocalCores.isQuasisimple_nontrivial hK.1
-  let : Group.IsSolvable K := @IsNilpotent.to_isSolvable _ _ hK2.isNilpotent
+  let : Group.IsSolvable K := @Group.IsNilpotent.to_isSolvable _ _ hK2.isNilpotent
   exact (Group.IsPerfect.not_isSolvable K) inferInstance
 
 private theorem mem_sup_iff_of_le_normalizer' {G : Type} [Group G] {K E : Subgroup G}

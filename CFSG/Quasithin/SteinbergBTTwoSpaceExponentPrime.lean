@@ -211,7 +211,7 @@ theorem coprime_two_space_exponent_prime_determinant_bound {p : ℕ} (hp : p.Pri
         exact ha1 (Units.ext (LinearMap.ext fun v => Subsingleton.elim _ _))
       obtain ⟨v, hv⟩ := exists_ne (0 : V)
       have h1 := congrArg (fun F : V →ₗ[k] V => F v) h0
-      simp only [Module.End.natCast_apply, LinearMap.zero_apply] at h1
+      simp only [natCast_apply_eq_smul, LinearMap.zero_apply] at h1
       rw [← Nat.cast_smul_eq_nsmul k] at h1
       exact hv ((smul_eq_zero.1 h1).resolve_left hpk)
     have : Finite (Subgroup.zpowers a) :=

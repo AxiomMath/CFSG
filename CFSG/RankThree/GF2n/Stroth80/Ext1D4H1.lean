@@ -19,7 +19,7 @@ theorem exists_add_fixed_of_index (ρ : G →* Module.End K E) (S : Submodule K 
   have : Fintype (G ⧸ H) := Fintype.ofFinite _
   set δ : G → E := fun g => ρ g v - v with hδ
   have hδmul : ∀ g h, δ (g * h) = δ g + ρ g (δ h) := fun g h => by
-    simp only [hδ, map_mul, Module.End.mul_apply, map_sub]
+    simp only [hδ, map_mul, mul_apply_eq_comp, map_sub]
     abel
   have hδH : ∀ g, ∀ h ∈ H, δ (g * h) = δ g := fun g h hh => by
     rw [hδmul, show δ h = 0 from sub_eq_zero.2 (hvH h hh), map_zero, add_zero]
@@ -111,7 +111,7 @@ theorem exists_add_fixed_of_minWt {m : ℕ} (hm : 2 * m = Fintype.card K)
       intro z hz
       apply Subtype.ext
       simp only [hd, map_sub, hz₁]
-      rw [← Module.End.mul_apply, ← map_mul, h_posX D hm β hβ, map_mul, Module.End.mul_apply,
+      rw [← mul_apply_eq_comp, ← map_mul, h_posX D hm β hβ, map_mul, mul_apply_eq_comp,
         hz₁, hz, Units.val_one, one_mul]
     have hd0 : d = 0 := by
       refine bS.repr.injective (Finsupp.ext fun χ => ?_)
@@ -129,12 +129,12 @@ theorem exists_add_fixed_of_minWt {m : ℕ} (hm : 2 * m = Fintype.card K)
     { carrier := {g | ρ g v₁ = v₁}
       mul_mem' := fun {g h} hg hh => by
         simp only [Set.mem_ofPred_eq] at hg hh ⊢
-        rw [map_mul, Module.End.mul_apply, hh, hg]
+        rw [map_mul, mul_apply_eq_comp, hh, hg]
       one_mem' := by simp
       inv_mem' := fun {g} hg => by
         simp only [Set.mem_ofPred_eq] at hg ⊢
         conv_lhs => rw [← hg]
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] }
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] }
   have hBstab : borel D ≤ stab := by
     rw [borel, Subgroup.closure_le]
     rintro g (⟨β, hβ, t, rfl⟩ | ⟨z, rfl⟩)

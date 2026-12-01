@@ -1219,7 +1219,7 @@ private theorem k328dpso_eigenspace_ne_bot_or {E : Type} [Field E]
       calc (T - 1) w = (T - 1) ((T - μ • 1) x) := by rw [← hx]
            _ = (T - 1) ((T - μ • 1) ((T - μ ^ 2 • 1) u)) := by rw [← hu]
            _ = ((T - 1) * ((T - μ • 1) * (T - μ ^ 2 • 1))) u := by
-                 rw [Module.End.mul_apply, Module.End.mul_apply]
+                 rw [mul_apply_eq_comp, mul_apply_eq_comp]
            _ = 0 := by rw [hprod, LinearMap.zero_apply]
     simpa using h
   exact hT1 (sub_eq_zero.mp hA0)
@@ -1539,7 +1539,7 @@ private theorem k328dplo_mem_center_of_commutator_mem_center {H : Type*} [Group 
             = x * y * x⁻¹ * ((x * z * x⁻¹ * z⁻¹) * y⁻¹) := by group
           _ = x * y * x⁻¹ * (y⁻¹ * (x * z * x⁻¹ * z⁻¹)) := by rw [← hb]
           _ = (x * y * x⁻¹ * y⁻¹) * (x * z * x⁻¹ * z⁻¹) := by group }
-  have hle : commutator H ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hle : commutator H ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   rw [hH] at hle
   rw [Subgroup.mem_center_iff]
   intro y
@@ -2346,11 +2346,11 @@ private theorem k328domo_eigenspace_or {E V : Type} [Field E] [AddCommGroup V] [
   obtain ⟨h1, h2⟩ := h
   have hker1 : (f - ω • (1 : V →ₗ[E] V)).ker = f.eigenspace ω := by
     ext x
-    simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply,
+    simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
       Module.End.mem_eigenspace_iff, sub_eq_zero]
   have hker2 : (f - ω ^ 2 • (1 : V →ₗ[E] V)).ker = f.eigenspace (ω ^ 2) := by
     ext x
-    simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply,
+    simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
       Module.End.mem_eigenspace_iff, sub_eq_zero]
   have hinj1 : Function.Injective (f - ω • (1 : V →ₗ[E] V)) := by
     rw [← LinearMap.ker_eq_bot, hker1, h1]
@@ -2365,7 +2365,7 @@ private theorem k328domo_eigenspace_or {E V : Type} [Field E] [AddCommGroup V] [
     intro x
     obtain ⟨y, hy⟩ := hsurj1 x
     obtain ⟨z, hz⟩ := hsurj2 y
-    exact ⟨z, by rw [Module.End.mul_apply, hz, hy]⟩
+    exact ⟨z, by rw [mul_apply_eq_comp, hz, hy]⟩
   have hsum : ω + ω ^ 2 = -1 := by linear_combination hω
   have hmul : ω * ω ^ 2 = 1 := by
     have h3 : ω ^ 3 = 1 := by linear_combination (ω - 1) * hω
@@ -2373,8 +2373,8 @@ private theorem k328domo_eigenspace_or {E V : Type} [Field E] [AddCommGroup V] [
   have hprod : (f - ω • (1 : Module.End E V)) * (f - ω ^ 2 • (1 : Module.End E V)) =
       f ^ 2 + f + 1 := by
     ext x
-    simp only [Module.End.mul_apply, LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply,
-      LinearMap.add_apply, Module.End.pow_apply]
+    simp only [mul_apply_eq_comp, LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
+      LinearMap.add_apply, pow_apply_eq_iterate]
     rw [map_sub, map_smul, smul_sub, smul_smul, hmul, one_smul]
     rw [show (⇑f)^[2] x = f (f x) from rfl]
     have hω2 : ω ^ 2 = -1 - ω := by linear_combination hsum
@@ -2382,8 +2382,8 @@ private theorem k328domo_eigenspace_or {E V : Type} [Field E] [AddCommGroup V] [
     module
   have hcube : (f - 1) * (f ^ 2 + f + 1) = f ^ 3 - 1 := by
     ext x
-    simp only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply, LinearMap.add_apply,
-      Module.End.pow_apply]
+    simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self, LinearMap.add_apply,
+      pow_apply_eq_iterate]
     rw [show (⇑f)^[2] x = f (f x) from rfl,
       show (⇑f)^[3] x = f (f (f x)) from rfl]
     rw [map_add, map_add]
@@ -2394,7 +2394,7 @@ private theorem k328domo_eigenspace_or {E V : Type} [Field E] [AddCommGroup V] [
     ext x
     obtain ⟨y, hy⟩ := hsurjprod x
     have := congrArg (fun (g : V →ₗ[E] V) => g y) hcomp
-    rw [LinearMap.zero_apply, Module.End.mul_apply, hy] at this
+    rw [LinearMap.zero_apply, mul_apply_eq_comp, hy] at this
     exact this
   exact hne (sub_eq_zero.mp hf1)
 

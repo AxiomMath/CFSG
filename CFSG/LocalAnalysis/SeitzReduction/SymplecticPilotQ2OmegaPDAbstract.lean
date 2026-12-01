@@ -115,7 +115,7 @@ theorem exists_edge_twist_of_overlap [Finite M2] {ek el : Mn →* Mg}
   have hS : (⊤ : Subgroup M2).map (φk.comp e2) ≤ φl.range := by
     refine hrl _ (commutator_map_top_eq_of_perfect _ hperf) ?_
     rintro _ ⟨x, -, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← hyl, MonoidHom.comp_apply, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hyl, MonoidHom.comp_apply, ← map_mul, ← map_mul]
     congr 1
     apply hek
     have hx : ek (e2 x) ∈ el.range := (hnest _).2 ⟨x, rfl⟩
@@ -138,7 +138,7 @@ theorem exists_edge_twist_of_overlap [Finite M2] {ek el : Mn →* Mg}
     have hle : (⊤ : Subgroup M2).map (el.comp τ) ≤ ek.range := by
       refine hLb _ (commutator_map_top_eq_of_perfect _ hperf) ?_
       rintro _ ⟨x', -, rfl⟩
-      rw [mem_centralizer_singleton_iff, MonoidHom.comp_apply, ← map_mul, ← map_mul]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, MonoidHom.comp_apply, ← map_mul, ← map_mul]
       congr 1
       apply hφl
       rw [map_mul, map_mul, hyk, hτ]

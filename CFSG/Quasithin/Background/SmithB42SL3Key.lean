@@ -63,8 +63,8 @@ theorem card_innerPart_le_of_two (hF : Fintype.card F = 2 ^ f) (hf : 1 ≤ f)
         inferInstance _ (x : ↥A).2 _ a₀.2
       refine LinearMap.ext fun u => ?_
       have h1 := LinearEquiv.congr_fun hc u
-      simp only [LinearEquiv.mul_apply] at h1
-      rw [Module.End.mul_apply, Module.End.mul_apply, ← htρ x, ← htρ ⟨a₀, ha₀I⟩,
+      simp only [mul_apply_eq_comp] at h1
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, ← htρ x, ← htρ ⟨a₀, ha₀I⟩,
         ← htρ x, ← htρ ⟨a₀, ha₀I⟩]
       exact h1
     have hcomm : t₀ * t x = t x * t₀ :=
@@ -72,7 +72,7 @@ theorem card_innerPart_le_of_two (hF : Fintype.card F = 2 ^ f) (hf : 1 ≤ f)
     have hq : (ρ (t x) - 1) ∘ₗ (ρ t₀ - 1) = 0 := by
       refine LinearMap.ext fun u => ?_
       have h1 := hquad _ a₀.2 _ (x : ↥A).2 u
-      simp only [LinearMap.comp_apply, LinearMap.sub_apply, Module.End.one_apply,
+      simp only [LinearMap.comp_apply, LinearMap.sub_apply, one_apply_eq_self,
         LinearMap.zero_apply]
       rw [← htρ x, ← htρ ⟨a₀, ha₀I⟩, h1, sub_self]
     have hT := quad_of_sub ρ bas W₀ e₀ hq

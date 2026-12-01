@@ -67,7 +67,7 @@ private theorem exists_three_elt_centralizer_le {n : ℕ} (hn6 : 6 ≤ n) (hn8 :
         have hc := Subgroup.mem_centralizer_singleton_iff.mp c.2
         have hc' := congrArg (fun g : alternatingGroup (Fin n) =>
           (g : Equiv.Perm (Fin n))) hc
-        simpa using hc'⟩
+        exact hc'⟩
     apply Nat.card_le_card_of_injective φ
     intro a b hab
     apply Subtype.ext

@@ -50,28 +50,28 @@ theorem exists_monoidHom_units_coe_eq {X : Type*} [Group X] {θ : X → ℂ} (h�
   simp [hfr]
 
 theorem abelianization_of_eq_iff {X : Type*} [Group X] {a b : X} :
-    Abelianization.of a = Abelianization.of b ↔ a⁻¹ * b ∈ commutator X := by
-  rw [← Abelianization.ker_of (G := X), MonoidHom.mem_ker, map_mul, map_inv,
+    Group.Abelianization.of a = Group.Abelianization.of b ↔ a⁻¹ * b ∈ commutator X := by
+  rw [← Group.Abelianization.ker_of (G := X), MonoidHom.mem_ker, map_mul, map_inv,
     inv_mul_eq_one, eq_comm]
 
 theorem abelianization_of_eq_one_iff {X : Type*} [Group X] {a : X} :
-    Abelianization.of a = 1 ↔ a ∈ commutator X := by
-  rw [← Abelianization.ker_of (G := X), MonoidHom.mem_ker]
+    Group.Abelianization.of a = 1 ↔ a ∈ commutator X := by
+  rw [← Group.Abelianization.ker_of (G := X), MonoidHom.mem_ker]
 
 noncomputable def conjAbelianizationAut (K : Subgroup L) [K.Normal] (u : L) :
-    MulAut (Abelianization ↥K) :=
+    MulAut (Group.Abelianization ↥K) :=
   MulEquiv.abelianizationCongr (MulAut.conjNormal u⁻¹ : MulAut ↥K)
 
 @[simp] theorem conjAbelianizationAut_of [K.Normal] (u : L) (k : ↥K) :
-    conjAbelianizationAut K u (Abelianization.of k)
-      = Abelianization.of (MulAut.conjNormal u⁻¹ k) := by
+    conjAbelianizationAut K u (Group.Abelianization.of k)
+      = Group.Abelianization.of (MulAut.conjNormal u⁻¹ k) := by
   simp [conjAbelianizationAut, MulEquiv.abelianizationCongr]
 
 def FixesOnlyCommutatorCoset (K E : Subgroup L) : Prop :=
   ∀ u ∈ E, u ≠ 1 → ∀ k ∈ K, k⁻¹ * (u⁻¹ * k * u) ∈ (⁅K, K⁆ : Subgroup L) → k ∈ ⁅K, K⁆
 
 theorem conjAbelianizationAut_of_eq_self_iff [K.Normal] (u : L) {k : L} (hk : k ∈ K) :
-    conjAbelianizationAut K u (Abelianization.of ⟨k, hk⟩) = Abelianization.of ⟨k, hk⟩
+    conjAbelianizationAut K u (Group.Abelianization.of ⟨k, hk⟩) = Group.Abelianization.of ⟨k, hk⟩
       ↔ k⁻¹ * (u⁻¹ * k * u) ∈ (⁅K, K⁆ : Subgroup L) := by
   rw [conjAbelianizationAut_of, abelianization_of_eq_iff]
   constructor
@@ -137,27 +137,27 @@ theorem inertiaGroup_le_of_mem_nonprincipalLinearIrr [Finite L] [K.Normal]
     simpa using hk₀
   · exfalso
     obtain ⟨ψ, hψ⟩ := exists_monoidHom_units_coe_eq hθIrr hθ1
-    have : Finite (Abelianization ↥K) := finite_abelianization ↥K
-    have hlamIrr : (fun x => ((Abelianization.lift ψ) x : ℂ)) ∈ Irr (Abelianization ↥K) :=
-      mem_Irr_of_monoidHom (Abelianization.lift ψ)
-    have hlamof : ∀ k : ↥K, ((Abelianization.lift ψ) (Abelianization.of k) : ℂ) = θ k := by
+    have : Finite (Group.Abelianization ↥K) := finite_abelianization ↥K
+    have hlamIrr : (fun x => ((Group.Abelianization.lift ψ) x : ℂ)) ∈ Irr (Group.Abelianization ↥K) :=
+      mem_Irr_of_monoidHom (Group.Abelianization.lift ψ)
+    have hlamof : ∀ k : ↥K, ((Group.Abelianization.lift ψ) (Group.Abelianization.of k) : ℂ) = θ k := by
       intro k
-      rw [show ((Abelianization.lift ψ) (Abelianization.of k) : ℂ) = (ψ k : ℂ) by simp]
+      rw [show ((Group.Abelianization.lift ψ) (Group.Abelianization.of k) : ℂ) = (ψ k : ℂ) by simp]
       exact congrFun hψ k
-    have hinv : ∀ x, ((Abelianization.lift ψ) (conjAbelianizationAut K u x) : ℂ)
-        = ((Abelianization.lift ψ) x : ℂ) := by
+    have hinv : ∀ x, ((Group.Abelianization.lift ψ) (conjAbelianizationAut K u x) : ℂ)
+        = ((Group.Abelianization.lift ψ) x : ℂ) := by
       intro x
       obtain ⟨k, rfl⟩ := abelianization_of_surjective ↥K x
       rw [conjAbelianizationAut_of, hlamof, hlamof]
       have h := congrFun (mem_inertiaGroup.1 hu') k
       rwa [conjClassFun_apply] at h
-    have hlam1 : (fun x => ((Abelianization.lift ψ) x : ℂ)) = 1 :=
+    have hlam1 : (fun x => ((Group.Abelianization.lift ψ) x : ℂ)) = 1 :=
       eq_one_of_forall_apply_aut_eq
         (fixedPointFree_conjAbelianizationAut hfree hu hu1) hlamIrr hinv
     refine hθne ?_
     funext k
     rw [← hlamof k]
-    exact congrFun hlam1 (Abelianization.of k)
+    exact congrFun hlam1 (Group.Abelianization.of k)
 
 theorem inertiaGroup_eq_of_mem_nonprincipalLinearIrr [Finite L] [K.Normal]
     (hmul : (K : Set L) * (E : Set L) = Set.univ) (hfree : FixesOnlyCommutatorCoset K E)

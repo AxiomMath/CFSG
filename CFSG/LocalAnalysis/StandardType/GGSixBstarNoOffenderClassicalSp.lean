@@ -42,14 +42,14 @@ theorem exists_perm_of_separating (A : GL ι K) {δ : κ → ι → K}
   have hex : ∀ k, ∃ l, M k l ≠ 0 := by
     intro k
     have h1 : (M * N) k k = 1 := by rw [hMN, one_apply_eq]
-    rw [mul_apply] at h1
+    rw [Matrix.mul_apply] at h1
     obtain ⟨l, -, hl⟩ := Finset.exists_ne_zero_of_sum_ne_zero (h1 ▸ one_ne_zero)
     exact ⟨l, left_ne_zero_of_mul hl⟩
   choose π₀ hπ₀ using hex
   have hsurj : Function.Surjective π₀ := by
     intro l
     have h1 : (N * M) l l = 1 := by rw [hNM, one_apply_eq]
-    rw [mul_apply] at h1
+    rw [Matrix.mul_apply] at h1
     obtain ⟨k, -, hk⟩ := Finset.exists_ne_zero_of_sum_ne_zero (h1 ▸ one_ne_zero)
     exact ⟨k, hrow (hπ₀ k) (right_ne_zero_of_mul hk)⟩
   have hbij : Function.Bijective π₀ := ⟨Finite.injective_iff_surjective.mpr hsurj, hsurj⟩

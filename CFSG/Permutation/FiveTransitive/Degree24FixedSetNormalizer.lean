@@ -150,7 +150,7 @@ theorem five_point_stabilizer_fixed_points_card_eq_five_six_or_seven
         hR5 a b a.injective b.injective
       refine ⟨q, ?_⟩
       ext i
-      simpa [Function.Embedding.smul_apply] using
+      simpa [smul_apply] using
         congrArg Subtype.val (hq i)
     have hfFiveLe : 5 ≤ f := by
       rcases hfBad with hfEight | hfEleven <;> omega

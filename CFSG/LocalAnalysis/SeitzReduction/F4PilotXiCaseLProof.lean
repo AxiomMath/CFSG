@@ -87,6 +87,7 @@ theorem exists_torus_rootSL2_of_conj (hq : 4 ≤ Nat.card kL) (e : L ≃* adjoin
     obtain ⟨d, hd, rfl⟩ := (hmemT₀ y).1 hy
     obtain ⟨b, hb, hbd⟩ := mem_leviTorus.1 hd
     rw [mem_centralizer_singleton_iff]
+    rw [commute_iff_eq]
     have hdx : d * ⟨pinnedX .F4 kL (Pi.single i 1) a, pinnedX_mem_adjointGroup _ _⟩ =
         ⟨pinnedX .F4 kL (Pi.single i 1) a, pinnedX_mem_adjointGroup _ _⟩ * d := by
       apply Subtype.ext
@@ -766,7 +767,7 @@ theorem false_of_caseL_model {G : Type} [Group G] [Finite G] {L : Subgroup G} {K
       simp only [mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
       constructor
       · rintro ⟨z, hz, rfl⟩
-        rw [← map_mul, ← map_mul, hz]
+        rw [commute_iff_eq, ← map_mul, ← map_mul, hz]
       · intro hy
         exact ⟨e.symm y, e.injective (by rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hy]),
           MulEquiv.apply_symm_apply e y⟩

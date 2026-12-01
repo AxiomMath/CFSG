@@ -35,8 +35,8 @@ theorem apply_mem_commSpace_conj {K : Type*} [Field K] {V : Type*} [AddCommGroup
   obtain ⟨y, rfl⟩ := mem_commSpace.mp hx
   refine mem_commSpace.mpr ⟨ρ g y, ?_⟩
   have h1 : ρ g⁻¹ (ρ g y) = y := by
-    rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one, LinearEquiv.coe_one, id]
-  rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, h1, map_sub]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, FunLike.coe_one_eq_id, id]
+  rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, h1, map_sub]
 
 variable {n : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 

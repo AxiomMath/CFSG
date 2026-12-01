@@ -169,7 +169,7 @@ private lemma exists_primaryMultiplicity_ge_two {F : Type} [Field F] [Finite F] 
   have hmin_le5 : (minpoly F (sl6End F a)).natDegree ≤ 5 := by
     have hdvd : minpoly F (sl6End F a) ∣ (X : F[X]) ^ 5 - 1 := sl6End_minpoly_dvd ha
     have hnat : ((X : F[X]) ^ 5 - 1).natDegree = 5 := by
-      simpa using (natDegree_X_pow_sub_C (R := F) (n := 5) (r := 1))
+      simpa using (natDegree_X_pow_sub_C (R := F) (n := 5) (a := 1))
     have hzero : ((X : F[X]) ^ 5 - 1) ≠ 0 := by
       intro h0
       rw [h0, natDegree_zero] at hnat

@@ -166,7 +166,13 @@ private def d4NodesEquiv : Fin 4 ≃ ↥(d4Nodes Tag.E8) where
     change j.1.val - 1 + 1 = j.1.val
     omega
 
-theorem det_cartanBlock_e6Nodes [Fintype ↥(e6Nodes Tag.E8)] [DecidableEq ↥(e6Nodes Tag.E8)] :
+noncomputable instance e8SubsystemBlockMatrix_fintype_e6Nodes : Fintype ↥(e6Nodes Tag.E8) :=
+  Fintype.ofFinite _
+
+noncomputable instance e8SubsystemBlockMatrix_fintype_d4Nodes : Fintype ↥(d4Nodes Tag.E8) :=
+  Fintype.ofFinite _
+
+theorem det_cartanBlock_e6Nodes [DecidableEq ↥(e6Nodes Tag.E8)] :
     (cartanBlock Tag.E8 (e6Nodes Tag.E8)).det = 3 := by
   classical
   have hsub : (cartanBlock Tag.E8 (e6Nodes Tag.E8)).submatrix e6NodesEquiv e6NodesEquiv
@@ -177,7 +183,7 @@ theorem det_cartanBlock_e6Nodes [Fintype ↥(e6Nodes Tag.E8)] [DecidableEq ↥(e
     (cartanBlock Tag.E8 (e6Nodes Tag.E8)), hsub]
   exact det_cartan_E6
 
-theorem det_cartanBlock_d4Nodes [Fintype ↥(d4Nodes Tag.E8)] [DecidableEq ↥(d4Nodes Tag.E8)] :
+theorem det_cartanBlock_d4Nodes [DecidableEq ↥(d4Nodes Tag.E8)] :
     (cartanBlock Tag.E8 (d4Nodes Tag.E8)).det = 4 := by
   classical
   have hsub : (cartanBlock Tag.E8 (d4Nodes Tag.E8)).submatrix d4NodesEquiv d4NodesEquiv
@@ -188,10 +194,10 @@ theorem det_cartanBlock_d4Nodes [Fintype ↥(d4Nodes Tag.E8)] [DecidableEq ↥(d
     (cartanBlock Tag.E8 (d4Nodes Tag.E8)), hsub]
   exact det_cartan_D4
 
-theorem card_e6Nodes [Fintype ↥(e6Nodes Tag.E8)] : Fintype.card ↥(e6Nodes Tag.E8) = 6 :=
+theorem card_e6Nodes : Fintype.card ↥(e6Nodes Tag.E8) = 6 :=
   (Fintype.card_congr e6NodesEquiv).symm.trans (Fintype.card_fin 6)
 
-theorem card_d4Nodes [Fintype ↥(d4Nodes Tag.E8)] : Fintype.card ↥(d4Nodes Tag.E8) = 4 :=
+theorem card_d4Nodes : Fintype.card ↥(d4Nodes Tag.E8) = 4 :=
   (Fintype.card_congr d4NodesEquiv).symm.trans (Fintype.card_fin 4)
 
 end E8

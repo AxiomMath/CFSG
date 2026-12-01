@@ -164,7 +164,8 @@ theorem core3HeOdd_false_of_isSylowTwoOf_rOf
       intro h
       have hnt := CFSG.LocalCores.isQuasisimple_nontrivial hBq
       rw [h] at hnt
-      exact (not_nontrivial_iff_subsingleton.mpr inferInstance) hnt
+      exact (not_nontrivial_iff_subsingleton.mpr
+        (Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (CFSG.pCore 2 ↥(⊥ : Subgroup G))))) hnt
     have hBeq : Lb i = L := by
       by_contra hne
       exact not_subnormal_of_mem_cComp c.mem (lt_of_le_of_ne hBL hne) hBne hBperf hBsubG

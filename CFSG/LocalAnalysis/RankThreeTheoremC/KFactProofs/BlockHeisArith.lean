@@ -77,7 +77,8 @@ theorem heis_two_le_padicValNat {p c : ℕ} (hp : p.Prime) (hc : ¬ p ∣ c) (hc
       push_cast
       exact hz
     exact Int.natCast_dvd_natCast.1 h2
-  exact (padicValNat_dvd_iff_le (by omega)).1 hdvd
+  have h2 : 2 ≤ multiplicity p ((c ^ p) ^ e - 1) := (multiplicity_dvd_iff_le (by omega)).1 hdvd
+  simpa [Nat.padicValNat_def] using h2
 
 theorem heis_two_le_padicValInt {p : ℕ} (hp : p.Prime) (c : ℤ) (hc : ¬ (p : ℤ) ∣ c)
     (hne : (c ^ p) ^ (orderOf (((c ^ p : ℤ)) : ZMod p)) - 1 ≠ 0) :
@@ -87,7 +88,7 @@ theorem heis_two_le_padicValInt {p : ℕ} (hp : p.Prime) (c : ℤ) (hc : ¬ (p :
   rw [padicValInt]
   have hn : ((c ^ p) ^ (orderOf (((c ^ p : ℤ)) : ZMod p)) - 1).natAbs ≠ 0 :=
     Int.natAbs_ne_zero.2 hne
-  refine (padicValNat_dvd_iff_le hn).1 ?_
+  refine (multiplicity_dvd_iff_le hn).1 ?_
   have : ((p : ℤ) ^ 2).natAbs ∣ ((c ^ p) ^ (orderOf (((c ^ p : ℤ)) : ZMod p)) - 1).natAbs :=
     Int.natAbs_dvd_natAbs.2 hz
   simpa [Int.natAbs_pow] using this

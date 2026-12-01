@@ -26,7 +26,8 @@ theorem centralizer_eq_closure
   have h1 : Subgroup.centralizer ({t} : Set NativeSporadic.Th) =
       (Subgroup.centralizer ({a} : Set J)).comap (thEquivJ : NativeSporadic.Th →* J) := by
     ext u
-    simp only [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, MonoidHom.coe_ofClass]
+    simp only [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff,
+      MonoidHom.coe_ofClass, Commute, SemiconjBy]
     rw [← ht, ← map_mul, ← map_mul, thEquivJ.injective.eq_iff]
   rw [h1, hCa]
   have hxs : thEquivJ.symm Max3.x = x := by rw [← hx]; simp

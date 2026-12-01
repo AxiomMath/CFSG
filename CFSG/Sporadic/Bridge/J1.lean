@@ -13,7 +13,7 @@ namespace CFSG.Sporadic.Bridge.J1
 open CFSG.Certificates CFSG.Certificates.CosetEnumeration TauCeti CFSG.ProperTwoGeneratedCore
 
 theorem generatorCount_eq : Sporadic.j1Presentation.generatorCount = 2 := by
-  simp [GroupPresentation.generatorCount]
+  simp
 
 private theorem presentation_eq : SporadicName.J1.presentation = Sporadic.j1Presentation := rfl
 
@@ -36,7 +36,7 @@ theorem relatorLetters_eq : Sporadic.j1Presentation.relatorLetters =
     Sporadic.j1Presentation_transcribed, FreeGroup.invRev, fifthBase, squareBase, repWord, abWord]
 
 @[expose] def subWord : List (Fin Sporadic.j1Presentation.generatorCount × Bool) :=
-  [(⟨0, by simp [generatorCount_eq]⟩, true), (⟨1, by simp [generatorCount_eq]⟩, true)]
+  [(⟨0, by simp⟩, true), (⟨1, by simp⟩, true)]
 
 noncomputable def subElt : Sporadic.j1Presentation.Group :=
   PresentedGroup.mk _ (FreeGroup.mk subWord)
@@ -53,8 +53,12 @@ theorem subElt_pow_seven : subElt ^ 7 = 1 := by
     List.map_injective_iff.mpr fun x y hxy => by
       simp only [Prod.mk.injEq] at hxy
       exact Prod.ext (Fin.ext hxy.1) hxy.2
+  have hcmp : List.map (fun letter : Fin Sporadic.j1Presentation.generatorCount × Bool =>
+        (letter.1.val, letter.2))
+        (subWord ++ subWord ++ subWord ++ subWord ++ subWord ++ subWord ++ subWord) =
+      abWord ++ abWord ++ abWord ++ abWord ++ abWord ++ abWord ++ abWord := by decide
   have hw7 : w = subWord ++ subWord ++ subWord ++ subWord ++ subWord ++ subWord ++ subWord :=
-    hinj (hwe.trans rfl)
+    hinj (hwe.trans hcmp)
   have h1 := PresentedGroup.one_of_mem (relators_mem _ w hw)
   simp only [hw7, ← FreeGroup.mul_mk, map_mul] at h1
   simp only [pow_succ, pow_zero, one_mul]

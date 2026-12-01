@@ -131,7 +131,7 @@ theorem ggLabelCenterPCyclicInput_holds : GGLabelCenterPCyclicInput := by
       exact (QuotientGroup.eq_one_iff g).mp (Subsingleton.elim _ _)
     have : Group.IsPerfect K := ⟨hK⟩
     have : IsMulCommutative K := Subgroup.center_eq_top_iff.mp hZ
-    have : Subsingleton K := inferInstance
+    have : Subsingleton K := Group.IsPerfect.subsingleton_of_isMulCommutative
     exact (Finite.card_le_one_iff_subsingleton.mpr inferInstance).trans hp.one_lt.le
 
 end Certs

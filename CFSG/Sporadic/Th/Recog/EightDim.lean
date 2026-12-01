@@ -126,7 +126,7 @@ theorem Q_le_actQ_ker : Q.subgroupOf M ≤ actQ.ker := by
 @[expose] noncomputable def actMQ : AltQuot.MQ →* MulAut QZ :=
   QuotientGroup.lift (Q.subgroupOf M) actQ Q_le_actQ_ker
 
-theorem actMQ_mk (m : ↥M) : actMQ (AltQuot.proj m) = actQ m :=
+theorem actMQ_mk (m : ↥M) : actMQ (AltQuot.proj instNormalQSubgroupOfM m) = actQ m :=
   QuotientGroup.lift_mk' (Q.subgroupOf M) Q_le_actQ_ker m
 
 end
@@ -165,7 +165,7 @@ theorem linOfAut_mul (a b : QZ ≃* QZ) : linOfAut (a * b) = linOfAut a * linOfA
   intro v
   apply Multiplicative.ofAdd.injective
   apply theta.injective
-  rw [theta_linOfAut (a * b) v, MulAut.mul_apply, LinearEquiv.mul_apply,
+  rw [theta_linOfAut (a * b) v, MulAut.mul_apply, mul_apply_eq_comp,
     theta_linOfAut a (linOfAut b v), theta_linOfAut b v]
 
 @[expose] noncomputable def linOfAutHom : MulAut QZ →* (V8 ≃ₗ[ZMod 2] V8) where
@@ -177,7 +177,8 @@ theorem linOfAut_mul (a b : QZ ≃* QZ) : linOfAut (a * b) = linOfAut a * linOfA
   linOfAutHom.comp (MonoidHom.comp actMQ kappa.symm.toMonoidHom)
 
 theorem rho8a_kap (m : ↥M) : rho8a (kap m) = linOfAut (actQ m) := by
-  show linOfAut (actMQ (kappa.symm (kappa (AltQuot.proj m)))) = linOfAut (actQ m)
+  show linOfAut (actMQ (kappa.symm (kappa (AltQuot.proj instNormalQSubgroupOfM m)))) =
+    linOfAut (actQ m)
   rw [MulEquiv.symm_apply_apply, actMQ_mk]
 
 theorem theta_rho8a_kap (m : ↥M) (g : ↥Q) (v : V8)
@@ -228,15 +229,17 @@ theorem closure_aPerm_bPerm :
       rw [MonoidHom.map_closure, hsetM, htop]
       rfl
     exact Subgroup.map_injective (Subgroup.subtype_injective M) hmap
-  have hproj : Subgroup.closure ({AltQuot.proj ⟨x, x_mem_M⟩, AltQuot.proj ⟨y, y_mem_M⟩} :
-      Set AltQuot.MQ) = ⊤ := by
-    have h := MonoidHom.map_closure AltQuot.proj
+  have hproj : Subgroup.closure ({AltQuot.proj instNormalQSubgroupOfM ⟨x, x_mem_M⟩,
+      AltQuot.proj instNormalQSubgroupOfM ⟨y, y_mem_M⟩} : Set AltQuot.MQ) = ⊤ := by
+    have h := MonoidHom.map_closure (AltQuot.proj instNormalQSubgroupOfM)
       ({⟨x, x_mem_M⟩, ⟨y, y_mem_M⟩} : Set ↥M)
-    rw [hM, Subgroup.map_top_of_surjective _ AltQuot.proj_surjective] at h
+    rw [hM,
+      Subgroup.map_top_of_surjective _ (AltQuot.proj_surjective instNormalQSubgroupOfM)] at h
     simpa using h.symm
   have hk := congrArg (Subgroup.map kappa.toMonoidHom) hproj
   rw [MonoidHom.map_closure, Subgroup.map_top_of_surjective _ kappa.surjective] at hk
-  have hset : kappa '' ({AltQuot.proj ⟨x, x_mem_M⟩, AltQuot.proj ⟨y, y_mem_M⟩} :
+  have hset : kappa '' ({AltQuot.proj instNormalQSubgroupOfM ⟨x, x_mem_M⟩,
+      AltQuot.proj instNormalQSubgroupOfM ⟨y, y_mem_M⟩} :
       Set AltQuot.MQ) = ({⟨aPerm, aPerm_mem⟩, ⟨bPerm, bPerm_mem⟩} :
         Set (alternatingGroup (Fin 9))) := by
     ext z
@@ -248,8 +251,8 @@ theorem closure_aPerm_bPerm :
     · rintro (rfl | rfl)
       · exact ⟨_, Or.inl rfl, Subtype.ext kappa_mk_x⟩
       · exact ⟨_, Or.inr rfl, Subtype.ext kappa_mk_y⟩
-  have hk' : Subgroup.closure (⇑kappa '' ({AltQuot.proj ⟨x, x_mem_M⟩, AltQuot.proj ⟨y, y_mem_M⟩} :
-      Set AltQuot.MQ)) = ⊤ := by
+  have hk' : Subgroup.closure (⇑kappa '' ({AltQuot.proj instNormalQSubgroupOfM ⟨x, x_mem_M⟩,
+      AltQuot.proj instNormalQSubgroupOfM ⟨y, y_mem_M⟩} : Set AltQuot.MQ)) = ⊤ := by
     simpa only [MulEquiv.coe_toMonoidHom] using hk
   rw [hset] at hk'
   exact hk'
@@ -279,7 +282,7 @@ theorem applyWord_eq_rho8a (w : List Bool) (v : V8) :
   induction w generalizing v with
   | nil => rw [applyWord, permWord, map_one]; rfl
   | cons b w ih =>
-      rw [applyWord, ih, permWord, map_mul, LinearEquiv.mul_apply]
+      rw [applyWord, ih, permWord, map_mul, mul_apply_eq_comp]
       congr 1
       cases b
       · exact (rho8a_bPerm v).symm
@@ -820,7 +823,7 @@ theorem exists_rho8a_eq {v w : V8} (hv : v ≠ 0) (hw : w ≠ 0) (h : qf v = qf 
       exact wordsSing_spec w hw hwq
     refine ⟨permWord (wordsSing.getD (enc w) []) *
       (permWord (wordsSing.getD (enc v) []))⁻¹, ?_⟩
-    rw [map_mul, LinearEquiv.mul_apply, map_inv]
+    rw [map_mul, mul_apply_eq_comp, map_inv]
     change rho8a (permWord (wordsSing.getD (enc w) []))
       ((rho8a (permWord (wordsSing.getD (enc v) []))).symm v) = w
     have hinv : (rho8a (permWord (wordsSing.getD (enc v) []))).symm v = e0 := by
@@ -838,7 +841,7 @@ theorem exists_rho8a_eq {v w : V8} (hv : v ≠ 0) (hw : w ≠ 0) (h : qf v = qf 
       exact wordsNon_spec w hw hwq
     refine ⟨permWord (wordsNon.getD (enc w) []) *
       (permWord (wordsNon.getD (enc v) []))⁻¹, ?_⟩
-    rw [map_mul, LinearEquiv.mul_apply, map_inv]
+    rw [map_mul, mul_apply_eq_comp, map_inv]
     change rho8a (permWord (wordsNon.getD (enc w) []))
       ((rho8a (permWord (wordsNon.getD (enc v) []))).symm v) = w
     have hinv : (rho8a (permWord (wordsNon.getD (enc v) []))).symm v = e01 := by

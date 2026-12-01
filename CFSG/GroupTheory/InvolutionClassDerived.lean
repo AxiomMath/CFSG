@@ -92,14 +92,14 @@ theorem conj_mem_normalizer_closure_mul {Y : Type*} [Group Y] {T : Set Y} {t₀ 
 theorem closure_mul_eq_derivedSeries_one {Y : Type*} [Group Y] {T : Set Y} {t₀ : Y}
     (ht₀ : t₀ ∈ T) (hconj : ∀ t ∈ T, IsConj t₀ t)
     (hsq : ∀ t ∈ T, t * t = 1) (hgen : Subgroup.closure T = ⊤) :
-    Subgroup.closure {z : Y | ∃ t ∈ T, z = t₀ * t} = derivedSeries Y 1 := by
+    Subgroup.closure {z : Y | ∃ t ∈ T, z = t₀ * t} = Subgroup.derivedSeries Y 1 := by
   let S : Set Y := {z : Y | ∃ t ∈ T, z = t₀ * t}
   let B : Subgroup Y := Subgroup.closure S
-  have hB_le : B ≤ derivedSeries Y 1 := by
-    change Subgroup.closure S ≤ derivedSeries Y 1
+  have hB_le : B ≤ Subgroup.derivedSeries Y 1 := by
+    change Subgroup.closure S ≤ Subgroup.derivedSeries Y 1
     rw [Subgroup.closure_le]
     rintro z ⟨t, ht, rfl⟩
-    rw [derivedSeries_one]
+    rw [Subgroup.derivedSeries_one]
     exact mul_mem_commutator_of_isConj (hconj t ht) (hsq t₀ ht₀)
   have hsup : B ⊔ Subgroup.zpowers t₀ = ⊤ :=
     sup_closure_mul_zpowers_eq_top ht₀ hsq hgen
@@ -108,25 +108,25 @@ theorem closure_mul_eq_derivedSeries_one {Y : Type*} [Group Y] {T : Set Y} {t₀
   have hBnorm : B.Normal := by
     rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff, ← hsup]
     exact sup_le (Subgroup.le_normalizer) (Subgroup.zpowers_le.mpr ht₀_norm)
-  have hA_le_B : derivedSeries Y 1 ≤ B := by
+  have hA_le_B : Subgroup.derivedSeries Y 1 ≤ B := by
     have := Subgroup.zpowers_isMulCommutative t₀
     have hcomm := Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top
       (N := B) (H := Subgroup.zpowers t₀) hsup
-    rwa [derivedSeries_one]
+    rwa [Subgroup.derivedSeries_one]
   exact le_antisymm hB_le hA_le_B
 
 theorem conj_eq_inv_of_mem_derivedSeries_one {Y : Type*} [Group Y] {T : Set Y} {t₀ : Y}
     (ht₀ : t₀ ∈ T) (hconj : ∀ t ∈ T, IsConj t₀ t)
     (hsq : ∀ t ∈ T, t * t = 1) (hgen : Subgroup.closure T = ⊤)
-    (hAcomm : IsMulCommutative (derivedSeries Y 1))
-    {a : Y} (ha : a ∈ derivedSeries Y 1) : t₀ * a * t₀ = a⁻¹ := by
+    (hAcomm : IsMulCommutative (Subgroup.derivedSeries Y 1))
+    {a : Y} (ha : a ∈ Subgroup.derivedSeries Y 1) : t₀ * a * t₀ = a⁻¹ := by
   let S : Set Y := {z : Y | ∃ t ∈ T, z = t₀ * t}
-  have hAeq : derivedSeries Y 1 = Subgroup.closure S :=
+  have hAeq : Subgroup.derivedSeries Y 1 = Subgroup.closure S :=
     (closure_mul_eq_derivedSeries_one ht₀ hconj hsq hgen).symm
   have hcomm : ∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure S, Commute x y := by
     intro x hx y hy
-    have hxA : x ∈ derivedSeries Y 1 := by rw [hAeq]; exact hx
-    have hyA : y ∈ derivedSeries Y 1 := by rw [hAeq]; exact hy
+    have hxA : x ∈ Subgroup.derivedSeries Y 1 := by rw [hAeq]; exact hx
+    have hyA : y ∈ Subgroup.derivedSeries Y 1 := by rw [hAeq]; exact hy
     exact (commute_iff_eq x y).2 (congrArg Subtype.val
       (hAcomm.is_comm.comm ⟨x, hxA⟩ ⟨y, hyA⟩))
   have ha' : a ∈ Subgroup.closure S := by rw [← hAeq]; exact ha
@@ -175,14 +175,14 @@ theorem exists_eq_mul_of_notMem_derivedSeries_one {Y : Type*} [Group Y]
     {T : Set Y} {t₀ : Y} (ht₀ : t₀ ∈ T)
     (hconj : ∀ t ∈ T, ∀ t' ∈ T, IsConj t t')
     (hsq : ∀ t ∈ T, t * t = 1) (hgen : Subgroup.closure T = ⊤)
-    {c : Y} (hcA : c ∉ derivedSeries Y 1) :
-    ∃ a ∈ derivedSeries Y 1, c = t₀ * a := by
+    {c : Y} (hcA : c ∉ Subgroup.derivedSeries Y 1) :
+    ∃ a ∈ Subgroup.derivedSeries Y 1, c = t₀ * a := by
   let S : Set Y := {z : Y | ∃ t ∈ T, z = t₀ * t}
   let B : Subgroup Y := Subgroup.closure S
-  have hAeq : derivedSeries Y 1 = B :=
+  have hAeq : Subgroup.derivedSeries Y 1 = B :=
     (closure_mul_eq_derivedSeries_one ht₀
       (fun t ht => hconj t₀ ht₀ t ht) hsq hgen).symm
-  have hBnorm : B.Normal := hAeq ▸ derivedSeries_normal Y 1
+  have hBnorm : B.Normal := hAeq ▸ Subgroup.derivedSeries_normal Y 1
   have hcB : c ∉ B := by rwa [← hAeq]
   have hsupB : B ⊔ Subgroup.zpowers t₀ = ⊤ :=
     sup_closure_mul_zpowers_eq_top ht₀ hsq hgen
@@ -203,24 +203,24 @@ theorem exists_eq_mul_of_notMem_derivedSeries_one {Y : Type*} [Group Y]
   · rw [hz1, mul_one] at haz
     exact (hcB (haz ▸ ha)).elim
   · have hc_z : c = a * t₀ := by rw [← haz, hzt]
-    have haA : a ∈ derivedSeries Y 1 := by rwa [← hAeq] at ha
-    have hmemA : t₀ * c ∈ derivedSeries Y 1 := by
+    have haA : a ∈ Subgroup.derivedSeries Y 1 := by rwa [← hAeq] at ha
+    have hmemA : t₀ * c ∈ Subgroup.derivedSeries Y 1 := by
       rw [hc_z]
-      have h := (derivedSeries_normal Y 1).conj_mem a haA t₀
+      have h := (Subgroup.derivedSeries_normal Y 1).conj_mem a haA t₀
       simpa [inv_eq_of_mul_eq_one_right (hsq t₀ ht₀), mul_assoc] using h
     exact ⟨t₀ * c, hmemA, by rw [← mul_assoc, hsq t₀ ht₀, one_mul]⟩
 
 theorem forall_eq_of_eq_mul_of_mem_center {Y : Type*} [Group Y] {T : Set Y}
     (hsq : ∀ t ∈ T, t * t = 1) {t₀ : Y} (ht₀ : t₀ ∈ T)
-    (hAinv : ∀ a ∈ derivedSeries Y 1, t₀ * a * t₀ = a⁻¹)
-    (hAodd : ∀ a ∈ derivedSeries Y 1, Odd (orderOf a))
-    (hAeq : derivedSeries Y 1 = Subgroup.closure {z : Y | ∃ t ∈ T, z = t₀ * t})
-    {a c : Y} (ha : a ∈ derivedSeries Y 1) (hc : c ∈ Subgroup.center Y)
+    (hAinv : ∀ a ∈ Subgroup.derivedSeries Y 1, t₀ * a * t₀ = a⁻¹)
+    (hAodd : ∀ a ∈ Subgroup.derivedSeries Y 1, Odd (orderOf a))
+    (hAeq : Subgroup.derivedSeries Y 1 = Subgroup.closure {z : Y | ∃ t ∈ T, z = t₀ * t})
+    {a c : Y} (ha : a ∈ Subgroup.derivedSeries Y 1) (hc : c ∈ Subgroup.center Y)
     (hc_eq : c = t₀ * a) : ∀ t ∈ T, t = c := by
   intro t ht
   have hatB : t₀ * t ∈ Subgroup.closure {z : Y | ∃ u ∈ T, z = t₀ * u} :=
     Subgroup.subset_closure ⟨t, ht, rfl⟩
-  have hatA : t₀ * t ∈ derivedSeries Y 1 := by rw [hAeq]; exact hatB
+  have hatA : t₀ * t ∈ Subgroup.derivedSeries Y 1 := by rw [hAeq]; exact hatB
   have ht_eq : t = t₀ * (t₀ * t) := by rw [← mul_assoc, hsq t₀ ht₀, one_mul]
   have hct : c * t = a⁻¹ * (t₀ * t) := by
     calc c * t = (t₀ * a) * (t₀ * (t₀ * t)) := by
@@ -246,33 +246,33 @@ theorem eq_one_of_mem_center_of_isConj {Y : Type*} [Group Y] {T : Set Y}
     (hconj : ∀ t ∈ T, ∀ t' ∈ T, IsConj t t')
     (hsq : ∀ t ∈ T, t * t = 1)
     (hgen : Subgroup.closure T = ⊤)
-    (hder : derivedSeries Y 2 = ⊥)
+    (hder : Subgroup.derivedSeries Y 2 = ⊥)
     (hodd : ∀ t ∈ T, ∀ t' ∈ T, Odd (orderOf (t * t')))
     {c : Y} (hc : c ∈ Subgroup.center Y) (hc2 : c * c = 1) : c = 1 := by
   have hne_keep := hne
   obtain ⟨t₀, ht₀, -, -⟩ := hne
   let S : Set Y := {z : Y | ∃ t ∈ T, z = t₀ * t}
-  have hAeq : derivedSeries Y 1 = Subgroup.closure S :=
+  have hAeq : Subgroup.derivedSeries Y 1 = Subgroup.closure S :=
     (closure_mul_eq_derivedSeries_one ht₀
       (fun t ht => hconj t₀ ht₀ t ht) hsq hgen).symm
-  have hAcomm : IsMulCommutative (derivedSeries Y 1) := isMulCommutative_derivedSeries_one hder
+  have hAcomm : IsMulCommutative (Subgroup.derivedSeries Y 1) := isMulCommutative_derivedSeries_one hder
   have hSodd : ∀ s ∈ S, Odd (orderOf s) := by
     rintro _ ⟨t, ht, rfl⟩
     exact hodd t₀ ht₀ t ht
   have hScomm : ∀ a ∈ Subgroup.closure S, ∀ b ∈ Subgroup.closure S, Commute a b := by
     intro a ha b hb
-    have haA : a ∈ derivedSeries Y 1 := by rw [hAeq]; exact ha
-    have hbA : b ∈ derivedSeries Y 1 := by rw [hAeq]; exact hb
+    have haA : a ∈ Subgroup.derivedSeries Y 1 := by rw [hAeq]; exact ha
+    have hbA : b ∈ Subgroup.derivedSeries Y 1 := by rw [hAeq]; exact hb
     exact (commute_iff_eq a b).2 (congrArg Subtype.val
       (hAcomm.is_comm.comm ⟨a, haA⟩ ⟨b, hbA⟩))
-  have hAodd : ∀ a ∈ derivedSeries Y 1, Odd (orderOf a) := by
+  have hAodd : ∀ a ∈ Subgroup.derivedSeries Y 1, Odd (orderOf a) := by
     intro a ha
     have haS : a ∈ Subgroup.closure S := by rw [← hAeq]; exact ha
     exact odd_orderOf_of_mem_closure_of_odd hSodd hScomm haS
-  have hAinv : ∀ a ∈ derivedSeries Y 1, t₀ * a * t₀ = a⁻¹ :=
+  have hAinv : ∀ a ∈ Subgroup.derivedSeries Y 1, t₀ * a * t₀ = a⁻¹ :=
     fun a ha => conj_eq_inv_of_mem_derivedSeries_one ht₀
       (fun t ht => hconj t₀ ht₀ t ht) hsq hgen hAcomm ha
-  by_cases hcA : c ∈ derivedSeries Y 1
+  by_cases hcA : c ∈ Subgroup.derivedSeries Y 1
   · have hco := hAodd c hcA
     have hdvd : orderOf c ∣ 2 :=
       orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hc2)

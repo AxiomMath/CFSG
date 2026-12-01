@@ -53,7 +53,7 @@ theorem commutator_eq_commutator_commutator_sup_solvableRadical (hC : Hypothesis
   have hker_le : π.ker ≤ H1 := by
     rwa [QuotientGroup.ker_mk']
   have hmapH1 : H1.map π = commutator (H ⧸ K) :=
-    TauCeti.Subgroup.map_commutator_eq_commutator hπsurj
+    map_commutator_of_surjective hπsurj
   have hmapH2 : H2.map π = commutator (H ⧸ K) := by
     dsimp only [H2]
     rw [Subgroup.map_commutator, hmapH1, hF.perfect]
@@ -80,7 +80,7 @@ theorem commutator_commutator_Halpha_eq (hC : HypothesisC D)
   let π₂ : H →* Y := QuotientGroup.mk' H2
   have hπ₂surj : Function.Surjective π₂ := QuotientGroup.mk'_surjective H2
   have hmapY : commutator Y = H1.map π₂ :=
-    (TauCeti.Subgroup.map_commutator_eq_commutator (f := π₂) hπ₂surj).symm
+    (map_commutator_of_surjective (f := π₂) hπ₂surj).symm
   have hKmap_center : K.map π₂ ≤ Subgroup.center Y := by
     intro y hy
     obtain ⟨k, hk, rfl⟩ := Subgroup.mem_map.mp hy
@@ -138,7 +138,7 @@ theorem solvableRadical_Halpha_eq_bot (hC : HypothesisC D)
   let π : H →* H ⧸ K := QuotientGroup.mk' K
   have hKle : K ≤ E := solvableRadical_le_commutator_Halpha hC hF
   have hmapE : E.map π = commutator (H ⧸ K) :=
-    TauCeti.Subgroup.map_commutator_eq_commutator (QuotientGroup.mk'_surjective K)
+    map_commutator_of_surjective (QuotientGroup.mk'_surjective K)
   let p : ↥E →* ↥(commutator (H ⧸ K)) :=
     (π.comp E.subtype).codRestrict _ fun x => by
       rw [← hmapE]

@@ -13,11 +13,11 @@ variable {G : Type*} [Group G]
 private theorem eq_bot_of_perfect_of_isSolvable {X : Type*} [Group X] [Group.IsSolvable X]
     {D : Subgroup X} (hp : ⁅D, D⁆ = D) : D = ⊥ := by
   obtain ⟨n, hn⟩ := (Group.isSolvable_def X).mp inferInstance
-  have h : ∀ k, D ≤ derivedSeries X k := by
+  have h : ∀ k, D ≤ Subgroup.derivedSeries X k := by
     intro k
     induction k with
     | zero => exact le_top
-    | succ k ih => rw [derivedSeries_succ, ← hp]; exact Subgroup.commutator_mono ih ih
+    | succ k ih => rw [Subgroup.derivedSeries_succ, ← hp]; exact Subgroup.commutator_mono ih ih
   exact le_bot_iff.mp (hn ▸ h n)
 
 theorem le_of_perfect_of_normal_of_le_sup [Finite G] {p : ℕ} [Fact p.Prime] {P₁ P₂ H T : Subgroup G}

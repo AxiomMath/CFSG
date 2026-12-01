@@ -55,7 +55,7 @@ theorem normal_prod_dichotomy {A : Type} [Group A] [IsSimpleGroup A]
     show a = 1
     apply eq_one_of_central_of_simple hna
     intro b
-    have hg := Subgroup.Normal.conj_mem ‹N.Normal› _ hx ((1 : Multiplicative (ZMod 2)), b)
+    have hg := Subgroup.Normal.conj_mem _ hx ((1 : Multiplicative (ZMod 2)), b)
     have hprod := N.mul_mem (N.inv_mem hx) hg
     have hone : ∀ t : Multiplicative (ZMod 2),
         t⁻¹ * (1 * t * (1 : Multiplicative (ZMod 2))⁻¹) = 1 := by decide
@@ -86,7 +86,7 @@ theorem map_subtype_centralizer_singleton {K : Type} [Group K] (S : Subgroup K) 
       Subgroup.mem_centralizer_singleton_iff.mp ht
     refine Subgroup.mem_inf.mpr ⟨t.2, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa using congrArg Subtype.val ht'
+    exact congrArg Subtype.val ht'
   · intro hk
     obtain ⟨hkS, hkC⟩ := Subgroup.mem_inf.mp hk
     refine ⟨⟨k, hkS⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_, rfl⟩

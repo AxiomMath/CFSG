@@ -796,7 +796,7 @@ private theorem e18a_conj_le_of_normal {N : Subgroup G} [N.Normal] (g : G) {S : 
   intro y hy
   unfold conjSub at hy
   obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hy
-  exact Subgroup.Normal.conj_mem ‹N.Normal› x (hS hx) g
+  exact ‹N.Normal›.conj_mem x (hS hx) g
 
 structure Hyp (Ω : Set (Subgroup G)) : Prop where
   endHyp : EndHyp Ω

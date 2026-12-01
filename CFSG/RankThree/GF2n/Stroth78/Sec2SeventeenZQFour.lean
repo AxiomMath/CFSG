@@ -112,7 +112,7 @@ theorem eq_one_of_odd_mem_centralizer_Lbar_of_card_ZQ_eq_four (S : Setting z E F
     exact Subgroup.pow_mem _ hyL _
   have hpow_apply : ∀ k : ℕ, ((rhoLin S y) ^ k) (aVec S haQ) = aVec S haQ := by
     intro k
-    rw [LinearEquiv.coe_pow]
+    rw [FunLike.coe_pow_eq_iterate]
     exact Function.iterate_fixed hya k
   have hya1 : rhoLin S y₁ (aVec S haQ) = aVec S haQ := by
     rw [hy1_def]

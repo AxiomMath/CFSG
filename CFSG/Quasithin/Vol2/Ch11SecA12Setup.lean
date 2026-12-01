@@ -35,10 +35,16 @@ theorem lOf_ne_bot (hN : NatFacts) (h1102 : Stmt11_0_2) (h : Hyp11 G T L I n)
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := lOf_quot_SL2 hN h1102 h hi hU
   obtain ⟨-, -, a, b, hab⟩ := isQuasisimple_of_mulEquiv_SL2 h.one_lt hK e
   intro hbot
-  have : Subsingleton ↥(LOf L U) := by
+  have h1 : Subsingleton ↥(LOf L U) := by
     rw [hbot]
     infer_instance
-  exact hab (Subsingleton.elim _ _)
+  have h2 : Subsingleton (↥(LOf L U) ⧸ CFSG.pCore 2 ↥(LOf L U)) :=
+    @Quotient.instSubsingletonQuotient _ (QuotientGroup.leftRel (CFSG.pCore 2 ↥(LOf L U))) h1
+  have h3 : Subsingleton ((↥(LOf L U) ⧸ CFSG.pCore 2 ↥(LOf L U)) ⧸
+      Subgroup.center (↥(LOf L U) ⧸ CFSG.pCore 2 ↥(LOf L U))) :=
+    @Quotient.instSubsingletonQuotient _
+      (QuotientGroup.leftRel (Subgroup.center (↥(LOf L U) ⧸ CFSG.pCore 2 ↥(LOf L U)))) h2
+  exact hab (@Subsingleton.elim _ h3 (a * b) (b * a))
 
 omit [Finite G] in
 theorem le_conjClosure (K X : Subgroup G) : K ≤ conjClosure K X := fun k hk =>

@@ -71,7 +71,9 @@ theorem exists_commute_of_mem_fixSub [Finite G] {C : Subgroup G} {k : G} (hk3 : 
         _ = a * c := by rw [hkkk]; group
     exact mul_left_cancel h1
   have : Fintype ↥C := Fintype.ofFinite _
-  have hmod := Equiv.Perm.card_fixedPoints_modEq (p := 3) (n := 1) (f := φ) (by simpa using hφ3)
+  have hmod := Equiv.Perm.card_fixedPoints_modEq (p := 3) (n := 1) (f := φ) (by
+    change φ ^ 3 = 1
+    exact hφ3)
   have hmod' : Nat.card ↥C ≡ Nat.card (Function.fixedPoints φ) [MOD 3] := by
     convert hmod using 1 <;> exact Nat.card_eq_fintype_card
   have hne : Nat.card (Function.fixedPoints φ) ≠ 0 := by
@@ -174,7 +176,9 @@ theorem card_fixSub_bot_modEq [Finite G] {A : Subgroup G} {k : G} (hk3 : k ^ 3 =
     calc k * (k * (k * (a : G) * k⁻¹) * k⁻¹) * k⁻¹ = (k * k * k) * a * (k * k * k)⁻¹ := by group
       _ = a := by rw [hkkk]; group
   have : Fintype ↥A := Fintype.ofFinite _
-  have hmod := Equiv.Perm.card_fixedPoints_modEq (p := 3) (n := 1) (f := φ) (by simpa using hφ3)
+  have hmod := Equiv.Perm.card_fixedPoints_modEq (p := 3) (n := 1) (f := φ) (by
+    change φ ^ 3 = 1
+    exact hφ3)
   have hmod' : Nat.card ↥A ≡ Nat.card (Function.fixedPoints φ) [MOD 3] := by
     convert hmod using 1 <;> exact Nat.card_eq_fintype_card
   have he : Nat.card (Function.fixedPoints φ) =

@@ -83,7 +83,9 @@ theorem isPGroup_quot_of_center (F : FSet r n R S t K' W S₁ R₁ R₂ t₁ u�
     rw [← hπy]
     refine ⟨y * m * y⁻¹, ?_, by simp [map_mul, map_inv]⟩
     have hyC : ι y ∈ Subgroup.centralizer ({t} : Set Y) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← hιt, ← map_mul, ← map_mul, hyt]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      show ι y * ι tH = ι tH * ι y
+      rw [← map_mul, ← map_mul, hyt]
     show ι (y * m * y⁻¹) ∈ Mo
     rw [map_mul, map_mul, map_inv]
     exact Balance.conj_mem_oddCoreIn hyC hm

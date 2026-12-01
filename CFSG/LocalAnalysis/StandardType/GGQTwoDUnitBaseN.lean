@@ -161,7 +161,7 @@ theorem ggQTwoDUnit_base_n_eq (hTBF : GGTBFixInput) (hWI : GGNbrInnerWeylInput)
           simp
         map_mul' := fun σ τ => by
           refine LinearEquiv.ext fun v => ?_
-          simp [LinearEquiv.mul_apply] }
+          simp [mul_apply_eq_comp] }
     have hφ : ∀ σ v, φ σ v = Θ.symm (ggLin (p := 3) ι'
         ((ε σ : ↥(ggAutomizer L Bs)) : MulAut ↥Bs) (Θ v)) := fun _ _ => rfl
     refine ggQTwoDUnit_perm_le (by omega) φ ?_ ?_

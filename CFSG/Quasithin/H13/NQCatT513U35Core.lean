@@ -223,14 +223,15 @@ theorem core_u35 {T : Subgroup P} {z : P} (hz1 : z ≠ 1) (hz2 : z ^ 2 = 1)
   have hxC : (Subgroup.centralizer {z}).map x.toMonoidHom = Subgroup.centralizer {z} := by
     apply le_antisymm
     · rintro _ ⟨c, hc, rfl⟩
-      have hc' : c * z = z * c := Subgroup.mem_centralizer_singleton_iff.mp hc
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      have hc' : c * z = z * c := (Subgroup.mem_centralizer_singleton_iff.mp hc).eq
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       simp only [MulEquiv.coe_toMonoidHom]
       rw [← hxz, ← map_mul, ← map_mul, hc']
     · intro c hc
-      have hc' : c * z = z * c := Subgroup.mem_centralizer_singleton_iff.mp hc
+      have hc' : c * z = z * c := (Subgroup.mem_centralizer_singleton_iff.mp hc).eq
       refine ⟨x.symm c, Subgroup.mem_centralizer_singleton_iff.mpr ?_,
         by simp only [MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply]⟩
+      rw [commute_iff_eq]
       have hxz' : x.symm z = z := (MulEquiv.symm_apply_eq x).mpr hxz.symm
       rw [← hxz', ← map_mul, ← map_mul, hc']
   intro y hy

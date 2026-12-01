@@ -262,7 +262,7 @@ theorem rho0_mul
   apply Units.ext
   apply LinearMap.ext
   intro v
-  rw [Units.val_mul, Module.End.mul_apply, rho0_apply, rho0_apply, rho0_apply]
+  rw [Units.val_mul, mul_apply_eq_comp, rho0_apply, rho0_apply, rho0_apply]
   exact actV_mul a (mapsSg_of_mem b.2) v
 
 noncomputable def rhoHom :
@@ -428,18 +428,18 @@ theorem isCoatom_spL :
       omega
   · exact absurd (eq_spL_of_le hC.le h8) hC.ne'
 
-noncomputable def bilinEquiv : bilinIsometryGroup Bf ≃* TauCeti.BilinForm.isometryGroup Bf :=
+noncomputable def bilinEquiv : bilinIsometryGroup Bf ≃* LinearMap.BilinForm.isometryGroup Bf :=
   ((LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) V8).subgroupMap
       (bilinIsometryGroup Bf)).trans
     (MulEquiv.subgroupCongr (by
       ext g
       constructor
       · rintro ⟨h, hh, rfl⟩
-        exact TauCeti.BilinForm.mem_isometryGroup_iff.2 hh
+        exact LinearMap.BilinForm.mem_isometryGroup_iff.2 hh
       · intro hg
         refine ⟨(LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) V8).symm g, ?_,
           (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) V8).apply_symm_apply g⟩
-        exact TauCeti.BilinForm.mem_isometryGroup_iff.1 hg))
+        exact LinearMap.BilinForm.mem_isometryGroup_iff.1 hg))
 
 theorem Bf_toMatrix :
     LinearMap.BilinForm.toMatrix (Pi.basisFun (ZMod 2) (Fin 4 ⊕ Fin 4)) Bf =

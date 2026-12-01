@@ -104,7 +104,7 @@ theorem La_neg_one_eq_twinInv_mul (i : F) (hi : i * i = -1) (c₀ c₁ c₂ c₃
       twinInv (mkFrame c₀ (swapPair c₁) o01) (diagI i hi) (diagM i hi) *
         twinInv (mkFrame c₂ (swapPair c₃) o23) (diagI i hi) (diagI i hi) := by
   refine LinearEquiv.ext fun x => ?_
-  rw [LinearEquiv.mul_apply, twinInv_diagI_diagI, twinInv_diagI_diagM, La_neg_one_apply_proj]
+  rw [mul_apply_eq_comp, twinInv_diagI_diagI, twinInv_diagI_diagM, La_neg_one_apply_proj]
   simp only [mkFrame, projPair_swapPair, projPair_sub, projPair_smul,
     projPair_projPair_of_orth h12]
   module

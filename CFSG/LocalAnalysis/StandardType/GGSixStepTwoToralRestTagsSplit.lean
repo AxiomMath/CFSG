@@ -55,11 +55,10 @@ theorem map_centralizer_singleton (hψ : Function.Injective ψ) (c : C) :
   constructor
   · rintro ⟨u, hu, rfl⟩
     refine ⟨⟨u, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hu]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp hu).map ψ
   · rintro ⟨⟨u, rfl⟩, hy⟩
-    refine ⟨u, Subgroup.mem_centralizer_singleton_iff.mpr (hψ ?_), rfl⟩
-    rw [map_mul, map_mul]
-    exact Subgroup.mem_centralizer_singleton_iff.mp hy
+    refine ⟨u, Subgroup.mem_centralizer_singleton_iff.mpr ?_, rfl⟩
+    exact Commute.of_map hψ (Subgroup.mem_centralizer_singleton_iff.mp hy)
 
 theorem splitWeyl_of_map {p : ℕ} (hψ : Function.Injective ψ) {V : Subgroup C} {Bs : Subgroup G}
     (hBs : Bs = V.map ψ) (hA : Nat.Coprime p (Nat.card (ggAutomizer ⊤ V)))

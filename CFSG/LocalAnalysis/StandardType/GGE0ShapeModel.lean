@@ -66,7 +66,7 @@ theorem ggE0ModelShape_holds {C : Type} [Group C] {I : Subgroup (MulAut C)}
       Subgroup.mem_centralizer_singleton_iff.mp (hEβ hφE)
     have hcommI : φ * ⟨β, _hβ⟩ = ⟨β, _hβ⟩ * φ := Subtype.ext hcomm
     have := congrArg R.action hcommI
-    simpa only [map_mul, βhat] using this
+    simpa only [map_mul, commute_iff_eq, βhat] using this
   have hpair : RigidPair βhat (E'.map R.action) :=
     ⟨hβhat1, hβhat3, hEhatβ, hrig⟩
   have hKsub : (MulAut.conj : C →* MulAut C).range ⊓ Subgroup.centralizer {β} ≤ I :=
@@ -103,7 +103,7 @@ theorem ggE0ModelShape_holds {C : Type} [Group C] {I : Subgroup (MulAut C)}
           Subgroup.mem_centralizer_singleton_iff.mp hxK.2
         have hcommI : x * ⟨β, _hβ⟩ = ⟨β, _hβ⟩ * x := Subtype.ext hcomm
         have := congrArg R.action hcommI
-        simpa only [map_mul, βhat] using this
+        simpa only [map_mul, commute_iff_eq, βhat] using this
     · rintro ⟨hΓ, hcent⟩
       let c : C := R.groupEquiv.symm ⟨φ, hΓ⟩
       have hcφ : (R.groupEquiv c : ModGL .E6 L) = φ := by

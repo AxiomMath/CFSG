@@ -28,14 +28,13 @@ open CFSG.Sporadic.HNSchreier CFSG.Sporadic.HNSchreier.Native
 
 @[expose] def centralizerMapEquiv {G G' : Type*} [Group G] [Group G'] (φ : G ≃* G') (a : G) :
     Subgroup.centralizer ({a} : Set G) ≃* Subgroup.centralizer ({φ a} : Set G') where
-  toFun x := ⟨φ x, by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.1 x.2]⟩
+  toFun x := ⟨φ x, Subgroup.mem_centralizer_singleton_iff.2
+    (Commute.map (Subgroup.mem_centralizer_singleton_iff.1 x.2) φ.toMonoidHom)⟩
   invFun y := ⟨φ.symm y, by
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    apply φ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact Subgroup.mem_centralizer_singleton_iff.1 y.2⟩
+    have h : Commute (φ.symm y) (φ.symm (φ a)) :=
+      Commute.map (Subgroup.mem_centralizer_singleton_iff.1 y.2) φ.symm.toMonoidHom
+    rw [φ.symm_apply_apply] at h
+    exact Subgroup.mem_centralizer_singleton_iff.2 h⟩
   left_inv x := Subtype.ext (φ.symm_apply_apply _)
   right_inv y := Subtype.ext (φ.apply_symm_apply _)
   map_mul' x y := Subtype.ext (map_mul φ _ _)

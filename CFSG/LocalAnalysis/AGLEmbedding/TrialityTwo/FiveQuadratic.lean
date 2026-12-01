@@ -103,7 +103,7 @@ variable {Q : QuadraticForm K V} {φ : V ≃ₗ[K] V}
 theorem map_pow_apply (hφQ : ∀ x, Q (φ x) = Q x) (n : ℕ) (x : V) : Q ((φ ^ n) x) = Q x := by
   induction n with
   | zero => simp
-  | succ n ih => rw [pow_succ', LinearEquiv.mul_apply, hφQ, ih]
+  | succ n ih => rw [pow_succ', mul_apply_eq_comp, hφQ, ih]
 
 theorem polar_pow_apply (hφQ : ∀ x, Q (φ x) = Q x) (n : ℕ) (x y : V) :
     polar Q ((φ ^ n) x) ((φ ^ n) y) = polar Q x y := by

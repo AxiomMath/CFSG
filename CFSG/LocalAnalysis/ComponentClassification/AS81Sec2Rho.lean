@@ -89,12 +89,12 @@ theorem rho_eq_one_iff (c : K) :
   constructor
   · intro h a ha
     have h1 := rho_psi hadd hsurj hker hK c ha
-    rw [h, LinearEquiv.coe_one, id] at h1
+    rw [h, FunLike.coe_one_eq_id, id] at h1
     exact (psi_eq_iff hadd hker ((mem_normalizer_iff.mp (hK c.2).1 a).mp ha) ha).mp h1.symm
   · intro h
     refine LinearEquiv.ext fun u => ?_
     obtain ⟨a, ha, rfl⟩ := hsurj u
-    rw [rho_psi hadd hsurj hker hK c ha, LinearEquiv.coe_one, id]
+    rw [rho_psi hadd hsurj hker hK c ha, FunLike.coe_one_eq_id, id]
     exact (psi_eq_iff hadd hker ((mem_normalizer_iff.mp (hK c.2).1 a).mp ha) ha).mpr (h a ha)
 
 end Rho

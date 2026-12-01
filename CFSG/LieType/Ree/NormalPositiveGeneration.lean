@@ -251,10 +251,10 @@ theorem G2_torusPair_apply (s t : Kˣ) :
   have e3 : ∑ j, G2.tag.cartan g2I0 j * g2Root12 j = 0 := by decide
   have e4 : ∑ j, G2.tag.cartan g2I1 j * g2Root12 j = 1 := by decide
   constructor
-  · rw [Units.val_mul, Module.End.mul_apply, torusElt_rootVec _ _ g2Root23_isRoot, map_smul,
+  · rw [Units.val_mul, mul_apply_eq_comp, torusElt_rootVec _ _ g2Root23_isRoot, map_smul,
       torusElt_rootVec _ _ g2Root23_isRoot, e1, e2, smul_smul]
     simp
-  · rw [Units.val_mul, Module.End.mul_apply, torusElt_rootVec _ _ g2Root12_isRoot, map_smul,
+  · rw [Units.val_mul, mul_apply_eq_comp, torusElt_rootVec _ _ g2Root12_isRoot, map_smul,
       torusElt_rootVec _ _ g2Root12_isRoot, e3, e4, smul_smul]
     simp
 

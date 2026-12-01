@@ -353,7 +353,7 @@ theorem exists_action_data {p r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     | zero => intro v; rfl
     | succ m ih =>
       intro v
-      rw [pow_succ, pow_succ, Module.End.mul_apply, LinearEquiv.mul_apply, ih]
+      rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih]
       rfl
   have hzp : z ^ p = 1 := by
     refine LinearMap.ext fun v => ?_

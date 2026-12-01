@@ -48,7 +48,7 @@ private theorem sec4I_repr_eq_zero_of_comm_T {fr : Sec4IFrame Q} {g : OGroup Q}
       (sec4IT fr s : V ≃ₗ[ZMod 3] V) ((g : V ≃ₗ[ZMod 3] V) x) := by
     intro x
     have h := congrArg (fun e : V ≃ₗ[ZMod 3] V => e x) hG
-    simpa only [LinearEquiv.mul_apply] using h
+    simpa only [mul_apply_eq_comp] using h
   have hT : (sec4IT fr s : V ≃ₗ[ZMod 3] V) ((g : V ≃ₗ[ZMod 3] V) (fr.b k)) =
       ((sec4ISgn (s k) : (ZMod 3)ˣ) : ZMod 3) • (g : V ≃ₗ[ZMod 3] V) (fr.b k) := by
     rw [← hcomm (fr.b k), sec4IT_apply_basis, map_smul]

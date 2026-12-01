@@ -147,12 +147,12 @@ theorem f4FourActor_even {f : ℕ} (hf : 1 ≤ f)
       obtain ⟨z, hz⟩ : ∃ z, z = η u * u⁻¹ := ⟨_, rfl⟩
       have hηu : η u ∈ DC := by
         rw [hDC, mem_centralizer_singleton_iff] at hu ⊢
-        rw [← hηx, ← map_mul, ← map_mul, hu]
+        simpa only [hηx] using hu.map η
       have hzR : z ∈ DC ⊓ centralizer (RC : Set (adjointGroup Tag.F4 K)) := by
         refine Subgroup.mem_inf.2 ⟨hz ▸ mul_mem hηu (inv_mem hu),
           Subgroup.mem_centralizer_iff.2 fun r hr => ?_⟩
         have hconj : (MulAut.conj u⁻¹) x₀ = x₀ := by
-          rw [MulAut.conj_apply, (mem_centralizer_singleton_iff.1 (inv_mem hu)),
+          rw [MulAut.conj_apply, (mem_centralizer_singleton_iff.1 (inv_mem hu)).eq,
             mul_inv_cancel_right]
         have hr' : u⁻¹ * r * u ∈ RC := by
           have := apply_mem_derivedCentralizer hconj hr

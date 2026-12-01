@@ -44,22 +44,23 @@ theorem lte_aux {p e s k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hs : 1 ≤ s) (h
       rwa [e1] at this
     exact hp.one_lt.ne' (Nat.dvd_one.1 h5)
   have hlt : 1 < k := by omega
-  have hv1 := padicValNat.pow_sub_pow (p := p) hp1 (x := k) (y := 1) hlt (by simpa using hpk) hpk'
+  have hv1 := Nat.multiplicity_pow_sub_pow (p := p) hp1 (x := k) (y := 1) hlt (by simpa using hpk) hpk'
     (n := p ^ s) hps
-  have hv2 := padicValNat.pow_sub_pow (p := p) hp1 (x := k) (y := 1) hlt (by simpa using hpk) hpk'
+  have hv2 := Nat.multiplicity_pow_sub_pow (p := p) hp1 (x := k) (y := 1) hlt (by simpa using hpk) hpk'
     (n := p ^ (s - 1)) hps'
-  simp only [one_pow, padicValNat.prime_pow] at hv1 hv2
+  simp only [one_pow, Nat.multiplicity_prime_pow] at hv1 hv2
   have hne1 : k ^ (p ^ s) - 1 ≠ 0 := by
     have : 1 < k ^ (p ^ s) := Nat.one_lt_pow hps hlt
     omega
   have hne2 : k ^ (p ^ (s - 1)) - 1 ≠ 0 := by
     have : 1 < k ^ (p ^ (s - 1)) := Nat.one_lt_pow hps' hlt
     omega
-  have hle : e ≤ padicValNat p (k ^ (p ^ s) - 1) := (padicValNat_dvd_iff_le hne1).1 h1
-  have hlt2 : padicValNat p (k ^ (p ^ (s - 1)) - 1) < e := by
+  have hle : e ≤ multiplicity p (k ^ (p ^ s) - 1) := (multiplicity_dvd_iff_le hne1).1 h1
+  have hlt2 : multiplicity p (k ^ (p ^ (s - 1)) - 1) < e := by
     by_contra hcon
-    exact h2 ((padicValNat_dvd_iff_le hne2).2 (not_lt.1 hcon))
+    exact h2 ((multiplicity_dvd_iff_le hne2).2 (not_lt.1 hcon))
   refine ⟨hpk, ?_⟩
+  rw [Nat.padicValNat_def]
   omega
 
 variable {G : Type*} [Group G]
@@ -135,7 +136,7 @@ theorem centralizer_cyclic_eq {p e s : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hs :
     rw [← hm]; push_cast [Nat.cast_sub (show 1 ≤ kn by omega)]; ring
   have key : ∀ i : ℤ, x ^ i ∈ Subgroup.centralizer {u} ↔ ((p ^ s : ℕ) : ℤ) ∣ i := by
     intro i
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have e1 : x ^ i * u = u * x ^ i ↔ u * x ^ i * u⁻¹ = x ^ i := by
       rw [mul_inv_eq_iff_eq_mul, eq_comm]
     rw [e1, ← conj_zpow, hk, ← zpow_natCast, ← zpow_mul, zpow_eq_zpow_iff_modEq, hx,

@@ -248,7 +248,7 @@ theorem fixes_cyc3 (hK : Nat.card K = 2) (hx : OddOrderIsometry Q 3 x) {G : V �
     | zero => intro w; simp
     | succ n ih =>
       intro w
-      rw [pow_succ', LinearEquiv.mul_apply, ih w, pow_succ', mul_smul, hc]
+      rw [pow_succ', mul_apply_eq_comp, ih w, pow_succ', mul_smul, hc]
   obtain ⟨w₀, hw₀, hw₀0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
   have hw₀' : (⟨w₀, hw₀⟩ : Vh) ≠ 0 := fun h0 => hw₀0 (congrArg Subtype.val h0)
   have hck : c ^ k = 1 := by

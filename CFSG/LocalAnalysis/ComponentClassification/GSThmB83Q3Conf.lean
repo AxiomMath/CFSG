@@ -180,7 +180,7 @@ theorem map_JB_le_innFix :
   have hmJ : (m : X) ∈ h.J := ((GSLit.fixedLayer_le_inf h.J h.B) hmJB).1
   refine ⟨H.rho_mem_inn_of_mem_K (H.fixedLayer_le_K hmJB), ?_⟩
   show H.rho m ∈ centralizer ({H.rhoA} : Set (MulAut (h.K ⧸ pPrimeCore 2 h.K)))
-  rw [mem_centralizer_singleton_iff, ← H.rho_aM, ← map_mul, ← map_mul]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← H.rho_aM, ← map_mul, ← map_mul]
   congr 1
   apply Subtype.ext
   exact (mem_centralizer_singleton_iff.mp (h.J_le hmJ))

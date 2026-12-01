@@ -352,8 +352,10 @@ noncomputable def jankoHyp [(zpowers f).Normal] : JankoHyp₀ (Γ ⧸ zpowers f)
       obtain ⟨c, rfl⟩ := QuotientGroup.mk_surjective x
       rw [mem_centralizer_singleton_iff] at hx
       have hz : (t * c)⁻¹ * (c * t) ∈ zpowers f := by
-        rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul] at hx
-        exact QuotientGroup.eq.1 hx.symm
+        have hct : ((c * t : Γ) : Γ ⧸ zpowers f) = ((t * c : Γ) : Γ ⧸ zpowers f) := by
+          rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul]
+          exact hx.eq
+        exact QuotientGroup.eq.1 hct.symm
       have hct := h.comm_of_mem_zpowers hz
       have hcc : c ∈ zpowers t ⊔ (zpowers f ⊔ D) :=
         h.cent_t ▸ mem_centralizer_singleton_iff.2 hct

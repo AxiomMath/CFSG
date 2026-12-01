@@ -66,7 +66,7 @@ theorem asc_false_of_orth_ge_four_gen
   have : Finite (perp Q v y ≃ₗ[ZMod 2] perp Q v y) :=
     Finite.of_injective _ DFunLike.coe_injective
   have hns : ¬ Group.IsSolvable
-      (TauCeti.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y))) := by
+      (LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y))) := by
     refine s12_not_isSolvable_of_simple ?_
     rw [card_isometryGroup_two _ hB' hnd' hdim]
     exact S12InspO.not_prime_card_sp (by omega)

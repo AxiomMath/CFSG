@@ -74,7 +74,7 @@ theorem centralizer_AG {j : ℕ} (hj : j < 2) {a : GM} (ha : a ∈ AG j) (haz : 
 theorem centralizer_map_equiv {G G' : Type*} [Group G] [Group G'] (φ : G ≃* G') (g : G) :
     (centralizer ({g} : Set G)).map φ.toMonoidHom = centralizer ({φ g} : Set G') := by
   ext x
-  simp only [Subgroup.mem_map_equiv, mem_centralizer_singleton_iff]
+  simp only [Subgroup.mem_map_equiv, mem_centralizer_singleton_iff, commute_iff_eq]
   constructor
   · intro h
     have := congrArg φ h

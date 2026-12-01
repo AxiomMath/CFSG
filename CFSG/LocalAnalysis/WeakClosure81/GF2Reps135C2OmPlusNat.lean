@@ -227,7 +227,7 @@ private def omPlusNat_stab {n : ℕ} (φ : F →+* k) (v : Fin n ⊕ Fin n → k
     have ha' : (omPlusNatRep n φ) a v = v := ha
     have hb' : (omPlusNatRep n φ) b v = v := hb
     change (omPlusNatRep n φ) (a * b) v = v
-    rw [map_mul, Module.End.mul_apply, hb', ha']
+    rw [map_mul, mul_apply_eq_comp, hb', ha']
   inv_mem' := by
     intro a ha
     have ha' : (omPlusNatRep n φ) a v = v := ha
@@ -235,7 +235,7 @@ private def omPlusNat_stab {n : ℕ} (φ : F →+* k) (v : Fin n ⊕ Fin n → k
     have h1 : (omPlusNatRep n φ) a⁻¹ * (omPlusNatRep n φ) a = 1 := by
       rw [← map_mul, inv_mul_cancel, map_one]
     have h2 : (omPlusNatRep n φ) a⁻¹ ((omPlusNatRep n φ) a v) = v := by
-      rw [← Module.End.mul_apply, h1, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, h1, one_apply_eq_self]
     rwa [ha'] at h2
 
 omit [CharP k 2] in
@@ -431,7 +431,7 @@ private theorem omPlusNat_hecke {n : ℕ} (hn : 3 ≤ n) (hF : Nat.card F = 2) (
           φ c • Pi.single (Sum.inl (⟨0, by omega⟩ : Fin n)) (1 : k) := by
       intro c
       have hs : s = (⟨0, by omega⟩ : Fin n) := Fin.ext hs0
-      rw [hs, map_mul, Module.End.mul_apply, omPlusNat_weylD_zero_e0 hn φ,
+      rw [hs, map_mul, mul_apply_eq_comp, omPlusNat_weylD_zero_e0 hn φ,
         omPlusNat_rootD_zero_e1 hn φ c]
     simp_rw [hterm]
     rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, hcardF,
@@ -445,7 +445,7 @@ private theorem omPlusNat_hecke {n : ℕ} (hn : 3 ≤ n) (hF : Nat.card F = 2) (
         (Pi.single (Sum.inl (⟨0, by omega⟩ : Fin n)) (1 : k)) =
         Pi.single (Sum.inl (⟨0, by omega⟩ : Fin n)) (1 : k) := by
       intro c
-      rw [map_mul, Module.End.mul_apply, omPlusNat_weylD_ne_zero_e0 hn hs0 φ,
+      rw [map_mul, mul_apply_eq_comp, omPlusNat_weylD_ne_zero_e0 hn hs0 φ,
         omPlusNat_rootD_ne_zero_e0 hn hs0 φ c]
     simp_rw [hterm]
     rw [Finset.sum_const, Finset.card_univ, hcardF, zero_smul]

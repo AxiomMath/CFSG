@@ -248,7 +248,7 @@ private theorem natural_pattern_lines (x : ZMod (Nat.card Kˣ)) (hx : x ≠ 0)
     exact one_ne_zero hy₁₂.symm
   refine ⟨y₁, y₂, hy₁mem, hy₁0, hy₂mem, hy₁₂, ?_, ?_⟩
   · intro w hw
-    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (K := K) (V := S.X (Pi.single 2 x))
+    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (K := K) (V := S.X (Pi.single 2 x))
       ⟨y₁, hy₁mem⟩ (by simpa using hy₁0)).mp hY₁ ⟨w, hw⟩
     have hcw : c • y₁ = w := by
       simpa using congrArg Subtype.val hc
@@ -259,7 +259,7 @@ private theorem natural_pattern_lines (x : ZMod (Nat.card Kˣ)) (hx : x ≠ 0)
       simp
     rw [hpol]
   · intro w hw
-    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (K := K) (V := S.X (Pi.single 2 (-x)))
+    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (K := K) (V := S.X (Pi.single 2 (-x)))
       ⟨y₂, hy₂mem⟩ (by simpa using hy₂0)).mp hY₂ ⟨w, hw⟩
     have hcw : c • y₂ = w := by
       simpa using congrArg Subtype.val hc
@@ -332,7 +332,7 @@ private theorem natural_pattern_operators {x : ZMod (Nat.card Kˣ)}
       rw [show Nat.card Kˣ - k₂ = k₁ from by omega] at h2
       rw [h1, h2]
     have h := congrArg (fun f : Module.End K V => f v) hmul
-    simp only [Module.End.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     rw [hA₂ v hv, hA₁ v hv, map_smul, map_smul] at h
     exact h
   exact ⟨p₁, p₂, hp₁mem, hp₂mem, hA₁, hA₂, hcomm⟩
@@ -488,7 +488,7 @@ private theorem natural_pattern_kill {x y : ZMod (Nat.card Kˣ)} (h2y : 2 * y = 
         S.A (.positiveLong 2) k₁ * S.A (.positiveLong 2) k₂ := by
       rw [← S.A_mul_card_sub (.positiveLong 2) (i := k₁) (by omega)]
       rw [show Nat.card Kˣ - k₁ = k₂ from by omega]
-    rw [hAN, Module.End.mul_apply, hA₂ v₀ hv₀mem, hP₂, zero_smul, map_zero]
+    rw [hAN, mul_apply_eq_comp, hA₂ v₀ hv₀mem, hP₂, zero_smul, map_zero]
   · have hklt : k < Nat.card Kˣ := by omega
     have hmem : S.A (.positiveLong 2) k v₀ ∈
         S.X (Pi.single 2 ((k : ZMod (Nat.card Kˣ)) * 2) :

@@ -285,7 +285,8 @@ theorem Asub_le_normalizer (h3 : (3 : F) ≠ 0) :
     D.Asub ≤ Subgroup.normalizer ((D.Jsub : Subgroup D.XD) : Set D.XD) := by
   rintro _ ⟨x, hx, rfl⟩
   have hc : D.ΦG x ∈ Subgroup.centralizer ({D.a₁G} : Set ↥D.Gt) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← D.ΦG_c, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← D.ΦG_c, ← map_mul,
+      ← map_mul]
     exact congrArg D.ΦG (congrArg Subtype.val
       (D.isElemAbelian_Adom.1.is_comm.comm ⟨x, hx⟩
         ⟨_, ⟨Subgroup.mem_zpowers _, Subgroup.one_mem _⟩⟩))
@@ -321,7 +322,7 @@ theorem Jsub_le_centralizer_t :
     D.Jsub ≤ Subgroup.centralizer ({D.πD D.tGt} : Set D.XD) := by
   rintro _ ⟨y, ⟨Y, hY⟩, rfl⟩
   replace hY : blk (Lam μ) (1, Y) = (y : SpecialLinearGroup (Kap μ) F) := hY
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
   congr 1
   apply Subtype.ext
   rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hY]
@@ -333,7 +334,8 @@ theorem Jsub_le_centralizer_t :
 theorem Asub_le_centralizer_t [Finite F] :
     D.Asub ≤ Subgroup.centralizer ({D.πD D.tGt} : Set D.XD) := by
   rintro _ ⟨⟨P, Q⟩, -, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, MonoidHom.comp_apply, ← map_mul, ← map_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, MonoidHom.comp_apply, ← map_mul,
+    ← map_mul]
   congr 1
   apply Subtype.ext
   rw [Subgroup.coe_mul, Subgroup.coe_mul, coe_ΦG]

@@ -276,11 +276,11 @@ theorem card_le_card_of_genMax_field (ι : K₀ →+* K) (κ : (Fin (2 * n) → 
     obtain ⟨u, hu, hu0⟩ :=
       Submodule.exists_mem_ne_zero_of_ne_bot (grng_ne_bot (hSE.ne_one _ (hyES i₀)))
     have h1 := hb₁on u hu
-    rw [hb, glin_one, Module.End.one_apply] at h1
+    rw [hb, glin_one, one_apply_eq_self] at h1
     exact hu0 (eq_zero_of_mem_grng hE hy₁ hu h1.symm)
   set z : GL (Fin (2 * n)) K₀ := H * b₁ * H⁻¹ with hz
   have hzlin : ∀ v, glin z v = glin H (glin b₁ (glin H⁻¹ v)) := fun v => by
-    rw [hz, glin_mul, glin_mul, Module.End.mul_apply, Module.End.mul_apply]
+    rw [hz, glin_mul, glin_mul, mul_apply_eq_comp, mul_apply_eq_comp]
   have hb₁iso : b₁ ∈ matrixIsometries Q₀ := matrixDerived_le_isometries Q₀ (hE.le hb₁E)
   have hziso : z ∈ matrixIsometries Q₀ :=
     (matrixIsometries Q₀).mul_mem ((matrixIsometries Q₀).mul_mem hHiso hb₁iso)
@@ -333,7 +333,7 @@ theorem card_le_card_of_genMax_field (ι : K₀ →+* K) (κ : (Fin (2 * n) → 
       rw [← hzX n hn, polB_glin_of_mem_isometries hziso]
       exact (Submodule.mem_orthogonalBilin.mp hw) n hn
     have hczw : glin c (glin z w) = glin z w := triv_orth_genPieceSpan hE hSE htE hc _ hzw
-    simp only [Module.End.mul_apply, map_add]
+    simp only [mul_apply_eq_comp, map_add]
     rw [hcw, hzX _ (hXE c hc x hx), hzX x hx, hczw]
   exact hz1 (htE z (hE.max z hzΓ hzp hcomm) hzX)
 

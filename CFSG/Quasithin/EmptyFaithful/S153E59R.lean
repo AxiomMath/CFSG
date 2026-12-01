@@ -30,11 +30,11 @@ theorem card_eq_two_pow_of_sylow {X : Type*} [Group X] [Finite X] {S H : Subgrou
     rintro rfl
     exact hm (dvd_zero 2)
   have h2 := congrArg (padicValNat 2) h1
-  rw [padicValNat.mul (by positivity) hi0, padicValNat.mul (by positivity) hm0,
-    padicValNat.prime_pow, padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hodd,
-    padicValNat.eq_zero_of_not_dvd hm] at h2
-  rw [hs]
-  congr 1
+  rw [Nat.padicValNat_def, Nat.multiplicity_mul (pow_ne_zero s two_ne_zero) hi0,
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hodd,
+    Nat.padicValNat_def, Nat.multiplicity_mul (pow_ne_zero a two_ne_zero) hm0,
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hm, add_zero, add_zero] at h2
+  rw [hs, h2]
 
 end Generic
 

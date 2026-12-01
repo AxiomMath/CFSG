@@ -258,7 +258,7 @@ theorem comm3
       group
     have hk18 : glLin (S.rho ⟨k, hkN⟩) (vecOf 18) = vecOf 29 := by
       rw [e2]
-      simp only [map_mul, LinearEquiv.mul_apply]
+      simp only [map_mul, mul_apply_eq_comp]
       rw [glLin_vecOf hAi, glLin_vecOf hXi, glLin_vecOf hA, glLin_vecOf hXi, glLin_vecOf hAi,
         glLin_vecOf hX, glLin_vecOf hA, glLin_vecOf hX, h29]
     have h15 : (18 : ℕ) ^^^ 15 = 29 := by decide
@@ -329,7 +329,7 @@ theorem bcase
     · rw [h, glLin_vecOf coe_yGL]
       intro h'
       exact cert_y.2 (vecOf_injective (vapp_u6c_lt 4 15) (by norm_num) h')
-    · rw [h, map_mul, LinearEquiv.mul_apply, glLin_vecOf coe_yGL, glLin_vecOf coe_yGL]
+    · rw [h, map_mul, mul_apply_eq_comp, glLin_vecOf coe_yGL, glLin_vecOf coe_yGL]
       intro h'
       exact sy_codes.2.1 (vecOf_injective (vapp_u6c_lt 4 _) (by norm_num) h')
   · set Γ := (u3ConjLin V (normalizer (V : Set G)) le_rfl).range
@@ -348,7 +348,7 @@ theorem bcase
         rcases hρg with h | h
         · rw [h, glLin_vecOf coe_yGL, b0_vecOf, sy_codes.2.2.1]
           decide
-        · rw [h, map_mul, LinearEquiv.mul_apply, glLin_vecOf coe_yGL, glLin_vecOf coe_yGL,
+        · rw [h, map_mul, mul_apply_eq_comp, glLin_vecOf coe_yGL, glLin_vecOf coe_yGL,
             b0_vecOf, sy_codes.2.2.2]
           decide)
     refine le_trans (Subgroup.centralizer_le ?_) hC

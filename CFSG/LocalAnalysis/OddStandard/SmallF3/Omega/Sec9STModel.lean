@@ -68,7 +68,7 @@ theorem sec9t_cosets (hQ : Q.Nondegenerate) (h6 : Module.finrank (ZMod 3) V = 6)
       have hprod : ∀ i, ((g2⁻¹ * g1 : OGroup Q) : V ≃ₗ[ZMod 3] V) (b i) =
           (if i ∈ symmDiff T1 T2 then (-1 : ZMod 3) else 1) • b i := by
         intro i
-        rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hg1act i, map_smul,
+        rw [Subgroup.coe_mul, mul_apply_eq_comp, hg1act i, map_smul,
           coe_inv_sign hg2act i, smul_smul, sign_mul_symmDiff]
       have hgmem : g2⁻¹ * g1 ∈ Ft :=
         (IsEvenFrame.mem_iff hb).mpr ⟨symmDiff T1 T2, hsymm, hprod⟩

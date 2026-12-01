@@ -166,7 +166,7 @@ theorem false_of_case3 (F : Frame126 T L V) (hH : Hyp126 G T L V)
     have h1 : (F8.Dγ F.V5 F.V1 H (k : G)).relIndex (F8.Uγ F.V5 H (k : G)) = 1 :=
       Subgroup.relIndex_eq_one.2 hle'
     unfold mIdx at hpos
-    rw [h1, padicValNat_one_right] at hpos
+    rw [h1, Nat.padicValNat_def, multiplicity_one_right] at hpos
     exact lt_irrefl 0 hpos
   obtain ⟨b, hbU, hbD⟩ := IsConcreteLE.not_le_iff_exists.1 hDU
   have hbH : b ∈ H := h98.Uγ_le_H sk hbU

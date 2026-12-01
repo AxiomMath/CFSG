@@ -51,7 +51,7 @@ theorem s16c11_normalizer_le_of_factor (D : Data G) (h61 : UC6.R6_1 D)
   have hPcard : Nat.card P = p ^ padicValNat p (Nat.card N) := by
     rw [show P = (Q : Subgroup ↥N).map N.subtype from rfl,
       Subgroup.card_map_of_injective N.subtype_injective, Sylow.card_eq_multiplicity Q,
-      Nat.factorization_def _ hpp]
+      Nat.factorization_def _ hpp, Nat.padicValNat_def]
   have hcard2 : p ^ 2 ∣ Nat.card P := by
     rw [hPcard]
     exact pow_dvd_pow p hN2

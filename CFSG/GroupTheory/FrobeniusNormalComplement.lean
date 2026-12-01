@@ -192,15 +192,15 @@ theorem exists_sylow_conj (S : Sylow p G) {x g : G} (hx : x ∈ (S : Subgroup G)
   exact ⟨u, hu, (hux x (mem_zpowers x)).trans (hcg x (mem_zpowers x))⟩
 
 theorem transfer_eq_pow_index (S : Sylow p G) (x : (S : Subgroup G)) :
-    (Abelianization.of : (S : Subgroup G) →* Abelianization (S : Subgroup G)).transfer (x : G) =
-      Abelianization.of x ^ (S : Subgroup G).index := by
+    (Group.Abelianization.of : (S : Subgroup G) →* Group.Abelianization (S : Subgroup G)).transfer (x : G) =
+      Group.Abelianization.of x ^ (S : Subgroup G).index := by
   classical
   let := Fintype.ofFinite (Quotient (QuotientGroup.rightRel (S : Subgroup G)))
   obtain ⟨R, hR⟩ := exists_orbit_reps
     (CFSG.Semidihedral.Local.rightCosetMul (S : Subgroup G) (x : G))
     (CFSG.Semidihedral.Local.rightCosetMul_injective _ _)
   obtain ⟨hprod, hsum⟩ := (CFSG.Semidihedral.Local.transfer_coset_orbit_formula
-    (S : Subgroup G) Abelianization.of).2 (x : G) R hR (fun C => C.out)
+    (S : Subgroup G) Group.Abelianization.of).2 (x : G) R hR (fun C => C.out)
     (fun C _ => Quotient.out_eq C)
   rw [hprod, ← hsum, ← Finset.sum_coe_sort R, ← Finset.prod_pow_eq_pow_sum]
   refine Finset.prod_congr rfl fun C _ => ?_
@@ -279,15 +279,15 @@ theorem exists_isNormalPComplement_of_automizer {p : ℕ} [hp : Fact p.Prime] :
     have h := S.not_dvd_index
     rw [hS, Subgroup.index_bot] at h
     exact ((Nat.Prime.coprime_iff_not_dvd hp.out).mpr h).symm
-  set T := (Abelianization.of : (S : Subgroup G) →* Abelianization (S : Subgroup G)).transfer
+  set T := (Group.Abelianization.of : (S : Subgroup G) →* Group.Abelianization (S : Subgroup G)).transfer
     with hTdef
-  have hT : ∀ x : (S : Subgroup G), T x = Abelianization.of x ^ (S : Subgroup G).index :=
+  have hT : ∀ x : (S : Subgroup G), T x = Group.Abelianization.of x ^ (S : Subgroup G).index :=
     transfer_eq_pow_index hyp S
-  have : Finite (Abelianization (S : Subgroup G)) :=
+  have : Finite (Group.Abelianization (S : Subgroup G)) :=
     Quotient.finite (QuotientGroup.leftRel (commutator (S : Subgroup G)))
-  have hAp : IsPGroup p (Abelianization (S : Subgroup G)) := S.isPGroup.to_quotient _
+  have hAp : IsPGroup p (Group.Abelianization (S : Subgroup G)) := S.isPGroup.to_quotient _
   obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp hAp
-  have hcop : Nat.Coprime (Nat.card (Abelianization (S : Subgroup G)))
+  have hcop : Nat.Coprime (Nat.card (Group.Abelianization (S : Subgroup G)))
       (S : Subgroup G).index := by
     rw [hm]
     exact Nat.Coprime.pow_left m
@@ -297,16 +297,16 @@ theorem exists_isNormalPComplement_of_automizer {p : ℕ} [hp : Fact p.Prime] :
     obtain ⟨y, hy⟩ := QuotientGroup.mk_surjective ((powCoprime hcop).symm a)
     refine ⟨y, ?_⟩
     rw [hT y]
-    have hy' : Abelianization.of y = (powCoprime hcop).symm a := hy
+    have hy' : Group.Abelianization.of y = (powCoprime hcop).symm a := hy
     rw [hy', ← powCoprime_apply hcop, Equiv.apply_symm_apply]
   have hKne : T.ker ≠ ⊤ := by
     have : Nontrivial (S : Subgroup G) := (Subgroup.nontrivial_iff_ne_bot _).mpr hS
     have : Group.IsNilpotent (S : Subgroup G) := S.isPGroup.isNilpotent
     obtain ⟨y, -, hy⟩ := IsConcreteLE.exists_of_lt
       (Group.IsSolvable.commutator_lt_top_of_nontrivial (G := (S : Subgroup G)))
-    have hy1 : Abelianization.of y ≠ 1 := by
-      rwa [Ne, ← MonoidHom.mem_ker, Abelianization.ker_of]
-    obtain ⟨g, hg⟩ := hsurj (Abelianization.of y)
+    have hy1 : Group.Abelianization.of y ≠ 1 := by
+      rwa [Ne, ← MonoidHom.mem_ker, Group.Abelianization.ker_of]
+    obtain ⟨g, hg⟩ := hsurj (Group.Abelianization.of y)
     intro hK
     have hgK : g ∈ T.ker := by
       rw [hK]

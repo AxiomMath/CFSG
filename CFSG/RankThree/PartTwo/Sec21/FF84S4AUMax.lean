@@ -31,7 +31,7 @@ theorem tab_pow128 (x : P8) : tab (x ^ 128) = p128 (tab x) := by
     if i < j ∧ l.getD j.val 0 < l.getD i.val 0 then 1 else 0).sum).sum
 
 theorem invTabCount_even_of_sign (σ : P8) (h : sign σ = 1) : invTabCount (tab σ) % 2 = 0 := by
-  rw [TauCeti.sign_eq_neg_one_pow_card_inversion] at h
+  rw [TauCeti.sign_eq_neg_one_pow_card_inversion, Finset.inversions_univ] at h
   have hc : (Finset.univ.filter fun p : Fin 8 × Fin 8 => p.1 < p.2 ∧ σ p.2 < σ p.1).card =
       invTabCount (tab σ) := by
     rw [Finset.card_filter, Fintype.sum_prod_type]

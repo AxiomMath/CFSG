@@ -217,7 +217,10 @@ theorem Std20.t9_omega4_conjFamily (d : Std20 p f K K' J S R R' W V z t) (a : G)
   have hval : padicValNat 2 (Nat.card ↥(conjSub c₁ (crossIn K a) ⊓
       conjSub c₂ (crossIn K a))) ≤
         padicValNat 2 (Nat.card ↥(conjSub (c₁ : G) K ⊓ conjSub (c₂ : G) K)) :=
-    (padicValNat_dvd_iff_le Nat.card_pos.ne').mp (pow_padicValNat_dvd.trans hdvd)
+    (by
+      simpa only [Nat.padicValNat_def] using
+        (multiplicity_dvd_iff_le Nat.card_pos.ne').mp
+          ((pow_multiplicity_dvd 2 _).trans hdvd))
   refine ⟨hval.trans h4a, fun h1 => ?_⟩
   have hc := h4b (le_antisymm h4a (h1 ▸ hval))
   refine le_inf (commutator_le_oddCoreOf_conjFamily_cross c₁ c₂ (hc.trans inf_le_left)) ?_

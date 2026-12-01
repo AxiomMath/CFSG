@@ -106,7 +106,10 @@ theorem a2lDatum_psl_block {K : Type} [Field K] [Finite K] (h2 : (2 : K) ≠ 0) 
   · rw [Ne, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, a2l_blockSL_mem_center_iff hk hm]
     exact hφ1
   · rintro _ ⟨X, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hcen]
+    rw [mem_centralizer_singleton_iff]
+    change (blockSL K k m) X * (blockSL K k m) (φ (a2lNegOne F)) =
+      (blockSL K k m) (φ (a2lNegOne F)) * (blockSL K k m) X
+    rw [← map_mul, ← map_mul, hcen]
   · rintro g hg _ ⟨X, rfl⟩
     exact a2l_conj_mem_range_blockSL h2 hφT (mem_centralizer_singleton_iff.1 hg) X
   · exact CFSG.IsQuasisimple.of_mulEquiv

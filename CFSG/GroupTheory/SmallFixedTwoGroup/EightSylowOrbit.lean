@@ -44,7 +44,8 @@ theorem relIndex_normalizer_le_card_sub_one {T : Subgroup G} {t : G} (htT : t �
   have hstab : MulAction.stabilizer ↥N t = (centralizer ({t} : Set G)).subgroupOf N := by
     ext n
     show (MulAut.conj (n : G)) t = t ↔ (n : G) ∈ centralizer ({t} : Set G)
-    rw [Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply, mul_inv_eq_iff_eq_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, MulAut.conj_apply,
+      mul_inv_eq_iff_eq_mul]
   obtain ⟨horb, hsub⟩ := orbit_card_and_subset (fun n => rfl) hstab
     (fun n => (n.2 t).mp htT) ht1
   have hcard : ((T : Set G) \ {1}).ncard = Nat.card T - 1 := by
@@ -75,7 +76,8 @@ theorem exists_conj_eq_of_relIndex_eq {T : Subgroup G} {t : G} (htT : t ∈ T)
   have hstab : MulAction.stabilizer ↥N t = (centralizer ({t} : Set G)).subgroupOf N := by
     ext n
     show (MulAut.conj (n : G)) t = t ↔ (n : G) ∈ centralizer ({t} : Set G)
-    rw [Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply, mul_inv_eq_iff_eq_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, MulAut.conj_apply,
+      mul_inv_eq_iff_eq_mul]
   obtain ⟨horb, hsub⟩ := orbit_card_and_subset (fun n => rfl) hstab
     (fun n => (n.2 t).mp htT) ht1
   have hcard : ((T : Set G) \ {1}).ncard = Nat.card T - 1 := by

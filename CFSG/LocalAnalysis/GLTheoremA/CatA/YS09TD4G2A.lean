@@ -62,7 +62,7 @@ theorem td4g2_frob_ne_one {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (hK : Nat.ca
   have := Fintype.ofFinite K
   have hQ : 1 < p ^ f := Nat.one_lt_pow (by omega) hp.one_lt
   have hdeg : (Polynomial.X ^ (p ^ f) - Polynomial.X : Polynomial K).natDegree = p ^ f :=
-    FiniteField.X_pow_card_sub_X_natDegree_eq K hQ
+    Polynomial.natDegree_X_pow_sub_X hQ
   have hne : (Polynomial.X ^ (p ^ f) - Polynomial.X : Polynomial K) ≠ 0 := by
     intro h
     rw [h, Polynomial.natDegree_zero] at hdeg

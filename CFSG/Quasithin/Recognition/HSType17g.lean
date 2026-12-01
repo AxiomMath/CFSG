@@ -229,7 +229,7 @@ theorem exists_e_of_quaternion [Finite G] (h : HSSetting z V) {t : G} (htK : t �
         rw [hψ₂a]
         exact C.mul_mem (C.mul_mem (C.inv_mem haC) (hψ₁T x).2) haC
       refine ⟨Subgroup.mem_centralizer_singleton_iff.mpr ?_, hxC⟩
-      rw [← hz, ← map_pow, ← map_mul, ← map_mul, quaternion_center]
+      rw [commute_iff_eq, ← hz, ← map_pow, ← map_mul, ← map_mul, quaternion_center]
     · push Not at hconj
       exact ⟨ψ₁, hψ₁inj, hψ₁T, Or.inr hconj⟩
   obtain ⟨hi4, hij, hji, hi1⟩ := quaternion_rel hψ₂inj

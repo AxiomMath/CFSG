@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item148Proof
 import CFSG.RankThree.PartTwo.Sec6.Item68
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 import CFSG.RankThree.PartTwo.Sec13.Item13Basic
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -18,7 +19,7 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
   ∀ (Λ : Type) [Group Λ] [Finite Λ], Group.IsPerfect Λ →
     Sec4.IsTripleCover Λ CFSG.Blueprint.NativeSporadic.ON →
     ∀ (σ : MulAut Λ), σ ^ 3 = 1 → ∀ (P : Subgroup Λ), Group.IsPerfect ↥P →
-      P.map σ.toMonoidHom = P → ∀ [Fact (Nat.Prime 7)],
+      P.map σ.toMonoidHom = P →
       (∃ f : ↥P →* CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 7 1),
         Function.Surjective f) →
       ∃ x ∈ P, ∀ y : Λ, σ y = x * y * x⁻¹
@@ -49,7 +50,6 @@ theorem innerOn_img148_of_kf148ONInner (hON : KF148ONInner) {A Y : Subgroup G}
     [hKp : Group.IsPerfect ↥K] (hLp : Group.IsPerfect (↥Le ⧸ aschbacherSolvableCore 3 ↥Le))
     (hTC : Sec4.IsTripleCover (↥Le ⧸ aschbacherSolvableCore 3 ↥Le)
       CFSG.Blueprint.NativeSporadic.ON)
-    [Fact (Nat.Prime 7)]
     (φ : ↥(img148 A Y K) ≃* CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 7 1))
     {a : G} (haA : a ∈ A) (haLe : a ∈ Subgroup.normalizer (Le : Set G))
     (haK : a ∈ Subgroup.normalizer (K : Set G)) (ha3 : a ^ 3 = 1) :

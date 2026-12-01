@@ -90,7 +90,8 @@ theorem autCentralizer_of_shape2M12
   have hτ1 : autEmb h ψ ≠ 1 := fun h1 => hne (hΘ (by rw [h1, map_one]))
   have hle : R.map (autEmb h) ≤ centralizer ({autEmb h ψ} : Set (MulAut NativeSporadic.M12)) := by
     rintro _ ⟨r, hr, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hc r hr]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Commute.symm (hc r hr)).map (autEmb h)
   have h9 : 9 ∣ Nat.card (centralizer ({autEmb h ψ} : Set (MulAut NativeSporadic.M12))) := by
     have := Subgroup.card_dvd_of_le hle
     rwa [Subgroup.card_map_of_injective hΘ, hcard] at this

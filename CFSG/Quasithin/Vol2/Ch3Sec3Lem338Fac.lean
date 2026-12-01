@@ -170,7 +170,7 @@ theorem factorList_core {G₁ : Subgroup Ω} (hf : B56FactorList ↥G₁) :
     have : Group.IsPerfect ↥N := hperf
     set f : ↥N →* ℤˣ := Equiv.Perm.sign.comp (e.toMonoidHom.comp (Subgroup.inclusion hN)) with hfd
     have hf : f ⟨x, hx⟩ = 1 := by
-      have h1 := Abelianization.commutator_subset_ker f
+      have h1 := Group.Abelianization.commutator_le_ker f
       rw [Group.IsPerfect.commutator_eq_top] at h1
       exact h1 (Subgroup.mem_top _)
     have hmem : e ⟨x, hN hx⟩ ∈ alternatingGroup (Fin 5) := Equiv.Perm.mem_alternatingGroup.mpr hf

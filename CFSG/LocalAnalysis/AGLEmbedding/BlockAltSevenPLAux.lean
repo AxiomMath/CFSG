@@ -134,6 +134,7 @@ theorem eq_bot_of_orderOf_eq_five {T : Subgroup (alternatingGroup (Fin 7))} (hT 
     refine ⟨t.2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
     have h1 := congrArg (fun s : {t : ↥T // t ≠ 1} => ((s : ↥T) : alternatingGroup (Fin 7))) hfix
     change x * (t : alternatingGroup (Fin 7)) * x⁻¹ = t at h1
+    show (t : alternatingGroup (Fin 7)) * x = x * t
     conv_lhs => rw [← h1]
     group
   rw [hC] at htx

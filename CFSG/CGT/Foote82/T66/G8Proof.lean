@@ -129,7 +129,7 @@ theorem apply_eq_of_U0_eq_bot (h : U0 φ = ⊥) (σ : Perm (Fin 9)) (v : V) : tr
     { carrier := {σ | ∀ v, tr φ σ v = v}
       mul_mem' := fun {a b} ha hb v => by
         show tr φ (a * b) v = v
-        rw [tr_mul, LinearEquiv.mul_apply, hb, ha]
+        rw [tr_mul, mul_apply_eq_comp, hb, ha]
       one_mem' := fun v => by
         show tr φ 1 v = v
         rw [tr_one]
@@ -187,7 +187,7 @@ theorem apply_eq_of_mem_P02
     have := congrArg (fun f : GLV V => f w)
       (show tr φ τ * tr φ τ = 1 by rw [← tr_mul, hττ, tr_one])
     simpa using this
-  rw [hσeq, tr_mul, tr_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, h2, h1]
+  rw [hσeq, tr_mul, tr_mul, mul_apply_eq_comp, mul_apply_eq_comp, h2, h1]
 
 @[expose] noncomputable def theta (w : V) : (Fin 9 → ZMod 2) →ₗ[ZMod 2] V where
   toFun x := ∑ k, x k • tr φ (gk k) w
@@ -229,7 +229,7 @@ theorem tr_gk (hα : ∀ g : ↥G, φ g ∈ altOn S7 → ∀ w ∈ P φ 0 1, (g 
   have hfix := apply_eq_of_mem_P02 hα hhA hh2 hw
   have e : σ * gk k = gk (σ k) * h := by
     rw [hh, ← mul_assoc, ← mul_assoc, mul_inv_cancel, one_mul]
-  rw [← LinearEquiv.mul_apply, ← tr_mul, e, tr_mul, LinearEquiv.mul_apply, hfix]
+  rw [← mul_apply_eq_comp, ← tr_mul, e, tr_mul, mul_apply_eq_comp, hfix]
 
 variable {φ} in
 omit [Finite V] in

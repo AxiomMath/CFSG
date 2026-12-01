@@ -54,7 +54,7 @@ theorem sl_final (hp : 3 ≤ p) (Γ Λ : Subgroup (V ≃ₗ[ZMod p] V)) (hΛΓ :
         simp
     have hcomm := flag_comm hp Γ Λ hΛΓ v hnorm hfix hO D D le_rfl hvD hDinv hDinv hrΓ hrf hl
     have h1 := congrArg (fun g => g y) hcomm
-    simp only [LinearEquiv.mul_apply] at h1
+    simp only [mul_apply_eq_comp] at h1
     have h2 : l (r y) = l y + φ y • v := by
       show l (y + φ y • v) = _
       rw [map_add, map_smul, hfix l hl]

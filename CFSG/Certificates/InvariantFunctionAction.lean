@@ -14,11 +14,11 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 theorem funAct_mul (g h : LinearMap.GeneralLinearGroup K V) (q : V → K) :
     funAct (g * h) q = funAct g (funAct h q) := by
   funext v
-  simp only [funAct, mul_inv_rev, Units.val_mul, Module.End.mul_apply]
+  simp only [funAct, mul_inv_rev, Units.val_mul, mul_apply_eq_comp]
 
 theorem funAct_one (q : V → K) : funAct (1 : LinearMap.GeneralLinearGroup K V) q = q := by
   funext v
-  simp only [funAct, inv_one, Units.val_one, Module.End.one_apply]
+  simp only [funAct, inv_one, Units.val_one, one_apply_eq_self]
 
 theorem funAct_inv_funAct (g : LinearMap.GeneralLinearGroup K V) (q : V → K) :
     funAct g⁻¹ (funAct g q) = q := by

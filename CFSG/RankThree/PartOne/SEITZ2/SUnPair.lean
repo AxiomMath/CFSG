@@ -27,7 +27,9 @@ theorem mem_of_pow_card_eq_self {F : Type} [Field F] [Finite F] {k : Subfield F}
     have h' := congrArg (fun z : k => (z : F)) h
     simpa using h'
   set P : Polynomial F := Polynomial.X ^ r - Polynomial.X with hP
-  have hdeg : P.natDegree = r := FiniteField.X_pow_card_sub_X_natDegree_eq F hr
+  have hdeg : P.natDegree = r := by
+    rw [hP]
+    exact Polynomial.natDegree_X_pow_sub_X hr
   have hP0 : P ≠ 0 := Polynomial.ne_zero_of_natDegree_gt (n := 0) (by omega)
   have hS : P.roots.toFinset.card ≤ r :=
     (Multiset.toFinset_card_le _).trans (hdeg ▸ Polynomial.card_roots' P)

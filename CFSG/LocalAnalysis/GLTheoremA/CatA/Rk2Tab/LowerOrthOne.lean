@@ -253,7 +253,7 @@ omit [CharP F 2] in
 theorem quadFourConj_mul (g h : (Fin 4 → F) ≃ₗ[F] (Fin 4 → F)) :
     quadFourConj (g * h) = quadFourConj g * quadFourConj h := by
   ext v
-  simp [quadFourConj, LinearEquiv.mul_apply]
+  simp [quadFourConj]
 
 @[expose] noncomputable def quadFourConjHom :
     ((Fin 4 → F) ≃ₗ[F] (Fin 4 → F)) →* ((Fin 2 ⊕ Fin 2 → F) ≃ₗ[F] (Fin 2 ⊕ Fin 2 → F)) where
@@ -379,7 +379,7 @@ private theorem blockRt_apply_basis (c : Fin 2 ⊕ Fin 2) :
 private theorem blockLg_apply_basis (c : Fin 2 ⊕ Fin 2) :
     blockLg F (Pi.single c 1) =
       (eichler (quadPlus 2 F) qbe₀ qbe₁ * eichler (quadPlus 2 F) qbf₀ qbf₁) (Pi.single c 1) := by
-  rw [LinearEquiv.mul_apply, eichler_apply quadPlus_two_qbf₀ polar_qbf₀_qbf₁,
+  rw [mul_apply_eq_comp, eichler_apply quadPlus_two_qbf₀ polar_qbf₀_qbf₁,
     eichler_apply quadPlus_two_qbe₀ polar_qbe₀_qbe₁]
   funext i
   rcases c with c | c <;> fin_cases c <;> rcases i with i | i <;> fin_cases i <;>
@@ -392,7 +392,7 @@ private theorem blockLg_apply_basis (c : Fin 2 ⊕ Fin 2) :
 private theorem blockRg_apply_basis (c : Fin 2 ⊕ Fin 2) :
     blockRg F (Pi.single c 1) =
       (eichler (quadPlus 2 F) qbe₀ qbf₁ * eichler (quadPlus 2 F) qbe₁ qbf₀) (Pi.single c 1) := by
-  rw [LinearEquiv.mul_apply, eichler_apply quadPlus_two_qbe₁ polar_qbe₁_qbf₀,
+  rw [mul_apply_eq_comp, eichler_apply quadPlus_two_qbe₁ polar_qbe₁_qbf₀,
     eichler_apply quadPlus_two_qbe₀ polar_qbe₀_qbf₁]
   funext i
   rcases c with c | c <;> fin_cases c <;> rcases i with i | i <;> fin_cases i <;>

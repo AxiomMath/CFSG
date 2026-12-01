@@ -177,8 +177,8 @@ theorem goldschmidtSZ
       (∀ x ∈ S, ∀ h ∈ centralizer (Z : Set G), h⁻¹ * x * h ∈ T → h⁻¹ * x * h ∈ S) →
       N ≤ centralizer (Z : Set G) → N ≤ normalizer (S : Set G) →
       (∀ B : Subgroup G, Z ≤ B → B < S → N ≤ normalizer (B : Set G) → ∀ n : ℕ,
-        ∃ k ∈ (derivedSeries N n).map N.subtype, ∃ x ∈ S, k⁻¹ * x * k * x⁻¹ ∉ B) →
-      (∀ φ : ↥N →* Equiv.Perm (Fin 6), ∃ n : ℕ, derivedSeries ↥N n ≤ φ.ker) →
+        ∃ k ∈ (Subgroup.derivedSeries N n).map N.subtype, ∃ x ∈ S, k⁻¹ * x * k * x⁻¹ ∉ B) →
+      (∀ φ : ↥N →* Equiv.Perm (Fin 6), ∃ n : ℕ, Subgroup.derivedSeries ↥N n ≤ φ.ker) →
       centralizer (Z : Set G) ≤
         normalizer ((S ⊔ AS76b.oddCoreIn (centralizer (Z : Set G)) : Subgroup G) : Set G) := by
   intro G _ _ Z S T N hZ hZ4 hT hST hZS hS14 hSab _ hcl hNC hNS hN hperm

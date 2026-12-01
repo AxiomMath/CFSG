@@ -121,13 +121,13 @@ theorem secRep_eq_one_iff (γ : ↥Γ) :
   constructor
   · intro h v hv
     have h1 := congrArg (fun f => f (secπ V Z ⟨v, hv⟩)) h
-    simp only [secRep_secπ, Module.End.one_apply] at h1
+    simp only [secRep_secπ, one_apply_eq_self] at h1
     rw [secπ_eq_iff, conjV_coe] at h1
     exact h1
   · intro h
     refine LinearMap.ext fun u => ?_
     obtain ⟨v, rfl⟩ := secπ_surjective V Z u
-    rw [secRep_secπ, Module.End.one_apply, secπ_eq_iff, conjV_coe]
+    rw [secRep_secπ, one_apply_eq_self, secπ_eq_iff, conjV_coe]
     exact h v v.2
 
 @[expose] def secPre (W : AddSubgroup (SecU V Z)) : Subgroup G where

@@ -70,7 +70,7 @@ theorem ofVec_vecNone : ofVec K (vecNone K) = none := by
   simp [ofVec, vecNone]
 
 theorem ofVec_rep (p : ℙ K (Fin 2 → K)) : toLine K (ofVec K p.rep) = p := by
-  rw [← mk_eq_toLine_ofVec K p.rep p.rep_nonzero, Projectivization.mk_rep]
+  rw [← mk_eq_toLine_ofVec K p.rep p.rep_ne_zero, Projectivization.mk_rep]
 
 @[expose] noncomputable def lineEquiv : Option K ≃ ℙ K (Fin 2 → K) where
   toFun := toLine K

@@ -273,9 +273,9 @@ theorem centralizer_inf_subgroupOf {X : Subgroup G} (y : P) :
   simp only [mem_inf, mem_subgroupOf, mem_centralizer_singleton_iff]
   constructor
   · rintro ⟨h1, h2⟩
-    exact ⟨by simpa using congrArg (fun z : P => (z : G)) h1, h2⟩
+    exact ⟨h1.map (Subgroup.subtype P), h2⟩
   · rintro ⟨h1, h2⟩
-    exact ⟨Subtype.ext (by simpa using h1), h2⟩
+    exact ⟨Commute.of_map (Subgroup.subtype_injective P) h1, h2⟩
 
 theorem inSubgroup_perfectResidual_subgroupOf {N H : Subgroup G} (hN : N ≤ P)
     (hH : inSubgroup perfectResidual N = H) :

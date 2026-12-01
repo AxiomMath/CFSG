@@ -181,6 +181,8 @@ theorem isQuasisimple_of_case444 (hXp : Group.IsPerfect X)
       have hBtK : Bt ≤ K := Sec4.Census.le_of_isSolvable_of_normal hBtn hBts
       have eA' : X ⧸ Bt ≃* alternatingGroup (Fin 5) :=
         (quotientComapEquiv (Sec4.oTwoP 3 X) B).trans eA
+      have hA5 : IsSimpleGroup (alternatingGroup (Fin 5)) :=
+        alternatingGroup.isSimpleGroup (by simp)
       obtain ⟨eS⟩ := nonempty_quotient_mulEquiv_of_le hBtK hKtop eA'
       set e5 := eK.symm.trans eS
       have h := CFSG.ComponentClassification.RankTwoAlt.card_ker_dvd_two_five

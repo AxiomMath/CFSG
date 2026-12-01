@@ -180,7 +180,7 @@ theorem actEquiv_mul (g h : GL (Fin k) OmegaField) :
     actEquiv (g * h) = actEquiv g * actEquiv h := by
   apply LinearEquiv.ext
   intro a
-  rw [actEquiv_apply, LinearEquiv.mul_apply, actEquiv_apply, actEquiv_apply, Units.val_mul,
+  rw [actEquiv_apply, mul_apply_eq_comp, actEquiv_apply, actEquiv_apply, Units.val_mul,
     Matrix.mulVec_mulVec]
 
 @[expose] noncomputable def actHom :

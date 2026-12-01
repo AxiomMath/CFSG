@@ -39,8 +39,8 @@ theorem transfer_eq_pow_of_forall_conj {K : Subgroup N} [K.FiniteIndex] {A : Typ
   rw [e, map_pow, hϕ]
 
 noncomputable abbrev abQuotMap (K C : Subgroup N) :
-    K →* Abelianization K ⧸ (C.subgroupOf K).map Abelianization.of :=
-  (QuotientGroup.mk' _).comp Abelianization.of
+    K →* Group.Abelianization K ⧸ (C.subgroupOf K).map Group.Abelianization.of :=
+  (QuotientGroup.mk' _).comp Group.Abelianization.of
 
 theorem abQuotMap_eq_one {K C : Subgroup N} {c : K} (hc : (c : N) ∈ C) :
     abQuotMap K C c = 1 := by
@@ -52,7 +52,7 @@ theorem mem_commutator_sup_of_abQuotMap_eq_one {K C : Subgroup N} {x : K}
   rw [MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h
   obtain ⟨c, hc, hcx⟩ := h
   have hk : c⁻¹ * x ∈ commutator K := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker, map_mul, map_inv, hcx, inv_mul_cancel]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker, map_mul, map_inv, hcx, inv_mul_cancel]
   have hk' : (c : N)⁻¹ * x ∈ ⁅K, K⁆ := by
     rw [← K.map_subtype_commutator]
     exact ⟨_, hk, rfl⟩
@@ -90,7 +90,7 @@ theorem not_mem_commutator_of_not_dvd_index [Finite N] {p : ℕ} [Fact p.Prime]
     rw [e, map_mul, hϕ, abQuotMap_eq_one (c := ⟨_, hCK hc⟩) hc, one_mul]
   have htr := transfer_eq_pow_of_forall_conj ϕ hxK hconj'
   intro hxN
-  have h1 : ϕ.transfer x = 1 := Abelianization.commutator_subset_ker ϕ.transfer hxN
+  have h1 : ϕ.transfer x = 1 := Group.Abelianization.commutator_le_ker ϕ.transfer hxN
   rw [htr] at h1
   exact pow_ne_one_of_not_dvd hϕx hϕp hind h1
 
@@ -130,7 +130,7 @@ theorem not_mem_commutator_sup_of_sylow [Finite N] {p : ℕ} [Fact p.Prime] (P :
   rw [Subgroup.mem_sup_of_normal_right] at hxN
   obtain ⟨c, hc, q, hq, rfl⟩ := hxN
   have h1 : ϕ.transfer (c * q) = 1 := by
-    rw [map_mul, MonoidHom.mem_ker.mp (Abelianization.commutator_subset_ker ϕ.transfer hc),
+    rw [map_mul, MonoidHom.mem_ker.mp (Group.Abelianization.commutator_le_ker ϕ.transfer hc),
       hQ q hq, one_mul]
   rw [htr] at h1
   exact pow_ne_one_of_not_dvd hϕx hϕp P.not_dvd_index h1

@@ -1851,14 +1851,14 @@ theorem co1VAct_fpf_conj {g x : CFSG.Blueprint.NativeSporadic.Carrier .Co1}
     (hx : ∀ v, co1VAct x v = v → v = 0) : ∀ v, co1VAct (g * x * g⁻¹) v = v → v = 0 :=
   fpf_conj_of co1VAct co1VAct_mul co1VAct_one co1VAct_zero hx
 
-theorem co1Dich_carrier [Finite (CFSG.Blueprint.NativeSporadic.Carrier .Co1)] :
+theorem co1Dich_carrier :
     Co1Dich (CFSG.Blueprint.NativeSporadic.Carrier .Co1) co1VAct := by
   have : Finite ↥GA := finite_GA
   exact @Co1Dich.of_equiv ↥GA (CFSG.Blueprint.NativeSporadic.Carrier .Co1) (Subgroup.toGroup GA)
     finite_GA _ _ co1GAEquiv gaAct co1VAct
     (fun g v => by unfold co1VAct; rw [MulEquiv.symm_apply_apply]) co1Dich_GA
 
-theorem co1_six_le_pRank_carrier [Finite (CFSG.Blueprint.NativeSporadic.Carrier .Co1)] :
+theorem co1_six_le_pRank_carrier :
     6 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (CFSG.Blueprint.NativeSporadic.Carrier .Co1)) := by
   have : Finite ↥GA := finite_GA
   have h2 : CFSG.Open.pRank 3 (⊤ : Subgroup ↥GA) =
@@ -2468,7 +2468,7 @@ theorem fiDich_J : FiDich ↥J := by
       group
     rwa [he] at h
 
-theorem fiDich_carrier [Finite (CFSG.Blueprint.NativeSporadic.Carrier .Fi24Prime)] :
+theorem fiDich_carrier :
     FiDich (CFSG.Blueprint.NativeSporadic.Carrier .Fi24Prime) := by
   have : Finite ↥J := Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Fi24.card_J]; norm_num)
   have e : CFSG.Blueprint.NativeSporadic.Fi24prime ≃* ↥J := CFSG.Sporadic.Fi24.fi24EquivJ
@@ -2483,8 +2483,7 @@ open CFSG.Blueprint CFSG.HardMathSupport.Dickson.I271
 open CFSG.HardMathSupport.Timmesfeld.Tables.Census (SporadicBridges)
 open CFSG.HardMathSupport.Solomon.UniquenessMaximal (Input18_3_4)
 
-theorem fi24_seven_le_pRank
-    [Finite (NativeSporadic.Carrier .Fi24Prime)] :
+theorem fi24_seven_le_pRank :
     7 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (NativeSporadic.Carrier .Fi24Prime)) := by
   obtain ⟨D, -, hn, -⟩ := CFSG.HardMathSupport.Timmesfeld.SporadicRank.sylowCover_Fi24
   have hD : IsElemAbelian 3 D.span :=

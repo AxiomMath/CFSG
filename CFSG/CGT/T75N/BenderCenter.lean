@@ -93,18 +93,18 @@ theorem benderCenterInput : BenderCenterInput := by
       (ne_of_lt (Group.IsSolvable.commutator_lt_top_of_nontrivial _))
   obtain ⟨u, hu, v, hv, huv, hc⟩ := hS.exists_commute_of_not_isSolvable hnsolv
   have huvD := mul_mem_classD_of_commute hT hu hv hc.eq huv
-  have h1 : Abelianization.of (u * v) = Abelianization.of u := hS.abelianization_eq huvD hu
-  have h2 : Abelianization.of v = Abelianization.of u := hS.abelianization_eq hv hu
+  have h1 : Group.Abelianization.of (u * v) = Group.Abelianization.of u := hS.abelianization_eq huvD hu
+  have h2 : Group.Abelianization.of v = Group.Abelianization.of u := hS.abelianization_eq hv hu
   rw [map_mul, h2] at h1
-  have h3 : Abelianization.of u = 1 := by
+  have h3 : Group.Abelianization.of u = 1 := by
     have := mul_eq_left.1 h1
     exact this
   have hsub : classD T ⊆ (commutator K : Set K) := by
     intro x hx
     have h4 := hS.abelianization_eq hx hu
     rw [h3] at h4
-    have h5 : x ∈ (Abelianization.of : K →* Abelianization K).ker := h4
-    rwa [Abelianization.ker_of] at h5
+    have h5 : x ∈ (Group.Abelianization.of : K →* Group.Abelianization K).ker := h4
+    rwa [Group.Abelianization.ker_of] at h5
   have htop := hS.eq_top_of_subset (commutator K) hsub
   rw [htop, inf_top_eq] at hinf
   exact hinf

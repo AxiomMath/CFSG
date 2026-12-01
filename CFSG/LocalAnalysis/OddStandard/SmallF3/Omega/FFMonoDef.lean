@@ -93,7 +93,7 @@ theorem ffMono_basis (fr : NFrame Q (Fin 6) c) (σ : Equiv.Perm (Fin 6)) (K : Fi
     (i : Fin 6) :
     (((fr.permOrth σ * fr.signChange K : OGroup Q) : V ≃ₗ[ZMod 3] V) (fr.b i)) =
       (if i ∈ K then (-1 : ZMod 3) else 1) • fr.b (σ i) := by
-  rw [Submonoid.coe_mul, LinearEquiv.mul_apply, fr.signChange_basis K i]
+  rw [Submonoid.coe_mul, mul_apply_eq_comp, fr.signChange_basis K i]
   by_cases hi : i ∈ K
   · rw [ite_eq_left hi, map_neg, fr.permOrth_basis]
     simp [hi]

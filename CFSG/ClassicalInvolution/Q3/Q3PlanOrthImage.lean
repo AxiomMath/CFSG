@@ -70,7 +70,7 @@ theorem conj_mem_nP {g n : V ≃ₗ[F] V} (hgO : g ∈ TauCeti.QuadraticMap.orth
       _ = (i * g) * n * g⁻¹ := by rw [hg]
       _ = i * (g * n * g⁻¹) := by group
   · have hv' : g⁻¹ v ∈ minusSp i := map_mem_minusSp (inv_mul_eq_mul_inv_of hg) hv
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hnf _ hv']
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hnf _ hv']
     exact LinearEquiv.apply_inv_apply' g v
 
 theorem minusSp_eq_bot_of_mem_nP (h2 : (2 : F) ≠ 0) (h : i ∈ nP Q i) : minusSp i = ⊥ := by

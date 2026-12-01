@@ -280,7 +280,7 @@ theorem cocycle_mem_oddCoreIn_of_mod (β : MulAut Q) {m : ℕ} (hm : Odd m) (hβ
     Subgroup.centralizer ({π z} : Set (Q ⧸ Subgroup.center Q)) with hM
   set C : Subgroup Q := Subgroup.centralizer ({z} : Set Q) with hC
   have hmk : ∀ d : Q, π d ∈ M → π d * π z = π z * π d := fun d hd =>
-    Subgroup.mem_centralizer_singleton_iff.mp hd
+    (Subgroup.mem_centralizer_singleton_iff.mp hd).eq
   have hE : ∀ d : Q, π d ∈ M → cocycle β d ∈ C := fun d hd =>
     Subgroup.mem_centralizer_singleton_iff.mpr (cocycleMod_mul_comm β hz hfix (hmk d hd))
   set E₀ : Set Q := {x | ∃ d : Q, π d ∈ M ∧ x = cocycle β d} with hE₀
@@ -376,8 +376,9 @@ theorem cocycle_mem_oddCoreIn_of_mod (β : MulAut Q) {m : ℕ} (hm : Odd m) (hβ
   set B : Subgroup (Q ⧸ Subgroup.center Q) := B₁.map π with hB
   have hBM : B ≤ M := by
     rintro _ ⟨b, hb, rfl⟩
-    have hbC := Subgroup.mem_centralizer_singleton_iff.mp (hB₁C hb)
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hbC]
+    have hbC := (Subgroup.mem_centralizer_singleton_iff.mp (hB₁C hb)).eq
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact Commute.map hbC π
   have hBodd : Odd (Nat.card B) := by
     refine odd_natCard_of_forall_odd_orderOf B ?_
     rintro _ ⟨b, hb, rfl⟩

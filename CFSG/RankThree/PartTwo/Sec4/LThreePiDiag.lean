@@ -332,7 +332,7 @@ theorem cycThree_conj_diagTau {τ : K} (hτ : τ ^ 3 = 1) :
   rw [show ((cycThree⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
     !![0, 1, 0; 0, 0, 1; 1, 0, 0] from rfl, coe_cycThree, coe_diagTau]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, h3, h4]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three, h3, h4]
 
 @[expose] noncomputable def scalarHom : Kˣ →* StatedScalars (Fin 3) K :=
   (GeneralLinearGroup.scalar (Fin 3)).rangeRestrict
@@ -454,7 +454,7 @@ theorem blockMat_mul (a a' : K) (B B' : Matrix (Fin 2) (Fin 2) K) :
     blockMat a B * blockMat a' B' = blockMat (a * a') (B * B') := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [blockMat, mul_apply, Fin.sum_univ_three, Fin.sum_univ_two]
+    simp [blockMat, Matrix.mul_apply, Fin.sum_univ_three, Fin.sum_univ_two]
 
 theorem blockMat_one : blockMat (1 : K) 1 = 1 := by
   ext i j

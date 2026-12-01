@@ -407,7 +407,7 @@ private theorem f112_pathFix_of_sevenPath_data
               (f112C1 L1 L2 S ⊔ f112C2 L1 L2 S) (f112C1 L1 L2 S)
               (f112C2 L1 L2 S))) := by
             rw [ha₁, f112CosetSMul_eq_smul]
-            all_goals rfl
+            rfl
         _ = f112CosetSMul (y * a₁) (CosetGeom.γ₁ (f112C1 L1 L2 S ⊔ f112C2 L1 L2 S)
               (f112C1 L1 L2 S) (f112C2 L1 L2 S)) := by rw [f112CosetSMul_mul]
         _ = f112CosetSMul b₁ (CosetGeom.γ₁ (f112C1 L1 L2 S ⊔ f112C2 L1 L2 S)

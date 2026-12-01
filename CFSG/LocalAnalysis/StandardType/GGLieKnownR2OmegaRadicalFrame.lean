@@ -77,7 +77,7 @@ private theorem frame_movedSpace_eq {K V : Type} [Field K] [AddCommGroup V] [Mod
     | mul x y hx hy ihx ihy =>
       intro v
       have hsplit : (x * y) v - v = (x (y v) - y v) + (y v - v) := by
-        rw [LinearEquiv.mul_apply]; abel
+        rw [mul_apply_eq_comp]; abel
       rw [hsplit]
       exact Submodule.add_mem _ (ihx (y v)) (ihy v)
     | inv x hx ih =>
@@ -137,7 +137,7 @@ theorem normalizer_siegelRoot_le_stab {K V : Type} [Field K] [AddCommGroup V] [M
     have hc := hconj s hs
     have hsplit : spinAction Q g (s u) =
         (spinAction Q g * s * (spinAction Q g)⁻¹) (spinAction Q g u) := by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.inv_apply_apply']
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, LinearEquiv.inv_apply_apply']
     rw [hsplit]
     exact Submodule.subset_span
       ⟨spinAction Q g * s * (spinAction Q g)⁻¹, hc, spinAction Q g u, rfl⟩

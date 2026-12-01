@@ -218,32 +218,32 @@ theorem imgBar_inf_centralizer {T : Subgroup G} {u : G}
   rw [hL, key, hR, centralizer_zpowers_eq]
 
 theorem exists_derivedSeries_succ_eq (H : Type*) [Group H] [Finite H] :
-    ∃ n, derivedSeries H (n + 1) = derivedSeries H n := by
+    ∃ n, Subgroup.derivedSeries H (n + 1) = Subgroup.derivedSeries H n := by
   by_contra hne
   push Not at hne
-  have key : ∀ n, Nat.card ↥(derivedSeries H n) + n ≤ Nat.card H := by
+  have key : ∀ n, Nat.card ↥(Subgroup.derivedSeries H n) + n ≤ Nat.card H := by
     intro n
     induction n with
     | zero =>
-        simp only [derivedSeries_zero, add_zero]
+        simp only [Subgroup.derivedSeries_zero, add_zero]
         exact Subgroup.card_le_of_le le_top |>.trans (by rw [Subgroup.card_top])
     | succ n ih =>
-        have hle : derivedSeries H (n + 1) ≤ derivedSeries H n := by
-          rw [derivedSeries_succ]; exact Subgroup.commutator_le_left _ _
-        have hlt : Nat.card ↥(derivedSeries H (n + 1)) < Nat.card ↥(derivedSeries H n) :=
+        have hle : Subgroup.derivedSeries H (n + 1) ≤ Subgroup.derivedSeries H n := by
+          rw [Subgroup.derivedSeries_succ]; exact Subgroup.commutator_le_left _ _
+        have hlt : Nat.card ↥(Subgroup.derivedSeries H (n + 1)) < Nat.card ↥(Subgroup.derivedSeries H n) :=
           Subgroup.card_lt_of_lt (lt_of_le_of_ne hle (hne n))
         omega
   have h1 := key (Nat.card H)
-  have h2 : 0 < Nat.card ↥(derivedSeries H (Nat.card H)) := Nat.card_pos
+  have h2 : 0 < Nat.card ↥(Subgroup.derivedSeries H (Nat.card H)) := Nat.card_pos
   omega
 
 theorem exists_perfect_le {X : Subgroup G} {Δ : Subgroup (CentralizerBar y)} (hΔ : Δ ≤ S3.imgBar y X) (hp : ⁅Δ, Δ⁆ = Δ) :
     ∃ P : Subgroup G, P ≤ X ∧ ⁅P, P⁆ = P ∧ Δ ≤ S3.imgBar y P := by
-  have hind : ∀ m, Δ ≤ S3.imgBar y ((derivedSeries ↥X m).map X.subtype) := by
+  have hind : ∀ m, Δ ≤ S3.imgBar y ((Subgroup.derivedSeries ↥X m).map X.subtype) := by
     intro m
     induction m with
     | zero =>
-        rw [derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+        rw [Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
         exact hΔ
     | succ m ih =>
         rw [← hp, Subgroup.commutator_le]
@@ -254,24 +254,24 @@ theorem exists_perfect_le {X : Subgroup G} {Δ : Subgroup (CentralizerBar y)} (h
         obtain ⟨a'', ha'', ha''e⟩ := ha'D
         obtain ⟨b'', hb'', hb''e⟩ := hb'D
         refine ⟨⁅a'', b''⁆, ?_, ?_⟩
-        · rw [derivedSeries_succ]
+        · rw [Subgroup.derivedSeries_succ]
           exact Subgroup.commutator_mem_commutator ha'' hb''
         · rw [map_commutatorElement, ha''e, hb''e]
           exact (map_commutatorElement (centralizer ({y} : Set G)).subtype a' b').symm
   obtain ⟨n, hn⟩ := exists_derivedSeries_succ_eq ↥X
-  refine ⟨(derivedSeries ↥X n).map X.subtype, Subgroup.map_subtype_le _, ?_, hind n⟩
-  rw [← Subgroup.map_commutator, ← derivedSeries_succ, hn]
+  refine ⟨(Subgroup.derivedSeries ↥X n).map X.subtype, Subgroup.map_subtype_le _, ?_, hind n⟩
+  rw [← Subgroup.map_commutator, ← Subgroup.derivedSeries_succ, hn]
 
 theorem le_perfectCoreOf {P X : Subgroup G} (hPX : P ≤ X) (hP : ⁅P, P⁆ = P) :
     P ≤ perfectCoreOf X := by
-  have hind : ∀ m, P ≤ (derivedSeries ↥X m).map X.subtype := by
+  have hind : ∀ m, P ≤ (Subgroup.derivedSeries ↥X m).map X.subtype := by
     intro m
     induction m with
     | zero =>
-        rw [derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+        rw [Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
         exact hPX
     | succ m ih =>
-        rw [derivedSeries_succ, Subgroup.map_commutator, ← hP]
+        rw [Subgroup.derivedSeries_succ, Subgroup.map_commutator, ← hP]
         exact Subgroup.commutator_mono ih ih
   intro x hx
   refine ⟨⟨x, hPX hx⟩, Subgroup.mem_iInf.2 fun m => ?_, rfl⟩

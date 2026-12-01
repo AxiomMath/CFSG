@@ -18,7 +18,7 @@ theorem reflectPair_apply (hu : Q u = 1) (hv : Q v = 1) (huv : polar Q u v = 0) 
     (reflect Q u * reflect Q v) x = x - polar Q u x • u - polar Q v x • v := by
   have hu0 : Q u ≠ 0 := by rw [hu]; exact one_ne_zero
   have hv0 : Q v ≠ 0 := by rw [hv]; exact one_ne_zero
-  rw [LinearEquiv.mul_apply, reflect_apply hv0 x, map_sub, map_smul,
+  rw [mul_apply_eq_comp, reflect_apply hv0 x, map_sub, map_smul,
     reflect_apply_of_polar_eq_zero huv, reflect_apply hu0 x, hu, hv, div_one, div_one]
 
 theorem reflectPair_comm (hu : Q u = 1) (hv : Q v = 1) (huv : polar Q u v = 0) :

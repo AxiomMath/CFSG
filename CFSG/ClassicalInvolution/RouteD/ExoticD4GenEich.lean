@@ -155,7 +155,7 @@ theorem swapLa_incl' (fr : OFrame Q) (A : SL(2, F)) (Y : Matrix (Fin 2) (Fin 2) 
 theorem mul_apply_incl (fr : OFrame Q) (A B : SL(2, F)) (Z : Matrix (Fin 2) (Fin 2) F) :
     (fr.La A * fr.swap.La B) (fr.incl Z) =
       fr.incl ((A : Matrix (Fin 2) (Fin 2) F) * Z * sigmaLin (B : Matrix (Fin 2) (Fin 2) F)) := by
-  rw [LinearEquiv.mul_apply, swapLa_incl', Frame.La_apply_incl, Matrix.mul_assoc]
+  rw [mul_apply_eq_comp, swapLa_incl', Frame.La_apply_incl, Matrix.mul_assoc]
 
 theorem e₁_eq_incl' (fr : OFrame Q) : fr.e₁ = fr.incl !![1, 0; 0, 0] := by
   simp [Frame.incl_apply]

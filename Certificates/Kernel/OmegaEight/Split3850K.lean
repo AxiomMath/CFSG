@@ -20,7 +20,7 @@ theorem ySplitOK_of {ε : Eps} {w ny TP TA : ℕ} {YB : ℕ → ℕ} (h1 : decid
     (h5 : certCheck 203 49 ny (yiRows (mOf ε) w ny YB) (foxECols ε) = true) :
     ySplitOK ε w ny TP TA YB = true := by
   rw [ySplitOK, h1, h2, h3, h4, h5]
-  all_goals rfl
+  rfl
 
 private theorem all_range_203 {P : ℕ → Bool}
     (h : ∀ s < 7, (List.range' (29 * s) 29).all P = true) : (List.range 203).all P = true := by

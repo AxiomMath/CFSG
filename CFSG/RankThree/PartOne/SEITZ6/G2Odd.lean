@@ -26,7 +26,7 @@ theorem odd_normalized_trivial_sub {D : Type*} [Group D] [Finite D] (Q A C : Sub
       refine ⟨fun n hn g => ?_⟩
       have hn' : (n : D) ∈ Q := (Subgroup.mem_inf.1 hn).2
       exact Subgroup.mem_inf.2 ⟨A.mul_mem (A.mul_mem g.2 n.2) (A.inv_mem g.2),
-        Subgroup.Normal.conj_mem ‹_› _ hn' _⟩
+        (‹Q.Normal›).conj_mem (n : D) hn' (g : D)⟩
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((A ⊓ Q).subgroupOf A) with h | h
     · have : (⟨a, ha⟩ : A) ∈ (A ⊓ Q).subgroupOf A := Subgroup.mem_inf.2 ⟨ha, haQ⟩
       rw [h, Subgroup.mem_bot] at this

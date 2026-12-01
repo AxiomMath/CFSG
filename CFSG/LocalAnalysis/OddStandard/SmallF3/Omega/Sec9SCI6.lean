@@ -70,7 +70,7 @@ theorem sec9ci_irred_F (h6 : Module.finrank (ZMod 3) V = 6) {n : ℕ}
       rw [Nat.even_iff] at hSe ⊢
       omega
     · intro i
-      rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hd i, map_smul, coe_piOrth_apply]
+      rw [Subgroup.coe_mul, mul_apply_eq_comp, hd i, map_smul, coe_piOrth_apply]
       by_cases hi : i ∈ S <;> simp [hi]
     · rw [map_mul, (phiSim_eq_one_iff).mpr (Or.inr rfl), one_mul]
       exact hdF

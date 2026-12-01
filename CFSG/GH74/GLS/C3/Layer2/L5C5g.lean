@@ -18,8 +18,7 @@ namespace Fus
 
 theorem pdec2_pcode2 (p : Nat × Bool) : pdec2 (pcode2 p) = p := by
   obtain ⟨i, b⟩ := p
-  cases b <;> simp [pdec2, pcode2]
-  all_goals omega
+  cases b <;> simp [pdec2, pcode2]; omega
 
 theorem pcode2_pdec2 (c : Nat) : pcode2 (pdec2 c) = c := by
   simp only [pdec2, pcode2]

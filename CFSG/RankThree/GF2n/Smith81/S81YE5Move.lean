@@ -28,7 +28,7 @@ theorem e7_move [Finite K] [CharP K 2] {r s : V K ≃ₗ[K] V K} (hr : IsRt5 r) 
     orderOf_injective (MulAut.conj e).toMonoidHom (MulAut.conj e).injective x
   have hmulap : ∀ (g k : G7 K) (x : V K), act7 (g * k) x = act7 g (act7 k x) := fun g k x => by
     rw [act7_mul]
-    exact LinearEquiv.mul_apply _ _ _
+    exact mul_apply_eq_comp _ _ _
   have hδne : δ ≠ -theta := by
     intro hδeq
     subst hδeq
@@ -75,7 +75,7 @@ theorem e7_move [Finite K] [CharP K 2] {r s : V K ≃ₗ[K] V K} (hr : IsRt5 r) 
     rw [LinearMap.mem_range]
     refine ⟨act7 e w, ?_⟩
     rw [← hw]
-    simp only [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe, map_sub, hA2]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, map_sub, hA2]
   obtain ⟨n, hncomm, hnfix⟩ := move_normal_form ha hδ hδne b hq hqr
   have hfin1 : act7 (e⁻¹ * n * e) * act7 gr = act7 gr * act7 (e⁻¹ * n * e) := by
     rw [← act7_mul, ← act7_mul]

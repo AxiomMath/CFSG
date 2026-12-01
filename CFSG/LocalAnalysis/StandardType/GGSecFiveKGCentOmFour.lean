@@ -98,8 +98,8 @@ private theorem polar_eq_zero_of_conj_fix {K : Type} [Field K] [CharP K 2] {c : 
           rw [mul_assoc, inv_mul_cancel_left]
       _ = γ⁻¹ * xr δ 1 := by rw [hfix]
   refine polar_plusVec_eq_zero_of_fix hij' s' t' ?_
-  rw [← xr_eq_longRoot hij' hπ 1, ← LinearEquiv.mul_apply, ← map_mul, hrel, map_mul,
-    LinearEquiv.mul_apply, he]
+  rw [← xr_eq_longRoot hij' hπ 1, ← mul_apply_eq_comp, ← map_mul, hrel, map_mul,
+    mul_apply_eq_comp, he]
 
 theorem mod_three_eq_zero_of_conj_xr {K : Type} [Field K] [CharP K 2] {c : Sp8 K →* Sp8 K}
     {k : ℕ} {ε : Bool}
@@ -178,8 +178,8 @@ theorem spinAction_plusSemi_of_conj_xr {K : Type} [Field K] [CharP K 2] {c : Sp8
     have hk := DFunLike.congr_fun hhom k
     rw [MonoidHom.comp_apply, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
       MulAut.conj_apply] at hk
-    rw [plusSemi_true_one_apply, plusSemi_true_one_apply, hk, LinearEquiv.mul_apply,
-      LinearEquiv.mul_apply, CFSG.ClassicalGroups.Orthogonal.LinearEquiv.inv_apply_apply']
+    rw [plusSemi_true_one_apply, plusSemi_true_one_apply, hk, mul_apply_eq_comp,
+      mul_apply_eq_comp, CFSG.ClassicalGroups.Orthogonal.LinearEquiv.inv_apply_apply']
 
 end CFSG.StandardType.KGCentOm
 

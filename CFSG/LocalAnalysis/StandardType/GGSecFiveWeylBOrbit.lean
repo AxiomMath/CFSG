@@ -53,7 +53,7 @@ theorem spLevi_orbit (F : Type) [Field F] (hn : 4 ≤ n) :
     exact hv
   by_cases hc0 : c = 0
   · refine ⟨1, (), fun j hj => hlat _ ?_⟩
-    rw [map_one, Module.End.one_apply, ← hc0]
+    rw [map_one, one_apply_eq_self, ← hc0]
     exact toStd_single_eq_zero (hcj j hj) (hcn j hj)
   · have hc1 : 1 ≤ c.val := by
       have := Fin.val_ne_of_ne hc0
@@ -89,7 +89,7 @@ theorem spLevi_transitive {F : Type} [Field F] (hn : 1 ≤ n)
     exact this
   have hufix : weylAction (isFiniteType_cartanC (n + 1)) u β = β := by
     rcases hu with rfl | hu
-    · rw [map_one, Module.End.one_apply]
+    · rw [map_one, one_apply_eq_self]
     · refine hu.fix fun b => ?_
       simp only [Pi.one_apply, one_mul, Equiv.symm_swap]
       rcases eq_or_ne b 0 with rfl | hb0
@@ -99,7 +99,7 @@ theorem spLevi_transitive {F : Type} [Field F] (hn : 1 ≤ n)
       · rw [Equiv.swap_apply_of_ne_of_ne hb0 hbc]
   have hzfix : weylAction (isFiniteType_cartanC (n + 1)) z₀ β = β := by
     rcases hz₀ with rfl | hz₀
-    · rw [map_one, Module.End.one_apply]
+    · rw [map_one, one_apply_eq_self]
     · refine hz₀.fix fun b => ?_
       change spSgn 0 b * toStd (n + 1) β b = toStd (n + 1) β b
       unfold spSgn

@@ -129,7 +129,7 @@ theorem ggTorus_apply_eq_zero_POmegaPlus (n : ℕ) (F : Type) [Field F]
         (Spin.spinAction Q h (Frm.vec q S)) := by
     have h := congrArg (fun e : (Fin n ⊕ Fin n → F) ≃ₗ[F] (Fin n ⊕ Fin n → F) =>
       e (Spin.spinAction Q h (Frm.vec q S))) hconj
-    simp only [LinearEquiv.mul_apply, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply] at h
+    simp only [mul_apply_eq_comp, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply] at h
     exact h
   have hAb : Spin.spinAction Q h (Frm.vec q S) =
       CFSG.ClassicalGroups.Orthogonal.eichler Q (Frm.vec p T) (c' • Frm.vec I S)

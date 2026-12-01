@@ -179,7 +179,7 @@ theorem qtwoDB32_psi_injective {m : ℕ} (hm : 5 ≤ m)
     rw [hproj] at hd
     simp only [Equiv.Perm.one_apply] at hd
     refine (dBasis m).ext' fun i => ?_
-    rw [LinearEquiv.mul_apply, hd i, map_smul, hd i, smul_smul]
+    rw [mul_apply_eq_comp, hd i, map_smul, hd i, smul_smul]
     have hdd : d i * d i = 1 := by rcases hd1 i with h' | h' <;> rw [h'] <;> decide
     rw [hdd, one_smul]
     rfl

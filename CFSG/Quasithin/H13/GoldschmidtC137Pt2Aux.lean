@@ -21,7 +21,7 @@ theorem card_mul_two_pow_rkIdx {W : Type*} [CommGroup W] [Finite W] {n : ℕ}
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
   have hrk : rkIdx H = j := by
     unfold rkIdx
-    rw [hj, padicValNat.prime_pow]
+    rw [hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rw [hrk, ← hj]
   exact h1
 

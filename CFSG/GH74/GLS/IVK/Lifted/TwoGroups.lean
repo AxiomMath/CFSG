@@ -482,7 +482,7 @@ theorem quat_mul_ne {n : ℕ} (hn : 2 ≤ n) : (a 1 : QuaternionGroup n) * xa 0 
 theorem index_le_two_of_xa_mem (N : ℕ) [NeZero N] (hN : 2 ≤ N) (Y : Subgroup (QuaternionGroup N))
     [Y.Normal] (j : ZMod (2 * N)) (hj : xa j ∈ Y) : Y.index ≤ 2 := by
   have h1 : xa (j - 2) ∈ Y := by
-    have := Subgroup.Normal.conj_mem inferInstance (xa j) hj (a 1)
+    have := (inferInstance : Y.Normal).conj_mem (xa j) hj (a 1)
     have e : a 1 * xa j * (a 1)⁻¹ = xa (j - 2) := by
       rw [a_mul_xa, quat_inv_a, xa_mul_a]
       congr 1

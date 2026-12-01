@@ -51,7 +51,7 @@ theorem s16sm_fixed_quot {M : Type} [AddCommGroup M] [Module (ZMod 2) M]
       map_one' := by
         apply_fun Multiplicative.toAdd
         rw [toAdd_ofAdd, toAdd_one, map_one,
-          Module.End.one_apply, sub_self]
+          one_apply_eq_self, sub_self]
       map_mul' := fun g h => by
         apply_fun Multiplicative.toAdd
         rw [toAdd_ofAdd, toAdd_mul,
@@ -60,11 +60,11 @@ theorem s16sm_fixed_quot {M : Type} [AddCommGroup M] [Module (ZMod 2) M]
           rw [← map_sub]
           exact hfix g h
         have h2 : ρ g (ρ h m) = (ρ h m - m) + ρ g m := eq_add_of_sub_eq hsub
-        rw [map_mul, Module.End.mul_apply, h2]
+        rw [map_mul, mul_apply_eq_comp, h2]
         abel }
   have hd : d = 1 := by
     apply (MonoidHom.ker_eq_top_iff (f := d)).mp
-    have hker := Abelianization.commutator_subset_ker d
+    have hker := Group.Abelianization.commutator_le_ker d
     rw [s16sm_g6_perfect.commutator_eq_top] at hker
     exact top_le_iff.mp hker
   have h0 : ∀ g, ρ g m - m = 0 := by

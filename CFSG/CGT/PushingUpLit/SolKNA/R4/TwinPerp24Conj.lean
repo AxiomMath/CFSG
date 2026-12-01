@@ -194,8 +194,9 @@ theorem conj_mem_sup (h : PerpHypR r n Y R S t) (h2 : TwinPerp.TwoTwins R) {K' :
       have := Subgroup.orderOf_dvd_natCard (K ⊓ K') (x := t) ⟨hz.mem, hz'.mem⟩
       rwa [hord] at this
     have hpos : Nat.card ↥(K ⊓ K') ≠ 0 := Nat.card_pos.ne'
-    have h1 : 1 ≤ padicValNat 2 (Nat.card ↥(K ⊓ K')) :=
-      one_le_padicValNat_of_dvd hpos hdvd
+    have h1 : 1 ≤ padicValNat 2 (Nat.card ↥(K ⊓ K')) := by
+      rw [Nat.padicValNat_def]
+      exact one_le_multiplicity_of_dvd hpos hdvd
     have h5 := h4.2 (le_antisymm h4.1 h1)
     intro a ha b hb
     have hm : ⁅a, b⁆ ∈ ⁅K, K'⁆ := Subgroup.commutator_mem_commutator ha hb

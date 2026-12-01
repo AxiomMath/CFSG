@@ -30,7 +30,7 @@ theorem pCore_eq_bot_of_faithful_irreducible {k G V : Type*} [Field k] [Group G]
         have := (CFSG.pCore_normal (p := p) (G := G)).conj_mem n n.2 g⁻¹
         simpa using this
       have h1 : ρ n (ρ g v) = ρ g (ρ (g⁻¹ * (n : G) * g) v) := by
-        rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+        rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
         congr 2
         group
       show ρ (n : G) (ρ g v) = ρ g v

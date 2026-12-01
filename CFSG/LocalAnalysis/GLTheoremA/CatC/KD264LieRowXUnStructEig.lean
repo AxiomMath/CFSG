@@ -25,7 +25,7 @@ theorem mem_eig_iff {g : V ≃ₗ[K] V} {μ : K} {v : V} : v ∈ eig g μ ↔ g 
 
 theorem pow_three_apply {g : V ≃ₗ[K] V} {μ : K} {v : V} (hv : g v = μ • v) :
     (g ^ 3) v = μ ^ 3 • v := by
-  rw [LinearEquiv.pow_apply]
+  rw [pow_apply_eq_iterate]
   simp only [Function.iterate_succ, Function.iterate_zero, Function.comp_apply, id_eq]
   simp only [hv, map_smul, smul_smul, pow_three']
 
@@ -45,7 +45,7 @@ theorem exists_omega [Finite K] (hK : Nat.card K = 4) {g h : V ≃ₗ[K] V}
   · intro v
     have e : g * h = ⁅g, h⁆ * (h * g) := by rw [commutatorElement_def]; group
     have := congrArg (fun e : V ≃ₗ[K] V => e v) e
-    simp only [LinearEquiv.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [this, hc]
 
 theorem h_mem_eig {g h : V ≃ₗ[K] V} {ω : K} (hω : ∀ v, g (h v) = ω • h (g v)) {μ : K} {v : V}
@@ -93,7 +93,7 @@ theorem exists_eig_decomp {g : V ≃ₗ[K] V} (hg3 : g ^ 3 = 1) {ω : K} (hω3 :
   have hf : (g : V →ₗ[K] V) ^ 3 = 1 := by
     ext v
     have := congrArg (fun e : V ≃ₗ[K] V => e v) hg3
-    simpa [LinearEquiv.pow_apply, Module.End.pow_apply] using this
+    simpa [pow_apply_eq_iterate, pow_apply_eq_iterate] using this
   have htop := CFSG.RankThree.PartOne.iSup_eigenspace_eq_top_of_pow_eq_one hprim hf
   have hle : (⨆ μ, Module.End.eigenspace (g : V →ₗ[K] V) μ) ≤
       eig g 1 ⊔ eig g ω ⊔ eig g (ω ^ 2) := by

@@ -55,11 +55,11 @@ theorem inf_centralizer_le_commutator {Q : Subgroup G} {x : G}
     (hxQ : x ∈ Subgroup.normalizer (Q : Set G)) (hQ : Q = ⁅Q, Subgroup.zpowers x⁆) :
     Q ⊓ Subgroup.centralizer ({x} : Set G) ≤ ⁅Q, Q⁆ := by
   set σ := conjEnd hxQ with hσ
-  set σb : Abelianization Q →* Abelianization Q := Abelianization.map σ with hσb
-  set ψ : Abelianization Q →* Abelianization Q := σb / MonoidHom.id _ with hψ
+  set σb : Group.Abelianization Q →* Group.Abelianization Q := Group.Abelianization.map σ with hσb
+  set ψ : Group.Abelianization Q →* Group.Abelianization Q := σb / MonoidHom.id _ with hψ
   have hψa : ∀ a, ψ a = σb a / a := fun a => rfl
   have hiter : ∀ (k : ℕ) (q : Q),
-      (σb^[k]) (Abelianization.of q) = Abelianization.of (σ^[k] q) := by
+      (σb^[k]) (Group.Abelianization.of q) = Group.Abelianization.of (σ^[k] q) := by
     intro k
     induction k with
     | zero => intro q; rfl
@@ -67,7 +67,7 @@ theorem inf_centralizer_le_commutator {Q : Subgroup G} {x : G}
       intro q
       rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih]
       rfl
-  have hrange : ∀ (k : ℕ) (a : Abelianization Q), (σb^[k]) a / a ∈ ψ.range := by
+  have hrange : ∀ (k : ℕ) (a : Group.Abelianization Q), (σb^[k]) a / a ∈ ψ.range := by
     intro k
     induction k with
     | zero => intro a; simp
@@ -77,24 +77,24 @@ theorem inf_centralizer_le_commutator {Q : Subgroup G} {x : G}
         rw [hψa, Function.iterate_succ_apply', div_mul_div_cancel]
       rw [h1]
       exact mul_mem ⟨_, rfl⟩ (ih a)
-  set R : Subgroup G := (ψ.range.comap (Abelianization.of)).map Q.subtype with hR
+  set R : Subgroup G := (ψ.range.comap (Group.Abelianization.of)).map Q.subtype with hR
   have hQR : Q ≤ R := by
     refine hQ.le.trans ?_
     rw [Subgroup.commutator_le]
     intro g hg y hy
     obtain ⟨k, rfl⟩ := (Submonoid.mem_powers_iff _ _).mp (mem_powers_iff_mem_zpowers.mpr hy)
     refine ⟨⟨g, hg⟩ * ((σ^[k]) ⟨g, hg⟩)⁻¹, ?_, ?_⟩
-    · change Abelianization.of (⟨g, hg⟩ * ((σ^[k]) ⟨g, hg⟩)⁻¹) ∈ ψ.range
+    · change Group.Abelianization.of (⟨g, hg⟩ * ((σ^[k]) ⟨g, hg⟩)⁻¹) ∈ ψ.range
       rw [map_mul, map_inv, ← hiter]
-      have := inv_mem (hrange k (Abelianization.of ⟨g, hg⟩))
+      have := inv_mem (hrange k (Group.Abelianization.of ⟨g, hg⟩))
       rwa [inv_div, div_eq_mul_inv] at this
     · simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv, hσ,
         coe_conjEnd_iterate]
       rw [commutatorElement_def]
       group
-  have hof : Function.Surjective (Abelianization.of (G := Q)) := fun a =>
+  have hof : Function.Surjective (Group.Abelianization.of (G := Q)) := fun a =>
     QuotientGroup.mk_surjective a
-  have : Finite (Abelianization Q) := Finite.of_surjective _ hof
+  have : Finite (Group.Abelianization Q) := Finite.of_surjective _ hof
   have hsurj : Function.Surjective ψ := by
     intro a
     obtain ⟨q, rfl⟩ := hof a
@@ -110,11 +110,11 @@ theorem inf_centralizer_le_commutator {Q : Subgroup G} {x : G}
     change x * g * x⁻¹ = g
     rw [← hgx]
     group
-  have hψ1 : ψ (Abelianization.of ⟨g, hgQ⟩) = ψ 1 := by
-    rw [hψa, hψa, hσb, Abelianization.map_of, hfix, div_self', map_one, div_one]
+  have hψ1 : ψ (Group.Abelianization.of ⟨g, hgQ⟩) = ψ 1 := by
+    rw [hψa, hψa, hσb, Group.Abelianization.map_of, hfix, div_self', map_one, div_one]
   have hof1 := hinj hψ1
   have hker : (⟨g, hgQ⟩ : Q) ∈ _root_.commutator Q := by
-    rw [← Abelianization.ker_of]
+    rw [← Group.Abelianization.ker_of]
     exact hof1
   rw [← map_commutator_subtype]
   exact ⟨_, hker, rfl⟩

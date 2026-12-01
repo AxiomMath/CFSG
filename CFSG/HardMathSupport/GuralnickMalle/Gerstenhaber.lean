@@ -170,7 +170,7 @@ theorem exists_dual_annihilating [Module.Finite K V] (L : Submodule K (Module.En
   have hAcomm : ∀ i j, A i * A j = A j * A i := by
     intro i j
     ext mu v
-    simp only [Module.End.mul_apply, A, LinearMap.dualMap_apply]
+    simp only [mul_apply_eq_comp, A, LinearMap.dualMap_apply]
     have h1 : (j : Module.End K V) ((i : Module.End K V) v) =
         (i : Module.End K V) ((j : Module.End K V) v) := by
       calc (j : Module.End K V) ((i : Module.End K V) v)
@@ -270,7 +270,7 @@ theorem restrictMap_pow_apply (f : L) (k : ℕ) (u : U) :
   induction k generalizing u with
   | zero => rfl
   | succ k ih =>
-    rw [pow_succ, Module.End.mul_apply, ih]
+    rw [pow_succ, mul_apply_eq_comp, ih]
     rfl
 
 theorem restrictMap_mul (hmul : ∀ f ∈ L, ∀ g ∈ L, f * g ∈ L) (f g : L) :
@@ -279,7 +279,7 @@ theorem restrictMap_mul (hmul : ∀ f ∈ L, ∀ g ∈ L, f * g ∈ L) (f g : L)
   refine LinearMap.ext fun u => Subtype.ext ?_
   show (((restrictMap L U hU) ⟨(f : Module.End K V) * g, hmul f f.2 g g.2⟩) u : V) =
     (((restrictMap L U hU f) * (restrictMap L U hU g)) u : V)
-  simp only [Module.End.mul_apply, restrictMap_apply]
+  simp only [mul_apply_eq_comp, restrictMap_apply]
 
 end Restrict
 
@@ -320,7 +320,7 @@ private theorem finrank_le_commonKernel_mul_aux (n : ℕ) :
       finrank K L ≤ finrank K (commonKernel L) *
         (finrank K V - finrank K (commonKernel L)) := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro V _ _ _ L hVn hmul hcomm hnil
     rw [hVn]
     by_cases hspan : imageSpan L = ⊥

@@ -13,6 +13,7 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 section Edge
 
 
+set_option quotPrecheck false in
 local notation "W" => (LocalClass D24 tR ∩ LocalClass D24 xb)
 
 variable (ψ : ↥W ≃ Fi22.D)

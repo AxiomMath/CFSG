@@ -66,7 +66,7 @@ theorem A5Std.sign_K (h618 : Stage618 M H K z) {k : G} (hk : k ∈ K) :
   have hle : K' ≤ (Perm.sign.comp f).ker := by
     rw [← hK']
     exact (commutator_mono le_top le_top).trans
-      (Abelianization.commutator_subset_ker (Perm.sign.comp f))
+      (Group.Abelianization.commutator_le_ker (Perm.sign.comp f))
   have hmem : (⟨k, mem_sup_left hk⟩ : ↥(K ⊔ S)) ∈ K' := hk
   exact hle hmem
 

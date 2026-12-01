@@ -23,7 +23,7 @@ theorem transvection_apply (β : LinearMap.BilinForm K V) (u x : V) :
 theorem transvection_mul_apply (β : LinearMap.BilinForm K V) (u v x : V) :
     (LinearMap.transvection (β.flip u) u * LinearMap.transvection (β.flip v) v) x =
       x + β x v • v + (β x u + β x v * β v u) • u := by
-  rw [Module.End.mul_apply, transvection_apply, transvection_apply]
+  rw [mul_apply_eq_comp, transvection_apply, transvection_apply]
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul]
 
 theorem exists_apply_eq_smul_of_commute_transvection {u : V}
@@ -281,7 +281,7 @@ theorem transvection_isometry (halt : β.IsAlt) (u x y : V) :
 theorem transvection_mul_self [CharP K 2] {u : V} (hu : β u u = 0) :
     LinearMap.transvection (β.flip u) u * LinearMap.transvection (β.flip u) u = 1 := by
   ext x
-  rw [transvection_mul_apply, hu, mul_zero, add_zero, Module.End.one_apply, add_assoc,
+  rw [transvection_mul_apply, hu, mul_zero, add_zero, one_apply_eq_self, add_assoc,
     ← two_smul K, CharTwo.two_eq_zero, zero_smul, add_zero]
 
 theorem transvection_mul_transvection_pow_three_of_self [CharP K 2] {u v : V} (hu : β u u = 0)
@@ -304,7 +304,7 @@ theorem transvection_mul_transvection_pow_three_of_self [CharP K 2] {u v : V} (h
     simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, hv, huv]
     linear_combination (β x v) * (CharTwo.two_eq_zero : (2 : K) = 0)
   ext x
-  rw [pow_three, Module.End.mul_apply, Module.End.mul_apply, Module.End.one_apply]
+  rw [pow_three, mul_apply_eq_comp, mul_apply_eq_comp, one_apply_eq_self]
   set a := β x u
   set b := β x v
   have h1 : g x = x + (a + b) • u + b • v := hg x
@@ -358,7 +358,7 @@ theorem eq_smul_one_of_apply_eq_smul_of_commute_shear (hsymm : ∀ x y, β x y =
   have hc : c = β d (f d) :=
     smul_left_injective K hh0 ((hH h hh).symm.trans (apply_eq_smul_of_commute_shear hdd hh hfd hτ))
   ext x
-  rw [LinearMap.smul_apply, Module.End.one_apply]
+  rw [LinearMap.smul_apply, one_apply_eq_self]
   have hx : x = (x - β d x • d) + β d x • d := by abel
   conv_lhs => rw [hx]
   rw [map_add, map_smul, hH _ (hproj x), hfd, ← hc, smul_comm (β d x) c d, ← smul_add, ← hx]

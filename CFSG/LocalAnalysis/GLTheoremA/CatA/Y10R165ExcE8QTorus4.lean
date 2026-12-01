@@ -12,9 +12,6 @@ open scoped Pointwise
 
 variable {L : Type} [Field L]
 
-variable
-  [E6Sub Tag.E8]
-
 section RhoTorus
 
 open CFSG.RankThree.PartOne.KE6
@@ -76,7 +73,6 @@ private lemma torusElt_two_mul_four_mem_stdLayer_rho {ℓ f : ℕ} [Fact ℓ.Pri
   rw [conj_torusElt_of_hgen hstd.hgen h2 ω, conj_torusElt_of_hgen hstd.hgen h4 ω, hρ2, hρ4]
   exact (torusElt_mul_comm 2 4 ω ω).symm
 
-omit [E6Sub Tag.E8] in
 private lemma orderOf_torusElt_mul_two_four {ω : Lˣ} {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
     (hωq : ω ^ q = 1) (hωdvd : ∀ k : ℕ, ω ^ k = 1 → q ∣ k) :
     orderOf (torusElt Tag.E8 L 2 ω * torusElt Tag.E8 L 4 ω) = q := by
@@ -104,7 +100,6 @@ private lemma orderOf_torusElt_mul_two_four {ω : Lˣ} {q : ℕ} (hq : q.Prime) 
     · exact hq2 h
   exact orderOf_eq_prime hpow hne
 
-omit [E6Sub Tag.E8] in
 private lemma rho_char_at_root_one {ω : Lˣ} :
     torusRootChar (torusElt Tag.E8 L 1 ω) e8RhoRoot1 = 1 ∧
       torusRootChar (torusElt Tag.E8 L 3 ω) e8RhoRoot1 = 1 ∧
@@ -122,7 +117,6 @@ private lemma rho_char_at_root_one {ω : Lˣ} :
       (torusGroup_le_diagonalGroup (torusElt_mem_torusGroup 4 ω)),
       torusRootChar_torusElt _ _ hr, torusRootChar_torusElt _ _ hr, s21, s41]; simp
 
-omit [E6Sub Tag.E8] in
 private lemma rho_char_at_root_two {ω : Lˣ} :
     torusRootChar (torusElt Tag.E8 L 1 ω) e8RhoRoot2 = (ω : L) ∧
       torusRootChar (torusElt Tag.E8 L 3 ω) e8RhoRoot2 = 1 ∧
@@ -139,7 +133,6 @@ private lemma rho_char_at_root_two {ω : Lˣ} :
       (torusGroup_le_diagonalGroup (torusElt_mem_torusGroup 4 ω)),
       torusRootChar_torusElt _ _ hr, torusRootChar_torusElt _ _ hr, s22, s42]; simp
 
-omit [E6Sub Tag.E8] in
 private lemma rho_char_at_root_three {ω : Lˣ} :
     torusRootChar (torusElt Tag.E8 L 1 ω) e8RhoRoot3 = 1 ∧
       torusRootChar (torusElt Tag.E8 L 3 ω) e8RhoRoot3 = (ω : L) ∧
@@ -156,7 +149,6 @@ private lemma rho_char_at_root_three {ω : Lˣ} :
       (torusGroup_le_diagonalGroup (torusElt_mem_torusGroup 4 ω)),
       torusRootChar_torusElt _ _ hr, torusRootChar_torusElt _ _ hr, s23, s43]; simp
 
-omit [E6Sub Tag.E8] in
 private lemma independent_powers_rho {ω : Lˣ} {q : ℕ}
     (hωdvd : ∀ k : ℕ, ω ^ k = 1 → q ∣ k) :
     ∀ m n k : ℕ, torusElt Tag.E8 L 1 ω ^ m * torusElt Tag.E8 L 3 ω ^ n *

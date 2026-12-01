@@ -28,7 +28,7 @@ private theorem eq_two_of_relIndex_dvd_two_pow {H K : Subgroup G} {k : ℕ}
     H.relIndex K = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdiv
-  rw [hj, padicValNat.prime_pow] at hval
+  rw [hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hval
   rw [hval, pow_one] at hj
   exact hj
 
@@ -46,7 +46,7 @@ theorem one_le_mQuot (h : Hyp65 n M V₀ V g) : 1 ≤ E3.mQuot V (conjSubgroup M
     exact Subgroup.relIndex_dvd_card (H := conjSubgroup M g) (K := V)
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdiv
   unfold E3.mQuot
-  rw [hj, padicValNat.prime_pow]
+  rw [hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   by_contra hlt
   have hj0 : j = 0 := by omega
   rw [hj0, pow_zero] at hj

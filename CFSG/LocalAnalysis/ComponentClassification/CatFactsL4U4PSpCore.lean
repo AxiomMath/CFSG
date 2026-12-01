@@ -20,7 +20,8 @@ theorem map_centralizerCore516 {Y Z : Type*} [Group Y] [Group Z] [Finite Y] [Fin
     constructor
     · rintro ⟨y, hy, rfl⟩
       rw [mem_centralizer_singleton_iff] at hy
-      rw [MulEquiv.coe_toMonoidHom, ← map_mul, ← map_mul, hy]
+      show e y * e ℓ = e ℓ * e y
+      rw [← map_mul, ← map_mul, hy.eq]
     · intro hz
       refine ⟨e.symm z, ?_, by rw [MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply]⟩
       rw [mem_centralizer_singleton_iff]

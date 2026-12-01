@@ -27,6 +27,7 @@ variable [PrintedQuotOdd] [PrintedQuotCent]
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {K : Subgroup G}
   {S : Sylow 2 G} {R W H : Subgroup G}
 
+omit [PrintedQuotOdd] [PrintedQuotCent] in
 theorem dichotomy_of_thm4Twin {n : ℕ} (h4 : Thm4RTwinBelow 3 n) (hlt : Nat.card G < n)
     (hΩ : HypOmegaGen Ω)
     (hq8 : ∀ L ∈ Ω, ∃ P : Subgroup G, IsSylow2In P L ∧ Nonempty (↥P ≃* QuaternionGroup 2))
@@ -36,6 +37,7 @@ theorem dichotomy_of_thm4Twin {n : ℕ} (h4 : Thm4RTwinBelow 3 n) (hlt : Nat.car
     (∀ M ∈ Ω, M ∈ dstarComp Ω L) ∨ (∀ M ∈ Ω, ∃ y : G, conjSub y L = M) := by
   exact CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE.dichotomy_of_thm4Twin h4 hlt hΩ hq8 h2 hO hA hL
 
+omit [PrintedQuotOdd] [PrintedQuotCent] in
 theorem MinCexQ8.section_le_H (c : MinCexQ8 Ω K S R W H) (hT4 : Thm4RTwinBelow 3 (Nat.card G))
     {Y : Subgroup G} (hY : Y ≠ ⊤) {Λ : Set (Subgroup ↥Y)} (hΛ : HypOmegaGen Λ)
     (hΛcls : Q3CL.ClassicalClause Λ)

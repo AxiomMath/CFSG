@@ -126,7 +126,7 @@ namespace CFSG.Quasithin.H13.NQCore
 
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4.QT CFSG.Sporadic.J4.QT2 CFSG.Quasithin.F134.J4E9
   CFSG.QuasithinUnique CFSG.QuasithinUnique.Ch1.SporLat CFSG.Blueprint
-open CFSG.QuasithinUnique.Ch1.SporLat.M24 (m24_overgroups m24Mems)
+open CFSG.QuasithinUnique.Ch1.SporLat.M24 (m24_overgroups m24Mems m24Lat_of_cert)
 
 theorem false_of_overgroup_J4
     {K : Subgroup J} {a : ℕ} (ha : a = 2 ∨ a = 3) (hP0K : P0 ≤ K)
@@ -230,7 +230,7 @@ theorem false_of_overgroup_J4
       have h2 : T.index = 239085 := by omega
       rw [h2]; norm_num
     have hTY : T ≤ Y := Subgroup.subgroupOf_mono NativeSporadic.M24 hTK
-    rcases m24_overgroups (X := NativeSporadic.M24) ⟨MulEquiv.refl _⟩
+    rcases m24_overgroups m24Lat_of_cert (X := NativeSporadic.M24) ⟨MulEquiv.refl _⟩
       (isSylowTwoOf_top_of hTp hTi) hTY with htop | ⟨m, hm, hmc, -, -⟩
     · have h1 : Nat.card Y = Nat.card NativeSporadic.M24 := by
         rw [htop]

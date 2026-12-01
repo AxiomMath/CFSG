@@ -31,10 +31,10 @@ theorem resLin_apply
   toFun := resLin
   map_one' := by
     ext v
-    rw [resLin_apply, Module.End.one_apply, Subgroup.coe_one, val_val_one, Matrix.one_mulVec]
+    rw [resLin_apply, one_apply_eq_self, Subgroup.coe_one, val_val_one, Matrix.one_mulVec]
   map_mul' g h := by
     ext v
-    rw [resLin_apply, Module.End.mul_apply, resLin_apply, resLin_apply, Subgroup.coe_mul,
+    rw [resLin_apply, mul_apply_eq_comp, resLin_apply, resLin_apply, Subgroup.coe_mul,
       val_val_mul, Matrix.mulVec_mulVec]
 
 @[expose] noncomputable def zetaB :

@@ -88,7 +88,7 @@ theorem normalizes_map_subtype_of_autStab {G : Type} [Group G] {N : Subgroup G} 
         rw [h2]
         group
       rw [h1]
-      exact Subgroup.Normal.conj_mem ‹N.Normal› _ z'.2 _
+      exact (inferInstance : N.Normal).conj_mem _ z'.2 _
     refine ⟨⟨n, hnN⟩, ?_, rfl⟩
     show (⟨n, hnN⟩ : ↥N) ∈ Z
     rw [← hs ⟨n, hnN⟩]

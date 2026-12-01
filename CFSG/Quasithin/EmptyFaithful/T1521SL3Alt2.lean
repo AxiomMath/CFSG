@@ -65,7 +65,7 @@ theorem eq_one_of_central_quotient {Γ : Type*} [Group Γ] (hperf : commutator �
               rw [map_mul, mul_inv_rev]
               group
           _ = (a⁻¹ * α a) * (b⁻¹ * α b) := by rw [hb]; group) }
-  have hker : commutator Γ ≤ g.ker := Abelianization.commutator_subset_ker g
+  have hker : commutator Γ ≤ g.ker := Group.Abelianization.commutator_le_ker g
   rw [hperf] at hker
   ext l
   have hl : g l = 1 := MonoidHom.mem_ker.mp (hker (Subgroup.mem_top l))

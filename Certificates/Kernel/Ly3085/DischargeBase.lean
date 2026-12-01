@@ -14,12 +14,12 @@ open CFSG.Sporadic.Ly.Omega CFSG.KS.LyOm CFSG.KC.LyOm CFSG.KC.LL
 open CertificateChecks.KernelSporSch CFSG.Sporadic.He.Native
 open Matrix MulAction
 
-theorem tt_mat [LySeed] :
-    LCanon 12 111 111 LySv.TT ∧ bigM LySv.TT = mat lyt := by
+theorem tt_mat (hLySeed : LySeed) :
+    LCanon 12 111 111 LySv.TT ∧ bigM LySv.TT = mat hLySeed (lyt hLySeed) := by
   have v1 := LySvF.vVV
   have v2 := LySvF.vVI
   have v3 := LySvF.vTT
-  have r := repM_tArr
+  have r := repM_tArr hLySeed
   unfold tArr vArr at r
   rw [LyBSF.b4_eq, LySvF.v_eq, CFSG.KS.SporSch.LyM.invM_eq Nat.prime_five LyBS.consts
     (LyBSF.hv v1) (LyBSF.hv v2) LySv.vvi, LyBSF.matA_eq, LyBSF.mulE v2 LyBS.vA,
@@ -60,7 +60,7 @@ theorem el_eq :
     _ = _ := by rw [E7_pad]
 
 theorem lyt_fix
-    [LySeed] : lyt • opE = opE := by
+    (hLySeed : LySeed) : lyt hLySeed • opE = opE := by
   have h := CFSG.KD.LyOm.fixE
   generalize hB : CFSG.KD.LyOm.BC = b at h
   generalize hE : CFSG.KD.LyOm.EL = e at h
@@ -68,13 +68,14 @@ theorem lyt_fix
   obtain ⟨-, h2⟩ := bAnd_true h
   subst hB hE hT
   obtain ⟨cE, eE⟩ := el_eq
-  obtain ⟨cT, eT⟩ := tt_mat
-  have hc : mat lyt * lyE = lyE * mat lyt := by
+  obtain ⟨cT, eT⟩ := tt_mat hLySeed
+  have hc : mat hLySeed (lyt hLySeed) * lyE = lyE * mat hLySeed (lyt hLySeed) := by
     rw [← eE, ← eT, ← (fmul cT cE).2, beq_eq h2, (fmul cE cT).2]
   ext1
-  rw [LyOperator.smul_val]
-  change mat lyt * lyE * mat lyt⁻¹ = lyE
-  rw [hc, Matrix.mul_assoc, mat_mul_inv, Matrix.mul_one]
+  rw [LyOperator.smul_val hLySeed]
+  have hv : opE.val = lyE := rfl
+  rw [hv]
+  rw [hc, Matrix.mul_assoc, mat_mul_inv hLySeed, Matrix.mul_one]
 
 end CertificateChecks.KernelLy.Omega
 

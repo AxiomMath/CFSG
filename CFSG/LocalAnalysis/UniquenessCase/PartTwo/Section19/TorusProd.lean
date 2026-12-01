@@ -193,7 +193,7 @@ private theorem tcpr_cent_inf (h₁ : S₁.Normal) (h₂ : S₂.Normal) (hinf : 
   simp only [mem_inf, mem_centralizer_singleton_iff]
   refine and_congr_left fun hy => ⟨fun h => ?_, fun h => ?_⟩
   · refine (tcpr_split h₁ h₂ hinf hx₁ hx₂ hy (one_mem S₂) ?_).1
-    simpa only [mul_one] using h
+    simpa only [mul_one] using h.eq
   · calc y * (x₁ * x₂) = x₁ * (y * x₂) := by rw [← mul_assoc, h, mul_assoc]
       _ = x₁ * x₂ * y := by rw [tcpr_comm h₁ h₂ hinf hy hx₂, mul_assoc]
 

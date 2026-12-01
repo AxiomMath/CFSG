@@ -64,8 +64,8 @@ theorem comm_omegaEl_iff (hn : 3 ≤ n) {s : L4Model n} {p : Fin 2 × Fin 2 × F
 theorem centralizer_omegaEl (hn : 3 ≤ n) (p : Fin 2 × Fin 2 × Fin 2) :
     centralizer {omegaEl hn p} = (stabP p).comap piT := by
   ext s
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_comap, comm_omegaEl_iff hn]
-  rfl
+  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_comap]
+  exact comm_omegaEl_iff hn
 
 theorem card_centralizer_omegaEl (hn : 3 ≤ n) (p : Fin 2 × Fin 2 × Fin 2) :
     Nat.card (centralizer {omegaEl hn p}) = 2 ^ (3 * n - 2) * Nat.card (stabP p) := by

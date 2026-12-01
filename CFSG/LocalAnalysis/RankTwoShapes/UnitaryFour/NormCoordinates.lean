@@ -444,7 +444,7 @@ theorem center_eq_ker_firstCoord : Subgroup.center (unitaryFourW K hK) = (firstC
 
 theorem commutator_eq_ker_firstCoord : commutator (unitaryFourW K hK) = (firstCoord hK).ker := by
   have := charP_two_of_natCard_eq_sixteen hK
-  apply le_antisymm (Abelianization.commutator_subset_ker _)
+  apply le_antisymm (Group.Abelianization.commutator_le_ker _)
   intro w hw
   have hw0 := mem_ker_firstCoord.mp hw
   obtain ⟨r, hr⟩ := exists_add_pow_four_eq hK (snd_pow_four_of_fst_eq_zero hw0)

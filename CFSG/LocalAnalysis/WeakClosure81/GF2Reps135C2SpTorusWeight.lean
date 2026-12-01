@@ -160,7 +160,7 @@ private theorem spTW_prefixVec_succ {K : Type} [Field K] {n : ℕ} (t : Fin n �
       (fun a : Fin n => a.val ≤ (⟨b.val - 1, by omega⟩ : Fin n).val) =
       Finset.Iic (⟨b.val - 1, by omega⟩ : Fin n) := by
     ext x; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_Iic, Fin.le_def]
-  rw [hb', hb'', ← Finset.Iio_insert b, Finset.prod_insert (by simp), hIio]
+  rw [hb', hb'', ← Finset.insert_Iio b, Finset.prod_insert (by simp), hIio]
 
 private theorem spTW_prefixVec_eq_of_val_eq_zero {K : Type} [Field K] {n : ℕ}
     {t : Fin n → Kˣ} {b : Fin n} (hb : b.val = 0) : spTW_prefixVec t b = t b := by

@@ -114,7 +114,8 @@ theorem rk_autI_add {A : Subgroup G} (hA : A ≤ Subgroup.normalizer (U : Set G)
     rk ↥(autI hV A) + rk ↥(A ⊓ Subgroup.centralizer (U : Set G)) = rk ↥A := by
   have h := card_autI_mul_card_inf hV hA
   unfold rk
-  rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', h]
+  simp only [Nat.padicValNat_def]
+  rw [← h, Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne']
 
 theorem rkIdx_fixV_autI {A : Subgroup G} (hA : A ≤ Subgroup.normalizer (U : Set G)) :
     rkIdx (fixV (autI hV A)) = rk ↥U - rk ↥(U ⊓ Subgroup.centralizer (A : Set G)) := by

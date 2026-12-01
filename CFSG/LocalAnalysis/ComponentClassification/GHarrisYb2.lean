@@ -55,8 +55,10 @@ omit [Finite Y] in
 theorem rhoUT_surjective : Function.Surjective D.rhoUT := by
   intro u
   obtain ⟨s₀, hs₀, rfl⟩ := SE.toUT_surj u
-  have hmem : D.toG s₀ ∈ D.S1 := mem_inf.mpr ⟨D.toG_mem s₀, mem_centralizer_singleton_iff.mpr (by
-    rw [← map_mul, ← map_mul, (SE.mem_centralizer_l_iff s₀).mpr hs₀])⟩
+  have hcomm : D.toG s₀ * D.l = D.l * D.toG s₀ := by
+    rw [← map_mul, ← map_mul, (SE.mem_centralizer_l_iff s₀).mpr hs₀]
+  have hmem : D.toG s₀ ∈ D.S1 :=
+    mem_inf.mpr ⟨D.toG_mem s₀, mem_centralizer_singleton_iff.mpr hcomm⟩
   refine ⟨⟨⟨D.toG s₀, D.S1_le_Y1 hmem⟩, hmem⟩, ?_⟩
   change SE.toUT (D.preS1 _) = SE.toUT s₀
   congr 1

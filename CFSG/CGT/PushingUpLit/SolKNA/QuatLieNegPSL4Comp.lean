@@ -164,8 +164,7 @@ theorem gaussConjSL_mul_gaussTheta_mul (hF : Nat.card F = 3)
         (Matrix.SpecialLinearGroup.map (starRingEnd (GaussField F)) S) := by
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_gaussTheta,
-    coe_gaussTheta, coe_gaussConjSL, Matrix.SpecialLinearGroup.map_apply_coe,
-    RingHom.mapMatrix_apply]
+    coe_gaussTheta, coe_gaussConjSL, Matrix.SpecialLinearGroup.map_apply_coe]
   exact gaussConjMatrix_mul_gaussIota_mul _
 
 theorem conj_gaussTheta_mem_range_of_commute (hF : Nat.card F = 3)
@@ -335,7 +334,7 @@ theorem exists_gaussBasis {F : Type} [Field F] [Finite F] (hF : Nat.card F = 3) 
     rw [hc'_apply, hc'_apply]
     exact (hc l).symm
   have hf1 : ∀ l, f (c' (l, 1)) = - c' (l, 0) := fun l => by
-    rw [← hf0, ← Module.End.mul_apply, hff]
+    rw [← hf0, ← mul_apply_eq_comp, hff]
     simp
   have hnm : n = m * 2 := by
     have h1 := Module.finrank_eq_card_basis c'

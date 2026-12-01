@@ -119,7 +119,7 @@ theorem sub_one_lvec
   have hneg : -lvec R L = lvec R L := by
     ext l
     rw [Finsupp.neg_apply, CharTwo.neg_eq]
-  rw [LinearMap.sub_apply, hf, Module.End.one_apply, sub_eq_add_neg, hneg, lvec_append, add_comm]
+  rw [LinearMap.sub_apply, hf, one_apply_eq_self, sub_eq_add_neg, hneg, lvec_append, add_comm]
 
 end CharTwo
 
@@ -271,7 +271,7 @@ theorem finrank_range_xOp_zero_five :
       (xOp Tag.E6 R (0 : Fin 6) 1 * xOp Tag.E6 R (5 : Fin 6) 1 - 1)) = 32 := by
   refine finrank_range_of_certOK _ fIdx₂
     (fun L hL => sub_one_lvec (fIdx := fun L => applyIdx 6 (applyIdx 11 L)) ?_) _ _ _ certOK₂
-  rw [Module.End.mul_apply, xOp_one_lvec (5 : Fin 6) hL,
+  rw [mul_apply_eq_comp, xOp_one_lvec (5 : Fin 6) hL,
     xOp_one_lvec (0 : Fin 6) (applyIdx_lt (5 : Fin 6) hL)]
   rfl
 
@@ -281,7 +281,7 @@ theorem finrank_range_xOp_zero_three_five :
   refine finrank_range_of_certOK _ fIdx₃
     (fun L hL => sub_one_lvec (fIdx := fun L => applyIdx 6 (applyIdx 9 (applyIdx 11 L))) ?_)
     _ _ _ certOK₃
-  rw [Module.End.mul_apply, Module.End.mul_apply, xOp_one_lvec (5 : Fin 6) hL,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, xOp_one_lvec (5 : Fin 6) hL,
     xOp_one_lvec (3 : Fin 6) (applyIdx_lt (5 : Fin 6) hL),
     xOp_one_lvec (0 : Fin 6) (applyIdx_lt (3 : Fin 6) (applyIdx_lt (5 : Fin 6) hL))]
   rfl

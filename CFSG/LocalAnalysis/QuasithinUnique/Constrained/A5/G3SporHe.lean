@@ -25,6 +25,6 @@ theorem noDelta5In_he
     rw [Nat.card_congr e.toEquiv]
     exact CFSG.Sporadic.He.card_He.trans (by norm_num)
   exact noDelta5In_of_rows hX (by norm_num) hcard He.heMems (by decide +kernel)
-    (fun T Y hT hTY => He.he_overgroups ⟨e⟩ hT hTY)
+    (fun T Y hT hTY => He.he_overgroups inferInstance ⟨e⟩ hT hTY)
 
 end CFSG.QuasithinUnique.A5.G3

@@ -193,7 +193,7 @@ theorem finiteDimensional_of_isIrreducible [Finite G] {ρ : Representation k G W
       obtain ⟨h, rfl⟩ := hx
       refine Submodule.subset_span ⟨g * h, ?_⟩
       change ρ (g * h) w = ρ g (ρ h w)
-      rw [map_mul, Module.End.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
     | zero => rw [map_zero]; exact U.zero_mem
     | add x y _ _ hx hy => rw [map_add]; exact U.add_mem hx hy
     | smul c x _ hx => rw [map_smul]; exact U.smul_mem c hx
@@ -202,7 +202,7 @@ theorem finiteDimensional_of_isIrreducible [Finite G] {ρ : Representation k G W
   · exfalso
     have hwU : w ∈ U := Submodule.subset_span ⟨1, by
       change ρ 1 w = w
-      rw [map_one, Module.End.one_apply]⟩
+      rw [map_one, one_apply_eq_self]⟩
     rw [h1, Submodule.mem_bot] at hwU
     exact hw hwU
   · rw [h1] at hfin

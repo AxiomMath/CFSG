@@ -58,7 +58,7 @@ private theorem zzh_prod_apply_ofFn {n : ℕ} {B : LinearMap.BilinForm (ZMod 3) 
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [List.ofFn_succ, List.prod_cons, LinearEquiv.mul_apply]
+    rw [List.ofFn_succ, List.prod_cons, mul_apply_eq_comp]
     have htail := ih (u := fun i : Fin n => u i.succ) (q := fun i : Fin n => q i.succ)
       (fun i j => by simpa [Fin.succ_inj] using hu i.succ j.succ) (fun i y => hq i.succ y)
     rw [htail, hq 0]
@@ -77,7 +77,7 @@ private theorem zzh_isRefl_of_add {B : LinearMap.BilinForm (ZMod 3) U} {u : U}
   constructor
   · apply LinearEquiv.ext
     intro x
-    rw [LinearEquiv.mul_apply, hq (q x), hq x]
+    rw [mul_apply_eq_comp, hq (q x), hq x]
     rw [LinearMap.BilinForm.add_left, LinearMap.BilinForm.smul_left, hu, mul_one, add_smul]
     have hcoef : B x u + (B x u + B x u) = 0 := by
       have h : ∀ c : ZMod 3, c + (c + c) = 0 := by decide

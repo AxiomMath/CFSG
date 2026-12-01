@@ -70,6 +70,8 @@ theorem SteinbergBM.sp6_even_linear_branch [Finite G] (hF : Sp6LagrangianFullOdd
   have hLbot : L ≠ ⊥ := by
     rintro rfl
     have hs : IsSimpleGroup (↥(⊥ : Subgroup G) ⧸ center ↥(⊥ : Subgroup G)) := hL.1.2
+    have : Subsingleton (↥(⊥ : Subgroup G) ⧸ center ↥(⊥ : Subgroup G)) :=
+      Quotient.instSubsingletonQuotient _
     exact not_nontrivial _ hs.toNontrivial
   have hLn : ¬ L.Normal := fun hN => by
     have := hN

@@ -115,10 +115,11 @@ theorem inf_centralizer_le_sup_theta {L S : Subgroup G} (hSL : S ≤ L) (hS9 : N
   rintro g ⟨hgL, hgb⟩
   set g' : ↥L := ⟨g, hgL⟩ with hg'
   have hcomm : ψ (π g') ∈ Subgroup.centralizer ({ψ (π b')} : Set _) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+      ← map_mul, ← map_mul]
     congr 2
     apply Subtype.ext
-    exact (Subgroup.mem_centralizer_singleton_iff.mp hgb)
+    exact (commute_iff_eq g b).mp (Subgroup.mem_centralizer_singleton_iff.mp hgb)
   rw [hC] at hcomm
   obtain ⟨y, ⟨s, hsS, hsy⟩, hy⟩ := hcomm
   have hyg : π s = π g' := by

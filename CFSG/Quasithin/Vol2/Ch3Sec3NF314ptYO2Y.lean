@@ -81,7 +81,7 @@ theorem yo2_img_card {G : Type} [Group G] [Finite G] {H₀ X : Subgroup G} (hXH 
   have hrange : modO2Image H₀ X =
       ((QuotientGroup.mk' (CFSG.pCore 2 ↥H₀)).comp (X.subgroupOf H₀).subtype).range := by
     rw [MonoidHom.range_comp, Subgroup.range_subtype]
-    try rfl
+    rfl
   rw [hrange, Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm]
   exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hXH).toEquiv
 

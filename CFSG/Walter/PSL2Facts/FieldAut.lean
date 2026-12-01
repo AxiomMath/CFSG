@@ -44,7 +44,7 @@ theorem psl2Map_injective (φ : R →+* S) : Function.Injective (psl2Map φ) := 
   obtain ⟨c, hc, hcA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hx
   have hentry : ∀ i j, φ (A i j) = Matrix.scalar (Fin 2) c i j := by
     intro i j
-    rw [hcA, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+    rw [hcA, Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   have h00 : φ (A 0 0) = c := by
     rw [hentry]
     simp [Matrix.scalar_apply]
@@ -145,7 +145,7 @@ theorem psl2Map_eq_self_iff (σ : K ≃+* K) (hσ : Odd (orderOf σ)) (y : PSL(2
     rw [psl2Map_mk, psl2Map_mk]
     congr 1
     ext i j
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
     exact (mem_fixedSubfield_iff σ _).mp (B i j).2
 
 theorem card_fixedSubfield_galoisField {p f : ℕ} [Fact p.Prime] (hf : f ≠ 0)
@@ -192,7 +192,7 @@ theorem psl2FieldAut_psl2Map_zmod (τ : GaloisField p f ≃+* GaloisField p f)
   rw [psl2Map_mk, psl2Map_mk]
   congr 1
   ext i j
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   exact DFunLike.congr_fun (RingHom.ext_zmod (τ.toRingHom.comp (algebraMap (ZMod p) _))
     (algebraMap (ZMod p) _)) (A i j)
 

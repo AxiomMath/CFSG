@@ -127,7 +127,7 @@ theorem lift_three_prime_A3 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {R : Subgro
     · rfl
   set X : Subgroup Y := (Subgroup.closure s).comap π with hX
   have hXnQ : ∀ g ∈ X, ∀ q ∈ R, g * q * g⁻¹ ∈ R := fun g _ q hq =>
-    Subgroup.Normal.conj_mem inferInstance q hq g
+    Subgroup.Normal.conj_mem q hq g
   have hXQ : ∀ x ∈ X, ∃ k : ℕ, x ^ p ^ k ∈ R := by
     intro x hx
     refine ⟨1, ?_⟩

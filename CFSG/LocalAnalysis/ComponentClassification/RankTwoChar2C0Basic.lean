@@ -63,7 +63,7 @@ theorem isCharacteristicP_centralizer_of_two_radical {F M : Type*} [Group F] [Gr
     intro x hx
     refine mem_inf.mpr ⟨⟨x, rfl⟩, ?_⟩
     rw [mem_centralizer_singleton_iff] at hx ⊢
-    rw [← map_mul, ← map_mul, hx]
+    exact hx.map φ
   have hUC : R.comap φ ≤ centralizer ({z} : Set F) := by
     intro u hu
     have h := mem_centralizer_singleton_iff.mp (mem_inf.mp (hRX hu)).2
@@ -100,13 +100,13 @@ theorem map_centralizer_mulEquiv {T X : Type*} [Group T] [Group X] (e : T ≃* X
   constructor
   · rintro ⟨x, hx, rfl⟩
     rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hx
-    rw [mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom, ← map_mul, ← map_mul, hx]
+    rw [mem_centralizer_singleton_iff]
+    exact hx.map e.toMonoidHom
   · intro hy
     refine ⟨e.symm y, ?_, by simp⟩
     rw [mem_centralizer_singleton_iff] at hy
     rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hy]
+    simpa using hy.map e.symm.toMonoidHom
 
 theorem isCharacteristicP_centralizer_of_mulEquiv {T X : Type*} [Group T] [Group X] {p : ℕ}
     (e : T ≃* X)
@@ -259,11 +259,13 @@ theorem generalizedFitting_centralizer_of_isCharacteristicP {A : Subgroup G} {a 
   let ψ : C →* A ⧸ center A := (QuotientGroup.mk' (center A)).comp (inclusion inf_le_left)
   have hψ : ∀ c : C, ψ c = QuotientGroup.mk (inclusion inf_le_left c) := fun _ => rfl
   have hca : ∀ c : C, inclusion inf_le_left c * a' = a' * inclusion inf_le_left c := fun c =>
-    Subtype.ext (mem_centralizer_singleton_iff.mp (mem_inf.mp c.2).2)
+    Subtype.ext (mem_centralizer_singleton_iff.mp (mem_inf.mp c.2).2).eq
   have hψD : ψ.range ≤ D := by
     rintro _ ⟨c, rfl⟩
-    rw [hD, mem_centralizer_singleton_iff, hψ, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
-      hca c]
+    rw [hD, mem_centralizer_singleton_iff, hψ]
+    show QuotientGroup.mk (inclusion inf_le_left c) * QuotientGroup.mk a' =
+      QuotientGroup.mk a' * QuotientGroup.mk (inclusion inf_le_left c)
+    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hca c]
   have hnormal : (ψ.range.subgroupOf D).Normal := by
     refine ⟨fun r hr x => ?_⟩
     rw [mem_subgroupOf] at hr ⊢

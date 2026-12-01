@@ -306,7 +306,7 @@ theorem two_le_mParam (hK : Nat.card K = 2) {X : Subgroup (MulAut (PairMod K))}
       _ = 2 ^ 6 := by norm_num
   · rw [rk, card_pairMod_two hK]
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    rw [padicValNat.prime_pow]
+    rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     norm_num
 
 theorem mParam_le_three (hK : Nat.card K = 2) {X : Subgroup (MulAut (PairMod K))}

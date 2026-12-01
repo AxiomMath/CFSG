@@ -41,7 +41,7 @@ theorem FrameGenerationModO.cover (hΩ : InClass p f Ω) (hS : S ⊆ Ω) {a : G}
         (QuotientGroup.mk' (classicalInvolutionOddCore ↥Y))
     have hC : ∀ t : ↥Y, t ∈ C ↔ x * (t : G) * x⁻¹ * (t : G)⁻¹ ∈ oddCoreIn Y := by
       intro t
-      rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, eq_comm]
+      rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, Commute.symm_iff]
       exact mk_comm_eq_iff hxY t.2
     have hO : oddCoreIn Y ≤ C.map Y.subtype := by
       rintro _ ⟨w, hw, rfl⟩

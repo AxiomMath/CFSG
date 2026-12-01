@@ -30,10 +30,10 @@ theorem padicValNat_ordTwistedF4_two_pow {e : ℕ} (he : 1 ≤ e) :
     have := CFSG.Timmesfeld.Orders.odd_pow_sub_one (f := e) (a := 1) (by omega) (by norm_num)
     rwa [pow_one] at this
   have hodd := h1.mul (h2.mul (h3.mul h4))
-  rw [CFSG.Open.ordTwistedF4, mul_assoc, mul_assoc, mul_assoc,
-    padicValNat.mul (by positivity) hodd.pos.ne',
-    padicValNat.eq_zero_of_not_dvd hodd.not_two_dvd_nat, add_zero, ← pow_mul,
-    padicValNat.prime_pow, mul_comm]
+  rw [CFSG.Open.ordTwistedF4, Nat.padicValNat_def, mul_assoc, mul_assoc, mul_assoc,
+    Nat.multiplicity_mul (by positivity) hodd.pos.ne',
+    multiplicity_eq_zero_of_not_dvd hodd.not_two_dvd_nat, add_zero, ← pow_mul,
+    Nat.multiplicity_prime_pow, mul_comm]
 
 end Orders
 
@@ -56,7 +56,9 @@ theorem false_of_f4_cover (k : Type) [Field k] [Finite k] [CharP k ReeTag.F4.pri
   ·
     have h := hdU.trans hdY
     rw [hcardC] at h
-    have h2 : 2 ^ (3 * m) ∣ Nat.card (projSU 3 2 m) := hU ▸ pow_padicValNat_dvd
+    have h2 : 2 ^ (3 * m) ∣ Nat.card (projSU 3 2 m) := by
+      rw [← hU, Nat.padicValNat_def]
+      exact pow_multiplicity_dvd 2 _
     have hm3 : m = 3 := by
       by_contra hne
       have hm5 : 5 ≤ m := by

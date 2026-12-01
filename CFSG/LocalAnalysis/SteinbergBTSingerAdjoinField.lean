@@ -32,7 +32,7 @@ theorem injective_of_mem_adjoin_singleton {T k : Module.End F W}
   · rw [hw', map_zero, LinearMap.zero_apply]
   · obtain ⟨j, rfl⟩ := htrans w w' hw0 hw'
     have hc : Commute (T ^ j) k := (commute_of_mem_adjoin_singleton hk).pow_left j
-    rw [LinearMap.zero_apply, ← Module.End.mul_apply, ← hc.eq, Module.End.mul_apply, hw,
+    rw [LinearMap.zero_apply, ← mul_apply_eq_comp, ← hc.eq, mul_apply_eq_comp, hw,
       map_zero]
 
 theorem noZeroDivisors_adjoin_singleton {T : Module.End F W}
@@ -48,7 +48,7 @@ theorem noZeroDivisors_adjoin_singleton {T : Module.End F W}
   have h : ((a * b : Algebra.adjoin F {T}) : Module.End F W) w = 0 := by
     rw [hab]
     rfl
-  rw [Subalgebra.coe_mul, Module.End.mul_apply] at h
+  rw [Subalgebra.coe_mul, mul_apply_eq_comp] at h
   rw [h, Subalgebra.coe_zero, LinearMap.zero_apply, map_zero]
 
 theorem isField_adjoin_singleton [Finite W] [Nontrivial W] {T : Module.End F W}

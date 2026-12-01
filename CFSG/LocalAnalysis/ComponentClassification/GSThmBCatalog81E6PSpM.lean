@@ -12,7 +12,7 @@ open SymplecticHigher SymplecticFlag Subgroup CFSG.ComponentClassification.CatFa
 variable {K : Type} [Field K]
 
 theorem derivedSeries_two_le_PSp [Finite K] (hodd : ringChar K ≠ 2) :
-    derivedSeries (MulAut (StatedProj (StatedSp 2 K))) 2 ≤
+    Subgroup.derivedSeries (MulAut (StatedProj (StatedSp 2 K))) 2 ≤
       (MulAut.conj : StatedProj (StatedSp 2 K) →* MulAut (StatedProj (StatedSp 2 K))).range := by
   have hE : spSemilinearAutGroup 2 K = ⊤ := by
     rw [eq_top_iff]
@@ -22,7 +22,7 @@ theorem derivedSeries_two_le_PSp [Finite K] (hodd : ringChar K ≠ 2) :
       (fieldAut_mem_spSemilinearAutGroup σ)
   have h := (standard_outer_quotient (K := K) (r := 2) (by norm_num)).2.2.2.2.2
   rw [hE] at h
-  simpa only [derivedSeries_succ, derivedSeries_zero] using h
+  simpa only [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero] using h
 
 theorem card_PSL2_dvd [Finite K] :
     Nat.card (ProjectiveSpecialLinearGroup (Fin 2) K) ∣ Nat.card K * (Nat.card K ^ 2 - 1) := by

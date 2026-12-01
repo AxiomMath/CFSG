@@ -31,7 +31,7 @@ theorem unitary_eigenvalue_norm_one
     induction k with
     | zero => simp
     | succ k ih =>
-      rw [pow_succ, Module.End.mul_apply, hlam, map_smul, ih, smul_smul, pow_succ, mul_comm]
+      rw [pow_succ, mul_apply_eq_comp, hlam, map_smul, ih, smul_smul, pow_succ, mul_comm]
   have hxpow_lin : ((toLinU h n (x ^ p) : LinearMap.GeneralLinearGroup K (Fin n → K)) :
       Module.End K (Fin n → K)) v = (c : K) • v := by
     rw [toLinU_apply]

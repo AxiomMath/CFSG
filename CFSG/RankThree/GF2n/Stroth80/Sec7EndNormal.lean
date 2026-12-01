@@ -233,17 +233,17 @@ theorem endg_perfect_hom_trivial {K : Subgroup X} (hK : ⁅K, K⁆ = K) {G' : Ty
     refine Subgroup.map_injective K.subtype_injective ?_
     rw [Subgroup.map_commutator, htop]
     exact hK
-  have hD : ∀ n : ℕ, derivedSeries ↥K n = ⊤ := by
+  have hD : ∀ n : ℕ, Subgroup.derivedSeries ↥K n = ⊤ := by
     intro n
     induction n with
-    | zero => exact derivedSeries_zero _
-    | succ n ih => rw [derivedSeries_succ, ih, hperf]
+    | zero => exact Subgroup.derivedSeries_zero _
+    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, hperf]
   obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := G')
-  have hmem : k ∈ derivedSeries ↥K n := by
+  have hmem : k ∈ Subgroup.derivedSeries ↥K n := by
     rw [hD n]
     exact Subgroup.mem_top k
-  have hk : φ k ∈ derivedSeries G' n :=
-    map_derivedSeries_le_derivedSeries φ n (Subgroup.mem_map_of_mem φ hmem)
+  have hk : φ k ∈ Subgroup.derivedSeries G' n :=
+    Subgroup.map_derivedSeries_le_derivedSeries φ n (Subgroup.mem_map_of_mem φ hmem)
   rw [hn] at hk
   exact Subgroup.mem_bot.mp hk
 
@@ -263,23 +263,23 @@ theorem endg_exists_perfCore (R : Subgroup X) :
       ∀ (S : Type) [Group S] (π : ↥R →* S), Function.Surjective π →
         ⁅(⊤ : Subgroup S), (⊤ : Subgroup S)⁆ = ⊤ →
         ∀ N : Subgroup X, (∀ r : ↥R, π r = 1 ↔ (r : X) ∈ N) → R ≤ K ⊔ N := by
-  obtain ⟨i, hi⟩ := endg_h1_stab (derivedSeries ↥R) (derivedSeries_antitone (G := ↥R))
+  obtain ⟨i, hi⟩ := endg_h1_stab (Subgroup.derivedSeries ↥R) (Subgroup.derivedSeries_antitone (G := ↥R))
   have hconj : ∀ (n : ℕ) (x : X), x ∈ Subgroup.normalizer (R : Set X) →
-      ∀ u ∈ (derivedSeries ↥R n).map R.subtype,
-        x * u * x⁻¹ ∈ (derivedSeries ↥R n).map R.subtype := by
+      ∀ u ∈ (Subgroup.derivedSeries ↥R n).map R.subtype,
+        x * u * x⁻¹ ∈ (Subgroup.derivedSeries ↥R n).map R.subtype := by
     intro n x hx u hu
     let c : ↥R →* ↥R :=
       { toFun := fun r => ⟨x * (r : X) * x⁻¹, (Subgroup.mem_normalizer_iff.mp hx (r : X)).mp r.2⟩
         map_one' := Subtype.ext (by simp)
         map_mul' := fun r s => Subtype.ext (by simp [mul_assoc]) }
     obtain ⟨v, hv, rfl⟩ := Subgroup.mem_map.mp hu
-    have hcv : c v ∈ (derivedSeries ↥R n).map c := Subgroup.mem_map_of_mem c hv
-    exact Subgroup.mem_map.mpr ⟨c v, map_derivedSeries_le_derivedSeries c n hcv, rfl⟩
-  refine ⟨(derivedSeries ↥R i).map R.subtype, ?_, ?_, ?_, ?_⟩
+    have hcv : c v ∈ (Subgroup.derivedSeries ↥R n).map c := Subgroup.mem_map_of_mem c hv
+    exact Subgroup.mem_map.mpr ⟨c v, Subgroup.map_derivedSeries_le_derivedSeries c n hcv, rfl⟩
+  refine ⟨(Subgroup.derivedSeries ↥R i).map R.subtype, ?_, ?_, ?_, ?_⟩
   · intro w hw
     obtain ⟨u, _, rfl⟩ := Subgroup.mem_map.mp hw
     exact u.2
-  · rw [← Subgroup.map_commutator, ← derivedSeries_succ, ← hi]
+  · rw [← Subgroup.map_commutator, ← Subgroup.derivedSeries_succ, ← hi]
   · intro g hg
     rw [Subgroup.mem_normalizer_iff]
     intro h
@@ -289,22 +289,22 @@ theorem endg_exists_perfCore (R : Subgroup X) :
       have h' := hconj i g⁻¹ ((Subgroup.normalizer (R : Set X)).inv_mem hg) _ hh
       simpa [mul_assoc] using h'
   · intro S _ π hπ hperfS N hN
-    have hpi : ∀ n : ℕ, (derivedSeries ↥R n).map π = ⊤ := by
+    have hpi : ∀ n : ℕ, (Subgroup.derivedSeries ↥R n).map π = ⊤ := by
       intro n
       induction n with
       | zero =>
-        rw [derivedSeries_zero]
+        rw [Subgroup.derivedSeries_zero]
         exact Subgroup.map_top_of_surjective π hπ
-      | succ n ih => rw [derivedSeries_succ, Subgroup.map_commutator, ih, hperfS]
+      | succ n ih => rw [Subgroup.derivedSeries_succ, Subgroup.map_commutator, ih, hperfS]
     intro x hx
-    have hmem : π ⟨x, hx⟩ ∈ (derivedSeries ↥R i).map π := by
+    have hmem : π ⟨x, hx⟩ ∈ (Subgroup.derivedSeries ↥R i).map π := by
       rw [hpi i]
       exact Subgroup.mem_top _
     obtain ⟨v, hv, hvπ⟩ := Subgroup.mem_map.mp hmem
     have hw : π (v⁻¹ * ⟨x, hx⟩) = 1 := by
       rw [map_mul, map_inv, hvπ, inv_mul_cancel]
     have hN' : (v : X)⁻¹ * x ∈ N := (hN _).mp hw
-    have hvK : (v : X) ∈ (derivedSeries ↥R i).map R.subtype :=
+    have hvK : (v : X) ∈ (Subgroup.derivedSeries ↥R i).map R.subtype :=
       Subgroup.mem_map_of_mem R.subtype hv
     have h' := Subgroup.mul_mem_sup hvK hN'
     rwa [mul_inv_cancel_left] at h'

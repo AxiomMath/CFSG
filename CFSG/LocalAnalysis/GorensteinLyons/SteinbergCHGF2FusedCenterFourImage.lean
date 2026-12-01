@@ -181,7 +181,7 @@ theorem small_involution_shape {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     rw [← Module.End.one_eq_id, hm]
     omega
   have hfun' : ∀ x, b x ((T : V →ₗ[ZMod 2] V) x - x) = b x a := fun x => by
-    rw [← hfun x, LinearMap.sub_apply, Module.End.one_apply]
+    rw [← hfun x, LinearMap.sub_apply, one_apply_eq_self]
   obtain ⟨hxor, -, -⟩ := CFSG.LinearAlgebra.binary_symplectic_small_nonalternating_involution b
     hnd halt T hT hT2 hrk ha hfun'
   rw [← Module.End.one_eq_id, hm] at hxor
@@ -297,7 +297,8 @@ theorem cyclic_four_core_action [Finite G] {M Q : Subgroup G}
         apply map_injective hinj
         rw [MonoidHom.map_zpowers, MonoidHom.map_zpowers]
         simpa [MulAut.conj_apply] using h
-    rw [h1, hNX, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
+    rw [h1, hNX, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, commute_iff_eq,
+      commute_iff_eq]
     constructor <;> intro h
     · exact Subtype.ext (by simpa using h)
     · simpa using congrArg Subtype.val h

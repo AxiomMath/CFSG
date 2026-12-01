@@ -56,7 +56,7 @@ noncomputable def layerHom (ρ : G →* (V ≃ₗ[F] V)) (A B : Submodule F V)
   map_mul' g h := by
     ext x
     induction x using Submodule.Quotient.induction_on with | _ b => ?_
-    rw [LinearEquiv.mul_apply, layerEquiv_mk, layerEquiv_mk, layerEquiv_mk]
+    rw [mul_apply_eq_comp, layerEquiv_mk, layerEquiv_mk, layerEquiv_mk]
     congr 1
     exact Subtype.ext (by simp)
 
@@ -197,7 +197,7 @@ theorem noInvCommNine_linearEquiv {V : Type*} [AddCommGroup V] [Module (ZMod 2) 
       apply LinearEquiv.ext
       intro v
       change (gg ^ 4) v = v
-      simp only [pow_succ, pow_zero, one_mul, LinearEquiv.mul_apply]
+      simp only [pow_succ, pow_zero, one_mul, mul_apply_eq_comp]
       exact hkey v
     have hg9 : g ^ 9 = 1 := by
       rw [← hP]

@@ -73,7 +73,7 @@ theorem setup_82 (h3228 : Stmt3_2_2_eight) (h3109 : Stmt3_2_10_nine) (h37 : A37F
     apply hmA
     rw [inf_eq_left.mpr hle]
     unfold mQuot
-    rw [Subgroup.relIndex_self, padicValNat_one_right]
+    rw [Subgroup.relIndex_self, Nat.padicValNat_def, multiplicity_one_right]
   have hQC : pCoreOf 2 L ≤ Subgroup.centralizer (V : Set G) :=
     pCoreOf_le_centralizer_of_82 hsimp hmod hLN
   have hQT : pCoreOf 2 L ≤ T := pCoreOf_le_T_of_82 hyp hTL

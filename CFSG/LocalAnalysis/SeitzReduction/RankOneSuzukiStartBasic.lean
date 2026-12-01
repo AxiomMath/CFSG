@@ -77,7 +77,8 @@ theorem conj_mem_commutator_of_mem_normalizer {T : Subgroup G} {n : G}
 
 theorem conj_mem_centralizer_conj_iff (t g x : G) :
     g⁻¹ * x * g ∈ centralizer ({g⁻¹ * t * g} : Set G) ↔ x ∈ centralizer ({t} : Set G) := by
-  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
+  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, commute_iff_eq,
+    commute_iff_eq]
   constructor
   · intro h
     have e : g * (g⁻¹ * x * g * (g⁻¹ * t * g)) * g⁻¹ = g * (g⁻¹ * t * g * (g⁻¹ * x * g)) * g⁻¹ := by

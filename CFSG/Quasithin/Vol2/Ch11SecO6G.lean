@@ -87,7 +87,7 @@ theorem out2Closed_of_comm_comm {X : Type*} [Group X] [Finite X]
           have h1 : c * ρ⁻¹ * c⁻¹ * ρ⁻¹⁻¹ ∈ N := h σ τ ρ⁻¹
           have e : (ρ * c)⁻¹ * (c * ρ) = c⁻¹ * (c * ρ⁻¹ * c⁻¹ * ρ⁻¹⁻¹)⁻¹ * c⁻¹⁻¹ := by group
           rw [e]
-          exact Subgroup.Normal.conj_mem ‹_› _ (N.inv_mem h1) c⁻¹
+          exact Subgroup.Normal.conj_mem _ (N.inv_mem h1) c⁻¹
   have hnil : Group.IsNilpotent (MulAut X ⧸ N) := by
     refine ⟨⟨2, eq_top_iff.mpr fun a _ => ?_⟩⟩
     rw [Subgroup.mem_upperCentralSeries_succ_iff]

@@ -35,7 +35,7 @@ theorem exists_suzuki_shape [Finite k] {Q : k → k → Prop} (hQP : ∀ {b c}, 
       (S.chi_chi_of_Q hQP hQ₀ hh₁ hσ h).2⟩
   have h3 : 2 < Nat.card S.F1 :=
     two_lt_card_of_mem (memF1 hQ₁) (memF1 hQ₂) (div_ne_zero hb₁ S.b₀_ne)
-      (div_ne_zero hb₂ S.b₀_ne) fun h => hb₁₂ ((div_left_inj' S.b₀_ne).mp h)
+      (div_ne_zero hb₂ S.b₀_ne) fun h => hb₁₂ ((div_left_inj₀ S.b₀_ne).mp h)
   have := charP_subfield S.F1
   obtain ⟨a, ha, hcard, hψ⟩ := exists_eq_pow_of_comp_eq_sq S.psi S.psi_psi h3
   refine ⟨S.F1, a, ha, hcard, fun {b c} h => ⟨b / S.b₀, memF1 h,

@@ -129,9 +129,6 @@ theorem foldMask_compl_E6 (a : Fin TwistTag.E6.foldedTag.rank) :
 
 section Sums
 
-variable
-  [Fintype (WeylGroup TwistTag.E6.tag)]
-
 theorem twistedParabolicSum_twE6_coat0 (q : ℕ) :
     twistedParabolicSum TwistTag.E6 (maskSet TwistTag.E6.tag 30) q =
       ([(2, 2), (2, 3), (2, 1), (2, 4), (3, 1)].map fun f => geomSum f.1 f.2 q).prod := by

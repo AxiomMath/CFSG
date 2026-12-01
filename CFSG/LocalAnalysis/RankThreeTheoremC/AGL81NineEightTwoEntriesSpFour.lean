@@ -74,8 +74,10 @@ theorem centralizer_xS_le_normalizer_xS (hp2 : p ≠ 2) {a b c : ZMod p}
   rw [normalizer_xS p hp2]
   obtain ⟨g, rfl⟩ := proj_surjective (r := 2) (K := ZMod p) y
   rw [← Subgroup.mem_comap, comap_projStabilizer]
-  rw [Subgroup.mem_centralizer_singleton_iff, xS_x, ← map_mul, ← map_mul] at hy
-  have h1 := QuotientGroup.eq.mp hy.symm
+  rw [Subgroup.mem_centralizer_singleton_iff, xS_x] at hy
+  have hyE := hy.eq
+  rw [← map_mul, ← map_mul] at hyE
+  have h1 := QuotientGroup.eq.mp hyE.symm
   rw [Subgroup.mem_subgroupOf, StatedScalars, MonoidHom.mem_range] at h1
   obtain ⟨t, ht⟩ := h1
   have h4 : (4 : ZMod p) ≠ 0 := by

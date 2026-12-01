@@ -295,9 +295,11 @@ theorem map_centralizer_singleton_equiv (e : X ≃* X) (b : X) :
   constructor
   · intro h
     have := congrArg e h
+    show y * e b = e b * y
     simpa [map_mul] using this
   · intro h
     have := congrArg e.symm h
+    show e.symm y * b = b * e.symm y
     simpa [map_mul] using this
 
 theorem LayerData.of_mulEquiv (e : X ≃* X) {b : X} (h : LayerData (e b)) : LayerData b := by

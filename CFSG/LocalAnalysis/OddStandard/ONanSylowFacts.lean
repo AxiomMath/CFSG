@@ -95,7 +95,7 @@ theorem card_centralizer_invE (h : f2Check = true) (i : Fin 7) :
   rw [invEL_getD] at h1
   have e : Subgroup.centralizer ({invE i} : Set AlpE) ≃ {g : AlpE // g * invE i = invE i * g} :=
     Equiv.subtypeEquivRight fun g => by
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_subtype]
   exact h1
 
@@ -161,7 +161,7 @@ theorem card_centralizer_le (h : f2Check = true) {x : AlpE} (hx : x.d ≠ 0) :
   have h1 := hnv x hx
   have e : Subgroup.centralizer ({x} : Set AlpE) ≃ {g : AlpE // g * x = x * g} :=
     Equiv.subtypeEquivRight fun g => by
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_subtype]
   exact h1
 
@@ -280,7 +280,7 @@ theorem centralizer_invE_eq (h : f2Check = true) (i : Fin 3) :
     Subgroup.centralizer ({invE (![3, 5, 6] i)} : Set AlpE) = subE (genCentE i) := by
   obtain ⟨-, -, -, -, -, -, ⟨h1, -, -, -, -⟩, -⟩ := f2Check_parts h
   ext g
-  rw [Subgroup.mem_centralizer_singleton_iff, mem_subE_cent_iff h i g, ← h1 i g]
+  rw [Subgroup.mem_centralizer_singleton_iff, mem_subE_cent_iff h i g, commute_iff_eq, ← h1 i g]
 
 theorem card_list_filter {α : Type*} [DecidableEq α] (L : List α) (hL : L.Nodup) (p : α → Prop)
     [DecidablePred p] :
@@ -308,13 +308,13 @@ theorem centralizer_special (h : f2Check = true) :
   refine ⟨?_, ?_, ?_⟩
   · ext g
     rw [Subgroup.mem_centralizer_singleton_iff,
-      SubOK.mem_closure_iff (sub_facts h).2.2.2.2.2.1 g, ← h3 g]
+      SubOK.mem_closure_iff (sub_facts h).2.2.2.2.2.1 g, commute_iff_eq, ← h3 g]
   · ext g
     have e : g ∈ subE (genMaxE 0) ↔ g ∈ ballMaxL.getD 0 [] := mem_subE_max_iff h 0 g
-    rw [Subgroup.mem_centralizer_singleton_iff, e, ← h4 g]
+    rw [Subgroup.mem_centralizer_singleton_iff, e, commute_iff_eq, ← h4 g]
   · ext g
     have e : g ∈ subE (genMaxE 1) ↔ g ∈ ballMaxL.getD 1 [] := mem_subE_max_iff h 1 g
-    rw [Subgroup.mem_centralizer_singleton_iff, e, ← h5 g]
+    rw [Subgroup.mem_centralizer_singleton_iff, e, commute_iff_eq, ← h5 g]
 
 instance : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 

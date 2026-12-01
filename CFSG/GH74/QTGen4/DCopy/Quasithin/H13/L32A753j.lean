@@ -53,7 +53,7 @@ theorem not_two_factor_F4
       mIdx (conjClosure V (hz T V)) (centralizerMod (fsuV1 T V) (conjClosure V (hz T V))
         (F8.Uγ V (hz T V) (g : G))) := by
     show _ = padicValNat 2 _
-    rw [← hfixB, hfix, hcardB, ← pow_mul, padicValNat.prime_pow, mul_comm]
+    rw [← hfixB, hfix, hcardB, ← pow_mul, Nat.padicValNat_def, Nat.multiplicity_prime_pow, mul_comm]
   obtain ⟨hmeq, -, hcomm, hA₁, -, -⟩ := h2 hm2
   have hUN : conjClosure V (hz T V) ≤ Subgroup.normalizer (fsuV1 T V : Set G) :=
     C.f918.toHypF98.toHypF91.conjClosure_Vp_le_pCoreOf.trans

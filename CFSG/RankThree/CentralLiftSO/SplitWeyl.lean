@@ -57,7 +57,7 @@ theorem uSL_mul_vSL_mul_uSL :
   refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_sl2W_inv,
     coe_uSL, coe_vSL]
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> simp
 
 theorem sl2ConjDiag_one (g : SpecialLinearGroup (Fin 2) k) : sl2ConjDiag 1 g = g := by
   refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
@@ -574,7 +574,7 @@ omit hS in
 private theorem coxeterMatrix_cartanD_apply (i j : Fin r) :
     CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartanD r) i j =
       TauCeti.coxeterOrder (cartanD r i j * cartanD r j i) :=
-  TauCeti.coxeterMatrixOfCartanMatrix_apply _ _ _ i j
+  CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply _ _ _ i j
 
 omit hS in
 private theorem coxeterMatrix_cartanD_of_adj {i j : Fin r} (hij : i ≠ j)
@@ -693,14 +693,14 @@ theorem ker_weylHom_le (hr : 2 ≤ r) :
       rfl
     · intro w i ih v
       rw [CFSG.LieType.RootSystem.weylAction_mul_apply, CFSG.LieType.RootSystem.weylAction_simple,
-        toStdD_reflection, ih, map_mul, map_mul, Subgroup.coe_mul, LinearEquiv.mul_apply,
+        toStdD_reflection, ih, map_mul, map_mul, Subgroup.coe_mul, mul_apply_eq_comp,
         hsimple, simpleRefl_apply_eq_stdReflD hr]
   have hinj : ∀ w, φbar (L w) = 1 → w = 1 := by
     intro w hw
     apply CFSG.LieType.RootSystem.weylAction_injective hA
     rw [map_one]
     refine LinearMap.ext fun v => toStdD_injective r ?_
-    rw [hact, hw, Module.End.one_apply]
+    rw [hact, hw, one_apply_eq_self]
     rfl
   have hsurj : Function.Surjective L := by
     have key : ∀ x (hx : x ∈ liftWeyl π),

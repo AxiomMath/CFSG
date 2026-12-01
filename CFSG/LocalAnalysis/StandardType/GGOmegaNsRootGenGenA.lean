@@ -72,8 +72,8 @@ private theorem aeval_framePoly_apply (f : V ≃ₗ[F] V) (t : F) (v : V) :
       f.toLinearMap * f.toLinearMap + t • f.toLinearMap + 1 := by
     simp only [framePoly, map_add, map_mul, pow_two, aeval_X, aeval_C, aeval_one,
       Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul]
-  rw [h, LinearMap.add_apply, LinearMap.add_apply, Module.End.mul_apply, LinearMap.smul_apply,
-    Module.End.one_apply]
+  rw [h, LinearMap.add_apply, LinearMap.add_apply, mul_apply_eq_comp, LinearMap.smul_apply,
+    one_apply_eq_self]
   rfl
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
@@ -89,7 +89,7 @@ private theorem pow_apply_mem_of_maps_to {f : V ≃ₗ[F] V} {W : Submodule F V}
   intro n
   induction n with
   | zero => intro x hx; simpa using hx
-  | succ n ih => intro x hx; rw [pow_succ', LinearEquiv.mul_apply]; exact hf _ (ih x hx)
+  | succ n ih => intro x hx; rw [pow_succ', mul_apply_eq_comp]; exact hf _ (ih x hx)
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
 private theorem inv_eq_pow_e (hF : IsCoherentFrame Q p U e E u c t) (hp : p.Prime) (a : Fin k) :
@@ -196,9 +196,9 @@ private theorem framePoly_aeval_apply_eq_zero_of_rot (hF : IsCoherentFrame Q p U
         (Commute.refl _) (framePoly t)).eq.symm
     calc aeval f.toLinearMap (framePoly t) (f (u a))
         = ((aeval f.toLinearMap (framePoly t)) * f.toLinearMap) (u a) := by
-          rw [Module.End.mul_apply]; rfl
+          rw [mul_apply_eq_comp]; rfl
       _ = (f.toLinearMap * (aeval f.toLinearMap (framePoly t))) (u a) := by rw [hcomm]
-      _ = f (aeval f.toLinearMap (framePoly t) (u a)) := by rw [Module.End.mul_apply]; rfl
+      _ = f (aeval f.toLinearMap (framePoly t) (u a)) := by rw [mul_apply_eq_comp]; rfl
       _ = 0 := by rw [hv0, map_zero]
   have hker : Submodule.span F {u a, f (u a)} ≤
       LinearMap.ker (aeval f.toLinearMap (framePoly t)) := by
@@ -246,7 +246,7 @@ private theorem framePoly_irreducible (hp : p.Prime) (hp2 : p ≠ 2)
       induction n with
       | zero => simp
       | succ n ih =>
-        rw [pow_succ', LinearEquiv.mul_apply, ih, map_smul, heig, smul_smul, pow_succ]
+        rw [pow_succ', mul_apply_eq_comp, ih, map_smul, heig, smul_smul, pow_succ]
     have hfp : f ^ p = 1 := by
       have h := e_pow_eq_one hF a
       rw [hf]
@@ -413,7 +413,7 @@ private theorem flip_primary_data (hQ : (QuadraticMap.polarBilin Q).Nondegenerat
     | zero => intro y _; simp
     | succ n ih =>
       intro y hy
-      rw [pow_succ', LinearEquiv.mul_apply, pow_succ', LinearEquiv.mul_apply, ih y hy]
+      rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_apply_eq_comp, ih y hy]
       exact hact j _ (pow_apply_mem_of_maps_to (fun x hx => apply_mem_sgnElt hF hp j (ε j) hx)
         n y hy)
   have hpow : ∀ j, ∀ x ∈ U j, (d ^ p) x = x := by
@@ -431,7 +431,7 @@ private theorem flip_primary_data (hQ : (QuadraticMap.polarBilin Q).Nondegenerat
       intro n
       induction n with
       | zero => rfl
-      | succ n ih => rw [pow_succ', LinearEquiv.mul_apply, ih]; exact hperp x hx
+      | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih]; exact hperp x hx
     exact hiterp p
   have hkill : ∀ j, ∀ x ∈ U j, aeval d.toLinearMap (framePoly t) x = 0 := by
     intro j x hx
@@ -618,7 +618,7 @@ private theorem sgnElt_mul_apply_eq_of_acts (hF : IsCoherentFrame Q p U e E u c 
       ((sgnElt e a sa : ↥(orthDerived Q)) : V ≃ₗ[F] V) xa +
         ((sgnElt e a sa : ↥(orthDerived Q)) : V ≃ₗ[F] V)
           (((sgnElt e b sb : ↥(orthDerived Q)) : V ≃ₗ[F] V) xb) := by
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, map_add, h3, map_add]
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, map_add, h3, map_add]
   rw [hL, ← hfa xa hxa, ← hfb xb hxb, h5]
   exact (map_add f xa xb).symm
 
@@ -632,7 +632,7 @@ private theorem sgnElt_mul_apply_eq_one_of_perp (hF : IsCoherentFrame Q p U e E 
     mem_polarPerp_iff.mp hx y (Submodule.mem_sup_left hy)
   have hxb : x ∈ polarPerp Q (U b) := mem_polarPerp_iff.mpr fun y hy =>
     mem_polarPerp_iff.mp hx y (Submodule.mem_sup_right hy)
-  rw [Subgroup.coe_mul, LinearEquiv.mul_apply, apply_sgnElt_of_mem_polarPerp hF b sb hxb]
+  rw [Subgroup.coe_mul, mul_apply_eq_comp, apply_sgnElt_of_mem_polarPerp hF b sb hxb]
   exact apply_sgnElt_of_mem_polarPerp hF a sa hxa
 
 theorem orthDerived_le_iSup_specialBlock_pair_frame (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)

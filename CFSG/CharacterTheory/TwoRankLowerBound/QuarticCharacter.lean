@@ -56,7 +56,7 @@ theorem quaternionQuarticChar_ne_one (parameter : ℕ) (hdiv : 4 ∣ parameter) 
     quaternionQuarticChar parameter hdiv ≠ 1 := by
   intro hequal
   have hvalue := congrArg (fun character : AddChar (ZMod (2 * parameter)) ℂ => character 1) hequal
-  rw [quaternionQuarticChar_one, AddChar.one_apply] at hvalue
+  rw [quaternionQuarticChar_one, one_apply] at hvalue
   have himaginary := congrArg Complex.im hvalue
   norm_num at himaginary
 
@@ -64,7 +64,7 @@ theorem quaternionQuarticChar_double_ne_one (parameter : ℕ) (hdiv : 4 ∣ para
     quaternionQuarticChar parameter hdiv + quaternionQuarticChar parameter hdiv ≠ 1 := by
   intro hequal
   have hvalue := congrArg (fun character : AddChar (ZMod (2 * parameter)) ℂ => character 1) hequal
-  rw [AddChar.add_apply, quaternionQuarticChar_one, Complex.I_mul_I, AddChar.one_apply] at hvalue
+  rw [AddChar.add_apply, quaternionQuarticChar_one, Complex.I_mul_I, one_apply] at hvalue
   have hreal := congrArg Complex.re hvalue
   norm_num at hreal
 

@@ -102,15 +102,15 @@ private theorem add_add_sq_eq_zero_of_fix_free {b : LGL 2 F} {M : Submodule (ZMo
     (hb3 : b ^ 3 = 1) (hbM : ∀ w ∈ M, b w ∈ M)
     (hfix : ∀ w ∈ M, b w = w → w = 0) {w : F} (hw : w ∈ M) :
     w + b w + (b ^ 2) w = 0 := by
-  have hsq : (b ^ 2) w = b (b w) := by rw [pow_two, LinearEquiv.mul_apply]
+  have hsq : (b ^ 2) w = b (b w) := by rw [pow_two, mul_apply_eq_comp]
   have hmem : w + b w + (b ^ 2) w ∈ M := by
     rw [hsq]
     exact M.add_mem (M.add_mem hw (hbM w hw)) (hbM (b w) (hbM w hw))
   have hfixp : b (w + b w + (b ^ 2) w) = w + b w + (b ^ 2) w := by
     rw [map_add, map_add,
-      show b (b w) = (b ^ 2) w by rw [← LinearEquiv.mul_apply, pow_two],
+      show b (b w) = (b ^ 2) w by rw [← mul_apply_eq_comp, pow_two],
       show b ((b ^ 2) w) = w by
-        rw [← LinearEquiv.mul_apply, ← pow_succ', show 2 + 1 = 3 by norm_num, hb3]
+        rw [← mul_apply_eq_comp, ← pow_succ', show 2 + 1 = 3 by norm_num, hb3]
         rfl]
     abel
   exact hfix _ hmem hfixp
@@ -145,7 +145,7 @@ private theorem fixed_eq_bot_or_top {y s b : LGL 2 F} (hs : s ^ 3 = y) (hy3 : y 
       (mem_fixSub (A := Subgroup.zpowers b)).mp hw.2 b (Subgroup.mem_zpowers b)
     refine ⟨hsW w hw.1, ?_⟩
     apply mem_fixSub_zpowers_of_apply_eq
-    rw [← LinearEquiv.mul_apply, hbs, LinearEquiv.mul_apply, hbw]
+    rw [← mul_apply_eq_comp, hbs, mul_apply_eq_comp, hbw]
   have hdvd := six_dvd_finrank_of_invariant hs hy3 hfixfree inf_le_left hsC
   by_cases hbot : commSub (Subgroup.zpowers y) ⊓ fixSub (Subgroup.zpowers b) = ⊥
   · exact Or.inl hbot
@@ -178,7 +178,7 @@ private theorem mul_pointwise {A B : LGL 2 F} {M : Submodule (ZMod 2) F}
     (hA : ∀ w ∈ M, A w = w) (hB : ∀ w ∈ M, B w = w) :
     ∀ w ∈ M, (A * B) w = w := by
   intro w hw
-  rw [LinearEquiv.mul_apply, hB w hw, hA w hw]
+  rw [mul_apply_eq_comp, hB w hw, hA w hw]
 
 omit [Finite F] in
 private theorem inv_pointwise {A : LGL 2 F} {M : Submodule (ZMod 2) F}
@@ -264,21 +264,21 @@ theorem twelve_le_finrank_range_sub_of_cube {F : Type} [AddCommGroup F] [Module 
     refine map_mem_range_sub_id_of_conj (g := x) (y := y) (z := y) ?_ (fun u => hzy u) hw
     intro v
     have := congrArg (fun f : LGL 2 F => f v) hxy
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hsW : ∀ w ∈ W, s w ∈ W := by
     intro w hw
     rw [hWrange] at hw ⊢
     refine map_mem_range_sub_id_of_conj (g := s) (y := y) (z := y) ?_ (fun u => hzy u) hw
     intro v
     have := congrArg (fun f : LGL 2 F => f v) hsy
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hcW : ∀ w ∈ W, c w ∈ W := by
     intro w hw
     rw [hWrange] at hw ⊢
     refine map_mem_range_sub_id_of_conj (g := c) (y := y) (z := y) ?_ (fun u => hzy u) hw
     intro v
     have := congrArg (fun f : LGL 2 F => f v) hcy
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have htW : ∀ w ∈ W, t w ∈ W := by
     intro w hw
     rw [hWrange] at hw ⊢
@@ -286,17 +286,17 @@ theorem twelve_le_finrank_range_sub_of_cube {F : Type} [AddCommGroup F] [Module 
       (fun u => hzyinv u) hw
     intro v
     have := congrArg (fun f : LGL 2 F => f v) hty_comm
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have htiW : ∀ w ∈ W, t⁻¹ w ∈ W := fun w hw => inv_mem_of_map_mem htW hw
   have hciW : ∀ w ∈ W, c⁻¹ w ∈ W := fun w hw => inv_mem_of_map_mem hcW hw
   have hmulW : ∀ {A B : LGL 2 F}, (∀ w ∈ W, A w ∈ W) → (∀ w ∈ W, B w ∈ W) →
       ∀ w ∈ W, (A * B) w ∈ W := by
     intro A B hA hB w hw
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     exact hA _ (hB w hw)
   have hy2W : ∀ w ∈ W, (y ^ 2) w ∈ W := by
     intro w hw
-    rw [pow_two, LinearEquiv.mul_apply]
+    rw [pow_two, mul_apply_eq_comp]
     exact hyW _ (hyW w hw)
   have hxyW : ∀ w ∈ W, (x * y) w ∈ W := hmulW hxW hyW
   have hxy2W : ∀ w ∈ W, (x * y ^ 2) w ∈ W := hmulW hxW hy2W
@@ -313,7 +313,7 @@ theorem twelve_le_finrank_range_sub_of_cube {F : Type} [AddCommGroup F] [Module 
   have pointwise_t : ∀ {A : LGL 2 F} (_ : ∀ w ∈ W, A w = w),
       ∀ w ∈ W, (t * A * t⁻¹) w = w := by
     intro A hA w hw
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hA _ (htiW w hw)]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hA _ (htiW w hw)]
     exact t.apply_symm_apply w
   have hallbot : W ⊓ fixSub (Subgroup.zpowers x) = ⊥ →
       W ⊓ fixSub (Subgroup.zpowers (x * y)) = ⊥ →
@@ -358,7 +358,7 @@ theorem twelve_le_finrank_range_sub_of_cube {F : Type} [AddCommGroup F] [Module 
     have hxpt : ∀ w ∈ W, x w = w := pointwise_of_eq hC
     have hcxc : ∀ w ∈ W, (c * x * c⁻¹) w = w := by
       intro w hw
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hxpt _ (hciW w hw)]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hxpt _ (hciW w hw)]
       exact c.apply_symm_apply w
     rcases hcx with hcase | hcase
     · have hprod : ∀ w ∈ W, (x⁻¹ * (x * y)) w = w := by

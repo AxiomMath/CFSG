@@ -31,8 +31,10 @@ theorem coverImg_le_centralizer {M : Subgroup G} {x : G}
     coverImg φ M ≤ Subgroup.centralizer ({coverMap φ x} : Set B) := by
   rintro _ ⟨⟨y, hyC⟩, hy, rfl⟩
   have hy' : y ∈ M := Subgroup.mem_subgroupOf.mp hy
-  rw [Subgroup.mem_centralizer_singleton_iff, ← coverMap_apply hyC, ← coverMap_mul hx hyC,
-    ← coverMap_mul hyC hx, Subgroup.mem_centralizer_singleton_iff.mp (hMx hy')]
+  rw [Subgroup.mem_centralizer_singleton_iff]
+  show φ ⟨y, hyC⟩ * coverMap φ x = coverMap φ x * φ ⟨y, hyC⟩
+  rw [← coverMap_apply hyC, ← coverMap_mul hyC hx, ← coverMap_mul hx hyC]
+  exact congrArg (coverMap φ) (Subgroup.mem_centralizer_singleton_iff.mp (hMx hy'))
 
 theorem card_coverImg (h : IsBabyCover b φ) {M : Subgroup G}
     (hM : M ≤ Subgroup.centralizer ({b} : Set G)) (hodd : Odd (Nat.card M)) :

@@ -35,8 +35,8 @@ theorem l34Graph_of_sylow
   obtain ⟨T₀, hT₀S, hT₀c, hT₀⟩ := l34Graph_spec
   have hfac : (Nat.card S).factorization 2 = 6 := by
     rw [card_S, Nat.factorization_def _ Nat.prime_two,
-      show (20160 : ℕ) = 2 ^ 6 * 315 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+      show (20160 : ℕ) = 2 ^ 6 * 315 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
   have hsyl₀ : IsSylowOf 2 T₀ S := isSylowOf_of_card hT₀S (by rw [hfac, hT₀c]; norm_num)
   have hsyl₁ : IsSylowOf 2 S₁ S := isSylowOf_of_card hS₁S (by rw [hfac, hS₁c]; norm_num)
   obtain ⟨s, hsS, hs⟩ := hsyl₀.exists_mem_conj hsyl₁

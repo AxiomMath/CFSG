@@ -55,7 +55,7 @@ theorem ggPD_reduction {K : Type} [Field K] {d : ℕ}
     {A : Subgroup (Matrix.GeneralLinearGroup (Fin d) K ⧸
       Subgroup.center (Matrix.GeneralLinearGroup (Fin d) K))}
     (hA : IsElemAbelian 3 A) (hcard : Nat.card A = 3 ^ 4)
-    [Fact (Nat.Prime 3)] {Γ : Type} [Fintype Γ] [DecidableEq Γ] {C : Matrix Γ Γ ℤ}
+    {Γ : Type} [Fintype Γ] [DecidableEq Γ] {C : Matrix Γ Γ ℤ}
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {ι : Additive ↥A ≃+ V}
     {φ : Γ → MulAut ↥A} {h : Γ → V} {α : Γ → Module.Dual (ZMod 3) V}
     (hD : GGExtDatum ι C φ h α)

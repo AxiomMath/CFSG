@@ -27,7 +27,7 @@ theorem aeval_fA_mul_gA_eq_zero {M : Type*} [AddCommMonoid M] [Module (ZMod 2) M
   rw [fA_mul_gA]
   simp only [map_add, map_pow, aeval_X, map_one, hT]
   ext v
-  simp only [LinearMap.add_apply, Module.End.one_apply, LinearMap.zero_apply]
+  simp only [LinearMap.add_apply, one_apply_eq_self, LinearMap.zero_apply]
   rw [← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 from rfl, zero_smul]
 
 theorem ker_aeval_fA {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] (T : Module.End (ZMod 2) M) :
@@ -36,7 +36,7 @@ theorem ker_aeval_fA {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] (T : Modul
     unfold fA
     simp only [map_add, aeval_X, map_one]
     ext v
-    simp only [LinearMap.add_apply, LinearMap.sub_apply, Module.End.one_apply]
+    simp only [LinearMap.add_apply, LinearMap.sub_apply, one_apply_eq_self]
     have hv : v + v = 0 := by
       rw [← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 from rfl, zero_smul]
     rw [sub_eq_add_neg, neg_eq_of_add_eq_zero_left hv]
@@ -63,7 +63,7 @@ theorem secChi_fA_eq_zero_of_secTrivial [Finite W] (ρ : Representation (ZMod 2)
     have hker : LinearMap.ker (aeval (secRep ρ H h₀ h₁ ⟨z, hLH hz⟩) fA) = ⊤ := by
       rw [ker_aeval_fA, eq_top_iff]
       intro q _
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, hone, Module.End.one_apply, sub_self]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, hone, one_apply_eq_self, sub_self]
     rw [hker, finrank_top]
   unfold secChi
   rw [key x hx hx3, key y hy hy3]
@@ -110,7 +110,7 @@ theorem a6_section [Finite G] [Finite W] (ρ : Representation (ZMod 2) G W) {L B
     have h1 := hcon ⟨k, Subgroup.mem_subgroupOf.mp hk⟩
     have h2 : Subgroup.inclusion hLH ⟨k, Subgroup.mem_subgroupOf.mp hk⟩ = k := Subtype.ext rfl
     have h3 := congrArg (fun u : (Module.End (ZMod 2) Q)ˣ => (u : Module.End (ZMod 2) Q) q) h1
-    simp only [hσL, MonoidHom.comp_apply, h2, Units.val_one, Module.End.one_apply] at h3
+    simp only [hσL, MonoidHom.comp_apply, h2, Units.val_one, one_apply_eq_self] at h3
     rw [hσu_apply] at h3
     exact h3
   have hσLinj : Function.Injective σL := by
@@ -220,7 +220,7 @@ theorem a6_section [Finite G] [Finite W] (ρ : Representation (ZMod 2) G W) {L B
       refine LinearMap.ext fun q => ?_
       induction q using Submodule.Quotient.induction_on with
       | H z =>
-        rw [Units.val_one, Module.End.one_apply, hσB, MonoidHom.comp_apply, hσu_apply, hσ,
+        rw [Units.val_one, one_apply_eq_self, hσB, MonoidHom.comp_apply, hσu_apply, hσ,
           secRep_mk]
         congr 1
         apply Subtype.ext

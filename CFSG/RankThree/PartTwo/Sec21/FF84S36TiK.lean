@@ -141,7 +141,7 @@ theorem S36_A9_transport (hA9 : A9CentralizerStmt) {L : Subgroup G}
     have hwQ : φ w ∈ Q' := Subgroup.mem_comap.1 hw
     have hwK : φ w ∈ Cen (φ ⟨s, hsL⟩) ⊓ A8s := ⟨hQC hwQ, hQA hwQ⟩
     have hyK : φ ⟨(g : G), hgL⟩ ∈ Cen (φ ⟨s, hsL⟩) ⊓ A8s := ⟨hyC, hφA _⟩
-    have hconj := Subgroup.Normal.conj_mem hQN ⟨φ w, hwK⟩
+    have hconj := Subgroup.Normal.conj_mem (self := hQN) ⟨φ w, hwK⟩
       (Subgroup.mem_subgroupOf.2 hwQ) ⟨φ ⟨(g : G), hgL⟩, hyK⟩
     have hconjQ : φ ⟨(g : G), hgL⟩ * φ w * (φ ⟨(g : G), hgL⟩)⁻¹ ∈ Q' :=
       Subgroup.mem_subgroupOf.1 hconj
@@ -177,7 +177,7 @@ theorem S36_A9_transport (hA9 : A9CentralizerStmt) {L : Subgroup G}
       have hyC : (y : G) ∈ Cen s := S36_mem_cen_of (by simpa using congrArg Subtype.val hzy)
       have hxR : (x : G) ∈ R := Subgroup.mem_comap.1 hx
       have hxK : (x : G) ∈ Cen s ⊓ L := hRK hxR
-      have hconj := Subgroup.Normal.conj_mem hRN ⟨(x : G), hxK⟩
+      have hconj := Subgroup.Normal.conj_mem (self := hRN) ⟨(x : G), hxK⟩
         (Subgroup.mem_subgroupOf.2 hxR) ⟨(y : G), Subgroup.mem_inf.2 ⟨hyC, y.2⟩⟩
       have hconjR : (y : G) * (x : G) * (y : G)⁻¹ ∈ R := Subgroup.mem_subgroupOf.1 hconj
       refine Subgroup.mem_map.2 ⟨y * x * y⁻¹, Subgroup.mem_comap.2 ?_, ?_⟩

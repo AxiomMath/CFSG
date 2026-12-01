@@ -289,7 +289,7 @@ theorem normalizedAffinePerm_mul
   have hy : y = a ^ 2 - b ^ 2 := by
     dsimp [a, b]
     field_simp [htwo]
-    all_goals ring
+    ring
   let sigmaAdd : K ≃+ K :=
     normalizedAffineAddEquiv K hKcard alpha
   calc

@@ -176,7 +176,7 @@ theorem spinAction_pow_model (ι : Fin m ⊕ Fin m → Fin n ⊕ Fin n) {g : spi
   induction k generalizing u with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ, map_mul, LinearEquiv.mul_apply, hg, ih, pow_succ, ← Matrix.mulVec_mulVec]
+    rw [pow_succ, map_mul, mul_apply_eq_comp, hg, ih, pow_succ, ← Matrix.mulVec_mulVec]
 
 @[expose] noncomputable def pieceX (hn : 3 ≤ n) (F : Type) [Field F] (k₁ k₂ k₃ : Fin n) :
     spinGroup (quadPlus n F) :=
@@ -204,27 +204,27 @@ theorem piece_real [CharP F 2] (hn : 3 ≤ n) (j : Fin m → Fin n) (hj : Functi
   have hsw : ∀ a, ι a.swap = (ι a).swap := fun a => by cases a <;> rfl
   have hX : ∀ u, spinAction (quadPlus n F) (pieceX hn F k₁ k₂ k₃) (modelExt ι u) =
       modelExt ι (wordX (R := F) p₁ q₁ p₂ q₂ p₃ q₃ *ᵥ u) := fun u => by
-    rw [pieceX, map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [pieceX, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       spinAction_negRootD_model hn ι hι hsw hp₂ hq₂, spinAction_rootD_model hn ι hι hsw hp₃ hq₃,
       spinAction_rootD_model hn ι hι hsw hp₁ hq₁, wordX, Matrix.mulVec_mulVec,
       Matrix.mulVec_mulVec]
   have hY : ∀ u, spinAction (quadPlus n F) (pieceY hn F k₁ k₂ k₃) (modelExt ι u) =
       modelExt ι (wordY (R := F) p₁ q₁ p₂ q₂ p₃ q₃ *ᵥ u) := fun u => by
-    rw [pieceY, map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [pieceY, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       spinAction_negRootD_model hn ι hι hsw hp₃ hq₃, spinAction_negRootD_model hn ι hι hsw hp₁ hq₁,
       spinAction_rootD_model hn ι hι hsw hp₂ hq₂, wordY, Matrix.mulVec_mulVec,
       Matrix.mulVec_mulVec]
   have hfX : ∀ z, z ∉ Set.range ι →
       spinAction (quadPlus n F) (pieceX hn F k₁ k₂ k₃) (Pi.single z 1) = Pi.single z 1 :=
     fun z hz => by
-    rw [pieceX, map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [pieceX, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       negRootD_fix_of_not_mem_range hn ι hp₂ hq₂ _ hz,
       rootD_fix_of_not_mem_range hn ι hsw hp₃ hq₃ _ hz,
       rootD_fix_of_not_mem_range hn ι hsw hp₁ hq₁ _ hz]
   have hfY : ∀ z, z ∉ Set.range ι →
       spinAction (quadPlus n F) (pieceY hn F k₁ k₂ k₃) (Pi.single z 1) = Pi.single z 1 :=
     fun z hz => by
-    rw [pieceY, map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [pieceY, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       negRootD_fix_of_not_mem_range hn ι hp₃ hq₃ _ hz,
       negRootD_fix_of_not_mem_range hn ι hp₁ hq₁ _ hz,
       rootD_fix_of_not_mem_range hn ι hsw hp₂ hq₂ _ hz]
@@ -253,15 +253,15 @@ theorem piece_real [CharP F 2] (hn : 3 ≤ n) (j : Fin m → Fin n) (hj : Functi
   have hXY : ∀ u, spinAction (quadPlus n F) (pieceX hn F k₁ k₂ k₃ * pieceY hn F k₁ k₂ k₃)
       (modelExt ι u) = modelExt ι ((wordX (R := F) p₁ q₁ p₂ q₂ p₃ q₃ *
         wordY (R := F) p₁ q₁ p₂ q₂ p₃ q₃) *ᵥ u) := fun u => by
-    rw [map_mul, LinearEquiv.mul_apply, hY, hX, Matrix.mulVec_mulVec]
+    rw [map_mul, mul_apply_eq_comp, hY, hX, Matrix.mulVec_mulVec]
   have hfXY : ∀ z, z ∉ Set.range ι →
       spinAction (quadPlus n F) (pieceX hn F k₁ k₂ k₃ * pieceY hn F k₁ k₂ k₃) (Pi.single z 1) =
         Pi.single z 1 := fun z hz => by
-    rw [map_mul, LinearEquiv.mul_apply, hfY z hz, hfX z hz]
-  refine ⟨eq_one_of_model ι (fun z hz => by rw [map_mul, LinearEquiv.mul_apply, hfX z hz, hfX z hz])
-    (fun u => by rw [map_mul, LinearEquiv.mul_apply, hX, hX, Matrix.mulVec_mulVec]) e1,
-    eq_one_of_model ι (fun z hz => by rw [map_mul, LinearEquiv.mul_apply, hfY z hz, hfY z hz])
-    (fun u => by rw [map_mul, LinearEquiv.mul_apply, hY, hY, Matrix.mulVec_mulVec]) e2,
+    rw [map_mul, mul_apply_eq_comp, hfY z hz, hfX z hz]
+  refine ⟨eq_one_of_model ι (fun z hz => by rw [map_mul, mul_apply_eq_comp, hfX z hz, hfX z hz])
+    (fun u => by rw [map_mul, mul_apply_eq_comp, hX, hX, Matrix.mulVec_mulVec]) e1,
+    eq_one_of_model ι (fun z hz => by rw [map_mul, mul_apply_eq_comp, hfY z hz, hfY z hz])
+    (fun u => by rw [map_mul, mul_apply_eq_comp, hY, hY, Matrix.mulVec_mulVec]) e2,
     eq_one_of_model ι (A := (wordX (R := F) p₁ q₁ p₂ q₂ p₃ q₃ *
         wordY (R := F) p₁ q₁ p₂ q₂ p₃ q₃) ^ 5) ?_ (spinAction_pow_model ι hXY 5) e3,
     ne_one_of_model ι hι hXY e4⟩
@@ -270,7 +270,7 @@ theorem piece_real [CharP F 2] (hn : 3 ≤ n) (j : Fin m → Fin n) (hj : Functi
       (Pi.single z 1) = Pi.single z 1 := fun k => by
     induction k with
     | zero => simp
-    | succ k ih => rw [pow_succ, map_mul, LinearEquiv.mul_apply, hfXY z hz, ih]
+    | succ k ih => rw [pow_succ, map_mul, mul_apply_eq_comp, hfXY z hz, ih]
   exact this 5
 
 end Model

@@ -21,7 +21,7 @@ theorem commute_of_fix_of_eq_tAxis {g t : SpaceB ≃ₗ[ℚ] SpaceB} (hg : g ∈
     (ht : (t : SpaceB →ₗ[ℚ] SpaceB) = tAxis a) (h : g a = a) : g * t = t * g := by
   refine LinearEquiv.ext fun u => ?_
   have e : ∀ v, t v = tAxis a v := fun v => LinearMap.congr_fun ht v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, e, e]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, e, e]
   exact commute_tAxis_of_fix hg h u
 
 theorem mem_Gvis_of_fix_axes {g : SpaceB ≃ₗ[ℚ] SpaceB} (hg : g ∈ AutO) (h₁ : g aStar = aStar)
@@ -52,7 +52,7 @@ theorem eq_of_fix_axes
     (h₁ : a aStar = b aStar) (h₂ : a aStarMinus = b aStarMinus)
     (h₃ : ∀ k ∈ rigidKeys, a (wvec k.1 k.2.1 k.2.2) = b (wvec k.1 k.2.1 k.2.2)) : a = b := by
   have hfix : ∀ v, a v = b v → (b⁻¹ * a) v = v := fun v hv => by
-    rw [LinearEquiv.mul_apply, hv]
+    rw [mul_apply_eq_comp, hv]
     exact b.symm_apply_apply v
   have h1 : b⁻¹ * a = 1 :=
     eq_one_of_fix_axes (mul_mem (inv_mem hb) ha) (hfix _ h₁) (hfix _ h₂)

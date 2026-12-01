@@ -183,9 +183,9 @@ theorem centralizer_eq_comap {U : Type} [Group U] {σ : U →* (V ≃ₗ[K] V)}
   rw [mem_comap, mem_inf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, ← hσE]
   constructor
   · intro h
-    exact ⟨by rw [← map_mul, h, map_mul], ⟨g, rfl⟩⟩
+    exact ⟨h.map σ, ⟨g, rfl⟩⟩
   · rintro ⟨h, -⟩
-    exact hσ (by rw [map_mul, h, map_mul])
+    exact hσ (by rw [map_mul, map_mul, h.eq])
 
 open scoped MatrixGroups in
 theorem ggRCSLayer_frame {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)

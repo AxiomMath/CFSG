@@ -44,7 +44,7 @@ private theorem fixed_card_eq_zero
   rw [Nat.card_of_isEmpty (α := fixedPoints Q C)] at hmod5
   change Nat.card (Function.fixedPoints g) % 5 = 0 at hmod5
   let f : Function.End Y := g.toFun
-  have hf : f ^ 7 = 1 := by
+  have hf : f^[7] = id := by
     funext x
     change (g ^ 7) x = x
     rw [hg]

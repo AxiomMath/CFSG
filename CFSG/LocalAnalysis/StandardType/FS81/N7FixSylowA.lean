@@ -80,7 +80,7 @@ theorem q2nN7_exists_mem_F1 (A : Finset (Fin 8)) (h0 : (0 : Fin 8) ∉ A) (he : 
     exact key A.card A rfl h0 he
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro A hAn h0 he
     rcases Finset.eq_empty_or_nonempty A with hA | ⟨i, hiA⟩
     · subst hA

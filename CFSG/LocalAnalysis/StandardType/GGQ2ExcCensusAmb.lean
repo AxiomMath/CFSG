@@ -756,11 +756,13 @@ private theorem d5_label_of_d5OK (hT : Chk.tabsOK m T = true) {j : ℕ}
   · left
     have h' : encL lab = (1, 3, 1) := (labelOf_eq hT j).symm.trans h
     obtain ⟨tag, rank, nn⟩ := lab
-    cases tag <;> (simp [encL, tagIdx] at h' ⊢; try exact h')
+    cases tag <;> simp [encL, tagIdx] at h' ⊢
+    exact h'
   · right
     have h' : encL lab = (5, 3, 1) := (labelOf_eq hT j).symm.trans h
     obtain ⟨tag, rank, nn⟩ := lab
-    cases tag <;> (simp [encL, tagIdx] at h' ⊢; try exact h')
+    cases tag <;> simp [encL, tagIdx] at h' ⊢
+    exact h'
 
 theorem extD5At_of_d5OK (hT : Chk.tabsOK m T = true) {cv cz ℓ j k : ℕ} {W : Chk.AmbW}
     {Lj : List (ℕ × ℕ)} (h : Chk.d5OK T m cv cz ℓ j k W Lj = true) :

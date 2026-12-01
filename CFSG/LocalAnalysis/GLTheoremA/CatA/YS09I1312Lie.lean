@@ -40,7 +40,7 @@ theorem i1312_pCoreOf_normalized {G : Type} [Group G] (p : ℕ) (N : Subgroup G)
   intro n hn t ht
   obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 ht
   refine Subgroup.mem_map.2 ⟨⟨n, hn⟩ * x * ⟨n, hn⟩⁻¹, ?_, ?_⟩
-  · exact Subgroup.Normal.conj_mem inferInstance x hx _
+  · exact (inferInstance : (pCore p ↥N).Normal).conj_mem x hx _
   · simp
 
 theorem i1312_isPGroup_subgroupOf {G : Type} [Group G] {p : ℕ} {H K : Subgroup G} (hK : IsPGroup p K) :

@@ -15,7 +15,7 @@ omit [Finite G] in
 theorem not_isCyclic_of_card_four {E : Subgroup G} (hE2 : ∀ e ∈ E, e * e = 1)
     (hE4 : Nat.card E = 4) : ¬ IsCyclic E := by
   intro hc
-  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top E).mp hc
+  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq E).mp hc
   have hgE : g ∈ E := hg ▸ mem_zpowers g
   have hord : orderOf g = 4 := by rw [← hE4, ← hg, Nat.card_zpowers]
   have hdvd : orderOf g ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hE2 g hgE)

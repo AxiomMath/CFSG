@@ -985,7 +985,7 @@ theorem lmP_e (h : UnitaryFieldData p f K) (L : Fin r) {a b : K} (hb : b ≠ 0)
   simp only [← Matrix.mulVec_mulVec, lmX_e, lmY_e, lmX_z, lmX_f, Matrix.mulVec_add,
     Matrix.mulVec_smul, map_div₀, map_neg, h.bar_bar]
   match_scalars
-  all_goals (try field_simp)
+  all_goals field_simp
   all_goals first
     | ring1
     | linear_combination hbb
@@ -999,7 +999,7 @@ theorem lmP_z (h : UnitaryFieldData p f K) (L : Fin r) {a b : K} (hb : b ≠ 0)
   simp only [← Matrix.mulVec_mulVec, lmX_e, lmY_e, lmX_z, lmX_f, lmY_z, Matrix.mulVec_add,
     Matrix.mulVec_smul, map_div₀, map_neg, h.bar_bar]
   match_scalars
-  all_goals (try field_simp)
+  all_goals field_simp
   all_goals first
     | ring1
     | linear_combination hbb
@@ -1014,7 +1014,7 @@ theorem lmP_f (h : UnitaryFieldData p f K) (L : Fin r) {a b : K} (hb : b ≠ 0)
   simp only [← Matrix.mulVec_mulVec, lmX_e, lmY_e, lmX_z, lmX_f, lmY_z, lmY_f, Matrix.mulVec_add,
     Matrix.mulVec_sub, Matrix.mulVec_smul, map_div₀, map_neg, h.bar_bar]
   match_scalars
-  all_goals (try field_simp)
+  all_goals field_simp
   all_goals first
     | linear_combination hbb
     | linear_combination (-a) * hbb
@@ -1066,7 +1066,7 @@ theorem lm_parP (h : UnitaryFieldData p f K) {a0 b : K} (hb : b ≠ 0)
   have hB : h.bar b ≠ 0 := (map_ne_zero h.bar).mpr hb
   simp only [map_div₀, map_neg, map_one, h.bar_bar]
   constructor
-  all_goals (try field_simp)
+  all_goals field_simp
   all_goals first
     | linear_combination hbb
 

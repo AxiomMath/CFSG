@@ -165,7 +165,7 @@ theorem commutator_le_CH_of_fixes {a : G} (haQ : a ∈ Q z) {P : Subgroup (Hbar 
     exact (Subgroup.mem_centralizer_iff.mp x.2.2 (y : G) y.2.1).symm
   have hker_le : ⁅Phat, Phat⁆ ≤ φ.ker.map Phat.subtype := by
     rw [← Subgroup.map_subtype_commutator Phat]
-    exact Subgroup.map_mono (Abelianization.commutator_subset_ker φ)
+    exact Subgroup.map_mono (Group.Abelianization.commutator_le_ker φ)
   have hmapP : Phat.map f = P :=
     Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _) P
   have hPker_le : (φ.ker.map Phat.subtype) ≤

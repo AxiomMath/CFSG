@@ -111,8 +111,8 @@ theorem second_disjunct {Y : Type} [Group Y] [Finite Y] (P : Sylow 5 Y) {x : Y}
     intro g _
     rw [Subgroup.mem_normalizer_iff]
     intro h
-    refine ⟨fun hh => Subgroup.Normal.conj_mem inferInstance h hh g, fun hh => ?_⟩
-    have := Subgroup.Normal.conj_mem inferInstance _ hh g⁻¹
+    refine ⟨fun hh => Subgroup.Normal.conj_mem h hh g, fun hh => ?_⟩
+    have := Subgroup.Normal.conj_mem _ hh g⁻¹
     simpa [mul_assoc] using this
   have hTS : IsSylowOf 5 ((Pb : Subgroup (Y ⧸ O)) ⊓ L) L :=
     hPbS.inf_of_le_normalizer le_top hnorm

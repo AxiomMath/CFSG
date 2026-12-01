@@ -39,7 +39,7 @@ theorem betaOp_f {y : V} {ξ : Module.Dual K V} {c : ZMod p} (hξ : ∀ v, ξ (f
   rw [betaOp_apply]
   have hk' : ∀ k : ℕ, ξ ((ti ^ k) (f m v)) = ξ (f (m - k) ((ti ^ k) v)) := fun k => by
     have := congrArg (fun g : Module.End K V => g v) (H.tipow_f k m)
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [this]
   rw [sum_range_single (fun k => ξ ((ti ^ k) (f m v)) • (t ^ k) y) (m - c)]
   · simp only [hk']

@@ -25,7 +25,7 @@ theorem exists_fixedSub_sub_mem_of_odd_index
       have hmem : a⁻¹ * b ∈ S := QuotientGroup.leftRel_apply.mp hab
       have hv' : ρ (a⁻¹ * b) v = v := (mem_fixedSub.mp hv) _ hmem
       calc ρ a v = ρ a (ρ (a⁻¹ * b) v) := by rw [hv']
-        _ = ρ (a * (a⁻¹ * b)) v := by simp only [map_mul, Module.End.mul_apply]
+        _ = ρ (a * (a⁻¹ * b)) v := by simp only [map_mul, mul_apply_eq_comp]
         _ = ρ b v := by congr 1; group)
   let u : N := ∑ q : X ⧸ S, f q
   have hu : u ∈ fixedSub ρ ⊤ := by
@@ -38,7 +38,7 @@ theorem exists_fixedSub_sub_mem_of_odd_index
       refine QuotientGroup.induction_on q ?_
       intro g
       change ρ h (ρ g v) = ρ (h * g) v
-      rw [← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul]
     calc ∑ q, ρ h (f q) = ∑ q, f (h • q) :=
           Finset.sum_congr rfl fun q _ => hperm q
       _ = ∑ q, f q :=

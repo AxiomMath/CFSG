@@ -206,7 +206,9 @@ theorem s16c15t_rk_le_of_codim_one (hW : ∀ w : W, w ^ 2 = 1) {A : Subgroup W}
       Nat.card_le_card_of_injective _ hinj
     have hcardH : Nat.card ↥(A ⊓ fixV E) = 2 ^ rk ↥(A ⊓ fixV E) :=
       card_eq_two_pow hW (A ⊓ fixV E)
-    have hdvd : 2 ^ rk ↥E ∣ Nat.card ↥E := pow_padicValNat_dvd
+    have hdvd : 2 ^ rk ↥E ∣ Nat.card ↥E := by
+      rw [rk, Nat.padicValNat_def]
+      exact pow_multiplicity_dvd 2 (Nat.card ↥E)
     have hle : 2 ^ rk ↥E ≤ 2 ^ rk ↥(A ⊓ fixV E) :=
       calc 2 ^ rk ↥E ≤ Nat.card ↥E := Nat.le_of_dvd Nat.card_pos hdvd
         _ ≤ Nat.card ↥(A ⊓ fixV E) := hcardE

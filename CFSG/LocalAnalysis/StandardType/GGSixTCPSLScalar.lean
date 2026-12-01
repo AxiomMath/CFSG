@@ -234,7 +234,7 @@ theorem exists_fixed_PSL {F : Type} [Field F] [Finite F] [CharP F 2] {N p : ℕ}
         rw [map_mul]
         exact mul_mem hx' hy'
     have hone : Module.finrank F K = 1 := by
-      rw [finrank_eq_one_iff_of_nonzero' (1 : K) one_ne_zero]
+      rw [finrank_eq_one_iff_of_ne_zero' (1 : K) one_ne_zero]
       intro w'
       obtain ⟨a, rfl⟩ := hsurj w'
       obtain ⟨r, hr⟩ := hrange a

@@ -99,14 +99,14 @@ theorem rankOne_fix_vec_zero_minus (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) (
         ((minusFrame n b c).toHypFrame.vec ⟨0, h0⟩ r) =
         (minusFrame n b c).toHypFrame.vec ⟨0, h0⟩ r}
       mul_mem' := fun {g h} hg hh r => by
-        rw [map_mul, LinearEquiv.mul_apply, hh r, hg r]
+        rw [map_mul, mul_apply_eq_comp, hh r, hg r]
       one_mem' := fun r => by simp
       inv_mem' := fun {g} hg r => by
         calc spinAction (quadMinus n F b c) g⁻¹ ((minusFrame n b c).toHypFrame.vec ⟨0, h0⟩ r)
             = spinAction (quadMinus n F b c) g⁻¹ (spinAction (quadMinus n F b c) g
                 ((minusFrame n b c).toHypFrame.vec ⟨0, h0⟩ r)) := by rw [hg r]
           _ = (minusFrame n b c).toHypFrame.vec ⟨0, h0⟩ r := by
-            rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+            rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
             rfl }
   have hne : (⟨0, h0⟩ : Fin (n - 1)) ≠ a := fun h => by
     have := congrArg Fin.val h
@@ -252,7 +252,7 @@ theorem pattern_td5 (c : TCtx p f .POmegaMinus 5 Ω K z) {β : Subgroup G} {t : 
     · refine LinearEquiv.ext fun v => ?_
       show spinAction _ (α y) v = g₀ (spinAction _ y (g₀⁻¹ v))
       have e1 : g₀ (g₀⁻¹ v) = v := by
-        rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+        rw [← mul_apply_eq_comp, mul_inv_cancel]
         rfl
       have := hconj y (g₀⁻¹ v)
       rw [e1] at this
@@ -271,8 +271,8 @@ theorem pattern_td5 (c : TCtx p f .POmegaMinus 5 Ω K z) {β : Subgroup G} {t : 
           spinAction (quadMinus 5 (GaloisField p f) (minusCoeffs p f).1 (minusCoeffs p f).2) x
             (F₀.vec ⟨0, by omega⟩ r) := by
         intro r
-        rw [hshs, map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-          ← LinearEquiv.mul_apply (spinAction _ x⁻¹), ← map_mul, inv_mul_cancel, map_one]
+        rw [hshs, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+          ← mul_apply_eq_comp (spinAction _ x⁻¹), ← map_mul, inv_mul_cancel, map_one]
         show spinAction _ x (spinAction _ s (F₀.vec ⟨0, by omega⟩ r)) = _
         exact congrArg (spinAction _ x) (rankOne_fix_vec_zero_minus hirr (by omega)
           (by omega : 0 < a.val) hs r)

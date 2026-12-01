@@ -22,7 +22,7 @@ theorem mem_fixV_zpowers {W : Type*} [CommGroup W] (t : MulAut W) (q : W) :
 theorem two_pow_mul_le_iff {b c n : ℕ} (hb : ∃ e, b = 2 ^ e) (hc : 0 < c) :
     2 ^ (n + 1) * c ≤ c * b ↔ n < padicValNat 2 b := by
   obtain ⟨e, rfl⟩ := hb
-  rw [padicValNat.prime_pow, mul_comm c, Nat.mul_le_mul_right_iff hc,
+  rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow, mul_comm c, Nat.mul_le_mul_right_iff hc,
     Nat.pow_le_pow_iff_right (by norm_num)]
   omega
 

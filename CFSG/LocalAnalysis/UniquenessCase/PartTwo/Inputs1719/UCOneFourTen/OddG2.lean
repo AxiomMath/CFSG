@@ -144,7 +144,7 @@ private theorem commute_on_invariant_submodule
   have hc := hcomm _ hxφ
   have hcw := congrArg (fun (g : LinearMap.GeneralLinearGroup F W) =>
     (((g : Module.End F W) ⟨w, hw⟩) : V)) hc
-  simpa only [φ, Units.val_mul, Module.End.mul_apply,
+  simpa only [φ, Units.val_mul, mul_apply_eq_comp,
     CFSG.LinearGroups.coe_invariantRestrict_apply] using hcw
 
 private theorem commute_of_eigenspaces_finrank_le_four
@@ -164,7 +164,7 @@ private theorem commute_of_eigenspaces_finrank_le_four
     have h1 : (e : Module.End F V) * (e : Module.End F V) = 1 := congrArg Units.val he
     have h2 : (((e : Module.End F V) * (e : Module.End F V) : Module.End F V) : V → V) =
         ((1 : Module.End F V) : V → V) := congrArg (fun u : Module.End F V => (u : V → V)) h1
-    simpa [Module.End.mul_apply, Module.End.one_apply] using congrFun h2 v
+    simpa [mul_apply_eq_comp, one_apply_eq_self] using congrFun h2 v
   let P : Submodule F V := LinearMap.ker ((e : Module.End F V) - 1)
   let M : Submodule F V := LinearMap.ker ((e : Module.End F V) + 1)
   have hPinv : ∀ g ∈ Subgroup.centralizer ({e} : Set (Module.End F V)ˣ), ∀ w ∈ P,
@@ -175,11 +175,11 @@ private theorem commute_of_eigenspaces_finrank_le_four
       have h' : (((e : Module.End F V) * (g : Module.End F V) : Module.End F V) : V → V) =
           (((g : Module.End F V) * (e : Module.End F V) : Module.End F V) : V → V) :=
         congrArg (fun u : Module.End F V => (u : V → V)) (congrArg Units.val h)
-      simpa [Module.End.mul_apply] using congrFun h' w
+      simpa [mul_apply_eq_comp] using congrFun h' w
     have hw' : (e : V →ₗ[F] V) w = w := by
       have h := LinearMap.mem_ker.mp hw
-      rwa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, hge, hw', sub_self]
+      rwa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, hge, hw', sub_self]
   have hMinv : ∀ g ∈ Subgroup.centralizer ({e} : Set (Module.End F V)ˣ), ∀ w ∈ M,
       (g : V →ₗ[F] V) w ∈ M := by
     intro g hg w hw
@@ -188,12 +188,12 @@ private theorem commute_of_eigenspaces_finrank_le_four
       have h' : (((e : Module.End F V) * (g : Module.End F V) : Module.End F V) : V → V) =
           (((g : Module.End F V) * (e : Module.End F V) : Module.End F V) : V → V) :=
         congrArg (fun u : Module.End F V => (u : V → V)) (congrArg Units.val h)
-      simpa [Module.End.mul_apply] using congrFun h' w
+      simpa [mul_apply_eq_comp] using congrFun h' w
     have hw' : (e : V →ₗ[F] V) w = -w := by
       have h := LinearMap.mem_ker.mp hw
-      rw [LinearMap.add_apply, Module.End.one_apply, add_eq_zero_iff_eq_neg] at h
+      rw [LinearMap.add_apply, one_apply_eq_self, add_eq_zero_iff_eq_neg] at h
       exact h
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, hge, hw', map_neg,
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, hge, hw', map_neg,
       neg_add_cancel]
   have hPcomm := commute_on_invariant_submodule hF he hR hRe hye hyR hr hr7 hyr P hP hPinv
   have hMcomm := commute_on_invariant_submodule hF he hR hRe hye hyR hr hr7 hyr M hM hMinv
@@ -204,10 +204,10 @@ private theorem commute_of_eigenspaces_finrank_le_four
   set p : V := (2 : F)⁻¹ • (v + (e : V →ₗ[F] V) v) with hpdef
   set m : V := (2 : F)⁻¹ • (v - (e : V →ₗ[F] V) v) with hmdef
   have hp : p ∈ P := by
-    rw [hpdef, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, map_smul, map_add,
+    rw [hpdef, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, map_smul, map_add,
       hee, add_comm, sub_self]
   have hm : m ∈ M := by
-    rw [hmdef, LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, map_smul, map_sub,
+    rw [hmdef, LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, map_smul, map_sub,
       hee, ← smul_add,
       show ((e : V →ₗ[F] V) v - v) + (v - (e : V →ₗ[F] V) v) = 0 from by abel, smul_zero]
   have hv : v = p + m := by
@@ -217,7 +217,7 @@ private theorem commute_of_eigenspaces_finrank_le_four
   have h2 := hMcomm x hx m hm
   calc ((y * x : (Module.End F V)ˣ) : Module.End F V) v
       = (y : V →ₗ[F] V) ((x : V →ₗ[F] V) v) := by
-        rw [Units.val_mul, Module.End.mul_apply]
+        rw [Units.val_mul, mul_apply_eq_comp]
     _ = (y : V →ₗ[F] V) ((x : V →ₗ[F] V) (p + m)) := by rw [hv]
     _ = (y : V →ₗ[F] V) ((x : V →ₗ[F] V) p + (x : V →ₗ[F] V) m) := by rw [map_add]
     _ = (y : V →ₗ[F] V) ((x : V →ₗ[F] V) p) + (y : V →ₗ[F] V) ((x : V →ₗ[F] V) m) := by
@@ -228,7 +228,7 @@ private theorem commute_of_eigenspaces_finrank_le_four
     _ = (x : V →ₗ[F] V) ((y : V →ₗ[F] V) (p + m)) := by conv_rhs => rw [map_add]
     _ = (x : V →ₗ[F] V) ((y : V →ₗ[F] V) v) := by rw [hv]
     _ = ((x * y : (Module.End F V)ˣ) : Module.End F V) v := by
-        rw [Units.val_mul, Module.End.mul_apply]
+        rw [Units.val_mul, mul_apply_eq_comp]
 
 end LinearSplit
 
@@ -404,12 +404,12 @@ theorem noSzOverTwo_of_g2Seven {X F : Type} [Group X] [Field F]
       finrank_eigP_of_involution (Ring.two_ne_zero hF) hMzsq hMzB hMzX hMz1
     have heigP : LinearMap.ker ((e : Module.End F (Fin 7 → F)) - 1) = eigP Mz := by
       ext a
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, mem_eigP,
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, mem_eigP,
         Matrix.GeneralLinearGroup.toLin_apply, Matrix.mulVecLin_apply]
       rfl
     have heigM : LinearMap.ker ((e : Module.End F (Fin 7 → F)) + 1) = eigM Mz := by
       ext a
-      rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply,
+      rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self,
         add_eq_zero_iff_eq_neg, mem_eigM, Matrix.GeneralLinearGroup.toLin_apply,
         Matrix.mulVecLin_apply]
       rfl

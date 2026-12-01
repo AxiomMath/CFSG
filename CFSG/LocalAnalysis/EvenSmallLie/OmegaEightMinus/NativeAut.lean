@@ -35,7 +35,7 @@ theorem card_outer_le_two {T : Type} [Group T] (h : StatedClassicalModel T .POme
       (coordinateMinusWitnessEquiv K hn1 b c e)).toEquiv
   have hQ := exists_nonzero_value _ (coordinate_model_intrinsic_minus h K hK b c hirr e).1
   have ha := relIndex_inner_dvd (coordinateQuadMinus 4 K hn1 b c)
-  have hA : Nat.card (Abelianization (matrixIsometries (coordinateQuadMinus 4 K hn1 b c))) ≤ 2 := by
+  have hA : Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadMinus 4 K hn1 b c))) ≤ 2 := by
     rw [coordinateQuadMinus, card_abelianization_matrixIsometries_reindex]
     exact hab.2.2 rfl
   have hb := relIndex_isometryRange_dvd (coordinateQuadMinus 4 K hn1 b c) hQ
@@ -55,7 +55,7 @@ theorem card_outer_le_two {T : Type} [Group T] (h : StatedClassicalModel T .POme
   rw [hsq, Nat.dvd_one] at hb
   rw [hb, hc', hE, Subgroup.index_top, mul_one, mul_one, mul_one]
   exact (Nat.le_of_dvd (Nat.pos_of_ne_zero (by
-    have := Nat.card_pos (α := Abelianization (matrixIsometries (coordinateQuadMinus 4 K hn1 b c)))
+    have := Nat.card_pos (α := Group.Abelianization (matrixIsometries (coordinateQuadMinus 4 K hn1 b c)))
     omega)) ha).trans hA
 
 theorem card_mulAut_le_two {T : Type} [Group T] [Finite T]

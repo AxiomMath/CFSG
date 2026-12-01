@@ -96,7 +96,7 @@ theorem mem_T_two_of_basis (hσ : IsUnitaryInvolution σ) {a b : Fin 2 → K}
         add_zero, mul_one]
       match_scalars
       all_goals field_simp
-      all_goals ring
+      ring
     have htb : t • b = A • b := by
       rw [ht, mul_smul, mul_smul, tv_smul, tv_smul, tv_smul, hAb]
       simp only [herm_add_right, herm_smul_right, ha, hb, hab, hba, mul_zero,

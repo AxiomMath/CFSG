@@ -197,7 +197,7 @@ theorem card_fix_mul_le {n : ℕ} (hn : 2 ≤ n) (hV : finrank K V = n) (σ : K 
     have hge2 : 2 ≤ finrank K₀ K := by
       by_contra hlt
       have h1 : finrank K₀ K = 1 := by omega
-      rw [finrank_eq_one_iff_of_nonzero' (1 : K) one_ne_zero] at h1
+      rw [finrank_eq_one_iff_of_ne_zero' (1 : K) one_ne_zero] at h1
       obtain ⟨c, hc⟩ := h1 a
       apply ha
       have : (c : K) = a := by simpa [Subfield.smul_def] using hc

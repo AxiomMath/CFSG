@@ -114,6 +114,7 @@ theorem exists_lieModel_of_quot_cases {Γ : Type} [Group Γ] [Finite Γ]
         have hle := Nat.le_of_dvd (by omega) (Subgroup.card_map_dvd E ψ)
         rw [h, Subgroup.card_top] at hle
         omega
+    have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     have : IsSimpleGroup ((Γ ⧸ N) ⧸ E) := eA.isSimpleGroup
     obtain ⟨e₃⟩ := hiso ((Γ ⧸ N) ⧸ E) (QuotientGroup.lift E ψ hEψ)
       (QuotientGroup.lift_surjective_of_surjective E ψ hψ hEψ)

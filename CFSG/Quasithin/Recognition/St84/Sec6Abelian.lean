@@ -512,7 +512,7 @@ private theorem E_eq_sup_inf_E2 {U : Subgroup G} (hU : X.IsSKMax U)
     (hE2P.trans hPM0).trans hVnormM0
   have hP_eq := skP_eq_sup_commutator_E2 X hU hP hV
   have hDed := Subgroup.inf_sup_assoc_of_le (H := E2) (K := E) (N := V)
-    hVE2 hVE
+    (Subgroup.coe_mul_of_left_le_normalizer_right E2 V hVE2) hVE
   calc E = E ⊓ P := (inf_eq_left.mpr hEP).symm
     _ = E ⊓ (V ⊔ E2) := by
         change E ⊓ X.skP U = E ⊓ (V ⊔ E2)

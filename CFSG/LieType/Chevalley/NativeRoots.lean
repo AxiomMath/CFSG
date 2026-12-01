@@ -72,6 +72,6 @@ theorem rootCombinatorics_eq_one {w : WeylGroup τ}
   eq_one_of_forall_height_pos fun i => h i
 
 theorem closure_range_simple : Subgroup.closure (Set.range (simple τ)) = ⊤ :=
-  (coxeterSystem τ).subgroup_closure_range_simple
+  (coxeterSystem τ).subgroupClosure_range_simple
 
 end CFSG.LieType.Chevalley

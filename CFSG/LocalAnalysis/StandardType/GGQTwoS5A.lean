@@ -310,7 +310,7 @@ private lemma ggQ2sa_T_facts (D : GGQ2Lin 3) {m : ℕ} (f : Fin m ≃ {k // k �
     · intro j hj
       have hjlt : j < k := by omega
       have hjltm : j < m := by omega
-      rw [ggQ2sa_T_succ, LinearEquiv.mul_apply]
+      rw [ggQ2sa_T_succ, mul_apply_eq_comp]
       by_cases hjk : j + 1 = k
       · have hj_eq : j = k - 1 := by omega
         rw [hj_eq]
@@ -349,7 +349,7 @@ private lemma ggQ2sa_T_facts (D : GGQ2Lin 3) {m : ℕ} (f : Fin m ≃ {k // k �
       · rw [ih1 j (by omega)]
         exact ggQ2sa_R_H_fixed D f hf (by omega) hjltm (by omega) (by omega) (by omega)
     · intro hk1
-      rw [ggQ2sa_T_succ, LinearEquiv.mul_apply]
+      rw [ggQ2sa_T_succ, mul_apply_eq_comp]
       by_cases hk0 : k = 0
       · subst hk0
         change ggQ2sa_R D f 0 (ggQ2sa_T D f 0 (ggQ2sa_H D f 0)) =
@@ -368,10 +368,10 @@ private lemma ggQ2sa_T_facts (D : GGQ2Lin 3) {m : ℕ} (f : Fin m ≃ {k // k �
       · rw [ih2 (by omega), map_neg, map_sum]
         exact congrArg Neg.neg (ggQ2sa_R_sum_range D f hf (by omega) (by omega))
     · intro j hj hjm
-      rw [ggQ2sa_T_succ, LinearEquiv.mul_apply, ih3 j (by omega) hjm]
+      rw [ggQ2sa_T_succ, mul_apply_eq_comp, ih3 j (by omega) hjm]
       exact ggQ2sa_R_H_fixed D f hf (by omega) hjm (by omega) (by omega) (by omega)
     · intro hk1 hkm
-      rw [ggQ2sa_T_succ, LinearEquiv.mul_apply, ih3 (k + 1) (by omega) hkm]
+      rw [ggQ2sa_T_succ, mul_apply_eq_comp, ih3 (k + 1) (by omega) hkm]
       rw [ggQ2sa_R_H D f hf (by omega) hkm]
       have hne : (⟨k, by omega⟩ : Fin m) ≠ (⟨k + 1, hkm⟩ : Fin m) := by
         intro h
@@ -411,7 +411,7 @@ private lemma ggQ2sa_W_facts (D : GGQ2Lin 3) {m : ℕ} (f : Fin m ≃ {k // k �
     obtain ⟨tf1, tf2, tf3, tf4⟩ := ggQ2sa_T_facts D f hf (k + 1) hk
     refine ⟨?_, ?_, ?_⟩
     · intro i hi
-      rw [ggQ2sa_W_succ, LinearEquiv.mul_apply]
+      rw [ggQ2sa_W_succ, mul_apply_eq_comp]
       by_cases hi0 : i = 0
       · subst hi0
         rw [tf2 (by omega), map_neg, map_sum]
@@ -432,13 +432,13 @@ private lemma ggQ2sa_W_facts (D : GGQ2Lin 3) {m : ℕ} (f : Fin m ≃ {k // k �
         rw [hi_eq, tf1 (i - 1) (by omega), ih1 (i - 1) (by omega)]
         rw [show k - 1 - (i - 1) = k + 1 - 1 - (i - 1 + 1) by omega]
     · intro hkm
-      rw [ggQ2sa_W_succ, LinearEquiv.mul_apply, tf4 (by omega) hkm]
+      rw [ggQ2sa_W_succ, mul_apply_eq_comp, tf4 (by omega) hkm]
       rw [show k + 1 - 1 = k by omega]
       rw [map_add, ih3 (k + 1) (by omega) hkm, ih2 (by omega)]
       rw [Finset.sum_range_succ (f := ggQ2sa_H D f) (n := k + 1)]
       abel
     · intro j hj hjm
-      rw [ggQ2sa_W_succ, LinearEquiv.mul_apply, tf3 j (by omega) hjm]
+      rw [ggQ2sa_W_succ, mul_apply_eq_comp, tf3 j (by omega) hjm]
       exact ih3 j (by omega) hjm
 
 private lemma ggQ2sa_R_mem (D : GGQ2Lin 3) {m : ℕ} (f : Fin m ≃ {k // k ≠ D.a}) (n : ℕ) :

@@ -91,8 +91,8 @@ theorem omq_omMinus_rank_of_weight_orbit (h2 : OmqRankFromWeights) {n : ℕ} (hn
     refine ⟨fun h0 => hw0 ?_, fun g hg => ?_⟩
     · have h1 := congrArg
         (fun z => σ (((SmallO8mCurtis.curtisDatum n hn hirr).nW (y i))⁻¹) z) h0
-      simpa only [map_zero, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-        Module.End.one_apply] using h1
+      simpa only [map_zero, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+        one_apply_eq_self] using h1
     · have hc := omq_omMinus_wt_conj hn hirr rfl rfl ι ι' (hy i) (hs' i) ν₀ hg
       have hgm : g * (SmallO8mCurtis.curtisDatum n hn hirr).nW (y i) =
           (SmallO8mCurtis.curtisDatum n hn hirr).nW (y i) *
@@ -100,11 +100,11 @@ theorem omq_omMinus_rank_of_weight_orbit (h2 : OmqRankFromWeights) {n : ℕ} (hn
               (SmallO8mCurtis.curtisDatum n hn hirr).nW (y i)) := by group
       calc σ g (σ ((SmallO8mCurtis.curtisDatum n hn hirr).nW (y i)) w₀)
           = σ (g * (SmallO8mCurtis.curtisDatum n hn hirr).nW (y i)) w₀ := by
-            rw [map_mul, Module.End.mul_apply]
+            rw [map_mul, mul_apply_eq_comp]
         _ = σ ((SmallO8mCurtis.curtisDatum n hn hirr).nW (y i))
               (σ (((SmallO8mCurtis.curtisDatum n hn hirr).nW (y i))⁻¹ * g *
                 (SmallO8mCurtis.curtisDatum n hn hirr).nW (y i)) w₀) := by
-            rw [hgm, map_mul, Module.End.mul_apply]
+            rw [hgm, map_mul, mul_apply_eq_comp]
         _ = omqMinusWt n ι ι' (u i) g •
               σ ((SmallO8mCurtis.curtisDatum n hn hirr).nW (y i)) w₀ := by
             rw [hw _ hc.1, map_smul, hc.2, hact i]

@@ -178,7 +178,7 @@ theorem sigma_transport {g : (Fin 2 → F4) ≃ₗ[ZMod 2] (Fin 2 → F4)} (hg :
   funext j
   rw [sigmaAct_mk]
   simp only [E4_apply, hA, Matrix.mulVec, dotProduct, map_sum, map_mul,
-    Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+    Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
     frobVec_ofAdd, e4_iterate]
   rfl
 
@@ -313,7 +313,7 @@ theorem ruTwo (h : RuType G L V T)
       have hy' : y = ⟨q, hqH⟩ := Subtype.ext hyq
       rwa [← hy']
     have e := hψe ⟨q, hqH⟩ ⟨u, hu⟩ ⟨q * u * q⁻¹, hqu⟩ rfl
-    simp only [hx, map_one, LinearEquiv.coe_one, id_eq, ofAdd_toAdd] at e
+    simp only [hx, map_one, FunLike.coe_one_eq_id, id_eq, ofAdd_toAdd] at e
     have hmem : (⟨q * u * q⁻¹ * u⁻¹, (URu V T).mul_mem hqu ((URu V T).inv_mem hu)⟩ :
         ↥(URu V T)) ∈ ψ'.ker := by
       have e2 : (⟨q * u * q⁻¹ * u⁻¹, (URu V T).mul_mem hqu ((URu V T).inv_mem hu)⟩ :

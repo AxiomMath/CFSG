@@ -140,7 +140,7 @@ lemma abelian_simple_is_linear
         hi
     have hv0 : v = 0 := not_neZero.mp fun a ↦ hv h_app
     exact hv hv0
-  have : IsIso i := isIso_of_mono_of_nonzero (f := i) hi_ne
+  have : IsIso i := isIso_of_mono_of_ne_zero (f := i) hi_ne
   have hWtop : W = ⊤ := by
     apply eq_top_iff.mpr
     intro x hx
@@ -153,6 +153,6 @@ lemma abelian_simple_is_linear
   have hspan_top :
       k ∙ v = (⊤ : Submodule k ρ) := by
     simpa [W] using hWtop
-  exact (finrank_eq_one_iff_of_nonzero v hv).2 hspan_top
+  exact (finrank_eq_one_iff_of_ne_zero v hv).2 hspan_top
 
 end FDRep

@@ -24,7 +24,7 @@ private lemma exists_mem_notMem_span_singleton_F07 {K V : Type} [Field K] [AddCo
 private lemma injective_of_monoidHom_apply_F07 {K V H : Type} [Field K] [AddCommGroup V]
     [Module K V] [Group H] (ρ : H →* Module.End K V) (g : H) : Function.Injective (ρ g) := by
   have hleft : Function.LeftInverse (ρ g⁻¹) (ρ g) := fun x => by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   exact hleft.injective
 
 private lemma sup_span_eq_of_notMem_F07 {K V : Type} [Field K] [AddCommGroup V] [Module K V]
@@ -104,19 +104,19 @@ private lemma sub_mul_smul_mem_span_F07 {K V H : Type} [Field K] [AddCommGroup V
   intro x hx
   have hFhx : Fh x ∈ L := by
     rw [hL, hFh]
-    rw [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply]
+    rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self]
     exact hch x hx
   have hFgx : Fg x ∈ L := by
     rw [hL, hFg]
-    rw [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply]
+    rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self]
     exact hcg x hx
   have hρh : ρ h x = Fh x + (ch : K) • x := by
-    rw [hFh, LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, sub_add_cancel]
+    rw [hFh, LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, sub_add_cancel]
   have hρg : ρ g x = Fg x + (cg : K) • x := by
-    rw [hFg, LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, sub_add_cancel]
+    rw [hFg, LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, sub_add_cancel]
   have hkey : ρ (g * h) x
       = ρ g (Fh x) + (ch : K) • Fg x + ((cg : K) * (ch : K)) • x := by
-    calc ρ (g * h) x = ρ g (ρ h x) := by rw [map_mul, Module.End.mul_apply]
+    calc ρ (g * h) x = ρ g (ρ h x) := by rw [map_mul, mul_apply_eq_comp]
       _ = ρ g (Fh x + (ch : K) • x) := by rw [hρh]
       _ = ρ g (Fh x) + (ch : K) • ρ g x := by rw [map_add, map_smul]
       _ = ρ g (Fh x) + (ch : K) • (Fg x + (cg : K) • x) := by rw [hρg]
@@ -163,14 +163,14 @@ theorem exists_unit_smul_sub_mem_span {K V H : Type} [Field K] [AddCommGroup V] 
   have hFv : F v ∈ L := by
     rw [hF, hL]
     have h1 : (ρ g - b • (1 : Module.End K V)) v = (1 - b) • v := by
-      rw [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, hgv, sub_smul,
+      rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, hgv, sub_smul,
         one_smul]
     rw [h1]
     exact Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_singleton v))
   have hFw : F w ∈ L := by
     rw [hF]
     have h1 : (ρ g - b • (1 : Module.End K V)) w = a • v := by
-      rw [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, ← hpq, ← ha, ← hb,
+      rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, ← hpq, ← ha, ← hb,
         add_sub_cancel_right]
     rw [h1, hL]
     exact Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_singleton v))

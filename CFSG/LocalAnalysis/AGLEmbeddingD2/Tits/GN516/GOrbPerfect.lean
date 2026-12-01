@@ -53,17 +53,18 @@ theorem map_perfRad (e : G ≃* G') (X : Subgroup G) :
 
 private theorem eq_bot_of_perfect_of_isSolvable {H : Type*} [Group H] [Group.IsSolvable H]
     {P : Subgroup H} (hP : ⁅P, P⁆ = P) : P = ⊥ := by
-  obtain ⟨n, hn⟩ : ∃ n : ℕ, derivedSeries H n = ⊥ := Group.IsSolvable.solvable
-  have key : ∀ k : ℕ, P ≤ derivedSeries H k := by
+  obtain ⟨n, hn⟩ : ∃ n : ℕ, Subgroup.derivedSeries H n = ⊥ := Group.IsSolvable.solvable
+  have key : ∀ k : ℕ, P ≤ Subgroup.derivedSeries H k := by
     intro k
     induction k with
     | zero =>
-      rw [derivedSeries_zero]
+      rw [Subgroup.derivedSeries_zero]
       exact le_top
     | succ k ih =>
-      rw [derivedSeries_succ]
+      rw [Subgroup.derivedSeries_succ]
       calc P = ⁅P, P⁆ := hP.symm
-        _ ≤ ⁅derivedSeries H k, derivedSeries H k⁆ := Subgroup.commutator_mono ih ih
+        _ ≤ ⁅Subgroup.derivedSeries H k, Subgroup.derivedSeries H k⁆ :=
+            Subgroup.commutator_mono ih ih
   have hPn := key n
   rw [hn] at hPn
   exact le_bot_iff.mp hPn

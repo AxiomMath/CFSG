@@ -36,7 +36,7 @@ theorem two_pow_padicValNat_le_of_l2p {p N : ℕ} (hp : Odd p) (hp1 : 1 < p)
     rcases Nat.mul_eq_zero.1 h0 with h0 | h0 <;> omega
   have hv : padicValNat 2 N + 1 = padicValNat 2 (p ^ 2 - 1) := by
     have e := congrArg (padicValNat 2) h
-    rw [padicValNat.mul hN0 two_ne_zero, padicValNat.self one_lt_two] at e
+    rw [PadicValNatAux.mul hN0 two_ne_zero, PadicValNatAux.self one_lt_two] at e
     rw [e]
     have := padicValNat_odd_pow_mul hp 1 h2
     simpa using this
@@ -84,8 +84,8 @@ theorem two_pow_padicValNat_le_of_l2sq {p N : ℕ} (hp : Odd p) (hp1 : 1 < p)
     exact padicValNat_eq_one_of_mod_four (by omega)
   have hv : padicValNat 2 N + 1 = padicValNat 2 (p ^ 2 - 1) + 1 := by
     have e := congrArg (padicValNat 2) h
-    rw [padicValNat.mul hN0 two_ne_zero, padicValNat.self one_lt_two, pow_four_sub_one,
-      padicValNat_odd_pow_mul hp 2 (Nat.mul_ne_zero h4 h2), padicValNat.mul h4 h2, hp2] at e
+    rw [PadicValNatAux.mul hN0 two_ne_zero, PadicValNatAux.self one_lt_two, pow_four_sub_one,
+      padicValNat_odd_pow_mul hp 2 (Nat.mul_ne_zero h4 h2), PadicValNatAux.mul h4 h2, hp2] at e
     omega
   have hle := two_pow_padicValNat_sq_sub_one_le hp hp1
   have hν : padicValNat 2 N = padicValNat 2 (p ^ 2 - 1) := by omega

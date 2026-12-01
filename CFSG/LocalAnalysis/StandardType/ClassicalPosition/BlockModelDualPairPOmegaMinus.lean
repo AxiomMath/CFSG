@@ -272,7 +272,7 @@ private theorem bmdualm_action_is_scalar
     intro h
     exact he.2.2.1 (by simpa using congrArg Subtype.val h)
   have haM : a * e ∈ M := ⟨a, ha, by rw [LinearMap.mulRight_apply]⟩
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (⟨e, heM⟩ : M) hene).mp hMdeg
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨e, heM⟩ : M) hene).mp hMdeg
     (⟨a * e, haM⟩ : M)
   exact ⟨c, by simpa using congrArg Subtype.val hc.symm⟩
 
@@ -6136,7 +6136,7 @@ private theorem bmdualm_modelHom_injective
   ext i j
   have h := congrArg (fun g : Matrix.SpecialLinearGroup (Fin (R + 1)) (GaloisField 2 f) => g i j)
       hAB
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe]
       at h
   exact ρ.injective h
 
@@ -6148,7 +6148,7 @@ private theorem bmdualm_modelHom_surjective
   refine ⟨Matrix.SpecialLinearGroup.map ρ.symm.toRingHom B, ?_⟩
   apply Subtype.ext
   ext i j
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe]
   exact ρ.apply_symm_apply _
 
 private def bmdualm_rootCoeff (R : ℕ) (i j : Fin (R + 1)) : Fin R → ℤ := fun k =>
@@ -6201,7 +6201,7 @@ private theorem bmdualm_model_long_root (R : ℕ) (F : Type) [Field F] (hR : 1 �
   refine ⟨β, hβ, ?_, hstd⟩
   refine ⟨1, β, hβ, hmax, ?_⟩
   rw [map_one]
-  exact (Module.End.one_apply β).symm
+  exact (one_apply_eq_self β).symm
 
 private theorem bmdualm_modelHom_rootGroup
     (f R g' : ℕ) (ρ : GaloisField 2 g' ≃+* GaloisField 2 f)
@@ -7778,9 +7778,9 @@ private theorem bmdualm_exists_sl_map_phi_j (R' f : ℕ) (hR : 1 ≤ R') (j : Fi
     bmdualm_det_one_add_vecMulVec_phi R' f u (bmdualm_wStd R' f j u φ) hdot
   refine ⟨⟨1 + Matrix.vecMulVec u (bmdualm_wStd R' f j u φ), hdet⟩, u j * (u ⬝ᵥ φ)⁻¹, ?_, ?_, ?_⟩
   · exact mul_ne_zero huj (inv_ne_zero huφ)
-  · rw [Matrix.SpecialLinearGroup.coe_mk, bmdualm_transpose_vecMulVec_phi, bmdualm_wStd, smul_smul,
+  · rw [Subtype.coe_mk, bmdualm_transpose_vecMulVec_phi, bmdualm_wStd, smul_smul,
       mul_inv_cancel₀ huj, one_smul, add_sub_cancel]
-  · rw [Matrix.SpecialLinearGroup.coe_mk]
+  · rw [Subtype.coe_mk]
     exact bmdualm_mulVec_vecMulVec_phi R' f hR u (bmdualm_wStd R' f j u φ)
       (bmdualm_wStd_apply_zero R' f hR j hj u φ h0)
 
@@ -7831,14 +7831,14 @@ private theorem bmdualm_exists_sl_swap_single (R' f : ℕ) (hR : 2 ≤ R') (j : 
       bmdualm_det_one_add_vecMulVec_phi R' f _ _ (bmdualm_swapVec_dot_self R' f hR j hj1)
     refine ⟨⟨1 + Matrix.vecMulVec (bmdualm_swapVec R' f hR j) (bmdualm_swapVec R' f hR j), hdet⟩,
       ?_, ?_⟩
-    · rw [Matrix.SpecialLinearGroup.coe_mk, Matrix.add_mulVec, Matrix.one_mulVec,
+    · rw [Subtype.coe_mk, Matrix.add_mulVec, Matrix.one_mulVec,
         Matrix.vecMulVec_mulVec, op_smul_eq_smul,
         show bmdualm_swapVec R' f hR j ⬝ᵥ (Pi.single (⟨0, by omega⟩ : Fin R')
             (1 : GaloisField 2 f) : Fin R' → GaloisField 2 f) = 0 from by
           rw [dotProduct_comm, bmdualm_single_dotProduct_vec]
           exact bmdualm_swapVec_apply_zero R' f hR j hj,
         zero_smul, add_zero]
-    · rw [Matrix.SpecialLinearGroup.coe_mk, Matrix.transpose_add, Matrix.transpose_one,
+    · rw [Subtype.coe_mk, Matrix.transpose_add, Matrix.transpose_one,
         Matrix.transpose_vecMulVec, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.vecMulVec_mulVec,
         op_smul_eq_smul,
         show bmdualm_swapVec R' f hR j ⬝ᵥ (Pi.single (⟨1, by omega⟩ : Fin R')
@@ -7901,7 +7901,7 @@ private theorem bmdualm_diagSL_coe (R' f : ℕ) (hR3 : 3 ≤ R') (c : GaloisFiel
     (hc : c ≠ 0) :
     (bmdualm_diagSL R' f hR3 c hc : Matrix (Fin R') (Fin R') (GaloisField 2 f)) =
       Matrix.diagonal (bmdualm_diagVec R' f hR3 c) := by
-  rw [bmdualm_diagSL, Matrix.SpecialLinearGroup.coe_mk]
+  rw [bmdualm_diagSL, Subtype.coe_mk]
 
 private theorem bmdualm_diagSL_inv_transpose_coe (R' f : ℕ) (hR3 : 3 ≤ R') (c : GaloisField 2 f)
     (hc : c ≠ 0) :

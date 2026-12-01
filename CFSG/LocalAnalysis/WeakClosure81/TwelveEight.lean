@@ -23,7 +23,7 @@ private def b12_TwelveEight_stab (ρ : G →* LGL 2 V) (v : V) : Subgroup G wher
     rfl
   mul_mem' := fun {s t} hs ht => by
     change ρ (s * t) v = v
-    rw [map_mul, LinearEquiv.mul_apply, ht, hs]
+    rw [map_mul, mul_apply_eq_comp, ht, hs]
   inv_mem' := fun {s} hs => by
     change ρ s⁻¹ v = v
     rw [map_inv]
@@ -226,7 +226,7 @@ theorem Setting12Two.fixSub_le_commSub_sup_fixSub (h : Setting12Two A M n)
     rw [LinearEquiv.symm_apply_apply] at h
     exact h.symm
   have hconj_fix : ρ (y⁻¹ * a * (y⁻¹)⁻¹) u₁ = u₁ := by
-    simp only [inv_inv, map_mul, LinearEquiv.mul_apply, hyu₁, hau₁, hyinv]
+    simp only [inv_inv, map_mul, mul_apply_eq_comp, hyu₁, hau₁, hyinv]
   have hyinvM : y⁻¹ ∉ M := fun hh => hyM (by simpa using M.inv_mem hh)
   have htop : Subgroup.zpowers (y⁻¹ * a * (y⁻¹)⁻¹) ⊔ A = ⊤ :=
     Setting12Two.zpowers_conj_sup_eq_top h (g := y⁻¹) (a := a) hyinvM ha haK

@@ -165,7 +165,7 @@ theorem ggNbrLSideRSExc_exists_smul_map_of_conj {L : Type} [Field L] [IsAlgClose
           Matrix (Fin 3) (Fin 3) L) = 1 + Matrix.single i j (1 : L) := by
       rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.transvection_coe]
       ext p q
-      simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.add_apply, Matrix.one_apply,
+      simp only [Matrix.map_apply, Matrix.add_apply, Matrix.one_apply,
         Matrix.single_apply]
       split_ifs <;> simp
     have hζQ : ζ ^ Q = ζ := by
@@ -181,7 +181,7 @@ theorem ggNbrLSideRSExc_exists_smul_map_of_conj {L : Type} [Field L] [IsAlgClose
         ((C⁻¹ : GL (Fin 3) L) : Matrix (Fin 3) (Fin 3) L)) a b =
         ζ * (((X' : Matrix (Fin 3) (Fin 3) ↥(fixSubfield σQ)) a b : ↥(fixSubfield σQ)) : L) := by
       rw [← hX0, hXeq]
-      simp [Matrix.smul_apply, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+      simp [Matrix.smul_apply, Matrix.SpecialLinearGroup.map_apply_coe, 
         Matrix.map_apply]
     refine ⟨⟨ζ, hζfix⟩ * (X' : Matrix (Fin 3) (Fin 3) ↥(fixSubfield σQ)) a b, ?_⟩
     rw [Subfield.algebraMap_ofSubfield, Subfield.subtype_apply, Subfield.coe_mul, key]
@@ -373,7 +373,7 @@ private lemma u3main_mem_center_of_commutator_mem_center {H : Type*} [Group H]
             = x * y * x⁻¹ * ((x * z * x⁻¹ * z⁻¹) * y⁻¹) := by group
           _ = x * y * x⁻¹ * (y⁻¹ * (x * z * x⁻¹ * z⁻¹)) := by rw [← hb]
           _ = (x * y * x⁻¹ * y⁻¹) * (x * z * x⁻¹ * z⁻¹) := by group }
-  have hle : commutator H ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hle : commutator H ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   rw [hH] at hle
   rw [Subgroup.mem_center_iff]
   intro y

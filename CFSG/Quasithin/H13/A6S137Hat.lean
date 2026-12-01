@@ -17,7 +17,7 @@ theorem eq_one_of_transfer {Q : Type*} [Group Q] [Finite Q] [Group.IsPerfect Q]
       mul_comm := fun a b => Subtype.ext (hP a a.2 b b.2) }
   let τ : Q →* ↥P := MonoidHom.transfer (MonoidHom.id ↥P)
   have h1 : τ ζ = 1 := by
-    have hk : commutator Q ≤ τ.ker := Abelianization.commutator_subset_ker τ
+    have hk : commutator Q ≤ τ.ker := Group.Abelianization.commutator_le_ker τ
     rw [Group.IsPerfect.commutator_eq_top] at hk
     exact hk (Subgroup.mem_top ζ)
   have h2 := MonoidHom.transfer_eq_pow (MonoidHom.id ↥P) ζ (fun k g₀ _ => by

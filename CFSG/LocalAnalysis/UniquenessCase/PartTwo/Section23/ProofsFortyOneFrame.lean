@@ -260,7 +260,7 @@ private theorem conj_centralizer_singleton {D : Data G} {Ch : Choice2011 G}
     rw [Subgroup.mem_centralizer_singleton_iff] at hx
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h' : X.h⁻¹ * x * X.h * a = a * (X.h⁻¹ * x * X.h) := by
-      simpa only [inv_inv] using hx
+      simpa only [inv_inv] using hx.eq
     calc x * (X.h * a * X.h⁻¹)
         = X.h * (X.h⁻¹ * x * X.h * a) * X.h⁻¹ := by group
       _ = X.h * (a * (X.h⁻¹ * x * X.h)) * X.h⁻¹ := by rw [h']
@@ -272,7 +272,7 @@ private theorem conj_centralizer_singleton {D : Data G} {Ch : Choice2011 G}
     simp only [inv_inv]
     calc X.h⁻¹ * x * X.h * a
         = X.h⁻¹ * (x * (X.h * a * X.h⁻¹)) * X.h := by group
-      _ = X.h⁻¹ * ((X.h * a * X.h⁻¹) * x) * X.h := by rw [hx]
+      _ = X.h⁻¹ * ((X.h * a * X.h⁻¹) * x) * X.h := by rw [hx.eq]
       _ = a * (X.h⁻¹ * x * X.h) := by group
 
 theorem centralizer_eq {D : Data G} {Ch : Choice2011 G} {c : Ctx23L D Ch}

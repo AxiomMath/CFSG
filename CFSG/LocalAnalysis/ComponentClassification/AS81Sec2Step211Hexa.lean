@@ -241,6 +241,7 @@ theorem diagF_three : ∀ v : Fin 64, diagF (diagF (diagF v)) = v := by decide
   left_inv v := diagF_three v
   right_inv v := diagF_three v
 
+set_option synthInstance.maxSize 1024 in
 theorem shiftF_shiftF_mem : ∀ v : Fin 64,
     (v.val ∈ hexaOval[1]! → (shiftF (shiftF v)).val ∈ hexaOval[0]!) ∧
     (v.val ∈ hexaOval[2]! → (shiftF (shiftF v)).val ∈ hexaOval[1]!) ∧
@@ -250,6 +251,7 @@ theorem shiftF_shiftF_mem : ∀ v : Fin 64,
     (v.val ∈ hexaOval[5]! → (shiftF (shiftF v)).val ∈ hexaOval[5]!) := by
   decide
 
+set_option synthInstance.maxSize 1024 in
 theorem diagF_diagF_mem : ∀ v : Fin 64,
     (v.val ∈ hexaOval[0]! → (diagF (diagF v)).val ∈ hexaOval[0]!) ∧
     (v.val ∈ hexaOval[1]! → (diagF (diagF v)).val ∈ hexaOval[1]!) ∧

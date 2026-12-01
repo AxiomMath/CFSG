@@ -718,7 +718,7 @@ theorem sec2_2_five :
         exact mem_centralizer_singleton_iff.1 hc
       · rintro _ ⟨v, ⟨hv, hc⟩, rfl⟩
         refine ⟨⟨v, hv, rfl⟩, mem_centralizer_singleton_iff.2 ?_⟩
-        rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hc]
+        exact (mem_centralizer_singleton_iff.1 hc).map d.η
     rw [e, d.card_pull (inf_le_left.trans hV)]
     exact card_Vsub_inf_centralizer_le hu huS
   · rintro _ ⟨y, hy, rfl⟩ hyA _ ⟨a, ha, rfl⟩ hc

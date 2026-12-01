@@ -45,7 +45,7 @@ theorem eInvNine_j2_of_data
   refine eInvNine_of_fourData27 hZ
     (fun α hα => exists_conj_of_pow_three_of_card_le hZ hcard hα) ?_ h
   rw [CFSG.Sporadic.J2.card_J2, Nat.factorization_def _ Nat.prime_three]
-  decide +kernel
+  exact multiplicity_eq_of_dvd_of_not_dvd (by norm_num) (by norm_num)
 
 end J2
 
@@ -67,7 +67,7 @@ theorem eInvNine_he_of_data
   refine eInvNine_of_fourData27 hZ
     (fun α hα => exists_conj_of_pow_three_of_card_le hZ hcard hα) ?_ h
   rw [hcard4, Nat.factorization_def _ Nat.prime_three]
-  decide +kernel
+  exact multiplicity_eq_of_dvd_of_not_dvd (by norm_num) (by norm_num)
 
 end He
 
@@ -95,7 +95,7 @@ theorem eInvNine_ru_of_data
   refine eInvNine_of_fourData27 hZ
     (fun α hα => exists_conj_of_pow_three_of_card_le hZ hcard hα) ?_ h
   rw [hcard4, Nat.factorization_def _ Nat.prime_three]
-  decide +kernel
+  exact multiplicity_eq_of_dvd_of_not_dvd (by norm_num) (by norm_num)
 
 end Ru
 

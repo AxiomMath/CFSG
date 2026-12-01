@@ -415,7 +415,7 @@ theorem exists_e_SL :
   · exact ⟨uN, Subgroup.mem_subgroupOf.2 huL, rfl⟩
   · exact ⟨wN, Subgroup.mem_subgroupOf.2 hwL, rfl⟩
 
-theorem hasKlingenData_of_not_le [Fact (Nat.Prime 3)]
+theorem hasKlingenData_of_not_le
     {X₀ : Subgroup H6} (hD : ¬ Subgroup.normalizer (D0 : Set H6) ≤ X₀) (hL : ¬ L0 ≤ X₀) :
     HasKlingenData 3 T0S X₀ := by
   obtain ⟨e, he⟩ := exists_e_SL
@@ -506,7 +506,7 @@ theorem W0_inf_centralizer_T0_le :
   · exact mem_Hgen_of_rep tabCheck_T (inTab_iff.1 h4) hrep
 
 theorem W0_le_of_not_klingen
-    [Fact (Nat.Prime 3)] {X₀ : Subgroup H6}
+    {X₀ : Subgroup H6}
     (hN : Subgroup.normalizer (B0 : Set H6) ≤ X₀) (hK : ¬ HasKlingenData 3 T0S X₀) :
     W0 ≤ X₀ := by
   have hgensN : ∀ c ∈ gensN, elt c ∈ X₀ := fun c hc => hN (elt_mem_normalizer_B0 hc)

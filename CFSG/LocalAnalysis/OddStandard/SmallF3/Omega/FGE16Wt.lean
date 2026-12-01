@@ -36,7 +36,7 @@ private lemma iSup_eigenspace_eq_top_of_mul_self_eq_one
   intro v _
   have hff : ∀ w, f (f w) = w := by
     intro w
-    rw [← Module.End.mul_apply, hf, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hf, one_apply_eq_self]
   have ha : v + f v ∈ f.eigenspace 1 := by
     rw [Module.End.mem_eigenspace_iff, map_add, hff v, one_smul]
     abel
@@ -104,8 +104,8 @@ theorem fgWt_sq (hT : ∀ i, T i * T i = 1) {χ : ι → ZMod 3} (h : fgWt T χ 
   rw [mem_fgWt] at hv
   have h1 := hv i
   have h2 : v = (χ i * χ i) • v := by
-    calc v = (T i * T i) v := by rw [hT i, Module.End.one_apply]
-      _ = T i (T i v) := by rw [Module.End.mul_apply]
+    calc v = (T i * T i) v := by rw [hT i, one_apply_eq_self]
+      _ = T i (T i v) := by rw [mul_apply_eq_comp]
       _ = T i (χ i • v) := by rw [h1]
       _ = χ i • T i v := by rw [map_smul]
       _ = χ i • (χ i • v) := by rw [h1]
@@ -125,7 +125,7 @@ theorem fgWt_mul {χ : ι → ZMod 3} (h : fgWt T χ ≠ ⊥) {i j k : ι} (hk :
     rw [← hk]
     exact hv k
   have hij : (T i * T j) v = (χ j * χ i) • v := by
-    rw [Module.End.mul_apply, hv j, map_smul, hv i, smul_smul]
+    rw [mul_apply_eq_comp, hv j, map_smul, hv i, smul_smul]
   have h2 : χ k • v = (χ i * χ j) • v := by
     rw [← hk', hij, mul_comm (χ j) (χ i)]
   have h3 : (χ k - χ i * χ j) • v = 0 := by
@@ -139,7 +139,7 @@ theorem fgWt_one {χ : ι → ZMod 3} (h : fgWt T χ ≠ ⊥) {i : ι} (hi : T i
   obtain ⟨v, hv, hv0⟩ := (Submodule.ne_bot_iff (fgWt T χ)).mp h
   rw [mem_fgWt] at hv
   have h1 := hv i
-  rw [hi, Module.End.one_apply] at h1
+  rw [hi, one_apply_eq_self] at h1
   have h3 : (χ i - 1) • v = 0 := by
     rw [sub_smul, one_smul, ← h1, sub_self]
   rcases smul_eq_zero.mp h3 with h4 | h4

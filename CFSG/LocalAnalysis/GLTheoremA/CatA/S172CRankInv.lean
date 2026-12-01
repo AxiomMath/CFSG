@@ -51,13 +51,13 @@ theorem commute_reflect_mul_reflect_rot {a c a' b' : V} (h1 : polar Q a a' = 0)
 
 theorem reflect_mul_reflect_apply_of_polar_eq_zero {a b u : V} (ha : polar Q a u = 0)
     (hb : polar Q b u = 0) : (reflect Q a * reflect Q b) u = u := by
-  rw [LinearEquiv.mul_apply, reflect_apply_of_polar_eq_zero hb, reflect_apply_of_polar_eq_zero ha]
+  rw [mul_apply_eq_comp, reflect_apply_of_polar_eq_zero hb, reflect_apply_of_polar_eq_zero ha]
 
 theorem reflect_mul_reflect_apply_ne [CharP F 2] {x y : V} (hx : Q x ≠ 0) (hy : Q y ≠ 0)
     (hxy : polar Q x y ≠ 0) : (reflect Q x * reflect Q y) x ≠ x := by
   have hxx : polar Q x x = 0 := by rw [polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul]
   intro h
-  rw [LinearEquiv.mul_apply, reflect_apply hy, map_sub, map_smul, reflect_apply hx x,
+  rw [mul_apply_eq_comp, reflect_apply hy, map_sub, map_smul, reflect_apply hx x,
     reflect_apply hx y, hxx, zero_div, zero_smul, sub_zero] at h
   have h1 : (polar Q y x / Q y) • (y - (polar Q x y / Q x) • x) = 0 := sub_eq_self.1 h
   have hc : polar Q y x / Q y ≠ 0 := div_ne_zero (by rw [polar_comm]; exact hxy) hy

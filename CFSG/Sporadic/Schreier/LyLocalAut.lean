@@ -12,6 +12,7 @@ public noncomputable section
 namespace CFSG.Sporadic.LySchreier
 
 open CFSG.Sporadic.Ly CFSG.Sporadic.LySchreier.Native CFSG.LocalAnalysis.ComponentInitial
+open Certificates.certificate3085 (lySeed)
 
 theorem sImg_eq : ∀ k : Fin 5, ∀ x : Fin 11,
     evalWord pPerm (sylowWords[k.val]!) x = arrFun (sImgArr[k.val]!) x := by
@@ -48,9 +49,9 @@ theorem sq_eq_one_of_commute_sImg (σ : Equiv.Perm (Fin 11))
   rw [hcand x, hcand]
   exact sCand_check _ _ _ hcomm hinj x
 
-@[expose] def cStarC (j : ℕ) : lyC := ⟨cStar j, cStar_mem j⟩
+@[expose] def cStarC (j : ℕ) : lyC lySeed := ⟨cStar lySeed j, cStar_mem lySeed j⟩
 
-theorem cStar_of_ge {j : ℕ} (hj : 12 ≤ j) : cStar j = 1 := by
+theorem cStar_of_ge {j : ℕ} (hj : 12 ≤ j) : cStar lySeed j = 1 := by
   rw [cStar, List.getD_eq_getElem?_getD, List.getElem?_eq_none, Option.getD_none]
   rw [cStarList, extendByWords_length]
   simp only [List.length_cons, List.length_nil, Array.length_toList]
@@ -65,16 +66,16 @@ theorem imgC_cStarC
     rw [h1, map_one, pPerm, dite_eq_right hj]
 
 theorem sylowGen_mem_lyC
-    (k : Fin 6) : sylowGen k ∈ lyC := by
+    (k : Fin 6) : sylowGen lySeed k ∈ lyC lySeed := by
   unfold sylowGen
   split_ifs
-  · exact evalWord_mem fun l _ => cStar_mem _
+  · exact evalWord_mem fun l _ => cStar_mem lySeed _
   · exact lyz_mem_lyC
 
 theorem imgC_sylowGen
     {k : ℕ} (hk : k < 5) :
-    imgC ⟨sylowGen ⟨k, by omega⟩, sylowGen_mem_lyC _⟩ = evalWord pPerm (sylowWords[k]!) := by
-  have h1 : (⟨sylowGen ⟨k, by omega⟩, sylowGen_mem_lyC _⟩ : lyC) =
+    imgC ⟨sylowGen lySeed ⟨k, by omega⟩, sylowGen_mem_lyC _⟩ = evalWord pPerm (sylowWords[k]!) := by
+  have h1 : (⟨sylowGen lySeed ⟨k, by omega⟩, sylowGen_mem_lyC _⟩ : lyC lySeed) =
       evalWord cStarC (sylowWords[k]!) := by
     apply Subtype.ext
     rw [← Subgroup.coe_subtype, map_evalWord]
@@ -84,12 +85,12 @@ theorem imgC_sylowGen
   simp only [imgC_cStarC]
 
 theorem center_lyC :
-    Subgroup.center lyC = zGroup := by
+    Subgroup.center (lyC lySeed) = zGroup := by
   obtain ⟨-, -, -, -, -, -, -, -, hc⟩ := centralizer_double_cover
   exact hc
 
 theorem map_zGroup
-    (β : MulAut lyC) : zGroup.map (β : lyC →* lyC) = zGroup := by
+    (β : MulAut (lyC lySeed)) : zGroup.map (β : lyC lySeed →* lyC lySeed) = zGroup := by
   rw [← center_lyC]
   ext x
   constructor
@@ -109,28 +110,28 @@ theorem map_zGroup
     rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hx (β g)]
 
 @[expose] def quotAut
-    (β : MulAut lyC) : MulAut (lyC ⧸ zGroup) :=
+    (β : MulAut (lyC lySeed)) : MulAut (lyC lySeed ⧸ zGroup) :=
   QuotientGroup.congr zGroup zGroup β (map_zGroup β)
 
 theorem quotAut_mk
-    (β : MulAut lyC) (c : lyC) :
-    quotAut β (c : lyC ⧸ zGroup) = ((β c : lyC) : lyC ⧸ zGroup) :=
+    (β : MulAut (lyC lySeed)) (c : lyC lySeed) :
+    quotAut β (c : lyC lySeed ⧸ zGroup) = ((β c : lyC lySeed) : lyC lySeed ⧸ zGroup) :=
   QuotientGroup.congr_mk _ _ _ _ c
 
 theorem sylowGen_mem_subgroupOf
     (k : Fin 6) :
-    (⟨sylowGen k, sylowGen_mem_lyC k⟩ : lyC) ∈ lyS.subgroupOf lyC := by
+    (⟨sylowGen lySeed k, sylowGen_mem_lyC k⟩ : lyC lySeed) ∈ (lyS lySeed).subgroupOf (lyC lySeed) := by
   rw [Subgroup.mem_subgroupOf]
   exact sylowGen_mem k
 
 theorem sq_eq_one_of_fixes_S
-    (β : MulAut lyC)
-    (hβ : β ∈ pointwiseFixingAut (lyS.subgroupOf lyC)) : β ^ 2 = 1 := by
+    (β : MulAut (lyC lySeed))
+    (hβ : β ∈ pointwiseFixingAut ((lyS lySeed).subgroupOf (lyC lySeed))) : β ^ 2 = 1 := by
   obtain ⟨σ, hσ⟩ := CFSG.Milestones.alternating_automorphism_permutation (n := 11)
     (Or.inr (by norm_num)) (lyCoverEquiv.symm.trans ((quotAut β).trans lyCoverEquiv))
-  have key : ∀ u : lyC, β u = u → imgC u = σ * imgC u * σ⁻¹ := by
+  have key : ∀ u : lyC lySeed, β u = u → imgC u = σ * imgC u * σ⁻¹ := by
     intro u hu
-    have h1 := hσ (lyCoverEquiv (u : lyC ⧸ zGroup))
+    have h1 := hσ (lyCoverEquiv (u : lyC lySeed ⧸ zGroup))
     simp only [MulEquiv.trans_apply, MulEquiv.symm_apply_apply, quotAut_mk, hu] at h1
     exact h1
   have hfix : ∀ k : Fin 5, ∀ x,
@@ -155,7 +156,7 @@ theorem sq_eq_one_of_fixes_S
   apply eq_one_of_trivial_on_quotient zGroup zGroup_le_center commutator_lyC
   intro c
   rw [← QuotientGroup.eq]
-  have := hγ (lyCoverEquiv (c : lyC ⧸ zGroup))
+  have := hγ (lyCoverEquiv (c : lyC lySeed ⧸ zGroup))
   simp only [MulEquiv.trans_apply, MulEquiv.symm_apply_apply] at this
   have h := lyCoverEquiv.injective this
   rw [quotAut_mk, quotAut_mk] at h
@@ -163,7 +164,7 @@ theorem sq_eq_one_of_fixes_S
   exact h.symm
 
 theorem isPGroup_fixes_S :
-    IsPGroup 2 (pointwiseFixingAut (lyS.subgroupOf lyC)) := by
+    IsPGroup 2 (pointwiseFixingAut ((lyS lySeed).subgroupOf (lyC lySeed))) := by
   intro β
   refine ⟨1, ?_⟩
   apply Subtype.ext

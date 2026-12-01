@@ -57,7 +57,8 @@ theorem eq_lE_of_isComponentOf {L' : Subgroup EC}
     have : Subsingleton ↥L' := by rw [hbot]; infer_instance
     have : IsSimpleGroup (↥L' ⧸ Subgroup.center ↥L') := h.2.2.2
     have : Nontrivial (↥L' ⧸ Subgroup.center ↥L') := inferInstance
-    have : Subsingleton (↥L' ⧸ Subgroup.center ↥L') := inferInstance
+    have : Subsingleton (↥L' ⧸ Subgroup.center ↥L') :=
+      Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (Subgroup.center ↥L'))
     obtain ⟨a, b, hab⟩ :=
       (inferInstance : Nontrivial (↥L' ⧸ Subgroup.center ↥L')).exists_pair_ne
     exact hab (Subsingleton.elim a b)

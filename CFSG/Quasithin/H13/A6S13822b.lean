@@ -22,11 +22,11 @@ omit [Finite G] in
 theorem eq_one_of_perfect_of_solvable {Q : Type*} [Group Q] (hperf : commutator Q = ⊤)
     [hs : Group.IsSolvable Q] (q : Q) : q = 1 := by
   obtain ⟨n, hn⟩ := hs.solvable
-  have htop : ∀ k, derivedSeries Q k = ⊤ := by
+  have htop : ∀ k, Subgroup.derivedSeries Q k = ⊤ := by
     intro k
     induction k with
     | zero => rfl
-    | succ k ih => rw [derivedSeries_succ, ih, ← commutator_def, hperf]
+    | succ k ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hperf]
   rw [htop n] at hn
   have : q ∈ (⊥ : Subgroup Q) := hn ▸ Subgroup.mem_top q
   exact (Subgroup.mem_bot).1 this
@@ -125,7 +125,7 @@ theorem comm_eq_of_not_le {K X : Subgroup G} (hq : CFSG.IsQuasisimple (↥K ⧸ 
     have hδ : ∀ k' : ↥K, δ k' = 1 := by
       intro k'
       have hmem : k' ∈ commutator ↥K := hperfK ▸ Subgroup.mem_top k'
-      exact Abelianization.commutator_subset_ker δ hmem
+      exact Group.Abelianization.commutator_le_ker δ hmem
     have h1 := congrArg Subtype.val (hδ ⟨k, hk⟩)
     have h3 : π ⟨⁅k, x⁆, hcK ⟨k, hk⟩⟩ = 1 := h1
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_iff] at h3

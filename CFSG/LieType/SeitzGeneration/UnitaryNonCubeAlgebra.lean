@@ -37,8 +37,8 @@ theorem eq_zero_of_aeval_eq_zero {T : Module.End K V} {α : K}
   have hcop : IsCoprime (X ^ 3 - C α : K[X]) p := (Irreducible.coprime_iff_not_dvd hirr).2 hndvd
   obtain ⟨a, b, hab⟩ := hcop
   have h1 := congrArg (fun q : K[X] => aeval T q v) hab
-  simp only [map_add, map_mul, map_one, LinearMap.add_apply, Module.End.mul_apply,
-    Module.End.one_apply, map_sub, map_pow, aeval_X, aeval_C] at h1
+  simp only [map_add, map_mul, map_one, LinearMap.add_apply, mul_apply_eq_comp,
+    one_apply_eq_self, map_sub, map_pow, aeval_X, aeval_C] at h1
   rw [hpv, hT] at h1
   simp at h1
   exact hv h1.symm
@@ -88,7 +88,7 @@ theorem iSup_eigenspace_eq_top {Y : Module.End K V} {ν ζ : K} (hζ : ζ ^ 2 + 
   have hY3 : ∀ v, Y (Y (Y v)) = ν ^ 3 • v := by
     intro v
     have := congrArg (fun T : Module.End K V => T v) hY
-    simpa [pow_succ, Module.End.mul_apply, Algebra.algebraMap_eq_smul_one] using this
+    simpa [pow_succ, mul_apply_eq_comp, Algebra.algebraMap_eq_smul_one] using this
   rw [eq_top_iff]
   intro v _
   set lam : Fin 3 → K := fun j => ν * ζ ^ (j : ℕ) with hlam

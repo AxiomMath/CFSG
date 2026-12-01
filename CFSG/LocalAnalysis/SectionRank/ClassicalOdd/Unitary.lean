@@ -72,22 +72,22 @@ variable {σ u}
 
 theorem uM₁_mul_uM₁ (hu : σ u * u = -1) : uM₁ σ u * uM₁ σ u = -uM₂ σ u := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [uM₁, uM₂, mul_apply, Fin.sum_univ_three] <;>
+  fin_cases i <;> fin_cases j <;> simp [uM₁, uM₂] <;>
     linear_combination -hu
 
 theorem uM₁_mul_uM₂ (hu : σ u * u = -1) : uM₁ σ u * uM₂ σ u = 0 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [uM₁, uM₂, mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp [uM₁, uM₂]
   linear_combination hu
 
 theorem uM₂_mul_uM₁ (hu : σ u * u = -1) : uM₂ σ u * uM₁ σ u = 0 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [uM₁, uM₂, mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp [uM₁, uM₂]
   linear_combination -hu
 
 theorem uM₂_mul_uM₂ (hu : σ u * u = -1) : uM₂ σ u * uM₂ σ u = 0 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [uM₂, mul_apply, Fin.sum_univ_three] <;>
+  fin_cases i <;> fin_cases j <;> simp [uM₂] <;>
     linear_combination hu
 
 theorem hstar_uM₁ (hσ : ∀ x, σ (σ x) = x) : hstar σ (uM₁ σ u) = -uM₁ σ u := by

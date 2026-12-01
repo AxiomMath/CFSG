@@ -37,10 +37,10 @@ theorem QN_extraspecial : IsExtraspecialPGroup 2 D.QN :=
   CFSG.RankThree.PartOne.Torsion37.isExtraspecialPGroup_of_mulEquiv
     (subgroupOfEquivOfLe D.le_N).symm D.extraspecial
 
-instance instModuleQt : Module (ZMod 2) (Additive (Abelianization D.QN)) :=
+instance instModuleQt : Module (ZMod 2) (Additive (Group.Abelianization D.QN)) :=
   CFSG.GroupTheory.extraspecialQuotientModule D.QN_extraspecial
 
-abbrev Qt : Type _ := Additive (Abelianization D.QN)
+abbrev Qt : Type := Additive (Group.Abelianization D.QN)
 
 @[expose] def ofG (a : G) (ha : a ∈ D.Q₁) : D.QN := ⟨⟨a, D.le_N ha⟩, ha⟩
 
@@ -107,10 +107,10 @@ theorem mem_zpowers_z_iff {a : G} : a ∈ zpowers D.z ↔ a = 1 ∨ a = D.z := b
 
 open Classical in
 @[expose] noncomputable def cl (a : G) : D.Qt :=
-  if ha : a ∈ D.Q₁ then Additive.ofMul (Abelianization.of (D.ofG a ha)) else 0
+  if ha : a ∈ D.Q₁ then Additive.ofMul (Group.Abelianization.of (D.ofG a ha)) else 0
 
 theorem cl_of_mem {a : G} (ha : a ∈ D.Q₁) :
-    D.cl a = Additive.ofMul (Abelianization.of (D.ofG a ha)) := by
+    D.cl a = Additive.ofMul (Group.Abelianization.of (D.ofG a ha)) := by
   simp only [cl, ha, ↓reduceDIte]
 
 theorem cl_mul {a b : G} (ha : a ∈ D.Q₁) (hb : b ∈ D.Q₁) : D.cl (a * b) = D.cl a + D.cl b := by
@@ -119,7 +119,7 @@ theorem cl_mul {a b : G} (ha : a ∈ D.Q₁) (hb : b ∈ D.Q₁) : D.cl (a * b) 
 
 theorem cl_one : D.cl 1 = 0 := by
   rw [D.cl_of_mem (one_mem _)]
-  exact congrArg Additive.ofMul (map_one Abelianization.of)
+  exact congrArg Additive.ofMul (map_one Group.Abelianization.of)
 
 theorem cl_inv {a : G} (ha : a ∈ D.Q₁) : D.cl a⁻¹ = D.cl a := by
   have h := D.cl_mul (inv_mem ha) ha
@@ -293,7 +293,7 @@ theorem q_nondegenerate : D.q.polarBilin.Nondegenerate :=
 
 theorem q_cl_eq_zero_iff {a : G} (ha : a ∈ D.Q₁) : D.q (D.cl a) = 0 ↔ a ^ 2 = 1 := by
   rw [D.cl_of_mem ha]
-  change extraspecialQuadForm D.QN_extraspecial (Additive.ofMul (Abelianization.of _)) = 0 ↔ _
+  change extraspecialQuadForm D.QN_extraspecial (Additive.ofMul (Group.Abelianization.of _)) = 0 ↔ _
   rw [extraspecialQuadForm_apply]
   have e : (D.ofG a ha) ^ 2 = 1 ↔ a ^ 2 = 1 := by
     constructor
@@ -336,7 +336,7 @@ noncomputable abbrev O : Subgroup (D.Qt ≃ₗ[ZMod 2] D.Qt) :=
 theorem ρ_cl (g : D.N) {a : G} (ha : a ∈ D.Q₁) :
     ((D.ρ g : D.O) : D.Qt ≃ₗ[ZMod 2] D.Qt) (D.cl a) = D.cl ((g : G) * a * (g : G)⁻¹) := by
   rw [D.cl_of_mem ha, D.cl_of_mem (D.conj_mem g.2 ha)]
-  change Additive.ofMul (Abelianization.of (conjAut D.QN_normal g (D.ofG a ha))) = _
+  change Additive.ofMul (Group.Abelianization.of (conjAut D.QN_normal g (D.ofG a ha))) = _
   congr 2
 
 theorem ρ_eq_one_of_mem {g : D.N} (hg : (g : G) ∈ D.Q₁) : D.ρ g = 1 := by
@@ -363,10 +363,10 @@ theorem exists_mem_of_ρ_eq_one {g : D.N} (hg : D.ρ g = 1) :
   have hfix : ∀ x : D.QN, (conjAut hQn g x) * x⁻¹ ∈ center D.QN := by
     intro x
     have h := congrArg (fun r : D.O => (r : D.Qt ≃ₗ[ZMod 2] D.Qt)
-      (Additive.ofMul (Abelianization.of x))) hg
-    simp only [OneMemClass.coe_one, LinearEquiv.coe_one, id] at h
-    change Additive.ofMul (Abelianization.of (conjAut hQn g x)) =
-      Additive.ofMul (Abelianization.of x) at h
+      (Additive.ofMul (Group.Abelianization.of x))) hg
+    simp only [OneMemClass.coe_one, FunLike.coe_one_eq_id, id] at h
+    change Additive.ofMul (Group.Abelianization.of (conjAut hQn g x)) =
+      Additive.ofMul (Group.Abelianization.of x) at h
     rw [← ofMul_of_eq_zero_iff hQ, ofMul_of_mul, h, ← ofMul_of_mul, mul_inv_cancel, map_one]
     rfl
   let μ : D.QN →* Multiplicative (ZMod 2) :=
@@ -376,14 +376,14 @@ theorem exists_mem_of_ρ_eq_one {g : D.N} (hg : D.ρ g = 1) :
         rfl
       map_mul' := fun x y => by
         rw [ind_conj_mul_inv_mul hQ hQn hfix, ofAdd_add] }
-  let μ' : D.Qt →+ ZMod 2 := MonoidHom.toAdditive (Abelianization.lift μ)
+  let μ' : D.Qt →+ ZMod 2 := MonoidHom.toAdditive (Group.Abelianization.lift μ)
   have : Module.Finite (ZMod 2) D.Qt := Module.Finite.of_finite
   obtain ⟨u, hu⟩ := (LinearMap.BilinForm.toDual (extraspecialQuadForm hQ).polarBilin
     (extraspecialQuadForm_nondegenerate hQ)).surjective (AddMonoidHom.toZModLinearMap 2 μ')
   obtain ⟨c, rfl⟩ := exists_ofMul_of u
   have key : ∀ x : D.QN, conjAut hQn g x * x⁻¹ = ⁅c, x⁆ := by
     intro x
-    have h := LinearMap.congr_fun hu (Additive.ofMul (Abelianization.of x))
+    have h := LinearMap.congr_fun hu (Additive.ofMul (Group.Abelianization.of x))
     rw [LinearMap.BilinForm.toDual_def, polarBilin_apply_apply,
       polar_extraspecialQuadForm_apply] at h
     have h' : ind ⁅c, x⁆ = ind (conjAut hQn g x * x⁻¹) := h

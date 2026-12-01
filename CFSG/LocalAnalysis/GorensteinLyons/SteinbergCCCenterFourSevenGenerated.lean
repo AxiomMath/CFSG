@@ -205,14 +205,14 @@ theorem conjEnd_eq_one_iff (h : H) :
   · intro h1 q
     have h2 := congrArg (fun f : Module.End (ZMod 2) (Additive (Q ⧸ center Q)) =>
       f (Additive.ofMul (q : Q ⧸ center Q))) h1
-    simp only [conjEnd_ofMul_mk, Module.End.one_apply] at h2
+    simp only [conjEnd_ofMul_mk, one_apply_eq_self] at h2
     have h3 : ((MulAut.conjNormal h q : Q) : Q ⧸ center Q) = (q : Q ⧸ center Q) :=
       Additive.ofMul.injective h2
     rw [eq_comm, QuotientGroup.eq] at h3
     exact ⟨_, h3, by simp [MulAut.conjNormal_apply]⟩
   · intro h1
     refine ext_quot Q fun q => ?_
-    rw [conjEnd_ofMul_mk, Module.End.one_apply]
+    rw [conjEnd_ofMul_mk, one_apply_eq_self]
     congr 1
     obtain ⟨c, hc, hc'⟩ := h1 q
     rw [eq_comm, QuotientGroup.eq]

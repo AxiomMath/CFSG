@@ -27,7 +27,6 @@ theorem card_graphFixedRootGroup_D4_borel {K : Type} [Field K] [Finite K] (σ : 
     Nat.card (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) =
       Nat.card (graphFixedRootBorel TwistTag.D4 K σ.toRingHom) *
         (geomSum 2 3 (2 ^ n) * (geomSum 3 4 (2 ^ n) * geomSum 2 1 (2 ^ n))) := by
-  have : Fintype (WeylGroup TwistTag.D4.tag) := Fintype.ofFinite _
   rw [card_graphFixedRootGroup_eq_borel_mul σ.surjective
     (card_orbitField Nat.prime_two hn hK hσc), sum_length_relWeylTwist_D4]
 

@@ -341,7 +341,7 @@ theorem solvable_fixed_generation {actor group : Type*}
   classical
   generalize order_eq : Nat.card group = order
   induction order using Nat.strong_induction_on generalizing group with
-  | h order induction_hypothesis =>
+  | ind order induction_hypothesis =>
       by_cases trivial : Subsingleton group
       · let := trivial
         intro subgroup _ _

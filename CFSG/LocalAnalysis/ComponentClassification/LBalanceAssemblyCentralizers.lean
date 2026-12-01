@@ -109,6 +109,7 @@ theorem le_of_perfect_le_sup_zpowers {Y L : Subgroup X} {x : X}
   have : IsMulCommutative f.range := ⟨⟨fun a b => Subtype.ext (hcomm a b)⟩⟩
   have : Group.IsPerfect f.range := Group.IsPerfect.range f
   intro l hl
+  have : Subsingleton f.range := Group.IsPerfect.subsingleton_of_isMulCommutative
   have h1 : f ⟨l, hl⟩ = 1 :=
     congrArg Subtype.val
       (Subsingleton.elim (⟨f ⟨l, hl⟩, MonoidHom.mem_range.mpr ⟨_, rfl⟩⟩ : f.range) 1)
@@ -123,7 +124,7 @@ variable {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
 theorem lBalancePLayer_centralizer_le (hX : SchreierSections X) (P : Subgroup X)
     (hP : IsPGroup p P) : lBalancePLayer p (centralizer (P : Set X)) ≤ lBalancePLayer p ⊤ := by
   induction hn : Nat.card P using Nat.strong_induction_on generalizing P with
-  | h n ih =>
+  | _ n ih =>
   by_cases hbot : P = ⊥
   · subst hbot
     have htop : centralizer ((⊥ : Subgroup X) : Set X) = ⊤ :=

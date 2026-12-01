@@ -91,7 +91,7 @@ theorem rootSubgroup_v_inf_commutator_eq_bot :
     intro d
     refine sup_le ?_ fun l hl => mem_centralizer_singleton_iff.2 (hLv l hl d).eq
     rintro _ ⟨y, rfl⟩
-    rw [mem_centralizer_singleton_iff, hθval]
+    rw [mem_centralizer_singleton_iff, hθval, commute_iff_eq]
     rw [mul_assoc, ← (commute_v_c d _).eq, ← mul_assoc, ← (commute_v_b d _).eq, mul_assoc]
   have hcomm : ⁅g2ShortCent K, g2ShortCent K⁆ ≤ θ.range ⊔ g2RankOne K g2ia := by
     have hdec : ∀ x ∈ g2ShortCent K, ∃ d : K, ∃ n ∈ θ.range ⊔ g2RankOne K g2ia,

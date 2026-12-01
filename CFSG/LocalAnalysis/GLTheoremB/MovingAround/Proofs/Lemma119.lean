@@ -178,7 +178,7 @@ theorem l119_barX_gLBConj {g : G} (hg : g ∈ C) (_hH : H ≤ C) :
       have key : (gC⁻¹ * h * gC)⁻¹ * c = gC⁻¹ * (h⁻¹ * (gC * c * gC⁻¹)) * (gC⁻¹)⁻¹ := by
         group
       rw [key]
-      exact Subgroup.Normal.conj_mem (GLAPPrimeCore.normal p ↥C) _ hn gC⁻¹
+      exact Subgroup.Normal.conj_mem (H := GLAPPrimeCore p ↥C) _ hn gC⁻¹
 
 end Conj
 
@@ -244,12 +244,12 @@ theorem l119_normal_le_center {Z : Type} [Group Z] (hZ : CFSG.Open.IsQuasisimple
       have hx : ∃ c ∈ Subgroup.center Z, (QuotientGroup.mk x : Z ⧸ W) = QuotientGroup.mk c := by
         obtain ⟨w, hw, c, hc, rfl⟩ := hcov x
         refine ⟨c, hc, (QuotientGroup.eq).2 ?_⟩
-        have := Subgroup.Normal.conj_mem hWn _ (W.inv_mem hw) c⁻¹
+        have := Subgroup.Normal.conj_mem (H := W) _ (W.inv_mem hw) c⁻¹
         simpa using this
       have hy : ∃ c ∈ Subgroup.center Z, (QuotientGroup.mk y : Z ⧸ W) = QuotientGroup.mk c := by
         obtain ⟨w, hw, c, hc, rfl⟩ := hcov y
         refine ⟨c, hc, (QuotientGroup.eq).2 ?_⟩
-        have := Subgroup.Normal.conj_mem hWn _ (W.inv_mem hw) c⁻¹
+        have := Subgroup.Normal.conj_mem (H := W) _ (W.inv_mem hw) c⁻¹
         simpa using this
       obtain ⟨c, hc, hxc⟩ := hx
       obtain ⟨d, hd, hyd⟩ := hy

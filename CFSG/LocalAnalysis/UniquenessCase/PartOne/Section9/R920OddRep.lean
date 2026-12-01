@@ -38,7 +38,7 @@ theorem ne_two_of_apply_eq_neg {Γ V : Type*} [Group Γ] {p : ℕ} [AddCommGroup
     [Module (ZMod p) V] (ρ : Representation (ZMod p) Γ V) {t : Γ} (ht : ∀ v, ρ t v = -v)
     (hne : ρ t ≠ 1) : p ≠ 2 := by
   rintro rfl
-  exact hne (LinearMap.ext fun v => by rw [ht, ZModModule.neg_eq_self, Module.End.one_apply])
+  exact hne (LinearMap.ext fun v => by rw [ht, ZModModule.neg_eq_self, one_apply_eq_self])
 
 theorem exists_commute_of_apply_eq_neg {Γ k V : Type*} [Group Γ] [Finite Γ] [CommRing k]
     [AddCommGroup V] [Module k V] (ρ : Representation k Γ V) (hker : IsPGroup 2 ρ.ker)
@@ -46,7 +46,7 @@ theorem exists_commute_of_apply_eq_neg {Γ k V : Type*} [Group Γ] [Finite Γ] [
     ∃ t : Γ, x * t = t * x ∧ ∀ v, ρ t v = -v := by
   have : Fact (orderOf x).Prime := ⟨hx⟩
   have hct : ∀ y : Γ, ρ (y * t₀) = ρ (t₀ * y) := fun y => LinearMap.ext fun v => by
-    rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, ht₀, ht₀, map_neg]
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, ht₀, ht₀, map_neg]
   have hk : ¬ orderOf x ∣ Nat.card ρ.ker := by
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hker
     rw [hn]

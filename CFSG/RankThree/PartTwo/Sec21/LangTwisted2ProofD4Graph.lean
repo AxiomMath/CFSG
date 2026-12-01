@@ -150,7 +150,7 @@ theorem AdRel.one (μ : L) : AdRel μ 1 1 := fun X => by simp
 
 theorem AdRel.mul {μ : L} {m m' : ModGL TwistTag.D4.tag L} {G G' : GL (Fin 3) L}
     (h : AdRel μ m G) (h' : AdRel μ m' G') : AdRel μ (m * m') (G * G') := fun X => by
-  rw [Units.val_mul, Module.End.mul_apply, h', h, _root_.mul_inv_rev, Units.val_mul,
+  rw [Units.val_mul, mul_apply_eq_comp, h', h, _root_.mul_inv_rev, Units.val_mul,
     Units.val_mul]
   simp only [Matrix.mul_assoc]
 
@@ -180,7 +180,7 @@ theorem AdRel.mem_center [CharP L 2] {μ : L} {H : GL (Fin 3) L} (h : AdRel μ 1
     set Hm := (H : Matrix (Fin 3) (Fin 3) L)
     set Hi := ((H⁻¹ : GL (Fin 3) L) : Matrix (Fin 3) (Fin 3) L)
     have e := h (Matrix.single i j 1)
-    rw [Units.val_one, Module.End.one_apply] at e
+    rw [Units.val_one, one_apply_eq_self] at e
     have hZ : secThL μ 0 (Hm * Matrix.single i j 1 * Hi - Matrix.single i j 1) = 0 := by
       rw [map_sub, ← e, sub_self]
     have hsc := eq_smul_one_of_secThL_eq_zero μ hZ

@@ -136,7 +136,7 @@ theorem case2_core (h : Data D₁ D₂ J N) (hs : B56Setting D N) {A : Type} [Co
     refine (J ⊔ P).mul_mem ((J ⊔ P).mul_mem ?_ ?_) ?_
     · exact (le_sup_right : P ≤ J ⊔ P) (hcomm g a)
     · exact (le_sup_left : J ≤ J ⊔ P) ha
-    · exact (le_sup_right : P ≤ J ⊔ P) (Subgroup.Normal.conj_mem inferInstance b hb g)
+    · exact (le_sup_right : P ≤ J ⊔ P) (Subgroup.Normal.conj_mem (H := P) b hb g)
   have hNR : N ≤ J ⊔ P := by
     rw [h.eq]
     exact Subgroup.normalClosure_le_normal (le_sup_left : J ≤ J ⊔ P)

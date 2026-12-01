@@ -93,7 +93,7 @@ theorem inf_pPrimeCoreOf_le (h : Ctx71 G z S U u) {H : Subgroup G} (hSH : S ≤ 
   have hWodd : Odd (Nat.card W) := odd_card_of_le inf_le_left (odd_card_pPrimeCoreOf' _)
   have hWC : barIn H W ≤ C := by
     rintro _ ⟨w, hw, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     exact (mem_centralizer_singleton_iff.mp

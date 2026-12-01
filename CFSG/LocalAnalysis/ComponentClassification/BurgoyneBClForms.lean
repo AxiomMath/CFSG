@@ -86,7 +86,7 @@ theorem coord4_transpose_mul_diag (h4 : 4 ≤ n) {w : Fin n → K}
   rw [Matrix.one_mul]
   ext a j
   rw [mul_diagonal, coord4, transpose_submatrix, transpose_one, submatrix_apply, id,
-    one_apply]
+    Matrix.one_apply]
   split_ifs with h
   · rw [← h, hw, mul_one]
   · rw [zero_mul]
@@ -95,7 +95,7 @@ theorem diag_mul_coord4 (h4 : 4 ≤ n) {w : Fin n → K} (hw : ∀ a : Fin 4, w 
     diagonal w * coord4 (K := K) h4 = (coord4 (K := K) h4)ᵀᵀ * (1 : Matrix (Fin 4) (Fin 4) K) := by
   rw [transpose_transpose, Matrix.mul_one]
   ext j a
-  rw [diagonal_mul, coord4, submatrix_apply, id, one_apply]
+  rw [diagonal_mul, coord4, submatrix_apply, id, Matrix.one_apply]
   split_ifs with h
   · rw [h, hw, one_mul]
   · rw [mul_zero]

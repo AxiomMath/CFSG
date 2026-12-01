@@ -90,9 +90,9 @@ theorem exists_nontrivial_simple_subquotient (hperf : commutator G = ⊤) :
     have h1 : ρ a (ρ b v - v) = ρ b v - v := ha a _ (hb b v)
     have h2 : ρ b (ρ a v - v) = ρ a v - v := ha b _ (hb a v)
     rw [map_sub, sub_eq_iff_eq_add] at h1 h2
-    rw [Module.End.mul_apply, Module.End.mul_apply, h1, h2]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, h1, h2]
     abel
-  exact hgv (by rw [rep_trivial_of_commute hperf ρ hcomm g, Module.End.one_apply])
+  exact hgv (by rw [rep_trivial_of_commute hperf ρ hcomm g, one_apply_eq_self])
 
 end NontrivialFactor
 

@@ -57,7 +57,7 @@ theorem extraspecial_quotient_of_embed {X : Type} [Group X] {Lb K : Subgroup X} 
 
 end Embed
 
-theorem row17_false_of_m3 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
+theorem row17_false_of_m3
     (h113 : StageLemma14113) (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G}
     (c : Ctx15316 T Mc M V₁ V₂ Yp I L t) (hq : IsLnTwoQuot L 3) (c12 : Concl15312Two Yp L)
@@ -133,7 +133,7 @@ theorem row17_false_of_m3 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
       (isPSL_modO2_of_map K.subtype K.subtype_injective Lk h1)
   have hLG : L ≤ L ⊔ Sgp153 T V₁ := le_sup_left
   have hGL : L ⊔ Sgp153 T V₁ ≤ Subgroup.normalizer (L : Set G) := CD.L3YC.sup_le_normalizer hSL
-  rcases row17_J hM3 hBperf hNB hPSLB with ⟨ω, hω⟩ | ⟨hBle, hext⟩
+  rcases row17_J (CFSG.QuasithinUnique.Ch1.SporLat.M24.m24Lat_of_cert) hM3 hBperf hNB hPSLB with ⟨ω, hω⟩ | ⟨hBle, hext⟩
   ·
     let ι₁ : J →* (↥H ⧸ CFSG.pCore 2 ↥H) := K.subtype.comp ψ.symm.toMonoidHom
     have hι₁ : Function.Injective ι₁ := K.subtype_injective.comp ψ.symm.injective
@@ -157,7 +157,7 @@ theorem row17_false_of_m3 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
       (CFSG.Quasithin.J4Fam.isPGroup_ker_comp _ _
         (Stellmacher.PU.L3YC.isPGroup_ker_toModO2Image hLH) hφk) hVe hV7
 
-theorem row17_false [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
+theorem row17_false
     (h113 : StageLemma14113) (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G}
     (c : Ctx15316 T Mc M V₁ V₂ Yp I L t) (hq : IsLnTwoQuot L 3) (c12 : Concl15312Two Yp L)

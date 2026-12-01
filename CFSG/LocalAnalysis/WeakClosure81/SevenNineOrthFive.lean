@@ -93,7 +93,7 @@ private theorem coeff_s_eq (α γ : ZMod 5) : 2 * α + 4 * γ = -γ - 3 * α := 
   revert α γ
   decide
 
-variable [Fact (Nat.Prime 5)] {f : LinearMap.BilinForm (ZMod 5) (Fin 4 → ZMod 5)}
+variable {f : LinearMap.BilinForm (ZMod 5) (Fin 4 → ZMod 5)}
   (F : OrthFrameFive f)
 
 private theorem a_orth_b : f F.a F.b = 0 := by rw [F.symm, F.b_orth_a]

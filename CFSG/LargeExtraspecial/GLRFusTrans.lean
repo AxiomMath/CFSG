@@ -149,7 +149,7 @@ theorem apply_K (hM : Mixed S X A B k α β) {e : S.O} (he : e ∈ S.Lbar k ⊓ 
   have he' := hM.conj_mem_E' ht htα htβ he
   have hcomm : (e : S.Qt ≃ₗ[ZMod 2] S.Qt) u =
       (t : S.Qt ≃ₗ[ZMod 2] S.Qt) (((t⁻¹ * e * t : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) u₀) := by
-    rw [← htu, ← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← Subgroup.coe_mul,
+    rw [← htu, ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← Subgroup.coe_mul,
       ← Subgroup.coe_mul, show t * (t⁻¹ * e * t) = e * t by group]
   rw [hcomm, ← htu, ← map_sub]
   rcases mem_span_singleton_iff.mp (hfix _ he') with h0 | h1

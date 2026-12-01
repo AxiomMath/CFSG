@@ -60,7 +60,7 @@ theorem ne_bot_of_assembly_isQuasisimple {K : Subgroup C} (hK : Assembly.IsQuasi
     have : Subsingleton ↥(⊥ : Subgroup C) := by
       refine ⟨fun x y => Subtype.ext ?_⟩
       rw [(Subgroup.mem_bot.1 x.2), (Subgroup.mem_bot.1 y.2)]
-    infer_instance
+    exact Quotient.instSubsingletonQuotient _
   exact not_nontrivial _ (IsSimpleGroup.toNontrivial (G := ↥(⊥ : Subgroup C) ⧸
     center ↥(⊥ : Subgroup C)))
 

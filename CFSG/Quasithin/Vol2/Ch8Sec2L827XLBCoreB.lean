@@ -76,7 +76,7 @@ private theorem idem_zero_eq_zero_of_fixed {p : ℕ} [Fact p.Prime] {F : Type*} 
   intro x
   have h := congrArg (fun L : Module.End F M => L v)
     (rho_mul_idem hζ ρ hρadd (0 : Module.Dual (ZMod p) E) x)
-  simp only [Module.End.mul_apply, chi_dual_zero, one_smul] at h
+  simp only [mul_apply_eq_comp, chi_dual_zero, one_smul] at h
   exact h
 
 private theorem idem_apply_eq_zero_of_fixed {p : ℕ} [Fact p.Prime] {F : Type*} [Field F]
@@ -85,7 +85,7 @@ private theorem idem_apply_eq_zero_of_fixed {p : ℕ} [Fact p.Prime] {F : Type*}
     (hρadd : ∀ x y : E, ρ (x + y) = ρ x * ρ y) (f : Module.Dual (ZMod p) E) (y : E) (w : M)
     (hw : ρ y w = w) (hf : chi ζ f y ≠ 1) : idem ζ ρ f w = 0 := by
   have h := congrArg (fun L : Module.End F M => L w) (idem_mul_rho_comm hζ ρ hρadd f y)
-  simp only [Module.End.mul_apply, LinearMap.smul_apply, hw] at h
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply, hw] at h
   have h2 : (1 - chi ζ f y) • idem ζ ρ f w = 0 := by
     rw [sub_smul, one_smul, ← h, sub_self]
   exact (smul_eq_zero.mp h2).resolve_left (sub_ne_zero.mpr (Ne.symm hf))
@@ -163,7 +163,7 @@ private theorem finrank_iSup_range_idem_eq {p : ℕ} [Fact p.Prime] {F : Type*} 
         rw [idem_mul_idem hζ hpF hE ρ hρadd g f]
         simp [hfg]
       have hu := congrArg (fun L : Module.End F M => L u) hm
-      simp only [Module.End.mul_apply, LinearMap.zero_apply] at hu
+      simp only [mul_apply_eq_comp, LinearMap.zero_apply] at hu
       exact hu
     have hdisj : LinearMap.range (idem ζ ρ g) ⊓ (⨆ f ∈ T, LinearMap.range (idem ζ ρ f)) = ⊥ := by
       rw [eq_bot_iff]
@@ -174,7 +174,7 @@ private theorem finrank_iSup_range_idem_eq {p : ℕ} [Fact p.Prime] {F : Type*} 
         simp
       have h1 : idem ζ ρ g (idem ζ ρ g v) = idem ζ ρ g v := by
         have := congrArg (fun L : Module.End F M => L v) hsq
-        simpa only [Module.End.mul_apply] using this
+        simpa only [mul_apply_eq_comp] using this
       rw [h1] at h0
       rw [Submodule.mem_bot]
       exact h0
@@ -193,10 +193,10 @@ private theorem ker_sub_le_iSup_range_idem {p : ℕ} [Fact p.Prime] {F : Type*} 
     LinearMap.ker (ρ y - 1) ≤ ⨆ f ∈ T, LinearMap.range (idem ζ ρ f) := by
   classical
   intro w hw
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hw
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hw
   have hsumw : ∑ f : Module.Dual (ZMod p) E, idem ζ ρ f w = w := by
     have h := congrArg (fun L : Module.End F M => L w) (sum_idem hζ hpF hE ρ hρ0)
-    simpa only [LinearMap.sum_apply, Module.End.one_apply] using h
+    simpa only [LinearMap.sum_apply, one_apply_eq_self] using h
   have hsubs : ∑ f ∈ T, idem ζ ρ f w = w :=
     (Finset.sum_subset (Finset.subset_univ T) fun f _ hf => hT f hf w hw).trans hsumw
   rw [← hsubs]

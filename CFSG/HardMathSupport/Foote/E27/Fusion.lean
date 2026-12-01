@@ -21,8 +21,7 @@ theorem card_centralizer_aut {G : Type*} [Group G] (φ : G ≃* G) (x : G) :
     constructor
     · rintro ⟨w, hw, rfl⟩
       rw [mem_centralizer_singleton_iff] at hw
-      simp only [MulEquiv.coe_toMonoidHom]
-      rw [← map_mul, ← map_mul, hw]
+      simpa using hw.map (φ : G →* G)
     · intro hy
       refine ⟨φ.symm y, ?_, by simp⟩
       rw [mem_centralizer_singleton_iff]

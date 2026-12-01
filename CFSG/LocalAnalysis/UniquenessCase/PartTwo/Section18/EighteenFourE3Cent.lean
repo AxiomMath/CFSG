@@ -294,8 +294,8 @@ private theorem exists_central_pair_of_sylow_three {B : Type} [Group B] [Finite 
   have hPL₀card : Nat.card ↥(P ⊓ L₀) = 3 := by
     rw [hPL₀syl.card_eq, hcardL₀, Nat.factorization_def _ Nat.prime_three]
     rw [show (60 : ℕ) = 20 * 3 by norm_num,
-      padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.eq_zero_of_not_dvd (by norm_num), padicValNat.self] <;>
+      Nat.multiplicity_mul (by norm_num) (by norm_num),
+      multiplicity_eq_zero_of_not_dvd (by norm_num), Nat.multiplicity_self] <;>
       norm_num
   obtain ⟨rP, hrPord⟩ :=
     exists_prime_orderOf_dvd_card' (G := ↥(P ⊓ L₀)) 3 (by rw [hPL₀card])

@@ -91,10 +91,11 @@ theorem closure_eq_top_of_conj {α : MulAut G} {x h : G} (hh : α h = h)
   rintro g (hg | hg)
   · rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hg
     have hg' : h⁻¹ * g * h ∈ Subgroup.centralizer ({x} : Set G) := by
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      have e : h⁻¹ * g * h * x = h⁻¹ * (g * (h * x * h⁻¹)) * h := by group
-      have e' : x * (h⁻¹ * g * h) = h⁻¹ * ((h * x * h⁻¹) * g) * h := by group
-      rw [e, e', hg]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+      have hgeq : g * (h * x * h⁻¹) = (h * x * h⁻¹) * g := hg.eq
+      calc h⁻¹ * g * h * x = h⁻¹ * (g * (h * x * h⁻¹)) * h := by group
+        _ = h⁻¹ * ((h * x * h⁻¹) * g) * h := by rw [hgeq]
+        _ = x * (h⁻¹ * g * h) := by group
     have hgM : h⁻¹ * g * h ∈ M := Subgroup.subset_closure (Or.inl hg')
     have : g = h * (h⁻¹ * g * h) * h⁻¹ := by group
     rw [SetLike.mem_coe, this]

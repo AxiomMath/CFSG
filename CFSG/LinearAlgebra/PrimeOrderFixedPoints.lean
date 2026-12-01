@@ -19,11 +19,11 @@ variable {G W : Type*} [Group G] [AddCommGroup W] [Module (ZMod 2) W] [Finite W]
   smul g x := Multiplicative.ofAdd (ρ g x.toAdd)
   one_smul x := by
     change Multiplicative.ofAdd (ρ 1 x.toAdd) = x
-    rw [map_one, Module.End.one_apply, ofAdd_toAdd]
+    rw [map_one, one_apply_eq_self, ofAdd_toAdd]
   mul_smul g h x := by
     change Multiplicative.ofAdd (ρ (g * h) x.toAdd) =
       Multiplicative.ofAdd (ρ g (ρ h x.toAdd))
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
   smul_one g := by
     change Multiplicative.ofAdd (ρ g (0 : W)) = 1
     rw [map_zero, ofAdd_zero]

@@ -38,7 +38,7 @@ theorem aeval_apply_mem {T : Module.End K V} {U : Submodule K V} (hU : ∀ u ∈
     rw [map_add, LinearMap.add_apply]
     exact U.add_mem hf hg
   | monomial n c =>
-    rw [aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply]
+    rw [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply]
     exact U.smul_mem c (CoordSU.pow_apply_mem hU n hu)
 
 theorem frame_single_sub_mem [FiniteDimensional K V] (F : SevOm.Frame Q p A r) (j : Fin r)
@@ -79,7 +79,7 @@ theorem frame_apply_eq_pow [NeZero p] (F : SevOm.Frame Q p A r) (β : Fin r → 
       Multiplicative (Fin r → ZMod p)) j = 0 := by
     rw [toAdd_ofAdd, Pi.sub_apply, Pi.smul_apply, Pi.single_eq_same, nsmul_eq_mul, mul_one,
       ZMod.natCast_zmod_val, sub_self]
-  rw [h1, LinearEquiv.mul_apply, F.triv _ j h2 u hu]
+  rw [h1, mul_apply_eq_comp, F.triv _ j h2 u hu]
 
 end Pieces
 
@@ -150,15 +150,15 @@ theorem frame_align (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (hp : p.Pri
     | zero => intro v; simp
     | succ n ih =>
       intro v
-      rw [pow_succ', LinearEquiv.mul_apply, hint, ih, pow_succ', LinearEquiv.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp, hint, ih, pow_succ', mul_apply_eq_comp]
   set P : K[X] := h * reciprocalPolynomial h with hP
   have hPorb : ∀ u ∈ orbitSpace x.toLinearMap h, aeval x.toLinearMap P u = 0 := by
     intro u hu
     obtain ⟨u₁, hu₁, u₂, hu₂, rfl⟩ := Submodule.mem_sup.mp hu
     have e1 : aeval x.toLinearMap P u₁ = 0 := by
-      rw [hP, mul_comm, map_mul, Module.End.mul_apply, mem_primaryComponent.mp hu₁, map_zero]
+      rw [hP, mul_comm, map_mul, mul_apply_eq_comp, mem_primaryComponent.mp hu₁, map_zero]
     have e2 : aeval x.toLinearMap P u₂ = 0 := by
-      rw [hP, map_mul, Module.End.mul_apply, mem_primaryComponent.mp hu₂, map_zero]
+      rw [hP, map_mul, mul_apply_eq_comp, mem_primaryComponent.mp hu₂, map_zero]
     rw [map_add, e1, e2, add_zero]
   have hyU : ∀ u ∈ F.U i, y.toLinearMap u ∈ F.U i := fun u hu => F.mapsTo _ i u hu
   have hR₁ : ∀ u ∈ F.U i, aeval y.toLinearMap (P.comp (X ^ (β i).val)) u = 0 := by
@@ -188,8 +188,8 @@ theorem frame_align (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (hp : p.Pri
     have h1 : aeval y.toLinearMap ((X - 1) * cyclotomic p K) u = 0 := by
       rw [mul_comm, cyclotomic_prime_mul_X_sub_one, map_sub, map_pow, aeval_X, map_one, hyp,
         sub_self, LinearMap.zero_apply]
-    rw [map_mul, Module.End.mul_apply, map_sub, aeval_X, map_one, LinearMap.sub_apply,
-      Module.End.one_apply, sub_eq_zero] at h1
+    rw [map_mul, mul_apply_eq_comp, map_sub, aeval_X, map_one, LinearMap.sub_apply,
+      one_apply_eq_self, sub_eq_zero] at h1
     exact frame_single_fpf F i hzU h1
   obtain ⟨ν, hν₁, hν₂, hν₃⟩ := CoordSU.exists_root_of_restrict hyU (F.ne_bot i) hR₁ hR₂ hR₃
   have : CharP (AlgebraicClosure K) 2 :=

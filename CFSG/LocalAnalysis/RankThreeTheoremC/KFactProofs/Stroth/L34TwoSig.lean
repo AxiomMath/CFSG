@@ -58,8 +58,8 @@ theorem twoSignalizerL34 :
     norm_num
   have hfac : (Nat.card S).factorization 3 = 2 := by
     rw [card_S, Nat.factorization_def _ Nat.prime_three,
-      show (20160 : ℕ) = 3 ^ 2 * 2240 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+      show (20160 : ℕ) = 3 ^ 2 * 2240 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
   have hsyl₀ : IsSylowOf 3 B₀ S := isSylowOf_of_card hB₀S (by rw [hfac, hB₀c]; norm_num)
   have hsyl₁ : IsSylowOf 3 B' S := isSylowOf_of_card hB'S (by rw [hfac, hB'c]; norm_num)
   obtain ⟨s, hsS, hs⟩ := hsyl₀.exists_mem_conj hsyl₁

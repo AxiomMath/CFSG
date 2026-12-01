@@ -183,7 +183,7 @@ theorem exists_lift_isModelReflectionPair {ι : Type} [Fintype ι] [DecidableEq 
     apply Matrix.toLin'.injective
     refine LinearMap.ext fun v => ?_
     rw [Matrix.toLin'_apply, Matrix.toLin'_apply, spinMatrix_mulVec, hmat v, hx,
-      LinearEquiv.mul_apply]
+      mul_apply_eq_comp]
     rw [modelReflect_eq hcoe haQ (modelReflect Q₀ b v), modelReflect_eq hcoe hbQ v,
       CFSG.ClassicalGroups.Orthogonal.reflect_apply (Q := Q) (v := a) haQ,
       CFSG.ClassicalGroups.Orthogonal.reflect_apply (Q := Q) (v := b) hbQ]
@@ -459,7 +459,7 @@ theorem modelReflectionPair_sq {g₀ : ↥(StatedOmega (StatedQuadOdd 2 (ZMod 5)
         CFSG.ClassicalGroups.Orthogonal.reflect (quadOdd 2 (ZMod 5)) b := by
     apply LinearEquiv.ext
     intro v
-    rw [LinearEquiv.mul_apply, CFSG.ClassicalGroups.Orthogonal.toLinEquiv_apply, hg v,
+    rw [mul_apply_eq_comp, CFSG.ClassicalGroups.Orthogonal.toLinEquiv_apply, hg v,
       modelReflect_eq_reflect b v hb, modelReflect_eq_reflect a
         (CFSG.ClassicalGroups.Orthogonal.reflect (quadOdd 2 (ZMod 5)) b v) ha]
   have hcomm : CFSG.ClassicalGroups.Orthogonal.reflect (quadOdd 2 (ZMod 5)) a *
@@ -472,19 +472,19 @@ theorem modelReflectionPair_sq {g₀ : ↥(StatedOmega (StatedQuadOdd 2 (ZMod 5)
       CFSG.ClassicalGroups.Orthogonal.reflect (quadOdd 2 (ZMod 5)) b
         (CFSG.ClassicalGroups.Orthogonal.reflect (quadOdd 2 (ZMod 5)) a w) := by
     intro w
-    simpa only [LinearEquiv.mul_apply] using congrArg (fun f => f w) hcomm
+    simpa only [mul_apply_eq_comp] using congrArg (fun f => f w) hcomm
   have hprod : (CFSG.ClassicalGroups.Orthogonal.reflect (quadOdd 2 (ZMod 5)) a *
       CFSG.ClassicalGroups.Orthogonal.reflect (quadOdd 2 (ZMod 5)) b) *
       (CFSG.ClassicalGroups.Orthogonal.reflect (quadOdd 2 (ZMod 5)) a *
         CFSG.ClassicalGroups.Orthogonal.reflect (quadOdd 2 (ZMod 5)) b) = 1 := by
     apply LinearEquiv.ext
     intro v
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp,
       ← hcomm_fun (CFSG.ClassicalGroups.Orthogonal.reflect (quadOdd 2 (ZMod 5)) b v),
-      ← LinearEquiv.mul_apply, CFSG.ClassicalGroups.Orthogonal.reflect_mul_self]
+      ← mul_apply_eq_comp, CFSG.ClassicalGroups.Orthogonal.reflect_mul_self]
     change CFSG.ClassicalGroups.Orthogonal.reflect (quadOdd 2 (ZMod 5)) b
       (CFSG.ClassicalGroups.Orthogonal.reflect (quadOdd 2 (ZMod 5)) b v) = v
-    rw [← LinearEquiv.mul_apply, CFSG.ClassicalGroups.Orthogonal.reflect_mul_self]
+    rw [← mul_apply_eq_comp, CFSG.ClassicalGroups.Orthogonal.reflect_mul_self]
     rfl
   apply Subtype.ext
   change (g₀ : GL (Fin 2 ⊕ Fin 2 ⊕ Unit) (ZMod 5)) *
@@ -542,7 +542,7 @@ theorem reflectionPair_invariant_holds {g₀ : ↥(StatedOmega (StatedQuadOdd 2 
         CFSG.ClassicalGroups.Orthogonal.reflect Q5 b := by
     apply LinearEquiv.ext
     intro v
-    rw [LinearEquiv.mul_apply, CFSG.ClassicalGroups.Orthogonal.toLinEquiv_apply, hg v,
+    rw [mul_apply_eq_comp, CFSG.ClassicalGroups.Orthogonal.toLinEquiv_apply, hg v,
       modelReflect_eq_reflect b v hb, modelReflect_eq_reflect a
         (CFSG.ClassicalGroups.Orthogonal.reflect Q5 b v) ha]
   let x : ↥(CFSG.RankThree.Classical2.orthDerived Q5) := statedOmegaEquivOrthDerived g₀

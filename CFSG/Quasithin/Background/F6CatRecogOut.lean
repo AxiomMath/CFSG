@@ -117,7 +117,7 @@ theorem ker_conjQuotHom (hS : F618RecogSetting D) :
             _ = x * ↑a * x⁻¹ * (↑a)⁻¹ * (x * ↑b * x⁻¹ * (↑b)⁻¹) := by group }
     have hδ : δ.ker = ⊤ := by
       rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := ↥L)]
-      exact Abelianization.commutator_subset_ker δ
+      exact Group.Abelianization.commutator_le_ker δ
     have hxC : x ∈ Subgroup.centralizer (L : Set D) := by
       rw [Subgroup.mem_centralizer_iff]
       intro l hl

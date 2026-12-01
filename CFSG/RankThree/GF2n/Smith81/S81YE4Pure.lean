@@ -21,12 +21,12 @@ theorem e4V_pure_sub [CharP K 2] {x : G7 K} (hx : IsRootEltL K x) {q : V K} (hq 
   subst hqeq
   have hxact : ∀ z : V K, act7 x z = act7 p (act7 (e7Data_valid.xm K theta4 c₁) (act7 p⁻¹ z)) := by
     intro z
-    rw [hxeq, act7_mul, act7_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [hxeq, act7_mul, act7_mul, mul_apply_eq_comp, mul_apply_eq_comp]
   have hinv : ∀ z : V K, act7 p (act7 p⁻¹ z) = z := by
     intro z
     have h1 : act7 (p * p⁻¹) z = z := by
       rw [mul_inv_cancel, act7_one]; rfl
-    rw [act7_mul, LinearEquiv.mul_apply] at h1
+    rw [act7_mul, mul_apply_eq_comp] at h1
     exact h1
   have key : ∀ z : V K, act7 x z - z =
       act7 p (act7 (e7Data_valid.xm K theta4 c₁) (act7 p⁻¹ z) - act7 p⁻¹ z) := by
@@ -36,17 +36,17 @@ theorem e4V_pure_sub [CharP K 2] {x : G7 K} (hx : IsRootEltL K x) {q : V K} (hq 
     e4V_lineNF (g := p⁻¹ * g) (mul_mem (inv_mem hpLG) hgLG) hc
   have hv : act7 p⁻¹ (c • act7 g (Finsupp.single (a0 : Fin e7Data.d) 1)) =
       c₀ • act7 u (Finsupp.single μ 1) := by
-    rw [← hline, map_smul, act7_mul, LinearEquiv.mul_apply]
+    rw [← hline, map_smul, act7_mul, mul_apply_eq_comp]
   have hact_comm : ∀ (a : K) (w : V K), act7 (e7Data_valid.xm K theta4 a) (act7 u w) =
       act7 u (act7 (e7Data_valid.xm K theta4 a) w) := by
     intro a w
     calc act7 (e7Data_valid.xm K theta4 a) (act7 u w)
         = act7 (e7Data_valid.xm K theta4 a * u) w := by
-          rw [act7_mul, LinearEquiv.mul_apply]
+          rw [act7_mul, mul_apply_eq_comp]
       _ = act7 (u * e7Data_valid.xm K theta4 a) w := by
           rw [hucomm a]
       _ = act7 u (act7 (e7Data_valid.xm K theta4 a) w) := by
-          rw [act7_mul, LinearEquiv.mul_apply]
+          rw [act7_mul, mul_apply_eq_comp]
   have hxv : ∀ s : V K, act7 (e7Data_valid.xm K theta4 c₁) (c₀ • act7 u s) - c₀ • act7 u s =
       c₀ • act7 u (act7 (e7Data_valid.xm K theta4 c₁) s - s) := by
     intro s
@@ -65,7 +65,7 @@ theorem e4V_pure_sub [CharP K 2] {x : G7 K} (hx : IsRootEltL K x) {q : V K} (hq 
         Finsupp.single (shift theta4 μ) 1 := hl
     have hY : act7 p (act7 u (Finsupp.single (shift theta4 μ) 1)) =
         act7 (p * u * lamToG7 (⟨l, hlLam⟩ : ↥(Lam K))) (Finsupp.single (a0 : Fin e7Data.d) 1) := by
-      simp only [act7_mul, LinearEquiv.mul_apply, hL]
+      simp only [act7_mul, mul_apply_eq_comp, hL]
     refine ⟨p * u * lamToG7 (⟨l, hlLam⟩ : ↥(Lam K)), mul_mem (mul_mem hpLG hu) hlG,
       c₀ * c₁, mul_ne_zero hc₀ hc₁, ?_⟩
     rw [hx2]

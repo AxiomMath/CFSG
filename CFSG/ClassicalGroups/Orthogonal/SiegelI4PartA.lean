@@ -73,7 +73,7 @@ theorem six_le_finrank_and_exists_lineElt (hq : 4 ≤ Nat.card F) (hBN : BN.IsAl
     change (lineElt hBN a c).app v - v = _
     rw [lineElt_app hBN hac]
     abel
-  rw [LinearMap.sub_apply, Module.End.one_apply, e]
+  rw [LinearMap.sub_apply, one_apply_eq_self, e]
   simp only [map_add, map_smul, smul_eq_mul]
   linear_combination (BN v a * BN v c) * h2
 

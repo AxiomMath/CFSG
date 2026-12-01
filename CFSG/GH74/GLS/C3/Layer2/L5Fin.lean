@@ -151,7 +151,7 @@ instance E5F_isElementaryAbelian : CFSG.IsElementaryAbelian 2 E5F :=
 
 theorem factorization_Fgrp5_two : (Nat.card (Fgrp 5)).factorization 2 = 5 := by
   rw [card_Fgrp_eq, Nat.factorization_def _ Nat.prime_two]
-  decide +kernel
+  exact multiplicity_eq_of_dvd_of_not_dvd (k := 5) (by decide) (by decide)
 
 theorem card_T5_subgroupOf :
     Nat.card (T5.subgroupOf (Fgrp 5)) = 2 ^ (Nat.card (Fgrp 5)).factorization 2 := by

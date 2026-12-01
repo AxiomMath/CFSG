@@ -58,8 +58,8 @@ theorem injective_lmul'_of_injective_comp {k R B : Type} [Field k] [IsAlgClosed 
     have hs := DFunLike.congr_fun h12 s
     change z (s ⊗ₜ[R] 1) = z (1 ⊗ₜ[R] s) at hs
     simp [RingHom.mem_ker, hs]
-  have hbot : I = ⊥ := Submodule.eq_bot_of_le_smul_of_le_jacobson_bot I I hfg
-    (by rw [smul_eq_mul, hidem.eq]) hjac
+  have hbot : I = ⊥ := Submodule.eq_bot_of_le_smul_of_le_jacobson I I hfg
+    (by rw [smul_eq_mul, hidem.eq]) (by simpa using hjac)
   rw [injective_iff_map_eq_zero]
   intro t ht
   have : t ∈ I := ht

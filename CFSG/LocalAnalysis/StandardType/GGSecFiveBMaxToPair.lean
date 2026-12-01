@@ -73,7 +73,7 @@ theorem map_closure_range_eq_of_simple {W X : Type*} [Group W] [Group X]
   rw [himg]
   change Subgroup.closure (Set.range (f ∘ M.simple)) = f.range
   rw [← CoxeterMatrix.toCoxeterSystem_simple M, Set.range_comp, ← MonoidHom.map_closure,
-    M.toCoxeterSystem.subgroup_closure_range_simple, Subgroup.map_top]
+    M.toCoxeterSystem.subgroupClosure_range_simple, Subgroup.map_top]
 
 private theorem exists_conj_simple_of_typeB
     {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {Bs : Subgroup G}

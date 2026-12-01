@@ -21,12 +21,12 @@ theorem NopS_apply (Sf : GL (Fin 6) F) {a b : Fin 6} (hab : a ≠ b) (ξ : Cube 
 omit [CharP F 2] in
 private theorem h66_rho_rho_inv (Sf : GL (Fin 6) F) (v : Cube F) :
     rho F Sf (rho F Sf⁻¹ v) = v := by
-  rw [← rho_mul_apply, mul_inv_cancel, rho_one, Module.End.one_apply]
+  rw [← rho_mul_apply, mul_inv_cancel, rho_one, one_apply_eq_self]
 
 omit [CharP F 2] in
 private theorem h66_rho_inv_rho (Sf : GL (Fin 6) F) (v : Cube F) :
     rho F Sf⁻¹ (rho F Sf v) = v := by
-  rw [← rho_mul_apply, inv_mul_cancel, rho_one, Module.End.one_apply]
+  rw [← rho_mul_apply, inv_mul_cancel, rho_one, one_apply_eq_self]
 
 private theorem h66_NopS_rho (Sf : GL (Fin 6) F) {a b : Fin 6} (hab : a ≠ b) (u : Cube F) :
     NopS Sf hab (rho F Sf u) = rho F Sf (Nop F a b hab u) := by

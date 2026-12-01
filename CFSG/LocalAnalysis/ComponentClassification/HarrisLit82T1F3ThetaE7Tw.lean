@@ -30,7 +30,7 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open scoped MatrixGroups
 
 
-theorem eq_one_of_pow_three_twisted_three {f : ℕ} [Fact (Nat.Prime 3)] {K : Type} [Field K]
+theorem eq_one_of_pow_three_twisted_three {f : ℕ} {K : Type} [Field K]
     [Finite K] [CharP K 3] (hf : 1 ≤ f) (hK : Nat.card K = 3 ^ f)
     (L : Type) [Field L] [Algebra K L] [IsAlgClosure K L] [CharP L 3] {g : adjointGroup .E7 K}
     {a : Fin Tag.E7.rank → Kˣ}

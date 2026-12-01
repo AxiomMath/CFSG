@@ -28,7 +28,7 @@ theorem largeEvenDiagMap_mul (a b : Fin r → Kˣ) :
   apply Finsupp.lhom_ext
   rintro (i | α) c
   · simp [largeEvenDiagMap_single_inl]
-  · simp only [Module.End.mul_apply, largeEvenDiagMap_single_inr, map_smul, smul_smul]
+  · simp only [mul_apply_eq_comp, largeEvenDiagMap_single_inr, map_smul, smul_smul]
     congr 1
     simp only [Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib, Units.val_mul]
     ring

@@ -460,8 +460,8 @@ theorem mem_centralizer_unipotent_iff (hb : ¬ IsSquare b) (g : CentralExtension
     rw [hgτ]
     exact (cyclicGenerator_sq_zpowers_comm hτA _).symm
   · rintro ⟨α, hα, t, rfl⟩
-    rw [mul_assoc, ← unipotentElement_add, add_comm, unipotentElement_add, ← mul_assoc,
-      cyclicGenerator_sq_zpowers_comm hα, mul_assoc]
+    rw [Commute, SemiconjBy, mul_assoc, ← unipotentElement_add, add_comm,
+      unipotentElement_add, ← mul_assoc, cyclicGenerator_sq_zpowers_comm hα, mul_assoc]
 
 end UnipotentClasses
 

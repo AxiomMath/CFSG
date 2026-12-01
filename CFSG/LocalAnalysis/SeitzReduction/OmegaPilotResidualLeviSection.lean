@@ -118,7 +118,7 @@ theorem projLift_sub_one_of_mem_autFixSubgroup {d : ℕ} {Q : QuadraticForm K (F
     (hx : x ∈ autFixSubgroup (isometryConjugationHom Q s)) (v : Fin d → K) :
     projLift hQ x ((((matrixLinearEquiv s.val : (Fin d → K) →ₗ[K] (Fin d → K))) - 1) v) =
       (((matrixLinearEquiv s.val : (Fin d → K) →ₗ[K] (Fin d → K))) - 1) (projLift hQ x v) := by
-  simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply, map_sub]
+  simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, map_sub]
   rw [projLift_apply_isometry_of_mem_autFixSubgroup hQ s hx]
 
 variable [Finite K] {n f : ℕ}

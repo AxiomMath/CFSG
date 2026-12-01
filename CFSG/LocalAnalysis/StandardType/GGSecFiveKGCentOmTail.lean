@@ -110,12 +110,12 @@ theorem conj_eq_self_of_plusSemi_one {n : ℕ} {K : Type} [Field K] [Finite K] [
           a ^ j • (plusFrame n K hn).vec i rr := by
         intro j
         induction j with
-        | zero => rw [pow_zero, pow_zero, one_smul, LinearEquiv.coe_one, id_eq]
+        | zero => rw [pow_zero, pow_zero, one_smul, FunLike.coe_one_eq_id, id_eq]
         | succ j ih =>
-          rw [pow_succ (spinAction (quadPlus n K) γ) j, LinearEquiv.mul_apply, ha, map_smul, ih,
+          rw [pow_succ (spinAction (quadPlus n K) γ) j, mul_apply_eq_comp, ha, map_smul, ih,
             smul_smul, pow_succ' a j]
       have h1 := congrFun (hpa (2 ^ m)) (kgcIdx i rr)
-      rw [← map_pow, hγm, map_one, LinearEquiv.coe_one, id_eq, plusFrame_vec_eq_single_kgcIdx hn,
+      rw [← map_pow, hγm, map_one, FunLike.coe_one_eq_id, id_eq, plusFrame_vec_eq_single_kgcIdx hn,
         Pi.smul_apply, Pi.single_eq_same, smul_eq_mul, mul_one] at h1
       have h2 := sub_pow_char_pow (p := 2) a 1 m
       rw [← h1, one_pow, sub_self, pow_eq_zero_iff (pow_ne_zero m two_ne_zero),
@@ -123,7 +123,7 @@ theorem conj_eq_self_of_plusSemi_one {n : ℕ} {K : Type} [Field K] [Finite K] [
       rw [ha, h2, one_smul]
     have hγ1 : γ = 1 := RootCentOmega.spinAction_quadPlus_injective (by
       rw [map_one]
-      exact linearEquiv_eq_of_vec_eq hn fun i rr => by rw [hfix, LinearEquiv.coe_one, id_eq])
+      exact linearEquiv_eq_of_vec_eq hn fun i rr => by rw [hfix, FunLike.coe_one_eq_id, id_eq])
     intro k
     rw [hconj, hc1, hγ1, one_mul, inv_one, mul_one]
   · exfalso
@@ -136,7 +136,7 @@ theorem conj_eq_self_of_plusSemi_one {n : ℕ} {K : Type} [Field K] [Finite K] [
           ⟨(plusSemiReflection hn1)⁻¹ x, LinearEquiv.apply_symm_apply _ _⟩
         have h := hcA k y
         rw [hr, hr] at h
-        rw [h, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+        rw [h, mul_apply_eq_comp, mul_apply_eq_comp,
           show (plusSemiReflection hn1)⁻¹ (plusSemiReflection hn1 y) = y from
             LinearEquiv.symm_apply_apply _ _]
     have hgO : spinAction (quadPlus n K) γ * plusSemiReflection hn1 ∈

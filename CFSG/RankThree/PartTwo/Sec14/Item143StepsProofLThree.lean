@@ -91,7 +91,9 @@ theorem inspect142At_of_signalAt {A L : Subgroup G} {c : G} (h : Sec14Std G A c 
   set U := (Z.subgroupOf L).map π with hU
   have hUC : U ≤ Subgroup.centralizer ({π b'} : Set (↥L ⧸ θ)) := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, Commute]
+    show π x * π b' = π b' * π x
+    rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp
       (hZb (Subgroup.mem_subgroupOf.mp hx)).2)

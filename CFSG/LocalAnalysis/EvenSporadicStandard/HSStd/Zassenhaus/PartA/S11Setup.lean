@@ -42,7 +42,7 @@ theorem s11_oddCoreOf_conj (H : Subgroup G) {g o : G} (hg : g ∈ H)
     (ho : o ∈ Open.fusionOddCoreOf H) : g * o * g⁻¹ ∈ Open.fusionOddCoreOf H := by
   obtain ⟨o', ho', rfl⟩ := ho
   refine ⟨(⟨g, hg⟩ : ↥H) * o' * (⟨g, hg⟩ : ↥H)⁻¹, ?_, rfl⟩
-  exact Normal.conj_mem inferInstance o' ho' _
+  exact Normal.conj_mem o' ho' _
 
 variable (hb : PAB G L t E W z) (a : PA10 L t E z)
 

@@ -107,7 +107,7 @@ theorem s16t_natSum3_exists_fixing_subgroup {W : Type} [CommGroup W] [Finite W]
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).mp (hA2.to_quotient (MonoidHom.ker φ))
     have hk' : (MonoidHom.ker φ).index = 2 ^ k := by
       rw [Subgroup.index, hk]
-    rw [hk', padicValNat.prime_pow]
+    rw [hk', Nat.padicValNat_def, multiplicity_base_pow (by norm_num : 1 < 2)]
     have h2k : 2 ^ k ≤ 2 ^ 2 := by
       rw [← hk', Subgroup.index_ker]
       exact hcard

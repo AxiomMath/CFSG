@@ -30,7 +30,7 @@ theorem kerSp_model {K : Type} [Field K] [Finite K] (hK : Nat.card K = 8)
     (CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194.le_pRank_statedSp (K := ZMod 2) (n := 3)
       (r := 3) Nat.prime_three (by rw [Nat.card_zmod]; norm_num))
   refine F8Asm.datum_of_core (P := StatedProj (StatedSp 3 K))
-    (G₀ := ↥(TauCeti.BilinForm.isometryGroup (stdForm 3)))
+    (G₀ := ↥(LinearMap.BilinForm.isometryGroup (stdForm 3)))
     (center_sp_eq_bot h3) A hA hnot (sp_outCyc h3 A hA) ?_ hout 3
     (E0S.map stdIso.toMonoidHom) (isElemAbelian_map_gen _ hE0S) ?_ ?_ ?_
   · intro a ha

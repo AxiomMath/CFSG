@@ -71,6 +71,7 @@ theorem fusionIsBenderGroup_of_psl_two_five {X : Type} [Group X]
   have h60 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
     rw [Nat.card_eq_fintype_card, card_alternatingGroup]
     simp [Nat.factorial]
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   obtain ⟨e4⟩ := CFSG.Walter.Suzuki.nonempty_mulEquiv_psl24 (X := alternatingGroup (Fin 5)) h60
   exact Or.inl ⟨2, le_rfl, ⟨(e'.trans e5).trans e4⟩⟩
 

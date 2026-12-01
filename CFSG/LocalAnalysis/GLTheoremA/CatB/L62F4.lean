@@ -254,12 +254,12 @@ theorem rho_cube_apply {d : Gx} (hd : d ^ 3 = 1) (v : Vx) :
     rho d (rho d (rho d v)) = v := by
   have h3 : rho d * (rho d * rho d) = 1 := by rw [← pow_three, ← map_pow, hd, map_one]
   have h := congrArg (fun f : Ex => f v) h3
-  simpa [Module.End.mul_apply] using h
+  simpa [mul_apply_eq_comp] using h
 
 noncomputable def epsE (d : Gx) : Ex := 1 + rho d + rho d * rho d
 
 theorem epsE_apply (d : Gx) (v : Vx) : epsE d v = v + rho d v + rho d (rho d v) := by
-  simp [epsE, Module.End.mul_apply]
+  simp [epsE]
 
 theorem rho_eps {d : Gx} (hd : d ^ 3 = 1) (v : Vx) : rho d (epsE d v) = epsE d v := by
   simp only [epsE_apply, map_add, rho_cube_apply hd]
@@ -325,13 +325,13 @@ def stabV (v : Vx) : Subgroup Gx where
   mul_mem' := by
     intro a b ha hb
     simp only [Set.mem_ofPred_eq] at *
-    rw [map_mul, Module.End.mul_apply, hb, ha]
+    rw [map_mul, mul_apply_eq_comp, hb, ha]
   one_mem' := by simp
   inv_mem' := by
     intro a ha
     simp only [Set.mem_ofPred_eq] at *
     have h1 : rho a⁻¹ (rho a v) = v := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl
     rw [ha] at h1; exact h1
 
 theorem even_of_two_pow_mod_three (k : ℕ) (h : 2 ^ k % 3 = 1) : Even k := by

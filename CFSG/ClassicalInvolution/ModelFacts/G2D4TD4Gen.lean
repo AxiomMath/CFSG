@@ -256,7 +256,7 @@ theorem involutionCentralizersGenerate_td4_of_nonToral (hNT : TD4NonToralGenerat
       (fun c => iterateFrobenius_cube_td4 hadm.2.1 c) hT
   · exact hNT e hadm hp2 u₁ u₂ h₁ h₂ h₁1 h₂1 hne hcomm hT
 
-theorem d4ThreeCentralizerFacts_of_nonToral [Fact (Nat.Prime 3)] (hNT : TD4NonToralGenerate 3)
+theorem d4ThreeCentralizerFacts_of_nonToral (hNT : TD4NonToralGenerate 3)
     (hB : TD4ThreeOddCore) : D4ThreeCentralizerFacts := by
   intro n p e hp hadm he3
   have hn : n = 0 := hadm.2.2

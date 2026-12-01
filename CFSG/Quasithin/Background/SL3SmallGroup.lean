@@ -69,7 +69,7 @@ theorem rhoY_eq_one_of_mem {y : ↥Y} (hy : (y : G) ∈ R) : rhoY hRY y = 1 := b
   | ofMul x =>
     induction x using QuotientGroup.induction_on with
     | H r =>
-      rw [rhoY_mk, Module.End.one_apply]
+      rw [rhoY_mk, one_apply_eq_self]
       congr 1
       have e : conjAut hRY y r = ⟨y, hy⟩ * r * (⟨y, hy⟩ : ↥R)⁻¹ := Subtype.ext rfl
       rw [e, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv,
@@ -131,7 +131,7 @@ theorem exists_sigma (hF : Fintype.card F = 2 ^ m) (hm : 2 ≤ m)
     have hyR : (y : G) ∈ R := by
       refine hfaith y y.2 fun r hr => ?_
       have h2 := congrArg (fun T => T (Additive.ofMul ((⟨r, hr⟩ : ↥R) : ↥R ⧸ frattini ↥R))) h1
-      simp only [rhoY_mk, Module.End.one_apply] at h2
+      simp only [rhoY_mk, one_apply_eq_self] at h2
       have h3 := QuotientGroup.eq.mp (Additive.ofMul.injective h2)
       have h4 : (conjAut hRY y ⟨r, hr⟩ : ↥R) * (⟨r, hr⟩ : ↥R)⁻¹ ∈ frattini ↥R :=
         mul_inv_mem_of_inv_mul_mem (N := frattini ↥R) (by simpa using inv_mem h3)

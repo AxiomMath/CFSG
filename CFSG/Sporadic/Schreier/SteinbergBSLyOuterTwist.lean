@@ -9,48 +9,49 @@ namespace CFSG.Sporadic.LySchreier
 
 open CFSG.Sporadic.Ly CFSG.Sporadic.Ly.Native CFSG.Sporadic.LySchreier.Native
 open CFSG.Sporadic.He.Native
+open Certificates.certificate3085 (lySeed)
 
-@[expose] def bsCz (j : ℕ) : J := if j < 12 then cStar j else lyz
+@[expose] def bsCz (j : ℕ) : J lySeed := if j < 12 then cStar lySeed j else lyz lySeed
 
-@[expose] def bsT (i : ℕ) : J :=
-  if i < 9 then evalWord bsCz (bsTWordsN.getD i []) else if i = 9 then lyz else 1
+@[expose] def bsT (i : ℕ) : J lySeed :=
+  if i < 9 then evalWord bsCz (bsTWordsN.getD i []) else if i = 9 then lyz lySeed else 1
 
-@[expose] def bsF : J :=
-  evalWord cStar sylowWords[2]! * evalWord cStar sylowWords[1]! * evalWord cStar sylowWords[2]! *
-    evalWord cStar sylowWords[1]!
+@[expose] def bsF : J lySeed :=
+  evalWord (cStar lySeed) sylowWords[2]! * evalWord (cStar lySeed) sylowWords[1]! *
+    evalWord (cStar lySeed) sylowWords[2]! * evalWord (cStar lySeed) sylowWords[1]!
 
-@[expose] def bsH : J := a * b * a * (b⁻¹ * a)
+@[expose] def bsH : J lySeed := a lySeed * b lySeed * a lySeed * ((b lySeed)⁻¹ * a lySeed)
 
-@[expose] def bsG : J := (bsH * bsF) ^ 7 * (a * bsH) ^ 4
+@[expose] def bsG : J lySeed := (bsH * bsF) ^ 7 * (a lySeed * bsH) ^ 4
 
-theorem bsRepM_pow {X : Mat} {g : J} (h : RepM X g) (n : ℕ) :
-    RepM (powM 5 111 X n) (g ^ n) := by
+theorem bsRepM_pow {X : Mat} {g : J lySeed} (h : RepM lySeed X g) (n : ℕ) :
+    RepM lySeed (powM 5 111 X n) (g ^ n) := by
   unfold RepM at *
-  rw [toMat_powM, h, mat_pow' g n]
+  rw [toMat_powM, h, mat_pow' lySeed g n]
 
 theorem bsRepM_eq
-    {X Y : Mat} {g h : J} (hX : RepM X g) (hY : RepM Y h)
+    {X Y : Mat} {g h : J lySeed} (hX : RepM lySeed X g) (hY : RepM lySeed Y h)
     (e : (X == Y) = true) : g = h := by
   have hXY : X = Y := beq_iff_eq.1 e
   subst hXY
-  exact hX.unique hY
+  exact RepM.unique lySeed hX hY
 
 theorem bsRepM_cz
-    (j : ℕ) : RepM (bsCzM csArr j) (bsCz j) ∧ RepM (bsCzMi csArr j) (bsCz j)⁻¹ := by
+    (j : ℕ) : RepM lySeed (bsCzM csArr j) (bsCz j) ∧ RepM lySeed (bsCzMi csArr j) (bsCz j)⁻¹ := by
   unfold bsCzM bsCzMi bsCz
   split_ifs with hj
-  · exact repM_csArr j
-  · refine ⟨repM_matA, ?_⟩
-    rw [lyz, a_inv']
-    exact repM_matA
+  · exact repM_csArr lySeed j
+  · refine ⟨repM_matA lySeed, ?_⟩
+    rw [lyz, a_inv' lySeed]
+    exact repM_matA lySeed
 
 theorem bsRepM_TM
-    (i : ℕ) : RepM (bsTM csArr i) (bsT i) := by
+    (i : ℕ) : RepM lySeed (bsTM csArr i) (bsT i) := by
   unfold bsTM bsT
   split_ifs with h1 h2
-  · exact repM_evalWordM (fun j => (bsRepM_cz j).1) (fun j => (bsRepM_cz j).2) _
-  · exact repM_matA
-  · exact repM_id
+  · exact repM_evalWordM lySeed (fun j => (bsRepM_cz j).1) (fun j => (bsRepM_cz j).2) _
+  · exact repM_matA lySeed
+  · exact repM_id lySeed
 
 theorem bs_getD_ofFn (F : ℕ → Mat) (hF : ∀ i, 10 ≤ i → F i = idM 111) (i : ℕ) :
     (Array.ofFn (n := 10) fun k => F k.val).getD i (idM 111) = F i := by
@@ -102,7 +103,7 @@ theorem bs_parts :
   exact ⟨h1, h2, h3, h4, h5⟩
 
 theorem bsRepM_Ta
-    (i : ℕ) : RepM (bsTa i) (bsT i) := by
+    (i : ℕ) : RepM lySeed (bsTa i) (bsT i) := by
   rw [bsTa_eq]
   exact bsRepM_TM i
 
@@ -110,10 +111,11 @@ theorem bsT_cube
     {i : ℕ} (hi : i < 9) : bsT i ^ 3 = 1 := by
   have h := bs_parts.1 i (List.mem_range.2 hi)
   rw [pow_three']
-  exact bsRepM_eq (((bsRepM_Ta i).mul (bsRepM_Ta i)).mul (bsRepM_Ta i)) repM_id h
+  exact bsRepM_eq (RepM.mul lySeed (RepM.mul lySeed (bsRepM_Ta i) (bsRepM_Ta i)) (bsRepM_Ta i))
+    (repM_id lySeed) h
 
 theorem bsRepM_Tia
-    (i : ℕ) : RepM (bsTia i) (bsT i)⁻¹ := by
+    (i : ℕ) : RepM lySeed (bsTia i) (bsT i)⁻¹ := by
   rw [bsTia_eq]
   unfold bsTMi
   split_ifs with h1 h2
@@ -121,61 +123,71 @@ theorem bsRepM_Tia
       apply inv_eq_of_mul_eq_one_right
       rw [← mul_assoc, ← pow_three', bsT_cube h1]
     rw [e]
-    exact (bsRepM_TM i).mul (bsRepM_TM i)
-  · have e : bsT i = lyz := by
+    exact RepM.mul lySeed (bsRepM_TM i) (bsRepM_TM i)
+  · have e : bsT i = lyz lySeed := by
       unfold bsT
       rw [ite_eq_right h1, ite_eq_left h2]
-    rw [e, lyz, a_inv']
-    exact repM_matA
+    rw [e, lyz, a_inv' lySeed]
+    exact repM_matA lySeed
   · have e : bsT i = 1 := by
       unfold bsT
       rw [ite_eq_right h1, ite_eq_right h2]
     rw [e, inv_one]
-    exact repM_id
+    exact repM_id lySeed
 
 theorem bsRepM_word
-    (w : List ℤ) : RepM (evalWordM bsTa bsTia w) (evalWord bsT w) :=
-  repM_evalWordM bsRepM_Ta bsRepM_Tia w
+    (w : List ℤ) : RepM lySeed (evalWordM bsTa bsTia w) (evalWord bsT w) :=
+  repM_evalWordM lySeed bsRepM_Ta bsRepM_Tia w
 
 theorem bsRepM_word_swap
     (w : List ℤ) :
-    RepM (evalWordM (fun i => bsTa (bsSwI i)) (fun i => bsTia (bsSwI i)) w)
+    RepM lySeed (evalWordM (fun i => bsTa (bsSwI i)) (fun i => bsTia (bsSwI i)) w)
       (evalWord (fun i => bsT (bsSwI i)) w) :=
-  repM_evalWordM (fun i => bsRepM_Ta (bsSwI i)) (fun i => bsRepM_Tia (bsSwI i)) w
+  repM_evalWordM lySeed (fun i => bsRepM_Ta (bsSwI i)) (fun i => bsRepM_Tia (bsSwI i)) w
 
 theorem bsRepM_syl
     {k : ℕ} (hk : k < 5) :
-    RepM (sylowGens csArr)[k]! (evalWord cStar sylowWords[k]!) := by
+    RepM lySeed (sylowGens csArr)[k]! (evalWord (cStar lySeed) sylowWords[k]!) := by
   rw [getElem!_pos (sylowGens csArr) k (by simp [sylowGens]; omega)]
   simp only [sylowGens, Array.getElem_push, Array.size_ofFn, Array.getElem_ofFn]
   rw [dite_eq_left hk]
-  exact repM_evalWordM (fun i => (repM_csArr i).1) (fun i => (repM_csArr i).2) _
+  exact repM_evalWordM lySeed (fun i => (repM_csArr lySeed i).1)
+    (fun i => (repM_csArr lySeed i).2) _
 
-theorem bsRepM_F : RepM bsFM bsF :=
-  (((bsRepM_syl (by norm_num)).mul (bsRepM_syl (by norm_num))).mul
-    (bsRepM_syl (by norm_num))).mul (bsRepM_syl (by norm_num))
+theorem bsRepM_F : RepM lySeed bsFM bsF :=
+  RepM.mul lySeed
+    (RepM.mul lySeed
+      (RepM.mul lySeed (bsRepM_syl (by norm_num)) (bsRepM_syl (by norm_num)))
+      (bsRepM_syl (by norm_num)))
+    (bsRepM_syl (by norm_num))
 
-theorem bsRepM_H : RepM (r3eHM (powM 5 111 matB 4)) bsH :=
-  ((repM_matA.mul repM_matB).mul repM_matA).mul (repM_b4.mul repM_matA)
+theorem bsRepM_H : RepM lySeed (r3eHM (powM 5 111 matB 4)) bsH :=
+  RepM.mul lySeed
+    (RepM.mul lySeed (RepM.mul lySeed (repM_matA lySeed) (repM_matB lySeed)) (repM_matA lySeed))
+    (RepM.mul lySeed (repM_b4 lySeed) (repM_matA lySeed))
 
-theorem bsRepM_G : RepM bsGM bsG :=
-  (bsRepM_pow (bsRepM_H.mul bsRepM_F) 7).mul (bsRepM_pow (repM_matA.mul bsRepM_H) 4)
+theorem bsRepM_G : RepM lySeed bsGM bsG :=
+  RepM.mul lySeed (bsRepM_pow (RepM.mul lySeed bsRepM_H bsRepM_F) 7)
+    (bsRepM_pow (RepM.mul lySeed (repM_matA lySeed) bsRepM_H) 4)
 
 theorem bsF_eq :
     evalWord bsT bsWfN = bsF :=
   bsRepM_eq (bsRepM_word _) bsRepM_F bs_parts.2.1
 
 theorem bsG_mul_lyz :
-    bsG * lyz = bsF * bsG :=
-  bsRepM_eq (bsRepM_G.mul repM_matA) (bsRepM_F.mul bsRepM_G) bs_parts.2.2.1
+    bsG * lyz lySeed = bsF * bsG :=
+  bsRepM_eq (RepM.mul lySeed bsRepM_G (repM_matA lySeed))
+    (RepM.mul lySeed bsRepM_F bsRepM_G) bs_parts.2.2.1
 
 theorem bsWm_mul_G :
     evalWord bsT bsWmN * bsG = bsG * evalWord bsT bsVN :=
-  bsRepM_eq ((bsRepM_word _).mul bsRepM_G) (bsRepM_G.mul (bsRepM_word _)) bs_parts.2.2.2.1
+  bsRepM_eq (RepM.mul lySeed (bsRepM_word _) bsRepM_G)
+    (RepM.mul lySeed bsRepM_G (bsRepM_word _)) bs_parts.2.2.2.1
 
 theorem bsWm_swap_mul_G :
     evalWord (fun i => bsT (bsSwI i)) bsWmN * bsG = bsG * evalWord bsT bsUN :=
-  bsRepM_eq ((bsRepM_word_swap _).mul bsRepM_G) (bsRepM_G.mul (bsRepM_word _)) bs_parts.2.2.2.2
+  bsRepM_eq (RepM.mul lySeed (bsRepM_word_swap _) bsRepM_G)
+    (RepM.mul lySeed bsRepM_G (bsRepM_word _)) bs_parts.2.2.2.2
 
 @[expose] def bsCyc (i : ℕ) : Equiv.Perm (Fin 11) :=
   if h : i < 9 then Equiv.swap 0 ⟨i + 2, by omega⟩ * Equiv.swap 0 1 else 1
@@ -201,36 +213,37 @@ theorem bs_wf_letters : ∀ l ∈ bsWfN, bsSwI (letterIdx l) = letterIdx l := by
   decide
 
 theorem bsCz_mem
-    (j : ℕ) : bsCz j ∈ lyC := by
+    (j : ℕ) : bsCz j ∈ lyC lySeed := by
   unfold bsCz
   split_ifs
-  · exact cStar_mem j
+  · exact cStar_mem lySeed j
   · exact lyz_mem_lyC
 
 theorem bsT_mem
-    (i : ℕ) : bsT i ∈ lyC := by
+    (i : ℕ) : bsT i ∈ lyC lySeed := by
   unfold bsT
   split_ifs
   · exact evalWord_mem fun _ _ => bsCz_mem _
   · exact lyz_mem_lyC
-  · exact lyC.one_mem
+  · exact (lyC lySeed).one_mem
 
 @[expose] def bsCzC
-    (j : ℕ) : lyC := ⟨bsCz j, bsCz_mem j⟩
+    (j : ℕ) : lyC lySeed := ⟨bsCz j, bsCz_mem j⟩
 
 @[expose] def bsTC
-    (i : ℕ) : lyC := ⟨bsT i, bsT_mem i⟩
+    (i : ℕ) : lyC lySeed := ⟨bsT i, bsT_mem i⟩
 
 theorem imgC_bsCzC
     (j : ℕ) : imgC (bsCzC j) = bsPz j := by
   by_cases hj : j < 12
-  · have e : bsCzC j = ⟨cStar j, cStar_mem j⟩ := Subtype.ext (by simp [bsCzC, bsCz, hj])
+  · have e : bsCzC j = ⟨cStar lySeed j, cStar_mem lySeed j⟩ :=
+      Subtype.ext (by simp [bsCzC, bsCz, hj])
     rw [e, imgC_cStar hj, bsPz, ite_eq_left hj]
   · have e : bsCzC j = zC := Subtype.ext (by simp [bsCzC, bsCz, hj, zC])
     rw [e, imgC_zC, bsPz, ite_eq_right hj]
 
-theorem coe_evalWord_lyC (g : ℕ → lyC) (w : List ℤ) :
-    ((evalWord g w : lyC) : J) = evalWord (fun i => (g i : J)) w := by
+theorem coe_evalWord_lyC (g : ℕ → lyC lySeed) (w : List ℤ) :
+    ((evalWord g w : lyC lySeed) : J lySeed) = evalWord (fun i => (g i : J lySeed)) w := by
   rw [← Subgroup.coe_subtype, map_evalWord]
 
 theorem imgC_bsTC
@@ -252,7 +265,7 @@ theorem imgC_bsTC
       rw [e, map_one, bsCyc, dite_eq_right h9]
 
 theorem coe_bsTC_pow
-    (i : ℕ) (n : ℕ) : ((bsTC i ^ n : lyC) : J) = bsT i ^ n := by
+    (i : ℕ) (n : ℕ) : ((bsTC i ^ n : lyC lySeed) : J lySeed) = bsT i ^ n := by
   rw [Subgroup.coe_pow]
   rfl
 
@@ -269,9 +282,12 @@ theorem bs_cube_aux {G : Type*} [Group G] {z t : G} (hzt : z * t = t * z) (hz : 
   exact h
 
 theorem bs_no_swap_twist
-    (hC : lyC = Subgroup.centralizer ({lyz} : Set J)) (α : MulAut J)
-    (β : MulAut lyC) (hαβ : ∀ x : lyC, (β x : J) = α x) (hz : α lyz = lyz)
-    (hβ : ∀ x : lyC, imgC (β x) = Equiv.swap 8 9 * imgC x * Equiv.swap 8 9) : False := by
+    (hC : lyC lySeed = Subgroup.centralizer ({lyz lySeed} : Set (J lySeed)))
+    (α : MulAut (J lySeed)) (β : MulAut (lyC lySeed))
+    (hαβ : ∀ x : lyC lySeed, (β x : J lySeed) = α x)
+    (hz : α (lyz lySeed) = lyz lySeed)
+    (hβ : ∀ x : lyC lySeed,
+      imgC (β x) = Equiv.swap 8 9 * imgC x * Equiv.swap 8 9) : False := by
   have hT : ∀ i, β (bsTC i) = bsTC (bsSwI i) := by
     intro i
     by_cases h9 : i < 9
@@ -284,7 +300,8 @@ theorem bs_no_swap_twist
       rcases mem_zGroup.1 ((imgC_eq_one_iff _).1 himg) with h | h
       · exact mul_inv_eq_one.1 h
       · exfalso
-        have hb : β (bsTC i) = zC * bsTC (bsSwI i) := (mul_inv_eq_iff_eq_mul (G := lyC)).1 h
+        have hb : β (bsTC i) = zC * bsTC (bsSwI i) :=
+          (mul_inv_eq_iff_eq_mul (G := lyC lySeed)).1 h
         have hc1 : bsTC i ^ 3 = 1 := Subtype.ext (by rw [coe_bsTC_pow, bsT_cube h9]; rfl)
         have hc2 : bsTC (bsSwI i) ^ 3 = 1 :=
           Subtype.ext (by rw [coe_bsTC_pow, bsT_cube hsw]; rfl)
@@ -293,7 +310,7 @@ theorem bs_no_swap_twist
         have h1 : β (bsTC i) ^ 3 = 1 := by rw [← map_pow, hc1, map_one]
         rw [hb] at h1
         have h2 : zC ^ 2 = 1 := by rw [← orderOf_zC]; exact pow_orderOf_eq_one zC
-        exact zC_ne_one (bs_cube_aux (G := lyC) hcomm h2 hc2 h1)
+        exact zC_ne_one (bs_cube_aux (G := lyC lySeed) hcomm h2 hc2 h1)
     · by_cases h9' : i = 9
       · subst h9'
         have e : bsTC 9 = zC := Subtype.ext (by simp [bsTC, bsT, zC])
@@ -322,20 +339,21 @@ theorem bs_no_swap_twist
     rw [← bsF_eq, hW]
     exact evalWord_congr fun l hl => by rw [bs_wf_letters l hl]
   set y := α bsG with hy
-  have hyz : y * lyz = bsF * y := by
+  have hyz : y * lyz lySeed = bsF * y := by
     have h := congrArg α bsG_mul_lyz
     rwa [map_mul, map_mul, hz, hF] at h
-  have hc : bsG⁻¹ * y ∈ lyC := by
-    rw [hC, Subgroup.mem_centralizer_singleton_iff]
-    have e : lyz * bsG⁻¹ = bsG⁻¹ * bsF := by
+  have hc : bsG⁻¹ * y ∈ lyC lySeed := by
+    rw [hC, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+    have e : lyz lySeed * bsG⁻¹ = bsG⁻¹ * bsF := by
       rw [eq_inv_mul_iff_mul_eq, ← mul_assoc, bsG_mul_lyz, mul_assoc, mul_inv_cancel, mul_one]
     rw [← mul_assoc, e, mul_assoc, mul_assoc, hyz]
-  set c : lyC := ⟨bsG⁻¹ * y, hc⟩ with hcdef
-  have hyc : y = bsG * (c : J) := by
+  set c : lyC lySeed := ⟨bsG⁻¹ * y, hc⟩ with hcdef
+  have hyc : y = bsG * (c : J lySeed) := by
     rw [hcdef]
     simp only
     rw [← mul_assoc, mul_inv_cancel, one_mul]
-  have hkey : evalWord bsT bsUN * (c : J) = (c : J) * evalWord (fun i => bsT (bsSwI i)) bsVN := by
+  have hkey : evalWord bsT bsUN * (c : J lySeed) =
+      (c : J lySeed) * evalWord (fun i => bsT (bsSwI i)) bsVN := by
     have h := congrArg α bsWm_mul_G
     rw [map_mul, map_mul, hW, hW, ← hy, hyc, ← mul_assoc, bsWm_swap_mul_G, mul_assoc,
       mul_assoc] at h

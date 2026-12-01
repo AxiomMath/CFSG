@@ -37,7 +37,7 @@ theorem _root_.CFSG.Quasithin.d35InspSum_holds : CFSG.Quasithin.D35InspSum := by
     have e2 := card_sec_mul (bot_le : (⊥ : Subgroup Y) ≤ X)
     rw [Subgroup.card_bot, mul_one, e1] at e2
     unfold rk
-    rw [← e2, padicValNat.prime_pow]
+    rw [← e2, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hrkU₁ := hrkU hR1
   have hrkU₂ := hrkU hR2
   have hsq : ∀ z : Multiplicative (Fin n → ZMod 2), z ^ 2 = 1 := by

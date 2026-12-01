@@ -132,14 +132,14 @@ theorem d4FixLift3 (fr' : Frame Q₄) (α : spinGroup Q₄ ≃* spinGroup Q₄)
     intro y
     refine LinearEquiv.ext fun v => ?_
     have := hθa y (a.symm v)
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   obtain ⟨A, hA⟩ := glLin_surjective (θ x * a * (θ x)⁻¹)
   refine ⟨A, RingEquiv.refl _, 1, fun v => ?_, fun y => ?_⟩
   · have h1 : ((A : Matrix _ _ _).mulVec (fun i => (RingEquiv.refl 𝔽₃) (v i))) =
         θ x (a ((θ x)⁻¹ v)) := by
       have := glLin_apply A v
       rw [hA] at this
-      simpa [LinearEquiv.mul_apply] using this.symm
+      simpa [mul_apply_eq_comp] using this.symm
     rw [h1, map_spinAction, hQa, show (θ x)⁻¹ = θ x⁻¹ from (map_inv θ x).symm, map_spinAction]
     simp
   · rw [glFieldEquiv_refl]

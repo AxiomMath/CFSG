@@ -157,7 +157,7 @@ theorem ks143LBalComp2_of_rows
     (hKX.subgroup P).of_surjective ι.rangeRestrict ι.rangeRestrict_surjective
   have hPβ : ι.range ≤ Subgroup.centralizer {β} := by
     rintro _ ⟨x, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hxb : (x : _) * b = b * (x : _) :=
       Subgroup.mem_centralizer_singleton_iff.mp (hPb x.2)
     rw [hβ, hι, MonoidHom.comp_apply, ← map_mul, ← map_mul]

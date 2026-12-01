@@ -160,8 +160,8 @@ theorem D1PhaseThree.false_of_center_small (h : D1PhaseThree 3 P M H R)
     intro x hx
     obtain ⟨r, hr, rfl⟩ := hXbmem x hx
     have hrz := Subgroup.mem_centralizer_singleton_iff.mp (hR'z hr)
-    rw [Subgroup.mem_centralizer_singleton_iff, hzb, ← hmkmul _ _ hzM (hR'M hr),
-      ← hmkmul _ _ (hR'M hr) hzM]
+    rw [Subgroup.mem_centralizer_singleton_iff, hzb, commute_iff_eq,
+      ← hmkmul _ _ hzM (hR'M hr), ← hmkmul _ _ (hR'M hr) hzM]
     congr 1
     exact Subtype.ext hrz
   have hXbcard : Nat.card Xb = Nat.card R' := card_barM_of_isPGroup hp hp2 hR'M hR'3

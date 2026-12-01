@@ -156,10 +156,10 @@ theorem unitRepE_coe {G : Type*} [Group G]
       invFun := δ d
       left_inv := fun x => by
         have h := congrArg (fun f : X →ₗ[ZMod 2] X => f x) (hD2 d)
-        simpa [Module.End.mul_apply] using h
+        simpa [mul_apply_eq_comp] using h
       right_inv := fun x => by
         have h := congrArg (fun f : X →ₗ[ZMod 2] X => f x) (hD2 d)
-        simpa [Module.End.mul_apply] using h
+        simpa [mul_apply_eq_comp] using h
       map_add' := (δ d).map_add
       map_smul' := hδE d }
   map_one' := by ext x; simp
@@ -298,7 +298,7 @@ theorem fixSub_zpowers_eq_ker_sub_one {K M G : Type*} [Field K] [AddCommGroup M]
     [Group G] (ρ : Representation K G M) (u : G) :
     fixSub ρ (Subgroup.zpowers u) = LinearMap.ker ((ρ u : M →ₗ[K] M) - 1) := by
   ext v
-  rw [mem_fixSub, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  rw [mem_fixSub, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   constructor
   · intro h
     exact h u (Subgroup.mem_zpowers u)
@@ -308,7 +308,7 @@ theorem fixSub_zpowers_eq_ker_sub_one {K M G : Type*} [Field K] [AddCommGroup M]
         mul_mem' := by
           intro a b ha hb
           change ρ (a * b) v = v
-          rw [map_mul, Module.End.mul_apply, hb, ha]
+          rw [map_mul, mul_apply_eq_comp, hb, ha]
         one_mem' := by
           change ρ 1 v = v
           rw [map_one]
@@ -317,8 +317,8 @@ theorem fixSub_zpowers_eq_ker_sub_one {K M G : Type*} [Field K] [AddCommGroup M]
           intro a ha
           change ρ a⁻¹ v = v
           have h1 : ρ a⁻¹ (ρ a v) = ρ a⁻¹ v := by rw [ha]
-          rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-            Module.End.one_apply] at h1
+          rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+            one_apply_eq_self] at h1
           exact h1.symm }
     exact (Subgroup.zpowers_le.mpr (show u ∈ T from h)) hg
 
@@ -330,10 +330,10 @@ theorem card_fixSub_zpowers {K M G : Type*} [Field K] [AddCommGroup M] [Module K
   exact
     { toFun := fun v => ⟨v.1, by
         have h := LinearMap.mem_ker.mp v.2
-        rw [LinearMap.sub_apply, Module.End.one_apply] at h
+        rw [LinearMap.sub_apply, one_apply_eq_self] at h
         exact sub_eq_zero.mp h⟩
       invFun := fun y => ⟨y.1, by
-        rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+        rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
         exact y.2⟩
       left_inv := fun _ => Subtype.ext rfl
       right_inv := fun _ => Subtype.ext rfl }
@@ -377,18 +377,18 @@ theorem actor_conj_sigma_eq_borel {n : ℕ}
     apply LinearEquiv.ext
     intro x
     have h := congrArg (fun f : X →ₗ[ZMod 2] X => f x) (hD2 e)
-    simpa [hδ, Module.End.mul_apply] using h
+    simpa [hδ, mul_apply_eq_comp] using h
   have hinv : (δE e)⁻¹ = δE e := inv_eq_of_mul_eq_one_right ha2
   have haa : ∀ x, δE e (δE e x) = x := by
     intro x
     have h := congrArg (fun f : X ≃ₗ[E] X => f x) ha2
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   intro g
   apply LinearEquiv.ext
   intro x
   calc (δE e * π g * (δE e)⁻¹) x
       = δE e (π g ((δE e)⁻¹ x)) := by
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp, mul_apply_eq_comp]
     _ = δE e (π g (δE e x)) := by rw [hinv]
     _ = δE e (σ g (δE e x)) := by rw [hπ]
     _ = δ e (σ g (δE e x)) := by rw [hδ]
@@ -507,7 +507,7 @@ theorem stage_inner_dichotomy {n : ℕ} (hn : 2 ≤ n)
       obtain ⟨x, hx⟩ := hx
       have hff : f (f x) = x := by
         have h := congrArg (fun e : X ≃ₗ[E] X => e x) hd2
-        simpa [f, LinearEquiv.mul_apply] using h
+        simpa [f, mul_apply_eq_comp] using h
       have hnegx : -(x : X) = x := by
         refine neg_eq_of_add_eq_zero_right ?_
         rw [← two_smul E x, CharTwo.two_eq_zero, zero_smul]
@@ -515,7 +515,7 @@ theorem stage_inner_dichotomy {n : ℕ} (hn : 2 ≤ n)
         refine neg_eq_of_add_eq_zero_right ?_
         rw [← two_smul E (f x), CharTwo.two_eq_zero, zero_smul]
       have hfix : f ((f - 1) x) = (f - 1) x := by
-        rw [LinearMap.sub_apply, Module.End.one_apply]
+        rw [LinearMap.sub_apply, one_apply_eq_self]
         calc f (f x - x) = f (f x) - f x := map_sub _ _ _
           _ = x - f x := by rw [hff]
           _ = f x - x := by
@@ -523,12 +523,12 @@ theorem stage_inner_dichotomy {n : ℕ} (hn : 2 ≤ n)
       have hmem : (f - 1) x ∈ W := by
         rw [LinearMap.mem_ker]
         show (f - 1) ((f - 1) x) = 0
-        rw [LinearMap.sub_apply, Module.End.one_apply, hfix, sub_self]
+        rw [LinearMap.sub_apply, one_apply_eq_self, hfix, sub_self]
       have hxne : (f - 1) x ≠ 0 := by
         intro hzero
         apply hx
         have h : f x - x = 0 := by
-          simpa [LinearMap.sub_apply, Module.End.one_apply] using hzero
+          simpa [LinearMap.sub_apply, one_apply_eq_self] using hzero
         exact sub_eq_zero.mp h
       have hW_bot : W ≠ ⊥ := by
         intro hbot
@@ -543,10 +543,10 @@ theorem stage_inner_dichotomy {n : ℕ} (hn : 2 ≤ n)
               (MonoidHom.mem_range.mpr ⟨g, rfl⟩)).symm
           have hdσ : f (σ g w) = σ g (f w) := by
             have h := congrArg (fun e : X ≃ₗ[E] X => e w) hcomm
-            simpa [f, LinearEquiv.mul_apply, hπ_apply] using h
+            simpa [f, mul_apply_eq_comp, hπ_apply] using h
           have h1 : (f - 1) (σ g w) = σ g ((f - 1) w) := by
-            rw [LinearMap.sub_apply, LinearMap.sub_apply, Module.End.one_apply,
-              Module.End.one_apply, hdσ, map_sub]
+            rw [LinearMap.sub_apply, LinearMap.sub_apply, one_apply_eq_self,
+              one_apply_eq_self, hdσ, map_sub]
           rw [h1, hw, map_zero]
         rcases hsimpE.2 W hinv with h | h
         · exact absurd h hW_bot
@@ -595,7 +595,7 @@ theorem stage_inner_dichotomy {n : ℕ} (hn : 2 ≤ n)
           apply LinearEquiv.ext
           intro x
           have h := congrArg (fun f : X →ₗ[ZMod 2] X => f x) (hD2 e)
-          simpa [hδ_apply, Module.End.mul_apply] using h
+          simpa [hδ_apply, mul_apply_eq_comp] using h
         have hinv : (δE e)⁻¹ = δE e := inv_eq_of_mul_eq_one_right ha2
         have hcalc : h = π (borelStd (n + 1) F A τ ε g) := by
           calc h = (δE e)⁻¹ * (δE e * h * (δE e)⁻¹) * (δE e) := by group
@@ -611,7 +611,7 @@ theorem stage_inner_dichotomy {n : ℕ} (hn : 2 ≤ n)
     apply LinearEquiv.ext
     intro x
     have h := congrArg (fun f : X →ₗ[ZMod 2] X => f x) (hD2 e)
-    simpa [hδ_apply, Module.End.mul_apply] using h
+    simpa [hδ_apply, mul_apply_eq_comp] using h
   have hDbarU : δE.range ≤ Subgroup.normalizer
       ((LinearFlag.unitriangular (n + 1) F).map π : Set (X ≃ₗ[E] X)) := by
     intro a ha
@@ -634,7 +634,7 @@ theorem stage_inner_dichotomy {n : ℕ} (hn : 2 ≤ n)
         apply LinearEquiv.ext
         intro x
         have h := congrArg (fun f : X →ₗ[ZMod 2] X => f x) (hD2 e)
-        simpa [hδ_apply, Module.End.mul_apply] using h
+        simpa [hδ_apply, mul_apply_eq_comp] using h
       have hinv : (δE e)⁻¹ = δE e := inv_eq_of_mul_eq_one_right ha2
       refine Subgroup.mem_map.mpr ⟨borelStd (n + 1) F A τ ε g, hβU g hgU, ?_⟩
       calc π (borelStd (n + 1) F A τ ε g) = (δE e) * π g * (δE e)⁻¹ := (hconj g).symm
@@ -768,8 +768,8 @@ theorem stage_inner_dichotomy {n : ℕ} (hn : 2 ≤ n)
       have hcomp : ((δE ea : X →ₗ[E] X) - 1) * ((δE eb : X →ₗ[E] X) - 1) = 0 := by
         ext x
         have h := hquad eb ea x
-        rw [Module.End.mul_apply, LinearMap.sub_apply, LinearMap.sub_apply,
-          Module.End.one_apply, Module.End.one_apply]
+        rw [mul_apply_eq_comp, LinearMap.sub_apply, LinearMap.sub_apply,
+          one_apply_eq_self, one_apply_eq_self]
         have hb : (δE eb : X →ₗ[E] X) x = δ eb x := rfl
         rw [show (δE ea : X →ₗ[E] X) ((δE eb : X →ₗ[E] X) x - x) =
               δ ea (δ eb x - x) from by rw [hb]; rfl]

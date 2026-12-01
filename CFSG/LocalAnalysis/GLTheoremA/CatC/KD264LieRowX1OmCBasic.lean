@@ -85,7 +85,7 @@ variable (Q) in
 
 theorem rot_apply {a b : V} (h : MinusPair Q a b) (x : V) :
     rot Q a b x = x + (polar Q x a + polar Q x b) • a + polar Q x b • b := by
-  rw [rot, LinearEquiv.mul_apply, reflect_apply_of_map_eq_one h.qb x,
+  rw [rot, mul_apply_eq_comp, reflect_apply_of_map_eq_one h.qb x,
     reflect_apply_of_map_eq_one h.qa]
   simp only [polar_add_left, QuadraticMap.polar_smul_left, smul_eq_mul, h.ba, mul_one]
   module

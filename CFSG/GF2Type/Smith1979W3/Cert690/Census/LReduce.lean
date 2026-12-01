@@ -20,7 +20,7 @@ variable {minus : Bool}
   mul_mem' := by
     rintro a b ⟨haO, ha⟩ ⟨hbO, hb⟩
     refine ⟨mul_mem haO hbO, ?_⟩
-    rw [LinearEquiv.mul_apply, hb, ha]
+    rw [mul_apply_eq_comp, hb, ha]
   inv_mem' := by
     rintro a ⟨haO, ha⟩
     refine ⟨inv_mem haO, ?_⟩

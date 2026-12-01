@@ -126,7 +126,7 @@ variable {X : Type*} [Group X] (L Q : Subgroup X) [L.Normal] [Q.Normal]
     show α (MulAut.conjNormal x ℓ) = 1
     rw [hker] at hℓ ⊢
     rw [MulAut.conjNormal_apply]
-    exact Subgroup.Normal.conj_mem inferInstance _ hℓ x⟩
+    exact Subgroup.Normal.conj_mem _ hℓ x⟩
 
 theorem psiHom_apply (x : X) (ℓ : ↥L) :
     psiHom L Q α hα hker x (α ℓ) = α (MulAut.conjNormal x ℓ) := by

@@ -310,6 +310,6 @@ theorem l12_CQ_t (hc : Ctx11 t L S x₁ x₂ lam rho tau) :
       exact Subgroup.mem_sup_left (Subgroup.mem_zpowers t)
     have : IsMulCommutative ↥(ctxW t x₁ x₂) := hc.abelian_W
     have := mul_comm' (⟨b, hbW⟩ : ↥(ctxW t x₁ x₂)) (⟨t, htW⟩ : ↥(ctxW t x₁ x₂))
-    simpa using congrArg Subtype.val this
+    exact congrArg Subtype.val this
 
 end CFSG.OddStandard.SmallF3.HarrisU33.S4B

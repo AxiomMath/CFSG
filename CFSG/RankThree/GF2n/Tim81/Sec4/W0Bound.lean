@@ -535,6 +535,7 @@ private theorem twistMap_range_le_centralizer
               _ = (w : G) := by rw [hx2c (w : G) w.2]; group
         _ = (w : G) * (x * (w : G) * x⁻¹) := (hWcomm (w : G) w.2 _ hxw).symm
     refine Subgroup.mem_inf.mpr ⟨(φ w).2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
+    rw [commute_iff_eq]
     have h := congrArg (fun z => z * x) hfix
     simpa [mul_assoc] using h.symm
   have hA_le_W₀ : A ≤ W₀ := by

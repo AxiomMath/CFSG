@@ -221,7 +221,7 @@ structure TwoA2Cert where
 instance (rows : List LineRow) (Wl : List (List ℤ)) (c : TwoA2Cert) :
     Decidable (c.Good rows Wl) := by
   unfold TwoA2Cert.Good
-  infer_instance
+  exact instDecidableAnd
 
 theorem TwoA2Cert.sound {rows : List LineRow} {Wl : List (List ℤ)} {c : TwoA2Cert}
     {M : Matrix (Fin Tag.E8.rank) (Fin Tag.E8.rank) ℤ} (hM : M = toMat Tag.E8.rank Wl)

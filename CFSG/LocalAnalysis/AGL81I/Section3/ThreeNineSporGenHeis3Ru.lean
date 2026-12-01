@@ -92,15 +92,16 @@ theorem centGen_eq_top_of_ruFacts {G : Type*} [Group G] [Finite G] [IsSimpleGrou
     · rw [conj_eq_of_mul_eq l4z]
       exact pow_mem (Subgroup.mem_zpowers z) _
 
+instance ThreeNineSporGenHeis3Ru_isSimpleGroup_carrier_Ru :
+    IsSimpleGroup (NativeSporadic.Carrier .Ru) :=
+  CFSG.Sporadic.Ru.isSimpleGroup_Ru
+
 set_option maxRecDepth 100000 in
 theorem centGen_Ru_three_of_check
     (hC : seedCertCheck (ops2 28) NativeSporadic.RuSeed1 NativeSporadic.RuSeed2 ruCert = true)
-    [Finite (NativeSporadic.Carrier .Ru)] [IsSimpleGroup (NativeSporadic.Carrier .Ru)]
     (hcard : ¬ 3 ^ 4 ∣ Nat.card (NativeSporadic.Carrier .Ru))
     (A : Subgroup (NativeSporadic.Carrier .Ru))
     (hA : IsElemAbelian 3 A) (hAc : Nat.card A = 9) : centGen A = ⊤ := by
-  have : Finite NativeSporadic.Ru := ‹Finite (NativeSporadic.Carrier .Ru)›
-  have : IsSimpleGroup NativeSporadic.Ru := ‹IsSimpleGroup (NativeSporadic.Carrier .Ru)›
   unfold seedCertCheck at hC
   simp only [Bool.and_eq_true] at hC
   obtain ⟨⟨hM, hAeq⟩, hBeq⟩ := hC
@@ -206,8 +207,6 @@ open CFSG.SectionRank CFSG.SectionRank.Native CFSG.RankThree.Asc83Table.Native
   CFSG.RankThree.Asc83Table CFSG.Blueprint TauCeti
 open CFSG.LocalAnalysis.AGL81I.Section3.SporGen.ThFive (seedCertCheck centGen_eq_top_of_equiv
   isElemAbelian_map card_map)
-
-set_option linter.unusedSectionVars false
 
 theorem sporadicCentGen_Ru_three_of_check
     (hC : seedCertCheck (ops2 28) NativeSporadic.RuSeed1 NativeSporadic.RuSeed2 ruCert =

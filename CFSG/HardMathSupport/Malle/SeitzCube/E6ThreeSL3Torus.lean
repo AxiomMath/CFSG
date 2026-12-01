@@ -73,7 +73,7 @@ theorem conjSL_diagUnitOne_HSL (s u : Kˣ) :
     !![((s⁻¹ : Kˣ) : K), 0; 0, 1] = !![(u : K), 0; 0, ((u⁻¹ : Kˣ) : K)]
   ext a b
   fin_cases a <;> fin_cases b <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-  all_goals field_simp
+  field_simp
 
 theorem sl3Hom_blockSL2_HSL_gen (i : Fin 3) (ψ : SL(3, K) →* ModGL Tag.E6 K) (c : Fin 2)
     (γp γn : Fin 2 → ℤ) (β : Fin Tag.E6.rank → ℤ) (hβ : IsRoot Tag.E6 β)

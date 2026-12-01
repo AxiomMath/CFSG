@@ -44,7 +44,7 @@ theorem natural_module_facts {m : ℕ} (hk : Nat.card k = 2 ^ m) (hm : 2 ≤ m) 
   let : CommGroup ↥X := { (inferInstance : Group ↥X) with
     mul_comm := fun a b => Subtype.ext (hXab a a.2 b b.2) }
   set Z' : Subgroup ↥X := Z.subgroupOf X with hZ'
-  have hZ'n : Z'.Normal := normal_of_isMulCommutative Z'
+  have hZ'n : Z'.Normal := Subgroup.normal_of_isMulCommutative Z'
   have hXZ : X ≤ normalizer (Z : Set G) := fun x hx => by
     rw [mem_normalizer_iff]
     intro z

@@ -265,7 +265,7 @@ public theorem firstCase_normalizer_sylow3_inter_hhat_card
     have hmle : m ≤ 8 := by
       rw [mul_comm] at hm
       exact Nat.le_of_dvd (by norm_num : 0 < 8) ⟨Nat.card (Sylow 3 (↥c.Hhat)), hm⟩
-    interval_cases m <;> try omega
+    interval_cases m <;> omega
   have hrel4 : N.relIndex c.Hhat = 4 := by
     exact hn3.symm.trans hn3val
   let Nsub : Subgroup (↥c.Hhat) := N.subgroupOf c.Hhat

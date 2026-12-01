@@ -68,15 +68,16 @@ theorem RmodN_mul (haQ : g * S.z * g⁻¹ ∈ S.QG) (hg : g' = (h : G) * g)
   constructor
   · rintro ⟨x, hx, hex⟩
     rw [hR, mem_map_cK_iff] at hx
-    refine ⟨(LinearEquiv.autCongr (kappaMul haQ hg hτ)).symm e, ⟨_, hx, fun v => ?_⟩, by simp⟩
+    refine ⟨(LinearEquiv.autCongr (kappaMul haQ hg hτ)).symm e, ⟨_, hx, fun v => ?_⟩,
+      MulEquiv.apply_symm_apply _ e⟩
     rw [LinearEquiv.autCongr_symm_apply_apply, coe_kappaMul_symm, hex, coe_kappaMul]
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply]
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp]
   · rintro ⟨e', ⟨x, hx, hex⟩, rfl⟩
     refine ⟨S.ρ h * x * (S.ρ h)⁻¹, ?_, fun v => ?_⟩
     · rw [hR]
       exact ⟨x, hx, rfl⟩
     · simp only [MulEquiv.coe_toMonoidHom, LinearEquiv.autCongr_apply_apply, coe_kappaMul, hex,
-        coe_kappaMul_symm, Subgroup.coe_mul, LinearEquiv.mul_apply]
+        coe_kappaMul_symm, Subgroup.coe_mul, mul_apply_eq_comp]
 
 theorem LmodN_mul (haQ : g * S.z * g⁻¹ ∈ S.QG) (hg : g' = (h : G) * g)
     (hτ : τ = S.ρ h * t * (S.ρ h)⁻¹) :
@@ -86,13 +87,14 @@ theorem LmodN_mul (haQ : g * S.z * g⁻¹ ∈ S.QG) (hg : g' = (h : G) * g)
   constructor
   · rintro ⟨x, hx, hex⟩
     rw [hL, mem_map_cK_iff] at hx
-    refine ⟨(LinearEquiv.autCongr (kappaMul haQ hg hτ)).symm e, ⟨_, hx, fun v => ?_⟩, by simp⟩
+    refine ⟨(LinearEquiv.autCongr (kappaMul haQ hg hτ)).symm e, ⟨_, hx, fun v => ?_⟩,
+      MulEquiv.apply_symm_apply _ e⟩
     rw [LinearEquiv.autCongr_symm_apply_apply, coe_kappaMul_symm, hex, coe_kappaMul]
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply]
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp]
   · rintro ⟨e', ⟨x, hx, hex⟩, rfl⟩
     refine ⟨S.ρ h * x * (S.ρ h)⁻¹, by rw [hL]; exact ⟨x, hx, rfl⟩, fun v => ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, LinearEquiv.autCongr_apply_apply, coe_kappaMul, hex,
-      coe_kappaMul_symm, Subgroup.coe_mul, LinearEquiv.mul_apply]
+      coe_kappaMul_symm, Subgroup.coe_mul, mul_apply_eq_comp]
 
 theorem kappaMul_aV (haQ : g * S.z * g⁻¹ ∈ S.QG) (hg : g' = (h : G) * g)
     (hτ : τ = S.ρ h * t * (S.ρ h)⁻¹) (ht : t ∈ S.Lbar g) (ht' : τ ∈ S.Lbar g') :
@@ -134,7 +136,7 @@ theorem beta_kappaMul (H : Hyp4 S g) (C : Cons311 S g) (ht : t ∈ S.Lbar g)
       (((S.ρ h : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) y') - ((S.ρ h : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) y' =
       ((kappaMul H.conj_mem hg hτ y : Vt S g' τ) : S.Qt) := by
     rw [coe_kappaMul, ← hy', map_sub, hτ]
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, inv_apply_apply_O]
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp, inv_apply_apply_O]
   rw [beta_apply H' C' ht' ht1' hVQ' _ _ hy'', beta_apply H C ht ht1 hVQ _ _ hy', coe_kappaMul]
   exact TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup (S.ρ h).2 _ _
 

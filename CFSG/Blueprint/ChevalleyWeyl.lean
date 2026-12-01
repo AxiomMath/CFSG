@@ -237,7 +237,7 @@ private theorem word_rootVec_neg_single (i : Fin τ.rank) {t s : R} (hts : t * s
 theorem weylElt_hVec (i j : Fin τ.rank) (t : Rˣ) :
     (weylElt τ R i t : Module.End R (RootModule τ R)) (hVec τ R j) =
       hVec τ R j - ((τ.cartan j i).natAbs : R) • hVec τ R i := by
-  rw [coe_weylElt, Module.End.mul_apply, Module.End.mul_apply]
+  rw [coe_weylElt, mul_apply_eq_comp, mul_apply_eq_comp]
   exact word_hVec i j (Units.mul_inv t)
 
 theorem weylElt_hVec_self (i : Fin τ.rank) (t : Rˣ) :
@@ -248,13 +248,13 @@ theorem weylElt_hVec_self (i : Fin τ.rank) (t : Rˣ) :
 theorem weylElt_rootVec_single (i : Fin τ.rank) (t : Rˣ) :
     (weylElt τ R i t : Module.End R (RootModule τ R)) (rootVec τ R (Pi.single i 1)) =
       ((t⁻¹ : Rˣ) : R) ^ 2 • rootVec τ R (-Pi.single i 1) := by
-  rw [coe_weylElt, Module.End.mul_apply, Module.End.mul_apply]
+  rw [coe_weylElt, mul_apply_eq_comp, mul_apply_eq_comp]
   exact word_rootVec_single i (Units.mul_inv t)
 
 theorem weylElt_rootVec_neg_single (i : Fin τ.rank) (t : Rˣ) :
     (weylElt τ R i t : Module.End R (RootModule τ R)) (rootVec τ R (-Pi.single i 1)) =
       (t : R) ^ 2 • rootVec τ R (Pi.single i 1) := by
-  rw [coe_weylElt, Module.End.mul_apply, Module.End.mul_apply]
+  rw [coe_weylElt, mul_apply_eq_comp, mul_apply_eq_comp]
   exact word_rootVec_neg_single i (Units.mul_inv t)
 
 private def stringRoot (i : Fin τ.rank) (α : Fin τ.rank → ℤ) (j : ℕ) : Fin τ.rank → ℤ :=
@@ -338,7 +338,7 @@ private theorem weylElt_stringMap {i : Fin τ.rank} {α : Fin τ.rank → ℤ} (
     (w : Fin (stringUp τ i α + stringDown τ i α + 1) →₀ R) :
     (weylElt τ R i t : Module.End R (RootModule τ R)) (stringMap R i α w) =
       stringMap R i α (binomN _ t w) := by
-  simp only [coe_weylElt, binomN, Module.End.mul_apply]
+  simp only [coe_weylElt, binomN, mul_apply_eq_comp]
   rw [xOp_stringMap hα h₁ h₂, yOp_stringMap hα h₁ h₂, xOp_stringMap hα h₁ h₂]
 
 private theorem weylElt_rootVec_of_ne (i : Fin τ.rank) (t : Rˣ) {α : Fin τ.rank → ℤ}
@@ -403,7 +403,7 @@ private theorem neg_one_pow_mul_zpow_mul_pow (p q : ℕ) :
 
 theorem torusElt_hVec (i j : Fin τ.rank) (t : Rˣ) :
     (torusElt τ R i t : Module.End R (RootModule τ R)) (hVec τ R j) = hVec τ R j := by
-  simp only [coe_torusElt, Module.End.mul_apply, weylElt_hVec, map_sub, map_smul,
+  simp only [coe_torusElt, mul_apply_eq_comp, weylElt_hVec, map_sub, map_smul,
     natAbs_cartan_self]
   module
 
@@ -411,7 +411,7 @@ theorem torusElt_rootVec (i : Fin τ.rank) (t : Rˣ) {α : Fin τ.rank → ℤ} 
     (torusElt τ R i t : Module.End R (RootModule τ R)) (rootVec τ R α) =
       ((t ^ (∑ j, τ.cartan i j * α j) : Rˣ) : R) • rootVec τ R α := by
   obtain ⟨hm, -, -, hd⟩ := root_string_reflection hα i
-  rw [coe_torusElt, Module.End.mul_apply, weylElt_rootVec i (-1) hα, map_smul,
+  rw [coe_torusElt, mul_apply_eq_comp, weylElt_rootVec i (-1) hα, map_smul,
     weylElt_rootVec i t (IsRoot.reflect i hα), reflect_reflect, sum_cartan_mul_reflect, hd,
     neg_neg, smul_smul]
   congr 1
@@ -421,14 +421,14 @@ theorem torusElt_rootVec (i : Fin τ.rank) (t : Rˣ) {α : Fin τ.rank → ℤ} 
 
 theorem torusElt_one (i : Fin τ.rank) : torusElt τ R i 1 = 1 := by
   refine Units.ext (end_ext (fun j => ?_) (fun α hα => ?_))
-  · rw [torusElt_hVec, Units.val_one, Module.End.one_apply]
-  · simp only [torusElt_rootVec i 1 hα, one_zpow, Units.val_one, one_smul, Module.End.one_apply]
+  · rw [torusElt_hVec, Units.val_one, one_apply_eq_self]
+  · simp only [torusElt_rootVec i 1 hα, one_zpow, Units.val_one, one_smul, one_apply_eq_self]
 
 theorem torusElt_mul (i : Fin τ.rank) (t u : Rˣ) :
     torusElt τ R i (t * u) = torusElt τ R i t * torusElt τ R i u := by
   refine Units.ext (end_ext (fun j => ?_) (fun α hα => ?_))
-  · simp only [Units.val_mul, Module.End.mul_apply, torusElt_hVec]
-  · simp only [Units.val_mul, Module.End.mul_apply, torusElt_rootVec _ _ hα, map_smul, smul_smul,
+  · simp only [Units.val_mul, mul_apply_eq_comp, torusElt_hVec]
+  · simp only [Units.val_mul, mul_apply_eq_comp, torusElt_rootVec _ _ hα, map_smul, smul_smul,
       mul_zpow]
     congr 1
     ring
@@ -436,8 +436,8 @@ theorem torusElt_mul (i : Fin τ.rank) (t u : Rˣ) :
 theorem torusElt_mul_comm (i j : Fin τ.rank) (t u : Rˣ) :
     torusElt τ R i t * torusElt τ R j u = torusElt τ R j u * torusElt τ R i t := by
   refine Units.ext (end_ext (fun k => ?_) (fun α hα => ?_))
-  · simp only [Units.val_mul, Module.End.mul_apply, torusElt_hVec]
-  · simp only [Units.val_mul, Module.End.mul_apply, torusElt_rootVec _ _ hα, map_smul,
+  · simp only [Units.val_mul, mul_apply_eq_comp, torusElt_hVec]
+  · simp only [Units.val_mul, mul_apply_eq_comp, torusElt_rootVec _ _ hα, map_smul,
       smul_smul]
     congr 1
     ring
@@ -460,10 +460,10 @@ theorem weylElt_mul_xOp (i : Fin τ.rank) (t : Rˣ) (c : R) :
       yOp τ R i (-c * ((t⁻¹ : Rˣ) : R) ^ 2) *
         (weylElt τ R i t : Module.End R (RootModule τ R)) := by
   refine end_ext (fun j => ?_) (fun α hα => ?_)
-  · simp only [Module.End.mul_apply, xOp_hVec, map_add, map_smul, weylElt_hVec,
+  · simp only [mul_apply_eq_comp, xOp_hVec, map_add, map_smul, weylElt_hVec,
       weylElt_rootVec_single, map_sub, yOp_hVec, natAbs_cartan_self]
     module
-  simp only [Module.End.mul_apply]
+  simp only [mul_apply_eq_comp]
   by_cases h₁ : α = Pi.single i 1
   · subst h₁
     rw [xOp_rootVec_single, weylElt_rootVec_single, map_smul, yOp_rootVec_neg_single]
@@ -478,7 +478,7 @@ theorem weylElt_mul_xOp (i : Fin τ.rank) (t : Rˣ) (c : R) :
   have hq : stringDown τ i α < stringUp τ i α + stringDown τ i α + 1 := by omega
   have key := LinearMap.congr_fun (binomN_mul_binomX t c)
     (Finsupp.single (⟨stringDown τ i α, hq⟩ : Fin (stringUp τ i α + stringDown τ i α + 1)) 1)
-  rw [Module.End.mul_apply, Module.End.mul_apply, Units.val_pow_eq_pow_val] at key
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, Units.val_pow_eq_pow_val] at key
   rw [rootVec_eq_stringMap i α hq, xOp_stringMap hα h₁ h₂, weylElt_stringMap hα h₁ h₂,
     weylElt_stringMap hα h₁ h₂, yOp_stringMap hα h₁ h₂, key]
 
@@ -486,10 +486,10 @@ theorem weylElt_mul_yOp (i : Fin τ.rank) (t : Rˣ) (c : R) :
     (weylElt τ R i t : Module.End R (RootModule τ R)) * yOp τ R i c =
       xOp τ R i (-c * (t : R) ^ 2) * (weylElt τ R i t : Module.End R (RootModule τ R)) := by
   refine end_ext (fun j => ?_) (fun α hα => ?_)
-  · simp only [Module.End.mul_apply, yOp_hVec, map_add, map_smul, weylElt_hVec,
+  · simp only [mul_apply_eq_comp, yOp_hVec, map_add, map_smul, weylElt_hVec,
       weylElt_rootVec_neg_single, map_sub, xOp_hVec, natAbs_cartan_self]
     module
-  simp only [Module.End.mul_apply]
+  simp only [mul_apply_eq_comp]
   by_cases h₁ : α = Pi.single i 1
   · subst h₁
     simp only [yOp_rootVec_single, map_add, map_smul, weylElt_rootVec_single,
@@ -504,7 +504,7 @@ theorem weylElt_mul_yOp (i : Fin τ.rank) (t : Rˣ) (c : R) :
   have hq : stringDown τ i α < stringUp τ i α + stringDown τ i α + 1 := by omega
   have key := LinearMap.congr_fun (binomN_mul_binomY t c)
     (Finsupp.single (⟨stringDown τ i α, hq⟩ : Fin (stringUp τ i α + stringDown τ i α + 1)) 1)
-  rw [Module.End.mul_apply, Module.End.mul_apply, Units.val_pow_eq_pow_val] at key
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, Units.val_pow_eq_pow_val] at key
   rw [rootVec_eq_stringMap i α hq, yOp_stringMap hα h₁ h₂, weylElt_stringMap hα h₁ h₂,
     weylElt_stringMap hα h₁ h₂, xOp_stringMap hα h₁ h₂, key]
 

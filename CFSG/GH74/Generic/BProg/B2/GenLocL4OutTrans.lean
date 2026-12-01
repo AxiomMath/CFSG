@@ -184,7 +184,7 @@ theorem inv2_diag (h2 : (2 : F) ≠ 0) (H : Matrix (Fin 2) (Fin 2) F) (hH : H * 
       rw [eH, ha1, hd1, hc0]
       ext i j
       fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-      all_goals ring
+      ring
     · have ha1 : a = -1 := eq_neg_of_add_eq_zero_left h
       have hd1 : d = 1 := by rw [htr, ha1]; ring
       have hdet : (!![b, -2; 2, 0] : Matrix (Fin 2) (Fin 2) F).det ≠ 0 := by
@@ -195,7 +195,7 @@ theorem inv2_diag (h2 : (2 : F) ≠ 0) (H : Matrix (Fin 2) (Fin 2) F) (hH : H * 
       rw [eH, ha1, hd1, hc0]
       ext i j
       fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-      all_goals ring
+      ring
   · have hdet : (!![a + 1, a - 1; c, c] : Matrix (Fin 2) (Fin 2) F).det ≠ 0 := by
       simp [Matrix.det_fin_two]
       have : (a + 1) * c - (a - 1) * c = 2 * c := by ring

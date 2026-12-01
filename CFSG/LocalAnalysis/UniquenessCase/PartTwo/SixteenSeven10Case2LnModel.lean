@@ -826,7 +826,7 @@ private lemma s16c1610_glBlockA_commute {m : ℕ} {I : Type*} [Fintype I] [Decid
     apply LinearEquiv.ext
     intro v
     have h := DFunLike.congr_fun hlin v
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     exact h
   calc s16c1610_glBlockA b i j hij * s16c1610_glBlockA b k l hkl
       = s16c1610_leEquivGL m (s16c1610_blockA b i j hij) *

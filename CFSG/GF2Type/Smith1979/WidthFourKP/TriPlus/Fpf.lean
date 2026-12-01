@@ -51,13 +51,13 @@ private theorem apply_eprod_of_fixes {S : Setting G}
     induction n with
     | zero => simp
     | succ n ih =>
-        rw [pow_succ, LinearEquiv.mul_apply]
+        rw [pow_succ, mul_apply_eq_comp]
         rw [show ((eb σ i : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w = w from hw i, ih]
   rw [rhoO_apply, eprod]
   change ((((eb σ 0 : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) ^ (c 0).val *
     ((eb σ 1 : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) ^ (c 1).val *
       ((eb σ 2 : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) ^ (c 2).val) w = w)
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   simp only [hpow]
 
 omit [Finite G] in
@@ -158,11 +158,11 @@ theorem planeHyp_of_eigenBasis {S : Setting G} (hirr : ¬ S.IsReducible) {g : G}
           (by simp)
           (by
             intro a b _ _ ha hb
-            rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hb, ha])
+            rw [Subgroup.coe_mul, mul_apply_eq_comp, hb, ha])
           (by
             intro a _ ha
             have h := congrArg ((a⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) ha
-            simpa [← LinearEquiv.mul_apply, ← Subgroup.coe_mul] using h.symm) hy
+            simpa [← mul_apply_eq_comp, ← Subgroup.coe_mul] using h.symm) hy
       exact hgen x (E.gen hx)
     have hspan : ∀ {u : S.Qt}, (∀ i, rhoO S (l i) u = u) →
         u ∈ (ZMod 2) ∙ S.cl (g * S.z * g⁻¹) := by
@@ -240,7 +240,7 @@ theorem fpf_iff_of_eigenBasis {S : Setting G} (hirr : ¬ S.IsReducible) {g : G} 
       have hvv : (F ^ 2) v = v := by simpa [F] using hv
       have hGvv : F v = v := by
         calc F v = F ((F ^ 2) v) := by rw [hvv]
-          _ = (F * F ^ 2) v := by rw [LinearEquiv.mul_apply]
+          _ = (F * F ^ 2) v := by rw [mul_apply_eq_comp]
           _ = (F ^ 3) v := by rw [show F ^ 3 = F * F ^ 2 from by rw [pow_succ']]
           _ = (1 : S.Qt ≃ₗ[ZMod 2] S.Qt) v := by rw [h3]
           _ = v := rfl

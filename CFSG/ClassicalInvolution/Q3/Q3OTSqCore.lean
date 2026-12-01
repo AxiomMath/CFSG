@@ -84,12 +84,12 @@ theorem alphaOf_sq_core (hodd : Odd (Nat.card F)) (hF3 : Nat.card F = 3)
     obtain ⟨z₀, hz₀, hz₀0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (span_ne_bot fr)
     have hLz₀ : fr.La (-1) z₀ = -z₀ := La_neg_one_of_mem_span fr hz₀
     have hwz : w z₀ = z₀ := hwspan z₀ hz₀
-    have hyz : (w * w) z₀ = z₀ := by rw [LinearEquiv.mul_apply, hwz, hwz]
+    have hyz : (w * w) z₀ = z₀ := by rw [mul_apply_eq_comp, hwz, hwz]
     have hsa : spinAction Q (ŷ⁻¹ * x₀) = (w * w)⁻¹ * fr.La (-1) := by
       rw [map_mul, map_inv, hŷ, hx₀]
     have hμ1 : μ = -1 := by
       have h1 := hμ z₀
-      rw [hsa, LinearEquiv.mul_apply, hLz₀, map_neg] at h1
+      rw [hsa, mul_apply_eq_comp, hLz₀, map_neg] at h1
       have h2 : (w * w)⁻¹ z₀ = z₀ := by
         apply (w * w).injective
         rw [LinearEquiv.apply_inv_apply', hyz]
@@ -98,7 +98,7 @@ theorem alphaOf_sq_core (hodd : Odd (Nat.card F)) (hF3 : Nat.card F = 3)
       exact eq_neg_of_add_eq_zero_left ((smul_eq_zero.mp h3).resolve_right hz₀0)
     intro u
     have h1 := hμ u
-    rw [hsa, LinearEquiv.mul_apply, hμ1, neg_one_smul] at h1
+    rw [hsa, mul_apply_eq_comp, hμ1, neg_one_smul] at h1
     have h2 : (w * w) ((w * w)⁻¹ (fr.La (-1) u)) = fr.La (-1) u :=
       LinearEquiv.apply_inv_apply' _ _
     rw [h1, map_neg] at h2
@@ -116,17 +116,17 @@ theorem alphaOf_sq_core (hodd : Odd (Nat.card F)) (hF3 : Nat.card F = 3)
     have hLau : fr.La a u = u := La_fix_perp fr a hu
     have hμ'1 : μ' = 1 := by
       have h1 := hμ' u
-      rw [hsa', LinearEquiv.mul_apply, hLu] at h1
+      rw [hsa', mul_apply_eq_comp, hLu] at h1
       have h2 : (fr.La a * fr.La a)⁻¹ u = u := by
         apply (fr.La a * fr.La a).injective
-        rw [LinearEquiv.apply_inv_apply', LinearEquiv.mul_apply, hLau, hLau]
+        rw [LinearEquiv.apply_inv_apply', mul_apply_eq_comp, hLau, hLau]
       rw [h2] at h1
       have h3 : (μ' - 1) • u = 0 := by rw [sub_smul, one_smul, ← h1, sub_self]
       exact sub_eq_zero.mp ((smul_eq_zero.mp h3).resolve_right hu0)
     have hLaLa : fr.La a * fr.La a = fr.La (-1) := by
       refine LinearEquiv.ext fun u' => ?_
       have h1 := hμ' u'
-      rw [hsa', LinearEquiv.mul_apply, hμ'1, one_smul] at h1
+      rw [hsa', mul_apply_eq_comp, hμ'1, one_smul] at h1
       calc (fr.La a * fr.La a) u'
           = (fr.La a * fr.La a) ((fr.La a * fr.La a)⁻¹ (fr.La (-1) u')) := by rw [h1]
         _ = fr.La (-1) u' := LinearEquiv.apply_inv_apply' _ _
@@ -140,12 +140,12 @@ theorem alphaOf_sq_core (hodd : Odd (Nat.card F)) (hF3 : Nat.card F = 3)
   have hLL : ∀ u, fr.La (-1) (fr.La (-1) u) = u := fun u =>
     congrArg (fun m : (ι → F) ≃ₗ[F] (ι → F) => m u) fr.La_neg_one_mul_self
   have hLaa : ∀ u, fr.La a (fr.La a u) = fr.La (-1) u := fun u => by
-    rw [← LinearEquiv.mul_apply, ← map_mul, haa]
+    rw [← mul_apply_eq_comp, ← map_mul, haa]
   have hA2 : ∀ u, A (A u) = -u := by
     intro u
     have h1 : ∀ t, w (fr.La a t) = fr.La a (w t) := fun t =>
       (congrArg (fun m : (ι → F) ≃ₗ[F] (ι → F) => m t) (hwLa a)).symm
-    simp only [hAdef, LinearEquiv.mul_apply]
+    simp only [hAdef, mul_apply_eq_comp]
     rw [h1, hLaa, hww, map_neg, hLL]
   have hAz : A * fr.La (-1) = fr.La (-1) * A := by
     calc A * fr.La (-1) = fr.La a * (w * fr.La (-1)) := by rw [hAdef, mul_assoc]
@@ -160,7 +160,7 @@ theorem alphaOf_sq_core (hodd : Odd (Nat.card F)) (hF3 : Nat.card F = 3)
     intro u
     have hc : ∀ t, fr.La (-1) (A t) = A (fr.La (-1) t) := fun t =>
       congrArg (fun m : (ι → F) ≃ₗ[F] (ι → F) => m t) hAz.symm
-    simp only [hA'def, LinearEquiv.mul_apply]
+    simp only [hA'def, mul_apply_eq_comp]
     rw [hc, hLL, hA2]
   set y : ↥(inducedAutOn L) := innL L (θ kk) * vv with hydef
   set b : ↥(inducedAutOn L) := innL L (θ x₀) with hbdef

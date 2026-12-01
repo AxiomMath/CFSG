@@ -179,6 +179,7 @@ theorem not_isPGroup_two_alt_five : ¬ IsPGroup 2 A₅ := by
 
 theorem eq_bot_of_normal_isPGroup_two :
     ∀ R : Subgroup (A₅ × A₅), R.Normal → IsPGroup 2 R → R = ⊥ := by
+  have : IsSimpleGroup A₅ := alternatingGroup.isSimpleGroup (α := Fin 5) (by simp)
   intro R hR hp
   have key : ∀ π : A₅ × A₅ →* A₅, Function.Surjective π → R.map π = ⊥ := by
     intro π hπ

@@ -196,6 +196,7 @@ theorem thompsonPairCount_self (S : ZDSetup X Z M) (h : LData c n i) (h127 : Lem
       have hrZ : u * v ∈ Z := by rw [← hvc.eq]; exact hvu
       have hrC : u * v ∈ centralizer ({u} : Set X) := by
         rw [mem_centralizer_singleton_iff]
+        show (u * v) * u = u * (u * v)
         rw [mul_assoc, ← hvc.eq, ← mul_assoc]
       have hsC : s ∈ centralizer ({u} : Set X) := mem_centralizer_singleton_iff.mpr hsc.eq
       refine ⟨(u * v, s), ⟨subset_closure ⟨hrZ, hrC⟩, S.invariant.1 _ hrZ,

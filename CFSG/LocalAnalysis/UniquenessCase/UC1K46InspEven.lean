@@ -357,7 +357,7 @@ theorem insp_pair_sl (K : Type*) [Field K] [Finite K] [CharP K 2]
     have h0 : (b.1 *ᵥ e0 : Fin 2 → K) 1 = 0 :=
       (congrFun ha 1).symm.trans (by simp [e0])
     simpa [Matrix.mulVec, Fin.sum_univ_two, e0] using h0
-  obtain ⟨bgen, hbgen⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top B).1
+  obtain ⟨bgen, hbgen⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq B).1
     (isCyclic_of_prime_card (p := r) hBcard)
   let b0 : SL(2, K) := bgen
   have hbgenmem : bgen ∈ B := by rw [← hbgen]; exact Subgroup.mem_zpowers bgen

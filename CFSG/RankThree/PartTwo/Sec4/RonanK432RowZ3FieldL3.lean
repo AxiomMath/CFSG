@@ -28,7 +28,7 @@ theorem exists_proj_matrix_L (τ : K ≃+* K) (H : GL (Fin 3) K)
     (Matrix.SpecialLinearGroup.map τ.toRingHom
       (CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation 3 K H⁻¹ g)), ?_, ?_⟩
   · rw [← map_inv, MulAut.mul_apply, MulAut.mul_apply, conjAut_proj, fieldAut_proj, conjAut_proj]
-  · simp only [coe_slConjugation, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+  · simp only [coe_slConjugation, Matrix.SpecialLinearGroup.map_apply_coe, 
       inv_inv]
     rfl
 

@@ -111,7 +111,9 @@ theorem isSimpleGroup_oTwoUpper_of_isA5Module {K : Subgroup (MulAut W)} (h : E2.
     ((Subgroup.subgroupOfEquivOfLe (oTwoUpper_le K)).symm.trans (MulEquiv.subgroupCongr h1)).trans
       ((Subgroup.equivMapOfInjective _ θ.toMonoidHom θ.injective).trans
         (MulEquiv.subgroupCongr h2))
-  exact e.isSimpleGroup
+  have hsimple : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
+    alternatingGroup.isSimpleGroup (α := Fin 5) (by simp)
+  exact (MulEquiv.isSimpleGroup_congr e).mpr hsimple
 
 theorem mul_self_eq_one_of_isL2Natural {K : Subgroup (MulAut W)} {C : Subgroup W} {m : ℕ}
     (h : E2.IsL2Natural K C m) {k : MulAut W} (hk : k ∈ K) {w : W} (hw : w ∈ commV K)

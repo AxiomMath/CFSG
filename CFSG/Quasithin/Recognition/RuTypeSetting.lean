@@ -174,10 +174,10 @@ theorem two_pow_eq_of_mul_odd {k a m b : ℕ} (hm : ¬ 2 ∣ m) (hb : ¬ 2 ∣ b
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hm0 : m ≠ 0 := by rintro rfl; exact hm (dvd_zero 2)
   have hb0 : b ≠ 0 := by rintro rfl; exact hb (dvd_zero 2)
-  have e := congrArg (padicValNat 2) h
-  rw [padicValNat.mul hm0 (by positivity), padicValNat.mul hb0 (by positivity),
-    padicValNat.prime_pow, padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hm,
-    padicValNat.eq_zero_of_not_dvd hb] at e
+  have e := congrArg (multiplicity 2) h
+  rw [Nat.multiplicity_mul hm0 (by positivity), Nat.multiplicity_mul hb0 (by positivity),
+    Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd hm, multiplicity_eq_zero_of_not_dvd hb] at e
   omega
 
 theorem card_TL : Nat.card R.TL = 2 ^ 14 := by

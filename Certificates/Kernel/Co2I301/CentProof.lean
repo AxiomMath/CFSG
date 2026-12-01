@@ -2,6 +2,7 @@
 module
 
 public import Certificates.Kernel.Co2I301.SixProof
+public import Certificates.Kernel.Co2I301.SmallProof
 public import Certificates.Kernel.Co2I301.QChk
 public import Certificates.Kernel.SporSch.Co2M.Class
 public import Certificates.Kernel.SporSch.Co2M.Span
@@ -61,11 +62,13 @@ end Q
 
 section Cent
 
-variable [Fact (smallCheck () = true)]
+/-- The `smallCheck` certificate holds, so the many auxiliary facts in
+`CFSG.Sporadic.Co2I301.SpecAux` are available without any instance assumption. -/
+instance CentProof_smallCheck : Fact (smallCheck () = true) :=
+  ⟨CertificateChecks.KernelCo2I301.small_check⟩
 
 @[expose] noncomputable def phi : locC →* Equiv.Perm (Fin 63) := toPerm63.comp sixAction
 
-omit [Fact (smallCheck = true)] in
 theorem phi_mem (c : locC) : phi c ∈ G6 := by
   have h : sixAction c ∈ sixAction.range := ⟨c, rfl⟩
   rw [sixAction_range] at h
@@ -99,8 +102,6 @@ theorem comm_C : Commute (permOfArr 2300 (i301D ())) (permOfArr 2300 (i301S ()))
 
 @[expose] noncomputable def cK2 : locC := ⟨permOfArr 2300 (i301K2 ()), gens_C.2.2.2.2.2⟩
 
-omit [Fact (smallCheck () = true)]
-  in
 theorem r7_phi {c : locC} {k : ℕ} (hk : k < 10) (hc : (c : Equiv.Perm (Fin 2300)) =
     permOfArr 2300 (i301Arr k)) (hok : sixColsOK (i301Arr k) = true) {F : ℕ}
     (hF : perm63Of (i301Arr k) = CFSG.KS.Raw.unpack 63 7 F) : R7 F (phi c) := by
@@ -139,7 +140,6 @@ theorem cK_mem {g : ℕ} (hg : g < 2) : ((cK g : locC) : Equiv.Perm (Fin 2300)) 
   · exact Subgroup.subset_closure (Set.mem_insert _ _)
   · exact Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
 
-omit [Fact (smallCheck = true)] in
 theorem fld_one_lt (r o : ℕ) : fld(r, o, 1) < 2 := by
   have := Nat.and_le_right (n := Nat.shiftRight r o) (m := 1)
   change Nat.shiftRight r o &&& 1 < 2
@@ -234,7 +234,6 @@ theorem exists_L : ∀ c ∈ G6 ⊓ Subgroup.centralizer {X}, ∃ i < 2160, ∃ 
     (fun i hi j hj e => incr_perm_inj hinc hi hj (hr i hi) (e ▸ hr j hj)) card_C c hc
   exact ⟨i, hi, kk i, hkK i hi, uu i, hu i hi, hr i hi, e⟩
 
-omit [Fact (smallCheck = true)] in
 theorem ker_cent {y : locC} (hy : phi y = 1) (hyd : Commute (y : Equiv.Perm (Fin 2300))
     (permOfArr 2300 (i301D ()))) : (y : Equiv.Perm (Fin 2300)) = 1 ∨
       (y : Equiv.Perm (Fin 2300)) = locZ := by

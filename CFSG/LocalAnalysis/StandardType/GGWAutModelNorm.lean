@@ -299,7 +299,7 @@ private lemma ggWAutD_wt_ggDSimple {n : ℕ} (hn : 4 ≤ n) (i : Fin n) :
 private lemma ggWAutD_refl_mul_self {n : ℕ} (c : GGBCV n) (hc : c ⬝ᵥ c ≠ 0) :
     ggBCRefl c hc * ggBCRefl c hc = 1 := by
   ext v
-  rw [LinearEquiv.mul_apply, ggQ2x_ggBCRefl_apply, ggQ2x_ggBCRefl_apply]
+  rw [mul_apply_eq_comp, ggQ2x_ggBCRefl_apply, ggQ2x_ggBCRefl_apply]
   have hd : (c ⬝ᵥ c) * (c ⬝ᵥ c) = 1 := by
     have hcast : ∀ z : ZMod 3, z ≠ 0 → z * z = 1 := by decide
     exact hcast _ hc
@@ -317,7 +317,7 @@ private lemma ggWAutD_refl_mul_self {n : ℕ} (c : GGBCV n) (hc : c ⬝ᵥ c ≠
 private lemma ggWAutD_negLin_mul_self {n : ℕ} (a : Fin n) :
     ggWAutD_negLin a * ggWAutD_negLin a = 1 := by
   ext v i
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   simp only [ggWAutD_negLin_apply]
   by_cases h : i = a <;> simp [h]
 
@@ -382,7 +382,7 @@ private lemma ggWAutD_conj_refl {n : ℕ} (g : GGBCV n ≃ₗ[ZMod 3] GGBCV n)
     (c : GGBCV n) (hc : c ⬝ᵥ c ≠ 0) (hgc : (g c) ⬝ᵥ (g c) ≠ 0) :
     g * ggBCRefl c hc * g⁻¹ = ggBCRefl (g c) hgc := by
   ext v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp,
     ggQ2x_ggBCRefl_apply, ggQ2x_ggBCRefl_apply]
   simp only [map_add, map_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
   have hsym : g (g⁻¹ v) = v := LinearEquiv.apply_symm_apply g v
@@ -474,7 +474,7 @@ private lemma ggWAutD_pair_flip_eq {n : ℕ} {a b : Fin n} (hab : a ≠ b) :
       ggBCRefl ((Pi.single a (1 : ZMod 3) : GGBCV n) - Pi.single b 1)
         (by rw [ggQ2_DW_sub_norm a b hab]; decide) := by
   ext v i
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp,
     ggQ2x_ggBCRefl_apply, ggQ2x_ggBCRefl_apply]
   have hdadd : ((Pi.single a (1 : ZMod 3) : GGBCV n) + Pi.single b 1) ⬝ᵥ
       ((Pi.single a (1 : ZMod 3) : GGBCV n) + Pi.single b 1) = 2 :=
@@ -806,7 +806,7 @@ private lemma ggWAutD_coordProd_mem_Dgp {n : ℕ} {g : GGBCV n ≃ₗ[ZMod 3] GG
     exact ggWAutD_coordProd_refl (by simpa [ggDRoots] using hcroot) hc v
   · intro v; simp [ggWAutD_coordProd]
   · intro x y hx hy ihx ihy v
-    rw [LinearEquiv.mul_apply, ihx (y v), ihy v]
+    rw [mul_apply_eq_comp, ihx (y v), ihy v]
   · intro x hx ih v
     have h1 := ih (x.symm v)
     rw [LinearEquiv.apply_symm_apply] at h1
@@ -863,7 +863,7 @@ private lemma ggWAutD_conj_eq_of_pm {p : ℕ} [Fact p.Prime] {V : Type}
             (LinearEquiv.symm_apply_apply w (T.symm v)).symm
         _ = w.symm (-v) := by rw [h2]
         _ = -(w.symm v) := by rw [map_neg]
-    simp only [LinearEquiv.mul_apply, hy]
+    simp only [mul_apply_eq_comp, hy]
     rw [map_neg, h, map_neg, neg_neg]
 
 private noncomputable def ggWAutD_negOne {n : ℕ} : GGBCV n ≃ₗ[ZMod 3] GGBCV n where
@@ -882,13 +882,13 @@ private lemma ggWAutD_negOne_apply {n : ℕ} (v : GGBCV n) : ggWAutD_negOne v = 
 private lemma ggWAutD_negOne_comm {n : ℕ} (x : GGBCV n ≃ₗ[ZMod 3] GGBCV n) :
     ggWAutD_negOne * x = x * ggWAutD_negOne := by
   ext v i
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ggWAutD_negOne_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ggWAutD_negOne_apply,
     ggWAutD_negOne_apply, Pi.neg_apply, map_neg, Pi.neg_apply]
 
 private lemma ggWAutD_negOne_mul_self {n : ℕ} :
     ggWAutD_negOne * ggWAutD_negOne = (1 : GGBCV n ≃ₗ[ZMod 3] GGBCV n) := by
   ext v i
-  simp [LinearEquiv.mul_apply, ggWAutD_negOne_apply]
+  simp [ggWAutD_negOne_apply]
 
 private lemma ggWAutD_negOne_inv {n : ℕ} :
     (ggWAutD_negOne : GGBCV n ≃ₗ[ZMod 3] GGBCV n)⁻¹ = ggWAutD_negOne :=
@@ -965,7 +965,7 @@ private lemma ggWAutD_negOne_transport {n : ℕ} {U : Type} [AddCommGroup U] [Mo
     ggLinConj τ.symm (ggWAutD_negOne : GGBCV n ≃ₗ[ZMod 3] GGBCV n) x = -x := by
   simp [ggLinConj_apply, ggWAutD_negOne_apply]
 
-private lemma ggWAutD_normD_core {n : ℕ} (hn : 5 ≤ n) [Fact (Nat.Prime 3)]
+private lemma ggWAutD_normD_core {n : ℕ} (hn : 5 ≤ n)
     {U : Type} [AddCommGroup U] [Module (ZMod 3) U] (h : Fin n → U)
     (hb : LinearIndependent (ZMod 3) h) (hspan : Submodule.span (ZMod 3) (Set.range h) = ⊤)
     (α : Fin n → Module.Dual (ZMod 3) U)
@@ -1310,7 +1310,7 @@ theorem ggQ2WeylInner_D_odd {n : ℕ} (hn : 5 ≤ n) (hodd : Odd n) :
     have hpt : ∀ v, ggLinConj τ.symm g v = -((u * w') v) := by
       intro v
       have hthis := congrArg (fun f : U ≃ₗ[ZMod 3] U => f v) h1
-      rw [LinearEquiv.mul_apply, ggWAutD_negOne_transport] at hthis
+      rw [mul_apply_eq_comp, ggWAutD_negOne_transport] at hthis
       exact hthis
     have hpm' : (∀ v, T v = (u * w') v) ∨ (∀ v, T v = -((u * w') v)) := by
       rcases hpm with hh | hh

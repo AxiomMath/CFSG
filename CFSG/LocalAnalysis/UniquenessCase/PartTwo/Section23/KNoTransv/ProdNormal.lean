@@ -39,7 +39,7 @@ private theorem ker_snd_le_of_fst_ne_one [IsSimpleGroup S₀] (hS : ∃ a b : S�
     mul_mul_inv_mul_inv_ne_one fun h => hz h.symm
   have hmem : ((z * x * z⁻¹ * x⁻¹, 1) : S₀ × S₀) ∈ N := by
     have hconj : ((z, 1) : S₀ × S₀) * (x, y) * ((z, 1) : S₀ × S₀)⁻¹ ∈ N :=
-      Subgroup.Normal.conj_mem hN (x, y) hxy (z, 1)
+      hN.conj_mem (x, y) hxy (z, 1)
     have hstep : (((z, 1) : S₀ × S₀) * (x, y) * ((z, 1) : S₀ × S₀)⁻¹) * (x, y)⁻¹ ∈ N :=
       N.mul_mem hconj (N.inv_mem hxy)
     have hEq : ((z * x * z⁻¹ * x⁻¹, 1) : S₀ × S₀)
@@ -76,7 +76,7 @@ private theorem ker_fst_le_of_snd_ne_one [IsSimpleGroup S₀] (hS : ∃ a b : S�
     mul_mul_inv_mul_inv_ne_one fun h => hz h.symm
   have hmem : ((1, z * y * z⁻¹ * y⁻¹) : S₀ × S₀) ∈ N := by
     have hconj : ((1, z) : S₀ × S₀) * (x, y) * ((1, z) : S₀ × S₀)⁻¹ ∈ N :=
-      Subgroup.Normal.conj_mem hN (x, y) hxy (1, z)
+      hN.conj_mem (x, y) hxy (1, z)
     have hstep : (((1, z) : S₀ × S₀) * (x, y) * ((1, z) : S₀ × S₀)⁻¹) * (x, y)⁻¹ ∈ N :=
       N.mul_mem hconj (N.inv_mem hxy)
     have hEq : ((1, z * y * z⁻¹ * y⁻¹) : S₀ × S₀)

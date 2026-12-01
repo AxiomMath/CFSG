@@ -67,7 +67,7 @@ theorem pres_two {q₁ q₂ : V × V} (hl : IsFrame Q [q₁, q₂]) {g : V ≃�
     have e2 : rot Q q₂.1 q₂.2 y - y ∈ planeSpan q₂ := rot_sub_mem_span h2 y
     have : c y - y = (rot Q q₁.1 q₁.2 (rot Q q₂.1 q₂.2 y) - rot Q q₂.1 q₂.2 y) +
         (rot Q q₂.1 q₂.2 y - y) := by
-      rw [hc, LinearEquiv.mul_apply]
+      rw [hc, mul_apply_eq_comp]
       abel
     rw [this, hW]
     exact Submodule.add_mem _ (Submodule.mem_sup_left e1) (Submodule.mem_sup_right e2)
@@ -84,9 +84,9 @@ theorem pres_two {q₁ q₂ : V × V} (hl : IsFrame Q [q₁, q₂]) {g : V ≃�
       rot_apply_of_perp h1 hx₂'perp.1 hx₂'perp.2
     refine ⟨x₁ + x₂, ?_⟩
     have e1 : c x₁ - x₁ = u₁ := by
-      rw [hc, LinearEquiv.mul_apply, hr₂, hx₁u]
+      rw [hc, mul_apply_eq_comp, hr₂, hx₁u]
     have e2 : c x₂ - x₂ = u₂ := by
-      rw [hc, LinearEquiv.mul_apply, hr₁, hx₂u]
+      rw [hc, mul_apply_eq_comp, hr₁, hx₂u]
     rw [map_add]
     calc c x₁ + c x₂ - (x₁ + x₂) = (c x₁ - x₁) + (c x₂ - x₂) := by abel
       _ = u₁ + u₂ := by rw [e1, e2]
@@ -94,7 +94,7 @@ theorem pres_two {q₁ q₂ : V × V} (hl : IsFrame Q [q₁, q₂]) {g : V ≃�
   obtain ⟨x, rfl⟩ := hsurj w hw
   have hgx : g (c x) = c (g x) := by
     have := congrArg (fun φ : V ≃ₗ[ZMod 2] V => φ x) hg
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   rw [map_sub, hgx]
   exact hrange (g x)
 
@@ -110,7 +110,7 @@ theorem fixW_conj_mem' {W : Submodule (ZMod 2) V} {g : V ≃ₗ[ZMod 2] V}
     g * h * g⁻¹ ∈ fixW Q W := by
   refine ⟨mul_mem (mul_mem hg hh.1) (inv_mem hg), fun w hw => ?_⟩
   have h1 : g⁻¹ w ∈ W := hs' w hw
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hh.2 _ h1]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hh.2 _ h1]
   exact g.apply_symm_apply w
 
 theorem commutator_fixW_conj' {W : Submodule (ZMod 2) V} {g : V ≃ₗ[ZMod 2] V}
@@ -324,7 +324,7 @@ theorem omCoreSingle_abstract (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
         exact torus_mono (fun q hq => List.mem_cons_of_mem _ hq) hcmem
       · intro h1
         have h2 : (rot Q q₁.1 q₁.2 * rot Q q₂.1 q₂.2) q₁.1 = q₁.2 := by
-          rw [LinearEquiv.mul_apply, rot_apply_of_perp hq₂ hq12.1 hq12.2.1, rot_apply_left hq₁]
+          rw [mul_apply_eq_comp, rot_apply_of_perp hq₂ hq12.1 hq12.2.1, rot_apply_left hq₁]
         rw [h1] at h2
         exact hq₁.ne h2
 

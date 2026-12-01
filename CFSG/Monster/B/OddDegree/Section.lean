@@ -22,7 +22,7 @@ variable {G W : Type*} [Group G] [AddCommGroup W] [Module (ZMod 2) W]
   one_mem' u _ := by simp
   mul_mem' {g h} hg hh u hu := by
     have e : ρ (g * h) u - u = (ρ g (ρ h u - u) - (ρ h u - u)) + (ρ g u - u) + (ρ h u - u) := by
-      rw [map_mul, Module.End.mul_apply, map_sub]
+      rw [map_mul, mul_apply_eq_comp, map_sub]
       abel
     rw [e]
     refine U'.add_mem (U'.add_mem ?_ (hg u hu)) (hh u hu)
@@ -32,7 +32,7 @@ variable {G W : Type*} [Group G] [AddCommGroup W] [Module (ZMod 2) W]
     have hu' : ρ g⁻¹ u ∈ U := hU g⁻¹ u hu
     have h1 : ρ g (ρ g⁻¹ u) - ρ g⁻¹ u ∈ U' := hg _ hu'
     have h2 : ρ g (ρ g⁻¹ u) = u := by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     rw [h2] at h1
     have : ρ g⁻¹ u - u = -(u - ρ g⁻¹ u) := by abel
     rw [this]
@@ -49,8 +49,8 @@ theorem secKer_normal (ρ : G →* Module.End (ZMod 2) W) (U' U : Submodule (ZMo
   have hu' : ρ g⁻¹ u ∈ U := hU g⁻¹ u hu
   have h1 : ρ k (ρ g⁻¹ u) - ρ g⁻¹ u ∈ U' := hk _ hu'
   have e : ρ (g * k * g⁻¹) u - u = ρ g (ρ k (ρ g⁻¹ u) - ρ g⁻¹ u) := by
-    rw [map_sub, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply,
-      ← Module.End.mul_apply (ρ g) (ρ g⁻¹), ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [map_sub, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+      ← mul_apply_eq_comp (ρ g) (ρ g⁻¹), ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   change ρ (g * k * g⁻¹) u - u ∈ U'
   rw [e]
   exact hU' g _ h1
@@ -83,7 +83,7 @@ theorem trivial_of_trivial_of_trivial (hnonab : ∃ a b : G, a * b ≠ b * a)
     have hA : ρ g u - u ∈ X := h2 g u hu
     have hB : ρ g (ρ g u - u) - (ρ g u - u) ∈ U' := h1 g _ hA
     have e : ρ (g * g) u - u = (ρ g (ρ g u - u) - (ρ g u - u)) + ((ρ g u - u) + (ρ g u - u)) := by
-      rw [map_mul, Module.End.mul_apply, map_sub]
+      rw [map_mul, mul_apply_eq_comp, map_sub]
       abel
     rw [e, zmod_two_add_self, add_zero]
     exact hB

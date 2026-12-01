@@ -36,7 +36,7 @@ theorem eq_of_conj_eichler_smul_eq {K : Type} [Field K] {V : Type*} [AddCommGrou
     exact hne (LinearEquiv.ext fun x => by rw [hcon x]; rfl)
   have e1 := congrArg (fun e : V ≃ₗ[K] V => e x) h1
   have e2 := congrArg (fun e : V ≃ₗ[K] V => e x) h2
-  simp only [LinearEquiv.mul_apply] at e1 e2
+  simp only [mul_apply_eq_comp] at e1 e2
   rw [eichler_smul_eq_add_smul_sub hu' hw' huw', eichler_smul_eq_add_smul_sub hu hw huw, map_add,
     map_smul, map_sub, LinearEquiv.apply_inv_apply', e1] at e2
   have e3 : (a - b) • (eichler Q u w x - x) = 0 := by

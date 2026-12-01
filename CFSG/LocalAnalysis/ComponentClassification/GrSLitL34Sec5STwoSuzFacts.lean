@@ -116,7 +116,8 @@ theorem nonempty_mulEquiv_invE_one
       refine ⟨?_, ?_⟩
       · rw [hκ_apply]
         exact suzM.mul_mem (suzM.mul_mem (suzM.inv_mem hc) (e g).2) hc
-      · rw [← hκa, ← map_mul, ← map_mul, hg]
+      · rw [← hκa]
+        exact hg.map κ
     · rintro ⟨hxM, hxc⟩
       set g : G := e.symm ⟨c * x * c⁻¹, suzM.mul_mem (suzM.mul_mem hc hxM) (suzM.inv_mem hc)⟩
         with hg

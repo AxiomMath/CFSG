@@ -28,7 +28,7 @@ variable (hct : IsCTGroupDatum cs ρ D.roots D.rootGroup n H)
 theorem inversionUnipotent_one : inversionUnipotent D (1 : W) = ⊥ := by
   refine iSup₂_eq_bot.2 fun γ hγ => ?_
   obtain ⟨-, h₁, h₂⟩ := hγ
-  rw [map_one, Module.End.one_apply] at h₂
+  rw [map_one, one_apply_eq_self] at h₂
   exact absurd (h₁.trans h₂) (lt_irrefl 0)
 
 theorem exists_rootGroup_le_inversionUnipotent {w : W} (hw : w ≠ 1) :

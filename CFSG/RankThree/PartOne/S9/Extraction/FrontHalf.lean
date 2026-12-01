@@ -28,7 +28,7 @@ theorem exists_fixed_in_coset {p : ℕ} [Fact p.Prime] (b : H) (hb : IsPGroup p 
       have hxu : u⁻¹ * x ∈ J ⊓ U := hx
       have hau : (a : H) ∈ normalizer (U : Set H) := hzU a.2
       have hJn : ∀ y ∈ J, (a : H) * y * (a : H)⁻¹ ∈ J := fun y hy =>
-        Normal.conj_mem inferInstance y hy a
+        (inferInstance : J.Normal).conj_mem y hy a
       have e : u⁻¹ * ((MulAut.conj.comp (zpowers b).subtype) a x) =
           (u⁻¹ * ((a : H) * u * (a : H)⁻¹)) * ((a : H) * (u⁻¹ * x) * (a : H)⁻¹) := by
         simp only [MonoidHom.comp_apply, coe_subtype, MulAut.conj_apply]
@@ -149,7 +149,7 @@ theorem front_half {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (A S X : Subgroup H)
           = j⁻¹ * (r⁻¹ * (b ^ n * r) * j * (b ^ n)⁻¹) := by group
         _ = j⁻¹ * (b ^ n * j * (b ^ n)⁻¹) := by rw [hcr]; group
     rw [e]
-    exact mul_mem (inv_mem hj) (Normal.conj_mem hJn j hj (b ^ n))
+    exact mul_mem (inv_mem hj) (hJn.conj_mem j hj (b ^ n))
   have hπU₁ : U₁.map π = R₀.map π := by
     refine le_antisymm (hπU ▸ map_mono inf_le_left) ?_
     rw [← hπU]

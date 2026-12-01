@@ -115,19 +115,19 @@ theorem bijective_mapDomain_permutationTorusAut
     (hσ : ∀ i : ι,
       σ (MonoidAlgebra.single (Multiplicative.ofAdd (Finsupp.single i 1)) 1) =
         MonoidAlgebra.single (Multiplicative.ofAdd (Finsupp.single (π i) 1)) 1) :
-    Function.Bijective (TauCeti.AlgHom.mapDomain (A := k) σ) := by
+    Function.Bijective (BialgHom.mapDomain (A := k) σ) := by
   let e := permutationTorusBialgEquiv π σ hσ
   have he : (e : PermutationTorus k ι →ₐc[k] PermutationTorus k ι) = σ :=
     permutationTorusBialgEquiv_coe π σ hσ
-  have h := (TauCeti.AlgHom.mapDomainMulEquiv (A := k) e).bijective
-  have hfun : ((TauCeti.AlgHom.mapDomainMulEquiv (A := k) e :
+  have h := (BialgEquiv.mapDomainMulEquiv (A := k) e).bijective
+  have hfun : ((BialgEquiv.mapDomainMulEquiv (A := k) e :
       WithConv (PermutationTorus k ι →ₐ[k] k) ≃*
         WithConv (PermutationTorus k ι →ₐ[k] k)) :
       WithConv (PermutationTorus k ι →ₐ[k] k) →
         WithConv (PermutationTorus k ι →ₐ[k] k)) =
-      TauCeti.AlgHom.mapDomain (A := k) σ := by
+      BialgHom.mapDomain (A := k) σ := by
     funext x
-    rw [TauCeti.AlgHom.mapDomainMulEquiv_apply, he]
+    rw [BialgEquiv.mapDomainMulEquiv_apply, he]
   rwa [hfun] at h
 
 end CFSG.LieType.AlgebraicGroups

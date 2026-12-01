@@ -56,7 +56,7 @@ theorem pairMat_apply_snd_of_ne (hab : a ≠ b) {y : ι} (hya : y ≠ a) (hyb : 
 
 theorem pairMat_apply_equiv {κ : Type*} [DecidableEq κ] (e : ι ≃ κ) (g : Matrix (Fin 2) (Fin 2) R)
     (x y : ι) : pairMat (e a) (e b) g (e x) (e y) = pairMat a b g x y := by
-  simp [pairMat, e.injective.eq_iff, one_apply]
+  simp [pairMat, e.injective.eq_iff, Matrix.one_apply]
 
 theorem pairMat_cases (hab : a ≠ b) {g : Matrix (Fin 2) (Fin 2) R} {P : ι → ι → R → Prop}
     (haa : P a a (g 0 0)) (hab' : P a b (g 0 1)) (hba : P b a (g 1 0)) (hbb : P b b (g 1 1))
@@ -111,7 +111,7 @@ theorem pairMat_one (hab : a ≠ b) : pairMat a b (1 : Matrix (Fin 2) (Fin 2) R)
 theorem pairMat_mul (hab : a ≠ b) (g h : Matrix (Fin 2) (Fin 2) R) :
     pairMat a b (g * h) = pairMat a b g * pairMat a b h := by
   ext x y
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   have hrow : ∀ x, (x = a ∨ x = b) → ∑ z, pairMat a b g x z * pairMat a b h z y =
       pairMat a b g x a * pairMat a b h a y + pairMat a b g x b * pairMat a b h b y := by
     intro x hx
@@ -125,10 +125,10 @@ theorem pairMat_mul (hab : a ≠ b) (g h : Matrix (Fin 2) (Fin 2) R) :
   · rw [hxa, hrow a (Or.inl rfl), g1, g2]
     by_cases hya : y = a
     · rw [hya, h1, h3, (pairMat_apply_pair hab (g * h)).1]
-      simp [mul_apply, Fin.sum_univ_two]
+      simp [Matrix.mul_apply, Fin.sum_univ_two]
     by_cases hyb : y = b
     · rw [hyb, h2, h4, (pairMat_apply_pair hab (g * h)).2.1]
-      simp [mul_apply, Fin.sum_univ_two]
+      simp [Matrix.mul_apply, Fin.sum_univ_two]
     · rw [pairMat_apply_fst_of_ne hya hyb, pairMat_apply_fst_of_ne hya hyb,
         pairMat_apply_snd_of_ne hab hya hyb]
       ring
@@ -136,10 +136,10 @@ theorem pairMat_mul (hab : a ≠ b) (g h : Matrix (Fin 2) (Fin 2) R) :
   · rw [hxb, hrow b (Or.inr rfl), g3, g4]
     by_cases hya : y = a
     · rw [hya, h1, h3, (pairMat_apply_pair hab (g * h)).2.2.1]
-      simp [mul_apply, Fin.sum_univ_two]
+      simp [Matrix.mul_apply, Fin.sum_univ_two]
     by_cases hyb : y = b
     · rw [hyb, h2, h4, (pairMat_apply_pair hab (g * h)).2.2.2]
-      simp [mul_apply, Fin.sum_univ_two]
+      simp [Matrix.mul_apply, Fin.sum_univ_two]
     · rw [pairMat_apply_snd_of_ne hab hya hyb, pairMat_apply_fst_of_ne hya hyb,
         pairMat_apply_snd_of_ne hab hya hyb]
       ring
@@ -172,7 +172,7 @@ theorem pairMat_transpose (hab : a ≠ b) (g : Matrix (Fin 2) (Fin 2) R) :
   · rcases hy with rfl | rfl
     · exact pairMat_apply_fst_of_ne hxa hxb g
     · exact pairMat_apply_snd_of_ne hab hxa hxb g
-  · rw [pairMat_apply_of_ne hya hyb, one_apply, one_apply]
+  · rw [pairMat_apply_of_ne hya hyb, Matrix.one_apply, Matrix.one_apply]
     simp [eq_comm]
 
 theorem signedPerm_mul_pairMat (σ : Equiv.Perm ι) (ε : ι → R) (hab : a ≠ b)
@@ -182,7 +182,7 @@ theorem signedPerm_mul_pairMat (σ : Equiv.Perm ι) (ε : ι → R) (hab : a ≠
     signedPerm σ ε * pairMat a b g = pairMat (σ a) (σ b) g' * signedPerm σ ε := by
   ext y x
   obtain ⟨y, rfl⟩ := σ.surjective y
-  rw [mul_apply, mul_apply, Finset.sum_eq_single y, Finset.sum_eq_single (σ x)]
+  rw [Matrix.mul_apply, Matrix.mul_apply, Finset.sum_eq_single y, Finset.sum_eq_single (σ x)]
   · rw [signedPerm_apply, ite_eq_left rfl, signedPerm_apply, ite_eq_left rfl, pairMat_apply_equiv]
     obtain ⟨g1, g2, g3, g4⟩ := pairMat_apply_pair hab g
     obtain ⟨g1', g2', g3', g4'⟩ := pairMat_apply_pair hab g'
@@ -221,7 +221,7 @@ theorem IsSupp.mono {A B : Set ι} {M : Matrix ι ι R} (hM : IsSupp A M) (hAB :
 
 theorem IsSupp.mul_apply_of_notMem {A : Set ι} {M : Matrix ι ι R} (hM : IsSupp A M) {x : ι}
     (hx : x ∉ A) (N : Matrix ι ι R) (y : ι) : (M * N) x y = N x y := by
-  rw [mul_apply, Finset.sum_eq_single x]
+  rw [Matrix.mul_apply, Finset.sum_eq_single x]
   · rw [hM x x (Or.inl hx), one_apply_eq, one_mul]
   · intro z _ hzx
     rw [hM x z (Or.inl hx), one_apply_ne (Ne.symm hzx), zero_mul]
@@ -230,7 +230,7 @@ theorem IsSupp.mul_apply_of_notMem {A : Set ι} {M : Matrix ι ι R} (hM : IsSup
 theorem IsSupp.mul_apply_of_mem {A B : Set ι} {M N : Matrix ι ι R} (hM : IsSupp A M)
     (hN : IsSupp B N) (hAB : Disjoint A B) {x : ι} (hx : x ∈ A) (y : ι) :
     (M * N) x y = M x y := by
-  rw [mul_apply, Finset.sum_eq_single y]
+  rw [Matrix.mul_apply, Finset.sum_eq_single y]
   · by_cases hy : y ∈ A
     · rw [hN y y (Or.inl (Set.disjoint_left.1 hAB hy)), one_apply_eq, mul_one]
     · rw [hM x y (Or.inr hy), one_apply_ne fun (h : x = y) => hy (h ▸ hx), zero_mul]
@@ -261,7 +261,7 @@ omit [Fintype ι] in
 theorem IsSupp.transpose {A : Set ι} {M : Matrix ι ι R} (hM : IsSupp A M) : IsSupp A Mᵀ :=
   fun x y h => by
     rw [transpose_apply, hM y x h.symm]
-    simp [one_apply, eq_comm]
+    simp [Matrix.one_apply, eq_comm]
 
 omit [Fintype ι] in
 theorem pairMat_w (hab : a ≠ b) :
@@ -282,7 +282,7 @@ theorem pairMat_w (hab : a ≠ b) :
     rcases hy with rfl | rfl
     · rw [Equiv.swap_apply_left]; exact hxb
     · rw [Equiv.swap_apply_right]; exact hxa
-  · rw [signedPerm_apply, Equiv.swap_apply_of_ne_of_ne hya hyb, one_apply, ite_eq_right hyb]
+  · rw [signedPerm_apply, Equiv.swap_apply_of_ne_of_ne hya hyb, Matrix.one_apply, ite_eq_right hyb]
 
 omit [Fintype ι] in
 theorem pairMat_w_inv (hab : a ≠ b) :
@@ -303,7 +303,7 @@ theorem pairMat_w_inv (hab : a ≠ b) :
     rcases hy with rfl | rfl
     · rw [Equiv.swap_apply_left]; exact hxb
     · rw [Equiv.swap_apply_right]; exact hxa
-  · rw [signedPerm_apply, Equiv.swap_apply_of_ne_of_ne hya hyb, one_apply, ite_eq_right hya]
+  · rw [signedPerm_apply, Equiv.swap_apply_of_ne_of_ne hya hyb, Matrix.one_apply, ite_eq_right hya]
 
 omit [Fintype ι] in
 theorem pairMat_diag (hab : a ≠ b) (u v : R) :
@@ -322,7 +322,7 @@ theorem pairMat_diag (hab : a ≠ b) (u v : R) :
   · rw [diagonal_apply_ne]
     rintro rfl
     rcases hy with rfl | rfl <;> contradiction
-  · rw [diagonal_apply, one_apply]
+  · rw [diagonal_apply, Matrix.one_apply]
     by_cases hxy : x = y <;> simp [hxy, hya, hyb]
 
 end PairMat
@@ -339,10 +339,10 @@ theorem fromBlocks_signedPerm (σ τ : Equiv.Perm m) (ε δ : m → R) :
 theorem isSupp_fromBlocks {S : Set m} {A D : Matrix m m R} (hA : IsSupp S A) (hD : IsSupp S D) :
     IsSupp (Sum.elim id id ⁻¹' S) (fromBlocks A 0 0 D) := by
   rintro (x | x) (y | y) h
-  · simpa [one_apply] using hA x y h
+  · simpa [Matrix.one_apply] using hA x y h
   · simp
   · simp
-  · simpa [one_apply] using hD x y h
+  · simpa [Matrix.one_apply] using hD x y h
 
 end Blocks
 
@@ -361,7 +361,7 @@ variable {k : Type*} [Field k]
   map_mul' a b := by
     refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
     rw [Matrix.SpecialLinearGroup.coe_mul]
-    fin_cases i <;> fin_cases j <;> simp [sl2DiagElt, mul_apply, Fin.sum_univ_two, mul_comm]
+    fin_cases i <;> fin_cases j <;> simp [sl2DiagElt, Matrix.mul_apply, Fin.sum_univ_two, mul_comm]
 
 @[simp] theorem coe_sl2Diag (a : kˣ) :
     ((sl2Diag a : SpecialLinearGroup (Fin 2) k) : Matrix (Fin 2) (Fin 2) k) =
@@ -402,7 +402,7 @@ theorem coe_sl2W_inv :
     refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
     rw [Matrix.SpecialLinearGroup.coe_mul]
     fin_cases i <;> fin_cases j <;>
-      simp [sl2ConjDiagElt, Matrix.SpecialLinearGroup.coe_mul, mul_apply, Fin.sum_univ_two]
+      simp [sl2ConjDiagElt, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
     all_goals (field_simp)
 
 theorem coe_sl2ConjDiag (u : kˣ) (g : SpecialLinearGroup (Fin 2) k) :
@@ -413,19 +413,19 @@ theorem coe_sl2ConjDiag (u : kˣ) (g : SpecialLinearGroup (Fin 2) k) :
 theorem sl2W_mul_sl2W : (sl2W : SpecialLinearGroup (Fin 2) k) * sl2W = sl2Diag (-1) := by
   refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
   rw [Matrix.SpecialLinearGroup.coe_mul]
-  fin_cases i <;> fin_cases j <;> simp [sl2W, mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> simp [sl2W, Matrix.mul_apply, Fin.sum_univ_two]
 
 theorem sl2W_mul_sl2Diag (a : kˣ) :
     (sl2W : SpecialLinearGroup (Fin 2) k) * sl2Diag a = sl2Diag a⁻¹ * sl2W := by
   refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-  fin_cases i <;> fin_cases j <;> simp [sl2W, mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> simp [sl2W, Matrix.mul_apply, Fin.sum_univ_two]
 
 theorem sl2ConjDiag_inv_sl2W (a : kˣ) :
     sl2ConjDiag a⁻¹ (sl2W : SpecialLinearGroup (Fin 2) k) = sl2Diag a * sl2W := by
   refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
   rw [Matrix.SpecialLinearGroup.coe_mul, coe_sl2ConjDiag]
-  fin_cases i <;> fin_cases j <;> simp [sl2W, mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> simp [sl2W, Matrix.mul_apply, Fin.sum_univ_two]
 
 theorem sl2ConjDiag_neg_one_sl2W :
     sl2ConjDiag (-1) (sl2W : SpecialLinearGroup (Fin 2) k) = sl2W⁻¹ := by
@@ -497,7 +497,7 @@ theorem pairGL_inl_inr_mem (i : Fin r) (g : SpecialLinearGroup (Fin 2) k) :
         ((Matrix.SpecialLinearGroup.transvection hpq c : SpecialLinearGroup (Fin 2) k) :
           Matrix (Fin 2) (Fin 2) k) = fromBlocks 1 (single i i c) 0 1 := by
       ext (x | x) (y | y) <;>
-        simp [pairMat, Matrix.SpecialLinearGroup.transvection, transvection, one_apply,
+        simp [pairMat, Matrix.SpecialLinearGroup.transvection, transvection, Matrix.one_apply,
           single_apply] <;>
         split_ifs <;> aesop
     rw [h]
@@ -506,7 +506,7 @@ theorem pairGL_inl_inr_mem (i : Fin r) (g : SpecialLinearGroup (Fin 2) k) :
         ((Matrix.SpecialLinearGroup.transvection hpq c : SpecialLinearGroup (Fin 2) k) :
           Matrix (Fin 2) (Fin 2) k) = fromBlocks 1 0 (single i i c) 1 := by
       ext (x | x) (y | y) <;>
-        simp [pairMat, Matrix.SpecialLinearGroup.transvection, transvection, one_apply,
+        simp [pairMat, Matrix.SpecialLinearGroup.transvection, transvection, Matrix.one_apply,
           single_apply] <;>
         split_ifs <;> aesop
     rw [h]
@@ -620,7 +620,7 @@ omit [DecidableEq ι] in
 theorem IsLinePerm.mul {σ τ : Equiv.Perm ι} {M N : Matrix ι ι k} (hM : IsLinePerm σ M)
     (hN : IsLinePerm τ N) : IsLinePerm (σ * τ) (M * N) := by
   intro x y
-  rw [mul_apply, Finset.sum_eq_single (τ x), Equiv.Perm.mul_apply, ← hM (τ x) y]
+  rw [Matrix.mul_apply, Finset.sum_eq_single (τ x), Equiv.Perm.mul_apply, ← hM (τ x) y]
   · exact ⟨left_ne_zero_of_mul, fun h => mul_ne_zero h (hN.apply_ne_zero x)⟩
   · intro z _ hz
     rw [hN.apply_eq_zero hz, mul_zero]
@@ -628,7 +628,7 @@ theorem IsLinePerm.mul {σ τ : Equiv.Perm ι} {M N : Matrix ι ι k} (hM : IsLi
 
 omit [Fintype ι] in
 theorem isLinePerm_one : IsLinePerm 1 (1 : Matrix ι ι k) := fun x y => by
-  rw [Equiv.Perm.one_apply, one_apply]
+  rw [Equiv.Perm.one_apply, Matrix.one_apply]
   by_cases h : y = x <;> simp [h]
 
 theorem IsLinePerm.inv {σ : Equiv.Perm ι} {g : GL ι k} (h : IsLinePerm σ (g : Matrix ι ι k)) :
@@ -640,7 +640,7 @@ theorem IsLinePerm.inv {σ : Equiv.Perm ι} {g : GL ι k} (h : IsLinePerm σ (g 
   have hx : (g : Matrix ι ι k) x (σ⁻¹ x) ≠ 0 := by
     have := h.apply_ne_zero (σ⁻¹ x)
     simpa only [Equiv.Perm.coe_inv, Equiv.apply_symm_apply] using this
-  rw [mul_apply, Finset.sum_eq_single x] at hmul
+  rw [Matrix.mul_apply, Finset.sum_eq_single x] at hmul
   · constructor
     · intro hne
       by_contra hy
@@ -699,14 +699,14 @@ variable {r : ℕ} {k : Type} [Field k]
 
 theorem J_apply_ne_zero_iff (u v : Fin r ⊕ Fin r) :
     (fromBlocks 0 1 (-1) 0 : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) k) u v ≠ 0 ↔ v = u.swap := by
-  rcases u with u | u <;> rcases v with v | v <;> simp [one_apply, eq_comm]
+  rcases u with u | u <;> rcases v with v | v <;> simp [Matrix.one_apply, eq_comm]
 
 theorem IsLinePerm.mem_signedPermGroup {g : GL (Fin r ⊕ Fin r) k} (hg : g ∈ StatedSp r k)
     {σ : Equiv.Perm (Fin r ⊕ Fin r)} (h : IsLinePerm σ (g : Matrix (Fin r ⊕ Fin r) _ k)) :
     σ ∈ signedPermGroup r := by
   intro x
   have hJ := congrFun (congrFun (mem_statedSp_iff.1 hg) x) x.swap
-  rw [mul_apply, Finset.sum_eq_single (σ x.swap), mul_apply, Finset.sum_eq_single (σ x),
+  rw [Matrix.mul_apply, Finset.sum_eq_single (σ x.swap), Matrix.mul_apply, Finset.sum_eq_single (σ x),
     transpose_apply] at hJ
   · have hne : (fromBlocks 0 1 (-1) 0 : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) k) x x.swap ≠ 0 :=
       (J_apply_ne_zero_iff _ _).2 rfl

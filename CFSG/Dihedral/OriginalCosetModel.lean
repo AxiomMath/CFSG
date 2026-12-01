@@ -58,7 +58,7 @@ theorem R_card_of_aSeven_model (hR : d.R ≠ ⊥)
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hxC : x ∈ Subgroup.centralizer ({d.t} : Set G) := by
       simpa only [d.centralizer, t] using d.R_le hx
-    simpa using congrArg e (Subgroup.mem_centralizer_singleton_iff.mp hxC)
+    exact (Subgroup.mem_centralizer_singleton_iff.mp hxC).map e.toMonoidHom
   have hodd : Odd (Nat.card (d.R.map e.toMonoidHom)) := by
     rw [Subgroup.card_map_of_injective e.injective]
     exact d.R_odd

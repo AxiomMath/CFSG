@@ -163,7 +163,7 @@ theorem exists_weylTuple_mem (w : WeylGroup τ) :
       obtain ⟨h', hcoord'⟩ := hM'prop b hb
       obtain ⟨h'', hcoord''⟩ := hMprop (weylTuple w' b) h'
       rw [← weylTuple_weylTuple]
-      exact ⟨h'', hcoord''.trans (by rw [hcoord', LinearEquiv.mul_apply])⟩
+      exact ⟨h'', hcoord''.trans (by rw [hcoord', mul_apply_eq_comp])⟩
 
 section Rational
 

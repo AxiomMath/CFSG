@@ -109,12 +109,12 @@ variable {G : Type} [Group G] {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 theorem fixSub_zpowers_eq_ker (ρ : Representation (ZMod 2) G V) {t : G} (ht : orderOf t = 2) :
     fixSub ρ (zpowers t) = LinearMap.ker (ρ t - 1) := by
   ext v
-  simp only [mem_fixSub, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  simp only [mem_fixSub, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   refine ⟨fun h => h t (mem_zpowers t), fun h a ha => ?_⟩
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 ha
   rw [← zpow_mod_orderOf, ht, Nat.cast_ofNat]
   rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · rw [h0, zpow_zero, map_one, Module.End.one_apply]
+  · rw [h0, zpow_zero, map_one, one_apply_eq_self]
   · rw [h1, zpow_one]
     exact h
 
@@ -181,7 +181,7 @@ theorem orderOf_two_le_finrank_of_stable [Module.Finite (ZMod 2) V] (ρ : Repres
     | zero => intro w; simp
     | succ k ih =>
       intro w
-      rw [pow_succ, LinearEquiv.mul_apply, ih, hgw, pow_succ, map_mul, Module.End.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp, ih, hgw, pow_succ, map_mul, mul_apply_eq_comp]
   have hg : g ^ ℓ = 1 := by
     refine LinearEquiv.ext fun w => Subtype.ext ?_
     rw [hpow, ← hx, pow_orderOf_eq_one, map_one]
@@ -197,8 +197,8 @@ theorem orderOf_two_le_finrank_of_stable [Module.Finite (ZMod 2) V] (ρ : Repres
 
 @[expose] def ptStab (ρ : Representation (ZMod 2) G V) (W : Submodule (ZMod 2) V) : Subgroup G where
   carrier := {c | ∀ w ∈ W, ρ c w = w}
-  mul_mem' {a b} ha hb w hw := by rw [map_mul, Module.End.mul_apply, hb w hw, ha w hw]
-  one_mem' w _ := by rw [map_one, Module.End.one_apply]
+  mul_mem' {a b} ha hb w hw := by rw [map_mul, mul_apply_eq_comp, hb w hw, ha w hw]
+  one_mem' w _ := by rw [map_one, one_apply_eq_self]
   inv_mem' {a} ha w hw := by
     conv_lhs => rw [← ha w hw]
     exact ρ.inv_self_apply a w
@@ -309,7 +309,7 @@ theorem orderOf_two_le_of_facts [Finite G] [Finite V] (ρ : Representation (ZMod
     obtain ⟨v, rfl⟩ := hw
     refine ⟨ρ c v, ?_⟩
     have h1 : ρ t (ρ c v) = ρ c (ρ t v) := by
-      rw [← Module.End.mul_apply, ← map_mul, hc, map_mul, Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, hc, map_mul, mul_apply_eq_comp]
     simp [h1]
   have hclaim : ∃ g : G, ∃ z ∈ L, orderOf z = ℓ ∧ ∃ w ∈ W, ρ (g * z * g⁻¹) w ≠ w := by
     by_contra hcon
@@ -328,7 +328,7 @@ theorem orderOf_two_le_of_facts [Finite G] [Finite V] (ρ : Representation (ZMod
           have := hct g _ (inv_mem b.2)
           rw [show (g * (b : G) * g⁻¹)⁻¹ = g * (b : G)⁻¹ * g⁻¹ by group]
           exact this
-        rw [h1, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, (hmemK a).1 ha _ hb',
+        rw [h1, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, (hmemK a).1 ha _ hb',
           ρ.self_inv_apply]⟩
       have hx₀K : x₀ ∈ K := (hmemK x₀).2 (hcon g x₀ x₀.2 hx₀G)
       have hKtop : K = ⊤ := by
@@ -343,7 +343,7 @@ theorem orderOf_two_le_of_facts [Finite G] [Finite V] (ρ : Representation (ZMod
         ρ t (ρ (g * y * g⁻¹) v - v) = ρ (g * y * g⁻¹) v - v := by
       intro g y hy v
       have h1 : ρ t (ρ (g * y * g⁻¹) v) = ρ (g * y * g⁻¹) (ρ t v) := by
-        rw [← Module.End.mul_apply, ← map_mul, hct g y hy, map_mul, Module.End.mul_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, hct g y hy, map_mul, mul_apply_eq_comp]
       have h2 := hfix g y hy _ (hWmem v)
       rw [map_sub, sub_eq_iff_eq_add] at h2
       rw [map_sub, h1, h2]
@@ -353,7 +353,7 @@ theorem orderOf_two_le_of_facts [Finite G] [Finite V] (ρ : Representation (ZMod
     have hUinv : ∀ h : G, U ≤ U.comap (ρ h) := fun h => Submodule.span_le.2 (by
       rintro _ ⟨g, y, hy, v, rfl⟩
       have h1 : ρ h (ρ (g * y * g⁻¹) v) = ρ (h * g * y * (h * g)⁻¹) (ρ h v) := by
-        rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul,
+        rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul,
           show h * (g * y * g⁻¹) = h * g * y * (h * g)⁻¹ * h by group]
       show ρ h (ρ (g * y * g⁻¹) v - v) ∈ U
       rw [map_sub, h1]
@@ -368,7 +368,7 @@ theorem orderOf_two_le_of_facts [Finite G] [Finite V] (ρ : Representation (ZMod
         apply hx₀1
         apply hρ
         rw [map_one]
-        exact LinearMap.ext fun v => (hcon' v).trans (Module.End.one_apply v).symm
+        exact LinearMap.ext fun v => (hcon' v).trans (one_apply_eq_self v).symm
       intro hU
       have hmemU : ρ (1 * (x₀ : G) * 1⁻¹) v - v ∈ U := Submodule.subset_span ⟨1, x₀, x₀.2, v, rfl⟩
       rw [hU, Submodule.mem_bot, sub_eq_zero, one_mul, inv_one, mul_one] at hmemU
@@ -381,14 +381,14 @@ theorem orderOf_two_le_of_facts [Finite G] [Finite V] (ρ : Representation (ZMod
       · exact congrArg Subrepresentation.toSubmodule h
     have hUker : U ≤ LinearMap.ker (ρ t - 1) := Submodule.span_le.2 (by
       rintro _ ⟨g, y, hy, v, rfl⟩
-      rw [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      rw [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       exact hcent g y hy v)
     have ht1 : t = 1 := by
       apply hρ
       rw [map_one]
       refine LinearMap.ext fun v => ?_
       have hv : v ∈ LinearMap.ker (ρ t - 1) := hUker (by rw [hUtop]; exact Submodule.mem_top)
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
       exact hv
     exact (mul_self_and_ne_one ht).2 ht1
   obtain ⟨g, z, hz, hzℓ, w, hw, hzw⟩ := hclaim

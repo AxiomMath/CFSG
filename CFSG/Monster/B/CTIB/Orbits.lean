@@ -32,6 +32,8 @@ namespace CFSG.Monster.B.CTIB
 
 open MulOpposite CFSG.Blueprint CFSG.Monster.B CFSG.Monster.B.Bin Native ConjAct
 
+open scoped Pointwise
+
 @[expose] def qClass (t : Sbp) : Set Sbp := {u | ∃ e ∈ Qs, u = e⁻¹ * t * e}
 
 @[expose] noncomputable def fuseGroup

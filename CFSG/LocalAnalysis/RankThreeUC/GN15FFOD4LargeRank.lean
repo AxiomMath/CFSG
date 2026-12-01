@@ -177,7 +177,7 @@ private theorem range_mul_eq_map {W : Type*} [AddCommGroup W] [Module k W]
     (f g : Module.End k W) :
     LinearMap.range (f * g) = (LinearMap.range g).map f := by
   ext x
-  simp only [LinearMap.mem_range, Module.End.mul_apply, Submodule.mem_map]
+  simp only [LinearMap.mem_range, mul_apply_eq_comp, Submodule.mem_map]
   constructor
   · rintro ⟨y, rfl⟩
     exact ⟨g y, ⟨y, rfl⟩, rfl⟩
@@ -190,7 +190,7 @@ private theorem range_sub_one_conj {W G : Type*} [AddCommGroup W] [Module k W]
   have hgg : ρ g * ρ g⁻¹ = 1 := by rw [← map_mul, mul_inv_cancel, map_one]
   have hgg' : ρ g⁻¹ * ρ g = 1 := by rw [← map_mul, inv_mul_cancel, map_one]
   have hsurj : Function.Surjective (ρ g) := fun x => ⟨ρ g⁻¹ x, by
-    rw [← Module.End.mul_apply, hgg]; rfl⟩
+    rw [← mul_apply_eq_comp, hgg]; rfl⟩
   have hmul : (ρ (g * t * g⁻¹) - 1) * ρ g = ρ g * (ρ t - 1) := by
     rw [map_mul, map_mul, sub_mul, mul_sub, mul_one, one_mul]
     rw [mul_assoc, hgg', mul_one]
@@ -201,7 +201,7 @@ private theorem range_sub_one_conj {W G : Type*} [AddCommGroup W] [Module k W]
       exact ⟨ρ g y, rfl⟩
     · rintro x ⟨y, rfl⟩
       obtain ⟨z, hz⟩ := hsurj y
-      exact ⟨z, by rw [Module.End.mul_apply, hz]⟩
+      exact ⟨z, by rw [mul_apply_eq_comp, hz]⟩
   rw [← hrange, hmul, range_mul_eq_map]
 
 private theorem seventeen_le_of_case (hρ : IsSimpleRep ρ)
@@ -240,9 +240,9 @@ theorem seventeen_le_finrank_range_of_two_ends (hρ : IsSimpleRep ρ)
   obtain ⟨i, g, hconj⟩ := exists_conj_eq_nW_invWord (hw := hw) x hx2 hx1
   have hgg' : ρ g⁻¹ * ρ g = 1 := by rw [← map_mul, inv_mul_cancel, map_one]
   have hinj : Function.Injective (ρ g : V →ₗ[k] V) := fun u v huv => by
-    calc u = ρ g⁻¹ (ρ g u) := by rw [← Module.End.mul_apply, hgg']; rfl
+    calc u = ρ g⁻¹ (ρ g u) := by rw [← mul_apply_eq_comp, hgg']; rfl
       _ = ρ g⁻¹ (ρ g v) := by rw [huv]
-      _ = v := by rw [← Module.End.mul_apply, hgg']; rfl
+      _ = v := by rw [← mul_apply_eq_comp, hgg']; rfl
   have hrange : LinearMap.range (ρ ((chevDatum .D4 K 2 hw).nW
         ((coxeterSystem .D4).wordProd (invWord i))) - 1) =
       (LinearMap.range (ρ x - 1)).map (ρ g) := by
@@ -359,9 +359,9 @@ private theorem twentyfour_of_copies (i : Fin 4) {n : ℕ} (hn : 1 ≤ n)
       Module.finrank k (LinearMap.range (ρ (D.nW X) - 1)) := by
     have hgg : ρ (D.nW A)⁻¹ * ρ (D.nW A) = 1 := by rw [← map_mul, inv_mul_cancel, map_one]
     have hinj : Function.Injective (ρ (D.nW A) : V →ₗ[k] V) := fun u v huv => by
-      calc u = ρ (D.nW A)⁻¹ (ρ (D.nW A) u) := by rw [← Module.End.mul_apply, hgg]; rfl
+      calc u = ρ (D.nW A)⁻¹ (ρ (D.nW A) u) := by rw [← mul_apply_eq_comp, hgg]; rfl
         _ = ρ (D.nW A)⁻¹ (ρ (D.nW A) v) := by rw [huv]
-        _ = v := by rw [← Module.End.mul_apply, hgg]; rfl
+        _ = v := by rw [← mul_apply_eq_comp, hgg]; rfl
     rw [show b = D.nW A * D.nW X * (D.nW A)⁻¹ from rfl,
       range_sub_one_conj ρ (D.nW A) (D.nW X)]
     exact (Submodule.equivMapOfInjective (ρ (D.nW A) : V →ₗ[k] V) hinj _).finrank_eq.symm
@@ -407,9 +407,9 @@ theorem twentyfour_le_finrank_range_of_two_ends {n : ℕ} (hn : 1 ≤ n)
   obtain ⟨i, g', hconj⟩ := exists_conj_eq_nW_invWord (hw := hw) x hx2 hx1
   have hgg' : ρ g'⁻¹ * ρ g' = 1 := by rw [← map_mul, inv_mul_cancel, map_one]
   have hinj : Function.Injective (ρ g' : V →ₗ[k] V) := fun u v huv => by
-    calc u = ρ g'⁻¹ (ρ g' u) := by rw [← Module.End.mul_apply, hgg']; rfl
+    calc u = ρ g'⁻¹ (ρ g' u) := by rw [← mul_apply_eq_comp, hgg']; rfl
       _ = ρ g'⁻¹ (ρ g' v) := by rw [huv]
-      _ = v := by rw [← Module.End.mul_apply, hgg']; rfl
+      _ = v := by rw [← mul_apply_eq_comp, hgg']; rfl
   have hrange : LinearMap.range (ρ ((chevDatum .D4 K 2 hw).nW
         ((coxeterSystem .D4).wordProd (invWord i))) - 1) =
       (LinearMap.range (ρ x - 1)).map (ρ g') := by

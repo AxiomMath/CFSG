@@ -163,6 +163,7 @@ theorem inv_of_n0Data (c : Config G L Q n θ z) (h0 : N0Data θ c.hn8 z T)
     have h1 : y * z * (y * z) = 1 := by rw [← sq]; exact hy2
     have hy1 : y⁻¹ = y := inv_eq_of_mul_eq_one_right (by rw [← sq]; exact helem y hyT)
     have e1 : y * z = (y * z)⁻¹ := (inv_eq_of_mul_eq_one_right h1).symm
+    show y * z = z * y
     rw [e1, mul_inv_rev, hzinv, hy1]
   obtain ⟨x, hx⟩ : (⟨y, hyT⟩ : T) ∈ f.range := by
     rw [hrange, mem_subgroupOf]

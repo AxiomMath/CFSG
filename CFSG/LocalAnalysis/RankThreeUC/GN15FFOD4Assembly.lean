@@ -44,7 +44,8 @@ theorem ffOffenderInvertsOddD4_of_natural_classification
     have := hs.toNontrivial
     have : Subsingleton ↥(⊥ : Subgroup G) := inferInstance
     have : Subsingleton
-        (↥(⊥ : Subgroup G) ⧸ Subgroup.center ↥(⊥ : Subgroup G)) := inferInstance
+        (↥(⊥ : Subgroup G) ⧸ Subgroup.center ↥(⊥ : Subgroup G)) :=
+      Quotient.instSubsingletonQuotient _
     exact not_subsingleton _ ‹_›
   have hcen : cenOn ρ L ⊤ = ⊥ := by
     rw [eq_bot_iff]
@@ -75,7 +76,7 @@ theorem ffOffenderInvertsOddD4_of_natural_classification
     rintro hbot
     have hsub : Subsingleton (↥Lb ⧸ Subgroup.center ↥Lb) := by
       rw [hbot]
-      infer_instance
+      exact Quotient.instSubsingletonQuotient _
     have := hLbq.2.1.toNontrivial
     exact not_subsingleton _ ‹Subsingleton _›
   have hRange : (Lb.subtype.comp ψ).range = Lb := by
@@ -404,8 +405,8 @@ theorem ffOffenderInvertsOddD4_of_natural_classification
       apply Subtype.ext
       have h1 : ρ (y ^ k) (u : W) = ρ (y ^ k) (v : W) := congrArg Subtype.val huv
       have h2 := congrArg (fun w => ρ ((y ^ k)⁻¹) w) h1
-      simpa only [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-        Module.End.one_apply] using h2
+      simpa only [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+        one_apply_eq_self] using h2
     exact Nat.card_le_card_of_injective _ hinj
   have hcardI : Nat.card I = Nat.card K ^ 8 := by
     have e1 : I ≃ Additive W' := Equiv.ofBijective p hp_bij

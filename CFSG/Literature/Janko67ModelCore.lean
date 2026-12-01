@@ -70,8 +70,9 @@ private lemma orderOf_tC : orderOf tC = 2 := by
   exact orderOf_eq_prime tC_sq tC_ne_one
 
 private lemma commute_tC (c : C0) : Commute c tC := by
+  rw [commute_iff_eq]
   apply Subtype.ext
-  simpa [tC] using Subgroup.mem_centralizer_singleton_iff.mp c.2
+  exact Commute.eq (Subgroup.mem_centralizer_singleton_iff.mp c.2)
 
 private lemma tC_mem_center_C0 : tC ∈ Subgroup.center C0 :=
   Subgroup.mem_center_iff.mpr fun c => commute_tC c
@@ -433,7 +434,8 @@ theorem eq_bot_of_normal_of_odd_card_C0 (K : Subgroup C0) [K.Normal] (hK : Odd (
     rw [card_pCore_C0]
     simpa only [show (32 : ℕ) = 2 ^ 5 by norm_num] using
       (Nat.coprime_two_right.mpr hK).pow_right 5
-  have hinf : K ⊓ CFSG.pCore 2 C0 = ⊥ := (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard hcop))
+  have hinf : K ⊓ CFSG.pCore 2 C0 = ⊥ :=
+    disjoint_iff.mp (Subgroup.disjoint_of_coprime_natCard hcop)
   have hcomm : ⁅K, CFSG.pCore 2 C0⁆ = ⊥ := by
     rw [eq_bot_iff]
     exact (Subgroup.commutator_le_inf K (CFSG.pCore 2 C0)).trans hinf.le

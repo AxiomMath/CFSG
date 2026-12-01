@@ -23,6 +23,7 @@ theorem ncard_conj_eq_index (L : Subgroup G) (u : G) :
     ext l
     rw [MulAction.mem_stabilizer_iff, Subgroup.mem_subgroupOf, hsmul,
       Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
+    exact (commute_iff_eq _ _).symm
   have horb : MulAction.orbit ↥L u = {x | ∃ l ∈ L, l * u * l⁻¹ = x} := by
     ext x
     constructor

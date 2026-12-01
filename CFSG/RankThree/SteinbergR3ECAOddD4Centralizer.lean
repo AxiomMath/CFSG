@@ -26,14 +26,14 @@ theorem reflect_mul_comm {a b : V} (hab : polar Q a b = 0) :
   · rw [reflect_of_map_eq_zero hb, one_mul, mul_one]
   have hba : polar Q b a = 0 := by rw [polar_comm, hab]
   refine LinearEquiv.ext fun x => ?_
-  simp only [LinearEquiv.mul_apply, reflect_apply ha, reflect_apply hb, polar_sub_right,
+  simp only [mul_apply_eq_comp, reflect_apply ha, reflect_apply hb, polar_sub_right,
     polar_smul_right, hab, hba, smul_eq_mul, mul_zero, sub_zero]
   abel
 
 theorem reflect_mul_reflect_apply {u v : V} (hu : Q u = 1) (hv : Q v = 1)
     (huv : polar Q u v = 0) (x : V) :
     (reflect Q u * reflect Q v) x = x - polar Q u x • u - polar Q v x • v := by
-  rw [LinearEquiv.mul_apply, reflect_apply (by rw [hu]; exact one_ne_zero),
+  rw [mul_apply_eq_comp, reflect_apply (by rw [hu]; exact one_ne_zero),
     reflect_apply (by rw [hv]; exact one_ne_zero), hu, hv, div_one, div_one, polar_sub_right,
     polar_smul_right, huv, smul_zero, sub_zero]
   abel
@@ -834,7 +834,7 @@ theorem odd_D4_two_reflection_full_centralizer_preserves_point_family (G : Type)
     fun hsq => ?_, fun hsq => ?_⟩
   · refine LinearEquiv.ext fun y => ?_
     obtain ⟨x, rfl⟩ := (reindexVectorEquiv (K := K) (plusIndexEquiv 4)).surjective y
-    rw [hvec, LinearEquiv.mul_apply (reflect (coordinateQuadPlus 4 K) _),
+    rw [hvec, mul_apply_eq_comp (reflect (coordinateQuadPlus 4 K) _),
       reflect_map_isometry (reindexVectorEquiv (K := K) (plusIndexEquiv 4)) hr,
       reflect_map_isometry (reindexVectorEquiv (K := K) (plusIndexEquiv 4)) hr]
     rfl

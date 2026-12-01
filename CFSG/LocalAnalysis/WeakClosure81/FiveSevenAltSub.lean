@@ -84,7 +84,7 @@ theorem eq_top_of_dvd_card_of_mulEquiv_alternatingGroup_six {X : Type*} [Group X
       have hP5 : Nat.card ↥(P : Subgroup ↥N) = 5 := by
         rw [Sylow.card_eq_multiplicity, hNcard]
         have hf : (40 : ℕ).factorization 5 = 1 := by
-          rw [Nat.factorization_def _ Nat.prime_five]
+          rw [Nat.factorization_def _ Nat.prime_five, ← Nat.padicValNat_def]
           decide +kernel
         rw [hf, pow_one]
       have hPindex : (P : Subgroup ↥N).index = 8 := by
@@ -121,7 +121,7 @@ theorem eq_top_of_dvd_card_of_mulEquiv_alternatingGroup_six {X : Type*} [Group X
       have hQeq : Nat.card ↥Q = 5 ^ (Nat.card X).factorization 5 := by
         rw [hQcard, hXcard]
         have hf : (360 : ℕ).factorization 5 = 1 := by
-          rw [Nat.factorization_def _ Nat.prime_five]
+          rw [Nat.factorization_def _ Nat.prime_five, ← Nat.padicValNat_def]
           decide +kernel
         rw [hf, pow_one]
       have hn'9 : Nat.card (Sylow 5 X) ∣ 9 := by

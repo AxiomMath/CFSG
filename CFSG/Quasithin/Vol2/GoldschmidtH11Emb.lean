@@ -17,7 +17,7 @@ omit [Finite F] in
 theorem coe_embK (γ : SL(2, (Kf a : Subfield F))) (i j : Fin 2) :
     (embK a γ : Matrix (Fin 2) (Fin 2) F) i j =
       ((γ : Matrix (Fin 2) (Fin 2) (Kf a : Subfield F)) i j : F) := by
-  simp [embK, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+  simp [embK, Matrix.SpecialLinearGroup.map_apply_coe]
 
 omit [Finite F] in
 theorem embK_injective : Function.Injective (embK (F := F) a) := by

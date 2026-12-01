@@ -165,7 +165,7 @@ private def wEquiv : K ≃ₗ[K] W F :=
       exact (smul_left_injective K (wVec_ne_zero F)) hab'
     · intro x
       have htop : Submodule.span K {wVec F} = ⊤ :=
-        (finrank_eq_one_iff_of_nonzero (wVec F) (wVec_ne_zero F)).mp (finrank_W F)
+        (finrank_eq_one_iff_of_ne_zero (wVec F) (wVec_ne_zero F)).mp (finrank_W F)
       have hx : x ∈ Submodule.span K {wVec F} := by rw [htop]; trivial
       obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hx
       exact ⟨a, rfl⟩)
@@ -234,7 +234,7 @@ def soCentralizerToOperator (F : FrameData Q) :
       have h := congrArg (fun s : SO5 (Q := Q) => (s : V ≃ₗ[K] V))
         (Subgroup.mem_centralizer_singleton_iff.mp g.property)
       have hx := LinearEquiv.congr_fun h x
-      simpa [LinearEquiv.mul_apply, FrameData.zSO, FrameData.zO, Subgroup.coe_mk] using hx⟩
+      simpa [mul_apply_eq_comp, FrameData.zSO, FrameData.zO, Subgroup.coe_mk] using hx⟩
   map_one' := rfl
   map_mul' _ _ := rfl
 
@@ -256,7 +256,7 @@ theorem eq_scalarOnW (g : TauCeti.QuadraticMap.orthogonalGroup (Q.comp (W F).sub
     (hu : LinearEquiv.det g.val * LinearEquiv.det g.val = 1) :
     g = scalarOnW (F := F) (LinearEquiv.det g.val) hu := by
   have htop : Submodule.span K {wVec F} = ⊤ :=
-    (finrank_eq_one_iff_of_nonzero (wVec F) (wVec_ne_zero F)).mp (finrank_W F)
+    (finrank_eq_one_iff_of_ne_zero (wVec F) (wVec_ne_zero F)).mp (finrank_W F)
   obtain ⟨b, hb⟩ : ∃ b : K, g.val (wVec F) = b • wVec F := by
     have hx : g.val (wVec F) ∈ Submodule.span K {wVec F} := by rw [htop]; trivial
     obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp hx
@@ -324,7 +324,7 @@ def extendU (h : TauCeti.QuadraticMap.orthogonalGroup (Q.comp (U F).subtype)) : 
   apply LinearEquiv.ext
   intro x
   have hx := gO.property x
-  simpa [LinearEquiv.mul_apply, zOp, FrameData.zSO, FrameData.zO, Subgroup.coe_mk] using hx
+  simpa [mul_apply_eq_comp, zOp, FrameData.zSO, FrameData.zO, Subgroup.coe_mk] using hx
 
 theorem extendU_restrictU (g : H F) : extendU F (restrictU F g) = g := by
   let gO := soCentralizerToOperator F g
@@ -410,10 +410,13 @@ abbrev C0 : Subgroup (TauCeti.QuadraticMap.orthogonalGroup Q) :=
 @[expose] def HtoC0 (g : H F) : C0 F where
   val := g.val.val
   property := ⟨g.val.property, by
-    have h := congrArg (fun s : SO5 (Q := Q) => (s : TauCeti.QuadraticMap.orthogonalGroup Q))
-      (Subgroup.mem_centralizer_singleton_iff.mp g.property)
-    exact Subgroup.mem_centralizer_singleton_iff.mpr
-      (by simpa [FrameData.zSO, FrameData.zO] using h)⟩
+    refine Subgroup.mem_centralizer_iff.mpr ?_
+    intro h hh
+    rw [Set.mem_singleton_iff] at hh
+    subst hh
+    have h' := congrArg (fun s : SO5 (Q := Q) => (s : TauCeti.QuadraticMap.orthogonalGroup Q))
+      (Subgroup.mem_centralizer_iff.mp g.property F.zSO rfl)
+    simpa [FrameData.zSO, FrameData.zO] using h'⟩
 
 def C0toH (x : C0 F) : H F where
   val := ⟨x.val, x.property.1⟩

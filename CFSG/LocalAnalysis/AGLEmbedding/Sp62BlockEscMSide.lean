@@ -89,7 +89,8 @@ theorem kFactBlockLeviU42Cent_of (hLevi : KFactBlockLeviU42)
     rintro T hT _ ⟨t, ht, rfl⟩
     refine ⟨t.2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
     have := congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp (hT ht))
-    simpa using this
+    rw [Commute, SemiconjBy]
+    exact this
   refine ⟨⟨E.map (barM M L).subtype, hcen E hE, elementary_abelian_map 3 hEe _, ?_⟩,
     Y.map (barM M L).subtype, hcen Y hY, hYp.map _, ?_⟩
   · rw [Subgroup.card_map_of_injective (barM M L).subtype_injective, hEc]
@@ -216,7 +217,8 @@ theorem D1Sp62Data.exists_cent (h : D1Sp62Data P M H R V) (h84 : Asc81bEightFour
     rintro T hT _ ⟨t, ht, rfl⟩
     refine ⟨t.2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
     have := congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp (hT ht))
-    simpa using this
+    rw [Commute, SemiconjBy]
+    exact this
   obtain ⟨T₁, hT₁C, hT₁, hT₁map⟩ :=
     Sp62Block.exists_isPGroup_map_eq_of_le_centralizer _ hO he hYb3 (hYb.trans inf_le_right)
   have hEb3 : IsPGroup 3 Eb := fun e => ⟨1, Subtype.ext (by simpa using hEbe.2 e e.2)⟩

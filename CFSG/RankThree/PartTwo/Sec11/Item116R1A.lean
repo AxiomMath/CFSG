@@ -141,7 +141,7 @@ theorem aPoint_J {A : Subgroup G} {a c d : G}
   have hCy : Subgroup.centralizer ({a} : Set G) ⊓ Subgroup.centralizer ({a ^ i * b} : Set G) =
       Subgroup.centralizer ({a} : Set G) ⊓ Subgroup.centralizer ({b} : Set G) := by
     ext x
-    simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+    simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     refine and_congr_right fun hx1 => ?_
     have hxai : x * a ^ i = a ^ i * x := (Commute.pow_right (show Commute x a from hx1) i).eq
     rw [← mul_assoc, hxai, mul_assoc, mul_assoc, mul_right_inj]

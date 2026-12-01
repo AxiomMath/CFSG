@@ -91,7 +91,7 @@ abbrev nsub (Q : QuadraticForm K V) (x : V ≃ₗ[K] V) : Subgroup (V ≃ₗ[K] 
   isometryCentralizer Q x ⊓ orthDerived Q
 
 theorem mem_derivedSeries_of_mem_perfectResidual {G : Type*} [Group G] {g : G}
-    (hg : g ∈ perfectResidual G) (n : ℕ) : g ∈ derivedSeries G n :=
+    (hg : g ∈ perfectResidual G) (n : ℕ) : g ∈ Subgroup.derivedSeries G n :=
   Subgroup.mem_iInf.mp hg n
 
 omit [Finite K] in
@@ -103,7 +103,7 @@ theorem perfectResidual_nsub_decomp (hx : OddOrderIsometry Q p x) {Rep : Finset 
   have hNM : nsub Q x ≤ isometryCentralizer Q x := inf_le_left
   have hg1 : g ∈ commutator ↥(nsub Q x) := by
     have := mem_derivedSeries_of_mem_perfectResidual hg 1
-    rwa [derivedSeries_one] at this
+    rwa [Subgroup.derivedSeries_one] at this
   have hgc : (g : V ≃ₗ[K] V) ∈ ⁅isometryCentralizer Q x, isometryCentralizer Q x⁆ := by
     have h1 : (g : V ≃ₗ[K] V) ∈ (commutator ↥(nsub Q x)).map (nsub Q x).subtype :=
       Subgroup.mem_map_of_mem _ hg1
@@ -149,9 +149,9 @@ theorem perfectResidual_nsub_unlisted (hQ : (QuadraticMap.polarBilin Q).Nondegen
         (Subgroup.inclusion_injective hle)
   have hrg : r g = 1 := by
     obtain ⟨n, hn⟩ := hsolv.solvable
-    have h1 : r.rangeRestrict g ∈ (derivedSeries ↥(nsub Q x) n).map r.rangeRestrict :=
+    have h1 : r.rangeRestrict g ∈ (Subgroup.derivedSeries ↥(nsub Q x) n).map r.rangeRestrict :=
       Subgroup.mem_map_of_mem _ (mem_derivedSeries_of_mem_perfectResidual hg n)
-    have h2 := map_derivedSeries_le_derivedSeries r.rangeRestrict n h1
+    have h2 := Subgroup.map_derivedSeries_le_derivedSeries r.rangeRestrict n h1
     rw [hn, Subgroup.mem_bot] at h2
     exact congrArg Subtype.val h2
   have hfM : f ∈ isometryCentralizer Q x := supportedFixedDerived_le_isometryCentralizer hf

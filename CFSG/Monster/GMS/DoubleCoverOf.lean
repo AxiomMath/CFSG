@@ -86,8 +86,8 @@ private theorem relIndex_coverImage [Finite G] {b : G} {φ : Subgroup.centralize
   have hle : coverImage b φ x ≤ Subgroup.centralizer {coverMap φ x} := by
     rintro _ ⟨⟨y, hyC⟩, hy, rfl⟩
     have hy' := Subgroup.mem_subgroupOf.mp hy
-    rw [Subgroup.mem_centralizer_singleton_iff, ← coverMap_apply hyC, ← coverMap_mul hyC hx,
-      ← coverMap_mul hx hyC, Subgroup.mem_centralizer_singleton_iff.mp hy'.2]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← coverMap_apply hyC,
+      ← coverMap_mul hyC hx, ← coverMap_mul hx hyC, (Subgroup.mem_centralizer_singleton_iff.mp hy'.2).eq]
   have hcB : Nat.card ↥(Subgroup.centralizer ({coverMap φ x} : Set B)) = tableVOrderB := by
     rw [hx0.2]
     rfl
@@ -125,6 +125,7 @@ theorem doubleCoverThreeSwap_of [Finite G] (hT3 : BabyTableIII) (hBTS : BabyThre
       have hkx : k ∈ Subgroup.centralizer ({b} : Set G) ⊓ Subgroup.centralizer {(x : G)} :=
         ⟨hkC, Subgroup.mem_centralizer_singleton_iff.mpr (by
           have h1 := congrArg (· * k) he
+          rw [commute_iff_eq]
           simpa using h1)⟩
       have hmem := mem_coverImage_of (φ := φ) hkx
       rw [hk] at hmem
@@ -133,9 +134,9 @@ theorem doubleCoverThreeSwap_of [Finite G] (hT3 : BabyTableIII) (hBTS : BabyThre
       have hle : coverImage b φ (x : G) ≤ Subgroup.centralizer {φ x} := by
         rintro _ ⟨⟨y, hyC⟩, hy, rfl⟩
         have hy' := Subgroup.mem_subgroupOf.mp hy
-        rw [Subgroup.mem_centralizer_singleton_iff, ← coverMap_apply hyC, ← hxx,
-          ← coverMap_mul hyC x.2, ← coverMap_mul x.2 hyC,
-          Subgroup.mem_centralizer_singleton_iff.mp hy'.2]
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← coverMap_apply hyC,
+          ← hxx, ← coverMap_mul hyC x.2, ← coverMap_mul x.2 hyC,
+          (Subgroup.mem_centralizer_singleton_iff.mp hy'.2).eq]
       rw [hxx] at hrel
       exact hout _ hle hrel hmem
     · rw [he]

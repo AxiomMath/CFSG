@@ -285,8 +285,8 @@ private theorem coordSylow_exists (hodd : Odd (Nat.card K)) {δ : K} (hδ : δ �
   let r : ℕ := padicValNat 2 m
   let m' : ℕ := m.divMaxPow 2
   have hfac : m = 2 ^ r * m' := by
-    dsimp [r, m']
-    exact (Nat.pow_padicValNat_mul_divMaxPow 2 m).symm
+    simp only [r, m', Nat.padicValNat_def]
+    exact (Nat.pow_multiplicity_mul_divMaxPow 2 m).symm
   have hmpos : 0 < m := by
     have hq2 : 1 < Nat.card K := Finite.one_lt_card (α := K)
     have hpos : (0 : ℤ) < (m : ℤ) := by
@@ -647,7 +647,7 @@ private theorem coord_prescribed (hodd : Odd (Nat.card K)) {δ : K} (hδ : δ �
       ← QuadraticMap.polarBilin_apply_apply]
     exact coordForm_polar_single_zero_one (K := K)
   · rw [← hgu, hbconj]
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     change (g : (Fin 3 → K) ≃ₗ[K] (Fin 3 → K))
       ((b₀ : (Fin 3 → K) ≃ₗ[K] (Fin 3 → K))
         (((g : (Fin 3 → K) ≃ₗ[K] (Fin 3 → K)).symm)
@@ -655,7 +655,7 @@ private theorem coord_prescribed (hodd : Odd (Nat.card K)) {δ : K} (hδ : δ �
       -((g : (Fin 3 → K) ≃ₗ[K] (Fin 3 → K)) (Pi.single (0 : Fin 3) 1))
     rw [LinearEquiv.symm_apply_apply, hb₀0, map_neg]
   · rw [← hgv, hbconj]
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     change (g : (Fin 3 → K) ≃ₗ[K] (Fin 3 → K))
       ((b₀ : (Fin 3 → K) ≃ₗ[K] (Fin 3 → K))
         (((g : (Fin 3 → K) ≃ₗ[K] (Fin 3 → K)).symm)
@@ -684,7 +684,7 @@ private theorem coord_prescribed (hodd : Odd (Nat.card K)) {δ : K} (hδ : δ �
         ((g : (Fin 3 → K) ≃ₗ[K] (Fin 3 → K))⁻¹))
       ((g : (Fin 3 → K) ≃ₗ[K] (Fin 3 → K)) y) =
       ((g : (Fin 3 → K) ≃ₗ[K] (Fin 3 → K)) y)
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     change (g : (Fin 3 → K) ≃ₗ[K] (Fin 3 → K))
       ((b₀ : (Fin 3 → K) ≃ₗ[K] (Fin 3 → K))
         (((g : (Fin 3 → K) ≃ₗ[K] (Fin 3 → K)).symm)

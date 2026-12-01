@@ -198,7 +198,7 @@ private theorem exists_reflect_mul_reflect_apply_eq_of_map_sub_ne_zero_th2a [Fin
   have hra : reflect Q a w' = w' := reflect_apply_of_polar_eq_zero haw
   have heb : polar Q e b = 0 := by
     rw [hb, polar_sub_right, hw, hw', sub_self]
-  exact ⟨a, b, hae, heb, haQ, by rw [LinearEquiv.mul_apply, hrb, hra]⟩
+  exact ⟨a, b, hae, heb, haQ, by rw [mul_apply_eq_comp, hrb, hra]⟩
 
 private theorem exists_reflect_mul_reflect_apply_eq_of_map_sub_eq_zero_th2a
     (h2 : (2 : K) ≠ 0) {e w w' : V}
@@ -244,7 +244,7 @@ private theorem exists_reflect_mul_reflect_apply_eq_of_map_sub_eq_zero_th2a
     rw [hb, polar_smul_right_eq, polar_add_right, hw, hw', add_zero, mul_zero]
   refine ⟨a, b, hae, heb, ?_, ?_⟩
   · rw [ha, hQb, hQw]
-  · rw [LinearEquiv.mul_apply, hrb, hra]
+  · rw [mul_apply_eq_comp, hrb, hra]
 
 theorem exists_reflect_mul_reflect_apply_eq [Finite K] [FiniteDimensional K V]
     (h2 : (2 : K) ≠ 0) (hQ : (polarBilin Q).Nondegenerate) (hdim : 4 ≤ Module.finrank K V)

@@ -25,7 +25,7 @@ theorem finrank_commSpace_mul_le (f g : M ≃ₗ[K] M) :
     intro v hv
     obtain ⟨w, rfl⟩ := mem_commSpace.mp hv
     have e : (f * g) w - w = (f (g w) - g w) + (g w - w) := by
-      rw [LinearEquiv.mul_apply]; abel
+      rw [mul_apply_eq_comp]; abel
     rw [e]
     exact Submodule.add_mem_sup (sub_mem_commSpace f _) (sub_mem_commSpace g w)
   exact (Submodule.finrank_mono hle).trans (Submodule.finrank_add_le_finrank_add_finrank _ _)

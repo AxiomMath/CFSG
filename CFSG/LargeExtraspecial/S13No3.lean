@@ -52,7 +52,7 @@ theorem pf_eq_zero_of_linked (F : Frame X) (r₁ r₂ : Rbar S g t)
       rw [coe_resV_apply]
       have e : ((aV X.ht : Vt S g t) : S.Qt) = S.cl (g * S.z * g⁻¹) := rfl
       rw [e]
-      simpa [Subgroup.coe_mul, LinearEquiv.mul_apply] using hl)
+      simpa [Subgroup.coe_mul, mul_apply_eq_comp] using hl)
   rw [F.beta_eq, F.base, frame_apply_orb, map_mul, map_inv, act_mul] at hb
   rw [← pf_act_act (F.π r₁)⁻¹, ← act_mul, inv_mul_cancel, act_one]
   exact hb

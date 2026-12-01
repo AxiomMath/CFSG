@@ -46,11 +46,11 @@ private theorem avgEnd_avgEnd (hS : (Fintype.card S : K) ≠ 0) (v : V) :
   avgEnd_of_fixed hS fun _ ha => apply_avgEnd ha v
 
 private theorem apply_inv_apply'' (g : V ≃ₗ[K] V) (w : V) : g (g⁻¹ w) = w := by
-  rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+  rw [← mul_apply_eq_comp, mul_inv_cancel]
   rfl
 
 private theorem inv_apply_apply'' (g : V ≃ₗ[K] V) (w : V) : g⁻¹ (g w) = w := by
-  rw [← LinearEquiv.mul_apply, inv_mul_cancel]
+  rw [← mul_apply_eq_comp, inv_mul_cancel]
   rfl
 
 private theorem commute_avgEnd {g : V ≃ₗ[K] V}
@@ -71,7 +71,7 @@ private theorem commute_avgEnd {g : V ≃ₗ[K] V}
       right_inv := fun s => Subtype.ext (by simp only; group) }
   refine Fintype.sum_equiv φ _ _ fun s => ?_
   change g ((s : V ≃ₗ[K] V) v) = (g * s * g⁻¹) (g v)
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, inv_apply_apply'']
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, inv_apply_apply'']
 
 end Avg
 
@@ -467,15 +467,15 @@ theorem eichler_commute_of_isPGroup_two {e₀ w₁ w₂ : V} (he : Q e₀ = 0)
     · exfalso
       have hE' : E (c * c₀) = E c * E c₀ := map_mul E c c₀
       have hay_pr : ∀ v, pr (E (c * c₀) v) = E (c * c₀) (pr v) := fun v => by
-        rw [hE', LinearEquiv.mul_apply, LinearEquiv.mul_apply, ha_pr, hy_pr]
+        rw [hE', mul_apply_eq_comp, mul_apply_eq_comp, ha_pr, hy_pr]
       rcases hsplit (c * c₀) hcc₀ hpr_idem hay_pr with h' | h'
       · refine hne1 c hc1 (hext (E c) (fun v hv => ?_) h)
         have := h' v hv
-        rwa [hE', LinearEquiv.mul_apply, hy_range v hv] at this
+        rwa [hE', mul_apply_eq_comp, hy_range v hv] at this
       · refine hne1 c₀ hc₀1 (hext (E c₀) hy_range fun v hv => ?_)
         have h1 := h' v hv
         have h2 : pr (E c₀ v) = 0 := by rw [hy_pr, hv, map_zero]
-        rwa [hE', LinearEquiv.mul_apply, h _ h2] at h1
+        rwa [hE', mul_apply_eq_comp, h _ h2] at h1
   have hNN : ∀ z, E c (E c z - z) - (E c z - z) = (-(polar Q z e₀ *
       polar Q (wv (Multiplicative.toAdd c)) (wv (Multiplicative.toAdd c)))) • e₀ :=
     fun z => eichler_sub_sub_apply he (hpol _) z
@@ -499,7 +499,7 @@ theorem eichler_commute_of_isPGroup_two {e₀ w₁ w₂ : V} (he : Q e₀ = 0)
   have hSe₀ : ∀ s ∈ S, ∃ γ : K, s e₀ = γ • e₀ := by
     intro s hs
     have hsa : ∀ v, s (E c v) = E c (s v) := fun v => by
-      rw [← LinearEquiv.mul_apply, hSa s hs, LinearEquiv.mul_apply]
+      rw [← mul_apply_eq_comp, hSa s hs, mul_apply_eq_comp]
     have h2 : s (E c (E c z₀ - z₀) - (E c z₀ - z₀)) =
         E c (E c (s z₀) - s z₀) - (E c (s z₀) - s z₀) := by
       simp only [map_sub, hsa]

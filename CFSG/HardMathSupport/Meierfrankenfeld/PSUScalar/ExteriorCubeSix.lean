@@ -137,7 +137,7 @@ theorem sub_one_mul_sub_one_eq_zero_of_exteriorPower_three {K V : Type*} [Field 
     intro v
     have hx_eval : x (x v) = v := by
       have h := congrArg (fun f : Module.End K V => f v) hx
-      simpa [Module.End.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     have h2v : v + v = 0 := by
       rw [← two_nsmul v, ← Nat.cast_smul_eq_nsmul (R := K) 2 v, CharP.cast_eq_zero K 2, zero_smul]
     have h2xv : x v + x v = 0 := by
@@ -153,7 +153,7 @@ theorem sub_one_mul_sub_one_eq_zero_of_exteriorPower_three {K V : Type*} [Field 
     intro v
     have hy_eval : y (y v) = v := by
       have h := congrArg (fun f : Module.End K V => f v) hy
-      simpa [Module.End.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     have h2v : v + v = 0 := by
       rw [← two_nsmul v, ← Nat.cast_smul_eq_nsmul (R := K) 2 v, CharP.cast_eq_zero K 2, zero_smul]
     have h2yv : y v + y v = 0 := by
@@ -167,10 +167,10 @@ theorem sub_one_mul_sub_one_eq_zero_of_exteriorPower_three {K V : Type*} [Field 
       _ = 0 := by rw [h2v, h2yv, sub_self]
   have hN2 : N * N = 0 := by
     ext v
-    simpa [Module.End.mul_apply] using hN2_apply v
+    simpa [mul_apply_eq_comp] using hN2_apply v
   have hM2 : M * M = 0 := by
     ext v
-    simpa [Module.End.mul_apply] using hM2_apply v
+    simpa [mul_apply_eq_comp] using hM2_apply v
   have hNM : N * M = M * N := by
     have h := hxy
     rw [hxN, hyM] at h
@@ -187,7 +187,7 @@ theorem sub_one_mul_sub_one_eq_zero_of_exteriorPower_three {K V : Type*} [Field 
   have hMN_apply : ∀ v, M (N v) = N (M v) := by
     intro v
     have h := congrArg (fun f : Module.End K V => f v) hNM
-    simpa [Module.End.mul_apply] using h.symm
+    simpa [mul_apply_eq_comp] using h.symm
   set p : V := w
   set q : V := M w
   set r : V := N w
@@ -212,7 +212,7 @@ theorem sub_one_mul_sub_one_eq_zero_of_exteriorPower_three {K V : Type*} [Field 
       simpa [Fin.sum_univ_four] using hc
     have hNMsum := congrArg (fun v => (N * M) v) hsum
     have hNMsum' : c 0 • s = 0 := by
-      simpa [map_add, map_smul, Module.End.mul_apply, hMp, hMq, hMr, hMs, hNq, hNr, hNs]
+      simpa [map_add, map_smul, mul_apply_eq_comp, hMp, hMq, hMr, hMs, hNq, hNr, hNs]
         using hNMsum
     have hc0 : c 0 = 0 := (smul_eq_zero.mp hNMsum').resolve_right hs_ne
     have hsum1 : c 1 • r + c 2 • q + c 3 • s = 0 := by
@@ -259,16 +259,16 @@ theorem sub_one_mul_sub_one_eq_zero_of_exteriorPower_three {K V : Type*} [Field 
     simp [wedge3_add_first, wedge3_add_second, wedge3_eq_zero_of_eq]
     abel
   have h1 : ((exteriorPower.map 3 y - 1) ξ) = wden := by
-    simp only [LinearMap.sub_apply, Module.End.one_apply, hyξ]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, hyξ]
     abel
   have h2 : ((exteriorPower.map 3 x - 1) wden) = target := by
-    simp only [LinearMap.sub_apply, Module.End.one_apply, hxden]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, hxden]
     abel
   have hzero : target = 0 := by
     have hcomp : ((exteriorPower.map 3 x - 1) * (exteriorPower.map 3 y - 1)) ξ = 0 := by
       rw [hq]
       rfl
-    rwa [Module.End.mul_apply, h1, h2] at hcomp
+    rwa [mul_apply_eq_comp, h1, h2] at hcomp
   exact (wedge3_ne_zero_of_linearIndependent hli_triple) hzero
 
 
@@ -776,7 +776,7 @@ private theorem exists_smul_of_cross_of_rank_one (hσ : IsUnitaryInvolution σ)
       exact ⟨a, ha.symm⟩
   exact eq_smul_of_image_le_span hσ.invol hB hD hu hBim hDim hBne
 
-private theorem card_fixed_eq [Fact (Nat.Prime 2)] [CharP K 2]
+private theorem card_fixed_eq [CharP K 2]
     (hK : Nat.card K = (2 ^ f) ^ 2) (σ : K ≃+* K)
     (hσeq : σ = CFSG.LieType.BorelTits.unitaryInvolution K 2 f) :
     Nat.card {c : K // σ c = c} = 2 ^ f := by
@@ -793,7 +793,7 @@ private theorem card_fixed_eq [Fact (Nat.Prime 2)] [CharP K 2]
   rw [Nat.card_congr e]
   exact CFSG.LieType.Steinberg.card_fixedSubfield (F := K) (p := 2) (f := f) hK
 
-private theorem card_le_of_smul_line [Fact (Nat.Prime 2)] [CharP K 2]
+private theorem card_le_of_smul_line [CharP K 2]
     (hK : Nat.card K = (2 ^ f) ^ 2) {σ : K ≃+* K}
     (hσeq : σ = CFSG.LieType.BorelTits.unitaryInvolution K 2 f)
     {B0 : Matrix (Fin 3) (Fin 3) K} (hB0 : conjTr σ B0 = B0) (hB0ne : B0 ≠ 0)
@@ -986,7 +986,7 @@ theorem crossProduct_mulVec_mulVec {R : Type*} [CommRing R]
       Fin.sum_univ_three] <;>
     ring
 
-private theorem card_le_sq_of_rank_two [CharP K 2] [Fact (Nat.Prime 2)]
+private theorem card_le_sq_of_rank_two [CharP K 2]
     (hK : Nat.card K = (2 ^ f) ^ 2) (hσ : IsUnitaryInvolution σ)
     (hσeq : σ = CFSG.LieType.BorelTits.unitaryInvolution K 2 f)
     {B0 : Matrix (Fin 3) (Fin 3) K} {S : Set (Matrix (Fin 3) (Fin 3) K)}
@@ -1120,7 +1120,6 @@ theorem card_le_sq_of_hermitian_polarized_cross {K : Type} [Field K] [Finite K] 
       crossProduct (B *ᵥ α) (D *ᵥ β) + crossProduct (D *ᵥ α) (B *ᵥ β) = 0) :
     Nat.card S ≤ (2 ^ f) ^ 2 := by
   classical
-  letI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   haveI hchar : CharP K 2 := charP_of_card_sq (p := 2) (f := f) hK
   let σ : K ≃+* K := CFSG.LieType.BorelTits.unitaryInvolution K 2 f
   have hσ : IsUnitaryInvolution σ :=

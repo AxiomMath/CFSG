@@ -69,7 +69,9 @@ private lemma five_not_dvd_of_odd (a : ℕ) :
 private lemma padicValNat_le_of_dvd_five {a b : ℕ} (hab : a ∣ b) (hb : b ≠ 0) :
     padicValNat 5 a ≤ padicValNat 5 b := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  exact (padicValNat_dvd_iff_le hb).1 (pow_padicValNat_dvd.trans hab)
+  have h : multiplicity 5 a ≤ multiplicity 5 b :=
+    (multiplicity_dvd_iff_le hb).1 (dvd_trans (pow_multiplicity_dvd 5 a) hab)
+  simpa only [Nat.padicValNat_def] using h
 
 private lemma padicValNat_five_reeParabolic_zero {q : ℕ} (hq2 : 2 ≤ q)
     (h5q : ¬ 5 ∣ q) (h5qm1 : ¬ 5 ∣ q - 1) (h5qp1 : ¬ 5 ∣ q + 1) :
@@ -78,12 +80,13 @@ private lemma padicValNat_five_reeParabolic_zero {q : ℕ} (hq2 : 2 ≤ q)
   have hq0 : q ≠ 0 := by omega
   have hqm1 : q - 1 ≠ 0 := by omega
   have hqp1 : q + 1 ≠ 0 := by omega
-  rw [padicValNat.mul (mul_ne_zero (pow_ne_zero 12 hq0) (pow_ne_zero 2 hqm1)) hqp1,
-    padicValNat.mul (pow_ne_zero 12 hq0) (pow_ne_zero 2 hqm1),
-    padicValNat.pow, padicValNat.pow,
-    padicValNat.eq_zero_of_not_dvd h5q,
-    padicValNat.eq_zero_of_not_dvd h5qm1,
-    padicValNat.eq_zero_of_not_dvd h5qp1]
+  rw [Nat.padicValNat_def,
+    Nat.multiplicity_mul (mul_ne_zero (pow_ne_zero 12 hq0) (pow_ne_zero 2 hqm1)) hqp1,
+    Nat.multiplicity_mul (pow_ne_zero 12 hq0) (pow_ne_zero 2 hqm1),
+    Nat.multiplicity_pow, Nat.multiplicity_pow,
+    multiplicity_eq_zero_of_not_dvd h5q,
+    multiplicity_eq_zero_of_not_dvd h5qm1,
+    multiplicity_eq_zero_of_not_dvd h5qp1]
 
 private lemma padicValNat_five_reeParabolic_one {q : ℕ} (hq2 : 2 ≤ q)
     (h5q : ¬ 5 ∣ q) (h5qm1 : ¬ 5 ∣ q - 1) :
@@ -92,11 +95,12 @@ private lemma padicValNat_five_reeParabolic_one {q : ℕ} (hq2 : 2 ≤ q)
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have hq0 : q ≠ 0 := by omega
   have hqm1 : q - 1 ≠ 0 := by omega
-  rw [padicValNat.mul (mul_ne_zero (pow_ne_zero 12 hq0) (pow_ne_zero 2 hqm1)) (by positivity),
-    padicValNat.mul (pow_ne_zero 12 hq0) (pow_ne_zero 2 hqm1),
-    padicValNat.pow, padicValNat.pow,
-    padicValNat.eq_zero_of_not_dvd h5q,
-    padicValNat.eq_zero_of_not_dvd h5qm1]
+  simp only [Nat.padicValNat_def]
+  rw [Nat.multiplicity_mul (mul_ne_zero (pow_ne_zero 12 hq0) (pow_ne_zero 2 hqm1)) (by positivity),
+    Nat.multiplicity_mul (pow_ne_zero 12 hq0) (pow_ne_zero 2 hqm1),
+    Nat.multiplicity_pow, Nat.multiplicity_pow,
+    multiplicity_eq_zero_of_not_dvd h5q,
+    multiplicity_eq_zero_of_not_dvd h5qm1]
   ring
 
 section certificates

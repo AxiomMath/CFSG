@@ -178,7 +178,6 @@ theorem exists_eq_zpowers_of_L3FusFacts {G : Type} [Group G] [Finite G] {N T X :
     have hCmem : ∀ c : G, c ∈ C ↔ c ∈ N ∧ Commute c u := by
       intro c
       rw [hCdef, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
-      rfl
     have hKdef : leviOfL3 N u = ⁅C, C⁆ := rfl
     have hyC : y ∈ C := (hCmem y).mpr ⟨hXN hyX, hyu⟩
     have hPC : P ≤ C := fun q hq => (hCmem q).mpr ⟨hXN (hPX hq), hpu q hq⟩

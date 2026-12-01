@@ -38,7 +38,7 @@ private theorem spSupported_singleton_eq_bot_of_not_mem {r : ℕ} {K : Type} [Fi
   change spEnd g = 1
   refine ext_primaryComponent hsq (f := spEnd g) (g := 1) ?_
   intro k hk v hv
-  rw [Module.End.one_apply]
+  rw [one_apply_eq_self]
   exact (mem_spSupported.mp hg).2 k hk (by
     rw [Set.mem_singleton_iff]
     intro hkh

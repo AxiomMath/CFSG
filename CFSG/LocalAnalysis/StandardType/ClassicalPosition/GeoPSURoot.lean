@@ -282,7 +282,7 @@ private theorem gPSUr_long {F : Type} [Field F] [Finite F] [CharP F 2]
   have hγ : γ ∈ (Unitary.rootDatum hc n).roots := hγ₀
   have hmax : ∀ δ ∈ (Unitary.rootDatum hc n).roots, ht δ ≤ ht γ := hmax₀
   have hlong : GGLongRoot (Unitary.rootDatum hc n) γ :=
-    ⟨1, γ, hγ, hmax, by rw [map_one, Module.End.one_apply]⟩
+    ⟨1, γ, hγ, hmax, by rw [map_one, one_apply_eq_self]⟩
   obtain ⟨i, hi, hβi⟩ := gPSUr_toStd_maxHeight hc hn hγ hmax
   obtain ⟨u, hpos, hneg⟩ :=
     exists_conj_rootGroup_eq_unitTransvGroup_PSU_of_toStd hc n hn i hi γ hβi v w hv hw hvw

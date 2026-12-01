@@ -26,6 +26,7 @@ private theorem centralizer_pCoreOf_eq_of_isL2Quot [Finite G] {L : Subgroup G}
     L ⊓ Subgroup.centralizer (pCoreOf 2 L : Set G) = pCoreOf 2 L := by
   classical
   obtain ⟨e⟩ := CFSG.Quasithin.S1421QA17.nonempty_mulEquiv_alt5_of_isL2Quot_two hq
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup (oTwoQuot ↥L) := e.isSimpleGroup
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hQL : pCoreOf 2 L ≤ L := CFSG.LieType.BorelTits.pCoreOf_le 2 L

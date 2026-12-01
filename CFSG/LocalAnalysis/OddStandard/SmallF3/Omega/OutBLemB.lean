@@ -39,7 +39,7 @@ theorem aor_odd_mem_sup [Finite G] {H M W : Subgroup G} (hMH : M ≤ H)
   have hbW : TauCeti.pFreePart 2 c ∈ W := (hW _).mpr ⟨hb_mem, hb_odd⟩
   have hpart : TauCeti.pPart 2 c ^ (2 ^ e) = 1 := by
     have hord : orderOf (TauCeti.pPart 2 c) = 2 ^ e := by
-      rw [TauCeti.orderOf_pPart Nat.prime_two hc0, he]
+      rw [TauCeti.orderOf_pPart, he]
     rw [← hord]
     exact pow_orderOf_eq_one _
   have hcab : c = TauCeti.pPart 2 c * TauCeti.pFreePart 2 c :=

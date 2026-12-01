@@ -66,7 +66,7 @@ theorem diagMap_smul_embSUid (c : Fin 3) (a : Fin 3 → K') (hac : ∀ l l' : Fi
     try rw [hac 0 1 (by decide) (by decide)]
     try rw [hac 0 2 (by decide) (by decide)]
     try rw [hac 1 2 (by decide) (by decide)]
-    try ring_nf
+    ring_nf
 
 theorem normTriple_theta_mul_comm (hσ : IsUnitaryInvolution σ) (T : NormTriple Q σ)
     (S : V ≃ₗ[K] V) (hS : ∀ x, Q (S x) = Q x) (M M' : (Fin 3 → K') →ₗ[K] (Fin 3 → K'))
@@ -110,7 +110,7 @@ theorem normTriple_theta_mul_comm (hσ : IsUnitaryInvolution σ) (T : NormTriple
         rw [polar_comm]; exact hkey y
     exact sub_eq_zero.mp hu
   refine LinearEquiv.ext fun x => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   calc S (D.theta g x)
       = S (x + D.incl (g • D.coords x - D.coords x)) := by rw [D.theta_apply]
     _ = S x + T.incl (M (g • D.coords x - D.coords x)) := by

@@ -62,7 +62,7 @@ theorem isSolvable_closure_of_mul_mem_map_pCore {H : Subgroup G} {a b c : G} (hb
   have hb'2 : b' * b' = 1 := Subtype.ext hb2
   have hc'2 : c' * c' = 1 := Subtype.ext hc2
   have : Group.IsSolvable (CFSG.pCore 2 H) :=
-    @IsNilpotent.to_isSolvable _ _ (CFSG.pCore_isPGroup (p := 2) (G := H)).isNilpotent
+    @Group.IsNilpotent.to_isSolvable _ _ (CFSG.pCore_isPGroup (p := 2) (G := H)).isNilpotent
   have : Group.IsSolvable (Subgroup.zpowers b' ⊔ Subgroup.zpowers c' : Subgroup H) :=
     CFSG.LocalAnalysis.WeakClosure81.isSolvable_sup_zpowers_of_mul_self_eq_one hb'2 hc'2
   set K : Subgroup H := CFSG.pCore 2 H ⊔ (Subgroup.zpowers b' ⊔ Subgroup.zpowers c') with hK

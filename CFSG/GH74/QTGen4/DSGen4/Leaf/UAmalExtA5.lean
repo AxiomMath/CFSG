@@ -67,7 +67,7 @@ theorem perm5_eq_one_of_centralizes :
 
 theorem conj_mem_alt5 (σ : Equiv.Perm (Fin 5)) (g : alternatingGroup (Fin 5)) :
     σ * (g : Equiv.Perm (Fin 5)) * σ⁻¹ ∈ alternatingGroup (Fin 5) :=
-  Subgroup.Normal.conj_mem inferInstance (g : Equiv.Perm (Fin 5)) g.2 σ
+  (inferInstance : (alternatingGroup (Fin 5)).Normal).conj_mem (g : Equiv.Perm (Fin 5)) g.2 σ
 
 def conjA5Aut (σ : Equiv.Perm (Fin 5)) : MulAut ↥(alternatingGroup (Fin 5)) where
   toFun g := ⟨σ * (g : Equiv.Perm (Fin 5)) * σ⁻¹, conj_mem_alt5 σ g⟩
@@ -115,12 +115,16 @@ theorem mem_pCore_iff {H : Subgroup G} (z : ↥H) :
 
 end DSUA5
 
-theorem leafUAmalExtA5 [DSLeaf LeafDSBReduce] [DSLeaf LeafDSBA5Vertex] [DSLeaf LeafDSBUQ1] [DSLeaf LeafDSBZSU] [DSLeaf LeafZiStructure] [DSLeaf LeafFaithfulA5] [DSLeaf LeafM2] [DSLeaf LeafFrattiniChief] [DSLeaf LeafRankBounds] [DSLeaf LeafSylowS] : LeafUAmalExtA5 := by
+theorem leafUAmalExtA5 (_hDSBReduce : DSLeaf LeafDSBReduce) (_hDSBA5Vertex : DSLeaf LeafDSBA5Vertex)
+    (_hDSBUQ1 : DSLeaf LeafDSBUQ1) (_hDSBZSU : DSLeaf LeafDSBZSU)
+    (_hZiStructure : DSLeaf LeafZiStructure) (_hFaithfulA5 : DSLeaf LeafFaithfulA5)
+    (hM2 : DSLeaf LeafM2) (hFrattiniChief : DSLeaf LeafFrattiniChief)
+    (_hRankBounds : DSLeaf LeafRankBounds) (hSylowS : DSLeaf LeafSylowS) : LeafUAmalExtA5 := by
   intro G _ _ L1 L2 S h hns hs3 hb6 hS
   have hA : A5Par L1 (L1 ⊔ bigB L1 L2 S) := A5Par.of_hyp111R Finite4.gen4 h hns
-  have hsyl : IsSylowTwoOf S (L1 ⊔ bigB L1 L2 S) := (sylow_s h).2.1
-  have hQS : pCoreOf 2 (L1 ⊔ bigB L1 L2 S) ≤ S := (sylow_s h).2.2
-  have hm := m2 hA hsyl hQS
+  have hsyl : IsSylowTwoOf S (L1 ⊔ bigB L1 L2 S) := (sylow_s hSylowS h).2.1
+  have hQS : pCoreOf 2 (L1 ⊔ bigB L1 L2 S) ≤ S := (sylow_s hSylowS h).2.2
+  have hm := m2 hM2 hA hsyl hQS
   obtain ⟨e⟩ := S1421QA17.nonempty_mulEquiv_alt5_of_isL2Quot_two hA.quot
   have hbS : borelOf L2 S = S ⊓ L2 := borelOf_eq_of_s3 h.hyp.h2.sylow hs3
   have hPS : L1 ⊔ bigB L1 L2 S = L1 ⊔ S := by
@@ -142,7 +146,7 @@ theorem leafUAmalExtA5 [DSLeaf LeafDSBReduce] [DSLeaf LeafDSBA5Vertex] [DSLeaf L
   have hQN : P ≤ Subgroup.normalizer ((pCoreOf 2 P : Subgroup G) : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 P
   have hfrat : pCoreOf 2 P ≤ L1 := by
-    have hchief := frattini_chief hA
+    have hchief := frattini_chief hFrattiniChief hA
     have hcomm : ⁅pCoreOf 2 P, L1⁆ ≤ pCoreOf 2 P ⊓ L1 :=
       F7.commutator_le_inf_of_normalizes ((CFSG.LieType.BorelTits.pCoreOf_le 2 P).trans hLN)
         (hA.le.trans hQN)

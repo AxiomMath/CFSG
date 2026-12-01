@@ -147,17 +147,17 @@ theorem commutator_apply_mul_inv_mem_of_unipotent {M N : Subgroup A} {τ₁ τ�
 theorem derivedSeries_two_apply_mul_inv_mem {M N : Subgroup A}
     (hM : ∀ τ : MulAut A, ∀ w ∈ M, τ w ∈ M) (hN : ∀ τ : MulAut A, ∀ w ∈ N, τ w ∈ N)
     [IsCyclic (A ⧸ M)] [IsCyclic (↥M ⧸ N.subgroupOf M)] {τ : MulAut A}
-    (hτ : τ ∈ derivedSeries (MulAut A) 2) (x : A) : τ x * x⁻¹ ∈ N := by
+    (hτ : τ ∈ Subgroup.derivedSeries (MulAut A) 2) (x : A) : τ x * x⁻¹ ∈ N := by
   have htop : ∀ σ : MulAut A, ∀ w ∈ (⊤ : Subgroup A), σ w ∈ (⊤ : Subgroup A) :=
     fun _ _ _ => Subgroup.mem_top _
   set U := stabSubgroup ⊤ M htop ⊓ stabSubgroup M N hM
-  have hU : derivedSeries (MulAut A) 1 ≤ U := by
-    rw [derivedSeries_one, _root_.commutator_def, Subgroup.commutator_le]
+  have hU : Subgroup.derivedSeries (MulAut A) 1 ≤ U := by
+    rw [Subgroup.derivedSeries_one, _root_.commutator_def, Subgroup.commutator_le]
     intro τ₁ _ τ₂ _
     obtain ⟨h1, h2⟩ := commutator_apply_mul_inv_mem_of_cyclic hM hN τ₁ τ₂
     exact Subgroup.mem_inf.2 ⟨fun w _ => h1 w, h2⟩
-  have hW : derivedSeries (MulAut A) 2 ≤ stabSubgroup ⊤ N htop := by
-    rw [derivedSeries_succ]
+  have hW : Subgroup.derivedSeries (MulAut A) 2 ≤ stabSubgroup ⊤ N htop := by
+    rw [Subgroup.derivedSeries_succ]
     refine (Subgroup.commutator_mono hU hU).trans (Subgroup.commutator_le.2 ?_)
     intro τ₁ hτ₁ τ₂ hτ₂ w _
     obtain ⟨h₁M, h₁N⟩ := Subgroup.mem_inf.1 hτ₁
@@ -311,23 +311,23 @@ end Structure
 
 theorem tits_unequal_cyclic_abelianization_automorphisms {p : ℕ} [hp : Fact p.Prime] {S : Type*}
     [Group S] [Finite S] (hS : IsPGroup p S)
-    (e : Abelianization S ≃* Multiplicative (ZMod (p ^ 2)) × Multiplicative (ZMod p)) :
-    IsPGroup p (derivedSeries (MulAut S) 2) ∧ Group.IsSolvable (MulAut S) ∧
+    (e : Group.Abelianization S ≃* Multiplicative (ZMod (p ^ 2)) × Multiplicative (ZMod p)) :
+    IsPGroup p (Subgroup.derivedSeries (MulAut S) 2) ∧ Group.IsSolvable (MulAut S) ∧
       (p = 2 → IsPGroup 2 (MulAut S)) := by
   classical
-  have hM : ∀ τ : MulAut (Abelianization S), ∀ w ∈ (powMonoidHom p).ker, τ w ∈
-      (powMonoidHom p : Abelianization S →* Abelianization S).ker :=
+  have hM : ∀ τ : MulAut (Group.Abelianization S), ∀ w ∈ (powMonoidHom p).ker, τ w ∈
+      (powMonoidHom p : Group.Abelianization S →* Group.Abelianization S).ker :=
     fun τ _ hw => mem_ker_powMonoidHom_of_mulEquiv τ hw
-  have hN : ∀ τ : MulAut (Abelianization S), ∀ w ∈ (powMonoidHom p).range, τ w ∈
-      (powMonoidHom p : Abelianization S →* Abelianization S).range :=
+  have hN : ∀ τ : MulAut (Group.Abelianization S), ∀ w ∈ (powMonoidHom p).range, τ w ∈
+      (powMonoidHom p : Group.Abelianization S →* Group.Abelianization S).range :=
     fun τ _ hw => mem_range_powMonoidHom_of_mulEquiv τ hw
   have := isCyclic_quotient_ker_powMonoidHom e
   have := isCyclic_ker_quotient_range_powMonoidHom e
-  have hNM := (pow_ker_range_le (p := p) (A := Abelianization S)).2
+  have hNM := (pow_ker_range_le (p := p) (A := Group.Abelianization S)).2
     (pow_mul_self_eq_one_of_mulEquiv_prod e)
   obtain ⟨-, hcomm, hpow, -, -⟩ := CFSG.GroupTheory.frattini_elementary_quotient hS
   have hS'Φ : commutator S ≤ frattini S := by
-    have := Abelianization.commutator_subset_ker (QuotientGroup.mk' (frattini S))
+    have := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' (frattini S))
     rwa [QuotientGroup.ker_mk'] at this
   have hpΦ : ∀ t : S, t ^ p ∈ frattini S := fun t => by
     rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow]
@@ -335,12 +335,12 @@ theorem tits_unequal_cyclic_abelianization_automorphisms {p : ℕ} [hp : Fact p.
   have : (commutator S).Characteristic := by
     rw [commutator_def]
     infer_instance
-  let ψ : MulAut S →* MulAut (Abelianization S) := quotientAutomorphism (commutator S)
+  let ψ : MulAut S →* MulAut (Group.Abelianization S) := quotientAutomorphism (commutator S)
   have hψ : ∀ (σ : MulAut S) (s : S),
-      ψ σ (Abelianization.of s) = Abelianization.of (σ s) :=
+      ψ σ (Group.Abelianization.of s) = Group.Abelianization.of (σ s) :=
     fun σ s => quotientEquivalence_apply (commutator S) σ s
   have hker : ∀ σ : MulAut S, (∀ x, ψ σ x * x⁻¹ ∈
-      (powMonoidHom p : Abelianization S →* Abelianization S).range) →
+      (powMonoidHom p : Group.Abelianization S →* Group.Abelianization S).range) →
       σ ∈ (quotientAutomorphism (frattini S)).ker := by
     intro σ hσ
     rw [MonoidHom.mem_ker]
@@ -350,27 +350,28 @@ theorem tits_unequal_cyclic_abelianization_automorphisms {p : ℕ} [hp : Fact p.
       change quotientEquivalence (frattini S) σ (QuotientGroup.mk' _ s) = QuotientGroup.mk' _ s
       rw [quotientEquivalence_apply, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
         QuotientGroup.eq_iff_div_mem, div_eq_mul_inv]
-      obtain ⟨y, hy⟩ := hσ (Abelianization.of s)
-      obtain ⟨t, ht⟩ : ∃ t : S, Abelianization.of t = y := QuotientGroup.mk_surjective y
+      obtain ⟨y, hy⟩ := hσ (Group.Abelianization.of s)
+      obtain ⟨t, ht⟩ : ∃ t : S, Group.Abelianization.of t = y := QuotientGroup.mk_surjective y
       rw [← ht, hψ, powMonoidHom_apply, ← map_pow, ← map_inv, ← map_mul] at hy
       have h1 : (t ^ p)⁻¹ * (σ s * s⁻¹) ∈ commutator S := QuotientGroup.eq.1 hy
       have h2 := mul_mem (hpΦ t) (hS'Φ h1)
       rwa [mul_inv_cancel_left] at h2
-  have hD : derivedSeries (MulAut S) 2 ≤ (quotientAutomorphism (frattini S)).ker :=
+  have hD : Subgroup.derivedSeries (MulAut S) 2 ≤ (quotientAutomorphism (frattini S)).ker :=
     fun σ hσ => hker σ fun x => derivedSeries_two_apply_mul_inv_mem hM hN
-      (map_derivedSeries_le_derivedSeries ψ 2 ⟨σ, hσ, rfl⟩) x
+      (Subgroup.map_derivedSeries_le_derivedSeries ψ 2 ⟨σ, hσ, rfl⟩) x
   have hker2 := (CFSG.GroupTheory.frattini_automorphism_kernel hS).2
-  have hpg : IsPGroup p (derivedSeries (MulAut S) 2) := hker2.to_le hD
+  have hpg : IsPGroup p (Subgroup.derivedSeries (MulAut S) 2) := hker2.to_le hD
   have : Finite (MulAut S) := Finite.of_injective (fun σ : MulAut S => (σ : S → S))
     fun σ τ h => MulEquiv.ext (congrFun h)
   have hsolv : Group.IsSolvable (MulAut S) := by
-    have : Group.IsNilpotent (derivedSeries (MulAut S) 2) := hpg.isNilpotent
-    have hQ : Group.IsSolvable (MulAut S ⧸ derivedSeries (MulAut S) 2) := by
+    have : Group.IsNilpotent (Subgroup.derivedSeries (MulAut S) 2) := hpg.isNilpotent
+    have hQ : Group.IsSolvable (MulAut S ⧸ Subgroup.derivedSeries (MulAut S) 2) := by
       refine (Group.isSolvable_def _).2 ⟨2, ?_⟩
-      rw [← map_derivedSeries_eq (QuotientGroup.mk'_surjective (derivedSeries (MulAut S) 2)) 2,
+      rw [← Subgroup.map_derivedSeries_eq
+          (QuotientGroup.mk'_surjective (Subgroup.derivedSeries (MulAut S) 2)) 2,
         Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
-    exact Group.isSolvable_of_ker_le_range (derivedSeries (MulAut S) 2).subtype
-      (QuotientGroup.mk' (derivedSeries (MulAut S) 2))
+    exact Group.isSolvable_of_ker_le_range (Subgroup.derivedSeries (MulAut S) 2).subtype
+      (QuotientGroup.mk' (Subgroup.derivedSeries (MulAut S) 2))
       (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
   refine ⟨hpg, hsolv, ?_⟩
   rintro rfl
@@ -386,7 +387,7 @@ theorem tits_unequal_cyclic_abelianization_automorphisms {p : ℕ} [hp : Fact p.
       | H w =>
         rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf,
           Subgroup.coe_pow]
-        exact ⟨(w : Abelianization S), rfl⟩
+        exact ⟨(w : Group.Abelianization S), rfl⟩
   obtain ⟨k, hk⟩ := hker2 ⟨σ * σ, hsq⟩
   refine ⟨k + 1, ?_⟩
   have h := congrArg Subtype.val hk

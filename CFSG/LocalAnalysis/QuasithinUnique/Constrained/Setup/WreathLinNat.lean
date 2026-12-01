@@ -49,7 +49,7 @@ theorem actsAs_one_of_mem_B (hnat : NaturalS3Factors H N A g) {b : V ≃ₗ[k] V
       · intro hsw
         have h1 := hnat.S_fix_I j i hji hsw s⁻¹ ((natS N A g j).inv_mem hs)
         have h2 : s⁻¹ (s w) = w := by
-          rw [← LinearEquiv.mul_apply, inv_mul_cancel]; rfl
+          rw [← mul_apply_eq_comp, inv_mul_cancel]; rfl
         have h1' : s⁻¹ (s w) = s w := h1
         rw [h2] at h1'
         rw [h1']

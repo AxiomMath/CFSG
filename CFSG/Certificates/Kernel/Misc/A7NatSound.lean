@@ -11,6 +11,9 @@ namespace CFSG.KC.A7Nat
 
 open Equiv Finset CFSG.KD.A7Nat CFSG.KC.LQT.P CFSG.KC.Ord CFSG.Quasithin.H13.A7Mod
 
+-- `code` is ambiguous with Lean's `_root_.code` (doc), so pin it to the permutation code here.
+local notation "code" => CFSG.KC.LQT.P.code
+
 theorem h7 : (7 : ℕ) ≤ 32 := by norm_num
 
 theorem iffB_iff {a b : Bool} : iffB a b = true ↔ (a = true ↔ b = true) := by

@@ -132,7 +132,7 @@ theorem smul_plusFamTwo_of_stab
   · exact h ⟨x, hx, rfl⟩
   · change (g : (Fin 2 ⊕ Fin 2 → K) ≃ₗ[K] (Fin 2 ⊕ Fin 2 → K))
       ((g : (Fin 2 ⊕ Fin 2 → K) ≃ₗ[K] (Fin 2 ⊕ Fin 2 → K))⁻¹ x) = x
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+    rw [← mul_apply_eq_comp, mul_inv_cancel]
     rfl
 
 variable (K) in
@@ -193,8 +193,8 @@ theorem plusIotaTwo_smul_plusFamOne_le (A : SL(2, K)) (p : Fin 2 → K) :
   change plusIotaTwo K A x ∈ plusFamOne p
   rw [mem_plusFamOne, plusIotaTwo_apply_inl, plusIotaTwo_apply_inl, plusIotaTwo_apply_inr,
     plusIotaTwo_apply_inr, Matrix.SpecialLinearGroup.SL2_inv_expl]
-  simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_fin_one]
+  simp only [Fin.sum_univ_two, Matrix.SpecialLinearGroup.coe_mk, Matrix.of_apply,
+    Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
   constructor
   · linear_combination (A 0 0) * h1 + (A 0 1) * h3 + A 0 1 * x (Sum.inr 0) * p 0 * h2
   · linear_combination (A 1 0) * h1 + (A 1 1) * h3 + A 1 0 * x (Sum.inr 1) * p 0 * h2
@@ -206,7 +206,7 @@ theorem plusIotaTwo_smul_plusFamOne (A : SL(2, K)) (p : Fin 2 → K) :
   intro x hx
   refine ⟨plusIotaTwo K A⁻¹ x, h ⟨x, hx, rfl⟩, ?_⟩
   change plusIotaTwo K A (plusIotaTwo K A⁻¹ x) = x
-  rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
   rfl
 
 end CFSG.AGLEmbedding.LeviBlock

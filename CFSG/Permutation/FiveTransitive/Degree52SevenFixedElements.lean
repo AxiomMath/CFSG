@@ -61,13 +61,13 @@ theorem fixed_card_three_or_ten
   · exact Or.inr (fixed_card_eq_ten P hcard h5 hnotAlt g hg hfixed)
   · let _ : Fact (Nat.Prime 7) := ⟨by norm_num⟩
     let f : Function.End X := g.val.toFun
-    have hf : f ^ 7 = 1 := by
+    have hf : f^[7] = id := by
       funext x
       change (g ^ 7).val x = x
       rw [← hg,pow_orderOf_eq_one]
       rfl
     have hm := Equiv.Perm.card_fixedPoints_modEq (f := f) (p := 7) (n := 1)
-      (by simpa only [pow_one] using hf)
+      (by simpa using hf)
     change Fintype.card X % 7 = Fintype.card (Function.fixedPoints g.val) % 7 at hm
     rw [hcard,← Nat.card_eq_fintype_card] at hm
     exact Or.inl (by omega)

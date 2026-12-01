@@ -30,7 +30,8 @@ theorem spPartnerShapeOn_of_embedding (hK : 4 ≤ Nat.card K) {m : ℕ} (hm : 1 
   set C := centralizer ({z} : Set (StatedSp (m + 1) K)) with hC
   have hCle : C.map ψ ≤ centralizer ({ψ z} : Set X) := by
     rintro _ ⟨c, hc, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hc]
+    rw [mem_centralizer_singleton_iff]
+    exact (mem_centralizer_singleton_iff.1 hc).map ψ
   refine ⟨ψ z, η, p, hα, hηx, by rw [← map_mul, hz, siegDiag_one_mul_self, map_one], hβ,
     hfix ▸ hCle, ?_, ?_, ?_⟩
   · rw [hfix, ← Subgroup.map_commutator, hC,
@@ -62,8 +63,7 @@ theorem spPartnerShapeOn_of_embedding (hK : 4 ≤ Nat.card K) {m : ℕ} (hm : 1 
       rw [← map_mul, ← map_mul, mem_centralizer_iff.1 (hPT hy) τ' hτ']
     · intro y hy
       have h1 := mem_centralizer_singleton_iff.1 (h ⟨y, hy, rfl⟩)
-      rw [← map_mul, ← map_mul] at h1
-      exact mem_centralizer_singleton_iff.2 (hψ h1)
+      exact mem_centralizer_singleton_iff.2 (Commute.of_map hψ h1)
 
 end Embedding
 

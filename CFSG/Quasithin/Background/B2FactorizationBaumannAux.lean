@@ -43,8 +43,9 @@ theorem rk_cjSub (g : G) (H : Subgroup G) : rk ↥(cjSub g H) = rk ↥H := by
 theorem rk_sup_add_rk_inf_of_commute [Finite G] {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
     rk ↥(A ⊔ B) + rk ↥(A ⊓ B) = rk ↥A + rk ↥B := by
   unfold rk
-  rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne',
-    ← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', card_sup_mul_card_inf_of_commute h]
+  simp only [Nat.padicValNat_def]
+  rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne',
+    ← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', card_sup_mul_card_inf_of_commute h]
 
 theorem eq_of_le_of_rk_le_of_isPGroup {H K : Subgroup G} [Finite G] (hK : IsPGroup 2 K)
     (hHK : H ≤ K) (h : rk ↥K ≤ rk ↥H) : H = K := by

@@ -156,7 +156,7 @@ theorem exists_ggQ2LDatum_shapeFull {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {G 
   have hAL : ggAutomizer L Bs = Subgroup.closure (Set.range simple) := by
     have hc : Subgroup.closure (Set.range simple) = ggAutomizer L Bs := by
       rw [← hmap, ← MonoidHom.map_closure, hsimple_range,
-        (M.toCoxeterSystem).subgroup_closure_range_simple, Subgroup.map_top, hfr]
+        (M.toCoxeterSystem).subgroupClosure_range_simple, Subgroup.map_top, hfr]
     exact hc.symm
   let xV : V := ιV (Additive.ofMul ⟨x, hxBs⟩)
   have hxVfix : ∀ φ ∈ ggAutomizer L Bs, ggLin (p := p) ιV φ xV = xV := by

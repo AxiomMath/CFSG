@@ -69,7 +69,7 @@ theorem exists_sym3_quot {G : Type*} [Group G] {f : Fin 4 → G} (hR : IsRel MD4
   have hθs : ∀ i, θ (cs.simple i) = f i := fun i => cs.lift_apply_simple hlift i
   have hρs : ∀ i, ρ (cs.simple i) = s i := fun i => cs.lift_apply_simple hls i
   have hrange : θ.range = L := by
-    rw [hL, MonoidHom.range_eq_map, ← cs.subgroup_closure_range_simple, MonoidHom.map_closure,
+    rw [hL, MonoidHom.range_eq_map, ← cs.subgroupClosure_range_simple, MonoidHom.map_closure,
       ← Set.range_comp]
     congr 1
     ext x

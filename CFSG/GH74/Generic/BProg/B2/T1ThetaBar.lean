@@ -54,7 +54,8 @@ theorem barIn_pPrimeCoreOf_centralizer_le {d : ↥M} (hd : IsPGroup 2 ↥(zpower
     have hyC : (y : G) ∈ centralizer ({(d : G)} : Set G) :=
       TwoThin.pPrimeCoreOf_le _ (show (y : G) ∈ pPrimeCoreOf 2 (centralizer ({(d : G)} : Set G))
         from hy)
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+    rw [← map_mul, ← map_mul]
     exact congrArg (rho M) (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 hyC))
   · intro c hc
     have hcent := B1.map_centralizer_eq_centralizer_map_of_isPGroup (pPrimeCore 2 ↥M)

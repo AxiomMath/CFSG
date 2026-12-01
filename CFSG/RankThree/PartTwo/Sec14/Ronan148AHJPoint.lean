@@ -38,7 +38,8 @@ theorem exists_sectionCentralizer_of_j2
     intro h
     apply hdc
     refine HJRes148.mem_sectionCentralizer_of_le_centralizer hJM hd fun x _ => ?_
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hdαdef, h, one_mul, mul_one]
+    rw [Subgroup.mem_centralizer_singleton_iff, ← hdαdef, h]
+    exact Commute.one_right x
   obtain ⟨hYdeq, -, -, hYdZ, hYdθ⟩ :=
     img148_yd_facts_of_j2 hAY hd hd3 hYd hJ hYdJ hAJ hA6 hθ φ hdYd hdα1 hdα3
   have hdαYd : dα ∈ img148 A Y Yd :=

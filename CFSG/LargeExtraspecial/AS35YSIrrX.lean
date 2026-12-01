@@ -215,7 +215,7 @@ theorem refl_mem (h : LeviInv F Y) {y₀ : V} (hy₀ : y₀ ∈ Y) (hy₀X : y�
     {w : V} (hwX : w ∈ F.Xp) (hw : q w = 1) {y : V} (hy : y ∈ Y) : refl1 q w hw y ∈ Y := by
   have h1 := h.1 y₀ hy₀X w hwX hq₀ hw y hy
   have e : refl1 q w hw y = refl1 q y₀ hq₀ (refl1 q y₀ hq₀ (refl1 q w hw y)) := by
-    rw [← LinearEquiv.mul_apply, refl1_mul_self, LinearEquiv.coe_one, id]
+    rw [← mul_apply_eq_comp, refl1_mul_self, FunLike.coe_one_eq_id, id]
   rw [e, refl1_apply]
   exact Y.add_mem h1 (Y.smul_mem _ hy₀)
 

@@ -11,7 +11,7 @@ open Subgroup CFSG.RankThree.Literature.FSmith CFSG.EvenSporadicStandard.HNRecog
 open scoped commutatorElement
 
 variable {C : Type} [Group C] {Q : Subgroup C} [hQn : Q.Normal]
-  [Module (ZMod 2) (Additive (Abelianization Q))]
+  [Module (ZMod 2) (Additive (Group.Abelianization Q))]
 
 theorem CSideSetup.card_comm_of_inner [Finite C]
     (hC : WeakHyp C Q) (S : CSideSetup C Q) {t : C} (htL : t ∈ commutator C)
@@ -34,9 +34,9 @@ theorem CSideSetup.card_comm_of_inner [Finite C]
       exact ht2q
     calc g ^ 2 = S.θ (l ^ 2) := (map_pow S.θ l 2).symm
       _ = 1 := (S.ker (l ^ 2)).mpr hQ
-  have hinvol : Nat.card {v : Additive (Abelianization Q) // S.σ g v = v} = 16 :=
+  have hinvol : Nat.card {v : Additive (Group.Abelianization Q) // S.σ g v = v} = 16 :=
     (S.model hC).invol g hg1 hg2
-  have hfix : Nat.card {v : Additive (Abelianization Q) //
+  have hfix : Nat.card {v : Additive (Group.Abelianization Q) //
       conjLinEquiv hQn t v = v} = 16 := by
     rw [S.rho_eq htL]
     simpa [g, l] using hinvol

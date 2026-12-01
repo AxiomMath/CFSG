@@ -542,7 +542,8 @@ lemma e7LinLift_injective : Function.Injective e7LinLift := by
     intro i
     simp only [CoxeterMatrix.toCoxeterSystem_simple]
     rw [e7LinLift_apply_simple]
-    rfl
+    exact (CoxeterSystem.lift_apply_simple (M := CoxeterMatrix.E₇)
+      (cs := CoxeterMatrix.E₇.toCoxeterSystem) (f := fun i => e7Refl i) hL i).symm
   rwa [hL_eq]
 
 @[expose] noncomputable def e7Gen (i : Fin 7) : ↥G7 :=
@@ -652,8 +653,10 @@ theorem GGWeylReflectionGroup_of_e7_chart {G : Type} [Group G] {Bs : Subgroup G}
       (CoxeterMatrix.E₇.toCoxeterSystem.lift ⟨φ, hLift⟩) = e7LinLift := by
     apply CoxeterMatrix.E₇.toCoxeterSystem.ext_simple
     intro i
-    simp only [CoxeterMatrix.toCoxeterSystem_simple]
-    rw [MonoidHom.comp_apply, e7LinLift_apply_simple]
+    rw [MonoidHom.comp_apply]
+    rw [CoxeterSystem.lift_apply_simple (M := CoxeterMatrix.E₇)
+      (cs := CoxeterMatrix.E₇.toCoxeterSystem) (f := φ) hLift i]
+    rw [CoxeterMatrix.toCoxeterSystem_simple, e7LinLift_apply_simple]
     exact hlin i
   have hinj : Function.Injective
       (CoxeterMatrix.E₇.toCoxeterSystem.lift ⟨φ, hLift⟩) := by
@@ -674,7 +677,7 @@ theorem GGWeylReflectionGroup_of_e7_chart {G : Type} [Group G] {Bs : Subgroup G}
 lemma closure_range_e7Gen : Subgroup.closure (Set.range e7Gen) = ⊤ := by
   have hrange : e7GenLift.range = Subgroup.closure (Set.range e7Gen) := by
     rw [MonoidHom.range_eq_map,
-      ← CoxeterSystem.subgroup_closure_range_simple (cs := CoxeterMatrix.E₇.toCoxeterSystem),
+      ← CoxeterSystem.subgroupClosure_range_simple (cs := CoxeterMatrix.E₇.toCoxeterSystem),
       MonoidHom.map_closure]
     congr 1
     ext x

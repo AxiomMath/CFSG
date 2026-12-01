@@ -113,7 +113,8 @@ theorem le_of_le_centralizer_of_isThreeCycle {x : Perm (Fin 10)} (hx : x.IsThree
       calc h * y * h⁻¹ * (h * x * h⁻¹) = h * (y * x) * h⁻¹ := by group
         _ = h * (x * y) * h⁻¹ := by rw [hyx]
         _ = h * x * h⁻¹ * (h * y * h⁻¹) := by group
-    · exact (Subgroup.Normal.conj_mem inferInstance y (hK hy).2 h)
+    · have hn : (alternatingGroup (Fin 10)).Normal := inferInstance
+      exact hn.conj_mem y (hK hy).2 h
   have hle := le_of_le_centralizer_dThree (hconj H hH)
     (by rw [← Subgroup.map_commutator, hHp])
     (by rwa [Subgroup.card_map_of_injective (MulAut.conj h).injective])

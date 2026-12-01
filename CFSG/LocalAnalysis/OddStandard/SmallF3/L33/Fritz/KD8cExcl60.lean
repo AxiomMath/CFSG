@@ -35,8 +35,8 @@ theorem card_PC2 (x y : Ext W.D') :
   classical
   have hb : Function.Bijective (fun g : {g : Ext W.D' // g * x = x * g ∧ g * y = y * g} =>
       (⟨W.ψ g.1, ⟨W.ψ_mem _, mem_centralizer_singleton_iff.mpr
-        (by rw [← map_mul, g.2.1, map_mul])⟩, mem_centralizer_singleton_iff.mpr
-        (by rw [← map_mul, g.2.2, map_mul])⟩ :
+        (by rw [commute_iff_eq, ← map_mul, g.2.1, map_mul])⟩, mem_centralizer_singleton_iff.mpr
+        (by rw [commute_iff_eq, ← map_mul, g.2.2, map_mul])⟩ :
       ((T.P ⊓ centralizer ({W.ψ x} : Set X)) ⊓ centralizer ({W.ψ y} : Set X) : Subgroup X))) := by
     refine ⟨fun a b h => Subtype.ext (W.ψ_injective ?_), fun g => ?_⟩
     · have := congrArg Subtype.val h
@@ -172,7 +172,7 @@ theorem c9_of_check {rc wz wk wzk utab : ℕ} {c9 : List (ℕ × ℕ)} (hu64 : 6
     obtain ⟨a, ha, rfl⟩ := hz
     have hmemR : ∀ w : Ext W.D', w * Rh = Rh * w →
         W.ψ w ∈ T.P ⊓ centralizer ({W.ψ Rh} : Set X) := fun w hw =>
-      ⟨W.ψ_mem _, mem_centralizer_singleton_iff.mpr (by rw [← map_mul, hw, map_mul])⟩
+      ⟨W.ψ_mem _, mem_centralizer_singleton_iff.mpr (by rw [commute_iff_eq, ← map_mul, hw, map_mul])⟩
     rcases List.mem_cons.mp ((inZ_iff a).mp ha) with rfl | h
     · exact ⟨1, one_mem _, by simp⟩
     rcases List.mem_cons.mp h with rfl | h
@@ -197,7 +197,7 @@ theorem c9_of_check {rc wz wk wzk utab : ℕ} {c9 : List (ℕ × ℕ)} (hu64 : 6
       exact W.conjTo_of_conj_eq hconj
   · rw [← map_inv, ← map_mul, ← map_mul]
     exact mem_centralizer_singleton_iff.mpr
-      (by rw [← map_mul, ← map_mul, hcomm.symm, map_mul, map_mul])
+      (by rw [commute_iff_eq, ← map_mul, ← map_mul, hcomm.symm, map_mul, map_mul])
   · rw [← map_inv, ← map_mul, ← map_mul, W.card_PC2]
     exact h16
 

@@ -17,7 +17,7 @@ theorem index_ne_two_of_perfect {G : Type*} [Group G] [Group.IsPerfect G] (N : S
   intro h
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : IsCyclic (G ⧸ N) := isCyclic_of_prime_card (p := 2) h
-  have hle := Abelianization.commutator_subset_ker (QuotientGroup.mk' N)
+  have hle := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' N)
   rw [QuotientGroup.ker_mk', Group.IsPerfect.commutator_eq_top, top_le_iff] at hle
   rw [hle, index_top] at h
   norm_num at h
@@ -383,7 +383,7 @@ theorem commutator_mem_zpowers_of_four {G : Type*} [Group G] {a b k : G}
   have habinv : ∀ u v : G, u * v * u⁻¹ * v⁻¹ = (v * u * v⁻¹ * u⁻¹)⁻¹ := fun u v => by group
   rcases hw with rfl | rfl | rfl | rfl <;> rcases hw' with rfl | rfl | rfl | rfl <;>
     first
-    | (convert one_mem (zpowers k) using 1; all_goals group; done)
+    | (convert one_mem (zpowers k) using 1; group; done)
     | (rw [hk]; exact mem_zpowers k)
     | (rw [hab]; exact mem_zpowers k)
     | (rw [hba]; exact inv_mem (mem_zpowers k))
@@ -446,7 +446,7 @@ theorem false_of_sylow_card_four [Group.IsPerfect Q] (hZ2 : 2 ∣ Nat.card ↥(c
     intro hP
     have : IsMulCommutative ↥T' := ⟨⟨fun a b => Subtype.ext (hcomm a a.2 b b.2)⟩⟩
     have hcomp := MonoidHom.ker_transferSylow_isComplement' T' hP
-    have hker := Abelianization.commutator_subset_ker (MonoidHom.transferSylow T' hP)
+    have hker := Group.Abelianization.commutator_le_ker (MonoidHom.transferSylow T' hP)
     rw [Group.IsPerfect.commutator_eq_top, top_le_iff] at hker
     have hcm := hcomp.card_mul_card
     rw [hker, card_top] at hcm
@@ -623,19 +623,19 @@ theorem false_of_sylow_card_four [Group.IsPerfect Q] (hZ2 : 2 ∣ Nat.card ↥(c
       rw [mul_assoc, ← mem_center_iff.mp hzk g₀]
       group
     have htr := MonoidHom.transfer_eq_pow
-      (Abelianization.of : ↥(T : Subgroup Q) →* Abelianization ↥(T : Subgroup Q)) z key
+      (Group.Abelianization.of : ↥(T : Subgroup Q) →* Group.Abelianization ↥(T : Subgroup Q)) z key
     have h1 : MonoidHom.transfer
-        (Abelianization.of : ↥(T : Subgroup Q) →* Abelianization ↥(T : Subgroup Q)) z = 1 := by
-      have hle := Abelianization.commutator_subset_ker (MonoidHom.transfer
-        (Abelianization.of : ↥(T : Subgroup Q) →* Abelianization ↥(T : Subgroup Q)))
+        (Group.Abelianization.of : ↥(T : Subgroup Q) →* Group.Abelianization ↥(T : Subgroup Q)) z = 1 := by
+      have hle := Group.Abelianization.commutator_le_ker (MonoidHom.transfer
+        (Group.Abelianization.of : ↥(T : Subgroup Q) →* Group.Abelianization ↥(T : Subgroup Q)))
       rw [Group.IsPerfect.commutator_eq_top, top_le_iff] at hle
       have hz : z ∈ (MonoidHom.transfer
-          (Abelianization.of : ↥(T : Subgroup Q) →* Abelianization ↥(T : Subgroup Q))).ker := by
+          (Group.Abelianization.of : ↥(T : Subgroup Q) →* Group.Abelianization ↥(T : Subgroup Q))).ker := by
         rw [hle]; trivial
       exact MonoidHom.mem_ker.mp hz
     rw [htr] at h1
     have h2 := MonoidHom.mem_ker.mpr h1
-    rw [Abelianization.ker_of] at h2
+    rw [Group.Abelianization.ker_of] at h2
     have h3 : z ^ (T : Subgroup Q).index ∈ ⁅(T : Subgroup Q), (T : Subgroup Q)⁆ := by
       rw [← map_subtype_commutator]
       exact ⟨_, h2, rfl⟩

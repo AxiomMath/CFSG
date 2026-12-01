@@ -124,17 +124,17 @@ theorem ker_inf_range_eq_bot_of_pow_eq_one {K V : Type*} [Field K] [CharP K 2] [
   rintro x ⟨hx1, y, rfl⟩
   have hfix : T ((T - 1) y) = (T - 1) y := by
     have h0 : (T - 1) ((T - 1) y) = 0 := LinearMap.mem_ker.mp hx1
-    simp only [LinearMap.sub_apply, Module.End.one_apply] at h0 ⊢
+    simp only [LinearMap.sub_apply, one_apply_eq_self] at h0 ⊢
     exact sub_eq_zero.mp h0
   have hpow : ∀ i : ℕ, (T ^ i) ((T - 1) y) = (T - 1) y := by
     intro i
     induction i with
     | zero => simp
-    | succ i ih => rw [pow_succ, Module.End.mul_apply, hfix, ih]
+    | succ i ih => rw [pow_succ, mul_apply_eq_comp, hfix, ih]
   have h1 : (∑ i ∈ Finset.range m, T ^ i) ((T - 1) y) = 0 := by
     have := geom_sum_mul T m
     rw [hT, sub_self] at this
-    rw [← Module.End.mul_apply, this]
+    rw [← mul_apply_eq_comp, this]
     rfl
   rw [LinearMap.sum_apply] at h1
   simp only [hpow, Finset.sum_const, Finset.card_range] at h1

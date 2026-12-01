@@ -162,7 +162,7 @@ theorem qe_conj_transv_f₂ (c x y s : F) :
   congr 1
   rw [transv_mulVec]
   refine ext4 ?_ ?_ ?_ ?_ <;> simp [form_apply]
-  all_goals grind
+  grind
 
 theorem exists_eq_qe_of_mem_Q₂ {g : Sp4 F} (hg : g ∈ Q₂ F) : ∃ x y s : F, g = qe x y s := by
   have he₁ : mat g *ᵥ e₁ F = e₁ F :=

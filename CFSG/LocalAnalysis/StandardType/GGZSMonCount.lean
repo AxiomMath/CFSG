@@ -39,7 +39,7 @@ private lemma word_apply_x {x y z : Fin n} (hxz : x ≠ z) {α β : (ZMod p)ˣ}
     (hv : IsTwistedSwap b v y z β) (w : Fin 6) :
     word u v w (b x) = (coeffX α β w : ZMod p) • b (lineX x y z w) := by
   fin_cases w <;>
-    simp [word, lineX, coeffX, LinearEquiv.mul_apply, hu.2.1, hv.2.1, hv.2.2.2 x hu.1 hxz,
+    simp [word, lineX, coeffX, mul_apply_eq_comp, hu.2.1, hv.2.1, hv.2.2.2 x hu.1 hxz,
       hu.2.2.2 z (Ne.symm hxz) (Ne.symm hv.1), smul_smul]
 
 private lemma word_apply_y {x y z : Fin n} (hxz : x ≠ z) {α β : (ZMod p)ˣ}
@@ -47,8 +47,8 @@ private lemma word_apply_y {x y z : Fin n} (hxz : x ≠ z) {α β : (ZMod p)ˣ}
     (hv : IsTwistedSwap b v y z β) (w : Fin 6) :
     word u v w (b y) = (coeffY α β w : ZMod p) • b (lineY x y z w) := by
   fin_cases w <;>
-    simp [word, lineY, coeffY, LinearEquiv.mul_apply, hu.2.1, hv.2.1, hu.2.2.1,
-      hu.2.2.2 z (Ne.symm hxz) (Ne.symm hv.1), hv.2.2.2 x hu.1 hxz, smul_smul]
+    simp [word, lineY, coeffY, mul_apply_eq_comp, hv.2.1, hu.2.1, hu.2.2.1, hu.2.2.2 z
+      (Ne.symm hxz) (Ne.symm hv.1), hv.2.2.2 x hu.1 hxz, smul_smul]
 
 private lemma word_mem {u v : U ≃ₗ[ZMod p] U}
     {H : Subgroup (U ≃ₗ[ZMod p] U)} (huH : u ∈ H) (hvH : v ∈ H) (w : Fin 6) :
@@ -160,7 +160,7 @@ private lemma line_eq_of_mul_diagWord_eq [Fact p.Prime] {x y z : Fin n} (hxz : x
     diagWord_apply_y hδ hδ' hxy hxz hyz
   constructor
   · have hx := congrArg (fun f : U ≃ₗ[ZMod p] U => f (b x)) h
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hDx, hDx,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hDx, hDx,
       LinearEquiv.map_smul, LinearEquiv.map_smul, hWx, hWx, smul_smul, smul_smul] at hx
     have hx' : ((ζ ^ (i + j) * coeffX α β w : (ZMod p)ˣ) : ZMod p) •
         b (lineX x y z w) =
@@ -169,7 +169,7 @@ private lemma line_eq_of_mul_diagWord_eq [Fact p.Prime] {x y z : Fin n} (hxz : x
       simpa [Units.val_mul] using hx
     exact (eq_of_smul_basis_eq_smul_basis (Units.ne_zero _) hx').1
   · have hy := congrArg (fun f : U ≃ₗ[ZMod p] U => f (b y)) h
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hDy, hDy,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hDy, hDy,
       LinearEquiv.map_smul, LinearEquiv.map_smul, hWy, hWy, smul_smul, smul_smul] at hy
     have hy' : (((ζ⁻¹) ^ i * coeffY α β w : (ZMod p)ˣ) : ZMod p) •
         b (lineY x y z w) =

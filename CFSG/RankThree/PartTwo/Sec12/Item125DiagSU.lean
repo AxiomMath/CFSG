@@ -119,7 +119,8 @@ theorem eq_diagonal_of_commute_diagTau {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ �
   have e12 := ent 1 2
   have e20 := ent 2 0
   have e21 := ent 2 1
-  simp [mul_apply, Fin.sum_univ_three] at e01 e02 e10 e12 e20 e21
+  simp only [Matrix.mul_apply, Fin.sum_univ_three] at e01 e02 e10 e12 e20 e21
+  simp at e01 e02 e10 e12 e20 e21
   have m01 : M 0 1 = 0 := aux (Ne.symm hττ2) e01
   have m02 : M 0 2 = 0 := aux (Ne.symm hτ1) (by rw [mul_one]; exact e02)
   have m10 : M 1 0 = 0 := aux hττ2 e10

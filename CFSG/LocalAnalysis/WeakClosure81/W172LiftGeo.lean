@@ -184,7 +184,8 @@ theorem w172_relIndex_le_two (h162 : W3Thm162Gt2 G) (c : MinCex172 D V₀ V H) {
       w172_mem_conj_iff_comm h162 c hg hm M hge hsq he1 x.2
     have hxa : ((x * a' : ↥H) : G) ∈ D.T := D.T.mul_mem hx haT
     have hax : ((a' * x : ↥H) : G) ∈ D.T := D.T.mul_mem haT hx
-    rw [h1, ← hρa, ← map_mul M.ρ x a', ← map_mul M.ρ a' x, ← map_mul π x a', ← map_mul π a' x]
+    rw [h1, commute_iff_eq, ← hρa, ← map_mul M.ρ x a', ← map_mul M.ρ a' x,
+      ← map_mul π x a', ← map_mul π a' x]
     exact hfib _ _ hxa hax
   have hr : (Subgroup.centralizer ({π a'} : Set (↥H ⧸ CFSG.pCore 2 ↥H))).relIndex
       ((D.T.subgroupOf H).map π) = (conjSubgroup D.M g).relIndex D.T := by

@@ -21,7 +21,7 @@ private theorem piN_mem_centralizer_iff (hzt : ¬ IsConj t z) (htz : IsConj t (t
       (n : G) ∈ NVgrp t z := by
   set w' : ↥(normalizer (Aq h : Set (Xq z))) :=
     ⟨wq h, Subgroup.le_normalizer (wq_mem_Aq h)⟩
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hval : piN h n * w' = w' * piN h n ↔
       (piN h n : Xq z) * wq h = wq h * (piN h n : Xq z) := by
     constructor

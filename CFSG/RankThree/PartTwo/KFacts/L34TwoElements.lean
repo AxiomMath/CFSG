@@ -120,7 +120,7 @@ theorem jMat_mul_diagGL_mul_jMat [CharP k 2] (hk : Nat.card k = 4) (hu : u ≠ 1
   simp only [LinearFieldFourKernel.jM, hiM, Matrix.mul_fin_three]
   ext i j
   fin_cases i <;> fin_cases j <;> simp
-  all_goals grind
+  grind
 
 theorem sylowGen_props (hk : Nat.card k = 4) (hu : u ≠ 1) :
     conjAut 3 k (diagGL u) ^ 3 = 1 ∧ MulAut.conj (bP : projectiveSL 3 k) ^ 3 = 1 ∧

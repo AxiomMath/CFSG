@@ -134,11 +134,11 @@ variable {W : Type*} [CommGroup W] [Finite W] {L : Subgroup (MulAut W)} {θ : �
 
 theorem padicValNat_add_le_four {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (h : m * n ≤ 16) :
     padicValNat 2 m + padicValNat 2 n ≤ 4 := by
-  rw [← padicValNat.mul hm hn]
-  have h1 : 2 ^ padicValNat 2 (m * n) ∣ m * n := pow_padicValNat_dvd
-  have h2 : 2 ^ padicValNat 2 (m * n) ≤ 2 ^ 4 :=
+  rw [Nat.padicValNat_def, Nat.padicValNat_def, ← Nat.multiplicity_mul hm hn]
+  have h1 : 2 ^ multiplicity 2 (m * n) ∣ m * n := pow_multiplicity_dvd 2 (m * n)
+  have h2 : 2 ^ multiplicity 2 (m * n) ≤ 2 ^ 4 :=
     (Nat.le_of_dvd (Nat.pos_of_ne_zero (mul_ne_zero hm hn)) h1).trans (by simpa using h)
-  exact (Nat.pow_le_pow_iff_right (by norm_num)).1 h2
+  exact (Nat.pow_le_pow_iff_right (a := 2) (by norm_num)).1 h2
 
 omit [Finite W] in
 theorem card_comap_eltHom (B : Subgroup (MulAut W)) (hB : B ≤ L) :
@@ -157,9 +157,9 @@ theorem blkProp_of_a5 (hβ : Compat θ β) {P : Subgroup (MulAut W)} {a b c d : 
   have hP'4 : Nat.card ↥(P.comap (eltHom L θ)) = 4 := by rw [card_comap_eltHom P hPL, hP4]
   have hmem := mem_four_iff hab hac had hbc hbd hcd (P.comap (eltHom L θ)) hP'4 h₁ h₂
   have e16 : padicValNat 2 16 = 4 := by
-    rw [show (16 : ℕ) = 2 ^ 4 by norm_num, padicValNat.prime_pow]
+    rw [show (16 : ℕ) = 2 ^ 4 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow (p := 2)]
   have e4 : padicValNat 2 4 = 2 := by
-    rw [show (4 : ℕ) = 2 ^ 2 by norm_num, padicValNat.prime_pow]
+    rw [show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow (p := 2)]
   refine ⟨hPL, fun B hBP => ?_, ?_⟩
   · have hBL : B ≤ L := hBP.trans hPL
     have hB'' : ∀ σ ∈ B.comap (eltHom L θ),

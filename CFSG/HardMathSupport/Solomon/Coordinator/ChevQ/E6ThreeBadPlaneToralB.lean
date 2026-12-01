@@ -267,10 +267,10 @@ private theorem e6ToralBH_list (l : List (Fin Tag.E6.rank)) (j : Fin Tag.E6.rank
       Module.End K (RootModule Tag.E6 K)) (hVec Tag.E6 K j) ∈ e6ToralBH K := by
   induction l generalizing j with
   | nil =>
-    rw [List.map_nil, List.prod_nil, Units.val_one, Module.End.one_apply]
+    rw [List.map_nil, List.prod_nil, Units.val_one, one_apply_eq_self]
     exact Submodule.subset_span ⟨j, rfl⟩
   | cons i l ih =>
-    rw [List.map_cons, List.prod_cons, Units.val_mul, Module.End.mul_apply]
+    rw [List.map_cons, List.prod_cons, Units.val_mul, mul_apply_eq_comp]
     refine e6ToralBH_map (fun j' => ?_) (ih j)
     rw [weylElt_hVec]
     exact sub_mem (Submodule.subset_span ⟨j', rfl⟩)
@@ -281,7 +281,7 @@ private theorem e6ToralBH_monomial {m : ModGL Tag.E6 K} (hm : m ∈ monomialSubg
     (m : Module.End K (RootModule Tag.E6 K)) (hVec Tag.E6 K j) ∈ e6ToralBH K := by
   obtain ⟨w, k, hk, rfl⟩ := monomialSubgroup_le_torusWeylCosets hm
   obtain ⟨ν, hν, rfl⟩ := (coxeterSystem Tag.E6).exists_isReduced w
-  rw [canonicalRep_wordProd hν, Units.val_mul, Module.End.mul_apply]
+  rw [canonicalRep_wordProd hν, Units.val_mul, mul_apply_eq_comp]
   refine e6ToralBH_map (fun j' => ?_) (e6ToralBH_list ν j)
   rw [(torusGroup_le_diagonalGroup hk).1 j']
   exact Submodule.subset_span ⟨j', rfl⟩
@@ -405,7 +405,7 @@ private theorem e6ToralB_prod_rootVec
       (ρ j (w j) : Module.End K (RootModule Tag.E6 K)) (rootVec Tag.E6 K β) =
         rootVec Tag.E6 K β := fun j hj =>
     e6LineFactor_fix_rootVec (Ne.symm hj) hβ (hm j)
-  simp only [Units.val_mul, Module.End.mul_apply]
+  simp only [Units.val_mul, mul_apply_eq_comp]
   obtain rfl | rfl | rfl : i = 0 ∨ i = 1 ∨ i = 2 := by fin_cases i <;> simp
   · rw [hfix 2 (by decide), hfix 1 (by decide), h]
   · rw [hfix 2 (by decide), h, map_smul, hfix 0 (by decide)]
@@ -497,7 +497,7 @@ theorem e6Toral_caseB_bound_of_cartan {ω : Kˣ} (hw3 : ω ^ 3 = 1) (hw1 : ω �
     rwa [one_mul, hWdef, hgdef] at h
   have hH : ∀ j, (g : Module.End K (RootModule Tag.E6 K)) (hVec Tag.E6 K j) ∈ e6ToralBH K := by
     intro j
-    rw [← hgdef, Units.val_mul, Module.End.mul_apply]
+    rw [← hgdef, Units.val_mul, mul_apply_eq_comp]
     exact e6ToralBH_rootDiag c (e6ToralBH_monomial hPM j)
   have hmemR : ∀ i a b, a ≠ b → σ i a b ∈ e6LineRoots i := by
     intro i a b hab
@@ -576,7 +576,7 @@ theorem e6Toral_caseB_bound_of_cartan {ω : Kˣ} (hw3 : ω ^ 3 = 1) (hw1 : ω �
     have hs : (rootChar c (σ i a b) : K) * (rootChar e (σ i a b) : K) = d i a / d i b := by
       have h := pinnedX_injective Tag.E6 K _ (hX1.symm.trans hX2)
       exact mul_right_cancel₀ (Units.ne_zero ε) (by linear_combination h)
-    rw [← hgdef, Units.val_mul, Module.End.mul_apply,
+    rw [← hgdef, Units.val_mul, mul_apply_eq_comp,
       hPv i _ hβm (rootChar e (σ i a b) : K)
         (by rw [he]; exact e6ToralB_rootDiagUnit_rootVec e hβ),
       map_smul, e6ToralB_rootDiagUnit_rootVec c hβ, smul_smul,
@@ -604,7 +604,7 @@ theorem e6Toral_caseB_bound_of_cartan {ω : Kˣ} (hw3 : ω ^ 3 = 1) (hw1 : ω �
     obtain ⟨hxg, hxF⟩ := Submodule.mem_inf.1 hx''
     refine Submodule.mem_inf.2 ⟨hxg, e6ToralBH_of_coord fun β => ?_⟩
     have hgx : (g : Module.End K (RootModule Tag.E6 K)) x = x := by
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hxg
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hxg
       exact hxg
     by_contra hz
     rw [← hFdef] at hxF
@@ -657,7 +657,7 @@ theorem e6Toral_caseB_bound_of_cartan {ω : Kˣ} (hw3 : ω ^ 3 = 1) (hw1 : ω �
       exact Submodule.subset_span ⟨j, rfl⟩
     apply hj
     have h' := (Submodule.mem_inf.1 hmem).1
-    rwa [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h'
+    rwa [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h'
   have h6 : Module.finrank K ↥(e6ToralBH K) ≤ 6 :=
     (finrank_range_le_card (R := K) (hVec Tag.E6 K)).trans (le_of_eq (Fintype.card_fin _))
   have c1 := e6ToralB_count (LinearMap.ker ((g : Module.End K (RootModule Tag.E6 K)) - 1) ⊓ F) L₀

@@ -225,7 +225,7 @@ theorem conclusion_b {L E P₀ P₁ C W : Subgroup G} {J : G} {p r : ℕ}
             E := by
   have hJW := hD.J_mem
   have hWcomm := comm_of_isCyclic hD.W_cyc
-  obtain ⟨w, hw⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top W).mp hD.W_cyc
+  obtain ⟨w, hw⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq W).mp hD.W_cyc
   have hoW : orderOf w = Nat.card W := by rw [← hw, Nat.card_zpowers]
   have h2W := hD.two_dvd_card_W
   have hDcard : Nat.card (Subgroup.zpowers (w ^ 2)) = Nat.card W / 2 := by

@@ -317,7 +317,7 @@ theorem card_le_pow_finrank {p : ℕ} (hp : p.Prime) (hpK : (p : K) ≠ 0) [Fini
     · intro c v
       simp
     · intro a b _ _ ha hb c v
-      simp [LinearEquiv.mul_apply, hb, ha]
+      simp [hb, ha]
     · intro a _ ha c v
       apply a.injective
       simp [ha]
@@ -392,7 +392,7 @@ theorem card_le_pow_finrank {p : ℕ} (hp : p.Prime) (hpK : (p : K) ≠ 0) [Fini
     | zero => intro v; simp
     | succ n ih =>
       intro v
-      rw [pow_succ', LinearEquiv.mul_apply, ih v, hKE a.1.1 a.1.2, hc a v, smul_smul, pow_succ]
+      rw [pow_succ', mul_apply_eq_comp, ih v, hKE a.1.1 a.1.2, hc a v, smul_smul, pow_succ]
   have hc_one : c 1 = 1 := huniq _ _ (fun v => by
     rw [← hc (1 : A₁) v, one_smul]; rfl)
   have hc_mul : ∀ a b : A₁, c (a * b) = c a * c b := by

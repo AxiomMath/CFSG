@@ -56,14 +56,17 @@ theorem padicValNat_ordG2_of_dvd_add_one {p q : ℕ} [hp : Fact p.Prime] (hp5 : 
       exact (Nat.dvd_add_right (Dvd.dvd.mul_right hq2d _)).1 h'
     have := Nat.le_of_dvd (by norm_num) h3
     omega
-  have v_six : padicValNat p (q ^ 6) = 0 := by
-    rw [padicValNat.pow q 6, padicValNat.eq_zero_of_not_dvd hpq0, mul_zero]
-  have v_sub : padicValNat p (q ^ 2 - 1) = padicValNat p (q + 1) := by
-    rw [hA, padicValNat.mul (by omega) (by omega), padicValNat.eq_zero_of_not_dvd hpq1, add_zero]
-  have v_quart : padicValNat p (q ^ 4 + q ^ 2 + 1) = 0 := padicValNat.eq_zero_of_not_dvd hquart
+  have v_six : multiplicity p (q ^ 6) = 0 := by
+    rw [Nat.multiplicity_pow q 6, multiplicity_eq_zero_of_not_dvd hpq0, mul_zero]
+  have v_sub : multiplicity p (q ^ 2 - 1) = multiplicity p (q + 1) := by
+    rw [hA, Nat.multiplicity_mul (by omega) (by omega),
+      multiplicity_eq_zero_of_not_dvd hpq1, add_zero]
+  have v_quart : multiplicity p (q ^ 4 + q ^ 2 + 1) = 0 :=
+    multiplicity_eq_zero_of_not_dvd hquart
   have nB : (q ^ 2 - 1) * (q ^ 4 + q ^ 2 + 1) ≠ 0 := mul_ne_zero n2 n4
-  rw [CFSG.Open.ordG2, hB, padicValNat.mul (mul_ne_zero n6 nB) n2,
-    padicValNat.mul n6 nB, padicValNat.mul n2 n4, v_six, v_sub, v_quart]
+  simp only [Nat.padicValNat_def]
+  rw [CFSG.Open.ordG2, hB, Nat.multiplicity_mul (mul_ne_zero n6 nB) n2,
+    Nat.multiplicity_mul n6 nB, Nat.multiplicity_mul n2 n4, v_six, v_sub, v_quart]
   ring
 
 variable {K K₂ : Type} [Field K] [Finite K] [Field K₂] [Algebra K K₂] [Finite K₂]
@@ -111,10 +114,11 @@ theorem QPlusModel.exists_sylow_le_torus (M : QPlusModel K σ) (hdeg : Module.fi
       Nat.card K ^ 6 * (Nat.card K ^ 6 - 1) * (Nat.card K ^ 2 - 1) :=
     (exact_G2_finite_order K rfl).2.1
   have hv : (Nat.card (adjointGroup .G2 K)).factorization p = 2 * padicValNat p (Nat.card K + 1) := by
-    rw [Nat.factorization_def _ hp, hG]
+    rw [Nat.factorization_def _ hp, hG, ← Nat.padicValNat_def]
     exact padicValNat_ordG2_of_dvd_add_one hp5 (by omega) hpq
   have hTc : (Nat.card TG).factorization p = 2 * padicValNat p (Nat.card K + 1) := by
-    rw [hTG, M.natCard_torusG hdeg hσ, Nat.factorization_def _ hp, padicValNat.pow (Nat.card K + 1) 2]
+    rw [hTG, M.natCard_torusG hdeg hσ, Nat.factorization_def _ hp,
+      Nat.multiplicity_pow (Nat.card K + 1) 2, Nat.padicValNat_def]
   have hQ : Nonempty (Sylow p TG) := inferInstance
   obtain ⟨Q⟩ := hQ
   have hQc := Sylow.card_eq_multiplicity Q

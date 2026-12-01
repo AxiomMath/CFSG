@@ -73,8 +73,8 @@ theorem exists_subnormal_of_cover {M S T : Type*} [Group M] [Group S] [Group T] 
   set A := C.map φ with hA
   have hAC' : A ≤ C' := by
     rintro _ ⟨c, hc, rfl⟩
-    have hc' : c * t = t * c := mem_centralizer_singleton_iff.1 hc
-    exact mem_centralizer_singleton_iff.2 (by rw [← map_mul, hc', map_mul])
+    have hc' : Commute c t := mem_centralizer_singleton_iff.1 hc
+    exact mem_centralizer_singleton_iff.2 (hc'.map φ)
   have hAn := map_centralizer_normal φ hφ hcen t
   have hOC : pPrimeCore 2 ↥C = ⊥ := by
     set P := ((pPrimeCore 2 ↥C).map C.subtype).map φ with hP

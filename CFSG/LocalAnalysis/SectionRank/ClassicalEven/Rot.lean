@@ -112,7 +112,7 @@ theorem det_eq_of_eq_one_off_pair {i j : ι} (hij : i ≠ j) {M : Matrix ι ι K
   let B : Matrix (Fin 2) ι K := Matrix.of fun k b => (M - 1) (p k) b
   have hAB : M = 1 + A * B := by
     ext a b
-    simp only [A, B, Matrix.add_apply, mul_apply, of_apply, Fin.sum_univ_two, Matrix.sub_apply]
+    simp only [A, B, Matrix.add_apply, Matrix.mul_apply, of_apply, Fin.sum_univ_two, Matrix.sub_apply]
     by_cases ha0 : a = p 0
     · rw [ha0, ite_eq_left rfl, ite_eq_right hij]
       ring
@@ -124,7 +124,7 @@ theorem det_eq_of_eq_one_off_pair {i j : ι} (hij : i ≠ j) {M : Matrix ι ι K
   have hBA : 1 + B * A = !![M (p 0) (p 0), M (p 0) (p 1); M (p 1) (p 0), M (p 1) (p 1)] := by
     ext k l
     fin_cases k <;> fin_cases l <;>
-      simp [A, B, mul_apply, one_apply, hij, hij.symm, mul_ite, Finset.sum_ite_eq']
+      simp [A, B, Matrix.mul_apply, Matrix.one_apply, hij, hij.symm, mul_ite, Finset.sum_ite_eq']
   rw [congrArg det hAB, det_one_add_mul_comm, hBA, det_fin_two_of]
 
 theorem det_rotMatrix (i j : ι) : (rotMatrix (K := K) i j).det = 1 := by
@@ -133,7 +133,7 @@ theorem det_rotMatrix (i j : ι) : (rotMatrix (K := K) i j).det = 1 := by
   rw [det_eq_of_eq_one_off_pair hij]
   · simp [rotMatrix, rotCol, hij, Ne.symm hij]
   · intro a hai haj b
-    simp only [rotMatrix, rotCol, of_apply, one_apply]
+    simp only [rotMatrix, rotCol, of_apply, Matrix.one_apply]
     split_ifs <;> simp_all
 
 @[expose] def rotGL (i j : ι) : GL ι K :=

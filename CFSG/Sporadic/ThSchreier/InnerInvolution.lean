@@ -44,11 +44,12 @@ theorem centralizer_map_equiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G'
   simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨y, hy, rfl⟩
-    rw [← map_mul, hy, map_mul]
+    exact hy.map e.toMonoidHom
   · intro hx
     refine ⟨e.symm x, ?_, e.apply_symm_apply x⟩
     apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply, hx]
+    rw [map_mul, map_mul, e.apply_symm_apply]
+    exact hx.eq
 
 @[expose] noncomputable def centralizerEquiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
     (u : G) : Subgroup.centralizer {u} ≃* Subgroup.centralizer {e u} :=

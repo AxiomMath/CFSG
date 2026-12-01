@@ -35,7 +35,7 @@ theorem finrank_range_diag_sub_one (c : ι → K) (D : (ι →₀ K) →ₗ[K] (
       have hb' : c b ≠ 1 := hb
       refine ⟨(c b - 1)⁻¹ • Finsupp.single b 1, ?_⟩
       ext b'
-      simp only [LinearMap.sub_apply, Module.End.one_apply, Finsupp.coe_sub, Pi.sub_apply, hD,
+      simp only [LinearMap.sub_apply, one_apply_eq_self, Finsupp.coe_sub, Pi.sub_apply, hD,
         Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul]
       by_cases h : b = b'
       · subst h

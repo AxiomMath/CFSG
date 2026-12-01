@@ -97,8 +97,13 @@ theorem eval_eq_zero_of_mem_nativeVanishingIdeal
     (A : Type) [CommRing A] (g : Matrix.GeneralLinearGroup (Fin (t.geckDim ht)) A)
     (hg : g ∈ t.geckPoints ht A) (x : GeneralLinear.coordinateHopfAlgebra ℤ (t.geckDim ht))
     (hx : x ∈ M.nativeVanishingIdeal) :
-    ((GeneralLinear.pointsMulEquiv (R := ℤ) (t.geckDim ht)).symm g).ofConv x = 0 :=
-  (t.mem_geckPoints_iff ht A g).mp hg x (M.nativeVanishingIdeal_le_geckDefiningIdeal hgen hx)
+    ((GeneralLinear.pointsMulEquiv (R := ℤ) (t.geckDim ht)).symm g).ofConv x = 0 := by
+  have hg' : g ∈ GeneralLinear.hopfIdealPointsSubgroup (t.geckDim ht)
+      (t.geckDefiningIdeal ht) A := by
+    rw [← t.geckPoints_def ht A]
+    exact hg
+  exact (GeneralLinear.mem_hopfIdealPointsSubgroup_iff (R := ℤ) (t.geckDim ht)
+    (t.geckDefiningIdeal ht) A g).mp hg' x (M.nativeVanishingIdeal_le_geckDefiningIdeal hgen hx)
 
 theorem aeval_eq_zero_of_forall_adjointGroup
     (hgen : t.geckDefiningIdeal ht = UniversalEnvelopingAlgebra.kostantGeneratedDefiningIdeal

@@ -88,7 +88,7 @@ theorem plus_card_center_le :
     · obtain ⟨x₀, hx₀, hx₀v⟩ := hB
       refine ⟨x₀⁻¹, fun x hx hxv => ?_⟩
       have hy : ∀ v, spinAction Q (x * x₀) v = v := fun v => by
-        rw [map_mul, LinearEquiv.mul_apply, hx₀v, map_neg, hxv, neg_neg]
+        rw [map_mul, mul_apply_eq_comp, hx₀v, map_neg, hxv, neg_neg]
       rcases hker _ hy with h | h
       · left
         calc x = (x * x₀) * x₀⁻¹ := by group

@@ -17,12 +17,12 @@ open scoped commutatorElement
 namespace FS65
 
 variable {H : Type*} [Group H] {Q : Subgroup H} [Finite Q] (hQ : IsExtraspecialPGroup 2 Q)
-  (hQn : Q.Normal) [Module (ZMod 2) (Additive (Abelianization Q))]
+  (hQn : Q.Normal) [Module (ZMod 2) (Additive (Group.Abelianization Q))]
 
 theorem exists_smith_subgroup_of_involution {z₀ : H} (hz₀ : ∀ g : H, g * z₀ = z₀ * g)
     (hz₀1 : z₀ ≠ 1) (hz₀Q : z₀ ∈ Q) (hCQ : centralizer (Q : Set H) ≤ Q)
-    (h3 : 3 ≤ Module.finrank (ZMod 2) (Additive (Abelianization Q)))
-    {v : Additive (Abelianization Q)} (hv : extraspecialQuadForm hQ v = 1) {a : H}
+    (h3 : 3 ≤ Module.finrank (ZMod 2) (Additive (Group.Abelianization Q)))
+    {v : Additive (Group.Abelianization Q)} (hv : extraspecialQuadForm hQ v = 1) {a : H}
     (ha : ∀ u, conjLinEquiv hQn a u = u + polar (extraspecialQuadForm hQ) u v • v)
     (haa : a * a = 1) :
     ∃ F : Subgroup H, a ∈ F ∧ z₀ ∈ F ∧ IsPGroup 2 F ∧
@@ -31,7 +31,7 @@ theorem exists_smith_subgroup_of_involution {z₀ : H} (hz₀ : ∀ g : H, g * z
       (∃ c₁ ∈ F, ∃ c₂ ∈ F, c₁ * a = a * c₁ ∧ c₂ * a = a * c₂ ∧ ⁅c₁, c₂⁆ = z₀) := by
   obtain ⟨d, rfl⟩ := exists_ofMul_of v
   have had := conjAut_eq_of_sq hQ hQn hz₀ hz₀1 hz₀Q hv ha (Or.inl haa)
-  have hd0 : Additive.ofMul (Abelianization.of d) ≠ 0 := fun h => by
+  have hd0 : Additive.ofMul (Group.Abelianization.of d) ≠ 0 := fun h => by
     rw [h, map_zero] at hv
     exact zero_ne_one hv
   have hzz : z₀ * z₀ = 1 := sq_eq_one_of_central hQ hz₀ hz₀Q
@@ -64,7 +64,7 @@ theorem exists_smith_subgroup_of_involution {z₀ : H} (hz₀ : ∀ g : H, g * z
     have hjD : ∀ y : Q, y * d = d * y → j * y = y * j := fun y hy => hj y (hDF (hmemD y hy))
     have hρj : conjLinEquiv hQn j = 1 ∨
         conjLinEquiv hQn j = reflect (extraspecialQuadForm hQ) (Additive.ofMul
-          (Abelianization.of d)) := by
+          (Group.Abelianization.of d)) := by
       refine eq_one_or_eq_reflect_of_fix (extraspecialQuadForm_nondegenerate hQ) hv
         (conjLinEquiv_mem hQ hQn j) fun u hu => ?_
       obtain ⟨y, rfl⟩ := exists_ofMul_of u
@@ -103,15 +103,15 @@ theorem exists_smith_subgroup_of_involution {z₀ : H} (hz₀ : ∀ g : H, g * z
         calc a * (j * a⁻¹) * a⁻¹ = (a * j) * a⁻¹ * a⁻¹ := by group
           _ = (j * a) * a⁻¹ * a⁻¹ := by rw [hja]
           _ = j * a⁻¹ := by group
-      have hfixq : conjLinEquiv hQn a (Additive.ofMul (Abelianization.of (⟨_, hqQ⟩ : Q))) =
-          Additive.ofMul (Abelianization.of (⟨_, hqQ⟩ : Q)) := by
+      have hfixq : conjLinEquiv hQn a (Additive.ofMul (Group.Abelianization.of (⟨_, hqQ⟩ : Q))) =
+          Additive.ofMul (Group.Abelianization.of (⟨_, hqQ⟩ : Q)) := by
         rw [conjLinEquiv_apply, show conjAut hQn a ⟨_, hqQ⟩ = ⟨_, hqQ⟩ from
           Subtype.ext (by rw [conjAut_apply]; exact hqa)]
       rw [ha] at hfixq
-      have hpol : polar (extraspecialQuadForm hQ) (Additive.ofMul (Abelianization.of
-          (⟨_, hqQ⟩ : Q))) (Additive.ofMul (Abelianization.of d)) = 0 := by
+      have hpol : polar (extraspecialQuadForm hQ) (Additive.ofMul (Group.Abelianization.of
+          (⟨_, hqQ⟩ : Q))) (Additive.ofMul (Group.Abelianization.of d)) = 0 := by
         rcases zmod2_eq_zero_or_eq_one (polar (extraspecialQuadForm hQ) (Additive.ofMul
-          (Abelianization.of (⟨_, hqQ⟩ : Q))) (Additive.ofMul (Abelianization.of d))) with h | h
+          (Group.Abelianization.of (⟨_, hqQ⟩ : Q))) (Additive.ofMul (Group.Abelianization.of d))) with h | h
         · exact h
         · exfalso
           rw [h, one_smul, add_eq_left] at hfixq
@@ -244,7 +244,7 @@ theorem not_forall_eq_transvection_of_mem_commutator (hn : 2 ≤ S.width) (m : S
     FS65.exists_smith_subgroup_of_involution S.extraspecial S.normal hz₀ hz₀1 S.zM_mem_Q
       S.centralizer_le (hdim ▸ (by omega : 3 ≤ 2 * S.width)) hv hm hmm
   let ϕ : S.M →* Multiplicative (ZMod 2) := (dicksonHom S.q S.q_nondegenerate).comp S.ρ
-  have hV : ϕ.transfer (m : G) = 1 := Abelianization.commutator_subset_ker ϕ.transfer hmG
+  have hV : ϕ.transfer (m : G) = 1 := Group.Abelianization.commutator_le_ker ϕ.transfer hmG
   have hϕm : ϕ m ≠ 1 := by
     have hρm : ((S.ρ m : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) = reflect S.q v := eq_reflect_of_apply hv hm
     change dicksonHom S.q S.q_nondegenerate (S.ρ m) ≠ 1

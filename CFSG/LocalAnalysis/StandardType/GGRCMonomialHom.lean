@@ -55,7 +55,7 @@ theorem ggRC_monomial_hom {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
         = (ch i * cg (σ h i)) • b ((σ g * σ h) i) := by
       calc ((g * h : A) : V ≃ₗ[ZMod p] V) (b i)
           = (g : V ≃ₗ[ZMod p] V) ((h : V ≃ₗ[ZMod p] V) (b i)) := by
-              rw [Subgroup.coe_mul, LinearEquiv.mul_apply]
+              rw [Subgroup.coe_mul, mul_apply_eq_comp]
         _ = (g : V ≃ₗ[ZMod p] V) (ch i • b (σ h i)) := by rw [hh i]
         _ = ch i • (g : V ≃ₗ[ZMod p] V) (b (σ h i)) := by rw [LinearEquiv.map_smul]
         _ = ch i • (cg (σ h i) • b (σ g (σ h i))) := by rw [hg (σ h i)]
@@ -97,7 +97,7 @@ theorem ggRC_monomial_hom {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
       rw [Subgroup.coe_mul, Subgroup.coe_mul]
     calc ((x * y : π.ker) : V ≃ₗ[ZMod p] V) (b i)
         = (x : V ≃ₗ[ZMod p] V) ((y : V ≃ₗ[ZMod p] V) (b i)) := by
-            rw [hcoe, LinearEquiv.mul_apply]
+            rw [hcoe, mul_apply_eq_comp]
       _ = (x : V ≃ₗ[ZMod p] V) ((dFun y i : ZMod p) • b i) := by rw [hdFun_val y i]
       _ = (dFun y i : ZMod p) • (x : V ≃ₗ[ZMod p] V) (b i) := by rw [LinearEquiv.map_smul]
       _ = (dFun y i : ZMod p) • ((dFun x i : ZMod p) • b i) := by rw [hdFun_val x i]

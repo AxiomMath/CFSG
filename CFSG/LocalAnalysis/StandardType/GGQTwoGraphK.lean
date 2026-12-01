@@ -39,7 +39,7 @@ private theorem ggQ2gk_gamma_of_normalizer_le {G : Type} [Group G] [Finite G] {p
 private theorem ggQ2gk_premises (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput)
     (h1b : GGQTwoNoTwoNodeIndInput) (h5 : GGQTwoCentralizerInput) (hnode : GGQ2TwoNodeInput)
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
-    {L D J : Subgroup G} [Fact (Nat.Prime 3)] (hS : GGQTwoSetting 3 B Bs x L D J)
+    {L D J : Subgroup G} (hS : GGQTwoSetting 3 B Bs x L D J)
     (hI1 : GGQTwoI1 Bs D J) :
     Subgroup.normalizer (Bs : Set G) ≤ Subgroup.normalizer (ggG0 3 B x L D J : Set G) ∨
       (ggAutomizer J Bs ≠ ⊥ ∧ GGQTwoK1 3 B Bs x D J) := by

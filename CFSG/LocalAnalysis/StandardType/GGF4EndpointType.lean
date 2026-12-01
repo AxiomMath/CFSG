@@ -18,7 +18,7 @@ import CFSG.LocalAnalysis.StandardType.GGSpJoinCoxeterCard
 import CFSG.LocalAnalysis.StandardType.GGSpFrameCoxeterCard
 import CFSG.LocalAnalysis.StandardType.GGTypeABstarFarProofRefl
 import CFSG.LocalAnalysis.StandardType.GGTypeANbrWeylA
-import TauCeti.GroupTheory.Coxeter.Geometric
+import TauCeti.GroupTheory.Coxeter.Geometric.Basic
 
 public section
 
@@ -91,7 +91,7 @@ private theorem ggF4Endpoint_hgen {n : ℕ} {A : Subgroup (MulAut ↥Bs)} {X : S
     rw [h3, ← MonoidHom.map_closure]
     have h4 : Subgroup.closure (Set.range (fun i => eT (T.simple i))) = ⊤ := by
       have h : Subgroup.closure (Set.range T.simple) = ⊤ :=
-        T.toCoxeterSystem.subgroup_closure_range_simple
+        T.toCoxeterSystem.subgroupClosure_range_simple
       have hmap : Subgroup.map eT.toMonoidHom (Subgroup.closure (Set.range T.simple)) = ⊤ := by
         rw [h, Subgroup.map_top_of_surjective _ eT.surjective]
       rw [MonoidHom.map_closure, ← Set.range_comp] at hmap

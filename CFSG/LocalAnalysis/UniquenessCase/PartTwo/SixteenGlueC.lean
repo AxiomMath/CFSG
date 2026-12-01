@@ -31,7 +31,7 @@ private theorem s16b_mQuot_zpowers_bot {H : Type*} [Group H] {a : H} (ha : a ^ 2
   unfold E3.mQuot
   rw [Subgroup.relIndex_bot_left, Nat.card_zpowers]
   have hd : orderOf a ∣ 2 := orderOf_dvd_of_pow_eq_one ha
-  rcases (Nat.dvd_prime Nat.prime_two).1 hd with h | h <;> simp [h]
+  rcases (Nat.dvd_prime Nat.prime_two).1 hd with h | h <;> simp [h, Nat.padicValNat_def]
 
 private theorem s16b_barSub_bot_iff_C (D : Data G) {V : Subgroup G} (h : Hyp125 D ⊥ V)
     {A : Subgroup G} (hAM : A ≤ D.M) :
@@ -133,7 +133,7 @@ theorem sixteen_thirtyTwo (D : Data G) (h274 : R16_27_4 D) (h28 : R16_28 D) (h29
   have hW29 : ⁅E3.wClos V 0 D.T, V⁆ = ⊥ :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.2 (h29 ⊥ V L hV hS h8).1
   have hNV : normalizer (V : Set G) = D.M := normalizer_eq_of_inCalV D hH.inCalV
-  have hm0 : mSub (⊥ : Subgroup G) = 0 := by simp [mSub, rk]
+  have hm0 : mSub (⊥ : Subgroup G) = 0 := by simp [mSub, rk, Nat.padicValNat_def]
   have hr4 : ((4 : ℕ) : ℕ∞) ≤ rMV D.M V := by simpa [hm0] using hr
   have hW : E3.wClos V 1 D.T ≤ centralizer (V : Set G) := by
     refine E3.wClos_le_of_forall fun A hA => ?_

@@ -39,7 +39,7 @@ theorem normalize_via {K X Z : Subgroup G} {F : Type} [Field F] [Fintype F] {k :
     rw [MulEquiv.apply_symm_apply] at h1
     show ((Matrix.SpecialLinearGroup.map (e : F →+* ZMod 2)
       ((specialLinearGroupEquivStatedSL 3 F).symm g) : SL3) : Matrix (Fin 3) (Fin 3) (ZMod 2)) = _
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, ← h1]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, ← h1, RingHom.mapMatrix_apply]
   have hΦinj : Function.Injective Φ := by
     intro g g' hgg
     have h1 := hΦcoe g

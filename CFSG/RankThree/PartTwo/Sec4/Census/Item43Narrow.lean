@@ -437,8 +437,8 @@ theorem item43_sporadic (hres : TripleCoverSporadicResidual) {G : Type} [Group G
     obtain ⟨b⟩ := CFSG.Sporadic.Bridge.J3.nonempty_mulEquiv
     exact Or.inr (Or.inl ⟨e.trans b.symm⟩)
   | McL =>
-    have : IsSimpleGroup SporadicName.McL.Group := e.symm.isSimpleGroup
     obtain ⟨b⟩ := CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_McL
+      (e.symm.isSimpleGroup : IsSimpleGroup SporadicName.McL.Group)
     exact Or.inr (Or.inr (Or.inl ⟨e.trans b⟩))
   | ONan =>
     obtain ⟨b⟩ := CFSG.Sporadic.Bridge.ON.nonempty_mulEquiv

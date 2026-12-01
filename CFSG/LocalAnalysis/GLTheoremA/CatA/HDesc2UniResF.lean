@@ -244,7 +244,7 @@ private theorem u6e_exists_eigen {V : Type*} [AddCommGroup V] [Module K V] {G : 
     ∃ v : V, v ≠ 0 ∧ ∀ g : G, ∃ a : K, (ρ g : V →ₗ[K] V) v = a • v := by
   let : MulAction G (Projectivization K V) := MulAction.compHom _ ρ
   obtain ⟨x, hx⟩ := hG.nonempty_fixed_point_of_prime_not_dvd_card (Projectivization K V) hnd
-  refine ⟨x.rep, x.rep_nonzero, fun g => ?_⟩
+  refine ⟨x.rep, x.rep_ne_zero, fun g => ?_⟩
   have hgx : ρ g • x = x := MulAction.mem_fixedPoints.mp hx g
   rw [← Projectivization.mk_rep x] at hgx
   rw [Projectivization.smul_mk, Projectivization.mk_eq_mk_iff'] at hgx

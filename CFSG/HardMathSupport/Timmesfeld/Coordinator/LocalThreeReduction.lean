@@ -35,11 +35,10 @@ theorem map_inf_centralizer_of_injective (ψ : M →* M') (hψ : Function.Inject
   simp only [Subgroup.mem_inf, Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff]
   constructor
   · rintro ⟨x, ⟨hxH, hxC⟩, rfl⟩
-    exact ⟨⟨x, hxH, rfl⟩, by rw [← map_mul, ← map_mul, hxC]⟩
+    exact ⟨⟨x, hxH, rfl⟩, hxC.map ψ⟩
   · rintro ⟨⟨x, hxH, rfl⟩, hxC⟩
     refine ⟨x, ⟨hxH, ?_⟩, rfl⟩
-    rw [← map_mul, ← map_mul] at hxC
-    exact hψ hxC
+    exact Commute.of_map hψ hxC
 
 theorem map_localDeltaIn_le (p : ℕ) (ψ : M →* M') (hψ : Function.Injective ψ)
     (H D : Subgroup M) :

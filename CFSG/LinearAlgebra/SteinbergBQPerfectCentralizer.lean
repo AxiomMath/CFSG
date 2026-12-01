@@ -54,9 +54,9 @@ theorem exists_aeval_of_span {T : Module.End k X} {x : X}
     rw [← hc, Fin.sum_univ_three]
     simp [hp, pow_two]
   have hST : ∀ y, S (T y) = T (S y) := fun y => by
-    rw [← Module.End.mul_apply, hS, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, hS, mul_apply_eq_comp]
   have hPT : ∀ y, Polynomial.aeval T p (T y) = T (Polynomial.aeval T p y) := fun y => by
-    rw [← Module.End.mul_apply, aeval_mul_comm, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, aeval_mul_comm, mul_apply_eq_comp]
   fin_cases i
   · exact hpx.symm
   · change S (T x) = Polynomial.aeval T p (T x)
@@ -169,7 +169,7 @@ theorem eq_smul_one_of_irreducible {G : Type*} [Group G] (hX : finrank k X = 2 �
       ∀ g, ∀ u ∈ LinearMap.ker Q, φ g u ∈ LinearMap.ker Q := by
     intro Q hQ g u hu
     rw [LinearMap.mem_ker] at hu ⊢
-    rw [← Module.End.mul_apply, hQ g, Module.End.mul_apply, hu, map_zero]
+    rw [← mul_apply_eq_comp, hQ g, mul_apply_eq_comp, hu, map_zero]
   by_cases heig : ∃ c : k, ∃ x : X, x ≠ 0 ∧ T x = c • x
   · obtain ⟨c, x, hx0, hTx⟩ := heig
     refine ⟨c, ?_⟩
@@ -179,7 +179,7 @@ theorem eq_smul_one_of_irreducible {G : Type*} [Group G] (hX : finrank k X = 2 �
     · exfalso
       have hxk : x ∈ LinearMap.ker (T - c • 1) := by
         rw [LinearMap.mem_ker, LinearMap.sub_apply, hTx, LinearMap.smul_apply,
-          Module.End.one_apply, sub_self]
+          one_apply_eq_self, sub_self]
       rw [h, Submodule.mem_bot] at hxk
       exact hx0 hxk
     · refine LinearMap.ext fun y => ?_
@@ -199,15 +199,15 @@ theorem eq_smul_one_of_irreducible {G : Type*} [Group G] (hX : finrank k X = 2 �
       rcases hirr _ (hkerinv _ hQ) with h | h
       · have hxk : x ∈ LinearMap.ker Q := by
           rw [LinearMap.mem_ker, hQdef, LinearMap.sub_apply, LinearMap.sub_apply,
-            Module.End.mul_apply, hx, LinearMap.smul_apply, LinearMap.smul_apply,
-            Module.End.one_apply]
+            mul_apply_eq_comp, hx, LinearMap.smul_apply, LinearMap.smul_apply,
+            one_apply_eq_self]
           abel
         rw [h, Submodule.mem_bot] at hxk
         exact absurd hxk hx0
       · have hy : y ∈ LinearMap.ker Q := h ▸ Submodule.mem_top
         rw [LinearMap.mem_ker, hQdef, LinearMap.sub_apply, LinearMap.sub_apply,
-          Module.End.mul_apply, LinearMap.smul_apply, LinearMap.smul_apply,
-          Module.End.one_apply, sub_sub, sub_eq_zero] at hy
+          mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.smul_apply,
+          one_apply_eq_self, sub_sub, sub_eq_zero] at hy
         exact hy
     obtain ⟨x, hx⟩ := exists_span_eq_top_of_no_eigenvector hX heig hquad
     have hcomm : ∀ g h, φ g * φ h = φ h * φ g := by
@@ -320,12 +320,12 @@ theorem exists_scalar_of_irreducible_segment [FiniteDimensional k V]
   obtain ⟨α, hα⟩ := eq_smul_one_of_irreducible hQ (segRep P hPB hPA)
     (eq_one_of_commute_of_perfect hPperf _) hirrQ (segMap c hcB hcA) (fun g => by
       refine LinearMap.ext fun x => Submodule.Quotient.induction_on _ x fun b => ?_
-      rw [Module.End.mul_apply, Module.End.mul_apply, segRep_mk, segMap_mk, segMap_mk, segRep_mk]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, segRep_mk, segMap_mk, segMap_mk, segRep_mk]
       congr 1
       exact Subtype.ext (hcP g g.2 b))
   refine ⟨α, fun b hb => ?_⟩
   have h1 := LinearMap.congr_fun hα (Submodule.Quotient.mk ⟨b, hb⟩)
-  rw [segMap_mk, LinearMap.smul_apply, Module.End.one_apply, ← Submodule.Quotient.mk_smul,
+  rw [segMap_mk, LinearMap.smul_apply, one_apply_eq_self, ← Submodule.Quotient.mk_smul,
     Submodule.Quotient.eq] at h1
   exact h1
 
@@ -366,11 +366,11 @@ theorem sub_mem_of_commute_mod {P : Subgroup (LinearMap.GeneralLinearGroup k V)}
     (g : V →ₗ[k] V) b - b ∈ A := by
   have h1 := eq_one_of_commute_of_perfect hPperf (segRep P hPB hPA) (fun g h => by
     refine LinearMap.ext fun x => Submodule.Quotient.induction_on _ x fun b => ?_
-    rw [Module.End.mul_apply, Module.End.mul_apply, segRep_mk, segRep_mk, segRep_mk, segRep_mk,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, segRep_mk, segRep_mk, segRep_mk, segRep_mk,
       Submodule.Quotient.eq]
     exact hcomm g g.2 h h.2 b b.2) ⟨g, hg⟩
   have h2 := LinearMap.congr_fun h1 (Submodule.Quotient.mk ⟨b, hb⟩)
-  rw [segRep_mk, Module.End.one_apply, Submodule.Quotient.eq] at h2
+  rw [segRep_mk, one_apply_eq_self, Submodule.Quotient.eq] at h2
   exact h2
 
 end Segment
@@ -464,22 +464,22 @@ theorem degree_three_perfect_matrix_subgroup_centralizer_metabelian {k V : Type*
         mul_mem' := by
           rintro g h ⟨hg1, hg2⟩ ⟨hh1, hh2⟩
           refine ⟨fun w hw => ?_, fun v => ?_⟩
-          · rw [Units.val_mul, Module.End.mul_apply, hh1 w hw, hg1 w hw]
-          · rw [Units.val_mul, Module.End.mul_apply]
+          · rw [Units.val_mul, mul_apply_eq_comp, hh1 w hw, hg1 w hw]
+          · rw [Units.val_mul, mul_apply_eq_comp]
             have e : (g : V →ₗ[k] V) ((h : V →ₗ[k] V) v) - v =
                 ((g : V →ₗ[k] V) ((h : V →ₗ[k] V) v) - (h : V →ₗ[k] V) v) +
                   ((h : V →ₗ[k] V) v - v) := by abel
             rw [e]
             exact W.add_mem (hg2 _) (hh2 v)
         one_mem' := ⟨fun w _ => rfl, fun v => by
-          rw [Units.val_one, Module.End.one_apply, sub_self]
+          rw [Units.val_one, one_apply_eq_self, sub_self]
           exact W.zero_mem⟩
         inv_mem' := by
           rintro g ⟨hg1, hg2⟩
           have hgg : ∀ v, (g : V →ₗ[k] V) (((g⁻¹ : LinearMap.GeneralLinearGroup k V) :
               V →ₗ[k] V) v) = v := fun v => by
-            rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-              Module.End.one_apply]
+            rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+              one_apply_eq_self]
           refine ⟨fun w hw => ?_, fun v => ?_⟩
           · have h1 := hgg w
             have h2 := hg2 (((g⁻¹ : LinearMap.GeneralLinearGroup k V) : V →ₗ[k] V) w)
@@ -499,7 +499,7 @@ theorem degree_three_perfect_matrix_subgroup_centralizer_metabelian {k V : Type*
       obtain ⟨hg1, hg2⟩ := (hK g).1 hg
       obtain ⟨hh1, hh2⟩ := (hK h).1 hh
       refine Units.ext (LinearMap.ext fun v => ?_)
-      rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply]
+      rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp]
       have e1 : (g : V →ₗ[k] V) ((h : V →ₗ[k] V) v) =
           (g : V →ₗ[k] V) v + ((h : V →ₗ[k] V) v - v) := by
         rw [← hg1 _ (hh2 v), ← map_add, add_sub_cancel]
@@ -523,12 +523,12 @@ theorem degree_three_perfect_matrix_subgroup_centralizer_metabelian {k V : Type*
       have hqC : q⁻¹ ∈ C := C.inv_mem (C.mul_mem hc' hc)
       have hpq : ∀ w ∈ W, (p : V →ₗ[k] V) w = (q : V →ₗ[k] V) w := by
         intro w hw
-        rw [hp, hq, Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+        rw [hp, hq, Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
           hα'' w hw, map_smul, hα' w hw, map_smul, hα'' w hw, smul_smul, smul_smul,
           mul_comm]
       have hpq' : ∀ v, (p : V →ₗ[k] V) v - (q : V →ₗ[k] V) v ∈ W := by
         intro v
-        rw [hp, hq, Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply]
+        rw [hp, hq, Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp]
         have e : (c : V →ₗ[k] V) ((c' : V →ₗ[k] V) v) - (c' : V →ₗ[k] V) ((c : V →ₗ[k] V) v) =
             ((c : V →ₗ[k] V) ((c' : V →ₗ[k] V) v - β' • v) + β' • ((c : V →ₗ[k] V) v - β • v)) -
             ((c' : V →ₗ[k] V) ((c : V →ₗ[k] V) v - β • v) + β • ((c' : V →ₗ[k] V) v - β' • v)) := by
@@ -539,12 +539,12 @@ theorem degree_three_perfect_matrix_subgroup_centralizer_metabelian {k V : Type*
           (W.add_mem (hstab c' hc' _ (hβ' v)) (W.smul_mem β (hβ'' v)))
       have hqq : ∀ v, (q : V →ₗ[k] V) (((q⁻¹ : LinearMap.GeneralLinearGroup k V) :
           V →ₗ[k] V) v) = v := fun v => by
-        rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-          Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+          one_apply_eq_self]
       rw [commutatorElement_def, hcomm']
       refine (hK _).2 ⟨fun w hw => ?_, fun v => ?_⟩
-      · rw [Units.val_mul, Module.End.mul_apply, hpq _ (hstab _ hqC w hw), hqq]
-      · rw [Units.val_mul, Module.End.mul_apply]
+      · rw [Units.val_mul, mul_apply_eq_comp, hpq _ (hstab _ hqC w hw), hqq]
+      · rw [Units.val_mul, mul_apply_eq_comp]
         have := hpq' (((q⁻¹ : LinearMap.GeneralLinearGroup k V) : V →ₗ[k] V) v)
         rwa [hqq] at this
     intro x hx y hy
@@ -568,7 +568,7 @@ theorem degree_three_perfect_matrix_subgroup_centralizer_metabelian {k V : Type*
       obtain ⟨α, hα⟩ := hscal x hxC
       obtain ⟨β, hβ⟩ := hscal y hyC
       refine Units.ext (LinearMap.ext fun v => ?_)
-      simp only [Units.val_mul, Module.End.mul_apply, hα, hβ, smul_smul, mul_comm]
+      simp only [Units.val_mul, mul_apply_eq_comp, hα, hβ, smul_smul, mul_comm]
     · push Not at hirr
       obtain ⟨U, hU, hU0, hUtop⟩ := hirr
       have hUpos : 0 < finrank k U :=
@@ -693,7 +693,8 @@ theorem degree_three_perfect_matrix_subgroup_centralizer_metabelian {k V : Type*
       exact Subgroup.mem_map_of_mem _ z.2
     exact Subtype.ext (Subtype.ext (habel _ (hmap a) _ (hmap b)))
   have : Group.IsSolvable (commutator C) := Group.isSolvable_of_comm hcommC
-  exact Group.isSolvable_of_ker_le_range (commutator C).subtype (Abelianization.of (G := C))
-    (by rw [Abelianization.ker_of, Subgroup.range_subtype])
+  exact Group.isSolvable_of_ker_le_range (commutator C).subtype
+    (Group.Abelianization.of (G := C))
+    (by rw [Group.Abelianization.ker_of, Subgroup.range_subtype])
 
 end CFSG.LinearAlgebra

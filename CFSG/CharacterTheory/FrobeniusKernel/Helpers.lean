@@ -132,7 +132,11 @@ theorem groupAlgebra_centralIdempotentBasis
   have he_sum : ∑ i, e i = 1 := by
     apply E.injective
     ext k a b
-    simp [e, p]
+    simp only [map_sum, map_one, e, E.apply_symm_apply, Finset.sum_apply]
+    rw [Fintype.sum_eq_single k]
+    · simp [p]
+    · intro i hi
+      simp [p, Pi.single_eq_of_ne' hi]
   have he_ne (i : Fin n) : e i ≠ 0 := by
     intro hi
     have hpi : p i = 0 := by
@@ -519,7 +523,7 @@ private theorem trace_lmul_bimodule {G : Type*} [Group G] [Fintype G]
   change ((LinearMap.toMatrix (MonoidAlgebra.basis G ℂ) (MonoidAlgebra.basis G ℂ))
       ((LinearMap.mulLeft ℂ e) * groupAlgebraBimoduleMap s)) x x = _
   rw [LinearMap.toMatrix_apply, groupAlgebra_basis_repr]
-  simp [groupAlgebraBimoduleMap, Module.End.mul_apply,
+  simp [groupAlgebraBimoduleMap,
     LinearMap.mulLeft, MonoidAlgebra.basis_apply, mul_assoc]
 
 private theorem trace_average_centralIdempotent_eq_nat

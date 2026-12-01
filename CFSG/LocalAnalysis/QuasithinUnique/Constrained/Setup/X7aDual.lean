@@ -86,7 +86,7 @@ theorem twistMat_frobSL [CharP F 2] (i : ℕ) (g : SL(3, F)) :
     twistMat k i (frobSL F g) = twistMat k (i + 1) g := by
   ext a b
   simp only [twistMat_apply, frK_apply, frobSL, Matrix.SpecialLinearGroup.map_apply_coe,
-    RingHom.mapMatrix_apply, Matrix.map_apply, iterateFrobenius_def, map_pow, ← pow_mul,
+    Matrix.map_apply, iterateFrobenius_def, map_pow, ← pow_mul,
     pow_succ]
   congr 1
 

@@ -62,7 +62,7 @@ omit [FiniteDimensional (ZMod 2) V] in
 theorem transvection_mul_self {f : Dual (ZMod 2) V} {e₁ : V} (hf : f e₁ = 0) :
     LinearEquiv.transvection hf * LinearEquiv.transvection hf = 1 := by
   ext v
-  rw [LinearEquiv.mul_apply, LinearEquiv.transvection.apply, LinearEquiv.transvection.apply,
+  rw [mul_apply_eq_comp, LinearEquiv.transvection.apply, LinearEquiv.transvection.apply,
     map_add, map_smul, hf, smul_eq_mul, mul_zero, add_zero, add_assoc, ZModModule.add_self,
     add_zero]
   rfl
@@ -71,7 +71,7 @@ omit [FiniteDimensional (ZMod 2) V] in
 theorem transvection_pair_sq {f h : Dual (ZMod 2) V} {e₁ e₂ : V} (hf1 : f e₁ = 0)
     (hf2 : f e₂ = 1) (hh1 : h e₁ = 0) (hh2 : h e₂ = 0) (v : V) :
     ((LinearEquiv.transvection hf1 * LinearEquiv.transvection hh2) ^ 2) v = v + h v • e₁ := by
-  simp only [sq, LinearEquiv.mul_apply, LinearEquiv.transvection.apply, map_add, map_smul,
+  simp only [sq, mul_apply_eq_comp, LinearEquiv.transvection.apply, map_add, map_smul,
     hf1, hf2, hh1, hh2]
   match_scalars <;> ring_nf <;> reduce_mod_char
 
@@ -109,7 +109,7 @@ theorem nonabelianSylowTwo_top (h3 : 3 ≤ finrank (ZMod 2) V) :
   refine nonabelianSylowTwo_of_mem (mem_top x) (mem_top y) hxx hyy (k := 2) ?_ ?_
   · rw [show (2 : ℕ) ^ 2 = 2 * 2 by norm_num, pow_mul]
     ext v
-    rw [sq ((x * y) ^ 2), LinearEquiv.mul_apply, hsq, hsq, map_add, map_smul, hh1, smul_zero,
+    rw [sq ((x * y) ^ 2), mul_apply_eq_comp, hsq, hsq, map_add, map_smul, hh1, smul_zero,
       add_zero, add_assoc, ZModModule.add_self, add_zero]
     rfl
   · intro h

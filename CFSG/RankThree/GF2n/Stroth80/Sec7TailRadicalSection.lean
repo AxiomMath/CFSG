@@ -93,7 +93,7 @@ theorem exists_mulEquiv_psl2_of_not_isSolvable {F : Type} [Field F] [Finite F] {
     exact Group.isSolvable_of_isSolvable_injective (f := (eG.trans e).toMonoidHom)
       (eG.trans e).injective
   have hcomm : (∀ a b : H, a * b = b * a) → False := fun h =>
-    hsolv (MulEquiv.refl H) (_root_.Group.isSolvable_of_comm h)
+    hsolv (MulEquiv.refl H) (Group.isSolvable_of_comm h)
   have hpsl : ∀ m : ℕ, m ≠ 0 → Nonempty (H ≃* PSL2MatrixGroup (GaloisField 2 m)) →
       ∃ m : ℕ, 2 ≤ m ∧ Nonempty (G ≃* PSL2MatrixGroup (GaloisField 2 m)) := by
     rintro m hm ⟨e⟩
@@ -138,7 +138,7 @@ theorem exists_mulEquiv_psl2_of_not_isSolvable {F : Type} [Field F] [Finite F] {
       intro y hy
       exact congrArg Subtype.val (mul_comm' (⟨y, hy⟩ : N) ⟨x, hx⟩)
     refine (hsolv (MulEquiv.refl H) ((Group.isSolvable_def _).2 ⟨2, ?_⟩)).elim
-    rw [derivedSeries_succ, derivedSeries_one, eq_bot_iff, ← hNN]
+    rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_one, eq_bot_iff, ← hNN]
     exact Subgroup.commutator_mono hle hle
   · exact hpsl m hm he
   · exact hpsl m hm ⟨e.trans (pgl2EquivPSL2OfCharTwo (ringChar.eq (GaloisField 2 m) 2))⟩

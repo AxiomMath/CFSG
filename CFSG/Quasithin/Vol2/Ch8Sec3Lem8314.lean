@@ -167,7 +167,7 @@ theorem stmt8_3_14_of (hmod : StmtFSUModule) (h8311 : Stmt8_3_11) (h8313 : Stmt8
       autI hV A ⊓ MulAction.stabilizer (MulAut (IntMod (fsuV T I) hV)) (e.symm D) :=
     autI_preI hV hB''A
   have hm1 : mQuot A B = 1 := by
-    rw [hBdef, ← mQuot_autI_preI hV hAN hB''A, mQuot, hidx, padicValNat.self (by norm_num)]
+    rw [hBdef, ← mQuot_autI_preI hV hAN hB''A, mQuot, hidx, Nat.padicValNat_def, Nat.multiplicity_self (by norm_num)]
   have hadd := mQuot_add (V := conjSubgroup (fsuV T I) g) hBA hAg
   rw [hm1, hAm] at hadd
   have hCB : Subgroup.centralizer (B : Set G) ≤

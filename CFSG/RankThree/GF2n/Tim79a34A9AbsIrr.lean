@@ -169,7 +169,7 @@ theorem rho8a_span_va :
     induction hx using Submodule.span_induction with
     | mem z hz =>
         obtain ⟨h, rfl⟩ := hz
-        rw [← Module.End.mul_apply, ← map_mul]
+        rw [← mul_apply_eq_comp, ← map_mul]
         exact Submodule.subset_span ⟨g * h, rfl⟩
     | zero => rw [map_zero]; exact Submodule.zero_mem T
     | add x y hx hy ihx ihy => rw [map_add]; exact Submodule.add_mem T ihx ihy
@@ -423,7 +423,7 @@ theorem rho8p_span_vp :
     induction hx using Submodule.span_induction with
     | mem z hz =>
         obtain ⟨h, rfl⟩ := hz
-        rw [← Module.End.mul_apply, ← map_mul]
+        rw [← mul_apply_eq_comp, ← map_mul]
         exact Submodule.subset_span ⟨g * h, rfl⟩
     | zero => rw [map_zero]; exact Submodule.zero_mem T
     | add x y hx hy ihx ihy => rw [map_add]; exact Submodule.add_mem T ihx ihy
@@ -462,8 +462,8 @@ theorem injective_of_pow_eq_one {F V : Type*} [Field F] [AddCommGroup V] [Module
   have hzero : T (x - y) = 0 := by rw [map_sub, hxy, sub_self]
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hn)
   have hxy0 : x - y = 0 := by
-    calc x - y = (T ^ (k + 1)) (x - y) := by rw [h, Module.End.one_apply]
-      _ = (T ^ k) (T (x - y)) := by rw [pow_succ, Module.End.mul_apply]
+    calc x - y = (T ^ (k + 1)) (x - y) := by rw [h, one_apply_eq_self]
+      _ = (T ^ k) (T (x - y)) := by rw [pow_succ, mul_apply_eq_comp]
       _ = 0 := by rw [hzero, map_zero]
   exact sub_eq_zero.mp hxy0
 
@@ -480,9 +480,9 @@ theorem a9AbsIrrStatement_holds : A9AbsIrrStatement := by
         simp
       map_mul' := fun g h => by
         ext v
-        rw [LinearEquiv.coe_ofInjectiveEndo, LinearEquiv.mul_apply,
+        rw [LinearEquiv.coe_ofInjectiveEndo, mul_apply_eq_comp,
           LinearEquiv.coe_ofInjectiveEndo, LinearEquiv.coe_ofInjectiveEndo, map_mul,
-          Module.End.mul_apply] }
+          mul_apply_eq_comp] }
   have hend : A9Mod.endHom ρu = ρ := by
     ext g v
     change (LinearEquiv.ofInjectiveEndo (ρ g) (hinj g)) v = ρ g v

@@ -195,7 +195,9 @@ theorem standardComponentIsStandard.not_normal (h : standardComponentIsStandard 
   intro hLn
   rcases @Subgroup.Normal.eq_bot_or_eq_top G _ hG L hLn with rfl | rfl
   · have hs : IsSimpleGroup (↥(⊥ : Subgroup G) ⧸ Subgroup.center ↥(⊥ : Subgroup G)) := h.1.2
-    exact not_nontrivial _ hs.toNontrivial
+    exact @not_nontrivial _
+      (Quotient.instSubsingletonQuotient
+        (QuotientGroup.leftRel (Subgroup.center ↥(⊥ : Subgroup G)))) hs.toNontrivial
   · exact h.ne_top hG hGn rfl
 
 theorem standardComponentIsStandard.exists_involution_centralizer [Finite G]

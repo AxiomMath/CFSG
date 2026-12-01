@@ -69,21 +69,21 @@ section Transport
 
 
 theorem tvEquiv_self_apply {k : ℕ} (hk : k < 1953) (v : V) : tvEquiv k (tvEquiv k v) = v := by
-  rw [← LinearEquiv.mul_apply, tvEquiv_mul_self hk]
+  rw [← mul_apply_eq_comp, tvEquiv_mul_self hk]
   rfl
 
 theorem tvEquiv_tvImg {k a : ℕ} (hk : k < 1953) (ha : a < 1953) :
     tvEquiv (tvImg k a) = tvEquiv k * tvEquiv a * tvEquiv k := by
   apply linearEquiv_ext_single
   intro m
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← decode_two_pow,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ← decode_two_pow,
     tvEquiv_decode (CFSG.SmithL6.K.tvImg_lt hk ha), tvEquiv_decode hk, tvEquiv_decode ha,
     tvEquiv_decode hk,
     CFSG.SmithL6.K.tvCols_tvImg hk ha _ (Nat.pow_lt_pow_right (by norm_num) m.2)]
 
 theorem tvEquiv_tvImg_apply {k a : ℕ} (hk : k < 1953) (ha : a < 1953) (w : V) :
     tvEquiv (tvImg k a) w = tvEquiv k (tvEquiv a (tvEquiv k w)) := by
-  rw [tvEquiv_tvImg hk ha, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [tvEquiv_tvImg hk ha, mul_apply_eq_comp, mul_apply_eq_comp]
 
 theorem exists_fin_val {n x : ℕ} (h : x < n) : ∃ q : Fin n, q.val = x :=
   ⟨⟨x, h⟩, Fin.val_mk h⟩

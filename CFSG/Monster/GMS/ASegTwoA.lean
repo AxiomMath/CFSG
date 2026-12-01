@@ -54,6 +54,7 @@ theorem centInvAutInnerTwoA_of_baby
     rintro _ ⟨k, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff, hf, hr]
     have hkt : (k : G) * t = t * k := Subgroup.mem_centralizer_singleton_iff.mp k.2.2
+    show coverMap φ ↑k * coverMap φ t = coverMap φ t * coverMap φ ↑k
     rw [← coverMap_mul (hKx k.2) htC, ← coverMap_mul htC (hKx k.2), hkt]
   have hrD : r ∈ D := ⟨⟨t, htK⟩, (hf _).trans rfl⟩
   have hcardK : Nat.card K = 2 * Nat.card D := by
@@ -165,7 +166,7 @@ theorem centInvAutInnerTwoA_of_baby
           exact inv_mul_mul_eq_of_commute (hxcomm k₁) (hxcomm k₂) }
   have hχ : ∀ k : K, ((χ k : Subgroup.zpowers x) : G) = (g * (k : G) * g⁻¹)⁻¹ * ψ k :=
     fun _ => rfl
-  have hcomm : commutator K ≤ χ.ker := Abelianization.commutator_subset_ker χ
+  have hcomm : commutator K ≤ χ.ker := Group.Abelianization.commutator_le_ker χ
   have hχx : χ ⟨x, hxK⟩ = 1 := by
     apply Subtype.ext
     rw [hχ, hψxK]

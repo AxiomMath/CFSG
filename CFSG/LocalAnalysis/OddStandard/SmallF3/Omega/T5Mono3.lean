@@ -176,7 +176,7 @@ theorem t5_mono_cent {fr : NFrame Q (Fin 6) 1} {P : Subgroup (OGroup Q)}
       rw [Finset.card_pair_eq_two_iff.mpr hki.symm]
       exact even_two
     have happ := congrArg (fun f : V ≃ₗ[ZMod 3] V => f (fr.b i)) (hXK {i, k} hK)
-    simp only [LinearEquiv.mul_apply] at happ
+    simp only [mul_apply_eq_comp] at happ
     rw [fr.signChange_basis ({i, k}) i, ite_eq_left hiK, map_neg] at happ
     have hcoord := congrArg (fun v : V => fr.b.repr v m) happ
     rw [map_neg, Finsupp.neg_apply, fr.repr_signChange ({i, k}) (X (fr.b i)) m,

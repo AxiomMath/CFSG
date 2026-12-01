@@ -73,7 +73,7 @@ theorem commSpace_mul_le (a b : V ≃ₗ[K] V) :
   intro v hv
   obtain ⟨y, rfl⟩ := CFSG.RankThree.PartOne.LIT.mem_commSpace.mp hv
   have h : (a * b) y - y = (a (b y) - b y) + (b y - y) := by
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     abel
   rw [h]
   exact Submodule.add_mem_sup (CFSG.RankThree.PartOne.LIT.mem_commSpace.mpr ⟨b y, rfl⟩)
@@ -93,7 +93,7 @@ theorem le_commSpace_mul {r : ℕ} (hr : (r : K) ≠ 0) {a b : V ≃ₗ[K] V} (h
     exact Submodule.mem_top
   obtain ⟨y₀, hy₀, y₁, hy₁, rfl⟩ := Submodule.mem_sup.mp hy
   refine CFSG.RankThree.PartOne.LIT.mem_commSpace.mpr ⟨y₁, ?_⟩
-  rw [LinearEquiv.mul_apply, hb y₁ hy₁, map_add, CFSG.RankThree.PartOne.LIT.mem_fixedSpace.mp hy₀]
+  rw [mul_apply_eq_comp, hb y₁ hy₁, map_add, CFSG.RankThree.PartOne.LIT.mem_fixedSpace.mp hy₀]
   abel
 
 omit [FiniteDimensional K V] in
@@ -106,7 +106,7 @@ theorem commute_of_isCompl {W M : Submodule K V} (hWM : IsCompl W M) {g a : V �
   obtain ⟨w, hw, m, hm, rfl⟩ := Submodule.mem_sup.mp hv
   have h1 : a (w + m) = w + a m := by rw [map_add, haW w hw]
   have h2 : g (w + m) = g w + m := by rw [map_add, hgM m hm]
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, h1, h2, map_add, map_add, hgM _ (haM m hm),
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, h1, h2, map_add, map_add, hgM _ (haM m hm),
     haW _ (hgW w hw)]
 
 theorem sub_one_pow_two_pow' {R : Type*} [Ring R] (h2 : (2 : R) = 0) (y : R) (k : ℕ) :
@@ -139,7 +139,7 @@ theorem eq_one_of_two_pow_of_isCompl [CharP K 2] {M W : Submodule K V} (hMW : Is
     obtain ⟨m, hm, w, hw, rfl⟩ := Submodule.mem_sup.mp hv
     exact ⟨w, hw, by rw [map_add, hNM m hm, zero_add]⟩
   have hNW : ∀ w ∈ W, N w ∈ W := fun w hw => by
-    simp only [hN, LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply]
+    simp only [hN, LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self]
     exact W.sub_mem (hgW w hw) hw
   have hrange : LinearMap.range N ≤ W := by
     rintro _ ⟨v, rfl⟩
@@ -181,7 +181,7 @@ theorem eq_one_of_two_pow_of_isCompl [CharP K 2] {M W : Submodule K V} (hMW : Is
         intro w hw
         obtain ⟨w₁, hw₁, h₁⟩ := ih w hw
         obtain ⟨w₂, hw₂, h₂⟩ := hsurj w₁ hw₁
-        exact ⟨w₂, hw₂, by rw [pow_succ, Module.End.mul_apply, h₂, h₁]⟩
+        exact ⟨w₂, hw₂, by rw [pow_succ, mul_apply_eq_comp, h₂, h₁]⟩
     have hWne : W ≠ ⊥ := by
       intro h
       rw [h, finrank_bot] at hW2
@@ -390,14 +390,14 @@ theorem sign_rankOne (hQ : (polarBilin Q).Nondegenerate) (hdim : finrank K V = 8
     have hgW : ∀ v ∈ CFSG.RankThree.PartOne.LIT.fixedSpace x,
         g v ∈ CFSG.RankThree.PartOne.LIT.fixedSpace x := fun v hv => by
       rw [CFSG.RankThree.PartOne.LIT.mem_fixedSpace] at hv ⊢
-      rw [← LinearEquiv.mul_apply, hxg, LinearEquiv.mul_apply, hv]
+      rw [← mul_apply_eq_comp, hxg, mul_apply_eq_comp, hv]
     have hpres : ∀ y : V ≃ₗ[K] V, y * x = x * y →
         ∀ v ∈ CFSG.RankThree.PartOne.LIT.commSpace x,
           y v ∈ CFSG.RankThree.PartOne.LIT.commSpace x := by
       intro y hy v hv
       obtain ⟨w, rfl⟩ := CFSG.RankThree.PartOne.LIT.mem_commSpace.mp hv
       refine CFSG.RankThree.PartOne.LIT.mem_commSpace.mpr ⟨y w, ?_⟩
-      rw [map_sub, ← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, hy]
+      rw [map_sub, ← mul_apply_eq_comp, ← mul_apply_eq_comp, hy]
     have hax : a * x = x * a := by rw [hxdef, mul_assoc, ← hab]
     have hbx : b * x = x * b := by rw [hxdef, ← mul_assoc, ← hab]
     have hfix : ∀ v ∈ CFSG.RankThree.PartOne.LIT.fixedSpace x, a v = v ∧ b v = v :=
@@ -521,12 +521,12 @@ theorem transp_rankOne (hQ : (polarBilin Q).Nondegenerate) (hdim : finrank K V =
     intro y hy v hv
     obtain ⟨w, rfl⟩ := CFSG.RankThree.PartOne.LIT.mem_commSpace.mp hv
     refine CFSG.RankThree.PartOne.LIT.mem_commSpace.mpr ⟨y w, ?_⟩
-    rw [map_sub, ← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, hy]
+    rw [map_sub, ← mul_apply_eq_comp, ← mul_apply_eq_comp, hy]
   have hpresF : ∀ y : V ≃ₗ[K] V, y * s = s * y → ∀ v ∈ CFSG.RankThree.PartOne.LIT.fixedSpace s,
       y v ∈ CFSG.RankThree.PartOne.LIT.fixedSpace s := by
     intro y hy v hv
     rw [CFSG.RankThree.PartOne.LIT.mem_fixedSpace] at hv ⊢
-    rw [← LinearEquiv.mul_apply, ← hy, LinearEquiv.mul_apply, hv]
+    rw [← mul_apply_eq_comp, ← hy, mul_apply_eq_comp, hv]
   have hFa : ∀ g ∈ supportedBlock Q s h, a * g = g * a := fun g hg =>
     (commute_of_isCompl hcompl_s.symm (hblockFix g hg) (hpresC g (hcs g hg)) has'
       (hpresF a has)).symm
@@ -621,7 +621,7 @@ theorem transp_rankOne (hQ : (polarBilin Q).Nondegenerate) (hdim : finrank K V =
       apply LinearEquiv.ext
       intro v
       obtain ⟨v₀, hv₀, v₁, hv₁, rfl⟩ := hdec v
-      simp only [LinearEquiv.mul_apply, map_add]
+      simp only [mul_apply_eq_comp, map_add]
       rw [hgh_1 v₀ hv₀, hgh_h v₁ hv₁, hgh_1 _ (hpresF g hgs v₀ hv₀),
         hgh_h _ (hpresC g hgs v₁ hv₁)]
     have hghpow : ∀ n : ℕ, ∀ v ∈ CFSG.RankThree.PartOne.LIT.commSpace s,
@@ -631,7 +631,7 @@ theorem transp_rankOne (hQ : (polarBilin Q).Nondegenerate) (hdim : finrank K V =
       | zero => intro v _; rfl
       | succ n ih =>
         intro v hv
-        rw [pow_succ, pow_succ, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hgh_h v hv,
+        rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, hgh_h v hv,
           ih _ (hpresC g hgs v hv)]
     have hghfix : ∀ n : ℕ, ∀ v ∈ CFSG.RankThree.PartOne.LIT.fixedSpace s, (gh ^ n) v = v := by
       intro n
@@ -639,7 +639,7 @@ theorem transp_rankOne (hQ : (polarBilin Q).Nondegenerate) (hdim : finrank K V =
       | zero => intro v _; rfl
       | succ n ih =>
         intro v hv
-        rw [pow_succ, LinearEquiv.mul_apply, hgh_1 v hv, ih v hv]
+        rw [pow_succ, mul_apply_eq_comp, hgh_1 v hv, ih v hv]
     have hghk : gh ^ (2 ^ k) = 1 := by
       apply LinearEquiv.ext
       intro v
@@ -662,16 +662,16 @@ theorem transp_rankOne (hQ : (polarBilin Q).Nondegenerate) (hdim : finrank K V =
     have hghΩ : gh ∈ orthDerived Q :=
       CFSG.HardMathSupport.Timmesfeld.CrossChar.orth3_specialBlock_le_orthDerived hx hp hp2 hK4 hh hne (by omega) hghF
     have hinv_cancel : ∀ u : V, gh⁻¹ (gh u) = u := fun u => by
-      rw [← LinearEquiv.mul_apply, inv_mul_cancel]
+      rw [← mul_apply_eq_comp, inv_mul_cancel]
       rfl
     have hg'C : ∀ v ∈ CFSG.RankThree.PartOne.LIT.commSpace s, (g * gh⁻¹) v = v := by
       intro v hv
       have hgi : g⁻¹ * s = s * g⁻¹ := (show Commute g s from hgs).inv_left
       have hu := hpresC g⁻¹ hgi v hv
       have hv' : gh (g⁻¹ v) = v := by
-        rw [hgh_h _ hu, ← LinearEquiv.mul_apply, mul_inv_cancel]
+        rw [hgh_h _ hu, ← mul_apply_eq_comp, mul_inv_cancel]
         rfl
-      rw [LinearEquiv.mul_apply, ← hv', hinv_cancel, hgh_h _ hu]
+      rw [mul_apply_eq_comp, ← hv', hinv_cancel, hgh_h _ hu]
     have hg'A : ∀ v ∈ CFSG.RankThree.PartOne.LIT.commSpace a, (g * gh⁻¹) v = v := by
       intro v hv
       have hvF : v ∈ CFSG.RankThree.PartOne.LIT.fixedSpace s :=
@@ -679,7 +679,7 @@ theorem transp_rankOne (hQ : (polarBilin Q).Nondegenerate) (hdim : finrank K V =
       have h1 : gh⁻¹ v = v := by
         conv_lhs => rw [← hgh_1 v hvF]
         exact hinv_cancel v
-      rw [LinearEquiv.mul_apply, h1, hgA v hv]
+      rw [mul_apply_eq_comp, h1, hgA v hv]
     have hcga : Commute a (g * gh⁻¹) :=
       (show Commute a g from hag).mul_right (show Commute a gh from hFa gh hghB).inv_right
     have hcgs : Commute s (g * gh⁻¹) :=
@@ -691,10 +691,10 @@ theorem transp_rankOne (hQ : (polarBilin Q).Nondegenerate) (hdim : finrank K V =
       obtain ⟨hva, hvs⟩ := Submodule.mem_inf.mp hv
       rw [CFSG.RankThree.PartOne.LIT.mem_fixedSpace] at hva hvs
       refine Submodule.mem_inf.mpr ⟨?_, ?_⟩
-      · rw [CFSG.RankThree.PartOne.LIT.mem_fixedSpace, ← LinearEquiv.mul_apply, hcga.eq,
-          LinearEquiv.mul_apply, hva]
-      · rw [CFSG.RankThree.PartOne.LIT.mem_fixedSpace, ← LinearEquiv.mul_apply, hcgs.eq,
-          LinearEquiv.mul_apply, hvs]
+      · rw [CFSG.RankThree.PartOne.LIT.mem_fixedSpace, ← mul_apply_eq_comp, hcga.eq,
+          mul_apply_eq_comp, hva]
+      · rw [CFSG.RankThree.PartOne.LIT.mem_fixedSpace, ← mul_apply_eq_comp, hcgs.eq,
+          mul_apply_eq_comp, hvs]
     have hg'M : ∀ v ∈ CFSG.RankThree.PartOne.LIT.commSpace a ⊔
         CFSG.RankThree.PartOne.LIT.commSpace s, (g * gh⁻¹) v = v := by
       intro v hv
@@ -747,7 +747,7 @@ theorem minpoly_plane {D : Type} [AddCommGroup D] [Module K D] [FiniteDimensiona
       induction n with
       | zero => simp
       | succ n ih =>
-        rw [pow_succ, LinearEquiv.mul_apply, hcd, map_smul, ih, smul_smul, pow_succ, mul_comm]
+        rw [pow_succ, mul_apply_eq_comp, hcd, map_smul, ih, smul_smul, pow_succ, mul_comm]
     have h1 : μ ^ p • d = d := by rw [← hpow p, hcp]; rfl
     have hμp : μ ^ p = 1 := by
       by_contra hne
@@ -779,14 +779,14 @@ theorem aeval_apply_of_intertwine {D : Type} [AddCommGroup D] [Module K D] (θ :
   revert d
   refine Polynomial.induction_on f (fun a d => ?_) (fun f g hf hg d => ?_) (fun n a ih d => ?_)
   · simp only [Polynomial.aeval_C, Algebra.algebraMap_eq_smul_one, LinearMap.smul_apply,
-      Module.End.one_apply, map_smul]
+      one_apply_eq_self, map_smul]
   · simp only [map_add, LinearMap.add_apply, hf, hg]
   · have h : (Polynomial.C a * X ^ (n + 1) : K[X]) = Polynomial.C a * X ^ n * X := by ring
     have hT : aeval T (Polynomial.C a * X ^ n * X) = aeval T (Polynomial.C a * X ^ n) * T := by
       rw [map_mul, aeval_X]
     have hc : aeval c (Polynomial.C a * X ^ n * X) = aeval c (Polynomial.C a * X ^ n) * c := by
       rw [map_mul, aeval_X]
-    rw [h, hT, hc, Module.End.mul_apply, Module.End.mul_apply, hθ, ih]
+    rw [h, hT, hc, mul_apply_eq_comp, mul_apply_eq_comp, hθ, ih]
 
 omit [Finite K] in
 theorem primary_of_pair (hQ : (polarBilin Q).Nondegenerate) {p : ℕ} (hp : p.Prime)
@@ -882,10 +882,10 @@ theorem primary_of_pair (hQ : (polarBilin Q).Nondegenerate) {p : ℕ} (hp : p.Pr
         (T : D →ₗ[K] D) ((c : Module.End K D) d) := by
       intro d
       have := congrArg (fun z : D ≃ₗ[K] D => z (T d)) hT
-      simp only [LinearEquiv.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       rw [LinearEquiv.coe_coe, LinearEquiv.coe_coe, LinearEquiv.coe_coe, ← this]
       congr 2
-      rw [← LinearEquiv.mul_apply, inv_mul_cancel]
+      rw [← mul_apply_eq_comp, inv_mul_cancel]
       rfl
     apply LinearMap.ext
     intro d

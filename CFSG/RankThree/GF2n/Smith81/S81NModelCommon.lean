@@ -51,7 +51,7 @@ theorem range_le_ker_of_mul_self [CharP K 2] {t : GL (Fin 6) K} (ht : t * t = 1)
   have h2 : (2 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 2
   have h3 : ∀ x : Cube K, x + x = 0 := fun x => by rw [← two_smul K x, h2, zero_smul]
   rw [LinearMap.mem_ker]
-  simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, h1]
+  simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, h1]
   have := h3 (rho K t ξ)
   have h4 := h3 ξ
   calc ξ - rho K t ξ - (rho K t ξ - ξ) = (ξ + ξ) - (rho K t ξ + rho K t ξ) := by abel

@@ -43,8 +43,9 @@ theorem padicValNat_two_card_GL {K : Type} [Field K] [Finite K] {e : ℕ}
     calc 2 = 2 ^ 1 := (pow_one 2).symm
       _ ≤ 2 ^ e := Nat.pow_le_pow_right two_pos he
   obtain ⟨u, hu, hcard⟩ := card_GL_eq_pow_mul_odd hK hQ hQ2 d
-  rw [hcard, ← pow_mul, padicValNat.mul (by positivity) hu.pos.ne', padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (fun h => (Nat.not_even_iff_odd.mpr hu) (even_iff_two_dvd.mpr h)),
+  rw [hcard, ← pow_mul, Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) hu.pos.ne',
+    Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (fun h => (Nat.not_even_iff_odd.mpr hu) (even_iff_two_dvd.mpr h)),
     add_zero]
 
 theorem card_GL_congr {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
@@ -61,7 +62,7 @@ theorem padicValNat_two_card_SL {K : Type} [Field K] [Finite K] {e : ℕ}
     padicValNat 2 (Nat.card (SpecialLinearGroup (Fin d) K)) = e * (d * (d - 1) / 2) := by
   have : Fintype K := Fintype.ofFinite K
   have hGL := padicValNat_two_card_GL hK he d
-  rw [Matrix.card_GL_field, Fintype.card_eq_nat_card, hK] at hGL
+  rw [Matrix.card_GL_field, Fintype.card_eq_nat_card, hK, Nat.padicValNat_def] at hGL
   have hQ1 : 1 ≤ 2 ^ e := Nat.one_le_two_pow
   have hdvd : 2 ^ e - 1 ∣ ∏ i : Fin d, ((2 ^ e) ^ d - (2 ^ e) ^ (i : ℕ)) := by
     have h0 : (2 ^ e) ^ d - (2 ^ e) ^ ((0 : Fin d) : ℕ) ∣
@@ -74,8 +75,8 @@ theorem padicValNat_two_card_SL {K : Type} [Field K] [Finite K] {e : ℕ}
     have hev : Even (2 ^ e) := even_two.pow_of_ne_zero (by omega)
     have := Nat.Even.sub_odd hQ1 hev odd_one
     exact fun h => (Nat.not_even_iff_odd.mpr this) (even_iff_two_dvd.mpr h)
-  rw [Matrix.card_SL_field, Fintype.card_eq_nat_card, hK, padicValNat.div_of_dvd hdvd, hGL,
-    padicValNat.eq_zero_of_not_dvd hodd, Nat.sub_zero]
+  rw [Matrix.card_SL_field, Fintype.card_eq_nat_card, hK, Nat.padicValNat_def,
+    Nat.multiplicity_div_of_dvd hdvd, hGL, multiplicity_eq_zero_of_not_dvd hodd, Nat.sub_zero]
 
 theorem odd_card_center_SL {K : Type} [Field K] [Finite K] [CharP K 2] (d : ℕ) :
     Odd (Nat.card (Subgroup.center (SpecialLinearGroup (Fin d) K))) := by
@@ -110,17 +111,18 @@ theorem padicValNat_two_card_quotient_center {X : Type} [Group X] {K : Type} [Fi
     rw [h0, zero_mul] at hsplit
     exact hSL0 hsplit
   have h := padicValNat_two_card_SL hK he d
-  rw [hsplit, padicValNat.mul hq0 hodd.pos.ne',
-    padicValNat.eq_zero_of_not_dvd (fun h2 => (Nat.not_even_iff_odd.mpr hodd)
+  rw [hsplit, Nat.padicValNat_def, Nat.multiplicity_mul hq0 hodd.pos.ne',
+    multiplicity_eq_zero_of_not_dvd (fun h2 => (Nat.not_even_iff_odd.mpr hodd)
       (even_iff_two_dvd.mpr h2)), add_zero] at h
-  exact h
+  simpa only [Nat.padicValNat_def] using h
 
 theorem padicValNat_two_le_of_dvd {X Y : Type} [Group X] [Group Y] (eXY : X ≃* Y) {M : ℕ}
     (hM : M ≠ 0) (hY : Nat.card Y ∣ M) : padicValNat 2 (Nat.card X) ≤ padicValNat 2 M := by
-  rw [← padicValNat_dvd_iff_le hM]
+  simp only [Nat.padicValNat_def]
+  rw [← multiplicity_dvd_iff_le hM]
   have hXY : Nat.card X = Nat.card Y := Nat.card_congr eXY.toEquiv
   rw [hXY]
-  exact pow_padicValNat_dvd.trans hY
+  exact (pow_multiplicity_dvd 2 (Nat.card Y)).trans hY
 
 theorem card_GL_ne_zero {K : Type} [Field K] [Finite K] {e : ℕ} (hK : Nat.card K = 2 ^ e)
     (he : 1 ≤ e) (d : ℕ) : Nat.card (GL (Fin d) K) ≠ 0 := by
@@ -184,8 +186,9 @@ theorem not_ggSixSeventeenExcluded {G : Type} [Group G] {p f N : ℕ} {F : Type}
       rfl
     have := padicValNat_two_le_of_dvd eA (by norm_num : (360 : ℕ) ≠ 0) hcard.dvd
     have h360 : padicValNat 2 360 = 3 := by
-      rw [show (360 : ℕ) = 2 ^ 3 * 45 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-        padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+      rw [show (360 : ℕ) = 2 ^ 3 * 45 by norm_num, Nat.padicValNat_def,
+        Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+        multiplicity_eq_zero_of_not_dvd (by norm_num)]
     rw [ha, h360] at this
     omega
   · rcases hO with ⟨-, -, K, _, _, hK, ⟨eY⟩⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩

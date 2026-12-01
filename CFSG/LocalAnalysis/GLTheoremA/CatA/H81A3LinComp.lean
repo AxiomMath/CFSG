@@ -180,7 +180,8 @@ theorem proj_zSL_not_mem_zpowers :
     Subgroup.mem_centralizer_singleton_iff.1
       (coordBlockSL_le_centralizer_diagSL (yd_const) huJ)
   have hyC : proj 4 F (ySL hμ0) ∈ Subgroup.centralizer ({proj 4 F u} : Set (projectiveSL 4 F)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, huy]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact ((show Commute u (ySL hμ0) from huy).map (proj 4 F)).symm
   intro hmem
   have hzC := (Subgroup.zpowers_le.2 hyC) hmem
   rw [Subgroup.mem_centralizer_singleton_iff] at hzC

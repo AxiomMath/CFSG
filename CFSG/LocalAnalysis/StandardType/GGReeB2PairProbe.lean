@@ -15,14 +15,14 @@ private theorem pair_conj_apply {K : Type} [Field K] [CharP K 2]
     [AddCommGroup W] [Module k W] (𝔇 : SzPairDatum K m Γ) (ρ : Representation k Γ W)
     (g z : suzukiGroup m K) (v : W) :
     ρ (𝔇.φ₂ z) (ρ (𝔇.φ₁ g) v) = ρ (𝔇.φ₁ g) (ρ (𝔇.φ₂ z) v) := by
-  simp only [← Module.End.mul_apply, ← map_mul, 𝔇.comm g z]
+  simp only [← mul_apply_eq_comp, ← map_mul, 𝔇.comm g z]
 
 private theorem pair_conj_apply' {K : Type} [Field K] [CharP K 2]
     [Fintype K] {m : ℕ} {Γ : Type} [Group Γ] {k : Type} [Field k] [Algebra K k] {W : Type}
     [AddCommGroup W] [Module k W] (𝔇 : SzPairDatum K m Γ) (ρ : Representation k Γ W)
     (g z : suzukiGroup m K) (v : W) :
     ρ (𝔇.φ₁ z) (ρ (𝔇.φ₂ g) v) = ρ (𝔇.φ₂ g) (ρ (𝔇.φ₁ z) v) := by
-  simp only [← Module.End.mul_apply, ← map_mul, (𝔇.comm z g).symm]
+  simp only [← mul_apply_eq_comp, ← map_mul, (𝔇.comm z g).symm]
 
 private theorem span_φ₂_apply {K : Type} [Field K] [CharP K 2]
     [Fintype K] {m : ℕ} {Γ : Type} [Group Γ] {k : Type} [Field k] [Algebra K k] {W : Type}
@@ -64,7 +64,7 @@ private theorem tau_mem_weightSpace {K : Type} [Field K] [CharP K 2]
   rintro ⟨l₁, l₂⟩
   calc (ρ.comp 𝔇.tau) (l₁, l₂) v
       = ρ (𝔇.φ₁ (szD K m l₁)) (ρ (𝔇.φ₂ (szD K m l₂)) v) := by
-          rw [MonoidHom.comp_apply, SzPairDatum.tau_apply, map_mul, Module.End.mul_apply]
+          rw [MonoidHom.comp_apply, SzPairDatum.tau_apply, map_mul, mul_apply_eq_comp]
     _ = ρ (𝔇.φ₁ (szD K m l₁)) (((wchar1 (K := K) k y l₂ : kˣ) : k) • v) := by rw [hφ₂ l₂]
     _ = ((wchar1 (K := K) k y l₂ : kˣ) : k) • ρ (𝔇.φ₁ (szD K m l₁)) v := by rw [map_smul]
     _ = ((wchar1 (K := K) k y l₂ : kˣ) : k) •

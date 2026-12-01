@@ -125,7 +125,7 @@ private theorem torus_siegelTorus_apply_e {K V : Type} [Field K] [AddCommGroup V
   have h2V : ∀ x : V, x + x = 0 := fun x => by rw [← two_smul K x, h2, zero_smul]
   have h2V' : ∀ x y : V, x + (x + y) = y := by
     intro x y; rw [← add_assoc, h2V, zero_add]
-  simp only [torus_siegelTorus, LinearEquiv.mul_apply, map_add, map_smul, smul_add, smul_smul,
+  simp only [torus_siegelTorus, mul_apply_eq_comp, map_add, map_smul, smul_add, smul_smul,
     one_smul, torus_U1_apply_e, torus_U1_apply_e_one, torus_U1_apply_f' h,
     torus_U1_apply_f'_one h, torus_U2_apply_e h, torus_U2_apply_e_one h, torus_U2_apply_f' h, mul_inv_cancel₀ hl,
     inv_mul_cancel₀ hl, h2V, h2V', add_comm, add_left_comm, add_zero]
@@ -137,7 +137,7 @@ private theorem torus_siegelTorus_apply_e' {K V : Type} [Field K] [AddCommGroup 
   have h2V : ∀ x : V, x + x = 0 := fun x => by rw [← two_smul K x, h2, zero_smul]
   have h2V' : ∀ x y : V, x + (x + y) = y := by
     intro x y; rw [← add_assoc, h2V, zero_add]
-  simp only [torus_siegelTorus, LinearEquiv.mul_apply, map_add, map_smul, smul_add, smul_smul,
+  simp only [torus_siegelTorus, mul_apply_eq_comp, map_add, map_smul, smul_add, smul_smul,
     one_smul, torus_U1_apply_e' h, torus_U1_apply_e'_one h,
     torus_U1_apply_f h, torus_U1_apply_f_one h, torus_U2_apply_e' h,
     torus_U2_apply_e'_one h, torus_U2_apply_f, mul_inv_cancel₀ hl,
@@ -150,7 +150,7 @@ private theorem torus_siegelTorus_apply_f {K V : Type} [Field K] [AddCommGroup V
   have h2V : ∀ x : V, x + x = 0 := fun x => by rw [← two_smul K x, h2, zero_smul]
   have h2V' : ∀ x y : V, x + (x + y) = y := by
     intro x y; rw [← add_assoc, h2V, zero_add]
-  simp only [torus_siegelTorus, LinearEquiv.mul_apply, map_add, map_smul, smul_add, smul_smul,
+  simp only [torus_siegelTorus, mul_apply_eq_comp, map_add, map_smul, smul_add, smul_smul,
     one_smul, torus_U1_apply_e' h, torus_U1_apply_e'_one h,
     torus_U1_apply_f h, torus_U1_apply_f_one h, torus_U2_apply_e' h, torus_U2_apply_e'_one h,
     torus_U2_apply_f, torus_U2_apply_f_one, mul_inv_cancel₀ hl, inv_mul_cancel₀ hl, h2V, h2V', add_comm, add_left_comm, add_zero]
@@ -162,7 +162,7 @@ private theorem torus_siegelTorus_apply_f' {K V : Type} [Field K] [AddCommGroup 
   have h2V : ∀ x : V, x + x = 0 := fun x => by rw [← two_smul K x, h2, zero_smul]
   have h2V' : ∀ x y : V, x + (x + y) = y := by
     intro x y; rw [← add_assoc, h2V, zero_add]
-  simp only [torus_siegelTorus, LinearEquiv.mul_apply, map_add, map_smul, smul_add, smul_smul,
+  simp only [torus_siegelTorus, mul_apply_eq_comp, map_add, map_smul, smul_add, smul_smul,
     one_smul, torus_U1_apply_e, torus_U1_apply_e_one, torus_U1_apply_f' h,
     torus_U1_apply_f'_one h, torus_U2_apply_e h, torus_U2_apply_e_one h, torus_U2_apply_f' h,
     torus_U2_apply_f'_one h, mul_inv_cancel₀ hl, inv_mul_cancel₀ hl, h2V,
@@ -193,7 +193,7 @@ private theorem torus_siegelTorus_fixes {K V : Type} [Field K] [AddCommGroup V] 
     key P.e (l • P'.e) hPe (Submodule.smul_mem _ l hPe')
   have hYl : eichler Q P.f (l⁻¹ • P'.f) w = w :=
     key P.f (l⁻¹ • P'.f) hPf (Submodule.smul_mem _ l⁻¹ hPf')
-  simp only [torus_siegelTorus, LinearEquiv.mul_apply, hX, hY, hXl, hYl]
+  simp only [torus_siegelTorus, mul_apply_eq_comp, hX, hY, hXl, hYl]
 
 theorem siegelTorus_exists {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     {Q : QuadraticForm K V} {P P' : HypPair Q} (h : P.Orth P') [CharP K 2] (lam : Kˣ) :

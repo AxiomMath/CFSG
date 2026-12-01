@@ -73,13 +73,13 @@ theorem padicValNat_card_GL_two (n : ℕ) :
         Nat.prime_two (dvd_refl 2) (by norm_num) n
   have hne : ∏ j ∈ Finset.Icc 1 n, (2 ^ j - 1) ≠ 0 := fun h => hprod (h ▸ dvd_zero 2)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [padicValNat.mul (by positivity) hne, padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd hprod, add_zero]
+  rw [Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) hne,
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hprod, add_zero]
 
 theorem isSylowIn_utriGL (n : ℕ) : IsSylowIn 2 (utriGL n) (⊤ : Subgroup (GL (Fin n) (ZMod 2))) := by
   refine isSylowIn_of_card_eq le_top ?_
   rw [card_utriGL, Subgroup.card_top, Nat.factorization_def _ Nat.prime_two,
-    padicValNat_card_GL_two]
+    ← Nat.padicValNat_def, padicValNat_card_GL_two]
 
 theorem revGL_mul_self (n : ℕ) : revGL n * revGL n = 1 :=
   Units.ext (revGL n).val_inv
@@ -298,8 +298,8 @@ theorem isSylowIn_T0 (hn : 0 < n) : IsSylowIn 2 (T0 n) (Mg n) := by
   refine isSylowIn_of_card_eq (T0_le_Mg n) ?_
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [card_T0 hn, card_Mg hn, Nat.factorization_def _ Nat.prime_two,
-    padicValNat.mul (by norm_num) Nat.card_pos.ne', padicValNat_card_GL_two, padicValNat_self,
-    pow_add, pow_one]
+    Nat.multiplicity_mul (by norm_num) Nat.card_pos.ne', Nat.Prime.multiplicity_self,
+    ← Nat.padicValNat_def, padicValNat_card_GL_two, pow_add, pow_one]
 
 private theorem exists_mem_conj_eq_of_isSylowIn {G : Type*} [Group G] [Finite G]
     {P Q H : Subgroup G} (hP : IsSylowIn 2 P H) (hQ : IsSylowIn 2 Q H) :
@@ -469,6 +469,7 @@ private theorem fixed_by_utri_snd {m : ℕ} {a b : Fin (m + 1) → ZMod 2}
   rw [dualGLn_tvGL_mulVec hij b (Fin.last m)] at h2
   simpa using h2
 
+set_option linter.unusedVariables false in
 theorem mem_fixV_T0_iff (m : ℕ) (_hm : 1 ≤ m) (x : PairN (m + 1)) :
     x ∈ fixV (T0 (m + 1)) ↔ x = 1 ∨ x = pairVec (ez m) (ezl m) := by
   constructor

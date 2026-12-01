@@ -142,7 +142,7 @@ theorem centralizer_singleton_map_equiv {X₀ X₁ : Type*} [Group X₀] [Group 
   ext x
   obtain ⟨x, rfl⟩ := e.surjective x
   rw [mem_map_equiv, MulEquiv.symm_apply_apply, mem_centralizer_singleton_iff,
-    mem_centralizer_singleton_iff]
+    mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq]
   constructor
   · intro h
     rw [← map_mul, ← map_mul, h]

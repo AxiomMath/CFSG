@@ -25,8 +25,8 @@ theorem move_conj {A r s c' : W K ≃ₗ[K] W K} {p : W K}
       _ = r * (A⁻¹ * c' * A) := by group
   · have hs' : ∀ x : W K, s (A⁻¹ x) = A⁻¹ ((A * s * A⁻¹) x) := by
       intro x
-      simp only [LinearEquiv.mul_apply, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply]
-    simp only [LinearEquiv.mul_apply]
+      simp only [mul_apply_eq_comp, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply]
+    simp only [mul_apply_eq_comp]
     rw [hs', hfix]
 
 theorem e4_move_nf [CharP K 2] {a : K} {δ : Fin (Tag.rank .E7) → ℤ} (hδ : δ ∈ Perp)
@@ -42,7 +42,7 @@ theorem e4_move_nf [CharP K 2] {a : K} {δ : Fin (Tag.rank .E7) → ℤ} (hδ : 
     obtain ⟨w, hw⟩ := hqr
     refine LinearMap.mem_range.2 ⟨emb K w, ?_⟩
     rw [← hw]
-    simp only [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe, map_sub,
+    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, map_sub,
       emb_xuWUnit]
   obtain ⟨n, hnL, hncomm, hnfix⟩ := move_normal_form4 (a := a) hδ hδne b hqE hqrE
   obtain ⟨N, hN⟩ := exists_lam_of_mem_LG hnL
@@ -95,18 +95,18 @@ theorem e4_move [Finite K] [CharP K 2] {r s : W K ≃ₗ[K] W K} (hr : IsRt4 r) 
   have hX : ∀ x : W K, vAut0 K (xuWUnit theta4_mem_Perp a) (act4 E x) = act4 E (r x) := by
     intro x
     rw [← hEr]
-    simp only [LinearEquiv.mul_apply, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply]
+    simp only [mul_apply_eq_comp, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply]
   have hq : IsPurePt (EAut0 K) (p0 K) (act4 E p) := by
     obtain ⟨g, hgΓ, c, hc, hpc⟩ := hp
     obtain ⟨k, rfl⟩ := mem_EAut0_iff_act4.1 hgΓ
     refine ⟨act4 (E * k), mem_EAut0_iff_act4.2 ⟨E * k, rfl⟩, c, hc, ?_⟩
-    rw [hpc, map_smul, act4_mul, LinearEquiv.mul_apply]
+    rw [hpc, map_smul, act4_mul, mul_apply_eq_comp]
   have hqr : act4 E p ∈ LinearMap.range
       ((vAut0 K (xuWUnit theta4_mem_Perp a) : W K →ₗ[K] W K) - 1) := by
     obtain ⟨w, hw⟩ := hpr
     refine LinearMap.mem_range.2 ⟨act4 E w, ?_⟩
     rw [← hw]
-    simp only [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe, map_sub, hX]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, map_sub, hX]
   obtain ⟨c', hc'Γ, hc'comm, hc'fix⟩ := e4_move_nf hδ hδne b hq hqr
   have hcomm : c' * (act4 E * r * (act4 E)⁻¹) = (act4 E * r * (act4 E)⁻¹) * c' := by
     rw [hEr]

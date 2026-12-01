@@ -82,9 +82,8 @@ theorem on25_map_centralizer_normal {G₁ G₂ : Type*} [Group G₁] [Group G₂
   have hle : (Subgroup.centralizer ({a} : Set G₁)).map q ≤
       Subgroup.centralizer ({q a} : Set G₂) := by
     rintro _ ⟨c, hc, rfl⟩
-    have hc' : c ∈ Subgroup.centralizer ({a} : Set G₁) := hc
-    rw [Subgroup.mem_centralizer_singleton_iff] at hc' ⊢
-    rw [← map_mul, ← map_mul, hc']
+    exact Subgroup.mem_centralizer_singleton_iff.2
+      (Commute.map (Subgroup.mem_centralizer_singleton_iff.1 hc) q)
   rw [Subgroup.normal_subgroupOf_iff hle]
   rintro _ k ⟨c, hc, rfl⟩ hk
   obtain ⟨g, rfl⟩ := hq k
@@ -143,9 +142,8 @@ theorem on25_layer_image {G₁ G₂ : Type} [Group G₁] [Group G₂] [Finite G�
   have hNC : (Subgroup.centralizer ({a} : Set G₁)).map q ≤
       Subgroup.centralizer ({q a} : Set G₂) := by
     rintro _ ⟨c, hc, rfl⟩
-    have hc' : c ∈ Subgroup.centralizer ({a} : Set G₁) := hc
-    rw [Subgroup.mem_centralizer_singleton_iff] at hc' ⊢
-    rw [← map_mul, ← map_mul, hc']
+    exact Subgroup.mem_centralizer_singleton_iff.2
+      (Commute.map (Subgroup.mem_centralizer_singleton_iff.1 hc) q)
   have hKn : ((K.map q).subgroupOf ((Subgroup.centralizer ({a} : Set G₁)).map q)).Normal := by
     rw [Subgroup.normal_subgroupOf_iff hKN]
     rintro _ _ ⟨k, hk, rfl⟩ ⟨c, hc, rfl⟩

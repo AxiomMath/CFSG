@@ -771,8 +771,10 @@ theorem noSqE1_reflQuotient (hsym : ∀ x y, b x y = b y x)
     have hρC : (QuotientGroup.mk ρ : reflGroup b ⧸ Z) ∈ C := by
       apply Subgroup.subset_closure
       refine ⟨⟨ρ, refl_mem_reflSet hw, rfl⟩, ?_⟩
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, ← QuotientGroup.mk_mul,
-        ← QuotientGroup.mk_mul]
+      rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
+      change (QuotientGroup.mk ρ : reflGroup b ⧸ Z) * QuotientGroup.mk h₀ =
+        QuotientGroup.mk h₀ * QuotientGroup.mk ρ
+      rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
       congr 1
       apply Subtype.ext
       rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hh₀v]

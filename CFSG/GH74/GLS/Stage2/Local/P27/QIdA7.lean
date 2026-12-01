@@ -28,7 +28,7 @@ theorem card_dvd_sixty_of_perfect_le_symOn {Ω : Type*} [DecidableEq Ω] {F : Fi
     · exact hPF k.2 x hx
   have hsign : ∀ k : P, sign (φ k) = 1 := fun k =>
     MonoidHom.mem_ker.1
-      (Abelianization.commutator_subset_ker (sign.comp φ) Group.IsPerfect.mem_commutator)
+      (Group.Abelianization.commutator_le_ker (sign.comp φ) Group.IsPerfect.mem_commutator)
   let ψ : P →* alternatingGroup {x // x ∈ F} :=
     φ.codRestrict _ (fun k => Equiv.Perm.mem_alternatingGroup.2 (hsign k))
   have hψ : Function.Injective ψ := fun a b h => hφ (congrArg Subtype.val h)

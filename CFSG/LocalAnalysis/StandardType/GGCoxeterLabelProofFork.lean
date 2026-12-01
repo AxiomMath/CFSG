@@ -120,7 +120,7 @@ theorem ggLin_conj_reflection (ι : Additive ↥Bs ≃+ V) {φ ψ : MulAut ↥Bs
     ggLin (p := p) ι (φ * ψ * φ⁻¹) z = z - (f z - f y * g z) • (x - g x • y) := by
   have hinv : ggLin (p := p) ι φ⁻¹ = ggLin (p := p) ι φ := by
     rw [map_inv, ggLin_eq_reflection ι hgy hφ, reflection_inv]
-  rw [map_mul, map_mul, hinv, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [map_mul, map_mul, hinv, mul_apply_eq_comp, mul_apply_eq_comp]
   exact conj_apply_of_reflection_formula (Q := (ggLin (p := p) ι ψ).toLinearMap)
     (S := (ggLin (p := p) ι φ).toLinearMap) hψ hφ hgy z
 

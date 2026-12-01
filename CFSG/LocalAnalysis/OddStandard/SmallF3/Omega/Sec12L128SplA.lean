@@ -11,6 +11,8 @@ open Subgroup
 
 abbrev Sec128A5 : Type := ↥(alternatingGroup (Fin 5))
 
+instance : IsSimpleGroup Sec128A5 := @alternatingGroup.isSimpleGroup (Fin 5) _ _ (by simp)
+
 theorem sec128_A5_central {a : Sec128A5} (h : ∀ x : Sec128A5, a * x = x * a) : a = 1 :=
   sec127_center_alt5 (X := (⊤ : Subgroup Sec128A5)) ⟨Subgroup.topEquiv⟩ (u := a) trivial
     (fun x _ => h x)

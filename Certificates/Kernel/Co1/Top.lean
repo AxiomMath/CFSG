@@ -17,7 +17,7 @@ abbrev PG : Type := PresentedGroup P.relatorSet
 noncomputable abbrev g0 : ℕ → PG := pgen P.relatorSet
 
 theorem gens_eq : P.generatorCount = 8 := by
-  simp [TauCeti.GroupPresentation.generatorCount, TauCeti.Sporadic.co1Presentation_generatorNames]
+  simp [TauCeti.Sporadic.co1Presentation_generatorCount]
 
 theorem lceEntry_eq (w : List (ℕ × Bool)) : CFSG.KC.Co1Top.lceEntry w = Co2B.ent w := by
   unfold CFSG.KC.Co1Top.lceEntry Co2B.ent

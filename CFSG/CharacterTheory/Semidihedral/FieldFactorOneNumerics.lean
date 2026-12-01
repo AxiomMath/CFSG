@@ -383,7 +383,7 @@ theorem principal_quotient_bounds (p : ℕ) (hp : p.Prime) (hpodd : Odd p) (m : 
     (2 / 5 : ℚ) < (a₁ - e * q) ^ 2 / (a₁ * (1 + a₁)) ∧
       (2 / 5 : ℚ) < (a₂ + e * q) ^ 2 / (a₂ * (1 + a₂)) := by
   have _ := hp; have _ := hm; have _ := hkpow; have _ := hqe; have _ := h₃
-  have hqodd : Odd q := hq ▸ ((Int.odd_coe_nat p).mpr hpodd).pow
+  have hqodd : Odd q := hq ▸ ((Int.odd_natCast p).mpr hpodd).pow
   have heq : Odd (e * q) := by rcases he with rfl | rfl <;> simpa using hqodd
   have ha₁ : Odd a₁ := odd_of_modEq_eight_mul hc₁ (by
     obtain ⟨r, hr⟩ := heq

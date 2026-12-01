@@ -86,9 +86,9 @@ theorem mem_normalizer_of_sylowOf_conj {r : ℕ} [hr : Fact r.Prime] (hrA : r �
   rw [mem_normalizer_iff]
   intro y
   have e1 : y ∈ A ↔ y * (g⁻¹ * z * g) = (g⁻¹ * z * g) * y := by
-    rw [← hCw, mem_centralizer_singleton_iff]
+    rw [← hCw, mem_centralizer_singleton_iff, commute_iff_eq]
   have e2 : g * y * g⁻¹ ∈ A ↔ (g * y * g⁻¹) * z = z * (g * y * g⁻¹) := by
-    rw [← hCz, mem_centralizer_singleton_iff]
+    rw [← hCz, mem_centralizer_singleton_iff, commute_iff_eq]
   rw [e1, e2]
   constructor
   · intro hy
@@ -124,7 +124,7 @@ theorem mem_normalizer_of_conj_mem_zOf {x g : G} (hxA : x ∈ A) (hx1 : x ≠ 1)
   rw [← hC, mem_centralizer_singleton_iff]
   have hc := commute_of_mem_sylowOf_of_ne (A := A) hrp hy hxP
   have := hc.map (MulAut.conj g⁻¹)
-  simpa [MulAut.conj_apply, mul_assoc] using this.eq
+  simpa [MulAut.conj_apply, mul_assoc] using this
 
 theorem mem_normalizer_of_mem_zOf_conj {z g : G} (hz : z ∈ zOf A) (hz1 : z ≠ 1)
     (hgz : g⁻¹ * z * g ∈ A) : g ∈ normalizer (A : Set G) := by

@@ -101,8 +101,8 @@ theorem exists_plus4_block (hR : R.Nondegenerate) (hdim : Module.finrank (ZMod 3
     obtain ⟨A, B, hA, hB, hfix⟩ := exists_fixing_pair _ hX
     refine ⟨A, B, hA, hB, ?_⟩
     show ((Φ (leftMulHom A) * Φ (rightMulHom B) : OGroup R) : U ≃ₗ[ZMod 3] U) a = a
-    rw [← map_mul, QuadraticMap.IsometryEquiv.coe_orthogonalGroupCongr_apply, leftRight_apply, hfix]
-    exact LinearEquiv.apply_symm_apply _ _
+    rw [← map_mul, QuadraticMap.IsometryEquiv.coe_orthogonalGroupCongr_apply, leftRight_apply]
+    exact (congrArg e hfix).trans (QuadraticMap.IsometryEquiv.apply_symm_apply e a)
   · intro A B hA hB
     refine ⟨fun h => leftRight_ne_one hA hB (Φ.injective ?_),
       fun h => leftRight_ne_piOrth hA hB (Φ.injective ?_)⟩

@@ -126,8 +126,9 @@ theorem octadIsolation :
   have hcentral : ∀ s ∈ monoSub (sylowP : Subgroup AutPerm), s * y' = y' * s := by
     intro s hs
     have hmem := hSy (Subgroup.mem_map_of_mem ψ hs)
-    rw [mem_centralizer_singleton_iff, ← hy', ← map_mul, ← map_mul] at hmem
-    exact hψ hmem
+    have hmem' := (Subgroup.mem_centralizer_singleton_iff.mp hmem).eq
+    rw [← hy', ← map_mul, ← map_mul] at hmem'
+    exact hψ hmem'
   have hcount : sqCount (monoSub (sylowP : Subgroup AutPerm)) y' =
       sqCount (monoSub (sylowP : Subgroup AutPerm)) negOneO := by
     rw [← hy', ← hψz, sqCount_map ψ hψ, sqCount_map ψ hψ] at hsq

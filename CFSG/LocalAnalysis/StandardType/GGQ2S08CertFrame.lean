@@ -84,7 +84,7 @@ theorem movesB_of_conj {x : Vn n} {u w : Vn n ≃ₗ[ZMod 3] Vn n} (hwx : w x = 
     exact hwx.symm
   have hval : letApp (c, a) x = w (u x) := by
     have := congrArg (fun T : Vn n ≃ₗ[ZMod 3] Vn n => T x) hconj
-    simp only [LinearEquiv.mul_apply, hwx', refl_apply] at this
+    simp only [mul_apply_eq_comp, hwx', refl_apply] at this
     exact this.symm
   have hws : w.symm x = x := by
     rw [LinearEquiv.symm_apply_eq]

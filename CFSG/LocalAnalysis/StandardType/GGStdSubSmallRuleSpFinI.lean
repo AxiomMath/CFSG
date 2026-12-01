@@ -69,7 +69,7 @@ theorem fixedFactor_fix_range {x d : StatedSp m K}
       rw [LinearMap.mem_ker.mp this, map_zero]
     · have hmem : (spEnd x - 1) u ∈ primaryComponent (spEnd x) k := by
         have := apply_mem_primaryComponent (Commute.refl (spEnd x)) hu
-        simp only [LinearMap.sub_apply, Module.End.one_apply]
+        simp only [LinearMap.sub_apply, one_apply_eq_self]
         exact Submodule.sub_mem _ this hu
       exact (mem_spSupported.mp hd').2 k hk (fun h => hk1 (Set.mem_singleton_iff.mp h)) _ hmem
   · simp
@@ -101,7 +101,7 @@ theorem commute_of_fix_fixedFactor {x b d : StatedSp m K} (hx3 : x ^ 3 = 1)
     fixedFactor_fix_range blocks hd _ (LinearMap.mem_range_self _ u)
   have hdbw : spEnd d (spEnd b ((spEnd x - 1) u)) = spEnd b ((spEnd x - 1) u) :=
     fixedFactor_fix_range blocks hd _ hbw
-  simp only [Module.End.mul_apply, map_add]
+  simp only [mul_apply_eq_comp, map_add]
   rw [hdw, hb _ hdv₁, hb _ hv₁, hdbw]
 
 omit [Finite K] [CharP K 2] in

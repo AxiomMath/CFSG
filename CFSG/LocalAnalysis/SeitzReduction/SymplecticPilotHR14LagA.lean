@@ -23,7 +23,7 @@ theorem omegaInvRadical_mul_apply {W : Submodule K V}
     rw [polar_comm]
     exact hW w hw _ (hg'.2.1 x)
   rw [map_sub] at hS
-  rw [LinearEquiv.mul_apply, show g (g' x) = (g (g' x) - g x) + g x by abel, hS]
+  rw [mul_apply_eq_comp, show g (g' x) = (g (g' x) - g x) + g x by abel, hS]
   abel
 
 theorem eichler_mem_omegaO2Cent_of_partner [Finite K] [CharP K 2] [FiniteDimensional K V]

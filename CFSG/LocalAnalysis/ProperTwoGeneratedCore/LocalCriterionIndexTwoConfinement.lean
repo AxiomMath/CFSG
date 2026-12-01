@@ -80,7 +80,7 @@ theorem sylow_involution_centralizer_escape_of_not_strongly_embedded
     apply Subgroup.mem_centralizer_singleton_iff.mpr
     have hh := congrArg (MulAut.conj (a : G)⁻¹)
       (Subgroup.mem_centralizer_singleton_iff.mp hc)
-    simpa only [map_mul, MulAut.conj_apply, inv_inv, v] using hh
+    simpa only [Commute, SemiconjBy, map_mul, MulAut.conj_apply, inv_inv, v] using hh
   have hmem := H.mul_mem (H.mul_mem a.property (hvcentral hconj)) (H.inv_mem a.property)
   simpa only [mul_assoc, mul_inv_cancel_left, mul_inv_cancel_right,
     mul_inv_cancel, mul_one] using hmem

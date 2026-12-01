@@ -37,7 +37,7 @@ theorem rho_triv_of_W_proof (hR : Red28 W K S) {a : X} {U₁ U₂ : Subgroup X}
   rw [hu] at this
   have h2 : p = (ρ ⟨k, Subgroup.mem_sup_left k.2⟩ : P →ₗ[ZMod 2] P) p := by
     simpa using this
-  rw [Units.val_one, Module.End.one_apply]
+  rw [Units.val_one, one_apply_eq_self]
   exact h2.symm
 
 omit [Finite X] in
@@ -52,7 +52,7 @@ theorem rho_nontriv {V U₁ U₂ : Subgroup X} {a : X} (hb : SFBase K V U₁ U�
   have hk' : k * x⁻¹ * k⁻¹ ∈ U₁ := hb.inv₁ k hk x⁻¹ hx'
   have h2 := hd.equiv ⟨k, Subgroup.mem_sup_left hk⟩ ⟨x⁻¹, hx'⟩ ⟨_, hk'⟩ rfl
   rw [h1] at h2
-  simp only [Units.val_one, Module.End.one_apply, ofAdd_toAdd] at h2
+  simp only [Units.val_one, one_apply_eq_self, ofAdd_toAdd] at h2
   have h3 : φ (⟨x, hx⟩ * ⟨k * x⁻¹ * k⁻¹, hk'⟩) = 1 := by
     rw [map_mul, h2]
     have : (⟨x, hx⟩ : ↥U₁) * ⟨x⁻¹, hx'⟩ = 1 := Subtype.ext (by simp)
@@ -235,7 +235,7 @@ theorem aM_normal_closure {K : Subgroup X} {a : X} (ha2 : a ^ 2 = 1)
   have hD : ∀ k ∈ K, ⁅k, a⁆ ∈ D := by
     intro k hk
     refine ⟨⁅(⟨k, Subgroup.mem_sup_left hk⟩ : ↥(Mof K a)), aM K a⁆, ?_, rfl⟩
-    exact T.mul_mem (Subgroup.Normal.conj_mem inferInstance _ haT _) (T.inv_mem haT)
+    exact T.mul_mem (Subgroup.Normal.conj_mem (H := T) _ haT _) (T.inv_mem haT)
   have hKD : K ≤ D := CoreLattice.K_le_of_comm ha2 hKc hD
   have haD : a ∈ D := ⟨aM K a, haT, rfl⟩
   have hMD : Mof K a ≤ D := sup_le hKD ((Subgroup.zpowers_le).2 haD)

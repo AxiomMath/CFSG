@@ -58,7 +58,7 @@ theorem theta_pow_single {j : Fin Tag.E6.rank} (hj : j ∈ d4Support) (m : ℕ) 
     have hK : (Pi.single (gam^[m] j) 1 : Fin Tag.E6.rank → ℤ) ∈ kernelRoots d4Gen.χ := by
       rw [kernelRoots_d4Gen]
       exact single_mem_parabolicRoots hjm
-    rw [pow_succ', Module.End.mul_apply, ih, d4Gen_theta_toReal hK, permLattice_gam_single,
+    rw [pow_succ', mul_apply_eq_comp, ih, d4Gen_theta_toReal hK, permLattice_gam_single,
       Function.iterate_succ_apply']
 
 theorem thetaOrbit_single {j : Fin Tag.E6.rank} (hj : j ∈ d4Support) :

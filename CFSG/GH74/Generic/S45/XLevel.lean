@@ -86,13 +86,13 @@ theorem normalizer_sup_eq (hRK : R ≤ K) (hzc : ∀ g : X, g * z = z * g) (hzz 
     constructor
     · intro hg
       have h1 : n * g * n⁻¹ ∈ R ⊔ zpowers z := (hn g).1 (mem_sup_left hg)
-      have h2 : n * g * n⁻¹ ∈ K := Subgroup.Normal.conj_mem inferInstance g (hRK hg) n
+      have h2 : n * g * n⁻¹ ∈ K := Subgroup.Normal.conj_mem g (hRK hg) n
       rw [← hSK]
       exact ⟨h1, h2⟩
     · intro hg
       have h1 : g ∈ R ⊔ zpowers z := (hn g).2 (mem_sup_left hg)
       have h2 : g ∈ K := by
-        have := Subgroup.Normal.conj_mem inferInstance (n * g * n⁻¹) (hRK hg) n⁻¹
+        have := Subgroup.Normal.conj_mem (n * g * n⁻¹) (hRK hg) n⁻¹
         have e : n⁻¹ * (n * g * n⁻¹) * n⁻¹⁻¹ = g := by group
         rwa [e] at this
       rw [← hSK]
@@ -202,7 +202,7 @@ theorem card_aut_eq_21 (hR8 : Nat.card ↥R = 8) (hRsq : ∀ x : ↥R, x * x = 1
       · exact (normalizer (R : Set X)).mul_mem
           ((normalizer (R : Set X)).mul_mem n.2 (hN₀le m.2))
           ((normalizer (R : Set X)).inv_mem n.2)
-      · exact Subgroup.Normal.conj_mem inferInstance (m : X) m.2.2 n
+      · exact Subgroup.Normal.conj_mem (m : X) m.2.2 n
     refine ⟨⟨(n : X) * (m : X) * (n : X)⁻¹, hm'⟩, ?_⟩
     simp only [ρ₀, MonoidHom.comp_apply]
     rw [← map_inv, ← map_mul, ← map_mul]

@@ -36,7 +36,7 @@ theorem exists_mem_subgroup_apply_eq_smul_of_polar_ne_zero'
   have h1 := eichler_apply_eq_of_polar_eq P.Q_e hQz'.symm P.polar_ef hz'1 one_ne_zero
   refine ⟨eichler Q P.e ((1 : K)⁻¹ • (z' - P.f)) * g₀, mul_mem (hU _ hw) hg₀, c₀ * b⁻¹,
     mul_ne_zero hc₀ (inv_ne_zero hez), ?_⟩
-  rw [LinearEquiv.mul_apply, hg₀f, map_smul, h1, hz', smul_smul]
+  rw [mul_apply_eq_comp, hg₀f, map_smul, h1, hz', smul_smul]
 
 variable {P}
 
@@ -71,7 +71,7 @@ theorem exists_mem_subgroup_apply_eq_smul' (hQ : (polarBilin Q).Nondegenerate)
   obtain ⟨g₂, hg₂, c₂, hc₂, h₂⟩ :=
     exists_mem_subgroup_apply_eq_smul_of_polar_ne_zero' P H hU hW hQ₁ hE₁
   refine ⟨g₁ * g₂, mul_mem hg₁ hg₂, c₂, hc₂, ?_⟩
-  rw [LinearEquiv.mul_apply, h₂, map_smul, LinearEquiv.apply_inv_apply']
+  rw [mul_apply_eq_comp, h₂, map_smul, LinearEquiv.apply_inv_apply']
 
 theorem elementaryGroup_le_of_subgroup' (hQ : (polarBilin Q).Nondegenerate)
     (hH : H ≤ TauCeti.QuadraticMap.orthogonalGroup Q)
@@ -150,7 +150,7 @@ theorem elementaryGroup_le_join_of_decomp (hodd : Odd (Nat.card K))
   have hs : Q a * s * 1 = 1 := by rw [hs_def, mul_inv_cancel₀ hca, mul_one]
   have hweyl : (eichler Q P.e (s • a) * eichler Q P.f ((1 : K) • a) * eichler Q P.e (s • a)) P.e =
       (-((1 : K) ^ 2 * Q a)) • P.f := by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, eichler_e_apply_e, eichler_f_apply_e P haP,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, eichler_e_apply_e, eichler_f_apply_e P haP,
       map_sub, map_add, map_smul, map_smul, eichler_e_apply_e, eichler_e_apply_a P haP,
       eichler_e_apply_f P haP]
     match_scalars

@@ -196,7 +196,7 @@ theorem conj_mem_sup_p (hK : P5KFacts) (hG : P5Global G) (hloc : D1Local p P M)
   have hZc : Z ≤ centralizer ({xb} : Set (M ⧸ O)) := by
     intro z hz
     obtain ⟨t, rfl⟩ := (hZmem z).mp hz
-    rw [mem_centralizer_singleton_iff]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq]
     simp only [hρ, hxb]
     rw [← map_mul, ← map_mul]
     congr 1

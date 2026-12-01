@@ -56,11 +56,11 @@ end Polar
 section Group
 
 theorem LinearEquiv.apply_inv_apply' (g : V ≃ₗ[K] V) (v : V) : g (g⁻¹ v) = v := by
-  rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+  rw [← mul_apply_eq_comp, mul_inv_cancel]
   rfl
 
 theorem LinearEquiv.inv_apply_apply' (g : V ≃ₗ[K] V) (v : V) : g⁻¹ (g v) = v := by
-  rw [← LinearEquiv.mul_apply, inv_mul_cancel]
+  rw [← mul_apply_eq_comp, inv_mul_cancel]
   rfl
 
 theorem ext_apply {g h : V ≃ₗ[K] V} (H : ∀ v, g v = h v) : g = h :=
@@ -77,7 +77,7 @@ def scalars : Subgroup (V ≃ₗ[K] V) where
   one_mem' := ⟨1, fun v => by simp⟩
   mul_mem' := by
     rintro g h ⟨c, hc⟩ ⟨d, hd⟩
-    exact ⟨d * c, fun v => by rw [LinearEquiv.mul_apply, hd, map_smul, hc, smul_smul]⟩
+    exact ⟨d * c, fun v => by rw [mul_apply_eq_comp, hd, map_smul, hc, smul_smul]⟩
   inv_mem' := by
     rintro g ⟨c, hc⟩
     refine ⟨c⁻¹, fun v => ?_⟩
@@ -97,7 +97,7 @@ theorem mem_scalars {g : V ≃ₗ[K] V} : g ∈ scalars K V ↔ ∃ c : K, ∀ v
 theorem commute_of_mem_scalars {g : V ≃ₗ[K] V} (hg : g ∈ scalars K V) (h : V ≃ₗ[K] V) :
     g * h = h * g := by
   obtain ⟨c, hc⟩ := hg
-  exact LinearEquiv.ext fun v => by rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hc, hc,
+  exact LinearEquiv.ext fun v => by rw [mul_apply_eq_comp, mul_apply_eq_comp, hc, hc,
     map_smul]
 
 instance scalars_normal : (scalars K V).Normal where

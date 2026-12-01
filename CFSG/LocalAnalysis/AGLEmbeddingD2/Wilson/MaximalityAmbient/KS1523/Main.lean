@@ -154,8 +154,13 @@ theorem ks1523HJTwo_holds :
     have hP'card : Nat.card (P' : Subgroup ↥L) = 27 := by
       rw [Sylow.card_eq_multiplicity, hcardL]
       have : (604800 : ℕ).factorization 3 = 3 := by
-        rw [Nat.factorization_def _ Nat.prime_three]
-        decide +kernel
+        have h3 : 3 ≤ (604800 : ℕ).factorization 3 :=
+          (Nat.prime_three.pow_dvd_iff_le_factorization (by norm_num)).1 (by norm_num)
+        have h4 : ¬ (4 ≤ (604800 : ℕ).factorization 3) := fun h => by
+          have : 3 ^ 4 ∣ (604800 : ℕ) :=
+            (Nat.prime_three.pow_dvd_iff_le_factorization (by norm_num)).2 h
+          norm_num at this
+        omega
       rw [this]; norm_num
     have := Subgroup.card_dvd_of_le hP'C
     rw [hP'card, ← KF148Sig.card_centralizer_singleton_mulEquiv ε zL] at this
@@ -174,6 +179,7 @@ theorem ks1523HJTwo_holds :
     rw [← hCeq, mem_centralizer_singleton_iff]
     have hgz := mem_centralizer_singleton_iff.1 hg.2
     have : gL * zL = zL * gL := Subtype.ext hgz
+    show ε gL * ε zL = ε zL * ε gL
     rw [← map_mul, ← map_mul, this]
   have hcent := inf_centralizer_z_le_centralizer hS'2 hS'N ⟨hgS, hgC⟩
   have := mem_centralizer_iff.1 hcent (ε hL') hhS

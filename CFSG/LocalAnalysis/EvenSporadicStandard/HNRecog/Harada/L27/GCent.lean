@@ -89,7 +89,7 @@ theorem normalizes_Cgrp_of_commute_vbar (h : Setting25 G t z z₁ ι zv R0 F)
       ((rhoX h ((rho0 h).rangeRestrict g)) (toW h a hR)) =
     (rhoX h ((rho0 h).rangeRestrict g)) (toW h a hR)
   have h1 := congrArg (fun e : Wsp h ≃ₗ[ZMod 2] Wsp h => e (toW h a hR)) hcomm
-  simp only [LinearEquiv.mul_apply] at h1
+  simp only [mul_apply_eq_comp] at h1
   rw [A0W_fixed_by_vbar h hn hu] at h1
   exact h1.symm
 

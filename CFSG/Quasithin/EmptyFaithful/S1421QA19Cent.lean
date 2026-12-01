@@ -20,8 +20,9 @@ theorem card_centralizer_mulEquiv {X Y : Type*} [Group X] [Group Y] (φ : X ≃*
     Nat.card (Subgroup.centralizer ({t} : Set X)) =
       Nat.card (Subgroup.centralizer ({φ t} : Set Y)) := by
   refine Nat.card_congr
-    { toFun := fun x => ⟨φ x, Subgroup.mem_centralizer_singleton_iff.mpr (by
-        rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp x.2])⟩
+    { toFun := fun x =>
+        ⟨φ x, Subgroup.mem_centralizer_singleton_iff.mpr
+          ((Subgroup.mem_centralizer_singleton_iff.mp x.2).map φ)⟩
       invFun := fun y => ⟨φ.symm y, Subgroup.mem_centralizer_singleton_iff.mpr (by
         apply φ.injective
         rw [map_mul, map_mul, MulEquiv.apply_symm_apply]

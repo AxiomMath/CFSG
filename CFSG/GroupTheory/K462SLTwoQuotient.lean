@@ -174,7 +174,7 @@ private theorem false_of_pRank_le_one_of_abelian_quotient {P U : Type} [Group P]
     have hcommidx : (commutator P).index ≤ 4 :=
       CFSG.GH74.Uniqueness.SU.K.R4.L82.index_commutator_le_four
         (n := 2 ^ (n - 2)) h2n eQ
-    have hkerle : commutator P ≤ f.ker := Abelianization.commutator_subset_ker f
+    have hkerle : commutator P ≤ f.ker := Group.Abelianization.commutator_le_ker f
     have h1 : f.ker.index ≤ (commutator P).index := Subgroup.index_antitone hkerle
     have h2 : f.ker.index = Nat.card U := by
       rw [Subgroup.index_ker]
@@ -247,11 +247,12 @@ private theorem false_of_card_eq_of_lieModel_psl_two {H S : Type} [Group H] [Fin
       calc 1 < 2 ^ m := h2
         _ ≤ (2 ^ m) ^ 2 := Nat.le_self_pow (by norm_num) _
     exact Nat.sub_ne_zero_of_lt h4
-  have hval := congrArg (padicValNat 2) hcard
-  rw [padicValNat_base_pow_mul (p := 2) (n := (2 ^ n) ^ 2 - 1) (by norm_num) hne_n n,
-      padicValNat_base_pow_mul (p := 2) (n := (2 ^ m) ^ 2 - 1) (by norm_num) hne_m m,
-      padicValNat.eq_zero_of_not_dvd hoddn.not_two_dvd_nat,
-      padicValNat.eq_zero_of_not_dvd hoddm.not_two_dvd_nat] at hval
+  have hval : multiplicity 2 (2 ^ n * ((2 ^ n) ^ 2 - 1)) =
+      multiplicity 2 (2 ^ m * ((2 ^ m) ^ 2 - 1)) := congrArg (multiplicity 2) hcard
+  rw [multiplicity_base_pow_mul (p := 2) (n := (2 ^ n) ^ 2 - 1) (by norm_num) hne_n n,
+      multiplicity_base_pow_mul (p := 2) (n := (2 ^ m) ^ 2 - 1) (by norm_num) hne_m m,
+      multiplicity_eq_zero_of_not_dvd hoddn.not_two_dvd_nat,
+      multiplicity_eq_zero_of_not_dvd hoddm.not_two_dvd_nat] at hval
   have hnm : n = m := by omega
   subst hnm
   exact (Nat.not_odd_iff_even.mpr hme) hn

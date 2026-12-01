@@ -25,7 +25,7 @@ theorem map_centralizer_singleton {M' : Type*} [Group M'] (e : M ≃* M') (d : M
   simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨y, hy, rfl⟩
-    rw [← map_mul, ← map_mul, hy]
+    simpa using hy.map e.toMonoidHom
   · intro hx
     refine ⟨e.symm x, ?_, by simp⟩
     apply e.injective

@@ -157,8 +157,8 @@ theorem jointProj_apply_of_mem (h2 : (2 : K) ≠ 0) {t : Bool × Bool} {v : V}
   have h4 := four_ne_zero_of_two_ne_zero h2
   have key : jointProj f g s v = ((4 : K)⁻¹ * ((1 + signOf K s.1 * signOf K t.1) *
       (1 + signOf K s.2 * signOf K t.2))) • v := by
-    simp only [jointProj, LinearMap.smul_apply, Module.End.mul_apply, LinearMap.add_apply,
-      Module.End.one_apply, map_add, map_smul, hfv, hgv, smul_smul]
+    simp only [jointProj, LinearMap.smul_apply, mul_apply_eq_comp, LinearMap.add_apply,
+      one_apply_eq_self, map_add, map_smul, hfv, hgv, smul_smul]
     module
   rw [key]
   have h44 : (4 : K)⁻¹ * 4 = 1 := inv_mul_cancel₀ h4

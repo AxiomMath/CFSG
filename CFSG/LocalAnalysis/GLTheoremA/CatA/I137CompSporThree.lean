@@ -181,7 +181,7 @@ theorem sporTypes_notList93_three
         · exact not_isList93_of_sporadic (s := .Fi24Prime) hN2 ⟨3, by simp [k2Spor]⟩ ⟨e⟩
         · exact not_isList93_of_sporadic (s := .Th) hN2 ⟨3, by simp [k2Spor]⟩ ⟨e⟩)
   | M12 | M22 | M23 | M24 | J1 | J2 | J4 | HS | He | Ru | Co1 | HN =>
-    simp only [k2Spor] at hname; try omega
+    exact absurd hname (by simp only [k2Spor]; decide)
 
 end RowCertificates
 

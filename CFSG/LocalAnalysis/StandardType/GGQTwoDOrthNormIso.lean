@@ -63,7 +63,7 @@ theorem TBJOmData.exists_normFamily {Q : QuadraticForm K V} {p : ℕ} [Fact p.Pr
     | succ n ih =>
         intro x
         calc (Δ.c ^ (n + 1)) (ψ x)
-            = (Δ.c ^ n) (Δ.c (ψ x)) := by rw [pow_succ, LinearEquiv.mul_apply]
+            = (Δ.c ^ n) (Δ.c (ψ x)) := by rw [pow_succ, mul_apply_eq_comp]
           _ = (Δ.c ^ n) (ψ (ζ * x)) := by rw [← hψ x]
           _ = ψ (ζ ^ n * (ζ * x)) := ih (ζ * x)
           _ = ψ (ζ ^ (n + 1) * x) := by rw [pow_succ, mul_assoc]

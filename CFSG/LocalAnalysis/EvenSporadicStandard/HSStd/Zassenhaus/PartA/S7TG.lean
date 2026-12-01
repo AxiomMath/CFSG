@@ -48,8 +48,7 @@ theorem s7tg_map_conj (M : Subgroup ↥N) (t : ↥N) (ht2 : t * t = 1)
       rw [ht]
       calc t * (t * m * t) * t = (t * t) * m * (t * t) := by simp only [mul_assoc]
         _ = m := by rw [ht2]; simp
-    simp only [Subgroup.coe_subtype, Subgroup.coe_mul,
-      Subgroup.coe_inv]
+    simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv]
     have := congrArg (fun x : ↥N => (x : G)) h1
     simpa using this
 
@@ -80,7 +79,7 @@ theorem s7tg_map_mono {M M' : Subgroup ↥N} (h : M ≤ M') :
 theorem s7tg_conj_mem_map (M : Subgroup ↥N) [M.Normal] {x : G} (hx : x ∈ N) {e : G}
     (he : e ∈ M.map N.subtype) : x * e * x⁻¹ ∈ M.map N.subtype := by
   obtain ⟨m, hm, rfl⟩ := he
-  refine ⟨⟨x, hx⟩ * m * ⟨x, hx⟩⁻¹, Subgroup.Normal.conj_mem inferInstance m hm _, ?_⟩
+  refine ⟨⟨x, hx⟩ * m * ⟨x, hx⟩⁻¹, Subgroup.Normal.conj_mem m hm _, ?_⟩
   simp
 
 end Generic

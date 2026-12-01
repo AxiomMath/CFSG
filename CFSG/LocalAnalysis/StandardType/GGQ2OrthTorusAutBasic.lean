@@ -25,7 +25,7 @@ private lemma otb_castAdd_ne_natAdd {n m : ℕ} (a : Fin n) (b : Fin m) :
 private lemma otb_orientEquiv_mul_self {m : ℕ} (e : PlaneRaw.V m) :
     PlaneRaw.orientEquiv m e * PlaneRaw.orientEquiv m e = 1 := by
   ext w k
-  simp only [LinearEquiv.mul_apply, PlaneRaw.orientEquiv, LinearEquiv.piCongrRight_apply]
+  simp only [mul_apply_eq_comp, PlaneRaw.orientEquiv, LinearEquiv.piCongrRight_apply]
   split_ifs <;> simp
 
 private lemma otb_orientEquiv_inv {m : ℕ} (e : PlaneRaw.V m) :
@@ -47,7 +47,7 @@ private lemma otb_swapTwist_apply {m : ℕ} (e w : PlaneRaw.V m) (i j : Fin m) (
       (if e k = -1 then (-1 : PlaneRaw.F) else 1) *
         (if e (Equiv.swap i j k) = -1 then (-1 : PlaneRaw.F) else 1) *
           w (Equiv.swap i j k) := by
-  rw [PlaneRaw.swapTwist, LinearEquiv.mul_apply, LinearEquiv.mul_apply, otb_orientEquiv_inv,
+  rw [PlaneRaw.swapTwist, mul_apply_eq_comp, mul_apply_eq_comp, otb_orientEquiv_inv,
     otb_orientEquiv_apply, otb_swapEquiv_apply, otb_orientEquiv_apply]
   ring
 
@@ -93,7 +93,7 @@ theorem mul_mem_oTorusAut {X : Subgroup ↥(omegaQ (K := K) t δ)}
   obtain ⟨y, hy, hyφ⟩ := hφ
   obtain ⟨z, hz, hzψ⟩ := hψ
   refine ⟨y * z, X.mul_mem hy hz, fun u => ?_⟩
-  rw [LinearEquiv.mul_apply, ← hyφ, ← hzψ]
+  rw [mul_apply_eq_comp, ← hyφ, ← hzψ]
   simp only [Subgroup.coe_mul]
   group
 
@@ -104,7 +104,7 @@ theorem inv_mem_oTorusAut {X : Subgroup ↥(omegaQ (K := K) t δ)}
   refine ⟨y⁻¹, X.inv_mem hy, fun u => ?_⟩
   have h := hyφ (φ⁻¹ u)
   have hu : φ (φ⁻¹ u) = u := by
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+    rw [← mul_apply_eq_comp, mul_inv_cancel]
     rfl
   rw [hu] at h
   rw [← h]

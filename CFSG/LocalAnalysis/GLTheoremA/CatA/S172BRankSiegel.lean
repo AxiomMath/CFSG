@@ -55,7 +55,7 @@ theorem subgroupOf_rootGroup_ne_bot [FiniteDimensional (ZMod 2) V]
   rw [hbot, Subgroup.mem_bot] at h1
   have h2 : eichler Q e a = 1 := congrArg Subtype.val h1
   have h3 := congrArg (fun g : V ≃ₗ[ZMod 2] V => g f) h2
-  simp only [eichler_apply he hea, hfe, hfa, ha, LinearEquiv.coe_one, id_eq, one_smul, mul_one,
+  simp only [eichler_apply he hea, hfe, hfa, ha, FunLike.coe_one_eq_id, id_eq, one_smul, mul_one,
     zero_add] at h3
   have h4 : a = e := by
     have : a - e = 0 := by
@@ -86,7 +86,7 @@ theorem mem_normalizer_subgroupOf_rootGroup {e : V} {g : ↥(orthDerived Q)}
     calc ((g⁻¹ : ↥(orthDerived Q)) : V ≃ₗ[ZMod 2] V) e
         = ((g⁻¹ : ↥(orthDerived Q)) : V ≃ₗ[ZMod 2] V) ((g : V ≃ₗ[ZMod 2] V) e) := by rw [hg]
       _ = e := by
-        rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, inv_mul_cancel, Subgroup.coe_one]
+        rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, inv_mul_cancel, Subgroup.coe_one]
         rfl
   have := key g⁻¹ hginv _ hh
   simpa [mul_assoc] using this

@@ -429,6 +429,7 @@ theorem simpleSourceTensorAction_of (hA5 : MixedA5RankBudget) :
       ∃ a b : ↥Y ⧸ CFSG.pCore 2 ↥Y, a * b ≠ b * a := by
     rcases hsimp with hY5 | hY3
     · obtain ⟨e5⟩ := hY5
+      have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
       obtain ⟨a, b, hab⟩ := alternatingGroup_five_noncomm
       refine ⟨e5.isSimpleGroup, e5.symm a, e5.symm b, fun hc => hab ?_⟩
       have h1 := congrArg e5 hc

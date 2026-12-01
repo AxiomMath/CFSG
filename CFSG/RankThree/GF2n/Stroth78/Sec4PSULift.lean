@@ -82,7 +82,9 @@ theorem exists_lift_oddOrderClosure {X : Type*} [Group X] [Finite X]
     · rintro _ ⟨y, ⟨hyY, hyc0⟩, rfl⟩
       refine ⟨⟨y, hyY, rfl⟩, ?_⟩
       have hyc : y * d = d * y := Subgroup.mem_centralizer_singleton_iff.1 hyc0
-      exact Subgroup.mem_centralizer_singleton_iff.2 (by rw [← map_mul, hyc, map_mul])
+      refine Subgroup.mem_centralizer_singleton_iff.2 ?_
+      show π y * π d = π d * π y
+      rw [← map_mul, hyc, map_mul]
   rw [hCmap, ← Subgroup.map_commutator, ← Subgroup.map_commutator] at hW₁
   set J₀ := ⁅⁅C, C⁆, ⁅C, C⁆⁆ ⊓ W₁.comap π with hJ₀
   refine ⟨CFSG.GroupTheory.oddOrderClosure J₀,

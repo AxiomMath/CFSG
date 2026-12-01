@@ -52,7 +52,8 @@ theorem rk_autSub_add_rk_inf {A : Subgroup (MulAut V)} {U : Subgroup V} (hA : A 
     rk (autSub A U) + rk ↥(A ⊓ centSub U) = rk A := by
   have := card_autSub_mul hA
   unfold rk
-  rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', this]
+  simp only [Nat.padicValNat_def]
+  rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', this]
 
 theorem rkIdx_autSub_add {A : Subgroup (MulAut V)} {U : Subgroup V} (hA : A ≤ stabSub U) :
     rkIdx (fixV (autSub A U)) + rk ↥(U ⊓ fixV A) = rk U := by

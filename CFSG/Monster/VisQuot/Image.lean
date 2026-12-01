@@ -46,7 +46,7 @@ theorem modTwoUnit_mem_Kvis
   obtain ⟨g', -, rfl⟩ := mem_Hvis.1 (Kvis_le_Hvis hk)
   have hkf' : modTwoEnd g' twoΩCls = modTwoEnd g twoΩCls := hkf
   have hfix : modTwoEnd (g * g'⁻¹) twoΩCls = twoΩCls := by
-    rw [modTwoEnd_mul, Module.End.mul_apply, ← hkf', modTwoEnd_inv_apply]
+    rw [modTwoEnd_mul, mul_apply_eq_comp, ← hkf', modTwoEnd_inv_apply]
   have hN : modTwoUnit (g * g'⁻¹) ∈ Nvis :=
     Nvis_eq_range_monoHom ▸ (modTwoEnd_twoΩCls_eq_iff _).1 hfix
   have e : modTwoUnit g = modTwoUnit g' * modTwoUnit (g * g'⁻¹) := by
@@ -120,13 +120,13 @@ theorem eq_one_of_forall_frameDelta {u : GLV} (hu : ∀ x ∈ frameDelta, u • 
     have hx : modTwoEnd p.1.2 twoΩCls ∈ frameDelta :=
       (modTwoEnd_mem_frameDelta_iff _).2 twoΩCls_mem_frameDelta
     show ((u : Module.End (ZMod 2) L2) - 1) (modTwoEnd p.1.2 twoΩCls) = 0
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     exact hu _ hx
   rw [span_orbit_twoΩCls, top_le_iff] at hspan
   refine Units.ext (LinearMap.ext fun x => ?_)
   have hx : x ∈ W := hspan ▸ Submodule.mem_top
   have := LinearMap.mem_ker.1 hx
-  rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at this
+  rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at this
   exact this
 
 theorem eq_one_of_forall_frameDelta_actQ {x : OLq}

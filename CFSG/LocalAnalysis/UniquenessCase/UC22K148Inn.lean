@@ -87,14 +87,14 @@ theorem sub_mem_of_inducesInner {L B : Subgroup G} (hcen : ∀ x ∈ L, (∀ y �
       obtain ⟨hvY, hvc⟩ := (hmemW v).1 hv
       refine (hmemW _).2 ⟨hY h hh v hvY, ?_⟩
       have : ρ c (ρ h v) - ρ h v = ρ h (ρ c v - v) := by
-        rw [map_sub, ← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, hhc]
+        rw [map_sub, ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, hhc]
       rw [this]
       exact hZ h hh _ hvc
     exact isInvariant_sup (fun h hh => key h (Subgroup.mem_sup_left hh) (hcL h hh).symm)
       (fun h hh => key h (Subgroup.mem_sup_right hh) (hcB h hh))
   have hZW : Z ≤ W := fun z hz => (hmemW z).2 ⟨hZY hz, Z.sub_mem (hZc z hz) hz⟩
   have hcc : ∀ v, ρ c (ρ c v) = v := fun v => by
-    rw [← Module.End.mul_apply, ← map_mul, hc2, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, hc2, map_one, one_apply_eq_self]
   have hcY : ∀ y ∈ Y, ρ c y - y ∈ Z := by
     intro y hy
     rcases hirr W hWinv hZW inf_le_left with hWe | hWe
@@ -111,7 +111,7 @@ theorem sub_mem_of_inducesInner {L B : Subgroup G} (hcen : ∀ x ∈ L, (∀ y �
   intro y hy
   have hbc : b = l * c := by rw [hc]; group
   have h0 : ρ b y - ρ l y = ρ l (ρ c y - y) := by
-    rw [hbc, map_mul, Module.End.mul_apply, map_sub]
+    rw [hbc, map_mul, mul_apply_eq_comp, map_sub]
   rw [h0]
   exact hZ l (Subgroup.mem_sup_left hl) _ (hcY y hy)
 
@@ -146,7 +146,7 @@ theorem sub_mem_of_finrank_eq_succ [Finite V] {H : Subgroup G} {Y Z : Submodule 
   have hq0 : (Submodule.Quotient.mk ⟨y, hy⟩ : SecQ Y Z) ≠ 0 := fun h0 =>
     hyZ ((Submodule.Quotient.mk_eq_zero (Z.comap Y.subtype) (x := ⟨y, hy⟩)).1 h0)
   have hfr : finrank (ZMod 2) (SecQ Y Z) = 1 := by rw [finrank_secQ hZY]; omega
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' _ hq0).1 hfr
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' _ hq0).1 hfr
     (secHom hY hZ ⟨h, hh⟩ (Submodule.Quotient.mk ⟨y, hy⟩))
   have h01 : ∀ t : ZMod 2, t = 0 ∨ t = 1 := by decide
   rcases h01 c with rfl | rfl

@@ -59,7 +59,7 @@ private theorem twoB56_commV_le_fixV {L₁ L₂ : Subgroup (MulAut V)}
   have hker : ∀ b : ↥L₂, f b = 1 := by
     intro b
     have : b ∈ commutator ↥L₂ := by rw [hperf.commutator_eq_top]; trivial
-    exact MonoidHom.mem_ker.1 (Abelianization.commutator_subset_ker f this)
+    exact MonoidHom.mem_ker.1 (Group.Abelianization.commutator_le_ker f this)
   intro b hb
   have := hker ⟨b, hb⟩
   exact mul_inv_eq_one.1 this
@@ -158,11 +158,11 @@ private theorem twoB56_two_pow_mul_odd_inj {a b u w : ℕ} (hu : Odd u) (hw : Od
   have hu' : ¬ 2 ∣ u := by rw [← even_iff_two_dvd]; exact Nat.not_even_iff_odd.2 hu
   have hw' : ¬ 2 ∣ w := by rw [← even_iff_two_dvd]; exact Nat.not_even_iff_odd.2 hw
   have h1 : padicValNat 2 (2 ^ a * u) = a := by
-    rw [padicValNat.mul (pow_ne_zero _ two_ne_zero) hu.pos.ne', padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd hu', add_zero]
+    rw [Nat.padicValNat_def, Nat.multiplicity_mul (pow_ne_zero _ two_ne_zero) hu.pos.ne',
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hu', add_zero]
   have h2 : padicValNat 2 (2 ^ b * w) = b := by
-    rw [padicValNat.mul (pow_ne_zero _ two_ne_zero) hw.pos.ne', padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd hw', add_zero]
+    rw [Nat.padicValNat_def, Nat.multiplicity_mul (pow_ne_zero _ two_ne_zero) hw.pos.ne',
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hw', add_zero]
   rw [← h1, ← h2, h]
 
 private theorem twoB56_odd_mul_c {c u : ℕ} (hc : c = 1 ∨ c = 3) (hu : Odd u) : Odd (c * u) := by

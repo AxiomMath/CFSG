@@ -132,7 +132,7 @@ theorem exists_normal_elemAbelian_of_planeStab {F : Type} [Field F] [Fintype F] 
     have h3 : vecMulVec w (a • fv) =
         replicateCol Unit w * replicateRow Unit (a • fv) := by
       ext i j
-      simp [vecMulVec_apply, mul_apply]
+      simp [vecMulVec_apply, Matrix.mul_apply]
     rw [h3, det_one_add_replicateCol_mul_replicateRow (ι := Unit), smul_dotProduct, hfv,
       (hmemW w).mp hw, smul_zero, add_zero]
   have hmat_one : mat 1 = 1 := by simp [mat]

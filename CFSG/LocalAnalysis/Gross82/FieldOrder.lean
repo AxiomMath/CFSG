@@ -9,6 +9,42 @@ namespace CFSG.LocalAnalysis.Gross82.FieldOrder
 
 open CFSG.ComponentClassification.CatLeaf Finset
 
+/-- `padicValNat 3` is the multiplicity of `3`.  These small bridges keep the rest of the file
+phrased in terms of `padicValNat`, which is what the exported statements use. -/
+private theorem pv_mul {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
+    padicValNat 3 (a * b) = padicValNat 3 a + padicValNat 3 b := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  simp only [Nat.padicValNat_def]
+  rw [Nat.multiplicity_mul ha hb]
+
+private theorem pv_pow (a n : ℕ) : padicValNat 3 (a ^ n) = n * padicValNat 3 a := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  simp only [Nat.padicValNat_def]
+  rw [Nat.multiplicity_pow]
+
+private theorem pv_eq_zero_of_not_dvd {m : ℕ} (h : ¬ 3 ∣ m) : padicValNat 3 m = 0 := by
+  simp only [Nat.padicValNat_def]
+  exact multiplicity_eq_zero_of_not_dvd h
+
+private theorem pv_dvd_iff_le {a k : ℕ} (ha : a ≠ 0) :
+    3 ^ k ∣ a ↔ k ≤ padicValNat 3 a := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  simp only [Nat.padicValNat_def]
+  exact multiplicity_dvd_iff_le ha
+
+private theorem pv_pow_dvd {n : ℕ} : 3 ^ padicValNat 3 n ∣ n := by
+  simp only [Nat.padicValNat_def]
+  exact pow_multiplicity_dvd 3 n
+
+private theorem pv_mul_le {n : ℕ} : 3 * padicValNat 3 n ≤ n := by
+  simp only [Nat.padicValNat_def]
+  exact mul_multiplicity_le
+
+private theorem pv_one_le_of_dvd {n : ℕ} (hn : n ≠ 0) (h : 3 ∣ n) :
+    1 ≤ padicValNat 3 n := by
+  simp only [Nat.padicValNat_def]
+  exact one_le_multiplicity_of_dvd hn h
+
 private theorem cube_mod_three (x : ℕ) : x ^ 3 % 3 = x % 3 := by
   have h : x % 3 < 3 := Nat.mod_lt x (by decide)
   interval_cases hx : x % 3 <;> simp [Nat.pow_mod, hx]
@@ -40,34 +76,36 @@ private theorem cube_sub_one_val {x : ℕ} (hx : 2 ≤ x) :
     padicValNat 3 (x ^ 3 - 1) =
       padicValNat 3 (x - 1) + if 3 ∣ x - 1 then 1 else 0 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  simp only [Nat.padicValNat_def]
   by_cases hdiv : 3 ∣ x - 1
   · rw [ite_eq_left hdiv]
     have hnx : ¬ 3 ∣ x := by omega
-    have h := padicValNat.pow_sub_pow (p := 3) (by decide) (x := x) (y := 1)
+    have h := Nat.multiplicity_pow_sub_pow (p := 3) (by decide) (x := x) (y := 1)
       (by omega) hdiv hnx (n := 3) (by decide)
-    simpa [padicValNat_self] using h
+    simpa using h
   · have hpow : 2 ≤ x ^ 3 := by
       have := Nat.one_lt_pow (by decide : 3 ≠ 0) (by omega : 1 < x)
       omega
     have hm := cube_mod_three x
     have hdiv' : ¬ 3 ∣ x ^ 3 - 1 := by omega
-    rw [ite_eq_right hdiv, padicValNat.eq_zero_of_not_dvd hdiv,
-      padicValNat.eq_zero_of_not_dvd hdiv']
+    rw [ite_eq_right hdiv, multiplicity_eq_zero_of_not_dvd hdiv,
+      multiplicity_eq_zero_of_not_dvd hdiv']
 
 private theorem cube_add_one_val (x : ℕ) :
     padicValNat 3 (x ^ 3 + 1) =
       padicValNat 3 (x + 1) + if 3 ∣ x + 1 then 1 else 0 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  simp only [Nat.padicValNat_def]
   by_cases hdiv : 3 ∣ x + 1
   · rw [ite_eq_left hdiv]
     have hnx : ¬ 3 ∣ x := by omega
-    have h := padicValNat.pow_add_pow (p := 3) (by decide) (x := x) (y := 1)
+    have h := Nat.multiplicity_pow_add_pow (p := 3) (by decide) (x := x) (y := 1)
       hdiv hnx (n := 3) (by decide)
-    simpa [padicValNat_self] using h
+    simpa using h
   · have hm := cube_mod_three x
     have hdiv' : ¬ 3 ∣ x ^ 3 + 1 := by omega
-    rw [ite_eq_right hdiv, padicValNat.eq_zero_of_not_dvd hdiv,
-      padicValNat.eq_zero_of_not_dvd hdiv']
+    rw [ite_eq_right hdiv, multiplicity_eq_zero_of_not_dvd hdiv,
+      multiplicity_eq_zero_of_not_dvd hdiv']
 
 private theorem minus_factor_cube {s i : ℕ} (hs : 2 ≤ s) (hi : 0 < i) :
     padicValNat 3 ((s ^ 3) ^ i - 1) =
@@ -92,8 +130,8 @@ private theorem numerator_psl_val {s n : ℕ} (hs : 2 ≤ s) :
     intro i hi
     have h := (mem_Icc.mp hi).1
     exact Nat.sub_ne_zero_of_lt (Nat.one_lt_pow (by omega) (by omega))
-  rw [lieOrderNumerator, padicValNat.mul (pow_ne_zero _ (by omega))
-    (prod_ne_zero_iff.mpr hne), padicValNat.pow,
+  rw [lieOrderNumerator, pv_mul (pow_ne_zero _ (by omega))
+    (prod_ne_zero_iff.mpr hne), pv_pow,
     CFSG.Permutation.SylowTwoNormalizer.padicValNat_prod _ hne]
 
 private theorem numerator_psu_val {s n : ℕ} (hs : 2 ≤ s) :
@@ -107,20 +145,20 @@ private theorem numerator_psu_val {s n : ℕ} (hs : 2 ≤ s) :
     · have h := (mem_Icc.mp hi).1
       exact Nat.sub_ne_zero_of_lt (Nat.one_lt_pow (by omega) (by omega))
     · omega
-  rw [lieOrderNumerator, padicValNat.mul (pow_ne_zero _ (by omega))
-    (prod_ne_zero_iff.mpr hne), padicValNat.pow,
+  rw [lieOrderNumerator, pv_mul (pow_ne_zero _ (by omega))
+    (prod_ne_zero_iff.mpr hne), pv_pow,
     CFSG.Permutation.SylowTwoNormalizer.padicValNat_prod _ hne]
 
 private theorem degree_divisor_val_le {n x : ℕ} (hn : 2 ≤ n) :
     padicValNat 3 (Nat.gcd n x) ≤ padicValNat 3 n := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact (padicValNat_dvd_iff_le (by omega : n ≠ 0)).mp
-    (pow_padicValNat_dvd.trans (Nat.gcd_dvd_left n x))
+  exact (pv_dvd_iff_le (by omega : n ≠ 0)).mp
+    (pv_pow_dvd.trans (Nat.gcd_dvd_left n x))
 
 private theorem degree_divisor_val_lt {n x : ℕ} (hn : 2 ≤ n) :
     padicValNat 3 (Nat.gcd n x) < n - 1 := by
   have h := degree_divisor_val_le (x := x) hn
-  have hval := mul_padicValNat_le (p := 3) (n := n)
+  have hval := pv_mul_le (n := n)
   omega
 
 private theorem numerator_psl_cube {s n : ℕ} (hs : 2 ≤ s) :
@@ -132,7 +170,7 @@ private theorem numerator_psl_cube {s n : ℕ} (hs : 2 ≤ s) :
   have hs3 : 2 ≤ s ^ 3 := by
     have := Nat.one_lt_pow (by decide : 3 ≠ 0) (by omega : 1 < s)
     omega
-  rw [numerator_psl_val hs3, numerator_psl_val hs, padicValNat.pow]
+  rw [numerator_psl_val hs3, numerator_psl_val hs, pv_pow]
   have hsum : (∑ i ∈ Icc 2 n, padicValNat 3 ((s ^ 3) ^ i - 1)) =
       (∑ i ∈ Icc 2 n, padicValNat 3 (s ^ i - 1)) +
         ∑ i ∈ Icc 2 n, (if 3 ∣ s ^ i - 1 then 1 else 0) := by
@@ -152,7 +190,7 @@ private theorem numerator_psu_cube {s n : ℕ} (hs : 2 ≤ s) :
   have hs3 : 2 ≤ s ^ 3 := by
     have := Nat.one_lt_pow (by decide : 3 ≠ 0) (by omega : 1 < s)
     omega
-  rw [numerator_psu_val hs3, numerator_psu_val hs, padicValNat.pow]
+  rw [numerator_psu_val hs3, numerator_psu_val hs, pv_pow]
   have hsum : (∑ i ∈ Icc 2 n,
       padicValNat 3 (if Even i then (s ^ 3) ^ i - 1 else (s ^ 3) ^ i + 1)) =
       (∑ i ∈ Icc 2 n, padicValNat 3 (if Even i then s ^ i - 1 else s ^ i + 1)) +
@@ -242,9 +280,9 @@ theorem padicValNat_three_lieOrder_psl_cube_lt {s n : ℕ} (hs : 2 ≤ s) (hn : 
       have := hg.trans (Nat.gcd_dvd_right n (s ^ 3 - 1))
       have hp : 1 ≤ s ^ 3 := Nat.one_le_pow _ _ (by omega)
       omega
-    rw [lieOrderDivisor, padicValNat.eq_zero_of_not_dvd hg]
+    rw [lieOrderDivisor, pv_eq_zero_of_not_dvd hg]
     have hexp := degree_exponent_pos hn
-    have hv : 1 ≤ padicValNat 3 s := one_le_padicValNat_of_dvd (by omega) hdiv
+    have hv : 1 ≤ padicValNat 3 s := pv_one_le_of_dvd (by omega) hdiv
     have hprod : 1 ≤ 2 * (n * (n - 1) / 2) * padicValNat 3 s := by nlinarith
     omega
   · have hm : s % 3 = 1 ∨ s % 3 = 2 := by omega
@@ -258,7 +296,7 @@ theorem padicValNat_three_lieOrder_psl_cube_lt {s n : ℕ} (hs : 2 ≤ s) (hn : 
         have := h.trans (Nat.gcd_dvd_right n (s ^ 3 - 1))
         have hp : 1 ≤ s ^ 3 := Nat.one_le_pow _ _ (by omega)
         omega
-      rw [lieOrderDivisor, padicValNat.eq_zero_of_not_dvd hg]
+      rw [lieOrderDivisor, pv_eq_zero_of_not_dvd hg]
       have hsum := sum_psl_pos hs hn hdiv
       omega
 
@@ -274,9 +312,9 @@ theorem padicValNat_three_lieOrder_psu_cube_lt {s n : ℕ} (hs : 2 ≤ s) (hn : 
       intro hg
       have := hg.trans (Nat.gcd_dvd_right n (s ^ 3 + 1))
       omega
-    rw [lieOrderDivisor, padicValNat.eq_zero_of_not_dvd hg]
+    rw [lieOrderDivisor, pv_eq_zero_of_not_dvd hg]
     have hexp := degree_exponent_pos hn
-    have hv : 1 ≤ padicValNat 3 s := one_le_padicValNat_of_dvd (by omega) hdiv
+    have hv : 1 ≤ padicValNat 3 s := pv_one_le_of_dvd (by omega) hdiv
     have hprod : 1 ≤ 2 * (n * (n - 1) / 2) * padicValNat 3 s := by nlinarith
     omega
   · have hm : s % 3 = 1 ∨ s % 3 = 2 := by omega
@@ -286,7 +324,7 @@ theorem padicValNat_three_lieOrder_psu_cube_lt {s n : ℕ} (hs : 2 ≤ s) (hn : 
         intro h
         have := h.trans (Nat.gcd_dvd_right n (s ^ 3 + 1))
         omega
-      rw [lieOrderDivisor, padicValNat.eq_zero_of_not_dvd hg]
+      rw [lieOrderDivisor, pv_eq_zero_of_not_dvd hg]
       have hsum := sum_psu_pos hs hn hdiv
       omega
     · have hd := degree_divisor_val_lt (x := s ^ 3 + 1) hn

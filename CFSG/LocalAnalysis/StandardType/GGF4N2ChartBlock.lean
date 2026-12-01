@@ -203,7 +203,7 @@ theorem mem_primaryFactors_X_sub_one :
   have hle : fixSp u₁ ⊓ fixSp u₂ ≤ primaryComponent (endo (u₁ ^ r * u₂ ^ k)) (X - 1) := by
     intro w hw
     rw [mem_primaryComponent, map_sub, aeval_X, map_one, LinearMap.sub_apply, endo_apply,
-      SuppTwo.mulVec_mul_of_mem_fix r k hw, Module.End.one_apply, sub_self]
+      SuppTwo.mulVec_mul_of_mem_fix r k hw, one_apply_eq_self, sub_self]
   refine ⟨?_, hle⟩
   obtain ⟨w, hw, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (p := fixSp u₁ ⊓ fixSp u₂) (by
     intro h0
@@ -237,8 +237,8 @@ theorem mem_primaryFactors_quadOm (hω : ω ^ 2 + ω + 1 = 0)
       exact this
     have hw1 : aeval t (X - 1 : F4[X]) w = 0 :=
       (h.mem_primaryFactors_X_sub_one (r := r) (k := k)).2 hw
-    rw [map_mul, LinearMap.zero_apply, Module.End.mul_apply, map_add, hx0, zero_add,
-      ← Module.End.mul_apply, ← map_mul, mul_comm, map_mul, Module.End.mul_apply, hw1, map_zero]
+    rw [map_mul, LinearMap.zero_apply, mul_apply_eq_comp, map_add, hx0, zero_add,
+      ← mul_apply_eq_comp, ← map_mul, mul_comm, map_mul, mul_apply_eq_comp, hw1, map_zero]
   have hdvd : minpoly F4 t ∣ (X - 1) * quadOm ω := minpoly.dvd F4 t hzero
   rw [mem_primaryFactors]
   refine ⟨quadOm_irreducible hω, quadOm_monic ω, ?_⟩

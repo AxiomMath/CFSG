@@ -61,7 +61,7 @@ theorem decRP_mulRP {A B : List (List ℕ)} (hA : WF8 A) (hB : WF8 B) :
   have hcol : ((trP B).getD j.val []).length = 8 := by
     rw [getD_trP j.2]
     simp [hB.1]
-  simp only [decRP, mul_apply]
+  simp only [decRP, Matrix.mul_apply]
   have e1 : ((mulRP A B).getD i.val []).getD j.val 0 =
       dotP (A.getD i.val []) ((trP B).getD j.val []) := by
     have h1 : (mulRP A B).getD i.val [] = (trP B).map (dotP (A.getD i.val [])) := by
@@ -98,7 +98,7 @@ theorem wf_idRP : WF8 idRP := by
 theorem decRP_idRP : decRP idRP = 1 := by
   ext i j
   simp only [decRP, idRP]
-  rw [getD_map_range _ i.2, getD_map_range _ j.2, one_apply]
+  rw [getD_map_range _ i.2, getD_map_range _ j.2, Matrix.one_apply]
   by_cases h : i = j
   · subst h
     simp

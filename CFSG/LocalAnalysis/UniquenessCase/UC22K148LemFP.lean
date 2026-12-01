@@ -43,7 +43,7 @@ theorem cenOn_commOn_sup_fixSub_eq_bot (hρ : Function.Injective ρ) (hO : CFSG.
     have h1 : ρ k (ρ k v - v) = ρ k v - v := k.2.2 _ (Submodule.mem_sup_right (hfix k k.2 v))
     rw [map_sub, sub_eq_iff_eq_add] at h1
     rw [pow_one, Subgroup.coe_pow, pow_two, glRep_mul_apply, h1, Subgroup.coe_one, map_one,
-      Module.End.one_apply, ZModModule.sub_eq_add, add_right_comm, ZModModule.add_self, zero_add]
+      one_apply_eq_self, ZModModule.sub_eq_add, add_right_comm, ZModModule.add_self, zero_add]
   have hle : cenOn ρ K (commOn ρ M ⊤ ⊔ fixSub ρ M) ≤ CFSG.pCore 2 G :=
     le_sSup (s := {N : Subgroup G | N.Normal ∧ IsPGroup 2 N}) ⟨hnorm, hp⟩
   rw [hO] at hle

@@ -693,7 +693,6 @@ private lemma orbitH_support_subset {F : Subgroup (alternatingGroup (Fin 11))}
     simp
   · intro a b ha hb hsa hsb
     refine (Equiv.Perm.support_mul_le (a : Perm (Fin 11)) (b : Perm (Fin 11))).trans ?_
-    rw [Finset.sup_eq_union]
     exact Finset.union_subset hsa hsb
   · intro a ha hsa
     rw [Subgroup.coe_inv, Equiv.Perm.support_inv]

@@ -34,7 +34,7 @@ private lemma l05nK43a_Tw_apply_i {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGr
     [Module (ZMod p) V] {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V)
     (i j : Fin n) (c : ZMod p) (hij : i ≠ j) (hc : c ≠ 0) :
     l05nK43a_Tw b i j c hij hc (b i) = c • b j := by
-  simp only [l05nK43a_Tw, LinearEquiv.mul_apply, Module.Basis.equiv_apply, Equiv.swap_apply_left,
+  simp only [l05nK43a_Tw, mul_apply_eq_comp, Module.Basis.equiv_apply, Equiv.swap_apply_left,
     Module.Basis.unitsSMul_apply, Equiv.refl_apply]
   rw [l05nK43a_twUnit_other i j c hc hij, Units.smul_def, Units.val_mk0]
 
@@ -42,7 +42,7 @@ private lemma l05nK43a_Tw_apply_j {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGr
     [Module (ZMod p) V] {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V)
     (i j : Fin n) (c : ZMod p) (hij : i ≠ j) (hc : c ≠ 0) :
     l05nK43a_Tw b i j c hij hc (b j) = c⁻¹ • b i := by
-  simp only [l05nK43a_Tw, LinearEquiv.mul_apply, Module.Basis.equiv_apply, Equiv.swap_apply_right,
+  simp only [l05nK43a_Tw, mul_apply_eq_comp, Module.Basis.equiv_apply, Equiv.swap_apply_right,
     Module.Basis.unitsSMul_apply, Equiv.refl_apply]
   rw [l05nK43a_twUnit_self i j c hc hij, Units.smul_def, Units.val_mk0]
 
@@ -51,7 +51,7 @@ private lemma l05nK43a_Tw_apply_other {p : ℕ} [Fact p.Prime] {V : Type} [AddCo
     (i j k : Fin n) (c : ZMod p) (hij : i ≠ j) (hc : c ≠ 0)
     (hki : k ≠ i) (hkj : k ≠ j) :
     l05nK43a_Tw b i j c hij hc (b k) = b k := by
-  simp only [l05nK43a_Tw, LinearEquiv.mul_apply, Module.Basis.equiv_apply,
+  simp only [l05nK43a_Tw, mul_apply_eq_comp, Module.Basis.equiv_apply,
     Equiv.swap_apply_of_ne_of_ne hki hkj, Module.Basis.unitsSMul_apply, Equiv.refl_apply]
   simp only [l05nK43a_twUnit, ite_eq_right hki, ite_eq_right hkj, one_smul]
 
@@ -311,14 +311,14 @@ private lemma l05nK43a_delta_apply_j {p : ℕ} [Fact p.Prime] {V : Type} [AddCom
     [Module (ZMod p) V] {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V)
     (j k : Fin n) (ζ : ZMod p) (hjk : j ≠ k) (hζ : ζ ≠ 0) :
     l05nK43a_delta b j k ζ hjk hζ (b j) = ζ⁻¹ • b j := by
-  rw [l05nK43a_delta, LinearEquiv.mul_apply, ZS.permMap, Module.Basis.equiv_apply,
+  rw [l05nK43a_delta, mul_apply_eq_comp, ZS.permMap, Module.Basis.equiv_apply,
     Equiv.swap_apply_left, l05nK43a_Tw_apply_j]
 
 private lemma l05nK43a_delta_apply_k {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V)
     (j k : Fin n) (ζ : ZMod p) (hjk : j ≠ k) (hζ : ζ ≠ 0) :
     l05nK43a_delta b j k ζ hjk hζ (b k) = ζ • b k := by
-  rw [l05nK43a_delta, LinearEquiv.mul_apply, ZS.permMap, Module.Basis.equiv_apply,
+  rw [l05nK43a_delta, mul_apply_eq_comp, ZS.permMap, Module.Basis.equiv_apply,
     Equiv.swap_apply_right, l05nK43a_Tw_apply_i]
 
 private lemma l05nK43a_delta_apply_other {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
@@ -326,7 +326,7 @@ private lemma l05nK43a_delta_apply_other {p : ℕ} [Fact p.Prime] {V : Type} [Ad
     (j k l : Fin n) (ζ : ZMod p) (hjk : j ≠ k) (hζ : ζ ≠ 0)
     (hlj : l ≠ j) (hlk : l ≠ k) :
     l05nK43a_delta b j k ζ hjk hζ (b l) = b l := by
-  rw [l05nK43a_delta, LinearEquiv.mul_apply, ZS.permMap, Module.Basis.equiv_apply,
+  rw [l05nK43a_delta, mul_apply_eq_comp, ZS.permMap, Module.Basis.equiv_apply,
     Equiv.swap_apply_of_ne_of_ne hlj hlk, l05nK43a_Tw_apply_other b j k l ζ hjk hζ hlj hlk]
 
 private lemma l05nK43a_delta_mul_inv {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
@@ -376,7 +376,7 @@ private def l05nK43a_UnitMono {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup 
     · intro i
       rcases hc' i with h | h <;> rcases hc (σ' i) with h2 | h2 <;> simp [h, h2]
     · intro i
-      rw [LinearEquiv.mul_apply, ha', map_smul, ha, mul_smul]
+      rw [mul_apply_eq_comp, ha', map_smul, ha, mul_smul]
       rfl
   inv_mem' := by
     rintro a ⟨σ, c, hc, ha⟩
@@ -560,7 +560,7 @@ private lemma l05nK43a_construct_one_line {p : ℕ} [Fact p.Prime] (_hp5 : 5 ≤
       smul_eq_mul, mul_one, smul_smul, mul_inv_cancel₀ ha', one_smul]
     abel
   have ht_i : (δ * s * δ⁻¹) (b i) = (c * ζ'⁻¹) • b j := by
-    simp only [LinearEquiv.mul_apply, hδinvi, hs_i, map_smul, hδj, smul_smul]
+    simp only [mul_apply_eq_comp, hδinvi, hs_i, map_smul, hδj, smul_smul]
   have g1 : αs' (δ hs₀) = -a' * a⁻¹ * c * ζ'⁻¹ := by
     simp only [hα', hδhs, LinearMap.smul_apply, map_smul, map_sub, map_smul,
       l05nK43a_bcan_ne b j k d hij hik, l05nK43a_bcan_self b j k d hjk, smul_eq_mul]
@@ -592,15 +592,15 @@ private lemma l05nK43a_construct_one_line {p : ℕ} [Fact p.Prime] (_hp5 : 5 ≤
     field_simp
   · rw [g3, g4]
     field_simp
-    try ring
+    ring
   · rw [f1, g2, g3]
     field_simp
-    try ring
+    ring
   · intro hcomm
     have hL : (δ * s * δ⁻¹ * s') (b i) = (c * ζ'⁻¹) • b j := by
-      simp only [LinearEquiv.mul_apply, hs'_i, ht_i]
+      simp only [mul_apply_eq_comp, hs'_i, ht_i]
     have hR : (s' * (δ * s * δ⁻¹)) (b i) = (c * ζ'⁻¹ * d) • b k := by
-      simp only [LinearEquiv.mul_apply, ht_i, map_smul, hs'_j, smul_smul]
+      simp only [mul_apply_eq_comp, ht_i, map_smul, hs'_j, smul_smul]
     have hcomm_i := congrArg (fun f : V ≃ₗ[ZMod p] V => f (b i)) hcomm
     rw [hL, hR] at hcomm_i
     have hneL : c * ζ'⁻¹ ≠ 0 := mul_ne_zero hc (inv_ne_zero hζ'0)
@@ -696,36 +696,36 @@ private lemma l05nK43a_construct_same {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) {
       l05nK43a_bcan_ne b i j d (Ne.symm hik) (Ne.symm hjk), smul_eq_mul, mul_zero, zero_smul,
       sub_zero]
   have ht_j : (δ * s * δ⁻¹) (b j) = b j := by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hδinv]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hδinv]
     rw [hδj, hs_k, hδk]
   have ht_i : (δ * s * δ⁻¹) (b i) = c • b k := by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hδinv]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hδinv]
     rw [hδi, hs_i, map_smul, hδj]
   have g1 : αs' (δ hs₀) = a' * a⁻¹ := by
     simp only [hα', hδhs, LinearMap.smul_apply, map_smul, map_sub, smul_eq_mul,
       l05nK43a_bcan_self b i j d hij, l05nK43a_bcan_ne b i j d (Ne.symm hik) (Ne.symm hjk)]
     field_simp
-    try ring
+    ring
   have g2 : αs (δ⁻¹ hs₀') = a * a'⁻¹ := by
     simp only [hα, hδinvhs', LinearMap.smul_apply, map_smul, map_sub, smul_eq_mul,
       l05nK43a_bcan_self b i j c hij, l05nK43a_bcan_ne b i j c (Ne.symm hik) (Ne.symm hjk)]
     field_simp
-    try ring
+    ring
   have g3 : αs (δ hs₀) = 1 := by
     simp only [hα, hδhs, LinearMap.smul_apply, map_smul, map_sub, smul_eq_mul,
       l05nK43a_bcan_self b i j c hij, l05nK43a_bcan_ne b i j c (Ne.symm hik) (Ne.symm hjk)]
     field_simp
-    try ring
+    ring
   have g4 : αs (δ⁻¹ hs₀) = 1 := by
     simp only [hα, hδinvhs, LinearMap.smul_apply, map_smul, map_sub, smul_eq_mul,
       l05nK43a_bcan_self b i j c hij, l05nK43a_bcan_ne b i j c (Ne.symm hik) (Ne.symm hjk)]
     field_simp
-    try ring
+    ring
   have f1 : αs' hs₀ = a' * a⁻¹ * (1 + c * d⁻¹) := by
     simp only [hα', hh, LinearMap.smul_apply, map_smul, map_sub, smul_eq_mul,
       l05nK43a_bcan_self b i j d hij, l05nK43a_bcan_other b i j d hij]
     field_simp
-    try ring
+    ring
   refine ⟨δ, hδA', ζ, hζ0, hζ1, hζm1, ?_, ?_, ?_, ?_⟩
   · rw [g1, g2]
     field_simp
@@ -735,9 +735,9 @@ private lemma l05nK43a_construct_same {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) {
     field_simp
   · intro hcomm
     have hL : (δ * s * δ⁻¹ * s') (b i) = d • b j := by
-      simp only [LinearEquiv.mul_apply, hs'_i, map_smul, ht_j]
+      simp only [mul_apply_eq_comp, hs'_i, map_smul, ht_j]
     have hR : (s' * (δ * s * δ⁻¹)) (b i) = c • b k := by
-      simp only [LinearEquiv.mul_apply, ht_i, map_smul, hs'_k]
+      simp only [mul_apply_eq_comp, ht_i, map_smul, hs'_k]
     have hcomm_i := congrArg (fun f : V ≃ₗ[ZMod p] V => f (b i)) hcomm
     rw [hL, hR] at hcomm_i
     have h1 := congrArg (b.coord j) hcomm_i
@@ -896,7 +896,7 @@ private lemma l05nK43a_classify {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) {V : Ty
       · rw [ite_eq_left hki] at hpair
         rw [ite_eq_left hki.symm] at hpair
         simp only [mul_one] at hpair
-        have h4 : (4 : ZMod p) = 1 := by rw [← hpair]; field_simp; try ring
+        have h4 : (4 : ZMod p) = 1 := by rw [← hpair]; field_simp; ring
         exact l05nK43a_four_ne_one hp5 h4
       · rw [ite_eq_right hki] at hpair
         rw [ite_eq_right (fun h => hki h.symm)] at hpair
@@ -921,7 +921,7 @@ private lemma l05nK43a_classify {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) {V : Ty
           rw [ite_eq_right (fun h => hpi h.symm)] at hpair
           rw [ite_eq_left hqi.symm] at hpair
           simp only [mul_zero, mul_one] at hpair
-          have h2 : (2 : ZMod p) = 1 := by rw [← hpair]; field_simp; try ring
+          have h2 : (2 : ZMod p) = 1 := by rw [← hpair]; field_simp; ring
           exact l05nK43a_two_ne_one hp5 h2
         · rw [ite_eq_right hpi] at hpair
           rw [ite_eq_right hqi] at hpair
@@ -949,7 +949,7 @@ private lemma l05nK43a_classify {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) {V : Ty
           rw [ite_eq_right (fun h => hij (h.trans hkj))] at hpair
           rw [ite_eq_left hkj.symm] at hpair
           simp only [mul_zero, mul_one] at hpair
-          have h2 : (2 : ZMod p) = 1 := by rw [← hpair]; field_simp; try ring
+          have h2 : (2 : ZMod p) = 1 := by rw [← hpair]; field_simp; ring
           exact l05nK43a_two_ne_one hp5 h2
         · rw [ite_eq_right hki] at hpair
           rw [ite_eq_right hkj] at hpair

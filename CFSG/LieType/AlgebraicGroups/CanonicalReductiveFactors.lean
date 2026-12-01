@@ -34,21 +34,21 @@ theorem reductive_quotient_of_isCentral
   let Ibar := TauCeti.CommHopfAlgCat.baseChangeHopfIdeal (K := AlgebraicClosure k) I
   let e := TauCeti.CommHopfAlgCat.quotientBaseChangeIso (K := AlgebraicClosure k) I
   let π : Mbar.obj ⟶ Qbar.obj :=
-    TauCeti.CommHopfAlgCat.mkQuotient Mbar.obj Ibar ≫ e.hom
+    CommHopfAlgCat.mkQuotient Mbar.obj Ibar ≫ e.hom
   have hπ : Function.Surjective π.hom :=
     (ConcreteCategory.bijective_of_isIso e.hom).2.comp
-      (TauCeti.CommHopfAlgCat.mkQuotient_surjective Mbar.obj Ibar)
+      (CommHopfAlgCat.mkQuotient_surjective Mbar.obj Ibar)
   let K := J.comapOfSurjective π.hom hπ
   have hIK : Ibar ≤ K := by
     intro x hx
     rw [TauCeti.HopfIdeal.mem_comapOfSurjective]
-    have hzero := (TauCeti.CommHopfAlgCat.mkQuotient_eq_zero_iff Mbar.obj Ibar x).2 hx
-    change e.hom.hom ((TauCeti.CommHopfAlgCat.mkQuotient Mbar.obj Ibar).hom x) ∈ J
+    have hzero := (CommHopfAlgCat.mkQuotient_eq_zero_iff Mbar.obj Ibar x).2 hx
+    change e.hom.hom ((CommHopfAlgCat.mkQuotient Mbar.obj Ibar).hom x) ∈ J
     rw [hzero, map_zero]
     exact J.toIdeal.zero_mem
   have hKcentral : K.IsCentral :=
     (TauCeti.CommHopfAlgCat.isCentral_baseChangeHopfIdeal hI).mono hIK
-  let eK := TauCeti.CommHopfAlgCat.quotientIsoOfSurjective π hπ J
+  let eK := CommHopfAlgCat.Hom.quotientIsoOfSurjective π hπ J
   let eKft : TauCeti.FiniteTypeCommHopfAlgCat.quotient Mbar K ≅
       TauCeti.FiniteTypeCommHopfAlgCat.quotient Qbar J :=
     ObjectProperty.isoMk (TauCeti.finiteTypeCommHopfAlgProperty (AlgebraicClosure k)) eK
@@ -75,31 +75,31 @@ abbrev connectedCenter (M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k) :=
 
 abbrev connectedCenterCoordinateMap (M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k) :
     M →ₐc[k] connectedCenter M :=
-  ((TauCeti.CommHopfAlgCat.mkQuotient
+  ((CommHopfAlgCat.mkQuotient
       (TauCeti.CommHopfAlgCat.reducedCenterCoordinateHopfAlgebra M.obj)
       (TauCeti.HopfAlgebra.identityComponentHopfIdeal (k := k)
         (H := TauCeti.FiniteTypeCommHopfAlgCat.of k
           (TauCeti.CommHopfAlgCat.reducedCenterCoordinateHopfAlgebra M.obj)))).hom.comp
-    (TauCeti.CommHopfAlgCat.mkQuotient
+    (CommHopfAlgCat.mkQuotient
       (TauCeti.CommHopfAlgCat.centerCoordinateHopfAlgebra M.obj)
       (TauCeti.HopfIdeal.reduction k
         (TauCeti.CommHopfAlgCat.centerCoordinateHopfAlgebra M.obj))).hom).comp
-    (TauCeti.CommHopfAlgCat.mkQuotient M.obj
+    (CommHopfAlgCat.mkQuotient M.obj
       (TauCeti.CommHopfAlgCat.centerDefiningIdeal M.obj)).hom
 
 theorem connectedCenterCoordinateMap_surjective
     (M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k) :
     Function.Surjective (connectedCenterCoordinateMap M) :=
-  (TauCeti.CommHopfAlgCat.mkQuotient_surjective
+  (CommHopfAlgCat.mkQuotient_surjective
     (TauCeti.CommHopfAlgCat.reducedCenterCoordinateHopfAlgebra M.obj)
     (TauCeti.HopfAlgebra.identityComponentHopfIdeal (k := k)
       (H := TauCeti.FiniteTypeCommHopfAlgCat.of k
         (TauCeti.CommHopfAlgCat.reducedCenterCoordinateHopfAlgebra M.obj)))).comp
-    ((TauCeti.CommHopfAlgCat.mkQuotient_surjective
+    ((CommHopfAlgCat.mkQuotient_surjective
       (TauCeti.CommHopfAlgCat.centerCoordinateHopfAlgebra M.obj)
       (TauCeti.HopfIdeal.reduction k
         (TauCeti.CommHopfAlgCat.centerCoordinateHopfAlgebra M.obj))).comp
-      (TauCeti.CommHopfAlgCat.mkQuotient_surjective M.obj
+      (CommHopfAlgCat.mkQuotient_surjective M.obj
         (TauCeti.CommHopfAlgCat.centerDefiningIdeal M.obj)))
 
 theorem exists_connectedCenter_lift
@@ -129,20 +129,20 @@ theorem exists_connectedCenter_lift
     TauCeti.CommHopfAlgCat.liftQuotient
       (TauCeti.HopfAlgebra.identityComponentHopfIdeal (k := k) (H := R)) fR hconn
   refine ⟨fZ.hom, ?_⟩
-  have heC := TauCeti.CommHopfAlgCat.mkQuotient_comp_liftQuotient
+  have heC := CommHopfAlgCat.mkQuotient_comp_liftQuotient
     (TauCeti.CommHopfAlgCat.centerDefiningIdeal M.obj) (_root_.CommHopfAlgCat.ofHom f) hcenter
-  have heR := TauCeti.CommHopfAlgCat.mkQuotient_comp_liftQuotient
+  have heR := CommHopfAlgCat.mkQuotient_comp_liftQuotient
     (TauCeti.HopfIdeal.reduction k C) fC hred
-  have heZ := TauCeti.CommHopfAlgCat.mkQuotient_comp_liftQuotient
+  have heZ := CommHopfAlgCat.mkQuotient_comp_liftQuotient
     (TauCeti.HopfAlgebra.identityComponentHopfIdeal (k := k) (H := R)) fR hconn
-  change (fZ.hom.comp (TauCeti.CommHopfAlgCat.mkQuotient R _).hom).comp
-      ((TauCeti.CommHopfAlgCat.mkQuotient C _).hom.comp
-        (TauCeti.CommHopfAlgCat.mkQuotient M.obj _).hom) = f
-  have hz : fZ.hom.comp (TauCeti.CommHopfAlgCat.mkQuotient R _).hom = fR.hom :=
+  change (fZ.hom.comp (CommHopfAlgCat.mkQuotient R _).hom).comp
+      ((CommHopfAlgCat.mkQuotient C _).hom.comp
+        (CommHopfAlgCat.mkQuotient M.obj _).hom) = f
+  have hz : fZ.hom.comp (CommHopfAlgCat.mkQuotient R _).hom = fR.hom :=
     congrArg (fun q => q.hom) heZ
-  have hr : fR.hom.comp (TauCeti.CommHopfAlgCat.mkQuotient C _).hom = fC.hom :=
+  have hr : fR.hom.comp (CommHopfAlgCat.mkQuotient C _).hom = fC.hom :=
     congrArg (fun q => q.hom) heR
-  have hc : fC.hom.comp (TauCeti.CommHopfAlgCat.mkQuotient M.obj _).hom = f :=
+  have hc : fC.hom.comp (CommHopfAlgCat.mkQuotient M.obj _).hom = f :=
     congrArg (fun q => q.hom) heC
   rw [hz, ← BialgHom.comp_assoc, hr, hc]
 
@@ -151,11 +151,11 @@ theorem connectedCenterCoordinateMap_kills_centerDefiningIdeal
     ∀ x ∈ TauCeti.CommHopfAlgCat.centerDefiningIdeal M.obj,
       connectedCenterCoordinateMap M x = 0 := by
   intro x hx
-  have hzero := (TauCeti.CommHopfAlgCat.mkQuotient_eq_zero_iff M.obj
+  have hzero := (CommHopfAlgCat.mkQuotient_eq_zero_iff M.obj
     (TauCeti.CommHopfAlgCat.centerDefiningIdeal M.obj) x).2 hx
-  change (TauCeti.CommHopfAlgCat.mkQuotient _ _).hom
-    ((TauCeti.CommHopfAlgCat.mkQuotient _ _).hom
-      ((TauCeti.CommHopfAlgCat.mkQuotient M.obj _).hom x)) = 0
+  change (CommHopfAlgCat.mkQuotient _ _).hom
+    ((CommHopfAlgCat.mkQuotient _ _).hom
+      ((CommHopfAlgCat.mkQuotient M.obj _).hom x)) = 0
   rw [hzero, map_zero, map_zero]
 
 theorem reductive_connectedCenter
@@ -169,7 +169,7 @@ theorem reductive_connectedCenter
     intro x hx
     rw [TauCeti.HopfIdeal.mem_kerOfSurjective]
     exact connectedCenterCoordinateMap_kills_centerDefiningIdeal M x hx
-  let e := TauCeti.CommHopfAlgCat.quotientKerOfSurjectiveIso q hq
+  let e := CommHopfAlgCat.Hom.quotientKerOfSurjectiveIso q hq
   let eft : TauCeti.FiniteTypeCommHopfAlgCat.quotient M I ≅ connectedCenter M :=
     ObjectProperty.isoMk (TauCeti.finiteTypeCommHopfAlgProperty k) e
   let Rft := TauCeti.FiniteTypeCommHopfAlgCat.of k
@@ -201,7 +201,7 @@ theorem smooth_geometricallyConnected_derivedCoordinate
   let : Algebra.Smooth k M := hM.smooth
   let : IsReduced M := TauCeti.isReduced_of_smooth k M
   let : ConnectedSpace (PrimeSpectrum M) :=
-    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace k M.obj hM.geometricallyConnected
+    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace hM.geometricallyConnected
   refine ⟨?_, TauCeti.CommHopfAlgCat.geometricallyConnectedCommHopfAlgProperty_derived M⟩
   exact (TauCeti.smoothCommHopfAlgProperty_iff _).mp
     (TauCeti.CommHopfAlgCat.smoothCommHopfAlgProperty_quotient_derivedDefiningIdeal M.obj)
@@ -209,7 +209,7 @@ theorem smooth_geometricallyConnected_derivedCoordinate
 
 abbrev derivedCoordinateMap (M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k) :
     M →ₐc[k] derivedCoordinate M :=
-  (TauCeti.CommHopfAlgCat.mkQuotient M.obj
+  (CommHopfAlgCat.mkQuotient M.obj
     (TauCeti.CommHopfAlgCat.derivedDefiningIdeal (R := k) M)).hom
 
 def derivedCoordinateEnd (M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k)
@@ -231,7 +231,7 @@ theorem derivedCoordinateEnd_cube (M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k)
       (derivedCoordinateEnd M σ) = BialgHom.id k (derivedCoordinate M) := by
   apply BialgHom.ext
   intro x
-  obtain ⟨a, rfl⟩ := TauCeti.CommHopfAlgCat.mkQuotient_surjective M.obj
+  obtain ⟨a, rfl⟩ := CommHopfAlgCat.mkQuotient_surjective M.obj
     (TauCeti.CommHopfAlgCat.derivedDefiningIdeal (R := k) M) x
   have hcomp : ∀ a, derivedCoordinateEnd M σ (derivedCoordinateMap M a) =
       derivedCoordinateMap M (σ a) := fun a =>
@@ -268,7 +268,7 @@ theorem derivedCoordinateEnd_comp_eq_comp
     (derivedCoordinateEnd M F).comp (derivedCoordinateEnd M σ) =
       (derivedCoordinateEnd M σ).comp (derivedCoordinateEnd M F) := by
   apply comp_comm_of_restrictions_of_surjective M (derivedCoordinate M)
-    (derivedCoordinateMap M) (TauCeti.CommHopfAlgCat.mkQuotient_surjective M.obj _) F σ
+    (derivedCoordinateMap M) (CommHopfAlgCat.mkQuotient_surjective M.obj _) F σ
     _ _ (derivedCoordinateEnd_comp M F) (derivedCoordinateEnd_comp M σ) hcomm
 
 

@@ -167,9 +167,9 @@ private theorem shape_quot_m23_w :
   Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨quotEquiv_m23_w⟩))))
 
 private theorem isFFModule_m23_w
-    [IsMulCommutative ↥(eSub basis_w)] : IsFFModule (autOn Mw (eSub basis_w)) := by
+    (hVcomm : IsMulCommutative ↥(eSub basis_w)) : IsFFModule (autOn Mw (eSub basis_w)) := by
   let V := eSub basis_w
-  let : IsMulCommutative ↥V := ‹IsMulCommutative ↥(eSub basis_w)›
+  let : IsMulCommutative ↥V := hVcomm
   let ρ : ↥Mw →* MulAut ↥V :=
     (conjAct V).comp (Subgroup.inclusion Mw_le_eNorm)
   have hρapply : ∀ (x : ↥Mw) (v : ↥V), ((ρ x) v : G₀) =
@@ -281,7 +281,7 @@ theorem conclK_m23_w
   let : IsMulCommutative ↥(eSub basis_w) := hcommV
   have hFF : IsFFModule (autOn (Subgroup.normalizer (eSub basis_w : Set G₀))
       (eSub basis_w)) := by
-    have h := isFFModule_m23_w
+    have h := isFFModule_m23_w hcommV
     rwa [Mw_eq] at h
   refine Or.inl ⟨hq, hshape, Or.inl ⟨⟨hcommV, hFF⟩, ?_, ?_, ?_, ?_⟩⟩
   ·

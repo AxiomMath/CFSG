@@ -51,7 +51,8 @@ theorem lieUnipotentCore_of_defCharInnerCoreFree
       have hc' := Subgroup.mem_centralizer_singleton_iff.1 hc
       refine ⟨⟨c, rfl⟩, ?_⟩
       show ψ c ∈ Subgroup.centralizer ({ψ x} : Set (MulAut S))
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hc']
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact hc'.map ψ
   rw [hC, ← CFSG.HardMathSupport.Timmesfeld.Coordinator.map_glaPPrimeCoreOf_of_injective p ψ hinj]
     at hmain
   exact (Subgroup.map_eq_bot_iff_of_injective _ hinj).1 hmain

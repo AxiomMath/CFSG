@@ -103,7 +103,7 @@ theorem ggResI_mem_of_q8 (hLB : GGLBalanceInput) (hSP : GGStdSubPrimeInput)
   have hx : x ∈ ggFixG Bs (ψ₀ * φ (some i) * ψ₀⁻¹) := by
     refine ⟨⟨x, hxBs⟩, ?_, rfl⟩
     rw [SetLike.mem_coe, mem_ggFix, ggLin_fix_iff (p := p) ι, map_mul, map_mul, map_inv,
-      LinearEquiv.mul_apply, LinearEquiv.mul_apply, hφ, hfix, zero_smul, sub_zero,
+      mul_apply_eq_comp, mul_apply_eq_comp, hφ, hfix, zero_smul, sub_zero,
       LinearEquiv.coe_inv, LinearEquiv.apply_symm_apply]
   have hinv : ∀ k : Λ, (ggLin (p := p) ι (φ (some k)))⁻¹ = ggLin (p := p) ι (φ (some k)) := by
     intro k

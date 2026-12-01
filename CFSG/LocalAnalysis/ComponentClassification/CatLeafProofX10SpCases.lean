@@ -56,11 +56,11 @@ theorem similitudeCentralizer_component_cases {ℓ f : ℕ} (hℓ : ℓ.Prime) (
         have e₁ := LinearMap.congr_fun hx₁ ⟨v, hv⟩
         have e₂ := LinearMap.congr_fun hx₂ ⟨w, hw⟩
         simp only [LinearMap.comp_apply, Submodule.subtype_apply, hc, LinearMap.smul_apply,
-          Module.End.one_apply] at e₁ e₂
+          one_apply_eq_self] at e₁ e₂
         rcases hx with ⟨ha, hb⟩ | ⟨ha, hb⟩
         · rw [ha] at e₁
           rw [hb] at e₂
-          simp only [LinearMap.neg_apply, Module.End.one_apply, Submodule.coe_neg] at e₁ e₂
+          simp only [LinearMap.neg_apply, one_apply_eq_self, Submodule.coe_neg] at e₁ e₂
           have hc1 : c = -1 := by
             have h3 : (c + 1) • v = 0 := by rw [add_smul, one_smul, ← e₁, neg_add_cancel]
             have := (smul_eq_zero.1 h3).resolve_right hv0
@@ -72,7 +72,7 @@ theorem similitudeCentralizer_component_cases {ℓ f : ℕ} (hℓ : ℓ.Prime) (
           exact h2 (by linear_combination hc1 - hc2)
         · rw [ha] at e₁
           rw [hb] at e₂
-          simp only [LinearMap.neg_apply, Module.End.one_apply, Submodule.coe_neg] at e₁ e₂
+          simp only [LinearMap.neg_apply, one_apply_eq_self, Submodule.coe_neg] at e₁ e₂
           have hc1 : c = 1 := by
             have h3 : (c - 1) • v = 0 := by rw [sub_smul, one_smul, ← e₁, sub_self]
             have := (smul_eq_zero.1 h3).resolve_right hv0

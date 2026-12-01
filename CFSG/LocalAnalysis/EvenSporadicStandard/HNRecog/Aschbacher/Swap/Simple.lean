@@ -21,13 +21,13 @@ private lemma act_eq_of_mem_span {γ δ p : V →ₗ[ZMod 2] V}
   have hgen : ∀ j : Fin 5, δ ((γ ^ (j : ℕ)) u) = p ((γ ^ (j : ℕ)) u) := by
     intro j
     calc δ ((γ ^ (j : ℕ)) u)
-        = (δ * γ ^ (j : ℕ)) u := by rw [Module.End.mul_apply]
+        = (δ * γ ^ (j : ℕ)) u := by rw [mul_apply_eq_comp]
       _ = (γ ^ (j : ℕ) * δ) u := by rw [(hcomm.pow_right (j : ℕ)).eq]
-      _ = (γ ^ (j : ℕ)) (δ u) := by rw [Module.End.mul_apply]
+      _ = (γ ^ (j : ℕ)) (δ u) := by rw [mul_apply_eq_comp]
       _ = (γ ^ (j : ℕ)) (p u) := by rw [hpu]
-      _ = (γ ^ (j : ℕ) * p) u := by rw [Module.End.mul_apply]
+      _ = (γ ^ (j : ℕ) * p) u := by rw [mul_apply_eq_comp]
       _ = (p * γ ^ (j : ℕ)) u := by rw [(hp.pow_left (j : ℕ)).eq]
-      _ = p ((γ ^ (j : ℕ)) u) := by rw [Module.End.mul_apply]
+      _ = p ((γ ^ (j : ℕ)) u) := by rw [mul_apply_eq_comp]
   have hle : Submodule.span (ZMod 2) (Set.range fun i : Fin 5 => (γ ^ (i : ℕ)) u) ≤
       LinearMap.ker (δ - p) := by
     rw [Submodule.span_le]
@@ -102,7 +102,7 @@ theorem exists_coeffs (γ δ : V →ₗ[ZMod 2] V) (h : γ ^ 5 = 1) (hc : δ * �
       induction n with
       | zero => simpa using hu₀U
       | succ n ih =>
-          rw [pow_succ', Module.End.mul_apply]
+          rw [pow_succ', mul_apply_eq_comp]
           exact hU _ ih
     have hu₀W : u₀ ∈ W := by
       refine Submodule.subset_span ⟨0, ?_⟩
@@ -117,12 +117,12 @@ theorem exists_coeffs (γ δ : V →ₗ[ZMod 2] V) (h : γ ^ 5 = 1) (hc : δ * �
         rintro x ⟨i, rfl⟩
         change γ ((γ ^ (i : ℕ)) u₀) ∈ W
         have hstep : γ ((γ ^ (i : ℕ)) u₀) = (γ ^ ((i : ℕ) + 1)) u₀ := by
-          rw [pow_succ', Module.End.mul_apply]
+          rw [pow_succ', mul_apply_eq_comp]
         rw [hstep]
         rcases Nat.lt_or_eq_of_le (Nat.succ_le_of_lt i.isLt) with hlt | heq
         · exact Submodule.subset_span ⟨⟨(i : ℕ) + 1, hlt⟩, by simp⟩
         · have huv : (γ ^ ((i : ℕ) + 1)) u₀ = u₀ := by
-            rw [show (i : ℕ) + 1 = 5 from heq, h, Module.End.one_apply]
+            rw [show (i : ℕ) + 1 = 5 from heq, h, one_apply_eq_self]
           exact Submodule.subset_span ⟨0, by simpa using huv.symm⟩
       intro w hw
       exact hle hw

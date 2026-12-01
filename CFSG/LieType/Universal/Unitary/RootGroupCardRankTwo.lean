@@ -168,7 +168,7 @@ theorem rootGroup_five_one {σ : F ≃+* F} (hσ : ∀ c, σ (σ c) = c) :
       · exact absurd hk1 (by decide)
   · exact heisenberg_le hσ (by decide) (by decide) (by decide) hto.symm
 
-theorem card_rootGroup_four_zero_ne_one [Finite F] [CharP F 2] [Fact (Nat.Prime 2)] {f : ℕ}
+theorem card_rootGroup_four_zero_ne_one [Finite F] [CharP F 2] {f : ℕ}
     (hcard : Nat.card F = (2 ^ f) ^ 2) :
     Nat.card ((rootDatum hcard 4).rootGroup (Pi.single (0 : Fin 2) 1)) ≠
       Nat.card ((rootDatum hcard 4).rootGroup (Pi.single (1 : Fin 2) 1)) := by
@@ -189,7 +189,7 @@ theorem card_rootGroup_four_zero_ne_one [Finite F] [CharP F 2] [Fact (Nat.Prime 
     simpa using Nat.pow_lt_pow_right (Nat.one_lt_two_pow hf.ne') (by norm_num : 1 < 2)
   exact ne_of_gt hlt
 
-theorem card_rootGroup_five_zero_ne_one [Finite F] [CharP F 2] [Fact (Nat.Prime 2)] {f : ℕ}
+theorem card_rootGroup_five_zero_ne_one [Finite F] [CharP F 2] {f : ℕ}
     (hcard : Nat.card F = (2 ^ f) ^ 2) :
     Nat.card ((rootDatum hcard 5).rootGroup (Pi.single (0 : Fin 2) 1)) ≠
       Nat.card ((rootDatum hcard 5).rootGroup (Pi.single (1 : Fin 2) 1)) := by

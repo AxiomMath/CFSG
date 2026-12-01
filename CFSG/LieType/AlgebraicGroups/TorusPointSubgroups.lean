@@ -166,7 +166,7 @@ theorem surjective_pow_of_torus
   let e : C ≃ₐc[k] R := CommHopfAlgCat.ofIso
     ((forget₂ (TauCeti.FiniteTypeCommHopfAlgCat k) (CommHopfAlgCat k)).mapIso i)
   let ψ : WithConv (R →ₐ[k] k) ≃* (ULift.{u} (Fin r) → kˣ) :=
-    (TauCeti.AlgHom.mapDomainMulEquiv (A := k) e).trans
+    (BialgEquiv.mapDomainMulEquiv (A := k) e).trans
       (TauCeti.SplitTorus.pointsMulEquiv (R := k) (A := k) (σ := ULift.{u} (Fin r)))
   intro x
   have hy : ∀ j : ULift.{u} (Fin r), ∃ u : kˣ, u ^ m = ψ x j := by

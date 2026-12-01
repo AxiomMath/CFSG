@@ -36,7 +36,7 @@ theorem apply_mem_fix7_conj (A₁ : Gp K →* (X ≃ₗ[K] X)) (h h' : Gp K) {v 
   intro u hu
   have h1 := hv u hu
   have e : h' * u * h'⁻¹ * (h' * h⁻¹) = h' * h⁻¹ * (h * u * h⁻¹) := by group
-  rw [← LinearEquiv.mul_apply, ← map_mul, e, map_mul, LinearEquiv.mul_apply, h1]
+  rw [← mul_apply_eq_comp, ← map_mul, e, map_mul, mul_apply_eq_comp, h1]
 
 end Fix
 
@@ -192,7 +192,7 @@ theorem uniform_of_core_E5 (hM2 : E7M2 K) (hChar : E5StabChar K) (h34 : Stroth34
       refine Submodule.mem_iSup_of_mem (gG⁻¹ * h) ?_
       refine ⟨A₁ (gG * h⁻¹) (M₀.π x), hmem, ?_⟩
       show A₁ (gG * (gG⁻¹ * h) * gG⁻¹) (A₁ (gG * h⁻¹) (M₀.π x)) = M₀.π x
-      rw [← LinearEquiv.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul]
       have e : gG * (gG⁻¹ * h) * gG⁻¹ * (gG * h⁻¹) = 1 := by group
       rw [e, map_one]
       rfl

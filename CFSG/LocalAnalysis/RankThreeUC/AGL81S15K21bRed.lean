@@ -147,7 +147,7 @@ theorem commute_of_inf_eq_bot {G : Type} [Group G] (N E : Subgroup G) [N.Normal]
   have h1 : g * e * g⁻¹ ∈ E := ((Subgroup.mem_normalizer_iff.mp hgE) e).mp he
   have hcE : g * e * g⁻¹ * e⁻¹ ∈ E := E.mul_mem h1 (E.inv_mem he)
   have hcN : g * e * g⁻¹ * e⁻¹ ∈ N := by
-    have h2 : e * g⁻¹ * e⁻¹ ∈ N := Subgroup.Normal.conj_mem inferInstance g⁻¹ (N.inv_mem hgN) e
+    have h2 : e * g⁻¹ * e⁻¹ ∈ N := Subgroup.Normal.conj_mem g⁻¹ (N.inv_mem hgN) e
     have h3 := N.mul_mem hgN h2
     simpa [mul_assoc] using h3
   have h4 : g * e * g⁻¹ * e⁻¹ ∈ E ⊓ N := ⟨hcE, hcN⟩

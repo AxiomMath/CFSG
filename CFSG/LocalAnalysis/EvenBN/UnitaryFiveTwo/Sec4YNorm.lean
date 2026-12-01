@@ -109,7 +109,7 @@ variable {G : Type} [Group G] [Finite G] {d : Data G}
 theorem mem_F_iff_Y
     (h : d.Hyp) (v : G) :
     v ∈ d.F ↔ v ∈ d.Y ∧ v * d.t = d.t * v := by
-  rw [← h.sec4_6.2.2.2.1, Subgroup.mem_inf, mem_centralizer_singleton_iff]
+  rw [← h.sec4_6.2.2.2.1, Subgroup.mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem F_le_Y
     (h : d.Hyp) :

@@ -1652,7 +1652,7 @@ theorem ggQ2Lin_x_not_mem_L {n : ℕ}
     rw [Subgroup.mem_center_iff]
     intro z
     apply Subtype.ext
-    simpa using Subgroup.mem_centralizer_singleton_iff.mp (hLx z.2)
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hLx z.2)).eq
   have hx1 : x = 1 := by
     have hbot : (⟨x, hxL⟩ : ↥L) ∈ (⊥ : Subgroup ↥L) := by
       rw [← ggQ2Lin_center_eq_bot hF]

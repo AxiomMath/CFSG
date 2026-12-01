@@ -33,9 +33,9 @@ theorem forall_mem_of_rootElt {M : Submodule K X}
   | one => exact ⟨fun x hx => by simpa using hx, fun x hx => by simpa using hx⟩
   | mul g h _ _ ihg ihh =>
     refine ⟨fun x hx => ?_, fun x hx => ?_⟩
-    · rw [map_mul, Module.End.mul_apply]
+    · rw [map_mul, mul_apply_eq_comp]
       exact ihg.1 _ (ihh.1 x hx)
-    · rw [mul_inv_rev, map_mul, Module.End.mul_apply]
+    · rw [mul_inv_rev, map_mul, mul_apply_eq_comp]
       exact ihh.2 _ (ihg.2 x hx)
   | inv g _ ihg => exact ⟨ihg.2, by simpa using ihg.1⟩
 

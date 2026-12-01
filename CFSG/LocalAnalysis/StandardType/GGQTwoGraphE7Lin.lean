@@ -96,7 +96,7 @@ private theorem ggQ2g_wordElt_coord (D : GGQ2Lin 3) (e : Fin 7 ≃ D.ι)
       intro g v
       rw [List.foldl_cons, ih]
       simp only [ggg7_word, List.foldl_cons]
-      rw [LinearEquiv.mul_apply, hκs]
+      rw [mul_apply_eq_comp, hκs]
 
 private theorem ggQ2g_wordElt_mem (D : GGQ2Lin 3) (e : Fin 7 ≃ D.ι)
     (A : Subgroup (D.V ≃ₗ[ZMod 3] D.V)) (hW : D.weyl ≤ A) (l : List (Fin 7)) :
@@ -215,7 +215,7 @@ theorem ggQ2g_E7_false (D : GGQ2Lin 3) (e : Fin 7 ≃ D.ι)
       (A.mul_mem (A.mul_mem hΨ hS0) (A.inv_mem hΨ))) (ggQ2g_wordElt_mem D e A hA l.reverse)
   have hκN : ∀ v, κ (N v) = ggg7_N l s t (κ v) := by
     intro v
-    simp only [N, LinearEquiv.mul_apply]
+    simp only [N, mul_apply_eq_comp]
     rw [ggQ2g_wordElt_coord D e κ hκs, hκΨ, hκs, hκΨi, ggQ2g_wordElt_coord D e κ hκs]
     rfl
   have hNy : N y = y := by

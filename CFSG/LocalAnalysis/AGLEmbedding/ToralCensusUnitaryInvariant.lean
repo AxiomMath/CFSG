@@ -20,11 +20,11 @@ theorem aeval_mem_of_forall_mem (hW : ∀ w ∈ W, (x : Module.End K V) w ∈ W)
   induction p using Polynomial.induction_on' with
   | add p q hp hq => simpa using W.add_mem hp hq
   | monomial n c =>
-    rw [aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply]
+    rw [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply]
     refine W.smul_mem c ?_
     induction n with
     | zero => simpa using hw
-    | succ n ih => rw [pow_succ', Module.End.mul_apply]; exact hW _ ih
+    | succ n ih => rw [pow_succ', mul_apply_eq_comp]; exact hW _ ih
 
 theorem coe_smul_mem (hW : ∀ w ∈ W, (x : Module.End K V) w ∈ W) (a : K[X]) (e : AdjoinRoot a)
     {v : primaryComponent (x : Module.End K V) a} (hv : (v : V) ∈ W) :
@@ -166,7 +166,7 @@ theorem eq_iSup_primaryComponent_of_forall_commute
     have hsum : ∑ a ∈ primaryFactors (x : Module.End K V),
         primaryProjection (x : Module.End K V) a w = w := by
       have := congrArg (fun T : Module.End K V => T w) (sum_primaryProjection H.squarefree)
-      simpa only [LinearMap.sum_apply, Module.End.one_apply] using this
+      simpa only [LinearMap.sum_apply, one_apply_eq_self] using this
     rw [← hsum]
     refine Submodule.sum_mem _ fun a ha => ?_
     have hpa := primaryProjection_mem H.squarefree ha w

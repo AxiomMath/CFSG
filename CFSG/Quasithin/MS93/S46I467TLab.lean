@@ -68,7 +68,7 @@ theorem natCoord_or_large (hF : Nat.card F = 2 ^ n) (hX2 : ∀ x : X, x ^ 2 = 1)
     obtain ⟨g, x, hx⟩ := hnt
     refine ⟨g, fun h1 => hx ?_⟩
     have := hρW g x
-    rw [h1, Module.End.one_apply] at this
+    rw [h1, one_apply_eq_self] at this
     exact θ₀.injective (Multiplicative.toAdd.injective this.symm)
   have hcard : Nat.card (commV (Subgroup.zpowers (ρ t))) = 2 ^ Module.finrank (ZMod 2)
       (LinearMap.range (B42SL3.repOf θ₀ ρ.rangeRestrict (up3 0 0 1) - 1)) := by
@@ -87,13 +87,13 @@ theorem natCoord_or_large (hF : Nat.card F = 2 ^ n) (hX2 : ∀ x : X, x ^ 2 = 1)
       constructor
       · rintro ⟨x, -, rfl⟩
         refine ⟨Multiplicative.toAdd (θ₀ x), ?_⟩
-        rw [LinearMap.sub_apply, Module.End.one_apply, hρW, commHom_apply, map_mul, map_inv,
+        rw [LinearMap.sub_apply, one_apply_eq_self, hρW, commHom_apply, map_mul, map_inv,
           toAdd_mul, toAdd_inv, sub_eq_add_neg]
       · rintro ⟨w, hw⟩
         refine ⟨θ₀.symm (Multiplicative.ofAdd w), Subgroup.mem_top _, θ₀.injective ?_⟩
         apply Multiplicative.toAdd.injective
         rw [commHom_apply, map_mul, map_inv, toAdd_mul, toAdd_inv, ← hw, LinearMap.sub_apply,
-          Module.End.one_apply, ← hρW, MulEquiv.apply_symm_apply, toAdd_ofAdd, sub_eq_add_neg]
+          one_apply_eq_self, ← hρW, MulEquiv.apply_symm_apply, toAdd_ofAdd, sub_eq_add_neg]
     have e3 : Nat.card (LinearMap.range (B42SL3.repOf θ₀ ρ.rangeRestrict (up3 0 0 1) - 1) :
         Set W) = 2 ^ Module.finrank (ZMod 2)
           (LinearMap.range (B42SL3.repOf θ₀ ρ.rangeRestrict (up3 0 0 1) - 1)) := by

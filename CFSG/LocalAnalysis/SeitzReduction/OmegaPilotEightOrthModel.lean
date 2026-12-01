@@ -69,9 +69,9 @@ theorem fixW_of_mem_rootLeviBar_of_commute (ha : IsHypCoord Q a a') (hb : IsHypC
   have hnL : n ∈ rootLevi Q ha.hypPair hb.hypPair := mul_mem (inv_mem hm₁L) hML
   have hnΩ : n ∈ orthDerived Q := mul_mem (inv_mem hm₁Ω) hMΩ
   have n1 : n ha.hypPair.e = ha.hypPair.e := by
-    rw [hn, LinearEquiv.mul_apply, g1, ← hm₁1, LinearEquiv.inv_apply_apply']
+    rw [hn, mul_apply_eq_comp, g1, ← hm₁1, LinearEquiv.inv_apply_apply']
   have n2 : n hb.hypPair.e = hb.hypPair.e := by
-    rw [hn, LinearEquiv.mul_apply, g2, ← hm₁2, LinearEquiv.inv_apply_apply']
+    rw [hn, mul_apply_eq_comp, g2, ← hm₁2, LinearEquiv.inv_apply_apply']
   obtain ⟨n3, n4⟩ := apply_f_of_mem_rootLevi h₁₂ hnL n1 n2
   have hnB : projHom Q ⟨n, hnΩ⟩ ∈ stabPairsBar Q a a' b b' :=
     ⟨⟨n, hnΩ⟩, mem_subgroupOf.mpr ⟨⟨n1, n3⟩, n2, n4⟩, rfl⟩

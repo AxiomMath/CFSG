@@ -191,7 +191,7 @@ theorem exists_natCard_commSpan_eq_pow {F : Type} [Field F] [Finite F] [CharP F 
     rw [← hwc, ← map_commSpan_conjSub]
     rintro _ ⟨v, hv, rfl⟩ _ ⟨t, ht, rfl⟩
     change σ (w * t * w⁻¹) (σ w v) = σ w v
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel_right, map_mul, Module.End.mul_apply,
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel_right, map_mul, mul_apply_eq_comp,
       mem_fixSub.1 (hquad hv) t ht]
   obtain ⟨k, hk⟩ := exists_natCard_commSpan_sup_eq σ (outerSL f m)
     (map_outerSL_eq (fun _ => mem_upperUnipotent_iff _) suMat_outerSL_upperElt hT₀)

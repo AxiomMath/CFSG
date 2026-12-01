@@ -84,10 +84,10 @@ private theorem rho_mem_Wsp_of_mem_centralizer {X : Type} [Group X] (S : CubeSet
     rw [← map_mul, ← map_mul, hzc]
   have happ : S.ρ S.z (S.ρ c v) = S.ρ c (S.ρ S.z v) := by
     have h2 := congrArg (fun f => f v) hcomm
-    simpa only [Module.End.mul_apply] using h2
+    simpa only [mul_apply_eq_comp] using h2
   rw [← hv, ← rho_z_eq S]
   change (S.ρ S.z - 1) (S.ρ c v) = S.ρ c ((S.ρ S.z - 1) v)
-  simp only [LinearMap.sub_apply, map_sub, Module.End.one_apply, happ]
+  simp only [LinearMap.sub_apply, map_sub, one_apply_eq_self, happ]
 
 private theorem conj_mem_KerSub_of_mem_centralizer {X : Type} [Group X] (S : CubeSetting X)
     {c : X} (hc : c ∈ Subgroup.centralizer ({S.z} : Set X)) {k : X} (hk : k ∈ KerSub S) :
@@ -98,7 +98,7 @@ private theorem conj_mem_KerSub_of_mem_centralizer {X : Type} [Group X] (S : Cub
   have h1 : S.ρ c⁻¹ w ∈ Wsp :=
     rho_mem_Wsp_of_mem_centralizer S (Subgroup.inv_mem _ hc) hw
   calc S.ρ (c * k * c⁻¹) w = S.ρ c (S.ρ k (S.ρ c⁻¹ w)) := by
-        simp only [map_mul, Module.End.mul_apply]
+        simp only [map_mul, mul_apply_eq_comp]
     _ = S.ρ c (S.ρ c⁻¹ w) := by rw [hkW _ h1]
     _ = w := by
         change (S.ρ c * S.ρ c⁻¹) w = w
@@ -252,7 +252,7 @@ theorem conj_mem_img_Sgrp {X : Type} [Group X] [Finite X] (S : CubeSetting X)
   have h1 : S.ρ c⁻¹ w ∈ Wsp :=
     rho_mem_Wsp_of_mem_centralizer S (Subgroup.inv_mem _ hcC) hw
   calc S.ρ (c * x * c⁻¹) w = S.ρ c (S.ρ x (S.ρ c⁻¹ w)) := by
-        simp only [map_mul, Module.End.mul_apply]
+        simp only [map_mul, mul_apply_eq_comp]
     _ = S.ρ c (S.ρ c⁻¹ w) := by rw [hxW _ h1]
     _ = w := by
         change (S.ρ c * S.ρ c⁻¹) w = w

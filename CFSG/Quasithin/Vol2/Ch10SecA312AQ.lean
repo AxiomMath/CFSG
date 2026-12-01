@@ -72,7 +72,9 @@ theorem false_of_hom_M22
     · exact absurd (orderOf_eq_one_iff.1 h) hψb
     · exact h
   have hmem : ψ b ∈ Subgroup.centralizer ({ψ z} : Set _) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hbz]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show ψ b * ψ z = ψ z * ψ b
+    rw [← map_mul, ← map_mul, hbz]
   have h5 := orderOf_dvd_natCard (⟨ψ b, hmem⟩ : ↥(Subgroup.centralizer ({ψ z} : Set _)))
   rw [Subgroup.orderOf_mk, hordb, hcard] at h5
   norm_num at h5

@@ -9,6 +9,7 @@ public section
 namespace CFSG.Sporadic.Recognition.LyonsSims.LyFinal
 
 open CFSG.CosetTable CFSG.Sporadic.He.Native CFSG.Sporadic.Ly
+open Certificates.certificate3085 (lySeed)
 
 theorem wordM_cons (g gi : Fin 6 → Mat) (l : Fin 6 × Bool) (w : List (Fin 6 × Bool)) :
     wordM g gi (l :: w) = mulM 5 111 (letterM g gi l) (wordM g gi w) := by
@@ -86,21 +87,21 @@ theorem lyHom_mk (w : List (Fin 6 × Bool)) :
     lyHom F (PresentedGroup.mk _ (FreeGroup.mk w)) = FreeGroup.lift (genU F) (FreeGroup.mk w) :=
   rfl
 
-theorem gA_mem_range : gA ∈ (lyHom F).range := by
+theorem gA_mem_range : gA lySeed ∈ (lyHom F).range := by
   refine ⟨PresentedGroup.mk _ (FreeGroup.mk wordA), ?_⟩
   rw [lyHom_mk]
   apply Units.ext
   rw [val_lift_mk, F.wA, toMat_matA]
   rfl
 
-theorem gB_mem_range : gB ∈ (lyHom F).range := by
+theorem gB_mem_range : gB lySeed ∈ (lyHom F).range := by
   refine ⟨PresentedGroup.mk _ (FreeGroup.mk wordB), ?_⟩
   rw [lyHom_mk]
   apply Units.ext
   rw [val_lift_mk, F.wB, toMat_matB]
   rfl
 
-theorem J_le_range : J ≤ (lyHom F).range :=
+theorem J_le_range : J lySeed ≤ (lyHom F).range :=
   (Subgroup.closure_le _).2 (by
     rintro x (rfl | rfl)
     · exact gA_mem_range F
@@ -110,7 +111,7 @@ end Hom
 
 theorem J_eq_range_lyHom {R : List (List (Fin 6 × Bool))}
     [Finite (PG 6 R)] (F : LyRelFacts R) (hcard : Nat.card (PG 6 R) ≤ 51765179004000000) :
-    J = (lyHom F).range := by
+    J lySeed = (lyHom F).range := by
   have hrange : Nat.card (lyHom F).range ≤ Nat.card (PG 6 R) :=
     Nat.card_le_card_of_surjective (lyHom F).rangeRestrict (lyHom F).rangeRestrict_surjective
   exact Subgroup.eq_of_le_of_card_ge (J_le_range F) (by rw [card_J]; exact hrange.trans hcard)
@@ -120,13 +121,14 @@ theorem nonempty_mulEquiv_of_lyRelCheck
     (hcard : Nat.card (PG 6 R) ≤ 51765179004000000) (h : lyRelCheck R = true) :
     Nonempty (Blueprint.NativeSporadic.Ly ≃* PG 6 R) := by
   have hJ := J_eq_range_lyHom (lyRelFacts_of_check h) hcard
-  let ψ' : PG 6 R →* J := (lyHom (lyRelFacts_of_check h)).codRestrict J fun x => hJ ▸ ⟨x, rfl⟩
+  let ψ' : PG 6 R →* J lySeed :=
+    (lyHom (lyRelFacts_of_check h)).codRestrict (J lySeed) fun x => hJ ▸ ⟨x, rfl⟩
   have hsurj : Function.Surjective ψ' := by
     intro y
     have hy : (y : GL (Fin 111) (ZMod 5)) ∈ (lyHom (lyRelFacts_of_check h)).range := hJ ▸ y.2
     obtain ⟨x, hx⟩ := hy
     exact ⟨x, Subtype.ext hx⟩
   obtain ⟨e⟩ := Bridge.nonempty_mulEquiv_of_surjective ψ' hsurj hcard (le_of_eq card_J.symm)
-  exact ⟨lyEquivJ.trans e⟩
+  exact ⟨(lyEquivJ lySeed).trans e⟩
 
 end CFSG.Sporadic.Recognition.LyonsSims.LyFinal

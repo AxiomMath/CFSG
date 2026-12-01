@@ -167,7 +167,7 @@ theorem step827_of
     have hn4 : n = 4 := by
       rw [← hrk]
       unfold rk
-      rw [hn, padicValNat.prime_pow]
+      rw [hn, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     rw [hn, hn4]
     norm_num
   have hXCU : ((∃ n : ℕ, Row711L3Nine T L I n) ∨ Row711M22Code T L I) →

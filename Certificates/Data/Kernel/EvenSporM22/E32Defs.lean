@@ -52,6 +52,7 @@ theorem stepOKK_of (k n : Nat) (hn : (elemLevel s0Tabs k).length = n)
   ∀ L ∈ elemLevel s0Tabs 3, L.Nodup ∧
     (normB L = true → 4 < (L.filter fun l => decide (l ∈ jTabsK)).length ∨ ∀ l ∈ L, l ∈ f1Tabs)
 
+set_option synthInstance.maxSize 1000 in
 instance : Decidable CheckRestK := by
   unfold CheckRestK
   infer_instance

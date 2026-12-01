@@ -99,7 +99,7 @@ theorem mQuot_commutator_le_five [Finite Γ] {V U W₀ W₁ R : Subgroup Γ} {v 
       exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h2k
     omega
   unfold mQuot
-  rw [hk, padicValNat.prime_pow]
+  rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   exact hk5
 
 end CFSG.Quasithin.H13.L827X

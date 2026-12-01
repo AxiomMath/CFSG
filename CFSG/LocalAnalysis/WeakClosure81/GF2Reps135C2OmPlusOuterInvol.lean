@@ -42,7 +42,7 @@ private theorem ompoi_finrank_commSpace_funCongrLeft {F : Type} [Field F] {ι : 
     congr 1
     refine congrArg Set.range (funext fun x => ?_)
     simp only [Function.comp_apply, Pi.basisFun_apply, LinearMap.sub_apply, LinearEquiv.coe_coe,
-      hsingle, Module.End.one_apply]
+      hsingle, one_apply_eq_self]
   rw [hcs]
   exact omqnf_finrank_span_perm_sub (Pi.basisFun F ι).linearIndependent τ hτ
 

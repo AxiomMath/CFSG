@@ -86,12 +86,10 @@ theorem exists_reflection_correction [Finite F] (hodd : Odd (Nat.card F)) (hQ : 
       QuadraticMap.orthogonalDet Q h = QuadraticMap.orthogonalDet Q g ∧
       CliffordAlgebra.orthogonalSpinorNorm Q hQ h =
         (CliffordAlgebra.orthogonalSpinorNorm Q hQ g)⁻¹ := by
-  set σ' : Multiplicative (TauCeti.SquareClassGroup F) :=
+  set σ' : Fˣ ⧸ Subgroup.square Fˣ :=
     (CliffordAlgebra.orthogonalSpinorNorm Q hQ g)⁻¹ with hσ'
-  obtain ⟨u, hu⟩ : ∃ u : Fˣ, TauCeti.squareClassHom u = σ' := by
-    refine ⟨Additive.toMul (Quotient.out (Multiplicative.toAdd σ')), ?_⟩
-    rw [TauCeti.squareClassHom_apply, TauCeti.squareClass_toMul_out]
-    rfl
+  obtain ⟨u, hu⟩ : ∃ u : Fˣ, TauCeti.squareClassHom u = σ' :=
+    TauCeti.squareClassHom_surjective σ'
   have hdet : QuadraticMap.orthogonalDet Q g = 1 ∨ QuadraticMap.orthogonalDet Q g = -1 := by
     have hsq := TauCeti.QuadraticMap.orthogonalDet_sq
       ((QuadraticMap.nondegenerate_polar_iff.mpr hQ).1) g
@@ -124,18 +122,18 @@ theorem exists_reflection_correction [Finite F] (hodd : Odd (Nat.card F)) (hQ : 
   · refine ⟨TauCeti.QuadraticMap.reflectionOrthogonal Q v *
       TauCeti.QuadraticMap.reflectionOrthogonal Q w, ?_, ?_, ?_⟩
     · intro x hx
-      rw [Subgroup.coe_mul, LinearEquiv.mul_apply, TauCeti.QuadraticMap.coe_reflectionOrthogonal,
+      rw [Subgroup.coe_mul, mul_apply_eq_comp, TauCeti.QuadraticMap.coe_reflectionOrthogonal,
         TauCeti.QuadraticMap.coe_reflectionOrthogonal, hfixw x hx, hfixv x hx]
     · rw [map_mul, QuadraticMap.orthogonalDet_reflectionOrthogonal,
         QuadraticMap.orthogonalDet_reflectionOrthogonal, hd]
       norm_num
-    · rw [map_mul, hsv, hsw, mul_one, hu]
+    · rw [map_mul, hsv, hsw, mul_one, hu, hσ']
   · refine ⟨TauCeti.QuadraticMap.reflectionOrthogonal Q v, ?_, ?_, ?_⟩
     · intro x hx
       rw [TauCeti.QuadraticMap.coe_reflectionOrthogonal]
       exact hfixv x hx
     · rw [QuadraticMap.orthogonalDet_reflectionOrthogonal, hd]
-    · rw [hsv, hu]
+    · rw [hsv, hu, hσ']
 
 theorem exists_spinAction_eq [Nontrivial V] (hQ : Q.Nondegenerate)
     (g : TauCeti.QuadraticMap.orthogonalGroup Q) (hd : QuadraticMap.orthogonalDet Q g = 1)
@@ -263,7 +261,7 @@ theorem exists_spin_conj [Finite F] [Nontrivial V] (hodd : Odd (Nat.card F))
   obtain ⟨x, hx⟩ := exists_spinAction_eq hQnd g' hd hs
   refine ⟨x, fun A => ?_⟩
   have hg'i : ∀ Y, (g' : V ≃ₗ[F] V) (fr.incl Y) = fr'.incl Y := fun Y => by
-    rw [hg', Subgroup.coe_mul, LinearEquiv.mul_apply, hhfix _ ⟨Y, rfl⟩]
+    rw [hg', Subgroup.coe_mul, mul_apply_eq_comp, hhfix _ ⟨Y, rfl⟩]
     exact hgi Y
   have hmap : fr.map g'.2 = fr' := Frame.map_eq_of_incl g'.2 hg'i
   rw [hx, ← hmap]

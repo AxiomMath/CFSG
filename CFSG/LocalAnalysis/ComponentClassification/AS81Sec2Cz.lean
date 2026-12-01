@@ -197,7 +197,7 @@ theorem le_Q_of_isPGroup (h24 : Step24) (h26 : Step26) (h212 : Step212) (h216 : 
     refine Subtype.ext (LinearEquiv.ext fun v => ?_)
     obtain ⟨x, rfl⟩ := CFSG.RankThree.Literature.FSmith.exists_ofMul_of v
     rw [CFSG.RankThree.Literature.FSmith.extraspecialConjOrth_apply, OneMemClass.coe_one,
-      LinearEquiv.coe_one, id, CFSG.RankThree.Literature.FSmith.ofMul_of_eq_iff hQ',
+      FunLike.coe_one_eq_id, id, CFSG.RankThree.Literature.FSmith.ofMul_of_eq_iff hQ',
       CFSG.RankThree.Literature.FSmith.mem_center_iff_coe hQ' hz₀ hz₀1 hzQ]
     have hmem := hP₁ p hp (x : G) x.2
     have e : (((CFSG.RankThree.Literature.FSmith.conjAut hQn ⟨p, hPC hp⟩ x * x⁻¹ :

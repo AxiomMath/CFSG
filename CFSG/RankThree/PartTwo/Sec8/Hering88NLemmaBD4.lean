@@ -168,8 +168,8 @@ theorem lemmaB {Q : Type} [Group Q] [Finite Q] {m : ℕ} (hodd : Odd m)
       exact Nat.dvd_of_mod_eq_zero (by rw [Nat.add_mod, Nat.mul_mod, Nat.pow_mod]; norm_num)
     have hyg : e y ∈ Subgroup.centralizer ({e g} : Set _) := by
       rw [Subgroup.mem_centralizer_singleton_iff]
-      have hyg' : y * g = g * y := Subgroup.mem_centralizer_singleton_iff.mp (hPg hy)
-      rw [← map_mul, ← map_mul, hyg']
+      have hyg' : Commute y g := Subgroup.mem_centralizer_singleton_iff.mp (hPg hy)
+      exact Commute.map hyg' e.toMonoidHom
     have h4 := g2ThreeCentTwoExp_holds K hring h3 (e g) (by rw [← map_pow, hg3, map_one])
       (fun h => hg1 (e.injective (h.trans (map_one e).symm))) (e y) hyg
       ⟨k, by rw [← map_pow, hk, map_one]⟩

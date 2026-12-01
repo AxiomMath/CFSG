@@ -100,8 +100,8 @@ theorem exists_invData_sl2_U3 {K : Type} [Group K] [Finite K] {p : ℕ} [Fact p.
         SL(2, GaloisField p 1) :=
       MonoidHom.toMulEquiv (Matrix.SpecialLinearGroup.map ρ.toRingHom)
         (Matrix.SpecialLinearGroup.map ρ.symm.toRingHom)
-        (by ext A i j; simp [Matrix.SpecialLinearGroup.map_apply_coe])
-        (by ext A i j; simp [Matrix.SpecialLinearGroup.map_apply_coe])
+        (by ext A i j; simp)
+        (by ext A i j; simp)
     exact ⟨ι.symm.trans (σ.symm.trans μ)⟩
 
 end CFSG.RankThree.PartTwo.Sec20.L3OddInv

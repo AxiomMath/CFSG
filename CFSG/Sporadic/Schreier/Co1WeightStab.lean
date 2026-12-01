@@ -411,7 +411,7 @@ theorem commutator_wStab :
 
 theorem wStab_hom_eq_one
     {K : Type*} [Field K] (φ : wStab →* Kˣ) : φ = 1 := by
-  have h := Abelianization.commutator_subset_ker φ
+  have h := Group.Abelianization.commutator_le_ker φ
   rw [commutator_wStab] at h
   ext x
   have := h (Subgroup.mem_top x)

@@ -776,7 +776,7 @@ theorem eq_top_of_nonpth_pair_r (h : UnitaryFieldData ℓ f K) (hp : p.Prime) (h
     intro j s hs
     rw [hmemV] at hs ⊢
     have h1 := congrArg (fun T : Module.End K (Fin n → K) => T s) hcomm
-    simp only [Module.End.mul_apply] at h1
+    simp only [mul_apply_eq_comp] at h1
     rw [← h1, hs, map_smul]
   have hbar_pow : ∀ k : ℕ, h.bar (ζ ^ k) * ζ ^ k = 1 := fun k => by
     rw [map_pow, ← mul_pow, hζN, one_pow]

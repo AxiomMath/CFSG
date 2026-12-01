@@ -25,8 +25,8 @@ theorem card_fix_of_card_eq {n : ℕ} (hn : 1 ≤ n) (hF : Fintype.card F = 2 ^ 
   obtain ⟨g, hg⟩ := sylow_conj_description (p := 2) Q
   have hmem : ∀ x, x ∈ P ↔ g⁻¹ * x * g ∈ upperRootGroup F := hg
   have hmul : ∀ x y w, ρ (x * y) w = ρ x (ρ y w) := fun x y w => by
-    rw [map_mul, Module.End.mul_apply]
-  have h1 : ∀ w, ρ 1 w = w := fun w => by rw [map_one, Module.End.one_apply]
+    rw [map_mul, mul_apply_eq_comp]
+  have h1 : ∀ w, ρ 1 w = w := fun w => by rw [map_one, one_apply_eq_self]
   let τ : W ≃ W :=
     { toFun := ρ g⁻¹
       invFun := ρ g

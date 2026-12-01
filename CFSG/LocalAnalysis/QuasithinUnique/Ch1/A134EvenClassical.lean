@@ -158,11 +158,11 @@ theorem two_le_pRank_torus {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
 
 theorem cycMat_mul_transpose (K : Type) [Field K] : cycMat K * (cycMat K)ᵀ = 1 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [cycMat, mul_apply, Fin.sum_univ_succ]
+  fin_cases i <;> fin_cases j <;> simp [cycMat, Matrix.mul_apply, Fin.sum_univ_three]
 
 theorem cycMat_transpose_mul (K : Type) [Field K] : (cycMat K)ᵀ * cycMat K = 1 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [cycMat, mul_apply, Fin.sum_univ_succ]
+  fin_cases i <;> fin_cases j <;> simp [cycMat, Matrix.mul_apply, Fin.sum_univ_three]
 
 @[expose] def cycGL (K : Type) [Field K] : GL (Fin 3) K :=
   ⟨cycMat K, (cycMat K)ᵀ, cycMat_mul_transpose K, cycMat_transpose_mul K⟩

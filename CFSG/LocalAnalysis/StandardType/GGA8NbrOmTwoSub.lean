@@ -55,7 +55,7 @@ private theorem om9_pow_apply_of_eigen {K : Type} [Field K] {V : Type} [AddCommG
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ, LinearEquiv.mul_apply, h, map_smul, ih, smul_smul, pow_succ, mul_comm]
+    rw [pow_succ, mul_apply_eq_comp, h, map_smul, ih, smul_smul, pow_succ, mul_comm]
 
 section Eigen
 
@@ -72,7 +72,7 @@ private theorem om9_exists_eigen {K : Type} [Field K] [Finite K] {V : Type} [Add
     | zero => intro y; rfl
     | succ n ih =>
       intro y
-      rw [pow_succ', Module.End.mul_apply, pow_succ', LinearEquiv.mul_apply, ← ih]
+      rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_apply_eq_comp, ← ih]
       rfl
   have hf8 : aeval f (X ^ 8 - X : K[X]) = 0 := by
     rw [map_sub, map_pow, aeval_X]
@@ -132,7 +132,7 @@ private theorem om9_exists_common_eigen {K : Type} [Field K] [Finite K] {V : Typ
       obtain ⟨hyY, hyg⟩ := (hmem y).mp hy
       refine (hmem _).mpr ⟨hinv g' (Finset.mem_insert_of_mem hg') y hyY, ?_⟩
       have hcomm := hc g (Finset.mem_insert_self g S) g' (Finset.mem_insert_of_mem hg')
-      rw [← LinearEquiv.mul_apply, hcomm, LinearEquiv.mul_apply, hyg, map_smul]
+      rw [← mul_apply_eq_comp, hcomm, mul_apply_eq_comp, hyg, map_smul]
     obtain ⟨y, hy, hy0', hyS⟩ := ih (fun g' hg' => h7 g' (Finset.mem_insert_of_mem hg'))
       (fun g' hg' g'' hg'' => hc g' (Finset.mem_insert_of_mem hg') g''
         (Finset.mem_insert_of_mem hg'')) hY'0 hinv'
@@ -275,7 +275,7 @@ private theorem om9_mem_pc_of_comm {K : Type} [Field K] {V : Type} [AddCommGroup
     (hv : v ∈ primaryComponent a.toLinearMap (X - C l)) :
     g v ∈ primaryComponent a.toLinearMap (X - C l) := by
   rw [om9_mem_pc_iff] at hv ⊢
-  rw [← LinearEquiv.mul_apply, ← hg, LinearEquiv.mul_apply, hv, map_smul]
+  rw [← mul_apply_eq_comp, ← hg, mul_apply_eq_comp, hv, map_smul]
 
 private theorem om9_class_eichler {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type}
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V} {a : V ≃ₗ[K] V}
@@ -340,7 +340,7 @@ private theorem om9_class_eichler {K : Type} [Field K] [Finite K] [CharP K 2] {V
       have : a * E = E * a := calc
         a * E = (a * E * a⁻¹) * a := by group
         _ = E * a := by rw [hconj]
-      rw [← LinearEquiv.mul_apply, ← this, LinearEquiv.mul_apply]
+      rw [← mul_apply_eq_comp, ← this, mul_apply_eq_comp]
     have hS' : E ∈ supportedBlock Q a (X - C μ) := by
       refine mem_supportedBlock.mpr ⟨mem_isometryCentralizer.mpr ⟨hiso, hcomm⟩, ?_⟩
       rw [fixes_othersSpace_iff]
@@ -398,7 +398,7 @@ private theorem om9_jordan_eq_zero {K : Type} [Field K] {V : Type} [AddCommGroup
     induction j with
     | zero => simp [hm]
     | succ j ih =>
-      rw [pow_succ', LinearEquiv.mul_apply, ih, map_add, map_smul, map_smul, hm, hn]
+      rw [pow_succ', mul_apply_eq_comp, ih, map_add, map_smul, map_smul, hm, hn]
       push_cast
       module
   have h := key 6
@@ -653,7 +653,7 @@ private theorem om9_exists_singular_common_eigen {K : Type} [Field K] [Finite K]
       rintro g' hg' _ ⟨m, hm, rfl⟩
       refine ⟨g' m, hWA g' ((hSm g').mp hg') m hm, ?_⟩
       have hc := hAc g hg g' ((hSm g').mp hg')
-      rw [hfa, hfa, map_sub, ← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, hc])
+      rw [hfa, hfa, map_sub, ← mul_apply_eq_comp, ← mul_apply_eq_comp, hc])
   obtain ⟨m, hmW, rfl⟩ := heM
   have heW : f m ∈ W := by rw [hfa]; exact W.sub_mem (hWA g hg m hmW) hmW
   obtain ⟨c, hc⟩ := heA g ((hSm g).mpr hg)
@@ -712,7 +712,7 @@ private theorem om9_fixed_eichler {K : Type} [Field K] [Finite K] [CharP K 2] {V
   · exact absurd hsp (om9_not_splitFour hx hK hV hplus)
   have hWA : ∀ g ∈ A, ∀ w ∈ W, g w ∈ W := fun g hg w hw => by
     rw [hW, mem_fixedSpace] at hw ⊢
-    rw [← LinearEquiv.mul_apply, ← haA g hg, LinearEquiv.mul_apply, hw]
+    rw [← mul_apply_eq_comp, ← haA g hg, mul_apply_eq_comp, hw]
   have hW4 : 4 ≤ finrank K W := h4
   obtain ⟨e, heW, he0, hQe, heA⟩ :=
     om9_exists_singular_common_eigen hx hK hA7 hAc hAO (by omega : 3 ≤ finrank K W) hWA
@@ -750,7 +750,7 @@ private theorem om9_fixed_eichler {K : Type} [Field K] [Finite K] [CharP K 2] {V
       have : a * E = E * a := calc
         a * E = (a * E * a⁻¹) * a := by group
         _ = E * a := by rw [hconj]
-      rw [← LinearEquiv.mul_apply, ← this, LinearEquiv.mul_apply]
+      rw [← mul_apply_eq_comp, ← this, mul_apply_eq_comp]
     have hEF : E ∈ F := by
       refine mem_supportedBlock.mpr ⟨mem_isometryCentralizer.mpr ⟨hiso, hcomm⟩, ?_⟩
       rw [fixes_othersSpace_iff]

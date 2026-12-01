@@ -110,7 +110,7 @@ theorem vpart_act {g : ↥(cayleyGroup F)} (hg : g ∈ stabV0 F) {w : Ix3 → F}
   simp only [vpart_add, vpart_smul]
   funext i
   fin_cases i <;>
-    (simp [vpart, levi1Mat, Matrix.mulVec, dotProduct, Fin.sum_univ_two, q6]; try ring)
+    simp [vpart, levi1Mat, Matrix.mulVec, dotProduct, Fin.sum_univ_two, q6] <;> ring
 
 theorem levi1Mat_mul {g h : ↥(cayleyGroup F)} (hg : g ∈ stabV0 F) (hh : h ∈ stabV0 F) :
     levi1Mat (g * h) = levi1Mat g * levi1Mat h := by

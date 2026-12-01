@@ -172,7 +172,7 @@ private lemma hdRo7DFixAux_mul_s0_dsp {p : ℕ} [Fact p.Prime] {V : Type} [AddCo
   · rw [Finset.prod_mul_distrib, hdRo7DFixAux_prod_sign hn, hneg]
     norm_num
   · intro i
-    rw [LinearEquiv.mul_apply, hdRo7DFixAux_s0_apply, map_smul, hact i, mul_smul]
+    rw [mul_apply_eq_comp, hdRo7DFixAux_s0_apply, map_smul, hact i, mul_smul]
 
 private theorem hdRo7DFixAux_eq_all {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {n : ℕ} {b : Module.Basis (Fin (n + 1)) (ZMod p) V}

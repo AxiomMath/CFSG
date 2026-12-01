@@ -112,8 +112,9 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 theorem asch54SporGenAt_m24 :
     Asch54SporGenAt .M24 := by
   have hL : m24CtxB.D.Om.map (fun o => o.lbl.size) =
-      #[1, 315, 63, 135, 21, 9, 21, 3, 3, 3, 9, 3, 9] := M24.m24_Om_map
-  have hN : m24CtxB.D.O.lbl.size = 239085 := M24.m24_O_size
+      #[1, 315, 63, 135, 21, 9, 21, 3, 3, 3, 9, 3, 9] :=
+    M24.m24_Om_map M24.m24Lat_of_cert
+  have hN : m24CtxB.D.O.lbl.size = 239085 := M24.m24_O_size M24.m24Lat_of_cert
   have hk : m24CtxB.k = 10 := by
     have h := m24CtxB.hΓ
     rw [M24.m24_card, hN] at h
@@ -147,10 +148,11 @@ theorem asch54SporGenAt_hs :
       f.symm.trans (CFSG.Sporadic.SmallF2.seedEquiv HS.hs_facts.toBaseFacts))
     (fun X _ _ hX => (isCalL0_nonabelian_not_sectionalTwoRankLE X hX).1)
     CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput hOut
-    (L := #[1, 15, 21, 3, 3]) (N := 86625) (k := 9) HS.hs_S_sylow HS.hs_complete
-    (fun j _ => HS.hsCtx.S_le_Y j) (fun j hj => ?_) (by rw [HS.hs_card]; ring) (a := 1) (b := 2)
+    (L := #[1, 15, 21, 3, 3]) (N := 86625) (k := 9) (HS.hs_S_sylow HS.hsLat_of_cert)
+    (HS.hs_complete HS.hsLat_of_cert) (fun j _ => (HS.hsCtx HS.hsLat_of_cert).S_le_Y j)
+    (fun j hj => ?_) (by rw [HS.hs_card]; ring) (a := 1) (b := 2)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  rw [HS.hs_member_card j hj]
+  rw [HS.hs_member_card HS.hsLat_of_cert j hj]
   norm_num
 
 theorem asch54SporGenAt_ru :
@@ -175,12 +177,13 @@ theorem asch54SporGenAt_ru :
 
 theorem asch54SporGenAt_he :
     Asch54SporGenAt .He := by
-  have h23 : He.heCtx.Y 2 ≤ He.heCtx.Y 3 :=
-    (He.he_Y_le_iff (by norm_num) (by norm_num)).mpr (by decide)
-  have h24 : He.heCtx.Y 2 ≤ He.heCtx.Y 4 :=
-    (He.he_Y_le_iff (by norm_num) (by norm_num)).mpr (by decide)
-  have h27 : ¬ He.heCtx.Y 2 ≤ He.heCtx.Y 7 := fun h =>
-    absurd ((He.he_Y_le_iff (by norm_num) (by norm_num)).mp h) (by decide)
+  have hHe : He.HeOverFacts := inferInstance
+  have h23 : (He.heCtx hHe).Y 2 ≤ (He.heCtx hHe).Y 3 :=
+    (He.he_Y_le_iff hHe (by norm_num) (by norm_num)).mpr (by decide)
+  have h24 : (He.heCtx hHe).Y 2 ≤ (He.heCtx hHe).Y 4 :=
+    (He.he_Y_le_iff hHe (by norm_num) (by norm_num)).mpr (by decide)
+  have h27 : ¬ (He.heCtx hHe).Y 2 ≤ (He.heCtx hHe).Y 7 := fun h =>
+    absurd ((He.he_Y_le_iff hHe (by norm_num) (by norm_num)).mp h) (by decide)
   have hOut : Nat.card (Outer ↥CFSG.Sporadic.He.J) ≤ 2 :=
     CFSG.Sporadic.Schreier.outer_card_le_of_equiv CFSG.Sporadic.Schreier.AT_He_Schreier.1
       CFSG.Sporadic.He.heEquivJ.symm
@@ -189,11 +192,12 @@ theorem asch54SporGenAt_he :
       f.symm.trans CFSG.Sporadic.He.heEquivJ)
     (fun X _ _ hX => (isCalL0_nonabelian_not_sectionalTwoRankLE X hX).1)
     CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput hOut
-    (L := #[1, 3, 9, 135, 135, 9, 3, 21, 3, 9, 3]) (N := 3935925) (k := 10) He.he_S_sylow
-    He.he_complete (fun j _ => He.heCtx.S_le_Y j) (fun j hj => ?_) (by rw [He.he_card]; ring)
+    (L := #[1, 3, 9, 135, 135, 9, 3, 21, 3, 9, 3]) (N := 3935925) (k := 10)
+    (He.he_S_sylow hHe) (He.he_complete hHe) (fun j _ => (He.heCtx hHe).S_le_Y j)
+    (fun j hj => ?_) (by rw [He.he_card]; ring)
     (a := 7) (c := 3) (d := 4) (by decide +kernel) h23 h24 h27 (by decide +kernel)
     (by decide +kernel)
-  rw [He.he_member_card j hj]
+  rw [He.he_member_card hHe j hj]
   norm_num
 
 end CFSG.LocalAnalysis.WeakClosure81

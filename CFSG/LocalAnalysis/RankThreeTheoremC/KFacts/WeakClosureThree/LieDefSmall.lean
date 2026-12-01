@@ -159,7 +159,7 @@ end Matrices
 
 section Group
 
-variable {F : Type} [Field F] [Fact (Nat.Prime 3)] [CharP F 3]
+variable {F : Type} [Field F] [CharP F 3]
 
 @[expose] def W (F : Type) [Field F] [CharP F 3] :
     Subgroup (StatedSp 2 F) :=
@@ -174,7 +174,6 @@ theorem W_pow_nine {g : StatedSp 2 F} (hg : g ∈ W F) : g ^ 9 = 1 := by
 theorem YU_pow_three : (YU : GL Ix F) ^ 3 = 1 := by
   simpa using IsUnitri.pow_eq_one (p := 3) rk2_lt (YU_unitri2 (F := F)) 1 (by norm_num)
 
-omit [Fact (Nat.Prime 3)] in
 theorem XU_pow_three (T : Matrix (Fin 2) (Fin 2) F) : XU T ^ 3 = 1 := by
   rw [XU_pow, show (3 • T : Matrix (Fin 2) (Fin 2) F) = 0 by
     rw [← Nat.cast_smul_eq_nsmul F, CharP.cast_eq_zero, zero_smul], XU_zero]

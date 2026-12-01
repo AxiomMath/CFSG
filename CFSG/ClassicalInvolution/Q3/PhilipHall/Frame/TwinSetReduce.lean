@@ -108,8 +108,8 @@ theorem longFundSetE3_of_quot (hd : Q8TwinDatum R S t)
       (hcommb _ (map_mem_twinSet hd hN2 htN hJ) _ (map_mem_twinSet hd hN2 htN hJ') hne')
   · intro J hJ c hc
     have hπc : π c ∈ Subgroup.centralizer ({π t} : Set (Y ⧸ N)) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-        Subgroup.mem_centralizer_singleton_iff.mp hc]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact (Subgroup.mem_centralizer_singleton_iff.mp hc : Commute c t).map π
     have h1 := heqvb _ (map_mem_twinSet hd hN2 htN hJ) (π c) hπc
     rw [← TwistQ.conjSub_map] at h1
     show conjSub c (oddCl ((Λb (J.map π)).comap π)) =

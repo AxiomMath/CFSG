@@ -131,7 +131,7 @@ theorem nk_prelude (hmod : StmtFSUModule) (hD4 : StmtD4L3M22) (hS3 : Step828Thre
   have hUne : ch82U (fsuV T I) h ≠ ⊥ := by
     intro hU
     rw [hU] at hrkU
-    have : rk ↥(⊥ : Subgroup G) = 0 := by simp [rk]
+    have : rk ↥(⊥ : Subgroup G) = 0 := by simp [rk, Nat.padicValNat_def]
     omega
   have hVp2 : IsPGroup 2 ↥(fsuV T I) := B2F.isPGroup_of_isElemAbelian hV
   have hUV : ch82U (fsuV T I) h ≤ fsuV T I := inf_le_left

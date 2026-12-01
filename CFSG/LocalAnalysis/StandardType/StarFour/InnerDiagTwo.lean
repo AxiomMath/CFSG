@@ -56,7 +56,7 @@ private theorem WW_coe (F : Type) [Field F] [CharP F 2] (u v : F) :
     simp [WW, x01, x10, Matrix.SpecialLinearGroup.transvection_coe, Matrix.mul_apply,
       Fin.sum_univ_two, Matrix.one_apply, Matrix.single_apply, mul_add, add_mul]
   all_goals ring_nf
-  all_goals simp
+  simp
 
 private theorem weyl_mul_self (F : Type) [Field F] [CharP F 2] : weyl F * weyl F = 1 := by
   apply Subtype.ext

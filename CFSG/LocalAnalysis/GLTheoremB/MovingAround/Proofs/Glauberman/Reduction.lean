@@ -99,7 +99,7 @@ theorem commutator_inf_le_of_conj (S : Sylow p G) {T₀ P : Subgroup G} (_hT₀S
   let ϕ : ↥(S : Subgroup G) →* ↥(S : Subgroup G) ⧸ K := QuotientGroup.mk' K
   rintro x ⟨hxc, hxP⟩
   have hxS : x ∈ (S : Subgroup G) := hPS hxP
-  have h1 : ϕ.transfer x = 1 := Abelianization.commutator_subset_ker _ hxc
+  have h1 : ϕ.transfer x = 1 := Group.Abelianization.commutator_le_ker _ hxc
   have h2 : ϕ.transfer x = ϕ ⟨x, hxS⟩ ^ (S : Subgroup G).index := by
     refine transfer_eq_pow_of_conj ϕ x hxS fun k g₀ h => ?_
     refine (QuotientGroup.eq.mpr ?_).symm

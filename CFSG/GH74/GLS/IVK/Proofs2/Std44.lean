@@ -73,16 +73,14 @@ variable {K X : Type} [Group K] [Group X]
       rw [Subgroup.mem_centralizer_singleton_iff] at hy'
       show φ y ∈ centralizer ({φ u} : Set X)
       rw [Subgroup.mem_centralizer_singleton_iff]
-      rw [← map_mul, ← map_mul, hy']
+      exact hy'.map φ
     · intro hx
       have hx' : x ∈ centralizer ({φ u} : Set X) := hx
       rw [Subgroup.mem_centralizer_singleton_iff] at hx'
       refine ⟨φ.symm x, ?_, φ.apply_symm_apply x⟩
       show φ.symm x ∈ centralizer ({u} : Set K)
       rw [Subgroup.mem_centralizer_singleton_iff]
-      apply φ.injective
-      rw [map_mul, map_mul, φ.apply_symm_apply]
-      exact hx'))
+      simpa using hx'.map (φ.symm : X ≃* K)))
 
 theorem centralizerEquiv_coe (φ : K ≃* X) (u : K) (y : ↥(centralizer ({u} : Set K))) :
     ((centralizerEquiv φ u y : ↥(centralizer ({φ u} : Set X))) : X) = φ (y : K) := rfl

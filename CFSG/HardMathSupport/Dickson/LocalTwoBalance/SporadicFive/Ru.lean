@@ -22,11 +22,11 @@ private theorem gLAPPrimeCoreOf_centralizer_subtype_eq_bot {M : Type*} [Group M]
     · rintro ⟨z, hz, rfl⟩
       refine Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2 ?_, z.2⟩
       have := congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.1 hz)
-      simpa using this
+      simpa [Commute, SemiconjBy] using this
     · intro hy
       obtain ⟨hyc, hyP⟩ := Subgroup.mem_inf.1 hy
       refine ⟨⟨y, hyP⟩, Subgroup.mem_centralizer_singleton_iff.2 (Subtype.ext ?_), rfl⟩
-      simpa using Subgroup.mem_centralizer_singleton_iff.1 hyc
+      simpa [Commute, SemiconjBy] using Subgroup.mem_centralizer_singleton_iff.1 hyc
   have hmap := map_glaPPrimeCoreOf_of_injective p P.subtype P.subtype_injective
     (Subgroup.centralizer ({(⟨x, hx⟩ : P)} : Set P))
   rw [hc, h] at hmap

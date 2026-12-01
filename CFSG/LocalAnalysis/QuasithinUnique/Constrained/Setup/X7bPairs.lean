@@ -24,7 +24,7 @@ theorem rank_one_vecMulVec {F : Type} [Field F] (N : Matrix (Fin 4) (Fin 4) F) (
     exact zero_ne_one hN
   set S := Submodule.span F (Set.range N.col) with hS
   have hu : N.col j₀ ∈ S := Submodule.subset_span ⟨j₀, rfl⟩
-  have h1 := (finrank_eq_one_iff_of_nonzero' (⟨N.col j₀, hu⟩ : S)
+  have h1 := (finrank_eq_one_iff_of_ne_zero' (⟨N.col j₀, hu⟩ : S)
     (fun h => hj₀ (congrArg Subtype.val h))).mp hN
   choose c hc using fun j => h1 ⟨N.col j, Submodule.subset_span ⟨j, rfl⟩⟩
   refine ⟨N.col j₀, c, hj₀, ?_⟩
@@ -290,7 +290,7 @@ theorem rank_witZ_sub_one : (glMat ((witZ F : antiSp F) : GL (Fin 4) F) - 1).ran
   have hWW : W * W = 1 := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [W, Matrix.mul_apply, Fin.sum_univ_four]
-    all_goals linear_combination h2
+    linear_combination h2
   have h : glMat ((witZ F : antiSp F) : GL (Fin 4) F) - 1 = mE0213 F * W := by
     ext i j
     fin_cases i <;> fin_cases j <;>

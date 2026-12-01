@@ -204,7 +204,8 @@ theorem c25_8_one_layer (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) {a : G} (ha
   obtain ⟨M, hM, hMb⟩ := C25Y.nc4_lift hyp ha2 hbC hJ hyJ hy4 hy2 hfix
   exact exists_layer_conj_of_member hyp ha2 hzY hK D hD1 hD4 hM hMb
 
-variable [CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V] in
+variable (facts25V : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V) in
+include facts25V in
 theorem sq_mem_zConj_layer (hM6 : C25Y.Layer6Cen4 3 1) (h5 : C25W.Layer5Sq)
     (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) {a : G} (ha2 : a * a = 1) (ha1 : a ≠ 1)
     (haR : ∀ x ∈ R, a * x = x * a) (haR' : ∀ x ∈ R', a * x = x * a)
@@ -236,7 +237,7 @@ theorem sq_mem_zConj_layer (hM6 : C25Y.Layer6Cen4 3 1) (h5 : C25W.Layer5Sq)
   have htt : (g * z * g⁻¹) * (g * z * g⁻¹) = 1 := by
     calc (g * z * g⁻¹) * (g * z * g⁻¹) = g * (z * z) * g⁻¹ := by group
       _ = 1 := by rw [hz2]; group
-  rcases C25X.layer_a_typed_proved Facts25V.nc4 hyp ha2 ha1 haR haR' with h1 | h1 | h1
+  rcases C25X.layer_a_typed_proved facts25V.nc4 hyp ha2 ha1 haR haR' with h1 | h1 | h1
   · exact absurd h1 hbad
   ·
     obtain ⟨t', n, hT, D, hD1, i₀, hDt, hDn⟩ := h1
@@ -589,7 +590,8 @@ variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G] {Ω : Set (Subgroup G
     Subgroup G} {z : G} {S : Sylow 2 G} {R R' : Subgroup G}
   {t u₁ u₂ : G}
 
-variable [CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V] in
+variable (facts25V : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V) in
+include facts25V in
 theorem twinFacts_of_bad (h6 : Layer6Twin 3 1) (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂)
     {b : G} (hbA : b ∈ (S : Subgroup G) ⊓ Subgroup.centralizer ((R ⊔ R' : Subgroup G) : Set G))
     (hb2 : b * b = 1) (hb1 : b ≠ 1) (hbad : z ∉ zStarOf (Subgroup.centralizer ({b} : Set G))) :
@@ -601,15 +603,16 @@ theorem twinFacts_of_bad (h6 : Layer6Twin 3 1) (hyp : Hyp25 Ω K K' W S R R' z t
   have haR : ∀ x ∈ R, b * x = x * b := fun x hx => (hcent x (Subgroup.mem_sup_left hx)).symm
   have haR' : ∀ x ∈ R', b * x = x * b := fun x hx => (hcent x (Subgroup.mem_sup_right hx)).symm
   obtain ⟨hzY, hu₁Y, hu₂Y, hK₂, hK₂', -, -, htw⟩ := C25X.layer_a_frame hyp hb2 hb1 haR haR'
-  rcases C25X.layer_a_typed_proved Facts25V.nc4 hyp hb2 hb1 haR haR' with h | h | h
+  rcases C25X.layer_a_typed_proved facts25V.nc4 hyp hb2 hb1 haR haR' with h | h | h
   · exact absurd h hbad
   · obtain ⟨t', n, hT, D, hD1, i₀, hDt, hDn⟩ := h
-    exact ⟨hzY, hK₂, hK₂', layerTwinFacts_five D hD1
+    exact ⟨hzY, hK₂, hK₂', layerTwinFacts_five facts25V D hD1
       ⟨i₀, by rw [hDt, hDn]; exact hT⟩ htw⟩
   · obtain ⟨t', n, hT, D, hD1, i₀, hDt, hDn⟩ := h
     exact ⟨hzY, hK₂, hK₂', h6 _ _ D _ _ _ _ _ hD1 ⟨i₀, by rw [hDt, hDn]; exact hT⟩ htw⟩
 
-variable [CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V] in
+variable (facts25V : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V) in
+include facts25V in
 theorem false_of_growth (h6 : Layer6Twin 3 1) (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂)
     {D₀ D : Subgroup G}
     (hDA : D ≤ (S : Subgroup G) ⊓ Subgroup.centralizer ((R ⊔ R' : Subgroup G) : Set G))
@@ -642,7 +645,7 @@ theorem false_of_growth (h6 : Layer6Twin 3 1) (hyp : Hyp25 Ω K K' W S R R' z t 
   have hbbad : z ∉ zStarOf (Subgroup.centralizer ({b} : Set G)) :=
     C25W.not_mem_zStarOf_of_mem_badSub hbD (fun y hy => hzS y (hDA hy).1) hbad
   obtain ⟨hzY, hK₂, hK₂', hcen, hO, hO', hT2, hT3⟩ :=
-    twinFacts_of_bad h6 hyp (hDA hbD) hb2 hb1 hbbad
+    twinFacts_of_bad facts25V h6 hyp (hDA hbD) hb2 hb1 hbbad
   have hEY : ∀ e ∈ E, conjSub e (ExactLayer.exactLayer Ω b) = ExactLayer.exactLayer Ω b := fun e he
       =>
     ExactLayer.conjSub_exactLayer hΩ.conjInvariant (hEb he)
@@ -760,7 +763,8 @@ theorem false_of_growth (h6 : Layer6Twin 3 1) (hyp : Hyp25 Ω K K' W S R R' z t 
         rw [this, hxbfix]
   exact absurd (hmax F hFA (hD₀D.trans hDF) hFbad) (not_le.mpr hDltF)
 
-variable [CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V] in
+variable (facts25V : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V) in
+include facts25V in
 theorem exists_bad_complement (h6 : Layer6Twin 3 1) (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂)
     {D₀ : Subgroup G}
     (hD₀A : D₀ ≤ (S : Subgroup G) ⊓ Subgroup.centralizer ((R ⊔ R' : Subgroup G) : Set G))
@@ -773,7 +777,7 @@ theorem exists_bad_complement (h6 : Layer6Twin 3 1) (hyp : Hyp25 Ω K K' W S R R
       ∀ g ∈ (S : Subgroup G) ⊓ Subgroup.centralizer ((R ⊔ R' : Subgroup G) : Set G),
         g ∈ D ∨ g * z ∈ D := by
   exact CFSG.ClassicalInvolution.Asc77.CX6Eng.exists_bad_complement_gen hyp.std.setting.hz.sq
-    hyp.hzS (T7T.z_mem_centralizer_of_hyp hyp) (false_of_growth h6 hyp)
+    hyp.hzS (T7T.z_mem_centralizer_of_hyp hyp) (false_of_growth facts25V h6 hyp)
     CFSG.ClassicalInvolution.Asc77.CX.exists_mem_normalizer_sq_mem
     CFSG.ClassicalInvolution.Asc77.CX.exists_central_involution
     CFSG.ClassicalInvolution.Asc77.CX.inf_conjSub_ne_bot

@@ -131,7 +131,7 @@ theorem not_isPerfect_pgl3 {F : Type} [Field F] [Finite F] (hF4 : Nat.card F = 4
       ext u
       simp [hcube])
   have hker : commutator (Matrix.ProjGenLinGroup (Fin 3) F) ≤ f.ker :=
-    Abelianization.commutator_subset_ker f
+    Group.Abelianization.commutator_le_ker f
   rw [Group.isPerfect_def.mp hperf] at hker
   have : Nontrivial Fˣ := Finite.one_lt_card_iff_nontrivial.mp (by rw [hcard]; norm_num)
   obtain ⟨u, hu⟩ := exists_ne (1 : Fˣ)

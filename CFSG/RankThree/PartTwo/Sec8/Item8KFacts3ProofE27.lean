@@ -31,7 +31,7 @@ theorem mem_zpowers_of_map {M N : Type*} [Group M] [Group N] (f : M →* N)
     rintro _ ⟨y, hy, rfl⟩
     have h1 := hH hy
     rw [mem_centralizer_singleton_iff] at h1 ⊢
-    rw [← map_mul, ← map_mul, h1]
+    exact h1.map f
   have hmemf : ∀ {x : M} {K : Subgroup M}, f x ∈ K.map f ↔ x ∈ K := fun {x K} =>
     ⟨fun ⟨y, hy, hyx⟩ => hf hyx ▸ hy, fun hx => ⟨x, hx, rfl⟩⟩
   have hP₁' : Group.IsPerfect (H₁.map f) := @Group.IsPerfect.map _ _ _ _ _ f hP₁

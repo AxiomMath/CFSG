@@ -59,13 +59,13 @@ theorem torA_neg_one_conj_qq (k : Fin 4) (a : F) :
 theorem map_X1_of_commute {g : spinGroup (quadPlus 4 F)} (hc : g * rA F 1 = rA F 1 * g)
     (v : Idx → F) : spinAction (quadPlus 4 F) g (X1 v) = X1 (spinAction (quadPlus 4 F) g v) := by
   have h := congrArg (fun x => spinAction (quadPlus 4 F) x v) hc
-  simp only [map_mul, LinearEquiv.mul_apply, spinAction_rA, one_smul, map_add] at h
+  simp only [map_mul, mul_apply_eq_comp, spinAction_rA, one_smul, map_add] at h
   exact add_left_cancel h
 
 theorem map_X2_of_commute {g : spinGroup (quadPlus 4 F)} (hc : g * rB F 1 = rB F 1 * g)
     (v : Idx → F) : spinAction (quadPlus 4 F) g (X2 v) = X2 (spinAction (quadPlus 4 F) g v) := by
   have h := congrArg (fun x => spinAction (quadPlus 4 F) x v) hc
-  simp only [map_mul, LinearEquiv.mul_apply, spinAction_rB, one_smul, map_add] at h
+  simp only [map_mul, mul_apply_eq_comp, spinAction_rB, one_smul, map_add] at h
   exact add_left_cancel h
 
 section Exists
@@ -100,7 +100,7 @@ theorem exists_eich_qq (h2 : (2 : F) ≠ 0) (hpodd : Odd p) (k : Fin 4) (a : F) 
               spinAction (quadPlus 4 F) (torA F (-1))) := by group
         _ = 1 := by rw [h1]; exact mul_inv_cancel _
     have h4 := congrArg (fun m => m v) h3
-    simpa [LinearEquiv.mul_apply, spinAction_torA, Dt_neg_one] using h4
+    simpa [mul_apply_eq_comp, spinAction_torA, Dt_neg_one] using h4
   · intro v
     exact map_spinAction _ _ v
   · rw [← map_pow, ← map_pow, qq_pow_char, map_one, map_one]
@@ -165,7 +165,7 @@ theorem cq_smul (hd : FixData p α) (k : Fin 4) {s : F} (hs : s ≠ 0) (a : F) :
   refine eich_injective (cq_VpC hd k _) (fun μ hμ => by simp [cq_VpC hd k a μ hμ])
     (fun u => ?_)
   have h4 := congrArg (fun x => spinAction (quadPlus 4 F) x (Dt s⁻¹ u)) h3
-  simp only [map_mul, LinearEquiv.mul_apply, spinAction_torA, Units.val_mk0] at h4
+  simp only [map_mul, mul_apply_eq_comp, spinAction_torA, Units.val_mk0] at h4
   rw [Dt_Dt_inv hs] at h4
   rw [theta_alpha_qq hd, theta_alpha_qq hd] at h4
   rw [h4, Dt_eich hs (cq_VpC hd k a), Dt_Dt_inv hs]
@@ -202,7 +202,7 @@ theorem theta_alpha_yy (hd : FixData p α) (l : Fin 4) (b : F) (u : Idx → F) :
   obtain ⟨w, hw⟩ : ∃ w, spinAction (quadPlus 4 F) (nA F) w = u :=
     ⟨(spinAction (quadPlus 4 F) (nA F)).symm u, by simp⟩
   have h3 := congrArg (fun x => spinAction (quadPlus 4 F) x w) h2
-  simp only [map_mul, LinearEquiv.mul_apply, spinAction_nA] at h3
+  simp only [map_mul, mul_apply_eq_comp, spinAction_nA] at h3
   have hV : VpC (-(-b) • wv hd l) := fun μ hμ => by simp [wv_VpC hd l μ hμ]
   rw [theta_alpha_qq_wv hd, Nw_eich hV] at h3
   rw [spinAction_nA] at hw
@@ -234,7 +234,7 @@ theorem polar_wv (hd : FixData p α) (k l : Fin 4) :
     apply polar_eq_of_comm hc hc' κ
     intro v
     have h := congrArg (fun x => spinAction (quadPlus 4 F) x v) hκ
-    simp only [map_mul, LinearEquiv.mul_apply, spinAction_rB, hP, hP'] at h
+    simp only [map_mul, mul_apply_eq_comp, spinAction_rB, hP, hP'] at h
     rw [X2_eich1 hc', X2_eich hc] at h
     exact h
   have hpol : polar (quadPlus 4 F) (-(1 : F) • wv hd k) ((-1 : F) • wv hd l) =

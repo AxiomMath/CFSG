@@ -178,7 +178,7 @@ local notation "Φ" => CFSG.GH74.GLS.Stage4.Rest.frobTensor (p := 2) (F := K) N
 
 theorem frobTensor_pow_card {n : ℕ} (hK : Fintype.card K = 2 ^ n) : Φ ^ n = 1 := by
   refine TensorProduct.ext' fun c a => ?_
-  rw [CFSG.GH74.GLS.Stage4.Rest.frobTensor_pow_tmul, Module.End.one_apply, ← hK,
+  rw [CFSG.GH74.GLS.Stage4.Rest.frobTensor_pow_tmul, one_apply_eq_self, ← hK,
     FiniteField.pow_card]
 
 @[expose] noncomputable def frobIter (ρ : Representation (ZMod 2) G N)
@@ -199,9 +199,9 @@ theorem mem_frobIter (ρ : Representation (ZMod 2) G N)
     constructor
     · rintro ⟨z, hz, rfl⟩
       obtain ⟨y, hy, rfl⟩ := (ih z).mp hz
-      exact ⟨y, hy, by rw [pow_succ', Module.End.mul_apply]; rfl⟩
+      exact ⟨y, hy, by rw [pow_succ', mul_apply_eq_comp]; rfl⟩
     · rintro ⟨y, hy, rfl⟩
-      exact ⟨(Φ ^ i) y, (ih _).mpr ⟨y, hy, rfl⟩, by rw [pow_succ', Module.End.mul_apply]; rfl⟩
+      exact ⟨(Φ ^ i) y, (ih _).mpr ⟨y, hy, rfl⟩, by rw [pow_succ', mul_apply_eq_comp]; rfl⟩
 
 theorem frobIter_card {n : ℕ} (hK : Fintype.card K = 2 ^ n) (ρ : Representation (ZMod 2) G N)
     (U₀ : Subrepresentation (baseChangeRep (K := K) ρ)) : frobIter ρ U₀ n = U₀ := by

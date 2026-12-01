@@ -193,7 +193,7 @@ theorem commV_map_inv {Q : Subgroup H} [Q.Normal] (ρ : H →* MulAut X) (h : H)
     (hx : x ∈ commV (Q.map ρ)) : ρ h x ∈ commV (Q.map ρ) := by
   refine G6.apply_mem_commV (fun y hy => ?_) hx
   obtain ⟨q, hq, rfl⟩ := hy
-  exact ⟨h * q * h⁻¹, Subgroup.Normal.conj_mem inferInstance q hq h, by
+  exact ⟨h * q * h⁻¹, (inferInstance : Q.Normal).conj_mem q hq h, by
     rw [map_mul, map_mul, map_inv]⟩
 
 omit [Finite F] [Finite X] in
@@ -205,7 +205,7 @@ theorem commOn_map_inv {Q : Subgroup H} [Q.Normal] (ρ : H →* MulAut X) {N : S
     rintro _ ⟨_, ⟨q, hq, rfl⟩, u, hu, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_comap]
     refine Subgroup.subset_closure ⟨ρ (h * q * h⁻¹),
-      ⟨h * q * h⁻¹, Subgroup.Normal.conj_mem inferInstance q hq h, rfl⟩, ρ h u, hN h u hu, ?_⟩
+      ⟨h * q * h⁻¹, (inferInstance : Q.Normal).conj_mem q hq h, rfl⟩, ρ h u, hN h u hu, ?_⟩
     simp [map_mul, map_inv]
   exact hle hx
 

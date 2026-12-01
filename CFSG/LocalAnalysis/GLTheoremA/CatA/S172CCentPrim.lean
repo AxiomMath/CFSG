@@ -43,8 +43,8 @@ private theorem IsPlaneFrame.exists_le_primaryComponent_aux1 {x : V ≃ₗ[F] V}
   induction f using Polynomial.induction_on' with
   | add p q hp hq => simp [hp, hq]
   | monomial n a =>
-    simp only [aeval_monomial, Algebra.algebraMap_eq_smul_one, Module.End.mul_apply,
-      LinearMap.smul_apply, Module.End.one_apply, Submodule.coe_smul]
+    simp only [aeval_monomial, Algebra.algebraMap_eq_smul_one, mul_apply_eq_comp,
+      LinearMap.smul_apply, one_apply_eq_self, Submodule.coe_smul]
     congr 1
     rw [Module.End.pow_restrict n hxW]
     rfl
@@ -80,7 +80,7 @@ private theorem IsPlaneFrame.exists_le_primaryComponent_aux2 (hF : IsPlaneFrame 
     intro i n
     induction n with
     | zero => intro v hv; simpa using hv
-    | succ n ih => intro v hv; rw [pow_succ, LinearEquiv.mul_apply]; exact ih _ (hF.maps_to i v hv)
+    | succ n ih => intro v hv; rw [pow_succ, mul_apply_eq_comp]; exact ih _ (hF.maps_to i v hv)
   have hxW : ∀ v ∈ U j, (d : V ≃ₗ[F] V) v ∈ U j := by
     obtain ⟨k, hk⟩ := hF.exists_pow_apply_eq hd j
     intro v hv; rw [hk v hv]; exact hpow j k v hv
@@ -107,7 +107,7 @@ private theorem IsPlaneFrame.exists_le_primaryComponent_aux2 (hF : IsPlaneFrame 
       induction n with
       | zero => rfl
       | succ n ih =>
-        rw [pow_succ', Module.End.mul_apply, pow_succ', Module.End.mul_apply]
+        rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_apply_eq_comp]
         exact congrArg (fun v : V => (d : V ≃ₗ[F] V) v) ih
     rw [h1 p]
     simpa using congrArg (fun f : Module.End F V => f (w : V)) hdpL
@@ -156,7 +156,7 @@ private theorem IsPlaneFrame.exists_le_primaryComponent_aux4 (hF : IsPlaneFrame 
     (primaryComponent_ne_bot hgsq hX1mem)
   have hfix : xj w = w := by
     have := mem_primaryComponent.1 hw
-    simpa [map_sub, aeval_X, map_one, LinearMap.sub_apply, Module.End.one_apply,
+    simpa [map_sub, aeval_X, map_one, LinearMap.sub_apply, one_apply_eq_self,
       sub_eq_zero] using this
   exact hw0 (Subtype.ext (hno (w : V) w.2 (by rw [← hxjcoe w, hfix])))
 
@@ -228,7 +228,7 @@ private theorem IsPlaneFrame.exists_le_primaryComponent_of_mem_aux1 (hF : IsPlan
       intro n
       induction n with
       | zero => intro u hu; simpa using hu
-      | succ n ih => intro u hu; rw [pow_succ, LinearEquiv.mul_apply]; exact ih _ (hF.maps_to i u hu)
+      | succ n ih => intro u hu; rw [pow_succ, mul_apply_eq_comp]; exact ih _ (hF.maps_to i u hu)
     intro u hu; rw [hk u hu]; exact hpow k u hu
   have hWinv : ∀ u ∈ (⨆ i, U i), (d : V ≃ₗ[F] V).toLinearMap u ∈ ⨆ i, U i := by
     intro u hu
@@ -242,12 +242,12 @@ private theorem IsPlaneFrame.exists_le_primaryComponent_of_mem_aux1 (hF : IsPlan
     induction n with
     | zero => intro u hu; simpa using hu
     | succ n ih =>
-      intro u hu; rw [pow_succ, Module.End.mul_apply]; exact ih _ (hWinv u hu)
+      intro u hu; rw [pow_succ, mul_apply_eq_comp]; exact ih _ (hWinv u hu)
   induction f using Polynomial.induction_on' with
   | add p q hpa hqa => rw [map_add]; exact Submodule.add_mem _ hpa hqa
   | monomial n c =>
-    simp only [aeval_monomial, Algebra.algebraMap_eq_smul_one, Module.End.mul_apply,
-      LinearMap.smul_apply, Module.End.one_apply]
+    simp only [aeval_monomial, Algebra.algebraMap_eq_smul_one, mul_apply_eq_comp,
+      LinearMap.smul_apply, one_apply_eq_self]
     exact Submodule.smul_mem _ _ (hWpow n v hv)
 
 omit [Finite F] [CharP F 2] in

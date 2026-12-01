@@ -252,7 +252,7 @@ theorem mul_comm_of_mem_preV (hθ : Function.Surjective θ) (hsq : ∀ c, θ c =
   have hMM : ⁅S.preN θ, S.preN θ⁆ ≤ Subgroup.centralizer {t} := by
     rw [Subgroup.commutator_le]
     intro a ha b hb
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hta : t * a * t⁻¹ = ⁅t, a⁆ * a := by rw [commutatorElement_def]; group
     have htb : t * b * t⁻¹ = ⁅t, b⁆ * b := by rw [commutatorElement_def]; group
     have h := LinearCover.conj_commutatorElement_eq t a b
@@ -412,9 +412,9 @@ theorem coe_conjPreN (hh : E) (hhh : θ hh = S.h) (m : S.preN θ) :
 
 variable (S θ) in
 @[expose] noncomputable def normPreN (hh : E) (hhh : θ hh = S.h) :
-    S.preN θ →* Abelianization (S.preN θ) :=
-  Abelianization.of * Abelianization.of.comp (conjPreN S θ hh hhh) *
-    Abelianization.of.comp ((conjPreN S θ hh hhh).comp (conjPreN S θ hh hhh))
+    S.preN θ →* Group.Abelianization (S.preN θ) :=
+  Group.Abelianization.of * Group.Abelianization.of.comp (conjPreN S θ hh hhh) *
+    Group.Abelianization.of.comp ((conjPreN S θ hh hhh).comp (conjPreN S θ hh hhh))
 
 variable (S θ) in
 @[expose] noncomputable def radComplement (hh : E) (hhh : θ hh = S.h) : Subgroup E :=
@@ -428,15 +428,15 @@ theorem mem_radComplement {hh : E} {hhh : θ hh = S.h} {y : E} :
     refine ⟨y'.2, ?_⟩
     have h : y' * conjPreN S θ hh hhh y' * conjPreN S θ hh hhh (conjPreN S θ hh hhh y') ∈
         commutator (S.preN θ) := by
-      rw [← Abelianization.ker_of, MonoidHom.mem_ker, map_mul, map_mul]
+      rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker, map_mul, map_mul]
       exact hy'
     exact coe_mem_commutator h
   · rintro ⟨hy, hn⟩
     obtain ⟨hnM, hnc⟩ := mem_commutator_of_mem_commutator hn
     refine ⟨⟨y, hy⟩, ?_, rfl⟩
     rw [SetLike.mem_coe, MonoidHom.mem_ker]
-    change Abelianization.of _ * Abelianization.of _ * Abelianization.of _ = 1
-    rw [← map_mul, ← map_mul, ← MonoidHom.mem_ker, Abelianization.ker_of]
+    change Group.Abelianization.of _ * Group.Abelianization.of _ * Group.Abelianization.of _ = 1
+    rw [← map_mul, ← map_mul, ← MonoidHom.mem_ker, Group.Abelianization.ker_of]
     convert hnc using 1
     exact Subtype.ext rfl
 

@@ -15,7 +15,7 @@ open CFSG.AGLEmbedding
 variable {G : Type} [Group G] [Finite G]
 
 theorem exists_d1A9DataCore_of_klingen (hmod : StmtKlingenModel) (hk3 : KFactKlingenThreeLocal)
-    [Fact (Nat.Prime 3)] {P : Sylow 3 G} {M H R : Subgroup G}
+    {P : Sylow 3 G} {M H R : Subgroup G}
     {Rbar : Sylow 3 (H ⧸ primeComplementCore (G := H) 3)}
     (hcfg : D1ComponentConfig3 3 P M H R Rbar)
     {K : Subgroup (H ⧸ primeComplementCore (G := H) 3)} (hK : IsComponentOf K ⊤)

@@ -140,16 +140,16 @@ theorem pow_index_mem_commutator (N : Subgroup R) (hperf : commutator R = ⊤) {
     group
   have hmem : z ^ N.index ∈ N := MonoidHom.transfer_eq_pow_aux z key
   refine ⟨hmem, ?_⟩
-  have h1 := MonoidHom.transfer_eq_pow (Abelianization.of (G := ↥N)) z key
-  have h2 : (MonoidHom.transfer (Abelianization.of (G := ↥N))) z = 1 := by
-    have hker : (MonoidHom.transfer (Abelianization.of (G := ↥N))).ker = ⊤ := by
+  have h1 := MonoidHom.transfer_eq_pow (Group.Abelianization.of (G := ↥N)) z key
+  have h2 : (MonoidHom.transfer (Group.Abelianization.of (G := ↥N))) z = 1 := by
+    have hker : (MonoidHom.transfer (Group.Abelianization.of (G := ↥N))).ker = ⊤ := by
       rw [eq_top_iff, ← hperf]
-      exact Abelianization.commutator_subset_ker _
+      exact Group.Abelianization.commutator_le_ker _
     exact MonoidHom.mem_ker.1 (hker ▸ Subgroup.mem_top z)
   rw [h2] at h1
-  have h3 : (⟨z ^ N.index, hmem⟩ : ↥N) ∈ (Abelianization.of (G := ↥N)).ker :=
+  have h3 : (⟨z ^ N.index, hmem⟩ : ↥N) ∈ (Group.Abelianization.of (G := ↥N)).ker :=
     MonoidHom.mem_ker.2 h1.symm
-  rwa [Abelianization.ker_of] at h3
+  rwa [Group.Abelianization.ker_of] at h3
 
 theorem odd_card_center_of_transfer (N : Subgroup R) (hperf : commutator R = ⊤)
     (hodd : Odd N.index)

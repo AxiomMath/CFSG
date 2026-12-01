@@ -18,7 +18,7 @@ theorem fixed_of_sub_fixed {G : Type*} [Group G] [Finite G] (ρ : Representation
   have hsmul : ∀ (h : G) (x : V), h • x = x := fun _ _ => rfl
   obtain ⟨m, hm⟩ := exists_coboundary_of_odd_index S hS (fun h => ρ h v - v)
     (fun a b => by
-      rw [hsmul, map_mul, Module.End.mul_apply]
+      rw [hsmul, map_mul, mul_apply_eq_comp]
       calc ρ a (ρ b v) - v = (ρ a (ρ b v - v) + ρ a v) - v := by rw [map_sub]; abel
         _ = (ρ a v - v) + (ρ b v - v) := by rw [hfix]; abel)
     (fun s hs => by rw [hv s hs, sub_self])
@@ -43,7 +43,7 @@ theorem fixes_of_fixes_secW (ρ : Representation (ZMod 2) H V) (K : Subgroup H)
     congr 1
     apply Subtype.ext
     show ρ (a * b : ↥K) v - v = (ρ a v - v) + ρ a (ρ b v - v)
-    rw [Subgroup.coe_mul, map_mul, Module.End.mul_apply, map_sub]
+    rw [Subgroup.coe_mul, map_mul, mul_apply_eq_comp, map_sub]
     abel
   have hS0 : ∀ s ∈ S, c s = 0 := fun s hs => by
     rw [secW_mk_eq_zero]

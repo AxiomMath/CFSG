@@ -33,16 +33,16 @@ theorem card_centralizer_subtype {Y : Type} [Group Y] (X : Subgroup Y) (t : X) :
     simp only [mem_map, mem_inf, mem_centralizer_singleton_iff, subtype_apply]
     constructor
     · rintro ⟨x, hx, rfl⟩
-      exact ⟨x.2, by simpa using congrArg Subtype.val hx⟩
+      exact ⟨x.2, Submonoid.commute_coe_coe.mpr hx⟩
     · rintro ⟨hyX, hy⟩
-      exact ⟨⟨y, hyX⟩, Subtype.ext (by simpa using hy), rfl⟩
+      exact ⟨⟨y, hyX⟩, Submonoid.commute_coe_coe.mp hy, rfl⟩
   rw [← h, Subgroup.card_map_of_injective X.subtype_injective]
 
 theorem card_centralizer_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (x : A) :
     Nat.card (centralizer ({e x} : Set B)) = Nat.card (centralizer ({x} : Set A)) := by
   refine (Nat.card_congr (Equiv.subtypeEquiv e.toEquiv fun y => ?_)).symm
   simp only [mem_centralizer_singleton_iff, MulEquiv.toEquiv_eq_coe, EquivLike.coe_coe]
-  rw [← map_mul, ← map_mul, e.injective.eq_iff]
+  exact (commute_map_iff e.injective).symm
 
 theorem not_four_dvd_card_of_centralizer {X : Type} [Group X] [Finite X] {t : X}
     (ht : orderOf t = 2) (h : ¬ 4 ∣ Nat.card (centralizer ({t} : Set X))) :
@@ -376,10 +376,10 @@ theorem exists_component_of_mem (h : GL3Source D a J) (ha : a ∈ D) {T : Type} 
   have hJTu : JT ≤ centralizer ({u} : Set T) := by
     rintro x ⟨j, hj, rfl⟩
     rw [mem_centralizer_singleton_iff]
-    simp only [MulEquiv.coe_toMonoidHom, hu, ← map_mul]
-    congr 1
-    apply Subtype.ext
-    exact mem_centralizer_singleton_iff.1 (h.le_centralizer (mem_subgroupOf.1 hj))
+    simp only [MulEquiv.coe_toMonoidHom, hu]
+    exact (commute_map_iff e.injective).mpr
+      (Submonoid.commute_coe_coe.mp (mem_centralizer_singleton_iff.1
+        (h.le_centralizer (mem_subgroupOf.1 hj))))
   have hconj : ∀ c ∈ centralizer ({u} : Set T), ∀ x ∈ JT, c * x * c⁻¹ ∈ JT := by
     intro c hc x hx
     obtain ⟨j, hj, rfl⟩ := hx
@@ -387,8 +387,9 @@ theorem exists_component_of_mem (h : GL3Source D a J) (ha : a ∈ D) {T : Type} 
     have hcd : c = e d := by rw [hd, MulEquiv.apply_symm_apply]
     have hdC : (d : Y) ∈ centralizer ({a} : Set Y) := by
       rw [mem_centralizer_singleton_iff] at hc ⊢
-      rw [hcd, hu, ← map_mul, ← map_mul] at hc
-      exact congrArg Subtype.val (e.injective hc)
+      rw [hcd, hu] at hc
+      have h2 : Commute d ⟨a, ha⟩ := Commute.of_map (f := e.toMonoidHom) e.injective hc
+      exact Submonoid.commute_coe_coe.mpr h2
     obtain ⟨k, hk, j₀, hj₀, hkj⟩ := h.exists_of_mem_centralizer hdC
     have hkC : k ∈ centralizer (J : Set Y) :=
       (zpowers_le.2 h.mem_centralizer_J) hk

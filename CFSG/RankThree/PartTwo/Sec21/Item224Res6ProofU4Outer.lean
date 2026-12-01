@@ -17,7 +17,7 @@ open CFSG.RankThree.PartTwo.Sec21.Item224Res5Proof CFSG.RankThree.PartTwo.Sec21.
 
 namespace Item224Res6Proof
 
-variable {f : ℕ} {K : Type} [Field K] [Finite K] [Fact (Nat.Prime 2)] [CharP K 2]
+variable {f : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
 variable (h : UnitaryFieldData 2 f K)
 
 omit [Finite K] [CharP K 2] in
@@ -165,7 +165,6 @@ theorem le_inner_of_innerThreeFixed_uP4 (hf : Even f) {E : Subgroup (MulAut (uP 
 
 theorem autTorusBorelTits_uP4 {m : ℕ} (hm : 1 ≤ m) (hme : Even m) :
     AutTorusBorelTits (uP (Sec4.unitaryFieldData_galoisField 2 m hm) 4) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hU := Sec4.unitaryFieldData_galoisField 2 m hm
   have : CharP (GaloisField 2 (2 * m)) 2 := hU.charP
   intro E hE hE9 hI hx T hT hT1 hTE

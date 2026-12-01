@@ -40,7 +40,7 @@ theorem omqnf_finrank_map_plane {n : ℕ} {K : Type} [Field K] [Finite K] [CharP
     have key : ∀ p, ((T : Vm n K →ₗ[K] Vm n K) - 1) (planeVec n p) =
         (b * p 1) • planeVec n (planeOne : Fin 2 → K) := by
       intro p
-      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, h.2 p, ite_eq_right hp, Module.End.one_apply]
+      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, h.2 p, ite_eq_right hp, one_apply_eq_self]
       rw [← planeVec_sub, omqnfrk_refl_sub, planeVec_smul]
     have himg : Submodule.map ((T : Vm n K →ₗ[K] Vm n K) - 1) (omqnfPlane n K) =
         Submodule.span K {planeVec n (planeOne : Fin 2 → K)} := by
@@ -103,13 +103,13 @@ theorem omqnf_finrank_commSpace {n : ℕ} {K : Type} [Field K] [Finite K] [CharP
   have himH : Submodule.map ((T : Vm n K →ₗ[K] Vm n K) - 1) (omqnfHyp n K) ≤ omqnfHyp n K := by
     rw [omqnfHyp, Submodule.map_span, Submodule.span_le]
     rintro _ ⟨_, ⟨x, rfl⟩, rfl⟩
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, h.1 x, Module.End.one_apply]
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, h.1 x, one_apply_eq_self]
     exact Submodule.sub_mem _ (Submodule.subset_span ⟨_, rfl⟩) (Submodule.subset_span ⟨_, rfl⟩)
   have himP : Submodule.map ((T : Vm n K →ₗ[K] Vm n K) - 1) (omqnfPlane n K) ≤
       omqnfPlane n K := by
     rw [omqnfPlane, Submodule.map_span, Submodule.span_le]
     rintro _ ⟨_, ⟨p, rfl⟩, rfl⟩
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, h.2 p, Module.End.one_apply]
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, h.2 p, one_apply_eq_self]
     rw [← planeVec_sub]
     exact Submodule.subset_span ⟨_, rfl⟩
   have hdis : Disjoint (omqnfHyp n K) (omqnfPlane n K) := by

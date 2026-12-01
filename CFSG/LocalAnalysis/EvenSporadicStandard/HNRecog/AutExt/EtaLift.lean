@@ -34,9 +34,9 @@ theorem AschbacherHyp.exists_field_aut (hC : AschbacherHyp C Q) :
   classical
   have : Finite Q := hC.plus.finite
   have hE : IsExtraspecialPGroup 2 Q := hC.plus.isExtraspecialPGroup
-  let : Module (ZMod 2) (Additive (Abelianization Q)) :=
+  let : Module (ZMod 2) (Additive (Group.Abelianization Q)) :=
     CFSG.GroupTheory.extraspecialQuotientModule hE
-  have : Finite (Additive (Abelianization Q)) := by
+  have : Finite (Additive (Group.Abelianization Q)) := by
     change Finite (Q ⧸ _root_.commutator Q); infer_instance
   obtain ⟨e, θ, σ, hθs, hθk, hθb, hσθ, hσi, hirr⟩ := hC.exists_hom_baseEmb
   have hq : ∀ g u, extraspecialQuadForm hE (σ g u) = extraspecialQuadForm hE u := by

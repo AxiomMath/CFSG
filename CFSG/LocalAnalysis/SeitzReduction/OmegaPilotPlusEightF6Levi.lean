@@ -237,11 +237,11 @@ theorem nonempty_perfectCore_centralizer_of_frame (hq : 4 ≤ Nat.card K) {α : 
     apply LinearEquiv.ext
     intro x
     have h1 : A (A⁻¹ x) = x := by
-      rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+      rw [← mul_apply_eq_comp, mul_inv_cancel]
       rfl
     have h2 := hgA (A⁻¹ x)
     rw [h1] at h2
-    rw [h2, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [h2, mul_apply_eq_comp, mul_apply_eq_comp]
   have hne : ∃ v, (coordinateQuadPlus 4 K) v ≠ 0 := (isHypCoord_coordinateQuadPlus (K := K) (0 : Fin 4)).exists_ne_zero
   set γ := conjProj hne hA with hγ
   have hproj : projHom (coordinateQuadPlus 4 K) g = γ ((isHypFrame_plus K 4).frameHom s₀) := by

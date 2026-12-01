@@ -157,7 +157,7 @@ theorem eq_bot_of_inf_le_normalizer_of_centralizer_le {p : ℕ} (hp : p.Prime)
   rw [eq_bot_iff, ← hWT]
   intro w hw
   refine ⟨hw, hCT (hcomm K hWK w hw fun t ht => ?_)⟩
-  exact K.mul_mem (Subgroup.Normal.conj_mem inferInstance t (hTK ht) w) (K.inv_mem (hTK ht))
+  exact K.mul_mem (Subgroup.Normal.conj_mem (H := K) t (hTK ht) w) (K.inv_mem (hTK ht))
 
 theorem primeComplementCore_eq_bot_of_psl2GF (hKL1 : KFactL2UnipotentCentralizer)
     {p n : ℕ} [Fact p.Prime] (Rb : Sylow p Y) (Y₀ : Subgroup Y)

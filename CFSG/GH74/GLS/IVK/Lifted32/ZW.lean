@@ -228,7 +228,8 @@ theorem l53_ZW (hII : II4_4_4_center) (_h2A7 : IVK.Lifted.II4_2A7)
         centralizer ({toBar z ⟨a, haC⟩} : Set (CentralizerBar z)) := by
       refine Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨Pull.mem_barOf hwS hwC,
         (Lat.mem_normalizer_iff_bar hK₁ hwC).1 hw1⟩, ?_⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← Cls.toBar_mul hwC haC, ← Cls.toBar_mul haC hwC]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+        ← Cls.toBar_mul hwC haC, ← Cls.toBar_mul haC hwC]
       exact congrArg (toBar z) (Subtype.ext hwa)
     have hcent : (⟨toBar z ⟨w, hwC⟩, hwbar⟩ : ↥(IVK.Prod3.T1 (barOf z S) (barOf z K₁) ⊓
         centralizer ({toBar z ⟨a, haC⟩} : Set (CentralizerBar z)))) ∈ Subgroup.center ↥(

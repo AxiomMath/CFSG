@@ -86,7 +86,7 @@ private theorem ggQ2s08rN_stab_col_iff {w : Fin (n + 1)}
     rw [Matrix.mulVec_single_one, Matrix.col_apply, Pi.single_apply] at this
     exact this
 
-private theorem ggQ2s08rN_su_eq [Fact (Nat.Prime 2)] [CharP F 2] (hF : Nat.card F = 4) :
+private theorem ggQ2s08rN_su_eq [CharP F 2] (hF : Nat.card F = 4) :
     CFSG.LieType.Universal.Unitary.SUid
         (unitaryInvolution F 2 1) (n + 1) = LargeEvenSUGroup (Fin (n + 1)) F 2 := by
   have hFc : Nat.card F = (2 ^ 1) ^ 2 := by simpa using hF

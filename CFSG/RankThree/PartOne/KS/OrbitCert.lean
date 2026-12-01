@@ -62,6 +62,7 @@ theorem card_closure_eq_card_mul_card_centralizer {gs : Array (Array ℕ)} {ps :
       ConjAct.ofConjAct g ∈ Subgroup.centralizer ({X} : Set (Equiv.Perm (Fin n))) := by
     intro g
     rw [ConjAct.smul_def, Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
+    exact (commute_iff_eq _ _).symm
   have hstabcard : Nat.card (MulAction.stabilizer H X) =
       Nat.card ↥(R ⊓ Subgroup.centralizer ({X} : Set (Equiv.Perm (Fin n)))) := by
     refine Nat.card_congr
@@ -108,6 +109,7 @@ theorem ncard_class_mul_card_centralizer (R : Subgroup (Equiv.Perm (Fin n)))
       ConjAct.ofConjAct g ∈ Subgroup.centralizer ({X} : Set (Equiv.Perm (Fin n))) := by
     intro g
     rw [ConjAct.smul_def, Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
+    exact (commute_iff_eq _ _).symm
   have hstabcard : Nat.card (MulAction.stabilizer H X) =
       Nat.card ↥(R ⊓ Subgroup.centralizer ({X} : Set (Equiv.Perm (Fin n)))) := by
     refine Nat.card_congr

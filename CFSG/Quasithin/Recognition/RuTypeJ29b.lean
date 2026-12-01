@@ -37,10 +37,10 @@ theorem S0_inf_Ls
   have hN : (N.subgroupOf (Cen s)).Normal := by rw [hNs]; infer_instance
   have hQ : IsPGroup 2 (Cen s ⧸ N.subgroupOf (Cen s)) := by
     have := hN
-    have hA : IsPGroup 2 (Abelianization (M.S3.subgroupOf (Cen s))) := by
+    have hA : IsPGroup 2 (Group.Abelianization (M.S3.subgroupOf (Cen s))) := by
       have hP : IsPGroup 2 (M.S3.subgroupOf (Cen s)) := IsPGroup.of_card (n := 8) (by
         rw [card_subgroupOf_of_le (M.S3_le_Cen hs hs1), M.card_S3])
-      exact hP.of_surjective Abelianization.of (QuotientGroup.mk_surjective)
+      exact hP.of_surjective Group.Abelianization.of (QuotientGroup.mk_surjective)
     have hR : IsPGroup 2 (M.trS s).range := hA.to_subgroup _
     have h1 : IsPGroup 2 (Cen s ⧸ (M.trS s).ker) :=
       hR.of_equiv (QuotientGroup.quotientKerEquivRange (M.trS s)).symm

@@ -116,7 +116,7 @@ private theorem p9Coord_planeMap_zpow (hK01 : ∀ a : K, a = 0 ∨ a = 1)
       rw [zpow, h1val, pow_one]
     have e := congrArg (fun k : V ≃ₗ[K] V => k (C.Φ (Pi.single i c, 0)))
       (hg (Pi.single i (1 : ZMod 3)))
-    simp only [LinearEquiv.mul_apply, C.tor_single, Pi.single_eq_same,
+    simp only [mul_apply_eq_comp, C.tor_single, Pi.single_eq_same,
       C.apply_plane (hpres i)] at e
     rw [hz1] at e
     exact C.single_injective e
@@ -150,7 +150,7 @@ private theorem p9Coord_fixedSpace_map (C : OmCoord K Q A) {g : V ≃ₗ[K] V}
     have hfix : C.tor (Pi.single i (1 : ZMod 3)) (C.Φ (d, y)) = C.Φ (d, y) := by
       rw [hv]
       have e := congrArg (fun k : V ≃ₗ[K] V => k (C.Φ (0, x))) (hg (Pi.single i 1))
-      simp only [LinearEquiv.mul_apply] at e
+      simp only [mul_apply_eq_comp] at e
       rw [← e, C.tor_acts]
       have h0 : torC (Pi.single i (1 : ZMod 3)) (0 : Fin C.s → K × K) = 0 := by
         funext l

@@ -48,7 +48,7 @@ theorem exists_three_le_pRank_of_class_two {p : ℕ} [hp : Fact p.Prime] (hp2 : 
     change Elin (q σ) _ = _
     rw [hE, hq]
   have hinv : ∀ σ (v : Additive (P ⧸ frattini P)), ρW σ⁻¹ (ρW σ v) = v := fun σ v => by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have hinj : ∀ σ, Function.Injective (ρW σ) := fun σ x y h => by
     rw [← hinv σ x, h, hinv σ y]
   have hdim : Module.finrank (ZMod p) (Additive (P ⧸ frattini P)) ≤ 4 := by
@@ -72,7 +72,7 @@ theorem exists_three_le_pRank_of_class_two {p : ℕ} [hp : Fact p.Prime] (hp2 : 
     intro x
     have h := congrArg (fun f : Module.End (ZMod p) (Additive (P ⧸ frattini P)) =>
       f (Additive.ofMul (x : P ⧸ frattini P))) h1
-    simp only [hρW, Module.End.one_apply] at h
+    simp only [hρW, one_apply_eq_self] at h
     exact congrArg Additive.toMul h
   have hsq : ∀ a : E, ρW (ρ a) * ρW (ρ a) = 1 := fun a => by
     rw [← map_mul, ← map_mul, ← pow_two, hE2, map_one, map_one]

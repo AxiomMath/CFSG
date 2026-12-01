@@ -177,6 +177,8 @@ theorem sylow_conditions (h : CoreHyp O E fx u) {S₀ : Subgroup Y} (hS₀ : IsP
     obtain ⟨_, ⟨s, hsS, rfl⟩, hsc⟩ := IsConcreteLE.not_le_iff_exists.1
       (h.noncentral _ hdE hd2' _ hSodd)
     have hsd : s * d ≠ d * s := fun h1 => hsc (mem_centralizer_singleton_iff.2 (by
+      show (QuotientGroup.mk' O) s * (QuotientGroup.mk' O) d =
+        (QuotientGroup.mk' O) d * (QuotientGroup.mk' O) s
       rw [← map_mul, ← map_mul, h1.symm]))
     set d' := s * d * s⁻¹ with hd'
     have hd'S : d' ∈ S₀ := mul_mem (mul_mem hsS (hDS hdD)) (inv_mem hsS)
@@ -191,7 +193,7 @@ theorem sylow_conditions (h : CoreHyp O E fx u) {S₀ : Subgroup Y} (hS₀ : IsP
     have hd'E : QuotientGroup.mk' O d' ∉ E := by
       intro hmem
       apply hdE
-      have := Normal.conj_mem inferInstance _ hmem (QuotientGroup.mk' O s⁻¹)
+      have := Normal.conj_mem (H := E) ((QuotientGroup.mk' O) d') hmem ((QuotientGroup.mk' O) s⁻¹)
       have e : QuotientGroup.mk' O s⁻¹ * QuotientGroup.mk' O d' * (QuotientGroup.mk' O s⁻¹)⁻¹ =
           QuotientGroup.mk' O d := by
         simp only [hd', map_mul, map_inv]

@@ -121,7 +121,7 @@ theorem exists_pow_mem_specialBlock_of_fixedSpace_eq_zero
     apply LinearEquiv.ext
     intro v
     have h2 := congrArg (fun e : (Fin 4 ⊕ Fin 4 → K) ≃ₗ[K] (Fin 4 ⊕ Fin 4 → K) => e v) h
-    simpa [xV, LinearEquiv.mul_apply] using h2
+    simpa [xV, mul_apply_eq_comp] using h2
   have hxmem : xV ∈ isometryCentralizer Q xV := by
     rw [mem_isometryCentralizer]
     exact ⟨fun v => TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp hx.mem v, fun v => rfl⟩
@@ -133,7 +133,7 @@ theorem exists_pow_mem_specialBlock_of_fixedSpace_eq_zero
           TauCeti.QuadraticMap.orthogonalGroup Q :=
         orthDerived_le_orthogonalGroup n.2
       exact TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp hnO v
-    · simpa [LinearEquiv.mul_apply] using LinearEquiv.congr_fun hnEnd.eq v
+    · simpa [mul_apply_eq_comp] using LinearEquiv.congr_fun hnEnd.eq v
   have hothers : othersSpace xV.toLinearMap (X ^ 2 + X + 1) ≤ fixedSpace xV := by
     unfold othersSpace
     refine iSup_le fun k => iSup_le fun hk => ?_

@@ -253,7 +253,7 @@ theorem ffE8Lines_exists (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) 
       have h1 : (t : V ≃ₗ[ZMod 3] V) ((e : V ≃ₗ[ZMod 3] V) (f k)) =
           (e : V ≃ₗ[ZMod 3] V) ((t : V ≃ₗ[ZMod 3] V) (f k)) := by
         have := congrArg (fun (g : V ≃ₗ[ZMod 3] V) => g (f k)) hte'
-        simpa only [LinearEquiv.mul_apply] using this
+        simpa only [mul_apply_eq_comp] using this
       rw [h1, htfk, map_neg]
     obtain ⟨c, hc⟩ :=
       (Submodule.mem_span_range_iff_exists_fun (ZMod 3)).mp (by rw [hfspan]; exact hefk_mem)
@@ -264,7 +264,7 @@ theorem ffE8Lines_exists (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) 
         simpa only [Subgroup.coe_mul] using
           congrArg (fun g : OGroup Q => (g : V ≃ₗ[ZMod 3] V)) (hcommE e₁ he₁E e he)
       have := congrArg (fun (g : V ≃ₗ[ZMod 3] V) => g (f k)) h'
-      simpa only [LinearEquiv.mul_apply] using this
+      simpa only [mul_apply_eq_comp] using this
     have hcomm2 : (e₂ : V ≃ₗ[ZMod 3] V) ((e : V ≃ₗ[ZMod 3] V) (f k)) =
         (e : V ≃ₗ[ZMod 3] V) ((e₂ : V ≃ₗ[ZMod 3] V) (f k)) := by
       have h' : (e₂ : V ≃ₗ[ZMod 3] V) * (e : V ≃ₗ[ZMod 3] V) =
@@ -272,7 +272,7 @@ theorem ffE8Lines_exists (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) 
         simpa only [Subgroup.coe_mul] using
           congrArg (fun g : OGroup Q => (g : V ≃ₗ[ZMod 3] V)) (hcommE e₂ he₂E e he)
       have := congrArg (fun (g : V ≃ₗ[ZMod 3] V) => g (f k)) h'
-      simpa only [LinearEquiv.mul_apply] using this
+      simpa only [mul_apply_eq_comp] using this
     have hc1 : ∀ l, c l * ((![1, -1, 1, -1] : Fin 4 → ZMod 3) l -
         (![1, -1, 1, -1] : Fin 4 → ZMod 3) k) = 0 :=
       ffE8Lines_coeff_eq_zero hfli hc hcomm1 (fun l => hfe1' l)

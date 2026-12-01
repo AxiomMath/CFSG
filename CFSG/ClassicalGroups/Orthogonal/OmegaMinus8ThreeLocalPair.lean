@@ -40,7 +40,7 @@ private theorem emul_rotPow (a : K × K) (k : ZMod 3) (z : K × K) :
     | zero => simp
     | succ n ih =>
       change emul a ((rotLE K ^ n) (rotLE K z)) = (rotLE K ^ (n + 1)) (emul a z)
-      rw [pow_succ, LinearEquiv.mul_apply, ih (z := rotLE K z), emul_rotLE]
+      rw [pow_succ, mul_apply_eq_comp, ih (z := rotLE K z), emul_rotLE]
   unfold rotPow
   exact h k.val
 
@@ -96,13 +96,13 @@ private noncomputable def pairEquiv (τ : K) (β : K × K) (hβ : rotForm K β =
     (by
       refine LinearMap.ext fun z => ?_
       simp only [LinearMap.comp_apply, LinearMap.sub_apply, LinearMap.smul_apply,
-        LinearMap.id_apply, Module.End.one_apply, map_sub, map_smul]
+        LinearMap.id_apply, one_apply_eq_self, map_sub, map_smul]
       rw [pairMap_pairMap τ β hβ]
       module)
     (by
       refine LinearMap.ext fun z => ?_
       simp only [LinearMap.comp_apply, LinearMap.sub_apply, LinearMap.smul_apply,
-        LinearMap.id_apply, Module.End.one_apply]
+        LinearMap.id_apply, one_apply_eq_self]
       rw [pairMap_pairMap τ β hβ]
       module)
 
@@ -116,7 +116,7 @@ private theorem pairEquiv_sq (τ : K) (β : K × K) (hβ : rotForm K β = 1 - τ
       = τ • (pairEquiv τ β hβ : Module.End K ((K × K) × (K × K))) - 1 := by
   refine LinearMap.ext fun z => ?_
   simp only [LinearMap.sub_apply, LinearMap.smul_apply,
-    Module.End.one_apply]
+    one_apply_eq_self]
   exact pairMap_pairMap τ β hβ z
 
 private theorem det_eq_one_of_odd_orderOf
@@ -241,7 +241,7 @@ private noncomputable def pairExtendHom :
     fin_cases i <;> simp [pairExtend, pairExtendFun]
   map_mul' h h' := by
     refine LinearEquiv.ext fun x => Prod.ext (funext fun i => ?_) rfl
-    fin_cases i <;> simp [pairExtend, pairExtendFun, LinearEquiv.mul_apply]
+    fin_cases i <;> simp [pairExtend, pairExtendFun]
 
 private theorem pairExtend_injective : Function.Injective (pairExtend (K := K)) := by
   intro h h' hh
@@ -273,7 +273,7 @@ private theorem pairExtend_commute_cmEquiv
     {v : Fin 3 → ZMod 3} (hv : v 0 = v 1) :
     Commute (pairExtend h) (cmEquiv K v) := by
   refine LinearEquiv.ext fun x => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, cmEquiv_apply, cmEquiv_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, cmEquiv_apply, cmEquiv_apply]
   refine Prod.ext (funext fun i => ?_) rfl
   fin_cases i
   · change (h (rotPow K (v 0) (x.1 0), rotPow K (v 1) (x.1 1))).1
@@ -292,7 +292,7 @@ private theorem pairExtend_commute_wExtend
     (g' : (K × K) ≃ₗ[K] (K × K)) :
     Commute (pairExtend h) (wExtend K g') := by
   refine LinearEquiv.ext fun x => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   rfl
 
 private theorem pairExtend_apply_wVec
@@ -332,7 +332,7 @@ private theorem not_scalar_of_orderOf {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     rw [wForm_one_zero] at h
     have hglam : g ((1 : K), 0) = (lam, 0) := by
       have h2 := congrArg (fun f : Module.End K (K × K) => f ((1 : K), 0)) hlam
-      simpa [Module.End.one_apply] using h2
+      simpa [one_apply_eq_self] using h2
     rwa [hglam] at h
   have harg : (lam • ((1 : K), 0) : K × K) = (lam, 0) := by ext <;> simp
   have hsq : lam ^ 2 = 1 := by
@@ -351,7 +351,7 @@ private theorem not_scalar_of_orderOf {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     have h := hgp'
     rw [hlam, hpowsmul] at h
     have h2 := congrArg (fun f : Module.End K (K × K) => f ((1 : K), 0)) h
-    simp only [LinearMap.smul_apply, Module.End.one_apply] at h2
+    simp only [LinearMap.smul_apply, one_apply_eq_self] at h2
     have h3 := congrArg Prod.fst h2
     simpa using h3
   obtain ⟨k, hk⟩ := hp.odd_of_ne_two hp2
@@ -378,7 +378,7 @@ private theorem coeffs_eq_of_not_scalar {g : Module.End K (K × K)} {a a' : K}
   refine ⟨ha, ?_⟩
   rw [ha, zero_smul, zero_sub] at h
   have h1 := congrArg (fun f : Module.End K (K × K) => (f ((1 : K), 0)).1) h
-  simp only [Module.End.one_apply, LinearMap.neg_apply, LinearMap.smul_apply, Prod.fst_neg,
+  simp only [one_apply_eq_self, LinearMap.neg_apply, LinearMap.smul_apply, Prod.fst_neg,
     Prod.smul_fst, smul_eq_mul, mul_one] at h1
   linear_combination h1
 
@@ -430,10 +430,10 @@ theorem exists_pairIsometry [Finite K] (h3 : (3 : K) ≠ 0)
     rwa [hp1, ha, ha', zero_smul, zero_sub, neg_smul, one_smul, neg_neg] at h
   have hM0pow : M0 ^ p = 1 := by
     refine LinearEquiv.ext fun x => ?_
-    rw [LinearEquiv.pow_apply]
+    rw [pow_apply_eq_iterate]
     have h := congrArg (fun f : Module.End K ((K × K) × (K × K)) => f x) hM0powEnd
-    rw [Module.End.pow_apply] at h
-    simpa [LinearEquiv.coe_one] using h
+    rw [pow_apply_eq_iterate] at h
+    simpa [FunLike.coe_one_eq_id] using h
   have hM0ne : M0 ≠ 1 := pairEquiv_ne_one τ β hβ
   have hM0ord : orderOf M0 = p := orderOf_eq_prime hM0pow hM0ne
   refine ⟨pairExtend M0, pairExtend_mem_modelO M0 ?_, ?_, ?_, ?_, ?_⟩

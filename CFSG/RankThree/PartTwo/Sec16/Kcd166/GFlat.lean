@@ -203,7 +203,7 @@ private lemma range_chiefQ {X : Type} [Group X] {p : ℕ} [Fact p.Prime]
   · rintro ⟨a, rfl⟩
     rw [Multiplicative.mem_toSubgroup, hqF a]
     change (ρ x - 1) (q (a : X)) = 0
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     have hP : x * (a : X) * x⁻¹ * (a : X)⁻¹ ∈ N :=
       (hfix a (hF₀M a.2)).mpr a.2
     have hc : (a : X) * x * (a : X)⁻¹ * x⁻¹ ∈ N := by
@@ -214,7 +214,7 @@ private lemma range_chiefQ {X : Type} [Group X] {p : ℕ} [Fact p.Prime]
   · intro hv
     rw [Multiplicative.mem_toSubgroup] at hv
     change (ρ x - 1) (Multiplicative.toAdd v) = 0 at hv
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
     obtain ⟨m, hmM, hqm⟩ := hqsurj (Multiplicative.toAdd v)
     have hcomm : m * x * m⁻¹ * x⁻¹ ∈ N := by
       apply (@rho_apply_eq_iff X _ N M p F _ _ ρ q hqadd hqker hρ hMn m hmM x).mp
@@ -430,9 +430,9 @@ private lemma quotient_I1 {X T : Type*} [Group X] [Group T]
     exact IsPGroup.to_le this hle
   · intro x hx
     obtain ⟨i, hi, rfl⟩ := hx
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-    exact congrArg (QuotientGroup.mk' K)
-      (Subgroup.mem_centralizer_singleton_iff.mp (hI₁d hi))
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hI₁d hi)).map
+      (QuotientGroup.mk' K)
 
 private lemma hR3bar_of_chiefRep {X : Type} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
     (hp5 : 5 ≤ p) {N M : Subgroup X} (hNn : N.Normal) (hMn : M.Normal) (hNM : N < M)
@@ -505,7 +505,7 @@ theorem gflat_of_mainAlg166 (hmain : MainAlg166) {X : Type} [Group X] [Finite X]
   rcases mem_or_le_ker_of_normal hXperf π hπ hT hker3 hd3 hdZ hKn with hdK | hKle
   · have hρd : ρ d = 1 := MonoidHom.mem_ker.mp hdK
     rw [hρd]
-    exact Module.End.one_apply (q m)
+    exact one_apply_eq_self (q m)
   · let Γ := X ⧸ K
     let ρbar : Representation (ZMod p) Γ F :=
       CFSG.Theory.Representation.kerRepresentation ρ

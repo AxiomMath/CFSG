@@ -57,7 +57,7 @@ theorem card_centralizer_dvd_of_injective {G K : Type*} [Group G] [Group K] [Fin
   have hle : (centralizer ({t} : Set G)).map φ ≤ centralizer ({φ t} : Set K) := by
     rintro _ ⟨g, hg, rfl⟩
     have hg' : g * t = t * g := mem_centralizer_singleton_iff.mp hg
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hg']
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hg']
   have h1 := Subgroup.card_dvd_of_le hle
   rwa [Subgroup.card_map_of_injective hφ] at h1
 

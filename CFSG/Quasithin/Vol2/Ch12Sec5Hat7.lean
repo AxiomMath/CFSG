@@ -141,7 +141,7 @@ theorem eq_of_fix {Q : Type} [Group Q] [Finite Q] (hQ : IsHatA7 Q) {L₀ : Subgr
         calc b⁻¹ * a⁻¹ * (φ a * φ b) = b⁻¹ * (a⁻¹ * φ a) * φ b := by group
           _ = (a⁻¹ * φ a) * b⁻¹ * φ b := by rw [hc]
           _ = a⁻¹ * φ a * (b⁻¹ * φ b) := by group }
-  have hker : commutator Q ≤ zH.ker := Abelianization.commutator_subset_ker zH
+  have hker : commutator Q ≤ zH.ker := Group.Abelianization.commutator_le_ker zH
   rw [hq.1.commutator_eq_top] at hker
   have hx := hker (Subgroup.mem_top x)
   rw [MonoidHom.mem_ker] at hx

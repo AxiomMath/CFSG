@@ -108,7 +108,7 @@ theorem burnsideF4m_U4_pCore {f : ℕ} {E : Type} [Group E] [Finite E] {Gp M₁ 
         exact (hψP2 _).mp this
       · intro hx
         have hxG : x ∈ Gp := by
-          have := Subgroup.Normal.conj_mem (inferInstance : Gp.Normal) _ hx.1 (y : E)⁻¹
+          have := Subgroup.Normal.conj_mem (H := Gp) _ hx.1 (y : E)⁻¹
           simpa [mul_assoc] using this
         have hxY : x ∈ Y := hGY hxG
         have := (Subgroup.mem_normalizer_iff.mp hy ⟨x, hxY⟩).mpr ((hψP2 _).mpr hx)

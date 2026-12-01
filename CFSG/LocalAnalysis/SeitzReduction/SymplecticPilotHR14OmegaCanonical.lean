@@ -54,8 +54,8 @@ theorem apply_omegaInvVec_of_commute (hQ : (polarBilin Q).Nondegenerate) {s g : 
       calc g⁻¹ * s = g⁻¹ * (s * g) * g⁻¹ := by group
         _ = g⁻¹ * (g * s) * g⁻¹ := by rw [hgs]
         _ = s * g⁻¹ := by group
-    rw [omegaInvNil_apply, omegaInvNil_apply, map_sub, ← LinearEquiv.mul_apply, ← hgs',
-      LinearEquiv.mul_apply]
+    rw [omegaInvNil_apply, omegaInvNil_apply, map_sub, ← mul_apply_eq_comp, ← hgs',
+      mul_apply_eq_comp]
   rw [← LinearEquiv.apply_inv_apply' g x, polar_map_of_mem hg, polar_omegaInvVec,
     omegaInvLambda_apply, omegaInvLambda_apply, hgN, map_of_mem (inv_mem hg),
     LinearEquiv.apply_inv_apply']

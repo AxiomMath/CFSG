@@ -70,7 +70,7 @@ theorem srep_twist_equiv (σ : N →* (V ≃ₗ[ZMod 2] V)) (L : Subgroup N) (φ
       (LinearEquiv.submoduleMap (σ n) U)) u : V) =
       σ ((φ (Φ x) : ↥L) : N) (σ n (u : V)) := by
     simp [srep_apply]
-  rw [h1, h2, ← hΦ x, ← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← map_mul, ← map_mul]
+  rw [h1, h2, ← hΦ x, ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
   congr 2
   group
 

@@ -123,7 +123,7 @@ theorem map_perfect_le_map_of_KCent (hd : KData X K z) (hKC : KCent ↥K) (f : U
       have hgc : (g : X) * t = t * (g : X) := mem_centralizer_singleton_iff.1 hgH.2
       obtain ⟨u, hu⟩ := hsurj (g : X) hgc
       show (g : X) * (n : X) * (g : X)⁻¹ ∈ W.map f
-      refine ⟨u * w * u⁻¹, Subgroup.Normal.conj_mem inferInstance w hw u, ?_⟩
+      refine ⟨u * w * u⁻¹, Subgroup.Normal.conj_mem w hw u, ?_⟩
       have hwn' : f w = (n : X) := hwn
       rw [map_mul, map_mul, map_inv, hu, hwn']
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((W.map f).subgroupOf S) with h | h

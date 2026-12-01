@@ -770,7 +770,7 @@ theorem endLocalX_of_factors {X : Type} [Group X] [Finite X] {U₁ U₂ : Subgro
   obtain ⟨S, hSdef⟩ : ∃ S : Subgroup X, S = (U₁ ⊔ U₂) ⊓ Subgroup.centralizer {a * b} :=
     ⟨_, rfl⟩
   have hmemS : ∀ s : X, s ∈ S ↔ s ∈ U₁ ⊔ U₂ ∧ s * (a * b) = a * b * s := fun s => by
-    rw [hSdef, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+    rw [hSdef, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]
   have hU₁S : ∀ u ∈ U₁, u * a = a * u → u ∈ S := fun u hu hua => by
     rw [hmemS]
     refine ⟨Subgroup.mem_sup_left hu, ?_⟩

@@ -47,7 +47,7 @@ theorem affineLinearPart_apply (k : affinePerms E) (v : E) :
     rw [affineLinearPart_apply]
     simp
   map_mul' k k' := LinearEquiv.ext fun v => by
-    rw [LinearEquiv.mul_apply, affineLinearPart_apply, affineLinearPart_apply k',
+    rw [mul_apply_eq_comp, affineLinearPart_apply, affineLinearPart_apply k',
       map_sub, affineLinearPart_apply k, affineLinearPart_apply k]
     simp only [Subgroup.coe_mul, Equiv.Perm.mul_apply]
     abel

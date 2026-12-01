@@ -364,8 +364,8 @@ theorem four_le_twoRank_of_config {X : Type} [Group X] [Finite X] {F : Subgroup 
   have hdvd : 2 ^ 4 ∣ Nat.card ↥F := by
     rw [hn]
     exact pow_dvd_pow 2 hn4
-  obtain ⟨K', hK'card, -⟩ := Sylow.exists_subgroup_card_pow_prime_le (G := ↥F) 2 (n := 0)
-    (m := 4) hdvd (⊥ : Subgroup ↥F) (by simp) (by norm_num)
+  obtain ⟨K', hK'card, -⟩ := Sylow.exists_subgroup_card_pow_prime_le_le (p := 2) Nat.prime_two
+    (n := 4) (H := (⊥ : Subgroup ↥F)) (L := (⊤ : Subgroup ↥F)) (by rw [Subgroup.card_bot]; exact one_dvd _) (by simpa using hdvd) (by simp)
   let E' : Subgroup X := K'.map F.subtype
   have hE'card : Nat.card ↥E' = 2 ^ 4 := by
     rw [Subgroup.card_map_of_injective F.subtype_injective, hK'card]

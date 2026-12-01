@@ -33,12 +33,12 @@ private theorem comm_fourth_central : ∀ a b : SL(2, ZMod 3), a ^ 4 = 1 → b ^
   decide +kernel
 
 theorem derivedSeries_two_sl2Three_le_center :
-    derivedSeries SL(2, ZMod 3) 2 ≤ Subgroup.center SL(2, ZMod 3) := by
-  have h1 : derivedSeries SL(2, ZMod 3) 1 ≤ sl2Fourth := by
-    rw [derivedSeries_one, commutator_def, Subgroup.commutator_le]
+    Subgroup.derivedSeries SL(2, ZMod 3) 2 ≤ Subgroup.center SL(2, ZMod 3) := by
+  have h1 : Subgroup.derivedSeries SL(2, ZMod 3) 1 ≤ sl2Fourth := by
+    rw [Subgroup.derivedSeries_one, commutator_def, Subgroup.commutator_le]
     intro a _ b _
     exact comm_mem_sl2Fourth a b
-  rw [derivedSeries_succ]
+  rw [Subgroup.derivedSeries_succ]
   refine (Subgroup.commutator_mono h1 h1).trans ?_
   rw [Subgroup.commutator_le]
   intro a ha b hb
@@ -46,7 +46,7 @@ theorem derivedSeries_two_sl2Three_le_center :
   exact comm_fourth_central a b ha hb
 
 theorem derivedSeries_three_mulAut_sl2Three :
-    derivedSeries (MulAut SL(2, ZMod 3)) 3 = ⊥ := by
+    Subgroup.derivedSeries (MulAut SL(2, ZMod 3)) 3 = ⊥ := by
   have hcomm : ∀ x y : MulAut SL(2, ZMod 3), ⁅x, y⁆ ∈ inn3 := by
     intro x y
     have hcard : Nat.card (MulAut SL(2, ZMod 3) ⧸ inn3) = 2 := by
@@ -60,23 +60,23 @@ theorem derivedSeries_three_mulAut_sl2Three :
       rw [map_commutatorElement]
       exact commutatorElement_eq_one_iff_mul_comm.mpr (hc _ _)
     exact (QuotientGroup.eq_one_iff _).mp h1
-  have hD1 : derivedSeries (MulAut SL(2, ZMod 3)) 1 ≤ inn3 := by
-    rw [derivedSeries_one, commutator_def, Subgroup.commutator_le]
+  have hD1 : Subgroup.derivedSeries (MulAut SL(2, ZMod 3)) 1 ≤ inn3 := by
+    rw [Subgroup.derivedSeries_one, commutator_def, Subgroup.commutator_le]
     intro x _ y _
     exact hcomm x y
   have hinn : inn3 = (⊤ : Subgroup SL(2, ZMod 3)).map
       (MulAut.conj : SL(2, ZMod 3) →* MulAut SL(2, ZMod 3)) := by
     unfold inn3
     exact MonoidHom.range_eq_map _
-  have hD2 : derivedSeries (MulAut SL(2, ZMod 3)) 2 ≤
-      (derivedSeries SL(2, ZMod 3) 1).map
+  have hD2 : Subgroup.derivedSeries (MulAut SL(2, ZMod 3)) 2 ≤
+      (Subgroup.derivedSeries SL(2, ZMod 3) 1).map
         (MulAut.conj : SL(2, ZMod 3) →* MulAut SL(2, ZMod 3)) := by
-    rw [derivedSeries_succ]
+    rw [Subgroup.derivedSeries_succ]
     refine (Subgroup.commutator_mono hD1 hD1).trans ?_
-    rw [hinn, ← Subgroup.map_commutator, derivedSeries_one, commutator_def]
-  rw [eq_bot_iff, derivedSeries_succ]
+    rw [hinn, ← Subgroup.map_commutator, Subgroup.derivedSeries_one, commutator_def]
+  rw [eq_bot_iff, Subgroup.derivedSeries_succ]
   refine (Subgroup.commutator_mono hD2 hD2).trans ?_
-  rw [← Subgroup.map_commutator, ← derivedSeries_succ]
+  rw [← Subgroup.map_commutator, ← Subgroup.derivedSeries_succ]
   intro x hx
   obtain ⟨g, hg, rfl⟩ := hx
   have hgc := derivedSeries_two_sl2Three_le_center hg
@@ -102,13 +102,13 @@ theorem exists_sl2Three_action {J : Subgroup G} {z : G} (hJ : IsClassicalMember3
 
 theorem mem_trivialOnQuot_of_derived3 {J : Subgroup G} {z : G} (hJ : IsClassicalMember3 J z)
     {X : Subgroup G} (hXJ : X ≤ Subgroup.normalizer (J : Set G)) {x a : G} (hx : x ∈ X)
-    (hx2 : x * x = 1) (ha : a ∈ X) (ha3 : (⟨a, ha⟩ : X) ∈ derivedSeries X 3)
+    (hx2 : x * x = 1) (ha : a ∈ X) (ha3 : (⟨a, ha⟩ : X) ∈ Subgroup.derivedSeries X 3)
     (hodd : Odd (orderOf (a⁻¹ * x))) : x ∈ trivialOnQuot J := by
   obtain ⟨ρ, hρ1⟩ := exists_sl2Three_action hJ
   set φ := ρ.comp (Subgroup.inclusion hXJ) with hφ
   have hφa : φ ⟨a, ha⟩ = 1 := by
-    have h1 : φ ⟨a, ha⟩ ∈ (derivedSeries X 3).map φ := ⟨_, ha3, rfl⟩
-    have h2 := map_derivedSeries_le_derivedSeries φ 3 h1
+    have h1 : φ ⟨a, ha⟩ ∈ (Subgroup.derivedSeries X 3).map φ := ⟨_, ha3, rfl⟩
+    have h2 := Subgroup.map_derivedSeries_le_derivedSeries φ 3 h1
     rwa [derivedSeries_three_mulAut_sl2Three, Subgroup.mem_bot] at h2
   set b : X := (⟨a, ha⟩ : X)⁻¹ * ⟨x, hx⟩ with hb
   have hφx : φ ⟨x, hx⟩ = φ b := by

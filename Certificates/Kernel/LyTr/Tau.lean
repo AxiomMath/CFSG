@@ -154,7 +154,7 @@ theorem tEnum_gen (y : Array Table × Array Nat × Array Nat) (T : Array Table) 
       (compT d out[y.2.1[k]!]! T[y.2.2[k]!]!)) #[idT d] := by
   simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size,
     Nat.add_sub_cancel, Nat.div_one, List.forIn_pure_yield_eq_foldl, pure_bind]
-  try rfl
+  rfl
 
 theorem tEnum_eq1 : Tau.tEnum = (List.range' 1 (Tau.yEnum.2.1.size - 1)).foldl (fun out k =>
     out.push (compT Ly243.deg out[Tau.yEnum.2.1[k]!]! Ly243.txyTabs[Tau.yEnum.2.2[k]!]!))

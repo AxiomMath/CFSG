@@ -146,9 +146,9 @@ theorem diagramMap_mul_xCoeff (i : Fin t.tag.rank) (k : ℕ) :
     (diagramMap t K : Module.End K (RootModule t.tag K)) * xCoeff t.tag K i k =
       xCoeff t.tag K (t.perm i) k * (diagramMap t K : Module.End K (RootModule t.tag K)) := by
   refine end_ext_basis K (fun j => ?_) (fun α hα => ?_)
-  · simp only [Module.End.mul_apply, diagramMap_hVec, xCoeff_hVec, t.cartan_perm]
+  · simp only [mul_apply_eq_comp, diagramMap_hVec, xCoeff_hVec, t.cartan_perm]
     split_ifs <;> simp [diagramMap_hVec, diagramMap_apply_rootVec, permLattice_single]
-  · simp only [Module.End.mul_apply, diagramMap_apply_rootVec]
+  · simp only [mul_apply_eq_comp, diagramMap_apply_rootVec]
     by_cases h₁ : α = Pi.single i 1
     · subst h₁
       rw [permLattice_single, xCoeff_rootVec_single, xCoeff_rootVec_single]
@@ -173,9 +173,9 @@ theorem diagramMap_mul_yCoeff (i : Fin t.tag.rank) (k : ℕ) :
     (diagramMap t K : Module.End K (RootModule t.tag K)) * yCoeff t.tag K i k =
       yCoeff t.tag K (t.perm i) k * (diagramMap t K : Module.End K (RootModule t.tag K)) := by
   refine end_ext_basis K (fun j => ?_) (fun α hα => ?_)
-  · simp only [Module.End.mul_apply, diagramMap_hVec, yCoeff_hVec, t.cartan_perm]
+  · simp only [mul_apply_eq_comp, diagramMap_hVec, yCoeff_hVec, t.cartan_perm]
     split_ifs <;> simp [diagramMap_hVec, diagramMap_apply_rootVec, permLattice_neg_single]
-  · simp only [Module.End.mul_apply, diagramMap_apply_rootVec]
+  · simp only [mul_apply_eq_comp, diagramMap_apply_rootVec]
     by_cases h₂ : α = -Pi.single i 1
     · subst h₂
       rw [permLattice_neg_single, yCoeff_rootVec_neg_single, yCoeff_rootVec_neg_single]
@@ -396,7 +396,7 @@ theorem coxeterMatrix_apply_perm (hπ : ∀ i j, τ.cartan (π i) (π j) = τ.ca
     (i j : Fin τ.rank) :
     (coxeterMatrix (isFiniteType_cartan τ)).M (π i) (π j) =
       (coxeterMatrix (isFiniteType_cartan τ)).M i j := by
-  simp only [coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply, hπ]
+  simp only [coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply, hπ]
 
 theorem isLiftable_simple_comp_perm (hπ : ∀ i j, τ.cartan (π i) (π j) = τ.cartan i j) :
     (coxeterMatrix (isFiniteType_cartan τ)).IsLiftable fun i => simple τ (π i) := fun i j => by

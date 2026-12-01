@@ -93,13 +93,14 @@ public theorem secondCase_a7_centralizer_index
     constructor
     · intro hx
       refine ⟨?_, x.2⟩
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       simpa [tM] using congrArg Subtype.val
         (Subgroup.mem_centralizer_singleton_iff.mp hx)
     · rintro ⟨hxcent, _⟩
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       apply Subtype.ext
-      simpa [tM] using (Subgroup.mem_centralizer_singleton_iff.mp hxcent)
+      simpa [tM] using (commute_iff_eq _ _).mp
+        (Subgroup.mem_centralizer_singleton_iff.mp hxcent)
   have hLHS : Nat.card {x : w.M // IsInvolution x} = 105 := by
     exact (involution_subtype_card_eq w.M).trans
       (secondCase_a7_base_involutions_card hmin c w d hA7 hmodel)

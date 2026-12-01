@@ -44,8 +44,8 @@ theorem exists_common_eigenvector_of_isAlgClosed [IsAlgClosed L] [FiniteDimensio
       simp only [Submodule.mem_iInf] at h2 ⊢
       intro i hi
       have h3 := Module.End.mem_eigenspace_iff.mp (h2 i hi)
-      rw [Module.End.mem_eigenspace_iff, ← Module.End.mul_apply, (hcomm i j).eq,
-        Module.End.mul_apply, h3, map_smul]
+      rw [Module.End.mem_eigenspace_iff, ← mul_apply_eq_comp, (hcomm i j).eq,
+        mul_apply_eq_comp, h3, map_smul]
     have : Nontrivial E := Submodule.nontrivial_iff_ne_bot.mpr hχ
     obtain ⟨μ, hμ⟩ := Module.End.exists_eigenvalue ((P j).restrict hE)
     obtain ⟨⟨u, huE⟩, hu⟩ := hμ.exists_hasEigenvector
@@ -89,12 +89,12 @@ theorem card_le_finrank_of_weights [FiniteDimensional L W] {Y : Type*} [Group Y]
       congr 1
       group
     change σ a (σ (g i) v) = χ ((g i)⁻¹ * a * g i) • σ (g i) v
-    rw [← Module.End.mul_apply, h1, Module.End.mul_apply, hv _ (hg i a a.2), map_smul]
+    rw [← mul_apply_eq_comp, h1, mul_apply_eq_comp, hv _ (hg i a a.2), map_smul]
   have hw0 : ∀ i, w i ≠ 0 := by
     intro i h0
     apply hv0
     have h1 : σ (g i)⁻¹ (σ (g i) v) = v := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     rw [← h1]
     change σ (g i)⁻¹ (w i) = 0
     rw [h0, map_zero]
@@ -112,14 +112,14 @@ theorem weight_mul {Y : Type*} [Group Y] (σ : Y →* Module.End L W) {A : Subgr
     (hb : b ∈ A) : χ (a * b) = χ a * χ b := by
   apply smul_left_injective L hv0
   change χ (a * b) • v = (χ a * χ b) • v
-  rw [← hv _ (A.mul_mem ha hb), map_mul, Module.End.mul_apply, hv b hb, map_smul, hv a ha,
+  rw [← hv _ (A.mul_mem ha hb), map_mul, mul_apply_eq_comp, hv b hb, map_smul, hv a ha,
     smul_smul, mul_comm]
 
 theorem weight_one {Y : Type*} [Group Y] (σ : Y →* Module.End L W) {A : Subgroup Y} {v : W}
     (hv0 : v ≠ 0) {χ : Y → L} (hv : ∀ a ∈ A, σ a v = χ a • v) : χ 1 = 1 := by
   apply smul_left_injective L hv0
   change χ 1 • v = (1 : L) • v
-  rw [← hv 1 A.one_mem, map_one, Module.End.one_apply, one_smul]
+  rw [← hv 1 A.one_mem, map_one, one_apply_eq_self, one_smul]
 
 theorem ker_inf_range_eq_bot {b : Module.End L W} {e : ℕ} (hb : b ^ e = 1) (he : (e : L) ≠ 0) :
     LinearMap.ker (b - 1) ⊓ LinearMap.range (b - 1) = ⊥ := by
@@ -128,15 +128,15 @@ theorem ker_inf_range_eq_bot {b : Module.End L W} {e : ℕ} (hb : b ^ e = 1) (he
   rw [Submodule.mem_bot]
   have hfix : b ((b - 1) u) = (b - 1) u := by
     have hwk' : (b - 1) u ∈ LinearMap.ker (b - 1) := hwk
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hwk'
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hwk'
     exact hwk'
   have hpow : ∀ i : ℕ, (b ^ i) ((b - 1) u) = (b - 1) u := by
     intro i
     induction i with
-    | zero => rw [pow_zero, Module.End.one_apply]
-    | succ i ih => rw [pow_succ, Module.End.mul_apply, hfix, ih]
+    | zero => rw [pow_zero, one_apply_eq_self]
+    | succ i ih => rw [pow_succ, mul_apply_eq_comp, hfix, ih]
   have hS : (∑ i ∈ Finset.range e, b ^ i) ((b - 1) u) = 0 := by
-    rw [← Module.End.mul_apply, geom_sum_mul, hb, sub_self, LinearMap.zero_apply]
+    rw [← mul_apply_eq_comp, geom_sum_mul, hb, sub_self, LinearMap.zero_apply]
   have hS' : (∑ i ∈ Finset.range e, b ^ i) ((b - 1) u) = (e : L) • ((b - 1) u) := by
     rw [LinearMap.sum_apply]
     simp only [hpow]

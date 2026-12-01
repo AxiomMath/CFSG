@@ -26,10 +26,10 @@ theorem cmEquiv_one_one_one_pow_apply (k : ℕ) (x : ModelSpace K) :
   induction k with
   | zero => rfl
   | succ k ih =>
-    rw [pow_succ', LinearEquiv.mul_apply, ih, cmEquiv_apply]
+    rw [pow_succ', mul_apply_eq_comp, ih, cmEquiv_apply]
     refine Prod.ext (funext fun i => ?_) rfl
     have h1 : (![1, 1, 1] : Fin 3 → ZMod 3) i = 1 := by fin_cases i <;> rfl
-    simp only [h1, rotPow_one, pow_succ', LinearEquiv.mul_apply]
+    simp only [h1, rotPow_one, pow_succ', mul_apply_eq_comp]
 
 theorem cmEquiv_one_one_one_pow_planeVec (k : ℕ) (i : Fin 3) (p : K × K) :
     (cmEquiv K ![1, 1, 1] ^ k) (planeVec i p) = planeVec i ((rotLE K ^ k) p) := by

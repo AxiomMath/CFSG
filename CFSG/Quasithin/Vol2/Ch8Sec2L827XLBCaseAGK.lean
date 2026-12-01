@@ -148,11 +148,11 @@ theorem quot_eq_iff_mul_inv_mem {H : Type} [Group H] (N : Subgroup H) [N.Normal]
   · intro h
     have e : a * b⁻¹ = b * (a⁻¹ * b)⁻¹ * b⁻¹ := by group
     rw [e]
-    exact Subgroup.Normal.conj_mem inferInstance _ (N.inv_mem h) _
+    exact (inferInstance : N.Normal).conj_mem _ (N.inv_mem h) _
   · intro h
     have e : a⁻¹ * b = b⁻¹ * (a * b⁻¹)⁻¹ * b⁻¹⁻¹ := by group
     rw [e]
-    exact Subgroup.Normal.conj_mem inferInstance _ (N.inv_mem h) _
+    exact (inferInstance : N.Normal).conj_mem _ (N.inv_mem h) _
 
 theorem Yof_map_conj (X : Subgroup G) : ∀ _g : G, ∀ hg : _g ∈ Subgroup.normalizer (X : Set G),
     (Yof ((pCoreOf 2 X).subgroupOf X)).map (conjXEquiv X hg).toMonoidHom =

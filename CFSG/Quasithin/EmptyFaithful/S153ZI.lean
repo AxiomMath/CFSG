@@ -133,8 +133,9 @@ theorem rk_index_two [Finite Γ] {A A' : Subgroup Γ} {a : Γ} (haA : a ∈ A)
   have h2 : Nat.card ↥A = 2 * Nat.card ↥A' := by rw [← h1]
   have hA'pos : Nat.card ↥A' ≠ 0 := Nat.card_pos.ne'
   unfold rk
-  rw [h2, padicValNat.mul (by norm_num) hA'pos]
-  have h3 : padicValNat 2 2 = 1 := by simp
+  rw [h2, Nat.padicValNat_def, Nat.padicValNat_def,
+    Nat.multiplicity_mul (by norm_num) hA'pos]
+  have h3 : multiplicity 2 2 = 1 := by simp
   omega
 
 end CFSG.Quasithin.Z391

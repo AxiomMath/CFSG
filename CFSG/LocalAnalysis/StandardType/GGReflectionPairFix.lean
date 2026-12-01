@@ -38,7 +38,7 @@ theorem ggFixG_mul_mem_of_commute {G : Type} [Group G] [Finite G] {p : ℕ} [Fac
     have h2 : T * U = ggLin (p := p) (AddEquiv.refl (Additive ↥Bs)) (t * u) := by
       dsimp only [T, U]
       rw [map_mul]
-    calc T (U v) = (T * U) v := (LinearEquiv.mul_apply T U v).symm
+    calc T (U v) = (T * U) v := (mul_apply_eq_comp T U v).symm
       _ = ggLin (p := p) (AddEquiv.refl (Additive ↥Bs)) (t * u) v := by rw [h2]
       _ = v := by
             dsimp only [v]
@@ -51,7 +51,7 @@ theorem ggFixG_mul_mem_of_commute {G : Type} [Group G] [Finite G] {p : ℕ} [Fac
   let w : Additive ↥Bs := T v
   have hcomm : T (U v) = U (T v) := by
     have h := congrArg (fun S : Additive ↥Bs ≃ₗ[ZMod p] Additive ↥Bs => S v) hcL
-    simpa only [LinearEquiv.mul_apply] using h
+    simpa only [mul_apply_eq_comp] using h
   have hUw : U w = v := by
     dsimp only [w]
     rw [← hcomm, hTUv]

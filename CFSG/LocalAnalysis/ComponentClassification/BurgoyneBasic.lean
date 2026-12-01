@@ -276,15 +276,14 @@ theorem map_centralizer_singleton_of_injective {f : X →* G} (hf : Function.Inj
   ext y
   constructor
   · rintro ⟨x, hx, rfl⟩
-    have hx' : x * u = u * x := mem_centralizer_singleton_iff.1 hx
+    have hx' : Commute x u := mem_centralizer_singleton_iff.1 hx
     refine mem_inf.2 ⟨⟨x, rfl⟩, mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← map_mul, ← map_mul, hx']
+    exact hx'.map f
   · intro hy
     obtain ⟨⟨x, rfl⟩, hx⟩ := mem_inf.1 hy
     refine ⟨x, mem_centralizer_singleton_iff.2 ?_, rfl⟩
     have hx' := mem_centralizer_singleton_iff.1 hx
-    rw [← map_mul, ← map_mul] at hx'
-    exact hf hx'
+    exact Commute.of_map hf hx'
 
 theorem map_oddCentralizerCore_of_injective [Finite X] {f : X →* G}
     (hf : Function.Injective f) (t : X) :
@@ -339,8 +338,7 @@ theorem PropAConclusion.of_injective [Finite X] {f : X →* G} (hf : Function.In
   · rwa [orderOf_injective f hf] at hu
   · intro x hx
     have hfx := mem_centralizer_singleton_iff.1 (hSu hx)
-    rw [← map_mul, ← map_mul] at hfx
-    exact mem_centralizer_singleton_iff.2 (hf hfx)
+    exact mem_centralizer_singleton_iff.2 (Commute.of_map hf hfx)
   · rw [isPComponent_subgroupOf_map_iff 2 Nat.prime_two hf, hS₀map,
       map_centralizer_singleton_of_injective hf]
     exact hSc

@@ -376,7 +376,8 @@ omit [Finite G] in
 theorem layer_star_K0 {T L H K : Subgroup G} (h2 : Case2 T L H K) :
     CFSG.layer ↥(S126.star H (conjClosure K T)) = ⊤ := by
   obtain ⟨-, -, ⟨e⟩, -, -, -⟩ := h2
-  have : ∀ _ : Fin 2, IsSimpleGroup (alternatingGroup (Fin 5)) := fun _ => isSimpleGroup_alt5
+  let : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := isSimpleGroup_alt5
+  have : ∀ _ : Fin 2, IsSimpleGroup ↥(alternatingGroup (Fin 5)) := fun _ => inferInstance
   exact CFSG.LocalCores.layer_eq_top_of_mulEquiv_pi (ι := Fin 2) (S := fun _ => alternatingGroup (Fin 5))
     (fun _ => exists_noncomm_alt5) (e.trans (pairMulEquiv _))
 

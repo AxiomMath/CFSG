@@ -184,9 +184,10 @@ theorem signalizerFivePumpLThreeFourInput_of_cert
     intro x hx
     obtain ⟨g, hg, rfl⟩ := ρ.mem_img.1 hx
     refine mem_inf.2 ⟨?_, ρ.map_K (g : X) (hJcM' hg)⟩
-    rw [mem_centralizer_singleton_iff, hTdef, ← map_mul, ← map_mul]
-    congr 1
-    exact Subtype.ext (mem_centralizer_singleton_iff.mp (hJcCt hg))
+    rw [mem_centralizer_singleton_iff, hTdef]
+    exact Commute.map (show Commute g ⟨t, htM⟩ from by
+      rw [commute_iff_eq]
+      exact Subtype.ext (mem_centralizer_singleton_iff.mp (hJcCt hg))) ρ.φ
   have hT1 : T ≠ 1 := fun hT => false_of_mem_cak_of_not_cover hMC hMpc ht2 htc
     ((ρ.ker_iff ⟨t, htM⟩).1 hT) hJcM' hJcC hJcpc hcov
   have hTo : orderOf (⟨T, hTR⟩ : R) = 2 :=

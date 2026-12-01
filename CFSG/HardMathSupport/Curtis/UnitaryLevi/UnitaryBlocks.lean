@@ -344,7 +344,7 @@ theorem tailHom_eq_one_of_mem_scalars (hs : 1 ≤ s) (g : hypSU h 2 ε)
   apply Units.ext
   ext x y
   rw [hc x y, hc1]
-  simp [one_apply]
+  simp [Matrix.one_apply]
 
 end Tail
 

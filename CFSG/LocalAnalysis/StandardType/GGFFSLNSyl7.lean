@@ -75,7 +75,7 @@ theorem syl7_SL6 : ∀ P : Subgroup SL(6, ZMod 2), IsPGroup 7 P →
     obtain ⟨p, hp, rfl⟩ := hx
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h := congrArg (theta 6) (hC p hp)
-    simpa only [map_mul, theta_zeta6] using h
+    simpa only [map_mul, theta_zeta6, commute_iff_eq] using h
   have hdvd : Nat.card P ∣ 181440 := by
     have h1 : Nat.card P ∣
         Nat.card (Subgroup.centralizer ({GGHalf.zeta5} : Set (SL(6, GGHalf.F2)))) := by

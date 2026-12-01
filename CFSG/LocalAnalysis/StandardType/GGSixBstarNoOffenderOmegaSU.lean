@@ -65,8 +65,6 @@ theorem exists_semilinear_conj (hn : 4 ≤ n) {ψ : SU (unitaryInvolution K 2 f)
     rw [← hAθ, hα, AutPSU.projEquivU_projU, AutPSU.projEquivU_projU, inv_inv] at hspec
     exact hspec
 
-variable [Fact (Nat.Prime 2)]
-
 include h in
 theorem exists_semilinear_conj_frame (hF : Nat.card K = (2 ^ f) ^ 2) (hn : 4 ≤ n)
     {ψ : SU (unitaryInvolution K 2 f) n →* G}

@@ -136,7 +136,7 @@ theorem s828_no_dihedral3 (hLU : HLU82) (hcard : Mathieu.StmtH13Card)
     have hn4 : n = 4 := by
       rw [← hrk]
       unfold rk
-      rw [hn, padicValNat.prime_pow]
+      rw [hn, Nat.padicValNat_def, Nat.multiplicity_prime_pow (p := 2)]
     rw [hn, hn4]
     norm_num
   have hnc : ¬ IsCyclic ↥(Q₀ : Subgroup ↥LU) := s828_sylow3_noncyclic c hX6 hU16 Q₀

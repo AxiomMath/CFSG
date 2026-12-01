@@ -99,7 +99,7 @@ theorem eq_one_of_noncyclic_inverted {W : Type} [AddCommGroup W] [Module (ZMod 2
         _ = a⁻¹ * t := by rw [hinv a haO]
     have h1 : t (a v) = a⁻¹ (t v) := by
       have h := congrArg (fun e : LGL 2 W => e v) hmul
-      simpa [LinearEquiv.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     rw [hva] at h1
     have h2 : a (t v) = t v := by
       have h := congrArg (fun x : W => a x) h1

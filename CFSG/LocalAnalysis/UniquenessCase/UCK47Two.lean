@@ -75,14 +75,14 @@ private theorem inf_fixSub_fixSub_ne_bot
     have hgbg : g⁻¹ * b * g ∈ B := by
       have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) b).mp hb
       simpa using this
-    calc ρ b (ρ g v) = ρ (b * g) v := by rw [map_mul, Module.End.mul_apply]
+    calc ρ b (ρ g v) = ρ (b * g) v := by rw [map_mul, mul_apply_eq_comp]
       _ = ρ (g * (g⁻¹ * b * g)) v := by rw [show b * g = g * (g⁻¹ * b * g) by group]
-      _ = ρ g (ρ (g⁻¹ * b * g) v) := by rw [map_mul, Module.End.mul_apply]
+      _ = ρ g (ρ (g⁻¹ * b * g) v) := by rw [map_mul, mul_apply_eq_comp]
       _ = ρ g v := by rw [hv (g⁻¹ * b * g) hgbg]
   let ρB : Representation (ZMod 2) H ↥(fixSub ρ B) :=
     { toFun := fun g => (ρ g).restrict (fun v hv => hinv g v hv)
       map_one' := by ext v; simp
-      map_mul' := by intro g h; ext v; simp [Module.End.mul_apply] }
+      map_mul' := by intro g h; ext v; simp [mul_apply_eq_comp] }
   have hfixK : Representation.invariants (ρB.comp A.subtype) = ⊥ := by
     rw [eq_bot_iff]
     intro v hv
@@ -273,9 +273,9 @@ private theorem two_le_finrank_of_hyperplane_ne_bot
         calc x⁻¹ * b * x = x⁻¹ * (x * b * x⁻¹) * x := by rw [h1]
           _ = b := by group
       rwa [h2]
-    calc ρ b (ρ x v) = ρ (b * x) v := by rw [map_mul, Module.End.mul_apply]
+    calc ρ b (ρ x v) = ρ (b * x) v := by rw [map_mul, mul_apply_eq_comp]
       _ = ρ (x * (x⁻¹ * b * x)) v := by rw [show b * x = x * (x⁻¹ * b * x) by group]
-      _ = ρ x (ρ (x⁻¹ * b * x) v) := by rw [map_mul, Module.End.mul_apply]
+      _ = ρ x (ρ (x⁻¹ * b * x) v) := by rw [map_mul, mul_apply_eq_comp]
       _ = ρ x v := by rw [hv (x⁻¹ * b * x) hbx]
   by_contra hle
   push Not at hle
@@ -300,8 +300,8 @@ private theorem two_le_finrank_of_hyperplane_ne_bot
     have hinj : Function.Injective (ρ x) := by
       have hxq : x ^ q = 1 := hA.2 x hxA
       exact Function.LeftInverse.injective (g := ρ (x ^ (q - 1))) (fun w => by
-        rw [← Module.End.mul_apply, ← map_mul, ← pow_succ, Nat.sub_add_cancel hq.one_le,
-          hxq, map_one, Module.End.one_apply])
+        rw [← mul_apply_eq_comp, ← map_mul, ← pow_succ, Nat.sub_add_cancel hq.one_le,
+          hxq, map_one, one_apply_eq_self])
     have hzero : (ρ x) (v : W) = 0 := by
       have hcv := congrArg Subtype.val hc
       simpa using hcv.symm
@@ -317,15 +317,15 @@ private theorem two_le_finrank_of_hyperplane_ne_bot
         { carrier := {g | ρ g (v : W) = (v : W)}
           mul_mem' := fun {g h} hg hh => by
             show ρ (g * h) (v : W) = (v : W)
-            rw [map_mul, Module.End.mul_apply, hh, hg]
+            rw [map_mul, mul_apply_eq_comp, hh, hg]
           one_mem' := by
             show ρ 1 (v : W) = (v : W)
-            rw [map_one, Module.End.one_apply]
+            rw [map_one, one_apply_eq_self]
           inv_mem' := fun {g} hg => by
             show ρ g⁻¹ (v : W) = (v : W)
             calc ρ g⁻¹ (v : W) = ρ g⁻¹ (ρ g (v : W)) := by rw [hg]
-              _ = ρ (g⁻¹ * g) (v : W) := by rw [map_mul, Module.End.mul_apply]
-              _ = (v : W) := by rw [inv_mul_cancel, map_one, Module.End.one_apply] }
+              _ = ρ (g⁻¹ * g) (v : W) := by rw [map_mul, mul_apply_eq_comp]
+              _ = (v : W) := by rw [inv_mul_cancel, map_one, one_apply_eq_self] }
       intro a ha
       exact Subgroup.zpowers_le.mpr (show x ∈ S from hcx) ha
     have hmem : (v : W) ∈ fixSub ρ B ⊓ fixSub ρ (Subgroup.zpowers x) := ⟨v.2, hvfix⟩
@@ -397,7 +397,7 @@ private lemma range_sum_rho {G V : Type*} [Group G] [Finite G]
       LinearMap.sum_apply Finset.univ (fun x : X => ρ (x : G)) w
     calc ρ y ((∑ x : X, ρ (x : G)) w) = ∑ x : X, ρ (y * (x : G)) w := by
           rw [h1, map_sum]
-          exact Finset.sum_congr rfl (fun x _ => by rw [map_mul, Module.End.mul_apply])
+          exact Finset.sum_congr rfl (fun x _ => by rw [map_mul, mul_apply_eq_comp])
       _ = ∑ z : X, ρ (z : G) w := Fintype.sum_equiv (Equiv.mulLeft (⟨y, hy⟩ : X))
             (fun x : X => ρ (y * (x : G)) w) (fun z : X => ρ (z : G) w) (fun x => rfl)
       _ = (∑ x : X, ρ (x : G)) w := h1.symm
@@ -453,13 +453,13 @@ private lemma isCompl_range_ker {M : Type*} [AddCommGroup M] [Module (ZMod 2) M]
     rw [Submodule.mem_bot]
     obtain ⟨u, rfl⟩ := hv1
     have h : f (f u) = 0 := hv2
-    rwa [← Module.End.mul_apply, hf] at h
+    rwa [← mul_apply_eq_comp, hf] at h
   · rw [eq_top_iff]
     intro v _
     have h1 : f v ∈ LinearMap.range f := ⟨v, rfl⟩
     have h2 : v - f v ∈ LinearMap.ker f := by
       show f (v - f v) = 0
-      rw [map_sub, ← Module.End.mul_apply, hf, sub_self]
+      rw [map_sub, ← mul_apply_eq_comp, hf, sub_self]
     have : v = f v + (v - f v) := by abel
     rw [this]
     exact Submodule.add_mem_sup h1 h2
@@ -487,9 +487,9 @@ private lemma ker_sum_rho_invariant {G V : Type*} [Group G] [Finite G]
   rintro w ⟨u, hu, rfl⟩
   show (∑ x : X, ρ (x : G)) (ρ g u) = 0
   calc (∑ x : X, ρ (x : G)) (ρ g u)
-      = ((∑ x : X, ρ (x : G)) * ρ g) u := (Module.End.mul_apply _ _ _).symm
+      = ((∑ x : X, ρ (x : G)) * ρ g) u := (mul_apply_eq_comp _ _ _).symm
     _ = (ρ g * (∑ x : X, ρ (x : G))) u := by rw [hcomm]
-    _ = ρ g ((∑ x : X, ρ (x : G)) u) := Module.End.mul_apply _ _ _
+    _ = ρ g ((∑ x : X, ρ (x : G)) u) := mul_apply_eq_comp _ _ _
     _ = ρ g 0 := by rw [LinearMap.mem_ker.mp hu]
     _ = 0 := map_zero (ρ g)
 
@@ -570,7 +570,7 @@ private theorem false_of_module_data
       have hdΦ : ρ d (Φ v) = Φ v := by
         have h1 : ∀ j : ZMod r, ρ d (ρ (d ^ j.val) v) = ρ (d ^ (j + 1).val) v := by
           intro j
-          rw [← Module.End.mul_apply, ← map_mul, mul_pow_zmod_val hr hd1 hdr j]
+          rw [← mul_apply_eq_comp, ← map_mul, mul_pow_zmod_val hr hd1 hdr j]
         calc ρ d (Φ v) = ∑ j : ZMod r, ρ d (ρ (d ^ j.val) v) := by
               rw [hΦapply v, map_sum]
           _ = ∑ j : ZMod r, ρ (d ^ (j + 1).val) v := Finset.sum_congr rfl (fun j _ => h1 j)
@@ -581,15 +581,15 @@ private theorem false_of_module_data
         { carrier := {g | ρ g (Φ v) = Φ v}
           mul_mem' := fun {g h} hg hh => by
             show ρ (g * h) (Φ v) = Φ v
-            rw [map_mul, Module.End.mul_apply, hh, hg]
+            rw [map_mul, mul_apply_eq_comp, hh, hg]
           one_mem' := by
             show ρ 1 (Φ v) = Φ v
-            rw [map_one, Module.End.one_apply]
+            rw [map_one, one_apply_eq_self]
           inv_mem' := fun {g} hg => by
             show ρ g⁻¹ (Φ v) = Φ v
             calc ρ g⁻¹ (Φ v) = ρ g⁻¹ (ρ g (Φ v)) := by rw [hg]
-              _ = ρ (g⁻¹ * g) (Φ v) := by rw [map_mul, Module.End.mul_apply]
-              _ = Φ v := by rw [inv_mul_cancel, map_one, Module.End.one_apply] }
+              _ = ρ (g⁻¹ * g) (Φ v) := by rw [map_mul, mul_apply_eq_comp]
+              _ = Φ v := by rw [inv_mul_cancel, map_one, one_apply_eq_self] }
       rw [mem_fixSub]
       intro g hg
       rw [hDgen] at hg
@@ -613,11 +613,11 @@ private theorem false_of_module_data
           simpa using h
         calc ρ (d ^ j.val * b0 * (d ^ j.val)⁻¹) (ρ (d ^ j.val) ((v : W) - (w : W)))
             = ρ ((d ^ j.val * b0 * (d ^ j.val)⁻¹) * (d ^ j.val)) ((v : W) - (w : W)) := by
-              rw [← Module.End.mul_apply, ← map_mul]
+              rw [← mul_apply_eq_comp, ← map_mul]
           _ = ρ (d ^ j.val * b0) ((v : W) - (w : W)) := by
               congr 1
               group
-          _ = ρ (d ^ j.val) (ρ b0 ((v : W) - (w : W))) := by rw [map_mul, Module.End.mul_apply]
+          _ = ρ (d ^ j.val) (ρ b0 ((v : W) - (w : W))) := by rw [map_mul, mul_apply_eq_comp]
           _ = ρ (d ^ j.val) ((v : W) - (w : W)) := by rw [hb0']
       have hsum : ∑ j ∈ (Finset.univ : Finset (ZMod r)),
           ρ (d ^ j.val) ((v : W) - (w : W)) = 0 := by
@@ -698,7 +698,7 @@ private theorem false_of_module_data
           refine LinearMap.ext fun w => ?_
           have hw : w ∈ fixSub ρ (B0 : Subgroup H) := by rw [hB0top]; trivial
           exact (mem_fixSub.mp hw) b hb
-        exact Subgroup.mem_bot.mpr (hfaith b (B0.2.1 hb) (fun w => by rw [this, Module.End.one_apply]))
+        exact Subgroup.mem_bot.mpr (hfaith b (B0.2.1 hb) (fun w => by rw [this, one_apply_eq_self]))
       have hB0ne' : B0.1 ≠ ⊥ := by
         intro hbot
         have hcard : Nat.card B0.1 * q = Nat.card A := by
@@ -815,7 +815,7 @@ theorem k47_two {G : Type} [Group G] [Finite G]
   let ρW : Representation (ZMod 2) ↥H ↥W :=
     { toFun := fun h => (ρ (h : G)).restrict (p := W) (q := W) (fun v hv => hWin' h.1 h.2 v hv)
       map_one' := by ext v; simp
-      map_mul' := by intro a b; ext v; simp [map_mul, Module.End.mul_apply] }
+      map_mul' := by intro a b; ext v; simp [map_mul] }
   let A : Subgroup ↥H := E.subgroupOf H
   let D' : Subgroup ↥H := D.subgroupOf H
   have hcardA : Nat.card A = Nat.card E :=
@@ -921,7 +921,7 @@ theorem k47_two {G : Type} [Group G] [Finite G]
         rwa [sub_eq_zero] at h2
       refine LinearMap.ext fun v => ?_
       show e v = v
-      exact hinj (by rw [← Module.End.mul_apply, heidem])
+      exact hinj (by rw [← mul_apply_eq_comp, heidem])
     have hEbot : E = ⊥ := by
       rw [eq_bot_iff]
       intro x hx

@@ -264,7 +264,7 @@ theorem isPGroup_or_of_charTwo {X : Type} [Group X] [Finite X]
     have : IsCyclic U := hU.isCyclic
     have hPc : IsCyclic P := isCyclic_of_surjective (subgroupOfEquivOfLe hPU).toMonoidHom
       (subgroupOfEquivOfLe hPU).surjective
-    obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top P).mp hPc
+    obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq P).mp hPc
     rw [mem_centralizer_iff]
     intro p hp
     rw [← hg] at hp

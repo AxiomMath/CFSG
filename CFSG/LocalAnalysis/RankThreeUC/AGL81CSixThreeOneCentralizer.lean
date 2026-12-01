@@ -71,7 +71,7 @@ private theorem eq_bot_of_pow_eq_zero_of_disjoint_ker {F V : Type*} [Field F]
     | zero => intro x; simp
     | succ n ih =>
         intro x
-        rw [pow_succ, Module.End.mul_apply, ih, pow_succ, Module.End.mul_apply]
+        rw [pow_succ, mul_apply_eq_comp, ih, pow_succ, mul_apply_eq_comp]
         rfl
   have hfP : fP ^ m = 0 := by
     apply LinearMap.ext
@@ -221,8 +221,8 @@ private theorem adjoint_commutes {F : Type*} [Field F] {U : Type*}
   intro v
   have hinner : ((ρ g : Module.End F U)) ((((ρ g)⁻¹ : (Module.End F U)ˣ) :
       Module.End F U) v) = v := by
-    rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      one_apply_eq_self]
   have h1 : β ((eT : Module.End F U) ((ρ g : Module.End F U) u)) v =
       ω ((ρ g : Module.End F U) u) v := hTapply _ _
   have h2 : β ((ρ g : Module.End F U) ((eT : Module.End F U) u)) v =
@@ -327,10 +327,10 @@ private theorem range_ker_invariant_of_commute {V : Type*} [AddCommGroup V] [Mod
   · intro g hg v hv
     obtain ⟨u, rfl⟩ := hv
     exact ⟨(g : Module.End F V) u, by
-      rw [← Module.End.mul_apply, hcomm g hg, Module.End.mul_apply]⟩
+      rw [← mul_apply_eq_comp, hcomm g hg, mul_apply_eq_comp]⟩
   · intro g hg v hv
     rw [LinearMap.mem_ker] at hv ⊢
-    rw [← Module.End.mul_apply, hcomm g hg, Module.End.mul_apply, hv, map_zero]
+    rw [← mul_apply_eq_comp, hcomm g hg, mul_apply_eq_comp, hv, map_zero]
 
 omit [Finite F] in
 private theorem range_eq_ker_of_perfect {V : Type*} [AddCommGroup V] [Module F V]
@@ -401,7 +401,7 @@ private theorem adjoint_of_isometry {V : Type*} [AddCommGroup V] [Module F V]
   have hCDapply : ∀ w : V, w - N w + N (w - N w) = w := by
     intro w
     have h := congrArg (fun f : Module.End F V => f w) hCD
-    rw [Module.End.mul_apply, Module.End.one_apply] at h
+    rw [mul_apply_eq_comp, one_apply_eq_self] at h
     simpa using h
   have hNadj : ∀ v w : V, B (N v) w = B (N w) v := by
     intro v w
@@ -418,7 +418,7 @@ private theorem adjoint_of_isometry {V : Type*} [AddCommGroup V] [Module F V]
   intro v w
   have h := hNadj (N v) w
   have hN2apply : N (N v) = 0 := by
-    rw [← Module.End.mul_apply, hN2, LinearMap.zero_apply]
+    rw [← mul_apply_eq_comp, hN2, LinearMap.zero_apply]
   rw [hN2apply] at h
   have h' : B (N w) (N v) = 0 := by simpa using h.symm
   have hneg : B (N v) (N w) = - B (N w) (N v) :=
@@ -453,7 +453,7 @@ private theorem exists_form_on_range {V : Type*} [AddCommGroup V] [Module F V]
   have hzero : B (N v) (s ⟨N w, w, rfl⟩ - w) = 0 := by
     rw [← hu]
     have hN2apply : N (N u) = 0 := by
-      rw [← Module.End.mul_apply, hN2, LinearMap.zero_apply]
+      rw [← mul_apply_eq_comp, hN2, LinearMap.zero_apply]
     rw [hadj v (N u), hN2apply]
     simp
   rwa [map_sub, sub_eq_zero] at hzero
@@ -502,10 +502,10 @@ private theorem form_on_range_invariant {V : Type*} [AddCommGroup V] [Module F V
   obtain rfl : y = ⟨N w, w, rfl⟩ := Subtype.ext hw.symm
   have hgv : g (N v) = N (g v) := by
     have := congrArg (fun f : Module.End F V => f v) hgN
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hgw : g (N w) = N (g w) := by
     have := congrArg (fun f : Module.End F V => f w) hgN
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have e1 : (⟨g (N v), hgI (N v) ⟨v, rfl⟩⟩ : LinearMap.range N) =
       ⟨N (g v), g v, rfl⟩ := Subtype.ext hgv
   have e2 : (⟨g (N w), hgI (N w) ⟨w, rfl⟩⟩ : LinearMap.range N) =
@@ -664,7 +664,7 @@ private theorem false_of_perfect_nilpotent_isometry {V : Type*} [AddCommGroup V]
     apply LinearMap.ext
     intro v
     have hv : N v ∈ LinearMap.ker N := hA.1 ▸ ⟨v, rfl⟩
-    rw [Module.End.mul_apply]
+    rw [mul_apply_eq_comp]
     exact LinearMap.mem_ker.mp hv
   have hB := adjoint_of_isometry hBalt hN2 hiso
   obtain ⟨β, hβ⟩ := exists_form_on_range hN2 (le_of_eq hA.1.symm) hB.1

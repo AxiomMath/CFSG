@@ -98,8 +98,8 @@ private theorem i167COrth_partial_rotation_aux1 {W : Submodule F V} {E : V ≃�
   induction n generalizing u with
   | zero => rfl
   | succ n ih =>
-    rw [pow_succ (restrictEquiv W E h1 h2) n, LinearEquiv.mul_apply, ih, pow_succ E n,
-      LinearEquiv.mul_apply]
+    rw [pow_succ (restrictEquiv W E h1 h2) n, mul_apply_eq_comp, ih, pow_succ E n,
+      mul_apply_eq_comp]
     rfl
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
@@ -235,12 +235,12 @@ private theorem i167COrth_eq_of_mem_zpowers_aux1 {P : Submodule F V} {T : V ≃�
   · rw [zpow_natCast]
     induction n generalizing y with
     | zero => simp
-    | succ n ih => rw [pow_succ, LinearEquiv.mul_apply, ih (T y) (hTP y hy), hT y hy]
+    | succ n ih => rw [pow_succ, mul_apply_eq_comp, ih (T y) (hTP y hy), hT y hy]
   · rw [zpow_neg, zpow_natCast, ← inv_pow]
     induction n generalizing y with
     | zero => simp
     | succ n ih =>
-      rw [pow_succ, LinearEquiv.mul_apply, ih (T⁻¹ y) (hTinvP y hy), hTinv y hy]
+      rw [pow_succ, mul_apply_eq_comp, ih (T⁻¹ y) (hTinvP y hy), hTinv y hy]
 
 omit [CharP F 2] in
 private theorem i167COrth_eq_of_mem_zpowers_aux2 (hp : p.Prime) {G : V ≃ₗ[F] V}
@@ -285,7 +285,7 @@ theorem i167COrth_eq_of_mem_zpowers (hp : p.Prime) {g h : ↥(orthDerived Q)} (h
   have hstep : ∀ y ∈ P, (G ^ k) (G y) = G y := by
     intro y hy
     calc (G ^ k) (G y) = (G ^ (k + 1)) y := by
-          rw [zpow_add_one G k, LinearEquiv.mul_apply]
+          rw [zpow_add_one G k, mul_apply_eq_comp]
       _ = (G ^ i) y := by rw [hi]
       _ = ((g ^ i : ↥(orthDerived Q)) : V ≃ₗ[F] V) y := by rw [Subgroup.coe_zpow]
       _ = G y := hhP y hy

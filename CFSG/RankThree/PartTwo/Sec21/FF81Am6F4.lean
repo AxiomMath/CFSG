@@ -137,7 +137,7 @@ theorem card_cen_equiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (x : G) 
     · rintro ⟨z, hz, rfl⟩
       rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hz
       rw [Subgroup.mem_centralizer_singleton_iff]
-      simp only [MulEquiv.coe_toMonoidHom, ← map_mul, hz]
+      exact hz.map (e : G →* H)
   rw [h, Subgroup.card_map_of_injective e.injective]
 
 omit [Finite K] [CharP K 2] in

@@ -75,10 +75,7 @@ theorem gLBConj_centralizer_singleton_of_commute {b g : G} (h : g * b = b * g) :
             _ = g⁻¹ * (g * b) * g⁻¹ := by rw [h]
             _ = b * g⁻¹ := by group
         rw [this]; group
-  rw [h1, h2]
-  constructor
-  · intro h; simpa using h
-  · intro h; rw [h]
+  rw [commute_iff_eq, commute_iff_eq, h2, h1, mul_right_cancel_iff, mul_left_cancel_iff]
 
 theorem le_normalizer_gLBConj_iff {B L : Subgroup G} (hB : IsMulCommutative B) {g : G} (hg : g ∈ B) :
     B ≤ Subgroup.normalizer (GLBConj g L : Set G) ↔ B ≤ Subgroup.normalizer (L : Set G) := by

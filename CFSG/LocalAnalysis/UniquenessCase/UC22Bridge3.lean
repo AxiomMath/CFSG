@@ -71,12 +71,12 @@ theorem uc22br_gt_mem_fixSub_zpowers {K : Type} [Group K] {W : Type} [AddCommGro
     { carrier := {g | ρ g w = w}
       mul_mem' := fun {g h} hg hh => by
         change ρ (g * h) w = w
-        rw [map_mul, Module.End.mul_apply, hh, hg]
-      one_mem' := by change ρ 1 w = w; rw [map_one, Module.End.one_apply]
+        rw [map_mul, mul_apply_eq_comp, hh, hg]
+      one_mem' := by change ρ 1 w = w; rw [map_one, one_apply_eq_self]
       inv_mem' := fun {g} hg => by
         change ρ g⁻¹ w = w
         conv_lhs => rw [← hg]
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] }
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] }
   exact (zpowers_le.2 (show t ∈ S from h)) ha
 
 omit [Finite G] in

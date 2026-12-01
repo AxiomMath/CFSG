@@ -22,10 +22,11 @@ theorem map_centralizer_singleton (t : W) :
   simp only [mem_map, mem_inf, MonoidHom.mem_range, mem_centralizer_singleton_iff]
   constructor
   · rintro ⟨x, hx, rfl⟩
-    exact ⟨⟨x, rfl⟩, by rw [← map_mul, ← map_mul, hx]⟩
+    exact ⟨⟨x, rfl⟩, hx.map ι⟩
   · rintro ⟨⟨x, rfl⟩, hx⟩
     refine ⟨x, hι ?_, rfl⟩
-    rw [map_mul, map_mul, hx]
+    rw [map_mul, map_mul]
+    exact hx.eq
 
 theorem map_inf_centralizer (X : Subgroup W) (t : W) :
     (X ⊓ centralizer ({t} : Set W)).map ι = X.map ι ⊓ centralizer ({ι t} : Set U) := by
@@ -108,7 +109,8 @@ theorem pWitness_map_iff (X E : Subgroup W) :
       intro y hy
       rw [← hPmap] at hy
       obtain ⟨p, hp, rfl⟩ := hy
-      rw [← map_mul, ← map_mul, mem_centralizer_iff.mp (hEP he) p hp]
+      have he' : Commute p e := mem_centralizer_iff.mp (hEP he) p hp
+      exact he'.map ι
     · have := hx'2.comap_of_injective ι hι
       rwa [← MonoidHom.map_zpowers, comap_map_eq_self_of_injective hι] at this
     · rw [← map_le_map_iff_of_injective hι, hPmap, MonoidHom.map_closure]

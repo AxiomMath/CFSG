@@ -70,40 +70,40 @@ theorem exists_normal_exponent_prime {G : Type} [Group G] [Finite G] [Nontrivial
     (hs : Group.IsSolvable G) :
     ∃ p : ℕ, p.Prime ∧ ∃ A : Subgroup G, A.Normal ∧ A ≠ ⊥ ∧ ∀ x ∈ A, x ^ p = 1 := by
   classical
-  have hex : ∃ n, derivedSeries G n = ⊥ := hs.solvable
-  have h0 : derivedSeries G (Nat.find hex) = ⊥ := Nat.find_spec hex
+  have hex : ∃ n, Subgroup.derivedSeries G n = ⊥ := hs.solvable
+  have h0 : Subgroup.derivedSeries G (Nat.find hex) = ⊥ := Nat.find_spec hex
   have hn0 : Nat.find hex ≠ 0 := by
     intro h
-    rw [h, derivedSeries_zero] at h0
+    rw [h, Subgroup.derivedSeries_zero] at h0
     exact top_ne_bot h0
   obtain ⟨m, hm⟩ : ∃ m, Nat.find hex = m + 1 := ⟨Nat.find hex - 1, by omega⟩
-  have hD : derivedSeries G m ≠ ⊥ := Nat.find_min hex (by omega)
-  have hDcomm : ⁅derivedSeries G m, derivedSeries G m⁆ = ⊥ := by
-    rw [← derivedSeries_succ, ← hm]
+  have hD : Subgroup.derivedSeries G m ≠ ⊥ := Nat.find_min hex (by omega)
+  have hDcomm : ⁅Subgroup.derivedSeries G m, Subgroup.derivedSeries G m⁆ = ⊥ := by
+    rw [← Subgroup.derivedSeries_succ, ← hm]
     exact h0
-  have hcomm : ∀ x ∈ derivedSeries G m, ∀ y ∈ derivedSeries G m, x * y = y * x := by
+  have hcomm : ∀ x ∈ Subgroup.derivedSeries G m, ∀ y ∈ Subgroup.derivedSeries G m, x * y = y * x := by
     intro x hx y hy
     have := Subgroup.commutator_mem_commutator hx hy
     rw [hDcomm, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
     exact this
-  have hDcard : Nat.card ↥(derivedSeries G m) ≠ 1 := by
+  have hDcard : Nat.card ↥(Subgroup.derivedSeries G m) ≠ 1 := by
     rwa [Ne, Subgroup.card_eq_one]
-  have hp : (Nat.card ↥(derivedSeries G m)).minFac.Prime := Nat.minFac_prime hDcard
-  have hpd : (Nat.card ↥(derivedSeries G m)).minFac ∣ Nat.card ↥(derivedSeries G m) :=
+  have hp : (Nat.card ↥(Subgroup.derivedSeries G m)).minFac.Prime := Nat.minFac_prime hDcard
+  have hpd : (Nat.card ↥(Subgroup.derivedSeries G m)).minFac ∣ Nat.card ↥(Subgroup.derivedSeries G m) :=
     Nat.minFac_dvd _
-  have : Fact (Nat.card ↥(derivedSeries G m)).minFac.Prime := ⟨hp⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (Nat.card ↥(derivedSeries G m)).minFac hpd
-  set p := (Nat.card ↥(derivedSeries G m)).minFac with hpdef
+  have : Fact (Nat.card ↥(Subgroup.derivedSeries G m)).minFac.Prime := ⟨hp⟩
+  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (Nat.card ↥(Subgroup.derivedSeries G m)).minFac hpd
+  set p := (Nat.card ↥(Subgroup.derivedSeries G m)).minFac with hpdef
   let A : Subgroup G :=
-    { carrier := {y | y ∈ derivedSeries G m ∧ y ^ p = 1}
+    { carrier := {y | y ∈ Subgroup.derivedSeries G m ∧ y ^ p = 1}
       mul_mem' := fun {a b} ha hb =>
-        ⟨(derivedSeries G m).mul_mem ha.1 hb.1, by
+        ⟨(Subgroup.derivedSeries G m).mul_mem ha.1 hb.1, by
           rw [(show Commute a b from hcomm a ha.1 b hb.1).mul_pow, ha.2, hb.2, one_mul]⟩
-      one_mem' := ⟨(derivedSeries G m).one_mem, one_pow _⟩
-      inv_mem' := fun {a} ha => ⟨(derivedSeries G m).inv_mem ha.1, by rw [inv_pow, ha.2, inv_one]⟩ }
+      one_mem' := ⟨(Subgroup.derivedSeries G m).one_mem, one_pow _⟩
+      inv_mem' := fun {a} ha => ⟨(Subgroup.derivedSeries G m).inv_mem ha.1, by rw [inv_pow, ha.2, inv_one]⟩ }
   refine ⟨p, hp, A, ?_, ?_, fun y hy => hy.2⟩
   · refine ⟨fun y hy g => ⟨?_, ?_⟩⟩
-    · exact (derivedSeries_normal G m).conj_mem y hy.1 g
+    · exact (Subgroup.derivedSeries_normal G m).conj_mem y hy.1 g
     · rw [conj_pow, hy.2]
       simp
   · intro hbot

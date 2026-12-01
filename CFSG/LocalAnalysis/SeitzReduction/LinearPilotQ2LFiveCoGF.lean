@@ -18,7 +18,7 @@ variable (F : Type*) [Field F] [CharP F 2]
   map_one' := by
     rw [inv_one]
     ext i j
-    simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+    simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
       SpecialLinearGroup.coe_transpose, SpecialLinearGroup.coe_one, Matrix.transpose_one,
       Matrix.one_apply]
     split_ifs <;> simp
@@ -34,7 +34,7 @@ theorem graphFieldSL_apply (M : SpecialLinearGroup (Fin 3) F) (i j : Fin 3) :
     (graphFieldSL F M : Matrix (Fin 3) (Fin 3) F) i j =
       ((M⁻¹ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) j i ^ 2 := by
   simp only [graphFieldSL, MonoidHom.coe_mk, OneHom.coe_mk, SpecialLinearGroup.map_apply_coe,
-    RingHom.mapMatrix_apply, Matrix.map_apply, SpecialLinearGroup.coe_transpose,
+    Matrix.map_apply, SpecialLinearGroup.coe_transpose,
     Matrix.transpose_apply, frobenius_def]
 
 theorem graphFieldSL_graphFieldSL (hF : ∀ x : F, (x ^ 2) ^ 2 = x)

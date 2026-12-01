@@ -369,8 +369,8 @@ theorem Hyp92.false_of_map_conj_ne (h : Hyp92 G A c L a R n) (hcL : c ∈ L)
       refine sup_le (fun p' hp' => ?_) (Subgroup.zpowers_le.mpr ?_)
       · rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, QuotientGroup.mk'_apply]
         exact hQ p' (hE₀L (Subgroup.mem_subgroupOf.mp hp')) u' hu'L'
-      · rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, QuotientGroup.mk'_apply,
-          hvtq, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hu'v'C]
+      · rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+          QuotientGroup.mk'_apply, hvtq, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hu'v'C]
     have h1 := hle hp
     rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, QuotientGroup.mk'_apply] at h1
     exact h1)
@@ -560,7 +560,7 @@ theorem Hyp92.false_of_map_conj_ne (h : Hyp92 G A c L a R n) (hcL : c ∈ L)
       (Subgroup.zpowers_le.mpr ⟨ut, ?_, rfl⟩)) (Subgroup.zpowers_le.mpr ⟨⟨w, hwC⟩, ?_, rfl⟩) <;>
       rw [SetLike.mem_coe, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff,
         QuotientGroup.mk'_apply]
-    · rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
+    · rw [commute_iff_eq, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
       congr 1
       exact Subtype.ext (hCc _ (hLC t₂.2)).symm
     · rw [hutq]

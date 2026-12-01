@@ -47,7 +47,7 @@ variable {n b c}
   carrier := {g | ∀ v ∈ eSpan n (K := K), spinAction (quadMinus n K b c) g v ∈ eSpan n (K := K)}
   mul_mem' := by
     intro g h hg hh v hv
-    rw [map_mul, LinearEquiv.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
     exact hg _ (hh v hv)
   one_mem' := by
     intro v hv
@@ -69,7 +69,7 @@ variable {n b c}
           = spinAction (quadMinus n K b c) g⁻¹ (spinAction (quadMinus n K b c) g (w : Vm n K)) := by
             rw [hw']
         _ = (spinAction (quadMinus n K b c) g⁻¹ * spinAction (quadMinus n K b c) g) (w : Vm n K) :=
-            (LinearEquiv.mul_apply _ _ _).symm
+            (mul_apply_eq_comp _ _ _).symm
         _ = w := by rw [← map_mul, inv_mul_cancel, map_one]; rfl
     rw [this]
     exact w.2

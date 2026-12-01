@@ -37,7 +37,7 @@ private theorem glRep_mem_wf (a : ↥Aε) (i : Option (Hyperplane ↥Aε p)) {v 
     (fun c v => map_smul (glRep Aε a) c v)
     (fun a' v => by
       show glRep Aε a (glRep Aε a' v) = glRep Aε a' (glRep Aε a v)
-      rw [← Module.End.mul_apply, ← map_mul, mul_comm, map_mul, Module.End.mul_apply]) i hv
+      rw [← mul_apply_eq_comp, ← map_mul, mul_comm, map_mul, mul_apply_eq_comp]) i hv
 
 variable (hp : p.Prime) (hA : ∀ a : ↥Aε, a ^ p = 1) (hpK : (p : K) ≠ 0)
 
@@ -378,12 +378,12 @@ theorem not_isPlusType_of_three_planes (hQ : (polarBilin Q).Nondegenerate) (h2 :
     | zero => intro w u; simp
     | succ n ih =>
       intro w u
-      rw [pow_succ', LinearEquiv.mul_apply, ih, pow_succ', LinearEquiv.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp, ih, pow_succ', mul_apply_eq_comp]
       exact hGwu _ u
   have hGp : ∀ v, (G ^ p) v = v := by
     intro v
     obtain ⟨w, u, rfl⟩ := hdec v
-    rw [hGpow, hg'p, LinearEquiv.coe_one, id]
+    rw [hGpow, hg'p, FunLike.coe_one_eq_id, id]
   have hGW : ∀ H : Hyperplane ↥Aε p, ∀ v ∈ weightSpace ρ H.1, G v = v := by
     intro H v hv
     by_cases hH : H ∈ T
@@ -518,13 +518,13 @@ theorem concA_of_pair_orth [Fintype K] (hp : p.Prime) (hp2 : p ≠ 2) [hSn : S.N
         induction n with
         | zero => simp
         | succ n ih =>
-          rw [pow_succ, map_mul, LinearEquiv.mul_apply, hc u huU, map_smul, ih, smul_smul,
+          rw [pow_succ, map_mul, mul_apply_eq_comp, hc u huU, map_smul, ih, smul_smul,
             pow_succ, mul_comm]
       have hyp : y ^ p = 1 := by
         have := hA ⟨y, hy⟩
         exact congrArg Subtype.val this
       have h1 := hpow p
-      rw [hyp, map_one, LinearEquiv.coe_one, id] at h1
+      rw [hyp, map_one, FunLike.coe_one_eq_id, id] at h1
       by_contra hne
       apply hu0
       have : (1 - c ^ p) • u = 0 := by rw [sub_smul, one_smul, ← h1, sub_self]

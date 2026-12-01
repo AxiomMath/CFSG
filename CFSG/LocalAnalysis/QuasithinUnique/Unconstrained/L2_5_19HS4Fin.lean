@@ -60,7 +60,7 @@ theorem fixCheck_true : fixCheck = true := by decide +kernel
 theorem rep_eight : ∀ j, j < repsC.length → (rep j).length = 8 → j = 8 := by decide +kernel
 
 theorem cd_length (g : AutA6) : (cd g).length = 10 := by
-  simp [cd, code]
+  simp only [cd, code_length]
 
 theorem cd_pow (g : AutA6) (n : ℕ) : cd (g ^ n) = cpow (cd g) n := by
   induction n with

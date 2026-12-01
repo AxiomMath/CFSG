@@ -77,7 +77,7 @@ theorem card_ne_three_of_isPerfect {F : Type*} [Field F] [Finite F]
     obtain ⟨i, rfl⟩ := hg a
     obtain ⟨j, rfl⟩ := hg b
     rw [← _root_.zpow_add, ← _root_.zpow_add, add_comm]⟩⟩
-  have hle := Abelianization.commutator_subset_ker (QuotientGroup.mk' N)
+  have hle := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' N)
   rw [QuotientGroup.ker_mk', hp.commutator_eq_top] at hle
   have htop : N = ⊤ := eq_top_iff.mpr hle
   have h3' := CFSG.ClassicalInvolution.sl2ThreeQ_index

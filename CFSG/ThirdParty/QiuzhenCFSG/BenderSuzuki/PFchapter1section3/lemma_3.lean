@@ -23,8 +23,7 @@ private theorem lemma_3_exists_involution_of_even_card
     (hL_even : Even (Nat.card L)) :
     ∃ u : G, u ∈ L ∧ IsInvolution u := by
   classical
-  have hL_even_card : Even (Nat.card L) := by
-    simpa [Nat.card, Nat.card_coe_set_eq] using hL_even
+  have hL_even_card : Even (Nat.card L) := hL_even
   have htwo_dvd_card : 2 ∣ Nat.card L := even_iff_two_dvd.mp hL_even_card
   obtain ⟨u, hu_order⟩ := exists_prime_orderOf_dvd_card' (G := L) 2 htwo_dvd_card
   refine ⟨u, u.property, ?_⟩

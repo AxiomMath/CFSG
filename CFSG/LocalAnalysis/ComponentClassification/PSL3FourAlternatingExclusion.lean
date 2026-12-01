@@ -20,11 +20,11 @@ theorem card_centralizer_of_equiv {G H : Type*} [Group G] [Group H] (e : G ≃* 
       Subgroup.mem_centralizer_singleton_iff]
     constructor
     · intro hc
-      have := congrArg e hc
-      simpa using this
+      rw [← e.apply_symm_apply h]
+      exact hc.map e
     · intro hc
-      apply e.injective
-      simpa using hc
+      rw [← e.apply_symm_apply h] at hc
+      exact hc.of_map e.injective
   rw [← hmap]
   exact Nat.card_congr (e.subgroupMap _).toEquiv
 
@@ -38,9 +38,9 @@ theorem card_centralizer_S (s : S) :
       Subgroup.coe_subtype]
     constructor
     · rintro ⟨y, hy, rfl⟩
-      exact ⟨by simpa using congrArg Subtype.val hy, y.2⟩
+      exact ⟨hy.map S.subtype, y.2⟩
     · rintro ⟨hx, hxS⟩
-      exact ⟨⟨x, hxS⟩, Subtype.ext hx, rfl⟩
+      exact ⟨⟨x, hxS⟩, hx.of_map S.subtype_injective, rfl⟩
   rw [← hmap, Subgroup.card_map_of_injective S.subtype_injective]
 
 theorem isConj_r₁_of_inner {x : R} (hxS : (x : Equiv.Perm (Fin 42)) ∈ S) (h1 : x ≠ 1)

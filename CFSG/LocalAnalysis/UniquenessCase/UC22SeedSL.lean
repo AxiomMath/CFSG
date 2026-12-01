@@ -57,7 +57,7 @@ theorem rootGrp_smul_le_of_normal (N : Subgroup (SpecialLinearGroup (Fin 2) k)) 
     rootGrp (g • p) ≤ N := by
   intro x hx
   rw [mem_rootGrp_smul_iff] at hx
-  have := Subgroup.Normal.conj_mem ‹N.Normal› _ (h hx) g
+  have := Subgroup.Normal.conj_mem _ (h hx) g
   simpa [mul_assoc] using this
 
 theorem rootGrp_pt0_le_of_unipotent_mem [Finite k] [CharP k 2] (N : Subgroup (SpecialLinearGroup (Fin 2) k))
@@ -74,7 +74,7 @@ theorem rootGrp_pt0_le_of_unipotent_mem [Finite k] [CharP k 2] (N : Subgroup (Sp
       rintro rfl
       exact div_ne_zero hs ht (by simpa using ha)
     have h2 : a * a * t = s.toAdd := by rw [← ha]; field_simp
-    have hconj := Subgroup.Normal.conj_mem ‹N.Normal› _ hN (sl2Diag a ha0)
+    have hconj := Subgroup.Normal.conj_mem _ hN (sl2Diag a ha0)
     rwa [sl2Diag_mul_unipotent, mul_inv_cancel_right, h2] at hconj
 
 theorem sl2_normal_eq_top_of_mem_rootGrp [Finite k] [CharP k 2] (N : Subgroup (SpecialLinearGroup (Fin 2) k))
@@ -83,7 +83,7 @@ theorem sl2_normal_eq_top_of_mem_rootGrp [Finite k] [CharP k 2] (N : Subgroup (S
   obtain ⟨g, rfl⟩ := exists_smul_pt0 p
   have hy' : g⁻¹ * y * g ∈ rootGrp (pt0 : ℙ k (Fin 2 → k)) := mem_rootGrp_smul_iff.mp hyp
   have hyN' : g⁻¹ * y * g ∈ N := by
-    simpa using Subgroup.Normal.conj_mem ‹N.Normal› _ hyN g⁻¹
+    simpa using Subgroup.Normal.conj_mem _ hyN g⁻¹
   rw [rootGrp_pt0] at hy'
   obtain ⟨t, ht⟩ := hy'
   have hut : unipotent t.toAdd = g⁻¹ * y * g := ht
@@ -161,7 +161,7 @@ theorem sl2_eq_bot_of_normal_le_normalizer_rootGrp [Finite k] [CharP k 2] {p : �
   rw [Subgroup.mem_bot]
   refine sl2_eq_one_of_forall_smul_point_eq fun q => ?_
   obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq (SpecialLinearGroup (Fin 2) k) p q
-  have hg : g⁻¹ * n * g ∈ N := by simpa using Subgroup.Normal.conj_mem ‹N.Normal› _ hn g⁻¹
+  have hg : g⁻¹ * n * g ∈ N := by simpa using Subgroup.Normal.conj_mem _ hn g⁻¹
   have := mem_normalizer_rootGrp_iff.mp (h hg)
   rwa [mul_smul, mul_smul, inv_smul_eq_iff] at this
 

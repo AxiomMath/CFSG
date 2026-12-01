@@ -50,6 +50,7 @@ theorem sec127_simple_dich {X Y : Subgroup G}
     (hX : Nonempty (↥X ≃* ↥(alternatingGroup (Fin 5)))) (hXY : X ≤ normalizer (Y : Set G)) :
     X ⊓ Y = ⊥ ∨ X ≤ Y := by
   obtain ⟨e⟩ := hX
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup ↥X := e.isSimpleGroup
   have : (Y.subgroupOf X).Normal :=
     ⟨fun n hn g => by

@@ -90,7 +90,7 @@ theorem psiL_swapE4F4_frob8
   have h := psiD_conjD (betaD ⟨l, stdLevi_fourthJ_le_groupD l.2⟩)
   rw [conjD_betaD_eq] at h
   conv_lhs => rw [psiL_apply, h]
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.coe_inv,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, LinearEquiv.coe_inv,
     LinearEquiv.symm_apply_apply, psiD_betaD_apply, frob8_frob8]
   rfl
 
@@ -112,7 +112,7 @@ theorem rhoLin_mul
     (l l' : stdLevi fourthJ) (v : V0) :
     rhoLin (l * l') v = rhoLin l (rhoLin l' v) := by
   apply embed_injective
-  rw [embed_rhoLin, embed_rhoLin, embed_rhoLin, map_mul, LinearEquiv.mul_apply]
+  rw [embed_rhoLin, embed_rhoLin, embed_rhoLin, map_mul, mul_apply_eq_comp]
 
 theorem rhoLin_one
     (v : V0) : rhoLin 1 v = v := by
@@ -141,7 +141,7 @@ theorem rhoEquiv_apply
     rw [rhoEquiv_apply, rhoLin_one]
     rfl
   map_mul' l l' := LinearEquiv.ext fun v => by
-    rw [rhoEquiv_apply, rhoLin_mul, LinearEquiv.mul_apply, rhoEquiv_apply, rhoEquiv_apply]
+    rw [rhoEquiv_apply, rhoLin_mul, mul_apply_eq_comp, rhoEquiv_apply, rhoEquiv_apply]
 
 theorem embed_rhoMinus
     (l : stdLevi fourthJ) (v : V0) :
@@ -179,7 +179,7 @@ theorem rhoMinus_betaGL
     (l : stdLevi fourthJ) :
     rhoMinus ⟨betaGL l, betaGL_mem_stdLevi l.2⟩ = sMinus * rhoMinus l * sMinus := by
   refine LinearEquiv.ext fun v => embed_injective ?_
-  rw [embed_rhoMinus, LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← frob8_embed, embed_rhoMinus,
+  rw [embed_rhoMinus, mul_apply_eq_comp, mul_apply_eq_comp, ← frob8_embed, embed_rhoMinus,
     ← frob8_embed]
   exact psiD_betaD_apply ⟨l, stdLevi_fourthJ_le_groupD l.2⟩ (embed v)
 

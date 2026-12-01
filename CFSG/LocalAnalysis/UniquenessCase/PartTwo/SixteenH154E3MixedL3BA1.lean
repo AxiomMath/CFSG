@@ -89,7 +89,10 @@ theorem s16h_e3_l3_three_ne_bot_dim_le_three
     padicValNat 2 (Nat.card ↥(commSub ⊤ (lBar ⊥ V h.hyp151.isElemAbelian L) ⊓
         fixV (lBar ⊥ V h.hyp151.isElemAbelian L))) ≤
         Nat.log 2 (Nat.card ↥(commSub ⊤ (lBar ⊥ V h.hyp151.isElemAbelian L) ⊓
-          fixV (lBar ⊥ V h.hyp151.isElemAbelian L))) := padicValNat_le_nat_log _
+          fixV (lBar ⊥ V h.hyp151.isElemAbelian L))) := by
+        simpa only [Nat.padicValNat_def] using
+          multiplicity_le_nat_log (p := 2) (Nat.card ↥(commSub ⊤ (lBar ⊥ V h.hyp151.isElemAbelian L) ⊓
+            fixV (lBar ⊥ V h.hyp151.isElemAbelian L)))
     _ ≤ Nat.log 2 (2 ^ 3) := Nat.log_mono_right (by simpa using hcard)
     _ = 3 := Nat.log_pow (b := 2) (by norm_num) 3
 

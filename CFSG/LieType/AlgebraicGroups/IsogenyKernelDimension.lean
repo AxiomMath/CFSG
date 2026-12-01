@@ -30,8 +30,8 @@ theorem isIso_of_kernelDimension_le
     (q : D ⟶ S) (hq : TauCeti.CommHopfAlgCat.IsIsogeny q)
     (f : S ⟶ X) (hf : TauCeti.CommHopfAlgCat.IsIsogeny f)
     (hdeg : kernelDimension (q ≫ f) ≤ kernelDimension q) : IsIso f := by
-  let K := TauCeti.CommHopfAlgCat.quotient S (TauCeti.CommHopfAlgCat.kernelHopfIdeal q)
-  let L := TauCeti.CommHopfAlgCat.quotient X (TauCeti.CommHopfAlgCat.kernelHopfIdeal (q ≫ f))
+  let K := CommHopfAlgCat.quotient S (TauCeti.CommHopfAlgCat.kernelHopfIdeal q)
+  let L := CommHopfAlgCat.quotient X (TauCeti.CommHopfAlgCat.kernelHopfIdeal (q ≫ f))
   let g : K ⟶ L := TauCeti.CommHopfAlgCat.kernelCompositeMap q f
   have hg : TauCeti.CommHopfAlgCat.IsIsogeny g := by
     apply (TauCeti.CommHopfAlgCat.isIsogeny_iff _).2
@@ -53,14 +53,14 @@ theorem isIso_of_kernelDimension_le
   have hker : TauCeti.CommHopfAlgCat.kernelHopfIdeal g = TauCeti.HopfIdeal.augmentation k L :=
     TauCeti.CommHopfAlgCat.kernelHopfIdeal_eq_augmentation_of_surjective g hgs
   let e := TauCeti.CommHopfAlgCat.kernelCompositeKernelIso q f
-  have hKdim : Module.finrank k (TauCeti.CommHopfAlgCat.quotient X
+  have hKdim : Module.finrank k (CommHopfAlgCat.quotient X
       (TauCeti.CommHopfAlgCat.kernelHopfIdeal f)) = 1 := by
     have he := (_root_.CommHopfAlgCat.ofIso e).toAlgEquiv.toLinearEquiv.finrank_eq
     rw [hker] at he
     have haug := TauCeti.HopfIdeal.quotientAugmentationIso (TauCeti.FiniteTypeCommHopfAlgCat.of k L)
     have ha := (_root_.CommHopfAlgCat.ofIso (CategoryTheory.Functor.mapIso (forget₂ (TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k) (_root_.CommHopfAlgCat.{u} k)) haug)).toAlgEquiv.toLinearEquiv.finrank_eq
     exact he.symm.trans (ha.trans (Module.finrank_self k))
-  let F := TauCeti.CommHopfAlgCat.quotient X (TauCeti.CommHopfAlgCat.kernelHopfIdeal f)
+  let F := CommHopfAlgCat.quotient X (TauCeti.CommHopfAlgCat.kernelHopfIdeal f)
   let : Module.Finite k F :=
     TauCeti.CommHopfAlgCat.moduleFinite_quotient_kernelHopfIdeal hf.finite
   let c := Bialgebra.counitAlgHom k F
@@ -84,7 +84,7 @@ theorem isIso_of_kernelDimension_le
     apply (Ideal.Quotient.eq_zero_iff_mem).1
     apply hci
     have he := CoalgHomClass.counit_comp_apply
-      (TauCeti.CommHopfAlgCat.mkQuotient X (TauCeti.CommHopfAlgCat.kernelHopfIdeal f)).hom a
+      (CommHopfAlgCat.mkQuotient X (TauCeti.CommHopfAlgCat.kernelHopfIdeal f)).hom a
     exact (he.trans ((TauCeti.HopfIdeal.mem_augmentation _ _).1 ha)).trans c.map_zero.symm
   exact hf.isIso_iff_kernelHopfIdeal_eq_augmentation.2 hkill
 

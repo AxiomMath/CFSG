@@ -18,7 +18,7 @@ variable {G : Type*} [Group G]
 theorem map_pCore_eq_pCoreOf_J1 (J : Subgroup G) :
     (CFSG.pCore 2 ↥J).map J.subtype = pCoreOf 2 J := by
   unfold pCoreOf
-  try with_reducible rfl
+  with_reducible rfl
 
 theorem pCoreOf_subgroupOf_eq_pCore_J1 (J : Subgroup G) :
     (pCoreOf 2 J).subgroupOf J = CFSG.pCore 2 ↥J := CFSG.openPCoreOf_subgroupOf 2 J

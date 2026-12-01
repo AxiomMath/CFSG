@@ -274,7 +274,7 @@ theorem ggQ2_exists_invariantForm {p : ℕ} [Fact p.Prime] (hp : p = 3) (D : GGQ
         mul_mem' := by
           intro g h hg hh u v
           have h1 : β ((g * h) u) ((g * h) v) = β (h u) (h v) := by
-            rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+            rw [mul_apply_eq_comp, mul_apply_eq_comp]
             exact hg (h u) (h v)
           rw [h1, hh u v]
         inv_mem' := by

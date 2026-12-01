@@ -128,7 +128,7 @@ theorem field_eq_one (h51E4 : Harris82Lemma51E4) (hz₁ : orderOf z₁ = 2) (hz�
       exact htZ
   have hCle : (centralizer {t}).map π ≤ centralizer {π t} := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, mem_centralizer_singleton_iff.mp hx]
+    exact mem_centralizer_singleton_iff.mpr ((mem_centralizer_singleton_iff.mp hx).map π)
   have hR : (π.comp (iota hO₁)).range = (iota hO₁).range.map π := MonoidHom.range_comp _ _
   have hRC : (π.comp (iota hO₁)).range ≤ centralizer {π t} := by
     rw [hR]

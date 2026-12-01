@@ -22,6 +22,8 @@ open Subgroup CFSG.StandardType.ZS
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
+private instance fact_prime_seven : Fact (Nat.Prime 7) := ⟨by norm_num⟩
+
 @[expose] noncomputable def Qm : QuadraticForm (ZMod 7) (Fin 5 → ZMod 7) :=
   QuadraticMap.linMulLin (LinearMap.proj 0) (LinearMap.proj 4) +
     QuadraticMap.linMulLin (LinearMap.proj 1) (LinearMap.proj 3) +
@@ -97,7 +99,7 @@ private theorem sigma_apply (v : Fin 2 ⊕ Fin 2 ⊕ Unit → ZMod 7) (j : Fin 5
     sigma v j = v (ie5.symm j) := by
   simp [sigma]
 
-private theorem Qm_sigma [Fact (Nat.Prime 7)]
+private theorem Qm_sigma
     (v : Fin 2 ⊕ Fin 2 ⊕ Unit → ZMod 7) :
     Qm (sigma v) = CFSG.LieType.Universal.Spin.quadOdd 2 (ZMod 7) v := by
   rw [Qm_apply, CFSG.LieType.Universal.Spin.quadOdd_apply, Fin.sum_univ_two]
@@ -153,7 +155,7 @@ private lemma lOne_pow_apply (n : ℕ) : ∀ v : Fin 5 → ZMod 7,
   | zero => intro v; funext i; fin_cases i <;> simp
   | succ n ih =>
       intro v
-      rw [pow_succ, LinearEquiv.mul_apply, ih (lOne v), lOne_apply]
+      rw [pow_succ, mul_apply_eq_comp, ih (lOne v), lOne_apply]
       funext i
       fin_cases i <;> simp [Nat.cast_succ] <;> ring
 
@@ -164,28 +166,27 @@ private lemma sOne_pow_apply (n : ℕ) : ∀ v : Fin 5 → ZMod 7,
   | zero => intro v; funext i; fin_cases i <;> simp
   | succ n ih =>
       intro v
-      rw [pow_succ, LinearEquiv.mul_apply, ih (sOne v), sOne_apply]
+      rw [pow_succ, mul_apply_eq_comp, ih (sOne v), sOne_apply]
       funext i
       fin_cases i <;> simp [Nat.cast_succ] <;> ring_nf; reduce_mod_char
 
 theorem dTwo_pow_three : dTwo ^ 3 = 1 := by
   ext v i
   fin_cases i <;>
-    simp [pow_succ, pow_zero, LinearEquiv.mul_apply, LinearEquiv.coe_one,
-      dTwo_apply] <;>
+    simp [pow_succ, pow_zero, dTwo_apply] <;>
     ring_nf <;> reduce_mod_char
 
 theorem dTwo_conj_lOne : dTwo * lOne * dTwo⁻¹ = lOne ^ 4 := by
   ext v i
   fin_cases i <;>
-    simp [LinearEquiv.mul_apply, LinearEquiv.coe_inv, dTwo_symm_apply, lOne_apply,
+    simp [LinearEquiv.coe_inv, dTwo_symm_apply, lOne_apply,
       dTwo_apply, lOne_pow_apply] <;>
     ring_nf <;> reduce_mod_char
 
 theorem dTwo_conj_sOne : dTwo * sOne * dTwo⁻¹ = sOne ^ 2 := by
   ext v i
   fin_cases i <;>
-    simp [LinearEquiv.mul_apply, LinearEquiv.coe_inv, dTwo_symm_apply, sOne_apply,
+    simp [LinearEquiv.coe_inv, dTwo_symm_apply, sOne_apply,
       dTwo_apply, sOne_pow_apply] <;>
     ring_nf <;> reduce_mod_char
 
@@ -194,8 +195,7 @@ private lemma sum_lOne_range_four (x : Fin 5 → ZMod 7) :
       ![4 * x 0 + 6 * x 1, 4 * x 1, 4 * x 2, 4 * x 3 - 6 * x 4, 4 * x 4] := by
   funext i
   fin_cases i <;>
-    simp [Finset.sum_apply, Finset.sum_range_succ, pow_zero, pow_succ, LinearEquiv.mul_apply,
-      LinearEquiv.coe_one, lOne_apply] <;>
+    simp [Finset.sum_apply, Finset.sum_range_succ, pow_zero, pow_succ, lOne_apply] <;>
     ring_nf
 
 private lemma sum_sOne_range_two (y : Fin 5 → ZMod 7) :
@@ -203,7 +203,7 @@ private lemma sum_sOne_range_two (y : Fin 5 → ZMod 7) :
       ![2 * y 0, 2 * y 1 + y 2 + 5 * y 3, 2 * y 2 + 3 * y 3, 2 * y 3, 2 * y 4] := by
   funext i
   fin_cases i <;>
-    simp [Finset.sum_apply, Finset.sum_range_succ, pow_zero, pow_succ, LinearEquiv.coe_one, sOne_apply] <;>
+    simp [Finset.sum_apply, Finset.sum_range_succ, pow_zero, pow_succ, sOne_apply] <;>
     ring_nf
 
 theorem cocycle_exists (x y : Fin 5 → ZMod 7)
@@ -216,25 +216,43 @@ theorem cocycle_exists (x y : Fin 5 → ZMod 7)
   have key3 : ∀ a : ZMod 7, 3 * a = 0 → a = 0 := by decide
   have keyneg2 : ∀ a : ZMod 7, -2 * a = 0 → a = 0 := by decide
   have hx1 : x 1 = 0 :=
-    key2 _ (by have h := congrFun hx 1; simp at h; linear_combination h)
+    key2 _ (by
+      have h : (4 : ZMod 7) * x 1 = 2 * x 1 := congrFun hx 1
+      linear_combination h)
   have hx2 : x 2 = 0 :=
-    key3 _ (by have h := congrFun hx 2; simp at h; linear_combination h)
+    key3 _ (by
+      have h : (4 : ZMod 7) * x 2 = x 2 := congrFun hx 2
+      linear_combination h)
   have hx4 : x 4 = 0 :=
-    key3 _ (by have h := congrFun hx 4; simp at h; linear_combination h)
+    key3 _ (by
+      have h : (4 : ZMod 7) * x 4 = x 4 := congrFun hx 4
+      linear_combination h)
   have hx0 : x 0 = 0 :=
-    key3 _ (by have h := congrFun hx 0; simp [hx1] at h; linear_combination h)
-  have hy0 : y 0 = 0 := by have h := congrFun hy 0; simp at h; linear_combination h
-  have hy4 : y 4 = 0 := by have h := congrFun hy 4; simp at h; linear_combination h
+    key3 _ (by
+      have h : (4 : ZMod 7) * x 0 + 6 * x 1 = x 0 := congrFun hx 0
+      rw [hx1] at h
+      linear_combination h)
+  have hy0 : y 0 = 0 := by
+    have h : (2 : ZMod 7) * y 0 = y 0 := congrFun hy 0
+    linear_combination h
+  have hy4 : y 4 = 0 := by
+    have h : (2 : ZMod 7) * y 4 = y 4 := congrFun hy 4
+    linear_combination h
   have hy3 : y 3 = 0 :=
-    keyneg2 _ (by have h := congrFun hy 3; simp at h; linear_combination h)
-  have hy2 : y 2 = 0 := by have h := congrFun hy 2; simp [hy3] at h; linear_combination h
+    keyneg2 _ (by
+      have h : (2 : ZMod 7) * y 3 = 4 * y 3 := congrFun hy 3
+      linear_combination h)
+  have hy2 : y 2 = 0 := by
+    have h : (2 : ZMod 7) * y 2 + 3 * y 3 = y 2 := congrFun hy 2
+    rw [hy3] at h
+    linear_combination h
   refine ⟨![0, 0, y 1, 0, -x 3], ?_, ?_⟩
   · funext i
     fin_cases i <;> simp [lOne_apply, hx0, hx1, hx2, hx4]
   · funext i
     fin_cases i <;> simp [sOne_apply, hy0, hy2, hy3, hy4]
 
-private lemma reflect_smul [Fact (Nat.Prime 7)] (a : Fin 5 → ZMod 7) (k : ZMod 7)
+private lemma reflect_smul (a : Fin 5 → ZMod 7) (k : ZMod 7)
     (hk : Qm a * k = 1) (x : Fin 5 → ZMod 7) :
     CFSG.ClassicalGroups.Orthogonal.reflect Qm a x =
       x - ((Qm (a + x) - Qm a - Qm x) * k) • a := by
@@ -253,12 +271,12 @@ local macro "rk " "(" a:term ", " k:term ")" : term =>
 local macro "reflect_ext" "[" xs:Lean.Parser.Tactic.simpLemma,* "]" : tactic => `(tactic| (
   refine (Pi.basisFun (ZMod 7) (Fin 5)).ext' fun i => ?_
   fin_cases i <;>
-  simp only [Pi.basisFun_apply, LinearEquiv.mul_apply, lOne, sOne, dTwo,
+  simp only [Pi.basisFun_apply, mul_apply_eq_comp, lOne, sOne, dTwo,
     Matrix.toLinearEquiv'_apply, Matrix.toLin'_apply, Matrix.mulVec, dotProduct,
     Fin.sum_univ_five, Qm_apply, $xs,*] <;>
   decide +revert))
 
-private lemma classRefl_mem [Fact (Nat.Prime 7)] {c : ZMod 7} (hc : c ≠ 0)
+private lemma classRefl_mem {c : ZMod 7} (hc : c ≠ 0)
     {a : Fin 5 → ZMod 7} (ha : Qm a = c) :
     CFSG.ClassicalGroups.Orthogonal.reflect Qm a ∈ closure (ClassRefl 7 Qm c) :=
   Subgroup.subset_closure
@@ -269,21 +287,21 @@ local macro "rm" : tactic => `(tactic|
     | exact classRefl_mem zmod7_one_ne_zero (by rw [Qm_apply]; decide +revert)
     | exact classRefl_mem zmod7_three_ne_zero (by rw [Qm_apply]; decide +revert))
 
-private lemma sOne_mem_one [Fact (Nat.Prime 7)] :
+private lemma sOne_mem_one :
     sOne ∈ closure (ClassRefl 7 Qm (1 : ZMod 7)) := by
   rw [show sOne = (CFSG.ClassicalGroups.Orthogonal.reflect Qm ![0, 0, 1, 0, 0] *
       CFSG.ClassicalGroups.Orthogonal.reflect Qm ![0, 3, 1, 0, 0]) by
     reflect_ext [rk (![0, 0, 1, 0, 0], 1), rk (![0, 3, 1, 0, 0], 1)]]
   repeat (first | apply Subgroup.mul_mem | rm)
 
-private lemma dTwo_mem_one [Fact (Nat.Prime 7)] :
+private lemma dTwo_mem_one :
     dTwo ∈ closure (ClassRefl 7 Qm (1 : ZMod 7)) := by
   rw [show dTwo = (CFSG.ClassicalGroups.Orthogonal.reflect Qm ![0, 1, 0, 1, 0] *
       CFSG.ClassicalGroups.Orthogonal.reflect Qm ![0, 5, 0, 3, 0]) by
     reflect_ext [rk (![0, 1, 0, 1, 0], 1), rk (![0, 5, 0, 3, 0], 1)]]
   repeat (first | apply Subgroup.mul_mem | rm)
 
-private lemma lOne_mem_one [Fact (Nat.Prime 7)] :
+private lemma lOne_mem_one :
     lOne ∈ closure (ClassRefl 7 Qm (1 : ZMod 7)) := by
   rw [show lOne = (((CFSG.ClassicalGroups.Orthogonal.reflect Qm ![0, 0, 1, 6, 0] *
       CFSG.ClassicalGroups.Orthogonal.reflect Qm ![1, 0, 1, 6, 0]) *
@@ -293,7 +311,7 @@ private lemma lOne_mem_one [Fact (Nat.Prime 7)] :
       rk (![0, 0, 1, 0, 0], 1), rk (![6, 0, 1, 0, 0], 1)]]
   repeat (first | apply Subgroup.mul_mem | rm)
 
-private lemma sOne_mem_three [Fact (Nat.Prime 7)] :
+private lemma sOne_mem_three :
     sOne ∈ closure (ClassRefl 7 Qm (3 : ZMod 7)) := by
   rw [show sOne = (((CFSG.ClassicalGroups.Orthogonal.reflect Qm ![3, 0, 2, 0, 2] *
       CFSG.ClassicalGroups.Orthogonal.reflect Qm ![3, 1, 2, 0, 2]) *
@@ -303,14 +321,14 @@ private lemma sOne_mem_three [Fact (Nat.Prime 7)] :
       rk (![1, 0, 0, 0, 3], 5), rk (![6, 3, 0, 0, 4], 5)]]
   repeat (first | apply Subgroup.mul_mem | rm)
 
-private lemma dTwo_mem_three [Fact (Nat.Prime 7)] :
+private lemma dTwo_mem_three :
     dTwo ∈ closure (ClassRefl 7 Qm (3 : ZMod 7)) := by
   rw [show dTwo = (CFSG.ClassicalGroups.Orthogonal.reflect Qm ![0, 1, 0, 3, 0] *
       CFSG.ClassicalGroups.Orthogonal.reflect Qm ![0, 5, 0, 2, 0]) by
     reflect_ext [rk (![0, 1, 0, 3, 0], 5), rk (![0, 5, 0, 2, 0], 5)]]
   repeat (first | apply Subgroup.mul_mem | rm)
 
-private lemma lOne_mem_three [Fact (Nat.Prime 7)] :
+private lemma lOne_mem_three :
     lOne ∈ closure (ClassRefl 7 Qm (3 : ZMod 7)) := by
   rw [show lOne = (((CFSG.ClassicalGroups.Orthogonal.reflect Qm ![0, 3, 0, 1, 0] *
       CFSG.ClassicalGroups.Orthogonal.reflect Qm ![6, 4, 0, 6, 0]) *
@@ -366,7 +384,7 @@ private lemma sOne_eq_toLin : sOne = Matrix.SpecialLinearGroup.toLin' sSL := by
   rw [Matrix.toLinearEquiv'_apply]
   rfl
 
-private lemma lSL_mem_unitriangular [Fact (Nat.Prime 7)] :
+private lemma lSL_mem_unitriangular :
     lSL ∈ CFSG.LocalAnalysis.ComponentInitial.LinearFlag.unitriangular 5 (ZMod 7) := by
   rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.mem_unitriangular]
   constructor
@@ -375,7 +393,7 @@ private lemma lSL_mem_unitriangular [Fact (Nat.Prime 7)] :
   · change ∀ i : Fin 5, lMat i i = 1
     decide +revert
 
-private lemma sSL_mem_unitriangular [Fact (Nat.Prime 7)] :
+private lemma sSL_mem_unitriangular :
     sSL ∈ CFSG.LocalAnalysis.ComponentInitial.LinearFlag.unitriangular 5 (ZMod 7) := by
   rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.mem_unitriangular]
   constructor
@@ -431,7 +449,7 @@ private noncomputable def Z : (Fin 5 → ZMod 7) ≃ₗ[ZMod 7] (Fin 5 → ZMod 
 
 private lemma C_apply (v : Fin 5 → ZMod 7) :
     C v = ![v 0 + v 2 + 2 * v 3 + 5 * v 4, v 1 - 2 * v 4, v 2 + 3 * v 4, v 3, v 4] := by
-  simp only [C, LinearEquiv.mul_apply, LinearEquiv.coe_inv, sOne_inv_apply, lOne_inv_apply,
+  simp only [C, mul_apply_eq_comp, LinearEquiv.coe_inv, sOne_inv_apply, lOne_inv_apply,
     sOne_apply, lOne_apply]
   funext i
   fin_cases i <;> simp <;> ring_nf <;> reduce_mod_char; ring_nf; reduce_mod_char
@@ -444,16 +462,18 @@ private lemma C_pow_apply (n : ℕ) : ∀ v : Fin 5 → ZMod 7,
   | zero => intro v; funext i; fin_cases i <;> simp
   | succ n ih =>
       intro v
-      rw [pow_succ, LinearEquiv.mul_apply, ih (C v), C_apply]
+      rw [pow_succ, mul_apply_eq_comp, ih (C v), C_apply]
       funext i
       fin_cases i <;> simp [Nat.cast_succ] <;> ring_nf; reduce_mod_char
+
+private lemma zmod7_seven_eq_zero : (7 : ZMod 7) = 0 := by decide
 
 private lemma C_pow_seven : C ^ 7 = 1 := by
   apply LinearEquiv.ext
   intro v
   rw [C_pow_apply]
   funext i
-  fin_cases i <;> simp <;> ring_nf <;> reduce_mod_char
+  fin_cases i <;> simp [zmod7_seven_eq_zero]
 
 private lemma C_inv_eq : C⁻¹ = C ^ 6 := inv_eq_pow_six C C_pow_seven
 
@@ -465,7 +485,7 @@ private lemma C_inv_apply (v : Fin 5 → ZMod 7) :
 
 private lemma Z_apply (v : Fin 5 → ZMod 7) :
     Z v = ![v 0 + 4 * v 3, v 1 + 3 * v 4, v 2, v 3, v 4] := by
-  simp only [Z, LinearEquiv.mul_apply, LinearEquiv.coe_inv, C_inv_apply, sOne_inv_apply,
+  simp only [Z, mul_apply_eq_comp, LinearEquiv.coe_inv, C_inv_apply, sOne_inv_apply,
     C_apply, sOne_apply]
   funext i
   fin_cases i <;> simp <;> ring_nf <;> reduce_mod_char
@@ -476,7 +496,7 @@ private lemma Z_pow_apply (n : ℕ) : ∀ v : Fin 5 → ZMod 7,
   | zero => intro v; funext i; fin_cases i <;> simp
   | succ n ih =>
       intro v
-      rw [pow_succ, LinearEquiv.mul_apply, ih (Z v), Z_apply]
+      rw [pow_succ, mul_apply_eq_comp, ih (Z v), Z_apply]
       funext i
       fin_cases i <;> simp [Nat.cast_succ] <;> ring
 
@@ -487,9 +507,11 @@ private lemma pow_prod_coords (a b c d : ℕ) :
     ((lOne ^ a * sOne ^ b * C ^ c * Z ^ d) ![0, 0, 0, 1, 0]) 0 =
       4 * (d : ZMod 7) + 2 * (c : ZMod 7) + 5 * (a : ZMod 7) * (b : ZMod 7) ^ 2 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
-    simp only [LinearEquiv.mul_apply, lOne_pow_apply, sOne_pow_apply, C_pow_apply, Z_pow_apply]
-  all_goals simp
-  all_goals ring_nf
+    simp only [mul_apply_eq_comp, lOne_pow_apply, sOne_pow_apply, C_pow_apply, Z_pow_apply]
+  · simp
+  · simp
+  · simp
+  · simp; ring
 
 private lemma fin7_natCast_injective {a b : Fin 7}
     (h : ((a : ℕ) : ZMod 7) = ((b : ℕ) : ZMod 7)) : a = b := by

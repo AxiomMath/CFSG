@@ -451,7 +451,7 @@ theorem coh_comp {K : Type*} [Group K] (σ : K →* GLV V)
       apply t.faithful _ (hσ k)
       intro j hj
       have h2 := congrArg (fun f : Module.End (ZMod 2) J => ((f ⟨j, hj⟩ : J) : V)) hk
-      simp only [Module.End.one_apply] at h2
+      simp only [one_apply_eq_self] at h2
       exact (hθ_app k ⟨j, hj⟩).symm.trans h2
     rw [hker k h1, map_zero]
   have hθs : ∀ g : J ≃ₗ[ZMod 2] J, ∃ k, θ k = (g : J →ₗ[ZMod 2] J) := by

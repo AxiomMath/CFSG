@@ -9,7 +9,7 @@ public import Mathlib.LinearAlgebra.Eigenspace.Zero
 public import Mathlib.Topology.MetricSpace.Bounded
 public import Mathlib.Topology.Sheaves.Init
 public import TauCeti.Algebra.AlgebraicGroup.Representation.JordanDecomposition.Basic
-public import TauCeti.Algebra.AlgebraicGroup.Representation.SemisimplePoint
+public import TauCeti.Algebra.AlgebraicGroup.Representation.SemisimplePoint.Basic
 
 public noncomputable section
 
@@ -66,7 +66,7 @@ theorem endOfPoint_pow {K H M : Type*} [CommSemiring K] [Semiring H] [Bialgebra 
         Comodule.endOfPoint_convOne (R := K) (H := H) (V := M) (A := A)]
       apply LinearMap.ext
       intro x
-      rw [Module.End.one_apply]
+      rw [one_apply_eq_self]
       rfl
   | succ n ih =>
       rw [show g ^ (n + 1) = g ^ n * g from pow_succ g n]
@@ -274,9 +274,9 @@ theorem eq_augmentation_of_finite_quotientPoints (H : TauCeti.FiniteTypeCommHopf
   let Q := TauCeti.FiniteTypeCommHopfAlgCat.quotient H I
   have : IsReduced Q := hred
   have : ConnectedSpace (PrimeSpectrum Q) := hconn
-  have : Algebra.FiniteType k (TauCeti.CommHopfAlgCat.quotient H.obj I) :=
+  have : Algebra.FiniteType k (_root_.CommHopfAlgCat.quotient H.obj I) :=
     TauCeti.FiniteTypeCommHopfAlgCat.finiteType Q
-  have : IsReduced (TauCeti.CommHopfAlgCat.quotient H.obj I) := hred
+  have : IsReduced (_root_.CommHopfAlgCat.quotient H.obj I) := hred
   have hfin' : (Set.range (TauCeti.CommHopfAlgCat.quotientPointsHom H.obj I
       (CommAlgCat.of k k))).Finite := by
     simpa [TauCeti.CommHopfAlgCat.quotientPointsSubgroup] using hfin

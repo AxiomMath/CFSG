@@ -62,6 +62,7 @@ private theorem ggKGF4s_val_pow_sub_one {p q e : ℕ} (hp : p.Prime) (hp5 : 5 �
     (hpq : p ∣ q + 1) (he : ¬ p ∣ e) (he0 : e ≠ 0) :
     padicValNat p (q ^ (2 * e) - 1) = padicValNat p (q + 1) := by
   have : Fact p.Prime := ⟨hp⟩
+  rw [Nat.padicValNat_def, Nat.padicValNat_def]
   have hpodd : Odd p := by
     rcases hp.eq_two_or_odd with h | h
     · omega
@@ -77,12 +78,12 @@ private theorem ggKGF4s_val_pow_sub_one {p q e : ℕ} (hp : p.Prime) (hp5 : 5 �
     rw [this] at h1
     exact hp.not_dvd_one h1
   have hp_not_dvd_q2 : ¬ p ∣ q ^ 2 := fun h => hp_not_dvd_q (hp.dvd_of_dvd_pow h)
-  have hval := padicValNat.pow_sub_pow (p := p) hpodd h1 hpq2 hp_not_dvd_q2 (n := e) he0
+  have hval := Nat.multiplicity_pow_sub_pow (p := p) hpodd h1 hpq2 hp_not_dvd_q2 (n := e) he0
   have hq2e : q ^ (2 * e) = (q ^ 2) ^ e := by rw [pow_mul]
   rw [hq2e, show (q ^ 2) ^ e - 1 = (q ^ 2) ^ e - 1 ^ e by rw [one_pow], hval]
-  have hq2minus : padicValNat p (q ^ 2 - 1) = padicValNat p (q + 1) := by
-    rw [ggKGF4s_sq_sub_one q, padicValNat.mul (by omega) (by omega)]
-    have hzero : padicValNat p (q - 1) = 0 := padicValNat.eq_zero_of_not_dvd (by
+  have hq2minus : multiplicity p (q ^ 2 - 1) = multiplicity p (q + 1) := by
+    rw [ggKGF4s_sq_sub_one q, Nat.multiplicity_mul (by omega) (by omega)]
+    have hzero : multiplicity p (q - 1) = 0 := multiplicity_eq_zero_of_not_dvd (by
       intro h
       have hd : p ∣ (q + 1) - (q - 1) := Nat.dvd_sub hpq h
       have h2 : (q + 1) - (q - 1) = 2 := by omega
@@ -90,35 +91,36 @@ private theorem ggKGF4s_val_pow_sub_one {p q e : ℕ} (hp : p.Prime) (hp5 : 5 �
       have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp hd
       omega)
     rw [hzero, zero_add]
-  rw [hq2minus, padicValNat.eq_zero_of_not_dvd he, add_zero]
+  rw [hq2minus, multiplicity_eq_zero_of_not_dvd he, add_zero]
 
 private theorem ggKGF4s_padicValNat_ordF4 {p q : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     (hq : 2 ≤ q) (hpq : p ∣ q + 1) :
     padicValNat p (CFSG.Open.ordF4 q) = 4 * padicValNat p (q + 1) := by
   have : Fact p.Prime := ⟨hp⟩
-  have h12 : padicValNat p (q ^ 12 - 1) = padicValNat p (q + 1) := by
+  rw [Nat.padicValNat_def, Nat.padicValNat_def]
+  have h12 : multiplicity p (q ^ 12 - 1) = multiplicity p (q + 1) := by
     have h := ggKGF4s_val_pow_sub_one (e := 6) hp hp5 hq hpq
       (ggKGF4s_not_dvd_six hp hp5) (by norm_num)
-    simpa using h
-  have h8 : padicValNat p (q ^ 8 - 1) = padicValNat p (q + 1) := by
+    simpa [Nat.padicValNat_def] using h
+  have h8 : multiplicity p (q ^ 8 - 1) = multiplicity p (q + 1) := by
     have h := ggKGF4s_val_pow_sub_one (e := 4) hp hp5 hq hpq
       (ggKGF4s_not_dvd_four hp hp5) (by norm_num)
-    simpa using h
-  have h6 : padicValNat p (q ^ 6 - 1) = padicValNat p (q + 1) := by
+    simpa [Nat.padicValNat_def] using h
+  have h6 : multiplicity p (q ^ 6 - 1) = multiplicity p (q + 1) := by
     have h := ggKGF4s_val_pow_sub_one (e := 3) hp hp5 hq hpq
       (ggKGF4s_not_dvd_three hp hp5) (by norm_num)
-    simpa using h
-  have h2 : padicValNat p (q ^ 2 - 1) = padicValNat p (q + 1) := by
+    simpa [Nat.padicValNat_def] using h
+  have h2 : multiplicity p (q ^ 2 - 1) = multiplicity p (q + 1) := by
     have h := ggKGF4s_val_pow_sub_one (e := 1) hp hp5 hq hpq hp.not_dvd_one (by norm_num)
-    simpa using h
+    simpa [Nat.padicValNat_def] using h
   have hp_not_dvd_q : ¬ p ∣ q := by
     intro hd
     have h1 : p ∣ (q + 1) - q := Nat.dvd_sub hpq hd
     have : (q + 1) - q = 1 := by omega
     rw [this] at h1
     exact hp.not_dvd_one h1
-  have hq24 : padicValNat p (q ^ 24) = 0 := by
-    rw [padicValNat.pow, padicValNat.eq_zero_of_not_dvd hp_not_dvd_q, mul_zero]
+  have hq24 : multiplicity p (q ^ 24) = 0 := by
+    rw [Nat.multiplicity_pow, multiplicity_eq_zero_of_not_dvd hp_not_dvd_q, mul_zero]
   have h12nz : q ^ 12 - 1 ≠ 0 := by
     have : 1 < q ^ 12 := Nat.one_lt_pow (by norm_num) (by omega)
     omega
@@ -133,10 +135,10 @@ private theorem ggKGF4s_padicValNat_ordF4 {p q : ℕ} (hp : p.Prime) (hp5 : 5 �
     omega
   have hq24nz : q ^ 24 ≠ 0 := pow_ne_zero 24 (by omega)
   rw [CFSG.Open.ordF4]
-  rw [padicValNat.mul (mul_ne_zero (mul_ne_zero (mul_ne_zero hq24nz h12nz) h8nz) h6nz) h2nz]
-  rw [padicValNat.mul (mul_ne_zero (mul_ne_zero hq24nz h12nz) h8nz) h6nz]
-  rw [padicValNat.mul (mul_ne_zero hq24nz h12nz) h8nz]
-  rw [padicValNat.mul hq24nz h12nz]
+  rw [Nat.multiplicity_mul (mul_ne_zero (mul_ne_zero (mul_ne_zero hq24nz h12nz) h8nz) h6nz) h2nz]
+  rw [Nat.multiplicity_mul (mul_ne_zero (mul_ne_zero hq24nz h12nz) h8nz) h6nz]
+  rw [Nat.multiplicity_mul (mul_ne_zero hq24nz h12nz) h8nz]
+  rw [Nat.multiplicity_mul hq24nz h12nz]
   rw [hq24, h12, h8, h6, h2]
   ring
 
@@ -144,14 +146,15 @@ private theorem ggKGF4s_padicValNat_ordF4_split {p q : ℕ} (hp : p.Prime) (hp5 
     (hq : 2 ≤ q) (hpq : p ∣ q - 1) :
     padicValNat p (CFSG.Open.ordF4 q) = 4 * padicValNat p (q - 1) := by
   have : Fact p.Prime := ⟨hp⟩
+  rw [Nat.padicValNat_def, Nat.padicValNat_def]
   have hq1 : 1 ≤ q := by omega
   have hnot := TableBF4.not_dvd_mul_geomSums hp hp5 hq1 hpq
   have hR : (q ^ 24 * ((∑ i ∈ Finset.range 12, q ^ i) *
       (∑ i ∈ Finset.range 8, q ^ i) * (∑ i ∈ Finset.range 6, q ^ i) *
       (∑ i ∈ Finset.range 2, q ^ i))) ≠ 0 := fun h => hnot (h ▸ dvd_zero p)
   rw [TableBF4.ordF4_eq_mul hq1]
-  rw [padicValNat.mul (pow_ne_zero 4 (by omega : q - 1 ≠ 0)) hR]
-  rw [padicValNat.eq_zero_of_not_dvd hnot, add_zero, padicValNat.pow]
+  rw [Nat.multiplicity_mul (pow_ne_zero 4 (by omega : q - 1 ≠ 0)) hR]
+  rw [multiplicity_eq_zero_of_not_dvd hnot, add_zero, Nat.multiplicity_pow]
 
 theorem ggF4Nons_selfCentralizing_rank
     {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
@@ -179,7 +182,8 @@ theorem ggF4Nons_selfCentralizing_rank
   have hEp : IsPGroup p E := TableB.isPGroup_of_isElemAbelian hE
   obtain ⟨P, hEP⟩ := hEp.exists_le_sylow
   have hPcard : Nat.card (P : Subgroup (adjointGroup .F4 K)) = p ^ (4 * a) := by
-    rw [P.card_eq_multiplicity, Nat.factorization_def (Nat.card (adjointGroup .F4 K)) hp, hvalC]
+    rw [P.card_eq_multiplicity, Nat.factorization_def (Nat.card (adjointGroup .F4 K)) hp,
+      ← Nat.padicValNat_def, hvalC]
   have : Finite (adjointGroup .F4 (FiniteField.Extension K 2 2)) :=
     CFSG.LieType.Chevalley.generated_group_finite .F4 _
   have hcardK₂ : Nat.card (FiniteField.Extension K 2 2) = Nat.card K ^ 2 := by
@@ -194,9 +198,9 @@ theorem ggF4Nons_selfCentralizing_rank
     rw [hfac]
     exact dvd_mul_of_dvd_right hpq _
   have hK₂val : padicValNat p (Nat.card (FiniteField.Extension K 2 2) - 1) = a := by
-    rw [hcardK₂, ggKGF4s_sq_sub_one (Nat.card K),
-      padicValNat.mul (by omega) (by omega),
-      padicValNat.eq_zero_of_not_dvd hp_not_dvd_qm, zero_add, ha]
+    rw [Nat.padicValNat_def, hcardK₂, ggKGF4s_sq_sub_one (Nat.card K),
+      Nat.multiplicity_mul (by omega) (by omega),
+      multiplicity_eq_zero_of_not_dvd hp_not_dvd_qm, zero_add, ha, Nat.padicValNat_def]
   have hvalC₂ : padicValNat p (Nat.card (adjointGroup .F4 (FiniteField.Extension K 2 2))) = 4
     * a := by
     rw [CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_F4,
@@ -214,7 +218,7 @@ theorem ggF4Nons_selfCentralizing_rank
   let P₂ : Sylow p (adjointGroup .F4 (FiniteField.Extension K 2 2)) :=
     Sylow.ofCard P' (by
       rw [Nat.factorization_def (Nat.card (adjointGroup .F4 (FiniteField.Extension K 2 2))) hp,
-        hvalC₂, hP'card])
+        ← Nat.padicValNat_def, hvalC₂, hP'card])
   set H : Subgroup (adjointGroup .F4 (FiniteField.Extension K 2 2)) :=
     (torusGroup .F4 (FiniteField.Extension K 2 2)).subgroupOf
       (adjointGroup .F4 (FiniteField.Extension K 2 2)) with hHdef
@@ -259,12 +263,13 @@ theorem ggF4Nons_selfCentralizing_rank
           (k := FiniteField.Extension K 2 2))).toEquiv]
     exact CFSG.Timmesfeld.ExceptionalOrders.card_torusGroup_F4
   have hHpadic : padicValNat p (Nat.card H) = 4 * a := by
-    rw [hHcard, padicValNat.pow, hK₂val]
+    rw [hHcard, Nat.padicValNat_def, Nat.multiplicity_pow, ← Nat.padicValNat_def, hK₂val]
   set RH : Subgroup H := R.subgroupOf H with hRHdef
   have hRHcard_eq : Nat.card RH = Nat.card R :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hRleH').toEquiv
   have hRHcard : Nat.card RH = p ^ (Nat.card H).factorization p := by
-    rw [Nat.factorization_def (Nat.card H) hp, hHpadic, hRHcard_eq, hRcard]
+    rw [Nat.factorization_def (Nat.card H) hp, ← Nat.padicValNat_def, hHpadic,
+      hRHcard_eq, hRcard]
   let RHsyl : Sylow p H := Sylow.ofCard RH hRHcard
   have htp : IsPGroup p (TableBF4.torusPow (FiniteField.Extension K 2 2) p) := by
     rw [isPGroup_iff_card_dvd_pow]

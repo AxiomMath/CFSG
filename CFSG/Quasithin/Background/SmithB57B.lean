@@ -66,7 +66,8 @@ variable [Finite V]
 theorem rk_cs_add (s : MulAut V) :
     rk (cs s) + rk (fixV (Subgroup.zpowers s)) = rk V := by
   unfold rk
-  rw [← padicValNat.mul (card_subgroup_pos _).ne' (card_subgroup_pos _).ne', card_cs_mul]
+  simp only [Nat.padicValNat_def]
+  rw [← Nat.multiplicity_mul (card_subgroup_pos _).ne' (card_subgroup_pos _).ne', card_cs_mul]
 
 omit [Finite V] in
 theorem card_map_mul (s : MulAut V) (N : Subgroup V) :
@@ -93,7 +94,8 @@ theorem card_map_mul (s : MulAut V) (N : Subgroup V) :
 theorem rk_map_add (s : MulAut V) (N : Subgroup V) :
     rk (N.map (commMap s)) + rk ↥(N ⊓ fixV (Subgroup.zpowers s)) = rk N := by
   unfold rk
-  rw [← padicValNat.mul (card_subgroup_pos _).ne' (card_subgroup_pos _).ne', card_map_mul]
+  simp only [Nat.padicValNat_def]
+  rw [← Nat.multiplicity_mul (card_subgroup_pos _).ne' (card_subgroup_pos _).ne', card_map_mul]
 
 theorem mem_map_of_mem_cs (hV : ∀ v : V, v ^ 2 = 1) {s : MulAut V} {r : ℕ} (hs : s ^ r = 1)
     (hr : Odd r) {W : Subgroup V} (hW : ∀ w ∈ W, s w ∈ W) {w : V} (hwW : w ∈ W)

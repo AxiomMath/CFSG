@@ -28,7 +28,7 @@ theorem IsBlkOn.of_isBlk {blk : Fin n → ℕ} (h : ∀ s, blk s ≠ 0 → s ∈
 theorem submatrix_mul_of_isBlkOn (he : Function.Injective e) {M N : Matrix (Fin n) (Fin n) F}
     (hM : IsBlkOn e M) : (M * N).submatrix e e = M.submatrix e e * N.submatrix e e := by
   ext i j
-  simp only [submatrix_apply, mul_apply]
+  simp only [submatrix_apply, Matrix.mul_apply]
   refine (Fintype.sum_of_injective e he _ _ (fun s hs => ?_) fun t => rfl).symm
   rw [hM _ _ (Or.inr hs), one_apply_ne (fun h => hs ⟨i, h⟩), zero_mul]
 
@@ -39,7 +39,8 @@ theorem det_submatrix_of_isBlkOn (he : Function.Injective e) {M : Matrix (Fin n)
     rw [hM a b (Or.inr hb), one_apply_ne (show a ≠ b from fun h => hb (h ▸ ha))]]
   have h1 : M.toSquareBlockProp (fun s => s ∉ Set.range e) = 1 := by
     ext ⟨a, ha⟩ ⟨b, hb⟩
-    rw [toSquareBlockProp, Matrix.toBlock_apply, hM a b (Or.inl ha), one_apply, one_apply]
+    rw [toSquareBlockProp, Matrix.toBlock_apply, hM a b (Or.inl ha), Matrix.one_apply,
+      Matrix.one_apply]
     simp only [Subtype.mk.injEq]
   rw [h1, det_one, mul_one]
   convert det_submatrix_equiv_self (Equiv.ofInjective e he)
@@ -50,7 +51,8 @@ variable (σ) in
 theorem conjTr_mul_antidiag_mul_apply (M : Matrix (Fin r) (Fin r) F) (a b : Fin r) :
     (conjTr σ M * (antidiag r : Matrix (Fin r) (Fin r) F) * M) a b =
       ∑ t, σ (M t a) * M (Fin.rev t) b := by
-  simp only [mul_apply, conjTr, transpose_apply, map_apply, antidiag, of_apply, Finset.sum_mul]
+  simp only [Matrix.mul_apply, conjTr, Matrix.transpose_apply, Matrix.map_apply, antidiag,
+    Matrix.of_apply, Finset.sum_mul]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun t _ => ?_
   rw [Finset.sum_eq_single (Fin.rev t)]

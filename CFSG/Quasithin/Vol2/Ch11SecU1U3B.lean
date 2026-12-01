@@ -52,10 +52,11 @@ theorem inf_centralizer_embU (ψ : C ≃* ↥L) (c : C) :
     apply embU_injective ψ
     rw [map_mul, map_mul, h1]
   · rintro ⟨d, hd, rfl⟩
-    have h1 : d * c = c * d := Subgroup.mem_centralizer_singleton_iff.mp hd
+    have h1 : Commute d c := Subgroup.mem_centralizer_singleton_iff.mp hd
     refine ⟨(ψ d).2, ?_⟩
     show embU ψ d ∈ Subgroup.centralizer ({embU ψ c} : Set G)
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, h1]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact h1.map (embU ψ)
 
 variable {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
 

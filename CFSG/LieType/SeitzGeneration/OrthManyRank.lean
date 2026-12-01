@@ -99,8 +99,8 @@ theorem natDegree_eq_orderOf {x : V ≃ₗ[K] V} (hp : p.Prime) (hxp : x ^ p = 1
     apply LinearMap.ext
     intro v
     have h1 := congrArg (fun e : V ≃ₗ[K] V => e v) hxp
-    simp only [LinearEquiv.coe_pow, manyRank_one_apply] at h1
-    rw [Module.End.pow_apply, Module.End.one_apply]
+    simp only [FunLike.coe_pow_eq_iterate, manyRank_one_apply] at h1
+    rw [pow_apply_eq_iterate, one_apply_eq_self]
     exact h1
   have hdvdX : h ∣ Polynomial.X ^ p - 1 :=
     hμ.trans (minpoly.dvd K _ (by simp [hxp']))
@@ -177,20 +177,20 @@ theorem OrthBlk.IsBlock.orderOf_le_finrank {S : Submodule K V} {g : V ≃ₗ[K] 
     | zero => intro v; simp
     | succ n ih =>
       intro v
-      rw [pow_succ, LinearEquiv.mul_apply, ih (g v), hkey1 v, pow_succ, Module.End.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp, ih (g v), hkey1 v, pow_succ, mul_apply_eq_comp]
   have hAp : A ^ p = 1 := by
     apply LinearMap.ext
     intro x
     have h3 := hkeyn p (x : V)
     rw [hg.pow, manyRank_one_apply, hπS x] at h3
-    rw [Module.End.one_apply]
+    rw [one_apply_eq_self]
     exact h3.symm
   have hAne : A ≠ 1 := by
     intro hA1
     apply hg.ne
     apply LinearEquiv.ext
     intro v
-    have hπ0 : π (g v) = π v := by rw [hkey1 v, hA1, Module.End.one_apply]
+    have hπ0 : π (g v) = π v := by rw [hkey1 v, hA1, one_apply_eq_self]
     have hd : g v - v ∈ perp Q S := by
       have h1 : π (g v - v) = 0 := by rw [map_sub, hπ0, sub_self]
       simpa [h1] using hsub (g v - v)
@@ -199,7 +199,7 @@ theorem OrthBlk.IsBlock.orderOf_le_finrank {S : Submodule K V} {g : V ≃ₗ[K] 
       induction n with
       | zero => simp
       | succ n ih =>
-        rw [pow_succ', LinearEquiv.mul_apply, ih, map_add, map_nsmul, hgT _ hd, succ_nsmul]
+        rw [pow_succ', mul_apply_eq_comp, ih, map_add, map_nsmul, hgT _ hd, succ_nsmul]
         abel
     have hp0 : p • (g v - v) = 0 := by
       have h := hpow p

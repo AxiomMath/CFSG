@@ -113,7 +113,7 @@ theorem card_T_inf_cen (hTn : ∀ g ∈ C, ∀ u ∈ T, g * u * g⁻¹ ∈ T) (�
   have hfix : ∀ u : ↥T, ((rhoT hTn κ ⟨b, hb⟩ : GL (Fin 7) (ZMod 2)) : M7) *ᵥ
       Multiplicative.toAdd (κ u) = Multiplicative.toAdd (κ u) ↔ (u : X) ∈ Cen b := by
     intro u
-    rw [rhoT_mulVec, Subgroup.mem_centralizer_singleton_iff]
+    rw [rhoT_mulVec, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     constructor
     · intro h
       have h2 := congrArg Subtype.val (κ.injective (Multiplicative.toAdd.injective h))
@@ -254,13 +254,13 @@ theorem card_inf_cen_eq {C T : Subgroup X} (hTC : T ≤ C)
     constructor
     · rintro ⟨d, rfl⟩
       refine Subgroup.mem_inf.mpr ⟨⟨_, (hφa d).symm⟩, ?_⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, hφa, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hφa, ← map_mul, ← map_mul]
       congr 1
       apply Subtype.ext
       exact Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp d.2).2
     · intro hy
       obtain ⟨⟨g', rfl⟩, hy2⟩ := Subgroup.mem_inf.mp hy
-      have hc := Subgroup.mem_centralizer_singleton_iff.mp hy2
+      have hc := (Subgroup.mem_centralizer_singleton_iff.mp hy2).eq
       obtain ⟨t, ht, hgt⟩ := exists_mul_mem_cen hTn ψ hker hb hb3 hT3 g'.2 (by simpa using hc)
       refine ⟨⟨g' * t, Subgroup.mem_inf.mpr ⟨C.mul_mem g'.2 (hTC ht), hgt⟩⟩, ?_⟩
       rw [hφa]
@@ -337,7 +337,7 @@ theorem kf_sp6Overgroup : KF_Sp6Overgroup := by
     congr 2
     apply Subtype.ext
     rw [conjT_apply, mul_inv_eq_iff_eq_mul]
-    exact Subgroup.mem_centralizer_singleton_iff.mp (hCt₀ g.2)
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hCt₀ g.2)).eq
   set M : M7 := ((ρ (f' gamH) : GL7) : M7) with hMdef
   set N : M7 := ((ρ (f' hH) : GL7) : M7) with hNdef
   have hcoe : ∀ (g : H6) (k : ℕ), ((ρ (f' g) : GL7) : M7) ^ k =

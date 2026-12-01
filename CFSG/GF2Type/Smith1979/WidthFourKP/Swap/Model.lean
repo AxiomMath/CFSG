@@ -21,18 +21,18 @@ noncomputable def slEquiv (ρ : E ≃+* F4) : SL(2, E) ≃* SL(2, F4) where
   left_inv g := by
     apply Matrix.SpecialLinearGroup.ext
     intro i j
-    simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    simp [Matrix.SpecialLinearGroup.map_apply_coe]
   right_inv g := by
     apply Matrix.SpecialLinearGroup.ext
     intro i j
-    simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    simp [Matrix.SpecialLinearGroup.map_apply_coe]
   map_mul' := (Matrix.SpecialLinearGroup.map ρ.toRingHom).map_mul
 
 omit [Algebra (ZMod 2) E] in
 @[simp] theorem coe_slEquiv (ρ : E ≃+* F4) (g : SL(2, E)) :
     (slEquiv ρ g).1 = g.1.map ρ := by
   ext i j
-  simp [slEquiv, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+  simp [slEquiv, Matrix.SpecialLinearGroup.map_apply_coe]
 
 theorem sigma_eq_sq (z : E) : P.σ z = z ^ 2 := by
   rw [P.sigma_eq_pow, show Nat.card (ZMod 2) = 2 by simp [Nat.card_eq_fintype_card, ZMod.card]]
@@ -175,7 +175,7 @@ theorem hermStabFacts : HermStabFacts := by
     let Y' : hermFourSpace P.σ := hermFourRho P h0⁻¹ Y
     have hYeq : Y = hermFourRho P h0 Y' := by
       change Y = hermFourRho P h0 (hermFourRho P h0⁻¹ Y)
-      rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
       rfl
     have hY'val : Y'.1.map ρ = ActG g0SL⁻¹ (Y.1.map ρ) := by
       change (hermFourRho P h0⁻¹ Y).1.map ρ = ActG g0SL⁻¹ (Y.1.map ρ)

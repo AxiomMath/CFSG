@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSem
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -97,7 +98,7 @@ private theorem sigma_apply (v : Fin (2 - 1) ⊕ Fin (2 - 1) ⊕ Fin 2 → ZMod 
     sigma v j = v (minusIe2.symm j) := by
   simp [sigma]
 
-private theorem Qm_sigma [Fact (Nat.Prime 5)]
+private theorem Qm_sigma
     (v : Fin (2 - 1) ⊕ Fin (2 - 1) ⊕ Fin 2 → ZMod 5) :
     Qm (sigma v) = CFSG.LieType.Universal.Spin.quadMinus 2 (ZMod 5) 0 3 v := by
   rw [Qm_apply, CFSG.LieType.Universal.Spin.quadMinus_apply, Fin.sum_univ_one]
@@ -107,7 +108,7 @@ private theorem Qm_sigma [Fact (Nat.Prime 5)]
 
 private theorem Qm_hirr : ∀ s : ZMod 5, s ^ 2 + 0 * s + 3 ≠ 0 := by decide
 
-theorem exists_isometry [Fact (Nat.Prime 5)] {T : Type} [AddCommGroup T] [Module (ZMod 5) T]
+theorem exists_isometry {T : Type} [AddCommGroup T] [Module (ZMod 5) T]
     [Module.Finite (ZMod 5) T] (hT : Module.finrank (ZMod 5) T = 4)
     {Q : QuadraticForm (ZMod 5) T} (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
     (hminus : ¬ CFSG.GroupTheory.WeirSylow.IsPlusType Q) :
@@ -181,11 +182,11 @@ private lemma uOne_pow_apply (i : ℕ) : ∀ v : Fin 4 → ZMod 5,
       intro v
       obtain ⟨h1, h2, h3⟩ := ih (uOne v)
       refine ⟨?_, ?_, ?_⟩
-      · rw [pow_succ, LinearEquiv.mul_apply, h1, uOne_apply_one]
-      · rw [pow_succ, LinearEquiv.mul_apply, h2, uOne_apply_two, uOne_apply_one]
+      · rw [pow_succ, mul_apply_eq_comp, h1, uOne_apply_one]
+      · rw [pow_succ, mul_apply_eq_comp, h2, uOne_apply_two, uOne_apply_one]
         rw [Nat.cast_succ]
         ring
-      · rw [pow_succ, LinearEquiv.mul_apply, h3, uOne_apply_three]
+      · rw [pow_succ, mul_apply_eq_comp, h3, uOne_apply_three]
 
 private lemma uTwo_pow_apply (j : ℕ) : ∀ v : Fin 4 → ZMod 5,
     ((uTwo ^ j) v) 1 = v 1 ∧ ((uTwo ^ j) v) 2 = v 2 ∧
@@ -196,9 +197,9 @@ private lemma uTwo_pow_apply (j : ℕ) : ∀ v : Fin 4 → ZMod 5,
       intro v
       obtain ⟨h1, h2, h3⟩ := ih (uTwo v)
       refine ⟨?_, ?_, ?_⟩
-      · rw [pow_succ, LinearEquiv.mul_apply, h1, uTwo_apply_one]
-      · rw [pow_succ, LinearEquiv.mul_apply, h2, uTwo_apply_two]
-      · rw [pow_succ, LinearEquiv.mul_apply, h3, uTwo_apply_three, uTwo_apply_one]
+      · rw [pow_succ, mul_apply_eq_comp, h1, uTwo_apply_one]
+      · rw [pow_succ, mul_apply_eq_comp, h2, uTwo_apply_two]
+      · rw [pow_succ, mul_apply_eq_comp, h3, uTwo_apply_three, uTwo_apply_one]
         rw [Nat.cast_succ]
         ring
 
@@ -252,7 +253,7 @@ theorem uPow_injective {i j i' j' : ℕ} (hi : i < 5) (hj : j < 5) (hi' : i' < 5
       (uOne ^ i' * uTwo ^ j') ![0, 1, 0, 0] :=
     congrArg (fun e : (Fin 4 → ZMod 5) ≃ₗ[ZMod 5] (Fin 4 → ZMod 5) =>
       e ![0, 1, 0, 0]) h
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at hv
+  rw [mul_apply_eq_comp, mul_apply_eq_comp] at hv
   have h2 := congrFun hv (2 : Fin 4)
   rw [ (uOne_pow_apply i ((uTwo ^ j) ![0, 1, 0, 0])).2.1,
        (uOne_pow_apply i' ((uTwo ^ j') ![0, 1, 0, 0])).2.1,
@@ -275,7 +276,7 @@ theorem uPow_injective {i j i' j' : ℕ} (hi : i < 5) (hj : j < 5) (hi' : i' < 5
     rwa [Nat.mod_eq_of_lt hj, Nat.mod_eq_of_lt hj'] at hc
   exact ⟨hi_eq, hj_eq⟩
 
-private lemma reflect_smul [Fact (Nat.Prime 5)] (a : Fin 4 → ZMod 5) (k : ZMod 5)
+private lemma reflect_smul (a : Fin 4 → ZMod 5) (k : ZMod 5)
     (hk : Qm a * k = 1) (x : Fin 4 → ZMod 5) :
     CFSG.ClassicalGroups.Orthogonal.reflect Qm a x =
       x - ((Qm (a + x) - Qm a - Qm x) * k) • a := by
@@ -298,21 +299,21 @@ local macro "rk " "(" a:term ", " k:term ")" : term =>
 local macro "reflect_ext" "[" xs:Lean.Parser.Tactic.simpLemma,* "]" : tactic => `(tactic| (
   refine (Pi.basisFun (ZMod 5) (Fin 4)).ext' fun i => ?_
   fin_cases i <;>
-  simp only [Pi.basisFun_apply, LinearEquiv.mul_apply, uOne, uTwo, dZero, ofMat,
+  simp only [Pi.basisFun_apply, mul_apply_eq_comp, uOne, uTwo, dZero, ofMat,
     LinearEquiv.coe_ofLinearMap, Matrix.toLin'_apply, Qm_apply, $xs,*] <;>
   decide +revert))
 
-private lemma uOne_eq_c1 [Fact (Nat.Prime 5)] :
+private lemma uOne_eq_c1 :
     uOne = (CFSG.ClassicalGroups.Orthogonal.reflect Qm ![0, 0, 1, 0] *
       CFSG.ClassicalGroups.Orthogonal.reflect Qm ![1, 0, 1, 0]) := by
   reflect_ext [rk (![0, 0, 1, 0], 1), rk (![1, 0, 1, 0], 1)]
 
-private lemma uTwo_eq_c1 [Fact (Nat.Prime 5)] :
+private lemma uTwo_eq_c1 :
     uTwo = (uOne * (CFSG.ClassicalGroups.Orthogonal.reflect Qm ![0, 0, 2, 3] *
       CFSG.ClassicalGroups.Orthogonal.reflect Qm ![2, 0, 2, 3])) := by
   reflect_ext [rk (![0, 0, 2, 3], 1), rk (![2, 0, 2, 3], 1)]
 
-private lemma dZero_eq_c1 [Fact (Nat.Prime 5)] :
+private lemma dZero_eq_c1 :
     dZero = (((CFSG.ClassicalGroups.Orthogonal.reflect Qm ![0, 0, 1, 0] *
       CFSG.ClassicalGroups.Orthogonal.reflect Qm ![1, 1, 0, 0]) *
       CFSG.ClassicalGroups.Orthogonal.reflect Qm ![1, 3, 1, 3]) *
@@ -320,12 +321,12 @@ private lemma dZero_eq_c1 [Fact (Nat.Prime 5)] :
   reflect_ext [rk (![0, 0, 1, 0], 1), rk (![1, 1, 0, 0], 1),
     rk (![1, 3, 1, 3], 1), rk (![1, 3, 4, 2], 1)]
 
-private lemma uTwo_eq_c2 [Fact (Nat.Prime 5)] :
+private lemma uTwo_eq_c2 :
     uTwo = (CFSG.ClassicalGroups.Orthogonal.reflect Qm ![0, 0, 0, 2] *
       CFSG.ClassicalGroups.Orthogonal.reflect Qm ![1, 0, 0, 2]) := by
   reflect_ext [rk (![0, 0, 0, 2], 3), rk (![1, 0, 0, 2], 3)]
 
-private lemma uOne_eq_c2 [Fact (Nat.Prime 5)] :
+private lemma uOne_eq_c2 :
     uOne = ((CFSG.ClassicalGroups.Orthogonal.reflect Qm ![0, 0, 0, 2] *
       CFSG.ClassicalGroups.Orthogonal.reflect Qm ![2, 0, 0, 2]) *
       (CFSG.ClassicalGroups.Orthogonal.reflect Qm ![0, 0, 2, 1] *
@@ -333,7 +334,7 @@ private lemma uOne_eq_c2 [Fact (Nat.Prime 5)] :
   reflect_ext [rk (![0, 0, 0, 2], 3), rk (![2, 0, 0, 2], 3),
     rk (![0, 0, 2, 1], 3), rk (![1, 0, 2, 1], 3)]
 
-private lemma dZero_eq_c2 [Fact (Nat.Prime 5)] :
+private lemma dZero_eq_c2 :
     dZero = (((CFSG.ClassicalGroups.Orthogonal.reflect Qm ![0, 0, 0, 2] *
       CFSG.ClassicalGroups.Orthogonal.reflect Qm ![1, 1, 2, 2]) *
       CFSG.ClassicalGroups.Orthogonal.reflect Qm ![1, 1, 3, 3]) *
@@ -341,12 +342,12 @@ private lemma dZero_eq_c2 [Fact (Nat.Prime 5)] :
   reflect_ext [rk (![0, 0, 0, 2], 3), rk (![1, 1, 2, 2], 3),
     rk (![1, 1, 3, 3], 3), rk (![2, 1, 0, 0], 3)]
 
-private lemma uTwo_eq_c3 [Fact (Nat.Prime 5)] :
+private lemma uTwo_eq_c3 :
     uTwo = (CFSG.ClassicalGroups.Orthogonal.reflect Qm ![0, 0, 0, 1] *
       CFSG.ClassicalGroups.Orthogonal.reflect Qm ![2, 0, 0, 4]) := by
   reflect_ext [rk (![0, 0, 0, 1], 2), rk (![2, 0, 0, 4], 2)]
 
-private lemma uOne_eq_c3 [Fact (Nat.Prime 5)] :
+private lemma uOne_eq_c3 :
     uOne = ((CFSG.ClassicalGroups.Orthogonal.reflect Qm ![0, 0, 0, 1] *
       CFSG.ClassicalGroups.Orthogonal.reflect Qm ![1, 0, 0, 1]) *
       (CFSG.ClassicalGroups.Orthogonal.reflect Qm ![0, 0, 1, 3] *
@@ -354,7 +355,7 @@ private lemma uOne_eq_c3 [Fact (Nat.Prime 5)] :
   reflect_ext [rk (![0, 0, 0, 1], 2), rk (![1, 0, 0, 1], 2),
     rk (![0, 0, 1, 3], 2), rk (![2, 0, 4, 2], 2)]
 
-private lemma dZero_eq_c3 [Fact (Nat.Prime 5)] :
+private lemma dZero_eq_c3 :
     dZero = (((CFSG.ClassicalGroups.Orthogonal.reflect Qm ![0, 0, 0, 1] *
       CFSG.ClassicalGroups.Orthogonal.reflect Qm ![1, 3, 0, 0]) *
       CFSG.ClassicalGroups.Orthogonal.reflect Qm ![1, 4, 1, 1]) *
@@ -362,17 +363,17 @@ private lemma dZero_eq_c3 [Fact (Nat.Prime 5)] :
   reflect_ext [rk (![0, 0, 0, 1], 2), rk (![1, 3, 0, 0], 2),
     rk (![1, 4, 1, 1], 2), rk (![1, 4, 4, 4], 2)]
 
-private lemma uOne_eq_c4 [Fact (Nat.Prime 5)] :
+private lemma uOne_eq_c4 :
     uOne = (CFSG.ClassicalGroups.Orthogonal.reflect Qm ![0, 0, 2, 0] *
       CFSG.ClassicalGroups.Orthogonal.reflect Qm ![2, 0, 2, 0]) := by
   reflect_ext [rk (![0, 0, 2, 0], 4), rk (![2, 0, 2, 0], 4)]
 
-private lemma uTwo_eq_c4 [Fact (Nat.Prime 5)] :
+private lemma uTwo_eq_c4 :
     uTwo = (uOne * (CFSG.ClassicalGroups.Orthogonal.reflect Qm ![0, 0, 1, 4] *
       CFSG.ClassicalGroups.Orthogonal.reflect Qm ![1, 0, 1, 4])) := by
   reflect_ext [rk (![0, 0, 1, 4], 4), rk (![1, 0, 1, 4], 4)]
 
-private lemma dZero_eq_c4 [Fact (Nat.Prime 5)] :
+private lemma dZero_eq_c4 :
     dZero = (((CFSG.ClassicalGroups.Orthogonal.reflect Qm ![0, 0, 1, 1] *
       CFSG.ClassicalGroups.Orthogonal.reflect Qm ![1, 2, 2, 4]) *
       CFSG.ClassicalGroups.Orthogonal.reflect Qm ![1, 2, 3, 1]) *
@@ -380,7 +381,7 @@ private lemma dZero_eq_c4 [Fact (Nat.Prime 5)] :
   reflect_ext [rk (![0, 0, 1, 1], 4), rk (![1, 2, 2, 4], 4),
     rk (![1, 2, 3, 1], 4), rk (![2, 2, 0, 0], 4)]
 
-private lemma classRefl_mem [Fact (Nat.Prime 5)] {c : ZMod 5} (hc : c ≠ 0)
+private lemma classRefl_mem {c : ZMod 5} (hc : c ≠ 0)
     {a : Fin 4 → ZMod 5} (ha : Qm a = c) :
     CFSG.ClassicalGroups.Orthogonal.reflect Qm a ∈ closure (ClassRefl 5 Qm c) :=
   Subgroup.subset_closure
@@ -393,71 +394,71 @@ local macro "rm" : tactic => `(tactic|
     | exact classRefl_mem zmod5_three_ne_zero (by rw [Qm_apply]; decide +revert)
     | exact classRefl_mem zmod5_four_ne_zero (by rw [Qm_apply]; decide +revert))
 
-private lemma uOne_mem_one [Fact (Nat.Prime 5)] :
+private lemma uOne_mem_one :
     uOne ∈ closure (ClassRefl 5 Qm (1 : ZMod 5)) := by
   rw [uOne_eq_c1]
   repeat (first | apply Subgroup.mul_mem | rm)
 
-private lemma uTwo_mem_one [Fact (Nat.Prime 5)] :
+private lemma uTwo_mem_one :
     uTwo ∈ closure (ClassRefl 5 Qm (1 : ZMod 5)) := by
   rw [uTwo_eq_c1]
   apply Subgroup.mul_mem
   · exact uOne_mem_one
   · repeat (first | apply Subgroup.mul_mem | rm)
 
-private lemma dZero_mem_one [Fact (Nat.Prime 5)] :
+private lemma dZero_mem_one :
     dZero ∈ closure (ClassRefl 5 Qm (1 : ZMod 5)) := by
   rw [dZero_eq_c1]
   repeat (first | apply Subgroup.mul_mem | rm)
 
-private lemma uOne_mem_two [Fact (Nat.Prime 5)] :
+private lemma uOne_mem_two :
     uOne ∈ closure (ClassRefl 5 Qm (2 : ZMod 5)) := by
   rw [uOne_eq_c2]
   repeat (first | apply Subgroup.mul_mem | rm)
 
-private lemma uTwo_mem_two [Fact (Nat.Prime 5)] :
+private lemma uTwo_mem_two :
     uTwo ∈ closure (ClassRefl 5 Qm (2 : ZMod 5)) := by
   rw [uTwo_eq_c2]
   repeat (first | apply Subgroup.mul_mem | rm)
 
-private lemma dZero_mem_two [Fact (Nat.Prime 5)] :
+private lemma dZero_mem_two :
     dZero ∈ closure (ClassRefl 5 Qm (2 : ZMod 5)) := by
   rw [dZero_eq_c2]
   repeat (first | apply Subgroup.mul_mem | rm)
 
-private lemma uOne_mem_three [Fact (Nat.Prime 5)] :
+private lemma uOne_mem_three :
     uOne ∈ closure (ClassRefl 5 Qm (3 : ZMod 5)) := by
   rw [uOne_eq_c3]
   repeat (first | apply Subgroup.mul_mem | rm)
 
-private lemma uTwo_mem_three [Fact (Nat.Prime 5)] :
+private lemma uTwo_mem_three :
     uTwo ∈ closure (ClassRefl 5 Qm (3 : ZMod 5)) := by
   rw [uTwo_eq_c3]
   repeat (first | apply Subgroup.mul_mem | rm)
 
-private lemma dZero_mem_three [Fact (Nat.Prime 5)] :
+private lemma dZero_mem_three :
     dZero ∈ closure (ClassRefl 5 Qm (3 : ZMod 5)) := by
   rw [dZero_eq_c3]
   repeat (first | apply Subgroup.mul_mem | rm)
 
-private lemma uOne_mem_four [Fact (Nat.Prime 5)] :
+private lemma uOne_mem_four :
     uOne ∈ closure (ClassRefl 5 Qm (4 : ZMod 5)) := by
   rw [uOne_eq_c4]
   repeat (first | apply Subgroup.mul_mem | rm)
 
-private lemma uTwo_mem_four [Fact (Nat.Prime 5)] :
+private lemma uTwo_mem_four :
     uTwo ∈ closure (ClassRefl 5 Qm (4 : ZMod 5)) := by
   rw [uTwo_eq_c4]
   apply Subgroup.mul_mem
   · exact uOne_mem_four
   · repeat (first | apply Subgroup.mul_mem | rm)
 
-private lemma dZero_mem_four [Fact (Nat.Prime 5)] :
+private lemma dZero_mem_four :
     dZero ∈ closure (ClassRefl 5 Qm (4 : ZMod 5)) := by
   rw [dZero_eq_c4]
   repeat (first | apply Subgroup.mul_mem | rm)
 
-theorem mem_closure_classRefl [Fact (Nat.Prime 5)] {c : ZMod 5} (hc : c ≠ 0) :
+theorem mem_closure_classRefl {c : ZMod 5} (hc : c ≠ 0) :
     uOne ∈ closure (ClassRefl 5 Qm c) ∧ uTwo ∈ closure (ClassRefl 5 Qm c) ∧
       dZero ∈ closure (ClassRefl 5 Qm c) := by
   fin_cases c
@@ -481,8 +482,8 @@ private lemma cocycle_sumU1 (v : Fin 4 → ZMod 5) :
       ![4 * v 0 + v 1 + 3 * v 2, 4 * v 1, v 1 + 4 * v 2, 4 * v 3] := by
   funext i
   fin_cases i <;>
-    simp [Finset.sum_apply, Finset.sum_range_succ, pow_zero, pow_succ, LinearEquiv.mul_apply,
-      LinearEquiv.coe_one, uOne_apply]
+    simp [Finset.sum_apply, Finset.sum_range_succ, pow_zero, pow_succ,
+      uOne_apply]
   all_goals ring_nf
   all_goals reduce_mod_char
 
@@ -491,18 +492,18 @@ private lemma cocycle_sumU1three (v : Fin 4 → ZMod 5) :
       ![3 * v 0 + 4 * v 2, 3 * v 1, 3 * v 1 + 3 * v 2, 3 * v 3] := by
   funext i
   fin_cases i <;>
-    simp [Finset.sum_apply, Finset.sum_range_succ, pow_zero, pow_succ, LinearEquiv.mul_apply,
-      LinearEquiv.coe_one, uOne_apply]
+    simp [Finset.sum_apply, Finset.sum_range_succ, pow_zero, pow_succ,
+      uOne_apply]
   all_goals ring_nf
-  all_goals reduce_mod_char
+  reduce_mod_char
 
 private lemma cocycle_sumU2 (v : Fin 4 → ZMod 5) :
     (∑ k ∈ Finset.range 4, (uTwo ^ k) v) =
       ![4 * v 0 + 3 * v 1 + 4 * v 3, 4 * v 1, 4 * v 2, v 1 + 4 * v 3] := by
   funext i
   fin_cases i <;>
-    simp [Finset.sum_apply, Finset.sum_range_succ, pow_zero, pow_succ, LinearEquiv.mul_apply,
-      LinearEquiv.coe_one, uTwo_apply]
+    simp [Finset.sum_apply, Finset.sum_range_succ, pow_zero, pow_succ,
+      uTwo_apply]
   all_goals ring_nf
   all_goals reduce_mod_char
 
@@ -510,17 +511,17 @@ private lemma cocycle_uOne4_apply (v : Fin 4 → ZMod 5) :
     (uOne ^ 4) v = ![v 0 + 4 * v 1 + 2 * v 2, v 1, 4 * v 1 + v 2, v 3] := by
   funext i
   fin_cases i <;>
-    simp [pow_zero, pow_succ, LinearEquiv.mul_apply, uOne_apply]
+    simp [pow_zero, pow_succ, uOne_apply]
   all_goals ring_nf
-  all_goals reduce_mod_char
+  reduce_mod_char
 
 private lemma cocycle_uOne3_apply (v : Fin 4 → ZMod 5) :
     (uOne ^ 3) v = ![v 0 + v 1 + 4 * v 2, v 1, 3 * v 1 + v 2, v 3] := by
   funext i
   fin_cases i <;>
-    simp [pow_zero, pow_succ, LinearEquiv.mul_apply, uOne_apply]
+    simp [pow_zero, pow_succ, uOne_apply]
   all_goals ring_nf
-  all_goals reduce_mod_char
+  reduce_mod_char
 
 theorem cocycle_eq_zero (x y : Fin 4 → ZMod 5)
     (h₁ : ∑ k ∈ Finset.range 4, (uOne ^ k) x + (uOne ^ 4) (∑ k ∈ Finset.range 4, (uTwo ^ k) y) =
@@ -592,7 +593,7 @@ private lemma coe_sup_eq_mul_of_le_normalizer {G : Type*} [Group G] {H K : Subgr
     (↑(H ⊔ K) : Set G) = H * K :=
   Subgroup.coe_mul_of_right_le_normalizer_left H K h
 
-theorem exists_splitData [Fact (Nat.Prime 5)] {T : Type} [AddCommGroup T] [Module (ZMod 5) T]
+theorem exists_splitData {T : Type} [AddCommGroup T] [Module (ZMod 5) T]
     [Module.Finite (ZMod 5) T] (hT : Module.finrank (ZMod 5) T = 4)
     {Q : QuadraticForm (ZMod 5) T} (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
     (hminus : ¬ CFSG.GroupTheory.WeirSylow.IsPlusType Q) {c : ZMod 5} (hc : c ≠ 0) :

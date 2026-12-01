@@ -24,7 +24,7 @@ theorem conj_mem_inSubgroup_theta {H : Subgroup G} {g t : G} (hg : g ∈ H)
   have hθc := (solvable_prime_complement_core_characterization (H := ↥H) Nat.prime_three).2.1
   have : (aschbacherSolvableCore 3 ↥H).Normal := @Subgroup.normal_of_characteristic _ _ _ hθc
   obtain ⟨t', ht', rfl⟩ := ht
-  exact ⟨⟨g, hg⟩ * t' * ⟨g, hg⟩⁻¹, Subgroup.Normal.conj_mem inferInstance t' ht' _, rfl⟩
+  exact ⟨⟨g, hg⟩ * t' * ⟨g, hg⟩⁻¹, Subgroup.Normal.conj_mem t' ht' _, rfl⟩
 
 theorem commutator_mem_theta_of_ne_in {H K₁ K₂ : Subgroup G} (h₁ : K₁ ∈ thetaComponentsIn H)
     (h₂ : K₂ ∈ thetaComponentsIn H) (hne : K₁ ≠ K₂) {x y : G} (hx : x ∈ K₁) (hy : y ∈ K₂) :

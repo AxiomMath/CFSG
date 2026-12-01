@@ -486,7 +486,7 @@ theorem inv_of_normalizes {k : G} (hk : k ∈ oTwoUpper (l32nH T V)) :
     have e1 := h₁ p hp
     have e2 := h₂ q hq
     simp only [LinearEquiv.coe_coe] at e1 e2
-    simp only [LinearEquiv.mul_apply, map_add, e1, e2]
+    simp only [mul_apply_eq_comp, map_add, e1, e2]
     rfl
   have hcH : x * k * x⁻¹ * k ∈ l32nH T V :=
     (l32nH T V).mul_mem ((l32nH T V).mul_mem ((l32nH T V).mul_mem (S.Wg_le_H hxW) hkH)

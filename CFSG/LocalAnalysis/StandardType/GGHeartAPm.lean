@@ -43,7 +43,7 @@ theorem ggHA_pm {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {r : ℕ} (hr : 
       mul_mem' := by
         intro a b ha hb v
         have h1 : (a * b) v - v = (a (b v) - b v) + (b v - v) := by
-          rw [LinearEquiv.mul_apply]; abel
+          rw [mul_apply_eq_comp]; abel
         rw [h1]
         exact Submodule.add_mem _ (ha (b v)) (hb v)
       inv_mem' := by
@@ -73,7 +73,7 @@ theorem ggHA_pm {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {r : ℕ} (hr : 
   let FixLine : Subgroup (V ≃ₗ[ZMod 3] V) :=
     { carrier := {w | w x = x}
       one_mem' := by simp
-      mul_mem' := by intro a b ha hb; show (a * b) x = x; rw [LinearEquiv.mul_apply, hb, ha]
+      mul_mem' := by intro a b ha hb; show (a * b) x = x; rw [mul_apply_eq_comp, hb, ha]
       inv_mem' := by
         intro a ha
         have h1 : a⁻¹ (a x) = a⁻¹ x := congrArg (fun z => a⁻¹ z) ha
@@ -96,7 +96,7 @@ theorem ggHA_pm {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {r : ℕ} (hr : 
     have hmem := hWsub (U * s j * U⁻¹) hUconj (U (h j))
     have heq : (U * s j * U⁻¹) (U (h j)) - U (h j) = U (h j) := by
       have h1 : (U * s j * U⁻¹) (U (h j)) = U (s j (h j)) := by
-        simp [LinearEquiv.mul_apply]
+        simp [mul_apply_eq_comp]
       rw [h1, Module.reflection_apply (h := hdiag j), map_sub, map_smul, hdiag j,
         show (2 : ZMod 3) = -1 by decide]
       module
@@ -132,7 +132,7 @@ theorem ggHA_pm {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {r : ℕ} (hr : 
     have hconj : T⁻¹ * w * T ∈ W := by
       simpa using (Subgroup.mem_set_normalizer_iff.mp hTinvnorm w).mp hw
     calc w (T x) = T (T⁻¹ (w (T x))) := by simp
-      _ = T ((T⁻¹ * w * T) x) := by simp [LinearEquiv.mul_apply]
+      _ = T ((T⁻¹ * w * T) x) := by simp [mul_apply_eq_comp]
       _ = T x := by rw [hWx (T⁻¹ * w * T) hconj]
   have hTxL : T x ∈ L := by
     apply hfix
@@ -196,7 +196,7 @@ theorem ggHA_pm {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {r : ℕ} (hr : 
   have hres_mul : ∀ w₁ w₂ : W, resFun (w₁ * w₂) = resFun w₁ * resFun w₂ := by
     intro w₁ w₂
     ext u
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, hres_apply]
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp, hres_apply]
   have hres_inv : ∀ w : W, resFun w⁻¹ = (resFun w)⁻¹ := by
     intro w
     ext u
@@ -268,11 +268,11 @@ theorem ggHA_pm {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {r : ℕ} (hr : 
     ext u
     calc ((UH * resFun w * UH⁻¹) u : V)
         = U ((resFun w (UH⁻¹ u)) : V) := by
-          rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hUH]
+          rw [mul_apply_eq_comp, mul_apply_eq_comp, hUH]
       _ = U ((w : V ≃ₗ[ZMod 3] V) ((UH⁻¹ u : H) : V)) := by rw [hres_apply]
       _ = U ((w : V ≃ₗ[ZMod 3] V) (U⁻¹ (u : V))) := by rw [hUHinv]
       _ = (U * (w : V ≃ₗ[ZMod 3] V) * U⁻¹) (u : V) := by
-          rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+          rw [mul_apply_eq_comp, mul_apply_eq_comp]
       _ = ((resFun Uconj) u : V) := by rw [hres_apply, hUconj]
   have hconj_T : ∀ w : W, TH * resFun w * TH⁻¹ =
       resFun (⟨T * (w : V ≃ₗ[ZMod 3] V) * T⁻¹, hTconj w⟩ : W) :=

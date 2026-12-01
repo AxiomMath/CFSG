@@ -32,7 +32,7 @@ theorem ggFalse_of_opposite_roots (hp2 : p ≠ 2) (hNT : GGNoTransvection p Bs)
     exact h2 this
   · rw [LinearMap.neg_apply, map_add, hf₂x₁, hfx₂]
     ring
-  · simp only [map_mul, LinearEquiv.mul_apply, hl₂, hl₁, hf1, LinearMap.neg_apply, map_sub,
+  · simp only [map_mul, mul_apply_eq_comp, hl₂, hl₁, hf1, LinearMap.neg_apply, map_sub,
       map_smul, hfx₂, smul_eq_mul]
     module
 

@@ -31,10 +31,10 @@ theorem eq_one_of_a5_comm {A : Type*} [CommGroup A] {x y : A} (hx : x * x = 1)
 theorem commutator_eq_top_of_a5 {P : Type*} [Group P] {a b : P}
     (hgen : closure ({a, b} : Set P) = ⊤) (ha : a * a = 1) (hb : b * b * b = 1)
     (hab : (a * b) ^ 5 = 1) : commutator P = ⊤ := by
-  obtain ⟨h1, h2⟩ := eq_one_of_a5_comm (x := Abelianization.of a) (y := Abelianization.of b)
+  obtain ⟨h1, h2⟩ := eq_one_of_a5_comm (x := Group.Abelianization.of a) (y := Group.Abelianization.of b)
     (by rw [← map_mul, ha, map_one]) (by rw [← map_mul, ← map_mul, hb, map_one])
     (by rw [← map_mul, ← map_pow, hab, map_one])
-  have hker : closure ({a, b} : Set P) ≤ (Abelianization.of : P →* Abelianization P).ker := by
+  have hker : closure ({a, b} : Set P) ≤ (Group.Abelianization.of : P →* Group.Abelianization P).ker := by
     rw [Subgroup.closure_le]
     intro z hz
     rcases hz with h | h
@@ -43,7 +43,7 @@ theorem commutator_eq_top_of_a5 {P : Type*} [Group P] {a b : P}
     · rw [Set.mem_singleton_iff] at h
       rw [h]
       exact h2
-  rw [hgen, top_le_iff, Abelianization.ker_of] at hker
+  rw [hgen, top_le_iff, Group.Abelianization.ker_of] at hker
   exact hker
 
 theorem isPerfect_closure_pair {K : Type*} [Group K] {a b : K} (ha : a * a = 1)

@@ -179,7 +179,7 @@ theorem q2UniOmega_block {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K] [
       (Subgroup.centralizer {(s : GL ι K)}).comap (StatedOmega ⇑Φ).subtype := by
     ext g
     simp only [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, Subgroup.coe_subtype,
-      Subtype.ext_iff, Subgroup.coe_mul]
+      commute_iff_eq, Subgroup.coe_mul, Subtype.ext_iff]
   rw [hcent] at hC ⊢
   rw [← hsup] at hC
   obtain ⟨ε, hε, hCε⟩ := exists_isComponentOf_block P _ hc hC

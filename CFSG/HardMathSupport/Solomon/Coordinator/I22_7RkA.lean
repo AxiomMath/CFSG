@@ -11,13 +11,13 @@ open scoped commutatorElement
 
 theorem i227rk_hom_eq_one_of_solvable {K H : Type*} [Group K] [Group H] (hK : commutator K = ⊤)
     [Group.IsSolvable H] (f : K →* H) (k : K) : f k = 1 := by
-  have hder : ∀ n, derivedSeries K n = ⊤ := by
+  have hder : ∀ n, Subgroup.derivedSeries K n = ⊤ := by
     intro n
     induction n with
-    | zero => exact derivedSeries_zero K
-    | succ n ih => rw [derivedSeries_succ, ih]; exact hK
+    | zero => exact Subgroup.derivedSeries_zero K
+    | succ n ih => rw [Subgroup.derivedSeries_succ, ih]; exact hK
   obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := H)
-  have hle := map_derivedSeries_le_derivedSeries f n
+  have hle := Subgroup.map_derivedSeries_le_derivedSeries f n
   rw [hder n, hn] at hle
   exact Subgroup.mem_bot.mp (hle (Subgroup.mem_map_of_mem f (Subgroup.mem_top k)))
 

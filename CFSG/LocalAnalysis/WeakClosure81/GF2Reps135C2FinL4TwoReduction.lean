@@ -129,7 +129,7 @@ theorem finRowStmt_psl_four_two_of_ranks
       apply LinearEquiv.ext
       intro w
       show mulAutLinear (g' : MulAut W) (mulAutLinear (g' : MulAut W) w) = w
-      rw [← Module.End.mul_apply, ← mulAutLinear_mul, hgg, mulAutLinear_one]
+      rw [← mul_apply_eq_comp, ← mulAutLinear_mul, hgg, mulAutLinear_one]
       rfl
     have hdy : ∀ (y : SL4) (w : Additive W), mulAutLinearEquiv (g' : MulAut W)
         (slLinearHom σ y w) = slLinearHom σ (borelStd 4 (ZMod 2) B τ 1 y)

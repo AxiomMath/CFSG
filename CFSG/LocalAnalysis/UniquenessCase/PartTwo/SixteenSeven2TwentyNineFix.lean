@@ -76,7 +76,8 @@ private theorem s16c167_one_le_rk_of_ne_bot {C I : Subgroup W} (hCI : C ≤ I)
     exact dvd_pow_self 2 hk0
   have hpos : Nat.card ↥C ≠ 0 := Nat.card_pos.ne'
   show 1 ≤ padicValNat 2 (Nat.card ↥C)
-  exact (padicValNat_dvd_iff_le (p := 2) (n := 1) hpos).mp (by simpa using h2dvd)
+  rw [Nat.padicValNat_def]
+  exact (multiplicity_dvd_iff_le (p := 2) (n := 1) hpos).mp (by simpa using h2dvd)
 
 private theorem s16c167_fixV_inf_ne_bot {Q : Subgroup (MulAut W)} (hQ : IsPGroup 2 ↥Q)
     {I : Subgroup W} (hI : Nat.card ↥I = 8)
@@ -236,13 +237,13 @@ theorem s16c167_natSum3_few_fixers (hW : ∀ w : W, w ^ 2 = 1) {L : Subgroup (Mu
   obtain ⟨I₀, I₁, I₂, hi₀, hi₁, hi₂, hc₀, hc₁, hc₂, h01, h012, hsum⟩ := hJ
   have hI₀rk : rk ↥I₀ = 3 := by
     show padicValNat 2 (Nat.card ↥I₀) = 3
-    rw [hc₀, show (8 : ℕ) = 2 ^ 3 by norm_num, padicValNat.prime_pow]
+    rw [hc₀, show (8 : ℕ) = 2 ^ 3 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hI₁rk : rk ↥I₁ = 3 := by
     show padicValNat 2 (Nat.card ↥I₁) = 3
-    rw [hc₁, show (8 : ℕ) = 2 ^ 3 by norm_num, padicValNat.prime_pow]
+    rw [hc₁, show (8 : ℕ) = 2 ^ 3 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hI₂rk : rk ↥I₂ = 3 := by
     show padicValNat 2 (Nat.card ↥I₂) = 3
-    rw [hc₂, show (8 : ℕ) = 2 ^ 3 by norm_num, padicValNat.prime_pow]
+    rw [hc₂, show (8 : ℕ) = 2 ^ 3 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hinv₀ : ∀ q ∈ Q, ∀ v ∈ I₀, q v ∈ I₀ := fun q hq v hv => hi₀.1 ⟨q, hQL hq⟩ v hv
   have hinv₁ : ∀ q ∈ Q, ∀ v ∈ I₁, q v ∈ I₁ := fun q hq v hv => hi₁.1 ⟨q, hQL hq⟩ v hv
   have hinv₂ : ∀ q ∈ Q, ∀ v ∈ I₂, q v ∈ I₂ := fun q hq v hv => hi₂.1 ⟨q, hQL hq⟩ v hv

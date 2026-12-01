@@ -214,7 +214,7 @@ theorem finrank_invariants_mul_card_of_fixedPointFree {F : Type*} [Field F] {H :
     rw [hmemVχ] at hv ⊢
     intro k
     have h1 : ρE k (ρE b v) = ρE b (ρE ((b : H)⁻¹ * k * b) v) := by
-      rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
       congr 2
       group
     have h2 : ρE ((b : H)⁻¹ * k * b) v = χ ⟨(b : H)⁻¹ * k * b, hconj b b.2 k k.2⟩ • v :=
@@ -228,7 +228,7 @@ theorem finrank_invariants_mul_card_of_fixedPointFree {F : Type*} [Field F] {H :
     have h1 := hmaps b χ v hv
     rw [hbot, Submodule.mem_bot] at h1
     have h2 := congrArg (ρE (b : H)⁻¹) h1
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply,
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self,
       map_zero] at h2
     exact (Submodule.mem_bot E).mpr h2
   let I := {χ : K → E // Vχ χ ≠ ⊥}
@@ -255,13 +255,13 @@ theorem finrank_invariants_mul_card_of_fixedPointFree {F : Type*} [Field F] {H :
     have hmul : ∀ k l : K, χ.1 (k * l) = χ.1 k * χ.1 l := by
       intro k l
       have h1 : ρE (k * l : K) v = (χ.1 k * χ.1 l) • v := by
-        rw [Subgroup.coe_mul, map_mul, Module.End.mul_apply, hv' l, map_smul, hv' k, smul_smul,
+        rw [Subgroup.coe_mul, map_mul, mul_apply_eq_comp, hv' l, map_smul, hv' k, smul_smul,
           mul_comm]
       rw [hv' (k * l)] at h1
       exact smul_left_injective E hv0 h1
     have hone : χ.1 1 = 1 := by
       have h1 : ρE ((1 : K) : H) v = (1 : E) • v := by
-        rw [Subgroup.coe_one, map_one, Module.End.one_apply, one_smul]
+        rw [Subgroup.coe_one, map_one, one_apply_eq_self, one_smul]
       rw [hv' 1] at h1
       exact smul_left_injective E hv0 h1
     have htriv : ∀ k : K, χ.1 k = 1 := by
@@ -330,7 +330,7 @@ theorem invariants_kernel_eq_bot_of_frobenius (ρ : Representation F H V)
           simpa using this
         have hv' : ρ (h⁻¹ * k * h) v = v := hv ⟨h⁻¹ * k * h, hk'⟩
         calc ρ k (ρ h v) = ρ h (ρ (h⁻¹ * k * h) v) := by
-              rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+              rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
               congr 2
               group
           _ = ρ h v := by rw [hv'] }
@@ -416,16 +416,16 @@ theorem frobenius_complement_fixed_points_not_centralized [Finite H] [FiniteDime
     { carrier := {g | ρ g v = v}
       mul_mem' := fun {a b} ha hb => by
         change ρ (a * b) v = v
-        rw [map_mul, Module.End.mul_apply, hb, ha]
+        rw [map_mul, mul_apply_eq_comp, hb, ha]
       one_mem' := by
         change ρ 1 v = v
-        rw [map_one, Module.End.one_apply]
+        rw [map_one, one_apply_eq_self]
       inv_mem' := fun {a} ha => by
         change ρ a⁻¹ v = v
         have ha' : ρ a v = v := ha
         calc ρ a⁻¹ v = ρ a⁻¹ (ρ a v) := by rw [ha']
-          _ = v := by rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-            Module.End.one_apply] }
+          _ = v := by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+            one_apply_eq_self] }
   have hstab : B₂ ≤ stab := by
     rw [hB₂, closure_le]
     intro x hx

@@ -19,7 +19,7 @@ open CFSG.Timmesfeld CFSG.Timmesfeld.Bridge.Asc72 CFSG.Timmesfeld.Bridge.OddTran
 variable {G : Type} [Group G] [Finite G] {D : Set G}
 
 theorem hypEShape_of_ascList {X : Type} [Group X] [Finite X] {E : Set X} (hS : Setup X E)
-    (hder : derivedSeries X 1 = derivedSeries X 2) (hL : AscList X E)
+    (hder : Subgroup.derivedSeries X 1 = Subgroup.derivedSeries X 2) (hL : AscList X E)
     (h3 : ¬ ∀ d ∈ E, ∀ e ∈ E, orderOf (d * e) ∈ ({1, 2, 3} : Set ℕ)) : HypEShape X E := by
   obtain ⟨s, hs⟩ := hS.nonempty
   have hs2 : s * s = 1 := hS.oddT.mul_self_eq_one hs
@@ -52,8 +52,8 @@ theorem hypEShape_of_ascList {X : Type} [Group X] [Finite X] {E : Set X} (hS : S
     exact Or.inr (Or.inl ⟨4, le_rfl, b, hb1, hb2, hb3⟩)
 
 theorem hypothesisE_of_ascList (hC : HypothesisC D) (hHns : ¬ Group.IsSolvable (Halpha D hC.alpha))
-    (hder : derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 1 =
-      derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 2)
+    (hder : Subgroup.derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 1 =
+      Subgroup.derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 2)
     (hL : AscList (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) (imageClass hC))
     (h3 : ¬ ∀ d ∈ imageClass hC, ∀ e ∈ imageClass hC, orderOf (d * e) ∈ ({1, 2, 3} : Set ℕ)) :
     HypothesisE hC :=
@@ -64,7 +64,7 @@ theorem ascMainTheorem_of_inputs (h1 : TheoremOne) (h2 : AschbacherTheoremTwo)
     AscMainTheorem := by
   suffices h : ∀ n : ℕ, ∀ (G : Type) [Group G] [Finite G] (D : Set G), Nat.card G = n →
       Setup G D → (∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥) →
-      derivedSeries G 1 = derivedSeries G 2 → AscList G D by
+      Subgroup.derivedSeries G 1 = Subgroup.derivedSeries G 2 → AscList G D by
     intro G _ _ D hS hrad hder
     exact h _ G D rfl hS hrad hder
   intro n
@@ -103,12 +103,12 @@ theorem noSqE1OrThreeTranspositions_of_main (hM : AscMainTheorem) (hT : AscListT
     NoSqE1OrThreeTranspositions := by
   intro G _ _ D hcls hodd hgen hrad hcomm h2 hsq hE1
   have hS : Setup G D := ⟨hcls, hodd, hgen⟩
-  have h1 : derivedSeries G 1 = layer G := by
-    rw [derivedSeries_one]
+  have h1 : Subgroup.derivedSeries G 1 = layer G := by
+    rw [Subgroup.derivedSeries_one]
     exact hcomm
-  have hder : derivedSeries G 1 = derivedSeries G 2 := by
-    show derivedSeries G 1 = derivedSeries G (1 + 1)
-    rw [derivedSeries_succ G 1, h1, CFSG.LocalCores.layer_perfect]
+  have hder : Subgroup.derivedSeries G 1 = Subgroup.derivedSeries G 2 := by
+    show Subgroup.derivedSeries G 1 = Subgroup.derivedSeries G (1 + 1)
+    rw [Subgroup.derivedSeries_succ G 1, h1, CFSG.LocalCores.layer_perfect]
   exact hT G D hS hrad hcomm h2 hsq hE1 (hM G D hS hrad hder)
 
 end CFSG.OddTranspositions.PartFour

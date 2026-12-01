@@ -117,7 +117,7 @@ theorem not_injective_of_isHat {X : Type} [Group X] [Finite X]
     refine LinearMap.ext fun w => Subtype.ext ?_
     have hw : p w = 0 := w.2
     rw [hp] at hw
-    simpa only [LinearMap.add_apply, Module.End.mul_apply, Module.End.one_apply,
+    simpa only [LinearMap.add_apply, mul_apply_eq_comp, one_apply_eq_self,
       LinearMap.zero_apply, Submodule.coe_add, Submodule.coe_zero, htWdef,
       LinearMap.coe_restrict_apply, LinearMap.comp_apply, LinearMap.id_apply] using hw
   have hpoly : Polynomial.aeval tW polyF4 = 0 := by
@@ -171,7 +171,7 @@ theorem not_injective_of_isHat {X : Type} [Group X] [Finite X]
     rw [eq_bot_iff]
     intro w hw
     have h3 := congrArg (fun f : Module.End (ZMod 2) ↥W => f ⟨w, hw⟩) htW2
-    simp only [h2, LinearMap.add_apply, Module.End.mul_apply, Module.End.one_apply,
+    simp only [h2, LinearMap.add_apply, mul_apply_eq_comp, one_apply_eq_self,
       LinearMap.zero_apply] at h3
     have h4 : (⟨w, hw⟩ : ↥W) = 0 := by
       have h5 : (⟨w, hw⟩ : ↥W) + ⟨w, hw⟩ = 0 := Subtype.ext (h2A w)
@@ -214,7 +214,7 @@ theorem not_injective_of_isHat {X : Type} [Group X] [Finite X]
     rw [eq_bot_iff]
     intro w hw
     have h3 := congrArg (fun f : Module.End (ZMod 2) ↥W => f ⟨w, hw⟩) htW2
-    simp only [← hιr, mul_zero, zero_add, Module.End.one_apply, LinearMap.zero_apply] at h3
+    simp only [← hιr, mul_zero, zero_add, one_apply_eq_self, LinearMap.zero_apply] at h3
     rw [Submodule.mem_bot]
     exact congrArg Subtype.val h3
   set u : FF4ˣ := Units.mk0 r hr0 with hu
@@ -256,7 +256,7 @@ theorem not_injective_of_isHat {X : Type} [Group X] [Finite X]
     intro m b' x
     have h1 : x ∈ (Matrix.GeneralLinearGroup.det.comp
         ((Matrix.GeneralLinearGroup.toLin' b').symm.toMonoidHom.comp ρU)).ker :=
-      Abelianization.commutator_subset_ker _ (by rw [hqs.1.commutator_eq_top]; trivial)
+      Group.Abelianization.commutator_le_ker _ (by rw [hqs.1.commutator_eq_top]; trivial)
     have h2 := congrArg Units.val (MonoidHom.mem_ker.mp h1)
     simpa using h2
   have : Finite ↥W := inferInstance
@@ -354,7 +354,8 @@ theorem not_injective_of_isHat {X : Type} [Group X] [Finite X]
   have hac : a * c = c * a := Subtype.ext (by rw [ha, hc]; decide)
   have h64 := hcent (ψ a) (by rw [orderOf_injective ψ hψinj, ha2])
   have hmem : ψ c ∈ Subgroup.centralizer ({ψ a} : Set _) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hac]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (show Commute c a from hac.symm).map ψ
   have hdvd : orderOf (⟨ψ c, hmem⟩ : Subgroup.centralizer ({ψ a} : Set _)) ∣ 64 := by
     rw [← h64]
     exact orderOf_dvd_natCard _

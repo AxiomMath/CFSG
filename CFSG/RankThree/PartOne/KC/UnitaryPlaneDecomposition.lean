@@ -186,7 +186,7 @@ theorem sup_eq_top (hP : IsPlane p P) (hpK : (p : K) ≠ 0)
   rw [eq_top_iff]
   intro v _
   have h := congrArg (fun f : Module.End K V => f v) (sum_projLine_add_projTop ρ hP hpK)
-  simp only [LinearMap.add_apply, LinearMap.sum_apply, Module.End.one_apply] at h
+  simp only [LinearMap.add_apply, LinearMap.sum_apply, one_apply_eq_self] at h
   rw [← h, add_comm]
   refine Submodule.add_mem_sup ?_ ?_
   · exact avgOp_apply_mem_fixedSpace ρ ⊤ v
@@ -212,7 +212,7 @@ theorem separatingLeft_lineSpace (hP : IsPlane p P) (hpK : (p : K) ≠ 0)
   carrier := {y | act ρ y v = v}
   mul_mem' := fun {a b} ha hb => by
     show act ρ (a * b) v = v
-    rw [act_mul, Module.End.mul_apply, show act ρ b v = v from hb, show act ρ a v = v from ha]
+    rw [act_mul, mul_apply_eq_comp, show act ρ b v = v from hb, show act ρ a v = v from ha]
   one_mem' := by
     show act ρ 1 v = v
     rw [act_one]
@@ -312,7 +312,7 @@ theorem exists_two_active (hP : IsPlane p P) (hpK : (p : K) ≠ 0)
   have htriv : act ρ x = 1 := by
     ext v
     have h := congrArg (fun f : Module.End K V => f v) (sum_projLine_add_projTop ρ hP hpK)
-    simp only [LinearMap.add_apply, LinearMap.sum_apply, Module.End.one_apply] at h
+    simp only [LinearMap.add_apply, LinearMap.sum_apply, one_apply_eq_self] at h
     rw [Finset.sum_eq_single L₀ (fun M hM hML => by
       have h0 : lineSpace ρ B M = ⊥ := hrest M hM hML
       rw [← range_projLine ρ hP hpK hρ hB hBl (mem_lines.mp hM), LinearMap.range_eq_bot] at h0

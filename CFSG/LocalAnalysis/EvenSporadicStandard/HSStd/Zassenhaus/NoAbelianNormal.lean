@@ -279,6 +279,7 @@ theorem perm5_normal_abelian_eq_bot (S : Subgroup (Perm (Fin 5))) (hS : S.Normal
     (hab : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x) : S = ⊥ := by
   have hA : ∀ x ∈ S, x ∈ alternatingGroup (Fin 5) → x = 1 := by
     have := hS
+    have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (S.subgroupOf (alternatingGroup (Fin 5))) with
       h | h
     · intro x hx hxA

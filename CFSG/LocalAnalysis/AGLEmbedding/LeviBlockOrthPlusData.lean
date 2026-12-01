@@ -124,7 +124,7 @@ theorem commutator_range_plusEBlockHom_le {D : Finset ℕ} (hD : ∀ d ∈ D, d 
   rintro _ ⟨x, hx, rfl⟩
   rw [SpecialLinearGroup.range_toGL_eq_ker_det, MonoidHom.mem_ker]
   have hc : x ∈ commutator ↥(plusFlagStab K r D) := by rwa [commutator_def]
-  exact Abelianization.commutator_subset_ker
+  exact Group.Abelianization.commutator_le_ker
     (Matrix.GeneralLinearGroup.det.comp (plusEBlockHom hD hb)) hc
 
 theorem exists_plusFlagLevi_of_mem [Finite K] [CharP K 2] (hr : 3 ≤ r) {D : Finset ℕ}

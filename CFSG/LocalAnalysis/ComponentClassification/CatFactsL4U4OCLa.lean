@@ -15,7 +15,7 @@ variable {F : Type} [Field F]
 
 theorem uK_transpose (l c : F) : (uK l c 0)ᵀ = lK l c 0 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [uK, lK, Matrix.transpose_apply]
+  fin_cases i <;> fin_cases j <;> simp [uK, lK]
 
 theorem wK_uK (l x : F) : (wK : Matrix (Fin 4) (Fin 4) F) * uK l x 0 = lK l (-x) 0 * wK := by
   ext i j
@@ -152,7 +152,7 @@ theorem det_hT (l a b : F) : (hT l a b).det = 1 := by
 theorem hT_form (l a b : F) : hT l a b * (eK l a b * mZ l) * (hT l a b)ᵀ = eK l a b * mZ l := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [hT, eK, mZ, Matrix.mul_apply, Fin.sum_univ_four, Matrix.transpose_apply] <;> ring
+    simp [hT, eK, mZ, Matrix.mul_apply, Fin.sum_univ_four] <;> ring
 
 theorem hT_kZero_ne (h2 : (2 : F) ≠ 0) {l a b : F} (hab : a ≠ 0 ∨ b ≠ 0) (hl : l ≠ 0) :
     hT l a b * kZero l ≠ kZero l * hT l a b ∧ hT l a b * kZero l ≠ -(kZero l * hT l a b) := by

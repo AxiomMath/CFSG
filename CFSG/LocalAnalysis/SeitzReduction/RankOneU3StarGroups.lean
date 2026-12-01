@@ -149,7 +149,7 @@ theorem eq_bot_of_perfect_of_centralizer_two_small {X : Type} [Group X] [Finite 
         rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hx
         rw [mem_centralizer_singleton_iff]
         have := congrArg (fun y : (P : Subgroup H) => ((y : H) : X)) hx
-        simpa using this)
+        exact this)
     rwa [card_map_of_injective hinj] at hU'
   have hUH : IsPGroup 2 ((U.map E.subtype).subgroupOf H) :=
     ((hU.map E.subtype).comap_of_injective H.subtype H.subtype_injective)

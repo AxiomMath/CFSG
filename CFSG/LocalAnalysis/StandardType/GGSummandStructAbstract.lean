@@ -17,11 +17,11 @@ open CFSG.Assembly
 open scoped commutatorElement
 
 theorem exists_derivedSeries_succ_eq' (G : Type*) [Group G] [Finite G] :
-    ∃ n, derivedSeries G (n + 1) = derivedSeries G n := by
+    ∃ n, Subgroup.derivedSeries G (n + 1) = Subgroup.derivedSeries G n := by
   have : Finite (Subgroup G) :=
     Finite.of_injective (fun H : Subgroup G => (H : Set G))
       (SetLike.coe_injective : Function.Injective (fun H : Subgroup G => (H : Set G)))
-  obtain ⟨k, hk⟩ := WellFoundedLT.antitone_chain_condition (derivedSeries_antitone (G := G))
+  obtain ⟨k, hk⟩ := WellFoundedLT.antitone_chain_condition (Subgroup.derivedSeries_antitone (G := G))
   exact ⟨k, (hk (k + 1) (Nat.le_succ k)).symm⟩
 
 section Config
@@ -169,18 +169,18 @@ theorem ggSum_layer' (hp : p.Prime) (hp2 : p ≠ 2) (hE : IsElemAbelian p E)
 theorem ggSum_derived' (hp : p.Prime) (hp2 : p ≠ 2) (hE : IsElemAbelian p E)
     (hEV : E ≤ V) (hEK : E ≤ Subgroup.normalizer (K : Set X))
     (hS : GGSummandStruct E K V Q 𝒞) :
-    ∃ k : ℕ, derivedSeries ↥(ggSumT V E K) k ≤
+    ∃ k : ℕ, Subgroup.derivedSeries ↥(ggSumT V E K) k ≤
       (ggHypLayer (ggSumT V E K)).subgroupOf (ggSumT V E K) := by
   obtain ⟨k, hk⟩ := exists_derivedSeries_succ_eq' ↥(ggSumT V E K)
   refine ⟨k, fun t ht => ?_⟩
-  have hperf : ⁅derivedSeries ↥(ggSumT V E K) k, derivedSeries ↥(ggSumT V E K) k⁆ =
-      derivedSeries ↥(ggSumT V E K) k := by
-    rw [← derivedSeries_succ, hk]
-  have hY : ⁅(derivedSeries ↥(ggSumT V E K) k).map
+  have hperf : ⁅Subgroup.derivedSeries ↥(ggSumT V E K) k, Subgroup.derivedSeries ↥(ggSumT V E K) k⁆ =
+      Subgroup.derivedSeries ↥(ggSumT V E K) k := by
+    rw [← Subgroup.derivedSeries_succ, hk]
+  have hY : ⁅(Subgroup.derivedSeries ↥(ggSumT V E K) k).map
         (QuotientGroup.mk' (CFSG.pCore 2 ↥(ggSumT V E K))),
-      (derivedSeries ↥(ggSumT V E K) k).map
+      (Subgroup.derivedSeries ↥(ggSumT V E K) k).map
         (QuotientGroup.mk' (CFSG.pCore 2 ↥(ggSumT V E K)))⁆ =
-      (derivedSeries ↥(ggSumT V E K) k).map
+      (Subgroup.derivedSeries ↥(ggSumT V E K) k).map
         (QuotientGroup.mk' (CFSG.pCore 2 ↥(ggSumT V E K))) := by
     rw [← Subgroup.map_commutator, hperf]
   have hle := ggSum_perfect_le_img V E K hE hEV hEK hS hY

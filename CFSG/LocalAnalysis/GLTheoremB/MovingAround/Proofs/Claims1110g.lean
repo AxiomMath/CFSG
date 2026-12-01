@@ -25,14 +25,14 @@ attribute [local irreducible] ordList ordA posA
 section Derived
 
 theorem iInf_derivedSeries_eq {A : Type*} [Group A] (N : Subgroup A) [N.Normal] (hN : ⁅N, N⁆ = N)
-    [Group.IsSolvable (A ⧸ N)] : (⨅ n : ℕ, derivedSeries A n) = N := by
+    [Group.IsSolvable (A ⧸ N)] : (⨅ n : ℕ, Subgroup.derivedSeries A n) = N := by
   apply le_antisymm
   · obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := A ⧸ N)
-    have h1 := map_derivedSeries_eq (QuotientGroup.mk'_surjective N) n
+    have h1 := Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective N) n
     rw [hn] at h1
     refine (iInf_le _ n).trans ?_
     intro g hg
-    have h2 : QuotientGroup.mk' N g ∈ (derivedSeries A n).map (QuotientGroup.mk' N) :=
+    have h2 : QuotientGroup.mk' N g ∈ (Subgroup.derivedSeries A n).map (QuotientGroup.mk' N) :=
       Subgroup.mem_map_of_mem _ hg
     rw [h1, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h2
     exact h2
@@ -40,15 +40,16 @@ theorem iInf_derivedSeries_eq {A : Type*} [Group A] (N : Subgroup A) [N.Normal] 
     induction n with
     | zero => exact le_top
     | succ n ih =>
-      rw [derivedSeries_succ, ← hN]
+      rw [Subgroup.derivedSeries_succ, ← hN]
       exact Subgroup.commutator_mono ih ih
 
 theorem derivedInf_eq_of_mulEquiv {X A : Type*} [Group X] [Group A] (H : Subgroup X) (θ : ↥H ≃* A) :
-    derivedInf H = ((⨅ n : ℕ, derivedSeries A n).comap θ.toMonoidHom).map H.subtype := by
-  have hser : ∀ n, derivedSeries ↥H n = (derivedSeries A n).comap θ.toMonoidHom := fun n => by
-    rw [← map_derivedSeries_eq (f := θ.symm.toMonoidHom) θ.symm.surjective n,
+    derivedInf H = ((⨅ n : ℕ, Subgroup.derivedSeries A n).comap θ.toMonoidHom).map H.subtype := by
+  have hser : ∀ n, Subgroup.derivedSeries ↥H n = (Subgroup.derivedSeries A n).comap θ.toMonoidHom := fun n => by
+    rw [← Subgroup.map_derivedSeries_eq (f := θ.symm.toMonoidHom) θ.symm.surjective n,
       Subgroup.comap_equiv_eq_map_symm']
-  unfold derivedInf
+  change (⨅ n : ℕ, (Subgroup.derivedSeries ↥H n).map H.subtype) =
+    ((⨅ n : ℕ, Subgroup.derivedSeries A n).comap θ.toMonoidHom).map H.subtype
   simp_rw [hser]
   rw [Subgroup.comap_iInf, Subgroup.map_iInf _ H.subtype_injective]
 
@@ -257,7 +258,7 @@ instance isSolvable_autT_quot : Group.IsSolvable (↥autT ⧸ omegaN) := by
   exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
     Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card]; exact hcard)
 
-theorem iInf_derivedSeries_autT : (⨅ n : ℕ, derivedSeries ↥autT n) = omegaN :=
+theorem iInf_derivedSeries_autT : (⨅ n : ℕ, Subgroup.derivedSeries ↥autT n) = omegaN :=
   iInf_derivedSeries_eq omegaN omegaN_perfect
 
 end AutSimple

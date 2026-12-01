@@ -19,7 +19,7 @@ theorem le_center_of_isCyclic_normal (hperf : commutator G = ⊤) (T : Subgroup 
     [IsCyclic T] : T ≤ Subgroup.center G := by
   let e := IsCyclic.mulAutMulEquiv T
   let : CommGroup (MulAut T) := e.toMonoidHom.commGroupOfInjective e.injective
-  have h := Abelianization.commutator_subset_ker (MulAut.conjNormal : G →* MulAut T)
+  have h := Group.Abelianization.commutator_le_ker (MulAut.conjNormal : G →* MulAut T)
   rw [hperf] at h
   intro x hx
   rw [Subgroup.mem_center_iff]

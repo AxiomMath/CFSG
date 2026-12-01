@@ -13,7 +13,7 @@ open CFSG.GF2Type.Smith1979.GammaU CFSG.KC.IF4C
 theorem IsP.of_mul_left {U V : V12 ≃ₗ[ZMod 2] V12} {g h : Nat} (hU : IsP U (mulP g h))
     (hV : IsP V g) : IsP (V⁻¹ * U) h := fun v => by
   have h1 : U v = V (linP h v) := by rw [hU, linP_mulP, hV]
-  calc (V⁻¹ * U) v = V⁻¹ (V (linP h v)) := by rw [LinearEquiv.mul_apply, h1]
+  calc (V⁻¹ * U) v = V⁻¹ (V (linP h v)) := by rw [mul_apply_eq_comp, h1]
     _ = (V⁻¹ * V) (linP h v) := rfl
     _ = linP h v := by rw [inv_mul_cancel]; rfl
 
@@ -65,7 +65,7 @@ theorem not_mem_of_negRec {c : Nat} : ∀ (as : List Nat) (j : Nat) (r : Nat) (r
     · obtain ⟨x, hx, V, hV, g, hg, rfl⟩ := hC.surj hj hU
       have hgb := hC.fix (by omega) (by omega) hg (Nat.lt_succ_self j)
       have hb : (V * g) (vecOf (B.getD j 0)) = V (vecOf (B.getD j 0)) := by
-        rw [LinearEquiv.mul_apply, hgb]
+        rw [mul_apply_eq_comp, hgb]
       rw [hUP.apply_code, hV.apply_code] at hb
       have heq := vecOf_inj (ap12_lt _ _) (ap12_lt _ _) hb
       have hp := posOK_spec T O PS B (hC.pos j hj) x hx
@@ -92,7 +92,7 @@ theorem not_mem_of_negRec {c : Nat} : ∀ (as : List Nat) (j : Nat) (r : Nat) (r
     have hgb := hC.fix (by omega) (by omega) hg (Nat.lt_succ_self j)
     obtain ⟨W, -, hWP⟩ := hC.tr hj a ha
     have hb : (V * g) (vecOf (B.getD j 0)) = V (vecOf (B.getD j 0)) := by
-      rw [LinearEquiv.mul_apply, hgb]
+      rw [mul_apply_eq_comp, hgb]
     have hVW : V (vecOf (B.getD j 0)) = W (vecOf (B.getD j 0)) := by
       rw [← hb, hUP.apply_code, hWP.apply_code, hab]
     have hxa := hC.idx_eq hj hx ha hV hWP hVW

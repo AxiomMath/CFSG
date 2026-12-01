@@ -161,8 +161,8 @@ theorem seventeen_normalizer_ratio_cases
   have hrle : r.val ≤ 16 :=
     Nat.le_of_dvd (by norm_num) hrdvd
   interval_cases r.val
-  all_goals try norm_num at hrdvd
-  all_goals try norm_num at hr
+  all_goals norm_num at hrdvd
+  all_goals norm_num at hr
   all_goals norm_num
 
 theorem exists_two_three_five_power_of_dvd_one_hundred_eighty_six_million

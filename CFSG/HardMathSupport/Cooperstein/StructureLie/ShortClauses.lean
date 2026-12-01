@@ -89,12 +89,12 @@ private theorem exists_rep_of_setting_act (h : Setting M L V s) (hV2 : ∀ v ∈
   have hlift : ∀ (T : Subgroup ↥M) [T.Normal],
       (∀ c : ↥M, (c : G) ∈ centralizer (V : Set G) → c ∈ T) → ∀ x : ↥M, x ∈ T →
         (x : G) ∉ L ⊔ M ⊓ centralizer (V : Set G) → L.subgroupOf M ≤ T := by
-    intro T _ hCT x hxT hxn
+    intro T hTN hCT x hxT hxn
     have hTM : T.map M.subtype ≤ M := Subgroup.map_subtype_le T
     have hMT : M ≤ normalizer ((T.map M.subtype : Subgroup G) : Set G) := by
       apply le_normalizer_of_conj_mem
       rintro g hg _ ⟨k, hk, rfl⟩
-      exact ⟨⟨g, hg⟩ * k * ⟨g, hg⟩⁻¹, Subgroup.Normal.conj_mem ‹T.Normal› k hk _, rfl⟩
+      exact ⟨⟨g, hg⟩ * k * ⟨g, hg⟩⁻¹, hTN.conj_mem k hk ⟨g, hg⟩, rfl⟩
     have hCT' : M ⊓ centralizer (V : Set G) ≤ T.map M.subtype := by
       rintro c ⟨hcM, hcV⟩
       exact ⟨⟨c, hcM⟩, hCT ⟨c, hcM⟩ hcV, rfl⟩

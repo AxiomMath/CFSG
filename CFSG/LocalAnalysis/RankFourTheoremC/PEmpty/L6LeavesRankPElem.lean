@@ -88,7 +88,7 @@ theorem iterate_unipotent_add {A : Type*} [AddCommGroup A] {f : ℕ} [Fact f.Pri
   have hulpow : ul ^ f = 1 := by
     apply LinearMap.ext
     intro x
-    rw [Module.End.pow_apply]
+    rw [pow_apply_eq_iterate]
     exact hu x
   have hTlpow : Tl ^ f = 0 := by
     have := sub_pow_char_of_commute (R := Module.End (ZMod f) A) f
@@ -97,7 +97,7 @@ theorem iterate_unipotent_add {A : Type*} [AddCommGroup A] {f : ℕ} [Fact f.Pri
     exact this
   intro a
   have h1 := LinearMap.congr_fun hTlpow a
-  rw [Module.End.pow_apply, hTliter] at h1
+  rw [pow_apply_eq_iterate, hTliter] at h1
   exact h1
 
 variable {V : Type*} [CommGroup V]
@@ -298,17 +298,17 @@ theorem fixSub_conj (g : G) : fixSub (MulAut.conj g) = Subgroup.centralizer {g} 
 
 theorem card_le_centralizer_mul_commutator (hcl : commutator G ≤ center G) (g : G) :
     Nat.card G ≤ Nat.card (Subgroup.centralizer ({g} : Set G)) * Nat.card (commutator G) := by
-  have hz : (Abelianization.of : G →* Abelianization G).ker ≤ center G := by
-    rw [Abelianization.ker_of]
+  have hz : (Group.Abelianization.of : G →* Group.Abelianization G).ker ≤ center G := by
+    rw [Group.Abelianization.ker_of]
     exact hcl
-  have htop : d1Sub Abelianization.of hz (MulAut.conj g) = ⊤ := by
+  have htop : d1Sub Group.Abelianization.of hz (MulAut.conj g) = ⊤ := by
     rw [eq_top_iff]
     intro h _
-    rw [mem_d1Sub, ← MonoidHom.mem_ker, Abelianization.ker_of]
+    rw [mem_d1Sub, ← MonoidHom.mem_ker, Group.Abelianization.ker_of]
     show g * h * g⁻¹ * h⁻¹ ∈ commutator G
     exact Subgroup.commutator_mem_commutator (Subgroup.mem_top g) (Subgroup.mem_top h)
-  have := card_d1Sub_le (Abelianization.of : G →* Abelianization G) hz (MulAut.conj g)
-  rw [htop, Subgroup.card_top, fixSub_conj, Abelianization.ker_of] at this
+  have := card_d1Sub_le (Group.Abelianization.of : G →* Group.Abelianization G) hz (MulAut.conj g)
+  rw [htop, Subgroup.card_top, fixSub_conj, Group.Abelianization.ker_of] at this
   exact this
 
 end CentralClassTwo
@@ -602,37 +602,37 @@ theorem step0 (hf : f.Prime) (hf3 : 3 ≤ f) {D : Subgroup X} (hexp : ∀ d ∈ 
       apply Subtype.ext
       rw [hg_iter, hyf]
       simp
-    have hz : (Abelianization.of : D →* Abelianization D).ker ≤ center D := by
-      rw [Abelianization.ker_of]
+    have hz : (Group.Abelianization.of : D →* Group.Abelianization D).ker ≤ center D := by
+      rw [Group.Abelianization.ker_of]
       exact hcl'
-    have hexpV : ∀ v : Abelianization D, v ^ f = 1 := by
+    have hexpV : ∀ v : Group.Abelianization D, v ^ f = 1 := by
       intro v
       obtain ⟨d, rfl⟩ := QuotientGroup.mk_surjective v
-      show Abelianization.of d ^ f = 1
+      show Group.Abelianization.of d ^ f = 1
       rw [← map_pow]
       have : d ^ f = 1 := Subtype.ext (by simpa using hexp d d.2)
       rw [this, map_one]
-    let u : Abelianization D →* Abelianization D := Abelianization.map g.toMonoidHom
-    have hu : ∀ d : D, (Abelianization.of : D →* Abelianization D) (g d) =
-        u (Abelianization.of d) := fun d => (Abelianization.map_of g.toMonoidHom d).symm
-    have hu_iter : ∀ (k : ℕ) (d : D), (⇑u)^[k] (Abelianization.of d) =
-        Abelianization.of ((⇑g)^[k] d) := by
+    let u : Group.Abelianization D →* Group.Abelianization D := Group.Abelianization.map g.toMonoidHom
+    have hu : ∀ d : D, (Group.Abelianization.of : D →* Group.Abelianization D) (g d) =
+        u (Group.Abelianization.of d) := fun d => (Group.Abelianization.map_of g.toMonoidHom d).symm
+    have hu_iter : ∀ (k : ℕ) (d : D), (⇑u)^[k] (Group.Abelianization.of d) =
+        Group.Abelianization.of ((⇑g)^[k] d) := by
       intro k
       induction k with
       | zero => intro d; rfl
       | succ k ih =>
         intro d
         rw [Function.iterate_succ_apply, Function.iterate_succ_apply, ← hu, ih]
-    have huf : ∀ v : Abelianization D, (⇑u)^[f] v = v := by
+    have huf : ∀ v : Group.Abelianization D, (⇑u)^[f] v = v := by
       intro v
       obtain ⟨d, rfl⟩ := QuotientGroup.mk_surjective v
-      show (⇑u)^[f] (Abelianization.of d) = Abelianization.of d
+      show (⇑u)^[f] (Group.Abelianization.of d) = Group.Abelianization.of d
       rw [hu_iter, hgf]
-    have hdim' : f ^ (f + 1) * Nat.card (Abelianization.of : D →* Abelianization D).ker ≤
+    have hdim' : f ^ (f + 1) * Nat.card (Group.Abelianization.of : D →* Group.Abelianization D).ker ≤
         Nat.card D := by
-      rw [Abelianization.ker_of]
+      rw [Group.Abelianization.ker_of]
       exact hdim
-    have hfix := two_le_card_fixSub (f := f) (Abelianization.of : D →* Abelianization D)
+    have hfix := two_le_card_fixSub (f := f) (Group.Abelianization.of : D →* Group.Abelianization D)
       QuotientGroup.mk_surjective hz hexpV g u hu huf hdim'
     set C : Subgroup X := (fixSub g).map D.subtype with hC
     have hCcard : Nat.card C = Nat.card (fixSub g) :=

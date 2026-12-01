@@ -45,7 +45,7 @@ theorem no_normal_four_of_cyclic_core {z : G} (hsymp : CFSG.Open.GLASymplecticTy
       rw [this]
       exact mul_mem hvV h
     have hu0Z : v * a * v⁻¹ * a⁻¹ ∈ Zof D :=
-      mul_mem (Normal.conj_mem inferInstance a hag.mem v) (inv_mem hag.mem)
+      mul_mem (Normal.conj_mem a hag.mem v) (inv_mem hag.mem)
     have hu02 : (v * a * v⁻¹ * a⁻¹) ^ 2 = 1 := hV.2 _ hu0V
     have hcomm : Commute (v * a * v⁻¹ * a⁻¹) a :=
       (CritData.Z_comm D hu0Z (CritData.Z_le_D D hag.mem)).symm

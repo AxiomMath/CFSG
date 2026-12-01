@@ -149,7 +149,7 @@ theorem transvection_pow_ringChar {m : Type*} [Fintype m] [DecidableEq m] {i j :
 
 theorem det_eq_one_of_perfect {G : Type*} [Group G] (hG : commutator G = ⊤) {m : ℕ}
     (φ : G →* GL (Fin m) F) (g : G) : GeneralLinearGroup.det (φ g) = 1 := by
-  have h := Abelianization.commutator_subset_ker (GeneralLinearGroup.det.comp φ)
+  have h := Group.Abelianization.commutator_le_ker (GeneralLinearGroup.det.comp φ)
   rw [hG] at h
   exact h (Subgroup.mem_top g)
 

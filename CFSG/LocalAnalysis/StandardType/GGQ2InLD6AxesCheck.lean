@@ -186,7 +186,7 @@ lemma qd6a_applyWord_toVec (w : List (Fin 6)) (c : Fin 6 → ZMod 3) :
   induction w generalizing c with
   | nil => rfl
   | cons j w ih =>
-    simp only [qd6a_applyCWord, qd6a_applyWord, LinearEquiv.mul_apply]
+    simp only [qd6a_applyCWord, qd6a_applyWord, mul_apply_eq_comp]
     rw [ih, qd6a_toVec_gen]
 
 end CFSG.StandardType.QTwoD6

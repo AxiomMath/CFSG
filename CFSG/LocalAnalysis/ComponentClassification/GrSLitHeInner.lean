@@ -145,7 +145,7 @@ theorem le_centralizer_or_mem_centralizer {K K₁ : Subgroup X}
           _ = β a * a⁻¹ * (β b * b⁻¹) := by group }
   have hδker : δ.ker = ⊤ := by
     rw [eq_top_iff, ← Group.isPerfect_def.mp hKperf]
-    exact Abelianization.commutator_subset_ker δ
+    exact Group.Abelianization.commutator_le_ker δ
   rw [mem_centralizer_iff]
   intro y hy
   have h1 : δ ⟨y, hy⟩ = 1 := by

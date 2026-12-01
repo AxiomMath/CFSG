@@ -156,8 +156,9 @@ private theorem ggOmW6d_hyps_conj {C : Type} [Group C] (β : MulAut C) (p : ℕ)
   · intro g hg
     have hg' : β⁻¹ g ∈ Subgroup.centralizer ({b} : Set C) := by
       rw [Subgroup.mem_centralizer_singleton_iff] at hg ⊢
-      have h := congrArg (fun x : C => β⁻¹ x) hg
-      simpa [mul_assoc] using h
+      refine (commute_iff_eq (β⁻¹ g) b).mpr ?_
+      have h := congrArg (fun x : C => β⁻¹ x) hg.eq
+      simpa only [map_mul, MulAut.inv_apply, MulEquiv.symm_apply_apply] using h
     have hfix := hcent (β⁻¹ g) hg'
     simp only [MulAut.mul_apply]
     rw [hfix]

@@ -50,7 +50,7 @@ theorem false_of_elemAbelian_eight (h2 : (2 : K) ≠ 0) {E : Subgroup (GL (Fin 3
       intro v
       have hv : v ∈ Module.End.eigenspace (ρ a) 1 := htop ▸ Submodule.mem_top
       rw [Module.End.mem_eigenspace_iff, one_smul] at hv
-      rw [hv, Module.End.one_apply]
+      rw [hv, one_apply_eq_self]
     have h1 := Submodule.finrank_lt hne
     rw [Module.finrank_fin_fun] at h1
     omega

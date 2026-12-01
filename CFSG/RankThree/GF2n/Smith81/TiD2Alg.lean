@@ -76,7 +76,7 @@ theorem twEquiv_apply (σ : K ≃+* K) (s : SL(2, K)) (X : Mat2 K) :
 theorem twEquiv_mul (σ : K ≃+* K) (s t : SL(2, K)) :
     twEquiv σ (s * t) = twEquiv σ s * twEquiv σ t := by
   refine LinearEquiv.ext fun X => ?_
-  simp only [twEquiv_apply, LinearEquiv.mul_apply, map_mul, Matrix.SpecialLinearGroup.coe_mul,
+  simp only [twEquiv_apply, mul_apply_eq_comp, map_mul, Matrix.SpecialLinearGroup.coe_mul,
     Matrix.transpose_mul, Matrix.mul_assoc]
 
 theorem twEquiv_one (σ : K ≃+* K) : twEquiv σ 1 = 1 := by
@@ -436,7 +436,7 @@ theorem lemmaS [CharP K 2] (σ : K ≃+* K) {t : SL(2, K)} (ht1 : t ≠ 1) (ht2 
   · intro X hX hdet
     have hY : twEquiv σ (uSL a) (twEquiv σ g⁻¹ X) = twEquiv σ g⁻¹ X := by
       have h1 := hX
-      rw [twEquiv_mul, twEquiv_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h1
+      rw [twEquiv_mul, twEquiv_mul, mul_apply_eq_comp, mul_apply_eq_comp] at h1
       have h2 := congrArg (twEquiv σ g⁻¹) h1
       rwa [twEquiv_inv_apply] at h2
     have hYd : (twEquiv σ g⁻¹ X).det = 0 := by rw [det_twEquiv, hdet]
@@ -638,8 +638,8 @@ theorem sl2_normal_eq_bot_or_top [CharP K 2] [Finite K] (h4 : 4 ≤ Nat.card K)
     SL(2, K) ≃* SL(2, K') :=
   MonoidHom.toMulEquiv (Matrix.SpecialLinearGroup.map (ι : K →+* K'))
     (Matrix.SpecialLinearGroup.map (ι.symm : K' →+* K))
-    (by ext A i j; simp [Matrix.SpecialLinearGroup.map_apply_coe])
-    (by ext A i j; simp [Matrix.SpecialLinearGroup.map_apply_coe])
+    (by ext A i j; simp)
+    (by ext A i j; simp)
 
 theorem slMap_mul (σ τ : K ≃+* K) (A : SL(2, K)) : slMap (σ * τ) A = slMap σ (slMap τ A) := by
   apply Matrix.SpecialLinearGroup.ext

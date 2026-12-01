@@ -50,7 +50,7 @@ theorem oddCore_mem_centralizer_of_pow_eq_one {H : Type*} [Group H] [Finite H] (
     (htab : ∀ j, 1 ≤ j → j ≤ r → p ^ j % q ≠ 1) :
     x ∈ Subgroup.centralizer (M : Set H) := by
   classical
-  let f : M → M := fun m => ⟨x * m * x⁻¹, Normal.conj_mem inferInstance m.1 m.2 x⟩
+  let f : M → M := fun m => ⟨x * m * x⁻¹, (inferInstance : M.Normal).conj_mem m.1 m.2 x⟩
   have hit : ∀ n : ℕ, ∀ m : M, ((f^[n] m : M) : H) = x ^ n * m * (x ^ n)⁻¹ := by
     intro n
     induction n with
@@ -140,7 +140,7 @@ theorem oddCore_le_center_of_card_prime {H : Type*} [Group H] (hperf : commutato
   have : IsCyclic M := isCyclic_of_prime_card (p := Nat.card M) rfl
   let φ : H →* (ZMod (Nat.card M))ˣ :=
     (IsCyclic.mulAutMulEquiv M).toMonoidHom.comp MulAut.conjNormal
-  have h1 : commutator H ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have h1 : commutator H ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   rw [hperf] at h1
   intro m hm
   rw [Subgroup.mem_center_iff]

@@ -15,7 +15,7 @@ theorem isCoprime_cyclotomic_nine_X_pow_three_sub_one :
   refine CFSG.LargeExtraspecial.O62.irreducible_cyclotomic_nine.coprime_iff_not_dvd.mpr ?_
   rintro ⟨q, hq⟩
   have hdeg : (X ^ 3 - 1 : (ZMod 2)[X]).natDegree = 3 := by
-    simpa using (natDegree_X_pow_sub_C (n := 3) (r := (1 : ZMod 2)))
+    simpa using (natDegree_X_pow_sub_C (n := 3) (a := (1 : ZMod 2)))
   have h0 : (X ^ 3 - 1 : (ZMod 2)[X]) ≠ 0 := by
     intro h
     rw [h, natDegree_zero] at hdeg

@@ -7,7 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGTBXDatumOfTor
 import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelAut
 import CFSG.LocalAnalysis.StandardType.GGNsq2QuotNorm
 import CFSG.LocalAnalysis.StandardType.GGSignedCoordRefl
-import TauCeti.GroupTheory.Coxeter.Geometric
+import TauCeti.GroupTheory.Coxeter.Geometric.Basic
 
 public section
 
@@ -147,7 +147,7 @@ theorem map_le_coordProdStab_of_weylOfType_noFour {G : Type} [Group G] {p n : �
       rw [← hwa]
       have hwmem : w ∈ Subgroup.closure (Set.range M.simple) := by
         rw [← CoxeterMatrix.toCoxeterSystem_simple]
-        rw [M.toCoxeterSystem.subgroup_closure_range_simple]
+        rw [M.toCoxeterSystem.subgroupClosure_range_simple]
         exact Subgroup.mem_top w
       refine Subgroup.closure_induction (p := fun x _ => ↑(e x) ∈ Subgroup.closure (Set.range φ))
         ?_ ?_ ?_ ?_ hwmem

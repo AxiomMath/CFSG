@@ -139,11 +139,12 @@ theorem factorial_div_two_notMem (n : ℕ) : n ! / 2 ∉ fischerComponentOrders 
 
 theorem eq_of_two_pow_mul_eq {a b r s : ℕ} (hr : Odd r) (hs : Odd s)
     (h : 2 ^ a * r = 2 ^ b * s) : a = b := by
-  have h2 := congrArg (padicValNat 2) h
-  rw [padicValNat.mul (by positivity) hr.pos.ne', padicValNat.mul (by positivity) hs.pos.ne',
-    padicValNat.prime_pow, padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.mpr (Nat.odd_iff.mp hr)),
-    padicValNat.eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.mpr (Nat.odd_iff.mp hs))] at h2
+  have h2 := congrArg (multiplicity 2 : ℕ → ℕ) h
+  rw [Nat.multiplicity_mul (by positivity) hr.pos.ne',
+    Nat.multiplicity_mul (by positivity) hs.pos.ne',
+    Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.mpr (Nat.odd_iff.mp hr)),
+    multiplicity_eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.mpr (Nat.odd_iff.mp hs))] at h2
   omega
 
 theorem two_pow_mul_notMem (k : ℕ) {r : ℕ} (hr : Odd r) :

@@ -229,7 +229,7 @@ theorem uc22p22c_odd_normal_eq_bot {Y Vm : Type} [Group Y] [Finite Y] [AddCommGr
     ⟨LinearMap.ker e, fun g v hv => by
       rw [LinearMap.mem_ker] at hv ⊢
       have := congrArg (fun f => f v) (he2 g)
-      simp only [Module.End.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       rw [← this, hv, map_zero]⟩
   have hK : K.toSubmodule = ⊥ := by
     by_contra hne
@@ -258,7 +258,7 @@ theorem uc22p22c_odd_normal_eq_bot {Y Vm : Type} [Group Y] [Finite Y] [AddCommGr
   ext v
   have h1 := he1 ⟨n, hn⟩
   have h2 := congrArg (fun f => f v) h1
-  simp only [Module.End.mul_apply, hid] at h2
+  simp only [mul_apply_eq_comp, hid] at h2
   simpa using h2
 
 theorem uc22p22c_centralizer_pCore_le {Y Vm : Type} [Group Y] [Finite Y] [AddCommGroup Vm]
@@ -336,14 +336,14 @@ theorem uc22p22c_core (D : Data G) {V : Subgroup G} (hel : IsElemAbelian 2 V) (h
         one_mem' := by simp
         mul_mem' := fun {x y} hx hy => by
           show ρ (x * y) v = v
-          rw [map_mul, Module.End.mul_apply, show ρ y v = v from hy, show ρ x v = v from hx]
+          rw [map_mul, mul_apply_eq_comp, show ρ y v = v from hy, show ρ x v = v from hx]
         inv_mem' := fun {x} hx => by
           show ρ x⁻¹ v = v
           have hx' : ρ x v = v := hx
           calc ρ x⁻¹ v = ρ x⁻¹ (ρ x v) := by rw [hx']
             _ = v := by
-              rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-                Module.End.one_apply] }
+              rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+                one_apply_eq_self] }
     have hXS : X ≤ S := sup_le (Subgroup.zpowers_le.2 hbv) (fun t ht =>
       show ρ t v = v from hv ⟨t, Subgroup.mem_sup_right ht⟩ ht)
     intro y

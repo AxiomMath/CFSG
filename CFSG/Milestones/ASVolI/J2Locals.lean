@@ -893,16 +893,16 @@ open CFSG.QuasithinUnique CFSG.QuasithinUnique.A6Facts in
     [9, 2, 1, 3, 7, 8, 6, 4, 5, 0]]
 
 open CFSG.QuasithinUnique CFSG.QuasithinUnique.A6Facts in
-theorem burnsideJ27_E0perms_code : burnsideJ27_E0perms.map code = burnsideJ27_E0c := by
+theorem burnsideJ27_E0perms_code : burnsideJ27_E0perms.map A6Facts.code = burnsideJ27_E0c := by
   decide +kernel
 
 open CFSG.QuasithinUnique CFSG.QuasithinUnique.A6Facts in
-theorem burnsideJ27_T0perms_code : burnsideJ27_T0perms.map code = burnsideJ27_T0c := by
+theorem burnsideJ27_T0perms_code : burnsideJ27_T0perms.map A6Facts.code = burnsideJ27_T0c := by
   decide +kernel
 
 open CFSG.QuasithinUnique CFSG.QuasithinUnique.A6Facts in
 theorem burnsideJ27_mem_perms_iff {perms : List P10} {cs : List (List ℕ)}
-    (h : perms.map code = cs) (x : P10) : x ∈ perms ↔ code x ∈ cs := by
+    (h : perms.map A6Facts.code = cs) (x : P10) : x ∈ perms ↔ code x ∈ cs := by
   rw [← h]
   constructor
   · intro hx
@@ -960,7 +960,7 @@ theorem burnsideJ27_mem_E0_perms {x : P10} : x ∈ burnsideJ27_E0 ↔ x ∈ burn
 
 open CFSG.QuasithinUnique CFSG.QuasithinUnique.A6Facts in
 theorem burnsideJ27_E0perms_nodup : burnsideJ27_E0perms.Nodup := by
-  have h : (burnsideJ27_E0perms.map code).Nodup := by
+  have h : (burnsideJ27_E0perms.map A6Facts.code).Nodup := by
     rw [burnsideJ27_E0perms_code]
     decide +kernel
   exact List.Nodup.of_map _ h
@@ -1047,7 +1047,7 @@ theorem burnsideJ27_f0_fix : ∃ e ∈ burnsideJ27_E0, e ≠ 1 ∧
     decide +kernel
   obtain ⟨a, ha, ha1, hcomm⟩ := hc
   obtain ⟨e, he, hea⟩ := List.mem_map.mp (by
-    rw [burnsideJ27_E0perms_code]; exact ha : a ∈ burnsideJ27_E0perms.map code)
+    rw [burnsideJ27_E0perms_code]; exact ha : a ∈ burnsideJ27_E0perms.map A6Facts.code)
   refine ⟨e, (burnsideJ27_mem_E0_perms).2 he, ?_, ?_⟩
   · intro h1
     apply ha1
@@ -1066,7 +1066,7 @@ theorem burnsideJ27_f0z_fix : ∃ e ∈ burnsideJ27_E0, e ≠ 1 ∧
     decide +kernel
   obtain ⟨a, ha, ha1, hcomm⟩ := hc
   obtain ⟨e, he, hea⟩ := List.mem_map.mp (by
-    rw [burnsideJ27_E0perms_code]; exact ha : a ∈ burnsideJ27_E0perms.map code)
+    rw [burnsideJ27_E0perms_code]; exact ha : a ∈ burnsideJ27_E0perms.map A6Facts.code)
   refine ⟨e, (burnsideJ27_mem_E0_perms).2 he, ?_, ?_⟩
   · intro h1
     apply ha1
@@ -1115,7 +1115,7 @@ theorem burnsideJ27_mem_T0_perms {x : P10} : x ∈ burnsideJ27_T0 ↔ x ∈ burn
 
 open CFSG.QuasithinUnique CFSG.QuasithinUnique.A6Facts in
 theorem burnsideJ27_T0perms_nodup : burnsideJ27_T0perms.Nodup := by
-  have h : (burnsideJ27_T0perms.map code).Nodup := by
+  have h : (burnsideJ27_T0perms.map A6Facts.code).Nodup := by
     rw [burnsideJ27_T0perms_code]
     decide +kernel
   exact List.Nodup.of_map _ h
@@ -1194,7 +1194,7 @@ theorem burnsideJ27_trans : ∀ e ∈ burnsideJ27_E0, e ≠ 1 → ∃ k ∈ A6Mo
   refine ⟨y, hy, fun x hx => ?_, ?_⟩
   · obtain ⟨x', hx', hxx⟩ := hnorm _ hx
     have hx'perm : ∃ x'' ∈ burnsideJ27_E0perms, code x'' = x' := by
-      have : x' ∈ burnsideJ27_E0perms.map code := by
+      have : x' ∈ burnsideJ27_E0perms.map A6Facts.code := by
         rw [burnsideJ27_E0perms_code]; exact hx'
       obtain ⟨x'', hx'', h⟩ := List.mem_map.mp this
       exact ⟨x'', hx'', h⟩
@@ -1286,9 +1286,9 @@ theorem burnsideJ27_m10_cent {x : P10} (hx : x ∈ A6Models.m10)
     rw [List.all_eq_true]
     intro a ha
     obtain ⟨e, he, hea⟩ := List.mem_map.mp (by
-      rw [burnsideJ27_E0perms_code]; exact ha : a ∈ burnsideJ27_E0perms.map code)
+      rw [burnsideJ27_E0perms_code]; exact ha : a ∈ burnsideJ27_E0perms.map A6Facts.code)
     have := hc e (burnsideJ27_mem_E0_perms.2 he)
-    have h2 := congrArg code this
+    have h2 := congrArg A6Facts.code this
     rw [code_mul, code_mul, hea] at h2
     simpa using h2
   simp only [hm, hcomm, Bool.not_true, Bool.false_or, List.contains_eq_any_beq,
@@ -1951,7 +1951,7 @@ theorem burnsideJ27_GT2 (R B T B1 B2 : Subgroup G) (hR : Nat.card R = 27)
 end GT2
 
 theorem burnsideJ27_mem_perfectResidual_iff {X : Type*} [Group X] {x : X} :
-    x ∈ CFSG.perfectResidual X ↔ ∀ n : ℕ, x ∈ derivedSeries X n := by
+    x ∈ CFSG.perfectResidual X ↔ ∀ n : ℕ, x ∈ Subgroup.derivedSeries X n := by
   unfold CFSG.perfectResidual
   rw [Subgroup.mem_iInf]
 
@@ -1959,7 +1959,7 @@ theorem burnsideJ27_perfectResidual_equiv {X Y : Type*} [Group X] [Group Y] (e :
     e x ∈ CFSG.perfectResidual Y ↔ x ∈ CFSG.perfectResidual X := by
   rw [burnsideJ27_mem_perfectResidual_iff, burnsideJ27_mem_perfectResidual_iff]
   refine forall_congr' fun n => ?_
-  have h := map_derivedSeries_eq (f := e.toMonoidHom) e.surjective n
+  have h := Subgroup.map_derivedSeries_eq (f := e.toMonoidHom) e.surjective n
   rw [← h]
   constructor
   · intro hx
@@ -1975,7 +1975,7 @@ theorem burnsideJ27_perfectResidual_eq {X : Type*} [Group X] (P : Subgroup X) (h
   apply le_antisymm
   · unfold CFSG.perfectResidual
     refine le_trans (iInf_le _ 1) ?_
-    rw [derivedSeries_one]
+    rw [Subgroup.derivedSeries_one]
     exact hd
   · unfold CFSG.perfectResidual
     apply le_iInf
@@ -1983,9 +1983,9 @@ theorem burnsideJ27_perfectResidual_eq {X : Type*} [Group X] (P : Subgroup X) (h
     induction n with
     | zero => exact le_top
     | succ n ih =>
-      rw [derivedSeries_succ]
+      rw [Subgroup.derivedSeries_succ]
       calc P = ⁅P, P⁆ := hP.symm
-        _ ≤ ⁅derivedSeries X n, derivedSeries X n⁆ := Subgroup.commutator_mono ih ih
+        _ ≤ ⁅Subgroup.derivedSeries X n, Subgroup.derivedSeries X n⁆ := Subgroup.commutator_mono ih ih
 
 @[expose] def burnsideJ27_conjEquiv {G : Type} [Group G] {X₁ X₂ : Subgroup G} (l : G)
     (h : ∀ x : G, x ∈ X₂ ↔ l⁻¹ * x * l ∈ X₁) : ↥X₁ ≃* ↥X₂ where
@@ -4995,7 +4995,7 @@ open CFSG.Quasithin.RuType CFSG.QuasithinUnique CFSG.QuasithinUnique.A6Facts in
 theorem burnsideJ27_ncard_code (L : List (List ℕ)) (hL : ∀ c ∈ L, c ∈ Core.autL)
     (hn : L.Nodup) : Set.ncard {σ : P10 | code σ ∈ L} = L.length := by
   classical
-  have himg : code '' {σ : P10 | code σ ∈ L} = (↑L.toFinset : Set (List ℕ)) := by
+  have himg : A6Facts.code '' {σ : P10 | code σ ∈ L} = (↑L.toFinset : Set (List ℕ)) := by
     ext c
     constructor
     · rintro ⟨σ, hσ, rfl⟩
@@ -5204,7 +5204,8 @@ open CFSG.Quasithin CFSG.Quasithin.RuType CFSG.LieType.BorelTits CFSG.QuasithinU
 theorem burnsideJ27_mem_Wsub {y : M.GP} :
     y ∈ burnsideJ27_Wsub M ↔ y * M.zP = M.zP * y ∧ (y : G) ∈ M.K := by
   unfold burnsideJ27_Wsub burnsideJ27_Csub
-  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf]
+  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+    Subgroup.mem_subgroupOf]
 
 open CFSG.Quasithin CFSG.Quasithin.RuType CFSG.LieType.BorelTits CFSG.QuasithinUnique CFSG.QuasithinUnique.A6Facts in
 theorem burnsideJ27_HB_le_GP : M.HB ≤ M.GP := (inf_le_right).trans M.GB_le_GP

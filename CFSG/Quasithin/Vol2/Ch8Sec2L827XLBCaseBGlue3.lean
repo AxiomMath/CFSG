@@ -37,7 +37,7 @@ theorem tau_eq_one_of_mem_XiY_glue3 {Λ O W₀ W₁ X : Subgroup G} {W : Type} [
     group
   have h1 : τ y (π w) = π ⟨(y : G) * (w : G) * (y : G)⁻¹, hw1⟩ :=
     hequiv y w ⟨(y : G) * (w : G) * (y : G)⁻¹, hw1⟩ rfl
-  rw [LinearEquiv.coe_one, id_eq, h1, hprod, hadd, hpc, zero_add]
+  rw [FunLike.coe_one_eq_id, id_eq, h1, hprod, hadd, hpc, zero_add]
 
 theorem q_one_glue3 {X : Subgroup G} {E : Type} [AddCommGroup E] {q : X → E}
     (hq_add : ∀ x y : X, q (x * y) = q x + q y) : q 1 = 0 := by
@@ -154,11 +154,11 @@ theorem fixed_zero_glue3 {Λ' O W₀ W₁ X X₁ : Subgroup G} {W' : Type} [AddC
     have hwx := hw ⟨(l : G)⁻¹ * (x : G) * (l : G), hx'⟩
     calc (τ' ⟨(x : G), hXΛ x.2⟩ : W' ≃ₗ[ZMod 2] W') (τ' l w)
         = (τ' (⟨(x : G), hXΛ x.2⟩ * l) : W' ≃ₗ[ZMod 2] W') w := by
-          rw [map_mul, LinearEquiv.mul_apply]
+          rw [map_mul, mul_apply_eq_comp]
       _ = (τ' (l * ⟨(l : G)⁻¹ * (x : G) * (l : G), hXΛ hx'⟩) : W' ≃ₗ[ZMod 2] W') w := by
           rw [e]
       _ = τ' l ((τ' ⟨(l : G)⁻¹ * (x : G) * (l : G), hXΛ hx'⟩ : W' ≃ₗ[ZMod 2] W') w) := by
-          rw [map_mul, LinearEquiv.mul_apply]
+          rw [map_mul, mul_apply_eq_comp]
       _ = τ' l w := by rw [hwx]
   have hSne : S ≠ ⊤ := by
     have hex : ¬ (∀ w₁ ∈ W₁, ∀ x₁ ∈ X₁, ⁅w₁, x₁⁆ ∈ W₀) :=
@@ -249,8 +249,8 @@ theorem conjLEGlue2_sq_glue3 {X : Subgroup G} {E : Type} [AddCommGroup E] {q : X
   rw [conjLEGlue2_one p hq hq_add hker (Subgroup.mul_mem _ hvN hvN) hvv] at h
   have h2 : (conjLEGlue2 p hq hq_add hker hvN * conjLEGlue2 p hq hq_add hker hvN) e = e := by
     rw [← h]
-    simp only [LinearEquiv.coe_one, id_eq]
-  rw [LinearEquiv.mul_apply] at h2
+    simp only [FunLike.coe_one_eq_id, id_eq]
+  rw [mul_apply_eq_comp] at h2
   exact h2
 
 end CFSG.Quasithin.H13.L827X.LBCaseBGlue3

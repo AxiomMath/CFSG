@@ -154,7 +154,7 @@ theorem exc_card_pos_odd {τ : Tag} {Ψ : Set (Fin τ.rank → ℤ)} (hΨ : IsRo
     rw [Set.fintypeCard_eq_ncard, hfixP]
     simp
   have hmod := Equiv.Perm.card_fixedPoints_modEq (f := excKindTheta γ P hθmem) (p := 2) (n := 1)
-    (by simpa using hθ2)
+    (by rw [pow_one]; exact hθ2)
   have hcardP_odd : Odd (Fintype.card ↥P) := by
     rw [Nat.ModEq, hcardFix] at hmod
     rw [Nat.odd_iff]

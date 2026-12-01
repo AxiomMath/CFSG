@@ -20,7 +20,7 @@ theorem four_le_card_centralizer_dihedral (c : DihedralGroup 4) (hc : c * c = 1)
         Set (DihedralGroup 4)) =
         ↑(Finset.univ.filter (fun y : DihedralGroup 4 => y * c = c * y)) := by
       ext y
-      simp [Subgroup.mem_centralizer_singleton_iff]
+      simp [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     show Nat.card ((Subgroup.centralizer ({c} : Set (DihedralGroup 4)) :
       Subgroup (DihedralGroup 4)) : Set (DihedralGroup 4)) = _
     rw [h3]

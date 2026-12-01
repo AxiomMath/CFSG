@@ -29,7 +29,7 @@ theorem exists_map_list {l l' : List (Fin N)} (hl : l.Nodup) (hl' : l'.Nodup)
   obtain ⟨σ, hσ⟩ := MulAction.isMultiplyPretransitive_iff.1 hk x y
   refine ⟨φ.symm σ, List.ext_getElem (by simp [hlen]) fun i h1 h2 => ?_⟩
   have := congrArg (fun f : Fin l.length ↪ Fin N => f ⟨i, by simpa using h1⟩) hσ
-  simp only [Function.Embedding.smul_apply] at this
+  simp only [smul_apply] at this
   rw [List.getElem_map]
   have e : ∀ k, pm φ (φ.symm σ) k = (σ : Perm (Fin N)) k := fun k => by simp [pm]
   rw [e]

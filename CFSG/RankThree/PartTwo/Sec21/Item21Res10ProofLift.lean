@@ -121,7 +121,7 @@ theorem bar_data {L B : Subgroup G} (hBL : B ≤ L) (hB3 : IsPGroup 3 B) (hB9 : 
         hK27]
     have hle : K'.map π ≤ centralizer ({π d'} : Set (lBar L)) := by
       rintro _ ⟨k, hk, rfl⟩
-      rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext (mem_centralizer_singleton_iff.mp (hKC (mem_subgroupOf.mp hk)))
     exact hcard ▸ card_dvd_of_le hle
@@ -300,7 +300,7 @@ theorem commutator_mem_theta_lift (h415 : Sec4.Item4_15) {L B : Subgroup G}
   have hYbar2 : IsPGroup 2 Ybar := hY'2.map π
   have hYbare : Ybar ≤ centralizer ({π e'} : Set (lBar L)) := by
     rintro _ ⟨y, hy, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext ((mem_centralizer_iff.mp heY) y (mem_subgroupOf.mp hy))
   have hBYbar : (B.subgroupOf L).map π ≤ normalizer (Ybar : Set (lBar L)) := by

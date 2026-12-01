@@ -44,7 +44,7 @@ private theorem ne_one_of_finrank_commSpace_ne_zero {s : V ≃ₗ[K] V}
   rintro rfl
   refine h (Submodule.finrank_eq_zero.mpr (eq_bot_iff.mpr fun y hy => ?_))
   obtain ⟨x, rfl⟩ := mem_commSpace.mp hy
-  rw [Submodule.mem_bot, LinearEquiv.coe_one, id, sub_self]
+  rw [Submodule.mem_bot, FunLike.coe_one_eq_id, id, sub_self]
 
 private theorem exists_orderOf_of_same_type (hQ : (polarBilin Q).Nondegenerate)
     {s t : V ≃ₗ[K] V} (hsO : s ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hs : orderOf s = 2)

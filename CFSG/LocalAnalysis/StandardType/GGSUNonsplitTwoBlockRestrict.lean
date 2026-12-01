@@ -133,7 +133,7 @@ theorem exists_mem_restrict (hA : MaxElemAb p A) {W : Submodule K (Fin n → K)}
     apply lin_injective
     rw [lin_mul, lin_mul, hlin]
     refine (restrictElt_comm hW _ (hWA a ha) (horth a ha) fun w _ => ?_).symm
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← lin_mul, ← lin_mul, hA.comm a ha c hc]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← lin_mul, ← lin_mul, hA.comm a ha c hc]
   · intro w hw
     rw [hlin]
     exact restrictElt_apply_of_mem hW _ hw

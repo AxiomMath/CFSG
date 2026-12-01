@@ -39,7 +39,7 @@ theorem semisimple_operator_eq_scalar_of_single_eigenvalue
       exact bot_le
   ext vector
   have member : vector ∈ operator.eigenspace scalar := by rw [eigenspace_top]; trivial
-  simpa only [LinearMap.smul_apply, Module.End.one_apply] using Module.End.mem_eigenspace_iff.mp member
+  simpa only [LinearMap.smul_apply, one_apply_eq_self] using Module.End.mem_eigenspace_iff.mp member
 
 theorem finite_order_integral_trace_ratio_scalar_alternative
     {VectorType : Type vectorUniverse} [AddCommGroup VectorType] [Module ℂ VectorType]

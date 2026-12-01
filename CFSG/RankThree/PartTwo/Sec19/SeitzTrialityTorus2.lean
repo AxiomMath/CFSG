@@ -22,8 +22,7 @@ theorem exists_sl2_involution {k : Type*} [Field k] (h2 : (2 : k) = 0) :
   · apply Subtype.ext
     rw [pow_two, Matrix.SpecialLinearGroup.coe_mul]
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [t, Matrix.mul_apply, Fin.sum_univ_two]
-    all_goals first | exact h2'
+    fin_cases i <;> fin_cases j <;> simp [t, Matrix.mul_apply, Fin.sum_univ_two, h2']
   · intro h
     have := congrArg (fun y : Matrix.SpecialLinearGroup (Fin 2) k =>
       (y : Matrix (Fin 2) (Fin 2) k) 0 1) h

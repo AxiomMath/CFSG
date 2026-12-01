@@ -17,8 +17,7 @@ theorem odd_exceptionalOrders_psu_four {p k : ℕ} (hp2 : p ≠ 2) :
     Odd ((exceptionalOrders .PSU 4 p k).1 * (exceptionalOrders .PSU 4 p k).2) := by
   have h : Odd (exceptionalOrders .PSU 4 p k).1 ∧ Odd (exceptionalOrders .PSU 4 p k).2 := by
     unfold exceptionalOrders
-    split <;> simp_all
-    all_goals decide
+    split <;> simp_all; decide
   exact h.1.mul h.2
 
 namespace Config

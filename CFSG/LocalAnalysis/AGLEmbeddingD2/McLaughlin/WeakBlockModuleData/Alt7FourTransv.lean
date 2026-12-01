@@ -35,7 +35,7 @@ theorem rank_one_sandwich (α β : Module.End (ZMod 2) Q)
     ext x
     obtain ⟨c, hc⟩ := hv ⟨α x, ⟨x, rfl⟩⟩
     have hc' : α x = c • (v : Q) := (congrArg Subtype.val hc).symm
-    simp only [Module.End.mul_apply, LinearMap.smul_apply]
+    simp only [mul_apply_eq_comp, LinearMap.smul_apply]
     rw [hc', map_smul, map_smul, hd', smul_smul, smul_smul, mul_comm]
   rcases (by decide : ∀ d : ZMod 2, d = 0 ∨ d = 1) d with rfl | rfl
   · right; rw [zero_smul] at key; exact key
@@ -50,8 +50,8 @@ theorem finrank_range_nilMap_conj_le (ρ : Representation (ZMod 2) G Q) [Finite 
     rintro _ ⟨v, rfl⟩
     refine ⟨nilMap ρ t (ρ c⁻¹ v), ⟨ρ c⁻¹ v, rfl⟩, ?_⟩
     have h1 : ρ c (ρ c⁻¹ v) = v := by
-      rw [← Module.End.mul_apply, ← map_mul]; simp
-    simp only [nilMap_apply, map_sub, h1, map_mul, Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, ← map_mul]; simp
+    simp only [nilMap_apply, map_sub, h1, map_mul, mul_apply_eq_comp]
   exact (Submodule.finrank_mono hle).trans (Submodule.finrank_map_le _ _)
 
 theorem finrank_range_nilMap_isConj [Finite Q] (ρ : Representation (ZMod 2) G Q) {a b : G}

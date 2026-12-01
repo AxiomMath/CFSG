@@ -16,7 +16,7 @@ theorem nonempty_equiv_mclP
   obtain ⟨e⟩ := hK
   have := hs
   have : IsSimpleGroup TauCeti.SporadicName.McL.Group := e.symm.isSimpleGroup
-  obtain ⟨β⟩ := CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_McL
+  obtain ⟨β⟩ := CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_McL this
   exact ⟨(e.trans β).trans mclPermEquiv⟩
 
 theorem sylowCube_of_isMcL

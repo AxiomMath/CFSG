@@ -30,7 +30,7 @@ theorem exists_smul_of_mul_self_eq_one [FiniteDimensional k V] (hV : Module.finr
   have hb1 : b 1 = T v := by simp [b]
   have h0 : T (b 0) = b 1 := by rw [hb0, hb1]
   have h1 : T (b 1) = b 0 := by
-    rw [hb1, hb0, ← Module.End.mul_apply, hT, Module.End.one_apply]
+    rw [hb1, hb0, ← mul_apply_eq_comp, hT, one_apply_eq_self]
   have e00 : LinearMap.toMatrix b b T 0 0 = 0 := by
     rw [LinearMap.toMatrix_apply, h0, b.repr_self]
     simp

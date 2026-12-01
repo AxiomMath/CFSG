@@ -28,10 +28,10 @@ theorem good45_conj (g : Co1) {a b c : Co1} {v : Fin 24 → ZMod 2} (h : Good45 
   have key : ∀ (c : Co1) (p : Fin 24 → ZMod 2),
       co1Act (g * c * g⁻¹) (co1Act g p) = co1Act g (co1Act c p) := fun c p => by
     calc co1Act (g * c * g⁻¹) (co1Act g p) = (co1Act (g * c * g⁻¹) * co1Act g) p :=
-          (Module.End.mul_apply _ _ _).symm
+          (mul_apply_eq_comp _ _ _).symm
       _ = co1Act (g * c * g⁻¹ * g) p := by rw [← map_mul]
       _ = co1Act (g * c) p := by rw [show g * c * g⁻¹ * g = g * c by group]
-      _ = co1Act g (co1Act c p) := by rw [map_mul, Module.End.mul_apply]
+      _ = co1Act g (co1Act c p) := by rw [map_mul, mul_apply_eq_comp]
   refine ⟨Leech.co1Act_mem_co1Orbit hv g, ⟨co1Act g p₁, ?_⟩, ⟨co1Act g p₂, ?_⟩,
     ⟨co1Act g p₃, ?_⟩⟩
   · rw [key, ← map_add, ← h₁]
@@ -43,7 +43,7 @@ theorem UK45.conj {nw : ℕ} {a b : Co1} (h : UK45 nw a b) (g : Co1) :
   obtain ⟨v₁, v₂, hne, h1, h2⟩ := h
   have hprod : g * a * g⁻¹ * (g * b * g⁻¹) = g * (a * b) * g⁻¹ := by group
   have hinv : ∀ u : Fin 24 → ZMod 2, co1Act g⁻¹ (co1Act g u) = u := fun u => by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   refine ⟨co1Act g v₁, co1Act g v₂, fun hn e => hne hn (by rw [← hinv v₁, ← hinv v₂, e]), ?_, ?_⟩
   · rw [hprod]
     exact good45_conj g h1

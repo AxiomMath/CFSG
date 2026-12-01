@@ -59,8 +59,9 @@ theorem c23a_block_card_eq {L : Subgroup (MulAut V)} {E Z : Subgroup V}
 theorem c23a_block_rk_eq [Finite V] {L : Subgroup (MulAut V)} {E Z : Subgroup V}
     (h : C23ABlock L E Z) : rk ↥E = 3 + rk ↥Z := by
   unfold rk
-  rw [c23a_block_card_eq h, padicValNat.mul (by norm_num) Nat.card_pos.ne',
-    padicValNat.prime_pow]
+  rw [c23a_block_card_eq h, Nat.padicValNat_def,
+    Nat.multiplicity_mul (by norm_num) Nat.card_pos.ne', Nat.multiplicity_prime_pow,
+    Nat.padicValNat_def]
 
 theorem c23a_eq_one_of_fix {L : Subgroup (MulAut V)} {E Z : Subgroup V} (h : C23ABlock L E Z)
     {l : MulAut V} (hl : l ∈ L) (hfix : ∀ e ∈ E, l e = e) : l = 1 := by

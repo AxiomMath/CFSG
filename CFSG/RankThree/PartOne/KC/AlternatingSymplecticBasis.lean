@@ -128,7 +128,7 @@ theorem exists_isSymplecticBasis_of_apply_eq_one (hB : B.IsAlt) (hBn : B.Nondege
     (hB.restrict_nondegenerate_orthogonal_span_pair (e := b) (f := a) hab hBn)
   have hc' : ∀ x y, B (c x) (c y) = Matrix.J (Fin m) K x y := fun x y => by
     rw [← hc, BilinForm.toMatrix_apply, BilinForm.restrict_apply, LinearMap.domRestrict_apply]
-  obtain ⟨d, hd, hdd⟩ := hB.exists_basis_apply_eq_J_of_basis_orthogonal_span_pair hBn
+  obtain ⟨d, hd, hdd⟩ := hB.exists_basis_apply_eq_J_of_basis_orthogonal_span_pair
     (e := b) (f := a) hab c hc'
   refine ⟨m, d.reindex (Equiv.sumComm (Fin (m + 1)) (Fin (m + 1))), ?_,
     isSymplecticBasis_reindex_sumComm hd, ?_, ?_⟩

@@ -24,7 +24,8 @@ open CFSG.Open CFSG.Timmesfeld CFSG.Timmesfeld.Orders
 theorem rcs_part_ge {p M m k : ℕ} (hp : p.Prime) (hM : M ≠ 0) (hk : p ^ k ∣ M)
     (hpm : p ^ padicValNat p M ∣ m) : p ^ k ∣ m := by
   have := Fact.mk hp
-  exact (pow_dvd_pow p ((padicValNat_dvd_iff_le hM).mp hk)).trans hpm
+  rw [Nat.padicValNat_def] at hpm
+  exact (pow_dvd_pow p ((multiplicity_dvd_iff_le hM).mp hk)).trans hpm
 
 theorem rcs_not_zD4_four {f : ℕ} (hf : 0 < f) : ¬ zD4 f (f * 4) := by
   have h := rcs_zD4_mul hf (b := 1) (t := 4)

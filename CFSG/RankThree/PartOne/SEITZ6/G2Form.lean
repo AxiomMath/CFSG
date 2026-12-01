@@ -252,13 +252,13 @@ theorem jForm_yOp_comm (i : Fin (Tag.rank .G2)) (c : K) (x y : RootModule .G2 K)
 
 theorem jForm_xOp (i : Fin (Tag.rank .G2)) (c : K) (x y : RootModule .G2 K) :
     jForm K (xOp .G2 K i c x) (xOp .G2 K i c y) = jForm K x y := by
-  rw [jForm_xOp_comm, ← Module.End.mul_apply (xOp .G2 K i c) (xOp .G2 K i c) y,
+  rw [jForm_xOp_comm, ← mul_apply_eq_comp (xOp .G2 K i c) (xOp .G2 K i c) y,
     xOp_mul_xOp (upTransport .G2), CharTwo.add_self_eq_zero, xOp_zero]
   rfl
 
 theorem jForm_yOp (i : Fin (Tag.rank .G2)) (c : K) (x y : RootModule .G2 K) :
     jForm K (yOp .G2 K i c x) (yOp .G2 K i c y) = jForm K x y := by
-  rw [jForm_yOp_comm, ← Module.End.mul_apply (yOp .G2 K i c) (yOp .G2 K i c) y,
+  rw [jForm_yOp_comm, ← mul_apply_eq_comp (yOp .G2 K i c) (yOp .G2 K i c) y,
     yOp_mul_yOp (downTransport .G2), CharTwo.add_self_eq_zero, yOp_zero]
   rfl
 
@@ -270,7 +270,7 @@ end Invariance
       jForm K x y}
   mul_mem' := by
     intro a b ha hb x y
-    rw [Units.val_mul, Module.End.mul_apply, Module.End.mul_apply, ha, hb]
+    rw [Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, ha, hb]
   one_mem' := by
     intro x y
     simp
@@ -278,7 +278,7 @@ end Invariance
     intro a ha x y
     have h1 : ∀ z : RootModule .G2 K, (a : Module.End K (RootModule .G2 K))
         (((a⁻¹ : ModGL .G2 K) : Module.End K (RootModule .G2 K)) z) = z := fun z => by
-      rw [← Module.End.mul_apply, Units.mul_inv]
+      rw [← mul_apply_eq_comp, Units.mul_inv]
       rfl
     have := ha (((a⁻¹ : ModGL .G2 K) : Module.End K (RootModule .G2 K)) x)
       (((a⁻¹ : ModGL .G2 K) : Module.End K (RootModule .G2 K)) y)

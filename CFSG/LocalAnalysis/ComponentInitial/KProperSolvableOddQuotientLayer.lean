@@ -83,15 +83,16 @@ theorem kProper_solvable_odd_quotient_ordinary_local_image_enters_two_layer
       centralizer ({t} : Set (G ⧸ R)) := by
     refine le_antisymm ?_ ?_
     · rintro _ ⟨y, hy, rfl⟩
-      have hy' := Subgroup.mem_centralizer_singleton_iff.1 hy
+      have hy' : Commute y ((QuotientGroup.mk' N) z) :=
+        Subgroup.mem_centralizer_singleton_iff.1 hy
       refine Subgroup.mem_centralizer_singleton_iff.2 ?_
-      rw [ht_def, ← hf, ← map_mul, ← map_mul, hy']
+      exact hy'.map f
     · rw [← hCR, ← hfcomp, ← Subgroup.map_map]
       refine Subgroup.map_mono ?_
       rintro _ ⟨g, hg, rfl⟩
-      have hg' := Subgroup.mem_centralizer_singleton_iff.1 hg
+      have hg' : Commute g z := Subgroup.mem_centralizer_singleton_iff.1 hg
       refine Subgroup.mem_centralizer_singleton_iff.2 ?_
-      rw [← map_mul, ← map_mul, hg']
+      exact hg'.map (QuotientGroup.mk' N)
   have hJmap : (L.map (QuotientGroup.mk' N)).map f = L.map πR := by
     rw [Subgroup.map_map, hfcomp]
   have hJsub : CFSG.Assembly.IsSubnormal (L.map πR) (centralizer ({t} : Set (G ⧸ R))) := by
@@ -111,10 +112,11 @@ theorem kProper_solvable_odd_quotient_ordinary_local_image_enters_two_layer
     have hq := (AssemblyBPredicates.isQuasisimple_iff_native _).1 hLc.2.2
     rw [hLbot, Subgroup.map_bot] at hq
     obtain ⟨-, hsimple, -⟩ := hq
-    have : Subsingleton (⊥ : Subgroup (G ⧸ N)) := inferInstance
+    have hsub : Subsingleton (↥(⊥ : Subgroup (G ⧸ N)) ⧸ center (⊥ : Subgroup (G ⧸ N))) :=
+      Quotient.instSubsingletonQuotient _
     exact hsimple.toNontrivial.exists_pair_ne.elim fun a ha => by
       obtain ⟨b, hb⟩ := ha
-      exact hb (Subsingleton.elim _ _)
+      exact hb (hsub.elim _ _)
   have hJq : CFSG.Assembly.IsQuasisimple (L.map πR) := by
     have hq := (AssemblyBPredicates.isQuasisimple_iff_native _).1 hLc.2.2
     rcases quasisimple_homomorphic_images hq (f.comp (L.map (QuotientGroup.mk' N)).subtype) with

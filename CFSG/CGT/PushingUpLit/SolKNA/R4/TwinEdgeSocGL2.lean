@@ -88,10 +88,10 @@ theorem soc_commute_of_center {H : Type} [Group H] {S M : Subgroup H} [S.Normal]
     ∀ s ∈ S, m * s = s * m := by
   have hmemS : ∀ s : S, ⁅m, (s : H)⁆ ∈ S := fun s => by
     rw [commutatorElement_def]
-    exact S.mul_mem (Subgroup.Normal.conj_mem inferInstance (s : H) s.2 m) (S.inv_mem s.2)
+    exact S.mul_mem (Subgroup.Normal.conj_mem (s : H) s.2 m) (S.inv_mem s.2)
   have hmemM : ∀ s : S, ⁅m, (s : H)⁆ ∈ M := fun s => by
     have h1 : (s : H) * m⁻¹ * (s : H)⁻¹ ∈ M :=
-      Subgroup.Normal.conj_mem inferInstance m⁻¹ (M.inv_mem hm) (s : H)
+      Subgroup.Normal.conj_mem m⁻¹ (M.inv_mem hm) (s : H)
     have e : ⁅m, (s : H)⁆ = m * ((s : H) * m⁻¹ * (s : H)⁻¹) := by
       rw [commutatorElement_def]
       group
@@ -122,7 +122,7 @@ theorem soc_commute_of_center {H : Type} [Group H] {S M : Subgroup H} [S.Normal]
   have hperf : commutator (↥S) = ⊤ := hQ.1.commutator_eq_top
   have htop : (⊤ : Subgroup (↥S)) ≤ ψ.ker := by
     rw [← hperf]
-    exact Abelianization.commutator_subset_ker ψ
+    exact Group.Abelianization.commutator_le_ker ψ
   intro s hs
   have hψ : ψ ⟨s, hs⟩ = 1 := MonoidHom.mem_ker.mp (htop (Subgroup.mem_top _))
   have h1 : ⁅m, s⁆ = 1 := congrArg (fun x : ↥(Subgroup.center S) => ((x : S) : H)) hψ

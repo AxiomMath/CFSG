@@ -120,7 +120,7 @@ theorem card_nor_conjBy (k : G) (H : Subgroup G) :
   rw [← h, Subgroup.card_map_of_injective (MulAut.conj k).injective]
 
 theorem factorization_168 : (168 : ℕ).factorization 3 = 1 := by
-  rw [Nat.factorization_def _ Nat.prime_three]
+  rw [Nat.factorization_def _ Nat.prime_three, ← Nat.padicValNat_def]
   decide +kernel
 
 theorem card_nor_of_card_three {P : Subgroup G3} (hP : Nat.card P = 3) :

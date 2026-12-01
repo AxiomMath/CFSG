@@ -47,13 +47,13 @@ theorem eqOneOfCommutesOdd_holds :
     | zero => intro x; simp
     | succ k ih =>
       intro x
-      rw [pow_succ T k, pow_succ (T : E →ₗ[K] E) k, Module.End.mul_apply]
+      rw [pow_succ T k, pow_succ (T : E →ₗ[K] E) k, mul_apply_eq_comp]
       exact ih (T x)
   have hPm : (T : E →ₗ[K] E) ^ m = 1 := by
     apply LinearMap.ext
     intro x
     have h1 : (T ^ m) x = x := DFunLike.congr_fun hTm x
-    rw [Module.End.one_apply, ← hTpow m x, h1]
+    rw [one_apply_eq_self, ← hTpow m x, h1]
   have hpowT' : ∀ k : ℕ, T' ^ k = (α⁻¹ ^ k) • (T : E →ₗ[K] E) ^ k := by
     subst hT'
     intro k
@@ -67,12 +67,12 @@ theorem eqOneOfCommutesOdd_holds :
       one_smul]
   have hinf := ker_inf_range_eq_bot_of_pow_eq_one (hm.mul hodd) hT'N
   have hbker : b ∈ LinearMap.ker (T' - 1) := by
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, hT'b, sub_self]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, hT'b, sub_self]
   have hSinv : ∀ g ∈ Λ, ∀ v ∈ LinearMap.range (T' - 1), g v ∈ LinearMap.range (T' - 1) := by
     intro g hg v hv
     obtain ⟨u, rfl⟩ := LinearMap.mem_range.mp hv
     refine LinearMap.mem_range.mpr ⟨g u, ?_⟩
-    rw [LinearMap.sub_apply, LinearMap.sub_apply, Module.End.one_apply, Module.End.one_apply,
+    rw [LinearMap.sub_apply, LinearMap.sub_apply, one_apply_eq_self, one_apply_eq_self,
       map_sub, hT'g g hg u]
   have hSbot : LinearMap.range (T' - 1) = ⊥ := by
     by_contra hS0
@@ -95,7 +95,7 @@ theorem eqOneOfCommutesOdd_holds :
   have hfixT' : ∀ x, T' x = x := by
     intro x
     have hx : (T' - 1) x ∈ LinearMap.range (T' - 1) := LinearMap.mem_range_self _ x
-    rw [hSbot, Submodule.mem_bot, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hx
+    rw [hSbot, Submodule.mem_bot, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hx
     exact hx
   have hTx : ∀ x, T x = α • x := by
     intro x

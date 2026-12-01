@@ -415,7 +415,7 @@ theorem mem_closure_unitaryTransvections_of_finrank_two (h : UnitaryFieldData p 
       exact ha0 this.symm
     have hg' : hermTransvectionGL B hb c * g ∈ Submonoid.closure (unitaryTransvections h B) := by
       refine key _ (Subgroup.mul_mem _ hT hg) ?_
-      rw [Units.val_mul, Module.End.mul_apply, coe_hermTransvectionGL, hermTransvection_apply,
+      rw [Units.val_mul, mul_apply_eq_comp, coe_hermTransvectionGL, hermTransvection_apply,
         map_add, map_smul, hγ, hab, smul_eq_mul, mul_one, zero_add]
       exact mul_ne_zero hc0 hα0
     have hgeq : g = hermTransvectionGL B hb (-c) * (hermTransvectionGL B hb c * g) := by

@@ -162,7 +162,7 @@ private theorem map_dg3 (σ : K ≃+* K) {j : ℕ} (hj : ∀ x : K, σ x = x ^ 2
   have hy : σ (y : K) = ((y ^ 2 ^ j : Kˣ) : K) := by rw [hj, Units.val_pow_eq_pow_val]
   ext i k
   rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_dg3, coe_dg3]
-  fin_cases i <;> fin_cases k <;> simp [RingHom.mapMatrix_apply, hx, hy]
+  fin_cases i <;> fin_cases k <;> simp [hx, hy]
 
 omit [Finite K] in
 private theorem gammaZero_dt (x : Kˣ) : gammaZero K (uc22s218_l3_dt K x) = uc22s218_l3_dt K x := by

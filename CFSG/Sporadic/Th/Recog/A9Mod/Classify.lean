@@ -2,7 +2,7 @@ module
 
 public import CFSG.Sporadic.Th.Recog.A9Mod.NormalForm
 public import Certificates.Certificate687010
-public import TauCeti.LinearAlgebra.GeneralLinearGroup.Congr
+public import TauCeti.Algebra.Module.Equiv.AutCongr
 
 public section
 
@@ -51,7 +51,7 @@ theorem classify_of_nf (ρ : alternatingGroup (Fin 9) →* (V8 ≃ₗ[ZMod 2] V8
     have := LinearMap.congr_fun (intertwine (endHom ρ) (endHom rho8a) (toLin p)
       ⟨aPerm, aPerm_mem⟩ ⟨bPerm, bPerm_mem⟩ closure_aPerm_bPerm
       (by rw [endHom_rho8a_a, ← ha, wordA_spec]) (by rw [endHom_rho8a_b, ← hb, wordB_spec]) x) v
-    rwa [Module.End.mul_apply, Module.End.mul_apply, endHom_apply, endHom_apply] at this
+    rwa [mul_apply_eq_comp, mul_apply_eq_comp, endHom_apply, endHom_apply] at this
   · right
     left
     intro x v
@@ -63,14 +63,14 @@ theorem classify_of_nf (ρ : alternatingGroup (Fin 9) →* (V8 ≃ₗ[ZMod 2] V8
     have hτb : τ (evalA wordB') = toLin B2M := by rw [hτ, wordB'_conj, endHom_rho8a_b]
     have := LinearMap.congr_fun (intertwine (endHom ρ) τ (toLin p) _ _ closure_wordA_wordB'
       (by rw [hτa, ha]) (by rw [hτb, hb]) x) v
-    rwa [Module.End.mul_apply, Module.End.mul_apply, endHom_apply, hτ, endHom_apply] at this
+    rwa [mul_apply_eq_comp, mul_apply_eq_comp, endHom_apply, hτ, endHom_apply] at this
   · right
     right
     intro x v
     have := LinearMap.congr_fun (intertwine (endHom ρ) (endHom rho8p) (toLin p)
       ⟨aPerm, aPerm_mem⟩ ⟨bPerm, bPerm_mem⟩ closure_aPerm_bPerm
       (by rw [endHom_rho8p_a, ← ha, wordA_spec]) (by rw [endHom_rho8p_b, ← hb, wordB_spec]) x) v
-    rwa [Module.End.mul_apply, Module.End.mul_apply, endHom_apply, endHom_apply] at this
+    rwa [mul_apply_eq_comp, mul_apply_eq_comp, endHom_apply, endHom_apply] at this
 
 end A9Mod
 

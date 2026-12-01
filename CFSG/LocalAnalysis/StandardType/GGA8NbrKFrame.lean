@@ -37,14 +37,14 @@ private noncomputable def a8kf_slFieldEquiv :
     have h' := congrArg
       (fun X : SpecialLinearGroup (Fin 9) (ZMod 2) =>
         ((X : Matrix (Fin 9) (Fin 9) (ZMod 2)) i j)) h
-    simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply] at h'
+    simp only [SpecialLinearGroup.map_apply_coe] at h'
     exact ε.injective h'
   · intro b
     refine ⟨SpecialLinearGroup.map ε.symm.toRingHom b, ?_⟩
     apply Subtype.ext
     apply Matrix.ext
     intro i j
-    simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    simp only [SpecialLinearGroup.map_apply_coe]
     simp
 
 private noncomputable def a8kf_slGL :

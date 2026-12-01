@@ -896,9 +896,10 @@ theorem modelSelQ2_adjointGroup_two_of {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 �
     ext y
     constructor
     · rintro ⟨g, hg, rfl⟩
-      have hg' : g * r = r * g := Subgroup.mem_centralizer_singleton_iff.1 hg
+      have hg' : Commute g r := Subgroup.mem_centralizer_singleton_iff.1 hg
       refine Subgroup.mem_inf.2 ⟨by rw [← hrange]; exact ⟨g, rfl⟩, ?_⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← hxd, ← map_mul, ← map_mul, hg']
+      rw [Subgroup.mem_centralizer_singleton_iff, ← hxd]
+      exact hg'.map ι
     · intro hy
       obtain ⟨hyΓ, hyC⟩ := Subgroup.mem_inf.1 hy
       obtain ⟨g, rfl⟩ : y ∈ ι.range := by rw [hrange]; exact hyΓ

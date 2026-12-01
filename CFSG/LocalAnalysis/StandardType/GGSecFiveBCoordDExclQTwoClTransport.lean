@@ -493,7 +493,7 @@ private theorem ggQTwoClPsi_injective [Finite G] {Bs K : Subgroup G}
 private theorem ggQTwoCl_swapEquiv_mul_self (t : ℕ) (i j : Fin t) :
     PlaneRaw.swapEquiv t i j * PlaneRaw.swapEquiv t i j = 1 := by
   ext u k
-  simp only [LinearEquiv.mul_apply, LinearEquiv.coe_one, id_eq, PlaneRaw.swapEquiv_apply]
+  simp only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq, PlaneRaw.swapEquiv_apply]
   have h : ∀ x : Fin t, Equiv.swap i j (Equiv.swap i j x) = x := fun x => by simp
   rw [h]
 

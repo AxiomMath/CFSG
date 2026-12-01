@@ -41,8 +41,8 @@ theorem mem_normalizer_comap_emb (e : ↥K ≃* H) {S : Subgroup A} {h : H}
 
 theorem emb_mem_centralizer_iff (e : ↥K ≃* H) (t h : H) :
     emb e h ∈ centralizer ({emb e t} : Set A) ↔ h ∈ centralizer ({t} : Set H) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, ← map_mul,
-    ← map_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+    commute_iff_eq, ← map_mul, ← map_mul]
   exact (emb_injective e).eq_iff
 
 theorem isPGroup_comap_emb (e : ↥K ≃* H) {p : ℕ} {S : Subgroup A} (hS : IsPGroup p ↥S) :

@@ -377,7 +377,7 @@ theorem exists_isBeta411_of_isC411 [Finite X] (hKF : AutPSL2FusionInput)
   set F := closure {t, w ^ (orderOf w / 2), z} ⊓ centralizer ({c} : Set X) with hF
   have hmemF : ∀ x, x ∈ F ↔ x ∈ closure {t, w ^ (orderOf w / 2), z} ∧ x * c = c * x := by
     intro x
-    rw [hF, Subgroup.mem_inf, mem_centralizer_singleton_iff]
+    rw [hF, Subgroup.mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
   have hzF : z ∈ F := (hmemF z).mpr ⟨hzX, by
     calc z * c = (c * z * c⁻¹) * c := by rw [hcz]
       _ = c * z := by group⟩

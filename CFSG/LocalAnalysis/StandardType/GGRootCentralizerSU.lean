@@ -259,7 +259,7 @@ theorem mem_ggOTwoPrime_of_ggCentChar_eq_one_su (hm : 1 ≤ m) (hcore : SUCorePr
   obtain ⟨v, hv, rfl⟩ := Subgroup.mem_map.mp hx
   refine Subgroup.mem_inf.mpr ⟨⟨v, rfl⟩, ?_⟩
   have hv' := Subgroup.mem_centralizer_singleton_iff.mp hv
-  exact Subgroup.mem_centralizer_singleton_iff.mpr (by rw [← map_mul, hv', map_mul])
+  exact Subgroup.mem_centralizer_singleton_iff.mpr (hv'.map ψ)
 
 theorem exists_zpowers_sup_ggOTwoPrime_su [Finite F] (hm : 1 ≤ m) (hcore : SUCoreProperty σ m)
     (ψ : SU σ (m + 1) →* G) (hker : ψ.ker ≤ Subgroup.center (SU σ (m + 1)))
@@ -306,7 +306,7 @@ open CFSG.Assembly.LowTwoRank
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {f m : ℕ} {G : Type} [Group G]
 
-theorem exists_zpowers_sup_ggOTwoPrime_of_longRoot [Fact (Nat.Prime 2)]
+theorem exists_zpowers_sup_ggOTwoPrime_of_longRoot
     (hF : Nat.card F = (2 ^ f) ^ 2) (hm : 3 ≤ m)
     (ψ : SU (unitaryInvolution F 2 f) (m + 1) →* G)
     (hker : ψ.ker ≤ Subgroup.center (SU (unitaryInvolution F 2 f) (m + 1)))

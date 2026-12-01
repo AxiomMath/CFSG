@@ -50,17 +50,26 @@ variable {K : Type} [Field K]
 theorem commute_g2r23_g2r12
     (x y : Multiplicative K) :
     Commute (rootHom g2r23 x) (rootHom g2r12 y) :=
-  commute_rootHom_of_pairCheck pairCheck_g2.1 x y
+  commute_rootHom_of_pairCheck (by
+    rw [show (g2r23 : Root .G2).1 = g2Vec [1, 0, 1] 0 from val_inv_smul_simpleRoot _ _,
+      show (g2r12 : Root .G2).1 = g2Vec [0, 1] 1 from val_inv_smul_simpleRoot _ _]
+    exact pairCheck_g2.1) x y
 
 theorem commute_g2r23_g2r13
     (x y : Multiplicative K) :
     Commute (rootHom g2r23 x) (rootHom g2r13 y) :=
-  commute_rootHom_of_pairCheck pairCheck_g2.2.1 x y
+  commute_rootHom_of_pairCheck (by
+    rw [show (g2r23 : Root .G2).1 = g2Vec [1, 0, 1] 0 from val_inv_smul_simpleRoot _ _,
+      show (g2r13 : Root .G2).1 = g2Vec [1] 0 from val_inv_smul_simpleRoot _ _]
+    exact pairCheck_g2.2.1) x y
 
 theorem commute_g2r12_g2r13
     (x y : Multiplicative K) :
     Commute (rootHom g2r12 x) (rootHom g2r13 y) :=
-  commute_rootHom_of_pairCheck pairCheck_g2.2.2 x y
+  commute_rootHom_of_pairCheck (by
+    rw [show (g2r12 : Root .G2).1 = g2Vec [0, 1] 1 from val_inv_smul_simpleRoot _ _,
+      show (g2r13 : Root .G2).1 = g2Vec [1] 0 from val_inv_smul_simpleRoot _ _]
+    exact pairCheck_g2.2.2) x y
 
 @[expose] noncomputable def g2RootProd :
     Multiplicative K × (Multiplicative K × Multiplicative K) →* adjointGroup .G2 K :=

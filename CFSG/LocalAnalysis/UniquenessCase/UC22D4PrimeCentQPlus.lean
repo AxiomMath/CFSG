@@ -79,7 +79,7 @@ theorem uc22d4_centShape_qplus {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (
       intro i j
       have h1 := congrArg (fun X : SL2 (orbitField TwistTag.D4 K₂ σ₂.toRingHom b) =>
         (X : Matrix (Fin 2) (Fin 2) (orbitField TwistTag.D4 K₂ σ₂.toRingHom b)) i j) h
-      simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+      simp only [Matrix.SpecialLinearGroup.map_apply_coe, 
         Matrix.map_apply] at h1
       exact (algebraMap (orbitFieldFixed σ₂.toRingHom τ.toRingHom b)
         (orbitField TwistTag.D4 K₂ σ₂.toRingHom b)).injective h1

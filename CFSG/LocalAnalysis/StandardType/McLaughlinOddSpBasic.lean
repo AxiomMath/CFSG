@@ -185,7 +185,7 @@ theorem trIn_pm (hp : p ≠ 2) (hβ : β.IsAlt) {x₁ x₂ : V} {ρ : Module.Dua
   have hβ11 : β x₁ x₁ = 0 := hβ.self_eq_zero x₁
   refine trIn_of_smul (two_ne_zero_of_ne_two hp) ⟨by rw [LinearMap.smul_apply, hρ₂, smul_zero],
     tA * tB * tC, H.mul_mem (H.mul_mem htA htB) htC, fun z => ?_⟩
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, htCx, htBx, htAx]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, htCx, htBx, htAx]
   simp only [map_add, map_sub, map_smul, LinearMap.add_apply, LinearMap.sub_apply,
     LinearMap.smul_apply, LinearMap.BilinForm.flip_apply, smul_eq_mul, hρ₁, hρ₂, hβ₂₁, hβ11]
   module

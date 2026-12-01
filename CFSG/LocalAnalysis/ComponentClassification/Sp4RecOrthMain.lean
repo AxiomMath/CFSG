@@ -278,14 +278,14 @@ theorem pairConfig_orthogonalProj_false {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 
     have hA₁ : ∀ v ∈ positiveSquareKernel A ((1 : Kˣ) : K), A v = ((1 : Kˣ) : K) • v := by
       intro v hv
       have h3 : (((1 : Kˣ) : K)⁻¹ • A.toLinearMap - (1 : Module.End K V)) v = 0 := hv
-      rw [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, sub_eq_zero,
+      rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, sub_eq_zero,
         Units.val_one, inv_one, one_smul] at h3
       rw [Units.val_one, one_smul]
       exact h3
     have hA₂ : ∀ v ∈ negativeSquareKernel A ((1 : Kˣ) : K), A v = (-((1 : Kˣ) : K)) • v := by
       intro v hv
       have h3 : (((1 : Kˣ) : K)⁻¹ • A.toLinearMap + (1 : Module.End K V)) v = 0 := hv
-      rw [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply,
+      rw [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self,
         add_eq_zero_iff_eq_neg, Units.val_one, inv_one, one_smul] at h3
       rw [Units.val_one, neg_one_smul]
       exact h3

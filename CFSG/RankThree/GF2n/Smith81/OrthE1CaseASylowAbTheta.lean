@@ -130,7 +130,7 @@ theorem theta_facts {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G} {t : 
       exact hB
     have hpt : phiG AM c (phiG AM t e) = phiG AM t (phiG AM c e) := by
       have := congrArg (fun f : AM.M₀.E ≃ₗ[AM.K] AM.M₀.E => f e) hcomm'
-      simpa [LinearEquiv.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     rw [hc0 e, map_add, map_smul, hc0 (phiG AM c e)] at hpt
     exact smul_right_injective _ hc₀ (add_left_cancel hpt)
   have hV : ∀ c ∈ C, ∀ v ∈ V, phiG AM c v ∈ V := fun c hc' v hv =>
@@ -179,7 +179,7 @@ theorem theta_facts {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G} {t : 
       intro e
       have hnm : phiG AM ((n * m : ↥N) : G) = phiG AM (n : G) * phiG AM (m : G) :=
         hψmul _ (hNC n.2) _ (hNC m.2)
-      rw [hnm, LinearEquiv.mul_apply, hcf m e, map_add, map_smul, hcf n e, hcf n (β e), hββ,
+      rw [hnm, mul_apply_eq_comp, hcf m e, map_add, map_smul, hcf n e, hcf n (β e), hββ,
         smul_zero, add_zero, add_smul]
       abel
     have hcfQ : ∀ n : ↥N, cf n = 0 ↔ (n : G) ∈ Q := by
@@ -258,7 +258,7 @@ theorem theta_facts {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G} {t : 
     have hyfix : ∀ v ∈ V, phiG AM y v = v := by
       intro v hv
       have h1 : phiG AM (n * y) v = phiG AM n (phiG AM y v) := by
-        rw [hψmul n (hNC hn) y (hXC hy), LinearEquiv.mul_apply]
+        rw [hψmul n (hNC hn) y (hXC hy), mul_apply_eq_comp]
       have h2 := hfixN n hn _ (hV y (hXC hy) v hv)
       exact h2.symm.trans (h1.symm.trans (hfix v hv))
     have hyQ : y ∈ Q := phiG_ker AM (hXH0 hy) (hcl3 (phiG AM y) (hmemX y hy) hyfix)

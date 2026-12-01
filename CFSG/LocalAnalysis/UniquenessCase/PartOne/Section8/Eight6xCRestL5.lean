@@ -53,10 +53,10 @@ theorem numerics_d4 {p f : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) (hf : 1 ≤ f)
     exact k1566l5b_sub_ne_zero hp hf heps
   have hkey : ¬ (3 : ℕ) ^ (padicValNat 3 (Int.natAbs ((p : ℤ) ^ f - eps)) + 1) ∣
       Int.natAbs ((p : ℤ) ^ f - eps) := by
-    have hk := pow_succ_padicValNat_not_dvd (p := 3)
+    have hk := pow_succ_multiplicity_not_dvd (p := 3)
       (n := Int.natAbs (eps * (p : ℤ) ^ f - 1)) hN
     rw [k1566l5b_natAbs_eq heps] at hk
-    exact hk
+    simpa [Nat.padicValNat_def] using hk
   intro hdvd
   refine hkey ?_
   have h1 := Int.natAbs_dvd_natAbs.mpr hdvd

@@ -153,7 +153,7 @@ theorem not_pointsIn_line_subset [Finite k] [Finite V] {Δ : Set (ℙ k V)} (hΔ
     exact hp
   have hevery : ∀ q : ℙ k V, q ∈ Δ := fun q => by
     have h := hU (Submodule.mem_top : q.rep ∈ ⊤)
-    have h' : Projectivization.mk k q.rep q.rep_nonzero ∈ Δ := h q.rep_nonzero
+    have h' : Projectivization.mk k q.rep q.rep_ne_zero ∈ Δ := h q.rep_ne_zero
     rwa [mk_rep] at h'
   obtain ⟨Δ', hΔ', Γ', hΓ', hne⟩ := C.exists_ne
   obtain ⟨q, hq⟩ := C.nonempty hΔ'

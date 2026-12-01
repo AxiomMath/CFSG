@@ -241,7 +241,7 @@ theorem vc_ne_one [Finite G] {H L : Subgroup G} {σ : G}
   have hHL : H ≤ L := by
     intro x hx
     have hc1 : x ∈ Subgroup.centralizer ({1} : Set G) :=
-      Subgroup.mem_centralizer_singleton_iff.mpr (by rw [mul_one, one_mul])
+      Subgroup.mem_centralizer_singleton_iff.mpr (Commute.one_right x)
     have hx' : x ∈ Subgroup.centralizer ({1} : Set G) ⊓ H := Subgroup.mem_inf.mpr ⟨hc1, hx⟩
     rw [hcent, Subgroup.zpowers_one_eq_bot, bot_sup_eq] at hx'
     exact hx'
@@ -249,7 +249,7 @@ theorem vc_ne_one [Finite G] {H L : Subgroup G} {σ : G}
   omega
 
 
-theorem vc_vertexCore [Finite G] [G23Leaf LeafSylow2Cent] {H L : Subgroup G} {e : Fin 6 → G}
+theorem vc_vertexCore [Finite G] (hS : G23Leaf LeafSylow2Cent) {H L : Subgroup G} {e : Fin 6 → G}
     {σ : G}
     (eL : ↥L ≃* SL(2, ZMod 3))
     (hzL : zOf e ∈ L) (hz1 : zOf e ≠ 1) (hz2 : zOf e * zOf e = 1)
@@ -263,6 +263,7 @@ theorem vc_vertexCore [Finite G] [G23Leaf LeafSylow2Cent] {H L : Subgroup G} {e 
     (hodd : ∀ S : Subgroup G, S ≤ H → Odd (Nat.card S) → Nat.card S ∣ 9)
     (hOC : ∀ x : G, orderOf x = 2 → IsConj (zOf e) x) :
     ∃ M : Subgroup G, VertexCore e H σ L M := by
+  have := hS
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hcardL : Nat.card ↥L = 24 := vc_card_L eL
@@ -484,7 +485,7 @@ theorem vc_vertexCore [Finite G] [G23Leaf LeafSylow2Cent] {H L : Subgroup G} {e 
       have hqC : q ∈ C := hQ0C hq
       exact Subgroup.mem_map.mpr ⟨⟨q, hqC⟩, hQP (Subgroup.mem_subgroupOf.mpr hq), rfl⟩
     have hRQ : (P : Subgroup ↥C).map C.subtype = Q₀ :=
-      maximal_two_of_cent hz_ord hzC hQ0C hQ0two hzQ0 hcenter hmax _ hR'two hR'C hQR'
+      maximal_two_of_cent hS hz_ord hzC hQ0C hQ0two hzQ0 hcenter hmax _ hR'two hR'C hQR'
     have hcardP : Nat.card (P : Subgroup ↥C) = 8 := by
       rw [← Subgroup.card_map_of_injective C.subtype_injective, hRQ, hQ0card]
     exact (Subgroup.eq_of_le_of_card_ge hQP (le_of_eq (by
@@ -805,7 +806,7 @@ theorem vc_vertexCore [Finite G] [G23Leaf LeafSylow2Cent] {H L : Subgroup G} {e 
 
 
 theorem leafVertexCores
-    [G23Leaf LeafSylow2Cent]
+    (hS : G23Leaf LeafSylow2Cent)
     : LeafVertexCores := by
   intro G _ _ T H H₁ H₂ M e h hF hO
   have hone : G23One H H₁ H₂ := h.ctx.one
@@ -876,13 +877,13 @@ theorem leafVertexCores
   have hσ1 : e 0 ≠ 1 := vc_ne_one hF.cent₁ hcardH (vc_card_L eL2)
   have hσ3 : e 0 ^ 3 = 1 := by rw [pow_three']; exact r0
   have htσ0 : e 4 * e 0 * e 4 = (e 0)⁻¹ := eq_inv_of_mul_eq_one_left r12
-  obtain ⟨M₁, hM₁⟩ := vc_vertexCore (L := H₂) (e := e) (σ := e 0) eL2 hzL2 hz1 hz2 hCz hσ3 hσ1
+  obtain ⟨M₁, hM₁⟩ := vc_vertexCore hS (L := H₂) (e := e) (σ := e 0) eL2 hzL2 hz1 hz2 hCz hσ3 hσ1
     hF.cent₁ hF.disj₁ ht ht2 ht1 hte htσ0 hF.conj_t₂
     (fun S hS hodd => (hF.odd_sub S hS hodd).1) (fun x hx => hO x hx)
   have hσ1' : e 2 ≠ 1 := vc_ne_one hF.cent₂ hcardH (vc_card_L eL1)
   have hσ3' : e 2 ^ 3 = 1 := by rw [pow_three']; exact r2
   have htσ2 : e 4 * e 2 * e 4 = (e 2)⁻¹ := eq_inv_of_mul_eq_one_left r14
-  obtain ⟨M₂, hM₂⟩ := vc_vertexCore (L := H₁) (e := e) (σ := e 2) eL1 hzL1 hz1 hz2 hCz hσ3' hσ1'
+  obtain ⟨M₂, hM₂⟩ := vc_vertexCore hS (L := H₁) (e := e) (σ := e 2) eL1 hzL1 hz1 hz2 hCz hσ3' hσ1'
     hF.cent₂ hF.disj₂ ht ht2 ht1 hte htσ2 hF.conj_t₁
     (fun S hS hodd => (hF.odd_sub S hS hodd).1) (fun x hx => hO x hx)
   exact ⟨M₁, M₂, hM₁, hM₂⟩

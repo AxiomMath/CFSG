@@ -429,8 +429,8 @@ theorem excPlus_statedSp_of_free [Finite K] (h2 : (2 : K) ≠ 0) (h3 : (3 : K) �
     set w : StatedSp 2 K := hS * xiSL h3 a * hS⁻¹ with hw
     have e1 : frConj (hS : GL V₄ K) ((w : GL V₄ K) : Matrix V₄ V₄ K) =
         xiMat (a : Matrix (Fin 2) (Fin 2) K) 0 := frConj_xiSL h3 hS a
-    rw [Subgroup.mem_centralizer_singleton_iff, framePsi_apply, ← hw, ← map_mul, ← map_mul,
-      ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, framePsi_apply, ← hw, commute_iff_eq, ← map_mul,
+      ← map_mul, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
     congr 2
     apply Subtype.ext
     apply Units.ext

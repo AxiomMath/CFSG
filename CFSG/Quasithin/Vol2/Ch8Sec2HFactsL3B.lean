@@ -127,7 +127,9 @@ theorem hL3Nine82_holds : HL3Nine82 := by
       rw [htop] at hy5
       have := hrkV ⊤
       rw [hy5] at this
-      have h0 : rkIdx (⊤ : Subgroup V) = 0 := by simp [rkIdx]
+      have h0 : rkIdx (⊤ : Subgroup V) = 0 := by
+        rw [rkIdx, Subgroup.index_top, Nat.padicValNat_def]
+        exact multiplicity_one_right
       omega
     have hyo3 : 3 ≤ orderOf y := by
       have h1 : orderOf y ≠ 1 := fun h => hy1 (orderOf_eq_one_iff.mp h)

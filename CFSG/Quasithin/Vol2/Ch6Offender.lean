@@ -91,7 +91,7 @@ theorem card_twisted_le (σ : F ≃+* F) {μ : F} (hμ : μ ≠ 0) (ν : F) :
       apply Subtype.ext
       have := congrArg Subtype.val hcd
       simp only at this
-      exact (div_left_inj' hc₀).mp this
+      exact (div_left_inj₀ hc₀).mp this
   · push Not at hex
     have hsub : Subsingleton {c : F // σ c * μ = ν * c} := by
       refine ⟨fun c d => Subtype.ext ?_⟩

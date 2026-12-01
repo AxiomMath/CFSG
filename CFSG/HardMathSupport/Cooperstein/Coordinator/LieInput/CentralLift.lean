@@ -64,7 +64,7 @@ theorem commute_of_commutator_mem_center {P : Subgroup G} (hP : ⁅P, P⁆ = P) 
         rw [e, hb, mul_inv_cancel_right]) }
   have : Group.IsPerfect ↥P := Subgroup.isPerfect_iff.mpr hP
   intro d hd
-  have hker : commutator P ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : commutator P ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   rw [Group.IsPerfect.commutator_eq_top] at hker
   have h1 : φ ⟨d, hd⟩ = 1 := hker (Subgroup.mem_top _)
   have h2 : ⁅c, d⁆ = 1 := congrArg Subtype.val h1

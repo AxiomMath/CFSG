@@ -1,7 +1,7 @@
 module
 
 public import CFSG.GroupTheory.ABGLocalTools.PStabilityModule
-public import TauCeti.RingTheory.ZMod.Torsion
+public import TauCeti.FieldTheory.Finite.RootsOfUnity
 
 public section
 
@@ -380,8 +380,9 @@ private lemma exists_cube_root_of_mod_three {r : ℕ} [Fact r.Prime] (hr : r % 3
     ∃ ζ : ZMod r, ζ ^ 3 = 1 ∧ ζ ≠ 1 ∧ 1 + ζ + ζ ^ 2 = 0 := by
   have : NeZero r := ⟨(Fact.out : r.Prime).ne_zero⟩
   have h3dvd : 3 ∣ r - 1 := by omega
-  obtain ⟨ζ, hζ⟩ := TauCeti.ZMod.exists_isPrimitiveRoot_of_dvd_sub_one
-    (Fact.out : r.Prime) h3dvd
+  have h3dvd' : 3 ∣ Nat.card (ZMod r) - 1 := by
+    simpa using h3dvd
+  obtain ⟨ζ, hζ⟩ := TauCeti.exists_isPrimitiveRoot_of_dvd_natCard_sub_one (F := ZMod r) h3dvd'
   refine ⟨ζ, hζ.pow_eq_one, hζ.ne_one (by norm_num), ?_⟩
   have hζ3 : ζ ^ 3 = 1 := hζ.pow_eq_one
   have hζne : ζ ≠ 1 := hζ.ne_one (by norm_num)

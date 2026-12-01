@@ -19,8 +19,8 @@ theorem padicValNat_ord_form {p q f k m g : ℕ} [Fact p.Prime] (hq : q = p ^ f)
   have hmg : ¬ p ∣ m / g := fun h => hm (h.trans (Nat.div_dvd_of_dvd hgm))
   have hmg0 : m / g ≠ 0 := fun h => hmg (h ▸ dvd_zero p)
   have hq0 : q ≠ 0 := by rw [hq]; exact pow_ne_zero _ hp.ne_zero
-  rw [Nat.mul_div_assoc _ hgm, padicValNat.mul (pow_ne_zero _ hq0) hmg0,
-    padicValNat.eq_zero_of_not_dvd hmg, hq, ← pow_mul, padicValNat.prime_pow]
+  rw [Nat.padicValNat_def, Nat.mul_div_assoc _ hgm, Nat.multiplicity_mul (pow_ne_zero _ hq0) hmg0,
+    multiplicity_eq_zero_of_not_dvd hmg, hq, ← pow_mul, Nat.multiplicity_prime_pow]
   ring
 
 theorem not_dvd_pow_sub_one {p q f i : ℕ} [Fact p.Prime] (hq : q = p ^ f) (hf : 0 < f)

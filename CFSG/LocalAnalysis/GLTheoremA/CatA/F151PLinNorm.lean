@@ -38,7 +38,7 @@ private theorem map_centralizer_singleton {A B : Type*} [Group A] [Group B]
   · rintro ⟨x, hx, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hx
     rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa [map_mul] using congrArg f hx
+    exact hx.map f
   · intro hy
     rw [Subgroup.mem_centralizer_singleton_iff] at hy
     refine ⟨f.symm y, ?_, by simp⟩

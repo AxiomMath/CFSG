@@ -204,7 +204,7 @@ theorem pow_orderOf_le_card_fixedPiece [Finite A] [Finite V] {p s : ℕ} (hp : p
     intro n
     induction n with
     | zero => intro v; simp
-    | succ n ih => intro v; rw [pow_succ', Module.End.mul_apply, hc, ih, pow_succ', mul_smul]
+    | succ n ih => intro v; rw [pow_succ', mul_apply_eq_comp, hc, ih, pow_succ', mul_smul]
   have hcp : c ^ p = 1 := LinearMap.ext fun v => by
     apply Additive.toMul.injective
     apply Subtype.ext
@@ -226,7 +226,7 @@ theorem pow_orderOf_le_card_fixedPiece [Finite A] [Finite V] {p s : ℕ} (hp : p
   have hTc : T * c = c ^ lam * T := LinearMap.ext fun v => by
     apply Additive.toMul.injective
     apply Subtype.ext
-    rw [Module.End.mul_apply, Module.End.mul_apply, hT, hc, hcn, hT, pow_apply_smul hαβ m x,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hT, hc, hcn, hT, pow_apply_smul hαβ m x,
       hα x]
   have : Nontrivial (Additive W) := by
     have : Nontrivial W := (Subgroup.nontrivial_iff_ne_bot W).mpr hne

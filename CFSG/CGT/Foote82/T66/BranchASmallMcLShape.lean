@@ -188,10 +188,10 @@ theorem mapGL_centralizer_singleton (t : GLV V) :
   constructor
   · intro h
     have := congrArg toGL h
-    simpa using this
+    simpa [commute_iff_eq] using this
   · intro h
     have := congrArg toGL.symm h
-    simpa using this
+    simpa [commute_iff_eq] using this
 
 variable {G L : Subgroup (GLV V)} {z : GLV V}
 

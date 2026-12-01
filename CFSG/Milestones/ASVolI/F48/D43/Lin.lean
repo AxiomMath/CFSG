@@ -263,7 +263,7 @@ theorem burnsideF48d_vec_genCol (k : ℕ) {b : ℕ} (hb : b < 28) :
       intro _
       refine ⟨by simp [burnsideF48d_unit], ?_⟩
       rw [List.foldr_nil, burnsideF48d_vec_unit ω hb, List.map_nil, List.prod_nil,
-        Module.End.one_apply]
+        one_apply_eq_self]
     | cons op ops ih =>
       intro hops
       obtain ⟨-, h2⟩ := ih fun op' h => hops op' (List.mem_cons_of_mem _ h)
@@ -272,7 +272,7 @@ theorem burnsideF48d_vec_genCol (k : ℕ) {b : ℕ} (hb : b < 28) :
           burnsideF48d_applyOp (burnsideF48d_colTab ()) op.1 op.2.1 op.2.2 w)
           (burnsideF48d_unit b))
       refine ⟨by rw [List.foldr_cons]; exact h3, ?_⟩
-      rw [List.foldr_cons, h4, h2, List.map_cons, List.prod_cons, Module.End.mul_apply]
+      rw [List.foldr_cons, h4, h2, List.map_cons, List.prod_cons, mul_apply_eq_comp]
       rfl
   exact key _ (burnsideF48d_genSpec_lt k)
 
@@ -496,13 +496,13 @@ theorem burnsideF48d_Ψ_apply (r : Fin 154 → ZMod 3) {l : ℕ} (hl : l < 28) :
     burnsideF48d_Ψ ω r (toLabel burnsideF48d_hC (burnsideF48d_idx l)) =
       burnsideF48d_z K (r ⟨3 * l, by omega⟩) + burnsideF48d_z K (r ⟨3 * l + 1, by omega⟩) * ω +
         burnsideF48d_z K (r ⟨3 * l + 2, by omega⟩) * ω ^ 2 := by
-  rw [burnsideF48d_Ψ_eq, _root_.Finsupp.finsetSum_apply,
+  rw [burnsideF48d_Ψ_eq, Finsupp.finsetSum_apply,
     Finset.sum_eq_single_of_mem l (Finset.mem_range.2 hl) (fun l' hl' hne => by
-      rw [_root_.Finsupp.finsetSum_apply]
+      rw [Finsupp.finsetSum_apply]
       refine Finset.sum_eq_zero fun j _ => ?_
       rw [Finsupp.smul_apply, Finsupp.smul_apply, burnsideF48d_e_apply hl (Finset.mem_range.1 hl'),
         ite_eq_right hne, smul_zero, smul_zero]),
-    _root_.Finsupp.finsetSum_apply]
+    Finsupp.finsetSum_apply]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Finsupp.smul_apply,
     burnsideF48d_e_apply hl hl, ite_true, smul_eq_mul, mul_one, pow_zero, pow_one]
   rw [dite_eq_left (by omega : 3 * l + 0 < 154), dite_eq_left (by omega : 3 * l + 1 < 154),

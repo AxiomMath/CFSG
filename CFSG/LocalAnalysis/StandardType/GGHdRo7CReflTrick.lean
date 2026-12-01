@@ -67,7 +67,7 @@ theorem c2_reflTrick_holds : C2ReflTrickLeaf := by
   have hreflr : GGLinRefl r := hdRo7CTrickAux_refl_of_form hform hφu hφ0 hu
   have hrr : r * r = 1 := hreflr.1
   have hrr_apply : ∀ v, r (r v) = v := fun v => by
-    rw [← LinearEquiv.mul_apply, hrr]
+    rw [← mul_apply_eq_comp, hrr]
     rfl
   have hhA : h ∈ A := hP h hsp
   obtain ⟨σ, c, hσ0, hc0, _hcpm, hact⟩ := hsp
@@ -92,7 +92,7 @@ theorem c2_reflTrick_holds : C2ReflTrickLeaf := by
   have hr_u : r u = -u := by rw [hform u, hφu]; module
   have hρfix : ρ (b 0) = b 0 := by
     rw [hρdef]
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [hr_b0, map_sub, hifix0]
     have e3 : r (b 0 - h⁻¹ u) = b 0 - h⁻¹ u := by
       rw [hform]

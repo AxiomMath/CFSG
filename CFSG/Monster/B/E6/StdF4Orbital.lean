@@ -266,7 +266,7 @@ theorem orbA_mul
   ext x y
   have lhs : (orbA k * orbA j) x y =
       ((Finset.univ.filter fun z : Pts => relIdx x z = k ∧ relIdx z y = j).card : ℝ) := by
-    rw [mul_apply, Finset.card_filter]
+    rw [Matrix.mul_apply, Finset.card_filter]
     push_cast
     refine Finset.sum_congr rfl fun z _ => ?_
     simp only [orbA_apply]
@@ -324,7 +324,7 @@ theorem sum_orbA_mul_orbA
     (k i : Fin 5) (x : Pts) :
     ∑ y, orbA k x y * orbA i y basePt = (orbM k (relIdx x basePt) i : ℝ) := by
   have h := congrFun (congrFun (orbA_mul k i) x) basePt
-  rw [mul_apply] at h
+  rw [Matrix.mul_apply] at h
   rw [h, Matrix.sum_apply]
   simp only [Matrix.smul_apply, orbA_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
   rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ _)]

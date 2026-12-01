@@ -106,13 +106,13 @@ theorem blk_orth {F₁ F₂ : Subgroup A} (hF₁ : F₁.index = p) (hF₂ : F₂
       refine sup_le (fun g hg => ?_) (fun g hg => ?_)
       · show spRep A g (T w) = T w
         rw [hT, LinearMap.sum_apply, map_sum]
-        simp_rw [← Module.End.mul_apply, ← map_mul]
+        simp_rw [← mul_apply_eq_comp, ← map_mul]
         exact Fintype.sum_equiv (Equiv.mulLeft (⟨g, hg⟩ : F₁))
           (fun f : F₁ => spRep A (g * f) w) (fun f : F₁ => spRep A f w) (fun f => rfl)
       · show spRep A g (T w) = T w
         rw [hT, LinearMap.sum_apply, map_sum]
         refine Finset.sum_congr rfl fun f _ => ?_
-        rw [← Module.End.mul_apply, ← map_mul, S.comm' g f, map_mul, Module.End.mul_apply,
+        rw [← mul_apply_eq_comp, ← map_mul, S.comm' g f, map_mul, mul_apply_eq_comp,
           mem_hyperFixed.1 hw g hg]
     intro g _
     exact (S.sup_eq_top hF₁ hF₂ hne ▸ hstab) (Subgroup.mem_top g)
@@ -122,7 +122,7 @@ theorem blk_orth {F₁ F₂ : Subgroup A} (hF₁ : F₁.index = p) (hF₂ : F₂
       fun f => by
         rw [← spEnd_isometry (f : StatedSp r K) v (spRep A (f⁻¹ : F₁) w)]
         congr 1
-        rw [spRep_apply, ← Module.End.mul_apply, ← spEnd_mul]
+        rw [spRep_apply, ← mul_apply_eq_comp, ← spEnd_mul]
         simp [spEnd_one]
     simp_rw [h]
     exact Fintype.sum_equiv (Equiv.inv F₁) _ _ (fun f => rfl)
@@ -179,8 +179,8 @@ theorem sq_add_add_one {F : Subgroup A} (hp3 : p = 3) (hF : F.index = p) {x : A}
   apply S.eq_zero_of_fixed hF hx
   · exact Submodule.add_mem _ (Submodule.add_mem _ (S.blk_stable F _ hv) (S.blk_stable F _ hv)) hv
   · have h3 : x ^ 3 = 1 := hp3 ▸ S.pow' x
-    rw [map_add, map_add, ← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul,
-      ← map_mul, ← pow_succ', show x ^ (2 + 1) = 1 from h3, map_one, Module.End.one_apply,
+    rw [map_add, map_add, ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul,
+      ← map_mul, ← pow_succ', show x ^ (2 + 1) = 1 from h3, map_one, one_apply_eq_self,
       show x * x = x ^ 2 from (sq x).symm]
     abel
 
@@ -234,7 +234,7 @@ theorem finrank_le_two_of_three [Finite K] {F : Subgroup A} (hp3 : p = 3) (hF : 
     obtain ⟨α, β, rfl⟩ := Submodule.mem_span_pair.mp hw
     have hx2 := S.sq_add_add_one hp3 hF hx hvB
     have hx2' : spRep A x (spRep A x v) = -v - spRep A x v := by
-      rw [← Module.End.mul_apply, ← map_mul, show x * x = x ^ 2 from (sq x).symm]
+      rw [← mul_apply_eq_comp, ← map_mul, show x * x = x ^ 2 from (sq x).symm]
       linear_combination (norm := module) hx2
     rw [map_add, map_smul, map_smul, hx2']
     refine Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
@@ -261,9 +261,9 @@ theorem finrank_le_two_of_three [Finite K] {F : Subgroup A} (hp3 : p = 3) (hF : 
       | zero => intro w hw; simpa using hw
       | succ n ih =>
         intro w hw
-        rw [pow_succ, map_mul, Module.End.mul_apply]
+        rw [pow_succ, map_mul, mul_apply_eq_comp]
         exact ih _ (hxW w hw)
-    rw [map_mul, Module.End.mul_apply, hFW f hf _ (hpow n w hw)]
+    rw [map_mul, mul_apply_eq_comp, hFW f hf _ (hpow n w hw)]
     exact hpow n w hw
   have hW0 : W = ⊥ := S.aniso W hiso fun a ha w hw => hAW ⟨a, ha⟩ w hw
   exact hv0 ((Submodule.eq_bot_iff W).mp hW0 v (Submodule.subset_span (by simp)))

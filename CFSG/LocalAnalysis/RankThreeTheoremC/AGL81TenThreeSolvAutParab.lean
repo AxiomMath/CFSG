@@ -197,11 +197,11 @@ private theorem eq_bot_of_perfect_solvable {G : Type*} [Group G] {U : Subgroup G
   have htop : ⁅(⊤ : Subgroup U), (⊤ : Subgroup U)⁆ = ⊤ := by
     apply Subgroup.map_injective U.subtype_injective
     rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype, hp]
-  have hd : ∀ k, derivedSeries U k = ⊤ := by
+  have hd : ∀ k, Subgroup.derivedSeries U k = ⊤ := by
     intro k
     induction k with
     | zero => rfl
-    | succ k ih => rw [derivedSeries_succ, ih, htop]
+    | succ k ih => rw [Subgroup.derivedSeries_succ, ih, htop]
   obtain ⟨n, hn⟩ := (Group.isSolvable_def U).mp hs
   rw [hd n] at hn
   rw [eq_bot_iff]

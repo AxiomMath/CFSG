@@ -270,12 +270,12 @@ theorem signedPermMatrix_mul_self {w : Perm (Fin n)} (hw : w * w = 1)
     permMatrix_mul_diagonal', hD, Matrix.mul_assoc, ← Matrix.mul_assoc (diagonal _),
     sign_diagonal_mul_self, Matrix.one_mul, permMatrix_mul_permMatrix, hw]
   ext a b
-  rw [permMatrix_apply, Perm.one_apply, one_apply]
+  rw [permMatrix_apply, Perm.one_apply, Matrix.one_apply]
 
 theorem transpose_permMatrix_mul_self (w : Perm (Fin n)) :
     (permMatrix n K w)ᵀ * permMatrix n K w = 1 := by
   ext a b
-  rw [mul_apply, one_apply]
+  rw [Matrix.mul_apply, Matrix.one_apply]
   simp only [transpose_apply, permMatrix_apply]
   rw [Finset.sum_eq_single (w a)]
   · rw [ite_eq_left rfl, one_mul]

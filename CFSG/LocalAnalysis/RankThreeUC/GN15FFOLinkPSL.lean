@@ -121,7 +121,7 @@ theorem mem_of_betaHom_mem_inner [Group.IsPerfect ↥L] (g : ↥(Subgroup.normal
               Subgroup.normalizerMonoidHom L g y := by rw [hc]
           _ = ((ℓ * x * ℓ⁻¹)⁻¹ * Subgroup.normalizerMonoidHom L g x) *
               ((ℓ * y * ℓ⁻¹)⁻¹ * Subgroup.normalizerMonoidHom L g y) := by group }
-  have hker : commutator ↥L ≤ t.ker := Abelianization.commutator_subset_ker t
+  have hker : commutator ↥L ≤ t.ker := Group.Abelianization.commutator_le_ker t
   have htop : t.ker = ⊤ := by
     rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := ↥L)]
     exact hker
@@ -175,7 +175,7 @@ theorem lift_apply (hS : Group.IsPerfect (SpecialLinearGroup (Fin n) K))
           _ = ((φ' (Θ x))⁻¹ * Subgroup.normalizerMonoidHom L g (φ' x)) *
               ((φ' (Θ y))⁻¹ * Subgroup.normalizerMonoidHom L g (φ' y)) := by group }
   have hker : commutator (SpecialLinearGroup (Fin n) K) ≤ t.ker :=
-    Abelianization.commutator_subset_ker t
+    Group.Abelianization.commutator_le_ker t
   have htop : t.ker = ⊤ := by
     rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := SpecialLinearGroup (Fin n) K)]
     exact hker
@@ -356,7 +356,8 @@ theorem invertsOddOn_psl_of_noOffender
     have hs : IsSimpleGroup (↥(⊥ : Subgroup G) ⧸ Subgroup.center ↥(⊥ : Subgroup G)) := hL.2.2.2
     have := hs.toNontrivial
     have : Subsingleton ↥(⊥ : Subgroup G) := inferInstance
-    have : Subsingleton (↥(⊥ : Subgroup G) ⧸ Subgroup.center ↥(⊥ : Subgroup G)) := inferInstance
+    have : Subsingleton (↥(⊥ : Subgroup G) ⧸ Subgroup.center ↥(⊥ : Subgroup G)) :=
+      Quotient.instSubsingletonQuotient _
     exact not_subsingleton _ ‹_›
   by_cases hrZ : r ∣ Nat.card (Subgroup.center ↥L)
   · obtain ⟨z, hzL, hz1, hzord, hzc, hzinv, hzN⟩ :=

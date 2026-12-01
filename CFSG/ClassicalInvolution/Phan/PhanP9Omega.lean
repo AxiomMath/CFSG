@@ -182,7 +182,7 @@ theorem comm_La2_of_fix (h2 : (2 : F) ≠ 0) {g : (Fin 4 ⊕ Fin 4 → F) ≃ₗ
   have e1 : (frame2 (F := F)).La (-1) a = -a := (Frame.mem_span_iff_inv _ h2).1 ha
   have e2 : (frame2 (F := F)).La (-1) b = b := (Frame.mem_perp_iff_fix _ h2).1 hb
   have e3 : (frame2 (F := F)).La (-1) (g a) = -g a := (Frame.mem_span_iff_inv _ h2).1 hga
-  simp only [LinearEquiv.mul_apply, map_add, map_neg, e1, e2, hgb, e3]
+  simp only [mul_apply_eq_comp, map_add, map_neg, e1, e2, hgb, e3]
 
 end Spans
 
@@ -244,7 +244,7 @@ theorem exists_vecs_of_refl_list [Invertible (2 : F)]
       rcases List.mem_cons.1 hw with rfl | hw
       · exact hv0
       · exact hvs w hw
-    · rw [List.prod_cons, Subgroup.coe_mul, LinearEquiv.mul_apply, hX,
+    · rw [List.prod_cons, Subgroup.coe_mul, mul_apply_eq_comp, hX,
         TauCeti.QuadraticMap.coe_reflectionOrthogonal, reflection_detQ_apply]
       rfl
     · rw [Units.val_mul, hu, detProd_cons]
@@ -321,7 +321,7 @@ theorem exists_La_mul_of_fix (h2 : (2 : F) ≠ 0) {y : spinGroup (quadPlus 4 F)}
     refine LinearEquiv.ext fun X => ?_
     have h1 := hX X
     rw [hprod, hAB X] at h1
-    rw [LinearEquiv.mul_apply, lmulEquiv_apply, rmulEquiv_apply]
+    rw [mul_apply_eq_comp, lmulEquiv_apply, rmulEquiv_apply]
     rw [← Matrix.mul_assoc]
     exact h1
   have hfin : (frame2 (F := F)).embGrp S' =

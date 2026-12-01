@@ -263,7 +263,8 @@ theorem exists_noncomm [CharP F 2] (j : Fin 2) {l : Fˣ} (hl : l ≠ 1) :
       have := congrFun₂ (congrArg spMat h) (Sum.inl 0) (Sum.inr 1)
       rw [spMat_mul, spMat_mul, spMat_leviSp_one, spMat_upperUnipotentSp,
         Matrix.SpecialLinearGroup.coe_inv, fromBlocks_multiply, fromBlocks_multiply] at this
-      simp [B, Matrix.adjugate_fin_two, Matrix.vecMul, dotProduct, Fin.sum_univ_two] at this
-      exact sq_ne_one_of_ne_one hl' (by linear_combination -this)
+      simp [B, Matrix.adjugate_fin_two] at this
+      refine this.elim (fun h => sq_ne_one_of_ne_one hl' (by linear_combination -h)) (fun h => ?_)
+      simp [vecHead] at h
 
 end CFSG.Quasithin.H13.L3316.Sp4Aut

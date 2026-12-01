@@ -1529,7 +1529,7 @@ private theorem corollary_1_core
     exact hcancel
   let : IsCyclic W := hW_cyclic
   obtain ⟨zeta0, hzeta0_zpowers⟩ :=
-    (W.isCyclic_iff_exists_zpowers_eq_top).mp (inferInstance : IsCyclic W)
+    (W.isCyclic_iff_exists_zpowers_eq).mp (inferInstance : IsCyclic W)
   have hzeta0 : zeta0 ∈ W := by
     rw [← hzeta0_zpowers]
     exact Subgroup.mem_zpowers zeta0

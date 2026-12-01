@@ -94,7 +94,7 @@ theorem pspLayersWC9_proved : PspLayersWC9 := by
   have hKc : IsClassicalMember3 K z :=
     Q3T8.Asc77.isClassicalMember3_of_uniqueInvolution hstd.stand.modU hstd.stand.mem hstd.hz
   have hD3 : ∀ {X : Subgroup G} {x a : G}, X ≤ Subgroup.normalizer (K : Set G) → x ∈ X →
-      x * x = 1 → ∀ ha : a ∈ X, (⟨a, ha⟩ : X) ∈ derivedSeries X 3 →
+      x * x = 1 → ∀ ha : a ∈ X, (⟨a, ha⟩ : X) ∈ Subgroup.derivedSeries X 3 →
         Odd (orderOf (a⁻¹ * x)) → x ∈ trivialOnQuot K :=
     fun hXK hx hx2 ha ha3 hodd => mem_trivialOnQuot_of_derived3 hKc hXK hx hx2 ha ha3 hodd
   have hzt : z * t = t * z := hax.z_comm

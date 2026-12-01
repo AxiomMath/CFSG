@@ -104,7 +104,9 @@ theorem IsGomiLeviPackage.ne_bot (h : IsGomiLeviPackage L U P ℳ) (hM : M ∈ �
   rcases hfac with hq | hs6 | hcov
   · have hsimple := IsGomiChevTwo.isSimpleGroup hq
     obtain ⟨x, y, hxy⟩ := hsimple.toNontrivial.exists_pair_ne
-    exact hxy (Subsingleton.elim x y)
+    have hsub : Subsingleton (↥(⊥ : Subgroup G) ⧸ Subgroup.center ↥(⊥ : Subgroup G)) :=
+      Quotient.instSubsingletonQuotient _
+    exact hxy (hsub.elim x y)
   · obtain ⟨e⟩ := hs6
     have hcard : Nat.card ↥(⊥ : Subgroup G) = Nat.card (Equiv.Perm (Fin 6)) :=
       Nat.card_congr e.toEquiv

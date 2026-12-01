@@ -41,7 +41,7 @@ theorem ggResII_tv_of_root {V : Type} [AddCommGroup V] [Module (ZMod p) V] (hp2 
       ∀ w, (r * r') ((r * r') w - w) = (r * r') w - w := by
   have hmul : ∀ w, (r * r') w = w + β w • (hv - hv') := by
     intro w
-    rw [LinearEquiv.mul_apply, hr, hr', map_sub, map_smul, smul_eq_mul, hβ']
+    rw [mul_apply_eq_comp, hr, hr', map_sub, map_smul, smul_eq_mul, hβ']
     module
   have hd0 : hv - hv' ≠ 0 := sub_ne_zero.mpr hne
   have hmove : ggLinMove (r * r') = Submodule.span (ZMod p) {hv - hv'} := by
@@ -63,7 +63,7 @@ theorem ggF_conj (hT : GGFTable φ T h x α) (hg : ∀ k w, g k w = w - α k w �
       v - ggFFun φ α (ggFDWord T ws.reverse (ggFDUnit k)) v •
         ggFPi φ h x (ggFWord T ws (ggFUnit k.castSucc)) := by
   rw [← ggFFun_word hT hg, ← ggF_word_inv hg h2, ggFFun_unit, ← ggFPi_word hT hg, ggFPi_unit,
-    LinearEquiv.mul_apply, LinearEquiv.mul_apply, hg, map_sub, map_smul, LinearEquiv.coe_inv,
+    mul_apply_eq_comp, mul_apply_eq_comp, hg, map_sub, map_smul, LinearEquiv.coe_inv,
     LinearEquiv.apply_symm_apply]
 
 theorem ggF_conj_mem (k : Fin N) (ws : List (Fin N)) :

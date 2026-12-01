@@ -556,7 +556,8 @@ theorem five_le_pRank_fixSubgroup_of_toral (hK : Nat.card K = 4) (σ : K ≃+* K
         ModGL Tag.E6 (AlgebraicClosure K)) = _
     rw [MulEquiv.apply_symm_apply, hψ₀]
   have hmx : m = m'⁻¹ * dV ω x * m' := by rw [← hm']; group
-  rw [he', hmx, CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209TwoOuterInAux.conj_commute_iff,
+  rw [he', hmx, commute_iff_eq,
+    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209TwoOuterInAux.conj_commute_iff,
     ← dV_add hω3, ← dV_add hω3, add_comm]
 
 end TwE6Outer

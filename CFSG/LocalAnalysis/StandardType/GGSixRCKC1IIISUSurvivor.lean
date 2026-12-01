@@ -28,7 +28,9 @@ theorem rckSU_suZ0_le_centralizer (hk : 4 ≤ k) :
   rw [Subgroup.mem_centralizer_singleton_iff]
   obtain ⟨v, rfl⟩ := rckSU_survivor_mem_suZ0 hk hz
   have hR : suR hk = suZ hk s5R := rfl
-  rw [hR, suZ_add, suZ_add, add_comm]
+  rw [hR]
+  show suZ hk v * suZ hk s5R = suZ hk s5R * suZ hk v
+  rw [suZ_add, suZ_add, add_comm]
 
 theorem rckSU_survivor_mul_N_of_commute (hk : 4 ≤ k) (B : GL (Fin k) SUF)
     (hGL : B * (suR hk : GL (Fin k) SUF) = (suR hk : GL (Fin k) SUF) * B) :
@@ -400,7 +402,7 @@ theorem rckSU_Nlin_apply (hk : 4 ≤ k) (x : Fin k → SUF) :
 
 theorem rckSU_N_sq (hk : 4 ≤ k) : rckSU_Nlin hk * rckSU_Nlin hk = 0 := by
   refine LinearMap.ext fun x => ?_
-  rw [Module.End.mul_apply, rckSU_Nlin_apply hk x]
+  rw [mul_apply_eq_comp, rckSU_Nlin_apply hk x]
   rw [map_add, map_smul, map_smul]
   have h0 : rckSU_Nlin hk (Pi.single (rckSUc_e hk 0) (1 : SUF)) = 0 := by
     rw [rckSU_Nlin_apply]
@@ -467,8 +469,8 @@ theorem rckSU_Q_le_centralizer (hk : 4 ≤ k) :
       rw [ReflForm.β_sub_left, rckSU_N_selfAdjoint]
       have hiso := hρ g⁻¹ (natRep (SU SUσ k) g x) (rckSU_Nlin hk y)
       rw [show natRep (SU SUσ k) g⁻¹ (natRep (SU SUσ k) g x) = x from by
-            rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-              Module.End.one_apply],
+            rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+              one_apply_eq_self],
         hfixAinv _ (hNmem y)] at hiso
       rw [← hiso, rckSU_N_selfAdjoint, sub_self]
     exact sub_eq_zero.mp hzero
@@ -482,13 +484,13 @@ theorem rckSU_Q_le_centralizer (hk : 4 ≤ k) :
     exact hNg x
   have hsuReq : natRep (SU SUσ k) (suR hk) = 1 + rckSU_Nlin hk := by
     refine LinearMap.ext fun v => ?_
-    rw [LinearMap.add_apply, Module.End.one_apply, natRep_apply, rckSUc_suR_eq,
+    rw [LinearMap.add_apply, one_apply_eq_self, natRep_apply, rckSUc_suR_eq,
       Matrix.add_mulVec, Matrix.one_mulVec, rckSUc_N_mulVec, rckSU_Nlin_apply]
   have hcomm : natRep (SU SUσ k) g * natRep (SU SUσ k) (suR hk) =
       natRep (SU SUσ k) (suR hk) * natRep (SU SUσ k) g := by
     refine LinearMap.ext fun v => ?_
-    rw [Module.End.mul_apply, Module.End.mul_apply, hsuReq]
-    simp only [LinearMap.add_apply, Module.End.one_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hsuReq]
+    simp only [LinearMap.add_apply, one_apply_eq_self]
     rw [map_add, hfixA _ (hNmem v), hNg v]
   refine natRep_injective (SU SUσ k) ?_
   rw [map_mul, map_mul]
@@ -501,7 +503,7 @@ theorem rckSU_centralizer_preserves_A (hk : 4 ≤ k) {c : SUG k}
       (∀ w ∈ rckSU_A hk, natRep (SU SUσ k) c⁻¹ w ∈ rckSU_A hk) := by
   have hsuReq : natRep (SU SUσ k) (suR hk) = 1 + rckSU_Nlin hk := by
     refine LinearMap.ext fun v => ?_
-    rw [LinearMap.add_apply, Module.End.one_apply, natRep_apply, rckSUc_suR_eq,
+    rw [LinearMap.add_apply, one_apply_eq_self, natRep_apply, rckSUc_suR_eq,
       Matrix.add_mulVec, Matrix.one_mulVec, rckSUc_N_mulVec, rckSU_Nlin_apply]
   have hcommN : ∀ (d : SUG k), d ∈ Subgroup.centralizer ({suR hk} : Set (SUG k)) →
       natRep (SU SUσ k) d * rckSU_Nlin hk = rckSU_Nlin hk * natRep (SU SUσ k) d := by
@@ -513,7 +515,7 @@ theorem rckSU_centralizer_preserves_A (hk : 4 ≤ k) {c : SUG k}
       rw [← map_mul, ← map_mul, hdr]
     have hv := congrArg (fun f : Module.End SUF (Fin k → SUF) => f v) h
     rw [hsuReq] at hv
-    simp only [Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply,
+    simp only [mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self,
       LinearMap.map_add] at hv
     exact add_left_cancel hv
   constructor
@@ -729,7 +731,7 @@ theorem rckSU_maps_perp (hk : 4 ≤ k) {s : SUG k}
         (suForm SUσ (unitaryInvolution_involutive rckSU_suF_card) k).β w
           (natRep (SU SUσ k) s z) := by
       have hs : natRep (SU SUσ k) s⁻¹ (natRep (SU SUσ k) s z) = z := by
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
       have h3 := hiso s⁻¹ w (natRep (SU SUσ k) s z)
       rw [hs] at h3
       exact h3
@@ -807,7 +809,7 @@ theorem rckSU_mem_Q_of_coreComm (hk : 4 ≤ k) (V : Subgroup (SUG k))
           z + (suH rckSU_suF_card k).β a (natRep (SU SUσ k) s z) •
             rckSU_std (k := k) (sI0 hk) := by
         rw [map_mul, map_mul]
-        simp only [Module.End.mul_apply]
+        simp only [mul_apply_eq_comp]
         rw [hsymm]
         rw [hq (natRep (SU SUσ k) s z)]
         have hβe : (suH rckSU_suF_card k).β (rckSU_std (k := k) (sI0 hk))
@@ -824,7 +826,7 @@ theorem rckSU_mem_Q_of_coreComm (hk : 4 ≤ k) (V : Subgroup (SUG k))
         rw [map_add, map_smul]
         have hss : natRep (SU SUσ k) s (natRep (SU SUσ k) s z) = z := by
           have h2 : s * s = 1 := by simpa [pow_two] using hs2
-          rw [← Module.End.mul_apply, ← map_mul, h2, map_one, Module.End.one_apply]
+          rw [← mul_apply_eq_comp, ← map_mul, h2, map_one, one_apply_eq_self]
         rw [hss, hfixU _ he0]
       have hqzperp : natRep (SU SUσ k) q z ∈ (suH rckSU_suF_card k).perp (rckSU_U hk) := by
         rw [hqz]
@@ -835,7 +837,7 @@ theorem rckSU_mem_Q_of_coreComm (hk : 4 ≤ k) (V : Subgroup (SUG k))
         rcases hsq with h1 | hr
         · rw [h1]; exact hqz
         · rw [hr, map_mul]
-          simp only [Module.End.mul_apply]
+          simp only [mul_apply_eq_comp]
           rw [rckSU_suR_fixes_perp hk hqzperp, hqz]
       have heq : z + (suH rckSU_suF_card k).β a (natRep (SU SUσ k) s z) •
             rckSU_std (k := k) (sI0 hk) =

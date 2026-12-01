@@ -61,7 +61,7 @@ private theorem matrix_cocycle_coboundary {N : ℕ} (hN : 4 ≤ N)
       intro M
       apply Subtype.ext
       ext i j
-      simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+      simp [Matrix.SpecialLinearGroup.map_apply_coe]
     let d : Matrix.SpecialLinearGroup (Fin N) (ZMod 2) → Fin N → ZMod 2 :=
       fun M => φ ∘ c (Matrix.SpecialLinearGroup.map (φ.symm : ZMod 2 →+* k) M)
     have hd : ∀ M M' : Matrix.SpecialLinearGroup (Fin N) (ZMod 2),
@@ -117,6 +117,7 @@ private theorem matrix_cocycle_coboundary {N : ℕ} (hN : 4 ≤ N)
           (φ : k →+* ZMod 2).mapMatrix (M : Matrix (Fin N) (Fin N) k) *ᵥ a'' - a'' := by
         rw [← hd_eq, h, Matrix.SpecialLinearGroup.coe_GL_coe_matrix,
           Matrix.SpecialLinearGroup.map_apply_coe]
+        simp [RingHom.mapMatrix_apply]
       simpa [Function.comp_apply] using congrFun h2 i
     funext i
     apply φ.injective

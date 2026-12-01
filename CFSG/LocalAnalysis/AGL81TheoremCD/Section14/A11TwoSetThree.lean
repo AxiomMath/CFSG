@@ -535,11 +535,11 @@ private lemma exists_even_correction (h9τ : (τ : Equiv.Perm (Fin 11)) 9 = 9)
   obtain ⟨k, hk⟩ := MulAction.exists_smul_eq (alternatingGroup Xτ) x y
   have hk0 : (k : Equiv.Perm Xτ) c9 = aτ := by
     have h0 := congrArg (fun e : Fin 2 ↪ Xτ => e 0) hk
-    simpa [x, y, Function.Embedding.embFinTwo_apply_zero, Function.Embedding.smul_apply,
+    simpa [x, y, Function.Embedding.embFinTwo_apply_zero, smul_apply,
       Subgroup.smul_def, Equiv.Perm.smul_def] using h0
   have hk1 : (k : Equiv.Perm Xτ) c10 = bτ := by
     have h1 := congrArg (fun e : Fin 2 ↪ Xτ => e 1) hk
-    simpa [x, y, Function.Embedding.embFinTwo_apply_one, Function.Embedding.smul_apply,
+    simpa [x, y, Function.Embedding.embFinTwo_apply_one, smul_apply,
       Subgroup.smul_def, Equiv.Perm.smul_def] using h1
   exact ⟨k, hk0, hk1⟩
 

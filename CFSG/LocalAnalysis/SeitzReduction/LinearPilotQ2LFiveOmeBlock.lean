@@ -87,16 +87,16 @@ theorem IsColRadical.mul {M N : Matrix (Fin 4) (Fin 4) F} (hM : IsColRadical M)
     IsColRadical (M * N) ∧ colRadVec (M * N) = colRadVec M + colRadVec N := by
   refine ⟨⟨fun i j => ?_, ?_⟩, ?_⟩
   · rw [Matrix.mul_apply]
-    simp only [hN.1, one_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
+    simp only [hN.1, Matrix.one_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
       ite_true]
-    rw [hM.1, one_apply]
+    rw [hM.1, Matrix.one_apply]
   · rw [mul_apply_last_last hM.lastRow, hM.2, hN.2, one_mul]
   · funext i
     have h1 : ∀ x : Fin 3, (i.castSucc = x.castSucc) = (i = x) :=
       fun x => propext Fin.castSucc_inj
     simp only [colRadVec, Pi.add_apply]
     rw [Matrix.mul_apply, Fin.sum_univ_castSucc]
-    simp only [hM.1, hN.2, mul_one, one_apply, ite_mul, one_mul, zero_mul, h1,
+    simp only [hM.1, hN.2, mul_one, Matrix.one_apply, ite_mul, one_mul, zero_mul, h1,
       Finset.sum_ite_eq, Finset.mem_univ, ite_true]
     ring
 
@@ -126,7 +126,7 @@ theorem colRadVec_eq_mulVec_of_mul_eq {x M M' : Matrix (Fin 4) (Fin 4) F}
     rfl
   have hR : (M' * x) i.castSucc (Fin.last 3) = x i.castSucc (Fin.last 3) + colRadVec M' i := by
     rw [Matrix.mul_apply, Fin.sum_univ_castSucc, hx1, mul_one]
-    simp only [hM'.1, one_apply, ite_mul, one_mul, zero_mul, h2, Finset.sum_ite_eq,
+    simp only [hM'.1, Matrix.one_apply, ite_mul, one_mul, zero_mul, h2, Finset.sum_ite_eq,
       Finset.mem_univ, ite_true]
     rfl
   have h1 := congrFun (congrFun h i.castSucc) (Fin.last 3)
@@ -170,7 +170,7 @@ theorem det_colRadMat (s : Fin 3 → F) : (colRadMat s).det = 1 := by
   rw [det_eq_of_lastRow (isColRadical_colRadMat s).lastRow, (isColRadical_colRadMat s).2, one_mul]
   have h : (colRadMat s).submatrix Fin.castSucc Fin.castSucc = 1 := by
     ext i j
-    rw [submatrix_apply, (isColRadical_colRadMat s).1, one_apply, one_apply]
+    rw [submatrix_apply, (isColRadical_colRadMat s).1, Matrix.one_apply, Matrix.one_apply]
     simp only [Fin.castSucc_inj]
   rw [h, det_one]
 

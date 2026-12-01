@@ -36,9 +36,10 @@ theorem cycOddPerm_j2 :
 
 theorem cycOddPerm_hsGrp :
     CycOddPerm ↥(J hsData) fun _ => False :=
-  cycOddPerm_of_list hs_S_sylow (L := #[1, 15, 21, 3, 3]) hs_complete
-    (fun j hj => by rw [hs_card_S]; exact hs_member_card j hj) (by decide) (N := 86625)
-    (by norm_num [hs_card, hs_card_S]) (by norm_num)
+  cycOddPerm_of_list (hs_S_sylow hsLat_of_cert) (L := #[1, 15, 21, 3, 3])
+    (hs_complete hsLat_of_cert)
+    (fun j hj => by rw [hs_card_S hsLat_of_cert]; exact hs_member_card hsLat_of_cert j hj) (by decide) (N := 86625)
+    (by norm_num [hs_card, hs_card_S hsLat_of_cert]) (by norm_num)
 
 theorem cycOddPerm_hs :
     CycOddPerm (CFSG.Blueprint.NativeSporadic.Carrier .HS) fun _ => False := by

@@ -1402,7 +1402,7 @@ public theorem remark_1_5 {G : Type u} [Group G] [Fintype G] {δ ε : ClassFunct
       exact (mul_eq_zero.mp h2).resolve_left (by norm_num)
     rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;>
       rcases hc with rfl | rfl <;> rcases hd with rfl | rfl
-    all_goals (try norm_num at hprod)
+    all_goals norm_num at hprod
     all_goals norm_num at hdegree
     all_goals first
       | exact hx (hzero hdegree)

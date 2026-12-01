@@ -105,7 +105,7 @@ theorem map_centralizer_singleton_equiv (e : S ≃* T) (s : S) :
   simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, _root_.MonoidHom.coe_ofClass]
   constructor
   · rintro ⟨x, hx, rfl⟩
-    rw [← map_mul, ← map_mul, hx]
+    exact hx.map (e : S →* T)
   · intro hy
     refine ⟨e.symm y, ?_, by simp⟩
     apply e.injective

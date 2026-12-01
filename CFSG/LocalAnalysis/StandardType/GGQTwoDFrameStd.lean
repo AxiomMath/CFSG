@@ -229,7 +229,7 @@ private lemma plq_dRootForm_dRoot_dval (m : ℕ) (hm : 4 ≤ m) (t j : Fin m) :
               Fin.ext (OrthTorus.simpleHi_of_lt hj),
             hdt, hdj, plq_dSgn_false]
         simp only [Fin.ext_iff, hijv]
-        split_ifs <;> (try norm_num) <;> first | omega | contradiction
+        split_ifs <;> norm_num <;> first | omega | contradiction
       · have hdt : decide (t.val + 1 = m) = false := by
           rw [decide_eq_false_iff_not]; omega
         have hdj : decide (j.val + 1 = m) = true := by
@@ -243,7 +243,7 @@ private lemma plq_dRootForm_dRoot_dval (m : ℕ) (hm : 4 ≤ m) (t j : Fin m) :
               Fin.ext (OrthTorus.simpleHi_of_last hj),
             hdt, hdj, plq_dSgn_false, plq_dSgn_true]
         simp only [Fin.ext_iff]
-        split_ifs <;> (try norm_num) <;> first | omega
+        split_ifs <;> norm_num <;> first | omega
     · rcases lt_or_eq_of_le (show j.val + 1 ≤ m by omega) with hj | hj
       · have hdt : decide (t.val + 1 = m) = true := by
           rw [decide_eq_true_eq]; omega
@@ -258,7 +258,7 @@ private lemma plq_dRootForm_dRoot_dval (m : ℕ) (hm : 4 ≤ m) (t j : Fin m) :
               Fin.ext (OrthTorus.simpleHi_of_lt hj),
             hdt, hdj, plq_dSgn_true, plq_dSgn_false]
         simp only [Fin.ext_iff]
-        split_ifs <;> (try norm_num) <;> first | omega
+        split_ifs <;> norm_num <;> first | omega
       · exact absurd (Fin.ext (by omega : t.val = j.val)) hij
 
 theorem dRootForm_dRoot (m : ℕ) (hm : 4 ≤ m) (t j : Fin m) :
@@ -373,7 +373,7 @@ theorem dEven_conj_dTau (m : ℕ) {h : DVec m ≃ₗ[ZMod 3] DVec m} (hh : h ∈
     intro ε' hε'
     refine (dBasis m).ext' fun k => ?_
     obtain ⟨i, rfl⟩ := σ.surjective k
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hinv i]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hinv i]
     by_cases hia : i = a
     · rw [hia]
       rw [dTau_apply_left m ε' hσab,

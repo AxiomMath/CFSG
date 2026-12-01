@@ -196,7 +196,8 @@ private theorem mem_inf_centralizer_w_iff (x : A45) :
       (tcomp (permTab (x : P45)) (tW ()) == tcomp (tW ()) (permTab (x : P45))) = true := by
     rw [beq_iff_eq, ← hwT, ← permTab_coe_mul, ← permTab_coe_mul]
     exact ⟨fun h => by rw [h], fun h => eq_of_permTab_eq h⟩
-  rw [Subgroup.mem_inf, mem_sylowTwoQA45_iff, Subgroup.mem_centralizer_singleton_iff, hcomm, cWT,
+  rw [Subgroup.mem_inf, mem_sylowTwoQA45_iff, Subgroup.mem_centralizer_singleton_iff,
+    commute_iff_eq, hcomm, cWT,
     List.mem_filter, ← map_permTab_T0list]
   constructor
   · rintro ⟨hx, hxw⟩
@@ -317,8 +318,7 @@ theorem noZ4Q8InCHutQuot :
     rintro _ ⟨x, hx, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff, ← hψut]
     have hxc := Subgroup.mem_centralizer_singleton_iff.mp (hL hx)
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, hxc]
+    exact hxc.map ψ.toMonoidHom
   have hL16 : Nat.card L = 16 := by
     rw [Nat.card_congr eL.toEquiv, Nat.card_eq_fintype_card]
     rfl

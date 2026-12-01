@@ -523,7 +523,7 @@ theorem kgSp4Line : KGSp4Line := by
   have hδδ : ∀ x : V, b.equivFun ((δ * δ) x) =
       vec4 (applyN δ' (applyN δ' (enc4 (b.equivFun x)))) := by
     intro x
-    rw [vec4_applyN, vec4_applyN, vec4_enc4, LinearEquiv.mul_apply, hδc, hδc]
+    rw [vec4_applyN, vec4_applyN, vec4_enc4, mul_apply_eq_comp, hδc, hδc]
   refine ⟨δ * δ, hsq δ hδS, ?_, w, hwℓ, ?_⟩
   · apply b.equivFun.injective
     rw [hδδ, ← hv', hfix, hcv]

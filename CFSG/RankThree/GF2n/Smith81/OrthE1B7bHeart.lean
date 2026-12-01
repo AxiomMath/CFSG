@@ -49,7 +49,7 @@ theorem b7b_heart_data (hq : 4 ≤ Nat.card K) (T : Cube 3 K ≃ₗ[K] Cube 3 K)
     obtain ⟨A', hA', hv⟩ := mem_cubeF.mp h1
     refine ⟨A', hA', fun v => ?_⟩
     have h2 := hv (T v)
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp,
       show T⁻¹ (T v) = v from T.symm_apply_apply v, actSL_apply] at h2
     exact h2
   obtain ⟨h, hunit, hTh⟩ := exists_kron_perm T π hL3
@@ -130,7 +130,7 @@ theorem b7b_kronMap_pow_apply (T : Cube 3 K ≃ₗ[K] Cube 3 K) (h : Fin 3 → M
     rw [this, kronMap_one]
     rfl
   | succ m ih =>
-    rw [pow_succ, LinearEquiv.mul_apply, hTh, ih]
+    rw [pow_succ, mul_apply_eq_comp, hTh, ih]
     have : (fun i => (h i) ^ (m + 1)) = (fun i => (h i) ^ m) * h := by
       funext i; simp [pow_succ]
     rw [this, kronMap_mul]
@@ -224,7 +224,7 @@ theorem b7b_heart_normal_form (T : Cube 3 K ≃ₗ[K] Cube 3 K) (π : Equiv.Perm
     conv_lhs => rw [e1]
     rw [kronMap_mul]
     rfl
-  rw [LinearEquiv.mul_apply, e2]
+  rw [mul_apply_eq_comp, e2]
   exact g'.symm_apply_apply _
 
 omit [Finite K] [CharP K 2] in

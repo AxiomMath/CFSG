@@ -21,7 +21,7 @@ theorem tMat_mul (q : ℕ) (μ ν : Fˣ) : tMat q (μ * ν) = tMat q μ * tMat q
   congr 1
   ext i
   fin_cases i <;> simp [mul_pow]
-  all_goals exact mul_comm _ _
+  exact mul_comm _ _
 
 theorem tMat_one (q : ℕ) : tMat q (1 : Fˣ) = (1 : Matrix (Fin 3) (Fin 3) F) := by
   unfold tMat

@@ -67,16 +67,16 @@ theorem isUnipotentPoint_commutator_of_solvable
     (hc : geometricallyConnectedCommHopfAlgProperty k G.obj)
     (hsol : geometricallySolvablePointsCommHopfAlgProperty k G.obj)
     (g h : WithConv (G →ₐ[k] k)) : HopfAlgebra.IsUnipotentPoint ⁅g,h⁆ := by
-  let : ConnectedSpace (PrimeSpectrum G) := hc.connectedSpace k G.obj
+  let : ConnectedSpace (PrimeSpectrum G) := hc.connectedSpace
   let I := TauCeti.CommHopfAlgCat.derivedDefiningIdeal (R := k) G
   have hconn : geometricallyConnectedCommHopfAlgProperty k
-      (TauCeti.CommHopfAlgCat.quotient G.obj I) :=
+      (CommHopfAlgCat.quotient G.obj I) :=
     TauCeti.CommHopfAlgCat.geometricallyConnectedCommHopfAlgProperty_derived G
   have hsm : Algebra.Smooth k (G ⧸ I.toIdeal) :=
     (smoothCommHopfAlgProperty_iff _).mp
       (TauCeti.CommHopfAlgCat.smoothCommHopfAlgProperty_quotient_derivedDefiningIdeal G.obj)
   have hsolD : geometricallySolvablePointsCommHopfAlgProperty k
-      (TauCeti.CommHopfAlgCat.quotient G.obj I) :=
+      (CommHopfAlgCat.quotient G.obj I) :=
     (geometricallySolvablePointsCommHopfAlgProperty_iff_derived k G.obj).mp hsol
   have hU := DerivedSemisimple.smoothUnipotent_of_le_derived G I
     (TauCeti.CommHopfAlgCat.isNormal_derivedDefiningIdeal G.obj) le_rfl hconn hsm hsolD
@@ -84,7 +84,7 @@ theorem isUnipotentPoint_commutator_of_solvable
     (CommAlgCat.of k k) g h
   rw [← hy]
   exact (((smoothUnipotentCommHopfAlgProperty.iff_smooth_and_forall_isUnipotentPoint k).mp hU).2 y).mapDomain
-    (TauCeti.CommHopfAlgCat.mkQuotient G.obj I).hom
+    (CommHopfAlgCat.mkQuotient G.obj I).hom
 
 theorem commute_semisimplePoint_of_nilpotent
     (G : FiniteTypeCommHopfAlgCat.{u,u} k) [IsReduced G]
@@ -114,7 +114,7 @@ theorem exists_unique_isMaximalTorus_of_nilpotent
     (hc : geometricallyConnectedCommHopfAlgProperty k G.obj)
     [Group.IsNilpotent (WithConv (G →ₐ[k] k))] :
     ∃! J : HopfIdeal k G, HopfIdeal.IsMaximalTorus k G.obj J := by
-  let : ConnectedSpace (PrimeSpectrum G) := hc.connectedSpace k G.obj
+  let : ConnectedSpace (PrimeSpectrum G) := hc.connectedSpace
   have hcentral := central_semisimpleParts G hc
   let hreg := CFSG.ThirdParty.TauCeti.CentralJordan.exists_mem_groupLikeSetSpan_forall_apply_eq hcentral
   let hmul := CFSG.ThirdParty.TauCeti.CentralJordan.semisimplePart_mul_of_central_parts hcentral

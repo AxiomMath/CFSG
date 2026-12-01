@@ -84,7 +84,7 @@ theorem map_torusDiagSL_mul_comm (ι : K →+* F) {I : Finset (Fin n)}
       A * Matrix.SpecialLinearGroup.map ι (torusDiagSL c) := by
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-    Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, coe_torusDiagSL,
+    Matrix.SpecialLinearGroup.map_apply_coe, coe_torusDiagSL,
     Matrix.diagonal_map (map_zero ι)]
   ext i j
   rw [Matrix.diagonal_mul, Matrix.mul_diagonal]

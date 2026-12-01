@@ -193,7 +193,7 @@ theorem sBlk_normalized {m : ↥(M10 K)} {ζ : (Qext K)ˣ} (hζ : ζ ≠ 1)
     intro x hx
     refine LinearEquiv.ext fun v => ?_
     have h := congrArg (fun f : AutV K => f (m.1.symm v)) hx
-    simp only [LinearEquiv.mul_apply, LinearEquiv.apply_symm_apply] at h
+    simp only [mul_apply_eq_comp, LinearEquiv.apply_symm_apply] at h
     change m.1.symm (torusEquiv x v) = torusEquiv x (m.1.symm v)
     rw [LinearEquiv.symm_apply_eq, ← h]
   have hm1' := hinv _ hm1

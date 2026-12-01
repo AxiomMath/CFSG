@@ -49,13 +49,13 @@ theorem five_dvd_finrank_eigenspace {E V : Type*} [Field E] [AddCommGroup V] [Mo
     (LinearMap.isUnit_iff_ker_eq_bot _).mpr
       (LinearMap.ker_eq_bot.mpr fun a b hab => Subtype.ext (hyI (congrArg Subtype.val hab)))
   have hww : ∀ u : V, w (w u) = u := fun u => by
-    have h : (w ^ 2) u = u := by rw [hw2, Module.End.one_apply]
-    rwa [sq, Module.End.mul_apply] at h
+    have h : (w ^ 2) u = u := by rw [hw2, one_apply_eq_self]
+    rwa [sq, mul_apply_eq_comp] at h
   have hws : LinearMap.restrict w hwW * LinearMap.restrict w hwW = 1 := by
     apply LinearMap.ext
     intro v
     apply Subtype.ext
-    simp [Module.End.mul_apply, hww]
+    simp [hww]
   have hcomm : LinearMap.restrict x hxW * LinearMap.restrict y hyW =
       (ζ • LinearMap.restrict w hwW) * (LinearMap.restrict y hyW * LinearMap.restrict x hxW) := by
     apply LinearMap.ext
@@ -65,8 +65,8 @@ theorem five_dvd_finrank_eigenspace {E V : Type*} [Field E] [AddCommGroup V] [Mo
     have hz' : z (w (y (x v))) = ζ • w (y (x v)) := Module.End.mem_eigenspace_iff.mp hm
     have hc' : x (y v) = z (w (y (x v))) := by
       have h := congrArg (fun f : Module.End E V => f (v : V)) hc
-      simpa only [Module.End.mul_apply] using h
-    simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.coe_restrict_apply,
+      simpa only [mul_apply_eq_comp] using h
+    simp only [mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.coe_restrict_apply,
       Submodule.coe_smul]
     exact hc'.trans hz'
   have hpow := pow_finrank_eq_one_of_commutator hxs hys hws hcomm

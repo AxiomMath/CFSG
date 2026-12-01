@@ -31,7 +31,7 @@ private theorem hdRo7A3ReduceMAux_H_le_kerAug {p m : ℕ} [Fact p.Prime] {V : Ty
   | mul g h _ _ hgh hgh' =>
       intro v
       have heq : (g * h) v - v = (g (h v) - h v) + (h v - v) := by
-        rw [LinearEquiv.mul_apply]; abel
+        rw [mul_apply_eq_comp]; abel
       rw [heq]
       exact Submodule.add_mem _ (hgh (h v)) (hgh' v)
   | inv g _ hgh =>

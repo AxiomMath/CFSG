@@ -24,11 +24,11 @@ lemma v3_pow6_sub_one {a : ℕ} (ha : 2 ≤ a) (h3 : ¬ 3 ∣ a) :
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hx : 1 < a ^ 2 := Nat.one_lt_pow (by norm_num) (by omega)
   have h3' : ¬ 3 ∣ a ^ 2 := fun h => h3 (Nat.prime_three.dvd_of_dvd_pow h)
-  have := padicValNat.pow_sub_pow (p := 3) (by decide) (x := a ^ 2) (y := 1) hx
-    (by simpa using three_dvd_sq_sub_one h3) h3' (n := 3) (by norm_num)
-  rw [one_pow] at this
+  have this : multiplicity 3 ((a ^ 2) ^ 3 - 1) = multiplicity 3 (a ^ 2 - 1) + 1 := by
+    simpa using Nat.multiplicity_pow_sub_pow (hp1 := by decide) hx
+      (by simpa using three_dvd_sq_sub_one h3) h3' (n := 3) (by norm_num)
+  simp only [Nat.padicValNat_def]
   rw [show a ^ 6 = (a ^ 2) ^ 3 by ring, this]
-  simp
 
 lemma v3_quartic {a : ℕ} (ha : 2 ≤ a) (h3 : ¬ 3 ∣ a) :
     padicValNat 3 (a ^ 8 + a ^ 4 + 1) = 1 := by
@@ -39,17 +39,17 @@ lemma v3_quartic {a : ℕ} (ha : 2 ≤ a) (h3 : ¬ 3 ∣ a) :
   have hd : 3 ∣ a ^ 4 - 1 := by
     have := three_dvd_sq_sub_one h3''
     rwa [← pow_mul] at this
-  have key := padicValNat.pow_sub_pow (p := 3) (by decide) (x := a ^ 4) (y := 1) hx
-    (by simpa using hd) h3' (n := 3) (by norm_num)
-  rw [one_pow] at key
+  have key : multiplicity 3 ((a ^ 4) ^ 3 - 1) = multiplicity 3 (a ^ 4 - 1) + 1 := by
+    simpa using Nat.multiplicity_pow_sub_pow (hp1 := by decide) hx (by simpa using hd) h3'
+      (n := 3) (by norm_num)
   have hfac : (a ^ 4) ^ 3 - 1 = (a ^ 4 - 1) * (a ^ 8 + a ^ 4 + 1) := by
     have hle : 1 ≤ a ^ 4 := hx.le
     zify [hle, show 1 ≤ (a ^ 4) ^ 3 from Nat.one_le_pow _ _ (by omega)]
     ring
   have hne1 : a ^ 4 - 1 ≠ 0 := by omega
   have hne2 : a ^ 8 + a ^ 4 + 1 ≠ 0 := by omega
-  rw [hfac, padicValNat.mul hne1 hne2] at key
-  simp at key
+  rw [hfac, Nat.multiplicity_mul hne1 hne2] at key
+  simp only [Nat.padicValNat_def]
   omega
 
 lemma three_dvd_cases {b : ℕ} (hb : 3 ∣ b) (hb2 : 2 ≤ b) :
@@ -73,8 +73,10 @@ lemma v3_ordG2_of_not_dvd {a : ℕ} (ha : 3 ≤ a) (h3 : ¬ 3 ∣ a) :
   have h2' : a ^ 2 - 1 ≠ 0 := by
     have := Nat.one_lt_pow (n := 2) (by norm_num) (show 1 < a by omega); omega
   have h36 : ¬ 3 ∣ a ^ 6 := fun h => h3 (Nat.prime_three.dvd_of_dvd_pow h)
-  rw [padicValNat.mul (mul_ne_zero h6 h6') h2', padicValNat.mul h6 h6',
-    padicValNat.eq_zero_of_not_dvd h36, v3_pow6_sub_one (by omega) h3]
+  have hv := v3_pow6_sub_one (a := a) (by omega) h3
+  simp only [Nat.padicValNat_def] at hv ⊢
+  rw [Nat.multiplicity_mul (mul_ne_zero h6 h6') h2', Nat.multiplicity_mul h6 h6',
+    multiplicity_eq_zero_of_not_dvd h36, hv]
   omega
 
 lemma v3_ordTri_of_not_dvd {b : ℕ} (hb : 2 ≤ b) (h3 : ¬ 3 ∣ b) :
@@ -88,9 +90,12 @@ lemma v3_ordTri_of_not_dvd {b : ℕ} (hb : 2 ≤ b) (h3 : ¬ 3 ∣ b) :
   have h2' : b ^ 2 - 1 ≠ 0 := by
     have := Nat.one_lt_pow (n := 2) (by norm_num) (show 1 < b by omega); omega
   have h312 : ¬ 3 ∣ b ^ 12 := fun h => h3 (Nat.prime_three.dvd_of_dvd_pow h)
-  rw [padicValNat.mul (mul_ne_zero (mul_ne_zero h12 hq) h6') h2',
-    padicValNat.mul (mul_ne_zero h12 hq) h6', padicValNat.mul h12 hq,
-    padicValNat.eq_zero_of_not_dvd h312, v3_quartic hb h3, v3_pow6_sub_one hb h3]
+  have hvq := v3_quartic (a := b) hb h3
+  have hv6 := v3_pow6_sub_one (a := b) hb h3
+  simp only [Nat.padicValNat_def] at hvq hv6 ⊢
+  rw [Nat.multiplicity_mul (mul_ne_zero (mul_ne_zero h12 hq) h6') h2',
+    Nat.multiplicity_mul (mul_ne_zero h12 hq) h6', Nat.multiplicity_mul h12 hq,
+    multiplicity_eq_zero_of_not_dvd h312, hvq, hv6]
   omega
 
 lemma v3_ordG2_of_dvd {a : ℕ} (ha : 3 ≤ a) (h3 : 3 ∣ a) :
@@ -103,9 +108,10 @@ lemma v3_ordG2_of_dvd {a : ℕ} (ha : 3 ≤ a) (h3 : 3 ∣ a) :
   have h2' : a ^ 2 - 1 ≠ 0 := by
     have := Nat.one_lt_pow (n := 2) (by norm_num) (show 1 < a by omega); omega
   have h0 : a ^ 6 ≠ 0 := by positivity
-  rw [padicValNat.mul (mul_ne_zero h0 h6') h2', padicValNat.mul h0 h6',
-    padicValNat.eq_zero_of_not_dvd h6, padicValNat.eq_zero_of_not_dvd h2,
-    padicValNat.pow a 6]
+  simp only [Nat.padicValNat_def] at ⊢
+  rw [Nat.multiplicity_mul (mul_ne_zero h0 h6') h2', Nat.multiplicity_mul h0 h6',
+    multiplicity_eq_zero_of_not_dvd h6, multiplicity_eq_zero_of_not_dvd h2,
+    Nat.multiplicity_pow a 6]
   omega
 
 lemma v3_ordTri_of_dvd {b : ℕ} (hb : 2 ≤ b) (h3 : 3 ∣ b) :
@@ -119,10 +125,11 @@ lemma v3_ordTri_of_dvd {b : ℕ} (hb : 2 ≤ b) (h3 : 3 ∣ b) :
     have := Nat.one_lt_pow (n := 6) (by norm_num) (show 1 < b by omega); omega
   have h2' : b ^ 2 - 1 ≠ 0 := by
     have := Nat.one_lt_pow (n := 2) (by norm_num) (show 1 < b by omega); omega
-  rw [padicValNat.mul (mul_ne_zero (mul_ne_zero h12 hq) h6') h2',
-    padicValNat.mul (mul_ne_zero h12 hq) h6', padicValNat.mul h12 hq,
-    padicValNat.eq_zero_of_not_dvd h6, padicValNat.eq_zero_of_not_dvd h2,
-    padicValNat.eq_zero_of_not_dvd h8, padicValNat.pow b 12]
+  simp only [Nat.padicValNat_def] at ⊢
+  rw [Nat.multiplicity_mul (mul_ne_zero (mul_ne_zero h12 hq) h6') h2',
+    Nat.multiplicity_mul (mul_ne_zero h12 hq) h6', Nat.multiplicity_mul h12 hq,
+    multiplicity_eq_zero_of_not_dvd h6, multiplicity_eq_zero_of_not_dvd h2,
+    multiplicity_eq_zero_of_not_dvd h8, Nat.multiplicity_pow b 12]
   omega
 
 lemma ordG2_lt_pow14 {a : ℕ} (ha : 2 ≤ a) : ordG2 a < a ^ 14 := by
@@ -193,22 +200,23 @@ theorem ordG2_ne_ordTrialityD4 (q q' : TauCeti.PrimePower) (hq : 3 ≤ q.card) :
     have h1 := (Nat.prime_dvd_prime_iff_eq Nat.prime_three r.prime_p).mp
       (Nat.prime_three.dvd_of_dvd_pow hr)
     rw [← h1]
+  have hpp : ∀ m : ℕ, padicValNat 3 (3 ^ m) = m := fun m => by
+    rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hv := congrArg (padicValNat 3) h
   by_cases h3a : 3 ∣ q.card <;> by_cases h3b : 3 ∣ q'.card
   · have ha := hcard q h3a
     have hb' := hcard q' h3b
-    rw [v3_ordG2_of_dvd hq h3a, v3_ordTri_of_dvd hb h3b, ha, hb', padicValNat.prime_pow,
-      padicValNat.prime_pow] at hv
+    rw [v3_ordG2_of_dvd hq h3a, v3_ordTri_of_dvd hb h3b, ha, hb', hpp, hpp] at hv
     have he : q.exponent = 2 * q'.exponent := by omega
     have hq2 : q.card = q'.card ^ 2 := by rw [ha, hb', ← pow_mul, he, mul_comm]
     rw [hq2] at h
     exact (ordTri_lt_ordG2_sq hb).ne' h
   · have ha := hcard q h3a
-    rw [v3_ordG2_of_dvd hq h3a, v3_ordTri_of_not_dvd hb h3b, ha, padicValNat.prime_pow] at hv
+    rw [v3_ordG2_of_dvd hq h3a, v3_ordTri_of_not_dvd hb h3b, ha, hpp] at hv
     have hu : 2 ≤ q'.card ^ 2 := by nlinarith
     have hpos : 0 < q'.card ^ 2 - 1 := by omega
     have hle : 3 ^ padicValNat 3 (q'.card ^ 2 - 1) ≤ q'.card ^ 2 - 1 :=
-      Nat.le_of_dvd hpos pow_padicValNat_dvd
+      Nat.le_of_dvd hpos (by simp [Nat.padicValNat_def])
     have he : 1 ≤ q.exponent := q.exponent_pos
     have h3a' : 3 * q.card < q'.card ^ 2 := by
       have h1 : 3 ^ (q.exponent + 1) ≤ 3 ^ padicValNat 3 (q'.card ^ 2 - 1) :=
@@ -319,7 +327,7 @@ lemma even_odd_case {k b : ℕ} (hk : 2 ≤ k) (hb : 5 ≤ b) (hbo : Odd b)
   have hdvd : 2 ^ (k + 1) ∣ b * (b ^ 2 - 1) := by
     unfold f at h
     rw [h]
-    exact ⟨2 ^ (2 * k) - 1, by rw [pow_succ, ← pow_mul]; ring⟩
+    exact ⟨2 ^ (2 * k) - 1, by rw [pow_succ, ← pow_mul]; ring_nf⟩
   have hdvd' : 2 ^ (k + 1) ∣ b ^ 2 - 1 := hcop.dvd_of_dvd_mul_left hdvd
   obtain ⟨m, hm⟩ := hbo
   have hb2 : b ^ 2 - 1 = 4 * (m * (m + 1)) := by

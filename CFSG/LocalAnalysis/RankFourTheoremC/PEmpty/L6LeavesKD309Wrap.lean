@@ -13,9 +13,9 @@ variable {Y V : Type} [Group Y] [AddCommGroup V] [Module (ZMod 2) V]
 
 theorem rho_conj_sub_one (ρ : Representation (ZMod 2) Y V) (n m : Y) (v : V) :
     ρ n ((ρ m - 1) v) = (ρ (n * m * n⁻¹) - 1) (ρ n v) := by
-  simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
-  rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, ← Module.End.mul_apply (ρ n⁻¹),
-    ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+  simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
+  rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, ← mul_apply_eq_comp (ρ n⁻¹),
+    ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 theorem commSub_invariant (ρ : Representation (ZMod 2) Y V) {H N : Subgroup Y}
     (hn : ∀ n ∈ N, ∀ h ∈ H, n * h * n⁻¹ ∈ H) {n : Y} (hnN : n ∈ N) {w : V}
@@ -58,7 +58,7 @@ theorem endgame_Y [Finite Y] [Module.Finite (ZMod 2) V] (ρ : Representation (ZM
     apply hρz
     refine LinearMap.ext fun u => ?_
     have h1 : (ρ z - 1) u ∈ commSub ρ E := apply_sub_one_mem_commSub hz u
-    rw [h, Submodule.mem_bot, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h1
+    rw [h, Submodule.mem_bot, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h1
     exact h1
   let 𝒮 : Set (Submodule (ZMod 2) V) :=
     {U | U ≤ commSub ρ E ∧ U ≠ ⊥ ∧ ∀ n ∈ N₁, ∀ u ∈ U, ρ n u ∈ U}
@@ -82,7 +82,7 @@ theorem endgame_Y [Finite Y] [Module.Finite (ZMod 2) V] (ρ : Representation (ZM
     refine iSup₂_le fun m hm => ?_
     rintro _ ⟨u, hu, rfl⟩
     have h1 := hV₁inv m (hN₀N hm) u hu
-    rw [LinearMap.sub_apply, Module.End.one_apply]
+    rw [LinearMap.sub_apply, one_apply_eq_self]
     exact V₁.sub_mem h1 hu
   have hU₁inv : ∀ n ∈ N₁, ∀ w ∈ U₁, ρ n w ∈ U₁ := by
     intro n hn w hw
@@ -110,7 +110,7 @@ theorem endgame_Y [Finite Y] [Module.Finite (ZMod 2) V] (ρ : Representation (ZM
     refine hfixV w hw fun e he => ?_
     have h1 : (ρ e - 1) w ∈ U₁ :=
       Submodule.mem_iSup_of_mem e (Submodule.mem_iSup_of_mem (hEN₀ he) ⟨w, hw, rfl⟩)
-    rw [h, Submodule.mem_bot, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h1
+    rw [h, Submodule.mem_bot, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h1
     exact h1
   have hU₁eq : U₁ = V₁ := hirrV U₁ hU₁V hU₁inv hU₁ne
   have hV₁dim : Module.finrank (ZMod 2) V₁ ≤ 36 := by

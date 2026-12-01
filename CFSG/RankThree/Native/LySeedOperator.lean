@@ -39,16 +39,16 @@ theorem mAB_pow_14 : (mA * mB) ^ 14 = 1 := by
     ly_seed_parts.1)
   rwa [toMat_matAB, toMat_idM] at e
 
-theorem orderOf_mA [CFSG.Sporadic.Ly.LySeed] : orderOf mA = 2 := by
+theorem orderOf_mA (hLySeed : CFSG.Sporadic.Ly.LySeed) : orderOf mA = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime (by rw [sq]; exact mA_sq) mA_ne_one
+  exact orderOf_eq_prime (by rw [sq]; exact mA_sq hLySeed) mA_ne_one
 
-theorem orderOf_mB [CFSG.Sporadic.Ly.LySeed] : orderOf mB = 5 := by
+theorem orderOf_mB (hLySeed : CFSG.Sporadic.Ly.LySeed) : orderOf mB = 5 := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  exact orderOf_eq_prime mB_pow mB_ne_one
+  exact orderOf_eq_prime (mB_pow hLySeed) mB_ne_one
 
 theorem orderOf_mAB : orderOf (mA * mB) = 14 := by
-  refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) mAB_pow_14 fun p hp hpd => ?_
+  refine orderOf_eq_of_pow_and_pow_div_prime mAB_pow_14 fun p hp hpd => ?_
   have hp' : p = 2 ∨ p = 7 := by
     rcases (Nat.Prime.dvd_mul hp).1 (show p ∣ 2 * 7 by simpa using hpd) with h | h
     · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h)
@@ -60,10 +60,11 @@ theorem orderOf_mAB : orderOf (mA * mB) = 14 := by
     exact toMat_ne_one_of_lyNeId
       (show lyNeId (powM 5 111 lyAB 2) = true from ly_seed_parts.2.2.1)
 
-theorem orderOf_lyConj [CFSG.Sporadic.Ly.LySeed] : orderOf (mA * lyG⁻¹ * mB * lyG) = 67 := by
+theorem orderOf_lyConj (hLySeed : CFSG.Sporadic.Ly.LySeed) :
+    orderOf (mA * lyG⁻¹ * mB * lyG) = 67 := by
   have : Fact (Nat.Prime 67) := ⟨by norm_num⟩
-  rw [lyConj_eq]
-  exact orderOf_eq_prime mX_pow mX_ne_one
+  rw [lyConj_eq hLySeed]
+  exact orderOf_eq_prime (mX_pow hLySeed) mX_ne_one
 
 theorem lyF_symm : lyFᵀ = lyF := by
   have e := toMat_eq_of_beq (p := 5) (d := 111)
@@ -97,11 +98,11 @@ theorem lyE_sq : lyE ^ 2 = 0 := by
   rw [toMat_mulM, toMat_lyEArr, toMat_lyZeroM] at e
   rw [sq, e]
 
-theorem FAM_Ly_seed_and_operator_properties [CFSG.Sporadic.Ly.LySeed] :
+theorem FAM_Ly_seed_and_operator_properties (hLySeed : CFSG.Sporadic.Ly.LySeed) :
     mA.det = 1 ∧ mB.det = 1 ∧ orderOf mA = 2 ∧ orderOf mB = 5 ∧ orderOf (mA * mB) = 14 ∧
       orderOf (mA * lyG⁻¹ * mB * lyG) = 67 ∧ lyFᵀ = lyF ∧ lyF.det ≠ 0 ∧ lySᵀ = lyS ∧
       lyE = lyU * lyS * lyUᵀ * lyF ∧ lyE ^ 2 = 0 :=
-  ⟨det_mA, det_mB, orderOf_mA, orderOf_mB, orderOf_mAB, orderOf_lyConj, lyF_symm,
-    lyF_det_ne_zero, lyS_symm, rfl, lyE_sq⟩
+  ⟨det_mA hLySeed, det_mB hLySeed, orderOf_mA hLySeed, orderOf_mB hLySeed, orderOf_mAB,
+    orderOf_lyConj hLySeed, lyF_symm, lyF_det_ne_zero, lyS_symm, rfl, lyE_sq⟩
 
 end CFSG.RankThree.Native

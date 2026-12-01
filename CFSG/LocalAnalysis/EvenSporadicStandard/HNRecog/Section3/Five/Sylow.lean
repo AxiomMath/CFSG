@@ -148,7 +148,8 @@ theorem five_sylow (hI : TwoHSInterface) {G : Type} [Group G] [Finite G] {a z : 
       (fun g hg => (mem_Gxy.mp hg).2) T hN
     have h4 : padicValNat 2 4 = 2 := by
       rw [show (4 : ℕ) = 2 ^ 2 by norm_num]
-      exact padicValNat_base_pow (by norm_num : 1 < 2) 2
+      rw [Nat.padicValNat_def]
+      exact multiplicity_base_pow (by norm_num : 1 < 2) 2
     rw [hpad', hcardT]
     exact h4
   exact ⟨u', hu', hau', hcardT, hT, hpad⟩

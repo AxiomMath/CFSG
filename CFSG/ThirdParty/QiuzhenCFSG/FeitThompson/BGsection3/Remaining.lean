@@ -1203,7 +1203,7 @@ private theorem CFSG.element_actsTrivially_of_centralizes_fitting_of_coprime
     intro f hf
     have hf_fix : a • (f : G) = f := ha_fitting ⟨f, hf⟩
     have hconj : g * f * g⁻¹ ∈ fittingSubgroup G :=
-      Subgroup.Normal.conj_mem (inferInstance : (fittingSubgroup G).Normal) f hf g
+      (inferInstance : (fittingSubgroup G).Normal).conj_mem f hf g
     have hconj_fix : a • (g * f * g⁻¹) = g * f * g⁻¹ :=
       ha_fitting ⟨g * f * g⁻¹, hconj⟩
     have hconj_eq : g * f * g⁻¹ = (a • g) * f * (a • g)⁻¹ := by
@@ -2456,9 +2456,8 @@ private theorem CFSG.proposition_3_9_pth_mul_eq_mul_pows_of_class2
   have hcomm_mem : ⁅v, u⁆ ∈ Subgroup.center T := by
     exact hcomm_le (Subgroup.commutator_mem_commutator (by simp) (by simp))
   have hc_der : ⁅v, u⁆ ∈ derivedSubgroup T := by
-    simpa [derivedSubgroup, derivedSeries_one, _root_.commutator_def] using
-      (Subgroup.commutator_mem_commutator (H₁ := (⊤ : Subgroup T)) (H₂ := (⊤ : Subgroup T))
-        (by simp) (by simp))
+    change ⁅v, u⁆ ∈ (⁅(⊤ : Subgroup T), (⊤ : Subgroup T)⁆ : Subgroup T)
+    exact Subgroup.commutator_mem_commutator (by simp) (by simp)
   have hc_choose : ⁅v, u⁆ ^ Nat.choose p 2 = 1 := by
     exact proposition_3_9_choose_two_pow_eq_one (p := p) hpodd (hder_pow hc_der)
   calc
@@ -5507,7 +5506,7 @@ private theorem CFSG.theorem_3_10_scalarHomFinrankOne_eq_of_conj_equiv
     (ρ : Representation F H V) (hfin : Module.finrank F V = 1) {x : G}
     (e : ρ ≃ₗ Theory.Representation.conjugateRep ρ x) (h : H) :
     theorem_3_10_scalarHomFinrankOne ρ hfin
-        ⟨x * (h : G) * x⁻¹, Subgroup.Normal.conj_mem (inferInstance : H.Normal) h h.2 x⟩ =
+        ⟨x * (h : G) * x⁻¹, (inferInstance : H.Normal).conj_mem h h.2 x⟩ =
       theorem_3_10_scalarHomFinrankOne ρ hfin h := by
   classical
   obtain ⟨v, hv_ne⟩ := exists_ne (0 : V)
@@ -5522,7 +5521,7 @@ private theorem CFSG.theorem_3_10_scalarHomFinrankOne_eq_of_conj_equiv
   have hscalar :
       theorem_3_10_scalarHomFinrankOne ρ hfin h • e v =
         theorem_3_10_scalarHomFinrankOne ρ hfin
-          ⟨x * (h : G) * x⁻¹, Subgroup.Normal.conj_mem (inferInstance : H.Normal) h h.2 x⟩ • e v := by
+          ⟨x * (h : G) * x⁻¹, (inferInstance : H.Normal).conj_mem h h.2 x⟩ • e v := by
     calc
       theorem_3_10_scalarHomFinrankOne ρ hfin h • e v
           = e (theorem_3_10_scalarHomFinrankOne ρ hfin h • v) := by
@@ -5533,22 +5532,22 @@ private theorem CFSG.theorem_3_10_scalarHomFinrankOne_eq_of_conj_equiv
       _ = (Theory.Representation.conjugateRep ρ x) h (e v) := hintertwine
       _ =
           theorem_3_10_scalarHomFinrankOne ρ hfin
-            ⟨x * (h : G) * x⁻¹, Subgroup.Normal.conj_mem (inferInstance : H.Normal) h h.2 x⟩ • e v := by
+            ⟨x * (h : G) * x⁻¹, (inferInstance : H.Normal).conj_mem h h.2 x⟩ • e v := by
               rw [Theory.Representation.conjugateRep_apply]
               exact theorem_3_10_scalarHomFinrankOne_apply
                 (ρ := ρ) hfin
                 ⟨x * (h : G) * x⁻¹,
-                  Subgroup.Normal.conj_mem (inferInstance : H.Normal) h h.2 x⟩ (e v)
+                  (inferInstance : H.Normal).conj_mem h h.2 x⟩ (e v)
   have hzero :
       (theorem_3_10_scalarHomFinrankOne ρ hfin h -
         theorem_3_10_scalarHomFinrankOne ρ hfin
-          ⟨x * (h : G) * x⁻¹, Subgroup.Normal.conj_mem (inferInstance : H.Normal) h h.2 x⟩) • e v = 0 := by
+          ⟨x * (h : G) * x⁻¹, (inferInstance : H.Normal).conj_mem h h.2 x⟩) • e v = 0 := by
     rw [sub_smul, sub_eq_zero]
     exact hscalar
   have hsub :
       theorem_3_10_scalarHomFinrankOne ρ hfin h -
         theorem_3_10_scalarHomFinrankOne ρ hfin
-          ⟨x * (h : G) * x⁻¹, Subgroup.Normal.conj_mem (inferInstance : H.Normal) h h.2 x⟩ = 0 :=
+          ⟨x * (h : G) * x⁻¹, (inferInstance : H.Normal).conj_mem h h.2 x⟩ = 0 :=
     (smul_eq_zero.mp hzero).resolve_right hev_ne
   exact (sub_eq_zero.mp hsub).symm
 
@@ -5660,7 +5659,7 @@ private noncomputable def CFSG.theorem_3_10_fixedSubrepresentation_of_normal
     change ∀ h : H, ρ h (ρ g v) = ρ g v
     intro h
     have hh' : (g : G)⁻¹ * h * g ∈ H := by
-      simpa using Subgroup.Normal.conj_mem (inferInstance : H.Normal) h h.2 ((g : G)⁻¹)
+      simpa using (inferInstance : H.Normal).conj_mem h h.2 ((g : G)⁻¹)
     let h' : H := ⟨(g : G)⁻¹ * h * g, hh'⟩
     have hvh' : ρ h' v = v := hv h'
     calc

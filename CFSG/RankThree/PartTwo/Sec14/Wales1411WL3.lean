@@ -54,7 +54,7 @@ theorem isConjIn_of_l3_two_point
     (h131 : Item131) (h142All : Item142AllS14)
     (hbot : Item145BotS14) {A L : Subgroup G} {c : G} (hR : Sec15R G A c L) {a : G}
     (ha : Subgroup.zpowers a ∈ omegaA A) {La : Subgroup G} (hLa : La ∈ lA A a)
-    (hPGL : ¬ Sec8.IsZ3PGLThreePi (lBarA a La A)) [Fact (Nat.Prime 2)] {e : ℕ} (he : 1 ≤ e)
+    (hPGL : ¬ Sec8.IsZ3PGLThreePi (lBarA a La A)) {e : ℕ} (he : 1 ≤ e)
     (hiso : Sec4.IsoLThreePi (↥La ⧸ aschbacherSolvableCore 3 ↥La) 2 e)
     {Y : Subgroup G} (hAY : A ≤ Subgroup.normalizer (Y : Set G))
     (hYa : Y ≤ Subgroup.centralizer ({a} : Set G)) {S T : Subgroup G}
@@ -65,7 +65,7 @@ theorem isConjIn_of_l3_two_point
   have hXW : xA A ≤ Subgroup.normalizer (A : Set G) :=
     (pPrimeCoreOf_le 3 _).trans (Subgroup.centralizer_le_normalizer _)
   obtain ⟨haL, h9, hAa, hQ⟩ :=
-    Proof1413Res6.l3_point_facts h131 hD ⟨2, e, ‹_›, he, hiso⟩ hPGL
+    Proof1413Res6.l3_point_facts h131 hD ⟨2, e, inferInstance, he, hiso⟩ hPGL
   obtain ⟨hEe, hE9, htr⟩ := Proof1413Res6.hess_of_l3_point hD haL h9 hAa hQ
   have hL2 : ∀ V : Subgroup G, IsPGroup 2 V → V ≤ La →
       A ≤ Subgroup.normalizer (V : Set G) → V ≤ inSubgroup (aschbacherSolvableCore 3) La :=

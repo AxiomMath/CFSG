@@ -29,7 +29,7 @@ theorem cSideFacts_five_local :
   have hW : WeakHyp C Q := WeakHyp.of_aschbacherHyp hC
   have : Finite Q := hW.finite_Q
   have : Finite C := hW.finite
-  let : Module (ZMod 2) (Additive (Abelianization Q)) :=
+  let : Module (ZMod 2) (Additive (Group.Abelianization Q)) :=
     CFSG.GroupTheory.extraspecialQuotientModule hW.isExtraspecialPGroup
   obtain ⟨S⟩ := hW.nonempty_setup
   obtain ⟨hρL, hg⟩ := CSideSetup.odd_data hW S (p := 5) (Or.inr rfl) hρ

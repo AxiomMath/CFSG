@@ -41,7 +41,7 @@ theorem sl2_mul_self_eq_one_of_pow_four {F : Type} [Field F] [CharP F 2]
     simpa using hA
   have htr := congrArg Matrix.trace hkey
   simp [Matrix.trace_smul, Matrix.trace_sub, Matrix.trace_one, hc2] at htr
-  try rw [← ht] at htr
+  rw [← ht] at htr
   have ht0 : t = 0 := by simpa using htr
   rw [hCH, ht0, zero_smul, zero_sub, neg_eq_iff_add_eq_zero]
   ext i j

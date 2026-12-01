@@ -35,7 +35,7 @@ theorem treeGauge_eq_one_or_neg_one {ι : Type*} [DecidableEq ι] (A c : ι → 
     ∀ i, treeGauge c par root depth hdepth i = 1 ∨ treeGauge c par root depth hdepth i = -1 := by
   intro i
   induction hd : depth i using Nat.strong_induction_on generalizing i with
-  | h n ih =>
+  | ind n ih =>
     rw [treeGauge.eq_1]
     split
     · exact Or.inl rfl

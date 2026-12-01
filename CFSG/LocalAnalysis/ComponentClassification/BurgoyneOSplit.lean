@@ -114,7 +114,7 @@ theorem rotGL_mem_oIsoBlock {w : Fin d → K} (hw : ∀ i, w i ≠ 0) {J : Finse
     · exact Or.inl ⟨fun h => hx (h ▸ hi), fun h => hx (h ▸ hj)⟩
     · exact Or.inr ⟨fun h => hy (h ▸ hi), fun h => hy (h ▸ hj)⟩
   simp only [rotMat, PSL.planeP, PSL.planeN, Matrix.add_apply, Matrix.smul_apply,
-    Matrix.sub_apply, single_apply, one_apply, smul_eq_mul]
+    Matrix.sub_apply, single_apply, smul_eq_mul]
   by_cases hxy' : x = y
   · subst hxy'
     rcases hx with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> simp [Ne.symm h1, Ne.symm h2]

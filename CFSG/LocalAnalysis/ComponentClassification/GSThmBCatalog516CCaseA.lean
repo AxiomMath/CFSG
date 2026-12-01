@@ -44,7 +44,7 @@ theorem symm_pair_val {C : Subgroup (TauCeti.QuadraticMap.orthogonalGroup Q)}
   obtain ⟨x, hx, y, hy, rfl⟩ := Submodule.mem_sup.mp hv
   have h1 := hι (t, 1) ⟨x, hx⟩ ⟨y, hy⟩
   simp only at h1
-  rw [h1, ht, LinearEquiv.mul_apply, LinearEquiv.mul_apply, map_add, map_add,
+  rw [h1, ht, mul_apply_eq_comp, mul_apply_eq_comp, map_add, map_add,
     reflect_apply_of_polar_eq_zero (horth _ e₁.2 y hy),
     reflect_apply_of_polar_eq_zero (horth _ e₀.2 y hy), coe_reflect_subtype,
     coe_reflect_subtype]

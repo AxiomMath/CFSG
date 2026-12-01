@@ -155,7 +155,7 @@ theorem apply_mem_wtSpace [IsAlgClosed L] {a : ι → Fin τ.rank → Lˣ} {m : 
     Subgroup.subset_closure ⟨lam, c, hlam, rfl⟩
   have hzZ : rootDiagUnit τ (cochar lam c) ∈ famZ a := Subgroup.subset_closure ⟨lam, c, hlam, rfl⟩
   have hcomm := congrArg (fun u : ModGL τ L => (u : Module.End L (RootModule τ L)) w ℓ) (hm _ hzZ)
-  simp only [Units.val_mul, Module.End.mul_apply] at hcomm
+  simp only [Units.val_mul, mul_apply_eq_comp] at hcomm
   rw [rootDiagUnit_apply_apply, rootDiagUnit_apply_of_mem_wtSpace hzs hw, map_smul,
     Finsupp.smul_apply, smul_eq_mul, rootChar_cochar, rootChar_cochar] at hcomm
   have hne : ((c ^ (∑ i, labelWt τ ℓ i * lam i) : Lˣ) : L) ≠
@@ -176,12 +176,12 @@ theorem apply_mem_wtSpace [IsAlgClosed L] {a : ι → Fin τ.rank → Lˣ} {m : 
       ((g⁻¹ : ModGL τ L) : Module.End L (RootModule τ L)) w ∈ wtSpace Ψ ℓ₀}
   mul_mem' {g h} hg hh w hw := by
     refine ⟨?_, ?_⟩
-    · simp only [Units.val_mul, Module.End.mul_apply]
+    · simp only [Units.val_mul, mul_apply_eq_comp]
       exact (hg _ (hh w hw).1).1
-    · simp only [mul_inv_rev, Units.val_mul, Module.End.mul_apply]
+    · simp only [mul_inv_rev, Units.val_mul, mul_apply_eq_comp]
       exact (hh _ (hg w hw).2).2
   one_mem' w hw := by
-    simp only [inv_one, Units.val_one, Module.End.one_apply]
+    simp only [inv_one, Units.val_one, one_apply_eq_self]
     exact ⟨hw, hw⟩
   inv_mem' {g} hg w hw := by
     simp only [inv_inv]

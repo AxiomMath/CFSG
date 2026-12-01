@@ -173,7 +173,7 @@ private theorem omWeyl_OmRealizes_congr {n : ℕ}
     OmRealizes n w π' s' := hπ ▸ hs ▸ h
 
 theorem omRealizes_one (n : ℕ) : OmRealizes n 1 1 1 := fun γ => by
-  rw [map_one, Module.End.one_apply]
+  rw [map_one, one_apply_eq_self]
   funext b
   change toStdD n γ b = 1 * toStdD n γ b
   rw [one_mul]
@@ -397,7 +397,7 @@ private theorem omWeyl_exists_sign {n : ℕ} (hn : 2 ≤ n) {t : Fin n → ℤ} 
       ∃ w, OmRealizes n w 1 t := by
     intro k
     induction k using Nat.strong_induction_on with
-    | h k ih =>
+    | ind k ih =>
       intro t ht htcard heven
       by_cases hk0 : k = 0
       · subst hk0

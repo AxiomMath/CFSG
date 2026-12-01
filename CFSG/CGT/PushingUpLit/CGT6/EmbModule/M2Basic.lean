@@ -11,7 +11,8 @@ open CFSG.Quasithin
 theorem eq_one_of_perfect {G A : Type*} [Group G] [CommGroup A] [Group.IsPerfect G]
     (f : G →* A) (g : G) : f g = 1 := by
   have h : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have : Subsingleton f.range := inferInstance
+  have : Subsingleton f.range :=
+    Group.IsPerfect.subsingleton_of_isMulCommutative (G := f.range)
   have h1 : (⟨f g, g, rfl⟩ : f.range) = 1 := Subsingleton.elim _ _
   exact congrArg Subtype.val h1
 

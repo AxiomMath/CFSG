@@ -25,7 +25,7 @@ theorem wreath_exponent_eq_two
     le_rfl hmodel
   have h4 : (((5 ^ 1 : ℕ) : ℤ) - if 5 ^ 1 % 4 = 1 then (1 : ℤ) else -1) = ((2 ^ 2 : ℕ) : ℤ) := by
     norm_num
-  rw [h4, padicValInt.of_nat, padicValNat.prime_pow] at h
+  rw [h4, padicValInt.of_nat, Nat.multiplicity_prime_pow] at h
   exact Nat.pow_right_injective le_rfl h
 
 theorem compatible_model_central_involution {n : ℕ} {hn : 2 ≤ n} {S : Sylow 2 G}
@@ -105,7 +105,7 @@ theorem mem_centralizerOddCore_of_odd_of_mem_centralizer
   set π := centralizerOddCoreMap n S e
   have hπc : π c ∈ Subgroup.centralizer {π t} := by
     rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
-    rw [← map_mul, ← map_mul, hc]
+    exact (hc.map π).eq
   have h16 : orderOf (π c) ∣ 2 ^ 4 := by
     have h := Subgroup.orderOf_dvd_natCard _ hπc
     rwa [card_centralizer_image_involution_eq_sixteen hnonab n hn S e hfour hmodel t ht htx] at h

@@ -69,7 +69,7 @@ theorem mem_range_of_pow_card_eq [Finite K₃] {x : K₃} (hx : x ^ Fintype.card
   by_contra hxK
   have hq : 1 < Fintype.card K := Fintype.one_lt_card
   set f : K₃[X] := X ^ Fintype.card K - X with hf
-  have hf0 : f ≠ 0 := FiniteField.X_pow_card_sub_X_ne_zero K₃ hq
+  have hf0 : f ≠ 0 := X_pow_sub_X_ne_zero hq
   have hroot : ∀ y : K₃, y ^ Fintype.card K = y → y ∈ f.roots.toFinset := fun y hy => by
     rw [Multiset.mem_toFinset, mem_roots', IsRoot, hf, eval_sub, eval_pow, eval_X, hy, sub_self]
     exact ⟨hf0, rfl⟩
@@ -85,7 +85,7 @@ theorem mem_range_of_pow_card_eq [Finite K₃] {x : K₃} (hx : x ^ Fintype.card
       Finset.card_image_of_injective _ (algebraMap K K₃).injective, Finset.card_univ]
   have h3 : f.roots.toFinset.card ≤ Fintype.card K :=
     (Multiset.toFinset_card_le _).trans ((card_roots' f).trans
-      (FiniteField.X_pow_card_sub_X_natDegree_eq K₃ hq).le)
+      (natDegree_X_pow_sub_X hq).le)
   omega
 
 theorem perm_three_cases : ∀ π : Equiv.Perm (Fin 3), π ^ 3 = 1 → π ≠ 1 →

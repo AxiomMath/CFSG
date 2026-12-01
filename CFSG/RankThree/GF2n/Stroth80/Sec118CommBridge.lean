@@ -158,7 +158,7 @@ theorem Ctx.mem_img_zpowers_sup_iff (hc : Ctx M Q Z B) (φ : ↥(H0 M Z) →* (M
       · rw [h3, sub_self]; exact Submodule.zero_mem _
       · rw [h3]
         have : M₀.π q - T (M₀.π q) = -((T : M₀.E →ₗ[K] M₀.E) - 1) (M₀.π q) := by
-          simp only [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe]; abel
+          simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe]; abel
         rw [this]
         exact Submodule.neg_mem _ ⟨M₀.π q, rfl⟩
     exact ((sup_le hCS hZS) hxD).2
@@ -172,7 +172,7 @@ theorem Ctx.mem_img_zpowers_sup_iff (hc : Ctx M Q Z B) (φ : ↥(H0 M Z) →* (M
         (Subgroup.commutator_mem_commutator hq (Subgroup.mem_zpowers a)))
     refine ⟨⁅q, a⁆⁻¹, hD, Q.inv_mem hcQ, ?_⟩
     rw [pi_inv hcQ, hcomm q hq]
-    simp only [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe]
     abel
 
 omit [(Q.subgroupOf M).Normal] [Finite K] in
@@ -265,7 +265,7 @@ theorem Ctx.range_sub_one_eq_map_cmComm (hc : Ctx M Q Z B) (h : GlobalModelData 
     obtain ⟨y, hy, y', hy', rfl⟩ := Submodule.mem_sup.mp he
     refine ⟨y, hy, ?_⟩
     have h1 := hc.action_fixes_orthogonal h φ hφπ ha2 hl hlH hy'
-    simp only [map_add, LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe, h1]
+    simp only [map_add, LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, h1]
     abel
   · rintro _ ⟨y, -, rfl⟩
     exact ⟨y, rfl⟩

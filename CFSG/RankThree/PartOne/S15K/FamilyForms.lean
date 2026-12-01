@@ -94,7 +94,7 @@ theorem pow_apply_of_apply_eq (y : V ≃ₗ[K] V) {w : V} {l : K} (h : y w = l �
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ' y n, LinearEquiv.mul_apply, ih, map_smul, h, smul_smul, ← pow_succ]
+    rw [pow_succ' y n, mul_apply_eq_comp, ih, map_smul, h, smul_smul, ← pow_succ]
 
 omit [Finite K] [CharP K 2] [FiniteDimensional K V] in
 theorem exists_smul_of_hyperbolic_pair {w w₂ : V} (hw : Q w = 0) (hw₂ : Q w₂ = 0)
@@ -142,7 +142,7 @@ theorem exists_smul_of_hyperbolic_pair {w w₂ : V} (hw : Q w = 0) (hw₂ : Q w�
       induction n with
       | zero => simp
       | succ n ih =>
-        rw [Nat.mul_succ, pow_add, LinearEquiv.mul_apply, pow_two, LinearEquiv.mul_apply, hyy, ih]
+        rw [Nat.mul_succ, pow_add, mul_apply_eq_comp, pow_two, mul_apply_eq_comp, hyy, ih]
     have hy1 : y w = w := by
       have e1 : y ^ (2 * (k + 1)) = y := by
         rw [show 2 * (k + 1) = (2 * k + 1) + 1 by ring, pow_succ, hyp, one_mul]

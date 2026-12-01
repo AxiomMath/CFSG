@@ -24,12 +24,15 @@ theorem v2_sq_sub_one_split {q : ℕ} (hq3 : 3 ≤ q) :
     have : 1 ≤ q := by omega
     zify [this, Nat.one_le_pow 2 q (by omega)]
     ring
-  rw [h, padicValNat.mul (by omega) (by omega)]
+  rw [h]
+  simp only [Nat.padicValNat_def]
+  rw [Nat.multiplicity_mul (p := 2) (by omega) (by omega)]
 
 theorem one_le_v2_succ {q : ℕ} (hq : Odd q) : 1 ≤ padicValNat 2 (q + 1) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, rfl⟩ := hq
-  exact one_le_padicValNat_of_dvd (by omega) ⟨k + 1, by ring⟩
+  simp only [Nat.padicValNat_def]
+  exact one_le_multiplicity_of_dvd (by omega) ⟨k + 1, by ring⟩
 
 section Cases
 
@@ -90,7 +93,11 @@ theorem false_of_conjAut (hp : p.Prime) (hp2 : p ≠ 2) (hF : Nat.card F = p ^ f
       exact Nat.mul_dvd_mul_left 2 hM2
     have h0 : p ^ f * ((p ^ f) ^ 2 - 1) ≠ 0 := Nat.mul_ne_zero hq0 hq2
     have h3 := le_v2_of_dvd (pow_ne_zero 2 h0) hk hd
-    rw [padicValNat.pow, v2_SL2 hqodd hq3] at h3
+    rw [show padicValNat 2 ((p ^ f * ((p ^ f) ^ 2 - 1)) ^ 2)
+          = 2 * padicValNat 2 (p ^ f * ((p ^ f) ^ 2 - 1)) by
+        simp only [Nat.padicValNat_def]
+        exact Nat.multiplicity_pow (p := 2) _ 2,
+      v2_SL2 hqodd hq3] at h3
     omega
   ·
     let D : GL (Fin 4) F := ⟨dOne, dOne, dOne_mul_dOne, dOne_mul_dOne⟩
@@ -115,8 +122,19 @@ theorem false_of_conjAut (hp : p.Prime) (hp2 : p ≠ 2) (hF : Nat.card F = p ^ f
     have h0 : (p ^ f) ^ 3 * (((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 - 1)) ≠ 0 :=
       Nat.mul_ne_zero (pow_ne_zero 3 hq0) (Nat.mul_ne_zero hq2 hq3')
     have h3 := le_v2_of_dvd h0 hM2 hd
-    rw [padicValNat.mul (pow_ne_zero 3 hq0) (Nat.mul_ne_zero hq2 hq3'), padicValNat.pow,
-      v2_odd hqodd, mul_zero, zero_add, padicValNat.mul hq2 hq3',
+    rw [show padicValNat 2 ((p ^ f) ^ 3 * (((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 - 1)))
+          = padicValNat 2 ((p ^ f) ^ 3)
+            + padicValNat 2 (((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 - 1)) by
+        simp only [Nat.padicValNat_def]
+        exact Nat.multiplicity_mul (p := 2) (pow_ne_zero 3 hq0) (Nat.mul_ne_zero hq2 hq3'),
+      show padicValNat 2 ((p ^ f) ^ 3) = 3 * padicValNat 2 (p ^ f) by
+        simp only [Nat.padicValNat_def]
+        exact Nat.multiplicity_pow (p := 2) _ 3,
+      v2_odd hqodd, mul_zero, zero_add,
+      show padicValNat 2 (((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 - 1))
+          = padicValNat 2 ((p ^ f) ^ 2 - 1) + padicValNat 2 ((p ^ f) ^ 3 - 1) by
+        simp only [Nat.padicValNat_def]
+        exact Nat.multiplicity_mul (p := 2) hq2 hq3',
       v2_cube_sub_one hqodd hq3] at h3
     have hsplit := v2_sq_sub_one_split hq3
     have hsucc := one_le_v2_succ hqodd
@@ -134,8 +152,14 @@ theorem false_of_conjAut (hp : p.Prime) (hp2 : p ≠ 2) (hF : Nat.card F = p ^ f
       omega
     have h0 : (p ^ f) ^ 2 * ((p ^ f) ^ 4 - 1) ≠ 0 := Nat.mul_ne_zero (pow_ne_zero 2 hq0) hq4
     have h3 := le_v2_of_dvd h0 hM2 hd
-    rw [padicValNat.mul (pow_ne_zero 2 hq0) hq4, padicValNat.pow, v2_odd hqodd, mul_zero,
-      zero_add, v2_four hqodd hq3] at h3
+    rw [show padicValNat 2 ((p ^ f) ^ 2 * ((p ^ f) ^ 4 - 1))
+          = padicValNat 2 ((p ^ f) ^ 2) + padicValNat 2 ((p ^ f) ^ 4 - 1) by
+        simp only [Nat.padicValNat_def]
+        exact Nat.multiplicity_mul (p := 2) (pow_ne_zero 2 hq0) hq4,
+      show padicValNat 2 ((p ^ f) ^ 2) = 2 * padicValNat 2 (p ^ f) by
+        simp only [Nat.padicValNat_def]
+        exact Nat.multiplicity_pow (p := 2) _ 2,
+      v2_odd hqodd, mul_zero, zero_add, v2_four hqodd hq3] at h3
     omega
 
 theorem false_of_symmetric (hp : p.Prime) (hp2 : p ≠ 2) (hF : Nat.card F = p ^ f)
@@ -171,8 +195,20 @@ theorem false_of_symmetric (hp : p.Prime) (hp2 : p ≠ 2) (hF : Nat.card F = p ^
   have h0 : (p ^ f) ^ 2 * (((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 4 - 1)) ≠ 0 :=
     Nat.mul_ne_zero (pow_ne_zero 2 hq0) (Nat.mul_ne_zero hq2 hq4)
   have h3 := le_v2_of_dvd h0 hk hd
-  rw [padicValNat.mul (pow_ne_zero 2 hq0) (Nat.mul_ne_zero hq2 hq4), padicValNat.pow,
-    v2_odd hqodd, mul_zero, zero_add, padicValNat.mul hq2 hq4, v2_four hqodd hq3] at h3
+  rw [show padicValNat 2 ((p ^ f) ^ 2 * (((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 4 - 1)))
+        = padicValNat 2 ((p ^ f) ^ 2)
+          + padicValNat 2 (((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 4 - 1)) by
+      simp only [Nat.padicValNat_def]
+      exact Nat.multiplicity_mul (p := 2) (pow_ne_zero 2 hq0) (Nat.mul_ne_zero hq2 hq4),
+    show padicValNat 2 ((p ^ f) ^ 2) = 2 * padicValNat 2 (p ^ f) by
+      simp only [Nat.padicValNat_def]
+      exact Nat.multiplicity_pow (p := 2) _ 2,
+    v2_odd hqodd, mul_zero, zero_add,
+    show padicValNat 2 (((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 4 - 1))
+        = padicValNat 2 ((p ^ f) ^ 2 - 1) + padicValNat 2 ((p ^ f) ^ 4 - 1) by
+      simp only [Nat.padicValNat_def]
+      exact Nat.multiplicity_mul (p := 2) hq2 hq4,
+    v2_four hqodd hq3] at h3
   omega
 
 end Cases

@@ -88,7 +88,7 @@ theorem x0_eq : x0 F = phi4 F (-1, 1) := by
 
 theorem phi4_mem_centralizer_x0 (h : SL(2, F) × SL(2, F)) :
     phi4 F h ∈ Subgroup.centralizer ({x0 F} : Set (StatedSp 2 F)) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, x0_eq, ← map_mul, ← map_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, x0_eq, commute_iff_eq, ← map_mul, ← map_mul]
   congr 1
   ext <;> simp
 

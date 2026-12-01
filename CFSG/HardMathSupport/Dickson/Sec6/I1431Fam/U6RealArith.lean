@@ -74,7 +74,7 @@ theorem u6r_exists_mul_cube (h : UnitaryFieldData 2 f K) {μ : Kˣ} (hμ : ∀ a
 
 theorem u6r_irreducible {μ : Kˣ} (hμ : ∀ a : Kˣ, a ^ 3 ≠ μ) :
     Irreducible (X ^ 3 - C (μ : K)) := by
-  refine X_pow_sub_C_irreducible_of_prime Nat.prime_three fun b hb => ?_
+  refine irreducible_X_pow_sub_C_of_prime Nat.prime_three fun b hb => ?_
   have hb0 : b ≠ 0 := by
     rintro rfl
     exact μ.ne_zero (by rw [← hb]; norm_num)

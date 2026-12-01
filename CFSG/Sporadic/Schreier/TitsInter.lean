@@ -88,14 +88,15 @@ theorem noOddNormal_inter_centralizer_conj
   have hcent : R'' ≤ Subgroup.centralizer {x} := by
     intro y hy
     have h := (Subgroup.mem_inf.1 (hRC _ hy)).2
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul] at h
-    exact Subgroup.mem_centralizer_singleton_iff.2 (conj_titsD_injective h)
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul] at h
+    exact Subgroup.mem_centralizer_singleton_iff.2
+      ((commute_iff_eq y x).2 (conj_titsD_injective h))
   have hconjC : ∀ c ∈ Subgroup.centralizer {x},
       MulAut.conj c ∈ Y ⊓ Subgroup.centralizer {MulAut.conj x} := by
     intro c hc
     refine Subgroup.mem_inf.2 ⟨hY ⟨c, rfl⟩, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.1 hc]
+    have hc' : Commute c x := Subgroup.mem_centralizer_singleton_iff.1 hc
+    exact Subgroup.mem_centralizer_singleton_iff.2 (hc'.map MulAut.conj)
   have hnormal : (R''.subgroupOf (Subgroup.centralizer {x})).Normal := by
     refine ⟨fun r hr c => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hr ⊢

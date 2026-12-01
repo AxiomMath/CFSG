@@ -385,7 +385,7 @@ theorem w4Lem7_7_of_normalizer_le_centralizer_aux (hW : ∀ w : W, w ^ 2 = 1)
   have hYsolv : Group.IsSolvable ↥(Xstar ⊔ Astar) := by
     apply CFSG.GroupTheory.isSolvable_sup_of_isPGroup_of_le_normalizer
     · have hNilp : Group.IsNilpotent ↥Xstar := hXstar_p.isNilpotent
-      exact IsNilpotent.to_isSolvable
+      exact Group.IsNilpotent.to_isSolvable
     · exact hAstar_2
     · exact hAstarN
   have hY'O2 : CFSG.pCore 2 ↥(Xstar ⊔ Astar) = ⊥ := by

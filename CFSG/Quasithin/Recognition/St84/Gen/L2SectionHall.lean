@@ -121,7 +121,7 @@ theorem hall_inf_card {G : Type*} [Group G] [Finite G] {L H U B : Subgroup G} {a
       exact Subgroup.mem_inf.mpr ⟨hTH hx, hTB hx⟩
   have hBLeq : borelOf L U = U ⊔ T := by
     have hded := Subgroup.inf_sup_assoc_of_le (H := H) (K := borelOf L U) (N := U)
-      (hHB.trans hBU) hUB
+      (Subgroup.coe_mul_of_left_le_normalizer_right H U (hHB.trans hBU)) hUB
     rw [sup_comm H U, hUH, inf_eq_left.mpr hBLeB, inf_comm (borelOf L U) H, hHT,
       sup_comm T U] at hded
     exact hded.symm

@@ -1442,7 +1442,7 @@ private theorem eig_small [Finite K] (h : UnitaryFieldData 2 n K)
     rw [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
     exact hAbel.2 x x.2)⟩
   obtain ⟨x, hx⟩ := hP.nonempty_fixed_point_of_prime_not_dvd_card (Projectivization K W) hnd
-  refine ⟨(x.rep : Fin 6 → K), fun h0 => x.rep_nonzero (Subtype.ext h0), x.rep.2, fun X hX => ?_⟩
+  refine ⟨(x.rep : Fin 6 → K), fun h0 => x.rep_ne_zero (Subtype.ext h0), x.rep.2, fun X hX => ?_⟩
   have hgx : g ⟨X, hX⟩ x = x := by
     rw [← hL]
     exact MulAction.mem_fixedPoints.mp hx (f ⟨X, hX⟩)

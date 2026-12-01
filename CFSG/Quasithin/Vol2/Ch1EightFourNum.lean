@@ -13,9 +13,11 @@ theorem two_pow_mul_odd_inj {a b r s : ℕ} (hr : Odd r) (hs : Odd s)
   have h2 := congrArg (padicValNat 2) h
   have hr2 : ¬ 2 ∣ r := by have := Nat.odd_iff.mp hr; omega
   have hs2 : ¬ 2 ∣ s := by have := Nat.odd_iff.mp hs; omega
-  rw [padicValNat.mul (by positivity) hr.pos.ne', padicValNat.mul (by positivity) hs.pos.ne',
-    padicValNat.prime_pow, padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hr2,
-    padicValNat.eq_zero_of_not_dvd hs2, add_zero, add_zero] at h2
+  simp only [Nat.padicValNat_def] at h2
+  rw [Nat.multiplicity_mul (by positivity) hr.pos.ne',
+    Nat.multiplicity_mul (by positivity) hs.pos.ne',
+    Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hr2,
+    multiplicity_eq_zero_of_not_dvd hs2, add_zero, add_zero] at h2
   subst h2
   exact ⟨rfl, Nat.eq_of_mul_eq_mul_left (by positivity) h⟩
 

@@ -55,7 +55,7 @@ theorem torusMulAut_simple [NeZero p] (hsymm : ∀ i j, τ.cartan i j = τ.carta
 theorem range_torusMulAut [NeZero p] (hsymm : ∀ i j, τ.cartan i j = τ.cartan j i) :
     (torusMulAut τ p).range = Subgroup.closure (Set.range fun i : Fin τ.rank =>
       torusReflAut (cartanFunctional τ p i) (Pi.single i 1) (cartanFunctional_single i)) := by
-  rw [MonoidHom.range_eq_map, ← (coxeterSystem τ).subgroup_closure_range_simple,
+  rw [MonoidHom.range_eq_map, ← (coxeterSystem τ).subgroupClosure_range_simple,
     MonoidHom.map_closure]
   congr 1
   ext x

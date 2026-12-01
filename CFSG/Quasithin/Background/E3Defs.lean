@@ -32,7 +32,7 @@ theorem relIndex_ne_zero' (V U : Subgroup G) : U.relIndex V ≠ 0 :=
 
 omit [Finite G] in
 theorem mQuot_self (V : Subgroup G) : mQuot V V = 0 := by
-  simp [mQuot, Subgroup.relIndex_self]
+  simp [mQuot, Subgroup.relIndex_self, Nat.padicValNat_def]
 
 theorem mQuot_mono {V U U' : Subgroup G} (h : U ≤ U') : mQuot V U' ≤ mQuot V U :=
   padicValNat_two_le_of_dvd (relIndex_ne_zero' V U) (Subgroup.relIndex_dvd_of_le_left V h)
@@ -40,8 +40,9 @@ theorem mQuot_mono {V U U' : Subgroup G} (h : U ≤ U') : mQuot V U' ≤ mQuot V
 theorem mQuot_add {V U U' : Subgroup G} (hUU' : U ≤ U') (hU'V : U' ≤ V) :
     mQuot V U = mQuot U' U + mQuot V U' := by
   unfold mQuot
-  rw [← Subgroup.relIndex_mul_relIndex U U' V hUU' hU'V,
-    padicValNat.mul (relIndex_ne_zero' U' U) (relIndex_ne_zero' V U')]
+  rw [← Subgroup.relIndex_mul_relIndex U U' V hUU' hU'V, Nat.padicValNat_def,
+    Nat.padicValNat_def, Nat.padicValNat_def]
+  exact Nat.multiplicity_mul (p := 2) (relIndex_ne_zero' U' U) (relIndex_ne_zero' V U')
 
 theorem relIndex_eq_two_pow {V : Subgroup G} (hV : IsPGroup 2 V) (U : Subgroup G) :
     U.relIndex V = 2 ^ mQuot V U := by
@@ -49,7 +50,7 @@ theorem relIndex_eq_two_pow {V : Subgroup G} (hV : IsPGroup 2 V) (U : Subgroup G
   obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1
     (hn ▸ Subgroup.relIndex_dvd_card (H := U) (K := V))
   unfold mQuot
-  rw [hk, padicValNat.prime_pow]
+  rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem card_eq_two_pow_mul {V U : Subgroup G} (hV : IsPGroup 2 V) (hUV : U ≤ V) :
     Nat.card V = 2 ^ mQuot V U * Nat.card U := by

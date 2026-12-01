@@ -123,7 +123,8 @@ theorem centralizer_projRestrict [Nonempty ι] (G : Subgroup (GL ι K)) (A : G) 
     exact this
   · rintro _ ⟨g, hg, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hg
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hg]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact hg.map (projRestrict G)
 
 @[expose] def IsCentData (G : Subgroup (GL ι K)) (A : GL ι K) {X : Type*} [Group X]
     (φ : X →* GL ι K) : Prop :=

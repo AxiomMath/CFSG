@@ -170,8 +170,8 @@ theorem commute_of_isCompl {Y Y' : Submodule (ZMod 2) V} (hc : IsCompl Y Y')
     {f x : V ≃ₗ[ZMod 2] V} (hfY : ∀ y ∈ Y, f y = y) (hfY' : ∀ z ∈ Y', f z ∈ Y')
     (hxY : ∀ y ∈ Y, x y ∈ Y) (hxY' : ∀ z ∈ Y', x z = z) : x * f = f * x := by
   refine linearEquiv_ext_of_isCompl hc (fun y hy => ?_) (fun z hz => ?_)
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hfY y hy, hfY _ (hxY y hy)]
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hxY' _ (hfY' z hz), hxY' z hz]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, hfY y hy, hfY _ (hxY y hy)]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, hxY' _ (hfY' z hz), hxY' z hz]
 
 theorem odd_card_of_isElemAbelian {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {E : Subgroup (V ≃ₗ[ZMod 2] V)} (hE : IsElemAbelian p E) : Odd (Nat.card E) := by
@@ -232,13 +232,13 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZM
 
 @[expose] def spPtw (B : LinearMap.BilinForm (ZMod 2) V) (Y : Submodule (ZMod 2) V) :
     Subgroup (V ≃ₗ[ZMod 2] V) :=
-  TauCeti.BilinForm.isometryGroup B ⊓ ptw (B.orthogonal Y)
+  LinearMap.BilinForm.isometryGroup B ⊓ ptw (B.orthogonal Y)
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem mem_spPtw {Y : Submodule (ZMod 2) V} {g : V ≃ₗ[ZMod 2] V} :
     g ∈ spPtw B Y ↔ IsIsom B g ∧ ∀ x ∈ B.orthogonal Y, g x = x := by
   unfold spPtw
-  rw [Subgroup.mem_inf, TauCeti.BilinForm.mem_isometryGroup_iff, mem_ptw]
+  rw [Subgroup.mem_inf, LinearMap.BilinForm.mem_isometryGroup_iff, mem_ptw]
   rfl
 
 theorem J_eq_fromBlocks (m : ℕ) :
@@ -271,14 +271,14 @@ theorem exists_statedSp_equiv {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
     [FiniteDimensional (ZMod 2) W] {C : LinearMap.BilinForm (ZMod 2) W} (hCa : C.IsAlt)
     (hC : C.Nondegenerate) :
     ∃ m : ℕ, finrank (ZMod 2) W = 2 * m ∧
-      Nonempty (↥(TauCeti.BilinForm.isometryGroup C) ≃* ↥(StatedSp m (ZMod 2))) := by
+      Nonempty (↥(LinearMap.BilinForm.isometryGroup C) ≃* ↥(StatedSp m (ZMod 2))) := by
   obtain ⟨m, b, hb⟩ := hCa.exists_basis_toMatrix_eq_J hC
   refine ⟨m, ?_, ?_⟩
   · rw [finrank_eq_card_basis b, Fintype.card_sum, Fintype.card_fin]
     ring
   · obtain ⟨Φ⟩ := nonempty_statedSp_mulEquiv m
-    exact ⟨(TauCeti.BilinForm.isometryGroupCongr C b.equivFun).trans
-      ((MulEquiv.subgroupCongr (congrArg TauCeti.BilinForm.isometryGroup
+    exact ⟨(LinearMap.BilinForm.isometryGroupCongr C b.equivFun).trans
+      ((MulEquiv.subgroupCongr (congrArg LinearMap.BilinForm.isometryGroup
         (congr_equivFun_eq_spForm b hb))).trans Φ.symm)⟩
 
 variable (hBs : ∀ x y, B x y = B y x) (hB : B.Nondegenerate)
@@ -297,26 +297,26 @@ theorem spPtw_le_stabSub {Y : Submodule (ZMod 2) V} :
     rwa [inv_apply_eq_of_apply_eq rfl] at this
 
 theorem nonempty_spPtw_mulEquiv {Y : Submodule (ZMod 2) V} (hY : Nondeg B Y) :
-    Nonempty (↥(spPtw B Y) ≃* ↥(TauCeti.BilinForm.isometryGroup (B.restrict Y))) := by
+    Nonempty (↥(spPtw B Y) ≃* ↥(LinearMap.BilinForm.isometryGroup (B.restrict Y))) := by
   classical
   have hc : IsCompl Y (B.orthogonal Y) := isCompl_of_nondeg hBs hY
   let ρ : ↥(spPtw B Y) →* (↥Y ≃ₗ[ZMod 2] ↥Y) :=
     (restrictHom Y).comp (Subgroup.inclusion (spPtw_le_stabSub hBs hB))
   have hρ : ∀ (g : ↥(spPtw B Y)) (y : ↥Y), ((ρ g y : ↥Y) : V) = (g : V ≃ₗ[ZMod 2] V) y :=
     fun g y => rfl
-  have hmem : ∀ g, ρ g ∈ TauCeti.BilinForm.isometryGroup (B.restrict Y) := by
+  have hmem : ∀ g, ρ g ∈ LinearMap.BilinForm.isometryGroup (B.restrict Y) := by
     intro g
-    rw [TauCeti.BilinForm.mem_isometryGroup_iff]
+    rw [LinearMap.BilinForm.mem_isometryGroup_iff]
     intro x y
     rw [LinearMap.BilinForm.restrict_apply, LinearMap.BilinForm.restrict_apply,
       LinearMap.domRestrict_apply, LinearMap.domRestrict_apply, hρ, hρ]
     exact (mem_spPtw.1 g.2).1 x y
-  let ρ' : ↥(spPtw B Y) →* ↥(TauCeti.BilinForm.isometryGroup (B.restrict Y)) :=
+  let ρ' : ↥(spPtw B Y) →* ↥(LinearMap.BilinForm.isometryGroup (B.restrict Y)) :=
     ρ.codRestrict _ hmem
   have hinj : Function.Injective ρ' := by
     intro g h hgh
     have h1 : ∀ y : ↥Y, (g : V ≃ₗ[ZMod 2] V) y = (h : V ≃ₗ[ZMod 2] V) y := fun y => by
-      have := congrArg (fun σ : ↥(TauCeti.BilinForm.isometryGroup (B.restrict Y)) =>
+      have := congrArg (fun σ : ↥(LinearMap.BilinForm.isometryGroup (B.restrict Y)) =>
         (((σ : ↥Y ≃ₗ[ZMod 2] ↥Y) y : ↥Y) : V)) hgh
       exact this
     apply Subtype.ext
@@ -324,7 +324,7 @@ theorem nonempty_spPtw_mulEquiv {Y : Submodule (ZMod 2) V} (hY : Nondeg B Y) :
       (fun x hx => by rw [(mem_spPtw.1 g.2).2 x hx, (mem_spPtw.1 h.2).2 x hx])
   have hsurj : Function.Surjective ρ' := by
     rintro ⟨σ, hσ⟩
-    rw [TauCeti.BilinForm.mem_isometryGroup_iff] at hσ
+    rw [LinearMap.BilinForm.mem_isometryGroup_iff] at hσ
     let e := Submodule.prodEquivOfIsCompl Y (B.orthogonal Y) hc
     let g : V ≃ₗ[ZMod 2] V := e.symm.trans ((σ.prodCongr (LinearEquiv.refl _ _)).trans e)
     have hgY : ∀ y : ↥Y, g y = σ y := fun y => by
@@ -447,18 +447,18 @@ theorem fixV_facts (_hBs : ∀ x y, B x y = B y x) (hB : B.Nondegenerate) (hBa :
 
 theorem sp_geom (hBs : ∀ x y, B x y = B y x) (hB : B.Nondegenerate) (hBa : B.IsAlt) {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) {E : Subgroup (V ≃ₗ[ZMod 2] V)}
-    (hEG : E ≤ TauCeti.BilinForm.isometryGroup B) (hE : IsElemAbelian p E)
-    (hmax : ∀ A : Subgroup (V ≃ₗ[ZMod 2] V), A ≤ TauCeti.BilinForm.isometryGroup B →
+    (hEG : E ≤ LinearMap.BilinForm.isometryGroup B) (hE : IsElemAbelian p E)
+    (hmax : ∀ A : Subgroup (V ≃ₗ[ZMod 2] V), A ≤ LinearMap.BilinForm.isometryGroup B →
       IsElemAbelian p A → Nat.card A ≤ Nat.card E) (h2 : p ^ 2 ≤ Nat.card E) :
     ∃ F₀' L' : Subgroup (V ≃ₗ[ZMod 2] V), F₀' ≤ E ∧ Nat.card E = p ^ 2 * Nat.card F₀' ∧
-      L' ≤ TauCeti.BilinForm.isometryGroup B ∧ (∀ x ∈ L', ∀ f ∈ F₀', x * f = f * x) ∧
-      (∀ g ∈ TauCeti.BilinForm.isometryGroup B, (∀ f ∈ F₀', g * f = f * g) →
+      L' ≤ LinearMap.BilinForm.isometryGroup B ∧ (∀ x ∈ L', ∀ f ∈ F₀', x * f = f * x) ∧
+      (∀ g ∈ LinearMap.BilinForm.isometryGroup B, (∀ f ∈ F₀', g * f = f * g) →
         ∀ x ∈ L', g * x * g⁻¹ ∈ L') ∧
       IsSimpleGroup ↥L' ∧ (∃ a b : ↥L', a * b ≠ b * a) ∧ p ∣ Nat.card ↥L' := by
   classical
   have : Finite (V ≃ₗ[ZMod 2] V) := finite_linearEquiv
-  set G := TauCeti.BilinForm.isometryGroup B with hG
-  have hGiso : ∀ g ∈ G, IsIsom B g := fun g hg => TauCeti.BilinForm.mem_isometryGroup_iff.1 hg
+  set G := LinearMap.BilinForm.isometryGroup B with hG
+  have hGiso : ∀ g ∈ G, IsIsom B g := fun g hg => LinearMap.BilinForm.mem_isometryGroup_iff.1 hg
   obtain ⟨b₀, b₁, W₀, W₁, E₂, hb₀E, hb₁E, hbl₀, hbl₁, hW₁₀, hE₂E, hcard, hE₂W₀, hE₂W₁⟩ :=
     two_steps hBs hB hp hp2 (isRestrClosed_isometryGroup hBs) hEG hE hmax h2
   obtain ⟨hYnd, hW₀Y, -, -, -, hdY⟩ := fixV_facts hBs hB hBa hp hp2
@@ -518,7 +518,7 @@ theorem sp_geom (hBs : ∀ x y, B x y = B y x) (hB : B.Nondegenerate) (hBa : B.I
       · rintro _ ⟨h, hh, rfl⟩
         obtain ⟨hhi, hhY⟩ := mem_spPtw.1 hh
         refine mem_spPtw.2 ⟨hGiso _ (G.mul_mem (G.mul_mem hg
-          (TauCeti.BilinForm.mem_isometryGroup_iff.2 hhi)) (G.inv_mem hg)), fun z hz => ?_⟩
+          (LinearMap.BilinForm.mem_isometryGroup_iff.2 hhi)) (G.inv_mem hg)), fun z hz => ?_⟩
         have hz' : g⁻¹ z ∈ B.orthogonal Y :=
           apply_mem_orth_of_invariant (hGiso _ (G.inv_mem hg)) hg'Y hz
         show g (h (g⁻¹ z)) = z
@@ -583,7 +583,7 @@ theorem core_sp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {n : ℕ} {J F : Subgro
       Subgroup.range_subtype]
   let e₁ : ↥J ≃* ↥S := e.trans (MulEquiv.subgroupCongr hSS)
   obtain ⟨Φ₀⟩ := nonempty_statedSp_mulEquiv n
-  set G := TauCeti.BilinForm.isometryGroup (spForm n) with hG
+  set G := LinearMap.BilinForm.isometryGroup (spForm n) with hG
   let Φ : ↥J ≃* ↥G := e₁.trans Φ₀
   let ι : ↥J →* ((Fin n ⊕ Fin n → ZMod 2) ≃ₗ[ZMod 2] (Fin n ⊕ Fin n → ZMod 2)) :=
     G.subtype.comp Φ.toMonoidHom
@@ -626,7 +626,7 @@ theorem exists_prod_blocks {E : Subgroup (V ≃ₗ[ZMod 2] V)} {r : ℕ} {b : Fi
   | insert a S haS ih =>
     obtain ⟨g, hgE, hg1, hg2⟩ := ih
     refine ⟨b a * g, mul_mem (hbE a) hgE, fun i hi w hw => ?_, fun i hi w hw => ?_⟩
-    · rw [LinearEquiv.mul_apply]
+    · rw [mul_apply_eq_comp]
       rcases Finset.mem_insert.1 hi with rfl | hiS
       · rw [hg2 i haS w hw]
       · have hia : i ≠ a := fun h => haS (h ▸ hiS)
@@ -634,7 +634,7 @@ theorem exists_prod_blocks {E : Subgroup (V ≃ₗ[ZMod 2] V)} {r : ℕ} {b : Fi
         exact (hbl a).2.2.2.1 _ (horth i a hia ((hbl i).2.2.1 w hw))
     · have hia : i ≠ a := fun h => hi (h ▸ Finset.mem_insert_self a S)
       have hiS : i ∉ S := fun h => hi (Finset.mem_insert_of_mem h)
-      rw [LinearEquiv.mul_apply, hg2 i hiS w hw]
+      rw [mul_apply_eq_comp, hg2 i hiS w hw]
       exact (hbl a).2.2.2.1 w (horth i a hia hw)
 
 theorem mem_fixV_of_prod (hBs : ∀ x y, B x y = B y x) {E : Subgroup (V ≃ₗ[ZMod 2] V)}
@@ -668,7 +668,7 @@ theorem mem_fixV_of_prod (hBs : ∀ x y, B x y = B y x) {E : Subgroup (V ≃ₗ[
     obtain ⟨i, rfl⟩ := hy
     exact hbv i
   | one => rfl
-  | mul a c _ _ iha ihc => rw [LinearEquiv.mul_apply, ihc, iha]
+  | mul a c _ _ iha ihc => rw [mul_apply_eq_comp, ihc, iha]
   | inv a _ iha => exact inv_apply_eq_of_apply_eq iha
 
 theorem exists_fpf_of_fixV_eq_bot (hBs : ∀ x y, B x y = B y x) (hB : B.Nondegenerate) {p : ℕ}
@@ -1057,17 +1057,17 @@ theorem not_dvd_both {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (m : ℕ) (h1 : p 
 
 theorem conj_maxEA_isometryGroup (hBs : ∀ x y, B x y = B y x) (hBa : B.IsAlt)
     (hB : B.Nondegenerate) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {E₁ E₂ : Subgroup (V ≃ₗ[ZMod 2] V)}
-    (hE₁G : E₁ ≤ TauCeti.BilinForm.isometryGroup B) (hE₂G : E₂ ≤ TauCeti.BilinForm.isometryGroup B)
+    (hE₁G : E₁ ≤ LinearMap.BilinForm.isometryGroup B) (hE₂G : E₂ ≤ LinearMap.BilinForm.isometryGroup B)
     (hE₁ : IsElemAbelian p E₁) (hE₂ : IsElemAbelian p E₂)
-    (hm₁ : ∀ A : Subgroup (V ≃ₗ[ZMod 2] V), A ≤ TauCeti.BilinForm.isometryGroup B →
+    (hm₁ : ∀ A : Subgroup (V ≃ₗ[ZMod 2] V), A ≤ LinearMap.BilinForm.isometryGroup B →
       IsElemAbelian p A → Nat.card A ≤ Nat.card E₁)
-    (hm₂ : ∀ A : Subgroup (V ≃ₗ[ZMod 2] V), A ≤ TauCeti.BilinForm.isometryGroup B →
+    (hm₂ : ∀ A : Subgroup (V ≃ₗ[ZMod 2] V), A ≤ LinearMap.BilinForm.isometryGroup B →
       IsElemAbelian p A → Nat.card A ≤ Nat.card E₂) :
-    ∃ g ∈ TauCeti.BilinForm.isometryGroup B, E₂ = E₁.map (MulAut.conj g).toMonoidHom := by
+    ∃ g ∈ LinearMap.BilinForm.isometryGroup B, E₂ = E₁.map (MulAut.conj g).toMonoidHom := by
   classical
   have : Finite (V ≃ₗ[ZMod 2] V) := finite_linearEquiv
-  set G := TauCeti.BilinForm.isometryGroup B with hGdef
-  have hGiso : ∀ g ∈ G, IsIsom B g := fun g hg => TauCeti.BilinForm.mem_isometryGroup_iff.1 hg
+  set G := LinearMap.BilinForm.isometryGroup B with hGdef
+  have hGiso : ∀ g ∈ G, IsIsom B g := fun g hg => LinearMap.BilinForm.mem_isometryGroup_iff.1 hg
   have hG : IsRestrClosed B G := isRestrClosed_isometryGroup hBs
   have hnd : ∀ Q : QuadraticForm (ZMod 2) V, (∀ x y, polar Q x y = B x y) →
       (polarBilin Q).Nondegenerate := by
@@ -1135,13 +1135,13 @@ theorem conj_maxEA_isometryGroup (hBs : ∀ x y, B x y = B y x) (hBa : B.IsAlt)
       (hcs.trans (CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.cs_of_isStdSpace h₂ hm₂')))
   obtain ⟨ψ, hψ⟩ := exists_isometry_of_isStdSpace h₁ h₂
   have hψG : ψ ∈ G := by
-    rw [TauCeti.BilinForm.mem_isometryGroup_iff]
+    rw [LinearMap.BilinForm.mem_isometryGroup_iff]
     intro x y
     rw [← hQ₂'B, ← hQ₁'B]
     show Q₂' (ψ x + ψ y) - Q₂' (ψ x) - Q₂' (ψ y) = Q₁' (x + y) - Q₁' x - Q₁' y
     rw [← map_add, hψ, hψ, hψ]
   have hOG : TauCeti.QuadraticMap.orthogonalGroup Q₂' ≤ G := fun g hg =>
-    TauCeti.BilinForm.mem_isometryGroup_iff.2 fun x y => by
+    LinearMap.BilinForm.mem_isometryGroup_iff.2 fun x y => by
       rw [← hQ₂'B, ← hQ₂'B]
       exact TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hg x y
   have hψinv : ∀ w, Q₁' (ψ⁻¹ w) = Q₂' w := fun w => by rw [← hψ, apply_inv_apply]
@@ -1165,9 +1165,9 @@ theorem conj_maxEA_isometryGroup (hBs : ∀ x y, B x y = B y x) (hBa : B.IsAlt)
 theorem conjMaxEA_isometryGroup {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
     [FiniteDimensional (ZMod 2) W] {C : LinearMap.BilinForm (ZMod 2) W}
     (hCs : ∀ x y, C x y = C y x) (hCa : C.IsAlt) (hC : C.Nondegenerate) {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) : Claims137.ConjMaxEA p ↥(TauCeti.BilinForm.isometryGroup C) := by
+    (hp2 : p ≠ 2) : Claims137.ConjMaxEA p ↥(LinearMap.BilinForm.isometryGroup C) := by
   have : Finite (W ≃ₗ[ZMod 2] W) := finite_linearEquiv
-  set G := TauCeti.BilinForm.isometryGroup C with hG
+  set G := LinearMap.BilinForm.isometryGroup C with hG
   intro F₁ F₂ hF₁ hF₂ hm₁ hm₂
   have hcard : ∀ F : Subgroup ↥G, Nat.card ↥(F.map G.subtype) = Nat.card ↥F := fun F =>
     Subgroup.card_map_of_injective G.subtype_injective

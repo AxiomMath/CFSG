@@ -38,7 +38,7 @@ theorem trace_smallReeTorusElt
         Module.End K (RootModule Tag.G2 K)) (Finsupp.single b 1) b =
         torusEigen ⟨1, by decide⟩ (s ^ 3 ^ a) b * torusEigen ⟨0, by decide⟩ s b := by
     intro b
-    rw [smallReeTorusElt, Units.val_mul, Module.End.mul_apply,
+    rw [smallReeTorusElt, Units.val_mul, mul_apply_eq_comp,
       RankThree.Chevalley.torusElt_single, map_smul, RankThree.Chevalley.torusElt_single,
       smul_smul, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one]
   have hinl : ∀ j : Fin Tag.G2.rank,

@@ -104,7 +104,7 @@ theorem oddCoreIn_eq_bot_of_four [Finite K] (h3 : Nat.card K = 3) (hr : 2 ≤ r)
       conjProjH (StatedSp r K) S ∈ B ⊓ centralizer ({conjAut r K A} : Set _) := by
     intro S hS
     refine Subgroup.mem_inf.2 ⟨hB ⟨_, rfl⟩, ?_⟩
-    rw [mem_centralizer_singleton_iff, ← conjAut_statedSp, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← conjAut_statedSp, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (Units.ext (by simp only [Subgroup.coe_mul, Units.val_mul]; exact hS))
   have hsq : ∀ (S : StatedSp r K) (e : K), e ≠ 0 →

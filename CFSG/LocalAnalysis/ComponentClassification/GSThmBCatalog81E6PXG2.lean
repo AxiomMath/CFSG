@@ -137,8 +137,11 @@ theorem p211For_G2 :
     rw [v2_ordG2 hq0 hq03, ← he', v2_sq_sq_sub hq0 hq03]
     omega
   · show padicValNat 2 v < 2 * padicValNat 2 ((p' ^ f') ^ 2 - 1)
+    have hvd : 2 ^ padicValNat 2 v ∣ v := by
+      rw [Nat.padicValNat_def]
+      exact pow_multiplicity_dvd 2 v
     have h4 : padicValNat 2 v < 4 := Nat.lt_of_not_le fun h4 =>
-      not_sixteen_dvd_ordRee k ((pow_dvd_pow 2 h4).trans (pow_padicValNat_dvd.trans hv))
+      not_sixteen_dvd_ordRee k ((pow_dvd_pow 2 h4).trans (hvd.trans hv))
     omega
 
 end P211X

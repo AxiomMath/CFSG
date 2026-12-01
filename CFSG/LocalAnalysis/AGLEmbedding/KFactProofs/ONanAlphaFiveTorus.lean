@@ -371,9 +371,11 @@ theorem exists_triple_subgroup [Finite K] (h : TorusHyp H p ζ) (c₀ : Fin n)
     refine ⟨?_, ?_⟩
     · rw [hθ0, Subgroup.mem_centralizer_singleton_iff, hgs]
       have : s * dH h a c = dH h a c * s := Subtype.ext hs1.eq
+      show (projH H) (dH h a c) * (projH H) s = (projH H) s * (projH H) (dH h a c)
       rw [← map_mul, ← map_mul, this]
     · rw [hθ1, Subgroup.mem_centralizer_singleton_iff, hgs]
       have : s * dH h b c = dH h b c * s := Subtype.ext hs2.eq
+      show (projH H) (dH h b c) * (projH H) s = (projH H) s * (projH H) (dH h b c)
       rw [← map_mul, ← map_mul, this]
   exact fun e he => (Subgroup.mem_centralizer_singleton_iff.mp (hcen he)).symm
 

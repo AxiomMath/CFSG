@@ -284,7 +284,7 @@ private lemma commutator_range_beta_le_D20 :
   have hx' : x ∈ commutator (GL (Fin d) K) :=
     Subgroup.commutator_mono le_top le_top hx
   rw [CFSG.Open.StatedAPI.mem_statedSL_iff]
-  have h1 := Abelianization.commutator_subset_ker
+  have h1 := Group.Abelianization.commutator_le_ker
     (Matrix.GeneralLinearGroup.det : GL (Fin d) K →* Kˣ) hx'
   simpa [Units.ext_iff] using MonoidHom.mem_ker.mp h1
 

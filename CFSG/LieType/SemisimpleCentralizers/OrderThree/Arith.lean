@@ -12,7 +12,7 @@ theorem padicValNat_card_statedProj_statedSL {K : Type} [Field K] [Finite K] {p 
     (hp : p.Prime) (hm : 1 ≤ m) (hK : Nat.card K = p ^ m) (ha : 1 ≤ a) :
     padicValNat p (Nat.card (StatedProj (StatedSL a K))) = m * (a * (a - 1) / 2) := by
   have : Fact p.Prime := ⟨hp⟩
-  rw [CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL ha, hK]
+  rw [CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL ha, hK, Nat.padicValNat_def]
   have hq0 : p ^ m ≠ 0 := pow_ne_zero _ hp.ne_zero
   have hq1 : 1 < p ^ m := Nat.one_lt_pow (by omega) hp.one_lt
   have hf_ne : ∀ j ∈ Finset.Icc 2 a, (p ^ m) ^ j - 1 ≠ 0 := fun j hj =>
@@ -31,7 +31,7 @@ theorem padicValNat_card_statedProj_statedSL {K : Type} [Field K] [Finite K] {p 
         Finset.dvd_prod_of_mem (fun j => (p ^ m) ^ j - 1)
           (Finset.mem_Icc.2 ⟨le_rfl, by omega⟩)
       exact ((h1.trans h2).trans h3).mul_left _
-  rw [padicValNat.div_of_dvd hg_dvd]
+  rw [Nat.multiplicity_div_of_dvd hg_dvd]
   have hnotdvd : ∀ j ∈ Finset.Icc 2 a, ¬ p ∣ (p ^ m) ^ j - 1 := by
     intro j hj hpj
     have hj1 : j ≠ 0 := by have := (Finset.mem_Icc.1 hj).1; omega
@@ -41,19 +41,19 @@ theorem padicValNat_card_statedProj_statedSL {K : Type} [Field K] [Finite K] {p 
     have hp2 : 2 ≤ p := hp.two_le
     have := Nat.le_of_dvd (by norm_num : 0 < 1) h1
     omega
-  have hprod_v : padicValNat p (∏ j ∈ Finset.Icc 2 a, ((p ^ m) ^ j - 1)) = 0 :=
-    padicValNat.eq_zero_of_not_dvd
+  have hprod_v : multiplicity p (∏ j ∈ Finset.Icc 2 a, ((p ^ m) ^ j - 1)) = 0 :=
+    multiplicity_eq_zero_of_not_dvd
       ((Nat.prime_iff.mp hp).not_dvd_finsetProd (g := fun j => (p ^ m) ^ j - 1) hnotdvd)
-  have hg_v : padicValNat p (Nat.gcd a (p ^ m - 1)) = 0 := by
-    refine padicValNat.eq_zero_of_not_dvd fun h => ?_
+  have hg_v : multiplicity p (Nat.gcd a (p ^ m - 1)) = 0 := by
+    refine multiplicity_eq_zero_of_not_dvd fun h => ?_
     have hgd : p ∣ p ^ m - 1 := h.trans (Nat.gcd_dvd_right a (p ^ m - 1))
     have h1 : p ∣ p ^ m - (p ^ m - 1) := Nat.dvd_sub hpq hgd
     rw [Nat.sub_sub_self (Nat.one_le_pow m p hp.pos)] at h1
     have hp2 : 2 ≤ p := hp.two_le
     have := Nat.le_of_dvd (by norm_num : 0 < 1) h1
     omega
-  rw [padicValNat.mul (pow_ne_zero _ hq0) hprod0, hprod_v, hg_v, ← pow_mul,
-    padicValNat.prime_pow]
+  rw [Nat.multiplicity_mul (pow_ne_zero _ hq0) hprod0, hprod_v, hg_v, ← pow_mul,
+    Nat.multiplicity_prime_pow]
   omega
 
 theorem eq_two_of_mul_eq_twenty {n k : ℕ} (hn : n % 4 = 2) (h : n * (k * (k - 1) / 2) = 20) :

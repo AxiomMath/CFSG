@@ -18,7 +18,7 @@ theorem conj_mem_pCoreOf' {H : Subgroup G} {g : G} (hg : g ∈ H) {q : G}
     (hq : q ∈ pCoreOf 2 H) : g * q * g⁻¹ ∈ pCoreOf 2 H := by
   obtain ⟨k, hk, rfl⟩ := Subgroup.mem_map.mp hq
   refine Subgroup.mem_map.mpr ⟨⟨g, hg⟩ * k * (⟨g, hg⟩ : H)⁻¹, ?_, ?_⟩
-  · exact Subgroup.Normal.conj_mem (CFSG.LieType.BorelTits.pCore_normal (r := 2) (G := H)) k hk _
+  · exact (CFSG.LieType.BorelTits.pCore_normal (r := 2) (G := H)).conj_mem k hk _
   · simp
 
 theorem exists_l2B_iso

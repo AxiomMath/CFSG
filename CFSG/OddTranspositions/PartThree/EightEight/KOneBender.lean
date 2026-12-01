@@ -23,7 +23,7 @@ theorem isBenderGroup_closure_conjOrbit_quotient_center (h1 : Asc72.TheoremOne)
     (h86 : Lemma8_6) (h87 : Theorem8_7) (hC : HypothesisC D)
     (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥)
     (hO4 : ¬ O4PairData G D) (hF : FaithfulOnBlocks hC.alpha)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} (ht : IsTriangle D x w y) {n : ℕ} (hn : Odd n)
     (hord : orderOf (x * y * w) = 2 * n) :
     CFSG.BenderSuzuki.IsBenderGroup

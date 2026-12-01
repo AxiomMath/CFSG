@@ -810,7 +810,7 @@ theorem ggTPWeight_abstract {X : Type} [Group X] {F : Type} [Field F] [CharP F 2
       rw [hg']
       group
     have h1 : ρb (θ x) (ρb g w) = ρb g (ρb (θ (ggTPPermAct π x)) w) := by
-      rw [← Module.End.mul_apply, ← map_mul, harg, map_mul, Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, harg, map_mul, mul_apply_eq_comp]
     change ρb (θ x) (ρb g w) = χOf ψ a • ρb g w
     rw [h1]
     rw [show ρb (θ (ggTPPermAct π x)) w =

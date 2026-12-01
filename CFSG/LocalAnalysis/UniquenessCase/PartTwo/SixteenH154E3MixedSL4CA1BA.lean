@@ -111,6 +111,8 @@ private theorem s16h_sl4tf_inf_eq_bot {W : Type} [CommGroup W] [Finite W]
     (hL : IsAlt ↥L 5) (hLL' : L ≠ L') (hcard : Nat.card ↥L' = Nat.card ↥L) :
     L ⊓ L' = ⊥ := by
   obtain ⟨e⟩ := hL
+  have hA5s : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
+    alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup ↥L := e.isSimpleGroup
   have hLnorm : L ≤ Subgroup.normalizer ((L ⊓ L') : Set (MulAut W)) := by
     refine (show L ≤ Subgroup.centralizer ((L ⊓ L') : Set (MulAut W)) from ?_).trans

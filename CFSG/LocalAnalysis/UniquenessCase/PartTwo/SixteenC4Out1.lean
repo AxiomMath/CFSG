@@ -36,7 +36,7 @@ theorem exists_omega :
     ∃ ω : F.K, ω ^ 2 + ω + 1 = 0 ∧ ∀ c : F.K, c = 0 ∨ c = 1 ∨ c = ω ∨ c = ω ^ 2 := by
   classical
   have : Fintype F.K := Fintype.ofFinite F.K
-  obtain ⟨ω, hω⟩ := TauCeti.exists_sq_add_self_add_one_eq_zero_of_card_eq_four F.card_K
+  obtain ⟨ω, hω⟩ := TauCeti.exists_sq_add_self_add_one_eq_zero_of_natCard_eq_four F.card_K
   refine ⟨ω, hω, ?_⟩
   intro c
   have hc : c ∈ ({0, 1, ω, ω ^ 2} : Finset F.K) := by

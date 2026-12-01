@@ -100,10 +100,10 @@ theorem card_fixF [IsAlgClosed K] (hσ : ∀ x, σ x = x ^ p) {n : ℕ} (hn : 1 
     Nat.card (fixF σ n) = p ^ n := by
   classical
   set f : K[X] := X ^ p ^ n - X with hf
-  have hf0 : f ≠ 0 := FiniteField.X_pow_card_pow_sub_X_ne_zero K (by omega) hp.out.one_lt
+  have hlt : 1 < p ^ n := Nat.one_lt_pow (by omega) hp.out.one_lt
+  have hf0 : f ≠ 0 := by rw [hf]; exact X_pow_sub_X_ne_zero hlt
   have hsep : f.Separable := galois_poly_separable p (p ^ n) (dvd_pow_self p (by omega))
-  have hdeg : f.natDegree = p ^ n :=
-    FiniteField.X_pow_card_sub_X_natDegree_eq K (Nat.one_lt_pow (by omega) hp.out.one_lt)
+  have hdeg : f.natDegree = p ^ n := by rw [hf]; exact natDegree_X_pow_sub_X hlt
   have hcard : Multiset.card f.roots = p ^ n := by
     rw [← hdeg]
     exact Polynomial.splits_iff_card_roots.1 (IsAlgClosed.splits f)

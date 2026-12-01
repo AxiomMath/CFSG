@@ -169,7 +169,7 @@ theorem isTensorModel_of_tensorData {V : Type} [AddCommGroup V] [Module (ZMod 2)
   rw [hφ, hγ, hψ, hψ]
   show _ = ((R₀ a : StatedSL d F) : GL (Fin d) F).val * _ * (((R₁ b : StatedSL d F) : GL (Fin d) F).val)ᵀ
   rw [hR₀, hR₁, coe_basisGL, coe_basisGL]
-  rw [LinearEquiv.mul_apply, he₀, tensorMatrixEquiv_map_left, he₁, tensorMatrixEquiv_map_right]
+  rw [mul_apply_eq_comp, he₀, tensorMatrixEquiv_map_left, he₁, tensorMatrixEquiv_map_right]
   simp [Matrix.mul_assoc]
 
 end CFSG.Quasithin.Background.Harris.CaseClassificationAndDescent.TwoComp

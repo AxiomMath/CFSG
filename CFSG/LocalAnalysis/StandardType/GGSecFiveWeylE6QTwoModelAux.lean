@@ -291,10 +291,10 @@ theorem e6ModelForm_e6Coord (hP : ∀ i j, α i (h j) = (CartanMatrix.E 6 i j : 
       hxy, hxz, mul_add]
   · intro r x y _ _ hxy
     simp only [map_smul, Submodule.coe_smul, LinearMap.smul_apply, e6ModelForm_smul_left, hxy, smul_eq_mul]
-    try ring_nf
+    ring_nf
   · intro r x y _ _ hxy
     simp only [map_smul, Submodule.coe_smul, e6ModelForm_smul_right, hxy, smul_eq_mul]
-    try ring_nf
+    ring_nf
 
 end CFSG.StandardType.E6QTwo
 public section

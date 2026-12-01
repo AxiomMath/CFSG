@@ -20,7 +20,7 @@ theorem sec5c3qma_repr_eq_zero_of_comm (fr : NFrame Q (Fin 6) 1) {Z : Finset (Fi
   have h1 : (g : V ≃ₗ[ZMod 3] V) (((fr.signChange Z : OGroup Q) : V ≃ₗ[ZMod 3] V) (fr.b i)) =
       ((fr.signChange Z : OGroup Q) : V ≃ₗ[ZMod 3] V) ((g : V ≃ₗ[ZMod 3] V) (fr.b i)) := by
     have := congrArg (fun e : OGroup Q => (e : V ≃ₗ[ZMod 3] V) (fr.b i)) hcomm
-    simpa only [Subgroup.coe_mul, Submonoid.coe_mul, LinearEquiv.mul_apply] using this
+    simpa only [Subgroup.coe_mul, Submonoid.coe_mul, mul_apply_eq_comp] using this
   rw [fr.signChange_basis Z i, ite_eq_left hi, map_neg] at h1
   have h2 := congrArg (fun v => fr.b.repr v l) h1
   simp only [map_neg, Finsupp.neg_apply, fr.repr_signChange, ite_eq_right hl] at h2
@@ -40,7 +40,7 @@ theorem sec5c3qma_signChange_conj (fr : NFrame Q (Fin 6) 1) {Z J : Finset (Fin 6
   apply Subtype.ext
   apply fr.b.ext'
   intro i
-  simp only [Subgroup.coe_mul, LinearEquiv.mul_apply]
+  simp only [Subgroup.coe_mul, mul_apply_eq_comp]
   rw [fr.signChange_basis J i]
   by_cases hiZ : i ∈ Z
   · have hkey : ((fr.signChange J : OGroup Q) : V ≃ₗ[ZMod 3] V)

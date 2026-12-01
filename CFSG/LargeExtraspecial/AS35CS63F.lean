@@ -40,7 +40,9 @@ theorem zeta_mem_Fbar : K.zeta ∈ K.Fbar := K.mem_Fbar_of S.z_mem_QG
 theorem Fbar_le_centralizer : K.Fbar ≤ centralizer ({K.zeta} : Set (Cbar K.t)) := by
   intro x hx
   obtain ⟨e, he, rfl⟩ := K.exists_of_mem_Fbar hx
-  rw [mem_centralizer_singleton_iff, zeta, ← map_mul, ← map_mul]
+  rw [mem_centralizer_singleton_iff]
+  show piC K.t e * piC K.t K.zC = piC K.t K.zC * piC K.t e
+  rw [← map_mul, ← map_mul]
   exact congrArg (piC K.t) (Subtype.ext (S.z_comm_QG he))
 
 theorem conj_mem_Fbar {c x : Cbar K.t} (hc : c ∈ centralizer ({K.zeta} : Set (Cbar K.t)))

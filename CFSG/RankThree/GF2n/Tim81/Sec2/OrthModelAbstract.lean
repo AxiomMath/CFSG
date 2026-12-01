@@ -31,7 +31,7 @@ theorem commSub_fieldAut_mem :
     refine commSub_induction ρ A
       (P := fun x => β x ∈ commSub (hermRep l hF) (A.map (fieldAut F j))) ?_ ?_ ?_ hw
     · intro a ha v
-      rw [LinearMap.sub_apply, Module.End.one_apply, β.map_sub, hβ]
+      rw [LinearMap.sub_apply, one_apply_eq_self, β.map_sub, hβ]
       exact range_le_commSub (Subgroup.mem_map_of_mem (fieldAut F j) ha) ⟨β v, rfl⟩
     · simp
     · intro x y hx hy
@@ -114,7 +114,7 @@ private theorem map_commCommSub_fieldAut {j : ℕ}
   · rintro ⟨y, ⟨a, ha, v, hv, rfl⟩, rfl⟩
     refine ⟨fieldAut F j a, Subgroup.mem_map_of_mem _ ha, β v,
       (commSub_fieldAut_mem (hF := hF) hβ A v).mp hv, ?_⟩
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, hf, hβ,
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, hf, hβ,
       hermRep_apply]
   · rintro ⟨a, ha, v, hv, rfl⟩
     obtain ⟨a', ha', rfl⟩ := ha
@@ -122,7 +122,7 @@ private theorem map_commCommSub_fieldAut {j : ℕ}
       (commSub_fieldAut_mem (hF := hF) hβ A (β.symm v)).mpr (by
         simpa using hv)
     refine ⟨(ρ a' - 1) (β.symm v), ⟨a', ha', β.symm v, hv', rfl⟩, ?_⟩
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, hf, hβ,
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, hf, hβ,
       β.apply_symm_apply, hermRep_apply]
 
 omit [Fintype F] [CharP F 2] [Algebra (ZMod 2) F] [Finite W] in
@@ -270,9 +270,9 @@ theorem IsOrthModule.normalizer_transitive_fixed (horth : IsOrthModule hF ρ)
     _ = hermRep l hF x wS := by
         have hcomb : hermRep l hF nB (hermRep l hF x vS) =
             hermRep l hF (nB * x) vS := by
-          rw [← Module.End.mul_apply, ← map_mul]
+          rw [← mul_apply_eq_comp, ← map_mul]
         rw [hcomb, show nB * x = x * m by dsimp [nB]; group, map_mul,
-          Module.End.mul_apply, hmv]
+          mul_apply_eq_comp, hmv]
     _ = β w := hwS_eq
 
 end CFSG.RankThree.GF2n.Tim81.Sec2

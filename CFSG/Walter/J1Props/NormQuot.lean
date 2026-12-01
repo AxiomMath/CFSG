@@ -78,8 +78,9 @@ theorem isCyclic_normQuot [Finite L] {p : ℕ} [hp : Fact p.Prime] (P : Subgroup
 theorem mem_centralizer_zpowers_iff {y g : L} :
     g ∈ Subgroup.centralizer ((Subgroup.zpowers y : Subgroup L) : Set L) ↔ g * y = y * g := by
   rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure,
-    Subgroup.mem_centralizer_singleton_iff]
+    Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
+set_option linter.unusedVariables false in
 theorem dvd_card_normQuot [Finite L] {y r : L}
     (hr : r ∈ Subgroup.normalizer ((Subgroup.zpowers y : Subgroup L) : Set L)) {e : ℕ}
     (he0 : 0 < e) (he : r ^ e * y = y * r ^ e)
@@ -92,7 +93,7 @@ theorem dvd_card_normQuot [Finite L] {y r : L}
     rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf,
       Subgroup.coe_pow, mem_centralizer_zpowers_iff]
   have hz : orderOf z = e :=
-    orderOf_eq_of_pow_and_pow_div_prime he0 ((key e).mpr he)
+    orderOf_eq_of_pow_and_pow_div_prime ((key e).mpr he)
       (fun q hq' hqe h => hq q hq' hqe ((key _).mp h))
   rw [← hz]
   exact orderOf_dvd_natCard z

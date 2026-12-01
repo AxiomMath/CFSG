@@ -99,7 +99,7 @@ theorem torusElt_conj (hE : ChevalleyExtras D k x C O) (i : Fin D.rank) (s : kˣ
   set β := reflection D.cartan i γ with hβdef
   have hβ : β ∈ D.roots := reflection_mem_roots i hγ
   have hββ : reflection D.cartan i β = γ := by
-    rw [hβdef, ← Module.End.mul_apply, reflection_mul_self hii, Module.End.one_apply]
+    rw [hβdef, ← mul_apply_eq_comp, reflection_mul_self hii, one_apply_eq_self]
   have hcor : coroot D.cartan i β = -coroot D.cartan i γ := coroot_reflection hii γ
   obtain ⟨ε, hε, hw⟩ := hE.weyl i β hβ
   rw [hββ] at hw
@@ -255,7 +255,7 @@ theorem conj_eq_iff {G : Type*} [Group G] {d y : G} : d⁻¹ * y * d = y ↔ y *
 
 theorem mem_fix_iff {G : Type*} [Group G] (ψ : K →* G) {d : G} {z : K} :
     z ∈ (Subgroup.centralizer ({d} : Set G)).comap ψ ↔ d⁻¹ * ψ z * d = ψ z := by
-  rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, conj_eq_iff]
+  rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, conj_eq_iff]
 
 theorem fix_weylAction (hE : ChevalleyExtras D k x C O) {G : Type*} [Group G] (ψ : K →* G)
     {d : G} (hpos : ∀ i c, d⁻¹ * ψ (x (Pi.single i 1) c) * d = ψ (x (Pi.single i 1) c))

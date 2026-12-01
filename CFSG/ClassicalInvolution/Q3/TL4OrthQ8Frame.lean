@@ -223,7 +223,7 @@ include h
 theorem XY_XY : (X * Y) ((X * Y) v₀) = -v₀ := by
   have h1 := h.YX _ (h.mapY _ h.mem)
   rw [h.YY _ h.mem, map_neg, neg_neg] at h1
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [h1, h.XX _ h.mem]
 
 theorem orthoQuad (h3 : (3 : K) = 0) : OrthoQuad Q v₀ (X v₀) (Y v₀) (X (Y v₀)) := by
@@ -232,7 +232,7 @@ theorem orthoQuad (h3 : (3 : K) = 0) : OrthoQuad Q v₀ (X v₀) (Y v₀) (X (Y 
   have p02 := polar_eq_zero_of_mul_self h2 h.memY (h.YY _ h.mem)
   have p03 : polar Q v₀ (X (Y v₀)) = 0 := by
     have := polar_eq_zero_of_mul_self h2 (mul_mem h.memX h.memY) h.XY_XY
-    simpa only [LinearEquiv.mul_apply] using this
+    simpa only [mul_apply_eq_comp] using this
   refine ⟨h.Q_v₀, ?_, ?_, ?_, p01, p02, p03, ?_, ?_, ?_⟩
   · rw [map_of_mem h.memX, h.Q_v₀]
   · rw [map_of_mem h.memY, h.Q_v₀]

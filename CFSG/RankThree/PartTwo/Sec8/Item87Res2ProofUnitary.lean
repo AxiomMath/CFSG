@@ -28,9 +28,9 @@ theorem le_perfectResidual_of_isPerfect {H : Type} [Group H] {P : Subgroup H}
     (hP : Group.IsPerfect P) : P ≤ perfectResidual H := by
   refine le_iInf fun n => ?_
   induction n with
-  | zero => rw [derivedSeries_zero]; exact le_top
+  | zero => rw [Subgroup.derivedSeries_zero]; exact le_top
   | succ n ih =>
-    rw [derivedSeries_succ, ← commutator_self_eq_of_isPerfect hP]
+    rw [Subgroup.derivedSeries_succ, ← commutator_self_eq_of_isPerfect hP]
     exact Subgroup.commutator_mono ih ih
 
 theorem perfectResidual_ne_bot_of_isPerfect {H : Type*} [Group H] [Nontrivial H]

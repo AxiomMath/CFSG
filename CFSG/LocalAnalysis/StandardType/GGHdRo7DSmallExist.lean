@@ -119,7 +119,7 @@ private theorem hdRo7DSmExistAux_main (hNorm : DSmNormLeaf) (hN : DNormalizerLea
         mul_mem' := by
           intro a c ha hc
           show (a * c) (dE n 0) = dE n 0
-          rw [LinearEquiv.mul_apply, hc, ha]
+          rw [mul_apply_eq_comp, hc, ha]
         inv_mem' := by
           intro a ha
           show a.symm (dE n 0) = dE n 0

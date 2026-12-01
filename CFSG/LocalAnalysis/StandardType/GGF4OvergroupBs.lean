@@ -115,7 +115,7 @@ theorem ggF4_eq_stdF4_of_signedB4_le {G : Type} [Group G] [Finite G] {Bs : Subgr
   have hgen : A' ≤ Subgroup.closure {r | r ∈ A' ∧ IsReflF r} := by
     intro r hr
     have htop : Subgroup.closure (Set.range CoxeterMatrix.F₄.simple) = ⊤ :=
-      CoxeterMatrix.F₄.toCoxeterSystem.subgroup_closure_range_simple
+      CoxeterMatrix.F₄.toCoxeterSystem.subgroupClosure_range_simple
     let ψ : CoxeterMatrix.F₄.Group →* MulAut V5 := c.symm.toMonoidHom.comp ι
     have hψ : ψ (e.symm ⟨c r, (hmem r).1 hr⟩) = r := by
       change c.symm (ι (e.symm ⟨c r, (hmem r).1 hr⟩)) = r

@@ -159,7 +159,7 @@ theorem exists_markedWeylB_ggAutomizer {p k : ℕ} [Fact p.Prime] (hp2 : p ≠ 2
   have hgens : ρ.range =
       Subgroup.closure (Set.range fun i => ρ ((CoxeterMatrix.B k).simple i)) := by
     rw [MonoidHom.range_eq_map,
-      ← (CoxeterMatrix.B k).toCoxeterSystem.subgroup_closure_range_simple,
+      ← (CoxeterMatrix.B k).toCoxeterSystem.subgroupClosure_range_simple,
       MonoidHom.map_closure]
     apply congrArg Subgroup.closure
     ext x

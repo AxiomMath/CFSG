@@ -109,7 +109,7 @@ variable {G : Type} [Group G] {A : Subgroup G} {f : G}
     ↥ruM12 →* ↥(centralizer ({f} : Set G)) :=
   (((normalizer (A : Set G)).subtype.comp e.toMonoidHom).comp
     (inclusion RuAsm.ruM12_le_ruM2)).codRestrict _ fun m => by
-    rw [mem_centralizer_singleton_iff]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq]
     set F := ((normalizer (A : Set G)).subtype.comp e.toMonoidHom).comp
       (inclusion RuAsm.ruM12_le_ruM2)
     have hF : F hM.z = f := he _ rfl

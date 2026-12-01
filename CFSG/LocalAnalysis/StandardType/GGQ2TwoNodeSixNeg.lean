@@ -114,7 +114,7 @@ private theorem prod_map_E (c : Fin 5 → V) (α : Fin 5 → Module.Dual (ZMod 3
       (l.map s).prod (E c a) = E c (Sw l a)
   | [], a => by simp [Sw]
   | i :: l, a => by
-      rw [List.map_cons, List.prod_cons, LinearEquiv.mul_apply,
+      rw [List.map_cons, List.prod_cons, mul_apply_eq_comp,
         prod_map_E c α hpair s hs l a, sE c α hpair s hs i (Sw l a)]
       rfl
 

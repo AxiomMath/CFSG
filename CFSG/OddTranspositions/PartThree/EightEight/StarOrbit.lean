@@ -22,7 +22,7 @@ open CFSG.Timmesfeld.Bridge.Asc72 CFSG.OddTranspositions.QZ
 variable {G : Type} [Group G] [Finite G] {D : Set G}
 
 theorem notMem_conjOrbit_of_mem_alpha (hC : HypothesisC D)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} (ht : IsTriangle D x w y) (hx : x ∈ DalphaStar D hC.alpha)
     (hw : w ∈ DalphaStar D hC.alpha) (hy : y ∈ DalphaStar D hC.alpha) {n : ℕ} (hn : Odd n)
     (hord : orderOf (x * y * w) = 2 * n) {u : G} (hu : u ∈ hC.alpha) :
@@ -58,7 +58,7 @@ theorem notMem_conjOrbit_of_mem_alpha (hC : HypothesisC D)
   · exact Set.disjoint_right.mp hdisj (mul_mul_pow_mem_DalphaStar hC ht hx hw hy hn hord) h
 
 theorem conjOrbit_subset_DalphaStar (hC : HypothesisC D)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} (ht : IsTriangle D x w y) (hx : x ∈ DalphaStar D hC.alpha)
     (hw : w ∈ DalphaStar D hC.alpha) (hy : y ∈ DalphaStar D hC.alpha) {n : ℕ} (hn : Odd n)
     (hord : orderOf (x * y * w) = 2 * n) :

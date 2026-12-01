@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113OverSmall
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 import CFSG.RankThree.PartOne.N143.Inspect613Even
+import CFSG.Quasithin.Recognition.CertU33Simple
 
 public section
 
@@ -139,8 +140,23 @@ theorem radicalSelfNormOver_alt_six :
   exact normalizer_pCoreOf_le_of_latCert Even6.cert Even6.closure_mGens Even6.D_le
     Even6.cert_check (by decide) (by decide) Even6.overgroups (hT₀ ▸ T₀.isPGroup) J hNJ
 
-theorem radicalSelfNormOver_u33
-    [IsSimpleGroup ↥CFSG.GH74.KGroups.U33.QP.originalSubgroup] :
+instance BlockToralCensusRadicalSmall_isSimpleGroup_u33QP :
+    IsSimpleGroup ↥CFSG.GH74.KGroups.U33.QP.originalSubgroup := by
+  have hsz : CFSG.Quasithin.u33Gens.size = 5 := CFSG.Quasithin.u33Chain_check.1
+  have hset : {g | ∃ k < CFSG.Quasithin.u33Gens.size,
+      CFSG.Monster.B.Co2.permOfArr 28 CFSG.Quasithin.u33Gens[k]! = g} =
+      Set.range CFSG.Quasithin.u33Img := by
+    ext g
+    constructor
+    · rintro ⟨k, hk, rfl⟩
+      rw [hsz] at hk
+      exact ⟨⟨k, hk⟩, (CFSG.Quasithin.permOfArr_u33Gens ⟨k, hk⟩).symm⟩
+    · rintro ⟨k, rfl⟩
+      exact ⟨k, by rw [hsz]; exact k.2, CFSG.Quasithin.permOfArr_u33Gens k⟩
+  rw [← CFSG.GH74.KGroups.U33.J_eq, ← hset]
+  exact CFSG.Quasithin.isSimpleGroup_u33J
+
+theorem radicalSelfNormOver_u33 :
     RadicalSelfNormOver ↥CFSG.GH74.KGroups.U33.QP.originalSubgroup := by
   obtain ⟨T₀, hT₀⟩ := exists_sylow_of_isSylowTwoOf_top CertU33.isSylow_D
   refine RadicalSelfNormOver.of_sylow T₀ fun J hNJ => ?_
@@ -162,7 +178,6 @@ theorem radicalSelfNormOver_catalog_u33
   have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
   rw [hp, hf] at h
   obtain ⟨e₃⟩ := CFSG.GH74.KGroups.U33.equiv_of_lieModel (Or.inl ⟨by decide, h⟩)
-  have : IsSimpleGroup ↥CFSG.GH74.KGroups.U33.QP.originalSubgroup := e₃.symm.isSimpleGroup
   exact RadicalSelfNormOver.of_mulEquiv e₃.symm radicalSelfNormOver_u33
 
 theorem radicalSelfNormOver_small

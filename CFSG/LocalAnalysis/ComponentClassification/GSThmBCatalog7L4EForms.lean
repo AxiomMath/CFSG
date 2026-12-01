@@ -31,14 +31,14 @@ theorem detPolar_neg_right (X Y : Matrix (Fin 2) (Fin 2) k) :
 
 theorem detPolar_mul_right (X N Y : Matrix (Fin 2) (Fin 2) k) :
     detPolar (X * N) Y = detPolar X (Y * adjugate N) := by
-  simp only [detPolar_eq, mul_apply, adjugate_fin_two, Fin.sum_univ_two, of_apply, cons_val',
-    cons_val_zero, cons_val_one, empty_val', cons_val_fin_one]
+  simp only [detPolar_eq, Matrix.mul_apply, adjugate_fin_two, Fin.sum_univ_two, Matrix.of_apply,
+    cons_val', cons_val_zero, cons_val_one, empty_val', cons_val_fin_one]
   ring
 
 theorem detPolar_mul_left (N X Y : Matrix (Fin 2) (Fin 2) k) :
     detPolar (N * X) Y = detPolar X (adjugate N * Y) := by
-  simp only [detPolar_eq, mul_apply, adjugate_fin_two, Fin.sum_univ_two, of_apply, cons_val',
-    cons_val_zero, cons_val_one, empty_val', cons_val_fin_one]
+  simp only [detPolar_eq, Matrix.mul_apply, adjugate_fin_two, Fin.sum_univ_two, Matrix.of_apply,
+    cons_val', cons_val_zero, cons_val_one, empty_val', cons_val_fin_one]
   ring
 
 theorem eq_zero_of_detPolar {Z : Matrix (Fin 2) (Fin 2) k}

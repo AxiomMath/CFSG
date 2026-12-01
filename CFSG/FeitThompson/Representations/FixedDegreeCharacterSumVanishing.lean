@@ -107,11 +107,11 @@ theorem mul_mem_irrDeg (ν : H →* ℂˣ) {χ : H → ℂ} (hχ : χ ∈ irrDeg
 
 theorem exists_monoidHom_apply_ne_one_of_notMem_commutator [Finite H] {h : H}
     (hh : h ∉ commutator H) : ∃ ν : H →* ℂˣ, (ν h : ℂ) ≠ 1 := by
-  have : Finite (Abelianization H) := Quotient.finite _
-  have h1 : Abelianization.of h ≠ 1 := fun hc =>
-    hh (by rw [← Abelianization.ker_of]; exact MonoidHom.mem_ker.2 hc)
+  have : Finite (Group.Abelianization H) := Quotient.finite _
+  have h1 : Group.Abelianization.of h ≠ 1 := fun hc =>
+    hh (by rw [← Group.Abelianization.ker_of]; exact MonoidHom.mem_ker.2 hc)
   obtain ⟨ψ, hψ⟩ := exists_monoidHom_apply_ne_one h1
-  exact ⟨ψ.comp Abelianization.of, hψ⟩
+  exact ⟨ψ.comp Group.Abelianization.of, hψ⟩
 
 theorem irrDegSum_apply_eq_zero_of_notMem_commutator [Finite H] {h : H}
     (hh : h ∉ commutator H) : irrDegSum H d h = 0 := by

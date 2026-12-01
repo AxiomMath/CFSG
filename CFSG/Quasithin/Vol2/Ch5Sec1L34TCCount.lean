@@ -229,13 +229,21 @@ theorem two_pow_six_le_card [Finite W] (h2 : ∀ w : W, w ^ 2 = 1) {y d : MulAut
     exact hfz h1
   have hmodp : Nat.card ↥Z₁ ≡ 1 [MOD p] := by
     have h := Equiv.Perm.card_fixedPoints_modEq (p := p) (n := 1) (f := restr f hZ₁f)
-      (funext fun u => Subtype.ext (by rw [pow_one, coe_restr_pow, hfp u (hZ₁Z u u.2)]; rfl))
+      (by
+        show (restr f hZ₁f) ^ p ^ 1 = 1
+        rw [pow_one]
+        funext u
+        exact Subtype.ext (by rw [coe_restr_pow, hfp u (hZ₁Z u u.2)]; rfl))
     rwa [Fintype.card_eq_nat_card, Fintype.card_eq_nat_card,
       card_fixedPoints_eq_one f hZ₁f hfixf] at h
   have hmod3 : Nat.card ↥Z₁ ≡ 1 [MOD 3] := by
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have h := Equiv.Perm.card_fixedPoints_modEq (p := 3) (n := 1) (f := restr y hZ₁y)
-      (funext fun u => Subtype.ext (by rw [pow_one, coe_restr_pow, hy3]; rfl))
+      (by
+        show (restr y hZ₁y) ^ 3 ^ 1 = 1
+        rw [pow_one]
+        funext u
+        exact Subtype.ext (by rw [coe_restr_pow, hy3]; rfl))
     rwa [Fintype.card_eq_nat_card, Fintype.card_eq_nat_card,
       card_fixedPoints_eq_one y hZ₁y fun u hu => hfy u (hZ₁Z u hu)] at h
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

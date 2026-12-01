@@ -198,7 +198,7 @@ theorem step1_normalizer
       refine ⟨Subgroup.mem_subgroupOf.mpr (hKK' hcG), ?_⟩
       refine Subgroup.mem_centralizer_singleton_iff.mpr (Subtype.ext ?_)
       have := Subgroup.mem_centralizer_singleton_iff.mp (hKXr hcG)
-      simpa [hr'def] using this
+      simpa [hr'def] using this.eq
     set X'' : Subgroup ↥H := Y ⊓ Subgroup.centralizer ({r'} : Set ↥H) with hX''def
     have hCX'' : C ≤ X'' := hCYC
     have hgG : ∀ g ∈ X'', (g : G) ∈ Subgroup.normalizer (KX : Set G) := by

@@ -14,10 +14,10 @@ theorem mem_commutator_of_central {L : Type*} [Group L] [Finite L] (hL : Group.I
     (hz : z ∈ Subgroup.center L) (hzQ : z ∈ Q) : z ∈ ⁅Q, Q⁆ := by
   classical
   have : Q.FiniteIndex := Subgroup.finiteIndex_of_finite
-  let φ : Q →* Abelianization Q := Abelianization.of
+  let φ : Q →* Group.Abelianization Q := Group.Abelianization.of
   have h1 : MonoidHom.transfer φ = 1 := by
     ext g
-    have hker := Abelianization.commutator_subset_ker (MonoidHom.transfer φ)
+    have hker := Group.Abelianization.commutator_le_ker (MonoidHom.transfer φ)
     have hg : g ∈ commutator L := by rw [hL.commutator_eq_top]; trivial
     simpa using hker hg
   have key : ∀ (k : ℕ) (g₀ : L), g₀⁻¹ * z ^ k * g₀ ∈ Q → g₀⁻¹ * z ^ k * g₀ = z ^ k := by
@@ -35,7 +35,7 @@ theorem mem_commutator_of_central {L : Type*} [Group L] [Finite L] (hL : Group.I
   have hpow : z' ^ Q.index = ⟨z ^ Q.index, MonoidHom.transfer_eq_pow_aux z key⟩ :=
     Subtype.ext (by simp [z'])
   have h5 : φ z' ^ Q.index = 1 := by rw [← map_pow, hpow]; exact h3
-  have hAb : IsPGroup 2 (Abelianization Q) :=
+  have hAb : IsPGroup 2 (Group.Abelianization Q) :=
     hQ.of_surjective φ (QuotientGroup.mk_surjective)
   obtain ⟨k, hk⟩ := hAb (φ z')
   have hcop : Nat.Coprime Q.index (2 ^ k) :=
@@ -45,8 +45,8 @@ theorem mem_commutator_of_central {L : Type*} [Group L] [Finite L] (hL : Group.I
   rw [hcop.gcd_eq_one] at hdvd
   have h6 : φ z' = 1 := orderOf_eq_one_iff.mp (Nat.dvd_one.mp hdvd)
   have h7 : z' ∈ commutator Q := by
-    have : z' ∈ (Abelianization.of : Q →* Abelianization Q).ker := h6
-    rwa [Abelianization.ker_of] at this
+    have : z' ∈ (Group.Abelianization.of : Q →* Group.Abelianization Q).ker := h6
+    rwa [Group.Abelianization.ker_of] at this
   rw [← Subgroup.map_subtype_commutator]
   exact ⟨z', h7, rfl⟩
 

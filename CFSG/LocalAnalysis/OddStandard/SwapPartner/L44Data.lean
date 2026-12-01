@@ -35,7 +35,7 @@ private lemma coe_inv_eq_pow_six {g : SpecialLinearGroup (Fin 4) K}
 private lemma trace_coe_map (σ : K ≃+* K) (X : SpecialLinearGroup (Fin 4) K) :
     trace (((Matrix.SpecialLinearGroup.map σ.toRingHom X : SpecialLinearGroup (Fin 4) K)) :
       Matrix (Fin 4) (Fin 4) K) = σ (trace (X : Matrix (Fin 4) (Fin 4) K)) := by
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe]
   exact (AddMonoidHom.map_trace σ.toRingHom (X : Matrix (Fin 4) (Fin 4) K)).symm
 
 private lemma trace_coe_transpose (X : SpecialLinearGroup (Fin 4) K) :

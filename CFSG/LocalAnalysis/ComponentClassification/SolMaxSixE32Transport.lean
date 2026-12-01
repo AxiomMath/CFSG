@@ -19,13 +19,14 @@ private theorem map_conj_centralizer_singleton (y t : X) :
   rw [Subgroup.mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
   constructor
   · intro h
-    have h' := congrArg (MulAut.conj y) h
+    have h' := congrArg (MulAut.conj y) h.eq
     rw [map_mul, map_mul, MulEquiv.apply_symm_apply] at h'
+    rw [commute_iff_eq]
     simpa [MulAut.conj_apply] using h'
   · intro h
     apply (MulAut.conj y).injective
     rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    simpa [MulAut.conj_apply] using h
+    simpa [MulAut.conj_apply] using h.eq
 
 omit [Finite X] in
 theorem not_isConj_of_isEmpty {t z : X} {J : Subgroup X}

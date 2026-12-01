@@ -36,7 +36,7 @@ theorem Pmat_iota5_vP (h2 : (2 : F) ≠ 0) (a b : F) :
   ext i j
   rcases i with i | i <;> rcases j with j | j <;> fin_cases i <;> fin_cases j <;>
     simp [Pmat, iota5_apply, vP, Matrix.fromBlocks, Matrix.mul_apply,
-      Fintype.sum_sum_type, Matrix.transpose_apply, Fin.sum_univ_two] <;>
+      Fintype.sum_sum_type, Function.swap_def] <;>
     field_simp <;> ring
 
 theorem kron_fix_block (A : SL(2, F)) (s0 s1 s2 : F) :
@@ -51,7 +51,7 @@ theorem kron_fix_block (A : SL(2, F)) (s0 s1 s2 : F) :
   ext i j
   rcases i with i | i <;> rcases j with j | j <;> fin_cases i <;> fin_cases j <;>
     simp [kronMat, Matrix.fromBlocks, Matrix.mul_apply, Fintype.sum_sum_type,
-      Matrix.one_apply, Matrix.transpose_apply] <;>
+      Matrix.one_apply, Function.swap_def] <;>
     first | ring1 | linear_combination s0 * hdet | linear_combination s1 * hdet |
       linear_combination s2 * hdet | linear_combination (-s0) * hdet |
       linear_combination (-s1) * hdet | linear_combination (-s2) * hdet
@@ -170,7 +170,7 @@ theorem La_comm_of_fix (fr : Frame Q) {g : V ≃ₗ[K] V} (hg : ∀ x, Q (g x) =
   have hc : ∀ x, fr.coords (g x) = fr.coords x := fun x => by
     simp only [Frame.coords_apply, hpol x _ hf1, hpol x _ hf2, hpol x _ he2, hpol x _ hf3]
   refine LinearEquiv.ext fun x => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, Frame.La_apply, Frame.La_apply, map_add,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, Frame.La_apply, Frame.La_apply, map_add,
     hfix _ (hmem _), hc]
 
 end FixComm

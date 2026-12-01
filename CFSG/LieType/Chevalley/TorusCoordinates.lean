@@ -109,7 +109,7 @@ theorem list_prod_torusElt_rootVec
         (((l.map fun p => p.2 ^ (∑ k, τ.cartan p.1 k * α k)).prod : Rˣ) : R) • rootVec τ R α
   | [] => by simp
   | p :: l => by
-    rw [List.map_cons, List.prod_cons, Units.val_mul, Module.End.mul_apply,
+    rw [List.map_cons, List.prod_cons, Units.val_mul, mul_apply_eq_comp,
       list_prod_torusElt_rootVec hα l, map_smul, torusElt_rootVec p.1 p.2 hα, smul_smul,
       List.map_cons, List.prod_cons, Units.val_mul, mul_comm]
 
@@ -166,7 +166,7 @@ theorem torusCoordHom_injective_of_mul_eq_one
   intro t ht
   refine eq_one_of_prod_zpow_eq_one hB fun j => Units.ext ?_
   have h := torusCoordHom_apply_rootVec_single (R := R) t j
-  rw [ht, OneMemClass.coe_one, Units.val_one, Module.End.one_apply,
+  rw [ht, OneMemClass.coe_one, Units.val_one, one_apply_eq_self,
     rootVec_eq_single_of_isRoot (isRoot_single τ j)] at h
   have h' := congrArg (fun v : RootModule τ R =>
     v (Sum.inr ⟨Pi.single j 1, isRoot_single τ j⟩)) h

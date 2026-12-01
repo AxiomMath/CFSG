@@ -40,7 +40,7 @@ theorem conj_mem_conjClosure {m v x : G} (hm : m ∈ Subgroup.normalizer (V : Se
     refine conjClosure_le fun c hc z hz => ?_
     show m⁻¹ * (c * z * c⁻¹) * m⁻¹⁻¹ ∈ K
     have hc' : m⁻¹ * c * m ∈ Subgroup.centralizer ({v} : Set G) := by
-      rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hc ⊢
       have e : m⁻¹ * c * m * v = m⁻¹ * (c * (m * v * m⁻¹)) * m := by group
       rw [e, hc]
       group
@@ -101,7 +101,7 @@ theorem lem1216_two_of (h1215 : Lem1215) (hyp : Hyp121 G T L V V₁ V₂ n)
   obtain ⟨m, hmM, hmv⟩ := (h1215 G T L V V₁ V₂ n hyp).2 v (hV₁V hvV₁) _ hgv hv1 g rfl
   have hmV : m ∈ Subgroup.normalizer (V : Set G) := Sec121Q.normalizer_le_of_hyp121 hyp hmM
   have hc : m⁻¹ * g ∈ Subgroup.centralizer ({v} : Set G) := by
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     calc m⁻¹ * g * v = m⁻¹ * (g * v * g⁻¹) * g := by group
       _ = m⁻¹ * (m * v * m⁻¹) * g := by rw [hmv]
       _ = v * (m⁻¹ * g) := by group

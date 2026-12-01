@@ -48,7 +48,7 @@ theorem sub_mem_of_perfect (hG : commutator G = ⊤) (r : G →* AddMonoid.End W
         rw [h2]
         exact Z.neg_mem h1 }
   intro g w hw
-  have hg : g ∈ δ.ker := Abelianization.commutator_subset_ker δ (hG ▸ Subgroup.mem_top g)
+  have hg : g ∈ δ.ker := Group.Abelianization.commutator_le_ker δ (hG ▸ Subgroup.mem_top g)
   have := congrFun (congrArg Multiplicative.toAdd (MonoidHom.mem_ker.1 hg)) ⟨w, hw⟩
   exact (QuotientAddGroup.eq_zero_iff _).1 this
 

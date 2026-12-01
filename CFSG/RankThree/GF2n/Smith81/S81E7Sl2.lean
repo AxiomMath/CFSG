@@ -83,7 +83,7 @@ theorem exists_eigenvalue_of_pow_card [Finite K] (M : Matrix (Fin 2) (Fin 2) K)
       Polynomial.monic_X_pow_sub (by rw [Polynomial.degree_X]; exact_mod_cast hcard1)
     have hnat : (Polynomial.X ^ Fintype.card K - Polynomial.X : Polynomial K).natDegree =
         Fintype.card K :=
-      FiniteField.X_pow_card_sub_X_natDegree_eq K hcard1
+      Polynomial.natDegree_X_pow_sub_X hcard1
     have hroots := FiniteField.roots_X_pow_card_sub_X K
     have hcard : Multiset.card
         (Polynomial.X ^ Fintype.card K - Polynomial.X : Polynomial K).roots =

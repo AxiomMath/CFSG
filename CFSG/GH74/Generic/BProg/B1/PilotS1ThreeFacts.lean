@@ -26,8 +26,8 @@ theorem isSolvable_sl2_three (hF3 : Nat.card F = 3) : Group.IsSolvable SL(2, F) 
     SL(2, R) ≃* SL(2, S) :=
   MonoidHom.toMulEquiv (Matrix.SpecialLinearGroup.map f.toRingHom)
     (Matrix.SpecialLinearGroup.map f.symm.toRingHom)
-    (by ext A : 1; apply Subtype.ext; ext i j; simp [Matrix.SpecialLinearGroup.map_apply_coe])
-    (by ext A : 1; apply Subtype.ext; ext i j; simp [Matrix.SpecialLinearGroup.map_apply_coe])
+    (by ext A : 1; apply Subtype.ext; ext i j; simp)
+    (by ext A : 1; apply Subtype.ext; ext i j; simp)
 
 theorem nonempty_slEquiv_zmod_three (hF3 : Nat.card F = 3) :
     Nonempty (SL(2, F) ≃* SL(2, ZMod 3)) := by
@@ -103,7 +103,7 @@ theorem SplitAt.pPrimeCore_eq_bot_three (hF3 : Nat.card F = 3) (h : SplitAt F Y 
     have hconj : ∀ a : ↥H, ⁅a, a₁ * a₂⁆ ∈ O := by
       intro a
       rw [commutatorElement_def]
-      exact O.mul_mem (Subgroup.Normal.conj_mem inferInstance _ hmO a) (O.inv_mem hmO)
+      exact O.mul_mem (Subgroup.Normal.conj_mem _ hmO a) (O.inv_mem hmO)
     have hcomm_mem : ∀ (A : Subgroup ↥H) (a b : ↥H), a ∈ A → b ∈ A → ⁅a, b⁆ ∈ A := by
       intro A a b ha hb
       rw [commutatorElement_def]

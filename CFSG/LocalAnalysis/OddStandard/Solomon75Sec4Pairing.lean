@@ -108,7 +108,7 @@ theorem mem_fixSub {α : MulAut K} {x : K} : x ∈ fixSub α ↔ α x = x := Iff
 
 theorem fixSub_conj (s : K) : fixSub (MulAut.conj s) = centralizer ({s} : Set K) := by
   ext x
-  rw [mem_fixSub, mem_centralizer_singleton_iff, MulAut.conj_apply]
+  rw [mem_fixSub, mem_centralizer_singleton_iff, MulAut.conj_apply, commute_iff_eq]
   constructor
   · intro h
     have : s * x * s⁻¹ * s = x * s := by rw [h]

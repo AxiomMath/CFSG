@@ -41,8 +41,8 @@ theorem annihilator_of_quotient_charpoly (M : Matrix (Fin n) (Fin n) ℤ)
         | zero => intro y; simp
         | succ k ih =>
           intro y
-          rw [pow_succ, Module.End.mul_apply, ih, pow_succ, Module.End.mul_apply, hstep]
-      simp only [aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply,
+          rw [pow_succ, mul_apply_eq_comp, ih, pow_succ, mul_apply_eq_comp, hstep]
+      simp only [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply,
         map_smul, hpow]
   have hCH : aeval φ (g.map (Int.castRingHom ℚ)) = 0 := by
     rw [← hg]

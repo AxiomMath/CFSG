@@ -79,10 +79,10 @@ private theorem dsubOrb_anti (H : Subgroup Xs) : Antitone (dsubOrb H) :=
 
 omit hc in
 private theorem map_subtype_derivedSeries_orb (H : Subgroup Xs) (n : ℕ) :
-    (derivedSeries ↥H n).map H.subtype = dsubOrb H n := by
+    (Subgroup.derivedSeries ↥H n).map H.subtype = dsubOrb H n := by
   induction n with
-  | zero => rw [derivedSeries_zero, dsubOrb, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  | succ n ih => rw [derivedSeries_succ, dsubOrb, Subgroup.map_commutator, ih]
+  | zero => rw [Subgroup.derivedSeries_zero, dsubOrb, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+  | succ n ih => rw [Subgroup.derivedSeries_succ, dsubOrb, Subgroup.map_commutator, ih]
 
 private theorem dsubOrb_iSup (n : ℕ) : dsubOrb (⨆ i, F i) n = ⨆ i, dsubOrb (F i) n := by
   induction n with
@@ -102,7 +102,7 @@ private theorem dsubOrb_eq_bot_of_solvable {H : Subgroup Xs} (hH : Group.IsSolva
 
 theorem derived_le_join_of_orbit_family [Finite ι]
     (htame : ∀ i, CFSG.IsQuasisimple ↥⁅F i, F i⁆ ∨ Group.IsSolvable ↥(F i)) :
-    ∃ k : ℕ, ∀ g ∈ derivedSeries ↥(⨆ i, F i) k,
+    ∃ k : ℕ, ∀ g ∈ Subgroup.derivedSeries ↥(⨆ i, F i) k,
       (g : Xs) ∈ ⨆ i : {i // CFSG.IsQuasisimple ↥⁅F i, F i⁆}, ⁅F i.1, F i.1⁆ := by
   classical
   have hd : ∀ i, ∃ d : ℕ, ¬ CFSG.IsQuasisimple ↥⁅F i, F i⁆ → dsubOrb (F i) d = ⊥ := by
@@ -149,7 +149,7 @@ theorem lift_blocks_of_orbit_family (q : ℕ) (a : Xs) {ι : Type} [Finite ι] (
       (∀ i, N i ≤ Subgroup.centralizer ({a} : Set Xs)) ∧
       (∀ i, ∀ g ∈ Subgroup.centralizer ({a} : Set Xs), ∀ m ∈ N i, g * m * g⁻¹ ∈ N i) ∧
       (∀ i, CFSG.IsQuasisimple (N i)) ∧
-      (∃ k : ℕ, ∀ g ∈ derivedSeries ↥(Subgroup.centralizer ({a} : Set Xs)) k,
+      (∃ k : ℕ, ∀ g ∈ Subgroup.derivedSeries ↥(Subgroup.centralizer ({a} : Set Xs)) k,
         (g : Xs) ∈ ⨆ i, N i) ∧
       (∀ i, IsTypeL2 q (N i) → ∀ b ∈ Subgroup.centralizer ({a} : Set Xs), b ^ 3 = 1 →
         ∃ s ∈ N i, ∀ m ∈ N i, b * m * b⁻¹ = s * m * s⁻¹) := by

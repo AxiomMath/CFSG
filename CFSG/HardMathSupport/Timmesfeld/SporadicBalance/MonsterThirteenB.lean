@@ -178,12 +178,12 @@ theorem gLAPPrimeCoreOf_c13_eq_bot
       (Subgroup.pow_mem _ hc2 b)) (Subgroup.pow_mem _ hg k)
   have hNb : N ≤ Subgroup.centralizer ({gw bW13} : Set Gmat) := by
     intro n hn
-    rw [Subgroup.mem_centralizer_singleton_iff, gw_bW13]
+    rw [Subgroup.mem_centralizer_singleton_iff, gw_bW13, commute_iff_eq]
     have := hcent _ (by simpa using hmemS 5 9 1) n hn
     simpa using this.symm
   have hNb' : N ≤ Subgroup.centralizer ({gw bpW13} : Set Gmat) := by
     intro n hn
-    rw [Subgroup.mem_centralizer_singleton_iff, gw_bpW13]
+    rw [Subgroup.mem_centralizer_singleton_iff, gw_bpW13, commute_iff_eq]
     have := hcent _ (by simpa using hmemS 10 5 1) n hn
     simpa using this.symm
   have hbo : orderOf (gw bW13) = 13 := orderOf_eq_prime f6 n3

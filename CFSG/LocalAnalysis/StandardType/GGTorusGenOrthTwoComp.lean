@@ -158,7 +158,7 @@ theorem ggTorusCompMeetSC_orthDerivedTwo {K : Type} [Field K] [Finite K] [CharP 
       have hcomm : (e * x : ↥(orthDerived Q)) = x * e := by
         simpa only [Subgroup.coe_mul] using congrArg Subtype.val
           (hE.1.is_comm.comm (⟨e, he⟩ : E) (⟨x, hx⟩ : E))
-      simpa only [Subgroup.coe_mul] using congrArg Subtype.val hcomm
+      exact congrArg Subtype.val hcomm
     have he3 : (e : V ≃ₗ[K] V) ^ 3 = 1 := by
       simpa using congrArg Subtype.val (hE.2 e he)
     simpa [← hce] using hnorm (e : V ≃ₗ[K] V) hec he3 l hl

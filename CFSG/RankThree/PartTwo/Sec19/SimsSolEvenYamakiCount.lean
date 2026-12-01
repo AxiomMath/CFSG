@@ -30,7 +30,7 @@ theorem ncard_conjSet_mul {G : Type*} [Group G] (H : Subgroup G) (x : G) :
   have hstab : MulAction.stabilizer H x = (Subgroup.centralizer {x}).subgroupOf H := by
     ext h
     rw [MulAction.mem_stabilizer_iff, hsmul, Subgroup.mem_subgroupOf,
-      Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
+      Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul, commute_iff_eq]
   have h := (MulAction.stabilizer H x).index_mul_card
   rw [MulAction.index_stabilizer, horb, hstab, ← Subgroup.inf_subgroupOf_left,
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv] at h
@@ -278,11 +278,8 @@ theorem exists_normalizer_conj (P : Sylow 2 G) (hP : (P : Subgroup G) = Y.T)
     exact Y.A_comm hx hb
   have hAgCb : Ag ≤ Cb := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [hCb, Subgroup.mem_centralizer_singleton_iff]
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    rw [← hg]
-    rw [show g * a * g⁻¹ * (g * x * g⁻¹) = g * (a * x) * g⁻¹ by group, Y.A_comm ha hx]
-    group
+    rw [hCb, Subgroup.mem_centralizer_singleton_iff, ← hg]
+    exact (show Commute x a from Y.A_comm hx ha).conj g
   obtain ⟨Q, hQ⟩ := (hAp.comap_subtype (K := Cb)).exists_le_sylow
   obtain ⟨Q2, hQ2⟩ := (hAgp.comap_subtype (K := Cb)).exists_le_sylow
   obtain ⟨c, hc⟩ := MulAction.exists_smul_eq (↥Cb) Q2 Q

@@ -50,8 +50,9 @@ theorem subgroupOf_inf_centralizer_coe_singleton {L S : Subgroup G} (k : ↥L) :
     (S ⊓ centralizer ({(k : G)} : Set G)).subgroupOf L
       = S.subgroupOf L ⊓ centralizer ({k} : Set ↥L) := by
   ext x
-  simp only [Subgroup.mem_inf, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff,
-    Subtype.ext_iff, Subgroup.coe_mul]
+  simp only [Subgroup.mem_inf, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
+  exact and_congr_right fun _ => by
+    rw [commute_iff_eq, commute_iff_eq, Subtype.ext_iff, Subgroup.coe_mul, Subgroup.coe_mul]
 
 theorem le_map_subtype_of_subgroupOf_le {L A : Subgroup G} {B : Subgroup ↥L} (hAL : A ≤ L)
     (h : A.subgroupOf L ≤ B) : A ≤ B.map L.subtype := by

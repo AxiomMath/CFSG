@@ -20,7 +20,7 @@ open scoped Pointwise
 namespace Proof1413Res6
 
 theorem odd_card_centralizer_of_two {X : Type} [Group X] [Finite X] {e : ℕ}
-    [Fact (Nat.Prime 2)] (he : 1 ≤ e) (hiso : Sec4.IsoLThreePi X 2 e) {E : Subgroup X}
+    (he : 1 ≤ e) (hiso : Sec4.IsoLThreePi X 2 e) {E : Subgroup X}
     (hEe : CFSG.Assembly.IsElemAbelian 3 E) (hE9 : Nat.card E = 9)
     (htr : ∀ y₀ ∈ E, y₀ ≠ 1 → ∀ y₁ ∈ E, y₁ ≠ 1 →
       ∃ w ∈ Subgroup.normalizer (E : Set X), w * y₀ * w⁻¹ = y₁)

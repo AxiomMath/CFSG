@@ -26,7 +26,8 @@ theorem exists_coordSubgroup_le_of_normal {I : Type} [DecidableEq I] (S : I → 
       commutatorElement_eq_one_iff_mul_comm.mp (not_not.mp (not_exists.mp h s))
     rwa [hcenter, Subgroup.mem_bot] at hmem
   have hmem : Pi.mulSingle i ⁅s, j i⁆ ∈ J := by
-    have h1 := Subgroup.Normal.conj_mem ‹J.Normal› j hjJ (Pi.mulSingle i s)
+    have h1 : (Pi.mulSingle i s) * j * (Pi.mulSingle i s)⁻¹ ∈ J :=
+      (‹J.Normal› : J.Normal).conj_mem j hjJ (Pi.mulSingle i s)
     have h2 := J.mul_mem h1 (J.inv_mem hjJ)
     convert h2 using 1
     funext k

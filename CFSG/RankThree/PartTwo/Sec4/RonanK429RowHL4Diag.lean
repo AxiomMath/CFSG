@@ -23,7 +23,7 @@ theorem l4_good429_of_mulEquiv {S : Type} [Group S] (φ : S ≃* S) {P : Subgrou
       MulEquiv.coe_toMonoidHom]
     constructor
     · rintro ⟨z, ⟨hzc, hzP⟩, rfl⟩
-      exact ⟨by rw [← map_mul, ← map_mul, hzc], (hP z).mp hzP⟩
+      exact ⟨hzc.map φ.toMonoidHom, (hP z).mp hzP⟩
     · rintro ⟨hwc, hwP⟩
       refine ⟨φ.symm w, ⟨φ.injective ?_, (hP _).mpr (by rwa [MulEquiv.apply_symm_apply])⟩,
         MulEquiv.apply_symm_apply φ w⟩

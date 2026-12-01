@@ -113,7 +113,8 @@ theorem rigidAt_proj (hodd : ringChar F ≠ 2) {y : StatedSp 2 F} (hy : y * y = 
     have := GH74.GLS.Stage2.Signalizer.Odd87.isSimpleGroup_psp4_of_odd hodd
     refine ⟨involutionOddCore_one_eq_bot_of_simple (even_natCard_psp4 h2),
       fun β _ hβ => MulEquiv.ext fun g => hβ g ?_⟩
-    rw [mem_centralizer_singleton_iff, one_mul, mul_one]
+    rw [mem_centralizer_singleton_iff]
+    exact Commute.one_right g
   · have hy1' : y ≠ 1 := fun h => hy1 (by rw [h, map_one])
     have hyn : y ≠ negS F := by
       rintro rfl

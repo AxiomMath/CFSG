@@ -66,7 +66,7 @@ theorem exists_pow_mem_supportedFixedDerived_of_fixedSpace_eq_six
     apply LinearEquiv.ext
     intro v
     have h2 := congrArg (fun e : (Fin 4 ⊕ Fin 4 → K) ≃ₗ[K] (Fin 4 ⊕ Fin 4 → K) => e v) h
-    simpa [xV, LinearEquiv.mul_apply] using h2
+    simpa [xV, mul_apply_eq_comp] using h2
   have hnEnd' : Commute (n : Module.End K (Fin 4 ⊕ Fin 4 → K))
       (xV : Module.End K (Fin 4 ⊕ Fin 4 → K)) := by
     rw [Commute]
@@ -105,7 +105,7 @@ theorem exists_pow_mem_supportedFixedDerived_of_fixedSpace_eq_six
     | zero => intro u hu; simpa using hu
     | succ k ih =>
         intro u hu
-        rw [pow_succ, LinearEquiv.mul_apply]
+        rw [pow_succ, mul_apply_eq_comp]
         exact ih (xV u) (hyU u hu)
   have hxj3 : (xV ^ j) ^ 3 = 1 := by
     rw [← pow_mul, mul_comm, pow_mul, hxV3, one_pow]
@@ -120,7 +120,7 @@ theorem exists_pow_mem_supportedFixedDerived_of_fixedSpace_eq_six
   have hgU : ∀ u ∈ U,
       (((n : (Fin 4 ⊕ Fin 4 → K) ≃ₗ[K] (Fin 4 ⊕ Fin 4 → K)) * (xV ^ j)⁻¹) u = u) := by
     intro u hu
-    rw [LinearEquiv.mul_apply, hj ((xV ^ j)⁻¹ u) (hinvU u hu)]
+    rw [mul_apply_eq_comp, hj ((xV ^ j)⁻¹ u) (hinvU u hu)]
     simp
   have hgcomm : Commute ((n : (Fin 4 ⊕ Fin 4 → K) ≃ₗ[K] (Fin 4 ⊕ Fin 4 → K)) *
       (xV ^ j)⁻¹) xV := by

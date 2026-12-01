@@ -339,7 +339,7 @@ theorem exists_chi (hSt : StUniqueStatement) {K Q : Type} [Group K] [Group Q]
         rw [inducedEnd_apply, map_one, MulAut.one_apply]
         rfl
       map_mul' := fun k₁ k₂ => end_ext_of_surj π hπs fun q => by
-        rw [inducedEnd_apply, Module.End.mul_apply, inducedEnd_apply, inducedEnd_apply, map_mul,
+        rw [inducedEnd_apply, mul_apply_eq_comp, inducedEnd_apply, inducedEnd_apply, map_mul,
           MulAut.mul_apply] }
   have hρK : ∀ (k : K) (q : Q), ρK k (Multiplicative.toAdd (π q)) =
       Multiplicative.toAdd (π (act k q)) := fun k q => inducedEnd_apply π hπs (act k) (hactker k) q

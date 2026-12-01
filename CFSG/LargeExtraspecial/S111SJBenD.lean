@@ -84,20 +84,20 @@ theorem finrank_fixedSpace_eq [FiniteDimensional (ZMod 2) V] {c y : V ≃ₗ[ZMo
       map_smul' := fun r v => Subtype.ext (map_smul (ρ k) r (v : V))
       left_inv := fun v => Subtype.ext (by
         change ρ k⁻¹ (ρ k v) = v
-        rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one, LinearEquiv.coe_one,
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, FunLike.coe_one_eq_id,
           id_eq])
       right_inv := fun v => Subtype.ext (by
         change ρ k (ρ k⁻¹ v) = v
-        rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one, LinearEquiv.coe_one,
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, FunLike.coe_one_eq_id,
           id_eq]) }
   map_one' := by
     ext v
     change ρ 1 v = v
-    rw [map_one, LinearEquiv.coe_one, id_eq]
+    rw [map_one, FunLike.coe_one_eq_id, id_eq]
   map_mul' k k' := by
     ext v
     change ρ (k * k') v = ρ k (ρ k' v)
-    rw [map_mul, LinearEquiv.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
 
 theorem repRestrict_apply {K : Type*} [Group K] (ρ : K →* (V ≃ₗ[ZMod 2] V))
     (Y : Submodule (ZMod 2) V) (hY : ∀ k : K, ∀ v ∈ Y, ρ k v ∈ Y) (k : K) (v : Y) :
@@ -143,7 +143,7 @@ theorem eq_zero_of_fix [Finite X] (C : LayerCfg E O L w ρ a) {y : X} (hyo : ord
     v = 0 := by
   have hinv : ∀ u : V, ρ y u = u → ρ y⁻¹ u = u := fun u hu => by
     conv_lhs => rw [← hu]
-    rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one, LinearEquiv.coe_one, id_eq]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, FunLike.coe_one_eq_id, id_eq]
   have hW : ∀ x : X, ∀ u ∈ fixedSpace (ρ y), ρ x u ∈ fixedSpace (ρ y) := by
     intro x u hu
     rw [mem_fixedSpace] at hu ⊢
@@ -154,7 +154,7 @@ theorem eq_zero_of_fix [Finite X] (C : LayerCfg E O L w ρ a) {y : X} (hyo : ord
       · rw [inv_inv] at h
         rw [h, hinv u hu]
     calc ρ y (ρ x u) = ρ x (ρ (x⁻¹ * y * x) u) := by
-          rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← map_mul, ← map_mul]
+          rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
           congr 2
           group
       _ = ρ x u := by rw [hx]
@@ -202,7 +202,7 @@ theorem false_of_inner_of_O_ne_bot_of_noModule [Finite X]
           _ = y * ℓ := by rw [h]
       · exact absurd h (hno ℓ hℓ)
     rcases C.fix_eq (ρ y a) (fun ℓ hℓ => by
-        rw [← LinearEquiv.mul_apply, ← map_mul, hc ℓ hℓ, map_mul, LinearEquiv.mul_apply,
+        rw [← mul_apply_eq_comp, ← map_mul, hc ℓ hℓ, map_mul, mul_apply_eq_comp,
           C.a_fix ℓ hℓ]) with h | h
     · exact C.a_ne ((ρ y).injective (by rw [h, map_zero]))
     · exact C.a_ne (hyfix a h)
@@ -262,16 +262,16 @@ theorem false_of_inner_of_O_ne_bot_of_noModule [Finite X]
   have hcE : ∀ e' ∈ E, c * e' = e' * c := fun e' he' =>
     (Commute.pow_left (show Commute d e' from hdE e' he') k).eq
   have hρc : ∀ v, ρ c (ρ c v) = v := fun v => by
-    rw [← LinearEquiv.mul_apply, ← map_mul, hc2, map_one, LinearEquiv.coe_one, id_eq]
+    rw [← mul_apply_eq_comp, ← map_mul, hc2, map_one, FunLike.coe_one_eq_id, id_eq]
   have hρcy : ∀ v, ρ c (ρ y v) = ρ y (ρ y (ρ c v)) := fun v => by
-    rw [← LinearEquiv.mul_apply, ← map_mul, hcy, hyi, ← LinearEquiv.mul_apply,
-      ← LinearEquiv.mul_apply, ← map_mul, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul, hcy, hyi, ← mul_apply_eq_comp,
+      ← mul_apply_eq_comp, ← map_mul, ← map_mul]
   obtain ⟨hYw, hYtop⟩ := finrank_fixedSpace_eq C.finrank_eq hρc hyfix hρcy
   have hYinv : ∀ e' : E, ∀ v ∈ fixedSpace (ρ c), (ρ.comp E.subtype) e' v ∈ fixedSpace (ρ c) := by
     intro e' v hv
     rw [mem_fixedSpace] at hv ⊢
     change ρ c (ρ e' v) = ρ e' v
-    rw [← LinearEquiv.mul_apply, ← map_mul, hcE e' e'.2, map_mul, LinearEquiv.mul_apply, hv]
+    rw [← mul_apply_eq_comp, ← map_mul, hcE e' e'.2, map_mul, mul_apply_eq_comp, hv]
   set ρY := repRestrict (ρ.comp E.subtype) (fixedSpace (ρ c)) hYinv with hρY
   have hρYinj : Function.Injective ρY := by
     rw [injective_iff_map_eq_one]
@@ -287,7 +287,7 @@ theorem false_of_inner_of_O_ne_bot_of_noModule [Finite X]
       rintro _ ⟨u, hu, rfl⟩
       rw [mem_fixedSpace]
       change ρ e' (ρ y u) = ρ y u
-      rw [← LinearEquiv.mul_apply, ← map_mul, hey', map_mul, LinearEquiv.mul_apply, hfix u hu]
+      rw [← mul_apply_eq_comp, ← map_mul, hey', map_mul, mul_apply_eq_comp, hfix u hu]
     rw [hYtop, top_le_iff] at hall
     have h1 : ρ e' = 1 := by
       ext v

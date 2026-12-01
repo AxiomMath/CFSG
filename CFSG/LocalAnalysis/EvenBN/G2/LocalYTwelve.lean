@@ -101,7 +101,7 @@ theorem false_of_simple_of_sylow (hW : CFSG.Walter.WalterOrderForm) {X : Type} [
     have ht : orderOf (e y ^ 2) = 2 := by
       rw [← map_pow, MulEquiv.orderOf_eq, hyz, Subgroup.orderOf_coe, hz]
     have hc : e y ∈ centralizer ({e y ^ 2} : Set _) :=
-      mem_centralizer_singleton_iff.2 (by rw [sq, mul_assoc])
+      mem_centralizer_singleton_iff.2 (by rw [Commute, SemiconjBy, sq, mul_assoc])
     have := CFSG.Walter.psl2_sq_eq_one_of_mem_centralizer_of_charTwo ht hc
     rw [← map_pow, map_eq_one_iff _ e.injective] at this
     exact hy2 this

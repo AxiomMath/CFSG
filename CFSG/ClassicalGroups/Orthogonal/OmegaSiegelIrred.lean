@@ -58,7 +58,7 @@ private theorem not_le_axis (hs : OmegaSetting QN Qf ρ)
     have h2 : ρ g ((ρ g⁻¹) x) ∈ (𝒲[e]).map (ρ g : V →ₗ[K] V) :=
       Submodule.mem_map_of_mem (hle h1)
     rw [hmap] at h2
-    simpa [← LinearEquiv.mul_apply, ← map_mul] using h2
+    rwa [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self] at h2
   have hbot := OmegaSetting.iSup_inf_iSup_eq_bot hs htop hfix hK hF h8 hF.e_sing hF.f_sing
     (by rw [hF.ef]; exact one_ne_zero)
   exact hU0 (eq_bot_iff.mpr (hbot ▸ le_inf hle hUf))
@@ -117,7 +117,7 @@ private theorem exists_addMonoidHom (hs : OmegaSetting QN Qf ρ)
     have h2 := hs.rhoE_apply_sub_eq htop hfix hK hF h8 hF.e_sing he0 hx1 hy1 u₀
     rw [map_sub] at h2
     show rhoE ρ e (x + y) u₀ - u₀ = (rhoE ρ e x u₀ - u₀) + (rhoE ρ e y u₀ - u₀)
-    rw [← h1, LinearEquiv.mul_apply]
+    rw [← h1, mul_apply_eq_comp]
     linear_combination (norm := module) h2
 
 private theorem natCard_ker_le (hs : OmegaSetting QN Qf ρ)
@@ -324,7 +324,7 @@ theorem OmegaSetting.eq_one_of_commute_of_mul_self (hs : OmegaSetting QN Qf ρ)
     intro g x hx
     rw [hmem] at hx ⊢
     have := congrArg (fun m : V ≃ₗ[K] V => m x) (hcomm g)
-    simp only [LinearEquiv.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [this, hx]
   by_contra hne
   obtain ⟨x, hx⟩ : ∃ x, c x ≠ x := by

@@ -59,7 +59,7 @@ theorem coe_invariantRestrictEnd_pow (W : Submodule (ZMod 2) V) (T : Module.End 
   | succ n ih =>
     rw [pow_succ]
     change (((invariantRestrictEnd W T hW ^ n) (invariantRestrictEnd W T hW w) : W) : V) = _
-    rw [ih, pow_succ, Module.End.mul_apply]
+    rw [ih, pow_succ, mul_apply_eq_comp]
     rfl
 
 theorem card_modEq_one_of_fixedPointFree [Finite V] (W : Submodule (ZMod 2) V)
@@ -122,27 +122,27 @@ theorem binary_order_twentythree_commuting_fixed_point_free_order_three
     | zero => intro x y; rfl
     | succ n ih =>
       intro x y
-      rw [pow_succ, Module.End.mul_apply, Module.End.mul_apply, ih, hTb]
+      rw [pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih, hTb]
   have hshift : ∀ i j, i ≤ j → ∀ x y, b ((T ^ i) x) ((T ^ j) y) = b x ((T ^ (j - i)) y) := by
     intro i j hij x y
-    rw [show j = i + (j - i) by omega, pow_add, Module.End.mul_apply, hTpow,
+    rw [show j = i + (j - i) by omega, pow_add, mul_apply_eq_comp, hTpow,
       Nat.add_sub_cancel_left]
   have hrec : ∀ u v, b (F₁ u) ((T ^ 11) v) = b u (F₂ v) := by
     intro u v
     have e : ∀ i, i ≤ 11 → b ((T ^ i) u) ((T ^ 11) v) = b u ((T ^ (11 - i)) v) :=
       fun i hi => hshift i 11 hi u v
     have e1 : b (T u) ((T ^ 11) v) = b u ((T ^ 10) v) := by simpa using e 1 (by norm_num)
-    simp only [hF₁, hF₂, LinearMap.add_apply, map_add, Module.End.one_apply]
+    simp only [hF₁, hF₂, LinearMap.add_apply, map_add, one_apply_eq_self]
     rw [e 11 le_rfl, e 9 (by norm_num), e 7 (by norm_num), e 6 (by norm_num),
       e 5 (by norm_num), e1]
-    simp only [Nat.reduceSub, pow_zero, Module.End.one_apply]
+    simp only [Nat.reduceSub, pow_zero, one_apply_eq_self]
     abel
   have hcommT : ∀ n, A * T ^ n = T ^ n * A := fun n => (Commute.pow_right hAT n).eq
   have hAF : ∀ F : Module.End (ZMod 2) V, A * F = F * A → ∀ w ∈ LinearMap.ker F,
       A w ∈ LinearMap.ker F := by
     intro F hF w hw
     rw [LinearMap.mem_ker] at hw ⊢
-    rw [← Module.End.mul_apply, ← hF, Module.End.mul_apply, hw, map_zero]
+    rw [← mul_apply_eq_comp, ← hF, mul_apply_eq_comp, hw, map_zero]
   have hAF₁ : A * F₁ = F₁ * A := by
     simp only [hF₁, mul_add, add_mul, hcommT, mul_one, one_mul]
     rw [show A * T = T * A from hAT]
@@ -156,17 +156,17 @@ theorem binary_order_twentythree_commuting_fixed_point_free_order_three
     intro v hv n
     induction n with
     | zero => rfl
-    | succ n ih => rw [pow_succ, Module.End.mul_apply, hv, ih]
+    | succ n ih => rw [pow_succ, mul_apply_eq_comp, hv, ih]
   have h7 : ∀ v : V, v + v + v + v + v + v + v = v := by
     intro v
     simp only [binary_add_self, zero_add]
   have hF₁fix : ∀ v, T v = v → F₁ v = v := by
     intro v hv
-    simp only [hF₁, LinearMap.add_apply, hTn v hv, hv, Module.End.one_apply]
+    simp only [hF₁, LinearMap.add_apply, hTn v hv, hv, one_apply_eq_self]
     exact h7 v
   have hF₂fix : ∀ v, T v = v → F₂ v = v := by
     intro v hv
-    simp only [hF₂, LinearMap.add_apply, hTn v hv, Module.End.one_apply]
+    simp only [hF₂, LinearMap.add_apply, hTn v hv, one_apply_eq_self]
     exact h7 v
   have hdim : ∀ F : Module.End (ZMod 2) V, A * F = F * A → T * F = F * T →
       (∀ v, T v = v → F v = v) →
@@ -177,7 +177,7 @@ theorem binary_order_twentythree_commuting_fixed_point_free_order_three
       (fun w _ => by rw [hA]; rfl) ?_ (fun w _ hw => hAfix w hw)
     · intro w hw
       rw [LinearMap.mem_ker] at hw ⊢
-      rw [← Module.End.mul_apply, ← hTF', Module.End.mul_apply, hw, map_zero]
+      rw [← mul_apply_eq_comp, ← hTF', mul_apply_eq_comp, hw, map_zero]
     · intro w hw hTw
       rw [LinearMap.mem_ker] at hw
       rw [← hFfix w hTw, hw]
@@ -189,8 +189,8 @@ theorem binary_order_twentythree_commuting_fixed_point_free_order_three
     rw [Submodule.mem_inf, LinearMap.mem_ker, LinearMap.mem_ker] at hw
     rw [Submodule.mem_bot]
     have h := congrArg (fun F : Module.End (ZMod 2) V => F w) hbez
-    simp only [LinearMap.add_apply, Module.End.mul_apply, hw.1, hw.2, map_zero, add_zero,
-      Module.End.one_apply] at h
+    simp only [LinearMap.add_apply, mul_apply_eq_comp, hw.1, hw.2, map_zero, add_zero,
+      one_apply_eq_self] at h
     exact h.symm
   have hsum : finrank (ZMod 2) (LinearMap.ker F₁) + finrank (ZMod 2) (LinearMap.ker F₂) < 44 := by
     have h := Submodule.finrank_sup_add_finrank_inf_eq (LinearMap.ker F₁) (LinearMap.ker F₂)
@@ -200,8 +200,8 @@ theorem binary_order_twentythree_commuting_fixed_point_free_order_three
   have hTinj : Function.Injective ⇑(T ^ 11) := by
     intro x y hxy
     have h := congrArg (fun w => (T ^ 12) w) hxy
-    simp only [← Module.End.mul_apply, ← pow_add, show 12 + 11 = 23 from rfl, hT,
-      Module.End.one_apply] at h
+    simp only [← mul_apply_eq_comp, ← pow_add, show 12 + 11 = 23 from rfl, hT,
+      one_apply_eq_self] at h
     exact h
   have hker : LinearMap.ker F₁ = ⊥ ∧ LinearMap.ker F₂ = ⊥ := by
     rcases hd₁ with h₁ | h₁
@@ -231,13 +231,13 @@ theorem binary_order_twentythree_commuting_fixed_point_free_order_three
           rw [← hrec, hu, map_zero, LinearMap.zero_apply]
       · omega
   have hΦinj : Function.Injective ⇑(∑ i ∈ Finset.range 23, T ^ i) := by
-    rw [← hprod, Module.End.coe_mul]
+    rw [← hprod, FunLike.coe_mul_eq_comp]
     exact (LinearMap.ker_eq_bot.1 hker.1).comp (LinearMap.ker_eq_bot.1 hker.2)
   have hgeom : (∑ i ∈ Finset.range 23, T ^ i) * (T - 1) = 0 := by
     rw [geom_sum_mul, hT, sub_self]
   refine LinearMap.ext fun v => ?_
   have h := congrArg (fun F : Module.End (ZMod 2) V => F v) hgeom
-  simp only [Module.End.mul_apply, LinearMap.zero_apply] at h
+  simp only [mul_apply_eq_comp, LinearMap.zero_apply] at h
   have h' : (T - 1) v = 0 := hΦinj (h.trans (map_zero _).symm)
   rw [LinearMap.sub_apply, sub_eq_zero] at h'
   exact h'
@@ -262,18 +262,18 @@ theorem binary_symplectic_centralizer_order_three_exclusion [FiniteDimensional (
     rw [← Units.val_mul, ← Units.val_mul, Subgroup.mem_centralizer_iff.1 haC k hk]
   have hfix : ∀ v, (a : Module.End (ZMod 2) V) v = v → v = 0 := by
     have hW := hirr (LinearMap.ker ((a : Module.End (ZMod 2) V) - 1)) fun k hk w hw => by
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hw ⊢
-      rw [← Module.End.mul_apply, ← hcomm k hk, Module.End.mul_apply, hw]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hw ⊢
+      rw [← mul_apply_eq_comp, ← hcomm k hk, mul_apply_eq_comp, hw]
     rcases hW with h | h
     · intro v hv
       have hv' : v ∈ LinearMap.ker ((a : Module.End (ZMod 2) V) - 1) := by
-        rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, hv, sub_self]
+        rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, hv, sub_self]
       rw [h] at hv'
       exact hv'
     · exfalso
       refine ha1 (Units.ext (LinearMap.ext fun v => ?_))
       have hv : v ∈ LinearMap.ker ((a : Module.End (ZMod 2) V) - 1) := by rw [h]; trivial
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
       exact hv
   have : Finite V := Module.finite_of_finite (ZMod 2)
   have : Finite (Module.End (ZMod 2) V) :=

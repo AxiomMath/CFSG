@@ -131,8 +131,8 @@ theorem eq_one_of_commute_of_irreducible_of_center [Finite S] [Nontrivial S] {K 
     have h2 : (d : Module.End (ZMod 2) S) (((d⁻¹ : (Module.End (ZMod 2) S)ˣ) : Module.End (ZMod 2) S)
         ((c : Module.End (ZMod 2) S) ((d : Module.End (ZMod 2) S) v))) =
         (d : Module.End (ZMod 2) S) v := congrArg _ h1
-    rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Module.End.one_apply] at h2
+    rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      one_apply_eq_self] at h2
     exact h2
   have hFtop : F = ⊤ := by
     rcases hirr F hFinv with h | h

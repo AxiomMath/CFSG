@@ -31,6 +31,6 @@ theorem inspCode22_holds
 theorem inspCocode24_holds
     : InspCocode24 :=
   inspCocode24_of (CFSG.Quasithin.a312ForSQTKCat_of_sqtk CFSG.Quasithin.H13.a312ForSQTK_proved)
-    CFSG.QuasithinUnique.A5.G3.a314ModelFacts j4LFamilyCharTwo_holds
+    CFSG.QuasithinUnique.A5.G3.a314ModelFacts (j4LFamilyCharTwo_holds inferInstance)
 
 end CFSG.Quasithin.H13.Insp82

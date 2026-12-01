@@ -20,14 +20,15 @@ namespace KuHyp
 variable [Finite G] {T M H P : Subgroup G} {z : G}
 
 theorem mem_L2_of_order_three
-    [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA] [KuLeaf LeafEqKuAOfElemAbelian]
-    [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW]
+    (hCard : KuLeaf LeafCardKuA) (hComm : KuLeaf LeafIsMulCommutativeKuA)
+    (hEq : KuLeaf LeafEqKuAOfElemAbelian)
+    (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA) (hV2W : KuLeaf LeafKuV2LeKuW)
     (h : KuHyp G T M H P z)
     (Ψ : KuA6Model (kuA P H) (kuW P H) (kuV2 T M) (kuN P H) z)
     {y : G} (hyX : y ∈ oTwoUpper M ⊓ Subgroup.normalizer (kuV2 T M : Set G))
     (hy3 : orderOf y = 3) : y ∈ Ψ.L2 := by
   have hyLN : y ∈ oTwoUpper M ⊓ kuN P H := by
-    rw [h.oTwoUpper_inf_kuN_eq]
+    rw [h.oTwoUpper_inf_kuN_eq hCard hComm hEq hTC hV2W]
     exact hyX
   have hyN : y ∈ kuN P H := (Subgroup.mem_inf.mp hyLN).2
   have hstab := pi_mem_stabS_of_normalizer Ψ hyN (Subgroup.mem_inf.mp hyX).2
@@ -40,14 +41,15 @@ theorem mem_L2_of_order_three
   exact (Ψ.mem_pre_iff lamS).mpr ⟨hyN, mem_lamS_of_pow_three _ hstab hcube⟩
 
 theorem oTwoUpper_inf_kuN_le_L2
-    [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA] [KuLeaf LeafEqKuAOfElemAbelian]
-    [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW]
+    (hCard : KuLeaf LeafCardKuA) (hComm : KuLeaf LeafIsMulCommutativeKuA)
+    (hEq : KuLeaf LeafEqKuAOfElemAbelian)
+    (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA) (hV2W : KuLeaf LeafKuV2LeKuW)
     (h : KuHyp G T M H P z)
     (Ψ : KuA6Model (kuA P H) (kuW P H) (kuV2 T M) (kuN P H) z) :
     oTwoUpper M ⊓ kuN P H ≤ Ψ.L2 := by
   obtain ⟨y, hyX, hy3⟩ := h.exists_order_three_X
   have hyLN : y ∈ oTwoUpper M ⊓ kuN P H := by
-    rw [h.oTwoUpper_inf_kuN_eq]
+    rw [h.oTwoUpper_inf_kuN_eq hCard hComm hEq hTC hV2W]
     exact hyX
   have hinf : kuR T M ⊓ Subgroup.zpowers y = ⊥ := by
     rw [eq_bot_iff]
@@ -78,28 +80,33 @@ theorem oTwoUpper_inf_kuN_le_L2
   have hle : kuR T M ⊔ Subgroup.zpowers y ≤ oTwoUpper M ⊓ kuN P H :=
     sup_le (le_inf hRL1 hRN) (Subgroup.zpowers_le.mpr hyLN)
   have heq : kuR T M ⊔ Subgroup.zpowers y = oTwoUpper M ⊓ kuN P H :=
-    Subgroup.eq_of_le_of_card_ge hle (le_of_eq (by rw [h.card_oTwoUpper_inf_kuN, hcard]))
+    Subgroup.eq_of_le_of_card_ge hle
+      (le_of_eq (by rw [h.card_oTwoUpper_inf_kuN hCard hComm hEq hTC hV2W, hcard]))
   have hRL2 : kuR T M ≤ Ψ.L2 :=
     (h.kuR_eq_pre_kleinS Ψ).le.trans (Ψ.pre_mono kleinS_le_lamS)
-  have hyL2 : y ∈ Ψ.L2 := h.mem_L2_of_order_three Ψ hyX hy3
+  have hyL2 : y ∈ Ψ.L2 := h.mem_L2_of_order_three hCard hComm hEq hTC hV2W Ψ hyX hy3
   rw [← heq]
   exact sup_le hRL2 (Subgroup.zpowers_le.mpr hyL2)
 
 end KuHyp
 
 theorem leafOTwoUpperInfL2
-    [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA] [KuLeaf LeafEqKuAOfElemAbelian]
-    [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW]
+    (hCard : KuLeaf LeafCardKuA) (hComm : KuLeaf LeafIsMulCommutativeKuA)
+    (hEq : KuLeaf LeafEqKuAOfElemAbelian)
+    (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA) (hV2W : KuLeaf LeafKuV2LeKuW)
     : LeafOTwoUpperInfL2 := by
   intro G _ _ T M H P z h Ψ
-  exact KuHyp.oTwoUpper_inf_L2_eq_of_le Ψ (h.oTwoUpper_inf_kuN_le_L2 Ψ)
+  exact KuHyp.oTwoUpper_inf_L2_eq_of_le Ψ
+    (h.oTwoUpper_inf_kuN_le_L2 hCard hComm hEq hTC hV2W Ψ)
 
 theorem leafCardOTwoUpperInfL2
-    [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA] [KuLeaf LeafEqKuAOfElemAbelian]
-    [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW]
+    (hCard : KuLeaf LeafCardKuA) (hComm : KuLeaf LeafIsMulCommutativeKuA)
+    (hEq : KuLeaf LeafEqKuAOfElemAbelian)
+    (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA) (hV2W : KuLeaf LeafKuV2LeKuW)
     : LeafCardOTwoUpperInfL2 := by
   intro G _ _ T M H P z h Ψ
-  exact h.card_oTwoUpper_inf_L2_of_le Ψ (h.oTwoUpper_inf_kuN_le_L2 Ψ)
+  exact h.card_oTwoUpper_inf_L2_of_le hCard hComm hEq hTC hV2W Ψ
+    (h.oTwoUpper_inf_kuN_le_L2 hCard hComm hEq hTC hV2W Ψ)
 
 
 end CFSG.GH74.QTGen4.Ku

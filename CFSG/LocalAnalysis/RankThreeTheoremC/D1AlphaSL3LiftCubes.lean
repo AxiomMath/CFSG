@@ -75,7 +75,7 @@ theorem exists_cube_root_of_det_one {k : Type*} [Field k] (s : Matrix (Fin 3) (F
   by_contra hno
   have hno' : ∀ η : k, η ^ 3 ≠ ζ := fun η hη => hno ⟨η, hη⟩
   have hPmonic : (X ^ 3 - C ζ : k[X]).Monic := monic_X_pow_sub_C ζ (by norm_num)
-  have hPdeg : (X ^ 3 - C ζ : k[X]).natDegree = 3 := natDegree_X_pow_sub_C
+  have hPdeg : (X ^ 3 - C ζ : k[X]).natDegree = 3 := natDegree_X_pow_sub_C ζ
   have hPirr : Irreducible (X ^ 3 - C ζ : k[X]) := by
     refine irreducible_of_degree_le_three_of_not_isRoot ?_ ?_
     · rw [hPdeg]; simp
@@ -93,7 +93,7 @@ theorem exists_cube_root_of_det_one {k : Type*} [Field k] (s : Matrix (Fin 3) (F
     simp
   have h0 := Matrix.det_eq_sign_charpoly_coeff s
   rw [hχ, hdet] at h0
-  simp [coeff_sub, coeff_X_pow, coeff_C] at h0
+  simp [coeff_X_pow, coeff_C] at h0
   have hζ : ζ = 1 := by linear_combination -h0
   exact hno' 1 (by rw [hζ]; norm_num)
 

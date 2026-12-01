@@ -97,7 +97,7 @@ theorem strongly_closed_TI_embedding_from_local_criterion_and_smaller_recognitio
               (Subgroup.normalClosure (U : Set G))) := by
     intro k
     induction k using Nat.strong_induction_on with
-    | h k ih =>
+    | ind k ih =>
       intro G _ _ horder hbound T U hUT hU hUel hclosed hTI hnormal
       by_cases htwo : Nat.card U = 2
       · exact ti_induction_order_two_embedding T U hUT hU htwo hclosed hnormal

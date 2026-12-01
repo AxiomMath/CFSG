@@ -139,7 +139,7 @@ theorem k32_eq_aeval_of_cyclic {N A : Module.End F V} (h : Commute N A) {v : V}
     have := congrArg (fun T : Module.End F V => T v) (k32_commute_aeval h q).eq
     simpa using this.symm
   rw [h1, hp]
-  rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, mul_comm]
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, mul_comm]
 
 theorem k32_scalar_of_commute_cyclic [CharP F 2] [Nontrivial V] {N A : Module.End F V}
     (h : Commute N A) (hN : IsNilpotent N) {v : V} (hv : ∀ w : V, ∃ p : F[X], w = aeval N p v)

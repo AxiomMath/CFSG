@@ -155,7 +155,7 @@ theorem exists_ringEquiv_of_mul_eq {K : Type*} [Field K] (θ f g : K →+ K)
     · intro x y hxy
       apply hθ.1
       have : θ x / θ 1 = θ y / θ 1 := hxy
-      exact (div_left_inj' h1).mp this
+      exact (div_left_inj₀ h1).mp this
     · intro r
       obtain ⟨x, hx⟩ := hθ.2 (r * θ 1)
       exact ⟨x, by show θ x / θ 1 = r; rw [hx]; field_simp⟩

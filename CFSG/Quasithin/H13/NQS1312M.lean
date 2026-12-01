@@ -159,7 +159,7 @@ theorem exists_c6List_of_fix
     exact vecOf_injective (aList_lt e he 52 (by norm_num)) (by norm_num) h52
   · exfalso
     have hjd : ∀ v, glLin (j * dGL) v = glLin j (glLin dGL v) := fun v => by
-      rw [map_mul, LinearEquiv.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
     rw [hjd, hd, aList_d.1] at h15
     obtain ⟨e, he, hje⟩ := exists_aList_of_fix hj h15
     rw [hjd, hd, glLin_vecOf_of_coe hje] at h52
@@ -205,8 +205,8 @@ theorem exists_J6_line
   have ha15 : glLin a (vecOf 15) = vecOf 15 := by
     rw [glLin_vecOf_of_coe hca, lineWords_spec.1 w hw]
   refine ⟨rho6 g * a, mul_mem ⟨g, rfl⟩ ⟨_, rfl⟩, ?_, ?_⟩
-  · rw [map_mul, LinearEquiv.mul_apply, ha15, hg15]
-  · rw [map_mul, LinearEquiv.mul_apply, glLin_vecOf_of_coe hca]
+  · rw [map_mul, mul_apply_eq_comp, ha15, hg15]
+  · rw [map_mul, mul_apply_eq_comp, glLin_vecOf_of_coe hca]
     rcases hw52 with h | h
     · left
       rw [h, hcy, hyy]

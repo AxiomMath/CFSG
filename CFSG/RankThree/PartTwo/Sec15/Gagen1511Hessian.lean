@@ -56,11 +56,13 @@ theorem isSolvable_centralizer_of_hessian {X : Type} [Group X] [Finite X] {p e :
     constructor
     · intro hx
       refine ⟨x.2, ?_⟩
-      have h := congrArg (fun z : M => (z : ProjGenLinGroup (Fin 3) K)) hx
+      have h := congrArg (fun z : M => (z : ProjGenLinGroup (Fin 3) K)) hx.eq
+      change ((x : M) : ProjGenLinGroup (Fin 3) K) * ProjGenLinGroup.mk (diagTau hτ) =
+        ProjGenLinGroup.mk (diagTau hτ) * ((x : M) : ProjGenLinGroup (Fin 3) K)
       simpa only [Subgroup.coe_mul, hdM] using h
     · rintro ⟨-, hx⟩
       apply Subtype.ext
-      simpa only [Subgroup.coe_mul, hdM] using hx
+      simpa only [Subgroup.coe_mul, ← hdM] using hx.eq
   have hsolCM : Group.IsSolvable ↥(Subgroup.centralizer ({dM} : Set M)) := by
     have : Group.IsSolvable ↥(M ⊓ Subgroup.centralizer
         ({ProjGenLinGroup.mk (diagTau hτ)} : Set (ProjGenLinGroup (Fin 3) K))) := hsolInf

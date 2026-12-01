@@ -78,7 +78,7 @@ theorem rc7_enc (σ : Seven.P7) : rc7 (Seven.R7.enc σ) = code σ := by
   rw [img_rc7 _ hi, Seven.R7.get_enc]
   exact (P.img_code (by norm_num) σ ⟨i, hi⟩).symm
 
-theorem map_code7 (G : List Seven.P7) : G.map code = (G.map Seven.R7.enc).map rc7 := by
+theorem map_code7 (G : List Seven.P7) : G.map S.code = (G.map Seven.R7.enc).map rc7 := by
   simp only [List.map_map, Function.comp_def, rc7_enc]
 
 theorem idxInj7 {C : List Lvl} (hok : chainOK 7 C = true) (hI : chainInj 7 C = true) (F : ℕ) :

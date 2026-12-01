@@ -65,7 +65,7 @@ theorem simple_cyclic_card {S : Type*} [AddCommGroup S] [Module (ZMod 2) S] [Fin
   have hγinj : Function.Injective γ := by
     intro a b hab
     have := congrArg (fun s => (γ ^ (orderOf γ - 1)) s) hab
-    simpa [← Module.End.mul_apply, hγunit] using this
+    simpa [← mul_apply_eq_comp, hγunit] using this
   let A0 : Subalgebra (ZMod 2) (Module.End (ZMod 2) S) := Algebra.adjoin (ZMod 2) {γ}
   have hc : IsMulCommutative A0 :=
     Algebra.isMulCommutative_adjoin (ZMod 2) (s := ({γ} : Set (Module.End (ZMod 2) S)))
@@ -84,7 +84,7 @@ theorem simple_cyclic_card {S : Type*} [AddCommGroup S] [Module (ZMod 2) S] [Fin
       intro s hs
       rw [LinearMap.mem_ker] at hs ⊢
       have h1 := congrArg (fun f : A0 => (f : Module.End (ZMod 2) S) s) (hcomm a γA)
-      simp only [Subalgebra.coe_mul, Module.End.mul_apply] at h1
+      simp only [Subalgebra.coe_mul, mul_apply_eq_comp] at h1
       have h2 : (γA : Module.End (ZMod 2) S) = γ := rfl
       rw [h2] at h1
       rw [h1, hs, map_zero]
@@ -106,7 +106,7 @@ theorem simple_cyclic_card {S : Type*} [AddCommGroup S] [Module (ZMod 2) S] [Fin
     apply Subtype.ext
     ext s
     have h1 := congrArg (fun f : A0 => (f : Module.End (ZMod 2) S) s) hab
-    simp only [Subalgebra.coe_mul, Module.End.mul_apply] at h1
+    simp only [Subalgebra.coe_mul, mul_apply_eq_comp] at h1
     have : (a : Module.End (ZMod 2) S) ((b : Module.End (ZMod 2) S) s) =
         (a : Module.End (ZMod 2) S) 0 := by
       rw [map_zero]; simpa using h1
@@ -198,7 +198,7 @@ theorem simple_cyclic_card {S : Type*} [AddCommGroup S] [Module (ZMod 2) S] [Fin
   have hcardle : Fintype.card A0 ≤ 2 ^ o := by
     have hp1 : 1 < 2 ^ o := Nat.one_lt_two_pow hope.ne'
     have hdeg : (Polynomial.X ^ (2 ^ o) - Polynomial.X : Polynomial A0).natDegree = 2 ^ o :=
-      FiniteField.X_pow_card_sub_X_natDegree_eq A0 hp1
+      Polynomial.natDegree_X_pow_sub_X hp1
     have hp0 : (Polynomial.X ^ (2 ^ o) - Polynomial.X : Polynomial A0) ≠ 0 := by
       intro h
       rw [h] at hdeg
@@ -355,7 +355,7 @@ theorem pow_apply_eq_self_of_mul {W : Type*} [AddCommGroup W] [Module (ZMod 2) W
   induction q with
   | zero => simp
   | succ q ih =>
-    rw [Nat.mul_succ, pow_add, Module.End.mul_apply, h, ih]
+    rw [Nat.mul_succ, pow_add, mul_apply_eq_comp, h, ih]
 
 theorem displacement_simple {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] [Finite W]
     {n : ℕ} (hn : Odd n) (x : Module.End (ZMod 2) W) (hx : x ^ (2 ^ (2 * n) + 1) = 1)
@@ -375,7 +375,7 @@ theorem displacement_simple {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] [Fi
     | zero => intro w; simp
     | succ k ih =>
       intro w
-      rw [pow_succ, Module.End.mul_apply, ih, hγapp, pow_succ, Module.End.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp, ih, hγapp, pow_succ, mul_apply_eq_comp]
   have hγK : γ ^ (2 ^ (2 * n) + 1) = 1 :=
     LinearMap.ext fun w => Subtype.ext (by rw [hγpow_apply, hx]; rfl)
   have hfinord : IsOfFinOrder γ :=

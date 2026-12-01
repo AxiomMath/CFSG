@@ -226,7 +226,7 @@ theorem transitive_two_factor_core [Finite F] [CharP F 2] [Module.Finite F P]
     apply eq_of_tensor_square_eq
     intro u v
     have h2 := congrArg (fun f : W ≃ₗ[F] W => cj f (u ⊗ₜ[F] v)) (hA2 a₀ ha₀)
-    simp only [map_mul, map_one, LinearEquiv.mul_apply, hcj_a₀] at h2
+    simp only [map_mul, map_one, mul_apply_eq_comp, hcj_a₀] at h2
     exact h2
   have hcj_flip : ∀ z, cj a₀ z = TensorProduct.comm F P P z := by
     intro z
@@ -252,8 +252,8 @@ theorem transitive_two_factor_core [Finite F] [CharP F 2] [Module.Finite F P]
       TensorProduct.comm F P P (b w) := by
     intro b hb w
     obtain ⟨b₀, hb₀, rfl⟩ := Subgroup.mem_map.1 hb
-    rw [← hcj_flip, ← LinearEquiv.mul_apply, ← map_mul, hAab b₀ (hA₁ hb₀) a₀ ha₀, map_mul,
-      LinearEquiv.mul_apply]
+    rw [← hcj_flip, ← mul_apply_eq_comp, ← map_mul, hAab b₀ (hA₁ hb₀) a₀ ha₀, map_mul,
+      mul_apply_eq_comp]
     exact hcj_flip _
   have hfix : ∀ b ∈ B'', ∀ w, b (TensorProduct.comm F P P w - w) =
       TensorProduct.comm F P P w - w := by

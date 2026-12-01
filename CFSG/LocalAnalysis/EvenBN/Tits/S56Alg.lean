@@ -158,15 +158,15 @@ theorem centralizer_le_derived_of_commutator_eq [Finite Γ] {p r : ℕ} [Fact p.
   obtain ⟨ρ, hρ⟩ : ∃ ρ : X →* MulAut P, ∀ (y : X) (q : P),
       ((ρ y q : P) : Γ) = y * q * (y : Γ)⁻¹ :=
     ⟨P.normalizerMonoidHom.comp (Subgroup.inclusion hXP), fun y q => rfl⟩
-  obtain ⟨T, hT⟩ : ∃ T : P →* Abelianization P,
-      ∀ q, T q = ∏ y : X, (Abelianization.of (ρ y q) : Abelianization P) :=
-    ⟨∏ y : X, (Abelianization.of : P →* Abelianization P).comp (ρ y).toMonoidHom,
+  obtain ⟨T, hT⟩ : ∃ T : P →* Group.Abelianization P,
+      ∀ q, T q = ∏ y : X, (Group.Abelianization.of (ρ y q) : Group.Abelianization P) :=
+    ⟨∏ y : X, (Group.Abelianization.of : P →* Group.Abelianization P).comp (ρ y).toMonoidHom,
       fun q => by simp⟩
   have hTinv : ∀ (z : X) (q : P), T (ρ z q) = T q := by
     intro z q
     rw [hT, hT]
     refine Fintype.prod_equiv (Equiv.mulRight z) _ _ (fun y => ?_)
-    show Abelianization.of (ρ y (ρ z q)) = Abelianization.of (ρ (y * z) q)
+    show Group.Abelianization.of (ρ y (ρ z q)) = Group.Abelianization.of (ρ (y * z) q)
     rw [map_mul]
     rfl
   have hcomm : ⁅P, X⁆ ≤ T.ker.map P.subtype := by
@@ -193,23 +193,23 @@ theorem centralizer_le_derived_of_commutator_eq [Finite Γ] {p r : ℕ} [Fact p.
     apply Subtype.ext
     rw [hρ]
     exact mul_inv_eq_iff_eq_mul.2 (mem_centralizer_iff.1 hcX y y.2)
-  have hpow : (Abelianization.of ⟨c, hcP⟩ : Abelianization P) ^ Nat.card X = 1 := by
+  have hpow : (Group.Abelianization.of ⟨c, hcP⟩ : Group.Abelianization P) ^ Nat.card X = 1 := by
     have h1 := hT1 ⟨c, hcP⟩
     rw [hT] at h1
     simp only [hfix, Finset.prod_const, Finset.card_univ] at h1
     rwa [Nat.card_eq_fintype_card]
   obtain ⟨m, hm⟩ := IsPGroup.iff_card.1 hX
   obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.1 hP ⟨c, hcP⟩
-  have h1 : orderOf (Abelianization.of ⟨c, hcP⟩ : Abelianization P) ∣ p ^ k :=
-    hk ▸ orderOf_map_dvd Abelianization.of _
-  have h2 : orderOf (Abelianization.of ⟨c, hcP⟩ : Abelianization P) ∣ r ^ m :=
+  have h1 : orderOf (Group.Abelianization.of ⟨c, hcP⟩ : Group.Abelianization P) ∣ p ^ k :=
+    hk ▸ orderOf_map_dvd Group.Abelianization.of _
+  have h2 : orderOf (Group.Abelianization.of ⟨c, hcP⟩ : Group.Abelianization P) ∣ r ^ m :=
     orderOf_dvd_of_pow_eq_one (hm ▸ hpow)
   have hcop : Nat.Coprime (p ^ k) (r ^ m) :=
     ((Nat.coprime_primes (Fact.out : p.Prime) (Fact.out : r.Prime)).2 hpr).pow k m
-  have h3 : orderOf (Abelianization.of ⟨c, hcP⟩ : Abelianization P) = 1 :=
+  have h3 : orderOf (Group.Abelianization.of ⟨c, hcP⟩ : Group.Abelianization P) = 1 :=
     Nat.dvd_one.1 (hcop.gcd_eq_one ▸ Nat.dvd_gcd h1 h2)
   have h4 : (⟨c, hcP⟩ : P) ∈ commutator P := by
-    rw [← Abelianization.ker_of P]
+    rw [← Group.Abelianization.ker_of P]
     exact orderOf_eq_one_iff.1 h3
   rw [← Subgroup.map_subtype_commutator P]
   exact ⟨⟨c, hcP⟩, h4, rfl⟩

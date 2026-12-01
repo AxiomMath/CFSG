@@ -367,7 +367,7 @@ private theorem T9_prod_eq : (T9 0 * T9 1 * T9 2 : SL 9) = embSL ArootUnit := by
 private theorem embSL_range_le_centralizer :
     embSL.range ≤ Subgroup.centralizer ({T9 0 * T9 1 * T9 2} : Set (SL 9)) := by
   rintro g ⟨A, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   rw [T9_prod_eq, ← map_mul, ← map_mul]
   congr 1
   apply Units.ext

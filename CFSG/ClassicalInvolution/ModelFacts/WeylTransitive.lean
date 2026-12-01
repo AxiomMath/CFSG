@@ -103,7 +103,7 @@ theorem eq_zero_of_forall_form_weylAction (hirr : IsIrreducible A) {α : I → �
       rw [form_eq_sum]
       refine Finset.sum_eq_zero fun l _ => ?_
       have h := hall l 1
-      rw [map_one, Module.End.one_apply, toRat_single] at h
+      rw [map_one, one_apply_eq_self, toRat_single] at h
       rw [h, mul_zero]
     exact (lenSq_pos hA hα).ne' h0
   · push Not at hS
@@ -243,7 +243,7 @@ theorem exists_map_conj_rootGroup
   | one =>
     refine ⟨1, fun γ _ => ?_⟩
     have : (MulAut.conj (1 : K)).toMonoidHom = MonoidHom.id K := by ext; simp
-    rw [this, Subgroup.map_id, map_one, Module.End.one_apply]
+    rw [this, Subgroup.map_id, map_one, one_apply_eq_self]
   | mul_simple_left w i ih =>
     obtain ⟨g, hg⟩ := ih
     refine ⟨n i * g, fun γ hγ => ?_⟩

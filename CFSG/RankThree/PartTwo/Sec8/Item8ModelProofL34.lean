@@ -73,7 +73,7 @@ theorem not_mem_scalars_of_apply {n : ℕ} {A : SpecialLinearGroup (Fin n) K} {i
 
 theorem orderOf_eq_six {G : Type*} [Group G] {x : G} (h6 : x ^ 6 = 1) (h2 : x ^ 2 ≠ 1)
     (h3 : x ^ 3 ≠ 1) : orderOf x = 6 := by
-  refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) h6 fun p hp hpd => ?_
+  refine orderOf_eq_of_pow_and_pow_div_prime h6 fun p hp hpd => ?_
   have hp6 : p ≤ 6 := Nat.le_of_dvd (by norm_num) hpd
   interval_cases p
   · norm_num at hp

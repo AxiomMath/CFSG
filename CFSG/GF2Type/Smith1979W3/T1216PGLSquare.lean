@@ -210,7 +210,8 @@ private theorem pgl_card_centralizer
     rw [show Nat.card ↥(S.QG ⊓ Subgroup.centralizer ({(τ : G)} : Set G)) =
         Nat.card {x : G // x ∈ S.QG ∧ x * (τ : G) = (τ : G) * x} from
       Nat.card_congr (Equiv.subtypeEquivRight (fun x => by
-        rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]))]
+        simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, Commute,
+          SemiconjBy]))]
     rw [Nat.card_congr (qgSubtypeEquiv S (fun x => x * (τ : G) = (τ : G) * x))]
     exact Nat.card_congr (Equiv.subtypeEquivRight (fun q => by
       constructor

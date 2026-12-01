@@ -12,6 +12,8 @@ namespace CFSG.Quasithin.WBN
 
 open CFSG.Open
 
+open scoped Pointwise
+
 variable {Y : Type} [Group Y]
 
 @[expose] def InvertsByWeyl (M₁ M₂ : Subgroup Y) (m : ℕ) : Prop :=
@@ -226,7 +228,9 @@ private theorem of_torus_exists_conj [Finite Y] {U H P₀ P₁ E : Subgroup Y}
     rw [sup_comm, hUH]
     exact hKleB
   have hKHU : U ⊔ (K ⊓ H) = K := by
-    rw [sup_comm, Subgroup.inf_sup_assoc_of_le (H := H) (K := K) (N := U) hHnormU le_sup_right,
+    rw [sup_comm,
+      Subgroup.inf_sup_assoc_of_le (H := H) (K := K) (N := U)
+        (Subgroup.coe_mul_of_left_le_normalizer_right H U hHnormU) le_sup_right,
       inf_eq_left.mpr hKleHU]
   have hKHUbot : (K ⊓ H) ⊓ U = ⊥ := by
     rw [eq_bot_iff]

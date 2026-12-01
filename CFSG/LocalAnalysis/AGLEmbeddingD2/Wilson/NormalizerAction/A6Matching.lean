@@ -15,7 +15,7 @@ open CFSG.QuasithinUnique CFSG.QuasithinUnique.A6Facts CFSG.QuasithinUnique.Unc2
   [1, tAddI, tAddI ^ 2, A6Models.tAdd, A6Models.tAdd * tAddI, A6Models.tAdd * tAddI ^ 2,
     A6Models.tAdd ^ 2, A6Models.tAdd ^ 2 * tAddI, A6Models.tAdd ^ 2 * tAddI ^ 2]
 
-@[expose] def e0Codes : List (List ℕ) := e0Gen.map code
+@[expose] def e0Codes : List (List ℕ) := e0Gen.map A6Facts.code
 
 @[expose] def E0 : Subgroup P10 := Subgroup.closure {A6Models.tAdd, tAddI}
 
@@ -51,7 +51,7 @@ theorem mem_E0_iff {x : P10} : x ∈ E0 ↔ code x ∈ e0Codes := by
     have hsub : (Subgroup.closure {A6Models.tAdd, tAddI}).toSubmonoid =
         Submonoid.closure {A6Models.tAdd, tAddI} := Subgroup.closure_toSubmonoid_of_finite
     have hx' : x ∈ Submonoid.closure {A6Models.tAdd, tAddI} := by rw [← hsub]; exact hx
-    refine Submonoid.closure_induction (motive := fun m _ => code m ∈ e0Codes) ?_ ?_ ?_ hx'
+    refine Submonoid.closure_induction (motive := fun m _ => A6Facts.code m ∈ e0Codes) ?_ ?_ ?_ hx'
     · rintro m (rfl | rfl)
       · exact tAdd_code_mem
       · exact tAddI_code_mem

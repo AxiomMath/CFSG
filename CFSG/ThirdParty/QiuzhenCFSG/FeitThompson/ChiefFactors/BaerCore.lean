@@ -181,17 +181,18 @@ private theorem CFSG.exists_nontrivial_abelian_normal (hsolv : Group.IsSolvable 
     ∃ (N : Subgroup G), N.Normal ∧ IsMulCommutative N ∧ N ≠ ⊥ := by
   classical
   let _ : Group.IsSolvable G := hsolv
-  let p : Nat → Prop := fun n => derivedSeries G n = ⊥
+  let p : Nat → Prop := fun n => Subgroup.derivedSeries G n = ⊥
   have hp : ∃ n, p n := (inferInstance : Group.IsSolvable G).solvable
   let i := Nat.find hp
   have hi : i ≠ 0 := by
     have : ¬ p 0 := by
-      simp [p, derivedSeries_zero]
+      simp [p, Subgroup.derivedSeries_zero]
     exact (Nat.find_eq_zero hp).not.mpr this
-  refine ⟨derivedSeries G (i - 1), derivedSeries_normal _ _, ?_, Nat.find_min hp (Nat.sub_one_lt hi)⟩
+  refine ⟨Subgroup.derivedSeries G (i - 1), Subgroup.derivedSeries_normal _ _, ?_,
+    Nat.find_min hp (Nat.sub_one_lt hi)⟩
   refine Subgroup.le_centralizer_iff_isMulCommutative.mp ?_
   apply Subgroup.commutator_eq_bot_iff_le_centralizer.mp
-  rw [← derivedSeries_succ, Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hi)]
+  rw [← Subgroup.derivedSeries_succ, Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hi)]
   exact Nat.find_spec hp
 
 variable [Finite G]

@@ -85,8 +85,8 @@ theorem spinW_exp_rk : (∀ w : SpinW, w ^ 2 = 1) ∧ rk ↥(⊤ : Subgroup Spin
     unfold rk
     have h : Nat.card SpinW = 2 ^ 8 := by
       rw [Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-    rw [h]
-    exact padicValNat.prime_pow 8
+    rw [h, Nat.padicValNat_def]
+    exact Nat.multiplicity_prime_pow 8
 
 theorem spinCentAt_spinH : SpinCentAt SpinW spinH := spinCent
 

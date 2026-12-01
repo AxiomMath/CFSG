@@ -30,7 +30,7 @@ open Subgroup CFSG.OddStandard.HigherRank.G2Three CFSG.OddStandard.HigherRank.G2
       rw [map_mul]
       group
     rw [e]
-    exact N.mul_mem hx (Normal.conj_mem inferInstance _ hy x)
+    exact N.mul_mem hx (Normal.conj_mem _ hy x)
   one_mem' := by
     show τ 1 * (1 : X)⁻¹ ∈ N
     simp
@@ -41,7 +41,7 @@ open Subgroup CFSG.OddStandard.HigherRank.G2Three CFSG.OddStandard.HigherRank.G2
       rw [map_inv]
       group
     rw [e]
-    have h := Normal.conj_mem inferInstance _ (N.inv_mem hx) x⁻¹
+    have h := Normal.conj_mem _ (N.inv_mem hx) x⁻¹
     simpa using h
 
 @[expose] def LitPSLU4 (S : Type) [Group S] : Prop :=

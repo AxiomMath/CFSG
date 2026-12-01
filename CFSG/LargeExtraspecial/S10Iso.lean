@@ -109,9 +109,9 @@ theorem range_psi (hQ : Q.polarBilin.Nondegenerate) : (psi φ).range = omegaGrou
   rw [mem_omegaGroup_iff_autCongr hφ hQ, ← range_ρ₀, MonoidHom.mem_range, MonoidHom.mem_range]
   constructor
   · rintro ⟨γ, rfl⟩
-    exact ⟨γ, by simp [psi]⟩
+    exact ⟨γ, by ext u; simp [psi]⟩
   · rintro ⟨γ, hγ⟩
-    exact ⟨γ, by rw [psi, MonoidHom.comp_apply, hγ]; simp⟩
+    exact ⟨γ, by rw [psi, MonoidHom.comp_apply, hγ]; ext u; simp⟩
 
 end Transport
 

@@ -854,7 +854,8 @@ theorem original_all_stationary_covers_produce_same_parameter_local_data
   have hti : t ∈ C i := by
     apply Subgroup.mem_centralizer_singleton_iff.mpr
     have h := congrArg e hcomm.eq
-    simpa only [map_mul, het, hes] using h.symm
+    simp only [map_mul, het, hes] at h
+    exact h.symm
   have hine : i ≠ t := by
     intro h
     exact hts (e.injective (het.trans (h.trans hes.symm)))

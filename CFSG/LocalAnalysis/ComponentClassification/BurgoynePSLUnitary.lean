@@ -190,7 +190,7 @@ theorem rotSL_mem_unitarySL (σ : K ≃+* K) {i j : Fin n} (hij : i ≠ j) :
   have hmap : (1 - single i i 1 - single j j 1 + single i j 1 - single j i (1 : K)).map σ =
       1 - single i i 1 - single j j 1 + single i j 1 - single j i 1 := by
     ext a b
-    simp only [map_apply, Matrix.add_apply, Matrix.sub_apply, single_apply, one_apply]
+    simp only [map_apply, Matrix.add_apply, Matrix.sub_apply, single_apply, Matrix.one_apply]
     split_ifs <;> simp
   have h1 : ∀ a d : Fin n, single a i (1 : K) * single j d 1 = 0 := fun a d => by
     rw [single_mul_single_of_ne]; exact hij
@@ -280,7 +280,7 @@ theorem commutator_eq_self_of_isQuasisimple {G : Type*} [Group G] {H : Subgroup 
 theorem map_signSL (τ : K ≃+* K) (J : Finset (Fin n)) (hJ : Even J.card) :
     SpecialLinearGroup.map τ.toRingHom (signSL K J hJ) = signSL K J hJ := by
   apply Subtype.ext
-  rw [SpecialLinearGroup.map_apply_coe, coe_signSL, RingHom.mapMatrix_apply]
+  rw [SpecialLinearGroup.map_apply_coe, coe_signSL]
   ext a b
   simp only [signMat, map_apply, diagonal_apply]
   split_ifs <;> simp
@@ -288,9 +288,9 @@ theorem map_signSL (τ : K ≃+* K) (J : Finset (Fin n)) (hJ : Even J.card) :
 theorem map_rotSL (τ : K ≃+* K) {i j : Fin n} (hij : i ≠ j) :
     SpecialLinearGroup.map τ.toRingHom (rotSL hij) = rotSL hij := by
   apply Subtype.ext
-  rw [SpecialLinearGroup.map_apply_coe, coe_rotSL, RingHom.mapMatrix_apply]
+  rw [SpecialLinearGroup.map_apply_coe, coe_rotSL]
   ext a b
-  simp only [map_apply, Matrix.add_apply, Matrix.sub_apply, single_apply, one_apply]
+  simp only [map_apply, Matrix.add_apply, Matrix.sub_apply, single_apply, Matrix.one_apply]
   split_ifs <;> simp
 
 theorem isQuasisimple_unitarySL [Finite K] {p e : ℕ} [Fact p.Prime] [CharP K p] (hp2 : p ≠ 2)
@@ -421,7 +421,7 @@ theorem graphField_oddCoreIn_eq_bot [Finite K] {p e : ℕ} [Fact p.Prime] [CharP
         Matrix.mul_one]
     rw [hsc] at h1
     have := congrFun (congrFun h1 ⟨0, by omega⟩) ⟨0, by omega⟩
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply] at this
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply] at this
     simpa [diagSL] using this
   rw [hD, hτ, map_one, one_mul]
 

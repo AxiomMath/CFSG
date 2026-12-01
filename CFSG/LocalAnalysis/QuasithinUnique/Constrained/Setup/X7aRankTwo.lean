@@ -274,10 +274,10 @@ theorem standard_transvection_rank_ge_two {f : ℕ} (hf : 2 ≤ f) (hF : Fintype
     intro y
     constructor
     · intro h
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       exact h _ (Subgroup.mem_zpowers _)
     · intro h x hx
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
       clear hx
       induction n using Int.induction_on with

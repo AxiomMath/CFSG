@@ -188,7 +188,7 @@ theorem le_normalizer_nsolPre (X : Subgroup G) (V : Subgroup (NSolY X)) [V.Norma
     obtain ⟨hhX, hhV⟩ := mem_nsolPre.mp hh
     have hyhX : y * h * y⁻¹ ∈ X := X.mul_mem (X.mul_mem hy hhX) (X.inv_mem hy)
     refine mem_nsolPre.mpr ⟨hyhX, ?_⟩
-    have hconj := Subgroup.Normal.conj_mem inferInstance _ hhV (nsolMk X ⟨y, hy⟩)
+    have hconj := (inferInstance : V.Normal).conj_mem _ hhV (nsolMk X ⟨y, hy⟩)
     have e : nsolMk X ⟨y * h * y⁻¹, hyhX⟩ =
         nsolMk X ⟨y, hy⟩ * nsolMk X ⟨h, hhX⟩ * (nsolMk X ⟨y, hy⟩)⁻¹ := by
       rw [← map_inv, ← map_mul, ← map_mul]

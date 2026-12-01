@@ -51,7 +51,7 @@ theorem antiW_fix {σ : K ≃+* K} {g g' : SpecialLinearGroup (Fin 3) K} (hg' : 
   congr 1
   ext i j
   rw [coe_slConjugation, antiW_conj, Matrix.SpecialLinearGroup.map_apply_coe,
-    RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.SpecialLinearGroup.coe_transpose, hg',
+    Matrix.map_apply, Matrix.SpecialLinearGroup.coe_transpose, hg',
     Matrix.transpose_apply]
   exact h i j
 

@@ -43,14 +43,14 @@ theorem orderOf_tvec_mul (v w : V) (f g : V →ₗ[ZMod 2] ZMod 2) (hfv : f v = 
     apply LinearEquiv.ext
     intro u
     change ((tvec v f hfv * tvec w g hgw) ^ 3) u = u
-    simp only [pow_succ, pow_zero, one_mul, LinearEquiv.mul_apply, tvec_apply, map_add, map_smul,
+    simp only [pow_succ, pow_zero, one_mul, mul_apply_eq_comp, tvec_apply, map_add, map_smul,
       hfv, hgw, hfw, hgv]
     match_scalars <;> (generalize f u = p; generalize g u = q; revert p q; decide)
   have hne : tvec v f hfv * tvec w g hgw ≠ 1 := by
     intro h
     have := congrArg (fun a : V ≃ₗ[ZMod 2] V => a v) h
     have e : (tvec v f hfv * tvec w g hgw) v = w := by
-      simp only [LinearEquiv.mul_apply, tvec_apply, map_add, map_smul, hfv, hfw,
+      simp only [mul_apply_eq_comp, tvec_apply, map_add, map_smul, hfv, hfw,
         hgv]
       match_scalars <;> decide
     change (tvec v f hfv * tvec w g hgw) v = v at this

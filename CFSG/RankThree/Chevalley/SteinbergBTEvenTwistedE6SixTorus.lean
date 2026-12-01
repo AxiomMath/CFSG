@@ -144,7 +144,7 @@ theorem map_sixTorusP (σ : K →+* K) {ω : K} (hω : ω + σ ω = 1) :
   have hσω : σ ω = ω + 1 := by linear_combination hω - ω * h2
   refine SL2_ext ?_ ?_ ?_ ?_
   · simp [coe_sixTorusP, coe_sixTorusS, Matrix.mul_apply, Fin.sum_univ_two, hσω]
-  · simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+  · simp only [Matrix.SpecialLinearGroup.map_apply_coe,
       Matrix.SpecialLinearGroup.coe_mul, coe_sixTorusP, coe_sixTorusS, Matrix.map_apply,
       Matrix.mul_apply, Fin.sum_univ_two]
     simp [hσω]
@@ -642,7 +642,7 @@ theorem sixTorus_torusElt_pow {τ : Tag} (j : Fin τ.rank) (t : Kˣ) (n : ℕ) :
 theorem sixTorus_weylElt_ne_one {τ : Tag} (k : Fin τ.rank) : weylElt τ K k 1 ≠ 1 := by
   intro h
   have h1 := weylElt_rootVec_single (τ := τ) (R := K) k 1
-  rw [h, Units.val_one, Module.End.one_apply, inv_one, Units.val_one, one_pow, one_smul,
+  rw [h, Units.val_one, one_apply_eq_self, inv_one, Units.val_one, one_pow, one_smul,
     rootVec_eq_single_of_isRoot (isRoot_single _ k),
     rootVec_eq_single_of_isRoot (isRoot_neg_single _ k)] at h1
   have h2 := congrArg Subtype.val (Sum.inr.inj ((Finsupp.single_left_inj one_ne_zero).1 h1))

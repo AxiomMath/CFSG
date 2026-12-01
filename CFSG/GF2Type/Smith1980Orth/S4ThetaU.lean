@@ -282,7 +282,7 @@ theorem card_centralizer_theta_ge {a b g : G} (haM : a ∈ S.M) (hbM : b ∈ S.M
     (fun q hq hfix => mul_comm_of_cl_mem_fixSpace hθM hθ3 hq hfix) (m := S.width - 4) (by omega)
   rw [mem_fixSpace] at hu ⊢
   have h := LinearEquiv.congr_fun hgθ' u
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hu] at h
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hu] at h
   exact h.symm
 
 end S2Data

@@ -266,7 +266,7 @@ private theorem finrank_ker_adTangent_eq {x : ModGL Tag.E7 L}
     ext w
     rw [Submodule.mem_map_equiv, LinearMap.mem_ker, LinearMap.mem_ker]
     conv_lhs => rw [show w = e (e.symm w) from (e.apply_symm_apply w).symm]
-    repeat rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    repeat rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     rw [he (e.symm w)]
     exact e.injective.eq_iff
   calc Module.finrank L (LinearMap.ker (adTangent (adjointPointSubgroup Tag.E7 L)
@@ -334,12 +334,12 @@ theorem e7_adFixedTangent_pair_finrank_ge (hp2 : p ≠ 2) {x y : ModGL Tag.E7 L}
     intro w
     have h := congrArg (fun u : Module.End L (TangentSpace L (realizedCoord Tag.E7 L)
         (Bialgebra.counitAlgHom L (realizedCoord Tag.E7 L))) => u w) hmulx
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hτ : ∀ w, τ (τ w) = w := by
     intro w
     have h := congrArg (fun u : Module.End L (TangentSpace L (realizedCoord Tag.E7 L)
         (Bialgebra.counitAlgHom L (realizedCoord Tag.E7 L))) => u w) hmuly
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hcommM : (modGLPoint Tag.E7 L) x * (modGLPoint Tag.E7 L) y =
       (modGLPoint Tag.E7 L) y * (modGLPoint Tag.E7 L) x := by
     simpa only [map_mul] using congrArg (modGLPoint Tag.E7 L) hxy
@@ -355,7 +355,7 @@ theorem e7_adFixedTangent_pair_finrank_ge (hp2 : p ≠ 2) {x y : ModGL Tag.E7 L}
     intro w
     have h := congrArg (fun u : Module.End L (TangentSpace L (realizedCoord Tag.E7 L)
         (Bialgebra.counitAlgHom L (realizedCoord Tag.E7 L))) => u w) hcomm
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   obtain ⟨h1, h2, h3, h4⟩ :=
     CFSG.RankThree.OddKernel.finrank_four_group hchar σ τ hσ hτ hστ ⊤
       (fun _ _ => trivial) (fun _ _ => trivial)

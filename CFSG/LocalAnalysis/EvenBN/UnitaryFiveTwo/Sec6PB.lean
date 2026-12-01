@@ -117,7 +117,7 @@ theorem pb_sl2_factor (A : SL(2, F4)) (hA : A 0 1 ≠ 0) (u : F4) :
   ext i j
   simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_inv,
     Matrix.adjugate_fin_two, SpecialLinearGroup.transvection_coe, Matrix.add_apply,
-    Matrix.mul_apply, Fin.sum_univ_two, one_apply, single_apply, hM]
+    Matrix.mul_apply, Fin.sum_univ_two, single_apply, hM]
   fin_cases i <;> fin_cases j <;> simp
   all_goals clear hM
   all_goals (revert hdet hb; revert a b e d u; decide +kernel)

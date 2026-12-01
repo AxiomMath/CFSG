@@ -99,7 +99,7 @@ theorem card_inf_centralizer_eq {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {A R J 
     show ((a • x : R) : H) ∈ J
     rw [hsmul]
     have hxJ : (x : H) ∈ J := hx
-    exact Normal.conj_mem (inferInstance : J.Normal) _ hxJ (a : H)
+    exact Normal.conj_mem _ hxJ (a : H)
   have hmapTop : (⊤ : Subgroup R).map R.subtype = R := by
     rw [← MonoidHom.range_eq_map, range_subtype]
   have hPA : actionCommutator A (⊤ : Subgroup R) = ⊤ := by

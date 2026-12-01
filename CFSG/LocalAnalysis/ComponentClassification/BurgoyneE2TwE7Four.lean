@@ -45,8 +45,8 @@ theorem thetaOrbit_four
       toReal (Pi.single (e7Node 4) 1 : Fin (Tag.rank .E7) → ℤ) := by
     intro m
     induction m with
-    | zero => rw [pow_zero, Module.End.one_apply]
-    | succ m ih => rw [pow_succ, Module.End.mul_apply, h1, ih]
+    | zero => rw [pow_zero, one_apply_eq_self]
+    | succ m ih => rw [pow_succ, mul_apply_eq_comp, h1, ih]
   ext β
   simp only [thetaOrbit, Set.mem_ofPred_eq, Set.mem_singleton_iff]
   constructor
@@ -54,7 +54,7 @@ theorem thetaOrbit_four
     rw [hpow] at hm
     exact (toReal_injective hm).symm
   · rintro rfl
-    exact ⟨0, by rw [pow_zero, Module.End.one_apply]⟩
+    exact ⟨0, by rw [pow_zero, one_apply_eq_self]⟩
 
 theorem orbitMap_four
     (hθ : ∀ γ, D.θ (toReal γ) = toReal (thetaMap (ToralSign.wordElt .E7 e7Word2_1) 1 γ))

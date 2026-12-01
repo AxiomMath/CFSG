@@ -105,7 +105,7 @@ theorem mem_Nbar_of_comm_mem_zpowers (hCE : CentralExtInput.{0}) (hNo : NoA2 S g
           group
         rw [e, hzr _ (hf s s.2) r r.2, S14.ind1_mul htt (hf s s.2) (hf r r.2), add_comm,
           ofAdd_add] }
-  have hψ : commutator (Rbar S g t) ≤ ψ.ker := Abelianization.commutator_subset_ker ψ
+  have hψ : commutator (Rbar S g t) ≤ ψ.ker := Group.Abelianization.commutator_le_ker ψ
   rw [S14.commutator_eq_top_of_perfect hperf] at hψ
   have hcomm : ∀ r ∈ Rbar S g t, (u⁻¹ * x) * r = r * (u⁻¹ * x) := by
     intro r hr

@@ -340,13 +340,13 @@ variable {S : Sylow 2 G} {A : Subgroup G}
 
 omit [Finite G] in
 theorem le_derivedSeries {Q : Type*} [Group Q] {L : Subgroup Q} (hL : ⁅L, L⁆ = L) (n : ℕ) :
-    L ≤ derivedSeries Q n := by
+    L ≤ Subgroup.derivedSeries Q n := by
   induction n with
   | zero =>
-    rw [derivedSeries_zero]
+    rw [Subgroup.derivedSeries_zero]
     exact le_top
   | succ n ih =>
-    rw [derivedSeries_succ]
+    rw [Subgroup.derivedSeries_succ]
     calc L = ⁅L, L⁆ := hL.symm
       _ ≤ _ := Subgroup.commutator_mono ih ih
 
@@ -434,19 +434,19 @@ theorem normalClosureIn_le_sup (h71 : S_G71) (hG : GoldSetting G S A) (h8 : 8 �
   obtain ⟨-, -, T, -, -, -, h1, -, h3, -⟩ := G73.isSStarIn_of_mem_benderM hG ha hH
   set π := QuotientGroup.mk' (CFSG.Open.goldschmidtOddCore K) with hπ
   have hlayer : CFSG.Open.goldschmidtLayer (K ⧸ CFSG.Open.goldschmidtOddCore K) ≤
-      (derivedSeries K n).map π := by
-    rw [map_derivedSeries_eq (QuotientGroup.mk'_surjective _)]
+      (Subgroup.derivedSeries K n).map π := by
+    rw [Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective _)]
     refine sSup_le fun L hL => le_derivedSeries ?_ n
     exact Subgroup.isPerfect_iff.mp (Group.isPerfect_def.mpr hL.2.2.1)
   have htop : (⊤ : Subgroup (K ⧸ CFSG.Open.goldschmidtOddCore K)) ≤
-      (A.subgroupOf K ⊔ derivedSeries K n).map π := by
+      (A.subgroupOf K ⊔ Subgroup.derivedSeries K n).map π := by
     rw [Subgroup.map_sup, ← h1]
     refine sup_le_sup ?_ hlayer
     change CFSG.Open.pCore 2 (K ⧸ CFSG.Open.goldschmidtOddCore K) ≤ barOf K A
     rw [h3]
     exact le_sup_left
   have h4 : (⊤ : Subgroup K) ≤
-      A.subgroupOf K ⊔ derivedSeries K n ⊔ CFSG.Open.goldschmidtOddCore K := by
+      A.subgroupOf K ⊔ Subgroup.derivedSeries K n ⊔ CFSG.Open.goldschmidtOddCore K := by
     have := Subgroup.comap_mono (f := π) htop
     rwa [Subgroup.comap_top, Subgroup.comap_map_eq, QuotientGroup.ker_mk'] at this
   intro x hx

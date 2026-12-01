@@ -203,7 +203,7 @@ theorem eq_one_of_forall_fix_inf_parP2_u4 (hm : 2 ≤ m) (α : MulAut ↥(parP2 
       rw [Matrix.mul_apply, sum_ix]
       rcases ix_cases i with rfl | rfl | rfl | rfl <;>
         rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-        simp [a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, one_apply,
+        simp [a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, 
           CharTwo.add_self_eq_zero])
     (fun p hp v hv => (Subgroup.mem_normalizer_iff.mp (parP2_le_normalizer_radQ2 h hp) v).mp hv)
     (parP2_inf_centralizer_radQ2_le h)

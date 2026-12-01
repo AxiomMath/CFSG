@@ -25,8 +25,7 @@ theorem sl2_map_fixed_iff (Fr : L →+* L)
     have hentry : ∀ i j, ∃ b : K, algebraMap K L b = (B : Matrix (Fin 2) (Fin 2) L) i j := by
       intro i j
       have h := congrArg (fun C : SL(2, L) => (C : Matrix (Fin 2) (Fin 2) L) i j) hB
-      simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-        Matrix.map_apply] at h
+      simp only [SpecialLinearGroup.map_apply_coe] at h
       exact (hfix _).mp h
     choose b hb using hentry
     have hmat : (algebraMap K L).mapMatrix (Matrix.of b) = (B : Matrix (Fin 2) (Fin 2) L) := by
@@ -38,7 +37,7 @@ theorem sl2_map_fixed_iff (Fr : L →+* L)
     exact ⟨⟨Matrix.of b, hdet⟩, Subtype.ext hmat⟩
   · rintro ⟨C, rfl⟩
     ext i j
-    simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+    simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
     exact (hfix _).mpr ⟨_, rfl⟩
 
 theorem sl2_twistedFixed_iff (Fr : L →+* L)
@@ -129,8 +128,7 @@ theorem sl2_conj_range_quasisimple [Finite K] (hK4 : 4 ≤ Nat.card K) (P : GL (
     intro A B h
     ext i j
     have h1 := congrArg (fun X : SL(2, L) => (X : Matrix (Fin 2) (Fin 2) L) i j) h
-    simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-      Matrix.map_apply] at h1
+    simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply] at h1
     exact (algebraMap K L).injective h1
   have hPinj : Function.Injective (conjSL P) := fun A B h => by
     have h1 := congrArg (conjSL P⁻¹) h

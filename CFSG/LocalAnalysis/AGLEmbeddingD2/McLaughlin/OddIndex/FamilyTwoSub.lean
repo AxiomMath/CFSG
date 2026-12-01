@@ -13,7 +13,10 @@ theorem exists_noncomm_sylow_of_isLThreeTwo {X : Type} [Group X] [Finite X] (hX 
   have h2 : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨m, -, ⟨φ⟩⟩ := hasDihedralSylowTwo_of_isLThreeTwo hX S
   have hfac : (168 : ℕ).factorization 2 = 3 := by
-    rw [Nat.factorization_def _ Nat.prime_two]; decide +kernel
+    rw [show (168 : ℕ) = 2 ^ 3 * 21 by norm_num,
+      Nat.factorization_mul (by norm_num) (by norm_num), Nat.Prime.factorization_pow Nat.prime_two,
+      Finsupp.add_apply, Finsupp.single_eq_same,
+      Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hS : Nat.card (S : Subgroup X) = 8 := by
     rw [Sylow.card_eq_multiplicity, isLThreeTwo_card_eq hX, hfac]; norm_num
   have hm : 2 ^ m = 4 := by

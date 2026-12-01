@@ -1166,7 +1166,8 @@ theorem F_normalizes_K (hH : Hyp111 G m p B x L) (hc : CConf G p q B x L M D E F
   have hfinv : f⁻¹ * a * f = a := by rw [mul_assoc, ← hfa, inv_mul_cancel_left]
   have hCa : GLBConj f (Subgroup.centralizer ({a} : Set G)) = Subgroup.centralizer ({a} : Set G) := by
     ext y
-    rw [mem_gLBConj, Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+    rw [mem_gLBConj, Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
+      commute_iff_eq, commute_iff_eq]
     constructor
     · intro h
       have e1 : f⁻¹ * (f * y * f⁻¹ * a) * f = y * a := by

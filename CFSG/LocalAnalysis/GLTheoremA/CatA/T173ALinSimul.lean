@@ -118,7 +118,7 @@ theorem lin_simul_diag {p n d : ℕ} {F : Type} [Field F] [Finite F] (h : LinAri
   have hcomp : hlin' * hlin = 1 := by
     apply LinearMap.ext
     intro v
-    rw [Module.End.mul_apply, Module.End.one_apply]
+    rw [mul_apply_eq_comp, one_apply_eq_self]
     show bas.equivFun.symm (bas.equivFun v) = v
     exact bas.equivFun.symm_apply_apply v
   set H : Matrix (Fin d) (Fin d) F := LinearMap.toMatrixAlgEquiv' hlin with hHdef
@@ -140,7 +140,7 @@ theorem lin_simul_diag {p n d : ℕ} {F : Type} [Field F] [Finite F] (h : LinAri
       hHdef, hH'def]
     rw [← map_mul, ← map_mul]
   rw [hmat, LinearMap.toMatrixAlgEquiv'_apply]
-  rw [Module.End.mul_apply, Module.End.mul_apply, hsymm_std j, heig ⟨a, ha⟩ j,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hsymm_std j, heig ⟨a, ha⟩ j,
     map_smul, hbas_std j]
   simp [hij]
 

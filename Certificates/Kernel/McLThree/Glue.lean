@@ -552,8 +552,9 @@ theorem P3_map
         rw [← map_mul, hgcomm, map_mul]
       rw [hfix_t0] at hcommα
       refine ⟨(α g).2, ?_⟩
-      exact Subgroup.mem_centralizer_singleton_iff.mpr
-        (by simpa [ht0] using congrArg Subtype.val hcommα)
+      refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
+      rw [commute_iff_eq]
+      simpa only [Subgroup.coe_mul, MulEquiv.coe_toMonoidHom, ht0] using congrArg Subtype.val hcommα
     · have hconj : ((MulEquiv.toMonoidHom α) g).val = x * g.val * x⁻¹ := hxconj g
       rw [hconj]
       calc (x * g.val * x⁻¹) • S3 = x • (g.val • (x⁻¹ • S3)) := by rw [mul_smul, mul_smul]

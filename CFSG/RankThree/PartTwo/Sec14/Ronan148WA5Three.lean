@@ -56,6 +56,7 @@ theorem not_case148Three_of_a5
   have hJY : J ≤ Y := le_of_mem_thetaComponentsIn hJ
   have hJM : J ≤ Y ⊔ A := hJY.trans le_sup_left
   have hYdM : Yd ≤ Y ⊔ A := hYdJ.trans hJM
+  have hA5s : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   obtain ⟨φ⟩ := hJ5
   have hJs : IsSimpleGroup ↥(img148 A Y J) := MulEquiv.isSimpleGroup φ
   obtain ⟨hJc, hJZ⟩ := Item148Res5.isComponent_img148 hY.2 hJ hJs

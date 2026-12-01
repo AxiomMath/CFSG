@@ -191,7 +191,7 @@ theorem swEquiv_mem_omega {qU : QuadraticForm K (ι → K)}
   let D := dicksonHom qU hnd
   have hcomm : ∀ f : SL(2, K) →* Multiplicative (ZMod 2), ∀ a, f a = 1 := by
     intro f a
-    have := Abelianization.commutator_subset_ker f
+    have := Group.Abelianization.commutator_le_ker f
     rw [sl2_commutator_eq_top h4] at this
     exact MonoidHom.mem_ker.mp (this (Subgroup.mem_top a))
   have h1 : D (P (h, 1)) = 1 := hcomm (D.comp (P.comp (MonoidHom.inl _ _))) h

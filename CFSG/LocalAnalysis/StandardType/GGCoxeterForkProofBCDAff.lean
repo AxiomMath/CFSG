@@ -53,7 +53,7 @@ private theorem ggDoubleForkEmb_injective {k : ℕ} (e : Fin (k + 2 + 3) ≃ Λ)
   rintro (⟨i, hi⟩ | ⟨i, hi⟩ | ⟨i, hi⟩) (⟨j, hj⟩ | ⟨j, hj⟩ | ⟨j, hj⟩) hij <;>
     simp only [ggDoubleForkEmb, EmbeddingLike.apply_eq_iff_eq, Option.some.injEq,
       Fin.mk.injEq] at hij <;>
-    (try split_ifs at hij) <;> (try simp_all) <;> omega
+    (try split_ifs at hij) <;> simp_all <;> omega
 
 omit [Fintype Λ] in
 theorem not_isFiniteType_ggAttachCartan_shapeD (e : Fin (n + 3) ≃ Λ) (hn : 1 ≤ n)
@@ -90,7 +90,7 @@ theorem not_isFiniteType_ggAttachCartan_shapeD (e : Fin (n + 3) ≃ Λ) (hn : 1 
         TauCeti.doubleForkCartanMatrix_inr_inl_inr_inr, TauCeti.doubleForkCartanMatrix_inr_inr_inl,
         TauCeti.doubleForkCartanMatrix_inr_inr_inr_inl,
         TauCeti.doubleForkCartanMatrix_inr_inr_inr_inr, Fin.mk.injEq] <;>
-      (try split_ifs) <;>
+      split_ifs <;>
       simp only [ggAttachCartan_none_none, ggAttachCartan_none_some, ggAttachCartan_some_none,
         ggAttachCartan_some_some, hD, EmbeddingLike.apply_eq_iff_eq, Fin.mk.injEq] <;>
       (try split_ifs) <;>

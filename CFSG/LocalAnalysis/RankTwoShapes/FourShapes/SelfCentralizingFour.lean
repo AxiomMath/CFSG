@@ -357,7 +357,7 @@ theorem selfCentralizing_four_shapes {P : Type*} [Group P] [Finite P] (hP : IsPG
         intro g
         exact setLike_mul_comm (s := H) (h1 ▸ Subgroup.mem_top g) (h1 ▸ Subgroup.mem_top v)
       omega
-    obtain ⟨h, hhH⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top H).mp hHcyc
+    obtain ⟨h, hhH⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq H).mp hHcyc
     have hhH' : h ∈ H := hhH ▸ Subgroup.mem_zpowers h
     have hcardP : Nat.card P = 2 * orderOf h := by
       have h1 := Subgroup.card_mul_index H

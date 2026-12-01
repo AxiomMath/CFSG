@@ -51,7 +51,7 @@ theorem map_centralizer_singleton (e : G ≃* G') (z : G) :
     have h' : g' * e z = e z * g' := mem_centralizer_singleton_iff.mp h
     have := congrArg e.symm h'
     show e.symm g' ∈ centralizer ({z} : Set G)
-    rw [mem_centralizer_singleton_iff]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq]
     simpa using this
   · rintro ⟨g, hg, rfl⟩
     have hg' : g * z = z * g := mem_centralizer_singleton_iff.mp hg

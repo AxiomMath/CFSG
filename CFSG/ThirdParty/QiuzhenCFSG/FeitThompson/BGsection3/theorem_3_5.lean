@@ -622,7 +622,7 @@ noncomputable def CFSG.theorem_3_5_fixedSubrepresentation_of_normal
     change ∀ h : H, ρ h (ρ g v) = ρ g v
     intro h
     have hh' : (g : G)⁻¹ * h * g ∈ H := by
-      simpa using Subgroup.Normal.conj_mem (inferInstance : H.Normal) h h.2 ((g : G)⁻¹)
+      simpa using Subgroup.Normal.conj_mem' (inferInstance : H.Normal) h h.2 (g : G)
     let h' : H := ⟨(g : G)⁻¹ * h * g, hh'⟩
     have hvh' : ρ h' v = v := hv h'
     calc
@@ -776,7 +776,7 @@ theorem CFSG.theorem_3_5_coindMapOfSubrep_eval_one
       (theorem_3_5_coindMapOfSubrep σ hchar M m) = m := by
   classical
   unfold theorem_3_5_coindMapOfSubrep
-  simp only [theorem_3_5_coindEval_coindMap, map_one, Module.End.one_apply,
+  simp only [theorem_3_5_coindEval_coindMap, map_one, one_apply_eq_self,
     Theory.Representation.RepMap.coe_mk, Submodule.projectionOnto_apply_left]
 
 theorem CFSG.theorem_3_5_coind_apply_baseFunctionAt
@@ -1359,7 +1359,8 @@ public theorem CFSG.theorem_3_5_coprime_card_of_prime_complement
     have hconj : (r : G) * (x.1.1 : G) * (r : G)⁻¹ = x.1.1 := by
       simpa [Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe, hRK] using hxrG
     have hmul := congrArg (fun t : G => t * (r : G)) hconj
-    simpa [mul_assoc] using hmul.symm
+    exact show (x.1.1 : G) * (r : G) = (r : G) * (x.1.1 : G) from by
+      simpa [mul_assoc] using hmul.symm
   have hx_one : (x.1.1 : G) = 1 := by
     have hxbot : (x.1.1 : G) ∈ (⊥ : Subgroup G) := by
       rw [hcentK r hr_ne] at hx_central

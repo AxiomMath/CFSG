@@ -82,7 +82,7 @@ theorem isSupp_blockTwo {n : ℕ} (J : Finset (Fin n)) (hJ : J.card = 2) (X : SL
     LocalAnalysis.ComponentInitial.SymplecticTorusWeyl.IsSupp (J : Set (Fin n))
       ((blockTwo J hJ X : SL(n, F)) : Matrix (Fin n) (Fin n) F) := by
   intro x y hxy
-  rw [blockTwo_apply_not_mem J hJ X (by simpa only [Finset.mem_coe] using hxy), one_apply]
+  rw [blockTwo_apply_not_mem J hJ X (by simpa only [Finset.mem_coe] using hxy), Matrix.one_apply]
 
 theorem exists_blockTwo_mul_of_pow_three [Finite F] (hF : Nat.card F = 3) {σ : Fin 4 → Bool}
     (hJ₁ : (coordSet σ true).card = 2) (hJ₂ : (coordSet σ false).card = 2) {y : SL(4, F)}
@@ -129,7 +129,7 @@ theorem exists_blockTwo_mul_of_pow_three [Finite F] (hF : Nat.card F = 3) {σ : 
     rw [← Burgoyne.Proj.pairBlock_mul hp hBD,
       ← Burgoyne.Proj.pairBlock_mul hp (Burgoyne.Proj.blockDiag_mul hBD hBD), hM3]
     ext a b
-    fin_cases a <;> fin_cases b <;> simp [Burgoyne.Proj.pairBlock, one_apply, hp, Ne.symm hp]
+    fin_cases a <;> fin_cases b <;> simp [Burgoyne.Proj.pairBlock, hp, Ne.symm hp]
   have hdet : (Burgoyne.Proj.pairBlock (p 0) (p 1) (y : Matrix (Fin 4) (Fin 4) F)).det = 1 := by
     have h3 := congrArg Matrix.det hA3
     rw [det_mul, det_mul, det_one] at h3
@@ -162,7 +162,7 @@ theorem exists_blockTwo_mul_of_pow_three [Finite F] (hF : Nat.card F = 3) {σ : 
             Burgoyne.Proj.pairBlock (p 0) (p 1) (y : Matrix (Fin 4) (Fin 4) F) γ β := by
           intro γ
           fin_cases γ <;> fin_cases β <;> rfl
-        rw [hcol 0, hcol 1, e, one_apply]
+        rw [hcol 0, hcol 1, e, Matrix.one_apply]
         simp only [hpinj]
       · have hσj : σ j = false := by simpa using hj
         rw [hcross (p 0) j (by rw [hpt, hσj]; decide),
@@ -265,7 +265,7 @@ theorem false_of_sl4 [Finite F] (hF : Nat.card F = 3) {X : Type} [Group X] [Fini
       rw [mem_coordSet, h1] at h
       exact Bool.noConfusion h
     rw [blockTwo_apply_pt, blockTwo_apply_not_mem _ hJ₂ B (Or.inl (hpt a))] at e
-    rw [e, Matrix.SpecialLinearGroup.coe_one, one_apply]
+    rw [e, Matrix.SpecialLinearGroup.coe_one, Matrix.one_apply]
     simp [(blockPt_injective _ hJ₁).eq_iff]
   have hdec : ∀ x ∈ centralizer ({t} : Set X), x ^ 3 = 1 →
       ∃ A B, x = ρ true hJ₁ A * ρ false hJ₂ B := by
@@ -302,7 +302,7 @@ theorem false_of_sl4 [Finite F] (hF : Nat.card F = 3) {X : Type} [Group X] [Fini
     rw [Matrix.SpecialLinearGroup.coe_mul, hc y₀ hy₀, blockTwo_neg_one, blockTwo_neg_one,
       diagonal_mul_diagonal]
     ext i j
-    rw [diagonal_apply, Matrix.neg_apply, one_apply]
+    rw [diagonal_apply, Matrix.neg_apply, Matrix.one_apply]
     by_cases hij : i = j
     · subst hij
       cases h : σ i <;> simp [mem_coordSet, h]

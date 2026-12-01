@@ -161,13 +161,13 @@ theorem ggQ2TableBI1FailOn_twE6
       exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
     | one =>
       intro v
-      rw [map_one, LinearEquiv.coe_one, id, sub_self]
+      rw [map_one, FunLike.coe_one_eq_id, id, sub_self]
       exact Submodule.zero_mem _
     | mul φ ψ _ _ hφ hψ =>
       intro v
       have hsplit : v - ggLin (p := 3) ιV (φ * ψ) v = (v - ggLin (p := 3) ιV ψ v) +
           (ggLin (p := 3) ιV ψ v - ggLin (p := 3) ιV φ (ggLin (p := 3) ιV ψ v)) := by
-        rw [map_mul, LinearEquiv.mul_apply]
+        rw [map_mul, mul_apply_eq_comp]
         abel
       rw [hsplit]
       exact Submodule.add_mem _ (hψ v) (hφ _)
@@ -175,7 +175,7 @@ theorem ggQ2TableBI1FailOn_twE6
       intro v
       have h1 := hφ (ggLin (p := 3) ιV φ⁻¹ v)
       have h2 : ggLin (p := 3) ιV φ (ggLin (p := 3) ιV φ⁻¹ v) = v := by
-        rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one, LinearEquiv.coe_one,
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, FunLike.coe_one_eq_id,
           id]
       rw [h2] at h1
       have hneg : v - ggLin (p := 3) ιV φ⁻¹ v = -(ggLin (p := 3) ιV φ⁻¹ v - v) := by abel

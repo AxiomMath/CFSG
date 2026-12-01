@@ -197,6 +197,7 @@ theorem map_eq_subfieldGImage [CharP F 2] {f : ℕ} {σ : F ≃+* F} (hσ2 : ord
     rw [subfieldGImage_eq_centralizer hσ2]
     rintro _ ⟨j, hj, rfl⟩
     refine Subgroup.mem_inf.mpr ⟨haG j (hJD hj), Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
+    change a j * fieldExtension F σ = fieldExtension F σ * a j
     rw [← hat, ← map_mul, ← map_mul, hJt j hj]
   have hcard : Nat.card (subfieldGImage (fixedField F σ)) = 2 ^ f * ((2 ^ f) ^ 2 - 1) := by
     rw [subfieldGImage_eq, ← Nat.card_congr (subfieldCoordinateEquivImage F _).toEquiv,
@@ -528,7 +529,7 @@ theorem ψ_Lbar_pow (C : CaseACoord f w D.lev.range) {x : w.Nbar}
   rw [h2] at h1
   have h3 := congrArg (fun M : SpecialLinearGroup (Fin 2) C.F =>
     (M : Matrix (Fin 2) (Fin 2) C.F) i j) h1
-  simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+  simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
     RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, C.σ_apply] at h3
   exact h3.symm
 

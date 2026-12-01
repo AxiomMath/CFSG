@@ -54,7 +54,7 @@ theorem commSpan_mono {T T' : Subgroup G} (h : T ≤ T') : commSpan σ T ≤ com
   commSpan_le_iff.2 fun _ ht w => sub_mem_commSpan (h ht) w
 
 private theorem apply_conj (g t : G) (w : W) : σ (g * t * g⁻¹) (σ g w) = σ g (σ t w) := by
-  rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel_right, map_mul, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel_right, map_mul, mul_apply_eq_comp]
 
 theorem apply_mem_commSpan {T : Subgroup G} {g : G} (hg : ∀ t ∈ T, g * t * g⁻¹ ∈ T) {v : W}
     (hv : v ∈ commSpan σ T) : σ g v ∈ commSpan σ T := by
@@ -84,14 +84,14 @@ theorem map_commSpan_conjSub (T : Subgroup G) (g : G) :
     obtain ⟨t, ht, rfl⟩ := ht'
     refine ⟨σ t (σ g⁻¹ w) - σ g⁻¹ w, sub_mem_commSpan ht _, ?_⟩
     have hgg : σ g (σ g⁻¹ w) = w := by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     change σ g (σ t (σ g⁻¹ w) - σ g⁻¹ w) = σ (g * t * g⁻¹) w - w
     rw [map_sub, ← apply_conj, hgg]
 
 theorem map_commSpanOn_conjSub (T : Subgroup G) (U : Submodule (ZMod 2) W) (g : G) :
     (commSpanOn σ T U).map (σ g) = commSpanOn σ (conjSub T g) (U.map (σ g)) := by
   have hgg : ∀ w : W, σ g (σ g⁻¹ w) = w := fun w => by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   apply le_antisymm
   · rw [Submodule.map_le_iff_le_comap]
     refine commSpanOn_le_iff.2 fun t ht u hu => ?_
@@ -109,14 +109,14 @@ private def subMemSubgroup (σ : Representation (ZMod 2) G W) (M : Submodule (ZM
   carrier := {x | ∀ w, σ x w - w ∈ M}
   mul_mem' {x y} hx hy w := by
     have h : σ (x * y) w - w = (σ x (σ y w) - σ y w) + (σ y w - w) := by
-      rw [map_mul, Module.End.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
       abel
     rw [h]
     exact M.add_mem (hx _) (hy w)
   one_mem' w := by simp
   inv_mem' {x} hx w := by
     have h : σ x⁻¹ w - w = -(σ x (σ x⁻¹ w) - σ x⁻¹ w) := by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
       abel
     rw [h]
     exact M.neg_mem (hx _)
@@ -152,7 +152,7 @@ theorem commSpanOn_le_of_le {ι : Sort*} (T : ι → Subgroup G) {H : Subgroup G
       mul_mem' := fun {x y} hx hy => by
         refine ⟨Subgroup.mul_mem _ hx.1 hy.1, fun u hu => ?_⟩
         have h : σ (x * y) u - u = (σ x (σ y u) - σ y u) + (σ y u - u) := by
-          rw [map_mul, Module.End.mul_apply]
+          rw [map_mul, mul_apply_eq_comp]
           abel
         rw [h]
         exact M.add_mem (hx.2 _ (hU y hy.1 u hu)) (hy.2 u hu)
@@ -160,7 +160,7 @@ theorem commSpanOn_le_of_le {ι : Sort*} (T : ι → Subgroup G) {H : Subgroup G
       inv_mem' := fun {x} hx => by
         refine ⟨Subgroup.inv_mem _ hx.1, fun u hu => ?_⟩
         have h : σ x⁻¹ u - u = -(σ x (σ x⁻¹ u) - σ x⁻¹ u) := by
-          rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+          rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
           abel
         rw [h]
         exact M.neg_mem (hx.2 _ (hU _ (Subgroup.inv_mem _ hx.1) u hu)) }
@@ -187,13 +187,13 @@ theorem commSpanOn_commSpan_comm {T T' : Subgroup G} (hc : ∀ t ∈ T, ∀ t' �
       refine commSpan_le_iff.2 fun a ha w => ?_
       rw [Submodule.mem_comap]
       have h : (σ b - 1) (σ a w - w) = σ a (σ b w - w) - (σ b w - w) := by
-        simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
-        rw [← Module.End.mul_apply (σ b), ← map_mul, ← hAB a ha b hb, map_mul,
-          Module.End.mul_apply]
+        simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
+        rw [← mul_apply_eq_comp (σ b), ← map_mul, ← hAB a ha b hb, map_mul,
+          mul_apply_eq_comp]
       rw [h]
       exact sub_mem_commSpanOn ha (sub_mem_commSpan hb w)
     have := hle hu
-    rwa [Submodule.mem_comap, LinearMap.sub_apply, Module.End.one_apply] at this
+    rwa [Submodule.mem_comap, LinearMap.sub_apply, one_apply_eq_self] at this
   exact le_antisymm (key hc) (key fun t' ht' t ht => (hc t ht t' ht').symm)
 
 theorem commSpanOn_ne_of_isPGroup [Finite W] {P : Subgroup G} [Finite P] (hP : IsPGroup 2 P)
@@ -308,7 +308,7 @@ theorem commSpanOn_commSpan_of_perfect (hG : commutator G = ⊤) :
   have h := LinearMap.congr_fun
     (CFSG.Timmesfeld.Bridge.RootMany.eq_one_of_trivial_of_perfect hG Xs.quotient _ h1 h2 g)
     (Submodule.Quotient.mk w)
-  rw [hmk, Module.End.one_apply, Submodule.Quotient.eq] at h
+  rw [hmk, one_apply_eq_self, Submodule.Quotient.eq] at h
   exact h
 
 section Card
@@ -367,8 +367,8 @@ theorem natCard_map_apply (U : Submodule (ZMod 2) W) (g : G) :
     Nat.card ↥(U.map (σ g)) = Nat.card U := by
   have hinj : Function.Injective (σ g) := fun v w h => by
     have := congrArg (σ g⁻¹) h
-    rwa [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-      Module.End.one_apply, Module.End.one_apply] at this
+    rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+      one_apply_eq_self, one_apply_eq_self] at this
   exact (Nat.card_congr (Submodule.equivMapOfInjective (σ g) hinj U).toEquiv).symm
 
 @[expose] def stabSub (σ : Representation (ZMod 2) G W) (U : Submodule (ZMod 2) W) :
@@ -458,7 +458,7 @@ theorem fix_of_sub_mem_of_inf_eq_bot {x : G} (hx : x * x = 1) {A₀ B₀ : Submo
   have hff : ∀ w, f (f w) = 0 := by
     intro w
     have hxx : σ x (σ x w) = w := by
-      rw [← Module.End.mul_apply, ← map_mul, hx, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, hx, map_one, one_apply_eq_self]
     calc f (f w) = (σ x (σ x w) - σ x w) - (σ x w - w) := by rw [hfw, hfw, map_sub]
       _ = (w + w) - (σ x w + σ x w) := by rw [hxx]; abel
       _ = 0 := by rw [ZModModule.add_self, ZModModule.add_self, sub_zero]

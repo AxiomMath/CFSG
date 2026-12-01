@@ -189,11 +189,11 @@ theorem eq_bot_of_perfect_of_solvable {G : Type*} [Group G] {B : Subgroup G}
   have htop : commutator B = ⊤ := by
     apply Subgroup.map_injective B.subtype_injective
     rw [Subgroup.map_subtype_commutator, hB, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have hder : ∀ k, derivedSeries B k = ⊤ := by
+  have hder : ∀ k, Subgroup.derivedSeries B k = ⊤ := by
     intro k
     induction k with
     | zero => rfl
-    | succ k ih => rw [derivedSeries_succ, ih, ← commutator_def, htop]
+    | succ k ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, htop]
   obtain ⟨k, hk⟩ := Group.IsSolvable.solvable (G := B)
   rw [hder] at hk
   rw [eq_bot_iff]

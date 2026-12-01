@@ -120,9 +120,9 @@ theorem order_u4 : orderOf u4 = 7 := by
   revert this
   decide +kernel
 
-theorem S_le_Z4 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
-    m24CtxE.S ≤ Z4 := by
-  rw [← m24CtxE.hSeq, Z4, Subgroup.closure_le]
+theorem S_le_Z4 (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
+    (m24CtxE hM24Lat).S ≤ Z4 := by
+  rw [← (m24CtxE hM24Lat).hSeq, Z4, Subgroup.closure_le]
   intro x hx
   exact Subgroup.subset_closure (List.mem_append_left _ hx)
 
@@ -130,22 +130,22 @@ theorem y1_not_comm_z0 : compTab y1T z0T ≠ compTab z0T y1T := by decide +kerne
 
 theorem y2_not_comm_z0 : compTab y2T z0T ≠ compTab z0T y2T := by decide +kernel
 
-theorem Z4_eq [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
-    Nat.card Z4 = 21504 ∧ ∃ j, (j = 4 ∨ j = 6) ∧ Z4 = m24CtxE.Y j := by
-  obtain ⟨j, hj, hZ, hc⟩ := overgroup_member S_le_Z4 Z4_ne_top
+theorem Z4_eq (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
+    Nat.card Z4 = 21504 ∧ ∃ j, (j = 4 ∨ j = 6) ∧ Z4 = (m24CtxE hM24Lat).Y j := by
+  obtain ⟨j, hj, hZ, hc⟩ := overgroup_member hM24Lat (S_le_Z4 hM24Lat) Z4_ne_top
   have h7 : 7 ∣ Nat.card Z4 := order_u4 ▸ Subgroup.orderOf_dvd_natCard Z4 u4_mem
   rw [hc] at h7
   rcases idx_7 j hj h7 with rfl | rfl | rfl | rfl
   · exfalso
     have hy : y1 ∈ Z4 := by
-      rw [hZ, ← Z1_eq_Y1.2]
+      rw [hZ, ← (Z1_eq_Y1 hM24Lat).2]
       exact y1_mem
     have h2 := congrArg (tab 24) (Subgroup.mem_centralizer_singleton_iff.mp (Z4_cent hy))
     rw [tab_mul, tab_mul, tab_y1, tab_z0] at h2
     exact y1_not_comm_z0 h2
   · exfalso
     have hy : y2 ∈ Z4 := by
-      rw [hZ, ← Z2_eq_Y2.2]
+      rw [hZ, ← (Z2_eq_Y2 hM24Lat).2]
       exact y2_mem
     have h2 := congrArg (tab 24) (Subgroup.mem_centralizer_singleton_iff.mp (Z4_cent hy))
     rw [tab_mul, tab_mul, tab_y2, tab_z0] at h2

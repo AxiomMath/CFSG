@@ -56,9 +56,9 @@ theorem even_exceptionalOrders_label_cases {lab : GLALabel} (hlab : GLAInLambda2
     simp only [markTag, markRank, markChar, markDeg] at h ⊢
     unfold exceptionalOrders at h
     split at h <;> simp_all
-  all_goals try split_ifs at *
+  all_goals split_ifs at *
   all_goals try omega
-  all_goals tauto
+  tauto
 
 private theorem rk2Cnt_F4_le_two_of_lt {m : ℕ} (hm : m < 25) (hm3 : 3 ≤ m) :
     rk2Cnt [(2, true), (6, true), (8, true), (12, true)] m ≤ 2 := by

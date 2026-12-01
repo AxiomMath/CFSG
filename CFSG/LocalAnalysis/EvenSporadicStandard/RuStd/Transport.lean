@@ -32,7 +32,7 @@ theorem centralizer_singleton_map (e : X ≃* Y) (u : X) :
     rw [mem_centralizer_singleton_iff] at hx'
     show e x ∈ centralizer ({e u} : Set Y)
     rw [mem_centralizer_singleton_iff]
-    rw [← map_mul, ← map_mul, hx']
+    exact hx'.map e.toMonoidHom
 
 theorem derivedCentralizer_map (e : X ≃* Y) (u : X) :
     derivedCentralizer (e u) = (derivedCentralizer u).map e.toMonoidHom := by

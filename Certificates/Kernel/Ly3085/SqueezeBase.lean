@@ -34,11 +34,11 @@ theorem smM_ofArr {ra : Array ℕ} (hra : ∀ t < 49, ra[t]! < 5) :
   rw [e, ofArr_eq, CFSG.KS.LyOm.Pack.packR_lane (π := fun t => t)
     (fun t ht => lt_trans (hra t ht) (by norm_num)) (fun _ _ _ _ e => e) (by omega)]
 
-theorem ra_facts [LySeed] {j : ℕ}
-    (hj : j < 5) : smM (CFSG.KD.LyOm.ofArr (LySv.RA[j]!)) = restr7 (aStar (j + 2)) := by
+theorem ra_facts (hseed : LySeed) {j : ℕ}
+    (hj : j < 5) : smM (CFSG.KD.LyOm.ofArr (LySv.RA[j]!)) = restr7 hseed (aStar hseed (j + 2)) := by
   rw [← genArr_eq j hj, smM_ofArr (ra := genArr j) (fun t ht => by
     unfold genArr
-    exact restrArr_lt _ ht), mat7_genArr]
+    exact restrArr_lt _ ht), mat7_genArr hseed]
 
 theorem fixed_of_conj {R B : Matrix (Fin 7) (Fin 7) (ZMod 5)} (hR : IsUnit R.det)
     (h : Rᵀ * B * R = B) : (R⁻¹)ᵀ * B * R⁻¹ = B := by
@@ -50,35 +50,35 @@ theorem fixed_of_conj {R B : Matrix (Fin 7) (Fin 7) (ZMod 5)} (hR : IsUnit R.det
         Matrix.mul_one]
 
 theorem beta2_fixed
-    [LySeed] (h : lyH) : h • fm CFSG.KD.LyOm.BE2 = fm CFSG.KD.LyOm.BE2 := by
+    (hseed : LySeed) (h : lyH hseed) : h • fm CFSG.KD.LyOm.BE2 = fm CFSG.KD.LyOm.BE2 := by
   have hb := recAnd (p := fun j => (fun R => bAnd(CFSG.KC.LyOm.sVld CFSG.KD.LyOm.SC R,
     Nat.beq (CFSG.KC.LyOm.sMul CFSG.KD.LyOm.SC (CFSG.KC.LyOm.sTr R)
       (CFSG.KC.LyOm.sMul CFSG.KD.LyOm.SC CFSG.KD.LyOm.BE2 R)) CFSG.KD.LyOm.BE2))
       (CFSG.KD.LyOm.ofArr (LySv.RA[j]!))) 5 CFSG.KD.LyOm.beta2
-  obtain ⟨-, -, -, cBE, -⟩ := rep2
-  have hgen : ∀ j < 5, (⟨aStar (j + 2), aStar_mem_lyH (by omega)⟩ : lyH) ∈
-      stabilizer lyH (fm CFSG.KD.LyOm.BE2) := by
+  obtain ⟨-, -, -, cBE, -⟩ := rep2 hseed
+  have hgen : ∀ j < 5, (⟨aStar hseed (j + 2), aStar_mem_lyH hseed (by omega)⟩ : lyH hseed) ∈
+      stabilizer (lyH hseed) (fm CFSG.KD.LyOm.BE2) := by
     intro j hj
     obtain ⟨h1, h2⟩ := bAnd_true (hb j hj)
     have cR := sVld_sound hSC h1
-    have eR := ra_facts hj
+    have eR := ra_facts hseed hj
     obtain ⟨cT, eT⟩ := CFSG.KS.LyOm.Pack.sTr_sound cR
     have m1 := smul7 cBE cR
     have m2 := smul7 cT m1.1
     have e := beq_eq h2
-    have hconj : (restr7 (aStar (j + 2)))ᵀ * smM CFSG.KD.LyOm.BE2 * restr7 (aStar (j + 2)) =
+    have hconj : (restr7 hseed (aStar hseed (j + 2)))ᵀ * smM CFSG.KD.LyOm.BE2 * restr7 hseed (aStar hseed (j + 2)) =
         smM CFSG.KD.LyOm.BE2 := by
       rw [← eR, ← eT, Matrix.mul_assoc, ← m1.2, ← m2.2, e]
-    have hu : IsUnit (restr7 (aStar (j + 2))).det := by
-      have e1 : restr7 (aStar (j + 2)) * restr7 (aStar (j + 2))⁻¹ = 1 :=
-        restr7_mul_inv (lyH_le_stabU (aStar_mem_lyH (by omega)))
+    have hu : IsUnit (restr7 hseed (aStar hseed (j + 2))).det := by
+      have e1 : restr7 hseed (aStar hseed (j + 2)) * restr7 hseed (aStar hseed (j + 2))⁻¹ = 1 :=
+        restr7_mul_inv hseed (lyH_le_stabU hseed (aStar_mem_lyH hseed (by omega)))
       exact Matrix.isUnit_det_of_right_inverse e1
     rw [mem_stabilizer_iff]
     ext1
-    rw [form7_smul_M, restr7_inv', fm_smM]
+    rw [form7_smul_M hseed, restr7_inv' hseed, fm_smM]
     exact fixed_of_conj hu hconj
-  let T : Subgroup J := (stabilizer lyH (fm CFSG.KD.LyOm.BE2)).map lyH.subtype
-  have hle : lyH ≤ T := by
+  let T : Subgroup (J hseed) := (stabilizer (lyH hseed) (fm CFSG.KD.LyOm.BE2)).map (lyH hseed).subtype
+  have hle : lyH hseed ≤ T := by
     rw [lyH, Subgroup.closure_le]
     rintro _ ⟨j, ⟨h2, h6⟩, rfl⟩
     obtain ⟨k, rfl⟩ : ∃ k, j = k + 2 := ⟨j - 2, by omega⟩
@@ -89,17 +89,17 @@ theorem beta2_fixed
   exact hx
 
 theorem form_zero
-    [LySeed] (h : lyH) : h • (⟨0⟩ : Form7) = ⟨0⟩ := by
+    (hseed : LySeed) (h : lyH hseed) : h • (⟨0⟩ : Form7) = ⟨0⟩ := by
   ext1
-  rw [form7_smul_M, Matrix.mul_zero, Matrix.zero_mul]
+  rw [form7_smul_M hseed, Matrix.mul_zero, Matrix.zero_mul]
 
 theorem form_unit
-    [LySeed] (h : lyH) (X : Form7) :
+    (hseed : LySeed) (h : lyH hseed) (X : Form7) :
     IsUnit (h • X).M.det ↔ IsUnit X.M.det := by
-  rw [form7_smul_M, Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose]
-  have hu : IsUnit (restr7 ((h⁻¹ : lyH) : J)).det := by
-    have e1 : restr7 ((h⁻¹ : lyH) : J) * restr7 (((h⁻¹)⁻¹ : lyH) : J) = 1 := by
-      rw [← restr7_mulH, mul_inv_cancel, Subgroup.coe_one, restr7_one]
+  rw [form7_smul_M hseed, Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose]
+  have hu : IsUnit (restr7 hseed ((h⁻¹ : lyH hseed) : J hseed)).det := by
+    have e1 : restr7 hseed ((h⁻¹ : lyH hseed) : J hseed) * restr7 hseed (((h⁻¹)⁻¹ : lyH hseed) : J hseed) = 1 := by
+      rw [← restr7_mulH hseed, mul_inv_cancel, Subgroup.coe_one, restr7_one hseed]
     exact Matrix.isUnit_det_of_right_inverse e1
   constructor
   · intro hx
@@ -114,14 +114,14 @@ theorem smM_zero : smM 0 = 0 := by
 theorem canon_zero : LCanon 11 7 7 0 := ⟨by positivity, fun i _ j _ => by simp⟩
 
 theorem beta_facts
-    [LySeed] :
+    (hseed : LySeed) :
     fm CFSG.KD.LyOm.BE1 = ⟨0⟩ ∧ IsUnit (fm CFSG.KD.LyOm.BE2).M.det ∧
       fm CFSG.KD.LyOm.BE3 ≠ ⟨0⟩ ∧ ¬ IsUnit (fm CFSG.KD.LyOm.BE3).M.det ∧
       IsUnit (fm CFSG.KD.LyOm.BE4).M.det ∧ fm CFSG.KD.LyOm.BE2 ≠ fm CFSG.KD.LyOm.BE4 := by
   obtain ⟨b1, b24, cI2, eI2, cI4, eI4, b3, cX, x0, xb⟩ := beta_parts
-  obtain ⟨-, -, -, c2, -⟩ := rep2
-  obtain ⟨-, -, -, c3, -⟩ := rep3
-  obtain ⟨-, -, -, c4, -⟩ := rep4
+  obtain ⟨-, -, -, c2, -⟩ := rep2 hseed
+  obtain ⟨-, -, -, c3, -⟩ := rep3 hseed
+  obtain ⟨-, -, -, c4, -⟩ := rep4 hseed
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · ext1
     rw [fm_smM, b1, smM_zero]
@@ -150,9 +150,9 @@ theorem beta_facts
     apply smM_inj c2 c4
     rw [← fm_smM, ← fm_smM, e]
 
-theorem disjoint_orbits [LySeed] {a b : LyOperator}
-    (h : ∀ g : lyH, g • a ≠ b) :
-    Disjoint (Set.toFinite (orbit lyH a)).toFinset (Set.toFinite (orbit lyH b)).toFinset := by
+theorem disjoint_orbits (hseed : LySeed) {a b : LyOperator}
+    (h : ∀ g : lyH hseed, g • a ≠ b) :
+    Disjoint (Set.toFinite (orbit (lyH hseed) a)).toFinset (Set.toFinite (orbit (lyH hseed) b)).toFinset := by
   rw [Finset.disjoint_left]
   intro x hxa hxb
   rw [Set.Finite.mem_toFinset] at hxa hxb
@@ -163,62 +163,62 @@ theorem disjoint_orbits [LySeed] {a b : LyOperator}
   rw [mul_smul, ← hg', inv_smul_smul]
 
 theorem orbit_opE
-    [LySeed] (g : lyH) : g • opE = opE := by
+    (hseed : LySeed) (g : lyH hseed) : g • opE = opE := by
   rw [Subgroup.smul_def]
-  exact lyH_le_stab g.2
+  exact lyH_le_stab hseed g.2
 
 theorem sep_of_beta
-    [LySeed] {a b : LyOperator} (h : ∀ g : lyH, g • beta a ≠ beta b) :
-    ∀ g : lyH, g • a ≠ b := by
+    (hseed : LySeed) {a b : LyOperator} (h : ∀ g : lyH hseed, g • beta a ≠ beta b) :
+    ∀ g : lyH hseed, g • a ≠ b := by
   intro g e
   apply h g
-  rw [← beta_smulH, e]
+  rw [← beta_smulH hseed, e]
 
 theorem card_lyH_ge
-    [LySeed] : 5859000000 ≤ Nat.card lyH := by
-  let ψ : lyH' →* lyK := (rhoP.comp lyH'.subtype).codRestrict lyK (fun x => ⟨x, x.2, rfl⟩)
+    (hseed : LySeed) : 5859000000 ≤ Nat.card (lyH hseed) := by
+  let ψ : lyH' hseed →* lyK hseed := ((rhoP hseed).comp (lyH' hseed).subtype).codRestrict (lyK hseed) (fun x => ⟨x, x.2, rfl⟩)
   have hψ : Function.Surjective ψ := by
     rintro ⟨_, x, hx, rfl⟩
     exact ⟨⟨x, hx⟩, rfl⟩
-  have hH' : Nat.card lyH' = Nat.card lyH :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe lyH_le_stabU).toEquiv
+  have hH' : Nat.card (lyH' hseed) = Nat.card (lyH hseed) :=
+    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (lyH_le_stabU hseed)).toEquiv
   have := Nat.card_le_card_of_surjective ψ hψ
-  have hK := card_image_ge
+  have hK := card_image_ge hseed
   omega
 
 theorem beta_rep1
-    [LySeed] : beta (gRep 1 • opE) = fm CFSG.KD.LyOm.BE1 := by
+    (hseed : LySeed) : beta (gRep hseed 1 • opE) = fm CFSG.KD.LyOm.BE1 := by
   ext1
-  rw [fm_smM, rep1.2.2.2.2]
+  rw [fm_smM, (rep1 hseed).2.2.2.2]
 
 theorem beta_rep2
-    [LySeed] : beta (gRep 2 • opE) = fm CFSG.KD.LyOm.BE2 := by
+    (hseed : LySeed) : beta (gRep hseed 2 • opE) = fm CFSG.KD.LyOm.BE2 := by
   ext1
-  rw [fm_smM, rep2.2.2.2.2]
+  rw [fm_smM, (rep2 hseed).2.2.2.2]
 
-def repOp [LySeed] (c : ℕ) : LyOperator :=
-  if c = 0 then opE else gRep c • opE
+def repOp (hseed : LySeed) (c : ℕ) : LyOperator :=
+  if c = 0 then opE else gRep hseed c • opE
 
-def subO [LySeed] (i : Fin 5) : Finset LyOperator :=
-  (Set.toFinite (orbit lyH (repOp i.val))).toFinset
+def subO (hseed : LySeed) (i : Fin 5) : Finset LyOperator :=
+  (Set.toFinite (orbit (lyH hseed) (repOp hseed i.val))).toFinset
 
-theorem card_subO [LySeed] (i : Fin 5) :
-    (subO i).card = Nat.card (orbit lyH (repOp i.val)) := by
+theorem card_subO (hseed : LySeed) (i : Fin 5) :
+    (subO hseed i).card = Nat.card (orbit (lyH hseed) (repOp hseed i.val)) := by
   unfold subO
   rw [← Set.ncard_eq_toFinset_card]
   exact (Nat.card_coe_set_eq _).symm
 
-theorem repOp_zero [LySeed] : repOp 0 = opE := ite_eq_left rfl
+theorem repOp_zero (hseed : LySeed) : repOp hseed 0 = opE := ite_eq_left rfl
 
-theorem repOp_pos [LySeed] {c : ℕ} (hc : c ≠ 0) : repOp c = gRep c • opE :=
+theorem repOp_pos (hseed : LySeed) {c : ℕ} (hc : c ≠ 0) : repOp hseed c = gRep hseed c • opE :=
   ite_eq_right hc
 
 theorem orbit_opE_eq
-    [LySeed] : orbit lyH opE = {opE} := by
+    (hseed : LySeed) : orbit (lyH hseed) opE = {opE} := by
   ext x
   constructor
   · rintro ⟨g', rfl⟩
-    exact orbit_opE g'
+    exact orbit_opE hseed g'
   · rintro rfl
     exact mem_orbit_self _
 

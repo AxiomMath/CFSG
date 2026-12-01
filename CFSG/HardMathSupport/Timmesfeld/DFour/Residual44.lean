@@ -88,23 +88,23 @@ variable {K : Type} [Field K] {d : ℕ} [NeZero d] {Q : QuadraticForm K (Fin d �
   [Fact p.Prime] [CharP K p]
 
 theorem exists_one_add_mem (hp2 : p ≠ 2) (h2 : (2 : K) ≠ 0)
-    (hab : ∃ m : ℕ, Nat.card (Abelianization (matrixIsometries Q)) = 2 ^ m)
+    (hab : ∃ m : ℕ, Nat.card (Group.Abelianization (matrixIsometries Q)) = 2 ^ m)
     {M : Module.End K (Fin d → K)} (hM : ∀ x y, polar Q (M x) y = -polar Q x (M y))
     (hMM : ∀ x, M (M x) = 0) : ∃ f : matrixDerived Q, toE f.val = 1 + M := by
   have h1 : (1 + M) * (1 - M) = 1 := by
     refine LinearMap.ext fun x => ?_
-    simp only [Module.End.mul_apply, LinearMap.add_apply, LinearMap.sub_apply,
-      Module.End.one_apply, map_sub, hMM]
+    simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.sub_apply,
+      one_apply_eq_self, map_sub, hMM]
     abel
   have h1' : (1 - M) * (1 + M) = 1 := by
     refine LinearMap.ext fun x => ?_
-    simp only [Module.End.mul_apply, LinearMap.add_apply, LinearMap.sub_apply,
-      Module.End.one_apply, map_add, hMM]
+    simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.sub_apply,
+      one_apply_eq_self, map_add, hMM]
     abel
   set A : GL (Fin d) K := glOfEnd (1 + M) (1 - M) h1 h1' with hA
   have hAE : toE A = 1 + M := toE_glOfEnd _ _ h1 h1'
   have hiso : A ∈ matrixIsometries Q := (mem_matrixIsometries_iff' Q A).2 fun v => by
-    rw [hAE, LinearMap.add_apply, Module.End.one_apply, QuadraticMap.map_add Q]
+    rw [hAE, LinearMap.add_apply, one_apply_eq_self, QuadraticMap.map_add Q]
     have hq : Q (M v) = 0 := by
       have e1 := polar_self Q (M v)
       rw [hM, hMM, polar_zero_right, neg_zero, two_smul] at e1
@@ -121,7 +121,7 @@ theorem exists_one_add_mem (hp2 : p ≠ 2) (h2 : (2 : K) ≠ 0)
     rw [toE_pow, hAE, toE_one]
     refine pow_prime_pow_eq_one (n := 2) ?_ ?_
     · refine LinearMap.ext fun x => ?_
-      simp [pow_two, Module.End.mul_apply, hMM]
+      simp [pow_two, hMM]
     · rw [pow_one]
       exact (Fact.out : p.Prime).two_le
   exact ⟨⟨A, mem_matrixDerived_of_pow_eq_one hp2 hab hiso hpow⟩, hAE⟩
@@ -133,7 +133,7 @@ theorem pow_apply_of_eq_smul {K V : Type*} [Field K] [AddCommGroup V] [Module K 
     (f ^ n) x = μ ^ n • x := by
   induction n with
   | zero => simp
-  | succ n ih => rw [pow_succ', Module.End.mul_apply, ih, map_smul, hx, smul_smul, pow_succ]
+  | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hx, smul_smul, pow_succ]
 
 section Residual
 
@@ -143,7 +143,7 @@ local notation "Q₈" => coordinateQuadPlus 4 K
 
 theorem coordinatePlusFour_facts (p : ℕ) [Fact p.Prime] [CharP K p] :
     (polarBilin Q₈).Nondegenerate ∧ (∃ v, Q₈ v ≠ 0) ∧
-      (∃ m : ℕ, Nat.card (Abelianization (matrixIsometries Q₈)) = 2 ^ m) ∧
+      (∃ m : ℕ, Nat.card (Group.Abelianization (matrixIsometries Q₈)) = 2 ^ m) ∧
       projectivePointFamilyAut Q₈ = matrixProjectiveImage Q₈ := by
   have hp : p.Prime := Fact.out
   have := Fintype.ofFinite K
@@ -198,15 +198,15 @@ theorem residual44_core (hp2 : p ≠ 2) {g : matrixProjectiveDerived Q₈} {gh :
         (Commute.one_right _)
     have h3 : (gEnd gh 1 - 1) ^ 2 = (gEnd gh 1 + 1) ^ 2 * z ^ 2 := by
       rw [← h1, hc.mul_pow, (hc.pow_pow 2 2).eq]
-    rw [← hG', h3, Module.End.mul_apply, pow_two z, Module.End.mul_apply, hw, map_zero]
+    rw [← hG', h3, mul_apply_eq_comp, pow_two z, mul_apply_eq_comp, hw, map_zero]
   have hV : finrank K (Fin (2 * 4) → K) = 8 := by simp
   obtain ⟨hz4, hd1, hd2, hker3⟩ := jordan_four_four h2 hnd hV hz ⟨p, hzp⟩ hY
   have h4 : ∀ x, z (z (z (z x))) = 0 := fun x => by
     have := congrArg (fun f => f x) hz4
-    simpa [pow_succ, Module.End.mul_apply] using this
+    simpa [pow_succ, mul_apply_eq_comp] using this
   set C : Set (matrixProjectiveDerived Q₈) := {s | s * g = g * s} with hC
   have hYsing : ∀ v ∈ LinearMap.ker (z ^ 2), Q₈ v = 0 := fun v hv => hY v (by
-    rw [LinearMap.mem_ker, pow_two, Module.End.mul_apply] at hv
+    rw [LinearMap.mem_ker, pow_two, mul_apply_eq_comp] at hv
     exact hv)
   obtain ⟨U₀, hU₀, hU₀stab⟩ := exists_maximal_family_mem hd2 hYsing
   have hCU₀ : ∀ s ∈ C, s ∈ U₀ := by
@@ -221,7 +221,7 @@ theorem residual44_core (hp2 : p ≠ 2) {g : matrixProjectiveDerived Q₈} {gh :
       rw [SetLike.mem_coe, LinearMap.mem_ker] at hw
       rw [LinearMap.mem_ker]
       have := congrArg (fun f => f w) htz.eq
-      simp only [Module.End.mul_apply, hw, map_zero] at this
+      simp only [mul_apply_eq_comp, hw, map_zero] at this
       exact this.symm
     exact Submodule.eq_of_le_of_finrank_eq hle (LinearEquiv.finrank_map_eq _ _)
   have hFbad : ¬ ∃ U ∈ projectivePointFamily Q₈, ∀ s ∈ C, s ∈ U := by
@@ -245,15 +245,15 @@ theorem residual44_core (hp2 : p ≠ 2) {g : matrixProjectiveDerived Q₈} {gh :
       rw [← hG'] at hμ
       have hμp : μ ^ p = 1 := by
         have e1 := pow_apply_of_eq_smul hμ p
-        rw [hG, Module.End.one_apply] at e1
+        rw [hG, one_apply_eq_self] at e1
         have e2 : (μ ^ p - 1) • x = 0 := by rw [sub_smul, ← e1, one_smul, sub_self]
         exact sub_eq_zero.1 ((smul_eq_zero.1 e2).resolve_right hx0')
       have hμ1 : μ = 1 := by
         have e3 : (μ - 1) ^ p = 0 := by rw [sub_pow_char, hμp, one_pow, sub_self]
         exact sub_eq_zero.1 (pow_eq_zero_iff hp.ne_zero |>.1 e3)
       have e4 := congrArg (fun f => f x) (zOf_mul_add_one h2 hodd hG)
-      simp only [Module.End.mul_apply, LinearMap.add_apply, LinearMap.sub_apply,
-        Module.End.one_apply, hμ, hμ1, one_smul, sub_self] at e4
+      simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.sub_apply,
+        one_apply_eq_self, hμ, hμ1, one_smul, sub_self] at e4
       have e5 : (2 : K) • z x = 0 := by rw [two_smul, ← map_add]; exact e4
       exact (smul_eq_zero.1 e5).resolve_left h2
     let bas := Module.finBasisOfFinrankEq K (LinearMap.ker z) hd1
@@ -265,7 +265,7 @@ theorem residual44_core (hp2 : p ≠ 2) {g : matrixProjectiveDerived Q₈} {gh :
       obtain ⟨u, hu⟩ := hker3 (bas i).2
       have hu' : z (z (z u)) = (bas i : Fin (2 * 4) → K) := by
         rw [← hu]
-        simp [pow_succ, Module.End.mul_apply]
+        simp [pow_succ]
       obtain ⟨e, he, hQe, hBe⟩ := exists_isotropic_chain h2 hnd hz h4 (hu' ▸ hb0 i)
       exact ⟨e, he.trans hu', hQe, hBe⟩
     obtain ⟨e₁, he₁, hQe₁, hBe₁⟩ := hchain 0
@@ -297,7 +297,7 @@ theorem residual44_core (hp2 : p ≠ 2) {g : matrixProjectiveDerived Q₈} {gh :
         rw [ht, add_mul, mul_add, one_mul, mul_one, hMz]
       obtain ⟨μ, hμ⟩ := heig t htz
       refine ⟨μ, ?_⟩
-      rw [ht, LinearMap.add_apply, Module.End.one_apply, chainMap_of_ker hz hzx] at hμ
+      rw [ht, LinearMap.add_apply, one_apply_eq_self, chainMap_of_ker hz hzx] at hμ
       exact hμ
     obtain ⟨μ₁, h₁⟩ := hunip e₁ hQe₁ hBe₁
     obtain ⟨μ₂, h₂⟩ := hunip e₂ hQe₂ hBe₂

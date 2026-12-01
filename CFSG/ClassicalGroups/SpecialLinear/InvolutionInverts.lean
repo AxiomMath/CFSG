@@ -510,7 +510,10 @@ private theorem nonempty_fin_of_orderOf_eq_two {K : Type} [Field K] {n : ℕ}
     by_contra hn
     exact h ⟨⟨0, Nat.pos_of_ne_zero hn⟩⟩
   subst hn
-  have h1 : d = 1 := Subsingleton.elim d 1
+  have h1 : d = 1 := by
+    have : Subsingleton (StatedSL 0 K) := inferInstance
+    have : Subsingleton (StatedProj (StatedSL 0 K)) := Quotient.instSubsingletonQuotient _
+    exact Subsingleton.elim d 1
   rw [h1, orderOf_one] at hd
   omega
 

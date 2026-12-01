@@ -50,11 +50,11 @@ theorem exists_plane_reflection (hodd : Odd (Nat.card K)) {Q : QuadraticForm K W
     rw [show reflect Q (e i₀) * (reflect Q (e i₀) * reflect Q (e i₁)) * reflect Q (e i₁) =
       (reflect Q (e i₀) * reflect Q (e i₀)) * (reflect Q (e i₁) * reflect Q (e i₁)) by group,
       reflect_mul_self, reflect_mul_self, one_mul]
-  · rw [LinearEquiv.mul_apply, reflect_apply_of_polar_eq_zero (horth i₁ i₀ h01.symm),
+  · rw [mul_apply_eq_comp, reflect_apply_of_polar_eq_zero (horth i₁ i₀ h01.symm),
       reflect_apply (by rw [hQ₀]; exact one_ne_zero), OddClassSelector.polar_self_eq, hQ₀]
     rw [mul_one, div_one, two_smul]
     abel
-  · rw [LinearEquiv.mul_apply, reflect_apply_of_polar_eq_zero (horth i₁ i₂ h12),
+  · rw [mul_apply_eq_comp, reflect_apply_of_polar_eq_zero (horth i₁ i₂ h12),
       reflect_apply_of_polar_eq_zero (horth i₀ i₂ h02)]
 
 section Det

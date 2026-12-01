@@ -190,13 +190,13 @@ theorem trX_inf_cen (e : ↥L ≃* ↥A) (X : Subgroup G) {g : G} (hg : g ∈ L)
     have h2 := Subgroup.mem_centralizer_singleton_iff.1 hx2
     have : x * ⟨g, hg⟩ = ⟨g, hg⟩ * x := Subtype.ext h2
     have h3 := congrArg (fun w : ↥L => ((e w : ↥A) : H)) this
-    simpa [map_mul] using h3
+    exact (commute_iff_eq _ _).2 (by simpa [map_mul] using h3)
   · rintro ⟨⟨x, hx, rfl⟩, hc⟩
     refine ⟨x, ⟨hx, ?_⟩, rfl⟩
     refine Subgroup.mem_centralizer_singleton_iff.2 ?_
     have h1 : e (⟨g, hg⟩ * x) = e (x * ⟨g, hg⟩) := by
       apply Subtype.ext
-      simpa [map_mul] using hc.symm
+      simpa [map_mul] using hc.symm.eq
     have := e.injective h1
     exact (congrArg Subtype.val this).symm
 

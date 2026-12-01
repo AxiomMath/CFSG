@@ -16,7 +16,8 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.A6.I1435Chev.Four
 open Subgroup Matrix CFSG.Open CFSG.Assembly.LowTwoRank
 open CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureHeis (diagGL coe_diagGL det_diagGL)
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl (pairMat pairMat_one pairMat_mul
-  pairMat_transpose pairMat_apply_pair pairMat_apply_of_ne isSupp_pairMat pairGL coe_pairGL)
+  pairMat_transpose pairMat_apply_pair pairMat_apply_of_ne pairMat_apply_fst pairMat_apply_snd
+  isSupp_pairMat pairGL coe_pairGL)
 open CFSG.LocalAnalysis.RankThreeTheoremC.A6.I1435 (isPSolvable_of_equiv)
 
 section PairMat
@@ -67,8 +68,29 @@ omit [Fintype ι] in
 theorem pairMat_map (g : Matrix (Fin 2) (Fin 2) R) {φ : R → R} (h0 : φ 0 = 0) (h1 : φ 1 = 1) :
     (pairMat a b g).map φ = pairMat a b (g.map φ) := by
   ext x y
-  simp only [Matrix.map_apply, pairMat, of_apply, one_apply]
-  split_ifs <;> simp_all
+  rw [Matrix.map_apply]
+  by_cases hxa : x = a
+  · rw [hxa, pairMat_apply_fst, pairMat_apply_fst]
+    by_cases hya : y = a
+    · subst hya; simp
+    · rw [ite_eq_right hya, ite_eq_right hya]
+      by_cases hyb : y = b
+      · subst hyb; simp
+      · rw [ite_eq_right hyb, ite_eq_right hyb, h0]
+  · by_cases hxb : x = b
+    · have hab : a ≠ b := fun h => hxa (hxb.trans h.symm)
+      rw [hxb, pairMat_apply_snd hab, pairMat_apply_snd hab]
+      by_cases hya : y = a
+      · subst hya; simp
+      · rw [ite_eq_right hya, ite_eq_right hya]
+        by_cases hyb : y = b
+        · subst hyb; simp
+        · rw [ite_eq_right hyb, ite_eq_right hyb, h0]
+    · rw [pairMat_apply_of_ne hxa hxb, pairMat_apply_of_ne hxa hxb]
+      by_cases hxy : x = y
+      · rw [hxy] at *
+        simp [h1]
+      · rw [Matrix.one_apply_ne hxy, h0]
 
 end PairMat
 

@@ -364,7 +364,7 @@ theorem K_comm_W (D : C.PiData) (hW0 : Nat.card ↥(blockZ X) ≤ 2) {k w : G} (
     exact h3
   set W' : Subgroup G := blockU X ⊓ Subgroup.centralizer ({k} : Set G) with hW'
   have hmemW' : ∀ g, g ∈ W' ↔ g ∈ blockU X ∧ g * k = k * g := fun g => by
-    rw [hW', Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+    rw [hW', Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hZW' : blockZ X ≤ W' := by
     intro z hz
     rw [hmemW']

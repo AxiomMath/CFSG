@@ -29,20 +29,23 @@ private theorem padicValNat_pow_two_mul_sub_one_3a (hx : 3 ∣ x + 1) (hx2 : 2 �
   have hnd : ¬ 3 ∣ x ^ 2 := fun h => by
     have := Nat.prime_three.dvd_of_dvd_pow h
     omega
-  have h := padicValNat.pow_sub_pow (p := 3) (x := x ^ 2) (y := 1) (by decide) hlt hdvd hnd hi
+  have h := Nat.multiplicity_pow_sub_pow (p := 3) (x := x ^ 2) (y := 1) (by decide) hlt hdvd hnd hi
   rw [one_pow, ← pow_mul] at h
-  rw [h, sq_sub_one_eq_3a hx1, padicValNat.mul (by omega) (by omega),
-    padicValNat.eq_zero_of_not_dvd (show ¬ 3 ∣ x - 1 by omega), add_zero]
+  simp only [Nat.padicValNat_def]
+  rw [h, sq_sub_one_eq_3a hx1, Nat.multiplicity_mul (by omega) (by omega),
+    multiplicity_eq_zero_of_not_dvd (show ¬ 3 ∣ x - 1 by omega), add_zero]
 
 private theorem padicValNat_pow_add_one_3a (hx : 3 ∣ x + 1) {k : ℕ} (hk : Odd k) :
     padicValNat 3 (x ^ k + 1) = padicValNat 3 (x + 1) + padicValNat 3 k := by
-  have h := padicValNat.pow_add_pow (p := 3) (x := x) (y := 1) (by decide) hx (by omega) hk
-  rwa [one_pow] at h
+  have h := Nat.multiplicity_pow_add_pow (p := 3) (x := x) (y := 1) (by decide) hx (by omega) hk
+  simpa [one_pow, Nat.padicValNat_def] using h
 
 private theorem padicValNat_pow_3a (hx : 3 ∣ x + 1) (k : ℕ) : padicValNat 3 (x ^ k) = 0 :=
-  padicValNat.eq_zero_of_not_dvd fun h => by
-    have := Nat.prime_three.dvd_of_dvd_pow h
-    omega
+  by
+    rw [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd fun h => by
+      have := Nat.prime_three.dvd_of_dvd_pow h
+      omega
 
 private theorem pow_two_mul_sub_one_ne_zero_3a (hx2 : 2 ≤ x) {i : ℕ} (hi : i ≠ 0) :
     x ^ (2 * i) - 1 ≠ 0 :=
@@ -51,17 +54,23 @@ private theorem pow_two_mul_sub_one_ne_zero_3a (hx2 : 2 ≤ x) {i : ℕ} (hi : i
 private theorem padicValNat_small_3a :
     padicValNat 3 1 = 0 ∧ padicValNat 3 2 = 0 ∧ padicValNat 3 3 = 1 ∧ padicValNat 3 4 = 0 ∧
       padicValNat 3 5 = 0 :=
-  ⟨padicValNat_one_right 3, padicValNat.eq_zero_of_not_dvd (by norm_num), padicValNat.self (by norm_num),
-    padicValNat.eq_zero_of_not_dvd (by norm_num), padicValNat.eq_zero_of_not_dvd (by norm_num)⟩
+  by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · rw [Nat.padicValNat_def]; exact multiplicity_one_right
+  · rw [Nat.padicValNat_def]; exact multiplicity_eq_zero_of_not_dvd (by norm_num)
+  · rw [Nat.padicValNat_def]; exact Nat.multiplicity_self (by norm_num)
+  · rw [Nat.padicValNat_def]; exact multiplicity_eq_zero_of_not_dvd (by norm_num)
+  · rw [Nat.padicValNat_def]; exact multiplicity_eq_zero_of_not_dvd (by norm_num)
 
 private theorem padicValNat_mul_six_3a {a b c d e f : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0)
     (hd : d ≠ 0) (he : e ≠ 0) (hf : f ≠ 0) :
     padicValNat 3 (a * (b * (c * (d * (e * f))))) = padicValNat 3 a + padicValNat 3 b +
       padicValNat 3 c + padicValNat 3 d + padicValNat 3 e + padicValNat 3 f := by
-  rw [padicValNat.mul ha (mul_ne_zero hb (mul_ne_zero hc (mul_ne_zero hd (mul_ne_zero he hf)))),
-    padicValNat.mul hb (mul_ne_zero hc (mul_ne_zero hd (mul_ne_zero he hf))),
-    padicValNat.mul hc (mul_ne_zero hd (mul_ne_zero he hf)), padicValNat.mul hd (mul_ne_zero he hf),
-    padicValNat.mul he hf]
+  simp only [Nat.padicValNat_def]
+  rw [Nat.multiplicity_mul ha (mul_ne_zero hb (mul_ne_zero hc (mul_ne_zero hd (mul_ne_zero he hf)))),
+    Nat.multiplicity_mul hb (mul_ne_zero hc (mul_ne_zero hd (mul_ne_zero he hf))),
+    Nat.multiplicity_mul hc (mul_ne_zero hd (mul_ne_zero he hf)),
+    Nat.multiplicity_mul hd (mul_ne_zero he hf), Nat.multiplicity_mul he hf]
   ring
 
 end LTE
@@ -158,14 +167,23 @@ theorem padicValNat_ordTwistedA_five {Q : ℕ} (hQ2 : 2 ≤ Q) (h3 : 3 ∣ Q + 1
     have hhi : ¬ 3 ^ 2 ∣ Nat.gcd 6 (Q + 1) := fun h => by
       have := h.trans (Nat.gcd_dvd_left 6 (Q + 1))
       norm_num at this
-    have := (padicValNat_dvd_iff_le hd0).mp hlo
-    have := mt (padicValNat_dvd_iff_le hd0).mpr hhi
+    have hlo' : 1 ≤ multiplicity 3 (Nat.gcd 6 (Q + 1)) := (multiplicity_dvd_iff_le hd0).mp hlo
+    have hhi' : ¬ 2 ≤ multiplicity 3 (Nat.gcd 6 (Q + 1)) :=
+      mt (multiplicity_dvd_iff_le hd0).mpr hhi
+    rw [Nat.padicValNat_def]
     omega
+  have hmul : padicValNat 3 (ordTwistedA 5 Q * Nat.gcd 6 (Q + 1)) =
+      padicValNat 3 (ordTwistedA 5 Q) + padicValNat 3 (Nat.gcd 6 (Q + 1)) := by
+    simp only [Nat.padicValNat_def]
+    rw [Nat.multiplicity_mul hU0 hd0]
+  have hone : padicValNat 3 1 = 0 := by
+    rw [Nat.padicValNat_def]
+    exact multiplicity_one_right
   have hval := congrArg (padicValNat 3) he
-  rw [padicValNat.mul hU0 hd0, hd, padicValNat_mul_six_3a hQ0 (hz one_ne_zero) h30
+  rw [hmul, hd, padicValNat_mul_six_3a hQ0 (hz one_ne_zero) h30
     (hz two_ne_zero) h50 (hz three_ne_zero), padicValNat_pow_3a h3,
     padicValNat_pow_add_one_3a h3 (by decide), padicValNat_pow_add_one_3a h3 (by decide),
-    hv one_ne_zero, hv two_ne_zero, hv three_ne_zero, padicValNat_one_right, h2, h3', h5] at hval
+    hv one_ne_zero, hv two_ne_zero, hv three_ne_zero, hone, h2, h3', h5] at hval
   exact ⟨hU0, by omega⟩
 
 private theorem odd_of_three_dvd_3a {n : ℕ} (h : 3 ∣ 2 ^ n + 1) : Odd n := by
@@ -195,8 +213,9 @@ private theorem setup_3a {g n : ℕ} (hg : 1 ≤ g) (hgn : g ∣ n) (hn : 3 ∣ 
       _ ≤ 2 ^ (g * c) := Nat.pow_le_pow_right two_pos (by
           have := hc.pos
           nlinarith)
-  · exact (padicValNat_dvd_iff_le (p := 3) (Nat.add_one_ne_zero _)).mp
-      ((pow_padicValNat_dvd (p := 3)).trans hqQ)
+  · simp only [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le (Nat.add_one_ne_zero _)).mp
+      ((pow_multiplicity_dvd 3 (2 ^ g + 1)).trans hqQ)
 
 theorem not_three_mul_ordTwistedA_five_dvd_ordBC_five {g n : ℕ} (hg : 1 ≤ g) (hgn : g ∣ n)
     (hn : 3 ∣ 2 ^ n + 1) : ¬ 3 * ordTwistedA 5 (2 ^ n) ∣ ordBC 5 (2 ^ g) := by
@@ -204,8 +223,10 @@ theorem not_three_mul_ordTwistedA_five_dvd_ordBC_five {g n : ℕ} (hg : 1 ≤ g)
   obtain ⟨hqe, hq2, hq3, hQ2, hab⟩ := setup_3a hg hgn hn
   obtain ⟨hR0, hR⟩ := padicValNat_ordBC_five hqe hq2 hq3
   obtain ⟨hU0, hU⟩ := padicValNat_ordTwistedA_five hQ2 hn
-  have hle := (padicValNat_dvd_iff_le (p := 3) hR0).mp ((pow_padicValNat_dvd (p := 3)).trans hdvd)
-  rw [padicValNat.mul (by norm_num) hU0, padicValNat.self (by norm_num), hU, hR] at hle
+  have hle := (multiplicity_dvd_iff_le hR0).mp
+    ((pow_multiplicity_dvd 3 (3 * ordTwistedA 5 (2 ^ n))).trans hdvd)
+  rw [Nat.multiplicity_mul (by norm_num) hU0, Nat.multiplicity_self (p := 3) (by norm_num)] at hle
+  simp only [Nat.padicValNat_def] at hU hR hab
   omega
 
 theorem not_three_mul_ordTwistedA_five_dvd_ordTwistedD_five {g n : ℕ} (hg : 1 ≤ g)
@@ -214,8 +235,10 @@ theorem not_three_mul_ordTwistedA_five_dvd_ordTwistedD_five {g n : ℕ} (hg : 1 
   obtain ⟨hqe, hq2, hq3, hQ2, hab⟩ := setup_3a hg hgn hn
   obtain ⟨hR0, hR⟩ := padicValNat_ordTwistedD_five hqe hq2 hq3
   obtain ⟨hU0, hU⟩ := padicValNat_ordTwistedA_five hQ2 hn
-  have hle := (padicValNat_dvd_iff_le (p := 3) hR0).mp ((pow_padicValNat_dvd (p := 3)).trans hdvd)
-  rw [padicValNat.mul (by norm_num) hU0, padicValNat.self (by norm_num), hU, hR] at hle
+  have hle := (multiplicity_dvd_iff_le hR0).mp
+    ((pow_multiplicity_dvd 3 (3 * ordTwistedA 5 (2 ^ n))).trans hdvd)
+  rw [Nat.multiplicity_mul (by norm_num) hU0, Nat.multiplicity_self (p := 3) (by norm_num)] at hle
+  simp only [Nat.padicValNat_def] at hU hR hab
   omega
 
 end CFSG.StandardType.SCFourCover

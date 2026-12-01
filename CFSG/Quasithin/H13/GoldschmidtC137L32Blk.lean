@@ -33,8 +33,8 @@ theorem card_eq_two_of_card_SL3 {F : Type} [Field F] [Finite F]
     Matrix.SpecialLinearGroup (Fin 3) F ≃* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2) :=
   MonoidHom.toMulEquiv (Matrix.SpecialLinearGroup.map σ.toRingHom)
     (Matrix.SpecialLinearGroup.map σ.symm.toRingHom)
-    (by ext A : 1; apply Subtype.ext; ext i j; simp [Matrix.SpecialLinearGroup.map_apply_coe])
-    (by ext A : 1; apply Subtype.ext; ext i j; simp [Matrix.SpecialLinearGroup.map_apply_coe])
+    (by ext A : 1; apply Subtype.ext; ext i j; simp)
+    (by ext A : 1; apply Subtype.ext; ext i j; simp)
 
 @[expose] noncomputable def statedSLMap {F : Type} [Field F] (σ : F ≃+* ZMod 2) :
     StatedSL 3 F ≃* StatedSL 3 (ZMod 2) :=

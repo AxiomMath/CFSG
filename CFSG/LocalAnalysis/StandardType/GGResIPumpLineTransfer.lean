@@ -155,7 +155,7 @@ private theorem ggPumpLine_centralizer_card
 
 theorem ggPumpLineThreeInput_of_row
     (hRig : GGLabelRigidInput)
-    {G : Type} [Group G] [Finite G] [Fact (Nat.Prime 3)]
+    {G : Type} [Group G] [Finite G]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
     (hH : GGResHyp 3 B Bs x L D J y K)
     {T : GGResLineJType} (hJT : GGResLineJDatum 3 Bs J T)
@@ -230,7 +230,7 @@ theorem ggPumpLineThreeInput_of_row
 theorem ggPumpLineThreeInput_of_label
     (hTP : GGNbrTablePNbrInputI1On GGRegimeLine) (hRig : GGLabelRigidInput)
     (hRk : GGTwE6ThreeNbrRankInput)
-    {G : Type} [Group G] [Finite G] [Fact (Nat.Prime 3)]
+    {G : Type} [Group G] [Finite G]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
     (hH : GGResHyp 3 B Bs x L D J y K)
     {T : GGResLineJType} (hJT : GGResLineJDatum 3 Bs J T)

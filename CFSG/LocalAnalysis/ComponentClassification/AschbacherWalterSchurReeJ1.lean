@@ -66,8 +66,8 @@ theorem ordRee_ne_2520 (m : ℕ) : ordRee (3 ^ (2 * m + 1)) ≠ 2520 := by
 theorem padicValNat_three_pow_mul {a B : ℕ} (hB : ¬ 3 ∣ B) : padicValNat 3 (3 ^ a * B) = a := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hB0 : B ≠ 0 := fun h0 => hB (h0 ▸ dvd_zero 3)
-  rw [padicValNat.mul (pow_ne_zero _ (by norm_num)) hB0, padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd hB, add_zero]
+  rw [Nat.padicValNat_def, Nat.multiplicity_mul (pow_ne_zero _ (by norm_num)) hB0,
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hB, add_zero]
 
 theorem ree_size_lt {T Q r : ℤ} (hT : 27 ≤ T) (hQ : Q = T ^ 3) (hr : Q - 1 ≤ r) :
     2 * Q * (Q + 1) * (T - 1) < r * (r ^ 2 - 1) := by

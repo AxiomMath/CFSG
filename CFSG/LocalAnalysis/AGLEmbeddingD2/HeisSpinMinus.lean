@@ -407,7 +407,7 @@ theorem Intertw.one : Intertw (b := b) (c := c) p 1 1 := by
 theorem Intertw.mul {g h : spinGroup (quadMinus n F b c)} {A B : Matrix (Fin 4) (Fin 4) F}
     (hg : Intertw p g A) (hh : Intertw p h B) : Intertw p (g * h) (A * B) := by
   intro w a
-  rw [map_mul, LinearEquiv.mul_apply, hg, ← Matrix.mulVec_mulVec]
+  rw [map_mul, mul_apply_eq_comp, hg, ← Matrix.mulVec_mulVec]
   congr 2
   funext j
   exact hh w j

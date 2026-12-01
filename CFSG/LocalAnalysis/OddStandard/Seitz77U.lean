@@ -406,7 +406,7 @@ theorem exists_ringEquiv_of_additive_mul (f : F → F) (hadd : ∀ x y, f (x + y
   have hg : Function.Bijective g := by
     refine ⟨fun x y hxy => hinj ?_, fun y => ?_⟩
     · have : f x / f 1 = f y / f 1 := hxy
-      exact (div_left_inj' h1).1 this
+      exact (div_left_inj₀ h1).1 this
     · obtain ⟨x, hx⟩ := hsurj (y * f 1)
       exact ⟨x, by show f x / f 1 = y; rw [hx, mul_div_cancel_right₀ _ h1]⟩
   refine ⟨RingEquiv.ofBijective g hg, fun x => ?_⟩

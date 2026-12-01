@@ -50,7 +50,7 @@ theorem commutatorElement_mem_of_normal {N : Subgroup Q} [N.Normal] {g b : Q} (h
     ⁅g, b⁆ ∈ N := by
   have h1 : ⁅g, b⁆ = (g * b * g⁻¹) * b⁻¹ := by simp only [commutatorElement_def]
   rw [h1]
-  exact N.mul_mem (Subgroup.Normal.conj_mem inferInstance b hb g) (N.inv_mem hb)
+  exact N.mul_mem (Subgroup.Normal.conj_mem (H := N) b hb g) (N.inv_mem hb)
 
 end Helpers
 
@@ -140,7 +140,7 @@ theorem twoResidual_le_conjClosure_of_eTwo {S B : Subgroup Q} (h : ETwo Q S B) :
       have hcX : c ∈ X.map (QuotientGroup.mk' R) := by
         have h1 : c = (z * b * z⁻¹) * b⁻¹ := rfl
         rw [h1]
-        exact Subgroup.mul_mem _ (Subgroup.Normal.conj_mem hXbar b hbX z) (Subgroup.inv_mem _ hbX)
+        exact Subgroup.mul_mem _ (Subgroup.Normal.conj_mem b hbX z) (Subgroup.inv_mem _ hbX)
       have hcv : c = z * v := by simp only [hc, hv]; group
       have hyc : ⁅y, c⁆ = ⁅y, z⁆ := by
         rw [hcv]
@@ -159,7 +159,7 @@ theorem twoResidual_le_conjClosure_of_eTwo {S B : Subgroup Q} (h : ETwo Q S B) :
     refine iSup₂_le fun t _ x hx => ?_
     have hx' : t⁻¹ * x * t ∈ L := mem_conjSub_iff.mp hx
     have := hLX hx'
-    have h2 := Subgroup.Normal.conj_mem hXbar _ this t
+    have h2 := Subgroup.Normal.conj_mem _ this t
     simpa [mul_assoc] using h2
   have hoE : oInftyE Q ≤ X ⊔ R := by
     intro m hm

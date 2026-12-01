@@ -78,13 +78,13 @@ theorem center_commutator_statedSp_two (hK : Nat.card K = 2) :
     refine ⟨?_⟩
     rintro _ ⟨z, hz, rfl⟩ g
     have hmem : g * (z : StatedSp 2 K) * g⁻¹ ∈ G' :=
-      Subgroup.Normal.conj_mem inferInstance (z : StatedSp 2 K) z.2 g
+      (inferInstance : G'.Normal).conj_mem (z : StatedSp 2 K) z.2 g
     refine ⟨⟨g * (z : StatedSp 2 K) * g⁻¹, hmem⟩, ?_, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_center_iff]
     intro w
     apply Subtype.ext
     have hgw : g⁻¹ * (w : StatedSp 2 K) * g ∈ G' :=
-      Subgroup.Normal.conj_mem inferInstance (w : StatedSp 2 K) w.2 g⁻¹
+      (inferInstance : G'.Normal).conj_mem (w : StatedSp 2 K) w.2 g⁻¹
     have hc := Subgroup.mem_center_iff.mp hz ⟨_, hgw⟩
     have hc' := congrArg Subtype.val hc
     simp only [Subgroup.coe_mul] at hc' ⊢

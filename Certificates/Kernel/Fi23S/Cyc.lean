@@ -97,12 +97,12 @@ theorem cycLen_eq (P R : Table) (q : Nat) :
     Nat.reduceSub, Nat.reduceAdd, Nat.reduceDiv]
   split
   · rename_i r heq
-    try simp only [Id.run] at heq
+    simp only [Id.run] at heq
     rw [hl] at heq
     split_ifs at heq with h0;
       first | exact (Option.some.inj heq).symm
   · rename_i heq
-    try simp only [Id.run] at heq
+    simp only [Id.run] at heq
     rw [hl] at heq
     split_ifs at heq with h0; first | exact h0.symm
 

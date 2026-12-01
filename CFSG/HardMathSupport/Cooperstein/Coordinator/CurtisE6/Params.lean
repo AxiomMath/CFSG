@@ -6,9 +6,6 @@ public import CFSG.LocalAnalysis.StandardType.GGLayerCenterCyclicExcSix
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisE6.Lift
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisE6.OuterType
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 public noncomputable section
 
 namespace CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisE6
@@ -56,6 +53,7 @@ section Outer
 variable {L : Type} [Group L] [Finite L] (D : HatData K L) {n : ℕ}
   {k : Type} [Field k] [Algebra K k] [CharP k 2] {m : ℕ}
 
+omit [Finite L] in
 theorem outer_type_L (hK : Nat.card K = 2 ^ n) {ρ : Representation k L (Fin m → k)} (hρ : IsSimpleRep ρ)
     {y : Fin m → k} {χ : ↥(e6Data_valid.minGroup K) → k} {J : Finset N6}
     (ht : IsCoverType (e6CoverRankOne K) (ρ.comp D.π) y χ J)
@@ -85,6 +83,7 @@ section OuterParams
 variable {W : Type} [CommGroup W] [Finite W] {L : Subgroup (MulAut W)} [Finite ↥L] {n : ℕ}
   {k : Type} [Field k] [Algebra K k] [CharP k 2] {m : ℕ}
 
+omit [Finite W] [Finite ↥L] in
 theorem outer_params (hK : Nat.card K = 2 ^ n)
     (eS : (↥L ⧸ Subgroup.center ↥L) ≃* ↥(adjointGroup .E6 K))
     (D : HatData K ↥L) (hDf : ∀ x, D.f x = eS (QuotientGroup.mk x))
@@ -128,7 +127,7 @@ theorem outer_params (hK : Nat.card K = 2 ^ n)
     show ρ g0⁻¹ (ρ (X1.conjAut L hb s) (ρ g0 (ρ g0⁻¹ (B v)))) = ρ g0⁻¹ (B (ρ s v))
     rw [e2]
     have := congrArg (fun T : Module.End k (Fin m → k) => T v) (hBρ s)
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [this]
   obtain ⟨h1, h2⟩ := outer_type_L D hK hρ ht a σ ε φ' hφ B' hB'
   exact ⟨g, a, σ, ε, hαe, h1, h2⟩

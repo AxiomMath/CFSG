@@ -313,7 +313,9 @@ private theorem false_of_inner {r : RM} (hr : (r : Equiv.Perm (Fin 120)) ∈ onX
     rw [this, map_one]
   have hoa : orderOf a = 2 := orderOf_eq_prime (by rw [sq]; exact ha2) ha1
   have hcomm : xEquivS x ∈ centralizer ({a} : Set CFSG.ComponentClassification.PSL3Four.S) := by
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff]
+    change xEquivS x * a = a * xEquivS x
+    rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (congrArg Subtype.val hrx).symm
   have hdvd := orderOf_dvd_natCard (⟨_, hcomm⟩ :

@@ -59,7 +59,7 @@ theorem spDer_transitive (hβ : β.IsAlt) (hnd : β.Nondegenerate) {u v : U} (hu
       vec_add_self, zero_add]
   refine ⟨spTransvection β hβ (w + v) * spTransvection β hβ (u + w),
     spTransvection_mul_mem_spDer hβ h2 h1, ?_⟩
-  rw [LinearEquiv.mul_apply, e1, e2]
+  rw [mul_apply_eq_comp, e1, e2]
 
 theorem transitive_of_a6Pair [FiniteDimensional (ZMod 2) U] {X E₀ : Subgroup (U ≃ₗ[ZMod 2] U)}
     {a : U} (hA : A6Pair X E₀ a) (ha : a ≠ 0) {v : U} (hv : v ≠ 0) : ∃ x ∈ X, x a = v := by

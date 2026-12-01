@@ -150,7 +150,7 @@ theorem heisX_lowerCentralSeries_two :
     (⊤ : Subgroup (heisX hK)).lowerCentralSeries 2 = ⊥ := by
   have hcomm : commutator (heisX hK) ≤ Subgroup.center (heisX hK) := by
     intro x hx
-    exact mem_center_of_heisTheta hK (Abelianization.commutator_subset_ker (heisTheta hK) hx)
+    exact mem_center_of_heisTheta hK (Group.Abelianization.commutator_le_ker (heisTheta hK) hx)
   rw [Subgroup.lowerCentralSeries_succ, Subgroup.lowerCentralSeries_succ,
     Subgroup.lowerCentralSeries_zero, eq_bot_iff, Subgroup.commutator_le]
   intro g hg h _

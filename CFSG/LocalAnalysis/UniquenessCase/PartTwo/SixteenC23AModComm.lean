@@ -193,7 +193,7 @@ theorem c23a_rk_le_three_mul_commSub [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
     unfold rk
     rw [← Nat.card_congr (Additive.toMul : Additive ↥E ≃ ↥E)]
     rw [Module.natCard_eq_pow_finrank (K := ZMod 2) (V := Additive ↥E), Nat.card_zmod]
-    rw [padicValNat.prime_pow]
+    rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rw [hrkE]
   exact hbound.trans (Nat.mul_le_mul_left 3 hrange)
 
@@ -241,8 +241,9 @@ theorem c23a_two_le_rk_commSub [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {L : Subgr
   have h3 := c23a_rk_le_three_mul_commSub hV h (pow_mem hl _) ha2 ha1
   have hrkE : rk ↥E = 3 + rk ↥Z := by
     unfold rk
-    rw [c23a_card_block h, padicValNat.mul (by norm_num) Nat.card_pos.ne',
-      padicValNat.prime_pow]
+    rw [c23a_card_block h, Nat.padicValNat_def,
+      multiplicity_base_pow_mul (by norm_num) Nat.card_pos.ne' 3, Nat.padicValNat_def]
+    omega
   have hZpos : rk ↥Z ≠ 0 := fun h0 => hZ ((rk_eq_zero_iff hV).1 h0)
   exact (show 2 ≤ rk ↥(commSub E (Subgroup.zpowers (l ^ 2 ^ k))) by omega).trans
     (rk_mono hle)

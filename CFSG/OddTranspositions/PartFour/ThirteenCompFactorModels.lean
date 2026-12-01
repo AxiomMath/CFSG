@@ -72,7 +72,7 @@ theorem of_commute {Y : Type} [Group Y] (h : ∀ a b : Y, a * b = b * a) : OddTr
 
 theorem of_commutator {Y : Type} [Group Y] (h : OddTranspFactors ↥(commutator Y)) :
     OddTranspFactors Y :=
-  of_normal (commutator Y) h (of_commute fun a b => mul_comm (G := Abelianization Y) a b)
+  of_normal (commutator Y) h (of_commute fun a b => mul_comm (G := Group.Abelianization Y) a b)
 
 theorem of_index_two {Y : Type} [Group Y] [Finite Y] (A : Subgroup Y) (hidx : A.index = 2)
     (hA : OddTranspFactors ↥A) : OddTranspFactors Y := by

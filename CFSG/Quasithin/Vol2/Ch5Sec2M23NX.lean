@@ -217,9 +217,10 @@ theorem exists_card_nine_le_centralizer {M M2 : Subgroup G}
     refine Subgroup.mem_inf.mpr ⟨hEM q.2, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hx'Q : x' ∈ (Q : Subgroup ↥E) := hQ (Subgroup.mem_zpowers x')
-    have := hcomm ⟨q, hq⟩ ⟨x', hx'Q⟩
-    have := congrArg (fun z : ↥(Q : Subgroup ↥E) => ((z : ↥E) : G)) this
-    simpa using this
+    have h1 : (q : G) * x = x * (q : G) := by
+      simpa using congrArg (fun z : ↥(Q : Subgroup ↥E) => ((z : ↥E) : G))
+        (hcomm ⟨q, hq⟩ ⟨x', hx'Q⟩)
+    exact h1
   · rw [Subgroup.card_map_of_injective E.subtype_injective, hcardQ]
 
 theorem exists_le_centralizer_dvd_card {M L M2 : Subgroup G}

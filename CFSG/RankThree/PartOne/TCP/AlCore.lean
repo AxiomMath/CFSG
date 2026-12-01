@@ -189,7 +189,7 @@ theorem psp_clauseA_core {p f₀ : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hf₀ : 
       Subgroup.centralizer ({x} : Set (StatedSp 2 K)) := by
     intro τ
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp (hD₀C τ.2)
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hx₀, ← map_mul, ← map_mul, h1]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hx₀, ← map_mul, ← map_mul, h1]
   have hord2 : ∀ τ : ↥D₀, τ * τ = 1 → τ ≠ 1 →
       orderOf (j (τ : StatedSp 2 (descentField σ))) = 2 := by
     intro τ h1 h2
@@ -265,7 +265,7 @@ theorem psp_clauseA_core {p f₀ : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hf₀ : 
       obtain ⟨g₀, rfl⟩ := exists_subfieldSpHom_eq (hfix g hg)
       refine ⟨g₀, ?_, rfl⟩
       have h2 := Subgroup.mem_centralizer_singleton_iff.mp (hDC hg)
-      rw [← hx₀, ← map_mul, ← map_mul] at h2
+      rw [commute_iff_eq, ← hx₀, ← map_mul, ← map_mul] at h2
       exact Subgroup.mem_centralizer_singleton_iff.mpr (hjinj h2)
     have hDle : spPull x (b.1 : K[X]) ≤ D₀.map j := by
       rw [← hperf]

@@ -85,17 +85,17 @@ theorem fixP_map_conj (A : Γ →* (X ≃ₗ[K] X)) (H : Subgroup Γ) (g : Γ) :
     · have hmem : g * s * g⁻¹ ∈ H.map (MulAut.conj g).toMonoidHom :=
         ⟨s, hs, by simp [MulAut.conj_apply]⟩
       have h1 := hv _ hmem
-      rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h1
+      rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp] at h1
       apply (A g).injective
-      rw [h1, ← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+      rw [h1, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
       rfl
     · show A g (A g⁻¹ v) = v
-      rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
       rfl
   · rintro ⟨w, hw, rfl⟩ p ⟨s, hs, rfl⟩
     show A (g * s * g⁻¹) (A g w) = A g w
     have e : g * s * g⁻¹ * g = g * s := by group
-    rw [← LinearEquiv.mul_apply, ← map_mul, e, map_mul, LinearEquiv.mul_apply, hw s hs]
+    rw [← mul_apply_eq_comp, ← map_mul, e, map_mul, mul_apply_eq_comp, hw s hs]
 
 theorem coe_smul_sylow (S : Sylow 2 Γ) (g : Γ) :
     ((g • S : Sylow 2 Γ) : Subgroup Γ) = (S : Subgroup Γ).map (MulAut.conj g).toMonoidHom := by

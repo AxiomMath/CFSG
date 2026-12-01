@@ -332,7 +332,7 @@ private def conjW (W : Subgroup G) (g : G) (hg : g ∈ Subgroup.normalizer (W : 
   map_mul' a b := Subtype.ext (by simp only [Subgroup.coe_mul]; group)
 
 private theorem mem_abKernel_aux [Finite G] {r : ℕ} [Fact r.Prime] (hr2 : r ≠ 2) {W : Subgroup G}
-    [Module (ZMod r) (Additive (Abelianization W))] {a b : G} (ha : a ∈ W) (hb : b ∈ W)
+    [Module (ZMod r) (Additive (Group.Abelianization W))] {a b : G} (ha : a ∈ W) (hb : b ∈ W)
     (hab : W ≤ Subgroup.closure {a, b} ⊔ ⁅W, W⁆) {K : Subgroup G}
     (hKW : K ≤ Subgroup.normalizer (W : Set G)) {g₁ g₂ : K} (hg₁ : g₁ ∈ commutator K)
     (hg₂ : g₂ ∈ commutator K) (h₁ : ((g₁ ^ 2 : K) : G) ∈ Subgroup.centralizer (W : Set G))
@@ -341,9 +341,9 @@ private theorem mem_abKernel_aux [Finite G] {r : ℕ} [Fact r.Prime] (hr2 : r �
   classical
   let φ : K → (W →* W) := fun k => conjW W k (hKW k.2)
   have hφ : ∀ (k : K) (w : W), ((φ k w : W) : G) = k * w * (k : G)⁻¹ := fun _ _ => rfl
-  have hext : ∀ f g : Module.End (ZMod r) (Additive (Abelianization W)),
-      (∀ w : W, f (Additive.ofMul (Abelianization.of w)) =
-        g (Additive.ofMul (Abelianization.of w))) → f = g := by
+  have hext : ∀ f g : Module.End (ZMod r) (Additive (Group.Abelianization W)),
+      (∀ w : W, f (Additive.ofMul (Group.Abelianization.of w)) =
+        g (Additive.ofMul (Group.Abelianization.of w))) → f = g := by
     intro f g h
     apply LinearMap.ext
     intro x
@@ -351,39 +351,40 @@ private theorem mem_abKernel_aux [Finite G] {r : ℕ} [Fact r.Prime] (hr2 : r �
     | ofMul y =>
       induction y using QuotientGroup.induction_on with
       | H w => exact h w
-  let ρ : K →* Module.End (ZMod r) (Additive (Abelianization W)) :=
-    { toFun := fun k => (MonoidHom.toAdditive (Abelianization.map (φ k))).toZModLinearMap r
+  let ρ : K →* Module.End (ZMod r) (Additive (Group.Abelianization W)) :=
+    { toFun := fun k => (MonoidHom.toAdditive (Group.Abelianization.map (φ k))).toZModLinearMap r
       map_one' := hext _ _ fun w => by
-        change Additive.ofMul (Abelianization.of (φ 1 w)) = Additive.ofMul (Abelianization.of w)
+        change Additive.ofMul (Group.Abelianization.of (φ 1 w)) =
+          Additive.ofMul (Group.Abelianization.of w)
         congr 2
         apply Subtype.ext
         rw [hφ]
         simp
       map_mul' := fun k₁ k₂ => hext _ _ fun w => by
-        change Additive.ofMul (Abelianization.of (φ (k₁ * k₂) w)) =
-          Additive.ofMul (Abelianization.of (φ k₁ (φ k₂ w)))
+        change Additive.ofMul (Group.Abelianization.of (φ (k₁ * k₂) w)) =
+          Additive.ofMul (Group.Abelianization.of (φ k₁ (φ k₂ w)))
         congr 2
         apply Subtype.ext
         rw [hφ, hφ, hφ]
         simp only [Subgroup.coe_mul]
         group }
-  have hρ : ∀ (k : K) (w : W), ρ k (Additive.ofMul (Abelianization.of w)) =
-      Additive.ofMul (Abelianization.of (φ k w)) := fun _ _ => rfl
-  have : Finite (Additive (Abelianization W)) := by
-    have : Finite (Abelianization W) := (inferInstance : Finite (W ⧸ commutator W))
-    exact (inferInstance : Finite (Abelianization W))
-  have : FiniteDimensional (ZMod r) (Additive (Abelianization W)) := Module.Finite.of_finite
-  have hspan : Submodule.span (ZMod r) {Additive.ofMul (Abelianization.of (⟨a, ha⟩ : W)),
-      Additive.ofMul (Abelianization.of (⟨b, hb⟩ : W))} = ⊤ := by
+  have hρ : ∀ (k : K) (w : W), ρ k (Additive.ofMul (Group.Abelianization.of w)) =
+      Additive.ofMul (Group.Abelianization.of (φ k w)) := fun _ _ => rfl
+  have : Finite (Additive (Group.Abelianization W)) := by
+    have : Finite (Group.Abelianization W) := (inferInstance : Finite (W ⧸ commutator W))
+    exact (inferInstance : Finite (Group.Abelianization W))
+  have : FiniteDimensional (ZMod r) (Additive (Group.Abelianization W)) := Module.Finite.of_finite
+  have hspan : Submodule.span (ZMod r) {Additive.ofMul (Group.Abelianization.of (⟨a, ha⟩ : W)),
+      Additive.ofMul (Group.Abelianization.of (⟨b, hb⟩ : W))} = ⊤ := by
     rw [eq_top_iff]
     intro x _
     induction x using Additive.rec with
     | ofMul y =>
       induction y using QuotientGroup.induction_on with
       | H w =>
-        change Additive.ofMul (Abelianization.of w) ∈ _
-        set Q : Subgroup W := (Subgroup.closure {Abelianization.of (⟨a, ha⟩ : W),
-          Abelianization.of (⟨b, hb⟩ : W)}).comap Abelianization.of with hQ
+        change Additive.ofMul (Group.Abelianization.of w) ∈ _
+        set Q : Subgroup W := (Subgroup.closure {Group.Abelianization.of (⟨a, ha⟩ : W),
+          Group.Abelianization.of (⟨b, hb⟩ : W)}).comap Group.Abelianization.of with hQ
         have hQ' : Subgroup.closure {(⟨a, ha⟩ : W), ⟨b, hb⟩} ⊔ commutator W ≤ Q := by
           refine sup_le ?_ ?_
           · rw [Subgroup.closure_le]
@@ -391,8 +392,8 @@ private theorem mem_abKernel_aux [Finite G] {r : ℕ} [Fact r.Prime] (hr2 : r �
             · exact Subgroup.subset_closure (Set.mem_insert _ _)
             · exact Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
           · intro z hz
-            have : Abelianization.of z = 1 := by
-              rw [← MonoidHom.mem_ker, Abelianization.ker_of]
+            have : Group.Abelianization.of z = 1 := by
+              rw [← MonoidHom.mem_ker, Group.Abelianization.ker_of]
               exact hz
             rw [hQ, Subgroup.mem_comap, this]
             exact one_mem _
@@ -404,10 +405,10 @@ private theorem mem_abKernel_aux [Finite G] {r : ℕ} [Fact r.Prime] (hr2 : r �
           obtain ⟨w', hw', hww'⟩ := h
           rwa [← Subtype.ext hww']
         have hof := hQ' hwmem
-        change Abelianization.of w ∈ Subgroup.closure _ at hof
+        change Group.Abelianization.of w ∈ Subgroup.closure _ at hof
         refine Subgroup.closure_induction (p := fun y _ =>
-          Additive.ofMul y ∈ Submodule.span (ZMod r) {Additive.ofMul (Abelianization.of
-            (⟨a, ha⟩ : W)), Additive.ofMul (Abelianization.of (⟨b, hb⟩ : W))}) ?_ ?_ ?_ ?_ hof
+          Additive.ofMul y ∈ Submodule.span (ZMod r) {Additive.ofMul (Group.Abelianization.of
+            (⟨a, ha⟩ : W)), Additive.ofMul (Group.Abelianization.of (⟨b, hb⟩ : W))}) ?_ ?_ ?_ ?_ hof
         · rintro y (rfl | rfl)
           · exact Submodule.subset_span (Set.mem_insert _ _)
           · exact Submodule.subset_span (Set.mem_insert_of_mem _ rfl)
@@ -416,7 +417,7 @@ private theorem mem_abKernel_aux [Finite G] {r : ℕ} [Fact r.Prime] (hr2 : r �
           exact Submodule.add_mem _ h₁ h₂
         · intro y _ h
           exact Submodule.neg_mem _ h
-  have hdim : Module.finrank (ZMod r) (Additive (Abelianization W)) ≤ 2 := by
+  have hdim : Module.finrank (ZMod r) (Additive (Group.Abelianization W)) ≤ 2 := by
     rw [← finrank_top, ← hspan]
     refine (finrank_span_le_card _).trans ?_
     rw [Set.toFinset_insert, Set.toFinset_singleton]
@@ -424,7 +425,7 @@ private theorem mem_abKernel_aux [Finite G] {r : ℕ} [Fact r.Prime] (hr2 : r �
   have hdet : ∀ k ∈ commutator K, LinearMap.det (ρ k) = 1 := by
     intro k hk
     let f : K →* (ZMod r)ˣ := (LinearMap.det.comp ρ).toHomUnits
-    have h := Abelianization.commutator_subset_ker f hk
+    have h := Group.Abelianization.commutator_le_ker f hk
     rw [MonoidHom.mem_ker] at h
     have := congrArg Units.val h
     simpa [f] using this
@@ -433,7 +434,7 @@ private theorem mem_abKernel_aux [Finite G] {r : ℕ} [Fact r.Prime] (hr2 : r �
     rw [← map_mul, ← sq]
     refine hext _ _ fun w => ?_
     rw [hρ]
-    change _ = Additive.ofMul (Abelianization.of w)
+    change _ = Additive.ofMul (Group.Abelianization.of w)
     congr 2
     apply Subtype.ext
     rw [hφ]
@@ -442,12 +443,12 @@ private theorem mem_abKernel_aux [Finite G] {r : ℕ} [Fact r.Prime] (hr2 : r �
   have hker : ∀ g : K, ρ g = 1 → (g : G) ∈ abKernel W := by
     intro g hg
     refine ⟨hKW g.2, fun w hw => ?_⟩
-    have h := congrArg (fun f : Module.End (ZMod r) (Additive (Abelianization W)) =>
-      f (Additive.ofMul (Abelianization.of (⟨w, hw⟩ : W)))) hg
-    simp only [hρ, Module.End.one_apply] at h
-    have h' : Abelianization.of (φ g ⟨w, hw⟩ * (⟨w, hw⟩ : W)⁻¹) = 1 := by
+    have h := congrArg (fun f : Module.End (ZMod r) (Additive (Group.Abelianization W)) =>
+      f (Additive.ofMul (Group.Abelianization.of (⟨w, hw⟩ : W)))) hg
+    simp only [hρ, one_apply_eq_self] at h
+    have h' : Group.Abelianization.of (φ g ⟨w, hw⟩ * (⟨w, hw⟩ : W)⁻¹) = 1 := by
       rw [map_mul, map_inv, Additive.ofMul.injective h, mul_inv_cancel]
-    rw [← MonoidHom.mem_ker, Abelianization.ker_of] at h'
+    rw [← MonoidHom.mem_ker, Group.Abelianization.ker_of] at h'
     have h'' := Subgroup.mem_map_of_mem W.subtype h'
     rw [Subgroup.map_subtype_commutator] at h''
     simpa [hφ] using h''
@@ -464,7 +465,7 @@ private theorem mem_abKernel_aux [Finite G] {r : ℕ} [Fact r.Prime] (hr2 : r �
   rw [map_mul, e₁, e₂]
   apply LinearMap.ext
   intro v
-  rw [Module.End.mul_apply, LinearMap.neg_apply, LinearMap.neg_apply, map_neg, neg_neg]
+  rw [mul_apply_eq_comp, LinearMap.neg_apply, LinearMap.neg_apply, map_neg, neg_neg]
   rfl
 
 private theorem mem_abKernel_of_two_generated [Finite G] {r : ℕ} [Fact r.Prime] (hr2 : r ≠ 2)
@@ -474,13 +475,13 @@ private theorem mem_abKernel_of_two_generated [Finite G] {r : ℕ} [Fact r.Prime
     (hg₂ : g₂ ∈ commutator K) (h₁ : ((g₁ ^ 2 : K) : G) ∈ Subgroup.centralizer (W : Set G))
     (h₂ : ((g₂ ^ 2 : K) : G) ∈ Subgroup.centralizer (W : Set G)) :
     (g₁ : G) ∈ abKernel W ∨ (g₂ : G) ∈ abKernel W ∨ ((g₁ * g₂ : K) : G) ∈ abKernel W := by
-  let _ : Module (ZMod r) (Additive (Abelianization W)) := AddCommGroup.zmodModule (by
+  let _ : Module (ZMod r) (Additive (Group.Abelianization W)) := AddCommGroup.zmodModule (by
     intro x
     induction x using Additive.rec with
     | ofMul y =>
       induction y using QuotientGroup.induction_on with
       | H w =>
-        change r • Additive.ofMul (Abelianization.of w) = 0
+        change r • Additive.ofMul (Group.Abelianization.of w) = 0
         rw [← ofMul_pow, ← map_pow, show w ^ r = 1 from Subtype.ext (by simpa using hexp w w.2),
           map_one]
         rfl)

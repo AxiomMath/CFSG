@@ -245,7 +245,7 @@ omit [NeZero p] in
 private theorem adP_mul (σ : K ≃+* K) (M N : Matrix (Fin p) (Fin p) K) :
     adP σ (M * N) = adP σ M * adP σ N := by
   ext S : 1
-  simp only [Module.End.mul_apply, adP_apply, adjP_mul, Matrix.mul_assoc]
+  simp only [mul_apply_eq_comp, adP_apply, adjP_mul, Matrix.mul_assoc]
 
 omit [NeZero p] in
 private theorem adP_one (σ : K ≃+* K) : adP σ (1 : Matrix (Fin p) (Fin p) K) = 1 := by
@@ -412,7 +412,7 @@ private theorem adP_T_pow_diagonal (σ : K ≃+* K) {ζ α : K} (hασ : σ α *
   induction i with
   | zero => simp
   | succ i ih =>
-    rw [pow_succ', Module.End.mul_apply, ih, adP_T_diagonal σ hασ]
+    rw [pow_succ', mul_apply_eq_comp, ih, adP_T_diagonal σ hασ]
     congr 1
     funext a
     show d (a - 1 - (i : Fin p)) = d (a - ((i + 1 : ℕ) : Fin p))
@@ -461,7 +461,7 @@ private theorem sum_Gj_twirl (σ : K ≃+* K) {ζ α : K} (hζ : IsPrimitiveRoot
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [map_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [adP_Gj_pow σ hζ.pow_eq_one hζσ' j i, Module.End.mul_apply]
+    rw [adP_Gj_pow σ hζ.pow_eq_one hζσ' j i, mul_apply_eq_comp]
   have hR : ∑ i : Fin p, (adP σ (Gj ζ α 0) ^ (i : ℕ))
       (∑ j : Fin p, (adP σ (Zm ζ) ^ ((j : ℕ) * (i : ℕ))) S)
       = (p : K) • ((∑ x, S x x) • (1 : Matrix (Fin p) (Fin p) K))
@@ -507,7 +507,7 @@ private theorem adjP_adP_pow (σ : K ≃+* K) (hσ : ∀ c, σ (σ c) = c) (M S 
   induction i with
   | zero => simpa using hS
   | succ i ih =>
-    rw [pow_succ', Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
     exact adjP_adP σ hσ M _ ih
 
 omit [NeZero p] in
@@ -516,7 +516,7 @@ private theorem fix_sum_pow {F : Module.End K (Matrix (Fin p) (Fin p) K)} (hF : 
     F (c • ∑ i : Fin p, (F ^ (i : ℕ)) S) = c • ∑ i : Fin p, (F ^ (i : ℕ)) S := by
   have hfp : (F ^ p) S = (F ^ 0) S := by rw [hF, pow_zero]
   have h : ∀ i : Fin p, F ((F ^ (i : ℕ)) S) = (F ^ ((i : ℕ) + 1)) S := fun i => by
-    rw [pow_succ', Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
   rw [map_smul, map_sum]
   congr 1
   simp only [h]

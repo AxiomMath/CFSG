@@ -113,7 +113,7 @@ private noncomputable def ggQTUa_permLin {n : ℕ} (ρ : Equiv.Perm (Fin (n + 1)
     (by intro v; apply Subtype.ext; funext i; simp)
 
 private lemma ggQTUa_lin_apply {n : ℕ} {K : Type} [Field K] [Finite K]
-    [Fact (Nat.Prime 2)] [CharP K 2]
+ [CharP K 2]
     (C : GGQTwoXInLUCoord Bs (ggG0 3 B x L D J) L x n K) (c : Fin (n + 1))
     (ε : Equiv.Perm (Fin (Finset.univ.erase c).card) ≃*
       ↥(ggAutomizer (ggQTwoXInLU_blockCoverSU C (Finset.univ.erase c)).range Bs))
@@ -190,7 +190,7 @@ private lemma ggQTUa_lin_apply {n : ℕ} {K : Type} [Field K] [Finite K]
   rw [hιb']
 
 private noncomputable def ggQTUa_eSUFull {n : ℕ} {K : Type} [Field K] [Finite K]
-    [Fact (Nat.Prime 2)] [CharP K 2]
+ [CharP K 2]
     (C : GGQTwoXInLUCoord Bs (ggG0 3 B x L D J) L x n K) :
     Su K 2 1 (n + 1) ≃* ↥(unitarySU 2 1 K (n + 1)) :=
   letI : Fact (Nat.Prime 2) := ⟨C.field.prime⟩
@@ -200,7 +200,7 @@ private noncomputable def ggQTUa_eSUFull {n : ℕ} {K : Type} [Field K] [Finite 
       (by rw [C.field.card]; norm_num) (n + 1))
 
 private lemma ggQTUa_permSU_mem_blockSU {n : ℕ} {K : Type} [Field K] [Finite K]
-    [Fact (Nat.Prime 2)] [CharP K 2]
+ [CharP K 2]
     (C : GGQTwoXInLUCoord Bs (ggG0 3 B x L D J) L x n K) (c : Fin (n + 1))
     (σ : Equiv.Perm (Fin (n + 1))) (hσ : σ c = c) :
     ggQTUa_eSUFull C (ggPermSU (K := K) (f := 1) σ) ∈
@@ -231,7 +231,7 @@ private lemma ggQTUa_permSU_mem_blockSU {n : ℕ} {K : Type} [Field K] [Finite K
       rw [ite_eq_right hσi, ite_eq_right h]
 
 private lemma ggQTUa_conj_perm_element {n : ℕ} {K : Type} [Field K] [Finite K]
-    [Fact (Nat.Prime 2)] [CharP K 2]
+ [CharP K 2]
     (C : GGQTwoXInLUCoord Bs (ggG0 3 B x L D J) L x n K)
     (σ : Equiv.Perm (Fin (n + 1))) (P : ↥(unitarySU 2 1 K (n + 1)))
     (hPmat : ((P : GL (Fin (n + 1)) K) : Matrix (Fin (n + 1)) (Fin (n + 1)) K) =

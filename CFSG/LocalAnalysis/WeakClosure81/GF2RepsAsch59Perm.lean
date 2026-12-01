@@ -110,8 +110,7 @@ theorem exists_isThreeCycle_support_subset_of_card_four {Ω : Type*} [Fintype Ω
   refine ⟨Equiv.swap a b * Equiv.swap a c,
     Equiv.Perm.isThreeCycle_swap_mul_swap_same (Ne.symm hba) (Ne.symm hca) (Ne.symm hcb), ?_⟩
   refine (Equiv.Perm.support_mul_le _ _).trans ?_
-  rw [Equiv.Perm.support_swap (Ne.symm hba), Equiv.Perm.support_swap (Ne.symm hca),
-    Finset.sup_eq_union]
+  rw [Equiv.Perm.support_swap (Ne.symm hba), Equiv.Perm.support_swap (Ne.symm hca)]
   intro x hx
   rw [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, Finset.mem_insert,
     Finset.mem_singleton] at hx
@@ -177,7 +176,7 @@ theorem exists_sup_eq_of_card {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
     · rw [h4B P hP]
   have hTn : Group.IsNilpotent ↥T :=
     IsPGroup.isNilpotent (p := 2) (hp := ⟨Nat.prime_two⟩) hT
-  have hTsolv : Group.IsSolvable ↥T := IsNilpotent.to_isSolvable (h := hTn)
+  have hTsolv : Group.IsSolvable ↥T := Group.IsNilpotent.to_isSolvable (h := hTn)
   have hTparts : ∀ g ∈ T, ∀ P ∈ parts, P.image g ∈ parts := by
     intro g hg P hP
     dsimp only [parts] at hP ⊢
@@ -332,7 +331,7 @@ theorem exists_isSolvable_two_le_pRank_three {Ω : Type*} [Fintype Ω] [Decidabl
     · rw [h4B P hP]
   have hTn : Group.IsNilpotent ↥T :=
     IsPGroup.isNilpotent (p := 2) (hp := ⟨Nat.prime_two⟩) hT
-  have hTsolv : Group.IsSolvable ↥T := IsNilpotent.to_isSolvable (h := hTn)
+  have hTsolv : Group.IsSolvable ↥T := Group.IsNilpotent.to_isSolvable (h := hTn)
   have hTparts : ∀ g ∈ T, ∀ P ∈ parts, P.image g ∈ parts := by
     intro g hg P hP
     dsimp only [parts] at hP ⊢

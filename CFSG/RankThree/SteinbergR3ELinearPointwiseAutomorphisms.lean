@@ -58,7 +58,8 @@ theorem slFieldAut_apply (σ : k ≃+* k) (g : SpecialLinearGroup (Fin n) k) :
 theorem map_transvection (σ : k ≃+* k) (i j : Fin n) (c : k) :
     (transvection i j c).map σ = transvection i j (σ c) := by
   ext a b
-  simp only [transvection, map_apply, Matrix.add_apply, one_apply, single_apply]
+  simp only [transvection, Matrix.map_apply, Matrix.add_apply, Matrix.one_apply,
+    Matrix.single_apply]
   split_ifs <;> simp_all
 
 theorem mul_eq_mul_of_conj_one_add {M N X Y : Matrix (Fin n) (Fin n) k} (hMN : M * N = 1)

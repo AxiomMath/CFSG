@@ -14,14 +14,14 @@ variable {G : Type*} [Group G]
 theorem eq_bot_of_commutator_self_eq_of_isSolvable {Q : Type*} [Group Q] [Group.IsSolvable Q]
     {T : Subgroup Q} (hT : ⁅T, T⁆ = T) : T = ⊥ := by
   obtain ⟨n, hn⟩ := (Group.isSolvable_def Q).mp ‹_›
-  have h : ∀ m, T ≤ derivedSeries Q m := by
+  have h : ∀ m, T ≤ Subgroup.derivedSeries Q m := by
     intro m
     induction m with
     | zero => exact le_top
     | succ m ih =>
       calc T = ⁅T, T⁆ := hT.symm
-        _ ≤ derivedSeries Q (m + 1) := by
-          rw [derivedSeries_succ]
+        _ ≤ Subgroup.derivedSeries Q (m + 1) := by
+          rw [Subgroup.derivedSeries_succ]
           exact commutator_mono ih ih
   exact eq_bot_iff.mpr (hn ▸ h n)
 

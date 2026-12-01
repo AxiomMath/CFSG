@@ -210,7 +210,7 @@ private lemma hdRo7DSmGenAux_dActL_mul {n : ℕ} {σ σ' : Equiv.Perm (Fin (n + 
           simp [h, h']) := by
   apply hdRo7DSmGenAux_ext
   intro k
-  simp only [LinearEquiv.mul_apply, hdRo7DSmGenAux_dActL_dE, map_smul, smul_smul,
+  simp only [mul_apply_eq_comp, hdRo7DSmGenAux_dActL_dE, map_smul, smul_smul,
     Equiv.Perm.mul_apply]
 
 private lemma hdRo7DSmGenAux_dActL_inv {n : ℕ} (σ : Equiv.Perm (Fin (n + 1)))
@@ -233,7 +233,7 @@ private lemma hdRo7DSmGenAux_dActL_decomp {n : ℕ} (σ : Equiv.Perm (Fin (n + 1
       dActL σ 1 (fun _ => Or.inl rfl) := by
   apply hdRo7DSmGenAux_ext
   intro k
-  simp only [LinearEquiv.mul_apply, hdRo7DSmGenAux_dActL_dE,
+  simp only [mul_apply_eq_comp, hdRo7DSmGenAux_dActL_dE,
     Equiv.Perm.one_apply, Equiv.symm_apply_apply, one_smul, Pi.one_apply]
 
 private noncomputable def hdRo7DSmGenAux_lift {n : ℕ} (τ : Equiv.Perm (Fin n)) :
@@ -317,7 +317,7 @@ private noncomputable def hdRo7DSmGenAux_permHom (n : ℕ) :
   map_mul' τ τ' := by
     apply hdRo7DSmGenAux_ext
     intro k
-    simp only [LinearEquiv.mul_apply, hdRo7DSmGenAux_dActL_dE, hdRo7DSmGenAux_lift_mul,
+    simp only [mul_apply_eq_comp, hdRo7DSmGenAux_dActL_dE, hdRo7DSmGenAux_lift_mul,
       Equiv.Perm.mul_apply, one_smul]
 
 private lemma hdRo7DSmGenAux_permHom_swap {n : ℕ} (a b : Fin n) :
@@ -367,7 +367,7 @@ private lemma hdRo7DSmGenAux_sgnOf_mul {n : ℕ} {i j : Fin (n + 1)} (hij : i �
       dActL 1 (hdRo7DSmGenAux_pairSign i j) (hdRo7DSmGenAux_pairSign_val i j) := by
   apply hdRo7DSmGenAux_ext
   intro k
-  simp only [LinearEquiv.mul_apply, hdRo7DSmGenAux_sgnOf_apply, map_smul, smul_smul,
+  simp only [mul_apply_eq_comp, hdRo7DSmGenAux_sgnOf_apply, map_smul, smul_smul,
     hdRo7DSmGenAux_dActL_dE, Equiv.Perm.one_apply, hdRo7DSmGenAux_pairSign_eq_mul hij]
   congr 1
   ring
@@ -390,7 +390,7 @@ private lemma hdRo7DSmGenAux_conj_sgn {n : ℕ} (σ : Equiv.Perm (Fin (n + 1)))
   rw [hdRo7DSmGenAux_dActL_inv]
   apply hdRo7DSmGenAux_ext
   intro k
-  simp only [LinearEquiv.mul_apply, hdRo7DSmGenAux_sgnOf_apply, hdRo7DSmGenAux_dActL_dE,
+  simp only [mul_apply_eq_comp, hdRo7DSmGenAux_sgnOf_apply, hdRo7DSmGenAux_dActL_dE,
     one_smul, map_smul, Equiv.apply_symm_apply]
   congr 1
   have hiff : σ.symm k = a ↔ k = σ a := Equiv.symm_apply_eq σ
@@ -514,7 +514,7 @@ private lemma hdRo7DSmGenAux_list_prod_signPair_apply {n : ℕ} (l : List (Fin (
   induction l with
   | nil => simp
   | cons j l ih =>
-    simp only [List.map_cons, List.prod_cons, LinearEquiv.mul_apply, ih, map_smul,
+    simp only [List.map_cons, List.prod_cons, mul_apply_eq_comp, ih, map_smul,
       hdRo7DSmGenAux_sgnOf_apply, smul_smul]
     congr 1
     ring

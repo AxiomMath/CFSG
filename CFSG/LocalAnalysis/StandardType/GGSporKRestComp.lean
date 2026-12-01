@@ -131,7 +131,7 @@ theorem ggSporKRest_unmarked_of_solvable {X : Type} [Group X] (h : Group.IsSolva
   have : Group.IsPerfect ↥C := ⟨hC.2.2.1⟩
   rcases subsingleton_or_nontrivial ↥C with hsub | hnt
   · have : Subsingleton ↥C := hsub
-    have : Subsingleton (↥C ⧸ Subgroup.center ↥C) := inferInstance
+    have : Subsingleton (↥C ⧸ Subgroup.center ↥C) := Quot.Subsingleton
     have : Nontrivial (↥C ⧸ Subgroup.center ↥C) := hC.2.2.2.toNontrivial
     obtain ⟨a, b, hab⟩ := (inferInstance : Nontrivial (↥C ⧸ Subgroup.center ↥C)).exists_pair_ne
     exact hab (Subsingleton.elim a b)

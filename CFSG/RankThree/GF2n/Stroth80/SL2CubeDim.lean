@@ -123,14 +123,14 @@ theorem trivial_of_extension {G K X : Type*} [Group G] [Field K] [AddCommGroup X
     ⟨fun g => ρ g - 1, fun _ => rfl⟩
   have hDapp : ∀ g x, D g x = ρ g x - x := by
     intro g x
-    rw [hD, LinearMap.sub_apply, Module.End.one_apply]
+    rw [hD, LinearMap.sub_apply, one_apply_eq_self]
   have hkill : ∀ g, ∀ x ∈ X', D g x = 0 := by
     intro g x hx
     rw [hDapp, h1 g x hx, sub_self]
   have hprod : ∀ g h : G, D g * D h = 0 := by
     intro g h
     ext x
-    rw [Module.End.mul_apply, LinearMap.zero_apply]
+    rw [mul_apply_eq_comp, LinearMap.zero_apply]
     exact hkill g (D h x) (by rw [hDapp]; exact h2 h x)
   have hDmul : ∀ x y : G, D (x * y) = D x + D y := by
     intro x y
@@ -172,7 +172,7 @@ theorem trivial_of_extension {G K X : Type*} [Group G] [Field K] [AddCommGroup X
   intro g x
   have hg : g ∈ S := hcomm_le (Subgroup.mem_top g)
   rw [hS, hD, sub_eq_zero] at hg
-  rw [hg, Module.End.one_apply]
+  rw [hg, one_apply_eq_self]
 
 end Extension
 

@@ -29,7 +29,7 @@ private theorem eq_of_forall_inv_mul_mem_of_perfect {L' : Type} [Group L'] {Z : 
           _ = (φ₁ l)⁻¹ * φ₂ l * (φ₁ m)⁻¹ * φ₂ m := by rw [hc]
           _ = (φ₁ l)⁻¹ * φ₂ l * ((φ₁ m)⁻¹ * φ₂ m) := by group) }
   have hf : ∀ l, f l = 1 := fun l =>
-    Abelianization.commutator_subset_ker f (by rw [hperf]; exact Subgroup.mem_top l)
+    Group.Abelianization.commutator_le_ker f (by rw [hperf]; exact Subgroup.mem_top l)
   ext l
   exact inv_mul_eq_one.mp (congrArg Subtype.val (hf l))
 
@@ -250,7 +250,7 @@ theorem ggWTUS_weylTypeW_of_oddKernel {r : ℕ} {R : Type} [Group R] {I : Set (M
     intro x hx
     have htop : Subgroup.closure (Set.range M.toCoxeterSystem.simple) =
         (⊤ : Subgroup M.Group) :=
-      M.toCoxeterSystem.subgroup_closure_range_simple
+      M.toCoxeterSystem.subgroupClosure_range_simple
     have hy : f₁.symm ⟨x, hx⟩ ∈
         Subgroup.closure (Set.range M.toCoxeterSystem.simple) := by
       rw [htop]; exact Subgroup.mem_top _

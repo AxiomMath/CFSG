@@ -36,12 +36,12 @@ theorem sylow_inf_eq_pCoreOf_borel (X Ts Ms : Subgroup Y) [X.Normal] (hT : IsSyl
     constructor
     · rintro ⟨hxM, hxK⟩
       exact ⟨Ms.mul_mem (Ms.mul_mem hm hxM) (Ms.inv_mem hm),
-        Subgroup.Normal.conj_mem inferInstance x hxK m⟩
+        Subgroup.Normal.conj_mem (H := X) x hxK m⟩
     · rintro ⟨hxM, hxK⟩
       refine ⟨?_, ?_⟩
       · have := Ms.mul_mem (Ms.mul_mem (Ms.inv_mem hm) hxM) hm
         simpa [mul_assoc] using this
-      · have := Subgroup.Normal.conj_mem (inferInstance : X.Normal) _ hxK m⁻¹
+      · have := Subgroup.Normal.conj_mem (H := X) _ hxK m⁻¹
         simpa [mul_assoc] using this
   have hMn : Ms ≤ Subgroup.normalizer ((Ts ⊓ X : Subgroup Y) : Set Y) := by
     rw [hcore]

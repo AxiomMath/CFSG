@@ -1115,7 +1115,7 @@ theorem eq_or_eq_inv_of_conj_rootDiagUnit {Ω : Type} [Field Ω] [IsAlgClosed Ω
     have e := congrArg (fun X : ModGL Tag.E6 Ω =>
       (X : Module.End Ω (RootModule Tag.E6 Ω)) (Finsupp.single b 1) a)
       (eq_mul_of_mul_inv_eq (h u))
-    simp only [Units.val_mul, Module.End.mul_apply] at e
+    simp only [Units.val_mul, mul_apply_eq_comp] at e
     change R' (rootDiag (fun i => u ^ m i) (Finsupp.single b 1)) a =
       rootDiag (fun i => θ u ^ m i) (R' (Finsupp.single b 1)) a at e
     rw [rootDiag_single, map_smul, Finsupp.smul_apply, smul_eq_mul,
@@ -1135,7 +1135,7 @@ theorem eq_or_eq_inv_of_conj_rootDiagUnit {Ω : Type} [Field Ω] [IsAlgClosed Ω
     have h1 := hall ((↑R⁻¹ : Module.End Ω (RootModule Tag.E6 Ω)) (Finsupp.single ℓ₁ 1))
     change ((R * R⁻¹ : ModGL Tag.E6 Ω) : Module.End Ω (RootModule Tag.E6 Ω))
       (Finsupp.single ℓ₁ 1) ℓ₁ = 0 at h1
-    rw [mul_inv_cancel, Units.val_one, Module.End.one_apply, Finsupp.single_eq_same] at h1
+    rw [mul_inv_cancel, Units.val_one, one_apply_eq_self, Finsupp.single_eq_same] at h1
     exact one_ne_zero h1
   obtain ⟨b₀, hb₀⟩ := hrow
   have hθ : ∀ u, θ u = u ^ w b₀ := by
@@ -1152,7 +1152,7 @@ theorem eq_or_eq_inv_of_conj_rootDiagUnit {Ω : Type} [Field Ω] [IsAlgClosed Ω
     have h1 := congrArg (↑R⁻¹ : Module.End Ω (RootModule Tag.E6 Ω)) h0
     change ((R⁻¹ * R : ModGL Tag.E6 Ω) : Module.End Ω (RootModule Tag.E6 Ω))
       (Finsupp.single ℓ₁ 1) = _ at h1
-    rw [inv_mul_cancel, Units.val_one, Module.End.one_apply, map_zero] at h1
+    rw [inv_mul_cancel, Units.val_one, one_apply_eq_self, map_zero] at h1
     have h2 := congrArg (fun v : RootModule Tag.E6 Ω => v ℓ₁) h1
     simp only [Finsupp.single_eq_same, Finsupp.coe_zero, Pi.zero_apply] at h2
     exact one_ne_zero h2
@@ -2216,7 +2216,7 @@ theorem isQuasisimple_jgeom_of_rootTriple {Fr : Ω →+* Ω} {Hh : Subgroup (Mod
       (X : Module.End Ω (RootModule Tag.E6 Ω)) (Finsupp.single ℓ₁ 1) ℓ₁) hA
     change rootDiag (fun i => u ^ m i) (Finsupp.single ℓ₁ 1) ℓ₁ = _ at h1
     rw [rootDiag_single, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one,
-      Units.val_one, Module.End.one_apply, Finsupp.single_eq_same] at h1
+      Units.val_one, one_apply_eq_self, Finsupp.single_eq_same] at h1
     have h2 : rootChar (fun i => u ^ m i) (labelWt Tag.E6 ℓ₁) = u := by
       simp only [rootChar, ← zpow_mul]
       rw [Finset.prod_zpow_eq_zpow_sum]

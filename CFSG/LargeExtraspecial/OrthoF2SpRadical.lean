@@ -41,20 +41,20 @@ theorem spTransvection_apply (hf : f.IsAlt) (a x : V) :
 
 @[expose] def spPointRadical (f : LinearMap.BilinForm (ZMod 2) V) (a : V) :
     Subgroup (V ≃ₗ[ZMod 2] V) where
-  carrier := {t | t ∈ TauCeti.BilinForm.isometryGroup f ∧ t a = a ∧
+  carrier := {t | t ∈ LinearMap.BilinForm.isometryGroup f ∧ t a = a ∧
     (∀ x, f a x = 0 → t x - x ∈ (ZMod 2) ∙ a) ∧ ∀ v, f a (t v - v) = 0}
   mul_mem' := by
     rintro s t ⟨hs, hsa, hs1, hs2⟩ ⟨ht, hta, ht1, ht2⟩
-    refine ⟨mul_mem hs ht, by rw [LinearEquiv.mul_apply, hta, hsa], fun x hx => ?_, fun v => ?_⟩
+    refine ⟨mul_mem hs ht, by rw [mul_apply_eq_comp, hta, hsa], fun x hx => ?_, fun v => ?_⟩
     · have htx : f a (t x) = 0 := by
-        rw [← hta, TauCeti.BilinForm.mem_isometryGroup_iff.mp ht, hx]
+        rw [← hta, LinearMap.BilinForm.mem_isometryGroup_iff.mp ht, hx]
       have e : (s * t) x - x = (s (t x) - t x) + (t x - x) := by
-        rw [LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp]
         abel
       rw [e]
       exact Submodule.add_mem _ (hs1 _ htx) (ht1 x hx)
     · have e : (s * t) v - v = (s (t v) - t v) + (t v - v) := by
-        rw [LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp]
         abel
       rw [e, map_add, hs2, ht2, add_zero]
   one_mem' := ⟨one_mem _, rfl, fun x _ => by simp, fun v => by simp⟩
@@ -68,20 +68,20 @@ theorem spTransvection_apply (hf : f.IsAlt) (a x : V) :
       exact CFSG.ClassicalGroups.Orthogonal.LinearEquiv.inv_apply_apply' t a
     refine ⟨inv_mem ht, hta', fun x hx => ?_, fun v => ?_⟩
     · have h : f a (t⁻¹ x) = 0 := by
-        rw [← hta', TauCeti.BilinForm.mem_isometryGroup_iff.mp (inv_mem ht) a x]
+        rw [← hta', LinearMap.BilinForm.mem_isometryGroup_iff.mp (inv_mem ht) a x]
         exact hx
       rw [hinv]
       exact neg_mem (ht1 _ h)
     · rw [hinv, map_neg, ht2, neg_zero]
 
 theorem mem_spPointRadical {a : V} {t : V ≃ₗ[ZMod 2] V} :
-    t ∈ spPointRadical f a ↔ t ∈ TauCeti.BilinForm.isometryGroup f ∧ t a = a ∧
+    t ∈ spPointRadical f a ↔ t ∈ LinearMap.BilinForm.isometryGroup f ∧ t a = a ∧
       (∀ x, f a x = 0 → t x - x ∈ (ZMod 2) ∙ a) ∧ ∀ v, f a (t v - v) = 0 :=
   Iff.rfl
 
 theorem spTransvection_mem_isometryGroup (hf : f.IsAlt) (a : V) :
-    spTransvection f hf a ∈ TauCeti.BilinForm.isometryGroup f := by
-  rw [TauCeti.BilinForm.mem_isometryGroup_iff]
+    spTransvection f hf a ∈ LinearMap.BilinForm.isometryGroup f := by
+  rw [LinearMap.BilinForm.mem_isometryGroup_iff]
   intro x y
   simp only [spTransvection_apply, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
     smul_eq_mul, hf.self_eq_zero, mul_zero, add_zero, ← hf.neg_eq y a]
@@ -102,7 +102,7 @@ theorem spTransvection_ne_one (hf : f.IsAlt) (hnd : f.Nondegenerate) {a : V} (ha
     by_contra! h'
     exact ha (hnd.2 a h')
   have h2 := LinearEquiv.congr_fun h y
-  rw [spTransvection_apply, LinearEquiv.coe_one, id, add_eq_left, smul_eq_zero] at h2
+  rw [spTransvection_apply, FunLike.coe_one_eq_id, id, add_eq_left, smul_eq_zero] at h2
   rcases h2 with h2 | h2
   · exact hy h2
   · exact ha h2
@@ -115,7 +115,7 @@ theorem spPointRadical_apply_of_orthogonal {a b : V} (hb1 : f a b = 1) {t : V �
   set w := t b - b with hw
   have htb : t b = b + w := by rw [hw]; abel
   have hw2 : f a w = 0 := ht2 b
-  have hiso := TauCeti.BilinForm.mem_isometryGroup_iff.mp ht x b
+  have hiso := LinearMap.BilinForm.mem_isometryGroup_iff.mp ht x b
   rw [htx, htb] at hiso
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, hb1,
     hw2, mul_one, mul_zero, add_zero] at hiso
@@ -150,14 +150,14 @@ theorem isElementaryAbelian_spPointRadical (hf : f.IsAlt) (hnd : f.Nondegenerate
   have hcomm : ∀ s t : spPointRadical f a, s * t = t * s := by
     intro s t
     refine Subtype.ext (spPointRadical_ext hb1 (s * t).2 (t * s).2 ?_)
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hprod,
+    rw [Subgroup.coe_mul, Subgroup.coe_mul, mul_apply_eq_comp, mul_apply_eq_comp, hprod,
       hprod, isAlt_symm hf ((t : V ≃ₗ[ZMod 2] V) b - b)]
     abel
   have hsq : ∀ t : spPointRadical f a, t ^ 2 = 1 := by
     intro t
     refine Subtype.ext (spPointRadical_ext hb1 (t ^ 2).2 (one_mem _) ?_)
-    rw [pow_two, Subgroup.coe_mul, LinearEquiv.mul_apply, hprod, hf.self_eq_zero, zero_smul,
-      add_zero, add_assoc, vec_add_self, add_zero, OneMemClass.coe_one, LinearEquiv.coe_one, id]
+    rw [pow_two, Subgroup.coe_mul, mul_apply_eq_comp, hprod, hf.self_eq_zero, zero_smul,
+      add_zero, add_assoc, vec_add_self, add_zero, OneMemClass.coe_one, FunLike.coe_one_eq_id, id]
   exact { is_comm := ⟨hcomm⟩
           exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one hsq }
 
@@ -201,7 +201,7 @@ theorem card_spPointRadical [FiniteDimensional (ZMod 2) V] (hf : f.IsAlt)
     let t : V ≃ₗ[ZMod 2] V := LinearEquiv.ofInvolutive T hTinv
     have htv : ∀ v, t v = T v := fun v => rfl
     have ht : t ∈ spPointRadical f a := by
-      refine ⟨TauCeti.BilinForm.mem_isometryGroup_iff.mpr fun x y => ?_, ?_, fun x hx => ?_,
+      refine ⟨LinearMap.BilinForm.mem_isometryGroup_iff.mpr fun x y => ?_, ?_, fun x hx => ?_,
         fun v => ?_⟩
       · rw [htv, htv]
         simp only [hT, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,

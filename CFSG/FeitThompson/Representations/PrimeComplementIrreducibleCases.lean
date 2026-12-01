@@ -99,7 +99,7 @@ theorem natCard_invariant_Irr [Finite L] (h : IsPrimeCyclicTIHyp K W₁ W₂)
     (hq : (Nat.card ↥W₁).Prime) :
     Nat.card {χ : ↑(Irr ↥K) // W₁ ≤ inertiaGroup K (χ : ↥K → ℂ)} = Nat.card ↥W₂ := by
   classical
-  obtain ⟨b, hbgen⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top W₁).1 h.isCyclic_left
+  obtain ⟨b, hbgen⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq W₁).1 h.isCyclic_left
   have hbW : b ∈ W₁ := hbgen ▸ Subgroup.mem_zpowers b
   have hb1 : b ≠ 1 := by
     intro h0
@@ -116,6 +116,7 @@ theorem natCard_invariant_Irr [Finite L] (h : IsPrimeCyclicTIHyp K W₁ W₂)
     have hmem : (x : L) ∈ K ⊓ Subgroup.centralizer {(b⁻¹ : L)} := by
       refine Subgroup.mem_inf.2 ⟨x.2, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
       have hv := congrArg (fun z : L => z * (b⁻¹ : L)) hxc
+      rw [commute_iff_eq]
       simpa [mul_assoc] using hv.symm
     rwa [h.centralizer_eq _ hcW hc1] at hmem
   have hmemfix : ∀ x : ↥K, (x : L) ∈ W₂ → α x = x := by

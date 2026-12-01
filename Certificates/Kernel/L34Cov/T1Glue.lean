@@ -106,7 +106,6 @@ theorem t1_spec_k :
         cv_eq_of_cvIdOK vt_k modelA modelB hg'
       rw [cv_append, cv_append, cv_invRev] at hid
       rw [t1_quad hk hg64, cv_zOf]
-      try dsimp only
       rw [← hid]
       have hcen := zw_mem_center (ent T1X.F k g % 48 / 12) (ent T1X.F k g % 12 / 3)
         (ent T1X.F k g % 3)
@@ -136,9 +135,7 @@ theorem t1_spec_k :
       have hkl := t1_lt' hk hl
       have hlg := t1_lt' hl hg64
       rw [t1_quad hk hl, t1_quad hl hg64]
-      try dsimp only
       rw [t1_quad hkl hg64, t1_quad hk hlg]
-      try dsimp only
       refine ⟨Nat.eq_of_beq_eq_true hidx, ?_⟩
       rw [cv_zOf, cv_zOf, cv_zOf, cv_zOf]
       exact zw_mul_eq (Nat.eq_of_beq_eq_true z1) (Nat.eq_of_beq_eq_true z2)

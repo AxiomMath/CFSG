@@ -1789,6 +1789,7 @@ private theorem CFSG.section16_conjugates_hatZ_subset_A0_diff_A
     have hyConjCent :
         m * y * m⁻¹ ∈ Subgroup.centralizer ({m * t * m⁻¹} : Set G) := by
       rw [Subgroup.mem_centralizer_singleton_iff]
+      change (m * y * m⁻¹) * (m * t * m⁻¹) = (m * t * m⁻¹) * (m * y * m⁻¹)
       have h := congrArg (fun z : G => m * z * m⁻¹) hyCommT.eq
       simpa [mul_assoc] using h
     have hyConjNe : m * y * m⁻¹ ≠ 1 := by

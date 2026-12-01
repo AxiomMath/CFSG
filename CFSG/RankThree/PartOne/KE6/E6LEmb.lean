@@ -79,7 +79,7 @@ theorem xOp_comp_m27Emb {τ : Tag} [M27Ok τ] [E6Sub τ] {K : Type} [Field K]
       m27Emb τ K ∘ₗ (1 + c • e6Data.rootOp K (Pi.single j 1)) := by
   refine Finsupp.lhom_ext' fun a => LinearMap.ext_ring ?_
   simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, m27Emb_basis, LinearMap.add_apply,
-    Module.End.one_apply, LinearMap.smul_apply, map_add, map_smul]
+    one_apply_eq_self, LinearMap.smul_apply, map_add, map_smul]
   rw [e6Data_valid.rootOp_single_apply, xOp_rootVec_E78 _ c (m27_isRoot M27Ok.isE7E8 a)
     (m27_ne_single M27Ok.isE7E8 a j).1 (m27_ne_single M27Ok.isE7E8 a j).2]
   by_cases hw : e6wt a j.val = -1
@@ -98,7 +98,7 @@ theorem yOp_comp_m27Emb {τ : Tag} [M27Ok τ] [E6Sub τ] {K : Type} [Field K]
       m27Emb τ K ∘ₗ (1 + c • e6Data.rootOp K (-Pi.single j 1)) := by
   refine Finsupp.lhom_ext' fun a => LinearMap.ext_ring ?_
   simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, m27Emb_basis, LinearMap.add_apply,
-    Module.End.one_apply, LinearMap.smul_apply, map_add, map_smul]
+    one_apply_eq_self, LinearMap.smul_apply, map_add, map_smul]
   rw [e6Data_valid.rootOp_neg_single_apply, yOp_rootVec_E78 _ c (m27_isRoot M27Ok.isE7E8 a)
     (m27_ne_single M27Ok.isE7E8 a j).1 (m27_ne_single M27Ok.isE7E8 a j).2]
   by_cases hw : e6wt a j.val = 1

@@ -298,7 +298,7 @@ theorem exists_ct_nsUniRow_four_of_agree (hF : Nat.card F = (2 ^ 1) ^ 2)
       refine CFSG.Quasithin.le_perfectCore_of_perfect ?_ ?_
       · rw [nsTorusSp, centralizer_modelToG_zpowers]
         rintro _ ⟨a, ha, rfl⟩
-        rw [mem_centralizer_singleton_iff, ← hns k, ← map_mul, ← map_mul]
+        rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hns k, ← map_mul, ← map_mul]
         congr 1
         exact commute_ctuBlock_ctuEmbed (hAB ha) hnsk
       · rw [← map_commutator, CFSG.Quasithin.perfectCore_perfect]

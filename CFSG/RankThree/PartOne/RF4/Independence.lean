@@ -90,9 +90,9 @@ theorem Good.mul {g g' : Module.End F (RootModule τ F)} {σ σ' : (Fin τ.rank 
   ⟨fun v hv => by
     obtain ⟨hr', he'⟩ := h'.root v hv
     obtain ⟨hr, he⟩ := h.root _ hr'
-    exact ⟨hr, by rw [Module.End.mul_apply, he', he]; rfl⟩,
-   fun x hx => by rw [Module.End.mul_apply]; exact h.hspan _ (h'.hspan x hx),
-   fun v x => by rw [Module.End.mul_apply]; exact (h.pair _ _).trans (h'.pair v x)⟩
+    exact ⟨hr, by rw [mul_apply_eq_comp, he', he]; rfl⟩,
+   fun x hx => by rw [mul_apply_eq_comp]; exact h.hspan _ (h'.hspan x hx),
+   fun v x => by rw [mul_apply_eq_comp]; exact (h.pair _ _).trans (h'.pair v x)⟩
 
 
 theorem cartanWt_reflect_self (i : Fin τ.rank) (β : Fin τ.rank → ℤ) :
@@ -208,7 +208,7 @@ theorem pinnedE_hVec {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) (k : Fin τ
       Module.End F (RootModule τ F)) (rootVec τ F (Pi.single j₀ 1)) = rootVec τ F α := by
     have := (hgW.root _ (isRoot_single τ j₀)).2
     rw [this, hα']
-  rw [pinnedE, LinearMap.smul_apply, hε, one_smul, Module.End.mul_apply, Module.End.mul_apply,
+  rw [pinnedE, LinearMap.smul_apply, hε, one_smul, mul_apply_eq_comp, mul_apply_eq_comp,
     hW, wordWeyl_inv]
   change ((wordWeyl τ F w : (Module.End F (RootModule τ F))ˣ) : Module.End F (RootModule τ F))
     (infE τ F j₀ y) = _

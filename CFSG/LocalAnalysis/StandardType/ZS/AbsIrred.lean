@@ -190,7 +190,7 @@ private lemma centerScalar_mul {A : Subgroup (U ≃ₗ[ZMod p] U)} (hA : AbsIrre
         rw [centerScalar_spec hA z₁, centerScalar_spec hA z₂]
     _ = (centerScalar hA z₁ * centerScalar hA z₂) • LinearMap.id := by
         ext v
-        simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.id_apply, smul_smul]
+        simp only [mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.id_apply, smul_smul]
 
 private lemma centerScalar_one {A : Subgroup (U ≃ₗ[ZMod p] U)} (hA : AbsIrred p A)
     {u : U} (hu0 : u ≠ 0) : centerScalar hA 1 = 1 :=

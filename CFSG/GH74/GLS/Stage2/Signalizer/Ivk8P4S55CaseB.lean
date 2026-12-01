@@ -59,7 +59,7 @@ theorem H_ne_top_of_ctx51 {G : Type} [Group G] [Finite G] {z : G} {k : Kind}
       obtain ⟨m, hm⟩ := (pCore_isPGroup (p := p) (G := ↥(⊤ : Subgroup G))) ⟨y, hy⟩
       exact ⟨m, by simpa using congrArg Subtype.val hm⟩
     have hnil : Group.IsNilpotent ↥(⊤ : Subgroup G) := hP'.isNilpotent
-    have hsol : Group.IsSolvable ↥(⊤ : Subgroup G) := @IsNilpotent.to_isSolvable _ _ hnil
+    have hsol : Group.IsSolvable ↥(⊤ : Subgroup G) := @Group.IsNilpotent.to_isSolvable _ _ hnil
     have hcomm := hsimple'.comm_iff_isSolvable.mpr hsol
     obtain ⟨a, b, hab⟩ := hnab
     exact hab (by

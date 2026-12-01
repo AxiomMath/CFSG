@@ -9,8 +9,6 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWRestrict
 
 public section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
 
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
@@ -21,8 +19,6 @@ namespace TwinThmEW
 open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE
 
 section Fin4
-
-variable [PrintedQuotOdd] [PrintedQuotCent] [PrintedHull]
 
 theorem MinCexQ8.e18_5 {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {K : Subgroup G}
     {S : Sylow 2 G} {R W H : Subgroup G} (c : MinCexQ8 Ω K S R W H)
@@ -95,14 +91,15 @@ theorem MinCexQ8.t4 {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {K :
 theorem e18_5Q8_of_supply (hT : T4Supply) : E18_5Q8 :=
   fun _G _ _ _Ω _K _S _R _W _H c => c.e18_5 (c.t4 hT)
 
-theorem e18_4CQ8_of_supply (hT : T4Supply) : E18_4CQ8 :=
+theorem e18_4CQ8_of_supply (hHull : PrintedHull) (hT : T4Supply) : E18_4CQ8 :=
   fun _G _ _ _Ω _K _S _R _W _H c _K' hK' hne _R' hR' hR'K' h2 _w hw1 hw2 hRw hw =>
-    c.e18_4C (c.t4 hT) hK' hne hR' hR'K' h2 hw1 hw2 hRw hw
+    c.e18_4C hHull (c.t4 hT) hK' hne hR' hR'K' h2 hw1 hw2 hRw hw
 
-theorem e18_6Q8_of_5 (h5 : E18_5Q8) (hO2 : E18_6O2Q8) : E18_6Q8 := by
+theorem e18_6Q8_of_5 (hOdd : PrintedQuotOdd) (hCent : PrintedQuotCent)
+    (h5 : E18_5Q8) (hO2 : E18_6O2Q8) : E18_6Q8 := by
   intro G _ _ Ω K S R W H c
   have hΩ : HypOmegaGen Ω := c.stand.hyp
-  have hO : classicalInvolutionOddCore G = ⊥ := c.oddCore_eq_bot
+  have hO : classicalInvolutionOddCore G = ⊥ := c.oddCore_eq_bot hOdd
   have hgen : (⨆ J ∈ Ω, J) = ⊤ := h5 G Ω K S R W H c
   have htrans : ∀ J ∈ Ω, ∃ g : G, conjSub g K = J := e18_3Q8 G Ω K S R W H c
   have hAΩ : ∀ L ∈ Ω, AEmpty Ω L :=
@@ -115,7 +112,7 @@ theorem e18_6Q8_of_5 (h5 : E18_5Q8) (hO2 : E18_6O2Q8) : E18_6Q8 := by
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact (Subgroup.mem_center_iff.mp hx z').symm
   have hZbot : Subgroup.center G = ⊥ :=
-    c.eq_bot_of_central le_rfl hZ2 hZH
+    c.eq_bot_of_central hCent le_rfl hZ2 hZH
       (fun J hJ => (hO2 G Ω K S R W H c _ inferInstance hZ2).2 J hJ)
   have h2triv : ∀ Q : Subgroup G, Q.Normal → IsPGroup 2 ↥Q → Q = ⊥ := by
     intro Q hQn hQ2
@@ -126,8 +123,9 @@ theorem e18_6Q8_of_5 (h5 : E18_5Q8) (hO2 : E18_6O2Q8) : E18_6Q8 := by
   exact ⟨hO, lemma17_3Q8 G Ω hΩ c.stand.cls c.stand.q8 c.stand.two hAΩ c.stand.ih hO hsolv hgen K
     c.stand.mem htrans⟩
 
-theorem e18_6Q8_of_supply (hT : T4Supply) (hO2 : E18_6O2Q8) : E18_6Q8 :=
-  e18_6Q8_of_5 (e18_5Q8_of_supply hT) hO2
+theorem e18_6Q8_of_supply (hOdd : PrintedQuotOdd) (hCent : PrintedQuotCent)
+    (hT : T4Supply) (hO2 : E18_6O2Q8) : E18_6Q8 :=
+  e18_6Q8_of_5 hOdd hCent (e18_5Q8_of_supply hT) hO2
 
 end Fin4
 

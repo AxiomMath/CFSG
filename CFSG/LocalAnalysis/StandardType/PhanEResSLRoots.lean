@@ -155,7 +155,7 @@ theorem pathRoot_mem_roots (L : SLPath M m) {p q : Fin (m + 1)} (hpq : p ≠ q) 
       pathRoot L.e p q ∈ D.roots := by
     intro d
     induction d using Nat.strong_induction_on with
-    | h d ih =>
+    | ind d ih =>
       intro p q hpq hd
       by_cases hadj : q.val = p.val + 1
       · have hpv : p.val < m := by have := q.isLt; omega
@@ -300,7 +300,7 @@ private lemma hmbSL_ε_diag2n_mem_iSup {M : ChevModel2 D n H Fld} {m : ℕ}
       L.ε (SpecialLinearGroup.diag2n hij.ne a ha) ∈ ⨆ k, H k := by
     intro d
     induction d using Nat.strong_induction_on with
-    | h d ih =>
+    | ind d ih =>
       intro i j hij hd
       by_cases hadj : j.val = i.val + 1
       · have hi : i.val < m := by have := j.isLt; omega
@@ -340,6 +340,7 @@ private lemma hmbSL_ε_diag2n_mem_iSup {M : ChevModel2 D n H Fld} {m : ℕ}
 private lemma hmbSL_ε_diag_mem_iSup {M : ChevModel2 D n H Fld} {m : ℕ}
     (L : SLPath M m) (Dg : Fin (m + 1) → Fld) (hDg : (Matrix.diagonal Dg).det = 1) :
     L.ε (⟨Matrix.diagonal Dg, hDg⟩ : SpecialLinearGroup (Fin (m + 1)) Fld) ∈ ⨆ k, H k := by
+  change L.ε (SpecialLinearGroup.mk (Matrix.diagonal Dg) hDg) ∈ ⨆ k, H k
   rw [SpecialLinearGroup.diag_eq_diag2n_prod (0 : Fin (m + 1)) Dg hDg]
   rw [Finset.map_noncommProd]
   refine Subgroup.noncommProd_mem (K := ⨆ k, H k) _ ?_

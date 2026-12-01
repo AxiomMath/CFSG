@@ -32,7 +32,7 @@ theorem commSpace_le_fixSpace_of_commute_disjoint {a b : S.Qt ≃ₗ[ZMod 2] S.Q
   have h1 : a (b u - u) - (b u - u) ∈ commSpace a := sub_mem_commSpace a _
   have h2 : a (b u - u) - (b u - u) ∈ commSpace b := by
     have hc : a (b u) = b (a u) := by
-      rw [← LinearEquiv.mul_apply, hab, LinearEquiv.mul_apply]
+      rw [← mul_apply_eq_comp, hab, mul_apply_eq_comp]
     rw [map_sub, hc, show b (a u) - a u - (b u - u) = (b (a u) - a u) - (b u - u) from rfl]
     exact Submodule.sub_mem _ (sub_mem_commSpace b _) (sub_mem_commSpace b _)
   rw [eq_bot_iff] at hdis
@@ -87,7 +87,7 @@ theorem commSpace_le_fixSpace_rt (h65 : S.SixFiveConcl) {r s t : G} (hr : r ∈ 
   have h1 := key hr hrM hrs hrs' hv
   have h2 := key ht htM hts hts' hv
   rw [mem_fixSpace] at h1 h2 ⊢
-  rw [S.rhoL_mul_mem hrM htM, LinearEquiv.mul_apply, h2, h1]
+  rw [S.rhoL_mul_mem hrM htM, mul_apply_eq_comp, h2, h1]
 
 omit [Finite G] in
 theorem conj_mem_Qa_of_commute_asc {h b y : G} (hb : b * (h * S.z * h⁻¹) = h * S.z * h⁻¹ * b)

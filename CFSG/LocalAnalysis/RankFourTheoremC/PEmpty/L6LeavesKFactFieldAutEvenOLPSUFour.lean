@@ -28,7 +28,7 @@ theorem padicValNat_three_two_pow_sub_one {m : ℕ} (h : m % 6 = 2 ∨ m % 6 = 4
 
 theorem padicValNat_three_card_gl_zero {F : Type*} [Field F] [Finite F] :
     padicValNat 3 (Nat.card (GL (Fin 0) F)) = 0 := by
-  rw [natCard_gl_fin]
+  rw [natCard_gl_fin, Nat.padicValNat_def]
   simp
 
 theorem padicValNat_three_card_gl_one {F : Type*} [Field F] [Finite F] {m : ℕ}
@@ -47,24 +47,29 @@ theorem padicValNat_three_card_gl_two {F : Type*} [Field F] [Finite F] {m : ℕ}
   have hfac : Nat.card (GL (Fin 2) F) = ((2 ^ m) ^ 2 - 1) * (2 ^ m * (2 ^ m - 1)) := by
     rw [natCard_gl_fin, Fin.prod_univ_two, hX, Nat.mul_sub_one]
     simp [sq]
-  have h1 : padicValNat 3 ((2 ^ m) ^ 2 - 1) = 1 := by
+  have h1 : multiplicity 3 ((2 ^ m) ^ 2 - 1) = 1 := by
+    rw [← Nat.padicValNat_def]
     rw [← pow_mul]
     exact padicValNat_three_two_pow_sub_one (by omega)
-  have h2 : padicValNat 3 (2 ^ m - 1) = 1 := padicValNat_three_two_pow_sub_one hm
+  have h2 : multiplicity 3 (2 ^ m - 1) = 1 := by
+    rw [← Nat.padicValNat_def]
+    exact padicValNat_three_two_pow_sub_one hm
   have hne1 : (2 ^ m) ^ 2 - 1 ≠ 0 := by
     have : 2 ≤ (2 ^ m) ^ 2 := le_trans hm2 (Nat.le_self_pow (by norm_num) _)
     omega
   have hne2 : 2 ^ m - 1 ≠ 0 := by omega
   have hne3 : 2 ^ m * (2 ^ m - 1) ≠ 0 := mul_ne_zero (pow_ne_zero _ two_ne_zero) hne2
-  rw [hfac, padicValNat.mul hne1 hne3, padicValNat.mul (pow_ne_zero _ two_ne_zero) hne2, h1, h2,
-    padicValNat.eq_zero_of_not_dvd (OLThreeAdic.not_three_dvd_two_pow m)]
+  rw [hfac, Nat.padicValNat_def, Nat.multiplicity_mul hne1 hne3,
+    Nat.multiplicity_mul (pow_ne_zero _ two_ne_zero) hne2, h1, h2,
+    multiplicity_eq_zero_of_not_dvd (OLThreeAdic.not_three_dvd_two_pow m)]
 
 theorem four_le_padicValNat_numerator_PSU_four :
     4 ≤ padicValNat 3 (lieOrderNumerator .PSU 4 (2 ^ 1)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h : lieOrderNumerator .PSU 4 (2 ^ 1) = 2 ^ 6 * (3 * 9 * 15) := by decide
-  have hne : lieOrderNumerator .PSU 4 (2 ^ 1) ≠ 0 := by rw [h]; norm_num
-  exact (padicValNat_dvd_iff_le hne).mp (by rw [h]; norm_num)
+  have hne : (2 ^ 6 * (3 * 9 * 15) : ℕ) ≠ 0 := by norm_num
+  rw [h, Nat.padicValNat_def]
+  exact (multiplicity_dvd_iff_le hne).mp (by norm_num)
 
 end OLPSUFour
 
@@ -106,7 +111,8 @@ theorem twoLocalWhen_PSU_four : TwoLocalWhen .PSU (fun n f₀ => n = 4 ∧ f₀ 
     (unitaryForm 2 f hFcard 4) (fun A hA u v => statedSU_preserves hFcard hA u v) 3 hB R hR2 hR1
   have hd : lieOrderDivisor .PSU 4 (2 ^ 1) = 1 := by decide
   have h4 := OLPSUFour.four_le_padicValNat_numerator_PSU_four
-  rw [hd, padicValNat_one_right]
+  have hpv1 : padicValNat 3 1 = 0 := by rw [Nat.padicValNat_def, multiplicity_one_right]
+  rw [hd, hpv1]
   omega
 
 theorem overgroupLocalWhen_PSU_four (hOver : CFSG.Quasithin.AsLieTwoOvergroups) :

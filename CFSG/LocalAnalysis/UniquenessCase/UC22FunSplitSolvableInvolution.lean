@@ -95,7 +95,8 @@ private theorem rank_index_le_of_index_le_two_pow
     {V : Type} [Group V] [Finite V] (F : Subgroup V) {n : ℕ} (hF : F.index ≤ 2 ^ n) :
     CFSG.Quasithin.rkIdx F ≤ n := by
   have hd : 2 ^ CFSG.Quasithin.rkIdx F ≤ F.index :=
-    Nat.le_of_dvd (Nat.pos_of_ne_zero F.index_ne_zero_of_finite) pow_padicValNat_dvd
+    Nat.le_of_dvd (Nat.pos_of_ne_zero F.index_ne_zero_of_finite)
+      (by rw [CFSG.Quasithin.rkIdx, Nat.padicValNat_def]; exact pow_multiplicity_dvd 2 F.index)
   by_contra h
   have hp : 2 ^ (n + 1) ≤ 2 ^ CFSG.Quasithin.rkIdx F :=
     Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -168,12 +169,12 @@ theorem commutator_pair_bounds_of_hypOmegaGen
       constructor
       · have hc : e * a⁻¹ * e⁻¹ ∈ K := hn ▸ conj_mem_conjSub (K.inv_mem ha)
         simpa [mul_assoc] using K.mul_mem ha hc
-      · exact E.mul_mem (Subgroup.Normal.conj_mem inferInstance e he a) (E.inv_mem he)
+      · exact E.mul_mem (Subgroup.Normal.conj_mem e he a) (E.inv_mem he)
     have hb' : b * e * b⁻¹ * e⁻¹ ∈ K ⊓ E := by
       constructor
       · have hc : e * b⁻¹ * e⁻¹ ∈ K := hn ▸ conj_mem_conjSub (K.inv_mem hb)
         simpa [mul_assoc] using K.mul_mem hb hc
-      · exact E.mul_mem (Subgroup.Normal.conj_mem inferInstance e he b) (E.inv_mem he)
+      · exact E.mul_mem (Subgroup.Normal.conj_mem e he b) (E.inv_mem he)
     have haZ := hz.unique _ ha'.1 (hE _ ha'.2)
     have hbZ := hz.unique _ hb'.1 (hE _ hb'.2)
     have hδ : b * (a * e * a⁻¹ * e⁻¹) * b⁻¹ * (a * e * a⁻¹ * e⁻¹)⁻¹ = 1 := by
@@ -450,7 +451,7 @@ theorem isPGroup_two_of_generated_conjClass_solvable_threePrime_of_involution_me
           have hgu : IsUniqueInvolution (conjSub g J) (g * u * g⁻¹) := hu.conj g
           exact le_centralizer_of_hypOmegaGen_of_mem_minimal_normal_two hΩ h3
             (hΩ.conjInvariant g J hJ) (hJ2.map (MulAut.conj g).toMonoidHom)
-            hmin.1.2 hE2 hgu (Subgroup.Normal.conj_mem inferInstance u huE g)
+            hmin.1.2 hE2 hgu (Subgroup.Normal.conj_mem u huE g)
         have huc : ∀ x : X, u * x = x * u := fun x =>
           Subgroup.mem_centralizer_iff.mp (hCE (mem_top x)) u huE
         have hJC : IsSubnormal J (centralizer ({u} : Set X)) :=
@@ -467,8 +468,7 @@ theorem isPGroup_two_of_generated_conjClass_solvable_threePrime_of_involution_me
           rw [← hgen]
           refine iSup_le fun g x hx => ?_
           rw [mem_conjSub_iff] at hx
-          have h := Subgroup.Normal.conj_mem (CFSG.pCore_normal (p := 2) (G := X))
-            _ (hJQ hx) g
+          have h := Normal.conj_mem (H := CFSG.pCore 2 X) _ (hJQ hx) g
           simpa [mul_assoc] using h
         exact (CFSG.pCore_isPGroup.to_le hXQ).of_equiv Subgroup.topEquiv
       · have hmeet : ∀ L ∈ CoreAssembly.conjClass J, L ⊓ E = ⊥ := by
@@ -479,7 +479,7 @@ theorem isPGroup_two_of_generated_conjClass_solvable_threePrime_of_involution_me
             (inf_le_left : conjSub g J ⊓ E ≤ conjSub g J)
             (hJ2.map (MulAut.conj g).toMonoidHom |>.to_le inf_le_left)
             (by have h := (Subgroup.nontrivial_iff_ne_bot _).mpr hne; exact Finite.one_lt_card)
-          have h := Subgroup.Normal.conj_mem inferInstance _ hmem.2 g⁻¹
+          have h := Subgroup.Normal.conj_mem _ hmem.2 g⁻¹
           exact huE (by simpa [mul_assoc] using h)
         have hEC : E ≤ center X := by
           have hCE : (⊤ : Subgroup X) ≤ centralizer (E : Set X) := by

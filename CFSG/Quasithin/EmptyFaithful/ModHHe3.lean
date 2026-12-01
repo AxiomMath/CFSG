@@ -18,38 +18,40 @@ open CFSG.Open CFSG.Quasithin CFSG.Blueprint
 section
 
 
-noncomputable def heLat : HeLat ↥CFSG.Sporadic.He.J where
-  S := heCtx.S
-  Y := heCtx.Y
-  S_pgroup := heCtx.S_isPGroup
-  S_sylow := he_S_sylow
-  S_le_Y := heCtx.S_le_Y
-  complete := by
-    intro Z hZ
-    obtain ⟨j, hj, hZeq⟩ := he_complete Z hZ
-    by_cases h : j < 11
-    · left
-      exact ⟨j, h, by rw [hZeq]; simp [memberOrTop, h]⟩
-    · right
-      rw [hZeq]
-      simp [memberOrTop, h]
-  card_Y := he_member_card
-  card_J := he_card
-  le_iff := he_Y_le_iff
-  o2_ne_bot := by
-    intro j hj
-    obtain ⟨m, hm, hms⟩ := he_row j (by omega)
-    have key : ∀ m ∈ heMems, m.order = 138240 → m.o2 = 64 := by decide
-    have h1 : Nat.card ↥(heCtx.Y j) = 138240 := by
-      rcases hj with rfl | rfl <;> rw [he_member_card _ (by norm_num)] <;> rfl
-    have h2 := key m hm (hms.1.symm.trans h1)
-    intro hb
-    have h3 : Nat.card ↥(pCoreOf 2 (heCtx.Y j)) = 1 := by rw [hb]; exact Subgroup.card_bot
-    rw [hms.2.1, h2] at h3
-    omega
-  simple :=
-    @MulEquiv.isSimpleGroup ↥CFSG.Sporadic.He.J _ CFSG.Blueprint.NativeSporadic.He _
-      CFSG.Sporadic.He.isSimpleGroup_He CFSG.Sporadic.He.heEquivJ.symm
+noncomputable def heLat : HeLat ↥CFSG.Sporadic.He.J :=
+  let hHe : HeOverFacts := inferInstance
+  { S := (heCtx hHe).S
+    Y := (heCtx hHe).Y
+    S_pgroup := (heCtx hHe).S_isPGroup
+    S_sylow := he_S_sylow hHe
+    S_le_Y := (heCtx hHe).S_le_Y
+    complete := by
+      intro Z hZ
+      obtain ⟨j, hj, hZeq⟩ := he_complete hHe Z hZ
+      by_cases h : j < 11
+      · left
+        exact ⟨j, h, by rw [hZeq]; simp [memberOrTop, h]⟩
+      · right
+        rw [hZeq]
+        simp [memberOrTop, h]
+    card_Y := he_member_card hHe
+    card_J := he_card
+    le_iff := he_Y_le_iff hHe
+    o2_ne_bot := by
+      intro j hj
+      obtain ⟨m, hm, hms⟩ := he_row hHe j (by omega)
+      have key : ∀ m ∈ heMems, m.order = 138240 → m.o2 = 64 := by decide
+      have h1 : Nat.card ↥((heCtx hHe).Y j) = 138240 := by
+        rcases hj with rfl | rfl <;> rw [he_member_card hHe _ (by norm_num)] <;> rfl
+      have h2 := key m hm (hms.1.symm.trans h1)
+      intro hb
+      have h3 : Nat.card ↥(pCoreOf 2 ((heCtx hHe).Y j)) = 1 := by
+        rw [hb]; exact Subgroup.card_bot
+      rw [hms.2.1, h2] at h3
+      omega
+    simple :=
+      @MulEquiv.isSimpleGroup ↥CFSG.Sporadic.He.J _ CFSG.Blueprint.NativeSporadic.He _
+        CFSG.Sporadic.He.isSimpleGroup_He CFSG.Sporadic.He.heEquivJ.symm }
 
 end
 

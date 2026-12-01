@@ -35,7 +35,7 @@ theorem glauberman_solvable_signalizer_functor_univ {G : Type u} [Group G] [Fini
   have hcen : ∀ x y : Shrink.{0} G, y ∈ centralizer ({x} : Set _) ↔
       e y ∈ centralizer ({e x} : Set G) := fun x y => by
     rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-    exact ⟨fun h => by rw [← map_mul, ← map_mul, h], hcomm y x⟩
+    exact ⟨fun h => h.map e, fun h => hcomm y x h.eq⟩
   have hA₀ : IsMulCommutative A₀ := ⟨⟨fun x y => Subtype.ext (hcomm _ _
     (congrArg Subtype.val (mul_comm' (⟨e x, x.2⟩ : A) ⟨e y, y.2⟩)))⟩⟩
   have hexp₀ : ∀ a ∈ A₀, a ^ p = 1 := fun a ha =>

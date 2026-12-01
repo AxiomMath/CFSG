@@ -121,7 +121,7 @@ private theorem k328r7f_Phat_mem_H (F : Type) [Field F] [Fintype F] [DecidableEq
   rw [Matrix.fromBlocks_inj]
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
     ext i j <;> fin_cases i <;> fin_cases j <;>
-      simp [k328r7f_matP, Matrix.mul_apply, Fin.sum_univ_three, Matrix.transpose_apply,
+      simp [k328r7f_matP, Matrix.mul_apply, Fin.sum_univ_three, 
         CharTwo.neg_eq, CharTwo.add_self_eq_zero]
 
 private theorem k328r7f_tauHat_mem_H (F : Type) [Field F] [Fintype F] [DecidableEq F]
@@ -134,7 +134,7 @@ private theorem k328r7f_tauHat_mem_H (F : Type) [Field F] [Fintype F] [Decidable
   rw [Matrix.fromBlocks_inj]
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
     ext i j <;> fin_cases i <;> fin_cases j <;>
-      simp [k328r7f_matTau, Matrix.mul_apply, Fin.sum_univ_three, Matrix.transpose_apply,
+      simp [k328r7f_matTau, Matrix.mul_apply, Fin.sum_univ_three, 
         CharTwo.neg_eq, CharTwo.add_self_eq_zero]
 
 private theorem k328r7f_Dz_mem_H (F : Type) [Field F] [Fintype F] [DecidableEq F]

@@ -888,7 +888,7 @@ private lemma BOf_orbit_pair_conj (c : Hyp11 G) (h12 : Hyp12 c)
         · rw [hA, hB]
           simp [hμsν, hνμ]
           simp [hμμ, hνν]
-          try norm_num
+          norm_num
         · rw [hA, hB]
           simp [hμsν, hνμ]
           simp [hμμ, hνν]
@@ -896,11 +896,11 @@ private lemma BOf_orbit_pair_conj (c : Hyp11 G) (h12 : Hyp12 c)
         · rw [hA, hB]
           simp [hμsν, hνμ]
           simp [hμμ, hνν]
-          try norm_num
+          norm_num
         · rw [hA, hB]
           simp [hμsν, hνμ]
           simp [hμμ, hνν]
-          try norm_num
+          norm_num
   set ξ : ClassFunction G := eμ • tildeNu c h12 μ + eν • tildeNu c h12 ν with hξDef
   have hξξ : scalarProduct G ξ ξ = normSq G (tildeNu c h12 μ) + normSq G (tildeNu c h12 ν) := by
     rw [hξDef]
@@ -1606,7 +1606,7 @@ private lemma sum_pair_const_factor {ι : Type*} (s : Finset ι) (a : ι → ℂ
                       refine Finset.sum_congr rfl ?_
                       intro μ hμ
                       rw [Finset.sum_mul]
-                      ring
+                      ring_nf
               _ = (∑ ν ∈ s, a ν) * (∑ μ ∈ s, a μ) := by
                       rw [Finset.mul_sum]
     _ = c * (∑ ν ∈ s, a ν) ^ 2 := by ring

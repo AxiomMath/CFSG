@@ -183,6 +183,7 @@ theorem isQuasisimple_barOf {p : ℕ} (hp : p.Prime) {X L : Subgroup G} (h : GLA
   have h1 := quotEquivBarX hp h.1 h.2.1
   exact CFSG.ComponentClassification.Components.quasisimple_of_equiv h1 h.2.2.1.2.2
 
+omit [Finite G] in
 theorem not_le_gLAPPrimeCoreOf_of_component {p : ℕ} (_hp : p.Prime) {X L : Subgroup G}
     (h : GLAPComponent p X L) : ¬ L ≤ GLAPPrimeCoreOf p X := by
   intro hle
@@ -198,7 +199,8 @@ theorem not_le_gLAPPrimeCoreOf_of_component {p : ℕ} (_hp : p.Prime) {X L : Sub
   obtain ⟨-, -, -, hsimple⟩ := h3
   have := hsimple.toNontrivial
   have hss : Subsingleton (↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) ⧸
-      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) := inferInstance
+      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) :=
+    Quotient.instSubsingletonQuotient (QuotientGroup.leftRel _)
   exact (not_subsingleton_iff_nontrivial.2 inferInstance) hss
 
 theorem le_gLAPPrimeCoreOf_of_coprime_of_isSubnormal {p : ℕ} (hp : p.Prime) {X L : Subgroup G}

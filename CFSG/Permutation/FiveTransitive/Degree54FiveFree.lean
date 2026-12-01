@@ -81,7 +81,7 @@ theorem fixed_card_eq_four
   have hgperm : orderOf g.val = 5 := (Subgroup.orderOf_coe g).trans hg
   have hpow : g.val ^ 5 = 1 := by rw [← hgperm,pow_orderOf_eq_one]
   let a : Function.End X := g.val.toFun
-  have ha : a ^ 5 = 1 := by
+  have ha : a^[5] = id := by
     funext x
     change (g.val ^ 5) x = x
     exact congrArg (fun z : Equiv.Perm X => z x) hpow

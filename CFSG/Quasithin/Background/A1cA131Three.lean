@@ -84,7 +84,7 @@ theorem exists_mul_eq_of_inverting (hp2 : p ≠ 2) {Pb : Subgroup Q} [Pb.Normal]
   have hxx' : x = x' * x' := by
     rw [hx', ← pow_add, show k + 1 + (k + 1) = p + 1 by omega, pow_succ, hexp x hx, one_mul]
   set w : Q := s * x' * s⁻¹ with hw
-  have hwP : w ∈ Pb := Subgroup.Normal.conj_mem ‹Pb.Normal› x' hx'P s
+  have hwP : w ∈ Pb := ‹Pb.Normal›.conj_mem x' hx'P s
   have e1 : s * w * s⁻¹ = x' := by
     calc s * w * s⁻¹ = (s * s) * x' * (s * s)⁻¹ := by rw [hw]; group
       _ = x' := by rw [hs]; simp
@@ -268,7 +268,7 @@ theorem reduced_exists_invariant_subgroup (hp2 : p ≠ 2) {G : Type u} [Group G]
     have := hcommP g
     rwa [mem_preCore, map_commutatorElement] at this
   have hW0n : (pCore p Q ⊓ Subgroup.centralizer ({tb} : Set Q)).Normal := by
-    refine ⟨fun c hc q => ⟨Subgroup.Normal.conj_mem hPbn c hc.1 q, ?_⟩⟩
+    refine ⟨fun c hc q => ⟨hPbn.conj_mem c hc.1 q, ?_⟩⟩
     refine Subgroup.mem_centralizer_iff.2 fun h hh => ?_
     rw [Set.mem_singleton_iff.1 hh]
     have hz : tb * q⁻¹ * tb⁻¹ * q ∈ pCore p Q := by
@@ -295,7 +295,7 @@ theorem reduced_exists_invariant_subgroup (hp2 : p ≠ 2) {G : Type u} [Group G]
     have htbtb : tb * tb = 1 := by rw [← sq]; exact htb2
     have hinv : ∀ x ∈ pCore p Q, tb * x * tb⁻¹ = x⁻¹ := by
       intro x hx
-      have hxP : tb * x * tb⁻¹ ∈ pCore p Q := Subgroup.Normal.conj_mem hPbn x hx tb
+      have hxP : tb * x * tb⁻¹ ∈ pCore p Q := hPbn.conj_mem x hx tb
       have hu : x * (tb * x * tb⁻¹) ∈ pCore p Q ⊓ Subgroup.centralizer ({tb} : Set Q) := by
         refine ⟨(pCore p Q).mul_mem hx hxP, Subgroup.mem_centralizer_iff.2 fun h hh => ?_⟩
         rw [Set.mem_singleton_iff.1 hh]

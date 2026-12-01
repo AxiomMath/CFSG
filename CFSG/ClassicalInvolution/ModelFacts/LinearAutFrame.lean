@@ -130,11 +130,11 @@ theorem isClassicalMember_map_equiv {Y Y' : Type} [Group Y] [Group Y'] {L : Subg
         Subgroup.mem_centralizer_singleton_iff]
       constructor
       · intro hx
-        have := congrArg φ hx
-        simpa using this
+        rw [commute_iff_eq] at hx ⊢
+        simpa using congrArg φ hx
       · intro hx
-        apply φ.injective
-        simpa using hx
+        rw [commute_iff_eq] at hx ⊢
+        exact φ.injective (by simpa using hx)
     rwa [e1, e2] at h1
   nonempty_equiv := by
     obtain ⟨e'⟩ := h.nonempty_equiv

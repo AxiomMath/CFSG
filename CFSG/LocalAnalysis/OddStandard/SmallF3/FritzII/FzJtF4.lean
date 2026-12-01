@@ -56,10 +56,10 @@ theorem fzJtWitness_of_model (h : F4Fact) : FzJtWitness := by
   refine ⟨π mv, ⟨fzJt_pi_mem hd mv, ?_⟩, π mw, ⟨fzJt_pi_mem hd mw, ?_⟩, ?_, ?_, ?_, ?_, ?_, ?_,
     ?_, ?_, ?_⟩
   · refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-    rw [← map_mul, ← map_mul]
+    rw [commute_iff_eq, ← map_mul, ← map_mul]
     exact (hd.eq_iff _ _).mpr hvc
   · refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-    rw [← map_mul, ← map_mul]
+    rw [commute_iff_eq, ← map_mul, ← map_mul]
     exact (hd.eq_iff _ _).mpr hwc
   · rw [pow_two]
     exact ((hd.isInvM_iff mv).mp hIv).1

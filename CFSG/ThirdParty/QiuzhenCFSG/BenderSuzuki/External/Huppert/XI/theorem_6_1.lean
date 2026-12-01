@@ -567,8 +567,8 @@ private theorem huppert_XI_6_3_characteristic_factor_abelianization_data
     (hsolv : Group.IsSolvable P)
     (hcop : Nat.Coprime (Nat.card D) (Nat.card Q))
     (hfree : ∀ d : D, d ≠ 1 → ∀ q : Q, d • q = q → q = 1) :
-    Nat.card D ∣ Nat.card (Abelianization P) - 1 ∧
-      1 < Nat.card (Abelianization P) := by
+    Nat.card D ∣ Nat.card (Group.Abelianization P) - 1 ∧
+      1 < Nat.card (Group.Abelianization P) := by
   let : IsInvariant D Q P := isInvariant_of_characteristic P
   have hcopP : Nat.Coprime (Nat.card D) (Nat.card P) :=
     Nat.Coprime.of_dvd_right
@@ -587,30 +587,30 @@ private theorem huppert_XI_6_3_characteristic_factor_abelianization_data
     simpa [C] using
       (huppert_XI_6_1_abelianization_fixedPointFree hsolv hcopP hfreeP)
   constructor
-  · simpa [Abelianization, C] using
+  · simpa [Group.Abelianization, C] using
       (huppert_XI_6_1_actor_card_dvd_group_card_sub_one hfreeAb)
-  · simpa [Abelianization, C] using
+  · simpa [Group.Abelianization, C] using
       (huppert_XI_6_3_abelianization_one_lt_card hsolv)
 /-- Inflate a linear character of the abelianization back to the group. -/
 private noncomputable def huppert_XI_6_3_abelianizationLinearCharacter
     {Q : Type*} [Group Q]
-    (chi : Abelianization Q →* ℂˣ) : Section1.ClassFunction Q :=
-  Section1.characterInflationByHom Abelianization.of chi
+    (chi : Group.Abelianization Q →* ℂˣ) : Section1.ClassFunction Q :=
+  Section1.characterInflationByHom Group.Abelianization.of chi
 
 private theorem huppert_XI_6_3_abelianizationLinearCharacter_degree
     {Q : Type*} [Group Q]
-    (chi : Abelianization Q →* ℂˣ) :
+    (chi : Group.Abelianization Q →* ℂˣ) :
     Section1.degree (huppert_XI_6_3_abelianizationLinearCharacter chi) = 1 := by
   simp [huppert_XI_6_3_abelianizationLinearCharacter, Section1.degree,
     Section1.characterInflationByHom]
 
 private theorem huppert_XI_6_3_abelianizationLinearCharacter_irreducible
     {Q : Type*} [Group Q] [Finite Q]
-    (chi : Abelianization Q →* ℂˣ) :
+    (chi : Group.Abelianization Q →* ℂˣ) :
     Section1.IsIrreducibleCharacterOnGroup
       (huppert_XI_6_3_abelianizationLinearCharacter chi) := by
   exact Section1.characterInflationByHom_isIrreducibleCharacterOnGroup
-    Abelianization.of chi
+    Group.Abelianization.of chi
 
 private theorem huppert_XI_6_3_abelianizationLinearCharacter_injective
     {Q : Type*} [Group Q] :
@@ -622,70 +622,70 @@ private theorem huppert_XI_6_3_abelianizationLinearCharacter_injective
   obtain ⟨x, hx⟩ := QuotientGroup.mk'_surjective (commutator Q) q
   apply Units.ext
   have hval := congrFun h x
-  change (chi (Abelianization.of x) : ℂ) =
-    (psi (Abelianization.of x) : ℂ) at hval
+  change (chi (Group.Abelianization.of x) : ℂ) =
+    (psi (Group.Abelianization.of x) : ℂ) at hval
   rw [← hx]
   exact hval
 
 private theorem huppert_XI_6_3_abelianizationLinearCharacter_card
     {Q : Type*} [Group Q] [Finite Q] :
-    Nat.card (Abelianization Q →* ℂˣ) = Nat.card (Abelianization Q) := by
-  have : Finite (Abelianization Q) := Quotient.finite _
-  let : HasEnoughRootsOfUnity ℂ (Monoid.exponent (Abelianization Q)) := by
-    have : NeZero (Monoid.exponent (Abelianization Q)) := by infer_instance
+    Nat.card (Group.Abelianization Q →* ℂˣ) = Nat.card (Group.Abelianization Q) := by
+  have : Finite (Group.Abelianization Q) := Quotient.finite _
+  let : HasEnoughRootsOfUnity ℂ (Monoid.exponent (Group.Abelianization Q)) := by
+    have : NeZero (Monoid.exponent (Group.Abelianization Q)) := by infer_instance
     exact Section1.complex_hasEnoughRootsOfUnity
-      (Monoid.exponent (Abelianization Q))
-  exact CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity (Abelianization Q) ℂ
+      (Monoid.exponent (Group.Abelianization Q))
+  exact CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity (Group.Abelianization Q) ℂ
 /-- Combine linear characters of two direct factors and transport them to the
 abelianization of the product group. -/
 private noncomputable def huppert_XI_6_3_productLinearCharacter
     {A B Q : Type*} [Group A] [Group B] [Group Q]
     (e : A × B ≃* Q)
-    (chi : Abelianization A →* ℂˣ)
-    (psi : Abelianization B →* ℂˣ) :
-    Abelianization Q →* ℂˣ :=
-  Abelianization.lift
+    (chi : Group.Abelianization A →* ℂˣ)
+    (psi : Group.Abelianization B →* ℂˣ) :
+    Group.Abelianization Q →* ℂˣ :=
+  Group.Abelianization.lift
     ((MonoidHom.coprod
-      (chi.comp Abelianization.of)
-      (psi.comp Abelianization.of)).comp e.symm.toMonoidHom)
+      (chi.comp Group.Abelianization.of)
+      (psi.comp Group.Abelianization.of)).comp e.symm.toMonoidHom)
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem huppert_XI_6_3_productLinearCharacter_injective
     {A B Q : Type*} [Group A] [Group B] [Group Q]
     (e : A × B ≃* Q) :
     Function.Injective
-      (fun x : (Abelianization A →* ℂˣ) ×
-          (Abelianization B →* ℂˣ) =>
+      (fun x : (Group.Abelianization A →* ℂˣ) ×
+          (Group.Abelianization B →* ℂˣ) =>
         huppert_XI_6_3_productLinearCharacter e x.1 x.2) := by
   intro x y hxy
   have hfirst : x.1 = y.1 := by
     apply DFunLike.ext _ _
     intro a
-    obtain ⟨a0, rfl⟩ := QuotientGroup.mk'_surjective (commutator A) a
+    obtain ⟨a0, ha0⟩ := QuotientGroup.mk'_surjective (commutator A) a
     have hval := DFunLike.congr_fun hxy
-      (Abelianization.of (e (a0, 1)))
-    have htemp : x.1 (Abelianization.of a0) = y.1 (Abelianization.of a0) := by
-      have : huppert_XI_6_3_productLinearCharacter e x.1 x.2 (Abelianization.of (e (a0, 1))) =
-          huppert_XI_6_3_productLinearCharacter e y.1 y.2 (Abelianization.of (e (a0, 1))) := hval
+      (Group.Abelianization.of (e (a0, 1)))
+    have htemp : x.1 (Group.Abelianization.of a0) = y.1 (Group.Abelianization.of a0) := by
+      have : huppert_XI_6_3_productLinearCharacter e x.1 x.2 (Group.Abelianization.of (e (a0, 1))) =
+          huppert_XI_6_3_productLinearCharacter e y.1 y.2 (Group.Abelianization.of (e (a0, 1))) := hval
       unfold huppert_XI_6_3_productLinearCharacter at this
       simpa [MonoidHom.coprod_apply, MonoidHom.comp_apply,
         MulEquiv.symm_apply_apply, MonoidHom.map_one, mul_one] using this
-    simpa [show a = Abelianization.of a0 from rfl.symm,
-      Abelianization.of] using htemp
+    subst ha0
+    exact htemp
   have hsecond : x.2 = y.2 := by
     apply DFunLike.ext _ _
     intro b
-    obtain ⟨b0, rfl⟩ := QuotientGroup.mk'_surjective (commutator B) b
+    obtain ⟨b0, hb0⟩ := QuotientGroup.mk'_surjective (commutator B) b
     have hval := DFunLike.congr_fun hxy
-      (Abelianization.of (e (1, b0)))
-    have htemp : x.2 (Abelianization.of b0) = y.2 (Abelianization.of b0) := by
-      have : huppert_XI_6_3_productLinearCharacter e x.1 x.2 (Abelianization.of (e (1, b0))) =
-          huppert_XI_6_3_productLinearCharacter e y.1 y.2 (Abelianization.of (e (1, b0))) := hval
+      (Group.Abelianization.of (e (1, b0)))
+    have htemp : x.2 (Group.Abelianization.of b0) = y.2 (Group.Abelianization.of b0) := by
+      have : huppert_XI_6_3_productLinearCharacter e x.1 x.2 (Group.Abelianization.of (e (1, b0))) =
+          huppert_XI_6_3_productLinearCharacter e y.1 y.2 (Group.Abelianization.of (e (1, b0))) := hval
       unfold huppert_XI_6_3_productLinearCharacter at this
       simpa [MonoidHom.coprod_apply, MonoidHom.comp_apply,
         MulEquiv.symm_apply_apply, MonoidHom.map_one, mul_one] using this
-    simpa [show b = Abelianization.of b0 from rfl.symm,
-      Abelianization.of] using htemp
+    subst hb0
+    exact htemp
   exact Prod.ext hfirst hsecond
 
 /-- The abelianization of a direct product has at least the product of the
@@ -694,14 +694,14 @@ private theorem huppert_XI_6_3_product_abelianization_card_le
     {A B Q : Type*} [Group A] [Finite A] [Group B] [Finite B]
     [Group Q] [Finite Q]
     (e : A × B ≃* Q) :
-    Nat.card (Abelianization A) * Nat.card (Abelianization B) ≤
-      Nat.card (Abelianization Q) := by
-  have : Finite (Abelianization A) := Quotient.finite _
-  have : Finite (Abelianization B) := Quotient.finite _
-  have : Finite (Abelianization Q) := Quotient.finite _
-  let CharA := Abelianization A →* ℂˣ
-  let CharB := Abelianization B →* ℂˣ
-  let CharQ := Abelianization Q →* ℂˣ
+    Nat.card (Group.Abelianization A) * Nat.card (Group.Abelianization B) ≤
+      Nat.card (Group.Abelianization Q) := by
+  have : Finite (Group.Abelianization A) := Quotient.finite _
+  have : Finite (Group.Abelianization B) := Quotient.finite _
+  have : Finite (Group.Abelianization Q) := Quotient.finite _
+  let CharA := Group.Abelianization A →* ℂˣ
+  let CharB := Group.Abelianization B →* ℂˣ
+  let CharQ := Group.Abelianization Q →* ℂˣ
   let : Fintype CharA := Fintype.ofFinite _
   let : Fintype CharB := Fintype.ofFinite _
   let : Fintype CharQ := Fintype.ofFinite _
@@ -710,13 +710,13 @@ private theorem huppert_XI_6_3_product_abelianization_card_le
       huppert_XI_6_3_productLinearCharacter e x.1 x.2)
     (huppert_XI_6_3_productLinearCharacter_injective e)
   rw [Fintype.card_prod] at hcard
-  have hA : Fintype.card CharA = Nat.card (Abelianization A) := by
+  have hA : Fintype.card CharA = Nat.card (Group.Abelianization A) := by
     rw [← Nat.card_eq_fintype_card]
     exact huppert_XI_6_3_abelianizationLinearCharacter_card (Q := A)
-  have hB : Fintype.card CharB = Nat.card (Abelianization B) := by
+  have hB : Fintype.card CharB = Nat.card (Group.Abelianization B) := by
     rw [← Nat.card_eq_fintype_card]
     exact huppert_XI_6_3_abelianizationLinearCharacter_card (Q := B)
-  have hQ : Fintype.card CharQ = Nat.card (Abelianization Q) := by
+  have hQ : Fintype.card CharQ = Nat.card (Group.Abelianization Q) := by
     rw [← Nat.card_eq_fintype_card]
     exact huppert_XI_6_3_abelianizationLinearCharacter_card (Q := Q)
   change Fintype.card CharA * Fintype.card CharB ≤
@@ -1552,7 +1552,7 @@ private theorem zassenhaus_odd_twoPointStabilizer_cyclic_and_commutator_eq
   let : CommGroup (T ⧸ Dsub) := IsCyclic.commGroup
   have hcommLe : commutator T ≤ Dsub := by
     simpa using
-      (Abelianization.commutator_subset_ker (QuotientGroup.mk' Dsub))
+      (Group.Abelianization.commutator_le_ker (QuotientGroup.mk' Dsub))
   have hnoOddPrime :
       ∀ q : ℕ, q.Prime → q ≠ 2 → ¬ q ∣ (commutator T).index := by
     intro q hq hqne hqindex
@@ -2188,7 +2188,7 @@ private theorem frobenius_normal_subgroup_le_kernel_or_kernel_le
       refine ⟨c.2, ?_⟩
       change (c : H) ∈ Subgroup.centralizer ({n} : Set H)
       exact Subgroup.mem_centralizer_singleton_iff.mpr
-        (by simpa [c] using hcomm)
+        (by simpa [c, Commute, SemiconjBy] using hcomm)
     have hcBot : (c : H) ∈ (⊥ : Subgroup H) := by
       simpa [hcentN] using hcCent
     have hc_eq : (c : H) = 1 := by simpa using hcBot
@@ -2255,7 +2255,7 @@ private theorem frobenius_not_mem_kernel_conjugate_mem_complement
     have hcCent : (c : H) ∈ elementCentralizerIn F (rD : H) := by
       refine ⟨c.2, ?_⟩
       exact Subgroup.mem_centralizer_singleton_iff.mpr
-        (by simpa [c, rD] using hcomm)
+        (by simpa [c, rD, Commute, SemiconjBy] using hcomm)
     have hcBot : (c : H) ∈ (⊥ : Subgroup H) := by
       simpa [hcent] using hcCent
     have hc_eq : (c : H) = 1 := by simpa using hcBot
@@ -2985,7 +2985,7 @@ private theorem huppert_XI_6_5_derived_base_card_two
       simpa [htop] using hq_dvd
     exact (hq.coprime_iff_not_dvd.mp
       (pPrimeCore_coprime_card (G := F) (p := q))) hq_dvd_core
-  let : Group.IsSolvable F := IsNilpotent.to_isSolvable
+  let : Group.IsSolvable F := Group.IsNilpotent.to_isSolvable
   have : Nontrivial (F ⧸ pPrimeCore p F) := by
     rw [QuotientGroup.nontrivial_iff]
     exact hpPrimeCore_ne_top
@@ -3047,7 +3047,7 @@ private theorem huppert_XI_6_5_derived_base_card_two
     rw [hcommEq]
     intro x
     have hxker : lambdaP (x : F) = 1 :=
-      Abelianization.commutator_subset_ker lambdaP x.property
+      Group.Abelianization.commutator_le_ker lambdaP x.property
     have hxkerC := congrArg (fun z : ℂˣ => (z : ℂ)) hxker
     simpa [thetaP, lambdaP, piP, Section1.characterInflationByHom,
       Section1.degree] using hxkerC
@@ -3056,7 +3056,7 @@ private theorem huppert_XI_6_5_derived_base_card_two
     rw [hcommEq]
     intro x
     have hxker : lambdaQ (x : F) = 1 :=
-      Abelianization.commutator_subset_ker lambdaQ x.property
+      Group.Abelianization.commutator_le_ker lambdaQ x.property
     have hxkerC := congrArg (fun z : ℂˣ => (z : ℂ)) hxker
     simpa [thetaQ, lambdaQ, piQ, Section1.characterInflationByHom,
       Section1.degree] using hxkerC
@@ -3294,8 +3294,8 @@ of the whole group. -/
 private theorem huppert_XI_6_3_pCore_abelianization_card_le
     {Q : Type u} [Group Q] [Finite Q]
     (p : ℕ) (hp : Nat.Prime p) (hnil : Group.IsNilpotent Q) :
-    Nat.card (Abelianization (pCore p Q)) ≤
-      Nat.card (Abelianization Q) := by
+    Nat.card (Group.Abelianization (pCore p Q)) ≤
+      Nat.card (Group.Abelianization Q) := by
   let hprod :=
     nilpotent_internalDirectProduct_pCore_pPrimeCore p hp hnil
   let e : (pCore p Q) × (pPrimeCore p Q) ≃* Q :=
@@ -3303,17 +3303,17 @@ private theorem huppert_XI_6_3_pCore_abelianization_card_le
       (Subgroup.topEquiv : (⊤ : Subgroup Q) ≃* Q)
   have hproduct :=
     huppert_XI_6_3_product_abelianization_card_le e
-  have : Finite (Abelianization (pPrimeCore p Q)) := Quotient.finite _
+  have : Finite (Group.Abelianization (pPrimeCore p Q)) := Quotient.finite _
   have hright :
-      1 ≤ Nat.card (Abelianization (pPrimeCore p Q)) :=
+      1 ≤ Nat.card (Group.Abelianization (pPrimeCore p Q)) :=
     Nat.card_pos
   calc
-    Nat.card (Abelianization (pCore p Q)) =
-        Nat.card (Abelianization (pCore p Q)) * 1 := by simp
-    _ ≤ Nat.card (Abelianization (pCore p Q)) *
-        Nat.card (Abelianization (pPrimeCore p Q)) :=
+    Nat.card (Group.Abelianization (pCore p Q)) =
+        Nat.card (Group.Abelianization (pCore p Q)) * 1 := by simp
+    _ ≤ Nat.card (Group.Abelianization (pCore p Q)) *
+        Nat.card (Group.Abelianization (pPrimeCore p Q)) :=
       Nat.mul_le_mul_left _ hright
-    _ ≤ Nat.card (Abelianization Q) := hproduct
+    _ ≤ Nat.card (Group.Abelianization Q) := hproduct
 
 /-- Two prime components of a nilpotent group contribute independently to
 its abelianization: the second component is taken inside the p-prime core of
@@ -3322,16 +3322,16 @@ private theorem huppert_XI_6_3_two_prime_components_abelianization_product_le
     {Q : Type u} [Group Q] [Finite Q]
     (p q : ℕ) (hp : Nat.Prime p) (hq : Nat.Prime q)
     (hnil : Group.IsNilpotent Q) :
-    Nat.card (Abelianization (pCore p Q)) *
-        Nat.card (Abelianization (pCore q (pPrimeCore p Q))) ≤
-      Nat.card (Abelianization Q) := by
+    Nat.card (Group.Abelianization (pCore p Q)) *
+        Nat.card (Group.Abelianization (pCore q (pPrimeCore p Q))) ≤
+      Nat.card (Group.Abelianization Q) := by
   let : Fact p.Prime := ⟨hp⟩
   let R := pPrimeCore p Q
   let : Group.IsNilpotent Q := hnil
   have hnilR : Group.IsNilpotent R := by infer_instance
   have hsecond :
-      Nat.card (Abelianization (pCore q R)) ≤
-        Nat.card (Abelianization R) :=
+      Nat.card (Group.Abelianization (pCore q R)) ≤
+        Nat.card (Group.Abelianization R) :=
     huppert_XI_6_3_pCore_abelianization_card_le q hq hnilR
   let hprod :=
     nilpotent_internalDirectProduct_pCore_pPrimeCore p hp hnil
@@ -3377,9 +3377,9 @@ private theorem huppert_XI_6_3_prime_component_abelianization_lower
     (hcop : Nat.Coprime (Nat.card D) (Nat.card Q))
     (hfree : ∀ d : D, d ≠ 1 → ∀ q : Q, d • q = q → q = 1)
     (hoddD : Odd (Nat.card D)) :
-    Nat.card D + 1 ≤ Nat.card (Abelianization (pCore p Q)) ∧
+    Nat.card D + 1 ≤ Nat.card (Group.Abelianization (pCore p Q)) ∧
       (p ≠ 2 →
-        2 * Nat.card D + 1 ≤ Nat.card (Abelianization (pCore p Q))) := by
+        2 * Nat.card D + 1 ≤ Nat.card (Group.Abelianization (pCore p Q))) := by
   let : Fact p.Prime := ⟨hp⟩
   have hPne : pCore p Q ≠ ⊥ :=
     huppert_XI_6_3_pCore_ne_bot_of_nilpotent_dvd_card
@@ -3388,24 +3388,24 @@ private theorem huppert_XI_6_3_prime_component_abelianization_lower
     (Subgroup.nontrivial_iff_ne_bot (pCore p Q)).2 hPne
   have hPsolv : Group.IsSolvable (pCore p Q) := by
     let : Group.IsNilpotent (pCore p Q) := pCore_isNilpotent
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   obtain ⟨hdiv, hcard⟩ :=
     huppert_XI_6_3_characteristic_factor_abelianization_data
       (D := D) (Q := Q) (pCore p Q) hPsolv hcop hfree
   constructor
   · exact huppert_XI_6_3_dvd_sub_one_card_lower
-      (Nat.card D) (Nat.card (Abelianization (pCore p Q))) hcard hdiv
+      (Nat.card D) (Nat.card (Group.Abelianization (pCore p Q))) hcard hdiv
   · intro hpTwo
     obtain ⟨n, hn⟩ :=
       (pCore_isPGroup (G := Q) (p := p)).exists_card_eq
     have hPodd : Odd (Nat.card (pCore p Q)) := by
       rw [hn]
       exact (hp.odd_of_ne_two hpTwo).pow
-    have hAbOdd : Odd (Nat.card (Abelianization (pCore p Q))) :=
+    have hAbOdd : Odd (Nat.card (Group.Abelianization (pCore p Q))) :=
       Odd.of_dvd_nat hPodd
         (Subgroup.card_quotient_dvd_card (commutator (pCore p Q)))
     exact huppert_XI_6_3_odd_dvd_sub_one_card_lower
-      (Nat.card D) (Nat.card (Abelianization (pCore p Q)))
+      (Nat.card D) (Nat.card (Group.Abelianization (pCore p Q)))
       hcard hoddD hAbOdd hdiv
 /-- Package the abelianization lower bounds for two distinct prime components
 of a nilpotent group under the same fixed-point-free actor. -/
@@ -3419,13 +3419,13 @@ private theorem huppert_XI_6_3_two_prime_components_abelianization_lower
     (hfree : ∀ d : D, d ≠ 1 → ∀ x : Q, d • x = x → x = 1)
     (hoddD : Odd (Nat.card D)) :
     let R := pPrimeCore p Q
-    let Lp := Nat.card (Abelianization (pCore p Q))
-    let Lq := Nat.card (Abelianization (pCore q R))
+    let Lp := Nat.card (Group.Abelianization (pCore p Q))
+    let Lq := Nat.card (Group.Abelianization (pCore q R))
     (Nat.card D + 1 ≤ Lp ∧
       (p ≠ 2 → 2 * Nat.card D + 1 ≤ Lp)) ∧
     (Nat.card D + 1 ≤ Lq ∧
       (q ≠ 2 → 2 * Nat.card D + 1 ≤ Lq)) ∧
-    Lp * Lq ≤ Nat.card (Abelianization Q) := by
+    Lp * Lq ≤ Nat.card (Group.Abelianization Q) := by
   dsimp only
   have hpLower :=
     huppert_XI_6_3_prime_component_abelianization_lower
@@ -3465,10 +3465,10 @@ private theorem huppert_XI_6_3_pPrimeCore_abelianization_lower
     (hfree : ∀ d : D, d ≠ 1 → ∀ x : Q, d • x = x → x = 1)
     (hoddD : Odd (Nat.card D)) :
     Nat.card D + 1 ≤
-        Nat.card (Abelianization (pPrimeCore p Q)) ∧
+        Nat.card (Group.Abelianization (pPrimeCore p Q)) ∧
       (q ≠ 2 →
         2 * Nat.card D + 1 ≤
-          Nat.card (Abelianization (pPrimeCore p Q))) := by
+          Nat.card (Group.Abelianization (pPrimeCore p Q))) := by
   let : Fact p.Prime := ⟨hp⟩
   let R := pPrimeCore p Q
   let : IsInvariant D Q R := isInvariant_of_characteristic R
@@ -3490,8 +3490,8 @@ private theorem huppert_XI_6_3_pPrimeCore_abelianization_lower
     huppert_XI_6_3_prime_component_abelianization_lower
       (D := D) (Q := R) q hq hnilR hqdvdR hcopR hfreeR hoddD
   have hqLe :
-      Nat.card (Abelianization (pCore q R)) ≤
-        Nat.card (Abelianization R) :=
+      Nat.card (Group.Abelianization (pCore q R)) ≤
+        Nat.card (Group.Abelianization R) :=
     huppert_XI_6_3_pCore_abelianization_card_le q hq hnilR
   exact ⟨hqLower.1.trans hqLe,
     fun hqTwo => (hqLower.2 hqTwo).trans hqLe⟩
@@ -3520,9 +3520,9 @@ private theorem huppert_XI_6_3_mixed_prime_abelianization_lower
     (hfree : ∀ d : D, d ≠ 1 → ∀ x : Q, d • x = x → x = 1)
     (hoddD : Odd (Nat.card D))
     (hAbUpper :
-      Nat.card (Abelianization Q) < 4 * Nat.card D ^ 2 + 1) :
+      Nat.card (Group.Abelianization Q) < 4 * Nat.card D ^ 2 + 1) :
     (Nat.card D + 1) * (2 * Nat.card D + 1) ≤
-      Nat.card (Abelianization Q) := by
+      Nat.card (Group.Abelianization Q) := by
   obtain ⟨p, q, hp, hq, hpdvd, hqdvd, hpq⟩ :=
     huppert_XI_6_3_exists_distinct_prime_factors
       (Nat.card Q) (Finite.one_lt_card_iff_nontrivial.mpr inferInstance)
@@ -4303,7 +4303,7 @@ private theorem huppert_XI_6_3_lift_pcore_linear_character_injective
       (degreeNat i : ℂ))
     (hdegreePos : ∀ i, 0 < degreeNat i) :
     Function.Injective
-      (fun i : ι × (Abelianization (pPrimeCore p Q) →* ℂˣ) =>
+      (fun i : ι × (Group.Abelianization (pPrimeCore p Q) →* ℂˣ) =>
         huppert_XI_6_3_lift_pcore_character p e
           (huppert_XI_6_3_abelianizationLinearCharacter i.2) (rho i.1)) := by
   intro i j hij
@@ -4435,15 +4435,15 @@ private theorem huppert_XI_6_3_linear_lifted_lower_family
         (∀ i, Section1.degree (theta i) = (thetaDegree i : ℂ)) ∧
         (∀ i, thetaDegree i < a) ∧
         (∑ i ∈ lower, degreeNat i ^ 2) *
-            Nat.card (Abelianization (pPrimeCore p Q)) ≤
+            Nat.card (Group.Abelianization (pPrimeCore p Q)) ≤
           ∑ i, thetaDegree i ^ 2 := by
   classical
   dsimp only
   let lower : Finset ι :=
     Finset.univ.filter (fun i => degreeNat i < a)
   let L := {i : ι // i ∈ lower}
-  have : Finite (Abelianization (pPrimeCore p Q)) := Quotient.finite _
-  let Char := Abelianization (pPrimeCore p Q) →* ℂˣ
+  have : Finite (Group.Abelianization (pPrimeCore p Q)) := Quotient.finite _
+  let Char := Group.Abelianization (pPrimeCore p Q) →* ℂˣ
   let : Fintype Char := Fintype.ofFinite _
   let charEquiv : Char ≃ Fin (Fintype.card Char) := Fintype.equivFin Char
   let I := L × Fin (Fintype.card Char)
@@ -4495,13 +4495,13 @@ private theorem huppert_XI_6_3_linear_lifted_lower_family
     intro i
     exact (Finset.mem_filter.mp i.1.2).2
   have hcharCard :
-      Fintype.card Char = Nat.card (Abelianization (pPrimeCore p Q)) := by
+      Fintype.card Char = Nat.card (Group.Abelianization (pPrimeCore p Q)) := by
     rw [← Nat.card_eq_fintype_card]
     exact huppert_XI_6_3_abelianizationLinearCharacter_card
       (Q := pPrimeCore p Q)
   have hfinCard :
       Fintype.card (Fin (Fintype.card Char)) =
-        Nat.card (Abelianization (pPrimeCore p Q)) := by
+        Nat.card (Group.Abelianization (pPrimeCore p Q)) := by
     simpa using hcharCard
   have hsubtype :
       (∑ i : L, degreeNat i.1 ^ 2) =
@@ -4512,7 +4512,7 @@ private theorem huppert_XI_6_3_linear_lifted_lower_family
   have hsum :
       (∑ i : I, thetaDegree i ^ 2) =
         (∑ i ∈ lower, degreeNat i ^ 2) *
-          Nat.card (Abelianization (pPrimeCore p Q)) := by
+          Nat.card (Group.Abelianization (pPrimeCore p Q)) := by
     change (∑ i : L × Fin (Fintype.card Char), degreeNat i.1.1 ^ 2) = _
     rw [Fintype.sum_prod_type]
     simp_rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
@@ -4598,7 +4598,7 @@ private theorem huppert_XI_6_3_linear_component_le_complete_lower_sum
     (hdegree : ∀ chi : K,
       Section1.degree (chi : Section1.ClassFunction Q) =
         (degreeNat chi : ℂ)) :
-    a ^ 2 * Nat.card (Abelianization (pPrimeCore p Q)) ≤
+    a ^ 2 * Nat.card (Group.Abelianization (pPrimeCore p Q)) ≤
       ∑ chi ∈ K.filter (fun chi => degreeNat chi < a),
         degreeNat chi ^ 2 := by
   classical
@@ -4610,18 +4610,18 @@ private theorem huppert_XI_6_3_linear_component_le_complete_lower_sum
   have hfamily :
       (∑ i ∈ Finset.univ.filter (fun i => rhoDegree i < a),
           rhoDegree i ^ 2) *
-          Nat.card (Abelianization (pPrimeCore p Q)) ≤
+          Nat.card (Group.Abelianization (pPrimeCore p Q)) ≤
         ∑ chi ∈ K.filter (fun chi => degreeNat chi < a),
           degreeNat chi ^ 2 :=
     huppert_XI_6_3_injective_family_bound_le_complete_lower_sum
       (I := I) K hKcomplete degreeNat hdegree
       ((∑ i ∈ Finset.univ.filter (fun i => rhoDegree i < a),
           rhoDegree i ^ 2) *
-        Nat.card (Abelianization (pPrimeCore p Q)))
+        Nat.card (Group.Abelianization (pPrimeCore p Q)))
       a theta thetaDegree hthetaInj hthetaIrr hthetaDegree hthetaLt
       hthetaBound
   exact (Nat.mul_le_mul_right
-    (Nat.card (Abelianization (pPrimeCore p Q))) hlower).trans hfamily
+    (Nat.card (Group.Abelianization (pPrimeCore p Q))) hlower).trans hfamily
 
 /-- Every linear character lies below any nonlinear degree, so the complete
 lower-degree square sum contains at least the abelianization cardinal. -/
@@ -4635,11 +4635,11 @@ private theorem huppert_XI_6_3_abelianization_card_le_complete_lower_sum
       Section1.degree (chi : Section1.ClassFunction Q) =
         (degreeNat chi : ℂ))
     (z : ℕ) (hz : 1 < z) :
-    Nat.card (Abelianization Q) ≤
+    Nat.card (Group.Abelianization Q) ≤
       ∑ chi ∈ K.filter (fun chi => degreeNat chi < z),
         degreeNat chi ^ 2 := by
-  have : Finite (Abelianization Q) := Quotient.finite _
-  let Char := Abelianization Q →* ℂˣ
+  have : Finite (Group.Abelianization Q) := Quotient.finite _
+  let Char := Group.Abelianization Q →* ℂˣ
   let : Fintype Char := Fintype.ofFinite _
   let charEquiv : Char ≃ Fin (Fintype.card Char) := Fintype.equivFin Char
   let I := Fin (Fintype.card Char)
@@ -4664,15 +4664,15 @@ private theorem huppert_XI_6_3_abelianization_card_le_complete_lower_sum
   have hthetaLt : ∀ i, thetaDegree i < z := by
     intro i
     simpa [thetaDegree] using hz
-  have hcharCard : Fintype.card Char = Nat.card (Abelianization Q) := by
+  have hcharCard : Fintype.card Char = Nat.card (Group.Abelianization Q) := by
     rw [← Nat.card_eq_fintype_card]
     exact huppert_XI_6_3_abelianizationLinearCharacter_card (Q := Q)
   have hbound :
-      Nat.card (Abelianization Q) ≤ ∑ i : I, thetaDegree i ^ 2 := by
+      Nat.card (Group.Abelianization Q) ≤ ∑ i : I, thetaDegree i ^ 2 := by
     simp [I, thetaDegree, hcharCard]
   exact huppert_XI_6_3_injective_family_bound_le_complete_lower_sum
     (I := I) K hKcomplete degreeNat hdegree
-    (Nat.card (Abelianization Q)) z theta thetaDegree
+    (Nat.card (Group.Abelianization Q)) z theta thetaDegree
     hthetaInj hthetaIrr hthetaDegree hthetaLt hbound
 
 
@@ -4688,11 +4688,11 @@ private theorem huppert_XI_6_3_mixed_prime_nonprincipal_linear_lower
     (hfree : ∀ d : D, d ≠ 1 → ∀ x : Q, d • x = x → x = 1)
     (hoddD : Odd (Nat.card D))
     (A : ℕ)
-    (hAb : Nat.card (Abelianization Q) ≤ A + 1)
+    (hAb : Nat.card (Group.Abelianization Q) ≤ A + 1)
     (hsmall : A < 4 * Nat.card D ^ 2) :
     2 * Nat.card D ^ 2 ≤ A := by
   have hAbUpper :
-      Nat.card (Abelianization Q) < 4 * Nat.card D ^ 2 + 1 := by
+      Nat.card (Group.Abelianization Q) < 4 * Nat.card D ^ 2 + 1 := by
     omega
   have hlower :=
     huppert_XI_6_3_mixed_prime_abelianization_lower
@@ -7381,7 +7381,7 @@ private theorem huppert_XI_6_3_nilpotent_degree_growth
   · have hsmallA : A < 4 * Nat.card D ^ 2 :=
       Nat.lt_of_not_ge hlarge
     have hAb :
-        Nat.card (Abelianization Q) ≤ A + 1 := by
+        Nat.card (Group.Abelianization Q) ≤ A + 1 := by
       rw [← hCA]
       simpa [C] using
         huppert_XI_6_3_abelianization_card_le_complete_lower_sum
@@ -7430,7 +7430,7 @@ private theorem huppert_XI_6_3_nilpotent_degree_growth
         huppert_XI_6_3_pPrimeCore_abelianization_lower
           (D := D) (Q := Q) p q hp hq hqNeP.symm hnil hqDvdQ
           hcop hfree hoddD
-      let L := Nat.card (Abelianization (pPrimeCore p Q))
+      let L := Nat.card (Group.Abelianization (pPrimeCore p Q))
       have hfull :
           z ^ 2 * L ≤ A + 1 := by
         have hfamily :=

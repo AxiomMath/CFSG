@@ -70,7 +70,7 @@ theorem exists_semilinear [Finite B] [Finite Q] (hQ : ∀ q : Q, q * q = 1) (ρ 
       apply Units.ext
       apply LinearMap.ext
       intro v
-      rw [Units.val_one, Module.End.one_apply, hρ']
+      rw [Units.val_one, one_apply_eq_self, hρ']
       exact congrArg Additive.ofMul (h v.toMul)
   · intro b a
     have := hcompat b a

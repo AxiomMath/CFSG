@@ -11,10 +11,7 @@ open Subgroup CFSG
 theorem conj_mem_centralizer_conj_iff {G : Type*} [Group G] (f c x : G) :
     c * x * c⁻¹ ∈ centralizer ({c * f * c⁻¹} : Set G) ↔ x ∈ centralizer ({f} : Set G) := by
   rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  have h1 : c * x * c⁻¹ * (c * f * c⁻¹) = c * (x * f) * c⁻¹ := by group
-  have h2 : c * f * c⁻¹ * (c * x * c⁻¹) = c * (f * x) * c⁻¹ := by group
-  rw [h1, h2]
-  exact ⟨fun h => mul_left_cancel (mul_right_cancel h), fun h => by rw [h]⟩
+  exact Commute.conj_iff c
 
 @[expose] def conjCentralizerEquiv {G : Type*} [Group G] (f c : G) :
     ↥(centralizer ({f} : Set G)) ≃* ↥(centralizer ({c * f * c⁻¹} : Set G)) where

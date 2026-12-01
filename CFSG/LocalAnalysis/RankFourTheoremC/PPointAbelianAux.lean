@@ -33,7 +33,7 @@ theorem exists_conj_of_mem_commutator {N K : Type*} [Group N] [Group K] (F : Typ
     (hy : y ∈ commutator N) : ∃ k : K, ∀ z : K, a y z = k * z * k⁻¹ := by
   have := isMulCommutative_outer_of_mulEquiv_psl2 F hpodd hf hFcard hcard e
   have h1 : y ∈ ((QuotientGroup.mk' (inner K)).comp a).ker :=
-    Abelianization.commutator_subset_ker _ hy
+    Group.Abelianization.commutator_le_ker _ hy
   have h2 : a y ∈ inner K := (QuotientGroup.eq_one_iff (a y)).mp h1
   obtain ⟨k, hk⟩ := h2
   exact ⟨k, fun z => by

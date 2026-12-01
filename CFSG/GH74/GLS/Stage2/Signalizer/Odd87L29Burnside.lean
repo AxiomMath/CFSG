@@ -65,7 +65,7 @@ theorem normal_map_subtype_of_odd {H : Type*} [Group H] (R : Subgroup H) [R.Norm
     (K.map R.subtype).Normal := by
   refine ⟨fun n hn g => ?_⟩
   obtain ⟨k, hk, rfl⟩ := hn
-  have hmR : g * (k : H) * g⁻¹ ∈ R := Subgroup.Normal.conj_mem inferInstance _ k.2 g
+  have hmR : g * (k : H) * g⁻¹ ∈ R := Subgroup.Normal.conj_mem _ k.2 g
   refine ⟨⟨_, hmR⟩, ?_, rfl⟩
   refine mem_of_odd_orderOf K hq ?_
   have h1 : orderOf (⟨g * (k : H) * g⁻¹, hmR⟩ : ↥R) = orderOf k := by

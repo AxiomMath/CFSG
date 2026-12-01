@@ -51,10 +51,9 @@ theorem modEq_three {E : Subgroup G} {w : G} (hw : w ∈ normalizer (E : Set G))
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Fintype E := Fintype.ofFinite _
-  let f : Function.End ↥E := fun e => ⟨w * e * w⁻¹, (mem_normalizer_iff.1 hw e).1 e.2⟩
-  have hf3 : f ^ 3 = 1 := by
+  let f : ↥E → ↥E := fun e => ⟨w * e * w⁻¹, (mem_normalizer_iff.1 hw e).1 e.2⟩
+  have hf3 : f^[3] = id := by
     have hw3' : w * w * w = 1 := by simpa [pow_succ, mul_assoc] using hw3
-    rw [show f ^ 3 = f * f * f by rw [pow_succ, pow_succ, pow_one]]
     funext e
     apply Subtype.ext
     show w * (w * (w * (e : G) * w⁻¹) * w⁻¹) * w⁻¹ = e

@@ -30,7 +30,7 @@ variable {G V : Type} [Group G] [AddCommGroup V] [Module (ZMod 2) V]
   {ρ : Representation (ZMod 2) G V}
 
 theorem mem_ker_sub_one {r : G} {v : V} : v ∈ LinearMap.ker (ρ r - 1) ↔ ρ r v = v := by
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
 
 theorem exists_moved_of_fixSub_eq_bot {K : Subgroup G} (h : fixSub ρ K = ⊥)
     {Y : Submodule (ZMod 2) V} (hY0 : Y ≠ ⊥) : ∃ k ∈ K, ∃ y ∈ Y, ρ k y ≠ y := by
@@ -60,7 +60,7 @@ theorem exists_moved_of_ne_one {K : Subgroup G} [IsSimpleGroup ↥K] {Y : Submod
     exact congrArg Subtype.val (LinearMap.congr_fun (MonoidHom.mem_ker.mp this) ⟨y, hy⟩)
 
 theorem apply_sub_self {r : G} (hr : r * r = 1) (v : V) : ρ r (ρ r v - v) = ρ r v - v := by
-  rw [map_sub, ← Module.End.mul_apply, ← map_mul, hr, map_one, Module.End.one_apply,
+  rw [map_sub, ← mul_apply_eq_comp, ← map_mul, hr, map_one, one_apply_eq_self,
     ZModModule.sub_eq_add, ZModModule.sub_eq_add, add_comm]
 
 theorem apply_comm {x y : G} (h : x * y = y * x) (v : V) : ρ x (ρ y v) = ρ y (ρ x v) := by
@@ -74,21 +74,21 @@ theorem false_of_irreducible {L : Subgroup G} {M : Submodule (ZMod 2) V}
   have hB : CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.IsInvariant ρ L (M.map (ρ r - 1)) := by
     rintro l hl _ ⟨m, hm, rfl⟩
     refine ⟨ρ l m, hML l hl m hm, ?_⟩
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, apply_comm (hrL l hl)]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, apply_comm (hrL l hl)]
   have hBM : M.map (ρ r - 1) ≤ M := by
     rintro _ ⟨m, hm, rfl⟩
     exact sub_mem (hrM m hm) hm
   obtain ⟨m, hm, hne⟩ := hmov
   have hB0 : M.map (ρ r - 1) ≠ ⊥ := fun h => hne (by
     have : (ρ r - 1) m ∈ M.map (ρ r - 1) := ⟨m, hm, rfl⟩
-    rwa [h, Submodule.mem_bot, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at this)
+    rwa [h, Submodule.mem_bot, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at this)
   rcases hirr _ hBM hB with h | h
   · exact hB0 h
   · have hm' : m ∈ M.map (ρ r - 1) := by
       rw [h]
       exact hm
     obtain ⟨m', -, hm'⟩ := hm'
-    simp only [LinearMap.sub_apply, Module.End.one_apply] at hm'
+    simp only [LinearMap.sub_apply, one_apply_eq_self] at hm'
     rw [← hm'] at hne
     exact hne (apply_sub_self hr m')
 
@@ -176,7 +176,7 @@ theorem false_of_split {L : Subgroup G} {F : Type} [Field F] [Fintype F] [CharP 
     rwa [hWP, Submodule.mem_bot] at this)
   have hφP : ∀ u, ρ (ι u) x - x ∈ P := fun u => by
     by_cases hu : u = 1
-    · rw [hu, map_one, map_one, Module.End.one_apply, sub_self]
+    · rw [hu, map_one, map_one, one_apply_eq_self, sub_self]
       exact zero_mem _
     · exact hCP u hu _ (sub_mem (hιM u x hxM) hxM) (apply_sub_self (mul_self_apply_rootSub ι u) x)
   have hφA : ∀ u, ∀ a ∈ rootSub F,
@@ -194,8 +194,8 @@ theorem false_of_split {L : Subgroup G} {F : Type} [Field F] [Fintype F] [CharP 
     by_contra hne
     have hv : u'⁻¹ * u ≠ 1 := fun h' => hne (inv_mul_eq_one.mp h').symm
     refine hxP (hCP _ hv x hxM ?_)
-    rw [map_mul, map_inv, map_mul, Module.End.mul_apply, h1, ← Module.End.mul_apply, ← map_mul,
-      inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [map_mul, map_inv, map_mul, mul_apply_eq_comp, h1, ← mul_apply_eq_comp, ← map_mul,
+      inv_mul_cancel, map_one, one_apply_eq_self]
   have hT := CFSG.RankThree.GF2n.Tim81.Sec2.IsOrthModule.card_fixedSub (hF := hs) hPo
     (rootSub F) (fun a ha => mul_self_of_mem_rootSub ha) hR
   have hle := (Nat.card_le_card_of_injective φ hφ).trans_eq hT

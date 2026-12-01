@@ -66,7 +66,7 @@ theorem eigen_pow_apply_of_mem {t' : Module.End E V} {μ : E} {v : V}
   induction s with
   | zero => simp
   | succ s ih =>
-    rw [pow_succ' t' s, Module.End.mul_apply, ih, map_smul, Module.End.mem_eigenspace_iff.mp hv,
+    rw [pow_succ' t' s, mul_apply_eq_comp, ih, map_smul, Module.End.mem_eigenspace_iff.mp hv,
       smul_smul, pow_succ μ s]
 
 theorem iSup_eigenspace_pow_eq_top [IsAlgClosed E] [FiniteDimensional E V] {t : Module.End E V}
@@ -88,7 +88,7 @@ theorem iSup_eigenspace_pow_eq_top [IsAlgClosed E] [FiniteDimensional E V] {t : 
       rw [eq_bot_iff]
       intro v hv
       have h1 := eigen_pow_apply_of_mem hv m
-      rw [ht, Module.End.one_apply] at h1
+      rw [ht, one_apply_eq_self] at h1
       have h2 : (1 - μ ^ m) • v = 0 := by
         rw [sub_smul, one_smul, ← h1, sub_self]
       rcases smul_eq_zero.mp h2 with h3 | h3
@@ -135,7 +135,7 @@ theorem map_mem_eigenspace_of_mul_eq {t t' g : Module.End E V} (h : g * t = t' *
     {v : V} (hv : v ∈ t.eigenspace μ) : g v ∈ t'.eigenspace μ := by
   rw [Module.End.mem_eigenspace_iff] at hv ⊢
   have h2 : t' (g v) = g (t v) := by
-    rw [← Module.End.mul_apply, ← h, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, ← h, mul_apply_eq_comp]
   rw [h2, hv, map_smul]
 
 theorem mem_eigenspace_of_pow_eq {t t' : Module.End E V} {s : ℕ} (h : t' ^ s = t) {μ : E}

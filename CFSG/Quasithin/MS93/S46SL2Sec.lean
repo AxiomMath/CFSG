@@ -150,7 +150,7 @@ theorem natural_sec_of_ff [Finite K] [Finite V] {F : Type*} [Field F] [Fintype F
     rw [MonoidHom.mem_ker] at hk ⊢
     refine LinearMap.ext fun q => ?_
     obtain ⟨v, rfl⟩ := hmk q
-    rw [Module.End.one_apply]
+    rw [one_apply_eq_self]
     exact (hfix k v).mpr (hker k hk v v.2)
   let e := QuotientGroup.quotientKerEquivOfSurjective θ hθ
   let ρ : Representation (ZMod 2) SL(2, F) (Additive (V ⧸ Z.subgroupOf V)) :=

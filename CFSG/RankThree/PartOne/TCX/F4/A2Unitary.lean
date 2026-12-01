@@ -41,7 +41,7 @@ theorem exists_unitary_hom_of_fix {g : ℕ} {K₂ : Type} [Field K₂] [Finite K
     simp [ψ, MulAut.conj_apply]
   have hcoe : ∀ B : SL(3, K₂), ((SpecialLinearGroup.map ι B : SL(3, L)) : Matrix (Fin 3) (Fin 3) L)
       = (B : Matrix (Fin 3) (Fin 3) K₂).map ι := fun B => by
-    rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    rw [SpecialLinearGroup.map_apply_coe]
   refine ⟨ψ, ?_, ?_⟩
   · intro A B hAB
     rw [hψ, hψ] at hAB

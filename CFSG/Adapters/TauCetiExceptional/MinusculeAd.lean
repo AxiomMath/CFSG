@@ -78,9 +78,9 @@ theorem adjMap_adEnd
   toFun g := adEnd S (g : (Module.End R (Fin D.d →₀ R))ˣ)
   map_one' := LinearMap.ext fun v => by
     rw [adEnd_apply, OneMemClass.coe_one, inv_one, Units.val_one, one_mul, mul_one,
-      adjInv_adjMap R hV hpd S, Module.End.one_apply]
+      adjInv_adjMap R hV hpd S, one_apply_eq_self]
   map_mul' g h := LinearMap.ext fun v => adjMap_injective R hV hpd S (by
-    rw [Module.End.mul_apply, adjMap_adEnd hV hpd (g * h).2, adjMap_adEnd hV hpd g.2,
+    rw [mul_apply_eq_comp, adjMap_adEnd hV hpd (g * h).2, adjMap_adEnd hV hpd g.2,
       adjMap_adEnd hV hpd h.2, Subgroup.coe_mul, mul_inv_rev, Units.val_mul, Units.val_mul]
     simp only [mul_assoc])
 

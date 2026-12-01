@@ -14,7 +14,7 @@ variable {K V V' : Type*} [Field K] [AddCommGroup V] [Module K V]
 @[expose] def isoConjHom (e : V ≃ₗ[K] V') : (V ≃ₗ[K] V) →* (V' ≃ₗ[K] V') where
   toFun g := (e.symm.trans g).trans e
   map_one' := LinearEquiv.ext fun x => by simp
-  map_mul' g h := LinearEquiv.ext fun x => by simp [LinearEquiv.mul_apply]
+  map_mul' g h := LinearEquiv.ext fun x => by simp [mul_apply_eq_comp]
 
 theorem isoConjHom_apply (e : V ≃ₗ[K] V') (g : V ≃ₗ[K] V) (x : V') :
     isoConjHom e g x = e (g (e.symm x)) :=

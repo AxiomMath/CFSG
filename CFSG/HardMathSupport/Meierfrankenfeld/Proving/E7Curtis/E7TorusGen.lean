@@ -5,8 +5,6 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors.E7Neg
 public import CFSG.Quasithin.Background.SmithCurtisChevType
 
-set_option linter.unusedSectionVars false
-
 public noncomputable section
 
 namespace CFSG.HardMathSupport.Meierfrankenfeld.Proving.E7Curtis
@@ -34,6 +32,7 @@ section
 
 variable {K : Type} [Field K] [Finite K]
 
+omit [Finite K] in
 theorem exists_cartanChar_eq
     (hodd : Odd (Nat.card Kˣ)) (l : Fin Tag.E7.rank → Kˣ) :
     ∃ c : Fin Tag.E7.rank → Kˣ, cartanChar (τ := .E7) c = l := by
@@ -90,7 +89,7 @@ theorem chi_mul_of_isChevType {ρ : Representation k ↥(adjointGroup .E7 K) V} 
     (hh : h ∈ (chevDatum .E7 K 2 exists_weyl_neg_E7).H)
     (hh' : h' ∈ (chevDatum .E7 K 2 exists_weyl_neg_E7).H) : χ (h * h') = χ h * χ h' := by
   have e := ht.2.2.1 _ (mul_mem hh hh')
-  rw [map_mul, Module.End.mul_apply, ht.2.2.1 h' hh', map_smul, ht.2.2.1 h hh, smul_smul,
+  rw [map_mul, mul_apply_eq_comp, ht.2.2.1 h' hh', map_smul, ht.2.2.1 h hh, smul_smul,
     mul_comm] at e
   exact (smul_left_injective k ht.2.1 e).symm
 
@@ -98,7 +97,7 @@ theorem chi_one_of_isChevType {ρ : Representation k ↥(adjointGroup .E7 K) V} 
     {χ : ↥(adjointGroup .E7 K) → k} {J : Finset (Fin Tag.E7.rank)}
     (ht : IsChevType .E7 K 2 exists_weyl_neg_E7 ρ y χ J) : χ 1 = 1 := by
   have e := ht.2.2.1 1 (one_mem _)
-  rw [map_one, Module.End.one_apply] at e
+  rw [map_one, one_apply_eq_self] at e
   exact smul_left_injective k ht.2.1 (show χ 1 • y = (1 : k) • y by rw [one_smul]; exact e.symm)
 
 theorem chi_eq_of_dC_eq (hodd : Odd (Nat.card Kˣ)) {k : Type*} [Field k]

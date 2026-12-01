@@ -62,7 +62,7 @@ theorem eq_one_of_centerQuotientAut_eq_one [hK : Group.IsPerfect K] {τ : MulAut
           _ = (x⁻¹ * τ x) * y⁻¹ * τ y := by rw [hc]
           _ = (x⁻¹ * τ x) * (y⁻¹ * τ y) := by group }
   ext x
-  have h1 : δ x = 1 := Abelianization.commutator_subset_ker δ Group.IsPerfect.mem_commutator
+  have h1 : δ x = 1 := Group.Abelianization.commutator_le_ker δ Group.IsPerfect.mem_commutator
   have h2 : x⁻¹ * τ x = 1 := congrArg Subtype.val h1
   rw [MulAut.one_apply]
   exact (inv_mul_eq_one.mp h2).symm
@@ -293,7 +293,7 @@ theorem twoFree_centerQuotientAut {D : Subgroup (fixedSubgroup τ)} (hD : IsComp
   have : Group.IsPerfect D := hD.1.1
   have hγ : ∀ d : D, u * ι d = ι d * u := by
     intro d
-    have h1 : γ d = 1 := Abelianization.commutator_subset_ker γ Group.IsPerfect.mem_commutator
+    have h1 : γ d = 1 := Group.Abelianization.commutator_le_ker γ Group.IsPerfect.mem_commutator
     have h2 : u * ι d * u⁻¹ * (ι d)⁻¹ = 1 := congrArg Subtype.val h1
     calc u * ι d = (u * ι d * u⁻¹ * (ι d)⁻¹) * (ι d * u) := by group
       _ = ι d * u := by rw [h2, one_mul]

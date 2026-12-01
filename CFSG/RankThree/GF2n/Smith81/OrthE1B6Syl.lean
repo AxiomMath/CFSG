@@ -80,7 +80,7 @@ theorem b6s_mem_cubeU_of_fix (hq : 4 ≤ Nat.card K) (T : Cube 3 K ≃ₗ[K] Cub
     obtain ⟨A', hA', hv⟩ := mem_cubeF.mp h1
     refine ⟨A', hA', fun v => ?_⟩
     have h2 := hv (T v)
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp,
       show T⁻¹ (T v) = v from T.symm_apply_apply v, actSL_apply] at h2
     exact h2
   obtain ⟨h, hunit, hTh⟩ := exists_kron_perm T 1 hL3

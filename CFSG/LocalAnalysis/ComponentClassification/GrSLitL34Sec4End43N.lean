@@ -106,8 +106,10 @@ theorem mem_coreActionKernel_of_oddCore {x : G} (hxN : x ∈ normalizer (K : Set
     intro r hr
     obtain ⟨u, hu, rfl⟩ := (hmemR _).mp hr
     have huC : u ∈ C := map_subtype_le _ (mem_inf.mp hu).1
-    rw [mem_centralizer_singleton_iff, hs, ← heN_mul (hUN hu) hxN, ← heN_mul hxN (hUN hu),
-      (mem_centralizer_singleton_iff.mp huC)]
+    have huCx : Commute u x := mem_centralizer_singleton_iff.mp huC
+    rw [mem_centralizer_singleton_iff, hs]
+    show heN e u * heN e x = heN e x * heN e u
+    rw [← heN_mul (hUN hu) hxN, ← heN_mul hxN (hUN hu), huCx.eq]
   set C' : Subgroup (Equiv.Perm (Fin 8330)) := CFSG.Sporadic.Schreier.centralizerIn heP s with hC'
   have hRC' : R ≤ C' := le_inf hRP hRs
   have hnorm : (R.subgroupOf C').Normal := by

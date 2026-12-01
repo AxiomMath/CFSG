@@ -116,7 +116,7 @@ theorem inner_torus_of_sl2 {L : Subgroup G} {p : ℕ} [Fact p.Prime] (hp5 : 5 �
     (hQ.of_equiv (Subgroup.subgroupOfEquivOfLe (hQC.trans inf_le_right)).symm).map φ
   have hQ'C : Q'.map φ ≤ Subgroup.centralizer ({φ x'} : Set (PGL2 (ZMod p))) := by
     rintro _ ⟨q, hq, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp
       (hQC (Subgroup.mem_subgroupOf.mp hq)).1)
@@ -156,7 +156,7 @@ theorem inner_torus_of_sl2 {L : Subgroup G} {p : ℕ} [Fact p.Prime] (hp5 : 5 �
       (Subgroup.map_subtype_le P) (n := ⟨q, hqC⟩) (by rw [hsub]; exact hqN)
   · rw [← hPmap]
     rintro _ ⟨r, hr, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp (hle ⟨r, hr, rfl⟩))
 

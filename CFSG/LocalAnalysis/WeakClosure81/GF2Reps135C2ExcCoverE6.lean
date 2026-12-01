@@ -74,10 +74,10 @@ theorem e6_exists_smul_translate_of_monomial_cover
     group
   calc
     ρ z (ρ (canonMin K w) y) = ρ (z * canonMin K w) y := by
-      rw [map_mul, Module.End.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
     _ = ρ (canonMin K (σ * w) * ĥ) y := by rw [hz_split]
     _ = ρ (canonMin K (σ * w)) (ρ ĥ y) := by
-      rw [map_mul, Module.End.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
     _ = ρ (canonMin K (σ * w)) (χ ĥ • y) := by rw [hchi]
     _ = χ ĥ • ρ (canonMin K (σ * w)) y := by rw [map_smul]
 

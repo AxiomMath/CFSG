@@ -94,13 +94,13 @@ theorem spinAction_longSL2_weylSL2 {i j : Fin n} (hij : i ≠ j) (s t : Bool) (�
         - (polar Q v (F.vec j (!t)) + (τ : K) * polar Q v (F.vec i s)) • F.vec j t
         - (polar Q v (F.vec j t) + ((τ⁻¹ : Kˣ) : K) * polar Q v (F.vec i (!s))) •
           F.vec j (!t) := by
-  simp only [weylSL2_eq, map_mul, longSL2_upperSL2, longSL2_lowerSL2, LinearEquiv.mul_apply,
+  simp only [weylSL2_eq, map_mul, longSL2_upperSL2, longSL2_lowerSL2, mul_apply_eq_comp,
     spinAction_longRoot]
   simp only [polar_add_left, polar_sub_left, polar_smul_left, smul_eq_mul, polar_vec_vec,
     Bool.not_not, hij, Ne.symm hij, false_and, true_and, Bool.eq_not_self, ite_false, ite_true,
     and_self]
   have hτ : (τ : K) ≠ 0 := τ.ne_zero
-  match_scalars <;> (try field_simp) <;> ring
+  match_scalars <;> field_simp <;> ring
 
 theorem spinAction_longSL2_weylSL2_of_polar {i j : Fin n} (hij : i ≠ j) (s t : Bool) (τ : Kˣ)
     {v : V} (hi : ∀ r, polar Q v (F.vec i r) = 0) (hj : ∀ r, polar Q v (F.vec j r) = 0) :
@@ -113,13 +113,13 @@ theorem spinAction_longTorus {i j : Fin n} (hij : i ≠ j) (s t : Bool) (τ : K�
       v + ((τ : K) - 1) • (polar Q v (F.vec i (!s)) • F.vec i s + polar Q v (F.vec j (!t)) • F.vec j t)
         + (((τ⁻¹ : Kˣ) : K) - 1) •
           (polar Q v (F.vec i s) • F.vec i (!s) + polar Q v (F.vec j t) • F.vec j (!t)) := by
-  rw [longTorus_apply, diagSL2_eq, map_mul, map_mul, LinearEquiv.mul_apply,
+  rw [longTorus_apply, diagSL2_eq, map_mul, map_mul, mul_apply_eq_comp,
     spinAction_longSL2_weylSL2, spinAction_longSL2_weylSL2]
   simp only [polar_add_left, polar_sub_left, polar_smul_left, smul_eq_mul, polar_vec_vec,
     Bool.not_not, hij, Ne.symm hij, false_and, true_and, Bool.eq_not_self, ite_false, ite_true,
     and_self]
   have hτ : (τ : K) ≠ 0 := τ.ne_zero
-  match_scalars <;> (try field_simp) <;> simp <;> ring
+  match_scalars <;> field_simp <;> simp <;> ring
 
 theorem spinAction_longWeyl {i j : Fin n} (hij : i ≠ j) (s t : Bool) (v : V) :
     spinAction Q (F.longWeyl hij s t) v =

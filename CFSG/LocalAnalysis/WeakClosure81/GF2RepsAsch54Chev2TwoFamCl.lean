@@ -239,7 +239,7 @@ section SmallSU
 open CFSG.LieType.BorelTits CFSG.LieType.Universal.Unitary
 
 private theorem not_hasCompFactor_su_node {F : Type} [Field F] [Finite F] [CharP F 2]
-    [Fact (Nat.Prime 2)] {n : ℕ} (hO : LieOrderFormulasInput)
+    {n : ℕ} (hO : LieOrderFormulasInput)
     (hcard : Nat.card F = (2 ^ 1) ^ 2) (i : Fin (n / 2)) :
     ¬ HasCompFactor (rankOne (rootDatum hcard n).rootGroup i) IsCalL0 := by
   change ¬ HasCompFactor (rankOne (rootGroup (unitaryInvolution F 2 1)
@@ -265,7 +265,7 @@ private theorem not_hasCompFactor_su_node {F : Type} [Field F] [Finite F] [CharP
       exact not_hasCompFactor_isCalL0_of_natCard_lt hO h3
 
 private theorem smallEdge_su_of_adj {F : Type} [Field F] [Finite F] [CharP F 2]
-    [Fact (Nat.Prime 2)] {n : ℕ} (hO : LieOrderFormulasInput)
+    {n : ℕ} (hO : LieOrderFormulasInput)
     (hcard : Nat.card F = (2 ^ 1) ^ 2) {a b : Fin (n / 2)} (hb : b.val = a.val + 1)
     (hm : b.val + 1 < n / 2) : SmallEdge (rootDatum hcard n) a b := by
   have hF4 : Nat.card F = 4 := by simpa using hcard
@@ -274,7 +274,7 @@ private theorem smallEdge_su_of_adj {F : Type} [Field F] [Finite F] [CharP F 2]
   exact Or.inl (not_hasCompFactor_of_sl3_range hO (Or.inr hF4) l hr)
 
 private theorem bqSmall_su {F : Type} [Field F] [Finite F] [CharP F 2]
-    [Fact (Nat.Prime 2)] {n : ℕ} (hO : LieOrderFormulasInput)
+    {n : ℕ} (hO : LieOrderFormulasInput)
     (hcard : Nat.card F = (2 ^ 1) ^ 2) : BQSmall (rootDatum hcard n) := by
   refine ⟨fun i => not_hasCompFactor_su_node hO hcard i, ?_⟩
   intro hrank u v hadj

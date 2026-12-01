@@ -61,7 +61,7 @@ theorem false_of_map_conj_eq_map_of_l34SuzOdd
       QuotientGroup.mk' (center ↥A) x ∈
         centralizer ({QuotientGroup.mk' (center ↥A) ⟨d, hdA⟩} : Set (↥A ⧸ center ↥A)) := by
     intro x hx
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     exact congrArg _ (Subtype.ext hx)
   have key : ∀ x y : ↥A, (x : G) ∈ HarrisLit.centralizerResidual A d →
       (y : G) = a * x * a⁻¹ → (x : G) * d = d * x → (y : G) * d = d * y →

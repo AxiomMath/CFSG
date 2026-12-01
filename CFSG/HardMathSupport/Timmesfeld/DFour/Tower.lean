@@ -198,7 +198,7 @@ theorem exists_gen_image :
   rfl
 
 theorem mem_inner_of_mem_linearRange (hQ : ∃ v, Q v ≠ 0)
-    (hab : ∃ m : ℕ, Nat.card (Abelianization (matrixIsometries Q)) = 2 ^ m) {p : ℕ}
+    (hab : ∃ m : ℕ, Nat.card (Group.Abelianization (matrixIsometries Q)) = 2 ^ m) {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) {δ : MulAut (matrixProjectiveDerived Q)}
     (hδ : δ ∈ (linearConjugationHom Q).range) (hδp : δ ^ p = 1) :
     δ ∈ Inn (matrixProjectiveDerived Q) := by
@@ -246,7 +246,7 @@ theorem mem_linearRange_of_pow_eq_one {r f p : ℕ} (hr : r.Prime) (hK : Nat.car
   simpa using this
 
 theorem exists_inner_of_not_dvd (hQ : Q ≠ 0)
-    (hab : ∃ m : ℕ, Nat.card (Abelianization (matrixIsometries Q)) = 2 ^ m)
+    (hab : ∃ m : ℕ, Nat.card (Group.Abelianization (matrixIsometries Q)) = 2 ^ m)
     (hidx : (matrixProjectiveImage Q).index ≤ 3) {r f p : ℕ} (hr : r.Prime)
     (hK : Nat.card K = r ^ f) (hp : p.Prime) (hp2 : p ≠ 2) (hpf : ¬ p ∣ f)
     (X : Subgroup (MulAut (matrixProjectiveDerived Q))) (hexp : ∀ x ∈ X, x ^ p = 1)
@@ -305,7 +305,7 @@ theorem coordinate_facts_four {T : Type} [Group T] {r f : ℕ}
     (e : T ≃* CFSG.Assembly.LowTwoRank.StatedProj
       (CFSG.Assembly.LowTwoRank.StatedOmega (CFSG.Assembly.LowTwoRank.StatedQuadPlus 4 K))) :
     coordinateQuadPlus 4 K ≠ 0 ∧
-      (∃ m : ℕ, Nat.card (Abelianization (matrixIsometries (coordinateQuadPlus 4 K))) = 2 ^ m) ∧
+      (∃ m : ℕ, Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadPlus 4 K))) = 2 ^ m) ∧
       (matrixProjectiveImage (coordinateQuadPlus 4 K)).index ≤ 3 := by
   have hab := orthogonal_model_isometry_abelianization_order_bound T .POmegaPlus
     (.inr (.inl rfl)) 4 r f hm K hK (quadPlus 4 K) (coe_quadPlus 4 K) e

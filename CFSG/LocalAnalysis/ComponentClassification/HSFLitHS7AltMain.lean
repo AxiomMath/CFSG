@@ -69,7 +69,7 @@ theorem eq_nine_of_alternating (hF : IsSimpleGroup ↥(generalizedFitting G)) {n
     rw [mem_centralizer_singleton_iff]
     have h1 := mem_centralizer_singleton_iff.mp (hLt hx)
     simp only [MulEquiv.coe_toMonoidHom, hσ]
-    rw [← map_mul, ← map_mul, h1]
+    rw [commute_iff_eq, ← map_mul, ← map_mul, h1.eq]
   have hL'p := FooteLit.isPComponent_map_centralizer e' hLt hL
   set P : Subgroup (Equiv.Perm (Fin n)) := zpowers σ with hP
   have hP2 : IsPGroup 2 P := IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hσo, pow_one])

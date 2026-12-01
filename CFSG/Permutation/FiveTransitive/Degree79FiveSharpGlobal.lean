@@ -62,8 +62,8 @@ theorem fixed_card_cases
   let _ : Fact (Nat.Prime 5) := ⟨by decide⟩
   by_cases hbig : 5 ≤ Nat.card (Function.fixedPoints g.val)
   · exact Or.inr (fixed_card_eq_nine_of_five_le P hcard h5 hnotAlt g hg hbig)
-  let a : Function.End X := g.val.toFun
-  have ha : a ^ 5 = 1 := by
+  let a : X → X := ⇑g.val
+  have ha : a^[5] = id := by
     funext x
     change (g ^ 5).val x = x
     rw [← hg,pow_orderOf_eq_one]

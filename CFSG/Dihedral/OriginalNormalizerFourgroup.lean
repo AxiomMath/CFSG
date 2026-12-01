@@ -69,7 +69,7 @@ theorem exists_original_fourgroup_fixed_of_aligned_aSeven_model (hR : d.R ≠ �
     have h := congrArg Subtype.val (DFunLike.congr_fun hidentity (⟨x, hx⟩ : d.R))
     have hfix : d.s * x * d.s⁻¹ = x := by
       simpa [alpha, Subgroup.normalizerMonoidHom_apply_apply_coe] using h
-    simpa using (mul_inv_eq_iff_eq_mul.mp hfix).symm
+    simpa [commute_iff_eq] using (mul_inv_eq_iff_eq_mul.mp hfix).symm
   · refine ⟨1, ?_⟩
     rw [← d.original_reflection_fixed]
     apply inf_eq_left.mpr
@@ -84,7 +84,7 @@ theorem exists_original_fourgroup_fixed_of_aligned_aSeven_model (hR : d.R ≠ �
             d.s * (d.r * x * d.r⁻¹) * d.s⁻¹ := by group
         _ = d.s * x⁻¹ * d.s⁻¹ := by rw [hrot x hx]
         _ = x := hsxinv
-    simpa using (mul_inv_eq_iff_eq_mul.mp hfix).symm
+    simpa [commute_iff_eq] using (mul_inv_eq_iff_eq_mul.mp hfix).symm
 
 theorem cycles_of_fixed_original_fourgroup_of_aligned_aSeven_model
     (hR : d.R ≠ ⊥) (e : G ≃* alternatingGroup (Fin 7)) (ht : e d.t = a7t)

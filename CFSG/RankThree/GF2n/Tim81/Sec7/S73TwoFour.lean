@@ -120,7 +120,7 @@ private theorem mk_mem_centralizer_of_two_four (hS : Sec7Hyp M V n f) (h71 : Sec
     exact (Subgroup.mem_inf.mp (L2Datum.commutator_r0_mem_p0 hS hD hS1 hS6 hyR hyP hr)).1
   have hybarh : ybar ∈ Subgroup.centralizer
       ({QuotientGroup.mk' (pCore 2 ↥M) ⟨h, hhM⟩} : Set (MBar M)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hyh : h * y = y * h :=
       Subgroup.mem_centralizer_iff.mp hyR.2 h (Subgroup.mem_zpowers h)
     have hcomm : (⟨y, hyR.1⟩ : ↥M) * ⟨h, hhM⟩ = ⟨h, hhM⟩ * ⟨y, hyR.1⟩ := Subtype.ext hyh.symm

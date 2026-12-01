@@ -154,7 +154,8 @@ theorem not_isCharTwoType_twistedGroup_odd [Finite K] [Finite (twistedGroup σ)]
     rwa [rankOne_long_eq_range hσ] at this
   have hJC : J ≤ Subgroup.centralizer ({z} : Set (twistedGroup σ)) := by
     rintro _ ⟨s, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hz, ← map_mul, ← map_mul, td4OddNegOne_comm]
+    rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, hz, ← map_mul, ← map_mul,
+      td4OddNegOne_comm]
   have h4 : 4 ≤ Nat.card (fixedField σ) := hF ▸ hq
   have hnot :=
     CFSG.RankThree.PartTwo.Census.Carrier.not_isCharTwoType_of_involution_centralizer_component

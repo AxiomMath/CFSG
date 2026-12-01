@@ -231,7 +231,7 @@ theorem exists_mod_fixed (W' Q' : Subgroup H) [W'.Normal] {x s : H}
     simp only [π, QuotientGroup.mk'_apply] at h
     have h3 := QuotientGroup.eq.mp h
     have h4 : q₁⁻¹ * q₂ ∈ W' := by
-      have := Subgroup.Normal.conj_mem inferInstance _ h3 x
+      have := (inferInstance : W'.Normal).conj_mem _ h3 x
       simpa [mul_assoc] using this
     have h5 : q₁⁻¹ * q₂ ∈ Q' := Q'.mul_mem (Q'.inv_mem h₁) h₂
     exact inv_mul_eq_one.mp (hQW _ h5 h4)

@@ -85,7 +85,7 @@ theorem fac_le_of_normal [IsSimpleGroup A] (hnc : ¬ IsMulCommutative A) {N : Su
       rw [Subgroup.mem_center_iff]
       intro c
       have hc : (c * a * c⁻¹ * a⁻¹, (1 : A)) ∈ N := by
-        have e1 := Subgroup.Normal.conj_mem inferInstance (a, b) hn ((c, 1) : A × A)
+        have e1 := Subgroup.Normal.conj_mem (a, b) hn ((c, 1) : A × A)
         have e2 := N.mul_mem e1 (N.inv_mem hn)
         convert e2 using 1
         simp [mul_assoc]
@@ -100,7 +100,7 @@ theorem fac_le_of_normal [IsSimpleGroup A] (hnc : ¬ IsMulCommutative A) {N : Su
       rw [Subgroup.mem_center_iff]
       intro c
       have hc : ((1 : A), c * b * c⁻¹ * b⁻¹) ∈ N := by
-        have e1 := Subgroup.Normal.conj_mem inferInstance (a, b) hn ((1, c) : A × A)
+        have e1 := Subgroup.Normal.conj_mem (a, b) hn ((1, c) : A × A)
         have e2 := N.mul_mem e1 (N.inv_mem hn)
         convert e2 using 1
         simp [mul_assoc]

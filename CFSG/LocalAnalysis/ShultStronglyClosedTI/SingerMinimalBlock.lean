@@ -286,7 +286,7 @@ theorem spans_of_eq_top [Finite F] (hl : M.l = ⊤) {Γ : Set (ℙ k F)} (hΓ : 
   obtain ⟨c₀, rfl⟩ := M.exists_units_eq hΓ
   obtain ⟨q, hq⟩ := M.nonempty
   set v := (c₀ • q).rep
-  have hv : v ≠ 0 := (c₀ • q).rep_nonzero
+  have hv : v ≠ 0 := (c₀ • q).rep_ne_zero
   set W := ⨆ p ∈ c₀ • M.Δ, p.submodule
   have hmem : ∀ a : F, a ∈ Submodule.span k ((↑) '' (M.Bu : Set Fˣ) : Set F) → a * v ∈ W := by
     intro a ha

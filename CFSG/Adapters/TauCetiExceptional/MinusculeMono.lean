@@ -27,7 +27,7 @@ theorem IsMono.mul {f g : Module.End K (Fin d →₀ K)} (hf : IsMono f) (hg : I
     IsMono (f * g) := fun a => by
   obtain ⟨b, c, hb⟩ := hg a
   obtain ⟨b', c', hb'⟩ := hf b
-  exact ⟨b', c * c', by rw [Module.End.mul_apply, hb, map_smul, hb', smul_smul]⟩
+  exact ⟨b', c * c', by rw [mul_apply_eq_comp, hb, map_smul, hb', smul_smul]⟩
 
 theorem isMono_one : IsMono (1 : Module.End K (Fin d →₀ K)) := fun a => ⟨a, 1, by simp⟩
 
@@ -67,7 +67,7 @@ theorem natMat_eq_zero_of_isMono {f : (Module.End K (Fin d →₀ K))ˣ}
   choose σ c hσ using hf
   have hc : ∀ a, c a ≠ 0 := fun a h => by
     have e := congrArg (f⁻¹ : (Module.End K (Fin d →₀ K))ˣ).val (hσ a)
-    rw [h, zero_smul, map_zero, ← Module.End.mul_apply, Units.inv_mul, Module.End.one_apply]
+    rw [h, zero_smul, map_zero, ← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self]
       at e
     simpa using congrArg (fun v => v a) e
   have hinj : Function.Injective σ := fun a a' h => by
@@ -76,7 +76,7 @@ theorem natMat_eq_zero_of_isMono {f : (Module.End K (Fin d →₀ K))ˣ}
         c a • Finsupp.single a' 1) = 0 := by
       rw [map_sub, map_smul, map_smul, hσ, hσ, h, smul_smul, smul_smul, mul_comm, sub_self]
     have e' := congrArg (f⁻¹ : (Module.End K (Fin d →₀ K))ˣ).val e
-    rw [map_zero, ← Module.End.mul_apply, Units.inv_mul, Module.End.one_apply] at e'
+    rw [map_zero, ← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self] at e'
     have := congrArg (fun v => v a) e'
     simp [Ne.symm hne] at this
     exact hc a' this
@@ -132,7 +132,7 @@ theorem mem_iSup_torus_of_diag
   have hext := hV.minDatum_steinbergExtras hA K hpd
   obtain ⟨v, hv⟩ := exists_actsAs hct hm
   refine mem_iSup_of_actsAs_one hct hext hm fun γ hγ => ?_
-  rw [hv γ hγ, map_one, Module.End.one_apply]
+  rw [hv γ hγ, map_one, one_apply_eq_self]
   have hγ' : IsRoot τ γ := (hV.mem_minDatum_roots hA K).1 hγ
   have hvγ : IsRoot τ (weylAction hA v γ) :=
     (hV.mem_minDatum_roots hA K).1 (weylAction_mem_roots hA v hγ)
@@ -147,14 +147,14 @@ theorem mem_iSup_torus_of_diag
   have hmm : hV.endo K m⁻¹ * hV.endo K m = 1 := hV.endo_inv_mul K m
   have hμ : ∀ s, μ s ≠ 0 := fun s h0 => by
     have e1 := congrArg (fun f : Module.End K (Fin D.d →₀ K) => f (Finsupp.single s 1)) hmm
-    simp only [Module.End.mul_apply, hscale, h0, zero_smul, map_zero, Module.End.one_apply] at e1
+    simp only [mul_apply_eq_comp, hscale, h0, zero_smul, map_zero, one_apply_eq_self] at e1
     simpa using congrArg (fun v => v s) e1
   have hinv : ∀ s, hV.endo K m⁻¹ (Finsupp.single s 1) = (μ s)⁻¹ • Finsupp.single s 1 := by
     intro s
     have e1 := congrArg (fun f : Module.End K (Fin D.d →₀ K) => f
       ((μ s)⁻¹ • Finsupp.single s 1)) hmm
-    simp only [Module.End.mul_apply, map_smul, hscale, smul_smul, inv_mul_cancel₀ (hμ s),
-      one_smul, Module.End.one_apply] at e1
+    simp only [mul_apply_eq_comp, map_smul, hscale, smul_smul, inv_mul_cancel₀ (hμ s),
+      one_smul, one_apply_eq_self] at e1
     exact e1
   obtain ⟨a, ha⟩ : ∃ a, D.rootOp K γ (Finsupp.single a 1) ≠ 0 := by
     by_contra h
@@ -172,9 +172,9 @@ theorem mem_iSup_torus_of_diag
     simp
   have hR : hV.endo K (m * hV.xm K γ 1 * m⁻¹) (Finsupp.single a 1) b =
       Finsupp.single a (1 : K) b + (μ a)⁻¹ * σ * μ b := by
-    rw [hV.endo_mul, hV.endo_mul, Module.End.mul_apply, Module.End.mul_apply, hinv, hV.endo_xm,
+    rw [hV.endo_mul, hV.endo_mul, mul_apply_eq_comp, mul_apply_eq_comp, hinv, hV.endo_xm,
       map_smul,
-      LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply, one_smul, hEa, map_smul,
+      LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply, one_smul, hEa, map_smul,
       map_add, map_smul, hscale, hscale]
     simp only [Finsupp.smul_apply, Finsupp.add_apply, smul_eq_mul]
     rw [Finsupp.single_eq_same]

@@ -228,8 +228,8 @@ theorem oddQuot (hd : Q8TwinDatum R S t) (hNodd : Odd (Nat.card ↥N)) :
   have hcent : R.map (QuotientGroup.mk' N) ≤
       Subgroup.centralizer ({QuotientGroup.mk' N t} : Set (Y ⧸ N)) := by
     rintro _ ⟨r, hr, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp (hd.cent hr)]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+      (Subgroup.mem_centralizer_singleton_iff.mp (hd.cent hr)).eq]
   have htN : t ∉ N := by
     intro h
     have hZ : IsPGroup 2 ↥(Subgroup.zpowers t) :=

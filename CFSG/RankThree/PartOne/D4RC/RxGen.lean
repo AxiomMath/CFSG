@@ -19,7 +19,7 @@ theorem rclg_map_transvection {k L : Type} [Field k] [Field L] [Algebra k L] {i 
       Matrix.SpecialLinearGroup.transvection hij (algebraMap k L t) := by
   ext a b
   rw [Matrix.SpecialLinearGroup.map_apply_coe]
-  simp only [Matrix.SpecialLinearGroup.transvection, Matrix.transvection, RingHom.mapMatrix_apply,
+  simp only [Matrix.SpecialLinearGroup.transvection, Matrix.transvection,
     Matrix.map_apply, Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
   split_ifs <;> simp
 

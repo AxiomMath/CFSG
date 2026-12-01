@@ -52,7 +52,7 @@ theorem sd_rot_of_comm {n : ℕ} (hn : 4 ≤ n) {x g : SemidihedralGroup n} (hx 
     rcases exponent_cases δ with rfl | rfl
     · rfl
     · exfalso
-      have hc := mem_centralizer_singleton_iff.mp hg
+      have hc := (mem_centralizer_singleton_iff.mp hg).eq
       rw [element_rotation_mul, element_reflection_mul, element_eq_iff] at hc
       have hfix : twist n * i = i := by
         have := hc.1
@@ -74,7 +74,7 @@ theorem sd_rot_of_comm {n : ℕ} (hn : 4 ≤ n) {x g : SemidihedralGroup n} (hx 
     have hsub : (centralizer ({element n hn3 i 1} : Set (SemidihedralGroup n)) :
         Set (SemidihedralGroup n)) ⊆ (s : Set (SemidihedralGroup n)) := by
       intro g hg
-      have hc := mem_centralizer_singleton_iff.mp hg
+      have hc := (mem_centralizer_singleton_iff.mp hg).eq
       obtain ⟨j, δ, rfl⟩ := sd_coord hn3 g
       simp only [s, Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
         Set.mem_singleton_iff, element_eq_iff]

@@ -94,7 +94,7 @@ theorem z1AutData_fieldAut (h : UnitaryFieldData ℓ f K) (hℓ : ℓ ≠ 2) {p 
   obtain ⟨hRel, hRcard⟩ := isElemAbelian_RU (hlamn := hlamn) (hζn := hζn) hp hp2 hζ hlam3p hlam3
   have hRu : RU h hlamn hζn ≤ Subgroup.centralizer ({projU h (uU h)} : Set (PU h)) := by
     refine sup_le (Subgroup.zpowers_le.2 ?_) (Subgroup.zpowers_le.2 ?_) <;>
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul] <;>
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul] <;>
       exact congrArg _ diagU_mul_comm
   have h2 : (2 : K) ≠ 0 := two_ne_zero_of_char h hℓ
   refine ⟨RU h hlamn hζn, hRel, hRcard, fun s hs => RU_le_fixSubgroup hlamσ hζσ hs,

@@ -43,7 +43,7 @@ private theorem c2slomqmw5_toral_conj {n : ℕ} {K : Type*} [Field K] {b c : K}
     intro a
     have h1 := hT.1 (Sum.inl a)
     rw [spMonoPerm_inl] at h1
-    rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
     rcases hs a with ha | ha
     · rw [ite_eq_left ha] at h1
       change spinAction (quadMinus n K b c) T (eVec n a) = eVec n (π a) at h1
@@ -59,7 +59,7 @@ private theorem c2slomqmw5_toral_conj {n : ℕ} {K : Type*} [Field K] {b c : K}
     intro a
     have h1 := hT.1 (Sum.inr a)
     rw [spMonoPerm_inr] at h1
-    rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
     rcases hs a with ha | ha
     · rw [ite_eq_left ha] at h1
       change spinAction (quadMinus n K b c) T (fVec n a) = fVec n (π a) at h1
@@ -80,7 +80,7 @@ private theorem c2slomqmw5_toral_conj {n : ℕ} {K : Type*} [Field K] {b c : K}
       (planeVec n (fieldCoord u)) =
       planeVec n (fieldCoord ((if ∏ a, s a = 1 then z else star z) * u)) := by
     intro u
-    rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
     by_cases hp : ∏ a, s a = 1
     · rw [ite_eq_left hp]
       have h2 : spinAction (quadMinus n K b c) T (planeVec n (fieldCoord u)) =

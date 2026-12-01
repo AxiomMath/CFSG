@@ -28,7 +28,7 @@ private theorem commutatorSpace_inv_of_mem {B : Subgroup (V ≃ₗ[K] V)} :
       rw [HardMathSupport.Kantor79.commutatorSpace]
       exact Submodule.subset_span ⟨h, hh, v, rfl⟩
     have heq : h (b v - v) = (h * b) v - v - (h v - v) := by
-      rw [map_sub, LinearEquiv.mul_apply]
+      rw [map_sub, mul_apply_eq_comp]
       abel
     change h (b v - v) ∈ HardMathSupport.Kantor79.commutatorSpace B
     rw [heq]
@@ -403,7 +403,7 @@ theorem fixReflSubgroup_apply_eq {J : Subgroup (U ≃ₗ[ZMod p] U)} {v : U}
   induction hh using Subgroup.closure_induction with
   | mem x hx => exact hx.2.2
   | one => simp
-  | mul x y hx hy ihx ihy => rw [LinearEquiv.mul_apply, ihy, ihx]
+  | mul x y hx hy ihx ihy => rw [mul_apply_eq_comp, ihy, ihx]
   | inv x hx ihx =>
       have h := congrArg x.symm ihx
       simpa using h.symm
@@ -604,7 +604,7 @@ private theorem eq_neg_of_order_two_of_comm {J : Subgroup (U ≃ₗ[ZMod p] U)}
   have hc2 : c * c = 1 := by
     have hzz : z (z v) = v := by
       have hz2' := congrArg (fun e : U ≃ₗ[ZMod p] U => e v) hz2
-      simpa [pow_two, LinearEquiv.mul_apply] using hz2'
+      simpa [pow_two, mul_apply_eq_comp] using hz2'
     have h1 : z (z v) = c • (c • v) := by rw [hzv, map_smul, hzv]
     have h2 : c • (c • v) = v := by rw [← h1, hzz]
     have h3 : (c * c) • v = v := by simpa [smul_smul] using h2

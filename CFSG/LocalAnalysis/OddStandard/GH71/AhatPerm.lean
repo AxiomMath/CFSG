@@ -99,7 +99,7 @@ theorem comm_u0_of_mem {p : Perm (Fin 11)} (hp : p ∈ P0 11) : p * u0 = u0 * p 
     rw [P0, closure_le]
     intro σ hσ
     obtain ⟨sw, hsw, rfl⟩ := List.mem_map.1 (show σ ∈ genPerms 11 from hσ)
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
+    rw [SetLike.mem_coe, mem_centralizer_singleton_iff, Commute, SemiconjBy]
     revert sw
     decide
   exact mem_centralizer_singleton_iff.1 (hle hp)

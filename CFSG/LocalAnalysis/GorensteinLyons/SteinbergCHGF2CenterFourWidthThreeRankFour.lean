@@ -137,7 +137,7 @@ theorem core_section_bound_of_card_sixty_four [Finite G] {M Q : Subgroup G}
       obtain ⟨w', rfl⟩ := Additive.ofMul.surjective w
       obtain ⟨q, rfl⟩ := QuotientGroup.mk_surjective w'
       have hy : h * (q : M) * h⁻¹ ∈ CFSG.pCore 2 M := (CFSG.pCore_normal).conj_mem _ q.2 h
-      rw [hρ h q ⟨_, hy⟩ rfl, Units.val_one, Module.End.one_apply]
+      rw [hρ h q ⟨_, hy⟩ rfl, Units.val_one, one_apply_eq_self]
       congr 1
       rw [eq_comm, QuotientGroup.eq]
       obtain ⟨c, hc, hceq⟩ := hq q
@@ -147,7 +147,7 @@ theorem core_section_bound_of_card_sixty_four [Finite G] {M Q : Subgroup G}
     · intro h1 q
       have hy : h * (q : M) * h⁻¹ ∈ CFSG.pCore 2 M := (CFSG.pCore_normal).conj_mem _ q.2 h
       have h2 := hρ h q ⟨_, hy⟩ rfl
-      rw [h1, Units.val_one, Module.End.one_apply] at h2
+      rw [h1, Units.val_one, one_apply_eq_self] at h2
       exact ⟨_, QuotientGroup.eq.mp (Additive.ofMul.injective h2), rfl⟩
   exact (center_four_order_sixty_four_extension_seven_generated (H := M) (Q := CFSG.pCore 2 M)
     hcard hcyc₀ hZ₀ hz₀Z hz₀ord hcomm₀ hfrat₀ hker').2

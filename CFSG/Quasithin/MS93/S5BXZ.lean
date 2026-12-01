@@ -211,11 +211,11 @@ theorem relIndex_centralizer_ofA (hTM : T ≤ M) {K : Subgroup G} (hK : K ≤ M)
     · rintro ⟨⟨m, hm, rfl⟩, hc⟩
       refine ⟨m, ⟨Subgroup.mem_subgroupOf.1 hm, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩, rfl⟩
       have := Subgroup.mem_centralizer_singleton_iff.1 hc
-      rw [← map_mul, ← map_mul] at this
+      rw [Commute, SemiconjBy, ← map_mul, ← map_mul] at this
       exact congrArg Subtype.val ((puAmalgam hTM).ofA_injective this)
     · rintro ⟨m, ⟨hmK, hmC⟩, rfl⟩
       refine ⟨⟨m, hmK, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-      rw [← map_mul, ← map_mul]
+      rw [Commute, SemiconjBy, ← map_mul, ← map_mul]
       exact congrArg _ (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 hmC))
   rw [← Subgroup.inf_relIndex_right, inf_comm, hinf, imM, imM,
     Subgroup.relIndex_map_map_of_injective _ _ (puAmalgam hTM).ofA_injective,

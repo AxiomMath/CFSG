@@ -65,12 +65,12 @@ parabolic statements are in scope here.
   declarations of `CFSG/ThirdParty/TauCeti/DynamicRepresentability.lean`; the point
   constructions `genericPoint`, `ofPolyPoint`, `constPoint`, `conjugate` and their
   `mapValue` naturality lemmas are the pinned TauCeti declarations.
-* The pinned `TauCeti.MultiplicativeGroup.genericUnit` and
-  `TauCeti.MultiplicativeGroup.genericUnit_zpow_val` replace the new
-  `LaurentPolynomial.genericUnit` and `LaurentPolynomial.genericUnit_zpow_val` used by the
-  source file, which the pin predates.
-* The pinned `TauCeti.laurentEval` and its lemmas `laurentEval_C` and `laurentEval_T` are
-  reused in place of the source file's copies.
+* The source file's `LaurentPolynomial.genericUnit` and
+  `LaurentPolynomial.genericUnit_zpow_val` are the current TauCeti declarations of those
+  names, which the pin spells `TauCeti.MultiplicativeGroup.genericUnit` and
+  `TauCeti.MultiplicativeGroup.genericUnit_zpow_val`.
+* The `TauCeti.laurentEval` lemmas `AlgHom.apply_laurentPolynomial_C` and `laurentEval_T` are
+  reused in place of the source file's copies `laurentEval_C` and `laurentEval_T`.
 * The source file imports `TauCeti.Algebra.Polynomial.Laurent.Coeff`, which the pin does not
   have; the two lemmas of that file used by the proof below are ported here.
 * The upstream private helpers are made public with docstrings. The two public definitions
@@ -141,12 +141,12 @@ theorem twistedPoint_coeff_conjugationAlgHom (F : WithConv (H →ₐ[R] Polynomi
   -- The twisted point is generic conjugation of `F` followed by the substitution `T' ↦ T⁻¹`.
   let ψ : _root_.LaurentPolynomial (_root_.LaurentPolynomial C) →ₐ[R] _root_.LaurentPolynomial C :=
     (laurentEval (R := _root_.LaurentPolynomial C)
-      (MultiplicativeGroup.genericUnit C)⁻¹).restrictScalars R
+      (_root_.LaurentPolynomial.genericUnit C)⁻¹).restrictScalars R
   have hψ : AlgHom.mapValue ψ (conjugate (_root_.LaurentPolynomial C) l (ofPolyPoint C F)) =
       twistedPoint l F := by
     have hu : Units.map ψ.toMonoidHom
-        (MultiplicativeGroup.genericUnit (_root_.LaurentPolynomial C)) =
-        (MultiplicativeGroup.genericUnit C)⁻¹ :=
+        (_root_.LaurentPolynomial.genericUnit (_root_.LaurentPolynomial C)) =
+        (_root_.LaurentPolynomial.genericUnit C)⁻¹ :=
       Units.ext (by simp [ψ])
     have hc : ψ.comp (IsScalarTower.toAlgHom R (_root_.LaurentPolynomial C)
         (_root_.LaurentPolynomial (_root_.LaurentPolynomial C))) = AlgHom.id R _ :=
@@ -156,8 +156,8 @@ theorem twistedPoint_coeff_conjugationAlgHom (F : WithConv (H →ₐ[R] Polynomi
   rw [← hψ, AlgHom.mapValue_apply, ofConv_toConv, AlgHom.comp_apply,
     conjugate_ofConv_coeff_conjugationAlgHom, map_mul]
   simp only [ψ, ofPolyPoint_apply, ofConv_toConv, AlgHom.comp_apply, AlgHom.restrictScalars_apply,
-    Polynomial.toLaurentAlg_apply, laurentEval_C, Algebra.algebraMap_self, RingHom.id_apply,
-    laurentEval_T, inv_zpow', MultiplicativeGroup.genericUnit_zpow_val]
+    Polynomial.toLaurentAlg_apply, AlgHom.apply_laurentPolynomial_C, Algebra.algebraMap_self,
+    RingHom.id_apply, laurentEval_T, inv_zpow', _root_.LaurentPolynomial.genericUnit_zpow_val]
 
 /-- If `F` reduces, along `φ`, to the extension over the affine line of the conjugation family of
 `g₀`, then the twisted point reduces to the constant point `g₀`. -/

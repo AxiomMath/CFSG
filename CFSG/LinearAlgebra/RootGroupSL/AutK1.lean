@@ -53,7 +53,7 @@ private lemma diagE_conj_blockSLk_apply (s : Eˣ) (B : SpecialLinearGroup k VJ)
     (diagE (k := k) (VJ := VJ) (V₀ := V₀) s * SpecialLinearGroup.toLinearEquiv (blockSLk k V₀ B) *
         (diagE (k := k) (VJ := VJ) (V₀ := V₀) s)⁻¹) (v, w) =
       ((s : E) • B (((s⁻¹ : Eˣ) : E) • v), w) := by
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, diagE_inv_apply, diagE_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, diagE_inv_apply, diagE_apply,
     SpecialLinearGroup.toLinearEquiv_apply, blockSLk_apply]
 
 omit [Finite E] in

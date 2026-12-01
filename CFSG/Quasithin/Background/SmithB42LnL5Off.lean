@@ -125,19 +125,19 @@ theorem card_fixW_conj (Y : Subgroup G5) (h : G5) :
   · have h1 := x.2 (h * u * h⁻¹) ⟨u, hu, rfl⟩
     rw [← wedgeRep_apply'] at h1 ⊢
     calc wedgeRep u (wedgeRep h⁻¹ x.1) = wedgeRep h⁻¹ (wedgeRep (h * u * h⁻¹) x.1) := by
-          rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul,
+          rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul,
             show h⁻¹ * (h * u * h⁻¹) = u * h⁻¹ by group]
       _ = wedgeRep h⁻¹ x.1 := by rw [h1]
   · obtain ⟨y, hy, rfl⟩ := hu
     have h1 := x.2 y hy
     rw [← wedgeRep_apply'] at h1 ⊢
     show wedgeRep (h * y * h⁻¹) (wedgeRep h x.1) = wedgeRep h x.1
-    simp only [← Module.End.mul_apply, ← map_mul]
-    rw [show h * y * h⁻¹ * h = h * y by group, map_mul, Module.End.mul_apply, h1]
+    simp only [← mul_apply_eq_comp, ← map_mul]
+    rw [show h * y * h⁻¹ * h = h * y by group, map_mul, mul_apply_eq_comp, h1]
   · show wedgeRep h (wedgeRep h⁻¹ x.1) = x.1
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   · show wedgeRep h⁻¹ (wedgeRep h x.1) = x.1
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 theorem card_mul_fixW_le' {Y : Subgroup G5} (hc : ∀ a ∈ Y, ∀ b ∈ Y, a * b = b * a)
     (h2 : ∀ a ∈ Y, a * a = 1) :

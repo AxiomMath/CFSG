@@ -47,6 +47,7 @@ theorem centralizer_inf_centralizer_mul_eq (α β : G) :
     exact ⟨h1, ((Commute.mul_right (show Commute x α from h1) (show Commute x β from h2))).eq⟩
   · rintro ⟨h1, h2⟩
     refine ⟨h1, ?_⟩
+    rw [commute_iff_eq]
     have := Commute.mul_right (Commute.inv_right (show Commute x α from h1))
       (show Commute x (α * β) from h2)
     simpa using this.eq

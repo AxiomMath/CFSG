@@ -68,6 +68,8 @@ theorem xsIrreducibleOnP32_holds : XSIrreducibleOnP32 := by
       refine ⟨fun x y => Subtype.ext ?_⟩
       exact ((Subgroup.eq_bot_iff_forall _).1 h x.1 x.2).trans
         ((Subgroup.eq_bot_iff_forall _).1 h y.1 y.2).symm
+    have : Subsingleton (↥(autOn L (UI153 T I)) ⧸ Subgroup.center ↥(autOn L (UI153 T I))) :=
+      Quotient.instSubsingletonQuotient _
     exact hab (by rw [Subsingleton.elim a b])
   rw [hX] at hD2 hD3 ⊢
   exact xs_irreducible_abstract hIU c.c31.some hLI hKL hSI hIL hsyl hker hLp hL1 hmax hSK hD1 hD2

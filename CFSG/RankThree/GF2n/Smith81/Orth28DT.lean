@@ -461,7 +461,7 @@ theorem card_Wgrp_eq {B A : Subgroup G} (hc : SmithOrthCfg M Q Z B) (C : OrthCtx
     have h3 := Submodule.add_mem_sup h1 h2
     have e : w - o w - a • u =
         -(((o : (C.ι → C.K) →ₗ[C.K] (C.ι → C.K)) - 1) w) + (-a) • u := by
-      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply]
+      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self]
       module
     rw [e]
     exact h3
@@ -517,7 +517,7 @@ theorem card_Wgrp_eq {B A : Subgroup G} (hc : SmithOrthCfg M Q Z B) (C : OrthCtx
     have hx'' : C.φ (C.M₀.π (⁅v, y⁆ * a'')) = C.φ (C.M₀.π x) := by
       rw [C.M₀.π_mul _ hcvQ _ ha''Q, map_add, hπcv, ha''π, map_smul, hpa', ← hrx]
       simp only [cTensor_apply, map_neg, Prod.mk_add_mk, Prod.smul_mk, smul_add,
-        LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply, add_smul]
+        LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, add_smul]
       refine Prod.ext ?_ ?_ <;> dsimp only <;> module
     have hπ : C.M₀.π (⁅v, y⁆ * a'') = C.M₀.π x := C.φ.injective hx''
     have hZx : (⁅v, y⁆ * a'')⁻¹ * x ∈ Z :=

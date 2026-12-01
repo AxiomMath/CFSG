@@ -843,7 +843,7 @@ private theorem s16n9b_rank_of_alt {T : Type} [CommGroup T] [Finite T]
       (∀ w ∈ W, φ w = w) ∨ 2 ≤ rk ↥(commSub W (Subgroup.zpowers φ)) := by
   have hsimple : IsSimpleGroup ↥A := by
     obtain ⟨e⟩ := hAlt
-    have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+    have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     exact MulEquiv.isSimpleGroup e
   have hcard : Nat.card ↥A = 60 := by
     obtain ⟨e⟩ := hAlt

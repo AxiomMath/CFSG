@@ -225,7 +225,7 @@ variable (μ : Type) [Fintype μ] [DecidableEq μ]
   σ_x := hτl
   map_Gt g hg := by
     rw [mem_suOn] at hg ⊢
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe]
     have e : ((g : Matrix (Kap μ) (Kap μ) K).map τ).map (unitaryInvolution K p f) =
         ((g : Matrix (Kap μ) (Kap μ) K).map (unitaryInvolution K p f)).map τ := by
       rw [Matrix.map_map, Matrix.map_map]
@@ -237,7 +237,7 @@ variable (μ : Type) [Fintype μ] [DecidableEq μ]
     rw [e, ← Matrix.transpose_map, ← Matrix.map_mul, hg, Matrix.map_one _ (map_zero τ) (map_one τ)]
   map_c := by
     apply Subtype.ext
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe]
     change (!![aU, b; -unitaryInvolution K p f b, aU] : Matrix (Fin 2) (Fin 2) K).map τ =
       !![aU, b; -unitaryInvolution K p f b, aU]
     have hτbar : τ (unitaryInvolution K p f b) = unitaryInvolution K p f b := by
@@ -290,7 +290,7 @@ theorem uData_layer {hK : Nat.card K = (p ^ f) ^ 2} {h2 : (2 : K) ≠ 0} {τ : K
     have hY := mem_suOn.1 Y.2
     change Matrix.SpecialLinearGroup.map E.subtype (Y : SpecialLinearGroup (Lam μ) E) ∈
       suOn (unitaryInvolution K p f) (Lam μ)
-    rw [mem_suOn, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, hmapE,
+    rw [mem_suOn, Matrix.SpecialLinearGroup.map_apply_coe, hmapE,
       ← Matrix.transpose_map, ← Matrix.map_mul, hY, Matrix.map_one _ (map_zero _) (map_one _)]
   set φ : ↥(suOn (unitaryInvolution E p f₀) (Lam μ)) →* ↥D.Gl :=
     ((Matrix.SpecialLinearGroup.map E.subtype).comp
@@ -328,7 +328,7 @@ theorem uData_layer {hK : Nat.card K = (p ^ f) ^ 2} {h2 : (2 : K) ≠ 0} {τ : K
           Matrix.map_one _ (map_zero _) (map_one _)]
         have e1 : (Y' : Matrix (Lam μ) (Lam μ) E).map E.subtype =
             ((Y : SpecialLinearGroup (Lam μ) K) : Matrix (Lam μ) (Lam μ) K) := by
-          rw [← hY', Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+          rw [← hY', Matrix.SpecialLinearGroup.map_apply_coe]
         rw [e1]
         exact hYu
       exact ⟨⟨Y', hY'mem⟩, Subtype.ext hY'⟩
@@ -356,7 +356,7 @@ theorem uData_layer {hK : Nat.card K = (p ^ f) ^ 2} {h2 : (2 : K) ≠ 0} {τ : K
     rw [FieldData.map_blk, map_one]
     congr 2
     apply Subtype.ext
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe]
     change (!![l₀, 0; 0, unitaryInvolution K p f l₀] : Matrix (Fin 2) (Fin 2) K).map τ =
       !![l₀, 0; 0, unitaryInvolution K p f l₀]
     generalize unitaryInvolution K p f l₀ = ul at hτbar₀ ⊢

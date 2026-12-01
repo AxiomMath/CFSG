@@ -113,7 +113,7 @@ theorem mem_fixL_of_fixedByFrame (θ : S.LbarAsc ≃* Sp62) {f₀ : S.Qt}
     { carrier := {k | kappa S θ k f₀ = f₀}
       mul_mem' := fun {a b} ha hb => by
         change kappa S θ (a * b) f₀ = f₀
-        rw [map_mul, LinearEquiv.mul_apply, show kappa S θ b f₀ = f₀ from hb]
+        rw [map_mul, mul_apply_eq_comp, show kappa S θ b f₀ = f₀ from hb]
         exact ha
       one_mem' := by
         change kappa S θ 1 f₀ = f₀

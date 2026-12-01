@@ -145,8 +145,8 @@ private theorem lfc_ker_comp_conj {K G : Type*} [Group K] [Group G] {ψ : K →*
     (ψ.comp (MulAut.conj u).toMonoidHom).ker ≤ Subgroup.center K := by
   intro z hz
   have hc := hker (show ψ (u * z * u⁻¹) = 1 from hz)
-  have := Subgroup.Normal.conj_mem inferInstance _ hc u⁻¹
-  simpa [mul_assoc] using this
+  have hmem := Subgroup.Normal.conj_mem (u * z * u⁻¹) hc u⁻¹
+  simpa [mul_assoc] using hmem
 
 private theorem lfc_range_comp_conj {K G : Type*} [Group K] [Group G] (ψ : K →* G) (u : K) :
     (ψ.comp (MulAut.conj u).toMonoidHom).range = ψ.range := by

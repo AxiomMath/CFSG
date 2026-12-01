@@ -32,8 +32,8 @@ private theorem specProj_apply_eig {p : ℕ} {z : F} (hz : z ≠ 0) (hzp : z ^ p
     {A : Module.End F M} (hA : A ^ p = 1) (m : M) :
     A (specProj p z A m) = z • specProj p z A m := by
   have h := congrArg (fun f : Module.End F M => f m) (specProj_mul_eig hz hzp hA)
-  simp only [Module.End.mul_apply, LinearMap.sub_apply, LinearMap.smul_apply,
-    Module.End.one_apply, LinearMap.zero_apply] at h
+  simp only [mul_apply_eq_comp, LinearMap.sub_apply, LinearMap.smul_apply,
+    one_apply_eq_self, LinearMap.zero_apply] at h
   exact sub_eq_zero.mp h
 
 private theorem sum_specProj {p : ℕ} (hp : p.Prime) (hpF : (p : F) ≠ 0) {ζ : F}
@@ -81,14 +81,14 @@ private theorem mem_eigenspace_pow {ζ : F} {A B : Module.End F M} (hAB : A * B 
     (B ^ n) x ∈ Module.End.eigenspace A (ζ ^ n * μ) := by
   rw [Module.End.mem_eigenspace_iff] at hx ⊢
   have h := congrArg (fun f : Module.End F M => f x) (comm_pow hAB n)
-  simp only [Module.End.mul_apply, LinearMap.smul_apply] at h
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply] at h
   rw [h, hx, map_smul, smul_smul]
 
 private theorem injective_pow {p : ℕ} {B : Module.End F M} (hB : B ^ p = 1) {n : ℕ}
     (hn : n ≤ p) : Function.Injective (B ^ n) := by
   intro x y hxy
   have h1 : ∀ z : M, (B ^ (p - n)) ((B ^ n) z) = z := fun z => by
-    rw [← Module.End.mul_apply, ← pow_add, Nat.sub_add_cancel hn, hB, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← pow_add, Nat.sub_add_cancel hn, hB, one_apply_eq_self]
   calc x = (B ^ (p - n)) ((B ^ n) x) := (h1 x).symm
     _ = (B ^ (p - n)) ((B ^ n) y) := by rw [hxy]
     _ = y := h1 y
@@ -159,7 +159,7 @@ theorem heis_finrank_ker_mul {F M : Type*} [Field F] [AddCommGroup M] [Module F 
     have h2 : (∑ k ∈ Finset.range p, specProj p (ζ ^ k) A) m =
         ∑ k ∈ Finset.range p, specProj p (ζ ^ k) A m :=
       LinearMap.sum_apply _ _ _
-    rw [sum_specProj hp hpF hζ A, Module.End.one_apply] at h2
+    rw [sum_specProj hp hpF hζ A, one_apply_eq_self] at h2
     have hm : ∑ k : Fin p, specProj p (ζ ^ (k : ℕ)) A m = m := by
       rw [h1, ← h2]
     rw [← hm]

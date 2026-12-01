@@ -40,7 +40,7 @@ theorem false_of_three_cent_l34
         rintro _ ⟨y, hy, rfl⟩
         have hy' : y ∈ centralizer ({x} : Set D) := hy
         rw [mem_centralizer_singleton_iff] at hy' ⊢
-        rw [← map_mul, ← map_mul, hy']
+        exact hy'.map (rho H ψ e)
       have := Subgroup.card_dvd_of_le hle
       rw [Subgroup.card_map_of_injective hinj] at this
       exact dx.trans this

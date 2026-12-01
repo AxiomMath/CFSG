@@ -87,7 +87,7 @@ theorem m1_mat_pow (g : SU52) (k : ℕ) : mat (g ^ k) = mat g ^ k := by
 theorem m1_mat_mul_e₂SU_pow (g : SU52) (k : ℕ) (i j : Fin 5) :
     mat (g * e₂SU ^ k) i j = mat g i j * m1Diag j ^ k := by
   rw [mat_mul, m1_mat_pow, mat_e₂SU, e₂Mat_eq_diagonal, Matrix.diagonal_pow, Matrix.mul_diagonal]
-  all_goals rfl
+  rfl
 
 theorem zpowers_e₂SU_inf_StabSub : zpowers e₂SU ⊓ StabSub = ⊥ := by
   rw [eq_bot_iff]

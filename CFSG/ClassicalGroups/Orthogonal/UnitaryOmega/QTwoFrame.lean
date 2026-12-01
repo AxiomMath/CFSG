@@ -559,7 +559,7 @@ theorem qTwoW0Lin_wVec (s : Bool) : qTwoW0Lin E (normWVec K 4 s) = normWVec K 4 
     rw [normHypForm_planeVec, normQuad_one]
   cases s
   · rw [qTwoW0Lin]
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     simp only [eichler_apply hQe heaT, eichler_apply hQf heaF]
     simp [hQa, polar_normHypForm_wVec_wVec, polar_normHypForm_wVec_planeVec,
       polar_normHypForm_planeVec_wVec, 
@@ -572,7 +572,7 @@ theorem qTwoW0Lin_wVec (s : Bool) : qTwoW0Lin E (normWVec K 4 s) = normWVec K 4 
     · funext j
       fin_cases j <;> simp [normWVec, normPlaneVec, CharTwo.add_self_eq_zero, CharTwo.neg_eq]
   · rw [qTwoW0Lin]
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     simp only [eichler_apply hQe heaT, eichler_apply hQf heaF]
     simp [hQa, polar_normHypForm_wVec_wVec, polar_normHypForm_wVec_planeVec,
       polar_normHypForm_planeVec_wVec, 
@@ -595,7 +595,7 @@ theorem qTwoW0Lin_planeVec {k : Fin 4} (hk : k ≠ 2) (x : K) :
   have h3 : polar (normHypForm E 4) (normPlaneVec F k x) (normWVec K 4 false) = 0 :=
     polar_normHypForm_planeVec_wVec E k x false
   rw [qTwoW0Lin]
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   simp only [
     eichler_apply_of_polar_eq_zero (Q := normHypForm E 4) h3 h2,
     eichler_apply_of_polar_eq_zero (Q := normHypForm E 4) h1 h2]

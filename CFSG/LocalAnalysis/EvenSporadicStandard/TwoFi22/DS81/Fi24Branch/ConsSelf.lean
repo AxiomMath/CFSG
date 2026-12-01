@@ -71,7 +71,7 @@ theorem mem_of_commutators_mem_center {R : Subgroup G} (hR : CFSG.IsExtraspecial
     have hxq := hx ⟨r, Subgroup.le_normalizer hr⟩ hr
     have := congrArg (fun y : N => (y : G)) hxq
     simpa using this
-  let : Module (ZMod 2) (Additive (Abelianization Q)) :=
+  let : Module (ZMod 2) (Additive (Group.Abelianization Q)) :=
     AddCommGroup.zmodModule (n := 2) fun v => by
       obtain ⟨x, rfl⟩ := exists_ofMul_of v
       rw [← ofMul_pow, ← map_pow]
@@ -81,7 +81,7 @@ theorem mem_of_commutators_mem_center {R : Subgroup G} (hR : CFSG.IsExtraspecial
     refine Subtype.ext (LinearEquiv.ext fun v => ?_)
     obtain ⟨x, rfl⟩ := exists_ofMul_of v
     rw [extraspecialConjOrth_apply]
-    simp only [OneMemClass.coe_one, LinearEquiv.coe_one, id]
+    simp only [OneMemClass.coe_one, FunLike.coe_one_eq_id, id]
     have hcent_of_map : ∀ y : Q, e y ∈ center ↥R → y ∈ center Q := by
       intro y hy
       rw [Subgroup.mem_center_iff] at hy ⊢
@@ -103,9 +103,9 @@ theorem mem_of_commutators_mem_center {R : Subgroup G} (hR : CFSG.IsExtraspecial
         rfl
       rw [hec]
       exact hc
-    have hz : Additive.ofMul (Abelianization.of (conjAut hQn g' x)) =
-        Additive.ofMul (Abelianization.of x) := by
-      have h0 : Additive.ofMul (Abelianization.of (conjAut hQn g' x * x⁻¹)) = 0 :=
+    have hz : Additive.ofMul (Group.Abelianization.of (conjAut hQn g' x)) =
+        Additive.ofMul (Group.Abelianization.of x) := by
+      have h0 : Additive.ofMul (Group.Abelianization.of (conjAut hQn g' x * x⁻¹)) = 0 :=
         (ofMul_of_eq_zero_iff hQ _).2 key
       rw [ofMul_of_mul] at h0
       rw [map_inv, ofMul_inv] at h0

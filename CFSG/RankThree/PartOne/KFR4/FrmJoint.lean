@@ -71,9 +71,9 @@ theorem eq_of_apply_apply_eq {g : V ≃ₗ[K] V} (hp : Odd p) (hgp : g ^ p = 1) 
     induction n with
     | zero => simp
     | succ n ih =>
-      rw [Nat.mul_succ, pow_add, LinearEquiv.mul_apply, pow_two, LinearEquiv.mul_apply, hv, ih]
+      rw [Nat.mul_succ, pow_add, mul_apply_eq_comp, pow_two, mul_apply_eq_comp, hv, ih]
   have h3 : (g ^ (2 * m + 1)) v = v := by rw [hgp]; rfl
-  rwa [pow_succ', LinearEquiv.mul_apply, h2] at h3
+  rwa [pow_succ', mul_apply_eq_comp, h2] at h3
 
 theorem isSemisimple_sOp [FiniteDimensional K V] {g : V ≃ₗ[K] V} (hx : OddOrderIsometry Q p g)
     (hp : p.Prime) : (sOp g).IsSemisimple := by
@@ -229,9 +229,9 @@ theorem exists_scalar_primary {g : V ≃ₗ[K] V} (hx : OddOrderIsometry Q p g) 
     have h1 := mem_primaryComponent.1 hv
     rw [Polynomial.aeval_eq_sum_range' (n := 3) (by omega)] at h1
     simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, LinearMap.add_apply,
-      LinearMap.smul_apply, hc2, he, pow_zero, Module.End.one_apply, pow_one, one_smul] at h1
+      LinearMap.smul_apply, hc2, he, pow_zero, one_apply_eq_self, pow_one, one_smul] at h1
     have h2 : (g.toLinearMap ^ 2) v = g (g v) := by
-      rw [pow_two, Module.End.mul_apply]
+      rw [pow_two, mul_apply_eq_comp]
       rfl
     rw [h2] at h1
     simp only [LinearEquiv.coe_coe] at h1
@@ -249,7 +249,7 @@ theorem iSup_eigenspace_sOp {g : V ≃ₗ[K] V} (hx : OddOrderIsometry Q p g) (h
   refine eq_top_iff.2 fun v _ => ?_
   have hsum := congrArg (fun f : Module.End K V => f v)
     (sum_primaryProjection hx.squarefree_minpoly)
-  simp only [LinearMap.sum_apply, Module.End.one_apply] at hsum
+  simp only [LinearMap.sum_apply, one_apply_eq_self] at hsum
   rw [← hsum]
   refine Submodule.sum_mem _ fun a ha => ?_
   obtain ⟨μ, hμ⟩ := exists_scalar_primary hx hp hp2 hpq ha
@@ -331,7 +331,7 @@ theorem Hyp.exists_planes (H : Hyp Q p E₀) {E : Type} [Field E] [Algebra K E]
     | zero => intro u; rfl
     | succ n ih =>
       intro u
-      rw [pow_succ, LinearEquiv.mul_apply, ih, pow_succ, LinearEquiv.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp, ih, pow_succ, mul_apply_eq_comp]
       rfl
   have hreg := H.regOn_W χ
   have hβ : OddOrderIsometry (Q.comp (W E₀ χ).subtype) p β := by
@@ -378,7 +378,7 @@ theorem Hyp.exists_planes (H : Hyp Q p E₀) {E : Type} [Field E] [Algebra K E]
       | zero => intro z; simp
       | succ n ih =>
         intro z
-        rw [pow_succ, LinearEquiv.mul_apply, hgε, ih, pow_succ, mul_assoc]
+        rw [pow_succ, mul_apply_eq_comp, hgε, ih, pow_succ, mul_assoc]
     have hεp : ε ^ p = 1 := by
       have h6 := hgn p 1
       rw [H.pow _ g.2] at h6

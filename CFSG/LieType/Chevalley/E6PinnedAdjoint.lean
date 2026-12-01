@@ -150,7 +150,7 @@ theorem prodWeyl_rootVec_sgn
     refine ⟨s₁ * s₂, ?_, ?_⟩
     · rcases hs₁ with rfl | rfl <;> rcases hs₂ with rfl | rfl <;> simp
     · rw [List.map_cons, List.reverse_cons, List.prod_append, List.prod_singleton, Units.val_mul,
-        Module.End.mul_apply, h₁, map_smul, h₂, smul_smul, wordReflect_cons]
+        mul_apply_eq_comp, h₁, map_smul, h₂, smul_smul, wordReflect_cons]
 
 end Weyl
 
@@ -160,8 +160,8 @@ theorem units_inv_apply_of_apply_eq {K : Type*} [Field K] {M : Type*} [AddCommGr
     ((g⁻¹ : (Module.End K M)ˣ) : Module.End K M) y = s • x := by
   have h1 := congrArg (fun z => ((g⁻¹ : (Module.End K M)ˣ) : Module.End K M) z) h
   simp only [map_smul] at h1
-  rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    Module.End.one_apply] at h1
+  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+    one_apply_eq_self] at h1
   have hss : s * s = 1 := by rcases hs with rfl | rfl <;> simp
   rw [h1, smul_smul, hss, one_smul]
 
@@ -227,7 +227,7 @@ theorem pinnedX_rootVec_of_add_root
           xOp TwistTag.E6.tag K j (((pinnedData TwistTag.E6.tag δ).2.2 • c : K)) *
           ((pinnedWeyl TwistTag.E6.tag K δ)⁻¹ : (Module.End K (RootModule TwistTag.E6.tag K))ˣ) :=
       rfl
-    rw [hpin, Module.End.mul_apply, Module.End.mul_apply, hWinv, map_smul, hx]
+    rw [hpin, mul_apply_eq_comp, mul_apply_eq_comp, hWinv, map_smul, hx]
     simp only [smul_add, map_add, map_smul, hW₁, hW₂, smul_smul, hs₁sq, one_smul, zsmul_eq_mul]
     congr 2
     ring

@@ -38,14 +38,14 @@ private theorem tr_map_comm_eq_one {K A : Type*} [Group K] [CommGroup A] (f : K 
   exact mul_comm _ _
 
 private theorem tr_of_comm_eq_one {K : Type*} [Group K] (x y : K) :
-    Abelianization.of (x * y * x⁻¹ * y⁻¹ : K) = 1 := by
+    Group.Abelianization.of (x * y * x⁻¹ * y⁻¹ : K) = 1 := by
   apply MonoidHom.mem_ker.1
-  rw [Abelianization.ker_of, _root_.commutator_def, ← commutatorElement_def]
+  rw [Group.Abelianization.ker_of, _root_.commutator_def, ← commutatorElement_def]
   exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
 
 private theorem tr_of_eq_one_of_mem_cent {S : Sylow p G} (h : IsM125 p (S : Subgroup G))
     {w : (S : Subgroup G)} (hw : (w : G) ∈ centralizer ((S : Subgroup G) : Set G)) :
-    Abelianization.of w = 1 := by
+    Group.Abelianization.of w = 1 := by
   obtain ⟨a, ha, b, hb, hab⟩ := tr_exists_not_comm h
   obtain ⟨c, hcdef⟩ : ∃ c : G, c = a * b * a⁻¹ * b⁻¹ := ⟨_, rfl⟩
   have hcZ : c ∈ centralizer ((S : Subgroup G) : Set G) ⊓ (S : Subgroup G) := by
@@ -72,7 +72,7 @@ private theorem tr_of_eq_one_of_mem_cent {S : Sylow p G} (h : IsM125 p (S : Subg
   have hγc : (γ : G) = c := by
     rw [hγ]
     exact hcdef.symm
-  have hγ1 : Abelianization.of γ = 1 := by
+  have hγ1 : Group.Abelianization.of γ = 1 := by
     rw [hγ]
     exact tr_of_comm_eq_one _ _
   have hwγ : w = γ ^ k := Subtype.ext (by rw [Subgroup.coe_zpow, hγc, hk])
@@ -80,11 +80,11 @@ private theorem tr_of_eq_one_of_mem_cent {S : Sylow p G} (h : IsM125 p (S : Subg
 
 omit [Finite G] [Fact (Nat.Prime p)] in
 private theorem tr_mem_Z_of_of_eq_one {S : Sylow p G} (h : IsM125 p (S : Subgroup G))
-    {w : (S : Subgroup G)} (hw : Abelianization.of w = 1) :
+    {w : (S : Subgroup G)} (hw : Group.Abelianization.of w = 1) :
     (w : G) ∈ centralizer ((S : Subgroup G) : Set G) ⊓ (S : Subgroup G) := by
-  have hk : w ∈ (Abelianization.of : (S : Subgroup G) →* Abelianization (S : Subgroup G)).ker :=
+  have hk : w ∈ (Group.Abelianization.of : (S : Subgroup G) →* Group.Abelianization (S : Subgroup G)).ker :=
     MonoidHom.mem_ker.2 hw
-  rw [Abelianization.ker_of] at hk
+  rw [Group.Abelianization.ker_of] at hk
   have hle : commutator (S : Subgroup G) ≤
       (centralizer ((S : Subgroup G) : Set G) ⊓ (S : Subgroup G)).subgroupOf (S : Subgroup G) := by
     rw [_root_.commutator_def]
@@ -96,8 +96,8 @@ private theorem tr_mem_Z_of_of_eq_one {S : Sylow p G} (h : IsM125 p (S : Subgrou
 private theorem tr_factor_eq {S : Sylow p G} (h : IsM125 p (S : Subgroup G)) {b : G}
     (hbE : b ∈ h.E) (hbZ : b ∉ centralizer ((S : Subgroup G) : Set G) ⊓ (S : Subgroup G)) (n : ℕ) (g : G)
     (hy : g⁻¹ * b ^ n * g ∈ (S : Subgroup G)) :
-    Abelianization.of (⟨g⁻¹ * b ^ n * g, hy⟩ : (S : Subgroup G)) =
-      Abelianization.of (⟨b, (h.mem_E.1 hbE).1⟩ : (S : Subgroup G)) ^ n := by
+    Group.Abelianization.of (⟨g⁻¹ * b ^ n * g, hy⟩ : (S : Subgroup G)) =
+      Group.Abelianization.of (⟨b, (h.mem_E.1 hbE).1⟩ : (S : Subgroup G)) ^ n := by
   have hbS : b ∈ (S : Subgroup G) := (h.mem_E.1 hbE).1
   have hbp : b ^ p = 1 := (h.mem_E.1 hbE).2
   by_cases hx1 : b ^ n = 1
@@ -131,7 +131,7 @@ private theorem tr_factor_eq {S : Sylow p G} (h : IsM125 p (S : Subgroup G)) {b 
     have hwC : (((⟨g⁻¹ * b ^ n * g, hy⟩ : (S : Subgroup G)) * (⟨b, hbS⟩ ^ n)⁻¹ :
         (S : Subgroup G)) : G) ∈ centralizer ((S : Subgroup G) : Set G) :=
       (Subgroup.mem_inf.1 hconj).1
-    have hφw : Abelianization.of
+    have hφw : Group.Abelianization.of
         ((⟨g⁻¹ * b ^ n * g, hy⟩ : (S : Subgroup G)) * (⟨b, hbS⟩ ^ n)⁻¹) = 1 :=
       tr_of_eq_one_of_mem_cent h hwC
     have hdec : (⟨g⁻¹ * b ^ n * g, hy⟩ : (S : Subgroup G)) =
@@ -141,18 +141,18 @@ private theorem tr_factor_eq {S : Sylow p G} (h : IsM125 p (S : Subgroup G)) {b 
 
 private theorem tr_transfer_eq {S : Sylow p G} (h : IsM125 p (S : Subgroup G)) {b : G}
     (hbE : b ∈ h.E) (hbZ : b ∉ centralizer ((S : Subgroup G) : Set G) ⊓ (S : Subgroup G)) :
-    MonoidHom.transfer (Abelianization.of : (S : Subgroup G) →* Abelianization (S : Subgroup G)) b =
-      Abelianization.of (⟨b, (h.mem_E.1 hbE).1⟩ : (S : Subgroup G)) ^ (S : Subgroup G).index := by
+    MonoidHom.transfer (Group.Abelianization.of : (S : Subgroup G) →* Group.Abelianization (S : Subgroup G)) b =
+      Group.Abelianization.of (⟨b, (h.mem_E.1 hbE).1⟩ : (S : Subgroup G)) ^ (S : Subgroup G).index := by
   have : Fintype (Quotient (MulAction.orbitRel (Subgroup.zpowers b) (G ⧸ (S : Subgroup G)))) :=
     Fintype.ofFinite _
   rw [MonoidHom.transfer_eq_prod_quotient_orbitRel_zpowers_quot
-      (Abelianization.of : (S : Subgroup G) →* Abelianization (S : Subgroup G)) b,
+      (Group.Abelianization.of : (S : Subgroup G) →* Group.Abelianization (S : Subgroup G)) b,
     Subgroup.index_eq_sum_minimalPeriod (S : Subgroup G) b, ← Finset.prod_pow_eq_pow_sum]
   exact Finset.prod_congr rfl (fun q _ => tr_factor_eq h hbE hbZ _ _ _)
 
 private theorem tr_transfer_ne_one {S : Sylow p G} (h : IsM125 p (S : Subgroup G)) {b : G}
     (hbE : b ∈ h.E) (hbZ : b ∉ centralizer ((S : Subgroup G) : Set G) ⊓ (S : Subgroup G)) :
-    MonoidHom.transfer (Abelianization.of : (S : Subgroup G) →* Abelianization (S : Subgroup G)) b
+    MonoidHom.transfer (Group.Abelianization.of : (S : Subgroup G) →* Group.Abelianization (S : Subgroup G)) b
       ≠ 1 := by
   rw [tr_transfer_eq h hbE hbZ]
   intro h1
@@ -161,9 +161,9 @@ private theorem tr_transfer_ne_one {S : Sylow p G} (h : IsM125 p (S : Subgroup G
     apply Subtype.ext
     rw [Subgroup.coe_pow]
     exact (h.mem_E.1 hbE).2
-  have hβne : Abelianization.of (⟨b, hbS⟩ : (S : Subgroup G)) ≠ 1 := fun h2 =>
+  have hβne : Group.Abelianization.of (⟨b, hbS⟩ : (S : Subgroup G)) ≠ 1 := fun h2 =>
     hbZ (tr_mem_Z_of_of_eq_one h h2)
-  have hord : orderOf (Abelianization.of (⟨b, hbS⟩ : (S : Subgroup G))) = p := by
+  have hord : orderOf (Group.Abelianization.of (⟨b, hbS⟩ : (S : Subgroup G))) = p := by
     refine orderOf_eq_prime ?_ hβne
     rw [← map_pow, hβp, map_one]
   have hdvd := orderOf_dvd_of_pow_eq_one h1
@@ -190,7 +190,7 @@ theorem IsM125.not_isSimpleGroup {S : Sylow p G} (h : IsM125 p (S : Subgroup G))
   obtain ⟨b, hbE, hbZ⟩ := tr_exists_E_not_Z h
   obtain ⟨x, _, y, _, hxy⟩ := tr_exists_not_comm h
   exact hxy (tr_comm_of_simple hG
-    (MonoidHom.transfer (Abelianization.of : (S : Subgroup G) →* Abelianization (S : Subgroup G)))
+    (MonoidHom.transfer (Group.Abelianization.of : (S : Subgroup G) →* Group.Abelianization (S : Subgroup G)))
     b (tr_transfer_ne_one h hbE hbZ) x y)
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.NoM125

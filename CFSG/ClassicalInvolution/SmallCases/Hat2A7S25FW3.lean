@@ -13,6 +13,7 @@ public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerBlocks
 public import CFSG.ClassicalInvolution.Q3.ClassicalFundamental
 public import CFSG.ClassicalInvolution.SolvableCase.SL2Three
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -208,7 +209,7 @@ theorem a7_cycleType (hb2 : b * b = 1) (hε : epsG cov b = -1) :
   cycleType_of_odd_involution (a7_nuG_sq hb cov hb2) hε
 
 
-theorem a7_fix_equiv_sl2_five [Fact (Nat.Prime 5)] (hb2 : b * b = 1) (hε : epsG cov b = -1)
+theorem a7_fix_equiv_sl2_five (hb2 : b * b = 1) (hε : epsG cov b = -1)
     (hc : (nuG cov b).cycleType = {2}) :
     Nonempty (↥(fixedIn (oddQuotAut K (conjOn K b hb)) ⊤) ≃* SL(2, GaloisField 5 1)) :=
   nonempty_fixedIn_equiv_sl2_five cov (oddQuotAut K (conjOn K b hb)) (a7_alpha_sq hb hb2)
@@ -237,7 +238,7 @@ theorem nonempty_centralizer_quotEquiv_sl2_three (hb2 : b * b = 1) (hε : epsG c
     (fun x hx => mem_oddCoreOf_of_a7FixHom_eq_one hb hx) hO
   exact ⟨ψ.trans φ⟩
 
-theorem a7_fix_isPerfect_five [Fact (Nat.Prime 5)] (hb2 : b * b = 1) (hε : epsG cov b = -1)
+theorem a7_fix_isPerfect_five (hb2 : b * b = 1) (hε : epsG cov b = -1)
     (hc : (nuG cov b).cycleType = {2}) :
     Group.IsPerfect ↥(fixedIn (oddQuotAut K (conjOn K b hb)) ⊤) := by
   obtain ⟨φ⟩ := a7_fix_equiv_sl2_five hb cov hb2 hε hc
@@ -254,7 +255,7 @@ theorem a7_fix_isPerfect_five [Fact (Nat.Prime 5)] (hb2 : b * b = 1) (hε : epsG
     CFSG.LinearGroups.special_linear_isPerfect (K := GaloisField 5 1) (n := 2) le_rfl (Or.inr h4)
   exact Group.IsPerfect.ofSurjective (f := φ.symm.toMonoidHom) φ.symm.surjective
 
-theorem nonempty_perfectResidual_quotEquiv_sl2_five [Fact (Nat.Prime 5)] (hb2 : b * b = 1)
+theorem nonempty_perfectResidual_quotEquiv_sl2_five (hb2 : b * b = 1)
     (hε : epsG cov b = -1) (hc : (nuG cov b).cycleType = {2}) :
     Nonempty (↥(perfectResidualOf (K ⊓ Subgroup.centralizer ({b} : Set G))) ⧸
       classicalInvolutionOddCore ↥(perfectResidualOf (K ⊓ Subgroup.centralizer ({b} : Set G))) ≃*
@@ -273,7 +274,7 @@ theorem nonempty_perfectResidual_quotEquiv_sl2_five [Fact (Nat.Prime 5)] (hb2 : 
     (a7FixHom_surjective hb hb2) (fun x hx => mem_oddCoreOf_of_a7FixHom_eq_one hb hx) hO
   exact ⟨ψ.trans φ⟩
 
-theorem mem_perfectResidualOf_of_isPGroup_five [Fact (Nat.Prime 5)] (hb2 : b * b = 1)
+theorem mem_perfectResidualOf_of_isPGroup_five (hb2 : b * b = 1)
     (hε : epsG cov b = -1) (hc : (nuG cov b).cycleType = {2}) {x : G} (hxK : x ∈ K)
     (hxb : x ∈ Subgroup.centralizer ({b} : Set G)) (hx2 : IsPGroup 2 (Subgroup.zpowers x)) :
     x ∈ perfectResidualOf (K ⊓ Subgroup.centralizer ({b} : Set G)) := by

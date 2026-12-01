@@ -67,8 +67,8 @@ theorem cube_le_sq_of_cubic {H A : Subgroup G} (hV : IsElemAbelian 2 V) (hAH : A
       rw [h0, pow_zero] at hα
       exact hAV ((Subgroup.relIndex_eq_one.1 hα).trans inf_le_right)
     · exact h0
-  rw [hβ, hα, padicValNat.prime_pow, padicValNat.prime_pow,
-    le_div_iff₀ (by exact_mod_cast hα0)] at h
+  rw [hβ, hα, Nat.padicValNat_def, Nat.padicValNat_def, Nat.multiplicity_prime_pow,
+    Nat.multiplicity_prime_pow, le_div_iff₀ (by exact_mod_cast hα0)] at h
   rw [hβ, hα, ← pow_mul, ← pow_mul]
   refine Nat.pow_le_pow_right (by norm_num) ?_
   have h3 : ((α * 3 : ℕ) : ℚ) ≤ ((β * 2 : ℕ) : ℚ) := by

@@ -461,7 +461,8 @@ theorem rkIdx_fixV_of_diag_formula {k : ℕ} {T : MulAut (StdMod (Fin k × ι) K
   calc rkIdx (fixV (Subgroup.zpowers T))
       = padicValNat 2 ((fixV (Subgroup.zpowers T)).index) := rfl
     _ = padicValNat 2 (((fixV (Subgroup.zpowers A)).index) ^ k) := by rw [hidx]
-    _ = k * padicValNat 2 ((fixV (Subgroup.zpowers A)).index) := padicValNat.pow _ _
+    _ = k * padicValNat 2 ((fixV (Subgroup.zpowers A)).index) := by
+      rw [Nat.padicValNat_def, Nat.multiplicity_pow, Nat.padicValNat_def]
     _ = k * rkIdx (fixV (Subgroup.zpowers A)) := rfl
 
 omit [Fintype ι] [DecidableEq ι] in
@@ -598,8 +599,9 @@ theorem le_rkIdx_fixV_of_nonscalar [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n
   have hindex_ne : (fixV (Subgroup.zpowers T)).index ≠ 0 :=
     Subgroup.index_ne_zero_of_finite
   have hbound : n * Fintype.card ι ≤
-      padicValNat 2 ((fixV (Subgroup.zpowers T)).index) :=
-    (padicValNat_dvd_iff_le (p := 2) (a := (fixV (Subgroup.zpowers T)).index)
+      padicValNat 2 ((fixV (Subgroup.zpowers T)).index) := by
+    rw [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le (p := 2) (a := (fixV (Subgroup.zpowers T)).index)
       (n := n * Fintype.card ι) hindex_ne).mp hdvd
   simpa [rkIdx] using hbound
 

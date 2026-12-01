@@ -601,7 +601,7 @@ theorem centralizes_of_relIndex_three {N C K L : Subgroup G} (hCK : C ≤ K) (hK
     · exact Or.inr h
   set Z := Subgroup.centralizer ({y} : Set (↥N ⧸ C.subgroupOf N)) with hZdef
   have hZ : ∀ a, a ∈ Z ↔ a * y * a⁻¹ = y := fun a => by
-    rw [hZdef, Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
+    rw [hZdef, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, mul_inv_eq_iff_eq_mul]
   have key : ∀ a b, a * b ∈ Z ↔ (a ∈ Z ↔ b ∈ Z) := by
     intro a b
     rw [hZ, hZ, hZ]
@@ -659,7 +659,7 @@ theorem pointsAction_mem_alternatingGroup {M : Subgroup G} (hMN : M ≤ normaliz
       rw [← commutator_subgroupOf hMN, ← Subgroup.subgroupOf_sup (hcommM.trans hMN) hCN]
       exact fun y hy => hM hy
     refine hle.trans (sup_le ((Subgroup.commutator_mono le_top le_top).trans
-      (Abelianization.commutator_subset_ker ψ)) fun c hc => ?_)
+      (Group.Abelianization.commutator_le_ker ψ)) fun c hc => ?_)
     rw [MonoidHom.mem_ker, MonoidHom.coe_comp, Function.comp_apply,
       pointsAction_eq_one_of_mem_centralizer hc, map_one]
   have h := hM' (show (⟨x, hMN hx⟩ : ↥(normalizer (E : Set G))) ∈

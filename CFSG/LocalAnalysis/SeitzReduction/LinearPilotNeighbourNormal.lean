@@ -216,8 +216,8 @@ theorem exists_perfect_le_centralizer_of_isInvolutionClass_one {n : ℕ} {K : Ty
   intro g hg
   obtain ⟨x, hx, rfl⟩ := (mem_modelToG e).1 hg
   have hxc : x * e y = e y * x :=
-    mem_centralizer_singleton_iff.mp (CFSG.Quasithin.perfectCore_le _ hx)
-  rw [mem_centralizer_singleton_iff]
+    (mem_centralizer_singleton_iff.mp (CFSG.Quasithin.perfectCore_le _ hx)).eq
+  rw [mem_centralizer_singleton_iff, commute_iff_eq]
   have h1 := congrArg (fun z => ((e.symm z : L) : G)) hxc
   simpa only [map_mul, MulEquiv.symm_apply_apply, Subgroup.coe_mul] using h1
 

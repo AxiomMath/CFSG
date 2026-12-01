@@ -173,6 +173,7 @@ theorem e7_rootSL2_conj_mem_connectedCentralizer_of_component
         (Subgroup.mul_mem _ (Subgroup.inv_mem _ S.D.g0_mem) hw.1) S.D.g0_mem
     · apply Subgroup.mem_centralizer_singleton_iff.mpr
       have hc : w * yBC = yBC * w := Subgroup.mem_centralizer_singleton_iff.mp hw.2
+      rw [commute_iff_eq]
       simpa only [map_mul, hactor] using congrArg phi hc
   have hA : rootSL2 .E7 Ω (Pi.single i 1) A ∈ closedIdentityComponent C :=
     e7_rootSL2_mem_connectedCentralizer_of_component i hM hR A

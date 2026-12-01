@@ -107,7 +107,7 @@ theorem Cen_conjBy (g x : G) : Cen (g * x * g⁻¹) = conjBy g (Cen x) := by
     first | exact h'
   · intro h
     have := congrArg (fun z => g * z * g⁻¹) h
-    first | simpa [mul_assoc] using this
+    first | simpa [Commute, SemiconjBy, mul_assoc] using this
 
 end Tools
 

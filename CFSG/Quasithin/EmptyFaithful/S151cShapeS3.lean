@@ -134,8 +134,8 @@ theorem rk_commV_zpowers_eq_two_of_isOmegaFourPlus {Y : Subgroup (MulAut V)}
   have hrA := S151cOm4.rAV_of_card_two c₀ hA hcard2
   have hrk1 : rk (Subgroup.zpowers c) = 1 := by
     unfold rk
-    rw [hcard2]
-    simp
+    rw [hcard2, Nat.padicValNat_def]
+    exact Nat.multiplicity_self (by norm_num)
   unfold rAV at hrA
   rw [hrk1, rkIdx_fixV_zpowers] at hrA
   have h2 : ((rk (commV (Subgroup.zpowers c)) : ℕ) : ℚ) = 2 := by simpa using hrA

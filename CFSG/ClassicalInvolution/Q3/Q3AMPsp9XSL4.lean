@@ -146,7 +146,7 @@ theorem exists_layer0_sl4_strong (hns : ¬ ∃ i : F, i * i = -1) (u : SL(4, F))
     have h1 := Qns_comm hy
     have e1 : u * y = Q * (u0 F * (Q⁻¹ * y * Q)) * Q⁻¹ := by rw [hu']; group
     have e2 : y * u = Q * ((Q⁻¹ * y * Q) * u0 F) * Q⁻¹ := by rw [hu']; group
-    rw [e1, e2, h1]
+    rw [commute_iff_eq, e1, e2, h1]
   · intro x hx y hy
     rw [hmem] at hy ⊢
     have := Qns_norm_of_comm (hcomm x (Subgroup.mem_centralizer_singleton_iff.mp hx)) hy
@@ -231,8 +231,8 @@ theorem exists_layer_bar9_strong {Xb : Type*} [Group Xb] (hF : Nat.card F = 3)
     ⟨((Subgroup.equivMapOfInjective L0 ψ hinj).symm.trans e0).trans
       (CFSG.LieType.HighestRoot.slMapEquiv σ)⟩, ?_, ?_, ?_⟩
   · rintro _ ⟨l, hl, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp (hL0c hl)]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+      (Subgroup.mem_centralizer_singleton_iff.mp (hL0c hl)).eq]
   · rintro xb hxb _ ⟨l, hl, rfl⟩
     obtain ⟨x, rfl⟩ := hψ xb
     exact ⟨x * l * x⁻¹, hL0n x (hψc x hxb) l hl, by simp⟩

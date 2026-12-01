@@ -207,7 +207,7 @@ theorem exists_cubeRel_SUid_three {ζ : F} (hζ0 : ζ ≠ 0) (hζ1 : ζ ≠ 1) (
   · intro h
     have h' := congrArg (fun g : SUid σ 3 => ((g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) 1 0) h
     simp only [Subgroup.coe_mul, Units.val_mul, coe_mkSUid] at h'
-    simp [mul_apply, Fin.sum_univ_three] at h'
+    simp at h'
     exact hζ1 h'
   · apply ext_mat
     simp only [Subgroup.coe_mul, Units.val_mul, coe_mkSUid, coe_mkSUid_inv]

@@ -17,14 +17,14 @@ variable {Y : Type*} [Group Y] [Finite Y]
 omit [Finite Y] in
 theorem le_inSubgroup_perfectResidual {P U : Subgroup Y} (hP : ⁅P, P⁆ = P) (hPU : P ≤ U) :
     P ≤ inSubgroup perfectResidual U := by
-  have key : ∀ n : ℕ, P ≤ (derivedSeries U n).map U.subtype := by
+  have key : ∀ n : ℕ, P ≤ (Subgroup.derivedSeries U n).map U.subtype := by
     intro n
     induction n with
     | zero =>
-      rw [derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+      rw [Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
       exact hPU
     | succ n ih =>
-      rw [derivedSeries_succ, Subgroup.map_commutator, ← hP]
+      rw [Subgroup.derivedSeries_succ, Subgroup.map_commutator, ← hP]
       exact Subgroup.commutator_mono ih ih
   rw [inSubgroup, perfectResidual, Subgroup.map_iInf _ U.subtype_injective]
   exact le_iInf key

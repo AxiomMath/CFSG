@@ -129,7 +129,7 @@ theorem isI4PlusIn_map_of_chain {A B : Type} [Group A] [Group B] (ρ : A →* B)
   · exact Subgroup.mem_map.mpr ⟨z, hzK, rfl⟩
   · refine le_inf le_top ?_
     rintro x ⟨k, hk, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp (hMC (hKM hk))]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact Commute.map (Subgroup.mem_centralizer_singleton_iff.mp (hMC (hKM hk))) ρ
 
 end CFSG.OddStandard.SmallF3.Omega

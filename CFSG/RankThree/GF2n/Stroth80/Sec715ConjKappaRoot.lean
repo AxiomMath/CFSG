@@ -28,7 +28,7 @@ variable {K E X : Type*} [Field K] [AddCommGroup E] [Module K E] [Group X]
 theorem conj_apply_of_eq (φ : X →* (E ≃ₗ[K] E)) {z : X} {c : K} {ψ : E →ₗ[K] E}
     (hz : ∀ x, φ z x = x + c • ψ x) (g : X) (x : E) :
     φ (g * z * g⁻¹) x = x + c • (φ g).conj ψ x := by
-  rw [map_mul, map_mul, map_inv, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hz, map_add,
+  rw [map_mul, map_mul, map_inv, mul_apply_eq_comp, mul_apply_eq_comp, hz, map_add,
     map_smul, LinearEquiv.conj_apply_apply]
   congr 1
   exact (φ g).apply_symm_apply x
@@ -43,7 +43,7 @@ theorem comm_of_comm (φ : X →* (E ≃ₗ[K] E)) {a b : X} (hab : a * b = b * 
     rw [hb, ha, map_add, smul_add]
     abel
   have h : φ a (φ b x) = φ b (φ a x) := by
-    rw [← LinearEquiv.mul_apply, ← map_mul, hab, map_mul, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, hab, map_mul, mul_apply_eq_comp]
   have h3 := add_left_cancel (e1.symm.trans (h.trans e2))
   exact smul_right_injective E hc h3
 
@@ -52,7 +52,7 @@ theorem inv_apply_of_eq (φ : X →* (E ≃ₗ[K] E)) {z : X} {c : K} {ψ : E �
     φ z⁻¹ x = x - c • ψ x := by
   apply (φ z).injective
   have h1 : φ z (φ z⁻¹ x) = x := by
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     rfl
   rw [h1, hz, map_sub, map_smul, hψ, smul_zero, sub_zero, sub_add_cancel]
 

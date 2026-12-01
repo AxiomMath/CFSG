@@ -198,7 +198,8 @@ theorem frobTwistGL_mem_familyGroup_inf_centralizer [IsAlgClosed L] (p : ℕ) [F
       mul_mem (Subgroup.le_normalizer hm₁) (canonicalRep_mem_normalizer_of_image hx₁)
     exact (Subgroup.mem_normalizer_iff.1 hN _).1 hF
   · rw [Subgroup.mem_centralizer_singleton_iff] at hhC ⊢
-    rw [← hz₁, ← map_mul, ← map_mul, hhC]
+    rw [← hz₁]
+    exact hhC.map (frobTwistGL τ L p e (m₁ * canonicalRep (coxeterSystem τ) L x₁))
 
 end Monomial
 

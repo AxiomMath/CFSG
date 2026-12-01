@@ -58,28 +58,28 @@ theorem model : Model letP E (wE (fP a b)) ∧
 
 theorem factorization_three : (4030387200 : ℕ).factorization 3 = 3 := by
   rw [Nat.factorization_def _ Nat.prime_three]
-  have h : padicValNat 3 149273600 = 0 := padicValNat.eq_zero_of_not_dvd (by norm_num)
+  have h : multiplicity 3 149273600 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
   rw [show (4030387200 : ℕ) = 3 * (3 * (3 * 149273600)) by norm_num,
-    padicValNat_base_mul (by norm_num) (by norm_num),
-    padicValNat_base_mul (by norm_num) (by norm_num),
-    padicValNat_base_mul (by norm_num) (by norm_num), h]
+    multiplicity_base_mul (by norm_num) (by norm_num),
+    multiplicity_base_mul (by norm_num) (by norm_num),
+    multiplicity_base_mul (by norm_num) (by norm_num), h]
 
 theorem factorization_five : (4030387200 : ℕ).factorization 5 = 2 := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   rw [Nat.factorization_def _ Nat.prime_five]
-  have h : padicValNat 5 161215488 = 0 := padicValNat.eq_zero_of_not_dvd (by norm_num)
+  have h : multiplicity 5 161215488 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
   rw [show (4030387200 : ℕ) = 5 * (5 * 161215488) by norm_num,
-    padicValNat_base_mul (by norm_num) (by norm_num),
-    padicValNat_base_mul (by norm_num) (by norm_num), h]
+    multiplicity_base_mul (by norm_num) (by norm_num),
+    multiplicity_base_mul (by norm_num) (by norm_num), h]
 
 theorem factorization_seven : (4030387200 : ℕ).factorization 7 = 3 := by
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   rw [Nat.factorization_def _ (by norm_num : Nat.Prime 7)]
-  have h : padicValNat 7 11750400 = 0 := padicValNat.eq_zero_of_not_dvd (by norm_num)
+  have h : multiplicity 7 11750400 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
   rw [show (4030387200 : ℕ) = 7 * (7 * (7 * 11750400)) by norm_num,
-    padicValNat_base_mul (by norm_num) (by norm_num),
-    padicValNat_base_mul (by norm_num) (by norm_num),
-    padicValNat_base_mul (by norm_num) (by norm_num), h]
+    multiplicity_base_mul (by norm_num) (by norm_num),
+    multiplicity_base_mul (by norm_num) (by norm_num),
+    multiplicity_base_mul (by norm_num) (by norm_num), h]
 
 theorem top_of_seeds {R : List (List ℕ)} (e0 : nthW R 0 = [0]) (e1 : nthW R 1 = [2])
     {T : Subgroup J} (h : ∀ k, wE (fP a b) (nthW R k) ∈ T) : T = ⊤ := by

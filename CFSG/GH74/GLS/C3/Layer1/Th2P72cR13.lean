@@ -94,7 +94,7 @@ theorem isQuasisimple_of_pPrimeCore_le_center {J : Type*} [Group J] [Finite J]
         by_contra hns
         have : Nontrivial J := not_subsingleton_iff_nontrivial.1 hns
         exact Group.IsPerfect.not_isMulCommutative J hab
-      have : Subsingleton (J ⧸ pPrimeCore 2 J) := inferInstance
+      have : Subsingleton (J ⧸ pPrimeCore 2 J) := Quotient.instSubsingletonQuotient _
       exact not_subsingleton_iff_nontrivial.2 hnt this
   have e : (J ⧸ Subgroup.center J) ≃* (J ⧸ pPrimeCore 2 J) :=
     QuotientGroup.quotientMulEquivOfEq hcen

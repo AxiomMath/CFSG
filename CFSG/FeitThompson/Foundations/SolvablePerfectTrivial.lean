@@ -14,10 +14,10 @@ open Group Subgroup
 variable (G : Type*) [Group G]
 
 theorem derivedSeries_eq_top_of_commutator_eq_top (h : _root_.commutator G = ⊤) (n : ℕ) :
-    derivedSeries G n = ⊤ := by
+    Subgroup.derivedSeries G n = ⊤ := by
   induction n with
-  | zero => exact derivedSeries_zero G
-  | succ n ih => rw [derivedSeries_succ, ih, ← _root_.commutator_def, h]
+  | zero => exact Subgroup.derivedSeries_zero G
+  | succ n ih => rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def, h]
 
 theorem subsingleton_of_isSolvable_of_commutator_eq_top [Group.IsSolvable G]
     (h : _root_.commutator G = ⊤) : Subsingleton G := by

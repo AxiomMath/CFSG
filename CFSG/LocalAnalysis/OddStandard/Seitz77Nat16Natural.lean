@@ -230,9 +230,9 @@ theorem natural_module (hF : Nat.card F = 16) (ρ : SL(2, F) →* GL (Fin 8) (ZM
       intro k
       induction k with
       | zero => rfl
-      | succ k ih => rw [pow_succ, Module.End.mul_apply, hv, ih]
+      | succ k ih => rw [pow_succ, mul_apply_eq_comp, hv, ih]
     have h1 : linRep ρ x (linRep ρ g v) = linRep ρ g v := by
-      rw [hxeq, map_mul, map_mul, map_pow, Module.End.mul_apply, Module.End.mul_apply, hcg, hk]
+      rw [hxeq, map_mul, map_mul, map_pow, mul_apply_eq_comp, mul_apply_eq_comp, hcg, hk]
     have h2 : linRep ρ g v = 0 := hfpf _ (by rw [← linRep_apply]; exact h1)
     calc v = linRep ρ g⁻¹ (linRep ρ g v) := (hcg v).symm
       _ = 0 := by rw [h2, map_zero]

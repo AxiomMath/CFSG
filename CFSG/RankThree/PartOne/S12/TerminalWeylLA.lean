@@ -96,7 +96,7 @@ theorem IsRefl.sub_mem (hD : TermData Γ Y U) {t : V ≃ₗ[ZMod 5] V} (htΓ : t
   intro v
   have hv : T v ∈ LinearMap.range T := LinearMap.mem_range_self T v
   have hne : (⟨T u, hmemR⟩ : LinearMap.range T) ≠ 0 := fun h => hTu0 (congrArg Subtype.val h)
-  obtain ⟨c, hc⟩ := ((finrank_eq_one_iff_of_nonzero' _ hne).mp ht.2) ⟨T v, hv⟩
+  obtain ⟨c, hc⟩ := ((finrank_eq_one_iff_of_ne_zero' _ hne).mp ht.2) ⟨T v, hv⟩
   have h1 : T v = c • T u := (congrArg Subtype.val hc).symm
   show T v ∈ U
   rw [h1]
@@ -169,7 +169,7 @@ theorem detU_Y (hD : TermData Γ Y U) (y : Γ) (hy : (y : V ≃ₗ[ZMod 5] V) �
     detU hD y = 1 := by
   have hP : Group.IsPerfect Y := hD.Yperf
   let f : Y →* (ZMod 5)ˣ := (detU hD).comp (Subgroup.inclusion hD.YΓ)
-  have h1 : commutator Y ≤ f.ker := Abelianization.commutator_subset_ker f
+  have h1 : commutator Y ≤ f.ker := Group.Abelianization.commutator_le_ker f
   have h3 : (⟨y, hy⟩ : Y) ∈ f.ker := h1 (hP.commutator_eq_top ▸ Subgroup.mem_top _)
   exact h3
 
@@ -281,7 +281,7 @@ theorem false_of_neg_central (hD : TermData Γ Y U) {z : V ≃ₗ[ZMod 5] V} (hz
   refine hD.noline ⟨ℓ, hℓ1, hdisj, fun g hg x hx => ?_⟩
   rw [hℓmem] at hx ⊢
   have h8 := congrArg (fun t : V ≃ₗ[ZMod 5] V => t x) (hcent g hg)
-  simp only [LinearEquiv.mul_apply] at h8
+  simp only [mul_apply_eq_comp] at h8
   rw [← h8, hx]
 
 end Central
@@ -313,7 +313,7 @@ theorem isSwap_of_refl (hD : TermData Γ Y U) {π : Γ →* Perm (Fin 5)}
     have hyu : (y : V ≃ₗ[ZMod 5] V) u ∈ U := hD.inv y y.2 u hu
     have h1 := hc ((y : V ≃ₗ[ZMod 5] V) u) hyu
     have h2 : ((⟨t, htΓ⟩ * y⁻¹ : Γ) : V ≃ₗ[ZMod 5] V) = t * (y : V ≃ₗ[ZMod 5] V)⁻¹ := rfl
-    rw [h2, LinearEquiv.mul_apply, hinvapp] at h1
+    rw [h2, mul_apply_eq_comp, hinvapp] at h1
     exact h1
   have hc0 : c ≠ 0 := by
     intro h0
@@ -377,10 +377,10 @@ theorem isSwap_of_refl (hD : TermData Γ Y U) {π : Γ →* Perm (Fin 5)}
     have hzneg : ∀ b ∈ U, (t * (y : V ≃ₗ[ZMod 5] V)) b = -b := by
       intro b hb
       have hyb : (y : V ≃ₗ[ZMod 5] V) b ∈ U := hD.inv y y.2 b hb
-      rw [LinearEquiv.mul_apply, ht1 _ hyb, hc1, neg_smul, one_smul, hyyapp]
+      rw [mul_apply_eq_comp, ht1 _ hyb, hc1, neg_smul, one_smul, hyyapp]
     have hzz : (t * (y : V ≃ₗ[ZMod 5] V)) * (t * (y : V ≃ₗ[ZMod 5] V)) = 1 := by
       refine hD.faith _ (Γ.mul_mem hzΓ hzΓ) fun b hb => ?_
-      rw [LinearEquiv.mul_apply, hzneg b hb, map_neg, hzneg b hb, neg_neg]
+      rw [mul_apply_eq_comp, hzneg b hb, map_neg, hzneg b hb, neg_neg]
     rcases neg_on_U_cases hD hzΓ hzz hzneg with h1 | h1
     · exact false_of_neg_central hD hzΓ hzz hzneg h1
     · have h2 : (2 : ZMod 5) ≠ 0 := by decide
@@ -404,7 +404,7 @@ theorem isSwap_of_refl (hD : TermData Γ Y U) {π : Γ →* Perm (Fin 5)}
         intro v
         calc t v = ((t * (y : V ≃ₗ[ZMod 5] V)) * (y : V ≃ₗ[ZMod 5] V)⁻¹) v := by
               rw [mul_inv_cancel_right]
-          _ = -((y : V ≃ₗ[ZMod 5] V)⁻¹ v) := by rw [LinearEquiv.mul_apply, hzV]
+          _ = -((y : V ≃ₗ[ZMod 5] V)⁻¹ v) := by rw [mul_apply_eq_comp, hzV]
       obtain ⟨v₀, hv₀⟩ := exists_not_mem_U hD
       have hA := ht.sub_mem hD htΓ v₀
       have hB := Y_sub_mem hD (Y.inv_mem hyY) v₀
@@ -458,7 +458,7 @@ theorem fixed_vectors_zero (hD : TermData Γ Y U) {t₀ : V ≃ₗ[ZMod 5] V} (h
     induction hy using Subgroup.closure_induction with
     | mem t ht => exact hx t ht
     | one => rfl
-    | mul a b _ _ ha hb => rw [LinearEquiv.mul_apply, hb, ha]
+    | mul a b _ _ ha hb => rw [mul_apply_eq_comp, hb, ha]
     | inv a _ ha =>
       have h1 : (a⁻¹ : V ≃ₗ[ZMod 5] V) (a x) = x := (a.symm_apply_apply x)
       rw [ha] at h1

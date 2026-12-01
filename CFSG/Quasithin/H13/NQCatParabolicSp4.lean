@@ -116,7 +116,7 @@ theorem conj_one_xB (s : Kˣ) (t : K) :
   ext a b
   rcases a with a | a <;> rcases b with b | b <;> fin_cases a <;> fin_cases b
   all_goals simp [dS]
-  all_goals ring
+  ring
 
 theorem conj_one_xC (s : Kˣ) (t : K) :
     spLevi 1 (dg2 s) * xC t * (spLevi 1 (dg2 s))⁻¹ = xC ((s : K) ^ 2 * t) := by
@@ -127,7 +127,7 @@ theorem conj_one_xC (s : Kˣ) (t : K) :
   ext a b
   rcases a with a | a <;> rcases b with b | b <;> fin_cases a <;> fin_cases b
   all_goals simp [dS]
-  all_goals ring
+  ring
 
 theorem conj_zero_xA (s : Kˣ) (t : K) :
     spLevi 0 (dg2 s) * xA t * (spLevi 0 (dg2 s))⁻¹ = xA (((s⁻¹ : Kˣ) : K) * t) := by
@@ -138,7 +138,7 @@ theorem conj_zero_xA (s : Kˣ) (t : K) :
   ext a b
   rcases a with a | a <;> rcases b with b | b <;> fin_cases a <;> fin_cases b
   all_goals simp [dS]
-  all_goals ring
+  ring
 
 theorem conj_zero_xAB (s : Kˣ) (t : K) :
     spLevi 0 (dg2 s) * xAB t * (spLevi 0 (dg2 s))⁻¹ = xAB ((s : K) * t) := by
@@ -149,7 +149,7 @@ theorem conj_zero_xAB (s : Kˣ) (t : K) :
   ext a b
   rcases a with a | a <;> rcases b with b | b <;> fin_cases a <;> fin_cases b
   all_goals simp [dS]
-  all_goals ring
+  ring
 
 theorem mem_unipotent_of (x c₀ c₁ c₂ : K) {g : StatedSp 2 K}
     (h : spMat g = blockMat (unitri x) !![c₀, c₁; c₁, c₂]) : g ∈ unipotent 2 K := by

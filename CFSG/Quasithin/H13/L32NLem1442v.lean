@@ -54,6 +54,7 @@ theorem closure_A5 : Subgroup.closure ({a5a, a5b} : Set (alternatingGroup (Fin 5
     rw [hc, hG] at this
     omega
   have hnorm := Subgroup.normal_of_index_eq_two hidx
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal H with h | h
   · rw [h, Subgroup.card_bot] at hc; omega
   · exact hne h

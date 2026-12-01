@@ -88,13 +88,13 @@ theorem false_of_regular_normal_subgroup
     obtain ⟨g, hg⟩ := h3 ⟨source, hsource⟩ ⟨target, htarget⟩
     have hg0 : g • x = x := by
       have := DFunLike.congr_fun hg (0 : Fin 3)
-      simpa [Function.Embedding.smul_apply, source, target] using this
+      simpa [smul_apply, source, target] using this
     have hg1 : g • y = y := by
       have := DFunLike.congr_fun hg (1 : Fin 3)
-      simpa [Function.Embedding.smul_apply, source, target] using this
+      simpa [smul_apply, source, target] using this
     have hg2 : g • z = w := by
       have := DFunLike.congr_fun hg (2 : Fin 3)
-      simpa [Function.Embedding.smul_apply, source, target] using this
+      simpa [smul_apply, source, target] using this
     have hginv0 : g⁻¹ • x = x := by
       rw [← smul_left_cancel_iff g]
       simpa using hg0.symm
@@ -214,16 +214,16 @@ theorem false_of_regular_normal_subgroup
   obtain ⟨g, hg⟩ := h4 ⟨source, hsource⟩ ⟨target, htarget⟩
   have hg0 : g • x = x := by
     have := DFunLike.congr_fun hg (0 : Fin 4)
-    simpa [Function.Embedding.smul_apply, source, target] using this
+    simpa [smul_apply, source, target] using this
   have hg1 : g • y = y := by
     have := DFunLike.congr_fun hg (1 : Fin 4)
-    simpa [Function.Embedding.smul_apply, source, target] using this
+    simpa [smul_apply, source, target] using this
   have hg2 : g • z = z := by
     have := DFunLike.congr_fun hg (2 : Fin 4)
-    simpa [Function.Embedding.smul_apply, source, target] using this
+    simpa [smul_apply, source, target] using this
   have hg3 : g • c = d := by
     have := DFunLike.congr_fun hg (3 : Fin 4)
-    simpa [Function.Embedding.smul_apply, source, target] using this
+    simpa [smul_apply, source, target] using this
   have hginv0 : g⁻¹ • x = x := by
     rw [← smul_left_cancel_iff g]
     simpa using hg0.symm

@@ -57,7 +57,7 @@ theorem fiveVec_b_eq {w : Fin 5 → W} (h : FiveVec a b w) (i : Fin 5) :
   carrier := {y | ∃ σ : Equiv.Perm (Fin 5), ∀ i, y (w i) = w (σ i)}
   mul_mem' := by
     rintro y y' ⟨σ, hσ⟩ ⟨σ', hσ'⟩
-    exact ⟨σ * σ', fun i => by rw [LinearEquiv.mul_apply, hσ', hσ]; rfl⟩
+    exact ⟨σ * σ', fun i => by rw [mul_apply_eq_comp, hσ', hσ]; rfl⟩
   one_mem' := ⟨1, fun i => rfl⟩
   inv_mem' := by
     rintro y ⟨σ, hσ⟩
@@ -83,7 +83,7 @@ theorem fiveVec_mem_perm {w : Fin 5 → W} (h : FiveVec a b w) :
   mul_mem' := by
     intro y y' hy hy' x
     have e : (y * y') x - x = (y (y' x) - y' x) + (y' x - x) := by
-      rw [LinearEquiv.mul_apply]; abel
+      rw [mul_apply_eq_comp]; abel
     rw [e]
     exact add_mem (hy _) (hy' x)
   one_mem' := fun x => by simp
@@ -124,7 +124,7 @@ theorem fiveVec_pow_two {w : Fin 5 → W} (h : FiveVec a b w) {y : W ≃ₗ[ZMod
       _ = (y x - x) + y x := by rw [h1]
       _ = (y x + y x) - x := by abel
       _ = x := by rw [add_self_eq_zero', zero_sub, neg_eq_self']
-  rw [pow_two, LinearEquiv.mul_apply]
+  rw [pow_two, mul_apply_eq_comp]
   exact e
 
 theorem pairShapeHom_of_fiveVec {w : Fin 5 → W} (h : FiveVec a b w) :

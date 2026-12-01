@@ -183,8 +183,7 @@ theorem exists_unitary_realization [Finite G] {J : Subgroup G}
   rw [hr e, hc]
   group
 
-theorem mem_smul_sylowT0_iff
-    [Fact (Nat.Prime 2)] (g y : S) :
+theorem mem_smul_sylowT0_iff (g y : S) :
     y ∈ ((g • sylowT0 : Sylow 2 S) : Subgroup S) ↔
       (g : Equiv.Perm (Fin 42))⁻¹ * y * g ∈ T0 := by
   rw [Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists, coe_sylowT0]

@@ -87,7 +87,7 @@ theorem exists_lift_Pbar {pb : S.O} (hpb : pb ∈ S.PbarAsc T.g) :
 noncomputable abbrev CZ : Subgroup G := centralizer {T.Zh} ⊓ S.M
 
 theorem mem_CZ {x : G} : x ∈ T.CZ ↔ x * T.Zh = T.Zh * x ∧ x ∈ S.M := by
-  rw [mem_inf, mem_centralizer_singleton_iff]
+  rw [mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem z_mem_CZ : S.z ∈ T.CZ :=
   T.mem_CZ.mpr ⟨(S.z_comm T.hZhM).symm, S.QG_le_M S.z_mem_QG⟩

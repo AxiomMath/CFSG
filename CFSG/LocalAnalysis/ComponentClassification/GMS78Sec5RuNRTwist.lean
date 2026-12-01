@@ -502,7 +502,12 @@ variable (ψ : nK → MulAut RuR)
 
 @[expose] noncomputable def twistX (k : nK) : Fin 256 → X8 := fun n => ⟨twist ψ k n⟩
 
-@[expose] noncomputable def transferΛ [Fintype (nK ⧸ nD)] : Fin 256 → X8 :=
+/-- The quotient `nK ⧸ nD` is finite (it has `nD.index = 21` elements), which lets us sum
+over its elements. -/
+noncomputable instance finNQuotD : Fintype (nK ⧸ nD) :=
+  Subgroup.fintypeOfIndexNeZero (G := nK) (H := nD) (by rw [index_nD]; norm_num)
+
+@[expose] noncomputable def transferΛ : Fin 256 → X8 :=
   ∑ q : nK ⧸ nD, twistX ψ q.out
 
 variable {ψ}
@@ -566,7 +571,7 @@ theorem twistX_eq_zero {p : nK} (hp : ψ p = p) : twistX ψ p = 0 := by
   change twist ψ p n = 0
   rw [twist, shearOf, h, MulAut.one_apply]
 
-theorem transfer_mem [Fintype (nK ⧸ nD)] (I : AddSubgroup (Fin 256 → X8))
+theorem transfer_mem (I : AddSubgroup (Fin 256 → X8))
     (hcoc : ∀ k k' : nK, twistX ψ (k * k') + twistX ψ k + actX k (twistX ψ k') ∈ I)
     (h0 : ∀ p ∈ nD, twistX ψ p = 0) (g : nK) :
     twistX ψ g + transferΛ ψ + actX g (transferΛ ψ) ∈ I := by
@@ -612,7 +617,7 @@ theorem twist_eq_zero
   have h : twAut ψ p = 1 := by rw [twAut, hD p j hj, mul_inv_cancel]
   rw [twist, shearOf, h, MulAut.one_apply]
 
-theorem twist_eq_coboundary [Fintype (nK ⧸ nD)] (hmul : ∀ k k' : nK, ψ (k * k') = ψ k * ψ k')
+theorem twist_eq_coboundary (hmul : ∀ k k' : nK, ψ (k * k') = ψ k * ψ k')
     (hm : ∀ k : nK, ∀ x, (ψ k x).m = ((k : MulAut RuR) x).m)
     (hA : ∀ k : nK, ∀ t, ψ k ⟨0, t⟩ = (k : MulAut RuR) ⟨0, t⟩)
     (hD : ∀ k : nK, ∀ j : Fin 8, (∀ x, (k : MulAut RuR) x = nAut (dCode j) x) → ψ k = k)
@@ -628,7 +633,7 @@ theorem twist_eq_coboundary [Fintype (nK ⧸ nD)] (hmul : ∀ k k' : nK, ψ (k *
         (transferΛ ψ + actX g (transferΛ ψ)) := by rw [add_assoc, fadd_self, add_zero]
     _ = transferΛ ψ + actX g (transferΛ ψ) := by rw [← add_assoc (twistX ψ g), h, zero_add]
 
-theorem transferΛ_xor [Fintype (nK ⧸ nD)]
+theorem transferΛ_xor
     (hm : ∀ k : nK, ∀ x, (ψ k x).m = ((k : MulAut RuR) x).m)
     (hA : ∀ k : nK, ∀ t, ψ k ⟨0, t⟩ = (k : MulAut RuR) ⟨0, t⟩) (n n' : Fin 256) :
     transferΛ ψ (n ^^^ n') = transferΛ ψ n + transferΛ ψ n' := by

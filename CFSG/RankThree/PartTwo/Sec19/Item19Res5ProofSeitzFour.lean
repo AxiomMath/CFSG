@@ -100,7 +100,7 @@ theorem m4_10_comm_w_0 (h2 : (2 : k) = 0) (_hω : ω ^ 2 + ω + 1 = 0) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [m4_10, heisC, Matrix.mul_apply, Fin.sum_univ_three]
-  all_goals grind
+  grind
 
 theorem m4_15_det (h2 : (2 : k) = 0) (hω : ω ^ 2 + ω + 1 = 0) : (m4_15 ω).det = 1 := by
   simp [m4_15, Matrix.det_fin_three]; grind
@@ -175,7 +175,7 @@ theorem m4_25_comm_w2_0 (h2 : (2 : k) = 0) (_hω : ω ^ 2 + ω + 1 = 0) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [m4_25, heisC, Matrix.mul_apply, Fin.sum_univ_three]
-  all_goals grind
+  grind
 
 theorem m4_3_det (h2 : (2 : k) = 0) (hω : ω ^ 2 + ω + 1 = 0) : (m4_3 ω).det = 1 := by
   simp [m4_3, Matrix.det_fin_three]; grind

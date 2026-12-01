@@ -145,7 +145,7 @@ theorem i28_14_C_exists_hyperplane {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
         apply hx0
         have := congrArg ((((a⁻¹ : A) : LinearMap.GeneralLinearGroup (ZMod 2) U) :
           U →ₗ[ZMod 2] U)) h0
-        simpa [← Module.End.mul_apply, ← Units.val_mul] using this
+        simpa [← mul_apply_eq_comp, ← Units.val_mul] using this
       exact congrArg Multiplicative.ofAdd
         (hcon _ (Subgroup.map_subtype_le B) hEcard _ haE _ hxE hne hx0)
   have hall : ∀ x : Multiplicative U, ∀ a : A, a • x = x := by

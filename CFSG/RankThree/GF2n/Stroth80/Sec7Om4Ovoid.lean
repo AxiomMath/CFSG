@@ -18,7 +18,7 @@ theorem sec7_smul_of_mem_finrank_one {K V : Type} [Field K] [AddCommGroup V] [Mo
     {Q : Submodule K V} (hQ : Module.finrank K Q = 1) {x : V} (hx0 : x ≠ 0) (hxQ : x ∈ Q)
     {w : V} (hw : w ∈ Q) : ∃ c : K, c • x = w := by
   have hx' : (⟨x, hxQ⟩ : Q) ≠ 0 := fun h => hx0 (congrArg Subtype.val h)
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' _ hx').mp hQ ⟨w, hw⟩
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' _ hx').mp hQ ⟨w, hw⟩
   exact ⟨c, congrArg Subtype.val hc⟩
 
 theorem sec7_eq_of_mem_finrank_one {K V : Type} [Field K] [AddCommGroup V] [Module K V]
@@ -36,7 +36,7 @@ theorem sec7_finrank_one_of_gen {K V : Type} [Field K] [AddCommGroup V] [Module 
     {Q : Submodule K V} {x : V} (hx0 : x ≠ 0) (hxQ : x ∈ Q)
     (hgen : ∀ w ∈ Q, ∃ c : K, c • x = w) : Module.finrank K Q = 1 := by
   have hx' : (⟨x, hxQ⟩ : Q) ≠ 0 := fun h => hx0 (congrArg Subtype.val h)
-  refine (finrank_eq_one_iff_of_nonzero' _ hx').mpr fun w => ?_
+  refine (finrank_eq_one_iff_of_ne_zero' _ hx').mpr fun w => ?_
   obtain ⟨c, hc⟩ := hgen w.1 w.2
   exact ⟨c, Subtype.ext hc⟩
 

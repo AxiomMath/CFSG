@@ -30,7 +30,7 @@ theorem A6Hyp.false_of_commuting_components {n : ℕ} {K : Type} [Field K] [Fini
     intro x
     let F : G₀ →* Kˣ := (Matrix.GeneralLinearGroup.det (n := Fin n) (R := K)).comp
       ((CatalogueBGraphForm.isometryGroup n K A⁻¹).subtype.comp e₁.symm.toMonoidHom)
-    exact MonoidHom.mem_ker.1 (Abelianization.commutator_subset_ker F x.2)
+    exact MonoidHom.mem_ker.1 (Group.Abelianization.commutator_le_ker F x.2)
   have hker := pgPhi_ker_le_center A j hdet hj
   have hperf : ∀ {L : Subgroup G₀}, IsQuasisimple L → L ≤ Ω → ⁅L.subgroupOf Ω, L.subgroupOf Ω⁆ =
       L.subgroupOf Ω := fun {L} hL hLΩ => by

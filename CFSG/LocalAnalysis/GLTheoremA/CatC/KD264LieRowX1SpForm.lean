@@ -84,7 +84,7 @@ theorem stdForm_finrank (n : ℕ) :
   ring
 
 theorem exists_stdIso (n : ℕ) :
-    Nonempty (StatedSp n (ZMod 2) ≃* TauCeti.BilinForm.isometryGroup (stdForm n)) := by
+    Nonempty (StatedSp n (ZMod 2) ≃* LinearMap.BilinForm.isometryGroup (stdForm n)) := by
   let inst : @Module (ZMod 2) (Fin n ⊕ Fin n → ZMod 2) _ AddCommGroup.toAddCommMonoid :=
     Pi.module _ _ _
   have hfd : FiniteDimensional (ZMod 2) (Fin n ⊕ Fin n → ZMod 2) := Module.Finite.pi

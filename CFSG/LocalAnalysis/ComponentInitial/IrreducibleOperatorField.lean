@@ -57,7 +57,7 @@ theorem ker_invariant (hcomm : ∀ g ∈ T, ∀ h ∈ T, g * h = h * g)
   rw [LinearMap.mem_ker] at hw ⊢
   have h := congrArg (fun f : Module.End (ZMod p) Q => f w)
     (commute_of_mem_operatorAlgebra hcomm ha hg)
-  simp only [Module.End.mul_apply] at h
+  simp only [mul_apply_eq_comp] at h
   rw [h, hw, map_zero]
 
 theorem irreducible_abelian_operator_algebra_field [FiniteDimensional (ZMod p) Q] {n : ℕ}
@@ -136,7 +136,7 @@ theorem irreducible_abelian_operator_algebra_field [FiniteDimensional (ZMod p) Q
         apply LinearMap.ext
         intro v
         have := congrArg (fun f : Module.End (ZMod p) Q => f v) h'
-        simp only [Module.End.mul_apply] at this
+        simp only [mul_apply_eq_comp] at this
         exact LinearMap.ker_eq_bot.1 hk this
       obtain ⟨b, hb⟩ := Finite.surjective_of_injective hmul 1
       exact ⟨b, hb⟩

@@ -252,7 +252,7 @@ theorem exists_conj_mem_zpowers_zFive {s : B} (hs : orderOf s = 5)
       ← map_inv, MulAut.conj_apply, inv_inv]
     have e2 : g⁻¹ * (g * y * g⁻¹) * g = y := by group
     rw [e2]
-    try rfl
+    rfl
   refine ⟨g, mem_zpowers_of_commute_P hR ((hmemP s).2 hsS) fun p hp => ?_⟩
   have hy : g⁻¹ * p * g ∈ S := by
     rw [← hmemP]

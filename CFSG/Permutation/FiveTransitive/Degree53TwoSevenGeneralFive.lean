@@ -81,14 +81,14 @@ theorem exists_five_unique_exterior
     exact Subtype.ext (Subtype.ext hh)
   have hle := Nat.card_le_card_of_injective f hf
   rw [hglobal] at hle
-  let a : Function.End F := (rho g).toFun
-  have ha : a ^ 5 = 1 := by
+  let a : F → F := (rho g).toFun
+  have ha : a^[5] = id := by
     funext x
     change ((rho g) ^ 5) x = x
     rw [← map_pow,hg5,map_one]
     rfl
   have hm := Equiv.Perm.card_fixedPoints_modEq (f := a) (p := 5) (n := 1)
-    (by simpa only [pow_one] using ha)
+    (by simpa using ha)
   change Fintype.card F % 5 = Fintype.card (Function.fixedPoints (rho g)) % 5 at hm
   rw [← Nat.card_eq_fintype_card,← Nat.card_eq_fintype_card,hF] at hm
   have hlocal : Nat.card (Function.fixedPoints (rho g)) = 2 := by omega

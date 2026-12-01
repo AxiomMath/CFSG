@@ -251,7 +251,7 @@ theorem j3_normalizer_transitive {Q : Type} [Group Q] [Finite Q] (e : Q ≃* Nat
         (Subgroup.mem_subgroupOf.1 hmem).2
       have hk := Subgroup.mem_centralizer_singleton_iff.1 hc
       have hk' : ((n : Q)⁻¹ * (n' : Q)) * x = x * ((n : Q)⁻¹ * (n' : Q)) := by
-        simpa using hk
+        exact hk.eq
       show (n : Q) * x * (n : Q)⁻¹ = (n' : Q) * x * (n' : Q)⁻¹
       calc (n : Q) * x * (n : Q)⁻¹
           = (n : Q) * (x * ((n : Q)⁻¹ * (n' : Q))) * ((n : Q)⁻¹ * (n' : Q))⁻¹ * (n : Q)⁻¹ := by

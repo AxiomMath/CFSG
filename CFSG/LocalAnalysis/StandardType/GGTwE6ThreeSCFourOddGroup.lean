@@ -24,7 +24,7 @@ theorem aut_eq_one_of_central {M : Type} [Group M] (hM : commutator M = ⊤) {Z�
           _ = (l⁻¹ * α l) * m⁻¹ * α m := by rw [hc]
           _ = l⁻¹ * α l * (m⁻¹ * α m) := by group) }
   have hf : ∀ l, f l = 1 := fun l =>
-    Abelianization.commutator_subset_ker f (by rw [hM]; exact Subgroup.mem_top l)
+    Group.Abelianization.commutator_le_ker f (by rw [hM]; exact Subgroup.mem_top l)
   ext l
   have h1 : l⁻¹ * α l = 1 := congrArg Subtype.val (hf l)
   exact (inv_mul_eq_one.mp h1).symm

@@ -62,7 +62,8 @@ theorem involutionConstrained_projectiveSL {f n : ℕ} (hf : 1 ≤ f) (hn : 2 �
     exact ⟨A, rfl, commute_of_proj_commute hs (mem_centralizer_singleton_iff.mp hc)⟩
   have hQC : Q ≤ centralizer ({proj n k s} : Set (projectiveSL n k)) := by
     rintro _ ⟨u, hu, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, commute_of_mem_flagKernel hs hu]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+      commute_of_mem_flagKernel hs hu]
   have hQp : IsPGroup 2 Q := isPGroup_flagKernel.map (proj n k)
   have hnorm : ∀ c ∈ centralizer ({proj n k s} : Set (projectiveSL n k)), ∀ q ∈ Q,
       c * q * c⁻¹ ∈ Q := by

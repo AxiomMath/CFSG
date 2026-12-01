@@ -40,7 +40,7 @@ theorem arithC_m1 (ℓ n e : ℕ) (he : e ≤ 1) (hn2 : 2 ≤ n) (hA : 3 ≤ ℓ
   have h0 := tri_ge_self ℓ
   have h1 : 2 * (ℓ * (ℓ + 1) / 2) ≤ n * (ℓ * (ℓ + 1) / 2) := Nat.mul_le_mul_right _ hn2
   have hl : ℓ ≤ 3 := by omega
-  interval_cases ℓ <;> interval_cases e <;> (try norm_num at hg hA) <;> omega
+  interval_cases ℓ <;> interval_cases e <;> omega
 
 theorem arithC_m3 (ℓ n e r : ℕ) (hn : 1 ≤ n) (he : e ≤ 1) (hr : r ≤ ℓ / 2) (hA : 3 ≤ r + e)
     (hg : n * (ℓ * (ℓ + 1) / 2) ≤ r + e + 2) : False := by
@@ -99,7 +99,7 @@ theorem arithTD_m2 (ℓ n e r : ℕ) (hn : 1 ≤ n) (he : e ≤ 1) (he3 : e = 1 
     by_contra hc
     have h1 : 2 * ℓ - 2 ≤ n * (2 * ℓ - 2) := Nat.le_mul_of_pos_left _ hn
     omega
-  interval_cases ℓ <;> interval_cases e <;> (try norm_num at he3 hr hg hA ⊢) <;> omega
+  interval_cases ℓ <;> interval_cases e <;> omega
 
 theorem arithTD_m3 (ℓ n e r : ℕ) (hn : 1 ≤ n) (he : e ≤ 1) (hr : r ≤ ℓ / 2) (hℓ : 2 ≤ ℓ) (hA : 3 ≤ r + e)
     (hg : n * (2 * ℓ - 2) ≤ r + e + 2) : False := by

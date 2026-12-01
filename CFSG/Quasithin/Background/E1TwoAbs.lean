@@ -35,7 +35,7 @@ theorem normal_of_isSylowIn_of_normal {R P : Subgroup Q} [R.Normal] (hP : IsSylo
   refine ⟨fun x hx q => ?_⟩
   have hqR : conjSub q P ≤ R := by
     rintro _ ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply] using Subgroup.Normal.conj_mem inferInstance y (hP.le hy) q
+    simpa [MulAut.conj_apply] using Subgroup.Normal.conj_mem y (hP.le hy) q
   have h2 : IsPGroup 2 (conjSub q P) :=
     hP.isPGroup.of_equiv (Subgroup.equivMapOfInjective P (MulAut.conj q).toMonoidHom
       (MulAut.conj q).injective)

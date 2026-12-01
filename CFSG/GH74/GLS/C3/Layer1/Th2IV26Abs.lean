@@ -212,7 +212,7 @@ theorem isQuasisimple_map_of_hat {K₀ : Type} [Group K₀] [Finite K₀]
       rw [Subgroup.mem_subgroupOf] at hn ⊢
       obtain ⟨k₀, hk₀, hk₀n⟩ := hn
       obtain ⟨k, hk⟩ := r.2
-      refine ⟨k * k₀ * k⁻¹, Subgroup.Normal.conj_mem inferInstance k₀ hk₀ k, ?_⟩
+      refine ⟨k * k₀ * k⁻¹, Subgroup.Normal.conj_mem k₀ hk₀ k, ?_⟩
       simp only [map_mul, map_inv, hk₀n, hk]
       rfl
     have hNsub : N.IsSubnormal := Subgroup.IsSubnormal.trans hNle hNnorm.isSubnormal hrsub

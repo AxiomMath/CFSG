@@ -34,14 +34,13 @@ theorem LeviJ.map {G G' : Type} [Group G] [Group G'] {f : G →* G'} (hf : Funct
     obtain ⟨hjL, hjC⟩ := Subgroup.mem_inf.mp (hJ hj)
     refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_map_of_mem f hjL, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hjC ⊢
-    rw [← map_mul, ← map_mul, hjC]
+    exact hjC.map f
   · intro y' hy'
     obtain ⟨hyL, hyC⟩ := Subgroup.mem_inf.mp hy'
     obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hyL
     have hyC' : y ∈ Cen b₂ := by
       rw [Subgroup.mem_centralizer_singleton_iff] at hyC ⊢
-      apply hf
-      simpa only [map_mul] using hyC
+      exact Commute.of_map hf hyC
     obtain ⟨k, j, hj, rfl⟩ := hprod y (Subgroup.mem_inf.mpr ⟨hy, hyC'⟩)
     exact ⟨k, f j, Subgroup.mem_map_of_mem f hj, by simp only [map_mul, map_pow]⟩
 

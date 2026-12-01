@@ -237,7 +237,7 @@ private theorem k328dj4x_false_of_central {S : Type} [Group S] {X C : Subgroup S
     exact Subtype.ext (congrArg Subtype.val (Subgroup.mem_center_iff.1 ha ⟨b, hXC b.2⟩)).symm
   have : IsMulCommutative ↥X := ⟨⟨hcomm⟩⟩
   have : Group.IsPerfect ↥X := ⟨hperf⟩
-  have : Subsingleton ↥X := inferInstance
+  have : Subsingleton ↥X := Group.IsPerfect.subsingleton_of_isMulCommutative
   have h1 : Nat.card ↥(Subgroup.center ↥X) = 1 := Nat.card_of_subsingleton 1
   omega
 

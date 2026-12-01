@@ -52,7 +52,7 @@ lemma hdRo7SmBDAux_permMap_mul {m : ℕ}
     ZS.permMap 3 b (σ * τ) = ZS.permMap 3 b σ * ZS.permMap 3 b τ := by
   apply hdRo7SmBDAux_ext b
   intro k
-  rw [LinearEquiv.mul_apply, hdRo7SmBDAux_permMap_apply, hdRo7SmBDAux_permMap_apply,
+  rw [mul_apply_eq_comp, hdRo7SmBDAux_permMap_apply, hdRo7SmBDAux_permMap_apply,
     hdRo7SmBDAux_permMap_apply, Equiv.Perm.mul_apply]
 
 lemma hdRo7SmBDAux_permMap_one {m : ℕ}
@@ -87,7 +87,7 @@ lemma hdRo7SmBDAux_conj_perm_sgn {m : ℕ}
   rw [hdRo7SmBDAux_permMap_inv]
   apply hdRo7SmBDAux_ext b
   intro l
-  simp only [hdRo7SmBDAux_permMap_apply, hdRo7SmBDAux_sgn_apply, LinearEquiv.mul_apply,
+  simp only [hdRo7SmBDAux_permMap_apply, hdRo7SmBDAux_sgn_apply, mul_apply_eq_comp,
     map_smul]
   simp [Equiv.symm_apply_eq]
 
@@ -107,7 +107,7 @@ lemma hdRo7SmBDAux_list_prod_sgn_apply {m : ℕ}
   induction l with
   | nil => simp
   | cons i l ih =>
-    simp only [List.map_cons, List.prod_cons, LinearEquiv.mul_apply, ih, map_smul,
+    simp only [List.map_cons, List.prod_cons, mul_apply_eq_comp, ih, map_smul,
       hdRo7SmBDAux_sgn_apply, smul_smul]
     rw [mul_comm]
 
@@ -160,7 +160,7 @@ noncomputable def hdRo7SmBDAux_fullSubgroup {m : ℕ}
       · right; rw [h, h2]; ring
       · left; rw [h, h2]; ring
     · intro i
-      rw [LinearEquiv.mul_apply, ha', map_smul, ha, Equiv.Perm.mul_apply, smul_smul]
+      rw [mul_apply_eq_comp, ha', map_smul, ha, Equiv.Perm.mul_apply, smul_smul]
   inv_mem' := by
     rintro a ⟨σ, c, hc, ha⟩
     refine ⟨σ.symm, fun j => c (σ.symm j), ?_, ?_⟩
@@ -192,7 +192,7 @@ lemma hdRo7SmBDAux_fullPred_mem {m : ℕ}
   have hdecomp : a = ZS.permMap 3 b σ * (l.map (fun i => hdRo7SmBDAux_sgn b i)).prod := by
     apply hdRo7SmBDAux_ext b
     intro k
-    rw [LinearEquiv.mul_apply, hdRo7SmBDAux_list_prod_sgn_apply, map_smul,
+    rw [mul_apply_eq_comp, hdRo7SmBDAux_list_prod_sgn_apply, map_smul,
       hdRo7SmBDAux_permMap_apply, ha' k, hdRo7SmBDAux_list_prod_sign l hnd k]
     congr 1
     by_cases hkl : k ∈ l

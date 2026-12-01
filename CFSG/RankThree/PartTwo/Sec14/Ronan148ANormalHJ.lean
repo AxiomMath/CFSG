@@ -610,7 +610,8 @@ theorem step148HJJLeX_of_point
     intro h
     apply hdc
     refine HJRes148.mem_sectionCentralizer_of_le_centralizer hJM hdA fun x _ => ?_
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hdαdef, h, one_mul, mul_one]
+    rw [Subgroup.mem_centralizer_singleton_iff, ← hdαdef, h]
+    exact Commute.one_right x
   set E : Subgroup ↥(img148 A Y J) := (img148 A Y A ⊓ img148 A Y J).subgroupOf (img148 A Y J)
     with hE
   have hE9 : Nat.card E = 9 := by
@@ -779,6 +780,7 @@ theorem step148NormalHJHJ_of_jle
         have hxJ : x ∈ Subgroup.normalizer (img148 A Y J : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) :=
           Subgroup.mem_normalizer_iff_map_conj_eq.mpr (hJn x)
         exact ⟨hYn.conj_mem c hc.1 x, (Subgroup.mem_normalizer_iff.mp (hCn hxJ) c).mp hc.2⟩
+      have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
       have hZs : IsSimpleGroup ↥Zα := MulEquiv.isSimpleGroup ψ
       have h3Z : 3 ∣ Nat.card ↥Zα := by
         rw [Nat.card_congr ψ.toEquiv, KFacts.KS14.card_alternatingGroup_five_seven_ten.1]

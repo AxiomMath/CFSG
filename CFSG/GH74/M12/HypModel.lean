@@ -359,8 +359,8 @@ theorem card_G12 :
 theorem factorization_95040 : Nat.factorization 95040 2 = 6 := by
   rw [Nat.factorization_def _ Nat.prime_two]
   have h : (95040 : ℕ) = 2 ^ 6 * 1485 := by norm_num
-  rw [h, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num)]
+  rw [h, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 @[expose] def bfSylow : Sylow 2 G12 :=
   Sylow.ofCard bfS' (by rw [card_bfS', card_G12, factorization_95040]; norm_num)

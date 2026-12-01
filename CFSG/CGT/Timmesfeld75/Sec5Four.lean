@@ -194,7 +194,7 @@ theorem orderOf_mul_cases_eqE (hA : secA T T₁ = normIn T T₁) (hP : MaxPair T
   by_contra hcon
   push Not at hcon
   obtain ⟨hn2, hnodd⟩ := hcon
-  obtain ⟨m, hm⟩ := Nat.not_odd_iff_even.1 hnodd
+  obtain ⟨m, hm⟩ := hnodd
   have hm0 : 0 < m := by
     have := orderOf_pos (e * f)
     omega

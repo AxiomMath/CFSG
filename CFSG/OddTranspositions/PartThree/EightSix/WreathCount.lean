@@ -74,10 +74,10 @@ theorem padicValNat_two_pow_mul_sq_sub_one {k : ℕ} (hk : 1 ≤ k) :
   have hodd : Odd ((2 ^ k) ^ 2 - 1) := by
     refine Nat.Even.sub_odd (Nat.one_le_pow 2 _ (by omega)) ?_ (by norm_num : Odd 1)
     exact Nat.even_pow.mpr ⟨Nat.even_pow.mpr ⟨even_two, hk0⟩, by norm_num⟩
-  have hval : padicValNat 2 ((2 ^ k) ^ 2 - 1) = 0 :=
-    padicValNat.eq_zero_of_not_dvd hodd.not_two_dvd_nat
-  rw [padicValNat_base_pow_mul (p := 2) (n := (2 ^ k) ^ 2 - 1) (by norm_num : 1 < 2)
-    hpos.ne' k, hval]
+  have hval : multiplicity 2 ((2 ^ k) ^ 2 - 1) = 0 :=
+    multiplicity_eq_zero_of_not_dvd hodd.not_two_dvd_nat
+  rw [Nat.padicValNat_def, multiplicity_base_pow_mul (p := 2) (n := (2 ^ k) ^ 2 - 1)
+    (by norm_num : 1 < 2) hpos.ne' k, hval]
   omega
 
 theorem two_pow_mul_sq_sub_one_pow_ne {f f' n : ℕ} (hf : 2 ≤ f) (hf' : 2 ≤ f')
@@ -91,7 +91,8 @@ theorem two_pow_mul_sq_sub_one_pow_ne {f f' n : ℕ} (hf : 2 ≤ f) (hf' : 2 ≤
   have hvalB := padicValNat_two_pow_mul_sq_sub_one (k := f') hf'1
   have hexp : n * f = 2 * f' := by
     have h2 := congrArg (fun x : ℕ => padicValNat 2 x) h
-    rw [padicValNat.pow, padicValNat.pow, hvalA, hvalB] at h2
+    rw [Nat.padicValNat_def] at hvalA hvalB
+    simp only [Nat.padicValNat_def, Nat.multiplicity_pow, hvalA, hvalB] at h2
     exact h2
   have hYpow : (2 ^ f) ^ n = (2 ^ f') ^ 2 := by
     have hmn : f * n = f' * 2 := by

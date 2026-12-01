@@ -96,7 +96,7 @@ theorem orthogonal_elementary_conjugation (Q : QuadraticForm K V) {g : V ≃ₗ[
   have hgv : polar Q (g u) (g v) = 0 := by rw [polar_map_of_mem hg, hv]
   refine LinearMap.ext fun x => ?_
   have h := congrArg (fun e : V ≃ₗ[K] V => e x) (eichler_conj hg u v)
-  simp only [LinearEquiv.mul_apply] at h
+  simp only [mul_apply_eq_comp] at h
   rw [eichler_apply hu hv, eichler_apply hgu hgv] at h
   simpa [orthElementaryMap, eichlerLin_apply] using h
 

@@ -21,7 +21,9 @@ theorem X_cube_aux {G : Type} [Group G] [Finite G] (L₁ : Subgroup G) (π : ↥
   have hπx := cover_orderOf hker hc2 hxo
   have hcomm : a' * x' = x' * a' := Subtype.ext (mem_centralizer_singleton_iff.1 (hXle ha).2)
   have hπa : π a' ∈ centralizer ({π x'} : Set A6) := by
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hcomm]
+    rw [mem_centralizer_singleton_iff]
+    show π a' * π x' = π x' * π a'
+    rw [← map_mul, ← map_mul, hcomm]
   have h3 : (π a') ^ 3 = 1 := pow_three_of_mem_centralizer hπx _ hπa
   have hk : a' ^ 3 ∈ center ↥L₁ := by
     rw [← hker, MonoidHom.mem_ker, map_pow]

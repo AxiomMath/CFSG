@@ -58,12 +58,12 @@ instance finiteLinearEquiv [Finite W] : Finite (W ≃ₗ[ZMod p] W) :=
     (by
       ext x
       simp only [LinearMap.comp_apply, LinearMap.restrict_apply, LinearMap.id_apply]
-      rw [← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul]
       simp)
     (by
       ext x
       simp only [LinearMap.comp_apply, LinearMap.restrict_apply, LinearMap.id_apply]
-      rw [← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul]
       simp)
   map_one' := by
     apply LinearEquiv.ext
@@ -74,10 +74,10 @@ instance finiteLinearEquiv [Finite W] : Finite (W ≃ₗ[ZMod p] W) :=
     apply LinearEquiv.ext
     intro x
     apply Subtype.ext
-    simp only [LinearEquiv.coe_ofLinearMap, LinearEquiv.mul_apply, LinearMap.restrict_apply,
+    simp only [LinearEquiv.coe_ofLinearMap, mul_apply_eq_comp, LinearMap.restrict_apply,
       Subtype.coe_mk]
     change (ρ (↑g * ↑h)) ↑x = (ρ ↑g) ((ρ ↑h) ↑x)
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
 
 @[expose] noncomputable def rhoHat (act : ↥(T ⊔ D) →* (W ≃ₗ[ZMod p] W)) :
     Representation (ZMod p) ↥(act.range) W where
@@ -266,7 +266,7 @@ theorem dhat_ker (hWin : ∀ g ∈ T ⊔ D, ∀ w ∈ W, ρ g w ∈ W) (hD3 : Na
       { carrier := {x | ρ (x : G) (w : V) = (w : V)}
         mul_mem' := fun {x y} hx hy => by
           change ρ ((x : G) * (y : G)) (w : V) = (w : V)
-          rw [map_mul, Module.End.mul_apply, hy, hx]
+          rw [map_mul, mul_apply_eq_comp, hy, hx]
         one_mem' := by simp
         inv_mem' := fun {x} hx => by
           change ρ ((x : G)⁻¹) (w : V) = (w : V)

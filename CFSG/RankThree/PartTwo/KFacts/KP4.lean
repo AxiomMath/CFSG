@@ -25,13 +25,8 @@ theorem map_centralizer_singleton (a : G) :
     (centralizer ({a} : Set G)).map ψ.toMonoidHom = centralizer ({ψ a} : Set G') := by
   ext g
   rw [Subgroup.mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have := congrArg ψ h
-    simpa using this
-  · intro h
-    apply ψ.injective
-    simpa using h
+  exact ⟨fun h => by simpa using h.map ψ.toMonoidHom,
+    fun h => by simpa using h.map ψ.symm.toMonoidHom⟩
 
 theorem map_theta [Finite G] (X : Subgroup G) :
     (inSubgroup (aschbacherSolvableCore 3) X).map ψ.toMonoidHom =

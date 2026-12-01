@@ -16,8 +16,10 @@ theorem card_of_lieModel_psl_three_two {Y : Type} [Group Y]
   CFSG.Blueprint.LieModel.card_psl_three_two h
 
 theorem factorization_seven_X₀ : (Nat.card X₀).factorization 7 = 1 := by
-  rw [card_X₀, Nat.factorization_def _ (by norm_num : Nat.Prime 7)]
-  decide +kernel
+  rw [card_X₀, show (3265920 : ℕ) = 7 * 466560 by norm_num,
+    Nat.factorization_mul (by norm_num) (by norm_num)]
+  simp [Nat.Prime.factorization_self Nat.prime_seven,
+    Nat.factorization_eq_zero_of_not_dvd (show ¬ 7 ∣ 466560 by norm_num)]
 
 theorem stmtU43NoL32Local_of_checks (hck : noSevenCheck 820 tabA tabB = true)
     (ho : orbCheck 820 tabA tabB = true) (hh : h4Check 820 tabA tabB rels4Codes = true)

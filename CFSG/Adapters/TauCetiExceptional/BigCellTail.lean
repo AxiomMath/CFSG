@@ -131,7 +131,7 @@ theorem apply_single_eq_zero_of_commute
   obtain ⟨j, hj⟩ := exists_exp_ne hab
   have e := congrArg (fun g : ModGL τ L =>
     (g : Module.End L (RootModule τ L)) (Finsupp.single b 1) a) (htor j)
-  simp only [Units.val_mul, Module.End.mul_apply] at e
+  simp only [Units.val_mul, mul_apply_eq_comp] at e
   rw [torusElt_single_eq, map_smul, Finsupp.smul_apply, smul_eq_mul, torusElt_apply_eq] at e
   set ma := ∑ k, τ.cartan j k * a.latticeWeight k
   set mb := ∑ k, τ.cartan j k * b.latticeWeight k
@@ -173,7 +173,7 @@ theorem diagonal_of_commute
       have hk : i ≠ k := fun e => hab (congrArg Sum.inl e)
       have e := congrArg (fun g : ModGL τ L => (g : Module.End L (RootModule τ L))
         (rootVec τ L (-Pi.single i 1)) (Sum.inl k)) (hx i)
-      simp only [Units.val_mul, Module.End.mul_apply, coe_xUnit] at e
+      simp only [Units.val_mul, mul_apply_eq_comp, coe_xUnit] at e
       have hm : (h : Module.End L (RootModule τ L)) (rootVec τ L (-Pi.single i 1)) =
           ((h : Module.End L (RootModule τ L)) (rootVec τ L (-Pi.single i 1))
             (Sum.inr ⟨-Pi.single i 1, isRoot_neg_single τ i⟩)) •
@@ -225,8 +225,8 @@ theorem bigCellDet_ne_zero_of_diagonal (h : ModGL τ L)
     have e := hd ((posEquiv τ).symm i)
     rw [hi, zero_smul] at e
     have e' := congrArg (fun v => ((h⁻¹ : ModGL τ L) : Module.End L (RootModule τ L)) v) e
-    simp only [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply, map_zero] at e'
+    simp only [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self, map_zero] at e'
     exact Finsupp.single_ne_zero.2 one_ne_zero e'
   have hldu : IsLDU (1 : Matrix (Fin (nLab τ)) (Fin (nLab τ)) L)
       (natMat τ L (h : Module.End L (RootModule τ L))) 1 :=

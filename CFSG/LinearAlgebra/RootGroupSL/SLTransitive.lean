@@ -252,7 +252,7 @@ theorem exists_specialLinear_apply_eq_of_incident (hV : 3 ≤ Module.finrank E V
     · rw [hc, zero_smul]
       simp
     · exact absurd hc one_ne_zero
-  have hcompl : IsCompl K L := Module.Dual.isCompl_ker_of_disjoint_of_ne_bot hl' hdisj hLne
+  have hcompl : IsCompl K L := Module.Dual.isCompl_ker_of_disjoint_of_ne_bot hdisj hLne
   let e : (K × L) ≃ₗ[E] V := Submodule.prodEquivOfIsCompl K L hcompl
   let block : (K × L) ≃ₗ[E] (K × L) :=
     (↑kK : K ≃ₗ[E] K).prodCongr (LinearEquiv.refl E L)

@@ -104,7 +104,7 @@ private lemma sp4e0_xElt_mem {F : Type} [Field F] [CharP F 2] (c d e : F) :
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [sp4e0_xMat, mul_apply, Fin.sum_univ_four, minorJ_apply]
+    simp [sp4e0_xMat, Matrix.mul_apply, Fin.sum_univ_four, minorJ_apply]
   all_goals ring_nf
   all_goals simp [h2]
 
@@ -118,7 +118,7 @@ private lemma sp4e0_hElt_mem {F : Type} [Field F] [CharP F 2]
   have hm := sp4e0_sl2_det m
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [sp4e0_hMat, mul_apply, Fin.sum_univ_four, minorJ_apply]
+    simp [sp4e0_hMat, Matrix.mul_apply, Fin.sum_univ_four, minorJ_apply]
   all_goals first
     | linear_combination hm
     | (ring_nf; simp [h2])
@@ -127,13 +127,13 @@ private lemma sp4e0_xMat_mulVec {F : Type} [Field F] (c d e : F) :
     sp4e0_xMat c d e *ᵥ (Pi.single (0 : Fin 4) (1 : F)) =
       Pi.single (0 : Fin 4) (1 : F) := by
   ext i
-  fin_cases i <;> simp [sp4e0_xMat, Matrix.col_apply]
+  fin_cases i <;> simp [sp4e0_xMat]
 
 private lemma sp4e0_hMat_mulVec {F : Type} [Field F] (m : Matrix (Fin 2) (Fin 2) F) :
     sp4e0_hMat m *ᵥ (Pi.single (0 : Fin 4) (1 : F)) =
       Pi.single (0 : Fin 4) (1 : F) := by
   ext i
-  fin_cases i <;> simp [sp4e0_hMat, Matrix.col_apply]
+  fin_cases i <;> simp [sp4e0_hMat]
 
 private noncomputable def sp4e0_xSub {F : Type} [Field F] [CharP F 2]
     (c d e : F) : antiSp F :=
@@ -170,7 +170,7 @@ private lemma sp4e0_hMat_mul_xMat {F : Type} [Field F] [CharP F 2]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [sp4e0_hMat, sp4e0_xMat, Matrix.mul_apply, Fin.sum_univ_four]
-  all_goals (try (ring_nf; simp [h2]))
+  all_goals (ring_nf; simp [h2])
   case «0».«1» => linear_combination (-e) * hm
   case «0».«2» => linear_combination (-d) * hm
 

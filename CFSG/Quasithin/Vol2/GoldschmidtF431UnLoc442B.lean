@@ -26,15 +26,15 @@ theorem commutator_eq_top_of_perfect {K : Subgroup H} (hKp : ⁅K, K⁆ = K) :
 
 theorem hom_eq_one_of_perfect {K : Subgroup H} (hKp : ⁅K, K⁆ = K) {S : Type*} [Group S]
     [Group.IsSolvable S] (φ : ↥K →* S) (k : ↥K) : φ k = 1 := by
-  have hder : ∀ n : ℕ, derivedSeries ↥K n = ⊤ := by
+  have hder : ∀ n : ℕ, Subgroup.derivedSeries ↥K n = ⊤ := by
     intro n
     induction n with
     | zero => rfl
     | succ n ih =>
-      rw [derivedSeries_succ, ih]
+      rw [Subgroup.derivedSeries_succ, ih]
       exact commutator_eq_top_of_perfect hKp
   obtain ⟨n, hn⟩ := (Group.IsSolvable.solvable (G := S))
-  have hmap := map_derivedSeries_le_derivedSeries φ n
+  have hmap := Subgroup.map_derivedSeries_le_derivedSeries φ n
   rw [hder n, hn] at hmap
   have : φ k ∈ (⊥ : Subgroup S) := hmap ⟨k, Subgroup.mem_top k, rfl⟩
   simpa using this

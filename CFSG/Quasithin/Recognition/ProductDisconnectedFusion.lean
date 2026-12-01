@@ -72,7 +72,8 @@ theorem zd_conditions_of_fusion {E : Subgroup G} {d : G}
       obtain ⟨c, hc⟩ := hy'D
       rw [← hc.orderOf_eq, hd]
     have hdy'E : d * (g⁻¹ * y * g) ∈ E := hCd (by
-      rw [Subgroup.mem_centralizer_singleton_iff, mul_assoc, ← hcomm])
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact Commute.mul_left (Commute.refl d) hcomm.symm)
     have hconj : IsConj (d * (g⁻¹ * y * g)) (g * d * g⁻¹ * y) := isConj_iff.2 ⟨g, by group⟩
     obtain ⟨e, heE, he⟩ := hfus _ hdy'E _ hxyE
       (orderOf_mul_of_commute hd hy'2 hcomm hne'.symm) hconj

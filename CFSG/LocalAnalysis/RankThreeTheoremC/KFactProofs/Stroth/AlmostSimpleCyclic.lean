@@ -77,12 +77,12 @@ private lemma le_normalizer_inf_normal {X : Type} [Group X] {S L : Subgroup X} [
   constructor
   · rintro ⟨hh, hhL⟩
     exact ⟨S.mul_mem (S.mul_mem hd hh) (S.inv_mem hd),
-      Subgroup.Normal.conj_mem ‹L.Normal› h hhL d⟩
+      (inferInstance : L.Normal).conj_mem h hhL d⟩
   · rintro ⟨hh, hhL⟩
     have hS1 : d⁻¹ * (d * h * d⁻¹) * d ∈ S :=
       S.mul_mem (S.mul_mem (S.inv_mem hd) hh) hd
     have hL1 : d⁻¹ * (d * h * d⁻¹) * d⁻¹⁻¹ ∈ L :=
-      Subgroup.Normal.conj_mem ‹L.Normal› _ hhL d⁻¹
+      (inferInstance : L.Normal).conj_mem _ hhL d⁻¹
     have e1 : d⁻¹ * (d * h * d⁻¹) * d = h := by group
     have e2 : d⁻¹ * (d * h * d⁻¹) * d⁻¹⁻¹ = h := by group
     rw [e1] at hS1

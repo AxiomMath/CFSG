@@ -59,7 +59,7 @@ theorem reflEl_conj_eq (h : OGroup qForm) (u w : V) (hu : qV u = 1) (hw : qV w =
         _ = QuadraticMap.polar qForm ((h : V ≃ₗ[ZMod 3] V) u) x := by rw [hh]
         _ = polarV ((h : V ≃ₗ[ZMod 3] V) u) x := polar_qForm _ _
     rw [hp', huv]
-  simp only [Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply, LinearEquiv.coe_inv]
+  simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp, LinearEquiv.coe_inv]
   rw [reflEl_apply, reflEl_apply]
   unfold rxV
   simp only [map_sub, map_smul]

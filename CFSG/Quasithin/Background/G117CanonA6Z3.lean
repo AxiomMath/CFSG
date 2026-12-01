@@ -58,7 +58,7 @@ private theorem sq_eq_add_of_cube {V : Type} [AddCommGroup V] [Module (ZMod 2) V
   have hc3 : c (c (c v)) = v := by
     rw [pow_three] at h3
     have h := congrArg (fun g : GLV V => g v) h3
-    simpa only [LinearEquiv.mul_apply, LinearEquiv.coe_one, id_eq] using h
+    simpa only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq] using h
   have h0 : c (c v) + c v + v = 0 := hfix _ (by rw [map_add, map_add, hc3]; abel)
   calc c (c v) = c (c v) + c v + v + (c v + v) := by
         rw [add_assoc (c (c v)) (c v) v, add_assoc, add_self_eq_zero', add_zero]
@@ -145,7 +145,7 @@ private theorem inf_eq_bot_sup_eq_top {V : Type} [AddCommGroup V] [Module (ZMod 
     obtain ⟨u, hu, rfl⟩ := Submodule.mem_map.mp hvc
     refine Submodule.mem_map.mpr ⟨e u, hinvI e he u hu, ?_⟩
     have h := congrArg (fun g : GLV V => g u) (hcomm e he)
-    simp only [LinearEquiv.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     simp only [LinearEquiv.coe_coe]
     exact h.symm
   have hbot : I ⊓ conjSub c I = ⊥ := by
@@ -209,7 +209,7 @@ theorem tensorA6Z3WithMarking_of_homogeneous
   have hEc : ∀ e ∈ E, ∀ v : V, c (e v) = e (c v) := by
     intro e he v
     have h := congrArg (fun g : GLV V => g v) (hcomm e he c hcP)
-    simp only [LinearEquiv.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     exact h.symm
   obtain ⟨β', hβ'⟩ := exists_tensor_map β c f₀ f₁
   have hβ'1 : ∀ a, β' (a ⊗ₜ (1 : GaloisField 2 2)) = β a := fun a => by
@@ -245,10 +245,10 @@ theorem tensorA6Z3WithMarking_of_homogeneous
     induction n with
     | zero =>
       intro a b
-      rw [pow_zero, one_mul, pow_zero, LinearEquiv.coe_one, id_eq]
+      rw [pow_zero, one_mul, pow_zero, FunLike.coe_one_eq_id, id_eq]
     | succ n ih =>
       intro a b
-      rw [pow_succ' ω, mul_assoc, hωact, ih, pow_succ' c, LinearEquiv.mul_apply]
+      rw [pow_succ' ω, mul_assoc, hωact, ih, pow_succ' c, mul_apply_eq_comp]
   unfold TensorA6Z3WithMarking
   refine ⟨θ, β', ?_, ?_, ?_, ?_⟩
   ·

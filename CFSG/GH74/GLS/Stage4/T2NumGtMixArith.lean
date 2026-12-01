@@ -13,12 +13,16 @@ theorem ng_val2_pow_sq_sub_one {p m : ℕ} (hp : Odd p) (hp3 : 3 ≤ p) (hm : m 
     obtain ⟨j, hj⟩ := hp
     omega
   have hpm : p ^ (2 * m) - 1 ^ (2 * m) = p ^ (2 * m) - 1 := by rw [one_pow]
-  have h := padicValNat.pow_two_sub_pow (x := p) (y := 1) (by omega) (by
+  have h := Nat.multiplicity_pow_two_sub_pow (x := p) (y := 1) (by omega) (by
     obtain ⟨j, hj⟩ := hp; exact ⟨j, by omega⟩) h2 (n := 2 * m) (by omega) (by exact even_two_mul m)
   rw [one_pow] at h
+  have h' : padicValNat 2 (p ^ (2 * m) - 1) + 1 =
+      padicValNat 2 (p + 1) + padicValNat 2 (p - 1) + padicValNat 2 (2 * m) := by
+    simpa only [Nat.padicValNat_def] using h
   have h2m : padicValNat 2 (2 * m) = 1 + padicValNat 2 m := by
-    rw [padicValNat.mul (by norm_num) hm]
-    simp
+    simp only [Nat.padicValNat_def]
+    rw [multiplicity_base_mul (by norm_num) hm]
+    omega
   omega
 
 theorem ng_pow_mod_four {p : ℕ} (hp : Odd p) (m : ℕ) : p ^ m % 4 = p ^ (m % 2) % 4 := by
@@ -45,15 +49,17 @@ theorem mixed_not_pow {q₁ q₂ p m n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq
   have hval : padicValNat 2 (p ^ (2 * m) - 1) = padicValNat 2 (p ^ (2 * n) - 1) := by
     rw [e1] at hv
     rw [e2] at hv
-    apply le_antisymm
-    · exact (padicValNat_dvd_iff_le hne₂).1 ((hv _).1 pow_padicValNat_dvd)
-    · exact (padicValNat_dvd_iff_le hne₁).1 ((hv _).2 pow_padicValNat_dvd)
+    have hmv : multiplicity 2 (p ^ (2 * m) - 1) = multiplicity 2 (p ^ (2 * n) - 1) := by
+      apply le_antisymm
+      · exact (multiplicity_dvd_iff_le hne₂).1 ((hv _).1 (pow_multiplicity_dvd 2 _))
+      · exact (multiplicity_dvd_iff_le hne₁).1 ((hv _).2 (pow_multiplicity_dvd 2 _))
+    simpa only [Nat.padicValNat_def] using hmv
   rw [ng_val2_pow_sq_sub_one hpodd hp3 hm, ng_val2_pow_sq_sub_one hpodd hp3 hn] at hval
   have hmn : padicValNat 2 m = padicValNat 2 n := by omega
   have hpar : m % 2 = n % 2 := by
     have key : ∀ k : ℕ, k ≠ 0 → (padicValNat 2 k = 0 ↔ k % 2 = 1) := by
       intro k hk
-      rw [padicValNat.eq_zero_iff]
+      rw [Nat.padicValNat_def, Nat.multiplicity_eq_zero_iff]
       constructor
       · rintro (h | h | h)
         · omega

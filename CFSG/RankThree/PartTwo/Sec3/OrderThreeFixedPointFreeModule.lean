@@ -27,8 +27,8 @@ theorem add_add_eq_zero_of_fixedPointFree (ρ : Representation (ZMod 2) K V) {x 
     w + ρ x w + ρ (x ^ 2) w = 0 := by
   have hx3' : x * x ^ 2 = 1 := by rw [← pow_succ']; exact hx3
   apply hCV
-  rw [map_add, map_add, ← Module.End.mul_apply (ρ x) (ρ (x ^ 2)), ← map_mul, hx3', map_one,
-    Module.End.one_apply, ← Module.End.mul_apply, ← map_mul, ← pow_two]
+  rw [map_add, map_add, ← mul_apply_eq_comp (ρ x) (ρ (x ^ 2)), ← map_mul, hx3', map_one,
+    one_apply_eq_self, ← mul_apply_eq_comp, ← map_mul, ← pow_two]
   abel
 
 theorem apply_eq_self_of_fixedPointFree_three (ρ : Representation (ZMod 2) K V) {x : K}
@@ -38,12 +38,12 @@ theorem apply_eq_self_of_fixedPointFree_three (ρ : Representation (ZMod 2) K V)
   classical
   have : Fintype F := Fintype.ofFinite F
   have e3 : ∀ (a b c : K) (w : V), ρ a (ρ b (ρ c w)) = ρ (a * b * c) w := fun a b c w => by
-    rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply]
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
   have hconj : ∀ h : K, v + ρ (h⁻¹ * x * h) v + ρ (h⁻¹ * x ^ 2 * h) v = 0 := by
     intro h
     have h1 := congrArg (ρ h⁻¹) (add_add_eq_zero_of_fixedPointFree ρ hx3 hCV (ρ h v))
-    rw [map_add, map_add, map_zero, e3, e3, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel,
-      map_one, Module.End.one_apply] at h1
+    rw [map_add, map_add, map_zero, e3, e3, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel,
+      map_one, one_apply_eq_self] at h1
     exact h1
   have hx2F : ∀ g ∈ F, x ^ 2 * g * (x ^ 2)⁻¹ ∈ F := fun g hg => by
     have := hxF _ (hxF g hg)
@@ -85,13 +85,13 @@ theorem apply_eq_self_of_fixedPointFree_three (ρ : Representation (ZMod 2) K V)
   set T : V → V := fun w => ∑ k : F, ρ (k : K) w with hT
   have hT1 : ∑ h : F, ρ ((h : K)⁻¹ * x * h) v = T (ρ x v) := by
     refine Fintype.sum_bijective φ₁ hφ₁ _ _ fun h => ?_
-    rw [← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul]
     congr 2
     change (h : K)⁻¹ * x * h = (h : K)⁻¹ * (x * h * x⁻¹) * x
     group
   have hT2 : ∑ h : F, ρ ((h : K)⁻¹ * x ^ 2 * h) v = T (ρ (x ^ 2) v) := by
     refine Fintype.sum_bijective φ₂ hφ₂ _ _ fun h => ?_
-    rw [← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul]
     congr 2
     change (h : K)⁻¹ * x ^ 2 * h = (h : K)⁻¹ * (x ^ 2 * h * (x ^ 2)⁻¹) * x ^ 2
     group
@@ -114,7 +114,7 @@ theorem apply_eq_self_of_fixedPointFree_three (ρ : Representation (ZMod 2) K V)
   have hTv : T v = v := hsum.symm
   rw [← hTv, hT]
   simp only [map_sum]
-  simp only [← Module.End.mul_apply, ← map_mul]
+  simp only [← mul_apply_eq_comp, ← map_mul]
   exact Fintype.sum_bijective (fun k : F => (⟨f, hf⟩ : F) * k)
     (Group.mulLeft_bijective _) _ _ fun k => rfl
 
@@ -129,13 +129,13 @@ theorem quadratic_of_fixedPointFree_three [Finite V] (ρ : Representation (ZMod 
           invFun := fun m => Multiplicative.ofAdd (ρ k⁻¹ (Multiplicative.toAdd m))
           left_inv := fun m => by
             change Multiplicative.ofAdd (ρ k⁻¹ (ρ k (Multiplicative.toAdd m))) = m
-            rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-              Module.End.one_apply]
+            rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+              one_apply_eq_self]
             rfl
           right_inv := fun m => by
             change Multiplicative.ofAdd (ρ k (ρ k⁻¹ (Multiplicative.toAdd m))) = m
-            rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one,
-              Module.End.one_apply]
+            rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+              one_apply_eq_self]
             rfl
           map_mul' := fun a b => by
             change Multiplicative.ofAdd (ρ k (Multiplicative.toAdd a + Multiplicative.toAdd b)) =
@@ -143,12 +143,12 @@ theorem quadratic_of_fixedPointFree_three [Finite V] (ρ : Representation (ZMod 
             rw [map_add] }
       map_one' := MulEquiv.ext fun m => by
         change Multiplicative.ofAdd (ρ 1 (Multiplicative.toAdd m)) = m
-        rw [map_one, Module.End.one_apply]
+        rw [map_one, one_apply_eq_self]
         rfl
       map_mul' := fun k l => MulEquiv.ext fun m => by
         change Multiplicative.ofAdd (ρ (k * l) (Multiplicative.toAdd m)) =
           Multiplicative.ofAdd (ρ k (ρ l (Multiplicative.toAdd m)))
-        rw [map_mul, Module.End.mul_apply] }
+        rw [map_mul, mul_apply_eq_comp] }
   have hψ : ∀ (k : K) (m : Multiplicative V),
       ψ k m = Multiplicative.ofAdd (ρ k (Multiplicative.toAdd m)) := fun _ _ => rfl
   let φ : U →* MulAut (Multiplicative V) := ψ.comp U.subtype

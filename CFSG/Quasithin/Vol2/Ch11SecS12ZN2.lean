@@ -121,7 +121,7 @@ theorem false_of_component_le_normalizer {X₁ L J₁ J₂ : Subgroup G}
     have hg : ∀ w : ↥J₂, π (ι w) = 1 := by
       intro w
       have hw : w ∈ commutator ↥J₂ := by rw [hperf₂]; exact Subgroup.mem_top w
-      have h1 := Abelianization.commutator_subset_ker g hw
+      have h1 := Group.Abelianization.commutator_le_ker g hw
       rw [MonoidHom.mem_ker] at h1
       exact congrArg Subtype.val h1
     have h2 : IsPGroup 2 ↥J₂ := by

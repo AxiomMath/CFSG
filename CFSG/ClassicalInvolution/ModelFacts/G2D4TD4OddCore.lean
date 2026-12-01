@@ -240,8 +240,8 @@ theorem oddCore_td4 (hK : (-1 : Kˣ) ≠ 1) [Finite K] (h4 : 4 ≤ Nat.card K)
   have h2K : (2 : K) ≠ 0 := two_ne_zero_of_neg_one_ne_one hK
   have hBc : ∀ C : SL(2, K), slB σ hσ C ∈
       Subgroup.centralizer ({slLong σ hσ (-1)} : Set (twistedGroup σ)) := fun C => by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← slB_neg_one hσ, ← map_mul, ← map_mul,
-      ← neg_one_mul_comm_SL2]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← slB_neg_one hσ, ← map_mul,
+      ← map_mul, ← neg_one_mul_comm_SL2]
   have hNBnormal : (N.comap (slB σ hσ)).Normal := ⟨fun x hx g => by
     show slB σ hσ (g * x * g⁻¹) ∈ N
     rw [map_mul, map_mul, map_inv]

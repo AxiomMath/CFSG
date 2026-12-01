@@ -97,11 +97,11 @@ theorem eq_one_of_mem_of_apply_eq_self [Finite V] {Y P : Subgroup (V ≃ₗ[ZMod
       refine hboth _ hd0 (fun a ha => ?_) (fun b hb => ?_)
       · obtain ⟨haP, hau⟩ := memA.mp ha
         have hay : a (y u) = y (a u) := by
-          rw [← LinearEquiv.mul_apply, hPcomm a haP y hyP, LinearEquiv.mul_apply]
+          rw [← mul_apply_eq_comp, hPcomm a haP y hyP, mul_apply_eq_comp]
         rw [map_sub, hay, hau]
       · obtain ⟨hbP, hbu⟩ := memA.mp hb
         have hby : b (y u') = y (b u') := by
-          rw [← LinearEquiv.mul_apply, hPcomm b hbP y hyP, LinearEquiv.mul_apply]
+          rw [← mul_apply_eq_comp, hPcomm b hbP y hyP, mul_apply_eq_comp]
         rw [hd, map_sub, hby, hbu]
     have h1 : A (u + u') = A u := Subgroup.eq_of_le_of_card_ge
       (fun y hy => memA.mpr ⟨(memA.mp hy).1, (hfix y hy).1⟩) (hcard (u + u') u hsum hu).le
@@ -126,11 +126,11 @@ theorem eq_one_of_commute_of_fixedPointFree {z : V} (hz : z ≠ 0) {W : Submodul
     by_cases hw' : w' = 0
     · rw [hw', map_zero]
     obtain ⟨c', hc', rfl⟩ := hC₀trans w hwW hw0 w' hw'W hw'
-    rw [← LinearEquiv.mul_apply, hC₀comm c hc c' hc', LinearEquiv.mul_apply, hcw]
+    rw [← mul_apply_eq_comp, hC₀comm c hc c' hc', mul_apply_eq_comp, hcw]
   · simp only [not_exists, not_and] at hW
     exfalso
     have hcxz : c (x z) = x z := by
-      rw [← LinearEquiv.mul_apply, hcx, LinearEquiv.mul_apply, hC₀z c hc]
+      rw [← mul_apply_eq_comp, hcx, mul_apply_eq_comp, hC₀z c hc]
     rcases mem_or_sub_mem_of_isCompl hzW (x z) with h | h
     · have hxz0 : x z ≠ 0 := by
         intro h0
@@ -185,7 +185,7 @@ theorem exists_mem_apply_eq_of_card_le [Finite V] {P : Subgroup (V ≃ₗ[ZMod 2
     have h1 : ((y⁻¹ * x : P) : V ≃ₗ[ZMod 2] V) = 1 := by
       refine hfree _ (y⁻¹ * x).2 u hu ?_
       have hxy' : (x : V ≃ₗ[ZMod 2] V) u = (y : V ≃ₗ[ZMod 2] V) u := hxy
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply, LinearEquiv.coe_inv]
+      simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp, LinearEquiv.coe_inv]
       exact (LinearEquiv.symm_apply_eq _).mpr hxy'
     have : y⁻¹ * x = 1 := Subtype.ext h1
     exact (inv_mul_eq_one.mp this).symm
@@ -216,6 +216,6 @@ theorem exists_mem_apply_eq_of_card_le [Finite V] {P : Subgroup (V ≃ₗ[ZMod 2
   obtain ⟨x, -, rfl⟩ := Finset.mem_image.mp huA
   obtain ⟨y, -, hy⟩ := Finset.mem_image.mp huB
   refine ⟨(y : V ≃ₗ[ZMod 2] V)⁻¹ * x, P.mul_mem (P.inv_mem y.2) x.2, ?_⟩
-  rw [LinearEquiv.mul_apply, LinearEquiv.coe_inv, ← hy, LinearEquiv.symm_apply_apply]
+  rw [mul_apply_eq_comp, LinearEquiv.coe_inv, ← hy, LinearEquiv.symm_apply_apply]
 
 end CFSG.ProperTwoGeneratedCore.Assembly

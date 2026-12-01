@@ -192,7 +192,7 @@ theorem pRank_le_two_statedSU_three_prime (hp2 : p ≠ 2) (hK : Nat.card K = (p 
     simp only [coe_gamSU, map_one, hσζ] at h'
     have h2 := H.two_ne_zero
     apply hζ
-    have h6 := (div_left_inj' h2).mp h'
+    have h6 := (div_left_inj₀ h2).mp h'
     have h4 : (2 : K) * 2 * (ζ : K) = 0 := by linear_combination h6
     exact (mul_eq_zero.mp h4).resolve_left (mul_ne_zero h2 h2)
   exact pRank_top_le_two_of_heis_nonab π hπ hU hidx hinj hcard (xSU_mem_Usu H _)

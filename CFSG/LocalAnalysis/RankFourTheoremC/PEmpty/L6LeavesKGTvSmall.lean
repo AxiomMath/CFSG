@@ -81,6 +81,7 @@ theorem pow_eq_one_of_commute_tv [Finite M] (hM : Nat.card M ≤ 16) (φ : Dual 
       g ∈ H ↔ g * tv φ a h = tv φ a h * g := by
     intro g
     rw [hH, Subgroup.mem_centralizer_singleton_iff]
+    exact Iff.rfl
   have hfix : ∀ g ∈ H, (g : M →ₗ[ZMod 2] M) a = a ∧ ∀ v, φ ((g : M →ₗ[ZMod 2] M) v) = φ v :=
     fun g hg => commute_tv_apply φ a h hφ ha ((hmemH g).1 hg)
   have haK : a ∈ K := by

@@ -102,12 +102,12 @@ theorem card_range_displacement [Fact (∀ w : W, w * w = 1)] [Finite W] (l : Mu
   constructor
   · rintro ⟨v, rfl⟩
     refine ⟨Additive.ofMul v, ?_⟩
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply, binaryLin_apply]
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, binaryLin_apply]
     rw [← ofMul_div, div_eq_mul_inv]
   · rintro ⟨x, hx⟩
     refine ⟨Additive.toMul x, ?_⟩
     have := congrArg Additive.toMul hx
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply, toMul_sub,
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, toMul_sub,
       toMul_binaryLin] at this
     rw [div_eq_mul_inv] at this
     exact this

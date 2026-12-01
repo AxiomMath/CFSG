@@ -33,6 +33,6 @@ theorem step131bSLTwoInEU_of_odd (hU : Step131bSLTwoInEUOdd) : Step131bSLTwoInEU
     have hEx : E ≤ Subgroup.centralizer ({x} : Set G) := fun y hy =>
       Subgroup.mem_centralizer_singleton_iff.mpr
         (congrArg Subtype.val (hEe.1.is_comm.comm ⟨y, hy⟩ ⟨x, hxE⟩))
-    exact Sec16.mem_partTwoE_of_thetaCen hEe hE27 hEx hev
+    exact Sec16.mem_partTwoE_of_thetaCen hEe hE27 hEx (by simpa [Sec16.thetaCen] using hev)
 
 end CFSG.RankThree.PartTwo.Sec13

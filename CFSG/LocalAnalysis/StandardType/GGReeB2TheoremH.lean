@@ -21,9 +21,9 @@ private theorem na_inv_fixed_of_ub {K : Type} [Field K] {m : ℕ} {Γ : Type} [G
   have hbw' : (ρ n * ρ (ψ x) * ρ n⁻¹) w = w := by
     simpa only [map_mul] using hbw
   have hbw'' : ρ n (ρ (ψ x) (ρ n⁻¹ w)) = w := by
-    simpa only [Module.End.mul_apply] using hbw'
+    simpa only [mul_apply_eq_comp] using hbw'
   have hcancel : ρ n⁻¹ (ρ n (ρ (ψ x) (ρ n⁻¹ w))) = ρ (ψ x) (ρ n⁻¹ w) := by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have hcongr := congrArg (ρ n⁻¹) hbw''
   rwa [hcancel] at hcongr
 
@@ -53,8 +53,8 @@ theorem theoremH {K : Type} [Field K] [CharP K 2] [Fintype K]
       have hu_ne : ρ 𝔇.na⁻¹ w ≠ 0 := by
         intro h0
         have hw0 : w = 0 := by
-          have hfix : (ρ 𝔇.na * ρ 𝔇.na⁻¹) w = w := by rw [hna_mul, Module.End.one_apply]
-          rw [Module.End.mul_apply, h0, map_zero] at hfix
+          have hfix : (ρ 𝔇.na * ρ 𝔇.na⁻¹) w = w := by rw [hna_mul, one_apply_eq_self]
+          rw [mul_apply_eq_comp, h0, map_zero] at hfix
           exact hfix.symm
         exact hwne hw0
       have huX₁ : ∀ x ∈ szUp m K, ρ (𝔇.φ₁ x) (ρ 𝔇.na⁻¹ w) = ρ 𝔇.na⁻¹ w :=

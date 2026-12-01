@@ -50,7 +50,7 @@ theorem secW_fixed_eq_zero (ρ : Representation (ZMod 2) H V) (K : Subgroup H)
         congr 1
         have hb : ρ a (ρ b u - u) = ρ b u - u := (mem_fixOn.mp (hC b)).2 a a.2
         rw [map_sub] at hb
-        rw [Subgroup.coe_mul, map_mul, Module.End.mul_apply]
+        rw [Subgroup.coe_mul, map_mul, mul_apply_eq_comp]
         calc ρ a (ρ b u) - u = (ρ a (ρ b u) - ρ a u) + (ρ a u - u) := by abel
           _ = (ρ a u - u) + (ρ b u - u) := by rw [hb, add_comm] }
   have h1 : ∀ k : ↥K, ρ k u = u := fun k =>

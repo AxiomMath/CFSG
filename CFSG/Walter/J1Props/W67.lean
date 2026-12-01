@@ -160,9 +160,9 @@ theorem jFacts_of_mulEquiv (e : L ≃* walterJ1) :
     have hPt' : (sylowMap e P : Subgroup walterJ1) ≤
         Subgroup.centralizer ({e t} : Set walterJ1) := by
       rintro _ ⟨z, hz, rfl⟩
-      have := Subgroup.mem_centralizer_singleton_iff.mp (hPt hz)
-      change e z ∈ _
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, this]
+      exact Subgroup.mem_centralizer_singleton_iff.mpr <|
+        Commute.map (f := e.toMonoidHom)
+          (Subgroup.mem_centralizer_singleton_iff.mp (hPt hz))
     have h35 := J2_centralizer (x := e t) (by rw [MulEquiv.orderOf_eq, ht]) hp2 _ hP' hPt'
     refine ⟨h35, ?_⟩
     have := J2_normalizer_two_part h35 (sylowMap e P)

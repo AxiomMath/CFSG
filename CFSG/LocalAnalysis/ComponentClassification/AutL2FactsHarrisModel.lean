@@ -86,7 +86,9 @@ section Shape
 theorem HarrisHyp.not_mem_centralizer_iff (hH : HarrisHyp F) {x : PGammaL2 F} (hx : x ∈ sylS0 F) :
     x ∉ centralizer {v0Std F} ↔ v0Std F * x = nm F (-1) false 1 * (x * v0Std F) := by
   obtain ⟨a, ha, ε, σ, -, rfl⟩ := hx
-  rw [Subgroup.mem_centralizer_singleton_iff, hH.commute_v0Std_iff ha]
+  rw [Subgroup.mem_centralizer_singleton_iff]
+  simp only [Commute, SemiconjBy]
+  rw [hH.commute_v0Std_iff ha]
   constructor
   · exact (hH.v₀_mul_nm ha ε σ).2
   · intro h ha2

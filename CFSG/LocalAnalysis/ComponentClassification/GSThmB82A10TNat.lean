@@ -219,7 +219,7 @@ omit [Finite X] in
 private theorem conj_mem_oddCoreIn {M : Subgroup X} {m x : X} (hm : m ∈ M)
     (hx : x ∈ oddCoreIn M) : m * x * m⁻¹ ∈ oddCoreIn M := by
   obtain ⟨o, ho, rfl⟩ := hx
-  exact ⟨⟨m, hm⟩ * o * ⟨m, hm⟩⁻¹, Subgroup.Normal.conj_mem inferInstance o ho _, rfl⟩
+  exact ⟨⟨m, hm⟩ * o * ⟨m, hm⟩⁻¹, Subgroup.Normal.conj_mem o ho _, rfl⟩
 
 private theorem inf_oddCoreIn_le {Y M : Subgroup X} (hYM : Y ≤ M) :
     Y ⊓ oddCoreIn M ≤ oddCoreIn Y := by

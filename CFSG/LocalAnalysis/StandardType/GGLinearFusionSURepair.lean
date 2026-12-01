@@ -15,10 +15,10 @@ namespace UFusion
 
 open InnerDiagSU
 
-variable {G : Type} [Group G] {m f : ℕ} {F : Type} [Field F] [Finite F] [Fact (Nat.Prime 2)]
+variable {G : Type} [Group G] {m f : ℕ} {F : Type} [Field F] [Finite F]
   [CharP F 2]
 
-omit [Finite F] [Fact (Nat.Prime 2)] [CharP F 2] in
+omit [Finite F] [CharP F 2] in
 theorem diagHom_eq_diagGL (τ : Fin (m + 1) → Fˣ) :
     diagHom (m + 1) τ = InnerDiagA.diagGL (F := F) τ :=
   Units.ext (by rw [coe_diagHom, InnerDiagA.coe_diagGL])

@@ -152,7 +152,7 @@ theorem rep4 [Finite G] [Finite W] (ρ : Representation (ZMod 2) G W) (hρ : Fun
     have hcT : c ∈ T₁ := hc ▸ T₁.mul_mem (T₁.inv_mem hlT') ht
     have hcfix : ∀ u ∈ U, ρ c u = u := by
       intro u hu
-      rw [hc, map_mul, Module.End.mul_apply, hl, ← hθT ⟨t, ht⟩ u hu]
+      rw [hc, map_mul, mul_apply_eq_comp, hl, ← hθT ⟨t, ht⟩ u hu]
       exact rho_inv_apply_rho ρ _ u
     have hccent := centralizes_of_trivial ρ eL hUc hUUL hU0 (hT₁Γ hcT) hcfix
     have hec : (e' : G) * c = c * (e' : G) :=
@@ -177,5 +177,5 @@ theorem rep4 [Finite G] [Finite W] (ρ : Representation (ZMod 2) G W) (hρ : Fun
       have hv₁' := hfixt (repL ρ hUc e'⁻¹ v₀ : W) ⟨_, hv₁, rfl⟩
       have hcoe : ((repL ρ hUc e'⁻¹ v₀ : ↥U) : W) = ρ ((e' : G)⁻¹) (v₀ : W) := by
         rw [repL_apply_coe]; rfl
-      rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, ← hcoe, hv₁', hcoe,
+      rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, ← hcoe, hv₁', hcoe,
         rho_apply_rho_inv]

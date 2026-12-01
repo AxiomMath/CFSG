@@ -258,7 +258,7 @@ theorem burnsideF4m_mem_normalizer_of_act {C : Type} [Group C] {Gp : Subgroup E}
   · rintro ⟨g, hg, hgx⟩
     have hxG : x ∈ Gp := by
       have h1 : s * x * s⁻¹ ∈ Gp := hrange ▸ ⟨g, hgx⟩
-      have h2 := Subgroup.Normal.conj_mem (inferInstance : Gp.Normal) _ h1 s⁻¹
+      have h2 := Subgroup.Normal.conj_mem _ h1 s⁻¹
       simpa [mul_assoc] using h2
     rw [← hrange] at hxG
     obtain ⟨y, rfl⟩ := hxG

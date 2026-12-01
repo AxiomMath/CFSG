@@ -226,7 +226,7 @@ theorem le_closure_comm_of_simple (g : H) (J : Subgroup H) [J.Normal] (hJ : IsSi
     obtain ⟨j, hj, hgj⟩ := hg
     have hmem : g * j * g⁻¹ * j⁻¹ ∈ M := Subgroup.subset_closure ⟨j, rfl⟩
     have hJm : g * j * g⁻¹ * j⁻¹ ∈ J :=
-      J.mul_mem (Subgroup.Normal.conj_mem inferInstance j hj g) (J.inv_mem hj)
+      J.mul_mem (Subgroup.Normal.conj_mem (H := J) j hj g) (J.inv_mem hj)
     have h1 : (⟨g * j * g⁻¹ * j⁻¹, hJm⟩ : ↥J) ∈ M.subgroupOf J := hmem
     rw [hbot, Subgroup.mem_bot] at h1
     have h2 : g * j * g⁻¹ * j⁻¹ = 1 := congrArg Subtype.val h1

@@ -22,13 +22,8 @@ theorem orthogonalDet_mono (hQ : Q.Nondegenerate) (fr : NFrame Q (Fin 6) 1)
       (if Equiv.Perm.sign σ = 1 then (1 : (ZMod 3)ˣ) else -1) * (-1 : (ZMod 3)ˣ) ^ J.card := by
   have hmul : QuadraticMap.orthogonalDet Q (fr.permOrth σ * fr.signChange J) =
       QuadraticMap.orthogonalDet Q (fr.permOrth σ) *
-        QuadraticMap.orthogonalDet Q (fr.signChange J) := by
-    have h := congrArg Prod.fst (map_mul (CFSG.ClassicalInvolution.detSpinorNorm hQ)
-      (fr.permOrth σ) (fr.signChange J))
-    rw [CFSG.ClassicalInvolution.detSpinorNorm_apply,
-      CFSG.ClassicalInvolution.detSpinorNorm_apply,
-      CFSG.ClassicalInvolution.detSpinorNorm_apply, Prod.fst_mul] at h
-    exact h
+        QuadraticMap.orthogonalDet Q (fr.signChange J) :=
+    map_mul (QuadraticMap.orthogonalDet Q) _ _
   have hp : QuadraticMap.orthogonalDet Q (fr.permOrth σ) =
       (if Equiv.Perm.sign σ = 1 then (1 : (ZMod 3)ˣ) else -1) := by
     have h := congrArg Prod.fst (ffMono_detSpinor_permOrth hQ fr σ)

@@ -52,7 +52,7 @@ theorem prodWeyl_rootVec (w : List ℕ) : ∀ {ν : Fin τ.rank → ℤ}, IsRoot
   | cons i w ih =>
     intro ν h
     rw [List.map_cons, List.reverse_cons, List.prod_append, List.prod_singleton, Units.val_mul,
-      Module.End.mul_apply, weylElt_one_rootVec_char2 _ h, ih (IsRoot.reflect _ h), wordReflect_cons]
+      mul_apply_eq_comp, weylElt_one_rootVec_char2 _ h, ih (IsRoot.reflect _ h), wordReflect_cons]
 
 end Weyl
 
@@ -66,10 +66,10 @@ theorem pinnedE_apply_weyl (γ : Fin τ.rank → ℤ) (x : RootModule τ K) :
         (infE τ K (pinnedData τ γ).1 x) := by
   have h : ((pinnedWeyl τ K γ)⁻¹ : (Module.End K (RootModule τ K))ˣ).val
       ((pinnedWeyl τ K γ : Module.End K (RootModule τ K)) x) = x := by
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]
     rfl
   unfold pinnedE
-  simp only [LinearMap.smul_apply, Module.End.mul_apply]
+  simp only [LinearMap.smul_apply, mul_apply_eq_comp]
   rw [h]
 
 end Act
@@ -205,7 +205,7 @@ theorem pinnedE_rootVec_ne_zero_of_add_zero (γ μ : Fin Tag.E6.rank → ℤ) (h
   have h2 : hVec .E6 K j = 0 := by
     have := congrArg (fun x => ((pinnedWeyl .E6 K γ)⁻¹ : (Module.End K (RootModule .E6 K))ˣ).val x) h1
     simp only [map_zero] at this
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel] at this
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel] at this
     exact this
   exact (Finsupp.single_ne_zero.2 (one_ne_zero (α := K))) h2
 

@@ -38,7 +38,7 @@ theorem st_not_mem_V : s * t ∉ alpV v1 v2 v3 := by
   decide
 
 theorem st_mem_K (i : Fin 2) : s * t ∈ centralizer ({D.fG i} : Set G) := by
-  rw [mem_centralizer_singleton_iff, D.st_eq, fG, ← map_mul, ← map_mul, fE_st i]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, D.st_eq, fG, ← map_mul, ← map_mul, fE_st i]
 
 theorem fG_sq (i : Fin 2) : D.fG i * D.fG i = v1 ^ 2 * v2 ^ 2 := by
   rw [fG, ← map_mul, fE_sq i, map_mul, map_pow, map_pow, AlpEmb.φ_v1 D.E, AlpEmb.φ_v2 D.E]
@@ -121,7 +121,7 @@ theorem mem_V_or_of_mem_K {i : Fin 2} {x : G} (hxP : x ∈ alpP v1 v2 v3 s t)
     (hxK : x ∈ centralizer ({D.fG i} : Set G)) :
     x ∈ alpV v1 v2 v3 ∨ x * (s * t) ∈ alpV v1 v2 v3 := by
   obtain ⟨y, rfl⟩ := (AlpEmb.mem_alpP_iff D.E).1 hxP
-  rw [mem_centralizer_singleton_iff, fG, ← map_mul, ← map_mul, D.E.inj.eq_iff,
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, fG, ← map_mul, ← map_mul, D.E.inj.eq_iff,
     mul_comm_iff_of_d_zero _ _ (fE_d i), fE_cent_d] at hxK
   rw [D.st_eq, ← map_mul, AlpEmb.alpV_eq_map D.E, Subgroup.mem_map_iff_mem D.E.inj,
     Subgroup.mem_map_iff_mem D.E.inj, mem_Vsub, mem_Vsub, mul_d, stE_d]

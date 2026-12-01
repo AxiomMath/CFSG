@@ -16,8 +16,12 @@ open CFSG.Blueprint CFSG.SectionRank CFSG.SectionRank.Native CFSG.AGLEmbedding.R
   CFSG.AGLEmbedding.R3.Fi24Three
 
 
-theorem sporCaseThreePrimeData_Fi24_three [Finite (NativeSporadic.Carrier .Fi24Prime)]
-    [Fact (Nat.Prime 3)] : SporCaseThreePrimeData (NativeSporadic.Carrier .Fi24Prime) 3 :=
+/-- The carrier of `Fi24'` is finite, needed as an instance to state the theorem below. -/
+local instance instFiniteCarrierFi24Three : Finite (NativeSporadic.Carrier .Fi24Prime) :=
+  inferInstanceAs (Finite NativeSporadic.Fi24prime)
+
+theorem sporCaseThreePrimeData_Fi24_three :
+    SporCaseThreePrimeData (NativeSporadic.Carrier .Fi24Prime) 3 :=
   sporCaseThreePrimeData_of_tc_cp (X := NativeSporadic.Fi24prime) (by norm_num)
     (tcGenDatum_of_check (CFSG.RankThree.Asc83Table.matOpsSpec 3 781) (D := tcSpec)
       Nat.prime_three (tcCheck_matOps 170 Certificates.certificate9509

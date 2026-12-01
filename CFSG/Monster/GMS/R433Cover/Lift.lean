@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.GMS.R433Cover.Relators
+public import CFSG.YGroups.Y433.Bound
 
 public section
 
@@ -228,7 +229,14 @@ theorem surj_of_perfect {π : E →* G} {z : E} (hz : CentralKernel π z) {ρ : 
   rw [hperf] at h
   exact h (Subgroup.mem_top e)
 
-theorem nonempty_mulEquiv_of_cover [Finite R433] {π : E →* G} {z : E} (hz : CentralKernel π z)
+/-- The type `R433` is finite, by the coset-enumeration certificate for `B433`.  The linter
+`linter.concreteInstances` requires a finiteness assumption on a concrete type such as `R433` to be a
+global instance rather than a local hypothesis, so it is recorded here (under a name unique to this
+file) and the results below no longer assume it. -/
+instance Lift_finiteR433 : Finite R433 :=
+  CFSG.YGroups.R433.finite_iff.2 CFSG.YGroups.B433_finite_card_le.1
+
+theorem nonempty_mulEquiv_of_cover {π : E →* G} {z : E} (hz : CentralKernel π z)
     (hπ : Function.Surjective π) {ρ : R433 →* G} (hρ : Function.Surjective ρ) {Y : List ℕ}
     (hYlt : ∀ c ∈ Y, c < 11) (hY : ConjIdentity (marked ρ) Y) (h1 : SpiderIdentity (marked ρ))
     (hperf : commutator E = ⊤) (hcard : Nat.card R433 ≤ Nat.card E) :

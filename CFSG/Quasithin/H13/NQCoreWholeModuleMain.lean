@@ -45,7 +45,7 @@ theorem ambientConjGL_mul_conjGL [V.Normal]
   apply Units.ext
   refine LinearMap.ext fun w => ?_
   obtain ⟨v, rfl⟩ : ∃ v : ↥V, Additive.ofMul v = w := ⟨Additive.toMul w, rfl⟩
-  rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply, conjGL_apply]
+  rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, conjGL_apply]
   set u : ↥V := Additive.toMul (((ambientConjGL V g : LinearMap.GeneralLinearGroup (ZMod 2)
     (Additive ↥V)) : Additive ↥V →ₗ[ZMod 2] Additive ↥V) (Additive.ofMul v)) with hu
   have hu' : ((u : ↥E) : G) = (g : G) * ((v : ↥E) : G) * (g : G)⁻¹ :=

@@ -97,7 +97,8 @@ private theorem nMat_lie (s : Matrix (Fin 2) (Fin 2) F) (α β : F) :
     (nMat s α β)ᵀ * fromBlocks 0 1 (-1) 0 = -(fromBlocks 0 1 (-1) 0 * nMat s α β) := by
   ext x y
   rcases x with i | i <;> rcases y with j | j <;> fin_cases i <;> fin_cases j <;>
-    simp [nMat, nDelta, nOff, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two] <;> ring1
+    simp [nMat, nDelta, nOff, Function.swap_def, Matrix.mul_apply, Fintype.sum_sum_type,
+      Fin.sum_univ_two] <;> ring1
 
 private theorem nMat_comm (s : Matrix (Fin 2) (Fin 2) F) (α β : F) :
     nMat s α β * spPairMatrix s s = spPairMatrix s s * nMat s α β := by

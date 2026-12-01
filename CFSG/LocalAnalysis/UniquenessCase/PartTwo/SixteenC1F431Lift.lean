@@ -305,8 +305,9 @@ theorem s16c1_431_rank {D : Data G} (h22 : R1622 D) (h42 : R16_42 D) {V₀ V L :
         simpa using hle
       omega
     have h4 : ¬ 4 ≤ padicValNat 2 (Nat.card (barSub V₀ V hV A)) :=
-      fun hle => hpow ((Nat.pow_dvd_iff_le_padicValNat (p := 2) (k := 4)
-        (n := Nat.card (barSub V₀ V hV A)) (by norm_num) hcardpos).2 hle)
+      fun hle => hpow ((Nat.pow_dvd_iff_le_multiplicity (p := 2) (k := 4)
+        (n := Nat.card (barSub V₀ V hV A)) (by norm_num) hcardpos).2
+          (by rwa [Nat.padicValNat_def] at hle))
     rw [E3.mQuot, hrel]
     omega
   have hr : ((i + E3.mQuot A X₀ + mSub V₀ : ℕ) : ℕ∞) < rMV D.M V := by
@@ -393,7 +394,7 @@ theorem s16c1_431_finish {D : Data G} (hkitB : OmegaKitB) (hkitC : OmegaKitC) (h
     have hmQA0 : E3.mQuot A X₀ = 4 := by
       rw [E3.mQuot, s16c1_relIndex_inf_preBarSub_eq_card_barSub (V₀ := V₀) (V := V)
         (hV := hV) hAM hA_stab, hcard16]
-      rw [show (16 : ℕ) = 2 ^ 4 by norm_num, padicValNat.prime_pow]
+      rw [show (16 : ℕ) = 2 ^ 4 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     have hXgam : X ∈ E3.gammaSet V (i + E3.mQuot A X) D.M := by
       refine ⟨hXM, g, hXg, ?_⟩
       rw [E3.mQuot_add hXA hAg, mQuot_eq_of_mem_gammaSet hy.2.1 hy.2.2]

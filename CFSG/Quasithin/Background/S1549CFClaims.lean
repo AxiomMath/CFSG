@@ -293,7 +293,7 @@ theorem claim_h_full (h113 : StageLemma14113) (cx : Ctx49 G T Mc M V₁ V₂ t) 
         (F8.Uγ (ZS153 T M V₁) H (g : G)) = 1 := Subgroup.relIndex_eq_one.mpr hEq.ge
     unfold mIdx at hpos
     rw [h1] at hpos
-    simp at hpos
+    simp [Nat.padicValNat_def] at hpos
   have hnt' : ¬ F8.Uγ (VZ T M) H (g : G) ≤ pCoreOf 2 H := fun h => hnt (hUV.trans h)
   have hqU := commutator_commutator_mem_of_abelian (N := quasithinOmegaOneCenter T) hUab
     ((h98.F913_3 s (X := ZS153 T M V₁) (Y := ZS153 T M V₁) (Or.inl rfl) (Or.inl rfl)).trans

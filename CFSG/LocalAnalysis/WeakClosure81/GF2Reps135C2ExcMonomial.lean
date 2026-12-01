@@ -31,7 +31,7 @@ theorem le_finrank_range_sub_one_of_pairs [Module.Finite k V] (A : Module.End k 
         calc
           ∑ i, g i • u i = ∑ i, g i • ((A - 1) (a i)) := by simp [u]
           _ = ∑ i, g i • (A (a i) - a i) := by
-            simp only [LinearMap.sub_apply, Module.End.one_apply]
+            simp only [LinearMap.sub_apply, one_apply_eq_self]
           _ = ∑ i, g i • (c i • b i - a i) := by simp only [hab]
           _ = ∑ i, ((g i * c i) • b i - g i • a i) := by
             simp only [smul_sub, smul_smul]
@@ -104,10 +104,10 @@ theorem exists_smul_translate_of_monomial {ρ : Representation k (adjointGroup �
     group
   calc
     ρ z (ρ (nWC τ K w) y) = ρ (z * nWC τ K w) y := by
-      rw [map_mul, Module.End.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
     _ = ρ (nWC τ K (σ * w) * h) y := by rw [hz_split]
     _ = ρ (nWC τ K (σ * w)) (ρ h y) := by
-      rw [map_mul, Module.End.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
     _ = ρ (nWC τ K (σ * w)) (χ h • y) := by rw [hchi]
     _ = χ h • ρ (nWC τ K (σ * w)) y := by
       rw [map_smul]

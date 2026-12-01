@@ -19,12 +19,12 @@ theorem three_le_rkIdx {W : Type*} [Group W] [Finite W] (hW : Nat.card W = 2 ^ 1
   have h1 := rk_add_rkIdx H
   have hrkW : rk W = 10 := by
     unfold rk
-    rw [hW, padicValNat.prime_pow]
+    rw [hW, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hp : IsPGroup 2 W := IsPGroup.of_card hW
   obtain ⟨a, ha⟩ := (hp.to_subgroup H).exists_card_eq
   have hrkH : rk H = a := by
     unfold rk
-    rw [ha, padicValNat.prime_pow]
+    rw [ha, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have ha7 : a ≤ 7 := by
     rw [ha] at hH
     exact (Nat.pow_le_pow_iff_right (by norm_num)).1 hH

@@ -238,7 +238,7 @@ theorem ggQ2s08a6_coords {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
       exact Equiv.sum_comp _ _
     · simp
     · intro x y hx hy ihx ihy
-      rw [map_mul, LinearEquiv.mul_apply, ihy, ihx]
+      rw [map_mul, mul_apply_eq_comp, ihy, ihx]
     · intro x hx ih
       rw [map_inv]
       calc ((ggLin (p := 3) M.model x) : M.V ≃ₗ[ZMod 3] M.V)⁻¹ (∑ j : Fin 6, b j)

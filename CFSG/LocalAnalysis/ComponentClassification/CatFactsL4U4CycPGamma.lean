@@ -104,9 +104,13 @@ theorem two_pow_mul_le_of_comm {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 
       rw [pow_succ, h6, inv_mul_cancel]
   obtain ⟨hb1, hb2⟩ := two_pow_mul_le hp hp2 hf hd
   rcases hkey with hk1 | hk1
-  · have hle : k ≤ padicValNat 2 (p ^ d - 1) := (padicValNat_dvd_iff_le (by omega)).mp hk1
+  · have hle : k ≤ padicValNat 2 (p ^ d - 1) := by
+      rw [Nat.padicValNat_def]
+      exact (multiplicity_dvd_iff_le (by omega)).mp hk1
     exact (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by norm_num) hle)).trans hb1
-  · have hle : k ≤ padicValNat 2 (p ^ d + 1) := (padicValNat_dvd_iff_le (by omega)).mp hk1
+  · have hle : k ≤ padicValNat 2 (p ^ d + 1) := by
+      rw [Nat.padicValNat_def]
+      exact (multiplicity_dvd_iff_le (by omega)).mp hk1
     exact (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by norm_num) hle)).trans hb2
 
 omit [Finite F] in
@@ -155,10 +159,10 @@ theorem card_le_of_abelian {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 �
     · calc 2 ^ k * 2 ^ j ≤ 4 * 2 ^ j := Nat.mul_le_mul_right _ (by
             interval_cases k <;> norm_num)
         _ ≤ _ := h4R
-    · obtain ⟨h₀, hh₀⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top B₀).mp hB₀c
+    · obtain ⟨h₀, hh₀⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq B₀).mp hB₀c
       have hh₀B₀ : h₀ ∈ B₀ := hh₀ ▸ mem_zpowers h₀
       have hord : orderOf h₀ = 2 ^ k := by rw [← Nat.card_zpowers, hh₀, hk]
-      obtain ⟨τ, hτ⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top R).mp inferInstance
+      obtain ⟨τ, hτ⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq R).mp inferInstance
       obtain ⟨x, hxB, hxτ⟩ : τ ∈ R := hτ ▸ mem_zpowers τ
       have hxj : Nat.card (zpowers x.right) = 2 ^ j := by
         rw [← SemidirectProduct.rightHom_eq_right]

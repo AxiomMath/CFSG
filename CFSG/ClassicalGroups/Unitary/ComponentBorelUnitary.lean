@@ -31,7 +31,7 @@ theorem isSolvable_hypBorel (h : UnitaryFieldData p f K) (hr : 1 ≤ r) (hε : �
       hUp.of_equiv (Subgroup.subgroupOfEquivOfLe (hypUnitriangular_le_hypBorel h)).symm
     have hnil : Group.IsNilpotent ↥((hypUnitriangular h r ε).subgroupOf (hypBorel h r ε)) :=
       hUsub.isNilpotent
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   have hT : Group.IsSolvable (Fin r → Kˣ) := Group.isSolvable_of_comm fun a b => mul_comm a b
   refine Group.isSolvable_of_ker_le_range
     ((hypUnitriangular h r ε).subgroupOf (hypBorel h r ε)).subtype

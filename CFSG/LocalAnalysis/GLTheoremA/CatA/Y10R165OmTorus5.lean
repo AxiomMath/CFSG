@@ -76,7 +76,7 @@ theorem commute_of_orthogonal_supports {U₁ U₂ : Submodule F W}
   obtain ⟨a₁, ha₁, a₂, ha₂, hs⟩ := Submodule.mem_sup.mp s.2
   have hx' : x = (a₁ : W) + (a₂ : W) + (c : W) := by
     rw [← hx, ← hs]
-  rw [hx', LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [hx', mul_apply_eq_comp, mul_apply_eq_comp]
   have ht₂a₁ : t₂ (a₁ : W) = a₁ := ht₂fix a₁ (horth ha₁)
   have ht₁a₂ : t₁ (a₂ : W) = a₂ := ht₁fix a₂ (horth' ha₂)
   have ht₁c : t₁ (c : W) = c := ht₁fix c (hC₁ c.2)

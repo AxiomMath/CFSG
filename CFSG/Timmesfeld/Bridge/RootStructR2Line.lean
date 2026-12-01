@@ -478,8 +478,9 @@ theorem exists_opposite_of_centralizes (ha : a ∈ D) (hd : d ∈ D) (had : Comm
     have hcomm : Commute (g * c * g⁻¹) e := by
       have := (Commute.conj_iff g).2 hce
       rwa [hg.eq, mul_inv_cancel_right] at this
-    exact hall _ hgc (normalizesLine_of_commute h hc hs ha hd had hadD hdT hL he heL hgc hcomm)
-      hopp.1 hopp.2
+    exact absurd (hall _ hgc
+      (normalizesLine_of_commute h hc hs ha hd had hadD hdT hL he heL hgc hcomm) hopp.1)
+      (Nat.not_even_iff_odd.2 hopp.2)
   rcases mem_rootSet_or_collinear_of_mem_twoCore hclass hD hOD hc hs hR ha hcD
       (hQ ha (left_mem_line ha) hca) with hT | ⟨hac, hacD⟩
   · exact hcL (Subgroup.mem_sup_left (rootSet_subset_rootGroup D a hT))

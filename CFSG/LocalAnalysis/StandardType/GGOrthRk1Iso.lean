@@ -158,7 +158,7 @@ theorem TBJOmData.exists_rk1_isometry_pos [Fact p.Prime] (hp2 : p ≠ 2) (hAΩ :
   let ρ : Δ.D →ₗ[K] Δ.D := (lj * tval)⁻¹ • u
   have heL_comm : eL * cL = cL * eL := by
     ext x
-    simp only [eL, cL, Module.End.mul_apply, LinearMap.add_apply, LinearMap.id_apply, map_add]
+    simp only [eL, cL, mul_apply_eq_comp, LinearMap.add_apply, LinearMap.id_apply, map_add]
   have hleft : eL * u = 1 := LinearEquiv.ofInjectiveEndo_right_inv eL heL_inj
   have hright : u * eL = 1 := LinearEquiv.ofInjectiveEndo_left_inv eL heL_inj
   have hu_comm : u * cL = cL * u := by
@@ -182,7 +182,7 @@ theorem TBJOmData.exists_rk1_isometry_pos [Fact p.Prime] (hp2 : p ≠ 2) (hAΩ :
     ext x
     have hu_comm_x : u (cL x) = cL (u x) := by
       have h := LinearMap.congr_fun hu_comm x
-      simpa only [Module.End.mul_apply] using h
+      simpa only [mul_apply_eq_comp] using h
     simp only [ρ, LinearMap.comp_apply, LinearMap.smul_apply, LinearMap.map_smul, hu_comm_x]
   let φ : (Δ.D × Δ.D) →ₗ[K] V :=
     (Δ.θ i) ∘ₗ (a₀ • ((LinearMap.fst K Δ.D Δ.D) + ρ ∘ₗ cL ∘ₗ (LinearMap.snd K Δ.D Δ.D))) +
@@ -360,12 +360,12 @@ theorem TBJOmData.exists_rk1_isometry_pos [Fact p.Prime] (hp2 : p ≠ 2) (hAΩ :
     have hcc_rho_pt : ∀ z : Δ.D, cc (ρ z) = ρ (cc z) := by
       intro z
       have h := LinearMap.congr_fun hcc_rho z
-      rw [Module.End.mul_apply, Module.End.mul_apply] at h
+      rw [mul_apply_eq_comp, mul_apply_eq_comp] at h
       exact h
     have hcc_c_pt : ∀ z : Δ.D, cc (cL z) = cL (cc z) := by
       intro z
       have h := LinearMap.congr_fun hcc_c z
-      rw [Module.End.mul_apply, Module.End.mul_apply] at h
+      rw [mul_apply_eq_comp, mul_apply_eq_comp] at h
       exact h
     have htau_i : Δ.τ f (Δ.θ i (a₀ • (x + ρ (cL y)))) =
         Δ.θ i (cc (a₀ • (x + ρ (cL y)))) := by
@@ -429,7 +429,7 @@ theorem TBJOmData.exists_rk1_isometry_pos [Fact p.Prime] (hp2 : p ≠ 2) (hAΩ :
     ext x
     apply heL_inj
     have hx := LinearMap.congr_fun h x
-    simpa only [Module.End.mul_apply] using hx
+    simpa only [mul_apply_eq_comp] using hx
   have hA1 : (1 : Module.End K Δ.D) + γ • (ρ * cL) = cL := by
     have haux : eL + tval • cL = eL * cL := by
       change (1 + cL) + tval • cL = (1 + cL) * cL
@@ -564,8 +564,8 @@ theorem TBJOmData.exists_rk1_isometry_pos [Fact p.Prime] (hp2 : p ≠ 2) (hAΩ :
     have e1 : cL x = x + γ • ρ (cL x) := (LinearMap.congr_fun hA1 x).symm
     have e2 : ρ (cL (cL y)) = β • y + δ • ρ (cL y) := by
       have h := (LinearMap.congr_fun hA2 y).symm
-      simpa only [Module.End.mul_apply, LinearMap.add_apply, LinearMap.smul_apply,
-        Module.End.one_apply] using h
+      simpa only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.smul_apply,
+        one_apply_eq_self] using h
     have e3 : ρ (cL (γ • x + δ • y)) = γ • ρ (cL x) + δ • ρ (cL y) := by
       rw [map_add, map_smul, map_smul, map_add, map_smul, map_smul]
     have h2 : a₀ • (x + β • y + ρ (cL (γ • x + δ • y))) =
@@ -583,8 +583,8 @@ theorem TBJOmData.exists_rk1_isometry_pos [Fact p.Prime] (hp2 : p ≠ 2) (hAΩ :
     have e1 : ci x = x + γ • ρ x := (LinearMap.congr_fun hA3 x).symm
     have e2 : ci (ρ y) = β • y + δ • ρ y := by
       have h := (LinearMap.congr_fun hA4 y).symm
-      simpa only [Module.End.mul_apply, LinearMap.add_apply, LinearMap.smul_apply,
-        Module.End.one_apply] using h
+      simpa only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.smul_apply,
+        one_apply_eq_self] using h
     have e3 : ρ (γ • x + δ • y) = γ • ρ x + δ • ρ y := by
       rw [map_add, map_smul, map_smul]
     rw [map_add, e1, e2, e3]
@@ -599,9 +599,9 @@ theorem TBJOmData.exists_rk1_isometry_pos [Fact p.Prime] (hp2 : p ≠ 2) (hAΩ :
     | zero => intro v; simp
     | succ e ih =>
         intro v
-        conv_lhs => rw [pow_succ, map_mul, LinearEquiv.mul_apply]
+        conv_lhs => rw [pow_succ, map_mul, mul_apply_eq_comp]
         rw [hW v, ih (rk1ModelAct M v)]
-        rw [← LinearEquiv.mul_apply, ← map_mul, ← pow_succ]
+        rw [← mul_apply_eq_comp, ← map_mul, ← pow_succ]
   have hfW_pow : fW ^ p = 1 := by
     funext l
     apply Multiplicative.toAdd.injective
@@ -686,7 +686,7 @@ theorem TBJOmData.exists_rk1_isometry_pos [Fact p.Prime] (hp2 : p ≠ 2) (hAΩ :
       rw [hφ_apply, map_add, hτi, hτj]
     calc Δ.τ f (φ v) = Δ.τ (fW ^ e * g) (φ v) := by rw [hf_eq]
       _ = (Δ.τ (fW ^ e) * Δ.τ g) (φ v) := by rw [map_mul]
-      _ = Δ.τ (fW ^ e) (Δ.τ g (φ v)) := by rw [LinearEquiv.mul_apply]
+      _ = Δ.τ (fW ^ e) (Δ.τ g (φ v)) := by rw [mul_apply_eq_comp]
       _ = Δ.τ (fW ^ e) (φ v) := by rw [hτg_fix v]
       _ = φ (rk1ModelAct (M ^ e) v) := hW_pow e v
   refine ⟨φ, hφ_inj, hφ_range, ?_, hφ_τ, ?_⟩

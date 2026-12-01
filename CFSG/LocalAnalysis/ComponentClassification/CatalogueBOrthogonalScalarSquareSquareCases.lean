@@ -19,7 +19,7 @@ theorem positiveSquareKernel_eq (A : V ≃ₗ[K] V) (b : K) (hb : b ≠ 0) :
     positiveSquareKernel A b = Module.End.eigenspace A.toLinearMap b := by
   ext x
   simp only [positiveSquareKernel, LinearMap.mem_ker, LinearMap.sub_apply,
-    LinearMap.smul_apply, Module.End.one_apply, sub_eq_zero,
+    LinearMap.smul_apply, one_apply_eq_self, sub_eq_zero,
     Module.End.mem_eigenspace_iff]
   constructor
   · intro h
@@ -32,7 +32,7 @@ theorem negativeSquareKernel_eq (A : V ≃ₗ[K] V) (b : K) (hb : b ≠ 0) :
     negativeSquareKernel A b = Module.End.eigenspace A.toLinearMap (-b) := by
   ext x
   simp only [negativeSquareKernel, LinearMap.mem_ker, LinearMap.add_apply,
-    LinearMap.smul_apply, Module.End.one_apply, add_eq_zero_iff_eq_neg,
+    LinearMap.smul_apply, one_apply_eq_self, add_eq_zero_iff_eq_neg,
     Module.End.mem_eigenspace_iff]
   constructor
   · intro h

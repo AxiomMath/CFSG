@@ -89,7 +89,7 @@ theorem v2_centerQuotient_eq [Finite X] {K : Subgroup X}
     (Nat.coprime_two_left.mp pPrimeCore_coprime_card).not_two_dvd_nat
       (h2.trans (Subgroup.card_dvd_of_le hZO))
   have hc := Subgroup.card_eq_card_quotient_mul_card_subgroup (center K)
-  rw [← v2_card_quot, hc, padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', v2_odd' hodd,
+  rw [← v2_card_quot, hc, v2_mul' Nat.card_pos.ne' Nat.card_pos.ne', v2_odd' hodd,
     add_zero]
 
 theorem exists_fixed_component [Finite X] (hC : centralizer (generalizedFitting X : Set X) = ⊥)

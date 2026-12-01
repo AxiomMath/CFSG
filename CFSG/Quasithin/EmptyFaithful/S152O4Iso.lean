@@ -78,7 +78,7 @@ omit [Finite V] in
 theorem rk_V_eq_four (hcard : Nat.card V = 16) : rk V = 4 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   unfold rk
-  rw [hcard, show (16 : ℕ) = 2 ^ 4 by norm_num, padicValNat.prime_pow]
+  rw [hcard, show (16 : ℕ) = 2 ^ 4 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem even_rk_comm_of_card (hexp : ∀ v : V, v ^ 2 = 1) (hcard : Nat.card V = 16) (g : MulAut V)
     (h : Nat.card ↥(fixV (Subgroup.zpowers g)) = 1 ∨ Nat.card ↥(fixV (Subgroup.zpowers g)) = 4 ∨

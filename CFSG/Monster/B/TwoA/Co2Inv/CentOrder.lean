@@ -27,7 +27,7 @@ theorem rK_ne_one :
     rK ≠ 1 := by
   intro h
   have e := LinearMap.congr_fun (congrArg (wAct v0) h) (qbW ⟨1, by norm_num⟩)
-  rw [wAct_rK', rowsEnd_qbW, wAct_one, Module.End.one_apply, ← decW_one_shiftLeft] at e
+  rw [wAct_rK', rowsEnd_qbW, wAct_one, one_apply_eq_self, ← decW_one_shiftLeft] at e
   have h1 : (gRows 12)[((⟨1, by norm_num⟩ : Fin 22) : ℕ)]! = 12317 := gRows12_one
   rw [h1] at e
   exact absurd (decW_injective (by norm_num) (by decide) e) (by decide)

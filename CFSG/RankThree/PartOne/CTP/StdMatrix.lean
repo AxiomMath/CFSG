@@ -41,7 +41,7 @@ theorem mem_centralizer_diagU_iff {d : Fin 3 → Fˣ} (h01 : d 0 = d 1) (h02 : d
     g ∈ Subgroup.centralizer ({diagU d} : Set (GL (Fin 3) F)) ↔
       (g : Matrix (Fin 3) (Fin 3) F) 0 2 = 0 ∧ (g : Matrix (Fin 3) (Fin 3) F) 1 2 = 0 ∧
       (g : Matrix (Fin 3) (Fin 3) F) 2 0 = 0 ∧ (g : Matrix (Fin 3) (Fin 3) F) 2 1 = 0 := by
-  rw [Subgroup.mem_centralizer_singleton_iff, mul_diagU_eq_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, mul_diagU_eq_iff]
   have hne : ((d 0 : Fˣ) : F) - (d 2 : F) ≠ 0 := sub_ne_zero.mpr (fun h => h02 (Units.ext h))
   have h1 : ((d 1 : Fˣ) : F) = d 0 := by rw [h01]
   constructor

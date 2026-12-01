@@ -40,8 +40,8 @@ theorem factorization_card_aut {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
   rw [h, ZMod.card, orderOf_two_zmod_five]
   have h15 : padicValNat 5 (2 ^ 4 - 1) = 1 := by
     have : (2 : ℕ) ^ 4 - 1 = 5 * 3 := by norm_num
-    rw [this, padicValNat.mul (by norm_num) (by norm_num), padicValNat.self (by norm_num),
-      padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    rw [this, Nat.padicValNat_def, Nat.multiplicity_mul (by norm_num) (by norm_num),
+      Nat.Prime.multiplicity_self, multiplicity_eq_zero_of_not_dvd (by norm_num)]
   rw [h15, one_mul]
 
 theorem factorization_card_aut_twenty {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
@@ -51,8 +51,8 @@ theorem factorization_card_aut_twenty {W : Type} [AddCommGroup W] [Module (ZMod 
   rw [factorization_card_aut hn]
   have h120 : padicValNat 5 (20 / 4).factorial = 1 := by
     have : (20 / 4).factorial = 5 * 24 := by decide
-    rw [this, padicValNat.mul (by norm_num) (by norm_num), padicValNat.self (by norm_num),
-      padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    rw [this, Nat.padicValNat_def, Nat.multiplicity_mul (by norm_num) (by norm_num),
+      Nat.Prime.multiplicity_self, multiplicity_eq_zero_of_not_dvd (by norm_num)]
   rw [h120]
 
 theorem commutative_of_finrank_lt {P W : Type} [Group P] [AddCommGroup W] [Module (ZMod 2) W]
@@ -144,6 +144,6 @@ theorem exists_model_embedding {P W : Type} [Group P] [AddCommGroup W] [Module (
     have h2 : T (ψ p) (g.symm (e₀ v)) = σ'' p (g.symm (e₀ v)) := h1
     change g.symm (e₀ (σ p v)) = T (ψ p) (g.symm (e₀ v))
     rw [h2, hσ'']
-    simp [LinearEquiv.mul_apply, σ', conjEquiv_apply]
+    simp [σ', conjEquiv_apply]
 
 end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD309

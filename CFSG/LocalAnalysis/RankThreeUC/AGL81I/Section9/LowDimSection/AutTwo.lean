@@ -197,7 +197,7 @@ private lemma nonempty_of_perm_six {S : Type} [Group S] [IsSimpleGroup S]
     exact Or.inr ⟨(MulEquiv.ofBijective χ ⟨injective_of_isSimpleGroup hχ, hχ⟩).symm.trans
       (MulEquiv.subgroupCongr h)⟩
   · obtain ⟨e⟩ := h
-    have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+    have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     have : IsSimpleGroup H := e.isSimpleGroup
     exact Or.inl ⟨(MulEquiv.ofBijective χ ⟨injective_of_isSimpleGroup hχ, hχ⟩).symm.trans e⟩
 

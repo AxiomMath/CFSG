@@ -27,7 +27,7 @@ private lemma pow_mem_fm (hE : EigenData σ c Fp Fm) (m : ℕ) :
       simpa using hv
   | succ m ih =>
       intro v hv
-      rw [pow_succ', LinearEquiv.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       exact hE.alpha_mem.2 _ (ih v hv)
 
 theorem EigenData.bilin_plus_minus (hS : StdHyp σ) (hE : EigenData σ c Fp Fm)
@@ -55,12 +55,12 @@ theorem EigenData.bilin_plus_minus (hS : StdHyp σ) (hE : EigenData σ c Fp Fm)
       rw [hg, ← pow_fst (5 - c)]
       have hc1 : 5 - c + c = 5 := by omega
       have harg1 : ((σ (a₀, 1)) ^ (5 - c)) (((σ (a₀, 1)) ^ c) x) = x := by
-        rw [← LinearEquiv.mul_apply, ← pow_add, hc1, hα5]
+        rw [← mul_apply_eq_comp, ← pow_add, hc1, hα5]
         simp
       have hc2 : 5 - c + (5 - c) = 10 - 2 * c := by omega
       have harg2 : ((σ (a₀, 1)) ^ (5 - c)) (((σ (a₀, 1)) ^ (5 - c)) y)
           = ((σ (a₀, 1)) ^ (10 - 2 * c)) y := by
-        rw [← LinearEquiv.mul_apply, ← pow_add, hc2]
+        rw [← mul_apply_eq_comp, ← pow_add, hc2]
       rw [harg1, harg2]
     rw [e1, e2]
   have : FiniteDimensional (ZMod 2) V :=

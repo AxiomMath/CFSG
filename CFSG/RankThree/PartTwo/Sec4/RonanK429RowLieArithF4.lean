@@ -14,10 +14,11 @@ private theorem f4Arith_two_pow_eq {a b X Y : ℕ} (hX : Odd X) (hY : Odd Y)
   have hX2 : ¬ 2 ∣ X := by obtain ⟨k, hk⟩ := hX; omega
   have hY2 : ¬ 2 ∣ Y := by obtain ⟨k, hk⟩ := hY; omega
   have h1 := congrArg (padicValNat 2) h
-  rw [padicValNat.mul (pow_ne_zero a (by norm_num : (2 : ℕ) ≠ 0)) hX0,
-    padicValNat.mul (pow_ne_zero b (by norm_num : (2 : ℕ) ≠ 0)) hY0,
-    padicValNat.prime_pow, padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hX2,
-    padicValNat.eq_zero_of_not_dvd hY2] at h1
+  simp only [Nat.padicValNat_def] at h1
+  rw [Nat.multiplicity_mul (pow_ne_zero a (by norm_num : (2 : ℕ) ≠ 0)) hX0,
+    Nat.multiplicity_mul (pow_ne_zero b (by norm_num : (2 : ℕ) ≠ 0)) hY0,
+    Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hX2,
+    multiplicity_eq_zero_of_not_dvd hY2] at h1
   omega
 
 private theorem f4Arith_S_odd {f : ℕ} (hf : 1 ≤ f) :

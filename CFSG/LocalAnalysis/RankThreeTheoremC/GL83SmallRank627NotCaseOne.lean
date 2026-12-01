@@ -119,7 +119,7 @@ private theorem IsFourGroupAt.map {M B : Subgroup G} {y : G} {V : Subgroup G}
       rw [mem_centralizer_singleton_iff]
       have := mem_centralizer_singleton_iff.mp (hSy hs)
       apply φ.injective
-      simpa using this
+      simpa using this.eq
     rcases h.le_or_le _ h1 h2 (hBS S hSB) with h4 | h4
     · left
       have := map_mono (f := φ.toMonoidHom) h4

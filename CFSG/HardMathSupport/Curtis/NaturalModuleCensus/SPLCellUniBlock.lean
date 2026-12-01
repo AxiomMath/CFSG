@@ -282,7 +282,7 @@ theorem minpoly_eq_of_pow_scalar_irreducible [Nonempty (Fin n)] {p : ℕ} (hp : 
     (hc : ∀ b : K, b ^ p ≠ (c : K)) {y : GL (Fin n) K}
     (hyp : y ^ p = GeneralLinearGroup.scalar (Fin n) c) :
     minpoly K (Matrix.toLin' (y : Matrix (Fin n) (Fin n) K)) = X ^ p - C (c : K) := by
-  have hirr : Irreducible (X ^ p - C (c : K)) := X_pow_sub_C_irreducible_of_prime hp hc
+  have hirr : Irreducible (X ^ p - C (c : K)) := irreducible_X_pow_sub_C_of_prime hp hc
   have hMp : (y : Matrix (Fin n) (Fin n) K) ^ p =
       algebraMap K (Matrix (Fin n) (Fin n) K) (c : K) := by
     have h1 : ((y ^ p : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
@@ -322,7 +322,7 @@ theorem not_isSolvable_autFix_of_scalar_pow_irreducible {p : ℕ} (hp : p.Prime)
       Module.End K (Fin n → K)) = X ^ p - C (c : K) := by
     rw [hX]
     exact minpoly_eq_of_pow_scalar_irreducible hp hc hyp
-  have hirr : Irreducible (X ^ p - C (c : K)) := X_pow_sub_C_irreducible_of_prime hp hc
+  have hirr : Irreducible (X ^ p - C (c : K)) := irreducible_X_pow_sub_C_of_prime hp hc
   have hmem : (X ^ p - C (c : K)) ∈ primaryFactors ((toLinU h n y :
       LinearMap.GeneralLinearGroup K (Fin n → K)) : Module.End K (Fin n → K)) :=
     mem_primaryFactors.mpr ⟨hirr, monic_X_pow_sub_C _ hp.ne_zero, by rw [hmin]⟩
@@ -338,7 +338,7 @@ theorem not_isSolvable_autFix_of_scalar_pow_irreducible {p : ℕ} (hp : p.Prime)
       Module.End K (Fin n → K)) (a : K[X]) ≤ p * 1 := Nat.mul_le_mul_left p (by omega)
     omega
   have hQ : 8 ≤ ℓ ^ (f * (a : K[X]).natDegree) := by
-    have hd : (a : K[X]).natDegree = p := natDegree_X_pow_sub_C
+    have hd : (a : K[X]).natDegree = p := by rw [natDegree_X_pow_sub_C]
     rw [hd]
     calc 8 = 2 ^ 3 := by norm_num
       _ ≤ 2 ^ (f * p) := Nat.pow_le_pow_right (by norm_num) (by nlinarith [h.one_le])
@@ -369,7 +369,7 @@ theorem isCyclic_centralizer_of_scalar_pow_irreducible [Finite K] {p : ℕ} (hp 
   have hmin : minpoly K (x : Module.End K (Fin n → K)) = X ^ p - C (c : K) := by
     rw [hX]
     exact minpoly_eq_of_pow_scalar_irreducible hp hc hyp
-  have hirr : Irreducible (X ^ p - C (c : K)) := X_pow_sub_C_irreducible_of_prime hp hc
+  have hirr : Irreducible (X ^ p - C (c : K)) := irreducible_X_pow_sub_C_of_prime hp hc
   have hmem : (X ^ p - C (c : K)) ∈ primaryFactors (x : Module.End K (Fin n → K)) :=
     mem_primaryFactors.mpr ⟨hirr, monic_X_pow_sub_C _ hp.ne_zero, by rw [hmin]⟩
   let a : primaryFactors (x : Module.End K (Fin n → K)) := ⟨_, hmem⟩

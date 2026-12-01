@@ -24,10 +24,12 @@ theorem lyThreeInvStar_thm :
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hconj : ∀ u v : X, orderOf u = 2 → orderOf v = 2 → IsConj u v := fun u v hu hv =>
     isConj_of_equiv_of_involutions eT (fun u v hu hv => ly_isConj_of_involutions hu hv) hu hv
-  have e1 : X ≃* CFSG.Sporadic.Ly.J := eT.trans CFSG.Sporadic.Ly.lyEquivJ
+  have e1 : X ≃* CFSG.Sporadic.Ly.J Certificates.certificate3085.lySeed :=
+    eT.trans (CFSG.Sporadic.Ly.lyEquivJ Certificates.certificate3085.lySeed)
   have hD := CFSG.Sporadic.Ly.two_weight_rels
   have ha2 := CFSG.Sporadic.Ly.orderOf_a
-  have h38 := @CFSG.GroupTheory.TwoWeights.star_of_model X CFSG.Sporadic.Ly.J instX instF
+  have h38 := @CFSG.GroupTheory.TwoWeights.star_of_model X
+    (CFSG.Sporadic.Ly.J Certificates.certificate3085.lySeed) instX instF
     inferInstance e1 hconj hfact _ _ _ _ _ _ ha2 hD A W hA τ hτA hτ2 hτc hW hW1 hAW hC
   rw [hcardX] at h38
   norm_num at h38

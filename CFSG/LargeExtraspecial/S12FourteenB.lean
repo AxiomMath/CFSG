@@ -28,9 +28,9 @@ variable {G : Type u} [Group G] [Finite G] (S : Setting G)
   mul_mem' {x y} hx hy := by
     refine ⟨?_, fun w hw => ?_⟩
     · change ((x * y : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) _ = _
-      rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hy.1, hx.1]
+      rw [Subgroup.coe_mul, mul_apply_eq_comp, hy.1, hx.1]
     · change ((x * y : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w - w ∈ _
-      rw [Subgroup.coe_mul, LinearEquiv.mul_apply]
+      rw [Subgroup.coe_mul, mul_apply_eq_comp]
       have hyw := hy.2 w hw
       have hyW : (y : S.Qt ≃ₗ[ZMod 2] S.Qt) w ∈ S.innerSp12 g := by
         have := (S.innerSp12 g).add_mem hw ((le_sup_right : _ ≤ S.innerSp12 g) hyw)
@@ -107,7 +107,7 @@ theorem mem_unipSub12_of_mem_Ebar12 {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
   obtain ⟨h, hh⟩ := hline u' hu' hu'0
   obtain ⟨hx', hx'e⟩ := Xbar12_le_Mbar hx
   have hue : u = ((S.ρ (hx' * h) : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) := by
-    rw [map_mul, Subgroup.coe_mul, LinearEquiv.mul_apply, hh, ← hu'e, hx'e]
+    rw [map_mul, Subgroup.coe_mul, mul_apply_eq_comp, hh, ← hu'e, hx'e]
     rfl
   have := hinter (hx' * h) (hue ▸ huW)
   rw [← hue] at this
@@ -122,7 +122,7 @@ theorem fix_of_mem_unipSub12 {g : G} {y : S.O} (hy : y ∈ S.unipSub12 g)
     rw [hc]
     abel
   have hy2 : ((y ^ 2 : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w = w := by
-    rw [pow_two, Subgroup.coe_mul, LinearEquiv.mul_apply, hy1, map_add, map_smul, hy.1, hy1,
+    rw [pow_two, Subgroup.coe_mul, mul_apply_eq_comp, hy1, map_add, map_smul, hy.1, hy1,
       add_assoc, ← add_smul, OrthoF2.zmod2_add_self c, zero_smul, add_zero]
   have hpow : ∀ k : ℕ, ((y ^ (2 * k) : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w = w := by
     intro k
@@ -130,7 +130,7 @@ theorem fix_of_mem_unipSub12 {g : G} {y : S.O} (hy : y ∈ S.unipSub12 g)
     | zero => rfl
     | succ k ih =>
       rw [show 2 * (k + 1) = 2 * k + 2 by ring, pow_add, Subgroup.coe_mul,
-        LinearEquiv.mul_apply, hy2, ih]
+        mul_apply_eq_comp, hy2, ih]
   obtain ⟨k, hk⟩ := hodd
   have h1 : y ^ (2 * k + 1) = 1 := by rw [← hk]; exact pow_orderOf_eq_one y
   have := hpow k
@@ -138,7 +138,7 @@ theorem fix_of_mem_unipSub12 {g : G} {y : S.O} (hy : y ∈ S.unipSub12 g)
       = (y : S.Qt ≃ₗ[ZMod 2] S.Qt) (((y ^ (2 * k) : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w) := by
         rw [this]
     _ = ((y ^ (2 * k + 1) : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w := by
-        rw [pow_succ', Subgroup.coe_mul, LinearEquiv.mul_apply]
+        rw [pow_succ', Subgroup.coe_mul, mul_apply_eq_comp]
     _ = w := by rw [h1]; rfl
 
 structure S12Case2Data (S : Setting G) (g : G) (t : S.O) : Prop where

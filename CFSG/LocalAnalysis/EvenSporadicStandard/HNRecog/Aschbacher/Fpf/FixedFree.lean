@@ -38,7 +38,7 @@ private theorem fixedFree_of_conj (ρ : A5 →* (V ≃ₗ[ZMod 2] V))
       intro n
       induction n with
       | zero => simp
-      | succ n ih => rw [pow_succ, LinearEquiv.mul_apply, h2, ih]
+      | succ n ih => rw [pow_succ, mul_apply_eq_comp, h2, ih]
     have hα_eq : ρ a₀ = (ρ a₀ ^ 2) ^ 3 := by
       have h6 : (ρ a₀) ^ 6 = ρ a₀ := by
         change (ρ a₀) ^ (5 + 1) = ρ a₀

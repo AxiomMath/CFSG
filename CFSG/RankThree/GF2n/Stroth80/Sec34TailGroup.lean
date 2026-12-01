@@ -61,7 +61,7 @@ private theorem mem_range_of_eichler {T : M₀.E →ₗ[K] M₀.E} (hT : ∀ e, 
       rintro rfl
       exact hTy₀ (by rw [hc₀, zero_smul, add_zero])
     exact ⟨c₀⁻¹ • y₀, by
-      rw [map_smul, LinearMap.sub_apply, Module.End.one_apply, hc₀, add_sub_cancel_left,
+      rw [map_smul, LinearMap.sub_apply, one_apply_eq_self, hc₀, add_sub_cancel_left,
         smul_smul, inv_mul_cancel₀ hc₀0, one_smul]⟩
 
 private theorem not_smul_of_mem_range {T : M₀.E →ₗ[K] M₀.E} (hT : ∀ e, M₀.Qf (T e) = M₀.Qf e)
@@ -75,7 +75,7 @@ private theorem not_smul_of_mem_range {T : M₀.E →ₗ[K] M₀.E} (hT : ∀ e,
   rw [hμ, one_smul] at hTb
   obtain ⟨f, hf⟩ := hb'R
   apply hbb'
-  rw [← hf, LinearMap.sub_apply, Module.End.one_apply, map_sub, ← Tim79.QuadModel.B_iso hT b f,
+  rw [← hf, LinearMap.sub_apply, one_apply_eq_self, map_sub, ← Tim79.QuadModel.B_iso hT b f,
     hTb, sub_self]
 
 end Model

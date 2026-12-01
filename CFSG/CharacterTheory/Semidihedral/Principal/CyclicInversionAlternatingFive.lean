@@ -111,7 +111,8 @@ theorem eq_of_eq_gen (f g : alternatingGroup (Fin 5) →* alternatingGroup (Fin 
     rcases hcases with h1 | h2
     · exact Subgroup.index_eq_one.mp h1
     · have : E.Normal := Subgroup.normal_of_index_eq_two h2
-      rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal E with hbot | htop
+      rcases alternatingGroup.normal_subgroup_eq_bot_or_eq_top (α := Fin 5) (by simp) (N := E) with
+        hbot | htop
       · exact absurd ((Subgroup.mem_bot).mp (hbot ▸ hxE)) hx1
       · exact htop
   refine MonoidHom.ext fun a => ?_

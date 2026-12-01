@@ -167,7 +167,8 @@ theorem three_le_pRank_centralizer_orthogonal (hp5 : 5 ≤ p) (hpK : ¬ p ∣ Na
       · have htop : centralizer ({yC} : Set (TauCeti.QuadraticMap.orthogonalGroup
             (resQ Q (B.orthogonal W)))) = ⊤ := by
           refine eq_top_iff.2 fun g _ => ?_
-          rw [Subgroup.mem_centralizer_singleton_iff, hyC1, mul_one, one_mul]
+          rw [Subgroup.mem_centralizer_singleton_iff, hyC1]
+          exact Commute.one_right g
         rw [htop]
         exact le_pRank_orth hp2 hpK he hee hpe1 (resQ Q (B.orthogonal W)) hCnd
           (k := 1) (Or.inl (by omega))

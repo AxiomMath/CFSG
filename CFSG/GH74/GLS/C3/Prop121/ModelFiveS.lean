@@ -176,7 +176,9 @@ theorem card_A9 : Nat.card (alternatingGroup (Fin 9)) = 181440 := by
 theorem isSylowOf_S0A : CFSG.ABGLocalTools.IsSylowOf 2 S0A ⊤ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine CFSG.ABGLocalTools.isSylowOf_of_card le_top ?_
-  rw [card_S0A, Subgroup.card_top, card_A9, Nat.factorization_def _ Nat.prime_two]
-  decide +kernel
+  have hm : multiplicity 2 181440 = 6 :=
+    multiplicity_eq_of_dvd_of_not_dvd (by norm_num) (by norm_num)
+  rw [card_S0A, Subgroup.card_top, card_A9, Nat.factorization_def _ Nat.prime_two, hm]
+  norm_num
 
 end CFSG.GH74.GLS.C3.Prop121

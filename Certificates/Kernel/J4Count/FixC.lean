@@ -146,7 +146,7 @@ theorem card_cent_ge {l r : ℕ} (hl : l < 7) (hr : r < NR l) :
     rw [haa]
 
 theorem sylowP_spec {l : ℕ} (hl : l < 7) {k : ℕ} (hk : nth 0 NP l = 3 ^ k)
-    (hidx : ¬ 3 ∣ Nat.card (Lj l) / nth 0 NP l) [Fact (Nat.Prime 3)] [Finite (Lj l)] :
+    (hidx : ¬ 3 ∣ Nat.card (Lj l) / nth 0 NP l) [Finite (Lj l)] :
     ∃ P : Sylow 3 (Lj l), ∀ x ∈ (P : Subgroup (Lj l)), (x : J) ∈ PE l := by
   have hpos : 0 < nth 0 NP l := by rw [hk]; positivity
   have hcard := card_PJ hl hpos

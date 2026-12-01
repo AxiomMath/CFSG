@@ -86,11 +86,11 @@ theorem antiunitary_eigen (h2 : (2 : K) ≠ 0) {A : Matrix (Fin n) (Fin n) K}
   have hc : IsCompl Vp Vm := isCompl_ker_of_sq_one h2 hTT
   have hp : ∀ v ∈ Vp, A *ᵥ v = v := by
     intro v hv
-    rw [hVp, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+    rw [hVp, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
     exact hv
   have hm : ∀ v ∈ Vm, A *ᵥ v = -v := by
     intro v hv
-    rw [hVm, LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply] at hv
+    rw [hVm, LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self] at hv
     exact eq_neg_of_add_eq_zero_left hv
   set B := stdHermForm h n with hB
   have hiso : ∀ (s : K), (s = 1 ∨ s = -1) → ∀ v w : Fin n → K, A *ᵥ v = s • v →
@@ -201,7 +201,7 @@ theorem exists_paired_unitary_normal_form (h2 : (2 : K) ≠ 0) {m : ℕ}
   · ext c c'
     have e := hgram (finSumFinEquiv.symm c) (finSumFinEquiv.symm c')
     rw [hB, stdHermForm_apply] at e
-    rw [Matrix.mul_apply, one_apply]
+    rw [Matrix.mul_apply, Matrix.one_apply]
     simp only [transpose_apply, map_apply, hH, of_apply]
     rw [e]
     simp only [EmbeddingLike.apply_eq_iff_eq]
@@ -215,12 +215,12 @@ theorem exists_paired_unitary_normal_form (h2 : (2 : K) ≠ 0) {m : ℕ}
     rcases x with j | j
     · simp only [hfv, Sum.elim_inl, Sum.elim_inr, hAf₁, fromBlocks_apply₁₁, fromBlocks_apply₂₁,
         Matrix.zero_apply, mul_zero, Finset.sum_const_zero, zero_add, Matrix.smul_apply,
-        one_apply, smul_eq_mul, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
+        Matrix.one_apply, smul_eq_mul, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
         ↓reduceIte, Pi.smul_apply]
       ring
     · simp only [hfv, Sum.elim_inl, Sum.elim_inr, hAf₂, fromBlocks_apply₁₂, fromBlocks_apply₂₂,
         Matrix.zero_apply, mul_zero, Finset.sum_const_zero, add_zero, Matrix.smul_apply,
-        one_apply, smul_eq_mul, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
+        Matrix.one_apply, smul_eq_mul, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
         ↓reduceIte, Pi.smul_apply]
       ring
 

@@ -69,7 +69,12 @@ theorem IsDecP.mIdx_uK_sup (S : Setting146 G T M) {PQ : Subgroup G} (hred : IsRe
     rw [e1, e2, hcard]
   have hne : (quasithinOmegaOneCenter T).relIndex (uHi T M H H₁) ≠ 0 := Subgroup.index_ne_zero_of_finite
   unfold mIdx at *
-  rw [← h.dir_sup, hmul, ← hr, padicValNat.mul hne hne]
+  have hmulv : padicValNat 2 ((quasithinOmegaOneCenter T).relIndex (uHi T M H H₁) *
+      (quasithinOmegaOneCenter T).relIndex (uHi T M H H₁)) =
+      padicValNat 2 ((quasithinOmegaOneCenter T).relIndex (uHi T M H H₁)) + padicValNat 2 ((quasithinOmegaOneCenter T).relIndex (uHi T M H H₁)) := by
+    simp only [Nat.padicValNat_def]
+    exact Nat.multiplicity_mul (p := 2) hne hne
+  rw [← h.dir_sup, hmul, ← hr, hmulv]
   have h1 := h.rank₁
   rcases hp with rfl | rfl
   · rcases h1.2 rfl with h3 | h3

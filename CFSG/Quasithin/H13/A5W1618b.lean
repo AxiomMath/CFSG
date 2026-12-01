@@ -108,7 +108,7 @@ theorem closure_unip_wel :
         coe_unip, coe_lunip]
       ext i j
       fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-      all_goals (try field_simp)
+      all_goals field_simp
       all_goals (first | linear_combination hdet | linear_combination -hdet | ring1)
     rw [e]
     exact S.mul_mem (S.mul_mem (hu _) (hl _)) (hu _)

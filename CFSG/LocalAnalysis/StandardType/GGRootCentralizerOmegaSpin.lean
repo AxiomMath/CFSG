@@ -53,7 +53,7 @@ theorem centralizer_le_ggOTwoPrime_of_injective {U G : Type*} [Group U] [Group G
   have hφy : φ y ∈ centralizer {φ x} ⊓ φ.range := by
     refine Subgroup.mem_inf.mpr ⟨?_, y, rfl⟩
     rw [mem_centralizer_singleton_iff] at hy ⊢
-    rw [← map_mul, hy, map_mul]
+    exact hy.map φ
   obtain ⟨y', hy', hyy'⟩ := hle (h hφy)
   rwa [hφ hyy'] at hy'
 

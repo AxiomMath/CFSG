@@ -30,8 +30,8 @@ theorem factorization_two_mul_card_mulAut_F4_two [Finite K] [CharP K ReeTag.F4.p
   have hK' : Nat.card K = 2 ^ 1 := by rw [pow_one]; exact hK
   rw [card_mulAut_F4 le_rfl K hK', CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_F4, hK,
     ordF4_two_eq, show 2 * (2 ^ 24 * 197358525 * (2 * 1)) = 2 ^ 26 * 197358525 by norm_num,
-    Nat.factorization_def _ Nat.prime_two, padicValNat.mul (by positivity) (by norm_num),
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by decide)]
+    Nat.factorization_def _ Nat.prime_two, Nat.multiplicity_mul (by positivity) (by norm_num),
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by decide)]
 
 theorem twenty_le_factorization_card_fixedSubgroup_F4_two [Finite K] [CharP K 2]
     (hK : Nat.card K = 2) {w : adjointGroup .F4 K} (hθ : MulAut.conj w * MulAut.conj w = 1)

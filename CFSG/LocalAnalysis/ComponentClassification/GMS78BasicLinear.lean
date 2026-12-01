@@ -27,7 +27,7 @@ theorem card_fix_semilinear_le {K : Type*} [Field K] [Finite K] (θ : K →+* K)
       field_simp
     · intro b b' hbb
       have h1 : b.1 / b₀ = b'.1 / b₀ := congrArg Subtype.val hbb
-      exact Subtype.ext ((div_left_inj' hb₀).mp h1)
+      exact Subtype.ext ((div_left_inj₀ hb₀).mp h1)
   · push Not at h
     have hle : Nat.card {b : K // lam * θ b = b} ≤ 1 := by
       rw [Finite.card_le_one_iff_subsingleton]

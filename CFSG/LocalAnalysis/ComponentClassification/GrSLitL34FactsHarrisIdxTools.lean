@@ -276,7 +276,7 @@ theorem eq_one_of_mul_inv_mem_center [Group.IsPerfect Y] {α : MulAut Y}
           _ = α a * (a⁻¹ * (α b * b⁻¹)) := by
               rw [(mem_center_iff.mp (h b) a⁻¹).symm]
           _ = α a * a⁻¹ * (α b * b⁻¹) := by group) }
-  have hker : commutator Y ≤ c.ker := Abelianization.commutator_subset_ker c
+  have hker : commutator Y ≤ c.ker := Group.Abelianization.commutator_le_ker c
   rw [Group.IsPerfect.commutator_eq_top] at hker
   ext y
   have hy : c y = 1 := hker (mem_top y)

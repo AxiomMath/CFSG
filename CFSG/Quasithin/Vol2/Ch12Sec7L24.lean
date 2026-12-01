@@ -329,7 +329,7 @@ theorem lemma12_7_24_of (h1222 : Stmt12_2_2) (h2 : Lemma12_7_2) (h10 : Lemma12_7
     have h1 := Subgroup.relIndex_mul_card (H := Uj) (K := V)
     rw [inf_of_le_left hUjV, hcard, hV64] at h1
     have h8 : Uj.relIndex V = 2 ^ 3 := by omega
-    rw [E3.mQuot, h8, padicValNat.prime_pow]
+    rw [E3.mQuot, h8, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hpow : ∀ x ∈ M ⊓ Subgroup.centralizer (Uj : Set G),
       ∃ k : ℕ, x ^ 2 ^ k ∈ M ⊓ Subgroup.centralizer (V : Set G) := by
     intro x hx

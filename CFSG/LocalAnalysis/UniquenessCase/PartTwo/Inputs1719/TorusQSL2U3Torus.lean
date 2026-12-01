@@ -59,7 +59,7 @@ private theorem l2u3_card_u3 {X : Type} [Group X] {n : ℕ} (heven : Even n)
   have hg : Nat.gcd 3 (2 ^ n + 1) = 1 := by
     have := CFSG.two_pow_mod_three_of_even heven
     rw [Nat.gcd_rec, show (2 ^ n + 1) % 3 = 2 by omega]
-    all_goals norm_num
+    norm_num
   rw [hg, mul_one] at hc
   rw [hc]
   obtain ⟨k, hk⟩ := l2u3_two_pow_eq n

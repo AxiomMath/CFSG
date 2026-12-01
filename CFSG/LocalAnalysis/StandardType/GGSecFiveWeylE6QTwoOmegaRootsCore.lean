@@ -151,7 +151,7 @@ theorem rootRefl_mem_of_dich (hP : ∀ i j, α i (h j) = (CartanMatrix.E 6 i j :
       have hrr : rootRefl (B := B) u hu * rootRefl (B := B) u hu = 1 := by
         apply LinearEquiv.ext
         intro z
-        rw [LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp]
         exact rootRefl_involutive u hu z
       have hinv : (rootRefl (B := B) u hu)⁻¹ = rootRefl (B := B) u hu :=
         inv_eq_of_mul_eq_one_right hrr

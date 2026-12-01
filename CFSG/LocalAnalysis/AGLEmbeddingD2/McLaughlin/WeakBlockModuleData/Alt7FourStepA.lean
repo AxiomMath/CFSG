@@ -54,7 +54,7 @@ theorem sa_of_irr [Finite W] (ρ : Representation (ZMod 2) G W) {L : Subgroup G}
   refine ⟨(l' : G), Subgroup.mem_subgroupOf.1 hl', fun u hu => ?_⟩
   have hdec : (⟨γ, hγ⟩ : ↥N) = l' * (l'⁻¹ * ⟨γ, hγ⟩) := by group
   have h1 : ρ' (⟨γ, hγ⟩ : ↥N) ⟨u, hu⟩ = ρ' l' ⟨u, hu⟩ := by
-    conv_lhs => rw [hdec, map_mul, Module.End.mul_apply, hc]
+    conv_lhs => rw [hdec, map_mul, mul_apply_eq_comp, hc]
     rfl
   exact congrArg Subtype.val h1
 

@@ -26,7 +26,8 @@ private def dslgRestrict {G H : Type} [Group G] [Group H] {P : Subgroup G} {M : 
     have h := congrArg Subtype.val (map_mul e ⟨x.1, hK x.2⟩ ⟨y.1, hK y.2⟩)
     exact h
 
-theorem leafL34Glue [DSLeaf LeafL34DC] : LeafL34Glue := by
+theorem leafL34Glue (hDC : DSLeaf LeafL34DC) : LeafL34Glue := by
+  have := hDC
   intro Mdl hMdl G _ _ P1 P2 S Q1 Q2 ψ₁ ψ₂ hSP1 hSP2 hQ1S hQ2P hQ1e hQ1c hne hS1 hS2 hB1 hB2 hQ1 hQ2
   have hQ1P2 : Q1 ≤ P2 := hQ1S.trans hSP2
   let ι₂ : ↥P2 →* Mdl.Y := Mdl.M2.subtype.comp (ψ₂ : ↥P2 ≃* ↥Mdl.M2).toMonoidHom
@@ -117,7 +118,7 @@ theorem leafL34Glue [DSLeaf LeafL34DC] : LeafL34Glue := by
     obtain ⟨z, rfl⟩ := βψ₁.surjective b
     rw [hγz z]
     exact (hQ1 ⟨(z : G), z.2.1⟩).symm.trans (hKEY ⟨(z : G), z.2.2⟩)
-  obtain ⟨a₁, a₂, hA1, hA2, hA3⟩ := l34_dc Mdl hMdl γ hσ
+  obtain ⟨a₁, a₂, hA1, hA2, hA3⟩ := l34_dc hDC Mdl hMdl γ hσ
   let A₁ : ↥(Mdl.M1 ⊓ Mdl.M2) ≃* ↥(Mdl.M1 ⊓ Mdl.M2) :=
     dslgRestrict a₁ (inf_le_left : Mdl.M1 ⊓ Mdl.M2 ≤ Mdl.M1) (inf_le_left : Mdl.M1 ⊓ Mdl.M2 ≤ Mdl.M1)
       (by

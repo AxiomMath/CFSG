@@ -140,7 +140,7 @@ theorem unitary_matrix_core (hℓ3 : ℓ ≠ 3) {A Ba Bb : GL (Fin n) K}
     have e : (glA A : Module.End K (Fin n → K)) v =
         (g₀ : Module.End K (Fin n → K)) ((c' : K) • v) := by
       conv_lhs => rw [hAeq]
-      simp only [Units.val_mul, Module.End.mul_apply]
+      simp only [Units.val_mul, mul_apply_eq_comp]
       congr 1
       ext i
       simp [glA, Matrix.GeneralLinearGroup.scalar]

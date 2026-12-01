@@ -64,8 +64,7 @@ theorem exists_five_large_fixed
     change ((rho g) ^ 5) x = x
     rw [← map_pow,hg5,map_one]
     rfl
-  have hm5 := Equiv.Perm.card_fixedPoints_modEq (f := a) (p := 5) (n := 1)
-    (by simpa only [pow_one] using ha)
+  have hm5 := Equiv.Perm.card_fixedPoints_modEq (f := a) (p := 5) (n := 1) ha
   change Fintype.card F % 5 = Fintype.card (Function.fixedPoints (rho g)) % 5 at hm5
   rw [← Nat.card_eq_fintype_card,← Nat.card_eq_fintype_card,hF] at hm5
   let b : Function.End X := g.val.val.toFun
@@ -74,8 +73,7 @@ theorem exists_five_large_fixed
     change (g ^ 5).val.val x = x
     rw [hg5]
     rfl
-  have hglobalMod := Equiv.Perm.card_fixedPoints_modEq (f := b) (p := 5) (n := 1)
-    (by simpa only [pow_one] using hb)
+  have hglobalMod := Equiv.Perm.card_fixedPoints_modEq (f := b) (p := 5) (n := 1) hb
   change Fintype.card X % 5 = Fintype.card (Function.fixedPoints g.val.val) % 5 at hglobalMod
   rw [hcard,← Nat.card_eq_fintype_card] at hglobalMod
   have hgperm : orderOf g.val.val = 5 := (Subgroup.orderOf_coe g.val).trans hgP
@@ -119,8 +117,7 @@ theorem not_dvd_ambient_of_five_fixed_le
     change (g ^ 7).val x = x
     rw [← hg,pow_orderOf_eq_one]
     rfl
-  have hm := Equiv.Perm.card_fixedPoints_modEq (f := a) (p := 7) (n := 1)
-    (by simpa only [pow_one] using ha)
+  have hm := Equiv.Perm.card_fixedPoints_modEq (f := a) (p := 7) (n := 1) ha
   change Fintype.card X % 7 = Fintype.card (Function.fixedPoints g.val) % 7 at hm
   rw [hcard,← Nat.card_eq_fintype_card] at hm
   have hf : 5 ≤ (Function.fixedPoints g.val).ncard := by

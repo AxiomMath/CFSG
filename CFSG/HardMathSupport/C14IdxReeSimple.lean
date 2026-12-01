@@ -136,8 +136,8 @@ private lemma reeTwist_smul_relation
             (w • ReeTag.F4.dualRoot δ)) := by
         rw [smul_smul, smul_smul]
         congr 1
-        all_goals congr 1
-        all_goals ring
+        congr 1
+        ring
   have h2 : (2 : ℤ) •
       ((ReeTag.F4.quadForm γ * ReeTag.F4.quadForm δ) • T β) =
       (2 : ℤ) •

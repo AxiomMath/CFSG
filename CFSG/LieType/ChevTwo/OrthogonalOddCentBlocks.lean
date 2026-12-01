@@ -271,7 +271,7 @@ theorem fixes_primaryComponent (q : QuadraticForm (ZMod 2) V) {p : ℕ} {x : V �
     refine mem_fixedSub.mpr fun φ hφ => ?_
     rw [← hab]
     have h2 := mem_fixedSub.mp ha _ (inv_mul_mul_mem_of_normal hN hNn hg hφ)
-    simp only [LinearEquiv.mul_apply, LinearEquiv.coe_inv] at h2
+    simp only [mul_apply_eq_comp, LinearEquiv.coe_inv] at h2
     calc φ (g (ι a : V)) = g (g.symm (φ (g (ι a : V)))) := (g.apply_symm_apply _).symm
       _ = g (ι a : V) := by rw [h2]
   have htop := eq_top_of_monomial_invariant (u := Units.mk0 _ hlam0) hlam1

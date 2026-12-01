@@ -102,13 +102,13 @@ theorem centralizer_comap_eq_map_torus (g P : GL2 F) (a : Fˣ) (hP : g = P * J F
   have hTorus : y' ∈ Torus F a ↔
       SpecialLinearGroup.toGL y' * J F a = J F a * SpecialLinearGroup.toGL y' := by
     change SpecialLinearGroup.toGL y' ∈ Subgroup.centralizer {J F a} ↔ _
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   rw [hTorus, slConjugation_toGL, hP]
   have e1 : P * SpecialLinearGroup.toGL y' * P⁻¹ * (P * J F a * P⁻¹) =
       P * (SpecialLinearGroup.toGL y' * J F a) * P⁻¹ := by group
   have e2 : P * J F a * P⁻¹ * (P * SpecialLinearGroup.toGL y' * P⁻¹) =
       P * (J F a * SpecialLinearGroup.toGL y') * P⁻¹ := by group
-  rw [e1, e2, mul_left_inj, mul_right_inj]
+  rw [commute_iff_eq, e1, e2, mul_left_inj, mul_right_inj]
 
 end CFSG.GH74.GLS.IVK.L2Torus
 

@@ -94,7 +94,7 @@ theorem Setup6Irr.eq_layerIn_sup {G S L : Subgroup (GLV V)} (h : Setup6Irr G S L
     refine (Subgroup.closure_le _).mpr ?_
     rintro _ ⟨γ, hγ, l, hl, rfl⟩
     obtain ⟨l₀, hl₀, rfl⟩ := hL hl
-    exact ⟨⟨γ, hγ⟩ * l₀ * ⟨γ, hγ⟩⁻¹, Subgroup.Normal.conj_mem inferInstance l₀ hl₀ ⟨γ, hγ⟩,
+    exact ⟨⟨γ, hγ⟩ * l₀ * ⟨γ, hγ⟩⁻¹, Subgroup.Normal.conj_mem l₀ hl₀ ⟨γ, hγ⟩,
       by simp⟩
   exact le_antisymm (h.gen.le.trans (sup_le_sup_right hnc S))
     (sup_le (Subgroup.map_subtype_le _) h.S_le)

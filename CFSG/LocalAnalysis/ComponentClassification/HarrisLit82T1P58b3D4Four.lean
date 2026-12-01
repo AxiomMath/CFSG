@@ -60,7 +60,7 @@ theorem false_of_blockFactor (hK3 : Nat.card K = 3) {J I : Finset (Fin d)}
     exact Subtype.ext hA''
   have hρx : ∀ A' : SL(2, K), ρ A' ∈ centralizer ({x} : Set _) := by
     intro A'
-    rw [hρdef, blockFactorP_apply, mem_centralizer_singleton_iff, hx, ← map_mul, ← map_mul]
+    rw [hρdef, blockFactorP_apply, mem_centralizer_singleton_iff, commute_iff_eq, hx, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (commute_sign_of_mem hw J I hI (blockFactor_mem hw Φ ρ₀ A'))
   set C : Subgroup (StatedProj (matrixDerived (oQ (diagGL hw)))) :=

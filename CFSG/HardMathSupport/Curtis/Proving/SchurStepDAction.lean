@@ -85,7 +85,7 @@ theorem rhoLin_comm {L : Subgroup G} [Fact (IsShort2 L)] {a l : G}
   apply LinearMap.ext
   intro v
   obtain ⟨u, rfl⟩ := piU_surj v
-  simp only [Module.End.mul_apply, rhoLin_piU, hcomm]
+  simp only [mul_apply_eq_comp, rhoLin_piU, hcomm]
 
 theorem mem_blockZ_of_piU_eq {L : Subgroup G} {x u : G} (hx : x ∈ blockU L) (hu : u ∈ blockU L)
     (h : piU L ⟨x, hx⟩ = piU L ⟨u, hu⟩) : x⁻¹ * u ∈ blockZ L := by

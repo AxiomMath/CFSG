@@ -15,43 +15,51 @@ theorem padicValNat_add_le {x j : ℕ} (hx1 : 1 < x) (hx : Odd x) (hj : 1 ≤ j)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hx2 : ¬ 2 ∣ x := fun h => (Nat.not_even_iff_odd.mpr hx) (even_iff_two_dvd.mpr h)
   have hev : Even (2 ^ j) := (Nat.even_pow' (by omega)).mpr even_two
-  have h := padicValNat.pow_two_sub_one hx1 hx2 (pow_ne_zero j two_ne_zero) hev
-  rw [padicValNat.prime_pow] at h
+  simp only [Nat.padicValNat_def]
+  have h := Nat.multiplicity_pow_two_sub_one hx1 hx2 (pow_ne_zero j two_ne_zero) hev
+  rw [Nat.multiplicity_prime_pow] at h
   obtain ⟨k, rfl⟩ := hx
-  have h1 : 1 ≤ padicValNat 2 (2 * k + 1 + 1) :=
-    one_le_padicValNat_of_dvd (by omega) ⟨k + 1, by ring⟩
-  have h2 : 1 ≤ padicValNat 2 (2 * k + 1 - 1) :=
-    one_le_padicValNat_of_dvd (by omega) ⟨k, by omega⟩
+  have h1 : 1 ≤ multiplicity 2 (2 * k + 1 + 1) :=
+    one_le_multiplicity_of_dvd (by omega) ⟨k + 1, by ring⟩
+  have h2 : 1 ≤ multiplicity 2 (2 * k + 1 - 1) :=
+    one_le_multiplicity_of_dvd (by omega) ⟨k, by omega⟩
   omega
 
 theorem padicValNat_sq_add_one {x : ℕ} (hx : Odd x) : padicValNat 2 (x ^ 2 + 1) = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, rfl⟩ := hx
   have e : (2 * k + 1) ^ 2 + 1 = 2 * (2 * k ^ 2 + 2 * k + 1) := by ring
-  rw [e, padicValNat.mul (by norm_num) (by omega), padicValNat.self (by norm_num),
-    padicValNat.eq_zero_of_not_dvd (by omega)]
+  rw [Nat.padicValNat_def, e, Nat.multiplicity_mul (by norm_num) (by omega),
+    Nat.multiplicity_self (by norm_num), multiplicity_eq_zero_of_not_dvd (by omega)]
 
 theorem three_le_padicValNat {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     3 ≤ padicValNat 2 (p + 1) + padicValNat 2 (p - 1) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hp3 : 3 ≤ p := by have := hp.two_le; omega
+  simp only [Nat.padicValNat_def]
   obtain ⟨k, hk⟩ := hp.odd_of_ne_two hp2
   rcases Nat.even_or_odd k with ⟨m, hm⟩ | ⟨m, hm⟩
-  · have h1 : 2 ≤ padicValNat 2 (p - 1) :=
-      (padicValNat_dvd_iff_le (by omega)).mp ⟨m, by rw [hk, hm]; ring_nf; omega⟩
-    have h2 : 1 ≤ padicValNat 2 (p + 1) := one_le_padicValNat_of_dvd (by omega) ⟨k + 1, by omega⟩
+  · have h1 : 2 ≤ multiplicity 2 (p - 1) :=
+      (multiplicity_dvd_iff_le (p := 2) (a := p - 1) (n := 2) (by omega)).mp
+        ⟨m, by rw [hk, hm]; ring_nf; omega⟩
+    have h2 : 1 ≤ multiplicity 2 (p + 1) :=
+      one_le_multiplicity_of_dvd (by omega) ⟨k + 1, by omega⟩
     omega
-  · have h1 : 2 ≤ padicValNat 2 (p + 1) :=
-      (padicValNat_dvd_iff_le (by omega)).mp ⟨m + 1, by rw [hk, hm]; ring⟩
-    have h2 : 1 ≤ padicValNat 2 (p - 1) := one_le_padicValNat_of_dvd (by omega) ⟨k, by omega⟩
+  · have h1 : 2 ≤ multiplicity 2 (p + 1) :=
+      (multiplicity_dvd_iff_le (p := 2) (a := p + 1) (n := 2) (by omega)).mp
+        ⟨m + 1, by rw [hk, hm]; ring⟩
+    have h2 : 1 ≤ multiplicity 2 (p - 1) :=
+      one_le_multiplicity_of_dvd (by omega) ⟨k, by omega⟩
     omega
 
 theorem padicValNat_two_mul_add_two_le {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) :
     padicValNat 2 (2 * f) + 2 ≤ padicValNat 2 (p ^ (2 * f) - 1) := by
+  simp only [Nat.padicValNat_def]
   have hx2 : ¬ 2 ∣ p := fun h =>
     (Nat.not_even_iff_odd.mpr (hp.odd_of_ne_two hp2)) (even_iff_two_dvd.mpr h)
-  have h := padicValNat.pow_two_sub_one hp.one_lt hx2 (by omega : 2 * f ≠ 0) (even_two_mul f)
+  have h := Nat.multiplicity_pow_two_sub_one hp.one_lt hx2 (by omega : 2 * f ≠ 0) (even_two_mul f)
   have h3 := three_le_padicValNat hp hp2
+  simp only [Nat.padicValNat_def] at h3
   omega
 
 theorem two_pow_mul_le {p f d j : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
@@ -81,7 +89,9 @@ theorem two_pow_mul_le {p f d j : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 �
 theorem four_mul_le {p f j : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
     (hj : 2 ^ j ∣ 2 * f) : 4 * 2 ^ j ≤ 2 ^ padicValNat 2 (p ^ (2 * f) - 1) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : j ≤ padicValNat 2 (2 * f) := (padicValNat_dvd_iff_le (by omega)).mp hj
+  have h1 : j ≤ padicValNat 2 (2 * f) := by
+    rw [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le (p := 2) (a := 2 * f) (n := j) (by omega)).mp hj
   have h22 := padicValNat_two_mul_add_two_le hp hp2 hf
   rw [show (4 : ℕ) = 2 ^ 2 by norm_num, ← pow_add]
   exact Nat.pow_le_pow_right (by norm_num) (by omega)

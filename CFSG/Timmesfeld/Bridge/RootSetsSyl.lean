@@ -49,7 +49,7 @@ theorem commute_of_le_normalizer {P M : Subgroup Y} [M.Normal]
   have h1 : m * a * m⁻¹ * a⁻¹ ∈ P :=
     P.mul_mem ((Subgroup.mem_normalizer_iff.1 (hMP hm) a).1 ha) (P.inv_mem ha)
   have h2 : m * a * m⁻¹ * a⁻¹ ∈ M := by
-    have := M.mul_mem hm (Subgroup.Normal.conj_mem inferInstance m⁻¹ (M.inv_mem hm) a)
+    have := M.mul_mem hm (Subgroup.Normal.conj_mem (H := M) m⁻¹ (M.inv_mem hm) a)
     simpa only [mul_assoc] using this
   have h3 : m * a * m⁻¹ * a⁻¹ ∈ P ⊓ M := ⟨h1, h2⟩
   rw [hPM, Subgroup.mem_bot] at h3

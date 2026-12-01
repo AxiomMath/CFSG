@@ -67,9 +67,9 @@ theorem conj_mem_Supp (D : EvenNormPlane K E) (k : Fin 3) (F : Finset (Fin 3))
   rw [conjCoord_inv]
   refine ⟨mul_mem (mul_mem (conjCoord_mem_O D k) hgO) (conjCoord_mem_O D k), fun v => ?_,
     fun v hv hv2 => ?_⟩
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, conjCoord_mem_Ufix_iff, ← hg1,
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, conjCoord_mem_Ufix_iff, ← hg1,
       conjCoord_mem_Ufix_iff]
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp,
       hg2 _ (fun j hj => (conjCoord_coord_eq_zero_iff D k v j).2 (hv j hj)) hv2,
       conjCoord_conjCoord]
 
@@ -124,7 +124,7 @@ theorem conjCoord_comm_matToG (D : EvenNormPlane K E) {k : Fin 3} {M : GL (Fin 3
     (hrow : ∀ l, (M : Matrix (Fin 3) (Fin 3) E) k l = if l = k then 1 else 0) :
     conjCoord D k * matToG K M = matToG K M * conjCoord D k := by
   refine LinearEquiv.ext fun v => Prod.ext (funext fun m => ?_) rfl
-  simp only [LinearEquiv.mul_apply, matToG_apply, conjCoord_apply, Matrix.mulVec, dotProduct]
+  simp only [mul_apply_eq_comp, matToG_apply, conjCoord_apply, Matrix.mulVec, dotProduct]
   by_cases hm : m = k
   · subst hm
     have e : ∀ f : Fin 3 → E, ∑ x, (M : Matrix (Fin 3) (Fin 3) E) m x * f x = f m := fun f => by

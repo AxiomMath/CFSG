@@ -101,7 +101,7 @@ theorem sq_apply_orthF2 {b : V ≃ₗ[ZMod 2] V} (hb3 : b ^ 3 = 1) {W : Submodul
     (b ^ 2) a = a + b a := by
   have h := orbitSum_eq_zero hb3 hbW hfpf haW
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, pow_zero, pow_one,
-    LinearEquiv.coe_one, id_eq] at h
+    FunLike.coe_one_eq_id, id_eq] at h
   rw [← neg_eq_self_orthF2 (a + b a)]
   exact eq_neg_of_add_eq_zero_right h
 
@@ -147,7 +147,7 @@ theorem block_eq_span_pair_orthF2 {b : V ≃ₗ[ZMod 2] V} (hbO : b ∈ TauCeti.
       rintro x (rfl | rfl)
       · exact Submodule.subset_span (Set.mem_insert_of_mem _ rfl)
       · show b (b a) ∈ Submodule.span (ZMod 2) {a, b a}
-        rw [← LinearEquiv.mul_apply, ← pow_two, hb2]
+        rw [← mul_apply_eq_comp, ← pow_two, hb2]
         exact Submodule.add_mem _ (Submodule.subset_span (Set.mem_insert _ _))
           (Submodule.subset_span (Set.mem_insert_of_mem _ rfl))
     exact fun w hw => hle hw
@@ -231,14 +231,14 @@ theorem exists_swap_eichler_orthF2 {b₀ b₁ : V ≃ₗ[ZMod 2] V}
   ·
     have hg : b₀ * b₁ ∈ TauCeti.QuadraticMap.orthogonalGroup Q := mul_mem hb₀O hb₁O
     have hge : (b₀ * b₁) e = w := by
-      rw [LinearEquiv.mul_apply, he, map_add, map_add, hfix₀ a₀ ha₀W, hfix₁ _ hba₁, hw]
+      rw [mul_apply_eq_comp, he, map_add, map_add, hfix₀ a₀ ha₀W, hfix₁ _ hba₁, hw]
     have hgw : (b₀ * b₁) w = e + w := by
-      rw [LinearEquiv.mul_apply, hw, map_add, map_add, hfix₀ _ hba₀, hfix₁ _ (hb₁W _ hba₁)]
+      rw [mul_apply_eq_comp, hw, map_add, map_add, hfix₀ _ hba₀, hfix₁ _ (hb₁W _ hba₁)]
       have h0 : b₀ (b₀ a₀) = a₀ + b₀ a₀ := by
-        rw [← LinearEquiv.mul_apply, ← pow_two]
+        rw [← mul_apply_eq_comp, ← pow_two]
         exact sq_apply_orthF2 hb₀3 hb₀W hfpf₀ ha₀W
       have h1 : b₁ (b₁ a₁) = a₁ + b₁ a₁ := by
-        rw [← LinearEquiv.mul_apply, ← pow_two]
+        rw [← mul_apply_eq_comp, ← pow_two]
         exact sq_apply_orthF2 hb₁3 hb₁W hfpf₁ ha₁W
       rw [h0, h1, he]
       abel

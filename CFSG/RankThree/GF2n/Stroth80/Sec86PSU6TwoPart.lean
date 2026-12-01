@@ -19,7 +19,7 @@ theorem psu6TwoPart_holds : PSU6TwoPartStatement := by
   rw [h15]
   have h1q : 1 ≤ 2 ^ f := Nat.one_le_two_pow
   have hqe : Even ((2 ^ f : ℕ) : ℤ) := by
-    rw [Int.even_coe_nat]
+    rw [Int.even_natCast]
     exact Nat.even_pow.mpr ⟨even_two, by omega⟩
   have hneg : Odd (-1 : ℤ) := odd_neg_one
   have hfac : ∀ i ∈ Finset.Icc 2 6, Odd ((((2 ^ f : ℕ) : ℤ) ^ i - (-1) ^ i).toNat) := by
@@ -28,7 +28,7 @@ theorem psu6TwoPart_holds : PSU6TwoPartStatement := by
     have hodd : Odd (((2 ^ f : ℕ) : ℤ) ^ i - (-1) ^ i) :=
       Even.sub_odd (hqe.pow_of_ne_zero (by omega)) hneg.pow
     have hnn := CFSG.Timmesfeld.ClassicalOrders.pow_sub_neg_one_pow_nonneg h1q i
-    rw [← Int.odd_coe_nat, Int.toNat_of_nonneg hnn]
+    rw [← Int.odd_natCast, Int.toNat_of_nonneg hnn]
     exact hodd
   have hPodd : Odd (∏ i ∈ Finset.Icc 2 6, (((2 ^ f : ℕ) : ℤ) ^ i - (-1) ^ i).toNat) :=
     Finset.prod_induction (fun i : ℕ => (((2 ^ f : ℕ) : ℤ) ^ i - (-1) ^ i).toNat)

@@ -91,12 +91,14 @@ theorem card_subgroupOf_centralizer_le {G G' : Type*} [Group G] [Group G'] [Fini
     Nat.card (V.subgroupOf (Subgroup.centralizer {t})) ≤
       Nat.card (Subgroup.centralizer {e ⟨t, ht⟩}) := by
   let f : V.subgroupOf (Subgroup.centralizer {t}) → Subgroup.centralizer {e ⟨t, ht⟩} := fun x =>
-    ⟨e ⟨(x : Subgroup.centralizer {t}), x.2⟩, by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-      congr 1
-      apply Subtype.ext
-      simp only [Subgroup.coe_mul]
-      exact Subgroup.mem_centralizer_singleton_iff.1 (x : Subgroup.centralizer {t}).2⟩
+    ⟨e ⟨((x : Subgroup.centralizer {t}) : G), Subgroup.mem_subgroupOf.mp x.2⟩, by
+      have hcomm : Commute (((x : Subgroup.centralizer {t}) : G)) t :=
+        Subgroup.mem_centralizer_singleton_iff.1 (x : Subgroup.centralizer {t}).2
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      have hV : Commute (⟨((x : Subgroup.centralizer {t}) : G),
+          Subgroup.mem_subgroupOf.mp x.2⟩ : V) ⟨t, ht⟩ :=
+        (commute_map_iff (Subgroup.subtype_injective V)).1 hcomm
+      exact Commute.map hV e⟩
   refine Nat.card_le_card_of_injective f fun a b hab => ?_
   have h1 := congrArg Subtype.val hab
   have h2 := e.injective h1

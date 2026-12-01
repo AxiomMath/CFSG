@@ -51,7 +51,7 @@ theorem ggLin_bar_linear_data
       A.mul_mem (A.inv_mem a.2) b.2
     have hfixU : ∀ u ∈ U', ((a : V ≃ₗ[ZMod p] V)⁻¹ * (b : V ≃ₗ[ZMod p] V)) u = u := by
       intro u hu
-      rw [LinearEquiv.mul_apply, ← hagree u hu]
+      rw [mul_apply_eq_comp, ← hagree u hu]
       exact LinearEquiv.symm_apply_apply (a : V ≃ₗ[ZMod p] V) u
     have h1 : (a : V ≃ₗ[ZMod p] V)⁻¹ * (b : V ≃ₗ[ZMod p] V) = 1 := hfaith _ hmem hfixU
     have hb : (b : V ≃ₗ[ZMod p] V) = (a : V ≃ₗ[ZMod p] V) := by
@@ -199,7 +199,7 @@ theorem ggLin_bar_linear_data
       apply hfaith
       · exact A.mul_mem a.2 a.2
       · intro u hu
-        rw [LinearEquiv.mul_apply, hact u hu, map_neg, hact u hu, neg_neg]
+        rw [mul_apply_eq_comp, hact u hu, map_neg, hact u hu, neg_neg]
     exact heps ⟨(a : V ≃ₗ[ZMod p] V), a.2, hsq, hact⟩
 
 end CFSG.StandardType

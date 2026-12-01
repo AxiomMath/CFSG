@@ -65,7 +65,7 @@ theorem conj_mem_core (j : ℕ) (Y : Subgroup GM) (l : ℕ) {k : GM}
     k * v * k⁻¹ ∈ core j Y l := by
   obtain ⟨v', hv', rfl⟩ := hv
   refine ⟨(⟨k, hk⟩ : ↥(Y ⊓ centralizer ({mL j l} : Set GM))) * v' * ⟨k, hk⟩⁻¹, ?_, rfl⟩
-  exact Subgroup.Normal.conj_mem (inferInstance : (CFSG.pPrimeCore 3 _).Normal) v' hv' ⟨k, hk⟩
+  exact Subgroup.Normal.conj_mem v' hv' ⟨k, hk⟩
 
 theorem AG_le_normalizer_core {j : ℕ} (hj : j < 2) {l : ℕ} (hl : l < 4) {Y : Subgroup GM}
     (hY : AG j ≤ normalizer (Y : Set GM)) :

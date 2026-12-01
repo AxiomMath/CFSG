@@ -75,7 +75,7 @@ theorem exists_cube_ne {K : Type*} [Field K] [Finite K] (hK : 3 < Nat.card K) :
   push Not at hcon
   have : Fintype K := Fintype.ofFinite K
   have hp0 : (Polynomial.X ^ 3 - Polynomial.X : Polynomial K) ≠ 0 :=
-    FiniteField.X_pow_card_sub_X_ne_zero K (by norm_num)
+    Polynomial.X_pow_sub_X_ne_zero (by norm_num : 1 < 3)
   have hsub : (Finset.univ : Finset K) ⊆
       (Polynomial.X ^ 3 - Polynomial.X : Polynomial K).roots.toFinset := by
     intro c _
@@ -83,7 +83,7 @@ theorem exists_cube_ne {K : Type*} [Field K] [Finite K] (hK : 3 < Nat.card K) :
     simp [hcon c]
   have h1 := (Finset.card_le_card hsub).trans ((Multiset.toFinset_card_le _).trans
     ((Polynomial.card_roots' _).trans
-      (FiniteField.X_pow_card_sub_X_natDegree_eq K (by norm_num : 1 < 3)).le))
+      (Polynomial.natDegree_X_pow_sub_X (by norm_num : 1 < 3)).le))
   rw [Finset.card_univ, ← Nat.card_eq_fintype_card] at h1
   omega
 

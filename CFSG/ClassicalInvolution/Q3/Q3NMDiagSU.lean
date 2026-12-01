@@ -65,7 +65,7 @@ end Gram
 
 section Blocks
 
-variable {E : Type} [Field E] [Finite E] [Fact (Nat.Prime 3)] [CharP E 3] {a b : ℕ}
+variable {E : Type} [Field E] [Finite E] [CharP E 3] {a b : ℕ}
 
 theorem fixed_dgn_block {μ : E} (hμ : (2 : E) * μ ≠ 0)
     {τ : MulAut (SUG (unitaryInvolution E 3 1)
@@ -236,9 +236,9 @@ end Blocks
 
 section Main
 
-variable {E : Type} [Field E] [Finite E] [Fact (Nat.Prime 3)] [CharP E 3]
+variable {E : Type} [Field E] [Finite E] [CharP E 3]
 
-omit [Finite E] [Fact (Nat.Prime 3)] [CharP E 3] in
+omit [Finite E] [CharP E 3] in
 theorem commute_conj_iff {ι ι' : Type} [Fintype ι] [DecidableEq ι] [Fintype ι'] [DecidableEq ι']
     {Dm : Matrix ι ι E} {D₀ : Matrix ι' ι' E} {Q : Matrix ι ι' E} {Q' : Matrix ι' ι E}
     (h1 : Q * Q' = 1) (h2 : Q' * Q = 1) (hgQ : Dm * Q = Q * D₀) (X : Matrix ι' ι' E) :
@@ -280,7 +280,7 @@ theorem mem_normalizer_SU {n : ℕ} {D : GL (Fin n) E}
   have := mem_normalizer_SUG (unitaryInvolution E 3 1) hD
   rwa [SUG_antidiag] at this
 
-omit [Finite E] [Fact (Nat.Prime 3)] [CharP E 3] in
+omit [Finite E] [CharP E 3] in
 theorem conjAut_eq_one_of_smul_one {n : ℕ} (Y : Subgroup (GL (Fin n) E)) (D : GL (Fin n) E)
     (hN : D ∈ Subgroup.normalizer (Y : Set (GL (Fin n) E))) (c : E)
     (hD : (D : Matrix (Fin n) (Fin n) E) = c • 1) : conjAut Y D hN = 1 := by
@@ -369,7 +369,7 @@ end Main
 
 section Class
 
-variable {E : Type} [Field E] [Finite E] [Fact (Nat.Prime 3)] [CharP E 3]
+variable {E : Type} [Field E] [Finite E] [CharP E 3]
 
 theorem autOddFreeOn_su_involDiag (hE : Nat.card E = 9) {n : ℕ}
     [Group.IsPerfect (SU (unitaryInvolution E 3 1) n)]

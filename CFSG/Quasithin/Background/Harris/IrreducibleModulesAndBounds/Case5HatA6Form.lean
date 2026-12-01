@@ -40,7 +40,7 @@ theorem case5_pow_apply_eq (u : V ≃ₗ[ZMod 2] V) (n : ℕ) (v : V) :
   | zero => simp
   | succ n ih =>
     rw [pow_succ, pow_succ]
-    simp [Module.End.mul_apply, ih]
+    simp [ih]
 
 omit [Finite V] in
 theorem case5_orbit_free (u : V ≃ₗ[ZMod 2] V) (h15 : u ^ 15 = 1) {w : V}
@@ -152,19 +152,19 @@ theorem case5_cube_eq_one_of_form (hd : finrank (ZMod 2) V ≤ 7) (f : LinearMap
     intro v
     have : aeval U (X^4 + X + 1 : (ZMod 2)[X]) = U ^ 4 + U + 1 := by
       simp only [map_add, map_pow, aeval_X, map_one]
-    rw [this, LinearMap.add_apply, LinearMap.add_apply, Module.End.one_apply, ← case5_pow_apply_eq u 4 v]
+    rw [this, LinearMap.add_apply, LinearMap.add_apply, one_apply_eq_self, ← case5_pow_apply_eq u 4 v]
     rfl
   have hSexp : ∀ v, aeval Ui (X^4 + X + 1 : (ZMod 2)[X]) v = (u⁻¹ ^ 4) v + u⁻¹ v + v := by
     intro v
     have : aeval Ui (X^4 + X + 1 : (ZMod 2)[X]) = Ui ^ 4 + Ui + 1 := by
       simp only [map_add, map_pow, aeval_X, map_one]
-    rw [this, LinearMap.add_apply, LinearMap.add_apply, Module.End.one_apply, ← hpowi 4 v]
+    rw [this, LinearMap.add_apply, LinearMap.add_apply, one_apply_eq_self, ← hpowi 4 v]
     rfl
   have hT'exp : ∀ v, aeval U (X^4 + X^3 + 1 : (ZMod 2)[X]) v = (u ^ 4) v + (u ^ 3) v + v := by
     intro v
     have : aeval U (X^4 + X^3 + 1 : (ZMod 2)[X]) = U ^ 4 + U ^ 3 + 1 := by
       simp only [map_add, map_pow, aeval_X, map_one]
-    rw [this, LinearMap.add_apply, LinearMap.add_apply, Module.End.one_apply,
+    rw [this, LinearMap.add_apply, LinearMap.add_apply, one_apply_eq_self,
       ← case5_pow_apply_eq u 4 v, ← case5_pow_apply_eq u 3 v]
   have hTS : ∀ v w, f (aeval U (X^4 + X + 1 : (ZMod 2)[X]) v) w =
       f v (aeval Ui (X^4 + X + 1 : (ZMod 2)[X]) w) := by
@@ -251,12 +251,12 @@ theorem case5_cube_eq_one_of_form (hd : finrank (ZMod 2) V ≤ 7) (f : LinearMap
       rw [this]
       simp [hU15]
     have h2 := congrArg (fun g : Module.End (ZMod 2) V => g v) h1
-    simp only [map_mul, Module.End.mul_apply, LinearMap.zero_apply] at h2
+    simp only [map_mul, mul_apply_eq_comp, LinearMap.zero_apply] at h2
     have h3 : (U ^ 5) (aeval U (X^10 + X^5 + 1 : (ZMod 2)[X]) v) =
         aeval U (X^10 + X^5 + 1 : (ZMod 2)[X]) v := by
       have : aeval U (X^5 - 1 : (ZMod 2)[X]) = U ^ 5 - 1 := by
         simp only [map_sub, map_pow, aeval_X, map_one]
-      rw [this, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h2
+      rw [this, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h2
       exact h2
     have h4 : (u ^ 5) (aeval U (X^10 + X^5 + 1 : (ZMod 2)[X]) v) =
         aeval U (X^10 + X^5 + 1 : (ZMod 2)[X]) v := by
@@ -268,13 +268,13 @@ theorem case5_cube_eq_one_of_form (hd : finrank (ZMod 2) V ≤ 7) (f : LinearMap
     obtain ⟨v, rfl⟩ := hT'surj y
     have h1 := congrArg (fun g : Module.End (ZMod 2) V => g v) hρ0
     rw [← case5_fac] at h1
-    simp only [map_mul, Module.End.mul_apply, LinearMap.zero_apply] at h1
+    simp only [map_mul, mul_apply_eq_comp, LinearMap.zero_apply] at h1
     exact h1
   have hcube : aeval U (X^3 - 1 : (ZMod 2)[X]) = 0 := by
     ext v
     have : (X^3 - 1 : (ZMod 2)[X]) = (X - 1) * (X^2 + X + 1) := by ring
     rw [this]
-    simp only [map_mul, Module.End.mul_apply, LinearMap.zero_apply]
+    simp only [map_mul, mul_apply_eq_comp, LinearMap.zero_apply]
     rw [hΦ, map_zero]
   have hU3 : U ^ 3 = 1 := by
     have : aeval U (X^3 - 1 : (ZMod 2)[X]) = U ^ 3 - 1 := by

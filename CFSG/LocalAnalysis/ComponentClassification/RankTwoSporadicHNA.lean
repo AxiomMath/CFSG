@@ -301,8 +301,8 @@ theorem sq_eq_one_of_val {x : ↥H} (h : (x : G) ^ 2 = 1) : x ^ 2 = 1 :=
 
 theorem map_mem_centralizer_iff {A B : Type*} [Group A] [Group B] {f : A →* B}
     (hf : Function.Injective f) (g s : A) : f g ∈ centralizer {f s} ↔ g ∈ centralizer {s} := by
-  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-  exact hf.eq_iff
+  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
+  exact ⟨fun h => h.of_map hf, fun h => h.map f⟩
 
 end Local
 
@@ -354,8 +354,8 @@ theorem psiA_mem
   refine mem_inf.mpr ⟨?_, ?_⟩
   · rw [mem_subgroupOf, psiA_apply, jR_val]
     exact (c : JH).2
-  · rw [mem_centralizer_singleton_iff, psiA_apply, ← map_mul, ← map_mul]
-    exact congrArg jR (comm_of_mem_centralizer c.2)
+  · rw [mem_centralizer_singleton_iff, psiA_apply]
+    exact (mem_centralizer_singleton_iff.mp c.2).map jR
 
 theorem exists_psiA
     {x : ↥RH} (hx : x ∈ JH.subgroupOf RH ⊓ centralizer {jR aJ}) :

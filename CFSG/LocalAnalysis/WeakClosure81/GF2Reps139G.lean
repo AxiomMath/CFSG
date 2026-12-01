@@ -174,9 +174,9 @@ private theorem w1369_rk_eq_mQuot_add_rk (hw2 : ∀ w : W, w ^ 2 = 1) {U V : Sub
     (hUV : U ≤ V) : rk ↥V = E3.mQuot V U + rk ↥U := by
   have h2p : IsPGroup 2 ↥V := isPGroup_two_of_sq_eq_one fun v => Subtype.ext (hw2 (v : W))
   have hcard := E3.card_eq_two_pow_mul h2p hUV
-  unfold rk
-  rw [hcard, padicValNat.mul (pow_ne_zero _ (by norm_num)) (card_subgroup_pos U).ne',
-    padicValNat.prime_pow]
+  simp only [rk, Nat.padicValNat_def]
+  rw [hcard, Nat.multiplicity_mul (pow_ne_zero _ (by norm_num)) (card_subgroup_pos U).ne',
+    Nat.multiplicity_prime_pow]
 
 theorem Std139.lemmaG (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y n) (hn : 3 ≤ n)
     (hC : DNormComp G D) {K : Subgroup (MulAut W)} (hK : IsComponentOf K G)
@@ -430,7 +430,9 @@ theorem Std139.lemmaG (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y n) (hn 
     rw [S.card]
     have h4 : (4 : ℕ) ^ n = 2 ^ (2 * n) := by
       rw [show (4 : ℕ) = 2 ^ 2 from rfl, ← pow_mul]
-    rw [h4, padicValNat.prime_pow]
+    rw [h4]
+    simp only [Nat.padicValNat_def]
+    rw [Nat.multiplicity_prime_pow]
   have hrkU₀_le : rk ↥U₀ ≤ n := by
     have htop : rk ↥U ≤ rk ↥(⊤ : Subgroup W) := rk_mono le_top
     rw [hrkU, hrkW] at htop

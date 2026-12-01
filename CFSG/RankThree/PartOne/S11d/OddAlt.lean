@@ -21,25 +21,25 @@ theorem range_invariant (A : Module.End K V) {w : V} (hw : w ∈ LinearMap.range
     A w ∈ LinearMap.range (A - 1) := by
   obtain ⟨u, rfl⟩ := hw
   refine ⟨A u, ?_⟩
-  simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
+  simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
 
 theorem isom_pow (hAB : ∀ v w, B (A v) (A w) = B v w) (i : ℕ) (v w : V) :
     B ((A ^ i) v) ((A ^ i) w) = B v w := by
   induction i generalizing v w with
   | zero => rfl
-  | succ i ih => rw [pow_succ, Module.End.mul_apply, Module.End.mul_apply, ih, hAB]
+  | succ i ih => rw [pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih, hAB]
 
 theorem B_pow_left (hAB : ∀ v w, B (A v) (A w) = B v w) (hA : A ^ p = 1) {i : ℕ} (hi : i ≤ p)
     (v w : V) : B ((A ^ i) v) w = B v ((A ^ (p - i)) w) := by
   have h1 := isom_pow hAB i v ((A ^ (p - i)) w)
-  rw [← Module.End.mul_apply, ← pow_add, Nat.add_sub_cancel' hi, hA, Module.End.one_apply] at h1
+  rw [← mul_apply_eq_comp, ← pow_add, Nat.add_sub_cancel' hi, hA, one_apply_eq_self] at h1
   exact h1
 
 theorem invariant_pow {M : Submodule K V} (hM : ∀ m ∈ M, A m ∈ M) (i : ℕ) :
     ∀ m ∈ M, (A ^ i) m ∈ M := by
   induction i with
   | zero => intro m hm; exact hm
-  | succ i ih => intro m hm; rw [pow_succ, Module.End.mul_apply]; exact ih _ (hM m hm)
+  | succ i ih => intro m hm; rw [pow_succ, mul_apply_eq_comp]; exact ih _ (hM m hm)
 
 theorem orth_invariant (hAB : ∀ v w, B (A v) (A w) = B v w) (hA : A ^ p = 1) (hp : 1 ≤ p)
     {M : Submodule K V} (hM : ∀ m ∈ M, A m ∈ M) {v : V} (hv : v ∈ B.orthogonal M) :
@@ -47,7 +47,7 @@ theorem orth_invariant (hAB : ∀ v w, B (A v) (A w) = B v w) (hA : A ^ p = 1) (
   rw [LinearMap.BilinForm.mem_orthogonal_iff] at hv ⊢
   intro m hm
   have hx : A ((A ^ (p - 1)) m) = m := by
-    rw [← Module.End.mul_apply, ← pow_succ', Nat.sub_add_cancel hp, hA, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← pow_succ', Nat.sub_add_cancel hp, hA, one_apply_eq_self]
   have hx' : (A ^ (p - 1)) m ∈ M := invariant_pow hM _ m hm
   calc B m (A v) = B (A ((A ^ (p - 1)) m)) (A v) := by rw [hx]
     _ = B ((A ^ (p - 1)) m) v := hAB _ _
@@ -95,7 +95,7 @@ theorem ker_inf_range (hp : Odd p) (hA : A ^ p = 1) :
 theorem eq_zero_of_fixed_range (hp : Odd p) (hA : A ^ p = 1) {w : V}
     (hw : w ∈ LinearMap.range (A - 1)) (hAw : A w = w) : w = 0 := by
   have h1 : w ∈ LinearMap.ker (A - 1) :=
-    LinearMap.mem_ker.mpr (by rw [LinearMap.sub_apply, hAw, Module.End.one_apply, sub_self])
+    LinearMap.mem_ker.mpr (by rw [LinearMap.sub_apply, hAw, one_apply_eq_self, sub_self])
   have : w ∈ LinearMap.ker (A - 1) ⊓ LinearMap.range (A - 1) := ⟨h1, hw⟩
   rw [ker_inf_range hp hA] at this
   exact this
@@ -110,7 +110,7 @@ theorem range_eq_bot_of_isotropic (hB : B.IsAlt) (hBn : ∀ v, (∀ w, B v w = 0
     have h0 := hcon (v + w) (W.add_mem hv hw) 0 1
     have hv0 := hcon v hv 0 1
     have hw0 := hcon w hw 0 1
-    simp only [pow_zero, pow_one, Module.End.one_apply, map_add, LinearMap.add_apply] at h0 hv0 hw0
+    simp only [pow_zero, pow_one, one_apply_eq_self, map_add, LinearMap.add_apply] at h0 hv0 hw0
     have h1 : B v (A w) + B w (A v) = 0 := by
       have : B v (A v) + B v (A w) + (B w (A v) + B w (A w)) = 0 := by
         rw [← h0]; ring
@@ -134,21 +134,21 @@ theorem range_eq_bot_of_isotropic (hB : B.IsAlt) (hBn : ∀ v, (∀ w, B v w = 0
       refine W.sub_mem (range_invariant A hw) ?_
       induction (p - 1) with
       | zero => simpa using hw
-      | succ n ih => rw [pow_succ', Module.End.mul_apply]; exact range_invariant A ih
+      | succ n ih => rw [pow_succ', mul_apply_eq_comp]; exact range_invariant A ih
     refine range_sep hBn hAB hp hA _ hmem fun v hv => ?_
     rw [alt_comm hB]
     exact hz v hv
   have hsq : ∀ w ∈ W, A (A w) = w := by
     intro w hw
     have := hsame w hw
-    rw [this, ← Module.End.mul_apply, ← pow_succ', Nat.sub_add_cancel hpA, hA,
-      Module.End.one_apply]
+    rw [this, ← mul_apply_eq_comp, ← pow_succ', Nat.sub_add_cancel hpA, hA,
+      one_apply_eq_self]
   refine (Submodule.eq_bot_iff _).mpr fun w hw => ?_
   have hy : (A - 1) w ∈ W := ⟨w, rfl⟩
   have hy0 : A ((A - 1) w) = (A - 1) w := by
     have : A ((A - 1) w) = A (A w) - A w := by
-      rw [LinearMap.sub_apply, map_sub, Module.End.one_apply]
-    rw [this, hsq w hw, LinearMap.sub_apply, Module.End.one_apply]
+      rw [LinearMap.sub_apply, map_sub, one_apply_eq_self]
+    rw [this, hsq w hw, LinearMap.sub_apply, one_apply_eq_self]
     have h3 : ∀ x : V, -x = x := fun x => by
       rw [neg_eq_iff_add_eq_zero, ← two_smul K x, show (2 : K) = 0 from CharP.cast_eq_zero K 2,
         zero_smul]
@@ -169,7 +169,7 @@ theorem cyc_invariant (A : Module.End K V) (v : V) : ∀ m ∈ cyc A v, A m ∈ 
   induction hm using Submodule.span_induction with
   | mem x hx =>
     obtain ⟨i, rfl⟩ := hx
-    rw [← Module.End.mul_apply, ← pow_succ']
+    rw [← mul_apply_eq_comp, ← pow_succ']
     exact pow_mem_cyc A v (i + 1)
   | zero => simp
   | add x y _ _ hx hy => rw [map_add]; exact Submodule.add_mem _ hx hy
@@ -261,7 +261,7 @@ theorem dvd_of_pow_fixed (hpp : p.Prime) (hp : Odd p) (hA : A ^ p = 1) {w : V}
     intro n
     induction n with
     | zero => rfl
-    | succ n ih => rw [pow_succ, Module.End.mul_apply, hk, ih]
+    | succ n ih => rw [pow_succ, mul_apply_eq_comp, hk, ih]
   have h2 : A ^ (k * m) = A := by
     rw [← Nat.div_add_mod (k * m) p, hm, pow_add, pow_mul, hA, one_pow, one_mul, pow_one]
   have h1 : (A ^ (k * m)) w = w := by rw [pow_mul]; exact hit m
@@ -306,8 +306,8 @@ theorem exists_independent (hpp : p.Prime) (hB : B.IsAlt) (hAB : ∀ v w, B (A v
     | zero => intro m hm z hz; simp
     | succ i ih =>
       intro m hm z hz
-      rw [pow_succ, Module.End.mul_apply, map_add u, hu1 m hm, hu2 z hz,
-        ih _ (hMinv m hm) z hz, pow_succ, Module.End.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp, map_add u, hu1 m hm, hu2 z hz,
+        ih _ (hMinv m hm) z hz, pow_succ, mul_apply_eq_comp]
   have hiso : ∀ v w, B (u v) (u w) = B v w := by
     intro v w
     obtain ⟨m, hm, z, hz, rfl⟩ := hdec v
@@ -319,7 +319,7 @@ theorem exists_independent (hpp : p.Prime) (hB : B.IsAlt) (hAB : ∀ v w, B (A v
   have hcomm : u * A = A * u := by
     refine LinearMap.ext fun v => ?_
     obtain ⟨m, hm, z, hz, rfl⟩ := hdec v
-    simp only [Module.End.mul_apply, map_add]
+    simp only [mul_apply_eq_comp, map_add]
     rw [hu1 (A m) (hMinv m hm), hu2 (A z) (hNinv z hz), hu1 m hm, hu2 z hz]
   have hup : u ^ p = 1 := by
     refine LinearMap.ext fun v => ?_
@@ -340,17 +340,17 @@ theorem exists_independent (hpp : p.Prime) (hB : B.IsAlt) (hAB : ∀ v w, B (A v
     exact W.sub_mem hwW (hMW hm)
   have hj : p ∣ j := by
     have h1 := congrArg (fun f : Module.End K V => f z) hij
-    simp only [Module.End.mul_apply, Module.End.one_apply] at h1
+    simp only [mul_apply_eq_comp, one_apply_eq_self] at h1
     have h2 := hpow i 0 M.zero_mem ((A ^ j) z) (invariant_pow hNinv j z hzN)
     rw [zero_add, map_zero, zero_add] at h2
     rw [h2] at h1
     exact dvd_of_pow_fixed hpp hp hA hzW hz0 h1
   have hij' : p ∣ i + j := by
     have h1 := congrArg (fun f : Module.End K V => f m) hij
-    simp only [Module.End.mul_apply, Module.End.one_apply] at h1
+    simp only [mul_apply_eq_comp, one_apply_eq_self] at h1
     have h2 := hpow i ((A ^ j) m) (invariant_pow hMinv j m hm) 0 N.zero_mem
     rw [add_zero, add_zero] at h2
-    rw [h2, ← Module.End.mul_apply, ← pow_add] at h1
+    rw [h2, ← mul_apply_eq_comp, ← pow_add] at h1
     exact dvd_of_pow_fixed hpp hp hA (hMW hm) hm0 h1
   exact ⟨(Nat.dvd_add_left hj).mp hij', hj⟩
 
@@ -380,7 +380,7 @@ theorem mem_cyc_iff (A : Module.End K V) (v x : V) :
     induction t using Polynomial.induction_on' with
     | add p q hp hq => rw [map_add, LinearMap.add_apply]; exact Submodule.add_mem _ hp hq
     | monomial n a =>
-      simp only [aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply]
+      simp only [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply]
       exact Submodule.smul_mem _ _ (pow_mem_cyc A v n)
 
 theorem aeval_commute (A g : Module.End K V) (hg : g * A = A * g) (t : K[X]) :
@@ -407,17 +407,17 @@ theorem exists_poly_of_commute {w₀ : V} {g : Module.End K V} (hg : g * A = A *
     _ = (aeval A s * g) w₀ := by rw [aeval_commute A g hg]
     _ = aeval A s (g w₀) := rfl
     _ = aeval A s (aeval A t w₀) := by rw [ht]
-    _ = aeval A (s * t) w₀ := by rw [map_mul, Module.End.mul_apply]
+    _ = aeval A (s * t) w₀ := by rw [map_mul, mul_apply_eq_comp]
     _ = aeval A (t * s) w₀ := by rw [mul_comm]
-    _ = aeval A t (aeval A s w₀) := by rw [map_mul, Module.End.mul_apply]
+    _ = aeval A t (aeval A s w₀) := by rw [map_mul, mul_apply_eq_comp]
 
 theorem range_map_mem {g : Module.End K V} (hg : g * A = A * g) {w : V}
     (hw : w ∈ LinearMap.range (A - 1)) : g w ∈ LinearMap.range (A - 1) := by
   obtain ⟨u, rfl⟩ := hw
   refine ⟨g u, ?_⟩
   have := congrArg (fun f : Module.End K V => f u) hg
-  simp only [Module.End.mul_apply] at this
-  simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, this]
+  simp only [mul_apply_eq_comp] at this
+  simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, this]
 
 theorem exists_poly_on_range (hcyc : IsCyclicOn A (LinearMap.range (A - 1)))
     {g : Module.End K V} (hg : g * A = A * g) :
@@ -433,7 +433,7 @@ theorem commute_on_range (hcyc : IsCyclicOn A (LinearMap.range (A - 1)))
   obtain ⟨t', ht'⟩ := exists_poly_on_range hcyc hg'
   intro w hw
   rw [ht _ (range_map_mem hg' hw), ht' _ (range_map_mem hg hw), ht w hw, ht' w hw,
-    ← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, mul_comm]
+    ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, mul_comm]
 
 end Cyclic
 
@@ -470,17 +470,17 @@ theorem eq_id_on_range_of_two_pow (hp : Odd p) (hA : A ^ p = 1)
     | succ n ih =>
       intro w hw
       have h1 : (T - 1) w = (g - 1) w := by
-        simp only [LinearMap.sub_apply, Module.End.one_apply]
+        simp only [LinearMap.sub_apply, one_apply_eq_self]
         rw [hTdef, ← ht w hw]
       have h2 : (g - 1) w ∈ W := W.sub_mem (range_map_mem hg hw) hw
-      rw [pow_succ, pow_succ, Module.End.mul_apply, Module.End.mul_apply, h1, ih _ h2]
+      rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, h1, ih _ h2]
   have hAW : ∀ n : ℕ, ∀ w ∈ W, (((A - 1) ^ n : Module.End K V) w) ∈ W := by
     intro n
     induction n with
     | zero => intro w hw; simpa using hw
     | succ n ih =>
       intro w hw
-      rw [pow_succ, Module.End.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp]
       exact ih _ ⟨w, rfl⟩
   have hNn : N ^ (2 ^ k) = 0 := by
     refine LinearMap.ext fun v => ?_
@@ -488,12 +488,12 @@ theorem eq_id_on_range_of_two_pow (hp : Odd p) (hA : A ^ p = 1)
     rw [map_add]
     have h1 : (N ^ (2 ^ k)) v₁ = 0 := by
       have hNv : N v₁ = 0 := by
-        rw [hN, Module.End.mul_apply, LinearMap.mem_ker.mp hv₁, map_zero]
+        rw [hN, mul_apply_eq_comp, LinearMap.mem_ker.mp hv₁, map_zero]
       obtain ⟨m, hm⟩ : ∃ m, 2 ^ k = m + 1 :=
         ⟨2 ^ k - 1, by have := Nat.one_le_two_pow (n := k); omega⟩
-      rw [hm, pow_succ, Module.End.mul_apply, hNv, map_zero]
+      rw [hm, pow_succ, mul_apply_eq_comp, hNv, map_zero]
     have h2 : (N ^ (2 ^ k)) w = 0 := by
-      rw [hN, hc.mul_pow, Module.End.mul_apply]
+      rw [hN, hc.mul_pow, mul_apply_eq_comp]
       have hw' : (((A - 1) ^ (2 ^ k) : Module.End K V) w) ∈ W := hAW _ w hw
       rw [hagree _ _ hw', hgm]
       rfl
@@ -505,7 +505,7 @@ theorem eq_id_on_range_of_two_pow (hp : Odd p) (hA : A ^ p = 1)
   obtain ⟨u, rfl⟩ := hw
   rw [ht _ ⟨u, rfl⟩, ← hTdef]
   have h0 : ((T - 1) * (A - 1)) u = 0 := by rw [← hN, hN0]; rfl
-  rw [Module.End.mul_apply, LinearMap.sub_apply T, Module.End.one_apply] at h0
+  rw [mul_apply_eq_comp, LinearMap.sub_apply T, one_apply_eq_self] at h0
   exact sub_eq_zero.mp h0
 
 end TwoPart

@@ -29,12 +29,12 @@ include hp hA hpK
 theorem eps_apply_of_mem (i : Option (Hyperplane A p)) {v : V}
     (hv : v ∈ weightFamily (p := p) ρ i) : ρ.asAlgebraHom (eps K A p i) v = v := by
   obtain ⟨v', rfl⟩ := hv
-  rw [← Module.End.mul_apply, ((orthogonalIdempotents_asAlgebraHom_eps ρ hp hA hpK).idem i).eq]
+  rw [← mul_apply_eq_comp, ((orthogonalIdempotents_asAlgebraHom_eps ρ hp hA hpK).idem i).eq]
 
 theorem eps_apply_of_mem_ne {i j : Option (Hyperplane A p)} (hij : i ≠ j) {v : V}
     (hv : v ∈ weightFamily (p := p) ρ j) : ρ.asAlgebraHom (eps K A p i) v = 0 := by
   obtain ⟨v', rfl⟩ := hv
-  rw [← Module.End.mul_apply, (orthogonalIdempotents_asAlgebraHom_eps ρ hp hA hpK).ortho hij,
+  rw [← mul_apply_eq_comp, (orthogonalIdempotents_asAlgebraHom_eps ρ hp hA hpK).ortho hij,
     LinearMap.zero_apply]
 
 theorem sum_eps_apply [Fintype (Option (Hyperplane A p))] (v : V) :
@@ -98,7 +98,7 @@ theorem weightFamily_orthogonal {i j : Option (Hyperplane A p)} (hij : i ≠ j) 
     (hv : v ∈ weightFamily (p := p) ρ i) (hw : w ∈ weightFamily (p := p) ρ j) : β v w = 0 := by
   obtain ⟨v', rfl⟩ := hv
   obtain ⟨w', rfl⟩ := hw
-  rw [eps_left β ρ hρ i, ← Module.End.mul_apply,
+  rw [eps_left β ρ hρ i, ← mul_apply_eq_comp,
     (orthogonalIdempotents_asAlgebraHom_eps ρ hp hA hpK).ortho hij, LinearMap.zero_apply,
     map_zero]
 

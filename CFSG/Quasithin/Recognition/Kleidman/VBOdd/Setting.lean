@@ -128,7 +128,8 @@ theorem mem_pCoreOf_of_comm {K : Subgroup G} [Group.IsPerfect ↥K]
         ⟨⟨fun a b => ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top a)) b).symm⟩⟩
       have : Group.IsPerfect (↥K ⧸ CFSG.Open.pCore 2 ↥K) := inferInstance
       have := hS.toNontrivial
-      exact (not_subsingleton (↥K ⧸ CFSG.Open.pCore 2 ↥K)) inferInstance
+      exact (not_subsingleton (↥K ⧸ CFSG.Open.pCore 2 ↥K))
+        (Group.IsPerfect.subsingleton_of_isMulCommutative (G := ↥K ⧸ CFSG.Open.pCore 2 ↥K))
   rw [hbot, Subgroup.mem_bot] at hz
   exact ⟨⟨k0, hk0⟩, (QuotientGroup.eq_one_iff (N := CFSG.Open.pCore 2 ↥K) _).mp hz, rfl⟩
 
@@ -244,7 +245,8 @@ theorem inv_one_fixed_of_setting (h : R1SettingLegacyBare K1 L2 S Zs) (hL : IsL2
   let φ : ↥K1 →* ℤˣ := Equiv.Perm.sign.comp (ρ.comp (Subgroup.inclusion hK1P))
   have hφ : φ ⟨k0, hk0⟩ = 1 := by
     have : Group.IsPerfect φ.range := Group.IsPerfect.range φ
-    have hsub : Subsingleton φ.range := inferInstance
+    have hsub : Subsingleton φ.range :=
+      Group.IsPerfect.subsingleton_of_isMulCommutative (G := φ.range)
     have := congrArg Subtype.val (Subsingleton.elim (⟨φ ⟨k0, hk0⟩, ⟨_, rfl⟩⟩ : φ.range) 1)
     simpa using this
   have hsign : Equiv.Perm.sign (ρ x) = 1 := by rw [hρx]; exact hφ

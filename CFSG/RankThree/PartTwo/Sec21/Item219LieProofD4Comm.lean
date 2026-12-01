@@ -28,7 +28,7 @@ theorem commutator_mem_layer_of_model {X Y : Type} [Group X] [Group Y] (e : X �
   have he : ∀ a ∈ centralizer ({x} : Set X), e a ∈ centralizer ({e x} : Set Y) := by
     intro a ha
     rw [mem_centralizer_singleton_iff] at ha ⊢
-    rw [← map_mul, ← map_mul, ha]
+    exact ha.map e
   intro a ha b hb
   have h1 : e (a * b * a⁻¹ * b⁻¹) ∈ N := by
     rw [map_mul, map_mul, map_mul, map_inv, map_inv]

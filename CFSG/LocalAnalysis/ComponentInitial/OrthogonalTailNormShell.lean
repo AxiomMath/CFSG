@@ -130,7 +130,7 @@ theorem orthogonal_geometry_norm_shell_connected {K V : Type*} [Field K] [AddCom
           hz0 ((g⁻¹ : V ≃ₗ[K] V).injective (by rw [h0, map_zero]))
         have h1 := hg' _ hgz0 (by rw [map_of_mem (inv_mem hg), hz])
         have h2 : g ((g⁻¹ : V ≃ₗ[K] V) z) = z := by
-          rw [← LinearEquiv.mul_apply, mul_inv_cancel, LinearEquiv.coe_one, id_eq]
+          rw [← mul_apply_eq_comp, mul_inv_cancel, one_apply_eq_self]
         rw [h2] at h1
         exact hRsymm h1 } with hH
   have hgen : ∀ u w, Q u = 0 → polar Q u w = 0 → eichler Q u w ∈ H := by
@@ -160,7 +160,7 @@ theorem orthogonal_geometry_norm_shell_connected {K V : Type*} [Field K] [AddCom
         obtain ⟨hs0, hs⟩ := ih
         refine ⟨by rw [Finset.sum_insert hj, polar_add_right, (hws j).2, hs0, zero_add],
           fun z hz0 hz => ?_⟩
-        rw [Finset.sum_insert hj, ← eichler_mul (hws j).2 hs0, LinearEquiv.mul_apply]
+        rw [Finset.sum_insert hj, ← eichler_mul (hws j).2 hs0, mul_apply_eq_comp]
         have hz' := hs z hz0 hz
         have hO := eichler_mem_orthogonalGroup Q u (∑ j ∈ s, ws j)
         have hz1 : eichler Q u (∑ j ∈ s, ws j) z ≠ 0 := fun h0 =>

@@ -84,7 +84,7 @@ theorem commutator_fixSubgroup_fieldAut_le (σ : F ≃+* F) :
     ⟨⁅g, g'⁆, fun i j => (hk _).2 ?_, map_commutatorElement _ _ _⟩
   have := congrArg (fun m : Matrix.SpecialLinearGroup (Fin n) F =>
     (m : Matrix (Fin n) (Fin n) F) i j) key
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply] at this
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply] at this
   exact this
 
 theorem s2019LinOuter : S2019LinOuter := by

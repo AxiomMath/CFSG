@@ -112,15 +112,15 @@ theorem normalizer_le_normalizer_centralizer {G : Type*} [Group G] [Finite G] (V
       Subgroup.normalizer (Subgroup.centralizer (V : Set G) : Set G) := fun _ hm =>
   CFSG.Quasithin.H13.NQCat.T513.mem_normalizer_of_conj_mem fun _ hc => conj_mem_centralizer hm hc
 
-theorem overgroup_local [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
+theorem overgroup_local (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     {Y : Subgroup J} (hP : P0 ≤ Y) (hY : Y ≠ ⊤) :
     Y ≤ Hj ∨ Y ≤ Subgroup.centralizer ({J4Loc.z0} : Set J) ∨
       Y ≤ Subgroup.normalizer (V0 : Set J) := by
   by_cases hs : Group.IsSolvable ↥Y
   · exact overgroup_of_solvable hP hs
-  · exact CFSG.Quasithin.J4Ov.j4OvergroupLocal_holds Y hP hY hs
+  · exact CFSG.Quasithin.J4Ov.j4OvergroupLocal_holds hM24Lat Y hP hY hs
 
-theorem sup_le_M3 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
+theorem sup_le_M3 (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     {Y : Subgroup J} (hP : P0 ≤ Y)
     (hY : Nat.card Y = 2 ^ 21 * 15) : Y ≤ Subgroup.normalizer (V0 : Set J) := by
   have hF := j4Facts
@@ -130,7 +130,7 @@ theorem sup_le_M3 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
     norm_num at hY
   have hHj : ¬ Y ≤ Hj := by
     intro hYH
-    rcases card_of_le_Hj hP hYH with h | ⟨j, hj, hc⟩
+    rcases card_of_le_Hj hM24Lat hP hYH with h | ⟨j, hj, hc⟩
     · rw [h, card_Hj hF] at hY
       norm_num at hY
     · rw [hY] at hc
@@ -139,7 +139,7 @@ theorem sup_le_M3 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
       revert h15
       revert j
       decide
-  rcases overgroup_local hP hne with h | h | h
+  rcases overgroup_local hM24Lat hP hne with h | h | h
   · exact absurd h hHj
   · rcases CFSG.Quasithin.J4M2.J4M2Lattice hF hP h with h2 | h2 | h2
     · exact absurd h2 hHj
@@ -242,7 +242,7 @@ theorem CV_le_of_mem
   rw [← hWeq]
   exact sup_le (inf_le_right.trans hPZ) (Subgroup.zpowers_le.mpr hbZ)
 
-theorem sup_le_M3_of_three [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
+theorem sup_le_M3_of_three (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     {E : Subgroup J} {m : ℕ}
     (hm : m = 2 ∨ m = 3) (hZ : Nat.card ↥(E ⊔ P0) = 3 ^ m * 2 ^ 21) {b : J}
     (hbC : b ∈ Subgroup.centralizer (V0 : Set J)) (hbE : b ∈ E) (hb3 : orderOf b = 3) :
@@ -259,9 +259,9 @@ theorem sup_le_M3_of_three [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
     · have hbCV : b ∈ CV := Subgroup.mem_inf.mpr ⟨hZH (Subgroup.mem_sup_left hbE), hbC⟩
       have hCV := CV_le_of_mem hPZ hbCV (Subgroup.mem_sup_left hbE) hb3
       have hZ9 : Nat.card ↥(E ⊔ P0) = 9 * 2 ^ 21 := by rw [hZ]; norm_num
-      exact (le_NV_of_card_nine hPZ hZH hZ9 hCV).trans inf_le_right
+      exact (le_NV_of_card_nine hM24Lat hPZ hZH hZ9 hCV).trans inf_le_right
     · exfalso
-      rcases card_of_le_Hj hPZ hZH with h | ⟨j, hj, hc⟩
+      rcases card_of_le_Hj hM24Lat hPZ hZH with h | ⟨j, hj, hc⟩
       · rw [h, card_Hj hF] at hZ
         norm_num at hZ
       · rw [hZ] at hc
@@ -280,7 +280,7 @@ theorem sup_le_M3_of_three [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
       rcases hm with rfl | rfl <;> norm_num at hZ
   · exact h
 
-theorem core [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
+theorem core (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     {R E : Subgroup J} (hRp : ⁅R, R⁆ = R) {a : ℕ} (hRc : Nat.card R = 2 ^ a * 15)
     (hPR : P0 ≤ Subgroup.normalizer (R : Set J)) (hE3 : IsPGroup 3 ↥E) (hE9 : 9 ≤ Nat.card E)
     (hEP : Nat.card ↥(E ⊔ P0) = Nat.card E * 2 ^ 21) {b : J} (hbR : b ∈ R) (hbE : b ∈ E)
@@ -288,7 +288,7 @@ theorem core [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
   have hF := j4Facts
   have hRP : Nat.card ↥(R ⊔ P0) = 2 ^ 21 * 15 :=
     card_sup_two hPR (card_P0 hF.mat hF) hRc (by decide) not_dvd_card_J
-  have hRPM := sup_le_M3 le_sup_right hRP
+  have hRPM := sup_le_M3 hM24Lat le_sup_right hRP
   have hRC := le_centralizer_V0 (le_sup_left.trans hRPM) hRp hRc
   have hN := le_normalizer_of_M3 hRC hPR hRp hRP (le_sup_right.trans hRPM)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -307,6 +307,6 @@ theorem core [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
       omega
     omega
   have hZ : Nat.card ↥(E ⊔ P0) = 3 ^ m * 2 ^ 21 := by rw [hEP, hm]
-  exact le_sup_left.trans ((sup_le_M3_of_three hm23 hZ (hRC hbR) hbE hb3).trans hN)
+  exact le_sup_left.trans ((sup_le_M3_of_three hM24Lat hm23 hZ (hRC hbR) hbE hb3).trans hN)
 
 end CFSG.Quasithin.H13.KGT3J4

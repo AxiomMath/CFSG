@@ -51,7 +51,7 @@ theorem smul_lineMk (g : elementaryGroup Q) {v : V} (hv : v ≠ 0) (hQ : Q v = 0
 
 theorem exists_eq_lineMk (p : singularLines Q) :
     ∃ (v : V) (hv : v ≠ 0) (hQ : Q v = 0), p = lineMk v hv hQ :=
-  ⟨p.1.rep, p.1.rep_nonzero, p.2, Subtype.ext (Projectivization.mk_rep p.1).symm⟩
+  ⟨p.1.rep, p.1.rep_ne_zero, p.2, Subtype.ext (Projectivization.mk_rep p.1).symm⟩
 
 theorem smul_lineMk_of_apply_eq_smul {g : elementaryGroup Q} {v w : V} (hv : v ≠ 0) (hw : w ≠ 0)
     (hQv : Q v = 0) (hQw : Q w = 0) {c : K} (h : (g : V ≃ₗ[K] V) v = c • w) :
@@ -194,9 +194,9 @@ theorem exists_fix_apply_eq_of_polar_eq_zero (hQ : (polarBilin Q).Nondegenerate)
   obtain ⟨g, hg, hgw, -, hgfix⟩ := exists_mem_elementaryGroup_apply_eq_of_mem hW h₂₃ he₂W hf₂W
     he₃W hf₃W hwperp he₂W hw0 P₂.e_ne_zero (by rw [hQw, P₂.Q_e])
   refine ⟨g * eichler Q P₁.e v', mul_mem hg (eichler_mem_elementaryGroup Q _ _), ?_, ?_⟩
-  · rw [LinearEquiv.mul_apply, eichler_apply_self]
+  · rw [mul_apply_eq_comp, eichler_apply_self]
     exact hgfix _ fun z hz => (HypPair.mem_perp.mp hz).1
-  · rw [LinearEquiv.mul_apply, h1, hgw]
+  · rw [mul_apply_eq_comp, h1, hgw]
 
 variable {B : Set (singularLines Q)}
 

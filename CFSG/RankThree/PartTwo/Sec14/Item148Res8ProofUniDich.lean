@@ -161,13 +161,13 @@ theorem uni_rootSet_dichotomy {n : ℕ}
   have hιu : ∀ x : FQ, ιQ (uSL x) = uSL (x : K) := by
     intro x
     apply Subtype.ext
-    rw [hιQ, SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, uSL_coe, uSL_coe]
+    rw [hιQ, SpecialLinearGroup.map_apply_coe, uSL_coe, uSL_coe]
     ext i j
     fin_cases i <;> fin_cases j <;> simp
   have hιl : ∀ y : FQ, ιQ (lSL y) = lSL (y : K) := by
     intro y
     apply Subtype.ext
-    rw [hιQ, SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, lSL_coe, lSL_coe]
+    rw [hιQ, SpecialLinearGroup.map_apply_coe, lSL_coe, lSL_coe]
     ext i j
     fin_cases i <;> fin_cases j <;> simp
   have hmemu : ∀ x : FQ, uSL x ∈ G ↔ rankOneSL a (barVec h a) ha (x : K) ∈ H := by

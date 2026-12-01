@@ -943,7 +943,7 @@ theorem lq_kind_of_A2 (A : K0LangMark Omega lab p R I phi) (P : K0Positions A)
         ((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[s]) γ = φ γ := by
       intro γ hγ
       rw [lk0xlqtwa2_rho_iterate_frobLinear A s (hroot γ hγ)]
-      exact (LinearEquiv.pow_apply A.frobLinear s γ).symm
+      exact (pow_apply_eq_iterate A.frobLinear s γ).symm
     have hspan_mem : ∀ γ ∈ Ψ, γ ∈ Submodule.span ℤ {α, β} := by
       intro γ hγ
       have h := hγ
@@ -1060,7 +1060,7 @@ theorem lq_kind_of_A2 (A : K0LangMark Omega lab p R I phi) (P : K0Positions A)
         ((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[s]) γ = φ γ := by
       intro γ hγ
       rw [lk0xlqtwa2_rho_iterate_frobLinear A s (hroot γ hγ)]
-      exact (LinearEquiv.pow_apply A.frobLinear s γ).symm
+      exact (pow_apply_eq_iterate A.frobLinear s γ).symm
     have hφα0 : φ α = A.epsilon ^ s •
         A.nodeMap (Pi.single ((A.row.nodePerm^[s]) ix) 1) := by
       rw [← hφρ α hαΨ]

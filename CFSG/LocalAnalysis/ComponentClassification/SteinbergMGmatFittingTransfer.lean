@@ -37,8 +37,8 @@ theorem gmat_eq_top_of_inner {X : Type*} [Group X] {F : Subgroup X} [F.Normal]
 
 @[expose] def gmatCentralizerEquiv {X Y : Type*} [Group X] [Group Y] (ψ : X ≃* Y) (t : X) :
     Subgroup.centralizer ({t} : Set X) ≃* Subgroup.centralizer ({ψ t} : Set Y) where
-  toFun c := ⟨ψ c, Subgroup.mem_centralizer_singleton_iff.2 (by
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 c.2])⟩
+  toFun c := ⟨ψ c, Subgroup.mem_centralizer_singleton_iff.2
+    ((Subgroup.mem_centralizer_singleton_iff.1 c.2).map ψ)⟩
   invFun d := ⟨ψ.symm d, Subgroup.mem_centralizer_singleton_iff.2 (by
     apply ψ.injective
     rw [map_mul, map_mul, MulEquiv.apply_symm_apply,

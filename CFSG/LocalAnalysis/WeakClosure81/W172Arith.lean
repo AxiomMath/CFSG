@@ -41,15 +41,20 @@ theorem w172_padicValNat_geom_sum {p a : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (ha
       = padicValNat 2 (p ^ a - 1) := by
     have hprod : (p - 1) * (∑ i ∈ Finset.range a, p ^ i) = p ^ a - 1 := by
       rw [hgeom, Nat.mul_div_cancel' hdvd]
-    rw [← hprod, padicValNat.mul (p := 2) (by omega) hSne]
-  have hlift := padicValNat.pow_two_sub_one (x := p) (n := a) hp1 h2p ha0 ha
+    have hne : p - 1 ≠ 0 := by omega
+    rw [← hprod]
+    simp only [Nat.padicValNat_def]
+    rw [Nat.multiplicity_mul (p := 2) hne hSne]
+  have hlift := Nat.multiplicity_pow_two_sub_one (x := p) (n := a) hp1 h2p ha0 ha
+  simp only [Nat.padicValNat_def] at hmul ⊢
   omega
 
 theorem w172_padicValNat_succ_le_orderOf {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     padicValNat 2 (p + 1) ≤ orderOf (2 : ZMod p) := by
   have : Fact p.Prime := ⟨hp⟩
   have hle := CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.succ_le_two_pow_orderOf (p := p) hp2
-  have hdvd : 2 ^ padicValNat 2 (p + 1) ∣ p + 1 := pow_padicValNat_dvd
+  have hdvd : 2 ^ padicValNat 2 (p + 1) ∣ p + 1 := by
+    simp [Nat.padicValNat_def]
   have h2 := Nat.le_of_dvd (by omega : 0 < p + 1) hdvd
   have h3 : 2 ^ padicValNat 2 (p + 1) ≤ 2 ^ orderOf (2 : ZMod p) := h2.trans hle
   exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 h3
@@ -94,11 +99,14 @@ theorem w172_arith_false {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {a k c : ℕ} 
           exact pow_pos hp.pos i
         · exact ⟨0, Finset.mem_range.mpr (by omega)⟩
       have hSne : (∑ i ∈ Finset.range a, p ^ i) ≠ 0 := hSpos.ne'
-      have hcS : c ≤ padicValNat 2 (∑ i ∈ Finset.range a, p ^ i) :=
-        (padicValNat_dvd_iff_le hSne).mp hdvd
+      have hcS : c ≤ padicValNat 2 (∑ i ∈ Finset.range a, p ^ i) := by
+        have h := (multiplicity_dvd_iff_le (p := 2)
+          (a := ∑ i ∈ Finset.range a, p ^ i) (n := c) hSne).mp hdvd
+        rwa [Nat.padicValNat_def]
       have hpe := w172_padicValNat_geom_sum hp hp2 haeven ha0
       have hb := w172_padicValNat_succ_le_orderOf hp hp2
-      have hv2 : padicValNat 2 a + 2 ≤ a := padicValNat_add_le_self (p := 2) (a := a) (by omega)
+      have hv2 : padicValNat 2 a + 2 ≤ a := by
+        simpa [Nat.padicValNat_def] using multiplicity_add_le_self (p := 2) (a := a) (by omega)
       have hcLe : c + 1 ≤ orderOf (2 : ZMod p) + padicValNat 2 a := by
         have h1 : c + 1 ≤ padicValNat 2 (∑ i ∈ Finset.range a, p ^ i) + 1 := by omega
         rw [hpe] at h1

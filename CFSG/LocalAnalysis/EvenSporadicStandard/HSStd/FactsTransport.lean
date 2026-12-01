@@ -12,7 +12,8 @@ theorem LayerZeroInvolution.of_mulEquiv {Y H : Type*} [Group Y] [Group H] (ε : 
     (h : LayerZeroInvolution H (ε z)) : LayerZeroInvolution Y z := by
   have hc : ∀ x : Y, x ∈ centralizer ({z} : Set Y) ↔ ε x ∈ centralizer ({ε z} : Set H) := by
     intro x
-    rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq,
+      ← map_mul, ← map_mul]
     exact ε.injective.eq_iff.symm
   have hψ : ∀ (φ : MulAut Y) (x : Y), (MulAut.congr ε φ) (ε x) = ε (φ x) := by
     intro φ x
@@ -53,7 +54,8 @@ theorem CentralizerPerfect.map {Y H : Type*} [Group Y] [Group H] (ε : Y ≃* H)
   obtain ⟨z, hz2, hSz, P, hP, hPP, hzP⟩ := h
   have hc : ∀ x : Y, x ∈ centralizer ({z} : Set Y) ↔ ε x ∈ centralizer ({ε z} : Set H) := by
     intro x
-    rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq,
+      ← map_mul, ← map_mul]
     exact ε.injective.eq_iff.symm
   refine ⟨ε z, by rwa [MulEquiv.orderOf_eq], ?_, P.map ε.toMonoidHom, ?_, ?_, ⟨z, hzP, rfl⟩⟩
   · ext y

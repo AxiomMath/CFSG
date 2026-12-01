@@ -91,7 +91,8 @@ theorem map_sign (Fr : L →+* L) {A : SL2 L} (hA : A = 1 ∨ A = -1) :
   · exact map_one _
   · refine Subtype.ext ?_
     rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.coe_neg,
-      Matrix.SpecialLinearGroup.coe_one, map_neg, map_one]
+      Matrix.SpecialLinearGroup.coe_one, Matrix.map_neg ⇑Fr (fun a => map_neg Fr a),
+      Matrix.map_one ⇑Fr (map_zero Fr) (map_one Fr)]
 
 theorem sign_mul_self {A : SL2 L} (hA : A = 1 ∨ A = -1) : A * A = 1 := by
   rcases hA with rfl | rfl
@@ -203,7 +204,7 @@ theorem mem_short_of_triEmb_eq_outerTriple {q : ℕ} (hK : Nat.card K = q ^ 3)
       (A' : Matrix (Fin 2) (Fin 2) L) i j := by
     intro i j
     have := congrArg (fun Y : SL2 L => (Y : Matrix (Fin 2) (Fin 2) L) i j) hA'3
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe,
       Matrix.map_apply, hFr] at this
     rw [hK]
     rw [← pow_mul, ← pow_mul] at this

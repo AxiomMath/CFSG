@@ -176,7 +176,7 @@ private theorem uc22r3e5c_isSolvable_pCore_subgroupOf {X Bc : Subgroup G}
       (Subgroup.subgroupOfEquivOfLe hQle).symm
   let : Group.IsNilpotent ↥((CFSG.pCore 2 ↥X).subgroupOf (Bc.subgroupOf X)) :=
     IsPGroup.isNilpotent h2
-  exact IsNilpotent.to_isSolvable
+  exact Group.IsNilpotent.to_isSolvable
 
 omit [Finite G] in
 private theorem uc22r3e5c_isSolvable_quotient_bar2Sub {X Bc : Subgroup G} (h : Bc ≤ X)

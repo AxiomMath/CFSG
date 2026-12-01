@@ -115,11 +115,11 @@ private lemma p9uRMA_mem_dEvenStab_iff (ε : DVec m) (hε : ∀ i, ε i = 1 ∨ 
       · intro i
         show ((p9uRMA_D ε)⁻¹ * g * p9uRMA_D ε) (dBasis m i) =
           (ε i * c i * ε (σ i)) • dBasis m (σ i)
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, p9uRMA_D_basis ε hε, map_smul,
+        rw [mul_apply_eq_comp, mul_apply_eq_comp, p9uRMA_D_basis ε hε, map_smul,
           hact i]
         simp only [map_smul, p9uRMA_D_inv_basis ε hε, smul_smul]
     have hL1 : ((p9uRMA_D ε)⁻¹ * g * p9uRMA_D ε) (1 : DVec m) = 1 := by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, p9uRMA_D_one ε hε, hg.2,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, p9uRMA_D_one ε hε, hg.2,
         p9uRMA_D_inv_eps ε hε]
     obtain ⟨σ, hσ⟩ := qtwoDRMStab_eq_dPerm_of_fix hLmem hL1
     exact ⟨σ, by rw [← hσ]; group⟩
@@ -132,11 +132,11 @@ private lemma p9uRMA_mem_dEvenStab_iff (ε : DVec m) (hε : ∀ i, ε i = 1 ∨ 
       · intro i
         show (p9uRMA_D ε * dPerm m σ * (p9uRMA_D ε)⁻¹) (dBasis m i) =
           (ε i * ε (σ i)) • dBasis m (σ i)
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, p9uRMA_D_inv_basis ε hε, map_smul,
+        rw [mul_apply_eq_comp, mul_apply_eq_comp, p9uRMA_D_inv_basis ε hε, map_smul,
           dPerm_apply]
         simp only [map_smul, p9uRMA_D_basis ε hε, smul_smul]
     · show (p9uRMA_D ε * dPerm m σ * (p9uRMA_D ε)⁻¹) ε = ε
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, p9uRMA_D_inv_eps ε hε]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, p9uRMA_D_inv_eps ε hε]
       change p9uRMA_D ε (dPerm m σ (fun _ => 1)) = ε
       rw [qtwoDRMStab_dPerm_const σ 1]
       exact p9uRMA_D_one ε hε
@@ -150,7 +150,7 @@ private lemma p9uRMA_isRefl_conj {a r : DVec m ≃ₗ[ZMod 3] DVec m} (hr : dIsR
   refine ⟨a c, f.comp a.symm.toLinearMap, ?_, fun v => ?_⟩
   · simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
     exact hfc
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, p9uRMA_inv_apply, hact, map_sub, map_smul,
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, p9uRMA_inv_apply, hact, map_sub, map_smul,
       LinearEquiv.apply_symm_apply]
     rfl
 
@@ -224,7 +224,7 @@ private lemma p9uRMA_exists_data (hm2 : 2 ≤ m) (ε : DVec m)
         ((p9uRMA_D ε)⁻¹ * a.1 * p9uRMA_D ε) v =
           dPerm m d.1 (d.2.1.1 • v + d.2.1.2 • (∑ i, v i) • (1 : DVec m)) := by
   have hb1 : ((p9uRMA_D ε)⁻¹ * a.1 * p9uRMA_D ε) (1 : DVec m) = 1 := by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, p9uRMA_D_one ε hε, a.2.1,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, p9uRMA_D_one ε hε, a.2.1,
       p9uRMA_D_inv_eps ε hε]
   obtain ⟨β, p, q, hform⟩ :=
     qtwoDRMStab_normalizer_dPerm hm2 (p9uRMA_normalizer_transfer ε hε a.2.2)
@@ -481,15 +481,15 @@ theorem qtwoDRMStab_six_form {ε : DVec 6} (hε : ∀ i, ε i = 1 ∨ ε i = -1)
   set D := p9uRMA_D ε with hD
   refine ⟨D * dPerm 6 β * D⁻¹, (p9uRMA_mem_dEvenStab_iff ε hε _).mpr ⟨β, rfl⟩, q, fun v => ?_⟩
   have ha : a v = D ((D⁻¹ * a * D) (D⁻¹ v)) := by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← LinearEquiv.mul_apply D D⁻¹,
-      mul_inv_cancel, ← LinearEquiv.mul_apply D D⁻¹, mul_inv_cancel]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, ← mul_apply_eq_comp D D⁻¹,
+      mul_inv_cancel, ← mul_apply_eq_comp D D⁻¹, mul_inv_cancel]
     rfl
   have hsum : (∑ i, D⁻¹ v i) = ε ⬝ᵥ v := by
     unfold dotProduct
     exact Finset.sum_congr rfl fun i _ => p9uRMA_D_inv_apply ε hε v i
   have hinv : D⁻¹ (v + (q * (ε ⬝ᵥ v)) • ε) = D⁻¹ v + (q * (ε ⬝ᵥ v)) • (1 : DVec 6) := by
     rw [map_add, map_smul, hD, p9uRMA_D_inv_eps ε hε]
-  rw [ha, hd, one_smul, hsum, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hinv, smul_smul]
+  rw [ha, hd, one_smul, hsum, mul_apply_eq_comp, mul_apply_eq_comp, hinv, smul_smul]
 
 end CFSG.StandardType.QTwo
 

@@ -568,7 +568,7 @@ theorem semilinear_centralizer_u_iff (g : MatrixCover.MatrixFieldModel F A b) :
   · intro hg
     have hm : g.left ∈ Subgroup.centralizer
         {MatrixCoverData.u F (MatrixCover.fixedUnit F A b)} := by
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       have hl := congrArg (fun x : MatrixCover.MatrixFieldModel F A b => x.left) hg
       change g.left * MatrixCover.matrixFieldAction F A b g.right
         (MatrixCoverData.u F (MatrixCover.fixedUnit F A b)) =
@@ -578,7 +578,7 @@ theorem semilinear_centralizer_u_iff (g : MatrixCover.MatrixFieldModel F A b) :
     exact (matrix_centralizer_u_iff F (MatrixCover.fixedUnit F A b) g.left).mp hm
   · intro hg
     have hm := (matrix_centralizer_u_iff F (MatrixCover.fixedUnit F A b) g.left).mpr hg
-    rw [Subgroup.mem_centralizer_singleton_iff] at hm
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hm
     apply SemidirectProduct.ext
     · change g.left * MatrixCover.matrixFieldAction F A b g.right
         (MatrixCoverData.u F (MatrixCover.fixedUnit F A b)) =
@@ -1178,15 +1178,17 @@ theorem originalV0_map :
     Subgroup.centralizer {uInH F A (originalCoefficient F a A hfix)} ≃*
       Subgroup.centralizer {originalU F a A hfix} where
   toFun g := ⟨originalModelEquiv F a A hfix g.val, by
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    have he := congrArg (originalModelEquiv F a A hfix)
-      (Subgroup.mem_centralizer_singleton_iff.mp g.property)
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+    have hg := Subgroup.mem_centralizer_singleton_iff.mp g.property
+    rw [commute_iff_eq] at hg
+    have he := congrArg (originalModelEquiv F a A hfix) hg
     simpa only [map_mul, originalModelEquiv_u] using he⟩
   invFun g := ⟨(originalModelEquiv F a A hfix).symm g.val, by
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     apply (originalModelEquiv F a A hfix).injective
-    simpa only [map_mul, MulEquiv.apply_symm_apply, originalModelEquiv_u] using
-      Subgroup.mem_centralizer_singleton_iff.mp g.property⟩
+    have hg := Subgroup.mem_centralizer_singleton_iff.mp g.property
+    rw [commute_iff_eq] at hg
+    simpa only [map_mul, MulEquiv.apply_symm_apply, originalModelEquiv_u] using hg⟩
   left_inv g := Subtype.ext ((originalModelEquiv F a A hfix).symm_apply_apply g.val)
   right_inv g := Subtype.ext ((originalModelEquiv F a A hfix).apply_symm_apply g.val)
   map_mul' g h := Subtype.ext ((originalModelEquiv F a A hfix).map_mul g.val h.val)

@@ -23,8 +23,8 @@ theorem weylTwist_D4_wordProd (l : List (Fin TwistTag.D4.tag.rank)) :
   induction l with
   | nil => simp [CoxeterSystem.wordProd_nil]
   | cons i l ih =>
-    rw [CoxeterSystem.wordProd_cons, map_mul, ih, List.map_cons, CoxeterSystem.wordProd_cons]
-    congr 1
+    rw [CoxeterSystem.wordProd_cons, map_mul, ih, List.map_cons, CoxeterSystem.wordProd_cons,
+      weylTwist_simple]
 
 theorem wordProd_D4_eq_of_wordMat {l₁ l₂ : List (Fin TwistTag.D4.tag.rank)}
     (h : wordMat TwistTag.D4.tag l₁ = wordMat TwistTag.D4.tag l₂) :

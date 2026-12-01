@@ -61,7 +61,7 @@ theorem le_normalizer_sectionCentralizer {B X Y : Subgroup G}
 theorem isSolvableSection_of_comm {X₁ X₂ : Subgroup G}
     (h : ∀ x ∈ X₁, ∀ y ∈ X₁, ⁅x, y⁆ ∈ X₂) : IsSolvableSection X₁ X₂ := by
   refine ⟨1, ?_⟩
-  rw [derivedSeries_one, commutator_def, Subgroup.commutator_def]
+  rw [Subgroup.derivedSeries_one, commutator_def, Subgroup.commutator_def]
   refine (Subgroup.closure_le _).mpr ?_
   rintro _ ⟨a, -, b, -, rfl⟩
   exact h a a.2 b b.2
@@ -209,9 +209,9 @@ theorem isSolvable_of_isSolvableSection {X₁ X₂ : Subgroup G} (h₂₁ : X₂
   obtain ⟨n, hn⟩ := hsec
   have hq : Group.IsSolvable (↥X₁ ⧸ X₂.subgroupOf X₁) := by
     refine ⟨n, ?_⟩
-    rw [← map_derivedSeries_eq (QuotientGroup.mk'_surjective (X₂.subgroupOf X₁)) n]
+    rw [← Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective (X₂.subgroupOf X₁)) n]
     refine le_bot_iff.mp ?_
-    calc (derivedSeries ↥X₁ n).map (QuotientGroup.mk' (X₂.subgroupOf X₁))
+    calc (Subgroup.derivedSeries ↥X₁ n).map (QuotientGroup.mk' (X₂.subgroupOf X₁))
         ≤ (X₂.subgroupOf X₁).map (QuotientGroup.mk' (X₂.subgroupOf X₁)) :=
           Subgroup.map_mono hn
       _ = ⊥ := QuotientGroup.map_mk'_self _
@@ -266,10 +266,11 @@ theorem isSolvableSection_of_isSolvable_quotient {X₁ X₂ : Subgroup G}
     IsSolvableSection X₁ X₂ := by
   obtain ⟨⟨n, hn⟩⟩ := h
   refine ⟨n, fun x hx => ?_⟩
-  have h1 := map_derivedSeries_eq (QuotientGroup.mk'_surjective (X₂.subgroupOf X₁)) n
+  have h1 := Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective (X₂.subgroupOf X₁)) n
   rw [hn] at h1
   have h2 : QuotientGroup.mk' (X₂.subgroupOf X₁) x ∈
-      (derivedSeries ↥X₁ n).map (QuotientGroup.mk' (X₂.subgroupOf X₁)) := ⟨x, hx, rfl⟩
+      (Subgroup.derivedSeries ↥X₁ n).map (QuotientGroup.mk' (X₂.subgroupOf X₁)) :=
+    ⟨x, hx, rfl⟩
   rw [h1, Subgroup.mem_bot] at h2
   exact (QuotientGroup.eq_one_iff x).mp h2
 
@@ -340,10 +341,11 @@ theorem exists_pair_perfRes (hθ : NearFunctor p A θ) {L : Subgroup G} (hL : L 
   have hperf : Group.IsPerfect ↥X₁ := isPerfect_perfRes L
   have hns' : ¬ IsSolvableSection X₁ M := by
     rintro ⟨n, hn⟩
+    have hn' : Subgroup.derivedSeries ↥X₁ n ≤ M.subgroupOf X₁ := hn
     have := hperf
-    rw [Group.IsPerfect.derivedSeries_eq_top (↥X₁) n] at hn
+    rw [Group.IsPerfect.derivedSeries_eq_top (↥X₁) n] at hn'
     refine hMlt.not_ge fun x hx => ?_
-    have := hn (Subgroup.mem_top (⟨x, hx⟩ : ↥X₁))
+    have := hn' (Subgroup.mem_top (⟨x, hx⟩ : ↥X₁))
     exact this
   have hEsol : E ≤ Subgroup.normalizer (sol L : Set G) :=
     sup_le (sup_le (hX₁L.trans (Nonsolv.SolQuot.le_nrm_sol L))

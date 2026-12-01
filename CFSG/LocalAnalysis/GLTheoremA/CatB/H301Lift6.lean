@@ -257,7 +257,7 @@ theorem nonempty_sporCfgCore {p : ℕ} {row : Row} (hrowS : I301ARow row) (hc : 
       have hrC' : r ∈ Subgroup.centralizer ({dl} : Set ↥L) := hrC
       show π r ∈ Subgroup.centralizer ({dt} : Set (PQuot p L))
       rw [Subgroup.mem_centralizer_singleton_iff] at hrC' ⊢
-      rw [← hdl, ← map_mul, ← map_mul, hrC']
+      simpa only [hdl] using hrC'.map π
     · intro t ht
       have htR : t ∈ Rt := ht.1
       have htC : t ∈ Subgroup.centralizer ({dt} : Set (PQuot p L)) := ht.2

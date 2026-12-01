@@ -170,7 +170,7 @@ theorem exists_quotient_equiv_perm (hH : Nat.card H = 120) (V W : Subgroup H) [V
       Set (H ⧸ W)) = V.map (QuotientGroup.mk' W) := by
     let α : V →* MulAut H := MulAut.conj.comp V.subtype
     have hN : ∀ a : V, ∀ n ∈ W, α a n ∈ W := fun a n hn =>
-      Subgroup.Normal.conj_mem inferInstance n hn a
+      Subgroup.Normal.conj_mem n hn a
     have hcop : ¬ 2 ∣ Nat.card W := by
       rw [hW]
       norm_num
@@ -264,7 +264,7 @@ theorem exists_quotient_equiv_perm (hH : Nat.card H = 120) (V W : Subgroup H) [V
         = 1
       rw [h1, mul_inv_cancel]
     have h3 : h * v * h⁻¹ * v⁻¹ ∈ V :=
-      Subgroup.mul_mem _ (Subgroup.Normal.conj_mem inferInstance v hvV h) (Subgroup.inv_mem _ hvV)
+      Subgroup.mul_mem _ (Subgroup.Normal.conj_mem v hvV h) (Subgroup.inv_mem _ hvV)
     have h4 : h * v * h⁻¹ * v⁻¹ ∈ V ⊓ W := ⟨h3, h2⟩
     rw [hVW, Subgroup.mem_bot] at h4
     calc h * v * h⁻¹ = h * v * h⁻¹ * v⁻¹ * v := by group

@@ -40,9 +40,9 @@ theorem extMap_apply (g : V₁ →ₗ[K] V₁) {v₁ w : V} (hv₁ : v₁ ∈ V�
 theorem extMap_mul (g g' : V₁ →ₗ[K] V₁) : extMap hc (g * g') = extMap hc g * extMap hc g' := by
   refine LinearMap.ext fun v => ?_
   obtain ⟨v₁, hv₁, w, hw, rfl⟩ := exists_decomp_of_isCompl hc v
-  rw [Module.End.mul_apply, extMap_apply hc g' hv₁ hw, extMap_apply hc (g * g') hv₁ hw,
+  rw [mul_apply_eq_comp, extMap_apply hc g' hv₁ hw, extMap_apply hc (g * g') hv₁ hw,
     extMap_apply hc g (g' ⟨v₁, hv₁⟩).2 hw]
-  simp [Module.End.mul_apply]
+  simp [mul_apply_eq_comp]
 
 theorem extMap_one : extMap hc (1 : V₁ →ₗ[K] V₁) = 1 := by
   refine LinearMap.ext fun v => ?_
@@ -128,7 +128,7 @@ theorem inv_apply_of_fix (γ : LinearMap.GeneralLinearGroup K V) {w : V}
     (hw : (γ : V →ₗ[K] V) w = w) :
     ((γ⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) w = w := by
   have h1 := congrArg (fun f : V →ₗ[K] V => f w) (Units.inv_mul γ)
-  simp only [Module.End.mul_apply, Module.End.one_apply] at h1
+  simp only [mul_apply_eq_comp, one_apply_eq_self] at h1
   rw [hw] at h1
   exact h1
 
@@ -136,13 +136,13 @@ omit [FiniteDimensional K V] in
 theorem apply_inv_apply' (γ : LinearMap.GeneralLinearGroup K V) (x : V) :
     (γ : V →ₗ[K] V) (((γ⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) x) = x := by
   have h1 := congrArg (fun f : V →ₗ[K] V => f x) (Units.mul_inv γ)
-  simpa only [Module.End.mul_apply, Module.End.one_apply] using h1
+  simpa only [mul_apply_eq_comp, one_apply_eq_self] using h1
 
 omit [FiniteDimensional K V] in
 theorem inv_apply_apply' (γ : LinearMap.GeneralLinearGroup K V) (x : V) :
     ((γ⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) ((γ : V →ₗ[K] V) x) = x := by
   have h1 := congrArg (fun f : V →ₗ[K] V => f x) (Units.inv_mul γ)
-  simpa only [Module.End.mul_apply, Module.End.one_apply] using h1
+  simpa only [mul_apply_eq_comp, one_apply_eq_self] using h1
 
 theorem mem_Dfix_iff (hH : ∀ x y, B y x = σ (B x y))
     (hperp : ∀ v ∈ V₁, ∀ w ∈ W, B v w = 0) (hperp' : ∀ w ∈ W, ∀ v ∈ V₁, B w v = 0)

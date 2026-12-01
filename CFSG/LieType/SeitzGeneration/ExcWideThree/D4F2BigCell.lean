@@ -32,7 +32,7 @@ theorem d4F2_bigCell_conj_borel {τ : Tag} {K : Type} [Field K] {θ : Fin τ.ran
     unfold entry
     have hv : (Finsupp.single (rootLabel hθ.1) (1 : K) : RootModule τ K) = rootVec τ K θ :=
       (rootVec_eq_single hθ.1).symm
-    rw [hv, hg, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, hv₂, map_smul, hvw,
+    rw [hv, hg, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hv₂, map_smul, hvw,
       map_smul, map_smul, Finsupp.smul_apply, Finsupp.smul_apply, hz₁]
     simp only [smul_eq_mul]
     ring

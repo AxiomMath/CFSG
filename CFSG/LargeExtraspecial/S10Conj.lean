@@ -93,18 +93,18 @@ theorem transport_omega_data [FiniteDimensional (ZMod 2) U] [FiniteDimensional (
     · rintro ⟨e', he', rfl⟩
       exact (mem_omegaGroup_iff_autCongr' hκ' hQ hQ' e').mp he'
     · intro he
-      refine ⟨(LinearEquiv.autCongr κ).symm e, ?_, by simp⟩
+      refine ⟨(LinearEquiv.autCongr κ).symm e, ?_, MulEquiv.apply_symm_apply _ _⟩
       rw [mem_omegaGroup_iff_autCongr' hκ' hQ hQ']
-      simpa using he
+      exact (MulEquiv.apply_symm_apply (LinearEquiv.autCongr κ) e).symm ▸ he
   · ext e
     rw [hL, Subgroup.mem_map]
     constructor
     · rintro ⟨e', he', rfl⟩
       exact (mem_pointRadical_iff_autCongr hκ' _ e').mp he'
     · intro he
-      refine ⟨(LinearEquiv.autCongr κ).symm e, ?_, by simp⟩
+      refine ⟨(LinearEquiv.autCongr κ).symm e, ?_, MulEquiv.apply_symm_apply _ _⟩
       rw [mem_pointRadical_iff_autCongr hκ']
-      simpa using he
+      exact (MulEquiv.apply_symm_apply (LinearEquiv.autCongr κ) e).symm ▸ he
   · intro v hv0
     have hv0' : κ.symm v ≠ 0 := fun h => hv0 (κ.symm.injective (h.trans (map_zero _).symm))
     have e1 : (Q.comp κ.symm.toLinearMap) v = Q (κ.symm v) := rfl
@@ -205,10 +205,10 @@ theorem Nbar_conj (haQ : g * S.z * g⁻¹ ∈ S.QG) (k : S.M) (t : S.O) :
   · have hmem : ((S.ρ k : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v ∈ Vt S g (S.ρ k * t * (S.ρ k)⁻¹) :=
       (mem_Vt_conj haQ k).mpr (by rw [inv_apply_apply_O]; exact hv)
     have h1 := h _ hmem
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply]
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp]
     rw [h1, inv_apply_apply_O]
   · have h1 := h _ ((mem_Vt_conj haQ k).mp hv)
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply] at h1
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp] at h1
     have := congrArg ((S.ρ k : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) h1
     simpa [apply_inv_apply_O] using this
 
@@ -247,15 +247,16 @@ theorem RmodN_conj (haQ : g * S.z * g⁻¹ ∈ S.QG) (hτ : τ = S.ρ k * t * (S
   constructor
   · rintro ⟨x, hx, hex⟩
     rw [hR, mem_map_cK_iff] at hx
-    refine ⟨(LinearEquiv.autCongr (kappa haQ hτ)).symm e, ⟨_, hx, fun v => ?_⟩, by simp⟩
+    refine ⟨(LinearEquiv.autCongr (kappa haQ hτ)).symm e, ⟨_, hx, fun v => ?_⟩,
+      MulEquiv.apply_symm_apply _ _⟩
     rw [LinearEquiv.autCongr_symm_apply_apply, coe_kappa_symm, hex, coe_kappa]
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply]
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp]
   · rintro ⟨e', ⟨x, hx, hex⟩, rfl⟩
     refine ⟨S.ρ k * x * (S.ρ k)⁻¹, ?_, fun v => ?_⟩
     · rw [hR]
       exact ⟨x, hx, rfl⟩
     · simp only [MulEquiv.coe_toMonoidHom, LinearEquiv.autCongr_apply_apply, coe_kappa, hex,
-        coe_kappa_symm, Subgroup.coe_mul, LinearEquiv.mul_apply]
+        coe_kappa_symm, Subgroup.coe_mul, mul_apply_eq_comp]
 
 theorem LmodN_conj (haQ : g * S.z * g⁻¹ ∈ S.QG) (hτ : τ = S.ρ k * t * (S.ρ k)⁻¹)
     (hk : S.ρ k ∈ normalizer (S.Lbar g : Set S.O)) :
@@ -266,13 +267,14 @@ theorem LmodN_conj (haQ : g * S.z * g⁻¹ ∈ S.QG) (hτ : τ = S.ρ k * t * (S
     have hx' : (S.ρ k)⁻¹ * x * S.ρ k ∈ S.Lbar g := by
       have := (mem_normalizer_iff.mp (inv_mem hk) x).mp hx
       simpa using this
-    refine ⟨(LinearEquiv.autCongr (kappa haQ hτ)).symm e, ⟨_, hx', fun v => ?_⟩, by simp⟩
+    refine ⟨(LinearEquiv.autCongr (kappa haQ hτ)).symm e, ⟨_, hx', fun v => ?_⟩,
+      MulEquiv.apply_symm_apply _ _⟩
     rw [LinearEquiv.autCongr_symm_apply_apply, coe_kappa_symm, hex, coe_kappa]
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply]
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp]
   · rintro ⟨e', ⟨x, hx, hex⟩, rfl⟩
     refine ⟨S.ρ k * x * (S.ρ k)⁻¹, (mem_normalizer_iff.mp hk x).mp hx, fun v => ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, LinearEquiv.autCongr_apply_apply, coe_kappa, hex,
-      coe_kappa_symm, Subgroup.coe_mul, LinearEquiv.mul_apply]
+      coe_kappa_symm, Subgroup.coe_mul, mul_apply_eq_comp]
 
 end Tau
 
@@ -292,7 +294,7 @@ theorem fix_cl_of_mem_normalizer :
     have hfix : S.cl (g * S.z * g⁻¹) ∈ fixSub S (S.Lbar g) := by
       rw [H.fixSub_eq]; exact Submodule.mem_span_singleton_self _
     have h1 := hfix _ hs'
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply] at h1
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp] at h1
     have := congrArg ((S.ρ k : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) h1
     simpa using this
   rw [H.fixSub_eq] at hmem
@@ -330,7 +332,7 @@ theorem beta_kappa (H : Hyp4 S g) (C : Cons311 S g) {t τ : S.O} (ht : t ∈ S.L
       (((S.ρ k : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) y') - ((S.ρ k : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) y' =
       ((kappa H.conj_mem hτ y : Vt S g τ) : S.Qt) := by
     rw [coe_kappa, ← hy', map_sub, hτ]
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, inv_apply_apply_O]
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp, inv_apply_apply_O]
   rw [beta_apply H C hτL hτ1 hVQτ _ _ hy'', beta_apply H C ht ht1 hVQ _ _ hy', coe_kappa]
   exact TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup (S.ρ k).2 _ _
 

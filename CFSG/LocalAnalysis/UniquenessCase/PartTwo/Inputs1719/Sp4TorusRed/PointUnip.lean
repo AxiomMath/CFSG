@@ -171,21 +171,19 @@ theorem spMat_conj_torusHom_const [CharP K 2] (a : Kˣ) (g : StatedSp 2 K) (α �
     (h : (spMat g) = qMat α β γ) :
     (spMat (torusHom ![a, a] * g * (torusHom ![a, a])⁻¹)) =
       qMat α ((a : K) * (a : K) * β) ((a : K) * (a : K) * γ) := by
-  have ha0 : (a : K) ≠ 0 := a.ne_zero
   rw [spMat_conj_torusHom, h]
   ext i j
   rcases i with i | i <;> rcases j with j | j <;> fin_cases i <;> fin_cases j <;>
-    simp [qMat] <;> (try field_simp [ha0])
+    simp [qMat] <;> field_simp [a.ne_zero]
 
 theorem spMat_conj_torusHom_inv [CharP K 2] (a : Kˣ) (g : StatedSp 2 K) (α β γ : K)
     (h : (spMat g) = qMat α β γ) :
     (spMat (torusHom ![a, a⁻¹] * g * (torusHom ![a, a⁻¹])⁻¹)) =
       qMat ((a : K) * (a : K) * α) β ((a : K) * (a : K) * γ) := by
-  have ha0 : (a : K) ≠ 0 := a.ne_zero
   rw [spMat_conj_torusHom, h]
   ext i j
   rcases i with i | i <;> rcases j with j | j <;> fin_cases i <;> fin_cases j <;>
-    simp [qMat] <;> (try field_simp [ha0])
+    simp [qMat] <;> field_simp [a.ne_zero]
 
 theorem qMat_mul_conj_const [CharP K 2] (a : Kˣ) (α β γ : K) :
     qMat α β γ * qMat α ((a : K) * (a : K) * β) ((a : K) * (a : K) * γ) =

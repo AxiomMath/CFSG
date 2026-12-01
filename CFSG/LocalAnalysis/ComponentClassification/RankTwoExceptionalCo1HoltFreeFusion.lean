@@ -114,7 +114,7 @@ theorem comap_centralizer :
     calc (n : X) * z = (n : X) * z * (n : X)⁻¹ * z⁻¹ * (z * n) := by group
       _ = z * n := by rw [← hc, hc1, one_mul]
   · intro hn
-    rw [← map_mul, ← map_mul]
+    rw [commute_iff_eq, ← map_mul, ← map_mul]
     exact congrArg ψ (Subtype.ext hn)
 
 theorem isSylowOf_normalizer {T : Subgroup X}

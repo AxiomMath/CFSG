@@ -21,14 +21,14 @@ variable {F : Type*} [Field F]
   mul_mem' := by
     rintro g h ⟨hg1, hg2⟩ ⟨hh1, hh2⟩
     refine ⟨fun v hv => ?_, fun v hv => ?_⟩
-    · rw [map_mul, LinearEquiv.mul_apply]
+    · rw [map_mul, mul_apply_eq_comp]
       exact hg1 _ (hh1 v hv)
-    · rw [map_mul, LinearEquiv.mul_apply, hh2 v hv, hg2 v hv]
+    · rw [map_mul, mul_apply_eq_comp, hh2 v hv, hg2 v hv]
   inv_mem' := by
     rintro g ⟨hg1, hg2⟩
     have hinv : ∀ w, Matrix.SpecialLinearGroup.toLin' g⁻¹ (Matrix.SpecialLinearGroup.toLin' g w) =
         w := fun w => by
-      rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
       rfl
     refine ⟨fun v hv => ?_, fun v hv => ?_⟩
     ·

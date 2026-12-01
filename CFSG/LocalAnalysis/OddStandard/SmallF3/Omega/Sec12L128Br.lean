@@ -82,7 +82,7 @@ theorem sec128_z2a5_hyps {M : Type} [Group M] {Y Xt : Subgroup M} {τ : M} (hτY
         (Y ⊓ centralizer ({τ} : Set M)).subgroupOf Y := by
       ext y
       simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-        Subtype.ext_iff, Subgroup.coe_mul]
+        commute_iff_eq, Subtype.ext_iff, Subgroup.coe_mul]
       exact ⟨fun h => ⟨y.2, h⟩, fun h => h.2⟩
     rw [hcen]
     exact hK.map fun e => (Subgroup.subgroupOfEquivOfLe inf_le_left).trans e

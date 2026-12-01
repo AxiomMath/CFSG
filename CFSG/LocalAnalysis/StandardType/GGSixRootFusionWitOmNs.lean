@@ -109,6 +109,7 @@ theorem exists_witness_grp (hQ : (polarBilin Q).Nondegenerate)
     rintro _ ⟨x, hx, rfl⟩
     refine ⟨⟨x, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
     have h1 : x * d' = d' * x := Subtype.ext (hLd _ ((hmemL x).mp hx))
+    show φ x * φ d' = φ d' * φ x
     rw [← map_mul, ← map_mul, h1]
   have hUq : CFSG.IsQuasisimple ↥(Lp.subgroupOf (orthDerived Q)) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLΩ).symm hLq

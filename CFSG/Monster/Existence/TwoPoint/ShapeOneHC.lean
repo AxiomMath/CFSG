@@ -190,7 +190,7 @@ theorem natCard_cent2_eq_of_swap [Finite G] {a u : G} (hau : u * a = a * u)
     · rintro ⟨hca, hcu⟩
       refine ⟨⟨⟨c, hca⟩, ?_, rfl⟩, hcu⟩
       show π ⟨c, hca⟩ ∈ T
-      rw [hT, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [hT, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 hcu)
   have horb : {z : G | ∃ h ∈ H, h * u * h⁻¹ = z}.ncard = 2 := by

@@ -15,9 +15,9 @@ theorem range_e2_eq_ker_one_sub (Z : Module.End (ZMod 2) V) (hZ : Z ^ 3 = 1) :
   rw [mem_range_e2_iff Z hZ w, LinearMap.mem_ker]
   constructor
   · intro h
-    rw [LinearMap.sub_apply, Module.End.one_apply, h, sub_self]
+    rw [LinearMap.sub_apply, one_apply_eq_self, h, sub_self]
   · intro h
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h
     exact h.symm
 
 omit [Finite V] in
@@ -44,12 +44,12 @@ private theorem card_ker_e2_eq_four_pow (T : Module.End (ZMod 2) V) (hT : T ^ 3 
   have hW : ∀ w : V, w ∈ LinearMap.ker (e2 T) → T w ∈ LinearMap.ker (e2 T) := by
     intro w hw
     rw [LinearMap.mem_ker] at hw ⊢
-    rw [← Module.End.mul_apply, ← mul_e2_comm_self T, Module.End.mul_apply, hw, map_zero]
+    rw [← mul_apply_eq_comp, ← mul_e2_comm_self T, mul_apply_eq_comp, hw, map_zero]
   have hfpf : ∀ w : V, w ∈ LinearMap.ker (e2 T) → T w = w → w = 0 := by
     intro w hw hTw
     have hw2 : w ∈ LinearMap.range (e2 T) := by
       rw [range_e2_eq_ker_one_sub T hT]
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, hTw, sub_self]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, hTw, sub_self]
     exact Submodule.disjoint_def.mp hdisj w hw2 hw
   exact card_eq_four_pow_of_fpf (LinearMap.ker (e2 T)) T hT hW hfpf
 
@@ -133,7 +133,7 @@ private theorem fpf_of_card_ker_e2_eq_four (T : Module.End (ZMod 2) V) (hT : T ^
   intro v hv
   rw [range_e2_eq_ker_one_sub T hT] at hbot
   have hmem : v ∈ LinearMap.ker (1 - T) := by
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, hv, sub_self]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, hv, sub_self]
   rw [hbot] at hmem
   simpa using hmem
 
@@ -150,9 +150,9 @@ private theorem apply_eq_zero_of_mul_eq_mul_e2 (p q s : Module.End (ZMod 2) V)
     {Z : Module.End (ZMod 2) V} (y : V)
     (h : p * q = s * e2 Z) (hq : q y = y) (hy : e2 Z y = 0) : p y = 0 := by
   calc p y = p (q y) := by rw [hq]
-    _ = (p * q) y := by rw [Module.End.mul_apply]
+    _ = (p * q) y := by rw [mul_apply_eq_comp]
     _ = (s * e2 Z) y := by rw [h]
-    _ = s (e2 Z y) := by rw [Module.End.mul_apply]
+    _ = s (e2 Z y) := by rw [mul_apply_eq_comp]
     _ = 0 := by rw [hy, map_zero]
 
 private theorem card_le_of_map_mem (X : Module.End (ZMod 2) V) (hXinj : Function.Injective X)
@@ -186,19 +186,19 @@ private theorem e2_decomp_sum (B Z : Module.End (ZMod 2) V) (hB : B ^ 3 = 1)
   · intro u hu
     change e2 Z u = 0 at hu
     change e2 Z (e2 B u) = 0
-    rw [← Module.End.mul_apply, heZeB, Module.End.mul_apply, hu, map_zero]
+    rw [← mul_apply_eq_comp, heZeB, mul_apply_eq_comp, hu, map_zero]
   · intro u hu
     change e2 Z u = 0 at hu
     change e2 Z (e2 (B * Z) u) = 0
-    rw [← Module.End.mul_apply, heZeBZ, Module.End.mul_apply, hu, map_zero]
+    rw [← mul_apply_eq_comp, heZeBZ, mul_apply_eq_comp, hu, map_zero]
   · intro u hu
     change e2 Z u = 0 at hu
     change e2 Z (e2 (B * Z ^ 2) u) = 0
-    rw [← Module.End.mul_apply, heZeBZ2, Module.End.mul_apply, hu, map_zero]
+    rw [← mul_apply_eq_comp, heZeBZ2, mul_apply_eq_comp, hu, map_zero]
   · intro u hu
     change e2 Z u = 0 at hu
     have h4 := congrArg (fun f : Module.End (ZMod 2) V => f u) hid4
-    simp only [LinearMap.add_apply, Module.End.one_apply, Module.End.mul_apply] at h4
+    simp only [LinearMap.add_apply, one_apply_eq_self, mul_apply_eq_comp] at h4
     rw [hu, map_zero] at h4
     simpa using h4
 
@@ -405,30 +405,30 @@ private theorem e2_decomp_card_Wb_eq (B Z X Xi : Module.End (ZMod 2) V)
     e2_conj_relations B Z X Xi hXiX hXXi hB hZ hBZ hXZ hXB
   have hXinj : Function.Injective X := by
     intro a b hab
-    simpa [← Module.End.mul_apply, hXiX] using congrArg Xi hab
+    simpa [← mul_apply_eq_comp, hXiX] using congrArg Xi hab
   have hφ : Nat.card ↥Wb ≤ Nat.card ↥Wbz :=
     card_le_of_map_mem X hXinj (fun w hw =>
       ⟨⟨X w, by
           change e2 (B * Z) (X w) = X w
-          rw [← Module.End.mul_apply, hBZ_X, Module.End.mul_apply, hB_idem w hw]⟩, by
+          rw [← mul_apply_eq_comp, hBZ_X, mul_apply_eq_comp, hB_idem w hw]⟩, by
           change e2 Z (X w) = 0
-          rw [← Module.End.mul_apply, hXeZ.symm, Module.End.mul_apply,
+          rw [← mul_apply_eq_comp, hXeZ.symm, mul_apply_eq_comp,
             (Submodule.mem_inf.mp hw).2, map_zero]⟩)
   have hψ : Nat.card ↥Wbz ≤ Nat.card ↥Wbz2 :=
     card_le_of_map_mem X hXinj (fun w hw =>
       ⟨⟨X w, by
           change e2 (B * Z ^ 2) (X w) = X w
-          rw [← Module.End.mul_apply, hBZ2_X, Module.End.mul_apply, hBZ_idem w hw]⟩, by
+          rw [← mul_apply_eq_comp, hBZ2_X, mul_apply_eq_comp, hBZ_idem w hw]⟩, by
           change e2 Z (X w) = 0
-          rw [← Module.End.mul_apply, hXeZ.symm, Module.End.mul_apply,
+          rw [← mul_apply_eq_comp, hXeZ.symm, mul_apply_eq_comp,
             (Submodule.mem_inf.mp hw).2, map_zero]⟩)
   have hχ : Nat.card ↥Wbz2 ≤ Nat.card ↥Wb :=
     card_le_of_map_mem X hXinj (fun w hw =>
       ⟨⟨X w, by
           change e2 B (X w) = X w
-          rw [← Module.End.mul_apply, hB_X, Module.End.mul_apply, hBZ2_idem w hw]⟩, by
+          rw [← mul_apply_eq_comp, hB_X, mul_apply_eq_comp, hBZ2_idem w hw]⟩, by
           change e2 Z (X w) = 0
-          rw [← Module.End.mul_apply, hXeZ.symm, Module.End.mul_apply,
+          rw [← mul_apply_eq_comp, hXeZ.symm, mul_apply_eq_comp,
             (Submodule.mem_inf.mp hw).2, map_zero]⟩)
   exact ⟨le_antisymm hφ (hψ.trans hχ), le_antisymm (hφ.trans hψ) hχ⟩
 
@@ -443,9 +443,9 @@ private theorem e2_decomp_Z_mem_Wb (B Z : Module.End (ZMod 2) V) (hB : B ^ 3 = 1
   intro w hw
   refine ⟨⟨Z w, by
       change e2 B (Z w) = Z w
-      rw [← Module.End.mul_apply, hZeB.symm, Module.End.mul_apply, hB_idem w hw]⟩, by
+      rw [← mul_apply_eq_comp, hZeB.symm, mul_apply_eq_comp, hB_idem w hw]⟩, by
       change e2 Z (Z w) = 0
-      rw [← Module.End.mul_apply, hZeZ.symm, Module.End.mul_apply,
+      rw [← mul_apply_eq_comp, hZeZ.symm, mul_apply_eq_comp,
         (Submodule.mem_inf.mp hw).2, map_zero]⟩
 
 omit [Finite V] in
@@ -537,7 +537,7 @@ theorem ker_e2_eq_range_one_sub (Z : Module.End (ZMod 2) V) (hZ : Z ^ 3 = 1) :
     LinearMap.ker (e2 Z) = LinearMap.range (1 - Z) := by
   have hle : LinearMap.range (1 - Z) ≤ LinearMap.ker (e2 Z) := by
     rintro v ⟨w, rfl⟩
-    rw [LinearMap.mem_ker, ← Module.End.mul_apply, e2_mul_one_sub Z hZ, LinearMap.zero_apply]
+    rw [LinearMap.mem_ker, ← mul_apply_eq_comp, e2_mul_one_sub Z hZ, LinearMap.zero_apply]
   have hfin : Module.finrank (ZMod 2) ↥(LinearMap.range (1 - Z)) =
       Module.finrank (ZMod 2) ↥(LinearMap.ker (e2 Z)) := by
     have h1 : Module.finrank (ZMod 2) ↥(LinearMap.ker (1 - Z)) =
@@ -553,14 +553,14 @@ theorem e2_eq (Z : Module.End (ZMod 2) V) (hZ : Z ^ 3 = 1) :
     e2 Z = 1 + Z + Z ^ 2 := by
   have hlin : ∀ a : V, Z a = a → (1 + Z + Z ^ 2 : Module.End (ZMod 2) V) a = a := by
     intro a ha
-    simp only [LinearMap.add_apply, Module.End.one_apply, pow_two, Module.End.mul_apply, ha,
+    simp only [LinearMap.add_apply, one_apply_eq_self, pow_two, mul_apply_eq_comp, ha,
       add_assoc, add_self_eq_zero_zmod2, add_zero]
   have hmul : (1 + Z + Z ^ 2 : Module.End (ZMod 2) V) * (1 - Z) = 0 := by
     rw [show (1 + Z + Z ^ 2 : Module.End (ZMod 2) V) * (1 - Z) = 1 - Z ^ 3 by
       noncomm_ring, hZ, sub_self]
   ext v
   have hva : e2 Z (e2 Z v) = e2 Z v := by
-    rw [← Module.End.mul_apply, e2_end_mul_self Z hZ]
+    rw [← mul_apply_eq_comp, e2_end_mul_self Z hZ]
   have hZva : Z (e2 Z v) = e2 Z v :=
     (mem_range_e2_iff Z hZ (e2 Z v)).mp ⟨v, rfl⟩
   have hb : v - e2 Z v ∈ LinearMap.range (1 - Z) := by
@@ -568,7 +568,7 @@ theorem e2_eq (Z : Module.End (ZMod 2) V) (hZ : Z ^ 3 = 1) :
     rw [LinearMap.mem_ker, map_sub, hva, sub_self]
   obtain ⟨w, hw⟩ := hb
   have hker : (1 + Z + Z ^ 2 : Module.End (ZMod 2) V) (v - e2 Z v) = 0 := by
-    rw [← hw, ← Module.End.mul_apply, hmul, LinearMap.zero_apply]
+    rw [← hw, ← mul_apply_eq_comp, hmul, LinearMap.zero_apply]
   have hv : v = e2 Z v + (v - e2 Z v) := by abel
   have h1 : (1 + Z + Z ^ 2 : Module.End (ZMod 2) V) v = e2 Z v := by
     conv_lhs => rw [hv]
@@ -580,7 +580,7 @@ theorem range_e2_invariant_of_comm (T A : Module.End (ZMod 2) V) (h : T * A = A 
     ∀ w : V, w ∈ LinearMap.range (e2 A) → T w ∈ LinearMap.range (e2 A) := by
   rintro w ⟨u, rfl⟩
   exact ⟨T u, by
-    conv_rhs => rw [← Module.End.mul_apply, mul_e2_comm_of_comm T A h, Module.End.mul_apply]⟩
+    conv_rhs => rw [← mul_apply_eq_comp, mul_e2_comm_of_comm T A h, mul_apply_eq_comp]⟩
 
 theorem eq_one_or_fpf_on_of_card_four (W : Submodule (ZMod 2) V) (T : Module.End (ZMod 2) V)
     (hWcard : Nat.card ↥W = 4) (hWinv : ∀ x : V, x ∈ W → T x ∈ W) (hT : T ^ 3 = 1) :
@@ -601,7 +601,7 @@ theorem eq_one_or_fpf_on_of_card_four (W : Submodule (ZMod 2) V) (T : Module.End
     intro x
     apply Subtype.ext
     change (T ^ 3) (x : V) = (x : V)
-    rw [hT, Module.End.one_apply]
+    rw [hT, one_apply_eq_self]
   rcases eq_one_or_fpf_of_finrank_le_two (T.restrict hWinv) hTrestrict hfinle with h1 | hfpf
   · left
     intro x hx
@@ -627,20 +627,20 @@ theorem Y_eq_bot_of_fpf (A0 A1 A2 B Z : Module.End (ZMod 2) V)
   have h0 : A0 y = y := (mem_range_e2_iff A0 hA03 y).mp hy0
   have h1 : A1 y = y := (mem_range_e2_iff A1 hA13 y).mp hy1
   have hstep1 : A1 (A2 y) = A2 y := by
-    rw [← Module.End.mul_apply, hA12, Module.End.mul_apply, h1]
+    rw [← mul_apply_eq_comp, hA12, mul_apply_eq_comp, h1]
   have hstep2 : A0 (A2 y) = A2 y := by
-    rw [← Module.End.mul_apply, hA02, Module.End.mul_apply, h0]
+    rw [← mul_apply_eq_comp, hA02, mul_apply_eq_comp, h0]
   have hZy : Z y = A2 y := by
     have h := congrArg (fun f : Module.End (ZMod 2) V => f y) hprod
-    simp only [Module.End.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     rw [← h, hstep1, hstep2]
   have hZZ : Z (Z y) = A2 (A2 y) := by
     calc Z (Z y) = Z (A2 y) := by rw [hZy]
-      _ = A2 (Z y) := by rw [← Module.End.mul_apply, ← hA2Z, Module.End.mul_apply]
+      _ = A2 (Z y) := by rw [← mul_apply_eq_comp, ← hA2Z, mul_apply_eq_comp]
       _ = A2 (A2 y) := by rw [hZy]
   have heq : e2 Z y = e2 A2 y := by
     rw [e2_eq Z hZ3, e2_eq A2 hA23]
-    simp only [LinearMap.add_apply, Module.End.one_apply, pow_two, Module.End.mul_apply]
+    simp only [LinearMap.add_apply, one_apply_eq_self, pow_two, mul_apply_eq_comp]
     rw [hZZ, hZy]
   have hkerZ : e2 Z y = 0 := by rw [heq, hy2]
   have hpow : A1 ^ 3 = A1 * A1 ^ 2 := by
@@ -650,8 +650,8 @@ theorem Y_eq_bot_of_fpf (A0 A1 A2 B Z : Module.End (ZMod 2) V)
       _ = B * (A1 * A1 ^ 2) := by rw [hpow]
       _ = (B * A1) * A1 ^ 2 := by rw [mul_assoc]
       _ = A0 * A1 ^ 2 := by rw [hBA1]
-  have hA1sq : (A1 ^ 2) y = y := by rw [pow_two, Module.End.mul_apply, h1, h1]
-  have hBy : B y = y := by rw [hB, Module.End.mul_apply, hA1sq, h0]
+  have hA1sq : (A1 ^ 2) y = y := by rw [pow_two, mul_apply_eq_comp, h1, h1]
+  have hBy : B y = y := by rw [hB, mul_apply_eq_comp, hA1sq, h0]
   have hyB : y ∈ LinearMap.range (e2 B) := (mem_range_e2_iff B hB3 y).mpr hBy
   exact hfpf y ⟨hyB, hkerZ⟩ h0
 
@@ -673,15 +673,15 @@ theorem pair_eq_of_Y_eq_bot (A0 A1 A2 : Module.End (ZMod 2) V)
     have hpres0 : ∀ x ∈ LinearMap.range (e2 A0), e2 A2 x ∈ LinearMap.range (e2 A0) := by
       rintro _ ⟨u, rfl⟩
       exact ⟨e2 A2 u, by
-        rw [← Module.End.mul_apply, ← Module.End.mul_apply, hc0, Module.End.mul_apply]⟩
+        rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, hc0, mul_apply_eq_comp]⟩
     have hpres1 : ∀ x ∈ LinearMap.range (e2 A1), e2 A2 x ∈ LinearMap.range (e2 A1) := by
       rintro _ ⟨u, rfl⟩
       exact ⟨e2 A2 u, by
-        rw [← Module.End.mul_apply, ← Module.End.mul_apply, hc1, Module.End.mul_apply]⟩
+        rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, hc1, mul_apply_eq_comp]⟩
     have hwA2 : e2 A2 w ∈ LinearMap.range (e2 A0) ⊓ LinearMap.range (e2 A1) :=
       ⟨hpres0 w hw.1, hpres1 w hw.2⟩
     have hker : w - e2 A2 w ∈ LinearMap.ker (e2 A2) := by
-      rw [LinearMap.mem_ker, map_sub, ← Module.End.mul_apply, e2_end_mul_self A2 hA23, sub_self]
+      rw [LinearMap.mem_ker, map_sub, ← mul_apply_eq_comp, e2_end_mul_self A2 hA23, sub_self]
     have hmem : w - e2 A2 w ∈
         LinearMap.range (e2 A0) ⊓ LinearMap.range (e2 A1) ⊓ LinearMap.ker (e2 A2) :=
       ⟨⟨Submodule.sub_mem _ hw.1 hwA2.1, Submodule.sub_mem _ hw.2 hwA2.2⟩, hker⟩

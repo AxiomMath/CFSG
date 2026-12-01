@@ -148,10 +148,10 @@ theorem conj_mem_of_perfect_of_card_le_four {J Y L : Subgroup X} [(Y.subgroupOf 
   obtain ⟨n, hn⟩ := hsolv.solvable
   have hρ1 : ∀ l : L, ρ l = 1 := by
     intro l
-    have hl : l ∈ derivedSeries ↥L n := by
+    have hl : l ∈ Subgroup.derivedSeries ↥L n := by
       rw [Group.IsPerfect.derivedSeries_eq_top]
       exact Subgroup.mem_top l
-    have := map_derivedSeries_le_derivedSeries ρ n ⟨l, hl, rfl⟩
+    have := Subgroup.map_derivedSeries_le_derivedSeries ρ n ⟨l, hl, rfl⟩
     rwa [hn, Subgroup.mem_bot] at this
   intro l hl j hj
   have h := congrArg (fun φ : MulAut (↥J ⧸ Y.subgroupOf J) => φ ((⟨j, hj⟩ : J) : ↥J ⧸ _))

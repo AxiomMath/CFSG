@@ -248,7 +248,7 @@ theorem le_and_equiv_or_config63 {M P K J JB : Subgroup Y} {t g w : Y} (hM : IsP
     refine Pump516.mem_normalizer_of_le_centralizer hMb ((map_mono hJBK).trans hKMb) hJBbp
       hJBb1 ?_
     rintro _ ⟨j, hj, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
       mem_centralizer_iff.mp (hKC (hJBK hj)) β hβ]
   have hLC : K.map π ≤ centralizer ((P.map π : Subgroup (Y ⧸ pPrimeCore 2 Y)) :
       Set (Y ⧸ pPrimeCore 2 Y)) := (map_mono hKC).trans (OddQuot.centralizer_map_eq hP).ge

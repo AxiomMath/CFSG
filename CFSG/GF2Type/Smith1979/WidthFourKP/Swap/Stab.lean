@@ -240,7 +240,7 @@ theorem SwapW4.t_normalizes_K (W : SwapW4 D) (A : StabData W) {k : S.O}
       = (D.t : S.Qt ≃ₗ[ZMod 2] S.Qt)
           ((k : S.Qt ≃ₗ[ZMod 2] S.Qt)
             ((D.t : S.Qt ≃ₗ[ZMod 2] S.Qt)⁻¹ A.v)) := by
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp, mul_apply_eq_comp]
     _ = (D.t : S.Qt ≃ₗ[ZMod 2] S.Qt) ((k : S.Qt ≃ₗ[ZMod 2] S.Qt) A.v) := by
         rw [htinv, htv]
     _ = (D.t : S.Qt ≃ₗ[ZMod 2] S.Qt) A.v := by rw [hkv]
@@ -285,7 +285,7 @@ theorem SwapW4.chi_mem_CX (W : SwapW4 D) (A : StabData W) {k : S.O}
         ((D.t * k * D.t⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)) A.v
       = (k : S.Qt ≃ₗ[ZMod 2] S.Qt)
           (((D.t * k * D.t⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) A.v) := by
-        rw [LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp]
     _ = (k : S.Qt ≃ₗ[ZMod 2] S.Qt) A.v := by rw [htkv]
     _ = A.v := hkv
 
@@ -770,7 +770,7 @@ theorem SwapW4.finrank_le_two (W : SwapW4 D) (A : StabData W) (hHS : HermStabFac
     rw [map_add]
     change t a + t (t c) ∈ C'
     rw [show t (t c) = c by
-      rw [← LinearEquiv.mul_apply, htt]
+      rw [← mul_apply_eq_comp, htt]
       rfl]
     exact Submodule.mem_sup.mpr ⟨c, hc, t a, Submodule.mem_map.mpr ⟨a, ha, rfl⟩, add_comm _ _⟩
   have hC'K : ∀ u ∈ C', ∀ k ∈ A.K, (k : S.Qt ≃ₗ[ZMod 2] S.Qt) u = u := by
@@ -782,7 +782,7 @@ theorem SwapW4.finrank_le_two (W : SwapW4 D) (A : StabData W) (hHS : HermStabFac
     have htk : D.t * k * D.t⁻¹ ∈ A.K := SwapW4.t_normalizes_K W A hk
     have hkt : ((D.t * k * D.t⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) c = c := hC c hc _ htk
     have htt' : ∀ v : S.Qt, t (t v) = v := fun v => by
-      rw [← LinearEquiv.mul_apply, htt]
+      rw [← mul_apply_eq_comp, htt]
       rfl
     have htc : (k : S.Qt ≃ₗ[ZMod 2] S.Qt) (t c) = t c := by
       have h2 : (D.t : S.Qt ≃ₗ[ZMod 2] S.Qt)
@@ -791,7 +791,7 @@ theorem SwapW4.finrank_le_two (W : SwapW4 D) (A : StabData W) (hHS : HermStabFac
           have h1 : D.t * k * D.t = D.t * k * D.t⁻¹ := by rw [D.t_inv W.H]
           rw [h1]
           exact hkt
-        simpa [Subgroup.coe_mul, LinearEquiv.mul_apply] using hcoe
+        simpa [Subgroup.coe_mul, mul_apply_eq_comp] using hcoe
       calc (k : S.Qt ≃ₗ[ZMod 2] S.Qt) (t c)
           = t (t ((k : S.Qt ≃ₗ[ZMod 2] S.Qt) (t c))) := (htt' _).symm
         _ = t c := by rw [h2]

@@ -29,7 +29,7 @@ theorem e6OneThree_witness (D : LangDatum TwistTag.E6.tag L) [Finite D.model] {F
     (hq : 2 ≤ q) (hFr : ∀ c, Fr c = c ^ q) (hΦ : D.Φ = twistHom TwistTag.E6 L Fr)
     (hn : D.n = canonicalRep (coxeterSystem TwistTag.E6.tag) L
       ((coxeterSystem TwistTag.E6.tag).wordProd twE6OneWord)) {ζ : Lˣ} (hζp : ζ ^ 3 = 1)
-    (hζo : orderOf ζ = 3) (hqp : (3 : ℤ) ∣ (q : ℤ) - (1)) [Fact (Nat.Prime 3)] :
+    (hζo : orderOf ζ = 3) (hqp : (3 : ℤ) ∣ (q : ℤ) - (1)) :
     ∃ (Q : Subgroup (ModGL TwistTag.E6.tag L)) (x y : ModGL TwistTag.E6.tag L), IsPGroup 3 Q ∧
       x ∈ Q ∧ y ∈ Q ∧ x ∈ D.Γ ∧ y ∈ D.Γ ∧ x * y ≠ y * x :=
   tw_witness_Γ_of_check D hq hFr hΦ hn (M := toMat TwistTag.E6.tag.rank twE6OneMat) (tw_E6_hv e6One_hv)
@@ -45,7 +45,7 @@ theorem e6TwoThree_witness (D : LangDatum TwistTag.E6.tag L) [Finite D.model] {F
     (hq : 2 ≤ q) (hFr : ∀ c, Fr c = c ^ q) (hΦ : D.Φ = twistHom TwistTag.E6 L Fr)
     (hn : D.n = canonicalRep (coxeterSystem TwistTag.E6.tag) L
       ((coxeterSystem TwistTag.E6.tag).wordProd twE6TwoWord)) {ζ : Lˣ} (hζp : ζ ^ 3 = 1)
-    (hζo : orderOf ζ = 3) (hqp : (3 : ℤ) ∣ (q : ℤ) - (-1)) [Fact (Nat.Prime 3)] :
+    (hζo : orderOf ζ = 3) (hqp : (3 : ℤ) ∣ (q : ℤ) - (-1)) :
     ∃ (Q : Subgroup (ModGL TwistTag.E6.tag L)) (x y : ModGL TwistTag.E6.tag L), IsPGroup 3 Q ∧
       x ∈ Q ∧ y ∈ Q ∧ x ∈ D.Γ ∧ y ∈ D.Γ ∧ x * y ≠ y * x :=
   tw_witness_Γ_of_check D hq hFr hΦ hn (M := toMat TwistTag.E6.tag.rank twE6TwoMat) (tw_E6_hv e6Two_hv)
@@ -61,7 +61,7 @@ theorem e6TwoFive_witness (D : LangDatum TwistTag.E6.tag L) [Finite D.model] {Fr
     (hq : 2 ≤ q) (hFr : ∀ c, Fr c = c ^ q) (hΦ : D.Φ = twistHom TwistTag.E6 L Fr)
     (hn : D.n = canonicalRep (coxeterSystem TwistTag.E6.tag) L
       ((coxeterSystem TwistTag.E6.tag).wordProd twE6TwoWord)) {ζ : Lˣ} (hζp : ζ ^ 5 = 1)
-    (hζo : orderOf ζ = 5) (hqp : (5 : ℤ) ∣ (q : ℤ) - (-1)) [Fact (Nat.Prime 5)] :
+    (hζo : orderOf ζ = 5) (hqp : (5 : ℤ) ∣ (q : ℤ) - (-1)) :
     ∃ (Q : Subgroup (ModGL TwistTag.E6.tag L)) (x y : ModGL TwistTag.E6.tag L), IsPGroup 5 Q ∧
       x ∈ Q ∧ y ∈ Q ∧ x ∈ D.Γ ∧ y ∈ D.Γ ∧ x * y ≠ y * x :=
   tw_witness_Γ_of_check D hq hFr hΦ hn (M := toMat TwistTag.E6.tag.rank twE6TwoMat) (tw_E6_hv e6Two_hv)

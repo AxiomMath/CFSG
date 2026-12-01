@@ -210,11 +210,11 @@ theorem U_get {i j : Nat} (hi : i < 576) (hj : j < 4) (hs : d1Tree.size = 576) :
   have h1 : d1U.getD i #[] = d1UNode (d1PR d1Tree[i]) (d1PIR d1Tree[i]) := by
     unfold d1U
     simp [Array.getD_eq_getD_getElem?, hi']
-    try rfl
+    rfl
   rw [h1, UNode_eq, List.getD_eq_getElem _ _ hl]
   have hu : d1UL[i] = d1uK d1Tree[i] := by
     simp [d1UL]
-    try rfl
+    rfl
   rw [hu]
   have hjl : j < (d1uK d1Tree[i]).length := by simp [d1uK, hj]
   rw [Array.getD_eq_getD_getElem?, List.getElem?_toArray, List.getElem?_map,

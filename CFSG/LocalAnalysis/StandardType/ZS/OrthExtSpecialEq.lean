@@ -175,7 +175,7 @@ private theorem finrank_commutatorSpace_reflStab (hp : p ≠ 2) (hp5 : 5 ≤ p)
       (HardMathSupport.Kantor79.mem_movedSpace_of_apply_eq_neg h2 hne)
   have he0ker : e 0 ∉ LinearMap.ker ((h : U →ₗ[ZMod p] U) - 1) := by
     intro h0
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply] at h0
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self] at h0
     have h0' : (h : U →ₗ[ZMod p] U) (e 0) - e 0 = 0 := h0
     rw [show (h : U →ₗ[ZMod p] U) (e 0) = -e 0 from hne] at h0'
     have h3 : (2 : ZMod p) • e 0 = 0 := by
@@ -440,7 +440,7 @@ private theorem apply_mem_movedSpace_conj {g t : U ≃ₗ[ZMod p] U} {w : U}
   obtain ⟨v, hv⟩ := hw
   refine ⟨g v, ?_⟩
   change (g * t * g⁻¹) (g v) - g v = g w
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, show g⁻¹ (g v) = v from by simp, ← map_sub,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, show g⁻¹ (g v) = v from by simp, ← map_sub,
     show t v - v = w from hv]
 
 private theorem polar_pair_coord {Q₂ : QuadraticForm (ZMod p) U} {y : U}

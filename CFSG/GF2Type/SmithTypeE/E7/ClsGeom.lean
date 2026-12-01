@@ -136,7 +136,7 @@ theorem sAkN_apply_Wp {A : GL6} {v : Fin 6 → ZMod 2} (hv : v 5 = 0) (hA : (A :
   have hNa : N *ᵥ a = a 5 • fun i => N i 5 := hs2t5_mulVec_of_eq_zero ha
   have hw5 : (b + N *ᵥ a) 5 = 0 := by
     simp [hb, hNa, hN.2 5]
-  simp only [LinearEquiv.mul_apply, kN_apply, sA_apply, hAi, hA, Prod.mk.injEq]
+  simp only [mul_apply_eq_comp, kN_apply, sA_apply, hAi, hA, Prod.mk.injEq]
   refine ⟨hs2t5_transpose_mulVec hv ha, ?_⟩
   rw [hs2t5_Tmat_mulVec, hw5, zero_smul, add_zero, hNa]
 
@@ -147,7 +147,7 @@ theorem sAkN_apply_Cc {A : GL6} {v : Fin 6 → ZMod 2} (hv : v 5 = 0) (hA : (A :
   have hNa : N *ᵥ a = a 5 • fun i => N i 5 := hs2t5_mulVec_of_eq_zero ha
   have hw5 : (b + N *ᵥ a) 5 = a 5 := by
     simp [hb, hNa, hN.2 5]
-  simp only [LinearEquiv.mul_apply, kN_apply, sA_apply, hAi, hA, Prod.mk.injEq]
+  simp only [mul_apply_eq_comp, kN_apply, sA_apply, hAi, hA, Prod.mk.injEq]
   refine ⟨hs2t5_transpose_mulVec hv ha, ?_⟩
   rw [hs2t5_Tmat_mulVec, hw5, hNa, smul_add, add_assoc]
 

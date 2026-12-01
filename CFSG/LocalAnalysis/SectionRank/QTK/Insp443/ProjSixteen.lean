@@ -611,6 +611,7 @@ theorem conj_eq_of_pow_seven_of_span_liftMats {ι K : Type} [Fintype ι] [Decida
         rw [hσ_apply x] at h'
         have h'' : n * (x : CFSG.Open.StatedProj H) * n⁻¹ = (x : CFSG.Open.StatedProj H) := h'
         have hc := congrArg (fun y => y * n) h''
+        refine (commute_iff_eq _ _).mpr ?_
         simpa [mul_assoc] using hc.symm
     have hset : (MulAction.fixedPoints P E : Set E) = (C : Set E) := by
       ext x

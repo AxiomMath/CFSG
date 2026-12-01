@@ -133,7 +133,7 @@ theorem mb_mul {B B' : Matrix (Fin 3) (Fin 3) (ZMod 2)} (h : vecMul v₀ B' = v�
   have h0 := apply_two_of_vecMul_v₀ h 0
   have h1 := apply_two_of_vecMul_v₀ h 1
   ext i j
-  fin_cases j <;> simp [mb, mul_apply, Fin.sum_univ_three, Fin.sum_univ_two, h0, h1, v₀]
+  fin_cases j <;> simp [mb, Matrix.mul_apply, Fin.sum_univ_three, Fin.sum_univ_two, h0, h1, v₀]
 
 theorem mb_one : mb 1 = 1 := by decide
 

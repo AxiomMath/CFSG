@@ -234,7 +234,7 @@ theorem psu_graph_two_components (A : primeFormUnitary h (idGram K n)) (φ : K �
     intro F hF g hg
     let D : G₀ →* Kˣ := (Units.map (LinearMap.det : ((Fin n → K) →ₗ[K] (Fin n → K)) →* K)).comp
       (G.subtype.comp e₁.symm.toMonoidHom)
-    have hdet : D g = 1 := MonoidHom.mem_ker.1 (Abelianization.commutator_subset_ker D (hF hg))
+    have hdet : D g = 1 := MonoidHom.mem_ker.1 (Group.Abelianization.commutator_le_ker D (hF hg))
     have hmem : ((e₁.symm g : ↥G) : LinearMap.GeneralLinearGroup K (Fin n → K)) ∈
         G ⊓ sesqSpecialUnitaryGroup (idForm h n) :=
       Subgroup.mem_inf.2 ⟨(e₁.symm g).2, by

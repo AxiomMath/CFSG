@@ -242,7 +242,8 @@ theorem invE_le_suzM : invE 1 ≤ suzM := by
   exact inf_le_right
 
 theorem mem_invE_iff {g : Equiv.Perm (Fin 1782)} : g ∈ invE 1 ↔ g * suzInv 1 = suzInv 1 * g ∧ g ∈ suzM := by
-  rw [invE_eq_centM (by norm_num), centM, mem_inf, mem_centralizer_singleton_iff]
+  rw [invE_eq_centM (by norm_num), centM, mem_inf, mem_centralizer_singleton_iff,
+    commute_iff_eq]
 
 theorem r1_mem_invE : r1 ∈ invE 1 :=
   mul_mem (mul_mem rho1_mem_invE w0_mem_invE) (inv_mem rho1_mem_invE)
@@ -429,7 +430,7 @@ theorem zJ0_comm : zJ0 * Model.w0 = Model.w0 * zJ0 ∧ zJ0 * r1 = r1 * zJ0 ∧
   centralizer {Model.w0} ⊓ invE 1
 
 theorem mem_V0_iff {g : Equiv.Perm (Fin 1782)} : g ∈ V0 ↔ g * Model.w0 = Model.w0 * g ∧ g ∈ invE 1 := by
-  rw [V0, mem_inf, mem_centralizer_singleton_iff]
+  rw [V0, mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem card_V0 : Nat.card V0 = 512 := by
   rw [V0, w0_eq_conj_lambda4, card_centralizer_inf_conj (invE 1) (c := wPerm [6, 9, 2]) gc_mem_invE,

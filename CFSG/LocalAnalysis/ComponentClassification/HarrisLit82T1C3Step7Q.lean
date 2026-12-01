@@ -168,8 +168,9 @@ theorem C3Config.card_inf_Q_le_two (hI : C3Inputs) (h : C3Config G z L p f) {S :
     commute_of_mem_coreActionKernel hS.isPGroup hτS hτK d.hz₁S d.hz₁L
   have hτzz₁ : τ ∈ centralizer ({z * d.z₁} : Set G) := by
     rw [mem_centralizer_singleton_iff]
-    have hτz' : τ * z = z * τ := mem_centralizer_singleton_iff.mp hτz
-    rw [← mul_assoc, hτz', mul_assoc, hτz₁, mul_assoc]
+    have hτz' : Commute τ z := mem_centralizer_singleton_iff.mp hτz
+    have hτz₁' : Commute τ d.z₁ := by rw [commute_iff_eq]; exact hτz₁
+    exact hτz'.mul_right hτz₁'
   have hτK' : τ ∈ coreActionKernel (L.map (MulAut.conj ρ).toMonoidHom) :=
     hτρ ▸ conj_mem_coreActionKernel haK ρ
   obtain ⟨K, hKc, hXK, hzK, -⟩ := h.step1 hI hτ hτz hτK

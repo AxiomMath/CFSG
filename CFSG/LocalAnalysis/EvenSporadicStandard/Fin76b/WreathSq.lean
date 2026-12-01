@@ -74,7 +74,7 @@ theorem exists_sq_of_quotient_sq {K : Type*} [Group K] [Finite K] (N : Subgroup 
     ⟨hu1, by rw [pow_two]; exact hu⟩
   have hcent : cb ∈ centralizer ({QuotientGroup.mk' N u} : Set (K ⧸ N)) := by
     rw [mem_centralizer_singleton_iff, ← hcb]
-    group
+    exact Commute.mul_right (Commute.refl cb) (Commute.refl cb)
   obtain ⟨c, hcu, hcmk⟩ :=
     CFSG.GorensteinWalter.exists_centralizer_lift_of_odd_kernel N hN hinv cb hcent
   have hcu' : c * u = u * c := mem_centralizer_singleton_iff.1 hcu

@@ -36,7 +36,7 @@ theorem alpha_eq_one {p : ℕ} (hK1 : ∀ c : K, c ^ p = 1 → c = 1) {s : V ≃
     | zero => intro v; rfl
     | succ k ih =>
       intro v
-      rw [pow_succ, Module.End.mul_apply, ih, pow_succ, LinearEquiv.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp, ih, pow_succ, mul_apply_eq_comp]
       rfl
   have hfp : f ^ p = 1 := LinearMap.ext fun v => Subtype.ext (by rw [hfk, hsp]; rfl)
   have hdet : (LinearMap.det f) ^ p = 1 := by rw [← map_pow, hfp, map_one]
@@ -137,7 +137,7 @@ theorem exists_inv_singular_four {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     rw [← hYeq, mem_perp]
     intro y₁ hy₁
     have hsinv : ∀ v, s (s⁻¹ v) = v := fun v => by
-      rw [← LinearEquiv.mul_apply s s⁻¹, mul_inv_cancel, leq_one_apply]
+      rw [← mul_apply_eq_comp s s⁻¹, mul_inv_cancel, leq_one_apply]
     obtain ⟨z₁, hz₁, rfl⟩ : ∃ z₁ ∈ Y, s z₁ = y₁ :=
       ⟨s⁻¹ y₁, hYinv s⁻¹ (E.inv_mem hsE) y₁ hy₁, hsinv y₁⟩
     obtain ⟨z₂, hz₂, rfl⟩ : ∃ z₂ ∈ Y, s z₂ = z₁ :=
@@ -161,14 +161,14 @@ theorem exists_inv_singular_four {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   set Nend : Module.End K X := sl ^ 2 + β • sl + 1 with hNend
   have hNapp : ∀ x, Nend x = s (s x) + β • s x + x := by
     intro x
-    simp [hNend, hsl, pow_two, Module.End.mul_apply]
+    simp [hNend, hsl, pow_two]
   have hNsemi : Nend.IsSemisimple := by
     have := hsemi.aeval (Polynomial.X ^ 2 + Polynomial.C β * Polynomial.X + 1)
     convert this using 1
     simp [hNend, Algebra.smul_def]
   have hNnil : IsNilpotent Nend := by
     refine ⟨2, LinearMap.ext fun x => ?_⟩
-    rw [pow_two, Module.End.mul_apply, hNapp x, hNapp]
+    rw [pow_two, mul_apply_eq_comp, hNapp x, hNapp]
     exact hkey _ (hNY x)
   have hN0 : Nend = 0 := Module.End.eq_zero_of_isNilpotent_isSemisimple hNnil hNsemi
   have hsqX : ∀ v : X, s (s v) = β • s v + v := fun v => by
@@ -188,10 +188,10 @@ theorem exists_inv_singular_four {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       | zero => intro v; simp
       | succ j ih =>
         intro v
-        rw [show 2 * (j + 1) = 2 * j + 2 by ring, pow_add, LinearEquiv.mul_apply, _root_.sq,
-          LinearEquiv.mul_apply, hs2 v, ih v]
+        rw [show 2 * (j + 1) = 2 * j + 2 by ring, pow_add, mul_apply_eq_comp, _root_.sq,
+          mul_apply_eq_comp, hs2 v, ih v]
     have h1 : (s ^ p) y = s y := by
-      rw [hk, pow_succ, LinearEquiv.mul_apply, hpow2 k (s y)]
+      rw [hk, pow_succ, mul_apply_eq_comp, hpow2 k (s y)]
     rw [hsp] at h1
     exact hsy h1.symm
   obtain ⟨v, hv0, hvQ, c, hc0, hGv⟩ := exists_fixed_singular hp hf hf1 hσp hσ1 hQ S (by omega)
@@ -210,7 +210,7 @@ theorem exists_inv_singular_four {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     | zero => intro w hw; simpa using hw
     | succ k ih =>
       intro w hw
-      rw [pow_succ, LinearEquiv.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp]
       exact ih _ (hsYv w hw)
   refine ⟨Yv, fun h => hv0 ((Submodule.mem_bot K).mp (h ▸ hvYv)), ?_, ?_, ?_⟩
   · intro g hg w hw

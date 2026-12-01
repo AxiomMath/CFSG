@@ -26,8 +26,8 @@ theorem toSLU_diagU (d : Fin 3 → K) (hn : ∀ i, h.bar (d i) * d i = 1) (hd : 
 theorem mem_centralizer_iff_toSLU {x g : ↥(SG h)} :
     g ∈ Subgroup.centralizer ({x} : Set ↥(SG h)) ↔
       toSLU h g ∈ Subgroup.centralizer ({toSLU h x} : Set (SpecialLinearGroup (Fin 3) K)) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, ← map_mul,
-    ← map_mul, (toSLU_injective h).eq_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+  exact (commute_map_iff (toSLU_injective h)).symm
 
 variable {d : Fin 3 → K} {hn : ∀ i, h.bar (d i) * d i = 1} {hd : ∏ i, d i = 1}
 
@@ -82,7 +82,7 @@ theorem centralizer_projU_diagU (h12 : d 1 = d 2) :
   apply le_antisymm
   · intro x hx
     obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective _ x
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul] at hx
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul] at hx
     have hk : (g * diagU h d hn hd)⁻¹ * (diagU h d hn hd * g) ∈ (projU h).ker := by
       rw [MonoidHom.mem_ker, map_mul, map_inv, hx, inv_mul_cancel]
     obtain ⟨c, -, -, hc⟩ := mem_normOneScalars.1 (ker_projU (h := h) ▸ hk)
@@ -108,7 +108,8 @@ theorem centralizer_projU_diagU (h12 : d 1 = d 2) :
   · rintro _ ⟨g, hg, rfl⟩
     have hg' : g * diagU h d hn hd = diagU h d hn hd * g :=
       Subgroup.mem_centralizer_singleton_iff.1 hg
-    exact Subgroup.mem_centralizer_singleton_iff.2 (by rw [← map_mul, ← map_mul, hg'])
+    exact Subgroup.mem_centralizer_singleton_iff.2
+      (by rw [commute_iff_eq, ← map_mul, ← map_mul, hg'])
 
 variable (h) in
 noncomputable abbrev JU : Subgroup (PU h) := (blockU h blk).map (projU h)

@@ -238,8 +238,8 @@ theorem card_inf_centralizer_coe {G : Type} [Group G] (X : Subgroup G) (a : ↥X
 theorem card_centralizer_congr {X M : Type*} [Group X] [Group M] (e : X ≃* M) (a : X) :
     Nat.card ↥(centralizer ({a} : Set X)) = Nat.card ↥(centralizer ({e a} : Set M)) :=
   Nat.card_congr
-    { toFun := fun y => ⟨e y.1, mem_centralizer_singleton_iff.2 (by
-        rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 y.2])⟩
+    { toFun := fun y => ⟨e y.1, mem_centralizer_singleton_iff.2
+        ((mem_centralizer_singleton_iff.1 y.2).map e)⟩
       invFun := fun z => ⟨e.symm z.1, mem_centralizer_singleton_iff.2 (by
         apply e.injective
         rw [map_mul, map_mul, MulEquiv.apply_symm_apply]

@@ -232,7 +232,8 @@ theorem false_of_normalQ8 (h : PerpHypS n Y R S t) {X : Subgroup Y} [hXn : X.Nor
     exact h1
   have h4 := (h.core.hyp.omega4 (tightCore R) (CoreAssembly.mem_conjClass_self _) _ hgΩ
     (Ne.symm hne)).1
-  have h3 := (padicValNat_dvd_iff_le (p := 2) Nat.card_pos.ne').mp hdvd
+  rw [Nat.padicValNat_def] at h4
+  have h3 := (multiplicity_dvd_iff_le (p := 2) Nat.card_pos.ne').mp hdvd
   omega
 
 theorem false_of_nqCheck (h : PerpHypS n Y R S t) {A M : Type} [Group A] [Group M]

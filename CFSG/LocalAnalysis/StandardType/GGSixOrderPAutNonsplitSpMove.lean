@@ -222,19 +222,19 @@ theorem finrank_orth_genPieceSpan_lt (hBalt : ∀ v, B v v = 0) (hA : GenMax B �
     induction k with
     | zero =>
       intro w hw
-      rw [pow_zero, pow_zero, glin_one, Module.End.one_apply, Module.End.one_apply, hθ'θ w hw]
+      rw [pow_zero, pow_zero, glin_one, one_apply_eq_self, one_apply_eq_self, hθ'θ w hw]
     | succ k ih =>
       intro w hw
       have hk : glin (y₀ ^ k) (θ' w) ∈ U₀ :=
         pow_mem_of_inv (grng_inv hA hy₀A hy₀A) k _ (hθ'mem w hw)
-      rw [pow_succ', Module.End.mul_apply, ih w hw, hc, LinearMap.comp_apply, LinearMap.comp_apply,
-        hθθ' _ hk, pow_succ', glin_mul, Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp, ih w hw, hc, LinearMap.comp_apply, LinearMap.comp_apply,
+        hθθ' _ hk, pow_succ', glin_mul, mul_apply_eq_comp]
   obtain ⟨z, hz⟩ : ∃ z, z = restrictElt hW'nd c hcW' := ⟨_, rfl⟩
   have hzp : z ^ p = 1 := by
     refine LinearMap.ext fun v => ?_
     obtain ⟨m', hm', t, ht, rfl⟩ := exists_add_orth hW'nd v
     rw [hz, restrictElt_pow_apply hW'nd hcW' p hm' ht, hcpow p m' hm', hA.pow y₀ hy₀A, glin_one,
-      Module.End.one_apply, hθ'θ m' hm', Module.End.one_apply]
+      one_apply_eq_self, hθ'θ m' hm', one_apply_eq_self]
   have hziso : ∀ v w, B (z v) (z w) = B v w := by
     rw [hz]
     exact restrictElt_isometry_of_on' hBs hW'nd hcW' hcB

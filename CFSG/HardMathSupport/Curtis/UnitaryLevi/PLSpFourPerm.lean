@@ -17,22 +17,16 @@ theorem nonempty_inf_centralizer_equiv_of_injective {G G' : Type*} [Group G] [Gr
     constructor
     · rintro ⟨y, ⟨hy, hyc⟩, rfl⟩
       have hy : y ∈ H := hy
-      have hyc : y ∈ centralizer {t} := hyc
+      have hyc : Commute y t := mem_centralizer_singleton_iff.mp hyc
       refine ⟨hH ▸ Subgroup.mem_map_of_mem _ hy, ?_⟩
-      rw [mem_centralizer_singleton_iff] at hyc
       show f y ∈ centralizer {f t}
-      rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hyc]
+      exact mem_centralizer_singleton_iff.mpr (hyc.map f)
     · rintro ⟨hx, hxc⟩
       obtain ⟨y, hy, rfl⟩ : x ∈ H.map f := hH ▸ hx
       have hy : y ∈ H := hy
-      have hxc : f y ∈ centralizer {f t} := hxc
+      have hxc : Commute (f y) (f t) := mem_centralizer_singleton_iff.mp hxc
       refine ⟨y, ⟨hy, ?_⟩, rfl⟩
-      rw [mem_centralizer_singleton_iff] at hxc
-      show y ∈ centralizer {t}
-      rw [mem_centralizer_singleton_iff]
-      apply hf
-      rw [map_mul, map_mul]
-      exact hxc
+      exact mem_centralizer_singleton_iff.mpr ((commute_map_iff hf).mp hxc)
   exact ⟨(Subgroup.equivMapOfInjective _ f hf).trans (MulEquiv.subgroupCongr h)⟩
 
 theorem nonempty_inf_centralizer_equiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
@@ -89,7 +83,7 @@ theorem card_alt_inf_centralizer_swap :
       Fintype.card {σ : Perm (Fin 6) // sign σ = 1 ∧ σ * swap 0 1 = swap 0 1 * σ} := by
     rw [← Nat.card_eq_fintype_card]
     refine Nat.card_congr (Equiv.subtypeEquivRight fun σ => ?_)
-    simp [mem_alternatingGroup, mem_centralizer_singleton_iff]
+    simp [mem_alternatingGroup, mem_centralizer_singleton_iff, Commute, SemiconjBy]
   rw [this, Fintype.card_subtype]
   decide +kernel
 

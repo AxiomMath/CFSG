@@ -128,7 +128,7 @@ theorem alt_conclusion (h : Hyp36 G M p E) {L : Subgroup G} [L.Normal] (hL : CFS
       θ q ∈ (pCoreOf 2 M).map θ ⊓ Subgroup.centralizer ({θ e} : Set (Perm (Fin n))) := by
     intro e q hq hqe
     refine Subgroup.mem_inf.2 ⟨Subgroup.mem_map_of_mem θ hq, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← map_mul, ← map_mul, hqe]
+    rw [commute_iff_eq, ← map_mul, ← map_mul, hqe]
   have hR₀1 : (pCoreOf 2 M).map θ ⊓ Subgroup.centralizer ({θ e₀} : Set (Perm (Fin n))) ≠ ⊥ := by
     intro hbot
     have hmem := hmemR e₀ q₀ hq₀ hq₀e

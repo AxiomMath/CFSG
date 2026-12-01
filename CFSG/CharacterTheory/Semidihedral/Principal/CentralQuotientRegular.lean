@@ -116,7 +116,7 @@ theorem central_p_quotient_prime_regular_elements_of_surjective [Finite H] [Fact
       calc h * x = h * x * h⁻¹ * h := by group
         _ = x * h := by rw [heq]
     · intro hcomm
-      rw [← map_mul, hcomm, map_mul]
+      exact hcomm.map π
   refine ⟨hbij, ?_, ?_, ?_, ?_, ?_⟩
   ·
     classical

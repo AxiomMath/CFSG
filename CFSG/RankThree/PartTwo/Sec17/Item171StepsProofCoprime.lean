@@ -136,25 +136,25 @@ theorem conj_mem_of_mem_normalizer {g : G} (hg : g ∈ Subgroup.normalizer (Z : 
   (Subgroup.mem_normalizer_iff.mp hg z).mp z.2
 
 noncomputable def conjAb {g : G} (hg : g ∈ Subgroup.normalizer (Z : Set G)) :
-    Abelianization Z →* Abelianization Z :=
-  Abelianization.map (Z.normalizerMonoidHom ⟨g, hg⟩).toMonoidHom
+    Group.Abelianization Z →* Group.Abelianization Z :=
+  Group.Abelianization.map (Z.normalizerMonoidHom ⟨g, hg⟩).toMonoidHom
 
 variable {Z}
 
 omit [Finite G] in
 theorem conjAb_of {g : G} (hg : g ∈ Subgroup.normalizer (Z : Set G)) (z : Z) :
-    conjAb Z hg (Abelianization.of z) =
-      Abelianization.of ⟨g * (z : G) * g⁻¹, conj_mem_of_mem_normalizer Z hg z⟩ := by
-  rw [conjAb, Abelianization.map_of]
+    conjAb Z hg (Group.Abelianization.of z) =
+      Group.Abelianization.of ⟨g * (z : G) * g⁻¹, conj_mem_of_mem_normalizer Z hg z⟩ := by
+  rw [conjAb, Group.Abelianization.map_of]
   congr 1
 
 omit [Finite G] in
-theorem exists_of_eq (x : Abelianization Z) : ∃ z : Z, Abelianization.of z = x :=
+theorem exists_of_eq (x : Group.Abelianization Z) : ∃ z : Z, Group.Abelianization.of z = x :=
   QuotientGroup.mk_surjective x
 
 omit [Finite G] in
 theorem conjAb_mul_apply {g h : G} (hg : g ∈ Subgroup.normalizer (Z : Set G))
-    (hh : h ∈ Subgroup.normalizer (Z : Set G)) (x : Abelianization Z) :
+    (hh : h ∈ Subgroup.normalizer (Z : Set G)) (x : Group.Abelianization Z) :
     conjAb Z (mul_mem hg hh) x = conjAb Z hg (conjAb Z hh x) := by
   obtain ⟨z, rfl⟩ := exists_of_eq x
   rw [conjAb_of, conjAb_of, conjAb_of]
@@ -163,14 +163,14 @@ theorem conjAb_mul_apply {g h : G} (hg : g ∈ Subgroup.normalizer (Z : Set G))
 
 omit [Finite G] in
 theorem conjAb_congr {g h : G} (hgh : g = h) (hg : g ∈ Subgroup.normalizer (Z : Set G))
-    (hh : h ∈ Subgroup.normalizer (Z : Set G)) (x : Abelianization Z) :
+    (hh : h ∈ Subgroup.normalizer (Z : Set G)) (x : Group.Abelianization Z) :
     conjAb Z hg x = conjAb Z hh x := by
   subst hgh
   rfl
 
 omit [Finite G] in
 theorem conjAb_one_apply (h1 : (1 : G) ∈ Subgroup.normalizer (Z : Set G))
-    (x : Abelianization Z) : conjAb Z h1 x = x := by
+    (x : Group.Abelianization Z) : conjAb Z h1 x = x := by
   obtain ⟨z, rfl⟩ := exists_of_eq x
   rw [conjAb_of]
   congr 1
@@ -179,7 +179,7 @@ theorem conjAb_one_apply (h1 : (1 : G) ∈ Subgroup.normalizer (Z : Set G))
 omit [Finite G] in
 theorem conjAb_eq_comp {g g' g'' : G} (hgg : g = g' * g'')
     (hg : g ∈ Subgroup.normalizer (Z : Set G)) (hg' : g' ∈ Subgroup.normalizer (Z : Set G))
-    (hg'' : g'' ∈ Subgroup.normalizer (Z : Set G)) (x : Abelianization Z) :
+    (hg'' : g'' ∈ Subgroup.normalizer (Z : Set G)) (x : Group.Abelianization Z) :
     conjAb Z hg x = conjAb Z hg' (conjAb Z hg'' x) := by
   rw [conjAb_congr hgg hg (mul_mem hg' hg''), conjAb_mul_apply]
 
@@ -187,14 +187,14 @@ omit [Finite G] in
 theorem conjAb_comm_rel {g h g' h' : G} (hrel : g * h = h' * g')
     (hg : g ∈ Subgroup.normalizer (Z : Set G)) (hh : h ∈ Subgroup.normalizer (Z : Set G))
     (hg' : g' ∈ Subgroup.normalizer (Z : Set G)) (hh' : h' ∈ Subgroup.normalizer (Z : Set G))
-    (x : Abelianization Z) : conjAb Z hg (conjAb Z hh x) = conjAb Z hh' (conjAb Z hg' x) := by
+    (x : Group.Abelianization Z) : conjAb Z hg (conjAb Z hh x) = conjAb Z hh' (conjAb Z hg' x) := by
   rw [← conjAb_eq_comp rfl (mul_mem hg hh), ← conjAb_eq_comp rfl (mul_mem hh' hg'),
     conjAb_congr hrel]
 
 omit [Finite G] in
-theorem eq_one_of_sq_eq_one_of_odd (hZ : Odd (Nat.card Z)) {x : Abelianization Z}
+theorem eq_one_of_sq_eq_one_of_odd (hZ : Odd (Nat.card Z)) {x : Group.Abelianization Z}
     (hx : x * x = 1) : x = 1 := by
-  have hdvd : Nat.card (Abelianization Z) ∣ Nat.card Z := by
+  have hdvd : Nat.card (Group.Abelianization Z) ∣ Nat.card Z := by
     change Nat.card (Z ⧸ _root_.commutator Z) ∣ Nat.card Z
     exact Subgroup.card_quotient_dvd_card _
   have h1 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact hx)
@@ -211,12 +211,12 @@ omit [Finite G] in
 theorem norm_eq_one {Z U : Subgroup G} (hUZ : U ≤ Subgroup.normalizer (Z : Set G))
     (hZU : Z = ⁅Z, U⁆) {v w : G} (hv : v ∈ U) (hw : w ∈ U)
     (hall : ∀ u ∈ U, u = 1 ∨ u = v ∨ u = w ∨ u = v * w) (hvv : v * v = 1) (hww : w * w = 1)
-    (hvw : v * w = w * v) (x : Abelianization Z) :
+    (hvw : v * w = w * v) (x : Group.Abelianization Z) :
     x * conjAb Z (hUZ hv) x * conjAb Z (hUZ hw) x * conjAb Z (hUZ (U.mul_mem hv hw)) x = 1 := by
   set σv := conjAb Z (hUZ hv) with hσv
   set σw := conjAb Z (hUZ hw) with hσw
   set σvw := conjAb Z (hUZ (U.mul_mem hv hw)) with hσvw
-  set ν : Abelianization Z →* Abelianization Z := MonoidHom.id _ * σv * σw * σvw with hν
+  set ν : Group.Abelianization Z →* Group.Abelianization Z := MonoidHom.id _ * σv * σw * σvw with hν
   have hνapp : ∀ y, ν y = y * σv y * σw y * σvw y := fun y => rfl
   have h1 : (1 : G) ∈ Subgroup.normalizer (Z : Set G) := one_mem _
   have hvv' : ∀ y, σv (σv y) = y := fun y => by
@@ -251,7 +251,7 @@ theorem norm_eq_one {Z U : Subgroup G} (hUZ : U ≤ Subgroup.normalizer (Z : Set
       simp only [mul_comm, mul_left_comm]
     · rw [hνapp, hνapp, ← hσvw, hvvw, hwvw, hvwvw]
       simp only [mul_comm, mul_left_comm]
-  set W : Subgroup G := ((ν.comp Abelianization.of).ker).map Z.subtype with hW
+  set W : Subgroup G := ((ν.comp Group.Abelianization.of).ker).map Z.subtype with hW
   have hcomm : ⁅Z, U⁆ ≤ W := by
     rw [Subgroup.commutator_le]
     intro z hz u hu
@@ -261,8 +261,8 @@ theorem norm_eq_one {Z U : Subgroup G} (hUZ : U ≤ Subgroup.normalizer (Z : Set
       exact mul_mem hz ((Subgroup.mem_normalizer_iff.mp (hUZ hu) _).mp (inv_mem hz))
     refine ⟨⟨⁅z, u⁆, hmem⟩, ?_, rfl⟩
     rw [SetLike.mem_coe, MonoidHom.mem_ker, MonoidHom.comp_apply]
-    have hsplit : Abelianization.of (⟨⁅z, u⁆, hmem⟩ : Z) =
-        Abelianization.of (⟨z, hz⟩ : Z) * (conjAb Z (hUZ hu) (Abelianization.of ⟨z, hz⟩))⁻¹ := by
+    have hsplit : Group.Abelianization.of (⟨⁅z, u⁆, hmem⟩ : Z) =
+        Group.Abelianization.of (⟨z, hz⟩ : Z) * (conjAb Z (hUZ hu) (Group.Abelianization.of ⟨z, hz⟩))⁻¹ := by
       rw [conjAb_of, ← map_inv, ← map_mul]
       congr 1
       exact Subtype.ext (by simp only [Subgroup.coe_mul, Subgroup.coe_inv, hcz]; group)
@@ -275,8 +275,8 @@ theorem norm_eq_one {Z U : Subgroup G} (hUZ : U ≤ Subgroup.normalizer (Z : Set
 
 theorem exists_lift_of_conjAb_eq {Z : Subgroup G} {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3)
     (hZ : IsPGroup p Z) {g : G} (hg : g ∈ Subgroup.normalizer (Z : Set G)) (hg3 : g ^ 3 = 1)
-    {x : Abelianization Z} (hx : conjAb Z hg x = x) :
-    ∃ t : Z, g * (t : G) * g⁻¹ = t ∧ Abelianization.of t = x := by
+    {x : Group.Abelianization Z} (hx : conjAb Z hg x = x) :
+    ∃ t : Z, g * (t : G) * g⁻¹ = t ∧ Group.Abelianization.of t = x := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Fact p.Prime := ⟨hp⟩
   set A := Subgroup.zpowers g with hAdef
@@ -304,7 +304,7 @@ theorem exists_lift_of_conjAb_eq {Z : Subgroup G} {p : ℕ} (hp : p.Prime) (hp3 
     intro q
     obtain ⟨z, rfl⟩ := QuotientGroup.mk_surjective q
     rw [CFSG.Semidihedral.Principal.CoprimeFixedPoint.quotientAction_mk]
-    change _ = conjAb Z hg (Abelianization.of z)
+    change _ = conjAb Z hg (Group.Abelianization.of z)
     rw [conjAb_of]
     change ((α ⟨g, Subgroup.mem_zpowers g⟩ z : Z) : Z ⧸ N) = _
     congr 1
@@ -355,7 +355,7 @@ theorem sq_mem_of_mem_centralizer {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 
   set σvw := conjAb Z hvwN with hσvw
   set σa := conjAb Z haZ with hσa
   have hν := norm_eq_one hUZ hZU hv hwU hall hvv hww hvw
-  set yb : Abelianization Z := Abelianization.of ⟨y, hyZ⟩ with hyb
+  set yb : Group.Abelianization Z := Group.Abelianization.of ⟨y, hyZ⟩ with hyb
   have hσvy : σv yb = yb := by
     rw [hσv, hyb, conjAb_of]
     congr 1
@@ -396,7 +396,7 @@ theorem sq_mem_of_mem_centralizer {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 
   have hconj3 : ∀ u : G, (u * a * u⁻¹) ^ 3 = 1 := fun u => by
     rw [conj_pow, ha3, mul_one, mul_inv_cancel]
   have hlift : ∀ u (hu : u ∈ U), u ≠ 1 → ∃ s : Z, s.1 ∈ T ∧
-      Abelianization.of s = conjAb Z (hUZ hu) t := by
+      Group.Abelianization.of s = conjAb Z (hUZ hu) t := by
     intro u hu hu1
     have hguN : u * a * u⁻¹ ∈ Subgroup.normalizer (Z : Set G) :=
       mul_mem (mul_mem (hUZ hu) haZ) (inv_mem (hUZ hu))
@@ -415,7 +415,7 @@ theorem sq_mem_of_mem_centralizer {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 
   obtain ⟨s₁, hs₁T, hs₁⟩ := hlift w hwU hw1
   obtain ⟨s₂, hs₂T, hs₂⟩ := hlift (v * w) hvwU hvw1
   have hker : (⟨y, hyZ⟩ : Z) * ⟨y, hyZ⟩ * (s₁ * s₂) ∈ _root_.commutator Z := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker, map_mul, map_mul, map_mul, ← hyb, hs₁, hs₂,
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker, map_mul, map_mul, map_mul, ← hyb, hs₁, hs₂,
       ← hσw, ← hσvw, hyy, inv_mul_cancel]
   have hmap : (_root_.commutator Z).map Z.subtype = ⁅Z, Z⁆ := by
     rw [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,

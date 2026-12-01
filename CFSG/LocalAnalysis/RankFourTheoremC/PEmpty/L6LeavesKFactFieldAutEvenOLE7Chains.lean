@@ -370,8 +370,6 @@ theorem chainFactors_olE7Coat6 :
 theorem olE7Mask_cover : ∀ i k : Fin Tag.E7.rank, k ≠ i → k ∈ maskSet .E7 (olE7Mask i) := by
   decide
 
-variable [Fintype (WeylGroup .E7)]
-
 theorem olE7_parabolicSum_coat_eq (i : Fin Tag.E7.rank) (q : ℕ) :
     parabolicSum .E7 (maskSet .E7 (olE7Mask i)) q =
       ((olE7Fac i).map fun f => geomSum f.1 f.2 q).prod := by

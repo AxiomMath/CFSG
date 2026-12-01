@@ -120,7 +120,7 @@ theorem w135c2_psl_rep_ne_one {W : Type} [CommGroup W] [Finite W]
   intro w
   have h1 := congrArg (fun (f : Additive W →ₗ[ZMod 2] Additive W) =>
     f (Additive.ofMul w)) h
-  simp only [pslRep_apply, hg, mulAutLinear_apply, Module.End.one_apply] at h1
+  simp only [pslRep_apply, hg, mulAutLinear_apply, one_apply_eq_self] at h1
   apply Additive.ofMul.injective
   simpa using h1
 

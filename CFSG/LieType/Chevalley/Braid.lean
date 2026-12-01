@@ -48,9 +48,9 @@ theorem weylElt_mul_torusElt (i j : Fin τ.rank) (s t : Rˣ) :
     weylElt τ R i s * torusElt τ R j t =
       torusElt τ R j t * torusElt τ R i (t ^ (-τ.cartan j i)) * weylElt τ R i s := by
   refine Units.ext (rootModule_end_ext (fun k => ?_) (fun α hα => ?_))
-  · simp only [Units.val_mul, Module.End.mul_apply, torusElt_hVec, weylElt_hVec, map_sub,
+  · simp only [Units.val_mul, mul_apply_eq_comp, torusElt_hVec, weylElt_hVec, map_sub,
       map_smul]
-  · simp only [Units.val_mul, Module.End.mul_apply, torusElt_rootVec _ _ hα, map_smul,
+  · simp only [Units.val_mul, mul_apply_eq_comp, torusElt_rootVec _ _ hα, map_smul,
       weylElt_rootVec _ _ hα, torusElt_rootVec _ _ (hα.reflect i), smul_smul]
     congr 1
     rw [sum_cartan_mul_reflect, sum_cartan_mul_reflect_apply]

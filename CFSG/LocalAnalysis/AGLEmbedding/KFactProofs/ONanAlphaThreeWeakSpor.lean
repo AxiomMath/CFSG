@@ -39,11 +39,32 @@ theorem weakCore_rank_of_coverWeakGen {K X : Type} [Group K] [Finite K] [Group X
   exact ⟨hw, (three_le_pRank_of_weakCore_eq_top Nat.prime_three hw).trans
     (CFSG.PreuniquenessRankFour.Helpers.pRank_mono 3 Nat.prime_three le_top)⟩
 
+/-- The carrier of `McL` (a matrix group) is finite; stated as a global instance so that
+`coverWeakGen_McL` and `weakCore_McL` need not assume it. -/
+instance ONanAlphaThreeWeakSpor_finiteCarrierMcL : Finite (NativeSporadic.Carrier .McL) :=
+  inferInstanceAs (Finite NativeSporadic.McL)
+
+/-- The carrier of `Suz` is finite; stated as a global instance so that `coverWeakGen_Suz`
+and `weakCore_Suz` need not assume it. -/
+instance ONanAlphaThreeWeakSpor_finiteCarrierSuz : Finite (NativeSporadic.Carrier .Suz) :=
+  inferInstanceAs (Finite NativeSporadic.Suz)
+
+/-- The carrier of `Fi22` is finite; stated as a global instance so that `coverWeakGen_Fi22`
+and `weakCore_Fi22` need not assume it. -/
+instance ONanAlphaThreeWeakSpor_finiteCarrierFi22 : Finite (NativeSporadic.Carrier .Fi22) :=
+  inferInstanceAs (Finite NativeSporadic.Fi22)
+
+/-- The carrier of `Fi24'` is finite; stated as a global instance so that `coverWeakGen_Fi24`
+and `weakCore_Fi24` need not assume it. -/
+instance ONanAlphaThreeWeakSpor_finiteCarrierFi24Prime :
+    Finite (NativeSporadic.Carrier .Fi24Prime) :=
+  inferInstanceAs (Finite NativeSporadic.Fi24prime)
+
 section McL
 
 open CFSG.AGLEmbedding.R3 CFSG.AGLEmbedding.R3.McLThree
 
-theorem coverWeakGen_McL [Finite (NativeSporadic.Carrier .McL)] :
+theorem coverWeakGen_McL :
     CoverWeakGen (NativeSporadic.Carrier .McL) 3 :=
   coverWeakGen_of_coverPointDatum (X := NativeSporadic.McL) (by norm_num)
     (coverPointDatum_of_check (spec3 21) (D := cpSpec) Nat.prime_three
@@ -56,10 +77,8 @@ theorem weakCore_McL
     (e : K ⧸ Subgroup.center K ≃* (TauCeti.CFSGIndex.sporadic .McL).Group) (T : Sylow 3 K) :
     GLBWeakCore 3 (T : Subgroup K) = ⊤ ∧ 3 ≤ Open.pRank 3 (⊤ : Subgroup K) := by
   have : IsSimpleGroup (K ⧸ Subgroup.center K) := hq.2
-  have : IsSimpleGroup TauCeti.SporadicName.McL.Group := e.symm.isSimpleGroup
-  obtain ⟨b⟩ := CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_McL
-  have : Finite (NativeSporadic.Carrier .McL) :=
-    Finite.of_equiv _ (e.trans b).toEquiv
+  have hS : IsSimpleGroup TauCeti.SporadicName.McL.Group := e.symm.isSimpleGroup
+  obtain ⟨b⟩ := CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_McL hS
   exact weakCore_rank_of_coverWeakGen hq hZ hZp hZc (e.trans b) coverWeakGen_McL T
 
 end McL
@@ -68,7 +87,7 @@ section Suz
 
 open CFSG.AGLEmbedding.R3 CFSG.AGLEmbedding.R3.SuzThree
 
-theorem coverWeakGen_Suz [Finite (NativeSporadic.Carrier .Suz)] :
+theorem coverWeakGen_Suz :
     CoverWeakGen (NativeSporadic.Carrier .Suz) 3 :=
   coverWeakGen_of_coverPointDatum (X := NativeSporadic.Suz) (by norm_num)
     (coverPointDatum_of_check (spec3 64) (D := cpSpec) Nat.prime_three
@@ -82,8 +101,6 @@ theorem weakCore_Suz
     GLBWeakCore 3 (T : Subgroup K) = ⊤ ∧ 3 ≤ Open.pRank 3 (⊤ : Subgroup K) := by
   obtain ⟨b⟩ : Nonempty (NativeSporadic.Carrier .Suz ≃*
       (TauCeti.CFSGIndex.sporadic .Suz).Group) := CFSG.Sporadic.Bridge.Suz.nonempty_mulEquiv
-  have : Finite (NativeSporadic.Carrier .Suz) :=
-    Finite.of_equiv _ (e.trans b.symm).toEquiv
   exact weakCore_rank_of_coverWeakGen hq hZ hZp hZc (e.trans b.symm) coverWeakGen_Suz T
 
 end Suz
@@ -92,7 +109,7 @@ section Fi22
 
 open CFSG.AGLEmbedding.R3 CFSG.AGLEmbedding.R3.Fi22Three
 
-theorem coverWeakGen_Fi22 [Finite (NativeSporadic.Carrier .Fi22)] :
+theorem coverWeakGen_Fi22 :
     CoverWeakGen (NativeSporadic.Carrier .Fi22) 3 :=
   coverWeakGen_of_coverPointDatum (X := NativeSporadic.Fi22) (by norm_num)
     (coverPointDatum_of_check (spec3 77) (D := cpSpec) Nat.prime_three
@@ -106,8 +123,6 @@ theorem weakCore_Fi22
     GLBWeakCore 3 (T : Subgroup K) = ⊤ ∧ 3 ≤ Open.pRank 3 (⊤ : Subgroup K) := by
   obtain ⟨b⟩ : Nonempty (NativeSporadic.Carrier .Fi22 ≃*
       (TauCeti.CFSGIndex.sporadic .Fi22).Group) := CFSG.Sporadic.Bridge.Fi22.nonempty_mulEquiv
-  have : Finite (NativeSporadic.Carrier .Fi22) :=
-    Finite.of_equiv _ (e.trans b.symm).toEquiv
   exact weakCore_rank_of_coverWeakGen hq hZ hZp hZc (e.trans b.symm) coverWeakGen_Fi22 T
 
 end Fi22
@@ -116,7 +131,7 @@ section Fi24
 
 open CFSG.AGLEmbedding.R3 CFSG.AGLEmbedding.R3.Fi24Three
 
-theorem coverWeakGen_Fi24 [Finite (NativeSporadic.Carrier .Fi24Prime)] :
+theorem coverWeakGen_Fi24 :
     CoverWeakGen (NativeSporadic.Carrier .Fi24Prime) 3 :=
   coverWeakGen_of_coverPointDatum (X := NativeSporadic.Fi24prime) (by norm_num)
     (coverPointDatum_of_check (CFSG.RankThree.Asc83Table.matOpsSpec 3 781) (D := cpSpec)
@@ -132,8 +147,6 @@ theorem weakCore_Fi24
   obtain ⟨b⟩ : Nonempty (NativeSporadic.Carrier .Fi24Prime ≃*
       (TauCeti.CFSGIndex.sporadic .Fi24Prime).Group) :=
     CFSG.Sporadic.Bridge.Fi24.nonempty_mulEquiv
-  have : Finite (NativeSporadic.Carrier .Fi24Prime) :=
-    Finite.of_equiv _ (e.trans b.symm).toEquiv
   exact weakCore_rank_of_coverWeakGen hq hZ hZp hZc (e.trans b.symm) coverWeakGen_Fi24 T
 
 end Fi24

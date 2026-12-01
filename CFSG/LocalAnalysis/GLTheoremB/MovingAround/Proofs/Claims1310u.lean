@@ -25,7 +25,7 @@ theorem ker_sub_one_eq_eigenspace (t : Module.End K V) :
     LinearMap.ker (t - 1) = t.eigenspace 1 := by
   ext v
   rw [LinearMap.mem_ker, Module.End.mem_eigenspace_iff, one_smul, LinearMap.sub_apply,
-    Module.End.one_apply, sub_eq_zero]
+    one_apply_eq_self, sub_eq_zero]
 
 theorem eq_zero_of_add_eigen (h3 : (3 : K) ≠ 0) (hω1 : ω ≠ 1) (hω3 : ω ^ 3 = 1)
     (t : Module.End K V) {a b c : V} (ha : t a = a) (hb : t b = ω • b) (hc : t c = ω ^ 2 • c)
@@ -67,7 +67,7 @@ theorem exists_eigen_decomp (h3 : (3 : K) ≠ 0) (hω1 : ω ≠ 1) (hω3 : ω ^ 
   have hs := cubeRoot_one_add_add_sq hω1 hω3
   have htu : t (t (t u)) = u := by
     have := congrArg (fun f : Module.End K V => f u) ht
-    simpa only [pow_three, Module.End.mul_apply, Module.End.one_apply] using this
+    simpa only [pow_three, mul_apply_eq_comp, one_apply_eq_self] using this
   set c : K := (3 : K)⁻¹ with hc
   have h3c : (3 : K) * c = 1 := mul_inv_cancel₀ h3
   have htuU : t u ∈ U := hU u hu
@@ -160,7 +160,7 @@ theorem three_mul_add_le_coset (h3 : (3 : K) ≠ 0) (hω1 : ω ≠ 1) (hω3 : ω
         finrank K ↥(W ⊓ (h * t * t).eigenspace 1) := by
   have hcomm : ∀ v, h (t v) = t (h v) := fun v => by
     have := congrArg (fun f : Module.End K V => f v) hht
-    simpa only [Module.End.mul_apply] using this
+    simpa only [mul_apply_eq_comp] using this
   have hinv : ∀ μ : K, ∀ w ∈ W ⊓ t.eigenspace μ, h w ∈ W ⊓ t.eigenspace μ := by
     intro μ w hw
     obtain ⟨hwW, hwt⟩ := Submodule.mem_inf.1 hw
@@ -194,16 +194,16 @@ theorem three_mul_add_le_coset (h3 : (3 : K) ≠ 0) (hω1 : ω ≠ 1) (hω3 : ω
     · intro v hv
       obtain ⟨hvW, hvt, hvh⟩ := mem hv
       refine Submodule.mem_inf.2 ⟨hvW, Module.End.mem_eigenspace_iff.2 ?_⟩
-      rw [Module.End.mul_apply, hvt, one_smul, hvh, one_smul]
+      rw [mul_apply_eq_comp, hvt, one_smul, hvh, one_smul]
     · intro v hv
       obtain ⟨hvW, hvt, hvh⟩ := mem hv
       refine Submodule.mem_inf.2 ⟨hvW, Module.End.mem_eigenspace_iff.2 ?_⟩
-      rw [Module.End.mul_apply, hvt, map_smul, hvh, smul_smul, one_smul]
+      rw [mul_apply_eq_comp, hvt, map_smul, hvh, smul_smul, one_smul]
       linear_combination (norm := module) hω3 • v
     · intro v hv
       obtain ⟨hvW, hvt, hvh⟩ := mem hv
       refine Submodule.mem_inf.2 ⟨hvW, Module.End.mem_eigenspace_iff.2 ?_⟩
-      rw [Module.End.mul_apply, hvt, map_smul, hvh, smul_smul, one_smul]
+      rw [mul_apply_eq_comp, hvt, map_smul, hvh, smul_smul, one_smul]
       linear_combination (norm := module) hω3 • v
   have hk2 : finrank K ↥(W ⊓ t.eigenspace 1 ⊓ h.eigenspace 1) +
       finrank K ↥(W ⊓ t.eigenspace ω ⊓ h.eigenspace ω) +
@@ -214,17 +214,17 @@ theorem three_mul_add_le_coset (h3 : (3 : K) ≠ 0) (hω1 : ω ≠ 1) (hω3 : ω
     · intro v hv
       obtain ⟨hvW, hvt, hvh⟩ := mem hv
       refine Submodule.mem_inf.2 ⟨hvW, Module.End.mem_eigenspace_iff.2 ?_⟩
-      rw [Module.End.mul_apply, Module.End.mul_apply, hvt, one_smul, hvt, one_smul, hvh, one_smul]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hvt, one_smul, hvt, one_smul, hvh, one_smul]
     · intro v hv
       obtain ⟨hvW, hvt, hvh⟩ := mem hv
       refine Submodule.mem_inf.2 ⟨hvW, Module.End.mem_eigenspace_iff.2 ?_⟩
-      rw [Module.End.mul_apply, Module.End.mul_apply, hvt, map_smul, hvt, smul_smul, map_smul, hvh,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hvt, map_smul, hvt, smul_smul, map_smul, hvh,
         smul_smul, one_smul]
       linear_combination (norm := module) hω3 • v
     · intro v hv
       obtain ⟨hvW, hvt, hvh⟩ := mem hv
       refine Submodule.mem_inf.2 ⟨hvW, Module.End.mem_eigenspace_iff.2 ?_⟩
-      rw [Module.End.mul_apply, Module.End.mul_apply, hvt, map_smul, hvt, smul_smul, map_smul, hvh,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hvt, map_smul, hvt, smul_smul, map_smul, hvh,
         smul_smul, one_smul]
       linear_combination (norm := module) (ω ^ 3 + 1) • hω3 • v
   have e1 : finrank K ↥(W ⊓ t.eigenspace ω) = finrank K ↥(W ⊓ t.eigenspace ω ⊓ h.eigenspace 1) +
@@ -278,7 +278,7 @@ theorem card_mul_finrank_le_three_mul_sum (h3 : (3 : K) ≠ 0) (hω1 : ω ≠ 1)
       refine Submodule.mem_inf.2 ⟨hW g v hvW, Module.End.mem_eigenspace_iff.2 ?_⟩
       have e : t (ρ g v) = ρ g (t v) := by
         have := congrArg (fun f : Module.End K V => f v) (hρc y g)
-        simpa only [Module.End.mul_apply, ht] using this
+        simpa only [mul_apply_eq_comp, ht] using this
       rw [e, Module.End.mem_eigenspace_iff.1 hvt, map_smul]
     have IH := ih (finrank K W₀) (hWn ▸ hlt) W₀ rfl hW₀inv
     have hWt : ∀ v ∈ W, t v ∈ W := hW y

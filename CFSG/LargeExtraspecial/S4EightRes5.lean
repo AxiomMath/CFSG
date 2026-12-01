@@ -85,7 +85,7 @@ theorem timmesfeld_4_8_F (H : Hyp4 S g) (hNo : NoA2 S g) (C : Cons311 S g) {t : 
   have hEU := LmodN_le_spPointRadical H C ht ht1 hVQ
   have hidx := card_spPointRadical_le_two_mul H C ht ht1 hVQ
   have hPR : P ≤ RmodN S g t := FhatV_le_RmodN H.conj_mem t F
-  have hPI : P ≤ TauCeti.BilinForm.isometryGroup (beta H C ht ht1 hVQ) :=
+  have hPI : P ≤ LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ) :=
     hPR.trans (RmodN_le_isometryGroup H C ht ht1 hVQ)
   have hEP := LmodN_le_normalizer_FhatV H.conj_mem ht (F := F) hLF
   have hreg : ∀ p ∈ P, p (aV ht) = aV ht → p = 1 := fun p hp hpa =>
@@ -128,7 +128,7 @@ theorem timmesfeld_4_8_F (H : Hyp4 S g) (hNo : NoA2 S g) (C : Cons311 S g) {t : 
       set q := x⁻¹ * p * x with hq
       have hqR : q ∈ RmodN S g t := mul_mem (mul_mem (inv_mem hxR) hpR) hxR
       have hqa : q (aV ht) = aV ht := by
-        rw [hq, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hxa, hpv, ← hxa]
+        rw [hq, mul_apply_eq_comp, mul_apply_eq_comp, hxa, hpv, ← hxa]
         exact x.symm_apply_apply _
       have hq9 : q ^ 9 = 1 := by
         have hp9 : p ^ 9 = 1 := by

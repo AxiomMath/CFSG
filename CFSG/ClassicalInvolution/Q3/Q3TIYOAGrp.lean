@@ -314,8 +314,9 @@ theorem cocycle_mem_oddCoreIn [Finite Q] (β : MulAut Q) {m : ℕ} (hm : Odd m) 
     Subgroup.subset_closure ⟨d, hd, rfl⟩
   have hEM : E ⊆ (M : Set (Q ⧸ Subgroup.center Q)) := by
     rintro x ⟨d, hd, rfl⟩
-    exact Subgroup.mem_centralizer_singleton_iff.mpr
-      (by rw [← map_mul, ← map_mul, (hfacts d hd).1])
+    exact Subgroup.mem_centralizer_singleton_iff.mpr (by
+      show π (cocycle β d) * π z = π z * π (cocycle β d)
+      rw [← map_mul, ← map_mul, (hfacts d hd).1])
   have hBM : B ≤ M := (Subgroup.closure_le M).mpr hEM
   have hEcomm : ∀ x ∈ E, ∀ y ∈ E, Commute x y := by
     rintro _ ⟨d₁, hd₁, rfl⟩ _ ⟨d₂, hd₂, rfl⟩

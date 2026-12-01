@@ -61,6 +61,7 @@ theorem inf_eq_bot_of_not_mem {x : G} {p : ℕ} (hp : p.Prime) (hx : orderOf x =
 theorem zpowers_le_centralizer (x : G) : Subgroup.zpowers x ≤ Subgroup.centralizer {x} := by
   rw [Subgroup.zpowers_eq_closure, Subgroup.closure_le, Set.singleton_subset_iff,
     SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
+  exact Commute.refl x
 
 theorem lkHom_range_le_centralizer {Q : Type*} [Group Q] {K : Type} [DecidableEq K]
     {gs : List G} {key : Q → K} {L : List (K × List ℤ)} (h : lkMulOK gs key L) {x : G}

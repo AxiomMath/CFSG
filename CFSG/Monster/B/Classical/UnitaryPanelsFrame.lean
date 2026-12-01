@@ -241,7 +241,7 @@ theorem center_eq_smul [FiniteDimensional K V] (hB : B.IsSymm) (hBl : B.Separati
     refine exists_eq_smul_of_commute hBl hv0 hc0 fun x => ?_
     have := congrArg (fun g : sesqSpecialUnitaryGroup B =>
       ((g : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) x) hcomm
-    simp only [Subgroup.coe_mul, Units.val_mul, Module.End.mul_apply] at this
+    simp only [Subgroup.coe_mul, Units.val_mul, mul_apply_eq_comp] at this
     rw [hzl]
     exact this.symm
   obtain ⟨w, hw⟩ := exists_hypBasis h hB hBl (r := 3) (ε := 0) (by rw [hV])

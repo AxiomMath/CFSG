@@ -79,7 +79,7 @@ theorem pRank_centralizer_sub {G : Type} [Group G] [Finite G] {C : Subgroup G}
       Subgroup.centralizer ({(w : G)} : Set G) := by
     rintro _ ⟨y, hy, rfl⟩
     have hc := congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hy)
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (by simpa using hc)
+    exact Subgroup.mem_centralizer_singleton_iff.mpr ((commute_iff_eq _ _).mpr hc)
   have hle := pRank_le_map 3 (by norm_num) C.subtype C.subtype_injective
     (Subgroup.centralizer ({w} : Set C))
   have hmono := pRank_mono 3 (by norm_num) hsub

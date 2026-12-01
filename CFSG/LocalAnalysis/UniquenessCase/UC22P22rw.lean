@@ -229,8 +229,8 @@ theorem uc22p22r_rank8_fixOn_sylow [Finite H] {L : Subgroup H} {W : Submodule (Z
     intro q w
     rw [Subtype.ext_iff, hσ, uc22p22r_rank8_rep_apply, MulEquiv.symm_apply_apply]
   have hσmul : ∀ (x y : SL(2, F)) (w : ↥W), σ (x * y) w = σ x (σ y w) := fun x y w => by
-    rw [map_mul, Module.End.mul_apply]
-  have hσ1 : ∀ w : ↥W, σ 1 w = w := fun w => by rw [map_one, Module.End.one_apply]
+    rw [map_mul, mul_apply_eq_comp]
+  have hσ1 : ∀ w : ↥W, σ 1 w = w := fun w => by rw [map_one, one_apply_eq_self]
   let τ : ↥W ≃ ↥W :=
     { toFun := σ g⁻¹
       invFun := σ g
@@ -295,7 +295,7 @@ theorem uc22p22r_F1W_rank8 {L : Subgroup H} (hL : IsL2 ↥L 3) (h8 : SecIrr ρ L
     intro g v
     apply Subtype.ext
     show ρ c (ρ ((e.symm g : ↥L) : H) v) = ρ ((e.symm g : ↥L) : H) (ρ c v)
-    rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul,
+    rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul,
       Subgroup.mem_centralizer_iff.1 hc _ (e.symm g).2]
   obtain ⟨ψ, hψ⟩ := (mem_endRing_iff σ φ).2 hcomm
   have hψ0 : ψ ≠ 0 := by
@@ -307,7 +307,7 @@ theorem uc22p22r_F1W_rank8 {L : Subgroup H} (hL : IsL2 ↥L 3) (h8 : SecIrr ρ L
       rfl
     have h3 : ρ c (w₀ : Vmod) = 0 := congrArg Subtype.val h1
     have h2 : ρ c⁻¹ (ρ c (w₀ : Vmod)) = w₀ := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
       rfl
     rw [h3, map_zero] at h2
     exact Subtype.ext h2.symm

@@ -30,7 +30,7 @@ theorem fixed_card_eq_two
   have hgperm : orderOf g.val = 7 := (Subgroup.orderOf_coe g).trans hg
   have hpow : g.val ^ 7 = 1 := by rw [← hgperm,pow_orderOf_eq_one]
   let a : Function.End X := g.val.toFun
-  have ha : a ^ 7 = 1 := by
+  have ha : a^[7] = id := by
     funext x
     change (g.val ^ 7) x = x
     exact congrArg (fun z : Equiv.Perm X => z x) hpow

@@ -31,7 +31,7 @@ theorem qAvg_mem (φ : F →* (V ≃ₗ[K] V)) (v : V) : qAvg φ v ∈ qFix φ :
   rw [map_smul, map_sum]
   congr 1
   refine Fintype.sum_equiv (Equiv.mulLeft g) _ _ (fun f => ?_)
-  rw [Equiv.coe_mulLeft, map_mul, LinearEquiv.mul_apply]
+  rw [Equiv.coe_mulLeft, map_mul, mul_apply_eq_comp]
 
 theorem polar_qAvg {φ : F →* (V ≃ₗ[K] V)}
     (hφ : ∀ f, φ f ∈ TauCeti.QuadraticMap.orthogonalGroup Q)

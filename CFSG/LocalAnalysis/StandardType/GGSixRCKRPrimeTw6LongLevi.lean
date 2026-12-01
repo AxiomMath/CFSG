@@ -84,7 +84,7 @@ theorem rckRootSpan_conj_inf_step_eq {τ : Tag} {Ω : Type} [Field Ω] [IsAlgClo
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     apply (hfixA _).2
     ext i k
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
     exact ((B : Matrix (Fin 2) (Fin 2) (fixSubfield σ)) i k).2
 
 theorem rckTw6_longLevi_fixed_image

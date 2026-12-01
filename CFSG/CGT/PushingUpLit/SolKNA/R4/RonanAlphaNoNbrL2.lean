@@ -52,8 +52,11 @@ theorem l2_data_even {r : ℕ} (hr : 4 ≤ r) {A : Type} [Group A] [Finite A] (T
     exact (Nat.odd_mul.mp hNodd).1
   obtain ⟨hrN, hγN, δ, hδ⟩ := l2_nu_facts hr hα hε hqq hqodd h0 h1
   set N := padicValNat 2 (Nat.card K - 1) with hNdef
-  have hN2 : 2 ^ r ∣ Nat.card K - 1 :=
-    (pow_dvd_pow 2 hrN).trans (pow_padicValNat_dvd (p := 2) (n := Nat.card K - 1))
+  have hN2 : 2 ^ r ∣ Nat.card K - 1 := by
+    have hrM : r ≤ multiplicity 2 (Nat.card K - 1) := by
+      rw [← Nat.padicValNat_def, ← hNdef]
+      exact hrN
+    exact (pow_dvd_pow 2 hrM).trans (pow_multiplicity_dvd 2 (Nat.card K - 1))
   have hNpos : 0 < Nat.card K - 1 := by
     have : 1 < Nat.card K := Finite.one_lt_card
     omega

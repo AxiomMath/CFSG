@@ -86,7 +86,7 @@ theorem not_commute_specialBlock_of_twist {hK : UnitaryFieldData 2 n K}
   set μu : (AdjoinRoot (a : K[X]))ˣ := Units.mk0 μ hμ0 with hμu
   set τ : Fin 2 → (AdjoinRoot (a : K[X]))ˣ := ![μu, μu⁻¹] with hτ
   set Dm := CFSG.SectionRank.OddCover.diagHom 2 τ with hDm
-  have hdeg : (a : K[X]).natDegree = 3 := by rw [hac]; exact natDegree_X_pow_sub_C
+  have hdeg : (a : K[X]).natDegree = 3 := by rw [hac]; exact natDegree_X_pow_sub_C c
   have hbar : hE.bar μ * μ = 1 := by
     rw [UnitaryFieldData.bar_apply, ← pow_succ, hdeg, pow_mul]
     exact hμ1
@@ -161,8 +161,8 @@ theorem not_commute_specialBlock_of_twist {hK : UnitaryFieldData 2 n K}
   set w := (Y : Module.End K V) v₀ with hw
   have hgw : gL w = aeval (x : Module.End K V) (p.comp (C t * X)) w := by
     have e1 : gL w = (Y : Module.End K V) (gL v₀) := by
-      rw [hw, ← Module.End.mul_apply, ← hYgL, Module.End.mul_apply]
-    rw [e1, hgv₀, ← Module.End.mul_apply, comp_aeval_twist hYx, Module.End.mul_apply]
+      rw [hw, ← mul_apply_eq_comp, ← hYgL, mul_apply_eq_comp]
+    rw [e1, hgv₀, ← mul_apply_eq_comp, comp_aeval_twist hYx, mul_apply_eq_comp]
   obtain ⟨w', hw'⟩ : ∃ w' : primaryComponent (x : Module.End K V) (a : K[X]),
       (w' : V) = w := ⟨⟨w, hmem w⟩, rfl⟩
   have hδw : δ.val w' = cubeTwist hac t ht3 μ • w' := by
@@ -186,8 +186,8 @@ theorem not_commute_specialBlock_of_twist {hK : UnitaryFieldData 2 n K}
       have e4 := congrArg
         (fun u => ((Y⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V) u) h1
       simp only [hw, map_zero] at e4
-      rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-        Module.End.one_apply] at e4
+      rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+        one_apply_eq_self] at e4
       exact e4
     exact e₂.ne_zero 0 (Subtype.ext hv₀0)
   have hne : e₂.equivFun w' ≠ 0 := fun h0 => hw0 (e₂.equivFun.map_eq_zero_iff.mp h0)
@@ -230,7 +230,7 @@ theorem toLinU_pow_apply (A : primeFormUnitary h (idGram K 6)) (k : ℕ) (v : Fi
   induction k generalizing v with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ, Module.End.mul_apply, ih, toLinU_apply_mulVec, mulVec_mulVec, ← pow_succ]
+    rw [pow_succ, mul_apply_eq_comp, ih, toLinU_apply_mulVec, mulVec_mulVec, ← pow_succ]
 
 omit [Field K] in
 theorem scalar_mul_eq_smul' [Field K] (c : K) (N : Matrix (Fin 6) (Fin 6) K) :
@@ -307,12 +307,12 @@ theorem exists_fieldBlock (hpq : 3 ∣ 2 ^ n + 1) {M : primeFormUnitary h (idGra
     have hn' :
         Module.finrank K (primaryComponent (x : Module.End K (Fin 6 → K)) (a : K[X])) = 6 := by
       rw [htop, finrank_top, Module.finrank_fin_fun]
-    have hdeg : (a : K[X]).natDegree = 3 := by rw [hac]; exact natDegree_X_pow_sub_C
+    have hdeg : (a : K[X]).natDegree = 3 := by rw [hac]; exact natDegree_X_pow_sub_C (l : K)
     rw [hn', hdeg] at hfr
     unfold primaryMultiplicity
     omega
   have hgood : IsGoodBlock h x a := by
-    have hdeg : (a : K[X]).natDegree = 3 := by rw [hac]; exact natDegree_X_pow_sub_C
+    have hdeg : (a : K[X]).natDegree = 3 := by rw [hac]; exact natDegree_X_pow_sub_C (l : K)
     refine ⟨by rw [hmult], fun _ => ?_⟩
     rw [hmult, hdeg]
     have h8 : 8 ≤ 2 ^ (n * 3) := by
@@ -372,7 +372,7 @@ theorem exists_fieldBlock (hpq : 3 ∣ 2 ^ n + 1) {M : primeFormUnitary h (idGra
       have e := congrArg (fun u : GL (Fin 6) K => (u : Matrix (Fin 6) (Fin 6) K)) hYM
       simp only [Units.val_mul, GeneralLinearGroup.coe_scalar, scalar_mul_eq_smul'] at e
       refine LinearMap.ext fun v => ?_
-      rw [Module.End.mul_apply, LinearMap.smul_apply, Module.End.mul_apply, hyL, hx,
+      rw [mul_apply_eq_comp, LinearMap.smul_apply, mul_apply_eq_comp, hyL, hx,
         toLinU_apply_mulVec, toLinU_apply_mulVec, toLinU_apply_mulVec, toLinU_apply_mulVec,
         mulVec_mulVec, mulVec_mulVec, e, smul_mulVec]
     have hcommS : ∀ g ∈ specialBlock (idForm h 6) x (a : K[X]), yL * g = g * yL := by
@@ -406,7 +406,7 @@ theorem exists_fieldBlock (hpq : 3 ∣ 2 ^ n + 1) {M : primeFormUnitary h (idGra
         | zero => intro v; simp
         | succ m ih =>
           intro v
-          rw [pow_succ, Module.End.mul_apply, hcE v, ih, pow_succ, mul_smul]
+          rw [pow_succ, mul_apply_eq_comp, hcE v, ih, pow_succ, mul_smul]
       have hmemA :
           ∀ v : Fin 6 → K, v ∈ primaryComponent (x : Module.End K (Fin 6 → K)) (a : K[X]) :=
         fun v => htop ▸ Submodule.mem_top
@@ -442,7 +442,7 @@ theorem exists_fieldBlock (hpq : 3 ∣ 2 ^ n + 1) {M : primeFormUnitary h (idGra
           AdjoinRoot.mk (a : K[X]) (C d * X ^ j) by
             rw [map_mul, AdjoinRoot.mk_C, map_pow, AdjoinRoot.mk_X]; rfl,
           coe_mk_smul_primaryComponent, map_mul, aeval_C, map_pow, aeval_X,
-          Module.End.mul_apply, Module.algebraMap_end_apply, toLinU_pow_apply] at e1
+          mul_apply_eq_comp, Module.algebraMap_end_apply, toLinU_pow_apply] at e1
         rw [← toLinU_apply_mulVec, ← hyL, e1, smul_mulVec]
       have hYmat : ((Y : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) =
           d • ((M : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) ^ j :=

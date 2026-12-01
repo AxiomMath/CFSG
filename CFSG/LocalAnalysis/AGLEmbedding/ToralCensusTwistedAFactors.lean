@@ -97,7 +97,7 @@ theorem dualPoly_eq_of_dvd_add_one [Nontrivial V] {B : V →ₛₗ[hK.bar] V →
     congr 2
     exact inv_eq_of_mul_eq_one_left (by rw [← pow_succ']; exact h3)
   · simp only [not_exists] at hroot
-    have hirr := X_pow_sub_C_irreducible_of_prime hm hroot
+    have hirr := irreducible_X_pow_sub_C_of_prime hm hroot
     have hmin : Irreducible (minpoly K (x : Module.End K V)) := by
       obtain ⟨c, hc⟩ := minpoly.dvd K _ hx
       rcases hirr.isUnit_or_isUnit hc with h | h

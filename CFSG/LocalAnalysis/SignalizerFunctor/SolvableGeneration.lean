@@ -30,7 +30,7 @@ theorem solvable_cyclic_quotient_generation
     exact general_result (Nat.card GroupType) GroupType rfl coprime
   intro order
   induction order using Nat.strong_induction_on with
-  | h order induction_hypothesis =>
+  | ind order induction_hypothesis =>
     intro TargetType _ _ _ _ target_card target_coprime
     rcases subsingleton_or_nontrivial TargetType with trivial | nontrivial
     · let := trivial
@@ -51,7 +51,7 @@ theorem solvable_cyclic_quotient_generation
       let _subgroupAction := invariantSubgroupAction subgroup invariant
       let _quotientAction := invariantQuotientAction subgroup invariant
       let _quotientCommGroup : CommGroup (TargetType ⧸ subgroup) :=
-        inferInstanceAs (CommGroup (Abelianization TargetType))
+        inferInstanceAs (CommGroup (Group.Abelianization TargetType))
       have subgroup_coprime : Nat.Coprime prime (Nat.card subgroup) :=
         target_coprime.of_dvd_right (Subgroup.card_subgroup_dvd_card subgroup)
       have quotient_coprime : Nat.Coprime prime (Nat.card (TargetType ⧸ subgroup)) :=

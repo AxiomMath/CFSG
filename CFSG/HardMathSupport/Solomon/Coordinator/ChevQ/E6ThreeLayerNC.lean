@@ -94,7 +94,7 @@ theorem charpoly_eq_of_pow_three_not_cube {α : K} (hα : ∀ b : K, b ^ 3 ≠ �
   have hmon : (Polynomial.X ^ 3 - Polynomial.C α : Polynomial K).Monic :=
     Polynomial.monic_X_pow_sub_C α (by norm_num)
   have hirr : Irreducible (Polynomial.X ^ 3 - Polynomial.C α : Polynomial K) :=
-    X_pow_sub_C_irreducible_of_prime Nat.prime_three hα
+    irreducible_X_pow_sub_C_of_prime Nat.prime_three hα
   have haeval : Polynomial.aeval A (Polynomial.X ^ 3 - Polynomial.C α) = 0 := by
     rw [map_sub, map_pow, Polynomial.aeval_X, Polynomial.aeval_C, hA,
       Algebra.algebraMap_eq_smul_one, sub_self]

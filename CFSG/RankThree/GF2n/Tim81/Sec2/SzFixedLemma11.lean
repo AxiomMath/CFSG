@@ -36,7 +36,7 @@ private theorem finrank_le_two_mul_finrank_invariants_zpowers
     intro v
     have h1 : ρ x (ρ x v) = v := by
       have h2 : (ρ x * ρ x) v = (1 : Module.End k C) v := by rw [hx2end]
-      simpa [Module.End.mul_apply] using h2
+      simpa [mul_apply_eq_comp] using h2
     have hsub : ∀ a b : C, a - b = a + b := fun a b => by rw [sub_eq_add_neg, hneg b]
     have hv0 : v + v = 0 := by rw [← two_smul k v, CharTwo.two_eq_zero, zero_smul]
     have hw0 : ρ x v + ρ x v = 0 := by

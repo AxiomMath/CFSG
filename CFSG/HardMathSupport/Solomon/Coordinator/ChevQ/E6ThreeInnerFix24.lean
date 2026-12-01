@@ -110,10 +110,10 @@ private theorem e6InF_finrank_fix (h3K : (3 : K) ≠ 0) (S : Module.End K (κ �
   obtain ⟨R, hRc, hR1, hR2⟩ := e6InF_exists_reps σ hσ3 hσ1
   set F := LinearMap.ker (S - 1) with hF
   have hmem : ∀ x, x ∈ F ↔ S x = x := fun x => by
-    rw [hF, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [hF, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   have hS3' : ∀ z, S (S (S z)) = z := fun z => by
     have h := LinearMap.congr_fun hS3 z
-    rwa [pow_three, Module.End.mul_apply, Module.End.mul_apply, Module.End.one_apply] at h
+    rwa [pow_three, mul_apply_eq_comp, mul_apply_eq_comp, one_apply_eq_self] at h
   have hσinj : Function.Injective σ := fun a b h => by
     rw [← hσ3 a, ← hσ3 b, h]
   have hsingle : ∀ (b : κ ⊕ ι) (a : K), Finsupp.single b a = a • Finsupp.single b 1 :=
@@ -302,8 +302,7 @@ private theorem e6InF_foldr_hStep (μ : List (Fin Tag.E6.rank)) (c : Fin Tag.E6.
       e6InF_eps_mul_self, one_mul]
   | cons i μ ih =>
     rw [List.foldr_cons, ih, e6InF_hStep, ← mul_assoc, e6InF_eps_mul_self, one_mul,
-      CoxeterSystem.wordProd_cons, mul_smul]
-    rfl
+      CoxeterSystem.wordProd_cons, mul_smul, simple_smul]
 
 private theorem e6InF_hVecSum_add {K : Type*} [Field K] (a b : Fin Tag.E6.rank → ℤ) :
     hVecSum K (a + b) = hVecSum K a + hVecSum K b := by
@@ -348,7 +347,7 @@ theorem e6MonoEllipticFix24_holds : E6MonoEllipticFix24 := by
     have hd : rootDiag b (hVecSum K c) = hVecSum K c := by
       simp only [hVecSum, map_sum, map_smul]
       exact Finset.sum_congr rfl fun j _ => by rw [hVec, rootDiag_single_inl]
-    rw [hSdef, hs, coe_weylWordElt, Units.val_mul, Module.End.mul_apply]
+    rw [hSdef, hs, coe_weylWordElt, Units.val_mul, mul_apply_eq_comp]
     change ((wordRep Tag.E6 K μ : ModGL Tag.E6 K) : Module.End K (RootModule Tag.E6 K))
       (rootDiag b (hVecSum K c)) = _
     rw [hd]

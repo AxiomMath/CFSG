@@ -208,7 +208,7 @@ theorem exists_quasisimple_of_cube_eq_one (hK : UnitaryFieldData 2 1 K) {n : ℕ
 
 theorem irreducible_X_pow_three_sub_C_of_card_four (hK : Nat.card K = 4) {c : K} (hc0 : c ≠ 0)
     (hc1 : c ≠ 1) : Irreducible (X ^ 3 - C c : K[X]) := by
-  have hdeg : (X ^ 3 - C c : K[X]).natDegree = 3 := natDegree_X_pow_sub_C
+  have hdeg : (X ^ 3 - C c : K[X]).natDegree = 3 := natDegree_X_pow_sub_C c
   refine Polynomial.irreducible_of_degree_le_three_of_not_isRoot (by rw [hdeg]; simp)
     fun μ hμ => ?_
   rw [IsRoot, eval_sub, eval_pow, eval_X, eval_C, sub_eq_zero] at hμ

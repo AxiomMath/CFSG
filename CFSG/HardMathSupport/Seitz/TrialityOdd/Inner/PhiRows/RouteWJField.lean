@@ -131,7 +131,7 @@ theorem slB_mem_JTw_iff [Finite K] (B : SL(2, K)) :
         (algebraMap (fixedField σ) K) y := by
       apply Subtype.ext
       ext i j
-      simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+      simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
       exact (y i j).2
     rw [this]
 

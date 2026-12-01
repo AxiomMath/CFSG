@@ -20,7 +20,7 @@ theorem card_range_binRep_sub_one (t : MulAut W) [Finite W] :
       (fixV (Subgroup.zpowers t)).toAddSubgroup := by
     ext v
     simp only [Submodule.mem_toAddSubgroup, LinearMap.mem_ker, LinearMap.sub_apply,
-      Module.End.one_apply, sub_eq_zero, binRep_apply]
+      one_apply_eq_self, sub_eq_zero, binRep_apply]
     show _ ↔ Additive.toMul v ∈ fixV (Subgroup.zpowers t)
     rw [mem_fixV_zpowers_iff]
     exact ⟨fun h => h, fun h => h⟩

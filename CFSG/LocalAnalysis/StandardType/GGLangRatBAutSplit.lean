@@ -274,7 +274,7 @@ theorem langRatB_aut_split
       refine ⟨Matrix.SpecialLinearGroup.map σQ.symm.toRingHom Y, ?_⟩
       apply Subtype.ext
       ext i j
-      simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+      simp only [Matrix.SpecialLinearGroup.map_apply_coe,
         Matrix.map_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
       exact σQ.apply_symm_apply ((Y : Matrix (Fin ν) (Fin ν) L) i j))
   let Φ' : SL(ν, L) ≃* SL(ν, L) := e1.trans (MulAut.conj B⁻¹)
@@ -309,7 +309,7 @@ theorem langRatB_aut_split
     rw [h1, Matrix.SpecialLinearGroup.transvection_coe]
   · intro X f hX
     rw [hΦ' X, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-      Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, hX,
+      Matrix.SpecialLinearGroup.map_apply_coe, hX,
       Matrix.diagonal_map (f := σQ.toRingHom) (map_zero σQ.toRingHom)]
     exact hBdiag (fun i => σQ (f i))
 

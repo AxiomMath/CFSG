@@ -51,7 +51,7 @@ theorem LA_gA_LA_inv (u : GL3) (C : Matrix (Fin 3) (Fin 3) (ZMod 2)) :
     LA u * gA C * (LA u)⁻¹ =
       gA ((u : Matrix (Fin 3) (Fin 3) (ZMod 2)) * C * Matrix.transpose (u : Matrix _ _ _)) :=
   LinearEquiv.ext fun v => by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     show LAfun u (gfun C (LAfun u⁻¹ v)) = gfun _ v
     exact LAfun_gfun_LAfun_inv u C v
 
@@ -75,7 +75,7 @@ theorem conj_mem_Omega {Ω : Subgroup (VM ≃ₗ[ZMod 2] VM)} (hΩG : Ω ≤ GM)
   have hidx : (Ω.subgroupOf GM).index = 2 := hrel
   have : (Ω.subgroupOf GM).Normal := Subgroup.normal_of_index_eq_two hidx
   have hn' : (⟨n, hΩG hn⟩ : GM) ∈ Ω.subgroupOf GM := Subgroup.mem_subgroupOf.2 hn
-  have h := Subgroup.Normal.conj_mem inferInstance _ hn' ⟨γ, hγ⟩
+  have h := Subgroup.Normal.conj_mem (⟨n, hΩG hn⟩ : GM) hn' ⟨γ, hγ⟩
   exact Subgroup.mem_subgroupOf.1 h
 
 @[expose] def LAhom : GL3 →* (VM ≃ₗ[ZMod 2] VM) where

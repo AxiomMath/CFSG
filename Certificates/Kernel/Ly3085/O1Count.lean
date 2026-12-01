@@ -76,13 +76,13 @@ theorem o1_sort {k : ℕ} (hk : k + 1 < 19530) :
       (by change k < 19456 + 73; omega)
 
 theorem o1_tree
-    [LySeed] :
+    (hS : LySeed) :
     (∀ i < CFSG.KD.LyO1.n, LCanon 12 7 111 (getRec CFSG.KD.LyO1.KX 9324 i) ∧
       chartOf (getRec CFSG.KD.LyO1.PT 32 i) < CFSG.KD.LyO1.nc ∧
       lastCols (blkM (getRec CFSG.KD.LyO1.KX 9324 i)) = 1) ∧
     (∀ i < CFSG.KD.LyO1.n, (⟨rs (blkM (getRec CFSG.KD.LyO1.KX 9324 i) *
       bigM (CFSG.KD.LyO1.PJ (chartOf (getRec CFSG.KD.LyO1.PT 32 i))) * TIm)⟩ : LySp) ∈
-        orbit lyH (imOp (gRep 1 • opE))) ∧
+        orbit (lyH hS) (imOp (gRep hS 1 • opE))) ∧
     (∀ i < CFSG.KD.LyO1.n, ∀ j < CFSG.KD.LyO1.n,
       rs (blkM (getRec CFSG.KD.LyO1.KX 9324 i) *
         bigM (CFSG.KD.LyO1.PJ (chartOf (getRec CFSG.KD.LyO1.PT 32 i))) * TIm) =
@@ -90,7 +90,7 @@ theorem o1_tree
         bigM (CFSG.KD.LyO1.PJ (chartOf (getRec CFSG.KD.LyO1.PT 32 j))) * TIm) → i = j) := by
   have hn : 0 < CFSG.KD.LyO1.n := by rw [CFSG.KD.LyO1.n_eq]; norm_num
   have hnc : CFSG.KD.LyO1.nc ≤ 8 := by rw [CFSG.KD.LyO1.nc_eq]
-  obtain ⟨cP0, cP1, cPI0, cPI1, e0, -, e1, -⟩ := p_facts
+  obtain ⟨cP0, cP1, cPI0, cPI1, e0, -, e1, -⟩ := p_facts hS
   obtain ⟨hcan, hstep, hinj⟩ := chart_tree (KX := CFSG.KD.LyO1.KX) (PT := CFSG.KD.LyO1.PT)
     (WT := CFSG.KD.LyO1.WT) (GT := CFSG.KD.LyO1.GT) (WC := CFSG.KD.LyO1.WC)
     (PI := CFSG.KD.LyO1.PI) (PJ := CFSG.KD.LyO1.PJ) (SG := CFSG.KD.LyO1.SG) (n := CFSG.KD.LyO1.n)
@@ -114,27 +114,27 @@ theorem o1_tree
     (fun k hk => by
       rw [CFSG.KD.LyO1.n_eq] at hk
       exact (o1_sort hk).2.2)
-  obtain ⟨cUT, eUT, -⟩ := rep1
-  have hroot := root_space (hcan 0 hn) CFSG.KD.LyOm.o1pi hnc cUT eUT CFSG.KD.LyOm.o1root
+  obtain ⟨cUT, eUT, -⟩ := rep1 hS
+  have hroot := root_space hS (hcan 0 hn) CFSG.KD.LyOm.o1pi hnc cUT eUT CFSG.KD.LyOm.o1root
   let sp : ℕ → LySp := fun i => ⟨rs (blkM (getRec CFSG.KD.LyO1.KX 9324 i) *
     bigM (CFSG.KD.LyO1.PJ (chartOf (getRec CFSG.KD.LyO1.PT 32 i))) * TIm)⟩
-  have hgen : ∀ s < 2, aStar (s + 2) ∈ lyH ∧
-      Tm * bigM (pickL [CFSG.KD.LyOm.P0, CFSG.KD.LyOm.P1] s) * TIm = (mat (aStar (s + 2)))ᵀ := by
+  have hgen : ∀ s < 2, aStar hS (s + 2) ∈ lyH hS ∧
+      Tm * bigM (pickL [CFSG.KD.LyOm.P0, CFSG.KD.LyOm.P1] s) * TIm = (mat hS (aStar hS (s + 2)))ᵀ := by
     intro s hs
-    refine ⟨aStar_mem_lyH (by omega), ?_⟩
+    refine ⟨aStar_mem_lyH hS (by omega), ?_⟩
     interval_cases s
     · exact e0
     · exact e1
-  have hmem : ∀ i < CFSG.KD.LyO1.n, sp i ∈ orbit lyH (imOp (gRep 1 • opE)) := by
-    refine mem_orbit_of_tree (G := lyH) _ sp (fun i => fldW (getRec CFSG.KD.LyO1.PT 32 i) 0 20) _
+  have hmem : ∀ i < CFSG.KD.LyO1.n, sp i ∈ orbit (lyH hS) (imOp (gRep hS 1 • opE)) := by
+    refine mem_orbit_of_tree (G := lyH hS) _ sp (fun i => fldW (getRec CFSG.KD.LyO1.PT 32 i) 0 20) _
       ?_ fun i hi0 hi => ?_
-    · rw [imOp_smul_opE]
+    · rw [imOp_smul_opE hS]
       exact LySp.ext hroot
     · obtain ⟨hp, hl, he⟩ := hstep i hi hi0
       obtain ⟨hH, hm⟩ := hgen _ hl
-      refine ⟨hp, ⟨aStar (fldW (getRec CFSG.KD.LyO1.PT 32 i) 20 4 + 2), hH⟩, ?_⟩
-      change sp i = aStar (fldW (getRec CFSG.KD.LyO1.PT 32 i) 20 4 + 2) • sp _
-      rw [← step_smul hm]
+      refine ⟨hp, ⟨aStar hS (fldW (getRec CFSG.KD.LyO1.PT 32 i) 20 4 + 2), hH⟩, ?_⟩
+      change sp i = aStar hS (fldW (getRec CFSG.KD.LyO1.PT 32 i) 20 4 + 2) • sp _
+      rw [← step_smul hS hm]
       exact LySp.ext he
   refine ⟨fun i hi => ⟨(hcan i hi).1, (hcan i hi).2, ?_⟩, hmem, hinj⟩
   have hnode := CFSG.KD.LyO1.nodesOK (i / 64) (by
@@ -149,16 +149,16 @@ theorem o1_tree
   exact hs.2.2.1
 
 theorem card_orbit_o1_sp
-    [LySeed] : 19530 ≤ Nat.card (orbit lyH (imOp (gRep 1 • opE))) := by
-  obtain ⟨-, hmem, hinj⟩ := o1_tree
-  have h := card_le_orbit_of_inj (G := lyH) (fun x : LySp => x) (fun _ _ => rfl)
-    (imOp (gRep 1 • opE)) CFSG.KD.LyO1.n _ hmem (fun i hi j hj e => hinj i hi j hj (congrArg LySp.V e))
+    (hS : LySeed) : 19530 ≤ Nat.card (orbit (lyH hS) (imOp (gRep hS 1 • opE))) := by
+  obtain ⟨-, hmem, hinj⟩ := o1_tree hS
+  have h := card_le_orbit_of_inj (G := lyH hS) (fun x : LySp => x) (fun _ _ => rfl)
+    (imOp (gRep hS 1 • opE)) CFSG.KD.LyO1.n _ hmem (fun i hi j hj e => hinj i hi j hj (congrArg LySp.V e))
   rw [CFSG.KD.LyO1.n_eq] at h
   exact h
 
 theorem card_orbit_o1
-    [LySeed] : 19530 ≤ Nat.card (orbit lyH (gRep 1 • opE)) :=
-  card_orbit_o1_sp.trans (card_orbit_le_of_map imOp (imOp_smulS lyH) _)
+    (hS : LySeed) : 19530 ≤ Nat.card (orbit (lyH hS) (gRep hS 1 • opE)) :=
+  (card_orbit_o1_sp hS).trans (card_orbit_le_of_map imOp (imOp_smulS hS (lyH hS)) _)
 
 end CertificateChecks.KernelLy.Omega
 

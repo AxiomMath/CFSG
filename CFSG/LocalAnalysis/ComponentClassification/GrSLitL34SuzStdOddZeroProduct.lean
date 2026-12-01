@@ -184,7 +184,7 @@ theorem false_of_isComponent_mul_of_l34SuzOdd
   · push Not at hconj
     have hKVu : K ≤ centralizer ({t * u} : Set G) := le_centralizer_mul_of_l34SuzOddData hS hD hu
     have htC : t ∈ centralizer ({t * u} : Set G) := by
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       have h1 : t * (t * u) = u := by rw [← mul_assoc, ← pow_two, ← hS.orderOf_t,
         pow_orderOf_eq_one, one_mul]
       have h2 : (t * u) * t = u := by

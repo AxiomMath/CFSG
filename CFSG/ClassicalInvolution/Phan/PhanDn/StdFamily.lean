@@ -285,7 +285,7 @@ theorem suEndN_blockEmb2_last_comm (m : ℕ) (hm : 3 ≤ m) (a b : Su K 2 f 2) :
   rw [inv_eq_of_mul_eq_one_right (tauAt_mul_self E (Fin.last m))]
   apply LinearEquiv.ext
   intro x
-  simp only [LinearEquiv.mul_apply, suEndN_apply]
+  simp only [mul_apply_eq_comp, suEndN_apply]
   exact blockEmb2_last_smul_comm (m := m) E hm a b x
 
 theorem stdChainTheta_comp_two (m : ℕ) (k : Fin m) (h : k.val + 1 < m) :

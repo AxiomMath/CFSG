@@ -93,7 +93,7 @@ theorem rep_cube {k : H} (hk3 : k ^ 3 = 1) (x : V) :
     D.ρ k (D.ρ k (D.ρ k x)) = x := by
   have : k * k * k = 1 := by rw [← pow_three']; exact hk3
   have h := congrArg (fun g => D.ρ g x) this
-  simpa [map_mul, Module.End.mul_apply] using h
+  simpa [map_mul, mul_apply_eq_comp] using h
 
 omit [CharP K 2] in
 theorem rep_inv_eq {k : H} (hk3 : k ^ 3 = 1) (x : V) : D.ρ k⁻¹ x = D.ρ k (D.ρ k x) := by
@@ -108,7 +108,7 @@ theorem exists_move_of_eigen_ne_one {k : H} {v : V} (hv0 : v ≠ 0) {c : K}
   refine ⟨t, D.trans_mem_lineFlagKernel ht, fun heq => ?_⟩
   obtain ⟨x, hx⟩ := D.exists_β_ne_zero hv0
   have h1 := congrArg (fun g => D.ρ g x) heq
-  simp only [map_mul, Module.End.mul_apply] at h1
+  simp only [map_mul, mul_apply_eq_comp] at h1
   rw [ht, ht, map_add, map_smul, D.rep_apply_inv, hc, ← D.β_rep_left, hc, D.β_smul_left] at h1
   have h2 : (c * c * D.F.β v x - D.F.β v x) • v = 0 := by
     rw [sub_smul, mul_assoc, mul_smul, smul_smul]
@@ -138,7 +138,7 @@ theorem exists_move_of_fixed {k : H} (hk3 : k ^ 3 = 1) (hk1 : k ≠ 1) {v : V} (
     apply hk1
     apply D.inj
     refine LinearMap.ext fun x => ?_
-    rw [map_one, Module.End.one_apply]
+    rw [map_one, one_apply_eq_self]
     have h1 : D.ρ k x - x ∈ D.F.perp (K ∙ v) :=
       D.F.mem_perp_span_singleton.mpr (by
         rw [D.F.β_sub_right, D.β_rep_right, hkinv, sub_self])
@@ -162,7 +162,7 @@ theorem exists_move_of_fixed {k : H} (hk3 : k ^ 3 = 1) (hk1 : k ≠ 1) {v : V} (
   refine ⟨s, D.siegel_mem_lineFlagKernel hvy hs, fun heq => hyn ?_⟩
   obtain ⟨x, hx⟩ := D.exists_β_ne_zero hv0
   have h1 := congrArg (fun g => D.ρ g x) heq
-  simp only [map_mul, Module.End.mul_apply] at h1
+  simp only [map_mul, mul_apply_eq_comp] at h1
   rw [hs (D.ρ k⁻¹ x), hs x] at h1
   simp only [map_add, map_smul, D.rep_apply_inv] at h1
   have e1 : D.F.β v (D.ρ k⁻¹ x) = D.F.β v x := by rw [← D.β_rep_left, hc]
@@ -270,7 +270,7 @@ theorem exists_move_of_no_eigen [Finite K] [FiniteDimensional K V] {k : H} (hk3 
   refine ⟨t, htmem, fun heq => ?_⟩
   obtain ⟨w, hw⟩ := D.exists_β_ne_zero hx0
   have h1 := congrArg (fun g => D.ρ g w) heq
-  simp only [map_mul, Module.End.mul_apply] at h1
+  simp only [map_mul, mul_apply_eq_comp] at h1
   rw [ht (D.ρ k⁻¹ w), ht w, map_add, map_smul, D.rep_apply_inv, ← D.β_rep_left] at h1
   have h2 : D.F.β (D.ρ k x) w • D.ρ k x = D.F.β x w • x := add_left_cancel h1
   set a' : K := (D.F.β x w)⁻¹ * D.F.β (D.ρ k x) w with ha'

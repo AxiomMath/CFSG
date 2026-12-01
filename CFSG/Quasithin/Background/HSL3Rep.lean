@@ -132,12 +132,12 @@ theorem card_fix_eq_two {U : Type*} [AddCommGroup U] [Module (ZMod 2) U] [Finite
         induction n using Int.induction_on with
         | zero => simp
         | succ n ih =>
-          rw [_root_.zpow_add_one, LinearEquiv.mul_apply, h, ih]
+          rw [_root_.zpow_add_one, mul_apply_eq_comp, h, ih]
         | pred n ih =>
           have h2 : f.symm u = u := by
             conv_lhs => rw [← h]
             exact f.symm_apply_apply u
-          rw [_root_.zpow_sub_one, LinearEquiv.mul_apply]
+          rw [_root_.zpow_sub_one, mul_apply_eq_comp]
           have : ((f⁻¹ : U ≃ₗ[ZMod 2] U) : U → U) u = u := h2
           rw [this, ih]
       show (g : U ≃ₗ[ZMod 2] U) u = u

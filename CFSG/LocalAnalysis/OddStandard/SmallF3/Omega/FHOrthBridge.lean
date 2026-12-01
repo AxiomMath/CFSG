@@ -103,9 +103,10 @@ theorem fh_f1_of_autOddFree {A : Type} [Group A] [Finite A] (H : Subgroup A) [H.
           (fh_conj_comm hxa (Subgroup.mem_centralizer_singleton_iff.1 hy))
       · intro hz
         refine ⟨x⁻¹ * z * x, ?_, ?_⟩
-        · exact Subgroup.mem_centralizer_singleton_iff.2
-            (by simpa using
-              fh_conj_comm hxinv (Subgroup.mem_centralizer_singleton_iff.1 hz))
+        · refine Subgroup.mem_centralizer_singleton_iff.2 ?_
+          rw [commute_iff_eq]
+          simpa only [inv_inv] using
+            fh_conj_comm hxinv (Subgroup.mem_centralizer_singleton_iff.1 hz)
         · change x * (x⁻¹ * z * x) * x⁻¹ = z
           group
     have hKmap : K.map (MulAut.conj x).toMonoidHom = K := by

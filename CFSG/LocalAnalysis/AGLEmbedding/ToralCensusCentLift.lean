@@ -58,7 +58,7 @@ theorem CentNoncycThreeGroup.of_mulEquiv (e : G ≃* H) (h : CentNoncycThreeGrou
   rw [Subgroup.mem_centralizer_singleton_iff]
   apply e.injective
   have := Subgroup.mem_centralizer_singleton_iff.mp hv
-  simpa using this
+  simpa [Commute, SemiconjBy] using this
 
 end Transfer
 

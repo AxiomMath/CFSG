@@ -8,6 +8,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2KleinFourSelfCent
 public import CFSG.Walter.Cited.PSL2Small
 public import CFSG.Walter.W67.Interface
 import CFSG.Walter.W67.Lemma21
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -88,7 +89,7 @@ variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
 theorem exists_conj_eq_of_normalizes
-    [Fact (Nat.Prime 5)] {Q V : Subgroup G}
+ {Q V : Subgroup G}
     (e : Q ≃* PSL(2, GaloisField 5 1))
     (hVQ : V ≤ Q) (hV4 : Nat.card V = 4) {g : G} (hgN : g ∈ Subgroup.normalizer (Q : Set G))
     (hgV : g ∈ Subgroup.centralizer (V : Set G)) :

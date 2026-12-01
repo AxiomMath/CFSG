@@ -226,9 +226,9 @@ private theorem k90ufp_fixed {X V : Type} [Group X] [AddCommGroup V] [Module (ZM
     (ρ : X →* (V ≃ₗ[ZMod 2] V)) {y : X} (hy : y ^ 3 = 1) (w : V) :
     ρ y (w + ρ y w + ρ (y ^ 2) w) = w + ρ y w + ρ (y ^ 2) w := by
   have h1 : ρ y (ρ y w) = ρ (y ^ 2) w := by
-    rw [← LinearEquiv.mul_apply, ← map_mul, ← pow_two]
+    rw [← mul_apply_eq_comp, ← map_mul, ← pow_two]
   have h2 : ρ y (ρ (y ^ 2) w) = w := by
-    rw [← LinearEquiv.mul_apply, ← map_mul, ← pow_succ' y 2]
+    rw [← mul_apply_eq_comp, ← map_mul, ← pow_succ' y 2]
     rw [show y ^ (2 + 1) = 1 by simpa using hy]
     simp
   rw [map_add, map_add, h1, h2]
@@ -245,7 +245,7 @@ private theorem k90ufp_sum_flatMap {X V : Type} [Group X] [AddCommGroup V]
     simp only [List.flatMap_cons, List.map_append, List.sum_append, List.map_cons, List.map_nil,
       List.sum_cons, List.sum_nil, add_zero, ih]
     rw [add_right_cancel_iff]
-    simp only [k90ufp_u, map_add, map_mul, LinearEquiv.mul_apply]
+    simp only [k90ufp_u, map_add, map_mul, mul_apply_eq_comp]
     abel
 
 private theorem k90ufp_sum_eq {X V : Type} [Group X] [DecidableEq X] [AddCommGroup V]
@@ -480,11 +480,11 @@ theorem r890u_threeB_fix_model
     refine ⟨ρ (C280.wordP cw) v, ?_, ?_⟩
     · exact (ρ (C280.wordP cw)).map_ne_zero_iff.2 hv0
     · calc ρ w (ρ (C280.wordP cw) v)
-          = (ρ w * ρ (C280.wordP cw)) v := (LinearEquiv.mul_apply _ _ _).symm
+          = (ρ w * ρ (C280.wordP cw)) v := (mul_apply_eq_comp _ _ _).symm
         _ = ρ (w * C280.wordP cw) v := by rw [← map_mul]
         _ = ρ (C280.wordP cw * k90utb_y0) v := by rw [← heq]
         _ = (ρ (C280.wordP cw) * ρ k90utb_y0) v := by rw [map_mul]
-        _ = ρ (C280.wordP cw) (ρ k90utb_y0 v) := LinearEquiv.mul_apply _ _ _
+        _ = ρ (C280.wordP cw) (ρ k90utb_y0 v) := mul_apply_eq_comp _ _ _
         _ = ρ (C280.wordP cw) v := by rw [hv]
 open scoped Pointwise
 
@@ -595,7 +595,7 @@ theorem j2ThreeBFix_890_holds :
       rw [map_mul, map_mul, map_inv]
     have h3 : ρ (φ.symm c) (ρ y ((ρ (φ.symm c))⁻¹ v)) = v := by
       have h := hv'
-      rw [hmap, LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h
+      rw [hmap, mul_apply_eq_comp, mul_apply_eq_comp] at h
       exact h
     have h4 := congrArg (fun x => (ρ (φ.symm c))⁻¹ x) h3
     simpa only [LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply] using h4

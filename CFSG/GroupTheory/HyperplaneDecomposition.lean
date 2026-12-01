@@ -29,14 +29,14 @@ private def stabilizer (ρ : Representation (ZMod p) G V) (w : V) : Subgroup G w
   carrier := {g | ρ g w = w}
   mul_mem' {g h} hg hh := by
     change ρ (g * h) w = w
-    rw [map_mul, Module.End.mul_apply, hh, hg]
+    rw [map_mul, mul_apply_eq_comp, hh, hg]
   one_mem' := by
     change ρ 1 w = w
-    rw [map_one, Module.End.one_apply]
+    rw [map_one, one_apply_eq_self]
   inv_mem' {g} hg := by
     change ρ g⁻¹ w = w
     conv_lhs => rw [← hg]
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 omit [Finite G] in
 theorem invariants_comp_subtype_sup (ρ : Representation (ZMod p) G V) (X Y : Subgroup G) :
@@ -68,7 +68,7 @@ theorem subgroupAverage_mem_invariants (ρ : Representation (ZMod p) G V) (X : S
   have h1 : ρ x (∑ y : X, ρ (y : G) v) = ∑ y : X, ρ (x * (y : G)) v := by
     rw [map_sum]
     exact Finset.sum_congr rfl fun y _ => by
-      rw [← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul]
   rw [map_smul, h1]
   exact congrArg (fun w => (Nat.card X : ZMod p)⁻¹ • w)
     (Equiv.sum_comp (Equiv.mulLeft (⟨x, hx⟩ : X)) (fun y : X => ρ (y : G) v))
@@ -93,7 +93,7 @@ theorem subgroupAverage_mem_invariants_of_commute (ρ : Representation (ZMod p) 
   intro y hy
   rw [subgroupAverage_apply, map_smul, map_sum]
   rw [Finset.sum_congr rfl fun x _ => by
-    rw [← Module.End.mul_apply, ← map_mul, ← hcomm x x.2 y hy, map_mul, Module.End.mul_apply,
+    rw [← mul_apply_eq_comp, ← map_mul, ← hcomm x x.2 y hy, map_mul, mul_apply_eq_comp,
       mem_invariants_comp_subtype.mp hv y hy]]
 
 theorem subgroupAverage_rho_of_mem_normalizer (ρ : Representation (ZMod p) G V) (X : Subgroup G)
@@ -101,7 +101,7 @@ theorem subgroupAverage_rho_of_mem_normalizer (ρ : Representation (ZMod p) G V)
     subgroupAverage ρ X (ρ g v) = ρ g (subgroupAverage ρ X v) := by
   rw [subgroupAverage_apply, subgroupAverage_apply, map_smul, map_sum]
   congr 1
-  simp only [← Module.End.mul_apply, ← map_mul]
+  simp only [← mul_apply_eq_comp, ← map_mul]
   let e : X ≃ X :=
     { toFun := fun x =>
         ⟨g⁻¹ * (x : G) * g, (Subgroup.mem_normalizer_iff''.mp hg (x : G)).mp x.2⟩
@@ -163,11 +163,11 @@ private noncomputable def act (ρ : Representation (ZMod p) G V) (A : Subgroup G
   smul a x := Multiplicative.ofAdd (ρ (a : G) (Multiplicative.toAdd x))
   one_smul x := by
     change Multiplicative.ofAdd (ρ (1 : G) (Multiplicative.toAdd x)) = x
-    rw [map_one, Module.End.one_apply, ofAdd_toAdd]
+    rw [map_one, one_apply_eq_self, ofAdd_toAdd]
   mul_smul a b x := by
     change Multiplicative.ofAdd (ρ ((a : G) * (b : G)) (Multiplicative.toAdd x)) =
       Multiplicative.ofAdd (ρ (a : G) (ρ (b : G) (Multiplicative.toAdd x)))
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
   smul_mul a x y := by
     change Multiplicative.ofAdd (ρ (a : G) (Multiplicative.toAdd (x * y))) =
       Multiplicative.ofAdd (ρ (a : G) (Multiplicative.toAdd x)) *

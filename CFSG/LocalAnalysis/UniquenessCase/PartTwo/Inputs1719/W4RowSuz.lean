@@ -202,7 +202,7 @@ theorem w4Thm11_1RowM_Suz_holds :
     obtain ⟨m, hm⟩ := index_fixV_eq_two_pow hW' (Subgroup.zpowers t)
     rw [hm, ← pow_mul] at h3
     have h4 : 22 ≤ m * 3 := (Nat.pow_le_pow_iff_right (by norm_num)).1 (h22.trans h3)
-    rw [rkIdx, hm, padicValNat.prime_pow]
+    rw [rkIdx, hm, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     omega
   unfold E3.mParam
   by_cases hEven : Even (Nat.card Y)

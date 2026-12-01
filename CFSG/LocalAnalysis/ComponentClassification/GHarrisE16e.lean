@@ -64,6 +64,7 @@ theorem psi_comm (hB : CaseB D) {K : Subgroup X} (hK : gComp D.E K) (hEK : D.E �
     (m : normalizer (D.E : Set X)) (hm : (m : X) ∈ K) (g : D.psi.range) :
     D.psi.rangeRestrict m * g = g * D.psi.rangeRestrict m := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hA5simp : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   set A : Subgroup D.psi.range := (K.subgroupOf (normalizer (D.E : Set X))).map
     D.psi.rangeRestrict
   have hmA : D.psi.rangeRestrict m ∈ A := ⟨m, mem_subgroupOf.mpr hm, rfl⟩

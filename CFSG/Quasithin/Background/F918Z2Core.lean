@@ -178,8 +178,7 @@ theorem exists_scalar_of_pow_card_eq [Fintype F] (hr : 0 < r)
     have hroots : Multiset.card
         (Polynomial.X ^ Fintype.card F - Polynomial.X : Polynomial F).roots =
         (Polynomial.X ^ Fintype.card F - Polynomial.X : Polynomial F).natDegree := by
-      rw [FiniteField.roots_X_pow_card_sub_X, FiniteField.X_pow_card_sub_X_natDegree_eq F
-        Fintype.one_lt_card]
+      rw [FiniteField.roots_X_pow_card_sub_X, Polynomial.natDegree_X_pow_sub_X Fintype.one_lt_card]
       exact Finset.card_univ
     have := Polynomial.prod_multiset_X_sub_C_of_monic_of_roots_card_eq hmonic hroots
     rw [FiniteField.roots_X_pow_card_sub_X] at this

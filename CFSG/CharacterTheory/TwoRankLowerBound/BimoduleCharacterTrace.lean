@@ -40,7 +40,7 @@ theorem subgroupBimoduleProjection_single_twoSided {ring group : Type*}
       groupAlgebraTwoSidedOperator coefficient left (member.val⁻¹ * right) := by
   apply LinearMap.ext
   intro value
-  rw [Module.End.mul_apply, subgroupBimoduleProjection_apply,
+  rw [mul_apply_eq_comp, subgroupBimoduleProjection_apply,
     groupTwoSidedPermutation_representation]
   change (coefficient * (MonoidAlgebra.single left 1 * (value * MonoidAlgebra.single right⁻¹ 1))) *
       MonoidAlgebra.mapDomainRingHom ring subgroup.subtype (MonoidAlgebra.single member 1) =

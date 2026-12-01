@@ -108,7 +108,7 @@ theorem l05nEA_card_MJ {p : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G]
       exact ⟨MJ.toCoxeterSystem.simple j, ⟨j, rfl⟩,
         by rw [CoxeterMatrix.toCoxeterSystem_simple, hsimple]⟩
   have hrange : hMJ.range = ggAutomizer J Bs := by
-    rw [MonoidHom.range_eq_map, ← MJ.toCoxeterSystem.subgroup_closure_range_simple,
+    rw [MonoidHom.range_eq_map, ← MJ.toCoxeterSystem.subgroupClosure_range_simple,
       MonoidHom.map_closure, hset, ← hclosJ]
   have hcard_eq : Nat.card ↥(hMJ.range) = Nat.card ↥(ggAutomizer J Bs) :=
     Nat.card_congr (MulEquiv.subgroupCongr hrange).toEquiv

@@ -67,7 +67,7 @@ theorem zj_normal_centralizer (N : Subgroup X) [N.Normal] :
     rw [Subgroup.mem_centralizer_iff] at hx ⊢
     intro h hh
     have h' : g⁻¹ * h * g ∈ N := by
-      simpa using Subgroup.Normal.conj_mem inferInstance h hh g⁻¹
+      simpa using Subgroup.Normal.conj_mem h hh g⁻¹
     have := hx _ h'
     calc h * (g * x * g⁻¹) = g * ((g⁻¹ * h * g) * x) * g⁻¹ := by group
       _ = g * (x * (g⁻¹ * h * g)) * g⁻¹ := by rw [this]

@@ -90,7 +90,7 @@ theorem conj_mem_E' (hM : Mixed S X A B k α β) {p e : S.O} (hp : p ∈ X)
     (hpα : (p : S.Qt ≃ₗ[ZMod 2] S.Qt) α = α) (hpβ : (p : S.Qt ≃ₗ[ZMod 2] S.Qt) β = β)
     (he : e ∈ S.Lbar k ⊓ X) : p⁻¹ * e * p ∈ S.Lbar k ⊓ X := by
   have hinv : ∀ v, ((p⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) ((p : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = v :=
-    fun v => by rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, inv_mul_cancel]; rfl
+    fun v => by rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, inv_mul_cancel]; rfl
   have h1 := hM.conj_mem_E (p := p⁻¹) (X.inv_mem hp)
     (by conv_lhs => rw [← hpα]
         exact hinv α)

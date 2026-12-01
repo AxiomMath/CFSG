@@ -128,7 +128,7 @@ theorem card_ne_twentySeven_of_isTripleA6 [Finite X] [Group.IsPerfect X] (h : Is
     rw [mul_assoc, ← Subgroup.mem_center_iff.mp hzk g₀, ← mul_assoc, inv_mul_cancel, one_mul]
   have htr := MonoidHom.transfer_eq_pow (MonoidHom.id E) z key
   have htriv : MonoidHom.transfer (MonoidHom.id E) z = 1 := by
-    have hker := Abelianization.commutator_subset_ker (MonoidHom.transfer (MonoidHom.id E))
+    have hker := Group.Abelianization.commutator_le_ker (MonoidHom.transfer (MonoidHom.id E))
     rw [Group.IsPerfect.commutator_eq_top] at hker
     exact hker (Subgroup.mem_top z)
   rw [htriv] at htr
@@ -151,7 +151,7 @@ theorem eq_one_of_forall_mul_inv_mem_center [Group.IsPerfect X] (σ : MulAut X)
         calc σ (x * y) * (x * y)⁻¹ = σ x * ((σ y * y⁻¹) * x⁻¹) := by rw [map_mul]; group
           _ = σ x * (x⁻¹ * (σ y * y⁻¹)) := by rw [hc]
           _ = (σ x * x⁻¹) * (σ y * y⁻¹) := by group }
-  have hker := Abelianization.commutator_subset_ker f
+  have hker := Group.Abelianization.commutator_le_ker f
   rw [Group.IsPerfect.commutator_eq_top] at hker
   ext x
   have h1 := hker (Subgroup.mem_top x)

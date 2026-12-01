@@ -69,7 +69,7 @@ theorem component_of_commutator_data {T P : Type} [Group T] [Group P] (e : T ≃
   set D' : Subgroup T := D.map e.symm.toMonoidHom with hD'
   have hmemC : ∀ g : T, g ∈ C ↔ e g ∈ Subgroup.centralizer ({e x} : Set P) := fun g => by
     rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
-      ← map_mul, ← map_mul, e.injective.eq_iff]
+      commute_map_iff e.injective]
   have hmemD : ∀ g : T, g ∈ D' ↔ e g ∈ D := fun g => by
     constructor
     · rintro ⟨d, hd, rfl⟩
@@ -97,7 +97,8 @@ theorem component_of_commutator_data {T P : Type} [Group T] [Group P] (e : T ≃
   · intro g hg
     have hαC : ∀ y ∈ C, α y ∈ C := fun y hy => by
       rw [hC, Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-      rw [← hαx, ← map_mul, ← map_mul, hy]
+      rw [← hαx, commute_map_iff α.injective]
+      exact hy
     have hperf : ⁅D', D'⁆ = D' := KCUnitary.commutator_eq_of_isPerfect hD'q.1
     have hg' : g ∈ ⁅D', D'⁆ := hperf.symm ▸ hg
     have hmap : ⁅D', D'⁆.map α.toMonoidHom = ⁅D'.map α.toMonoidHom, D'.map α.toMonoidHom⁆ :=

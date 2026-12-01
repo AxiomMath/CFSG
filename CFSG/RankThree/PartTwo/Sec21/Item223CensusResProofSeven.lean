@@ -38,7 +38,7 @@ theorem pow_apply_of_fixed {c : Module.End K V} {v : V} (hv : c v = v) (k : ℕ)
     (c ^ k) v = v := by
   induction k with
   | zero => rfl
-  | succ k ih => rw [pow_succ', Module.End.mul_apply, ih, hv]
+  | succ k ih => rw [pow_succ', mul_apply_eq_comp, ih, hv]
 
 theorem cyc7_apply_of_fixed {c : Module.End K V} {v : V} (hv : c v = v) :
     (cyc7 c) v = (7 : K) • v := by
@@ -51,7 +51,7 @@ theorem pow_apply_of_eigen {c : Module.End K V} {v : V} {t : K} (hv : c v = t �
     (c ^ k) v = t ^ k • v := by
   induction k with
   | zero => simp
-  | succ k ih => rw [pow_succ', Module.End.mul_apply, ih, map_smul, hv, smul_smul, ← pow_succ]
+  | succ k ih => rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hv, smul_smul, ← pow_succ]
 
 theorem cyc7_apply_of_eigen {c : Module.End K V} {v : V} {t : K} (hv : c v = t • v) :
     (cyc7 c) v = cyc7 t • v := by
@@ -64,7 +64,7 @@ theorem pow_apply_of_quadratic {c : Module.End K V} {v : V} {a b : K}
   induction k with
   | zero => simp [remSeq]
   | succ k ih =>
-    rw [pow_succ', Module.End.mul_apply, ih, map_add, map_smul, map_smul, hv]
+    rw [pow_succ', mul_apply_eq_comp, ih, map_add, map_smul, map_smul, hv]
     simp only [remSeq, smul_sub, smul_smul, sub_smul, neg_mul, neg_smul]
     module
 
@@ -127,7 +127,7 @@ theorem exists_last_ne_zero {N : Module.End K V} (hN3 : N ^ 3 = 0) {y : V} (hy :
   · exact ⟨y, Or.inl rfl, hy, h2⟩
   · refine ⟨N y, Or.inr rfl, h2, ?_⟩
     have := congrArg (fun f : Module.End K V => f y) hN3
-    simpa [pow_succ, Module.End.mul_apply] using this
+    simpa [pow_succ, mul_apply_eq_comp] using this
 
 theorem apply_eq_zero_of_cyc7 (hV : Module.finrank K V ≤ 4) (hP1 : ∀ t : K, cyc7 t ≠ 0)
     (hP2 : ∀ a b : K, cycRem a b ≠ 0) {c N : Module.End K V} (hNc : N * c = c * N)
@@ -136,14 +136,14 @@ theorem apply_eq_zero_of_cyc7 (hV : Module.finrank K V ≤ 4) (hP1 : ∀ t : K, 
   have hcomm : Commute N (cyc7 c) := commute_cyc7 hNc
   obtain ⟨y', hy', hz, hNz⟩ := exists_last_ne_zero hN3 hNy
   have hNcv : ∀ w, N (c w) = c (N w) := fun w => by
-    rw [← Module.End.mul_apply, hNc, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, hNc, mul_apply_eq_comp]
   have hy'0 : (cyc7 c) y' = 0 := by
     rcases hy' with rfl | rfl
     · exact hy
-    · rw [← Module.End.mul_apply, ← hcomm.eq, Module.End.mul_apply, hy, map_zero]
+    · rw [← mul_apply_eq_comp, ← hcomm.eq, mul_apply_eq_comp, hy, map_zero]
   set z := N y'
   have hz0 : (cyc7 c) z = 0 := by
-    rw [← Module.End.mul_apply, ← hcomm.eq, Module.End.mul_apply, hy'0, map_zero]
+    rw [← mul_apply_eq_comp, ← hcomm.eq, mul_apply_eq_comp, hy'0, map_zero]
   have hli : LinearIndependent K ![y', c y', c (c y'), z, c z, c (c z)] := by
     rw [Fintype.linearIndependent_iff]
     intro g hg
@@ -166,7 +166,7 @@ theorem apply_eq_zero_of_fixed (hV : Module.finrank K V ≤ 4) (h7 : (7 : K) ≠
   by_contra hNy
   obtain ⟨y', hy', hz, hNz⟩ := exists_last_ne_zero hN3 hNy
   have hNcv : ∀ w, N (c w) = c (N w) := fun w => by
-    rw [← Module.End.mul_apply, hNc, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, hNc, mul_apply_eq_comp]
   have hcy' : c y' = y' := by
     rcases hy' with rfl | rfl
     · exact hy
@@ -175,7 +175,7 @@ theorem apply_eq_zero_of_fixed (hV : Module.finrank K V ≤ 4) (h7 : (7 : K) ≠
   have hcz : c z = z := by rw [← hNcv, hcy']
   have hcomm : Commute c (cyc7 c) := commute_cyc7 (Commute.refl c)
   have hcv : ∀ w, (cyc7 c) (c w) = c ((cyc7 c) w) := fun w => by
-    rw [← Module.End.mul_apply, ← hcomm.eq, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, ← hcomm.eq, mul_apply_eq_comp]
   have hli : LinearIndependent K ![y', z, v₀, c v₀, c (c v₀)] := by
     rw [Fintype.linearIndependent_iff]
     intro g hg
@@ -207,18 +207,18 @@ theorem eq_zero_of_commute_cyc7 (hV : Module.finrank K V ≤ 4) (h7 : (7 : K) �
   obtain ⟨x₀, hx₀⟩ : ∃ x₀, c x₀ ≠ x₀ := by
     by_contra h
     push Not at h
-    exact hc1 (LinearMap.ext fun x => by rw [h x, Module.End.one_apply])
+    exact hc1 (LinearMap.ext fun x => by rw [h x, one_apply_eq_self])
   set v₀ := c x₀ - x₀
   have hv₀0 : v₀ ≠ 0 := sub_ne_zero.mpr hx₀
   have hcyc : cyc7 c * (c - 1) = 0 := by rw [cyc7_mul_sub_one, hc7, sub_self]
   have hv₀ : (cyc7 c) v₀ = 0 := by
     have h1 : (cyc7 c * (c - 1)) x₀ = 0 := by rw [hcyc, LinearMap.zero_apply]
-    rwa [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply] at h1
+    rwa [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self] at h1
   have hfix : ∀ x, c ((cyc7 c) x) = (cyc7 c) x := by
     intro x
     have h1 : ((c - 1) * cyc7 c) x = 0 := by
       rw [sub_one_mul_cyc7, hc7, sub_self, LinearMap.zero_apply]
-    rw [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply] at h1
+    rw [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self] at h1
     exact sub_eq_zero.mp h1
   refine LinearMap.ext fun x => ?_
   rw [LinearMap.zero_apply]

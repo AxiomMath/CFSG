@@ -36,7 +36,7 @@ theorem refl_asym_transv {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Type} [Ad
     · exact h2 h1
   have hg : ∀ w, (s * ρ * s * ρ) w = w + (b h • a : Module.Dual (ZMod p) V) w • k := by
     intro w
-    simp only [LinearEquiv.mul_apply, hs, hρ, map_sub, map_smul, smul_eq_mul, hak, ha, hb,
+    simp only [mul_apply_eq_comp, hs, hρ, map_sub, map_smul, smul_eq_mul, hak, ha, hb,
       LinearMap.smul_apply]
     module
   refine isTransv_of_witness (s * ρ * s * ρ) k (b h • a) hg hk hφ ?_

@@ -414,8 +414,8 @@ private theorem spSwapSp_mul_self (i : Fin ℓ) :
   intro c
   change spEnd (spSwapSp (K := F) i * spSwapSp (K := F) i) (Pi.single c (1 : F)) =
     spEnd (1 : ↥(StatedSp ℓ F)) (Pi.single c (1 : F))
-  rw [spEnd_mul, Module.End.mul_apply, spSwapSp_spEnd_single, spSwapSp_spEnd_single,
-    show pairSwap i (pairSwap i c) = c from by simp [pairSwap], spEnd_one, Module.End.one_apply]
+  rw [spEnd_mul, mul_apply_eq_comp, spSwapSp_spEnd_single, spSwapSp_spEnd_single,
+    show pairSwap i (pairSwap i c) = c from by simp [pairSwap], spEnd_one, one_apply_eq_self]
 
 omit [Finite F] in
 private theorem conj_spSwapSp_diagSp (i : Fin ℓ) (t : Fin ℓ → Fˣ) :
@@ -429,7 +429,7 @@ private theorem conj_spSwapSp_diagSp (i : Fin ℓ) (t : Fin ℓ → Fˣ) :
   change spEnd (spSwapSp (K := F) i * diagSp F ℓ t * (spSwapSp (K := F) i)⁻¹)
       (Pi.single c (1 : F)) =
     spEnd (diagSp F ℓ (Function.update t i (t i)⁻¹)) (Pi.single c (1 : F))
-  rw [spEnd_mul, spEnd_mul, Module.End.mul_apply, Module.End.mul_apply, hinv,
+  rw [spEnd_mul, spEnd_mul, mul_apply_eq_comp, mul_apply_eq_comp, hinv,
     spSwapSp_spEnd_single, spEnd_diagSp_single, map_smul, spSwapSp_spEnd_single,
     spEnd_diagSp_single, show pairSwap i (pairSwap i c) = c from by simp [pairSwap],
     diagSpEntry_update]

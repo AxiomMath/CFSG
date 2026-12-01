@@ -208,7 +208,7 @@ private theorem kdG4_mem (x : F × F × F × F) : kdG4 F x ∈ elementaryGroup (
 
 private theorem kdG4_fv0 (a b c d : F) :
     kdG4 F (a, b, c, d) (kdFv F 0) = kdFv F 0 + kdW1 F a b - (a * b) • kdEv F 0 := by
-  simp only [kdG4, kdE1, kdE3, LinearEquiv.mul_apply]
+  simp only [kdG4, kdE1, kdE3, mul_apply_eq_comp]
   rw [eichler_apply_of_polar_eq_zero (kdpol_fv0_ev2 F) (kdpol_fv0_w3 F c d)]
   rw [eichler_apply (kdQ_ev0 F) (kdpol_ev0_w1 F a b) (kdFv F 0), kdpol_fv0_ev0 F,
     kdpol_fv0_w1 F a b, kdQ_w1 F a b]
@@ -229,7 +229,7 @@ private theorem kdG4_fv2 (a b c d : F) :
     eichler_apply_of_polar_eq_zero (kdpol_w3_ev0 F c d) (kdpol_w3_w1 F a b c d)
   have hfix3 : kdE1 F a b (kdEv F 2) = kdEv F 2 :=
     eichler_apply_of_polar_eq_zero (kdpol_ev2_ev0 F) (kdpol_ev2_w1 F a b)
-  simp only [kdG4, LinearEquiv.mul_apply]
+  simp only [kdG4, mul_apply_eq_comp]
   rw [kdE3_fv2, map_sub, map_add, map_smul, hfix1, hfix2, hfix3]
 
 private theorem kdG4_eq_zero_of_scalar (x : F × F × F × F)
@@ -335,7 +335,7 @@ private theorem kdB_mem : kdB F ∈ elementaryGroup (kdQ F) :=
 private theorem kdAB_sq [CharP F 3] : kdA F * kdB F * (kdA F * kdB F) = kdT F := by
   have h3 : (3 : F) = 0 := by exact_mod_cast CharP.cast_eq_zero F 3
   refine LinearEquiv.ext fun v => funext fun k => ?_
-  simp only [LinearEquiv.mul_apply, kdA_apply, kdB_apply, kdT_apply]
+  simp only [mul_apply_eq_comp, kdA_apply, kdB_apply, kdT_apply]
   rcases k with i | i <;> fin_cases i
   · simp [kdEv, kdFv, kdSign]
     linear_combination (2 * v (.inl 0) - v (.inr 1)) * h3

@@ -186,7 +186,7 @@ private theorem exists_levi {e f a a' : N} (hP : HypPairs Q e f a a') {b : N ≃
   obtain ⟨s, hs, h, hhO, hha, hha', hbsh⟩ :=
     exists_mem_rootGroup_mul_eq hP.a_sing hP.a'_sing haa' hbO hba
   obtain ⟨y, hy, rfl⟩ := mem_rootGroup.mp hs
-  have hsa' : eichler Q a y a' = b a' := by rw [hbsh, LinearEquiv.mul_apply, hha']
+  have hsa' : eichler Q a y a' = b a' := by rw [hbsh, mul_apply_eq_comp, hha']
   have ha'a : polar Q a' a = 1 := by rw [polar_comm]; exact hP.aa'
   have key : ∀ z : N, b z = z → polar Q z a = 0 → polar Q z a' = 0 → polar Q z y = 0 := by
     intro z hbz hza hza'
@@ -200,7 +200,7 @@ private theorem exists_levi {e f a a' : N} (hP : HypPairs Q e f a a') {b : N ≃
   have hinj : ∀ z : N, b z = z → eichler Q a y z = z → h z = z := by
     intro z hbz hsz
     apply (eichler Q a y).injective
-    rw [hsz, ← LinearEquiv.mul_apply, ← hbsh, hbz]
+    rw [hsz, ← mul_apply_eq_comp, ← hbsh, hbz]
   refine ⟨y, h, hy, hye, hyf, hhO, hha, hha', hinj e hbe
     (eichler_apply_of_polar_eq_zero hP.ea hye), hinj f hbf
     (eichler_apply_of_polar_eq_zero hP.fa hyf), hbsh⟩
@@ -219,7 +219,7 @@ private theorem apply_eq_of_eichler_mul {a a' x y : N} (haQ : Q a = 0) (haa' : p
     have := polar_map_of_mem hhO a' x
     rwa [hha', hxa'] at this
   have hs : eichler Q a y (h x) = x + c • a := by
-    rw [← LinearEquiv.mul_apply, ← hbsh, hbx]
+    rw [← mul_apply_eq_comp, ← hbsh, hbx]
   rw [eichler_apply haQ hy, hax, zero_smul, add_zero, mul_zero, add_zero] at hs
   obtain ⟨d, hd⟩ : ∃ d : K, d = polar Q (h x) y := ⟨_, rfl⟩
   rw [← hd] at hs

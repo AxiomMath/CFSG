@@ -132,7 +132,6 @@ theorem card_adjointGroup_E6_eq [Finite K] :
     Nat.card (adjointGroup .E6 K) =
       Nat.card (torusGroup .E6 K) * (Nat.card K ^ 36 * prodE6 (Nat.card K)) := by
   classical
-  have : Fintype (WeylGroup .E6) := Fintype.ofFinite _
   rw [card_adjointGroup, finsum_eq_sum_of_fintype,
     CFSG.Timmesfeld.ExceptionalOrders.sum_length_E6,
     CFSG.Timmesfeld.ExceptionalOrders.ncard_posRoots_E6, prodE6, mul_assoc]

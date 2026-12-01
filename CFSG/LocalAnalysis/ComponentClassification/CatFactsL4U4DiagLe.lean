@@ -119,10 +119,10 @@ theorem mul_map_eq_of_fix (h4 : (4 : F) ≠ 0) (B : GL (Fin 4) F) (σ : F ≃+* 
       (SpecialLinearGroup.map σ.toRingHom u) : SpecialLinearGroup (Fin 4) F) :
         Matrix (Fin 4) (Fin 4) F).trace = 4 := by
     rw [coe_slConjugation, Matrix.trace_mul_cycle, hBB, Matrix.one_mul,
-      Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+      Matrix.SpecialLinearGroup.map_apply_coe]
     exact hσu
   have e := coe_eq_of_proj_eq_of_trace h4 h htr hu
-  rw [coe_slConjugation, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply] at e
+  rw [coe_slConjugation, Matrix.SpecialLinearGroup.map_apply_coe] at e
   calc (B : Matrix (Fin 4) (Fin 4) F) * (u : Matrix (Fin 4) (Fin 4) F).map σ =
       (B : Matrix (Fin 4) (Fin 4) F) * (u : Matrix (Fin 4) (Fin 4) F).map σ.toRingHom *
         ((B⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) * B := by

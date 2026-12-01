@@ -141,7 +141,7 @@ theorem word_zero_pos :
     ∀ j < 6, 0 < j → ∀ k ∈ wordOfVec 6 cw7[0 * 6 + j]!, 1 ≤ k ∧ k < 6 := by
   decide +kernel
 
-theorem seven_pow_five_le_card [Finite Gmat] : 7 ^ 5 ≤ Nat.card (pcSub qseq 1) := by
+theorem seven_pow_five_le_card : 7 ^ 5 ≤ Nat.card (pcSub qseq 1) := by
   have hle : CFSG.KC.BM.PcFive.PSub (gq 0) qR ≤ pcSub qseq 0 := by
     refine sup_le ((Subgroup.closure_le _).2 ?_) (Subgroup.zpowers_le.2 ?_)
     · rintro _ ⟨i, rfl⟩
@@ -231,7 +231,7 @@ end Exp
 section Dich
 
 
-theorem sylowDichotomyAt_gmat_seven [Finite Gmat] : SylowDichotomyAt Gmat 7 := by
+theorem sylowDichotomyAt_gmat_seven : SylowDichotomyAt Gmat 7 := by
   have hexp := pcSub_pow_seven
   refine SylowDichotomyAt.of_exponent (U := pcSub qseq 1) ?_ hexp seven_pow_five_le_card
   intro u

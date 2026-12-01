@@ -56,7 +56,7 @@ theorem exists_orthogonal_common_eigenbasis {F V : Type*} [Field F] [AddCommGrou
     intro χ i v hv hv0
     have hev : (g i).HasEigenvector (χ i) v := ⟨mem_eigenspace_iff.mpr (hmem χ i hv), hv0⟩
     have h1 := hev.pow_apply 2
-    rw [hsq i, Module.End.one_apply] at h1
+    rw [hsq i, one_apply_eq_self] at h1
     have h2' : (χ i ^ 2 - 1) • v = 0 := by rw [sub_smul, ← h1, one_smul, sub_self]
     have := sub_eq_zero.mp ((smul_eq_zero.mp h2').resolve_right hv0)
     rw [← sq]

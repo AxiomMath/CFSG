@@ -43,7 +43,7 @@ private theorem flag_mul_eichler_apply {K V : Type} [Field K] [AddCommGroup V] [
     (hw2 : polar Q P'.e w₂ = 0) :
     (eichler Q P.e w₁ * eichler Q P'.e w₂) v
       = v - polar Q v w₁ • P.e - polar Q v w₂ • P'.e := by
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   have hinner : eichler Q P'.e w₂ v = v - polar Q v w₂ • P'.e := by
     rw [eichler_apply P'.Q_e hw2, hve']
     simp

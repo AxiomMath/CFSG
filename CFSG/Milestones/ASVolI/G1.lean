@@ -1788,7 +1788,7 @@ private theorem g15_lower_left_conj [CharP F 2] (x : Matrix.SpecialLinearGroup (
         simp [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_inv,
           Matrix.adjugate_fin_two, Matrix.mul_apply, Fin.sum_univ_two, h10, h01, hu1,
           Matrix.vecMul, dotProduct]
-        try ring
+        ring
       rw [hval]
       intro hsub
       apply hx
@@ -2661,9 +2661,9 @@ private theorem asG12_transvection_sq {F : Type} [Field F] [CharP F 2] {n : ℕ}
   funext m
   by_cases hm : m = i
   · subst hm
-    simp [T_smul_apply, Ne.symm hij]
+    simp [Ne.symm hij]
     linear_combination (b * v j) * h2
-  · simp [T_smul_apply, hm]
+  · simp [hm]
 
 private theorem asG12_smul_e {F : Type} [Field F] {n : ℕ} {p : Fin n}
     {g : Matrix.SpecialLinearGroup (Fin n) F} (hg : g ∈ setStab F (Vi F n p)) :

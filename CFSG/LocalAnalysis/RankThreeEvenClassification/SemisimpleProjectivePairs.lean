@@ -18,7 +18,7 @@ theorem scalar_linear_projectiveAction_eq_one {field : Type u} {space : Type v}
   intro point
   change linearProjectiveAction field space equivalence point = point
   rw [← Projectivization.mk_rep point]
-  exact (projective_fixed_point_iff_eigenvector equivalence point.rep point.rep_nonzero).mpr
+  exact (projective_fixed_point_iff_eigenvector equivalence point.rep point.rep_ne_zero).mpr
     ⟨scalar, hscalar point.rep⟩
 
 theorem eigenbasis_distinct_scalars_fixed_points {field : Type u} {space : Type v}
@@ -40,11 +40,11 @@ theorem eigenbasis_distinct_scalars_fixed_points {field : Type u} {space : Type 
   constructor
   · intro hfixed
     have hrepFixed : linearProjectiveAction field space equivalence
-        (Projectivization.mk field point.rep point.rep_nonzero) =
-          Projectivization.mk field point.rep point.rep_nonzero := by
+        (Projectivization.mk field point.rep point.rep_ne_zero) =
+          Projectivization.mk field point.rep point.rep_ne_zero := by
       simpa only [Projectivization.mk_rep] using hfixed
     obtain ⟨eigenvalue, heigenvalue⟩ :=
-      (projective_fixed_point_iff_eigenvector equivalence point.rep point.rep_nonzero).mp hrepFixed
+      (projective_fixed_point_iff_eigenvector equivalence point.rep point.rep_ne_zero).mp hrepFixed
     obtain ⟨firstCoefficient, secondCoefficient, hcoefficients⟩ := hspan point.rep
     have heq : (firstCoefficient * firstScalar) • first +
         (secondCoefficient * secondScalar) • second =
@@ -83,13 +83,13 @@ theorem eigenbasis_distinct_scalars_fixed_points {field : Type u} {space : Type 
     rcases hcoefficientZero with hfirstCoefficient | hsecondCoefficient
     · right
       rw [hfirstCoefficient, zero_smul, zero_add] at hcoefficients
-      have heqProjective : Projectivization.mk field point.rep point.rep_nonzero =
+      have heqProjective : Projectivization.mk field point.rep point.rep_ne_zero =
           Projectivization.mk field second hsecondNe :=
         (Projectivization.mk_eq_mk_iff' field _ _ _ _).mpr ⟨secondCoefficient, hcoefficients⟩
       simpa only [Projectivization.mk_rep] using heqProjective
     · left
       rw [hsecondCoefficient, zero_smul, add_zero] at hcoefficients
-      have heqProjective : Projectivization.mk field point.rep point.rep_nonzero =
+      have heqProjective : Projectivization.mk field point.rep point.rep_ne_zero =
           Projectivization.mk field first hfirstNe :=
         (Projectivization.mk_eq_mk_iff' field _ _ _ _).mpr ⟨firstCoefficient, hcoefficients⟩
       simpa only [Projectivization.mk_rep] using heqProjective

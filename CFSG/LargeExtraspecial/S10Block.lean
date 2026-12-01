@@ -53,9 +53,9 @@ theorem half_dim (D T : V →ₗ[ZMod 2] V) (hD3 : ∀ v, D (D (D v)) = v)
   have hrange : U.map (T - 1) ≤ F := by
     rintro _ ⟨u, hu, rfl⟩
     refine (hmemF _).mpr ⟨?_, ?_⟩
-    · simp only [LinearMap.sub_apply, Module.End.one_apply]
+    · simp only [LinearMap.sub_apply, one_apply_eq_self]
       exact sub_mem (hTU u hu) hu
-    · simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, hT2]
+    · simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, hT2]
       rw [sub_eq_add_zmod2, sub_eq_add_zmod2, add_comm]
   have h1 : finrank (ZMod 2) (U.map (T - 1)) + finrank (ZMod 2) F = finrank (ZMod 2) U :=
     finrank_map_add_finrank_inf_ker (T - 1) U

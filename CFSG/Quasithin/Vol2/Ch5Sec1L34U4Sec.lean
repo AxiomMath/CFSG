@@ -268,6 +268,7 @@ theorem nsSecThree_psl2 {F : Type} [Field F] [Finite F] [CharP F 2] :
     rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
     decide
   ·
+    have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     have : IsSimpleGroup ↥L := e.isSimpleGroup
     rw [card_quotient_of_isSimpleGroup N hs, Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card,
       card_alternatingGroup, Fintype.card_fin]

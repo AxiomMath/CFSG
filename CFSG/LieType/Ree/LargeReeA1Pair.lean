@@ -577,7 +577,7 @@ theorem large_Ree_A1_pair_automorphism_bound
         xUnit F4.tag K ⟨0, by decide⟩ c * xUnit F4.tag K ⟨3, by decide⟩ (c ^ 2 ^ a)) ∧
       ∀ c, (R (vSL c) : ModGL F4.tag K) =
         yUnit F4.tag K ⟨0, by decide⟩ c * yUnit F4.tag K ⟨3, by decide⟩ (c ^ 2 ^ a)) ∧
-    derivedSeries (pairAutSubgroup
+    Subgroup.derivedSeries (pairAutSubgroup
       ((F4.reeFixedOrbitUnipotent K a ⟨0, by decide⟩).subgroupOf (largeReeA1M K a))
       ((largeReeA1Y K a).subgroupOf (largeReeA1M K a))) 2 = ⊥ := by
   have hrange := largeReeA1Hom_range (K := K) (a := a) hK

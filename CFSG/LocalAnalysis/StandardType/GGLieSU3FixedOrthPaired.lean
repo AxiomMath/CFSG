@@ -112,7 +112,7 @@ theorem ggLieSU3Fixed_torus_paired {K : Type} [Field K] [Finite K] [CharP K 2]
         rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
       have := congrArg (fun g : Module.End (AdjoinRoot j) (primaryComponent y.toLinearMap j) =>
         g (b i)) hmul
-      simpa only [Module.End.mul_apply, Module.End.one_apply] using this
+      simpa only [mul_apply_eq_comp, one_apply_eq_self] using this
     rw [h1, map_zero] at h2
     exact b.ne_zero i h2.symm
   let νx (x : ↥E)
@@ -176,7 +176,7 @@ theorem ggLieSU3Fixed_torus_paired {K : Type} [Field K] [Finite K] [CharP K 2]
     apply Units.ext
     refine Module.Basis.ext b (fun i => ?_)
     simp only [Units.val_mul]
-    rw [Module.End.mul_apply, Module.End.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     conv_lhs => rw [hγ_apply i, map_smul, hb x i, smul_smul]
     conv_rhs => rw [hb x i, map_smul, hγ_apply i, smul_smul]
     rw [mul_comm]
@@ -318,7 +318,7 @@ theorem ggLieSU3Fixed_torus_paired {K : Type} [Field K] [Finite K] [CharP K 2]
         Module.End (AdjoinRoot j) (primaryComponent y.toLinearMap j)) (b i₀) =
         ((δ * γ : BlockGL y j) :
         Module.End (AdjoinRoot j) (primaryComponent y.toLinearMap j)) (b i₀) := by rw [hblock]
-    rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+    rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       hδ0, hγ1, hγ0, map_smul, hδ0] at key
     exact hν_ne (Units.ext (smul_left_injective (AdjoinRoot j) (b.ne_zero i₁) key))
   exact ⟨t.1, htF, ht_cent, uB.1, huF, htu_ne⟩

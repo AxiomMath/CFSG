@@ -62,7 +62,7 @@ theorem pow_four_eq_one [CharP K 2] {F : ReflForm K V} {ρ : H →* Module.End K
   have hN3 : N ^ 3 = 0 := by
     ext v
     have hv : (N ^ 3) v = N (N (N v)) := by
-      rw [pow_succ, pow_succ, pow_one, Module.End.mul_apply, Module.End.mul_apply]
+      rw [pow_succ, pow_succ, pow_one, mul_apply_eq_comp, mul_apply_eq_comp]
     rw [hv, LinearMap.zero_apply]
     refine h3 _ ?_
     rw [hNv]
@@ -84,11 +84,11 @@ theorem card_dvd_of_stabilizes [CharP K 2] {F : ReflForm K V} {ρ : H →* Modul
   let α₁ : ↥R →* Module.End K W :=
     { toFun := fun r => (ρ r).restrict (hRW r r.2)
       map_one' := by ext x; simp
-      map_mul' := fun r s => by ext x; simp [Module.End.mul_apply] }
+      map_mul' := fun r s => by ext x; simp [mul_apply_eq_comp] }
   let β : ↥R →* Module.End K ↥(F.perp W) :=
     { toFun := fun r => (ρ r).restrict (hRP r r.2)
       map_one' := by ext x; simp
-      map_mul' := fun r s => by ext x; simp [Module.End.mul_apply] }
+      map_mul' := fun r s => by ext x; simp [mul_apply_eq_comp] }
   have hβW' : ∀ r : ↥R, W' ≤ W'.comap (β r) := by
     intro r x hx
     change (((β r) x : ↥(F.perp W)) : V) ∈ W
@@ -100,7 +100,7 @@ theorem card_dvd_of_stabilizes [CharP K 2] {F : ReflForm K V} {ρ : H →* Modul
         simp
       map_mul' := fun r s => by
         ext x
-        simp [Module.End.mul_apply] }
+        simp [mul_apply_eq_comp] }
   let α : ↥R →* LinearMap.GeneralLinearGroup K W ×
       LinearMap.GeneralLinearGroup K (↥(F.perp W) ⧸ W') :=
     α₁.toHomUnits.prod α₂.toHomUnits
@@ -121,7 +121,7 @@ theorem card_dvd_of_stabilizes [CharP K 2] {F : ReflForm K V} {ρ : H →* Modul
     have hgP : ∀ v ∈ F.perp W, ρ r v - v ∈ W := by
       intro v hv
       have := congrArg (fun f : Module.End K (↥(F.perp W) ⧸ W') => f (Submodule.Quotient.mk ⟨v, hv⟩)) h2
-      simp only [α₂, MonoidHom.coe_mk, OneHom.coe_mk, Submodule.mapQ_apply, Module.End.one_apply] at this
+      simp only [α₂, MonoidHom.coe_mk, OneHom.coe_mk, Submodule.mapQ_apply, one_apply_eq_self] at this
       rw [Submodule.Quotient.eq] at this
       have hmem : ((β r ⟨v, hv⟩ - ⟨v, hv⟩ : ↥(F.perp W)) : V) ∈ W := this
       simpa [β] using hmem

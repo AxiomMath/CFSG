@@ -61,11 +61,11 @@ theorem not_le_cube_of_pow_dvd {m p v : ℕ} (hm : 11 ≤ m) (hp : p.Prime)
   have := Fact.mk hp
   have hM : m.factorial / 2 ∣ m.factorial :=
     Nat.div_dvd_of_dvd (Nat.dvd_factorial (by norm_num) (by omega))
-  have hv : v ≤ padicValNat p m.factorial :=
-    (padicValNat_dvd_iff_le (Nat.factorial_ne_zero m)).mp (hdvd.trans hM)
+  have hv : v ≤ multiplicity p m.factorial :=
+    (multiplicity_dvd_iff_le (Nat.factorial_ne_zero m)).mp (hdvd.trans hM)
   have hlt : (p - 1) * v < m :=
     lt_of_le_of_lt (Nat.mul_le_mul_left _ hv)
-      (sub_one_mul_padicValNat_factorial_lt_of_ne_zero p (by omega))
+      (sub_one_mul_multiplicity_factorial_lt_of_ne_zero p (by omega))
   rcases hp.eq_two_or_odd with rfl | hodd
   · by_cases h18 : 18 ≤ m
     · intro hle

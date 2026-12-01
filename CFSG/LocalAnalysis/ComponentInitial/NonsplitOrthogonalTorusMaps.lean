@@ -156,12 +156,12 @@ theorem torusHom_injective : Function.Injective (torusHom (K := K) F r) := by
     have := congrArg (fun g : ((Fin r ⊕ Fin r → K) × F) ≃ₗ[K] ((Fin r ⊕ Fin r → K) × F) =>
       (g ((Pi.single (Sum.inl i) 1, 0) : (Fin r ⊕ Fin r → K) × F)).1 (Sum.inl i)) h
     simp only [torusHom_apply, torusMap_apply, Pi.single_eq_same, mul_one,
-      LinearEquiv.coe_one, id_eq] at this
+      FunLike.coe_one_eq_id, id_eq] at this
     exact Units.ext this
   have hc : c = 1 := by
     have := congrArg (fun g : ((Fin r ⊕ Fin r → K) × F) ≃ₗ[K] ((Fin r ⊕ Fin r → K) × F) =>
       (g ((0, 1) : (Fin r ⊕ Fin r → K) × F)).2) h
-    simp only [torusHom_apply, torusMap_apply, mul_one, LinearEquiv.coe_one, id_eq] at this
+    simp only [torusHom_apply, torusMap_apply, mul_one, FunLike.coe_one_eq_id, id_eq] at this
     exact Units.ext this
   exact Prod.ext (funext ha) hc
 

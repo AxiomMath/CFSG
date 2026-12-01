@@ -21,16 +21,16 @@ private theorem fourPowSubOneProd_ne_zero (m : ℕ) : fourPowSubOneProd m ≠ 0 
   omega
 
 private theorem padicValNat_three_four_pow_sub_one {j : ℕ} (hj : j ≠ 0) :
-    padicValNat 3 (2 ^ (2 * j) - 1) = 1 + padicValNat 3 j := by
+    multiplicity 3 (2 ^ (2 * j) - 1) = 1 + multiplicity 3 j := by
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  have h := padicValNat.pow_sub_pow (p := 3) (x := 4) (y := 1) (by decide) (by norm_num)
+  have h := Nat.multiplicity_pow_sub_pow (p := 3) (x := 4) (y := 1) (by decide) (by norm_num)
     (by norm_num) (by norm_num) hj
   rw [one_pow] at h
   rw [pow_mul, show (2 : ℕ) ^ 2 = 4 by norm_num, h]
   norm_num
 
 private theorem padicValNat_fourPowSubOneProd (m : ℕ) :
-    padicValNat 3 (fourPowSubOneProd m) = m + padicValNat 3 (m)! := by
+    multiplicity 3 (fourPowSubOneProd m) = m + multiplicity 3 (m)! := by
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   induction m with
   | zero => simp [fourPowSubOneProd]
@@ -42,19 +42,19 @@ private theorem padicValNat_fourPowSubOneProd (m : ℕ) :
     have hne : 2 ^ (2 * (k + 1)) - 1 ≠ 0 := by
       have : 2 ^ 1 ≤ 2 ^ (2 * (k + 1)) := Nat.pow_le_pow_right (by norm_num) (by omega)
       omega
-    rw [hprod, padicValNat.mul (fourPowSubOneProd_ne_zero k) hne, ih,
+    rw [hprod, Nat.multiplicity_mul (fourPowSubOneProd_ne_zero k) hne, ih,
       padicValNat_three_four_pow_sub_one (by omega), Nat.factorial_succ,
-      padicValNat.mul (by omega) (Nat.factorial_ne_zero k)]
+      Nat.multiplicity_mul (by omega) (Nat.factorial_ne_zero k)]
     ring
 
-private theorem div_three_le_padicValNat_factorial (x : ℕ) : x / 3 ≤ padicValNat 3 (x)! := by
+private theorem div_three_le_padicValNat_factorial (x : ℕ) : x / 3 ≤ multiplicity 3 (x)! := by
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  rw [← padicValNat_mul_div_factorial x, padicValNat_factorial_mul]
+  rw [← multiplicity_mul_div_factorial x, multiplicity_factorial_mul]
   omega
 
 private theorem padicValNat_le_of_dvd {p a b : ℕ} [Fact p.Prime] (hb : b ≠ 0) (h : a ∣ b) :
-    padicValNat p a ≤ padicValNat p b :=
-  (padicValNat_dvd_iff_le hb).mp ((pow_padicValNat_dvd (p := p) (n := a)).trans h)
+    multiplicity p a ≤ multiplicity p b :=
+  (multiplicity_dvd_iff_le hb).mp ((pow_multiplicity_dvd p a).trans h)
 
 private theorem finite_check (m ε : ℕ) (hm : 2 ≤ m) (hm7 : m ≤ 7) (hε : ε ≤ 1) :
     ∀ n < 80,
@@ -86,7 +86,7 @@ private theorem false_of_arith {m n K ε : ℕ} (hm : 2 ≤ m) (hε : ε ≤ 1) 
   · push Not at hm7
     have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
     have hn : (m + 1) * (m + 2) + 1 < n := by
-      have h := padicValNat_factorial_lt_of_ne_zero (p := 2) (n := n) (by omega)
+      have h := multiplicity_factorial_lt_of_ne_zero (p := 2) (n := n) (by omega)
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       rw [← Nat.factorization_def _ Nat.prime_two] at h
       omega
@@ -94,26 +94,26 @@ private theorem false_of_arith {m n K ε : ℕ} (hm : 2 ≤ m) (hε : ε ≤ 1) 
       mul_ne_zero (pow_ne_zero _ (by norm_num))
         (mul_ne_zero (by norm_num) (fourPowSubOneProd_ne_zero m))
     have h3 := padicValNat_le_of_dvd (p := 3) hBne hB
-    have h2K : padicValNat 3 (2 ^ K) = 0 := by
-      rw [padicValNat.pow, padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2)]
+    have h2K : multiplicity 3 (2 ^ K) = 0 := by
+      rw [Nat.multiplicity_pow, multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2)]
       simp
-    have h2V : padicValNat 3 (2 ^ ((m + 1) * (m + 2) + ε + 1)) = 0 := by
-      rw [padicValNat.pow, padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2)]
+    have h2V : multiplicity 3 (2 ^ ((m + 1) * (m + 2) + ε + 1)) = 0 := by
+      rw [Nat.multiplicity_pow, multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2)]
       simp
-    rw [padicValNat.mul (mul_ne_zero (pow_ne_zero _ (by norm_num)) (Nat.factorial_ne_zero _))
-        (Nat.factorial_ne_zero _), padicValNat.mul (pow_ne_zero _ (by norm_num))
-        (Nat.factorial_ne_zero _), padicValNat.mul (pow_ne_zero _ (by norm_num))
+    rw [Nat.multiplicity_mul (mul_ne_zero (pow_ne_zero _ (by norm_num)) (Nat.factorial_ne_zero _))
+        (Nat.factorial_ne_zero _), Nat.multiplicity_mul (pow_ne_zero _ (by norm_num))
+        (Nat.factorial_ne_zero _), Nat.multiplicity_mul (pow_ne_zero _ (by norm_num))
         (mul_ne_zero (by norm_num) (fourPowSubOneProd_ne_zero m)),
-      padicValNat.mul (by norm_num) (fourPowSubOneProd_ne_zero m),
+      Nat.multiplicity_mul (by norm_num) (fourPowSubOneProd_ne_zero m),
       padicValNat_fourPowSubOneProd, h2K, h2V] at h3
     have hK3 := div_three_le_padicValNat_factorial K
     have ha3 := div_three_le_padicValNat_factorial (n - 2 * K)
-    have hm3 : padicValNat 3 (m)! ≤ m / 2 := by
+    have hm3 : multiplicity 3 (m)! ≤ m / 2 := by
       have := Nat.factorization_factorial_le_div_pred Nat.prime_three m
       rwa [Nat.factorization_def _ Nat.prime_three] at this
     have hmm : 8 * m ≤ m * m := Nat.mul_le_mul_right m hm7
     have hexp : (m + 1) * (m + 2) = m * m + 3 * m + 2 := by ring
-    have hp3 : padicValNat 3 3 = 1 := padicValNat_self
+    have hp3 : multiplicity 3 3 = 1 := Nat.Prime.multiplicity_self
     omega
 
 variable {G : Type} [Group G] [Finite G] {S : Setting G}
@@ -186,7 +186,7 @@ private theorem card_centralizer_dvd {z : G} {n : ℕ} (e : G ≃* alternatingGr
     rw [hCdef, mem_centralizer_singleton_iff]
     have hx : (x : G) * z = z * (x : G) := mem_centralizer_singleton_iff.mp x.2
     have := congrArg (fun y : G => ((e y : alternatingGroup (Fin n)) : Perm (Fin n))) hx
-    simpa [ψ0, hσdef, map_mul] using this
+    simpa [ψ0, hσdef, map_mul, Commute, SemiconjBy] using this
   let ψ : M →* C := ψ0.codRestrict C hψ0
   have hψinj : Function.Injective ψ := by
     intro x y hxy
@@ -207,7 +207,7 @@ private theorem card_centralizer_dvd {z : G} {n : ℕ} (e : G ≃* alternatingGr
         rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
         apply Subtype.ext
         have := mem_centralizer_singleton_iff.mp g.2
-        simpa [hσdef] using this
+        simpa [hσdef] using this.eq
       · apply Subtype.ext
         show ((e (e.symm ⟨g, hgA⟩) : alternatingGroup (Fin n)) : Perm (Fin n)) = g
         rw [MulEquiv.apply_symm_apply]

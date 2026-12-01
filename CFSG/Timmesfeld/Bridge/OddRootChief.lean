@@ -94,15 +94,15 @@ theorem false_of_le_center (c : OddRootChief D V x a b n)
       · exact c.conj_b
   have hinf := inf_commutator_eq_bot_of_isBenderGroup hsetup hVc c.two c.isBender
   have hperf : commutator K = ⊤ := by
-    have hab : ∀ g, IsConj a g → Abelianization.of g = Abelianization.of a := fun g hg =>
-      (isConj_iff_eq.1 ((Abelianization.of (G := K)).map_isConj hg)).symm
-    have hb1 : Abelianization.of b = 1 := by
+    have hab : ∀ g, IsConj a g → Group.Abelianization.of g = Group.Abelianization.of a := fun g hg =>
+      (isConj_iff_eq.1 ((Group.Abelianization.of (G := K)).map_isConj hg)).symm
+    have hb1 : Group.Abelianization.of b = 1 := by
       have h1 := hab _ c.conj_ab
       rw [map_mul] at h1
       exact mul_eq_left.1 h1
-    have ha1 : Abelianization.of a = 1 := (hab _ c.conj_b).symm.trans hb1
-    have hker : ∀ g, Abelianization.of g = 1 → g ∈ commutator K := fun g hg => by
-      rw [← Abelianization.ker_of]
+    have ha1 : Group.Abelianization.of a = 1 := (hab _ c.conj_b).symm.trans hb1
+    have hker : ∀ g, Group.Abelianization.of g = 1 → g ∈ commutator K := fun g hg => by
+      rw [← Group.Abelianization.ker_of]
       exact hg
     rw [eq_top_iff, ← c.gen, Subgroup.closure_le]
     rintro g (rfl | rfl | rfl)

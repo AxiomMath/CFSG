@@ -152,7 +152,7 @@ theorem blockTriangular_of_conjAut_of_free_eq_empty (hk : 2 ≤ k) (hJ : P.free 
     rw [Matrix.mul_assoc _ ((B⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K), ← Units.val_mul,
       inv_mul_cancel, Units.val_one, Matrix.mul_one]
   have h2 := congrFun (congrFun h1 (P.w x)) (P.w z)
-  rw [mul_single_apply_same, mul_one, mul_apply] at h2
+  rw [mul_single_apply_same, mul_one, Matrix.mul_apply] at h2
   rw [h2]
   exact Finset.sum_eq_zero fun l _ => by rw [hzero l, zero_mul]
 
@@ -160,7 +160,7 @@ omit [CharP K 2] in
 theorem map_mat (σ : K →+* K) : SpecialLinearGroup.map σ (P.mat K) = P.mat K := by
   ext i j
   change σ ((P.mat K : Matrix (Fin n) (Fin n) K) i j) = (P.mat K : Matrix (Fin n) (Fin n) K) i j
-  rw [coe_mat, Matrix.add_apply, map_add, one_apply]
+  rw [coe_mat, Matrix.add_apply, map_add, Matrix.one_apply]
   simp only [nil, of_apply]
   split_ifs <;> simp
 
@@ -193,7 +193,7 @@ theorem graphTwist_elt (σ : K ≃+* K) :
   ext i j
   change σ ((P.mat K : Matrix (Fin n) (Fin n) K) ((P.outerSwap) j) ((P.outerSwap) i)) =
     (P.mat K : Matrix (Fin n) (Fin n) K) i j
-  rw [coe_mat, Matrix.add_apply, Matrix.add_apply, map_add, nil_outerSwap, one_apply, one_apply]
+  rw [coe_mat, Matrix.add_apply, Matrix.add_apply, map_add, nil_outerSwap, Matrix.one_apply, Matrix.one_apply]
   have hij : ((P.outerSwap) j = (P.outerSwap) i) ↔ (i = j) :=
     ⟨fun h => (P.outerSwap.injective h).symm, fun h => by rw [h]⟩
   simp only [hij, nil, of_apply]

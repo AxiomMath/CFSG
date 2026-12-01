@@ -223,7 +223,7 @@ theorem exists_Y_O2form_aux_eq_top {G : Type} [Group G] [Finite G] (hperf : comm
     refine ⟨⟨r, hr⟩, ?_⟩
     change ((r : G) : G ⧸ M) = ((m * r : G) : G ⧸ M)
     rw [QuotientGroup.eq]
-    have h5 := Subgroup.Normal.conj_mem inferInstance m hm r⁻¹
+    have h5 := ‹M.Normal›.conj_mem m hm r⁻¹
     simpa [mul_assoc] using h5
   have hQ : IsPGroup 2 (G ⧸ M) := (CFSG.pCore_isPGroup (p := 2) (G := G)).of_surjective ρ hρ
   have : Group.IsNilpotent (G ⧸ M) := hQ.isNilpotent

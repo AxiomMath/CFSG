@@ -58,7 +58,7 @@ private theorem four_dvd_card_of_perfect (X : Type*) [Group X] [Finite X] [Group
   have hker : τ.ker = ⊤ := by
     rw [eq_top_iff]
     calc (⊤ : Subgroup X) = commutator X := Group.IsPerfect.commutator_eq_top.symm
-      _ ≤ τ.ker := Abelianization.commutator_subset_ker τ
+      _ ≤ τ.ker := Group.Abelianization.commutator_le_ker τ
   have hdisj : Disjoint τ.ker (T : Subgroup X) := hcomp.disjoint
   rw [hker, Subgroup.disjoint_def] at hdisj
   have hTbot : (T : Subgroup X) = ⊥ := by
@@ -85,12 +85,12 @@ private theorem exists_abelian_characteristic_subgroup (X : Type*) [Group X] [Fi
     [Nontrivial X] (hX : Group.IsSolvable X) :
     ∃ A : Subgroup X, A ≠ ⊥ ∧ A.Characteristic ∧ IsMulCommutative ↥A := by
   classical
-  have hex : ∃ m, derivedSeries X m = ⊥ := Group.IsSolvable.solvable (G := X)
-  have hn : derivedSeries X (Nat.find hex) = ⊥ := Nat.find_spec hex
+  have hex : ∃ m, Subgroup.derivedSeries X m = ⊥ := Group.IsSolvable.solvable (G := X)
+  have hn : Subgroup.derivedSeries X (Nat.find hex) = ⊥ := Nat.find_spec hex
   have hn0 : Nat.find hex ≠ 0 := by
     intro h
     have htopbot : (⊤ : Subgroup X) = ⊥ := by
-      rw [← derivedSeries_zero (G := X), ← h]
+      rw [← Subgroup.derivedSeries_zero (G := X), ← h]
       exact hn
     have hcard : Nat.card X = 1 := by
       rw [← Subgroup.card_top (G := X), htopbot, Subgroup.card_bot]
@@ -98,18 +98,18 @@ private theorem exists_abelian_characteristic_subgroup (X : Type*) [Group X] [Fi
     omega
   obtain ⟨j, hj⟩ : ∃ j, Nat.find hex = j + 1 :=
     ⟨Nat.find hex - 1, by omega⟩
-  have hAj : derivedSeries X (j + 1) = ⊥ := by
+  have hAj : Subgroup.derivedSeries X (j + 1) = ⊥ := by
     rw [← hj]
     exact hn
-  have hAne : derivedSeries X j ≠ ⊥ := by
+  have hAne : Subgroup.derivedSeries X j ≠ ⊥ := by
     intro hbot
     exact Nat.find_min hex (by omega) hbot
-  let A : Subgroup X := derivedSeries X j
+  let A : Subgroup X := Subgroup.derivedSeries X j
   have hAne' : A ≠ ⊥ := hAne
-  have hAchar : A.Characteristic := derivedSeries_characteristic (G := X) j
+  have hAchar : A.Characteristic := Subgroup.derivedSeries_characteristic (G := X) j
   have hAcomm : IsMulCommutative ↥A := by
     refine Subgroup.commutator_self_eq_bot_iff.mp ?_
-    have h := derivedSeries_succ (G := X) j
+    have h := Subgroup.derivedSeries_succ (G := X) j
     rw [hAj] at h
     simpa [A] using h.symm
   exact ⟨A, hAne', hAchar, hAcomm⟩
@@ -255,7 +255,7 @@ private theorem le_center_of_normal_subgroup_card_prime {G : Type*} [Group G] [F
   have hker : ψ.ker = ⊤ := by
     rw [eq_top_iff]
     calc (⊤ : Subgroup G) = commutator G := Group.IsPerfect.commutator_eq_top.symm
-      _ ≤ ψ.ker := Abelianization.commutator_subset_ker ψ
+      _ ≤ ψ.ker := Group.Abelianization.commutator_le_ker ψ
   intro a ha
   rw [Subgroup.mem_center_iff]
   intro g

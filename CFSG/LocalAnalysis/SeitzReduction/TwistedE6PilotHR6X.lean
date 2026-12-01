@@ -254,7 +254,7 @@ theorem exists_inv_mul_map_mul_eq_HSL_of_finrank [Finite k] [CharP k 2]
     rw [← h]
     congr 2
     refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe]
     exact (congrArg (fun ψ : k →+* K => ψ ((A : Matrix (Fin 2) (Fin 2) k) i j)) hφι).symm
 
 theorem exists_inv_mul_map_mul_eq_HSL_of_orderOf_eq_three [Finite K]

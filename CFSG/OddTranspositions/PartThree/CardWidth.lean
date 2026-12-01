@@ -80,16 +80,19 @@ theorem padicValNat_card_inf_centralizer [hDnorm : NormalizesSet ⊤ D]
     card_centralizer_mul_card_of_pretransitive hpre u
   have hS_val : padicValNat 2 (Nat.card (S : Subgroup G)) =
       padicValNat 2 (Nat.card D) + padicValNat 2 (Nat.card CS) := by
-    rw [← hS_mul, padicValNat.mul (pow_ne_zero _ (by norm_num)) hCS0,
-      padicValNat.prime_pow]
+    simp only [Nat.padicValNat_def]
+    rw [← hS_mul, Nat.multiplicity_mul (pow_ne_zero _ (by norm_num)) hCS0,
+      Nat.multiplicity_prime_pow, Nat.padicValNat_def]
   have hSylowS : Nat.card (S : Subgroup G) = 2 ^ padicValNat 2 (Nat.card G) := by
     rw [Sylow.card_eq_multiplicity,
-      Nat.factorization_def (Nat.card G) (by norm_num : Nat.Prime 2)]
+      Nat.factorization_def (Nat.card G) (by norm_num : Nat.Prime 2), Nat.padicValNat_def]
   have hG_val : padicValNat 2 (Nat.card G) =
       padicValNat 2 (Nat.card C) + padicValNat 2 (Nat.card D) := by
-    rw [← hG_mul, padicValNat.mul hC0 hD0]
+    simp only [Nat.padicValNat_def]
+    rw [← hG_mul, Nat.multiplicity_mul hC0 hD0]
   have hvS : padicValNat 2 (Nat.card (S : Subgroup G)) = padicValNat 2 (Nat.card G) := by
-    rw [hSylowS, padicValNat.prime_pow]
+    simp only [Nat.padicValNat_def]
+    rw [hSylowS, Nat.multiplicity_prime_pow, Nat.padicValNat_def]
   have hvCS : padicValNat 2 (Nat.card CS) = padicValNat 2 (Nat.card C) := by
     have h1 : padicValNat 2 (Nat.card G) =
         padicValNat 2 (Nat.card D) + padicValNat 2 (Nat.card CS) := by
@@ -118,12 +121,14 @@ theorem exists_sylow_inf_centralizer [hDnorm : NormalizesSet ⊤ D]
   have hidx0 : padicValNat 2 K.index = 0 := by
     have hval : padicValNat 2 (Nat.card C) =
         padicValNat 2 (Nat.card K) + padicValNat 2 K.index := by
-      rw [← hCmul, padicValNat.mul hK0 (Subgroup.index_ne_zero_of_finite)]
+      simp only [Nat.padicValNat_def]
+      rw [← hCmul, Nat.multiplicity_mul hK0 (Subgroup.index_ne_zero_of_finite)]
     have hKval : padicValNat 2 (Nat.card K) = padicValNat 2 (Nat.card C) := by
       rw [hKcard, hvCS]
     omega
   have hKodd : ¬ 2 ∣ K.index := by
-    rcases (padicValNat.eq_zero_iff.mp hidx0) with h | h | h
+    have hidx0' : multiplicity 2 K.index = 0 := by simpa only [Nat.padicValNat_def] using hidx0
+    rcases (Nat.multiplicity_eq_zero_iff.mp hidx0') with h | h | h
     · norm_num at h
     · exact absurd h (Subgroup.index_ne_zero_of_finite)
     · exact h
@@ -278,9 +283,10 @@ theorem card_modEq_two_part_width (hcl : ∃ d₀ : G, D = {g | IsConj d₀ g})
     omega
   have hk : k = padicValNat 2 (Nat.card D) := by
     have hval : padicValNat 2 (Nat.card D) = k := by
-      rw [hkm, padicValNat.mul (pow_ne_zero _ (by norm_num)) hm0,
-        padicValNat.prime_pow,
-        padicValNat.eq_zero_of_not_dvd (Odd.not_two_dvd_nat hm)]
+      simp only [Nat.padicValNat_def]
+      rw [hkm, Nat.multiplicity_mul (pow_ne_zero _ (by norm_num)) hm0,
+        Nat.multiplicity_prime_pow,
+        multiplicity_eq_zero_of_not_dvd (Odd.not_two_dvd_nat hm)]
       omega
     omega
   have hv := padicValNat_two_card_eq_width hcl hD S

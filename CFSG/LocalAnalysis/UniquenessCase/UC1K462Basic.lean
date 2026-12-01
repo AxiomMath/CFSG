@@ -70,7 +70,7 @@ theorem uc45_Op (h : Hyp45 p G V ρ D) : CFSG.pCore p G = ⊥ := by
         have := (CFSG.pCore_normal (p := p) (G := G)).conj_mem n hn g⁻¹
         simpa using this
       have h1 : ρ n (ρ g v) = ρ g (ρ (g⁻¹ * n * g) v) := by
-        rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+        rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
         congr 2
         group
       rw [h1, hv _ hn']⟩
@@ -179,8 +179,8 @@ theorem central_involution_neg {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup
       rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.1 hz g).symm]
     have := congrArg (fun f : Module.End (ZMod p) V => f v) h1
     rw [hn]
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
-    simp only [Module.End.mul_apply] at this
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
+    simp only [mul_apply_eq_comp] at this
     rw [this]
   let f : Representation.IntertwiningMap ρ ρ :=
     LinearMap.intertwiningMap_of_isIntertwiningMap ρ ρ n hcomm
@@ -189,9 +189,9 @@ theorem central_involution_neg {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup
   · intro v
     have h1 : n (ρ z v + v) = 0 := by
       have := congrArg (fun g : Module.End (ZMod p) V => g v) hzz
-      simp only [Module.End.mul_apply, Module.End.one_apply] at this
+      simp only [mul_apply_eq_comp, one_apply_eq_self] at this
       rw [hn]
-      simp only [LinearMap.sub_apply, Module.End.one_apply, map_add, this]
+      simp only [LinearMap.sub_apply, one_apply_eq_self, map_add, this]
       abel
     have h2 : ρ z v + v = 0 := by
       apply hinj
@@ -222,7 +222,7 @@ theorem sl2_semiregular {p : ℕ} [Fact p.Prime] (hp : 2 < p) {G : Type} [Group 
     intro n
     induction n with
     | zero => simp
-    | succ n ih => rw [pow_succ, map_mul, Module.End.mul_apply, hv, ih]
+    | succ n ih => rw [pow_succ, map_mul, mul_apply_eq_comp, hv, ih]
   have hm0 : orderOf g ≠ 0 := (orderOf_pos g).ne'
   have hm1 : orderOf g ≠ 1 := fun h => hg (orderOf_eq_one_iff.1 h)
   by_cases h2 : 2 ∣ orderOf g

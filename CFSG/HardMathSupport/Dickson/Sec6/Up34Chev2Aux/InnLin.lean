@@ -91,23 +91,23 @@ theorem block_central_of_isLThreeFour (hO : LieOrderFormulasInput)
 theorem isSolvable_pi_of_finite_c2 {ι : Type*} [Finite ι] {G : ι → Type*}
     [∀ i, Group (G i)] [∀ i, Group.IsSolvable (G i)] : Group.IsSolvable (∀ i, G i) := by
   cases nonempty_fintype ι
-  have hle : ∀ m : ℕ, derivedSeries (∀ i, G i) m ≤
-      Subgroup.pi Set.univ (fun i => derivedSeries (G i) m) := by
+  have hle : ∀ m : ℕ, Subgroup.derivedSeries (∀ i, G i) m ≤
+      Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) m) := by
     intro m
     induction m with
     | zero =>
-      simp only [derivedSeries_zero]
+      simp only [Subgroup.derivedSeries_zero]
       rw [Subgroup.pi_top]
     | succ m ih =>
-      rw [derivedSeries_succ]
-      calc ⁅derivedSeries (∀ i, G i) m, derivedSeries (∀ i, G i) m⁆
-          ≤ ⁅Subgroup.pi Set.univ (fun i => derivedSeries (G i) m),
-              Subgroup.pi Set.univ (fun i => derivedSeries (G i) m)⁆ :=
+      rw [Subgroup.derivedSeries_succ]
+      calc ⁅Subgroup.derivedSeries (∀ i, G i) m, Subgroup.derivedSeries (∀ i, G i) m⁆
+          ≤ ⁅Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) m),
+              Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) m)⁆ :=
             Subgroup.commutator_mono ih ih
-        _ ≤ Subgroup.pi Set.univ (fun i => ⁅derivedSeries (G i) m, derivedSeries (G i) m⁆) :=
+        _ ≤ Subgroup.pi Set.univ (fun i => ⁅Subgroup.derivedSeries (G i) m, Subgroup.derivedSeries (G i) m⁆) :=
             Subgroup.commutator_pi_pi_le _ _
-        _ = Subgroup.pi Set.univ (fun i => derivedSeries (G i) (m + 1)) := by
-            simp_rw [derivedSeries_succ]
+        _ = Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) (m + 1)) := by
+            simp_rw [Subgroup.derivedSeries_succ]
   choose d hd using fun i => (inferInstance : Group.IsSolvable (G i)).solvable
   refine ⟨⟨Finset.univ.sup d, ?_⟩⟩
   rw [eq_bot_iff]
@@ -115,7 +115,7 @@ theorem isSolvable_pi_of_finite_c2 {ι : Type*} [Finite ι] {G : ι → Type*}
   rw [le_bot_iff, Subgroup.pi_eq_bot_iff]
   intro i
   rw [eq_bot_iff, ← hd i]
-  exact derivedSeries_antitone (G i) (Finset.le_sup (f := d) (Finset.mem_univ i))
+  exact Subgroup.derivedSeries_antitone (G i) (Finset.le_sup (f := d) (Finset.mem_univ i))
 
 section Scalar
 

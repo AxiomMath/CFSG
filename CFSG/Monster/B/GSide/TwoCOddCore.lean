@@ -110,7 +110,8 @@ theorem oddCore_centralizer_map_eq_bot_gen {S G : Type*} [Group S] [Group G] [Fi
   rw [oddCore_eq_bot_iff] at hO ⊢
   intro N hN hNodd
   have hmapC : ∀ x : S, Commute x t → Φ x ∈ Subgroup.centralizer {Φ t} := fun x hx => by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hx.eq]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact hx.map Φ
   set K : Subgroup G := N.map (Subgroup.centralizer {Φ t}).subtype with hKdef
   have hKodd : Odd (Nat.card K) := by
     rw [hKdef, Subgroup.card_map_of_injective (Subgroup.centralizer {Φ t}).subtype_injective]

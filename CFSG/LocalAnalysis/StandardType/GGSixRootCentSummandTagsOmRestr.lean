@@ -69,7 +69,7 @@ theorem extW_apply (h₁₂ : P₁.Orth P₂) (g : wSub P₁ P₂ ≃ₗ[K] wSub
       (g ⟨v - uPart P₁ P₂ v, mem_wSub.mpr (inW_sub_uPart h₁₂ v)⟩ : V) + uPart P₁ P₂ v := by
   have h := glue_apply (isCompl_wSub_spanU₄ h₁₂) g 1
     ⟨v - uPart P₁ P₂ v, mem_wSub.mpr (inW_sub_uPart h₁₂ v)⟩ ⟨uPart P₁ P₂ v, uPart_mem_spanU₄ v⟩
-  simp only [sub_add_cancel, LinearEquiv.coe_one, id_eq] at h
+  simp only [sub_add_cancel, FunLike.coe_one_eq_id, id_eq] at h
   exact h
 
 theorem extW_apply_w (h₁₂ : P₁.Orth P₂) (g : wSub P₁ P₂ ≃ₗ[K] wSub P₁ P₂) (w : wSub P₁ P₂) :

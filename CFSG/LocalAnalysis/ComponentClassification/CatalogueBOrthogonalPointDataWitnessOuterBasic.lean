@@ -65,9 +65,9 @@ theorem familyOuter_derived_eq_bot_of_range (rho : G →* Equiv.Perm X)
     (tau : D →* Equiv.Perm X) (h : rho.range = tau.range)
     (hrho : Function.Injective rho) (hsrho : Function.Injective (pointStabilizer rho))
     (htau : Function.Injective tau) (hstau : Function.Injective (pointStabilizer tau))
-    (d : ℕ) (hd : derivedSeries (familyOuter tau) d = ⊥) :
-    derivedSeries (familyOuter rho) d = ⊥ := by
-  have he := map_derivedSeries_eq
+    (d : ℕ) (hd : Subgroup.derivedSeries (familyOuter tau) d = ⊥) :
+    Subgroup.derivedSeries (familyOuter rho) d = ⊥ := by
+  have he := Subgroup.map_derivedSeries_eq
     (f := (familyOuterRangeEquiv rho tau h hrho hsrho htau hstau).symm.toMonoidHom)
     (familyOuterRangeEquiv rho tau h hrho hsrho htau hstau).symm.surjective d
   rw [hd, Subgroup.map_bot] at he

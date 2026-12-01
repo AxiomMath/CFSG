@@ -388,11 +388,11 @@ def repStabilizer (ρ : Representation k G V) (S : Submodule k V) : Subgroup G w
   one_mem' := by intro v _; simp
   mul_mem' := by
     intro a b ha hb v hv
-    rw [map_mul, Module.End.mul_apply, hb v hv, ha v hv]
+    rw [map_mul, mul_apply_eq_comp, hb v hv, ha v hv]
   inv_mem' := by
     intro a ha v hv
     have h : ρ a⁻¹ (ρ a v) = v := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     rwa [ha v hv] at h
 
 theorem mem_repStabilizer {ρ : Representation k G V} {S : Submodule k V} {g : G} :
@@ -402,9 +402,9 @@ theorem repStabilizer_normal (ρ : Representation k G V) {S : Submodule k V}
     (hS : ∀ g : G, ∀ v ∈ S, ρ g v ∈ S) : (repStabilizer ρ S).Normal := by
   constructor
   intro n hn g v hv
-  rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply,
-    mem_repStabilizer.1 hn _ (hS g⁻¹ v hv), ← Module.End.mul_apply, ← map_mul, mul_inv_cancel,
-    map_one, Module.End.one_apply]
+  rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+    mem_repStabilizer.1 hn _ (hS g⁻¹ v hv), ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel,
+    map_one, one_apply_eq_self]
 
 theorem repStabilizer_top (ρ : Representation k G V) :
     repStabilizer ρ ⊤ = MonoidHom.ker ρ := by
@@ -541,7 +541,7 @@ theorem natCard_le_of_le_center_of_injective [IsAlgClosed k] [FiniteDimensional 
       simpa using this
     exact smul_left_injective k hw h2
   have hpoly : (Polynomial.X ^ q - Polynomial.C (1 : k)) ≠ 0 := fun h => by
-    have hd := Polynomial.natDegree_X_pow_sub_C (R := k) (n := q) (r := 1)
+    have hd := Polynomial.natDegree_X_pow_sub_C (R := k) (n := q) (a := 1)
     rw [h] at hd
     simp only [Polynomial.natDegree_zero] at hd
     omega

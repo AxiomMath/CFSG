@@ -77,7 +77,7 @@ theorem wit_exc_abstract {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {U : Type} [Ad
         simpa [Subgroup.coe_mul] using congrArg Subtype.val hc
       ext v
       have hv := congrArg (fun e : U ≃ₗ[ZMod p] U => e v) hc'
-      simp only [LinearEquiv.mul_apply] at hv
+      simp only [mul_apply_eq_comp] at hv
       simpa [T, LinearMap.comp_apply] using hv.symm
     obtain ⟨c, hcT⟩ := hai.2 T hcommT
     have hT2 : T ∘ₗ T = LinearMap.id := by

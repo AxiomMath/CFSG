@@ -28,7 +28,9 @@ theorem two_mul_card_centralizer_inf_alternating {c : Perm α} (hc2 : c * c = 1)
   set s := swap a (c a) with hs
   have hcinv : c⁻¹ = c := inv_eq_of_mul_eq_one_right hc2
   have hsC : s ∈ centralizer ({c} : Set (Perm α)) := by
-    rw [mem_centralizer_singleton_iff, hs, swap_mul_eq_mul_swap, hcinv, hca, swap_comm]
+    rw [mem_centralizer_singleton_iff, hs]
+    show swap a (c a) * c = c * swap a (c a)
+    rw [swap_mul_eq_mul_swap, hcinv, hca, swap_comm]
   have hsA : s ∉ alternatingGroup α := by
     rw [mem_alternatingGroup, hs, sign_swap (Ne.symm ha)]
     decide

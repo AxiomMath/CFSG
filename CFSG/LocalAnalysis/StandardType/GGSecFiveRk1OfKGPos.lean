@@ -93,7 +93,7 @@ theorem ggSecFiveRk1Input_of_kgPos
   have hlevi₁ : ggRankOneIn X Bs r₀ =
       (ggRootLevi (ggU t n f).D (Pi.single i₁ 1)).map ψ := by
     have h := hεlevi 1 i₁
-    simp only [one_mul, inv_one, mul_one, map_one, Module.End.one_apply] at h
+    simp only [one_mul, inv_one, mul_one, map_one, one_apply_eq_self] at h
     exact h
   obtain ⟨a, haA, hra⟩ := ggCoxRefl_conj_of_connected e hconn hr₀C hrC
   obtain ⟨g, -, -, hg⟩ :=

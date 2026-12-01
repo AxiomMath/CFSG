@@ -42,9 +42,9 @@ theorem centralizer_inf_eq_map {L : Subgroup G} {u : G} (hu : u ∈ L) :
   constructor
   · rintro ⟨hg, hgL⟩
     refine ⟨⟨g, hgL⟩, ?_, rfl⟩
-    exact Subtype.ext (by simpa using hg)
+    exact Subtype.ext (Commute.eq hg)
   · rintro ⟨x, hx, rfl⟩
-    exact ⟨by simpa using congrArg Subtype.val hx, x.2⟩
+    exact ⟨congrArg Subtype.val hx, x.2⟩
 
 omit [Finite G] in
 theorem isDoubleCoverOfAlt_inf {L : Subgroup G} {u : G} (hu : u ∈ L) {n : ℕ}

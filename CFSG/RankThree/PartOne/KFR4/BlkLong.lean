@@ -302,7 +302,7 @@ theorem matToG_commute_tor {i j : Fin 3} {M : GL (Fin 3) E} (hM : M ∈ suSupp S
       · exact Or.inr (by rw [hxy])
       · exact Or.inl (Matrix.one_apply_ne hxy)
   refine LinearEquiv.ext fun v => Prod.ext (funext fun x => ?_) rfl
-  simp only [LinearEquiv.mul_apply, matToG_apply, tor_apply, Matrix.mulVec, dotProduct,
+  simp only [mul_apply_eq_comp, matToG_apply, tor_apply, Matrix.mulVec, dotProduct,
     Finset.mul_sum]
   refine Finset.sum_congr rfl fun y _ => ?_
   rcases key x y with h | h

@@ -62,6 +62,7 @@ theorem odd_ncard_conj_orbit {N S : Subgroup G} {z : G}
     constructor
     · intro h
       have := congrArg (fun t => t * (g : G)) h
+      rw [Commute, SemiconjBy]
       simpa [mul_assoc] using this
     · intro h
       rw [h]

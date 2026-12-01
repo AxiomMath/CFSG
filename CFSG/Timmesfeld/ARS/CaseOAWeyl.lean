@@ -42,7 +42,7 @@ theorem exists_perm_toStd_weylAction (w : (coxeterMatrix (isFiniteType_A m)).Gro
   | cons k ω ih =>
     obtain ⟨π, hπ⟩ := ih
     refine ⟨π * Equiv.swap k.castSucc k.succ, fun v => ?_⟩
-    rw [CoxeterSystem.wordProd_cons, map_mul, Module.End.mul_apply, weylAction_simple,
+    rw [CoxeterSystem.wordProd_cons, map_mul, mul_apply_eq_comp, weylAction_simple,
       toStd_reflection, hπ]
     rfl
 
@@ -121,7 +121,7 @@ theorem exists_signedPerm_toStdD_weylAction (hm : 2 ≤ m)
         fun c => hs _, ?_, fun v => ?_⟩
       · rw [← hprod]
         exact Equiv.prod_comp (Equiv.swap k ⟨k.val + 1, hk⟩) s
-      · rw [CoxeterSystem.wordProd_cons, map_mul, Module.End.mul_apply, weylAction_simple,
+      · rw [CoxeterSystem.wordProd_cons, map_mul, mul_apply_eq_comp, weylAction_simple,
           toStdD_reflection_of_lt m hk, hπ]
         rfl
     · set p : Fin m := ⟨k.val - 1, by omega⟩ with hp
@@ -153,7 +153,7 @@ theorem exists_signedPerm_toStdD_weylAction (hm : 2 ≤ m)
         rw [Finset.prod_mul_distrib, Finset.prod_ite_eq', Finset.prod_ite_eq',
           Equiv.prod_comp (Equiv.swap p k) s, hprod]
         simp
-      · rw [CoxeterSystem.wordProd_cons, map_mul, Module.End.mul_apply, weylAction_simple,
+      · rw [CoxeterSystem.wordProd_cons, map_mul, mul_apply_eq_comp, weylAction_simple,
           toStdD_reflection, stdReflD_of_not_lt m hk, hπ]
         funext c
         simp only [Equiv.Perm.coe_mul, Function.comp_apply]

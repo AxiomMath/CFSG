@@ -39,7 +39,7 @@ theorem AutIso.imgG_inf_cen (iso : AutIso M₁ M₂) (b : Bh) :
       rw [AutIso.toG_mul, AutIso.toG_mul]
       exact hgC'
     have h := congrArg (fun x : ↥Bh => (x : Ah)) this
-    simpa only [Subgroup.coe_mul] using h
+    simpa only [Commute, SemiconjBy, Subgroup.coe_mul] using h
 
 omit [Finite G] in
 theorem card_T0

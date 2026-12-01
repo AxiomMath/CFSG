@@ -163,7 +163,7 @@ theorem exists_addEquiv (hF : Nat.card F = 16) (ψ : F →+* Module.End (ZMod 2)
     by_contra hx0
     apply he
     have h1 : ψ x⁻¹ (ψ x e) = e := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel₀ hx0, map_one]; rfl
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel₀ hx0, map_one]; rfl
     rw [← h1]
     have : ψ x e = 0 := hx
     rw [this, map_zero]

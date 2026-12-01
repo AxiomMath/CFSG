@@ -53,10 +53,10 @@ theorem smul_one_eq {u v : V} (huv : ω u v = 1) :
   ext x
   have key := hd.rel3 u v huv x
   rw [hd.eq (u + v) huv0, hd.eq u hu0, hd.eq v hv0] at key
-  simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply, map_add, map_smul,
+  simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self, map_add, map_smul,
     tv_tv ω hω, apply_sw_apply (tv_isometry hω u) (tv_tv ω hω u),
     apply_sw_apply (tv_isometry hω v) (tv_tv ω hω v), htuv, htvu, htu] at key
-  simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply]
+  simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self]
   linear_combination (norm := zmod_two_module) key
 
 theorem alpha_add_eq (h6 : 6 ≤ finrank (ZMod 2) V) {u v : V} (huv : ω u v = 1) :
@@ -82,7 +82,7 @@ theorem alpha_add_eq (h6 : 6 ≤ finrank (ZMod 2) V) {u v : V} (huv : ω u v = 1
   have htop : ∀ x : V, x ∈ S := by
     intro x
     have hx := LinearMap.congr_fun key x
-    rw [Module.End.one_apply] at hx
+    rw [one_apply_eq_self] at hx
     rw [hx]
     simp only [LinearMap.add_apply]
     exact add_mem (add_mem (add_mem (hsw _ hu _ heu x)

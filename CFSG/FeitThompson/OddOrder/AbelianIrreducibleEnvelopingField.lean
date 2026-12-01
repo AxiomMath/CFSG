@@ -225,7 +225,7 @@ theorem finrank_eq_one_over_envelopingSubalgebra [IsMulCommutative A]
     finrank ↥(envelopingSubalgebra A) V = 1 := by
   have : Nontrivial V := nontrivial_of_isIrreducible_linearGroupRep A
   obtain ⟨s, hs⟩ := exists_ne (0 : V)
-  rw [finrank_eq_one_iff_of_nonzero s hs, Submodule.span_singleton_eq_top_iff]
+  rw [finrank_eq_one_iff_of_ne_zero s hs, Submodule.span_singleton_eq_top_iff]
   intro v
   obtain ⟨x, hx⟩ := surjective_evalEnvelopingSubalgebra (A := A) hs v
   exact ⟨x, hx⟩

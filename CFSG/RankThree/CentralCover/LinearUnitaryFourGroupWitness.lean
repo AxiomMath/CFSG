@@ -60,28 +60,28 @@ variable (F : Type) [Field F]
 
 @[expose] def oddDiag₁ : GL (Fin 3) F :=
   ⟨!![1, 0, 0; 0, -1, 0; 0, 0, -1], !![1, 0, 0; 0, -1, 0; 0, 0, -1],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, one_apply],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, one_apply]⟩
+    by ext i j; fin_cases i <;> fin_cases j <;> simp,
+    by ext i j; fin_cases i <;> fin_cases j <;> simp⟩
 
 @[expose] def oddDiag₂ : GL (Fin 3) F :=
   ⟨!![-1, 0, 0; 0, 1, 0; 0, 0, -1], !![-1, 0, 0; 0, 1, 0; 0, 0, -1],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, one_apply],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, one_apply]⟩
+    by ext i j; fin_cases i <;> fin_cases j <;> simp,
+    by ext i j; fin_cases i <;> fin_cases j <;> simp⟩
 
 @[expose] def oddDiag₃ : GL (Fin 3) F :=
   ⟨!![-1, 0, 0; 0, -1, 0; 0, 0, 1], !![-1, 0, 0; 0, -1, 0; 0, 0, 1],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, one_apply],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, one_apply]⟩
+    by ext i j; fin_cases i <;> fin_cases j <;> simp,
+    by ext i j; fin_cases i <;> fin_cases j <;> simp⟩
 
 @[expose] def oddA₀ : GL (Fin 3) F :=
   ⟨!![0, 0, 1; 1, 0, 0; 0, 1, 0], !![0, 1, 0; 0, 0, 1; 1, 0, 0],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, one_apply],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, one_apply]⟩
+    by ext i j; fin_cases i <;> fin_cases j <;> simp,
+    by ext i j; fin_cases i <;> fin_cases j <;> simp⟩
 
 @[expose] def oddB₀ : GL (Fin 3) F :=
   ⟨!![0, -1, 0; -1, 0, 0; 0, 0, -1], !![0, -1, 0; -1, 0, 0; 0, 0, -1],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, one_apply],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, one_apply]⟩
+    by ext i j; fin_cases i <;> fin_cases j <;> simp,
+    by ext i j; fin_cases i <;> fin_cases j <;> simp⟩
 
 theorem oddCycled (hF : ringChar F ≠ 2) :
     CycledFourGroup (oddDiag₁ F) (oddDiag₂ F) (oddDiag₃ F) (oddA₀ F) where
@@ -91,28 +91,28 @@ theorem oddCycled (hF : ringChar F ≠ 2) :
     exact Ring.neg_one_ne_one_of_char_ne_two hF h11
   sq_eq_one := Units.ext (by
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [oddDiag₁, sq, mul_apply, Fin.sum_univ_three, one_apply])
+      simp [oddDiag₁, sq])
   mul_eq := Units.ext (by
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [oddDiag₁, oddDiag₂, oddDiag₃, mul_apply, Fin.sum_univ_three])
+      simp [oddDiag₁, oddDiag₂, oddDiag₃])
   conj_one := Units.ext (by
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [oddDiag₁, oddDiag₂, oddA₀, mul_apply, Fin.sum_univ_three])
+      simp [oddDiag₁, oddDiag₂, oddA₀])
   conj_two := Units.ext (by
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [oddDiag₂, oddDiag₃, oddA₀, mul_apply, Fin.sum_univ_three])
+      simp [oddDiag₂, oddDiag₃, oddA₀])
   cube := Units.ext (by
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [oddA₀, pow_three, mul_apply, Fin.sum_univ_three, one_apply])
+      simp [oddA₀, pow_three])
 
 theorem oddB₀_conj : (oddB₀ F)⁻¹ * oddA₀ F * oddB₀ F = (oddA₀ F)⁻¹ :=
   Units.ext (by
-    ext i j; fin_cases i <;> fin_cases j <;> simp [oddA₀, oddB₀, mul_apply, Fin.sum_univ_three])
+    ext i j; fin_cases i <;> fin_cases j <;> simp [oddA₀, oddB₀])
 
 theorem oddB₀_sq : oddB₀ F ^ 2 = 1 :=
   Units.ext (by
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [oddB₀, sq, mul_apply, Fin.sum_univ_three, one_apply])
+      simp [oddB₀, sq])
 
 theorem det_oddDiag₁ : (oddDiag₁ F : Matrix (Fin 3) (Fin 3) F).det = 1 := by
   simp [oddDiag₁, det_fin_three]
@@ -138,31 +138,31 @@ theorem unitary_oddDiag₁ : ((oddDiag₁ F : Matrix (Fin 3) (Fin 3) F).map (· 
     (oddDiag₁ F : Matrix (Fin 3) (Fin 3) F) = 1 := by
   have hq0 : q ≠ 0 := by rintro rfl; exact absurd hq (by decide)
   ext i j; fin_cases i <;> fin_cases j <;>
-    simp [oddDiag₁, mul_apply, Fin.sum_univ_three, one_apply, hq.neg_one_pow, zero_pow hq0]
+    simp [oddDiag₁, Matrix.mul_apply, Fin.sum_univ_three, hq.neg_one_pow, zero_pow hq0]
 
 theorem unitary_oddDiag₂ : ((oddDiag₂ F : Matrix (Fin 3) (Fin 3) F).map (· ^ q))ᵀ *
     (oddDiag₂ F : Matrix (Fin 3) (Fin 3) F) = 1 := by
   have hq0 : q ≠ 0 := by rintro rfl; exact absurd hq (by decide)
   ext i j; fin_cases i <;> fin_cases j <;>
-    simp [oddDiag₂, mul_apply, Fin.sum_univ_three, one_apply, hq.neg_one_pow, zero_pow hq0]
+    simp [oddDiag₂, Matrix.mul_apply, Fin.sum_univ_three, hq.neg_one_pow, zero_pow hq0]
 
 theorem unitary_oddDiag₃ : ((oddDiag₃ F : Matrix (Fin 3) (Fin 3) F).map (· ^ q))ᵀ *
     (oddDiag₃ F : Matrix (Fin 3) (Fin 3) F) = 1 := by
   have hq0 : q ≠ 0 := by rintro rfl; exact absurd hq (by decide)
   ext i j; fin_cases i <;> fin_cases j <;>
-    simp [oddDiag₃, mul_apply, Fin.sum_univ_three, one_apply, hq.neg_one_pow, zero_pow hq0]
+    simp [oddDiag₃, Matrix.mul_apply, Fin.sum_univ_three, hq.neg_one_pow, zero_pow hq0]
 
 theorem unitary_oddA₀ : ((oddA₀ F : Matrix (Fin 3) (Fin 3) F).map (· ^ q))ᵀ *
     (oddA₀ F : Matrix (Fin 3) (Fin 3) F) = 1 := by
   have hq0 : q ≠ 0 := by rintro rfl; exact absurd hq (by decide)
   ext i j; fin_cases i <;> fin_cases j <;>
-    simp [oddA₀, mul_apply, Fin.sum_univ_three, one_apply, zero_pow hq0]
+    simp [oddA₀, Matrix.mul_apply, Fin.sum_univ_three, zero_pow hq0]
 
 theorem unitary_oddB₀ : ((oddB₀ F : Matrix (Fin 3) (Fin 3) F).map (· ^ q))ᵀ *
     (oddB₀ F : Matrix (Fin 3) (Fin 3) F) = 1 := by
   have hq0 : q ≠ 0 := by rintro rfl; exact absurd hq (by decide)
   ext i j; fin_cases i <;> fin_cases j <;>
-    simp [oddB₀, mul_apply, Fin.sum_univ_three, one_apply, hq.neg_one_pow, zero_pow hq0]
+    simp [oddB₀, Matrix.mul_apply, Fin.sum_univ_three, hq.neg_one_pow, zero_pow hq0]
 
 end Unitary
 
@@ -175,35 +175,35 @@ variable (F : Type) [Field F] [CharP F 2]
 @[expose] def evenU₁ : GL (Fin 3) F :=
   ⟨!![1, 1, 0; 0, 1, 0; 0, 0, 1], !![1, 1, 0; 0, 1, 0; 0, 0, 1],
     by ext i j; fin_cases i <;> fin_cases j <;>
-      simp [mul_apply, Fin.sum_univ_three, one_apply, CharTwo.add_self_eq_zero],
+      simp [CharTwo.add_self_eq_zero],
     by ext i j; fin_cases i <;> fin_cases j <;>
-      simp [mul_apply, Fin.sum_univ_three, one_apply, CharTwo.add_self_eq_zero]⟩
+      simp [CharTwo.add_self_eq_zero]⟩
 
 @[expose] def evenU₂ : GL (Fin 3) F :=
   ⟨!![1, 1, 1; 0, 1, 0; 0, 0, 1], !![1, 1, 1; 0, 1, 0; 0, 0, 1],
     by ext i j; fin_cases i <;> fin_cases j <;>
-      simp [mul_apply, Fin.sum_univ_three, one_apply, CharTwo.add_self_eq_zero],
+      simp [CharTwo.add_self_eq_zero],
     by ext i j; fin_cases i <;> fin_cases j <;>
-      simp [mul_apply, Fin.sum_univ_three, one_apply, CharTwo.add_self_eq_zero]⟩
+      simp [CharTwo.add_self_eq_zero]⟩
 
 @[expose] def evenU₃ : GL (Fin 3) F :=
   ⟨!![1, 0, 1; 0, 1, 0; 0, 0, 1], !![1, 0, 1; 0, 1, 0; 0, 0, 1],
     by ext i j; fin_cases i <;> fin_cases j <;>
-      simp [mul_apply, Fin.sum_univ_three, one_apply, CharTwo.add_self_eq_zero],
+      simp [CharTwo.add_self_eq_zero],
     by ext i j; fin_cases i <;> fin_cases j <;>
-      simp [mul_apply, Fin.sum_univ_three, one_apply, CharTwo.add_self_eq_zero]⟩
+      simp [CharTwo.add_self_eq_zero]⟩
 
 @[expose] def evenA₀ : GL (Fin 3) F :=
   ⟨!![1, 0, 0; 0, 0, 1; 0, 1, 1], !![1, 0, 0; 0, 1, 1; 0, 1, 0],
     by ext i j; fin_cases i <;> fin_cases j <;>
-      simp [mul_apply, Fin.sum_univ_three, one_apply, CharTwo.add_self_eq_zero],
+      simp [CharTwo.add_self_eq_zero],
     by ext i j; fin_cases i <;> fin_cases j <;>
-      simp [mul_apply, Fin.sum_univ_three, one_apply, CharTwo.add_self_eq_zero]⟩
+      simp [CharTwo.add_self_eq_zero]⟩
 
 @[expose] def evenB₀ : GL (Fin 3) F :=
   ⟨!![1, 0, 0; 0, 0, 1; 0, 1, 0], !![1, 0, 0; 0, 0, 1; 0, 1, 0],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, one_apply],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, one_apply]⟩
+    by ext i j; fin_cases i <;> fin_cases j <;> simp,
+    by ext i j; fin_cases i <;> fin_cases j <;> simp⟩
 
 theorem evenCycled : CycledFourGroup (evenU₁ F) (evenU₂ F) (evenU₃ F) (evenA₀ F) where
   ne_one h := by
@@ -211,29 +211,29 @@ theorem evenCycled : CycledFourGroup (evenU₁ F) (evenU₂ F) (evenU₃ F) (eve
     simp [evenU₁] at h01
   sq_eq_one := Units.ext (by
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [evenU₁, sq, mul_apply, Fin.sum_univ_three, one_apply, CharTwo.add_self_eq_zero])
+      simp [evenU₁, sq, CharTwo.add_self_eq_zero])
   mul_eq := Units.ext (by
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [evenU₁, evenU₂, evenU₃, mul_apply, Fin.sum_univ_three, CharTwo.add_self_eq_zero])
+      simp [evenU₁, evenU₂, evenU₃, CharTwo.add_self_eq_zero])
   conj_one := Units.ext (by
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [evenU₁, evenU₂, evenA₀, mul_apply, Fin.sum_univ_three, CharTwo.add_self_eq_zero])
+      simp [evenU₁, evenU₂, evenA₀, CharTwo.add_self_eq_zero])
   conj_two := Units.ext (by
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [evenU₂, evenU₃, evenA₀, mul_apply, Fin.sum_univ_three, CharTwo.add_self_eq_zero])
+      simp [evenU₂, evenU₃, evenA₀, CharTwo.add_self_eq_zero])
   cube := Units.ext (by
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [evenA₀, pow_three, mul_apply, Fin.sum_univ_three, one_apply, CharTwo.add_self_eq_zero])
+      simp [evenA₀, pow_three, CharTwo.add_self_eq_zero])
 
 theorem evenB₀_conj : (evenB₀ F)⁻¹ * evenA₀ F * evenB₀ F = (evenA₀ F)⁻¹ :=
   Units.ext (by
-    ext i j; fin_cases i <;> fin_cases j <;> simp [evenA₀, evenB₀, mul_apply, Fin.sum_univ_three])
+    ext i j; fin_cases i <;> fin_cases j <;> simp [evenA₀, evenB₀])
 
 omit [CharP F 2] in
 theorem evenB₀_sq : evenB₀ F ^ 2 = 1 :=
   Units.ext (by
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [evenB₀, sq, mul_apply, Fin.sum_univ_three, one_apply])
+      simp [evenB₀, sq])
 
 theorem det_evenU₁ : (evenU₁ F : Matrix (Fin 3) (Fin 3) F).det = 1 := by
   simp [evenU₁, det_fin_three]

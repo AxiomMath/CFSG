@@ -134,7 +134,7 @@ theorem NSGroup.not_b42Conclusion
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       have hp : IsPGroup 2 ↥A := hA.2.2.1.isPGroup
       obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hp
-      have hrk' : rk ↥A = k := by rw [rk, hk, padicValNat.prime_pow]
+      have hrk' : rk ↥A = k := by rw [rk, hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
       have hk3 : k = 3 * n := hrk'.symm.trans hrk
       let E : Subgroup ↥L := A.subgroupOf L
       have hEcard : Nat.card ↥E = 2 ^ (3 * n) := by

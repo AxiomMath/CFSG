@@ -414,7 +414,9 @@ theorem le_centralizer_of_five
     apply h9
     rw [htop, Subgroup.card_top, card_J hF]
     norm_num
-  · rcases CFSG.Quasithin.H13.KGT3J4.card_of_le_Hj hP hHj with htop | ⟨j, hj, hcard⟩
+  · rcases CFSG.Quasithin.H13.KGT3J4.card_of_le_Hj
+      (CFSG.QuasithinUnique.Ch1.SporLat.M24.m24Lat_of_cert) hP hHj with
+      htop | ⟨j, hj, hcard⟩
     · exfalso
       apply h9
       rw [htop, card_Hj hF]

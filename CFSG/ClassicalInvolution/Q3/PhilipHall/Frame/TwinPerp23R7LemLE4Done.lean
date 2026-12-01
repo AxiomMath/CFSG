@@ -89,7 +89,7 @@ theorem section_dataT (hT : Thm4RTwinBelow 3 n) (ctx : LemLCtx n Y R S t K' W u 
           Set (SecQuot (rLayerSub (Om R) V))) := by
     intro Q hQ
     rintro _ ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (Subgroup.mem_centralizer_iff.mp (hQ (Subgroup.mem_subgroupOf.mp hy)) f₁ hfU).symm
   exact ⟨hlt, F, _, _, hKb, ⟨hKb', zb, hzb, hzb'⟩, hne', hperp, _, hcent hP₀C', hcent hP₀'C', ha⟩

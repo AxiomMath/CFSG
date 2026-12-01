@@ -79,27 +79,27 @@ theorem N4_transitive :
   intro y hy hy0
   rcases (pairSpace_U4.mem_iff y).1 hy with rfl | rfl | ⟨x, x', h, hD, b, rfl⟩
   · exact absurd rfl hy0
-  · exact ⟨1, (wSetStab U4).one_mem, by rw [wAct_one, Module.End.one_apply]⟩
+  · exact ⟨1, (wSetStab U4).one_mem, by rw [wAct_one, one_apply_eq_self]⟩
   · obtain ⟨i, hi⟩ := A3_eq_duad7 _ hD
     have hpF : ((wordF3 i : FA3) : AutPerm) ∈ FA3 := (wordF3 i).2
     obtain ⟨hk, hmove⟩ := monomial_move (FA3_le_Ppair hpF) (offPair7 i) (wordF3_pair i) b
     have hm : (⟨_, hk⟩ : Kstab v0) ∈ wSetStab U4 := monomial_mem_N4 hpF hk
     refine ⟨_, (wSetStab U4).mul_mem alpha23K_mem_N4 hm, ?_⟩
-    rw [wAct_mul, Module.End.mul_apply, alpha23K_wFr, hmove, pairW_of_duad_eq h hi]
+    rw [wAct_mul, mul_apply_eq_comp, alpha23K_wFr, hmove, pairW_of_duad_eq h hi]
 
 theorem N3_transitive :
     ∀ y ∈ U3, y ≠ 0 → ∃ k ∈ wSetStab U3, wAct v0 k wFr = y := by
   intro y hy hy0
   rcases (pairSpace_U3.mem_iff y).1 hy with rfl | rfl | ⟨x, x', h, hD, b, rfl⟩
   · exact absurd rfl hy0
-  · exact ⟨1, (wSetStab U3).one_mem, by rw [wAct_one, Module.End.one_apply]⟩
+  · exact ⟨1, (wSetStab U3).one_mem, by rw [wAct_one, one_apply_eq_self]⟩
   · obtain ⟨i, hi3, hi⟩ := A2_eq_duad7 _ hD
     have hpair := wordF2_pair ⟨i, hi3⟩
     have hpF : ((wordF2 ⟨i, hi3⟩ : FA2) : AutPerm) ∈ FA2 := (wordF2 ⟨i, hi3⟩).2
     obtain ⟨hk, hmove⟩ := monomial_move (FA2_le_Ppair hpF) (offPair7 i) hpair b
     have hm : (⟨_, hk⟩ : Kstab v0) ∈ wSetStab U3 := monomial_mem_N3 hpF hk
     refine ⟨_, (wSetStab U3).mul_mem alpha23K_mem_N3 hm, ?_⟩
-    rw [wAct_mul, Module.End.mul_apply, alpha23K_wFr, hmove, pairW_of_duad_eq h hi]
+    rw [wAct_mul, mul_apply_eq_comp, alpha23K_wFr, hmove, pairW_of_duad_eq h hi]
 
 attribute [local instance] usharpAction
 

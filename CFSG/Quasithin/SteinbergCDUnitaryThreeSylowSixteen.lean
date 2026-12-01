@@ -25,7 +25,7 @@ theorem bar_one_apply (h : UnitaryFieldData p f K) (i j : Fin 3) :
   by_cases hij : i = j
   · subst hij
     simp
-  · simp [one_apply, hij, Ne.symm hij]
+  · simp [hij, Ne.symm hij]
 
 theorem pow_three_eq_one_of_mem_unitaryScalars (h : UnitaryFieldData p f K)
     {z : unitarySU p f K 3} (hz : z ∈ unitaryScalars h 3) : z ^ 3 = 1 := by

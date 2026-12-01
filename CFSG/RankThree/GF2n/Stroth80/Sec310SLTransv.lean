@@ -38,7 +38,7 @@ theorem Ctx.two_le_finrank_Vt (hc : Ctx M Q Z B)
     have hlt' : Module.finrank K (imgSub M₀ V hS) < 2 := hlt
     have h1 : Module.finrank K (imgSub M₀ V hS) = 1 := by omega
     intro w hw
-    obtain ⟨s, hs⟩ := (finrank_eq_one_iff_of_nonzero' _ hbne).mp h1 ⟨w, hw⟩
+    obtain ⟨s, hs⟩ := (finrank_eq_one_iff_of_ne_zero' _ hbne).mp h1 ⟨w, hw⟩
     exact ⟨s, (congrArg Subtype.val hs).symm⟩
   refine iSup₂_le fun m hm => iSup_le fun htm => ?_
   intro l hl

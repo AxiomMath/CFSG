@@ -130,7 +130,7 @@ theorem SLSetting.apply_eq_self_of_mulVec_eq (hs : SLSetting Qf ρ)
     { carrier := {x | ∀ w ∈ axisInf ((tvCenterSL (Pi.single (0 : Fin (m' + 2)) (1 : K))).map ρ),
         ρ x w = w}
       one_mem' := fun w _ => by simp
-      mul_mem' := fun {a b} ha hb w hw => by rw [map_mul, LinearEquiv.mul_apply, hb w hw, ha w hw]
+      mul_mem' := fun {a b} ha hb w hw => by rw [map_mul, mul_apply_eq_comp, hb w hw, ha w hw]
       inv_mem' := fun {a} ha w hw => by
         calc ρ a⁻¹ w = (ρ a)⁻¹ (ρ a w) := by rw [map_inv, ha w hw]
           _ = w := by simp }

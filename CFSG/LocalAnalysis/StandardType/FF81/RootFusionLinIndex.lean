@@ -20,11 +20,11 @@ theorem padicValNat_card_le_comap {A H : Type*} [Group A] [Group H] [Finite A] [
   have hUi : U.index ≠ 0 := Subgroup.index_ne_zero_of_finite
   have hmul : Nat.card (U.comap ψ) * (U.comap ψ).index = Nat.card A :=
     Subgroup.card_mul_index (U.comap ψ)
-  rw [← hmul, padicValNat.mul hK hKi]
-  have h1 : padicValNat p (U.comap ψ).index ≤ padicValNat p U.index :=
-    (padicValNat_dvd_iff_le hUi).mp
-      ((pow_padicValNat_dvd (p := p) (n := (U.comap ψ).index)).trans
-        (index_comap_dvd_index ψ U))
+  rw [← hmul, Nat.padicValNat_def, Nat.padicValNat_def, Nat.padicValNat_def,
+    Nat.multiplicity_mul hK hKi]
+  have h1 : multiplicity p (U.comap ψ).index ≤ multiplicity p U.index :=
+    (multiplicity_dvd_iff_le hUi).mp
+      ((pow_multiplicity_dvd p (U.comap ψ).index).trans (index_comap_dvd_index ψ U))
   omega
 
 end CFSG.StandardType.FF81.RootFusionLin

@@ -38,7 +38,7 @@ private lemma ltrd3j4_toLinU_pow_apply {K : Type} [Field K] {n : ℕ}
   induction k generalizing v with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ, Module.End.mul_apply, ih, ltrd3j4_toLinU_apply_mulVec, mulVec_mulVec,
+    rw [pow_succ, mul_apply_eq_comp, ih, ltrd3j4_toLinU_apply_mulVec, mulVec_mulVec,
       ← pow_succ]
 
 theorem unitaryPrimaryBlock_holds : UnitaryPrimaryBlockContract := by
@@ -95,7 +95,7 @@ theorem unitaryPrimaryBlock_holds : UnitaryPrimaryBlockContract := by
     have hn' : Module.finrank K
         (primaryComponent (x : Module.End K (Fin d → K)) (a : K[X])) = d := by
       rw [htop, finrank_top, Module.finrank_fin_fun]
-    have hdeg : (a : K[X]).natDegree = 3 := by rw [hac]; exact natDegree_X_pow_sub_C
+    have hdeg : (a : K[X]).natDegree = 3 := by rw [hac]; exact natDegree_X_pow_sub_C (R := K) (n := 3) κ
     rw [hn', hdeg] at hfr
     exact hfr
   have hsq : Squarefree (minpoly K (x : Module.End K (Fin d → K))) := hmin ▸ hirr.squarefree

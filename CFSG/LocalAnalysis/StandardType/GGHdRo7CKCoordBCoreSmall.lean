@@ -198,7 +198,7 @@ theorem hdRo7CKCoordAux_zeroSet_card_two_false
     have hiso := hRig _ _ _ hΛ hΛB hlabel hB2
     rcases hiso with h | h | h | h | h | h | h | h
     all_goals (exfalso; rcases htag with rfl | rfl <;>
-      (try rcases h with ⟨h1, h2⟩) <;> simp_all)
+      (rcases h with ⟨h1, h2⟩) <;> simp_all)
   · exfalso
     have hJc : J' ≤ Subgroup.centralizer (↑D : Set (StatedSp m (GaloisField 2 1))) :=
       Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm

@@ -50,6 +50,8 @@ theorem isEP_zero_false {G : Type} [Group G] [Finite G] {H T A K : Subgroup G}
     · rw [hbar, Subgroup.commutator_bot_right] at hLbot
       have hsub : Subsingleton ↥L := by rw [hLbot]; infer_instance
       have := hsub
+      have : Subsingleton (↥L ⧸ Subgroup.center ↥L) :=
+        QuotientGroup.subsingleton_iff.mpr (Subsingleton.elim _ _)
       obtain ⟨-, -, a, b, hab⟩ := hL.1
       exact hab (Subsingleton.elim (a * b) (b * a))
     · omega

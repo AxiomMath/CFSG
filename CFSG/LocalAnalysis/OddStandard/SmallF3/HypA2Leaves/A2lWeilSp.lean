@@ -67,7 +67,7 @@ theorem a2lWeilLin_apply (b : Module.Basis (Fin d) K F) (g : SL(2, F))
     simp [a2lWeilLin_apply]
   map_mul' g h := by
     refine LinearMap.ext fun x => ?_
-    simp only [a2lWeilLin_apply, Module.End.mul_apply, LinearEquiv.apply_symm_apply,
+    simp only [a2lWeilLin_apply, mul_apply_eq_comp, LinearEquiv.apply_symm_apply,
       Matrix.SpecialLinearGroup.coe_mul, Matrix.mulVec_mulVec]
 
 @[expose] noncomputable def a2lWeilGL (b : Module.Basis (Fin d) K F) :

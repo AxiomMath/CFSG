@@ -105,7 +105,7 @@ noncomputable instance : Group c.Ext :=
           c.f (x.snd * y.snd, z.snd) =
         x.fst + ρV x.snd (y.fst + ρV y.snd z.fst + c.f (y.snd, z.snd)) +
           c.f (x.snd, y.snd * z.snd)
-      rw [map_mul, LinearEquiv.mul_apply, map_add, map_add]
+      rw [map_mul, mul_apply_eq_comp, map_add, map_add]
       have := c.cond x.snd y.snd z.snd
       calc _ = x.fst + ρV x.snd y.fst + ρV x.snd (ρV y.snd z.fst) +
             (c.f (x.snd * y.snd, z.snd) + c.f (x.snd, y.snd)) := by abel

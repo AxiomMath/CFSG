@@ -45,8 +45,8 @@ theorem hypE322 : HypE322 T V :=
 
 theorem rk_pos : 0 < rk ↥V := by
   unfold rk
-  rw [S.card_V, show (32 : ℕ) = 2 ^ 5 by norm_num, padicValNat.prime_pow]
-  norm_num
+  rw [S.card_V, show (32 : ℕ) = 2 ^ 5 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
+  simp
 
 theorem mem_gammaSet_zero {X A : Subgroup G} (hA : A ∈ gammaSet V 0 X) :
     A ≤ X ∧ ∃ g : G, A = conjSub g V := by

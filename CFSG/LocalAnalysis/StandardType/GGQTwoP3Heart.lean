@@ -303,7 +303,7 @@ private noncomputable def ggQ2p3h_data {G : Type} [Group G] (Bs L : Subgroup G) 
         exact hz i
       · simp
       · intro a b _ _ ha hb
-        rw [map_mul, LinearEquiv.mul_apply, hb, ha]
+        rw [map_mul, mul_apply_eq_comp, hb, ha]
       · intro a _ ha
         rw [map_inv]
         have h0 := ggQ2p3h_inv_apply (ggLin (p := 3) M.model a) z
@@ -334,7 +334,7 @@ theorem ggQ2_p3_heartCell : GGQ2P3OffI1HeartCell := by
     intro h hh
     have e : ggLin (p := 3) M.model φ h = ε • ggLin (p := 3) M.model ρ h :=
       hNr φ ρ ⟨hg, fun _ => rfl⟩ ⟨hrN, fun _ => rfl⟩ h hh
-    rw [map_mul, LinearEquiv.mul_apply, e, map_inv, map_smul]
+    rw [map_mul, mul_apply_eq_comp, e, map_inv, map_smul]
     congr 1
     exact ggQ2p3h_inv_apply _ _
   have hmem := ggQ2p3h_claim (ggQ2p3h_data Bs L x M hNT hxM hsplit) hP hε hHψ

@@ -181,7 +181,7 @@ theorem eq_one_of_mem_parabolicRadical_of_preservesT {J : Set (Fin τ.rank)} {g 
       parabolicGraded τ K J d ⊓ parabolicFiltration τ K J (d + 1) :=
     Submodule.mem_inf.2 ⟨Submodule.sub_mem _ h1 hbV, h2⟩
   rw [parabolicGraded_inf_filtration_succ, Submodule.mem_bot, sub_eq_zero] at h3
-  rw [h3, Units.val_one, Module.End.one_apply]
+  rw [h3, Units.val_one, one_apply_eq_self]
 
 @[expose] def LeviT (J : Set (Fin τ.rank)) (s : GamL τ K) : Prop :=
   ∃ m ∈ parabolicLevi τ K J, ∃ a : Fin τ.rank → Kˣ, s.left = m * rootDiagUnit τ a
@@ -189,7 +189,7 @@ theorem eq_one_of_mem_parabolicRadical_of_preservesT {J : Set (Fin τ.rank)} {g 
 theorem smul_eq_of_leviT {s : GamL τ K} {m : ModGL τ K} {a : Fin τ.rank → Kˣ}
     (h : s.left = m * rootDiagUnit τ a) (x : RootModule τ K) :
     s • x = (m : Module.End K (RootModule τ K)) (rootDiag a (vtw s.right x)) := by
-  rw [smul_def, h, Units.val_mul, Module.End.mul_apply, coe_rootDiagUnitT]
+  rw [smul_def, h, Units.val_mul, mul_apply_eq_comp, coe_rootDiagUnitT]
 
 theorem smul_mem_gradedT {J : Set (Fin τ.rank)} {s : GamL τ K} (hs : LeviT J s) (d : ℤ)
     {x : RootModule τ K} (hx : x ∈ parabolicGraded τ K J d) :
@@ -521,7 +521,7 @@ theorem exists_conj_into_leviT [Finite K] [CharP K 2] [Finite (ModGL τ K)]
     have ha' : q = m * rootDiagUnit τ a := ha
     have hq1 : q = 1 := by
       refine eq_one_of_mem_parabolicRadical_of_preservesT hq fun d x hx => ?_
-      rw [ha', Units.val_mul, Module.End.mul_apply, coe_rootDiagUnitT]
+      rw [ha', Units.val_mul, mul_apply_eq_comp, coe_rootDiagUnitT]
       exact parabolicLevi_preserves hm d (rootDiag_mem_gradedT a hx)
     rw [hq1, map_one]
     exact Subgroup.one_mem _

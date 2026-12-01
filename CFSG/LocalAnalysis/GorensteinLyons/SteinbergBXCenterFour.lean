@@ -173,7 +173,7 @@ theorem center_four_missing_core_inclusion_quotient_obstruction [Finite G] {Q : 
     rw [commutatorElement_eq_one_iff_mul_comm, eq_comm]
   have hmemP : ∀ y, y ∈ P ↔ y ∈ Q ∧ ⁅a, y⁆ = 1 := by
     intro y
-    rw [hP, mem_inf, mem_centralizer_singleton_iff, hcomm1]
+    rw [hP, mem_inf, mem_centralizer_singleton_iff, commute_iff_eq, hcomm1]
   have haP : a ∈ P := (hmemP a).mpr ⟨haQ, commutatorElement_self a⟩
   have hcP : c ∈ P := (hmemP c).mpr ⟨hcQ, (hcomm1 a c).mpr (hcZ a haQ).symm⟩
   have hnotcen : ∀ x ∈ Q, x ∉ zpowers c → ∃ q ∈ Q, ⁅x, q⁆ = z := by

@@ -143,7 +143,7 @@ theorem tC_iSupIndep (F : OrthFrame τ d) : iSupIndep fun i => (tC K F i).range 
     rintro _ ⟨b, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff, tC_apply_rho]
     exact (commute_rho F hj _ _).eq
-  have hc := Subgroup.mem_centralizer_singleton_iff.mp (hle hx')
+  have hc := (Subgroup.mem_centralizer_singleton_iff.mp (hle hx')).eq
   rw [tC_apply_rho, ← map_mul, ← map_mul] at hc
   have hc' := rho_injective F _ hc
   by_contra hne

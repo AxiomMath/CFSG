@@ -142,7 +142,7 @@ theorem exists_image {F : Type*} [Field F] [IsAlgClosed F]
     intro e v
     rw [hTv, hTv]
     show ρ d (ρ e v) = ρ (d * e * d⁻¹) (ρ d v)
-    rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
     simp
   obtain ⟨n, hn⟩ := hE2.exists_card_eq
   have hcard : (Nat.card E : F) ≠ 0 := by
@@ -165,7 +165,7 @@ theorem exists_image {F : Type*} [Field F] [IsAlgClosed F]
     | zero => intro w hw; simpa using hw
     | succ n ih =>
       intro w hw
-      rw [pow_succ', map_mul, Module.End.mul_apply]
+      rw [pow_succ', map_mul, mul_apply_eq_comp]
       exact hh _ (ih w hw)
   have hstabD : ∀ x ∈ D, ∀ w ∈ W, ρ x w ∈ W := by
     intro x hx w hw

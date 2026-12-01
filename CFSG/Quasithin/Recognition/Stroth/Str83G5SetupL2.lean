@@ -307,7 +307,7 @@ theorem exists_l2Emb
     BenderType.linear (2 * a + 1) (by omega : 2 ≤ 2 * a + 1) (Classical.choice hL2)
   obtain ⟨hcard, hcyc⟩ :=
     card_isCyclic_of_hallTwoPrime (i := 1) hF.1.h2.sylow d.hD2hall d.hD2sup hBt₂
-  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top d.D2).mp hcyc
+  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq d.D2).mp hcyc
   have hgord : orderOf g = 2 ^ (2 * a + 1) - 1 := by
     rw [← Nat.card_zpowers (a := g), hg, hcard]
   have hY : IsYSimple (Subgroup.zpowers g ⊔ Subgroup.zpowers g) (Q2 L1 L2 S) S := by

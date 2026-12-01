@@ -28,7 +28,7 @@ theorem Data.K₃_le_centralizer_e₂ :
     d.K₃ ≤ centralizer ({d.e₂} : Set G) := by
   rw [d.K₃_eq_pull_StabSub]
   rintro _ ⟨g, hg, rfl⟩
-  rw [mem_centralizer_singleton_iff, Data.e₂, ← map_mul, ← map_mul,
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, Data.e₂, ← map_mul, ← map_mul,
     commute_e₂SU_of_mem_StabSub hg]
 
 theorem Data.zpowers_e₂_inf_K₃ : zpowers d.e₂ ⊓ d.K₃ = ⊥ := by

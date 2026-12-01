@@ -127,7 +127,7 @@ theorem three_dvd_relIndex_inn (c : Counterexample4 G)
   have hin' : (x : MulAut c.Lbar) ∈ c.lbarInn := by
     have : (c.lbarInn.subgroupOf (c.lbarAction).range).Normal :=
       (Subgroup.normal_subgroupOf_iff (lbarInn_le_range c)).mpr
-        (fun h k hh _ => Subgroup.Normal.conj_mem (inferInstance : c.lbarInn.Normal) h hh k)
+        (fun h k hh _ => Subgroup.Normal.conj_mem h hh k)
     have hidx : (c.lbarInn.subgroupOf (c.lbarAction).range).index =
         (c.lbarInn).relIndex (c.lbarAction).range := by
       have h := Subgroup.relIndex_subgroupOf (G := MulAut c.Lbar) (H := c.lbarInn)
@@ -283,7 +283,7 @@ theorem map_inf_centralizer_zpowers_eq (c : Counterexample4 G)
       Subgroup.mem_centralizer_iff.mp hux x (Set.mem_singleton x)
     have hcommM : (⟨x, hQM hx⟩ : ↥c.S.M) * u = u * ⟨x, hQM hx⟩ := Subtype.ext hcomm
     have h := congrArg c.lbarAction hcommM
-    simpa only [map_mul] using h.symm
+    simpa only [map_mul, Commute, SemiconjBy] using h.symm
   · rintro ⟨hwR, hwC⟩
     obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.mp hwR
     have huQ : (u : G) ∈ Q := Subgroup.mem_subgroupOf.mp hu
@@ -704,7 +704,7 @@ theorem mul_conj_not_mem_L_of_L227 (c : Counterexample4 G)
   have hsq : ((c.lbarAction) ⟨y, hyM⟩) ^ 2 ∈ c.lbarInn := by
     have hconj : ((c.lbarAction) ⟨y, hyM⟩)⁻¹ * (c.lbarAction) ⟨l, hlM⟩ *
         (c.lbarAction) ⟨y, hyM⟩ ∈ c.lbarInn :=
-      Subgroup.Normal.conj_mem (inferInstance : c.lbarInn.Normal) _ hlinner _
+      Subgroup.Normal.conj_mem _ hlinner _
     have hprod := c.lbarInn.mul_mem (c.lbarInn.inv_mem hconj) hinner
     have hEq : (((c.lbarAction) ⟨y, hyM⟩)⁻¹ * (c.lbarAction) ⟨l, hlM⟩ *
           (c.lbarAction) ⟨y, hyM⟩)⁻¹ *

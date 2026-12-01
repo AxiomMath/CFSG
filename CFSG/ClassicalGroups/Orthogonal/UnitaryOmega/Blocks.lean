@@ -82,7 +82,7 @@ theorem normPerm_conj_normPlaneTorus {r p : ℕ} (hr : 3 ≤ r)
   intro v
   rw [← map_inv]
   simp only [Subgroup.coe_mul]
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   rw [normPerm_apply E hr (σ⁻¹),
     normPlaneTorus_apply E (by omega : 2 ≤ r) hpq χ u,
     normPerm_apply E hr σ,

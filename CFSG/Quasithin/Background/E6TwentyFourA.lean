@@ -113,7 +113,8 @@ theorem hyp102_autI (hV : IsElemAbelian 2 V) (h : HypE61 T M V) (hU : U ∈ gamm
     have h1 := rk_add_rkIdx (fixV (autI hV X))
     have h2 : rk (fixV (autI hV X)) + rk (commSub ⊤ (autI hV X)) = rk (IntMod V hV) := by
       unfold rk
-      rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', hprod]
+      rw [Nat.padicValNat_def, Nat.padicValNat_def, Nat.padicValNat_def,
+        ← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', hprod]
     omega
   have hcardc : Nat.card (commSub ⊤ (autI hV X)) = 2 ^ n := by
     rw [card_eq_two_pow hW, hrk]

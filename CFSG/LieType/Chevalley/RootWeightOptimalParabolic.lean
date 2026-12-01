@@ -46,8 +46,8 @@ variable {σ σ' : K →+* K} [RingHomInvPair σ σ'] [RingHomInvPair σ' σ]
 theorem semilinearConjUnit_one (s : V ≃ₛₗ[σ] V) :
     semilinearConjUnit s (1 : (Module.End K V)ˣ) = 1 :=
   Units.ext (LinearMap.ext fun v => by
-    rw [coe_semilinearConjUnit, semilinearConj_apply, Units.val_one, Module.End.one_apply,
-      Module.End.one_apply, LinearEquiv.apply_symm_apply])
+    rw [coe_semilinearConjUnit, semilinearConj_apply, Units.val_one, one_apply_eq_self,
+      one_apply_eq_self, LinearEquiv.apply_symm_apply])
 
 theorem semilinearConjUnit_eq_one_iff (s : V ≃ₛₗ[σ] V) {q : (Module.End K V)ˣ} :
     semilinearConjUnit s q = 1 ↔ q = 1 := by
@@ -61,7 +61,7 @@ theorem semilinearConj_sub_one (s : V ≃ₛₗ[σ] V) (q : (Module.End K V)ˣ) 
       (semilinearConjUnit s q : Module.End K V) - 1 :=
   LinearMap.ext fun v => by
     rw [coe_semilinearConjUnit, semilinearConj_apply, LinearMap.sub_apply, LinearMap.sub_apply,
-      Module.End.one_apply, Module.End.one_apply, map_sub, LinearEquiv.apply_symm_apply,
+      one_apply_eq_self, one_apply_eq_self, map_sub, LinearEquiv.apply_symm_apply,
       semilinearConj_apply]
 
 end Conj

@@ -143,7 +143,7 @@ private theorem frameCommMap_ker_eq {D : Data G} {Ch : Choice2011 G} {c : Ctx23L
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf,
       CFSG.RankThree.PartTwo.Sec19.SolEven.H2.mem_ker_commMap,
       Subgroup.mem_centralizer_singleton_iff]
-    simp
+    simp [commute_iff_eq]
   rw [hker, X.centralizer_eq h4 h23 h1930 haF haC]
 
 private theorem frameCommMap_range_eq {D : Data G} {Ch : Choice2011 G} {c : Ctx23L D Ch}

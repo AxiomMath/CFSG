@@ -31,13 +31,13 @@ section Solvable
 theorem isSolvable_of_commutator_mem {X : Type*} [Group X] {M T : Subgroup X}
     (hT : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a)
     (hMT : ∀ a ∈ M, ∀ b ∈ M, a * b * a⁻¹ * b⁻¹ ∈ T) : Group.IsSolvable M := by
-  have h1 : derivedSeries M 1 ≤ T.subgroupOf M := by
-    rw [derivedSeries_one, commutator_def, Subgroup.commutator_le]
+  have h1 : Subgroup.derivedSeries M 1 ≤ T.subgroupOf M := by
+    rw [Subgroup.derivedSeries_one, commutator_def, Subgroup.commutator_le]
     intro g₁ _ g₂ _
     rw [Subgroup.mem_subgroupOf, commutatorElement_def]
     exact hMT g₁ g₁.2 g₂ g₂.2
-  have h2 : derivedSeries M 2 = ⊥ := by
-    rw [derivedSeries_succ, eq_bot_iff]
+  have h2 : Subgroup.derivedSeries M 2 = ⊥ := by
+    rw [Subgroup.derivedSeries_succ, eq_bot_iff]
     refine (Subgroup.commutator_mono h1 h1).trans ?_
     rw [Subgroup.commutator_le]
     intro g₁ hg₁ g₂ hg₂

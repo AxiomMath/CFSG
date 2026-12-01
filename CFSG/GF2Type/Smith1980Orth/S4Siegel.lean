@@ -38,7 +38,7 @@ private theorem apply_eq_of_pow_two_pow {P : Submodule (ZMod 2) V}
     (hcθ : c * θ = θ * c) {n : ℕ} (hc2 : c ^ (2 ^ n) = 1) : ∀ v ∈ P, c v = v := by
   have hθ3' : ∀ v, θ (θ (θ v)) = v := fun v => by
     have h := LinearEquiv.congr_fun hθ3 v
-    rw [pow_three, LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h
+    rw [pow_three, mul_apply_eq_comp, mul_apply_eq_comp] at h
     exact h
   have hθθ : ∀ p ∈ P, θ (θ p) = θ p + p := by
     intro p hp
@@ -83,8 +83,8 @@ private theorem apply_eq_of_pow_two_pow {P : Submodule (ZMod 2) V}
     induction m with
     | zero => simp
     | succ m ih =>
-      rw [show k * (m + 1) = k * m + k by ring, pow_succ', LinearEquiv.mul_apply, ih, hcomm, hk,
-        ← LinearEquiv.mul_apply, ← pow_add]
+      rw [show k * (m + 1) = k * m + k by ring, pow_succ', mul_apply_eq_comp, ih, hcomm, hk,
+        ← mul_apply_eq_comp, ← pow_add]
   have hperiod : ∀ j : ℕ, (θ ^ j) p = p → 3 ∣ j := by
     intro j hj
     have hθj : θ ^ j = θ ^ (j % 3) := by
@@ -94,7 +94,7 @@ private theorem apply_eq_of_pow_two_pow {P : Submodule (ZMod 2) V}
     · exact Nat.dvd_of_mod_eq_zero h
     · rw [h, pow_one] at hj
       exact absurd (hfpf p hp hj) hp0
-    · rw [h, pow_two, LinearEquiv.mul_apply] at hj
+    · rw [h, pow_two, mul_apply_eq_comp] at hj
       have h2 := hθ3' p
       rw [hj] at h2
       exact absurd (hfpf p hp h2) hp0
@@ -111,7 +111,7 @@ private theorem apply_eq_of_pow_two_pow {P : Submodule (ZMod 2) V}
     have := hnot 1 (by rw [pow_one]; exact h2)
     omega
   · exfalso
-    have := hnot 2 (by rw [pow_two, LinearEquiv.mul_apply]; exact h3)
+    have := hnot 2 (by rw [pow_two, mul_apply_eq_comp]; exact h3)
     omega
 
 theorem exists_siegel_of_pow_three (hQ : Q.polarBilin.Nondegenerate) {ρ ρ' : V ≃ₗ[ZMod 2] V}
@@ -142,7 +142,7 @@ theorem exists_siegel_of_pow_three (hQ : Q.polarBilin.Nondegenerate) {ρ ρ' : V
     intro e he
     obtain ⟨v, rfl⟩ := mem_commSpace.mp he
     have h := LinearMap.congr_fun hd1 v
-    simpa only [Module.End.mul_apply, sub_one_apply] using h
+    simpa only [mul_apply_eq_comp, sub_one_apply] using h
   obtain ⟨e, heP, he0⟩ : ∃ e ∈ commSpace ρ, e ≠ 0 := by
     refine Submodule.exists_mem_ne_zero_of_ne_bot fun h => ?_
     have h2 := hρ.2.2.2.1
@@ -184,10 +184,10 @@ theorem exists_siegel_of_pow_three (hQ : Q.polarBilin.Nondegenerate) {ρ ρ' : V
     rw [← hf] at h
     exact eq_add_of_sub_eq' h
   have hθe : (ρ * ρ') e = f := by
-    rw [LinearEquiv.mul_apply, hρ'e, map_add, hρe, hρf, add_comm f e, ← add_assoc, vec_add_self,
+    rw [mul_apply_eq_comp, hρ'e, map_add, hρe, hρf, add_comm f e, ← add_assoc, vec_add_self,
       zero_add]
   have hθf : (ρ * ρ') f = f + e := by
-    rw [LinearEquiv.mul_apply, hρ'f, hρf]
+    rw [mul_apply_eq_comp, hρ'f, hρf]
   obtain ⟨x, hli_x, hspan_x⟩ := exists_pair_of_mem_of_finrank_eq_two hρ.2.2.2.1 heP he0
   obtain ⟨-, -, hex, hρE⟩ := eq_eichler_of_isTypeA hQ hρ hli_x hspan_x.symm
   obtain ⟨y, hli_y, hspan_y⟩ := exists_pair_of_mem_of_finrank_eq_two hρ'.2.2.2.1 hfP' hf0
@@ -327,7 +327,7 @@ theorem exists_omega_conj_eichler (hQ : Q.polarBilin.Nondegenerate) (h6 : 6 ≤ 
     rw [← ZMod.natCast_eq_zero_iff_even, natCast_finrank_commSpace_mul hQ hgO htO,
       finrank_commSpace_reflection hQ r, (ZMod.natCast_eq_one_iff_odd).mpr hodd, Nat.cast_one]
     rfl
-  · rw [eichler_conj hgtO, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hte, htf, hge, hgf]
+  · rw [eichler_conj hgtO, mul_apply_eq_comp, mul_apply_eq_comp, hte, htf, hge, hgf]
 
 end Finite
 

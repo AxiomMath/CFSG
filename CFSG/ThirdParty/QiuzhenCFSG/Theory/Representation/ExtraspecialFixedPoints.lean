@@ -615,7 +615,7 @@ theorem CFSG.finrank_eq_primePow_of_faithful_irreducible_isExtraspecial
         (ρ := ρ)).surjective
   let : Fact (IsPGroup q K) := ⟨IsExtraspecial.isPGroup q K⟩
   let : Group.IsNilpotent K := (Fact.out : IsPGroup q K).isNilpotent
-  let : Group.IsSolvable K := IsNilpotent.to_isSolvable
+  let : Group.IsSolvable K := Group.IsNilpotent.to_isSolvable
   have hdim_dvd_card : Module.finrank F V ∣ Nat.card K := lemma_2_3 ρ
   have hdim_cast_ne_zero : ((Module.finrank F V : ℕ) : F) ≠ 0 := by
     intro hzero
@@ -990,7 +990,7 @@ theorem CFSG.theorem_2_5_exists_extension
       exact (eK.apply_symm_apply k).symm
     have hconjK :
         (⟨g * (eK q : K).1 * g⁻¹,
-          Subgroup.Normal.conj_mem (inferInstance : K.Normal) (eK q) (eK q).property g⟩ : K) =
+          (inferInstance : K.Normal).conj_mem (eK q) (eK q).property g⟩ : K) =
           eK (αg q) := by
       apply Subtype.ext
       change g * SemidirectProduct.inl q * g⁻¹ = SemidirectProduct.inl (αg q)
@@ -1280,7 +1280,7 @@ theorem CFSG.theorem_2_5_hE_char_not_dvd_card
   obtain ⟨v, hv_ne⟩ := exists_ne (0 : V)
   have hv_eq : (a ^ p) • v = v := by
     have hpow'' := congrArg (fun T : Module.End F V => T v) hpow'
-    simpa [smul_pow, LinearMap.smul_apply, Module.End.one_apply] using hpow''
+    simpa [smul_pow, LinearMap.smul_apply, one_apply_eq_self] using hpow''
   have hapow : a ^ p = 1 := by
     have hsmul0 : (a ^ p - 1) • v = 0 := by
       calc
@@ -1380,7 +1380,7 @@ theorem CFSG.theorem_2_5_hE
     exact hpprime.ne_one hh
   let : Fact (IsPGroup p P) := ⟨IsExtraspecial.isPGroup p P⟩
   let : Group.IsNilpotent P := (Fact.out : IsPGroup p P).isNilpotent
-  let : Group.IsSolvable P := IsNilpotent.to_isSolvable
+  let : Group.IsSolvable P := Group.IsNilpotent.to_isSolvable
   let : Theory.Representation.IsAbsolutelyIrreducible ρ :=
     (Theory.Representation.isAbsolutelyIrreducible_iff_surjective (ρ := ρ)).2
       (Representation.IsIrreducible.algebraMap_intertwiningMap_bijective_of_isAlgClosed
@@ -1594,7 +1594,7 @@ theorem CFSG.theorem_2_5_hE
               (SemidirectProduct.inr y * SemidirectProduct.inl (repQ q) *
                 (SemidirectProduct.inr y)⁻¹) := by
                 ext v
-                simp [Module.End.mul_apply, mul_assoc]
+                simp [mul_assoc]
         _ = σ (SemidirectProduct.inl (φ y (repQ q))) := by
               simpa using
                 congrArg σ
@@ -2036,7 +2036,7 @@ theorem CFSG.theorem_2_5_hE
                         congr 1
                         · refine Finset.sum_congr rfl ?_
                           intro n hn
-                          simp [pow_succ', Module.End.mul_apply]
+                          simp [pow_succ']
                         · simp [hlast]
       _ =
           ε ^ (i : ℤ) •
@@ -2186,7 +2186,7 @@ theorem CFSG.theorem_2_5_hE
       ext ω
       have heval := congrArg (fun v : Q →₀ F => v (r ω)) hfg
       rw [Finsupp.linearCombination_apply, Finsupp.linearCombination_apply] at heval
-      simp [Finsupp.sum_apply, Finsupp.smul_apply, horbitVec_eval_r] at heval
+      simp only [Finsupp.sum_apply, Finsupp.smul_apply, horbitVec_eval_r, smul_ite, smul_zero] at heval
       have hf :
           f.sum (fun a b => if a = ω then b * ε ^ (((i : ℕ) * (h - 1) : ℕ) : ℤ) else 0) =
             f ω * ε ^ (((i : ℕ) * (h - 1) : ℕ) : ℤ) := by
@@ -2268,13 +2268,9 @@ theorem CFSG.theorem_2_5_hE
           rw [Finsupp.sum_fintype _ _ (by intro o; simp),
             Finsupp.sum_fintype _ _ (by intro o; simp)] at heval
           have hf_single : (∑ x : Ω', if x = ω then f (some x) else 0) = f (some ω) := by
-            simpa using
-              (Fintype.sum_eq_single ω (fun x hx => by simp [hx]) :
-                (∑ x : Ω', if x = ω then f (some x) else 0) = if ω = ω then f (some ω) else 0)
+            simp
           have hg_single : (∑ x : Ω', if x = ω then g (some x) else 0) = g (some ω) := by
-            simpa using
-              (Fintype.sum_eq_single ω (fun x hx => by simp [hx]) :
-                (∑ x : Ω', if x = ω then g (some x) else 0) = if ω = ω then g (some ω) else 0)
+            simp
           simpa [horbitBase_eval_r, hf_single, hg_single] using heval
     have hL0E_inj : Function.Injective L0E := by
       intro f g hfg
@@ -2507,7 +2503,7 @@ public theorem CFSG.theorem_2_5_a {p : ℕ} [hp : Fact p.Prime] {n : ℕ}
   · let F := AlgebraicClosure ℚ
     let : Fact (IsPGroup p P) := ⟨IsExtraspecial.isPGroup p P⟩
     let : Group.IsNilpotent P := (Fact.out : IsPGroup p P).isNilpotent
-    let : Group.IsSolvable P := IsNilpotent.to_isSolvable
+    let : Group.IsSolvable P := Group.IsNilpotent.to_isSolvable
     have hcharP : ¬ ringChar F ∣ Nat.card P := by
       simp [F, hcardP_ne_zero]
     have hcharH : ¬ ringChar F ∣ h := by

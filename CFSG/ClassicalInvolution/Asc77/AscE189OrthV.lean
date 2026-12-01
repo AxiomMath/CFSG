@@ -98,7 +98,7 @@ theorem commute_La_neg_one_of_scalar {F : Frame Q} {g : V ≃ₗ[K] V}
       congr 1
       abel
     rw [h1, map_add, map_smul, Frame.coords_incl, (Frame.mem_perp_iff F).mp hgr, add_zero]
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, Frame.La_neg_one_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, Frame.La_neg_one_apply,
     Frame.La_neg_one_apply, map_sub, map_smul, hg _ ⟨F.coords x, rfl⟩, hca, map_smul]
 
 omit [Finite K] [FiniteDimensional K V] in

@@ -103,7 +103,7 @@ theorem commute_prod {X X' N : R} (hc : X * N = N * X) (hc' : X' * N = N * X') :
 theorem end_two_eq_zero {K V : Type*} [Field K] [CharP K 2] [AddCommGroup V] [Module K V] :
     (2 : Module.End K V) = 0 := by
   ext v
-  rw [← one_add_one_eq_two, LinearMap.add_apply, Module.End.one_apply, LinearMap.zero_apply,
+  rw [← one_add_one_eq_two, LinearMap.add_apply, one_apply_eq_self, LinearMap.zero_apply,
     ← two_smul K v, CharTwo.two_eq_zero, zero_smul]
 
 theorem eq_one_of_mul_self {K : Type*} [Field K] [CharP K 2] {d : K} (h : d * d = 1) : d = 1 := by
@@ -177,13 +177,13 @@ theorem tv_apply (F : ReflForm K V) (e v : V) : tv F e v = F.β e v • e := rfl
 
 theorem tv_mul_self (F : ReflForm K V) {e : V} (he : F.β e e = 0) : tv F e * tv F e = 0 := by
   ext v
-  rw [Module.End.mul_apply, tv_apply, tv_apply, F.smul_right, he, mul_zero, zero_smul,
+  rw [mul_apply_eq_comp, tv_apply, tv_apply, F.smul_right, he, mul_zero, zero_smul,
     LinearMap.zero_apply]
 
 theorem tv_mul_tv_mul_tv (F : ReflForm K V) {e e' : V} (h : F.β e e' * F.β e' e = 1) :
     tv F e * tv F e' * tv F e = tv F e := by
   ext v
-  simp only [Module.End.mul_apply, tv_apply, F.smul_right]
+  simp only [mul_apply_eq_comp, tv_apply, F.smul_right]
   rw [mul_assoc, mul_comm (F.β e' e) (F.β e e'), h, mul_one]
 
 theorem tv_ne_zero (F : ReflForm K V) {e e' : V} (h : F.β e e' = 1) : tv F e ≠ 0 := by
@@ -196,13 +196,13 @@ theorem tv_ne_zero (F : ReflForm K V) {e e' : V} (h : F.β e e' = 1) : tv F e �
 theorem tv_commute (F : ReflForm K V) {e : V} (N : Module.End K V) (hNe : N e = 0)
     (hN : ∀ v, F.β e (N v) = 0) : tv F e * N = N * tv F e := by
   ext v
-  rw [Module.End.mul_apply, Module.End.mul_apply, tv_apply, tv_apply, hN, zero_smul, map_smul, hNe,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, tv_apply, tv_apply, hN, zero_smul, map_smul, hNe,
     smul_zero]
 
 theorem tv_isometry [CharP K 2] (F : ReflForm K V) (hσ : ∀ c, F.σ c = c)
     (hsymm : ∀ u v, F.β u v = F.β v u) {e : V} (he : F.β e e = 0) (u v : V) :
     F.β ((1 + tv F e) u) ((1 + tv F e) v) = F.β u v := by
-  simp only [LinearMap.add_apply, Module.End.one_apply, tv_apply, F.add_left, F.add_right,
+  simp only [LinearMap.add_apply, one_apply_eq_self, tv_apply, F.add_left, F.add_right,
     F.smul_left, F.smul_right, hσ, he]
   rw [hsymm u e]
   linear_combination (F.β e u * F.β e v) * CharTwo.two_eq_zero (R := K)
@@ -226,7 +226,7 @@ theorem bE_basis [DecidableEq ι] (b : Basis ι K V) (a c k : ι) :
 theorem bE_mul_bE [DecidableEq ι] (b : Basis ι K V) (a c c' d : ι) :
     bE b a c * bE b c' d = if c' = c then bE b a d else 0 := by
   ext v
-  rw [Module.End.mul_apply, bE_apply b c' d, map_smul, bE_basis]
+  rw [mul_apply_eq_comp, bE_apply b c' d, map_smul, bE_basis]
   split_ifs <;> simp [bE_apply]
 
 end Basis

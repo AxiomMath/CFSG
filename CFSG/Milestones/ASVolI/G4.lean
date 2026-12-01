@@ -285,7 +285,7 @@ private lemma g4_isTransv_conj {F V : Type} [Field F] [AddCommGroup V] [Module F
     apply LinearMap.ext
     intro x
     simp only [LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.id_apply,
-      LinearEquiv.coe_coe, LinearEquiv.mul_apply, map_sub, g4_mul_inv_apply]
+      LinearEquiv.coe_coe, mul_apply_eq_comp, map_sub, g4_mul_inv_apply]
   refine ⟨?_, ?_⟩
   · rw [hkey, LinearMap.range_comp_of_range_eq_top _ (LinearEquiv.range (g⁻¹ : V ≃ₗ[F] V)),
       LinearMap.range_comp, LinearEquiv.finrank_map_eq]
@@ -356,7 +356,7 @@ private lemma g4_core_trivial {F V : Type} [Field F] [AddCommGroup V] [Module F 
     have hc := hPG g⁻¹ (G₀.inv_mem hg) h hh
     rw [inv_inv] at hc
     have e1 : (g⁻¹ * h * g) w = w := hw' _ hc
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at e1
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at e1
     calc h (g w) = g (g⁻¹ (h (g w))) := (g4_mul_inv_apply g _).symm
       _ = g w := by rw [e1]
   rcases hirr W hWinv with hbot | htop
@@ -549,7 +549,7 @@ theorem as_G_4_5 : G_4_5 := by
       exact CFSG.Quasithin.SimsG45.totSingLine_sup B halt hu hw hne huw
     · have hab : ∀ v, (a * b) v = v + (c * B v u) • u + (d * B v w) • w := by
         intro v
-        rw [LinearEquiv.mul_apply, hau, hbw]
+        rw [mul_apply_eq_comp, hau, hbw]
         simp only [LinearMap.map_add₂, LinearMap.map_smul₂, smul_eq_mul, hwu, mul_zero,
           add_zero]
         abel

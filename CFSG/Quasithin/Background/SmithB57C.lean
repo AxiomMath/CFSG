@@ -353,8 +353,9 @@ theorem counting_false (hV : ∀ v : V, v ^ 2 = 1) {L K A : Subgroup (MulAut V)}
     have h2 : Nat.card AL = Nat.card φ.range := Subgroup.card_map_of_injective L.subtype_injective
     have h3 : Nat.card B = Nat.card φ.ker := Subgroup.card_map_of_injective A.subtype_injective
     unfold rk
-    rw [h2, h3, ← padicValNat.mul (card_subgroup_pos _).ne' (card_subgroup_pos _).ne', mul_comm,
-      h1]
+    simp only [Nat.padicValNat_def]
+    rw [h2, h3, ← Nat.multiplicity_mul (p := 2) (card_subgroup_pos _).ne'
+      (card_subgroup_pos _).ne', mul_comm, h1]
   have hrkAL : rk AL ≤ 2 * m := by
     refine rk_le_of_card_le_sq hALel ?_
     rw [← hF]

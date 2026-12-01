@@ -36,6 +36,7 @@ theorem prime_dvd_card_of_isComponent {X : Type*} [Group X] [Finite X] {p : ℕ}
     rw [hbot]
     refine ⟨fun x y => Subtype.ext ?_⟩
     rw [Subgroup.mem_bot.mp x.2, Subgroup.mem_bot.mp y.2]
+  have : Subsingleton (C ⧸ Subgroup.center C) := Quot.Subsingleton
   exact hab (Subsingleton.elim (a * b) (b * a))
 
 theorem ncard_isComponent_le_three (hk : KFactOmegaNotCentral) {X : Type} [Group X] [Finite X]

@@ -28,7 +28,7 @@ private theorem conjSL_diagUnitOne_sl2Diag (a γ : Fˣ) :
   rw [coe_conjSL, coe_diagUnitOne, coe_diagUnitOne_inv, coe_sl2Diag]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-  all_goals field_simp
+  field_simp
 
 omit [Finite F] [CharP F 2] in
 private theorem conjSL_diagUnitOne_sl2Upper (a : Fˣ) (c : F) :

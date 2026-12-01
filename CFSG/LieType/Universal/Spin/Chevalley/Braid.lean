@@ -101,7 +101,7 @@ theorem spinAction_longWeyl_braid_vec {i j l : Fin n} (hij : i ≠ j) (hjl : j �
     spinAction Q (F.longWeyl hij s t * F.longWeyl hjl (!t) u * F.longWeyl hij s t) (F.vec m r) =
       spinAction Q (F.longWeyl hjl (!t) u * F.longWeyl hij s t * F.longWeyl hjl (!t) u)
         (F.vec m r) := by
-  simp only [map_mul, LinearEquiv.mul_apply, map_smul, spinAction_longWeyl_vec, smul_smul]
+  simp only [map_mul, mul_apply_eq_comp, map_smul, spinAction_longWeyl_vec, smul_smul]
   by_cases hmi : m = i
   · subst hmi
     simp [Equiv.swap_apply_of_ne_of_ne, longWeylSign, longWeylBool, hij, hjl, hil, Ne.symm hjl,
@@ -126,9 +126,9 @@ theorem longWeyl_braid {i j l : Fin n} (hij : i ≠ j) (hjl : j ≠ l) (hil : i 
   have hact : spinAction Q (A * B * A) = spinAction Q (B * A * B) := by
     refine F.spinAction_eq_of_vec (F.spinAction_longWeyl_braid_vec hij hjl hil s t u) ?_ ?_
     · intro v hv
-      simp only [map_mul, LinearEquiv.mul_apply, A, B, F.spinAction_longWeyl_of_orth _ _ _ hv]
+      simp only [map_mul, mul_apply_eq_comp, A, B, F.spinAction_longWeyl_of_orth _ _ _ hv]
     · intro v hv
-      simp only [map_mul, LinearEquiv.mul_apply, A, B, F.spinAction_longWeyl_of_orth _ _ _ hv]
+      simp only [map_mul, mul_apply_eq_comp, A, B, F.spinAction_longWeyl_of_orth _ _ _ hv]
   have hε : spinAction Q (A * B * A * (B * A * B)⁻¹) = 1 := by
     rw [map_mul, hact, map_inv, mul_inv_cancel]
   set σ : Fin n → Bool := fun m => if m = i then !s else if m = j then t else u

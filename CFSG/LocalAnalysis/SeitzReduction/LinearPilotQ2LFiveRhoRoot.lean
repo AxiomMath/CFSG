@@ -52,7 +52,7 @@ theorem diag_mul_tv {g : SpecialLinearGroup (Fin 4) F4} {d : Fin 4 → F4}
 theorem coe_veeFrob_eq_map (g : SpecialLinearGroup (Fin 4) F4) :
     (veeFrob g : Matrix (Fin 4) (Fin 4) F4) =
       (g : Matrix (Fin 4) (Fin 4) F4).map (fun x => x * x) := by
-  rw [veeFrob, SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+  rw [veeFrob, SpecialLinearGroup.map_apply_coe]
   rfl
 
 theorem coe_veeFrob_of_diag {g : SpecialLinearGroup (Fin 4) F4} {d : Fin 4 → F4}
@@ -66,7 +66,7 @@ theorem veeFrob_tv {i j : Fin 4} (h : i ≠ j) (s : F4) :
   rw [coe_veeFrob_eq_map, tv_of_ne h, tv_of_ne h, SpecialLinearGroup.transvection_coe,
     SpecialLinearGroup.transvection_coe]
   ext a b
-  simp only [map_apply, Matrix.add_apply, one_apply, single_apply]
+  simp only [map_apply, Matrix.add_apply, Matrix.one_apply, single_apply]
   by_cases hab : a = b
   · subst hab
     have : ¬(i = a ∧ j = a) := fun hh => h (hh.1.trans hh.2.symm)

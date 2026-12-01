@@ -110,13 +110,14 @@ theorem mem_orb_lab (v : Fin 11 → P) (hcov : ∀ p : Om, ∃ D, p ∈ orb (v D
     p ∈ orb (v (lab v hcov p)) :=
   Classical.choose_spec (hcov p)
 
-theorem orbitData [Finite P] (hP : Nat.card P = thOrder) {v : Fin 11 → P} (hv0 : v 0 = 1)
+theorem orbitData (hP : Nat.card P = thOrder) {v : Fin 11 → P} (hv0 : v 0 = 1)
     (hcov : ∀ g : P, ∃ D, ∃ k ∈ K, ∃ k' ∈ K, g = k * v D * k')
     (hstab : ∀ D, mD D ≤ Nat.card (stabK (v D))) (hK : Nat.card K ≤ 634023936) :
     Nat.card Om = 143127000 ∧ Nat.card K = 634023936 ∧
       ∃ hc : ∀ p : Om, ∃ D, p ∈ orb (v D),
         (∀ D, (orb (v D)).ncard = subSizes D) ∧ ∀ p D, p ∈ orb (v D) ↔ lab v hc p = D := by
   classical
+  have hfinP : Finite P := Nat.finite_of_card_ne_zero (by rw [hP, thOrder]; norm_num)
   have hc : ∀ p : Om, ∃ D, p ∈ orb (v D) := mem_orb_cover hcov
   have : Fintype Om := Fintype.ofFinite Om
   let C : Fin 11 → Finset Om := fun D => Finset.univ.filter fun p => lab v hc p = D

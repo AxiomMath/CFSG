@@ -24,17 +24,18 @@ theorem pow_index_mem_commutator_of_central_kz3b {Q : Type*} [Group Q] [Finite Q
     intro k g₀ _
     have hc : z ^ k ∈ Subgroup.center Q := Subgroup.pow_mem _ hz k
     rw [mul_assoc, ← Subgroup.mem_center_iff.mp hc g₀, inv_mul_cancel_left]
-  let T : Q →* Abelianization ↥W := MonoidHom.transfer (Abelianization.of : ↥W →* Abelianization ↥W)
-  have hT := MonoidHom.transfer_eq_pow (Abelianization.of : ↥W →* Abelianization ↥W) z hkey
+  let T : Q →* Group.Abelianization ↥W :=
+    MonoidHom.transfer (Group.Abelianization.of : ↥W →* Group.Abelianization ↥W)
+  have hT := MonoidHom.transfer_eq_pow (Group.Abelianization.of : ↥W →* Group.Abelianization ↥W) z hkey
   have hTone : T z = 1 := by
     have := hQ
-    have hle : commutator Q ≤ T.ker := Abelianization.commutator_subset_ker T
+    have hle : commutator Q ≤ T.ker := Group.Abelianization.commutator_le_ker T
     exact MonoidHom.mem_ker.mp (hle Group.IsPerfect.mem_commutator)
   have hmem : (⟨z ^ W.index, MonoidHom.transfer_eq_pow_aux z hkey⟩ : ↥W) ∈
-      (Abelianization.of : ↥W →* Abelianization ↥W).ker := by
+      (Group.Abelianization.of : ↥W →* Group.Abelianization ↥W).ker := by
     rw [MonoidHom.mem_ker, ← hT]
     exact hTone
-  rw [Abelianization.ker_of] at hmem
+  rw [Group.Abelianization.ker_of] at hmem
   rw [← Subgroup.map_subtype_commutator]
   exact Subgroup.mem_map_of_mem W.subtype hmem
 

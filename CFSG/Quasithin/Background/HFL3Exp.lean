@@ -142,7 +142,7 @@ theorem pow_four_mul_card_sq_eq {j : ℕ} (hK : Nat.card K = 2 ^ j)
     | zero => intro x; rfl
     | succ k ih =>
       intro x
-      rw [pow_succ', Module.End.mul_apply, pow_succ', Module.End.mul_apply, ← ih]
+      rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_apply_eq_comp, ← ih]
       rfl
   have hon : ∀ w ∈ W, (T ^ N) w = (T ^ 2) w := by
     intro w hw
@@ -158,8 +158,8 @@ theorem pow_four_mul_card_sq_eq {j : ℕ} (hK : Nat.card K = 2 ^ j)
     | zero => intro u; rfl
     | succ k ih =>
       intro u
-      rw [pow_succ', Module.End.mul_apply, ih, Submodule.mapQ_apply, pow_succ',
-        Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp, ih, Submodule.mapQ_apply, pow_succ',
+        mul_apply_eq_comp]
   have hmod : ∀ u : E, (T ^ N) u - (T ^ 2) u ∈ W := by
     intro u
     have := congrArg (fun S : Module.End K (E ⧸ W) => S (Submodule.Quotient.mk u)) hA₂
@@ -170,12 +170,12 @@ theorem pow_four_mul_card_sq_eq {j : ℕ} (hK : Nat.card K = 2 ^ j)
   set a := (T ^ N) u - (T ^ 2) u with ha
   have hTu : (T ^ N) u = (T ^ 2) u + a := by rw [ha, add_sub_cancel]
   have hcomm : (T ^ N) ((T ^ 2) u) = (T ^ 2) ((T ^ N) u) := by
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← pow_add, ← pow_add, add_comm]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← pow_add, ← pow_add, add_comm]
   calc (T ^ (4 * Nat.card K ^ 2)) u = (T ^ N) ((T ^ N) u) := by
-        rw [← Module.End.mul_apply, ← pow_add, hN]
+        rw [← mul_apply_eq_comp, ← pow_add, hN]
         ring_nf
     _ = (T ^ 2) ((T ^ 2) u) + ((T ^ 2) a + (T ^ 2) a) := by
         rw [hTu, map_add, hcomm, hon a (hmod u), hTu, map_add]
         abel
     _ = (T ^ 4) u := by
-        rw [hxx, add_zero, ← Module.End.mul_apply, ← pow_add]
+        rw [hxx, add_zero, ← mul_apply_eq_comp, ← pow_add]

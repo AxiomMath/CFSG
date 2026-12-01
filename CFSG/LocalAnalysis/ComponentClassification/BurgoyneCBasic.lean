@@ -12,13 +12,13 @@ open CFSG Subgroup CFSG.ComponentClassification.TBLit
 open scoped commutatorElement MatrixGroups
 
 theorem le_derivedSeries_of_commutator_eq {G : Type*} [Group G] {L : Subgroup G}
-    (hL : ⁅L, L⁆ = L) (n : ℕ) : L ≤ derivedSeries G n := by
+    (hL : ⁅L, L⁆ = L) (n : ℕ) : L ≤ Subgroup.derivedSeries G n := by
   induction n with
   | zero => exact le_top
   | succ n ih =>
-    rw [derivedSeries_succ]
+    rw [Subgroup.derivedSeries_succ]
     calc L = ⁅L, L⁆ := hL.symm
-      _ ≤ ⁅derivedSeries G n, derivedSeries G n⁆ := commutator_mono ih ih
+      _ ≤ ⁅Subgroup.derivedSeries G n, Subgroup.derivedSeries G n⁆ := commutator_mono ih ih
 
 theorem eq_bot_of_commutator_eq {G : Type*} [Group G] [hG : Group.IsSolvable G]
     {L : Subgroup G} (hL : ⁅L, L⁆ = L) : L = ⊥ := by

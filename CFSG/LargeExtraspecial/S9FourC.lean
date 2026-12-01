@@ -273,7 +273,7 @@ theorem false_of_sp_four_seven (h4 : finrank (ZMod 2) (Vt S g t) = 4) (h7 : S.wi
     have e1 : spRho hβa hd 1 * spRho hβa hd' 1 = spRho hβa hdd'' 1 := by
       rw [spRho_mul hβa hd hd' 1 1 hdd'', hdd']
       rfl
-    rw [← e1, LinearEquiv.mul_apply, hy₁, hy₂, map_mul, coe_mul_apply]
+    rw [← e1, mul_apply_eq_comp, hy₁, hy₂, map_mul, coe_mul_apply]
   have hy₃L : ((y₁ * y₂ : S.M) : G) ∈ S.L0 g := by
     rw [Subgroup.coe_mul]
     exact mul_mem hy₁L hy₂L

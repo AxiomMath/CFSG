@@ -157,7 +157,7 @@ theorem wit_mem :
   obtain ⟨h1, h2, h3, h4, -⟩ := SE.comm_wit
   refine ⟨mem_inf.mpr ⟨D.toG_mem _, ?_⟩, mem_inf.mpr ⟨D.toG_mem _, ?_⟩,
     mem_inf.mpr ⟨D.toG_mem _, ?_⟩, mem_inf.mpr ⟨D.toG_mem _, ?_⟩⟩ <;>
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
   · rw [h1]
   · rw [h2]
   · rw [h3]

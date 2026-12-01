@@ -12,11 +12,11 @@ namespace CFSG.RankThree.PartOne.S13K
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.GroupTheory CFSG.RankThree.PartOne
 
 theorem derivedSeries_eq_top_of_isPerfect {K : Type*} [Group K] (hK : Group.IsPerfect K) (n : ℕ) :
-    derivedSeries K n = ⊤ := by
+    Subgroup.derivedSeries K n = ⊤ := by
   induction n with
-  | zero => exact derivedSeries_zero K
+  | zero => exact Subgroup.derivedSeries_zero K
   | succ n ih =>
-    rw [derivedSeries_succ, ih]
+    rw [Subgroup.derivedSeries_succ, ih]
     exact hK.commutator_eq_top
 
 theorem le_of_perfect_of_centralizes {H : Type*} [Group H] {K P N : Subgroup H}
@@ -40,12 +40,12 @@ theorem le_of_perfect_of_centralizes {H : Type*} [Group H] {K P N : Subgroup H}
     simp only [this]
     exact hy
   obtain ⟨m, hm⟩ := hNs.solvable
-  have h1 : (derivedSeries ↥S m).map ρ ≤ ⊥ := by
-    refine (map_derivedSeries_le_derivedSeries ρ m).trans (le_of_eq hm)
-  have h2 : (derivedSeries ↥S m).map π = ⊤ := by
-    rw [map_derivedSeries_eq hπ, derivedSeries_eq_top_of_isPerfect hK]
+  have h1 : (Subgroup.derivedSeries ↥S m).map ρ ≤ ⊥ := by
+    refine (Subgroup.map_derivedSeries_le_derivedSeries ρ m).trans (le_of_eq hm)
+  have h2 : (Subgroup.derivedSeries ↥S m).map π = ⊤ := by
+    rw [Subgroup.map_derivedSeries_eq hπ, derivedSeries_eq_top_of_isPerfect hK]
   intro k hk
-  have hk' : (⟨k, hk⟩ : ↥K) ∈ (derivedSeries ↥S m).map π := by
+  have hk' : (⟨k, hk⟩ : ↥K) ∈ (Subgroup.derivedSeries ↥S m).map π := by
     rw [h2]
     exact Subgroup.mem_top _
   obtain ⟨s, hs, hsk⟩ := Subgroup.mem_map.mp hk'

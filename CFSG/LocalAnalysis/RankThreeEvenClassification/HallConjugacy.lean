@@ -16,7 +16,7 @@ theorem hall_conjugacy_of_solvable {G : Type u} [Group G] [Finite G] [Group.IsSo
     ∃ conjugator : G, first.map (MulAut.conj conjugator).toMonoidHom = second := by
   classical
   induction hsize : Nat.card G using Nat.strong_induction_on generalizing G with
-  | h size ih =>
+  | ind size ih =>
     by_cases htrivial : Subsingleton G
     · have : Subsingleton G := htrivial
       refine ⟨1, ?_⟩

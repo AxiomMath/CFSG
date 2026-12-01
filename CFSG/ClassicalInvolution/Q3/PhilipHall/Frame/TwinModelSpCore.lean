@@ -34,7 +34,7 @@ theorem conj_isTrans (hρ : IsIsometric F ρ) {h : H} {b : V} (ht : IsTrans F ρ
   intro v
   have h1 : F.β b (ρ g⁻¹ v) = F.β (ρ g b) v := by
     rw [← hρ g b (ρ g⁻¹ v), rep_apply_inv_apply]
-  rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, ht, map_add, map_smul,
+  rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, ht, map_add, map_smul,
     rep_apply_inv_apply, h1]
 
 theorem isTrans_unique (hinj : Function.Injective ρ) {h h' : H} {b : V}
@@ -48,7 +48,7 @@ theorem isTrans_mul_self (halt : ∀ v, F.β v v = 0) (hK : ∀ c : K, c = 0 ∨
   have h1 : ρ h (ρ h v) = ρ h v + F.β b (ρ h v) • b := ht (ρ h v)
   have h2 : F.β b (ρ h v) = F.β b v := by
     rw [ht v, F.add_right, F.smul_right, halt, mul_zero, add_zero]
-  rw [map_mul, Module.End.mul_apply, h1, h2, ht v, map_one, Module.End.one_apply]
+  rw [map_mul, mul_apply_eq_comp, h1, h2, ht v, map_one, one_apply_eq_self]
   have := two_eq_zero hK
   calc v + F.β b v • b + F.β b v • b = v + (2 : K) • (F.β b v • b) := by
         rw [two_smul]; abel
@@ -66,7 +66,7 @@ theorem isTrans_comm (hinj : Function.Injective ρ) {h h' : H} {b b' : V}
     rw [ht' v, F.add_right, F.smul_right, hbb, mul_zero, add_zero]
   have e4 : F.β b' (ρ h v) = F.β b' v := by
     rw [ht v, F.add_right, F.smul_right, hbb', mul_zero, add_zero]
-  rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, e1, e2, e3, e4, ht v, ht' v]
+  rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, e1, e2, e3, e4, ht v, ht' v]
   abel
 
 theorem isTrans_inj_aux (hK : ∀ c : K, c = 0 ∨ c = 1) {h : H} {b b' : V}
@@ -156,7 +156,7 @@ theorem fixedV_inf_commV (hK : ∀ c : K, c = 0 ∨ c = 1) (N : Subgroup H) [Fin
     simp only [e, LinearMap.sum_apply, map_sub]
     rw [sub_eq_zero]
     refine Fintype.sum_equiv (Equiv.mulRight (⟨x, hx⟩ : N)) _ _ fun y => ?_
-    simp [← Module.End.mul_apply, ← map_mul]
+    simp [← mul_apply_eq_comp, ← map_mul]
   have hfix : ∀ v ∈ fixedV ρ N, e v = v := by
     intro v hv
     simp only [e, LinearMap.sum_apply]
@@ -180,7 +180,7 @@ theorem map_mem_commV {N : Subgroup H} {h : H} (hh : ∀ x ∈ N, h * x * h⁻¹
     rintro w ⟨x, hx, u, rfl⟩
     rw [SetLike.mem_coe, Submodule.mem_comap, map_sub]
     have e : ρ h (ρ x u) = ρ (h * x * h⁻¹) (ρ h u) := by
-      rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
       congr 2
       group
     rw [e]
@@ -196,7 +196,7 @@ theorem eq_bot_of_normalized_odd (halt : ∀ v, F.β v v = 0) (hK : ∀ c : K, c
     (hodd : Odd (Nat.card N)) : N = ⊥ := by
   have h2 := two_eq_zero hK
   have hss : ∀ u, ρ s (ρ s u) = u := fun u => by
-    rw [← Module.End.mul_apply, ← map_mul, hs2, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, hs2, map_one, one_apply_eq_self]
   let W : Submodule K V := LinearMap.range (ρ s - 1)
   have hWmem : ∀ w, w ∈ W ↔ ∃ u, w = ρ s u - u := fun w => by
     constructor
@@ -222,7 +222,7 @@ theorem eq_bot_of_normalized_odd (halt : ∀ v, F.β v v = 0) (hK : ∀ c : K, c
   have hcs : ∀ c ∈ Subgroup.centralizer ({s} : Set H), ∀ u, ρ c (ρ s u) = ρ s (ρ c u) := by
     intro c hc u
     have := Subgroup.mem_centralizer_iff.mp hc s rfl
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, this]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, this]
   have hWinv : ∀ c ∈ Subgroup.centralizer ({s} : Set H), ∀ w ∈ W, ρ c w ∈ W := by
     intro c hc w hw
     obtain ⟨u, rfl⟩ := (hWmem w).mp hw
@@ -305,7 +305,7 @@ theorem eq_bot_of_normalized_odd (halt : ∀ v, F.β v v = 0) (hK : ∀ c : K, c
     ext1 u
     have : ρ s u - u ∈ W := (hWmem _).mpr ⟨u, rfl⟩
     rw [hWbot, Submodule.mem_bot, sub_eq_zero] at this
-    rw [map_one, Module.End.one_apply, this]
+    rw [map_one, one_apply_eq_self, this]
   rw [eq_bot_iff]
   intro x hx
   rw [Subgroup.mem_bot]
@@ -313,7 +313,7 @@ theorem eq_bot_of_normalized_odd (halt : ∀ v, F.β v v = 0) (hK : ∀ c : K, c
   ext1 u
   have := sub_mem_commV (ρ := ρ) hx u
   rw [hV2, Submodule.mem_bot, sub_eq_zero] at this
-  rw [map_one, Module.End.one_apply, this]
+  rw [map_one, one_apply_eq_self, this]
 
 end Core
 

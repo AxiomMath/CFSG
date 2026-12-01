@@ -60,7 +60,7 @@ theorem eq_bot_of_lpcStep_eq {p : ℕ} [hp : Fact p.Prime] :
       ∀ H : Subgroup N, H.Normal → lpcStep p H = H → H = ⊥ := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro N _ _ hcard hN H hHn hH
     by_contra hH1
     have : Group.IsNilpotent N := hN.isNilpotent

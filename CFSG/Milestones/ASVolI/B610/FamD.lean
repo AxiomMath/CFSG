@@ -19,7 +19,8 @@ theorem burnsideB610_isElemAbelian_mono {E F : Subgroup G} (hFE : F ≤ E)
 theorem burnsideB610_rk_stdMod {F : Type} [Field F] [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n) :
     rk (H.StdMod (Fin 2) F) = 2 * n := by
   unfold rk
-  rw [H.card_stdMod, Fintype.card_fin, hF, ← pow_mul, mul_comm, padicValNat.prime_pow]
+  rw [H.card_stdMod, Fintype.card_fin, hF, ← pow_mul, mul_comm, Nat.padicValNat_def,
+    Nat.multiplicity_prime_pow]
 
 theorem burnsideB610_isPGroup_stdMod {F : Type} [Field F] [Finite F] {n : ℕ}
     (hF : Nat.card F = 2 ^ n) : IsPGroup 2 (H.StdMod (Fin 2) F) := by

@@ -268,13 +268,17 @@ theorem exists_sylow_le_G {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f)
       Nat.card ↥(torusT K σ hq hσ ⊔ What1 K σ) :=
     Subgroup.card_map_of_injective (Subgroup.inclusion_injective _)
   rw [Nat.factorization_def _ Nat.prime_three, Nat.factorization_def _ Nat.prime_three, hmap,
-    card_G K σ hq hσ hK, card_graphFixedRootGroup_E6 hℓ hf hK σ hσ,
-    padicValNat_three_ordTwistedE6 hq hq3]
+    card_G K σ hq hσ hK, card_graphFixedRootGroup_E6 hℓ hf hK σ hσ]
   have hz1 : ℓ ^ f - 1 ≠ 0 := by omega
-  have e1152 : padicValNat 3 1152 = 2 := by
-    rw [show (1152 : ℕ) = 3 ^ 2 * 128 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
-  rw [padicValNat.mul (pow_ne_zero 4 hz1) (by norm_num), e1152, padicValNat.pow (ℓ ^ f - 1) 4]
+  have hord : multiplicity 3 (Open.ordTwistedE6 (ℓ ^ f)) =
+      4 * multiplicity 3 (ℓ ^ f - 1) + 2 := by
+    simpa only [Nat.padicValNat_def] using
+      padicValNat_three_ordTwistedE6 (q := ℓ ^ f) hq hq3
+  have e1152 : multiplicity 3 1152 = 2 := by
+    rw [show (1152 : ℕ) = 3 ^ 2 * 128 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
+  rw [hord, Nat.multiplicity_mul (p := 3) (pow_ne_zero 4 hz1) (by norm_num), e1152,
+    Nat.multiplicity_pow]
 
 end TwE6Group
 

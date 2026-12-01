@@ -65,7 +65,7 @@ theorem exists_elemAbelian_diagTorus_meet_ker_eq_bot
         mul_mem' := by
           intro g h hg hh
           change SpecialLinearGroup.toLin' (g * h) (Pi.single j 1) = Pi.single j 1
-          rw [map_mul, LinearEquiv.mul_apply, hh, hg]
+          rw [map_mul, mul_apply_eq_comp, hh, hg]
         inv_mem' := by
           intro g hg
           change SpecialLinearGroup.toLin' g⁻¹ (Pi.single j 1) = Pi.single j 1

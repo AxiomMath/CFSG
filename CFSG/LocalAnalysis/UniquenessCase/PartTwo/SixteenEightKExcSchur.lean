@@ -111,7 +111,7 @@ private noncomputable def s16kCentToEnd {Q : Type} [CommGroup Q] [Module (ZMod 2
     intro v
     change (s16kEndOf (c * d)) v = (s16kEndOf c * s16kEndOf d) v
     rw [s16kEndOf_spec]
-    simp only [Module.End.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [s16kEndOf_spec, s16kEndOf_spec]
     rfl
 

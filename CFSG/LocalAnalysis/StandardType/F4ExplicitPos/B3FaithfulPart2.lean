@@ -70,12 +70,12 @@ theorem eq_one_of_fixes_simple
   have hr : ∀ α, IsRoot τ α → h (rootVec τ K α) = rootVec τ K α :=
     fun α hα => rootVec_fixed_of_simple (fun i => commute_weylElt (hx i) (hy i)) hs hα
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, Module.End.one_apply]
+  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, one_apply_eq_self]
   rcases b with i | ⟨α, hα⟩
   · change h (hVec τ K i) = hVec τ K i
     have key := congrArg (fun f : Module.End K (RootModule τ K) =>
       f (rootVec τ K (-Pi.single i 1))) (hx i)
-    simp only [Module.End.mul_apply, hr _ (isRoot_neg_single τ i), xOp_rootVec_neg_single',
+    simp only [mul_apply_eq_comp, hr _ (isRoot_neg_single τ i), xOp_rootVec_neg_single',
       one_smul, one_pow, map_add, hr _ (isRoot_single τ i)] at key
     exact add_left_cancel (add_right_cancel key)
   · rw [← rootVec_eq_single hα]
@@ -107,7 +107,7 @@ theorem mem_shortModule_of_mem
       exact yOp_mem_shortModule K hp i (-c) hv
   | one => simpa using hv
   | mul g g' _ _ ihg ihg' =>
-    rw [Units.val_mul, Module.End.mul_apply]
+    rw [Units.val_mul, mul_apply_eq_comp]
     exact ihg (ihg' hv)
 
 theorem rootVec_mem_shortModule {β : Fin ReeTag.F4.tag.rank → ℤ} (hβ : β ∈ ReeTag.F4.shortRoots) :
@@ -151,8 +151,8 @@ theorem shortKernel_normal
     (hp : (ReeTag.F4.prime : K) = 0) : (ReeTag.F4.shortKernel K).Normal := by
   refine ⟨fun g hg x v hv => ?_⟩
   have hv' : glRep _ x⁻¹ v ∈ ReeTag.F4.shortModule K := mem_shortModule_of_mem hp (x⁻¹).2 hv
-  rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, hg _ hv',
-    ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+  rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hg _ hv',
+    ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
 
 theorem negOne_smul_single (i : Fin ReeTag.F4.tag.rank) :
     ReeTag.F4.negOne • (Pi.single i 1 : Fin ReeTag.F4.tag.rank → ℤ) = -Pi.single i 1 := by

@@ -174,7 +174,7 @@ theorem c13K_orbit_swap (hc : Ctx13M t L S x₁ x₂ lam rho tau om) {d : G}
   refine ⟨om, (c13K_mem_M hc).2.2.1, om * d * om⁻¹, ?_, ?_, ?_⟩
   · refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
     · exact hc.normal_Q.2 om (c13K_mem_M hc).2.2.1 d (hc.base_le_Q hd)
-    · rw [Subgroup.mem_centralizer_singleton_iff, eq_comm]
+    · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, eq_comm]
       calc (t * tau) * (om * d * om⁻¹)
           = (om * t * om⁻¹) * (om * d * om⁻¹) := by rw [← homt]
         _ = om * t * d * om⁻¹ := by group

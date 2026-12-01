@@ -177,7 +177,7 @@ theorem largeRee_oddGroup_eq_bot_tits (hK : Nat.card K = 2 ^ (2 * a + 1)) (hk : 
           ⟨(y : ModGL ReeTag.F4.tag K), hXC y.2⟩ := by
       apply shortRestrictHom_injective ReeTag.F4 (K := K)
       refine LinearMap.ext fun u => Subtype.ext ?_
-      simp only [map_mul, Module.End.mul_apply, ReeTag.coe_shortRestrictHom_apply]
+      simp only [map_mul, mul_apply_eq_comp, ReeTag.coe_shortRestrictHom_apply]
       have hyu : ((y : ModGL ReeTag.F4.tag K) : Module.End K (RootModule ReeTag.F4.tag K))
           (u : RootModule ReeTag.F4.tag K) ∈ ReeTag.F4.shortModule K :=
         ReeTag.mem_shortModule_of_mem hp0 (hXC y.2) u.2

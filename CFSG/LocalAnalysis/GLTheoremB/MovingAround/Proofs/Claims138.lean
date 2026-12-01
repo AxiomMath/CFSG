@@ -479,8 +479,7 @@ theorem eq_gamma_of_isAltType {X : Type} [Group X] [Finite X] (hp : p.Prime) (hp
         have hσe : φ (e.symm ⟨σ, hσA⟩) = σ := by simp [φ]
         have hc' : φ (e.symm ⟨σ, hσA⟩ * w) = φ (w * e.symm ⟨σ, hσA⟩) := by
           rw [map_mul, map_mul, hσe, hc]
-        have := congrArg (fun z : ↥J => (z : X)) (hφ hc')
-        simpa using this.symm
+        exact (congrArg (fun z : ↥J => (z : X)) (hφ hc')).symm
       · intro c hc
         rw [Subgroup.mem_centralizer_singleton_iff]
         exact ((Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hc).2) _

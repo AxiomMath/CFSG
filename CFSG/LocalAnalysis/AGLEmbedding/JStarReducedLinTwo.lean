@@ -64,14 +64,20 @@ theorem le_of_centralizer_eq_bot_of_mulEquiv_psl2 {Y : Type*} [Group Y] {K J : S
     {F : Type*} [Field F] [Finite F] (e : K ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) F) :
     J ≤ K := by
   intro j hj
-  let f : Y →* Outer K := (QuotientGroup.mk' (inner K)).comp MulAut.conjNormal
+  let f : Y →* Outer K :=
+    (QuotientGroup.mk' (CFSG.ComponentClassification.OuterAutomorphisms.inner K)).comp
+      MulAut.conjNormal
   have h1 : f j = 1 := by
-    have hmem : (⟨j, hj⟩ : J) ∈ derivedSeries J 2 := by
+    have hmem : (⟨j, hj⟩ : J) ∈ Subgroup.derivedSeries J 2 := by
       rw [Group.IsPerfect.derivedSeries_eq_top]
       exact Subgroup.mem_top _
-    have h2 := map_derivedSeries_le_derivedSeries (f.comp J.subtype) 2 ⟨_, hmem, rfl⟩
-    rwa [outer_secondDerived_eq_bot_of_equiv F e, Subgroup.mem_bot] at h2
-  have h1' : (MulAut.conjNormal j : MulAut K) ∈ inner K := (QuotientGroup.eq_one_iff _).mp h1
+    have h2 := Subgroup.map_derivedSeries_le_derivedSeries (f.comp J.subtype) 2 ⟨_, hmem, rfl⟩
+    have hbot : Subgroup.derivedSeries (Outer K) 2 = ⊥ :=
+      outer_secondDerived_eq_bot_of_equiv F e
+    rwa [hbot, Subgroup.mem_bot] at h2
+  have h1' : (MulAut.conjNormal j : MulAut K) ∈
+      CFSG.ComponentClassification.OuterAutomorphisms.inner K :=
+    (QuotientGroup.eq_one_iff _).mp h1
   obtain ⟨k, hk⟩ := h1'
   have hc : (k : Y)⁻¹ * j ∈ Subgroup.centralizer (K : Set Y) := by
     rw [Subgroup.mem_centralizer_iff]

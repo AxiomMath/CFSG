@@ -277,7 +277,7 @@ theorem lv_coe_torElt_pow (h : UnitaryFieldData 2 m K) {α : K} (hα : h.bar α 
 theorem lv_levMat_comm_torMat (B : Matrix (Fin 2) (Fin 2) K) (α : K) :
     levMat B * torMat α = torMat α * levMat B := by
   ext i j
-  rw [mul_apply, sum_ix, mul_apply, sum_ix]
+  rw [Matrix.mul_apply, sum_ix, Matrix.mul_apply, sum_ix]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
     simp [levMat_apply, torMat, torDiag] <;> ring
 

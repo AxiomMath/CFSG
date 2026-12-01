@@ -37,13 +37,13 @@ theorem isWeight_conj {ρ : X →* End F W} {V : Subgroup X} {χ : V → F} (hχ
   · intro h
     apply hw0
     have h1 : ρ ((φ g)⁻¹) (ρ (φ g) w) = w := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     rw [← h1, h, map_zero]
   · have h1 : ρ (v : X) * ρ (φ g) = ρ (φ g) * ρ ((conjV φ V hnorm g v : V) : X) := by
       rw [← map_mul, ← map_mul]
       congr 1
       simp [coe_conjV, mul_assoc]
-    rw [← Module.End.mul_apply, h1, Module.End.mul_apply, hw (conjV φ V hnorm g v), map_smul]
+    rw [← mul_apply_eq_comp, h1, mul_apply_eq_comp, hw (conjV φ V hnorm g v), map_smul]
 
 abbrev Wt (ρ : X →* End F W) (V : Subgroup X) : Type _ := {χ : V → F // IsWeight ρ V χ}
 
@@ -113,18 +113,18 @@ theorem centralizes_of_weightAction_eq_one (ρ : X →* End F W) (hρ : Function
       have h4 : conjV φ V hnorm g ⟨φ g * u * (φ g)⁻¹, hmem⟩ = u :=
         Subtype.ext (by simp [coe_conjV, mul_assoc])
       rw [h4] at hfix'
-      rw [← Module.End.mul_apply, h1, Module.End.mul_apply, h2, map_smul, hfix']
+      rw [← mul_apply_eq_comp, h1, mul_apply_eq_comp, h2, map_smul, hfix']
     have hvg : ρ (v : X) (ρ ((φ g)⁻¹) w) = χ a • ρ ((φ g)⁻¹) w := hw' a
     have hne : χ a ≠ 0 := hχ.ne_zero a
     calc ρ (φ g * v * (φ g)⁻¹ * v⁻¹) w
         = ρ (φ g) (ρ v (ρ ((φ g)⁻¹) (ρ (v⁻¹) w))) := by
-          simp only [map_mul, Module.End.mul_apply]
+          simp only [map_mul, mul_apply_eq_comp]
       _ = ρ (φ g) (ρ v (ρ ((φ g)⁻¹) ((χ a)⁻¹ • w))) := by rw [hv1]
       _ = ρ (φ g) ((χ a)⁻¹ • ρ v (ρ ((φ g)⁻¹) w)) := by rw [map_smul, map_smul]
       _ = ρ (φ g) ((χ a)⁻¹ • (χ a • ρ ((φ g)⁻¹) w)) := by rw [hvg]
       _ = ρ (φ g) (ρ ((φ g)⁻¹) w) := by rw [smul_smul, inv_mul_cancel₀ hne, one_smul]
       _ = (1 : F) • w := by
-          rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply,
+          rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self,
             one_smul]
   rw [one_smul] at hc
   have h1 : φ g * v * (φ g)⁻¹ * v⁻¹ = 1 := hρ (by rw [hc, map_one])
@@ -169,7 +169,7 @@ theorem card_le_pow_finrank (ρ : X →* End F W) (hρ : Function.Injective ρ)
       refine eq_smul_one_of_weights ρ V hV hinv _ 1 (fun χ hχ w hw => ?_)
       have h1 : χ v = χ v' := congrArg Subtype.val (congrFun h ⟨χ, hχ⟩)
       calc ρ ((v * v'⁻¹ : V) : X) w = ρ (v : X) (ρ ((v'⁻¹ : V) : X) w) := by
-            rw [Subgroup.coe_mul, map_mul, Module.End.mul_apply]
+            rw [Subgroup.coe_mul, map_mul, mul_apply_eq_comp]
         _ = ρ (v : X) (χ v'⁻¹ • w) := by rw [hw v'⁻¹]
         _ = (χ v' * χ v'⁻¹) • w := by rw [map_smul, hw v, smul_smul, h1, mul_comm]
         _ = (1 : F) • w := by rw [hχ.inv, mul_inv_cancel₀ (hχ.ne_zero v')]

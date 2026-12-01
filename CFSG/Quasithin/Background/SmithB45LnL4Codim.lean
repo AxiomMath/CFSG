@@ -166,15 +166,15 @@ theorem card_fixV_le_of_rank {n : ℕ} {ρ' : Representation (ZMod 2) G4 (Fin n 
     (hM : ∀ i v, ρ' (g i) v = M i *ᵥ v) (h : G4) (hB : ∀ i, fL4 e (h⁻¹ * g i * h) ∈ B)
     (hr : r ≤ (stackMat M).rank) : Nat.card (fixV B) ≤ 2 ^ (n - r) := by
   have hρh : ∀ x, ρ' h⁻¹ (ρ' h x) = x := fun x => by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have hρh' : ∀ x, ρ' h (ρ' h⁻¹ x) = x := fun x => by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   let F : fixV B → {v : Fin n → ZMod 2 // ∀ i, M i *ᵥ v = v} := fun w =>
     ⟨ρ' h (β (Additive.ofMul (w : V))), fun i => by
       rw [← hM]
       have h1 := hβ (h⁻¹ * g i * h) (Additive.ofMul (w : V))
-      rw [repOf4_apply, ← fL4_apply, w.2 _ (hB i), map_mul, map_mul, Module.End.mul_apply,
-        Module.End.mul_apply] at h1
+      rw [repOf4_apply, ← fL4_apply, w.2 _ (hB i), map_mul, map_mul, mul_apply_eq_comp,
+        mul_apply_eq_comp] at h1
       have h2 := congrArg (ρ' h) h1
       rw [hρh'] at h2
       exact h2.symm⟩

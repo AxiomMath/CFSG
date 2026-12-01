@@ -57,7 +57,7 @@ theorem zero : BaseChange (τ := τ) f 0 0 := fun b => by simp
 
 theorem mul {A A' : Module.End R (RootModule τ R)} {B B' : Module.End S (RootModule τ S)}
     (h : BaseChange f A B) (h' : BaseChange f A' B') : BaseChange f (A * A') (B * B') := fun b => by
-  rw [Module.End.mul_apply, h.apply, h' b, Module.End.mul_apply]
+  rw [mul_apply_eq_comp, h.apply, h' b, mul_apply_eq_comp]
 
 theorem add {A A' : Module.End R (RootModule τ R)} {B B' : Module.End S (RootModule τ S)}
     (h : BaseChange f A B) (h' : BaseChange f A' B') : BaseChange f (A + A') (B + B') := fun b => by
@@ -90,12 +90,12 @@ theorem units_inv {u : (Module.End R (RootModule τ R))ˣ} {v : (Module.End S (R
     intro x y hxy
     have := congrArg (((v⁻¹ : (Module.End S (RootModule τ S))ˣ) :
       Module.End S (RootModule τ S))) hxy
-    rwa [← Module.End.mul_apply, ← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel,
-      Units.val_one, Module.End.one_apply, Module.End.one_apply] at this
+    rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel,
+      Units.val_one, one_apply_eq_self, one_apply_eq_self] at this
   apply hv
-  rw [← h.apply, ← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-    Module.End.one_apply, ← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-    Module.End.one_apply]
+  rw [← h.apply, ← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+    one_apply_eq_self, ← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+    one_apply_eq_self]
   simp
 
 theorem xCoeff (i : Fin τ.rank) (k : ℕ) : BaseChange f (xCoeff τ R i k) (xCoeff τ S i k) :=

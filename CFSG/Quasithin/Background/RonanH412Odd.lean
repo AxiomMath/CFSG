@@ -125,11 +125,13 @@ theorem isPGroup_cent_of_rkIdx_lt (U : Subgroup WMod) (hU : rkIdx U < 6) :
     rw [Matrix.card_matrix, Nat.card_zmod, Nat.card_fin]
   have hrkW : rk WMod = 9 := by
     show padicValNat 2 (Nat.card WMod) = 9
-    rw [hWcard, padicValNat.prime_pow]
+    rw [hWcard, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hrk : rk ↥U + rkIdx U = rk WMod := rk_add_rkIdx U
   have hU16 : 16 ≤ Nat.card ↥U := by
     have h1 : 4 ≤ rk ↥U := by omega
-    have h2 : 2 ^ rk ↥U ≤ Nat.card ↥U := Nat.le_of_dvd Nat.card_pos pow_padicValNat_dvd
+    have h2 : 2 ^ rk ↥U ≤ Nat.card ↥U := by
+      rw [rk, Nat.padicValNat_def]
+      exact Nat.le_of_dvd Nat.card_pos (pow_multiplicity_dvd 2 (Nat.card ↥U))
     calc 16 = 2 ^ 4 := by norm_num
       _ ≤ 2 ^ rk ↥U := Nat.pow_le_pow_right (by norm_num) h1
       _ ≤ Nat.card ↥U := h2
@@ -146,7 +148,7 @@ theorem isPGroup_cent_of_rkIdx_lt (U : Subgroup WMod) (hU : rkIdx U < 6) :
       intro h
       rw [h, orderOf_one] at hord
       exact hd.one_lt.ne hord
-    have hnorm : (x : MulAut WMod) ∈ norm := by
+    have hnorm : (x : MulAut WMod) ∈ CFSG.Quasithin.H.L3Wr.norm := by
       rw [← GW_eq_norm]
       exact (Subgroup.mem_inf.1 hxC).1
     have hcentU : (x : MulAut WMod) ∈ centSub U := (Subgroup.mem_inf.1 hxC).2

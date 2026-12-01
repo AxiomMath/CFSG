@@ -67,7 +67,7 @@ theorem mem_fixSub {ρ : A →* (V ≃ₗ[k] V)} {B : Subgroup A} {v : V} :
 @[expose] def centSub (ρ : A →* (V ≃ₗ[k] V)) (U : Submodule k V) : Subgroup A where
   carrier := {a | ∀ u ∈ U, ρ a u = u}
   one_mem' := fun u _ => by simp
-  mul_mem' := fun {a b} ha hb u hu => by rw [map_mul, LinearEquiv.mul_apply, hb u hu, ha u hu]
+  mul_mem' := fun {a b} ha hb u hu => by rw [map_mul, mul_apply_eq_comp, hb u hu, ha u hu]
   inv_mem' := fun {a} ha u hu => by
     have := ha u hu
     rw [map_inv]
@@ -87,10 +87,10 @@ theorem mem_centSub {ρ : A →* (V ≃ₗ[k] V)} {U : Submodule k V} {a : A} :
   ∀ b ∈ B, ∀ u ∈ U, ρ b u ∈ U
 
 theorem ρ_inv_apply (ρ : A →* (V ≃ₗ[k] V)) (a : A) (x : V) : ρ a⁻¹ (ρ a x) = x := by
-  rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl
 
 theorem ρ_apply_inv (ρ : A →* (V ≃ₗ[k] V)) (a : A) (x : V) : ρ a (ρ a⁻¹ x) = x := by
-  rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]; rfl
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]; rfl
 
 theorem ρ_mul_apply (ρ : A →* (V ≃ₗ[k] V)) (a b : A) (x : V) : ρ (a * b) x = ρ a (ρ b x) := by
   rw [map_mul]; rfl

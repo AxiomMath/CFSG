@@ -236,9 +236,9 @@ theorem inf_centralizer_tbar (h : Stage2Hyp M t TH W φ) (hF : SplitFacts M)
   have hTCc : M.TC ≤ centralizer ({M.tbar} : Set GL12) := by
     intro y hy
     obtain ⟨x, hx, rfl⟩ := h.TC_le y hy
-    rw [mem_centralizer_singleton_iff, ← h.rho_t,
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← h.rho_t,
       ← rhoG_mul (h.TH_le_normalizer hx) h.t_mem_NW, ← rhoG_mul h.t_mem_NW
-        (h.TH_le_normalizer hx), mem_centralizer_singleton_iff.1 (h.TH_le hx)]
+        (h.TH_le_normalizer hx), (mem_centralizer_singleton_iff.1 (h.TH_le hx)).eq]
   have hle : S ⊓ centralizer ({M.tbar} : Set GL12) ≤ M.CC := fun y hy =>
     h.mem_CC_of_commute (hSX hy.1) (mem_centralizer_singleton_iff.1 hy.2)
   exact hF.TC_max _ (hS2.to_le inf_le_left) (le_inf hTCS hTCc) hle

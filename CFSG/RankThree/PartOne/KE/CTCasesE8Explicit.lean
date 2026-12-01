@@ -134,13 +134,13 @@ theorem E8_twentyfour_cyclic_sylow (hmain : CyclicTorusTheorem) (K : Type) [Fiel
   simp
 
 theorem E8_twenty_n0_odd (q : ℕ) (hq : 2 ≤ q) : Odd (q ^ 8 - q ^ 6 + q ^ 4 - q ^ 2 + 1) := by
-  rw [← Int.odd_coe_nat, cast_f20 hq, ← ZMod.intCast_eq_one_iff_odd]
+  rw [← Int.odd_natCast, cast_f20 hq, ← ZMod.intCast_eq_one_iff_odd]
   have key : ∀ y : ZMod 2, y ^ 8 - y ^ 6 + y ^ 4 - y ^ 2 + 1 = 1 := by decide
   push_cast
   exact key _
 
 theorem E8_twentyfour_n0_odd (q : ℕ) (hq : 2 ≤ q) : Odd (q ^ 8 - q ^ 4 + 1) := by
-  rw [← Int.odd_coe_nat, cast_f24 hq, ← ZMod.intCast_eq_one_iff_odd]
+  rw [← Int.odd_natCast, cast_f24 hq, ← ZMod.intCast_eq_one_iff_odd]
   have key : ∀ y : ZMod 2, y ^ 8 - y ^ 4 + 1 = 1 := by decide
   push_cast
   exact key _

@@ -162,7 +162,7 @@ theorem sl6_centralizer_eq_map_of_orderFive
     change g ∈ Subgroup.centralizer ({a} : Set X) at hg
     change ψ g ∈ Subgroup.centralizer ({ψ a} : Set Q)
     rw [Subgroup.mem_centralizer_singleton_iff] at hg ⊢
-    simpa only [map_mul] using congrArg ψ hg
+    exact hg.map ψ
 
 end OrderFiveCentralizers
 

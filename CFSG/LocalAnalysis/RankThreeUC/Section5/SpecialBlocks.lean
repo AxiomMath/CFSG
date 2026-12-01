@@ -154,7 +154,7 @@ theorem map_mem_fixedSubmodule {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     (hv : v ∈ fixedSubmodule ρ D) : ρ g v ∈ fixedSubmodule ρ D := by
   rw [QuadraticSetConjugationTransport.mem_fixedSubmodule_iff] at hv ⊢
   intro d hd
-  rw [← Module.End.mul_apply, ← map_mul, hg d hd, map_mul, Module.End.mul_apply, hv d hd]
+  rw [← mul_apply_eq_comp, ← map_mul, hg d hd, map_mul, mul_apply_eq_comp, hv d hd]
 
 omit [Finite G] in
 theorem le_sup_zpowers {D P : Subgroup G} {p : ℕ} (hp : p.Prime) (hDP : D ≤ P)
@@ -181,11 +181,11 @@ theorem mem_of_fixes {p : ℕ} {P T B : Subgroup G} {e : ℕ}
     { carrier := {g | ∀ v ∈ fixedSubmodule ρ D, ρ g v = v}
       one_mem' := fun v _ => by simp
       mul_mem' := fun {a b} ha hb v hv => by
-        rw [map_mul, Module.End.mul_apply, hb v hv, ha v hv]
+        rw [map_mul, mul_apply_eq_comp, hb v hv, ha v hv]
       inv_mem' := fun {a} ha v hv =>
         calc ρ a⁻¹ v = ρ a⁻¹ (ρ a v) := by rw [ha v hv]
           _ = v := by
-            rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] }
+            rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] }
   have hDK : D ≤ K := fun d hd v hv =>
     (QuadraticSetConjugationTransport.mem_fixedSubmodule_iff ρ D v).1 hv d hd
   have hPK : P ≤ K := (le_sup_zpowers hS.prime hD.1 hD.2.1 hwP hwD).trans
@@ -203,10 +203,10 @@ theorem fixes_of_finrank_le_two {M : Type*} [AddCommGroup M] [Module (ZMod 2) M]
   have hU : ∀ u ∈ U, g u ∈ U := by
     rintro _ ⟨w, hw, rfl⟩
     refine ⟨g w, hW w hw, ?_⟩
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
   have key : ∀ z : M, (g ^ (p - 1)) (g z) = z := by
     intro z
-    rw [← Module.End.mul_apply, ← pow_succ, Nat.sub_add_cancel hp.one_le, hg, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← pow_succ, Nat.sub_add_cancel hp.one_le, hg, one_apply_eq_self]
   have hinj : Function.Injective g := fun x y hxy => by rw [← key x, ← key y, hxy]
   let f : ↥U → ↥U := fun u => ⟨g u, hU u u.2⟩
   have hfinj : Function.Injective f := fun u v huv => by
@@ -219,7 +219,7 @@ theorem fixes_of_finrank_le_two {M : Type*} [AddCommGroup M] [Module (ZMod 2) M]
     | zero => intro u; simp
     | succ n ih =>
       intro u
-      rw [pow_succ', Equiv.Perm.mul_apply, pow_succ', Module.End.mul_apply, ← ih u]
+      rw [pow_succ', Equiv.Perm.mul_apply, pow_succ', mul_apply_eq_comp, ← ih u]
       rfl
   have hσp : σ ^ p = 1 := by
     refine Equiv.ext fun u => Subtype.ext ?_
@@ -251,11 +251,11 @@ theorem fixes_of_finrank_le_two {M : Type*} [AddCommGroup M] [Module (ZMod 2) M]
     induction k with
     | zero => simp
     | succ k ih =>
-      rw [pow_succ', Module.End.mul_apply, ih, map_add, map_nsmul, hgn, hgw, succ_nsmul]
+      rw [pow_succ', mul_apply_eq_comp, ih, map_add, map_nsmul, hgn, hgw, succ_nsmul]
       abel
   have h1 : p • n = 0 := by
     have h6 := hpow p
-    rw [hg, Module.End.one_apply] at h6
+    rw [hg, one_apply_eq_self] at h6
     simpa using h6.symm
   have h2 : p • n = n := by
     rw [← Nat.cast_smul_eq_nsmul (ZMod 2),
@@ -294,12 +294,12 @@ theorem finrank_block {p : ℕ} {P T B : Subgroup G} {e : ℕ}
     have hc' : ρ c⁻¹ (ρ z⁻¹ v) = ρ z⁻¹ v :=
       calc ρ c⁻¹ (ρ z⁻¹ v) = ρ c⁻¹ (ρ c (ρ z⁻¹ v)) := by rw [hno _ hz']
         _ = ρ z⁻¹ v := by
-          rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+          rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     calc ρ (c * z * c⁻¹ * z⁻¹) v = ρ c (ρ z (ρ c⁻¹ (ρ z⁻¹ v))) := by
-          simp only [map_mul, Module.End.mul_apply]
+          simp only [map_mul, mul_apply_eq_comp]
       _ = ρ c (ρ z (ρ z⁻¹ v)) := by rw [hc']
       _ = ρ c v := by
-          rw [← Module.End.mul_apply (ρ z), ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+          rw [← mul_apply_eq_comp (ρ z), ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
       _ = v := hno v hv
   set Tt := W.map (ρ t - 1) with hTdef
   have htW : ∀ v ∈ W, ρ t v ∈ W := hpres t htP
@@ -309,11 +309,11 @@ theorem finrank_block {p : ℕ} {P T B : Subgroup G} {e : ℕ}
     rintro _ ⟨v, hv, rfl⟩
     have hρc : ρ c v = ρ y (ρ t (ρ y⁻¹ (ρ t v))) := by
       rw [hcdef, htinv]
-      simp only [map_mul, Module.End.mul_apply]
+      simp only [map_mul, mul_apply_eq_comp]
     have hyy : ρ y (ρ y⁻¹ (ρ t v)) = ρ t v := by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     have hdecomp : (ρ c - 1) v = ρ y ((ρ t - 1) (ρ y⁻¹ (ρ t v))) + (ρ t - 1) v := by
-      simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, hρc, hyy]
+      simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, hρc, hyy]
       abel
     rw [hdecomp]
     exact Submodule.add_mem_sup ⟨_, ⟨ρ y⁻¹ (ρ t v), hyW _ (htW v hv), rfl⟩, rfl⟩ ⟨v, hv, rfl⟩
@@ -332,7 +332,7 @@ theorem finrank_block {p : ℕ} {P T B : Subgroup G} {e : ℕ}
     rw [Submodule.finrank_eq_zero] at h0'
     apply hcv
     have h7 : (ρ c - 1) v ∈ W.map (ρ c - 1) := ⟨v, hv, rfl⟩
-    rw [h0', Submodule.mem_bot, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h7
+    rw [h0', Submodule.mem_bot, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h7
     exact h7
   · by_contra h1
     exact hcv (fixes_of_finrank_le_two hS.prime hp5 (ρ c)
@@ -361,7 +361,7 @@ theorem card_mul_le {p : ℕ} {P T B : Subgroup G} {e : ℕ}
     have hDP : (D : Subgroup G) ≤ P := (hΓ D.2).1
     have htv := map_mem_fixedSubmodule ρ
       (fun d hd => Subgroup.mem_centralizer_iff.1 htP d (hDP hd)) hv
-    rw [LinearMap.sub_apply, Module.End.one_apply]
+    rw [LinearMap.sub_apply, one_apply_eq_self]
     exact Submodule.sub_mem _ htv hv
   have hindT : iSupIndep fun D : ↥Γ => (fixedSubmodule ρ D.1).map (ρ t - 1) :=
     (hind.comp hfinj).mono hTle

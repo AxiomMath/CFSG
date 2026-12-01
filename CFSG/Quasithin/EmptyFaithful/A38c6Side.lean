@@ -109,6 +109,9 @@ theorem coreHyp_of_ctx {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G}
       by_contra h
       rw [not_nontrivial_iff_subsingleton] at h
       have hss : Subsingleton ↥(autOn L (UI153 T I)) := h
+      have : Subsingleton
+          (↥(autOn L (UI153 T I)) ⧸ Subgroup.center ↥(autOn L (UI153 T I))) :=
+        Quotient.instSubsingletonQuotient _
       exact hab (by rw [Subsingleton.elim a b])
     exact e'.injective.nontrivial
   have hLp : ⁅autI hUe L, autI hUe L⁆ = autI hUe L := by

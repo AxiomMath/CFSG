@@ -230,7 +230,7 @@ theorem La0_neg_one (h2 : (2 : F) ≠ 0) (x : Fin 3 ⊕ Fin 3 ⊕ Unit → F) :
 theorem fr1_comm_fr0 (h2 : (2 : F) ≠ 0) :
     (fr0 h2).La (-1) * (fr1 h2).La (-1) = (fr1 h2).La (-1) * (fr0 h2).La (-1) := by
   refine LinearEquiv.ext fun x => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, La1_neg_one, La0_neg_one, La0_neg_one,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, La1_neg_one, La0_neg_one, La0_neg_one,
     La1_neg_one]
   simp
 

@@ -360,7 +360,7 @@ theorem exists_inf_eq_sup_zpowers {I : Subgroup G} {a : G} (ha : a ∈ normalize
         have h := R.inv_mem hr
         convert h using 1
         group }
-  obtain ⟨m, hmz⟩ := (AddSubgroup.isAddCyclic_iff_exists_zmultiples_eq_top S).mp
+  obtain ⟨m, hmz⟩ := (AddSubgroup.isAddCyclic_iff_exists_zmultiples_eq S).mp
     (AddSubgroup.isAddCyclic S)
   rw [AddSubgroup.zmultiples_eq_closure] at hmz
   have hm : S = AddSubgroup.closure {m} := hmz.symm

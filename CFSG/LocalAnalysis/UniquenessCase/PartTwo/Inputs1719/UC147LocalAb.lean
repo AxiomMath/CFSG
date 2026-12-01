@@ -29,9 +29,9 @@ theorem invariants_conj_mul {F H V : Type*} [Field F] [Group H]
     group
   calc ρ ((g * h) * a * (g * h)⁻¹) (ρ g v)
       = ρ (((g * h) * a * (g * h)⁻¹) * g) v := by
-        rw [← Module.End.mul_apply, ← map_mul]
+        rw [← mul_apply_eq_comp, ← map_mul]
     _ = ρ (g * (h * a * h⁻¹)) v := by rw [hb']
-    _ = ρ g (ρ (h * a * h⁻¹) v) := by rw [map_mul, Module.End.mul_apply]
+    _ = ρ g (ρ (h * a * h⁻¹) v) := by rw [map_mul, mul_apply_eq_comp]
     _ = ρ g v := by
       have hv' : ρ (h * a * h⁻¹) v = v := by
         simpa [MonoidHom.comp_apply, MulAut.conj_apply] using
@@ -81,10 +81,10 @@ theorem sup_invariants_conj_eq_top {F H V : Type*} [Field F] [Group H] [Finite H
     have hk : g⁻¹ * (k : H) * g ∈ K := by
       simpa using hKn.conj_mem (k : H) k.2 g⁻¹
     calc ρ (k : H) (ρ g w) = ρ ((k : H) * g) w := by
-          rw [map_mul, Module.End.mul_apply]
+          rw [map_mul, mul_apply_eq_comp]
       _ = ρ (g * (g⁻¹ * (k : H) * g)) w := by
           rw [show (k : H) * g = g * (g⁻¹ * (k : H) * g) by group]
-      _ = ρ g (ρ (g⁻¹ * (k : H) * g) w) := by rw [map_mul, Module.End.mul_apply]
+      _ = ρ g (ρ (g⁻¹ * (k : H) * g) w) := by rw [map_mul, mul_apply_eq_comp]
       _ = ρ g w := by
           have hw' : ρ (g⁻¹ * (k : H) * g) w = w := hw ⟨_, hk⟩
           rw [hw']

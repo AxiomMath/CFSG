@@ -222,10 +222,10 @@ theorem exists_anisoPair_of_codim_fix_le_two (hQ : (polarBilin Q).Nondegenerate)
         apply hpow 2
         intro w hw
         have h1 : (y ^ 2) u = u := by
-          rw [pow_two, LinearEquiv.mul_apply, hyu, hα0, zero_smul, zero_add, map_smul, hyv,
+          rw [pow_two, mul_apply_eq_comp, hyu, hα0, zero_smul, zero_add, map_smul, hyv,
             hδ0, zero_smul, add_zero, smul_smul, hβγ, one_smul]
         have h3 : (y ^ 2) v = v := by
-          rw [pow_two, LinearEquiv.mul_apply, hyv, hδ0, zero_smul, add_zero, map_smul, hyu, hα0,
+          rw [pow_two, mul_apply_eq_comp, hyv, hδ0, zero_smul, add_zero, map_smul, hyu, hα0,
             zero_smul, zero_add, smul_smul, mul_comm, hβγ, one_smul]
         rw [hdecomp w hw, map_add, map_smul, map_smul, h1, h3]
       apply hy1
@@ -246,13 +246,13 @@ theorem exists_anisoPair_of_codim_fix_le_two (hQ : (polarBilin Q).Nondegenerate)
         induction k with
         | zero => simp
         | succ k ih =>
-          rw [pow_succ', LinearEquiv.mul_apply, ih, map_smul, hyu', smul_smul, pow_succ]
+          rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hyu', smul_smul, pow_succ]
       have hkv : ∀ k : ℕ, (y ^ k) v = δ ^ k • v := by
         intro k
         induction k with
         | zero => simp
         | succ k ih =>
-          rw [pow_succ', LinearEquiv.mul_apply, ih, map_smul, hyv', smul_smul, pow_succ]
+          rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hyv', smul_smul, pow_succ]
       have hyq1 : y ^ (Fintype.card K - 1) = 1 := by
         apply hpow
         intro w hw

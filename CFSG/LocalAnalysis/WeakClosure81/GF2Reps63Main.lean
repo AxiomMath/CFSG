@@ -140,7 +140,7 @@ theorem asch6_3Even_holds :
   have hLne : L ≠ ⊥ := by
     intro hbot
     have : Subsingleton ↥L := by rw [hbot]; infer_instance
-    have : Subsingleton (↥L ⧸ center ↥L) := inferInstance
+    have : Subsingleton (↥L ⧸ center ↥L) := Quotient.instSubsingletonQuotient _
     have hx1 : x = 1 := Subsingleton.elim x 1
     have hord : orderOf x = 1 := by rw [hx1]; exact orderOf_one
     rw [hord] at hxeven

@@ -46,21 +46,22 @@ theorem eq_one_of_three_mul_dvd {Q r k m : ℕ} (hQ : 2 ≤ Q) (hr : 1 ≤ r) (h
     rw [hq, hj, mul_comm m j] at hQdvd
     exact (Nat.mul_dvd_mul_iff_right (Nat.pos_of_ne_zero hm0)).mp hQdvd
   obtain ⟨v, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp hj3
-  have hval : padicValNat 3 (Q ^ r - 1 ^ r) = padicValNat 3 (Q - 1) + padicValNat 3 r := by
-    refine padicValNat.pow_sub_pow (by decide : Odd 3) (by omega) (by simpa using h3Q) ?_
+  have hval : multiplicity 3 (Q ^ r - 1 ^ r) = multiplicity 3 (Q - 1) + multiplicity 3 r := by
+    refine Nat.multiplicity_pow_sub_pow (by decide : Odd 3) (by omega) (by simpa using h3Q) ?_
       (by omega)
     intro h3
     have : 3 ∣ Q - (Q - 1) := Nat.dvd_sub h3 h3Q
     rw [show Q - (Q - 1) = 1 by omega] at this
     exact absurd this (by norm_num)
-  have hvm : padicValNat 3 m = 0 := padicValNat.eq_zero_of_not_dvd hm
-  have hk : padicValNat 3 (3 ^ k * m) = k := by
-    rw [padicValNat.mul (by positivity) hm0, padicValNat.prime_pow, hvm, add_zero]
-  have hv : padicValNat 3 (m * 3 ^ v) = v := by
-    rw [padicValNat.mul hm0 (by positivity), padicValNat.prime_pow, hvm, zero_add]
+  have hvm : multiplicity 3 m = 0 := multiplicity_eq_zero_of_not_dvd hm
+  have hk : multiplicity 3 (3 ^ k * m) = k := by
+    rw [multiplicity_base_pow_mul (p := 3) (n := m) (by norm_num) hm0 k, hvm, zero_add]
+  have hv : multiplicity 3 (m * 3 ^ v) = v := by
+    rw [mul_comm m (3 ^ v),
+      multiplicity_base_pow_mul (p := 3) (n := m) (by norm_num) hm0 v, hvm, zero_add]
   rw [one_pow, hq, hk, hj, hv] at hval
-  have hpow : 3 ^ padicValNat 3 r ≤ r := Nat.le_of_dvd (by omega) pow_padicValNat_dvd
-  have heq : Q ^ r - 1 = 3 ^ padicValNat 3 r * (Q - 1) := by
+  have hpow : 3 ^ multiplicity 3 r ≤ r := Nat.le_of_dvd (by omega) (pow_multiplicity_dvd 3 r)
+  have heq : Q ^ r - 1 = 3 ^ multiplicity 3 r * (Q - 1) := by
     rw [hq, hj, hval, pow_add]
     ring
   have hle : Q ^ r - 1 ≤ r * (Q - 1) := by

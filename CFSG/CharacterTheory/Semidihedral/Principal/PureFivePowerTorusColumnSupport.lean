@@ -223,12 +223,12 @@ theorem exists_localized_unit_of_padicValNat_eq (ideal : Ideal ComplexAlgebraicI
   set k := padicValNat p I with hk
   have hIdec := Nat.ordProj_mul_ordCompl_eq_self I p
   have hfdec := Nat.ordProj_mul_ordCompl_eq_self f p
-  rw [Nat.factorization_def I hp.out] at hIdec
-  rw [Nat.factorization_def f hp.out] at hfdec
+  rw [Nat.factorization_def I hp.out, ← Nat.padicValNat_def] at hIdec
+  rw [Nat.factorization_def f hp.out, ← Nat.padicValNat_def] at hfdec
   have hI' := Nat.not_dvd_ordCompl hp.out hI
   have hf' := Nat.not_dvd_ordCompl hp.out hf
-  rw [Nat.factorization_def I hp.out] at hI'
-  rw [Nat.factorization_def f hp.out] at hf'
+  rw [Nat.factorization_def I hp.out, ← Nat.padicValNat_def] at hI'
+  rw [Nat.factorization_def f hp.out, ← Nat.padicValNat_def] at hf'
   rw [← hv] at hfdec hf'
   set I' := I / p ^ k with hI'def
   set f' := f / p ^ k with hf'def
@@ -440,7 +440,7 @@ theorem centralizer_mul_eq_inf_of_coprime {G : Type*} [Group G] {a b : G} (hab :
   · intro c hc
     obtain ⟨hca, hcb⟩ := Subgroup.mem_inf.mp hc
     rw [Subgroup.mem_centralizer_singleton_iff] at hca hcb ⊢
-    rw [← mul_assoc, hca, mul_assoc, hcb, mul_assoc]
+    exact hca.mul_right hcb
 
 theorem five_adic_degree_of_order_formula {Gc q f₂ f₄ a : ℕ} {e δ₂ : ℤ} (ha : 1 ≤ a)
     (he : e = 1 ∨ e = -1) (hδ : δ₂ = 1 ∨ δ₂ = -1) (hqa : (q : ℤ) + e = 2 * 5 ^ a)
@@ -542,14 +542,15 @@ theorem five_adic_degree_of_order_formula {Gc q f₂ f₄ a : ℕ} {e δ₂ : �
         (((Nat.Prime.coprime_iff_not_dvd h5p).mpr hY5).pow_right 4)
     exact (Nat.Prime.coprime_iff_not_dvd h5p).mp hc
   have hZ0 : 4 * q ^ 2 * Y ^ 4 ≠ 0 := by positivity
-  have hv := congrArg (padicValNat 5) hnat
+  have hv := congrArg (multiplicity 5) hnat
   rw [show 4 * q ^ 2 * Y ^ 4 * 5 ^ a * (f₂ * f₄) = 5 ^ a * (f₂ * (f₄ * (4 * q ^ 2 * Y ^ 4))) by
     ring] at hv
-  rw [padicValNat.mul hGc0 (pow_ne_zero _ hN0), padicValNat.pow N 2,
-    padicValNat.mul (pow_ne_zero _ (by norm_num)) (by positivity), padicValNat.prime_pow,
-    padicValNat.mul hf₂0 (by positivity), padicValNat.mul hf₄0 hZ0,
-    padicValNat.eq_zero_of_not_dvd hZ] at hv
-  have hGv : a + 1 ≤ padicValNat 5 Gc := (padicValNat_dvd_iff_le hGc0).mp hGa
+  rw [Nat.multiplicity_mul hGc0 (pow_ne_zero _ hN0), Nat.multiplicity_pow N 2,
+    Nat.multiplicity_mul (pow_ne_zero _ (by norm_num)) (by positivity),
+    Nat.multiplicity_prime_pow, Nat.multiplicity_mul hf₂0 (by positivity),
+    Nat.multiplicity_mul hf₄0 hZ0,
+    multiplicity_eq_zero_of_not_dvd hZ] at hv
+  have hGv : a + 1 ≤ multiplicity 5 Gc := (multiplicity_dvd_iff_le hGc0).mp hGa
   have hXnot : ∀ j : ℕ, (f₂ = 5 * j ∨ (f₄ : ℤ) = 5 * j) → ¬ 5 ∣ N := by
     intro j hj h
     have h' : (5 : ℤ) ∣ (f₂ : ℤ) + e * δ₂ * q := Int.natAbs_dvd_natAbs.mp (by simpa using h)
@@ -567,19 +568,21 @@ theorem five_adic_degree_of_order_formula {Gc q f₂ f₄ a : ℕ} {e δ₂ : �
       have hj' : (f₂ : ℤ) = 5 * j := by exact_mod_cast hj
       rcases hδ with rfl | rfl <;> omega
     have hN5 := hXnot j (Or.inl hj)
-    rw [padicValNat.eq_zero_of_not_dvd hN5, padicValNat.eq_zero_of_not_dvd h4] at hv
-    exact ⟨⟨j, hj⟩, h4, by omega⟩
+    rw [multiplicity_eq_zero_of_not_dvd hN5, multiplicity_eq_zero_of_not_dvd h4] at hv
+    exact ⟨⟨j, hj⟩, h4,
+      by rw [Nat.padicValNat_def, Nat.padicValNat_def]; omega⟩
   · right
-    have hpos : 1 ≤ padicValNat 5 f₄ := by
-      rw [padicValNat.eq_zero_of_not_dvd h2] at hv
+    have hpos : 1 ≤ multiplicity 5 f₄ := by
+      rw [multiplicity_eq_zero_of_not_dvd h2] at hv
       omega
     have h4 : 5 ∣ f₄ := by
-      have := pow_padicValNat_dvd (p := 5) (n := f₄)
-      exact (pow_dvd_pow 5 hpos).trans (by simpa using this)
+      have := pow_multiplicity_dvd (5 : ℕ) f₄
+      exact (pow_dvd_pow 5 hpos).trans (by simp)
     obtain ⟨j, hj⟩ := h4
     have hN5 := hXnot j (Or.inr (by exact_mod_cast hj))
-    rw [padicValNat.eq_zero_of_not_dvd hN5, padicValNat.eq_zero_of_not_dvd h2] at hv
-    exact ⟨⟨j, hj⟩, h2, by omega⟩
+    rw [multiplicity_eq_zero_of_not_dvd hN5, multiplicity_eq_zero_of_not_dvd h2] at hv
+    exact ⟨⟨j, hj⟩, h2,
+      by rw [Nat.padicValNat_def, Nat.padicValNat_def]; omega⟩
 
 open CFSG.TwoRankLowerBound.Helpers in
 theorem coefficientBlockDefect_of_torus_generator {G : Type} [Group G] [Fintype G]

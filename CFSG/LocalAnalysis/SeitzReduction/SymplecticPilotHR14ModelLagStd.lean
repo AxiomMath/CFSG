@@ -68,7 +68,7 @@ theorem eq_lagUpper_add_transpose {C : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m
 theorem lagOmegaStar_add_transpose [CharP F 2] (M : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) F) :
     lagOmegaStar m F (M + Mᵀ) = trace (spJ m F * M) := by
   rw [lagOmegaStar_apply, trace, Fintype.sum_sum_type]
-  simp only [Matrix.add_apply, transpose_apply, diag_apply, spJ, mul_apply, Fintype.sum_sum_type,
+  simp only [Matrix.add_apply, transpose_apply, diag_apply, spJ, Matrix.mul_apply, Fintype.sum_sum_type,
     fromBlocks_apply₁₁, fromBlocks_apply₁₂, fromBlocks_apply₂₁, fromBlocks_apply₂₂]
   simp [Matrix.one_apply, CharTwo.neg_eq, Finset.sum_add_distrib, add_comm]
 
@@ -489,7 +489,7 @@ section Centralizer
 theorem conj_apply_eq_dotProduct (M C : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) F)
     (x y : Fin m ⊕ Fin m) :
     (M * C * Mᵀ) x y = (fun p => M x p) ⬝ᵥ (C *ᵥ fun q => M y q) := by
-  simp only [mul_apply, transpose_apply, dotProduct, mulVec, Finset.sum_mul, Finset.mul_sum,
+  simp only [Matrix.mul_apply, transpose_apply, dotProduct, mulVec, Finset.sum_mul, Finset.mul_sum,
     mul_assoc]
   exact Finset.sum_comm
 

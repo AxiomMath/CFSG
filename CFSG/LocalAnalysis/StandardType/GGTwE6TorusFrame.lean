@@ -90,21 +90,16 @@ private theorem card_pElements_abelian {G : Type*} [Group G] (T : Subgroup G)
   have hcardPsub : Nat.card (P.subgroupOf T) = p ^ (Nat.card T).factorization p := by
     rw [← hEq]
     exact Sylow.card_eq_multiplicity Q
-  have hpow : padicValNat p (Nat.card T) = 6 * e := by
-    have hmul := padicValNat.mul (p := p) hcardTne (pow_ne_zero j (by norm_num : (3 : ℕ) ≠ 0))
-    rw [hcard, padicValNat.pow] at hmul
-    have h3 : padicValNat p (3 ^ j) = 0 := by
-      rw [padicValNat.pow]
-      have hp3val : padicValNat p 3 = 0 := by
-        by_contra hne
-        have hle : 1 ≤ padicValNat p 3 := Nat.one_le_iff_ne_zero.mpr hne
-        have hdvd : p ^ 1 ∣ 3 :=
-          (Nat.pow_dvd_iff_le_padicValNat (p := p) (k := 1) (n := 3)
-            (Fact.out : p.Prime).ne_one (by norm_num)).2 hle
-        exact hp3 ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_three).1
-          (by simpa using hdvd))
-      rw [hp3val, mul_zero]
-    rw [hpq] at hmul
+  have hpow : multiplicity p (Nat.card T) = 6 * e := by
+    have hmul := Nat.multiplicity_mul (p := p) hcardTne
+      (pow_ne_zero j (by norm_num : (3 : ℕ) ≠ 0))
+    rw [hcard] at hmul
+    rw [Nat.multiplicity_pow q 6] at hmul
+    have h3 : multiplicity p (3 ^ j) = 0 := by
+      rw [Nat.multiplicity_pow, multiplicity_primes (p := p) (q := 3) hp3, mul_zero]
+    rw [h3, Nat.add_zero] at hmul
+    have hpq' : multiplicity p q = e := by rw [← Nat.padicValNat_def]; exact hpq
+    rw [hpq'] at hmul
     omega
   have hcardP : Nat.card P = p ^ (6 * e) := by
     have h1 : Nat.card P = Nat.card (P.subgroupOf T) :=
@@ -215,7 +210,10 @@ theorem exists_torusFramePackage
     rw [ht'range]
     exact ⟨x, htors x hxT hxp, rfl⟩
   let d := padicValNat p (2 ^ f + 1)
-  have hpe : p ^ d ∣ 2 ^ f + 1 := pow_padicValNat_dvd (p := p) (n := 2 ^ f + 1)
+  have hpe : p ^ d ∣ 2 ^ f + 1 := by
+    have hd : d = multiplicity p (2 ^ f + 1) := Nat.padicValNat_def
+    rw [hd]
+    exact pow_multiplicity_dvd p (2 ^ f + 1)
   have hcardT : Nat.card {y : ↥(graphFixedRootGroup TwistTag.E6 K σ) //
       y ∈ T ∧ ∃ k : ℕ, y ^ p ^ k = 1} = p ^ (6 * d) := by
     have hTne : Nat.card T ≠ 0 := by

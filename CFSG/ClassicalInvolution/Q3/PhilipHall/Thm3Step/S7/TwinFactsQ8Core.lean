@@ -150,7 +150,8 @@ theorem mem_conjClass_or_not_hypOmegaGen {x₀ y₀ r y c : G} (h0 : Q8Rel x₀ 
         Subgroup.orderOf_dvd_natCard (T ⊓ J) (Subgroup.mem_inf.mpr ⟨haT, haJ⟩)
       exact (four_dvd_orderOf hcardT haT ha2).trans h1
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have h2 := (padicValNat_dvd_iff_le (p := 2) Nat.card_pos.ne').mp hdvd
+    have h2 := (multiplicity_dvd_iff_le (p := 2) Nat.card_pos.ne').mp hdvd
+    rw [Nat.padicValNat_def] at h4
     omega
   ·
     right
@@ -175,7 +176,7 @@ theorem mem_conjClass_or_not_hypOmegaGen {x₀ y₀ r y c : G} (h0 : Q8Rel x₀ 
       intro he
       rw [← he, inf_idem, hcardT] at hcard2
       omega
-    have h4 := (hΩ.omega4 T hTm J hJm hne).2 (by rw [hcard2]; exact padicValNat.self (by norm_num))
+    have h4 := (hΩ.omega4 T hTm J hJm hne).2 (by rw [hcard2, Nat.padicValNat_def]; exact Nat.multiplicity_self (by norm_num))
     have hT2 : IsPGroup 2 T := IsPGroup.of_card (n := 3) (by rw [hcardT]; norm_num)
     have hJ2 : IsPGroup 2 J := IsPGroup.of_card (n := 3) (by rw [hcardJ]; norm_num)
     rw [oddCoreOf_eq_bot_of_twoGroup hT2, oddCoreOf_eq_bot_of_twoGroup hJ2, inf_idem,

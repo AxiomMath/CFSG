@@ -38,7 +38,7 @@ private lemma ggK1Df_lin_apply {ι K : Type*} [Fintype ι] [DecidableEq ι] [Fie
 private lemma ggK1Df_lin_mul {ι K : Type*} [Fintype ι] [DecidableEq ι] [Field K]
     (a b : GL ι K) : ggK1DLin (a * b) = ggK1DLin a * ggK1DLin b := by
   ext v
-  rw [LinearEquiv.mul_apply, ggK1Df_lin_apply, ggK1Df_lin_apply, ggK1Df_lin_apply,
+  rw [mul_apply_eq_comp, ggK1Df_lin_apply, ggK1Df_lin_apply, ggK1Df_lin_apply,
     Units.val_mul, Matrix.mulVec_mulVec]
 
 private lemma ggK1Df_lin_pow {ι K : Type*} [Fintype ι] [DecidableEq ι] [Field K]
@@ -151,8 +151,9 @@ private lemma ggK1Df_map_centralizer {D R : Type*} [Group D] [Group R] (φ : D �
   · intro hx
     refine Subgroup.mem_map.mpr ⟨φ.symm x, ?_, φ.apply_symm_apply x⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-    have := congrArg φ.symm hx
-    simpa using this
+    have hh := congrArg φ.symm hx
+    show φ.symm x * d = d * φ.symm x
+    simpa only [map_mul, MulEquiv.symm_apply_apply] using hh
 
 private lemma ggK1Df_map_tame {D R : Type*} [Group D] [Group R] (φ : D ≃* R)
     {S : Subgroup D}

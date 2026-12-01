@@ -73,7 +73,7 @@ theorem beta_orbV_eq_zero_iff (X : Hyp10 S g t) {k : S.M} (hk : S.ρ k ∈ Rbar 
       (v : S.Qt) ∈ S.clSub (S.QG ⊓ S.Qa ((k : G) * g)) := by
   set r : Rbar S g t := ⟨S.ρ k, hk⟩
   have hv : v = resV X.haQ t r (resV X.haQ t r⁻¹ v) := by
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     rfl
   rw [orbV_eq_resV X hk, hv, beta_apply_resV, beta_aV_eq_zero_iff, coe_resV_apply,
     mem_clSub_Qa_mul_iff, ← hv]

@@ -140,7 +140,7 @@ private lemma xOp_one_mul_ne_of_bit
   have hLij : ∀ l ∈ applyX (i : ℕ) [b], l < 52 := applyX_lt i hL0
   have hv := congrArg
     (fun f : Module.End K (RootModule Tag.F4 K) => f (lvec K [b])) heq
-  simp only [Module.End.mul_apply] at hv
+  simp only [mul_apply_eq_comp] at hv
   rw [xOp_one_lvec j hL0, xOp_one_lvec i hLji,
     xOp_one_lvec i hL0, xOp_one_lvec j hLij] at hv
   have hcoord := congrArg

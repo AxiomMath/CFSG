@@ -38,9 +38,9 @@ theorem centralizer_map (e : X ≃* Y) (z : X) :
   · intro h
     refine ⟨e.symm y, ?_, by simp⟩
     apply e.injective
-    simp [map_mul, h]
+    simp [map_mul, h.eq]
   · rintro ⟨x, hx, rfl⟩
-    simp [← map_mul, hx]
+    simpa using hx.map e.toMonoidHom
 
 theorem mem_centralizer_map_iff (e : X ≃* Y) {z : X} {y : Y} :
     y ∈ centralizer ({e z} : Set Y) ↔ e.symm y ∈ centralizer ({z} : Set X) := by

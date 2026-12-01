@@ -78,7 +78,7 @@ private theorem eq_of_inv_mul_mem_center {L G : Type} [Group L] [Group G]
         calc (f x * f y)⁻¹ * (g x * g y) = (f y)⁻¹ * ((f x)⁻¹ * g x) * g y := by group
           _ = (f x)⁻¹ * g x * (f y)⁻¹ * g y := by rw [hz]
           _ = (f x)⁻¹ * g x * ((f y)⁻¹ * g y) := by group) }
-  have hl : l ∈ C.ker := Abelianization.commutator_subset_ker C (by rw [hperf]; trivial)
+  have hl : l ∈ C.ker := Group.Abelianization.commutator_le_ker C (by rw [hperf]; trivial)
   have h1 : (f l)⁻¹ * g l = 1 := congrArg Subtype.val (MonoidHom.mem_ker.1 hl)
   exact inv_mul_eq_one.1 h1
 

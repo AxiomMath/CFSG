@@ -88,6 +88,7 @@ theorem isCoatom_centralizer_of_almostSimple
       have hxL : x * (⟨z, hzL⟩ : ↥L) = (⟨z, hzL⟩ : ↥L) * x :=
         Subgroup.mem_centralizer_singleton_iff.mp
           (show x ∈ Subgroup.centralizer ({⟨z, hzL⟩} : Set ↥L) from hx)
+      show (x : Q) * z = z * x
       simpa using congrArg (fun t : ↥L => (t : Q)) hxL
     exact hM.le hxC
   rcases (IsCoatom.le_iff hCLmax).mp hCLle with htop | heq

@@ -560,7 +560,7 @@ public theorem lemma63_step6_aligned
       (D.ρ g : V →ₗ[ZMod p] V) (k • v) =
         k • (D.ρ g : V →ₗ[ZMod p] V) v := by
     change D.lin g (phi k v) = phi k (D.lin g v)
-    simpa [Module.End.mul_apply] using
+    simpa [mul_apply_eq_comp] using
       congrArg (fun f : Module.End (ZMod p) V => f v) (hall g k)
   rcases Dickson.two_transvections_classification_aligned (hpodd := hpodd)
       D.ρ D.faithful K hlinear coord r xq yq hdegree hrne hgen'

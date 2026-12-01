@@ -79,7 +79,7 @@ theorem false_of_isElementaryAbelian_le_special {q : ℕ} (hq : q.Prime) [Finite
     have : X ⊔ Subgroup.zpowers y ≤ Subgroup.centralizer ({(x : G)} : Set G) := by
       refine sup_le (fun a ha => ?_) ?_
       · refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-        simpa using congrArg Subtype.val ((IsMulCommutative.is_comm (M := X)).comm ⟨a, ha⟩ x)
+        exact congrArg Subtype.val ((IsMulCommutative.is_comm (M := X)).comm ⟨a, ha⟩ x)
       · rw [Subgroup.zpowers_le]
         exact Subgroup.mem_centralizer_singleton_iff.mpr (hψker x hx).symm
     have h2 := Subgroup.mem_centralizer_singleton_iff.mp (this hw)

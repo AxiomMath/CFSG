@@ -264,12 +264,14 @@ theorem pCoreOf_centralizer_le_centralizer_of_injective_of_fix_kernel
     · rintro ⟨x, hx, rfl⟩
       refine ⟨MonoidHom.mem_range.mpr ⟨x, rfl⟩,
         Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-      simpa only [map_mul] using congrArg f (Subgroup.mem_centralizer_singleton_iff.mp hx)
+      simpa only [map_mul, commute_iff_eq] using
+        congrArg f (Subgroup.mem_centralizer_singleton_iff.mp hx)
     · rintro ⟨hg, hgr⟩
       obtain ⟨x, rfl⟩ := MonoidHom.mem_range.mp hg
       refine ⟨x, Subgroup.mem_centralizer_singleton_iff.mpr ?_, rfl⟩
       apply hf
-      simpa only [map_mul] using Subgroup.mem_centralizer_singleton_iff.mp hgr
+      simpa only [map_mul, commute_iff_eq] using
+        Subgroup.mem_centralizer_singleton_iff.mp hgr
   have hN : C ≤ Subgroup.normalizer ((f.range ⊓ C : Subgroup
       (TauCeti.QuadraticMap.orthogonalGroup Q)) : Set _) := by
     let : f.range.Normal := hNormal

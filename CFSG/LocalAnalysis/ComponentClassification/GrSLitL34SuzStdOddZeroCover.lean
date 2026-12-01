@@ -188,8 +188,8 @@ private theorem l34Odd_involutionCommutatorOfFixed {K : Type} [Group K] [Finite 
     have hDne : D ≠ ⊥ := fun hbot => hns (hchar.2.2.2.2.2.mp hbot)
     have hDperf : Group.IsPerfect ↥D := hchar.2.2.1
     have hDcomm : D ≤ ⁅(⊤ : Subgroup ↥(fixed α)), ⊤⁆ := by
-      have h := iInf_le (fun n => derivedSeries ↥(fixed α) n) 1
-      rwa [derivedSeries_one] at h
+      have h := iInf_le (fun n => Subgroup.derivedSeries ↥(fixed α) n) 1
+      rwa [Subgroup.derivedSeries_one] at h
     have hnotOdd : ¬ Odd (Nat.card ↥D) := by
       intro hodd
       have hnt : Nontrivial ↥D := (Subgroup.nontrivial_iff_ne_bot D).mpr hDne

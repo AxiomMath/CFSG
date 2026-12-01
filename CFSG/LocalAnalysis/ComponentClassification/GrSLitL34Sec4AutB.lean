@@ -97,7 +97,7 @@ theorem nonempty_mulAut_equiv_GL (hE : ∀ x y : E, x * y = y * x) (h2 : ∀ x :
       invFun := fun l => e.trans (l.trans e.symm)
       left_inv := fun _ => LinearEquiv.ext fun _ => by simp
       right_inv := fun _ => LinearEquiv.ext fun _ => by simp
-      map_mul' := fun _ _ => LinearEquiv.ext fun _ => by simp [LinearEquiv.mul_apply] }
+      map_mul' := fun _ _ => LinearEquiv.ext fun _ => by simp [mul_apply_eq_comp] }
   exact ⟨f₁.trans (f₂.trans ((LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2)
     (Fin 3 → ZMod 2)).symm.trans Matrix.GeneralLinearGroup.toLin.symm))⟩
 

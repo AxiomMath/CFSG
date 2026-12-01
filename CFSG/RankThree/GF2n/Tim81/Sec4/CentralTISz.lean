@@ -697,7 +697,8 @@ private theorem sz_Tbar_data
       have hb : b ∈ (⊥ : Subgroup Y) := by rw [← htopbot]; trivial
       rw [Subgroup.mem_bot] at ha hb
       rw [ha, hb]
-    have : Subsingleton (Y ⧸ Z) := inferInstance
+    have : Subsingleton (Y ⧸ Z) :=
+      Quotient.instSubsingletonQuotient (QuotientGroup.leftRel Z)
     exact (not_subsingleton (Y ⧸ Z)) inferInstance
   let π : Y →* Y ⧸ Z := QuotientGroup.mk' Z
   let Tbar : Subgroup (Y ⧸ Z) := T.map π

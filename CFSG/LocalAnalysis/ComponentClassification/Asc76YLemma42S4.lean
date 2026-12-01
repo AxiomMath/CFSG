@@ -188,7 +188,7 @@ theorem sylowNormalizes_of_not_twoNil (h22 : Asc76Lemma22) (hΩ : Assumption41 �
   · exfalso
     have : IsCyclic U := hU.isCyclic
     have hVc : IsCyclic V := isCyclic_of_surjective e.symm.toMonoidHom e.symm.surjective
-    obtain ⟨v, hv⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top V).mp hVc
+    obtain ⟨v, hv⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq V).mp hVc
     have hvV : v ∈ V := hv ▸ mem_zpowers v
     have hVcard : Nat.card V = 4 := (Nat.card_congr e.toEquiv).trans hU4
     have hvo : orderOf v = 4 := by rw [← hVcard, ← hv, Nat.card_zpowers]

@@ -65,7 +65,6 @@ variable {K : Type} [Field K] [Finite K]
 
 theorem card_weylGroup_E6 : Nat.card (WeylGroup .E6) = 51840 := by
   classical
-  have : Fintype (WeylGroup .E6) := Fintype.ofFinite _
   have h := sum_length_E6 1
   simp only [one_pow, Finset.sum_const, smul_eq_mul, mul_one, Finset.card_univ] at h
   rw [Nat.card_eq_fintype_card, h]

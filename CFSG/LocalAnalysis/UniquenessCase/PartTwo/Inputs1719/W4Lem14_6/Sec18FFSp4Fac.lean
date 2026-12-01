@@ -84,7 +84,7 @@ theorem sp4_lemmaR [Finite G] [Finite V]
   have hcardB : Nat.card ↥B = 2 * Nat.card ↥B₁ := card_eq_two_mul_of_mul_mem hB₁B hb₀B hb₀B₁ hprod
   have hb₀inv : b₀⁻¹ = b₀ := hinvB b₀ hb₀B
   have hb₀b₀ : ∀ v, ρ b₀ (ρ b₀ v) = v := fun v => by
-    rw [← Module.End.mul_apply, ← map_mul, hB2 b₀ hb₀B, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, hB2 b₀ hb₀B, map_one, one_apply_eq_self]
   have hcomm₀ : ∀ b ∈ B, b * b₀ = b₀ * b := fun b hb => hBc b hb b₀ hb₀B
   have hb₀Z : ∀ z ∈ Z, ρ b₀ z ∈ Z := fun z hz => hZ b₀ (hBLB hb₀B) z hz
   set W₀ := Y₁.map (ρ b₀) with hW₀
@@ -127,7 +127,7 @@ theorem sp4_lemmaR [Finite G] [Finite V]
     · exact hsupB₁ b hbB₁ v hv
     · have hbb₀ := hprod b hb b₀ hb₀B hbB₁ hb₀B₁
       have h1 : ρ b v = ρ (b * b₀) (ρ b₀ v) := by
-        rw [← Module.End.mul_apply, ← map_mul, mul_assoc, hB2 b₀ hb₀B, mul_one]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_assoc, hB2 b₀ hb₀B, mul_one]
       rw [h1]
       exact hsupB₁ _ hbb₀ _ (hsupb₀ v hv)
   have hsupLB : CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.IsInvariant ρ (L ⊔ B) (Y₁ ⊔ W₀) :=
@@ -152,7 +152,7 @@ theorem sp4_lemmaR [Finite G] [Finite V]
         rwa [hb₀inv] at this
       have h1 := hcon _ hl' _ ((hmemW₀ w).1 hw)
       have h2 : ρ (b₀ * l * b₀) (ρ b₀ w) - ρ b₀ w = ρ b₀ (ρ l w - w) := by
-        rw [map_sub, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, hb₀b₀]
+        rw [map_sub, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hb₀b₀]
       rw [h2] at h1
       have h3 := hb₀Z _ h1
       rwa [hb₀b₀] at h3

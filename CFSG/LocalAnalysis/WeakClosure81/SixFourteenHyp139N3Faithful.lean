@@ -132,8 +132,7 @@ theorem sixfourteen_n3_D_faithful_on_L_rel {W : Type} [CommGroup W] [Finite W]
   have hk2 : k = 2 := by
     have h := hYrk
     change padicValNat 2 Y.index = 2 at h
-    rw [hk, padicValNat.pow, padicValNat_self] at h
-    norm_num at h
+    rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at h
     exact h
   have hYidx : Y.index = 4 := by
     rw [hk, hk2]

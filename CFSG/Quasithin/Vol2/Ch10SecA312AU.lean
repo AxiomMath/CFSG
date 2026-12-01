@@ -38,6 +38,7 @@ theorem false_of_ru_psl32
       Equiv.Perm (Fin 4060)), (ψ b).2, ?_⟩) ?_
     · have hbu : (b : X) * z ^ k = z ^ k * b := (Commute.pow_left (hzB b b.2) k).eq.symm
       refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
+      simp only [Commute, SemiconjBy]
       rw [← Subgroup.coe_mul, ← Subgroup.coe_mul, ← map_mul, ← map_mul, hbu]
     · intro a b h
       have h' : ((ψ a : ↥CFSG.Sporadic.RuSchreier.ruP) : Equiv.Perm (Fin 4060)) = ψ b :=

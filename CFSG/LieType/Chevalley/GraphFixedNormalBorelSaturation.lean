@@ -59,7 +59,7 @@ theorem fixed_normal_Borel_saturation
     exact m.2
   have hnorm : ∀ g ∈ graphFixedRootGroup t K σ.toRingHom, ∀ x ∈ M', g * x * g⁻¹ ∈ M' := by
     rintro g hg _ ⟨m, hm, rfl⟩
-    exact ⟨⟨g, hg⟩ * m * ⟨g, hg⟩⁻¹, Subgroup.Normal.conj_mem inferInstance m hm ⟨g, hg⟩, rfl⟩
+    exact ⟨⟨g, hg⟩ * m * ⟨g, hg⟩⁻¹, Subgroup.Normal.conj_mem (H := M) m hm ⟨g, hg⟩, rfl⟩
   have hBN : graphFixedRootBorel t K σ.toRingHom ≤
       Subgroup.normalizer (M' : Set (ModGL t.tag K)) := fun b hb =>
     Subgroup.mem_normalizer_iff.2 fun x => ⟨fun hx => hnorm b (hBC hb) x hx, fun hx => by

@@ -83,7 +83,7 @@ theorem smallQ8_map {X X' : Type} [Group X] [Group X'] [Finite X] (e : X ≃* X'
       have hxC := LieType.BorelTits.pCoreOf_le 2 _ hx
       rw [Subgroup.mem_centralizer_singleton_iff] at hxC ⊢
       simp only [MulEquiv.coe_toMonoidHom]
-      rw [← map_mul, ← map_mul, hxC]
+      exact hxC.map e.toMonoidHom
     have hCN : Subgroup.centralizer ({e a} : Set X') ≤
         Subgroup.normalizer
           (((pCoreOf 2 (Subgroup.centralizer ({a} : Set X))).map e.toMonoidHom : Subgroup X') :
@@ -109,7 +109,7 @@ theorem smallQ8_map {X X' : Type} [Group X] [Group X'] [Finite X] (e : X ≃* X'
       · rintro ⟨_, ⟨c, hc, rfl⟩, rfl⟩
         refine ⟨e c, ?_, (map_conjSub e c J).symm⟩
         rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
-        rw [← map_mul, ← map_mul, hc]
+        exact hc.map e.toMonoidHom
     rw [himg, Set.ncard_image_of_injective _ (Subgroup.map_injective e.injective)]
     exact hcard
 

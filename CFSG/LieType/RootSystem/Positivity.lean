@@ -59,13 +59,13 @@ theorem exists_nonneg_of_mem_parabolic_pair {i j : I} (hij : i ≠ j)
       rw [alternatingWord_succ, wordProd_concat, h, List.length_concat, length_alternatingWord,
         hlen]
     have hM : (coxeterMatrix hA) j i ≠ 0 := by
-      simp only [coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply]
+      simp only [coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply]
       have := TauCeti.two_le_coxeterOrder (hA.apply_mul_apply_mem_of_ne hij.symm)
       omega
     have hlt : cs.length x < (coxeterMatrix hA) j i := by
       by_contra hc
       exact cs.not_isReduced_alternatingWord j i hM (by omega) hred
-    simp only [coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply] at hlt
+    simp only [coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply] at hlt
     obtain ⟨hp, hq⟩ := altCoord_nonneg hA hij hlt
     exact ⟨_, _, hp, hq, by rw [← pair_apply, ← weylAction_alternatingWord, h]⟩
   ·
@@ -159,7 +159,7 @@ theorem weylAction_injective : Function.Injective (weylAction hA) := by
   refine (injective_iff_map_eq_one (weylAction hA)).mpr fun w hw => by_contra fun h1 => ?_
   obtain ⟨i, hi⟩ := (coxeterMatrix hA).toCoxeterSystem.exists_rightDescent_of_ne_one h1
   have h := (isRightDescent_iff hA w i).mp hi
-  rw [hw, Module.End.one_apply] at h
+  rw [hw, one_apply_eq_self] at h
   simpa using h i
 
 end CFSG.LieType.RootSystem

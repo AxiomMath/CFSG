@@ -163,7 +163,8 @@ theorem card_sylow_alt6
     (S : Sylow 2 ↥(alternatingGroup (Fin 6))) :
     Nat.card ((S : Subgroup ↥(alternatingGroup (Fin 6))).map (alternatingGroup (Fin 6)).subtype) = 8 := by
   rw [Subgroup.card_map_of_injective (alternatingGroup (Fin 6)).subtype_injective,
-    Sylow.card_eq_multiplicity, card_alt_six', Nat.factorization_def _ Nat.prime_two]
+    Sylow.card_eq_multiplicity, card_alt_six', Nat.factorization_def _ Nat.prime_two,
+    ← Nat.padicValNat_def]
   exact Certificates.certificate8065.2.2
 
 theorem exists_two_parabolics_alt6'

@@ -16,6 +16,7 @@ section Abstract
 
 variable {G : Type*} [Group G] [Finite G]
 
+omit [Finite G] in
 private theorem ne_bot_of_glaPComponent {p : ℕ} {X L : Subgroup G} (h : GLAPComponent p X L) :
     L ≠ ⊥ := by
   intro hL
@@ -27,7 +28,8 @@ private theorem ne_bot_of_glaPComponent {p : ℕ} {X L : Subgroup G} (h : GLAPCo
   obtain ⟨-, hsimple⟩ := h3.2.2
   have := hsimple.toNontrivial
   have hss : Subsingleton (↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) ⧸
-      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) := inferInstance
+      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) :=
+    Quotient.instSubsingletonQuotient _
   exact (not_subsingleton_iff_nontrivial.2 inferInstance) hss
 
 omit [Finite G] in
@@ -49,6 +51,7 @@ theorem dvd_card_quotient_center_of_not_commute {p : ℕ} (hp : p.Prime) {L : Su
   rw [← orderOf_eq_prime hcp hc1]
   exact orderOf_dvd_natCard c
 
+omit [Finite G] in
 theorem eq_of_glaPComponent_of_commutator_le {p : ℕ} {X J K : Subgroup G} (hJX : J ≤ X)
     (hJq : CFSG.Open.IsQuasisimple ↥J) (hXJ : ⁅X, X⁆ ≤ J) (hK : GLAPComponent p X K) :
     K = J := by

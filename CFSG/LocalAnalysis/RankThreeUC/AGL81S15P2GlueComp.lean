@@ -77,7 +77,7 @@ private theorem isSolvable_quotient_comap_oddHull {X : Type} [Group X] [Finite X
   have hT'2 : IsPGroup 2 T' := hT.2.1.comap_of_injective M.subtype M.subtype_injective
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Group.IsNilpotent ↥T' := IsPGroup.isNilpotent hT'2
-  have : Group.IsSolvable ↥T' := IsNilpotent.to_isSolvable
+  have : Group.IsSolvable ↥T' := Group.IsNilpotent.to_isSolvable
   let f : ↥T' →* (↥M ⧸ gnC T') ⧸ N :=
     (QuotientGroup.mk' N).comp ((QuotientGroup.mk' (gnC T')).comp T'.subtype)
   have hf : Function.Surjective f := by
@@ -184,7 +184,7 @@ theorem nonempty_mulEquiv_alt_five_of_isComponentOf {X : Type} [Group X] [Finite
   have hLcne : Lc ≠ ⊥ := (Subgroup.nontrivial_iff_ne_bot Lc).mp hLcNt
   have hNne : N ≠ ⊥ := fun h => hLcne (le_bot_iff.mp (h ▸ hLcN))
   obtain ⟨θ, hθsurj⟩ := exists_surjective_alt_five_quotient_oddHull hT hP hTP
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hθinj : Function.Injective θ := by
     rw [← MonoidHom.ker_eq_bot_iff]
     rcases Subgroup.Normal.eq_bot_or_eq_top θ.ker with h | h

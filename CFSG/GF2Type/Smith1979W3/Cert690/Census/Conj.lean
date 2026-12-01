@@ -129,7 +129,7 @@ theorem irreducibleSub_conj {H : Subgroup (V₀ ≃ₗ[ZMod 2] V₀)}
     have hmem : g * h' * g⁻¹ ∈ conjSub H g :=
       Subgroup.mem_map.mpr ⟨h', hh', by simp [MulAut.conj_apply]⟩
     refine Submodule.mem_map.mpr ⟨(g * h' * g⁻¹) z, hW _ hmem z hz, ?_⟩
-    simp only [LinearEquiv.coe_coe, LinearEquiv.coe_inv, LinearEquiv.mul_apply]
+    simp only [LinearEquiv.coe_coe, LinearEquiv.coe_inv, mul_apply_eq_comp]
     simp
   rcases h W' hWin with hbot | htop
   · left
@@ -156,7 +156,7 @@ theorem censusCond_conj {minus : Bool} {H L : Subgroup (V₀ ≃ₗ[ZMod 2] V₀
   · intro x hx
     obtain ⟨y, hy, rfl⟩ := hx
     change (g * y * g⁻¹) (g b) = g b
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     simp [hfix y hy]
   · intro x hx
     obtain ⟨y, hy, rfl⟩ := hx
@@ -181,7 +181,7 @@ theorem censusCond_conj {minus : Bool} {H L : Subgroup (V₀ ≃ₗ[ZMod 2] V₀
     rw [h1, h2, hnorm h hh]
     change h b = b ↔ (g * h * g⁻¹) (g b) = g b
     have heq : (g * h * g⁻¹) (g b) = g (h b) := by
-      simp only [LinearEquiv.mul_apply]
+      simp only [mul_apply_eq_comp]
       rw [show g⁻¹ (g b) = b by simp]
     rw [heq]
     exact ⟨fun hb => congrArg g hb, fun hb => g.injective hb⟩
@@ -204,7 +204,7 @@ theorem isTypeA_conj {minus : Bool} {t g : V₀ ≃ₗ[ZMod 2] V₀} (h : IsType
     TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp (inv_mem hg)
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro v
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     rw [hgm, hiso, hgi]
   · intro h1
     apply htne

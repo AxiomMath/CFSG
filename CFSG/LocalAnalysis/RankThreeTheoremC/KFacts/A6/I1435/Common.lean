@@ -158,12 +158,7 @@ theorem card_inf_centralizer_eq {L : Type*} [Group L] {K : Subgroup X} (ψ : ↥
       ↥(centralizer ({ψ ⟨x, hx⟩} : Set L)) :=
     ψ.toEquiv.subtypeEquiv fun a => by
       rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-      constructor
-      · intro h
-        simpa using congrArg ψ h
-      · intro h
-        apply ψ.injective
-        simpa using h
+      exact ⟨fun h => h.map ψ, fun h => by simpa using h.map ψ.symm⟩
   exact Nat.card_congr (e1.trans e2)
 
 end Common

@@ -48,9 +48,10 @@ theorem padicValNat_factorial_two_pow_succ_eq {m : ℕ} (hm : 1 ≤ m) :
     have h2 : 2 ∣ 2 ^ m := dvd_pow_self 2 (by omega)
     omega
   have hpos : 0 < 2 ^ m := by positivity
-  rw [Nat.factorial_succ, padicValNat.mul (Nat.succ_ne_zero _) (Nat.factorial_ne_zero _),
-    padicValNat.eq_zero_of_not_dvd hodd, zero_add, ← Nat.mul_factorial_pred hpos.ne',
-    padicValNat.mul hpos.ne' (Nat.factorial_ne_zero _), padicValNat.prime_pow]
+  rw [Nat.padicValNat_def, Nat.padicValNat_def, Nat.factorial_succ,
+    Nat.multiplicity_mul (Nat.succ_ne_zero _) (Nat.factorial_ne_zero _),
+    multiplicity_eq_zero_of_not_dvd hodd, zero_add, ← Nat.mul_factorial_pred hpos.ne',
+    Nat.multiplicity_mul hpos.ne' (Nat.factorial_ne_zero _), Nat.multiplicity_prime_pow]
 
 theorem transitive_on_compl {m : ℕ} (hm : 1 ≤ m) (D : Subgroup (Perm (Fin (2 ^ m + 1))))
     (hD : Nat.card D = 2 ^ padicValNat 2 (2 ^ m + 1).factorial) (p : Fin (2 ^ m + 1))
@@ -72,6 +73,7 @@ theorem transitive_on_compl {m : ℕ} (hm : 1 ≤ m) (D : Subgroup (Perm (Fin (2
   obtain ⟨s, hs⟩ := (IsPGroup.iff_card (p := 2)).1 (hD2.to_subgroup (MulAction.stabilizer ↥D x))
   have hsw : s ≤ padicValNat 2 (2 ^ m - 1).factorial := by
     rw [hs] at hstab
+    rw [Nat.padicValNat_def]
     have := (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two (Nat.factorial_ne_zero _)).1
       hstab
     rwa [Nat.factorization_def _ Nat.prime_two] at this

@@ -78,8 +78,8 @@ theorem reflect_invol (τ : Tag) (i : Fin τ.rank) (v : Fin τ.rank → ℤ) :
     (Tag.cartan_self τ i)
   have h2 : (CFSG.LieType.RootSystem.reflection (Tag.cartan τ) i *
       CFSG.LieType.RootSystem.reflection (Tag.cartan τ) i) v = v := by
-    rw [hmul, Module.End.one_apply]
-  rwa [Module.End.mul_apply] at h2
+    rw [hmul, one_apply_eq_self]
+  rwa [mul_apply_eq_comp] at h2
 
 theorem perp_reflect (τ : Tag) (i : Fin τ.rank) {v : Fin τ.rank → ℤ} :
     perp {w | IsRoot τ w} (Tag.symmetrizedCartan τ) (reflect τ i v)

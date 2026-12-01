@@ -268,7 +268,7 @@ theorem exists_pair_homs {K : Type} [Field K] [Finite K] [CharP K 2] (h4 : 4 ≤
     have h1 := hp (a * b) e
     have h2 : Θ (φ (a * b) e) = (p₁ a : Mat2 K) * (p₁ b : Mat2 K) * Θ e *
         ((p₂ a : Mat2 K) * (p₂ b : Mat2 K))ᵀ := by
-      rw [map_mul, LinearEquiv.mul_apply, hp a, hp b]
+      rw [map_mul, mul_apply_eq_comp, hp a, hp b]
       simp only [Matrix.transpose_mul, Matrix.mul_assoc]
     rw [h1] at h2
     simpa only [Matrix.SpecialLinearGroup.coe_mul, Matrix.transpose_mul, Matrix.mul_assoc]
@@ -619,7 +619,7 @@ theorem D2Data.card_le_two_mul (D : D2Data Q Z M₀ φS)
       have h1 : φ m (φS m₁ e) = φS m₂ (φ m e) := by
         rw [hφS m₁, hφS m₂]
         have := LinearEquiv.congr_fun (congrArg φ hcomm) e
-        rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply] at this
+        rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp] at this
         exact this.symm
       rw [← D.act m₁ e, hpe, hpe, LinearEquiv.symm_apply_apply, LinearEquiv.symm_apply_apply,
         ← D.act m₂, h1]

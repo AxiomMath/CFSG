@@ -104,7 +104,7 @@ theorem ggWeylReflectionGroup_of_card_le_48 [Finite G] {p : ℕ} {Bs : Subgroup 
     rw [← CoxeterMatrix.toCoxeterSystem_simple]
     exact cs.lift_apply_simple hlift k
   have hle : lam.range ≤ X := by
-    rw [MonoidHom.range_eq_map, ← cs.subgroup_closure_range_simple, MonoidHom.map_closure,
+    rw [MonoidHom.range_eq_map, ← cs.subgroupClosure_range_simple, MonoidHom.map_closure,
       Subgroup.closure_le]
     rintro _ ⟨_, ⟨k, rfl⟩, rfl⟩
     rw [CoxeterMatrix.toCoxeterSystem_simple, hlam]
@@ -161,7 +161,7 @@ theorem sup_ggAutomizer_eq_of_frame {Bs L K A : Subgroup G}
       exact (le_sup_right : ggAutomizer A Bs ≤ _) (hA 3 (by decide))
     · exact (le_sup_left : ggAutomizer L Bs ≤ _) (hL i h3)
   have htop : P.comap (MulAut.conj w).toMonoidHom = ⊤ := by
-    rw [eq_top_iff, ← CoxeterMatrix.F₄.toCoxeterSystem.subgroup_closure_range_simple,
+    rw [eq_top_iff, ← CoxeterMatrix.F₄.toCoxeterSystem.subgroupClosure_range_simple,
       Subgroup.closure_le]
     rintro _ ⟨i, rfl⟩
     rw [CoxeterMatrix.toCoxeterSystem_simple]

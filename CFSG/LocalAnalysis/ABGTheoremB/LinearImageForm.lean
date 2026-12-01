@@ -559,7 +559,7 @@ theorem linearImageForm_of_maximal (hσ : σ.IsValid) (hII : σ.ChapterIIFacts)
       exact absurd ho (by norm_num)
   have hxc : (σ.D.subgroupOf K).map π ≤ Subgroup.centralizer ({π xK} : Set _) := by
     rintro _ ⟨d, hd, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext ((Subgroup.mem_centralizer_iff.mp hσ.x_mem_center.2) (d : G) hd.1)
   set x₂K : K := ⟨σ.x₂, hTK σ.x₂_mem_T⟩ with hx₂Kdef

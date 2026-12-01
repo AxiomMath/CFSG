@@ -84,7 +84,7 @@ theorem sylow_inf_center_eq_bot {p : ℕ} [hp : Fact p.Prime] (S : Sylow p G)
       _ = h⁻¹ * x * h := by rw [hxs, inv_mul_cancel_left]
   have hfocal : (S : Subgroup G) ⊓ commutator G ≤ ⁅(S : Subgroup G), H⁆ := by
     have h := CFSG.sylow_inf_derivedSubgroup_eq_focalSubgroup p S
-    rw [CFSG.derivedSubgroup, derivedSeries_one] at h
+    rw [show CFSG.derivedSubgroup G = commutator G from Subgroup.derivedSeries_one G] at h
     rw [h, Subgroup.closure_le]
     rintro z ⟨x, hx, y, hy, hxy, rfl⟩
     obtain ⟨c, hc⟩ := isConj_iff.mp hxy

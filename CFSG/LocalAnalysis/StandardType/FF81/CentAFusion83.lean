@@ -41,7 +41,7 @@ theorem centAFus_of_afterProp2 {G : Type} [Group G] [Finite G] {n : ℕ} {b t : 
       exact hcomm
     have hlt : (⟨l, hlY⟩ : ↥Y) * ⟨t, hS.t_mem⟩ = ⟨t, hS.t_mem⟩ * ⟨l, hlY⟩ :=
       φ.injective (by rw [map_mul, map_mul]; exact hcomm')
-    simpa using congrArg Subtype.val hlt
+    exact (commute_iff_eq l t).mpr (by simpa using congrArg Subtype.val hlt)
   let yπ : G := ((φ.symm (piStd k) : ↥Y) : G)
   let bS : G := ((φ.symm (bStar (k + 2)) : ↥Y) : G)
   have hbSeq : bS = yπ * b * yπ⁻¹ := by

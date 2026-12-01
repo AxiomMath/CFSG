@@ -96,11 +96,11 @@ variable {p : ℕ} {P : Type*} [Group P]
 
 theorem abelianizationOf_eq_one_iff_mem_center (hp : p.Prime) (hP : Nat.card P = p ^ 3)
     (hnab : ¬ IsMulCommutative P) {x : P} :
-    Abelianization.of x = 1 ↔ x ∈ center P := by
-  rw [← MonoidHom.mem_ker, Abelianization.ker_of,
+    Group.Abelianization.of x = 1 ↔ x ∈ center P := by
+  rw [← MonoidHom.mem_ker, Group.Abelianization.ker_of,
     commutator_eq_center_of_card_eq_prime_cube hp hP hnab]
 
-theorem exists_abelianizationOf_eq (g : Abelianization P) : ∃ x : P, Abelianization.of x = g :=
+theorem exists_abelianizationOf_eq (g : Group.Abelianization P) : ∃ x : P, Group.Abelianization.of x = g :=
   ⟨Quotient.out g, Quotient.out_eq g⟩
 
 theorem injective_abelianizationAut_subtype (hp : p.Prime) (hP : Nat.card P = p ^ 3)
@@ -116,8 +116,8 @@ theorem injective_abelianizationAut_subtype (hp : p.Prime) (hP : Nat.card P = p 
   intro a ha
   have hquot : ∀ x : P, x⁻¹ * (a : MulAut P) x ∈ center P := by
     intro x
-    have h1 : Abelianization.of ((a : MulAut P) x) = Abelianization.of x := by
-      have := congrArg (fun f : MulAut (Abelianization P) => f (Abelianization.of x)) ha
+    have h1 : Group.Abelianization.of ((a : MulAut P) x) = Group.Abelianization.of x := by
+      have := congrArg (fun f : MulAut (Group.Abelianization P) => f (Group.Abelianization.of x)) ha
       simpa using this
     rw [← abelianizationOf_eq_one_iff_mem_center hp hP hnab]
     rw [map_mul, map_inv, h1, inv_mul_cancel]
@@ -338,7 +338,7 @@ theorem natCard_dvd_add_one_of_no_invariant_line (hV : finrank (ZMod p) V = 2) (
       have ha2 : (⟨a, ha⟩ : D) ^ 2 = 1 := by
         refine Subtype.ext (LinearEquiv.ext fun v => ?_)
         change (a * a) v = v
-        rw [LinearEquiv.mul_apply, hc v, map_smul, hc v, smul_smul, hcm]
+        rw [mul_apply_eq_comp, hc v, map_smul, hc v, smul_smul, hcm]
         simp
       have hdvd : orderOf (⟨a, ha⟩ : D) ∣ Nat.gcd 2 (Nat.card D) :=
         Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one ha2) (orderOf_dvd_natCard _)
@@ -366,7 +366,7 @@ section Transfer
 open Module
 
 variable {p : ℕ} [Fact p.Prime] {P : Type*} [Group P]
-  [Module (ZMod p) (Additive (Abelianization P))]
+  [Module (ZMod p) (Additive (Group.Abelianization P))]
 
 theorem injective_abelianizationLinearAut_of_injective_abelianizationAut
     {A : Subgroup (MulAut P)}
@@ -376,19 +376,19 @@ theorem injective_abelianizationLinearAut_of_injective_abelianizationAut
   refine hinj (MulEquiv.ext fun g => ?_)
   obtain ⟨x, rfl⟩ := exists_abelianizationOf_eq g
   rw [abelianizationAut_of, abelianizationAut_of]
-  have h := congrArg (fun e : Additive (Abelianization P) ≃ₗ[ZMod p]
-    Additive (Abelianization P) => e (Additive.ofMul (Abelianization.of x))) huv
+  have h := congrArg (fun e : Additive (Group.Abelianization P) ≃ₗ[ZMod p]
+    Additive (Group.Abelianization P) => e (Additive.ofMul (Group.Abelianization.of x))) huv
   simp only [abelianizationLinearAut_ofMul_of] at h
   exact Additive.ofMul.injective h
 
 theorem natCard_dvd_sub_one_or_dvd_add_one_of_invariant_form
-    (hfr : finrank (ZMod p) (Additive (Abelianization P)) = 2)
+    (hfr : finrank (ZMod p) (Additive (Group.Abelianization P)) = 2)
     {A : Subgroup (MulAut P)} (hAcyc : IsCyclic A) (hAodd : Odd (Nat.card A))
     (hcop : (Nat.card A).Coprime p)
     (hinj : Function.Injective (abelianizationAut (A.subtype : A →* MulAut P)))
-    {β : Additive (Abelianization P) →ₗ[ZMod p]
-      Additive (Abelianization P) →ₗ[ZMod p] ZMod p} (hβ : β ≠ 0) (halt : β.IsAlt)
-    (hinvβ : ∀ u : A, ∀ v w : Additive (Abelianization P),
+    {β : Additive (Group.Abelianization P) →ₗ[ZMod p]
+      Additive (Group.Abelianization P) →ₗ[ZMod p] ZMod p} (hβ : β ≠ 0) (halt : β.IsAlt)
+    (hinvβ : ∀ u : A, ∀ v w : Additive (Group.Abelianization P),
       β (abelianizationLinearAut p (A.subtype : A →* MulAut P) u v)
         (abelianizationLinearAut p (A.subtype : A →* MulAut P) u w) = β v w) :
     Nat.card A ∣ p - 1 ∨ Nat.card A ∣ p + 1 := by
@@ -398,7 +398,7 @@ theorem natCard_dvd_sub_one_or_dvd_add_one_of_invariant_form
   have hcardD : Nat.card ρ.range = Nat.card A :=
     (Nat.card_congr (Equiv.ofInjective _ hinjA)).symm
   have hDcyc : IsCyclic ρ.range := isCyclic_of_surjective _ ρ.rangeRestrict_surjective
-  have hinvD : ∀ d ∈ ρ.range, ∀ x y : Additive (Abelianization P), β (d x) (d y) = β x y := by
+  have hinvD : ∀ d ∈ ρ.range, ∀ x y : Additive (Group.Abelianization P), β (d x) (d y) = β x y := by
     rintro d ⟨u, rfl⟩ x y
     exact hinvβ u x y
   have h := natCard_dvd_sub_one_or_dvd_add_one_of_faithful_plane_action hfr hβ halt hDcyc
@@ -412,24 +412,24 @@ section PlaneStructure
 variable {p : ℕ} {P : Type*} [Group P]
 
 theorem nsmul_additive_abelianization_eq_zero (hexp : ∀ x : P, x ^ p = 1)
-    (x : Additive (Abelianization P)) : p • x = 0 := by
+    (x : Additive (Group.Abelianization P)) : p • x = 0 := by
   obtain ⟨y, rfl⟩ := Additive.ofMul.surjective x
-  obtain ⟨z, rfl⟩ : ∃ z : P, Additive.ofMul (Abelianization.of z) = Additive.ofMul y :=
+  obtain ⟨z, rfl⟩ : ∃ z : P, Additive.ofMul (Group.Abelianization.of z) = Additive.ofMul y :=
     ⟨Quotient.out y, congrArg Additive.ofMul (Quotient.out_eq y)⟩
-  change Additive.ofMul ((Abelianization.of z) ^ p) = 0
+  change Additive.ofMul ((Group.Abelianization.of z) ^ p) = 0
   rw [← map_pow, hexp z, map_one]
   rfl
 
 theorem natCard_additive_abelianization_of_card_eq_prime_cube (hp : p.Prime)
     (hP : Nat.card P = p ^ 3) (hnab : ¬ IsMulCommutative P) :
-    Nat.card (Additive (Abelianization P)) = p ^ 2 := by
+    Nat.card (Additive (Group.Abelianization P)) = p ^ 2 := by
   have hfin : Finite P :=
     Nat.finite_of_card_ne_zero (by rw [hP]; exact pow_ne_zero _ hp.ne_zero)
   have h1 : Nat.card (P ⧸ commutator P) * Nat.card (commutator P) = Nat.card P :=
     (Subgroup.card_eq_card_quotient_mul_card_subgroup _).symm
   rw [card_commutator_of_card_eq_prime_cube hp hP hnab, hP] at h1
-  have h2 : Nat.card (Additive (Abelianization P)) = Nat.card (P ⧸ commutator P) :=
-    Nat.card_congr (Additive.ofMul (α := Abelianization P)).symm
+  have h2 : Nat.card (Additive (Group.Abelianization P)) = Nat.card (P ⧸ commutator P) :=
+    Nat.card_congr (Additive.ofMul (α := Group.Abelianization P)).symm
   rw [h2]
   exact Nat.eq_of_mul_eq_mul_right hp.pos (by rw [h1]; ring)
 
@@ -443,13 +443,13 @@ theorem natCard_dvd_sub_one_or_natCard_dvd_add_one_of_cyclic_odd_coprime
     (hfix : ∀ a ∈ A, ∀ z ∈ center P, (a : MulAut P) z = z) :
     Nat.card A ∣ p - 1 ∨ Nat.card A ∣ p + 1 := by
   have : Fact p.Prime := ⟨hp⟩
-  let : Module (ZMod p) (Additive (Abelianization P)) :=
+  let : Module (ZMod p) (Additive (Group.Abelianization P)) :=
     AddCommGroup.zmodModule (nsmul_additive_abelianization_eq_zero hexp)
-  have hVcard : Nat.card (Additive (Abelianization P)) = p ^ 2 :=
+  have hVcard : Nat.card (Additive (Group.Abelianization P)) = p ^ 2 :=
     natCard_additive_abelianization_of_card_eq_prime_cube hp hP hnab
-  have hVfin : Finite (Additive (Abelianization P)) :=
+  have hVfin : Finite (Additive (Group.Abelianization P)) :=
     Nat.finite_of_card_ne_zero (by rw [hVcard]; exact pow_ne_zero _ hp.ne_zero)
-  have hfr : Module.finrank (ZMod p) (Additive (Abelianization P)) = 2 :=
+  have hfr : Module.finrank (ZMod p) (Additive (Group.Abelianization P)) = 2 :=
     finrank_eq_of_natCard_eq_pow hVcard
   have hfixC : ∀ u : A, ∀ t ∈ commutator P, (A.subtype u) t = t := fun u t ht =>
     hfix (u : MulAut P) u.2 t

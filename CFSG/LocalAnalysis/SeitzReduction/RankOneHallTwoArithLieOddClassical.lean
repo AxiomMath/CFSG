@@ -72,7 +72,7 @@ theorem ordProj_two_factorial_le {m : ℕ} (hm : 1 ≤ m) :
   apply Nat.pow_le_pow_right (by norm_num)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [Nat.factorization_def _ Nat.prime_two]
-  have := padicValNat_factorial_lt_of_ne_zero 2 (show m ≠ 0 by omega)
+  have := multiplicity_factorial_lt_of_ne_zero 2 (show m ≠ 0 by omega)
   omega
 
 theorem twoPartBound_psu_factor {q i : ℕ} (hq : 3 ≤ q) (hqodd : Odd q) (hi : 1 ≤ i) :

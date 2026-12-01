@@ -167,8 +167,8 @@ theorem isAmalgamOfGroup_psl3_of_l34LocalData [Finite G]
     intro x
     rw [hQ2eq]
     exact hQ2mem x
-  have : DSLeaf LeafL34DC := ⟨leafL34DC⟩
-  have iso := leafL34Glue Mdl hMdl ψ₁ ψ₂ hSL1 hSL2 hQ1S' hQ2S' hQ1e' hQ1c' hne'
+  have hDC : DSLeaf LeafL34DC := ⟨leafL34DC⟩
+  have iso := leafL34Glue hDC Mdl hMdl ψ₁ ψ₂ hSL1 hSL2 hQ1S' hQ2S' hQ1e' hQ1c' hne'
     hS1mem hS2mem hB1mem hB2mem hQ1glue hQ2glue
   exact ⟨Mdl.Y, Mdl.grp, Mdl.lie, Mdl.T0, Mdl.M1, Mdl.M2, Mdl.pair, iso⟩
 

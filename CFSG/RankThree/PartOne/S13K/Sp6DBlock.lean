@@ -443,7 +443,7 @@ theorem CommTorD.symm {p : ℕ} {m : AutV K} (h : CommTorD p m) : CommTorD p m.s
   have hm := h x hx hx01
   refine LinearEquiv.ext fun v => ?_
   have h1 := congrArg (fun f : AutV K => f (m.symm v)) hm
-  simp only [LinearEquiv.mul_apply, LinearEquiv.apply_symm_apply] at h1
+  simp only [mul_apply_eq_comp, LinearEquiv.apply_symm_apply] at h1
   change m.symm (torusEquiv x v) = torusEquiv x (m.symm v)
   rw [LinearEquiv.symm_apply_eq, ← h1]
 
@@ -455,7 +455,7 @@ theorem CommTorD.sg_two {p : ℕ} {m : AutV K} (h : CommTorD p m) {ζ : (Qext K)
   have hm := h ![ζ, ζ, 1] hx (by simp)
   have hfix : torusEquiv (![ζ, ζ, 1] : Fin 3 → (Qext K)ˣ) (m (sg 2 a)) = m (sg 2 a) := by
     have := congrArg (fun f : AutV K => f (sg 2 a)) hm
-    simp only [LinearEquiv.mul_apply, torusEquiv_sg] at this
+    simp only [mul_apply_eq_comp, torusEquiv_sg] at this
     simpa using this.symm
   have hne : ((ζ : (Qext K)ˣ) : Qext K) - 1 ≠ 0 := by
     intro h0
@@ -532,7 +532,7 @@ theorem CommTorD.smul {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ Nat.
       rw [torusEquiv_U (by simp) hmu]
       simp [hxu]
     have := congrArg (fun f : AutV K => f u) hm
-    simp only [LinearEquiv.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [h1, h2] at this
     exact this
   have hspan := span_roots_eq_top (K := K) hp hp2 hpq

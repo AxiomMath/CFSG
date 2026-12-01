@@ -101,8 +101,8 @@ theorem false_of_twinE4 {K : Subgroup X} {t : X} (hΩ : HypOmegaGen (CoreAssembl
     (fun h => htN (MonoidHom.mem_ker.mpr h))
   have hNq_le : N'.map f ≤ Subgroup.centralizer ({f t} : Set Q) := by
     rintro _ ⟨m, hm, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp (hN'C hm)]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hN'C hm)).map f
   have hkey : ∀ q ∈ Subgroup.centralizer ({f t} : Set Q), ∀ y ∈ N'.map f,
       q * y * q⁻¹ ∈ N'.map f := by
     intro q hq' y hy
@@ -150,8 +150,8 @@ theorem false_of_twinE4 {K : Subgroup X} {t : X} (hΩ : HypOmegaGen (CoreAssembl
       · obtain ⟨a, ha, rfl⟩ := hCQ q hq'
         exact ⟨a, ha, rfl⟩
       · rintro _ ⟨a, ha, rfl⟩
-        rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-          Subgroup.mem_centralizer_singleton_iff.mp ha]
+        rw [Subgroup.mem_centralizer_singleton_iff]
+        exact (Subgroup.mem_centralizer_singleton_iff.mp ha).map f
     rw [heq]
     exact hCt2.map f
   exact hM2 (f t) hft hCQ2

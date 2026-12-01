@@ -565,7 +565,7 @@ theorem slw_nT6 (h0 h1 h2 h3 h4 h5 : ℕ) (a : Fin 6 → ℕ) (ha : ∀ t, a t <
     ⟨a 4, ha 4, _, _, ⟨a 5, ha 5, _, _, ⟨rfl, rfl⟩, rfl, rfl⟩, rfl, rfl⟩, rfl, rfl⟩, rfl, rfl⟩,
     rfl, rfl⟩, ?_, ?_⟩
   · simp only [nfP, mul_assoc, mul_one]
-    all_goals rfl
+    rfl
   · simp only [cd5, List.length_cons, List.length_nil]
     ring
 
@@ -580,7 +580,7 @@ theorem slw_tall6 {h0 h1 h2 h3 h4 h5 : ℕ} {X : M9} {i : ℕ}
     interval_cases t
     all_goals first | exact ha0 | exact ha1 | exact ha2 | exact ha3 | exact ha4 | exact ha5
   · simp only [nfP, mul_assoc, mul_one]
-    all_goals rfl
+    rfl
   · simp only [cd5, List.length_cons, List.length_nil]
     change _ = a0 * 3125 + a1 * 625 + a2 * 125 + a3 * 25 + a4 * 5 + a5
     ring
@@ -594,7 +594,7 @@ theorem slw_prodW6 (h0 h1 h2 h3 h4 h5 : ℕ) (o : List ℕ) : prodW [h0, h1, h2,
       (ordMat 5 9 13 117 h5 ^ (tl (tl (tl (tl (tl o))))).getD 0 0 * 1))))) := rfl
   rw [e]
   simp only [slw_tl, nfP, ex, mul_one, mul_assoc]
-  all_goals rfl
+  rfl
 
 end ChkW
 
@@ -1543,7 +1543,7 @@ theorem chkW_sound {L9 H9 CM9 RM9 ONE9 LV9 HV9 : Nat} {hwm : List Nat} {c0 : Nat
                 ordMat 5 9 13 117 h0) := by
           rw [hc1.2]
           simp only [Matrix.vecMul_vecMul, Matrix.mul_assoc]
-          all_goals rfl
+          rfl
         rw [heq] at hd
         exact hd
       · refine ⟨1, by decide, ?_⟩
@@ -1555,7 +1555,7 @@ theorem chkW_sound {L9 H9 CM9 RM9 ONE9 LV9 HV9 : Nat} {hwm : List Nat} {c0 : Nat
                 ordMat 5 9 13 117 h1) := by
           rw [hc2.2]
           simp only [Matrix.vecMul_vecMul, Matrix.mul_assoc]
-          all_goals rfl
+          rfl
         rw [heq] at hd
         exact hd
 

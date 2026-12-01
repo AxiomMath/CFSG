@@ -210,28 +210,32 @@ theorem exists_kill_set_twistedE6_two {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 �
   have hT := card_twistedTorus6 (L := L) hFr hq_ne hw0
   have hdvdX := twistedTorus6_card_mul_dvd (L := L) Fr e6HRReflProd
   rw [hT] at hdvdX
-  set v := padicValNat 3 (ℓ ^ f + 1) with hv
+  set v := multiplicity 3 (ℓ ^ f + 1) with hv
   have hn0 : Nat.card X ≠ 0 := by rw [← hcardX]; exact mul_ne_zero hr0 hm0
   have h3pow : 3 ^ (6 * v + 4) ∣ Nat.card X := by
     refine Dvd.dvd.trans ?_ hdvdX
-    have h1 : 3 ^ v ∣ ℓ ^ f + 1 := pow_padicValNat_dvd
+    have h1 : 3 ^ v ∣ ℓ ^ f + 1 := by
+      simpa only [hv] using pow_multiplicity_dvd 3 (ℓ ^ f + 1)
     have h2 : 3 ^ (6 * v) ∣ (ℓ ^ f + 1) ^ 6 := by
       rw [mul_comm, pow_mul]
       exact pow_dvd_pow_of_dvd h1 6
     have h3 : 3 ^ 4 ∣ 51840 := by norm_num
     rw [pow_add]
     exact mul_dvd_mul h2 h3
-  have hvX : 6 * v + 4 ≤ padicValNat 3 (Nat.card X) := (padicValNat_dvd_iff_le hn0).1 h3pow
-  have hvsplit : padicValNat 3 (Nat.card X) =
-      padicValNat 3 (Y.relIndex X) + padicValNat 3 (Nat.card ↥(Y ⊓ X)) := by
-    rw [← hcardX, padicValNat.mul hr0 hm0]
-  have hvr : padicValNat 3 (Y.relIndex X) ≤ 1 := by
+  have hvX : 6 * v + 4 ≤ multiplicity 3 (Nat.card X) :=
+    (multiplicity_dvd_iff_le (p := 3) hn0).1 h3pow
+  have hvsplit : multiplicity 3 (Nat.card X) =
+      multiplicity 3 (Y.relIndex X) + multiplicity 3 (Nat.card ↥(Y ⊓ X)) := by
+    rw [← hcardX, Nat.multiplicity_mul (p := 3) hr0 hm0]
+  have hvr : multiplicity 3 (Y.relIndex X) ≤ 1 := by
     rcases (Nat.dvd_prime Nat.prime_three).1 hrel with h | h
     · rw [h]; simp
-    · rw [h, padicValNat_self]
-  have hvJ : padicValNat 3 (Nat.card J) = 6 * v + 3 := by
-    rw [card_graphFixedRootGroup_E6 hℓ hf hK σ.toRingHom hσ',
-      padicValNat_three_ordTwistedE6_of_mod_two hq1 hq3]
+    · rw [h, Nat.Prime.multiplicity_self]
+  have hvJ : multiplicity 3 (Nat.card J) = 6 * v + 3 := by
+    rw [card_graphFixedRootGroup_E6 hℓ hf hK σ.toRingHom hσ']
+    have h := padicValNat_three_ordTwistedE6_of_mod_two (q := ℓ ^ f) hq1 hq3
+    simp only [Nat.padicValNat_def] at h
+    rw [h, ← hv]
   set Z : Subgroup (ModGL TwistTag.E6.tag L) := (X ⊓ Y).map fc with hZdef
   have hZr : Z ≤ ι.range := by
     rintro _ ⟨x, hx, rfl⟩
@@ -255,8 +259,8 @@ theorem exists_kill_set_twistedE6_two {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 �
     rw [hrange]
     exact (Subgroup.mem_inf.1 (hB1 hb)).1
   · rintro _ ⟨b, hb, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-    exact congrArg fc (Subgroup.mem_centralizer_singleton_iff.1 (hB2 hb))
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.1 (hB2 hb)).map fc
   · exact Finite.of_surjective (fc.subgroupMap B) (fc.subgroupMap_surjective B)
   · rintro _ ⟨b, hb, rfl⟩
     rw [← map_pow, hB4 b hb, map_one]

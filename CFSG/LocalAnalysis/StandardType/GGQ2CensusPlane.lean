@@ -47,7 +47,7 @@ private lemma cpl_orient_apply {t : ℕ} (e : PlaneRaw.V t) (v : PlaneRaw.V t) (
 private lemma cpl_orient_mul_self {t : ℕ} (e : PlaneRaw.V t) :
     PlaneRaw.orientEquiv t e * PlaneRaw.orientEquiv t e = 1 := by
   ext w k
-  simp only [LinearEquiv.mul_apply, PlaneRaw.orientEquiv, LinearEquiv.piCongrRight_apply]
+  simp only [mul_apply_eq_comp, PlaneRaw.orientEquiv, LinearEquiv.piCongrRight_apply]
   split_ifs <;> simp
 
 private lemma cpl_orient_inv {t : ℕ} (e : PlaneRaw.V t) :
@@ -73,7 +73,7 @@ private lemma cpl_swapTwist_apply {t : ℕ} (e : PlaneRaw.V t) {i j : Fin t} (hi
       else if k = j then cplSign e i * cplSign e j * v i
       else v k := by
   rw [PlaneRaw.swapTwist, cpl_orient_inv]
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   simp only [cpl_orient_apply, cpl_swapEquiv_apply]
   by_cases hki : k = i
   · subst hki
@@ -117,7 +117,7 @@ private lemma cpl_swap_mul_neg_apply {t : ℕ} (i j : Fin t) (hij : i ≠ j) (v 
     (k : Fin t) :
     (PlaneRaw.swapEquiv t i j * PlaneRaw.negEquiv t i * PlaneRaw.negEquiv t j) v k =
       if k = i then -v j else if k = j then -v i else v k := by
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, cpl_swapEquiv_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, cpl_swapEquiv_apply]
   simp only [cpl_negEquiv_apply]
   by_cases hki : k = i
   · subst hki

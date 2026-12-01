@@ -63,7 +63,7 @@ theorem ker_mul_self (hQ : (polarBilin Q).Nondegenerate) [Nontrivial V]
   obtain ⟨c, hc⟩ := mem_scalars.mp hz
   have hcc := scalar_sq hQ (orthDerived_le z.2) hc
   refine Subtype.ext (LinearEquiv.ext fun v => ?_)
-  rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hc v, hc, smul_smul, hcc, one_smul]
+  rw [Subgroup.coe_mul, mul_apply_eq_comp, hc v, hc, smul_smul, hcc, one_smul]
   rfl
 
 theorem exists_smul_of_map_eq (hQ : (polarBilin Q).Nondegenerate) [Nontrivial V]
@@ -75,7 +75,7 @@ theorem exists_smul_of_map_eq (hQ : (polarBilin Q).Nondegenerate) [Nontrivial V]
   obtain ⟨c, hc⟩ := mem_scalars.mp hz
   refine ⟨c, scalar_sq hQ (orthDerived_le (m' * m⁻¹).2) hc, fun v => ?_⟩
   have := hc ((m : V ≃ₗ[K] V) v)
-  rwa [Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply,
+  rwa [Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp,
     LinearEquiv.inv_apply_apply'] at this
 
 theorem exists_smul_of_mem_ker (hQ : (polarBilin Q).Nondegenerate)
@@ -157,7 +157,7 @@ theorem quat_rels (hYY : Y * Y = X * X) (hYX : Y * X * (Y * X) = X * X) {v : V}
   have hXX : X (X v) = -v := hρ
   have hYY' : Y (Y v) = -v := by
     have := LinearEquiv.congr_fun hYY v
-    rw [LinearEquiv.mul_apply] at this
+    rw [mul_apply_eq_comp] at this
     rw [this]
     exact hρ
   refine ⟨hXX, hYY', ?_⟩
@@ -171,7 +171,7 @@ theorem quat_rels (hYY : Y * Y = X * X) (hYX : Y * X * (Y * X) = X * X) {v : V}
     apply Y.injective
     rw [LinearEquiv.apply_inv_apply', map_neg, hYY', neg_neg]
   have := LinearEquiv.congr_fun hYX' v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hYinv, map_neg] at this
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hYinv, map_neg] at this
   exact this
 
 theorem false_of_moved (h2 : (2 : K) ≠ 0) (hYY : Y * Y = X * X)

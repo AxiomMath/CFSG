@@ -212,13 +212,13 @@ theorem exists_fixed_ker_ne_zero {x c : Module.End (ZMod 2) V} (hx : x ^ 13 = 1)
   obtain ⟨v, hv⟩ : ∃ v, v = ((1 : Module.End (ZMod 2) V) - N) v₀ := ⟨_, rfl⟩
   rw [← hv] at hv₀
   have hNv : N v = 0 := by
-    rw [hv, ← Module.End.mul_apply, mul_sub, mul_one, hNN, sub_self, LinearMap.zero_apply]
+    rw [hv, ← mul_apply_eq_comp, mul_sub, mul_one, hNN, sub_self, LinearMap.zero_apply]
   have htr := congrArg (fun f : Module.End (ZMod 2) V => f v) (sum_xp_trace hx hcx)
-  simp only [LinearMap.add_apply, Module.End.one_apply, Module.End.mul_apply, ← hN] at htr
+  simp only [LinearMap.add_apply, one_apply_eq_self, mul_apply_eq_comp, ← hN] at htr
   have hNcv : N (c v) = 0 := by
-    rw [← Module.End.mul_apply, ← hcN, Module.End.mul_apply, hNv, map_zero]
+    rw [← mul_apply_eq_comp, ← hcN, mul_apply_eq_comp, hNv, map_zero]
   have hNc2v : N ((c ^ 2) v) = 0 := by
-    rw [← Module.End.mul_apply, ← hc2N, Module.End.mul_apply, hNv, map_zero]
+    rw [← mul_apply_eq_comp, ← hc2N, mul_apply_eq_comp, hNv, map_zero]
   rw [hNcv, hNc2v, add_zero, add_zero, LinearMap.sum_apply] at htr
   obtain ⟨T, hT⟩ : ∃ T : Module.End (ZMod 2) V, T = 1 + c + c ^ 2 := ⟨_, rfl⟩
   rw [← hT] at htr
@@ -228,7 +228,7 @@ theorem exists_fixed_ker_ne_zero {x c : Module.End (ZMod 2) V} (hx : x ^ 13 = 1)
     apply hv₀
     rw [← htr]
     refine Finset.sum_eq_zero fun k hk => ?_
-    simp only [Module.End.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [hall k hk, map_zero]
   have hcT : c * T = T := by
     rw [hT, mul_add, mul_add, mul_one, ← pow_two, ← pow_succ', hc]
@@ -236,9 +236,9 @@ theorem exists_fixed_ker_ne_zero {x c : Module.End (ZMod 2) V} (hx : x ^ 13 = 1)
   have hNT : N * T = T * N := by
     rw [hT, mul_add, mul_add, add_mul, add_mul, mul_one, one_mul, ← hcN, hc2N]
   refine ⟨T (xp x (-k) v), hk, ?_, ?_⟩
-  · rw [← Module.End.mul_apply, ← Module.End.mul_apply, hNT, mul_assoc, hNxp,
-      Module.End.mul_apply, hNv, map_zero]
-  · rw [← Module.End.mul_apply, hcT]
+  · rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, hNT, mul_assoc, hNxp,
+      mul_apply_eq_comp, hNv, map_zero]
+  · rw [← mul_apply_eq_comp, hcT]
 
 theorem sixteen_le_card_fixed [Finite V] {x c : Module.End (ZMod 2) V} (hx : x ^ 13 = 1)
     (hc : c ^ 3 = 1) (hcx : c * x = x ^ 3 * c) (hx1 : x ≠ 1) :
@@ -252,7 +252,7 @@ theorem sixteen_le_card_fixed [Finite V] {x c : Module.End (ZMod 2) V} (hx : x ^
   have memW : ∀ y : V, y ∈ W ↔ N y = 0 ∧ c y = y := by
     intro y
     rw [hW, Submodule.mem_inf, LinearMap.mem_ker, LinearMap.mem_ker, LinearMap.sub_apply,
-      Module.End.one_apply, sub_eq_zero]
+      one_apply_eq_self, sub_eq_zero]
   have hwW : w ∈ W := (memW w).mpr ⟨hNw, hcw⟩
   obtain ⟨u, hu⟩ : ∃ u, u = rz x u0 := ⟨_, rfl⟩
   have hcu : c * u = u * c := by
@@ -271,7 +271,7 @@ theorem sixteen_le_card_fixed [Finite V] {x c : Module.End (ZMod 2) V} (hx : x ^
   have hu5 : ∀ y ∈ W, (u ^ 5) y = y := by
     intro y hy
     have h := congrArg (fun f : Module.End (ZMod 2) V => f y) (mul_geom_sum u 5)
-    simp only [hgeom, LinearMap.sub_apply, Module.End.one_apply, Module.End.mul_apply,
+    simp only [hgeom, LinearMap.sub_apply, one_apply_eq_self, mul_apply_eq_comp,
       ((memW y).mp hy).1, map_zero] at h
     exact (sub_eq_zero.mp h.symm)
   have hufix : ∀ y ∈ W, u y = y → y = 0 := by
@@ -280,7 +280,7 @@ theorem sixteen_le_card_fixed [Finite V] {x c : Module.End (ZMod 2) V} (hx : x ^
       intro i
       induction i with
       | zero => rfl
-      | succ i ih => rw [pow_succ, Module.End.mul_apply, huy, ih]
+      | succ i ih => rw [pow_succ, mul_apply_eq_comp, huy, ih]
     have h := congrArg (fun f : Module.End (ZMod 2) V => f y) hgeom
     simp only [LinearMap.sum_apply, hpow, Finset.sum_const, Finset.card_range,
       five_nsmul] at h
@@ -290,17 +290,17 @@ theorem sixteen_le_card_fixed [Finite V] {x c : Module.End (ZMod 2) V} (hx : x ^
     intro y hy
     obtain ⟨hNy, hcy⟩ := (memW y).mp hy
     refine (memW _).mpr ⟨?_, ?_⟩
-    · rw [← Module.End.mul_apply, hNu, LinearMap.zero_apply]
-    · rw [← Module.End.mul_apply, hcu, Module.End.mul_apply, hcy]
+    · rw [← mul_apply_eq_comp, hNu, LinearMap.zero_apply]
+    · rw [← mul_apply_eq_comp, hcu, mul_apply_eq_comp, hcy]
   have huW' : ∀ (i : ℕ), ∀ y ∈ W, (u ^ i) y ∈ W := by
     intro i
     induction i with
     | zero => intro y hy; exact hy
-    | succ i ih => intro y hy; rw [pow_succ, Module.End.mul_apply]; exact ih _ (huW y hy)
+    | succ i ih => intro y hy; rw [pow_succ, mul_apply_eq_comp]; exact ih _ (huW y hy)
   have hleft : ∀ y : W, (u ^ 4) (u y) = y := fun y => by
-    rw [← Module.End.mul_apply, ← pow_succ, hu5 y y.2]
+    rw [← mul_apply_eq_comp, ← pow_succ, hu5 y y.2]
   have hright : ∀ y : W, u ((u ^ 4) y) = y := fun y => by
-    rw [← Module.End.mul_apply, ← pow_succ', hu5 y y.2]
+    rw [← mul_apply_eq_comp, ← pow_succ', hu5 y y.2]
   let σ : Equiv.Perm W :=
     { toFun := fun y => ⟨u y, huW y y.2⟩
       invFun := fun y => ⟨(u ^ 4) y, huW' 4 y y.2⟩
@@ -313,7 +313,7 @@ theorem sixteen_le_card_fixed [Finite V] {x c : Module.End (ZMod 2) V} (hx : x ^
     | zero => intro y; rfl
     | succ i ih =>
       intro y
-      rw [pow_succ', Equiv.Perm.mul_apply, pow_succ', Module.End.mul_apply, ← ih, hσ]
+      rw [pow_succ', Equiv.Perm.mul_apply, pow_succ', mul_apply_eq_comp, ← ih, hσ]
   have hσ5 : σ ^ 5 = 1 := by
     ext y
     rw [hσpow, hu5 y y.2]

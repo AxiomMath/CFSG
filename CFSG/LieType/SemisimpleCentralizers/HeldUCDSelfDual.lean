@@ -94,8 +94,8 @@ theorem hW_nondeg (H : PrimaryHyp τ s m F a b) {f : L[X]} (hf : f ∈ F)
   inv_mem' := by
     intro g hg x y
     have e1 : ∀ z : Vf s b F f, g.1 (g⁻¹.1 z) = z := fun z => by
-      rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+        one_apply_eq_self]
     have h := hg (g⁻¹.1 x) (g⁻¹.1 y)
     rw [e1, e1] at h
     exact h.symm

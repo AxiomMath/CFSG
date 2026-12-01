@@ -130,7 +130,7 @@ theorem tw6_exists_big {p : ℕ} [Fact p.Prime] {k : Type} [Field k] [CharP k p]
       · exact hB
       · exact absurd hS h0
 
-theorem tw6_big_normal {k : Type} [Field k] [CharP k 3] [IsAlgClosed k] [Fact (Nat.Prime 3)]
+theorem tw6_big_normal {k : Type} [Field k] [CharP k 3] [IsAlgClosed k]
     (hk : letI := ZMod.algebra k 3; Algebra.IsAlgebraic (ZMod 3) k)
     (hdec : ∀ g ∈ fixedPointsIn (adjointGroup TwistTag.E6.tag k)
         (frobTwistGL TwistTag.E6.tag k 3 1 (diagramMap TwistTag.E6 k)),
@@ -263,14 +263,14 @@ theorem tw6_component (hZ : Subgroup.center (twistedE6Group 3 1) = ⊥) {z : twi
     constructor
     · rintro ⟨c, hc, rfl⟩
       refine ⟨hrange ▸ ⟨c, rfl⟩, ?_⟩
-      have := congrArg Φ hc
-      simpa [map_mul] using this
+      rw [hx_def]
+      exact hc.map Φ
     · rintro ⟨hyH, hyx⟩
       rw [← hrange] at hyH
       obtain ⟨c, rfl⟩ := hyH
       refine ⟨c, ?_, rfl⟩
-      apply hΦinj
-      simpa [map_mul] using hyx
+      apply Commute.of_map hΦinj
+      rwa [hx_def] at hyx
   obtain ⟨w, E, hEq, hEY, hnorm⟩ := tw6_big_normal hk' hdec (hΦR z) hx2 hx1
   exact tw6_transport Φ hΦinj hmap w hEY hnorm hEq
 

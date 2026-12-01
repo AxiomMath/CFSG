@@ -27,7 +27,7 @@ private lemma k330c_eq_zero_of_mem_inf_ker {F : Type*} [Field F] {V : Type*} [Ad
       LinearMap.ker ((r : V →ₗ[F] V) - 1) = ⊥)
     {w : V} (hw : w ∈ W) (hgw : g w = w) : w = 0 := by
   have hker : w ∈ LinearMap.ker ((g : V →ₗ[F] V) - 1) := by
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     exact hgw
   have hmem : w ∈ LinearMap.ker ((g : V →ₗ[F] V) - 1) ⊓
       LinearMap.ker ((r : V →ₗ[F] V) - 1) := ⟨hker, by rw [← hW]; exact hw⟩
@@ -71,18 +71,18 @@ theorem psu_no_e9c7 {F : Type*} [Field F] [Finite F] {V : Type*} [AddCommGroup V
   have hWx : ∀ w ∈ W, x w ∈ W := by
     intro w hw
     rw [hW] at hw ⊢
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hw ⊢
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hw ⊢
     have hcommx : (r : V →ₗ[F] V) (x w) = x ((r : V →ₗ[F] V) w) := by
       have h := congrArg (fun f : V ≃ₗ[F] V => f w) hxr
-      simpa [LinearEquiv.mul_apply] using h.symm
+      simpa [mul_apply_eq_comp] using h.symm
     rw [hcommx, hw]
   have hWy : ∀ w ∈ W, y w ∈ W := by
     intro w hw
     rw [hW] at hw ⊢
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hw ⊢
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hw ⊢
     have hcommy : (r : V →ₗ[F] V) (y w) = y ((r : V →ₗ[F] V) w) := by
       have h := congrArg (fun f : V ≃ₗ[F] V => f w) hyr
-      simpa [LinearEquiv.mul_apply] using h.symm
+      simpa [mul_apply_eq_comp] using h.symm
     rw [hcommy, hw]
   have hfx1 : ∀ w ∈ W, x w = w → w = 0 :=
     fun w hw hxw => k330c_eq_zero_of_mem_inf_ker x r W hW hxchain.2.2 hw hxw

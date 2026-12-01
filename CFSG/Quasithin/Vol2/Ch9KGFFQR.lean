@@ -93,7 +93,8 @@ theorem rk_le_add {L E : Subgroup G} (hL : Group.IsPerfect ↥L)
     rw [hker]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
   unfold rk at hrange ⊢
-  rw [hcard, padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', hkerc]
+  simp only [Nat.padicValNat_def] at hrange ⊢
+  rw [hcard, Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', hkerc]
   exact Nat.add_le_add_right hrange _
 
 end Reduction

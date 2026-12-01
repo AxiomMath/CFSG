@@ -152,7 +152,7 @@ theorem commute_of_commutator_central {K : Subgroup X} (hperf : Group.IsPerfect 
           _ = ⁅(b : X), r⁆ * (a : X) * (a : X)⁻¹ * ⁅(a : X), r⁆ := by rw [h1]
           _ = ⁅(b : X), r⁆ * ⁅(a : X), r⁆ := by group
           _ = ⁅(a : X), r⁆ * ⁅(b : X), r⁆ := h2 }
-  have hker : commutator K ≤ ψ.ker := Abelianization.commutator_subset_ker ψ
+  have hker : commutator K ≤ ψ.ker := Group.Abelianization.commutator_le_ker ψ
   rw [Group.isPerfect_def.mp hperf] at hker
   intro y hy
   have h0 : ψ ⟨y, hy⟩ = 1 := MonoidHom.mem_ker.mp (hker (mem_top _))

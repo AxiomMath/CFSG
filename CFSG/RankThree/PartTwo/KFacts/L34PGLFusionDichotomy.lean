@@ -38,7 +38,7 @@ private theorem pglSylow_le_stab (hk : Nat.card k = 4) :
       _ = MulAut.conj (aP u) * xDiag u := by rw [h]
   · change yInn ∈
       Subgroup.centralizer ({MulAut.conj (aP u)} : Set (MulAut (projectiveSL 3 k)))
-    rw [Subgroup.mem_centralizer_singleton_iff, yInn, ← map_mul, ← map_mul,
+    rw [Subgroup.mem_centralizer_singleton_iff, yInn, Commute, SemiconjBy, ← map_mul, ← map_mul,
       commute_of_mem_eZero hk aP_mem_eZero bP_mem_eZero]
 
 private theorem factorization_card_stab (hk : Nat.card k = 4) (hu : u ≠ 1) :

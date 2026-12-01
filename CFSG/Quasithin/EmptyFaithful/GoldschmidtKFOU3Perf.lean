@@ -16,7 +16,7 @@ theorem le_of_isPerfect_of_index_two {G : Type*} [Group G] {N P : Subgroup G}
   let f : P →* G ⧸ N := (QuotientGroup.mk' N).comp P.subtype
   have : Group.IsPerfect f.range := Group.IsPerfect.range f
   have : IsMulCommutative f.range := inferInstance
-  have : Subsingleton f.range := inferInstance
+  have : Subsingleton f.range := Group.IsPerfect.subsingleton_of_isMulCommutative (G := f.range)
   intro x hx
   have hfx : f ⟨x, hx⟩ = 1 :=
     congrArg Subtype.val (Subsingleton.elim (f.rangeRestrict ⟨x, hx⟩) 1)

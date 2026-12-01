@@ -23,7 +23,7 @@ theorem pow_pred_eq_one_of_diag {L : Fin 3 → Submodule (ZMod p) (Fin 3 → ZMo
     intro i w hw
     by_cases hw0 : w = 0
     · rw [hw0, Matrix.mulVec_zero]
-    have hspan := (finrank_eq_one_iff_of_nonzero' (⟨w, hw⟩ : L i)
+    have hspan := (finrank_eq_one_iff_of_ne_zero' (⟨w, hw⟩ : L i)
       (fun h0 => hw0 (congrArg Subtype.val h0))).1 (hL1 i)
     obtain ⟨c, hc⟩ := hspan ⟨(A : Matrix (Fin 3) (Fin 3) (ZMod p)) *ᵥ w, hA i w hw⟩
     have hcw : (A : Matrix (Fin 3) (Fin 3) (ZMod p)) *ᵥ w = c • w := by

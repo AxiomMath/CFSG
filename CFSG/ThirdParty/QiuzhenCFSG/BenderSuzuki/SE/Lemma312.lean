@@ -862,7 +862,7 @@ public theorem centralizer_comap_quotient_eq_of_odd_kernel
         rw [← horder]
         exact orderOf_dvd_natCard cK
       exact hKodd.not_two_dvd_nat hdvd
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hcdef : x * u0 * x⁻¹ * u0⁻¹ = 1 := by
       simpa [c] using hcOne
     have h := congrArg (fun z : G ↦ z * u0 * x) hcdef
@@ -968,6 +968,7 @@ private theorem lemma312_conjugates_eq_inv_of_fixedPoint_free_involution
           _ = n * (y * n * y) := by rw [hy2]; simp
   have hdC : d ∈ Subgroup.centralizer ({y} : Set H) := by
     apply Subgroup.mem_centralizer_singleton_iff.mpr
+    rw [commute_iff_eq]
     have hmul := congrArg (fun t : H => t * y) hd_fix
     simpa [mul_assoc] using hmul.symm
   have hd_bot : d ∈ (N ⊓ Subgroup.centralizer ({y} : Set H)) := ⟨hdN, hdC⟩

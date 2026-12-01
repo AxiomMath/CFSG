@@ -292,13 +292,13 @@ theorem map_component_eq_su6Levi_of_conj_thetaSL2_pow
           ((φ x : twistedE6RootGroup K σ) : ModGL TwistTag.E6.tag K) =
           ((φ x : twistedE6RootGroup K σ) : ModGL TwistTag.E6.tag K) *
             (z : ModGL TwistTag.E6.tag K) := congrArg Subtype.val h
-      simpa only [hφx] using hz
+      simpa only [hφx, commute_iff_eq] using hz
     · intro h
       apply Subtype.ext
       change (z : ModGL TwistTag.E6.tag K) * ((φ x : twistedE6RootGroup K σ) :
         ModGL TwistTag.E6.tag K) = ((φ x : twistedE6RootGroup K σ) :
         ModGL TwistTag.E6.tag K) * (z : ModGL TwistTag.E6.tag K)
-      simpa only [hφx] using h
+      simpa only [hφx, commute_iff_eq] using h
   have hcomp : CFSG.Open.IsComponentOf (L.map φ.toMonoidHom)
       (Subgroup.centralizer ({φ x} : Set (twistedE6RootGroup K σ))) := by
     have h := CFSG.isComponentOf_map_mulEquiv φ hL

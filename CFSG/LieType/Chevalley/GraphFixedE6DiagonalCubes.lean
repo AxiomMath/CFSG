@@ -20,7 +20,7 @@ theorem list_prod_map_torusElt_hVec
   induction l with
   | nil => simp
   | cons i l ih =>
-    rw [List.map_cons, List.prod_cons, Units.val_mul, Module.End.mul_apply, ih, torusElt_hVec]
+    rw [List.map_cons, List.prod_cons, Units.val_mul, mul_apply_eq_comp, ih, torusElt_hVec]
 
 theorem list_prod_map_torusElt_rootVec
     (l : List (Fin τ.rank)) (s : Fin τ.rank → Kˣ)
@@ -31,7 +31,7 @@ theorem list_prod_map_torusElt_rootVec
   induction l with
   | nil => simp
   | cons i l ih =>
-    simp only [List.map_cons, List.prod_cons, Units.val_mul, Module.End.mul_apply, ih, map_smul,
+    simp only [List.map_cons, List.prod_cons, Units.val_mul, mul_apply_eq_comp, ih, map_smul,
       torusElt_rootVec _ _ hα, smul_smul]
     rw [mul_comm]
 

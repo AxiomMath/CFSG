@@ -209,6 +209,7 @@ theorem typeStar_signed_degrees {G : Type} [Group G] [Fintype G] {n : ℕ} {S : 
   obtain ⟨F', hF', hF'fin, A', ρ', hdata⟩ := actual_simple_layer_matrix_data n hn S fS hindex t
     (orderOf_t fS hn ht) hnonab hcentral hnc p f hp hpodd hf hmodel
   have h2part : 2 ^ padicValNat 2 ((p ^ f) ^ 2 - 1) = modulus n := by
+    rw [Nat.padicValNat_def]
     have h := hdata.two_part
     rw [hdata.field_card, Nat.factorization_def _ Nat.prime_two] at h
     rw [h]

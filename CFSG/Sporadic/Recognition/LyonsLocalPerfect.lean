@@ -246,7 +246,7 @@ theorem exists_x₁_mul_mem_commutator (D : LyData G t ρ) (S : LyStd ρ x₁ x�
       (m : G) * (x₂ : G) = (x₂ : G) * (m : G) →
       (s : G) * (m : G) * (s : G)⁻¹ ∈ centralizer ({(x₁ : G)} : Set G) := by
     intro m hm
-    rw [mem_centralizer_singleton_iff]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq]
     have e1 : (s : G) * (m : G) * (s : G)⁻¹ * (x₁ : G) =
         (s : G) * ((m : G) * (x₂ : G)) * (s : G)⁻¹ := by
       calc (s : G) * (m : G) * (s : G)⁻¹ * (x₁ : G)

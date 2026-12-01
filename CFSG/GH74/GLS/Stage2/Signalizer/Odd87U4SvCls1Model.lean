@@ -186,7 +186,7 @@ theorem isU4_U {c : K} (hc : h.bar c = -c) : IsU4 h (u4U c : Matrix (Fin 4) (Fin
   refine ⟨?_, ?_⟩
   · ext i j
     fin_cases i <;> fin_cases j <;> u4_norm
-    all_goals simp [hc]
+    simp [hc]
   · rw [Matrix.det_succ_row_zero]
     simp [u4U, Fin.sum_univ_succ, Matrix.det_succ_row_zero, Matrix.submatrix, Fin.succAbove]
 
@@ -194,7 +194,7 @@ theorem isU4_L {c : K} (hc : h.bar c = -c) : IsU4 h (u4L c : Matrix (Fin 4) (Fin
   refine ⟨?_, ?_⟩
   · ext i j
     fin_cases i <;> fin_cases j <;> u4_norm
-    all_goals simp [hc]
+    simp [hc]
   · rw [Matrix.det_succ_row_zero]
     simp [u4L, Fin.sum_univ_succ, Matrix.det_succ_row_zero, Matrix.submatrix, Fin.succAbove]
 

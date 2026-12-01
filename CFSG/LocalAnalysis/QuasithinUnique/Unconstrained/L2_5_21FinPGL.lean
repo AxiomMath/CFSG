@@ -127,10 +127,10 @@ theorem HasTorus.map {J : Subgroup Y} {s : Y} (h : HasTorus J s) (φ : Y ≃* Y)
       constructor
       · intro hy
         have := congrArg φ.symm hy
-        simpa using this
+        simpa [Commute, SemiconjBy] using this
       · intro hy
         have := congrArg φ hy
-        simpa using this
+        simpa [Commute, SemiconjBy] using this
     rw [hcent, hC, Subgroup.map_sup, MonoidHom.map_zpowers]
     rfl
 

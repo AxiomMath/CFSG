@@ -124,7 +124,7 @@ theorem modOrthL2_exists_ne_one (hcls : Function.Injective cls)
   refine ⟨α ⟨ℓ, hℓ⟩, fun h1 => hne ?_⟩
   let v : ↥Q := ⟨ℓ * q * ℓ⁻¹, (Subgroup.mem_normalizer_iff.mp (hLQ hℓ) q).mp hq⟩
   have h2 := hact ⟨ℓ, hℓ⟩ ⟨q, hq⟩ v rfl
-  rw [h1, Module.End.one_apply] at h2
+  rw [h1, one_apply_eq_self] at h2
   have h3 : q = ℓ * q * ℓ⁻¹ := congrArg Subtype.val (hcls (Multiplicative.toAdd.injective h2))
   calc q * ℓ = ℓ * q * ℓ⁻¹ * ℓ := by rw [← h3]
     _ = ℓ * q := inv_mul_cancel_right _ _

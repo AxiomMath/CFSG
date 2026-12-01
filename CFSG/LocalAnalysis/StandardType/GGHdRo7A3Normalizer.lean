@@ -37,12 +37,12 @@ private theorem hdRo7A3NormAux_permHom {p m : ℕ} [Fact p.Prime] {V : Type} [Ad
     refine a3P_ext hfr (a := Φ (σ * τ)) (b := Φ σ * Φ τ) (σ := σ * τ)
       (hΦ (σ * τ)).1 (hΦ (σ * τ)).2 ?_ ?_
     · intro u hu
-      rw [LinearEquiv.mul_apply, (hΦ τ).1 u hu]
+      rw [mul_apply_eq_comp, (hΦ τ).1 u hu]
       rw [(hΦ σ).1 _ (a3Aug_perm hu τ.symm)]
       apply congrArg θ
       funext i
       rfl
-    · rw [LinearEquiv.mul_apply, (hΦ τ).2, (hΦ σ).2]
+    · rw [mul_apply_eq_comp, (hΦ τ).2, (hΦ σ).2]
   exact ⟨{ toFun := Φ, map_one' := hone, map_mul' := hmul }, fun σ => (hΦ σ).1,
     fun σ => (hΦ σ).2⟩
 
@@ -81,7 +81,7 @@ private theorem hdRo7A3NormAux_inner {p m : ℕ} [Fact p.Prime] {V : Type} [AddC
       rw [map_mul Φ]; group
     have h2 : (a * Φ (σ * τ) * a⁻¹) (θ u) =
         θ (fun i => u (((κ σ) * (κ τ)).symm i)) := by
-      rw [hfac, LinearEquiv.mul_apply, (hκ τ).1 u hu]
+      rw [hfac, mul_apply_eq_comp, (hκ τ).1 u hu]
       rw [(hκ σ).1 (fun i => u ((κ τ).symm i)) (a3Aug_perm hu (κ τ).symm)]
       apply congrArg θ
       funext i
@@ -182,7 +182,7 @@ private theorem hdRo7A3NormAux_centralizer {p m : ℕ} [Fact p.Prime] {V : Type}
         -T (θ (Pi.single i 1 - Pi.single b0 1)) := by
       have h := congrArg (fun e : V ≃ₗ[ZMod 3] V =>
         e (θ (Pi.single i 1 - Pi.single b0 1))) hcommt
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, htw, map_neg] at h
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, htw, map_neg] at h
       exact h.symm
     have h2 : (2 : ZMod 3) • T (θ (Pi.single i 1 - Pi.single b0 1)) =
         ψ (T (θ (Pi.single i 1 - Pi.single b0 1))) •
@@ -233,7 +233,7 @@ private theorem hdRo7A3NormAux_centralizer {p m : ℕ} [Fact p.Prime] {V : Type}
           Equiv.swap_apply_left, hb0]
       have hcomm := congrArg (fun e : V ≃ₗ[ZMod 3] V =>
         e (θ (Pi.single i 1 - Pi.single b0 1))) (hT (Equiv.swap i i1))
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hσ] at hcomm
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hσ] at hcomm
       have h1 : T (θ (Pi.single i1 1 - Pi.single b0 1)) =
           lam i hi • θ (Pi.single i1 1 - Pi.single b0 1) := by
         rw [hcomm, hlam i hi, map_smul, hσ]
@@ -315,16 +315,16 @@ theorem a3_normalizer_holds : A3NormalizerLeaf := by
       group
     simpa [mul_assoc] using congrArg (fun e : V ≃ₗ[ZMod 3] V => e * a') h1
   have ha'z : a' z = z := by
-    simp only [a', LinearEquiv.mul_apply, haz]
+    simp only [a', mul_apply_eq_comp, haz]
     rw [← map_inv, hΦz]
   obtain ⟨lam, hlam⟩ := hdRo7A3NormAux_centralizer rfl hfr hpm hm Φ hΦ hΦz a' hcomm
   have hP_of_id : a' = 1 → A3P 3 m θ z a := by
     intro hid
     refine ⟨π, ?_, ?_⟩
     · intro u hu
-      rw [← ha_eq, LinearEquiv.mul_apply, hid]
+      rw [← ha_eq, mul_apply_eq_comp, hid]
       simpa using hΦ π u hu
-    · rw [← ha_eq, LinearEquiv.mul_apply, hid]
+    · rw [← ha_eq, mul_apply_eq_comp, hid]
       simpa using hΦz π
   rcases hfr.2.2 with ⟨hU, hzne⟩ | ⟨hM, _hzM⟩
   ·
@@ -377,7 +377,7 @@ theorem a3_normalizer_holds : A3NormalizerLeaf := by
     · right
       refine ⟨hM, π, ?_⟩
       intro u hu
-      rw [← ha_eq, LinearEquiv.mul_apply, hlam u hu, hlam2, map_smul, hΦ π u hu,
+      rw [← ha_eq, mul_apply_eq_comp, hlam u hu, hlam2, map_smul, hΦ π u hu,
         hdRo7A3NormAux_two, neg_one_smul]
 
 end CFSG.StandardType.HdRo7A3

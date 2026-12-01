@@ -962,7 +962,7 @@ private lemma eigenspace_finrank_eq {Q : Subgroup Γ} {x y : Q}
   have hy_inj : Function.Injective (ρ (y : Γ) : Module.End 𝕜 V) := by
     intro a b hab
     have h := congrArg (fun v : V => ρ ((y : Γ)⁻¹) v) hab
-    simpa [← Module.End.mul_apply, ← map_mul] using h
+    simpa [← mul_apply_eq_comp, ← map_mul] using h
   have hφinj : Function.Injective φ := by
     intro a b hab
     exact Subtype.ext (hy_inj (by
@@ -1001,7 +1001,7 @@ private lemma involution_finrank_bound {Q : Subgroup Γ} {x : Q}
   have hEplus : Module.End.eigenspace (ρ (x : Γ)) 1 = LinearMap.ker (ρ (x : Γ) - 1) := by
     ext v
     rw [Module.End.mem_eigenspace_iff, LinearMap.mem_ker, LinearMap.sub_apply,
-      Module.End.one_apply, sub_eq_zero]
+      one_apply_eq_self, sub_eq_zero]
     simp
   have hEplus_le3 : Module.finrank 𝕜 (Module.End.eigenspace (ρ (x : Γ)) 1) ≤ 3 := by
     rw [hEplus]
@@ -1178,7 +1178,7 @@ private lemma centralizer_scalar {Q : Subgroup Γ} [Q.Normal]
   have hB : ∀ q : Q, B * W.toRepresentation q = W.toRepresentation q * B := by
     intro q
     ext w
-    simp only [B, Module.End.mul_apply, LinearMap.coe_mk, AddHom.coe_mk]
+    simp only [B, mul_apply_eq_comp, LinearMap.coe_mk, AddHom.coe_mk]
     have hcomm : g * (q : Γ) = (q : Γ) * g :=
       (Subgroup.mem_centralizer_iff.mp hg (q : Γ) q.2).symm
     calc ρ g (ρ (q : Γ) w) = ρ (g * (q : Γ)) w := by rw [map_mul]; rfl

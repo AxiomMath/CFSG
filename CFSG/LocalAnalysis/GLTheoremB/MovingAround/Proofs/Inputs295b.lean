@@ -114,15 +114,13 @@ theorem no295_co3P :
   rw [← hcon]
   group
 
-theorem no295_Co3
-    [Finite (CFSG.Blueprint.NativeSporadic.Carrier .Co3)] :
+theorem no295_Co3 :
     No295 (CFSG.Blueprint.NativeSporadic.Carrier .Co3) :=
   No295.of_equiv (co3PermEquiv : CFSG.Blueprint.NativeSporadic.Co3 ≃* co3P) no295_co3P
 
 end Co3
 
-theorem no295_nativeMcL
-    [Finite CFSG.Blueprint.NativeSporadic.McL] : No295 CFSG.Blueprint.NativeSporadic.McL := by
+theorem no295_nativeMcL : No295 CFSG.Blueprint.NativeSporadic.McL := by
   intro _ y hy
   obtain ⟨x₁, x₂, -, -, c₁, c₂, -, hall⟩ :=
     CFSG.Sporadic.Recognition.McLAS.mcl_two_classes_order_three_of_certificate
@@ -130,14 +128,11 @@ theorem no295_nativeMcL
   · exact Excl295At.of_isConj h (excl295At_of_card_dvd (by rw [c₁]; norm_num))
   · exact Excl295At.of_isConj h (excl295At_of_card_dvd (by rw [c₂]; norm_num))
 
-theorem no295_McL
-    [hf : Finite (CFSG.Blueprint.NativeSporadic.Carrier .McL)] :
+theorem no295_McL :
     No295 (CFSG.Blueprint.NativeSporadic.Carrier .McL) :=
-  haveI : Finite CFSG.Blueprint.NativeSporadic.McL := hf
   No295.of_equiv (T := CFSG.Blueprint.NativeSporadic.McL) (MulEquiv.refl _) no295_nativeMcL
 
-theorem no295_J3
-    [Finite (CFSG.Blueprint.NativeSporadic.Carrier .J3)] :
+theorem no295_J3 :
     No295 (CFSG.Blueprint.NativeSporadic.Carrier .J3) := by
   apply no295_of_pRank_le
   rw [← CFSG.SectionRank.pRank_eq_open_pRank_top,
@@ -176,8 +171,7 @@ theorem no295_suzM :
     exact (centralizer_pow_two_eq (x := (⟨yPerm, yPerm_mem⟩ : ↥suzM))
       (Subtype.ext (by simpa using yPerm_pow))).symm
 
-theorem no295_Suz
-    [Finite (CFSG.Blueprint.NativeSporadic.Carrier .Suz)] :
+theorem no295_Suz :
     No295 (CFSG.Blueprint.NativeSporadic.Carrier .Suz) :=
   No295.of_equiv (suzEquivM : CFSG.Blueprint.NativeSporadic.Suz ≃* suzM) no295_suzM
 
@@ -187,8 +181,7 @@ section Ly
 
 open CFSG.Sporadic.Recognition.LyonsSims CFSG.HardMathSupport.Dickson.I271
 
-theorem no295_Ly
-    [Finite (CFSG.Blueprint.NativeSporadic.Carrier .Ly)] :
+theorem no295_Ly :
     No295 (CFSG.Blueprint.NativeSporadic.Carrier .Ly) := by
   intro _ g hg
   have hS : Nonempty (CFSG.Blueprint.NativeSporadic.Carrier .Ly ≃*
@@ -215,13 +208,12 @@ theorem no295_JH :
   · exact Excl295At.of_isConj h.symm (excl295At_of_card_dvd (by rw [card_CJ_s1]; norm_num))
   · exact Excl295At.of_isConj h.symm (excl295At_of_card_dvd (by rw [card_CJ_s3]; norm_num))
 
-theorem no295_HN
-    [hf : Finite (CFSG.Blueprint.NativeSporadic.Carrier .HN)] :
+theorem no295_HN :
     No295 (CFSG.Blueprint.NativeSporadic.Carrier .HN) := by
-  have hf' : Finite CFSG.Blueprint.NativeSporadic.HN := hf
   exact @No295.of_equiv CFSG.Blueprint.NativeSporadic.HN
-    (inferInstance : Group CFSG.Blueprint.NativeSporadic.HN) hf' ↥JH (inferInstance : Group ↥JH)
-    (inferInstance : Finite ↥JH) hnEquivJ no295_JH
+    (inferInstance : Group CFSG.Blueprint.NativeSporadic.HN)
+    (inferInstance : Finite CFSG.Blueprint.NativeSporadic.HN) ↥JH
+    (inferInstance : Group ↥JH) (inferInstance : Finite ↥JH) hnEquivJ no295_JH
 
 end HN
 
@@ -237,12 +229,11 @@ theorem allExcl295_Fi22J :
   exact Excl295At.of_isConj hc (excl295At_of_card_dvd
     ((by norm_num : 3 ^ 5 ∣ 2187).trans (three_pow_seven_dvd_card_centralizer_xRep hk)))
 
-theorem no295_Fi22
-    [hf : Finite (CFSG.Blueprint.NativeSporadic.Carrier .Fi22)] :
+theorem no295_Fi22 :
     No295 (CFSG.Blueprint.NativeSporadic.Carrier .Fi22) := by
-  have hf' : Finite CFSG.Blueprint.NativeSporadic.Fi22 := hf
   exact @No295.of_equiv CFSG.Blueprint.NativeSporadic.Fi22
-    (inferInstance : Group CFSG.Blueprint.NativeSporadic.Fi22) hf' ↥CFSG.Sporadic.Fi22.J
+    (inferInstance : Group CFSG.Blueprint.NativeSporadic.Fi22)
+    (inferInstance : Finite CFSG.Blueprint.NativeSporadic.Fi22) ↥CFSG.Sporadic.Fi22.J
     (inferInstance : Group ↥CFSG.Sporadic.Fi22.J) (inferInstance : Finite ↥CFSG.Sporadic.Fi22.J)
     CFSG.Sporadic.Fi22.fi22EquivJ (No295.of_all allExcl295_Fi22J)
 
@@ -261,12 +252,11 @@ theorem allExcl295_Fi23J :
   rw [hcard]
   exact h22.mul_left 2
 
-theorem no295_Fi23
-    [hf : Finite (CFSG.Blueprint.NativeSporadic.Carrier .Fi23)] :
+theorem no295_Fi23 :
     No295 (CFSG.Blueprint.NativeSporadic.Carrier .Fi23) := by
-  have hf' : Finite CFSG.Blueprint.NativeSporadic.Fi23 := hf
   exact @No295.of_equiv CFSG.Blueprint.NativeSporadic.Fi23
-    (inferInstance : Group CFSG.Blueprint.NativeSporadic.Fi23) hf' ↥CFSG.Sporadic.Fi23.J
+    (inferInstance : Group CFSG.Blueprint.NativeSporadic.Fi23)
+    (inferInstance : Finite CFSG.Blueprint.NativeSporadic.Fi23) ↥CFSG.Sporadic.Fi23.J
     (inferInstance : Group ↥CFSG.Sporadic.Fi23.J) (inferInstance : Finite ↥CFSG.Sporadic.Fi23.J)
     CFSG.Sporadic.Fi23.fi23EquivJ (No295.of_all allExcl295_Fi23J)
 
@@ -288,12 +278,11 @@ theorem allExcl295_co2P :
   exact excl295At_of_mem_elem (A := Tg) (Subgroup.mem_subgroupOf.2 hD) Tg_elemAbelian
     (by rw [card_Tg]; norm_num)
 
-theorem no295_Co2
-    [hf : Finite (CFSG.Blueprint.NativeSporadic.Carrier .Co2)] :
+theorem no295_Co2 :
     No295 (CFSG.Blueprint.NativeSporadic.Carrier .Co2) := by
-  have hf' : Finite CFSG.Blueprint.NativeSporadic.Co2 := hf
   exact @No295.of_equiv CFSG.Blueprint.NativeSporadic.Co2
-    (inferInstance : Group CFSG.Blueprint.NativeSporadic.Co2) hf' ↥co2P
+    (inferInstance : Group CFSG.Blueprint.NativeSporadic.Co2)
+    (inferInstance : Finite CFSG.Blueprint.NativeSporadic.Co2) ↥co2P
     (inferInstance : Group ↥co2P) (inferInstance : Finite ↥co2P)
     co2PermEquiv (No295.of_all allExcl295_co2P)
 
@@ -309,12 +298,11 @@ theorem allExcl295_ThJ :
   obtain ⟨⟨P, hP, hPp, hPc⟩, -⟩ := thThreeResidual_holds s hs
   exact Or.inl ⟨P, hP, hPp, le_trans (by norm_num) hPc⟩
 
-theorem no295_Th
-    [hf : Finite (CFSG.Blueprint.NativeSporadic.Carrier .Th)] :
+theorem no295_Th :
     No295 (CFSG.Blueprint.NativeSporadic.Carrier .Th) := by
-  have hf' : Finite CFSG.Blueprint.NativeSporadic.Th := hf
   exact @No295.of_equiv CFSG.Blueprint.NativeSporadic.Th
-    (inferInstance : Group CFSG.Blueprint.NativeSporadic.Th) hf' ↥CFSG.Sporadic.Th.J
+    (inferInstance : Group CFSG.Blueprint.NativeSporadic.Th)
+    (inferInstance : Finite CFSG.Blueprint.NativeSporadic.Th) ↥CFSG.Sporadic.Th.J
     (inferInstance : Group ↥CFSG.Sporadic.Th.J)
     CFSG.HardMathSupport.Timmesfeld.SporadicBalance.finite_J
     CFSG.Sporadic.Th.thEquivJ (No295.of_all allExcl295_ThJ)
@@ -336,8 +324,7 @@ theorem allExcl295_B :
   exact Excl295At.of_isConj hi
     (Excl295At.of_injective phiB phiB_injective (allExcl295_Fi23J _ hord))
 
-theorem no295_B
-    [Finite (CFSG.Blueprint.NativeSporadic.Carrier .B)] :
+theorem no295_B :
     No295 (CFSG.Blueprint.NativeSporadic.Carrier .B) :=
   @No295.of_all CFSG.Blueprint.NativeSporadic.B _ CFSG.Monster.B.Pinned.finite_B allExcl295_B
 
@@ -394,12 +381,11 @@ theorem allExcl295_GA :
     obtain ⟨hsL, hnab, hcardL⟩ := CFSG.HardMathSupport.Dickson.I271.alt9_subgroup_data e
     exact excl295At_of_ambient_simple (Co1T.root 2).2 hLC hsL hnab (by rw [hcardL]; norm_num)
 
-theorem no295_Co1
-    [hf : Finite (CFSG.Blueprint.NativeSporadic.Carrier .Co1)] :
+theorem no295_Co1 :
     No295 (CFSG.Blueprint.NativeSporadic.Carrier .Co1) := by
-  have hf' : Finite CFSG.Blueprint.NativeSporadic.Co1 := hf
   exact @No295.of_equiv CFSG.Blueprint.NativeSporadic.Co1
-    (inferInstance : Group CFSG.Blueprint.NativeSporadic.Co1) hf' ↥GA
+    (inferInstance : Group CFSG.Blueprint.NativeSporadic.Co1)
+    (inferInstance : Finite CFSG.Blueprint.NativeSporadic.Co1) ↥GA
     (inferInstance : Group ↥GA) Co1T.finite_GA
     CFSG.Sporadic.Co1Block.co1MatEquiv (No295.of_all allExcl295_GA)
 
@@ -467,12 +453,11 @@ theorem allExcl295_Fi24J :
     obtain ⟨⟨u, hu⟩⟩ := (Nat.card_pos_iff.1 hpos).1
     exact fi24_excl_of_fix hord hu
 
-theorem no295_Fi24
-    [hf : Finite (CFSG.Blueprint.NativeSporadic.Carrier .Fi24Prime)] :
+theorem no295_Fi24 :
     No295 (CFSG.Blueprint.NativeSporadic.Carrier .Fi24Prime) := by
-  have hf' : Finite CFSG.Blueprint.NativeSporadic.Fi24prime := hf
   exact @No295.of_equiv CFSG.Blueprint.NativeSporadic.Fi24prime
-    (inferInstance : Group CFSG.Blueprint.NativeSporadic.Fi24prime) hf' ↥CFSG.Sporadic.Fi24.J
+    (inferInstance : Group CFSG.Blueprint.NativeSporadic.Fi24prime)
+    (inferInstance : Finite CFSG.Blueprint.NativeSporadic.Fi24prime) ↥CFSG.Sporadic.Fi24.J
     (inferInstance : Group ↥CFSG.Sporadic.Fi24.J) Fi24Three.finite_J
     CFSG.Sporadic.Fi24.fi24EquivJ (No295.of_all allExcl295_Fi24J)
 
@@ -483,7 +468,7 @@ section Monster
 open CFSG.Monster.Existence CFSG.HardMathSupport.Timmesfeld.SporadicBalance
   CFSG.HardMathSupport.Dickson.I271
 
-theorem allExcl295_MGriess [Finite MGriess] : AllExcl295 MGriess := by
+theorem allExcl295_MGriess : AllExcl295 MGriess := by
   have hE : MonsterExistenceStatement MGriess :=
     CFSG.Milestones.cl_lit_monster_existence_griess_conway
   have φ := CFSG.YGroups.Y443.griessEquivGmat CFSG.YGroups.Y443.Gmat_eq_AutO_of_stroth
@@ -516,10 +501,16 @@ theorem allExcl295_MGriess [Finite MGriess] : AllExcl295 MGriess := by
     exact Subgroup.mem_centralizer_singleton_iff.2
       ((Subgroup.mem_centralizer_iff.1 ThreeBNF.tbw_mem_centralizer) q hq)
 
-theorem no295_M [hf : Finite (CFSG.Blueprint.NativeSporadic.Carrier .M)] :
+/-- The finiteness of the `y443Derived` model of the monster, recorded as a global instance so
+that `no295_M` needs no local finiteness assumption. -/
+instance Inputs295b_finiteCarrierM : Finite (CFSG.Blueprint.NativeSporadic.Carrier .M) :=
+  CFSG.Sporadic.finite_carrier_M_of_card CFSG.Milestones.fam_m_finiteness
+
+theorem no295_M :
     No295 (CFSG.Blueprint.NativeSporadic.Carrier .M) := by
   obtain ⟨e⟩ := CFSG.Blueprint.NativeSporadic.MonsterModel.iso_griess_y443Derived
-  have hf' : Finite CFSG.Blueprint.NativeSporadic.MonsterModel.y443Derived.Carrier := hf
+  have hf : Finite CFSG.Blueprint.NativeSporadic.MonsterModel.y443Derived.Carrier :=
+    Inputs295b_finiteCarrierM
   have hg : Finite CFSG.Blueprint.NativeSporadic.MonsterModel.griess.Carrier :=
     Finite.of_equiv _ e.symm.toEquiv
   have : Finite MGriess := hg

@@ -49,7 +49,7 @@ theorem centralizer_singleton_eq_comap (hπ : TwoCover π) {x : H} (hx : Odd (or
   simp only [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_comap]
   constructor
   · intro h
-    rw [← map_mul, ← map_mul, h]
+    exact h.map π
   · intro h
     exact (hπ.commute_of_odd_orderOf hx h).eq
 

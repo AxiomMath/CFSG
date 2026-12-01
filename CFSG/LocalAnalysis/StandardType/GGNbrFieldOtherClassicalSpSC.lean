@@ -73,11 +73,11 @@ theorem exists_isom_hypPair (hAlt : B.IsAlt) (b₀ : Module.Basis (Fin 2) K L) {
     | zero => intro v; simp
     | succ n ih =>
       intro v
-      rw [pow_succ', Module.End.mul_apply, ih, hh, map_add μ, hμΨ, add_assoc, ← map_add]
+      rw [pow_succ', mul_apply_eq_comp, ih, hh, map_add μ, hμΨ, add_assoc, ← map_add]
       congr 2
       ring
   have hhp : h ^ p = 1 := LinearMap.ext fun v => by
-    rw [hpow, hζp, sub_self, zero_mul, map_zero, add_zero, Module.End.one_apply]
+    rw [hpow, hζp, sub_self, zero_mul, map_zero, add_zero, one_apply_eq_self]
   have hμa : μ a = b₀ 0 := by rw [hμ, hab, haa, one_smul, zero_smul, sub_zero]
   have hha : h a ≠ a := by
     intro h0
@@ -92,7 +92,7 @@ theorem exists_isom_hypPair (hAlt : B.IsAlt) (b₀ : Module.Basis (Fin 2) K L) {
     have e1 : B (x v) b = B v b := by rw [← hx v b, hxb]
     have e2 : B (x v) a = B v a := by rw [← hx v a, hxa]
     rw [hμ, hμ, e1, e2]
-  rw [Module.End.mul_apply, Module.End.mul_apply, hh, hh, map_add, hxΨ, hxμ]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hh, hh, map_add, hxΨ, hxμ]
 
 end HypPair
 

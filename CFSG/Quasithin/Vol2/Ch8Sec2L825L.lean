@@ -21,7 +21,7 @@ omit [Finite G] in
 theorem rk_eq_of_card_82 {V : Subgroup G} {n : ℕ} (h : Nat.card ↥V = 2 ^ n) : rk ↥V = n := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   unfold rk
-  rw [h, padicValNat.prime_pow]
+  rw [h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem rk_pos_82 {V : Subgroup G} (hV : IsPGroup 2 ↥V) (h1 : V ≠ ⊥) : 0 < rk ↥V := by
   rcases Nat.eq_zero_or_pos (rk ↥V) with h0 | h0

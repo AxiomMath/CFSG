@@ -151,7 +151,7 @@ theorem native_strong_embedding_of_sylow_normalizer_involution_centralizers
         apply hcentral _ hvback hvbackorder
         apply Subgroup.mem_centralizer_singleton_iff.mpr
         have hcomm := Subgroup.mem_centralizer_singleton_iff.mp hc
-        simpa only [map_mul, MulAut.conj_apply] using congrArg (MulAut.conj g) hcomm
+        simpa only [MulAut.conj_apply] using Commute.map hcomm (MulAut.conj g)
       change c ∈ rightConjugate H g
       rw [rightConjugate, Subgroup.conjBy]
       exact Subgroup.mem_map.mpr ⟨g * c * g⁻¹, hcback, by

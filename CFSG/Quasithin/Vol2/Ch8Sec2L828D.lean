@@ -38,7 +38,7 @@ theorem map_le_center_828 {K : Subgroup G} (hq : CFSG.IsQuasisimple (↥K ⧸ CF
       rw [map_mul, map_inv, hd1, inv_one, one_mul]
     have hO : Group.IsSolvable ↥(CFSG.pCore 2 ↥K) := by
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-      exact @IsNilpotent.to_isSolvable _ _ (CFSG.pCore_isPGroup (p := 2) (G := ↥K)).isNilpotent
+      exact @Group.IsNilpotent.to_isSolvable _ _ (CFSG.pCore_isPGroup (p := 2) (G := ↥K)).isNilpotent
     have hKp : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.mpr hperf
     have hQp : Group.IsPerfect (↥K ⧸ D) :=
       Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective D)
@@ -109,7 +109,7 @@ theorem commutator_le_pCoreOf_828 {K X D : Subgroup G}
         show c 1 = 1
         simp only [c, e1, map_one, inv_one, mul_one]
       map_mul' := fun a b => Subtype.ext (hcmul a b) }
-  have hker : commutator ↥K ≤ cHom.ker := Abelianization.commutator_subset_ker cHom
+  have hker : commutator ↥K ≤ cHom.ker := Group.Abelianization.commutator_le_ker cHom
   have hKp : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.mpr hperf
   have hk1 : c ⟨k, hk⟩ = 1 := by
     have h1 : (⟨k, hk⟩ : ↥K) ∈ cHom.ker := hker (Group.IsPerfect.mem_commutator)

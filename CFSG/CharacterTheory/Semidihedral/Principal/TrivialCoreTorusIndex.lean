@@ -168,7 +168,9 @@ theorem trivial_core_torus_chi_two_column_pos_false {Gc c m q f₂ n : ℕ} {e �
     have hmoddZ : Odd (m : ℤ) := by exact_mod_cast hmodd
     have hqu : (q : ℤ) + 1 = 2 * m := by linear_combination hqe
     have hdvd : 2 ^ (n - 1) ∣ q ^ 2 - 1 := by
-      have h' := pow_padicValNat_dvd (p := 2) (n := q ^ 2 - 1)
+      have h' : 2 ^ padicValNat 2 (q ^ 2 - 1) ∣ q ^ 2 - 1 := by
+        rw [Nat.padicValNat_def]
+        exact pow_multiplicity_dvd 2 (q ^ 2 - 1)
       rwa [hv2] at h'
     have hq2 : q ^ 2 - 1 = 2 * (m * (q - 1)) := by
       obtain ⟨k, hk⟩ : ∃ k, q = k + 1 := ⟨q - 1, by omega⟩
@@ -325,7 +327,7 @@ theorem trivial_core_torus_card_dvd_index_of_mod_four_eq_one
     hnonab hcentral hnc p f hp hpodd hf hmodel
   have hqM : 2 ^ padicValNat 2 (Nat.card F ^ 2 - 1) = modulus n := by
     have h := hdata.two_part
-    rw [hdata.field_card, Nat.factorization_def _ Nat.prime_two] at h
+    rw [hdata.field_card, Nat.factorization_def _ Nat.prime_two, ← Nat.padicValNat_def] at h
     rw [hFcard, h]
     rfl
   have hv2 : padicValNat 2 (q ^ 2 - 1) = n - 1 := by

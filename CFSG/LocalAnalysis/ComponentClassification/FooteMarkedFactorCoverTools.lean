@@ -66,7 +66,7 @@ theorem sup_oddCoreIn_ambientCanonicalLift {H K : Subgroup G}
     have : (pPrimeCore 2 ↥H).Normal := CFSG.pPrimeCore_normal
     intro g y hy
     obtain ⟨yH, hyH, rfl⟩ := Subgroup.mem_map.mp hy
-    exact Subgroup.mem_map_of_mem H.subtype (Subgroup.Normal.conj_mem inferInstance yH hyH g)
+    exact Subgroup.mem_map_of_mem H.subtype (Subgroup.Normal.conj_mem yH hyH g)
   have hHnorm : H ≤ Subgroup.normalizer (FooteLit.oddCoreIn H : Set G) := by
     intro h hh
     rw [Subgroup.mem_normalizer_iff]

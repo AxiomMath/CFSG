@@ -82,7 +82,7 @@ theorem ggQ2_posInL_lineD6_of_linear (hLB : GGLBalanceInput) (hP : GGStdSubPrime
       Fr.F (ggLin (p := 3) N.model (ψg * φ) (N.model (Additive.ofMul d))) := by
     rw [ggQ2_d6_coord_apply, Fr.F.symm_apply_apply]
   rw [← ggLin_apply_ofMul (p := 3) N.model (ψg * φ) d, ← hcoord, map_mul, hψgeq,
-    LinearEquiv.mul_apply]
+    mul_apply_eq_comp]
   exact hψd
 
 theorem ggQ2_posInL_lineD6 (hLB : GGLBalanceInput)

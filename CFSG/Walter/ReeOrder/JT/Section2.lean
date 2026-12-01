@@ -211,7 +211,9 @@ theorem orderOf_ne_four (hF : PSL2Facts F p f) (h8 : p ^ f % 8 = 3 ∨ p ^ f % 8
     norm_num
   obtain ⟨U, w, hU, hvU, hcard⟩ := hF.even_torus (x ^ 2) (F.pow_mem hx 2) hv2
   have hxC : x ∈ F ⊓ Subgroup.centralizer ({x ^ 2} : Set G) :=
-    ⟨hx, Subgroup.mem_centralizer_singleton_iff.mpr (by rw [pow_two, mul_assoc])⟩
+    ⟨hx, Subgroup.mem_centralizer_singleton_iff.mpr (by
+      rw [pow_two]
+      exact (Commute.refl x).mul_right (Commute.refl x))⟩
   rw [hU.centralizer_eq hvU hv2, hU.mem_sup_iff] at hxC
   rcases hxC with hxU | hxU
   · have h4 : 4 ∣ Nat.card U := hx4 ▸ Subgroup.orderOf_dvd_natCard U hxU

@@ -395,7 +395,7 @@ theorem symplectic_core (hH : IsCharacteristicP 2 H) {D : Subgroup H} [hDn : D.N
     apply LinearMap.ext
     intro v
     obtain ⟨x, rfl⟩ := hV v
-    rw [Units.val_one, Module.End.one_apply, hρ, centerQuotientConjGL_apply]
+    rw [Units.val_one, one_apply_eq_self, hρ, centerQuotientConjGL_apply]
     congr 1
     rw [QuotientGroup.eq, mem_center_iff]
     intro d'

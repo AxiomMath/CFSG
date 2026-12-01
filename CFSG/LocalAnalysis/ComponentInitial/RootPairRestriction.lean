@@ -244,7 +244,8 @@ theorem large_Ree_root_pair_restriction
       ((U : Subgroup M).map (MulAut.conj w).toMonoidHom)) ∧
     (∀ α : MulAut M, ∃ g : M, ∃ β ∈ pairAutSubgroup (U : Subgroup M)
       ((U : Subgroup M).map (MulAut.conj w).toMonoidHom), α = MulAut.conj g * β) ∧
-    ∀ d : ℕ, derivedSeries (MulAut (U : Subgroup M)) d = ⊥ → derivedSeries (Outer M) d = ⊥ := by
+    ∀ d : ℕ, Subgroup.derivedSeries (MulAut (U : Subgroup M)) d = ⊥ →
+      Subgroup.derivedSeries (Outer M) d = ⊥ := by
   have htr : ∀ ω ω' : Ω, ω ≠ ξ → ω' ≠ ξ → ∃ u : (U : Subgroup M), (u : M) • ω = ω' :=
     fun ω ω' h1 h2 => (hreg ω ω' h1 h2).exists
   set V := (U : Subgroup M).map (MulAut.conj w).toMonoidHom with hV
@@ -327,9 +328,10 @@ theorem large_Ree_root_pair_restriction
       rw [hgen] at hle
       exact hle (Subgroup.mem_top g)
     exact Subtype.ext (MulEquiv.ext hall)
-  refine ⟨hinj, hInnC, fun d hd => ?_⟩
-  have hC : derivedSeries (pairAutSubgroup (U : Subgroup M) V) d = ⊥ := by
-    have := map_derivedSeries_le_derivedSeries (pairAutRestrict (U : Subgroup M) V) d
+  refine ⟨hinj, hInnC, ?_⟩
+  intro d hd
+  have hC : Subgroup.derivedSeries (pairAutSubgroup (U : Subgroup M) V) d = ⊥ := by
+    have := Subgroup.map_derivedSeries_le_derivedSeries (pairAutRestrict (U : Subgroup M) V) d
     rw [hd, le_bot_iff, Subgroup.map_eq_bot_iff_of_injective _ hinj] at this
     exact this
   set q : pairAutSubgroup (U : Subgroup M) V →* Outer M :=
@@ -344,7 +346,7 @@ theorem large_Ree_root_pair_restriction
       exact ⟨g, rfl⟩
     change QuotientGroup.mk' (inner M) β = QuotientGroup.mk' (inner M) (MulAut.conj g * β)
     rw [map_mul, h1, one_mul]
-  rw [← map_derivedSeries_eq hqs, hC, Subgroup.map_bot]
+  rw [← Subgroup.map_derivedSeries_eq hqs, hC, Subgroup.map_bot]
 
 end Points
 

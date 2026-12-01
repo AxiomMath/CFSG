@@ -58,7 +58,9 @@ theorem exists_conj_of_card {T T' : Subgroup (Perm (Fin 11))}
   · intro hx
     have hxA : x ∈ A := by
       have h1 : (g : Perm (Fin 11)) * ((g : Perm (Fin 11))⁻¹ * x * (g : Perm (Fin 11))) *
-          (g : Perm (Fin 11))⁻¹ ∈ A := Subgroup.Normal.conj_mem inferInstance _ (hT hx) _
+          (g : Perm (Fin 11))⁻¹ ∈ A :=
+        Subgroup.Normal.conj_mem (H := A) ((g : Perm (Fin 11))⁻¹ * x * (g : Perm (Fin 11)))
+          (hT hx) (g : Perm (Fin 11))
       simpa [mul_assoc] using h1
     have := (key ⟨x, hxA⟩).2 (by simpa [P, Sylow.ofCard, Subgroup.mem_subgroupOf] using hx)
     simpa [P', Sylow.ofCard, Subgroup.mem_subgroupOf] using this
@@ -78,8 +80,8 @@ theorem conjBy_eq_zpowers {T T₀ W : Subgroup (Perm (Fin 11))} (hT₀ : SylData
   refine unique_of_sylData hT₀ (hW.comap_of_injective _ (MulAut.conj c).injective) ?_ ?_ ?_
   · intro y hy
     have h1 : c * y * c⁻¹ ∈ alternatingGroup (Fin 11) := hWA (mem_conjBy.1 hy)
-    have h2 := Subgroup.Normal.conj_mem
-      (inferInstance : (alternatingGroup (Fin 11)).Normal) _ h1 c⁻¹
+    have h2 := Subgroup.Normal.conj_mem (H := alternatingGroup (Fin 11))
+      (c * y * c⁻¹) h1 c⁻¹
     simpa [mul_assoc] using h2
   · intro h
     apply hW1

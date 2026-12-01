@@ -62,7 +62,7 @@ theorem Representation.finrank_le_index_of_forall_commute [Finite K] [FiniteDime
     obtain ⟨c, hc⟩ := hev _ hq
     have h1 : (ρ (Quotient.out (QuotientGroup.mk k : K ⧸ N)))
         ((ρ ((Quotient.out (QuotientGroup.mk k : K ⧸ N))⁻¹ * k)) v) = ρ k v := by
-      rw [← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul]
       congr 2
       group
     have h2 : ρ k v = c • f (QuotientGroup.mk k : K ⧸ N) := by

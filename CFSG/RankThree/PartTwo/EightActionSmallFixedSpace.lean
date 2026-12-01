@@ -314,7 +314,7 @@ theorem eight_action_small_fixed_space (hA : Nat.card A = 8) (hK : (2 : K) ≠ 0
     have hv : v ∈ ⨆ ψ, signWeightSpace ρ ψ := by
       rw [iSup_signWeightSpace_eq_top ρ hK]
       exact Submodule.mem_top
-    rw [LinearMap.neg_apply, Module.End.one_apply]
+    rw [LinearMap.neg_apply, one_apply_eq_self]
     refine Submodule.iSup_induction (signWeightSpace ρ) (motive := fun w => ρ a₀ w = -w) hv
       (fun ψ w hw => ?_) (by rw [map_zero, neg_zero]) (fun x y hx hy => by
         rw [map_add, hx, hy, neg_add])
@@ -336,7 +336,7 @@ theorem eight_action_small_fixed_space (hA : Nat.card A = 8) (hK : (2 : K) ≠ 0
       obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (hχW i)
       have h1 := (mem_signWeightSpace ρ (χ i) v).mp hv a
       rw [h0, ZMod.val_zero, pow_zero, one_smul, ha, LinearMap.neg_apply,
-        Module.End.one_apply] at h1
+        one_apply_eq_self] at h1
       apply hv0
       have h2 : (2 : K) • v = 0 := by
         rw [two_smul]

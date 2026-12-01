@@ -37,14 +37,14 @@ theorem kA5PairIrr_holds : KA5PairIrr := by
     have hcardI : Nat.card ↥I = 2 ^ 16 := by
       rw [hcard, hF2, hd4, hr4]
     show padicValNat 2 (Nat.card ↥I) = 16
-    rw [hcardI, padicValNat.prime_pow]
+    rw [hcardI, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   · rcases hrow.2 hF4 with hr2 | hr4
     · have hcardI : Nat.card ↥I = 2 ^ 8 := by
         rw [hcard, hF4, hd2, hr2]
         norm_num
       have hrk8 : rk ↥I = 8 := by
         show padicValNat 2 (Nat.card ↥I) = 8
-        rw [hcardI, padicValNat.prime_pow]
+        rw [hcardI, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
       refine Or.inl ⟨hrk8, ?_⟩
       subst d
       subst r
@@ -74,6 +74,6 @@ theorem kA5PairIrr_holds : KA5PairIrr := by
         rw [hcard, hF4, hd2, hr4]
         norm_num
       show padicValNat 2 (Nat.card ↥I) = 16
-      rw [hcardI, padicValNat.prime_pow]
+      rw [hcardI, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719

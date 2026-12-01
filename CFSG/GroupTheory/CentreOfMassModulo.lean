@@ -19,7 +19,7 @@ theorem exists_fixed_mod_of_odd_index {X A Z : Subgroup G}
   let _ : CommGroup ↥A := { (inferInstance : Group ↥A) with
     mul_comm := fun a b => Subtype.ext (hAc _ a.2 _ b.2) }
   let Z' : Subgroup ↥A := Z.subgroupOf A
-  have hZ'n : Z'.Normal := Subgroup.normal_of_isMulCommutative Z'
+  have hZ'n : Z'.Normal := inferInstance
   have hfin : S.FiniteIndex := ⟨by obtain ⟨k, hk⟩ := hodd; omega⟩
   have : Finite (↥X ⧸ S) := Subgroup.finite_quotient_of_finiteIndex
   let _ : Fintype (↥X ⧸ S) := Fintype.ofFinite _

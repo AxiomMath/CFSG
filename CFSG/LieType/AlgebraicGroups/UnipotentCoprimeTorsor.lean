@@ -32,7 +32,7 @@ theorem isNilpotent_points_of_forall_isUnipotentPoint
   have hf : Function.Surjective f :=
     (TauCeti.Comodule.isClosedImmersion_upperUnitriangularCoordinateGroupSchemeHom_iff b hb).mp
       hclosed
-  let ρ := TauCeti.AlgHom.mapDomain (A := k) f
+  let ρ := BialgHom.mapDomain (A := k) f
   have hinj : Function.Injective ρ := by
     intro g h heq
     apply WithConv.ext
@@ -41,7 +41,7 @@ theorem isNilpotent_points_of_forall_isUnipotentPoint
     obtain ⟨y, rfl⟩ := hf x
     have h := congrArg (fun g : WithConv
       (TauCeti.UpperUnitriangular.coordinateHopfAlgebra k (Fin n) →ₐ[k] k) => g.ofConv y) heq
-    simpa only [ρ, TauCeti.AlgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_apply,
+    simpa only [ρ, BialgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_apply,
       BialgHom.coe_toAlgHom] using h
   let := TauCeti.UpperUnitriangular.isNilpotent_points k (Fin n) k
   apply Subgroup.isNilpotent_of_ker_le_center ρ
@@ -146,11 +146,11 @@ theorem exists_unipotentPowerCurve_of_matrix_image
     (f : TauCeti.GeneralLinear.coordinateHopfAlgebra k n →ₐc[k] H)
     (hf : Function.Surjective f) (g : WithConv (H →ₐ[k] k)) {d : ℕ}
     (hU : ((TauCeti.GeneralLinear.pointsMulEquiv n
-      (TauCeti.AlgHom.mapDomain f g) : Matrix (Fin n) (Fin n) k) - 1) ^ d = 0) :
+      (BialgHom.mapDomain f g) : Matrix (Fin n) (Fin n) k) - 1) ^ d = 0) :
     ∃ b : H →ₐ[k] Polynomial k,
       b.comp f.toAlgHom = CFSG.LinearAlgebra.unipotentPowerCoordinate
-        (TauCeti.GeneralLinear.pointsMulEquiv n (TauCeti.AlgHom.mapDomain f g)) hU := by
-  let U := TauCeti.GeneralLinear.pointsMulEquiv n (TauCeti.AlgHom.mapDomain f g)
+        (TauCeti.GeneralLinear.pointsMulEquiv n (BialgHom.mapDomain f g)) hU := by
+  let U := TauCeti.GeneralLinear.pointsMulEquiv n (BialgHom.mapDomain f g)
   let c := CFSG.LinearAlgebra.unipotentPowerCoordinate U hU
   have hkill : ∀ a : TauCeti.GeneralLinear.coordinateHopfAlgebra k n,
       f a = 0 → c a = 0 := by
@@ -159,14 +159,14 @@ theorem exists_unipotentPowerCurve_of_matrix_image
     intro r
     have hc := CFSG.LinearAlgebra.unipotentPowerCoordinate_eval_natCast U hU r
     have hUpt : TauCeti.GeneralLinear.generalLinearToPoint (R := k) n U =
-        TauCeti.AlgHom.mapDomain f g := by
+        BialgHom.mapDomain f g := by
       simpa only [TauCeti.GeneralLinear.pointsMulEquiv_symm_apply, U] using
         (TauCeti.GeneralLinear.pointsMulEquiv (R := k) (A := k) n).symm_apply_apply
-          (TauCeti.AlgHom.mapDomain f g)
+          (BialgHom.mapDomain f g)
     rw [hUpt, ← map_pow] at hc
     have heval := congrArg (fun p : WithConv
       (TauCeti.GeneralLinear.coordinateHopfAlgebra k n →ₐ[k] k) => p.ofConv a) hc
-    simpa [c, TauCeti.AlgHom.mapDomain_apply, AlgHom.comp_apply, ha] using heval
+    simpa [c, BialgHom.mapDomain_apply, AlgHom.comp_apply, ha] using heval
   let q : (TauCeti.GeneralLinear.coordinateHopfAlgebra k n ⧸
       RingHom.ker f.toAlgHom.toRingHom) →ₐ[k] Polynomial k :=
     Ideal.Quotient.liftₐ _ c (fun a ha => hkill a ha)
@@ -205,7 +205,7 @@ theorem exists_unipotentPowerCurve
   obtain ⟨d, hd⟩ := hnil
   obtain ⟨c, hc⟩ := exists_unipotentPowerCurve_of_matrix_image H f hf g hd
   refine ⟨c, fun r => ?_⟩
-  have hinj : Function.Injective (TauCeti.AlgHom.mapDomain (A := k) f) := by
+  have hinj : Function.Injective (BialgHom.mapDomain (A := k) f) := by
     intro x y heq
     apply WithConv.ext
     apply AlgHom.ext
@@ -214,20 +214,20 @@ theorem exists_unipotentPowerCurve
     have h := congrArg (fun x : WithConv
       (TauCeti.GeneralLinear.coordinateHopfAlgebra k (Module.finrank k D.toRegularSubcomodule) →ₐ[k] k)
       => x.ofConv a) heq
-    simpa only [TauCeti.AlgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_apply,
+    simpa only [BialgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_apply,
       BialgHom.coe_toAlgHom] using h
   apply hinj
   rw [map_pow]
   have hcurve := CFSG.LinearAlgebra.unipotentPowerCoordinate_eval_natCast
-    (TauCeti.GeneralLinear.pointsMulEquiv _ (TauCeti.AlgHom.mapDomain f g)) hd r
+    (TauCeti.GeneralLinear.pointsMulEquiv _ (BialgHom.mapDomain f g)) hd r
   have hU : TauCeti.GeneralLinear.generalLinearToPoint (R := k) _
-      (TauCeti.GeneralLinear.pointsMulEquiv _ (TauCeti.AlgHom.mapDomain f g)) =
-    TauCeti.AlgHom.mapDomain f g := by
+      (TauCeti.GeneralLinear.pointsMulEquiv _ (BialgHom.mapDomain f g)) =
+    BialgHom.mapDomain f g := by
     simpa only [TauCeti.GeneralLinear.pointsMulEquiv_symm_apply] using
       (TauCeti.GeneralLinear.pointsMulEquiv (R := k) (A := k)
-        (Module.finrank k D.toRegularSubcomodule)).symm_apply_apply (TauCeti.AlgHom.mapDomain f g)
+        (Module.finrank k D.toRegularSubcomodule)).symm_apply_apply (BialgHom.mapDomain f g)
   rw [hU] at hcurve
-  simpa only [TauCeti.AlgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_assoc, hc] using hcurve
+  simpa only [BialgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_assoc, hc] using hcurve
 
 theorem le_conjugate_of_curve_natCast
     (H : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k)
@@ -293,8 +293,8 @@ theorem le_conjugate_of_curve_natCast
       (TauCeti.HopfAlgebra.pointConjugationAlgHom (toConv ((Polynomial.aeval t).comp b)) a) = 0 :=
     (hvalue t).symm.trans (by rw [hz, Polynomial.eval_zero])
   have hyval : y.ofConv =
-      x.comp (TauCeti.CommHopfAlgCat.mkQuotient H.obj I).hom.toAlgHom :=
-    (rfl)
+      x.comp (CommHopfAlgCat.mkQuotient H.obj I).hom.toAlgHom := by
+    simp only [y, TauCeti.CommHopfAlgCat.quotientPointsHom_apply, ofConv_toConv]
   rw [hyval, AlgHom.comp_apply] at hkill
   exact hkill.trans (map_zero x).symm
 
@@ -338,10 +338,10 @@ theorem exists_pow_eq_of_isUnipotentPoint_map_conjugate_eq
     (g : WithConv (H →ₐ[k] k)) (hg : TauCeti.HopfAlgebra.IsUnipotentPoint g)
     (I : TauCeti.HopfIdeal k B)
     [IsReduced (TauCeti.FiniteTypeCommHopfAlgCat.quotient B I)]
-    (hgI : I.conjugate (TauCeti.AlgHom.mapDomain f g) = I)
+    (hgI : I.conjugate (BialgHom.mapDomain f g) = I)
     {m : ℕ} (hm : m ≠ 0) :
     ∃ h : WithConv (H →ₐ[k] k), h ^ m = g ∧
-      I.conjugate (TauCeti.AlgHom.mapDomain f h) = I := by
+      I.conjugate (BialgHom.mapDomain f h) = I := by
   obtain ⟨b, hb⟩ := exists_unipotentPowerCurve H g hg
   let bp : WithConv (H →ₐ[k] Polynomial k) := toConv b
   let bscale : H →ₐ[k] Polynomial k :=
@@ -403,18 +403,18 @@ theorem exists_pow_eq_of_isUnipotentPoint_map_conjugate_eq
     exact ha'.trans (hscalea.trans hnat1')
   let bB : B →ₐ[k] Polynomial k := b.comp f.toAlgHom
   have hbB (r : ℕ) : toConv ((Polynomial.aeval (r : k)).comp bB) =
-      (TauCeti.AlgHom.mapDomain f g) ^ r := by
+      (BialgHom.mapDomain f g) ^ r := by
     calc
-      _ = TauCeti.AlgHom.mapDomain f (toConv ((Polynomial.aeval (r : k)).comp b)) := by
-        simp only [TauCeti.AlgHom.mapDomain_apply, bB, AlgHom.comp_assoc]
-      _ = TauCeti.AlgHom.mapDomain f (g ^ r) := by rw [hb]
+      _ = BialgHom.mapDomain f (toConv ((Polynomial.aeval (r : k)).comp b)) := by
+        simp only [BialgHom.mapDomain_apply, bB, AlgHom.comp_assoc]
+      _ = BialgHom.mapDomain f (g ^ r) := by rw [hb]
       _ = _ := map_pow _ _ _
   have hhB : toConv ((Polynomial.aeval ((m : k)⁻¹)).comp bB) =
-      TauCeti.AlgHom.mapDomain f h := by
-    simp only [TauCeti.AlgHom.mapDomain_apply, bB, h, AlgHom.comp_assoc]
+      BialgHom.mapDomain f h := by
+    simp only [BialgHom.mapDomain_apply, bB, h, AlgHom.comp_assoc]
   refine ⟨h, hpow, ?_⟩
   simpa only [hhB] using conjugate_eq_of_unipotentPowerCurve B I
-    (TauCeti.AlgHom.mapDomain f g) bB hbB hgI ((m : k)⁻¹)
+    (BialgHom.mapDomain f g) bB hbB hgI ((m : k)⁻¹)
 
 omit [IsAlgClosed k] in
 theorem exists_pow_eq_of_unipotent_matrix_image
@@ -422,16 +422,16 @@ theorem exists_pow_eq_of_unipotent_matrix_image
     (f : TauCeti.GeneralLinear.coordinateHopfAlgebra k n →ₐc[k] H)
     (hf : Function.Surjective f) (g : WithConv (H →ₐ[k] k)) {d : ℕ}
     (hU : ((TauCeti.GeneralLinear.pointsMulEquiv n
-      (TauCeti.AlgHom.mapDomain f g) : Matrix (Fin n) (Fin n) k) - 1) ^ d = 0)
+      (BialgHom.mapDomain f g) : Matrix (Fin n) (Fin n) k) - 1) ^ d = 0)
     {m : ℕ} (hm : m ≠ 0) :
     ∃ h : WithConv (H →ₐ[k] k), h ^ m = g := by
-  let U := TauCeti.GeneralLinear.pointsMulEquiv n (TauCeti.AlgHom.mapDomain f g)
+  let U := TauCeti.GeneralLinear.pointsMulEquiv n (BialgHom.mapDomain f g)
   let c := CFSG.LinearAlgebra.unipotentPowerCoordinate U hU
   obtain ⟨b, hb⟩ := exists_unipotentPowerCurve_of_matrix_image H f hf g hU
   have hb' : b.comp f.toAlgHom = c := hb
   let h : WithConv (H →ₐ[k] k) := toConv ((Polynomial.aeval ((m : k)⁻¹)).comp b)
   refine ⟨h, ?_⟩
-  have hinj : Function.Injective (TauCeti.AlgHom.mapDomain (A := k) f) := by
+  have hinj : Function.Injective (BialgHom.mapDomain (A := k) f) := by
     intro x y hxy
     apply WithConv.ext
     apply AlgHom.ext
@@ -439,15 +439,15 @@ theorem exists_pow_eq_of_unipotent_matrix_image
     obtain ⟨a, rfl⟩ := hf a
     have he := congrArg (fun p : WithConv
       (TauCeti.GeneralLinear.coordinateHopfAlgebra k n →ₐ[k] k) => p.ofConv a) hxy
-    simpa only [TauCeti.AlgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_apply,
+    simpa only [BialgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_apply,
       BialgHom.coe_toAlgHom] using he
   apply hinj
   rw [map_pow]
   apply (TauCeti.GeneralLinear.pointsMulEquiv n).injective
   rw [map_pow]
-  have hh : TauCeti.AlgHom.mapDomain f h =
+  have hh : BialgHom.mapDomain f h =
       toConv ((Polynomial.aeval ((m : k)⁻¹)).comp c) := by
-    simp only [h, TauCeti.AlgHom.mapDomain_apply, AlgHom.comp_assoc, hb']
+    simp only [h, BialgHom.mapDomain_apply, AlgHom.comp_assoc, hb']
   rw [hh, CFSG.LinearAlgebra.unipotentPowerCoordinate_eval]
   rw [← TauCeti.GeneralLinear.pointsMulEquiv_symm_apply, MulEquiv.apply_symm_apply]
   exact CFSG.LinearAlgebra.map_unipotentPolynomialPowersUnit_inv_natCast_pow U hU hm
@@ -486,7 +486,7 @@ theorem pow_injective_of_forall_isUnipotentPoint
   let f := TauCeti.Comodule.coordinateBialgHom (H := H) b
   let ρ : WithConv (H →ₐ[k] k) →* Matrix.GeneralLinearGroup (Fin
       (Module.finrank k D.toRegularSubcomodule)) k :=
-    (TauCeti.GeneralLinear.pointsMulEquiv _).toMonoidHom.comp (TauCeti.AlgHom.mapDomain f)
+    (TauCeti.GeneralLinear.pointsMulEquiv _).toMonoidHom.comp (BialgHom.mapDomain f)
   intro g h hpow
   have hg := isNilpotent_toMatrix_basePointsRepresentation_sub_one b g (hH g)
   have hh := isNilpotent_toMatrix_basePointsRepresentation_sub_one b h (hH h)
@@ -568,7 +568,7 @@ theorem cube_bijective_of_unipotent_conjugate_stabilizer
     (I : TauCeti.HopfIdeal k B)
     [IsReduced (TauCeti.FiniteTypeCommHopfAlgCat.quotient B I)]
     (N : Subgroup (WithConv (H →ₐ[k] k)))
-    (hN : ∀ g, g ∈ N ↔ I.conjugate (TauCeti.AlgHom.mapDomain f g) = I)
+    (hN : ∀ g, g ∈ N ↔ I.conjugate (BialgHom.mapDomain f g) = I)
     (h3 : (3 : k) ≠ 0) :
     Function.Bijective (fun g : N => g ^ 3) := by
   by_cases hchar : CharZero k
@@ -634,7 +634,7 @@ theorem pointConjugation_comp_naturality
     (B C : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k) [IsReduced C]
     (f : B →ₐc[k] C) (g : WithConv (C →ₐ[k] k)) :
     f.toAlgHom.comp (TauCeti.HopfAlgebra.pointConjugationAlgHom
-      (TauCeti.AlgHom.mapDomain f g)) =
+      (BialgHom.mapDomain f g)) =
       (TauCeti.HopfAlgebra.pointConjugationAlgHom g).comp f.toAlgHom := by
   apply AlgHom.ext
   intro a
@@ -642,7 +642,7 @@ theorem pointConjugation_comp_naturality
   intro x
   let y : WithConv (C →ₐ[k] k) := toConv x
   have hL := TauCeti.HopfAlgebra.comp_pointConjugationAlgHom
-    (TauCeti.AlgHom.mapDomain f g) (TauCeti.AlgHom.mapDomain f y)
+    (BialgHom.mapDomain f g) (BialgHom.mapDomain f y)
   have hR := TauCeti.HopfAlgebra.comp_pointConjugationAlgHom g y
   have hself (z : WithConv (C →ₐ[k] k)) :
       AlgHom.mapValue (Algebra.ofId k k) z = z := by
@@ -656,29 +656,29 @@ theorem pointConjugation_comp_naturality
     simp
   rw [hselfB] at hL
   rw [hself] at hR
-  have hR' := congrArg (TauCeti.AlgHom.mapDomain f) hR
+  have hR' := congrArg (BialgHom.mapDomain f) hR
   rw [map_mul, map_mul, map_inv] at hR'
   have hp := hL.trans hR'.symm
   have ha := congrArg (fun p : WithConv (B →ₐ[k] k) => p.ofConv a) hp
-  simpa only [y, TauCeti.AlgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_apply] using ha
+  simpa only [y, BialgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_apply] using ha
 
 theorem comap_conjugate_naturality
     (B : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k) [IsReduced B]
     (σ : B →ₐc[k] B) (hσ : Function.Surjective σ)
     (I : TauCeti.HopfIdeal k B) (g : WithConv (B →ₐ[k] k)) :
     (I.conjugate g).comapOfSurjective σ hσ =
-      (I.comapOfSurjective σ hσ).conjugate (TauCeti.AlgHom.mapDomain σ g) := by
+      (I.comapOfSurjective σ hσ).conjugate (BialgHom.mapDomain σ g) := by
   apply TauCeti.HopfIdeal.ext
   intro a
   simp only [TauCeti.HopfIdeal.mem_comapOfSurjective, TauCeti.HopfIdeal.mem_conjugate]
   have h := congrArg (fun f : B →ₐ[k] B => f a)
     (pointConjugation_comp_naturality B B σ g)
   have h' : σ (TauCeti.HopfAlgebra.pointConjugationAlgHom
-      (TauCeti.AlgHom.mapDomain σ g) a) =
+      (BialgHom.mapDomain σ g) a) =
     TauCeti.HopfAlgebra.pointConjugationAlgHom g (σ a) := by
     simpa only [AlgHom.comp_apply, BialgHom.coe_toAlgHom] using h
   change TauCeti.HopfAlgebra.pointConjugationAlgHom g (σ a) ∈ I ↔
-    σ (TauCeti.HopfAlgebra.pointConjugationAlgHom (TauCeti.AlgHom.mapDomain σ g) a) ∈ I
+    σ (TauCeti.HopfAlgebra.pointConjugationAlgHom (BialgHom.mapDomain σ g) a) ∈ I
   rw [h']
 
 theorem maximalTorusIdealsEnd_equivariant
@@ -686,7 +686,7 @@ theorem maximalTorusIdealsEnd_equivariant
     (σ : B →ₐc[k] B) (hσ : (σ.comp σ).comp σ = BialgHom.id k B)
     (g : WithConv (B →ₐ[k] k)) (I : MaximalTorusIdeals B) :
     maximalTorusIdealsEnd B σ hσ (g • I) =
-      TauCeti.AlgHom.mapDomain σ g • maximalTorusIdealsEnd B σ hσ I := by
+      BialgHom.mapDomain σ g • maximalTorusIdealsEnd B σ hσ I := by
   apply Subtype.ext
   exact comap_conjugate_naturality B σ (CanonicalReductive.aut_bijective B σ hσ).2 I.val g
 
@@ -697,14 +697,14 @@ abbrev unipotentRadicalActor
   let e : B ≅ B := ObjectProperty.isoMk (TauCeti.finiteTypeCommHopfAlgProperty k)
     (CanonicalReductive.autIso B σ hσ)
   let eU := TauCeti.FiniteTypeCommHopfAlgCat.unipotentRadicalIsoOfIso e
-  TauCeti.AlgHom.mapDomainMulEquiv
+  BialgEquiv.mapDomainMulEquiv
     (BialgEquiv.ofBijective (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom eU.hom)
       (ConcreteCategory.bijective_of_isIso eU.hom))
 
 abbrev unipotentRadicalPointsHom (B : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k) :
     WithConv (TauCeti.FiniteTypeCommHopfAlgCat.unipotentRadical B →ₐ[k] k) →*
       WithConv (B →ₐ[k] k) :=
-  TauCeti.AlgHom.mapDomain
+  BialgHom.mapDomain
     (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
       (TauCeti.FiniteTypeCommHopfAlgCat.unipotentRadicalCoordinateMap B))
 
@@ -714,7 +714,7 @@ theorem unipotentRadicalActor_equivariant
     (hσ : (σ.comp σ).comp σ = BialgHom.id k B)
     (u : WithConv (TauCeti.FiniteTypeCommHopfAlgCat.unipotentRadical B →ₐ[k] k)) :
     unipotentRadicalPointsHom B (unipotentRadicalActor B σ hσ u) =
-      TauCeti.AlgHom.mapDomain σ (unipotentRadicalPointsHom B u) := by
+      BialgHom.mapDomain σ (unipotentRadicalPointsHom B u) := by
   let e : B ≅ B := ObjectProperty.isoMk (TauCeti.finiteTypeCommHopfAlgProperty k)
     (CanonicalReductive.autIso B σ hσ)
   let eU := TauCeti.FiniteTypeCommHopfAlgCat.unipotentRadicalIsoOfIso e
@@ -729,15 +729,15 @@ theorem unipotentRadicalActor_equivariant
   have ha := congrArg (fun f : B →ₐc[k]
       TauCeti.FiniteTypeCommHopfAlgCat.unipotentRadical B => u.ofConv (f a)) he
   have hactor : unipotentRadicalActor B σ hσ u =
-      TauCeti.AlgHom.mapDomain (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom eU.hom) u := by
+      BialgHom.mapDomain (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom eU.hom) u := by
     apply WithConv.ext
     apply AlgHom.ext
     intro a
-    simp only [unipotentRadicalActor, TauCeti.AlgHom.mapDomainMulEquiv_apply,
-      TauCeti.AlgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_apply]
+    simp only [unipotentRadicalActor, BialgEquiv.mapDomainMulEquiv_apply,
+      BialgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_apply]
     rfl
   rw [hactor]
-  simpa only [unipotentRadicalPointsHom, TauCeti.AlgHom.mapDomain_apply,
+  simpa only [unipotentRadicalPointsHom, BialgHom.mapDomain_apply,
     ofConv_toConv, AlgHom.comp_apply, BialgHom.comp_apply, BialgHom.coe_toAlgHom] using ha
 
 omit [IsAlgClosed k] in
@@ -751,10 +751,10 @@ theorem unipotentRadicalPointsHom_injective
   have hsurj : Function.Surjective (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
       (TauCeti.FiniteTypeCommHopfAlgCat.unipotentRadicalCoordinateMap B)) := by
     rw [TauCeti.FiniteTypeCommHopfAlgCat.unipotentRadicalCoordinateMap_def]
-    exact TauCeti.CommHopfAlgCat.mkQuotient_surjective _ _
+    exact CommHopfAlgCat.mkQuotient_surjective _ _
   obtain ⟨a, rfl⟩ := hsurj x
   have h := congrArg (fun p : WithConv (B →ₐ[k] k) => p.ofConv a) huv
-  simpa only [unipotentRadicalPointsHom, TauCeti.AlgHom.mapDomain_apply,
+  simpa only [unipotentRadicalPointsHom, BialgHom.mapDomain_apply,
     ofConv_toConv, AlgHom.comp_apply, BialgHom.coe_toAlgHom] using h
 
 omit [IsAlgClosed k] in
@@ -774,7 +774,7 @@ theorem unipotentRadicalActor_cube
   apply WithConv.ext
   apply AlgHom.ext
   intro a
-  simp only [TauCeti.AlgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_apply,
+  simp only [BialgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_apply,
     BialgHom.coe_toAlgHom, MulAut.one_apply]
   rw [show σ (σ (σ a)) = a from congrArg (fun f : B →ₐc[k] B => f a) hσ]
 

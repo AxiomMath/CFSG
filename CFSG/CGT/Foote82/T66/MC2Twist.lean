@@ -42,7 +42,7 @@ theorem cfix_le_of_fpf {L : Subgroup (GLV V)} (x y : ↥L)
   have hw₂A : w₂ ∈ commSpace L ⊤ := comm1_le_commSpace x.2 hw₂c
   have hc : ∀ v, (y : GLV V) ((x : GLV V) v) = (x : GLV V) ((y : GLV V) v) := fun v => by
     have h := congrArg (fun f : GLV V => f v) hxy
-    simp only [LinearEquiv.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     exact h.symm
   have hyw₂ : (y : GLV V) w₂ = w₂ := by
     rw [hw₂, map_sub, hc, hc, hw]
@@ -75,7 +75,7 @@ theorem exists_alt_map6 {m : ℕ} (hm : 8 ≤ m) {a₁ a₂ a₃ a₄ a₅ a₆ 
   obtain ⟨g, hg⟩ := (MulAction.isMultiplyPretransitive_iff.1 h6) ea eb
   have hgi : ∀ i, (g : Perm (Fin m)) (ea i) = eb i := fun i => by
     have := DFunLike.congr_fun hg i
-    simpa [Function.Embedding.smul_apply, Subgroup.smul_def, Perm.smul_def] using this
+    simpa [smul_apply, Subgroup.smul_def, Perm.smul_def] using this
   exact ⟨g, g.2, hgi 0, hgi 1, hgi 2, hgi 3, hgi 4, hgi 5⟩
 
 theorem finite_end : Finite (V →ₗ[ZMod 2] V) :=

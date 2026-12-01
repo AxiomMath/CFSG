@@ -58,11 +58,12 @@ theorem oddCore_eq_bot_of_isSimpleGroup [IsSimpleGroup G] (hnonab : ∃ a b : G,
     have hsolv := CFSG.Milestones.odd_order_solvable hodd
     have hperf := commutator_eq_top_of_isSimpleGroup hnonab
     obtain ⟨n, hn⟩ := hsolv.solvable
-    have hder : ∀ m, derivedSeries G m = ⊤ := by
+    have hder : ∀ m, Subgroup.derivedSeries G m = ⊤ := by
       intro m
       induction m with
-      | zero => exact derivedSeries_zero G
-      | succ m ih => rw [derivedSeries_succ, ih, ← commutator_def, hperf]
+      | zero => exact Subgroup.derivedSeries_zero G
+      | succ m ih =>
+        rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hperf]
     rw [hder] at hn
     obtain ⟨a, b, hab⟩ := hnonab
     have ha : a = 1 := by

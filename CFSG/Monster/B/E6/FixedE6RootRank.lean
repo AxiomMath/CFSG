@@ -74,7 +74,7 @@ theorem finrank_range_adL
 theorem ad_gEnd
     (g : stdGroup) (a : V) : ad K (gEnd g a) = gEnd g * ad K a * gEnd g⁻¹ := by
   refine LinearMap.ext fun u => ?_
-  rw [Module.End.mul_apply, Module.End.mul_apply, ad_apply, ad_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ad_apply, ad_apply,
     adjointGroup_bracket (stdGroup_mem_adjointGroup g), gEnd_gEnd_inv]
 
 theorem finrank_range_conj

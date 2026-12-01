@@ -84,7 +84,7 @@ theorem exists_isometry_one_add_sqZero (hK : ringChar K ≠ 2) (B : BilinForm K 
     | zero => intro x; simp
     | succ k ih =>
         intro x
-        rw [pow_succ', LinearEquiv.mul_apply, hU, ih, map_add, map_smul, hNN']
+        rw [pow_succ', mul_apply_eq_comp, hU, ih, map_add, map_smul, hNN']
         simp only [smul_zero, add_zero, Nat.cast_succ, add_smul, one_smul]
         abel
   have hiso : U ∈ isometryGroup B := by
@@ -407,8 +407,8 @@ private theorem eigen_isCompl [FiniteDimensional K V] {g : V ≃ₗ[K] V} {a d :
   set Wm : Submodule K V := LinearMap.ker ((g : Module.End K V) + a • 1) with hWmdef
   have hPQ : ((g : Module.End K V) - a • 1) * ((g : Module.End K V) + a • 1) = 0 := by
     ext x
-    simp only [Module.End.mul_apply, LinearMap.sub_apply, LinearMap.add_apply,
-      LinearMap.smul_apply, Module.End.one_apply, LinearMap.zero_apply]
+    simp only [mul_apply_eq_comp, LinearMap.sub_apply, LinearMap.add_apply,
+      LinearMap.smul_apply, one_apply_eq_self, LinearMap.zero_apply]
     change (g : Module.End K V) ((g : Module.End K V) x + a • x) -
       a • ((g : Module.End K V) x + a • x) = 0
     rw [map_add, map_smul, smul_add,
@@ -416,8 +416,8 @@ private theorem eigen_isCompl [FiniteDimensional K V] {g : V ≃ₗ[K] V} {a d :
     abel
   have hQP : ((g : Module.End K V) + a • 1) * ((g : Module.End K V) - a • 1) = 0 := by
     ext x
-    simp only [Module.End.mul_apply, LinearMap.sub_apply, LinearMap.add_apply,
-      LinearMap.smul_apply, Module.End.one_apply, LinearMap.zero_apply]
+    simp only [mul_apply_eq_comp, LinearMap.sub_apply, LinearMap.add_apply,
+      LinearMap.smul_apply, one_apply_eq_self, LinearMap.zero_apply]
     change (g : Module.End K V) ((g : Module.End K V) x - a • x) +
       a • ((g : Module.End K V) x - a • x) = 0
     rw [map_sub, map_smul, smul_sub,
@@ -451,7 +451,7 @@ private theorem eigen_isCompl [FiniteDimensional K V] {g : V ≃ₗ[K] V} {a d :
       apply Submodule.finrank_mono
       rintro y ⟨x, rfl⟩
       have h := congrArg (fun f : Module.End K V => f x) hQP
-      simpa [Wm, LinearMap.mem_ker, Module.End.mul_apply, LinearMap.sub_apply,
+      simpa [Wm, LinearMap.mem_ker, mul_apply_eq_comp, LinearMap.sub_apply,
         LinearMap.add_apply, LinearMap.smul_apply] using h
     have h3' : finrank K (LinearMap.ker ((g : Module.End K V) - a • 1)) = finrank K Wp := rfl
     omega
@@ -578,8 +578,8 @@ private theorem exists_eigenvector_of_sq [Nontrivial V] {g : V ≃ₗ[K] V} {a d
     ∃ v : V, v ≠ 0 ∧ ∃ c : K, g v = c • v ∧ c * c = d := by
   have hPQ : ((g : Module.End K V) - a • 1) * ((g : Module.End K V) + a • 1) = 0 := by
     ext x
-    simp only [Module.End.mul_apply, LinearMap.sub_apply, LinearMap.add_apply,
-      LinearMap.smul_apply, Module.End.one_apply, LinearMap.zero_apply]
+    simp only [mul_apply_eq_comp, LinearMap.sub_apply, LinearMap.add_apply,
+      LinearMap.smul_apply, one_apply_eq_self, LinearMap.zero_apply]
     change (g : Module.End K V) ((g : Module.End K V) x + a • x) -
       a • ((g : Module.End K V) x + a • x) = 0
     rw [map_add, map_smul, smul_add,
@@ -587,8 +587,8 @@ private theorem exists_eigenvector_of_sq [Nontrivial V] {g : V ≃ₗ[K] V} {a d
     abel
   have hQP : ((g : Module.End K V) + a • 1) * ((g : Module.End K V) - a • 1) = 0 := by
     ext x
-    simp only [Module.End.mul_apply, LinearMap.sub_apply, LinearMap.add_apply,
-      LinearMap.smul_apply, Module.End.one_apply, LinearMap.zero_apply]
+    simp only [mul_apply_eq_comp, LinearMap.sub_apply, LinearMap.add_apply,
+      LinearMap.smul_apply, one_apply_eq_self, LinearMap.zero_apply]
     change (g : Module.End K V) ((g : Module.End K V) x - a • x) +
       a • ((g : Module.End K V) x - a • x) = 0
     rw [map_sub, map_smul, smul_sub,
@@ -598,7 +598,7 @@ private theorem exists_eigenvector_of_sq [Nontrivial V] {g : V ≃ₗ[K] V} {a d
       (2 : K) • (g : Module.End K V) := by
     ext x
     simp only [LinearMap.add_apply, LinearMap.sub_apply, LinearMap.smul_apply,
-      Module.End.one_apply]
+      one_apply_eq_self]
     rw [two_smul]
     abel
   have hg0 : (g : Module.End K V) ≠ 0 := by
@@ -624,10 +624,10 @@ private theorem exists_eigenvector_of_sq [Nontrivial V] {g : V ≃ₗ[K] V} {a d
     obtain ⟨x, hx⟩ := hex
     have hQv : ((g : Module.End K V) + a • 1) (((g : Module.End K V) - a • 1) x) = 0 := by
       have := congrArg (fun f : Module.End K V => f x) hQP
-      simpa [Module.End.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     have hgv : g (((g : Module.End K V) - a • 1) x) = -a • (((g : Module.End K V) - a • 1) x) := by
       have h := hQv
-      rw [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply] at h
+      rw [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self] at h
       have h' : g (((g : Module.End K V) - a • 1) x) +
           a • (((g : Module.End K V) - a • 1) x) = 0 := h
       simpa [neg_smul] using eq_neg_of_add_eq_zero_left h'
@@ -640,10 +640,10 @@ private theorem exists_eigenvector_of_sq [Nontrivial V] {g : V ≃ₗ[K] V} {a d
     obtain ⟨x, hx⟩ := hex
     have hPv : ((g : Module.End K V) - a • 1) (((g : Module.End K V) + a • 1) x) = 0 := by
       have := congrArg (fun f : Module.End K V => f x) hPQ
-      simpa [Module.End.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     have hgv : g (((g : Module.End K V) + a • 1) x) = a • (((g : Module.End K V) + a • 1) x) := by
       have h := hPv
-      rw [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply] at h
+      rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self] at h
       exact sub_eq_zero.mp h
     exact ⟨((g : Module.End K V) + a • 1) x, hx, a, hgv, had.symm⟩
 

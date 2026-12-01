@@ -24,10 +24,10 @@ theorem sum_finrank_range_le {K V ι : Type*} [Field K] [AddCommGroup V] [Module
     have hle : (⨆ j, ⨆ (_ : j ≠ i), LinearMap.range (f j)) ≤ LinearMap.ker (f i) :=
       iSup₂_le fun j hj => by
         rintro _ ⟨w, rfl⟩
-        rw [LinearMap.mem_ker, ← Module.End.mul_apply, hf.ortho (Ne.symm hj),
+        rw [LinearMap.mem_ker, ← mul_apply_eq_comp, hf.ortho (Ne.symm hj),
           LinearMap.zero_apply]
     have h1 := hle hv'
-    rw [LinearMap.mem_ker, ← Module.End.mul_apply, (hf.idem i).eq] at h1
+    rw [LinearMap.mem_ker, ← mul_apply_eq_comp, (hf.idem i).eq] at h1
     exact h1
   calc
     (∑ i, Module.finrank K (LinearMap.range (f i))) =
@@ -54,7 +54,7 @@ theorem finrank_range_conj_of_inv {K V : Type*} [Field K] [AddCommGroup V] [Modu
       exact ⟨f (e' u), ⟨e' u, rfl⟩, rfl⟩
     · rintro x ⟨w, ⟨u, rfl⟩, rfl⟩
       exact ⟨e u, by
-        simp only [Module.End.mul_apply]
+        simp only [mul_apply_eq_comp]
         rw [hleft u]⟩
   rw [hrange]
   exact (LinearEquiv.finrank_eq (Submodule.equivMapOfInjective e hinj (LinearMap.range f))).symm

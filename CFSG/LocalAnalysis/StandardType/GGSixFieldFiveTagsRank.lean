@@ -96,11 +96,13 @@ theorem exists_mem_centralizer_E6_two {k : Type} [Field k] [Finite k] [CharP k 2
     · have h1 := (ha i t).1
       rw [units_eq_one_of_card_two hk (a i), Units.val_one, one_mul] at h1
       rw [SetLike.mem_coe, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
+      rw [Commute, SemiconjBy]
       conv_rhs => rw [← h1]
       group
     · have h1 := (ha i t).2
       rw [units_eq_one_of_card_two hk (a i), inv_one, Units.val_one, one_mul] at h1
       rw [SetLike.mem_coe, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
+      rw [Commute, SemiconjBy]
       conv_rhs => rw [← h1]
       group
   rw [CFSG.LieType.Steinberg.Isogeny.closure_xm_simple_eq_top] at hcl

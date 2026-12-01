@@ -100,7 +100,7 @@ theorem forall_apply_eq_self_of_forall_eq_zero (hR : R ≤ Subgroup.normalizer D
   have h2 := congrArg (fun f => (f (⟨u, hu⟩ : U) : V)) key
   rw [hρ'] at h2
   simp only [Representation.subrepresentation_apply, LinearMap.restrict_apply,
-    Module.End.one_apply, hσ, MonoidHom.comp_apply, Subgroup.coe_subtype] at h2
+    one_apply_eq_self, hσ, MonoidHom.comp_apply, Subgroup.coe_subtype] at h2
   exact h2
 
 theorem exists_ne_zero_mem_invariants (hR : R ≤ Subgroup.normalizer D)

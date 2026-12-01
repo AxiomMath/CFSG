@@ -41,7 +41,7 @@ theorem WeakHyp.index_commutator [Finite C] (hC : WeakHyp C Q) : (commutator C).
     _ = (commutator A5WrTwo).index := by rw [hmape]
     _ = 2 := A5WrTwo.index_commutator
 
-variable [Module (ZMod 2) (Additive (Abelianization Q))]
+variable [Module (ZMod 2) (Additive (Group.Abelianization Q))]
 
 theorem CSideSetup.exists_swap (S : CSideSetup C Q) (hQL : Q ≤ commutator C) {t : C}
     (ht : t ∉ commutator C) (ht2 : (t : C ⧸ Q) ^ 2 = 1) :

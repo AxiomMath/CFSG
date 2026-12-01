@@ -86,7 +86,7 @@ theorem sq_eq_one_of_lagrangian (hQ : Q.polarBilin.Nondegenerate)
   have hsQ : ∀ v, Q (sL v) = Q v := (mem_matrixIsometries_iff Q s.val).mp s.2
   have hss : ∀ v, sL (sL v) = v := fun v => by
     have h := congrArg (fun g : matrixIsometries Q => matrixLinearEquiv g.val v) hs
-    simp only [Subgroup.coe_mul, matrixLinearEquiv_mul, LinearEquiv.mul_apply,
+    simp only [Subgroup.coe_mul, matrixLinearEquiv_mul, mul_apply_eq_comp,
       OneMemClass.coe_one] at h
     rw [h]
     exact Matrix.one_mulVec v
@@ -174,10 +174,10 @@ theorem sq_eq_one_of_lagrangian (hQ : Q.polarBilin.Nondegenerate)
       (mul_mem (mul_mem (eichler_mem_elementaryGroup Q _ _) (leviPair_mem_elementaryGroup u v))
         (inv_mem (eichler_mem_elementaryGroup Q _ _)))
       (fun z => by
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+        rw [mul_apply_eq_comp, mul_apply_eq_comp,
           IsLagrangianDisplacement.inv_apply_N (hL.eichler_apply_N hv hw),
-          hL.leviPair_apply_N hu hv, hL.eichler_apply_N hv hw, LinearEquiv.mul_apply,
-          LinearEquiv.mul_apply])
+          hL.leviPair_apply_N hu hv, hL.eichler_apply_N hv hw, mul_apply_eq_comp,
+          mul_apply_eq_comp])
       (by rw [conj_pow, hL.leviPair_pow_three hu hv huv, mul_one, mul_inv_cancel]) y)
   have hx2 : x.1.val * x.1.val = 1 := by
     apply coordinateSemilinearHom_injective hd1

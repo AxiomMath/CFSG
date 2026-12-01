@@ -33,7 +33,7 @@ theorem timg_inf_le_xt (D : F431LieK T M1 M2 I z) (C : F431Comp M1 M2 b1 b2) (ht
   rintro y ⟨hy, hyc⟩
   obtain ⟨w, hwT, rfl⟩ := mem_timg.mp hy
   have ht1 : t ∈ M1 := D.T_le₁ (D.mem_T t ht)
-  have hcomm := Subgroup.mem_centralizer_singleton_iff.mp hyc
+  have hcomm := (Subgroup.mem_centralizer_singleton_iff.mp hyc).eq
   rw [amalgamMap_of_mem₁ b1 b2 ht1, ← map_mul, ← map_mul] at hcomm
   have hw : (w : Mb) * t = t * (w : Mb) := congrArg Subtype.val (C.inj₁ hcomm)
   have hw2 : (w : Mb) ∈ M2 := D.T_le₂ hwT

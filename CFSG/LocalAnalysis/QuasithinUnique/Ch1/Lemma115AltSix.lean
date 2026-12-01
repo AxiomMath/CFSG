@@ -222,8 +222,8 @@ theorem invCases_of_altSix (e : K ≃* alternatingGroup (Fin 6)) {β : K ≃* K}
       have h360 : (360 : ℕ).factorization 2 = 3 := by
         rw [Nat.factorization_def _ Nat.prime_two]
         have h' : (360 : ℕ) = 2 ^ 3 * 45 := by norm_num
-        rw [h', padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-          padicValNat.eq_zero_of_not_dvd (by norm_num)]
+        rw [h', Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+          multiplicity_eq_zero_of_not_dvd (by norm_num)]
       rw [h360]
       norm_num
     have h3 : Nat.card (fixedSubgroup β) =

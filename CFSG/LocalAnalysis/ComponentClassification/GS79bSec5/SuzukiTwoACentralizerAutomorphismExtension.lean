@@ -66,7 +66,8 @@ theorem exists_mulAut_of_suz_twoA_centralizer
       rw [centM, mem_inf]
       refine ⟨?_, ?_⟩
       · rw [mem_centralizer_singleton_iff] at hx ⊢
-        rw [← hφd, ← map_mul, ← map_mul, hx]
+        rw [← hφd]
+        exact hx.map φ
       · rw [hφ]
         simpa only [inv_inv] using suzT_conj_mem_suzM (inv_mem hc) (e x).2
     · rw [centM, mem_inf] at hy

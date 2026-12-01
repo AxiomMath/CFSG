@@ -83,7 +83,7 @@ theorem tf_eq_id (hK4 : ∃ s : Finset K, s.card = 4)
     exact Group.isPerfect_def.mp (Subgroup.isPerfect_iff.mpr hLperf)
   have triv : ∀ {A : Type _} [CommGroup A] (φ : ↥L →* A) (k : ↥L), φ k = 1 := by
     intro A _ φ k
-    have := Abelianization.commutator_subset_ker φ
+    have := Group.Abelianization.commutator_le_ker φ
     rw [hperf] at this
     exact this (Subgroup.mem_top k)
   have hkZ : ∀ k ∈ L, ∀ z ∈ Z, k z ∈ Z := fun k hk z hz =>

@@ -33,9 +33,9 @@ variable (k H) in
     basePointsRepresentation (H := H) W g⁻¹ w ∈ k ∙ w}
   mul_mem' {g h} hg hh := by
     refine ⟨?_, ?_⟩
-    · rw [map_mul, Module.End.mul_apply]
+    · rw [map_mul, mul_apply_eq_comp]
       exact basePointsRepresentation_mem_span hg.1 hh.1
-    · rw [mul_inv_rev, map_mul, Module.End.mul_apply]
+    · rw [mul_inv_rev, map_mul, mul_apply_eq_comp]
       exact basePointsRepresentation_mem_span hh.2 hg.2
   one_mem' := by
     refine ⟨?_, ?_⟩ <;> simp [Submodule.mem_span_singleton_self]
@@ -56,12 +56,12 @@ theorem mem_lineStabilizer_iff {w : W} (hw : w ≠ 0) (g : WithConv (H →ₐ[k]
     rw [zero_smul] at ha
     apply hw
     have := congrArg (basePointsRepresentation (H := H) W g⁻¹) ha
-    rwa [map_zero, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-      Module.End.one_apply, eq_comm] at this
+    rwa [map_zero, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+      one_apply_eq_self, eq_comm] at this
   refine Submodule.mem_span_singleton.mpr ⟨a⁻¹, ?_⟩
   have := congrArg (basePointsRepresentation (H := H) W g⁻¹) ha
-  rw [map_smul, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-    Module.End.one_apply] at this
+  rw [map_smul, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+    one_apply_eq_self] at this
   conv_lhs => rw [← this]
   rw [smul_smul, inv_mul_cancel₀ ha0, one_smul]
 
@@ -109,7 +109,7 @@ theorem exists_quotientPointsSubgroup_conjugate_le_lineStabilizer
   have hG : ∀ g : WithConv (H →ₐ[k] k), ∀ v ∈ orbitCone k H w,
       basePointsRepresentation (H := H) W g v ∈ orbitCone k H w := by
     rintro g _ ⟨h, d, rfl⟩
-    exact ⟨g * h, d, by rw [map_smul, map_mul, Module.End.mul_apply]⟩
+    exact ⟨g * h, d, by rw [map_smul, map_mul, mul_apply_eq_comp]⟩
   have hne : ∃ v ∈ orbitCone k H w, v ≠ 0 := ⟨w, ⟨1, 1, by simp⟩, hw⟩
   obtain ⟨x, ⟨g, c, rfl⟩, hx0, hxT⟩ :=
     exists_ne_zero_mem_forall_mem_span_of_isMaximalTorus H hI hclosed hcone
@@ -129,15 +129,15 @@ theorem exists_quotientPointsSubgroup_conjugate_le_lineStabilizer
     rw [hmv, inv_inv, show g⁻¹ * (g * y * g⁻¹) * g = y by group]
     exact hy
   have h1 := hxT _ ht
-  rw [map_smul, ← Module.End.mul_apply, ← map_mul, show g * y * g⁻¹ * g = g * y by group,
-    map_mul, Module.End.mul_apply] at h1
+  rw [map_smul, ← mul_apply_eq_comp, ← map_mul, show g * y * g⁻¹ * g = g * y by group,
+    map_mul, mul_apply_eq_comp] at h1
   obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp h1
   rw [mem_lineStabilizer_iff hw]
   refine Submodule.mem_span_singleton.mpr ⟨a, ?_⟩
   have h2 := congrArg (fun v => c⁻¹ • basePointsRepresentation (H := H) W g⁻¹ v) ha
-  simp only [map_smul, smul_smul, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel_left] at h2
+  simp only [map_smul, smul_smul, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel_left] at h2
   rwa [show c⁻¹ * (a * c) = a by field_simp, inv_mul_cancel₀ hc, one_smul, inv_mul_cancel,
-    map_one, Module.End.one_apply] at h2
+    map_one, one_apply_eq_self] at h2
 
 theorem exists_conjugate_eq_of_isMaximalTorus_of_ringKrullDim_le (n : ℕ) :
     ∀ (H : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k) [IsDomain H], ringKrullDim H ≤ n →

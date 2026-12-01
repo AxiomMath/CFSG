@@ -47,7 +47,7 @@ theorem mem_of_forall_sum_frobTwist_smul_mem (hF : Fintype.card F = 2 ^ f)
       have h2 := congrArg φ h1
       have h2' : ∑ x : Fin f, frobTwist F k f x t * φ (Submodule.mkQ S (v x)) = 0 := by
         simpa only [map_sum, map_smul, smul_eq_mul, map_zero] using h2
-      simp only [P, eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_C,
+      simp only [P, Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_C,
         Polynomial.eval_pow, Polynomial.eval_X]
       rw [← h2']
       refine Finset.sum_congr rfl fun x _ => ?_
@@ -132,8 +132,8 @@ theorem coe_twist_transvection (s : Fin m) (t : F) (r : Fin f) :
         Matrix (Fin (m + 1)) (Fin (m + 1)) k) =
       1 + Matrix.single s.castSucc s.succ (frobTwist F k f r t) := by
   rw [twistHom_apply, Matrix.SpecialLinearGroup.map_apply_coe,
-    Matrix.SpecialLinearGroup.transvection_coe, map_add, map_one, RingHom.mapMatrix_apply,
-    Matrix.map_single]
+    Matrix.SpecialLinearGroup.transvection_coe, Matrix.map_add _ (map_add _),
+    Matrix.map_one _ (map_zero _) (map_one _), Matrix.map_single]
 
 omit [Fintype F] [CharP k 2] in
 theorem bFirst_twist_transvection (ε : Fin f → Finset (Fin (m + 1))) (s : Fin m) (t : F) :
@@ -234,7 +234,7 @@ theorem exists_eq_smul_bTop_of_fixed (hF : Fintype.card F = 2 ^ f)
         Matrix (Fin (m + 1)) (Fin (m + 1)) k)) =
         fun r => (u : Matrix (Fin (m + 1)) (Fin (m + 1)) F).map (frobTwist F k f r) := by
       funext r
-      rw [twistHom_apply, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+      rw [twistHom_apply, Matrix.SpecialLinearGroup.map_apply_coe]
     rw [hfam]
     simpa [Submodule.mem_comap] using h'
   have hcrit : ∀ e : ℤ, (∀ e' : ℤ, e < e' →
@@ -305,7 +305,7 @@ theorem isSimpleRep_slModelRep (hF : Fintype.card F = 2 ^ f)
           refine ⟨SpecialLinearGroup.transpose g, fun r => ?_⟩
           rw [twistHom_apply, twistHom_apply, Matrix.SpecialLinearGroup.map_apply_coe,
             Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.coe_transpose,
-            RingHom.mapMatrix_apply, RingHom.mapMatrix_apply, Matrix.transpose_map]
+            Matrix.transpose_map]
         · intro x hx
           exact exists_eq_smul_bTop_of_fixed hF ε hx
       rw [hgen] at hle

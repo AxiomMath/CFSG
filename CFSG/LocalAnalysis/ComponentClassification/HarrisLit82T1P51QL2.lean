@@ -103,7 +103,7 @@ theorem map_centralizer_singleton {X Y : Type*} [Group X] [Group Y] (e : X ≃* 
   ext y
   obtain ⟨x, rfl⟩ := e.surjective y
   rw [mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
-    MulEquiv.symm_apply_apply, ← map_mul, ← map_mul, e.injective.eq_iff]
+    MulEquiv.symm_apply_apply, commute_map_iff e.injective]
 
 theorem fAt_psl_two {X : Type} [Group X] {K : Type} [Field K] [Finite K] {p f : ℕ}
     [Fact p.Prime] (hK : Nat.card K = p ^ f) (hp : Odd p) (hf : 0 < f) (h5 : 5 ≤ p ^ f)

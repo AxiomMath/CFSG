@@ -299,8 +299,8 @@ theorem transvComm_ne_of_uForm_ne_zero (hm : 2 ≤ m) (hσ : ∃ x w, σ x w ≠
     uForm_single_self hLr
   have hinj : Function.Injective (σ x) := fun v w h => by
     have := congrArg (σ x⁻¹) h
-    rwa [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-      Module.End.one_apply, Module.End.one_apply] at this
+    rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+      one_apply_eq_self, one_apply_eq_self] at this
   intro heq
   apply transvComm_zero_ne_last hF hf σ hm hσ
   have h1 : (transvComm σ (Pi.single 0 1)).map (σ x) = transvComm σ a := by
@@ -436,7 +436,7 @@ theorem transvComm_le_fixSub_self (hm : 2 ≤ m) (hσ : ∃ x w, σ x w ≠ w) (
     simp [uForm_eq] at had
   intro u hu x hx
   by_cases hx1 : x = 1
-  · rw [hx1, map_one, Module.End.one_apply]
+  · rw [hx1, map_one, one_apply_eq_self]
   exact fix_of_sub_mem_of_inf_eq_bot (mul_self_eq_one_of_mem_transvGroup hσF haa hx)
     (transvComm_inf_eq_bot hF hf hm hσ hTI ha0 haa hd0 hdd (ne_smul_of_uForm_eq_one haa had))
     (natCard_transvComm hF σ (by omega) ha0 haa hd0 hdd) (fun w => sub_mem_commSpan hx w)

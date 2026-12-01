@@ -206,6 +206,7 @@ theorem sl3_endgame_F4
     set f : ↥Y →* alternatingGroup (Fin 5) := eY.toMonoidHom.comp πY with hfdef
     have hfs : Function.Surjective f := eY.surjective.comp hπY
     have hW : (CFSG.pCore 2 ↥Y).map f = ⊥ := by
+      have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
       have : ((CFSG.pCore 2 ↥Y).map f).Normal := (CFSG.pCore_normal (p := 2) (G := ↥Y)).map f hfs
       rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((CFSG.pCore 2 ↥Y).map f) with h1 | h1
       · exact h1

@@ -84,7 +84,7 @@ theorem co1_diam
   obtain ⟨c, rfl⟩ := hu
   have hv' : co1Act c⁻¹ v ∈ co1Orbit 0 := Leech.co1Act_mem_co1Orbit hv c⁻¹
   have e : co1Act c (co1Act c⁻¹ v) = v := by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   change co1Act c v₂ + v ∈ co1Orbit 0 ∨ ∃ w ∈ co1Orbit 0, co1Act c v₂ + w ∈ co1Orbit 0 ∧
     v + w ∈ co1Orbit 0
   rcases co1_diam_base hv' with h | ⟨w, hw, h1, h2⟩

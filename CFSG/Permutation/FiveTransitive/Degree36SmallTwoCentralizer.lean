@@ -44,7 +44,7 @@ private theorem local_fixed_mod_three
     rw [hz]
     rfl
   let ff : Function.End F := f.toFun
-  have hend : ff ^ 3 = 1 := by
+  have hend : ff^[3] = id := by
     funext x
     change f (f (f x)) = x
     exact congrArg (fun e : Equiv.Perm F => e x) hf3

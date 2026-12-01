@@ -89,7 +89,7 @@ theorem subW_map_repW_sub_le {hW : Assembly.IsElemAbelian 2 (Tim79a.xOf V H)}
   have hcoe : repW hW ψ (ψ (piK V H ⟨b, hb⟩)) u =
       ofW hW (conjH V H ⟨b, hb⟩ (toW hW u)) := by
     rw [repW_apply_piK]
-  rw [LinearMap.sub_apply, Module.End.one_apply, hcoe]
+  rw [LinearMap.sub_apply, one_apply_eq_self, hcoe]
   change ofW hW (conjH V H ⟨b, hb⟩ (toW hW u)) - ofW hW (toW hW u) ∈ subW hW B
   have hsub : ofW hW (conjH V H ⟨b, hb⟩ (toW hW u)) - ofW hW (toW hW u) =
       ofW hW (conjH V H ⟨b, hb⟩ (toW hW u) * (toW hW u)⁻¹) := by

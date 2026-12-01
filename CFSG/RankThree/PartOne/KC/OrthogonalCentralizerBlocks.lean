@@ -98,7 +98,7 @@ theorem monic_X_sub_one : (X - 1 : K[X]).Monic := by
   simpa using monic_X_sub_C (1 : K)
 
 theorem coeff_zero_X_sub_one : (X - 1 : K[X]).coeff 0 = -1 := by
-  simp [coeff_sub, coeff_X, coeff_one]
+  simp [coeff_X]
 
 theorem reciprocalPolynomial_X_sub_one : reciprocalPolynomial (X - 1 : K[X]) = X - 1 := by
   have hX : (X : K[X]).reverse = 1 := by
@@ -135,7 +135,7 @@ theorem OddOrderIsometry.sum_pow_eq_zero (hx : OddOrderIsometry Q p x) {k : K[X]
     ((hirr.prime).dvd_or_dvd hdvd).resolve_right hnd
   obtain ⟨g, hg⟩ := hdvd'
   have h1 : aeval x.toLinearMap (∑ i ∈ Finset.range p, (X : K[X]) ^ i) v = 0 := by
-    rw [hg, mul_comm, map_mul, Module.End.mul_apply, mem_primaryComponent.mp hv, map_zero]
+    rw [hg, mul_comm, map_mul, mul_apply_eq_comp, mem_primaryComponent.mp hv, map_zero]
   simpa [map_sum, aeval_X_pow] using h1
 
 omit [FiniteDimensional K V] in
@@ -182,7 +182,7 @@ theorem OddOrderIsometry.quadratic_eq_of_polar_eq (hx : OddOrderIsometry Q p x) 
     | zero => intro w; rfl
     | succ i ih =>
       intro w
-      rw [pow_succ, Module.End.mul_apply, Module.End.mul_apply, ih]
+      rw [pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih]
       congr 1
       exact hTx w
   have hmemU : ∀ i : ℕ, (x.toLinearMap ^ i) u ∈ U := by
@@ -190,7 +190,7 @@ theorem OddOrderIsometry.quadratic_eq_of_polar_eq (hx : OddOrderIsometry Q p x) 
     induction i with
     | zero => simpa using hu
     | succ i ih =>
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       exact hxU _ ih
   let D : U →+ K := AddMonoidHom.mk' (fun w : U => Q (T (w : V)) - Q (w : V)) fun w w' => by
     have h1 := QuadraticMap.map_add (⇑Q) (T (w : V)) (T (w' : V))

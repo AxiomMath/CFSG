@@ -78,8 +78,8 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 theorem fixed_of_conj_mul_fixed (g h : V ≃ₗ[ZMod 2] V) (v : V)
     (hv : (g * h * g⁻¹) v = v) : h (g⁻¹ v) = g⁻¹ v := by
   have hv' : g (h (g⁻¹ v)) = v := by
-    calc g (h (g⁻¹ v)) = (g * h) (g⁻¹ v) := (LinearEquiv.mul_apply g h (g⁻¹ v)).symm
-      _ = (g * h * g⁻¹) v := (LinearEquiv.mul_apply (g * h) g⁻¹ v).symm
+    calc g (h (g⁻¹ v)) = (g * h) (g⁻¹ v) := (mul_apply_eq_comp g h (g⁻¹ v)).symm
+      _ = (g * h * g⁻¹) v := (mul_apply_eq_comp (g * h) g⁻¹ v).symm
       _ = v := hv
   have := congrArg (fun w => g⁻¹ w) hv'
   simpa using this
@@ -92,9 +92,9 @@ variable {H : Type*} [Group H] {Q : Subgroup H} [Finite Q] (hQn : Q.Normal)
 
 omit [Finite ↥Q] in
 theorem mem_center_of_mul_mul_inv_mem_center_of_fixedFree
-    (hE : IsExtraspecialPGroup 2 Q) [Module (ZMod 2) (Additive (Abelianization Q))]
+    (hE : IsExtraspecialPGroup 2 Q) [Module (ZMod 2) (Additive (Group.Abelianization Q))]
     {u : ↥Q} {N x' : H}
-    (hfree : ∀ v : Additive (Abelianization Q), conjLinEquiv hQn x' v = v → v = 0)
+    (hfree : ∀ v : Additive (Group.Abelianization Q), conjLinEquiv hQn x' v = v → v = 0)
     (hc : ((u : H) * N * x') * (N * x' * N⁻¹ * (u : H) * N)⁻¹ ∈
       (Subgroup.center Q).map Q.subtype) :
     u ∈ Subgroup.center Q := by
@@ -118,30 +118,30 @@ theorem mem_center_of_mul_mul_inv_mem_center_of_fixedFree
     apply Subtype.ext
     rw [Subgroup.coe_mul, conjAut_apply, inv_inv, hdH]
     exact h2
-  have hπd : Additive.ofMul (Abelianization.of d) = 0 := by
+  have hπd : Additive.ofMul (Group.Abelianization.of d) = 0 := by
     have hd : d = conjAut hQn (N * x' * N⁻¹)⁻¹ c := rfl
     rw [hd, ← conjLinEquiv_apply hQn (N * x' * N⁻¹)⁻¹ c,
       (ofMul_of_eq_zero_iff hE c).mpr hcQ, map_zero]
-  have h3 : conjLinEquiv hQn (N * x' * N⁻¹)⁻¹ (Additive.ofMul (Abelianization.of u)) =
-      Additive.ofMul (Abelianization.of u) := by
+  have h3 : conjLinEquiv hQn (N * x' * N⁻¹)⁻¹ (Additive.ofMul (Group.Abelianization.of u)) =
+      Additive.ofMul (Group.Abelianization.of u) := by
     rw [conjLinEquiv_apply hQn (N * x' * N⁻¹)⁻¹ u, h2Q, ofMul_of_mul, hπd, zero_add]
-  have h3inv : (conjLinEquiv hQn (N * x' * N⁻¹))⁻¹ (Additive.ofMul (Abelianization.of u)) =
-      Additive.ofMul (Abelianization.of u) := by
+  have h3inv : (conjLinEquiv hQn (N * x' * N⁻¹))⁻¹ (Additive.ofMul (Group.Abelianization.of u)) =
+      Additive.ofMul (Group.Abelianization.of u) := by
     rw [← map_inv (conjLinEquiv hQn) (N * x' * N⁻¹)]
     exact h3
-  have hvC : conjLinEquiv hQn (N * x' * N⁻¹) (Additive.ofMul (Abelianization.of u)) =
-      Additive.ofMul (Abelianization.of u) := by
+  have hvC : conjLinEquiv hQn (N * x' * N⁻¹) (Additive.ofMul (Group.Abelianization.of u)) =
+      Additive.ofMul (Group.Abelianization.of u) := by
     have h := congrArg (conjLinEquiv hQn (N * x' * N⁻¹)) h3inv
     simpa using h.symm
   have hCmul : conjLinEquiv hQn (N * x' * N⁻¹) =
       conjLinEquiv hQn N * conjLinEquiv hQn x' * (conjLinEquiv hQn N)⁻¹ := by
     simp only [map_mul, map_inv]
   rw [hCmul] at hvC
-  have hw : conjLinEquiv hQn x' ((conjLinEquiv hQn N)⁻¹ (Additive.ofMul (Abelianization.of u))) =
-      (conjLinEquiv hQn N)⁻¹ (Additive.ofMul (Abelianization.of u)) :=
+  have hw : conjLinEquiv hQn x' ((conjLinEquiv hQn N)⁻¹ (Additive.ofMul (Group.Abelianization.of u))) =
+      (conjLinEquiv hQn N)⁻¹ (Additive.ofMul (Group.Abelianization.of u)) :=
     fixed_of_conj_mul_fixed _ _ _ hvC
-  have hw0 : (conjLinEquiv hQn N)⁻¹ (Additive.ofMul (Abelianization.of u)) = 0 := hfree _ hw
-  have hπu0 : Additive.ofMul (Abelianization.of u) = 0 := by
+  have hw0 : (conjLinEquiv hQn N)⁻¹ (Additive.ofMul (Group.Abelianization.of u)) = 0 := hfree _ hw
+  have hπu0 : Additive.ofMul (Group.Abelianization.of u) = 0 := by
     have := congrArg (conjLinEquiv hQn N) hw0
     simpa using this
   exact (ofMul_of_eq_zero_iff hE u).mp hπu0

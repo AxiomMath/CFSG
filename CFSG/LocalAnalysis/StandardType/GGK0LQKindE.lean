@@ -1124,11 +1124,11 @@ theorem lq_kind_E6 (A : K0LangMark Omega lab p R I phi) (P : K0Positions A)
   have hφρ : ∀ γ ∈ Ψ, ((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[s]) γ = φ γ := by
     intro γ hγ
     rw [lqKindE_rho_iterate_frobLinear A s (hrootΨ γ hγ)]
-    exact (LinearEquiv.pow_apply A.frobLinear s γ).symm
+    exact (pow_apply_eq_iterate A.frobLinear s γ).symm
   have hφ_apply : ∀ i : Fin 6, φ (α i) = A.epsilon^s • α (q i) := by
     intro i
     calc φ (α i) = ((A.frobLinear : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[s]) (α i) := by
-          simp [φ, LinearEquiv.pow_apply]
+          simp [φ, pow_apply_eq_iterate]
       _ = ((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[s]) (α i) :=
           (lqKindE_rho_iterate_frobLinear A s (hαroot i)).symm
       _ = A.epsilon^s • α (q i) := hσi i

@@ -66,7 +66,7 @@ theorem exists_orthBlock_split (K : Type) [Field K] [Fintype K] {L : Type} [Fiel
     have hinv : (prodUnitsHom K L ζ)⁻¹ = prodUnitsHom K L ζ⁻¹ := (map_inv _ ζ).symm
     rw [hinv, mul_inv_eq_iff_eq_mul]
     refine LinearEquiv.ext fun v => ?_
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     show ((prodUnitsHom K L ζ v).2, (prodUnitsHom K L ζ v).1) = prodUnitsHom K L ζ⁻¹ (v.2, v.1)
     rw [prodUnitsHom_apply, prodUnitsHom_apply, inv_inv]
   let φL : L ≃ₐ[K] L := FiniteField.frobeniusAlgEquivOfAlgebraic K L
@@ -85,7 +85,7 @@ theorem exists_orthBlock_split (K : Type) [Field K] [Fintype K] {L : Type} [Fiel
     refine LinearEquiv.ext fun v => ?_
     have hz : (((ζ ^ (Fintype.card K : ℤ)) : Lˣ) : L) = (ζ : L) ^ Fintype.card K := by
       rw [Units.val_zpow_eq_zpow_val, zpow_natCast]
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     refine Prod.ext ?_ ?_
     · show φL ((prodUnitsHom K L ζ v).1) =
         (prodUnitsHom K L (ζ ^ (Fintype.card K : ℤ)) (φL v.1, φL v.2)).1

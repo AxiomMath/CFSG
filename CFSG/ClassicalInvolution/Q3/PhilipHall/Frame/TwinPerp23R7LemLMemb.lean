@@ -228,7 +228,7 @@ theorem le_centralizer_of_const {α : Finset (Fin k)} {h : α.card = 4} {b : Boo
         · rw [hs.perm_symm hp]
       rw [hvec, add_comm]
     · rw [Wr.mul_perm, Wr.mul_perm, hw, one_mul, mul_one]
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hmw]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hmw]
 
 end Centralizing
 

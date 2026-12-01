@@ -45,7 +45,7 @@ theorem normalizer_of_lwc {x : G} {Q : Subgroup G} (h : LineWeaklyClosed x Q)
     exact zpowers_le.mpr hg
   exact mem_normalizer_iff_map_conj_eq.mpr (h g hle)
 
-theorem fusion [Fact (Nat.Prime 3)] {P : Sylow 3 G} {x : G} (hx3 : x ^ 3 = 1)
+theorem fusion {P : Sylow 3 G} {x : G} (hx3 : x ^ 3 = 1)
     (hPC : (P : Subgroup G) ≤ centralizer ({x} : Set G))
     (hwc : LineWeaklyClosed x (P : Subgroup G)) {a g : G} (haP : a ∈ (P : Subgroup G))
     (hb : g * a * g⁻¹ ∈ (P : Subgroup G)) :
@@ -115,7 +115,6 @@ theorem strongClosed (hS : Setting G) (hU0 : FullCoreLocal G)
     ∀ a ∈ (P : Subgroup G) ⊓ J, ∀ g : G, g * a * g⁻¹ ∈ (P : Subgroup G) →
       g * a * g⁻¹ ∈ (P : Subgroup G) ⊓ J := by
   intro a ha g hg
-  have hf3 : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨hPC, hEel, -, -, hwc⟩ := h34
   have hAE : (P : Subgroup G) ⊓ J ≤ ((P : Subgroup G) ⊓ J) ⊔ zpowers x := le_sup_left
   have ha3 : a ^ 3 = 1 := hEel.2 a (hAE ha)
@@ -1781,7 +1780,7 @@ theorem conj_mem_sup_of_data
   have hZc : Z ≤ centralizer ({xb} : Set (M ⧸ O)) := by
     intro z hz
     obtain ⟨m, hm, rfl⟩ := (hZmem z).mp hz
-    rw [mem_centralizer_singleton_iff, hxb, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, hxb, ← map_mul, ← map_mul]
     exact congrArg π (Subtype.ext (mem_centralizer_singleton_iff.mp (hK₀C hm)))
   have hxnZ : xb ∉ Z := by
     intro hxZ
@@ -1844,7 +1843,7 @@ theorem conj_mem_sup_of_data
   have hObC : Ob ≤ centralizer ({xb} : Set (M ⧸ O)) := by
     rintro _ ⟨m, hm, rfl⟩
     have hmC : (m : G) ∈ Cx := CFSG.AGLEmbedding.glbPrimeCore_le 3 Cx (mem_subgroupOf.mp hm)
-    rw [mem_centralizer_singleton_iff, hxb, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, hxb, ← map_mul, ← map_mul]
     exact congrArg π (Subtype.ext (mem_centralizer_singleton_iff.mp hmC))
   have hCy : centralizer ({xb} : Set (M ⧸ O)) ≤ ((M ⊓ Cx).subgroupOf M).map π :=
     (centralizer_mk_le_map hp hxo').trans (Subgroup.map_mono fun c

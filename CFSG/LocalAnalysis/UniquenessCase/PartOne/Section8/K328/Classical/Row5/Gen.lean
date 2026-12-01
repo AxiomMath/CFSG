@@ -163,8 +163,9 @@ private theorem k328r5g_map_cent {G G' : Type*} [Group G] [Group G'] (φ : G →
     (s' : G') (hs : φ s = s') :
     (Subgroup.centralizer {s}).map φ ≤ Subgroup.centralizer {s'} := by
   rintro _ ⟨x, hx, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, ← hs, ← map_mul, ← map_mul,
-    Subgroup.mem_centralizer_singleton_iff.1 hx]
+  have hx' : Commute x s := Subgroup.mem_centralizer_singleton_iff.1 hx
+  rw [← hs]
+  exact Subgroup.mem_centralizer_singleton_iff.2 (hx'.map φ)
 
 theorem row5_gen (F : Type) [Field F] [Fintype F] [DecidableEq F]
     (hF : Fintype.card F = 2) (z₀ t₀ : GL (Fin 7) F)

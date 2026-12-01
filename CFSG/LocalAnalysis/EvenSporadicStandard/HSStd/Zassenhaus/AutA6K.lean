@@ -368,11 +368,11 @@ theorem invTK_eq (x : AutA6) : invTK (enc (x : P10)) =
 
 theorem autL_nodup : Core.autL.Nodup := by
   have h1 : 1440 ≤ Core.autL.toFinset.card := by
-    have himg : code '' (A6Models.autA6 : Set P10) ⊆ ↑Core.autL.toFinset := by
+    have himg : A6Facts.code '' (A6Models.autA6 : Set P10) ⊆ ↑Core.autL.toFinset := by
       rintro _ ⟨x, hx, rfl⟩
       simpa using code_mem_autL hx
     rw [← card_autA6]
-    calc Nat.card A6Models.autA6 = Nat.card (code '' (A6Models.autA6 : Set P10)) :=
+    calc Nat.card A6Models.autA6 = Nat.card (A6Facts.code '' (A6Models.autA6 : Set P10)) :=
           (Nat.card_image_of_injective code_injective _).symm
       _ ≤ Nat.card ↥(↑Core.autL.toFinset : Set (List ℕ)) :=
           Nat.card_mono (Set.toFinite _) himg
@@ -477,7 +477,7 @@ theorem ord5T_eq (Y : P10) :
   unfold ord5T
   rw [← enc_one, ← enc_mul (n := 10) (by norm_num), ← enc_mul (n := 10) (by norm_num), ← enc_mul (n := 10) (by norm_num),
     ← code_pow, ← code_one]
-  change (Nat.beq _ _ && !Nat.beq _ _) = (code (Y ^ 5) == code 1 && !(code Y == code 1))
+  change (Nat.beq _ _ && !Nat.beq _ _) = (A6Facts.code (Y ^ 5) == A6Facts.code 1 && !(A6Facts.code Y == A6Facts.code 1))
   rw [beqE, beqE, beqC, beqC]
   have e : Y * Y * (Y * Y) * Y = Y ^ 5 := by
     rw [pow_succ, pow_succ, pow_succ, pow_succ, pow_one]

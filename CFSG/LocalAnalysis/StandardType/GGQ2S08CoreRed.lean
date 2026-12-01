@@ -387,7 +387,7 @@ theorem ggQ2s08_core_red (hKG : GGReflClassLargeThree) {V : Type} [AddCommGroup 
       rw [hWfix_xv (s j) (hsW j)] at h
       exact h
     have hkx : k xv = xv := by
-      rw [hkdef, LinearEquiv.mul_apply, hsjinv, hWfix_xv (s i) (hsW i)]
+      rw [hkdef, mul_apply_eq_comp, hsjinv, hWfix_xv (s i) (hsW i)]
     have hc1 : c = 1 := by
       have hcx' : c • xv = (1 : ZMod 3) • xv := by
         rw [one_smul (ZMod 3) xv]
@@ -423,10 +423,10 @@ theorem ggQ2s08_core_red (hKG : GGReflClassLargeThree) {V : Type} [AddCommGroup 
       ggQ2s08core_red_kernel_stab H xv hx hH R W hWR hRH hnt hWfix k hkR hkH
     have hprodinv : (s j * s i)⁻¹ xv = xv := by
       have h := (s j * s i).symm_apply_apply xv
-      rw [LinearEquiv.mul_apply, hWfix_xv (s i) (hsW i), hWfix_xv (s j) (hsW j)] at h
+      rw [mul_apply_eq_comp, hWfix_xv (s i) (hsW i), hWfix_xv (s j) (hsW j)] at h
       exact h
     have hkx : k xv = xv := by
-      rw [hkdef, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hprodinv,
+      rw [hkdef, mul_apply_eq_comp, mul_apply_eq_comp, hprodinv,
         hWfix_xv (s j) (hsW j), hWfix_xv (s i) (hsW i)]
     have hc1 : c = 1 := by
       have hcx' : c • xv = (1 : ZMod 3) • xv := by
@@ -447,7 +447,7 @@ theorem ggQ2s08_core_red (hKG : GGReflClassLargeThree) {V : Type} [AddCommGroup 
     set k : V ≃ₗ[ZMod 3] V := r * w⁻¹ with hkdef
     have hkH : ∀ h ∈ H, k h = h := by
       intro h hh
-      rw [hkdef, LinearEquiv.mul_apply]
+      rw [hkdef, mul_apply_eq_comp]
       have hwh : w⁻¹ h ∈ H := hRH w⁻¹ (hWR (W.inv_mem hwW)) h hh
       have h1 : r (w⁻¹ h) = w (w⁻¹ h) := by
         simpa only [Subtype.coe_mk] using
@@ -464,7 +464,7 @@ theorem ggQ2s08_core_red (hKG : GGReflClassLargeThree) {V : Type} [AddCommGroup 
       rw [hWfix_xv w hwW] at h
       exact h
     have hkx : k xv = r xv := by
-      rw [hkdef, LinearEquiv.mul_apply, hwinv]
+      rw [hkdef, mul_apply_eq_comp, hwinv]
     exact hrx ⟨c, hkx ▸ hcx⟩
   have hfull : Subgroup.closure ((Wb : Set (↥H ≃ₗ[ZMod 3] ↥H)) ∪ {rbar}) = Rb :=
     ggQ2s08core_full_rank hKG hℓ hdimH Rb Wb hAbsRb hgen_refl hsmall_red hWbR hWirrWb
@@ -496,7 +496,7 @@ theorem ggQ2s08_core_red (hKG : GGReflClassLargeThree) {V : Type} [AddCommGroup 
   set k : V ≃ₗ[ZMod 3] V := t * m⁻¹ with hkdef
   have hkH : ∀ h ∈ H, k h = h := by
     intro h hh
-    rw [hkdef, LinearEquiv.mul_apply]
+    rw [hkdef, mul_apply_eq_comp]
     have hmh : m⁻¹ h ∈ H := hRH m⁻¹ (R.inv_mem hmR) h hh
     have h1 : t (m⁻¹ h) = m (m⁻¹ h) := by
       simpa only [Subtype.coe_mk] using

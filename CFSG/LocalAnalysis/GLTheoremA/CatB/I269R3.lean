@@ -20,7 +20,7 @@ theorem pow_apply_of_fixed {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     {g : V ≃ₗ[ZMod 2] V} {v : V} (h : g v = v) (n : ℕ) : (g ^ n) v = v := by
   induction n with
   | zero => simp
-  | succ n ih => rw [pow_succ', LinearEquiv.mul_apply, ih, h]
+  | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, h]
 
 theorem gauss_fixed {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
     {Q : QuadraticForm (ZMod 2) V} {p : ℕ} {g : V ≃ₗ[ZMod 2] V} (hg : OddOrderIsometry Q p g) :

@@ -33,7 +33,7 @@ theorem lrInv_zero_mul_lrInv_one :
   ext x y
   rcases x with (x | x) <;> rcases y with (y | y) <;> fin_cases x <;> fin_cases y <;>
     simp [offInd, lrPair, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two,
-      diagonal_apply, one_apply] <;> norm_num
+      diagonal_apply] <;> norm_num
 
 omit [Field K] in
 theorem lrInv_mul_self [Field K] (i : Fin 2) : lrInv K i * lrInv K i = 1 :=

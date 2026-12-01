@@ -131,7 +131,7 @@ theorem commutatorSpaceOf_eq_span {p : ℕ} (hp : p.Prime) (hpF : (p : F) ≠ 0)
     rw [sub_self]
     have h2 : (sumOp (actionEnd A) ⊤ * actionEnd A a) v = sumOp (actionEnd A) ⊤ v := by
       rw [sumOp_mul (actionEnd A) ⊤ (Subgroup.mem_top a)]
-    rwa [Module.End.mul_apply] at h2
+    rwa [mul_apply_eq_comp] at h2
 
 @[expose] def restrictEnd (U : Submodule F V) (hU : ∀ a : ↥A, ∀ u ∈ U, (a : V ≃ₗ[F] V) u ∈ U) :
     ↥A →* Module.End F U :=
@@ -149,7 +149,7 @@ theorem commutatorSpaceOf_invariant {p : ℕ} (_hp : p.Prime) (_hpF : (p : F) �
   have hu' : sumOp (actionEnd A) ⊤ u = 0 := hu
   have h2 : (sumOp (actionEnd A) ⊤ * actionEnd A a) u = sumOp (actionEnd A) ⊤ u := by
     rw [sumOp_mul (actionEnd A) ⊤ (Subgroup.mem_top a)]
-  rw [Module.End.mul_apply] at h2
+  rw [mul_apply_eq_comp] at h2
   show sumOp (actionEnd A) ⊤ (actionEnd A a u) = 0
   rw [h2, hu']
 
@@ -278,11 +278,11 @@ theorem blockSpace_invariant {p : ℕ} (hp : p.Prime) (hpF : (p : F) ≠ 0)
     map_mul A.subtype a d
   have key : (d : V ≃ₗ[F] V) ((a : V ≃ₗ[F] V) v) = (a : V ≃ₗ[F] V) v := by
     calc (d : V ≃ₗ[F] V) ((a : V ≃ₗ[F] V) v)
-        = ((d : V ≃ₗ[F] V) * (a : V ≃ₗ[F] V)) v := (LinearEquiv.mul_apply ..).symm
+        = ((d : V ≃ₗ[F] V) * (a : V ≃ₗ[F] V)) v := (mul_apply_eq_comp ..).symm
       _ = ((d * a : ↥A) : V ≃ₗ[F] V) v := by rw [h1]
       _ = ((a * d : ↥A) : V ≃ₗ[F] V) v := by rw [h2]
       _ = ((a : V ≃ₗ[F] V) * (d : V ≃ₗ[F] V)) v := by rw [h3]
-      _ = (a : V ≃ₗ[F] V) ((d : V ≃ₗ[F] V) v) := LinearEquiv.mul_apply ..
+      _ = (a : V ≃ₗ[F] V) ((d : V ≃ₗ[F] V) v) := mul_apply_eq_comp ..
       _ = (a : V ≃ₗ[F] V) v := by rw [hvD d hd]
   exact key
 
@@ -305,6 +305,6 @@ theorem blockSpace_pow_mem {p : ℕ} (hp : p.Prime) (hpF : (p : F) ≠ 0)
     (hu : u ∈ blockSpace A D) : ((a : V ≃ₗ[F] V) ^ n) u ∈ blockSpace A D := by
   induction n with
   | zero => simpa using hu
-  | succ m ihm => rw [pow_succ', LinearEquiv.mul_apply]; exact blockSpace_invariant A hp hpF hA ihm
+  | succ m ihm => rw [pow_succ', mul_apply_eq_comp]; exact blockSpace_invariant A hp hpF hA ihm
 
 end CFSG.LocalAnalysis.GLTheoremA.Y10F.HypBlocks

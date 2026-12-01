@@ -90,8 +90,8 @@ theorem exists_odd_pow_eq_one_of_cubic (K : Type*) [Field K] [CharP K 2] {V : Ty
   have hφ : ∀ e : V ≃ₗ[K] V, ∀ v, φ e v = e v := fun e v => rfl
   have hS : aeval (φ S) ((X ^ 2 + C t * X + 1) * (X + 1) : K[X]) = 0 := by
     ext v
-    simp only [map_mul, map_add, aeval_X, aeval_C, map_one, Module.End.mul_apply,
-      LinearMap.add_apply, LinearMap.zero_apply, Module.End.one_apply, pow_two,
+    simp only [map_mul, map_add, aeval_X, aeval_C, map_one, mul_apply_eq_comp,
+      LinearMap.add_apply, LinearMap.zero_apply, one_apply_eq_self, pow_two,
       Module.algebraMap_end_apply, hφ]
     have hv := h v
     simp only [map_add, smul_add] at hv

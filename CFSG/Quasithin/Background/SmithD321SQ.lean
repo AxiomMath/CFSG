@@ -622,7 +622,7 @@ theorem comm_of_mem_inf_ker {S Q : Type*} [Group S] [Finite S] [Group Q]
             ((ρ l : GL (Fin 2) (ZMod q)) : Matrix (Fin 2) (Fin 2) (ZMod q)).det = 1 := by
           intro l
           have h1 : (Matrix.GeneralLinearGroup.det.comp ρ) l = 1 :=
-            Abelianization.commutator_subset_ker _ Group.IsPerfect.mem_commutator
+            Group.Abelianization.commutator_le_ker _ Group.IsPerfect.mem_commutator
           have h2 := congrArg Units.val h1
           simpa using h2
         have hgsq : ρ g * ρ g = 1 := by

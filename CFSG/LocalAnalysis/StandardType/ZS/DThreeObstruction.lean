@@ -78,7 +78,7 @@ private theorem prod_reflection_apply (hp : p ≠ 2) (k : ℕ) :
             rw [LinearMap.map_smul, hcross 0 i.succ (Fin.succ_ne_zero i).symm,
               smul_eq_mul, mul_zero])]
         simp
-      rw [List.ofFn_succ, List.prod_cons, LinearEquiv.mul_apply, Module.reflection_apply,
+      rw [List.ofFn_succ, List.prod_cons, mul_apply_eq_comp, Module.reflection_apply,
         hphi, htail, Fin.sum_univ_succ]
       module
 
@@ -131,7 +131,7 @@ private theorem commute_of_commute_mk_center (hirr : AbsIrred p A)
   have hcval : (c : U ≃ₗ[ZMod p] U) ((z : U ≃ₗ[ZMod p] U) ((t : U ≃ₗ[ZMod p] U) v)) =
       (t : U ≃ₗ[ZMod p] U) ((z : U ≃ₗ[ZMod p] U) v) := by
     dsimp only [c]
-    simp [Subgroup.coe_mul, LinearEquiv.mul_apply]
+    simp [Subgroup.coe_mul]
   have hzrel : (t : U ≃ₗ[ZMod p] U) ((z : U ≃ₗ[ZMod p] U) v) =
       (lam : ZMod p) • ((z : U ≃ₗ[ZMod p] U) ((t : U ≃ₗ[ZMod p] U) v)) := by
     rw [← hcval, hcapply]
@@ -139,7 +139,7 @@ private theorem commute_of_commute_mk_center (hirr : AbsIrred p A)
       (lam : ZMod p) • ((t : U ≃ₗ[ZMod p] U) v) := by
     have hcomp : (((z⁻¹ * t * z : ↥A) : U ≃ₗ[ZMod p] U)) v =
         (z : U ≃ₗ[ZMod p] U)⁻¹ ((t : U ≃ₗ[ZMod p] U) ((z : U ≃ₗ[ZMod p] U) v)) := by
-      simp [Subgroup.coe_mul, LinearEquiv.mul_apply]
+      simp [Subgroup.coe_mul]
     rw [hcomp, hzrel]
     simp
   have hlamv : (lam : ZMod p) • v = v := by
@@ -617,7 +617,7 @@ theorem natCard_not_commute_eq_four_of_scalarFrame (hp : p ≠ 2) (hirr : AbsIrr
       simpa using (hr i).1.1) (fun i j hij => hcommA i j hij)
   have hzsq_amb : (z : U ≃ₗ[ZMod p] U) ((z : U ≃ₗ[ZMod p] U) u₀) = u₀ := by
     have h := congrArg (fun x : ↥A => (x : U ≃ₗ[ZMod p] U) u₀) hzsq
-    simpa [Subgroup.coe_mul, LinearEquiv.mul_apply] using h
+    simpa [Subgroup.coe_mul, mul_apply_eq_comp] using h
   have hmkz : QuotientGroup.mk (s := Subgroup.center ↥A) z = (List.ofFn d).prod := by
     dsimp only [z]
     exact mk_ofFn_prod (fun i => (hr i).2)
@@ -1398,15 +1398,15 @@ private theorem zom_cycle_first_apply
         (κ⁻¹ - 1) • ua + ub - uc := by
   have hinv : κ * κ⁻¹ = 1 := mul_inv_cancel₀ hκ0
   refine ⟨?_, ?_, ?_⟩
-  · simp only [LinearEquiv.mul_apply, Module.reflection_apply, map_sub, map_smul,
+  · simp only [mul_apply_eq_comp, Module.reflection_apply, map_sub, map_smul,
       hφa, hab, hba, hbc, hca, hac]
     simp only [smul_sub, smul_smul, hinv, one_smul]
     module
-  · simp only [LinearEquiv.mul_apply, Module.reflection_apply, map_sub, map_smul,
+  · simp only [mul_apply_eq_comp, Module.reflection_apply, map_sub, map_smul,
       hφb, hab, hbc, hcb, hac]
     simp only [smul_sub, smul_smul, one_smul]
     module
-  · simp only [LinearEquiv.mul_apply, Module.reflection_apply, map_sub, map_smul,
+  · simp only [mul_apply_eq_comp, Module.reflection_apply, map_sub, map_smul,
       hφc, hab, hbc, hac]
     simp only [smul_sub, smul_smul, one_smul]
     module
@@ -1444,7 +1444,7 @@ private theorem zom_cycle_sq
   have hTuc : T uc = (κ⁻¹ - 1) • ua + ub - uc := by simpa [T] using hthd
   have h2a : (T ^ 2) ua = (κ - 1) • ua := by
     calc
-      (T ^ 2) ua = T (T ua) := by rw [pow_two, LinearEquiv.mul_apply]
+      (T ^ 2) ua = T (T ua) := by rw [pow_two, mul_apply_eq_comp]
       _ = T (-(κ - 1) • ua + (κ - 1) • ub - κ • uc) := by rw [hTua]
       _ = -(κ - 1) • T ua + (κ - 1) • T ub - κ • T uc := by
         simp [map_sub, map_smul, map_add]
@@ -1453,7 +1453,7 @@ private theorem zom_cycle_sq
         linear_combination (norm := module) hκua - hκub + hκuc
   have h2b : (T ^ 2) ub = (κ - 1) • ub := by
     calc
-      (T ^ 2) ub = T (T ub) := by rw [pow_two, LinearEquiv.mul_apply]
+      (T ^ 2) ub = T (T ub) := by rw [pow_two, mul_apply_eq_comp]
       _ = T (κ⁻¹ • ua - uc) := by rw [hTub]
       _ = κ⁻¹ • T ua - T uc := by simp [map_sub, map_smul]
       _ = (κ - 1) • ub := by
@@ -1461,7 +1461,7 @@ private theorem zom_cycle_sq
         linear_combination (norm := module) hκua - hκub + hκuc
   have h2c : (T ^ 2) uc = (κ - 1) • uc := by
     calc
-      (T ^ 2) uc = T (T uc) := by rw [pow_two, LinearEquiv.mul_apply]
+      (T ^ 2) uc = T (T uc) := by rw [pow_two, mul_apply_eq_comp]
       _ = T ((κ⁻¹ - 1) • ua + ub - uc) := by rw [hTuc]
       _ = (κ⁻¹ - 1) • T ua + T ub - T uc := by simp [map_sub, map_smul, map_add]
       _ = (κ - 1) • uc := by
@@ -1539,7 +1539,7 @@ private def zom_data (L : zom_Lift A a b c) (L' : zom_Lift A a' b' c')
       rw [Module.reflection_apply, zom_cross_left_b L L' hcross j, zero_smul, sub_zero]
     have h3 : Module.reflection L.hφc (L'.u j) = L'.u j := by
       rw [Module.reflection_apply, zom_cross_left_c L L' hcross j, zero_smul, sub_zero]
-    simp [D.hT, LinearEquiv.mul_apply, h1, h2, h3]
+    simp [D.hT, h1, h2, h3]
   have hfixS : ∀ i : Fin 3, D.S (L.u i) = L.u i := by
     intro i
     have h1 : Module.reflection L'.hφa (L.u i) = L.u i := by
@@ -1548,16 +1548,16 @@ private def zom_data (L : zom_Lift A a b c) (L' : zom_Lift A a' b' c')
       rw [Module.reflection_apply, zom_cross_right_b L L' hcross i, zero_smul, sub_zero]
     have h3 : Module.reflection L'.hφc (L.u i) = L.u i := by
       rw [Module.reflection_apply, zom_cross_right_c L L' hcross i, zero_smul, sub_zero]
-    simp [D.hS, LinearEquiv.mul_apply, h1, h2, h3]
+    simp [D.hS, h1, h2, h3]
   have hTfix2 : ∀ j : Fin 3, (D.T ^ 2) (L'.u j) = L'.u j := by
     intro j
-    rw [pow_two, LinearEquiv.mul_apply, hfixT j, hfixT j]
+    rw [pow_two, mul_apply_eq_comp, hfixT j, hfixT j]
   have hSfix2 : ∀ i : Fin 3, (D.S ^ 2) (L.u i) = L.u i := by
     intro i
-    rw [pow_two, LinearEquiv.mul_apply, hfixS i, hfixS i]
+    rw [pow_two, mul_apply_eq_comp, hfixS i, hfixS i]
   have hSfix4 : ∀ i : Fin 3, ((D.S ^ 2) ^ 2) (L.u i) = L.u i := by
     intro i
-    rw [pow_two, LinearEquiv.mul_apply, hSfix2 i, hSfix2 i]
+    rw [pow_two, mul_apply_eq_comp, hSfix2 i, hSfix2 i]
   exact ⟨D, hTfix2, hSfix2, hSfix4⟩
 
 omit [Module.Finite (ZMod p) U] in
@@ -1610,7 +1610,7 @@ private theorem zom_case_ne (L : zom_Lift A a b c) (L' : zom_Lift A a' b' c')
     intro j
     calc
       ((D.S ^ 2) ^ 2) (L'.u j) = (D.S ^ 2) ((D.S ^ 2) (L'.u j)) := by
-        rw [pow_two, LinearEquiv.mul_apply]
+        rw [pow_two, mul_apply_eq_comp]
       _ = (D.S ^ 2) (D.ω' • L'.u j) := by rw [D.hS2a j]
       _ = D.ω' • (D.S ^ 2) (L'.u j) := by rw [map_smul]
       _ = D.ω' • (D.ω' • L'.u j) := by rw [D.hS2a j]

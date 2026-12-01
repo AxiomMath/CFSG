@@ -236,9 +236,9 @@ private theorem exists_conj_stage_one
   have hZconj : Z.map (MulAut.conj x⁻¹).toMonoidHom = Z := by
     refine le_antisymm ?_ ?_
     · rintro z ⟨w, hw, rfl⟩
-      exact Subgroup.Normal.conj_mem (inferInstance : Z.Normal) w hw x⁻¹
+      exact hZnormal.conj_mem w hw x⁻¹
     · intro z hz
-      exact ⟨(MulAut.conj x) z, Subgroup.Normal.conj_mem (inferInstance : Z.Normal) z hz x,
+      exact ⟨(MulAut.conj x) z, hZnormal.conj_mem z hz x,
         by simp [MulAut.conj_apply]; group⟩
   have hgenT₁ : T₁ ⊔ conjSubgroup g' T₁ ⊔ Z = ⊤ := by
     have h := congrArg (Subgroup.map (MulAut.conj x⁻¹).toMonoidHom) hgenSL

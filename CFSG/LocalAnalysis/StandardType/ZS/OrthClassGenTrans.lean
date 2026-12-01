@@ -145,7 +145,7 @@ theorem exists_mem_apply_eq_hypNormal {K V : Type*} [Field K] [AddCommGroup V] [
       obtain ⟨g₁, hg₁X, α, hα, hg₁⟩ :=
         ocgT_normal_of_polar_fe_ne_zero (b := eichler Q P.e b b) P hf hγ'
       refine ⟨g₁ * eichler Q P.e b, X.mul_mem hg₁X (he.2.2 b hβ), α, hα, ?_⟩
-      rw [LinearEquiv.mul_apply, hg₁, hb'Q]
+      rw [mul_apply_eq_comp, hg₁, hb'Q]
     · exact ocgT_normal_of_polar_fe_ne_zero P hf hγ
   · exact ocgT_normal_of_polar_ne_zero P he hb hβ
 
@@ -187,7 +187,7 @@ private theorem ocgT_join_normal {K V : Type*} [Field K] [AddCommGroup V] [Modul
     eichler_apply_eq_of_polar_eq hf.2.1 (by rw [hQz, hQB]) hzpol_f hBpol hα'
   refine ⟨eichler Q P.f ((α')⁻¹ • (B - z)) * eichler Q P.e ((c / α)⁻¹ • (z - A)), ?_, ?_⟩
   · exact X.mul_mem hE₂mem hE₁mem
-  · rw [LinearEquiv.mul_apply, hE₁, hE₂]
+  · rw [mul_apply_eq_comp, hE₁, hE₂]
 
 open CFSG.ClassicalGroups.Orthogonal QuadraticMap in
 theorem exists_mem_apply_eq_of_perp_represents {K V : Type*} [Field K] [AddCommGroup V]
@@ -201,7 +201,7 @@ theorem exists_mem_apply_eq_of_perp_represents {K V : Type*} [Field K] [AddCommG
   obtain ⟨w, hwperp, hwQ⟩ := huniv (Q a * (1 - α' / α))
   obtain ⟨h, hhX, hh⟩ := ocgT_join_normal P he hf ha hα hα' hwperp hwQ
   refine ⟨gb⁻¹ * h * ga, X.mul_mem (X.mul_mem (X.inv_mem hgbX) hhX) hgaX, ?_⟩
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [hga, hh, hab, ← hgb, LinearEquiv.inv_apply_apply']
 
 open CFSG.ClassicalGroups.Orthogonal QuadraticMap in

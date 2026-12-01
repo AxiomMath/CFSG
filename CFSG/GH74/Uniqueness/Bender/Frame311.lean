@@ -91,7 +91,7 @@ theorem Frame311.map {q d : ℕ} {G G' : Type*} [Group G] [Group G'] (ψ : G ≃
       · rintro ⟨x', ⟨hx', hxc⟩, rfl⟩
         have hc : x' * t = t * x' := Subgroup.mem_centralizer_singleton_iff.mp hxc
         refine ⟨⟨x', hx', rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-        simp only [MulEquiv.coe_toMonoidHom, ← map_mul, hc]
+        exact ((commute_iff_eq x' t).mpr hc).map ψ.toMonoidHom
     rw [this, Subgroup.card_map_of_injective hinj]
     exact h.card_cent
 

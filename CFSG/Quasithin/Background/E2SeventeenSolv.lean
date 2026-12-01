@@ -699,7 +699,7 @@ theorem cube_le_sq (d : DihedralPair H T V U x z)
       rw [h0, pow_zero] at hα
       exact hAV ((Subgroup.relIndex_eq_one.1 hα).trans inf_le_right)
     · exact h0
-  rw [hβ, hα, padicValNat.prime_pow, padicValNat.prime_pow,
+  rw [hβ, hα, Nat.padicValNat_def, Nat.padicValNat_def, Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow,
     le_div_iff₀ (by exact_mod_cast hα0)] at h
   rw [hβ, hα, ← pow_mul, ← pow_mul]
   refine Nat.pow_le_pow_right (by norm_num) ?_

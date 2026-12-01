@@ -28,7 +28,7 @@ theorem sylow_inf_center_eq_bot {Y : Type*} [Group Y] [Finite Y] {p : ℕ} [Fact
   have htr := MonoidHom.transfer_eq_pow (MonoidHom.id (P : Subgroup Y)) z key
   have h1 : (MonoidHom.id (P : Subgroup Y)).transfer z = 1 := by
     have hz' : z ∈ commutator Y := by rw [hY]; exact mem_top z
-    exact Abelianization.commutator_subset_ker _ hz'
+    exact Group.Abelianization.commutator_le_ker _ hz'
   rw [h1, MonoidHom.id_apply] at htr
   have hpow : z ^ (P : Subgroup Y).index = 1 := by
     have := congrArg Subtype.val htr

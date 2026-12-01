@@ -42,7 +42,7 @@ theorem exists_even_of_not_tight {P L : Subgroup G} (hPL : P ≤ L) (hPeven : Ev
         Nat.card ↥(P ⊓ rightConjugate P g') :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans hPL)).toEquiv
     rw [hcard]
-    exact Nat.not_even_iff_odd.1 hNE
+    exact hNE
 
 omit [Finite G] in
 theorem two_elem_of_mem {T : Subgroup G} (hT : IsPGroup 2 T) {t : G} (ht : t ∈ T) :

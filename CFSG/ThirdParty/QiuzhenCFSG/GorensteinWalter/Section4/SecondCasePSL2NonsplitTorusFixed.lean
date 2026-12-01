@@ -138,7 +138,7 @@ private lemma semilinear_conj_similarity (K : Type u) [Field K]
   have hSM : (S : Matrix (Fin 2) (Fin 2) K) = (u : K) • 1 := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [S, Matrix.GeneralLinearGroup.scalar,
-      Matrix.smul_apply, one_apply, smul_eq_mul]
+      Matrix.smul_apply]
   have hstep : (M * (Matrix.GeneralLinearGroup.map sigma.toRingHom N)) * S = N * M := by
     calc
       (M * (Matrix.GeneralLinearGroup.map sigma.toRingHom N)) * S =
@@ -309,7 +309,7 @@ private lemma moved_nonsplitTorus_element_inverted
     have hNscalar : (N : Matrix (Fin 2) (Fin 2) K) = (a : K) • 1 := by
       rw [hN, hb0]
       ext i j
-      fin_cases i <;> fin_cases j <;> simp [Matrix.smul_apply, one_apply, smul_eq_mul]
+      fin_cases i <;> fin_cases j <;> simp [Matrix.smul_apply]
     have ha_ne0 : a ≠ 0 := by
       intro ha0
       apply N.det_ne_zero
@@ -320,13 +320,13 @@ private lemma moved_nonsplitTorus_element_inverted
       intro i j
       fin_cases i <;> fin_cases j <;>
         simp [Matrix.GeneralLinearGroup.scalar, hNscalar, Matrix.smul_apply,
-          one_apply, smul_eq_mul]
+          smul_eq_mul]
     have hσNscalar : (Matrix.GeneralLinearGroup.map sigma.toRingHom N :
         Matrix (Fin 2) (Fin 2) K) = (sigma a : K) • 1 := by
       rw [hσN, hb0]
       ext i j
       fin_cases i <;> fin_cases j <;>
-        simp [Matrix.smul_apply, one_apply, smul_eq_mul]
+        simp [Matrix.smul_apply]
     have hσa_ne : sigma a ≠ 0 := by
       intro hsa
       exact ha_ne0 (sigma.injective (by simp [hsa]))
@@ -475,11 +475,9 @@ private lemma moved_nonsplitTorus_element_inverted
     · simp [Matrix.GeneralLinearGroup.scalar, Matrix.mul_apply, Fin.sum_univ_two,
         div_eq_mul_inv]; field_simp [ha_ne, hσa_ne]
     · simp [Matrix.GeneralLinearGroup.scalar, Matrix.mul_apply, Fin.sum_univ_two,
-        div_eq_mul_inv]; field_simp [ha_ne, hσa_ne];
-          (try rw [h])
+        div_eq_mul_inv]; field_simp [ha_ne, hσa_ne]; rw [h]
     · simp [Matrix.GeneralLinearGroup.scalar, Matrix.mul_apply, Fin.sum_univ_two,
-        div_eq_mul_inv]; field_simp [ha_ne, hσa_ne];
-          (try rw [h])
+        div_eq_mul_inv]; field_simp [ha_ne, hσa_ne]; rw [h]
     · simp [Matrix.GeneralLinearGroup.scalar, Matrix.mul_apply, Fin.sum_univ_two,
         div_eq_mul_inv]; field_simp [ha_ne, hσa_ne]
   have hneg : sigma a * b = -(sigma b * a) := by
@@ -500,8 +498,10 @@ private lemma moved_nonsplitTorus_element_inverted
       rw [hσN, hN]
       ext i j
       fin_cases i <;> fin_cases j <;>
-        simp [Matrix.mul_apply, Fin.sum_univ_two, hneg] <;>
-          try (ring; try linear_combination lam * hneg)
+        simp [Matrix.mul_apply, Fin.sum_univ_two]
+      · linear_combination lam * hneg
+      · linear_combination hneg
+      · ring
     have hc_ne : sigma a * a + sigma b * lam * b ≠ 0 := by
       intro hc
       have hd0 : Matrix.det ((Matrix.GeneralLinearGroup.map sigma.toRingHom N : Matrix (Fin 2) (Fin 2) K) *

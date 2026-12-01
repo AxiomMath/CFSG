@@ -114,7 +114,7 @@ theorem X_X_self (t : K) (v : V) : A.X t (A.X t v) = v := by
   have h : A.X t * A.X t = 1 := by
     rw [← A.X_add, CharTwo.add_self_eq_zero, A.X_zero]
   calc A.X t (A.X t v) = (A.X t * A.X t) v := rfl
-    _ = v := by rw [h, Module.End.one_apply]
+    _ = v := by rw [h, one_apply_eq_self]
 
 omit [CharP K 2] in
 theorem X_fix_I0 {v : V} (hv : v ∈ A.Fix (Wc K I0)) (t : K) : A.X t v = v := by
@@ -286,7 +286,7 @@ theorem beta_add {v₀ : V} {ξ : Kˣ →* Kˣ} (S : Setup A v₀ ξ) {β : K �
     (hβ : ∀ t, A.X t (A.act (pm K (Equiv.swap 0 3)) v₀) =
       A.act (pm K (Equiv.swap 0 3)) v₀ + β t • v₀) (s t : K) : β (s + t) = β s + β t := by
   have h1 := hβ (s + t)
-  rw [A.X_add, Module.End.mul_apply, hβ t, map_add, map_smul, hβ s, A.X_fix_I0 S.hv₀ s] at h1
+  rw [A.X_add, mul_apply_eq_comp, hβ t, map_add, map_smul, hβ s, A.X_fix_I0 S.hv₀ s] at h1
   rw [add_assoc] at h1
   have h2 := add_left_cancel h1
   have h4 : (β s + β t - β (s + t)) • v₀ = 0 := by
@@ -398,11 +398,11 @@ theorem beta_ne_zero {v₀ : V} {ξ : Kˣ →* Kˣ} (S : Setup A v₀ ξ) {β : 
         A.act (pm K (Equiv.swap 0 3)) v₀ := by
       rw [hT'def]
       exact hX (-((u : Matrix (Fin 6) (Fin 6) K) 0 3))
-    rw [hu_eq, A.act_mul u' T' hdet' hdetT', Module.End.mul_apply, hT'v1, hinv' _ hv1I1]
+    rw [hu_eq, A.act_mul u' T' hdet' hdetT', mul_apply_eq_comp, hT'v1, hinv' _ hv1I1]
   have hv0ne : (⟨v₀, S.hv₀⟩ : A.Fix (Wc K I0)) ≠ 0 := by
     intro h
     exact S.hv0 (congrArg Subtype.val h)
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' _ hv0ne).1 S.h0 ⟨_, hfix0⟩
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' _ hv0ne).1 S.h0 ⟨_, hfix0⟩
   have hc' : c • v₀ = A.act (pm K (Equiv.swap 0 3)) v₀ := congrArg Subtype.val hc
   have hdep : c • v₀ + (-1 : K) • A.act (pm K (Equiv.swap 0 3)) v₀ = 0 := by
     rw [hc', neg_one_smul, add_neg_cancel]
@@ -543,7 +543,7 @@ theorem rank_one_normalized [Finite K] {v₀ : V} {ξ : Kˣ →* Kˣ} (S : Setup
     intro t
     have h1 : A.Y t v₀ = A.act (pm K (Equiv.swap (0 : Fin 6) 3))
         (A.X t (A.act (pm K (Equiv.swap (0 : Fin 6) 3)) v₀)) := by
-      simp only [hconj t, Module.End.mul_apply]
+      simp only [hconj t, mul_apply_eq_comp]
     rw [h1, hX t, map_add, map_smul, hs]
   have hX1 : A.X 1 v₀ = v₀ := X_fix_I0 A S.hv₀ 1
   have hswap : transvGL K 0 3 h03 1 * transvGL K 3 0 h30 1 * transvGL K 0 3 h03 1 =

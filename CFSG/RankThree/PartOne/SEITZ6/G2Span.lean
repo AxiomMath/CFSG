@@ -68,7 +68,7 @@ theorem coeff_mem_of_poly (k : Subfield K) (hk : 4 ≤ Nat.card k)
     have h := W.sub_mem (hW t v hv) hv
     rw [hA] at h
     simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, pow_zero, one_smul, hX0,
-      pow_one, LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply] at h
+      pow_one, LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self] at h
     convert h using 1
     abel
   exact vand3 W h12 h13 h23 h1 h2 h3 (e t₁) (e t₂) (e t₃)

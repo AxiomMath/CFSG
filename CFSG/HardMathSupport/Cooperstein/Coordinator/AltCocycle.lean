@@ -109,7 +109,7 @@ theorem cocycle_apply_fixed_eq_zero {N : ℕ} (hN : 7 ≤ N) {k j : Fin N}
     simp only [hs, Finset.mem_compl, Finset.mem_insert, Finset.mem_singleton, not_or]
     exact ⟨fun h => hi (by rw [h]; exact hσk), fun h => hi (by rw [h]; exact hσj)⟩
   obtain ⟨g, hg⟩ := (alternatingGroup.mem_range_ofSubtype_iff s ⟨σ, hσ⟩).2 hsupp
-  have hψ : ψ g = 1 := MonoidHom.mem_ker.1 (Abelianization.commutator_subset_ker ψ
+  have hψ : ψ g = 1 := MonoidHom.mem_ker.1 (Group.Abelianization.commutator_le_ker ψ
     (by rw [commutator_alternatingGroup_eq_top hcard]; exact Subgroup.mem_top g))
   have hgσ : (alternatingGroup.ofSubtype s g : Perm (Fin N)) = σ := congrArg Subtype.val hg
   change Multiplicative.ofAdd (d (alternatingGroup.ofSubtype s g : Perm (Fin N)) j) = 1 at hψ

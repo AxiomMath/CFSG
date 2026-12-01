@@ -136,7 +136,7 @@ private theorem smul_mem_commSub_X7 (Z : Subgroup G) (d : EndRing ρ) {w : W}
       have hd : ρ a (d • u) = d • ρ a u := by
         have h := (repD ρ a).map_smul d u
         simpa [repD_apply] using h
-      simp only [LinearMap.sub_apply, Module.End.one_apply, hd, smul_sub]
+      simp only [LinearMap.sub_apply, one_apply_eq_self, hd, smul_sub]
     · simp
     · intro x y hx hy
       simpa [smul_add] using Submodule.add_mem (commSub ρ Z) hx hy
@@ -166,7 +166,7 @@ private theorem commSubD_eq (Z : Subgroup G) :
       · intro ha y hy
         obtain ⟨u, rfl⟩ := hy
         exact Submodule.mem_iSup_of_mem a (Submodule.mem_iSup_of_mem ha
-          (LinearMap.mem_range.mpr ⟨u, by simp only [LinearMap.sub_apply, Module.End.one_apply,
+          (LinearMap.mem_range.mpr ⟨u, by simp only [LinearMap.sub_apply, one_apply_eq_self,
             repD_apply]⟩))
       · exact Submodule.zero_mem _
       · intro x y hx hy
@@ -185,7 +185,7 @@ private theorem commSubD_eq (Z : Subgroup G) :
       · intro ha y hy
         obtain ⟨u, rfl⟩ := hy
         refine Submodule.mem_iSup_of_mem a (Submodule.mem_iSup_of_mem ha ?_)
-        exact LinearMap.mem_range.mpr ⟨u, by simp only [LinearMap.sub_apply, Module.End.one_apply,
+        exact LinearMap.mem_range.mpr ⟨u, by simp only [LinearMap.sub_apply, one_apply_eq_self,
           repD_apply]⟩
       · exact Submodule.zero_mem _
       · intro x y hx hy
@@ -217,7 +217,7 @@ private theorem map_commSubK_of_equiv
         obtain ⟨v, rfl⟩ := hu
         refine Submodule.mem_iSup_of_mem a (Submodule.mem_iSup_of_mem ha ?_)
         refine LinearMap.mem_range.mpr ⟨e v, ?_⟩
-        simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, equiv_apply]
+        simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, equiv_apply]
       · simp
       · intro x y hx hy
         rw [map_add]
@@ -232,7 +232,7 @@ private theorem map_commSubK_of_equiv
     refine ⟨(ρ a - 1) (e.toLinearEquiv.symm v), ?_, ?_⟩
     · exact Submodule.mem_iSup_of_mem a (Submodule.mem_iSup_of_mem ha
         (LinearMap.mem_range.mpr ⟨e.toLinearEquiv.symm v, rfl⟩))
-    · rw [LinearMap.sub_apply, Module.End.one_apply]
+    · rw [LinearMap.sub_apply, one_apply_eq_self]
       change e ((ρ a) (e.toLinearEquiv.symm v) - e.toLinearEquiv.symm v) =
         (σ a) v - v
       rw [map_sub, equiv_apply e a (e.toLinearEquiv.symm v)]

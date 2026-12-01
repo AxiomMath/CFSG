@@ -61,9 +61,9 @@ theorem card_inf_inf_le [Finite Y] (ψ : ↥L ≃* Y) {x y : H} (hx : x ∈ L) (
     intro z
     refine Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2 ?_,
       Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    · rw [← map_mul, ← map_mul]
+    · rw [commute_iff_eq, ← map_mul, ← map_mul]
       exact congrArg ψ (Subtype.ext (hz z).2.1)
-    · rw [← map_mul, ← map_mul]
+    · rw [commute_iff_eq, ← map_mul, ← map_mul]
       exact congrArg ψ (Subtype.ext (hz z).2.2)
   refine Nat.card_le_card_of_injective (fun z => ⟨ψ ⟨(z : H), (hz z).1⟩, hmem z⟩) ?_
   intro a b hab

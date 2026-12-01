@@ -57,7 +57,7 @@ theorem Core3Ctx.exists_involution_data (hF : A318Facts) (h36 : A36ForSQTK) (h38
     (QuotientGroup.mk'_surjective _)
   refine ⟨_, hP, ?_⟩
   rintro _ ⟨x, hx, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
   congr 1
   apply Subtype.ext
   have hxS : (x : G) ∈ sOf T K1 ⊓ L := Subgroup.mem_subgroupOf.mp hx

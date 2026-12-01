@@ -120,7 +120,7 @@ private theorem mem_blockGroup_extension_iff_lin {e : PlaneRaw.V t} {g : GL (Lin
         g * tau ζ t ε e = tau ζ t ε e * g := by
   show g ∈ levi (planeIdem t ε (PlaneRaw.Code.extSupport e) false) ⊓
       Subgroup.centralizer {tau ζ t ε e} ↔ _
-  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 omit [Finite K] [CharP K 2] in
 private theorem map_blockGroup_le (e : PlaneRaw.V t) :

@@ -92,7 +92,7 @@ theorem exists_mul_normalizer {E O : Subgroup Γ} [O.Normal] [(E ⊔ O).Normal]
   obtain ⟨n, hn, h, hh, hnh⟩ := Subgroup.mem_sup_of_normal_right.mp hc
   have hh' : h ∈ O ⊔ E := by rw [sup_comm]; exact hh
   obtain ⟨o, ho, e, he, hoe⟩ := Subgroup.mem_sup_of_normal_left.mp hh'
-  refine ⟨n * o * n⁻¹, Normal.conj_mem inferInstance o ho n, n * e, ?_, ?_⟩
+  refine ⟨n * o * n⁻¹, Subgroup.Normal.conj_mem o ho n, n * e, ?_, ?_⟩
   · exact Subgroup.mul_mem _ hn (Subgroup.le_normalizer he)
   · rw [← hnh, ← hoe]
     group

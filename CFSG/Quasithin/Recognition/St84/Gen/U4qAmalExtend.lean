@@ -37,7 +37,7 @@ theorem fieldAut_syElt_u4 (ρ : K ≃+* K) (y : K) : fieldAut h ρ (syElt h y) =
   ext i j
   rw [map_apply]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-    simp [sMat_apply, one_apply, UnitaryHigher.map_bar_comm h ρ]
+    simp [sMat_apply, UnitaryHigher.map_bar_comm h ρ]
 
 theorem bar_ringEquiv_u4 (ρ : K ≃+* K) {t : K} (ht : h.bar t = t) : h.bar (ρ t) = ρ t := by
   rw [← UnitaryHigher.map_bar_comm h ρ, ht]
@@ -49,7 +49,7 @@ theorem fieldAut_u4xbElt (ρ : K ≃+* K) {t : K} (ht : h.bar t = t) :
   ext i j
   rw [map_apply]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-    simp [u4xbMat_apply, one_apply]
+    simp [u4xbMat_apply]
 
 private theorem conj_mem_iff_u4 {G : Type*} [Group G] {S : Subgroup G} {d : G} (hd : d ∈ S)
     (x : G) : d * x * d⁻¹ ∈ S ↔ x ∈ S := by

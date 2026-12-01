@@ -34,6 +34,7 @@ theorem RelA5At.of_injective {T : Type*} [Group T] (φ : G →* T) (hφ : Functi
     obtain ⟨hrH, hrs⟩ := mem_inf.mp (hR hr)
     refine mem_inf.mpr ⟨⟨r, hrH, rfl⟩, ?_⟩
     rw [mem_centralizer_singleton_iff] at hrs ⊢
+    rw [commute_iff_eq] at hrs ⊢
     rw [← map_mul, ← map_mul, hrs]
   · rw [← map_commutator, hperf]
   · rintro _ ⟨r, hr, rfl⟩ _ ⟨n, hn, rfl⟩
@@ -159,8 +160,8 @@ theorem card_lt_of_a5At [Finite X] {U : Subgroup X} {t : X} (htU : t ∈ U) (hto
     exact lt_of_le_of_lt hbound (by norm_num)
   · rintro _ ⟨r, hr, rfl⟩
     refine mem_inf.mpr ⟨mem_top _, ?_⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-    exact congrArg π (Subtype.ext (mem_centralizer_singleton_iff.mp (hRt hr)))
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
+    exact congrArg π (Subtype.ext (mem_centralizer_singleton_iff.mp (hRt hr)).eq)
   · rw [← map_commutator, hR'perf]
   · rintro _ ⟨r, hr, rfl⟩ _ ⟨n, hn, rfl⟩
     refine ⟨r * n * r⁻¹, ?_, by simp⟩

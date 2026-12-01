@@ -49,12 +49,12 @@ private lemma ggQ2s08bs1_mem_span_xV (M : GGQ2LDatum 3 Bs L x) (v : M.V)
       mul_mem' := by
         intro φ ψ hφ hψ
         simp only [Set.mem_ofPred_eq] at hφ hψ ⊢
-        rw [map_mul, LinearEquiv.mul_apply, hψ, hφ]
+        rw [map_mul, mul_apply_eq_comp, hψ, hφ]
       inv_mem' := by
         intro φ hφ
         simp only [Set.mem_ofPred_eq] at hφ ⊢
         apply (ggLin (p := 3) M.model φ).injective
-        rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
         rw [hφ]
         rfl }
   have hle : Subgroup.closure (Set.range M.simple) ≤ H := by

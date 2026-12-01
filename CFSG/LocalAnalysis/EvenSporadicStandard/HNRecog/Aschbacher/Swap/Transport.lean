@@ -26,11 +26,11 @@ private theorem transport_symm_apply (a : V ≃ₗ[ZMod 2] V') (b : V ≃ₗ[ZMo
 theorem transport_mul_self (a : V ≃ₗ[ZMod 2] V') {b : V ≃ₗ[ZMod 2] V} (hb : b * b = 1) :
     transport a b * transport a b = 1 := by
   ext v
-  rw [LinearEquiv.mul_apply, transport_apply, transport_apply,
+  rw [mul_apply_eq_comp, transport_apply, transport_apply,
     LinearEquiv.symm_apply_apply]
   have hbb : b (b (a.symm v)) = a.symm v := by
     have := congrArg (fun f : V ≃ₗ[ZMod 2] V => f (a.symm v)) hb
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   rw [hbb, LinearEquiv.apply_symm_apply]
   rfl
 
@@ -83,7 +83,7 @@ theorem swapsFactors_transport (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (σ' : 
     calc
       (transport a b₀ * σ' g' * (transport a b₀)⁻¹) v'
           = transport a b₀ (σ' g' ((transport a b₀)⁻¹ v')) := by
-            rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+            rw [mul_apply_eq_comp, mul_apply_eq_comp]
       _ = transport a b₀
             (a (σ (ψ.symm g') (a.symm ((transport a b₀)⁻¹ v')))) := by
             rw [hsigma g']
@@ -91,7 +91,7 @@ theorem swapsFactors_transport (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (σ' : 
             rw [transport_apply, LinearEquiv.symm_apply_apply, transport_symm_apply,
               LinearEquiv.symm_apply_apply]
       _ = a ((b₀ * σ (ψ.symm g') * b₀⁻¹) (a.symm v')) := by
-            rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+            rw [mul_apply_eq_comp, mul_apply_eq_comp]
       _ = a (σ (s (ψ.symm g')) (a.symm v')) := by rw [hb₀ (ψ.symm g')]
       _ = σ' (ψ (s (ψ.symm g'))) v' := by
             rw [hψ (s (ψ.symm g')) (a.symm v'), LinearEquiv.apply_symm_apply]

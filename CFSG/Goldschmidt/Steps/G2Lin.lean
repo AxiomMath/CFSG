@@ -43,14 +43,14 @@ theorem apply_mem_comSp {η g : V ≃ₗ[ZMod 2] V} (hg : g * η = η * g) {v : 
   obtain ⟨u, rfl⟩ := mem_comSp.mp hv
   refine mem_comSp.mpr ⟨g u, ?_⟩
   have := congrArg (fun f : V ≃ₗ[ZMod 2] V => f u) hg
-  simp only [LinearEquiv.mul_apply] at this
+  simp only [mul_apply_eq_comp] at this
   rw [map_sub, ← this]
 
 theorem apply_mem_fixSp {η g : V ≃ₗ[ZMod 2] V} (hg : g * η = η * g) {v : V}
     (hv : v ∈ fixSp η) : g v ∈ fixSp η := by
   rw [mem_fixSp] at hv ⊢
   have := congrArg (fun f : V ≃ₗ[ZMod 2] V => f v) hg
-  simp only [LinearEquiv.mul_apply] at this
+  simp only [mul_apply_eq_comp] at this
   rw [← this, hv]
 
 theorem mul_comm_of_mem_zpowers {η g : V ≃ₗ[ZMod 2] V} (hg : g ∈ Subgroup.zpowers η) :
@@ -71,7 +71,7 @@ theorem pow_apply_eq_add_nsmul {η : V ≃ₗ[ZMod 2] V} {u v : V} (hu : η u = 
   induction i with
   | zero => simp
   | succ i ih =>
-    rw [pow_succ', LinearEquiv.mul_apply, ih, map_add, map_nsmul, hu, hv, succ_nsmul]
+    rw [pow_succ', mul_apply_eq_comp, ih, map_add, map_nsmul, hu, hv, succ_nsmul]
     abel
 
 theorem isCompl_comSp_fixSp [Finite V] {η : V ≃ₗ[ZMod 2] V} (hodd : Odd (orderOf η)) :
@@ -83,7 +83,7 @@ theorem isCompl_comSp_fixSp [Finite V] {η : V ≃ₗ[ZMod 2] V} (hodd : Odd (or
     have hfix : η (η u - u) = η u - u := mem_fixSp.mp hv'
     have hu : η u = u + (η u - u) := by abel
     have h1 := pow_apply_eq_add_nsmul hu hfix (orderOf η)
-    rw [pow_orderOf_eq_one, LinearEquiv.coe_one, id, odd_nsmul hodd] at h1
+    rw [pow_orderOf_eq_one, FunLike.coe_one_eq_id, id, odd_nsmul hodd] at h1
     have h2 : u + (η u - u) - u = u - u := by rw [← h1]
     simpa using h2
   · rw [comSp, fixSp, LinearMap.finrank_range_add_finrank_ker]
@@ -153,7 +153,7 @@ theorem eq_one_of_apply_eq {g : V ≃ₗ[ZMod 2] V} (hg : g ∈ Subgroup.zpowers
     (hd : d ∈ comSp η) (hd0 : d ≠ 0) (hgd : g d = d) : g = 1 := by
   ext v
   obtain ⟨a, ha, b, hb, rfl⟩ := h.exists_add v
-  rw [map_add, apply_eq_of_mem_zpowers hg hb, LinearEquiv.coe_one, id]
+  rw [map_add, apply_eq_of_mem_zpowers hg hb, FunLike.coe_one_eq_id, id]
   congr 1
   by_cases ha0 : a = 0
   · rw [ha0, map_zero]
@@ -162,7 +162,7 @@ theorem eq_one_of_apply_eq {g : V ≃ₗ[ZMod 2] V} (hg : g ∈ Subgroup.zpowers
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
     exact ((Commute.refl η).zpow_left i).pow_right k |>.eq
   have := congrArg (fun f : V ≃ₗ[ZMod 2] V => f d) hcomm
-  simp only [LinearEquiv.mul_apply] at this
+  simp only [mul_apply_eq_comp] at this
   rw [this, hgd]
 
 theorem mem_fixSp_of_apply_eq {g : V ≃ₗ[ZMod 2] V} (hg : g ∈ Subgroup.zpowers η) (hg1 : g ≠ 1)
@@ -194,7 +194,7 @@ theorem card_zpowers {d₀ : V} (hd₀ : d₀ ∈ comSp η) (hd₀0 : d₀ ≠ 0
     have hmem : (g' : V ≃ₗ[ZMod 2] V)⁻¹ * g ∈ Subgroup.zpowers η :=
       Subgroup.mul_mem _ (Subgroup.inv_mem _ g'.2) g.2
     have h2 : ((g' : V ≃ₗ[ZMod 2] V)⁻¹ * g) d₀ = d₀ := by
-      rw [LinearEquiv.mul_apply, h1]
+      rw [mul_apply_eq_comp, h1]
       simp
     have h3 := h.eq_one_of_apply_eq hmem hd₀ hd₀0 h2
     rw [inv_mul_eq_one] at h3
@@ -216,7 +216,7 @@ theorem two_le_finrank_comSp : 2 ≤ finrank (ZMod 2) (comSp η) := by
   have hηd0 : η d ≠ 0 := fun h0 => hd0 (by simpa using congrArg η.symm h0)
   have hline : η d = d := by
     have hd' : (⟨d, hd⟩ : comSp η) ≠ 0 := fun h0 => hd0 (congrArg Subtype.val h0)
-    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' _ hd').mp hfin ⟨η d, hηd⟩
+    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' _ hd').mp hfin ⟨η d, hηd⟩
     have hc' : c • d = η d := congrArg Subtype.val hc
     rcases ONan.zmod_smul_eq c d with h0 | h1
     · exact absurd (hc'.symm.trans h0) hηd0

@@ -209,7 +209,7 @@ theorem original_two_prime_capture_confines_the_same_characteristic_normalizer_o
       (X.map L.subtype ⊔ T.subgroupOf H).subtype).map H.subtype = _
     rw [h1, Subgroup.map_sup, map_subgroupOf_eq_of_le hTH]
     unfold CFSG.Open.pCoreOf
-    try with_reducible rfl
+    with_reducible rfl
   have hCG1 : C.map H.subtype ≠ ⊥ := fun h =>
     hC1 ((Subgroup.map_eq_bot_iff_of_injective _ H.subtype_injective).mp h)
   have hCGR : C.map H.subtype ≤ pCoreOf 2 ((X.map L.subtype).map H.subtype ⊔ T) := by

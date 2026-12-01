@@ -150,7 +150,7 @@ theorem avg_apply_of_fixed {S : Subgroup K} (hS : ((Nat.card S : ℕ) : F) ≠ 0
 theorem fixed_of_mem_range_avg {S : Subgroup K} {x : V} (hx : x ∈ LinearMap.range (avg ρ S))
     (s : K) (hs : s ∈ S) : ρ s x = x := by
   obtain ⟨y, rfl⟩ := hx
-  rw [← Module.End.mul_apply, mul_avg_of_mem ρ hs]
+  rw [← mul_apply_eq_comp, mul_avg_of_mem ρ hs]
 
 theorem sumOver_comm_of_commute {S : Subgroup K} {g : K} (hg : ∀ s ∈ S, g * s = s * g) :
     ρ g * sumOver ρ S = sumOver ρ S * ρ g := by
@@ -327,14 +327,14 @@ theorem fixed_of_mem_range_proj (hH : H ≤ U) (hHc : Nat.card H = p)
   obtain ⟨y, rfl⟩ := hx
   have : proj ρ U H = avg ρ H * (1 - avg ρ U) := by
     rw [proj_def, mul_sub, mul_one, avg_line_mul_avg_plane hpF ρ hH hHc]
-  rw [this, ← Module.End.mul_apply, ← mul_assoc, mul_avg_of_mem ρ hh]
+  rw [this, ← mul_apply_eq_comp, ← mul_assoc, mul_avg_of_mem ρ hh]
 
 omit hp in
 include hpF in
 theorem proj_apply_of_mem_range (hU : Nat.card U = p ^ 2) (hH : H ≤ U) (hHc : Nat.card H = p)
     {x : V} (hx : x ∈ LinearMap.range (proj ρ U H)) : proj ρ U H x = x := by
   obtain ⟨y, rfl⟩ := hx
-  rw [← Module.End.mul_apply, proj_mul_proj_self hpF ρ hU hH hHc]
+  rw [← mul_apply_eq_comp, proj_mul_proj_self hpF ρ hU hH hHc]
 
 variable {ρ}
 
@@ -392,12 +392,12 @@ theorem disjoint_sup_range_proj (hU : Nat.card U = p ^ 2)
   have h3a : proj ρ U H₃ a = 0 := by
     have := proj_apply_of_mem_range hpF ρ hU h₁ c₁ ha
     have h0 := proj_mul_proj_of_ne hpF ρ hU hcomm h₃ h₁ c₃ c₁ n₁₃.symm
-    rw [← this, ← Module.End.mul_apply, h0]
+    rw [← this, ← mul_apply_eq_comp, h0]
     rfl
   have h3b : proj ρ U H₃ b = 0 := by
     have := proj_apply_of_mem_range hpF ρ hU h₂ c₂ hb
     have h0 := proj_mul_proj_of_ne hpF ρ hU hcomm h₃ h₂ c₃ c₂ n₂₃.symm
-    rw [← this, ← Module.End.mul_apply, h0]
+    rw [← this, ← mul_apply_eq_comp, h0]
     rfl
   have := proj_apply_of_mem_range hpF ρ hU h₃ c₃ hx3
   rw [map_add, h3a, h3b, add_zero] at this
@@ -411,7 +411,7 @@ section Surjectivity
   carrier := {g | ρ g x = x}
   mul_mem' := fun {a b} ha hb => by
     change ρ (a * b) x = x
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
     change ρ a x = x at ha
     change ρ b x = x at hb
     rw [hb, ha]
@@ -423,7 +423,7 @@ section Surjectivity
     change ρ a⁻¹ x = x
     change ρ a x = x at ha
     calc ρ a⁻¹ x = ρ a⁻¹ (ρ a x) := by rw [ha]
-      _ = x := by rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl
+      _ = x := by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl
 
 omit [Fintype K] in
 theorem mem_fixer {ρ : K →* Module.End F V} {x : V} {g : K} : g ∈ fixer ρ x ↔ ρ g x = x := Iff.rfl
@@ -450,7 +450,7 @@ theorem mem_range_of_commute {f : Module.End F V} {π : Module.End F V} (h : f *
     {x : V} (hx : x ∈ LinearMap.range π) : f x ∈ LinearMap.range π := by
   obtain ⟨y, rfl⟩ := hx
   refine ⟨f y, ?_⟩
-  rw [← Module.End.mul_apply, ← h, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, ← h, mul_apply_eq_comp]
 
 include hpF in
 theorem two_le_finrank_range_proj (hp2 : p ≠ 2) (hU : Nat.card U = p ^ 2)
@@ -510,7 +510,7 @@ theorem two_le_finrank_range_proj (hp2 : p ≠ 2) (hU : Nat.card U = p ^ 2)
     have := congrArg (fun T : W →ₗ[F] W => (T ⟨w, hwW⟩ : V)) hμ
     simpa using this
   have hinvK : ∀ g : K, ρ g⁻¹ (ρ g w) = w := fun g => by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl
   have hζ0 : ζ ≠ 0 := by
     intro h0
     have := hinvK u₀
@@ -531,7 +531,7 @@ theorem two_le_finrank_range_proj (hp2 : p ≠ 2) (hU : Nat.card U = p ^ 2)
       have := hτinv u₀ hu₀U
       calc τ * u₀ = τ * u₀ * τ⁻¹ * τ := by group
         _ = u₀⁻¹ * τ := by rw [this]
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, h1]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, h1]
   rw [hwu, hwτ, map_smul, hwτ, map_smul, hwuinv] at hrel
   have hrel2 : (ζ * μ) • w = (μ * ζ⁻¹) • w := by
     rw [mul_smul, mul_smul]
@@ -549,7 +549,7 @@ theorem two_le_finrank_range_proj (hp2 : p ≠ 2) (hU : Nat.card U = p ^ 2)
     induction n with
     | zero => simp
     | succ n ih =>
-      rw [pow_succ, Module.End.mul_apply, hwu, map_smul, ih, smul_smul, pow_succ, mul_comm]
+      rw [pow_succ, mul_apply_eq_comp, hwu, map_smul, ih, smul_smul, pow_succ, mul_comm]
   have hζp : ζ ^ p = 1 := by
     have h1 : (ρ u₀) ^ p = 1 := by rw [← map_pow, hexp u₀ hu₀U, map_one]
     have h2 : (ζ ^ p) • w = (1 : F) • w := by

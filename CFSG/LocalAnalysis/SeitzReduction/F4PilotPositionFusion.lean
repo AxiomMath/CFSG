@@ -337,7 +337,7 @@ theorem exists_gen_of_mulAut {G : Type*} [Group G] [Finite G] {L : Subgroup G} {
     rw [← h, mul_inv_cancel_right]
   set Φ := zpowers φ ⊓ β.range
   have : IsCyclic Φ := isCyclic_of_le inf_le_left
-  obtain ⟨ψ₀, hψ₀⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top Φ).1 inferInstance
+  obtain ⟨ψ₀, hψ₀⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq Φ).1 inferInstance
   have hψ₀Φ : ψ₀ ∈ Φ := hψ₀ ▸ mem_zpowers ψ₀
   obtain ⟨x₀, hx₀⟩ := MonoidHom.mem_range.1 hψ₀Φ.2
   obtain ⟨k₀, hk₀⟩ := (Submonoid.mem_powers_iff _ _).1 (mem_powers_iff_mem_zpowers.2 hψ₀Φ.1)

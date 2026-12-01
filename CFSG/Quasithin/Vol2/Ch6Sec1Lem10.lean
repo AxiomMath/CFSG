@@ -114,7 +114,7 @@ theorem le_rkIdx_of_card_le {W : Type*} [Group W] [Finite W] {k m : ℕ}
         _ = Nat.card S * 2 ^ j := mul_comm _ _
     exact Nat.le_of_mul_le_mul_left this hpos
   unfold rkIdx
-  rw [hj, padicValNat.prime_pow]
+  rw [hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h2
 
 theorem rkIdx_eq_of_card {W : Type*} [Group W] [Finite W] {k m : ℕ}
@@ -128,7 +128,7 @@ theorem rkIdx_eq_of_card {W : Type*} [Group W] [Finite W] {k m : ℕ}
     have : Nat.card S * S.index = Nat.card S * 2 ^ m := by rw [mul_comm, h1]
     exact Nat.eq_of_mul_eq_mul_left hpos this
   unfold rkIdx
-  rw [h2, padicValNat.prime_pow]
+  rw [h2, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 variable {G : Type} [Group G] [Finite G] {T M L V : Subgroup G} {n : ℕ}
 
@@ -298,7 +298,7 @@ theorem two_le_rParam (h311 : Theorem311Stmt) (h432 : Stmt4_3_2) (h : Hyp611Nat 
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hrel
   have hm : mQuot V U = j := by
     unfold mQuot
-    rw [hj, padicValNat.prime_pow]
+    rw [hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rw [hm]
   by_contra hlt
   push Not at hlt
@@ -448,7 +448,7 @@ theorem mParam_autI (h : Hyp611Nat G T M L V n) (hV : IsElemAbelian 2 V) {X : Su
       rintro k ⟨t, ht, hto, rfl⟩
       exact hlow t ht (fun h1 => by rw [h1, orderOf_one] at hto; exact absurd hto (by norm_num))
     · unfold rk
-      rw [hW, padicValNat.prime_pow]
+      rw [hW, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
       omega
 
 theorem mQuot_conj_eq (h : Hyp611Nat G T M L V n) (hs : ∀ hV : IsElemAbelian 2 V, sParam hV = n)
@@ -468,7 +468,7 @@ theorem mQuot_conj_eq (h : Hyp611Nat G T M L V n) (hs : ∀ hV : IsElemAbelian 2
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hrel
   have hm : mQuot P (P ⊓ Subgroup.centralizer (V : Set G)) = j := by
     unfold mQuot
-    rw [hj, padicValNat.prime_pow]
+    rw [hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rw [hm]
   apply le_antisymm
   ·

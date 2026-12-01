@@ -254,7 +254,7 @@ theorem eq_bot_of_normal_isPGroup {m : ℕ} {N : Subgroup (GL (Fin m) (ZMod 2))}
   rcases lt_trichotomy i j with h | h | h
   ·
     have hy : permGL (Equiv.swap i j) * x * (permGL (Equiv.swap i j))⁻¹ ∈ UT m :=
-      hle (Subgroup.Normal.conj_mem inferInstance x hx _)
+      hle (Subgroup.Normal.conj_mem x hx _)
     have h1 := hy j i h
     rw [permGL_conj_apply] at h1
     have h2 : (Equiv.swap i j)⁻¹ j = i := by simp

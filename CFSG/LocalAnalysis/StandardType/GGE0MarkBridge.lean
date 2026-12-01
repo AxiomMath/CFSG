@@ -34,6 +34,8 @@ private theorem ggE0_pquot_le_center {G : Type} [Group G] {L : Subgroup G} {p : 
       change Subsingleton (↥L ⧸ CFSG.Open.GLAPPrimeCore p ↥L)
       rw [QuotientGroup.subsingleton_iff]
       exact htop
+    have : Subsingleton (PQuot p L ⧸ Subgroup.center (PQuot p L)) :=
+      @Quotient.instSubsingletonQuotient (PQuot p L) (QuotientGroup.leftRel _) inferInstance
     obtain ⟨a, b, hab⟩ := hna
     have hab' : a = b := θ.symm.injective (Subsingleton.elim (θ.symm a) (θ.symm b))
     exact hab (by rw [hab'])

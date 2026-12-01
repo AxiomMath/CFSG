@@ -174,8 +174,8 @@ theorem sq_mem_of_order_four_root [Finite G] {M Q : Subgroup G}
         simpa [MulAut.conj_apply] using h
     rw [h1, hNX, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
     constructor <;> intro h
-    · exact Subtype.ext (by simpa using h)
-    · simpa using congrArg Subtype.val h
+    · exact Subtype.ext (by simpa [Commute, SemiconjBy] using h)
+    · simpa [Commute, SemiconjBy] using congrArg Subtype.val h
   obtain ⟨-, -, hTT, -, -⟩ :=
     cyclic_four_normalizer_excludes_order_four_central_quotient_action (G := M)
       (Q := CFSG.pCore 2 M) CFSG.pCore_isPGroup hcyc₀ hz₀ord hfrat₀ hcomm₀ htN₀ ht₀ htZ₀ haQ₀

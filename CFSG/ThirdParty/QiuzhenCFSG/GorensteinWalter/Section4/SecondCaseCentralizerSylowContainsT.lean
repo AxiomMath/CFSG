@@ -46,7 +46,7 @@ public theorem secondCase_centralizer_sylow_contains_t
     have h := Subgroup.mem_centralizer_singleton_iff.mp (hSMcent hxG)
     change tM * x = x * tM
     apply Subtype.ext
-    simpa [tM] using h.symm
+    simpa [tM] using (Commute.symm h).eq
   let : Fact (Nat.Prime 2) := ⟨by decide⟩
   have htP : IsPGroup 2 (Subgroup.zpowers tM) := by
     apply IsPGroup.of_card (n := 1)

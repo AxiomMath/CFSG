@@ -267,24 +267,25 @@ theorem prod_bot_le_of_card_le_four [Finite B] (hA : 5 ≤ Nat.card A) (hB : Nat
   obtain ⟨n, hn⟩ := (Group.isSolvable_def _).1 (Equiv.Perm.isSolvable hB)
   set f₁ : Y →* Perm A := (MonoidHom.fst _ _).comp Y.subtype
   set f₂ : Y →* Perm B := (MonoidHom.snd _ _).comp Y.subtype
-  have h1 : ∀ k, alternatingGroup A ≤ (derivedSeries Y k).map f₁ := by
+  have h1 : ∀ k, alternatingGroup A ≤ (Subgroup.derivedSeries Y k).map f₁ := by
     intro k
     induction k with
     | zero =>
-      rw [derivedSeries_zero, ← MonoidHom.range_eq_map, MonoidHom.range_comp,
+      rw [Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map, MonoidHom.range_comp,
         Subgroup.range_subtype]
       exact hY
     | succ k ih =>
-      rw [derivedSeries_succ, Subgroup.map_commutator, ← commutator_alternatingGroup_eq_self hA]
+      rw [Subgroup.derivedSeries_succ, Subgroup.map_commutator,
+        ← commutator_alternatingGroup_eq_self hA]
       exact Subgroup.commutator_mono ih ih
-  have h2 : (derivedSeries Y n).map f₂ = ⊥ := by
+  have h2 : (Subgroup.derivedSeries Y n).map f₂ = ⊥ := by
     rw [eq_bot_iff, ← hn]
-    exact map_derivedSeries_le_derivedSeries f₂ n
+    exact Subgroup.map_derivedSeries_le_derivedSeries f₂ n
   rintro ⟨a, b⟩ hab
   rw [Subgroup.mem_prod, Subgroup.mem_bot] at hab
   obtain ⟨y, hy, hya⟩ := h1 n hab.1
   have hyb : f₂ y = 1 := by
-    have : f₂ y ∈ (derivedSeries Y n).map f₂ := ⟨y, hy, rfl⟩
+    have : f₂ y ∈ (Subgroup.derivedSeries Y n).map f₂ := ⟨y, hy, rfl⟩
     rwa [h2, Subgroup.mem_bot] at this
   have : (y : Perm A × Perm B) = (a, b) := Prod.ext hya (hyb.trans hab.2.symm)
   rw [← this]

@@ -13,6 +13,8 @@ namespace CFSG.LargeExtraspecial.AS35R3
 
 open Subgroup CFSG.Fischer.Classification
 
+local instance instInvertibleTwoZModThree : Invertible (2 : ZMod 3) := invertibleOfNonzero (by decide)
+
 variable {m : ℕ} {f : LinearMap.BilinForm (ZMod 3) (Fin m → ZMod 3)}
 
 theorem polarBilin_toQuadraticMap_nondegenerate (hf : IsF3Form f) :
@@ -66,7 +68,7 @@ theorem toOrth_reflElt (hf : IsF3Form f) {v : Fin m → ZMod 3} (hv : f v v = 1)
     div_one, hf.symm v x]
   linear_combination (norm := module) F3.three_eq_zero • (f x v • v)
 
-theorem detSpinorNorm_toOrth_reflElt (hf : IsF3Form f) [Invertible (2 : ZMod 3)]
+theorem detSpinorNorm_toOrth_reflElt (hf : IsF3Form f)
     (hQ : (LinearMap.BilinMap.toQuadraticMap f).Nondegenerate) {v : Fin m → ZMod 3}
     (hv : f v v = 1) :
     CFSG.ClassicalInvolution.detSpinorNorm hQ (toOrth hf (reflElt f v)) = (-1, 1) := by
@@ -79,6 +81,7 @@ theorem detSpinorNorm_toOrth_reflElt (hf : IsF3Form f) [Invertible (2 : ZMod 3)]
     ext
     rw [val_unitOfInvertible, Units.val_one, LinearMap.BilinMap.toQuadraticMap_apply, hv]
   rw [h1, map_one]
+  rfl
 
 theorem card_orthogonalGroup_five {f : LinearMap.BilinForm (ZMod 3) (Fin 5 → ZMod 3)}
     (hf : IsF3Form f) :
@@ -96,7 +99,6 @@ theorem card_R3_dvd_of_isSimpleGroup {f : LinearMap.BilinForm (ZMod 3) (Fin 5 �
     (hf : IsF3Form f) [IsSimpleGroup (R3 f)] (hna : ∃ a b : R3 f, a * b ≠ b * a) :
     Nat.card (R3 f) ∣ 25920 := by
   classical
-  let _ : Invertible (2 : ZMod 3) := invertibleOfNonzero (by decide)
   have hQ : (LinearMap.BilinMap.toQuadraticMap f).Nondegenerate :=
     QuadraticMap.nondegenerate_polar_iff.mp (polarBilin_toQuadraticMap_nondegenerate hf)
   obtain ⟨δ, hδ⟩ : ∃ δ : TauCeti.QuadraticMap.orthogonalGroup
@@ -104,13 +106,14 @@ theorem card_R3_dvd_of_isSimpleGroup {f : LinearMap.BilinForm (ZMod 3) (Fin 5 �
       ∀ x, δ x = (CFSG.ClassicalInvolution.detSpinorNorm hQ x).1 :=
     ⟨(MonoidHom.fst _ _).comp (CFSG.ClassicalInvolution.detSpinorNorm hQ), fun _ => rfl⟩
   obtain ⟨θ, hθ⟩ : ∃ θ : TauCeti.QuadraticMap.orthogonalGroup
-      (LinearMap.BilinMap.toQuadraticMap f) →* Multiplicative (TauCeti.SquareClassGroup (ZMod 3)),
+      (LinearMap.BilinMap.toQuadraticMap f) →* (ZMod 3)ˣ ⧸ Subgroup.square (ZMod 3)ˣ,
       ∀ x, θ x = (CFSG.ClassicalInvolution.detSpinorNorm hQ x).2 :=
     ⟨(MonoidHom.snd _ _).comp (CFSG.ClassicalInvolution.detSpinorNorm hQ), fun _ => rfl⟩
   have hδr : ∀ v, f v v = 1 → δ (toOrth hf (reflElt f v)) = -1 := fun v hv => by
     rw [hδ, detSpinorNorm_toOrth_reflElt hf hQ hv]
   have hθr : ∀ v, f v v = 1 → θ (toOrth hf (reflElt f v)) = 1 := fun v hv => by
     rw [hθ, detSpinorNorm_toOrth_reflElt hf hQ hv]
+    rfl
   obtain ⟨u, hu⟩ := F3.exists_norm_eq hf (by norm_num) (one_ne_zero : (1 : ZMod 3) ≠ 0)
   obtain ⟨w, hw⟩ := F3.exists_norm_eq hf (by norm_num) (by decide : (2 : ZMod 3) ≠ 0)
   have hqw : LinearMap.BilinMap.toQuadraticMap f w = 2 := by

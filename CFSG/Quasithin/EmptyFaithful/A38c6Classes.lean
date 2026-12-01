@@ -88,7 +88,7 @@ private theorem cls_mem_Vsub {B : Finset (Fin 8)} (hB : B ∈ blocks3) {g : P8} 
 private theorem cls_rk_of_card {A V : Subgroup P8} {n : ℕ} (hA : Nat.card ↥A = 2 ^ (n + 1))
     (hV : Nat.card ↥(A ⊓ V) = 2 ^ n) : rk ↥A = rk ↥(A ⊓ V) + 1 := by
   unfold rk
-  rw [hA, hV, padicValNat.prime_pow, padicValNat.prime_pow]
+  simp only [hA, hV, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 private theorem cls_swap_core : ∀ B ∈ blocks3, ∀ a b : Fin 8, a ≠ b →
     ¬ ((∀ i : Fin 6, swap a b * clOf B i = clOf B i * swap a b) ∧

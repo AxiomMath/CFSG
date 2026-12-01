@@ -208,7 +208,7 @@ theorem hcH_mul_aElt_mem {c : ℕ} (hc : c < 64) {p : ℕ × ℕ} (hp : p ∈ aL
   refine ⟨mul_mem (hcH_mem_K₀ c) (aElt_mem_K₀ hp), fun x hx => ?_⟩
   rw [actV_mul (hcH_mem_K₀ c)]
   have ha : actV (aElt p) x = x := by
-    rw [actV, phi_aElt, OneMemClass.coe_one, LinearEquiv.coe_one, id, clean_of_mem hx]
+    rw [actV, phi_aElt, OneMemClass.coe_one, FunLike.coe_one_eq_id, id, clean_of_mem hx]
   rw [ha, ← bv_enc x]
   have h1 := (hasCols_hcH c).apply (enc x)
   simp only [LinearEquiv.coe_coe] at h1

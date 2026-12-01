@@ -172,7 +172,7 @@ theorem det_normalizerFrattiniConj_eq_one {p : ℕ} [Fact p.Prime] {X L : Subgro
     LinearEquiv.det (NQSetup.mulAutLinear p _ (normalizerFrattiniConj X ⟨l, hLN hl⟩)) = 1 := by
   set χ : L →* (ZMod p)ˣ := LinearEquiv.det.comp ((NQSetup.mulAutLinear p _).comp
     ((normalizerFrattiniConj X).comp (inclusion hLN))) with hχ
-  have hperf : commutator L ≤ χ.ker := Abelianization.commutator_subset_ker χ
+  have hperf : commutator L ≤ χ.ker := Group.Abelianization.commutator_le_ker χ
   have htop : commutator L = ⊤ := hL.commutator_eq_top
   have h1 : (⟨l, hl⟩ : L) ∈ χ.ker := hperf (htop ▸ mem_top _)
   exact h1

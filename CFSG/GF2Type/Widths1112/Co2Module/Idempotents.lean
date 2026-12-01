@@ -514,7 +514,7 @@ theorem decompMap_bijective (hid : ∀ i, e i * e i = e i)
       have := congr_fun hx i
       simpa [decompMap_apply] using congr_arg Subtype.val this
     have := LinearMap.congr_fun hsum x
-    simp only [LinearMap.sum_apply, Module.End.one_apply, h0, Finset.sum_const_zero] at this
+    simp only [LinearMap.sum_apply, one_apply_eq_self, h0, Finset.sum_const_zero] at this
     exact this.symm
   · intro y
     refine ⟨∑ j, (y j : V), ?_⟩
@@ -663,7 +663,7 @@ theorem one_add_apply_eq_zero {w v₀ : F3Vec} (h : w ⬝ᵥ v₀ ≠ 0) {y : V}
     y + ρ (ι v₀) y + ρ (ι v₀) (ρ (ι v₀) y) = 0 := by
   have h1 := piE_apply_of_mem_range_eK ρ ι hy
   have h2 := piH_apply_of_mem_range_eK ρ ι hy
-  rw [piE_eq_mul_piH ρ ι h, Module.End.mul_apply, h2] at h1
+  rw [piE_eq_mul_piH ρ ι h, mul_apply_eq_comp, h2] at h1
   simpa using h1
 
 theorem eq_zero_of_apply_eq_self {w v₀ : F3Vec} (h : w ⬝ᵥ v₀ ≠ 0) {y : V}
@@ -681,7 +681,7 @@ theorem apply_mem_range_eK (w v₀ : F3Vec) {y : V} (hy : y ∈ LinearMap.range 
   obtain ⟨z, rfl⟩ := hy
   refine ⟨ρ (ι v₀) z, ?_⟩
   have := LinearMap.congr_fun (rhoι_mul_eK ρ ι w v₀) z
-  rw [Module.End.mul_apply, Module.End.mul_apply] at this
+  rw [mul_apply_eq_comp, mul_apply_eq_comp] at this
   rw [this]
 
 theorem apply_cube (v₀ : F3Vec) (y : V) : ρ (ι v₀) (ρ (ι v₀) (ρ (ι v₀) y)) = y := by
@@ -775,7 +775,7 @@ theorem apply_ι_of_mem_range_eK {w v₀ : F3Vec} (h : w ⬝ᵥ v₀ ≠ 0) (u :
     ring
   have hu : u = c • v₀ + (u - c • v₀) := by abel
   have h1 : ρ (ι (u - c • v₀)) y = y := fixed_of_mem_range_eK ρ ι hy hperp
-  conv_lhs => rw [hu, AddChar.map_add_eq_mul, map_mul, Module.End.mul_apply, h1, ι_smul, map_pow]
+  conv_lhs => rw [hu, AddChar.map_add_eq_mul, map_mul, mul_apply_eq_comp, h1, ι_smul, map_pow]
 
 structure ConjAct (ι : AddChar F3Vec Γ) (g : Γ) (A : Matrix (Fin 4) (Fin 4) (ZMod 3)) : Prop where
   isUnit : IsUnit A

@@ -144,7 +144,7 @@ theorem false_of_cyclic_cover [Finite Y] {A X V₀ : Subgroup Y} (hA : CFSG.IsQu
       have hxa : (x : Y) * a = a * x := by
         have := (hV.1 hx).2
         exact (Subgroup.mem_centralizer_singleton_iff.mp this)
-      rw [hi, ← map_mul, ← map_mul]
+      rw [commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext hxa
     · intro V' hV'le hV'2 hVV'

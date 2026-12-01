@@ -207,6 +207,7 @@ theorem ree_exists_hall_torus
       simpa [φ, Subgroup.normalizerMonoidHom_apply_apply_coe] using this
     have hyC : (y : X) ∈ centralizer ({((w : W') : X)} : Set X) := by
       rw [Subgroup.mem_centralizer_singleton_iff]
+      change ((y : X) * ((w : W') : X) = ((w : W') : X) * (y : X))
       have := congrArg (fun z => z * ((w : W') : X)) hyeq
       simpa [mul_assoc] using this.symm
     have hbot : (y : X) ∈ (⊥ : Subgroup X) := by

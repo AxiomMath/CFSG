@@ -323,10 +323,10 @@ theorem inner_bound {F : Subgroup (SpecialLinearGroup (Fin 4) K)} (hF : F ≤ Ug
           rw [zero_mul] at this
           exact ((mul_eq_zero.1 this.symm).resolve_right hd0)
         refine Prod.ext (by rw [h1, h2]) ?_
-        exact (div_left_inj' hd0).1 hxy
+        exact (div_left_inj₀ hd0).1 hxy
       · simp only [ha0, ite_false] at hxy
         have h1 : (Multiplicative.toAdd x).1 = (Multiplicative.toAdd y).1 :=
-          (div_left_inj' ha0).1 hxy
+          (div_left_inj₀ ha0).1 hxy
         refine Prod.ext h1 ?_
         have : a * (Multiplicative.toAdd x).2 = a * (Multiplicative.toAdd y).2 := by
           rw [hx', hy', h1]

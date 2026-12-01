@@ -39,26 +39,26 @@ private theorem pow_dvd_pow_sub_one {p x m : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) 
   have : Fact p.Prime := ⟨hp⟩
   have hodd : Odd p := hp.odd_of_ne_two (by omega)
   have hnx : ¬ p ∣ x := not_dvd_of_dvd_sub_one hp (by omega) hpx
-  have hlte := padicValNat.pow_sub_pow hodd (by omega : 1 < x) hpx hnx hm
+  have hlte := Nat.multiplicity_pow_sub_pow hodd (by omega : 1 < x) hpx hnx hm
   rw [one_pow] at hlte
   have hne : x ^ m - 1 ≠ 0 := by
     have : 1 < x ^ m := Nat.one_lt_pow hm (by omega)
     omega
-  have hv : 1 ≤ padicValNat p (x - 1) := one_le_padicValNat_of_dvd (by omega) hpx
+  have hv : 1 ≤ multiplicity p (x - 1) := one_le_multiplicity_of_dvd (by omega) hpx
   rw [Nat.factorization_def m hp]
-  exact (padicValNat_dvd_iff_le hne).2 (by omega)
+  exact (multiplicity_dvd_iff_le hne).2 (by omega)
 
 private theorem pow_dvd_pow_add_one {p x m : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (hm : Odd m)
     (hpx : p ∣ x + 1) : p ^ (1 + m.factorization p) ∣ x ^ m + 1 := by
   have : Fact p.Prime := ⟨hp⟩
   have hodd : Odd p := hp.odd_of_ne_two (by omega)
   have hnx : ¬ p ∣ x := not_dvd_of_dvd_add_one hp hpx
-  have hlte := padicValNat.pow_add_pow hodd hpx hnx hm
+  have hlte := Nat.multiplicity_pow_add_pow hodd hpx hnx hm
   rw [one_pow] at hlte
   have hne : x ^ m + 1 ≠ 0 := Nat.add_one_ne_zero _
-  have hv : 1 ≤ padicValNat p (x + 1) := one_le_padicValNat_of_dvd (Nat.add_one_ne_zero x) hpx
+  have hv : 1 ≤ multiplicity p (x + 1) := one_le_multiplicity_of_dvd (Nat.add_one_ne_zero x) hpx
   rw [Nat.factorization_def m hp]
-  exact (padicValNat_dvd_iff_le hne).2 (by omega)
+  exact (multiplicity_dvd_iff_le hne).2 (by omega)
 
 private theorem dvd_sq_sub_one {p q : ℕ} (hpq : p ∣ q + 1) : p ∣ q ^ 2 - 1 := by
   have h := Nat.pow_two_sub_pow_two q 1

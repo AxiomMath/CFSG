@@ -60,7 +60,7 @@ theorem residualFacts_of_commutator (hs : IsSimpleGroup (commutator C))
     Item812Res6.isPerfect_of_isSimpleGroup_of_not_comm hnc
   have heq : perfectResidual C = commutator C := by
     refine le_antisymm ?_ (Item87Res2Proof.le_perfectResidual_of_isPerfect hP)
-    rw [← derivedSeries_one]
+    rw [← Subgroup.derivedSeries_one]
     exact iInf_le _ 1
   obtain ⟨x, y, hxy⟩ := hnc
   refine ⟨fun z hz => heq ▸ h3 z hz, (MulEquiv.subgroupCongr heq).isSimpleGroup,

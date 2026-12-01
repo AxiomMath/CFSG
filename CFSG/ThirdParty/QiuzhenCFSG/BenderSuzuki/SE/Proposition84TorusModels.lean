@@ -1039,8 +1039,8 @@ public theorem psu_invertedTorus_with_centralizer_of_borel
       simp [External.hermitianWeylGL, External.hermitianWeylMatrix,
         External.hermitianTorusGL, External.hermitianTorusMatrix,
         conjUnits, Matrix.mul_apply, Fin.sum_univ_three, map_inv₀]
-    all_goals try rw [J.conj_involutive]
-    all_goals try ac_rfl
+    all_goals rw [J.conj_involutive]
+    ac_rfl
   have htorusKernelProps (k : Kˣ) (hk : torus k = 1) :
       J.conj (k : K) = (k : K)⁻¹ ∧ (k : K) ^ 3 = 1 := by
     have hpgl : Matrix.ProjGenLinGroup.mk

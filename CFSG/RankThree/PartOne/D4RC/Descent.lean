@@ -110,7 +110,7 @@ theorem rcd_fixed_set_finite {q : ℕ} (hq : 1 < q) :
     {c : L | c ^ q = c}.Finite ∧ {c : L | c ^ q = c}.ncard ≤ q := by
   classical
   have hne : (Polynomial.X ^ q - Polynomial.X : Polynomial L) ≠ 0 :=
-    FiniteField.X_pow_card_sub_X_ne_zero L hq
+    Polynomial.X_pow_sub_X_ne_zero hq
   have hsub : {c : L | c ^ q = c} ⊆
       (((Polynomial.X ^ q - Polynomial.X : Polynomial L).roots.toFinset : Finset L) : Set L) := by
     intro c hc
@@ -127,7 +127,7 @@ theorem rcd_fixed_set_finite {q : ℕ} (hq : 1 < q) :
     _ ≤ Multiset.card (Polynomial.X ^ q - Polynomial.X : Polynomial L).roots :=
         Multiset.toFinset_card_le _
     _ ≤ (Polynomial.X ^ q - Polynomial.X : Polynomial L).natDegree := Polynomial.card_roots' _
-    _ = q := FiniteField.X_pow_card_sub_X_natDegree_eq L hq
+    _ = q := Polynomial.natDegree_X_pow_sub_X hq
 
 theorem rcd_mem_fixed_iff [IsAlgClosed L] {f : ℕ} (hf : 1 ≤ f) {n g₀ h : ModGL D4T L}
     (hg₀ : g₀ ∈ adjointGroup D4T L)

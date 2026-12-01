@@ -83,9 +83,9 @@ theorem oddCoreIn_fixed_eq_bot_of_cplx (hF : Nat.card F = 3)
     have h4 : thetaEnd ab A ^ 4 = 1 := by
       rw [hc, ← map_pow, ← map_pow, hc4, map_one, map_one]
     refine ⟨2, Subtype.ext (LinearEquiv.ext fun x => ?_)⟩
-    rw [Subgroup.coe_pow, LinearEquiv.coe_pow]
+    rw [Subgroup.coe_pow, FunLike.coe_pow_eq_iterate]
     have h5 := congrArg (fun φ : V →ₗ[F] V => φ x) h4
-    rw [← hνA, Module.End.coe_pow] at h5
+    rw [← hνA, FunLike.coe_pow_eq_iterate] at h5
     exact h5
 
 end Final

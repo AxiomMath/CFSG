@@ -23,7 +23,7 @@ theorem eichler_left_add {u u' w : V} (hu : Q u = 0) (hu' : Q u' = 0) (hw : Q w 
   have hu'u : polar Q u' u = 0 := by rw [polar_comm, huu']
   have hww : polar Q w w = 0 := polar_self_eq_zero hw
   refine LinearEquiv.ext fun x => ?_
-  rw [LinearEquiv.mul_apply, eichler_ts_apply hu hw huw, eichler_ts_apply hu' hw hu'w,
+  rw [mul_apply_eq_comp, eichler_ts_apply hu hw huw, eichler_ts_apply hu' hw hu'w,
     eichler_ts_apply hsum hw hsumw]
   simp only [polar_add_left, polar_add_right, polar_smul_left_eq, hwu, hu'u, hww, hu'w, mul_zero,
     add_zero]

@@ -227,8 +227,9 @@ theorem exists_selected_glBlock_omegaPlus
       (Subgroup.centralizer ({b} : Set (GL ι K))).comap (StatedOmega ⇑Φ).subtype := by
     ext g
     dsimp only [b]
-    simp only [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, Subgroup.coe_subtype,
-      Subtype.ext_iff, Subgroup.coe_mul]
+    simp only [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff,
+      Subgroup.coe_subtype]
+    exact (commute_map_iff (Subgroup.subtype_injective _)).symm
   have hCsup : CFSG.Assembly.IsComponentOf C (⨆ ε ∈ P,
       glBlockCentralizer (StatedOmega ⇑Φ).subtype ({b} : Set (GL ι K)) ε) := by
     rw [hcent, ← hPsup] at hC

@@ -54,7 +54,7 @@ private theorem cartan_symm_of_conn {A : Matrix I I ℤ} (hA : TauCeti.IsFiniteT
     have hmem := hA.apply_mul_apply_mem_of_ne hij
     have hco : (coxeterMatrix hA).M i j = TauCeti.coxeterOrder (A i j * A j i) := by
       simpa only [coxeterMatrix] using
-        TauCeti.coxeterMatrixOfCartanMatrix_apply A hA.apply_self
+        CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply A hA.apply_self
           (fun i j hij => hA.apply_mul_apply_mem_of_ne hij) i j
     have hprod : A i j * A j i = 0 ∨ A i j * A j i = 1 := by
       rw [hco] at hm
@@ -80,7 +80,7 @@ private theorem symmetrizer_eq_of_conn {A : Matrix I I ℤ} (hA : TauCeti.IsFini
       norm_num at hab
     have hco : (coxeterMatrix hA).M a b = TauCeti.coxeterOrder (A a b * A b a) := by
       simpa only [coxeterMatrix] using
-        TauCeti.coxeterMatrixOfCartanMatrix_apply A hA.apply_self
+        CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply A hA.apply_self
           (fun i j hij => hA.apply_mul_apply_mem_of_ne hij) a b
     have hmem := hA.apply_mul_apply_mem_of_ne hab_ne
     have hle3 : TauCeti.coxeterOrder (A a b * A b a) ≤ 3 := by
@@ -266,7 +266,7 @@ private theorem ggRefl_sq {A : Matrix I I ℤ} (hA : A.IsSymm) {u : I → ℤ} (
     ggRefl (A := A) u * ggRefl (A := A) u = 1 := by
   apply LinearMap.ext
   intro v
-  rw [Module.End.mul_apply, Module.End.one_apply, ggRefl_apply hA, ggRefl_apply hA]
+  rw [mul_apply_eq_comp, one_apply_eq_self, ggRefl_apply hA, ggRefl_apply hA]
   have h1 : ggQ A (v - ggQ A v u • u) u = -ggQ A v u := by
     rw [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul, hu]
     ring
@@ -279,7 +279,7 @@ private theorem ggRefl_comm_of_orthogonal {A : Matrix I I ℤ} (hA : A.IsSymm) {
   have hc' : ggQ A u' u = 0 := (ggQ_comm hA u' u).trans hc
   apply LinearMap.ext
   intro v
-  simp only [Module.End.mul_apply, ggRefl_apply hA, map_sub, map_smul,
+  simp only [mul_apply_eq_comp, ggRefl_apply hA, map_sub, map_smul,
     LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul, hc, hc']
   module
 
@@ -293,14 +293,14 @@ private theorem ggRefl_braid {A : Matrix I I ℤ} (hA : A.IsSymm) {u u' : I → 
     have hc' : ggQ A u' u = 1 := (ggQ_comm hA u' u).trans hc
     apply LinearMap.ext
     intro v
-    simp only [Module.End.mul_apply, ggRefl_apply hA, map_sub, map_smul,
+    simp only [mul_apply_eq_comp, ggRefl_apply hA, map_sub, map_smul,
       LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul, hu, hu', hc, hc']
     module
   · rw [hcn1] at hc
     have hc' : ggQ A u' u = -1 := (ggQ_comm hA u' u).trans hc
     apply LinearMap.ext
     intro v
-    simp only [Module.End.mul_apply, ggRefl_apply hA, map_sub, map_smul,
+    simp only [mul_apply_eq_comp, ggRefl_apply hA, map_sub, map_smul,
       LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul, hu, hu', hc, hc']
     module
 

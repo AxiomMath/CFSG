@@ -217,9 +217,10 @@ theorem fl3g_X0_bot_of_cross [Finite A] [Finite F] {p : ℕ} [Fact p.Prime] (hp2
     exact congrArg Subtype.val h4
   · exfalso
     have hdvd : Nat.card ↥(X ⊓ K) ∣ Nat.card ↥K := Subgroup.card_dvd_of_le inf_le_right
-    have hle : padicValNat p (Nat.card ↥(X ⊓ K)) ≤ padicValNat p (Nat.card ↥K) :=
-      (padicValNat_dvd_iff_le Nat.card_pos.ne').1
-        ((pow_padicValNat_dvd (p := p) (n := Nat.card ↥(X ⊓ K))).trans hdvd)
+    have hle : padicValNat p (Nat.card ↥(X ⊓ K)) ≤ padicValNat p (Nat.card ↥K) := by
+      rw [Nat.padicValNat_def, Nat.padicValNat_def]
+      exact (multiplicity_dvd_iff_le Nat.card_pos.ne').1
+        ((pow_multiplicity_dvd p (Nat.card ↥(X ⊓ K))).trans hdvd)
     have hK : Nat.card ↥K = psl3Order (Nat.card F) := by
       rw [Nat.card_congr e.toEquiv]
       exact card_projectiveSL_three

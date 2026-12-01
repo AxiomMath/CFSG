@@ -77,7 +77,7 @@ theorem no_abelian_of_perfect_central_gc [Finite Q] (hperf : Group.IsPerfect Q) 
   have h1 := MonoidHom.transfer_eq_pow (MonoidHom.id S) z key
   have h2 : MonoidHom.transfer (MonoidHom.id S) z = 1 := by
     have hle : commutator Q ≤ (MonoidHom.transfer (MonoidHom.id S)).ker :=
-      Abelianization.commutator_subset_ker _
+      Group.Abelianization.commutator_le_ker _
     rw [Group.isPerfect_def.1 hperf] at hle
     exact hle (Subgroup.mem_top z)
   rw [h2] at h1

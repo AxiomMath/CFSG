@@ -131,7 +131,7 @@ private theorem a8o_V0_map_eq {f : Fin 3 → ZMod 7} {w : GGSL9V ≃ₗ[ZMod 2] 
     have hcomm : w (ggSL9TorusCoord (Multiplicative.ofAdd f) v) =
         ggSL9TorusCoord (Multiplicative.ofAdd f) (w v) := by
       have h := congrArg (fun (g : GGSL9V ≃ₗ[ZMod 2] GGSL9V) => g v) hc
-      simpa [LinearEquiv.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     rw [← hcomm, hv']
   · intro v hv
     refine ⟨w.symm v, ?_, by simp⟩
@@ -142,7 +142,7 @@ private theorem a8o_V0_map_eq {f : Fin 3 → ZMod 7} {w : GGSL9V ≃ₗ[ZMod 2] 
     have hcomm : w (ggSL9TorusCoord (Multiplicative.ofAdd f) (w.symm v)) =
         ggSL9TorusCoord (Multiplicative.ofAdd f) (w (w.symm v)) := by
       have h := congrArg (fun (g : GGSL9V ≃ₗ[ZMod 2] GGSL9V) => g (w.symm v)) hc
-      simpa [LinearEquiv.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     rw [hcomm, LinearEquiv.apply_symm_apply, hv']
 
 private theorem a8o_V0_finrank_le {f : Fin 3 → ZMod 7} (hf : f ≠ 0) :
@@ -180,7 +180,7 @@ theorem ggSL9_torusCoord_ne_zero_of_order73 {f : Fin 3 → ZMod 7} (hf : f ≠ 0
       | zero => intro x; simp
       | succ n ih =>
           intro x
-          rw [pow_succ', pow_succ', LinearEquiv.mul_apply, LinearEquiv.mul_apply, hw₀app, ih]
+          rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, hw₀app, ih]
     apply LinearEquiv.ext
     intro x
     apply Subtype.ext
@@ -208,8 +208,8 @@ theorem ggSL9_torusCoord_ne_zero_of_order73 {f : Fin 3 → ZMod 7} (hf : f ≠ 0
           induction n with
           | zero => simp
           | succ n ih =>
-              rw [pow_succ', LinearEquiv.mul_apply, ih, hwbar_apply,
-                pow_succ', LinearEquiv.mul_apply]
+              rw [pow_succ', mul_apply_eq_comp, ih, hwbar_apply,
+                pow_succ', mul_apply_eq_comp]
               rfl
         rw [hpow 73, hw73]
         rfl
@@ -233,7 +233,7 @@ theorem ggSL9_torusCoord_ne_zero_of_order73 {f : Fin 3 → ZMod 7} (hf : f ≠ 0
   have hw2 : w ^ 2 = 1 := by
     apply LinearEquiv.ext
     intro v
-    rw [pow_two, LinearEquiv.mul_apply]
+    rw [pow_two, mul_apply_eq_comp]
     change (w : GGSL9V →ₗ[ZMod 2] GGSL9V) ((w : GGSL9V →ₗ[ZMod 2] GGSL9V) v) = v
     have hv : (w : GGSL9V →ₗ[ZMod 2] GGSL9V) v - v ∈ a8o_V0 f := hmaps v
     have h1 : (w : GGSL9V →ₗ[ZMod 2] GGSL9V)

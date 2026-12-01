@@ -182,7 +182,7 @@ theorem ka_all_of_orth_nf {n : ℕ} (hn : 3 ≤ n) {F : Type} [Field F] [Finite 
     have h := slConj_map_eq_of_commutator_eq hperfS hfix hg
     have := congrArg (fun x : SpecialLinearGroup (Fin n) F => (x : Matrix (Fin n) (Fin n) F)) h
     simp only [CatalogueBHigherLinearAction.slConjugation_matrix,
-      Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply] at this
+      Matrix.SpecialLinearGroup.map_apply_coe] at this
     exact this
   exact orth_centralizer hK hn hw hodd hc hex
 

@@ -133,7 +133,7 @@ theorem exists_factor_vMinus {g : SL(3, F)} (hg : g ∈ stabilizer (vMinus F)) :
 
 theorem proj_mem_centralizer_of_mem_CenD {g : SL(3, F)} (hg : g ∈ CenD F) :
     proj 3 F g ∈ centralizer ({tInv} : Set (projectiveSL 3 F)) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, tInv, ← map_mul, ← map_mul, mem_CenD.mp hg]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, tInv, ← map_mul, ← map_mul, mem_CenD.mp hg]
 
 theorem projStabilizer_vPlus (h2 : (2 : F) ≠ 0) :
     projStabilizer (vPlus F) =

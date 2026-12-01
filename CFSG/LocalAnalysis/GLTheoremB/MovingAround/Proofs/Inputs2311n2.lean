@@ -55,7 +55,7 @@ theorem mem_closure_hyperRSet_of_split_layer_n {G H : Type} [Group G] [Finite G]
   set X₀ : Subgroup G := Subgroup.centralizer ({y} : Set G) ⊓ P₀.comap φ with hX₀
   have hmemX : ∀ g, g ∈ X₀ ↔ g * y = y * g ∧ φ g ∈ P₀ := by
     intro g
-    rw [hX₀, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_comap]
+    rw [hX₀, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, Subgroup.mem_comap]
   have hk₀X : k₀ ∈ X₀ := (hmemX k₀).2 ⟨hk₀y, hk₀P⟩
   have hky' : k⁻¹ * y = y * k⁻¹ := (Commute.inv_left (hky : Commute k y)).eq
   have hkX : ∀ z ∈ X₀, k⁻¹ * z * k ∈ X₀ := by

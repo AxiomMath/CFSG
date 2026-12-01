@@ -100,12 +100,14 @@ theorem exists_four_layers {H : Type} [Group H] [Finite H]
   obtain ⟨T, hTC, hTp, htype, hZ⟩ := exists_layer_lift hww hKC hKp hKperf hKt
   have hc₁ : u₁ ∈ centralizer ({w} : Set H) := by
     rw [mem_centralizer_singleton_iff]
+    show u₁ * w = w * u₁
     rcases hwc with h | h | h
     · rw [h]
     · rw [h, huc]
     · rw [h, ← mul_assoc, hu₁, one_mul, mul_assoc, ← huc, ← mul_assoc, hu₁, one_mul]
   have hc₂ : u₂ ∈ centralizer ({w} : Set H) := by
     rw [mem_centralizer_singleton_iff]
+    show u₂ * w = w * u₂
     rcases hwc with h | h | h
     · rw [h, huc]
     · rw [h]

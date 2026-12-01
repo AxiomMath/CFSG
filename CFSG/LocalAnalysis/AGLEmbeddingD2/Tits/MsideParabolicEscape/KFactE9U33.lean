@@ -40,7 +40,7 @@ theorem card_centralizer_congr {G H : Type*} [Group G] [Group H] (f : G ≃* H) 
   have hmap : (Subgroup.centralizer ({a} : Set G)).map f.toMonoidHom =
       Subgroup.centralizer ({f a} : Set H) := by
     ext y
-    simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff]
+    simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     constructor
     · rintro ⟨x, hx, rfl⟩
       simp only [MulEquiv.coe_toMonoidHom]

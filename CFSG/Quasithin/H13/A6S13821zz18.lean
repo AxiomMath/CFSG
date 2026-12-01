@@ -101,8 +101,10 @@ theorem false_of_su3_quad {V : Type} [CommGroup V] [Finite V] (hV2 : ∀ v : V, 
   have hidx : 2 * n ≤ rkIdx (fixV (Subgroup.zpowers a)) :=
     hm ▸ E3.mParam_le_rkIdx_fixV hzA hz2 hz1
   have hb := card_le_two_mul_card_fixV_mul_index hV2 a a₁ fun d hd => hDA d hd a haA
-  have hpow : 2 ^ rkIdx (fixV (Subgroup.zpowers a)) ≤ (fixV (Subgroup.zpowers a)).index :=
-    Nat.le_of_dvd (Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite) pow_padicValNat_dvd
+  have hpow : 2 ^ rkIdx (fixV (Subgroup.zpowers a)) ≤ (fixV (Subgroup.zpowers a)).index := by
+    simp only [rkIdx, Nat.padicValNat_def]
+    exact Nat.le_of_dvd (Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite)
+      (pow_multiplicity_dvd 2 _)
   have hcard := (fixV (Subgroup.zpowers a)).card_mul_index
   have hC : 0 < Nat.card (fixV (Subgroup.zpowers a)) := Nat.card_pos
   have h1 : Nat.card (fixV (Subgroup.zpowers a)) * 2 ^ (2 * n) ≤

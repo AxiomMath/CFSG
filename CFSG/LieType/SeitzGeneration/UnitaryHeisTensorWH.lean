@@ -69,7 +69,7 @@ theorem decomp (σ : K ≃+* K) {ζ α : K} (hζ : ζ ^ 2 + ζ + 1 = 0) (hζσ :
     simp only [Qm, Matrix.add_apply, Matrix.smul_apply, adjm_apply, Matrix.diagonal_apply,
       Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Gj_00, Gj_01, Gj_02, Gj_10, Gj_11, Gj_12, Gj_20,
       Gj_21, Gj_22, smul_eq_mul, map_zero, map_one, sco, map_mul, map_add, map_inv₀, map_pow,
-      hσ3, hζσ, hασ, h10, h21, h02, inv_inv] <;> try simp
+      hσ3, hζσ, hασ, h10, h21, h02, inv_inv] <;> simp
   · linear_combination (-S 0 1) * h33 +
       (-(3⁻¹ * S 1 2 * (ζ ^ 6 - ζ ^ 5 + ζ ^ 3 - ζ + 1)) - 3⁻¹ * α * S 2 0 * (ζ ^ 2 - ζ + 1)) * hζ
   · linear_combination (-S 0 2) * h33 + (-(3⁻¹ * S 0 2 * (ζ ^ 3 + 2))) * hζ3 +

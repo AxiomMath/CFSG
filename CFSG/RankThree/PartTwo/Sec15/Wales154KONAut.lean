@@ -57,21 +57,21 @@ private theorem exists_perfect_le_centralizer {Y : Type*} [Group Y] [Finite Y]
     rw [h1]
     exact O.inv_mem ho
   obtain ⟨n, -, hn⟩ := CFSG.exists_perfectResidual_eq_derivedSeries (G := C)
-  have : Group.IsPerfect (derivedSeries C n) :=
-    isPerfect_iff.mpr (by rw [← derivedSeries_succ, ← hn])
-  have hmap : (derivedSeries C n).map ψ = ⊤ := by
-    rw [map_derivedSeries_eq hψ, Group.IsPerfect.derivedSeries_eq_top]
+  have : Group.IsPerfect (Subgroup.derivedSeries C n) :=
+    isPerfect_iff.mpr (by rw [← Subgroup.derivedSeries_succ, ← hn])
+  have hmap : (Subgroup.derivedSeries C n).map ψ = ⊤ := by
+    rw [Subgroup.map_derivedSeries_eq hψ, Group.IsPerfect.derivedSeries_eq_top]
   have h5q : 5 ∣ Nat.card (V ⧸ N) := by
     have h1 := card_eq_card_quotient_mul_card_subgroup N
     obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp (hO.of_equiv (subgroupOfEquivOfLe hOV).symm)
     rw [ha] at h1
     rw [h1] at h5
     exact (Nat.Coprime.pow_right a (by norm_num : Nat.Coprime 5 2)).dvd_of_dvd_mul_right h5
-  have h5D : 5 ∣ Nat.card (derivedSeries C n) := by
-    have h1 := card_map_dvd (H := derivedSeries C n) ψ
+  have h5D : 5 ∣ Nat.card (Subgroup.derivedSeries C n) := by
+    have h1 := card_map_dvd (H := Subgroup.derivedSeries C n) ψ
     rw [hmap, card_top] at h1
     exact h5q.trans h1
-  refine ⟨(derivedSeries C n).map C.subtype, (map_subtype_le _).trans inf_le_left,
+  refine ⟨(Subgroup.derivedSeries C n).map C.subtype, (map_subtype_le _).trans inf_le_left,
     (map_subtype_le _).trans inf_le_right, Group.IsPerfect.map _, ?_⟩
   rw [card_map_of_injective C.subtype_injective]
   exact h5D
@@ -97,11 +97,14 @@ private theorem false_of_outer_fix {Y : Type} [Group Y] [Finite Y] (e : Y ≃* N
   have : Group.IsPerfect W :=
     Group.IsPerfect.ofSurjective (f := eW.symm.toMonoidHom) eW.symm.surjective
   have hWE : W ≤ E := by
-    have hab := (IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3) (G := Cg ⧸ E)
-      (by rw [← index_eq_card, hidx]; norm_num)).is_comm.comm
+    have hab : IsMulCommutative (Cg ⧸ E) :=
+      IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3) (G := Cg ⧸ E)
+        (by rw [← index_eq_card, hidx]; norm_num)
     have : Group.IsPerfect (W.map (QuotientGroup.mk' E)) := Group.IsPerfect.map _
     have : IsMulCommutative (W.map (QuotientGroup.mk' E)) :=
-      ⟨⟨fun a b => Subtype.ext (hab a b)⟩⟩
+      ⟨⟨fun a b => Subtype.ext (hab.is_comm.comm a b)⟩⟩
+    have : Subsingleton (W.map (QuotientGroup.mk' E)) :=
+      Group.IsPerfect.subsingleton_of_isMulCommutative
     intro w hw
     have h1 : (⟨QuotientGroup.mk' E w, mem_map_of_mem _ hw⟩ : W.map (QuotientGroup.mk' E)) = 1 :=
       Subsingleton.elim _ _

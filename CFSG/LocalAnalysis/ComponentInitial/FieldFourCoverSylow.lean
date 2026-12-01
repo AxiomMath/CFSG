@@ -503,12 +503,12 @@ theorem ker_le_commutator [Group.IsPerfect X] :
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have h := S₀.not_dvd_index
     rwa [hS₀] at h
-  let φ : T →* Abelianization T := Abelianization.of
+  let φ : T →* Group.Abelianization T := Group.Abelianization.of
   have hkill : φ.transfer = 1 := MonoidHom.ext fun x => by
     have hx : x ∈ commutator X := by
       rw [Group.IsPerfect.commutator_eq_top]
       exact Subgroup.mem_top x
-    exact Abelianization.commutator_subset_ker φ.transfer hx
+    exact Group.Abelianization.commutator_le_ker φ.transfer hx
   have key : ∀ (n : ℕ) (g₀ : X), g₀⁻¹ * c ^ n * g₀ ∈ T → g₀⁻¹ * c ^ n * g₀ = c ^ n := by
     intro n g₀ _
     have hcn : c ^ n ∈ π.ker := π.ker.pow_mem hc n
@@ -523,7 +523,7 @@ theorem ker_le_commutator [Group.IsPerfect X] :
       Subtype.ext hcpow
     rw [← e, ← h1, hkill, MonoidHom.one_apply]
   have h3 : (⟨c, hcT⟩ : T) ∈ commutator T := by
-    rw [← Abelianization.ker_of]
+    rw [← Group.Abelianization.ker_of]
     exact h2
   rw [← Subgroup.map_subtype_commutator]
   exact ⟨_, h3, rfl⟩

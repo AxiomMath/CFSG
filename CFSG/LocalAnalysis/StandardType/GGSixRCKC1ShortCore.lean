@@ -205,7 +205,7 @@ theorem rckGL1_of_core
       exact ⟨mw, rfl⟩
     · have hmw' : mw * y = y * mw := Subgroup.mem_centralizer_singleton_iff.mp hmw
       refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-      rw [← hyr, ← map_mul, ← map_mul, hmw']
+      rw [commute_iff_eq, ← hyr, ← map_mul, ← map_mul, hmw']
   have hcore_le_ycore : pCoreOf 2 Cst ≤
       pCoreOf 2 (Subgroup.centralizer ({y} : Set (ggU t' m g).K)) :=
     GGRootNorm.le_pCoreOf_of_normalized hcore_le_cent (GGRootNorm.isPGroup_pCoreOf Cst) (by

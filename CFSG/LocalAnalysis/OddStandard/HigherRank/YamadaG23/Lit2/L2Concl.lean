@@ -113,7 +113,8 @@ theorem case3Core_of_gomiSU {V Hh : Subgroup G} {u : G}
       have : Nontrivial ↥Hh := by
         rw [← not_subsingleton_iff_nontrivial]
         intro hsub
-        have : Subsingleton (↥Hh ⧸ center ↥Hh) := inferInstance
+        have : Subsingleton (↥Hh ⧸ center ↥Hh) :=
+          @Quotient.instSubsingletonQuotient ↥Hh (QuotientGroup.leftRel (center ↥Hh)) hsub
         obtain ⟨a, b, hab⟩ := hq.2.2
         exact hab (by rw [Subsingleton.elim a b])
       exact Group.IsPerfect.not_isSolvable ↥Hh inferInstance

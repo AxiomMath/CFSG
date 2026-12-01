@@ -103,7 +103,7 @@ private theorem tm_map_coe (g : SL(3, K)) (N : Matrix (Fin 3) (Fin 3) K)
     ((Matrix.SpecialLinearGroup.map (bar n).toRingHom g : SL(3, K)) :
         Matrix (Fin 3) (Fin 3) K) = 1 + bar n c • N := by
   ext i j
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   rw [hg]
   exact tm_bar_affine N hN c i j
 
@@ -112,7 +112,7 @@ private theorem tm_map_self (g : SL(3, K))
     Matrix.SpecialLinearGroup.map (bar n).toRingHom g = g := by
   apply Subtype.ext
   ext i j
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   exact hg i j
 
 private theorem tm_rho_conj_sig (hK : Nat.card K = (2 ^ n) ^ 2) (g : SL(3, K)) :
@@ -210,7 +210,7 @@ private theorem tm_exists_lift (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
     rw [map_mul, hh, hr2, map_one]
   refine ⟨Matrix.SpecialLinearGroup.map (frobFixed (barR n K)).subtype h, hh, ?_, ?_, ?_⟩
   · intro i j
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
     exact tm_bar_of_mem ((h : Matrix (Fin 3) (Fin 3) (Fq n K)) i j)
   · rw [← map_mul, hsq, map_one]
   · intro h1

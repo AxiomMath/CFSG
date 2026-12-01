@@ -73,7 +73,7 @@ theorem stepR_chunks (lo m : Nat) : ∀ k : Nat, (∀ q < k, stepR (lo + q * m) 
   | k + 1, h => by
     rw [Nat.add_mul, Nat.one_mul, stepR_add, stepR_chunks lo m k (fun q hq => h q (by omega)),
       h k (by omega)]
-    all_goals rfl
+    rfl
 
 theorem stepC_of (c : Nat) (h : ∀ q < 4, stepR (32 * c + q * 8) 8 = true) : stepC c = true := by
   have e : stepR (32 * c) (4 * 8) = true := stepR_chunks (32 * c) 8 4 h

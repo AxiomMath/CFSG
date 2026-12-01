@@ -182,7 +182,7 @@ theorem uc22s2112r34_exists_inv_centralizer_sl2 {X : Type} [Group X] [Finite X] 
     rcases Nat.eq_zero_or_pos nQ with rfl | hnQpos
     · simp
     · exact (Nat.coprime_pow_right_iff hnQpos (Nat.card R) 2).mpr hR2
-  have hdisj : R ⊓ Q = ⊥ := (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard hRQcop))
+  have hdisj : R ⊓ Q = ⊥ := (Subgroup.disjoint_of_coprime_natCard hRQcop).eq_bot
   have hHcard : Nat.card H = Nat.card R * Nat.card Q :=
     CFSG.Quasithin.H23P4.card_eq_mul_of_coe_eq_mul (U := H) (H := R) (K := Q) hU hdisj
   have hcenter_le_two : Nat.card (Subgroup.center S) ≤ 2 := by
@@ -475,8 +475,7 @@ theorem uc22s2112r34_exists_inv_centralizer_sl2 {X : Type} [Group X] [Finite X] 
       have h1 : (u * rt) ^ orderOf r = u := by
         rw [hu_comm.mul_pow, hu_pow, hrtpow, mul_one]
       have h2 : u * rt = c * rt * c⁻¹ := by
-        simp [u]
-        group
+        simp [u, mul_assoc]
       rw [h2, hconj_pow] at h1
       exact h1.symm
     have hc_comm : c * rt = rt * c := by

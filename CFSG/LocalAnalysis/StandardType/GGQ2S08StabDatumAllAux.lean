@@ -137,7 +137,7 @@ theorem ggQ2s08x1p_rootMap_ker {G : Type} [Group G] [Finite G] {B Bs : Subgroup 
         rw [M.simple_apply i v, hv' i, zero_smul, sub_zero]
     | one => exact map_one (ggLin (p := 3) M.model) ▸ rfl
     | mul a b ha hb iha ihb =>
-        rw [map_mul, LinearEquiv.mul_apply, ihb, iha]
+        rw [map_mul, mul_apply_eq_comp, ihb, iha]
     | inv a ha iha =>
         rw [map_inv]
         calc (ggLin (p := 3) M.model a)⁻¹ v

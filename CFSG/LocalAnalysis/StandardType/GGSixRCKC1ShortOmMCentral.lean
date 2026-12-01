@@ -33,7 +33,7 @@ theorem rckSOmM_pCore_le_of_eichler [CharP K 2] [Finite K] [FiniteDimensional K 
     intro t' ht' y
     have h1 : t' * x = x * t' := Subgroup.mem_centralizer_singleton_iff.mp ht'
     have h2 := congrArg (fun g => ρ g y) h1
-    simp only [map_mul, LinearEquiv.mul_apply, hx] at h2
+    simp only [map_mul, mul_apply_eq_comp, hx] at h2
     exact h2
   have hfix : ∀ t' ∈ Subgroup.centralizer ({x} : Set G),
       ρ t' e = e ∧ ∃ a : K, ρ t' (w + Q w • e) = (w + Q w • e) + a • e :=

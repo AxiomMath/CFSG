@@ -50,7 +50,7 @@ theorem center_quotient_center_eq_bot {H : Type*} [Group H]
         calc ⁅x, g * k⁆ = ⁅x, g⁆ * (g * ⁅x, k⁆ * g⁻¹) := by
               simp only [commutatorElement_def]; group
           _ = ⁅x, g⁆ * ⁅x, k⁆ := by rw [hk, mul_inv_cancel_right]) }
-  have hker : ⁅(⊤ : Subgroup H), (⊤ : Subgroup H)⁆ ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : ⁅(⊤ : Subgroup H), (⊤ : Subgroup H)⁆ ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   rw [hH] at hker
   have hx : x ∈ Subgroup.center H := Subgroup.mem_center_iff.2 fun g => by
     have h1 : ⁅x, g⁆ = 1 := congrArg Subtype.val (hker (Subgroup.mem_top g))

@@ -265,8 +265,8 @@ theorem coe_restrictGL_ne_smul {g : LinearMap.GeneralLinearGroup E V}
     ((restrictGL g : LinearMap.GeneralLinearGroup K V) : Module.End K V) ≠ a • 1 := fun h => by
   refine hg (algebraMap K E a) (LinearMap.ext fun v => ?_)
   have := congrArg (fun φ : Module.End K V => φ v) h
-  simp only [restrictGL_apply, LinearMap.smul_apply, Module.End.one_apply] at this
-  rw [this, LinearMap.smul_apply, Module.End.one_apply, algebraMap_smul]
+  simp only [restrictGL_apply, LinearMap.smul_apply, one_apply_eq_self] at this
+  rw [this, LinearMap.smul_apply, one_apply_eq_self, algebraMap_smul]
 
 end Restrict
 

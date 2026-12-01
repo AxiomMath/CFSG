@@ -20,7 +20,7 @@ open scoped commutatorElement
       simp only [commutatorElement_def]
       group
     rw [e]
-    exact mul_mem (hc' a ha) (Normal.conj_mem inferInstance _ (hd' a ha) c)
+    exact mul_mem (hc' a ha) ((inferInstance : Z.Normal).conj_mem _ (hd' a ha) c)
   one_mem' := ⟨one_mem _, fun a _ => by simp⟩
   inv_mem' := by
     rintro c ⟨hc, hc'⟩
@@ -29,7 +29,7 @@ open scoped commutatorElement
       simp only [commutatorElement_def]
       group
     rw [e]
-    have h2 := Normal.conj_mem inferInstance _ (inv_mem (hc' a ha)) c⁻¹
+    have h2 := (inferInstance : Z.Normal).conj_mem _ (inv_mem (hc' a ha)) c⁻¹
     simpa using h2
 
 theorem mem_litC {X : Type*} [Group X] {Z A : Subgroup X} [Z.Normal] {c : X} :

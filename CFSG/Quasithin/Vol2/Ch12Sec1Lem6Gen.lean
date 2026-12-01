@@ -1402,7 +1402,8 @@ theorem lem1216Gen_of (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (h1211 : Lem1211) 
     have h2 : mQuot V B = 1 := by
       unfold mQuot
       rw [hidx]
-      exact padicValNat.self (by norm_num)
+      rw [Nat.padicValNat_def]
+      exact Nat.multiplicity_self (by norm_num)
     rw [h2] at h1
     have h3 := (h1212.2 hVe).1.trans h1
     have h4 : n ≤ 1 := by exact_mod_cast h3

@@ -71,7 +71,7 @@ theorem card_detIsom [Finite K] [CharP K 2] :
   toFun p := pairEquiv p.1 p.2
   map_one' := LinearEquiv.ext fun X => by simp
   map_mul' p q := LinearEquiv.ext fun X => by
-    simp only [pairEquiv_apply, LinearEquiv.mul_apply, Prod.fst_mul, Prod.snd_mul,
+    simp only [pairEquiv_apply, mul_apply_eq_comp, Prod.fst_mul, Prod.snd_mul,
       Matrix.SpecialLinearGroup.coe_mul, Matrix.transpose_mul, Matrix.mul_assoc]
 
 theorem pairHom_apply (p : SL(2, K) × SL(2, K)) : pairHom K p = pairEquiv p.1 p.2 := rfl

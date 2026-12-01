@@ -44,7 +44,8 @@ theorem p427_zstar_trivial {H : Type} [Group H] [Finite H] (t0 : H) (ht0 : t0 * 
   have hPnorm : P.Normal := ⟨fun n hn g => by
     show QuotientGroup.mk' (Subgroup.zpowers t0) (g * n * g⁻¹) ∈ N
     rw [map_mul, map_mul, map_inv]
-    exact Subgroup.Normal.conj_mem inferInstance _ hn _⟩
+    exact Subgroup.Normal.conj_mem (QuotientGroup.mk' (Subgroup.zpowers t0) n) hn
+      (QuotientGroup.mk' (Subgroup.zpowers t0) g)⟩
   have hQP : Subgroup.zpowers t0 ≤ P := by
     intro q hq
     show QuotientGroup.mk' (Subgroup.zpowers t0) q ∈ N

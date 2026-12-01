@@ -59,7 +59,6 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWFinal
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWLift
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWPf14E8
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWPf14Exact
-public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWPf14Fin
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWPf15Supply
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWPf9Sev3
 public import CFSG.ClassicalInvolution.Q3.Q3AMBadFin
@@ -139,7 +138,6 @@ public import Certificates.Certificate55111
 
 public section
 
-set_option linter.unusedSectionVars false
 set_option autoImplicit false
 
 namespace CFSG.ClassicalInvolution.Q8P.Asc77.P25T

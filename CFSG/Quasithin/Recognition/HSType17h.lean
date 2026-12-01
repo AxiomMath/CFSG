@@ -205,7 +205,7 @@ theorem card_centralizer_le_2880
   have hτH : τ ∈ hsH z := Subgroup.mem_centralizer_singleton_iff.mpr hτz
   have hvT : t₁ * τ ∈ T := by
     refine ⟨(hsH z).mul_mem ht₁K.1 hτH, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [mul_assoc, hτt]
+    rw [commute_iff_eq, mul_assoc, hτt]
   have hvz : IsConj z (t₁ * τ) := isConj_iff.mpr ⟨g, hg⟩
   have hT64 := h.card_centralizer_H_of_invol_K ht₁K ht₁Q ht₁t
   have hvII : ∀ c ∈ C, c * z * c⁻¹ ≠ t₁ * τ := by

@@ -1097,8 +1097,12 @@ private theorem e6_four_subcomp_aux4 {p : ℕ} {X J : Subgroup Ω} {a : Ω} (haX
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
       Subgroup.mem_centralizer_singleton_iff]
     constructor
-    · intro hz; exact ⟨z.2, by simpa using congrArg Subtype.val hz⟩
-    · rintro ⟨-, hz⟩; exact Subtype.ext (by simpa using hz)
+    · intro hz
+      refine ⟨z.2, ?_⟩
+      show (z : Ω) * a = a * z
+      exact congrArg (Subtype.val : ↥X → Ω) hz.eq
+    · rintro ⟨-, hz⟩
+      exact Subtype.ext (by simpa using hz.eq)
   rw [hcent]
   refine ⟨?_, ?_, ?_⟩
   · intro z hz

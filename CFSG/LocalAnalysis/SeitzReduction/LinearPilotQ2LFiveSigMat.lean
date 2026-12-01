@@ -30,16 +30,16 @@ theorem isUpperTriangular_of_conj_transvection {B Bi : Matrix (Fin 3) (Fin 3) F}
     have h1 : u * B = B * (Bi * u * B) := by
       rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hB, Matrix.one_mul]
     rw [h1, Matrix.mul_apply]
-    simp only [hu, one_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
-      ite_true]
+    simp only [hu, Matrix.one_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
+      Finset.mem_univ, ite_true]
   have hrow : ∀ u : Matrix (Fin 3) (Fin 3) F,
       (∀ j, (B * u * Bi) 2 j = (1 : Matrix (Fin 3) (Fin 3) F) 2 j) → ∀ j, (B * u) 2 j = B 2 j := by
     intro u hu j
     have h1 : B * u = (B * u * Bi) * B := by
       rw [Matrix.mul_assoc, hB', Matrix.mul_one]
     rw [h1, Matrix.mul_apply]
-    simp only [hu, one_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ,
-      ite_true]
+    simp only [hu, Matrix.one_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq,
+      Finset.mem_univ, ite_true]
   have h10 : B 1 0 = 0 := by
     have h := hcol _ h₁ 0
     rw [transvection_mul_apply_same, one_mul] at h

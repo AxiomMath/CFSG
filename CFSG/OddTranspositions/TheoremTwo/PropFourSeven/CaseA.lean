@@ -131,7 +131,7 @@ theorem fixesPerpBlocks_alpha (hC : HypothesisC D) (hQ : Config D u w v z a K₁
     have hpp : p⁻¹ = p := hC.setup.oddT.inv_eq (hβ.2.1 hp)
     have hn : (⟨p, hpH⟩ * m * ⟨p, hpH⟩⁻¹ * m⁻¹ : Halpha D hC.alpha) ∈
         CFSG.solvableRadical (Halpha D hC.alpha) :=
-      Subgroup.mul_mem _ (Subgroup.Normal.conj_mem inferInstance m hm _) (Subgroup.inv_mem _ hm)
+      Subgroup.mul_mem _ (Subgroup.Normal.conj_mem m hm _) (Subgroup.inv_mem _ hm)
     have heq : ((⟨p, hpH⟩ * m * ⟨p, hpH⟩⁻¹ * m⁻¹ : Halpha D hC.alpha) : G) =
         p * ((m : G) * p * (m : G)⁻¹) := by
       simp [hpp, mul_assoc]

@@ -34,7 +34,7 @@ theorem xU_eq : xU K p f = phiU K p f (negOneSU K p f, 1) := by
 
 theorem phiU_mem_centralizer_xU (h : Su K p f 2 × Su K p f 2) :
     phiU K p f h ∈ Subgroup.centralizer ({xU K p f} : Set (Su K p f 4)) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, xU_eq, ← map_mul, ← map_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, xU_eq, commute_iff_eq, ← map_mul, ← map_mul]
   congr 1
   ext
   · simp [negOneSU_comm]

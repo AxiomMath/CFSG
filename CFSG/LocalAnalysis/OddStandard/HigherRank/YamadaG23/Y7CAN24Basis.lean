@@ -83,16 +83,16 @@ theorem n24_conj_z0 (τ : GL (Fin 6) (ZMod 2)) (hτ : τ * τ = 1)
     simpa using h
   have hN2 : N * N = 0 := by
     refine LinearMap.ext fun x => ?_
-    rw [Module.End.mul_apply]
+    rw [mul_apply_eq_comp]
     have hNx : N x = τ' x + x := by rw [hN']; rfl
-    rw [hNx, hN', LinearMap.add_apply, Module.End.one_apply, map_add, hτ'_apply,
+    rw [hNx, hN', LinearMap.add_apply, one_apply_eq_self, map_add, hτ'_apply,
       add_comm (τ' x) x]
     exact hadd (x + τ' x)
   have hle : LinearMap.range N ≤ LinearMap.ker N := by
     rintro x ⟨y, rfl⟩
     rw [LinearMap.mem_ker]
     have h := congrArg (fun f : E →ₗ[ZMod 2] E => f y) hN2
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hker : Module.finrank (ZMod 2) (LinearMap.ker N) = 3 := by
     have h := Submodule.finrank_quotient_add_finrank (LinearMap.ker N)
     rw [LinearEquiv.finrank_eq (LinearMap.quotKerEquivRange N), hr',
@@ -183,7 +183,7 @@ theorem n24_conj_z0 (τ : GL (Fin 6) (ZMod 2)) (hτ : τ * τ = 1)
       exact absurd (Finset.mem_univ i) hi
   have hconj : τ' * e = e * zLin := by
     refine (Pi.basisFun (ZMod 2) (Fin 6)).ext fun i => ?_
-    rw [Module.End.mul_apply, Module.End.mul_apply, Pi.basisFun_apply, he_std]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, Pi.basisFun_apply, he_std]
     refine Fin.addCases (m := 3) (n := 3) (fun a => ?_) (fun a => ?_) i
     · rw [hb_cast, n24_zLin_single_castAdd, he_std, hb_cast]
       exact hτ'_fix (bV a)
@@ -193,8 +193,8 @@ theorem n24_conj_z0 (τ : GL (Fin 6) (ZMod 2)) (hτ : τ * τ = 1)
   have hconj' : (e.symm : E →ₗ[ZMod 2] E) * τ' * e = zLin := by
     refine LinearMap.ext fun x => ?_
     have h := congrArg (fun f : E →ₗ[ZMod 2] E => f x) hconj
-    simp only [Module.End.mul_apply] at h
-    rw [Module.End.mul_apply, Module.End.mul_apply, h]
+    simp only [mul_apply_eq_comp] at h
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, h]
     change e.symm (e (zLin x)) = zLin x
     exact e.symm_apply_apply (zLin x)
   let E' : LinearMap.GeneralLinearGroup (ZMod 2) E :=

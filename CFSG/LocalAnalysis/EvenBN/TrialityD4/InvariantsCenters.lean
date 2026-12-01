@@ -111,7 +111,7 @@ theorem x₆_mul_x₅_eq_one_iff {A B : d.Γ₀} : d.x₆ A * d.x₅ B = 1 ↔ A
 theorem mem_centralizer_W_iff {s : X} (hs : s ∈ d.S) (e : d.Γ) (f g : d.Γ₀) :
     s ∈ centralizer {d.x₄ e * d.x₅ f * d.x₆ g} ↔
       d.tr ((d.nfc s).1 * e) = 0 ∧ d.tr ((d.nfc s).2.2.1 * e) + (d.nfc s).2.1 * f = 0 := by
-  rw [mem_centralizer_singleton_iff, ← commutatorElement_eq_one_iff_mul_comm,
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← commutatorElement_eq_one_iff_mul_comm,
     d.comm_S_W hs, d.x₆_mul_x₅_eq_one_iff, and_comm]
 
 theorem card_Γ₀_submodule {V : Type*} [AddCommGroup V] [Module d.Γ₀ V] [Module.Finite d.Γ₀ V]
@@ -205,7 +205,7 @@ theorem exists_of_le_W {Z₀ T : Subgroup X} (hZW : Z₀ ≤ d.W) (hZ : q ^ 2 < 
       intro z
       obtain ⟨e1, -⟩ := d.eq_nf_of_mem_W (hZW z.2)
       have h := hTZ t t.2 z z.2
-      rw [← mem_centralizer_singleton_iff] at h
+      rw [← commute_iff_eq, ← mem_centralizer_singleton_iff] at h
       rw [e1, d.mem_centralizer_W_iff (hTS t.2)] at h
       exact h
     refine ⟨fun s hs => ?_, fun s hs => ?_⟩
@@ -556,7 +556,7 @@ theorem card_le_of_le_F_of_not_le_W {Z₀ T : Subgroup X} (hZF : Z₀ ≤ d.F) (
           refine Nat.card_le_card_of_injective (fun y => ⟨_, hfix y⟩) fun y y' h => ?_
           have h' := congrArg Subtype.val h
           simp only at h'
-          rw [div_left_inj' hc₀] at h'
+          rw [div_left_inj₀ hc₀] at h'
           exact Subtype.ext h'
       _ = q := d.card_Γ₀
   set P := AddSubgroup.closure {p | ∃ z ∈ Z₀,
@@ -714,7 +714,7 @@ theorem mem_centSx₄Y_iff {α : d.Γ} {t : X} :
       have hY := d.mem_centralizer_W_iff ht 0 f g
       rw [mem_centralizer_singleton_iff] at hY
       have h0 : d.tr 0 = 0 := Subtype.ext (by rw [coe_fixedTrace]; simp)
-      have := (hY.2 ⟨by rw [mul_zero, h0], by rw [mul_zero, h0, hb, zero_mul, add_zero]⟩).symm
+      have := (hY.2 ⟨by rw [mul_zero, h0], by rw [mul_zero, h0, hb, zero_mul, add_zero]⟩).eq.symm
       simpa only [nf_apply, d.x₁_zero, d.x₂_zero, d.x₃_zero, d.x₄_zero, one_mul] using this
 
 theorem card_tr_mul_eq_zero {α : d.Γ} (hα : α ≠ 0) :

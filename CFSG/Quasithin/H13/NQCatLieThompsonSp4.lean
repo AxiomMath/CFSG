@@ -210,7 +210,7 @@ theorem card_fix_sq_le {σ : F ≃+* F} (hσ : σ ≠ 1) (l : F) :
         field_simp
       · have h1 := congrArg Subtype.val hcc
         simp only at h1
-        exact Subtype.ext ((div_left_inj' hd0).1 h1)
+        exact Subtype.ext ((div_left_inj₀ hd0).1 h1)
     · push Not at h0
       have : Subsingleton {c : F // c = l * σ c} := ⟨fun c c' => Subtype.ext (by
         rw [show (c : F) = 0 from by_contra fun hc => h0 c hc c.2,

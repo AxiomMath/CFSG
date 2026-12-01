@@ -60,7 +60,7 @@ theorem exists_perm {x y : PermMod 8} {k : ℕ} (hk : k ≤ 6) (hx : wt x = k) (
   obtain ⟨σ, hσ⟩ := MulAction.exists_smul_eq (alternatingGroup (Fin 8)) e e'
   have hσi : ∀ i : Fin k, (σ : Perm (Fin 8)) (e i) = e' i := fun i => by
     have := congrArg (fun f : Fin k ↪ Fin 8 => f i) hσ
-    simpa [Function.Embedding.smul_apply, Subgroup.smul_def] using this
+    simpa [smul_apply, Subgroup.smul_def] using this
   have hsupp : (supp x).map (σ : Perm (Fin 8)).toEmbedding = supp y := by
     ext j
     simp only [Finset.mem_map, Equiv.coe_toEmbedding]

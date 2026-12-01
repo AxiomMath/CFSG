@@ -82,7 +82,7 @@ theorem flagCoreK_of {N : ℕ} {K : Bool → List ℕ} {P Pi ns : List ℕ} {blk
     (h3 : flagSide ns (fun i => blk i true) (conjColsK N Pi (K true) P) = true) :
     flagCoreK N K P Pi ns blk = true := by
   rw [flagCoreK, h1, h2, h3]
-  try rfl
+  rfl
 
 @[expose] def scanK (i : ℕ) (l : List (ℕ × ℕ)) : ℕ → Option ℕ :=
   List.rec (motive := fun _ => ℕ → Option ℕ) (fun _ => none)

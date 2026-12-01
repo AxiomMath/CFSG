@@ -429,7 +429,7 @@ private theorem cfAutInFGroup_of_component_swap (hSp : K_SwapSp4InF) (hL3 : K_Sw
       hnot (by simpa [π, QuotientGroup.ker_mk'] using (map_eq_bot_iff L).mp hbot)
     have : Nontrivial ↥(L.map π) := (nontrivial_iff_ne_bot _).mpr hmapne
     have hsol : Group.IsSolvable ↥(L.map π) :=
-      @IsNilpotent.to_isSolvable _ _ (hQF2.to_subgroup (L.map π)).isNilpotent
+      @Group.IsNilpotent.to_isSolvable _ _ (hQF2.to_subgroup (L.map π)).isNilpotent
     have hperf : Group.IsPerfect ↥(L.map π) := by
       have : Group.IsPerfect ↥L := hLcomp.1.1
       exact Group.IsPerfect.map π

@@ -134,9 +134,9 @@ noncomputable def c2FieldHom : Multiplicative (ZMod 2) →* (GF9 ≃+* GF9) wher
   let g : SL2Nine →* SL2Nine := Matrix.SpecialLinearGroup.map frobNine.symm.toRingHom
   refine MonoidHom.toMulEquiv f g ?_ ?_
   · ext x i j
-    simp [f, g, Matrix.SpecialLinearGroup.map_apply_coe]
+    simp [f, g]
   · ext x i j
-    simp [f, g, Matrix.SpecialLinearGroup.map_apply_coe]
+    simp [f, g]
 
 theorem frobSL_apply (n : SL2Nine) :
     frobSL n = Matrix.SpecialLinearGroup.map frobNine.toRingHom n := rfl
@@ -147,7 +147,7 @@ theorem frobSL_mul_self : frobSL * frobSL = 1 := by
   change frobSL (frobSL x) = x
   rw [frobSL_apply, frobSL_apply]
   ext i j
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe]
   change frobNine (frobNine ((x : Matrix (Fin 2) (Fin 2) GF9) i j)) =
     (x : Matrix (Fin 2) (Fin 2) GF9) i j
   rw [frobNine_apply, frobNine_apply, ← pow_mul]
@@ -304,7 +304,7 @@ theorem frobSL_neg_one : frobSL (-1 : SL2Nine) = -1 := by
   rw [frobSL_apply]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    simp [Matrix.SpecialLinearGroup.map_apply_coe]
 
 theorem c2Act_center {z : SL2Nine} (hz : z ∈ Subgroup.center SL2Nine)
     (g : Multiplicative (ZMod 2)) : c2Act g z = z := by

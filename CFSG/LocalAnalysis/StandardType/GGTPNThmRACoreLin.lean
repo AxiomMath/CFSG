@@ -207,7 +207,7 @@ theorem raLin_specialFactor_mul_apply_scalar {D : GL (Fin N) K} {f : K[X]}
     change ((slGL N K (x : Matrix.SpecialLinearGroup (Fin N) K) : Module.End K (Fin N → K)) *
       (slGL N K (y : Matrix.SpecialLinearGroup (Fin N) K) : Module.End K (Fin N → K)))
         (v : Fin N → K) = _
-    rw [Module.End.mul_apply, hy, LinearMap.map_smul, hx, smul_smul, Subtype.coe_mk, mul_comm]
+    rw [mul_apply_eq_comp, hy, LinearMap.map_smul, hx, smul_smul, Subtype.coe_mk, mul_comm]
   have hyx : (slGL N K ((y * x : ↥(specialFactor D f)) :
       Matrix.SpecialLinearGroup (Fin N) K) : Module.End K (Fin N → K)) (v : Fin N → K) =
       (cy * cx) • (v : Fin N → K) := by
@@ -223,7 +223,7 @@ theorem raLin_specialFactor_mul_apply_scalar {D : GL (Fin N) K} {f : K[X]}
     change ((slGL N K (y : Matrix.SpecialLinearGroup (Fin N) K) : Module.End K (Fin N → K)) *
       (slGL N K (x : Matrix.SpecialLinearGroup (Fin N) K) : Module.End K (Fin N → K)))
         (v : Fin N → K) = _
-    rw [Module.End.mul_apply, hx, LinearMap.map_smul, hy, smul_smul, Subtype.coe_mk, mul_comm]
+    rw [mul_apply_eq_comp, hx, LinearMap.map_smul, hy, smul_smul, Subtype.coe_mk, mul_comm]
   rw [hxy, hyx, mul_comm]
 
 omit [Finite K] in
@@ -268,13 +268,7 @@ theorem raLin_specialFactor_commutative_of_scalar {D : GL (Fin N) K}
         ((slGL N K (y : Matrix.SpecialLinearGroup (Fin N) K) : Module.End K (Fin N → K)) *
           (slGL N K (x : Matrix.SpecialLinearGroup (Fin N) K) : Module.End K (Fin N → K)))
           (v : Fin N → K)
-    rw [Module.End.mul_apply, Module.End.mul_apply]
-    change (slGL N K (x : Matrix.SpecialLinearGroup (Fin N) K) : Module.End K (Fin N → K))
-      ((slGL N K (y : Matrix.SpecialLinearGroup (Fin N) K) : Module.End K (Fin N → K))
-        (v : Fin N → K)) =
-      (slGL N K (y : Matrix.SpecialLinearGroup (Fin N) K) : Module.End K (Fin N → K))
-        ((slGL N K (x : Matrix.SpecialLinearGroup (Fin N) K) : Module.End K (Fin N → K))
-          (v : Fin N → K))
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     simp only [raLin_specialFactor_triv x hj hjf hv, raLin_specialFactor_triv y hj hjf hv]
 
 theorem raLin_exists_nonScalarOn {D : GL (Fin N) K}

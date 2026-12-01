@@ -103,7 +103,7 @@ theorem conj_parent {N m d : ℕ} {k l : ℕ → G} {P : List (List ℤ)} {par :
         (wv (fun h => l (h + 1)) (P.getD i []))⁻¹ = l i * k j * (l i)⁻¹ := by
     intro s
     induction s using Nat.strong_induction_on with
-    | h s ih =>
+    | ind s ih =>
       intro i hi hs
       by_cases i0 : i = 0
       · subst i0

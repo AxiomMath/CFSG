@@ -196,7 +196,7 @@ theorem pCoreOf_le_theta_of_eq_sup {K T : Subgroup G} (hTK : T ≤ K)
     simpa [P] using hbase
   have hPsolv : Group.IsSolvable ↥P := by
     have : Group.IsNilpotent ↥P := hP2.isNilpotent
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   let M : Subgroup ↥K := P.comap π
   have hθM : θ ≤ M := by
     intro x hx

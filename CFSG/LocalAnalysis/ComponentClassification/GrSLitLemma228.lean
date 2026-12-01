@@ -150,7 +150,7 @@ theorem commutator_mem_oddCore_of_mem_fusionZStar {L : Subgroup G} (hL : Group.I
           _ = π (a⁻¹ * c a) * π (b⁻¹ * c b) := by
               simp only [map_mul, map_inv]
               group) }
-  have hf : commutator ↥L ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hf : commutator ↥L ≤ f.ker := Group.Abelianization.commutator_le_ker f
   rw [Group.isPerfect_def.mp hL] at hf
   intro l hl
   have h3 := hf (mem_top (⟨l, hl⟩ : L))

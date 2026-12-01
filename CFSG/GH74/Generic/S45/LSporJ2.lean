@@ -269,12 +269,13 @@ theorem spor_j2
           constructor
           · rintro ⟨z, hz, rfl⟩
             have : e2 (QuotientGroup.mk kh) = g := hkh
-            rw [← this, ← map_mul, ← map_mul, hz]
+            show e2 z * g = g * e2 z
+            rw [← this, ← map_mul, ← map_mul, hz.eq]
           · intro hx
             refine ⟨e2.symm x, ?_, e2.apply_symm_apply x⟩
             apply e2.injective
             have : e2 (QuotientGroup.mk kh) = g := hkh
-            rw [map_mul, map_mul, this, e2.apply_symm_apply, hx]
+            rw [map_mul, map_mul, this, e2.apply_symm_apply, hx.eq]
         rw [← hc1920, ← hmapc, Subgroup.card_map_of_injective e2.injective]
   ·
     exfalso

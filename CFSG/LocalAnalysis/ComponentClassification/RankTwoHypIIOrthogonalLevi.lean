@@ -129,7 +129,7 @@ theorem apply_eq_of_mem_commSpace [Finite K] [FiniteDimensional K V]
   have hFZ : ∀ f ∈ F, ∀ z ∈ commSpace t, f z ∈ commSpace t := by
     intro f hf z hz
     obtain ⟨v, rfl⟩ := mem_commSpace.mp hz
-    rw [map_sub, ← LinearEquiv.mul_apply, hFt f hf, LinearEquiv.mul_apply]
+    rw [map_sub, ← mul_apply_eq_comp, hFt f hf, mul_apply_eq_comp]
     exact sub_mem_commSpace t (f v)
   have hstep : ∀ u ∈ commSpace t, (∀ f ∈ F, f u = u) → ∀ w, Q (t w - w) = 0 →
       polar Q u w ≠ 0 → ∀ f ∈ F, f (t w - w) = t w - w := by
@@ -137,7 +137,7 @@ theorem apply_eq_of_mem_commSpace [Finite K] [FiniteDimensional K V]
     have hgu := eichler_apply_commSpace htO htt hw hu
     have h1 : f (eichler Q (t w - w) w u) = eichler Q (t w - w) w u := by
       have h2 := hfu _ (hN w hw f hf)
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h2
+      rw [mul_apply_eq_comp, mul_apply_eq_comp] at h2
       have h3 := congrArg (eichler Q (t w - w) w) h2
       rwa [LinearEquiv.apply_inv_apply'] at h3
     rw [hgu, map_sub, map_smul, hfu f hf] at h1
@@ -188,9 +188,9 @@ theorem apply_eq_of_mem_commSpace [Finite K] [FiniteDimensional K V]
   apply hpol
   have h1 : f⁻¹ (t w - w) = t w - w := hZ0fix _ (sub_mem_commSpace t w) hw _ hfinv
   have htf : t (f⁻¹ w) = f⁻¹ (t w) := by
-    calc t (f⁻¹ w) = (t * f⁻¹) w := (LinearEquiv.mul_apply _ _ _).symm
+    calc t (f⁻¹ w) = (t * f⁻¹) w := (mul_apply_eq_comp _ _ _).symm
       _ = (f⁻¹ * t) w := by rw [hFt _ hfinv]
-      _ = f⁻¹ (t w) := LinearEquiv.mul_apply _ _ _
+      _ = f⁻¹ (t w) := mul_apply_eq_comp _ _ _
   have h2 : f⁻¹ w - w ∈ fixSpace t := by
     rw [mem_fixSpace, map_sub, htf, ← sub_eq_zero]
     rw [show f⁻¹ (t w) - t w - (f⁻¹ w - w) = f⁻¹ (t w - w) - (t w - w) by rw [map_sub]; abel,

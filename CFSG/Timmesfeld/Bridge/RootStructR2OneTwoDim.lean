@@ -25,7 +25,7 @@ theorem orderOf_lt_card {A : Type*} [AddCommGroup A] [Finite A] [Nontrivial A]
   set L : Module.End (ZMod 2) A := (f : A →+ A).toZModLinearMap 2 with hL
   have hLpow : ∀ (k : ℕ) (a : A), (L ^ k) a = (f ^ k) a := by
     intro k a
-    rw [Module.End.pow_apply, AddMonoid.End.coe_pow]
+    rw [pow_apply_eq_iterate, AddMonoid.End.coe_pow]
     induction k generalizing a with
     | zero => rfl
     | succ k ih =>

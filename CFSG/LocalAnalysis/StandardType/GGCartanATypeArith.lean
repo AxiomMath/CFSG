@@ -209,7 +209,7 @@ private lemma ta_xe_key (n p : ℕ) (x : Fin n → ZMod p)
     ∀ m, m < n → ta_xe n p x m = (((m + 1 : ℕ)) : ZMod p) * ta_xe n p x 0 := by
   intro m
   refine Nat.strong_induction_on
-    (p := fun k => k < n → ta_xe n p x k = (((k + 1 : ℕ)) : ZMod p) * ta_xe n p x 0) m ?_
+    (motive := fun k => k < n → ta_xe n p x k = (((k + 1 : ℕ)) : ZMod p) * ta_xe n p x 0) m ?_
   intro k ih hk
   rcases k with _ | _ | k
   · push_cast
@@ -328,7 +328,7 @@ private lemma ta_rows_dzero (n p : ℕ) (c : Fin (n - 1) → ZMod p)
     (hc : ∀ j, ∑ k, c k * ggCartanAMod n p ⟨k, by omega⟩ j = 0) :
     ∀ m, m ≤ n - 2 → ta_d n p c m = 0 := by
   intro m hm
-  exact (Nat.decreasingInduction' (P := fun r => ta_d n p c r = 0 ∧ ta_d n p c (r + 1) = 0)
+  exact (Nat.decreasingInduction' (motive := fun r => ta_d n p c r = 0 ∧ ta_d n p c (r + 1) = 0)
     (fun k hk _ ih => by
       refine ⟨?_, ih.1⟩
       rw [ta_d_recur n p c hc k (by omega), ih.1, ih.2]
@@ -397,13 +397,13 @@ theorem ggNotDvd_factorial_of_typeA (n p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) (
   have hpne1 : p ≠ 1 := (Fact.out : p.Prime).ne_one
   have hpq : p * q ≠ 0 := by rw [← hq]; omega
   have hfac : (p * q).factorial ≠ 0 := Nat.factorial_ne_zero _
-  have hle : n - 1 ≤ padicValNat p (p * q).factorial :=
-    (Nat.pow_dvd_iff_le_padicValNat hpne1 hfac).mp hdiv
-  have hlt := sub_one_mul_padicValNat_factorial_lt_of_ne_zero p (n := p * q) hpq
+  have hle : n - 1 ≤ multiplicity p (p * q).factorial :=
+    (Nat.pow_dvd_iff_le_multiplicity hpne1 hfac).mp hdiv
+  have hlt := sub_one_mul_multiplicity_factorial_lt_of_ne_zero p (n := p * q) hpq
   have hpge : 2 ≤ p - 1 := by
     have hp2le : 2 ≤ p := (Fact.out : p.Prime).two_le
     omega
-  have h2v : 2 * padicValNat p (p * q).factorial < p * q :=
+  have h2v : 2 * multiplicity p (p * q).factorial < p * q :=
     lt_of_le_of_lt (Nat.mul_le_mul_right _ hpge) hlt
   rw [← hq] at hle h2v
   omega

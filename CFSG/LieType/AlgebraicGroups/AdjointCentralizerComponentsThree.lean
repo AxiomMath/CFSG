@@ -40,11 +40,11 @@ theorem eq_bot_of_normal_of_isSolvable_adjointGroup (τ : Tag) (K : Type) [Field
     Group.isSolvable_of_ker_le_range M.subtype (QuotientGroup.mk' M) (by
       rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
   have hperf := generated_group_perfect_away_from_two τ K hK
-  have htop : ∀ n, derivedSeries (adjointGroup τ K) n = ⊤ := by
+  have htop : ∀ n, Subgroup.derivedSeries (adjointGroup τ K) n = ⊤ := by
     intro n
     induction n with
     | zero => rfl
-    | succ n ih => rw [derivedSeries_succ, ih, ← commutator_def, hperf]
+    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hperf]
   obtain ⟨n, hn⟩ := hG.solvable
   rw [htop n] at hn
   exact hM (eq_bot_iff.mpr (le_top.trans hn.le))
@@ -77,17 +77,17 @@ theorem eq_augmentation_of_normal_unipotent_coordinate_adjointGroup
   let S := TauCeti.CommHopfAlgCat.quotientPointsSubgroup B.obj I A
   have hSnormal := TauCeti.CommHopfAlgCat.quotientPointsSubgroup_normal B.obj I hI A
   have hsu := (TauCeti.smoothUnipotentCommHopfAlgProperty_iff K' Q).mp hU
-  have : Algebra.FiniteType K' (TauCeti.CommHopfAlgCat.quotient B.obj I) :=
+  have : Algebra.FiniteType K' (CommHopfAlgCat.quotient B.obj I) :=
     TauCeti.FiniteTypeCommHopfAlgCat.finiteType Q
   have hgeo : TauCeti.geometricallyUnipotentPointsCommHopfAlgProperty K'
-      (CommHopfAlgCat.of K' (TauCeti.CommHopfAlgCat.quotient B.obj I)) :=
+      (CommHopfAlgCat.of K' (CommHopfAlgCat.quotient B.obj I)) :=
     (TauCeti.geometricallyUnipotentPointsCommHopfAlgProperty_iff K' _).mpr hsu.2
   have hsolvΩ := TauCeti.geometricallyUnipotentPointsCommHopfAlgProperty.geometricallySolvable hgeo
   rw [TauCeti.geometricallySolvablePointsCommHopfAlgProperty_iff] at hsolvΩ
-  let PQ := TauCeti.HopfAlgebra.points (R := K') (H := TauCeti.CommHopfAlgCat.quotient B.obj I) A
+  let PQ := TauCeti.HopfAlgebra.points (R := K') (H := CommHopfAlgCat.quotient B.obj I) A
   let : Group (PQ : Type) := AlgHom.convGroupOfSemiring
   let ι : (PQ : Type) →*
-      WithConv (TauCeti.CommHopfAlgCat.quotient B.obj I →ₐ[K'] AlgebraicClosure K') :=
+      WithConv (CommHopfAlgCat.quotient B.obj I →ₐ[K'] AlgebraicClosure K') :=
     AlgHom.mapValue (Algebra.ofId K' (AlgebraicClosure K'))
   have hι : Function.Injective ι := by
     intro f g hfg
@@ -126,7 +126,7 @@ theorem eq_augmentation_of_normal_unipotent_coordinate_adjointGroup
     rw [hS]
     exact Set.finite_singleton 1
   have hconn' : ConnectedSpace (PrimeSpectrum Q) :=
-    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace K' Q.obj hconn
+    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace (H := Q.obj) hconn
   have hred : IsReduced Q :=
     (TauCeti.smoothCommHopfAlgProperty_iff_isReduced_of_isAlgClosed K' Q.obj).mp
       ((TauCeti.smoothCommHopfAlgProperty_iff _).mpr hsu.1)

@@ -128,11 +128,11 @@ theorem minusLong_shiftB (hn : 2 ≤ n) {γ : Fin (n + 2 - 1) → ℤ} (hγ : Mi
     · by_contra hc
       split_ifs at e0 e1
       all_goals simp_all
-      all_goals omega
+      omega
     · by_contra hc
       split_ifs at e0 e1
       all_goals simp_all
-      all_goals omega
+      omega
   refine ⟨(⟨i.val - 2, by omega⟩, ⟨j.val - 2, by omega⟩, s, t),
     Fin.ne_of_val_ne (by simp only; omega), funext fun a => ?_⟩
   rw [toStdB_shiftB a h1, h]
@@ -151,7 +151,7 @@ theorem minusShort_shiftB (hn : 2 ≤ n) {γ : Fin (n + 2 - 1) → ℤ} (hγ : M
     by_contra hc
     split_ifs at e0 e1
     all_goals simp_all
-    all_goals omega
+    omega
   refine ⟨(⟨i.val - 2, by omega⟩, s), funext fun a => ?_⟩
   rw [toStdB_shiftB a h1, h]
   simp only [Pi.single_apply, Fin.ext_iff]

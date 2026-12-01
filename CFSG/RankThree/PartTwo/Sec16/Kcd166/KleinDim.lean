@@ -14,11 +14,11 @@ variable {𝕜 : Type*} [Field 𝕜] {V : Type*} [AddCommGroup V] [Module 𝕜 V
 
 private theorem mem_ker_sub_one_iff {u : Module.End 𝕜 V} {x : V} :
     x ∈ LinearMap.ker (u - 1) ↔ u x = x := by
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
 
 private theorem mem_ker_add_one_iff {u : Module.End 𝕜 V} {x : V} :
     x ∈ LinearMap.ker (u + 1) ↔ u x = -x := by
-  rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, add_eq_zero_iff_eq_neg]
+  rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, add_eq_zero_iff_eq_neg]
 
 private theorem isCompl_ker_sub_one_ker_add_one (h2 : (2 : 𝕜) ≠ 0)
     {s : Module.End 𝕜 V} (hs : s * s = 1) :
@@ -29,7 +29,7 @@ private theorem isCompl_ker_sub_one_ker_add_one (h2 : (2 : 𝕜) ≠ 0)
 private theorem commute_apply {s t : Module.End 𝕜 V} (h : s * t = t * s) (x : V) :
     s (t x) = t (s x) := by
   have := congrArg (fun f : Module.End 𝕜 V => f x) h
-  simpa [Module.End.mul_apply] using this
+  simpa [mul_apply_eq_comp] using this
 
 private theorem mapsTo_ker_sub_one_of_commute {u q : Module.End 𝕜 V} (h : Commute u q) :
     ∀ x ∈ LinearMap.ker (q - 1), u x ∈ LinearMap.ker (q - 1) := by
@@ -37,7 +37,7 @@ private theorem mapsTo_ker_sub_one_of_commute {u q : Module.End 𝕜 V} (h : Com
   rw [mem_ker_sub_one_iff] at hx ⊢
   have hq : q (u x) = u (q x) := by
     have := congrArg (fun f : Module.End 𝕜 V => f x) h.eq
-    simpa [Module.End.mul_apply] using this.symm
+    simpa [mul_apply_eq_comp] using this.symm
   rw [hq, hx]
 
 private theorem mapsTo_ker_add_one_of_commute {u q : Module.End 𝕜 V} (h : Commute u q) :
@@ -46,27 +46,27 @@ private theorem mapsTo_ker_add_one_of_commute {u q : Module.End 𝕜 V} (h : Com
   rw [mem_ker_add_one_iff] at hx ⊢
   have hq : q (u x) = u (q x) := by
     have := congrArg (fun f : Module.End 𝕜 V => f x) h.eq
-    simpa [Module.End.mul_apply] using this.symm
+    simpa [mul_apply_eq_comp] using this.symm
   rw [hq, hx, map_neg]
 
 private theorem mapsTo_sub_one {P : Submodule 𝕜 V} {u : Module.End 𝕜 V}
     (h : ∀ x ∈ P, u x ∈ P) : ∀ x ∈ P, (u - 1) x ∈ P := by
   intro x hx
-  rw [LinearMap.sub_apply, Module.End.one_apply]
+  rw [LinearMap.sub_apply, one_apply_eq_self]
   exact P.sub_mem (h x hx) hx
 
 private theorem mapsTo_add_one {P : Submodule 𝕜 V} {u : Module.End 𝕜 V}
     (h : ∀ x ∈ P, u x ∈ P) : ∀ x ∈ P, (u + 1) x ∈ P := by
   intro x hx
-  rw [LinearMap.add_apply, Module.End.one_apply]
+  rw [LinearMap.add_apply, one_apply_eq_self]
   exact P.add_mem (h x hx) hx
 
 private theorem mul_sub_one_apply_of_mem_ker_sub_one {s t : Module.End 𝕜 V}
     (hst : s * t = t * s) {x : V} (hx : x ∈ LinearMap.ker (s - 1)) :
     (s * t - 1) x = (t - 1) x := by
   have hx1 : s x = x := (mem_ker_sub_one_iff (u := s)).1 hx
-  rw [LinearMap.sub_apply, Module.End.mul_apply, Module.End.one_apply, commute_apply hst x, hx1,
-    LinearMap.sub_apply, Module.End.one_apply]
+  rw [LinearMap.sub_apply, mul_apply_eq_comp, one_apply_eq_self, commute_apply hst x, hx1,
+    LinearMap.sub_apply, one_apply_eq_self]
 
 private theorem mul_sub_one_apply_of_mem_ker_add_one {s t : Module.End 𝕜 V}
     (hst : s * t = t * s) {x : V} (hx : x ∈ LinearMap.ker (s + 1)) :
@@ -74,10 +74,10 @@ private theorem mul_sub_one_apply_of_mem_ker_add_one {s t : Module.End 𝕜 V}
   have hx1 : s x = -x := (mem_ker_add_one_iff (u := s)).1 hx
   have hstx : s (t x) = -t x := by rw [commute_apply hst, hx1, map_neg]
   calc (s * t - 1) x = s (t x) - x := by
-        rw [LinearMap.sub_apply, Module.End.mul_apply, Module.End.one_apply]
+        rw [LinearMap.sub_apply, mul_apply_eq_comp, one_apply_eq_self]
     _ = -t x - x := by rw [hstx]
     _ = -((t + 1) x) := by
-        rw [LinearMap.add_apply, Module.End.one_apply]
+        rw [LinearMap.add_apply, one_apply_eq_self]
         abel
 
 private theorem mul_sub_one_mapsTo_ker_sub_one {s t : Module.End 𝕜 V}

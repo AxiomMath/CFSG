@@ -146,7 +146,7 @@ end Adapted
 theorem linConj_glLin (k : GL (Fin 6) (ZMod 2)) (h : W6 ≃ₗ[ZMod 2] W6) :
     linConj (glLin k) h = glLin k * h * (glLin k)⁻¹ := by
   ext x
-  rw [linConj_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [linConj_apply, mul_apply_eq_comp, mul_apply_eq_comp]
   rfl
 
 theorem u3_six_module_transport_adapted
@@ -403,7 +403,7 @@ theorem u3_codim_three_of_claims
       obtain ⟨k, -, hk⟩ := exists_relIndex_eq_two_pow hUV (n := 6) (by rw [hV64]; norm_num)
       have hk1 : k = 1 := by
         have := hU1
-        rw [E3.mQuot, hk, padicValNat.prime_pow] at this
+        rw [E3.mQuot, hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at this
         exact this
       rw [hk1, pow_one] at hk
       exact hCU (u3_hyperplane_centralizer h1332 h311 hH hU3 hF hUV hk)

@@ -149,23 +149,23 @@ section Solvable
 theorem isSolvable_pi_of_finite {ι : Type*} [Finite ι] {G : ι → Type*} [∀ i, Group (G i)]
     [∀ i, Group.IsSolvable (G i)] : Group.IsSolvable (∀ i, G i) := by
   cases nonempty_fintype ι
-  have hle : ∀ k : ℕ, derivedSeries (∀ i, G i) k ≤
-      Subgroup.pi Set.univ (fun i => derivedSeries (G i) k) := by
+  have hle : ∀ k : ℕ, Subgroup.derivedSeries (∀ i, G i) k ≤
+      Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) k) := by
     intro k
     induction k with
     | zero =>
-      simp only [derivedSeries_zero]
+      simp only [Subgroup.derivedSeries_zero]
       rw [Subgroup.pi_top]
     | succ k ih =>
-      rw [derivedSeries_succ]
-      calc ⁅derivedSeries (∀ i, G i) k, derivedSeries (∀ i, G i) k⁆
-          ≤ ⁅Subgroup.pi Set.univ (fun i => derivedSeries (G i) k),
-              Subgroup.pi Set.univ (fun i => derivedSeries (G i) k)⁆ :=
+      rw [Subgroup.derivedSeries_succ]
+      calc ⁅Subgroup.derivedSeries (∀ i, G i) k, Subgroup.derivedSeries (∀ i, G i) k⁆
+          ≤ ⁅Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) k),
+              Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) k)⁆ :=
             Subgroup.commutator_mono ih ih
-        _ ≤ Subgroup.pi Set.univ (fun i => ⁅derivedSeries (G i) k, derivedSeries (G i) k⁆) :=
+        _ ≤ Subgroup.pi Set.univ (fun i => ⁅Subgroup.derivedSeries (G i) k, Subgroup.derivedSeries (G i) k⁆) :=
             Subgroup.commutator_pi_pi_le _ _
-        _ = Subgroup.pi Set.univ (fun i => derivedSeries (G i) (k + 1)) := by
-            simp_rw [derivedSeries_succ]
+        _ = Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) (k + 1)) := by
+            simp_rw [Subgroup.derivedSeries_succ]
   choose n hn using fun i => (inferInstance : Group.IsSolvable (G i)).solvable
   refine ⟨⟨Finset.univ.sup n, ?_⟩⟩
   rw [eq_bot_iff]
@@ -173,7 +173,7 @@ theorem isSolvable_pi_of_finite {ι : Type*} [Finite ι] {G : ι → Type*} [∀
   rw [le_bot_iff, Subgroup.pi_eq_bot_iff]
   intro i
   rw [eq_bot_iff, ← hn i]
-  exact derivedSeries_antitone (G i) (Finset.le_sup (f := n) (Finset.mem_univ i))
+  exact Subgroup.derivedSeries_antitone (G i) (Finset.le_sup (f := n) (Finset.mem_univ i))
 
 end Solvable
 

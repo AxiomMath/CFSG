@@ -35,7 +35,7 @@ private theorem hdRo7SUNormAux_equiv_mul {p : ℕ} {V : Type} [AddCommGroup V] [
   have h : ((b.equiv b σ * b.equiv b τ : V ≃ₗ[ZMod p] V) : V →ₗ[ZMod p] V) =
       ((b.equiv b (σ * τ) : V ≃ₗ[ZMod p] V) : V →ₗ[ZMod p] V) := by
     refine b.ext (fun i => ?_)
-    simp only [LinearEquiv.mul_apply, LinearEquiv.coe_coe, Module.Basis.equiv_apply,
+    simp only [mul_apply_eq_comp, LinearEquiv.coe_coe, Module.Basis.equiv_apply,
       Equiv.Perm.mul_apply]
   exact LinearEquiv.toLinearMap_injective h
 
@@ -249,12 +249,12 @@ theorem su_normalizer_holds : SUNormalizerLeaf := by
       simpa [mul_assoc] using h
     have h2 := congrArg (fun e : V ≃ₗ[ZMod 3] V => e v) hmul
     change a' (P σ v) = P σ (a' v)
-    simpa only [LinearEquiv.mul_apply] using h2
+    simpa only [mul_apply_eq_comp] using h2
   have hxfix : a' (SUOnes 3 b) = SUOnes 3 b := by
     have h : (P π⁻¹) (SUOnes 3 b) = SUOnes 3 b := by
       change (b.equiv b π⁻¹) (SUOnes 3 b) = SUOnes 3 b
       exact hdRo7SUNormAux_equiv_ones b π⁻¹
-    simpa only [a', LinearEquiv.mul_apply, hfix] using h
+    simpa only [a', mul_apply_eq_comp, hfix] using h
   let i0 : Fin m := ⟨0, by omega⟩
   let k0 : Fin m := ⟨1, by omega⟩
   have hk0 : k0 ≠ i0 := by
@@ -307,7 +307,7 @@ theorem su_normalizer_holds : SUNormalizerLeaf := by
     have hai : a' (b i) = b i := by
       rw [hcent i, hα, hβ]
       simp
-    rw [← ha_eq, LinearEquiv.mul_apply, hai]
+    rw [← ha_eq, mul_apply_eq_comp, hai]
     change (b.equiv b π) (b i) = b (π i)
     rw [Module.Basis.equiv_apply]
   · right
@@ -325,7 +325,7 @@ theorem su_normalizer_holds : SUNormalizerLeaf := by
     have hai : a' (b i) = -b i + (2 / (m : ZMod 3)) • SUOnes 3 b := by
       have hneg : (-1 : ZMod 3) • b i = -b i := neg_one_smul (ZMod 3) (b i)
       rw [hcent i, hα, hβ, hneg]
-    rw [← ha_eq, LinearEquiv.mul_apply, hai]
+    rw [← ha_eq, mul_apply_eq_comp, hai]
     change (b.equiv b π) (-b i + (2 / (m : ZMod 3)) • SUOnes 3 b) =
       -b (π i) + (2 / (m : ZMod 3)) • SUOnes 3 b
     rw [map_add, map_neg, map_smul, Module.Basis.equiv_apply,

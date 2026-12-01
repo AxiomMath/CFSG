@@ -32,7 +32,7 @@ theorem spY_of_ne (c : Basis (Fin n ⊕ Fin n) (ZMod 2) V) {p q : Fin n ⊕ Fin 
 section Rels
 
 variable [FiniteDimensional (ZMod 2) V]
-  (h : CEHyp π E a (TauCeti.BilinForm.isometryGroup β) (spPointRadical β a))
+  (h : CEHyp π E a (LinearMap.BilinForm.isometryGroup β) (spPointRadical β a))
   (hβ : β.IsAlt) (hnd : β.Nondegenerate) (ha : a ≠ 0) {c : Basis (Fin n ⊕ Fin n) (ZMod 2) V}
   (hc : IsSpBasis β c)
 include h hβ hnd ha hc
@@ -130,7 +130,7 @@ end Rels
 theorem ker_eq_bot_of_spPair
     [FiniteDimensional (ZMod 2) V] (hβ : β.IsAlt) (hnd : β.Nondegenerate) (ha : a ≠ 0)
     (hdim : 4 ≤ finrank (ZMod 2) V)
-    (h : CEHyp π E a (TauCeti.BilinForm.isometryGroup β) (spPointRadical β a)) :
+    (h : CEHyp π E a (LinearMap.BilinForm.isometryGroup β) (spPointRadical β a)) :
     π.ker = ⊥ := by
   obtain ⟨b, hb⟩ : ∃ b, β a b ≠ 0 := by
     by_contra! h'

@@ -107,7 +107,7 @@ private theorem tau_sub_eq_zero_neg [Fact p.Prime] (Δ : TBJOmData Q p A r)
     rw [hn, h]
     exact zmod_val_neg_one_add_one (Fact.out : p.Prime)
   have hstep : (Δ.c ^ (n + 1)) d = Δ.c d := by
-    rw [pow_succ', LinearEquiv.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
     exact congrArg (fun x => Δ.c x) hcd
   have hfixd : d = 0 := by
     refine Δ.c_fix d ?_
@@ -149,7 +149,7 @@ private theorem mapsTo_of_tau (Δ : TBJOmData Q p A r) (g : V ≃ₗ[K] V)
   have h1 : g u = Δ.τ f (g u') - g u' := by
     have h2 : g (Δ.τ f u') = Δ.τ f (g u') := by
       have h' := congrArg (fun e : V ≃ₗ[K] V => e u') hcomm
-      simpa [LinearEquiv.mul_apply] using h'.symm
+      simpa [mul_apply_eq_comp] using h'.symm
     rw [← hu', map_sub, h2]
   rw [h1]
   exact hsub (g u')
@@ -278,7 +278,7 @@ theorem TBJOmData.centralizerPos_two_fix [Fact p.Prime] (hp2 : p ≠ 2) (Δ : TB
         Subgroup.mem_map_of_mem _ hfcoord
       have hcomm' := Subgroup.mem_centralizer_iff.mp hg _ hy
       have h' := congrArg (fun e : V ≃ₗ[K] V => e (Δ.θ k d)) hcomm'
-      simpa [LinearEquiv.mul_apply] using h'.symm
+      simpa [mul_apply_eq_comp] using h'.symm
     apply Δ.θ_inj k
     calc
       Δ.θ k ((g' ∘ₗ (Δ.c : Δ.D →ₗ[K] Δ.D)) d) = Δ.θ k (g' (Δ.c d)) := rfl
@@ -296,7 +296,7 @@ theorem TBJOmData.centralizerPos_two_fix [Fact p.Prime] (hp2 : p ≠ 2) (Δ : TB
       simp
     | succ n ih =>
       intro d
-      rw [pow_succ, pow_succ, Module.End.mul_apply, LinearEquiv.mul_apply, ih (g' d)]
+      rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih (g' d)]
       exact congrArg (g ^ n) (hθg' d)
   have hg'pow : g' ^ (2 ^ m) = 1 := by
     ext d

@@ -326,7 +326,7 @@ theorem q_of_iso {Y Q M : Type} [Group Y] [Group Q] [Group M] (e : Y ≃* Q) {a 
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h := Subgroup.mem_centralizer_singleton_iff.1 u.2
     have := congrArg e h
-    simpa only [map_mul, MulEquiv.apply_symm_apply] using this
+    simpa only [map_mul, MulEquiv.apply_symm_apply, commute_iff_eq] using this
   let φ : ↥(Subgroup.centralizer ({e.symm a} : Set Y)) →* ↥(Subgroup.centralizer ({a} : Set Q)) :=
     { toFun := fun u => ⟨e u, hmem u⟩
       map_one' := by ext; simp

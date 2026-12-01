@@ -28,8 +28,6 @@ local notation "vA" => (⟨v, v_mem_A⟩ : A45)
 
 section SylowProduct
 
-variable [Fact (Nat.Prime 2)]
-
 theorem relIndex_prod_top_eq {K Y : Subgroup G} (hYK : Y ≤ K) :
     (Y.prod (⊤ : Subgroup (Multiplicative (ZMod 2)))).relIndex
       (K.prod (⊤ : Subgroup (Multiplicative (ZMod 2)))) = Y.relIndex K := by
@@ -298,7 +296,7 @@ theorem mem_J_or_mul_of_mem_centre_sylow_uv_A (h : Tim79a.ParrottHypA z)
       refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_prod.mpr ⟨hp1H, Subgroup.mem_top p.2⟩, ?_⟩
       rw [Subgroup.mem_centralizer_singleton_iff] at hp1c ⊢
       ext
-      · simpa using hp1c
+      · exact hp1c
       · simp
   have hY' : IsSylowOf 2 (Y.prod (⊤ : Subgroup (Multiplicative (ZMod 2))))
       (H (CaseIIDouble.zz z) ⊓ centralizer ({((x, 1) : CaseIIDouble.D2 G)} :

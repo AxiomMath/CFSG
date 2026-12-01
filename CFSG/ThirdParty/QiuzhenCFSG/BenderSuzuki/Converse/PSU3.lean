@@ -61,9 +61,9 @@ public theorem card_fixed_UField (k : ℕ) (hk : k ≠ 0) :
   have hcardK : Fintype.card (UField k) = (2 ^ k) ^ 2 := by
     rw [← Nat.card_eq_fintype_card]; exact card_UField k hk
   set f : (UField k)[X] := X ^ (2 ^ k) - X with hfdef
-  have hf0 : f ≠ 0 := FiniteField.X_pow_card_sub_X_ne_zero (UField k) hq1
+  have hf0 : f ≠ 0 := Polynomial.X_pow_sub_X_ne_zero hq1
   have hdeg : f.natDegree = 2 ^ k :=
-    FiniteField.X_pow_card_sub_X_natDegree_eq (UField k) hq1
+    Polynomial.natDegree_X_pow_sub_X hq1
   -- `f` divides `X^|K| - X`, because `f ^ q + f = X ^ (q^2) - X` in characteristic two.
   have hbig : f ^ (2 ^ k) + f = X ^ Fintype.card (UField k) - X := by
     have hpow : f ^ (2 ^ k) = X ^ ((2 ^ k) ^ 2) - X ^ (2 ^ k) := by
@@ -76,11 +76,11 @@ public theorem card_fixed_UField (k : ℕ) (hk : k ≠ 0) :
   -- hence `f` splits and has exactly `q` distinct roots
   have hbigsplits : (X ^ Fintype.card (UField k) - X : (UField k)[X]).Splits := by
     rw [Polynomial.splits_iff_card_roots, FiniteField.roots_X_pow_card_sub_X,
-      FiniteField.X_pow_card_sub_X_natDegree_eq _ Fintype.one_lt_card]
+      Polynomial.natDegree_X_pow_sub_X Fintype.one_lt_card]
     simp
   have hsplits : f.Splits :=
     hbigsplits.of_dvd
-      (FiniteField.X_pow_card_sub_X_ne_zero (UField k) Fintype.one_lt_card) hdvd
+      (Polynomial.X_pow_sub_X_ne_zero Fintype.one_lt_card) hdvd
   have hcardroots : Multiset.card f.roots = 2 ^ k := by
     rw [← hdeg]; exact Polynomial.splits_iff_card_roots.1 hsplits
   have hnodup : f.roots.Nodup := Polynomial.nodup_roots (galois_poly_separable 2 (2 ^ k) ⟨2 ^ (k-1), by

@@ -216,7 +216,7 @@ theorem triangleStabMaximal_of_exists
     rw [← e', hc2] at h1
     exact fM_c_ne_one (isConj_one_right.1 h1.symm)
   have hs : fM y443S ∈ Subgroup.centralizer ({fM y443C'} : Set Gmat) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
       y443C'_comm_H' y443S_mem_H']
   have hsw : fM y443S • w = w := (smul_eq_self_iff _ _).2 hs
   have hlong : longTri (fM y443C) (baseVertex (fM y443C))
@@ -258,13 +258,13 @@ theorem fM_cent_gen
         rw [← hH]
         exact Subgroup.mem_map_of_mem fM (y443R_le_H hr.1)
       have h2 : fM r ∈ Subgroup.centralizer {fM y443Y} := by
-        rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hr.2]
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hr.2]
       exact ⟨h1, h2⟩
     · have h1 : fM k ∈ Subgroup.centralizer {fM y443C} := by
         rw [← hH]
         exact Subgroup.mem_map_of_mem fM (y443K_le_H hk.1)
       have h2 : fM k ∈ Subgroup.centralizer {fM y443Y} := by
-        rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hk.2]
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hk.2]
       exact ⟨h1, h2⟩
   have hPF : Subgroup.centralizer {fM y443C} ⊓ Subgroup.centralizer {fM y443Y} ⊓
       Subgroup.centralizer {fM y443C'} ≤ F := by

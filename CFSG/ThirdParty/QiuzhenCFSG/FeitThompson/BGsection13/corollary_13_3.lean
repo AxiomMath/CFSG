@@ -81,7 +81,7 @@ private theorem CFSG.section13_ambientDerivedSubgroup_le_of_le
   rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
   let f : H →* K := H.subtype.codRestrict K (fun h => hHK h.property)
   have hyK : f y ∈ derivedSubgroup K := by
-    exact (map_derivedSeries_le_derivedSeries f 1) (Subgroup.mem_map_of_mem f hy)
+    exact (Subgroup.map_derivedSeries_le_derivedSeries f 1) (Subgroup.mem_map_of_mem f hy)
   change ((y : H) : G) ∈ ambientDerivedSubgroup K
   exact Subgroup.mem_map_of_mem K.subtype hyK
 

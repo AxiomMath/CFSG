@@ -182,7 +182,7 @@ theorem parabolicLevi_preserves
       exact yOp_mem_graded hj (-c) hx
   | one => simpa using hx
   | mul g h _ _ hg hh =>
-    rw [Units.val_mul, Module.End.mul_apply]
+    rw [Units.val_mul, mul_apply_eq_comp]
     exact hg (hh hx)
 
 theorem pinnedX_mem_filtration
@@ -195,7 +195,7 @@ theorem pinnedX_mem_filtration
       ∑ k ∈ (Finset.range 4).erase 0, c ^ k • pinnedCoeff τ K α k x := by
     rw [pinnedX_eq_sum, LinearMap.sum_apply, ← Finset.add_sum_erase _ _ (Finset.mem_range.2
       (by norm_num : 0 < 4)), pow_zero, LinearMap.smul_apply, one_smul, pinnedCoeff_zero,
-      Module.End.one_apply, add_sub_cancel_left]
+      one_apply_eq_self, add_sub_cancel_left]
     exact Finset.sum_congr rfl fun k _ => LinearMap.smul_apply _ _ _
   rw [hsum]
   refine Submodule.sum_mem _ fun k hk => Submodule.smul_mem _ _ ?_
@@ -239,7 +239,7 @@ theorem parabolicRadical_unipotent
     obtain ⟨hh1, hh2⟩ := hh d hx
     obtain ⟨hg1, hg2⟩ := hg d hh1
     obtain ⟨-, hg3⟩ := hg (d + 1) hh2
-    rw [Units.val_mul, Module.End.mul_apply]
+    rw [Units.val_mul, mul_apply_eq_comp]
     refine ⟨hg1, ?_⟩
     have hgy := (hg (d + 1) hh2).1
     have : (g : Module.End K (RootModule τ K)) ((h : Module.End K (RootModule τ K)) x) - x =
@@ -282,6 +282,6 @@ theorem parabolicRadical_inf_parabolicLevi
       parabolicGraded τ K J d ⊓ parabolicFiltration τ K J (d + 1) :=
     Submodule.mem_inf.2 ⟨Submodule.sub_mem _ h1 hbV, h2⟩
   rw [parabolicGraded_inf_filtration_succ, Submodule.mem_bot, sub_eq_zero] at h3
-  rw [h3, Units.val_one, Module.End.one_apply]
+  rw [h3, Units.val_one, one_apply_eq_self]
 
 end CFSG.LieType.Chevalley

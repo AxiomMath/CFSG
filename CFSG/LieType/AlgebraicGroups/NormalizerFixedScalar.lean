@@ -34,7 +34,7 @@ theorem basePointsRepresentation_pointsHom_of_mem_weightSpace
     basePointsRepresentation (H := M) W (TauCeti.Cocharacter.pointsHom k μ t) v =
       ((t : k) ^ Multiplicative.toAdd m) • v := by
   set σ : MonoidAlgebra k (Multiplicative ℤ) →ₐ[k] k :=
-    (TauCeti.MultiplicativeGroup.point (R := k) t).comp
+    (TauCeti.laurentEval (R := k) t).comp
       ((AddMonoidAlgebra.toMultiplicativeBialgEquiv k k ℤ).symm.toBialgHom :
         MonoidAlgebra k (Multiplicative ℤ) →ₐ[k] LaurentPolynomial k) with hσ
   have hpt : TauCeti.Cocharacter.pointsHom k μ t =
@@ -42,8 +42,9 @@ theorem basePointsRepresentation_pointsHom_of_mem_weightSpace
     rw [TauCeti.Cocharacter.pointsHom_apply]
     apply WithConv.ofConv_injective
     refine AlgHom.ext fun x => ?_
-    change TauCeti.MultiplicativeGroup.point (R := k) t (μ x) =
-      TauCeti.MultiplicativeGroup.point (R := k) t
+    rw [BialgHom.mapDomain_apply, WithConv.ofConv_toConv, AlgHom.comp_apply]
+    change TauCeti.laurentEval (R := k) t (μ x) =
+      TauCeti.laurentEval (R := k) t
         ((AddMonoidAlgebra.toMultiplicativeBialgEquiv k k ℤ).symm
           (AddMonoidAlgebra.toMultiplicativeBialgEquiv k k ℤ (μ x)))
     rw [BialgEquiv.symm_apply_apply]
@@ -56,11 +57,11 @@ theorem basePointsRepresentation_pointsHom_of_mem_weightSpace
       rw [LaurentPolynomial.single_eq_C_mul_T]
       simp
     rw [hσ, h1]
-    change TauCeti.MultiplicativeGroup.point (R := k) t
+    change TauCeti.laurentEval (R := k) t
       ((AddMonoidAlgebra.toMultiplicativeBialgEquiv k k ℤ).symm
         (AddMonoidAlgebra.toMultiplicativeBialgEquiv k k ℤ
           (AddMonoidAlgebra.single (Multiplicative.toAdd m) 1))) = _
-    rw [BialgEquiv.symm_apply_apply, hT, TauCeti.MultiplicativeGroup.point_T,
+    rw [BialgEquiv.symm_apply_apply, hT, TauCeti.laurentEval_T,
       Units.val_zpow_eq_zpow_val]
   rw [hpt, basePointsRepresentation_apply]
   change TensorProduct.lid k W
@@ -100,7 +101,7 @@ theorem basePointsRepresentation_mem_eigenWeight {μ : M →ₐc[k] LaurentPolyn
     {v : W} (hv : v ∈ eigenWeight W μ m) :
     basePointsRepresentation (H := M) W s v ∈ eigenWeight W μ m := by
   intro t
-  rw [← Module.End.mul_apply, ← map_mul, (hs t).eq, map_mul, Module.End.mul_apply, hv t,
+  rw [← mul_apply_eq_comp, ← map_mul, (hs t).eq, map_mul, mul_apply_eq_comp, hv t,
     map_smul]
 
 end Weight
@@ -118,7 +119,7 @@ theorem mem_orbitCone_of_mem_orbitCone {w x z : W} (hx : x ∈ orbitCone k M w) 
     rintro rfl
     exact hx0 (zero_smul k _)
   refine ⟨h * g⁻¹, d * c⁻¹, ?_⟩
-  rw [map_smul, ← Module.End.mul_apply, ← map_mul, mul_assoc, inv_mul_cancel, mul_one,
+  rw [map_smul, ← mul_apply_eq_comp, ← map_mul, mul_assoc, inv_mul_cancel, mul_one,
     smul_smul, mul_assoc, inv_mul_cancel₀ hc, mul_one]
 
 end OrbitCone
@@ -163,15 +164,15 @@ theorem exists_mem_normalizer_mem_span {I : TauCeti.HopfIdeal k M}
       rw [hmv, inv_inv, show g⁻¹ * (g * z * g⁻¹) * g = z by group]
       exact hz
     have h1 := hyT _ hs
-    rw [map_smul, ← Module.End.mul_apply, ← map_mul, show g * z * g⁻¹ * g = g * z by group,
-      map_mul, Module.End.mul_apply] at h1
+    rw [map_smul, ← mul_apply_eq_comp, ← map_mul, show g * z * g⁻¹ * g = g * z by group,
+      map_mul, mul_apply_eq_comp] at h1
     obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp h1
     rw [mem_lineStabilizer_iff hx0]
     refine Submodule.mem_span_singleton.mpr ⟨a, ?_⟩
     have h2 := congrArg (fun v => c⁻¹ • basePointsRepresentation (H := M) W g⁻¹ v) ha
-    simp only [map_smul, smul_smul, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel_left] at h2
+    simp only [map_smul, smul_smul, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel_left] at h2
     rwa [show c⁻¹ * (a * c) = a by field_simp, inv_mul_cancel₀ hc, one_smul, inv_mul_cancel,
-      map_one, Module.End.one_apply] at h2
+      map_one, one_apply_eq_self] at h2
   let J := closureIdentityComponent M S
   have hdomJ : IsDomain (TauCeti.FiniteTypeCommHopfAlgCat.quotient M J) :=
     isDomain_quotient_closureIdentityComponent M S
@@ -209,11 +210,11 @@ theorem exists_mem_normalizer_mem_span {I : TauCeti.HopfIdeal k M}
   · obtain ⟨b, hb⟩ := Submodule.mem_span_singleton.mp (mem_lineStabilizer.mp hsS).2
     have hx : x = b • basePointsRepresentation (H := M) W s x := by
       have := congrArg (basePointsRepresentation (H := M) W s) hb
-      rwa [map_smul, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one,
-        Module.End.one_apply, eq_comm] at this
+      rwa [map_smul, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+        one_apply_eq_self, eq_comm] at this
     refine Submodule.mem_span_singleton.mpr ⟨c * b, ?_⟩
     conv_rhs => rw [hx]
-    rw [map_smul, map_mul, Module.End.mul_apply, smul_smul]
+    rw [map_smul, map_mul, mul_apply_eq_comp, smul_smul]
 
 variable {M}
 
@@ -242,7 +243,7 @@ theorem basePointsRepresentation_pointsHom_eq_smul_of_mem_orbitCone
     calc TauCeti.Cocharacter.pointsHom k μ t * n =
         n * (n⁻¹ * TauCeti.Cocharacter.pointsHom k μ t * n) := by group
       _ = n * TauCeti.Cocharacter.pointsHom k μ t := by rw [h]
-  rw [map_smul, ← Module.End.mul_apply, ← map_mul, hcomm, map_mul, Module.End.mul_apply, hc,
+  rw [map_smul, ← mul_apply_eq_comp, ← map_mul, hcomm, map_mul, mul_apply_eq_comp, hc,
     map_smul, smul_comm]
 
 theorem exists_forall_mem_orbitCone_eq_smul {I : TauCeti.HopfIdeal k M}
@@ -264,7 +265,7 @@ theorem exists_forall_mem_orbitCone_eq_smul {I : TauCeti.HopfIdeal k M}
   have hG : ∀ g : WithConv (M →ₐ[k] k), ∀ v ∈ orbitCone k M w,
       basePointsRepresentation (H := M) W g v ∈ orbitCone k M w := by
     rintro g _ ⟨h, d, rfl⟩
-    exact ⟨g * h, d, by rw [map_smul, map_mul, Module.End.mul_apply]⟩
+    exact ⟨g * h, d, by rw [map_smul, map_mul, mul_apply_eq_comp]⟩
   have hne : ∃ v ∈ orbitCone k M w, v ≠ 0 := ⟨w, ⟨1, 1, by simp⟩, hw0⟩
   obtain ⟨x₀, hx₀, hx₀0, hx₀T⟩ := exists_ne_zero_mem_forall_mem_span_of_isMaximalTorus M hI
     hclosed hcone (fun s _ => hG s) hne
@@ -375,7 +376,7 @@ theorem exists_ne_bot_stable_smul_of_normalizer_fixed [IsDomain M] {I : TauCeti.
           (basePointsRepresentation (H := M) W g : W →ₗ[k] W) := by
       refine Submodule.span_le.mpr fun y hy => Submodule.subset_span ?_
       obtain ⟨h, d, rfl⟩ := hy
-      exact ⟨g * h, d, by rw [map_smul, map_mul, Module.End.mul_apply]⟩
+      exact ⟨g * h, d, by rw [map_smul, map_mul, mul_apply_eq_comp]⟩
     exact hle hv
   · induction hv using Submodule.span_induction with
     | mem y hy => exact hχ t y hy
@@ -436,7 +437,7 @@ theorem exists_smul_of_reductive
       basePointsRepresentation (H := M) W (TauCeti.Cocharacter.pointsHom k μ t) v = c • v := by
   let : Algebra.Smooth k M := hM.smooth
   let : ConnectedSpace (PrimeSpectrum M) :=
-    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace k M.obj
+    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace (H := M.obj)
       hM.geometricallyConnected
   let : IsDomain M := CFSG.isDomain_of_smooth_of_connected (k := k) M
   let : AddCommGroup W := Module.addCommMonoidToAddCommGroup k

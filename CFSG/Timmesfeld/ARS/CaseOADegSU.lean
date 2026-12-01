@@ -43,13 +43,13 @@ theorem output_su {f : ℕ} (hf : 1 ≤ f) (hcard : ∀ X ∈ Δ₁, Nat.card X 
   obtain ⟨E, C, P, Q, hfr, h0, h1, h2⟩ := hD.exists_subframe
   have hlong : unitaryLongRoot 4 (by norm_num) = (Pi.single (1 : Fin 2) 1 : Fin (4 / 2) → ℤ) := by
     rw [unitaryLongRoot_eq (m := 4) (by decide) (by norm_num)]
-    try rfl
+    rfl
   have hΔ₀ : ∀ X : Subgroup G, X ∈ Δ₁ ↔ ∃ g,
       X = (conjSub (Unitary.rootGroup (σq f) hσ 4
       (Pi.single (1 : Fin 2) 1)) g).map Φ := by
     intro X
     rw [hΔ X, hlong]
-    try rfl
+    rfl
   obtain ⟨g, hg⟩ := exists_aligned_su₂ hK Φ hker.le (P := ![P 2, P 1]) (Q := ![Q 2, Q 1])
     (fun i => by fin_cases i; exacts [(hΔ₀ _).1 h2.1, (hΔ₀ _).1 h1.1])
     (fun i => by fin_cases i; exacts [(hΔ₀ _).1 h2.2, (hΔ₀ _).1 h1.2])

@@ -21,9 +21,11 @@ theorem localizedComplexIntegerResidue_eq_zero_of_padicValNat_lt
     (h : (z : ℂ) * M = N * w) : localizedComplexIntegerResidue ideal z = 0 := by
   have hp : p.Prime := Fact.out
   have hp0 : (p : ℂ) ≠ 0 := by exact_mod_cast hp.ne_zero
-  obtain ⟨u, hu⟩ := pow_padicValNat_dvd (p := p) (n := N)
-  obtain ⟨m, hm⟩ := pow_padicValNat_dvd (p := p) (n := M)
-  have hm' : ¬ p ∣ m := fun hd => pow_succ_padicValNat_not_dvd hM (by
+  have hlt' : multiplicity p M < multiplicity p N := by
+    simpa only [Nat.padicValNat_def] using hlt
+  obtain ⟨u, hu⟩ := pow_multiplicity_dvd p N
+  obtain ⟨m, hm⟩ := pow_multiplicity_dvd p M
+  have hm' : ¬ p ∣ m := fun hd => pow_succ_multiplicity_not_dvd hM (by
     rw [pow_succ]
     nth_rw 2 [hm]
     exact mul_dvd_mul_left _ hd)
@@ -33,24 +35,24 @@ theorem localizedComplexIntegerResidue_eq_zero_of_padicValNat_lt
     exact CharP.cast_eq_zero_iff _ p t
   have hresp : localizedComplexIntegerResidue ideal (p : localizedComplexIntegerRing ideal) = 0 :=
     (hres p).mpr dvd_rfl
-  obtain ⟨e, he⟩ : ∃ e, padicValNat p N = padicValNat p M + e + 1 :=
-    ⟨padicValNat p N - padicValNat p M - 1, by omega⟩
+  obtain ⟨e, he⟩ : ∃ e, multiplicity p N = multiplicity p M + e + 1 :=
+    ⟨multiplicity p N - multiplicity p M - 1, by omega⟩
   have hO : z * (m : localizedComplexIntegerRing ideal) =
       (p : localizedComplexIntegerRing ideal) ^ (e + 1) * u * w := by
     apply Subtype.ext
     push_cast
-    apply mul_left_cancel₀ (pow_ne_zero (padicValNat p M) hp0)
-    have hM' : (M : ℂ) = (p : ℂ) ^ padicValNat p M * m := by
+    apply mul_left_cancel₀ (pow_ne_zero (multiplicity p M) hp0)
+    have hM' : (M : ℂ) = (p : ℂ) ^ multiplicity p M * m := by
       conv_lhs => rw [hm]
       push_cast
       ring
-    have hN' : (N : ℂ) = (p : ℂ) ^ padicValNat p N * u := by
+    have hN' : (N : ℂ) = (p : ℂ) ^ multiplicity p N * u := by
       conv_lhs => rw [hu]
       push_cast
       ring
-    calc (p : ℂ) ^ padicValNat p M * ((z : ℂ) * m) = (z : ℂ) * M := by rw [hM']; ring
+    calc (p : ℂ) ^ multiplicity p M * ((z : ℂ) * m) = (z : ℂ) * M := by rw [hM']; ring
       _ = N * w := h
-      _ = (p : ℂ) ^ padicValNat p M * ((p : ℂ) ^ (e + 1) * u * w) := by rw [hN', he]; ring
+      _ = (p : ℂ) ^ multiplicity p M * ((p : ℂ) ^ (e + 1) * u * w) := by rw [hN', he]; ring
   have e' := congrArg (localizedComplexIntegerResidue ideal) hO
   rw [map_mul, map_mul, map_mul, map_pow, hresp, zero_pow (Nat.succ_ne_zero e), zero_mul,
     zero_mul] at e'
@@ -73,7 +75,7 @@ theorem block_class_defect_witness_character_degree_dvd
   have hDS : Nat.card D = Nat.card S := by
     rw [hS]
     exact Subgroup.card_map_of_injective (Subgroup.centralizer ({x} : Set G)).subtype_injective
-  have hdC : d = padicValNat p (Nat.card (Subgroup.centralizer ({x} : Set G))) := by
+  have hdC : d = multiplicity p (Nat.card (Subgroup.centralizer ({x} : Set G))) := by
     have e := hDS.symm.trans hd
     rw [Sylow.card_eq_multiplicity, Nat.factorization_def _ hp] at e
     exact (Nat.pow_right_injective hp.two_le e).symm
@@ -86,7 +88,7 @@ theorem block_class_defect_witness_character_degree_dvd
   have hC0 : Nat.card (Subgroup.centralizer ({x} : Set G)) ≠ 0 := Nat.card_pos.ne'
   have hval : padicValNat p (Nat.card G) =
       padicValNat p (Subgroup.centralizer ({x} : Set G)).index + d := by
-    rw [← hGKC, padicValNat.mul hindex0 hC0, hdC]
+    rw [← hGKC, Nat.padicValNat_def, Nat.padicValNat_def, Nat.multiplicity_mul hindex0 hC0, hdC]
   refine ⟨by omega, fun χ hχ => ?_⟩
   have hsub : padicValNat p (Nat.card G) - d =
       padicValNat p (Subgroup.centralizer ({x} : Set G)).index := by omega
@@ -116,9 +118,10 @@ theorem block_class_defect_witness_character_degree_dvd
       rw [hscalar, hdeg, h0, Nat.cast_zero, div_zero]
       rfl
     rw [hz, map_zero]
-  rw [padicValNat_dvd_iff_le hfin0]
+  rw [multiplicity_dvd_iff_le hfin0]
   by_contra hlt
   replace hlt := not_le.mp hlt
+  rw [← Nat.padicValNat_def] at hlt
   apply hresχ
   refine localizedComplexIntegerResidue_eq_zero_of_padicValNat_lt ideal p
     (w := ⟨_, complexAlgebraicInteger_mem_localized_ring ideal

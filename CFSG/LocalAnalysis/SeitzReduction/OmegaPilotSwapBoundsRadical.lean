@@ -80,11 +80,11 @@ variable {K : Type} [Field K] {d : ℕ} (Q : QuadraticForm K (Fin d → K))
   carrier := {g | ∀ j : Fin m, j.val < i → matrixLinearIso g (f j) = f j}
   one_mem' := fun j _ => by rw [map_one]; rfl
   mul_mem' := fun {g h} hg hh j hj => by
-    rw [map_mul, LinearEquiv.mul_apply, hh j hj, hg j hj]
+    rw [map_mul, mul_apply_eq_comp, hh j hj, hg j hj]
   inv_mem' := fun {g} hg j hj => by
     have h1 := hg j hj
     calc matrixLinearIso g⁻¹ (f j) = matrixLinearIso g⁻¹ (matrixLinearIso g (f j)) := by rw [h1]
-      _ = f j := by rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl
+      _ = f j := by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl
 
 theorem fixFamily_antitone {m : ℕ} (f : Fin m → (Fin d → K)) (i : ℕ) :
     fixFamily f (i + 1) ≤ fixFamily f i := fun _ hg j hj => hg j (by omega)

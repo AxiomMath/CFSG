@@ -178,7 +178,7 @@ theorem sign_eq_one_of_normal (Φ : Ñ ≃* Perm (Fin 4)) {F' : Subgroup Ñ} [F'
     obtain ⟨g, rfl⟩ := hσ
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]
     refine ⟨Φ.symm g * f * (Φ.symm g)⁻¹, ?_, ?_⟩
-    · exact Subgroup.Normal.conj_mem inferInstance f hf _
+    · exact (inferInstance : F'.Normal).conj_mem f hf _
     · simp
   have hle := Finset.card_le_card hsub
   have hfc : (Finset.univ.filter fun σ => σ ∈ Fh).card = Nat.card Fh := by

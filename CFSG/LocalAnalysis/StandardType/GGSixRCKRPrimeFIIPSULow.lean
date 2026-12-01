@@ -15,7 +15,7 @@ open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
 
 section
 
-variable {F : Type} [Field F] [Finite F] [CharP F 2] [Fact (Nat.Prime 2)] {f : ℕ}
+variable {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
 
 private theorem rckRPu2_le_one {n : ℕ} (hn : n ≤ 1) {X : Type*} [Group X]
     {K J : Subgroup X} {d : X} (φ : Unitary.SU (unitaryInvolution F 2 f) n →* X)
@@ -204,7 +204,6 @@ theorem rckRP_eq_of_PSU_le_two
     (_hdK : d ∈ Subgroup.normalizer (K : Set X))
     (hdiag : GGPsiInnerDiag (ggU .PSU n (g + 1)).D φ d)
     (hcomp : IsComponentOf J (K ⊓ Subgroup.centralizer {d})) : J = K := by
-  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rcases lt_or_ge n 2 with hn1 | hn2
   · exact rckRPu2_le_one (f := g + 1) (by omega) φ hφr hcomp
   · have hn_eq : n = 2 := by omega

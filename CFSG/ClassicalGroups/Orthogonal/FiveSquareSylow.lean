@@ -144,7 +144,7 @@ theorem disjoint_frameSigns_permutationFour :
   intro x hxE hxP
   rw [FiveSquareFrameWeakClosure.permutationFour_def] at hxP
   obtain ⟨a, ha, b, hb, hxab⟩ :=
-    (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left
+    (_root_.Subgroup.mem_sup_of_right_le_normalizer_left
       (H := Subgroup.zpowers (FiveSquareFrameWeakClosure.rD))
       (K := Subgroup.zpowers (FiveSquareFrameWeakClosure.sD))
       (FiveSquareFrameWeakClosure.zpowers_sD_le_normalizer_zpowers_rD)).mp hxP
@@ -154,22 +154,22 @@ theorem disjoint_frameSigns_permutationFour :
     (FiveSquareFrameWeakClosure.orderOf_sD)).mp hb
   obtain ⟨c, hc⟩ := frameSigns_apply_e0_eq_smul hxE
   rcases ha' with rfl | rfl <;> rcases hb' with rfl | rfl
-  · rw [hxab]
+  · rw [← hxab]
     simp
   · have hxr : ((x : G) : V ≃ₗ[F] V) (e 0) = e 2 := by
-      rw [hxab]
+      rw [← hxab]
       simpa using FiveSquareFrameWeakClosure.sD_e0
     have heq : e 2 = c • e 0 := by
       rw [← hxr, hc]
     exact (e_ne_smul_e0 (by decide) c heq).elim
   · have hxr : ((x : G) : V ≃ₗ[F] V) (e 0) = e 1 := by
-      rw [hxab]
+      rw [← hxab]
       simpa using FiveSquareFrameWeakClosure.rD_e0
     have heq : e 1 = c • e 0 := by
       rw [← hxr, hc]
     exact (e_ne_smul_e0 (by decide) c heq).elim
   · have hxr : ((x : G) : V ≃ₗ[F] V) (e 0) = e 3 := by
-      rw [hxab]
+      rw [← hxab]
       change ((FiveSquareFrameWeakClosure.rD : G) : V ≃ₗ[F] V)
         (((FiveSquareFrameWeakClosure.sD : G) : V ≃ₗ[F] V) (e 0)) = e 3
       rw [FiveSquareFrameWeakClosure.sD_e0, FiveSquareFrameWeakClosure.rD_e2]
@@ -311,7 +311,7 @@ private theorem D0_le_specialOrthogonalWithin : D0 ≤ Q.specialOrthogonalWithin
   intro x hx
   rw [QuadraticMap.mem_specialOrthogonalWithin_iff]
   have hdet : (LinearEquiv.det.comp O.subtype) x = 1 := by
-    have h := Abelianization.commutator_subset_ker (LinearEquiv.det.comp O.subtype) hx
+    have h := Group.Abelianization.commutator_le_ker (LinearEquiv.det.comp O.subtype) hx
     simpa [MonoidHom.mem_ker] using h
   simpa using hdet
 

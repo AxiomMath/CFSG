@@ -54,13 +54,13 @@ theorem exists_mem_derived_conj_inputs2311z [Finite G] {x y c : G} (hx3 : x ^ 3 
     ext u
     rw [Subgroup.mem_subgroupOf]
     exact hmemR u
-  set A := Abelianization C with hA
+  set A := Group.Abelianization C with hA
   have hcard : Nat.card A = R.relIndex C := by
     rw [Subgroup.relIndex, hsub]
     rfl
-  set π : C →* A := Abelianization.of with hπ
+  set π : C →* A := Group.Abelianization.of with hπ
   have hπ1 : ∀ u : C, π u = 1 ↔ (u : G) ∈ R := fun u => by
-    rw [hmemR, ← Abelianization.ker_of, MonoidHom.mem_ker]
+    rw [hmemR, ← Group.Abelianization.ker_of, MonoidHom.mem_ker]
   set yb := π ⟨y, hyC⟩ with hyb
   set cb := π ⟨c, hcC⟩ with hcb
   have hyb1 : yb ≠ 1 := fun h => hyR ((hπ1 _).1 h)

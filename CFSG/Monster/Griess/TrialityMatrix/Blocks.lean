@@ -103,7 +103,7 @@ theorem kron1_diagonal [DecidableEq n] (s : n → ℚ) :
 
 theorem one_apply_mem_dyadic {m : Type*} [DecidableEq m] (i j : m) :
     (1 : Matrix m m ℚ) i j ∈ dyadic := by
-  rw [one_apply]
+  rw [Matrix.one_apply]
   split_ifs
   · exact dyadic.one_mem
   · exact dyadic.zero_mem
@@ -222,7 +222,7 @@ theorem three_mul_finrank_ker_sub_one {V : Type*} [AddCommGroup V] [Module ℚ V
     ext x
     constructor
     · rintro ⟨y, rfl⟩
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       show (T * P) y = P y
       rw [hP, mul_smul_comm]
       congr 1
@@ -230,10 +230,10 @@ theorem three_mul_finrank_ker_sub_one {V : Type*} [AddCommGroup V] [Module ℚ V
       rw [e, hT]
       abel_nf
     · intro hx
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hx
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hx
       refine ⟨x, ?_⟩
-      have hx2 : (T ^ 2) x = x := by rw [pow_two, Module.End.mul_apply, hx, hx]
-      rw [hP, LinearMap.smul_apply, LinearMap.add_apply, LinearMap.add_apply, Module.End.one_apply,
+      have hx2 : (T ^ 2) x = x := by rw [pow_two, mul_apply_eq_comp, hx, hx]
+      rw [hP, LinearMap.smul_apply, LinearMap.add_apply, LinearMap.add_apply, one_apply_eq_self,
         hx, hx2]
       module
   have htrace : LinearMap.trace ℚ V P = finrank ℚ (LinearMap.range P) :=

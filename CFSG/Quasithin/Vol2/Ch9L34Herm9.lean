@@ -199,7 +199,7 @@ theorem bar_add (Y Z : Matrix (Fin 3) (Fin 3) F4) : bar (Y + Z) = bar Y + bar Z 
 
 theorem bar_one : bar (1 : Matrix (Fin 3) (Fin 3) F4) = 1 := by
   ext i j
-  rw [bar_apply, one_apply]
+  rw [bar_apply, Matrix.one_apply]
   split_ifs
   · exact cj_one
   · exact cj_zero

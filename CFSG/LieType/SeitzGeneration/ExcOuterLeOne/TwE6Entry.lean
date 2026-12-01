@@ -122,12 +122,12 @@ private theorem twE6wm_pair {R' : Subgroup ↥(adjointGroup Tag.E6 K)} {i j : Fi
     weyl_step_explicit (τ := Tag.E6) (K := K) i (IsRoot.reflect (τ := Tag.E6) j hα)
   refine ⟨_, hij, ε₂ * ε₁, ?_, ?_, ?_⟩
   · rcases hε₁ with rfl | rfl <;> rcases hε₂ with rfl | rfl <;> simp
-  · rw [map_mul, Module.End.mul_apply, h₁, map_smul, h₂, smul_smul]
+  · rw [map_mul, mul_apply_eq_comp, h₁, map_smul, h₂, smul_smul]
     congr 1
     push_cast
     ring
   · intro z
-    rw [map_mul, Module.End.mul_apply, k₂, k₁]
+    rw [map_mul, mul_apply_eq_comp, k₂, k₁]
     push_cast
     ring
 
@@ -547,7 +547,7 @@ theorem twE6_orbit_col (σ : K ≃+* K) {i j : Fin 6}
   obtain ⟨hA1, hA2, hA3, hA4⟩ := alperinFactA γ (mem_rootFinset.2 hγ) hργ (i, j) hij
   have hE := alperinFactE γ (mem_rootFinset.2 hγ) hργ (i, j) hij
   have hF := alperinFactF γ (mem_rootFinset.2 hγ) hργ (i, j) hij
-  rw [map_mul, Module.End.mul_apply, alperinEndHomXE6 j (σ u), alperinEndHomXE6 i u,
+  rw [map_mul, mul_apply_eq_comp, alperinEndHomXE6 j (σ u), alperinEndHomXE6 i u,
     alperinXOp_rootVec_E6 j (σ u) hγ hA3 hA4, map_add, map_smul,
     alperinXOp_rootVec_E6 i u hγ hA1 hA2]
   by_cases hj : IsRoot Tag.E6 (γ + (Pi.single j 1 : Fin Tag.E6.rank → ℤ))
@@ -687,7 +687,7 @@ theorem twE6_orbit_row (σ : K ≃+* K) {i j : Fin 6}
   obtain ⟨hB1, hB2⟩ := alperinFactB γ (mem_rootFinset.2 hγ) hργ (i, j) hij
   have hC := alperinFactC γ (mem_rootFinset.2 hγ) hργ (i, j) hij
   have hD := alperinFactD γ (mem_rootFinset.2 hγ) hργ (i, j) hij
-  rw [← alperinCoordOr_of_isRoot (K := K) hγ, map_mul, Module.End.mul_apply, alperinEndHomXE6 i u,
+  rw [← alperinCoordOr_of_isRoot (K := K) hγ, map_mul, mul_apply_eq_comp, alperinEndHomXE6 i u,
     alperinEndHomXE6 j (σ u), alperinCoordOr_xOp i u hγ hA1 hA2 hB1,
     alperinCoordOr_xOp j (σ u) hγ hA3 hA4 hB2]
   by_cases hδ : IsRoot Tag.E6 (γ - (Pi.single i 1 : Fin Tag.E6.rank → ℤ))
@@ -709,7 +709,7 @@ theorem twE6_rootVec_mem_span (hS : TwE6Setup K σ η p) {θ : Fin Tag.E6.rank �
     intro r hr v hv
     refine Submodule.span_induction (p := fun v _ => endHom K r v ∈ S) ?_ ?_ ?_ ?_ hv
     · rintro _ ⟨r', hr', rfl⟩
-      exact Submodule.subset_span ⟨r * r', R'.mul_mem hr hr', by rw [map_mul, Module.End.mul_apply]⟩
+      exact Submodule.subset_span ⟨r * r', R'.mul_mem hr hr', by rw [map_mul, mul_apply_eq_comp]⟩
     · simp
     · intro x y _ _ hx hy
       simp only [map_add]
@@ -806,7 +806,7 @@ private theorem twE6Root_act_inner (a b : Fin Tag.E6.rank) (d : K) (hd : d = 1)
     endHom K (xE6 (Pi.single a 1) 1 * xE6 (Pi.single b 1) d) (rootVec Tag.E6 K (-Pi.single b 1)) =
       rootVec Tag.E6 K (-Pi.single b 1) + hVec Tag.E6 K b + rootVec Tag.E6 K (Pi.single b 1) := by
   subst hd
-  rw [map_mul, Module.End.mul_apply, twE6Root_endHom_xE6, twE6Root_endHom_xE6,
+  rw [map_mul, mul_apply_eq_comp, twE6Root_endHom_xE6, twE6Root_endHom_xE6,
     CFSG.Blueprint.Chevalley.xOp_apply_rootVec_neg_single]
   simp only [one_smul, one_pow, map_add]
   rw [twE6Root_xOp_fix (isRoot_neg_single Tag.E6 b) n1 n2 n3 1, twE6Root_hVec_fix a b hc 1,
@@ -820,7 +820,7 @@ private theorem twE6Root_act_outer (a b : Fin Tag.E6.rank) (d : K) (hd : d = 1)
     endHom K (xE6 (Pi.single a 1) 1 * xE6 (Pi.single b 1) d) (rootVec Tag.E6 K (-Pi.single a 1)) =
       rootVec Tag.E6 K (-Pi.single a 1) + hVec Tag.E6 K a + rootVec Tag.E6 K (Pi.single a 1) := by
   subst hd
-  rw [map_mul, Module.End.mul_apply, twE6Root_endHom_xE6, twE6Root_endHom_xE6,
+  rw [map_mul, mul_apply_eq_comp, twE6Root_endHom_xE6, twE6Root_endHom_xE6,
     twE6Root_xOp_fix (isRoot_neg_single Tag.E6 a) n1 n2 n3 1,
     CFSG.Blueprint.Chevalley.xOp_apply_rootVec_neg_single]
   simp only [one_smul, one_pow]
@@ -938,11 +938,11 @@ theorem twE6_vanish_roots (hS : TwE6Setup K σ η p) {θ : Fin Tag.E6.rank → �
     rw [mem_vanishSub] at hw ⊢
     intro r' hr'
     have h := hw (r' * r) (R'.mul_mem hr' hr)
-    rwa [map_mul, Module.End.mul_apply] at h
+    rwa [map_mul, mul_apply_eq_comp] at h
   have hneg : ∀ w ∈ vanishSub R' (negLabel hθ.1), w (negLabel hθ.1) = 0 := by
     intro w hw
     have h := (mem_vanishSub.1 hw) 1 R'.one_mem
-    rwa [map_one, Module.End.one_apply] at h
+    rwa [map_one, one_apply_eq_self] at h
   have transfer : ∀ {b c : Fin Tag.E6.rank → ℤ} (hb : IsRoot Tag.E6 b) (hc : IsRoot Tag.E6 c),
       WeylMove R' b c → (∀ w ∈ vanishSub R' (negLabel hθ.1), w (rootLabel hc) = 0) →
       ∀ w ∈ vanishSub R' (negLabel hθ.1), w (rootLabel hb) = 0 := by
@@ -1189,7 +1189,7 @@ theorem twE6_fixed_of_rootless {R' : Subgroup ↥(adjointGroup Tag.E6 K)} (hR' :
     rwa [map_one σ] at h
   have hw05 : xOp Tag.E6 K (0 : Fin 6) 1 (xOp Tag.E6 K (5 : Fin 6) 1 z) ∈ Z := by
     have h := hstab _ hr05 z hz
-    rw [map_mul, e0, e5, Module.End.mul_apply] at h
+    rw [map_mul, e0, e5, mul_apply_eq_comp] at h
     exact h
   have hpair05 :=
     twE6_rootless_pair Z hroots hz hw05 (by decide) (by decide) (by decide) (by decide)
@@ -1198,7 +1198,7 @@ theorem twE6_fixed_of_rootless {R' : Subgroup ↥(adjointGroup Tag.E6 K)} (hR' :
     rwa [map_one σ] at h
   have hw24 : xOp Tag.E6 K (2 : Fin 6) 1 (xOp Tag.E6 K (4 : Fin 6) 1 z) ∈ Z := by
     have h := hstab _ hr24 z hz
-    rw [map_mul, e2, e4, Module.End.mul_apply] at h
+    rw [map_mul, e2, e4, mul_apply_eq_comp] at h
     exact h
   have hpair24 :=
     twE6_rootless_pair Z hroots hz hw24 (by decide) (by decide) (by decide) (by decide)
@@ -1222,13 +1222,13 @@ theorem twE6_fixed_of_rootless {R' : Subgroup ↥(adjointGroup Tag.E6 K)} (hR' :
       · rw [h, twE6_rootless_xOp_vec z hrl i c, hL i, mul_zero, zero_smul, add_zero]
       · rw [h, twE6_rootless_yOp_vec z hrl i c, hL i, mul_zero, zero_smul, add_zero]
     | one => simp
-    | mul x y hx hy ihx ihy => rw [Units.val_mul, Module.End.mul_apply, ihy, ihx]
+    | mul x y hx hy ihx ihy => rw [Units.val_mul, mul_apply_eq_comp, ihy, ihx]
     | inv x hx ih =>
       calc ((x⁻¹ : ModGL Tag.E6 K) : Module.End K (RootModule Tag.E6 K)) z
           = ((x⁻¹ : ModGL Tag.E6 K) : Module.End K (RootModule Tag.E6 K))
               (((x : ModGL Tag.E6 K) : Module.End K (RootModule Tag.E6 K)) z) := by rw [ih]
         _ = ((x⁻¹ * x : ModGL Tag.E6 K) : Module.End K (RootModule Tag.E6 K)) z := by
-              rw [Units.val_mul, Module.End.mul_apply]
+              rw [Units.val_mul, mul_apply_eq_comp]
         _ = z := by simp
   intro y
   exact key (y : ModGL Tag.E6 K) y.2
@@ -1242,7 +1242,7 @@ theorem twE6_vanishSub_fixed (hS : TwE6Setup K σ η p) {θ : Fin Tag.E6.rank �
     rw [mem_vanishSub] at hz ⊢
     intro r' hr'
     have := hz (r' * r) (R'.mul_mem hr' hr)
-    simpa [map_mul, Module.End.mul_apply] using this
+    simpa [map_mul, mul_apply_eq_comp] using this
   exact twE6_fixed_of_rootless hR' (vanishSub R' (negLabel hθ.1)) hstab
     (fun z hz β hβ => twE6_vanish_roots hS hθ hR' z hz hβ)
 
@@ -1319,14 +1319,14 @@ theorem eq_one_of_sub_mem_fixed (hK : 4 ≤ Nat.card K) {θ : Fin Tag.E6.rank �
       mul_mem' := fun {y₁ y₂} h1 h2 v => by
         have e : endHom K (y₁ * y₂) v - v =
             endHom K y₁ (endHom K y₂ v - v) + (endHom K y₁ v - v) := by
-          rw [map_mul, Module.End.mul_apply, map_sub]
+          rw [map_mul, mul_apply_eq_comp, map_sub]
           abel
         rw [e, hZ _ (h2 v) y₁]
         exact Z.add_mem (h2 v) (h1 v)
       inv_mem' := fun {y} h v => by
         have e : endHom K y⁻¹ v - v = -(endHom K y (endHom K y⁻¹ v) - endHom K y⁻¹ v) := by
           have : endHom K y (endHom K y⁻¹ v) = v := by
-            rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+            rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
           rw [this]
           abel
         rw [e]
@@ -1335,8 +1335,8 @@ theorem eq_one_of_sub_mem_fixed (hK : 4 ≤ Nat.card K) {θ : Fin Tag.E6.rank �
     have e : endHom K (g * y * g⁻¹) v - v =
         endHom K g (endHom K y (endHom K g⁻¹ v) - endHom K g⁻¹ v) := by
       have : endHom K g (endHom K g⁻¹ v) = v := by
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
-      rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, map_sub, this]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
+      rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, map_sub, this]
     rw [e, hZ _ (hy (endHom K g⁻¹ v)) g]
     exact hy _⟩
   have := isSimpleGroup_adjointGroup_of_type (K := K) (τ := Tag.E6) (Or.inl rfl)
@@ -1396,10 +1396,10 @@ theorem mem_twR_of_entries (hS : TwE6Setup K σ η p) {θ : Fin Tag.E6.rank → 
     have h1 := hent r hr r' hr'
     unfold entry at h1
     rw [hv]
-    simp only [LinearMap.sub_apply, map_sub, Finsupp.sub_apply, ← Module.End.mul_apply,
-      ← map_mul] at h1 ⊢
+    simp only [LinearMap.sub_apply, map_sub, Finsupp.sub_apply] at h1 ⊢
     rw [sub_eq_zero]
-    simpa [mul_assoc, Module.End.mul_apply] using h1
+    simp only [← mul_apply_eq_comp, ← map_mul, mul_assoc] at h1 ⊢
+    exact h1
   have hspan := twE6_span_orbit_eq_top hS hθ (twR_gens hS)
   have hle : Submodule.span K {x | ∃ r ∈ twRP σ η, x = endHom K r (rootVec Tag.E6 K θ)} ≤
       Z.comap (endHom K g₂ - endHom K gP) := by
@@ -1413,9 +1413,9 @@ theorem mem_twR_of_entries (hS : TwE6Setup K σ η p) {θ : Fin Tag.E6.rank → 
     intro v
     have h1 := hDV (endHom K gP⁻¹ v)
     have e1 : endHom K gP (endHom K gP⁻¹ v) = v := by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     rw [LinearMap.sub_apply, e1] at h1
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
     exact h1
   have h1 := eq_one_of_sub_mem_fixed hS.four_le_card hθ Z
     (twE6_vanishSub_fixed hS hθ (twR_gens hS)) (g₂ * gP⁻¹) hx

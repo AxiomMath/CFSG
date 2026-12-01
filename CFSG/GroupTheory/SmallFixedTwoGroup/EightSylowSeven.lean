@@ -74,7 +74,8 @@ theorem exists_conj_centralizer_of_involution {E : Type*} [Group E] [Finite E] (
           u * y := by rw [← hgt]; group
       rw [h] at h1
       rw [← h1, h2]
-  rw [hiff, ← hCt, Subgroup.mem_centralizer_singleton_iff]
+  rw [hiff, ← hCt, Subgroup.mem_centralizer_singleton_iff, Commute]
+  exact Iff.rfl
 
 theorem false_of_conj_centralizers {E : Type*} [Group E] [Finite E] {T : Subgroup E}
     (hab : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a) (hT : Nat.card T = 8)

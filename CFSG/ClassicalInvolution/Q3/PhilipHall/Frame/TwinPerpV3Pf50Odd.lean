@@ -67,8 +67,8 @@ theorem oddCoreIn_le_oddCoreIn_of_le {G : Type} [Group G] [Finite G] {z u : G}
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hn : (n' : G) ∈ N := Subgroup.mem_subgroupOf.mp hn'
     have hc : (n' : G) * z = z * n' := Subgroup.mem_centralizer_singleton_iff.mp (oddCoreIn_le _ hn)
-    have : n' * zH = zH * n' := Subtype.ext hc
-    rw [← map_mul, ← map_mul, this]
+    have this : Commute n' zH := Subtype.ext hc
+    exact this.map π
   have hfwd : ∀ g ∈ Subgroup.centralizer ({π zH} : Set (↥H ⧸ O)), ∀ x ∈ Nb, g * x * g⁻¹ ∈ Nb := by
     intro g hg x hx
     rw [hcent] at hg

@@ -34,7 +34,7 @@ private theorem sumOp_fixed (g : G) (h3 : g ^ 3 = 1) (v : V) :
         = ρ g + ρ g * ρ g + ρ g * ρ g ^ 2 := by noncomm_ring
       _ = ρ g + ρ g * ρ g + 1 := by rw [hsq]
       _ = 1 + ρ g + ρ g ^ 2 := by rw [pow_two]; abel
-  rw [← Module.End.mul_apply, hop]
+  rw [← mul_apply_eq_comp, hop]
 
 private theorem sumOp_eq_zero (g : G) (h3 : g ^ 3 = 1)
     (hfix : fixV ρ (Subgroup.zpowers g) = ⊥) (v : V) :
@@ -79,7 +79,7 @@ private theorem sumOp_expansion_apply (x y : G) (hy3 : y ^ 3 = 1)
       v + v + v + sumOp ρ x (sumOp ρ y v) := by
   have h := congrArg (fun f : Module.End (ZMod q) V => f v)
     (sumOp_add_expansion ρ x y hy3 hxy)
-  simpa only [LinearMap.add_apply, Module.End.mul_apply, Module.End.one_apply] using h
+  simpa only [LinearMap.add_apply, mul_apply_eq_comp, one_apply_eq_self] using h
 
 theorem fixV_zpowers_eq_top_of_commute_of_pow_three
     (hq : q.Prime) (hq3 : q ≠ 3) {x y : G} (hxy : Commute x y)
@@ -121,7 +121,7 @@ theorem fixV_zpowers_eq_top_of_commute_of_pow_three
   have hy1 : ρ y = 1 := LinearMap.ext hmain
   rw [eq_top_iff]
   intro v _
-  exact (mem_fixV_zpowers_iff ρ).mpr (by rw [hy1, Module.End.one_apply])
+  exact (mem_fixV_zpowers_iff ρ).mpr (by rw [hy1, one_apply_eq_self])
 
 end CFSG.GroupTheory
 

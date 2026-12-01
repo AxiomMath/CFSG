@@ -69,7 +69,7 @@ theorem fix_eq_zero (hfpf : FixFree S K) {k : S.O} (hk : k ∈ K) (hk1 : k ≠ 1
     induction j with
     | zero => simp
     | succ j ih =>
-      rw [pow_succ, Subgroup.coe_mul, LinearEquiv.mul_apply, hv, ih]
+      rw [pow_succ, Subgroup.coe_mul, mul_apply_eq_comp, hv, ih]
   have hk3 := pow_three_eq_one hK3 hk
   have e : k ^ i = k ^ (i.natMod 3) := by
     rw [← zpow_natCast, Int.natMod, Int.toNat_of_nonneg (Int.emod_nonneg _ (by norm_num))]

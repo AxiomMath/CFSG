@@ -64,14 +64,14 @@ theorem map_mem_span (h2 : (2 : F) ≠ 0) {b : V ≃ₗ[F] V} (hb : fr.La (-1) *
     {x : V} (hx : x ∈ fr.span) : b x ∈ fr.span := by
   refine mem_span_of_neg fr h2 ?_
   have h := congrArg (fun g : V ≃ₗ[F] V => g x) hb
-  simp only [LinearEquiv.mul_apply] at h
+  simp only [mul_apply_eq_comp] at h
   rw [h, La_neg_one_of_mem_span fr hx, map_neg]
 
 theorem map_mem_perp (h2 : (2 : F) ≠ 0) {b : V ≃ₗ[F] V} (hb : fr.La (-1) * b = b * fr.La (-1))
     {x : V} (hx : x ∈ fr.perp) : b x ∈ fr.perp := by
   refine mem_perp_of_fix fr h2 ?_
   have h := congrArg (fun g : V ≃ₗ[F] V => g x) hb
-  simp only [LinearEquiv.mul_apply] at h
+  simp only [mul_apply_eq_comp] at h
   rw [h, La_neg_one_of_mem_perp fr hx]
 
 theorem span_ne_bot : fr.span ≠ ⊥ := by
@@ -98,7 +98,7 @@ theorem commute_of_scalars {S T : Submodule F V} (hdec : ∀ x : V, ∃ s ∈ S,
     (hbS : ∀ x ∈ S, b x ∈ S) (hbT : ∀ x ∈ T, b x ∈ T) : g * b = b * g := by
   refine LinearEquiv.ext fun x => ?_
   obtain ⟨s, hs, t, ht, rfl⟩ := hdec x
-  simp only [LinearEquiv.mul_apply, map_add, hgS s hs, hgT t ht, map_smul, hgS _ (hbS s hs),
+  simp only [mul_apply_eq_comp, map_add, hgS s hs, hgT t ht, map_smul, hgS _ (hbS s hs),
     hgT _ (hbT t ht)]
 
 theorem range_le_of_img_le₃ {X : Type} [Group X] (e : ↥(elementaryGroup Q) →* X)
@@ -143,7 +143,7 @@ theorem elementaryGroup_le_frames (h2 : (2 : F) ≠ 0) (hQ : (polarBilin Q).Nond
     Subgroup.mem_sup_right (eichler_mem_elemOn hx hy)
   have he₃ : P.e ∈ fr₃.perp := by
     refine mem_perp_of_fix fr₃ h2 ?_
-    rw [← h3, LinearEquiv.mul_apply, La_neg_one_of_mem_span fr₂ he₂, map_neg,
+    rw [← h3, mul_apply_eq_comp, La_neg_one_of_mem_span fr₂ he₂, map_neg,
       La_neg_one_of_mem_span fr₁ he₁, neg_neg]
   have hU : ∀ w, polar Q P.e w = 0 → eichler Q P.e w ∈ H := by
     intro w hw
@@ -161,7 +161,7 @@ theorem elementaryGroup_le_frames (h2 : (2 : F) ≠ 0) (hQ : (polarBilin Q).Nond
       rwa [smul_smul, inv_mul_cancel₀ h2, one_smul] at this
     have ht₀₃ : t₀ ∈ fr₃.perp := by
       refine mem_perp_of_fix fr₃ h2 ?_
-      rw [← h3, LinearEquiv.mul_apply, hb', La_neg_one_of_mem_perp fr₁ ht₀₁]
+      rw [← h3, mul_apply_eq_comp, hb', La_neg_one_of_mem_perp fr₁ ht₀₁]
     have hp₀ : polar Q P.e t₀ = 0 := polar_perp_of_mem_span fr₂ he₂ ht₀
     have hpt : polar Q P.e (t₂ + t₀) = 0 := polar_perp_of_mem_span fr₁ he₁ ht
     have hp₂ : polar Q P.e t₂ = 0 := by
@@ -178,7 +178,7 @@ theorem elementaryGroup_le_frames (h2 : (2 : F) ≠ 0) (hQ : (polarBilin Q).Nond
   have hs : Q u * s * 1 = 1 := by rw [hs_def, mul_inv_cancel₀ hu, mul_one]
   have hweyl : (eichler Q P.e (s • u) * eichler Q P.f ((1 : F) • u) * eichler Q P.e (s • u)) P.e =
       (-((1 : F) ^ 2 * Q u)) • P.f := by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, eichler_e_apply_e, eichler_f_apply_e P hup,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, eichler_e_apply_e, eichler_f_apply_e P hup,
       map_sub, map_add, map_smul, map_smul, eichler_e_apply_e, eichler_e_apply_a P hup,
       eichler_e_apply_f P hup]
     match_scalars

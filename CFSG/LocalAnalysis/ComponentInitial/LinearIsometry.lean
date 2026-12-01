@@ -23,8 +23,8 @@ variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
   inv_mem' {g} hg x y := by
     have h := hg (((g⁻¹ : LinearMap.GeneralLinearGroup R M) : M →ₗ[R] M) x)
       (((g⁻¹ : LinearMap.GeneralLinearGroup R M) : M →ₗ[R] M) y)
-    simp only [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Module.End.one_apply] at h
+    simp only [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      one_apply_eq_self] at h
     exact h.symm
 
 theorem mem_bilinIsometryGroup {B : LinearMap.BilinForm R M}

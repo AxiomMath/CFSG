@@ -17,7 +17,7 @@ section McL
 
 theorem PPair.false_McL {Lb : Type} [Group Lb] {s : NativeSporadic.Carrier .McL}
     {J : Subgroup (NativeSporadic.Carrier .McL)} {g : ↥J →* Lb}
-    [Finite (NativeSporadic.Carrier .McL)] (h : PPair s J g) : False := by
+    (h : PPair s J g) : False := by
   have hC : Nat.card (Subgroup.centralizer ({s} : Set (NativeSporadic.Carrier .McL))) ∣ 29160 := by
     rcases KFacts.K426Rest.mclThreeCentralizerCard s h.orderOf_s with h' | h'
     · exact dvd_of_eq h'
@@ -50,7 +50,7 @@ section J3
 
 theorem PPair.false_J3 {Lb : Type} [Group Lb] {s : NativeSporadic.Carrier .J3}
     {J : Subgroup (NativeSporadic.Carrier .J3)} {g : ↥J →* Lb}
-    [Finite (NativeSporadic.Carrier .J3)] (h : PPair s J g) : False := by
+    (h : PPair s J g) : False := by
   rcases Sec21.Item228CensusProof.j3ThreeCentralizerCard s h.orderOf_s with hC | hC
   · refine h.false_of_card_eq (B := 11) hC (by norm_num) (by norm_num) (by decide +kernel) ?_
     intro hc

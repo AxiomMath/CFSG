@@ -16,7 +16,7 @@ private def centralizer {R G W : Type*} [Semiring R] [Monoid G] [AddCommGroup W]
     rfl
   mul_mem' := by
     intro φ ψ hφ hψ g w
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [hψ g w, hφ g (ψ w)]
   inv_mem' := by
     intro φ hφ g w
@@ -69,12 +69,12 @@ private noncomputable def unitsToCentralizer {R G W : Type*} [Field R] [Monoid G
     have h : (((u⁻¹ : (EndRing ρ)ˣ) : EndRing ρ) * (u : EndRing ρ)) = 1 := by simp
     have hw := congrArg (fun e : EndRing ρ => e w) h
     show ((u⁻¹ : (EndRing ρ)ˣ) : EndRing ρ) ((u : EndRing ρ) w) = w
-    simpa only [Module.End.mul_apply, Module.End.one_apply] using hw
+    simpa only [mul_apply_eq_comp, one_apply_eq_self] using hw
   · intro w
     have h : ((u : EndRing ρ) * ((u⁻¹ : (EndRing ρ)ˣ) : EndRing ρ)) = 1 := by simp
     have hw := congrArg (fun e : EndRing ρ => e w) h
     show (u : EndRing ρ) (((u⁻¹ : (EndRing ρ)ˣ) : EndRing ρ) w) = w
-    simpa only [Module.End.mul_apply, Module.End.one_apply] using hw
+    simpa only [mul_apply_eq_comp, one_apply_eq_self] using hw
   · intro g' w
     have h := (u : EndRing ρ).map_smul
       (⟨ρ g', Algebra.subset_adjoin ⟨g', rfl⟩⟩ : spanAlg ρ) w
@@ -144,7 +144,7 @@ private noncomputable def conjCentralizer
   map_mul' φ ψ := by
     apply Subtype.ext
     ext w
-    simp [LinearEquiv.mul_apply, LinearEquiv.trans_apply]
+    simp [LinearEquiv.trans_apply]
 
 private theorem conjCentralizer_apply
     (ρ : Representation (ZMod 2) K W) (ρ' : Representation (ZMod 2) K' W')

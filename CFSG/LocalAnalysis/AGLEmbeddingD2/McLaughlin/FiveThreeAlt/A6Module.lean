@@ -22,7 +22,7 @@ theorem isInvariant_fixOn {ρ : Representation (ZMod 2) G W} {L H : Subgroup G}
     simpa using this
   have h1 := (mem_fixOn.mp hv).2 _ hl'
   have e : ρ l (ρ g v) = ρ g (ρ (g⁻¹ * l * g) v) := by
-    rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul,
+    rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul,
       show g * (g⁻¹ * l * g) = l * g by group]
   rw [e, h1]
 
@@ -47,7 +47,7 @@ theorem a6_commOn_quot [Finite G] [Finite W] (ρ : Representation (ZMod 2) G W)
       apply Subtype.ext
       apply hρ
       ext v
-      rw [Subgroup.coe_one, map_one, Module.End.one_apply]
+      rw [Subgroup.coe_one, map_one, one_apply_eq_self]
       exact (h k.2).2 v Submodule.mem_top
     rw [h1 a, h1 b]
   obtain ⟨B, hBA, hUinv, hLU, hBU, hbest, hquad, hmove, -⟩ :=
@@ -66,7 +66,7 @@ theorem a6_commOn_quot [Finite G] [Finite W] (ρ : Representation (ZMod 2) G W)
     apply hne
     have h1 : ⁅k, b⁆ ∈ ⁅L, B⁆ := Subgroup.commutator_mem_commutator hk hb
     rw [hbot, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
-    rw [← Module.End.mul_apply, ← map_mul, ← h1, map_mul, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, ← h1, map_mul, mul_apply_eq_comp]
   have hUU : commOn ρ L (commOn ρ L ⊤) = commOn ρ L ⊤ := commOn_commOn_eq hA2 hAN hLA
   have hcen := ms24_comm ρ hBN hLB hUU hquad
   have hbudU := two_pow_secCod_le hbest hcen
@@ -192,7 +192,7 @@ theorem a6_commOn_quot [Finite G] [Finite W] (ρ : Representation (ZMod 2) G W)
     have h1 := hcon ⟨k, Subgroup.mem_subgroupOf.mp hk⟩
     have h2 : Subgroup.inclusion hLH ⟨k, Subgroup.mem_subgroupOf.mp hk⟩ = k := Subtype.ext rfl
     have h3 := congrArg (fun u : (Module.End (ZMod 2) Q)ˣ => (u : Module.End (ZMod 2) Q) q) h1
-    simp only [hσL, MonoidHom.comp_apply, h2, Units.val_one, Module.End.one_apply] at h3
+    simp only [hσL, MonoidHom.comp_apply, h2, Units.val_one, one_apply_eq_self] at h3
     rw [hσu_apply] at h3
     exact h3
   have hσLinj : Function.Injective σL := by
@@ -300,7 +300,7 @@ theorem a6_commOn_quot [Finite G] [Finite W] (ρ : Representation (ZMod 2) G W)
       refine LinearMap.ext fun q => ?_
       induction q using Submodule.Quotient.induction_on with
       | H z =>
-        rw [Units.val_one, Module.End.one_apply, hσB, MonoidHom.comp_apply, hσu_apply, hσ,
+        rw [Units.val_one, one_apply_eq_self, hσB, MonoidHom.comp_apply, hσu_apply, hσ,
           secRep_mk]
         congr 1
         apply Subtype.ext

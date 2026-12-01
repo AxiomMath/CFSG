@@ -29,8 +29,8 @@ theorem ks222U4Odd : KS222U4Odd := by
   have : IsSimpleGroup L := eL.isSimpleGroup
   have h2L : 2 ∣ Nat.card L := by
     rw [Nat.card_congr eL.toEquiv]
-    apply dvd_of_one_le_padicValNat
-    rw [Item222Proof.padicValNat_card_projSU_four (by omega)]
+    apply dvd_of_one_le_multiplicity
+    rw [← Nat.padicValNat_def, Item222Proof.padicValNat_card_projSU_four (by omega)]
     omega
   have h3L : 3 ∣ Nat.card L := by
     have h27 : Nat.card (A ⊓ L : Subgroup G) ∣ Nat.card L := Subgroup.card_dvd_of_le inf_le_right

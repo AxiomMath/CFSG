@@ -129,8 +129,8 @@ theorem factor_trivial_pCore {U U' : Subrepresentation ρ} (h : U ⋖ U') {p : K
       rwa [inv_inv] at this
     have e : p = k * (k⁻¹ * p * k) * k⁻¹ := by group
     change factorRep U U' p (factorRep U U' k x) = factorRep U U' k x
-    rw [← Module.End.mul_apply, ← map_mul, e, mul_assoc, mul_assoc, inv_mul_cancel, mul_one,
-      map_mul, Module.End.mul_apply, hx _ hconj]
+    rw [← mul_apply_eq_comp, ← map_mul, e, mul_assoc, mul_assoc, inv_mul_cancel, mul_one,
+      map_mul, mul_apply_eq_comp, hx _ hconj]
   rcases factor_invariant_eq_bot_or_top h X hX with hbot | htop
   · exfalso
     obtain ⟨y, hy0, hy⟩ := exists_fixed_ne_zero_of_isPGroup (factorRep U U')

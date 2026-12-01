@@ -89,7 +89,7 @@ theorem outerCoreAt_innerDiag_of_toral
       _ = baseChangeGL ι h * (x * x) := by rw [h1, h2]
   obtain ⟨h, hhR, b', hb', hhx, hmapH, -, -⟩ :=
     G2_F4_E6_E8_rational_inner_diagonal_involution_fixed_p_components τ K L hτ hK Fr hFr hxR hx2
-  try rw [← hι] at hmapH
+  rw [← hι] at hmapH
   have hhG : h ∈ adjointGroup τ L := (Subgroup.mem_inf.1 hhR).1
   have hhN : h ∈ Subgroup.normalizer
       (((adjointGroup τ K).map (baseChangeGL ι) : Subgroup (ModGL τ L)) : Set (ModGL τ L)) := by

@@ -216,7 +216,7 @@ theorem case4_of_b42 (hIdent : AsB42Ident) {S : Type} [CommGroup S] [Finite S]
     obtain ⟨k, hk⟩ := hB.2.2.1.isPGroup.exists_card_eq
     have hrk' : rk ↥B = k := by
       rw [rk, hk]
-      exact padicValNat.prime_pow k
+      exact Nat.padicValNat_def.trans (Nat.multiplicity_prime_pow k)
     rw [hk, ← hrk', hrk]
   ·
     exfalso

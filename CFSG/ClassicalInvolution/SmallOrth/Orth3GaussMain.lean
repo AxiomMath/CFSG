@@ -76,7 +76,7 @@ theorem thetaHom_mul_comm (ab : AdaptedBasis Q g m) (hg2 : ∀ x, g (g x) = -x)
   have h := congrArg (fun M => thetaEnd ab M x)
     (Matrix.scalar_commute (n := Fin m) (QuadraticAlgebra.omega : GaussField F)
       (fun r => Commute.all _ r) (A : Matrix (Fin m) (Fin m) (GaussField F))).eq
-  simp only [map_mul, Module.End.mul_apply, thetaEnd_scalar_omega ab hg2] at h
+  simp only [map_mul, mul_apply_eq_comp, thetaEnd_scalar_omega ab hg2] at h
   exact h.symm
 
 theorem conj_thetaHom (ab : AdaptedBasis Q g m) {ν : V ≃ₗ[F] V}
@@ -88,13 +88,13 @@ theorem conj_thetaHom (ab : AdaptedBasis Q g m) {ν : V ≃ₗ[F] V}
   have hAA : A * conjTr (gaussSigma (F := F)) A = 1 := mul_eq_one_comm.mp hA
   have hν : ∀ w, ν w = thetaEnd ab A w := fun w => LinearMap.congr_fun hνA w
   have hmul : ∀ v, ν (thetaEnd ab (conjTr (gaussSigma (F := F)) A) v) = v := fun v => by
-    rw [hν, ← Module.End.mul_apply, ← map_mul, hAA, map_one]
+    rw [hν, ← mul_apply_eq_comp, ← map_mul, hAA, map_one]
     rfl
   have hinv : ∀ v, ν⁻¹ v = thetaEnd ab (conjTr (gaussSigma (F := F)) A) v := fun v => by
     show ν.symm v = _
     exact ν.symm_apply_eq.mpr (hmul v).symm
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hinv, hν, thetaHom_apply, thetaHom_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hinv, hν, thetaHom_apply, thetaHom_apply,
     hX', map_mul, map_mul]
   rfl
 
@@ -176,9 +176,9 @@ theorem oddCoreIn_centralizer_eq_bot_of_neg_one (hF : Nat.card F = 3)
     have h4 : thetaEnd ab A ^ 4 = 1 := by
       rw [hc, ← map_pow, ← map_pow, hc4, map_one, map_one]
     refine ⟨2, Subtype.ext (LinearEquiv.ext fun x => ?_)⟩
-    rw [Subgroup.coe_pow, LinearEquiv.coe_pow]
+    rw [Subgroup.coe_pow, FunLike.coe_pow_eq_iterate]
     have h5 := congrArg (fun φ : V →ₗ[F] V => φ x) h4
-    rw [← hνA, Module.End.coe_pow] at h5
+    rw [← hνA, FunLike.coe_pow_eq_iterate] at h5
     exact h5
 
 end Final

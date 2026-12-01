@@ -21,7 +21,7 @@ theorem z_ne_sq_of_complement {G : Type} [Group G] {z : G} {A : Subgroup G} (hz2
   have hgC : g ∈ A ⊔ zpowers z := by
     rw [hAz, mem_centralizer_singleton_iff]
     rw [← hg]
-    group
+    exact Commute.mul_right (Commute.refl g) (Commute.refl g)
   have hzA' : zpowers z ≤ centralizer (A : Set G) :=
     zpowers_le.2 (mem_centralizer_iff.2 fun a ha => mem_centralizer_singleton_iff.1 (hAH ha))
   obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_le_centralizer hzA' hgC

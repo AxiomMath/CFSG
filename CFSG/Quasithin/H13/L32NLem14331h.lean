@@ -90,7 +90,7 @@ theorem caseI_not_fix_alpha (X : CaseI T L V g D e) :
       group
     have e2 : D.π (h * v * h⁻¹) = ρk (ρh u₀) - ρh u₀ := by
       have h1 : ρk (ρh u₀) = ρh u₀ + D.π (h * v * h⁻¹) := by
-        rw [← LinearEquiv.mul_apply, e1, LinearEquiv.mul_apply, hu₀, map_add, hρh,
+        rw [← mul_apply_eq_comp, e1, mul_apply_eq_comp, hu₀, map_add, hρh,
           D.ρ_π _ v (V_le_U hv)]
       rw [h1]
       abel
@@ -234,7 +234,7 @@ theorem caseI_exists_y (X : CaseI T L V g D e) :
         intro w₁ w₂ h₁ h₂ e₁ e₂
         have : (⟨w₁ * w₂, Subgroup.mul_mem _ h₁ h₂⟩ : ↥(Subgroup.normalizer (fsuU T V : Set G))) =
             ⟨w₁, h₁⟩ * ⟨w₂, h₂⟩ := rfl
-        rw [this, map_mul, LinearEquiv.mul_apply, e₂, e₁]
+        rw [this, map_mul, mul_apply_eq_comp, e₂, e₁]
       have hψmul : ∀ {w₁ w₂ : G} (h₁ : w₁ ∈ l32nH T V) (h₂ : w₂ ∈ l32nH T V),
           ψ ⟨w₁ * w₂, (l32nH T V).mul_mem h₁ h₂⟩ = ψ ⟨w₁, h₁⟩ * ψ ⟨w₂, h₂⟩ := by
         intro w₁ w₂ h₁ h₂

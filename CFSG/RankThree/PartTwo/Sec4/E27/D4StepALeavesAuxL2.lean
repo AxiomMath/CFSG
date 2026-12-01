@@ -93,7 +93,8 @@ theorem g2_layer_even (P : D4Par n X σ) (hn : 2 ≤ n) (hev : Even n) {x : C0 �
   · rintro _ ⟨g, hg, rfl⟩
     have hg' : g ∈ Subgroup.centralizer ({z₁} : Set (adjointGroup .G2 (fixSubfield σ))) := hg
     rw [Subgroup.mem_centralizer_singleton_iff] at hg' ⊢
-    rw [← hxz, ← map_mul, ← map_mul, hg']
+    rw [← hxz]
+    exact Commute.map hg' (KFacts.trialityG2Incl σ hK)
   · rintro _ ⟨g, hg, rfl⟩
     rw [← gsub_eq_range_g2Incl σ hK]
     exact ⟨g, rfl⟩
@@ -140,7 +141,8 @@ theorem g2_layer_odd (P : D4Par n X σ) (hn : 2 ≤ n) (hodd : Odd n) {x : C0 σ
   · rintro _ ⟨g, hg, rfl⟩
     have hg' : g ∈ Subgroup.centralizer ({z₁} : Set (adjointGroup .G2 (fixSubfield σ))) := hg
     rw [Subgroup.mem_centralizer_singleton_iff] at hg' ⊢
-    rw [← hxz, ← map_mul, ← map_mul, hg']
+    rw [← hxz]
+    exact Commute.map hg' (KFacts.trialityG2Incl σ hK)
   · rintro _ ⟨g, hg, rfl⟩
     rw [← gsub_eq_range_g2Incl σ hK]
     exact ⟨g, rfl⟩

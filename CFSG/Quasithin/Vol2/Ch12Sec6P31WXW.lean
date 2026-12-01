@@ -261,12 +261,16 @@ theorem false_of_single_L3_three_dvd (hL : L3BorelFacts) {n : ℕ} (hn : 3 ≤ n
   obtain ⟨hZ, hcard, -, -, -⟩ := hL n hn Y X (Ts ⊓ X) hperf hX hSylX
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hv := P31NT.padicValNat_three_two_pow_sub_one hev (by omega)
-  have hv3 : 1 ≤ padicValNat 3 n := one_le_padicValNat_of_dvd (by omega) h3n
+  have hv3 : 1 ≤ padicValNat 3 n := by
+    rw [Nat.padicValNat_def]
+    exact one_le_multiplicity_of_dvd (by omega) h3n
   have hpos : 2 ^ n - 1 ≠ 0 := by
     have : 4 ≤ 2 ^ n := calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
-  have h9 : 3 ^ 2 ∣ 2 ^ n - 1 := (padicValNat_dvd_iff_le hpos).2 (by omega)
+  have h9 : 3 ^ 2 ∣ 2 ^ n - 1 := by
+    rw [Nat.padicValNat_def] at hv
+    exact (multiplicity_dvd_iff_le hpos).2 (by omega)
   have h3d : 3 ∣ 2 ^ n - 1 := (dvd_pow_self 3 (by norm_num)).trans h9
   have hg : Nat.gcd 3 (2 ^ n - 1) = 3 := Nat.gcd_eq_left h3d
   rw [hg] at hcard

@@ -58,7 +58,7 @@ private lemma eight70_not_isMulCommutative_of_alt5 {H : Subgroup G}
   have : IsMulCommutative ↥H := hcomm
   have hsimple : IsSimpleGroup ↥H := by
     obtain ⟨e⟩ := h
-    have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+    have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     exact e.isSimpleGroup
   have hp : (Nat.card ↥H).Prime := (Group.is_simple_iff_prime_card).mp hsimple
   rw [eight70_card_eq_sixty_of_alt5 h] at hp
@@ -151,7 +151,7 @@ private lemma eight70_normal_dichotomy {X X₁ X₂ N : Subgroup G}
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right).mpr ?_
     refine (le_inf (hX₂le.trans hNnorm) (hX₂le.trans hX₂norm)).trans ?_
     exact Subgroup.inf_normalizer_le_normalizer_inf
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hsimple₁ : IsSimpleGroup ↥X₁ := h₁.some.isSimpleGroup
   have hsimple₂ : IsSimpleGroup ↥X₂ := h₂.some.isSimpleGroup
   have hcases₁ : N ⊓ X₁ = ⊥ ∨ X₁ ≤ N := by
@@ -494,7 +494,7 @@ theorem eight70_member {D : Data G} {L X X₁ X₂ : Subgroup G} (hyp : Hyp869 D
   classical
   rcases hyp with ⟨hcase, hXL, hXQ, hnotthin⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hX₁le : X₁ ≤ X := hX₁
   have hX₂le : X₂ ≤ X := hX₂
   have hX₁norm : X ≤ Subgroup.normalizer (X₁ : Set G) :=
@@ -582,7 +582,7 @@ theorem eight70_member {D : Data G} {L X X₁ X₂ : Subgroup G} (hyp : Hyp869 D
     let N : Subgroup G := (Y ⊔ Q) ⊓ X
     have hLnormYQ : L ≤ Subgroup.normalizer ((Y ⊔ Q : Subgroup G) : Set G) :=
       (le_inf hLnormY hQnormL).trans
-        (inf_normalizer_le_normalizer_sup Y Q)
+        (Subgroup.inf_normalizer_le_normalizer_sup Y Q)
     have hNle : N ≤ X := inf_le_right
     have hXnormN : X ≤ Subgroup.normalizer (N : Set G) :=
       (le_inf (hXL.trans hLnormYQ) (Subgroup.le_normalizer)).trans
@@ -590,7 +590,7 @@ theorem eight70_member {D : Data G} {L X X₁ X₂ : Subgroup G} (hyp : Hyp869 D
     have hXnormQ : X ≤ Subgroup.normalizer (Q : Set G) := hXL.trans hQnormL
     have hded : N ⊔ Q = Y ⊔ Q := by
       have h := Subgroup.inf_sup_assoc_of_le (H := X) (K := Y ⊔ Q) (N := Q)
-        hXnormQ (le_sup_right : Q ≤ Y ⊔ Q)
+        (Subgroup.coe_mul_of_left_le_normalizer_right X Q hXnormQ) (le_sup_right : Q ≤ Y ⊔ Q)
       rw [hXQ, inf_eq_left.mpr hYQleL] at h
       exact h
     have hNne : N ≠ ⊥ := by
@@ -614,6 +614,7 @@ theorem eight70_member {D : Data G} {L X X₁ X₂ : Subgroup G} (hyp : Hyp869 D
           (QuotientGroup.mk'_surjective (Subgroup.center (UC22.Bar2 Y)))
       rw [hYbot] at hnt
       have : Subsingleton (UC22.Bar2 (⊥ : Subgroup G)) := by
+        change Subsingleton (Quotient (QuotientGroup.leftRel (CFSG.pCore 2 ↥(⊥ : Subgroup G))))
         infer_instance
       exact false_of_nontrivial_of_subsingleton (UC22.Bar2 (⊥ : Subgroup G))
     have hNnot : ¬ X ≤ N := by
@@ -682,7 +683,7 @@ theorem eight70_member {D : Data G} {L X X₁ X₂ : Subgroup G} (hyp : Hyp869 D
           exact sup_le hN₁ ((Subgroup.subgroupOf_eq_top.mp h).trans inf_le_left)
       have hmod : X₁ ⊔ (N ⊓ X₂) = N ⊓ (X₁ ⊔ X₂) := by
         have h := Subgroup.inf_sup_assoc_of_le (H := X₂) (K := N) (N := X₁)
-          (hX₂le.trans hX₁norm) hN₁
+          (Subgroup.coe_mul_of_left_le_normalizer_right X₂ X₁ (hX₂le.trans hX₁norm)) hN₁
         rwa [sup_comm (N ⊓ X₂) X₁, sup_comm X₂ X₁] at h
       have hNX₁ : N = X₁ := by
         calc N = N ⊓ X := by rw [inf_eq_left.mpr hNle]
@@ -714,7 +715,7 @@ theorem eight70_member {D : Data G} {L X X₁ X₂ : Subgroup G} (hyp : Hyp869 D
           exact sup_le ((Subgroup.subgroupOf_eq_top.mp h).trans inf_le_left) hN₂
       have hmod : X₂ ⊔ (N ⊓ X₁) = N ⊓ (X₁ ⊔ X₂) := by
         have h := Subgroup.inf_sup_assoc_of_le (H := X₁) (K := N) (N := X₂)
-          (hX₁le.trans hX₂norm) hN₂
+          (Subgroup.coe_mul_of_left_le_normalizer_right X₁ X₂ (hX₁le.trans hX₂norm)) hN₂
         rwa [sup_comm (N ⊓ X₁) X₂] at h
       have hNX₂ : N = X₂ := by
         calc N = N ⊓ X := by rw [inf_eq_left.mpr hNle]

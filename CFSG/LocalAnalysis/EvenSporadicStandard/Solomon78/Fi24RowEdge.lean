@@ -16,6 +16,7 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 section Edge
 
 
+set_option quotPrecheck false in
 local notation "W" => (LocalClass D24 tR ∩ LocalClass D24 xb)
 
 theorem mul_mem_JR_of_not_mem {x y : R} (hx : x ∉ JR) (hy : y ∉ JR) : x * y ∈ JR :=
@@ -61,11 +62,11 @@ theorem tR_mul_mem_JR_of_mem {p : R} (hp : p ∈ D24) : tR * p ∈ JR :=
   mul_mem_JR_of_not_mem tR_not_mem_JR (not_mem_JR_of_mem_D24 hp)
 
 theorem mem_CE_iff {x : R} : x ∈ CE ↔ x * (tR * xb) = (tR * xb) * x ∧ x ∈ JR := by
-  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem mem_LE_iff {x : R} :
     x ∈ Fi24.LE ↔ (x * (tR * xb) = (tR * xb) * x ∧ x ∈ JR) ∧ x * tR = tR * x := by
-  rw [Subgroup.mem_inf, mem_CE_iff, Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_inf, mem_CE_iff, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem tR_mul_mem_LE {p : R} (hp : p ∈ W) : tR * p ∈ Fi24.LE := by
   have hpT : p * tR = tR * p := hp.1.2.2

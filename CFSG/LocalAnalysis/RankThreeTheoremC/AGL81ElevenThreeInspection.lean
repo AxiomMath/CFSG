@@ -99,7 +99,7 @@ theorem not_trivOnW_of {M H L : Subgroup G} (hLM : L ≤ M) (hLn : (L.subgroupOf
   exact fun h => hbw (h w hw hwW)
 
 theorem altFive_quasisimple : CFSG.Open.IsQuasisimple (alternatingGroup (Fin 5)) := by
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hnc : ¬ IsMulCommutative (alternatingGroup (Fin 5)) := by
     rw [alternatingGroup.isMulCommutative_iff_card_le_three]
     simp

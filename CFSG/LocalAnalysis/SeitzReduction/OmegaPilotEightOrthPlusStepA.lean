@@ -97,7 +97,7 @@ theorem exists_map_eq_of_fixed (ι : K →+* F) {σ : F ≃+* F}
   have hent : ∀ i j, ∃ c : K, ι c = (A : Matrix (Fin 2) (Fin 2) F) i j := by
     intro i j
     have h := congrArg (fun X : SL(2, F) => (X : Matrix (Fin 2) (Fin 2) F) i j) hA
-    simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply] at h
+    simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply] at h
     exact (hfix _).1 h
   choose c hc using hent
   have hMA : ι.mapMatrix (Matrix.of c) = (A : Matrix (Fin 2) (Fin 2) F) := by
@@ -175,7 +175,7 @@ theorem leviFix_commute_of_scale (h₁₂ : P₁.Orth P₂) {H : Subgroup (V ≃
     exact k
   refine LinearEquiv.ext fun x => ?_
   have hx := inW_sub_uPart h₁₂ x
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, eq_sub_uPart_add (P₁ := P₁) (P₂ := P₂) x]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, eq_sub_uPart_add (P₁ := P₁) (P₂ := P₂) x]
   simp only [map_add]
   rw [hW _ hx, hW _ (gW _ hx)]
   congr 1

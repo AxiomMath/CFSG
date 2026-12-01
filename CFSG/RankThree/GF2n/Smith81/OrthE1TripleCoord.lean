@@ -213,7 +213,7 @@ section Forms
   carrier := {g | ∀ T, Qk κ (g T) = Qk κ T}
   one_mem' := fun _ => rfl
   mul_mem' := fun {a b} ha hb T => by
-    rw [LinearEquiv.mul_apply, ha, hb]
+    rw [mul_apply_eq_comp, ha, hb]
   inv_mem' := fun {a} ha T => by
     have h := ha (a.symm T)
     rw [LinearEquiv.apply_symm_apply] at h
@@ -330,19 +330,19 @@ theorem conjFlip_act0E (A : Matrix.SpecialLinearGroup (Fin 2) K) :
     conjFlip (act0E A) = act0E A := by
   rw [conjFlip_apply]
   ext T a b c
-  simp [act0E_apply, flipE_apply, tensor3Act0, LinearEquiv.mul_apply]
+  simp [act0E_apply, flipE_apply, tensor3Act0]
 
 theorem conjFlip_act1E (A : Matrix.SpecialLinearGroup (Fin 2) K) :
     conjFlip (act1E A) = act2E A := by
   rw [conjFlip_apply]
   ext T a b c
-  simp [act1E_apply, act2E_apply, flipE_apply, tensor3Act1, tensor3Act2, LinearEquiv.mul_apply]
+  simp [act1E_apply, act2E_apply, flipE_apply, tensor3Act1, tensor3Act2]
 
 theorem conjFlip_act2E (A : Matrix.SpecialLinearGroup (Fin 2) K) :
     conjFlip (act2E A) = act1E A := by
   rw [conjFlip_apply]
   ext T a b c
-  simp [act1E_apply, act2E_apply, flipE_apply, tensor3Act1, tensor3Act2, LinearEquiv.mul_apply]
+  simp [act1E_apply, act2E_apply, flipE_apply, tensor3Act1, tensor3Act2]
 
 theorem flipE_mem_Ok (κ : K) : (flipE : T3E K) ∈ Ok κ := by
   intro T

@@ -72,6 +72,7 @@ theorem y_fusion_A
       refine (mem_inf.mp (hC _ (mem_inf.mpr ⟨D.toG_mem s,
         mem_centralizer_singleton_iff.mpr ?_⟩))).1
       rw [hsrc] at hs
+      show D.toG s * D.toG (SE.invRep 6) = D.toG (SE.invRep 6) * D.toG s
       rw [← map_mul, ← map_mul, hs]
     have h30 := D.img_conj hA (by rw [hsrc, htgt]; exact hgu) hgC (k := 30) (by norm_num)
     rw [hz, show Fus.yIX.elt (· * ·) 30 = SE.gen 0 by decide] at h30
@@ -108,6 +109,7 @@ theorem false_of_aZ_B
       refine (mem_inf.mp (hC _ (mem_inf.mpr ⟨D.toG_mem s,
         mem_centralizer_singleton_iff.mpr ?_⟩))).1
       rw [hsrc] at hs
+      show D.toG s * D.toG (SE.invRep 4) = D.toG (SE.invRep 4) * D.toG s
       rw [← map_mul, ← map_mul, hs]
     have hz : Fus.bIZ.img (· * ·) (D.fusQ Fus.bIZ g) 30 =
         Fus.evalW (· * ·) (D.fusQ Fus.bIZ g) [1, 2, 1, 2] := by

@@ -307,10 +307,10 @@ private theorem expE_eq_fixSub
       Nat.card A * Nat.card (fixSub A) := Nat.mul_le_mul_left _ hle_card
   have hEq : Nat.card A * Nat.card (expE ζ hζ E) = 3 ^ 4 :=
     le_antisymm (h3 ▸ hprod_le) hE4
-  have hApos : 0 < Nat.card A :=
-    Nat.pos_of_dvd_of_pos (by
-      have h := Subgroup.card_dvd_of_le hAS
-      rw [card_range_modelHomE6, show (81 : ℕ) = 3 ^ 4 by norm_num] at h) (by norm_num)
+  have hApos : 0 < Nat.card A := by
+    have h := Subgroup.card_dvd_of_le hAS
+    rw [card_range_modelHomE6, show (81 : ℕ) = 3 ^ 4 by norm_num] at h
+    exact Nat.pos_of_dvd_of_pos h (by norm_num)
   have hcards : Nat.card (expE ζ hζ E) = Nat.card (fixSub A) :=
     Nat.mul_left_cancel hApos (hEq.trans h3.symm)
   exact AddSubgroup.eq_of_le_of_card_ge hle (le_of_eq hcards.symm)

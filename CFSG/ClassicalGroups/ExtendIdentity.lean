@@ -45,7 +45,7 @@ include hPW in
 theorem extLin_mul (g h : W →ₗ[K] W) : extLin hPW (g * h) = extLin hPW g * extLin hPW h := by
   refine LinearMap.ext fun v => ?_
   obtain ⟨p, hp, w, hw, rfl⟩ := exists_add_eq hPW v
-  rw [Module.End.mul_apply, extLin_add hPW _ hp hw, extLin_add hPW _ hp hw]
+  rw [mul_apply_eq_comp, extLin_add hPW _ hp hw, extLin_add hPW _ hp hw]
   have hh : ((h ⟨w, hw⟩ : W) : V) ∈ W := (h ⟨w, hw⟩).2
   rw [extLin_add hPW g hp hh]
   rfl

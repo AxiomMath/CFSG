@@ -121,7 +121,7 @@ theorem step1515L325Image_of
   have hAbN : (A.subgroupOf L).map π ≤ Subgroup.normalizer (Rb : Set (↥L ⧸ θ)) := by
     refine le_trans ?_ (le_normalizer_inSubgroup_theta _)
     rintro _ ⟨b, hb, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hab, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, hab, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (hD.commute (Subgroup.mem_subgroupOf.mp hb) haAL.1)
   have hAR : A ≤ Subgroup.normalizer (R : Set G) :=

@@ -44,11 +44,13 @@ theorem s16c6_derInf_fixes {F : Type} [Field F] [Finite F] {ι : Type} [Fintype 
   have hfixQ : ∀ g : Q, (g : GL ι F) ∈ F07.DerInf Q → cc g = 1 := by
     intro g hg
     let χD : ↥(F07.DerInf Q) →* F := χ.comp (Subgroup.inclusion hDerQ)
-    have : Group.IsPerfect ↥(F07.DerInf Q) :=
+    have hPerf : Group.IsPerfect ↥(F07.DerInf Q) :=
       CFSG.RankThreeCoreUniqueness.Helpers.finite_perfectResidualOf_isPerfect Q
     have hsub : Subsingleton χD.toHomUnits.range := by
-      have : Group.IsPerfect χD.toHomUnits.range := Group.IsPerfect.range χD.toHomUnits
-      infer_instance
+      have : Group.IsPerfect χD.toHomUnits.range := by
+        let := hPerf
+        exact Group.IsPerfect.range χD.toHomUnits
+      exact Group.IsPerfect.subsingleton_of_isMulCommutative
     have h1 : (⟨χD.toHomUnits ⟨g, hg⟩, ⟨⟨g, hg⟩, rfl⟩⟩ : χD.toHomUnits.range) = 1 :=
       Subsingleton.elim _ _
     have h2 : χD.toHomUnits ⟨g, hg⟩ = 1 := congrArg Subtype.val h1

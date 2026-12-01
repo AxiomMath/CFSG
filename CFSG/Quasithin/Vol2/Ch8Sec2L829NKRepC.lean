@@ -30,7 +30,7 @@ theorem nk_exists_covering_bot {W : Type} [AddCommGroup W] [Module (ZMod 2) W] [
     rintro rfl
     apply bot_ne_top_of_ne_zero ρ hx
     rw [← hc0, ← hcn]
-    all_goals rfl
+    rfl
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn
   obtain ⟨h1, h2⟩ := hc 0
   rw [Fin.castSucc_zero, hc0] at h1 h2

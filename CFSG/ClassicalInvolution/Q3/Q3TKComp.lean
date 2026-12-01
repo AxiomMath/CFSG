@@ -30,7 +30,7 @@ theorem commute_of_component_of_member {Y G F : Type} [Group Y] [Finite Y] [Grou
     intro y hy
     rw [hEdef] at hy
     obtain ⟨B, rfl⟩ := hy
-    rw [hCdef, Subgroup.mem_centralizer_singleton_iff, MonoidHom.comp_apply, ← hjτ, ← map_mul,
+    rw [hCdef, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, MonoidHom.comp_apply, ← hjτ, ← map_mul,
       ← map_mul, hΦτ]
   have hET : E ≤ T := by
     intro y hy

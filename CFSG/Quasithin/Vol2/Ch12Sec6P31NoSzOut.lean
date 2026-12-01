@@ -82,30 +82,30 @@ theorem exists_odd_normal_le [Finite Y]
     ∃ D : Subgroup Y, D.Normal ∧ D ≤ E₀ ∧ D ≠ ⊥ ∧ Odd (Nat.card D) := by
   classical
   obtain ⟨m, hm⟩ := hsolv.solvable
-  have hex : ∃ n, derivedSeries ↥E₀ n = ⊥ := ⟨m, hm⟩
+  have hex : ∃ n, Subgroup.derivedSeries ↥E₀ n = ⊥ := ⟨m, hm⟩
   set k := Nat.find hex with hk
   have hk0 : k ≠ 0 := by
     intro h0
-    have h1 : derivedSeries ↥E₀ 0 = ⊥ := by
+    have h1 : Subgroup.derivedSeries ↥E₀ 0 = ⊥ := by
       have := Nat.find_spec hex
       rwa [← hk, h0] at this
-    rw [derivedSeries_zero] at h1
+    rw [Subgroup.derivedSeries_zero] at h1
     apply hne
     have : Nat.card ↥E₀ = 1 := by
       rw [← Subgroup.card_top (G := ↥E₀), h1, Subgroup.card_bot]
     exact (Subgroup.card_eq_one).1 this
   obtain ⟨j, hj⟩ := Nat.exists_eq_succ_of_ne_zero hk0
-  have hjne : derivedSeries ↥E₀ j ≠ ⊥ := Nat.find_min hex (by omega)
-  have hjsucc : derivedSeries ↥E₀ (j + 1) = ⊥ := by
+  have hjne : Subgroup.derivedSeries ↥E₀ j ≠ ⊥ := Nat.find_min hex (by omega)
+  have hjsucc : Subgroup.derivedSeries ↥E₀ (j + 1) = ⊥ := by
     have := Nat.find_spec hex
     rwa [← hk, hj] at this
-  set D' : Subgroup ↥E₀ := derivedSeries ↥E₀ j with hD'
+  set D' : Subgroup ↥E₀ := Subgroup.derivedSeries ↥E₀ j with hD'
   set D : Subgroup Y := D'.map E₀.subtype with hD
   have hDE : D ≤ E₀ := Subgroup.map_subtype_le D'
   have hcomm : ∀ a ∈ D, ∀ b ∈ D, a * b = b * a := by
     rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     have h1 : ⁅a, b⁆ ∈ ⁅D', D'⁆ := Subgroup.commutator_mem_commutator ha hb
-    have h2 : ⁅D', D'⁆ = ⊥ := by rw [← derivedSeries_succ]; exact hjsucc
+    have h2 : ⁅D', D'⁆ = ⊥ := by rw [← Subgroup.derivedSeries_succ]; exact hjsucc
     rw [h2, Subgroup.mem_bot] at h1
     have := (commutatorElement_eq_one_iff_mul_comm).1 h1
     exact congrArg Subtype.val this

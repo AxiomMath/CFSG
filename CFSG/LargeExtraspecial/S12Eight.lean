@@ -87,7 +87,7 @@ theorem eq_of_agree_CXbar12 {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
   have hK := CXbar12_inf_fixSub12_eq_bot haQ hne hn ht htA
   have hmem : c⁻¹ * c' ∈ S.CXbar12 g ⊓ S.fixSub12 (commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt)) := by
     refine ⟨(S.CXbar12 g).mul_mem ((S.CXbar12 g).inv_mem hc) hc', fun w hw => ?_⟩
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, ← h w hw, ← LinearEquiv.mul_apply,
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, ← h w hw, ← mul_apply_eq_comp,
       ← Subgroup.coe_mul, inv_mul_cancel]
     rfl
   rw [hK, mem_bot] at hmem
@@ -173,7 +173,7 @@ theorem fixSpace_sq_eq_of_pow_three {z : S.O} (hz3 : z ^ 3 = 1) {v : S.Qt}
     (hv : ((z ^ 2 : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v) :
     (z : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v := by
   have e3 : ((z ^ 3 : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v := by rw [hz3]; rfl
-  rw [pow_succ', Subgroup.coe_mul, LinearEquiv.mul_apply, hv] at e3
+  rw [pow_succ', Subgroup.coe_mul, mul_apply_eq_comp, hv] at e3
   exact e3
 
 theorem fixSpace_eq_bot_or_isReducible12 {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
@@ -198,16 +198,16 @@ theorem fixSpace_eq_bot_or_isReducible12 {g : G} (haQ : g * S.z * g⁻¹ ∈ S.Q
         have hzm : z * S.ρ m = S.ρ m * z := by
           calc z * S.ρ m = S.ρ m * ((S.ρ m)⁻¹ * z * (S.ρ m)⁻¹⁻¹) := by group
             _ = S.ρ m * z := by rw [h]
-        rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, hzm, Subgroup.coe_mul,
-          LinearEquiv.mul_apply, hv']
+        rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, hzm, Subgroup.coe_mul,
+          mul_apply_eq_comp, hv']
       ·
         have hzm : z * S.ρ m = S.ρ m * z ^ 2 := by
           calc z * S.ρ m = S.ρ m * ((S.ρ m)⁻¹ * z * (S.ρ m)⁻¹⁻¹) := by group
             _ = S.ρ m * z ^ 2 := by rw [h]
         have hz2v : ((z ^ 2 : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v := by
-          rw [pow_two, Subgroup.coe_mul, LinearEquiv.mul_apply, hv', hv']
-        rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, hzm, Subgroup.coe_mul,
-          LinearEquiv.mul_apply, hz2v]
+          rw [pow_two, Subgroup.coe_mul, mul_apply_eq_comp, hv', hv']
+        rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, hzm, Subgroup.coe_mul,
+          mul_apply_eq_comp, hz2v]
 
 end Setting
 

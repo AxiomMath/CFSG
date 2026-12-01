@@ -135,7 +135,7 @@ theorem not_isScalar_of_not_mem_zpowers {c e : V ≃ₗ[ZMod 2] V} (_hc3 : order
           ⟨⟨w, hw⟩, rfl⟩
         have h1 := hex x
         rw [hx, h, OrderThreeSplitting.toV_omega_sq_smul, hx] at h1
-        rw [pow_two, LinearEquiv.mul_apply]
+        rw [pow_two, mul_apply_eq_comp]
         exact h1
   obtain ⟨i, hi⟩ := key
   refine Subgroup.mem_zpowers_iff.2 ⟨i, LinearEquiv.ext fun v => ?_⟩
@@ -267,7 +267,7 @@ theorem toV_pow_apply {c : V ≃ₗ[ZMod 2] V} {hc : c.toLinearMap ^ 3 = 1} {x :
   induction k generalizing w with
   | zero => rfl
   | succ k ih =>
-    rw [pow_succ, Units.val_mul, Module.End.mul_apply, ih, hx, pow_succ, LinearEquiv.mul_apply]
+    rw [pow_succ, Units.val_mul, mul_apply_eq_comp, ih, hx, pow_succ, mul_apply_eq_comp]
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem pow_eq_one_of_restrict {c : V ≃ₗ[ZMod 2] V} {hc : c.toLinearMap ^ 3 = 1} {x : V ≃ₗ[ZMod 2] V}
@@ -313,7 +313,7 @@ private theorem fixes_movedSpace_of_commute (hQ : (QuadraticMap.polarBilin Q).No
   have hBl := hermForm_separatingLeft (c := c.toLinearMap) (hc := hc3') hQ hq
   have hcomm : eL * gL = gL * eL := by
     refine Units.ext (LinearMap.ext fun w => toV_injective ?_)
-    rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply, heL, hgL, hgL, heL]
+    rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, heL, hgL, hgL, heL]
     exact (DFunLike.congr_fun hge _).symm
   have hgLr : gL ^ r = 1 := pow_eq_one_of_restrict hgL hgr
   have heL3 : eL ^ 3 = 1 := pow_eq_one_of_restrict heL he3

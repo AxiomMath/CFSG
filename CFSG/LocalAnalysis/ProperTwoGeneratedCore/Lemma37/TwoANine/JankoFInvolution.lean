@@ -131,7 +131,7 @@ theorem F₁_le_comap :
   refine ⟨u, ⟨huF, mem_centralizer_singleton_iff.mpr ?_⟩, rfl⟩
   have hc : u * someLift e tbar = someLift e tbar * u :=
     Subtype.ext (mem_centralizer_singleton_iff.mp hut)
-  rw [← proj_someLift e tbar, ← map_mul, hc, map_mul]
+  rw [commute_iff_eq, ← proj_someLift e tbar, ← map_mul, hc, map_mul]
 
 theorem card_F₁ : Nat.card (F e ⊓ centralizer ({t e} : Set G) : Subgroup G) = 24 := by
   set W : Subgroup G := ((Fbar ⊓ centralizer ({tbar} : Set (alternatingGroup (Fin 9)))).comap

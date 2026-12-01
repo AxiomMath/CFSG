@@ -118,7 +118,7 @@ theorem lu_facts_828 (hLU : HLU82) (hcard : Mathieu.StmtH13Card) (hyp : Hyp7_0_2
       have hn3 : n = 3 := by
         rw [← hU3]
         unfold rk
-        rw [hn, padicValNat.prime_pow]
+        rw [hn, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
       have h4 : 4 ≤ Nat.card ↥(fixV (autOn (ch82A (fsuV T I) h) (fsuV T I))) := by
         have hUV : ch82U (fsuV T I) h ≤ fsuV T I := inf_le_left
         rw [hfix, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hUV).toEquiv, hn, hn3]

@@ -40,7 +40,7 @@ theorem fj_pi_not_mem_of_perfect_fix (hQ : Q.Nondegenerate)
     · apply Subtype.ext
       rw [coe_simAct, ha]
       ext v
-      simp [LinearEquiv.mul_apply, LinearEquiv.neg_apply, map_neg]
+      simp [LinearEquiv.neg_apply, map_neg]
   have ha1 : (γ : V ≃ₗ[ZMod 3] V) ≠ 1 := by
     intro ha
     apply hσ1

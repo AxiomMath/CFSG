@@ -199,7 +199,8 @@ theorem rAV_eq_of_card {A : Subgroup (MulAut V)} {n a c : ℕ} (hV : Nat.card V 
     rw [hc, hV, show n = c + (n - c) by omega, pow_add] at h
     exact Nat.eq_of_mul_eq_mul_left (by positivity) h
   unfold rAV rk rkIdx
-  rw [ha, hidx, padicValNat.prime_pow, padicValNat.prime_pow]
+  rw [ha, hidx, Nat.padicValNat_def, Nat.padicValNat_def, Nat.multiplicity_prime_pow,
+      Nat.multiplicity_prime_pow]
 
 omit [Finite V] in
 theorem map_congr_symm_map {W : Type} [CommGroup W] (e : V ≃* W) (X : Subgroup (MulAut V)) :

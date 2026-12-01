@@ -184,7 +184,7 @@ theorem kerPsi_mem_ker {y : ↥(Subgroup.centralizer ({xB} : Set B))} {e : ↥fi
     (he : (e : ↥(Subgroup.centralizer ({xB} : Set B))) * y = y * e) :
     Multiplicative.toAdd (kerPsi e) ∈
       LinearMap.ker (wAct (phi0 (coordOf rStar)) (jbarToKv (centralizerXBHom y)) - 1) := by
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, kerPsi_fixed he, Module.End.one_apply, sub_self]
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, kerPsi_fixed he, one_apply_eq_self, sub_self]
 
 theorem card_ker_inf_centralizer_le (y : ↥(Subgroup.centralizer ({xB} : Set B))) :
     Nat.card ↥((fiveHom.ker ⊓ Subgroup.centralizer {y} :

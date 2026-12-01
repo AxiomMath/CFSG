@@ -13,7 +13,7 @@ namespace S1421NS
 theorem hom_units_int_eq_one_of_isPerfect {K : Type*} [Group K] [Group.IsPerfect K]
     (f : K →* ℤˣ) (k : K) : f k = 1 := by
   have : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have : Subsingleton f.range := inferInstance
+  have : Subsingleton f.range := Group.IsPerfect.subsingleton_of_isMulCommutative
   exact congrArg Subtype.val (Subsingleton.elim (⟨f k, k, rfl⟩ : f.range) 1)
 
 theorem range_le_alternatingGroup_of_isPerfect {K : Type*} [Group K] [Group.IsPerfect K]
@@ -26,6 +26,7 @@ theorem eq_bot_or_eq_alternatingGroup_of_normal {P : Subgroup (Equiv.Perm (Fin 5
     (hPn : P.Normal) (hP : P ≤ alternatingGroup (Fin 5)) :
     P = ⊥ ∨ P = alternatingGroup (Fin 5) := by
   have hn : (P.subgroupOf (alternatingGroup (Fin 5))).Normal := hPn.subgroupOf _
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (P.subgroupOf (alternatingGroup (Fin 5))) with
     h | h
   · left

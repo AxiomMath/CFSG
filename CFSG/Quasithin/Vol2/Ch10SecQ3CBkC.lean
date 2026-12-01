@@ -34,10 +34,11 @@ theorem eq_of_two_pow_mul_odd {a b m m' : ℕ} (hm : Odd m) (hm' : Odd m')
     (h : 2 ^ a * m = 2 ^ b * m') : a = b := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h1 := congrArg (padicValNat 2) h
-  rwa [padicValNat.mul (pow_ne_zero _ two_ne_zero) hm.pos.ne',
-    padicValNat.mul (pow_ne_zero _ two_ne_zero) hm'.pos.ne', padicValNat.prime_pow,
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hm.not_two_dvd_nat,
-    padicValNat.eq_zero_of_not_dvd hm'.not_two_dvd_nat, add_zero, add_zero] at h1
+  rw [Nat.padicValNat_def, Nat.padicValNat_def] at h1
+  rwa [Nat.multiplicity_mul (pow_ne_zero _ two_ne_zero) hm.pos.ne',
+    Nat.multiplicity_mul (pow_ne_zero _ two_ne_zero) hm'.pos.ne', Nat.multiplicity_prime_pow,
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hm.not_two_dvd_nat,
+    multiplicity_eq_zero_of_not_dvd hm'.not_two_dvd_nat, add_zero, add_zero] at h1
 
 theorem eq_top_of_isPGroup_quot [Finite G] {X : Subgroup G} (hperf : ⁅X, X⁆ = X)
     (N : Subgroup X) [N.Normal] (h : IsPGroup 2 (↥X ⧸ N)) : N = ⊤ := by

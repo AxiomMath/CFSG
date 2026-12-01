@@ -45,9 +45,12 @@ theorem ly_hhobs
   obtain ⟨hp3, τ, y, s, hy, hτ, hy3, hs, hyτ, hsτ, hys⟩ := LyN1.ly_n1 hY hp2 hb hR₀ hpg
   refine ⟨hp3, ?_⟩
   obtain ⟨e⟩ := id hY
-  let e1 : Y ≃* CFSG.Sporadic.Ly.J := e.trans CFSG.Sporadic.Ly.lyEquivJ
-  obtain ⟨x, s₀, hx3, hs7, hax, has, hxs, E, hE5, hEx, z, hzE, hzx⟩ := LyHH.hh_obstruction
-  have hord2 : orderOf (e1.symm CFSG.Sporadic.Ly.a) = 2 := by
+  let e1 : Y ≃* CFSG.Sporadic.Ly.J Certificates.certificate3085.lySeed :=
+    e.trans (CFSG.Sporadic.Ly.lyEquivJ Certificates.certificate3085.lySeed)
+  obtain ⟨x, s₀, hx3, hs7, hax, has, hxs, E, hE5, hEx, z, hzE, hzx⟩ :=
+    LyHH.hh_obstruction
+  have hord2 :
+      orderOf (e1.symm (CFSG.Sporadic.Ly.a Certificates.certificate3085.lySeed)) = 2 := by
     rw [MulEquiv.orderOf_eq]
     exact CFSG.Sporadic.Ly.orderOf_a
   have hord3 : orderOf (e1.symm x) = 3 := by rw [MulEquiv.orderOf_eq]; exact hx3
@@ -56,6 +59,7 @@ theorem ly_hhobs
     (by simpa only [map_mul] using congrArg e1.symm hax.symm)
     (by simpa only [map_mul] using congrArg e1.symm has.symm)
     (by simpa only [map_mul] using congrArg e1.symm hxs)
-  exact @carry Y CFSG.Sporadic.Ly.J _ inferInstance e1 b y g x hy hg E hE5 hEx z hzE hzx
+  exact @carry Y (CFSG.Sporadic.Ly.J Certificates.certificate3085.lySeed) _ inferInstance e1
+    b y g x hy hg E hE5 hEx z hzE hzx
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.LyObs

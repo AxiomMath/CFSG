@@ -85,7 +85,7 @@ theorem eq_one_of_commute_conj {Q : Type} [Group Q] (hperf : commutator Q = ⊤)
         calc b⁻¹ * a⁻¹ * (φ a * φ b) = b⁻¹ * (a⁻¹ * φ a) * φ b := by group
           _ = a⁻¹ * φ a * b⁻¹ * φ b := by rw [hca]
           _ = a⁻¹ * φ a * (b⁻¹ * φ b) := by group) }
-  have hker : commutator Q ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hker : commutator Q ≤ f.ker := Group.Abelianization.commutator_le_ker f
   rw [hperf] at hker
   ext q
   have hq : f q = 1 := hker (Subgroup.mem_top q)
@@ -140,7 +140,7 @@ theorem le_pCoreOf_of_central {G : Type} [Group G] {L A : Subgroup G} (hAL : A �
   have hA : commutator ↥A = ⊤ := by
     apply Subgroup.map_injective A.subtype_injective
     rw [Subgroup.map_subtype_commutator, hAperf, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have hker : commutator ↥A ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hker : commutator ↥A ≤ f.ker := Group.Abelianization.commutator_le_ker f
   rw [hA] at hker
   intro a ha
   have h1 : f ⟨a, ha⟩ = 1 := hker (Subgroup.mem_top _)

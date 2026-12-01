@@ -332,7 +332,7 @@ theorem y443_closure : Subgroup.closure (Set.range y443Gen) = ⊤ := by
   intro x _
   exact PresentedGroup.generated_by _ _ (fun j => Subgroup.subset_closure (Set.mem_range_self j)) x
 
-theorem M_nontrivial_elementary_three_rank_four [Nontrivial M] :
+theorem M_nontrivial_elementary_three_rank_four (hM : Nontrivial M) :
     ∃ E : Subgroup M, IsElemAbelian 3 E ∧ Nat.card E = 3 ^ 4 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hG : commutator Y443 ≠ ⊥ := by
@@ -382,9 +382,9 @@ theorem M_nontrivial_central_quotient_exclusion {G : Type} [Group G] [Finite G]
   refine ⟨fun e => ?_⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have := hnt
-  have : Nontrivial M := e.injective.nontrivial
+  have hntM : Nontrivial M := e.injective.nontrivial
   have : Finite M := Finite.of_equiv _ e.toEquiv
-  obtain ⟨E, hE, hcard⟩ := M_nontrivial_elementary_three_rank_four
+  obtain ⟨E, hE, hcard⟩ := M_nontrivial_elementary_three_rank_four hntM
   have h4 : 4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup M) := le_pRank (by norm_num) le_top hE hcard
   rw [← pRank_top_eq_of_mulEquiv (by norm_num) e] at h4
   have h3 := pRank_quotient_le_three (by norm_num)

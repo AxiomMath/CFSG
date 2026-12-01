@@ -45,7 +45,7 @@ theorem inv_mul_zMat_mul_inv_transpose [CharP F 2] {A : Matrix (Fin 2) (Fin 2) F
   rw [hinv]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [zMat, Matrix.mul_apply, Fin.sum_univ_two, Matrix.transpose_apply]
+    simp [zMat, Matrix.mul_apply, Fin.sum_univ_two]
   linear_combination (-t * β) * h2
 
 @[expose] noncomputable def zElt (α β : F) : StatedSp 2 F :=
@@ -201,7 +201,7 @@ theorem thirtyTwo_dvd_card_centralizer (hF : Nat.card F = 4) (s : StatedProj (St
       refine ⟨e.symm w, ?_, by simp⟩
       rw [Subgroup.mem_centralizer_singleton_iff] at hw
       rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-      rw [hs', ← map_mul, ← map_mul, hw]
+      exact hw.map e.symm
   rw [← hmap, Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective]
   exact h
 

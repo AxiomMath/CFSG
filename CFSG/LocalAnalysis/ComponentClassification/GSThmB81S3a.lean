@@ -118,7 +118,7 @@ theorem exists_four_of_le_kernel {Q₀ : Subgroup H} (hQ₀ : IsPGroup 2 Q₀)
   set K := Y9 h ⊓ centralizer ({d.b * d.z} : Set H) with hK
   have hbK : d.b ∈ K := by
     refine mem_inf.mpr ⟨P_le_Y9 h d.b_mem_P, mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [mul_assoc, ← d.b_comm_z, ← mul_assoc]
+    rw [commute_iff_eq, mul_assoc, ← d.b_comm_z, ← mul_assoc]
   have hb2 : IsPGroup 2 ((zpowers d.b).subgroupOf K) :=
     (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, d.b_ord, pow_one])).comap_subtype
   obtain ⟨R₀, hR₀⟩ := hb2.exists_le_sylow

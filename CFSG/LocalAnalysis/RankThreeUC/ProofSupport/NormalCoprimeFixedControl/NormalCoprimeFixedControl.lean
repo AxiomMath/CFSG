@@ -43,7 +43,7 @@ theorem fixed_of_normalizing_pGroup_fixed
         left_inv := fun r => by ext; simp [mul_assoc]
         right_inv := fun r => by ext; simp [mul_assoc] }
     refine (Fintype.sum_equiv c _ _ (fun r => ?_))
-    simp only [c, Equiv.coe_fn_mk, ← LinearEquiv.mul_apply, ← map_mul]
+    simp only [c, Equiv.coe_fn_mk, ← mul_apply_eq_comp, ← map_mul]
     congr 2
     simp [mul_assoc]
   have hbot : LinearMap.ker s = ⊥ := by

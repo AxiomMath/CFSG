@@ -33,6 +33,7 @@ theorem ncard_uClass_mul_card (P : Subgroup G) [Finite P] (g : G) :
     ext x
     rw [MulAction.mem_stabilizer_iff, hsmul, Subgroup.mem_subgroupOf,
       Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
+    exact Iff.rfl
   have h := (MulAction.stabilizer P g).index_mul_card
   rw [MulAction.index_stabilizer, horb, hstab, ← Subgroup.inf_subgroupOf_left,
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv] at h

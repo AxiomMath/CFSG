@@ -31,11 +31,11 @@ theorem mem_pCoreOf_of_toModO2_eq_one {H J : Subgroup G} (hJH : J ≤ H) {j : �
 omit [Finite G] in
 theorem subsingleton_of_isSolvable_of_isPerfect {X : Type*} [Group X] (hs : Group.IsSolvable X)
     (hp : Group.IsPerfect X) : Subsingleton X := by
-  have hall : ∀ n, derivedSeries X n = ⊤ := by
+  have hall : ∀ n, Subgroup.derivedSeries X n = ⊤ := by
     intro n
     induction n with
     | zero => rfl
-    | succ n ih => rw [derivedSeries_succ, ih]; exact hp.commutator_eq_top
+    | succ n ih => rw [Subgroup.derivedSeries_succ, ih]; exact hp.commutator_eq_top
   obtain ⟨n, hn⟩ := (Group.isSolvable_def X).mp hs
   rw [hall n] at hn
   refine ⟨fun a b => ?_⟩
@@ -108,8 +108,10 @@ theorem solvRad_dichotomy (h36 : Vol2Native.A36CoreForSQTKCat) :
           exact Group.isSolvable_of_surjective (f := e.toMonoidHom) e.surjective
         obtain ⟨hperf, -, a, b, hab⟩ := hcomp.1
         have hsub := subsingleton_of_isSolvable_of_isPerfect hs hperf
-        exact hab (Subsingleton.elim (α := ↥(modO2Image (Subgroup.centralizer ({w} : Set G)) J) ⧸
-          Subgroup.center ↥(modO2Image (Subgroup.centralizer ({w} : Set G)) J)) _ _)
+        have hsub' : Subsingleton (↥(modO2Image (Subgroup.centralizer ({w} : Set G)) J) ⧸
+            Subgroup.center ↥(modO2Image (Subgroup.centralizer ({w} : Set G)) J)) :=
+          @Quotient.instSubsingletonQuotient _ (QuotientGroup.leftRel _) hsub
+        exact hab (hsub'.elim (a * b) (b * a))
       · exact h
     · right
       obtain ⟨p, hp, hp3, -, ⟨e⟩, -⟩ := h3

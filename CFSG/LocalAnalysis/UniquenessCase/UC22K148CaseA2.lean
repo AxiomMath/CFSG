@@ -22,10 +22,10 @@ theorem apply_eq_self_of_odd_of_fixes_sub {s : G} (hs : Odd (orderOf s)) {v : V}
     induction k with
     | zero => simp
     | succ k ih =>
-      rw [pow_succ', map_mul, Module.End.mul_apply, ih, map_add, map_nsmul, h, succ_nsmul, hx]
+      rw [pow_succ', map_mul, mul_apply_eq_comp, ih, map_add, map_nsmul, h, succ_nsmul, hx]
       abel
   have h1 := hpow (orderOf s)
-  rw [pow_orderOf_eq_one, map_one, Module.End.one_apply, left_eq_add] at h1
+  rw [pow_orderOf_eq_one, map_one, one_apply_eq_self, left_eq_add] at h1
   obtain ⟨j, hj⟩ := hs
   rw [hj, add_nsmul, one_nsmul, two_mul, add_nsmul, ← nsmul_add, two_nsmul_eq_zero', nsmul_zero,
     zero_add] at h1
@@ -37,7 +37,7 @@ theorem eq_one_of_fixes_commOn (hρ : Function.Injective ρ) {X : Subgroup G} {x
   apply hρ
   rw [map_one]
   refine LinearMap.ext fun v => ?_
-  rw [Module.End.one_apply]
+  rw [one_apply_eq_self]
   exact apply_eq_self_of_odd_of_fixes_sub hodd (hfix _ (sub_mem_commOn hx Submodule.mem_top))
 
 theorem commOn_sup_top_le (X Y : Subgroup G) :
@@ -55,14 +55,14 @@ theorem commOn_sup_top_le (X Y : Subgroup G) :
     | mul x y _ _ hx hy =>
       intro v
       have e : ρ (x * y) v - v = (ρ x (ρ y v) - ρ y v) + (ρ y v - v) := by
-        rw [map_mul, Module.End.mul_apply]
+        rw [map_mul, mul_apply_eq_comp]
         abel
       rw [e]
       exact add_mem (hx _) (hy _)
     | inv x _ hx =>
       intro v
       have e : ρ x⁻¹ v - v = -(ρ x (ρ x⁻¹ v) - ρ x⁻¹ v) := by
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
         abel
       rw [e]
       exact neg_mem (hx _)
@@ -133,8 +133,8 @@ theorem commute_of_rank_two [Finite G] [Finite V] (hρ : Function.Injective ρ)
   intro y hy
   have h1 : ρ y (ρ x v - v) - (ρ x v - v) ∈ commOn ρ Q₁ ⊤ := by
     have e : ρ y (ρ x v - v) - (ρ x v - v) = (ρ x (ρ y v) - ρ y v) - (ρ x v - v) := by
-      rw [map_sub, ← Module.End.mul_apply (ρ y), ← map_mul, ← hxy x hx y hy, map_mul,
-        Module.End.mul_apply]
+      rw [map_sub, ← mul_apply_eq_comp (ρ y), ← map_mul, ← hxy x hx y hy, map_mul,
+        mul_apply_eq_comp]
     rw [e]
     exact sub_mem (sub_mem_commOn hx Submodule.mem_top) (sub_mem_commOn hx Submodule.mem_top)
   have h2 : ρ y (ρ x v - v) - (ρ x v - v) ∈ commOn ρ Q₂ ⊤ := sub_mem_commOn hy Submodule.mem_top
@@ -147,8 +147,8 @@ theorem finrank_commOn_conj (Q : Subgroup G) (d : G) :
       Module.finrank (ZMod 2) ↥(commOn ρ Q ⊤) := by
   have hinj : Function.Injective (ρ d) := fun v w h => by
     have := congrArg (ρ d⁻¹) h
-    rwa [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply,
-      ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] at this
+    rwa [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self,
+      ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] at this
   have e : commOn ρ (Q.map (MulAut.conj d).toMonoidHom) ⊤ = (commOn ρ Q ⊤).map (ρ d) := by
     simp only [commOn]
     rw [Submodule.map_span]
@@ -158,15 +158,15 @@ theorem finrank_commOn_conj (Q : Subgroup G) (d : G) :
     · rintro ⟨_, ⟨q, hq, rfl⟩, u, -, rfl⟩
       refine ⟨ρ q (ρ d⁻¹ u) - ρ d⁻¹ u, ⟨q, hq, ρ d⁻¹ u, Submodule.mem_top, rfl⟩, ?_⟩
       change ρ d (ρ q (ρ d⁻¹ u) - ρ d⁻¹ u) = ρ (d * q * d⁻¹) u - u
-      rw [map_sub, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply,
-        ← Module.End.mul_apply (ρ d) (ρ d⁻¹), ← map_mul, mul_inv_cancel, map_one,
-        Module.End.one_apply]
+      rw [map_sub, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+        ← mul_apply_eq_comp (ρ d) (ρ d⁻¹), ← map_mul, mul_inv_cancel, map_one,
+        one_apply_eq_self]
     · rintro ⟨_, ⟨q, hq, u, -, rfl⟩, rfl⟩
       refine ⟨_, ⟨q, hq, rfl⟩, ρ d u, Submodule.mem_top, ?_⟩
       change ρ d (ρ q u - u) = ρ (d * q * d⁻¹) (ρ d u) - ρ d u
-      rw [map_sub, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply,
-        ← Module.End.mul_apply (ρ d⁻¹) (ρ d), ← map_mul, inv_mul_cancel, map_one,
-        Module.End.one_apply]
+      rw [map_sub, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+        ← mul_apply_eq_comp (ρ d⁻¹) (ρ d), ← map_mul, inv_mul_cancel, map_one,
+        one_apply_eq_self]
   rw [e]
   exact (Submodule.equivMapOfInjective (ρ d) hinj (commOn ρ Q ⊤)).finrank_eq.symm
 

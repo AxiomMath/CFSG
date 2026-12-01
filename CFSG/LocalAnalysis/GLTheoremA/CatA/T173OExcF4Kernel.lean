@@ -29,95 +29,97 @@ def minorDetZ (a b c : Fin Tag.F4.rank → ℤ) (j : Fin Tag.F4.rank) : ℤ :=
 def cofactorZ (a b c : Fin Tag.F4.rank → ℤ) : Fin Tag.F4.rank → ℤ :=
   fun j => (-1 : ℤ) ^ j.val * minorDetZ a b c j
 
+set_option backward.isDefEq.respectTransparency false in
 def f4LongRootsP : List ({x : Fin Tag.F4.rank → ℤ // IsLongRoot x}) :=
   [  ⟨(![0,1,0,0] : Fin Tag.F4.rank → ℤ), by
     change ∃ w : WeylGroup .F4, w • (Pi.single i0 1) = (![0,1,0,0] : Fin Tag.F4.rank → ℤ)
-    exact ⟨simple .F4 i0 * simple .F4 i1, by simp; decide⟩⟩,
+    exact ⟨simple .F4 i0 * simple .F4 i1, by simp only [mul_smul, simple_smul]; decide +kernel⟩⟩,
   ⟨(![0,1,2,0] : Fin Tag.F4.rank → ℤ), by
     change ∃ w : WeylGroup .F4, w • (Pi.single i0 1) = (![0,1,2,0] : Fin Tag.F4.rank → ℤ)
-    exact ⟨simple .F4 i2 * simple .F4 i0 * simple .F4 i1, by simp; decide⟩⟩,
+    exact ⟨simple .F4 i2 * simple .F4 i0 * simple .F4 i1, by simp only [mul_smul, simple_smul]; decide +kernel⟩⟩,
   ⟨(![0,1,2,2] : Fin Tag.F4.rank → ℤ), by
     change ∃ w : WeylGroup .F4, w • (Pi.single i0 1) = (![0,1,2,2] : Fin Tag.F4.rank → ℤ)
     exact ⟨simple .F4 i3 * simple .F4 i2 * simple .F4 i0 * simple .F4 i1,
-      by simp; decide⟩⟩,
+      by simp only [mul_smul, simple_smul]; decide +kernel⟩⟩,
   ⟨(![1,0,0,0] : Fin Tag.F4.rank → ℤ), by
     change ∃ w : WeylGroup .F4, w • (Pi.single i0 1) = (![1,0,0,0] : Fin Tag.F4.rank → ℤ)
     exact ⟨1, by simp; decide⟩⟩,
   ⟨(![1,1,0,0] : Fin Tag.F4.rank → ℤ), by
     change ∃ w : WeylGroup .F4, w • (Pi.single i0 1) = (![1,1,0,0] : Fin Tag.F4.rank → ℤ)
-    exact ⟨simple .F4 i1, by simp; decide⟩⟩,
+    exact ⟨simple .F4 i1, by rw [simple_smul]; decide +kernel⟩⟩,
   ⟨(![1,1,2,0] : Fin Tag.F4.rank → ℤ), by
     change ∃ w : WeylGroup .F4, w • (Pi.single i0 1) = (![1,1,2,0] : Fin Tag.F4.rank → ℤ)
-    exact ⟨simple .F4 i2 * simple .F4 i1, by simp; decide⟩⟩,
+    exact ⟨simple .F4 i2 * simple .F4 i1, by simp only [mul_smul, simple_smul]; decide +kernel⟩⟩,
   ⟨(![1,1,2,2] : Fin Tag.F4.rank → ℤ), by
     change ∃ w : WeylGroup .F4, w • (Pi.single i0 1) = (![1,1,2,2] : Fin Tag.F4.rank → ℤ)
-    exact ⟨simple .F4 i3 * simple .F4 i2 * simple .F4 i1, by simp; decide⟩⟩,
+    exact ⟨simple .F4 i3 * simple .F4 i2 * simple .F4 i1, by simp only [mul_smul, simple_smul]; decide +kernel⟩⟩,
   ⟨(![1,2,2,0] : Fin Tag.F4.rank → ℤ), by
     change ∃ w : WeylGroup .F4, w • (Pi.single i0 1) = (![1,2,2,0] : Fin Tag.F4.rank → ℤ)
-    exact ⟨simple .F4 i1 * simple .F4 i2 * simple .F4 i1, by simp; decide⟩⟩,
+    exact ⟨simple .F4 i1 * simple .F4 i2 * simple .F4 i1, by simp only [mul_smul, simple_smul]; decide +kernel⟩⟩,
   ⟨(![1,2,2,2] : Fin Tag.F4.rank → ℤ), by
     change ∃ w : WeylGroup .F4, w • (Pi.single i0 1) = (![1,2,2,2] : Fin Tag.F4.rank → ℤ)
     exact ⟨simple .F4 i3 * simple .F4 i1 * simple .F4 i2 * simple .F4 i1,
-      by simp; decide⟩⟩,
+      by simp only [mul_smul, simple_smul]; decide +kernel⟩⟩,
   ⟨(![1,2,4,2] : Fin Tag.F4.rank → ℤ), by
     change ∃ w : WeylGroup .F4, w • (Pi.single i0 1) = (![1,2,4,2] : Fin Tag.F4.rank → ℤ)
     exact ⟨simple .F4 i2 * simple .F4 i3 * simple .F4 i1 * simple .F4 i2 * simple .F4 i1,
-      by simp; decide⟩⟩,
+      by simp only [mul_smul, simple_smul]; decide +kernel⟩⟩,
   ⟨(![1,3,4,2] : Fin Tag.F4.rank → ℤ), by
     change ∃ w : WeylGroup .F4, w • (Pi.single i0 1) = (![1,3,4,2] : Fin Tag.F4.rank → ℤ)
     exact ⟨simple .F4 i1 * simple .F4 i2 * simple .F4 i3 * simple .F4 i1 * simple .F4 i2 *
         simple .F4 i1,
-      by simp; decide⟩⟩,
+      by simp only [mul_smul, simple_smul]; decide +kernel⟩⟩,
   ⟨(![2,3,4,2] : Fin Tag.F4.rank → ℤ), by
     change ∃ w : WeylGroup .F4, w • (Pi.single i0 1) = (![2,3,4,2] : Fin Tag.F4.rank → ℤ)
     exact ⟨simple .F4 i0 * simple .F4 i1 * simple .F4 i2 * simple .F4 i3 * simple .F4 i1 *
         simple .F4 i2 * simple .F4 i1,
-      by simp; decide⟩⟩]
+      by simp only [mul_smul, simple_smul]; decide +kernel⟩⟩]
 
+set_option backward.isDefEq.respectTransparency false in
 def f4ShortRootsP : List ({x : Fin Tag.F4.rank → ℤ // IsShortRoot x}) :=
   [  ⟨(![0,0,0,1] : Fin Tag.F4.rank → ℤ), by
     change ∃ w : WeylGroup .F4, w • (Pi.single i3 1) = (![0,0,0,1] : Fin Tag.F4.rank → ℤ)
     exact ⟨1, by simp; decide⟩⟩,
   ⟨(![0,0,1,0] : Fin Tag.F4.rank → ℤ), by
     change ∃ w : WeylGroup .F4, w • (Pi.single i3 1) = (![0,0,1,0] : Fin Tag.F4.rank → ℤ)
-    exact ⟨simple .F4 i3 * simple .F4 i2, by simp; decide⟩⟩,
+    exact ⟨simple .F4 i3 * simple .F4 i2, by simp only [mul_smul, simple_smul]; decide +kernel⟩⟩,
   ⟨(![0,0,1,1] : Fin Tag.F4.rank → ℤ), by
     change ∃ w : WeylGroup .F4, w • (Pi.single i3 1) = (![0,0,1,1] : Fin Tag.F4.rank → ℤ)
-    exact ⟨simple .F4 i2, by simp; decide⟩⟩,
+    exact ⟨simple .F4 i2, by rw [simple_smul]; decide +kernel⟩⟩,
   ⟨(![0,1,1,0] : Fin Tag.F4.rank → ℤ), by
     change ∃ w : WeylGroup .F4, w • (Pi.single i3 1) = (![0,1,1,0] : Fin Tag.F4.rank → ℤ)
-    exact ⟨simple .F4 i3 * simple .F4 i1 * simple .F4 i2, by simp; decide⟩⟩,
+    exact ⟨simple .F4 i3 * simple .F4 i1 * simple .F4 i2, by simp only [mul_smul, simple_smul]; decide +kernel⟩⟩,
   ⟨(![0,1,1,1] : Fin Tag.F4.rank → ℤ), by
     change ∃ w : WeylGroup .F4, w • (Pi.single i3 1) = (![0,1,1,1] : Fin Tag.F4.rank → ℤ)
-    exact ⟨simple .F4 i1 * simple .F4 i2, by simp; decide⟩⟩,
+    exact ⟨simple .F4 i1 * simple .F4 i2, by simp only [mul_smul, simple_smul]; decide +kernel⟩⟩,
   ⟨(![0,1,2,1] : Fin Tag.F4.rank → ℤ), by
     change ∃ w : WeylGroup .F4, w • (Pi.single i3 1) = (![0,1,2,1] : Fin Tag.F4.rank → ℤ)
-    exact ⟨simple .F4 i2 * simple .F4 i1 * simple .F4 i2, by simp; decide⟩⟩,
+    exact ⟨simple .F4 i2 * simple .F4 i1 * simple .F4 i2, by simp only [mul_smul, simple_smul]; decide +kernel⟩⟩,
   ⟨(![1,1,1,0] : Fin Tag.F4.rank → ℤ), by
     change ∃ w : WeylGroup .F4, w • (Pi.single i3 1) = (![1,1,1,0] : Fin Tag.F4.rank → ℤ)
     exact ⟨simple .F4 i3 * simple .F4 i0 * simple .F4 i1 * simple .F4 i2,
-      by simp; decide⟩⟩,
+      by simp only [mul_smul, simple_smul]; decide +kernel⟩⟩,
   ⟨(![1,1,1,1] : Fin Tag.F4.rank → ℤ), by
     change ∃ w : WeylGroup .F4, w • (Pi.single i3 1) = (![1,1,1,1] : Fin Tag.F4.rank → ℤ)
-    exact ⟨simple .F4 i0 * simple .F4 i1 * simple .F4 i2, by simp; decide⟩⟩,
+    exact ⟨simple .F4 i0 * simple .F4 i1 * simple .F4 i2, by simp only [mul_smul, simple_smul]; decide +kernel⟩⟩,
   ⟨(![1,1,2,1] : Fin Tag.F4.rank → ℤ), by
     change ∃ w : WeylGroup .F4, w • (Pi.single i3 1) = (![1,1,2,1] : Fin Tag.F4.rank → ℤ)
     exact ⟨simple .F4 i2 * simple .F4 i0 * simple .F4 i1 * simple .F4 i2,
-      by simp; decide⟩⟩,
+      by simp only [mul_smul, simple_smul]; decide +kernel⟩⟩,
   ⟨(![1,2,2,1] : Fin Tag.F4.rank → ℤ), by
     change ∃ w : WeylGroup .F4, w • (Pi.single i3 1) = (![1,2,2,1] : Fin Tag.F4.rank → ℤ)
     exact ⟨simple .F4 i1 * simple .F4 i2 * simple .F4 i0 * simple .F4 i1 * simple .F4 i2,
-      by simp; decide⟩⟩,
+      by simp only [mul_smul, simple_smul]; decide +kernel⟩⟩,
   ⟨(![1,2,3,1] : Fin Tag.F4.rank → ℤ), by
     change ∃ w : WeylGroup .F4, w • (Pi.single i3 1) = (![1,2,3,1] : Fin Tag.F4.rank → ℤ)
     exact ⟨simple .F4 i2 * simple .F4 i1 * simple .F4 i2 * simple .F4 i0 * simple .F4 i1 *
         simple .F4 i2,
-      by simp; decide⟩⟩,
+      by simp only [mul_smul, simple_smul]; decide +kernel⟩⟩,
   ⟨(![1,2,3,2] : Fin Tag.F4.rank → ℤ), by
     change ∃ w : WeylGroup .F4, w • (Pi.single i3 1) = (![1,2,3,2] : Fin Tag.F4.rank → ℤ)
     exact ⟨simple .F4 i3 * simple .F4 i2 * simple .F4 i1 * simple .F4 i2 * simple .F4 i0 *
         simple .F4 i1 * simple .F4 i2,
-      by simp; decide⟩⟩]
+      by simp only [mul_smul, simple_smul]; decide +kernel⟩⟩]
 
 abbrev toF4 (v : Fin 4 → ℤ) : Fin Tag.F4.rank → ℤ := fun i => v i
 

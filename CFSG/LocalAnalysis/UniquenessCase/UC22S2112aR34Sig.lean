@@ -88,13 +88,13 @@ theorem uc22s2112r34_not_isL3EpsOdd17 {Y : Type} [Group Y] [Finite Y] {p : ℕ} 
   have : Fact p.Prime := ⟨hp⟩
   have hle := CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.pRank_top_le_factorization
     (A := Y) hp
-  rw [Nat.factorization_def _ hp] at hle
+  rw [Nat.factorization_def _ hp, ← Nat.padicValNat_def] at hle
   rintro (h | h)
   · have hc : Nat.card Y = ordA 2 (p ^ 1) := (h.card_eq_lieOrd (by norm_num)).trans rfl
-    rw [hc, CFSG.ClassicalInvolution.RouteD.TWR.v_ordA2 one_pos] at hle
+    rw [hc, CFSG.ClassicalInvolution.RouteD.TWR.v_ordA2 (p := p) Nat.one_pos] at hle
     omega
   · have hc : Nat.card Y = ordTwistedA 2 (p ^ 1) := (h.card_eq_lieOrd (by norm_num)).trans rfl
-    rw [hc, CFSG.ClassicalInvolution.RouteD.TWR.v_ordTA2 one_pos] at hle
+    rw [hc, CFSG.ClassicalInvolution.RouteD.TWR.v_ordTA2 (p := p) Nat.one_pos] at hle
     omega
 
 theorem uc22s2112r34_not_isReeOver17 {Y : Type} [Group Y] {q : ℕ}

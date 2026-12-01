@@ -11,14 +11,14 @@ open Subgroup CFSG.RankThree.CentralExtension CFSG.Blueprint.NativeSporadic
 
 @[expose] def HNFiveLocalInterface : Prop :=
   ∃ (H Q : Subgroup (Carrier .HN)) (hQH : Q ≤ H) (_ : (Q.subgroupOf H).Normal)
-    (_ : Module (ZMod 5) (Additive (Abelianization Q)))
+    (_ : Module (ZMod 5) (Additive (Group.Abelianization Q)))
     (R : Subgroup (H ⧸ Q.subgroupOf H)) (_ : R.Normal),
     (∃ P : Sylow 5 (Carrier .HN), (P : Subgroup (Carrier .HN)) ≤ H) ∧ (∀ q ∈ Q, q ^ 5 = 1) ∧
     center Q = commutator Q ∧ Nat.card (center Q) = 5 ∧
     (∀ P : Sylow 5 (H ⧸ Q.subgroupOf H), IsCyclic P) ∧ (Nat.card R).Coprime 5 ∧
     (∀ h : H, (h : H ⧸ Q.subgroupOf H) ∈ R → ∀ z ∈ center Q, conjOnNormal hQH h z = z) ∧
     (∃ h : H, (h : H ⧸ Q.subgroupOf H) ∈ R ∧
-      ∀ q : Q, Abelianization.of (conjOnNormal hQH h q) = (Abelianization.of q)⁻¹) ∧
+      ∀ q : Q, Group.Abelianization.of (conjOnNormal hQH h q) = (Group.Abelianization.of q)⁻¹) ∧
     Module.finrank (ZMod 5) (conjInvariantAltForms 5 hQH R) = 1
 
 theorem hnFiveKernelTrivial_of_interface (hI : HNFiveLocalInterface) : HNFiveKernelTrivial := by

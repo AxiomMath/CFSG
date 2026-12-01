@@ -3,8 +3,6 @@ module
 public import CFSG.RankThree.OrthogonalInvolutions.Basic
 public import CFSG.RankThree.PartOne.K159H.O3Basic
 
-set_option linter.unusedSectionVars false
-
 public noncomputable section
 
 namespace CFSG.RankThree.PartOne.K159H
@@ -127,7 +125,7 @@ theorem rEl_eq_phi_upper (qA : QuadraticForm K A) (hab : coordIdx a ≠ coordIdx
   · simp only [Prod.fst_sub, Prod.fst_add, Pi.sub_apply, Pi.add_apply, Prod.smul_fst, Pi.smul_apply, hypVec_fst,
       smul_eq_mul, phi_fst, phiFun]
     by_cases ca : c = a
-    · rw [ca]; simp [*]; try ring
+    · rw [ca]; simp [*]; ring
     by_cases cb : c = b
     · rw [cb]; simp [*]
     by_cases cas : c = a.swap
@@ -163,7 +161,7 @@ theorem rEl_eq_phi_lower (qA : QuadraticForm K A) (hab : coordIdx a ≠ coordIdx
     by_cases ca : c = a
     · rw [ca]; simp [*]
     by_cases cb : c = b
-    · rw [cb]; simp [*]; try ring
+    · rw [cb]; simp [*]; ring
     by_cases cas : c = a.swap
     · rw [cas]; simp [*]
       linear_combination (-(t * v.1 b.swap)) * h2
@@ -194,12 +192,14 @@ theorem PhiE_apply (hab : coordIdx a ≠ coordIdx b) (g : SL(2, K)) (v : (Fin r 
     rw [PhiE_apply, Matrix.SpecialLinearGroup.coe_one, phi_one]
     rfl
   map_mul' g h := LinearEquiv.ext fun v => by
-    rw [PhiE_apply, Matrix.SpecialLinearGroup.coe_mul, phi_mul hab, LinearEquiv.mul_apply, PhiE_apply, PhiE_apply]
+    rw [PhiE_apply, Matrix.SpecialLinearGroup.coe_mul, phi_mul hab, mul_apply_eq_comp, PhiE_apply, PhiE_apply]
     rfl
 
+omit [CharP K 2] in
 theorem PhiH_apply (hab : coordIdx a ≠ coordIdx b) (g : SL(2, K)) (v : (Fin r ⊕ Fin r → K) × A) :
     PhiH hab g v = phi a b g.1 v := rfl
 
+omit [CharP K 2] in
 theorem PhiH_injective (hab : coordIdx a ≠ coordIdx b) : Function.Injective (PhiH (K := K) (A := A) hab) := by
   have h1 : a ≠ b := ne_of_coordIdx' hab
   have h1' : b ≠ a := h1.symm

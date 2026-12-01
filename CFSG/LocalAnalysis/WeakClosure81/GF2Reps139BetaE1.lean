@@ -31,7 +31,7 @@ theorem centralizer_eq_bot_of_cost_one {M : Type} [CommGroup M] [Finite M]
     obtain ⟨m, hm⟩ : ∃ m : M, m ≠ 1 := exists_ne 1
     have h' : (0 : Module.End (ZMod 2) (Additive M)) = 1 := Subtype.ext_iff.mp h
     have h2 := congrArg (fun f : Module.End (ZMod 2) (Additive M) => f (Additive.ofMul m)) h'
-    rw [LinearMap.zero_apply, Module.End.one_apply] at h2
+    rw [LinearMap.zero_apply, one_apply_eq_self] at h2
     exact hm (Additive.ofMul.injective h2.symm)
   let e : w1369E hM2 K := ⟨w1369LinHom hM2 c, w1369_linHom_mem_E hM2 hcomm⟩
   have : Finite (Module.End (ZMod 2) (Additive M)) :=

@@ -85,7 +85,7 @@ theorem slTwoToStatedProj_injective (hd : 3 ≤ d) :
   have h := hentry (Sum.inl i) (Sum.inl j)
   simp only [fromBlocks_apply₁₁, Sum.inl.injEq, h1] at h
   rw [h]
-  simp [one_apply]
+  simp [Matrix.one_apply]
 
 end BlockEmbedding
 

@@ -151,7 +151,7 @@ theorem le_pointRadical_of_isPGroup (hq : q.polarBilin.Nondegenerate)
       (g : V ≃ₗ[ZMod 2] V) ((h : V ≃ₗ[ZMod 2] V) v - polar q ((h : V ≃ₗ[ZMod 2] V) v) b • a) -
         polar q ((g : V ≃ₗ[ZMod 2] V) ((h : V ≃ₗ[ZMod 2] V) v -
           polar q ((h : V ≃ₗ[ZMod 2] V) v) b • a)) b • a
-    rw [map_sub, map_smul, hPa g g.2, LinearEquiv.mul_apply, polar_sub_left, polar_smul_left,
+    rw [map_sub, map_smul, hPa g g.2, mul_apply_eq_comp, polar_sub_left, polar_smul_left,
       hab]
     simp only [smul_eq_mul, mul_one, sub_smul]
     abel
@@ -224,10 +224,10 @@ theorem le_pointRadical_of_isPGroup (hq : q.polarBilin.Nondegenerate)
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp h1
     refine Submodule.mem_span_singleton.mpr ⟨c, ?_⟩
     have hyy : ∀ x, y (y⁻¹ x) = x := fun x => by
-      rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+      rw [← mul_apply_eq_comp, mul_inv_cancel]
       rfl
     have e : g (y w) - y w = y ((y⁻¹ * g * y) w - w) := by
-      rw [map_sub, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hyy]
+      rw [map_sub, mul_apply_eq_comp, mul_apply_eq_comp, hyy]
     rw [e, ← hc, map_smul, hya]
   have hWF : W = perp q F := eq_perp_of_invariant hq hF hdim (fun w hw => hw.1) hWne hWinv
   intro g hg

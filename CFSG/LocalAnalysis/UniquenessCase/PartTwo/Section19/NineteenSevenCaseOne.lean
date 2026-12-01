@@ -184,7 +184,7 @@ theorem nineteen_seven_case_one_gamma15_eq_rk_wTil (D : Data G) {V₀ V : Subgro
   have h0 : V₀ ≠ ⊥ := by
     intro h
     have h1 : mSub V₀ = 0 := by
-      rw [h, mSub, rk]
+      rw [h, mSub, rk, Nat.padicValNat_def]
       simp
     have h2 := hS.ctx.hyp.big
     omega
@@ -661,7 +661,7 @@ theorem nineteen_seven_four_le_gamma15 (D : Data G) {V₀ V : Subgroup G} {p : �
     CFSG.QuasithinUnique.B42A57.card_ge_sixteen_of_order_five hsq' _ hpsi5 hpsine
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).1
     (CFSG.QuasithinUnique.B42A57.isPGroup_two (W := ↥(wTil V₀ V hV L)) hsq')
-  rw [rk, hk, padicValNat.prime_pow]
+  rw [rk, hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rw [hk] at hcard
   by_contra h
   push Not at h

@@ -141,7 +141,7 @@ private lemma torus_commutes (hd : D4qVertexOneData Q Z K H f)
       (s.ρ (Subgroup.inclusion le_sup_left k) w) =
     s.ρ (Subgroup.inclusion le_sup_left k)
       (s.ρ (Subgroup.inclusion le_sup_right h) w)
-  simpa [map_mul, LinearEquiv.mul_apply] using h1
+  simpa [map_mul, mul_apply_eq_comp] using h1
 
 private lemma exists_e_H (hf : 2 ≤ f) (hd : D4qVertexOneData Q Z K H f)
     (hd' : D4qVertexOneData Q' Z' K' H' f) (s : SecRep (K ⊔ H) Z Q W)

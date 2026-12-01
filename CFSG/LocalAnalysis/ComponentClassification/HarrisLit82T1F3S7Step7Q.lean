@@ -131,7 +131,7 @@ theorem S7Config.card_inf_Q_le_two (hI : S7Inputs) (h : S7Config G z L) {S : Sub
   have hτz₁ : τ * d.z₁ = d.z₁ * τ :=
     commute_of_mem_coreActionKernel hS.isPGroup hτS hτK d.hz₁S d.hz₁L
   have hτzz₁ : τ ∈ centralizer ({z * d.z₁} : Set G) := by
-    rw [mem_centralizer_singleton_iff]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq]
     have hτz' : τ * z = z * τ := mem_centralizer_singleton_iff.mp hτz
     rw [← mul_assoc, hτz', mul_assoc, hτz₁, mul_assoc]
   have hτK' : τ ∈ coreActionKernel (L.map (MulAut.conj ρ).toMonoidHom) :=

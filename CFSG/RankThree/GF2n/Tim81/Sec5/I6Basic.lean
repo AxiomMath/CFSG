@@ -90,7 +90,7 @@ private theorem commutator_zpowers_le_subgroupOfSubW {V H : Subgroup G}
   · have hzero : ofW hW ⟨⁅b ^ k, e⁆,
         mem_commutator_xOf (z := (⟨b ^ k, hbkH⟩ : ↥H)) (w := eW)⟩ = 0 := by
       refine hrep.symm.trans ?_
-      rw [h1, map_one ψ, map_one (repW hW ψ), Module.End.one_apply, sub_self]
+      rw [h1, map_one ψ, map_one (repW hW ψ), one_apply_eq_self, sub_self]
     rw [hzero]
     simp
   · refine Submodule.mem_map.mpr ⟨ofW hW eW, (mem_subW_iff hW).mpr he, ?_⟩
@@ -318,7 +318,7 @@ theorem commutator_commutator_eq_one (h : RootHyp M V) (hS : Sec45Shape M V H h�
   have hex_apply : ex (ex (ofW hW wW)) = ofW hW wW := by
     have h := congrArg (fun e : Module.End (ZMod 2)
         (Additive (IntMod (Tim79a.xOf V H) hW)) => e (ofW hW wW)) hex_sq
-    simpa [Module.End.mul_apply, Module.End.one_apply] using h
+    simpa [mul_apply_eq_comp, one_apply_eq_self] using h
   have hcw_eq : ofW hW cW = ex (ofW hW wW) - ofW hW wW := by
     change ofW hW cW = repW hW ψ (ψ (piK V H z)) (ofW hW wW) - ofW hW wW
     rw [repW_apply_piK_sub]

@@ -87,9 +87,9 @@ theorem card_range_inf_centralizer_le {X : Type*} [Group X] [Finite X] {K : Subg
   have hCle : (Subgroup.centralizer ({t} : Set X)).subgroupOf K ≤ Kt := by
     intro x hx
     show q x ∈ Subgroup.centralizer ({π} : Set P)
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hx' : (x : X) * t = t * (x : X) :=
-      Subgroup.mem_centralizer_singleton_iff.mp hx
+      (Subgroup.mem_centralizer_singleton_iff.mp hx).eq
     have hconj : MulAut.conjNormal t x = x := by
       apply Subtype.ext
       rw [MulAut.conjNormal_apply, ← hx']
@@ -179,7 +179,7 @@ theorem le_centralizer_of_perfect {X : Type*} [Group X] {K : Subgroup X} [K.Norm
     fun k => conjNormal_mul_inv_mem_center_of q hker hq k
   let c : K →* Subgroup.center K := f.codRestrict (Subgroup.center K) hf_center
   have : Group.IsPerfect K := (Subgroup.isPerfect_iff).mpr hK
-  have hcomm : commutator K ≤ c.ker := Abelianization.commutator_subset_ker c
+  have hcomm : commutator K ≤ c.ker := Group.Abelianization.commutator_le_ker c
   have hker_top : c.ker = ⊤ := by
     rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top]
     exact hcomm

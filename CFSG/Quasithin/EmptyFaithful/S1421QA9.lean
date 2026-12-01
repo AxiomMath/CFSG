@@ -21,7 +21,7 @@ theorem add_self_eq_zero (v : V) : v + v = 0 := by
 
 theorem sub_one_apply_eq_zero_of_fixed {f : Module.End (ZMod 2) V} {m : ℕ} (hm : Odd m)
     (hfm : f ^ m = 1) {v : V} (h : f ((f - 1) v) = (f - 1) v) : (f - 1) v = 0 := by
-  rw [LinearMap.sub_apply, Module.End.one_apply, map_sub] at h
+  rw [LinearMap.sub_apply, one_apply_eq_self, map_sub] at h
   have h2 : f (f v) = v := by
     calc f (f v) = f v - v + f v := sub_eq_iff_eq_add.1 h
       _ = (f v + f v) - v := by abel
@@ -32,14 +32,14 @@ theorem sub_one_apply_eq_zero_of_fixed {f : Module.End (ZMod 2) V} {m : ℕ} (hm
     induction k with
     | zero => simp
     | succ k ih =>
-      rw [show 2 * (k + 1) = 2 * k + 2 by ring, pow_add, Module.End.mul_apply,
-        pow_two, Module.End.mul_apply, h2, ih]
+      rw [show 2 * (k + 1) = 2 * k + 2 by ring, pow_add, mul_apply_eq_comp,
+        pow_two, mul_apply_eq_comp, h2, ih]
   obtain ⟨k, rfl⟩ := hm
   have h6 : f v = v := by
     have h7 : (f ^ (2 * k + 1)) v = v := by rw [hfm]; rfl
-    rw [pow_succ', Module.End.mul_apply, h5] at h7
+    rw [pow_succ', mul_apply_eq_comp, h5] at h7
     exact h7
-  rw [LinearMap.sub_apply, Module.End.one_apply, h6, sub_self]
+  rw [LinearMap.sub_apply, one_apply_eq_self, h6, sub_self]
 
 variable [FiniteDimensional (ZMod 2) V]
 
@@ -51,7 +51,7 @@ theorem even_finrank_ker_sub_one {B : LinearMap.BilinForm (ZMod 2) V} (hB : B.Is
   set C := LinearMap.ker (f - 1) with hC
   set W := LinearMap.range (f - 1) with hW
   have hCmem : ∀ v, v ∈ C ↔ f v = v := fun v => by
-    rw [hC, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [hC, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   have hCW : Disjoint C W := by
     rw [Submodule.disjoint_def]
     rintro w hwC ⟨v, rfl⟩
@@ -61,7 +61,7 @@ theorem even_finrank_ker_sub_one {B : LinearMap.BilinForm (ZMod 2) V} (hB : B.Is
     rw [LinearMap.BilinForm.mem_orthogonal_iff]
     intro c hc
     have hc' : f c = c := (hCmem c).1 hc
-    rw [LinearMap.sub_apply, Module.End.one_apply, map_sub, ← hf c v, hc']
+    rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, ← hf c v, hc']
     exact sub_self _
   have hrk : finrank (ZMod 2) W + finrank (ZMod 2) C = finrank (ZMod 2) V :=
     LinearMap.finrank_range_add_finrank_ker (f - 1)
@@ -84,9 +84,10 @@ theorem card_modEq_card_fixed [Finite V] (f : Module.End (ZMod 2) V) {p n : ℕ}
     (hfp : f ^ p ^ n = 1) : Nat.card V ≡ Nat.card {v : V // f v = v} [MOD p] := by
   classical
   have : Fintype V := Fintype.ofFinite V
-  have h := Equiv.Perm.card_fixedPoints_modEq
-    (f := MulAction.toEndHom (M := Module.End (ZMod 2) V) (α := V) f)
-    (p := p) (n := n) (by rw [← map_pow, hfp, map_one])
+  have hf : (f : V → V)^[p ^ n] = id := by
+    rw [← FunLike.coe_pow_eq_iterate, hfp]
+    exact FunLike.coe_one_eq_id
+  have h := Equiv.Perm.card_fixedPoints_modEq (f := (f : V → V)) (p := p) (n := n) hf
   rw [Fintype.card_eq_nat_card, Fintype.card_eq_nat_card] at h
   exact h
 
@@ -104,7 +105,7 @@ theorem exists_card_fixed_of_isometry [Finite V] {B : LinearMap.BilinForm (ZMod 
     exact (Nat.pow_right_injective (le_refl 2) h).symm
   set C := LinearMap.ker (f - 1) with hC
   have hCmem : ∀ v, v ∈ C ↔ f v = v := fun v => by
-    rw [hC, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [hC, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   have hev : Even (finrank (ZMod 2) C) :=
     even_finrank_ker_sub_one hBa hBn hf (hodd.pow : Odd (p ^ n)) hfp
   have hCtop : C ≠ ⊤ := by
@@ -168,28 +169,28 @@ theorem mul_self_eq_one_of_mem_center (hc : Nat.card (center Q) = 2) {z : Q}
   rw [hc, sq] at h
   exact congrArg Subtype.val h
 
-theorem exists_ofMul_of (v : Additive (Abelianization Q)) :
-    ∃ q : Q, Additive.ofMul (Abelianization.of q) = v := by
+theorem exists_ofMul_of (v : Additive (Group.Abelianization Q)) :
+    ∃ q : Q, Additive.ofMul (Group.Abelianization.of q) = v := by
   obtain ⟨q, hq⟩ := QuotientGroup.mk_surjective v.toMul
   refine ⟨q, ?_⟩
-  change Additive.ofMul (QuotientGroup.mk q : Abelianization Q) = v
+  change Additive.ofMul (QuotientGroup.mk q : Group.Abelianization Q) = v
   rw [hq]
   rfl
 
 theorem two_nsmul_eq_zero (hZ : center Q = commutator Q) (hsq : ∀ x : Q, x ^ 2 ∈ center Q)
-    (v : Additive (Abelianization Q)) : 2 • v = 0 := by
+    (v : Additive (Group.Abelianization Q)) : 2 • v = 0 := by
   obtain ⟨x, rfl⟩ := exists_ofMul_of v
   rw [← ofMul_pow, ← map_pow]
-  have hx : x ^ 2 ∈ (Abelianization.of : Q →* Abelianization Q).ker := by
-    rw [Abelianization.ker_of, ← hZ]
+  have hx : x ^ 2 ∈ (Group.Abelianization.of : Q →* Group.Abelianization Q).ker := by
+    rw [Group.Abelianization.ker_of, ← hZ]
     exact hsq x
   rw [MonoidHom.mem_ker.1 hx]
   rfl
 
-variable [Module (ZMod 2) (Additive (Abelianization Q))]
+variable [Module (ZMod 2) (Additive (Group.Abelianization Q))]
 
-@[expose] def autEnd : MulAut Q →* Module.End (ZMod 2) (Additive (Abelianization Q)) where
-  toFun g := (MonoidHom.toAdditive (Abelianization.map g.toMonoidHom)).toZModLinearMap 2
+@[expose] def autEnd : MulAut Q →* Module.End (ZMod 2) (Additive (Group.Abelianization Q)) where
+  toFun g := (MonoidHom.toAdditive (Group.Abelianization.map g.toMonoidHom)).toZModLinearMap 2
   map_one' := by
     refine LinearMap.ext fun v => ?_
     obtain ⟨q, rfl⟩ := exists_ofMul_of v
@@ -200,8 +201,8 @@ variable [Module (ZMod 2) (Additive (Abelianization Q))]
     rfl
 
 theorem autEnd_apply (g : MulAut Q) (x : Q) :
-    autEnd g (Additive.ofMul (Abelianization.of x)) =
-      Additive.ofMul (Abelianization.of (g x)) := rfl
+    autEnd g (Additive.ofMul (Group.Abelianization.of x)) =
+      Additive.ofMul (Group.Abelianization.of (g x)) := rfl
 
 end Group
 
@@ -216,20 +217,20 @@ theorem exists_symplectic_rep (hQ : IsSpecialPow 2 2 4 Q) :
         ∀ g : MulAut Q, ∀ m : ℕ, Odd m → g ^ m = 1 → ρ g = 1 → g = 1 := by
   obtain ⟨hZ, hsq, hc, h512⟩ := facts_of_isSpecialPow hQ
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let _ : Module (ZMod 2) (Additive (Abelianization Q)) :=
+  let _ : Module (ZMod 2) (Additive (Group.Abelianization Q)) :=
     AddCommGroup.zmodModule (two_nsmul_eq_zero hZ hsq)
   obtain ⟨ε⟩ := CFSG.OddSolvableUnitary.nonempty_center_mulEquiv hc
   obtain ⟨B, hBa, hBn, hB⟩ := CFSG.OddSolvableUnitary.exists_commForm hZ ε
-  have hfin : Finite (Additive (Abelianization Q)) :=
-    Finite.of_surjective (fun x : Q => Additive.ofMul (Abelianization.of x))
+  have hfin : Finite (Additive (Group.Abelianization Q)) :=
+    Finite.of_surjective (fun x : Q => Additive.ofMul (Group.Abelianization.of x))
       fun v => (exists_ofMul_of v).imp fun _ h => h
-  have hcardV : Nat.card (Additive (Abelianization Q)) = 2 ^ 8 := by
+  have hcardV : Nat.card (Additive (Group.Abelianization Q)) = 2 ^ 8 := by
     have h := CFSG.OddSolvableUnitary.card_eq_card_abelianization_mul hZ hc
     rw [h512] at h
-    have h2 : Nat.card (Abelianization Q) = 2 ^ 8 := by omega
+    have h2 : Nat.card (Group.Abelianization Q) = 2 ^ 8 := by omega
     rw [← h2]
     exact Nat.card_congr Additive.toMul
-  refine ⟨Additive (Abelianization Q), inferInstance, inferInstance, hfin, B, autEnd, hBa, hBn,
+  refine ⟨Additive (Group.Abelianization Q), inferInstance, inferInstance, hfin, B, autEnd, hBa, hBn,
     hcardV, ?_, ?_⟩
   · intro g v w
     obtain ⟨x, rfl⟩ := exists_ofMul_of v
@@ -246,13 +247,13 @@ theorem exists_symplectic_rep (hQ : IsSpecialPow 2 2 4 Q) :
   · intro g m hm hgm hρ
     have hg2 : g * g = 1 := by
       ext x
-      have h1 : Additive.ofMul (Abelianization.of (g x)) =
-          Additive.ofMul (Abelianization.of x) := by
-        have := LinearMap.congr_fun hρ (Additive.ofMul (Abelianization.of x))
-        rwa [autEnd_apply, Module.End.one_apply] at this
-      have h2 : Abelianization.of (g x) = Abelianization.of x := Additive.ofMul.injective h1
+      have h1 : Additive.ofMul (Group.Abelianization.of (g x)) =
+          Additive.ofMul (Group.Abelianization.of x) := by
+        have := LinearMap.congr_fun hρ (Additive.ofMul (Group.Abelianization.of x))
+        rwa [autEnd_apply, one_apply_eq_self] at this
+      have h2 : Group.Abelianization.of (g x) = Group.Abelianization.of x := Additive.ofMul.injective h1
       have h3 : (g x)⁻¹ * x ∈ center Q := by
-        rw [hZ, ← Abelianization.ker_of, MonoidHom.mem_ker, map_mul, map_inv, h2, inv_mul_cancel]
+        rw [hZ, ← Group.Abelianization.ker_of, MonoidHom.mem_ker, map_mul, map_inv, h2, inv_mul_cancel]
       have hw : x⁻¹ * g x ∈ center Q := by
         have := inv_mem h3
         rwa [mul_inv_rev, inv_inv] at this

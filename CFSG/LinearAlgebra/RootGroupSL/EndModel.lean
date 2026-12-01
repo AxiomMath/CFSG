@@ -305,7 +305,7 @@ private lemma diagY_conj_A1 (y : V₀ ≃ₗ[k] V₀) (φ : V₀ →ₗ[k] VJ) :
       SpecialLinearGroup.toLinearEquiv (modelA1Elt (φ ∘ₗ (y.symm : V₀ →ₗ[k] V₀))) := by
   apply LinearEquiv.ext
   rintro ⟨v, w⟩
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, diagY_symm_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, diagY_symm_apply,
     SpecialLinearGroup.toLinearEquiv_apply, modelA1Elt_apply, diagY_apply,
     SpecialLinearGroup.toLinearEquiv_apply, modelA1Elt_apply, LinearMap.comp_apply]
   simp

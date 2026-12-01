@@ -41,14 +41,14 @@ private theorem swapEquiv_mul_swapEquiv_pow_three {t : ℕ} {i j k : Fin t}
   refine LinearEquiv.ext fun v => ?_
   funext l
   rw [hcube]
-  simp only [LinearEquiv.mul_apply, PlaneRaw.swapEquiv_apply]
+  simp only [mul_apply_eq_comp, PlaneRaw.swapEquiv_apply]
   rw [hpt l]
   rfl
 
 private theorem swapEquiv_mul_swapEquiv_apply_single {t : ℕ} {i j k : Fin t} (hik : i ≠ k) :
     (PlaneRaw.swapEquiv t i j * PlaneRaw.swapEquiv t j k)
       (Pi.single i (1 : PlaneRaw.F)) i = 0 := by
-  rw [LinearEquiv.mul_apply, PlaneRaw.swapEquiv_apply, PlaneRaw.swapEquiv_apply]
+  rw [mul_apply_eq_comp, PlaneRaw.swapEquiv_apply, PlaneRaw.swapEquiv_apply]
   rw [Equiv.swap_apply_left, Equiv.swap_apply_left]
   rw [Pi.single_eq_of_ne (Ne.symm hik)]
 
@@ -56,7 +56,7 @@ private theorem swapEquiv_mul_negEquiv_mul_swapEquiv {t : ℕ} {i j : Fin t} (hi
     PlaneRaw.swapEquiv t i j * PlaneRaw.negEquiv t i * PlaneRaw.swapEquiv t i j =
       PlaneRaw.negEquiv t j := by
   ext v k
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, PlaneRaw.swapEquiv_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, PlaneRaw.swapEquiv_apply,
     PlaneRaw.negEquiv_apply, PlaneRaw.swapEquiv_apply, PlaneRaw.negEquiv_apply]
   by_cases hk : k = j
   · subst hk

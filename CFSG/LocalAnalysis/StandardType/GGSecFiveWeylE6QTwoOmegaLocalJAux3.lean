@@ -150,7 +150,7 @@ theorem exists_pow_of_commute_of_finrank_two (hK : Nat.card K = 2)
       module
   have hby : b (y v) = y (b v) := by
     have h := congrArg (fun e : V ≃ₗ[K] V => e v) hb.eq
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hyv_ne_v : y v ≠ v := by
     intro he
     have hpair := (LinearIndependent.pair_iff).mp hli
@@ -189,7 +189,7 @@ theorem exists_pow_of_commute_of_finrank_two (hK : Nat.card K = 2)
     have hyvy : y (y v) = y v + v := hy2 v hvU
     have hy3v : y (y (y v)) = v := by
       have h3 := congrArg (fun e : V ≃ₗ[K] V => e v) hy
-      simpa [pow_succ, pow_two, LinearEquiv.mul_apply] using h3
+      simpa [pow_succ, pow_two, mul_apply_eq_comp] using h3
     rw [show (2 : ℕ) = 1 + 1 from rfl, pow_add, pow_one]
     calc b u = α • v + α • y v + β • v := by rw [hbu, h, hbvy]; module
       _ = y (y u) := by

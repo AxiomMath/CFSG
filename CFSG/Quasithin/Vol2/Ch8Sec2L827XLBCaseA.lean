@@ -79,7 +79,7 @@ private theorem exists_irreducible_ker {W : Type*} [AddCommGroup W] [Module (ZMo
         rw [LinearMap.zero_apply]
         apply hinj
         have h : aeval Z g w = 0 := by simp [hg]
-        rw [hgq, map_mul, Module.End.mul_apply] at h
+        rw [hgq, map_mul, mul_apply_eq_comp] at h
         exact h
       have hdeg : q.natDegree < n := by
         have h1 : g.natDegree = f.natDegree + q.natDegree := by
@@ -96,7 +96,7 @@ private theorem ker_invariant {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
   intro x hx
   rw [LinearMap.mem_ker] at hx ⊢
   have h := congrArg (fun U : Module.End (ZMod 2) W => U x) hST.eq
-  simp only [Module.End.mul_apply] at h
+  simp only [mul_apply_eq_comp] at h
   rw [hx, map_zero] at h
   exact h.symm
 
@@ -118,7 +118,7 @@ private theorem restrict_pow_coe {K W : Type*} [Field K] [AddCommGroup W] [Modul
   | zero => intro x; simp
   | succ k ih =>
     intro x
-    rw [pow_succ, pow_succ, Module.End.mul_apply, Module.End.mul_apply]
+    rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp]
     exact ih (A.restrict hA x)
 
 private theorem restrict_aeval_coe {K W : Type*} [Field K] [AddCommGroup W] [Module K W]
@@ -127,7 +127,7 @@ private theorem restrict_aeval_coe {K W : Type*} [Field K] [AddCommGroup W] [Mod
   induction g using Polynomial.induction_on' with
   | add p q hp hq => simp only [map_add, LinearMap.add_apply, Submodule.coe_add, hp, hq]
   | monomial n c =>
-    rw [aeval_monomial, aeval_monomial, Module.End.mul_apply, Module.End.mul_apply,
+    rw [aeval_monomial, aeval_monomial, mul_apply_eq_comp, mul_apply_eq_comp,
       Module.algebraMap_end_apply, Module.algebraMap_end_apply, Submodule.coe_smul,
       restrict_pow_coe A M hA n x]
 
@@ -188,7 +188,7 @@ private theorem heis_zmod_range {K F M : Type*} [Field K] [Field F] [Algebra K F
     | zero => intro m; simp
     | succ k ih =>
       intro m
-      rw [pow_succ, pow_succ, Module.End.mul_apply, Module.End.mul_apply, hAFx]
+      rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, hAFx]
       exact ih (A m)
   have hpowB : ∀ n : ℕ, ∀ m : M, (BF ^ n) m = (B ^ n) m := by
     intro n
@@ -196,7 +196,7 @@ private theorem heis_zmod_range {K F M : Type*} [Field K] [Field F] [Algebra K F
     | zero => intro m; simp
     | succ k ih =>
       intro m
-      rw [pow_succ, pow_succ, Module.End.mul_apply, Module.End.mul_apply, hBFx]
+      rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, hBFx]
       exact ih (B m)
   have hAFp : AF ^ p = 1 := by
     apply LinearMap.ext
@@ -209,7 +209,7 @@ private theorem heis_zmod_range {K F M : Type*} [Field K] [Field F] [Algebra K F
   have hABF : AF * BF = ζ • (BF * AF) := by
     apply LinearMap.ext
     intro m
-    simp only [Module.End.mul_apply, LinearMap.smul_apply, hAFx, hBFx]
+    simp only [mul_apply_eq_comp, LinearMap.smul_apply, hAFx, hBFx]
     exact hAB m
   have hheis := CFSG.Quasithin.H13.L827X.LBHeis.heis_finrank_ker_mul hp hpF hζ hAFp hBFp hABF
   have hpos : 0 < Module.finrank F M := Module.finrank_pos
@@ -380,7 +380,7 @@ private theorem key_bound {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
     apply Subtype.ext
     have h := congrArg (fun T : Module.End (ZMod 2) W => T (x : W)) hZA
     change A (Z (x : W)) = Z (A (x : W))
-    simp only [Module.End.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     exact h.symm
   have hBrZr : Commute (B.restrict hBM) (Z.restrict hZM) := by
     show (B.restrict hBM) * (Z.restrict hZM) = (Z.restrict hZM) * (B.restrict hBM)
@@ -389,7 +389,7 @@ private theorem key_bound {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
     apply Subtype.ext
     have h := congrArg (fun T : Module.End (ZMod 2) W => T (x : W)) hZB
     change B (Z (x : W)) = Z (B (x : W))
-    simp only [Module.End.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     exact h.symm
   have hAF : ∀ (α : AdjoinRoot f) (m : ↥M),
       (A.restrict hAM) (α • m) = α • (A.restrict hAM) m := by
@@ -398,7 +398,7 @@ private theorem key_bound {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
     | ih g =>
       have h := congrArg (fun T : Module.End (ZMod 2) ↥M => T m)
         (commute_aeval_of_commute hArZr g).eq
-      simp only [Module.End.mul_apply] at h
+      simp only [mul_apply_eq_comp] at h
       rw [hsmul, hsmul]
       exact h
   have hBF : ∀ (α : AdjoinRoot f) (m : ↥M),
@@ -408,7 +408,7 @@ private theorem key_bound {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
     | ih g =>
       have h := congrArg (fun T : Module.End (ZMod 2) ↥M => T m)
         (commute_aeval_of_commute hBrZr g).eq
-      simp only [Module.End.mul_apply] at h
+      simp only [mul_apply_eq_comp] at h
       rw [hsmul, hsmul]
       exact h
   have hAB' : ∀ m : ↥M, (A.restrict hAM) ((B.restrict hBM) m) =
@@ -418,7 +418,7 @@ private theorem key_bound {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
     apply Subtype.ext
     have h := congrArg (fun T : Module.End (ZMod 2) W => T (m : W)) hAB
     change A (B (m : W)) = Z (B (A (m : W)))
-    simp only [Module.End.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     exact h
   have hArp : (A.restrict hAM) ^ p = 1 := by
     apply LinearMap.ext

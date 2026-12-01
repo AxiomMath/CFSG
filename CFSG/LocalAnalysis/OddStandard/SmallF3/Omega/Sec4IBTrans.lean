@@ -40,7 +40,7 @@ theorem sec4IT_map (g : OGroup Q) (fr : Sec4IFrame Q) (v : Fin 7 → ZMod 2) :
         (g : V ≃ₗ[ZMod 3] V) * (sec4IT fr v : V ≃ₗ[ZMod 3] V) *
           (g : V ≃ₗ[ZMod 3] V)⁻¹ := by
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-    simp only [hcoe, LinearEquiv.mul_apply, LinearEquiv.coe_inv,
+    simp only [hcoe, mul_apply_eq_comp, LinearEquiv.coe_inv,
       LinearEquiv.symm_apply_apply, sec4IT_apply_basis, map_smul]
   have hb : (Sec4IFrame.map g fr).b i = (g : V ≃ₗ[ZMod 3] V) (fr.b i) := by
     rw [show (Sec4IFrame.map g fr).b = fr.b.map (g : V ≃ₗ[ZMod 3] V) from rfl,

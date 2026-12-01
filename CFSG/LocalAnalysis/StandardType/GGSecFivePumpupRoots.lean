@@ -16,7 +16,7 @@ open CFSG.LieType.RootSystem CFSG.LieType.Universal.Spin
     rw [weylAction_mul_apply, ha, hb]
   one_mem' := by
     intro u
-    rw [map_one, Module.End.one_apply]
+    rw [map_one, one_apply_eq_self]
   inv_mem' {a} ha := by
     intro u
     have h := ha (weylAction (isFiniteType_cartanD k) a⁻¹ u)

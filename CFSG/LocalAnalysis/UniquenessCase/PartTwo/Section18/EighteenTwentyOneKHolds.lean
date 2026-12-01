@@ -359,7 +359,7 @@ theorem k_18_21_Q_unipotent_holds :
   have hNw_card : Nat.card ↥Nw = Nat.card ↥N :=
     Subgroup.card_map_of_injective hfH
   have hNw_rk : rk ↥Nw = 4 * n := by
-    rw [rk, hNw_card, hNcard, padicValNat.prime_pow]
+    rw [rk, hNw_card, hNcard, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hNw_el : IsElemAbelian2 Nw := by
     constructor
     · intro x hx y hy
@@ -381,7 +381,7 @@ theorem k_18_21_Q_unipotent_holds :
   have hBw_card : Nat.card ↥Bw = 2 ^ n := by
     rw [show Bw = B₁.map fH from rfl, Subgroup.card_map_of_injective hfH, hB₁card]
   have hBw_rk : rk ↥Bw = n := by
-    rw [rk, hBw_card, padicValNat.prime_pow]
+    rw [rk, hBw_card, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hB₁eq : coordsE (ε := ε) hBwH hS = B₁ := by
     ext z
     constructor
@@ -443,9 +443,9 @@ theorem k_18_21_Q_unipotent_holds :
     rw [mem_fixV_coords hAH hψ hS w, mem_commV_coords hAH hψ hS w, heqC]
   · have hcard : Nat.card ↥(fixV A) = 2 ^ (4 * n) := by
       rw [card_fixV_coords hAH hψ hS, ← heqC, hcardcomm']
-    rw [rk, hcard, padicValNat.prime_pow]
+    rw [rk, hcard, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   · have hcard : Nat.card ↥(fixV Bw) = 2 ^ (6 * n) := by
       rw [card_fixV_coords hBwH hψ hS, hB₁eq, hfixB₁]
-    rw [rk, hcard, padicValNat.prime_pow]
+    rw [rk, hcard, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S18

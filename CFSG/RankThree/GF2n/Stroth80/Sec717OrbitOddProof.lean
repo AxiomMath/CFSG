@@ -235,7 +235,7 @@ theorem sec717OrbitOdd_of_typing (hCN : Sec7CommNStatement) (hTyp : Sec717LTypin
       r ∈ T ↔ (r : G) * y₀ * (r : G)⁻¹ * (y₀ : G)⁻¹ ∈ Q := by
     intro r
     rw [hT, Subgroup.mem_comap, Subgroup.mem_subgroupOf, Subgroup.mem_inf,
-      Subgroup.mem_centralizer_singleton_iff]
+      Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hRmem : ((π r : ↥((bar M Q (Rt M (LB M Q B) t)).subgroupOf (bar M Q (H0 M Z)))) :
         ↥(bar M Q (H0 M Z))) ∈ (bar M Q (Rt M (LB M Q B) t)).subgroupOf (bar M Q (H0 M Z)) :=
       (π r).2

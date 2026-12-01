@@ -395,7 +395,7 @@ theorem lettersH_side {H K : Subgroup G} {w : G} (hw2 : w * w = 1)
     · have h := congrArg Subtype.val hPQ
       simpa using h
 
-theorem leafLettersH [G23Leaf LeafHR] : LeafLettersH := by
+theorem leafLettersH (hR : G23Leaf LeafHR) : LeafLettersH := by
   intro G _ _ T H H₁ H₂ M hctx
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hTs : IsPGroup 2 T ∧ ¬ 2 ∣ T.index := hctx.sylow
@@ -403,7 +403,7 @@ theorem leafLettersH [G23Leaf LeafHR] : LeafLettersH := by
   have hTdvd : (T.subgroupOf M).index ∣ T.index :=
     Dvd.intro _ (Subgroup.relIndex_mul_index hTM)
   have hTidx : ¬ 2 ∣ (T.subgroupOf M).index := fun h => hTs.2 (dvd_trans h hTdvd)
-  have hR := exists_hR hctx
+  have hR := exists_hR hR hctx
   have hcount : Nat.card {t : ↥T // orderOf t = 2} = 27 :=
     G23Two.card_involutions_sylow_of_hR hctx.two hTM hTs.1 hTidx hR
   obtain ⟨w, hwT, hwo, hwK⟩ := G23One.exists_invol_outside hctx.one

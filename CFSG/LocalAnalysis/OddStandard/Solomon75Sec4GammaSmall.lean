@@ -67,12 +67,12 @@ theorem comap_altEmb_succAbove (C : CoverSetup 9 K) (i : Fin 9) :
 
 theorem factorization_two_factorial_eight : (Nat.factorial 8).factorization 2 = 7 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [Nat.factorization_def _ Nat.prime_two, padicValNat_factorial (b := 5) (by norm_num)]
+  rw [Nat.factorization_def _ Nat.prime_two, multiplicity_factorial (b := 5) (by norm_num)]
   decide
 
 theorem factorization_two_factorial_nine : (Nat.factorial 9).factorization 2 = 7 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [Nat.factorization_def _ Nat.prime_two, padicValNat_factorial (b := 5) (by norm_num)]
+  rw [Nat.factorization_def _ Nat.prime_two, multiplicity_factorial (b := 5) (by norm_num)]
   decide
 
 theorem fixes_point_of_mem_normalizer_nine [Finite K] (C : CoverSetup 9 K) {T : Subgroup K}

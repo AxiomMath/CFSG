@@ -254,7 +254,8 @@ theorem burnsideF42g_setup (hyp : HypF_4_31 κ f Gp M₁ M₂ β ε z) (hGp : Gp
     obtain ⟨s, hs1, hsS, hbs⟩ := mem_subImg.mp hwS
     have hst : s * tb = tb * s := by
       have h1 := Subgroup.mem_centralizer_singleton_iff.mp hwC
-      rw [← hbs, htdef, ← hag tb (hS1 htS) htM, ← map_mul, ← map_mul] at h1
+      rw [← hbs, htdef, ← hag tb (hS1 htS) htM, Commute, SemiconjBy,
+        ← map_mul, ← map_mul] at h1
       exact congrArg Subtype.val (hb₁ h1)
     have hsC : s ∈ Subgroup.centralizer ({tb} : Set E) :=
       Subgroup.mem_centralizer_singleton_iff.mpr hst
@@ -269,7 +270,7 @@ theorem burnsideF42g_setup (hyp : HypF_4_31 κ f Gp M₁ M₂ β ε z) (hGp : Gp
     constructor
     · rintro ⟨c, rfl⟩
       rw [Subgroup.mem_centralizer_singleton_iff, ← hφx, hφ₁ _ xb.2.1, hψ₁def,
-        MonoidHom.comp_apply, ← map_mul, ← map_mul]
+        MonoidHom.comp_apply, Commute, SemiconjBy, ← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp c.2)
     · intro hy
@@ -278,13 +279,14 @@ theorem burnsideF42g_setup (hyp : HypF_4_31 κ f Gp M₁ M₂ β ε z) (hGp : Gp
       obtain ⟨m, rfl⟩ := hyM
       have hmx : (m : E) * xb = xb * m := by
         have h1 := Subgroup.mem_centralizer_singleton_iff.mp hy
-        rw [← hφx, hφ₁ _ xb.2.1, ← map_mul, ← map_mul] at h1
+        rw [← hφx, hφ₁ _ xb.2.1, Commute, SemiconjBy, ← map_mul,
+          ← map_mul] at h1
         exact congrArg Subtype.val (hb₁ h1)
       exact ⟨⟨m, Subgroup.mem_centralizer_singleton_iff.mpr hmx⟩, rfl⟩
   have hX : ψ₂.range ≤ Subgroup.centralizer ({t} : Set M) := by
     rintro _ ⟨c, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff, hψ₂def, MonoidHom.comp_apply, htdef,
-      ← map_mul, ← map_mul]
+      Commute, SemiconjBy, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp c.2)
   have hf₁ : ∀ c : Subgroup.centralizer ({(xb : E)} : Set E), IsConj tb (c : E) ↔ IsConj t (ψ₁ c) := by
@@ -327,7 +329,8 @@ theorem burnsideF42g_HX (_hyp : HypF_4_31 κ f Gp M₁ M₂ β ε z) {tb : E} (h
   refine ⟨Subgroup.mem_centralizer_singleton_iff.mpr rfl, ⟨⟨tb, htC⟩, rfl⟩, ?_,
     fun h hh => Subgroup.mem_centralizer_singleton_iff.mp hh, ?_, ?_⟩
   · rintro _ ⟨c, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, MonoidHom.comp_apply, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, MonoidHom.comp_apply, Commute, SemiconjBy,
+      ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp c.2)
   · rw [← map_mul, ← map_one (burnsideF4d_bTwo β ε)]

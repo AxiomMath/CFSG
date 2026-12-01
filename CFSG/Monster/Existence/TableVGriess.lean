@@ -147,9 +147,8 @@ theorem not_conj_xGriess_tGriess_mul
 
 section TableV
 
-variable [Finite MGriess] {φ : ↥(cent tGriess) →* B}
+variable {φ : ↥(cent tGriess) →* B}
 
-omit [Finite MGriess] in
 theorem exists_conj_or_of_babyInv (h : IsBabyCover tGriess φ) (hT3 : BabyTableIII) {k : Fin 4}
     {s r : MGriess} (hs : s ∈ cent tGriess) (hr : r ∈ cent tGriess)
     (hks : BabyInv k (coverMap φ s)) (hkr : BabyInv k (coverMap φ r)) :
@@ -165,7 +164,6 @@ theorem exists_conj_or_of_babyInv (h : IsBabyCover tGriess φ) (hT3 : BabyTableI
   · exact Or.inl h1
   · exact Or.inr h1
 
-omit [Finite MGriess] in
 theorem conj_inv_swap {g r : MGriess} (hg : g * r * g⁻¹ = tGriess * r) :
     g⁻¹ * (tGriess * r) * g⁻¹⁻¹ = r := by
   rw [← hg]
@@ -302,7 +300,6 @@ theorem tableV_tGriess_of
 end TableV
 
 theorem tableVIn_MGriess_of
-    [Finite MGriess]
     (hcls : ∀ s : MGriess, orderOf s = 2 → IsConj tGriess s ∨ IsConj xGriess s)
     {b z u : MGriess} (hV : TableV tGriess b z u) : TableVIn MGriess := by
   intro a ha

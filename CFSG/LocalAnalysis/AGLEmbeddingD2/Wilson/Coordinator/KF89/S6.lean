@@ -32,8 +32,8 @@ theorem map_perfectResidual_eq_alternatingGroup {C : Type*} [Group C] [Finite C]
   have hle : (perfectResidual C).map e.toMonoidHom ≤ alternatingGroup (Fin 6) := by
     rw [← hcomm]
     refine Subgroup.map_mono ?_
-    have h := iInf_le (fun i => derivedSeries C i) 1
-    rwa [derivedSeries_one] at h
+    have h := iInf_le (fun i => Subgroup.derivedSeries C i) 1
+    rwa [Subgroup.derivedSeries_one] at h
   refine Subgroup.eq_of_le_of_card_ge hle ?_
   rw [Subgroup.card_map_of_injective e.injective, Nat.card_congr ι.toEquiv]
 

@@ -67,7 +67,7 @@ theorem twE6FixDim_eq_of_monomial_of_pow_three {K : Type} [Field K] {σ : K ≃+
     rw [h, ← map_pow, ← Subgroup.coe_pow, hx3, Subgroup.coe_one, map_one, mul_one,
       inv_mul_cancel]
   rw [twE6FixDim_eq_of_monomial hw3 hx, hy3]
-  simp only [Units.val_one, Module.End.one_apply, and_true]
+  simp only [Units.val_one, one_apply_eq_self, and_true]
 
 end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner
 

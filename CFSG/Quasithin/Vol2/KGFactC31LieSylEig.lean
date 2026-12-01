@@ -48,16 +48,16 @@ theorem eigen_support [Fintype Λ] {b : Module.Basis Λ K V} {ρ : G →* Module
 
 theorem eigen_inv_apply (ρ : G →* Module.End K V) (u : G) (w : V) :
     ρ u⁻¹ (ρ u w) = w := by
-  rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
   rfl
 
 theorem eigen_conj_vec {b : Module.Basis Λ K V} {ρ : G →* Module.End K V} {R : Subgroup G}
     {χ : Λ → G → K} (hχ : ∀ x ∈ R, ∀ i, ρ x (b i) = χ i x • b i) {u : G}
     (hu : u ∈ Subgroup.normalizer (R : Set G)) (i : Λ) (x : G) (hx : x ∈ R) :
     ρ x (ρ u (b i)) = χ i (u⁻¹ * x * u) • ρ u (b i) := by
-  have e1 : ρ (x * u) (b i) = ρ x (ρ u (b i)) := by rw [map_mul, Module.End.mul_apply]
+  have e1 : ρ (x * u) (b i) = ρ x (ρ u (b i)) := by rw [map_mul, mul_apply_eq_comp]
   have e2 : ρ (u * (u⁻¹ * x * u)) (b i) = ρ u (ρ (u⁻¹ * x * u) (b i)) := by
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
   have e3 : x * u = u * (u⁻¹ * x * u) := by group
   rw [← e1, e3, e2, hχ _ (conj_inv_mem_of_mem_normalizer hu hx) i, map_smul]
 

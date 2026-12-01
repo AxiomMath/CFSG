@@ -205,7 +205,7 @@ theorem eq_one_of_simple_fixed [Finite X] (hinj : Function.Injective ψ) (hR : �
       exact d'.2
     have hdK : ψ d ∈ K := by
       refine Subgroup.mem_inf.2 ⟨mem_centralizer_singleton_iff.2 ?_, hR d⟩
-      rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hdC]
+      exact (mem_centralizer_singleton_iff.1 hdC).map ψ
     have hodd : Nat.Coprime 2 (orderOf (⟨ψ d, hdK⟩ : K)) := by
       rw [Subgroup.orderOf_mk, orderOf_injective ψ hinj]
       exact coprime_orderOf_of_mem_oddCore hd
@@ -267,7 +267,7 @@ theorem eq_one_of_isConj_r₁ [Finite X] (hinj : Function.Injective ψ) (hR : �
     have hkH : ψ (n * d * n⁻¹ * d⁻¹) ∈
         centralizer ({ψ t} : Set (Equiv.Perm (Fin 42))) ⊓ S := by
       refine Subgroup.mem_inf.2 ⟨mem_centralizer_singleton_iff.2 ?_, (hF _).1 hkF⟩
-      rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hkC]
+      exact (mem_centralizer_singleton_iff.1 hkC).map ψ
     have hpow : ψ (n * d * n⁻¹ * d⁻¹) ^ 2 ^ 6 = 1 := by
       have h1 := pow_card_eq_one' (G := ↥(centralizer ({ψ t} : Set (Equiv.Perm (Fin 42))) ⊓ S))
         (x := ⟨_, hkH⟩)

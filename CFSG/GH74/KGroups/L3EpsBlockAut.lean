@@ -241,7 +241,7 @@ theorem aut_fixing_blockSub [Finite F] {p f : ℕ} (hp : p.Prime) (hFc : Nat.car
         ext i j
         fin_cases i <;> fin_cases j <;>
           simp [h01, h10, h02, h12, h20, h21, h00]
-        all_goals linear_combination hm + h00
+        linear_combination hm + h00
       rw [hA, conjAut_scalar]
     · right
       have hA : A = GeneralLinearGroup.scalar (Fin 3) (Units.mk0 (-(A : Matrix (Fin 3) (Fin 3) F) 0 0) (neg_ne_zero.2 ha0)) *
@@ -251,7 +251,7 @@ theorem aut_fixing_blockSub [Finite F] {p f : ℕ} (hp : p.Prime) (hFc : Nat.car
         ext i j
         fin_cases i <;> fin_cases j <;>
           simp [h01, h10, h02, h12, h20, h21, h00, coe_dNeg]
-        all_goals first | linear_combination hm + h00 | linear_combination hm - h00
+        first | linear_combination hm + h00 | linear_combination hm - h00
       rw [hA, map_mul, conjAut_scalar, one_mul, conjAut_toGL]
       rfl
   · exfalso
@@ -433,11 +433,11 @@ theorem isSolvable_of_twisted {K : Matrix (Fin 2) (Fin 2) F} (hK : ∀ c : F, K 
     Group.IsSolvable ↥P := by
   rw [Group.isSolvable_def]
   refine ⟨2, ?_⟩
-  have h1 : derivedSeries ↥P 1 ≤ (cenSL K).comap P.subtype := by
-    rw [derivedSeries_one, commutator_def, Subgroup.commutator_le]
+  have h1 : Subgroup.derivedSeries ↥P 1 ≤ (cenSL K).comap P.subtype := by
+    rw [Subgroup.derivedSeries_one, commutator_def, Subgroup.commutator_le]
     intro x _ y _
     exact commutator_mem_cenSL (hP _ x.2) (hP _ y.2)
-  rw [eq_bot_iff, derivedSeries_succ, Subgroup.commutator_le]
+  rw [eq_bot_iff, Subgroup.derivedSeries_succ, Subgroup.commutator_le]
   intro x hx y hy
   have hx' := h1 hx
   have hy' := h1 hy

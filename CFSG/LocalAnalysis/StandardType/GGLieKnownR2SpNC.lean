@@ -845,7 +845,7 @@ private theorem l10ss2b_exists_h {n : ℕ} {F : Type} [Field F] [CharP F 2]
         (spForm n F).β a₂ v • b₁ +
           ((spForm n F).β a₁ v + (spForm n F).β a₂ v) • b₂ := by
     intro v
-    rw [map_mul, Module.End.mul_apply, hs₂]
+    rw [map_mul, mul_apply_eq_comp, hs₂]
     have hb2s1 : (spForm n F).β b₂ (natRep (StatedSp n F) s₁ v) =
         (spForm n F).β b₂ v + (spForm n F).β b₁ v := by
       rw [hs₁, (spForm n F).add_right, (spForm n F).add_right, (spForm n F).smul_right,
@@ -970,14 +970,14 @@ private theorem l10ss2b_order {n : ℕ} {F : Type} [Field F] [CharP F 2]
     rw [show (3 : ℕ) = 2 + 1 by norm_num, pow_succ,
       show (2 : ℕ) = 1 + 1 by norm_num, pow_succ, pow_one]
   have h3a₁ : (H ^ 3) a₁ = a₁ := by
-    calc (H ^ 3) a₁ = H (H (H a₁)) := by rw [h3, Module.End.mul_apply, Module.End.mul_apply]
+    calc (H ^ 3) a₁ = H (H (H a₁)) := by rw [h3, mul_apply_eq_comp, mul_apply_eq_comp]
       _ = H (H a₂) := by rw [hHa₁]
       _ = H (a₁ + a₂) := by rw [hHa₂]
       _ = H a₁ + H a₂ := by rw [map_add]
       _ = a₂ + (a₁ + a₂) := by rw [hHa₁, hHa₂]
       _ = a₁ := by rw [add_comm a₂ (a₁ + a₂), add_assoc, l10ss2b_add_self, add_zero]
   have h3a₂ : (H ^ 3) a₂ = a₂ := by
-    calc (H ^ 3) a₂ = H (H (H a₂)) := by rw [h3, Module.End.mul_apply, Module.End.mul_apply]
+    calc (H ^ 3) a₂ = H (H (H a₂)) := by rw [h3, mul_apply_eq_comp, mul_apply_eq_comp]
       _ = H (H (a₁ + a₂)) := by rw [hHa₂]
       _ = H (H a₁ + H a₂) := by rw [map_add]
       _ = H (a₂ + (a₁ + a₂)) := by rw [hHa₁, hHa₂]
@@ -985,7 +985,7 @@ private theorem l10ss2b_order {n : ℕ} {F : Type} [Field F] [CharP F 2]
             rw [add_comm a₂ (a₁ + a₂), add_assoc, l10ss2b_add_self, add_zero]]
       _ = a₂ := by rw [hHa₁]
   have h3b₁ : (H ^ 3) b₁ = b₁ := by
-    calc (H ^ 3) b₁ = H (H (H b₁)) := by rw [h3, Module.End.mul_apply, Module.End.mul_apply]
+    calc (H ^ 3) b₁ = H (H (H b₁)) := by rw [h3, mul_apply_eq_comp, mul_apply_eq_comp]
       _ = H (H (b₁ + b₂)) := by rw [hHb₁]
       _ = H (H b₁ + H b₂) := by rw [map_add]
       _ = H ((b₁ + b₂) + b₁) := by rw [hHb₁, hHb₂]
@@ -993,7 +993,7 @@ private theorem l10ss2b_order {n : ℕ} {F : Type} [Field F] [CharP F 2]
             rw [add_comm (b₁ + b₂) b₁, ← add_assoc, l10ss2b_add_self, zero_add]]
       _ = b₁ := by rw [hHb₂]
   have h3b₂ : (H ^ 3) b₂ = b₂ := by
-    calc (H ^ 3) b₂ = H (H (H b₂)) := by rw [h3, Module.End.mul_apply, Module.End.mul_apply]
+    calc (H ^ 3) b₂ = H (H (H b₂)) := by rw [h3, mul_apply_eq_comp, mul_apply_eq_comp]
       _ = H (H b₁) := by rw [hHb₂]
       _ = H (b₁ + b₂) := by rw [hHb₁]
       _ = H b₁ + H b₂ := by rw [map_add]
@@ -1002,7 +1002,7 @@ private theorem l10ss2b_order {n : ℕ} {F : Type} [Field F] [CharP F 2]
   have h3z : ∀ z ∈ (spForm n F).perp
       (Submodule.span F ({a₁, a₂, b₁, b₂} : Set (Fin n ⊕ Fin n → F))), (H ^ 3) z = z := by
     intro z hz
-    rw [h3, Module.End.mul_apply, Module.End.mul_apply]
+    rw [h3, mul_apply_eq_comp, mul_apply_eq_comp]
     simp only [hfixZ z hz]
   have hcube : h ^ 3 = 1 := by
     apply natRep_injective (StatedSp n F)
@@ -1038,7 +1038,7 @@ private theorem l10ss2b_order {n : ℕ} {F : Type} [Field F] [CharP F 2]
   intro h1
   have hthis := hha₁
   rw [hH] at hthis
-  rw [h1, map_one, Module.End.one_apply] at hthis
+  rw [h1, map_one, one_apply_eq_self] at hthis
   exact ha12 hthis
 
 private theorem l10ss2b_fix_short {n : ℕ} {F : Type} [Field F] [CharP F 2]
@@ -1080,7 +1080,7 @@ private theorem l10ss2b_fix_short {n : ℕ} {F : Type} [Field F] [CharP F 2]
   have hTY : ∀ w ∈ Y, T w = 0 := by
     intro w hw
     rw [hT]
-    simp only [LinearMap.sub_apply, Module.End.one_apply, hYfix w hw, sub_self]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, hYfix w hw, sub_self]
   have hYperp_mod : ∀ v ∈ (spForm n F).perp Y,
       natRep (StatedSp n F) h v - v ∈ Y := by
     intro v hv
@@ -1143,11 +1143,11 @@ private theorem l10ss2b_fix_short {n : ℕ} {F : Type} [Field F] [CharP F 2]
     have hyinv : natRep (StatedSp n F) y⁻¹ w = w := (inv_mem hy).1 w hw
     have hiso := isIsometric_natRep_statedSp n F y (natRep (StatedSp n F) y⁻¹ w) v
     rw [show natRep (StatedSp n F) y (natRep (StatedSp n F) y⁻¹ w) = w by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one,
-        Module.End.one_apply]] at hiso
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+        one_apply_eq_self]] at hiso
     rw [hyinv] at hiso
     rw [hT]
-    simp only [LinearMap.sub_apply, Module.End.one_apply]
+    simp only [LinearMap.sub_apply, one_apply_eq_self]
     rw [(spForm n F).β_sub_right, hiso, sub_self]
   have hcommT : T * natRep (StatedSp n F) h = natRep (StatedSp n F) h * T := by
     rw [hT]
@@ -1182,18 +1182,18 @@ private theorem l10ss2b_fix_short {n : ℕ} {F : Type} [Field F] [CharP F 2]
     have h1 : T z = T (natRep (StatedSp n F) h z) := by rw [hfixZh z hz]
     have h2 : T (natRep (StatedSp n F) h z) = natRep (StatedSp n F) h (T z) := by
       have hthis := congrArg (fun (f : Module.End F (Fin n ⊕ Fin n → F)) => f z) hcommT
-      simpa only [Module.End.mul_apply] using hthis
+      simpa only [mul_apply_eq_comp] using hthis
     exact hnoFixY (T z) hzT (h1.trans h2).symm
   have hTb₂ : T b₂ ∈ Y := by
     have hthis := congrArg (fun (f : Module.End F (Fin n ⊕ Fin n → F)) => f b₁) hcommT
-    simp only [Module.End.mul_apply] at hthis
+    simp only [mul_apply_eq_comp] at hthis
     rw [show natRep (StatedSp n F) h b₁ = b₁ + b₂ from hhb₁, map_add] at hthis
     have h2 : T b₂ = natRep (StatedSp n F) h (T b₁) - T b₁ := by rw [← hthis]; abel
     rw [h2]
     exact hYperp_mod (T b₁) (hTVperp b₁)
   have hTb₁ : T b₁ ∈ Y := by
     have hthis := congrArg (fun (f : Module.End F (Fin n ⊕ Fin n → F)) => f b₂) hcommT
-    simp only [Module.End.mul_apply] at hthis
+    simp only [mul_apply_eq_comp] at hthis
     rw [show natRep (StatedSp n F) h b₂ = b₁ from hhb₂] at hthis
     rw [hthis]
     exact hYmaps (T b₂) hTb₂
@@ -1213,9 +1213,9 @@ private theorem l10ss2b_fix_short {n : ℕ} {F : Type} [Field F] [CharP F 2]
       rw [l10ss2b_beta_symm]
       exact (hW (hTV x)) (T w) (hTV w)
     have hx : natRep (StatedSp n F) y x = x + T x := by
-      rw [hT]; simp only [LinearMap.sub_apply, Module.End.one_apply]; abel
+      rw [hT]; simp only [LinearMap.sub_apply, one_apply_eq_self]; abel
     have hw : natRep (StatedSp n F) y w = w + T w := by
-      rw [hT]; simp only [LinearMap.sub_apply, Module.End.one_apply]; abel
+      rw [hT]; simp only [LinearMap.sub_apply, one_apply_eq_self]; abel
     have h := isIsometric_natRep_statedSp n F y x w
     rw [hx, hw, (spForm n F).add_left, (spForm n F).add_right, (spForm n F).add_right,
       hzero, add_zero] at h
@@ -1229,12 +1229,12 @@ private theorem l10ss2b_fix_short {n : ℕ} {F : Type} [Field F] [CharP F 2]
     exact hsum
   have hframe₁ : T b₁ + T b₂ = natRep (StatedSp n F) h (T b₁) := by
     have hthis := congrArg (fun (f : Module.End F (Fin n ⊕ Fin n → F)) => f b₁) hcommT
-    simp only [Module.End.mul_apply] at hthis
+    simp only [mul_apply_eq_comp] at hthis
     rw [show natRep (StatedSp n F) h b₁ = b₁ + b₂ from hhb₁, map_add] at hthis
     exact hthis
   have hframe₂ : T b₁ = natRep (StatedSp n F) h (T b₂) := by
     have hthis := congrArg (fun (f : Module.End F (Fin n ⊕ Fin n → F)) => f b₂) hcommT
-    simp only [Module.End.mul_apply] at hthis
+    simp only [mul_apply_eq_comp] at hthis
     rw [show natRep (StatedSp n F) h b₂ = b₁ from hhb₂] at hthis
     exact hthis
   obtain ⟨p, q, hpq⟩ := Submodule.mem_span_pair.mp hTb₁
@@ -1298,7 +1298,7 @@ private theorem l10ss2b_fix_short {n : ℕ} {F : Type} [Field F] [CharP F 2]
     module
   have hyv : ∀ v, natRep (StatedSp n F) y v = v + T v := by
     intro v
-    rw [hT]; simp only [LinearMap.sub_apply, Module.End.one_apply]; abel
+    rw [hT]; simp only [LinearMap.sub_apply, one_apply_eq_self]; abel
   refine mem_spAltSiegel_of_mulVec q (fun v => ?_)
   rw [← natRep_apply, hyv v, hT_eq v, spForm_β, spForm_β]
   ring
@@ -1435,7 +1435,7 @@ private theorem l10ss2b_short_case {n : ℕ} {F : Type} [Field F] [Finite F] [Ch
         rw [show h * (h * h) = h ^ 3 by
           rw [← mul_assoc, show (3 : ℕ) = 2 + 1 by norm_num, pow_succ,
             show (2 : ℕ) = 1 + 1 by norm_num, pow_succ, pow_one], hcube]
-      rw [hinv, map_mul, Module.End.mul_apply]
+      rw [hinv, map_mul, mul_apply_eq_comp]
       exact hYmaps (natRep (StatedSp n F) h v) (hYmaps v hv)
   · rw [hroot] at hy
     rw [normalizer_spAltSiegel_eq_stabilizer hp] at hy

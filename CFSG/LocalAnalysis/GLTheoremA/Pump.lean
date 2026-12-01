@@ -37,6 +37,7 @@ theorem closureIn_eq_self {K B : Subgroup G} (hBK : B ≤ Subgroup.normalizer (K
   · have := le_biSup (fun b => GLBConj b K) (Subgroup.one_mem B)
     simpa [gLBConj_one] using this
 
+omit [Finite G] in
 theorem glaPComponent_ne_bot' {p : ℕ} {X L : Subgroup G} (h : GLAPComponent p X L) : L ≠ ⊥ := by
   intro hL
   have h3 := h.2.2.1
@@ -47,7 +48,8 @@ theorem glaPComponent_ne_bot' {p : ℕ} {X L : Subgroup G} (h : GLAPComponent p 
   obtain ⟨-, hsimple⟩ := h3.2.2
   have := hsimple.toNontrivial
   have hss : Subsingleton (↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) ⧸
-      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) := inferInstance
+      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) :=
+    Quotient.instSubsingletonQuotient _
   exact (not_subsingleton_iff_nontrivial.2 inferInstance) hss
 
 omit [Finite G] in

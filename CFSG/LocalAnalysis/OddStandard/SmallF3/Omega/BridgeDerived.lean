@@ -34,7 +34,7 @@ theorem commutator_le_omegaGroup (hQ : Q.Nondegenerate) :
     IsMulCommutative.of_comm fun a b =>
       Prod.ext (aux_units_zmod3_comm a.1 b.1) (aux_squareClass_zmod3_comm a.2 b.2)
   rw [omegaGroup]
-  exact Abelianization.commutator_subset_ker (detSpinorNorm hQ)
+  exact Group.Abelianization.commutator_le_ker (detSpinorNorm hQ)
 
 theorem index_commutator_le_four (hQ : Q.Nondegenerate)
     (h2 : 2 ≤ Module.finrank (ZMod 3) V) : (commutator (OGroup Q)).index ≤ 4 := by

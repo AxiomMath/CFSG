@@ -108,7 +108,7 @@ theorem map_centralizer_le_centralizer (z : K) :
   rintro _ ⟨y, hy, rfl⟩
   have hy' : y ∈ centralizer ({z} : Set K) := hy
   rw [mem_centralizer_singleton_iff] at hy' ⊢
-  rw [← map_mul, ← map_mul, hy']
+  exact hy'.map _
 
 theorem map_centralizer_subgroupOf_normal {z : K} (hz : orderOf z = 2) :
     (((centralizer ({z} : Set K)).map (QuotientGroup.mk' (Open.fusionZStar K))).subgroupOf

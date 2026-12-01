@@ -297,13 +297,15 @@ private theorem suzFourGroup_data :
       rw [Subgroup.mem_subgroupOf]
       constructor
       · intro hx
-        exact Subgroup.mem_centralizer_singleton_iff.2 (by
+        have hcomm : (x : Equiv.Perm (Fin 1782)) * suzInv 0 =
+            suzInv 0 * (x : Equiv.Perm (Fin 1782)) := by
           simpa [t] using congrArg Subtype.val
-            (Subgroup.mem_centralizer_singleton_iff.mp hx))
+            (Subgroup.mem_centralizer_singleton_iff.mp hx)
+        exact Subgroup.mem_centralizer_singleton_iff.2 hcomm
       · intro hx
         exact Subgroup.mem_centralizer_singleton_iff.2 (by
           apply Subtype.ext
-          simpa [t] using Subgroup.mem_centralizer_singleton_iff.mp hx)
+          simpa [t] using (Subgroup.mem_centralizer_singleton_iff.mp hx).eq)
     calc Nat.card (Subgroup.centralizer ({t} : Set ↥suzM))
         = Nat.card ((Subgroup.centralizer ({t} : Set ↥suzM)).map suzM.subtype) :=
           (Subgroup.card_map_of_injective suzM.subtype_injective).symm
@@ -342,17 +344,23 @@ private theorem suzFourGroup_data :
     unfold suzK
     rw [Subgroup.closure_le]
     rintro x (rfl | rfl)
-    · exact Subgroup.mem_centralizer_singleton_iff.2 hcNA.symm
-    · exact Subgroup.mem_centralizer_singleton_iff.2 hcNB.symm
+    · exact Subgroup.mem_centralizer_singleton_iff.2 (SemiconjBy.eq hcNA.symm)
+    · exact Subgroup.mem_centralizer_singleton_iff.2 (SemiconjBy.eq hcNB.symm)
   have he1centK_amb : suzK ≤
       Subgroup.centralizer ({(e1 : ↥suzM).val} : Set (Equiv.Perm (Fin 1782))) := by
     unfold suzK
     rw [Subgroup.closure_le]
     rintro x (rfl | rfl)
-    · exact Subgroup.mem_centralizer_singleton_iff.2
-        (by simpa [suzA, e1, n, t] using hce1A.symm)
-    · exact Subgroup.mem_centralizer_singleton_iff.2
-        (by simpa [suzB, e1, n, t] using hce1B.symm)
+    · refine Subgroup.mem_centralizer_singleton_iff.2 ?_
+      show Commute (suzWord suzWordA) (suzWord suzWordN * suzInv 0 * (suzWord suzWordN)⁻¹)
+      rw [show (suzWord suzWordN * suzInv 0 * (suzWord suzWordN)⁻¹ : Equiv.Perm (Fin 1782)) =
+          (n * t * n⁻¹ : ↥suzM).val from rfl]
+      exact hce1A.symm
+    · refine Subgroup.mem_centralizer_singleton_iff.2 ?_
+      show Commute (suzWord suzWordB) (suzWord suzWordN * suzInv 0 * (suzWord suzWordN)⁻¹)
+      rw [show (suzWord suzWordN * suzInv 0 * (suzWord suzWordN)⁻¹ : Equiv.Perm (Fin 1782)) =
+          (n * t * n⁻¹ : ↥suzM).val from rfl]
+      exact hce1B.symm
   have hncentKt : n ∈ Subgroup.centralizer (Kt : Set ↥suzM) := by
     rw [Subgroup.mem_centralizer_iff]
     intro k hk

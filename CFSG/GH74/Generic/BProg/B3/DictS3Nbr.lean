@@ -92,7 +92,7 @@ theorem imgBar_Iv_eq_split3 {F : Type} [Field F] [Finite F] {t : StatedLieTag} {
   have hNcent : S3.imgBar x Iv ≤ centralizer ({bar x y} : Set (CentralizerBar x)) := by
     intro n hn
     obtain ⟨i, hi, rfl⟩ := S3.mem_imgBar.1 hn
-    rw [Subgroup.mem_centralizer_singleton_iff, hbar, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, hbar, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (hIvc _ hi)
   have hNH : S3.imgBar x Iv ≤ centralizer ({bar x y} : Set (CentralizerBar x)) ⊓ S3.imgBar x Iw :=

@@ -128,9 +128,10 @@ theorem c23a_mSub_commElt_add {V : Subgroup G} (hV : IsElemAbelian 2 V) {t : G}
     exact Subgroup.card_ker_mul_card_range φ
   have hmain : rk V = rk (commElt V t) + rk (V ⊓ centralizer ({t} : Set G) : Subgroup G) := by
     unfold rk
-    rw [← hcard',
-      padicValNat.mul (card_subgroup_pos (commElt V t)).ne'
-        (card_subgroup_pos (V ⊓ centralizer ({t} : Set G) : Subgroup G)).ne']
+    rw [← hcard']
+    simp only [Nat.padicValNat_def]
+    rw [Nat.multiplicity_mul (card_subgroup_pos (commElt V t)).ne'
+      (card_subgroup_pos (V ⊓ centralizer ({t} : Set G) : Subgroup G)).ne']
   exact hmain.symm
 
 theorem c23a_step12 {M V W W' U D₀ I : Subgroup G} {b : G} {n : ℕ} (hn : n ≤ 2)

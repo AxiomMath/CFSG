@@ -175,7 +175,7 @@ theorem triality_three_six_singular_fixed_centralizers {ℓ f : ℕ} (hℓ : ℓ
     rw [← h]
     exact Int.natCast_dvd_natCast.2 (dvd_pow_self ℓ (by omega))
   have hdodd : Odd d := by
-    rw [← Int.odd_coe_nat]
+    rw [← Int.odd_natCast]
     rcases hε with rfl | rfl
     · obtain ⟨r, hr⟩ := Int.even_mul_succ_self ((ℓ ^ f : ℕ) : ℤ)
       exact ⟨r, by rw [hd]; linear_combination hr⟩

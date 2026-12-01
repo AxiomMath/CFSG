@@ -17,16 +17,17 @@ open CFSG.Sporadic.Th.Native (Table ap compT powT order3OK invOK invT wordT)
 open CFSG.Sporadic.Fi23 (slpG slpG_eq rep_slpLetters)
 open CFSG.Sporadic.Fi23.Native (slpOK slpLetters slpLetterT)
 open CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.WordG
+open Certificates.certificate3085 (lySeed)
 
 section
 
-noncomputable def hhGs (j : ℕ) : J := slpG genG hhWords j
+noncomputable def hhGs (j : ℕ) : J lySeed := slpG (genG lySeed) hhWords j
 
-noncomputable def hhLetterG (z : ℤ) : J :=
-  if z.natAbs ≤ 2 then genG z
+noncomputable def hhLetterG (z : ℤ) : J lySeed :=
+  if z.natAbs ≤ 2 then genG lySeed z
   else if 0 < z then hhGs (z.natAbs - 3) else (hhGs (z.natAbs - 3))⁻¹
 
-theorem hhLetterG_eq : hhLetterG = CFSG.Sporadic.Ly.Omega.slpLetter hhWords := by
+theorem hhLetterG_eq : hhLetterG = CFSG.Sporadic.Ly.Omega.slpLetter lySeed hhWords := by
   funext z
   unfold hhLetterG hhGs CFSG.Sporadic.Ly.Omega.slpLetter genG CFSG.Sporadic.Ly.Omega.seedLetter
   rfl
@@ -43,7 +44,7 @@ theorem hh_ne : ∀ r ∈ hhNe, wordG hhLetterG r.1 ≠ wordG hhLetterG r.2.1 :=
   rw [hhLetterG_eq]
   exact CFSG.Sporadic.Ly.ly_word_facts.2.2.2
 
-theorem hhL1 : hhLetterG 1 = a := by simp [hhLetterG, genG]
+theorem hhL1 : hhLetterG 1 = a lySeed := by simp [hhLetterG, genG]
 
 theorem hhL5 : hhLetterG 5 = hhGs 2 := by simp [hhLetterG]
 
@@ -62,7 +63,7 @@ theorem hhLn8 : hhLetterG (-8) = (hhGs 5)⁻¹ := by simp [hhLetterG]
 theorem hhLn9 : hhLetterG (-9) = (hhGs 6)⁻¹ := by simp [hhLetterG]
 
 theorem hh_J :
-    ∃ u e f d : J, u ^ 21 = 1 ∧ u ^ 7 ≠ 1 ∧ u ^ 3 ≠ 1 ∧ a * u = u * a ∧
+    ∃ u e f d : J lySeed, u ^ 21 = 1 ∧ u ^ 7 ≠ 1 ∧ u ^ 3 ≠ 1 ∧ a lySeed * u = u * a lySeed ∧
       Heis.Rel e f d ∧ d = f * e * f⁻¹ * e⁻¹ ∧ u ^ 7 * e * (u ^ 7)⁻¹ = f ∧
       u ^ 7 * f * (u ^ 7)⁻¹ = e ^ 4 * f ^ 4 * d ^ 3 ∧ f ≠ e := by
   have R := hh_rels
@@ -83,7 +84,7 @@ theorem hh_J :
     have h := R (List.replicate 21 5, []) (by decide +kernel)
     simp only [wordG_nil, wordG_replicate, hhL5] at h
     exact h
-  have hau : a * hhGs 2 = hhGs 2 * a := by
+  have hau : a lySeed * hhGs 2 = hhGs 2 * a lySeed := by
     have h := R ([1, 5], [5, 1]) (by decide +kernel)
     simp only [wordG_cons, wordG_nil, mul_one, hhL1, hhL5] at h
     exact h
@@ -129,8 +130,10 @@ theorem hh_J :
   · rw [← hx]; exact hxf
 
 theorem hh_obstruction :
-    ∃ x s : J, orderOf x = 3 ∧ orderOf s = 7 ∧ a * x = x * a ∧ a * s = s * a ∧ x * s = s * x ∧
-      ∃ E : Subgroup J, IsPGroup 5 ↥E ∧ (∀ z ∈ E, x * z * x⁻¹ ∈ E) ∧ ∃ z ∈ E, x * z * x⁻¹ ≠ z := by
+    ∃ x s : J lySeed, orderOf x = 3 ∧ orderOf s = 7 ∧ a lySeed * x = x * a lySeed ∧
+      a lySeed * s = s * a lySeed ∧ x * s = s * x ∧
+      ∃ E : Subgroup (J lySeed), IsPGroup 5 ↥E ∧ (∀ z ∈ E, x * z * x⁻¹ ∈ E) ∧
+        ∃ z ∈ E, x * z * x⁻¹ ≠ z := by
   obtain ⟨u, e, f, d, hu21, hu7, hu3, hau, hR, hd, hxe, hxf, hfe⟩ := hh_J
   exact Heis.obstruction_abs hR hu21 hu7 hu3 hau hd hxe hxf hfe
 

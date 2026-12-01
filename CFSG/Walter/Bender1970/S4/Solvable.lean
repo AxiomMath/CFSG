@@ -37,21 +37,22 @@ theorem eq_bot_of_isPerfect_of_le_isSolvable {K L : Subgroup G} [Group.IsPerfect
   exact Subgroup.eq_bot_of_subsingleton K
 
 theorem exists_derivedSeries_succ_eq (X : Type*) [Group X] [Finite X] :
-    ∃ n : ℕ, derivedSeries X (n + 1) = derivedSeries X n := by
+    ∃ n : ℕ, Subgroup.derivedSeries X (n + 1) = Subgroup.derivedSeries X n := by
   by_contra h
   push Not at h
-  have key : ∀ n : ℕ, Nat.card (derivedSeries X n) + n ≤ Nat.card X := by
+  have key : ∀ n : ℕ, Nat.card (Subgroup.derivedSeries X n) + n ≤ Nat.card X := by
     intro n
     induction n with
-    | zero => rw [derivedSeries_zero, Subgroup.card_top, add_zero]
+    | zero => rw [Subgroup.derivedSeries_zero, Subgroup.card_top, add_zero]
     | succ n ih =>
-      have hle : derivedSeries X (n + 1) ≤ derivedSeries X n :=
-        derivedSeries_antitone X (Nat.le_succ n)
-      have hlt : Nat.card (derivedSeries X (n + 1)) < Nat.card (derivedSeries X n) :=
+      have hle : Subgroup.derivedSeries X (n + 1) ≤ Subgroup.derivedSeries X n :=
+        Subgroup.derivedSeries_antitone X (Nat.le_succ n)
+      have hlt : Nat.card (Subgroup.derivedSeries X (n + 1)) <
+          Nat.card (Subgroup.derivedSeries X n) :=
         Subgroup.card_lt_of_lt (lt_of_le_of_ne hle (h n))
       omega
   have h1 := key (Nat.card X)
-  have h2 := Nat.card_pos (α := derivedSeries X (Nat.card X))
+  have h2 := Nat.card_pos (α := Subgroup.derivedSeries X (Nat.card X))
   omega
 
 end Perfect
@@ -116,6 +117,7 @@ theorem eq_bot_of_isPerfect_le_mulAut {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠
         exact Subsingleton.elim _ _
       · exact GL_one_comm
     have : IsMulCommutative Y' := ⟨⟨fun a b => Subtype.ext (hc a b)⟩⟩
+    have : Subsingleton Y' := Group.IsPerfect.subsingleton_of_isMulCommutative (G := Y')
     exact Subgroup.eq_bot_of_subsingleton Y'
   have hd2' : d = 2 := le_antisymm hd2 hge
   subst hd2'
@@ -280,8 +282,8 @@ theorem bender1970_4_3
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hHA := hG.isAStar_of_isCoatom (isCoatom_of_mem_benderM hH)
   obtain ⟨n, hn⟩ := exists_derivedSeries_succ_eq H
-  set D := derivedSeries H n with hDdef
-  have : Group.IsPerfect D := Subgroup.isPerfect_iff.mpr (by rw [← derivedSeries_succ, hn])
+  set D := Subgroup.derivedSeries H n with hDdef
+  have : Group.IsPerfect D := Subgroup.isPerfect_iff.mpr (by rw [← Subgroup.derivedSeries_succ, hn])
   set D' := D.map H.subtype with hD'def
   have : Group.IsPerfect D' := Group.IsPerfect.map _
   have hD'H : D' ≤ H := Subgroup.map_subtype_le D
@@ -360,7 +362,7 @@ theorem bender1970_4_3
     rwa [Subgroup.map_eq_bot_iff, hπdef, QuotientGroup.ker_mk'] at hbot
   rw [Group.isSolvable_def]
   refine ⟨n, ?_⟩
-  rw [← map_derivedSeries_eq (QuotientGroup.mk'_surjective E') n, ← hDdef, Subgroup.map_eq_bot_iff,
+  rw [← Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective E') n, ← hDdef, Subgroup.map_eq_bot_iff,
     QuotientGroup.ker_mk']
   exact hDE
 

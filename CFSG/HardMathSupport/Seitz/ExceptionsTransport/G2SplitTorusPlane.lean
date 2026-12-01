@@ -50,13 +50,14 @@ theorem padicValNat_ordG2_of_dvd_sub_one {q p : ℕ} (hq : 2 ≤ q) (hp : p.Prim
     have : p ∣ 1 := (Nat.dvd_add_right hpm).1 h
     exact hp.one_lt.ne' (Nat.dvd_one.1 this)
   have hP0 : (m ^ 5 + 6 * m ^ 4 + 15 * m ^ 3 + 20 * m ^ 2 + 15 * m + 6) ≠ 0 := by positivity
-  have hpow : padicValNat p ((m + 1) ^ 6) = 0 := by
-    rw [padicValNat.pow (m + 1) 6, padicValNat.eq_zero_of_not_dvd hm1]
+  have hpow : multiplicity p ((m + 1) ^ 6) = 0 := by
+    rw [Nat.multiplicity_pow, multiplicity_eq_zero_of_not_dvd hm1, mul_zero]
   unfold CFSG.Open.ordG2
-  rw [h6, h2]
-  rw [padicValNat.mul (by positivity) (by positivity), padicValNat.mul (by positivity) (by positivity),
-    padicValNat.mul hm0 hP0, padicValNat.mul hm0 (by omega), hpow,
-    padicValNat.eq_zero_of_not_dvd hP, padicValNat.eq_zero_of_not_dvd hm2]
+  rw [h6, h2, Nat.padicValNat_def]
+  rw [Nat.multiplicity_mul (by positivity) (by positivity),
+    Nat.multiplicity_mul (by positivity) (by positivity),
+    Nat.multiplicity_mul hm0 hP0, Nat.multiplicity_mul hm0 (by omega), hpow,
+    multiplicity_eq_zero_of_not_dvd hP, multiplicity_eq_zero_of_not_dvd hm2, Nat.padicValNat_def]
   simp only [Nat.add_sub_cancel]
   ring
 
@@ -82,8 +83,9 @@ theorem exists_conj_le_torus {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hpq : p �
   have hq : 2 ≤ Nat.card K := Finite.one_lt_card
   have hAcard := CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_G2 (K := K)
   have hv : (Nat.card (adjointGroup .G2 K)).factorization p = (Nat.card T).factorization p := by
-    rw [Nat.factorization_def _ hp, Nat.factorization_def _ hp, hAcard, hTcard,
-      padicValNat_ordG2_of_dvd_sub_one hq hp hp5 hpq, padicValNat.pow (Nat.card K - 1) 2]
+    rw [Nat.factorization_def _ hp, Nat.factorization_def _ hp, hAcard, hTcard]
+    rw [← Nat.padicValNat_def, padicValNat_ordG2_of_dvd_sub_one hq hp hp5 hpq,
+      Nat.padicValNat_def, Nat.multiplicity_pow]
   obtain ⟨P⟩ := (Sylow.nonempty (G := T) (p := p))
   have hPcard : Nat.card (P.map T.subtype) = p ^ (Nat.card (adjointGroup .G2 K)).factorization p := by
     rw [Subgroup.card_map_of_injective T.subtype_injective, P.card_eq_multiplicity, hv]

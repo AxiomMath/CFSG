@@ -592,7 +592,7 @@ theorem u43Norm7 : U43Norm7Statement := by
       refine le_trans ?_ (seven_facts_projSU (e x) hex).1
       refine Nat.card_le_card_of_injective
         (fun y => ⟨e y, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩) ?_
-      · rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp y.2]
+      · exact (Subgroup.mem_centralizer_singleton_iff.mp y.2).map e
       · intro a b h
         exact Subtype.ext (e.injective (congrArg Subtype.val h))
     have hdvd : 7 ∣ Nat.card (Subgroup.centralizer ({x} : Set S)) := by

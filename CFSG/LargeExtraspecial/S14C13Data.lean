@@ -26,7 +26,7 @@ theorem isCompl_of_radDecomp {q : QuadraticForm (ZMod 2) V} {hq : q.polarBilin.N
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem isCompl_of_spRadDecomp {f : LinearMap.BilinForm (ZMod 2) V}
-    {ρ : TauCeti.BilinForm.isometryGroup f →* (M ≃ₗ[ZMod 2] M)} {p p₁ : V}
+    {ρ : LinearMap.BilinForm.isometryGroup f →* (M ≃ₗ[ZMod 2] M)} {p p₁ : V}
     (hD : S2.SpRadDecomp ρ ⊥ ⊤ p p₁) :
     IsCompl (S2.fixOf ρ (spPointRadical f p : Set (V ≃ₗ[ZMod 2] V)))
       (S2.fixOf ρ (spPointRadical f p₁ : Set (V ≃ₗ[ZMod 2] V))) := by

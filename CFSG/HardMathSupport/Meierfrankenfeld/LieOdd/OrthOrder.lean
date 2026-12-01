@@ -35,8 +35,10 @@ theorem card_outer_le_of_reindex {K : Type} [Field K] [Finite K] {ι : Type} [Fi
     rw [IsCyclic.index_powMonoidHom_range, Nat.card_units]
   rw [hsq] at hb
   have hA := hab.2.1 hp2
-  have hApos : 0 < Nat.card (Abelianization (TauCeti.QuadraticMap.orthogonalGroup Q₀)) := by
+  have hApos : 0 < Nat.card (Group.Abelianization (TauCeti.QuadraticMap.orthogonalGroup Q₀)) := by
     have : Finite (TauCeti.QuadraticMap.orthogonalGroup Q₀) := inferInstance
+    have : Finite (Group.Abelianization (TauCeti.QuadraticMap.orthogonalGroup Q₀)) :=
+      Quotient.finite _
     exact Nat.card_pos
   have h1 := (Nat.le_of_dvd hApos ha).trans hA
   have h2 := (Nat.le_of_dvd (Nat.gcd_pos_of_pos_right _ (by norm_num)) hb).trans

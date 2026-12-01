@@ -25,7 +25,7 @@ theorem index_ne_two_of_isPerfect {G : Type*} [Group G] [Finite G] [Group.IsPerf
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let : IsCyclic (G ⧸ H) := isCyclic_of_prime_card hcard
   let : IsMulCommutative (G ⧸ H) := inferInstance
-  have hsub : Subsingleton (G ⧸ H) := inferInstance
+  have hsub : Subsingleton (G ⧸ H) := Group.IsPerfect.subsingleton_of_isMulCommutative
   have hone : Nat.card (G ⧸ H) = 1 := by
     let : Subsingleton (G ⧸ H) := hsub
     exact Nat.card_unique
@@ -175,13 +175,14 @@ theorem not_modEq_of_mem_erase_zero_half {M i : ℕ}
   · exact hhalf (Nat.ModEq.eq_of_lt_of_lt (Int.natCast_modEq_iff.mp h) hlt (by omega))
 
 theorem padicValNat_two_mul_odd (k : ℕ) : padicValNat 2 (2 * (2 * k + 1)) = 1 := by
-  rw [padicValNat.mul (by norm_num) (by omega), padicValNat.self (by norm_num),
-    padicValNat.eq_zero_of_not_dvd (by omega)]
+  rw [Nat.padicValNat_def, Nat.multiplicity_mul (p := 2) (by norm_num) (by omega),
+    Nat.multiplicity_self (by norm_num), multiplicity_eq_zero_of_not_dvd (by omega)]
 
 theorem exists_odd_eq_two_pow_padicValNat {a : ℕ} (ha : a ≠ 0) :
     ∃ w : ℕ, a = 2 ^ padicValNat 2 a * w ∧ ¬ 2 ∣ w := by
-  obtain ⟨w, hw⟩ := pow_padicValNat_dvd (p := 2) (n := a)
-  refine ⟨w, hw, fun hd => pow_succ_padicValNat_not_dvd (p := 2) ha ?_⟩
+  obtain ⟨w, hw⟩ := pow_multiplicity_dvd 2 a
+  rw [Nat.padicValNat_def]
+  refine ⟨w, hw, fun hd => pow_succ_multiplicity_not_dvd (p := 2) ha ?_⟩
   rw [pow_succ]
   nth_rw 2 [hw]
   exact mul_dvd_mul_left _ hd
@@ -199,7 +200,11 @@ theorem eq_sub_one_odd_multiple_half {n q : ℕ} (hn : 4 ≤ n) (hq : 3 ≤ q) (
     rwa [one_pow] at h
   have hq0 : q - 1 ≠ 0 := by omega
   have hq0' : q + 1 ≠ 0 := by omega
-  rw [hfac, padicValNat.mul hq0' hq0] at hv
+  have hvsum : padicValNat 2 (q + 1) + padicValNat 2 (q - 1) = n - 1 := by
+    have h1 : padicValNat 2 (q + 1) = multiplicity 2 (q + 1) := Nat.padicValNat_def
+    have h2 : padicValNat 2 (q - 1) = multiplicity 2 (q - 1) := Nat.padicValNat_def
+    rw [h1, h2, ← Nat.multiplicity_mul (p := 2) hq0' hq0, ← hfac, ← Nat.padicValNat_def]
+    exact hv
   obtain ⟨k, hk⟩ := hqodd
   rcases Nat.even_or_odd k with ⟨j, hj⟩ | ⟨j, hj⟩
   · have he := he1 (by omega)

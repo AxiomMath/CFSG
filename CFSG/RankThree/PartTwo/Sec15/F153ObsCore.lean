@@ -315,7 +315,7 @@ theorem conj_eq_of_image_eq {M : Type*} [Group M] [Finite M] (N X Y : Subgroup M
   have hφX : ∀ y ∈ X, (MulAut.conj s).toMonoidHom y ∈ X := by
     intro y hy
     show s * y * s⁻¹ ∈ X
-    exact Subgroup.Normal.conj_mem ‹X.Normal› y hy s
+    exact ‹X.Normal›.conj_mem y hy s
   have hsup : Y.map (MulAut.conj s).toMonoidHom ≤ Y ⊔ (X ⊓ N) := by
     rintro _ ⟨y, hy, rfl⟩
     have hmem : QuotientGroup.mk' N ((MulAut.conj s).toMonoidHom y) ∈

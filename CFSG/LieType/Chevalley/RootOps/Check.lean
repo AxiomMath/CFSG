@@ -134,7 +134,7 @@ theorem conj_of_conjCheckAux {i : Fin τ.rank} {L L' : List Entry} {s : ℤ}
   obtain ⟨⟨⟨hv, hh⟩, hcols⟩, hsupp⟩ := h
   have hL := validEntries_of_validB hv
   refine ext_posVec fun c hc => ?_
-  rw [Module.End.mul_apply, LinearMap.smul_apply, Module.End.mul_apply]
+  rw [mul_apply_eq_comp, LinearMap.smul_apply, mul_apply_eq_comp]
   by_cases hcr : c < τ.rank
   · exact colCheck_spec hL hc (hh c hcr)
   by_cases hmem : ∃ e ∈ L, e.1 = c

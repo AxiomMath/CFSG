@@ -153,8 +153,12 @@ theorem rkIdx_comap_inner_le {L : Type} [Group L] [Finite L] {n : ℕ} (hn : 2 �
     exact (Nat.card_pos (α := ↥f.range)).ne' h2.symm
   unfold rkIdx
   rw [Subgroup.index_comap]
+  have hmul : padicValNat 2 (Inn.relIndex f.range * Nat.card ↥(f.range ⊓ Inn)) =
+      padicValNat 2 (Inn.relIndex f.range) + padicValNat 2 (Nat.card ↥(f.range ⊓ Inn)) := by
+    rw [Nat.padicValNat_def, Nat.multiplicity_mul hne (card_subgroup_pos _).ne']
+    simp only [Nat.padicValNat_def]
   have h3 := congrArg (padicValNat 2) h2
-  rw [padicValNat.mul hne (card_subgroup_pos _).ne'] at h3
+  rw [hmul] at h3
   unfold rk at h1
   omega
 

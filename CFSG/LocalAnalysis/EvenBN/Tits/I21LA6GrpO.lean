@@ -17,7 +17,7 @@ theorem a6grp_conj_inv (O : Subgroup Y) [O.Normal] [Finite O] {t : Y} (ht : t * 
     (hfix : ∀ c ∈ O, t * c = c * t → c = 1) : ∀ o ∈ O, t * o * t⁻¹ = o⁻¹ := by
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
   let f : O → O := fun g => ⟨(g : Y)⁻¹ * (t * g * t⁻¹),
-    mul_mem (inv_mem g.2) (Subgroup.Normal.conj_mem (inferInstance : O.Normal) (g : Y) g.2 t)⟩
+    mul_mem (inv_mem g.2) ((inferInstance : O.Normal).conj_mem (g : Y) g.2 t)⟩
   have hinj : Function.Injective f := by
     intro g k hgk
     have hfg : (g : Y)⁻¹ * (t * g * t⁻¹) = (k : Y)⁻¹ * (t * k * t⁻¹) := congrArg Subtype.val hgk

@@ -56,16 +56,16 @@ theorem isIsogeny_comp_identityComponent
     (f : H.obj ⟶ X.obj) (hf : TauCeti.CommHopfAlgCat.IsIsogeny f)
     [IsReduced H] [ConnectedSpace (PrimeSpectrum H)] :
     TauCeti.CommHopfAlgCat.IsIsogeny
-      (f ≫ TauCeti.CommHopfAlgCat.mkQuotient X.obj
+      (f ≫ CommHopfAlgCat.mkQuotient X.obj
         (TauCeti.HopfAlgebra.identityComponentHopfIdeal (k := k) (H := X))) := by
   let : IsNoetherianRing X := Algebra.FiniteType.isNoetherianRing k X
   let : LocallyConnectedSpace (PrimeSpectrum X) := inferInstance
-  let j := TauCeti.CommHopfAlgCat.mkQuotient X.obj
+  let j := CommHopfAlgCat.mkQuotient X.obj
     (TauCeti.HopfAlgebra.identityComponentHopfIdeal (k := k) (H := X))
   let g := f ≫ j
   have hfin : g.hom.toAlgHom.Finite :=
     AlgHom.Finite.comp (RingHom.Finite.of_surjective _
-      (TauCeti.CommHopfAlgCat.mkQuotient_surjective _ _)) hf.finite
+      (CommHopfAlgCat.mkQuotient_surjective _ _)) hf.finite
   have hsurj : Function.Surjective (PrimeSpectrum.comap g.hom.toAlgHom.toRingHom) := by
     intro p
     have hp : p ∈ PrimeSpectrum.comap f.hom.toAlgHom.toRingHom ''
@@ -106,12 +106,14 @@ theorem isCentral_kernel_comp_surjective
     (TauCeti.CommHopfAlgCat.kernelHopfIdeal (f ≫ j)).IsCentral := by
   apply (TauCeti.CommHopfAlgCat.isCentral_iff_forall_isCentralPoint _ _).2
   intro A y hy
-  have heq : TauCeti.AlgHom.mapDomain f.hom (TauCeti.AlgHom.mapDomain j.hom y) = 1 := by
-    rw [← MonoidHom.comp_apply, ← TauCeti.AlgHom.mapDomain_comp]
+  have heq : BialgHom.mapDomain f.hom (BialgHom.mapDomain j.hom y) = 1 := by
+    rw [← MonoidHom.comp_apply, ← BialgHom.mapDomain_comp, BialgHom.mapDomain_apply]
     exact (TauCeti.CommHopfAlgCat.mapPointsFunctor_app_eq_one_iff (f ≫ j) A y).2 hy
-  have hyc : TauCeti.HopfAlgebra.IsCentralPoint (TauCeti.AlgHom.mapDomain j.hom y) :=
-    TauCeti.CommHopfAlgCat.isCentralPoint_of_mem_quotientPointsSubgroup _ _ hf A
-      ((TauCeti.CommHopfAlgCat.mapPointsFunctor_app_eq_one_iff f A _).1 heq)
+  have hyc : TauCeti.HopfAlgebra.IsCentralPoint (BialgHom.mapDomain j.hom y) :=
+    TauCeti.CommHopfAlgCat.isCentralPoint_of_mem_quotientPointsSubgroup _ _ hf A (by
+      rw [← TauCeti.CommHopfAlgCat.mapPointsFunctor_app_eq_one_iff f A,
+        ← BialgHom.mapDomain_apply]
+      exact heq)
   exact CFSG.LieType.AlgebraicGroups.CentralProduct.isCentralPoint_of_mapDomain_of_surjective
     j.hom hj y hyc
 
@@ -120,16 +122,16 @@ theorem isCentralIsogeny_comp_identityComponent
     (f : H.obj ⟶ X.obj) (hf : TauCeti.CommHopfAlgCat.IsCentralIsogeny f)
     [IsReduced H] [ConnectedSpace (PrimeSpectrum H)] :
     TauCeti.CommHopfAlgCat.IsCentralIsogeny
-      (f ≫ TauCeti.CommHopfAlgCat.mkQuotient X.obj
+      (f ≫ CommHopfAlgCat.mkQuotient X.obj
         (TauCeti.HopfAlgebra.identityComponentHopfIdeal (k := k) (H := X))) := by
   apply (TauCeti.CommHopfAlgCat.isCentralIsogeny_iff _).2
   have hi := isIsogeny_comp_identityComponent H X f hf.isIsogeny
   exact ⟨hi.finite, hi.faithfullyFlat,
     isCentral_kernel_comp_surjective H X
       (TauCeti.FiniteTypeCommHopfAlgCat.identityComponent X) f hf.isCentral_kernelHopfIdeal
-      (TauCeti.CommHopfAlgCat.mkQuotient X.obj
+      (CommHopfAlgCat.mkQuotient X.obj
         (TauCeti.HopfAlgebra.identityComponentHopfIdeal (k := k) (H := X)))
-      (TauCeti.CommHopfAlgCat.mkQuotient_surjective _ _)⟩
+      (CommHopfAlgCat.mkQuotient_surjective _ _)⟩
 
 theorem smooth_quotient_reduction
     (X : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k) :
@@ -144,11 +146,11 @@ theorem isIsogeny_comp_reduction
     (f : H.obj ⟶ X.obj) (hf : TauCeti.CommHopfAlgCat.IsIsogeny f)
     [IsReduced H] :
     TauCeti.CommHopfAlgCat.IsIsogeny
-      (f ≫ TauCeti.CommHopfAlgCat.mkQuotient X.obj (TauCeti.HopfIdeal.reduction k X)) := by
-  let j := TauCeti.CommHopfAlgCat.mkQuotient X.obj (TauCeti.HopfIdeal.reduction k X)
+      (f ≫ CommHopfAlgCat.mkQuotient X.obj (TauCeti.HopfIdeal.reduction k X)) := by
+  let j := CommHopfAlgCat.mkQuotient X.obj (TauCeti.HopfIdeal.reduction k X)
   let g := f ≫ j
   have hfin : g.hom.toAlgHom.Finite := AlgHom.Finite.comp
-    (RingHom.Finite.of_surjective _ (TauCeti.CommHopfAlgCat.mkQuotient_surjective _ _)) hf.finite
+    (RingHom.Finite.of_surjective _ (CommHopfAlgCat.mkQuotient_surjective _ _)) hf.finite
   have hinj : Function.Injective g.hom := by
     intro a b hab
     have hab' : j.hom (f.hom a) = j.hom (f.hom b) := hab
@@ -156,7 +158,7 @@ theorem isIsogeny_comp_reduction
       rw [map_sub, map_sub, hab', sub_self]
     have hn : IsNilpotent (f.hom (a - b)) :=
       (TauCeti.HopfIdeal.mem_reduction k X).1
-        ((TauCeti.CommHopfAlgCat.mkQuotient_eq_zero_iff X.obj
+        ((CommHopfAlgCat.mkQuotient_eq_zero_iff X.obj
           (TauCeti.HopfIdeal.reduction k X) _).1 hab0)
     obtain ⟨n, hn⟩ := hn
     have ha : (a - b) ^ n = 0 := hf.injective (by rw [map_pow, hn, map_zero])
@@ -170,15 +172,15 @@ theorem isCentralIsogeny_comp_reduction
     (f : H.obj ⟶ X.obj) (hf : TauCeti.CommHopfAlgCat.IsCentralIsogeny f)
     [IsReduced H] :
     TauCeti.CommHopfAlgCat.IsCentralIsogeny
-      (f ≫ TauCeti.CommHopfAlgCat.mkQuotient X.obj (TauCeti.HopfIdeal.reduction k X)) := by
+      (f ≫ CommHopfAlgCat.mkQuotient X.obj (TauCeti.HopfIdeal.reduction k X)) := by
   apply (TauCeti.CommHopfAlgCat.isCentralIsogeny_iff _).2
   have hi := isIsogeny_comp_reduction H X f hf.isIsogeny
   exact ⟨hi.finite, hi.faithfullyFlat,
     isCentral_kernel_comp_surjective H X
       (TauCeti.FiniteTypeCommHopfAlgCat.quotient X (TauCeti.HopfIdeal.reduction k X))
       f hf.isCentral_kernelHopfIdeal
-      (TauCeti.CommHopfAlgCat.mkQuotient X.obj (TauCeti.HopfIdeal.reduction k X))
-      (TauCeti.CommHopfAlgCat.mkQuotient_surjective _ _)⟩
+      (CommHopfAlgCat.mkQuotient X.obj (TauCeti.HopfIdeal.reduction k X))
+      (CommHopfAlgCat.mkQuotient_surjective _ _)⟩
 
 
 omit [IsAlgClosed k] in
@@ -214,14 +216,14 @@ theorem semisimple_of_finite_of_injective
   let J := I.comap fb.hom
   have hJn : J.IsNormal := hIn.comap_of_injective fb.hom hfbi
   let Q := TauCeti.FiniteTypeCommHopfAlgCat.quotient Xbar I
-  let g : Hbar.obj ⟶ Q.obj := fb ≫ TauCeti.CommHopfAlgCat.mkQuotient Xbar.obj I
+  let g : Hbar.obj ⟶ Q.obj := fb ≫ CommHopfAlgCat.mkQuotient Xbar.obj I
   let : Module.Flat (AlgebraicClosure k)
       (Hbar ⧸ RingHom.ker g.hom.toAlgHom) := Module.Flat.of_free
   have hJker : J = TauCeti.HopfIdeal.ker g.hom := by
     ext a
     rw [TauCeti.HopfIdeal.mem_comap, TauCeti.HopfIdeal.mem_ker]
-    change fb.hom a ∈ I ↔ (TauCeti.CommHopfAlgCat.mkQuotient Xbar.obj I).hom (fb.hom a) = 0
-    exact (TauCeti.CommHopfAlgCat.mkQuotient_eq_zero_iff Xbar.obj I (fb.hom a)).symm
+    change fb.hom a ∈ I ↔ (CommHopfAlgCat.mkQuotient Xbar.obj I).hom (fb.hom a) = 0
+    exact (CommHopfAlgCat.mkQuotient_eq_zero_iff Xbar.obj I (fb.hom a)).symm
   have hJc : TauCeti.geometricallyConnectedCommHopfAlgProperty (AlgebraicClosure k)
       (TauCeti.FiniteTypeCommHopfAlgCat.quotient Hbar J).obj := by
     rw [hJker]
@@ -244,29 +246,29 @@ theorem semisimple_of_finite_of_injective
     intro a ha
     have haJ : a ∈ J := hJ.symm ▸ ha
     exact TauCeti.HopfIdeal.mem_comap.1 haJ
-  let K := TauCeti.CommHopfAlgCat.quotient Xbar.obj (TauCeti.CommHopfAlgCat.kernelHopfIdeal fb)
+  let K := CommHopfAlgCat.quotient Xbar.obj (TauCeti.CommHopfAlgCat.kernelHopfIdeal fb)
   let : Module.Finite (AlgebraicClosure k) K :=
     TauCeti.CommHopfAlgCat.moduleFinite_quotient_kernelHopfIdeal
       (finite_baseChangeMap H X f hf (AlgebraicClosure k))
-  let q : K ⟶ Q.obj := TauCeti.CommHopfAlgCat.quotientMapOfLe Xbar.obj hkernel
+  let q : K ⟶ Q.obj := CommHopfAlgCat.quotientMapOfLe Xbar.obj hkernel
   let : Module.Finite (AlgebraicClosure k) Q := Module.Finite.of_surjective
-    q.hom.toAlgHom.toLinearMap (TauCeti.CommHopfAlgCat.quotientMapOfLe_surjective Xbar.obj hkernel)
+    q.hom.toAlgHom.toLinearMap (CommHopfAlgCat.quotientMapOfLe_surjective Xbar.obj hkernel)
   let : Algebra.Smooth (AlgebraicClosure k) Q := hIs
   let : IsReduced Q := TauCeti.isReduced_of_smooth (AlgebraicClosure k) Q
   let : ConnectedSpace (PrimeSpectrum Q) :=
-    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace (AlgebraicClosure k) Q.obj hIc
+    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace hIc
   apply le_antisymm
   · exact TauCeti.HopfIdeal.le_augmentation _ _ _
   · intro a ha
     have hconst := TauCeti.eq_algebraMap_of_finite_range_eval
-      ((TauCeti.CommHopfAlgCat.mkQuotient Xbar.obj I).hom a) (Set.finite_range _)
+      ((CommHopfAlgCat.mkQuotient Xbar.obj I).hom a) (Set.finite_range _)
       (Bialgebra.counitAlgHom (AlgebraicClosure k) Q)
     have hca : Bialgebra.counitAlgHom (AlgebraicClosure k) Q
-        ((TauCeti.CommHopfAlgCat.mkQuotient Xbar.obj I).hom a) = 0 := by
+        ((CommHopfAlgCat.mkQuotient Xbar.obj I).hom a) = 0 := by
       have he := AlgHom.congr_fun (BialgHom.counitAlgHom_comp
-        (TauCeti.CommHopfAlgCat.mkQuotient Xbar.obj I).hom) a
+        (CommHopfAlgCat.mkQuotient Xbar.obj I).hom) a
       exact he.trans ((TauCeti.HopfIdeal.mem_augmentation _ _).1 ha)
     rw [hca, map_zero] at hconst
-    exact (TauCeti.CommHopfAlgCat.mkQuotient_eq_zero_iff Xbar.obj I a).1 hconst
+    exact (CommHopfAlgCat.mkQuotient_eq_zero_iff Xbar.obj I a).1 hconst
 
 end CFSG.LieType.AlgebraicGroups.Isogeny

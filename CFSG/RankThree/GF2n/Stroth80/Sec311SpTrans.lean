@@ -83,7 +83,7 @@ theorem exists_symp_apply_eq {F : LinearMap.BilinForm K V} (hnd : F.Nondegenerat
       exact neg_ne_zero.mpr hyz
     obtain ⟨g₂, hg₂, hg₂z⟩ := exists_symp_apply_of_form_ne_zero halt hzy
     refine ⟨g₂ * g₁, (sympSubgroup F).mul_mem hg₂ hg₁, ?_⟩
-    rw [LinearEquiv.mul_apply, hg₁x, hg₂z]
+    rw [mul_apply_eq_comp, hg₁x, hg₂z]
   · exact exists_symp_apply_of_form_ne_zero halt hxy
 
 end CFSG.RankThree.GF2n.Stroth80.Classify

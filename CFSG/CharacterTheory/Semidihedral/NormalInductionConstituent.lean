@@ -233,7 +233,7 @@ theorem originalOrbitSum_inner (H : Subgroup L) [H.Normal]
       by_cases hmem : phi ∈ originalConjugacyOrbit H theta
       · simp [hmem]
       · simp [hmem]
-  all_goals split_ifs <;> rfl
+  split_ifs <;> rfl
 
 theorem restriction_inner_on_orbit (H : Subgroup L) [H.Normal]
     (theta : ClassFunction H) (chi : ClassFunction L)
@@ -338,7 +338,7 @@ theorem irreducible_difference_virtual (chi₁ chi₂ : ClassFunction L)
       hdataOne
   rw [hcharOne]
   simp [data, heq₁, heq₂, sub_eq_add_neg]
-  all_goals rfl
+  rfl
 
 theorem difference_support_of_equal_restrictions (H : Subgroup L)
     (chi₁ chi₂ : ClassFunction L)

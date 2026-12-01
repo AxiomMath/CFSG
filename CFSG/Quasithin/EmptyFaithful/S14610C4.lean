@@ -194,6 +194,8 @@ theorem Setting146.facts14610_c4 (hF618 : F6.TheoremF618Cat) (i10 : Input14610Fo
       exact hrank
     calc 2 ^ 4 ≤ 2 ^ padicValNat 2 ((Open.pCore 2 ↥I).relIndex Ũ) :=
           Nat.pow_le_pow_right (by norm_num) hv
-      _ ≤ N.relIndex Ũ := Nat.le_of_dvd hpos (pow_padicValNat_dvd.trans hdvd)
+      _ ≤ N.relIndex Ũ := by
+          rw [Nat.padicValNat_def]
+          exact Nat.le_of_dvd hpos ((pow_multiplicity_dvd 2 _).trans hdvd)
 
 end CFSG.Quasithin

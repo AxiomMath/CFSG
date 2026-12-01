@@ -128,7 +128,7 @@ theorem polar_map_map_of_commute (hq : q.polarBilin.Nondegenerate)
     intro g hg w hw y
     have hg' := L.inv_mem hg
     have hgg : ∀ u : V, g⁻¹ (g u) = u := fun u => by
-      rw [← LinearEquiv.mul_apply, inv_mul_cancel]; rfl
+      rw [← mul_apply_eq_comp, inv_mul_cancel]; rfl
     have e1 : polar q (J y) (J (g w)) = polar q (g⁻¹ (J y)) (J w) := by
       rw [← hJL g hg, ← hpolar g⁻¹ hg' (J y) (g (J w)), hgg]
     have e2 : polar q y (g w) = polar q (g⁻¹ y) w := by
@@ -203,7 +203,7 @@ theorem sq_add_add_one_of_commute [Nontrivial V] (L : Subgroup (V ≃ₗ[ZMod 2]
   have hfC : f ∈ C := hfL
   have hmulC : ∀ e ∈ C, ∀ e' ∈ C, e * e' ∈ C := by
     intro e he e' he' g hg v
-    simp only [Module.End.mul_apply, he g hg, he' g hg]
+    simp only [mul_apply_eq_comp, he g hg, he' g hg]
   have haddC : ∀ e ∈ C, ∀ e' ∈ C, e + e' ∈ C := by
     intro e he e' he' g hg v
     simp only [LinearMap.add_apply, map_add, he g hg, he' g hg]

@@ -55,7 +55,7 @@ theorem exists_weightMatrix_of_conj_rootDiagUnit {Ω : Type} [Field Ω] [IsAlgCl
     have e := congrArg (fun X : ModGL Tag.E6 Ω =>
       (X : Module.End Ω (RootModule Tag.E6 Ω)) (Finsupp.single b 1) a)
       (eq_mul_of_mul_inv_eq (h s u))
-    simp only [Units.val_mul, Module.End.mul_apply] at e
+    simp only [Units.val_mul, mul_apply_eq_comp] at e
     change R' (rootDiag (d s u) (Finsupp.single b 1)) a =
       rootDiag (d (θ₁ s u) (θ₂ s u)) (R' (Finsupp.single b 1)) a at e
     rw [rootDiag_single, map_smul, Finsupp.smul_apply, smul_eq_mul,
@@ -76,7 +76,7 @@ theorem exists_weightMatrix_of_conj_rootDiagUnit {Ω : Type} [Field Ω] [IsAlgCl
     have h1 := hall ((↑R⁻¹ : Module.End Ω (RootModule Tag.E6 Ω)) (Finsupp.single a 1))
     change ((R * R⁻¹ : ModGL Tag.E6 Ω) : Module.End Ω (RootModule Tag.E6 Ω))
       (Finsupp.single a 1) a = 0 at h1
-    rw [mul_inv_cancel, Units.val_one, Module.End.one_apply, Finsupp.single_eq_same] at h1
+    rw [mul_inv_cancel, Units.val_one, one_apply_eq_self, Finsupp.single_eq_same] at h1
     exact one_ne_zero h1
   have hcol : ∀ b : Label Tag.E6, ∃ a, R' (Finsupp.single b 1) a ≠ 0 := by
     intro b
@@ -86,7 +86,7 @@ theorem exists_weightMatrix_of_conj_rootDiagUnit {Ω : Type} [Field Ω] [IsAlgCl
     have h1 := congrArg (↑R⁻¹ : Module.End Ω (RootModule Tag.E6 Ω)) h0
     change ((R⁻¹ * R : ModGL Tag.E6 Ω) : Module.End Ω (RootModule Tag.E6 Ω))
       (Finsupp.single b 1) = _ at h1
-    rw [inv_mul_cancel, Units.val_one, Module.End.one_apply, map_zero] at h1
+    rw [inv_mul_cancel, Units.val_one, one_apply_eq_self, map_zero] at h1
     have h2 := congrArg (fun v : RootModule Tag.E6 Ω => v b) h1
     simp only [Finsupp.single_eq_same, Finsupp.coe_zero, Pi.zero_apply] at h2
     exact one_ne_zero h2

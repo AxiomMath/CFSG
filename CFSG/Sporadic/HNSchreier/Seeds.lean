@@ -157,7 +157,7 @@ theorem fam_hn_explicit_seed_and_conjugate_product_orders :
   · rw [← orderOf_units, hb]
     exact orderOf_eq_prime hB3 hB1
   · rw [← orderOf_units, Units.val_mul, ha, hb]
-    refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) hAB22 fun p hp hpd => ?_
+    refine orderOf_eq_of_pow_and_pow_div_prime hAB22 fun p hp hpd => ?_
     rcases prime_dvd_22 hp hpd with rfl | rfl
     · exact hAB11
     · exact hAB2

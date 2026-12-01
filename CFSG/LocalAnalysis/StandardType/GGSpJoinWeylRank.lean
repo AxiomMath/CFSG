@@ -52,7 +52,7 @@ private lemma eigenspace_one_sup_eigenspace_neg_one_eq_top (h2 : (2 : K) ≠ 0)
   rw [eq_top_iff]
   intro v _
   have hgv : g (g v) = v := by
-    rw [← Module.End.mul_apply, hg, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hg, one_apply_eq_self]
   refine Submodule.mem_sup.2 ⟨(2 : K)⁻¹ • (v + g v), ?_,
     (2 : K)⁻¹ • (v - g v), ?_, ?_⟩
   · rw [Module.End.mem_eigenspace_iff, map_smul, map_add, hgv, one_smul, add_comm (g v) v]
@@ -89,7 +89,7 @@ private lemma apply_sub_smul_one_of_mem_eigenspace_one (g : Module.End K V) (μ 
   have hga : g a = a := by
     have := Module.End.mem_eigenspace_iff.mp ha
     simpa using this
-  rw [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, hga]
+  rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, hga]
   rw [sub_smul, one_smul]
 
 private lemma apply_sub_smul_one_of_mem_eigenspace_neg_one (g : Module.End K V) (μ : K)
@@ -99,7 +99,7 @@ private lemma apply_sub_smul_one_of_mem_eigenspace_neg_one (g : Module.End K V) 
     have := Module.End.mem_eigenspace_iff.mp ha
     rw [neg_one_smul] at this
     exact this
-  rw [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, hga,
+  rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, hga,
     ← neg_one_smul K a, ← sub_smul]
 
 private lemma pow_apply_eq_pow_smul_of_apply_eq_smul (h : Module.End K V) (c : K) (a : V)
@@ -107,7 +107,7 @@ private lemma pow_apply_eq_pow_smul_of_apply_eq_smul (h : Module.End K V) (c : K
   induction k with
   | zero => simp
   | succ k ih =>
-      rw [pow_succ, Module.End.mul_apply, ha, map_smul, ih, smul_smul, pow_succ']
+      rw [pow_succ, mul_apply_eq_comp, ha, map_smul, ih, smul_smul, pow_succ']
 
 private lemma ker_pow_sub_smul_one_le_ker_sub_smul_one (h2 : (2 : K) ≠ 0)
     (g : Module.End K V) (hg : g * g = 1) (μ : K) (k : ℕ) (hk : 1 ≤ k) :
@@ -181,14 +181,14 @@ private lemma maxGenEigenspace_eq_eigenspace_of_involution (h2 : (2 : K) ≠ 0)
     rw [Module.End.mem_eigenspace_iff]
     rcases Nat.eq_zero_or_pos k with hk0 | hkpos
     · subst hk0
-      rw [pow_zero, Module.End.one_apply] at hk
+      rw [pow_zero, one_apply_eq_self] at hk
       rw [hk]; simp
     · have hmem : v ∈ LinearMap.ker ((g - μ • 1) ^ k) := by
         rw [LinearMap.mem_ker]; exact hk
       have hthis : v ∈ LinearMap.ker (g - μ • 1) :=
         ker_pow_sub_smul_one_le_ker_sub_smul_one h2 g hg μ k hkpos hmem
       rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply,
-        Module.End.one_apply, sub_eq_zero] at hthis
+        one_apply_eq_self, sub_eq_zero] at hthis
       exact hthis
   · intro hv
     exact Module.End.eigenspace_le_maxGenEigenspace hv
@@ -244,7 +244,7 @@ private lemma natCard_le_two_pow_finrank_of_commuting_involutions
     have hvi : (f i) v = χ.1 i • v :=
       Module.End.mem_eigenspace_iff.mp ((Submodule.mem_iInf _).mp hv i)
     have hfix : (f i) ((f i) v) = v := by
-      rw [← Module.End.mul_apply, hsq i, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, hsq i, one_apply_eq_self]
     have hvfix : (χ.1 i * χ.1 i) • v = v := by
       calc (χ.1 i * χ.1 i) • v = χ.1 i • (χ.1 i • v) := (smul_smul _ _ _).symm
         _ = χ.1 i • ((f i) v) := by rw [← hvi]
@@ -337,7 +337,7 @@ theorem pow_le_card_of_elemAbelian_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
     apply LinearMap.ext
     intro x
     obtain ⟨b, rfl⟩ := Additive.ofMul.surjective x
-    simp only [Module.End.mul_apply, hf_apply]
+    simp only [mul_apply_eq_comp, hf_apply]
     have h := congrArg (fun u : MulAut ↥Bs => u b) (hS.comm s.2 t.2)
     have hb : (s : MulAut ↥Bs) ((t : MulAut ↥Bs) b) = (t : MulAut ↥Bs) ((s : MulAut ↥Bs) b) := by
       simpa [Function.comp_apply] using h
@@ -347,7 +347,7 @@ theorem pow_le_card_of_elemAbelian_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
     apply LinearMap.ext
     intro x
     obtain ⟨b, rfl⟩ := Additive.ofMul.surjective x
-    simp only [Module.End.mul_apply, Module.End.one_apply, hf_apply]
+    simp only [mul_apply_eq_comp, one_apply_eq_self, hf_apply]
     have h := congrArg (fun u : MulAut ↥Bs => u b) (hS.mul_self_eq_one s.2)
     have hb : (s : MulAut ↥Bs) ((s : MulAut ↥Bs) b) = b := by
       simpa [Function.comp_apply] using h

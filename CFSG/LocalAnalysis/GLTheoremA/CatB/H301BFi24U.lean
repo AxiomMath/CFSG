@@ -42,7 +42,8 @@ private theorem eq_bot_of_elemAbelian81_le_normalizer {E T : Subgroup X₀}
     group
   have hle : H.map (MulAut.conj c⁻¹).toMonoidHom ≤ Subgroup.centralizer ({xElt} : Set X₀) := by
     rintro _ ⟨h, hh, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hx]
+    rw [Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hx,
+      commute_iff_eq]
     have e1 : c⁻¹ * h * c⁻¹⁻¹ * (c⁻¹ * (u : X₀) * c) = c⁻¹ * (h * u) * c := by group
     have e2 : c⁻¹ * (u : X₀) * c * (c⁻¹ * h * c⁻¹⁻¹) = c⁻¹ * (u * h) * c := by group
     rw [e1, e2, Subgroup.mem_centralizer_iff.1 huH h hh]
@@ -165,13 +166,14 @@ theorem le_of_parrottData_elemAbelian {C : Type} [Group C] [Finite C] {Q Nt K₁
       rwa [hq, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h2
     have hQS : Q ≤ S := fun x hx => Subgroup.mem_inf.2 ⟨Subgroup.mem_comap.2
       (Subgroup.mem_centralizer_singleton_iff.2 (by
-        rw [show q x = 1 from (QuotientGroup.eq_one_iff x).2 hx, one_mul, mul_one])), hd.Q_le hx⟩
+        rw [show q x = 1 from (QuotientGroup.eq_one_iff x).2 hx, commute_iff_eq, one_mul,
+          mul_one])), hd.Q_le hx⟩
     have hn₀S : (n₀ : C) ∈ S := by
       refine Subgroup.mem_inf.2 ⟨Subgroup.mem_comap.2
         (Subgroup.mem_centralizer_singleton_iff.2 ?_), hn₀N⟩
       have h1 : q ⁅t⁻¹, (n₀ : C)⁆ = 1 := (QuotientGroup.eq_one_iff _).2 (hcomm _ hn₀B)
       rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm] at h1
-      exact h1.symm
+      exact (commute_iff_eq _ _).2 h1.symm
     have hSN : S = Nt := by
       obtain ⟨m, hm⟩ := Subgroup.card_dvd_of_le hQS
       obtain ⟨l, hl⟩ := Subgroup.card_dvd_of_le (inf_le_right : S ≤ Nt)

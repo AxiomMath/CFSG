@@ -64,7 +64,7 @@ theorem map_perfectResidual_subgroupOf_normal (D : Subgroup G) :
   rw [e]
   refine ⟨fun n hn h => ?_⟩
   rw [CFSG.perfectResidual, Subgroup.mem_iInf] at hn ⊢
-  exact fun i => (inferInstance : (derivedSeries D i).Normal).conj_mem n (hn i) h
+  exact fun i => (inferInstance : (Subgroup.derivedSeries D i).Normal).conj_mem n (hn i) h
 
 end GroupTheory
 

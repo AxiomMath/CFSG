@@ -974,9 +974,9 @@ theorem fixedSpace_zpowers_eq_eqLocus (a : ↥(torU K)) :
       induction m using Int.induction_on with
       | zero => simp
       | succ i ih =>
-        rw [zpow_add_one, LinearEquiv.mul_apply, h', ih]
+        rw [zpow_add_one, mul_apply_eq_comp, h', ih]
       | pred i ih =>
-        rw [zpow_sub_one, LinearEquiv.mul_apply, hinv, ih]
+        rw [zpow_sub_one, mul_apply_eq_comp, hinv, ih]
     rw [repTor_apply, Subgroup.coe_zpow, map_zpow]
     exact hz n
 
@@ -1109,7 +1109,7 @@ theorem finrank_weightSpace_conj (σ : Equiv.Perm (Fin 6))
     rw [map_mul, map_mul, map_inv]
     change (ρ (Psigma (K := K) hK σ) * ρ a * (ρ (Psigma (K := K) hK σ))⁻¹)
       (ρ (Psigma (K := K) hK σ) v) = ρ (Psigma (K := K) hK σ) (ρ a v)
-    simp [LinearEquiv.mul_apply]
+    simp [mul_apply_eq_comp]
   exact CFSG.GF2Type.Smith1979.LemmaW.finrank_weightSpace_map (ρ := repTor ρ)
     (torU_pow_three hK hω) (b := b) (σ := conjAutTor hK hω σ) hb H
 

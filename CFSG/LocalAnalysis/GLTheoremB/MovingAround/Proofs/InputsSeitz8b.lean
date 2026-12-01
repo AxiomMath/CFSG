@@ -261,7 +261,7 @@ theorem commute_of_pow_three_u62 (hK : Nat.card K = 4) {P : Subgroup (GL (Fin 6)
         rfl
       map_mul' := fun g g' => by
         refine LinearMap.ext fun v => Subtype.ext ?_
-        rw [_root_.LinearMap.coe_restrict_apply, Module.End.mul_apply, _root_.LinearMap.coe_restrict_apply,
+        rw [_root_.LinearMap.coe_restrict_apply, mul_apply_eq_comp, _root_.LinearMap.coe_restrict_apply,
           LinearMap.coe_restrict_apply, Subgroup.coe_mul, Subgroup.coe_mul, Units.val_mul,
           Matrix.toLin'_mul]
         rfl }
@@ -271,7 +271,7 @@ theorem commute_of_pow_three_u62 (hK : Nat.card K = 4) {P : Subgroup (GL (Fin 6)
     have hfix : ∀ v ∈ E 1, G *ᵥ v = v := by
       intro v hv
       have := congrArg (fun f : Module.End K (E 1) => ((f ⟨v, hv⟩ : E 1) : Fin 6 → K)) hg
-      simp only [Rh, MonoidHom.coe_mk, OneHom.coe_mk, _root_.LinearMap.coe_restrict_apply, Module.End.one_apply,
+      simp only [Rh, MonoidHom.coe_mk, OneHom.coe_mk, _root_.LinearMap.coe_restrict_apply, one_apply_eq_self,
         Matrix.toLin'_apply] at this
       exact this
     have hGXv : ∀ w, G *ᵥ (X *ᵥ w) = X *ᵥ (G *ᵥ w) := fun w => by

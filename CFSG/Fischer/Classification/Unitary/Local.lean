@@ -31,7 +31,7 @@ theorem rhoL_apply (g : SUid frob (n + 2)) (z : Fin n → K) : rhoL g z = π n (
 theorem rhoL_mul {g h : SUid frob (n + 2)} (hg : g ∈ Stab n) (hh : h ∈ Stab n) :
     rhoL (g * h) = rhoL g * rhoL h := by
   refine LinearMap.ext fun z => ?_
-  rw [Module.End.mul_apply, rhoL_apply, rhoL_apply, rhoL_apply]
+  rw [mul_apply_eq_comp, rhoL_apply, rhoL_apply, rhoL_apply]
   conv_lhs => rw [mul_smul, smul_ι_eq hh z, smul_add, smul_comm, MulAction.mem_stabilizer_iff.1 hg,
     map_add, map_smul, π_v₀, smul_zero, zero_add]
 

@@ -200,7 +200,8 @@ theorem false_of_szModel_of_normal
       (fun x => (⟨τ x, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩ :
         Subgroup.centralizer ({y} : Set (S : Subgroup G)))) fun x x' h => hτinj (by
           simpa using congrArg Subtype.val h)
-    rw [hydef, ← map_mul, ← map_mul]
+    show τ x * τ ⟨k, hkt⟩ = τ ⟨k, hkt⟩ * τ x
+    rw [← map_mul, ← map_mul]
     exact congrArg τ (Subtype.ext (hkc (x : (S : Subgroup G))))
   have hφy : φ y ^ 2 ≠ 1 := by
     rw [← map_pow, pow_two, hyy]

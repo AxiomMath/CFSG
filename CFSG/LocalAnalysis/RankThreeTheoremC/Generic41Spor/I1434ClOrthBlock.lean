@@ -285,7 +285,7 @@ theorem sum_natDegree_le (hx : OddOrderIsometry Q 5 x) :
     simpa using X_pow_sub_C_ne_zero (by norm_num : 0 < 5) (1 : K)
   calc (minpoly K x.toLinearMap).natDegree ≤ (X ^ 5 - 1 : K[X]).natDegree :=
       natDegree_le_of_dvd hdvd hX
-    _ = 5 := by simpa using natDegree_X_pow_sub_C (n := 5) (r := (1 : K))
+    _ = 5 := by simpa using natDegree_X_pow_sub_C (n := 5) (a := (1 : K))
 
 end SelfDual
 

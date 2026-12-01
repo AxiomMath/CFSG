@@ -194,7 +194,9 @@ theorem exists_conj_rootSL2_le_centralizer_of_pow_three (hK : Nat.card K = 4)
   have hconj : (MulAut.conj (LinearFlag.proj 4 K S⁻¹)).toMonoidHom (LinearFlag.proj 4 K M) =
       LinearFlag.proj 4 K (S⁻¹ * M * S) := by
     rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul, map_mul, map_inv, inv_inv]
-  rw [hconj, ← map_mul, ← map_mul, hcommM M hM]
+  rw [hconj]
+  refine (commute_iff_eq _ _).2 ?_
+  rw [← map_mul, ← map_mul, hcommM M hM]
 
 theorem exists_perfect_le_centralizer_of_pow_three_projectiveSL_four (hK : Nat.card K = 4)
     {y : LinearFlag.projectiveSL 4 K} (hy : y ^ 3 = 1) :
@@ -226,7 +228,7 @@ theorem lFourFourCentralizerOrderThreeInput_holds : LFourFourCentralizerOrderThr
     have hp' := mem_centralizer_singleton_iff.1 (hPC hp)
     rw [mem_centralizer_singleton_iff]
     have h := congrArg φ.symm hp'
-    simpa [map_mul] using h
+    simpa [map_mul, Commute, SemiconjBy] using h
   · rw [← Subgroup.map_commutator, hPperf]
   · rw [Subgroup.card_map_of_injective φ.symm.injective]
     exact hP5

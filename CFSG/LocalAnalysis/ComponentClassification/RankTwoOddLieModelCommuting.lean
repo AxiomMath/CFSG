@@ -230,8 +230,7 @@ theorem map_le_centralizer_mulAut {L : Subgroup X} {z : X} (h : L ≤ centralize
   rintro _ ⟨l, hl, rfl⟩
   have := h hl
   rw [mem_centralizer_singleton_iff] at this ⊢
-  simp only [MulEquiv.coe_toMonoidHom]
-  rw [← map_mul, ← map_mul, this]
+  simpa only [MulEquiv.coe_toMonoidHom] using this.map α.toMonoidHom
 
 theorem centralizer_le_normalizer_map_mulAut {L : Subgroup X} {z : X}
     (h : centralizer ({z} : Set X) ≤ normalizer (L : Set X)) :

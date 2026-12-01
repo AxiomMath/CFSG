@@ -41,6 +41,7 @@ theorem false_of_d4_four3 (hnab : ∃ x y : G, x * y ≠ y * x) (S : D4Ctx3 G K 
       L ≤ Subgroup.centralizer ({u} : Set G) := by
     intro L h1 h2 g hg
     rw [Subgroup.mem_centralizer_singleton_iff]
+    show g * u = u * g
     have e1 := h1 g hg ya hyaT
     have e2 := h2 g hg yb hybT
     rw [hu, ← mul_assoc, e1, mul_assoc, e2, ← mul_assoc]

@@ -38,6 +38,29 @@ theorem d2SporadicPairs3_cover (s : TauCeti.SporadicName) (p : ℕ)
 
 section Rank
 
+/-! `NativeSporadic.Carrier` is a definition by cases on the sporadic name, so instance search
+cannot see through it.  The instances below make `Finite (NativeSporadic.Carrier s)` synthesizable
+for the carriers used in this file, so that the lemmas below do not need an instance hypothesis
+whose type has no free variables (which `linter.concreteInstances` rejects). -/
+
+instance finite_carrier_Suz_three : Finite (NativeSporadic.Carrier .Suz) :=
+  inferInstanceAs (Finite NativeSporadic.Suz)
+
+instance finite_carrier_Co1_three : Finite (NativeSporadic.Carrier .Co1) :=
+  inferInstanceAs (Finite NativeSporadic.Co1)
+
+instance finite_carrier_HN_three : Finite (NativeSporadic.Carrier .HN) :=
+  inferInstanceAs (Finite NativeSporadic.HN)
+
+instance finite_carrier_Ly_three : Finite (NativeSporadic.Carrier .Ly) :=
+  inferInstanceAs (Finite NativeSporadic.Ly)
+
+instance finite_carrier_Th_three : Finite (NativeSporadic.Carrier .Th) :=
+  inferInstanceAs (Finite NativeSporadic.Th)
+
+instance finite_carrier_ONan_three : Finite (NativeSporadic.Carrier .ONan) :=
+  inferInstanceAs (Finite NativeSporadic.ON)
+
 theorem three_le_pRank_of_tcGenDatum {X : Type} [Group X] [Finite X] [Nontrivial X] {p : ℕ}
     (hp : p.Prime) (h : TCGenDatum X p) : 3 ≤ Open.pRank p (⊤ : Subgroup X) := by
   obtain ⟨r, U, P, S, -, -, hrank, hgen, hnorm⟩ := h
@@ -52,53 +75,43 @@ theorem three_le_pRank_of_tcGenDatum {X : Type} [Group X] [Finite X] [Nontrivial
   obtain ⟨i, -⟩ := hnorm s hs
   exact (hrank i).2.trans (CFSG.PreuniquenessRankFour.Helpers.pRank_mono p hp le_top)
 
-theorem three_le_pRank_carrier_J3_three
-    [Finite (NativeSporadic.Carrier .J3)] :
+theorem three_le_pRank_carrier_J3_three :
     3 ≤ Open.pRank 3 (⊤ : Subgroup (NativeSporadic.Carrier .J3)) :=
   moduleDatum_J3_three.three_le_pRank Nat.prime_three (by norm_num)
 
-theorem three_le_pRank_carrier_McL_three
-    [Finite (NativeSporadic.Carrier .McL)] :
+theorem three_le_pRank_carrier_McL_three :
     3 ≤ Open.pRank 3 (⊤ : Subgroup (NativeSporadic.Carrier .McL)) :=
   moduleDatum_McL_three.three_le_pRank Nat.prime_three (by norm_num)
 
-theorem three_le_pRank_carrier_Suz_three
-    [Finite (NativeSporadic.Carrier .Suz)] :
+theorem three_le_pRank_carrier_Suz_three :
     3 ≤ Open.pRank 3 (⊤ : Subgroup (NativeSporadic.Carrier .Suz)) :=
   moduleDatum_Suz_three.three_le_pRank Nat.prime_three (by norm_num)
 
-theorem three_le_pRank_carrier_Co3_three
-    [Finite (NativeSporadic.Carrier .Co3)] :
+theorem three_le_pRank_carrier_Co3_three :
     3 ≤ Open.pRank 3 (⊤ : Subgroup (NativeSporadic.Carrier .Co3)) :=
   moduleDatum_Co3_three.three_le_pRank Nat.prime_three (by norm_num)
 
-theorem three_le_pRank_carrier_Co2_three
-    [Finite (NativeSporadic.Carrier .Co2)] :
+theorem three_le_pRank_carrier_Co2_three :
     3 ≤ Open.pRank 3 (⊤ : Subgroup (NativeSporadic.Carrier .Co2)) :=
   moduleDatum_Co2_three.three_le_pRank Nat.prime_three (by norm_num)
 
-theorem three_le_pRank_carrier_Co1_three
-    [Finite (NativeSporadic.Carrier .Co1)] :
+theorem three_le_pRank_carrier_Co1_three :
     3 ≤ Open.pRank 3 (⊤ : Subgroup (NativeSporadic.Carrier .Co1)) :=
   moduleDatum_Co1_three.three_le_pRank Nat.prime_three (by norm_num)
 
-theorem three_le_pRank_carrier_HN_three
-    [Finite (NativeSporadic.Carrier .HN)] :
+theorem three_le_pRank_carrier_HN_three :
     3 ≤ Open.pRank 3 (⊤ : Subgroup (NativeSporadic.Carrier .HN)) :=
   moduleDatum_HN_three.three_le_pRank Nat.prime_three (by norm_num)
 
-theorem three_le_pRank_carrier_Ly_three
-    [Finite (NativeSporadic.Carrier .Ly)] :
+theorem three_le_pRank_carrier_Ly_three :
     3 ≤ Open.pRank 3 (⊤ : Subgroup (NativeSporadic.Carrier .Ly)) :=
   moduleDatum_Ly_three.three_le_pRank Nat.prime_three (by norm_num)
 
-theorem three_le_pRank_carrier_Th_three
-    [Finite (NativeSporadic.Carrier .Th)] :
+theorem three_le_pRank_carrier_Th_three :
     3 ≤ Open.pRank 3 (⊤ : Subgroup (NativeSporadic.Carrier .Th)) :=
   moduleDatum_Th_three.three_le_pRank Nat.prime_three (by norm_num)
 
-theorem three_le_pRank_carrier_ONan_three
-    [Finite (NativeSporadic.Carrier .ONan)] :
+theorem three_le_pRank_carrier_ONan_three :
     3 ≤ Open.pRank 3 (⊤ : Subgroup (NativeSporadic.Carrier .ONan)) := by
   obtain ⟨D, -, -, -, hidx⟩ := abelianSylowDatum_ON_three
   have hN : Nat.card NativeSporadic.ON = 460815505920 := CFSG.Sporadic.ON.card_ON
@@ -110,8 +123,7 @@ theorem three_le_pRank_carrier_ONan_three
     rcases this with h | h | h <;> rw [h] at hcard <;> apply hidx <;> omega
   exact h3.trans (D.n_le_pRank Nat.prime_three)
 
-theorem three_le_pRank_carrier_Co1_five
-    [Finite (NativeSporadic.Carrier .Co1)] :
+theorem three_le_pRank_carrier_Co1_five :
     3 ≤ Open.pRank 5 (⊤ : Subgroup (NativeSporadic.Carrier .Co1)) := by
   have hN : Nat.card NativeSporadic.Co1 = 4157776806543360000 := CFSG.Sporadic.Co1.card_Co1
   have : Nontrivial (NativeSporadic.Carrier .Co1) :=
@@ -121,8 +133,7 @@ theorem three_le_pRank_carrier_Co1_five
     (R3.tcGenDatum_of_check (CFSG.SectionRank.spec2 24) (D := R3.Co1Five.tcSpec) Nat.prime_five
       Certificates.certificate9502.1)
 
-theorem three_le_pRank_carrier_HN_five
-    [Finite (NativeSporadic.Carrier .HN)] :
+theorem three_le_pRank_carrier_HN_five :
     3 ≤ Open.pRank 5 (⊤ : Subgroup (NativeSporadic.Carrier .HN)) := by
   have hN : Nat.card NativeSporadic.HN = 273030912000000 := CFSG.Sporadic.HN.card_HN
   have : Nontrivial (NativeSporadic.Carrier .HN) :=
@@ -132,8 +143,7 @@ theorem three_le_pRank_carrier_HN_five
     (R3.tcGenDatum_of_check (CFSG.SectionRank.specP 5 133) (D := R3.HNFive.tcSpec) Nat.prime_five
       Certificates.certificate9505.1)
 
-theorem three_le_pRank_carrier_Ly_five
-    [Finite (NativeSporadic.Carrier .Ly)] :
+theorem three_le_pRank_carrier_Ly_five :
     3 ≤ Open.pRank 5 (⊤ : Subgroup (NativeSporadic.Carrier .Ly)) := by
   have hN : Nat.card NativeSporadic.Ly = 51765179004000000 := CFSG.Sporadic.Ly.card_Ly'
   have : Nontrivial (NativeSporadic.Carrier .Ly) :=

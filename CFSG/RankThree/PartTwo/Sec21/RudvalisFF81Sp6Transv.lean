@@ -40,9 +40,9 @@ theorem map_inf_cen {f : X →* X'} (hf : Function.Injective f) (R : Subgroup X)
   simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
   constructor
   · rintro ⟨x, ⟨hxR, hxb⟩, rfl⟩
-    exact ⟨⟨x, hxR, rfl⟩, by rw [← map_mul, ← map_mul, hxb]⟩
+    exact ⟨⟨x, hxR, rfl⟩, hxb.map f⟩
   · rintro ⟨⟨x, hxR, rfl⟩, hxb⟩
-    exact ⟨x, ⟨hxR, hf (by rw [map_mul, map_mul]; exact hxb)⟩, rfl⟩
+    exact ⟨x, ⟨hxR, hf (by rw [map_mul, map_mul, hxb.eq])⟩, rfl⟩
 
 theorem card_map_inf_cen {f : X →* X'} (hf : Function.Injective f) (R : Subgroup X) (b : X) :
     Nat.card ↥(R.map f ⊓ Cen (f b)) = Nat.card ↥(R ⊓ Cen b) := by

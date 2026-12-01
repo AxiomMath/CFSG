@@ -473,7 +473,7 @@ theorem eq_self_of_minusLevi_conj {K : Type} [Field K] [Finite K] [CharP K 2] {n
     intro y
     have h1 : σ h (eichler Q P₁.e P₂.f y) = eichler Q P₁.e P₂.f (σ h y) := by
       have h := congrArg (fun e => e y) hcommE
-      simpa [LinearEquiv.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     rw [hE_apply, hE_apply, map_add] at h1
     exact add_left_cancel h1
   have hEb_apply : ∀ (β : K) (y : Vm n K),
@@ -491,7 +491,7 @@ theorem eq_self_of_minusLevi_conj {K : Type} [Field K] [Finite K] [CharP K 2] {n
       eichler Q P₁.e (β • P₂.f) * σ h := by
     intro β
     refine LinearEquiv.ext fun x => ?_
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hEb_apply, hEb_apply, map_add, map_smul,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hEb_apply, hEb_apply, map_add, map_smul,
       hNcomm]
   have hβ : ∀ β : K, β ^ 2 ^ k = β := by
     intro β
@@ -715,7 +715,7 @@ theorem eq_self_of_minusLevi_conj {K : Type} [Field K] [Finite K] [CharP K 2] {n
       have hrconj : r * σ z * r⁻¹ = σ (φ z) := by
         refine LinearEquiv.ext fun x => ?_
         obtain ⟨y, rfl⟩ : ∃ y, r y = x := ⟨r⁻¹ x, LinearEquiv.apply_symm_apply r x⟩
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+        rw [mul_apply_eq_comp, mul_apply_eq_comp,
           show r⁻¹ (r y) = y from LinearEquiv.symm_apply_apply r y, hconj2 y]
       have hXeq' : (σ h₂)⁻¹ * σ z * σ h₂ = σ (φ z) := by
         calc (σ h₂)⁻¹ * σ z * σ h₂
@@ -732,13 +732,13 @@ theorem eq_self_of_minusLevi_conj {K : Type} [Field K] [Finite K] [CharP K 2] {n
     have hg₂O : (σ h₂ * r) ∈ TauCeti.QuadraticMap.orthogonalGroup Q :=
       mul_mem (elementaryGroup_le_orthogonalGroup Q (mem_omFix.mp hh₂').1) hrO
     have hg₂e1 : (σ h₂ * r) P₁.e = P₁.e := by
-      rw [LinearEquiv.mul_apply, hr_e1, (mem_omFix.mp hh₂').2.1]
+      rw [mul_apply_eq_comp, hr_e1, (mem_omFix.mp hh₂').2.1]
     have hg₂f1 : (σ h₂ * r) P₁.f = P₁.f := by
-      rw [LinearEquiv.mul_apply, hr_f1, (mem_omFix.mp hh₂').2.2.1]
+      rw [mul_apply_eq_comp, hr_f1, (mem_omFix.mp hh₂').2.2.1]
     have hg₂e2 : (σ h₂ * r) P₂.e = P₂.e := by
-      rw [LinearEquiv.mul_apply, hr_e2, (mem_omFix.mp hh₂').2.2.2.1]
+      rw [mul_apply_eq_comp, hr_e2, (mem_omFix.mp hh₂').2.2.2.1]
     have hg₂f2 : (σ h₂ * r) P₂.f = P₂.f := by
-      rw [LinearEquiv.mul_apply, hr_f2, (mem_omFix.mp hh₂').2.2.2.2]
+      rw [mul_apply_eq_comp, hr_f2, (mem_omFix.mp hh₂').2.2.2.2]
     have hdimW : 3 ≤ finrank K (wSub P₁ P₂) := by
       have h := RCSTOm.finrank_wSub_add_four (Q := Q) h₁₂
       rw [show finrank K (Vm n K) = 2 * n from RCSTOm.finrank_quadMinus hn1] at h

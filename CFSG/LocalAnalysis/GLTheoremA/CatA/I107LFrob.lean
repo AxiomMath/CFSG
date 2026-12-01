@@ -29,8 +29,10 @@ theorem card_fixed_frob_le {n : ℕ} (hn : 1 ≤ n) :
   have := Fintype.ofFinite K
   have hq1 : 1 < 2 ^ n := Nat.one_lt_two_pow (by omega)
   let p : K[X] := X ^ 2 ^ n - X
-  have hdeg : p.natDegree = 2 ^ n := FiniteField.X_pow_card_sub_X_natDegree_eq K hq1
-  have hp0 : p ≠ 0 := FiniteField.X_pow_card_sub_X_ne_zero K hq1
+  have hdeg : p.natDegree = 2 ^ n := by
+    simpa only [p] using Polynomial.natDegree_X_pow_sub_X (R := K) hq1
+  have hp0 : p ≠ 0 := by
+    simpa only [p] using Polynomial.X_pow_sub_X_ne_zero (R := K) hq1
   let Z : Finset K := Finset.univ.filter fun x : K => x ^ 2 ^ n = x
   have hZ : Z.val ⊆ p.roots := by
     intro x hx

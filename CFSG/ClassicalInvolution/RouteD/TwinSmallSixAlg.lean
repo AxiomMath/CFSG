@@ -77,9 +77,9 @@ theorem rootSL2_span6 (F₀ : HypFrame Q m) {a b : ℕ} (ha : a < m) (hb : b < m
     { carrier := {y | (∀ v ∈ U, spinAction Q y v ∈ U) ∧ (∀ v ∈ U, spinAction Q y⁻¹ v ∈ U)}
       mul_mem' := fun {x y} hx hy => by
         refine ⟨fun v hv => ?_, fun v hv => ?_⟩
-        · rw [map_mul, LinearEquiv.mul_apply]
+        · rw [map_mul, mul_apply_eq_comp]
           exact hx.1 _ (hy.1 v hv)
-        · rw [mul_inv_rev, map_mul, LinearEquiv.mul_apply]
+        · rw [mul_inv_rev, map_mul, mul_apply_eq_comp]
           exact hy.2 _ (hx.2 v hv)
       one_mem' := ⟨fun v hv => by simpa using hv, fun v hv => by simpa using hv⟩
       inv_mem' := fun {x} hx => ⟨hx.2, fun v hv => by simpa using hx.1 v hv⟩ }
@@ -239,7 +239,7 @@ theorem notAntidiag6 {g : Vm n F ≃ₗ[F] Vm n F} (hg2 : g * g = 1) {a b' : ℕ
     ⟨upperSL2 1, by rw [HypFrame.longSL2_upperSL2]⟩
   obtain ⟨y', hy', hcomm⟩ := hnorm _ hy₀
   have h1 := LinearEquiv.congr_fun hcomm (g (minusVec n ⟨a, ha⟩ true))
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hgg, hge, map_smul,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hgg, hge, map_smul,
     HypFrame.spinAction_longRoot, hv, hv] at h1
   have hY : spinAction (quadMinus n F b c) y' (minusVec n ⟨a, ha⟩ true) =
       minusVec n ⟨a, ha⟩ true - (bb * ε) • minusVec n ⟨b', hb⟩ false := by

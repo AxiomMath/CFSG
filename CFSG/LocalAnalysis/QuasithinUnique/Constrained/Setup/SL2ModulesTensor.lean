@@ -69,7 +69,7 @@ theorem exists_fixed_of_commuting_involutions (ρ : Representation k G V) (s : F
       (Finset.mem_insert_of_mem hy)) (fun x hx => hinv x (Finset.mem_insert_of_mem hx))
       (fun x hx => hZ x (Finset.mem_insert_of_mem hx))
     have haa : ρ a (ρ a v) = v := by
-      rw [← Module.End.mul_apply, ← map_mul, hinv a (Finset.mem_insert_self a s), map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, hinv a (Finset.mem_insert_self a s), map_one]
       rfl
     by_cases hw : ρ a v - v = 0
     · refine ⟨v, hvZ, hv0, fun x hx => ?_⟩
@@ -85,7 +85,7 @@ theorem exists_fixed_of_commuting_involutions (ρ : Representation k G V) (s : F
           exact this
         · rw [map_sub, hvfix x hx]
           have hc : ρ x (ρ a v) = ρ a (ρ x v) := by
-            rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul,
+            rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul,
               hcomm x (Finset.mem_insert_of_mem hx) a (Finset.mem_insert_self a s)]
           rw [hc, hvfix x hx]
 

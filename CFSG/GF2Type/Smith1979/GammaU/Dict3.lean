@@ -70,7 +70,7 @@ theorem mem_Lbar_of_inFrame {i : ℕ} {θ : S.O} {φ : S.Qt ≃ₗ[ZMod 2] V12} 
   obtain ⟨r', hr', hrr⟩ := hin
   set u := trEquiv φ ((S.ρ k : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)
   have hrows : RowsSet (compOf i) (u⁻¹ * trEquiv φ (s : S.Qt ≃ₗ[ZMod 2] S.Qt) * u) :=
-    ⟨r', hr', fun x => by rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hsr, hrr]⟩
+    ⟨r', hr', fun x => by rw [mul_apply_eq_comp, mul_apply_eq_comp, hsr, hrr]⟩
   obtain ⟨s', hs', hs'e⟩ := mem_Ltr.1 ((hφ.frame _).2 hrows)
   have heq : s' = (S.ρ k)⁻¹ * s * S.ρ k := by
     apply Subtype.ext
@@ -127,7 +127,7 @@ theorem inverts_of_anti {θ : S.O} {φ : S.Qt ≃ₗ[ZMod 2] V12} (hθ : ThetaCo
     s * θ = θ⁻¹ * s := by
   set X := trEquiv φ (s : S.Qt ≃ₗ[ZMod 2] S.Qt)
   have hX : X * thetaU = thetaU⁻¹ * X := LinearEquiv.ext fun x => by
-    simp only [LinearEquiv.mul_apply, thetaU_apply, thetaU_inv_apply, ha]
+    simp only [mul_apply_eq_comp, thetaU_apply, thetaU_inv_apply, ha]
   apply trS_injective φ
   simp only [Subgroup.coe_mul, Subgroup.coe_inv, map_mul, map_inv]
   change X * trEquiv φ (θ : S.Qt ≃ₗ[ZMod 2] S.Qt) = (trEquiv φ (θ : S.Qt ≃ₗ[ZMod 2] S.Qt))⁻¹ * X
@@ -145,7 +145,7 @@ theorem comm_of_unitary {θ : S.O} {φ : S.Qt ≃ₗ[ZMod 2] V12} (hθ : ThetaCo
     s * θ = θ * s := by
   set X := trEquiv φ (s : S.Qt ≃ₗ[ZMod 2] S.Qt)
   have hX : X * thetaU = thetaU * X := LinearEquiv.ext fun x => by
-    simp only [LinearEquiv.mul_apply, thetaU_apply, hu]
+    simp only [mul_apply_eq_comp, thetaU_apply, hu]
   apply trS_injective φ
   simp only [Subgroup.coe_mul, map_mul]
   change X * trEquiv φ (θ : S.Qt ≃ₗ[ZMod 2] S.Qt) = trEquiv φ (θ : S.Qt ≃ₗ[ZMod 2] S.Qt) * X
@@ -181,7 +181,7 @@ theorem not_d1 {N : Subgroup (V12 ≃ₗ[ZMod 2] V12)} (hN : N ≤ Mtr S φ) :
   obtain ⟨r', hr', hrr⟩ := (hφ.frame _).1 (mem_Ltr.2 ⟨_, hs', rfl⟩)
   refine hno ⟨r', hr', fun x => ?_⟩
   rw [← hrr]
-  simp only [Subgroup.coe_mul, Subgroup.coe_inv, map_mul, map_inv, LinearEquiv.mul_apply, hsr]
+  simp only [Subgroup.coe_mul, Subgroup.coe_inv, map_mul, map_inv, mul_apply_eq_comp, hsr]
 
 theorem step4Hyp_Mtr : Step4Hyp i (Mtr S φ) where
   frame := fun _ hl => frame_le_Mtr hφ hl

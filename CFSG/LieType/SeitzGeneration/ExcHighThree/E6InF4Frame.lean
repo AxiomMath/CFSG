@@ -50,7 +50,7 @@ theorem not_le_normalizer_of_simple_centralizer {F : Subgroup G} [IsSimpleGroup 
       intro f
       apply Subtype.ext
       have hc := Subgroup.mem_centralizer_singleton_iff.1 (hXC (hFX f))
-      simpa using hc
+      simpa using hc.eq
     have hZ : (⟨t, htF⟩ : F) ∈ Subgroup.center F := Subgroup.mem_center_iff.2 hcentral
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center F) with hZb | hZt
     · have h1 : (⟨t, htF⟩ : F) = 1 := by

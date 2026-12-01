@@ -59,7 +59,7 @@ private theorem closure_insert_fixes {W : Submodule (ZMod p) U}
   | one => intro w hw; rfl
   | mul a c ha hc iha ihc =>
     intro w hw
-    rw [LinearEquiv.mul_apply, ihc w hw, iha w hw]
+    rw [mul_apply_eq_comp, ihc w hw, iha w hw]
   | inv a ha iha =>
     intro w hw
     have h1 : a (a⁻¹ w) = a w := by
@@ -117,14 +117,14 @@ private theorem conj_fixes_and_sub_mem {V : Submodule (ZMod p) U}
     have h1 : g⁻¹ w ∈ V := hginv w hw
     have h2 : b⁻¹ (g⁻¹ w) = g⁻¹ w := by rw [hbinv]; exact hbV _ h1
     have h3 : g (g⁻¹ w) = w := LinearEquiv.apply_symm_apply g w
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [h2, h3]
     exact hbV w hw
   · intro u
     have h3 : b (b⁻¹ (g⁻¹ u)) = g⁻¹ u := LinearEquiv.apply_symm_apply b (g⁻¹ u)
     have h1 : (b * g * b⁻¹ * g⁻¹) u - u =
         (b (g (b⁻¹ (g⁻¹ u))) - b (b⁻¹ (g⁻¹ u))) + (g⁻¹ u - u) := by
-      simp only [LinearEquiv.mul_apply]
+      simp only [mul_apply_eq_comp]
       rw [h3]
       abel
     rw [h1]
@@ -142,11 +142,11 @@ private theorem eq_one_of_fixes_and_sub_mem [Module.Finite (ZMod p) U]
   set W := LinearMap.range ((k : U →ₗ[ZMod p] U) - 1) with hW
   have hle_ker : V ≤ LinearMap.ker ((k : U →ₗ[ZMod p] U) - 1) := by
     intro v hv
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     exact hfix v hv
   have hWle : W ≤ V := by
     rintro w ⟨v, rfl⟩
-    rw [LinearMap.sub_apply, Module.End.one_apply]
+    rw [LinearMap.sub_apply, one_apply_eq_self]
     exact hquot v
   have hWfin : Module.finrank (ZMod p) W ≤ 1 := by
     have hfr : Module.finrank (ZMod p) W + Module.finrank (ZMod p)
@@ -158,7 +158,7 @@ private theorem eq_one_of_fixes_and_sub_mem [Module.Finite (ZMod p) U]
   · have hzero : ((k : U →ₗ[ZMod p] U) - 1) = 0 := LinearMap.range_eq_bot.mp hWbot
     refine LinearEquiv.ext fun v => ?_
     have h := LinearMap.congr_fun hzero v
-    simp only [LinearMap.sub_apply, Module.End.one_apply] at h
+    simp only [LinearMap.sub_apply, one_apply_eq_self] at h
     exact sub_eq_zero.mp h
   · have hW1 : Module.finrank (ZMod p) W = 1 := by
       have hpos' : 0 < Module.finrank (ZMod p) W := by
@@ -236,7 +236,7 @@ private theorem exists_smul_of_mem_centralizer [Module.Finite (ZMod p) U]
   refine ⟨f, c, hfCH, hf0, hc.symm, ?_⟩
   have h1 : b (b f) = f := by
     have := congrArg (fun e : U ≃ₗ[ZMod p] U => e f) hb'.1
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have h2 : c ^ 2 • f = f := by
     calc c ^ 2 • f = c • (c • f) := by rw [pow_two, smul_smul]
       _ = c • (b f) := by rw [hc]
@@ -252,16 +252,16 @@ private theorem eq_one_of_fixes_of_compl {V W : Submodule (ZMod p) U} (h : IsCom
   have hker : V ⊔ W ≤ LinearMap.ker ((b : U →ₗ[ZMod p] U) - 1) := by
     refine sup_le ?_ ?_
     · intro v hv
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       exact hV v hv
     · intro w hw
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       exact hW w hw
   have hzero : ((b : U →ₗ[ZMod p] U) - 1) = 0 :=
     LinearMap.ker_eq_top.mp (top_unique (h.sup_eq_top ▸ hker))
   refine LinearEquiv.ext fun v => ?_
   have hh := LinearMap.congr_fun hzero v
-  simp only [LinearMap.sub_apply, Module.End.one_apply] at hh
+  simp only [LinearMap.sub_apply, one_apply_eq_self] at hh
   exact sub_eq_zero.mp hh
 
 private theorem movedSpace_le_centralizer_of_apply_eq_neg (hp : p ≠ 2)
@@ -606,7 +606,7 @@ private theorem neg_data [Module.Finite (ZMod p) U]
     have h1 : subquotHom F CH ⊤ h₁ h₂ (z * z) = subquotHom F CH ⊤ h₁ h₂ 1 := by
       rw [map_mul, hz, map_one]
       ext x
-      simp [LinearEquiv.mul_apply]
+      simp [mul_apply_eq_comp]
     have h2 : z * z = 1 := hinj h1
     have := congrArg (fun t : F => (t : U ≃ₗ[ZMod p] U)) h2
     simpa [map_mul] using this
@@ -631,7 +631,7 @@ private theorem isCompl_ker_add_one [Module.Finite (ZMod p) U] (hp : p ≠ 2)
     intro x hx
     have hzx : z x = -x := by
       have h := LinearMap.mem_ker.mp hx.1
-      simp only [LinearMap.add_apply, Module.End.one_apply] at h
+      simp only [LinearMap.add_apply, one_apply_eq_self] at h
       exact eq_neg_of_add_eq_zero_right (by rw [add_comm]; exact h)
     have hx0 : x = -x := (hzCH x hx.2).symm.trans hzx
     have h2 : (2 : ZMod p) ≠ 0 := ZMod.prime_ne_zero p 2 hp
@@ -647,7 +647,7 @@ private theorem isCompl_ker_add_one [Module.Finite (ZMod p) U] (hp : p ≠ 2)
         Module.finrank (ZMod p) CH := by
       apply Submodule.finrank_mono
       rintro x ⟨v, rfl⟩
-      rw [LinearMap.add_apply, Module.End.one_apply]
+      rw [LinearMap.add_apply, one_apply_eq_self]
       exact hzq v
     have hfr := LinearMap.finrank_range_add_finrank_ker ((z : U →ₗ[ZMod p] U) + 1)
     omega
@@ -660,9 +660,9 @@ private theorem mapsTo_ker_add_one_of_centralizes {z g : U ≃ₗ[ZMod p] U}
   intro w hw
   have hzw : z w = -w := by
     have h := LinearMap.mem_ker.mp hw
-    simp only [LinearMap.add_apply, Module.End.one_apply] at h
+    simp only [LinearMap.add_apply, one_apply_eq_self] at h
     exact eq_neg_of_add_eq_zero_right (by rw [add_comm]; exact h)
-  rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, add_eq_zero_iff_eq_neg]
+  rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, add_eq_zero_iff_eq_neg]
   calc z (g w) = (z * g) w := rfl
     _ = (g * z) w := by rw [hcomm]
     _ = g (z w) := rfl
@@ -879,7 +879,7 @@ private theorem exists_smul_of_invariant_line [Module.Finite (ZMod p) U]
   refine ⟨f, c, hfCH, hf0, hc.symm, ?_⟩
   have h1 : b (b f) = f := by
     have := congrArg (fun e : U ≃ₗ[ZMod p] U => e f) hb2
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have h2 : c ^ 2 • f = f := by
     calc c ^ 2 • f = c • (c • f) := by rw [pow_two, smul_smul]
       _ = c • (b f) := by rw [hc]
@@ -929,7 +929,7 @@ private theorem fixes_centralizer_of_invariant_le (hp : p ≠ 2) [Module.Finite 
   have hbb : ∀ x : U, b (b x) = x := by
     intro x
     have := congrArg (fun e : U ≃ₗ[ZMod p] U => e x) hb'.1
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hbCH : ∀ w ∈ centralizerSpace H, b w ∈ centralizerSpace H := by
     intro w hw
     exact hXeq ▸ hXinv b hbF w (hXeq ▸ hw)

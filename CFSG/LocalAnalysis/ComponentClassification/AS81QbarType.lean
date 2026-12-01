@@ -122,11 +122,11 @@ variable {L : Type} [Group L] [Finite L] {H : Type*} [Group H]
 
 theorem four_fix {W : Subgroup L} (hW4 : Nat.card W = 4) (ρ : H →* MulAut L)
     (hρ : ∀ h, ∀ w ∈ W, ρ h w ∈ W) :
-    ∃ m : ℕ, ∀ h ∈ derivedSeries H m, ∀ w ∈ W, ρ h w = w := by
+    ∃ m : ℕ, ∀ h ∈ Subgroup.derivedSeries H m, ∀ w ∈ W, ρ h w = w := by
   have : Group.IsSolvable (MulAut W) := isSolvable_mulAut_of_card_le_four hW4.le
   obtain ⟨m, hm⟩ := Group.IsSolvable.solvable (G := MulAut W)
   refine ⟨m, fun h hh w hw => apply_eq_of_mem_ker (hW := hρ) ?_ hw⟩
-  have h1 := map_derivedSeries_le_derivedSeries (restrictAut ρ W hρ) m ⟨h, hh, rfl⟩
+  have h1 := Subgroup.map_derivedSeries_le_derivedSeries (restrictAut ρ W hρ) m ⟨h, hh, rfl⟩
   rw [hm, mem_bot] at h1
   exact h1
 
@@ -135,7 +135,7 @@ theorem eight_fix (T : Sylow 2 L) (hT8 : Nat.card (T : Subgroup L) = 8)
     (htrans : ∀ x ∈ (T : Subgroup L), ∀ y ∈ (T : Subgroup L), x ≠ 1 → y ≠ 1 →
       ∃ n ∈ normalizer ((T : Subgroup L) : Set L), n⁻¹ * x * n = y)
     (ρ : H →* MulAut L) (hρ : ∀ h, ∀ w ∈ (T : Subgroup L), ρ h w ∈ (T : Subgroup L)) :
-    ∀ h ∈ derivedSeries H 2, ∀ w ∈ (T : Subgroup L), ρ h w = w := by
+    ∀ h ∈ Subgroup.derivedSeries H 2, ∀ w ∈ (T : Subgroup L), ρ h w = w := by
   set N := normalizer ((T : Subgroup L) : Set L) with hN
   have hNW : N ≤ normalizer ((T : Subgroup L) : Set L) := le_rfl
   set κ := conjAutOn (T : Subgroup L) N hNW with hκ
@@ -219,7 +219,7 @@ theorem smul_sylow_eq_of_bender (hX : fusionIsBenderGroup L)
 theorem bender_fix (hX : fusionIsBenderGroup L) (T : Sylow 2 L)
     (ρ : H →* MulAut L)
     (hρ : ∀ h, ∀ w ∈ Omega1 (T : Subgroup L), ρ h w ∈ Omega1 (T : Subgroup L)) :
-    ∀ h ∈ derivedSeries H 2, ∀ w ∈ Omega1 (T : Subgroup L), ρ h w = w := by
+    ∀ h ∈ Subgroup.derivedSeries H 2, ∀ w ∈ Omega1 (T : Subgroup L), ρ h w = w := by
   obtain ⟨q, k, hq4, hB⟩ := (benderData_of_isBenderGroup hX).borel
   obtain ⟨-, ⟨D, hDc, -, -, hTD⟩, -, -, -⟩ := hB T
   obtain ⟨hSE, hZ2, -, -⟩ := benderBorel_sylowCenter hB T
@@ -283,7 +283,7 @@ theorem exists_derivedSeries_fix
     {L : Type} [Group L] [Finite L] [IsSimpleGroup L] (hL : goldschmidtSimpleType L)
     (T : Sylow 2 L) {H : Type*} [Group H] (ρ : H →* MulAut L)
     (hρ : ∀ h, ∀ w ∈ Omega1 (T : Subgroup L), ρ h w ∈ Omega1 (T : Subgroup L)) :
-    ∃ m : ℕ, ∀ h ∈ derivedSeries H m, ∀ w ∈ Omega1 (T : Subgroup L), ρ h w = w := by
+    ∃ m : ℕ, ∀ h ∈ Subgroup.derivedSeries H m, ∀ w ∈ Omega1 (T : Subgroup L), ρ h w = w := by
   rcases hL with ⟨f, hf, he⟩ | ⟨n, hn, he⟩ | ⟨f, hf, he⟩ | hrest
   · exact ⟨2, bender_fix (Or.inl ⟨f, by omega, he⟩) T ρ hρ⟩
   · exact ⟨2, bender_fix (Or.inr (Or.inr ⟨n, hn, he⟩)) T ρ hρ⟩

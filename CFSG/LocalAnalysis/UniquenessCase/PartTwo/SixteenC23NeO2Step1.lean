@@ -98,9 +98,11 @@ theorem c23ne_transvection_mul {V Y : Subgroup G} (hV : IsElemAbelian 2 V) (hY :
       _ = y := by group
   intro v hv
   have hys1 : v⁻¹ * s⁻¹ * v * s = 1 ↔ v ∈ centralizer ({s} : Set G) := by
-    rw [c23ne_inv_mul_inv_mul_eq_one_iff hs1, Subgroup.mem_centralizer_singleton_iff]
+    rw [c23ne_inv_mul_inv_mul_eq_one_iff hs1, Subgroup.mem_centralizer_singleton_iff,
+      commute_iff_eq]
   have hyt1 : v⁻¹ * t⁻¹ * v * t = 1 ↔ v ∈ centralizer ({t} : Set G) := by
-    rw [c23ne_inv_mul_inv_mul_eq_one_iff ht1, Subgroup.mem_centralizer_singleton_iff]
+    rw [c23ne_inv_mul_inv_mul_eq_one_iff ht1, Subgroup.mem_centralizer_singleton_iff,
+      commute_iff_eq]
   have hcent : v ∈ centralizer ({s} : Set G) ↔ v ∈ centralizer ({t} : Set G) := by
     have hmem := SetLike.ext_iff.1 hst v
     simpa [hv] using hmem

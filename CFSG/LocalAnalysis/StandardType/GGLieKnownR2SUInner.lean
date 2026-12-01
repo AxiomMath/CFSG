@@ -1061,12 +1061,17 @@ private theorem l10su1b_exists_SU_std_eigen {F : Type} [Field F] [Finite F] [Cha
     have hr1 : Fin.rev a1 = a2 := by
       ext; simp only [Fin.val_rev, a1, a2]
     have hr2 : Fin.rev a2 = a1 := by
-      ext; simp only [Fin.val_rev, a1, a2]; try omega
+      ext; simp only [Fin.val_rev, a1, a2]
+      omega
     have hr3 : Fin.rev a3 = a0 := by
-      ext; simp only [Fin.val_rev, a0, a3]; try omega
+      ext; simp only [Fin.val_rev, a0, a3]
+      omega
     have hdist : a0 ≠ a1 ∧ a0 ≠ a2 ∧ a0 ≠ a3 ∧ a1 ≠ a2 ∧ a1 ≠ a3 ∧ a2 ≠ a3 := by
       refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-        (intro h; have := congrArg Fin.val h; simp [a0,a1,a2,a3] at this; try omega)
+        (intro h
+         have hv := congrArg Fin.val h
+         simp only [a0, a1, a2, a3] at hv
+         omega)
     let v : Fin n → F := Pi.single a0 1
     let w : Fin n → F := Pi.single a1 1
     let v' : Fin n → F := Pi.single a2 1
@@ -1195,7 +1200,7 @@ private theorem l10su1c_toStd_weylAction_long {n : ℕ}
   induction w using (coxeterMatrix (isFiniteType_cartan n)).toCoxeterSystem.simple_induction_left
     with
   | one =>
-    rw [map_one, Module.End.one_apply]
+    rw [map_one, one_apply_eq_self]
     exact ⟨i, hi, h⟩
   | mul_simple_left w k ih =>
     obtain ⟨j, hj, hj'⟩ := ih

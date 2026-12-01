@@ -299,10 +299,10 @@ theorem omega_perm (T : GGKacType) {a : List ℕ} (ha : a ∈ (k0DiagOf T).omega
     all_goals decide
   · simp only [k0DiagOf, k0E8Diag, List.mem_cons, List.not_mem_nil, or_false] at ha
     rcases ha with rfl
-    all_goals decide
+    decide
   · simp only [k0DiagOf, k0F4Diag, List.mem_cons, List.not_mem_nil, or_false] at ha
     rcases ha with rfl
-    all_goals decide
+    decide
 
 theorem one_mem_omega (T : GGKacType) :
     k0pId (k0DiagOf T).marks.length ∈ (k0DiagOf T).omega := by
@@ -321,12 +321,12 @@ theorem mul_mem_omega (T : GGKacType) {a b : List ℕ} (ha : a ∈ (k0DiagOf T).
     all_goals decide
   · simp only [k0DiagOf, k0E8Diag, List.mem_cons, List.not_mem_nil, or_false] at ha hb
     rcases ha with rfl
-    all_goals rcases hb with rfl
-    all_goals decide
+    rcases hb with rfl
+    decide
   · simp only [k0DiagOf, k0F4Diag, List.mem_cons, List.not_mem_nil, or_false] at ha hb
     rcases ha with rfl
-    all_goals rcases hb with rfl
-    all_goals decide
+    rcases hb with rfl
+    decide
 
 theorem inv_mem_omega (T : GGKacType) {a : List ℕ} (ha : a ∈ (k0DiagOf T).omega) :
     k0pInv a ∈ (k0DiagOf T).omega := by
@@ -339,10 +339,10 @@ theorem inv_mem_omega (T : GGKacType) {a : List ℕ} (ha : a ∈ (k0DiagOf T).om
     all_goals decide
   · simp only [k0DiagOf, k0E8Diag, List.mem_cons, List.not_mem_nil, or_false] at ha
     rcases ha with rfl
-    all_goals decide
+    decide
   · simp only [k0DiagOf, k0F4Diag, List.mem_cons, List.not_mem_nil, or_false] at ha
     rcases ha with rfl
-    all_goals decide
+    decide
 
 theorem omega_marks (T : GGKacType) {a : List ℕ} (ha : a ∈ (k0DiagOf T).omega) {i : ℕ}
     (hi : i < (k0DiagOf T).marks.length) :
@@ -364,13 +364,13 @@ theorem omega_marks (T : GGKacType) {a : List ℕ} (ha : a ∈ (k0DiagOf T).omeg
     simp only [k0DiagOf, k0E8Diag] at hi
     have hi7 : i < 9 := by simpa using hi
     rcases ha with rfl
-    all_goals interval_cases i
+    interval_cases i
     all_goals decide
   · simp only [k0DiagOf, k0F4Diag, List.mem_cons, List.not_mem_nil, or_false] at ha ⊢
     simp only [k0DiagOf, k0F4Diag] at hi
     have hi7 : i < 5 := by simpa using hi
     rcases ha with rfl
-    all_goals interval_cases i
+    interval_cases i
     all_goals decide
 
 theorem tau0_perm (T : GGKacType) :
@@ -392,10 +392,10 @@ theorem tau0_conj_mem_omega (T : GGKacType) {a : List ℕ} (ha : a ∈ (k0DiagOf
     all_goals decide
   · simp only [k0DiagOf, k0E8Diag, List.mem_cons, List.not_mem_nil, or_false] at ha ⊢
     rcases ha with rfl
-    all_goals decide
+    decide
   · simp only [k0DiagOf, k0F4Diag, List.mem_cons, List.not_mem_nil, or_false] at ha ⊢
     rcases ha with rfl
-    all_goals decide
+    decide
 
 theorem mem_k0VecsAux_of_sum {marks : List ℕ} (hm : ∀ m ∈ marks, 0 < m) {p : ℕ} {s : List ℕ}
     (hlen : s.length = marks.length)

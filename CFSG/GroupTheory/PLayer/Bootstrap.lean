@@ -53,6 +53,10 @@ theorem fixSubgroup_map_inl (β : MulAut S) :
   · rintro ⟨x, hx, rfl⟩
     refine Subgroup.mem_inf.2 ⟨⟨x, rfl⟩, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
+    show SemidirectProduct.inl (φ := MonoidHom.id (MulAut S)) x *
+        SemidirectProduct.inr (φ := MonoidHom.id (MulAut S)) β =
+      SemidirectProduct.inr (φ := MonoidHom.id (MulAut S)) β *
+        SemidirectProduct.inl (φ := MonoidHom.id (MulAut S)) x
     have h1 : SemidirectProduct.inl (β x) =
         SemidirectProduct.inr (φ := MonoidHom.id (MulAut S)) β *
           SemidirectProduct.inl x * (SemidirectProduct.inr (φ := MonoidHom.id (MulAut S)) β)⁻¹ := by
@@ -195,7 +199,7 @@ theorem glaPLayer_fixSubgroup_ne_bot_of_centerQuotient_ne_bot
   have hδker : δ.ker = H := by
     rw [MonoidHom.ker_comp_of_injective _ _ (Subgroup.inclusion_injective hker),
       fixSubgroupCocycle_ker]
-  have hcomm : commutator ↥M ≤ H := hδker ▸ Abelianization.commutator_subset_ker δ
+  have hcomm : commutator ↥M ≤ H := hδker ▸ Group.Abelianization.commutator_le_ker δ
   have hfix_le_M : fixSubgroup a ≤ M := by
     intro x hx
     rw [Subgroup.mem_comap]

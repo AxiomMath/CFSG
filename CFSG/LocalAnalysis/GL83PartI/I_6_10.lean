@@ -30,11 +30,12 @@ theorem not_isMulCommutative_sylow_of_perfect {p : ℕ} [Fact p.Prime] (hperf : 
   have hNp : IsPGroup p (Subgroup.zpowers (z : K)) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hord, pow_one])
   have hgQ : (z : K) ∈ (Q : Subgroup K) := hNp.le_sylow_of_normal Q (Subgroup.mem_zpowers _)
-  let ϕ : (Q : Subgroup K) →* Abelianization (Q : Subgroup K) := Abelianization.of
+  let ϕ : (Q : Subgroup K) →* Group.Abelianization (Q : Subgroup K) :=
+    Group.Abelianization.of
   have htr : MonoidHom.transfer ϕ = 1 := by
     ext x
     have hx : x ∈ commutator K := by rw [hperf]; trivial
-    exact Abelianization.commutator_subset_ker (MonoidHom.transfer ϕ) hx
+    exact Group.Abelianization.commutator_le_ker (MonoidHom.transfer ϕ) hx
   have key : ∀ (k : ℕ) (g₀ : K), g₀⁻¹ * (z : K) ^ k * g₀ ∈ (Q : Subgroup K) →
       g₀⁻¹ * (z : K) ^ k * g₀ = (z : K) ^ k := by
     intro k g₀ _
@@ -46,7 +47,7 @@ theorem not_isMulCommutative_sylow_of_perfect {p : ℕ} [Fact p.Prime] (hperf : 
     h2.symm
   have h4 : (⟨(z : K) ^ (Q : Subgroup K).index, MonoidHom.transfer_eq_pow_aux (z : K) key⟩ :
       (Q : Subgroup K)) ∈ commutator (Q : Subgroup K) := by
-    rw [← Abelianization.ker_of]
+    rw [← Group.Abelianization.ker_of]
     exact h3
   rw [commutator_eq_bot, Subgroup.mem_bot] at h4
   have h5 : (z : K) ^ (Q : Subgroup K).index = 1 := congrArg Subtype.val h4

@@ -259,7 +259,7 @@ theorem ggAE_x_equiv {n : ℕ} {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
     · intro a u
       simp
     · intro σ τ hσ hτ a u
-      rw [map_mul, LinearEquiv.mul_apply, hσ a (Φ τ u), hτ (σ⁻¹ a) u, mul_inv_rev,
+      rw [map_mul, mul_apply_eq_comp, hσ a (Φ τ u), hτ (σ⁻¹ a) u, mul_inv_rev,
         Equiv.Perm.mul_apply]
   exact fun σ a u => hP σ a u
 

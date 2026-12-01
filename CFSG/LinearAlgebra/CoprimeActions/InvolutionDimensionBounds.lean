@@ -19,7 +19,7 @@ variable {G : Type} [Group G] {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
   map_one' := by ext v; simp [LinearEquiv.coe_ofLinearMap]
   map_mul' g h := by
     ext v
-    simp only [LinearEquiv.coe_ofLinearMap, LinearEquiv.mul_apply, rho_mul_apply]
+    simp only [LinearEquiv.coe_ofLinearMap, mul_apply_eq_comp, rho_mul_apply]
 
 theorem toEquivHom_apply (ρ : Representation (ZMod 2) G V) (g : G) (v : V) :
     toEquivHom ρ g v = ρ g v := by simp [toEquivHom]

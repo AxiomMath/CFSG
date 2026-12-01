@@ -27,15 +27,15 @@ variable {G : Type} [Group G]
 theorem commutator_eq_top_of_mul_mem {D : Set G} (hgen : Subgroup.closure D = ⊤)
     (hclass : ∀ a ∈ D, ∀ b ∈ D, IsConj a b) {u v : G} (hu : u ∈ D) (hv : v ∈ D)
     (huv : u * v ∈ D) : commutator G = ⊤ := by
-  have himg : ∀ a ∈ D, (Abelianization.of a : Abelianization G) = Abelianization.of u := by
+  have himg : ∀ a ∈ D, (Group.Abelianization.of a : Group.Abelianization G) = Group.Abelianization.of u := by
     intro a ha
     obtain ⟨c, rfl⟩ := isConj_iff.1 (hclass u hu a ha)
     rw [map_mul, map_mul, map_inv, mul_inv_cancel_comm]
-  have hv1 : (Abelianization.of v : Abelianization G) = 1 := by
+  have hv1 : (Group.Abelianization.of v : Group.Abelianization G) = 1 := by
     have h := himg _ huv
     rw [map_mul] at h
     exact mul_eq_left.1 h
-  rw [eq_top_iff, ← hgen, Subgroup.closure_le, ← Abelianization.ker_of]
+  rw [eq_top_iff, ← hgen, Subgroup.closure_le, ← Group.Abelianization.ker_of]
   intro a ha
   rw [SetLike.mem_coe, MonoidHom.mem_ker, himg a ha, ← himg v hv, hv1]
 
@@ -69,7 +69,7 @@ theorem not_mem_commutator_of_sylow_commute [Finite G] {x : G} (hx : x ∈ Subgr
     x ∉ commutator G := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hxS := mem_sylow_of_mem_center hx hx2 S
-  set ψ : (S : Subgroup G) →* Abelianization (S : Subgroup G) := Abelianization.of
+  set ψ : (S : Subgroup G) →* Group.Abelianization (S : Subgroup G) := Group.Abelianization.of
   have key : ∀ (k : ℕ) (g₀ : G), g₀⁻¹ * x ^ k * g₀ ∈ (S : Subgroup G) →
       g₀⁻¹ * x ^ k * g₀ = x ^ k := by
     intro k g₀ _
@@ -87,7 +87,7 @@ theorem not_mem_commutator_of_sylow_commute [Finite G] {x : G} (hx : x ∈ Subgr
   have hψ : ψ ⟨x, hxS⟩ ≠ 1 := by
     intro h1
     have hmem : (⟨x, hxS⟩ : (S : Subgroup G)) ∈ commutator (S : Subgroup G) := by
-      rw [← Abelianization.ker_of]
+      rw [← Group.Abelianization.ker_of]
       exact h1
     have hbot : commutator (S : Subgroup G) = ⊥ := by
       rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
@@ -101,7 +101,7 @@ theorem not_mem_commutator_of_sylow_commute [Finite G] {x : G} (hx : x ∈ Subgr
     rw [this, orderOf_one] at hx2
     exact absurd hx2 (by norm_num)
   intro hmem
-  have h1 : ψ.transfer x = 1 := (Abelianization.commutator_subset_ker _) hmem
+  have h1 : ψ.transfer x = 1 := (Group.Abelianization.commutator_le_ker _) hmem
   rw [htr] at h1
   apply hψ
   rw [← h1]

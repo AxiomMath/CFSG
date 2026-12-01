@@ -38,7 +38,7 @@ theorem exists_invariant_subspace_seven {V : Type} [AddCommGroup V] [Module (ZMo
     have h := mul_geom_sum ζ 7
     rw [h7, sub_self] at h
     have h' := congrArg (fun f : Module.End (ZMod 2) V => f v) h
-    simp only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
       LinearMap.zero_apply] at h'
     exact sub_eq_zero.mp h'
   have hg : ∀ v, (ζ ^ 3 + ζ + 1 : Module.End (ZMod 2) V)
@@ -46,7 +46,7 @@ theorem exists_invariant_subspace_seven {V : Type} [AddCommGroup V] [Module (ZMo
     intro v
     have h := hS v
     rw [← sevenLin_mul_eq ζ] at h
-    simpa only [Module.End.mul_apply] using h
+    simpa only [mul_apply_eq_comp] using h
   obtain ⟨v, hv⟩ := exists_ne (0 : V)
   obtain ⟨u, hu0, hu⟩ : ∃ u : V, u ≠ 0 ∧
       ((ζ ^ 3 + ζ + 1 : Module.End (ZMod 2) V) u = 0 ∨
@@ -166,7 +166,7 @@ theorem sevenFalse_module {R : Subgroup K} {t z : K} (hR : IsExt2 R t) (hz : z ^
       intro m
       induction m with
       | zero => simp
-      | succ m ih => rw [pow_succ, Module.End.mul_apply, hw, ih]
+      | succ m ih => rw [pow_succ, mul_apply_eq_comp, hw, ih]
     have hpow : ∀ g ∈ zpowers z, π (g * x * g⁻¹) = π x := by
       intro g hg
       obtain ⟨n, rfl⟩ := (Submonoid.mem_powers_iff _ _).mp (mem_powers_iff_mem_zpowers.mpr hg)
@@ -286,7 +286,7 @@ theorem sevenFalse_normalizer_sub {W : Type} [AddCommGroup W] [Module (ZMod 2) W
     intro n
     induction n with
     | zero => intro u hu; simpa using hu
-    | succ n ih => intro u hu; rw [pow_succ, Module.End.mul_apply]; exact ih _ (hU u hu)
+    | succ n ih => intro u hu; rw [pow_succ, mul_apply_eq_comp]; exact ih _ (hU u hu)
   rw [mem_normalizer_iff]
   intro x
   rw [hA, hA]
@@ -300,7 +300,7 @@ theorem sevenFalse_normalizer_sub {W : Type} [AddCommGroup W] [Module (ZMod 2) W
     refine ⟨hxR', ?_⟩
     have e : (ζ ^ 6) * ζ = 1 := by rw [← pow_succ]; exact h7
     have hx : π x = (ζ ^ 6) (ζ (π x)) := by
-      rw [← Module.End.mul_apply, e]; simp
+      rw [← mul_apply_eq_comp, e]; simp
     rw [hx, hζπ x hxR']
     exact hpow 6 _ hxU
 

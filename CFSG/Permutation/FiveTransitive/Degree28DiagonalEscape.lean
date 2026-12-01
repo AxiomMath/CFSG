@@ -56,14 +56,14 @@ private def centralizerSingletonEquiv
     Subgroup.centralizer ({x} : Set G) ≃*
       Subgroup.centralizer ({e x} : Set K) where
   toFun z := ⟨e z, by
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hz :=
-      Subgroup.mem_centralizer_singleton_iff.mp z.prop
+      (Subgroup.mem_centralizer_singleton_iff.mp z.prop).eq
     simpa using congrArg e hz⟩
   invFun z := ⟨e.symm z, by
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hz :=
-      Subgroup.mem_centralizer_singleton_iff.mp z.prop
+      (Subgroup.mem_centralizer_singleton_iff.mp z.prop).eq
     simpa using congrArg e.symm hz⟩
   left_inv z := by
     apply Subtype.ext

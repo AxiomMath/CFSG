@@ -45,13 +45,13 @@ private theorem card_eigenbasis_eq {V : Type*} [AddCommGroup V] [Module K V]
       have hj' : j ∈ (b.repr v).support := by simpa using hj
       rw [Finsupp.mem_support_iff] at hj'
       have h1 : f v = lam • v := by
-        rw [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, sub_eq_zero] at hv
+        rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, sub_eq_zero] at hv
         exact hv
       have h2 := congrArg (fun w => b.repr w j) h1
       rw [hcoord, map_smul, Finsupp.smul_apply, smul_eq_mul] at h2
       exact mul_right_cancel₀ hj' h2
     · intro hsub
-      rw [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, sub_eq_zero]
+      rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, sub_eq_zero]
       apply b.repr.injective
       ext j
       rw [hcoord, map_smul, Finsupp.smul_apply, smul_eq_mul]
@@ -118,7 +118,7 @@ private theorem eigenspace_mul_inv {V : Type*} [AddCommGroup V] [Module K V]
     have h2 := congrArg (fun w => A w) h
     rw [map_smul] at h2
     have hAB' : A (B v) = v := by
-      rw [← Module.End.mul_apply, hAB, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, hAB, one_apply_eq_self]
     rw [hAB'] at h2
     calc A v = lam⁻¹ • (lam • A v) := (inv_smul_smul₀ hlam (A v)).symm
       _ = lam⁻¹ • v := by rw [← h2]
@@ -126,7 +126,7 @@ private theorem eigenspace_mul_inv {V : Type*} [AddCommGroup V] [Module K V]
     have h2 := congrArg (fun w => B w) h
     rw [map_smul] at h2
     have hBA' : B (A v) = v := by
-      rw [← Module.End.mul_apply, hBA, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, hBA, one_apply_eq_self]
     rw [hBA'] at h2
     calc B v = lam • (lam⁻¹ • B v) := (smul_inv_smul₀ hlam (B v)).symm
       _ = lam • v := by rw [← h2]
@@ -326,7 +326,7 @@ theorem injective_of_ker_le_center (hK : Nat.card K = 4)
       apply LinearMap.ext
       intro v
       have hv := congrArg (fun f : Module.End K V => f v) hh'
-      simpa [g, act, e, Module.End.mul_apply, DistribMulAction.toLinearEquiv_apply,
+      simpa [g, act, e, mul_apply_eq_comp, DistribMulAction.toLinearEquiv_apply,
         DistribMulAction.toLinearEquiv_symm_apply, DistribMulAction.toModuleEnd_apply]
         using hv.symm
     exact (finrank_eigenspace_conj e (g x) (g y) hB lam).symm
@@ -364,7 +364,7 @@ theorem injective_of_ker_le_center (hK : Nat.card K = 4)
     have h1 : g x (b j) = 0 := by rw [hbμ x j, h0, zero_smul]
     have h2 : b j = 0 := by
       have h := congrArg (fun w => g (x⁻¹) w) h1
-      rw [← Module.End.mul_apply, hinv, Module.End.one_apply, map_zero] at h
+      rw [← mul_apply_eq_comp, hinv, one_apply_eq_self, map_zero] at h
       exact h
     exact b.ne_zero j h2
   let χ : Fin d → N →* Kˣ := fun j =>
@@ -381,7 +381,7 @@ theorem injective_of_ker_le_center (hK : Nat.card K = 4)
         have h1 : g (x * y) (b j) = μ (x * y) j • b j := hbμ (x * y) j
         rw [map_mul] at h1
         have h2 : (g x * g y) (b j) = (μ x j * μ y j) • b j := by
-          rw [Module.End.mul_apply, hbμ y j, map_smul, hbμ x j, smul_smul, mul_comm]
+          rw [mul_apply_eq_comp, hbμ y j, map_smul, hbμ x j, smul_smul, mul_comm]
         have h3 : μ (x * y) j • b j = (μ x j * μ y j) • b j := by rw [← h1, h2]
         have h4 := congrArg (fun w => b.repr w j) h3
         simpa [Module.Basis.repr_self] using h4 }
@@ -426,11 +426,11 @@ theorem injective_of_ker_le_center (hK : Nat.card K = 4)
       induction n with
       | zero => simp
       | succ n ih =>
-          simp only [pow_succ', Module.End.mul_apply, ih, map_smul, hbμ,
+          simp only [pow_succ', mul_apply_eq_comp, ih, map_smul, hbμ,
             smul_smul, pow_succ']
           rw [mul_comm]
     have h1 := hpow_apply 3
-    rw [hpow x, Module.End.one_apply] at h1
+    rw [hpow x, one_apply_eq_self] at h1
     have h2 := congrArg (fun w => b.repr w j) h1
     simpa [Module.Basis.repr_self] using h2.symm
   have h1ω : (1 : K) ≠ o.ω := hω1.symm
@@ -626,7 +626,7 @@ theorem injective_of_ker_le_center (hK : Nat.card K = 4)
   have hg1 : g x₀ = 1 := by
     apply b.ext
     intro j
-    rw [hbμ x₀ j, hμ1 x₀ j, one_smul, Module.End.one_apply]
+    rw [hbμ x₀ j, hμ1 x₀ j, one_smul, one_apply_eq_self]
   have hF1 : F x₀ = 1 := by
     apply ext_smul
     intro v

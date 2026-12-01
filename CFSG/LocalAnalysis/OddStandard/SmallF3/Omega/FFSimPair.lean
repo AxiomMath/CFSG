@@ -21,7 +21,7 @@ theorem ff_reflPair_apply {u v : V} (hu : Q u ≠ 0) (hv : Q v ≠ 0) (huv : pol
     (x : V) :
     (((reflOf Q u hu * reflOf Q v hv : OGroup Q)) : V ≃ₗ[ZMod 3] V) x =
       x - (polar Q u x / Q u) • u - (polar Q v x / Q v) • v := by
-  rw [Subgroup.coe_mul, LinearEquiv.mul_apply]
+  rw [Subgroup.coe_mul, mul_apply_eq_comp]
   rw [coe_reflOf_apply v hv, coe_reflOf_apply u hu]
   have hpol : QuadraticMap.polar Q u (x - (polar Q v x / Q v) • v) =
       QuadraticMap.polar Q u x := by
@@ -93,7 +93,7 @@ theorem ff_simAct_pair (hQ : Q.Nondegenerate) (h5 : 5 ≤ Module.finrank (ZMod 3
     have happ : (t : V ≃ₗ[ZMod 3] V) ((γ : V ≃ₗ[ZMod 3] V) u) =
         (γ : V ≃ₗ[ZMod 3] V) ((t : V ≃ₗ[ZMod 3] V) u) := by
       have h := congrArg (fun e : V ≃ₗ[ZMod 3] V => e u) hcomm
-      simpa [LinearEquiv.mul_apply] using h.symm
+      simpa [mul_apply_eq_comp] using h.symm
     have hx : (t : V ≃ₗ[ZMod 3] V) ((γ : V ≃ₗ[ZMod 3] V) u) =
         -((γ : V ≃ₗ[ZMod 3] V) u) := by
       rw [happ, htu, map_neg]
@@ -110,7 +110,7 @@ theorem ff_simAct_pair (hQ : Q.Nondegenerate) (h5 : 5 ≤ Module.finrank (ZMod 3
           -((t : V ≃ₗ[ZMod 3] V) y) := by
       intro y
       have h := congrArg (fun e : V ≃ₗ[ZMod 3] V => e y) hconj
-      simpa [LinearEquiv.mul_apply, coe_piOrth_apply] using h
+      simpa [mul_apply_eq_comp, coe_piOrth_apply] using h
     let P : Submodule (ZMod 3) V := Submodule.span (ZMod 3) {u, v}
     let Porth : Submodule (ZMod 3) V := LinearMap.BilinForm.orthogonal Q.polarBilin P
     have hmem : ∀ x ∈ Porth, (γ : V ≃ₗ[ZMod 3] V) x ∈ P := by

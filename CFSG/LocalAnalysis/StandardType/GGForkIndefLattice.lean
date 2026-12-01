@@ -91,7 +91,7 @@ private theorem latw_inv_reflection {G : Type} [Group G] {p : ℕ} [Fact p.Prime
     (ggLin (p := p) ι (φ' o))⁻¹ = ggLin (p := p) ι (φ' o) := by
   have hmul : ggLin (p := p) ι (φ' o) * ggLin (p := p) ι (φ' o) = 1 := by
     refine LinearEquiv.ext (fun w => ?_)
-    rw [LinearEquiv.mul_apply, latw_reflect_involutive hD o w]
+    rw [mul_apply_eq_comp, latw_reflect_involutive hD o w]
     rfl
   exact inv_eq_of_mul_eq_one_right hmul
 
@@ -161,7 +161,7 @@ private theorem latw_word_coroot {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
               refine Finset.sum_congr rfl (fun i _ => ?_)
               rw [latw_single_cast]
   | cons j ψ ih =>
-      rw [List.map_cons, List.prod_cons, map_mul, LinearEquiv.mul_apply]
+      rw [List.map_cons, List.prod_cons, map_mul, mul_apply_eq_comp]
       rw [ih]
       rw [latw_lin_comb hD j]
       rfl
@@ -263,7 +263,7 @@ private theorem latw_word_root {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
       intro v
       have hP : (List.map φ' (j :: ψ)).prod = φ' j * (List.map φ' ψ).prod := by
         rw [List.map_cons, List.prod_cons]
-      rw [hP, map_mul, mul_inv_rev, latw_inv_reflection hD j, LinearEquiv.mul_apply]
+      rw [hP, map_mul, mul_inv_rev, latw_inv_reflection hD j, mul_apply_eq_comp]
       rw [ih (ggLin (p := p) ι (φ' j) v)]
       rw [latw_root_apply_sum hD j]
       rfl
@@ -281,7 +281,7 @@ private theorem latw_conj_word {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
       = ggLin (p := p) ι ((ψ.map φ').prod) * ggLin (p := p) ι (φ' k)
         * (ggLin (p := p) ι ((ψ.map φ').prod))⁻¹ := by
     rw [map_mul, map_mul, map_inv]
-  rw [hmap, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [hmap, mul_apply_eq_comp, mul_apply_eq_comp]
   rw [hD.lin k, map_sub, map_smul]
   rw [show ggLin (p := p) ι ((ψ.map φ').prod)
         ((ggLin (p := p) ι ((ψ.map φ').prod))⁻¹ w) = w from by
@@ -479,7 +479,7 @@ private theorem latc_not_conj {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.
     exact (ggExtDatum_word hD ψ k).2.2 u
   have hRHS : ∀ u, ggLin (p := p) ι (w * φ' (some i) * w⁻¹) u = u - g u • v := by
     intro u
-    rw [map_mul, map_mul, map_inv, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [map_mul, map_mul, map_inv, mul_apply_eq_comp, mul_apply_eq_comp]
     rw [hD.lin (some i), map_sub, map_smul,
       show (ggLin ι w)⁻¹ = (ggLin ι w).symm from rfl, LinearEquiv.apply_symm_apply]
     rw [hg, hv, hW']

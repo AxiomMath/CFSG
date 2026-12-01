@@ -86,7 +86,7 @@ theorem conj_refl (g : Vn n ≃ₗ[ZMod 3] Vn n) (c a : Vn n) (h : a ⬝ᵥ c = 
       refl (g c) (dualVec (g.symm : Vn n →ₗ[ZMod 3] Vn n) a) (by
         rw [dualVec_dotProduct]; simpa using h) := by
   ext v
-  simp only [LinearEquiv.mul_apply, LinearEquiv.coe_inv, refl_apply, map_sub, map_smul,
+  simp only [mul_apply_eq_comp, LinearEquiv.coe_inv, refl_apply, map_sub, map_smul,
     LinearEquiv.apply_symm_apply, dualVec_dotProduct]
   rfl
 
@@ -120,13 +120,13 @@ private lemma sym_forward {A : Subgroup (Vn n ≃ₗ[ZMod 3] Vn n)}
   have hTapply : ∀ v : Vn n, (refl c a h * refl c' a' h') v
       = v - (a' ⬝ᵥ v) • c' - (a ⬝ᵥ v) • c := by
     intro v
-    rw [LinearEquiv.mul_apply, refl_apply, refl_apply, dotProduct_sub, dotProduct_smul,
+    rw [mul_apply_eq_comp, refl_apply, refl_apply, dotProduct_sub, dotProduct_smul,
       hcc, smul_zero, sub_zero]
   have hT2apply : ∀ v : Vn n,
       ((refl c a h * refl c' a' h') * (refl c a h * refl c' a' h')) v
         = v + ((a' ⬝ᵥ c) * (a ⬝ᵥ v)) • c' := by
     intro v
-    rw [LinearEquiv.mul_apply, hTapply, hTapply]
+    rw [mul_apply_eq_comp, hTapply, hTapply]
     simp only [dotProduct_sub, dotProduct_smul, h', h, hcc, smul_eq_mul, mul_zero, sub_zero]
     funext i
     simp only [Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
@@ -162,12 +162,12 @@ theorem TestHyp.mem_of_orbit {W A M : Subgroup (Vn n ≃ₗ[ZMod 3] Vn n)} {x : 
   have hgfix : FixesLine x (m⁻¹ * t) := by
     rcases hmt with h | h
     · left
-      rw [LinearEquiv.mul_apply, ← h]
+      rw [mul_apply_eq_comp, ← h]
       simp only [LinearEquiv.coe_inv]
       rw [LinearEquiv.symm_apply_apply]
     · right
       have ht' : t x = -(m x) := by rw [h, neg_neg]
-      rw [LinearEquiv.mul_apply, ht', map_neg]
+      rw [mul_apply_eq_comp, ht', map_neg]
       simp only [LinearEquiv.coe_inv]
       rw [LinearEquiv.symm_apply_apply]
   have hgM : m⁻¹ * t ∈ M := hT.stab_mem _ hgA hgfix
@@ -186,7 +186,7 @@ private lemma line_fixing_conj (κ : Vn n ≃ₗ[ZMod 3] Vn n) (x : Vn n) (hκx 
     have := congrArg κ.symm hκx
     simpa using this.symm
   have happ : (κ * g * κ⁻¹) x = κ (g x) := by
-    simp only [LinearEquiv.mul_apply, LinearEquiv.coe_inv]
+    simp only [mul_apply_eq_comp, LinearEquiv.coe_inv]
     rw [hκx']
   constructor
   · rintro (h | h)
@@ -220,7 +220,7 @@ private lemma isTransv_conj {g : Vn n ≃ₗ[ZMod 3] Vn n} (κ : Vn n ≃ₗ[ZMo
   · rw [dualVec_dotProduct]
     simpa using hac
   · intro v
-    simp only [LinearEquiv.mul_apply, LinearEquiv.coe_inv]
+    simp only [mul_apply_eq_comp, LinearEquiv.coe_inv]
     rw [hv, map_add, map_smul, LinearEquiv.apply_symm_apply, dualVec_dotProduct]
     rfl
 

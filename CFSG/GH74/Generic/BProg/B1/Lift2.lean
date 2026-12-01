@@ -65,7 +65,7 @@ theorem imgBar_centralizer_sup {x y : G} {E : Subgroup G} (hxy : x * y = y * x) 
   · intro hc
     obtain ⟨g, hg, rfl⟩ := mem_imgBar.1 hc
     refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
-    · rw [Subgroup.mem_centralizer_singleton_iff, hbar, ← map_mul, ← map_mul]
+    · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hbar, ← map_mul, ← map_mul]
       congr 1
       apply Subtype.ext
       exact commute_y_of_mem_centralizer_sup hg

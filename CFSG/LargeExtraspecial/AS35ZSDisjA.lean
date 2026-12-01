@@ -133,7 +133,7 @@ theorem le_of_le_of_herm_ne_zero {a b w w' : Fin n → K} (ha0 : a ≠ 0)
   have hc : herm frob w' w ≠ 0 := fun h0 => hww' (herm_eq_zero_comm frob frob_frob h0)
   rw [← lineA_smul hw' hc, ← tvU_tvU_smul hw hw' hww', ← mul_smul, ← map_lineA _ hw]
   rintro _ ⟨v, hv, rfl⟩
-  rw [LinearEquiv.coe_coe, rs_apply, QuotientGroup.mk_mul, map_mul, LinearEquiv.mul_apply]
+  rw [LinearEquiv.coe_coe, rs_apply, QuotientGroup.mk_mul, map_mul, mul_apply_eq_comp]
   exact h.apply_mem_vH ha0 ha hb0 hb hab hw haw hbw
     (h.apply_mem_vH ha0 ha hb0 hb hab hw' haw' hbw' (hle hv))
 

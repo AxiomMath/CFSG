@@ -89,7 +89,7 @@ theorem spinAction_zeta (x : ExteriorAlgebra ℚ (polarization n).W) :
 theorem E_castSucc (j : Fin n) :
     E n j.castSucc = spinAction _ (polarization n) (crB n j.castSucc * anB n j.succ) :=
   LinearMap.ext fun x => by
-    rw [E_eq, rep_rootGenerator_inl_castSucc, map_mul, Module.End.mul_apply]
+    rw [E_eq, rep_rootGenerator_inl_castSucc_apply, map_mul, mul_apply_eq_comp]
     have h1 := spinAction_ι_contract (polarization n)
       ((polarization n).dualVector (polarizationBasis n) j.succ) x
     have h2 := spinAction_ι_wedge (polarization n) (polarizationBasis n j.castSucc)
@@ -100,7 +100,7 @@ theorem E_castSucc (j : Fin n) :
 theorem F_castSucc (j : Fin n) :
     F n j.castSucc = spinAction _ (polarization n) (crB n j.succ * anB n j.castSucc) :=
   LinearMap.ext fun x => by
-    rw [F_eq, rep_rootGenerator_inr_castSucc, map_mul, Module.End.mul_apply]
+    rw [F_eq, rep_rootGenerator_inr_castSucc_apply, map_mul, mul_apply_eq_comp]
     have h1 := spinAction_ι_contract (polarization n)
       ((polarization n).dualVector (polarizationBasis n) j.castSucc) x
     have h2 := spinAction_ι_wedge (polarization n) (polarizationBasis n j.succ)
@@ -111,7 +111,7 @@ theorem F_castSucc (j : Fin n) :
 theorem E_last :
     E n (Fin.last n) = spinAction _ (polarization n) (crB n (Fin.last n) * zeta n) :=
   LinearMap.ext fun x => by
-    rw [E_eq, rep_rootGenerator_inl_last, map_mul, Module.End.mul_apply]
+    rw [E_eq, rep_rootGenerator_inl_last_apply, map_mul, mul_apply_eq_comp]
     have h1 := spinAction_zeta n x
     have h2 := spinAction_ι_wedge (polarization n) (polarizationBasis n (Fin.last n))
     simp only [h1, h2]
@@ -119,7 +119,7 @@ theorem E_last :
 theorem F_last :
     F n (Fin.last n) = spinAction _ (polarization n) (zeta n * anB n (Fin.last n)) :=
   LinearMap.ext fun x => by
-    simp only [F_eq, rep_rootGenerator_inr_last, map_mul, Module.End.mul_apply]
+    simp only [F_eq, rep_rootGenerator_inr_last_apply, map_mul, mul_apply_eq_comp]
     have h1 := spinAction_ι_contract (polarization n)
       ((polarization n).dualVector (polarizationBasis n) (Fin.last n)) x
     have h3 := SpinPolarizationData.pairingEquiv_dualVector (polarization n)
@@ -582,23 +582,23 @@ theorem coeff_eq_one {c : Cl n} {X : Matrix (Fin (dimension n)) (Fin (dimension 
   rw [Finsupp.finsetSum_apply] at h2
   simpa [Finsupp.single_apply] using h2
 
-noncomputable abbrev vac : Fin (dimension n) := Fintype.equivFin (Finset (Fin (n + 1))) ∅
+noncomputable abbrev vac : Fin (dimension n) := (signSet n).symm ∅
 
 theorem latticeBasis_vac : ((latticeBasis n (vac (n := n)) : (lattice n).toAddSubgroup) :
     ExteriorAlgebra ℚ (polarization n).W) = 1 := by
-  rw [coe_latticeBasis, signSet, Equiv.symm_apply_apply, ExteriorAlgebra.basis_apply]
+  rw [coe_latticeBasis, Equiv.apply_symm_apply, ExteriorAlgebra.basis_apply]
   simp
 
 theorem pair_ne_zero {i k : Fin (n + 1)} (hik : i < k)
     {X : Matrix (Fin (dimension n)) (Fin (dimension n)) ℤ}
     (hX : IsIntOp n (crB n i * crB n k) X) : intMap K X ≠ 0 := by
-  set i01 : Fin (dimension n) := Fintype.equivFin (Finset (Fin (n + 1))) {i, k}
+  set i01 : Fin (dimension n) := (signSet n).symm {i, k}
   have hact : spinAction _ (polarization n) (crB n i * crB n k)
       ((latticeBasis n vac : (lattice n).toAddSubgroup) : ExteriorAlgebra ℚ (polarization n).W) =
       ((latticeBasis n i01 : (lattice n).toAddSubgroup) :
         ExteriorAlgebra ℚ (polarization n).W) := by
-    rw [latticeBasis_vac, coe_latticeBasis, signSet, Equiv.symm_apply_apply,
-      TauCeti.ExteriorAlgebra.basis_pair _ hik, map_mul, Module.End.mul_apply,
+    rw [latticeBasis_vac, coe_latticeBasis, Equiv.apply_symm_apply,
+      TauCeti.ExteriorAlgebra.basis_pair _ hik, map_mul, mul_apply_eq_comp,
       spinAction_ι_wedge, spinAction_ι_wedge, mul_one]
   have h2 := coeff_eq_one hX hact
   intro h0

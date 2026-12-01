@@ -17,7 +17,7 @@ section Outer
 theorem mem_invE_zero {g : Equiv.Perm (Fin 1782)} :
     g ∈ invE 0 ↔ g ∈ suzM ∧ g * suzInv 0 = suzInv 0 * g := by
   rw [invE_eq_centM (by norm_num : 0 < 4), centM, Subgroup.mem_inf, and_comm,
-    Subgroup.mem_centralizer_singleton_iff]
+    Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 @[expose] noncomputable def suzV0 : Equiv.Perm (Fin 1782) := suzWord suzWordM0 * suzV
 

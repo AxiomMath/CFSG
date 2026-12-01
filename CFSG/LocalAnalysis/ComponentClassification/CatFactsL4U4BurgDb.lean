@@ -62,7 +62,7 @@ theorem spectral (h2 : (2 : K) ≠ 0) {J : Finset (Fin 4)} (hJ : Odd J.card) {u 
     intro w
     ext i j
     rw [Matrix.sub_apply, Matrix.smul_apply, Matrix.smul_apply, hD', diagonal_apply,
-      diagonal_apply, one_apply]
+      diagonal_apply, Matrix.one_apply]
     by_cases hij : i = j
     · subst hij
       simp
@@ -148,7 +148,7 @@ theorem exists_proj (h2 : (2 : K) ≠ 0) {J : Finset (Fin 4)} (hJ : Odd J.card)
   set P : Matrix (Fin 4) (Fin 4) K := ((2 : K) * ν)⁻¹ • (ν • 1 - B) with hP
   have hrow : ∀ j, (ν • (1 : Matrix (Fin 4) (Fin 4) K) - B) k j = 0 := by
     intro j
-    rw [Matrix.sub_apply, Matrix.smul_apply, one_apply, smul_eq_mul]
+    rw [Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
     by_cases hj : k = j
     · subst hj
       simp [hν]
@@ -156,7 +156,7 @@ theorem exists_proj (h2 : (2 : K) ≠ 0) {J : Finset (Fin 4)} (hJ : Odd J.card)
       exact (apply_eq_zero_of_commute h2 hk hB (Ne.symm hj)).2
   have hcol : ∀ i, (ν • (1 : Matrix (Fin 4) (Fin 4) K) - B) i k = 0 := by
     intro i
-    rw [Matrix.sub_apply, Matrix.smul_apply, one_apply, smul_eq_mul]
+    rw [Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
     by_cases hi : i = k
     · subst hi
       simp [hν]

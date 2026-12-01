@@ -163,9 +163,9 @@ theorem fourInCentralizer_central [Finite C] (t s : C)
   · simp [h]
   · simpa only [h] using Subgroup.mem_center_iff.mp hc (x : C)
   · simpa only [h] using
-      (Subgroup.mem_centralizer_singleton_iff.mp x.property)
+      (Subgroup.mem_centralizer_singleton_iff.mp x.property).eq
   · rw [h, ← mul_assoc, Subgroup.mem_center_iff.mp hc (x : C), mul_assoc,
-      (Subgroup.mem_centralizer_singleton_iff.mp x.property), ← mul_assoc]
+      (Subgroup.mem_centralizer_singleton_iff.mp x.property).eq, ← mul_assoc]
 
 @[expose] def onCentralizer (N : Subgroup C) [N.Normal] (s : C) :
     centralizer s →* Subgroup.centralizer {QuotientGroup.mk' N s} :=

@@ -105,12 +105,12 @@ theorem glConjHom_apply (G : GL (Fin 2) F) (a : SL(2, F)) : glConjHom G a = glCo
       ext a : 1
       apply Subtype.ext
       ext i j
-      simp [Matrix.SpecialLinearGroup.map_apply_coe])
+      simp)
     (by
       ext a : 1
       apply Subtype.ext
       ext i j
-      simp [Matrix.SpecialLinearGroup.map_apply_coe])
+      simp)
 
 theorem coe_sl2Map (σ : F ≃+* F) (a : SL(2, F)) :
     ((sl2Map σ a : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) = (a : Matrix (Fin 2) (Fin 2) F).map σ := by
@@ -594,7 +594,7 @@ theorem exists_sl2_equiv_fixSub [Finite F] {σ : F ≃+* F} {P : GL (Fin 2) F} {
     have h1 : Matrix.SpecialLinearGroup.map ι A = Matrix.SpecialLinearGroup.map ι B :=
       (glConj P).injective hAB
     have h2 := congrArg (fun C : SL(2, F) => (C : Matrix (Fin 2) (Fin 2) F)) h1
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply] at h2
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe] at h2
     exact Subtype.ext (Matrix.ext fun i j => hι (congrFun (congrFun h2 i) j))
   have hrange : φ.range = fixSub β := by
     ext a
@@ -607,7 +607,7 @@ theorem exists_sl2_equiv_fixSub [Finite F] {σ : F ≃+* F} {P : GL (Fin 2) F} {
         have : glConj P⁻¹ (φ A) = Matrix.SpecialLinearGroup.map ι A := by
           show glConj P⁻¹ (glConj P _) = _
           rw [← glConj_mul, inv_mul_cancel, glConj_one]
-        rw [this, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+        rw [this, Matrix.SpecialLinearGroup.map_apply_coe]
         ext i j
         exact (A i j).2
       rw [this]
@@ -638,7 +638,7 @@ theorem exists_sl2_equiv_fixSub [Finite F] {σ : F ≃+* F} {P : GL (Fin 2) F} {
       refine ⟨Asl, ?_⟩
       have h2 : Matrix.SpecialLinearGroup.map ι Asl = B := by
         apply Subtype.ext
-        rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+        rw [Matrix.SpecialLinearGroup.map_apply_coe]
         exact hAmap
       show glConj P (Matrix.SpecialLinearGroup.map ι Asl) = a
       rw [h2, hB, ← glConj_mul, mul_inv_cancel, glConj_one]

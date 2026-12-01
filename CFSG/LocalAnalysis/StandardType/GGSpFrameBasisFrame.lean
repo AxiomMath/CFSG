@@ -12,7 +12,7 @@ variable {k V : Type*} [Field k] [AddCommGroup V] [Module k V]
 
 private theorem isRefl_injective {g : Module.End k V} (hg : IsRefl g) : Function.Injective g := by
   have h : Function.Involutive g := fun x => by
-    rw [← Module.End.mul_apply, hg.1, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hg.1, one_apply_eq_self]
   exact h.injective
 
 theorem exists_frame_of_family [FiniteDimensional k V] (h2 : (2 : k) ≠ 0) {m : ℕ}
@@ -64,12 +64,12 @@ theorem exists_frame_of_family [FiniteDimensional k V] (h2 : (2 : k) ≠ 0) {m :
                 (v ⟨(Fin.castSucc i : Fin (m + 1)).val + 1, hi⟩)) := by rw [hveq]
           _ = (ε (Fin.castSucc i) * T (Fin.castSucc i))
                 (v ⟨(Fin.castSucc i : Fin (m + 1)).val + 1, hi⟩) := by
-                rw [Module.End.mul_apply]
+                rw [mul_apply_eq_comp]
           _ = (T (Fin.castSucc i) * ε (⟨(Fin.castSucc i : Fin (m + 1)).val + 1, hi⟩))
                 (v ⟨(Fin.castSucc i : Fin (m + 1)).val + 1, hi⟩) := by rw [← hTε]
           _ = T (Fin.castSucc i) (ε (⟨(Fin.castSucc i : Fin (m + 1)).val + 1, hi⟩)
                 (v ⟨(Fin.castSucc i : Fin (m + 1)).val + 1, hi⟩)) := by
-                rw [Module.End.mul_apply]
+                rw [mul_apply_eq_comp]
           _ = T (Fin.castSucc i)
                 (-(v ⟨(Fin.castSucc i : Fin (m + 1)).val + 1, hi⟩)) := by rw [ih'.2]
           _ = -(T (Fin.castSucc i) (v ⟨(Fin.castSucc i : Fin (m + 1)).val + 1, hi⟩)) :=
@@ -124,7 +124,7 @@ theorem exists_frame_of_family [FiniteDimensional k V] (h2 : (2 : k) ≠ 0) {m :
     · by_cases h2' : j = i
       · subst h2'
         rw [Equiv.swap_apply_left]
-        rw [hv j hi, ← Module.End.mul_apply, (hT j hi).1, Module.End.one_apply]
+        rw [hv j hi, ← mul_apply_eq_comp, (hT j hi).1, one_apply_eq_self]
       · have hswap : Equiv.swap i (⟨i.val + 1, hi⟩ : Fin (m + 1)) j = j :=
           Equiv.swap_apply_of_ne_of_ne h2' h1
         rw [hswap]

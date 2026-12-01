@@ -163,16 +163,16 @@ theorem factorization_three_ordF4_four : (ordF4 4).factorization 3 = 6 := by
   have h : ordF4 4 = 3 ^ 6 * 26076578222004040399585280000 := by
     norm_num [ordF4]
   rw [h, Nat.factorization_def _ Nat.prime_three,
-    padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem factorization_three_ordF4_sixtyfour : (ordF4 64).factorization 3 = 10 := by
   have h : ordF4 64 = 3 ^ 10 *
       141266783907742785224820346152931087709054993256412400364433441914566554659108820090880000 := by
     norm_num [ordF4]
   rw [h, Nat.factorization_def _ Nat.prime_three,
-    padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem factorization_three_729 : (((4 : ℕ) - 1) ^ 4 * 9).factorization 3 = 6 := by
   have h : ((4 : ℕ) - 1) ^ 4 * 9 = 3 ^ 6 := by norm_num
@@ -182,8 +182,8 @@ theorem factorization_three_729 : (((4 : ℕ) - 1) ^ 4 * 9).factorization 3 = 6 
 theorem factorization_three_63 : (((64 : ℕ) - 1) ^ 4 * 9).factorization 3 = 10 := by
   have h : ((64 : ℕ) - 1) ^ 4 * 9 = 3 ^ 10 * 2401 := by norm_num
   rw [h, Nat.factorization_def _ Nat.prime_three,
-    padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 end Generic
 

@@ -29,15 +29,15 @@ theorem TightDatum.maxPerfect_of_model (hD : TightDatum R S t) {N : Subgroup G} 
     have hM0t : M.comap ι ≤ Subgroup.centralizer {u} := fun x hx => by
       rw [Subgroup.mem_centralizer_singleton_iff]
       have h1 := Subgroup.mem_centralizer_singleton_iff.mp (hMt hx)
-      rw [← hιu, ← map_mul, ← map_mul] at h1
-      exact hι h1
+      rw [← hιu] at h1
+      exact Commute.of_map hι h1
     rw [← Subgroup.map_comap_eq_self hMr]
     exact Subgroup.map_mono (hmax _ hM0t hM0)
   have hHN : H₀.map ι ≤ N := hιN ▸ Subgroup.map_le_range ι H₀
   have hHt : H₀.map ι ≤ Subgroup.centralizer {t} := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hιu, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp (hH₀ hx)]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    simpa only [hιu] using (Subgroup.mem_centralizer_singleton_iff.mp (hH₀ hx)).map ι
   have : Group.IsPerfect ↥(H₀.map ι) := by
     rw [← Subgroup.range_subtype H₀, ← MonoidHom.range_comp]
     exact Group.IsPerfect.range _

@@ -75,14 +75,14 @@ theorem map_uSL (ψ : F ≃+* F) (c : F) :
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.map_apply_coe]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [uSL, RingHom.mapMatrix_apply]
+  fin_cases i <;> fin_cases j <;> simp [uSL]
 
 theorem map_lSL (ψ : F ≃+* F) (c : F) :
     Matrix.SpecialLinearGroup.map ψ.toRingHom (lSL c) = lSL (ψ c) := by
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.map_apply_coe]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [lSL, RingHom.mapMatrix_apply]
+  fin_cases i <;> fin_cases j <;> simp [lSL]
 
 end Unitriangular
 
@@ -117,7 +117,7 @@ omit [Finite F] in
 theorem card_Kf_le (ha : 0 < a) : Nat.card ((Kf a : Subfield F) : Set F) ≤ 2 ^ a := by
   classical
   have hp : 1 < 2 ^ a := Nat.one_lt_two_pow ha.ne'
-  have hdeg := FiniteField.X_pow_card_sub_X_natDegree_eq F hp
+  have hdeg := Polynomial.natDegree_X_pow_sub_X (R := F) (n := 2 ^ a) hp
   have hne : (Polynomial.X ^ 2 ^ a - Polynomial.X : F[X]) ≠ 0 := by
     intro h; rw [h, Polynomial.natDegree_zero] at hdeg; omega
   have hsub : ((Kf a : Subfield F) : Set F) ⊆

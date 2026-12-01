@@ -247,12 +247,12 @@ theorem PresPlane.mul {A B : Module.End K (RootModule τ K)} (hA : PresPlane hk 
   have h1 : (A * B) (Finsupp.single (topLabel hk) 1) =
       (a * a' + b * c') • Finsupp.single (topLabel hk) 1 +
         (c * a' + d * c') • Finsupp.single (botLabel k) 1 := by
-    rw [Module.End.mul_apply, hB1, map_add, map_smul, map_smul, hA1, hA2]
+    rw [mul_apply_eq_comp, hB1, map_add, map_smul, map_smul, hA1, hA2]
     module
   have h2 : (A * B) (Finsupp.single (botLabel k) 1) =
       (a * b' + b * d') • Finsupp.single (topLabel hk) 1 +
         (c * b' + d * d') • Finsupp.single (botLabel k) 1 := by
-    rw [Module.End.mul_apply, hB2, map_add, map_smul, map_smul, hA1, hA2]
+    rw [mul_apply_eq_comp, hB2, map_add, map_smul, map_smul, hA1, hA2]
     module
   refine ⟨⟨_, _, _, _, h1, h2⟩, ?_⟩
   rw [planeMat_eq hk h1 h2, planeMat_eq hk hA1 hA2, planeMat_eq hk hB1 hB2]

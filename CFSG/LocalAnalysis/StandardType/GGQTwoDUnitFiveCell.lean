@@ -204,7 +204,7 @@ theorem ggQTwoCellInputOn_unit_five (hBal : GGLBalanceInput) (hTBF : GGTBFixInpu
     have hP : dPerm m (Equiv.swap c₀ c) (dBasis m c₀) = dBasis m c := by
       rw [dPerm_apply, Equiv.swap_apply_left]
     have hPinv : (dPerm m (Equiv.swap c₀ c))⁻¹ (dBasis m c) = dBasis m c₀ := by
-      rw [← hP, ← LinearEquiv.mul_apply, inv_mul_cancel]
+      rw [← hP, ← mul_apply_eq_comp, inv_mul_cancel]
       rfl
     refine ⟨e.symm ⟨a₀, ha₀J⟩, fun i hi => ?_⟩
     obtain ⟨sgn, a₁, b₁, hab₁, ha₁, hb₁, hact₁⟩ := hnode i hi
@@ -227,7 +227,7 @@ theorem ggQTwoCellInputOn_unit_five (hBal : GGLBalanceInput) (hTBF : GGTBFixInpu
         ((dEven m).inv_mem (dPerm_mem_dEven m _))
     have hwc : (dPerm m (Equiv.swap c₀ c) * dTau m sgn a₁ b₁ * (dPerm m (Equiv.swap c₀ c))⁻¹)
         (Pi.single c 1) = Pi.single c 1 := by
-      rw [← qtwoDB20_dBasis_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hPinv,
+      rw [← qtwoDB20_dBasis_apply, mul_apply_eq_comp, mul_apply_eq_comp, hPinv,
         dTau_apply_of_ne m sgn (Ne.symm ha₁) (Ne.symm hb₁), hP]
     have hwlin : ggLin (p := 3) βL (a₀ * t * a₀⁻¹) =
         dPerm m (Equiv.swap c₀ c) * dTau m sgn a₁ b₁ * (dPerm m (Equiv.swap c₀ c))⁻¹ := by

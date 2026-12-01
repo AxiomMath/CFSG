@@ -71,7 +71,7 @@ theorem mem_shortModule_of_mem (hp : (t.prime : K) = 0) {g : ModGL t.tag K}
       exact yOp_mem_shortModule K hp i (-c) hv
   | one => simpa using hv
   | mul g g' _ _ ihg ihg' =>
-    rw [Units.val_mul, Module.End.mul_apply]
+    rw [Units.val_mul, mul_apply_eq_comp]
     exact ihg (ihg' hv)
 
 theorem rootVec_mem_shortModule {β : Fin t.tag.rank → ℤ} (hβ : β ∈ t.shortRoots) :
@@ -102,11 +102,11 @@ theorem mem_shortRoots_of_memDec {v : Fin t.tag.rank → ℤ}
 variable (t K) in
 @[expose] def shortKernel : Subgroup (adjointGroup t.tag K) where
   carrier := {g | ∀ v ∈ t.shortModule K, glRep _ g v = v}
-  mul_mem' {g h} hg hh v hv := by rw [map_mul, Module.End.mul_apply, hh v hv, hg v hv]
-  one_mem' v _ := by rw [map_one, Module.End.one_apply]
+  mul_mem' {g h} hg hh v hv := by rw [map_mul, mul_apply_eq_comp, hh v hv, hg v hv]
+  one_mem' v _ := by rw [map_one, one_apply_eq_self]
   inv_mem' {g} hg v hv := by
     conv_lhs => rw [← hg v hv]
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 theorem mem_shortKernel {g : adjointGroup t.tag K} :
     g ∈ t.shortKernel K ↔ ∀ v ∈ t.shortModule K, glRep _ g v = v :=
@@ -115,8 +115,8 @@ theorem mem_shortKernel {g : adjointGroup t.tag K} :
 theorem shortKernel_normal (hp : (t.prime : K) = 0) : (t.shortKernel K).Normal := by
   refine ⟨fun g hg x v hv => ?_⟩
   have hv' : glRep _ x⁻¹ v ∈ t.shortModule K := mem_shortModule_of_mem hp (x⁻¹).2 hv
-  rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, hg _ hv',
-    ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+  rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hg _ hv',
+    ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
 
 @[expose] def negOneWord : (t : ReeTag) → List (Fin t.tag.rank)
   | G2 => ([0, 1, 0, 1, 0, 1] : List (Fin 2))
@@ -282,8 +282,8 @@ theorem ShortFaithful.eq_of_eqOn (hf : t.ShortFaithful K) {g g' : ModGL t.tag K}
       (g : Module.End K (RootModule t.tag K)) v = (g' : Module.End K (RootModule t.tag K)) v) :
     g = g' := by
   have h1 := hf (g'⁻¹ * g) (mul_mem (inv_mem hg') hg) fun v hv => by
-    rw [Units.val_mul, Module.End.mul_apply, h v hv, ← Module.End.mul_apply, ← Units.val_mul,
-      inv_mul_cancel, Units.val_one, Module.End.one_apply]
+    rw [Units.val_mul, mul_apply_eq_comp, h v hv, ← mul_apply_eq_comp, ← Units.val_mul,
+      inv_mul_cancel, Units.val_one, one_apply_eq_self]
   rwa [inv_mul_eq_one, eq_comm] at h1
 
 end ReeTag

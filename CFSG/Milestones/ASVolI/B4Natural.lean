@@ -100,7 +100,7 @@ theorem burnsideB49_gaschutz_section (ρW : Γ →* (W ≃ₗ[ZMod 2] W)) (ρV :
   have hΨapp : ∀ g y, Ψ g y = ρV g (Φ (ρW g⁻¹ y)) := fun g y => rfl
   have key : ∀ s ∈ S, ∀ z, ρV s (Φ (ρW s⁻¹ z)) = Φ z := by
     intro s hs z
-    rw [← hΦS s hs, ← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [← hΦS s hs, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     rfl
   have hΨS : ∀ g, ∀ s ∈ S, Ψ (g * s) = Ψ g := by
     intro g s hs
@@ -123,7 +123,7 @@ theorem burnsideB49_gaschutz_section (ρW : Γ →* (W ≃ₗ[ZMod 2] W)) (ρV :
       simp [mul_inv_rev, map_mul]
   have hq1 : ∀ g y, q (Ψ g y) = y := by
     intro g y
-    rw [hΨapp, hq, hΦ, ← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [hΨapp, hq, hΦ, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     rfl
   refine ⟨∑ x : Γ ⧸ S, Ψ' x, fun y => ?_, fun g y => ?_⟩
   · rw [LinearMap.sum_apply, map_sum]
@@ -148,7 +148,7 @@ theorem burnsideB49_fixed_of_odd_index {X : Type*} [AddCommGroup X] [Module (ZMo
   let δ : Γ → X := fun γ => ρ γ x₁ + x₁
   have hδS : ∀ g, ∀ s ∈ S, δ (g * s) = δ g := by
     intro g s hs
-    simp only [δ, map_mul, LinearEquiv.mul_apply, hS s hs]
+    simp only [δ, map_mul, mul_apply_eq_comp, hS s hs]
   let δ' : Γ ⧸ S → X := Quotient.lift δ (fun a b hab => by
     have hab' := QuotientGroup.leftRel_apply.mp hab
     have := hδS a (a⁻¹ * b) hab'
@@ -160,7 +160,7 @@ theorem burnsideB49_fixed_of_odd_index {X : Type*} [AddCommGroup X] [Module (ZMo
     induction x using QuotientGroup.induction_on with
     | H g =>
       rw [MulAction.Quotient.smul_mk, smul_eq_mul, hδ', hδ']
-      simp only [δ, map_mul, LinearEquiv.mul_apply, map_add]
+      simp only [δ, map_mul, mul_apply_eq_comp, map_add]
       have h2 : (2 : ℕ) • x₁ = 0 := by
         rw [two_nsmul]
         exact CFSG.GroupTheory.GLnTwoSplitting.two_add_self x₁
@@ -235,12 +235,12 @@ theorem burnsideB49_tv_inv {φ : Module.Dual (ZMod 2) W} {w : W} (h : φ w = 0) 
   carrier := {g | ∀ x, φ (g x) = φ x}
   mul_mem' := by
     intro a b ha hb x
-    rw [LinearEquiv.mul_apply, ha, hb]
+    rw [mul_apply_eq_comp, ha, hb]
   one_mem' := fun x => rfl
   inv_mem' := by
     intro a ha x
     have := ha (a⁻¹ x)
-    rw [show a (a⁻¹ x) = x from by rw [← LinearEquiv.mul_apply, mul_inv_cancel]; rfl] at this
+    rw [show a (a⁻¹ x) = x from by rw [← mul_apply_eq_comp, mul_inv_cancel]; rfl] at this
     exact this.symm
 
 theorem burnsideB49_mem_stab {φ : Module.Dual (ZMod 2) W} {g : W ≃ₗ[ZMod 2] W} :
@@ -250,9 +250,9 @@ theorem burnsideB49_conj_tv {φ : Module.Dual (ZMod 2) W} {w : W} (h : φ w = 0)
     {g : W ≃ₗ[ZMod 2] W} (hg : g ∈ burnsideB49_stab φ) (h' : φ (g w) = 0) :
     g * burnsideB49_tv φ w h * g⁻¹ = burnsideB49_tv φ (g w) h' := by
   ext x
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, burnsideB49_tv_apply, burnsideB49_tv_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, burnsideB49_tv_apply, burnsideB49_tv_apply,
     map_add, map_smul]
-  have h1 : g (g⁻¹ x) = x := by rw [← LinearEquiv.mul_apply, mul_inv_cancel]; rfl
+  have h1 : g (g⁻¹ x) = x := by rw [← mul_apply_eq_comp, mul_inv_cancel]; rfl
   have h2 : φ (g⁻¹ x) = φ x := by
     have := hg (g⁻¹ x)
     rw [h1] at this
@@ -391,10 +391,10 @@ theorem burnsideB49_exists_stab_pair [FiniteDimensional (ZMod 2) W] {φ : Module
   have hφd : φ (c + b₂) = 0 := by rw [map_add, hφc, h₄, add_zero]
   refine ⟨LinearEquiv.transvection hfd * σ, ?_, ?_, ?_⟩
   · intro x
-    rw [LinearEquiv.mul_apply, transvection_apply, map_add, map_smul, hφd, smul_zero, add_zero,
+    rw [mul_apply_eq_comp, transvection_apply, map_add, map_smul, hφd, smul_zero, add_zero,
       hσ x]
-  · rw [LinearEquiv.mul_apply, hσa, transvection_apply, hfb₁, zero_smul, add_zero]
-  · rw [LinearEquiv.mul_apply, ← hc, transvection_apply, hfc, one_smul]
+  · rw [mul_apply_eq_comp, hσa, transvection_apply, hfb₁, zero_smul, add_zero]
+  · rw [mul_apply_eq_comp, ← hc, transvection_apply, hfc, one_smul]
     calc c + (c + b₂) = (c + c) + b₂ := by abel
       _ = b₂ := by rw [two_add_self, zero_add]
 
@@ -432,20 +432,20 @@ theorem burnsideB49_quad_conj (ρ : (W ≃ₗ[ZMod 2] W) →* (V ≃ₗ[ZMod 2] 
       ρ (burnsideB49_tv φ (σ u') hσu') v - v := by
   rw [← burnsideB49_conj_tv hu hσ hσu, ← burnsideB49_conj_tv hu' hσ hσu']
   have h1 : ∀ x : V, ρ σ (ρ σ⁻¹ x) = x := fun x => by
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]; rfl
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]; rfl
   have h2 : ∀ x : V, ρ σ⁻¹ (ρ σ x) = x := fun x => by
-    rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl
   set v₀ := ρ σ⁻¹ v with hv₀
   have hv : v = ρ σ v₀ := (h1 v).symm
   have hA : ρ (σ * burnsideB49_tv φ u' hu' * σ⁻¹) v = ρ σ (ρ (burnsideB49_tv φ u' hu') v₀) := by
-    simp only [map_mul, LinearEquiv.mul_apply, hv₀]
+    simp only [map_mul, mul_apply_eq_comp, hv₀]
   have hB : ρ (σ * burnsideB49_tv φ u' hu' * σ⁻¹) v - v =
       ρ σ (ρ (burnsideB49_tv φ u' hu') v₀ - v₀) := by
     rw [hA, map_sub, ← hv]
   rw [hB]
   have hC : ρ (σ * burnsideB49_tv φ u hu * σ⁻¹) (ρ σ (ρ (burnsideB49_tv φ u' hu') v₀ - v₀)) =
       ρ σ (ρ (burnsideB49_tv φ u hu) (ρ (burnsideB49_tv φ u' hu') v₀ - v₀)) := by
-    simp only [map_mul, LinearEquiv.mul_apply]
+    simp only [map_mul, mul_apply_eq_comp]
     rw [h2]
   rw [hC, hP]
 
@@ -497,7 +497,7 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 
 theorem burnsideB49_rho_inv_apply (ρ : (W ≃ₗ[ZMod 2] W) →* (V ≃ₗ[ZMod 2] V))
     (g : W ≃ₗ[ZMod 2] W) (x : V) : ρ g⁻¹ (ρ g x) = x := by
-  rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
   rfl
 
 @[expose] def burnsideB49_alphaFun (ρ : (W ≃ₗ[ZMod 2] W) →* (V ≃ₗ[ZMod 2] V)) (φ : Module.Dual (ZMod 2) W)
@@ -525,7 +525,7 @@ theorem burnsideB49_alphaFun_add (ρ : (W ≃ₗ[ZMod 2] W) →* (V ≃ₗ[ZMod 
   have h1 : burnsideB49_tv φ ((y + y' : ↥(LinearMap.ker φ)) : W)
       (LinearMap.mem_ker.1 (y + y').2) = burnsideB49_tv φ (y : W) hy * burnsideB49_tv φ (y' : W) hy' := by
     rw [burnsideB49_tv_mul hy hy' hyy']
-  rw [h1, map_mul, LinearEquiv.mul_apply]
+  rw [h1, map_mul, mul_apply_eq_comp]
   have h2 := hQ (y : W) (y' : W) hy hy' v
   rw [map_sub, sub_eq_iff_eq_add] at h2
   rw [h2]
@@ -579,7 +579,7 @@ theorem burnsideB49_section_of_kfix
     have hc := burnsideB49_conj_tv hy (burnsideB49_mem_stab.2 hk) hky
     have h1 : ρ k (ρ (burnsideB49_tv φ y hy) v) = ρ (burnsideB49_tv φ (k y) hky) v := by
       conv_rhs => rw [← hkv, ← hc]
-      simp only [map_mul, LinearEquiv.mul_apply, burnsideB49_rho_inv_apply]
+      simp only [map_mul, mul_apply_eq_comp, burnsideB49_rho_inv_apply]
     rw [h1]
   let Φfun : W → V := fun x => φ x • v + a (p x)
   have hΦadd : ∀ x x', Φfun (x + x') = Φfun x + Φfun x' := fun x x' => by
@@ -622,16 +622,16 @@ theorem burnsideB49_section_of_kfix
     set u := s w₀ + w₀ with hu_def
     set k := burnsideB49_tv φ u hu * s with hk_def
     have hk : ∀ x, φ (k x) = φ x := fun x => by
-      rw [hk_def, LinearEquiv.mul_apply, burnsideB49_tv_apply, map_add, map_smul, hu, smul_zero,
+      rw [hk_def, mul_apply_eq_comp, burnsideB49_tv_apply, map_add, map_smul, hu, smul_zero,
         add_zero, hs']
     have hkw : k w₀ = w₀ := by
-      rw [hk_def, LinearEquiv.mul_apply, burnsideB49_tv_apply, hs', hw₀, one_smul, hu_def]
+      rw [hk_def, mul_apply_eq_comp, burnsideB49_tv_apply, hs', hw₀, one_smul, hu_def]
       calc s w₀ + (s w₀ + w₀) = (s w₀ + s w₀) + w₀ := by abel
         _ = w₀ := by rw [two_add_self, zero_add]
     have hsk : s = burnsideB49_tv φ u hu * k := by
       rw [hk_def, ← mul_assoc, burnsideB49_tv_mul_self, one_mul]
-    conv_lhs => rw [hsk, LinearEquiv.mul_apply, E2, E1 k hk hkw]
-    conv_rhs => rw [hsk, map_mul, LinearEquiv.mul_apply]
+    conv_lhs => rw [hsk, mul_apply_eq_comp, E2, E1 k hk hkw]
+    conv_rhs => rw [hsk, map_mul, mul_apply_eq_comp]
 
 theorem burnsideB49_isCompl_of_section {q : V →ₗ[ZMod 2] W} {Φ' : W →ₗ[ZMod 2] V}
     (h : ∀ x, q (Φ' x) = x) : IsCompl (LinearMap.ker q) (LinearMap.range Φ') := by
@@ -681,13 +681,13 @@ variable {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
   carrier := {k | (∀ x, φ (k x) = φ x) ∧ k w₀ = w₀}
   mul_mem' := by
     rintro a b ⟨ha, ha'⟩ ⟨hb, hb'⟩
-    exact ⟨fun x => by rw [LinearEquiv.mul_apply, ha, hb], by rw [LinearEquiv.mul_apply, hb', ha']⟩
+    exact ⟨fun x => by rw [mul_apply_eq_comp, ha, hb], by rw [mul_apply_eq_comp, hb', ha']⟩
   one_mem' := ⟨fun x => rfl, rfl⟩
   inv_mem' := by
     rintro a ⟨ha, ha'⟩
     refine ⟨fun x => ?_, ?_⟩
     · have := ha (a⁻¹ x)
-      rw [show a (a⁻¹ x) = x from by rw [← LinearEquiv.mul_apply, mul_inv_cancel]; rfl] at this
+      rw [show a (a⁻¹ x) = x from by rw [← mul_apply_eq_comp, mul_inv_cancel]; rfl] at this
       exact this.symm
     · exact (LinearEquiv.symm_apply_eq a).2 ha'.symm
 
@@ -864,7 +864,7 @@ theorem burnsideB49_hom_eq_zero_of_perfect {G : Type*} [Group G] (hG : Group.IsP
       map_mul' := fun g k => h g k }
   intro g
   have : g ∈ commutator G := by rw [hG.commutator_eq_top]; trivial
-  have h2 : g ∈ ψ.ker := Abelianization.commutator_subset_ker ψ this
+  have h2 : g ∈ ψ.ker := Group.Abelianization.commutator_le_ker ψ this
   exact Multiplicative.toAdd.injective (MonoidHom.mem_ker.1 h2)
 
 theorem burnsideB49_K_perfect [FiniteDimensional (ZMod 2) W] {φ : Module.Dual (ZMod 2) W} {w₀ : W}
@@ -901,7 +901,7 @@ theorem burnsideB49_kfix_nat [FiniteDimensional (ZMod 2) W]
     apply θ.injective
     apply Subtype.ext
     rw [hδθ, map_add, Submodule.coe_add, hδθ, hθ, hδθ, Subgroup.coe_mul, map_mul,
-      LinearEquiv.mul_apply, map_sub]
+      mul_apply_eq_comp, map_sub]
     abel
   have hperf := burnsideB49_K_perfect hw₀ (by omega)
   have hε : ∀ k : ↥(burnsideB49_K φ w₀), φ (δ k) = 0 := by
@@ -1006,7 +1006,7 @@ theorem burnsideB49_kfix_dual [FiniteDimensional (ZMod 2) W] [Finite V]
     have h1 : (⟨ρ ↑(k * k') x₀ - x₀, hmem (k * k')⟩ : ↥(LinearMap.ker q)) =
         ⟨ρ k x₀ - x₀, hmem k⟩ + ⟨ρ k (ρ k' x₀ - x₀), hmem2 k _ (hmem k')⟩ := by
       apply Subtype.ext
-      simp only [Submodule.coe_add, Subgroup.coe_mul, map_mul, LinearEquiv.mul_apply, map_sub]
+      simp only [Submodule.coe_add, Subgroup.coe_mul, map_mul, mul_apply_eq_comp, map_sub]
       abel
     have h2 : δ (k * k') = Θ ⟨ρ k x₀ - x₀, hmem k⟩ + Θ ⟨ρ k (ρ k' x₀ - x₀), hmem2 k _ (hmem k')⟩ := by
       simp only [δ]
@@ -2071,7 +2071,7 @@ theorem burnsideB49_quad_form [FiniteDimensional (ZMod 2) W]
     intro u hu hu'
     apply LinearEquiv.ext
     intro x
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, burnsideB49_tv_apply, burnsideB49_tv_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, burnsideB49_tv_apply, burnsideB49_tv_apply]
     have : g⁻¹ (g x + φ (g x) • g u) = x + φ' x • u := by
       rw [← map_smul, ← map_add]
       change g.symm (g (x + φ (g x) • u)) = _
@@ -2080,14 +2080,14 @@ theorem burnsideB49_quad_form [FiniteDimensional (ZMod 2) W]
   have hu : φ (g w) = 0 := by rw [hgx, h]
   have hu' : φ (g w') = 0 := by rw [hgx, h']
   have h1 : ∀ x : V, ρ g⁻¹ (ρ g x) = x := fun x => by
-    rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl
   have h2 : ∀ x : V, ρ g (ρ g⁻¹ x) = x := fun x => by
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]; rfl
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]; rfl
   rw [hconj w h hu, hconj w' h' hu']
   set v₀ := ρ g v with hv₀
   have hA : ρ (g⁻¹ * burnsideB49_tv φ (g w') hu' * g) v =
       ρ g⁻¹ (ρ (burnsideB49_tv φ (g w') hu') v₀) := by
-    simp only [map_mul, LinearEquiv.mul_apply, hv₀]
+    simp only [map_mul, mul_apply_eq_comp, hv₀]
   have hv : v = ρ g⁻¹ v₀ := (h1 v).symm
   have hB : ρ (g⁻¹ * burnsideB49_tv φ (g w') hu' * g) v - v =
       ρ g⁻¹ (ρ (burnsideB49_tv φ (g w') hu') v₀ - v₀) := by
@@ -2095,7 +2095,7 @@ theorem burnsideB49_quad_form [FiniteDimensional (ZMod 2) W]
   rw [hB]
   have hC : ρ (g⁻¹ * burnsideB49_tv φ (g w) hu * g) (ρ g⁻¹ (ρ (burnsideB49_tv φ (g w') hu') v₀ - v₀)) =
       ρ g⁻¹ (ρ (burnsideB49_tv φ (g w) hu) (ρ (burnsideB49_tv φ (g w') hu') v₀ - v₀)) := by
-    simp only [map_mul, LinearEquiv.mul_apply]
+    simp only [map_mul, mul_apply_eq_comp]
     rw [h2]
   rw [hC, hQ (g w) (g w') hu hu' v₀]
 
@@ -2209,14 +2209,14 @@ theorem burnsideB49_kfix_three [FiniteDimensional (ZMod 2) W]
     { carrier := {γ | ρK γ x₁ = x₁}
       mul_mem' := fun {a b} ha hb => by
         change ρK (a * b) x₁ = x₁
-        rw [map_mul, LinearEquiv.mul_apply, hb, ha]
+        rw [map_mul, mul_apply_eq_comp, hb, ha]
       one_mem' := by
         change ρK 1 x₁ = x₁
         rw [map_one]; rfl
       inv_mem' := fun {a} ha => by
         change ρK a⁻¹ x₁ = x₁
         have : ρK a⁻¹ (ρK a x₁) = x₁ := by
-          rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl
+          rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl
         rw [ha] at this
         exact this }
   have haFix : aK ∈ Fix := hx₁ w₁ hφ'w₁
@@ -2529,7 +2529,7 @@ theorem burnsideB49_kfix_four_nat [FiniteDimensional (ZMod 2) W]
   have hf : f ∈ Z1A μU := by
     intro γ γ'
     apply Subtype.ext
-    simp only [f, Submodule.coe_add, hμU, map_mul, Subgroup.coe_mul, LinearEquiv.mul_apply, map_add]
+    simp only [f, Submodule.coe_add, hμU, map_mul, Subgroup.coe_mul, mul_apply_eq_comp, map_add]
     have h2 : x₁ + x₁ = 0 := two_add_self x₁
     calc ρ (κ.symm γ) (ρ (κ.symm γ') x₁) + x₁ =
         ρ (κ.symm γ) (ρ (κ.symm γ') x₁) + x₁ + (ρ (κ.symm γ) x₁ + ρ (κ.symm γ) x₁) := by
@@ -2681,7 +2681,7 @@ theorem burnsideB49_kfix_four_dual [FiniteDimensional (ZMod 2) W]
   have hf : f ∈ Z1A μU := by
     intro γ γ'
     apply Subtype.ext
-    simp only [f, Submodule.coe_add, hμU, map_mul, Subgroup.coe_mul, LinearEquiv.mul_apply, map_add]
+    simp only [f, Submodule.coe_add, hμU, map_mul, Subgroup.coe_mul, mul_apply_eq_comp, map_add]
     calc ρ (κt.symm γ) (ρ (κt.symm γ') x₁) + x₁ =
         ρ (κt.symm γ) (ρ (κt.symm γ') x₁) + x₁ + (ρ (κt.symm γ) x₁ + ρ (κt.symm γ) x₁) := by
           rw [two_add_self, add_zero]
@@ -2972,7 +2972,7 @@ theorem burnsideB49_gaschutz_add (hV : ∀ x : V, x + x = 0)
       have h2 := congrArg q this
       rw [map_add, map_zero, hΦ] at h2
       exact h2) hodd y
-  · rw [_root_.AddMonoidHom.finsetSum_apply, _root_.AddMonoidHom.finsetSum_apply, map_sum]
+  · rw [AddMonoidHom.finsetSum_apply, AddMonoidHom.finsetSum_apply, map_sum]
     rw [Finset.sum_congr rfl (fun x _ => hΨh g x y)]
     exact Fintype.sum_equiv (MulAction.toPerm g⁻¹) _ _ (fun x => rfl)
 

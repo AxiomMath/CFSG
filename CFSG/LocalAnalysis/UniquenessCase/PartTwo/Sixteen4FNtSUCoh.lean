@@ -144,7 +144,7 @@ theorem s16nt_h1_le_of_eval {Γ : Type} [Group Γ] [Finite Γ] {N : Type} [AddCo
       { carrier := {g | c.1 g = 0}
         one_mem' := by
           have h := c.2.1 1 1
-          rw [one_mul, map_one, Module.End.one_apply] at h
+          rw [one_mul, map_one, one_apply_eq_self] at h
           exact left_eq_add.mp h
         mul_mem' := by
           intro a b ha hb
@@ -155,13 +155,13 @@ theorem s16nt_h1_le_of_eval {Γ : Type} [Group Γ] [Finite Γ] {N : Type} [AddCo
           intro a ha
           have h1 : c.1 1 = 0 := by
             have h := c.2.1 1 1
-            rw [one_mul, map_one, Module.End.one_apply] at h
+            rw [one_mul, map_one, one_apply_eq_self] at h
             exact left_eq_add.mp h
           have h := c.2.1 a a⁻¹
           rw [mul_inv_cancel, h1, ha, zero_add] at h
           calc c.1 a⁻¹ = (ρ a⁻¹) (ρ a (c.1 a⁻¹)) := by
-                rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-                  Module.End.one_apply]
+                rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+                  one_apply_eq_self]
             _ = (ρ a⁻¹) 0 := by rw [h.symm]
             _ = 0 := map_zero _ }
     have hM : M ≤ H₀ := fun m hm => c.2.2 m hm

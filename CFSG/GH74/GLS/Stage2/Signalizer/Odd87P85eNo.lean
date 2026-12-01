@@ -42,6 +42,7 @@ theorem cfg_w_mem_cen {G : Type} [Group G] {z : G} {P : Subgroup G} {w : G} (h :
     exact this.symm)
   rw [Subgroup.mem_centralizer_singleton_iff]
   have h2 : w * z * w⁻¹ * w = z * w := by rw [h1]
+  show w * z = z * w
   simpa [mul_assoc] using h2.symm.symm
 
 theorem no_u34cfg_pair {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G}

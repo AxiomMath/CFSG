@@ -284,7 +284,7 @@ private lemma mw_mem_g2mmn_iff_signed (hp : p ≠ 2) (b : Module.Basis (Fin n) (
     · rintro x y _ _ ⟨σ, c, hc, hx⟩ ⟨τ, c', hc', hy⟩
       refine ⟨σ * τ, fun i => c' i * c (τ i), fun i => mw_mul_sign_zmod (hc' i) (hc (τ i)),
         fun i => ?_⟩
-      rw [LinearEquiv.mul_apply, hy i, map_smul, hx (τ i), ← mul_smul, Equiv.Perm.mul_apply]
+      rw [mul_apply_eq_comp, hy i, map_smul, hx (τ i), ← mul_smul, Equiv.Perm.mul_apply]
     · rintro x _ ⟨σ, c, hc, hx⟩
       refine ⟨σ.symm, fun i => c (σ.symm i), fun i => hc (σ.symm i), fun i => ?_⟩
       have h1 : x (b (σ.symm i)) = c (σ.symm i) • b i := by
@@ -498,7 +498,7 @@ private lemma mw_mem_gmmn_iff_even_signed (hp : p ≠ 2) (b : Module.Basis (Fin 
       refine ⟨σ * τ, fun i => c' i * c (τ i), fun i => mw_mul_sign_zmod (hc' i) (hc (τ i)),
         ?_, fun i => ?_⟩
       · rw [Finset.prod_mul_distrib, Equiv.prod_comp τ c, hprod', hprod, mul_one]
-      · rw [LinearEquiv.mul_apply, hy i, map_smul, hx (τ i), ← mul_smul, Equiv.Perm.mul_apply]
+      · rw [mul_apply_eq_comp, hy i, map_smul, hx (τ i), ← mul_smul, Equiv.Perm.mul_apply]
     · rintro x _ ⟨σ, c, hc, hprod, hx⟩
       refine ⟨σ.symm, fun i => c (σ.symm i), fun i => hc (σ.symm i), ?_, fun i => ?_⟩
       · rw [Equiv.prod_comp σ.symm c, hprod]
@@ -603,7 +603,7 @@ private lemma mwA3_refl_diag {p : ℕ} {U : Type} [AddCommGroup U] [Module (ZMod
     Module.reflection (h2 2) =
       diagMap p b (pairUnit p 1 2 (-1)) * permMap p b (Equiv.swap 1 2) := by
   refine b.ext' fun k => ?_
-  rw [Module.reflection_apply, LinearEquiv.mul_apply, permMap_apply_basis, diagMap_apply_basis]
+  rw [Module.reflection_apply, mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]
   fin_cases k <;>
     simp [mwA3A, mwA3H, pairUnit, Equiv.swap_apply_def]
 

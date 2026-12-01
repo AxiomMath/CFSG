@@ -224,15 +224,15 @@ theorem card_dvd_of_form {c : M5} (hsym : cᵀ = c) (hdet : c.det ≠ 0) (H : Su
   have hstab : ∀ g ∈ H, ∀ w ∈ hyper c ℓ, (g : M5) *ᵥ w ∈ hyper c ℓ := fun g hg w hw =>
     mem_hyper_of_preserves (hH g hg) (fixes_charVector hdet hℓ (hH g hg)) hw
   have hmem : ∀ g : H, restrictHom (hyper c ℓ) H hstab g ∈
-      TauCeti.BilinForm.isometryGroup (formW c ℓ) := by
+      LinearMap.BilinForm.isometryGroup (formW c ℓ) := by
     intro g
-    rw [TauCeti.BilinForm.mem_isometryGroup_iff]
+    rw [LinearMap.BilinForm.mem_isometryGroup_iff]
     intro w w'
     show formOf c ((restrictHom (hyper c ℓ) H hstab g w : hyper c ℓ) : V5)
       ((restrictHom (hyper c ℓ) H hstab g w' : hyper c ℓ) : V5) = formOf c (w : V5) (w' : V5)
     rw [coe_restrictHom, coe_restrictHom]
     exact preserves_form (hH g g.2) _ _
-  let Θ : H →* TauCeti.BilinForm.isometryGroup (formW c ℓ) :=
+  let Θ : H →* LinearMap.BilinForm.isometryGroup (formW c ℓ) :=
     (restrictHom (hyper c ℓ) H hstab).codRestrict _ hmem
   have hinj : Function.Injective Θ := by
     rw [injective_iff_map_eq_one]
@@ -246,7 +246,7 @@ theorem card_dvd_of_form {c : M5} (hsym : cᵀ = c) (hdet : c.det ≠ 0) (H : Su
       simp only [coe_restrictHom] at h3
       exact h3
     exact Subtype.ext h2
-  have hcard : Nat.card (TauCeti.BilinForm.isometryGroup (formW c ℓ)) = 720 := by
+  have hcard : Nat.card (LinearMap.BilinForm.isometryGroup (formW c ℓ)) = 720 := by
     rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_isometryGroup (K := ZMod 2) 2
       (formW c ℓ) (formW_isAlt hℓ) (formW_nondegenerate hsym hdet hℓ1)
       (by rw [finrank_hyper hℓ1]), Nat.card_zmod]

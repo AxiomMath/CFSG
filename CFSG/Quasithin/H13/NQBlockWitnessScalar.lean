@@ -107,11 +107,12 @@ theorem exists_noncomm_of_perfect {Q : Type*} [Group Q] [Group.IsPerfect Q] [Non
 theorem subsingleton_of_perfect_solvable {Q : Type*} [Group Q] [Group.IsPerfect Q]
     [Group.IsSolvable Q] : Subsingleton Q := by
   obtain ⟨n, hn⟩ := (Group.isSolvable_def Q).mp inferInstance
-  have h : ∀ k, derivedSeries Q k = ⊤ := by
+  have h : ∀ k, Subgroup.derivedSeries Q k = ⊤ := by
     intro k
     induction k with
     | zero => rfl
-    | succ k ih => rw [derivedSeries_succ, ih, ← commutator_def, Group.IsPerfect.commutator_eq_top]
+    | succ k ih =>
+      rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, Group.IsPerfect.commutator_eq_top]
   rw [h n] at hn
   refine ⟨fun a b => ?_⟩
   have ha : a ∈ (⊥ : Subgroup Q) := hn ▸ mem_top a

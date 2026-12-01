@@ -506,9 +506,9 @@ section Combined
   MonoidHom.toMulEquiv (Matrix.SpecialLinearGroup.map f.toRingHom)
     (Matrix.SpecialLinearGroup.map f.symm.toRingHom)
     (MonoidHom.ext fun A => Subtype.ext (Matrix.ext fun i j => by
-      simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]))
+      simp))
     (MonoidHom.ext fun A => Subtype.ext (Matrix.ext fun i j => by
-      simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]))
+      simp))
 
 theorem exists_proper_pair_sl2 {F : Type} [Field F] [Finite F] {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hF : (∃ n : ℕ, 2 ≤ n ∧ Nat.card F = p ^ n) ∨ (p = 3 ∧ Nat.card F = 5))

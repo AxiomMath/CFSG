@@ -70,7 +70,7 @@ theorem frameUnit_mul (M N : X ≃ₗ[K] X) :
     frameUnit Φ M * frameUnit Φ N = frameUnit Φ (N.trans M) := by
   refine Units.ext (LinearMap.ext fun v => ?_)
   obtain ⟨x, rfl⟩ := Φ.surjective v
-  rw [Units.val_mul, Module.End.mul_apply, frameUnit_apply, frameUnit_apply, frameUnit_apply]
+  rw [Units.val_mul, mul_apply_eq_comp, frameUnit_apply, frameUnit_apply, frameUnit_apply]
   rfl
 
 theorem frameUnit_eq_iff {M N : X ≃ₗ[K] X} : frameUnit Φ M = frameUnit Φ N ↔ M = N := by
@@ -161,7 +161,7 @@ theorem torEquiv_isom
     change frameUnit Φ (torEquiv hζ 1) = 1
     refine Units.ext (LinearMap.ext fun v => ?_)
     obtain ⟨⟨d, w⟩, rfl⟩ := Φ.surjective v
-    rw [frameUnit_apply, torEquiv_apply, Units.val_one, Module.End.one_apply]
+    rw [frameUnit_apply, torEquiv_apply, Units.val_one, one_apply_eq_self]
     congr 2
     funext i
     simp

@@ -88,7 +88,7 @@ variable {Y : Type} [Group Y]
 theorem a5_inf_eq_bot (K R : Subgroup Y) [R.Normal]
     (hK : Nonempty (↥K ≃* alternatingGroup (Fin 5))) (hKR : ¬ K ≤ R) :
     ∀ x ∈ K, x ∈ R → x = 1 := by
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   obtain ⟨e⟩ := hK
   have : IsSimpleGroup ↥K := e.isSimpleGroup
   intro x hxK hxR

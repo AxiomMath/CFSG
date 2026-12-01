@@ -289,9 +289,9 @@ theorem not_hypothesisOneStar_of_full_conj {G : Type*} [Group G] [Finite G] {L :
     exact Subgroup.isCyclic_zpowers _
   have hEbarx : Ebar ≤ centralizer ({x} : Set (MulAut (L ⧸ center L))) := by
     rintro _ ⟨y, hy, rfl⟩
-    rw [mem_centralizer_singleton_iff, hxdef, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, hxdef, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (mem_centralizer_singleton_iff.mp (hEGQ (mem_subgroupOf.mp hy)).2)
+    exact Subtype.ext (mem_centralizer_singleton_iff.mp (hEGQ (mem_subgroupOf.mp hy)).2).eq
   have hnEbar : ∀ n : N, (n : G) * t = t * n → ∀ e ∈ Ebar, π n * e * (π n)⁻¹ ∈ Ebar := by
     rintro n hn _ ⟨y, hy, rfl⟩
     refine ⟨n * y * n⁻¹, mem_subgroupOf.mpr (hnEG n hn y (mem_subgroupOf.mp hy)), ?_⟩

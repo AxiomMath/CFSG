@@ -18,7 +18,7 @@ theorem eq_one_of_mul_inv_mem_center {S : Type*} [Group S] [Group.IsPerfect S] (
         calc β x * β y * (y⁻¹ * x⁻¹) = β x * ((β y * y⁻¹) * x⁻¹) := by group
           _ = β x * (x⁻¹ * (β y * y⁻¹)) := by rw [hc]
           _ = β x * x⁻¹ * (β y * y⁻¹) := by group }
-  have hker : commutator S ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hker : commutator S ≤ f.ker := Group.Abelianization.commutator_le_ker f
   ext x
   have hx : f x = 1 := (MonoidHom.mem_ker).mp (hker Group.IsPerfect.mem_commutator)
   have h1 : β x * x⁻¹ = 1 := congrArg Subtype.val hx
@@ -60,7 +60,7 @@ theorem sl2pSignalizerFact_holds : SL2pSignalizerFact := by
       exact (QuotientGroup.eq_one_iff _).mp this
     let f := (φ.comp (Subgroup.inclusion hL₁K)).codRestrict (Subgroup.center _) hc
     have hf : ∀ l : ↥L₁, f l = 1 := fun l =>
-      (MonoidHom.mem_ker).mp (Abelianization.commutator_subset_ker f Group.IsPerfect.mem_commutator)
+      (MonoidHom.mem_ker).mp (Group.Abelianization.commutator_le_ker f Group.IsPerfect.mem_commutator)
     have hLQ : L₁ ≤ Q := fun l hl => by
       have h1 : φ ⟨l, hL₁K hl⟩ = 1 := congrArg Subtype.val (hf ⟨l, hl⟩)
       have h2 : (⟨l, hL₁K hl⟩ : ↥K) ∈ φ.ker := h1

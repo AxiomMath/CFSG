@@ -962,7 +962,7 @@ private theorem card_of_rk_two {A : Type} [CommGroup A] [Finite A] (hA : ∀ a :
   have hP : IsPGroup 2 W := fun w => ⟨1, Subtype.ext (by simpa using hA (w : A))⟩
   obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hP
   unfold CFSG.Quasithin.rk at h
-  rw [hn, padicValNat.prime_pow] at h
+  rw [hn, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at h
   rw [hn, h]
   rfl
 
@@ -7129,7 +7129,8 @@ private theorem H62_main (T : Subgroup (GL (Fin 3) (ZMod 2))) (p : V3)
     rw [hcard]
     have h64 : (64 : ℕ) = 2 ^ 6 := by norm_num
     rw [h64]
-    exact padicValNat.prime_pow 6
+    rw [Nat.padicValNat_def]
+    exact Nat.multiplicity_prime_pow 6
   exact ⟨U1F.map E.toMonoidHom, U2F.map E.toMonoidHom, U3F.map E.toMonoidHom, U4F.map E.toMonoidHom,
     tr_inv E hρ U1F_inv, tr_inv E hρ U2F_inv, tr_inv E hρ U3F_inv, tr_inv E hρ U4F_inv,
     hsumT, hI1, hI2, hI3, hI4,

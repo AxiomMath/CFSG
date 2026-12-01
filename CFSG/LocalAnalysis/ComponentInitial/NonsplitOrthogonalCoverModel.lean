@@ -187,7 +187,7 @@ theorem shortWeyl_mul_shortWeyl_eq_dMap (i : Fin r) :
       dMap 1 (tailRot K) := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply, shortWeyl_hypPairT_apply i binTail_one,
+  rw [mul_apply_eq_comp, shortWeyl_hypPairT_apply i binTail_one,
     shortWeyl_hypPairT_apply i binTail_omega, dMap_apply]
   refine Prod.ext ?_ ?_
   · funext c
@@ -332,7 +332,7 @@ theorem binCoords_conjL (g : GL (Fin r) (ZMod 2)) (L : Fin r → Fin 2 → K) :
       ((g : Matrix (Fin r) (Fin r) (ZMod 2)) *ᵥ (binCoords hK L).1,
         (g : Matrix (Fin r) (Fin r) (ZMod 2)) *ᵥ (binCoords hK L).2) := by
   refine Prod.ext (funext fun j => ?_) (funext fun j => ?_) <;>
-  · simp only [binCoords, conjL, LinearEquiv.coe_one, id_eq, Finset.sum_apply, Pi.smul_apply,
+  · simp only [binCoords, conjL, FunLike.coe_one_eq_id, id_eq, Finset.sum_apply, Pi.smul_apply,
       smul_eq_mul, map_sum, map_mul, mulVec, dotProduct]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Matrix.GeneralLinearGroup.map_apply, binEquiv_symm_castTwo]

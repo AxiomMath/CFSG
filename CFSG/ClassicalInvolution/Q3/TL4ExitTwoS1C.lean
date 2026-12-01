@@ -36,8 +36,9 @@ theorem eq_of_four_dvd (hΩ : HypOmegaGen Δ) {K J : Subgroup G} (hK : K ∈ Δ)
   by_contra hne
   have h1 := (hΩ.omega4 K hK J hJ hne).1
   have hpos : Nat.card ↥(K ⊓ J) ≠ 0 := Nat.card_pos.ne'
-  have h2 : 2 ≤ padicValNat 2 (Nat.card ↥(K ⊓ J)) :=
-    (padicValNat_dvd_iff_le (p := 2) hpos).mp (by simpa using h4)
+  have h2 : 2 ≤ padicValNat 2 (Nat.card ↥(K ⊓ J)) := by
+    rw [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le (p := 2) (n := 2) hpos).mp (by simpa using h4)
   omega
 
 theorem eq_of_orderOf_eq_four (hΩ : HypOmegaGen Δ) {K J : Subgroup G} (hK : K ∈ Δ) (hJ : J ∈ Δ)

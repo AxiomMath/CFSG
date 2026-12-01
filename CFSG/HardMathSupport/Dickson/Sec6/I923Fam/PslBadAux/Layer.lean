@@ -47,7 +47,7 @@ theorem commutator_fixed_mem_range {n : ℕ} (_hn : 0 < n) {K : Type} [Field K] 
   refine mem_range_linearSubfieldInclusion.mpr ⟨⁅g, h⁆, fun i j => ?_, ?_⟩
   · have := congrArg (fun z : SpecialLinearGroup (Fin n) K =>
       (z : Matrix (Fin n) (Fin n) K) i j) hc
-    simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply] at this
+    simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply] at this
     exact RingHom.mem_eqLocusField.mpr this
   · exact map_commutatorElement _ g h
 

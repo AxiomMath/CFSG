@@ -65,7 +65,7 @@ theorem sec9ci_exists_inv (hT6 : Asc82Tab6M) [Finite G] {L : Subgroup G} (hL : I
   have hg : ∀ i, (g : V ≃ₗ[ZMod 3] V) (b i) = b ((Equiv.swap u v * Equiv.swap w z) i) := by
     intro i
     rw [hgdef, sec9ci_swap_mul_swap huv huw huz hvw hvz hwz]
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, hg₁, hg₂, Equiv.Perm.mul_apply]
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp, hg₁, hg₂, Equiv.Perm.mul_apply]
   have hgg : g * g = 1 := by
     refine sec9ci_ext (b := b) fun i => ?_
     have hσ : (Equiv.swap u v * Equiv.swap w z) ((Equiv.swap u v * Equiv.swap w z) i) = i := by

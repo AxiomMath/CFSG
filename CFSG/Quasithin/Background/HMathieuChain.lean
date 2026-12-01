@@ -208,7 +208,7 @@ theorem rk_le_four_of_avoid (hV : ∀ v : V, v ^ 2 = 1) {X U : Subgroup V} {O : 
     rk U ≤ 4 := by
   have hrkX : rk X = d := by
     unfold rk
-    rw [hX, padicValNat.prime_pow]
+    rw [hX, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hUle : rk U ≤ d := hrkX ▸ rk_mono hUX
   by_contra hlt
   push Not at hlt

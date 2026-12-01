@@ -113,7 +113,7 @@ open Proof1515 Proof1515Res
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L : Subgroup G}
 
 theorem noY2_of_U35_at (h135 : Item135Simple) (h142 : Concl142R) (h152 : Item152 A (lB A))
-    (hgen : KS1517Gen) (h : Sec15R G A c L) [Fact (Nat.Prime 5)]
+    (hgen : KS1517Gen) (h : Sec15R G A c L)
     (φU : ↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* CFSG.Assembly.RankThreeEven.projSU 3 5 1)
     (hprod : Nonempty (lBarA c L A ≃* Multiplicative (ZMod 3) × Sec12.lBar c L))
     (hno : ∀ Y₀ ∈ scriptY0Star A (lB A), ¬ L ≤ Y₀) : ∀ X ∈ scriptY2 A, ¬ L ≤ X := by
@@ -137,7 +137,7 @@ theorem noY2_of_U35_at (h135 : Item135Simple) (h142 : Concl142R) (h152 : Item152
 theorem step1515LA7Y0_at (h153 : Item153Main A (lB A)) (hobs : Claim153Obs A (lB A))
     (h1411 : Item1411_1 A (lB A)) (h1444 : Item1444S14) (h146 : Item146S14)
     (hbot : Item145BotS14) (h142 : Concl142R) (h : Sec15R G A c L)
-    (hΩ : omegaA A = {Subgroup.zpowers c}) [Fact (Nat.Prime 5)]
+    (hΩ : omegaA A = {Subgroup.zpowers c})
     (φU : ↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* CFSG.Assembly.RankThreeEven.projSU 3 5 1)
     {Y : Subgroup G} (hY : Y ∈ scriptY0Star A (lB A)) (hm : MeetsY4 A (lB A) L Y)
     (hYL : Y = (L ⊓ Y) ⊔ CFSG.Open.pCoreOf 2 Y)
@@ -176,7 +176,7 @@ theorem step1515LA7Y0_at (h153 : Item153Main A (lB A)) (hobs : Claim153Obs A (lB
 theorem step1515LA7Simple_at
     (h135 : Item135Simple) (h142 : Concl142R)
     (h152 : Item152 A (lB A)) (h1511 : Item1511 A (lB A) c L) (hgen : KS1517Gen)
-    (h : Sec15R G A c L) [Fact (Nat.Prime 5)]
+    (h : Sec15R G A c L)
     (φU : ↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* CFSG.Assembly.RankThreeEven.projSU 3 5 1)
     {Y : Subgroup G} (hY : Y ∈ scriptY0Star A (lB A)) (hm : MeetsY4 A (lB A) L Y)
     (hno : ∀ Y₀ ∈ scriptY0Star A (lB A), ¬ L ≤ Y₀) :
@@ -210,7 +210,7 @@ theorem step1515LA7L325_at (h153 : Item153Main A (lB A)) (hobs : Claim153Obs A (
     (hgen : Step1515LA7L325Gen) (h : Sec15R G A c L) (hΩ : omegaA A = {Subgroup.zpowers c})
     {Y : Subgroup G} (hY : Y ∈ scriptY0Star A (lB A)) (hm : MeetsY4 A (lB A) L Y)
     (hYL : Y = (L ⊓ Y) ⊔ CFSG.Open.pCoreOf 2 Y)
-    (φY : ↥Y ⧸ CFSG.pCore 2 ↥Y ≃* alternatingGroup (Fin 7)) [hf5 : Fact (Nat.Prime 5)] :
+    (φY : ↥Y ⧸ CFSG.pCore 2 ↥Y ≃* alternatingGroup (Fin 7)) :
     IsEmpty (↥L ⧸ aschbacherSolvableCore 3 ↥L ≃*
       CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 5 2)) := by
   refine ⟨fun φ => ?_⟩
@@ -220,7 +220,7 @@ theorem step1515LA7L325_at (h153 : Item153Main A (lB A)) (hobs : Claim153Obs A (
   have hSY : S ≤ Subgroup.normalizer (Y : Set G) := hS.prop.1.2
   have hT := step1516_of_mem h h153 hobs h149 h1411 hloc hY hΩ S hS
   have hLN : L ≤ Subgroup.normalizer (Y : Set G) :=
-    (hgen G A c L h hΩ Y hY hm hYL ⟨φY⟩ hf5 ⟨φ⟩ _ hT).trans
+    (hgen G A c L h hΩ Y hY hm hYL ⟨φY⟩ inferInstance ⟨φ⟩ _ hT).trans
       (sup_le (inf_le_left.trans (inf_le_left.trans hSY))
         (inf_le_right.trans Subgroup.le_normalizer))
   have hiso : Sec4.IsoLThreePi (↥L ⧸ aschbacherSolvableCore 3 ↥L) 5 2 :=

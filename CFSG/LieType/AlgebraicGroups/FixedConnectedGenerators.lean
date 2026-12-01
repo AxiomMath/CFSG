@@ -44,24 +44,24 @@ theorem componentPointsHom_comp_eq_one_of_connected
   apply (componentPointsHom_eq_one_iff H _).2
   rw [TauCeti.FiniteTypeCommHopfAlgCat.rationalComponentMap_eq_one_iff,
     TauCeti.FiniteTypeCommHopfAlgCat.mem_identityComponentPointsSubgroup_iff]
-  let z : PrimeSpectrum A := TauCeti.AlgHom.kernelPoint p
-  let z₀ : PrimeSpectrum A := TauCeti.AlgHom.kernelPoint p₀
+  let z : PrimeSpectrum A := AlgHom.kernelPoint p
+  let z₀ : PrimeSpectrum A := AlgHom.kernelPoint p₀
   have hp : z ∈ connectedComponent z₀ := by
     rw [PreconnectedSpace.connectedComponent_eq_univ (X := PrimeSpectrum A) z₀]
     exact Set.mem_univ _
   have h := (PrimeSpectrum.continuous_comap f.toRingHom).mapsTo_connectedComponent
     z₀ hp
   have hcomp (q : A →ₐ[k] k) :
-      PrimeSpectrum.comap f.toRingHom (TauCeti.AlgHom.kernelPoint q) =
-        (TauCeti.AlgHom.kernelPoint (q.comp f) : PrimeSpectrum H) :=
-    TauCeti.AlgHom.comap_kernelPoint (f := q) f
-  change PrimeSpectrum.comap f.toRingHom (TauCeti.AlgHom.kernelPoint p) ∈
-    connectedComponent (PrimeSpectrum.comap f.toRingHom (TauCeti.AlgHom.kernelPoint p₀)) at h
+      PrimeSpectrum.comap f.toRingHom (AlgHom.kernelPoint q) =
+        (AlgHom.kernelPoint (q.comp f) : PrimeSpectrum H) :=
+    AlgHom.comap_kernelPoint (f := q) f
+  change PrimeSpectrum.comap f.toRingHom (AlgHom.kernelPoint p) ∈
+    connectedComponent (PrimeSpectrum.comap f.toRingHom (AlgHom.kernelPoint p₀)) at h
   rw [hcomp p, hcomp p₀] at h
-  have hbase : TauCeti.AlgHom.kernelPoint (p₀.comp f) =
+  have hbase : AlgHom.kernelPoint (p₀.comp f) =
       TauCeti.FiniteTypeCommHopfAlgCat.rationalKernelPoint H 1 := by
     exact congrArg (fun x : TauCeti.HopfAlgebra.points (R := k) (H := H)
-      (CommAlgCat.of k k) => TauCeti.AlgHom.kernelPoint x.ofConv) hp₀
+      (CommAlgCat.of k k) => AlgHom.kernelPoint x.ofConv) hp₀
   rw [hbase] at h
   exact h
 

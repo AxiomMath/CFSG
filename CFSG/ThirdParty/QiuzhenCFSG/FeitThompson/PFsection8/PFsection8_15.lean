@@ -18,6 +18,13 @@ universe v
 universe w
 universe u
 
+/-- The derived subgroup is normal; recorded as a local instance since
+`derivedSubgroup` is an abbreviation whose head no longer matches the
+Mathlib `Subgroup.derivedSeries` instances. -/
+private instance instDerivedSubgroupNormal {G : Type u} [Group G] :
+    (derivedSubgroup G).Normal :=
+  Subgroup.derivedSeries_normal G 1
+
 @[expose] public def theorem_8_15_statement
     {G : Type u} [Group G] [Finite G]
     (M MF Ms : Subgroup G)
@@ -70,7 +77,7 @@ private theorem section8SemidirectProductIn_isInternalSemidirectProduct
     let hC : H.subgroupOf C := ⟨⟨h0, hHC hh0⟩, hh0⟩
     have hmem :
         kC * hC * kC⁻¹ ∈ H.subgroupOf C :=
-      Subgroup.Normal.conj_mem hHnormal hC hC.property kC
+      hHnormal.conj_mem hC hC.property kC
     simpa [Section2.conjBy, kC, hC, Subgroup.mem_subgroupOf] using hmem
   · exact hdisj.eq_bot
   · intro c hc
@@ -1193,8 +1200,7 @@ private theorem theorem_8_15_typeP_semidirect_derived_W1
       mul_surjective := ?_ }
   · intro k _hk h hh
     simpa [Section2.conjBy] using
-      (Subgroup.Normal.conj_mem
-        (inferInstance : (derivedSubgroup M).Normal) h hh k)
+      (Subgroup.Normal.conj_mem h hh k)
   · apply le_antisymm
     · intro x hx
       have hxDsub : x ∈ (ambientDerivedSubgroup M).subgroupOf M := by

@@ -40,7 +40,7 @@ theorem commutes_La_of_scalar (F : OFrame Q) {g : V ≃ₗ[K] V}
     obtain ⟨X, rfl⟩ := ha
     rw [Frame.La_apply_incl]
     exact ⟨_, rfl⟩
-  simp only [LinearEquiv.mul_apply, map_add]
+  simp only [mul_apply_eq_comp, map_add]
   rw [Frame.La_apply_of_coords_eq_zero F A ((Frame.mem_perp_iff F).mp hb),
     Frame.La_apply_of_coords_eq_zero F A ((Frame.mem_perp_iff F).mp hgb), hg _ hAa, hg _ ha,
     map_smul]

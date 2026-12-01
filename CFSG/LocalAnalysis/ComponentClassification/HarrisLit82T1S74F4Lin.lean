@@ -37,7 +37,7 @@ theorem gTwo_apply (x : Fin 3 ⊕ Fin 3 ⊕ Unit → K) :
     gTwo K x = eichler (quadOdd 3 K) (oddVec 3 K 2 true) (oddZ 3 K) x +
       polar (quadOdd 3 K) x (oddVec 3 K 1 true) • oddVec 3 K 0 true -
         polar (quadOdd 3 K) x (oddVec 3 K 0 true) • oddVec 3 K 1 true := by
-  rw [LinearEquiv.mul_apply, eichOne_apply, map_sub, map_add, map_smul, map_smul,
+  rw [mul_apply_eq_comp, eichOne_apply, map_sub, map_add, map_smul, map_smul,
     eichTwo_apply_vec (i := 0) (by decide) true, eichTwo_apply_vec (i := 1) (by decide) true]
 
 theorem polar_gTwo_apply_vec (x : Fin 3 ⊕ Fin 3 ⊕ Unit → K) {i : Fin 3} (hi : i ≠ 2) :
@@ -46,7 +46,7 @@ theorem polar_gTwo_apply_vec (x : Fin 3 ⊕ Fin 3 ⊕ Unit → K) {i : Fin 3} (h
   have hb : ∀ j : Fin 3, polar (quadOdd 3 K) (oddVec 3 K i true) (oddVec 3 K j true) = 0 :=
     fun j => by rw [polar_quadOdd_oddVec]; simp
   have hfix : gTwo K (oddVec 3 K i true) = oddVec 3 K i true := by
-    rw [LinearEquiv.mul_apply, eichler_apply_of_polar_eq_zero (hb 1) (hb 0),
+    rw [mul_apply_eq_comp, eichler_apply_of_polar_eq_zero (hb 1) (hb 0),
       eichTwo_apply_vec hi true]
   rw [← hfix, polar_map_of_mem gTwo_mem_orthogonalGroup, hfix]
 

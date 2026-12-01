@@ -37,7 +37,7 @@ theorem oddCore_centralizer_eq_bot_of_inner {P : Type} [Group P] (hZ : Subgroup.
     constructor
     · rintro ⟨g, hg, rfl⟩
       rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hg
-      exact ⟨⟨g, rfl⟩, by rw [← map_mul, ← map_mul, hg]⟩
+      exact ⟨⟨g, rfl⟩, hg.map (MulAut.conj : P →* MulAut P)⟩
     · rintro ⟨⟨g, rfl⟩, hα⟩
       refine ⟨g, ?_, rfl⟩
       rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]

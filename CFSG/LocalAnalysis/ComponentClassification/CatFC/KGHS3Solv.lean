@@ -102,7 +102,7 @@ theorem stab_apply_inv_apply (φ : V →ₗ[K] W) (z : ↥(stabilizerOf φ)) (w 
       (((z⁻¹ : ↥(stabilizerOf φ)).1 : (V →ₗ[K] V)ˣ) : V →ₗ[K] V) = 1 := by
     rw [← Units.val_mul, ← Subgroup.coe_mul, h1, Subgroup.coe_one, Units.val_one]
   have h3 := LinearMap.congr_fun h2 w
-  rwa [Module.End.mul_apply, Module.End.one_apply] at h3
+  rwa [mul_apply_eq_comp, one_apply_eq_self] at h3
 
 theorem stab_inv_apply_apply (φ : V →ₗ[K] W) (z : ↥(stabilizerOf φ)) (w : V) :
     ((z⁻¹ : ↥(stabilizerOf φ)).1 : V →ₗ[K] V) ((z.1 : V →ₗ[K] V) w) = w := by
@@ -116,10 +116,10 @@ theorem stab_inv_apply_apply (φ : V →ₗ[K] W) (z : ↥(stabilizerOf φ)) (w 
     have ha' : (a.1 : V →ₗ[K] V) ℓ = ℓ := ha
     have hb' : (b.1 : V →ₗ[K] V) ℓ = ℓ := hb
     show ((a * b).1 : V →ₗ[K] V) ℓ = ℓ
-    rw [Subgroup.coe_mul, Units.val_mul, Module.End.mul_apply, hb', ha']
+    rw [Subgroup.coe_mul, Units.val_mul, mul_apply_eq_comp, hb', ha']
   one_mem' := by
     show ((1 : ↥(stabilizerOf φ)).1 : V →ₗ[K] V) ℓ = ℓ
-    rw [Subgroup.coe_one, Units.val_one, Module.End.one_apply]
+    rw [Subgroup.coe_one, Units.val_one, one_apply_eq_self]
   inv_mem' := by
     intro a ha
     have ha' : (a.1 : V →ₗ[K] V) ℓ = ℓ := ha
@@ -130,7 +130,7 @@ theorem stab_inv_apply_apply (φ : V →ₗ[K] W) (z : ↥(stabilizerOf φ)) (w 
 theorem stab_commutator_fixes (φ : V →ₗ[K] W) (ℓ : V)
     (hker : ∀ v, φ v = 0 → v ∈ Submodule.span K {ℓ}) (x y : ↥(stabilizerOf φ)) :
     ((⁅x, y⁆ : ↥(stabilizerOf φ)).1 : V →ₗ[K] V) ℓ = ℓ := by
-  simp only [commutatorElement_def, Subgroup.coe_mul, Units.val_mul, Module.End.mul_apply]
+  simp only [commutatorElement_def, Subgroup.coe_mul, Units.val_mul, mul_apply_eq_comp]
   rw [stab_swap_line φ ℓ hker x⁻¹ y⁻¹, stab_apply_inv_apply φ y, stab_apply_inv_apply φ x]
 
 theorem stab_fixing_mul_comm (φ : V →ₗ[K] W) (ℓ : V)
@@ -140,7 +140,7 @@ theorem stab_fixing_mul_comm (φ : V →ₗ[K] W) (ℓ : V)
   apply Units.ext
   apply LinearMap.ext
   intro v
-  simp only [Subgroup.coe_mul, Units.val_mul, Module.End.mul_apply]
+  simp only [Subgroup.coe_mul, Units.val_mul, mul_apply_eq_comp]
   obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp (stab_sub_mem_span φ ℓ hker x v)
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (stab_sub_mem_span φ ℓ hker y v)
   have hxv : (x.1 : V →ₗ[K] V) v = v + a • ℓ := by rw [ha]; abel
@@ -153,11 +153,11 @@ theorem stab_fixing_mul_comm (φ : V →ₗ[K] W) (ℓ : V)
 theorem isSolvable_stabilizerOf (φ : V →ₗ[K] W) (ℓ : V)
     (hker : ∀ v, φ v = 0 → v ∈ Submodule.span K {ℓ}) :
     Group.IsSolvable ↥(stabilizerOf φ) := by
-  have hD : derivedSeries ↥(stabilizerOf φ) 1 ≤ fixingOf φ ℓ := by
+  have hD : Subgroup.derivedSeries ↥(stabilizerOf φ) 1 ≤ fixingOf φ ℓ := by
     show ⁅(⊤ : Subgroup ↥(stabilizerOf φ)), ⊤⁆ ≤ fixingOf φ ℓ
     exact Subgroup.commutator_le.mpr fun x _ y _ => stab_commutator_fixes φ ℓ hker x y
-  have h2 : derivedSeries ↥(stabilizerOf φ) 2 = ⊥ := by
-    show ⁅derivedSeries ↥(stabilizerOf φ) 1, derivedSeries ↥(stabilizerOf φ) 1⁆ = ⊥
+  have h2 : Subgroup.derivedSeries ↥(stabilizerOf φ) 2 = ⊥ := by
+    show ⁅Subgroup.derivedSeries ↥(stabilizerOf φ) 1, Subgroup.derivedSeries ↥(stabilizerOf φ) 1⁆ = ⊥
     refine le_bot_iff.mp ?_
     refine (Subgroup.commutator_mono hD hD).trans ?_
     refine Subgroup.commutator_le.mpr fun g hg h hh => ?_

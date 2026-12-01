@@ -83,7 +83,7 @@ theorem i269s_x_mem_H [Finite K] (hK : Nat.card K = 2) {x : StatedSp 3 K} (hx : 
     have hv' : v ∈ LinearMap.ker (spEnd x - 1) := by
       rw [← blocks.fixed_eq]
       exact hv
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv'
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv'
     exact hv'
   · exact absurd (by rw [h1]; exact Set.mem_singleton _) hkO
 

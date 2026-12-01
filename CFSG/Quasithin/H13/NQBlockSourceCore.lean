@@ -74,7 +74,7 @@ theorem secHom_eq_one_iff (H : Subgroup (Module.End (ZMod 2) D)ˣ)
   · intro h1 u hu
     have h2 := congrArg (fun f : (Module.End (ZMod 2) (U ⧸ N.comap U.subtype))ˣ =>
       (f : Module.End (ZMod 2) (U ⧸ N.comap U.subtype)) (Submodule.Quotient.mk ⟨u, hu⟩)) h1
-    simp only [secHom_apply, secEnd_mk, Units.val_one, Module.End.one_apply] at h2
+    simp only [secHom_apply, secEnd_mk, Units.val_one, one_apply_eq_self] at h2
     rw [Submodule.Quotient.eq] at h2
     exact h2
   · intro h1
@@ -355,7 +355,7 @@ theorem dihedral_irreducible_commutant {S : Type*} [AddCommGroup S] [Module (ZMo
     ext s
     constructor
     · rintro ⟨u, hu, rfl⟩
-      rw [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+      rw [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
         sub_eq_zero] at hu
       have hu' : (tS : Module.End (ZMod 2) S) u = u := congrArg Subtype.val hu
       refine ⟨u.2, CFSG.LocalAnalysis.CommutingFactor.mem_fixedSub.mpr fun g hg => ?_⟩
@@ -364,7 +364,7 @@ theorem dihedral_irreducible_commutant {S : Type*} [AddCommGroup S] [Module (ZMo
       · exact hu'
     · rintro ⟨hsI, hsF⟩
       refine ⟨⟨s, hsI⟩, ?_, rfl⟩
-      rw [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+      rw [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
         sub_eq_zero]
       exact Subtype.ext ((CFSG.LocalAnalysis.CommutingFactor.mem_fixedSub.mp hsF) tS htT)
   have hdim' : finrank (ZMod 2) (↥I ⧸ LinearMap.ker (ρI tH - 1)) = 1 := by

@@ -37,13 +37,13 @@ theorem exists_common_eigenvector_aux {ι : Type*} (n : ℕ) :
     have hmaps : ∀ j, ∀ v ∈ W, f j v ∈ W := by
       intro j v hv
       rw [Module.End.mem_eigenspace_iff] at hv ⊢
-      rw [← Module.End.mul_apply, hf i j, Module.End.mul_apply, hv, map_smul]
+      rw [← mul_apply_eq_comp, hf i j, mul_apply_eq_comp, hv, map_smul]
     let g : ι → Module.End ℂ W := fun j => (f j).restrict (hmaps j)
     have hg : ∀ j k, g j * g k = g k * g j := by
       intro j k
       ext w
       have h := congrArg (fun F : Module.End ℂ V => F (w : V)) (hf j k)
-      simpa [g, Module.End.mul_apply] using h
+      simpa [g, mul_apply_eq_comp] using h
     have hlt : Module.finrank ℂ W < n := hn ▸ Submodule.finrank_lt hWtop
     have : Nontrivial W := Submodule.nontrivial_iff_ne_bot.mpr hWbot
     obtain ⟨w, hw, hweig⟩ := ih _ hlt rfl g hg
@@ -203,7 +203,7 @@ theorem exists_hom_of_commuting_intertwiners {X V : Type*} [Group X] [AddCommGro
     rw [h0, zero_smul] at h1
     have h2 := congrArg (fun w => (((U t)⁻¹ : (Module.End ℂ V)ˣ) : Module.End ℂ V) w) h1
     simp only [map_zero] at h2
-    rw [← Module.End.mul_apply, Units.inv_mul, Module.End.one_apply] at h2
+    rw [← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self] at h2
     exact h2
   let Wf : T → Module.End ℂ V := fun t => (μ t)⁻¹ • (U t : Module.End ℂ V)
   have hWv : ∀ t, Wf t v = v := by
@@ -229,7 +229,7 @@ theorem exists_hom_of_commuting_intertwiners {X V : Type*} [Group X] [AddCommGro
         (fun h => by
           rw [mul_assoc, hWρ t h, ← mul_assoc, hWρ s, mul_assoc, Subgroup.coe_mul, map_mul,
             MulAut.mul_apply])
-        (by rw [Module.End.mul_apply, hWv, hWv])).symm }
+        (by rw [mul_apply_eq_comp, hWv, hWv])).symm }
   exact ⟨W, hWρ⟩
 
 theorem exists_extension_of_compatible {X V : Type*} [Group X] [AddCommGroup V] [Module ℂ V]

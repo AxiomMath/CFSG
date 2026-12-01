@@ -354,7 +354,7 @@ private theorem w16g_case_one_sign (h : HAb A X Q t 3)
   let ε : ZMod 3 := f (π u) * (cu u.1 : ZMod 3) * (f u)⁻¹
   have hεval : ∀ V : ↥c.supp, f (π V) * (cu V.1 : ZMod 3) * (f V)⁻¹ = ε :=
     fun V => hεconst V u
-  obtain ⟨q, hq⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top Q).mp
+  obtain ⟨q, hq⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq Q).mp
     (isCyclic_of_prime_card (p := 3) hQ3)
   have hqQ : q ∈ Q := hq ▸ Subgroup.mem_zpowers q
   have hsuppq : s13Supp X (Subgroup.zpowers q) = {U, U'} := by

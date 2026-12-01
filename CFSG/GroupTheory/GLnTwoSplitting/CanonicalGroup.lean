@@ -102,13 +102,13 @@ theorem IsCanonical.conj {e₀ : E} {ψ : Dual (ZMod 2) E} {hψ : ψ e₀ = 0} {
     rw [transvection_apply, transvection_apply, hh]
   · have hh' : (X.π h).symm e₀ = e₀ := by rw [LinearEquiv.symm_apply_eq, hh]
     obtain ⟨y, hy, hgy⟩ := ha.2 (h⁻¹ * g * h)
-      (by rw [map_mul, map_mul, map_inv, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hh, hge₀];
+      (by rw [map_mul, map_mul, map_inv, mul_apply_eq_comp, mul_apply_eq_comp, hh, hge₀];
           exact hh')
       (fun w => by
         have := hgψ (X.π h w)
         simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
           at this
-        rw [map_mul, map_mul, map_inv, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+        rw [map_mul, map_mul, map_inv, mul_apply_eq_comp, mul_apply_eq_comp]
         exact this)
     refine ⟨y, hy, ?_⟩
     calc g * (h * a * h⁻¹) * g⁻¹ = h * ((h⁻¹ * g * h) * a * (h⁻¹ * g * h)⁻¹) * h⁻¹ := by group

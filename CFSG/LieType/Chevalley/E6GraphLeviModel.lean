@@ -200,7 +200,7 @@ theorem modelLin_apply (B B' : Matrix (Fin 6) (Fin 6) E) (x : Model E) :
     simp [Matrix.toLin'_one, exteriorPower.map_id]
   map_mul' B C := by
     refine LinearMap.ext fun x => ?_
-    rw [Module.End.mul_apply, modelLin_apply, modelLin_apply, modelLin_apply]
+    rw [mul_apply_eq_comp, modelLin_apply, modelLin_apply, modelLin_apply]
     simp only [_root_.mul_inv_rev, Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin'_mul,
       exteriorPower.map_comp, LinearMap.comp_apply, Matrix.mul_assoc]
 

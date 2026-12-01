@@ -10,12 +10,14 @@ open CFSG Subgroup CFSG.Open
 
 theorem eq_of_two_pow_mul_odd' {a b r s : ℕ} (hr : Odd r) (hs : Odd s)
     (h : 2 ^ a * r = 2 ^ b * s) : a = b := by
-  have h2 := congrArg (padicValNat 2) h
+  have h2 := congrArg (multiplicity 2) h
   have hr2 : ¬ 2 ∣ r := by have := Nat.odd_iff.mp hr; omega
   have hs2 : ¬ 2 ∣ s := by have := Nat.odd_iff.mp hs; omega
-  rwa [padicValNat.mul (by positivity) hr.pos.ne', padicValNat.mul (by positivity) hs.pos.ne',
-    padicValNat.prime_pow, padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hr2,
-    padicValNat.eq_zero_of_not_dvd hs2, add_zero, add_zero] at h2
+  rwa [Nat.multiplicity_mul (by positivity) hr.pos.ne',
+    Nat.multiplicity_mul (by positivity) hs.pos.ne',
+    Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd hr2, multiplicity_eq_zero_of_not_dvd hs2,
+    add_zero, add_zero] at h2
 
 theorem not_smallType_of_two_adic {X : Type} [Group X] (hZ : center X = ⊥) {N m : ℕ}
     (hm : Odd m) (hX : Nat.card X = 2 ^ N * m) (hN : 2 ≤ N) (hN3 : N ≠ 3) (hN6 : N ≠ 6)

@@ -128,7 +128,7 @@ private lemma linShape_specialFactor_image_ne
         = (slGL N K (y * z) : Module.End K (Fin N → K)) v := by rw [hyz]
       _ = (slGL N K y : Module.End K (Fin N → K))
             ((slGL N K z : Module.End K (Fin N → K)) v) := by
-            simp [map_mul, Module.End.mul_apply]
+            simp [map_mul]
       _ = (slGL N K y : Module.End K (Fin N → K)) ((c : K) • v) := by rw [hzsm]
       _ = (c : K) • (slGL N K y : Module.End K (Fin N → K)) v := map_smul _ _ _
       _ = (c : K) • v := by rw [hyid]
@@ -144,7 +144,7 @@ private lemma linShape_specialFactor_image_ne
     · rw [hah] at hv
       obtain ⟨cx, hcx⟩ := hscalar x hx
       obtain ⟨cy, hcy⟩ := hscalar y hy
-      simp only [Module.End.mul_apply]
+      simp only [mul_apply_eq_comp]
       calc (slGL N K x : Module.End K (Fin N → K))
               ((slGL N K y : Module.End K (Fin N → K)) v)
           = (slGL N K x : Module.End K (Fin N → K)) (cy • v) := by rw [hcy v hv]
@@ -161,7 +161,7 @@ private lemma linShape_specialFactor_image_ne
         (mem_linearSpecialBlock.mp hx).2.1 aa haa hah v hv
       have hyid : (slGL N K y : Module.End K (Fin N → K)) v = v :=
         (mem_linearSpecialBlock.mp hy).2.1 aa haa hah v hv
-      simp only [Module.End.mul_apply]
+      simp only [mul_apply_eq_comp]
       rw [hyid, hxid, hyid]
   obtain ⟨x, y, hxy⟩ := (isQuasisimple_specialFactor hsq hh hgood).2.2
   obtain ⟨x', rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center ↥(specialFactor d h)) x

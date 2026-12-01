@@ -101,9 +101,8 @@ theorem false_of_fixBarFull_sp_eight {J : Subgroup (StatedSp 4 (ZMod 2))}
         have key : ∀ j ∈ I, j = 4 := by
           intro j hj
           have h1 := hI j hj
-          have h3 := hodd j hj
+          have h3 : Even j := by simpa using hodd j hj
           have h4 : j ≠ 2 := fun h => h2 (h ▸ hj)
-          rw [Nat.not_odd_iff_even] at h3
           obtain ⟨k, hk⟩ := h3
           omega
         ext j

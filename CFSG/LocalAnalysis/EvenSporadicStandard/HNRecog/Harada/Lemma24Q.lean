@@ -75,7 +75,7 @@ theorem false_of_quotient_data (hGH : GH73.GH73TheoremA64K) {Q : Type} [Group Q]
     apply Subtype.ext
     have hmM : (m : Q) ∈ M := Subgroup.mem_subgroupOf.mp hm
     have hcomm := Subgroup.mem_centralizer_singleton_iff.mp (hMC hmM)
-    simpa [x'] using hcomm
+    simpa [x'] using hcomm.eq
   have hMp' : ⁅M.subgroupOf X0, M.subgroupOf X0⁆ = M.subgroupOf X0 := by
     rw [commutator_subgroupOf_of_le X0 hMX0 hMX0, hMp]
   have hM' : Nat.card ↥(M.subgroupOf X0) = 60 := by
@@ -99,7 +99,7 @@ theorem false_of_quotient_data (hGH : GH73.GH73TheoremA64K) {Q : Type} [Group Q]
     · rw [Subgroup.mem_centralizer_singleton_iff]
       apply Subtype.ext
       have h := Subgroup.mem_centralizer_singleton_iff.mp hc'mem
-      simpa [x'] using h
+      simpa [x'] using h.eq
     · apply Subtype.ext
       simpa using hc'2
     · intro h
@@ -111,6 +111,7 @@ theorem false_of_quotient_data (hGH : GH73.GH73TheoremA64K) {Q : Type} [Group Q]
     show (c' : Q) ∈ I
     refine hJ (c' : Q) ?_ ?_ ?_ ?_
     · rw [Subgroup.mem_centralizer_singleton_iff] at hc'mem ⊢
+      rw [commute_iff_eq]
       simpa [x'] using congrArg Subtype.val hc'mem
     · simpa using congrArg Subtype.val hc'2
     · intro h

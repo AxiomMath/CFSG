@@ -160,7 +160,7 @@ theorem thPlane_closure (h : thPlaneOK () = true) :
     rw [thPlane_word hB' rowsMatrix_seedB hwB] at h1
     exact h1
 
-theorem glbCore_A0 [Finite ↥J] (h : thPlaneOK () = true) : GLBCore 5 1 A0 = ⊤ := by
+theorem glbCore_A0 (h : thPlaneOK () = true) : GLBCore 5 1 A0 = ⊤ := by
   obtain ⟨heig, -⟩ := thPlane_parts h
   refine glbCore_one_eq_top_of_gens Nat.prime_five (thPlane_closure h) ?_
   rintro g ⟨e, he, rfl⟩
@@ -186,7 +186,7 @@ theorem xy_facts :
   · have e1 : x5 * y5 * x5 ^ 4 * y5 ^ 4 = y5 * x5 ^ 5 * y5 ^ 4 := by rw [hxy]; group
     rw [e1, hx5, mul_one, ← pow_succ', hy5]
 
-theorem plane_facts [Finite ↥J] (B : Subgroup ↥J) (hBQ : B ≤ Q5) (hB : IsElemAbelian 5 B)
+theorem plane_facts (B : Subgroup ↥J) (hBQ : B ≤ Q5) (hB : IsElemAbelian 5 B)
     (hc : Nat.card B = 5 ^ 2) :
     c5 ∈ B ∧ ∃ i < 5, ∃ j < 5, i + j ≠ 0 ∧ x5 ^ i * y5 ^ j ∈ B := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
@@ -212,7 +212,7 @@ theorem plane_facts [Finite ↥J] (B : Subgroup ↥J) (hBQ : B ≤ Q5) (hB : IsE
     rw [e]
     exact B.mul_mem htB (B.inv_mem (B.pow_mem hcB k))
 
-theorem glbCore_plane [Finite ↥J] (h : thPlaneOK () = true) (B : Subgroup ↥J) (hBQ : B ≤ Q5)
+theorem glbCore_plane (h : thPlaneOK () = true) (B : Subgroup ↥J) (hBQ : B ≤ Q5)
     (hB : IsElemAbelian 5 B) (hc : Nat.card B = 5 ^ 2) : GLBCore 5 1 B = ⊤ := by
   obtain ⟨hcB, i, hi, j, hj, hij, hsB⟩ := plane_facts B hBQ hB hc
   obtain ⟨-, -, -, -, -, -, -, hconj⟩ := thPlane_parts h

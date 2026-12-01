@@ -63,7 +63,7 @@ noncomputable def linAd : ↥(linNorm (K := K) u hu) →* (N ≃ₗ[K] N) where
     simp
   map_mul' g h := by
     refine LinearEquiv.ext fun n => hu ?_
-    rw [u_linAdAux u hu (g * h) n, LinearEquiv.mul_apply, u_linAdAux u hu g, u_linAdAux u hu h n]
+    rw [u_linAdAux u hu (g * h) n, mul_apply_eq_comp, u_linAdAux u hu g, u_linAdAux u hu h n]
     simp only [Subgroup.coe_mul, mul_inv_rev]
     group
 

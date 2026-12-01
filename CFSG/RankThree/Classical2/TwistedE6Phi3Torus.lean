@@ -90,8 +90,9 @@ theorem padicValNat_twistedE6_order {p q : ℕ} (hp : p.Prime) (hp3 : 3 < p)
     obtain rfl : q = 1 := by omega
     apply hQ1
     rw [hQdef, Nat.cast_one]
-  have nd : ∀ x : ℕ, (x : ZMod p) ≠ 0 → padicValNat p x = 0 := fun x hx =>
-    padicValNat.eq_zero_of_not_dvd fun h => hx ((ZMod.natCast_eq_zero_iff x p).mpr h)
+  have nd : ∀ x : ℕ, (x : ZMod p) ≠ 0 → padicValNat p x = 0 := fun x hx => by
+    rw [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd fun h => hx ((ZMod.natCast_eq_zero_iff x p).mpr h)
   have hcast : ∀ n : ℕ, 1 ≤ n → (((q ^ n - 1 : ℕ)) : ZMod p) = Q ^ n - 1 := fun n hn => by
     rw [Nat.cast_sub (Nat.one_le_pow _ _ (by omega)), Nat.cast_pow, Nat.cast_one]
   have hQ6 : Q ^ 6 = 1 := by rw [show 6 = 3 * 2 by rfl, pow_mul, hQ3, one_pow]
@@ -141,7 +142,9 @@ theorem padicValNat_twistedE6_order {p q : ℕ} (hp : p.Prime) (hp3 : 3 < p)
     rw [hcast 2 (by norm_num)]
     exact sub_ne_zero.mpr hQ2)
   have hm : ∀ a b : ℕ, 0 < a → 0 < b → padicValNat p (a * b) = padicValNat p a + padicValNat p b :=
-    fun a b ha hb => padicValNat.mul ha.ne' hb.ne'
+    fun a b ha hb => by
+      simp only [Nat.padicValNat_def]
+      rw [Nat.multiplicity_mul ha.ne' hb.ne']
   have p1 : 0 < q ^ 36 := pow_pos (by omega) _
   have p2 : 0 < (q - 1) * (q ^ 2 + q + 1) * (q ^ 9 + q ^ 6 + q ^ 3 + 1) :=
     Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) (by omega)
@@ -166,14 +169,19 @@ theorem padicValNat_phi3_torus_order {p q : ℕ} (hp : p.Prime) (hp3 : 3 < p)
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨hQ, -, hQ0, -, -, -, h2, -⟩ := phi3_residue_facts hp hp3 hpq
   have hle : q ≤ q ^ 2 := Nat.le_self_pow (by norm_num) q
-  have he : padicValNat p (q ^ 2 - q + 1) = 0 := padicValNat.eq_zero_of_not_dvd fun h => by
-    have h1 := (ZMod.natCast_eq_zero_iff _ p).mpr h
-    rw [Nat.cast_add, Nat.cast_sub hle, Nat.cast_pow, Nat.cast_one] at h1
-    have h3 : (2 : ZMod p) * (q : ZMod p) = 0 := by linear_combination hQ - h1
-    rcases mul_eq_zero.mp h3 with h4 | h4
-    · exact h2 h4
-    · exact hQ0 h4
-  rw [padicValNat.mul (pow_ne_zero 2 (by omega)) (by omega), padicValNat.pow _ 2, he, add_zero]
+  have he : padicValNat p (q ^ 2 - q + 1) = 0 := by
+    rw [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd fun h => by
+      have h1 := (ZMod.natCast_eq_zero_iff _ p).mpr h
+      rw [Nat.cast_add, Nat.cast_sub hle, Nat.cast_pow, Nat.cast_one] at h1
+      have h3 : (2 : ZMod p) * (q : ZMod p) = 0 := by linear_combination hQ - h1
+      rcases mul_eq_zero.mp h3 with h4 | h4
+      · exact h2 h4
+      · exact hQ0 h4
+  simp only [Nat.padicValNat_def]
+  rw [Nat.multiplicity_mul (pow_ne_zero 2 (by omega)) (by omega), Nat.multiplicity_pow]
+  simp only [← Nat.padicValNat_def]
+  rw [he, add_zero]
 
 @[expose] def phi3VWord : List (Fin 6) :=
   [3, 4, 5, 1, 3, 4, 2, 3, 0, 2, 1, 3, 4, 5, 2, 3, 0, 2, 1, 3, 4, 1, 3, 1]

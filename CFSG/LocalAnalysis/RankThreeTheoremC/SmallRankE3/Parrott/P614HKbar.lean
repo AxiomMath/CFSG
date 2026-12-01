@@ -147,7 +147,7 @@ theorem exists_ne_comm_kbar (hyp : Hyp P M x z H S) (h618 : Stage618 M H K z) :
   by_contra h
   push Not at h
   have : IsMulCommutative (Kbar K) := ⟨⟨h⟩⟩
-  have h1 := Abelianization.commutator_subset_ker (MonoidHom.id (Kbar K))
+  have h1 := Group.Abelianization.commutator_le_ker (MonoidHom.id (Kbar K))
   rw [commutator_kbar_eq_top h618, MonoidHom.ker_id, top_le_iff] at h1
   exact bot_ne_top h1
 

@@ -73,7 +73,7 @@ theorem f4_M (i j : Fin Tag.F4.rank) :
       ![![1, 3, 2, 2], ![3, 1, 4, 2], ![2, 4, 1, 3], ![2, 2, 3, 1]] i j := by
   rcases fin_f4_cases i with rfl | rfl | rfl | rfl <;>
     rcases fin_f4_cases j with rfl | rfl | rfl | rfl <;>
-    · simp only [CFSG.LieType.RootSystem.coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply,
+    · simp only [CFSG.LieType.RootSystem.coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply,
         RootWalk.coxeterOrder_eq_braidLength]
       decide
 

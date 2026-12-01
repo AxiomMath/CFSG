@@ -222,11 +222,10 @@ private theorem spSplit_rotate {s : ℕ} (β : Fin (s + 3) ≃ Fin (s + 3)) :
   · rw [Equiv.trans_apply]
     congr 1
   · rw [Equiv.trans_apply]
-    all_goals
-      congr 1
-      rw [Equiv.symm_apply_eq]
-      ext
-      rw [coe_finRotate, ite_eq_right (Fin.castSucc_lt_last m).ne, Fin.val_succ, Fin.val_castSucc]
+    congr 1
+    rw [Equiv.symm_apply_eq]
+    ext
+    rw [coe_finRotate, ite_eq_right (Fin.castSucc_lt_last m).ne, Fin.val_succ, Fin.val_castSucc]
 
 theorem ggSecFiveBCoordBSpSp_charts_of_frames {p s f : ℕ} (hs : 2 ≤ s) {Bs L K : Subgroup G}
     {eta : ↥Bs ≃* (Fin (s + 3) → Multiplicative (ZMod p))} {i0 j : Fin (s + 3)} (hij : j ≠ i0)
@@ -328,9 +327,9 @@ theorem ggSecFiveBCoordBSpSp_charts_of_frames {p s f : ℕ} (hs : 2 ≤ s) {Bs L
         (by simp only [Fin.val_castSucc, Fin.val_succ, Fin.val_zero]; omega)]
   refine ⟨κ₁, κ₂, hF₁.1, hF₁.2.1, hF₂.1, hF₂.2.1, fun k => ?_, ?_, ?_, ?_⟩
   · rw [← hS₁, ← hS₂]
-    all_goals congr 4
+    congr 4
   · rw [← hL₁, ← hL₂]
-    all_goals congr 4
+    congr 4
   ·
     have h2 : (Fin.last (s + 1)) ≠ (⟨2, by omega⟩ : Fin (s + 2)) := by
       simp only [ne_eq, Fin.ext_iff, Fin.val_last]
@@ -343,7 +342,7 @@ theorem ggSecFiveBCoordBSpSp_charts_of_frames {p s f : ℕ} (hs : 2 ≤ s) {Bs L
           (by simp only [Fin.val_succ, Fin.val_castSucc, Fin.val_last]; omega),
         show β (Fin.last s).succ.succ = β (Fin.last (s + 2)) from rfl, hi0,
         show c = β (⟨2, by omega⟩ : Fin (s + 2)).castSucc from rfl]
-      all_goals congr 4
+      congr 4
     refine spSplit_commute_of_map hAfix hB (spSplit_commute_range κ₁ fun A B => ?_)
     refine commute_shortBlock_shortBlock _ _ ?_ ?_ ?_ ?_ A B <;>
       simp only [ne_eq, Fin.ext_iff, Fin.val_last, Fin.val_castSucc, Fin.val_succ,

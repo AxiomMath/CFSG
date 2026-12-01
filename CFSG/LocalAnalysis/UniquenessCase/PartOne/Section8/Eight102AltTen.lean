@@ -35,7 +35,7 @@ theorem barImage_le_centralizer_barImage {L P Q : Subgroup G} (_hPL : P ≤ L)
   simpa only [map_mul] using this
 
 theorem isPerfect_derInf8 (X : Subgroup G) : Group.IsPerfect ↥(F08.DerInf8 X) := by
-  have hperf : Group.IsPerfect ↥((⨅ n : ℕ, derivedSeries ↥X n) : Subgroup ↥X) :=
+  have hperf : Group.IsPerfect ↥((⨅ n : ℕ, Subgroup.derivedSeries ↥X n) : Subgroup ↥X) :=
     CFSG.perfect_residual_characterization.2.2.1
   have := hperf
   unfold F08.DerInf8

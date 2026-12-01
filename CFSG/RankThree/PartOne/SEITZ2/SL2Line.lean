@@ -94,7 +94,7 @@ theorem mem_of_pow_four_eq_self {F : Type} [Field F] [Finite F] {k : Subfield F}
     have h' := congrArg (fun z : k => (z : F)) h
     simpa using h'
   set P : Polynomial F := Polynomial.X ^ 4 - Polynomial.X with hP
-  have hdeg : P.natDegree = 4 := FiniteField.X_pow_card_sub_X_natDegree_eq F (by norm_num)
+  have hdeg : P.natDegree = 4 := Polynomial.natDegree_X_pow_sub_X (R := F) (by norm_num)
   have hP0 : P ≠ 0 := Polynomial.ne_zero_of_natDegree_gt (n := 0) (by omega)
   have hS : P.roots.toFinset.card ≤ 4 :=
     (Multiset.toFinset_card_le _).trans (hdeg ▸ Polynomial.card_roots' P)

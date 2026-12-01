@@ -32,8 +32,9 @@ theorem isClassicalSL2_longRootSp2 (h2 : (2 : K) ≠ 0) (k : Fin n) :
     exact CFSG.Semidihedral.OddFieldSL2.minusIdentity_orderOf K h2
   le_centralizer := by
     rintro _ ⟨A, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, longInv, ← map_mul, ← map_mul, mul_neg, mul_one,
-      neg_mul, one_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, longInv]
+    unfold Commute SemiconjBy
+    rw [← map_mul, ← map_mul, mul_neg, mul_one, neg_mul, one_mul]
   centralizer_le_normalizer := by
     intro c hc
     have hc' : c * longInv K n k = longInv K n k * c :=

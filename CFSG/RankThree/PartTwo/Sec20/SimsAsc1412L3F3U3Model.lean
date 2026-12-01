@@ -636,7 +636,7 @@ theorem false_of_isPerfect_of_stabilizes_blockW (hp2 : p ≠ 2) (hp3 : p % 3 = 1
         ring }
   have hφ : ∀ h ∈ H, ((L h : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) 1 1 = 1 := by
     intro h hh
-    have hker := Abelianization.commutator_subset_ker φ.toHomUnits
+    have hker := Group.Abelianization.commutator_le_ker φ.toHomUnits
     rw [hH.commutator_eq_top] at hker
     have h1 : φ.toHomUnits ⟨h, hh⟩ = 1 := hker (Subgroup.mem_top _)
     exact congrArg Units.val h1

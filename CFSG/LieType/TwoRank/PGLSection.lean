@@ -23,7 +23,7 @@ private lemma toLin'_scalar {F : Type*} [Field F] {n : Type*} [Fintype n] [Decid
     Matrix.toLin' (Matrix.scalar n a) = a • (1 : (n → F) →ₗ[F] (n → F)) := by
   apply LinearMap.ext
   intro w
-  rw [toLin'_scalar_mulVec, LinearMap.smul_apply, Module.End.one_apply]
+  rw [toLin'_scalar_mulVec, LinearMap.smul_apply, one_apply_eq_self]
 
 private lemma exists_invariant_line {F : Type*} [Field F] [IsAlgClosed F] (h2 : (2 : F) ≠ 0)
     {n : Type*} [Fintype n] [DecidableEq n] (hn : Fintype.card n = 4)
@@ -49,17 +49,17 @@ private lemma exists_invariant_line {F : Type*} [Field F] [IsAlgClosed F] (h2 : 
   have hTT : ∀ v : n → F, T (T v) = (μ ^ 2) • v := by
     intro v
     have := congrArg (fun f : (n → F) →ₗ[F] (n → F) => f v) hT2
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hAnn_apply : ∀ v : n → F, (T - μ • 1) ((T + μ • 1) v) = 0 := by
     intro v
     simp only [LinearMap.sub_apply, LinearMap.add_apply, LinearMap.smul_apply,
-      Module.End.one_apply, map_add, map_smul, hTT v]
+      one_apply_eq_self, map_add, map_smul, hTT v]
     rw [smul_sub, smul_smul, sq]
     abel
   have hAnn'_apply : ∀ v : n → F, (T + μ • 1) ((T - μ • 1) v) = 0 := by
     intro v
     simp only [LinearMap.sub_apply, LinearMap.add_apply, LinearMap.smul_apply,
-      Module.End.one_apply, map_sub, map_smul, hTT v]
+      one_apply_eq_self, map_sub, map_smul, hTT v]
     rw [smul_add, smul_smul, sq]
     abel
   set Vp : Submodule F (n → F) := LinearMap.ker (T - μ • 1) with hVp
@@ -75,10 +75,10 @@ private lemma exists_invariant_line {F : Type*} [Field F] [IsAlgClosed F] (h2 : 
     rw [hVp, LinearMap.mem_ker] at hv
     have hTv : T v = μ • v := by
       have := hv
-      rw [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply] at this
+      rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self] at this
       exact sub_eq_zero.mp this
     rw [hP, LinearMap.smul_apply, LinearMap.add_apply, LinearMap.smul_apply,
-      Module.End.one_apply, hTv, ← add_smul, ← two_mul, smul_smul, inv_mul_cancel₀ h2μ, one_smul]
+      one_apply_eq_self, hTv, ← add_smul, ← two_mul, smul_smul, inv_mul_cancel₀ h2μ, one_smul]
   have hPproj : LinearMap.IsProj Vp P := ⟨hPmem, hPfix⟩
   have hkerP : LinearMap.ker P = Vm := by
     ext v
@@ -186,7 +186,7 @@ private lemma exists_invariant_line {F : Type*} [Field F] [IsAlgClosed F] (h2 : 
     rw [hL, LinearMap.mem_ker] at hv ⊢
     have hTv : T v = ν • v := by
       have := hv
-      rw [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply] at this
+      rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self] at this
       exact sub_eq_zero.mp this
     have hmat : (y : Matrix n n F) * (g₀ : Matrix n n F)
         = (g₀ : Matrix n n F) * (y : Matrix n n F) := by
@@ -199,8 +199,8 @@ private lemma exists_invariant_line {F : Type*} [Field F] [IsAlgClosed F] (h2 : 
       rw [← Matrix.toLin'_mul, ← Matrix.toLin'_mul, hmat]
     have key : T (Matrix.toLin' (y : Matrix n n F) v)
         = Matrix.toLin' (y : Matrix n n F) (T v) := by
-      rw [← Module.End.mul_apply, ← hcommT, Module.End.mul_apply]
-    rw [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, key, hTv, map_smul,
+      rw [← mul_apply_eq_comp, ← hcommT, mul_apply_eq_comp]
+    rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, key, hTv, map_smul,
       sub_self]
   rcases eq_or_ne (finrank F Vp) 1 with h1 | h1
   · exact ⟨Vp, h1, fun y hy => hpres Vp μ hVp y hy⟩
@@ -209,7 +209,7 @@ private lemma exists_invariant_line {F : Type*} [Field F] [IsAlgClosed F] (h2 : 
         apply LinearMap.ext
         intro v
         simp only [LinearMap.sub_apply, LinearMap.add_apply, LinearMap.smul_apply,
-          Module.End.one_apply, neg_smul, sub_neg_eq_add]
+          one_apply_eq_self, neg_smul, sub_neg_eq_add]
       rw [hVm, hS]
     have hVm1 : finrank F Vm = 1 := by omega
     exact ⟨Vm, hVm1, fun y hy => hpres Vm (-μ) hVm' y hy⟩

@@ -52,16 +52,16 @@ theorem finrank_eq_three_mul_finrank_inf_ker_sub_one {ω : k} (hω : IsPrimitive
   have hE1 : E 1 = P ⊓ LinearMap.ker (x - 1) := by
     ext v
     simp only [E, Submodule.mem_inf, Module.End.mem_eigenspace_iff, one_smul,
-      LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   have hy_mem : ∀ (t : k) (v : W), v ∈ E t → y v ∈ E (ω * t) := by
     intro t v hv
     obtain ⟨hvP, hveig⟩ := Submodule.mem_inf.mp hv
     refine Submodule.mem_inf.mpr ⟨hyP v hvP, ?_⟩
     rw [Module.End.mem_eigenspace_iff] at hveig ⊢
-    calc x (y v) = (x * y) v := (Module.End.mul_apply x y v).symm
+    calc x (y v) = (x * y) v := (mul_apply_eq_comp x y v).symm
       _ = (ω • (y * x)) v := by rw [hxy]
       _ = ω • (y * x) v := LinearMap.smul_apply ω (y * x) v
-      _ = ω • y (x v) := by rw [Module.End.mul_apply]
+      _ = ω • y (x v) := by rw [mul_apply_eq_comp]
       _ = ω • y (t • v) := by rw [hveig]
       _ = ω • (t • y v) := by rw [map_smul]
       _ = (ω * t) • y v := smul_smul ω t (y v)
@@ -90,9 +90,9 @@ theorem finrank_eq_three_mul_finrank_inf_ker_sub_one {ω : k} (hω : IsPrimitive
   have hx3v : ∀ v : W, x (x (x v)) = v := by
     intro v
     have h := congrArg (fun f : Module.End k W => f v) hx3
-    rw [Module.End.one_apply] at h
+    rw [one_apply_eq_self] at h
     rw [show x ^ 3 = (x * x) * x from by rw [pow_succ, pow_succ, pow_one],
-      Module.End.mul_apply, Module.End.mul_apply] at h
+      mul_apply_eq_comp, mul_apply_eq_comp] at h
     exact h
   have hspan : P ≤ E 1 ⊔ E ω ⊔ E (ω ^ 2) := by
     intro v hv

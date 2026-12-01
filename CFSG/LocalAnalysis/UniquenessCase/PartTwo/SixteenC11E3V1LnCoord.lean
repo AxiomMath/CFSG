@@ -345,7 +345,7 @@ theorem s1611e3_v1_ln3_coord {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W
     exact h
   have hrkJ : rk ↥J₀ = 4 := by
     unfold rk
-    rw [hcardJ, show (16 : ℕ) = 2 ^ 4 by norm_num, padicValNat.prime_pow]
+    rw [hcardJ, show (16 : ℕ) = 2 ^ 4 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   obtain ⟨hJ', Θ, hΘ⟩ := s16c11_v1_model_pair hM hLX hLK
   have hJeq : hJ' = hJ := Subsingleton.elim _ _
   rw [hJeq] at hΘ
@@ -359,7 +359,7 @@ theorem s1611e3_v1_ln3_coord {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W
     norm_num
   have hrkW : rk W = 8 := by
     change padicValNat 2 (Nat.card W) = 8
-    rw [hcardW, show (256 : ℕ) = 2 ^ 8 by norm_num, padicValNat.prime_pow]
+    rw [hcardW, show (256 : ℕ) = 2 ^ 8 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hle_of_card : ∀ u : MulAut W, Nat.card ↥(fixV (Subgroup.zpowers u)) ≤ 16 →
       3 ≤ rkIdx (fixV (Subgroup.zpowers u)) := by
     intro u hu

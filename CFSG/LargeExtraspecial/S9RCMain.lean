@@ -146,7 +146,7 @@ theorem false_of_pgl25 (H : Hyp4 S g) (hNo : NoA2 S g) (C : Cons311 S g) {t : S.
   obtain ⟨lt, hltL, hlte⟩ := mem_LmodN.mp heE
   obtain ⟨yt, -, rfl⟩ := (mem_Lbar S).mp hltL
   obtain ⟨l0, hl0L, hl0e⟩ := mem_LmodN.mp hxE
-  have hkI : resV haQ t ⟨S.ρ h, hh⟩ ∈ TauCeti.BilinForm.isometryGroup (beta H C ht ht1 hVQ) :=
+  have hkI : resV haQ t ⟨S.ρ h, hh⟩ ∈ LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ) :=
     RmodN_le_isometryGroup H C ht ht1 hVQ ⟨S.ρ h, hh, fun _ => rfl⟩
   have hka : resV haQ t ⟨S.ρ h, hh⟩ (aV ht) = bV hth :=
     Subtype.ext (by rw [coe_resV_apply]; exact ρ_cl_conj_z S h haQ)

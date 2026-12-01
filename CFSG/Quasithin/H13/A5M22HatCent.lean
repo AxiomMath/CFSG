@@ -164,7 +164,7 @@ theorem det_restrict_eq_one (hperf : commutator ↥Γ₀ = ⊤) (E : Submodule K
             change mat (γ * δ) *ᵥ (x : Fin 6 → K) = mat γ *ᵥ (mat δ *ᵥ (x : Fin 6 → K))
             rw [mat_mul, Matrix.mulVec_mulVec])
         simp only [this, map_mul] }
-  have hker := Abelianization.commutator_subset_ker χ.toHomUnits
+  have hker := Group.Abelianization.commutator_le_ker χ.toHomUnits
   rw [hperf] at hker
   have h1 : χ.toHomUnits γ = 1 := hker (Subgroup.mem_top γ)
   have h2 := congrArg Units.val h1

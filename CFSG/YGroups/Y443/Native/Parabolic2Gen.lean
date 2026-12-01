@@ -58,8 +58,8 @@ theorem centralizer_eq_conj_Cgen
     refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
     · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       exact mul_mem (mul_mem (inv_mem hW) hyG) (by simpa using hW)
-    · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_conj h]
-      have hyc' := Subgroup.mem_centralizer_singleton_iff.1 hyc
+    · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_conj h]
+      have hyc' := (Subgroup.mem_centralizer_singleton_iff.1 hyc).eq
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       simpa [mul_assoc] using hyc'
 

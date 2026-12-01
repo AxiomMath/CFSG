@@ -14,12 +14,13 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
 
 variable {n : ℕ} {k : Type} [Field k] [Finite k]
 
+omit [Finite k] in
 private theorem ne_zero_of_nontrivial_subgroup {T : Subgroup (LinearFlag.projectiveSL n k)}
     (hT : Nontrivial ↥T) : n ≠ 0 := by
   rintro rfl
   have : Subsingleton (Matrix (Fin 0) (Fin 0) k) := inferInstance
   have : Subsingleton (Matrix.SpecialLinearGroup (Fin 0) k) := inferInstance
-  have : Subsingleton (LinearFlag.projectiveSL 0 k) := inferInstance
+  have : Subsingleton (LinearFlag.projectiveSL 0 k) := Quotient.instSubsingletonQuotient _
   have : Subsingleton ↥T := inferInstance
   exact not_subsingleton_iff_nontrivial.mpr hT inferInstance
 

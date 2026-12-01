@@ -88,7 +88,7 @@ theorem isIsom_phiForm_of_mem_oPhiOne (hp : p = 3) (f : Module.Basis (Fin 4) (ZM
     simp
   | mul x y hx hy IHa IHb =>
     intro v
-    calc (phiForm f) ((x * y) v) = (phiForm f) (x (y v)) := by rw [LinearEquiv.mul_apply]
+    calc (phiForm f) ((x * y) v) = (phiForm f) (x (y v)) := by rw [mul_apply_eq_comp]
     _ = (phiForm f) (y v) := IHa (y v)
     _ = (phiForm f) v := IHb v
   | inv x hx IH =>
@@ -609,7 +609,7 @@ private lemma isIsom_mul_of_le {f : Module.Basis (Fin 4) (ZMod p) U}
     {g h : U ≃ₗ[ZMod p] U} (hg : IsIsom p (phiForm f) g) (hh : IsIsom p (phiForm f) h) :
     IsIsom p (phiForm f) (g * h) := by
   intro v
-  rw [LinearEquiv.mul_apply, hg, hh]
+  rw [mul_apply_eq_comp, hg, hh]
 
 private lemma isIsom_inv_of_le {f : Module.Basis (Fin 4) (ZMod p) U}
     {g : U ≃ₗ[ZMod p] U} (hg : IsIsom p (phiForm f) g) : IsIsom p (phiForm f) g⁻¹ := by
@@ -651,7 +651,7 @@ theorem isIsom_iff_of_le (hp : p ≠ 2) (f : Module.Basis (Fin 4) (ZMod p) U)
   | one => intro v; simp
   | mul x y hx hy ihx ihy =>
     intro v
-    calc (phiForm f) ((x * y) v) = (phiForm f) (x (y v)) := by rw [LinearEquiv.mul_apply]
+    calc (phiForm f) ((x * y) v) = (phiForm f) (x (y v)) := by rw [mul_apply_eq_comp]
     _ = (phiForm f) (y v) := ihx (y v)
     _ = (phiForm f) v := ihy v
   | inv x hx ih =>

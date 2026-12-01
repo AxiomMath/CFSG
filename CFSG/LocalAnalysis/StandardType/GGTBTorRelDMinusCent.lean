@@ -280,10 +280,10 @@ theorem support_inl_of_commute_primeTorus {ζ : Kˣ} (hp2 : p ≠ 2) (hζ : orde
     intro x hx
     have hcomm : x * g = g * x := (hc x hx).symm
     calc ρ x v = ρ (x * g) (Pi.basisFun K (LargeEvenMinusIdx m) (Sum.inl c)) := by
-          rw [map_mul, Module.End.mul_apply]
+          rw [map_mul, mul_apply_eq_comp]
       _ = ρ (g * x) (Pi.basisFun K (LargeEvenMinusIdx m) (Sum.inl c)) := by rw [hcomm]
       _ = ρ g (ρ x (Pi.basisFun K (LargeEvenMinusIdx m) (Sum.inl c))) := by
-          rw [map_mul, Module.End.mul_apply]
+          rw [map_mul, mul_apply_eq_comp]
       _ = ρ g (χ (Sum.inl c) x • Pi.basisFun K (LargeEvenMinusIdx m) (Sum.inl c)) := by
           rw [hχ x hx]
       _ = χ (Sum.inl c) x • v := by rw [map_smul]
@@ -343,10 +343,10 @@ theorem support_inr_of_commute_primeTorus {ζ : Kˣ} (hζ : orderOf ζ = p)
     intro x hx
     have hcomm : x * g = g * x := (hc x hx).symm
     calc ρ x v = ρ (x * g) (Pi.basisFun K (LargeEvenMinusIdx m) (Sum.inr j)) := by
-          rw [map_mul, Module.End.mul_apply]
+          rw [map_mul, mul_apply_eq_comp]
       _ = ρ (g * x) (Pi.basisFun K (LargeEvenMinusIdx m) (Sum.inr j)) := by rw [hcomm]
       _ = ρ g (ρ x (Pi.basisFun K (LargeEvenMinusIdx m) (Sum.inr j))) := by
-          rw [map_mul, Module.End.mul_apply]
+          rw [map_mul, mul_apply_eq_comp]
       _ = ρ g (χ (Sum.inr j) x • Pi.basisFun K (LargeEvenMinusIdx m) (Sum.inr j)) := by
           rw [hχ x hx]
       _ = ρ g ((1 : K) • Pi.basisFun K (LargeEvenMinusIdx m) (Sum.inr j)) := by
@@ -780,11 +780,11 @@ theorem support_inl_of_normalizes {ζ : Kˣ} (hp2 : p ≠ 2) (hζ : orderOf ζ =
     intro x hx
     have hmem : g⁻¹ * x * g ∈ T := hinv x hx
     calc ρ x v = ρ (x * g) (Pi.basisFun K (LargeEvenMinusIdx m) (Sum.inl c)) := by
-          rw [map_mul, Module.End.mul_apply]
+          rw [map_mul, mul_apply_eq_comp]
       _ = ρ (g * (g⁻¹ * x * g)) (Pi.basisFun K (LargeEvenMinusIdx m) (Sum.inl c)) := by
           rw [show x * g = g * (g⁻¹ * x * g) by group]
       _ = ρ g (ρ (g⁻¹ * x * g) (Pi.basisFun K (LargeEvenMinusIdx m) (Sum.inl c))) := by
-          rw [map_mul, Module.End.mul_apply]
+          rw [map_mul, mul_apply_eq_comp]
       _ = ρ g (χ (Sum.inl c) (g⁻¹ * x * g) •
             Pi.basisFun K (LargeEvenMinusIdx m) (Sum.inl c)) := by rw [hχ _ hmem]
       _ = ψ x • v := by rw [map_smul]

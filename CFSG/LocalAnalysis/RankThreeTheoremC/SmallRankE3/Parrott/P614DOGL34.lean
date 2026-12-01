@@ -75,14 +75,15 @@ theorem exists_lift_commute {A B : Type*} [Group A] [Finite A] [Group B] (f : A 
   have hC := CFSG.GH74.centralizer_singleton_quotient_eq_map 3 O hOc ht
   have hmem : QuotientGroup.mk' O ⟨w, hwW⟩ ∈
       centralizer ({QuotientGroup.mk' O ⟨d, hdW⟩} : Set (↥W ⧸ O)) := by
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, QuotientGroup.mk'_apply,
-      QuotientGroup.mk'_apply, QuotientGroup.eq, hO, mem_subgroupOf, MonoidHom.mem_ker]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+      QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, hO, mem_subgroupOf,
+      MonoidHom.mem_ker]
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, map_mul, map_inv]
     rw [hc]
     group
   rw [hC] at hmem
   obtain ⟨c', hc', hc'eq⟩ := hmem
-  refine ⟨c', c'.2, congrArg Subtype.val (mem_centralizer_singleton_iff.mp hc'), ?_⟩
+  refine ⟨c', c'.2, congrArg Subtype.val (mem_centralizer_singleton_iff.mp hc').eq, ?_⟩
   have h1 : c'⁻¹ * ⟨w, hwW⟩ ∈ O := by
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hc'eq
     exact hc'eq

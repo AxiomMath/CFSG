@@ -41,7 +41,7 @@ theorem claimB {A B : Subgroup G} (hd : D8Data R A B z) {e r : G}
   have h6 : r ∈ zpowers z := by
     have := (zpowers z).mul_mem h5 ((zpowers z).inv_mem (mem_zpowers z))
     simpa using this
-  rcases (mem_zpowers_iff_of_sq_eq_one hd.z_sq).mp h6 with rfl | rfl
+  rcases (ZTwoAux.mem_zpowers_iff_of_sq_eq_one hd.z_sq).mp h6 with rfl | rfl
   · rw [mul_one] at h2
     have : (1 : G) = z := by simpa using h2
     exact hd.z_ne_one this.symm
@@ -60,9 +60,9 @@ theorem comm_involution {s₀ s : G} (hs₀ : s₀ ∈ S) (hs : s ∈ S) (hs2 : 
   · rw [hsr] at hs2 hc ⊢
     rcases hd.mem_U_or_V_of_sq hr hs2 with hrU | hrV
     · have := claimA hd (fun u hu => h.U_conj_e hs₀ hu) hrU hc
-      exact (mem_zpowers_iff_of_sq_eq_one hd.z_sq).mp this
+      exact (ZTwoAux.mem_zpowers_iff_of_sq_eq_one hd.z_sq).mp this
     · have := claimA hd.symm (fun v hv => h.U'_conj_e hs₀ hv) hrV hc
-      exact (mem_zpowers_iff_of_sq_eq_one hd.z_sq).mp this
+      exact (ZTwoAux.mem_zpowers_iff_of_sq_eq_one hd.z_sq).mp this
   · rw [hsr] at hs2 hc ⊢
     have hr2 : r ^ 2 = 1 := by rw [← h.sq_of_mem_S hr]; exact hs2
     exfalso

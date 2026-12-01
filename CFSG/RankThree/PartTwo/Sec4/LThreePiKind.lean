@@ -37,7 +37,7 @@ theorem mulAut_eq_of_inv_mul_mem_center [Group.IsPerfect S] {α β : MulAut S}
           _ = (β s)⁻¹ * α s * ((β t)⁻¹ * α t) := by group }
   have hker : z.ker = ⊤ := by
     rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := S)]
-    exact Abelianization.commutator_subset_ker z
+    exact Group.Abelianization.commutator_le_ker z
   ext s
   have hs : z s = 1 := (MonoidHom.mem_ker).mp (hker ▸ Subgroup.mem_top s)
   have hs' : (β s)⁻¹ * α s = 1 := congrArg Subtype.val hs

@@ -57,7 +57,7 @@ theorem bender1970_1_5_finrank_eq_of_isAlgClosed {K V Γ : Type*} [Field K] [IsA
     intro n
     have h1 : (n : Γ) * r = r * ((r : Γ)⁻¹ * n * r) := by group
     change ρ n (ρ r v) = χ ⟨_, hconj r n⟩ • ρ r v
-    rw [← Module.End.mul_apply, ← map_mul, h1, map_mul, Module.End.mul_apply,
+    rw [← mul_apply_eq_comp, ← map_mul, h1, map_mul, mul_apply_eq_comp,
       ← map_smul, ← hv ⟨_, hconj r n⟩]
   · by_contra hr
     obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hE
@@ -86,7 +86,7 @@ theorem bender1970_1_5_finrank_eq_of_isAlgClosed {K V Γ : Type*} [Field K] [IsA
         hfpf _ (R.inv_mem r.2) hr' _ (N.mul_mem a.2 (N.inv_mem b.2)) h2
     have hcv (n : N) : ρ (c n : Γ) v = v := by
       change ρ ((n : Γ)⁻¹ * ((r : Γ)⁻¹ * n * r)) v = v
-      rw [map_mul, Module.End.mul_apply, hv ⟨_, hconj r n⟩, map_smul, hinv, smul_smul, hχ,
+      rw [map_mul, mul_apply_eq_comp, hv ⟨_, hconj r n⟩, map_smul, hinv, smul_smul, hχ,
         mul_inv_cancel₀ (hne n), one_smul]
     refine hv0 (hCN v fun m hm => ?_)
     obtain ⟨n, hn⟩ := Finite.injective_iff_surjective.mp hc ⟨m, hm⟩

@@ -53,12 +53,12 @@ abbrev perpOf (Q : QuadraticForm K V) (U : Submodule K V) : Submodule K V :=
 
 theorem inv_apply_apply' {M : Type*} [AddCommGroup M] [Module K M] (g : M ≃ₗ[K] M) (v : M) :
     g⁻¹ (g v) = v := by
-  rw [← LinearEquiv.mul_apply, inv_mul_cancel]
+  rw [← mul_apply_eq_comp, inv_mul_cancel]
   rfl
 
 theorem apply_inv_apply' {M : Type*} [AddCommGroup M] [Module K M] (g : M ≃ₗ[K] M) (v : M) :
     g (g⁻¹ v) = v := by
-  rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+  rw [← mul_apply_eq_comp, mul_inv_cancel]
   rfl
 
 variable {Q : QuadraticForm K V} {U : Submodule K V}
@@ -177,7 +177,7 @@ theorem conj_extU {g : V ≃ₗ[K] V} (hg : g ∈ orthogonalGroup Q) (hgU : ∀ 
   apply eq_of_agree hU
   · intro u hu
     have hgi : g⁻¹ u ∈ U := hgU' u hu
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, extU_apply_of_mem_U hU φ hgi,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, extU_apply_of_mem_U hU φ hgi,
       extU_apply_of_mem_U hU _ hu]
     have e1 := resU_inv_apply hg hgU hgU' ⟨u, hu⟩
     have e2 : (((resU hg hgU hgU' * φ * (resU hg hgU hgU')⁻¹).1 ⟨u, hu⟩ : U) : V) =
@@ -190,7 +190,7 @@ theorem conj_extU {g : V ≃ₗ[K] V} (hg : g ∈ orthogonalGroup Q) (hgU : ∀ 
     have hgi : g⁻¹ w ∈ perpOf Q U := by
       have := map_mem_perp (g := g⁻¹) (inv_mem hg) (by simpa using hgU) hw
       exact this
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, extU_apply_of_mem_perp hU φ hgi,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, extU_apply_of_mem_perp hU φ hgi,
       extU_apply_of_mem_perp hU _ hw, apply_inv_apply']
 
 theorem extU_commute {g : V ≃ₗ[K] V} (hg : g ∈ orthogonalGroup Q) (hgfix : ∀ u ∈ U, g u = u)
@@ -198,11 +198,11 @@ theorem extU_commute {g : V ≃ₗ[K] V} (hg : g ∈ orthogonalGroup Q) (hgfix :
   have hgU' : ∀ u ∈ U, g⁻¹ u ∈ U := fun u hu => (fixed_map_mem hgfix hu).2
   apply eq_of_agree hU
   · intro u hu
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hgfix u hu,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hgfix u hu,
       extU_apply_of_mem_U hU φ hu, hgfix _ (φ.1 ⟨u, hu⟩).2]
   · intro w hw
     have hgw : g w ∈ perpOf Q U := map_mem_perp hg hgU' hw
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, extU_apply_of_mem_perp hU φ hw,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, extU_apply_of_mem_perp hU φ hw,
       extU_apply_of_mem_perp hU φ hgw]
 
 end ExtMap

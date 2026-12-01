@@ -195,7 +195,8 @@ theorem cQ_mem : ∀ j < 8, ∀ x ∈ cQ j, inQ1 x = true := by decide +kernel
 theorem goodIdx_lt : ∀ p ∈ goodIdx, p.1 < 4 := by decide +kernel
 
 theorem kill_cover : ∀ j < 8, ∀ i < 16, (j, i) ∈ goodIdx ∨ ∃ e ∈ killOf j, e.1 = i := by
-  decide +kernel
+  intro j hj i hi
+  interval_cases j <;> interval_cases i <;> decide +kernel
 
 theorem kill0_ok :
     ∀ e ∈ kill0, KillOK (wordAct (d3L.getD e.1 []) (cQ 0) e.2.1) e.2.2.1 e.2.2.2 := by

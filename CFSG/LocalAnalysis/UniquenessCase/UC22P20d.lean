@@ -370,11 +370,11 @@ theorem uc22p20d_outSolvable_of_isSolvable_outer {X : Type} [Group X]
     CFSG.Quasithin.OutSolvable X := by
   obtain ⟨n, hn⟩ := h.solvable
   refine ⟨n, fun x hx => ?_⟩
-  have hmap := map_derivedSeries_eq
+  have hmap := Subgroup.map_derivedSeries_eq
     (f := QuotientGroup.mk' (CFSG.ComponentClassification.OuterAutomorphisms.inner X))
     (QuotientGroup.mk'_surjective _) n
   have hx' : QuotientGroup.mk' (CFSG.ComponentClassification.OuterAutomorphisms.inner X) x ∈
-      (derivedSeries (MulAut X) n).map
+      (Subgroup.derivedSeries (MulAut X) n).map
         (QuotientGroup.mk' (CFSG.ComponentClassification.OuterAutomorphisms.inner X)) :=
     ⟨x, hx, rfl⟩
   rw [hmap, hn] at hx'
@@ -444,11 +444,11 @@ theorem uc22p20d_perfectCore_le_oInftyE {X : Type} [Group X] [Finite X] (hX : CF
 
 theorem uc22p20d_perfectResidual_eq (X : Type) [Group X] :
     CFSG.perfectResidual X = CFSG.Quasithin.perfectCore (⊤ : Subgroup X) := by
-  have h : ∀ n : ℕ, derivedSeries X n = CFSG.Quasithin.derivedSeriesOf (⊤ : Subgroup X) n := by
+  have h : ∀ n : ℕ, Subgroup.derivedSeries X n = CFSG.Quasithin.derivedSeriesOf (⊤ : Subgroup X) n := by
     intro n
     induction n with
-    | zero => rw [derivedSeries_zero]; rfl
-    | succ n ih => rw [derivedSeries_succ, CFSG.Quasithin.derivedSeriesOf_succ, ih]
+    | zero => rw [Subgroup.derivedSeries_zero]; rfl
+    | succ n ih => rw [Subgroup.derivedSeries_succ, CFSG.Quasithin.derivedSeriesOf_succ, ih]
   unfold CFSG.perfectResidual CFSG.Quasithin.perfectCore
   exact iInf_congr h
 

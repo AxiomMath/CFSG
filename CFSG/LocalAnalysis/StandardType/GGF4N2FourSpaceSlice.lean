@@ -24,6 +24,7 @@ theorem exists_fixed_line_decomposition {W : Type*} [AddCommGroup W] [Module F4 
     CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (le_refl 3)
   let d : Matrix.SpecialLinearGroup (Fin 3) F4 →* F4ˣ := LinearEquiv.det.comp rho
   have : Group.IsPerfect d.range := Group.IsPerfect.range (f := d)
+  have : Subsingleton d.range := Group.IsPerfect.subsingleton_of_isMulCommutative
   have hd : ∀ s, (rho s).det = 1 := by
     intro s
     have h := Subsingleton.elim (⟨d s, ⟨s, rfl⟩⟩ : d.range) 1

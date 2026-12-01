@@ -83,7 +83,7 @@ theorem burnsideMag568_le_commutator_qv (h : PUHyp M T L) (hU : IsSL3U M T L)
       ∃ c : F, natVec hψ w = c • natVec hψ z₀' := by
     intro w hw
     have hwf := (burnsideMag568_mem_centralizer_iff hψ hEf w).mp hw
-    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (⟨_, hz₀f⟩ : fixN (natImage ψ E))
+    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨_, hz₀f⟩ : fixN (natImage ψ E))
       (fun h0 => hz₀0 (congrArg Subtype.val h0))).mp hℓ ⟨_, hwf⟩
     exact ⟨c, (congrArg Subtype.val hc).symm⟩
   by_cases hlin : ∀ x ∈ Q, ∀ f : (Fin 3 → F) → (Fin 3 → F),

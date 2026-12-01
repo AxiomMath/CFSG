@@ -168,7 +168,7 @@ theorem hessU_top (h9 : p ^ f % 9 = 8) (h8 : p ^ f ≠ 8) :
     ext i j
     rw [CFSG.LieType.SeitzGeneration.homMat_apply]
     fin_cases i <;> fin_cases j <;> simp
-    all_goals field_simp
+    field_simp
   have hH3 : ∃ g ∈ Q, (g : Matrix (Fin 3) (Fin 3) K) = homMat h a (a⁻¹ ^ 2 - a) ![0, 0, 1] := by
     refine ⟨Matrix.GeneralLinearGroup.scalar (Fin 3) au * diagUnits 1 1 x,
       Q.mul_mem (hscal au haq) (hdiag3 x hx), ?_⟩
@@ -176,7 +176,7 @@ theorem hessU_top (h9 : p ^ f % 9 = 8) (h8 : p ^ f ≠ 8) :
     ext i j
     rw [CFSG.LieType.SeitzGeneration.homMat_apply]
     fin_cases i <;> fin_cases j <;> simp
-    all_goals field_simp
+    field_simp
   obtain ⟨ε, hε⟩ : ∃ ε : K, h.bar ε * ε = 3 := by
     have : CharP K p := h.charP
     have hK2 : Nat.card K = (p ^ f) ^ 2 := h.card_eq_sq

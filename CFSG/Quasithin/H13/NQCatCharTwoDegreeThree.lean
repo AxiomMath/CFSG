@@ -78,7 +78,7 @@ theorem mul_self_eq_one_of_flag {k V : Type*} [Field k] [CharP k 2] [AddCommGrou
     g * g = 1 := by
   apply Units.ext
   refine LinearMap.ext fun v => ?_
-  rw [Units.val_mul, Module.End.mul_apply, Units.val_one, Module.End.one_apply]
+  rw [Units.val_mul, mul_apply_eq_comp, Units.val_one, one_apply_eq_self]
   have hv : (g : V →ₗ[k] V) v = v + ((g : V →ₗ[k] V) v - v) := by abel
   calc (g : V →ₗ[k] V) ((g : V →ₗ[k] V) v) = (g : V →ₗ[k] V) (v + ((g : V →ₗ[k] V) v - v)) := by
         rw [← hv]
@@ -160,7 +160,7 @@ theorem flag_conclusions {k V : Type*} [Field k] [Finite k] [CharP k 2] [AddComm
       have hsub : ∀ v, ((x : LinearMap.GeneralLinearGroup k V) : V →ₗ[k] V) v - v ∈ W := by
         intro v
         have := LinearMap.congr_fun hx' (Submodule.Quotient.mk ⟨v, Submodule.mem_top⟩)
-        rw [CFSG.LinearAlgebra.SteinbergBQ.segRep_mk, Module.End.one_apply,
+        rw [CFSG.LinearAlgebra.SteinbergBQ.segRep_mk, one_apply_eq_self,
           Submodule.Quotient.eq] at this
         exact this
       have hsq := mul_self_eq_one_of_flag hsub (htrivW x x.2)
@@ -201,7 +201,7 @@ theorem flag_conclusions {k V : Type*} [Field k] [Finite k] [CharP k 2] [AddComm
       have hfix : ∀ w ∈ W, ((x : LinearMap.GeneralLinearGroup k V) : V →ₗ[k] V) w = w := by
         intro w hw
         have := LinearMap.congr_fun hx' (Submodule.Quotient.mk ⟨w, hw⟩)
-        rw [CFSG.LinearAlgebra.SteinbergBQ.segRep_mk, Module.End.one_apply,
+        rw [CFSG.LinearAlgebra.SteinbergBQ.segRep_mk, one_apply_eq_self,
           Submodule.Quotient.eq] at this
         have h0 : ((x : LinearMap.GeneralLinearGroup k V) : V →ₗ[k] V) w - w ∈
             (⊥ : Submodule k V) := this

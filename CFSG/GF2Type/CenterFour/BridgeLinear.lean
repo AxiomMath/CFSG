@@ -18,7 +18,7 @@ theorem zmod2_eq_one_of_val (t : ZMod 2) (h : t.val = 1) : t = 1 := by
 
 section Image
 
-variable {P : Type*} [Group P] [Finite P] [Fact (Nat.Prime 2)]
+variable {P : Type*} [Group P] [Finite P]
   [CFSG.IsElementaryAbelian 2 (P ⧸ center P)]
 
 def imageSub (U : Subgroup P) : Submodule (ZMod 2) (Additive (P ⧸ center P)) :=
@@ -40,7 +40,7 @@ end Image
 
 section
 
-variable {P : Type*} [Group P] [Finite P] [Fact (Nat.Prime 2)]
+variable {P : Type*} [Group P] [Finite P]
   [CFSG.IsElementaryAbelian 2 (P ⧸ center P)] {c : P}
   (b : LinearMap.BilinForm (ZMod 2) (Additive (P ⧸ center P)))
   (hrule : ∀ x y : P, ⁅x, y⁆ =
@@ -93,7 +93,7 @@ theorem natCard_map_le_pow (hnd : b.Nondegenerate) (hc : c ≠ 1)
   rw [natCard_map_eq_natCard_imageSub, Module.natCard_eq_pow_finrank (K := ZMod 2), hcard2]
   exact Nat.pow_le_pow_right (by norm_num) hv
 
-omit [Finite P] [Fact (Nat.Prime 2)] [IsElementaryAbelian 2 (P ⧸ center P)] in
+omit [Finite P] [IsElementaryAbelian 2 (P ⧸ center P)] in
 theorem natCard_eq_natCard_inf_mul (U : Subgroup P) :
     Nat.card U = Nat.card (U ⊓ center P : Subgroup P) *
       Nat.card (U.map (QuotientGroup.mk' (center P))) := by
@@ -113,7 +113,7 @@ theorem natCard_eq_natCard_inf_mul (U : Subgroup P) :
   rw [hker, hK, hrange] at h1
   exact h1.symm
 
-omit [Finite P] [Fact (Nat.Prime 2)] [IsElementaryAbelian 2 (P ⧸ center P)] in
+omit [Finite P] [IsElementaryAbelian 2 (P ⧸ center P)] in
 theorem natCard_inf_center_le_two (hZ : IsCyclic (center P)) {U : Subgroup P}
     (hU : CFSG.Open.IsElemAbelian 2 U) :
     Nat.card (U ⊓ center P : Subgroup P) ≤ 2 := by

@@ -30,21 +30,21 @@ private theorem k89mod_step_weyl {F V : Type*} [Field F] [AddCommGroup V] [Modul
     intro c v
     rw [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero]
   have hxzv : ∀ v : V, x (z v) = z (x v) := fun v => by
-    rw [← Module.End.mul_apply, hxz, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, hxz, mul_apply_eq_comp]
   have h3 : z * z * z = 1 := by
     rw [← pow_three']
     exact hz
   have hz3v : ∀ v : V, z (z (z v)) = v := fun v => by
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, h3, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, h3, one_apply_eq_self]
   have hz2v : ∀ v : V, (z ^ 2) v = z (z v) := fun v => by
-    rw [pow_two, Module.End.mul_apply]
+    rw [pow_two, mul_apply_eq_comp]
   have hz2 : z ^ 2 + z + 1 = 0 := by
     have hz0 : (z - 1) * (z ^ 2 + z + 1) = 0 := by
       have e : (z - 1) * (z ^ 2 + z + 1) = z ^ 3 - 1 := by noncomm_ring
       rw [e, hz, sub_self]
     ext v
     have h := congrArg (fun φ : Module.End F V => φ v) hz0
-    simp only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
       LinearMap.zero_apply] at h
     exact hfix _ (sub_eq_zero.mp h)
   have hxz2 : x * z ^ 2 = z ^ 2 * x := (Commute.pow_right (show Commute x z from hxz) 2).eq
@@ -70,7 +70,7 @@ private theorem k89mod_step_weyl {F V : Type*} [Field F] [AddCommGroup V] [Modul
   have hd01 : LinearMap.ker (x - 1) ⊓ LinearMap.ker (x - z) = ⊥ := by
     rw [eq_bot_iff]
     intro v hv
-    rw [Submodule.mem_inf, hmem 1, hmem z, Module.End.one_apply] at hv
+    rw [Submodule.mem_inf, hmem 1, hmem z, one_apply_eq_self] at hv
     rw [Submodule.mem_bot]
     exact hfix v (hv.2.symm.trans hv.1)
   have hd012 : (LinearMap.ker (x - 1) ⊔ LinearMap.ker (x - z)) ⊓ LinearMap.ker (x - z ^ 2) = ⊥ := by
@@ -78,7 +78,7 @@ private theorem k89mod_step_weyl {F V : Type*} [Field F] [AddCommGroup V] [Modul
     intro v hv
     rw [Submodule.mem_inf, Submodule.mem_sup] at hv
     obtain ⟨⟨v0, hv0, v1, hv1, rfl⟩, hv2⟩ := hv
-    rw [hmem 1, Module.End.one_apply] at hv0
+    rw [hmem 1, one_apply_eq_self] at hv0
     rw [hmem z] at hv1
     rw [hmem (z ^ 2), map_add, hz2v, map_add, map_add, hv0, hv1] at hv2
     have hu : v0 - z (z v0) = z (z v1) - z v1 := by
@@ -89,7 +89,7 @@ private theorem k89mod_step_weyl {F V : Type*} [Field F] [AddCommGroup V] [Modul
     have hu1 : x (z (z v1) - z v1) = z (z (z v1) - z v1) := by
       rw [map_sub, map_sub, hxzv, hxzv, hv1]
     have h0 : v0 - z (z v0) ∈ LinearMap.ker (x - 1) ⊓ LinearMap.ker (x - z) := by
-      refine ⟨(hmem 1 _).mpr (by rw [Module.End.one_apply]; exact hu0), ?_⟩
+      refine ⟨(hmem 1 _).mpr (by rw [one_apply_eq_self]; exact hu0), ?_⟩
       rw [hu]
       exact (hmem z _).mpr hu1
     rw [hd01, Submodule.mem_bot] at h0
@@ -344,7 +344,7 @@ private theorem k89mod_step_eOrbit {F V G : Type*} [Field F] [AddCommGroup V] [M
     have hρf : ∀ i : ℕ, ρ e (f i) = f (i + 1) := by
       intro i
       simp only [f]
-      rw [← Module.End.mul_apply, ← map_mul, ← pow_succ']
+      rw [← mul_apply_eq_comp, ← map_mul, ← pow_succ']
     have hf5 : f 5 = f 0 := by
       simp only [f]
       rw [he5, pow_zero]
@@ -360,7 +360,7 @@ private theorem k89mod_step_eOrbit {F V G : Type*} [Field F] [AddCommGroup V] [M
     rw [Finset.sum_range_succ'] at hv0
     have hf0 : f 0 = w := by
       simp only [f]
-      rw [pow_zero, map_one, Module.End.one_apply]
+      rw [pow_zero, map_one, one_apply_eq_self]
     rw [hf0] at hv0
     have hrest : ∑ i ∈ Finset.range 4, f (i + 1) ∈ sSup (𝒲 \ {W}) := by
       refine Submodule.sum_mem _ fun i hi => ?_
@@ -422,7 +422,7 @@ private theorem k89mod_step_invEigenFamily {F V G : Type*} [Field F] [AddCommGro
   have hinvol : ∀ a : J, ρ a.1 * ρ a.1 = 1 := fun a => by
     rw [← map_mul, ((hJ a.1).mp a.2).2.2, map_one]
   have hρρ : ∀ (a : J) (v : V), ρ a.1 (ρ a.1 v) = v := fun a v => by
-    rw [← Module.End.mul_apply, hinvol a, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hinvol a, one_apply_eq_self]
   have hss : ∀ (a : J) (μ : F), (ρ a.1).maxGenEigenspace μ = (ρ a.1).eigenspace μ := by
     intro a μ
     have hsq : Squarefree (Polynomial.X ^ 2 - Polynomial.C (1 : F)) :=
@@ -469,8 +469,9 @@ private theorem k89mod_step_invEigenFamily {F V G : Type*} [Field F] [AddCommGro
     intro h a
     obtain ⟨haT, haZ, ha2⟩ := (hJ a.1).mp a.2
     rw [hJ]
-    refine ⟨Subgroup.Normal.conj_mem inferInstance a.1 haT h, fun t ht => ?_, ?_⟩
-    · have ht' : h⁻¹ * t * h⁻¹⁻¹ ∈ T := Subgroup.Normal.conj_mem inferInstance t ht h⁻¹
+    have hTn : T.Normal := inferInstance
+    refine ⟨hTn.conj_mem a.1 haT h, fun t ht => ?_, ?_⟩
+    · have ht' : h⁻¹ * t * h⁻¹⁻¹ ∈ T := hTn.conj_mem t ht h⁻¹
       have hc := haZ _ ht'
       calc h * a.1 * h⁻¹ * t = h * (a.1 * (h⁻¹ * t * h⁻¹⁻¹)) * h⁻¹ := by group
         _ = h * ((h⁻¹ * t * h⁻¹⁻¹) * a.1) * h⁻¹ := by rw [hc]
@@ -478,9 +479,9 @@ private theorem k89mod_step_invEigenFamily {F V G : Type*} [Field F] [AddCommGro
     · calc h * a.1 * h⁻¹ * (h * a.1 * h⁻¹) = h * (a.1 * a.1) * h⁻¹ := by group
         _ = 1 := by rw [ha2, mul_one, mul_inv_cancel]
   have hρinv : ∀ (g : G) (v : V), ρ g (ρ g⁻¹ v) = v := fun g v => by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   have hρinv' : ∀ (g : G) (v : V), ρ g⁻¹ (ρ g v) = v := fun g v => by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have hmap : ∀ (g : G) (χ : J → F),
       (t χ).map (ρ g) = t (fun a => χ ⟨g⁻¹ * a.1 * g⁻¹⁻¹, hJconj g⁻¹ a⟩) := by
     intro g χ
@@ -493,9 +494,9 @@ private theorem k89mod_step_invEigenFamily {F V G : Type*} [Field F] [AddCommGro
       have hb : ρ (g⁻¹ * b.1 * g⁻¹⁻¹) w = χ ⟨g⁻¹ * b.1 * g⁻¹⁻¹, hJconj g⁻¹ b⟩ • w :=
         (hmemt χ w).mp hw ⟨g⁻¹ * b.1 * g⁻¹⁻¹, hJconj g⁻¹ b⟩
       have e : b.1 * g = g * (g⁻¹ * b.1 * g⁻¹⁻¹) := by group
-      calc ρ b.1 (ρ g w) = ρ (b.1 * g) w := by rw [map_mul, Module.End.mul_apply]
+      calc ρ b.1 (ρ g w) = ρ (b.1 * g) w := by rw [map_mul, mul_apply_eq_comp]
         _ = ρ (g * (g⁻¹ * b.1 * g⁻¹⁻¹)) w := by rw [e]
-        _ = ρ g (ρ (g⁻¹ * b.1 * g⁻¹⁻¹) w) := by rw [map_mul, Module.End.mul_apply]
+        _ = ρ g (ρ (g⁻¹ * b.1 * g⁻¹⁻¹) w) := by rw [map_mul, mul_apply_eq_comp]
         _ = ρ g (χ ⟨g⁻¹ * b.1 * g⁻¹⁻¹, hJconj g⁻¹ b⟩ • w) := by rw [hb]
         _ = χ ⟨g⁻¹ * b.1 * g⁻¹⁻¹, hJconj g⁻¹ b⟩ • ρ g w := map_smul _ _ _
     · intro hv
@@ -509,9 +510,9 @@ private theorem k89mod_step_invEigenFamily {F V G : Type*} [Field F] [AddCommGro
         rw [← hχ]
         exact hv ⟨g * a.1 * g⁻¹, hJconj g a⟩
       have e : a.1 * g⁻¹ = g⁻¹ * (g * a.1 * g⁻¹) := by group
-      calc ρ a.1 (ρ g⁻¹ v) = ρ (a.1 * g⁻¹) v := by rw [map_mul, Module.End.mul_apply]
+      calc ρ a.1 (ρ g⁻¹ v) = ρ (a.1 * g⁻¹) v := by rw [map_mul, mul_apply_eq_comp]
         _ = ρ (g⁻¹ * (g * a.1 * g⁻¹)) v := by rw [e]
-        _ = ρ g⁻¹ (ρ (g * a.1 * g⁻¹) v) := by rw [map_mul, Module.End.mul_apply]
+        _ = ρ g⁻¹ (ρ (g * a.1 * g⁻¹) v) := by rw [map_mul, mul_apply_eq_comp]
         _ = ρ g⁻¹ (χ a • v) := by rw [hb]
         _ = χ a • ρ g⁻¹ v := map_smul _ _ _
   refine ⟨Set.range t \ {⊥}, ?_, fun W hW => hW.2, hindE.sSupIndep_range.mono Set.sdiff_subset,
@@ -544,7 +545,7 @@ private theorem k89mod_step_invEigenFamily {F V G : Type*} [Field F] [AddCommGro
     have hW' : t χ ≠ ⊥ := fun h => hW h
     obtain ⟨w0, hw0, hw00⟩ := (Submodule.ne_bot_iff _).mp hW'
     have hcc : ρ c (ρ c w0) = w0 := by
-      rw [← Module.End.mul_apply, ← map_mul, hc2, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, hc2, map_one, one_apply_eq_self]
     have hsq : χ c' * χ c' = 1 := by
       have e : ρ c (ρ c w0) = (χ c' * χ c') • w0 := by
         rw [hc' w0 hw0, map_smul, hc' w0 hw0, smul_smul]
@@ -581,7 +582,7 @@ private theorem k89mod_three_dvd {K : Type} [Group K] [Finite K] (T : Subgroup K
     3 ∣ Module.finrank F V := by
   obtain ⟨x, y, hx3, hxy, hxz, hyz⟩ := k89mod_weylTriple T hT hbar z hz hzc
   have key : ∀ u : V, ρ y⁻¹ (ρ y u) = u := fun u => by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have hxy' : x * y = z * y * x := by
     rw [← hxy]
     group
@@ -620,15 +621,15 @@ private theorem k89mod_hom_eq_one_of_perfect {L M : Type*} [Group L] [Group M]
     [hM : Group.IsSolvable M] (hperf : ⁅(⊤ : Subgroup L), (⊤ : Subgroup L)⁆ = ⊤) (f : L →* M) :
     f = 1 := by
   obtain ⟨n, hn⟩ := hM.solvable
-  have hd : ∀ k, derivedSeries L k = ⊤ := by
+  have hd : ∀ k, Subgroup.derivedSeries L k = ⊤ := by
     intro k
     induction k with
     | zero => simp
     | succ k ih =>
-      rw [derivedSeries_succ, ih]
+      rw [Subgroup.derivedSeries_succ, ih]
       exact hperf
-  have h1 : (derivedSeries L n).map f ≤ derivedSeries M n :=
-    map_derivedSeries_le_derivedSeries f n
+  have h1 : (Subgroup.derivedSeries L n).map f ≤ Subgroup.derivedSeries M n :=
+    Subgroup.map_derivedSeries_le_derivedSeries f n
   rw [hd n, hn] at h1
   ext x
   have hx : f x ∈ (⊥ : Subgroup M) := h1 ⟨x, Subgroup.mem_top x, rfl⟩
@@ -674,13 +675,13 @@ private theorem k89mod_invSplit {F V : Type*} [Field F] [AddCommGroup V] [Module
     Module.finrank F (LinearMap.ker (f - 1)) + Module.finrank F (LinearMap.ker (f + 1)) =
       Module.finrank F V := by
   have hff : ∀ v : V, f (f v) = v := fun v => by
-    rw [← Module.End.mul_apply, hf, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hf, one_apply_eq_self]
   have hc : IsCompl (LinearMap.ker (f - 1)) (LinearMap.ker (f + 1)) := by
     constructor
     · rw [Submodule.disjoint_def]
       intro v h1 h1'
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h1
-      rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, h1] at h1'
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h1
+      rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, h1] at h1'
       have h2v : (2 : F) • v = 0 := by
         rw [two_smul]
         exact h1'
@@ -692,9 +693,9 @@ private theorem k89mod_invSplit {F V : Type*} [Field F] [AddCommGroup V] [Module
           one_smul]
       rw [hv]
       refine Submodule.add_mem_sup ?_ ?_
-      · rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, map_smul, map_add,
+      · rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, map_smul, map_add,
           hff, add_comm (f v) v, sub_self]
-      · rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, map_smul, map_sub,
+      · rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, map_smul, map_sub,
           hff, ← smul_add, sub_add_sub_cancel', sub_self, smul_zero]
   exact Submodule.finrank_add_eq_of_isCompl hc
 
@@ -703,7 +704,7 @@ private theorem k89mod_detEven {F V G : Type*} [Field F] [AddCommGroup V] [Modul
     (hperf : ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ = ⊤)
     (ρ : G →* Module.End F V) (c : G) (hc : ρ c = -1) : Even (Module.finrank F V) := by
   let δ : G →* Fˣ := (LinearMap.det.comp ρ).toHomUnits
-  have hker : commutator G ≤ δ.ker := Abelianization.commutator_subset_ker δ
+  have hker : commutator G ≤ δ.ker := Group.Abelianization.commutator_le_ker δ
   have hc1 : δ c = 1 := by
     have : c ∈ commutator G := by
       rw [commutator_def, hperf]

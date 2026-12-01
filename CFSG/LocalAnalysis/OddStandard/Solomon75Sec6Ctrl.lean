@@ -123,6 +123,9 @@ private theorem ctl_exists_involution {L : Subgroup X} (hq : IsTwoGenQuasi ↥L)
     by_contra hnot
     rw [not_nontrivial_iff_subsingleton] at hnot
     obtain ⟨a, b, hab⟩ := hq.2.2.2
+    have h1 : Subsingleton (↑L ⧸ pPrimeCore 2 ↑L) := Quotient.instSubsingletonQuotient _
+    have h2 : Subsingleton ((↑L ⧸ pPrimeCore 2 ↑L) ⧸ center (↑L ⧸ pPrimeCore 2 ↑L)) :=
+      Quotient.instSubsingletonQuotient _
     exact hab (Subsingleton.elim (a * b) (b * a))
   have hdvd : 2 ∣ Nat.card ↥L := by
     by_contra hnd
@@ -4015,7 +4018,8 @@ private theorem ctl_dc8_sqrt {K : Type} [Group K] [Finite K] (hK : IsDoubleCover
     intro x hx
     show C.ρ x ∈ centralizer ({σ} : Set (Equiv.Perm (Fin 8)))
     rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-    rw [← hk, ← map_mul, ← map_mul, hx]
+    rw [← hk]
+    exact hx.map C.ρ
   have hcz : ∀ y : ↥T, ⁅(y : K), k⁆ ∈ center K := by
     intro y
     rw [← C.ρ_eq_one_iff, map_commutatorElement, hk, commutatorElement_eq_one_iff_mul_comm]

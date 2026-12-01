@@ -75,7 +75,7 @@ theorem inf_centralizer_eq_of_isMulCommutative {S : Subgroup Q} (hS : IsMulCommu
   generalize x * t⁻¹ = c at hc hxc
   subst hxc
   ext u
-  simp only [mem_inf, mem_centralizer_singleton_iff]
+  simp only [mem_inf, mem_centralizer_singleton_iff, Commute, SemiconjBy]
   refine and_congr_right fun huS => ?_
   have huc : u * c = c * u := setLike_mul_comm (s := S) huS hc
   rw [← mul_assoc u c t, huc, mul_assoc c u t, mul_assoc c t u]

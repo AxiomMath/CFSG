@@ -186,7 +186,9 @@ theorem clause_card : Nat.card ↥(XZ (st.ι tE) (zpowers (st.ι g))) = 5 := by
       (((zpowers (st.ι g) ⊔ zpowers (st.ι (conjE tE g))) ⊓ centralizer ({st.ι tE} : Set G) : Subgroup G) :
         Set G) := by
     rw [S_filter (Q := fun y => y ∈ centralizer ({st.ι tE} : Set G))
-      (fun x hx => by rw [st.model.commE_iff (hVXX x hx) c.ht, Subgroup.mem_centralizer_singleton_iff])]
+      (fun x hx => by
+        rw [st.model.commE_iff (hVXX x hx) c.ht, Subgroup.mem_centralizer_singleton_iff,
+          commute_iff_eq])]
     ext y
     rw [Set.mem_ofPred_eq, SetLike.mem_coe, Subgroup.mem_inf, ← c.XX_coe, SetLike.mem_coe]
   rw [FiveStdBase.natCard_eq_of_coe _ hfil.symm, FiveStdBase.natCard_S st.model (V_filter _ hVXX) (hnd.filter _), h9]

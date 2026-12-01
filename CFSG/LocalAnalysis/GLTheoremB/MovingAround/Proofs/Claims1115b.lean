@@ -495,7 +495,7 @@ theorem mem_of_centralizes_of_rank {A : Subgroup G} {a : G} (hA : IsElemAbelian 
     intro y hy
     rw [Subgroup.mem_centralizer_singleton_iff]
     have := congrArg Subtype.val (hF.1.is_comm.comm ⟨y, hy⟩ ⟨a, Subgroup.mem_sup_left haA⟩)
-    simpa using this
+    exact this
   have h4 := CFSG.SectionRank.le_pRank (by norm_num) hFC hF hFcard
   omega
 

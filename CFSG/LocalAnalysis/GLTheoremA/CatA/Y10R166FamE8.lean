@@ -103,7 +103,7 @@ private theorem centralizer_subgroupOf_adjointGroup {K : Type} [Field K]
     Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro h
-    exact ⟨y.2, by simpa using congrArg Subtype.val h⟩
+    exact ⟨y.2, congrArg Subtype.val h⟩
   · rintro ⟨-, h⟩
     exact Subtype.ext h
 

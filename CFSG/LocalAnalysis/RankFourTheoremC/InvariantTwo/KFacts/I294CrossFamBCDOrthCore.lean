@@ -88,17 +88,17 @@ theorem isometry_of_mem_statedOmega (hQ : ⇑Q = Q₀) {g : GL ι K} (hg : g ∈
   exact this
 
 theorem sq_mem_statedOmega (hQ : ⇑Q = Q₀)
-    (hab : CFSG.IsElementaryAbelian 2 (Abelianization (TauCeti.QuadraticMap.orthogonalGroup Q)))
+    (hab : CFSG.IsElementaryAbelian 2 (Group.Abelianization (TauCeti.QuadraticMap.orthogonalGroup Q)))
     {g : GL ι K} (hg : ∀ v, Q₀ ((g : Matrix ι ι K) *ᵥ v) = Q₀ v) : g ^ 2 ∈ StatedOmega Q₀ := by
   have hmem : g ∈ Subgroup.closure {A : GL ι K | ∀ v, Q₀ ((A : Matrix ι ι K) *ᵥ v) = Q₀ v} :=
     Subgroup.subset_closure hg
   rw [closure_isometries_eq_comap hQ, Subgroup.mem_comap] at hmem
   set x : TauCeti.QuadraticMap.orthogonalGroup Q := ⟨toLinEquiv ι K g, hmem⟩ with hx
-  have h1 : Abelianization.of x ^ 2 = 1 :=
+  have h1 : Group.Abelianization.of x ^ 2 = 1 :=
     Monoid.exponent_dvd_iff_forall_pow_eq_one.mp (CFSG.IsElementaryAbelian.exponent_dvd_p 2 _) _
   rw [← map_pow] at h1
   have h1' : x ^ 2 ∈ commutator (TauCeti.QuadraticMap.orthogonalGroup Q) := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     exact h1
   have h2 : toLinEquiv ι K g ^ 2 ∈ ⁅TauCeti.QuadraticMap.orthogonalGroup Q,
       TauCeti.QuadraticMap.orthogonalGroup Q⁆ := by
@@ -115,7 +115,7 @@ theorem sq_mem_statedOmega (hQ : ⇑Q = Q₀)
   simpa using h2
 
 theorem mem_statedOmega_of_pow_eq_one (hQ : ⇑Q = Q₀)
-    (hab : CFSG.IsElementaryAbelian 2 (Abelianization (TauCeti.QuadraticMap.orthogonalGroup Q)))
+    (hab : CFSG.IsElementaryAbelian 2 (Group.Abelianization (TauCeti.QuadraticMap.orthogonalGroup Q)))
     {p : ℕ} (hp2 : Odd p) {g : GL ι K} (hg : ∀ v, Q₀ ((g : Matrix ι ι K) *ᵥ v) = Q₀ v) {k : ℕ}
     (hk : g ^ (p ^ k) = 1) : g ∈ StatedOmega Q₀ := by
   have hodd : Odd (p ^ k) := hp2.pow

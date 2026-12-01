@@ -236,10 +236,10 @@ theorem rsLie_conj_of_mem {g : ModGL Tag.D4 L} (hg : g ∈ subsystemGroup Tag.D4
       exact fun N => (rsLie_gen hi (-c) N).2
   | one =>
     intro N
-    rw [d4A2Mat_one, inv_one, mul_one, one_mul, Units.val_one, Module.End.one_apply]
+    rw [d4A2Mat_one, inv_one, mul_one, one_mul, Units.val_one, one_apply_eq_self]
   | mul g h hg hh ihg ihh =>
     intro N
-    rw [Units.val_mul, Module.End.mul_apply, ihh, ihg, d4A2Mat_mul hh, Matrix.mul_inv_rev]
+    rw [Units.val_mul, mul_apply_eq_comp, ihh, ihg, d4A2Mat_mul hh, Matrix.mul_inv_rev]
     simp only [Matrix.mul_assoc]
 
 theorem rsLie_conj (M : SL(3, L)) (N : Matrix (Fin 3) (Fin 3) L) :

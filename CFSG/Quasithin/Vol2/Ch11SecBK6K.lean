@@ -140,7 +140,7 @@ theorem r2Line_sl3 (hfl : Flag24 L V X T V₁ V₂ n) (hk : KindSL3 L V n) {A : 
     unfold E3.mQuot
     rw [relIndex_eq_card_of_hom (fun w => x w 2) (fun u u' => by simp only [hmul, Pi.add_apply])
       (fun t => (hsurj ![0, 0, t]).imp fun w hw => show x w 2 = t by rw [hw]; rfl) hV₂, hK,
-      padicValNat.prime_pow]
+      Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hu : (![b a₀, c a₀] : Fin 2 → K) ≠ 0 := fun h => by
     rcases h₀ with h' | h'
     · exact h' (by simpa using congrFun h 0)

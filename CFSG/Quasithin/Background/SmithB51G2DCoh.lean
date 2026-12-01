@@ -18,9 +18,8 @@ theorem eq_zero_of_vanish_normal {G : Type*} [Group G] {M : Type*} [AddCommGroup
     (hN : ∀ n ∈ N, h n = 0) (hfix : ∀ m : M, (∀ n ∈ N, μ n m = m) → m = 0) : h = 0 := by
   funext g
   refine hfix _ fun n hn => ?_
-  have hn' : g⁻¹ * n * g ∈ N := by
-    have := Subgroup.Normal.conj_mem ‹N.Normal› n hn g⁻¹
-    simpa using this
+  have hn' : g⁻¹ * n * g ∈ N :=
+    Subgroup.Normal.conj_mem' ‹N.Normal› n hn g
   have h1 := hh n g
   have h2 := hh g (g⁻¹ * n * g)
   rw [hN n hn, zero_add] at h1

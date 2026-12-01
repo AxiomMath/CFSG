@@ -60,7 +60,7 @@ theorem list_prod_units_act_scalar' {R M : Type*} [CommRing R] [AddCommGroup M] 
   induction l with
   | nil => simp
   | cons i l ih =>
-    rw [List.map_cons, List.prod_cons, Units.val_mul, Module.End.mul_apply, ih, map_smul, hg i,
+    rw [List.map_cons, List.prod_cons, Units.val_mul, mul_apply_eq_comp, ih, map_smul, hg i,
       List.map_cons, List.prod_cons, smul_smul, mul_comm]
 
 @[expose] def orbitPairing' (O : Set (Fin τ.rank → ℤ)) (δ : Fin τ.rank → ℤ) : ℤ :=

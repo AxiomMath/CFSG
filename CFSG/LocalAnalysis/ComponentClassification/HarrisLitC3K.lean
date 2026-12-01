@@ -48,7 +48,9 @@ theorem x_alternative_abs {θ : S →* ↥Q} (hθs : Function.Surjective θ) (h�
   have hcw : ∀ n : S, n * t = t * n → ((θ n : ↥Q) : G) ∈ CW := by
     intro n hn
     refine ⟨(θ n).2, mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [hw, ← Subgroup.coe_mul, ← Subgroup.coe_mul, ← map_mul, ← map_mul, hn]
+    rw [hw]
+    change ((θ n : ↥Q) : G) * ((θ t : ↥Q) : G) = ((θ t : ↥Q) : G) * ((θ n : ↥Q) : G)
+    rw [← Subgroup.coe_mul, ← Subgroup.coe_mul, ← map_mul, ← map_mul, hn]
   have hX₁N : X₁ ≤ N₀ := by
     rintro _ ⟨_, ⟨a, rfl⟩, rfl⟩
     exact ⟨_, ⟨⟨bl a, mem_centralizer_singleton_iff.mpr (hbt a)⟩, rfl⟩, rfl⟩

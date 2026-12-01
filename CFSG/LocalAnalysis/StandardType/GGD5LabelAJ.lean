@@ -194,7 +194,7 @@ private theorem lup10aj_Real_mul {G : Type} [Group G] {Bs : Subgroup G} {x y : G
     (h₁ : lup10aj_Real M κ ψ₁ m₁) (h₂ : lup10aj_Real M κ ψ₂ m₂) :
     lup10aj_Real M κ (ψ₁ * ψ₂) (m₁ * m₂) := by
   intro v
-  rw [map_mul, LinearEquiv.mul_apply, h₁, h₂, Matrix.mulVec_mulVec]
+  rw [map_mul, mul_apply_eq_comp, h₁, h₂, Matrix.mulVec_mulVec]
 
 private theorem lup10aj_Real_one {G : Type} [Group G] {Bs : Subgroup G} {x y : G}
     {L H : Subgroup G} (M : GGQTwoAmbModel 3 Bs x y L H)
@@ -284,7 +284,7 @@ private theorem lup10aj_Real_inv {G : Type} [Group G] {Bs : Subgroup G} {x y : G
   have hmul : ∀ w : M.V,
       ggLin (p := 3) M.model ψ (ggLin (p := 3) M.model ψ⁻¹ w) = w := by
     intro w
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     rfl
   have hdet : IsUnit m.det := by
     rw [← Matrix.isUnit_iff_isUnit_det, ← Matrix.mulVec_surjective_iff_isUnit]

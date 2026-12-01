@@ -51,7 +51,7 @@ theorem tightCoverFacts_of_isSporadic_hs
     intro c hc hodd
     have hc' : f.symm c ∈ centralizer ({zbar} : Set (L ⧸ center L)) := by
       have hc2 : c * f zbar = f zbar * c := by
-        have := mem_centralizer_singleton_iff.1 hc
+        have := (mem_centralizer_singleton_iff.1 hc).eq
         simpa [hzdef] using this
       rw [mem_centralizer_singleton_iff]
       apply f.injective
@@ -74,7 +74,7 @@ theorem tightCoverFacts_of_isSporadic_hs
       intro c hc hodd
       have hc' : f.symm c ∈ centralizer ({zbar} : Set (L ⧸ center L)) := by
         have hc2 : c * f zbar = f zbar * c := by
-          have := mem_centralizer_singleton_iff.1 hc
+          have := (mem_centralizer_singleton_iff.1 hc).eq
           simpa [hzdef] using this
         rw [mem_centralizer_singleton_iff]
         apply f.injective

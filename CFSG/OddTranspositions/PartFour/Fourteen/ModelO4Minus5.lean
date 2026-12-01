@@ -127,7 +127,7 @@ private theorem actL_one : actL 1 = LinearMap.id :=
 private theorem actL_mul (g h : Matrix (Fin 2) (Fin 2) F25t) :
     actL (g * h) = actL g * actL h := by
   refine LinearMap.ext fun v => ?_
-  rw [Module.End.mul_apply, actL_apply, actL_apply, actL_apply, Phi_mul,
+  rw [mul_apply_eq_comp, actL_apply, actL_apply, actL_apply, Phi_mul,
     toHerm_ofHerm (isHerm_Phi (isHerm_toHerm v) h)]
 
 private def matOf (g : Matrix (Fin 2) (Fin 2) F25t) : Matrix (Fin 4) (Fin 4) (ZMod 5) :=

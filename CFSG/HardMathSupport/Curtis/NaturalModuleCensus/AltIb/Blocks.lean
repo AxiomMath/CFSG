@@ -362,7 +362,7 @@ theorem exists_fixed_of_trivial_step {p : ℕ} (hp : (p : K) ≠ 0) {g : V →�
     | zero => exact ⟨by simpa using hb, by simp⟩
     | succ j ih =>
       have h1 : g ((g ^ j) b) - (g ^ j) b ∈ A := hstep _ ih.1
-      have h2 : (g ^ (j + 1)) b = g ((g ^ j) b) := by rw [pow_succ', Module.End.mul_apply]
+      have h2 : (g ^ (j + 1)) b = g ((g ^ j) b) := by rw [pow_succ', mul_apply_eq_comp]
       refine ⟨?_, ?_⟩
       · rw [h2]
         have : g ((g ^ j) b) = (g ((g ^ j) b) - (g ^ j) b) + (g ^ j) b := by abel
@@ -382,7 +382,7 @@ theorem exists_fixed_of_trivial_step {p : ℕ} (hp : (p : K) ≠ 0) {g : V →�
     have h1 : g a = ∑ j ∈ Finset.range p, (g ^ (j + 1)) b := by
       rw [ha, map_sum]
       refine Finset.sum_congr rfl fun j _ => ?_
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
     rw [h1, ha, hn, Finset.sum_range_succ, Finset.sum_range_succ' (fun j => (g ^ j) b) n]
     have : (g ^ (n + 1)) b = (g ^ 0) b := by rw [← hn, hpb]; simp
     rw [this]
@@ -419,7 +419,7 @@ theorem fixes_of_chain {p : ℕ} (hp : (p : K) ≠ 0) {g : V →ₗ[K] V} (hg : 
         induction k with
         | zero => simp
         | succ k ihk =>
-          rw [pow_succ', Module.End.mul_apply, ihk, map_add, map_smul, hgu]
+          rw [pow_succ', mul_apply_eq_comp, ihk, map_add, map_smul, hgu]
           have : g v = v + (g v - v) := by abel
           rw [this]
           simp only [add_sub_cancel_left, Nat.cast_succ, add_smul, one_smul]
@@ -497,7 +497,7 @@ theorem mulVecLin_pow_apply (M : Matrix ι ι K) (k : ℕ) (v : ι → K) :
   induction k generalizing v with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ', Module.End.mul_apply, ih, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec,
+    rw [pow_succ', mul_apply_eq_comp, ih, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec,
       ← pow_succ']
 
 theorem mulVecLin_pow_eq_one {M : Matrix ι ι K} {p : ℕ} (h : M ^ p = 1) :

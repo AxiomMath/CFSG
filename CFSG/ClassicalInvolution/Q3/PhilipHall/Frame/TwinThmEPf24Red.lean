@@ -197,8 +197,9 @@ theorem e189_exists_minimal (hT : T4Supply) (c : MinCexQ8 Ω K S R W H) {z t k :
         rw [hm']
         exact (pow_dvd_pow 2 hm3 : 2 ^ 3 ∣ 2 ^ m')
       exact h2.trans h1
-    have h3 : 3 ≤ padicValNat 2 (Nat.card ↥(K ⊓ conjSub t K)) :=
-      (padicValNat_dvd_iff_le Nat.card_pos.ne').mp (by simpa using hdvd)
+    have h3 : 3 ≤ padicValNat 2 (Nat.card ↥(K ⊓ conjSub t K)) := by
+      rw [Nat.padicValNat_def]
+      exact (multiplicity_dvd_iff_le Nat.card_pos.ne').mp (by simpa using hdvd)
     have h4 := (hΩ.omega4 K hK (conjSub t K) hKt (Ne.symm hne)).1
     omega
   have hY₁𝒞 : Y₁ ∈ 𝒞 := ⟨hY₁Y.trans hYH, hKY₁, hclaim⟩

@@ -97,7 +97,7 @@ theorem ambRepF_natDual_map {k k' : Type*} [Field k] [Field k'] (φ : k →+* k'
   have hinv : ((Matrix.SpecialLinearGroup.map φ g)⁻¹ : SL(4, k')) =
       Matrix.SpecialLinearGroup.map φ g⁻¹ := (map_inv _ g).symm
   rw [Matrix.map_apply, ambRepF_apply_natDual, ambRepF_apply_natDual, hinv, map_mul]
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
 
 theorem locMat_swap_intertwines {fs : List FK} (S : LocSpec fs) {k : Type*} [Field k] [CharP k 2]
     (τ : Matrix (Fin (ambDim fs)) (Fin (ambDim fs)) k) (hτ : τ * τ = 1)

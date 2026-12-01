@@ -93,9 +93,8 @@ theorem lin_star_data {F : Type} [Field F] [Finite F] (h2 : (2 : F) ≠ 0) (h4 :
   have hcen : ∀ z : K, z ∈ Subgroup.centralizer ({x} : Set K) ↔
       e' z ∈ Subgroup.centralizer ({tInv} : Set (projectiveSL 3 F)) := by
     intro z
-    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, ← ht, ← map_mul,
-      ← map_mul]
-    exact ⟨fun h => by rw [h], fun h => e'.injective h⟩
+    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, ← ht]
+    exact (commute_map_iff e'.injective).symm
   have hmem : ∀ z : K, z ∈ (blockSub : Subgroup (projectiveSL 3 F)).map (e'.symm : projectiveSL 3 F →* K) ↔
       e' z ∈ (blockSub : Subgroup (projectiveSL 3 F)) := by
     intro z

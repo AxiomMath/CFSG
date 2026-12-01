@@ -27,7 +27,7 @@ theorem omega4_quot_gen (hΩ : HypOmegaGen Ω) (h62 : L6_2On Ω) (X : Subgroup G
           oddCoreOf (K.map (QuotientGroup.mk' X)) ⊓ oddCoreOf (J.map (QuotientGroup.mk' X))) := by
   by_cases heven : 2 ∣ Nat.card ↥(K.map (QuotientGroup.mk' X) ⊓ J.map (QuotientGroup.mk' X))
   swap
-  · rw [padicValNat.eq_zero_of_not_dvd heven]
+  · rw [Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd heven]
     exact ⟨zero_le_one, fun h => absurd h (by norm_num)⟩
   obtain ⟨z, hz⟩ := Sec6Gen.exists_uniqueInvolution hΩ hK
   obtain ⟨t, ht⟩ := Sec6Gen.exists_uniqueInvolution hΩ hJ

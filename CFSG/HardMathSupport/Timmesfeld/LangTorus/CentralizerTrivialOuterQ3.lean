@@ -266,7 +266,8 @@ theorem outer_map_neg_one {K : Type*} [Field K] (ι : K →+* L) :
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.coe_neg,
     Matrix.SpecialLinearGroup.coe_one, Matrix.SpecialLinearGroup.coe_neg,
-    Matrix.SpecialLinearGroup.coe_one, map_neg, map_one]
+    Matrix.SpecialLinearGroup.coe_one, Matrix.map_neg _ ι.map_neg,
+    Matrix.map_one _ ι.map_zero ι.map_one]
 
 theorem outer_three_block_data (hsl : SimplyLacedTag τ) (hq : S.D.q = 3) {a : Fin τ.rank → Lˣ}
     (hT : rootDiagUnit τ a ∈ S.D.torus) (i : KernelComponent (rootCharHom a))

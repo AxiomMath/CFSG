@@ -211,8 +211,8 @@ theorem centralizer_inf_split_of_involution {G : Type} [Group G] [Finite G]
     · intro y hy
       rcases hy with ⟨m, hm, rfl⟩
       refine ⟨(C.ψ m).2, ?_⟩
-      have hm' : φ m * φ x = φ x * φ m := by
-        rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hm]
+      have hm' : Commute (φ m) (φ x) :=
+        (Subgroup.mem_centralizer_singleton_iff.mp hm).map φ
       simpa [hφx, Subgroup.mem_centralizer_singleton_iff] using hm'
     · intro y hy
       rw [Subgroup.mem_inf] at hy
@@ -360,7 +360,7 @@ theorem quotient_centralizer_facts {G : Type} [Group G] [Finite G]
       have hsq' : (š ^ k * i) ^ 2 = 1 := by rw [← hconj]; exact hsq
       have hcomm_iš : Commute i š := by
         apply Subtype.ext
-        simpa using Subgroup.mem_centralizer_singleton_iff.mp i.2
+        exact (Subgroup.mem_centralizer_singleton_iff.mp i.2).eq
       have hcommk : Commute (š ^ k) i := hcomm_iš.symm.zpow_left k
       have hsq2 : (š ^ k) ^ 2 = 1 := by
         have h := hcommk.mul_pow 2
@@ -520,7 +520,7 @@ theorem quotient_centralizer_facts {G : Type} [Group G] [Finite G]
     have hd_comm : d * sM = sM * d :=
       (Subgroup.mem_centralizer_singleton_iff (G := M) (g := sM) (k := d)).mp hd_cent
     have hdG_mem : φ d ∈ CS := by
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       have h := congrArg φ hd_comm
       rw [map_mul, map_mul] at h
       simpa [hφsM] using h

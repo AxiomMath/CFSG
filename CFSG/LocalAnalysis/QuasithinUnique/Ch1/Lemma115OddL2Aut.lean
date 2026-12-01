@@ -77,8 +77,7 @@ theorem conj_mem_psl2FixedRange (σ : F ≃+* F) {y n : PSL(2, F)}
     rw [hB']
     apply Subtype.ext
     ext i j
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-      Matrix.map_apply]
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe]
     exact mem_fixedSubfieldOf.mp (B i j).2
   have hcomm : c⁻¹ * B' = B' * c⁻¹ :=
     (Subgroup.mem_center_iff.mp (Subgroup.inv_mem _ hc) B').symm

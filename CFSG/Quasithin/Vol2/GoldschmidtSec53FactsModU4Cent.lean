@@ -54,7 +54,8 @@ theorem diagonal_mul_sMat_zero (e : Ix → K) (he : ∀ i, e i ≠ 0) (c : K) :
   ext i j
   rw [diagonal_mul, mul_diagonal]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-    (simp [sMat_apply, one_apply, ie1, ie2, if1, if2]; try field_simp)
+    simp [sMat_apply, ie1, ie2, if1, if2]
+  field_simp
 
 theorem exists_norm_eq {r : K} (hr : h.bar r = r) (hr0 : r ≠ 0) : ∃ l : Kˣ, l * h.bar l = r := by
   obtain ⟨l, hl⟩ := h.card_ker_normUnits_and_surjective.2

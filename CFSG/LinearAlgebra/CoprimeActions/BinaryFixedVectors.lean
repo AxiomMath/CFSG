@@ -25,7 +25,7 @@ theorem exists_fixed {H : Type*} [Group H] [Finite H] (hH : IsPGroup 2 H)
       refine Submodule.span_le.mpr ?_
       rintro _ ⟨k, rfl⟩
       show ρ g (ρ k w) ∈ S
-      rw [← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul]
       exact Submodule.subset_span ⟨g * k, rfl⟩
     exact this hu
   have : Finite (Set.range fun g : H => ρ g w) := Set.finite_range _
@@ -38,11 +38,11 @@ theorem exists_fixed {H : Type*} [Group H] [Finite H] (hH : IsPGroup 2 H)
           (by
             ext u
             show ρ g (ρ g⁻¹ (u : V)) = u
-            rw [← Module.End.mul_apply, ← map_mul]; simp)
+            rw [← mul_apply_eq_comp, ← map_mul]; simp)
           (by
             ext u
             show ρ g⁻¹ (ρ g (u : V)) = u
-            rw [← Module.End.mul_apply, ← map_mul]; simp)
+            rw [← mul_apply_eq_comp, ← map_mul]; simp)
       map_one' := by ext u; simp
       map_mul' := fun a b => by ext u; simp }
   have hσ : ∀ g (u : S), ((σ g u : S) : V) = ρ g u := fun _ _ => rfl

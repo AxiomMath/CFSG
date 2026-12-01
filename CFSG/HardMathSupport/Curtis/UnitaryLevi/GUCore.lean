@@ -25,7 +25,7 @@ theorem eq_zero_of_mem_line_component {a : K[X]} (ha : a ∈ primaryFactors (x :
   by_contra hw0
   have hle : primaryComponent (x : Module.End K V) a ≤ W := by
     intro v hv
-    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (⟨w, hwa⟩ :
+    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨w, hwa⟩ :
       primaryComponent (x : Module.End K V) a) (fun h0 => hw0 (congrArg Subtype.val h0))).mp
         hline ⟨v, hv⟩
     have : c • w = v := congrArg Subtype.val hc

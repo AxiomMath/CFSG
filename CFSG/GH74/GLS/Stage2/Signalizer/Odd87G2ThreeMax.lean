@@ -136,7 +136,7 @@ end Core
 section Exceptional
 
 
-theorem finiteReeAut_xElement [CharP (ZMod 3) ReeTag.G2.prime] (i : Fin Tag.G2.rank) (c : ZMod 3) :
+theorem finiteReeAut_xElement (i : Fin Tag.G2.rank) (c : ZMod 3) :
     (ReeTag.G2.finiteReeAut (ZMod 3) 0 : MulAut G3) (xElement i c) =
       xElement (ReeTag.G2.perm i) (c ^ ReeTag.G2.exponent i) := by
   have h : ReeTag.G2.finiteReeAut (ZMod 3) 0 = ReeTag.G2.finiteExceptionalAut (ZMod 3) := by
@@ -144,7 +144,7 @@ theorem finiteReeAut_xElement [CharP (ZMod 3) ReeTag.G2.prime] (i : Fin Tag.G2.r
   rw [h]
   exact ReeTag.finiteExceptionalAut_xElement (t := ReeTag.G2) (K := ZMod 3) i c
 
-theorem finiteReeAut_yElement [CharP (ZMod 3) ReeTag.G2.prime] (i : Fin Tag.G2.rank) (c : ZMod 3) :
+theorem finiteReeAut_yElement (i : Fin Tag.G2.rank) (c : ZMod 3) :
     (ReeTag.G2.finiteReeAut (ZMod 3) 0 : MulAut G3) (yElement i c) =
       yElement (ReeTag.G2.perm i) (c ^ ReeTag.G2.exponent i) := by
   have h : ReeTag.G2.finiteReeAut (ZMod 3) 0 = ReeTag.G2.finiteExceptionalAut (ZMod 3) := by
@@ -155,7 +155,7 @@ theorem finiteReeAut_yElement [CharP (ZMod 3) ReeTag.G2.prime] (i : Fin Tag.G2.r
 theorem pow_exponent (i : Fin Tag.G2.rank) (c : ZMod 3) : c ^ ReeTag.G2.exponent i = c := by
   rcases fin_rank_cases i with rfl | rfl <;> revert c <;> decide
 
-theorem finiteReeAut_gens [CharP (ZMod 3) ReeTag.G2.prime] : ∀ k < 8,
+theorem finiteReeAut_gens : ∀ k < 8,
     (ReeTag.G2.finiteReeAut (ZMod 3) 0 : MulAut G3).toMonoidHom (gensG k) =
       gensG Certificates.G2ThreeMax.outerInput.sigma[k]! := by
   intro k hk
@@ -169,7 +169,7 @@ theorem finiteReeAut_gens [CharP (ZMod 3) ReeTag.G2.prime] : ∀ k < 8,
   · exact (finiteReeAut_yElement i1 _).trans (by rw [pow_exponent]; rfl)
   · exact (finiteReeAut_yElement i1 _).trans (by rw [pow_exponent]; rfl)
 
-theorem g3_outer_coatom [CharP (ZMod 3) ReeTag.G2.prime] :
+theorem g3_outer_coatom :
     IsCoatom (fixSub (ReeTag.G2.finiteReeAut (ZMod 3) 0 : MulAut G3)) := by
   have hcoatom := Certificates.certificate5182.1 ρG
     (ReeTag.G2.finiteReeAut (ZMod 3) 0 : MulAut G3).toMonoidHom gensG closure_gensG hρ_gens

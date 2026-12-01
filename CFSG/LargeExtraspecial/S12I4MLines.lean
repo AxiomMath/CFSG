@@ -31,12 +31,12 @@ theorem apply_mem_line_tauI (χ : PG 4 →* S.O) {k i : Fin 45} {v : S.Qt}
   obtain ⟨w, rfl⟩ := mem_commSpace.mp hv
   set E := (χ (pt k) : S.Qt ≃ₗ[ZMod 2] S.Qt)
   have hEE : ∀ x, E (E x) = x := fun x => by
-    rw [← LinearEquiv.mul_apply, coe_mul_self χ k]
+    rw [← mul_apply_eq_comp, coe_mul_self χ k]
     rfl
   have e : (χ (pt (tauI k i)) : S.Qt ≃ₗ[ZMod 2] S.Qt) = E * (χ (pt i) : _) * E := by
     rw [← pt_mul_mul, map_mul, map_mul, Subgroup.coe_mul, Subgroup.coe_mul]
   have key := sub_mem_commSpace (E * (χ (pt i) : S.Qt ≃ₗ[ZMod 2] S.Qt) * E) (E w)
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hEE] at key
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hEE] at key
   unfold line
   rw [e, map_sub]
   exact key
@@ -46,7 +46,7 @@ theorem line_tauI_le (χ : PG 4 →* S.O) (k i : Fin 45) :
   intro v hv
   set E := (χ (pt k) : S.Qt ≃ₗ[ZMod 2] S.Qt)
   have hEE : E (E v) = v := by
-    rw [← LinearEquiv.mul_apply, coe_mul_self χ k]
+    rw [← mul_apply_eq_comp, coe_mul_self χ k]
     rfl
   have h1 : E v ∈ line χ i := by
     have := apply_mem_line_tauI χ (k := k) hv

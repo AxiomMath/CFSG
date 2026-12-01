@@ -43,7 +43,7 @@ theorem Shift.mono {s t : ℤ} {φ : Module.End k (Fin d →₀ k)} (h : t ≤ s
 
 theorem Shift.mul {s t : ℤ} {φ ψ : Module.End k (Fin d →₀ k)} (hφ : Shift dg s φ)
     (hψ : Shift dg t ψ) : Shift dg (s + t) (φ * ψ) := fun m w hw => by
-  rw [Module.End.mul_apply]
+  rw [mul_apply_eq_comp]
   have := hφ _ _ (hψ m w hw)
   rwa [show m + t + s = m + (s + t) by ring] at this
 
@@ -327,7 +327,7 @@ theorem rootOp_eq_zero_of_lead (hc0 : 0 < τ.cartan.det)
   have hF := D.isGrading_fgrade f μ t γ hwt
   have hφt := apply_eq_zero_of_mem_filt hφ (b := t) (by rw [hF]; nlinarith)
   have hfix := hv _ haA
-  simp only [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, hfix, sub_self,
+  simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, hfix, sub_self,
     zero_sub, Finsupp.neg_apply, Finsupp.smul_apply, smul_eq_mul, neg_eq_zero, hcoef] at hφt
   exact mul_ne_zero hc (mul_ne_zero (isSign_ne_zero hε) hμ) hφt
 

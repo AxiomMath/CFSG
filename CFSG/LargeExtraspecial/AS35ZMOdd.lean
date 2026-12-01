@@ -101,18 +101,18 @@ theorem torus_data_ZM :
   have hb := (S.rhoL_typeA_ZM hS ht htM).2.2.1
   have h3' := S.rhoL_mul_pow_three_ZM hrM htM h3
   have hbr := AS35ZM.braid_of_pow_three ha hb h3'
-  refine ⟨fun v => by rw [← LinearEquiv.mul_apply, ha]; rfl, fun v => ?_, fun v => ?_,
+  refine ⟨fun v => by rw [← mul_apply_eq_comp, ha]; rfl, fun v => ?_, fun v => ?_,
     fun v => ?_, (S.commSpace_rt_ZM hS hr ht hrM htM h3).2.2.1.le⟩
-  · simp only [LinearEquiv.mul_apply]
+  · simp only [mul_apply_eq_comp]
     have e := congrArg (fun f : S.Qt ≃ₗ[ZMod 2] S.Qt => f v) hbr
-    simp only [LinearEquiv.mul_apply] at e
+    simp only [mul_apply_eq_comp] at e
     rw [e]
     have e2 : ∀ w, S.rhoL hrM (S.rhoL hrM w) = w := fun w => by
-      rw [← LinearEquiv.mul_apply, ha]; rfl
+      rw [← mul_apply_eq_comp, ha]; rfl
     rw [e2]
-  · simp only [LinearEquiv.mul_apply, hbJ, haJ]
+  · simp only [mul_apply_eq_comp, hbJ, haJ]
   · have e : ((S.rhoL hrM * S.rhoL htM) ^ 3) v = v := by rw [h3']; rfl
-    simpa only [pow_succ, pow_zero, one_mul, LinearEquiv.mul_apply] using e
+    simpa only [pow_succ, pow_zero, one_mul, mul_apply_eq_comp] using e
 
 theorem cube_on_commSpace_ZM :
     ∀ w ∈ commSpace (S.rhoL hrM * S.rhoL htM), σ (σ (σ w)) = w := by
@@ -143,7 +143,7 @@ theorem mbarOddHyp_ZM (hS : S.SixHyp) (h65 : S.SixFiveConcl) {r t : G} (hr : r �
   have hσg : ∀ v, σL ((S.rhoL hrM * S.rhoL htM) v) = (S.rhoL hrM * S.rhoL htM) (σL v) := by
     intro v
     have e := congrArg (fun w : S.O => (w : S.Qt ≃ₗ[ZMod 2] S.Qt) v) hσx
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply] at e
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp] at e
     rw [← hx]
     exact e
   have hσC' : ∀ v ∈ fixSpace (S.rhoL hrM * S.rhoL htM), σL v = v := by
@@ -162,7 +162,7 @@ theorem mbarOddHyp_ZM (hS : S.SixHyp) (h65 : S.SixFiveConcl) {r t : G} (hr : r �
         omega
       obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
       have hJv : J v ∈ fixSpace (S.rhoL hrM * S.rhoL htM) := by
-        rw [mem_fixSpace, LinearEquiv.mul_apply] at hv ⊢
+        rw [mem_fixSpace, mul_apply_eq_comp] at hv ⊢
         rw [hbJ, haJ, hv]
       have e1 := h v
       rw [hσC' _ hJv, hσC' _ hv] at e1
@@ -177,7 +177,7 @@ theorem mbarOddHyp_ZM (hS : S.SixHyp) (h65 : S.SixFiveConcl) {r t : G} (hr : r �
       htop ▸ Submodule.mem_top
     obtain ⟨w, hw, c, hc, rfl⟩ := Submodule.mem_sup.1 hv
     have e : ((σ ^ 3 : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (w + c) = σL (σL (σL (w + c))) := by
-      simp only [pow_succ, pow_zero, one_mul, Subgroup.coe_mul, LinearEquiv.mul_apply, hσL]
+      simp only [pow_succ, pow_zero, one_mul, Subgroup.coe_mul, mul_apply_eq_comp, hσL]
     rw [e, map_add, map_add, map_add, hW w hw, hσC' c hc, hσC' c hc, hσC' c hc]
     rfl
   have hdvd := orderOf_dvd_of_pow_eq_one hcube

@@ -350,8 +350,8 @@ theorem s168e3_sl_three_orbit_three_parabolic
           _ = ((H.map (MulAut.conj g).toMonoidHom).map
                 (MulAut.conj g⁻¹).toMonoidHom) := by rw [hFOf i]
           _ = H := by
-            change g⁻¹ • (g • H) = H
-            exact TauCeti.conj_inv_smul_smul g H
+            rw [Subgroup.map_conj_map_conj, inv_mul_cancel, map_one]
+            exact Subgroup.map_id H
       have hinner : (H.map (MulAut.conj g).toMonoidHom).map
           (MulAut.conj τ).toMonoidHom = H.map (MulAut.conj (τ * g)).toMonoidHom :=
         Subgroup.map_conj_map_conj H g τ

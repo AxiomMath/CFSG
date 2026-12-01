@@ -62,6 +62,7 @@ theorem centralizes_of_cover {u : G} {M Θ L₁ : Subgroup G}
   have hσC : ∀ a ∈ C', σ a ∈ C' := by
     intro a ha
     rw [hC', Subgroup.mem_centralizer_singleton_iff] at ha ⊢
+    simp only [Commute, SemiconjBy] at ha ⊢
     rw [← hσy, ← map_mul, ← map_mul, ha]
   have hσS : ∀ s' ∈ S, σ s' ∈ S := by
     intro s' hs'

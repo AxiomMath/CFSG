@@ -81,7 +81,7 @@ private theorem nlpKerLe {F : Type} [Field F] (N M : (Fin 2 → F) →ₗ[F] (Fi
   have hw0' : w ≠ 0 := fun h => hw0 (Subtype.ext h)
   have hspan : ∀ y ∈ LinearMap.ker N, ∃ c : F, c • w = y := by
     intro y hy
-    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (⟨w, hw⟩ : LinearMap.ker N)
+    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨w, hw⟩ : LinearMap.ker N)
       (fun h => hw0' (congrArg Subtype.val h))).mp hfin ⟨y, hy⟩
     exact ⟨c, congrArg Subtype.val hc⟩
   have hNw : N w = 0 := LinearMap.mem_ker.mp hw

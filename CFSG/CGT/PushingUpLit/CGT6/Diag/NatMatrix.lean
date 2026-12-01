@@ -15,7 +15,7 @@ abbrev Mg (F : Type*) [Field F] : Type _ := Multiplicative (Matrix (Fin 2) (Fin 
 theorem hom_trivial_of_perfect {Γ M : Type*} [Group Γ] [Group.IsPerfect Γ] [CommGroup M]
     (f : Γ →* M) (g : Γ) : f g = 1 := by
   have : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have : Subsingleton f.range := inferInstance
+  have : Subsingleton f.range := Group.IsPerfect.subsingleton_of_isMulCommutative
   have h : (⟨f g, g, rfl⟩ : f.range) = 1 := Subsingleton.elim _ _
   exact congrArg Subtype.val h
 

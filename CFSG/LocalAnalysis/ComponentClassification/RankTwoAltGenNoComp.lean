@@ -32,7 +32,7 @@ theorem notMem_commutator_of_mem_center {H : Subgroup X} (hH : IsMulCommutative 
     rw [mul_assoc, ← (Subgroup.mem_center_iff.mp (pow_mem hzc k) g₀), ← mul_assoc,
       inv_mul_cancel, one_mul]
   have hker : z ∈ (MonoidHom.transfer ϕ).ker :=
-    Abelianization.commutator_subset_ker (MonoidHom.transfer ϕ) hzX
+    Group.Abelianization.commutator_le_ker (MonoidHom.transfer ϕ) hzX
   rw [MonoidHom.mem_ker, htr] at hker
   exact hz1 (eq_one_of_pow_odd hz2 hodd (congrArg Subtype.val hker))
 
@@ -115,7 +115,7 @@ theorem le_of_index_two_of_perfect (hX : commutator X = ⊤) {H W : Subgroup X} 
     · intro h1
       calc g₀⁻¹ * h ^ k * g₀ * (g₀⁻¹ * h ^ k * g₀) = g₀⁻¹ * (h ^ k * h ^ k) * g₀ := by group
         _ = 1 := by rw [h1]; group
-  have hle := Abelianization.commutator_subset_ker (MonoidHom.transfer ϕ)
+  have hle := Group.Abelianization.commutator_le_ker (MonoidHom.transfer ϕ)
   rw [hX] at hle
   have hker := hle (mem_top h)
   rw [MonoidHom.mem_ker, htr, ← map_pow, hϕ, QuotientGroup.mk'_apply,

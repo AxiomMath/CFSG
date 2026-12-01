@@ -221,7 +221,7 @@ theorem padicValNat_three_parameter_nine_orders :
       (by norm_num) (by norm_num),
     ParameterNineNonregular.padicValNat_eq_of_eq_pow_mul (a := 800) Nat.prime_three
       (by norm_num) (by norm_num),
-    padicValNat.eq_zero_of_not_dvd (by norm_num)⟩
+    (by rw [Nat.padicValNat_def]; exact multiplicity_eq_zero_of_not_dvd (by norm_num))⟩
 
 theorem stationary_all_prime_parameter_nine_with_nontrivial_odd_core_is_regular_of_confinement
     (hconfine : StationaryConfinementStatement) (hfixed : StationaryFixedFactorStatement)

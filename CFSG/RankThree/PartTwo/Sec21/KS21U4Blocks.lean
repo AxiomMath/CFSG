@@ -43,8 +43,8 @@ theorem commute_of_mem_centralizer {g t : GL (Fin 4) F}
 
 theorem inSubgroup_perfectResidual_le_commutator {G : Type} [Group G] (X : Subgroup G) :
     inSubgroup perfectResidual X ≤ ⁅X, X⁆ := by
-  have h1 : perfectResidual X ≤ derivedSeries X 1 := iInf_le _ 1
-  rw [derivedSeries_one] at h1
+  have h1 : perfectResidual X ≤ Subgroup.derivedSeries X 1 := iInf_le _ 1
+  rw [Subgroup.derivedSeries_one] at h1
   calc inSubgroup perfectResidual X = (perfectResidual X).map X.subtype := rfl
     _ ≤ (commutator X).map X.subtype := Subgroup.map_mono h1
     _ = ⁅X, X⁆ := by

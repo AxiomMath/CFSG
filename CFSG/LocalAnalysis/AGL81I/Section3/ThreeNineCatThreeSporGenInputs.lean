@@ -45,7 +45,7 @@ theorem four_le_pRank_of_fi22Cover
     4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup L) := by
   have : IsSimpleGroup (L ⧸ Subgroup.center L) := hL.2.1
   have : IsSimpleGroup SporadicName.Fi22.Group := φ.symm.isSimpleGroup
-  obtain ⟨b⟩ := CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_Fi22
+  obtain ⟨b⟩ := CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_Fi22 (inferInstance)
   let ψ₁ : CFSG.Blueprint.NativeSporadic.Carrier .Fi22 ≃* CFSG.Blueprint.NativeSporadic.Fi22 :=
     MulEquiv.refl _
   let ψ₂ : CFSG.Blueprint.NativeSporadic.Fi22 ≃*

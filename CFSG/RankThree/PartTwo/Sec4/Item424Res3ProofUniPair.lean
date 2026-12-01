@@ -73,7 +73,7 @@ variable (h : UnitaryFieldData p f K)
   ⟨GeneralLinearGroup.mkOfDetNeZero !![0, 0, 1; 1, 0, 0; 0, 1, 0] (by simp [det_fin_three]),
     (mem_unitarySU_iff h).mpr ⟨by simp [det_fin_three], by
       ext i j
-      fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]⟩⟩
+      fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]⟩⟩
 
 theorem coe_cycU :
     ((cycU h : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = !![0, 0, 1; 1, 0, 0; 0, 1, 0] :=
@@ -83,7 +83,7 @@ theorem cycU_pow_three : cycU h ^ 3 = 1 := by
   apply su_ext
   rw [coe_su_pow, coe_cycU, pow_three]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
 
 variable {h}
 
@@ -104,7 +104,7 @@ variable {h}
       change ((diagonal ![ω, ω ^ 2, 1]).map h.bar)ᵀ * diagonal ![ω, ω ^ 2, 1] = 1
       have h2 : h.bar ω ^ 2 * ω ^ 2 = 1 := by rw [← mul_pow, hωb, one_pow]
       ext i j
-      fin_cases i <;> fin_cases j <;> simp [mul_apply, diagonal, hωb, h2]⟩⟩
+      fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, diagonal, hωb, h2]⟩⟩
 
 theorem coe_dgU {ω : K} (hω : ω ^ 3 = 1) (hωb : h.bar ω * ω = 1) :
     ((dgU hω hωb : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = diagonal ![ω, ω ^ 2, 1] :=
@@ -123,7 +123,7 @@ theorem coe_dgU {ω : K} (hω : ω ^ 3 = 1) (hωb : h.bar ω * ω = 1) :
       ring, by
       change ((scalar (Fin 3) ω).map h.bar)ᵀ * scalar (Fin 3) ω = 1
       ext i j
-      fin_cases i <;> fin_cases j <;> simp [mul_apply, scalar_apply, diagonal, hωb]⟩⟩
+      fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, scalar_apply, diagonal, hωb]⟩⟩
 
 theorem scU_mem_center {ω : K} (hω : ω ^ 3 = 1) (hωb : h.bar ω * ω = 1) :
     scU hω hωb ∈ Subgroup.center (unitarySU p f K 3) := by
@@ -180,7 +180,7 @@ theorem dgU_mul_cycU {ω : K} (hω : ω ^ 3 = 1) (hωb : h.bar ω * ω = 1) :
       change ((!![1 + a, a, a; a, 1 + a, a; a, a, 1 + a] : Matrix (Fin 3) (Fin 3) K).map h.bar)ᵀ *
         !![1 + a, a, a; a, 1 + a, a; a, a, 1 + a] = 1
       ext i j
-      fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, ha] <;>
+      fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three, ha] <;>
         linear_combination (-a ^ 2) * h3⟩⟩
 
 theorem coe_tvU (h3 : (3 : K) = 0) {a : K} (ha : h.bar a = -a) :
@@ -192,7 +192,7 @@ theorem tvU_pow_three (h3 : (3 : K) = 0) {a : K} (ha : h.bar a = -a) : tvU h3 ha
   apply su_ext
   rw [coe_su_pow, coe_tvU, pow_three]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three] <;>
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three] <;>
     linear_combination (a + 3 * a ^ 2 + 3 * a ^ 3) * h3
 
 theorem cycU_mul_tvU (h3 : (3 : K) = 0) {a : K} (ha : h.bar a = -a) :
@@ -200,7 +200,7 @@ theorem cycU_mul_tvU (h3 : (3 : K) = 0) {a : K} (ha : h.bar a = -a) :
   apply su_ext
   rw [coe_su_mul, coe_su_mul, coe_tvU, coe_cycU]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
 
 theorem false_of_isType424_su_two {X : Type} [Group X] [Finite X] (hT : Sec11.IsType424 X)
     (hQ : IsQuasisimple X) (hq : 2 < p ^ f) {ω : K} (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1)
@@ -233,7 +233,7 @@ theorem false_of_isType424_su_three {X : Type} [Group X] [Finite X] (hT : Sec11.
   · exact ⟨0, 1, by simp [coe_cycU], by simpa [coe_tvU] using ha0⟩
   · refine ⟨1, 0, ?_, by simpa [coe_tvU] using ha0⟩
     rw [coe_su_pow, coe_cycU]
-    simp [pow_two, mul_apply, Fin.sum_univ_three]
+    simp [pow_two]
 
 theorem su3_mod_eq_one_of_isType424 (hU : UnitaryFieldData p f K) (hq : 2 < p ^ f) {X : Type}
     [Group X] [Finite X]

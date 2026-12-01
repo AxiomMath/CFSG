@@ -55,7 +55,7 @@ theorem comap_centralizer_map_eq {H : Type*} [Group H] (Z : Subgroup H) [Z.Norma
     have hφker : φ.ker = ⊤ :=
       le_antisymm le_top (by
         rw [← hA.commutator_eq_top]
-        exact Abelianization.commutator_subset_ker φ)
+        exact Group.Abelianization.commutator_le_ker φ)
     have hφone (a : ↥A) : φ a = 1 := by
       have : a ∈ φ.ker := by rw [hφker]; trivial
       rwa [MonoidHom.mem_ker] at this

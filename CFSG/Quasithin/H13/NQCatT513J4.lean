@@ -133,14 +133,14 @@ theorem index_of_le_M3
     have hxle : x ≤ 56 := Nat.le_of_dvd (by norm_num) hxg
     exact h56 (by nlinarith)
 
-theorem index_of_solvable_J [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
+theorem index_of_solvable_J (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     {Z : Subgroup J}
     (hPZ : P0 ≤ Z) (hZs : Group.IsSolvable ↥Z) {m : ℕ} (hm : Nat.card ↥Z = m * Nat.card ↥P0) :
     m = 1 ∨ 3 ∣ m := by
   have hF := j4Facts
   rw [card_P0 hF.mat hF] at hm
   have hHj : Z ≤ Hj → m = 1 ∨ 3 ∣ m := fun hZH => by
-    rcases KGT3J4.card_of_le_Hj hPZ hZH with h | ⟨j, hj, hc⟩
+    rcases KGT3J4.card_of_le_Hj hM24Lat hPZ hZH with h | ⟨j, hj, hc⟩
     · rw [h, card_Hj hF] at hm
       have : m = 239085 := by omega
       rw [this]
@@ -161,15 +161,15 @@ theorem index_of_solvable_J [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
       norm_num
   · exact index_of_le_M3 h hZs hm
 
-theorem cycOddPerm_j4Grp [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
+theorem cycOddPerm_j4Grp (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
     CycOddPerm ↥J fun _ => False :=
   cycOddPerm_of_solvable_overgroups isSylowTwoOf_P0 fun _ hPZ hZs _ hm =>
-    index_of_solvable_J hPZ hZs hm
+    index_of_solvable_J hM24Lat hPZ hZs hm
 
-theorem cycOddPerm_j4 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
+theorem cycOddPerm_j4 (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
     CycOddPerm (CFSG.Blueprint.NativeSporadic.Carrier .J4) fun _ => False := by
   have e : CFSG.Blueprint.NativeSporadic.Carrier .J4 ≃* ↥J := seedEquiv j4Facts.mat
   exact @CycOddPerm.of_equiv ↥J (CFSG.Blueprint.NativeSporadic.Carrier .J4) _ _ _ _ e.symm
-    cycOddPerm_j4Grp
+    (cycOddPerm_j4Grp hM24Lat)
 
 end CFSG.Quasithin.H13.NQCat.T513P

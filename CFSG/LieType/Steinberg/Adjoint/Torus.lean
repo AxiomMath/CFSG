@@ -49,14 +49,14 @@ variable (K) in
   mul_mem' {g h} := by
     rintro ⟨t, ht, hg⟩ ⟨u, hu, hh⟩
     refine ⟨t * u, by simp [ht, hu], fun b => ?_⟩
-    rw [map_mul, Module.End.mul_apply, hh, map_smul, hg, smul_smul, wtChar_mul, Units.val_mul,
+    rw [map_mul, mul_apply_eq_comp, hh, map_smul, hg, smul_smul, wtChar_mul, Units.val_mul,
       mul_comm]
   one_mem' := ⟨fun _ => 1, rfl, fun b => by simp [wtChar_one]⟩
   inv_mem' {g} := by
     rintro ⟨t, ht, hg⟩
     refine ⟨t⁻¹, by simp [ht], fun b => ?_⟩
     have h1 : endHom K g (endHom K g⁻¹ (Finsupp.single b 1)) = Finsupp.single b 1 := by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     have h2 : endHom K g (((wtChar t⁻¹ (labelWt τ b) : Kˣ) : K) • Finsupp.single b 1) =
         Finsupp.single b 1 := by
       rw [map_smul, hg, smul_smul, wtChar_inv, ← Units.val_mul, inv_mul_cancel, Units.val_one,
@@ -64,8 +64,8 @@ variable (K) in
     have hinj : Function.Injective (endHom K g) := by
       intro x y hxy
       have := congrArg (endHom K g⁻¹) hxy
-      rwa [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-        Module.End.one_apply, Module.End.one_apply] at this
+      rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+        one_apply_eq_self, one_apply_eq_self] at this
     exact hinj (h1.trans h2.symm)
 
 theorem torus_le_charSub {i j : Fin τ.rank} (hij : j ≠ i) : torus K j ≤ charSub K i := by

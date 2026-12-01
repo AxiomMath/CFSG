@@ -16,7 +16,7 @@ open CFSG.Sporadic.Schreier.Co3 CFSG.HardMathSupport.Timmesfeld.SporadicBalance.
 @[expose] noncomputable def CA : Subgroup (Equiv.Perm (Fin 276)) := centralizer {xA} ⊓ co3P
 
 theorem mem_CA {g : Equiv.Perm (Fin 276)} : g ∈ CA ↔ g * xA = xA * g ∧ g ∈ co3P := by
-  rw [CA, Subgroup.mem_inf, mem_centralizer_singleton_iff]
+  rw [CA, Subgroup.mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem fix_CA {g : Equiv.Perm (Fin 276)} (hg : g ∈ CA) {r : Fin 276} (hr : xA r = r) :
     xA (g r) = g r := by

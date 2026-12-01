@@ -134,7 +134,7 @@ theorem sectionalTwoRankLE_adjointGroup_G2
       have hcomm : (⟨p, hp⟩ : P) * z0 = z0 * (⟨p, hp⟩ : P) :=
         Subgroup.mem_center_iff.1 z0.2 (⟨p, hp⟩ : P)
       have hmap := congrArg (fun w : P => (w : ModGL .G2 K)) hcomm
-      simpa [ht_def] using hmap
+      simpa [ht_def, commute_iff_eq] using hmap
     obtain ⟨s, hs, hsP⟩ := hYA8 (P.subgroupOf (Y.subgroupOf (adjointGroup .G2 K)))
       hP.comap_subtype
     refine ⟨s.image (Subgroup.subtype (Y.subgroupOf (adjointGroup .G2 K))),

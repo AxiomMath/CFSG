@@ -225,7 +225,7 @@ theorem index_eq_four {W : Type} [CommGroup W] [Finite W] {d : ℕ} (hW : Nat.ca
   have hdvd : H.index ∣ 2 ^ d := hW ▸ Subgroup.index_dvd_card H
   obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
   unfold rkIdx at h
-  rw [hk, padicValNat.prime_pow] at h
+  rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at h
   rw [hk, h]
   norm_num
 

@@ -159,10 +159,10 @@ theorem res823L3_holds (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
       (one_lt_qOf_82 hV (ch82I (fsuV T I) h) (not_isFFModule_of_hyp702 hyp hV hNM))
     have hrkA8 : rk ↥(autI hV (ch82A (fsuV T I) h)) = 2 * (4 * m) := by
       unfold rk
-      rw [hAc, padicValNat.prime_pow]
+      rw [hAc, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     have hZq : mQuot (fsuV T I) (ch82ZI (fsuV T I) h) = 3 * (4 * m) := by
       unfold mQuot
-      rw [hZc, padicValNat.prime_pow]
+      rw [hZc, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     have hAL := hL6 _ hAbM hAel2 (by omega)
     have h5 := hL3 _ hAbM hAel2 (Or.inr ⟨hAL, by omega⟩)
     omega

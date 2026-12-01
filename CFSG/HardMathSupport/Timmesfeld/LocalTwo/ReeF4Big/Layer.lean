@@ -169,7 +169,8 @@ theorem plane_layer_dvd (_ha : 1 ≤ a) (_hK : Nat.card K = 2 ^ (2 * a + 1)) (hp
       simpa using h
   set y := P.Ψ (planeElt hξ s t) with hy
   have hyC : y ∈ Subgroup.centralizer ({P.Ψ z} : Set (ReeTag.F4.reeGamma K a)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, hy, ← map_mul, ← map_mul, mul_comm]
+    rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, hy, ← map_mul, ← map_mul,
+      mul_comm]
   rw [← hsup] at hyC
   obtain ⟨α, hα, s', hs', hαs⟩ := mem_sup_of_commute' hcAS hyC
   have hy1 : y ^ p = 1 := by

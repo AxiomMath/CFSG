@@ -106,14 +106,14 @@ theorem torusRootChar_ne_zero {h : ModGL τ K} (hh : h ∈ diagonalGroup) (α : 
 
 theorem torusRootChar_one (α : Fin τ.rank → ℤ) : torusRootChar (1 : ModGL τ K) α = 1 := by
   by_cases hα : IsRoot τ α
-  · exact torusRootChar_eq_of_apply hα (by rw [Units.val_one, Module.End.one_apply, one_smul])
+  · exact torusRootChar_eq_of_apply hα (by rw [Units.val_one, one_apply_eq_self, one_smul])
   · exact torusRootChar_of_not_isRoot 1 hα
 
 theorem torusRootChar_mul {h h' : ModGL τ K} (hh : h ∈ diagonalGroup) (hh' : h' ∈ diagonalGroup)
     (α : Fin τ.rank → ℤ) : torusRootChar (h * h') α = torusRootChar h α * torusRootChar h' α := by
   by_cases hα : IsRoot τ α
   · refine torusRootChar_eq_of_apply hα ?_
-    rw [Units.val_mul, Module.End.mul_apply, apply_rootVec_of_mem_diagonalGroup hh' hα, map_smul,
+    rw [Units.val_mul, mul_apply_eq_comp, apply_rootVec_of_mem_diagonalGroup hh' hα, map_smul,
       apply_rootVec_of_mem_diagonalGroup hh hα, smul_smul, mul_comm]
   · rw [torusRootChar_of_not_isRoot _ hα, torusRootChar_of_not_isRoot _ hα,
       torusRootChar_of_not_isRoot _ hα, one_mul]
@@ -234,9 +234,9 @@ theorem supportedTorusHom_eq_one_iff
             Finset.prod_congr rfl fun i _ => Finset.prod_zpow _ _ _
         _ = 1 := by simp only [h, one_zpow, Finset.prod_const_one]
     refine Units.ext (rootModule_end_ext (fun k => ?_) (fun α hα => ?_))
-    · rw [Units.val_one, Module.End.one_apply]
+    · rw [Units.val_one, one_apply_eq_self]
       exact (torusGroup_le_diagonalGroup hH).1 k
     · rw [apply_rootVec_of_mem_torusGroup hH hα, torusRootChar_supportedTorusHom J a hα, hprod,
-        Units.val_one, one_smul, Units.val_one, Module.End.one_apply]
+        Units.val_one, one_smul, Units.val_one, one_apply_eq_self]
 
 end CFSG.LieType.Chevalley

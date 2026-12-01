@@ -226,7 +226,7 @@ theorem wtProj_mem (a : Fin 4 → ZMod (Nat.card Kˣ)) (x : X) :
     intro t
     rw [map_smul]
     congr 1
-    rw [← Module.End.mul_apply, ← map_mul, map_mul (f := D.h)]
+    rw [← mul_apply_eq_comp, ← map_mul, map_mul (f := D.h)]
   simp only [hterm]
   have h1 : (∑ t : Fin 4 → Kˣ, ((wtChar a t)⁻¹ : K) • ρ (D.h (s * t)) x) =
       ∑ u : Fin 4 → Kˣ, ((wtChar a (s⁻¹ * u))⁻¹ : K) • ρ (D.h u) x := by
@@ -302,7 +302,7 @@ theorem wtProj_comm_h (a : Fin 4 → ZMod (Nat.card Kˣ)) (t : Fin 4 → Kˣ) :
   simp only [LinearMap.comp_apply, wtProj_apply, map_sum, map_smul]
   refine Finset.sum_congr rfl fun u _ => ?_
   congr 1
-  rw [← Module.End.mul_apply, ← Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp]
   rw [show ρ (D.h t) * ρ (D.h u) = ρ (D.h u) * ρ (D.h t) from by
     calc ρ (D.h t) * ρ (D.h u) = ρ (D.h t * D.h u) := (map_mul ρ _ _).symm
       _ = ρ (D.h (t * u)) := congrArg (fun z => ρ z) (map_mul D.h t u).symm
@@ -477,10 +477,10 @@ theorem map_mul_wtSpace (β : Fin 4 → ℤ) (hβ : IsD4Root β) (m : G)
     rw [← map_mul, ← map_mul]
     exact congrArg ρ (hm t)
   have h1 : ρ m⁻¹ (ρ (D.h t) (ρ m x)) = (wtChar a (reflTorus β t) : K) • x := by
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, hconj, hx' (reflTorus β t)]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, hconj, hx' (reflTorus β t)]
   have hcancel : ∀ v : X, ρ m (ρ m⁻¹ v) = v := by
     intro v
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   calc ρ (D.h t) (ρ m x)
       = ρ m (ρ m⁻¹ (ρ (D.h t) (ρ m x))) := (hcancel _).symm
     _ = ρ m ((wtChar a (reflTorus β t) : K) • x) := by rw [h1]
@@ -509,7 +509,7 @@ theorem map_n_wtSpace (β : Fin 4 → ℤ) (hβ : IsD4Root β)
     have h := map_mul_wtSpace D ρ β hβ ((D.n β)⁻¹) hm₂ (reflW β a) ⟨y, hy, rfl⟩
     rwa [reflW_reflW β hβ a] at h
   exact ⟨ρ (D.n β)⁻¹ y, hy', by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]⟩
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]⟩
 
 omit [CharP K 2] in
 theorem finrank_wtSpace_reflW [FiniteDimensional K X] (β : Fin 4 → ℤ) (hβ : IsD4Root β)
@@ -833,7 +833,7 @@ omit [CharP K 2] in
 theorem rootOp_zero (α : Fin 4 → ℤ) (hα : IsD4Root α) : rootOp D ρ α 0 = 1 := by
   ext x
   rw [rootOp_apply, Finset.sum_eq_single (0 : K)]
-  · rw [rootCoeff_zero, ite_eq_left rfl, one_smul, D.x_zero hα, map_one, Module.End.one_apply]
+  · rw [rootCoeff_zero, ite_eq_left rfl, one_smul, D.x_zero hα, map_one, one_apply_eq_self]
   · intro d _ hd
     rw [rootCoeff_zero, ite_eq_right hd, zero_smul]
   · intro h
@@ -877,14 +877,14 @@ theorem rootOp_conj (α : Fin 4 → ℤ) (hα : IsD4Root α) (t : Fin 4 → Kˣ)
     rw [hlamdef]
     exact_mod_cast (torusChar α t).ne_zero
   ext x
-  rw [Module.End.mul_apply, LinearMap.smul_apply, Module.End.mul_apply, rootOp_apply,
+  rw [mul_apply_eq_comp, LinearMap.smul_apply, mul_apply_eq_comp, rootOp_apply,
     rootOp_apply, map_sum]
   have hterm : ∀ d : K, ρ (D.h t) (rootCoeff k d • ρ (D.x α d) x) =
       rootCoeff k d • ρ (D.x α (lam * d)) (ρ (D.h t) x) := by
     intro d
     rw [map_smul]
     congr 1
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp]
     rw [show ρ (D.h t) * ρ (D.x α d) = ρ (D.x α (lam * d)) * ρ (D.h t) from by
       rw [← map_mul, ← map_mul]
       congr 1
@@ -919,7 +919,7 @@ theorem rootOp_mem_wtSpace (α : Fin 4 → ℤ) (hα : IsD4Root α)
   rw [mem_wtSpace] at hx ⊢
   intro t
   have h := congrArg (fun f : Module.End K X => f x) (rootOp_conj D ρ α hα t k)
-  simp only [Module.End.mul_apply, LinearMap.smul_apply] at h
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply] at h
   rw [h, hx t, map_smul, smul_smul, wtChar_add, Units.val_mul, wtChar_nsmul_castW,
     mul_comm]
 
@@ -1008,12 +1008,12 @@ private theorem rootOp_mul_expand (α : Fin 4 → ℤ) (hα : IsD4Root α) (i j 
     (rootOp D ρ α i * rootOp D ρ α j) x =
       ∑ c : K, ∑ d : K,
         (rootCoeff i c * rootCoeff j d) • ρ (D.x α (c + d)) x := by
-  rw [Module.End.mul_apply]
+  rw [mul_apply_eq_comp]
   simp only [rootOp_apply]
   refine Finset.sum_congr rfl fun c _ => ?_
   rw [map_sum, Finset.smul_sum]
   refine Finset.sum_congr rfl fun d _ => ?_
-  rw [map_smul, smul_smul, ← Module.End.mul_apply, ← map_mul, ← D.x_add α hα c d]
+  rw [map_smul, smul_smul, ← mul_apply_eq_comp, ← map_mul, ← D.x_add α hα c d]
 
 private theorem rootOp_mul_expand' (α : Fin 4 → ℤ) (hα : IsD4Root α) (i j : ℕ) (x : X) :
     (∑ c : K, ∑ d : K, (rootCoeff i c * rootCoeff j d) • ρ (D.x α (c + d)) x) =

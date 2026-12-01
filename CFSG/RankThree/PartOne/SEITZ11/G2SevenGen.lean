@@ -66,7 +66,7 @@ theorem scale_blk_theta2 (n2 n6 : L) (h2 : n2 ≠ 0) (h6 : n6 ≠ 0) (y0 : L)
   rw [coe_Dm, coe_Dm_inv]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Matrix.diagonal_apply, h2]
-  all_goals field_simp
+  field_simp
 
 end Scale
 
@@ -296,7 +296,7 @@ theorem exists_pre12 (Fr : FrameData L p f) (U : SUid (unitaryInvolution L p f) 
   rw [psi_rA, coe_embSUid, ← hX]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [embPair, hM, mkSL, h11, h10] <;> (try field_simp)
+    simp [embPair, hM, mkSL, h11, h10] <;> field_simp
 
 theorem exists_pre23 (Fr : FrameData L p f) (U : SUid (unitaryInvolution L p f) 2) :
     ∃ s ∈ HA p f Fr.κ0 Fr.κ1, ∃ hQ : rep7 L s ∈ BDGrp L,
@@ -341,7 +341,7 @@ theorem exists_pre23 (Fr : FrameData L p f) (U : SUid (unitaryInvolution L p f) 
   rw [psi_sB, coe_embSUid, ← hX]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [embPair, hM, mkSL, h11, h10, hn6, hy0]
-  all_goals field_simp
+  field_simp
 
 end Pre
 

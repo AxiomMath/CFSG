@@ -51,8 +51,9 @@ private theorem s16c11_routefg_card_coe_mul_mul_card_inf (C N : Subgroup H) :
     _ = Nat.card C * Nat.card N := by rw [h2]; ring
 
 private theorem s16c11_routefg_padicValNat_le_of_dvd {p a b : ℕ} [Fact p.Prime] (hb : b ≠ 0)
-    (h : a ∣ b) : padicValNat p a ≤ padicValNat p b :=
-  (padicValNat_dvd_iff_le hb).mp ((pow_padicValNat_dvd (p := p) (n := a)).trans h)
+    (h : a ∣ b) : padicValNat p a ≤ padicValNat p b := by
+  rw [Nat.padicValNat_def, Nat.padicValNat_def]
+  exact (multiplicity_dvd_iff_le hb).mp ((pow_multiplicity_dvd p a).trans h)
 
 theorem s16c11_padicValNat_card_le_of_set_mul {X C N : Subgroup H}
     (h : (X : Set H) = (C : Set H) * (N : Set H)) (p : ℕ) [Fact p.Prime] :
@@ -67,8 +68,8 @@ theorem s16c11_padicValNat_card_le_of_set_mul {X C N : Subgroup H}
       ≤ padicValNat p (Nat.card ↥C * Nat.card ↥N) :=
         s16c11_routefg_padicValNat_le_of_dvd (p := p)
           (Nat.mul_pos Nat.card_pos Nat.card_pos).ne' hdvd
-    _ = padicValNat p (Nat.card ↥C) + padicValNat p (Nat.card ↥N) :=
-        padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne'
+    _ = padicValNat p (Nat.card ↥C) + padicValNat p (Nat.card ↥N) := by
+        simp only [Nat.padicValNat_def, Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne']
 
 omit [Finite H] in
 theorem s16c11_not_isCyclic_of_exponent {p : ℕ} (hp : p.Prime) {P : Subgroup H}
@@ -110,7 +111,8 @@ theorem s16c11_le_of_normal_pGroup_of_set_mul {p : ℕ} (hp : p.Prime) (hp2 : p 
     exact Subgroup.coe_mul_of_right_le_normalizer_left P S hSP
   have hvS0 : padicValNat p (Nat.card ↥S) = 0 := by
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 2)).1 hS
-    rw [hn, padicValNat_prime_prime_pow n hp2]
+    rw [hn, Nat.padicValNat_def]
+    exact multiplicity_prime_prime_pow (q := 2) n hp2
   have hvXle : padicValNat p (Nat.card ↥X) ≤
       padicValNat p (Nat.card ↥P) + padicValNat p (Nat.card ↥S) :=
     s16c11_padicValNat_card_le_of_set_mul hPS p
@@ -133,16 +135,17 @@ theorem s16c11_le_of_normal_pGroup_of_set_mul {p : ℕ} (hp : p.Prime) (hp2 : p 
     have hcard_sup : Nat.card ↥(P ⊔ R) ≤ Nat.card ↥P := by
       have hvP : Nat.card ↥P = p ^ padicValNat p (Nat.card ↥P) := by
         obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hP
-        rw [hk, padicValNat.prime_pow]
+        rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
       rw [hm, hvP, ← hvX]
       refine Nat.pow_le_pow_right hp.pos ?_
-      rw [hm, padicValNat.prime_pow] at hvle
+      rw [hm, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hvle
       exact hvle
     have hEq : P ⊔ R = P :=
       (Subgroup.eq_of_le_of_card_ge (H := P) (K := P ⊔ R) le_sup_left hcard_sup).symm
     exact le_sup_right.trans (le_of_eq hEq)
   have hvC0 : padicValNat p (Nat.card ↥C) = 0 := by
-    apply padicValNat.eq_zero_of_not_dvd
+    rw [Nat.padicValNat_def]
+    apply multiplicity_eq_zero_of_not_dvd
     intro hpdvd
     obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card' (G := ↥C) p hpdvd
     have hcC : (c : H) ∈ C := c.2
@@ -176,10 +179,10 @@ theorem s16c11_le_of_normal_pGroup_of_set_mul {p : ℕ} (hp : p.Prime) (hp2 : p 
   have hQ'card : Nat.card ↥Q' = p ^ padicValNat p (Nat.card ↥N) := by
     rw [show Q' = (Q : Subgroup ↥N).map N.subtype from rfl,
       Subgroup.card_map_of_injective N.subtype_injective, Sylow.card_eq_multiplicity Q,
-      Nat.factorization_def _ hp]
+      Nat.factorization_def _ hp, ← Nat.padicValNat_def]
   have hPcard : Nat.card ↥P = p ^ padicValNat p (Nat.card ↥P) := by
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hP
-    rw [hk, padicValNat.prime_pow]
+    rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hle : Nat.card ↥P ≤ Nat.card ↥Q' := by
     rw [hPcard, hQ'card]
     exact Nat.pow_le_pow_right hp.pos hvPN

@@ -462,9 +462,7 @@ theorem twoInvCent_sl_three_seven : TwoInvCent (SpecialLinearGroup (Fin 3) (ZMod
 
 section Row
 
-set_option linter.unusedSectionVars false
-
-theorem olRow_two_SL_seven [Fact (Nat.Prime 7)] :
+theorem olRow_two_SL_seven :
     OLRow (fun T _ => Nonempty (T ≃* projSL 3 (GaloisField 7 1))) :=
   (olRow_of_twoInvCent _ twoInvCent_psl_three_seven).of_mulEquiv
     Sec4.Census.Karpilovsky.Coordinator.L37.pslEquivProjSL.symm

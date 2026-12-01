@@ -50,8 +50,8 @@ theorem noPSp_L4 (h : Hyp52W H) (hrow : h.Row516) (hin : h.a ∈ h.K ⊔ coreAct
   set J' := (imJB h).map e'.toMonoidHom with hJ'
   have hJk : J' ≤ centralizer {LinearFlag.proj 4 F k₀} := by
     rintro _ ⟨y, hy, rfl⟩
-    rw [mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom, ← he', ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.mp (hJC hy)]
+    rw [mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom, ← he']
+    exact (mem_centralizer_singleton_iff.mp (hJC hy)).map e'
   have hJp' : ⁅J', J'⁆ = J' := by rw [hJ', ← map_commutator, hJp]
   have hcardJ' : Nat.card J' = Nat.card (imJB h) := card_map_of_injective e'.injective
   have hcard' : Nat.card F ^ 2 * ((Nat.card F ^ 2) ^ 2 - 1) ≤ 2 * Nat.card J' := by
@@ -243,8 +243,8 @@ theorem noPSp_U4 (h : Hyp52W H) (hrow : h.Row516) (hin : h.a ∈ h.K ⊔ coreAct
       (det_X1 hl)) : StatedProj (StatedSU 4 (p ^ f) K))} := by
     rw [← hXeq, hX]
     rintro _ ⟨y, hy, rfl⟩
-    rw [mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.mp (hJC hy)]
+    rw [mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
+    exact (mem_centralizer_singleton_iff.mp (hJC hy)).map e
   have hJp' : ⁅J', J'⁆ = J' := by rw [hJ', ← map_commutator, hJp]
   have hcardJ' : Nat.card J' = Nat.card (imJB h) := card_map_of_injective e.injective
   have hcard' : (p ^ f) ^ 2 * ((p ^ f) ^ 4 - 1) ≤ 2 * Nat.card J' := by

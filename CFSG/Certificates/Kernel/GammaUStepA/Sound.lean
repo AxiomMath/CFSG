@@ -154,7 +154,7 @@ theorem lamM_mul {B : List ℕ} {g h : GL} (ha : g (vecOf a0) = vecOf a0)
     have ne := ne_add_a0
     have aa : ∀ x : V12, x + vecOf a0 + vecOf a0 = x := fun x => by
       rw [add_assoc, vec_add_self, add_zero]
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     rcases hg _ hb with h1 | h1 <;> rcases hh _ hb with h2 | h2
     · rw [h2, h1]; simp [ne]
     · rw [h2, map_add, h1, ha]; simp [ne]
@@ -196,7 +196,7 @@ theorem lamM_injL {R5 : List ℕ} {L : Subgroup GL} (H : Hyp (vecOf a0) (spanOf 
     have := eqOn_spanOf (f := (l' : V12 →ₗ[ZMod 2] V12)) (g := (l : V12 →ₗ[ZMod 2] V12))
       (fun d hd => (hR d hd).symm) y hy
     simp only [LinearEquiv.coe_coe] at this
-    rw [LinearEquiv.mul_apply, this, inv_apply_apply]
+    rw [mul_apply_eq_comp, this, inv_apply_apply]
   exact inv_mul_eq_one.1 (H.faithful _ (mul_mem (inv_mem hl) hl') hfix)
 
 @[expose] noncomputable def parN (n x : ℕ) : ℕ :=
@@ -357,7 +357,7 @@ theorem t1_false (ht : thetaOK = true) {R5 : List ℕ} (hlen : R5.length = 5)
         have := ha₀ (g₀⁻¹ y)
         rw [apply_inv_apply] at this
         rw [← this, inv_apply_apply]
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ha, hinv]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, ha, hinv]
     · refine ⟨1, one_mem _, fun l hl hnu => absurd ⟨l, hl, Or.resolve_left (mem_gammaU.1 (H.le hl)).2 hnu⟩ hex⟩
   set S := (Finset.range 32).filter (fun k => vanW W k = true) with hS
   have hmemS : ∀ u ∈ L, (∀ x, u (theta0 x) = theta0 (u x)) → lamM R5 u ∈ S := fun u hu hun => by
@@ -404,7 +404,7 @@ theorem false_of_badOK {rep : List ℕ} (hrep : rep ∈ dReps) (hbad : badOK rep
       have := eqOn_spanOf (f := ((l' : GL) : V12 →ₗ[ZMod 2] V12))
         (g := ((l : GL) : V12 →ₗ[ZMod 2] V12)) (fun d hd => (h' d hd).symm) y hy
       simp only [LinearEquiv.coe_coe] at this
-      rw [LinearEquiv.mul_apply, this, inv_apply_apply]
+      rw [mul_apply_eq_comp, this, inv_apply_apply]
     have h1 := H.faithful _ (mul_mem (inv_mem l.2) l'.2) hfix
     exact Subtype.ext (inv_mul_eq_one.1 h1)
   have hcard := Nat.card_le_card_of_injective ρ hinj
@@ -698,7 +698,7 @@ theorem gen_spec (hTH : ∀ v, linP THP v = theta0 v) (ht : thetaOK = true) (hb1
       _ = vecOf a0 := inv_apply_apply l _
   have hfix : ∀ d ∈ d0, (l⁻¹ * C) (vecOf d) = vecOf d := by
     intro d hd
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     change d ∈ [961, 48, 9, 5, 3] ++ [a0] at hd
     rcases List.mem_append.1 hd with hd | hd
     · rw [← lamM_inj hcl hcC hm d hd, inv_apply_apply]
@@ -717,7 +717,7 @@ theorem gen_spec (hTH : ∀ v, linP THP v = theta0 v) (ht : thetaOK = true) (hb1
         rw [e]
         exact add_mem he H.mem
     have e : (l⁻¹ * C) x - x = l⁻¹ (C x - x) + (l⁻¹ x - x) := by
-      rw [map_sub, LinearEquiv.mul_apply]
+      rw [map_sub, mul_apply_eq_comp]
       abel
     rw [e]
     exact add_mem h2 h1
@@ -754,7 +754,7 @@ theorem subset_mask {B : List ℕ} {L : Subgroup GL} (H : Hyp (vecOf a0) (spanOf
         exact ⟨r, List.mem_append_left _ hr, l, hl, hlx, hlm.trans he.symm⟩
       · obtain ⟨r, hr, l, hl, hlx, hlm⟩ := hP m₀ hm₀
         refine ⟨mulR g r, List.mem_append_right _ (List.mem_map_of_mem hr), lg * l, mul_mem hlg hl,
-          fun x => by rw [LinearEquiv.mul_apply, hlx, hlgx, linOfRows_mulR], ?_⟩
+          fun x => by rw [mul_apply_eq_comp, hlx, hlgx, linOfRows_mulR], ?_⟩
         rw [lamM_mul (H.fix lg hlg) (hc hlg) (hc hl), hlgm, hlm, he]
     have hm' : ∃ m₀, P m₀ ∧ (m ^^^ S % 2 * ρ = m₀ ∨ m ^^^ S % 2 * ρ = ρ ^^^ m₀) := by
       refine ⟨m, hm, ?_⟩
@@ -832,7 +832,7 @@ theorem t2_spec (hpin : pinOK = true) (ht : thetaOK = true) (hb10 : b10OK = true
     rcases gen_spec hTH ht hb10 hcoef hspan hperp hker hK hKK H hC (hCBT _ hmem) hKC hl
       (hlm.trans hCm.symm) with h | h
     · exact Or.inl ⟨l, hl, fun x => by rw [h, hCr], hlm⟩
-    · exact Or.inr ⟨l, hl, fun x => by rw [h, LinearEquiv.mul_apply, hCr, hKrows, linOfRows_mulR],
+    · exact Or.inr ⟨l, hl, fun x => by rw [h, mul_apply_eq_comp, hCr, hKrows, linOfRows_mulR],
         hlm⟩
   obtain ⟨c, hc32, hcbits⟩ := bits_five fun i =>
     !decide (∃ l ∈ L, (∀ x, l x = linOfRows cBasis[(i : ℕ)]! x) ∧

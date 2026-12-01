@@ -357,7 +357,7 @@ omit [Finite G] in
 theorem kd291_derivedSeries_two_le {x z : G} (hxc : x ∈ Subgroup.center G) (hx : orderOf x = p)
     (hz : orderOf z = p) (hzx : z ∉ zpowers x)
     (hBn : ∀ g : G, g * z * g⁻¹ ∈ (zpowers x ⊔ zpowers z : Subgroup G)) :
-    derivedSeries G 2 ≤ centralizer ((zpowers x ⊔ zpowers z : Subgroup G) : Set G) := by
+    Subgroup.derivedSeries G 2 ≤ centralizer ((zpowers x ⊔ zpowers z : Subgroup G) : Set G) := by
   have hcomm : Commute x z := (Subgroup.mem_center_iff.mp hxc z).symm
   have hcx : ∀ g : G, Commute g x := fun g => Subgroup.mem_center_iff.mp hxc g
   have hconjx : ∀ (g : G) (n : ℤ), g * x ^ n * g⁻¹ = x ^ n := by
@@ -470,10 +470,10 @@ theorem kd291_derivedSeries_two_le {x z : G} (hxc : x ∈ Subgroup.center G) (hx
     obtain ⟨i, j, rfl⟩ := kd291_aux_C_form hcomm b hb
     exact (((hcx (u * v * u⁻¹ * v⁻¹)).zpow_right i).mul_right
       (hcz'.zpow_right j)).eq.symm
-  have hG1 : derivedSeries G 1 ≤ K :=
+  have hG1 : Subgroup.derivedSeries G 1 ≤ K :=
     Subgroup.commutator_le.mpr (fun g _ h _ => hcommK g h)
-  show derivedSeries G (1 + 1) ≤ _
-  rw [derivedSeries_succ]
+  show Subgroup.derivedSeries G (1 + 1) ≤ _
+  rw [Subgroup.derivedSeries_succ]
   exact le_trans (Subgroup.commutator_mono hG1 hG1)
     (Subgroup.commutator_le.mpr (fun u hu v hv => hKK u hu v hv))
 
@@ -500,7 +500,7 @@ theorem kd291_solvable_of_pair (hp2 : p ≠ 2) {x z : G} (hxc : x ∈ Subgroup.c
     ⟨fun n hn g => hBconj g (Subgroup.mem_map_of_mem _ hn)⟩
   have hAp : IsPGroup p (centralizer ((zpowers x ⊔ zpowers z : Subgroup G) : Set G)) :=
     kd291_isPGroup_centralizer_pair hp2 hxc hx hz hzx hG hcon hzR
-  have hDS : derivedSeries G 2 ≤ centralizer ((zpowers x ⊔ zpowers z : Subgroup G) : Set G) :=
+  have hDS : Subgroup.derivedSeries G 2 ≤ centralizer ((zpowers x ⊔ zpowers z : Subgroup G) : Set G) :=
     kd291_derivedSeries_two_le hxc hx hz hzx hBn
   have hAn : (centralizer ((zpowers x ⊔ zpowers z : Subgroup G) : Set G)).Normal :=
     inferInstance
@@ -508,7 +508,7 @@ theorem kd291_solvable_of_pair (hp2 : p ≠ 2) {x z : G} (hxc : x ∈ Subgroup.c
     IsPGroup.isNilpotent hAp
   have hQ : Group.IsSolvable (G ⧸ centralizer ((zpowers x ⊔ zpowers z : Subgroup G) : Set G)) := by
     refine ⟨⟨2, ?_⟩⟩
-    rw [← map_derivedSeries_eq (QuotientGroup.mk'_surjective
+    rw [← Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective
       (centralizer ((zpowers x ⊔ zpowers z : Subgroup G) : Set G))) 2]
     refine eq_bot_iff.2 (le_trans (Subgroup.map_mono hDS) ?_)
     simp

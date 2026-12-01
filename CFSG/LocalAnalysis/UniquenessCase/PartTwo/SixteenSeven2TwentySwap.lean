@@ -220,7 +220,7 @@ theorem s16c167_twenty_hyper {A V I₀ I₁ : Subgroup G} {a : G} (hS : Swap20 A
   refine ⟨A ⊓ Subgroup.normalizer (I₀ : Set G), hB₀mem, inf_le_left, ?_, rfl, ?_⟩
   · unfold E3.mQuot
     rw [s16c167_twenty_relIndex_eq_two hS hB₀mem]
-    norm_num
+    simp [Nat.padicValNat_def]
   · intro hbad
     obtain ⟨z, hzI₀, hz1, hzcent⟩ :=
       CFSG.Quasithin.SteinbergBQ.exists_central_ne_one_of_le_normalizer
@@ -543,7 +543,7 @@ theorem s16c167_twenty_extend {A V I₀ I₁ B₀ C : Subgroup G} {a : G} (hS : 
   have hmQuot : E3.mQuot A (C ⊔ Subgroup.zpowers a) = 1 := by
     unfold E3.mQuot
     rw [hrelAD]
-    norm_num
+    simp [Nat.padicValNat_def]
   have hD'ne : (C ⊔ Subgroup.zpowers a) ≠ B₀ := by
     intro h
     have ha_mem : a ∈ C ⊔ Subgroup.zpowers a :=

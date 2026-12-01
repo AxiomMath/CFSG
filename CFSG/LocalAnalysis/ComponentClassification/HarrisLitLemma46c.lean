@@ -182,6 +182,13 @@ theorem isLemma46c_of [IsSimpleGroup X] (hnonab : ∃ a b : X, a * b ≠ b * a)
         have : Subsingleton ↥E' := by
           rw [hcomm]
           infer_instance
+        have hE'q : Subsingleton (↥E' ⧸ pPrimeCore 2 ↥E') :=
+          Quotient.instSubsingletonQuotient _
+        have hE'quot : Subsingleton ((↥E' ⧸ pPrimeCore 2 ↥E') ⧸
+            center (↥E' ⧸ pPrimeCore 2 ↥E')) := by
+          show Subsingleton (Quotient (QuotientGroup.leftRel
+            (center (↥E' ⧸ pPrimeCore 2 ↥E'))))
+          infer_instance
         apply hab'
         exact Subsingleton.elim _ _
     have hU2 : IsPGroup 2 (closure {tb, betaBar β}) := by
@@ -258,6 +265,9 @@ theorem isLemma46c_of [IsSimpleGroup X] (hnonab : ∃ a b : X, a * b ≠ b * a)
     apply hab'
     have : Subsingleton ↥J := by
       rw [← Subgroup.map_subgroupOf_eq_of_le hJK, hJbot, Subgroup.map_bot]
+      infer_instance
+    have hJq : Subsingleton (↥J ⧸ center ↥J) := by
+      show Subsingleton (Quotient (QuotientGroup.leftRel (center ↥J)))
       infer_instance
     exact Subsingleton.elim _ _
   refine ⟨(hc3.trans hBE).symm, (hc2.trans hBE).symm, fun hZ => ?_⟩

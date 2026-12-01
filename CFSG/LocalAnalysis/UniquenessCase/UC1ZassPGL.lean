@@ -17,7 +17,7 @@ variable {K : Type*} [Field K] {M : Type*} [AddCommGroup M] [Module K M] {G : Ty
     (hT : ∀ g ∈ T, ∀ x ∈ W, ρ g x ∈ W) : T →* Module.End K W where
   toFun g := (ρ g).restrict (hT g g.2)
   map_one' := LinearMap.ext fun x => Subtype.ext (by simp)
-  map_mul' g h := LinearMap.ext fun x => Subtype.ext (by simp [Module.End.mul_apply])
+  map_mul' g h := LinearMap.ext fun x => Subtype.ext (by simp [mul_apply_eq_comp])
 
 @[simp] theorem restrictHom_apply_coe (ρ : Representation K G M) (W : Submodule K M)
     (T : Subgroup G) (hT : ∀ g ∈ T, ∀ x ∈ W, ρ g x ∈ W) (g : T) (x : W) :

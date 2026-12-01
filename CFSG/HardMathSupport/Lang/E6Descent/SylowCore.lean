@@ -123,7 +123,7 @@ theorem card_centralizer_quotient_le {P : Type*} [Group P] [Finite P] (Z : Subgr
   set D : Subgroup P := Cb.comap π with hD
   have hDmem : ∀ g : P, g ∈ D ↔ g⁻¹ * u⁻¹ * g * u ∈ Z := by
     intro g
-    rw [hD, Subgroup.mem_comap, hCbdef, Subgroup.mem_centralizer_singleton_iff]
+    rw [hD, Subgroup.mem_comap, hCbdef, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     simp only [hπ, QuotientGroup.mk'_apply]
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq]
     have e : g⁻¹ * u⁻¹ * g * u = (u⁻¹ * (g⁻¹ * (u * g)))⁻¹ := by group

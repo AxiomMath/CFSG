@@ -23,7 +23,7 @@ theorem tor_diag {t : Gp K} (ht : t ∈ Tor K) (a : Fin e7Data.d) :
   intro hc0
   have hz : endoE t (Finsupp.single a 1) = 0 := by rw [hc, hc0, zero_smul]
   have h1 : endoE t⁻¹ (endoE t (Finsupp.single a 1)) = Finsupp.single a 1 := by
-    rw [← Module.End.mul_apply, e7Data_valid.endo_inv_mul, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, e7Data_valid.endo_inv_mul, one_apply_eq_self]
   rw [hz, map_zero] at h1
   have hne : (Finsupp.single a (1 : K) : Fin e7Data.d →₀ K) ≠ 0 :=
     Finsupp.single_ne_zero.2 one_ne_zero
@@ -79,7 +79,7 @@ private theorem d6nrm_UL_fix {a : Fin e7Data.d}
     rw [e7Data_valid.xu_apply, rootOp_single (K := K) hβ a, ite_eq_right (hdom β hβ hzero hpos), smul_zero,
       add_zero]
   · show ((1 : (Module.End K (V K))ˣ) : Module.End K (V K)) (Finsupp.single a 1) = Finsupp.single a 1
-    rw [Units.val_one, Module.End.one_apply]
+    rw [Units.val_one, one_apply_eq_self]
   · rintro x y _ _ hx hy
     have hx' : ((x : (Module.End K (V K))ˣ) : Module.End K (V K)) (Finsupp.single a 1) =
         Finsupp.single a 1 := hx
@@ -87,7 +87,7 @@ private theorem d6nrm_UL_fix {a : Fin e7Data.d}
         Finsupp.single a 1 := hy
     show ((x * y : (Module.End K (V K))ˣ) : Module.End K (V K)) (Finsupp.single a 1) =
       Finsupp.single a 1
-    rw [Units.val_mul, Module.End.mul_apply, hy', hx']
+    rw [Units.val_mul, mul_apply_eq_comp, hy', hx']
   · rintro x _ hx
     have hx' : ((x : (Module.End K (V K))ˣ) : Module.End K (V K)) (Finsupp.single a 1) =
         Finsupp.single a 1 := hx
@@ -97,7 +97,7 @@ private theorem d6nrm_UL_fix {a : Fin e7Data.d}
         = ((x⁻¹ : (Module.End K (V K))ˣ) : Module.End K (V K))
             (((x : (Module.End K (V K))ˣ) : Module.End K (V K)) (Finsupp.single a 1)) := by rw [hx']
       _ = Finsupp.single a 1 := by
-        rw [← Module.End.mul_apply, Units.inv_mul, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self]
 
 theorem ULG_fix {u : Gp K} (hu : u ∈ ULG K) :
     endoE u (Finsupp.single b0 1) = Finsupp.single b0 1 := by

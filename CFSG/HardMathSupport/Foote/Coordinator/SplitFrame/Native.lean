@@ -63,6 +63,7 @@ theorem closure_centralizers_eq_top_F4 (K : Type) [Field K] [Finite K]
   have hcard : (Nat.card (adjointGroup .F4 K)).factorization p =
       2 * (Nat.card SL(3, K)).factorization p := by
     rw [Nat.factorization_def _ hp, Nat.factorization_def _ hp,
+      ← Nat.padicValNat_def, ← Nat.padicValNat_def,
       CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_F4,
       padicValNat_ordF4_of_orderOf_eq_three hp hp5 hq2 hord,
       padicValNat_card_SL_of_orderOf_eq K hp (by norm_num)
@@ -107,6 +108,7 @@ theorem closure_centralizers_eq_top_E8 (K : Type) [Field K] [Finite K]
   have hcard : (Nat.card (adjointGroup .E8 K)).factorization p =
       2 * (Nat.card SL(5, K)).factorization p := by
     rw [Nat.factorization_def _ hp, Nat.factorization_def _ hp,
+      ← Nat.padicValNat_def, ← Nat.padicValNat_def,
       CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_E8,
       padicValNat_ordE8_of_orderOf_eq_five hp (by omega) hq2 hord,
       padicValNat_card_SL_of_orderOf_eq K hp (by norm_num)

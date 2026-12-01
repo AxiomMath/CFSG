@@ -69,7 +69,7 @@ theorem seven_orbit_facts {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [Fini
     (∀ v : V, h v = v → v = 0) ∧
       ∀ v₀ : V, v₀ ≠ 0 → ∀ w : V, w ≠ 0 → ∃ k : ℕ, (⇑h)^[k] v₀ = w := by
   have hf7 : (⇑h)^[7] = id := by
-    rw [← LinearEquiv.coe_pow, h7]
+    rw [← FunLike.coe_pow_eq_iterate, h7]
     rfl
   have hfix : ∀ v : V, h v = v → v = 0 := by
     have hne : ∃ v : V, h v ≠ v := by
@@ -90,7 +90,7 @@ theorem action_one_of_orbit {A : Type*} [Group A] {V : Type*} [AddCommGroup V]
   have hcf : Function.Commute (⇑(ψ z)) (⇑(ψ a₀)) := by
     intro v
     have := congrArg (fun e : V ≃ₗ[ZMod 2] V => e v) (hcomm.map ψ).eq
-    simpa only [LinearEquiv.mul_apply] using this
+    simpa only [mul_apply_eq_comp] using this
   have hpres : ∀ j : ℕ, ψ z ((⇑(ψ a₀))^[j] v₀) = (⇑(ψ a₀))^[j] v₀ := by
     intro j
     have hc := (hcf.symm.iterate_left j) v₀
@@ -172,9 +172,9 @@ theorem exists_seven_Rder (D : Data S g t) (hCE : S4.CentralExtInput.{u}) :
     hv₀ ((LinearEquiv.map_eq_zero_iff _).mp h0)
   obtain ⟨k, hk⟩ := horbV v₀ hv₀ _ hw0
   have hk' : (psiP D.H.conj_mem t hle y₀ ^ k) v₀ = psiP D.H.conj_mem t hle ⟨x, hx⟩ v₀ :=
-    (congrFun (LinearEquiv.coe_pow _ k) v₀).trans hk
+    (congrFun (FunLike.coe_pow_eq_iterate _ k) v₀).trans hk
   have hz : psiP D.H.conj_mem t hle ((y₀ ^ k)⁻¹ * ⟨x, hx⟩) v₀ = v₀ := by
-    rw [map_mul, map_inv, map_pow, LinearEquiv.mul_apply, ← hk', ← LinearEquiv.mul_apply,
+    rw [map_mul, map_inv, map_pow, mul_apply_eq_comp, ← hk', ← mul_apply_eq_comp,
       inv_mul_cancel]
     rfl
   have hxc : Commute (⟨x, hx⟩ : ↥(Rder S g t)) y₀ := Subtype.ext hxy

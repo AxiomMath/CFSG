@@ -102,8 +102,8 @@ theorem NatDec.conj_mem_factor [Finite V] (d : NatDec ρ Nbar Nb) (i : Fin m) {t
       obtain ⟨a, ha, c, hc, hac⟩ := Submodule.mem_sup.1 (hM j hji x hx)
       have h2 : ρ h (ρ t⁻¹ x) = ρ t⁻¹ x := by
         rw [← hac, map_add, d.lemma21 (Ne.symm hji) hh ha, natC_fix (d.le i hh) hc]
-      rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, h2,
-        ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, h2,
+        ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     exact Subtype.ext h1
   have hfeq : f = Pi.mulSingle i (f i) := by
     funext j
@@ -236,7 +236,7 @@ theorem NatDec.exists_proj_of_stab [Finite V] [Finite X] (d : NatDec ρ Nbar Nb)
       rwa [sub_add_cancel] at this
     have hyC : lift v ∈ C := by
       have := hCt' _ hρC
-      rwa [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] at this
+      rwa [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] at this
     rw [← hliftψ v]
     exact (hψ0 _ hy).2 hyC
   let Θ : (Fin 2 → F) ≃+ (Fin 2 → F) :=
@@ -308,7 +308,7 @@ theorem NatDec.exists_proj_of_stab [Finite V] [Finite X] (d : NatDec ρ Nbar Nb)
       refine ⟨hdecA _ hz, ?_⟩
       have e : ρ (t ^ (n + 1)) y - dec (dec^[n] y) =
           (ρ t (dec^[n] y) - dec (dec^[n] y)) + ρ t (ρ (t ^ n) y - dec^[n] y) := by
-        rw [pow_succ', map_mul, Module.End.mul_apply, map_sub]; abel
+        rw [pow_succ', map_mul, mul_apply_eq_comp, map_sub]; abel
       rw [e]
       exact C.add_mem (hdecC _ hz) (hCt _ hc)
   have hΘiter : ∀ n : ℕ, ∀ y ∈ A, (⇑Θ)^[n] (ψ y) = ψ (dec^[n] y) := by
@@ -325,7 +325,7 @@ theorem NatDec.exists_proj_of_stab [Finite V] [Finite X] (d : NatDec ρ Nbar Nb)
     rw [hliftψ] at h1
     rw [h1]
     have h2 := (hiter (2 ^ k) (lift v) (hliftA v)).2
-    rw [hk, map_one, Module.End.one_apply] at h2
+    rw [hk, map_one, one_apply_eq_self] at h2
     have h3 := (hψ0 _ (A.sub_mem (hliftA v) (hiter (2 ^ k) (lift v) (hliftA v)).1)).2 h2
     rw [map_sub, sub_eq_zero, hliftψ] at h3
     exact h3.symm
@@ -353,7 +353,7 @@ theorem NatDec.step67 [Finite V] (d : NatDec ρ Nbar Nb) (i : Fin m) {t' : X}
   set C := natC ρ Nbar with hCdef
   have hCt : ∀ c ∈ C, ρ t' c ∈ C := natC_inv_of_normalizer ht'
   have hinv : ∀ y, ρ t' (ρ t'⁻¹ y) = y := fun y => by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   have hi' : ∀ y ∈ natIi ρ Nbar (Nb i), ρ t'⁻¹ y - y ∈ C := by
     intro y hy
     obtain ⟨a, ha, c, hc, hac⟩ := Submodule.mem_sup.1 (hM' i y hy)
@@ -377,12 +377,12 @@ theorem NatDec.step67 [Finite V] (d : NatDec ρ Nbar Nb) (i : Fin m) {t' : X}
       Nbar.mul_mem ((Subgroup.mem_normalizer_iff.1 ht' g).1 hgN) (Nbar.inv_mem hgN)
     refine d.faithful_modC hcN fun j y hy => ?_
     have hρs : ρ (t' * g * t'⁻¹ * g⁻¹) y = ρ t' (ρ g (ρ t'⁻¹ (ρ g⁻¹ y))) := by
-      simp only [map_mul, Module.End.mul_apply]
+      simp only [map_mul, mul_apply_eq_comp]
     by_cases hji : j = i
     · subst hji
       have hy1 : ρ g⁻¹ y ∈ natIi ρ Nbar (Nb j) := d.inv_Ii (Nbar.inv_mem hgN) j y hy
       have hgy₁ : ρ g (ρ g⁻¹ y) = y := by
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
       obtain ⟨c₁, hc₁, hc₁eq⟩ : ∃ c₁ ∈ C, ρ t'⁻¹ (ρ g⁻¹ y) = ρ g⁻¹ y + c₁ :=
         ⟨_, hi' _ hy1, by abel⟩
       have key : ρ (t' * g * t'⁻¹ * g⁻¹) y = y + (ρ t' y - y) + ρ t' c₁ := by
@@ -396,8 +396,8 @@ theorem NatDec.step67 [Finite V] (d : NatDec ρ Nbar Nb) (i : Fin m) {t' : X}
         obtain ⟨a, ha, c, hc, hac⟩ := Submodule.mem_sup.1 (hM' j y hy)
         rw [← hac, map_add, d.lemma21 (Ne.symm hji) hg ha, natC_fix hgN hc]
       have h3 : ρ (t' * g * t'⁻¹ * g⁻¹) y = y := by
-        rw [hρs, hg1, h2, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one,
-          Module.End.one_apply]
+        rw [hρs, hg1, h2, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+          one_apply_eq_self]
       rw [h3, sub_self]
       exact C.zero_mem
   have hcommute : ∀ g ∈ Nb i, t' * g = g * t' := fun g hg =>
@@ -431,7 +431,7 @@ theorem NatDec.step67 [Finite V] (d : NatDec ρ Nbar Nb) (i : Fin m) {t' : X}
     intro n hn x hx
     rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply]
     have h1 : ρ t' (ρ n x) = ρ n (ρ t' x) := by
-      rw [← Module.End.mul_apply, ← map_mul, hcommute n hn, map_mul, Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, hcommute n hn, map_mul, mul_apply_eq_comp]
     rw [map_sub, h1]
     have := hW n hn x hx
     rw [map_sub] at this
@@ -458,7 +458,7 @@ theorem NatDec.lemma25 [Finite V] [Finite X] (d : NatDec ρ Nbar Nb) (i : Fin m)
     intro v hv
     calc ρ t⁻¹ v = ρ t⁻¹ (ρ t v) := by rw [hfix v hv]
       _ = v := by
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have hM : ∀ j, ∀ y ∈ natIi ρ Nbar (Nb j), ρ t y ∈ natIi ρ Nbar (Nb j) ⊔ C :=
     fun j => d.maps_Ii j hQN hQ2 himg ht hfix
   have hM' : ∀ j, ∀ y ∈ natIi ρ Nbar (Nb j), ρ t⁻¹ y ∈ natIi ρ Nbar (Nb j) ⊔ C :=
@@ -468,7 +468,7 @@ theorem NatDec.lemma25 [Finite V] [Finite X] (d : NatDec ρ Nbar Nb) (i : Fin m)
   have hqNb : q ∈ Nb i := d.proj_le i Q hqP
   have hqN : q ∈ Nbar := d.le i hqNb
   have hqinv : ∀ y, ρ q⁻¹ (ρ q y) = y := fun y => by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have hAC_inv : ∀ g ∈ Nbar, ∀ j, ∀ v ∈ natIi ρ Nbar (Nb j) ⊔ C,
       ρ g v ∈ natIi ρ Nbar (Nb j) ⊔ C := by
     intro g hg j v hv
@@ -479,26 +479,26 @@ theorem NatDec.lemma25 [Finite V] [Finite X] (d : NatDec ρ Nbar Nb) (i : Fin m)
     Subgroup.mul_mem _ (inv_mem (Subgroup.le_normalizer hqN)) ht
   have hM1 : ∀ j, ∀ y ∈ natIi ρ Nbar (Nb j), ρ (q⁻¹ * t) y ∈ natIi ρ Nbar (Nb j) ⊔ C := by
     intro j y hy
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
     exact hAC_inv q⁻¹ (inv_mem hqN) j _ (hM j y hy)
   have hM1' : ∀ j, ∀ y ∈ natIi ρ Nbar (Nb j),
       ρ (q⁻¹ * t)⁻¹ y ∈ natIi ρ Nbar (Nb j) ⊔ C := by
     intro j y hy
-    rw [_root_.mul_inv_rev, _root_.inv_inv, map_mul, Module.End.mul_apply]
+    rw [_root_.mul_inv_rev, _root_.inv_inv, map_mul, mul_apply_eq_comp]
     exact hM' j _ (d.inv_Ii hqN j y hy)
   have hi : ∀ y ∈ natIi ρ Nbar (Nb i), ρ (q⁻¹ * t) y - y ∈ C := by
     intro y hy
     have h2 : ρ (q⁻¹ * t) y - y = ρ q⁻¹ (ρ t y - ρ q y) := by
-      rw [map_mul, Module.End.mul_apply, map_sub, hqinv]
+      rw [map_mul, mul_apply_eq_comp, map_sub, hqinv]
     rw [h2, natC_fix (inv_mem hqN) (hq y hy)]
     exact hq y hy
   obtain ⟨hcomm, hfixI⟩ := d.step67 i ht'N hM1 hM1' hi
   refine ⟨q, hqP, fun y hy => ?_, fun g hg => ?_⟩
   · have h1 : ρ q⁻¹ (ρ t y) = y := by
       have := hfixI y hy
-      rwa [map_mul, Module.End.mul_apply] at this
+      rwa [map_mul, mul_apply_eq_comp] at this
     calc ρ t y = ρ q (ρ q⁻¹ (ρ t y)) := by
-          rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+          rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
       _ = ρ q y := by rw [h1]
   · have hc : q⁻¹ * t * g = g * (q⁻¹ * t) := hcomm g hg
     calc t * g * t⁻¹ = q * (q⁻¹ * t * g) * t⁻¹ := by group

@@ -37,7 +37,7 @@ theorem tauFun_invol (A : SL3.S) : tauFun (tauFun A) = A := by
   generalize A.1 = M at hdet ⊢
   rw [Matrix.adjugate_transpose, Matrix.transpose_transpose, Matrix.adjugate_adjugate, hdet,
     one_pow, one_smul]
-  all_goals simp
+  simp
 
 @[expose] noncomputable def tauE : SL3.S ≃* SL3.S where
   toFun := tauFun

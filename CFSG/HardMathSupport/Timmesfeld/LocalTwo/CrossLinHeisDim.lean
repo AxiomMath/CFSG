@@ -23,7 +23,7 @@ theorem finrank_range_succ_le (j : ZMod p) :
     (t.comp (LinearMap.range (f j)).subtype).codRestrict _ (by
       rintro ⟨_, v, rfl⟩
       have := congrArg (fun g : Module.End K V => g v) (H.shift j)
-      simp only [Module.End.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       exact ⟨t v, by simpa using this.symm⟩)
   refine LinearMap.finrank_le_finrank_of_injective (f := φ) ?_
   intro x y hxy
@@ -31,7 +31,7 @@ theorem finrank_range_succ_le (j : ZMod p) :
   have h2 : (x : V) = (y : V) := by
     have := congrArg ti h1
     have e : ∀ z : V, ti (t z) = z := fun z => by
-      simpa [Module.End.mul_apply] using congrArg (fun g : Module.End K V => g z) H.ti_t
+      simpa [mul_apply_eq_comp] using congrArg (fun g : Module.End K V => g z) H.ti_t
     rwa [e, e] at this
   exact Subtype.ext h2
 
@@ -41,15 +41,15 @@ theorem finrank_range_pred_le (j : ZMod p) :
     (ti.comp (LinearMap.range (f (j + 1))).subtype).codRestrict _ (by
       rintro ⟨_, v, rfl⟩
       have := congrArg (fun g : Module.End K V => g (ti v)) (H.shift j)
-      simp only [Module.End.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       have e : t (ti v) = v := by
-        simpa [Module.End.mul_apply] using congrArg (fun g : Module.End K V => g v) H.t_ti
+        simpa [mul_apply_eq_comp] using congrArg (fun g : Module.End K V => g v) H.t_ti
       rw [e] at this
       exact ⟨ti v, by
         change f j (ti v) = ti (f (j + 1) v)
         have h2 := congrArg ti this
         have e2 : ∀ z : V, ti (t z) = z := fun z => by
-          simpa [Module.End.mul_apply] using congrArg (fun g : Module.End K V => g z) H.ti_t
+          simpa [mul_apply_eq_comp] using congrArg (fun g : Module.End K V => g z) H.ti_t
         rwa [e2] at h2⟩)
   refine LinearMap.finrank_le_finrank_of_injective (f := φ) ?_
   intro x y hxy
@@ -57,7 +57,7 @@ theorem finrank_range_pred_le (j : ZMod p) :
   have h2 : (x : V) = (y : V) := by
     have := congrArg t h1
     have e : ∀ z : V, t (ti z) = z := fun z => by
-      simpa [Module.End.mul_apply] using congrArg (fun g : Module.End K V => g z) H.t_ti
+      simpa [mul_apply_eq_comp] using congrArg (fun g : Module.End K V => g z) H.t_ti
     rwa [e, e] at this
   exact Subtype.ext h2
 

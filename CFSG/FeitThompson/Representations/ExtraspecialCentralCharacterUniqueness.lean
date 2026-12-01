@@ -26,7 +26,7 @@ theorem apply_mul_apply_eq_smul (hv : ∀ b : ↥B, ρ₁ (b : P) v₁ = (lam b 
   have h1 : ρ₁ g (ρ₁ t v₁) = ρ₁ (g * t) v₁ := by rw [map_mul]; rfl
   have h2 : ρ₁ (g * t) = (ρ₁ s : Module.End k V₁) * ρ₁ (s⁻¹ * (g * t)) := by
     rw [← map_mul]; congr 1; group
-  rw [h1, h2, Module.End.mul_apply, hv ⟨_, hb⟩, map_smul]
+  rw [h1, h2, mul_apply_eq_comp, hv ⟨_, hb⟩, map_smul]
 
 theorem apply_translate_weight (hBn : B.Normal)
     (hv : ∀ b : ↥B, ρ₁ (b : P) v₁ = (lam b : k) • v₁) (t : P) (b : ↥B) :

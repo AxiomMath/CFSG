@@ -79,8 +79,8 @@ theorem oUpperTwo_centralizer_le {x y : A} (hx : x * x = 1)
   rintro c ⟨hc, hodd⟩
   rw [mem_centralizer_singleton_iff] at hc
   obtain ⟨a, hax, hao, rfl⟩ := exists_odd_lift hx hc hodd
-  rw [SetLike.mem_coe, mem_centralizer_singleton_iff, ← QuotientGroup.mk_mul,
-    ← QuotientGroup.mk_mul, h a hax hao]
+  rw [SetLike.mem_coe, mem_centralizer_singleton_iff, Commute, SemiconjBy]
+  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h a hax hao]
 
 end Lift
 

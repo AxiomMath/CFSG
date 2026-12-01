@@ -15,22 +15,22 @@ variable {V : Type*} [AddCommGroup V] [Module F V]
 
 private theorem s16h_e3_z3f5_e_sub_apply {f : Module.End F V} (hf5 : f ^ 5 = 1) (v : V) :
     s16h_e3_z3f5_e f ((1 - s16h_e3_z3f5_e f) v) = 0 := by
-  rw [LinearMap.sub_apply, Module.End.one_apply, map_sub, s16h_e3_z3f5_e_e hf5, sub_self]
+  rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, s16h_e3_z3f5_e_e hf5, sub_self]
 
 private theorem s16h_e3_z3f5_sub_e_apply {f : Module.End F V} (hf5 : f ^ 5 = 1) (v : V) :
     (1 - s16h_e3_z3f5_e f) (s16h_e3_z3f5_e f v) = 0 := by
-  rw [LinearMap.sub_apply, Module.End.one_apply, s16h_e3_z3f5_e_e hf5, sub_self]
+  rw [LinearMap.sub_apply, one_apply_eq_self, s16h_e3_z3f5_e_e hf5, sub_self]
 
 private theorem s16h_e3_z3f5_sub_sub_apply {f : Module.End F V} (hf5 : f ^ 5 = 1) (v : V) :
     (1 - s16h_e3_z3f5_e f) ((1 - s16h_e3_z3f5_e f) v) = (1 - s16h_e3_z3f5_e f) v := by
-  rw [LinearMap.sub_apply, Module.End.one_apply, s16h_e3_z3f5_e_sub_apply hf5, sub_zero]
+  rw [LinearMap.sub_apply, one_apply_eq_self, s16h_e3_z3f5_e_sub_apply hf5, sub_zero]
 
 theorem s16h_e3_z3f5_diag_mul {f : Module.End F V} (hf5 : f ^ 5 = 1) (a b c d : F) :
     (a • (1 - s16h_e3_z3f5_e f) + b • s16h_e3_z3f5_e f) *
         (c • (1 - s16h_e3_z3f5_e f) + d • s16h_e3_z3f5_e f) =
       (a * c) • (1 - s16h_e3_z3f5_e f) + (b * d) • s16h_e3_z3f5_e f := by
   ext v
-  rw [Module.End.mul_apply]
+  rw [mul_apply_eq_comp]
   simp only [LinearMap.add_apply, LinearMap.smul_apply, map_add, map_smul]
   rw [s16h_e3_z3f5_e_sub_apply hf5, s16h_e3_z3f5_sub_e_apply hf5,
     s16h_e3_z3f5_sub_sub_apply hf5, s16h_e3_z3f5_e_e hf5]
@@ -44,7 +44,7 @@ theorem s16h_e3_z3f5_exists_e_eq_zero {f : Module.End F V} (hf5 : f ^ 5 = 1)
     push Not at h
     apply hf1
     ext v
-    rw [Module.End.one_apply, ← h v, s16h_e3_z3f5_f_e hf5]
+    rw [one_apply_eq_self, ← h v, s16h_e3_z3f5_f_e hf5]
   obtain ⟨v, hv⟩ := this
   exact ⟨v - s16h_e3_z3f5_e f v, sub_ne_zero.mpr hv.symm,
     by rw [map_sub, s16h_e3_z3f5_e_e hf5, sub_self]⟩
@@ -120,12 +120,12 @@ theorem s16h_e3_z3f5_diagHom_injective {f : (Module.End F V)ˣ}
   have hp1 : p.1 = q.1 := by
     have h := congrFun (congrArg DFunLike.coe hval) u
     simp only [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.sub_apply,
-      Module.End.one_apply, hu, sub_zero, smul_zero, add_zero] at h
+      one_apply_eq_self, hu, sub_zero, smul_zero, add_zero] at h
     exact Units.ext (smul_left_injective F hu0 h)
   have hp2 : p.2 = q.2 := by
     have h := congrFun (congrArg DFunLike.coe hval) w
     simp only [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.sub_apply,
-      Module.End.one_apply, hew, sub_self, smul_zero, zero_add] at h
+      one_apply_eq_self, hew, sub_self, smul_zero, zero_add] at h
     exact Units.ext (smul_left_injective F hw0 h)
   exact Prod.ext hp1 hp2
 

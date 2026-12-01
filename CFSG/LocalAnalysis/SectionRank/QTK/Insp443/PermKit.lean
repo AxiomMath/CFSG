@@ -196,8 +196,8 @@ theorem mem_centralizer_liftB_iff {H : Subgroup (Perm (Fin n))} {k : ℕ}
 theorem mem_normalizer_liftB_iff {H : Subgroup (Perm (Fin n))} {k : ℕ}
     {v : Fin k → Perm (Fin n)} (hv : ∀ i, v i ∈ H) (hb : EBasis v) (x : H) :
     x ∈ Subgroup.normalizer (eSub (liftB_basis hv hb) : Set H) ↔
-      (x : Perm (Fin n)) ∈ eNorm hb := by
-  rw [Subgroup.mem_normalizer_iff, eNorm, Subgroup.mem_normalizer_iff]
+      (x : Perm (Fin n)) ∈ CFSG.Quasithin.KGC31.eNorm hb := by
+  rw [Subgroup.mem_normalizer_iff, CFSG.Quasithin.KGC31.eNorm, Subgroup.mem_normalizer_iff]
   constructor
   · intro h y
     constructor

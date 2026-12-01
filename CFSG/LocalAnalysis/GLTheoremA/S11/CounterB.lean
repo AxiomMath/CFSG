@@ -228,7 +228,7 @@ theorem sc_of_cx_le_M (hH : Hyp111 G m p B x L) {M : Subgroup G} (hM : IsTwoLoca
   · intro b hb
     refine hcx ?_
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact (isElemAbelian_commute hH.elem hb hH.mem).symm ▸ rfl
+    exact (commute_iff_eq b x).2 (isElemAbelian_commute hH.elem hb hH.mem)
   · intro g hg
     refine hcx ?_
     rw [Subgroup.mem_centralizer_singleton_iff]

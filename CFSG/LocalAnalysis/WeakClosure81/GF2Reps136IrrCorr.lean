@@ -225,7 +225,7 @@ private theorem w1369_mem_perfect_chain (R : Subgroup (MulAut W)) (hR : ⁅R, R�
         rw [hEq1, QuotientGroup.mk_mul, hquot]
         exact mul_comm _ _ }
   have hmem : (⟨r, hr⟩ : ↥R) ∈ θ.ker :=
-    Abelianization.commutator_subset_ker θ Group.IsPerfect.mem_commutator
+    Group.Abelianization.commutator_le_ker θ Group.IsPerfect.mem_commutator
   have hθ : θ ⟨r, hr⟩ = 1 := MonoidHom.mem_ker.mp hmem
   have h1' : QuotientGroup.mk (r y * y⁻¹) = (1 : W ⧸ Y₀) := by
     show θ ⟨r, hr⟩ = 1

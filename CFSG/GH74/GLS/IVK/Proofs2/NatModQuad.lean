@@ -69,7 +69,7 @@ theorem mem_fixSub_Qup_of_fixed (hp : p.Prime) (hp2 : p ≠ 2) (hF : Nat.card F 
     rw [hP'def, Subgroup.card_map_of_injective (MulAut.conj x).injective, hP]
   have hxinv : ρ x⁻¹ v = v := by
     have h3 := congrArg (ρ x⁻¹) hxv
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one] at h3
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one] at h3
     exact h3.symm
   have hvP' : v ∈ fixSub ρ P' := by
     intro y hy
@@ -290,7 +290,7 @@ theorem fixSub_le_commSub (hp : p.Prime) (hp2 : p ≠ 2) (hF : Nat.card F = p ^ 
     have h2 : ρ x u = ρ y u := sub_left_injective h1
     have h3 : ρ ((y⁻¹ * x : Qup F) : SL2 F) u = u := by
       have := congrArg (ρ (y : SL2 F)⁻¹) h2
-      rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, inv_mul_cancel,
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, inv_mul_cancel,
         map_one] at this
       simpa using this
     by_contra hne

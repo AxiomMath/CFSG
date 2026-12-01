@@ -53,7 +53,7 @@ theorem avgOp_apply_of_fixed (hk : (5 : k) ≠ 0) {T : Module.End k V} {w : V} (
   have hpow : ∀ i : ℕ, (T ^ i) w = w := fun i => by
     induction i with
     | zero => simp
-    | succ i ih => rw [pow_succ, Module.End.mul_apply, hw, ih]
+    | succ i ih => rw [pow_succ, mul_apply_eq_comp, hw, ih]
   unfold avgOp sumFive
   rw [LinearMap.smul_apply, LinearMap.sum_apply]
   simp only [hpow, Finset.sum_const, Finset.card_range]
@@ -118,7 +118,7 @@ theorem sum_avgOp_tj_apply {X Z : Module.End k V} (hk : (5 : k) ≠ 0) (hZ : Z ^
       exact Finset.sum_congr rfl fun j _ => by rw [mul_comm]
     have : ∑ j ∈ Finset.range 5, (X ^ i * Z ^ (j * i)) w = (X ^ i) (sumFive Z w) := by
       rw [h2]
-      simp only [Module.End.mul_apply, LinearMap.sum_apply, map_sum]
+      simp only [mul_apply_eq_comp, LinearMap.sum_apply, map_sum]
     rw [this, hw, map_zero]
   calc ∑ j ∈ Finset.range 5, avgOp (tj X Z j) w
       = (5 : k)⁻¹ • ∑ j ∈ Finset.range 5, ∑ i ∈ Finset.range 5, (X ^ i * Z ^ (j * i)) w := by
@@ -145,10 +145,10 @@ theorem avgOp_tj_apply_of_ne {X Z : Module.End k V} (hZ : Z ^ 5 = 1)
   have hfix : ∀ n : ℕ, (tj X Z j ^ n) w = w := fun n => by
     induction n with
     | zero => simp
-    | succ n ih => rw [pow_succ, Module.End.mul_apply, hwj, ih]
+    | succ n ih => rw [pow_succ, mul_apply_eq_comp, hwj, ih]
   have hpow : ∀ i : ℕ, (tj X Z l ^ i) w = (Z ^ ((l + 5 - j) * i)) w := by
     intro i
-    rw [hl', hcom.mul_pow, (hcom.pow_pow i i).eq, Module.End.mul_apply, hfix, ← pow_mul]
+    rw [hl', hcom.mul_pow, (hcom.pow_pow i i).eq, mul_apply_eq_comp, hfix, ← pow_mul]
   unfold avgOp sumFive
   rw [LinearMap.smul_apply, LinearMap.sum_apply]
   simp only [hpow]
@@ -280,8 +280,8 @@ theorem pow_injective_of_mul_eq_one {Y Yi : Module.End k V} (hYiY : Yi * Y = 1) 
     Function.Injective ⇑(Y ^ n) := by
   have hYinj : Function.Injective Y := fun a b h => by
     have := congrArg Yi h
-    simpa only [← Module.End.mul_apply, hYiY, Module.End.one_apply] using this
-  rw [Module.End.coe_pow]
+    simpa only [← mul_apply_eq_comp, hYiY, one_apply_eq_self] using this
+  rw [FunLike.coe_pow_eq_iterate]
   exact hYinj.iterate n
 
 def eSpace (X Z : Module.End k V) (j : ℕ) : Submodule k V :=
@@ -290,7 +290,7 @@ def eSpace (X Z : Module.End k V) (j : ℕ) : Submodule k V :=
 theorem mem_eSpace {X Z : Module.End k V} {j : ℕ} {w : V} :
     w ∈ eSpace X Z j ↔ sumFive Z w = 0 ∧ tj X Z j w = w := by
   simp only [eSpace, Submodule.mem_inf, LinearMap.mem_ker, LinearMap.sub_apply,
-    Module.End.one_apply, sub_eq_zero]
+    one_apply_eq_self, sub_eq_zero]
 
 theorem eSpace_five {X Z : Module.End k V} (hZ : Z ^ 5 = 1) : eSpace X Z 5 = eSpace X Z 0 := by
   ext w
@@ -319,7 +319,7 @@ theorem Y_mem_eSpace {X Z Y Yi : Module.End k V} (hYiY : Yi * Y = 1) (hYZ : Y * 
   rw [mem_eSpace] at hw ⊢
   refine ⟨?_, ?_⟩
   · have h := (commute_Y_sumFive hYZ).eq
-    rw [← Module.End.mul_apply, ← h, Module.End.mul_apply, hw.1, map_zero]
+    rw [← mul_apply_eq_comp, ← h, mul_apply_eq_comp, hw.1, map_zero]
   · have h := Y_tj hYiY hYZ hYX j
     calc tj X Z (j + 1) (Y w) = (tj X Z (j + 1) * Y) w := rfl
       _ = (Y * tj X Z j) w := by rw [h]
@@ -332,7 +332,7 @@ theorem Ypow_mem_eSpace {X Z Y Yi : Module.End k V} (hYiY : Yi * Y = 1) (hYZ : Y
   induction n with
   | zero => simpa using hw
   | succ n ih =>
-    rw [pow_succ', Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
     exact Y_mem_eSpace hYiY hYZ hYX ih
 
 theorem finrank_eSpace_le_succ [FiniteDimensional k V] {X Z Y Yi : Module.End k V}
@@ -359,8 +359,8 @@ theorem avgOp_mem_eSpace {X Z : Module.End k V} (hX : X ^ 5 = 1) (hZ : Z ^ 5 = 1
   rw [mem_eSpace]
   refine ⟨?_, ?_⟩
   · have h := (commute_avgOp_sumFive hXZ j).eq
-    rw [← Module.End.mul_apply, ← h, Module.End.mul_apply, hw, map_zero]
-  · rw [← Module.End.mul_apply, mul_avgOp (tj_pow_five hX hZ hXZ j)]
+    rw [← mul_apply_eq_comp, ← h, mul_apply_eq_comp, hw, map_zero]
+  · rw [← mul_apply_eq_comp, mul_avgOp (tj_pow_five hX hZ hXZ j)]
 
 theorem sum_finrank_eSpace_le [FiniteDimensional k V] {X Z : Module.End k V} (hk : (5 : k) ≠ 0)
     (hZ : Z ^ 5 = 1) (hXZ : X * Z = Z * X) :
@@ -457,7 +457,7 @@ theorem pow_mem_of_mem {Z : Module.End k V} {N : Submodule k V} (hZN : ∀ w ∈
     (n : ℕ) : ∀ w ∈ N, (Z ^ n) w ∈ N := by
   induction n with
   | zero => intro w hw; simpa using hw
-  | succ n ih => intro w hw; rw [pow_succ, Module.End.mul_apply]; exact ih _ (hZN w hw)
+  | succ n ih => intro w hw; rw [pow_succ, mul_apply_eq_comp]; exact ih _ (hZN w hw)
 
 theorem finrank_ge_twenty_of_heisenberg [FiniteDimensional k V] (hk : (5 : k) ≠ 0)
     {X Z Y Yi H Hi : Module.End k V} (hYiY : Yi * Y = 1) (hHiH : Hi * H = 1) (hHHi : H * Hi = 1)
@@ -487,9 +487,9 @@ theorem finrank_ge_twenty_of_heisenberg [FiniteDimensional k V] (hk : (5 : k) �
       refine ⟨?_, ?_⟩
       · have h : Commute Z (sumFive Z) :=
           Commute.sum_right _ _ _ fun i _ => (Commute.refl Z).pow_right i
-        rw [← Module.End.mul_apply, ← h.eq, Module.End.mul_apply, hw.1, map_zero]
+        rw [← mul_apply_eq_comp, ← h.eq, mul_apply_eq_comp, hw.1, map_zero]
       · have h := (commute_tj hXZ 0).eq
-        rw [← Module.End.mul_apply, h, Module.End.mul_apply, hw.2]
+        rw [← mul_apply_eq_comp, h, mul_apply_eq_comp, hw.2]
     have hZm : ∀ x ∈ N, (Z ^ m) x ∈ N := pow_mem_of_mem hZN m
     have hNnt : Nontrivial N := Submodule.nontrivial_iff_ne_bot.mpr hNne
     set T : Module.End k N := Z.restrict hZN with hTdef
@@ -530,7 +530,7 @@ theorem finrank_ge_twenty_of_heisenberg [FiniteDimensional k V] (hk : (5 : k) �
         have hcomm : Commute (Y ^ (5 - j)) (aeval Z g) :=
           (CFSG.LinearAlgebra.commute_aeval_of_commute (show Commute Y Z from hYZ) g).pow_left _
         have h3 : (Y ^ (5 - j)) (aeval Z g (avgOp (tj X Z j) w)) = 0 := by
-          rw [← Module.End.mul_apply, hcomm.eq, Module.End.mul_apply]
+          rw [← mul_apply_eq_comp, hcomm.eq, mul_apply_eq_comp]
           exact hk0
         exact pow_injective_of_mul_eq_one hYiY (5 - j) (by rw [h3, map_zero])
       rw [← hsum', map_sum]
@@ -551,12 +551,12 @@ theorem finrank_ge_twenty_of_heisenberg [FiniteDimensional k V] (hk : (5 : k) �
         calc sumFive Z * Hi = (Hi * H) * sumFive Z * Hi := by rw [hHiH, one_mul]
           _ = Hi * (H * sumFive Z * Hi) := by simp only [mul_assoc]
           _ = Hi * sumFive Z := by rw [hS_conj]
-      rw [← Module.End.mul_apply, h1, Module.End.mul_apply, hw, map_zero]
+      rw [← mul_apply_eq_comp, h1, mul_apply_eq_comp, hw, map_zero]
     have hgm : ∀ w : V, sumFive Z w = 0 → aeval (Z ^ m) g w = 0 := by
       intro w hw
       have h1 := aeval_conj (a := Z) hHiH hHHi g
       rw [hHZ] at h1
-      rw [h1, Module.End.mul_apply, Module.End.mul_apply, hgW _ (hHW w hw), map_zero]
+      rw [h1, mul_apply_eq_comp, mul_apply_eq_comp, hgW _ (hHW w hw), map_zero]
     have hcl : g ∣ g.comp (Polynomial.X ^ m) := by
       apply minpoly.dvd
       ext ⟨w, hw⟩

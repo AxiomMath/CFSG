@@ -157,7 +157,7 @@ theorem commute_of_isSubnormal_centralizer_involution (hodd : Odd (Nat.card F))
     rw [hc.sup_eq_top]
     trivial
   obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.mp hv
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, map_add, map_add, map_add, map_add,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, map_add, map_add, map_add, map_add,
     hbP x hx y hy a ha, hbM x hx y hy b hb]
 
 end Block

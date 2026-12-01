@@ -290,7 +290,7 @@ theorem pglF9_sound_of (hK : EnumCert kPGLGens (pglData ()).elems.toList)
   obtain ⟨Ke, hKe, heK⟩ := key e he hev
   obtain ⟨Ke', hKe', heK'⟩ := key e' he' hev'
   refine ⟨Ke' * Ke⁻¹, Subgroup.mul_mem (H := KPGL) hKe' (Subgroup.inv_mem (H := KPGL) hKe), ?_⟩
-  rw [LinearEquiv.mul_apply, ← heK]
+  rw [mul_apply_eq_comp, ← heK]
   have hcomp : Ke⁻¹ (Ke (Code.vec 2)) = Code.vec 2 := by simp
   rw [hcomp]
   exact heK'

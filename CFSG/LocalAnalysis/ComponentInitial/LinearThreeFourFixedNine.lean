@@ -259,7 +259,7 @@ theorem beta_proj_dHom (hσ : ∀ a, σ a = a ^ 2) (hk : Nat.card k = 4) (p : k�
   rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.coe_transpose,
     ← map_inv, coe_dHom, coe_dHom]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [diagonal, sigma_units hσ hk]
+  fin_cases i <;> fin_cases j <;> simp [diagonal, Function.swap_def, sigma_units hσ hk]
 
 theorem beta_proj_rSL :
     (fieldAut 3 k σ * dualAut 3 k) (proj 3 k rSL) = proj 3 k rSL := by

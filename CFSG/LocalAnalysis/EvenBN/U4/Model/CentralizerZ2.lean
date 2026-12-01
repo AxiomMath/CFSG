@@ -379,8 +379,8 @@ theorem miyamotoPull_inf_centralizer_singleton {x : GL (Fin 4) K}
   constructor
   · rintro ⟨g, ⟨-, hgC⟩, rfl⟩
     refine ⟨(η.symm g).2, ?_⟩
-    have e : g * ⟨x, hx⟩ = ⟨x, hx⟩ * g := Subtype.ext (mem_centralizer_singleton_iff.1 hgC)
-    rw [← L.coe_mul, ← L.coe_mul, ← map_mul, ← map_mul, e]
+    have hg : Commute g ⟨x, hx⟩ := Subtype.ext (mem_centralizer_singleton_iff.1 hgC)
+    exact (hg.map η.symm).map L.subtype
   · rintro ⟨hyL, hyC⟩
     refine ⟨η ⟨y, hyL⟩, ⟨(η ⟨y, hyL⟩).2, mem_centralizer_singleton_iff.2 ?_⟩, by
       rw [MulEquiv.symm_apply_apply]⟩

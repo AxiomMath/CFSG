@@ -133,8 +133,8 @@ theorem exists_frame_of_type2 (hK : PiField π p f K) (hq : ModThree π (p ^ f))
 
 @[expose] def negSwap : GL (Fin 3) K :=
   ⟨!![-1, 0, 0; 0, 0, -1; 0, -1, 0], !![-1, 0, 0; 0, 0, -1; 0, -1, 0],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]⟩
+    by ext i j; fin_cases i <;> fin_cases j <;> simp,
+    by ext i j; fin_cases i <;> fin_cases j <;> simp⟩
 
 theorem coe_negSwap :
     ((negSwap : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = !![-1, 0, 0; 0, 0, -1; 0, -1, 0] :=
@@ -154,7 +154,7 @@ theorem negSwap_conj_diagUnits (a b c : Kˣ) :
   rw [Units.val_mul, Units.val_mul, coe_negSwap, coe_negSwap_inv, coe_diagUnits_eq,
     coe_diagUnits_eq]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp
 
 theorem commutator_diagUnits_negSwap {σ : Kˣ} (hσ : σ ^ 3 = 1) :
     diagUnits 1 (σ ^ 2) σ * negSwap * (diagUnits 1 (σ ^ 2) σ)⁻¹ * negSwap⁻¹ =
@@ -175,7 +175,7 @@ theorem mul_apply_zero_zero_of_commute {P Q : Matrix (Fin 3) (Fin 3) K} {δ : Fi
     (P * Q) 0 0 = P 0 0 * Q 0 0 := by
   have e01 : P 0 1 = 0 := Item2130Res6Proof.entry_eq_zero_of_commute_diagonal hP h01
   have e02 : P 0 2 = 0 := Item2130Res6Proof.entry_eq_zero_of_commute_diagonal hP h02
-  rw [mul_apply, Fin.sum_univ_three, e01, e02, zero_mul, zero_mul, add_zero, add_zero]
+  rw [Matrix.mul_apply, Fin.sum_univ_three, e01, e02, zero_mul, zero_mul, add_zero, add_zero]
 
 theorem commute_diagonal_inv {N : GL (Fin 3) K} {δ : Fin 3 → K}
     (h : (N : Matrix (Fin 3) (Fin 3) K) * diagonal δ = diagonal δ * N) :

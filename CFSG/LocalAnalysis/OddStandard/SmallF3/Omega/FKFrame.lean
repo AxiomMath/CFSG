@@ -125,7 +125,7 @@ private lemma fkSign_pair_eq_refl_mul {ε : ZMod 3} (hε : ε ≠ 0)
   apply (fkFrame (R := R) b hb hbo).b.ext'
   intro l
   rw [PFrame.signChange_basis]
-  rw [Subgroup.coe_mul, LinearEquiv.mul_apply]
+  rw [Subgroup.coe_mul, mul_apply_eq_comp]
   dsimp [fkFrame]
   by_cases hli : l = i
   · subst hli
@@ -158,10 +158,13 @@ private lemma fkSign_pair_mem_omega {ε : ZMod 3} (hR : R.Nondegenerate) (hε : 
     {i j : Fin 3} (hij : i ≠ j) :
     (fkFrame (R := R) b hb hbo).signChange ({i, j} : Finset (Fin 3)) ∈ omegaGroup hR := by
   rw [fkSign_pair_eq_refl_mul hε b hb hbo hij, mem_omegaGroup_iff hR, map_mul,
-    fkRefl_detSpinor hR hε b hb, fkRefl_detSpinor hR hε b hb, Prod.mk_mul_mk]
+    fkRefl_detSpinor hR hε b hb, fkRefl_detSpinor hR hε b hb]
   refine Prod.ext ?_ ?_
-  · exact (by decide : ((-1 : (ZMod 3)ˣ) * -1) = 1)
-  · exact fkSquareClass_mul_self (Units.mk0 ε hε)
+  · show (-1 : (ZMod 3)ˣ) * -1 = 1
+    decide
+  · show TauCeti.squareClassHom (Units.mk0 ε hε) *
+        TauCeti.squareClassHom (Units.mk0 ε hε) = 1
+    exact fkSquareClass_mul_self (Units.mk0 ε hε)
 
 private lemma fkE_le_omega {ε : ZMod 3} (hR : R.Nondegenerate) (hε : ε ≠ 0)
     (b : Module.Basis (Fin 3) (ZMod 3) U) (hb : ∀ i, R (b i) = ε)
@@ -213,7 +216,7 @@ theorem fkFrame_exists_of_basis (hR : R.Nondegenerate)
   let J : Finset (Fin 3) := Finset.univ.filter (fun i => s i = -1)
   have hdecomp : c = fkPerm fr σe * fr.signChange J := by
     apply Subtype.ext; apply fr.b.ext'; intro i
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, fr.signChange_basis]
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, fr.signChange_basis]
     rw [show (c : U ≃ₗ[ZMod 3] U) (fr.b i) = s i • fr.b (σ i) from by
       simpa [fr, fkFrame] using hcσ i]
     by_cases hi : i ∈ J

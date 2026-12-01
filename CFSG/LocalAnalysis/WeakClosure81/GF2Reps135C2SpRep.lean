@@ -24,8 +24,8 @@ private theorem finrank_range_conj {G V : Type*} [Group G] [AddCommGroup V] [Mod
     calc ρ g * ρ y * ρ (g⁻¹) - 1 = (ρ g * ρ y - ρ g) * ρ (g⁻¹) := by rw [sub_mul, h2]
       _ = ρ g * (ρ y - 1) * ρ (g⁻¹) := by rw [mul_sub, mul_one]
   have hsurj : Function.Surjective (ρ (g⁻¹)) := fun b =>
-    ⟨ρ g b, by rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-      Module.End.one_apply]⟩
+    ⟨ρ g b, by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+      one_apply_eq_self]⟩
   have hrange : LinearMap.range (ρ g * (ρ y - 1) * ρ (g⁻¹)) =
       (LinearMap.range (ρ y - 1)).map (ρ g) := by
     rw [show ρ g * (ρ y - 1) * ρ (g⁻¹) =
@@ -33,9 +33,9 @@ private theorem finrank_range_conj {G V : Type*} [Group G] [AddCommGroup V] [Mod
     rw [LinearMap.range_comp, LinearMap.range_comp,
       LinearMap.range_eq_top.mpr hsurj, Submodule.map_top]
   have hleft : Function.LeftInverse (ρ (g⁻¹)) (ρ g) := fun v => by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have hright : Function.RightInverse (ρ (g⁻¹)) (ρ g) := fun v => by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   let e : V ≃ₗ[ZMod 2] V := LinearEquiv.ofBijective (ρ g) ⟨hleft.injective, hright.surjective⟩
   rw [hconj, hrange]
   exact e.finrank_map_eq (LinearMap.range (ρ y - 1))
@@ -238,7 +238,7 @@ private theorem spRep_spin_isCurtisType {V : Type} [AddCommGroup V] [Module (ZMo
     rw [spCurtisDatum_two_H 3] at hmem
     have h1 : h = 1 := by simpa using hmem
     subst h1
-    rw [map_one, Module.End.one_apply, hχ, one_smul]
+    rw [map_one, one_apply_eq_self, hχ, one_smul]
   · intro s
     rw [ht₁.2.2.2 s, hμ₁eq]
 

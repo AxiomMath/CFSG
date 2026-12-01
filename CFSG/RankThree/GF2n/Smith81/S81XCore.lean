@@ -63,7 +63,7 @@ theorem Fe2Geom.special_mul_iff (hG : Fe2Geom Γ p₀ U₀ β n) {s₁ s₂ Q : 
     (e₂ : s₂ p₀ = c₂ • p₀) :
     SpecialAt β p₀ U₀ (s₁⁻¹ * Q * s₂) ↔ SpecialAt β p₀ U₀ Q := by
   have hP : (s₁⁻¹ * Q * s₂) p₀ = c₂ • s₁⁻¹ (Q p₀) := by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, e₂, map_smul, map_smul]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, e₂, map_smul, map_smul]
   have hβP : β p₀ (c₂ • s₁⁻¹ (Q p₀)) = c₂ * (c₁ * β p₀ (Q p₀)) := by
     rw [map_smul, smul_eq_mul, hG.beta_inv_smul h₁ e₁]
   have hWP : c₂ • s₁⁻¹ (Q p₀) ∈ Wsp (Submodule.span K {p₀}) U₀ ↔
@@ -94,9 +94,9 @@ theorem Fe2Geom.special_rel_point (hG : Fe2Geom Γ p₀ U₀ β n) {g₁ g₂ g�
   have hs₁ : g₁⁻¹ * g₁' ∈ Γ := Γ.mul_mem (Γ.inv_mem h₁) h₁'
   have hs₂ : g₂⁻¹ * g₂' ∈ Γ := Γ.mul_mem (Γ.inv_mem h₂) h₂'
   have hs₁p : (g₁⁻¹ * g₁') p₀ = c₁ • p₀ := by
-    rw [LinearEquiv.mul_apply, e₁, map_smul, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply]
+    rw [mul_apply_eq_comp, e₁, map_smul, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply]
   have hs₂p : (g₂⁻¹ * g₂') p₀ = c₂ • p₀ := by
-    rw [LinearEquiv.mul_apply, e₂, map_smul, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply]
+    rw [mul_apply_eq_comp, e₂, map_smul, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply]
   have hid : g₁'⁻¹ * g₂' = (g₁⁻¹ * g₁')⁻¹ * (g₁⁻¹ * g₂) * (g₂⁻¹ * g₂') := by group
   rw [hid]
   exact hG.special_mul_iff hs₁ hs₂ hc₁ hc₂ hs₁p hs₂p
@@ -156,7 +156,7 @@ theorem fe2_common_collinear (hg : GlobalModelData M Q A γ M₀)
       have e3 : gD p₀ = gZ (gZ⁻¹ (gD p₀)) := by
         rw [LinearEquiv.coe_inv, LinearEquiv.apply_symm_apply]
       have e4 : gD p₀ = gZ (c • h p₀) := e3.trans (congrArg gZ e)
-      rw [mul_inv_rev, inv_inv, LinearEquiv.mul_apply, e4]
+      rw [mul_inv_rev, inv_inv, mul_apply_eq_comp, e4]
     rw [e2, map_smul]
     exact Submodule.smul_mem _ _ hW
   have hD₁Z := hZmem hD₁ hgD₁ e₁ hW₁
@@ -168,7 +168,7 @@ theorem fe2_common_collinear (hg : GlobalModelData M Q A γ M₀)
     intro gD h c e
     have e3 : gD p₀ = gZ (gZ⁻¹ (gD p₀)) := by
       rw [LinearEquiv.coe_inv, LinearEquiv.apply_symm_apply]
-    rw [e3, e, map_smul, LinearEquiv.mul_apply]
+    rw [e3, e, map_smul, mul_apply_eq_comp]
   have hspD : SpecialAt β p₀ U₀ (gD₁⁻¹ * gD₂) := by
     refine (hG.special_rel_point (Γ.mul_mem hgZ.1 hh₁) (Γ.mul_mem hgZ.1 hh₂) hgD₁.1 hgD₂.1
       hc₁ hc₂ (hrel e₁) (hrel e₂)).mpr ?_

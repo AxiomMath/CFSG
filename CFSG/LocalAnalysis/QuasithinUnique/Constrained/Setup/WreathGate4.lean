@@ -175,14 +175,14 @@ theorem GateHyp.exists_wreathHyp_model (g : GateHyp R M V) (θ : ↥V ≃* Multi
             intro w hw
             show (b⁻¹ * ρ x) w = w
             have h1 : ρ x w = b w := (hbW w hw).symm
-            rw [LinearEquiv.mul_apply, h1]
+            rw [mul_apply_eq_comp, h1]
             simp)
         have hxb : b = ρ x := inv_mul_eq_one.1 hone
         obtain ⟨hfV, hfu⟩ := mem_modelSub.1 hf
         set u := Multiplicative.toAdd (θ ⟨f, hfV⟩) with hu
         have hfixb : b u = u := Subgroup.iSup_induction S (C := fun b => b u = u) hbB
           (fun i s hs => (Offender.mem_fixGL.1 (hd.S_fix_C i hfu)) s hs) rfl
-          (fun b1 b2 h1 h2 => by rw [LinearEquiv.mul_apply, h2, h1])
+          (fun b1 b2 h1 h2 => by rw [mul_apply_eq_comp, h2, h1])
         rw [hxb] at hfixb
         have h5 : Multiplicative.toAdd (θ ⟨x * f * x⁻¹, modelRho_conj_mem x hfV⟩) = u := by
           rw [← modelRho_apply' θ x hfV]

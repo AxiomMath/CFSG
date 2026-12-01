@@ -35,7 +35,7 @@ theorem LayerData.commutes_of_oddCore {L B : Subgroup X} [L.Normal] {a : X} {P :
         (conj_mem_involutionOddCore a (h.le hq).2 (N.inv_mem hg))
     · have e : (⁅g, q⁆ : X) = (g * q * g⁻¹) * q⁻¹ := commutatorElement_def g q
       rw [e]
-      exact L.mul_mem (Subgroup.Normal.conj_mem ‹L.Normal› q (h.le hq).1 g)
+      exact L.mul_mem (Subgroup.Normal.conj_mem q (h.le hq).1 g)
         (L.inv_mem (h.le hq).1)
   have h1 : ⁅⁅N, P⁆, P⁆ = ⊥ := eq_bot_iff.mpr ((Subgroup.commutator_mono hNPM le_rfl).trans hMP.le)
   have h2 : ⁅⁅P, N⁆, P⁆ = ⊥ := by

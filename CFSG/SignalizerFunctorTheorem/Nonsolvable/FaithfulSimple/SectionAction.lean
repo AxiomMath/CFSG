@@ -109,7 +109,7 @@ theorem exists_fixed_mk [Finite G] {p : ℕ} (hp : p.Prime) (hLK : L ≤ K)
       simpa [a'] using this
     · rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
       have h3 : y⁻¹ * w ∈ L.subgroupOf (Subgroup.normalizer (L : Set G)) := by
-        have h4 := Subgroup.Normal.conj_mem Subgroup.normal_in_normalizer _ (inv_mem hy1) y⁻¹
+        have h4 := Subgroup.Normal.conj_mem _ (inv_mem hy1) y⁻¹
         have h5 : y⁻¹ * (y * w⁻¹)⁻¹ * y⁻¹⁻¹ = y⁻¹ * w := by group
         rwa [h5] at h4
       simpa [w] using Subgroup.mem_subgroupOf.mp h3

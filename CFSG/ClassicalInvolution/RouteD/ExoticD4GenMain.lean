@@ -38,7 +38,7 @@ theorem false_of_exoticD4Four {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
   have hcu : ∀ L : Subgroup G, Commutes L Ta → Commutes L Tb →
       L ≤ Subgroup.centralizer ({u} : Set G) := by
     intro L h1 h2 g hg
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have e1 := h1 g hg ya hyaT
     have e2 := h2 g hg yb hybT
     rw [hu, ← mul_assoc, e1, mul_assoc, e2, ← mul_assoc]

@@ -25,7 +25,7 @@ theorem mul_self_eq_one_of_fix_odd_t2 (τ : ↥hsP) (hτ : (τ : Equiv.Perm (Fin
     intro a n ha han hn
     have haτ : (⟨a, (mem_inf.1 ha).1⟩ : ↥hsP) ∈ centralizer ({τ} : Set ↥hsP) := by
       rw [mem_centralizer_singleton_iff]
-      exact Subtype.ext (by simpa [hτ] using mem_centralizer_singleton_iff.1 (mem_inf.1 ha).2)
+      exact Subtype.ext (by simpa [hτ] using (mem_centralizer_singleton_iff.1 (mem_inf.1 ha).2).eq)
     have hord : Odd (orderOf (⟨a, (mem_inf.1 ha).1⟩ : ↥hsP)) := by
       rw [← Subgroup.orderOf_coe]
       exact hn.of_dvd_nat (orderOf_dvd_of_pow_eq_one han)

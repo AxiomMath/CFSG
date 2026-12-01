@@ -112,7 +112,7 @@ theorem exists_stable_cube_diag (hQ : (polarBilin Q).Nondegenerate)
     have e1 := hv P₁.e
     have e2 := hv P₂.e
     have e3 := hv P₃.e
-    simp only [Subgroup.coe_mul, Subgroup.coe_pow, LinearEquiv.mul_apply] at e1 e2 e3
+    simp only [Subgroup.coe_mul, Subgroup.coe_pow, mul_apply_eq_comp] at e1 e2 e3
     change (g P₁ ^ a) ((g P₂ ^ b) ((g P₃ ^ c) P₁.e)) = P₁.e at e1
     change (g P₁ ^ a) ((g P₂ ^ b) ((g P₃ ^ c) P₂.e)) = P₂.e at e2
     change (g P₁ ^ a) ((g P₂ ^ b) ((g P₃ ^ c) P₃.e)) = P₃.e at e3
@@ -137,7 +137,7 @@ theorem exists_stable_cube_diag (hQ : (polarBilin Q).Nondegenerate)
     obtain ⟨b, -, hjb, -⟩ := exists_nat_pow_of_pow_eq_one hp.pos (hGp P₂) j
     obtain ⟨d, -, hkd, -⟩ := exists_nat_pow_of_pow_eq_one hp.pos (hGp P₃) k
     rw [hia, hjb, hkd]
-    simp only [Subgroup.coe_mul, Subgroup.coe_pow, LinearEquiv.mul_apply, map_smul]
+    simp only [Subgroup.coe_mul, Subgroup.coe_pow, mul_apply_eq_comp, map_smul]
     change c • (g P₁ ^ a) ((g P₂ ^ b) ((g P₃ ^ d) P₁.e)) ∈ K ∙ P₁.e
     rw [hfix_e h13 d, hfix_e h12 b, hpow_e, smul_smul]
     exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)

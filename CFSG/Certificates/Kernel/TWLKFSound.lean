@@ -86,7 +86,7 @@ theorem ggTWSc_refl {a : ZMod p} (ha : a ≠ 0) (c f : GGTWE p N) :
       ggTWRefl (ggTWSc p N a c) (ggTWSc p N a⁻¹ f) := by
   apply LinearMap.ext
   intro v
-  rw [Module.End.mul_apply, Module.End.mul_apply, ggTWRefl_apply, ggTWRefl_apply, map_sub,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ggTWRefl_apply, ggTWRefl_apply, map_sub,
     map_smul, ggTWSc_sc_inv ha, ggTWdot_sc]
 
 theorem ggTWSc_frame_comm (b : ZMod p) (i : Fin (N - 1)) :
@@ -94,7 +94,7 @@ theorem ggTWSc_frame_comm (b : ZMod p) (i : Fin (N - 1)) :
       ggTWRefl (ggTWh p N i) (ggTWα p N i) * ggTWSc p N b := by
   apply LinearMap.ext
   intro v
-  rw [Module.End.mul_apply, Module.End.mul_apply, ggTWRefl_apply, ggTWRefl_apply, map_sub,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ggTWRefl_apply, ggTWRefl_apply, map_sub,
     map_smul, ggTWSc_h, ← ggTWdot_sc, ggTWSc_α]
 
 theorem ggTWSc_roots (b : ZMod p) {v : GGTWE p N}
@@ -108,7 +108,7 @@ theorem ggTWSc_roots (b : ZMod p) {v : GGTWE p N}
     | one => rw [mul_one, one_mul]
     | mul x y _ _ ihx ihy => rw [← mul_assoc, ihx, mul_assoc, ihy, mul_assoc]
   have h := congrArg (fun g : Module.End (ZMod p) (GGTWE p N) => g (ggTWh p N i)) hcomm
-  simp only [Module.End.mul_apply, ggTWSc_h] at h
+  simp only [mul_apply_eq_comp, ggTWSc_h] at h
   exact h
 
 @[expose] def ggTWScNews (p N : ℕ) (a : ZMod p) (news : Set (GGTWE p N × GGTWE p N)) :
@@ -150,7 +150,7 @@ theorem ggTWSc_tv {a : ZMod p} (ha : a ≠ 0) {s : Module.End (ZMod p) (GGTWE p 
           ((s - LinearMap.id) ∘ₗ (ggTWSc p N a⁻¹ : GGTWE p N →ₗ[ZMod p] GGTWE p N)) := by
       apply LinearMap.ext
       intro v
-      simp only [LinearMap.sub_apply, Module.End.mul_apply, LinearMap.comp_apply,
+      simp only [LinearMap.sub_apply, mul_apply_eq_comp, LinearMap.comp_apply,
         LinearMap.id_apply, map_sub, ggTWSc_sc_inv ha]
     have hsurj : LinearMap.range (ggTWSc p N a⁻¹ : GGTWE p N →ₗ[ZMod p] GGTWE p N) = ⊤ :=
       LinearMap.range_eq_top.mpr fun v => ⟨ggTWSc p N a v, ggTWSc_inv_sc ha v⟩
@@ -163,7 +163,7 @@ theorem ggTWSc_tv {a : ZMod p} (ha : a ≠ 0) {s : Module.End (ZMod p) (GGTWE p 
     rw [← hm]
     exact hr
   · have h := hsq (ggTWSc p N a u)
-    simp only [Module.End.mul_apply, ggTWSc_inv_sc ha, ← map_sub] at h
+    simp only [mul_apply_eq_comp, ggTWSc_inv_sc ha, ← map_sub] at h
     have h' := congrArg (ggTWSc p N a⁻¹) h
     rwa [ggTWSc_inv_sc ha, ggTWSc_inv_sc ha] at h'
 
@@ -187,11 +187,11 @@ theorem ggTWSc_moves {a : ZMod p} (ha : a ≠ 0) {s : Module.End (ZMod p) (GGTWE
     GGTWMovesLine (ggTWRoots (ggTWFrameGens p N) (Set.range (ggTWh p N))) (ggTWx p N) s := by
   obtain ⟨hx, v, hv, hmv⟩ := h
   refine ⟨?_, v, hv, fun w hw c d hc heq => hmv w hw c (d * a) hc ?_⟩
-  · simp only [Module.End.mul_apply, ggTWSc_x, map_smul] at hx
+  · simp only [mul_apply_eq_comp, ggTWSc_x, map_smul] at hx
     have h' := congrArg (ggTWSc p N a⁻¹) hx
     rw [map_smul, ggTWSc_inv_sc ha, ggTWSc_x] at h'
     exact smul_right_injective _ (inv_ne_zero ha) h'
-  · simp only [Module.End.mul_apply, ggTWSc_roots a⁻¹ hv, heq, map_add, map_smul,
+  · simp only [mul_apply_eq_comp, ggTWSc_roots a⁻¹ hv, heq, map_add, map_smul,
       ggTWSc_roots a hw, ggTWSc_x, smul_smul]
 
 theorem ggTWKill_frame_sc {a : ZMod p} (ha : a ≠ 0) (pos : GGTWPos)

@@ -28,7 +28,7 @@ theorem range_comp_inclusion_eq {H : Type*} [Group H] [Finite H] {z : H} {R0 : S
   have hsign : ∀ y : ↥Y, Equiv.Perm.sign (ψY y) = 1 := by
     have hle : (⊤ : Subgroup ↥Y) ≤ (Equiv.Perm.sign.comp ψY).ker := by
       rw [← hcomm]
-      exact Abelianization.commutator_subset_ker _
+      exact Group.Abelianization.commutator_le_ker _
     intro y
     exact MonoidHom.mem_ker.mp (hle (Subgroup.mem_top y))
   have hle_range : ψY.range ≤ alternatingGroup (Fin 5) := by

@@ -178,14 +178,14 @@ theorem innerType_mul_of_graphType {T₁ T₂ : Cube K ≃ₗ[K] Cube K} (h₁ :
 
 private theorem qn_rho_mul (g h : GL (Fin 6) K) (ξ : Cube K) :
     rho K (g * h) ξ = rho K g (rho K h ξ) := by
-  rw [rho_mul, Module.End.mul_apply]
+  rw [rho_mul, mul_apply_eq_comp]
 
 private theorem qn_rho_one : rho K (1 : GL (Fin 6) K) = 1 :=
   map_one (TauCeti.extPowerRep K 6 3)
 
 private theorem qn_rho_inv_apply (P : GL (Fin 6) K) (x : Cube K) :
     rho K P (rho K P⁻¹ x) = x := by
-  rw [← qn_rho_mul, mul_inv_cancel, qn_rho_one, Module.End.one_apply]
+  rw [← qn_rho_mul, mul_inv_cancel, qn_rho_one, one_apply_eq_self]
 
 private theorem qn_scalar (P : GL (Fin 6) K) (T : Cube K ≃ₗ[K] Cube K)
     (hT : ∀ g : GL (Fin 6) K, (g : Matrix (Fin 6) (Fin 6) K).det = 1 →
@@ -218,7 +218,7 @@ private theorem qn_pow_apply (P : GL (Fin 6) K) (T : Cube K ≃ₗ[K] Cube K) (c
   induction j generalizing ξ with
   | zero => simp
   | succ j ih =>
-    rw [pow_succ' T j, pow_succ' c j, pow_succ' P j, LinearEquiv.mul_apply, ih, map_smul, hTc,
+    rw [pow_succ' T j, pow_succ' c j, pow_succ' P j, mul_apply_eq_comp, ih, map_smul, hTc,
       ← qn_rho_mul, smul_smul, mul_comm (c ^ j) c]
 
 theorem mem_Gam_of_innerType_pow [Finite K] [CharP K 2] {T : Cube K ≃ₗ[K] Cube K}

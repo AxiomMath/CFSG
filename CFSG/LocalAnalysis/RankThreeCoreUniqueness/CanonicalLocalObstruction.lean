@@ -28,9 +28,9 @@ theorem finite_perfectResidual_map_eq
   · apply le_iInf
     intro index
     exact (Subgroup.map_mono (iInf_le _ index)).trans
-      (map_derivedSeries_le_derivedSeries homomorphism index)
+      (Subgroup.map_derivedSeries_le_derivedSeries homomorphism index)
   · obtain ⟨index, hindex⟩ := finite_perfectResidual_eq_derivedSeries (G := G)
-    have hbound := derivedSeries_le_map_derivedSeries hsurjective index
+    have hbound := Subgroup.derivedSeries_le_map_derivedSeries hsurjective index
     rw [← hindex] at hbound
     exact (iInf_le _ index).trans hbound
 
@@ -42,7 +42,7 @@ theorem perfect_subgroup_le_perfectResidual
   induction index with
   | zero => exact le_top
   | succ index hinduction =>
-    rw [derivedSeries_succ, ← Subgroup.isPerfect_iff.mp hperfect]
+    rw [Subgroup.derivedSeries_succ, ← Subgroup.isPerfect_iff.mp hperfect]
     exact Subgroup.commutator_mono hinduction hinduction
 
 theorem perfect_subgroup_le_perfectResidualOf

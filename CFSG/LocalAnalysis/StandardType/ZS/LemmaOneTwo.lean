@@ -20,7 +20,7 @@ private def translateSub (W : Submodule (ZMod p) U) : Subgroup (U ≃ₗ[ZMod p]
     have h1 : g (k v) - k v ∈ W := hg (k v)
     have h2 : k v - v ∈ W := hk v
     have h3 : (g * k) v - v = (g (k v) - k v) + (k v - v) := by
-      rw [LinearEquiv.mul_apply]; abel
+      rw [mul_apply_eq_comp]; abel
     rw [h3]; exact W.add_mem h1 h2
   inv_mem' := by
     intro g hg v
@@ -159,7 +159,7 @@ private theorem commutatorSpace_le_centralizerSpace_reflSubgroupIn
   have hcomm : Commute h y := hc h hh y hy
   calc y (h v - v) = y (h v) - y v := by rw [map_sub]
     _ = h (y v) - y v := by
-          rw [← LinearEquiv.mul_apply, hcomm.eq.symm, LinearEquiv.mul_apply]
+          rw [← mul_apply_eq_comp, hcomm.eq.symm, mul_apply_eq_comp]
     _ = h v - v := by
           have h1 : h (y v) - h v = y v - v := by
             have := hhfix (y v - v) hyW

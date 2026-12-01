@@ -182,7 +182,7 @@ theorem outer_lin {n s : ℕ} (hn : 3 ≤ n) (hs1 : 1 ≤ s) (hns : n = 2 * s)
     apply LinearMap.ext
     intro w
     have h := congrArg (fun u : (Module.End (ZMod 2) W)ˣ => u.val w) ha'2
-    simp only [Units.val_mul, Module.End.mul_apply, Units.val_one, Module.End.one_apply] at h
+    simp only [Units.val_mul, mul_apply_eq_comp, Units.val_one, one_apply_eq_self] at h
     exact h
   have hconjD : ∀ g, aD * repD ρ g = repD ρ (fieldAut F s g) * aD := by
     intro g
@@ -193,7 +193,7 @@ theorem outer_lin {n s : ℕ} (hn : 3 ≤ n) (hs1 : 1 ≤ s) (hns : n = 2 * s)
       calc a' * ρU g = (a' * ρU g * a'⁻¹) * a' := by group
         _ = ρU (fieldAut F s g) * a' := by rw [h]
     have h2 := congrArg (fun u : (Module.End (ZMod 2) W)ˣ => u.val w) h'
-    simp only [Units.val_mul, Module.End.mul_apply, hρU_val] at h2
+    simp only [Units.val_mul, mul_apply_eq_comp, hρU_val] at h2
     exact h2
   obtain ⟨hJs, m', hm', hCa'⟩ := outer_involution_count ρ b ιD J Φ hs1 hF2 hJ2 aD haD2 hconjD
   have hCa2 : Nat.card {w : W // a.val w = w} = 2 ^ (d * (2 ^ m' * (2 ^ m' + 1) / 2)) := by
@@ -298,25 +298,25 @@ theorem outer_semi {n s : ℕ} (hn : 3 ≤ n) (hns : n = 2 * s)
     intro g hg
     exact (Subgroup.mem_normalizer_iff''.mp (hAN haA) g).mp hg
   have hav : ∀ v, a.val ((a⁻¹).val v) = v := fun v => by
-    rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      one_apply_eq_self]
   have hva : ∀ v, (a⁻¹).val (a.val v) = v := fun v => by
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self]
   obtain ⟨δ', hδ'⟩ : ∃ δ' : EndRing ρ, epsHom ρ δ' = a.val * epsHom ρ δ * (a⁻¹).val := by
     refine (mem_endRing_iff ρ (a.val * epsHom ρ δ * (a⁻¹).val)).mpr ?_ |>.imp fun ψ hψ => ?_
     · intro g v
       obtain ⟨g', hg'⟩ := hnorm (ρU g) ⟨g, rfl⟩
       have e1 : (a⁻¹).val (ρ g v) = ρ g' ((a⁻¹).val v) := by
         have h := congrArg (fun u : (Module.End (ZMod 2) W)ˣ => u.val ((a⁻¹).val v)) hg'
-        simp only [Units.val_mul, Module.End.mul_apply, hρU_val, hav] at h
+        simp only [Units.val_mul, mul_apply_eq_comp, hρU_val, hav] at h
         exact h.symm
       have e2 : ∀ v', a.val (ρ g' v') = ρ g (a.val v') := by
         intro v'
         have h := congrArg (fun u : (Module.End (ZMod 2) W)ˣ => u.val v') hg'
-        simp only [Units.val_mul, Module.End.mul_apply, hρU_val] at h
+        simp only [Units.val_mul, mul_apply_eq_comp, hρU_val] at h
         rw [h, hav]
-      simp only [Module.End.mul_apply]
+      simp only [mul_apply_eq_comp]
       rw [e1, epsHom_commutes, e2]
     · exact LinearMap.ext fun w => congrFun hψ w
   have hδne : δ' ≠ δ := by
@@ -325,7 +325,7 @@ theorem outer_semi {n s : ℕ} (hn : 3 ≤ n) (hns : n = 2 * s)
     apply LinearMap.ext
     intro w
     have h1 := congrArg (fun f : Module.End (ZMod 2) W => f (a.val w)) hδ'
-    simp only [Module.End.mul_apply, h, hva] at h1
+    simp only [mul_apply_eq_comp, h, hva] at h1
     exact h1.symm
   have hsemi : ∀ U : AddSubgroup W, (∀ u ∈ U, epsHom ρ δ u ∈ U) →
       Nat.card {u : W // u ∈ U ∧ a.val u = u} ^ 2 ≤ Nat.card U := by
@@ -334,14 +334,14 @@ theorem outer_semi {n s : ℕ} (hn : 3 ≤ n) (hns : n = 2 * s)
       (epsHom ρ δ').toAddMonoidHom (fun w => ?_) (fun z hz => ?_) hU
     · show a.val (epsHom ρ δ w) = epsHom ρ δ' (a.val w)
       rw [hδ']
-      simp only [Module.End.mul_apply, hva]
+      simp only [mul_apply_eq_comp, hva]
     · have h1 : epsHom ρ (δ - δ') z = 0 := by
         rw [map_sub, LinearMap.sub_apply]
         exact sub_eq_zero.mpr hz
       have hunit : δ - δ' ≠ 0 := sub_ne_zero.mpr hδne.symm
       have h2 : epsHom ρ (δ - δ')⁻¹ (epsHom ρ (δ - δ') z) = z := by
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel₀ hunit, map_one,
-          Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel₀ hunit, map_one,
+          one_apply_eq_self]
       rw [← h2, h1, map_zero]
   by_cases hB : ∀ b ∈ A, b ∈ ρU.range → b = 1
   ·

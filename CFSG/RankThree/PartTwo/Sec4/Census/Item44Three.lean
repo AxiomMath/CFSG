@@ -43,18 +43,18 @@ theorem primeThreeLinear : PrimeThreeLinear := by
   have hDp : IsPGroup 3 D := pCore_isPGroup.to_le h.le
   have hexpD : ∀ x : D, x ^ 3 = 1 := fun x => Subtype.ext (by
     rw [Subgroup.coe_pow, h.exp x x.2, Subgroup.coe_one])
-  let _ : Module (ZMod 3) (Additive (Abelianization D)) :=
+  let _ : Module (ZMod 3) (Additive (Group.Abelianization D)) :=
     AddCommGroup.zmodModule (CFSG.OddSolvableUnitary.nsmul_abelianization_eq_zero hexpD)
-  have : Finite (Additive (Abelianization D)) :=
-    Finite.of_surjective (fun x : D => Additive.ofMul (Abelianization.of x))
+  have : Finite (Additive (Group.Abelianization D)) :=
+    Finite.of_surjective (fun x : D => Additive.ofMul (Group.Abelianization.of x))
       fun v => QuotientGroup.mk_surjective (Additive.toMul v)
-  have : Module.Finite (ZMod 3) (Additive (Abelianization D)) := Module.Finite.of_finite
-  set d := Module.finrank (ZMod 3) (Additive (Abelianization D)) with hd
+  have : Module.Finite (ZMod 3) (Additive (Group.Abelianization D)) := Module.Finite.of_finite
+  set d := Module.finrank (ZMod 3) (Additive (Group.Abelianization D)) with hd
   have hrankTop : CFSG.Open.pRank 3 (⊤ : Subgroup Y) ≤ 3 := by
     rwa [CFSG.SectionRank.pRank_eq_open_pRank_top] at hrank
   have hrankD : CFSG.pRank 3 D ≤ 3 := (pRank_le_pRank_top Nat.prime_three D).trans hrankTop
   have hcardV : Nat.card (D ⧸ commutator D) = 3 ^ d := by
-    have := Module.natCard_eq_pow_finrank (K := ZMod 3) (V := Additive (Abelianization D))
+    have := Module.natCard_eq_pow_finrank (K := ZMod 3) (V := Additive (Group.Abelianization D))
     rw [Nat.card_zmod] at this
     exact this
   have hdrank : CFSG.pRank 3 (D ⧸ commutator D) = d :=
@@ -65,7 +65,7 @@ theorem primeThreeLinear : PrimeThreeLinear := by
   have hker3 : ∀ y : Y, abEnd h y = 1 → ∃ k : ℕ, y ^ 3 ^ k = 1 := fun y hy =>
     exists_pow_eq_one_of_mem_frattiniKer h hC (mem_frattiniKer_of_abEnd_eq_one h hy)
   have hnontriv : ∀ {ι : Type} [Fintype ι] [DecidableEq ι]
-      (b : Module.Basis ι (ZMod 3) (Additive (Abelianization D))), (abMat h b).range ≠ ⊥ := by
+      (b : Module.Basis ι (ZMod 3) (Additive (Group.Abelianization D))), (abMat h b).range ≠ ⊥ := by
     intro ι _ _ b hbot
     apply hQ
     refine pCore_three_eq_top_of_forall fun y => hker3 y ?_
@@ -78,7 +78,7 @@ theorem primeThreeLinear : PrimeThreeLinear := by
     exact hnontriv (Module.finBasisOfFinrankEq (ZMod 3) _ hd.symm)
       (eq_bot_of_isPerfect_of_le_two hd2 (Group.IsPerfect.range _))
   ·
-    set b := Module.finBasisOfFinrankEq (ZMod 3) (Additive (Abelianization D)) (hd.symm.trans hd3)
+    set b := Module.finBasisOfFinrankEq (ZMod 3) (Additive (Group.Abelianization D)) (hd.symm.trans hd3)
     set ρ := abMat h b with hρ
     have hrange : ρ.range = StatedSL 3 (ZMod 3) :=
       eq_statedSL_of_isPerfect (Group.IsPerfect.range _) (hnontriv b)

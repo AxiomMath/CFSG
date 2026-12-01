@@ -149,7 +149,7 @@ theorem mem_commutator_of_sq_neg_one (hF : Nat.card F = 3) (hQ : (polarBilin Q).
   have hrot : a = rot ab.basis 0 * rot ab.basis 1 * (rot ab.basis 2 * rot ab.basis 3) := by
     refine ab.basis.ext' fun i => ?_
     rcases i with i | i <;> fin_cases i <;>
-      simp [haL, haR, rot, sperm_apply, sgnAt, Equiv.swap_apply_def, LinearEquiv.mul_apply]
+      simp [haL, haR, rot, sperm_apply, sgnAt, Equiv.swap_apply_def]
   rw [hrot]
   exact mul_mem (rot_mul_rot_mem ab.basis h2 ab.orth 0 1 (Or.inl ⟨rfl, rfl⟩))
     (rot_mul_rot_mem ab.basis h2 ab.orth 2 3 (Or.inr ⟨rfl, rfl⟩))

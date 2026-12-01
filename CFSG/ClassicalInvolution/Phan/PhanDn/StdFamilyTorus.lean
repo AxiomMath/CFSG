@@ -479,7 +479,7 @@ private theorem stdTau_conj_diag_last (m : ℕ) (hm : 3 ≤ m)
   rw [stdTau]
   rw [show (tauAt E (Fin.last m))⁻¹ = tauAt E (Fin.last m) from
     inv_eq_of_mul_eq_one_right (tauAt_mul_self E (Fin.last m))]
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   simp only [diagHom_apply, tauAt_apply]
   have hne : (⟨m - 1, by omega⟩ : Fin (m + 1)) ≠ Fin.last m := by
     intro h

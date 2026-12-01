@@ -32,8 +32,8 @@ theorem IsCentralQuot.solvable_centralizer (hπ : IsCentralQuot π) {g : SL(m, k
   set Ĉ : Subgroup SL(m, k) := C.comap π with hĈ
   have hNĈ : N ≤ Ĉ := by
     intro n hn
-    rw [hĈ, Subgroup.mem_comap, hC, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-    exact congrArg π (Subgroup.mem_centralizer_singleton_iff.1 hn)
+    rw [hĈ, Subgroup.mem_comap, hC, Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.1 hn).map π
   have hcen : ∀ x : ↥Ĉ, (x : SL(m, k)) * g * (x : SL(m, k))⁻¹ * g⁻¹ ∈ Subgroup.center SL(m, k) := by
     intro x
     rw [← hπ.ker_eq]

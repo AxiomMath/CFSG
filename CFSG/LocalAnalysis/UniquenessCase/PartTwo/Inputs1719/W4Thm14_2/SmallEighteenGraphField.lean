@@ -489,9 +489,9 @@ theorem six_dvd_rank_of_graphField (hF : Fintype.card F = 2 ^ 2)
       hQT q.2
     have h1 : a (ρ (q : SL(3, F)) u) = ρ (q : SL(3, F)) (a u) := by
       have := congrArg (fun e : U ≃ₗ[ZMod 2] U => e u) hcomm
-      simpa [X7a.repEquiv, LinearEquiv.mul_apply] using this
+      simpa [X7a.repEquiv, mul_apply_eq_comp] using this
     refine ⟨ρ (q : SL(3, F)) u, ?_⟩
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
     exact congrArg (fun x : U => x - ρ (q : SL(3, F)) u) h1
   let S : Subrepresentation (ρ.comp Q.subtype) :=
     { toSubmodule := R
@@ -524,7 +524,7 @@ theorem six_dvd_rank_of_graphField (hF : Fintype.card F = 2 ^ 2)
     have h'' : (ρR ⁅xQ, yQ⁆ - 1) (w1 - w2) = 0 := by
       rw [map_sub]
       exact sub_eq_zero.mpr hw
-    rw [LinearMap.sub_apply, Module.End.one_apply] at h''
+    rw [LinearMap.sub_apply, one_apply_eq_self] at h''
     have hfix : ρR ⁅xQ, yQ⁆ (w1 - w2) = w1 - w2 := sub_eq_zero.mp h''
     have hzapp : ρ (z) (((w1 - w2 : R)) : U) = (((w1 - w2 : R)) : U) := by
       have := congrArg Subtype.val hfix

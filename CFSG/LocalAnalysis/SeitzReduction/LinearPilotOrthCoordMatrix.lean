@@ -55,7 +55,7 @@ theorem eq_zero_of_level_lt {k : ℕ} (P : InvPlacement n k) {N : Matrix (Fin n)
     (hss : ∀ v, N *ᵥ (N *ᵥ v) = 0 → N *ᵥ v = 0) : N = 0 := by
   have h2 : ∀ i j, (N * N) i j ≠ 0 → P.level i + 2 ≤ P.level j := by
     intro i j hij
-    rw [mul_apply] at hij
+    rw [Matrix.mul_apply] at hij
     obtain ⟨m, -, hm⟩ := Finset.exists_ne_zero_of_sum_ne_zero hij
     have h1 : N i m ≠ 0 := left_ne_zero_of_mul hm
     have h2 : N m j ≠ 0 := right_ne_zero_of_mul hm
@@ -64,7 +64,7 @@ theorem eq_zero_of_level_lt {k : ℕ} (P : InvPlacement n k) {N : Matrix (Fin n)
     omega
   have h3 : N * N * N = 0 := by
     ext i j
-    rw [mul_apply, Matrix.zero_apply]
+    rw [Matrix.mul_apply, Matrix.zero_apply]
     refine Finset.sum_eq_zero fun m _ => ?_
     by_cases hm : (N * N) i m = 0
     · rw [hm, zero_mul]
@@ -177,14 +177,14 @@ theorem exists_mul_eq_mul_pairDiag {a b : Fin n} (hab : a ≠ b) {A : Matrix (Fi
     rw [hWc, Matrix.add_apply, hElev i j hij, add_zero]
   refine ⟨W, hWR, ?_⟩
   have hAEa : ∀ i, (A * E) i a = 0 := fun i => by
-    rw [mul_apply]
+    rw [Matrix.mul_apply]
     exact Finset.sum_eq_zero fun j _ => by rw [hEa, mul_zero]
   have hAEJ : ∀ i k, k ∈ J → (A * E) i k = A i a * (A a k / (ν - l)) := fun i k hk => by
-    rw [mul_apply]
+    rw [Matrix.mul_apply]
     simp_rw [hEJ _ k hk, mul_ite, mul_zero]
     simp
   have hAEb : ∀ i, (A * E) i b = ∑ j ∈ J, A i j * (A j b / (l - ν)) := fun i => by
-    rw [mul_apply]
+    rw [Matrix.mul_apply]
     simp_rw [hEb, mul_ite, mul_zero]
     rw [Finset.sum_ite_mem, Finset.univ_inter]
   have hsumJ : ∀ i ∈ J, ∀ x : Fin n → K, ∑ j ∈ J, A i j * x j = ν * x i := fun i hi x => by
@@ -276,7 +276,7 @@ theorem radical_mul_apply_of_ne {a b : Fin n} (hab : a ≠ b) {r : SpecialLinear
     (hr : r ∈ (pairPlacement hab).radical K) {N : Matrix (Fin n) (Fin n) K} {p q : Fin n}
     (hpa : p ≠ a) (hpb : p ≠ b) (hN : N b q = 0) :
     ((r : Matrix (Fin n) (Fin n) K) * N) p q = N p q := by
-  rw [mul_apply, Finset.sum_eq_single p]
+  rw [Matrix.mul_apply, Finset.sum_eq_single p]
   · rw [hr p p le_rfl, one_apply_eq, one_mul]
   · intro m _ hmp
     by_cases hmb : m = b
@@ -294,7 +294,7 @@ theorem radical_mul_apply_left {a b : Fin n} (hab : a ≠ b) {r : SpecialLinearG
     (hr : r ∈ (pairPlacement hab).radical K) {N : Matrix (Fin n) (Fin n) K}
     (hN : ∀ p, p ≠ a → N p a = 0) :
     ((r : Matrix (Fin n) (Fin n) K) * N) a a = N a a := by
-  rw [mul_apply, Finset.sum_eq_single a]
+  rw [Matrix.mul_apply, Finset.sum_eq_single a]
   · rw [hr a a le_rfl, one_apply_eq, one_mul]
   · intro m _ hma
     rw [hN m hma, mul_zero]

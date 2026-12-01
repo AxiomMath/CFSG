@@ -69,8 +69,8 @@ theorem SE_decomp (k : Fin 2) (j : Fin 24) : ∃ a b : Fin 9,
 
 theorem ρk_SE (k : Fin 2) (j : Fin 24) : ρk k (SE k j) (x0 k) = x0 k := by
   obtain ⟨a, b, h | h⟩ := SE_decomp k j
-  · rw [h, map_mul, Module.End.mul_apply, ρk_L3E, ρk_L3E]
-  · rw [h, map_mul, Module.End.mul_apply, map_mul, Module.End.mul_apply, ρk_L3E, ρk_L3E, ρk_tE]
+  · rw [h, map_mul, mul_apply_eq_comp, ρk_L3E, ρk_L3E]
+  · rw [h, map_mul, mul_apply_eq_comp, map_mul, mul_apply_eq_comp, ρk_L3E, ρk_L3E, ρk_tE]
 
 theorem exists_ρ_eq (k : Fin 2) (y : V4) (hy : y ≠ 0) :
     ∃ g : ↥(alternatingGroup (Fin 6)), ρk k g (x0 k) = y := by
@@ -90,7 +90,7 @@ theorem Hx_decomp (k : Fin 2) {h : ↥(alternatingGroup (Fin 6))} (hh : h ∈ Hx
   have hgm : ∀ y : V4, y ≠ 0 → ρk k (gm y) (x0 k) = y := by
     intro y hy
     by_cases hyx : y = x0 k
-    · simp only [gm, dite_eq_left hyx, map_one, Module.End.one_apply]
+    · simp only [gm, dite_eq_left hyx, map_one, one_apply_eq_self]
       exact hyx.symm
     · have hex := exists_ρ_eq k y hy
       simp only [gm, dite_eq_right hyx, dite_eq_left hex]
@@ -102,7 +102,7 @@ theorem Hx_decomp (k : Fin 2) {h : ↥(alternatingGroup (Fin 6))} (hh : h ∈ Hx
     rintro ⟨⟨y, hy⟩, j⟩ ⟨⟨y', hy'⟩, j'⟩ hΦ
     have h1 : y = y' := by
       have := congrArg (fun g : ↥(alternatingGroup (Fin 6)) => ρk k g (x0 k)) hΦ
-      simp only [Φ, map_mul, Module.End.mul_apply, ρk_SE, hgm y hy, hgm y' hy'] at this
+      simp only [Φ, map_mul, mul_apply_eq_comp, ρk_SE, hgm y hy, hgm y' hy'] at this
       exact this
     subst h1
     have h2 : SE k j = SE k j' := mul_left_cancel hΦ
@@ -118,7 +118,7 @@ theorem Hx_decomp (k : Fin 2) {h : ↥(alternatingGroup (Fin 6))} (hh : h ∈ Hx
   obtain ⟨⟨⟨y, hy⟩, j⟩, hΦ⟩ := (hinj.bijective_of_nat_card_le hcard).2 h
   have hyx : y = x0 k := by
     have := congrArg (fun g : ↥(alternatingGroup (Fin 6)) => ρk k g (x0 k)) hΦ
-    simp only [Φ, map_mul, Module.End.mul_apply, ρk_SE, hgm y hy] at this
+    simp only [Φ, map_mul, mul_apply_eq_comp, ρk_SE, hgm y hy] at this
     exact this.trans hh
   have hgy : gm y = 1 := by rw [hyx, hgm1]
   have hhj : h = SE k j := by

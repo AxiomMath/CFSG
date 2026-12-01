@@ -211,7 +211,7 @@ private theorem le_quad_of_invariant [CharP F 2] {A : Subgroup ↥(StatedSp ℓ 
   have hddw : spEnd d (spEnd d w) ∈ W := hWd _ hdw
   have h1 : ((spEnd d ^ 2 + spEnd d + 1 : Module.End F V)) w ∈ W := by
     have h := W.add_mem (W.add_mem hddw hdw) hw
-    simpa [pow_two, Module.End.mul_apply, LinearMap.add_apply] using h
+    simpa [pow_two, mul_apply_eq_comp, LinearMap.add_apply] using h
   have h2 : ((spEnd d ^ 2 + spEnd d + 1 : Module.End F V)) w ∈
       primaryComponent (spEnd d) (X - 1) := (split_primary hd3 w).1
   have h0 : ((spEnd d ^ 2 + spEnd d + 1 : Module.End F V)) w = 0 := by
@@ -260,8 +260,8 @@ private theorem linearIndependent_pair_of_moved [CharP F 2] (hF : Nat.card F = 2
   · rw [zero_smul, zero_add, one_smul] at hcc
     have h1 : r = 0 := by
       have h2 := congrArg (spEnd (d ^ 2)) hcc
-      rwa [← Module.End.mul_apply, ← spEnd_mul, show d ^ 2 * d = d ^ 3 by group,
-        hd3, spEnd_one, Module.End.one_apply, map_zero] at h2
+      rwa [← mul_apply_eq_comp, ← spEnd_mul, show d ^ 2 * d = d ^ 3 by group,
+        hd3, spEnd_one, one_apply_eq_self, map_zero] at h2
     exact absurd h1 hr0
   · rw [zero_smul, add_zero, one_smul] at hcc
     exact absurd hcc hr0
@@ -414,7 +414,7 @@ private theorem exists_pow_of_action_on_pair [CharP F 2] (hF : Nat.card F = 2)
       calc spEnd x (spEnd d r) = spEnd d (spEnd x r) := hdx
         _ = spEnd d (spEnd (d ^ j) r) := by rw [hj]
         _ = spEnd (d ^ j) (spEnd d r) := by
-            rw [← Module.End.mul_apply, ← Module.End.mul_apply, hcomm]
+            rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, hcomm]
     have hspanle := span_le_eqLocus_of_eq_on_pair (f := spEnd x) (g := spEnd (d ^ j)) hj hsecond
     rw [← hspanW]
     intro w hw
@@ -427,15 +427,15 @@ private theorem exists_pow_of_action_on_pair [CharP F 2] (hF : Nat.card F = 2)
     have h0 : spEnd x r = 0 := by simpa using hcc'.symm
     have h1 : r = 0 := by
       have h2 := congrArg (spEnd x⁻¹) h0
-      rwa [← Module.End.mul_apply, ← spEnd_mul, inv_mul_cancel, spEnd_one,
-        Module.End.one_apply, map_zero] at h2
+      rwa [← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one,
+        one_apply_eq_self, map_zero] at h2
     exact absurd h1 hr0
   · exact ⟨1, by norm_num, hgen 1 (by simpa using hcc'.symm)⟩
   · refine ⟨0, by norm_num, hgen 0 ?_⟩
-    rw [pow_zero, spEnd_one, Module.End.one_apply]
+    rw [pow_zero, spEnd_one, one_apply_eq_self]
     simpa using hcc'.symm
   · refine ⟨2, by norm_num, hgen 2 ?_⟩
-    rw [CFSG.LieType.SeitzGeneration.spEnd_pow d 2, pow_two, Module.End.mul_apply,
+    rw [CFSG.LieType.SeitzGeneration.spEnd_pow d 2, pow_two, mul_apply_eq_comp,
       spEnd_sq_apply_of_mem_primary hrW3]
     simpa using hcc'.symm
 
@@ -515,7 +515,7 @@ theorem exists_lagrangian_block_of_not_stdVanishes [CharP F 2] (hF : Nat.card F 
       show spEnd x * spEnd d = spEnd d * spEnd x
       rw [← spEnd_mul, ← spEnd_mul, had x hx]
     have h := congrArg (fun f : Module.End F V => f r) hsa.eq
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   exact exists_pow_of_action_on_pair hF hx hr0 hspanW (hWA x hx r hrW) hrW3 hdrW3 hdx
 
 end CFSG.LocalAnalysis.GLTheoremA.T173O

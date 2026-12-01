@@ -84,7 +84,7 @@ theorem eIdem_apply_mem_fixedSpace {g : V ≃ₗ[K] V} (hg : g ^ 3 = 1) (v : V) 
     eIdem g v ∈ fixedSpace g := by
   rw [mem_fixedSpace]
   show (g : Module.End K V) (eIdem g v) = eIdem g v
-  rw [← Module.End.mul_apply, coe_mul_eIdem hg]
+  rw [← mul_apply_eq_comp, coe_mul_eIdem hg]
 
 omit [Finite K] [FiniteDimensional K V] in
 theorem sup_fixedSpace_eq_top_of_commute {x y : V ≃ₗ[K] V} (hx : x ^ 3 = 1) (hy : y ^ 3 = 1)
@@ -115,7 +115,7 @@ theorem sup_fixedSpace_eq_top_of_commute {x y : V ≃ₗ[K] V} (hx : x ^ 3 = 1) 
     have h := congrArg (fun f : Module.End K V => f v) hring
     exact h.symm
   have hB : (eIdem x * eIdem y) v ∈ fixedSpace x := by
-    rw [Module.End.mul_apply]
+    rw [mul_apply_eq_comp]
     exact eIdem_apply_mem_fixedSpace hx (eIdem y v)
   have hv' : v = (eIdem x v + (eIdem x * eIdem y) v) + eIdem y v + eIdem (x * y) v +
       eIdem (x * y ^ 2) v := by
@@ -242,7 +242,7 @@ theorem charSum_modEq_one_of_disjoint [Fintype V] (_hK : Nat.card K = 2)
   have hg : ∀ a : fixedSpace x, y' (y' (y' a)) = a := by
     intro a
     have := congrArg (fun e : fixedSpace x ≃ₗ[K] fixedSpace x => e a) hy'3
-    simpa [pow_succ, LinearEquiv.mul_apply] using this
+    simpa [pow_succ, mul_apply_eq_comp] using this
   have hmodz := card_filter_modEq_three (fun a : fixedSpace x => y' a) hg
     (fun a => Q₁ a = 0) (fun a => by rw [hy'Q])
   have hnz := card_filter_modEq_three (fun a : fixedSpace x => y' a) hg
@@ -308,14 +308,14 @@ theorem false_of_fixedSpace_le_three [Fintype V]
     intro v hv
     obtain ⟨hvx, hvy⟩ := Submodule.mem_inf.mp hv
     rw [mem_fixedSpace] at hvx
-    rw [mem_fixedSpace, LinearEquiv.mul_apply, mem_fixedSpace.mp hvy, hvx]
+    rw [mem_fixedSpace, mul_apply_eq_comp, mem_fixedSpace.mp hvy, hvx]
   have hWxy2 : (fixedSpace x ⊓ fixedSpace y : Submodule K V) ≤ fixedSpace (x * y ^ 2) := by
     intro v hv
     obtain ⟨hvx, hvy⟩ := Submodule.mem_inf.mp hv
     rw [mem_fixedSpace] at hvx
     have hyv : y v = v := mem_fixedSpace.mp hvy
     rw [mem_fixedSpace, show (x * y ^ 2) v = x (y (y v)) by
-      rw [pow_two, LinearEquiv.mul_apply, LinearEquiv.mul_apply]]
+      rw [pow_two, mul_apply_eq_comp, mul_apply_eq_comp]]
     rw [hyv, hyv, hvx]
   have hdimle := finrank_le_sum_finrank_sub_four hWx hWy hWxy hWxy2 hsup
   have hw : finrank K (fixedSpace x ⊓ fixedSpace y : Submodule K V) ≤ 1 := by

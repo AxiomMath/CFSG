@@ -133,10 +133,9 @@ theorem cen_inv (c : G) : Cen c⁻¹ = Cen c := by
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro h
-    have := (Commute.inv_right (show Commute x c⁻¹ from h)).eq
-    simpa using this
+    simpa only [inv_inv] using Commute.inv_right h
   · intro h
-    exact (Commute.inv_right (show Commute x c from h)).eq
+    exact Commute.inv_right h
 
 omit [Finite G] in
 theorem nor_inf {H K : Subgroup G} {g : G} (hH : g ∈ Nor H) (hK : g ∈ Nor K) : g ∈ Nor (H ⊓ K) := by

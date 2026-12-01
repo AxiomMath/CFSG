@@ -61,7 +61,7 @@ theorem jOp_one : jOp (1 : Matrix (Fin 2) (Fin 2) K) = 1 := by
   intro v
   apply Finsupp.ext
   intro b
-  rw [jOp_apply, Module.End.one_apply]
+  rw [jOp_apply, one_apply_eq_self]
   rcases pr_mem isRoot_theta b with h | h | h
   · rw [jFun_of_neg h]
     simp
@@ -75,7 +75,7 @@ theorem jOp_mul (m m' : Matrix (Fin 2) (Fin 2) K) : jOp (m * m') = jOp m * jOp m
   apply Finsupp.ext
   intro b
   have hw : ⇑(jOp m' v) = jFun m' ⇑v := funext fun c => jOp_apply m' v c
-  rw [Module.End.mul_apply, jOp_apply, jOp_apply, hw]
+  rw [mul_apply_eq_comp, jOp_apply, jOp_apply, hw]
   rcases pr_mem isRoot_theta b with h | h | h
   · simp only [jFun_of_neg h, jFun_of_pos (pr_shift_self isRoot_theta h),
       shift_neg_shift isRoot_theta h, Matrix.mul_apply, Fin.sum_univ_two]

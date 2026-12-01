@@ -300,7 +300,7 @@ theorem exists_pGroup_specialFactor [CharP k 3] {A : GL (Fin n) k}
       rw [hψW, coe_lastColHom, map_add, Matrix.toLin_one, LinearMap.add_apply, LinearMap.id_apply,
         Submodule.coe_add]
     refine ext_primaryComponent hsq fun j hj v hv => ?_
-    simp only [pow_two, Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [pow_two, mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
       LinearMap.zero_apply]
     by_cases hjh : j = h
     · subst hjh

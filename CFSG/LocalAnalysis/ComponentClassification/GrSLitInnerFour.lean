@@ -26,7 +26,7 @@ private lemma card_inf_centralizer_conj {G : Type*} [Group G] {A : Subgroup G} [
       rw [Subgroup.mem_inf] at hw ⊢
       rw [MulAut.conj_apply]
       refine ⟨?_, ?_⟩
-      · exact Subgroup.Normal.conj_mem inferInstance w hw.1 g
+      · exact Subgroup.Normal.conj_mem w hw.1 g
       · rw [Subgroup.mem_centralizer_singleton_iff] at hw ⊢
         rw [h]
         calc g * w * g⁻¹ * (g * a * g⁻¹) = g * (w * a) * g⁻¹ := by group
@@ -194,7 +194,7 @@ theorem le_center_of_four_fixed {P : Type*} [Group P] [Finite P] {U : Subgroup P
     have hg' : a = g⁻¹ * x * g := by
       rw [← hg]
       group
-    have hv : g * u * g⁻¹ ∈ U := Subgroup.Normal.conj_mem inferInstance u hu g
+    have hv : g * u * g⁻¹ ∈ U := Subgroup.Normal.conj_mem u hu g
     have hxu : x * (g * u * g⁻¹) = (g * u * g⁻¹) * x := hxU _ hv
     rw [hg']
     calc g⁻¹ * x * g * u = g⁻¹ * (x * (g * u * g⁻¹)) * g := by group

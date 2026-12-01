@@ -336,7 +336,7 @@ theorem input14_21_holds : Input14_21 := by
       f k ∈ Subgroup.centralizer ({fi22FiveLine j} : Set (Equiv.Perm (Fin 3510))) := by
     intro k
     rw [← hcz, Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
-      ← map_mul, ← map_mul, hfinj.eq_iff]
+      commute_map_iff hfinj]
   have hcentP : ∀ k : K, k ∈ Subgroup.centralizer ({x} : Set K) → f k ∈ fi22FiveC j := by
     intro k hk
     have h1 : f k ∈ Subgroup.centralizer {fi22FiveLine j} ⊓ fi22P :=

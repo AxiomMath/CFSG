@@ -54,7 +54,7 @@ theorem isEmpty_of_fourClassesLarge [Finite G] (hG : FourClassesLarge G) (N : Su
   have hmem : ∀ y : G, IsConj x y → y ∈ N := by
     intro y hy
     obtain ⟨c, rfl⟩ := isConj_iff.1 hy
-    exact Subgroup.Normal.conj_mem inferInstance _ (e.symm t₀).2 c
+    exact (inferInstance : N.Normal).conj_mem _ (e.symm t₀).2 c
   let f : {y : G // IsConj x y} → {n : N // n ^ 2 ≠ 1} := fun y =>
     ⟨⟨y.1, hmem y.1 y.2⟩, fun h => by
       obtain ⟨c, hc⟩ := isConj_iff.1 y.2

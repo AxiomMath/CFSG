@@ -47,11 +47,11 @@ theorem piPt_eq_psiW
 theorem coe_piPt_mul
     (k p : Jhat) :
     (piPt (k * p) : Wv v0) = wAct v0 (jhatToKv0 p) (piPt k) := by
-  rw [coe_piPt, coe_piPt, map_mul, wAct_mul, Module.End.mul_apply]
+  rw [coe_piPt, coe_piPt, map_mul, wAct_mul, mul_apply_eq_comp]
 
 theorem coe_piPt_one :
     (piPt 1 : Wv v0) = Unitary.sigmaW := by
-  rw [coe_piPt, map_one, wAct_one, Module.End.one_apply]
+  rw [coe_piPt, map_one, wAct_one, one_apply_eq_self]
 
 def p1Orb
     (v : CVert) : Set CVert := {w | ∃ p : Shat, (p : Dfull) ∈ P1 ∧ w = cvMul v p}

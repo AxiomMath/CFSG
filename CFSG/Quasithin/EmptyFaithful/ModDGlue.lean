@@ -241,7 +241,7 @@ theorem exists_phi {G : Type} [Group G] [Finite G] {K : Subgroup G} (hshort : Is
     group
   refine ⟨ψ.liftOfSurjective hψs ⟨φ₀, hker⟩, fun k w => ?_⟩
   rw [MonoidHom.liftOfRightInverse_comp_apply]
-  try rfl
+  rfl
 
 
 theorem g22_bound {G : Type} [Group G] [Finite G] {T M H : Subgroup G} {u : G} {I I₂ K : Subgroup G}

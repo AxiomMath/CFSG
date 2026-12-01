@@ -28,7 +28,7 @@ theorem map_rootGroup_conj_weylLift (hν : GGWeylLift D ν) (w : GGWeyl D) {γ :
   · intro z hz
     have h := hν.conj_mem w⁻¹ _
       (CFSG.LieType.RootSystem.weylAction_mem_roots D.isFiniteType w hγ) z hz
-    rw [← weylAction_mul_apply, inv_mul_cancel, map_one, Module.End.one_apply, map_inv] at h
+    rw [← weylAction_mul_apply, inv_mul_cancel, map_one, one_apply_eq_self, map_inv] at h
     have h' : (ν w)⁻¹ * z * ν w ∈ D.rootGroup γ := by simpa only [inv_inv] using h
     refine Subgroup.mem_map.mpr ⟨(ν w)⁻¹ * z * ν w, h', ?_⟩
     change ν w * ((ν w)⁻¹ * z * ν w) * (ν w)⁻¹ = z

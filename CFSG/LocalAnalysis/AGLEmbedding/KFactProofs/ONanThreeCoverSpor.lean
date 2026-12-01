@@ -136,7 +136,7 @@ theorem false_McL
     (e : K ⧸ Subgroup.center K ≃* (TauCeti.CFSGIndex.sporadic .McL).Group) : False := by
   have : IsSimpleGroup (K ⧸ Subgroup.center K) := hq.2
   have : IsSimpleGroup TauCeti.SporadicName.McL.Group := e.symm.isSimpleGroup
-  obtain ⟨b⟩ := CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_McL
+  obtain ⟨b⟩ := CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_McL this
   have h1 : ModuleDatum (NativeSporadic.Carrier .McL) 3 := moduleDatum_McL_three
   exact false_of_moduleDatum hZ hZne hZc hrk (e.trans b) h1
 

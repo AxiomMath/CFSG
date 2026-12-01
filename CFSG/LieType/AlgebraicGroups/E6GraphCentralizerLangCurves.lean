@@ -36,7 +36,7 @@ abbrev graphCentralizer (A : ModGL τ k) : Subgroup (ModGL τ k) :=
 
 theorem mem_centralizer_singleton_iff_conj_eq {A g : ModGL τ k} :
     g ∈ Subgroup.centralizer {A} ↔ A * g * A⁻¹ = g := by
-  rw [Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul, eq_comm]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, mul_inv_eq_iff_eq_mul, eq_comm]
 
 theorem transportPoints_graphCentralizer (A : ModGL τ k) :
     transportPoints (modGLPoint τ k) (graphCentralizer τ k A) =
@@ -218,7 +218,7 @@ theorem values_e6FixedTorusCurve
     refine Subgroup.mem_inf.2 ⟨hmem, Subgroup.mem_inf.2
       ⟨(exceptional_Lang_adjoint_diagonal_lift TwistTag.E6.tag k
         (fun l => s (e6Fold l) ^ (3 : ℤ))).1, ?_⟩⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, rootDiagUnit_commute_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, rootDiagUnit_commute_iff]
     funext i
     exact congrArg (fun j => s j ^ (3 : ℤ)) (e6Fold_perm_symm i)
   · intro hg
@@ -230,7 +230,7 @@ theorem values_e6FixedTorusCurve
       exact ⟨_, (torusElt_eq_rootDiagUnit i u).symm⟩
     obtain ⟨a, rfl⟩ := hT hgT
     change rootDiagUnit TwistTag.E6.tag a ∈ Subgroup.centralizer _ at hgc
-    rw [Subgroup.mem_centralizer_singleton_iff] at hgc
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hgc
     have ha := (rootDiagUnit_commute_iff c a).1 hgc
     have hroot : ∀ i : Fin 4, ∃ u : kˣ, u ^ (3 : ℤ) = a (e6Unfold i) := by
       intro i

@@ -64,7 +64,7 @@ theorem sub (h : LabelRaises wt ε T) (h' : LabelRaises wt ε T') :
 theorem mul (h : LabelRaises wt ε T) (h' : LabelRaises wt ε' T') :
     LabelRaises wt (ε + ε') (T * T') := by
   intro a b hab
-  rw [Module.End.mul_apply, ← Finsupp.sum_single (T' (Finsupp.single b 1)), Finsupp.sum, map_sum,
+  rw [mul_apply_eq_comp, ← Finsupp.sum_single (T' (Finsupp.single b 1)), Finsupp.sum, map_sum,
     Finsupp.finsetSum_apply] at hab
   obtain ⟨c, hc, hc'⟩ := Finset.exists_ne_zero_of_sum_ne_zero hab
   rw [← Finsupp.smul_single_one, map_smul, Finsupp.smul_apply, smul_eq_mul] at hc'
@@ -81,7 +81,7 @@ theorem of_diagonal (h : ∀ b, ∃ r : K, T (Finsupp.single b 1) = r • Finsup
   rw [add_zero]
 
 theorem one : LabelRaises wt 0 (1 : Module.End K (RootModule τ K)) :=
-  of_diagonal fun b => ⟨1, by rw [one_smul, Module.End.one_apply]⟩
+  of_diagonal fun b => ⟨1, by rw [one_smul, one_apply_eq_self]⟩
 
 theorem mul_sub_one {x y : Module.End K (RootModule τ K)} (hε : 0 ≤ ε)
     (hx : LabelRaises wt ε (x - 1)) (hy : LabelRaises wt ε (y - 1)) :
@@ -149,7 +149,7 @@ theorem labelRaises_pinnedX_sub_one
     {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) (hm : ε ≤ ⟪ofLattice α, m⟫) (c : K) :
     LabelRaises (latticeGrade m) ε ((pinnedX τ K α c : Module.End K (RootModule τ K)) - 1) := by
   intro a b hab
-  rw [LinearMap.sub_apply, Module.End.one_apply, Finsupp.sub_apply, sub_ne_zero] at hab
+  rw [LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply, sub_ne_zero] at hab
   obtain ⟨k, hk, hab'⟩ := pinnedX_weight_shift hα c a b hab
   have hk' : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have e : ofLattice (k • α) = (k : ℝ) • ofLattice α := by
@@ -177,7 +177,7 @@ theorem torusGroup_le_labelRaisingSubgroup
     LabelRaises.of_diagonal fun b => by
       obtain ⟨c, hc⟩ := exists_apply_single_of_mem_diagonalGroup hg b
       refine ⟨(c : K) - 1, ?_⟩
-      rw [LinearMap.sub_apply, hc, Module.End.one_apply, sub_smul, one_smul]
+      rw [LinearMap.sub_apply, hc, one_apply_eq_self, sub_smul, one_smul]
   intro g hg
   have hg' := torusGroup_le_diagonalGroup hg
   exact ⟨key g hg', key g⁻¹ (inv_mem hg')⟩

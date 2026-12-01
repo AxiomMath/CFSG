@@ -198,7 +198,7 @@ theorem exists_mul_eq_of_mulVec_mem_range {N B : Matrix (Fin n) (Fin n) K}
   have := congrFun (hc j) i
   simp only [mulVec_single_one] at this
   have h2 : (N * Matrix.of fun i j => c j i) i j = (N *ᵥ c j) i := by
-    simp [mul_apply, mulVec, dotProduct]
+    simp [Matrix.mul_apply, mulVec, dotProduct]
   rw [h2, this]
   rfl
 
@@ -1053,7 +1053,7 @@ theorem gLAPPrimeCoreOf_eq_bot_of_framework (hZ : Subgroup.center G = ⊥) {p : 
   have hmemX : ∀ q ∈ Gen ∪ T, (MulAut.conj q : MulAut G) ∈ X := by
     intro q hq
     refine ⟨hH ⟨q, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    rw [hx, ← map_mul, ← map_mul, h1 q hq]
+    rw [commute_iff_eq, hx, ← map_mul, ← map_mul, h1 q hq]
   have hcop : ∀ d ∈ GLAPPrimeCoreOf p X, (orderOf d).Coprime p := fun d hd =>
     CFSG.HardMathSupport.Timmesfeld.Proving.orderOf_coprime_of_mem_GLAPPrimeCoreOf hp hd
   have stageA : ∀ s : G, (MulAut.conj s : MulAut G) ∈ GLAPPrimeCoreOf p X →
@@ -1063,7 +1063,7 @@ theorem gLAPPrimeCoreOf_eq_bot_of_framework (hZ : Subgroup.center G = ⊥) {p : 
       obtain ⟨y, -, hy⟩ := Subgroup.mem_map.1 hs
       rw [← hy]; exact y.2
     have hsg : s * g = g * s := by
-      have h := (Subgroup.mem_centralizer_singleton_iff.1 hsX.2)
+      have h := (Subgroup.mem_centralizer_singleton_iff.1 hsX.2).eq
       rw [hx, ← map_mul, ← map_mul] at h
       exact hinj h
     have hfix : ∀ q ∈ Gen, s * q = q * s := by

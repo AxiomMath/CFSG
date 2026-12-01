@@ -278,7 +278,7 @@ theorem original_index_two_and_quaternion_containment_force_focal
   let : CommGroup (H ⧸ K) := IsCyclic.commGroup
   have hcommK : commutator H ≤ K := by
     simpa only [QuotientGroup.ker_mk'] using
-      Abelianization.commutator_subset_ker (QuotientGroup.mk' K)
+      Group.Abelianization.commutator_le_ker (QuotientGroup.mk' K)
   have hSnotK : ¬ (S : Subgroup H) ≤ K := by
     intro hSK
     have hdiv := Subgroup.index_dvd_of_le hSK

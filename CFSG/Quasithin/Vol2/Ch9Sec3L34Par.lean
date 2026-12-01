@@ -859,7 +859,7 @@ theorem exists_vertex_l34 (h37 : A37ForSQTK) (h38 : A38ForSQTK)
         C41Pf.quotConjHom K ⟨a * b * a⁻¹, mul_mem (mul_mem ha hb) (inv_mem ha)⟩ := by
     intro a b ha hb
     rw [← map_inv, ← map_mul, ← map_mul]
-    try rfl
+    rfl
   have hDfix : ∀ d ∈ D, ∀ hd : d ∈ Subgroup.normalizer (K : Set G),
       R₂.map (C41Pf.quotConjHom K ⟨d, hd⟩).toMonoidHom = R₂ ∧
         R₃.map (C41Pf.quotConjHom K ⟨d, hd⟩).toMonoidHom = R₃ := by
@@ -914,7 +914,7 @@ theorem exists_vertex_l34 (h37 : A37ForSQTK) (h38 : A38ForSQTK)
       rw [hsd]
       refine hψeq d' hd'D d hd hd'L hdL ?_
       rw [hψd', hab, hτ]
-      try rfl
+      rfl
     · right
       have hinv : ∀ a : Fˣ, Units.map τ.toMonoidHom a = a⁻¹ := by
         intro a
@@ -1134,7 +1134,7 @@ theorem exists_vertex_l34 (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     have e' : C41Pf.quotConjHom K ⟨m * t₀, htN⟩ =
         C41Pf.quotConjHom K ⟨m, hmN⟩ * C41Pf.quotConjHom K ⟨t₀, ht₀N⟩ := by
       rw [← map_mul]
-      try rfl
+      rfl
     rw [e', L34P.map_mul_eq, hswap₀, (hT₁fix m hmT₁ hmN).2]
   have htm' : R₂.map (C41Pf.quotConjHom K ⟨m * t₀, htN⟩).toMonoidHom ≠ R₂ := by
     rw [htm]

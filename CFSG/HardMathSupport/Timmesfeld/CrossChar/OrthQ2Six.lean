@@ -50,15 +50,15 @@ theorem eCyc_mem_fixOf (ρ : Multiplicative Z3 →* Module.End K V) (x : Z3) (v 
   rw [Set.mem_singleton_iff] at hy
   subst hy
   simp only [eCyc, LinearMap.add_apply, map_add]
-  rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← Module.End.mul_apply, ← act_add, ← act_add,
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← act_add, ← act_add,
     ← act_add, add_zero, ← add_assoc, three_smul_z3]
   abel
 
 theorem eCyc_of_mem [CharP K 2] (ρ : Multiplicative Z3 →* Module.End K V) {x : Z3} {v : V}
     (hv : v ∈ fixOf ρ {x}) : eCyc ρ x v = v := by
   have hx : act ρ x v = v := hv x rfl
-  have hxx : act ρ (x + x) v = v := by rw [act_add, Module.End.mul_apply, hx, hx]
-  simp only [eCyc, LinearMap.add_apply, act_zero, Module.End.one_apply, hx, hxx]
+  have hxx : act ρ (x + x) v = v := by rw [act_add, mul_apply_eq_comp, hx, hx]
+  simp only [eCyc, LinearMap.add_apply, act_zero, one_apply_eq_self, hx, hxx]
   have h2 : v + v = 0 := by rw [← two_nsmul]; exact two_nsmul_eq_zero' (K := K) v
   rw [h2, zero_add]
 
@@ -82,10 +82,10 @@ theorem sum_eCyc [CharP K 2] (ρ : Multiplicative Z3 →* Module.End K V) {φ : 
       Finset.sum_image (fun x _ y _ hxy => add_self_injective x y hxy)]
   have hLsum : ∑ x ∈ L, eCyc ρ x v =
       L.card • v + (∑ x ∈ L, act ρ x v + ∑ x ∈ L, act ρ (x + x) v) := by
-    simp only [eCyc, LinearMap.add_apply, act_zero, Module.End.one_apply, Finset.sum_add_distrib,
+    simp only [eCyc, LinearMap.add_apply, act_zero, one_apply_eq_self, Finset.sum_add_distrib,
       Finset.sum_const]
     abel
-  rw [hLsum, card_lines_through φ hφ, ← hsplit, hN, act_zero, Module.End.one_apply]
+  rw [hLsum, card_lines_through φ hφ, ← hsplit, hN, act_zero, one_apply_eq_self]
   have h4 : (4 : ℕ) • v = 0 := by
     rw [show (4 : ℕ) = 2 * 2 by rfl, mul_smul, two_nsmul_eq_zero' (K := K)]
   have h2 : v + v = 0 := by rw [← two_nsmul]; exact two_nsmul_eq_zero' (K := K) v

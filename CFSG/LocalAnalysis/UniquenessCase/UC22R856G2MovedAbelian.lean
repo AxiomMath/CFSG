@@ -18,6 +18,7 @@ private theorem padicValNat_sl2_cubic {a : ℕ} (ha2 : 2 ≤ a) (ha3 : ¬ 3 ∣ 
     padicValNat 3 (a ^ 3 * ((a ^ 3) ^ 2 - 1)) =
       padicValNat 3 (a * (a ^ 2 - 1)) + 1 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  simp only [Nat.padicValNat_def] at *
   have hu : 1 < a ^ 2 := Nat.one_lt_pow (by norm_num) (by omega)
   have hmod : a ^ 2 % 3 = 1 := by
     have hm : a % 3 = 1 ∨ a % 3 = 2 := by omega
@@ -26,20 +27,20 @@ private theorem padicValNat_sl2_cubic {a : ℕ} (ha2 : 2 ≤ a) (ha3 : ¬ 3 ∣ 
     generalize a ^ 2 = u at hmod hu ⊢
     omega
   have hn : ¬ 3 ∣ a ^ 2 := fun h => ha3 (Nat.prime_three.dvd_of_dvd_pow h)
-  have hv : padicValNat 3 ((a ^ 2) ^ 3 - 1) = padicValNat 3 (a ^ 2 - 1) + 1 := by
-    have h := padicValNat.pow_sub_pow (p := 3) (by decide : Odd 3) hu hdvd hn
+  have hv : multiplicity 3 ((a ^ 2) ^ 3 - 1) = multiplicity 3 (a ^ 2 - 1) + 1 := by
+    have h := Nat.multiplicity_pow_sub_pow (p := 3) (by decide : Odd 3) hu hdvd hn
       (n := 3) (by norm_num)
-    simpa only [one_pow, padicValNat_self] using h
+    simpa only [one_pow, Nat.Prime.multiplicity_self] using h
   have ha0 : a ≠ 0 := by omega
   have hc0 : a ^ 3 ≠ 0 := pow_ne_zero _ ha0
   have hs0 : a ^ 2 - 1 ≠ 0 := Nat.sub_ne_zero_of_lt hu
   have hl0 : (a ^ 2) ^ 3 - 1 ≠ 0 :=
     Nat.sub_ne_zero_of_lt (Nat.one_lt_pow (by norm_num) hu)
-  have hz : padicValNat 3 a = 0 := padicValNat.eq_zero_of_not_dvd ha3
-  have hz3 : padicValNat 3 (a ^ 3) = 0 :=
-    padicValNat.eq_zero_of_not_dvd fun h => ha3 (Nat.prime_three.dvd_of_dvd_pow h)
-  rw [show (a ^ 3) ^ 2 = (a ^ 2) ^ 3 by ring, padicValNat.mul hc0 hl0,
-    padicValNat.mul ha0 hs0, hz3, hz, hv]
+  have hz : multiplicity 3 a = 0 := multiplicity_eq_zero_of_not_dvd ha3
+  have hz3 : multiplicity 3 (a ^ 3) = 0 :=
+    multiplicity_eq_zero_of_not_dvd fun h => ha3 (Nat.prime_three.dvd_of_dvd_pow h)
+  rw [show (a ^ 3) ^ 2 = (a ^ 2) ^ 3 by ring, Nat.multiplicity_mul hc0 hl0,
+    Nat.multiplicity_mul ha0 hs0, hz3, hz, hv]
   simp
 
 private theorem isMulCommutative_sylow_three_sl2
@@ -122,12 +123,12 @@ theorem exists_moved_abelian_of_sl2_field
     exact fun h => hF3 (hcard ▸ (h.trans (dvd_pow_self _ (by norm_num : 3 ≠ 0))))
   have hSyl : Nat.card (S : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)) =
       3 ^ padicValNat 3 (Nat.card (Matrix.SpecialLinearGroup (Fin 2) F)) := by
-    rw [Sylow.card_eq_multiplicity, Nat.factorization_def _ Nat.prime_three]
+    rw [Nat.padicValNat_def, Sylow.card_eq_multiplicity, Nat.factorization_def _ Nat.prime_three]
   have h0 : Nat.card (Matrix.SpecialLinearGroup (Fin 2) (CFSG.GH74.GLS.IVK.fixedField σ)) ≠ 0 :=
     Nat.card_ne_zero.mpr ⟨inferInstance, inferInstance⟩
-  rw [hSyl, padicValNat_dvd_iff_le h0,
+  rw [hSyl, multiplicity_dvd_iff_le h0,
     CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (n := 2) (by norm_num),
-    CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (n := 2) (by norm_num)] at hdvd
+    CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (n := 2) (by norm_num), ← Nat.padicValNat_def] at hdvd
   have hI : Finset.Icc 2 2 = ({2} : Finset ℕ) := by decide
   norm_num only [hI, Finset.prod_singleton, pow_one] at hdvd
   rw [← hcard, padicValNat_sl2_cubic hq2 hq3] at hdvd

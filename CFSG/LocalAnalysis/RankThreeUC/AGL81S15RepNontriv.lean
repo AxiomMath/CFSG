@@ -142,7 +142,7 @@ theorem equiv_trivial_of_trivial_isIrreducible [FiniteDimensional k V]
   have hall : ∀ w : V, ∃ c : k, c • v = w := fun w => by
     have : w ∈ S.toSubmodule := by rw [htop]; trivial
     exact Submodule.mem_span_singleton.mp this
-  have hrank : Module.finrank k V = 1 := (finrank_eq_one_iff_of_nonzero' v hv).mpr hall
+  have hrank : Module.finrank k V = 1 := (finrank_eq_one_iff_of_ne_zero' v hv).mpr hall
   let e : V ≃ₗ[k] k := LinearEquiv.ofFinrankEq V k (by rw [hrank, Module.finrank_self])
   exact ⟨Representation.Equiv.mk e fun g => by rw [h g]; rfl⟩
 
@@ -182,11 +182,11 @@ theorem extension_trivial (hperf : commutator G = ⊤) {ρ : Representation k G 
         refine LinearMap.ext fun v => ?_
         have h1 := hW g _ (hQ h v)
         rw [map_sub] at h1
-        simp only [map_mul, LinearMap.sub_apply, LinearMap.add_apply, Module.End.mul_apply,
-          Module.End.one_apply]
+        simp only [map_mul, LinearMap.sub_apply, LinearMap.add_apply, mul_apply_eq_comp,
+          one_apply_eq_self]
         rw [← h1]
         abel }
-  have hker := Abelianization.commutator_subset_ker φ
+  have hker := Group.Abelianization.commutator_le_ker φ
   rw [hperf] at hker
   intro g
   have h1 : Multiplicative.ofAdd (ρ g - 1) = (1 : Multiplicative (V →ₗ[k] V)) :=

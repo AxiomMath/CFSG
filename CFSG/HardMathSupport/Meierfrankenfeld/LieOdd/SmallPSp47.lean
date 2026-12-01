@@ -31,7 +31,8 @@ theorem gM47_mul_transpose (K : Type) [Field K] : gM47 K * (gM47 K)ᵀ = 1 := by
 theorem gM47_transpose_mul (K : Type) [Field K] : (gM47 K)ᵀ * gM47 K = 1 := by
   ext i j
   rcases i with i | i <;> rcases j with j | j <;> fin_cases i <;> fin_cases j <;>
-    simp [gM47, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two]
+    simp [gM47, Matrix.mul_apply, Function.swap,
+      Fintype.sum_sum_type, Fin.sum_univ_two]
 
 @[expose] def g47 (K : Type) [Field K] : GL (Fin 2 ⊕ Fin 2) K :=
   ⟨gM47 K, (gM47 K)ᵀ, gM47_mul_transpose K, gM47_transpose_mul K⟩

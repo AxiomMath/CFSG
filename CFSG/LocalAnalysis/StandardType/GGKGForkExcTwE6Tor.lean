@@ -17,7 +17,8 @@ open CFSG CFSG.Assembly CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
 
 private theorem ggKGTt_padicValNat_51840_eq_zero {p : ℕ} (hp : p.Prime) (hp7 : 7 ≤ p) :
     padicValNat p 51840 = 0 := by
-  apply padicValNat.eq_zero_of_not_dvd
+  rw [Nat.padicValNat_def]
+  apply multiplicity_eq_zero_of_not_dvd
   intro hdvd
   have hfac : (51840 : ℕ) = 2 ^ 7 * 3 ^ 4 * 5 := by norm_num
   rw [hfac] at hdvd
@@ -161,8 +162,13 @@ theorem exists_twFrame_conj_into_torus
         ((M.charpoly.eval ((2 ^ n : ℕ) : ℤ)).natAbs).factorization p := by
       rw [hMeq, ggKGTt_charpoly_neg_one_eval_natAbs]
       simp only [Nat.factorization_def _ hp]
-      rw [padicValNat_card_twE6_nonsplit σ hp hp5 hK hσ hpq, padicValNat.pow,
-        ggKGTt_padicValNat_51840_eq_zero hp hp7, add_zero]
+      have hcard : multiplicity p (Nat.card (twistedE6RootGroup K σ)) =
+          6 * multiplicity p (2 ^ n + 1) + multiplicity p 51840 := by
+        simpa only [Nat.padicValNat_def] using
+          padicValNat_card_twE6_nonsplit σ hp hp5 hK hσ hpq
+      have h51840 : multiplicity p 51840 = 0 := by
+        simpa only [Nat.padicValNat_def] using ggKGTt_padicValNat_51840_eq_zero hp hp7
+      rw [hcard, Nat.multiplicity_pow, h51840, add_zero]
       have hrank : TwistTag.E6.tag.rank = 6 := rfl
       rw [hrank]
     obtain ⟨Fr, hFr, g0, hg0C, hlang, hconj⟩ :=
@@ -193,20 +199,27 @@ theorem exists_twFrame_conj_into_torus
       norm_num at hp
     have h5dvd : 5 ∣ 2 ^ n + 1 := by rw [← hp_eq]; exact hpq
     have h5val : padicValNat p 51840 = 1 := by
-      rw [hp_eq]
+      rw [hp_eq, Nat.padicValNat_def]
       rw [show (51840 : ℕ) = 5 ^ 1 * 10368 by norm_num,
-        padicValNat_base_pow_mul (p := 5) (n := 10368) (by norm_num) (by norm_num) 1,
-        padicValNat.eq_zero_of_not_dvd (p := 5) (n := 10368) (by norm_num)]
+        multiplicity_base_pow_mul (p := 5) (n := 10368) (by norm_num) (by norm_num) 1,
+        multiplicity_eq_zero_of_not_dvd (a := 5) (b := 10368) (by norm_num)]
     have hRfact : (Nat.card (twistedE6RootGroup K σ)).factorization p =
         6 * padicValNat p (2 ^ n + 1) + 1 := by
-      rw [Nat.factorization_def _ hp, padicValNat_card_twE6_nonsplit σ hp hp5 hK hσ hpq, h5val]
+      rw [Nat.factorization_def _ hp, ← Nat.padicValNat_def,
+        padicValNat_card_twE6_nonsplit σ hp hp5 hK hσ hpq, h5val]
     have hord' : (Nat.card (twistedE6RootGroup K σ)).factorization p ≤
         ((M.charpoly.eval ((2 ^ n : ℕ) : ℤ)).natAbs).factorization p + 1 := by
       rw [hMeq, ggKGTt_charpoly_neg_one_eval_natAbs]
       simp only [Nat.factorization_def _ hp]
-      rw [padicValNat_card_twE6_nonsplit σ hp hp5 hK hσ hpq, padicValNat.pow]
+      have hcard : multiplicity p (Nat.card (twistedE6RootGroup K σ)) =
+          6 * multiplicity p (2 ^ n + 1) + multiplicity p 51840 := by
+        simpa only [Nat.padicValNat_def] using
+          padicValNat_card_twE6_nonsplit σ hp hp5 hK hσ hpq
+      have h5' : multiplicity p 51840 = 1 := by
+        simpa only [Nat.padicValNat_def] using h5val
+      rw [hcard, Nat.multiplicity_pow, h5']
       have hrank : TwistTag.E6.tag.rank = 6 := rfl
-      rw [hrank, h5val]
+      rw [hrank]
     obtain ⟨Fr, hFr, g0, hg0C, hlang, hconj⟩ :=
       CFSG.HardMathSupport.Timmesfeld.CrossChar.exists_langFrame_twistedE6
         (ℓ := 2) (f := n) (K := K) (hℓ := Nat.prime_two) (hf := hn1) (hK := hK)
@@ -306,7 +319,7 @@ theorem exists_twFrame_conj_into_torus
     have hPpg : IsPGroup p (P : Subgroup (twistedE6RootGroup K σ)) := Sylow.isPGroup P
     have hPcard : Nat.card (P : Subgroup (twistedE6RootGroup K σ)) =
         p ^ (6 * padicValNat p (2 ^ n + 1) + padicValNat p 51840) := by
-      rw [Sylow.card_eq_multiplicity, Nat.factorization_def _ hp,
+      rw [Sylow.card_eq_multiplicity, Nat.factorization_def _ hp, ← Nat.padicValNat_def,
         padicValNat_card_twE6_nonsplit σ hp hp5 hK hσ hpq]
     have hPcard5 : Nat.card (P : Subgroup (twistedE6RootGroup K σ)) =
         5 ^ (6 * padicValNat p (2 ^ n + 1) + 1) := by

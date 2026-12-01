@@ -126,7 +126,7 @@ theorem inf_le_zPre : K ⊓ W ≤ zPre W K := fun w hw =>
   ⟨hw.1, fun k _ => by
     have h1 : ⁅w, k⁆ = w * (k * w⁻¹ * k⁻¹) := by simp only [commutatorElement_def]; group
     rw [h1]
-    exact W.mul_mem hw.2 (Subgroup.Normal.conj_mem inferInstance _ (W.inv_mem hw.2) k)⟩
+    exact W.mul_mem hw.2 (Subgroup.Normal.conj_mem _ (W.inv_mem hw.2) k)⟩
 
 omit [Finite X] in
 theorem exists_two_pow_of_mem (h : Setup28 W K S) {s : X} (hs : s ∈ S) : ∃ m : ℕ, s ^ (2 ^ m) = 1 := by

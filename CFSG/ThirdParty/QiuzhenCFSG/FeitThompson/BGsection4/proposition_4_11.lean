@@ -72,9 +72,10 @@ public theorem CFSG.normal_of_derivedSubgroup_le
   refine Subgroup.Normal.mk ?_
   intro n hn g
   have hcomm : ⁅g, n⁆ ∈ derivedSubgroup G := by
-    simpa only [derivedSubgroup, derivedSeries_one, _root_.commutator_def] using
-      (Subgroup.commutator_mem_commutator (H₁ := (⊤ : Subgroup G)) (H₂ := (⊤ : Subgroup G))
-        (by simp) (by simp))
+    change ⁅g, n⁆ ∈ Subgroup.derivedSeries G 1
+    rw [Subgroup.derivedSeries_one, _root_.commutator_def]
+    exact Subgroup.commutator_mem_commutator (H₁ := (⊤ : Subgroup G))
+      (H₂ := (⊤ : Subgroup G)) (by simp) (by simp)
   have hconj_eq : g * n * g⁻¹ = ⁅g, n⁆ * n := by
     rw [commutatorElement_def]
     group
@@ -290,7 +291,8 @@ public theorem CFSG.proposition_4_11_aux
     have hD_ne_bot : D ≠ ⊥ := by
       intro hD_bot
       have hcomm_bot : _root_.commutator R = ⊥ := by
-        simpa only [D, derivedSubgroup, derivedSeries_one] using hD_bot
+        rw [← Subgroup.derivedSeries_one]
+        exact hD_bot
       have hcent :
           (⊤ : Subgroup R) ≤ Subgroup.centralizer ((⊤ : Subgroup R) : Set R) :=
         (Subgroup.commutator_eq_bot_iff_le_centralizer
@@ -304,6 +306,10 @@ public theorem CFSG.proposition_4_11_aux
       intro x hx
       rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
       exact y.2
+    have hD_norm : D.Normal := by
+      show (Subgroup.derivedSeries R 1).Normal
+      infer_instance
+    let : D.Normal := hD_norm
     have hM_norm : M.Normal := mho_one_map_subtype_normal_of_normal (p := p) D
     let : M.Normal := hM_norm
     by_cases hM_bot : M = ⊥
@@ -416,7 +422,7 @@ public theorem CFSG.proposition_4_11_aux
         have hcomm_le : _root_.commutator R ≤ H :=
           Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top
             (N := H) (H := Subgroup.zpowers b) hH_sup_b
-        simpa only [D, derivedSubgroup, derivedSeries_one] using hcomm_le
+        exact hcomm_le
       let qT : R →* R ⧸ T := QuotientGroup.mk' T
       have hHmap_eq : H.map qT = Abar := by
         calc
@@ -548,10 +554,9 @@ public theorem CFSG.proposition_4_11_aux
           rw [← hcomap_eq]
           exact hc_comap
         simpa [qT, QuotientGroup.ker_mk', sup_comm] using hc_mem
-      have hc_in_D : c ∈ D := by
-        simpa [c, D, derivedSubgroup, derivedSeries_one] using
-          (Subgroup.commutator_mem_commutator (H₁ := (⊤ : Subgroup R)) (H₂ := (⊤ : Subgroup R))
-            (by simp) (by simp))
+      have hc_in_D : c ∈ D :=
+        Subgroup.commutator_mem_commutator (H₁ := (⊤ : Subgroup R)) (H₂ := (⊤ : Subgroup R))
+          (by simp) (by simp)
       have hc_pow : c ^ p = 1 := by
         simpa using congrArg Subtype.val (hD_pow ⟨c, hc_in_D⟩)
       have ha_in_H : a ∈ H := by
@@ -707,8 +712,10 @@ public theorem CFSG.proposition_4_11_aux
           hker_le_center).is_comm.comm x y
       let : IsMulCommutative (R ⧸ C) := hQcomm_C
       have hD_le_C : D ≤ C := by
-        simpa only [D, derivedSubgroup, derivedSeries_one, qC, QuotientGroup.ker_mk'] using
-          (Abelianization.commutator_subset_ker qC)
+        show Subgroup.derivedSeries R 1 ≤ C
+        rw [Subgroup.derivedSeries_one]
+        calc commutator R ≤ qC.ker := Group.Abelianization.commutator_le_ker qC
+          _ = C := QuotientGroup.ker_mk' C
       have hD_eq_C : D = C := le_antisymm hD_le_C hC_le_D
       obtain ⟨S, hC_le_S, hS_cyc, hS_max⟩ :=
         exists_maximal_cyclic_subgroup_containing C inferInstance
@@ -880,11 +887,9 @@ public theorem CFSG.proposition_4_11_aux
         refine ⟨⟨fun x y => ?_⟩⟩
         rcases QuotientGroup.mk'_surjective S x with ⟨r, rfl⟩
         rcases QuotientGroup.mk'_surjective S y with ⟨s, rfl⟩
-        have hrs_mem : ⁅r, s⁆ ∈ S := by
-          exact hD_le_S (by
-            simpa [D, derivedSubgroup, derivedSeries_one] using
-              (Subgroup.commutator_mem_commutator (H₁ := (⊤ : Subgroup R)) (H₂ := (⊤ : Subgroup R))
-                (by simp) (by simp)))
+        have hrs_mem : ⁅r, s⁆ ∈ S :=
+          hD_le_S (Subgroup.commutator_mem_commutator (H₁ := (⊤ : Subgroup R))
+            (H₂ := (⊤ : Subgroup R)) (by simp) (by simp))
         have hcomm_one : ⁅qS r, qS s⁆ = 1 := by
           rw [← map_commutatorElement]
           exact (QuotientGroup.eq_one_iff (N := S) (x := ⁅r, s⁆)).2 hrs_mem
@@ -1038,7 +1043,7 @@ public theorem CFSG.proposition_4_11_aux
         have hcomm_le : _root_.commutator R ≤ H :=
           Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top
             (N := H) (H := Subgroup.zpowers b) hH_sup_b
-        simpa only [D, derivedSubgroup, derivedSeries_one] using hcomm_le
+        exact hcomm_le
       have hM_le_mhoHmap : M ≤ (mho p 1 H).map H.subtype := by
         simpa [M, D] using (mho_one_map_subtype_mono (p := p) hD_le_H)
       have hT_le_mhoHmap : T ≤ (mho p 1 H).map H.subtype := hT_le_M.trans hM_le_mhoHmap

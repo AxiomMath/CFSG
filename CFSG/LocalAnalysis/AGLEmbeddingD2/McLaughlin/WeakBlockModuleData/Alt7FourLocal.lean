@@ -153,11 +153,11 @@ variable (ρ : Representation (ZMod 2) G Q) (ℓ : Submodule (ZMod 2) Q)
 
 omit [Finite G] [Finite Q] in
 theorem rho_inv_apply_rho (g : G) (w : Q) : ρ g⁻¹ (ρ g w) = w := by
-  rw [← Module.End.mul_apply, ← map_mul]; simp
+  rw [← mul_apply_eq_comp, ← map_mul]; simp
 
 omit [Finite G] [Finite Q] in
 theorem rho_apply_rho_inv (g : G) (w : Q) : ρ g (ρ g⁻¹ w) = w := by
-  rw [← Module.End.mul_apply, ← map_mul]; simp
+  rw [← mul_apply_eq_comp, ← map_mul]; simp
 
 omit [Finite G] [Finite Q] in
 theorem fix_aux {g h : G} (hg1 : ∀ v ∈ ℓ, ρ g v = v) (hh2 : ∀ q, nilMap ρ h q ∈ ℓ) (q : Q) :
@@ -171,10 +171,10 @@ theorem fix_aux {g h : G} (hg1 : ∀ v ∈ ℓ, ρ g v = v) (hh2 : ∀ q, nilMap
   mul_mem' := by
     rintro g h ⟨hg1, hg2⟩ ⟨hh1, hh2⟩
     refine ⟨fun v hv => ?_, fun q => ?_⟩
-    · rw [map_mul, Module.End.mul_apply, hh1 v hv, hg1 v hv]
+    · rw [map_mul, mul_apply_eq_comp, hh1 v hv, hg1 v hv]
     · have hm' := fix_aux ρ ℓ hg1 hh2 q
       have : nilMap ρ (g * h) q = nilMap ρ g q + nilMap ρ h q := by
-        simp only [nilMap_apply, map_mul, Module.End.mul_apply]
+        simp only [nilMap_apply, map_mul, mul_apply_eq_comp]
         rw [hm']; abel
       rw [this]
       exact ℓ.add_mem (hg2 q) (hh2 q)
@@ -197,7 +197,7 @@ theorem fixF_sq (hρ : Function.Injective ρ) {g : G} (hg : g ∈ fixF ρ ℓ) :
   apply hρ
   rw [map_one, pow_two, map_mul]
   ext q
-  simp only [Module.End.mul_apply, Module.End.one_apply]
+  simp only [mul_apply_eq_comp, one_apply_eq_self]
   have e := fix_aux ρ ℓ hg1 hg2 q
   calc ρ g (ρ g q) = (ρ g q - q) + ρ g q := e
     _ = (ρ g q + ρ g q) - q := by abel
@@ -212,7 +212,7 @@ theorem fixF_comm (hρ : Function.Injective ρ) {g h : G} (hg : g ∈ fixF ρ �
   apply hρ
   rw [map_mul, map_mul]
   ext q
-  simp only [Module.End.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [fix_aux ρ ℓ hg1 hh2 q, fix_aux ρ ℓ hh1 hg2 q]
   abel
 
@@ -244,11 +244,11 @@ theorem conj_mem_of_stab {g : G} (hs : ∀ v, v ∈ fixSub ρ R ↔ ρ g v ∈ f
   refine ⟨fun v hv => ?_, fun q => ?_⟩
   · have hw : ρ g⁻¹ v ∈ fixSub ρ R := by
       rw [hs, rho_apply_rho_inv]; exact hv
-    rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, hr1 _ hw,
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hr1 _ hw,
       rho_apply_rho_inv]
   · have hw := hr2 (ρ g⁻¹ q)
     have : nilMap ρ (g * r * g⁻¹) q = ρ g (nilMap ρ r (ρ g⁻¹ q)) := by
-      simp only [nilMap_apply, map_sub, map_mul, Module.End.mul_apply, rho_apply_rho_inv]
+      simp only [nilMap_apply, map_sub, map_mul, mul_apply_eq_comp, rho_apply_rho_inv]
     rw [this, ← hs]
     exact hw
 
@@ -262,7 +262,7 @@ theorem mem_normalizer_iff_stab {g : G} :
       have h1 : g'⁻¹ * r * g' ∈ R :=
         (Subgroup.mem_normalizer_iff.1 hg' (g'⁻¹ * r * g')).2 (by simpa [mul_assoc] using hr)
       have e : r * g' = g' * (g'⁻¹ * r * g') := by group
-      rw [← Module.End.mul_apply, ← map_mul, e, map_mul, Module.End.mul_apply, hv _ h1]
+      rw [← mul_apply_eq_comp, ← map_mul, e, map_mul, mul_apply_eq_comp, hv _ h1]
     intro v
     refine ⟨key g hg v, fun hv => ?_⟩
     have := key g⁻¹ (Subgroup.inv_mem _ hg) _ hv
@@ -285,7 +285,7 @@ theorem centralizer_le_normalizer {t : G} (htR : t ∈ R) (ht1 : t ≠ 1) {c : G
     rw [fix_eq_ker ρ hρ hdim H hR1 hRab hR2 hoff htR ht1] at hv ⊢
     rw [mem_ker_nilMap] at hv ⊢
     have e := (Subgroup.mem_centralizer_iff.1 hd) t (Set.mem_singleton t)
-    rw [← Module.End.mul_apply, ← map_mul, e, map_mul, Module.End.mul_apply, hv]
+    rw [← mul_apply_eq_comp, ← map_mul, e, map_mul, mul_apply_eq_comp, hv]
   intro v
   refine ⟨hct c hc v, fun hv => ?_⟩
   have := hct c⁻¹ (Subgroup.inv_mem _ hc) _ hv
@@ -304,14 +304,14 @@ theorem exists_normalizer_conj {t₀ t₁ : G} (h0R : t₀ ∈ R) (h01 : t₀ �
   constructor
   · intro hv
     rw [k0, mem_ker_nilMap] at hv
-    rw [k1, mem_ker_nilMap, ← Module.End.mul_apply, ← map_mul, e1, map_mul,
-      Module.End.mul_apply, hv]
+    rw [k1, mem_ker_nilMap, ← mul_apply_eq_comp, ← map_mul, e1, map_mul,
+      mul_apply_eq_comp, hv]
   · intro hv
     rw [k1, mem_ker_nilMap] at hv
     rw [k0, mem_ker_nilMap]
     calc ρ t₀ v = ρ c⁻¹ (ρ t₁ (ρ c v)) := by
           conv_lhs => rw [e2]
-          simp [map_mul, Module.End.mul_apply]
+          simp [map_mul]
       _ = v := by rw [hv, rho_inv_apply_rho]
 
 theorem card_normalizer_eq : Nat.card (Subgroup.normalizer (R : Set G)) = 72 := by

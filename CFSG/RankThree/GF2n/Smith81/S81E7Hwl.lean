@@ -50,7 +50,7 @@ theorem raisesFil_mul {F G : Module.End K (V K)} (hF : RaisesFil F) (hG : Raises
     RaisesFil (F * G) := by
   intro i v hv
   have e : (F * G) v - v = (F (G v) - G v) + (G v - v) := by
-    rw [Module.End.mul_apply]
+    rw [mul_apply_eq_comp]
     abel
   rw [e]
   exact add_mem_Fil (hF i (G v) (presFil_of_raises hG i v hv)) (hG i v hv)
@@ -58,28 +58,28 @@ theorem raisesFil_mul {F G : Module.End K (V K)} (hF : RaisesFil F) (hG : Raises
 theorem presFil_mul {F G : Module.End K (V K)} (hF : PresFil F) (hG : PresFil G) :
     PresFil (F * G) := by
   intro i v hv
-  rw [Module.End.mul_apply]
+  rw [mul_apply_eq_comp]
   exact hF i _ (hG i v hv)
 
 theorem presPiece_mul {F G : Module.End K (V K)} (hF : PresPiece F) (hG : PresPiece G) :
     PresPiece (F * G) := by
   intro i v hv
-  rw [Module.End.mul_apply]
+  rw [mul_apply_eq_comp]
   exact hF i _ (hG i v hv)
 
 theorem raisesFil_one : RaisesFil (1 : Module.End K (V K)) := by
   intro i v _
-  rw [Module.End.one_apply, sub_self]
+  rw [one_apply_eq_self, sub_self]
   exact zero_mem_Fil (i + 1)
 
 theorem presFil_one : PresFil (1 : Module.End K (V K)) := by
   intro i v hv
-  rw [Module.End.one_apply]
+  rw [one_apply_eq_self]
   exact hv
 
 theorem presPiece_one : PresPiece (1 : Module.End K (V K)) := by
   intro i v hv
-  rw [Module.End.one_apply]
+  rw [one_apply_eq_self]
   exact hv
 
 theorem presFil_of_presPiece {F : Module.End K (V K)} (h : PresPiece F) : PresFil F := by
@@ -191,9 +191,9 @@ theorem raisesFil_conj {F G Q : Module.End K (V K)} (hF : PresFil F) (hG : PresF
     (hFG : F * G = 1) (hQ : RaisesFil Q) : RaisesFil (F * Q * G) := by
   intro i v hv
   have hFv : F (G v) = v := by
-    rw [← Module.End.mul_apply, hFG, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hFG, one_apply_eq_self]
   have e : (F * Q * G) v - v = F (Q (G v) - G v) := by
-    rw [map_sub, hFv, Module.End.mul_apply, Module.End.mul_apply]
+    rw [map_sub, hFv, mul_apply_eq_comp, mul_apply_eq_comp]
   rw [e]
   exact hF (i + 1) _ (hQ i (G v) (hG i v hv))
 
@@ -346,7 +346,7 @@ theorem raises_coord_eq {q : Module.End K (V K)} (hq : RaisesFil q) {i : ℤ} {z
 theorem endoE_eq_zero_of {g : ↥(e7Data_valid.minGroup K)} {x : V K} (h0 : endoE g x = 0) :
     x = 0 := by
   have h1 : endoE (g⁻¹) (endoE g x) = x := by
-    rw [← Module.End.mul_apply, e7Data_valid.endo_inv_mul, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, e7Data_valid.endo_inv_mul, one_apply_eq_self]
   rw [h0, map_zero] at h1
   exact h1.symm
 
@@ -371,7 +371,7 @@ theorem hwVec_V0 [CharP K 2] {g : ↥(e7Data_valid.minGroup K)} (h : endoE g w0 
       endoE u v = (q : Module.End K (V K)) ((u' : Module.End K (V K)) v) := by
     intro v
     change ((u : (Module.End K (V K))ˣ) : Module.End K (V K)) v = _
-    rw [huq, Units.val_mul, Module.End.mul_apply]
+    rw [huq, Units.val_mul, mul_apply_eq_comp]
   have hX : endoE (u * t * nW K w * b₂) w0 =
       (c₂ * ct) • (q : Module.End K (V K)) ((u' : Module.End K (V K)) (Finsupp.single μ' 1)) := by
     change endoE u (endoE t (endoE (nW K w) (endoE b₂ w0))) = _
@@ -391,7 +391,7 @@ theorem hwVec_V0 [CharP K 2] {g : ↥(e7Data_valid.minGroup K)} (h : endoE g w0 
   have hz_ne : (u' : Module.End K (V K)) (Finsupp.single μ' 1) ≠ 0 := by
     intro hz0
     have h2 := congrArg ((u'⁻¹ : (Module.End K (V K))ˣ) : Module.End K (V K)) hz0
-    rw [map_zero, ← Module.End.mul_apply, Units.inv_mul, Module.End.one_apply] at h2
+    rw [map_zero, ← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self] at h2
     exact (Finsupp.single_ne_zero.2 one_ne_zero) h2
   obtain ⟨b₀, hb₀⟩ : ∃ b₀, ((u' : Module.End K (V K)) (Finsupp.single μ' 1)) b₀ ≠ 0 := by
     by_contra hcon

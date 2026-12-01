@@ -465,6 +465,7 @@ private def Fusion.pair_setoid {w : G} : Setoid ↥(lineMem D hC.d w \ {hC.d}) :
       (show Function.Involutive (Fusion.pair_tau (D := D) (hC := hC) (w := w)) from
         Fusion.pair_tau_involutive (D := D) (hC := hC) (w := w)))
 
+omit [Finite G] in
 private theorem Fusion.card_pairs (hL : IsHypLineSpace D) {w : G} (hw : w ∈ D)
     (hwd : ¬ Commute w hC.d) :
     Nat.card (Quotient (Fusion.pair_setoid (D := D) (hC := hC) (w := w))) * 2 =
@@ -578,7 +579,9 @@ private noncomputable def Fusion.pair_map (hL : IsHypLineSpace D) {w : G} (hw : 
           (show Function.Involutive (Fusion.pair_tau (D := D) (hC := hC) (w := w)) from
             Fusion.pair_tau_involutive (D := D) (hC := hC) (w := w))).SameCycle x y at hxy
       have hxy' := hxy.symm
-      rw [TauCeti.sameCycle_toPerm_iff] at hxy'
+      rw [Function.Involutive.sameCycle_iff
+        (Function.Involutive.toPerm_involutive
+          (Fusion.pair_tau_involutive (D := D) (hC := hC) (w := w)))] at hxy'
       apply Quotient.sound
       rcases hxy' with h | h
       · refine ⟨1, Subgroup.one_mem _, ?_⟩
@@ -618,7 +621,9 @@ private theorem Fusion.pair_map_injective (B : SpBranch hC) (hL : IsHypLineSpace
       (Fusion.pair_tau (D := D) (hC := hC) (w := w))
       (show Function.Involutive (Fusion.pair_tau (D := D) (hC := hC) (w := w)) from
         Fusion.pair_tau_involutive (D := D) (hC := hC) (w := w))).SameCycle x y := by
-    rw [TauCeti.sameCycle_toPerm_iff]
+    rw [Function.Involutive.sameCycle_iff
+      (Function.Involutive.toPerm_involutive
+        (Fusion.pair_tau_involutive (D := D) (hC := hC) (w := w)))]
     rcases hpairG with h | h
     · exact Or.inl (Subtype.ext h.symm)
     · refine Or.inr (Subtype.ext ?_)
@@ -762,6 +767,7 @@ private theorem Fusion.pair_ranges_disjoint (B : SpBranch hC) (hL : IsHypLineSpa
   have hq : 4 ≤ 2 ^ B.f := B.four_le_two_pow
   omega
 
+omit [Finite G] in
 private theorem Fusion.card_pairs_plus (hL : IsHypLineSpace D) {w : G} (hw : w ∈ D)
     (hwd : ¬ Commute w hC.d) (hℓ : (lineMem D hC.d w).ncard = 2 ^ B.f + 1) :
     Nat.card (Quotient (Fusion.pair_setoid (D := D) (hC := hC) (w := w))) * 2 =
@@ -772,6 +778,7 @@ private theorem Fusion.card_pairs_plus (hL : IsHypLineSpace D) {w : G} (hw : w �
     exact ⟨hC.hd, fun z hz => hz.1⟩), hℓ]
   exact Nat.add_sub_cancel _ _
 
+omit [Finite G] in
 private theorem Fusion.card_pairs_minus (hL : IsHypLineSpace D) {w : G} (hw : w ∈ D)
     (hwd : ¬ Commute w hC.d) (hℓ : (lineMem D hC.d w).ncard = 2 ^ B.f - 1) :
     Nat.card (Quotient (Fusion.pair_setoid (D := D) (hC := hC) (w := w))) * 2 =
@@ -1022,7 +1029,7 @@ private theorem Lines.sub_one_mul_self_eq_zero {f : Module.End F V}
   have h1 : (f - 1) x = (f - 1) p := by
     rw [← hpw, map_add, hNW w hw, add_zero]
   have h2 : (f - 1) p ∈ Submodule.span F ({u} : Set V) := hNPspan p hp
-  rw [Module.End.mul_apply, h1]
+  rw [mul_apply_eq_comp, h1]
   exact hNzero ((f - 1) p) h2
 
 omit [Fintype F] [DecidableEq F] in
@@ -1386,7 +1393,7 @@ private theorem orderOf_mul_dvd_ncard_lineMem_fixW (t : G) {w : G} (ht : t = hC.
     have hy2 : spEnd (spTransvection (cv.vec hC.d) 1) y = y := by
       rw [spEnd_spTransvection, ha, h2]
       simp
-    rw [hρt, spEnd_mul, Module.End.mul_apply, hy1, hy2]
+    rw [hρt, spEnd_mul, mul_apply_eq_comp, hy1, hy2]
   have hpow : cv.ρ ⟨t ^ n, htnHv⟩ = (cv.ρ ⟨t, htHv⟩) ^ n := by
     rw [show (⟨t ^ n, htnHv⟩ : Halpha D (hC.conj g).alpha) =
       (⟨t, htHv⟩ : Halpha D (hC.conj g).alpha) ^ n from Subtype.ext rfl, map_pow]
@@ -1398,7 +1405,7 @@ private theorem orderOf_mul_dvd_ncard_lineMem_fixW (t : G) {w : G} (ht : t = hC.
         rw [pow_zero, spEnd_one]
         rfl
     | succ j ih =>
-        rw [pow_succ, spEnd_mul, Module.End.mul_apply, hstep y hy, ih]
+        rw [pow_succ, spEnd_mul, mul_apply_eq_comp, hstep y hy, ih]
   exact hgen n
 
 omit [Fintype F] [DecidableEq F] in

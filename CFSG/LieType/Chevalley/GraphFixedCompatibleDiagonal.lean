@@ -33,8 +33,8 @@ theorem commute_torusElt
     (i j : Fin τ.rank) (s s' : Kˣ) :
     Commute (torusElt τ K i s) (torusElt τ K j s') := by
   refine Units.ext (rootModule_end_ext (fun l => ?_) fun α hα => ?_)
-  · simp only [Units.val_mul, Module.End.mul_apply, torusElt_hVec]
-  · simp only [Units.val_mul, Module.End.mul_apply, torusElt_rootVec _ _ hα, map_smul, smul_smul]
+  · simp only [Units.val_mul, mul_apply_eq_comp, torusElt_hVec]
+  · simp only [Units.val_mul, mul_apply_eq_comp, torusElt_rootVec _ _ hα, map_smul, smul_smul]
     rw [mul_comm]
 
 end Diagonal
@@ -47,8 +47,8 @@ theorem diagramMap_mul_rootDiag
       rootDiag (fun i => b (t.perm.symm i)) *
         (diagramMap t K : Module.End K (RootModule t.tag K)) := by
   refine rootModule_end_ext (fun j => ?_) fun α hα => ?_
-  · rw [Module.End.mul_apply, Module.End.mul_apply, rootDiag_hVec, diagramMap_hVec, rootDiag_hVec]
-  · rw [Module.End.mul_apply, Module.End.mul_apply, rootDiag_rootVec b hα, map_smul,
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, rootDiag_hVec, diagramMap_hVec, rootDiag_hVec]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, rootDiag_rootVec b hα, map_smul,
       diagramMap_rootVec t K α hα, rootDiag_rootVec _ (hα.permLattice t.cartan_perm),
       rootChar_permLattice]
     simp only [Equiv.symm_apply_apply]

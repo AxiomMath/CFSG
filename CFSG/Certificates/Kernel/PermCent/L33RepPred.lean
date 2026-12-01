@@ -55,8 +55,8 @@ theorem goodOrInnerPred_map {Y : Type} [Group Y] {N : Subgroup Y} (φ : Y ≃* Y
   obtain ⟨h1, h2⟩ := h
   have hC : ∀ c, c ∈ centralizer ({t} : Set Y) ↔ φ c ∈ centralizer ({φ t} : Set Y) := by
     intro c
-    rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      φ.injective.eq_iff]
+    rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
+      (commute_map_iff φ.injective).symm]
   have hC' : ∀ c, c ∈ centralizer ({φ t} : Set Y) → φ.symm c ∈ centralizer ({t} : Set Y) := by
     intro c hc
     rw [hC, MulEquiv.apply_symm_apply]

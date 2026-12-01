@@ -136,7 +136,7 @@ theorem le_conjClosure_of_not_le_coreActionKernel {C K J : Subgroup G}
       Group.isPerfect_def.mp (Subgroup.isPerfect_iff.mpr
         (UnbalancedCorr.commutator_eq_of_isPComponent hK.1 hK.2))
     have hf : f ⟨k, hk⟩ = 1 :=
-      MonoidHom.mem_ker.mp (Abelianization.commutator_subset_ker f (by rw [hperf]; trivial))
+      MonoidHom.mem_ker.mp (Group.Abelianization.commutator_le_ker f (by rw [hperf]; trivial))
     have h1 : π ⟨k⁻¹ * j⁻¹ * k * j, hKmem ⟨k, hk⟩⟩ = 1 := congrArg Subtype.val hf
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
     exact ⟨_, h1, rfl⟩

@@ -38,10 +38,10 @@ theorem le_commutator_of_perfect [Finite E] {Z H : Subgroup E} (hZc : Z ≤ Subg
     Z ≤ ⁅H, H⁆ := by
   intro z hz
   have hzc : z ∈ Subgroup.center E := hZc hz
-  let φ : ↥H →* Abelianization ↥H := Abelianization.of
-  let τ : E →* Abelianization ↥H := MonoidHom.transfer φ
+  let φ : ↥H →* Group.Abelianization ↥H := Group.Abelianization.of
+  let τ : E →* Group.Abelianization ↥H := MonoidHom.transfer φ
   have hτ1 : τ z = 1 := by
-    have hker : commutator E ≤ τ.ker := Abelianization.commutator_subset_ker τ
+    have hker : commutator E ≤ τ.ker := Group.Abelianization.commutator_le_ker τ
     rw [hperf] at hker
     exact hker (Subgroup.mem_top z)
   have hτ2 := MonoidHom.transfer_eq_pow φ z (fun k g₀ _ => by
@@ -49,7 +49,7 @@ theorem le_commutator_of_perfect [Finite E] {Z H : Subgroup E} (hZc : Z ≤ Subg
     rw [Subgroup.mem_center_iff] at hk
     rw [mul_assoc, ← hk g₀, ← mul_assoc, inv_mul_cancel, one_mul])
   have hmem : (⟨z ^ H.index, Subgroup.pow_mem _ (hZH hz) _⟩ : ↥H) ∈ commutator ↥H := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     exact hτ2.symm.trans hτ1
   have hmap : (commutator ↥H).map H.subtype = ⁅H, H⁆ := by
     rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,

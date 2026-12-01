@@ -346,7 +346,7 @@ private theorem psl2SubRange_groupFacts {K : Type} [Field K] [Finite K]
   have hL₀C : ι.range ≤ Subgroup.centralizer {v} := by
     rintro _ ⟨x, rfl⟩
     change incl K (psl2Sub K₀ x) ∈ Subgroup.centralizer {v}
-    rw [Subgroup.mem_centralizer_singleton_iff, eq_comm, commute_incl_iff,
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, eq_comm, commute_incl_iff,
       CFSG.ComponentClassification.CatalogueSchreierLinearTwo.semilinearAction_inr]
     simpa [fieldCent] using psl2Sub_mem_fieldCent hK₀ x
   have hL₀L : ι.range ≤ L := by
@@ -366,7 +366,7 @@ private theorem psl2SubRange_groupFacts {K : Type} [Field K] [Finite K]
     · rintro ⟨y, hy, rfl⟩
       refine ⟨⟨y, rfl⟩, ?_⟩
       change incl K y ∈ Subgroup.centralizer {v}
-      rw [Subgroup.mem_centralizer_singleton_iff, eq_comm, commute_incl_iff,
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, eq_comm, commute_incl_iff,
         CFSG.ComponentClassification.CatalogueSchreierLinearTwo.semilinearAction_inr]
       simpa [fieldCent] using hy
   have hC₀card : Nat.card C₀ = 2 * Nat.card ι.range := by
@@ -810,7 +810,7 @@ private theorem l2CaseIII_inr {K : Type} [Field K] [Finite K]
   have hyfixed : v * u (Multiplicative.ofAdd k) * v⁻¹ = u (Multiplicative.ofAdd k) := by
     simpa [u, v, hfixk] using conj_inr_root σ k
   have hyC : u (Multiplicative.ofAdd k) ∈ Subgroup.centralizer {v} := by
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have := congrArg (fun z => z * v) hyfixed
     simpa [mul_assoc] using this.symm
   refine ⟨s, ⟨_, rfl⟩, ?_, ?_, ?_⟩

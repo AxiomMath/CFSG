@@ -24,7 +24,7 @@ private lemma fs81_mk_mem_centralizer_singleton_iff {G : Type} [Group G] {H U : 
         Subgroup.centralizer
           ({(QuotientGroup.mk' (U.subgroupOf H) y)} : Set (↥H ⧸ U.subgroupOf H)) ↔
       ⁅x, y⁆ ∈ U.subgroupOf H := by
-  rw [Subgroup.mem_centralizer_singleton_iff, ← commutatorElement_eq_one_iff_mul_comm,
+  rw [Subgroup.mem_centralizer_singleton_iff, ← commutatorElement_eq_one_iff_commute,
     fs81_mk_commutator_eq_one_iff]
 
 private lemma fs81_map_subgroupOf_sup_mk' {G : Type} [Group G] {H U P : Subgroup G}

@@ -106,13 +106,15 @@ theorem hypOmegaGen_of_commute {G : Type} [Group G] [Finite G] {Ω : Set (Subgro
         by_contra hle'
         have h2le : 2 ≤ padicValNat 2 (Nat.card ↥(K ⊓ J)) := by omega
         have h4 : 4 ∣ Nat.card ↥(K ⊓ J) := by
-          have h := (padicValNat_dvd_iff_le (p := 2) (a := Nat.card ↥(K ⊓ J)) (n := 2)
-            Nat.card_pos.ne').mpr h2le
+          have h2le' : 2 ≤ multiplicity 2 (Nat.card ↥(K ⊓ J)) := by
+            rwa [← Nat.padicValNat_def]
+          have h := (multiplicity_dvd_iff_le (p := 2) (a := Nat.card ↥(K ⊓ J)) (n := 2)
+            Nat.card_pos.ne').mpr h2le'
           simpa using h
         have h4le := Nat.le_of_dvd Nat.card_pos h4
         omega
       exact ⟨hle1, fun _ => by rw [hcm]; exact bot_le⟩
-    · rw [padicValNat.eq_zero_of_not_dvd h2]
+    · rw [Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd h2]
       exact ⟨Nat.zero_le _, fun h => absurd h (by norm_num)⟩
   omega5 := hnorm
 

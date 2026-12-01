@@ -12,6 +12,7 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.Blueprint
   CFSG.ComponentClassification.OuterAutomorphisms
 open CFSG.ClassicalInvolution.LyProof CFSG.Sporadic.Ly
 open CFSG.CGT.PushingUpLit.SolKNA.R4 CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSmall
+open Certificates.certificate3085 (lySeed)
 
 
 theorem outTwoCyclic_ly : Nobq.OutTwoCyclic NativeSporadic.Ly := by
@@ -24,14 +25,15 @@ theorem not_twinPair_ly {F : Type} [Group F] (h : NativeSporadic.IsSporadic F .L
     ¬ TwinPair F := by
   obtain ⟨e₀⟩ := h
   have e₁ : F ≃* NativeSporadic.Ly := e₀
-  have e : TLGrpEquiv F J := e₁.trans lyEquivJ
-  have : Finite J := Finite.of_equiv _ lyEquivJ.toEquiv
+  have e : TLGrpEquiv F (J lySeed) := e₁.trans (lyEquivJ lySeed)
+  have : Finite (J lySeed) := Finite.of_equiv _ (lyEquivJ lySeed).toEquiv
   obtain ⟨hzz, hz1⟩ := z_facts
   obtain ⟨hCK, hq, hcen, -⟩ := K_facts
   obtain ⟨hSp, hidx⟩ := S_sylow
   obtain ⟨-, hcover⟩ := S_facts
   have hz₀ : orderOf zJ = 2 := orderOf_eq_prime (by rw [pow_two]; exact hzz) hz1
-  have hSr : ∀ s ∈ SJ, orderOf s = 2 → ∃ c ∈ (⊤ : Subgroup J), s = c * zJ * c⁻¹ := by
+  have hSr : ∀ s ∈ SJ, orderOf s = 2 → ∃ c ∈ (⊤ : Subgroup (J lySeed)),
+      s = c * zJ * c⁻¹ := by
     intro s hs ho
     have hss : s * s = 1 := by
       have := pow_orderOf_eq_one s
@@ -42,12 +44,14 @@ theorem not_twinPair_ly {F : Type} [Group F] (h : NativeSporadic.IsSporadic F .L
       exact absurd ho (by norm_num)
     obtain ⟨C, hC⟩ := hcover s hs hss hs1
     exact ⟨C, Subgroup.mem_top C, hC⟩
-  have hcov : ∀ z : J, orderOf z = 2 → ∃ c : J, c * zJ * c⁻¹ = z := fun z hz => by
+  have hcov : ∀ z : J lySeed, orderOf z = 2 → ∃ c : J lySeed, c * zJ * c⁻¹ = z :=
+      fun z hz => by
     obtain ⟨c, -, hc⟩ := CFSG.ClassicalInvolution.cover_of_sylow ⊤ SJ hSp hidx zJ hSr z
       (Subgroup.mem_top z) hz
     exact ⟨c, hc.symm⟩
-  have e₀' : TLGrpEquiv ↥(Subgroup.centralizer ({zJ} : Set J)) ↥KJ := MulEquiv.subgroupCongr hCK
-  refine not_twinPair_of_quasi (G := J) e zJ ?_ e₀' ?_ ?_ ?_
+  have e₀' : TLGrpEquiv ↥(Subgroup.centralizer ({zJ} : Set (J lySeed))) ↥KJ :=
+    MulEquiv.subgroupCongr hCK
+  refine not_twinPair_of_quasi (G := J lySeed) e zJ ?_ e₀' ?_ ?_ ?_
   · exact hz₀
   · exact hq
   · exact hcen

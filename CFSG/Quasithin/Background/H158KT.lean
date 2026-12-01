@@ -18,7 +18,7 @@ theorem ktSub_le : ktSub ≤ img11 trQ ⊓ centSub UT := by
   rintro _ ⟨i, hi, rfl⟩
   exact ⟨ktRho_mem_img i, ktRho_mem_cent hi⟩
 
-theorem ktSub_card_ge [Finite (MulAut W11)] : 64 ≤ Nat.card ↥ktSub := by
+theorem ktSub_card_ge : 64 ≤ Nat.card ↥ktSub := by
   have hgen : ∀ g : ℕ, ktRho (g % 6) ∈ ktSub := fun g =>
     Subgroup.subset_closure ⟨g % 6, Nat.mod_lt _ (by norm_num), rfl⟩
   have hact : ∀ g : ℕ, ActsBy (ktRho (g % 6)) (ktCols (g % 6)) := fun g =>

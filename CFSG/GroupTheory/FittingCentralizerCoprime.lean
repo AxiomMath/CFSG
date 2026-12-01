@@ -100,12 +100,12 @@ theorem mem_centralizer_of_mem_fittingSubgroup_of_coprime {p : ℕ} {H : Subgrou
     have hpart_mem := hzx (TauCeti.pPart_mem_zpowers q x)
     have hfree_mem := hzx (TauCeti.pFreePart_mem_zpowers q x)
     have hpart_q : ∃ k : ℕ, TauCeti.pPart q x ^ q ^ k = 1 :=
-      ⟨(orderOf x).factorization q, by rw [← TauCeti.orderOf_pPart hq hn0, pow_orderOf_eq_one]⟩
+      ⟨(orderOf x).factorization q, by rw [← TauCeti.orderOf_pPart q x, pow_orderOf_eq_one]⟩
     have hpart_C : TauCeti.pPart q x ∈ Subgroup.centralizer (H : Set Q) :=
       Subgroup.le_centralizer_iff.mp (hH q hq hqp)
         (CFSG.RankThree.PartTwo.Sec4.Census.mem_pCore_of_mem_fittingSubgroup hpart_mem hpart_q)
     have hord : orderOf (TauCeti.pFreePart q x) = n / q ^ n.factorization q := by
-      rw [TauCeti.orderOf_pFreePart hq hn0, hn]
+      rw [TauCeti.orderOf_pFreePart q x, hn]
     have hn0' : 0 < n := hn ▸ orderOf_pos x
     have hlt : orderOf (TauCeti.pFreePart q x) < n := by
       rw [hord]
@@ -164,7 +164,7 @@ theorem isNilpotent_of_le_centralizer_layer_pCores {p : ℕ} (hp : p.Prime)
       exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hC h h.2)
     refine ⟨(orderOf g).factorization p, ?_⟩
     have hk : TauCeti.pPart p g ^ p ^ (orderOf g).factorization p = 1 := by
-      rw [← TauCeti.orderOf_pPart hp hg0, pow_orderOf_eq_one]
+      rw [← TauCeti.orderOf_pPart p g, pow_orderOf_eq_one]
     have hπfree : π (TauCeti.pFreePart p g) = 1 := by
       rw [← MonoidHom.mem_ker, QuotientGroup.ker_mk']
       exact hfree

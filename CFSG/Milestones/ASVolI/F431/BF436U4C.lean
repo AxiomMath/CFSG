@@ -111,7 +111,7 @@ theorem burnsideF4m_rho_unitary {g : hypSU h 2 0} (hg : g ∈ parP h) :
       ((g : GL Ix K) : Matrix Ix Ix K) k j = hypGram 2 0 K i j := by
     intro i j
     have := congrFun (congrFun hgram i) j
-    rw [mul_apply] at this
+    rw [Matrix.mul_apply] at this
     simpa only [mul_hypGram_apply, transpose_apply, map_apply] using this
   have e1 := entry ie2 ie2
   have e2 := entry ie2 if2

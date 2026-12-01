@@ -13,13 +13,13 @@ open scoped commutatorElement
 theorem central_lift_derived_series_stable {A B : Type*} [Group A] [Group B]
     [Group.IsPerfect B] (f : A →* B) (hsurj : Function.Surjective f)
     (hcentral : f.ker ≤ Subgroup.center A) (n : ℕ) :
-    derivedSeries A (n + 1) = commutator A := by
+    Subgroup.derivedSeries A (n + 1) = commutator A := by
   let : Group.IsPerfect (commutator A) :=
     CFSG.ComponentClassification.CentralExtensions.derived_perfect f hsurj hcentral
   induction n with
-  | zero => exact derivedSeries_one (G := A)
+  | zero => exact Subgroup.derivedSeries_one (G := A)
   | succ n ih =>
-      rw [derivedSeries_succ, ih]
+      rw [Subgroup.derivedSeries_succ, ih]
       exact Subgroup.commutator_eq_self
 
 theorem central_lift_subgroup_map_kernel {G Q : Type*} [Group G] [Group Q]
@@ -170,7 +170,7 @@ theorem central_lift_hull_perfect (T : Sylow 2 G) (U : Subgroup G)
     exact hune (Subtype.ext (Subtype.ext (Subtype.ext h)))
   let K : Subgroup G := (commutator L).map L.subtype
   let : (commutator L).Characteristic := by
-    change (derivedSeries L 1).Characteristic
+    change (Subgroup.derivedSeries L 1).Characteristic
     infer_instance
   let : K.Normal := ConjAct.normal_of_characteristic_of_normal
   have haK : a ∈ K := by

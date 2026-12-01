@@ -106,7 +106,7 @@ theorem isRoot_d4Embed {v : Fin 4 → ℤ} (hv : v ∈ roots (isFiniteType_carta
       (coxeterMatrix (isFiniteType_cartanD 4)).toCoxeterSystem.wordProd_surjective w
     induction ω with
     | nil =>
-      rw [CoxeterSystem.wordProd_nil, map_one, Module.End.one_apply, d4Embed_single]
+      rw [CoxeterSystem.wordProd_nil, map_one, one_apply_eq_self, d4Embed_single]
       exact IsRoot.basis _
     | cons j ω ih =>
       rw [CoxeterSystem.wordProd_cons, weylAction_mul_apply, weylAction_simple,

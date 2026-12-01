@@ -124,7 +124,9 @@ private theorem commutator_le_J_of_not_four_dvd
   set Q : Subgroup QP45.originalSubgroup := (T.subgroupOf (H z)).map (qHP D) with hQ
   have hQC : Q ≤ Subgroup.centralizer ({qHP D x} : Set QP45.originalSubgroup) := by
     rintro _ ⟨t, ht, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show qHP D t * qHP D x = qHP D x * qHP D t
+    rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp
       (hTx (Subgroup.mem_subgroupOf.mp ht)))

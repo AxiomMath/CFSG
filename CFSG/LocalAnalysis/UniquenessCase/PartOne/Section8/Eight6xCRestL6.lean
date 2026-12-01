@@ -802,9 +802,10 @@ private theorem k1566l6a_main
         CFSG.RankThree.PartTwo.Sec12.OrdG2D4.v3_ordG2_of_not_dvd (a := q) hq3 h3q
     have hmul' : Q.index * 3 ^ (2 * b + 1) = CFSG.Open.ordG2 q := by simpa [q] using hmul
     have hv : padicValNat 3 (Q.index * 3 ^ (2 * b + 1)) = 2 * b + 1 := by rw [hmul', hv3]
-    rw [padicValNat.mul hidx0 (pow_ne_zero (2 * b + 1) (by norm_num)),
-      padicValNat.prime_pow] at hv
-    have hle : 1 ≤ padicValNat 3 Q.index := one_le_padicValNat_of_dvd hidx0 hdvd
+    rw [Nat.padicValNat_def] at hv
+    rw [Nat.multiplicity_mul hidx0 (pow_ne_zero (2 * b + 1) (by norm_num)),
+      Nat.multiplicity_prime_pow] at hv
+    have hle : 1 ≤ multiplicity 3 Q.index := one_le_multiplicity_of_dvd hidx0 hdvd
     omega
   have hyq_ne_one : (yq : ModGL .G2 L) ≠ 1 := by
     intro h
@@ -1244,9 +1245,10 @@ private theorem k1566l6b_data
     have hmul' : Q0.index * 3 ^ (2 * b + 1) = CFSG.Open.ordG2 q := by
       simpa [q] using hmul
     have hv : padicValNat 3 (Q0.index * 3 ^ (2 * b + 1)) = 2 * b + 1 := by rw [hmul', hv3]
-    rw [padicValNat.mul hidx0 (pow_ne_zero (2 * b + 1) (by norm_num)),
-      padicValNat.prime_pow] at hv
-    have hle : 1 ≤ padicValNat 3 Q0.index := one_le_padicValNat_of_dvd hidx0 hdvd
+    rw [Nat.padicValNat_def] at hv
+    rw [Nat.multiplicity_mul hidx0 (pow_ne_zero (2 * b + 1) (by norm_num)),
+      Nat.multiplicity_prime_pow] at hv
+    have hle : 1 ≤ multiplicity 3 Q0.index := one_le_multiplicity_of_dvd hidx0 hdvd
     omega
   have hQ0syl : ∃ P : Sylow 3 (adjointGroup .G2 K),
       (P : Subgroup (adjointGroup .G2 K)) = Q0 :=

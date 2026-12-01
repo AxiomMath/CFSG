@@ -103,7 +103,7 @@ theorem spinIota_x_single_one (c : K) :
   · rw [coe_spinMatrix_x_single_one, mat_sp_x_single_one]
     ext a b
     rcases a with a | a <;> rcases b with b | b <;> fin_cases a <;> fin_cases b <;>
-      simp [plusEmb, one_apply]
+      simp [plusEmb]
 
 theorem spinIota_x_neg_single_one (c : K) :
     spinIota hK hf (Sp.x 3 K (-Pi.single 1 1) c) =
@@ -116,7 +116,7 @@ theorem spinIota_x_neg_single_one (c : K) :
   · rw [coe_spinMatrix_x_neg_single_one, mat_sp_x_neg_single_one]
     ext a b
     rcases a with a | a <;> rcases b with b | b <;> fin_cases a <;> fin_cases b <;>
-      simp [plusEmb, one_apply, CharTwo.neg_eq]
+      simp [plusEmb, CharTwo.neg_eq]
 
 theorem spinIota_x_single_two_sq (c : K) :
     spinIota hK hf (Sp.x 3 K (Pi.single 2 1) (c ^ 2)) =
@@ -145,7 +145,7 @@ theorem spinIota_x_single_two_sq (c : K) :
   · rw [hM, mat_sp_x_single_two]
     ext a b
     rcases a with a | a <;> rcases b with b | b <;> fin_cases a <;> fin_cases b <;>
-      simp [plusEmb, one_apply, sq, CharTwo.neg_eq]
+      simp [plusEmb, sq, CharTwo.neg_eq]
 
 theorem spinIota_x_neg_single_two_sq (c : K) :
     spinIota hK hf (Sp.x 3 K (-Pi.single 2 1) (c ^ 2)) =
@@ -174,7 +174,7 @@ theorem spinIota_x_neg_single_two_sq (c : K) :
   · rw [hM, mat_sp_x_neg_single_two]
     ext a b
     rcases a with a | a <;> rcases b with b | b <;> fin_cases a <;> fin_cases b <;>
-      simp [plusEmb, one_apply, sq, CharTwo.neg_eq]
+      simp [plusEmb, sq, CharTwo.neg_eq]
 
 end Iota
 

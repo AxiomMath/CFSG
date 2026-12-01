@@ -34,7 +34,7 @@ theorem Wt49.A1_eq_A2_on_inf (hW : Wt49 A0 A1 A2 X Xi S Si) :
       _ = A1 * A2 ^ 3 := by rw [hpow]
       _ = A1 := by rw [hW.cube2, mul_one]
   have h := congrArg (fun u => A2 u) hb
-  rw [← Module.End.mul_apply, hmul] at h
+  rw [← mul_apply_eq_comp, hmul] at h
   exact h
 
 omit [Finite V] in
@@ -46,7 +46,7 @@ theorem Wt49.A2_mem_inf_of_mem (hW : Wt49 A0 A1 A2 X Xi S Si) :
   have hA1A2 := Wt49.A1_eq_A2_on_inf hW v hv
   have h3 : A2 (A2 (A2 v)) = v := by
     have h := congrArg (fun f : Module.End (ZMod 2) V => f v) hW.cube2
-    simpa [pow_succ, mul_assoc, Module.End.mul_apply] using h
+    simpa [pow_succ, mul_assoc, mul_apply_eq_comp] using h
   refine ⟨?_, ?_⟩
   · exact (mem_range_e2_iff A0 hW.cube0 (A2 v)).mpr (by
       calc A0 (A2 v) = (A0 * A2) v := rfl
@@ -55,7 +55,7 @@ theorem Wt49.A2_mem_inf_of_mem (hW : Wt49 A0 A1 A2 X Xi S Si) :
         _ = A2 v := by rw [hv0])
   · exact (mem_range_e2_iff (A1 * A2 ^ 2) (Wt49.cube_A1_A2sq hW) (A2 v)).mpr (by
       calc (A1 * A2 ^ 2) (A2 v) = A1 (A2 (A2 (A2 v))) := by
-            simp only [pow_two, Module.End.mul_apply]
+            simp only [pow_two, mul_apply_eq_comp]
         _ = A1 v := by rw [h3]
         _ = A2 v := hA1A2)
 
@@ -69,7 +69,7 @@ theorem Wt49.fpf_A2_on_inf (hW : Wt49 A0 A1 A2 X Xi S Si) (hD : Disj49 A0 A1 A2)
   have hv2sq : A2 (A2 v) = v := by rw [hv2, hv2]
   have hv1 : A1 v = v := by
     calc A1 v = A1 (A2 (A2 v)) := by rw [hv2sq]
-      _ = (A1 * A2 ^ 2) v := by simp only [pow_two, Module.End.mul_apply]
+      _ = (A1 * A2 ^ 2) v := by simp only [pow_two, mul_apply_eq_comp]
       _ = v := hb
   have hmem : v ∈ LinearMap.range (e2 A0) ⊓ LinearMap.range (e2 A1) :=
     ⟨hv.1, (mem_range_e2_iff A1 hW.cube1 v).mpr hv1⟩
@@ -98,7 +98,7 @@ theorem Wt49.fpf_z_on_inf (hW : Wt49 A0 A1 A2 X Xi S Si) (hD : Disj49 A0 A1 A2) 
   have hA2sq : A2 (A2 v) = v := hZeq.symm.trans hvZ
   have h3 : A2 (A2 (A2 v)) = v := by
     have h := congrArg (fun f : Module.End (ZMod 2) V => f v) hW.cube2
-    simpa [pow_succ, mul_assoc, Module.End.mul_apply] using h
+    simpa [pow_succ, mul_assoc, mul_apply_eq_comp] using h
   have hA2v : A2 v = v := by
     have h := congrArg (fun u => A2 u) hA2sq
     rw [h3] at h

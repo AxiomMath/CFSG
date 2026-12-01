@@ -56,7 +56,7 @@ theorem compL_eq {g r c : Array ℕ} (hr : r.size = 24) (h : c.toList = compL g.
     rw [List.getElem_ofFn]
     simp only [compL, List.getElem_map, Array.getElem_toList]
     rw [getElem!_pos r i hi, getElem!_eq_getD_toList g]
-    try rfl
+    rfl
 
 theorem size_of_all {L : List (Array ℕ)}
     (h : (L.all fun a => a.size == 24 && repOKL a.toList) = true) : ∀ a ∈ L, a.size = 24 := by

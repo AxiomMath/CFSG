@@ -19,10 +19,10 @@ private lemma l3Two_add_add_eq_zero {k : Type*} [Field k] {K V : Type*} [Group K
     w + ρ x w + ρ (x ^ 2) w = 0 := by
   apply hCV
   have h1 : ρ x (ρ x w) = ρ (x ^ 2) w := by
-    rw [← Module.End.mul_apply, ← map_mul, pow_two]
+    rw [← mul_apply_eq_comp, ← map_mul, pow_two]
   have h2 : ρ x (ρ (x ^ 2) w) = w := by
-    rw [← Module.End.mul_apply, ← map_mul, show x * x ^ 2 = x ^ 3 by rw [← pow_succ'],
-      hx3, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, show x * x ^ 2 = x ^ 3 by rw [← pow_succ'],
+      hx3, map_one, one_apply_eq_self]
   rw [map_add, map_add, h1, h2]
   abel
 
@@ -44,7 +44,7 @@ private lemma l3Two_sum_conj_eq {k : Type*} [Field k] {K V : Type*} [Group K]
     have h1 := hyCH _ (H.mul_mem b.2 (H.inv_mem a.2)) h'
     exact Subtype.ext (mul_inv_eq_one.mp h1).symm
   refine Fintype.sum_bijective φ hφ _ _ fun h => ?_
-  rw [← Module.End.mul_apply, ← map_mul]
+  rw [← mul_apply_eq_comp, ← map_mul]
   congr 2
   change (h : K)⁻¹ * y * h = (h : K)⁻¹ * (y * h * y⁻¹) * y
   group
@@ -55,10 +55,10 @@ private lemma l3Two_conj_summand {k : Type*} [Field k] {K V : Type*} [Group K]
     v + ρ (h⁻¹ * x * h) v + ρ (h⁻¹ * x ^ 2 * h) v = 0 := by
   have hzero := l3Two_add_add_eq_zero ρ hx3 hCV
   have e3 : ∀ (a b c : K) (u : V), ρ a (ρ b (ρ c u)) = ρ (a * b * c) u := fun a b c u => by
-    rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul, mul_assoc]
+    rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul, mul_assoc]
   have h1 := congrArg (ρ h⁻¹) (hzero (ρ h v))
-  rw [map_add, map_add, map_zero, e3, e3, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel,
-    map_one, Module.End.one_apply] at h1
+  rw [map_add, map_add, map_zero, e3, e3, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel,
+    map_one, one_apply_eq_self] at h1
   exact h1
 
 private lemma l3Two_conj_pow_two {K : Type*} [Group K] {H : Subgroup K} {x : K}
@@ -113,7 +113,7 @@ private theorem l3Two_apply_eq_self {k : Type*} [Field k] {K V : Type*} [Group K
     l3Two_sum_eq_nsmul ρ hx3 hCV hxH hCH v
   have hTfix : ρ f (∑ h : H, ρ (h : K) v) = ∑ h : H, ρ (h : K) v := by
     simp only [map_sum]
-    simp only [← Module.End.mul_apply, ← map_mul]
+    simp only [← mul_apply_eq_comp, ← map_mul]
     exact Fintype.sum_bijective (fun k : H => (⟨f, hf⟩ : H) * k)
       (Group.mulLeft_bijective _) _ _ fun k => rfl
   have hstep : Nat.card H • (ρ f v) = Nat.card H • v := by
@@ -328,22 +328,22 @@ private theorem l3Two_exists_abelian_characteristic (X : Type) [Group X]
     (hne : ¬ Subsingleton X) (hsol : Group.IsSolvable X) :
     ∃ A : Subgroup X, A.Characteristic ∧ A ≠ ⊥ ∧ ⁅A, A⁆ = ⊥ := by
   classical
-  let p : ℕ → Prop := fun k => derivedSeries X k = ⊥
+  let p : ℕ → Prop := fun k => Subgroup.derivedSeries X k = ⊥
   have hp : ∃ k, p k := hsol.solvable
   let n : ℕ := Nat.find hp
-  have hnbot : derivedSeries X n = ⊥ := Nat.find_spec hp
-  have hnmin : ∀ m < n, derivedSeries X m ≠ ⊥ := fun m hm => Nat.find_min hp hm
+  have hnbot : Subgroup.derivedSeries X n = ⊥ := Nat.find_spec hp
+  have hnmin : ∀ m < n, Subgroup.derivedSeries X m ≠ ⊥ := fun m hm => Nat.find_min hp hm
   have hn0 : n ≠ 0 := by
     intro h
-    rw [h, derivedSeries_zero] at hnbot
+    rw [h, Subgroup.derivedSeries_zero] at hnbot
     exact hne (Subsingleton.intro fun a b => by
       have ha : a ∈ (⊥ : Subgroup X) := hnbot ▸ Subgroup.mem_top a
       have hb : b ∈ (⊥ : Subgroup X) := hnbot ▸ Subgroup.mem_top b
       rw [Subgroup.mem_bot] at ha hb
       rw [ha, hb])
   have hnpos : 1 ≤ n := Nat.one_le_iff_ne_zero.mpr hn0
-  refine ⟨derivedSeries X (n - 1), inferInstance, hnmin (n - 1) (Nat.sub_one_lt hn0), ?_⟩
-  have h := derivedSeries_succ (G := X) (n - 1)
+  refine ⟨Subgroup.derivedSeries X (n - 1), inferInstance, hnmin (n - 1) (Nat.sub_one_lt hn0), ?_⟩
+  have h := Subgroup.derivedSeries_succ (G := X) (n - 1)
   rw [Nat.sub_add_cancel hnpos] at h
   rw [← h, hnbot]
 

@@ -195,8 +195,8 @@ theorem d1StarPsi_mem_of_mem_X0 {p : ℕ} (hp : p.Prime) {M Hs : Subgroup G} {z 
     exact this
   have hmC : QuotientGroup.mk' OY mY ∈
       Subgroup.centralizer ({QuotientGroup.mk' OY zY} : Set (↥(Hs ⊓ M) ⧸ OY)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, QuotientGroup.mk'_apply,
-      QuotientGroup.mk'_apply, QuotientGroup.eq]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+      QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
     show ι ((mY * zY)⁻¹ * (zY * mY)) ∈ O
     have h1 : (QuotientGroup.mk' O (ι ((mY * zY)⁻¹ * (zY * mY)))) = 1 := by
       simp only [map_mul, map_inv]

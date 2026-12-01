@@ -186,7 +186,8 @@ theorem good429_of_simpleNormal' {C L : Subgroup S} (hLC : L ≤ C)
         intro k hk
         exact Subgroup.mem_bot.mpr (Subgroup.disjoint_def.mp hbot hk (hKL hk))
       subst this
-      have : Subsingleton (↥(⊥ : Subgroup S) ⧸ CFSG.pCore 2 ↥(⊥ : Subgroup S)) := inferInstance
+      have : Subsingleton (↥(⊥ : Subgroup S) ⧸ CFSG.pCore 2 ↥(⊥ : Subgroup S)) :=
+        Quotient.instSubsingletonQuotient _
       exact not_subsingleton _ this
     · have hKeq : K = L := le_antisymm hKL (Subgroup.subgroupOf_eq_top.mp htop)
       subst hKeq

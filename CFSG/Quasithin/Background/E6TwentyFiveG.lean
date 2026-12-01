@@ -187,7 +187,9 @@ theorem e625SLeTwoLie_holds : E625SLeTwoLie := by
       rw [← hξo]
       exact MulEquiv.orderOf_eq (MulAut.conj φ) _
     set a := padicValNat p (2 ^ n - 1) with ha
-    have hdvd : p ^ a ∣ 2 ^ n - 1 := pow_padicValNat_dvd
+    have hdvd : p ^ a ∣ 2 ^ n - 1 := by
+      rw [ha, Nat.padicValNat_def]
+      exact pow_multiplicity_dvd p (2 ^ n - 1)
     set ξ₂ := ξ₁ ^ ((2 ^ n - 1) / p ^ a) with hξ₂
     have hξ₂o : orderOf ξ₂ = p ^ a := by
       rw [hξ₂, ← hξ₁o]
@@ -255,8 +257,9 @@ theorem e625SLeTwoLie_holds : E625SLeTwoLie := by
         rw [hn2]
         norm_num
       have hv3 : padicValNat 3 (2 ^ n - 1) = 1 := by
-        rw [hn2]
-        exact padicValNat_self (p := 3)
+        have h3 : (2 : ℕ) ^ n - 1 = 3 := by rw [hn2]; norm_num
+        rw [h3, Nat.padicValNat_def]
+        exact Nat.multiplicity_self (p := 3) (by norm_num)
       have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
       obtain ⟨a, b, haL, hbL, hab⟩ := exists_pair_of_lie hZ hlie Nat.prime_three (by norm_num) hpd3
       obtain ⟨g₁, hg₁M, ⟨b₁, hg₁b⟩, hg₁Y, hg₁o⟩ := hel i₁ 3 Nat.prime_three hpd3

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.B27NormalizerA
+public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.GL3Facts
 public import CFSG.GH74.QTGen4.Recog.G23.P7.OpenLeaves
 public import CFSG.GroupTheory.BurnsideNormalComplement
 
@@ -377,7 +378,7 @@ theorem Core.exists_Mf [Finite G] (C : Core a b t z H H₁ H₂ M₁ M₂ Pb) {t
   obtain ⟨K, hKn, hK2, -, -, -, -, hsup, hinf, -, -⟩ :=
     CFSG.GroupTheory.burnside_normal_complement P hP
   have hB : ∀ b ∈ (P : Subgroup ↥(Subgroup.normalizer (Pb : Set G))), ∀ a' ∈ K,
-      b * a' * b⁻¹ ∈ K := fun b _ a' ha' => Subgroup.Normal.conj_mem hKn a' ha' b
+      b * a' * b⁻¹ ∈ K := fun b _ a' ha' => hKn.conj_mem a' ha' b
   refine ⟨K.map (Subgroup.normalizer (Pb : Set G)).subtype, ?_, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨x, _, rfl⟩
     exact x.2
@@ -387,7 +388,7 @@ theorem Core.exists_Mf [Finite G] (C : Core a b t z H H₁ H₂ M₁ M₂ Pb) {t
     · exact h
   · intro g hg x hx
     obtain ⟨k, hk, rfl⟩ := Subgroup.mem_map.mp hx
-    have hconj := Subgroup.Normal.conj_mem hKn k hk ⟨g, hg⟩
+    have hconj := hKn.conj_mem k hk ⟨g, hg⟩
     exact ⟨_, hconj, rfl⟩
   · rw [eq_bot_iff]
     intro x hx
@@ -1424,7 +1425,7 @@ theorem normal_of_index_three_243 [Finite G] {K H : Subgroup G} (hHK : H ≤ K)
     norm_num
   have hN : (H.subgroupOf K).Normal := Subgroup.normal_of_index_eq_minFac_card hidx
   intro g hg h hh
-  have hmem := Subgroup.Normal.conj_mem hN (⟨h, hHK hh⟩ : ↥K) (Subgroup.mem_subgroupOf.mpr hh)
+  have hmem := hN.conj_mem (⟨h, hHK hh⟩ : ↥K) (Subgroup.mem_subgroupOf.mpr hh)
     (⟨g, hg⟩ : ↥K)
   have h' := Subgroup.mem_subgroupOf.mp hmem
   simpa using h'
@@ -1633,7 +1634,11 @@ end CFSG.GH74.QTGen4.Recog.G23.P7.B27N
 
 namespace CFSG.GH74.QTGen4.Recog.G23.P7
 
-theorem leafB27Normalizer [G23Leaf LeafGL3Facts] : LeafB27Normalizer := by
+/-- `G23Leaf LeafGL3Facts` is provable (`leafGL3Facts` lives in `...Leaf.GL3Facts`), so the
+corresponding instance assumption is discharged globally instead of being taken as a hypothesis. -/
+instance B27Normalizer_g23LeafGL3Facts : G23Leaf LeafGL3Facts := ⟨leafGL3Facts⟩
+
+theorem leafB27Normalizer : LeafB27Normalizer := by
   intro G _ _ T H H₁ H₂ M e M₁ M₂ Pb Np Nm hS hF hO hL hPb hM₁ hM₂
   have hGL : B27N.GL3Trans := (G23Leaf.out (L := LeafGL3Facts)).1
   have C := B27N.core_of_leaf hS hF hO hL hPb hM₁ hM₂

@@ -64,7 +64,7 @@ theorem prod_weylElt_rootVec_exists (ω : List (Fin τ.rank)) {β : Fin τ.rank 
         reflect τ i ((coxeterSystem τ).wordProd ω • β) := by
       rw [CoxeterSystem.wordProd_cons, mul_smul]
       exact simple_smul i _
-    rw [e, List.map_cons, List.prod_cons, Units.val_mul, Module.End.mul_apply, h, map_smul,
+    rw [e, List.map_cons, List.prod_cons, Units.val_mul, mul_apply_eq_comp, h, map_smul,
       weylElt_rootVec i 1 (IsRoot.smul hβ _), smul_smul, mul_comm ε]
 
 theorem canonicalRep_rootVec_exists (w : WeylGroup τ) {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :

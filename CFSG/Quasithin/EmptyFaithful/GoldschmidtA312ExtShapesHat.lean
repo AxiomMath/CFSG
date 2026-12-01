@@ -20,7 +20,7 @@ theorem normal_card_three_le_center {Q : Type} [Group Q] [Finite Q] (hQ : commut
   have hcycAut : IsCyclic (MulAut K) := isCyclic_of_prime_card hAut
   let _ : CommGroup (MulAut K) := IsCyclic.commGroup
   let φ : Q →* MulAut K := MulAut.conjNormal
-  have hker : commutator Q ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : commutator Q ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   rw [hQ] at hker
   intro k hk
   rw [Subgroup.mem_center_iff]

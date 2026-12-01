@@ -93,7 +93,7 @@ theorem exists_alt_three {a b c a' b' c' : Fin 8} (hab : a ≠ b) (hac : a ≠ c
   obtain ⟨σ, hσ⟩ := MulAction.exists_smul_eq (alternatingGroup (Fin 8)) f g
   have hk : ∀ i, (σ : Equiv.Perm (Fin 8)) (f i) = g i := fun i => by
     have := congrArg (fun e : Fin 3 ↪ Fin 8 => e i) hσ
-    simpa [Function.Embedding.smul_apply, Subgroup.smul_def, Equiv.Perm.smul_def] using this
+    simpa [smul_apply, Subgroup.smul_def, Equiv.Perm.smul_def] using this
   exact ⟨σ, σ.2, hk 0, hk 1, hk 2⟩
 
 theorem exists_alt_two {a b a' b' : Fin 8} (hab : a ≠ b) (hab' : a' ≠ b') :

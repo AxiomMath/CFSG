@@ -239,7 +239,7 @@ theorem ggAutomizer_card_of_lineJDatum_A2 {G : Type} [Group G] {p : ℕ} [Fact p
   simpa [A] using hcard
 
 theorem ggAutomizer_coxeterEquiv_of_reflectionData
-    {G : Type} [Group G] [Fact (Nat.Prime 3)] {Bs J : Subgroup G}
+    {G : Type} [Group G] {Bs J : Subgroup G}
     {n : ℕ} {M : CoxeterMatrix (Fin n)} {C : Matrix (Fin n) (Fin n) ℤ}
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     (ι : Additive ↥Bs ≃+ V) (r : Fin n → MulAut ↥Bs) (h : Fin n → V)
@@ -262,9 +262,9 @@ theorem ggAutomizer_coxeterEquiv_of_reflectionData
   have hFsimple : ∀ i, F (M.simple i) = s i := fun i => by
     rw [← CoxeterMatrix.toCoxeterSystem_simple, CoxeterSystem.lift_apply_simple]
   have hrange : F.range = Subgroup.closure (Set.range s) := by
-    rw [MonoidHom.range_eq_map, ← M.toCoxeterSystem.subgroup_closure_range_simple,
+    rw [MonoidHom.range_eq_map, ← M.toCoxeterSystem.subgroupClosure_range_simple,
       MonoidHom.map_closure, ← Set.range_comp]
-    congr 1
+    exact congrArg Subgroup.closure (congrArg Set.range (funext fun i => hFsimple i))
   have hinj : Function.Injective F :=
     ggCartanFaithful_of_isFiniteType hα hpair (by norm_num : (3 : ℕ) ≠ 2) hFT hC hind
   let eLin : M.Group ≃* ↥(Subgroup.closure (Set.range s)) :=
@@ -654,7 +654,7 @@ theorem linearIndependent_roots_of_lineJDatum_A2
     have htrans_apply : ∀ v, ggLin (p := 3) ι (r 0 * r 1) v =
         v + α 0 v • (h 0 - h 1) := by
       intro v
-      rw [map_mul, LinearEquiv.mul_apply, hs0, hs1]
+      rw [map_mul, mul_apply_eq_comp, hs0, hs1]
       simpa using reflection_mul_reflection_apply_of_eq_smul_dual
         (hf := hα 0) (hg := hα 1) hgf v
     have h01ne : h 0 ≠ h 1 := fun hh =>
@@ -964,7 +964,7 @@ theorem ggTablePRow_B2 {labJ labX : LargeEvenLabel}
     cases tX <;>
       simp only [LargeEvenLabel.mk.injEq, reduceCtorEq, true_and, false_and,
         and_true, and_false, or_false, false_or] at hP ⊢
-    all_goals simp_all
+    simp_all
   · have hplus' : 3 ∣ 2 ^ nJ + 1 := hplus
     have hnot : ¬ 3 ∣ 2 ^ nJ - 1 := by
       intro hminus
@@ -1023,7 +1023,7 @@ theorem ggTablePRow_B2 {labJ labX : LargeEvenLabel}
 namespace ResJCubicBlock
 
 theorem card_ggAutomizer_le_fortyEight_of_lineJDatum
-    {G : Type} [Group G] {Bs J : Subgroup G} [Fact (Nat.Prime 3)]
+    {G : Type} [Group G] {Bs J : Subgroup G}
     {T : GGResLineJType} (hD : GGResLineJDatum 3 Bs J T) :
     Nat.card (ggAutomizer J Bs) ≤ 48 := by
   cases T

@@ -140,7 +140,7 @@ theorem card_endRing_le_of_shift {n : ℕ} (hF : Fintype.card F = 2 ^ n) {m : �
     ιD.injective (by rw [map_pow]; exact pow_shift_endRing hF b ιD hJn Φ he c)
   have h2e : 1 < 2 ^ e := Nat.one_lt_two_pow (by omega)
   set p : Polynomial (EndRing ρ) := Polynomial.X ^ 2 ^ e - Polynomial.X
-  have hp0 : p ≠ 0 := FiniteField.X_pow_card_sub_X_ne_zero (EndRing ρ) h2e
+  have hp0 : p ≠ 0 := Polynomial.X_pow_sub_X_ne_zero h2e
   have hsub : (Finset.univ : Finset (EndRing ρ)) ⊆ p.roots.toFinset := by
     intro c _
     rw [Multiset.mem_toFinset, Polynomial.mem_roots hp0]
@@ -150,7 +150,7 @@ theorem card_endRing_le_of_shift {n : ℕ} (hF : Fintype.card F = 2 ^ n) {m : �
     _ ≤ p.roots.toFinset.card := Finset.card_le_card hsub
     _ ≤ Multiset.card p.roots := Multiset.toFinset_card_le _
     _ ≤ p.natDegree := Polynomial.card_roots' p
-    _ = 2 ^ e := FiniteField.X_pow_card_sub_X_natDegree_eq (EndRing ρ) h2e
+    _ = 2 ^ e := Polynomial.natDegree_X_pow_sub_X h2e
 
 end MinPeriod
 
@@ -230,7 +230,7 @@ theorem natCard_fixed_eq (a : Module.End (ZMod 2) W) :
     Nat.card {w : W // a w = w} = 2 ^ Module.finrank (ZMod 2) (LinearMap.ker (a - 1)) := by
   rw [← natCard_eq_two_pow]
   exact Nat.card_congr (Equiv.subtypeEquivRight fun w => by
-    simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero])
+    simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero])
 
 end Dims
 
@@ -290,7 +290,7 @@ theorem finrank_le_or_orth_or {n : ℕ} (hn : 3 ≤ n) (hF : Fintype.card F = 2 
     one_ne_zero (uElt_injective (h.trans uElt_zero.symm))
   have hnt : ∃ g, ρ g ≠ 1 := ⟨uElt 1, fun h => hne (hρ (h.trans (map_one ρ).symm))⟩
   have haa : ∀ w, a (a w) = w := fun w => by
-    rw [← Module.End.mul_apply, ha2, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ha2, one_apply_eq_self]
   have hττ : ∀ g, τ (τ g) = g := fun g => hρ (by
     calc ρ (τ (τ g)) = ρ (τ (τ g)) * (a * a) := by rw [ha2, mul_one]
       _ = (a * ρ (τ g)) * a := by rw [hτ (τ g), mul_assoc]
@@ -402,7 +402,7 @@ theorem finrank_le_or_orth_or {n : ℕ} (hn : 3 ≤ n) (hF : Fintype.card F = 2 
       apply LinearMap.ext
       intro v
       have h := congrArg (fun u : (Module.End (ZMod 2) W)ˣ => u.val v) ha''2
-      simp only [Units.val_mul, Module.End.mul_apply, Units.val_one, Module.End.one_apply] at h
+      simp only [Units.val_mul, mul_apply_eq_comp, Units.val_one, one_apply_eq_self] at h
       exact h
     have hconjD : ∀ g, aD * repD ρ g = repD ρ (fieldAut F s g) * aD := by
       intro g
@@ -413,7 +413,7 @@ theorem finrank_le_or_orth_or {n : ℕ} (hn : 3 ≤ n) (hF : Fintype.card F = 2 
         calc a'' * ρU g = (a'' * ρU g * a''⁻¹) * a'' := by group
           _ = ρU (fieldAut F s g) * a'' := by rw [h]
       have h2 := congrArg (fun u : (Module.End (ZMod 2) W)ˣ => u.val v) h'
-      simp only [Units.val_mul, Module.End.mul_apply, hρU_val] at h2
+      simp only [Units.val_mul, mul_apply_eq_comp, hρU_val] at h2
       exact h2
     obtain ⟨hJs, m', hm', hCa'⟩ := outer_involution_count ρ b ιD J Φ hs1 hF2 hJ2 aD haD2 hconjD
     have hc : c = d * (2 ^ m' * (2 ^ m' + 1) / 2) := by
@@ -448,12 +448,12 @@ theorem finrank_le_or_orth_or {n : ℕ} (hn : 3 ≤ n) (hF : Fintype.card F = 2 
     obtain ⟨δ', hδ'⟩ : ∃ δ' : EndRing ρ, epsHom ρ δ' = a * epsHom ρ δ * a := by
       refine (mem_endRing_iff ρ (a * epsHom ρ δ * a)).mpr ?_ |>.imp fun ψ hψ => ?_
       · intro g v
-        simp only [Module.End.mul_apply]
+        simp only [mul_apply_eq_comp]
         have e1 : a (ρ g v) = ρ (τ g) (a v) := by
-          rw [← Module.End.mul_apply, hτ g, Module.End.mul_apply]
+          rw [← mul_apply_eq_comp, hτ g, mul_apply_eq_comp]
         have e2 : ∀ v', a (ρ (τ g) v') = ρ g (a v') := by
           intro v'
-          rw [← Module.End.mul_apply, hτ (τ g), hττ g, Module.End.mul_apply]
+          rw [← mul_apply_eq_comp, hτ (τ g), hττ g, mul_apply_eq_comp]
         rw [e1, epsHom_commutes, e2]
       · exact LinearMap.ext fun w => congrFun hψ w
     have hδne : δ' ≠ δ := by
@@ -462,7 +462,7 @@ theorem finrank_le_or_orth_or {n : ℕ} (hn : 3 ≤ n) (hF : Fintype.card F = 2 
       apply LinearMap.ext
       intro v
       have h1 := congrArg (fun f : Module.End (ZMod 2) W => f (a v)) hδ'
-      simp only [Module.End.mul_apply, h, haa] at h1
+      simp only [mul_apply_eq_comp, h, haa] at h1
       exact h1.symm
     have h1 := card_fixed_sq_le ⊤ a.toAddMonoidHom (epsHom ρ δ).toAddMonoidHom
       (epsHom ρ δ').toAddMonoidHom (fun v => ?_) (fun z hz => ?_) (fun u _ => AddSubgroup.mem_top _)
@@ -475,14 +475,14 @@ theorem finrank_le_or_orth_or {n : ℕ} (hn : 3 ≤ n) (hF : Fintype.card F = 2 
       omega
     · show a (epsHom ρ δ v) = epsHom ρ δ' (a v)
       rw [hδ']
-      simp only [Module.End.mul_apply, haa]
+      simp only [mul_apply_eq_comp, haa]
     · have h1 : epsHom ρ (δ - δ') z = 0 := by
         rw [map_sub, LinearMap.sub_apply]
         exact sub_eq_zero.mpr hz
       have hunit : δ - δ' ≠ 0 := sub_ne_zero.mpr hδne.symm
       have h2 : epsHom ρ (δ - δ')⁻¹ (epsHom ρ (δ - δ') z) = z := by
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel₀ hunit, map_one,
-          Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel₀ hunit, map_one,
+          one_apply_eq_self]
       rw [← h2, h1, map_zero]
 
 @[expose] def rootSub (F : Type) [Field F] : Subgroup SL(2, F) :=

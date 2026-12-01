@@ -157,7 +157,7 @@ theorem natural_commutant_of_le {N B : Subgroup (V ≃ₗ[k] V)} (hNB : N ≤ B)
     exact Subgroup.centralizer_le hNB hg
   · rintro ⟨a, ha⟩
     refine Subgroup.mem_centralizer_iff.mpr fun h _ => LinearEquiv.ext fun v => ?_
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ha, ha, map_smul]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, ha, ha, map_smul]
   · rw [← hfix]
     exact fun g hg => hv g (hNB hg)
   · rintro rfl g _
@@ -200,7 +200,7 @@ theorem natural_commutant_of_traceZeroConj (hk : ringChar k ≠ 2) {B : Subgroup
     rfl
   · rintro ⟨a, ha⟩
     refine Subgroup.mem_centralizer_iff.mpr fun h _ => LinearEquiv.ext fun v => ?_
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ha, ha, map_smul]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, ha, ha, map_smul]
   ·
     have hψv : ψ v ∈ {X : traceZeroMatrices k | ∀ d ∈ (traceZeroConj k).range,
         (d : traceZeroMatrices k →ₗ[k] traceZeroMatrices k) X = X} := by

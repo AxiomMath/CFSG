@@ -121,7 +121,7 @@ theorem card_inf_centralizer_mul_card [Finite P] {A : Subgroup G} (hAP : A ≤ P
         refine inf_eq_left.2 fun g hg => ?_
         rw [Subgroup.mem_centralizer_singleton_iff]
         rcases ha with ha | ha
-        · rw [ha, one_mul, mul_one]
+        · rw [ha]; exact Commute.one_right g
         · rw [ha]; exact hP.central g hg
       rw [this]
       omega

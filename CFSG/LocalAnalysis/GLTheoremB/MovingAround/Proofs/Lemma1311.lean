@@ -589,7 +589,9 @@ theorem normalizes_centralizer_singleton {d h : G} (hdh : d * h = h * d) (x : G)
     calc (h * x * h⁻¹) * d = h * x * (h⁻¹ * d) := by simp [mul_assoc]
       _ = h * x * (d * h⁻¹) := by rw [hdh']
       _ = h * (x * d) * h⁻¹ := by simp [mul_assoc]
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, e1, e2]
+  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+  unfold Commute SemiconjBy
+  rw [e1, e2]
   constructor
   · intro e
     rw [e]

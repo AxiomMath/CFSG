@@ -38,7 +38,7 @@ theorem map_oddOrderSubgroup_top (X : Subgroup G) :
 theorem map_pCore_eq_pCoreOf (X : Subgroup G) :
     (CFSG.pCore 2 ↥X).map X.subtype = pCoreOf 2 X := by
   unfold pCoreOf
-  try with_reducible rfl
+  with_reducible rfl
 
 theorem isTwoReducedIn_top_subgroupOf {X V : Subgroup G} (h : IsTwoReducedIn X V) :
     IsTwoReducedIn (⊤ : Subgroup ↥X) (V.subgroupOf X) := by

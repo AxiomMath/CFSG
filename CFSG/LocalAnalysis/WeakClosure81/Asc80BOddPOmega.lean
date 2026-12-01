@@ -328,7 +328,7 @@ theorem top_le_iSup_centralizer_of_singular_central {K V : Type} [Field K] [Fini
     have hsub : (⊤ : Subgroup P) ⊓ Subgroup.centralizer {π t} ≤ M :=
       le_iSup₂_of_le (π t) ht (le_iSup_of_le ht1 le_rfl)
     refine hsub ⟨Subgroup.mem_top _, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [← map_mul, ← map_mul, hg]
+    rw [commute_iff_eq, ← map_mul, ← map_mul, hg]
   have hS : RootSetup Q HV C := by
     refine ⟨hHVO, hreg, fun v => ⟨_, (hdec v).1, ?_⟩, fun u hu w hw => ?_⟩
     · rw [(hdec v).2]
@@ -345,7 +345,7 @@ theorem top_le_iSup_centralizer_of_singular_central {K V : Type} [Field K] [Fini
     rintro _ ⟨g, hg, rfl⟩ c hc
     rw [hmemC]
     have h := congrArg (fun k : elementaryGroup Q => ((k : V ≃ₗ[K] V) c)) (htc g hg)
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply] at h
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp] at h
     change T ((g : V ≃ₗ[K] V) c) = ε • (g : V ≃ₗ[K] V) c
     rw [← h, (hmemC c).1 hc, map_smul]
   set X₁ : Submodule K V := W ⊓ C with hX₁

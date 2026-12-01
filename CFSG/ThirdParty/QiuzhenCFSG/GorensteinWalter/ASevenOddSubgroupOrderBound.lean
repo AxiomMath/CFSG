@@ -701,13 +701,13 @@ private lemma card_not_35 (X : Subgroup (alternatingGroup (Fin 7)))
     have hnmod' : Nat.card (Sylow 5 X) % 5 = 1 % 5 := hnmod
     interval_cases n : Nat.card (Sylow 5 X)
     all_goals try norm_num at hnmod' hndvd hnle
-    all_goals try omega
+    all_goals omega
   have h7count : Nat.card (Sylow 7 X) = 1 := by
     rcases sylow_count_data (G := X) (p := 7) P7 h7index (by norm_num) with ⟨hnle, hnmod, hndvd⟩
     have hnmod' : Nat.card (Sylow 7 X) % 7 = 1 % 7 := hnmod
     interval_cases n : Nat.card (Sylow 7 X)
     all_goals try norm_num at hnmod' hndvd hnle
-    all_goals try omega
+    all_goals omega
   have : (P5 : Subgroup X).Normal := sylow_normal_of_count_one h5count P5
   have hcopX : Nat.Coprime (Nat.card X) 4 := by rw [hX]; norm_num
   have hcent : (⊤ : Subgroup X) ≤ Subgroup.centralizer ((P5 : Subgroup X) : Set X) :=
@@ -787,13 +787,13 @@ private lemma card_not_45 (X : Subgroup (alternatingGroup (Fin 7)))
     have hnmod' : Nat.card (Sylow 3 X) % 3 = 1 % 3 := hnmod
     interval_cases n : Nat.card (Sylow 3 X)
     all_goals try norm_num at hnmod' hndvd hnle
-    all_goals try omega
+    all_goals omega
   have h5count : Nat.card (Sylow 5 X) = 1 := by
     rcases sylow_count_data (G := X) (p := 5) P5 h5index (by norm_num) with ⟨hnle, hnmod, hndvd⟩
     have hnmod' : Nat.card (Sylow 5 X) % 5 = 1 % 5 := hnmod
     interval_cases n : Nat.card (Sylow 5 X)
     all_goals try norm_num at hnmod' hndvd hnle
-    all_goals try omega
+    all_goals omega
   have : (P5 : Subgroup X).Normal := sylow_normal_of_count_one h5count P5
   have hcopX : Nat.Coprime (Nat.card X) 4 := by rw [hX]; norm_num
   have hcent : (⊤ : Subgroup X) ≤ Subgroup.centralizer ((P5 : Subgroup X) : Set X) :=
@@ -836,7 +836,7 @@ private lemma card_not_63 (X : Subgroup (alternatingGroup (Fin 7)))
     have hnmod' : Nat.card (Sylow 7 X) % 7 = 1 % 7 := hnmod
     interval_cases n : Nat.card (Sylow 7 X)
     all_goals try norm_num at hnmod' hndvd hnle
-    all_goals try omega
+    all_goals omega
   have : (P7 : Subgroup X).Normal := sylow_normal_of_count_one h7count P7
   obtain ⟨z, hzne, hzpow, hzcent⟩ :=
     exists_order_three_centralizing_normal_seven (G := X) (N := (P7 : Subgroup X)) h7card hX
@@ -1095,14 +1095,14 @@ private lemma card_not_105 (X : Subgroup (alternatingGroup (Fin 7)))
     interval_cases n : Nat.card (Sylow 7 X)
     all_goals try norm_num at hnmod' hndvd hnle
     all_goals try (left; omega)
-    all_goals try (right; omega)
+    right; omega
   have h5cases : Nat.card (Sylow 5 X) = 1 ∨ Nat.card (Sylow 5 X) = 21 := by
     rcases sylow_count_data (G := X) (p := 5) P5 h5index (by norm_num) with ⟨hnle, hnmod, hndvd⟩
     have hnmod' : Nat.card (Sylow 5 X) % 5 = 1 % 5 := hnmod
     interval_cases n : Nat.card (Sylow 5 X)
     all_goals try norm_num at hnmod' hndvd hnle
     all_goals try (left; omega)
-    all_goals try (right; omega)
+    right; omega
   rcases h7cases with h7one | h7fifteen
   · have : (P7 : Subgroup X).Normal := sylow_normal_of_count_one h7one P7
     obtain ⟨z, hzne, hzord, hzcent⟩ :=
@@ -1171,7 +1171,7 @@ private lemma odd_divisor_315_cases {n : ℕ} (h315 : n ∣ 315) (hodd : Odd n) 
   all_goals try (right; right; right; right; right; right; right; right; left; omega)
   all_goals try (right; right; right; right; right; right; right; right; right; left; omega)
   all_goals try (right; right; right; right; right; right; right; right; right; right; left; omega)
-  all_goals try (right; right; right; right; right; right; right; right; right; right; right; omega)
+  right; right; right; right; right; right; right; right; right; right; right; omega
 
 private lemma order_dvd_315_cases {m : ℕ} (hdiv : m ∣ 315) (hne : m ≠ 1)
     (h15 : m ≠ 15) (h21 : m ≠ 21) (h35 : m ≠ 35)
@@ -1244,21 +1244,21 @@ private lemma card_not_315 (X : Subgroup (alternatingGroup (Fin 7)))
     interval_cases n : Nat.card (Sylow 3 X)
     all_goals try norm_num at hnmod' hndvd hnle
     all_goals try (left; omega)
-    all_goals try (right; omega)
+    right; omega
   have h5cases : Nat.card (Sylow 5 X) = 1 ∨ Nat.card (Sylow 5 X) = 21 := by
     rcases sylow_count_data (G := X) (p := 5) P5 h5index (by norm_num) with ⟨hnle, hnmod, hndvd⟩
     have hnmod' : Nat.card (Sylow 5 X) % 5 = 1 % 5 := hnmod
     interval_cases n : Nat.card (Sylow 5 X)
     all_goals try norm_num at hnmod' hndvd hnle
     all_goals try (left; omega)
-    all_goals try (right; omega)
+    right; omega
   have h7cases : Nat.card (Sylow 7 X) = 1 ∨ Nat.card (Sylow 7 X) = 15 := by
     rcases sylow_count_data (G := X) (p := 7) P7 h7index (by norm_num) with ⟨hnle, hnmod, hndvd⟩
     have hnmod' : Nat.card (Sylow 7 X) % 7 = 1 % 7 := hnmod
     interval_cases n : Nat.card (Sylow 7 X)
     all_goals try norm_num at hnmod' hndvd hnle
     all_goals try (left; omega)
-    all_goals try (right; omega)
+    right; omega
   let n3 : ℕ := Nat.card (Sylow 3 X)
   let n5 : ℕ := Nat.card (Sylow 5 X)
   let n7 : ℕ := Nat.card (Sylow 7 X)

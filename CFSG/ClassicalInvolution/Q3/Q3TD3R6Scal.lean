@@ -36,7 +36,7 @@ theorem commute_spin_of_fixed3 {X : Type} [Group X] (θ : spinGroup Q →* X)
   rintro _ ⟨r, hr, rfl⟩
   have hαr : α r = r := eq_of_fixed_of_pow3 θ hker hcop α σ hαθ hR hfix r hr
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← hconj r v, hαr]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ← hconj r v, hαr]
 
 end Model
 
@@ -119,7 +119,7 @@ theorem scalar_plus_six3 (c : TCtx3 .POmegaPlus 6 Ω K z) {β : Subgroup G} {t :
           polar (quadPlus 6 (GaloisField 3 1)) y (spinAction _ x (F₀.vec a true)) := rfl
       have hinv : y = spinAction (quadPlus 6 (GaloisField 3 1)) x
           (spinAction (quadPlus 6 (GaloisField 3 1)) x⁻¹ y) := by
-        rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
         rfl
       have key : ∀ r', polar (quadPlus 6 (GaloisField 3 1))
           (spinAction (quadPlus 6 (GaloisField 3 1)) x⁻¹ y) (F₀.vec a r') =

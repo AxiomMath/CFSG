@@ -63,7 +63,7 @@ private lemma isNilpotent_of_finite_pGroup {H : Type u} [Group H] [Finite H]
   have hmain : ∀ n : ℕ, ∀ (K : Type u) [Group K] [Finite K] (q : ℕ) [Fact q.Prime],
       IsPGroup q K → Nat.card K = n → Group.IsNilpotent K := by
     intro n
-    exact Nat.strong_induction_on (p := fun m => ∀ (K : Type u) [Group K] [Finite K] (q : ℕ)
+    exact Nat.strong_induction_on (motive := fun m => ∀ (K : Type u) [Group K] [Finite K] (q : ℕ)
       [Fact q.Prime], IsPGroup q K → Nat.card K = m → Group.IsNilpotent K) n (fun m ih => by
       intro K hKgrp hKfin q hqprime hKq hcardm
       by_cases htriv : Nat.card K = 1

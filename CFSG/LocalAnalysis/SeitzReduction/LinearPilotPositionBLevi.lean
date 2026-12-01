@@ -38,13 +38,14 @@ theorem map_centralizer_singleton_of_injective (hf : Function.Injective f) (a : 
   · rintro ⟨b, hb, rfl⟩
     refine mem_inf.2 ⟨⟨b, rfl⟩, ?_⟩
     rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hb
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hb]
+    rw [mem_centralizer_singleton_iff]
+    exact hb.map f
   · intro hx
     obtain ⟨⟨b, rfl⟩, hb⟩ := mem_inf.1 hx
     refine ⟨b, ?_, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul] at hb
+    rw [mem_centralizer_singleton_iff] at hb
     rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-    exact hf hb
+    exact Commute.of_map hf hb
 
 theorem map_perfectCore_centralizer_singleton [Finite A] [Finite G] (hf : Function.Injective f)
     (a : A) :

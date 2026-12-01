@@ -20,11 +20,10 @@ theorem card_centralizer_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* 
       right_inv := ?_ }
   · have hz := mem_centralizer_singleton_iff.1 z.2
     rw [mem_centralizer_singleton_iff]
-    apply e.injective
-    simpa using hz
+    simpa using hz.map e.symm
   · have hz := mem_centralizer_singleton_iff.1 z.2
     rw [mem_centralizer_singleton_iff]
-    simpa using congrArg e hz
+    simpa using hz.map e
   · intro z; ext; simp
   · intro z; ext; simp
 

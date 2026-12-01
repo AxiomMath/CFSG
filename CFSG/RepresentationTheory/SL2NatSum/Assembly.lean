@@ -28,7 +28,7 @@ private theorem quad_of_fpf {K W : Type*} [Field K] [CharP K 2] [AddCommGroup W]
   have hpow : ∀ w : W, A (A (A w)) = w := by
     intro w
     have := congrArg (fun f : Module.End (ZMod 2) W => f w) hA3
-    simpa [pow_three, Module.End.mul_apply] using this
+    simpa [pow_three, mul_apply_eq_comp] using this
   have hfixu : A (A (A v) + A v + v) = A (A v) + A v + v := by
     rw [map_add, map_add, hpow v]
     abel

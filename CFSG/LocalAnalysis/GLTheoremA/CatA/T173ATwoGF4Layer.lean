@@ -67,7 +67,7 @@ private theorem conj_glue_comSp (h3 : d ^ 3 = 1) {k : W ≃ₗ[ZMod 2] W}
   apply LinearEquiv.ext
   intro v
   obtain ⟨u, u', rfl⟩ := exists_decomp hc v
-  simp only [LinearEquiv.mul_apply, map_add]
+  simp only [mul_apply_eq_comp, map_add]
   have hu : k⁻¹ (u : W) ∈ comSp d := cent_com hki u.2
   have hu' : k⁻¹ (u' : W) ∈ fixSp d := cent_fix hki u'.2
   rw [show k⁻¹ (u : W) = (((⟨_, hu⟩ : comSp d)) : W) from rfl,
@@ -78,7 +78,7 @@ private theorem conj_glue_comSp (h3 : d ^ 3 = 1) {k : W ≃ₗ[ZMod 2] W}
     apply Subtype.ext
     rfl
   rw [glue_apply_left, glue_apply_right]
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, e1, resComEquiv_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, e1, resComEquiv_apply]
   congr 1
   exact apply_inv_apply k (u' : W)
 

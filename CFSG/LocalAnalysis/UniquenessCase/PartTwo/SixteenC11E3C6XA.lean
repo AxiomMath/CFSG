@@ -264,8 +264,8 @@ theorem s1611e3_case6_l3_routeF_data {D : Data G} (h : S1611e3Std D) {V₀ V L :
     have hf : (168).factorization 2 = 3 := by
       rw [Nat.factorization_def _ Nat.prime_two,
         show (168 : ℕ) = 2 ^ 3 * 21 by norm_num,
-        padicValNat.mul (by positivity) (by norm_num), padicValNat.prime_pow,
-        padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 21), add_zero]
+        Nat.multiplicity_mul (by positivity) (by norm_num), Nat.multiplicity_prime_pow,
+        multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 21), add_zero]
     rw [hf] at hc'
     norm_num at hc'
     exact hc'
@@ -812,33 +812,38 @@ theorem s1611e3_case6_l3_routeF_data {D : Data G} (h : S1611e3Std D) {V₀ V L :
         CFSG.Semidihedral.FixedCoreNontrivial.mem_of_odd_of_mem_sup hTbQnorm hTb2 y.2.1 hyodd
       have hycent : (y : MulAut (Vtil V₀ V hV)) ∈ centSub (fixV Tb) := y.2.2
       exact hQcent _ hyQ hycent hyord
-    have hpadR : padicValNat 3 (Nat.card ↥R) = 0 :=
-      padicValNat.eq_zero_of_not_dvd hR3
+    have hpadR : padicValNat 3 (Nat.card ↥R) = 0 := by
+      rw [Nat.padicValNat_def]
+      exact multiplicity_eq_zero_of_not_dvd hR3
     have hXQpos : Nat.card ↥(Q ⊔ Tb) ≠ 0 :=
       (Nat.card_pos : 0 < Nat.card ↥(Q ⊔ Tb)).ne'
     have hle2 : padicValNat 3 (Nat.card ↥(Q ⊔ Tb)) ≤ 2 := by
-      have h1 : 3 ^ padicValNat 3 (Nat.card ↥(Q ⊔ Tb)) ∣ Nat.card ↥(Q ⊔ Tb) :=
-        pow_padicValNat_dvd
-      have h2 : 3 ^ padicValNat 3 (Nat.card ↥(Q ⊔ Tb)) ∣ 2 ^ (m + 6) * 3 ^ 2 :=
+      rw [Nat.padicValNat_def]
+      have h1 : 3 ^ multiplicity 3 (Nat.card ↥(Q ⊔ Tb)) ∣ Nat.card ↥(Q ⊔ Tb) :=
+        pow_multiplicity_dvd 3 _
+      have h2 : 3 ^ multiplicity 3 (Nat.card ↥(Q ⊔ Tb)) ∣ 2 ^ (m + 6) * 3 ^ 2 :=
         h1.trans hXQdvd
-      have h3 : padicValNat 3 (Nat.card ↥(Q ⊔ Tb)) ≤
-          padicValNat 3 (2 ^ (m + 6) * 3 ^ 2) :=
-        (padicValNat_dvd_iff_le (p := 3) (by positivity : 2 ^ (m + 6) * 3 ^ 2 ≠ 0)).mp h2
+      have h3 : multiplicity 3 (Nat.card ↥(Q ⊔ Tb)) ≤
+          multiplicity 3 (2 ^ (m + 6) * 3 ^ 2) :=
+        (multiplicity_dvd_iff_le (p := 3)
+          (a := 2 ^ (m + 6) * 3 ^ 2) (n := multiplicity 3 (Nat.card ↥(Q ⊔ Tb)))
+          (by positivity : 2 ^ (m + 6) * 3 ^ 2 ≠ 0)).mp h2
       have hnot3 : ¬ 3 ∣ 2 ^ (m + 6) := by
         intro hd
         exact (by norm_num : ¬ 3 ∣ 2) (Nat.Prime.dvd_of_dvd_pow Nat.prime_three hd)
-      have h4 : padicValNat 3 (2 ^ (m + 6) * 3 ^ 2) = 2 := by
-        rw [padicValNat.mul (by positivity) (by positivity),
-          padicValNat.eq_zero_of_not_dvd hnot3,
-          padicValNat.prime_pow]
+      have h4 : multiplicity 3 (2 ^ (m + 6) * 3 ^ 2) = 2 := by
+        rw [Nat.multiplicity_mul (by positivity) (by positivity),
+          multiplicity_eq_zero_of_not_dvd hnot3,
+          Nat.multiplicity_prime_pow]
       omega
     have hge2 : 2 ≤ padicValNat 3 (Nat.card ↥(Q ⊔ Tb)) := by
+      rw [Nat.padicValNat_def]
       have hQ3 : 3 ^ 2 ∣ Nat.card ↥Q := by
         rw [hQcard]
         exact ⟨2 ^ 6, by norm_num⟩
       have hdvd : 3 ^ 2 ∣ Nat.card ↥(Q ⊔ Tb) :=
         hQ3.trans (Subgroup.card_dvd_of_le (le_sup_left : Q ≤ Q ⊔ Tb))
-      exact (padicValNat_dvd_iff_le (p := 3) hXQpos).mp hdvd
+      exact (multiplicity_dvd_iff_le (p := 3) (a := Nat.card ↥(Q ⊔ Tb)) (n := 2) hXQpos).mp hdvd
     have hXQ2 : padicValNat 3 (Nat.card ↥(Q ⊔ Tb)) = 2 := le_antisymm hle2 hge2
     rw [hpadR, hXQ2]
 

@@ -49,11 +49,12 @@ theorem fixedCent_map {G G' : Type*} [Group G] [Group G'] (φ : G ≃* G') (β :
   simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨x, hx, rfl⟩
-    rw [← map_mul, hx, map_mul]
+    exact hx.map φ.toMonoidHom
   · intro hy
     refine ⟨φ.symm y, ?_, by simp⟩
     apply φ.injective
-    simp only [map_mul, MulEquiv.apply_symm_apply, hy]
+    simp only [map_mul, MulEquiv.apply_symm_apply]
+    exact hy.eq
 
 @[expose] def fixedCentCongr {G G' : Type*} [Group G] [Group G'] (φ : G ≃* G') (β : MulAut G)
     (a : G) : ↥(fixedSubgroup β ⊓ Subgroup.centralizer {a}) ≃*
@@ -64,7 +65,7 @@ theorem fixedCent_map {G G' : Type*} [Group G] [Group G'] (φ : G ≃* G') (β :
 theorem mem_centralizer_zP_iff
     {x : Pv} :
     x ∈ Subgroup.centralizer {zP} ↔ (x : Equiv.Perm (Fin N)) ∈ onM := by
-  rw [Subgroup.mem_centralizer_singleton_iff, mem_M_iff_P]
+  rw [Subgroup.mem_centralizer_singleton_iff, mem_M_iff_P, commute_iff_eq]
 
 theorem map_fixed_resM
     {γ : MulAut Pv} (hz : γ zP = zP) :

@@ -101,13 +101,13 @@ theorem DiagData.coords_incl₀ (hD : DiagData F₀ F₁ bar) (X : Matrix (Fin 2
 
 theorem diagInv_incl₀ (hD : DiagData F₀ F₁ bar) (X : Matrix (Fin 2) (Fin 2) K) :
     diagInv F₀ F₁ bar (F₀.incl X) = F₀.incl (cxJ * X * cxJ) := by
-  rw [diagInv, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [diagInv, mul_apply_eq_comp, mul_apply_eq_comp,
     Frame.La_apply_of_coords_eq_zero F₁ _ (hD.coords_incl₀ X), Frame.La_apply_incl, coe_cxJSL,
     hD.bar₀]
 
 theorem diagInv_incl₁ (hD : DiagData F₀ F₁ bar) (Y : Matrix (Fin 2) (Fin 2) K) :
     diagInv F₀ F₁ bar (F₁.incl Y) = F₁.incl (cxJ * Y * cxJ) := by
-  rw [diagInv, LinearEquiv.mul_apply, LinearEquiv.mul_apply, Frame.La_apply_incl, coe_cxJSL,
+  rw [diagInv, mul_apply_eq_comp, mul_apply_eq_comp, Frame.La_apply_incl, coe_cxJSL,
     Frame.La_apply_of_coords_eq_zero F₀ _ (hD.coords_incl₁ _), hD.bar₁]
 
 theorem diagInv_mem (hD : DiagData F₀ F₁ bar) :
@@ -143,7 +143,7 @@ theorem diagInv_mul_self (hdim : Module.finrank K V = 8) (hD : DiagData F₀ F�
     calc cxJ * (cxJ * M * cxJ) * cxJ = (cxJ * cxJ) * M * (cxJ * cxJ) := by
           simp only [Matrix.mul_assoc]
       _ = M := by rw [cxJ_mul_cxJ]; simp
-  rw [LinearEquiv.mul_apply, map_add, map_add, diagInv_incl₀ hD, diagInv_incl₁ hD,
+  rw [mul_apply_eq_comp, map_add, map_add, diagInv_incl₀ hD, diagInv_incl₁ hD,
     diagInv_incl₀ hD, diagInv_incl₁ hD, h, h]
   rfl
 

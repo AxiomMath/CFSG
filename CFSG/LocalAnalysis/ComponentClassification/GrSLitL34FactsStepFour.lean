@@ -57,7 +57,7 @@ theorem false_of_perfect_le_centralizer {X : Type} [Group X]
   set N' := (N.subgroupOf H).map π with hN'
   have hN'C : N' ≤ C := by
     rintro _ ⟨n, hn, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (mem_centralizer_singleton_iff.mp (hNδ hn))
   have hN'perf : ⁅N', N'⁆ = N' := by rw [hN', ← map_commutator, hNperf']

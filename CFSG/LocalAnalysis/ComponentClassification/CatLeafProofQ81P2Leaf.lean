@@ -39,11 +39,12 @@ theorem pPrimeCore_eq_top_of_perfect {H : Type} [Group H] [Finite H] [Group.IsPe
     Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (pPrimeCore 2 H))
       (QuotientGroup.mk'_surjective _)
   have : Group.IsNilpotent (H ⧸ pPrimeCore 2 H) := hP.isNilpotent
-  have hser : ∀ n, derivedSeries (H ⧸ pPrimeCore 2 H) n = ⊤ := by
+  have hser : ∀ n, Subgroup.derivedSeries (H ⧸ pPrimeCore 2 H) n = ⊤ := by
     intro n
     induction n with
     | zero => rfl
-    | succ n ih => rw [derivedSeries_succ, ih, ← _root_.commutator_def, hQ.commutator_eq_top]
+    | succ n ih =>
+      rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def, hQ.commutator_eq_top]
   obtain ⟨n, hn⟩ := (Group.isSolvable_def (H ⧸ pPrimeCore 2 H)).mp inferInstance
   rw [hser n] at hn
   rw [eq_top_iff]

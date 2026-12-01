@@ -61,7 +61,7 @@ theorem fixes_of_closure {S : Set (V ≃ₗ[K] V)} {W : Set V} (h : ∀ t ∈ S,
   · exact fun t ht => h t ht x hx
   · rfl
   · intro a b _ _ ha hb
-    rw [LinearEquiv.mul_apply, hb, ha]
+    rw [mul_apply_eq_comp, hb, ha]
   · intro a _ ha
     show a.symm x = x
     rw [LinearEquiv.symm_apply_eq]
@@ -76,7 +76,7 @@ theorem inv_of_closure {S : Set (V ≃ₗ[K] V)} {W : Submodule K V}
   · exact fun t ht x hx => (hW t ht x hx).2
   · exact fun x hx => hx
   · intro a b _ _ ha hb x hx
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     exact ha _ (hb x hx)
 
 theorem exists_typeOne {Γ : Subgroup (V ≃ₗ[K] V)}

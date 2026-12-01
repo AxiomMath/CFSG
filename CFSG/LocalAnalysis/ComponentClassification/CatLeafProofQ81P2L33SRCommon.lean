@@ -26,7 +26,7 @@ theorem centralizer_map_subtype_eq {M : Type*} [Group M] (H : Subgroup M) (t : H
     Subgroup.mem_inf]
   constructor
   · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, by simpa using congrArg Subtype.val hy⟩
+    exact ⟨y.2, by simpa using hy⟩
   · rintro ⟨hx, hxt⟩
     exact ⟨⟨x, hx⟩, Subtype.ext hxt, rfl⟩
 
@@ -48,7 +48,7 @@ theorem not_isPGroup_centralizer_of_isConj {G : Type*} [Group G] {a t : G} (h : 
       (MulAut.conj c).toMonoidHom.comp (centralizer ({a} : Set G)).subtype g ∈
         centralizer ({t} : Set G) := by
     intro g
-    have hg : (g : G) * a = a * g := mem_centralizer_singleton_iff.mp g.2
+    have hg : (g : G) * a = a * g := (mem_centralizer_singleton_iff.mp g.2).eq
     rw [mem_centralizer_singleton_iff, ← hc]
     change c * (g : G) * c⁻¹ * (c * a * c⁻¹) = c * a * c⁻¹ * (c * g * c⁻¹)
     calc c * (g : G) * c⁻¹ * (c * a * c⁻¹) = c * ((g : G) * a) * c⁻¹ := by group
@@ -101,7 +101,7 @@ theorem not_isPGroup_inf_centralizer_conj_of_normalizes {M : Type*} [Group M] {H
       g * (z : M) * g⁻¹ ∈ H ⊓ centralizer ({g * t * g⁻¹} : Set M) := by
     intro z
     refine Subgroup.mem_inf.mpr ⟨hg _ z.2.1, ?_⟩
-    have hz : (z : M) * t = t * z := mem_centralizer_singleton_iff.mp z.2.2
+    have hz : (z : M) * t = t * z := (mem_centralizer_singleton_iff.mp z.2.2).eq
     rw [mem_centralizer_singleton_iff]
     calc g * (z : M) * g⁻¹ * (g * t * g⁻¹) = g * ((z : M) * t) * g⁻¹ := by group
       _ = g * (t * z) * g⁻¹ := by rw [hz]

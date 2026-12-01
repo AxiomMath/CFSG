@@ -21,7 +21,7 @@ theorem rep_one : Rep (idRows 11) 1 := fun v => by
 
 theorem rep_mul {M N : Array ℕ} {p q : PM24} (hM : Rep M p) (hN : Rep N q) :
     Rep (mulM M N) (p * q) := fun v => by
-  rw [map_mul, LinearEquiv.mul_apply, hN v, hM, Matrix.vecMul_vecMul, mulM, rowsMatrix_mulRows]
+  rw [map_mul, mul_apply_eq_comp, hN v, hM, Matrix.vecMul_vecMul, mulM, rowsMatrix_mulRows]
 
 theorem rep_apply {M : Array ℕ} {p : PM24} (h : Rep M p) (x : ℕ) :
     rho p (toVecD 11 x) = toVecD 11 (vecMulN 11 M x) := by

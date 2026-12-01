@@ -69,7 +69,7 @@ theorem ggModelLayerCyclic_suNormalizerConj {d n : ℕ} {K : Type} [Field K] [Fi
     intro c
     refine le_inf (hS.1 c) ?_
     rw [← LayerFacts.ggCommutator_eq_of_isQuasisimple (hS.2.2.1 c)]
-    exact (Subgroup.commutator_mono le_top le_top).trans (Abelianization.commutator_subset_ker _)
+    exact (Subgroup.commutator_mono le_top le_top).trans (Group.Abelianization.commutator_le_ker _)
   have hS0 := hS.mono inf_le_left hSdet
   have hdet : ∀ g : GL (Fin d) K, g ∈ (Matrix.GeneralLinearGroup.det).ker ↔
       (g : Matrix (Fin d) (Fin d) K).det = 1 := fun g => by
@@ -83,7 +83,8 @@ theorem ggModelLayerCyclic_suNormalizerConj {d n : ℕ} {K : Type} [Field K] [Fi
       (Subgroup.zpowers A : Set (GL (Fin d) K)) ↔ A * x = x * A := by
     intro x
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure,
-      Subgroup.mem_centralizer_singleton_iff, eq_comm]
+      Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+    exact eq_comm
   have hC : H₀.comap H.subtype = ggFix (ggMatConjAut hA) := by
     ext x
     have hx := (mem_unitarySU_iff_suAdj h).mp x.2

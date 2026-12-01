@@ -485,7 +485,7 @@ private theorem ggK1Abu_X_sub_one_not_mem_mult {N nf : ℕ} {K : Type} [Field K]
     have h2 : a - b = 0 := by
       have h3 : aeval (ggK1A_glEnd xhat.1) u
           (aeval (ggK1A_glEnd xhat.1) (X - 1 : K[X]) (a - b)) = a - b := by
-        rw [← Module.End.mul_apply, h1, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, h1, one_apply_eq_self]
       rw [map_sub, hab, sub_self, map_zero] at h3
       exact h3.symm
     exact sub_eq_zero.mp h2
@@ -1973,6 +1973,11 @@ private theorem ggK1Abu_isQuasisimple_iff {p nf N : ℕ} {K : Type} [Field K] [F
           rcases hm01 with h0 | h1
           · rw [h0]; exact Matrix.SpecialLinearGroup.subsingleton_of_subsingleton
           · rw [h1]; exact Matrix.SpecialLinearGroup.subsingleton_of_subsingleton
+        have : Subsingleton (Matrix.SpecialLinearGroup
+            (Fin (primaryMultiplicity (ggK1A_glEnd xhat.1) a)) E ⧸
+            Subgroup.center (Matrix.SpecialLinearGroup
+              (Fin (primaryMultiplicity (ggK1A_glEnd xhat.1) a)) E)) :=
+          QuotientGroup.subsingleton_iff.mpr (Subsingleton.elim _ _)
         obtain ⟨-, -, u, v, huv⟩ := hq
         exact huv (Subsingleton.elim _ _)
       · intro hm2
@@ -2095,23 +2100,24 @@ private theorem ggK1Abu_fixSub_eq_fixSubgroup {X : Type*} [Group X] (α : MulAut
 private theorem ggK1Abu_isSolvable_pi_finite {ι : Type*} [Finite ι] {G : ι → Type*}
     [∀ i, Group (G i)] [∀ i, Group.IsSolvable (G i)] : Group.IsSolvable (∀ i, G i) := by
   cases nonempty_fintype ι
-  have hle : ∀ m : ℕ, derivedSeries (∀ i, G i) m ≤
-      Subgroup.pi Set.univ (fun i => derivedSeries (G i) m) := by
+  have hle : ∀ m : ℕ, Subgroup.derivedSeries (∀ i, G i) m ≤
+      Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) m) := by
     intro m
     induction m with
     | zero =>
-      simp only [derivedSeries_zero]
+      simp only [Subgroup.derivedSeries_zero]
       rw [Subgroup.pi_top]
     | succ m ih =>
-      rw [derivedSeries_succ]
-      calc ⁅derivedSeries (∀ i, G i) m, derivedSeries (∀ i, G i) m⁆
-          ≤ ⁅Subgroup.pi Set.univ (fun i => derivedSeries (G i) m),
-              Subgroup.pi Set.univ (fun i => derivedSeries (G i) m)⁆ :=
+      rw [Subgroup.derivedSeries_succ]
+      calc ⁅Subgroup.derivedSeries (∀ i, G i) m, Subgroup.derivedSeries (∀ i, G i) m⁆
+          ≤ ⁅Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) m),
+              Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) m)⁆ :=
             Subgroup.commutator_mono ih ih
-        _ ≤ Subgroup.pi Set.univ (fun i => ⁅derivedSeries (G i) m, derivedSeries (G i) m⁆) :=
+        _ ≤ Subgroup.pi Set.univ
+              (fun i => ⁅Subgroup.derivedSeries (G i) m, Subgroup.derivedSeries (G i) m⁆) :=
             Subgroup.commutator_pi_pi_le _ _
-        _ = Subgroup.pi Set.univ (fun i => derivedSeries (G i) (m + 1)) := by
-            simp_rw [derivedSeries_succ]
+        _ = Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) (m + 1)) := by
+            simp_rw [Subgroup.derivedSeries_succ]
   choose d hd using fun i => (inferInstance : Group.IsSolvable (G i)).solvable
   refine ⟨⟨Finset.univ.sup d, ?_⟩⟩
   rw [eq_bot_iff]
@@ -2119,7 +2125,7 @@ private theorem ggK1Abu_isSolvable_pi_finite {ι : Type*} [Finite ι] {G : ι �
   rw [le_bot_iff, Subgroup.pi_eq_bot_iff]
   intro i
   rw [eq_bot_iff, ← hd i]
-  exact derivedSeries_antitone (G i) (Finset.le_sup (f := d) (Finset.mem_univ i))
+  exact Subgroup.derivedSeries_antitone (G i) (Finset.le_sup (f := d) (Finset.mem_univ i))
 
 private theorem ggK1Abu_A_dualPoly {nf N : ℕ} {K : Type} [Field K] [Finite K]
     (h : UnitaryFieldData 2 nf K) (xhat : ↥(LargeEvenSUGroup (Fin N) K (2 ^ nf)))
@@ -2196,7 +2202,9 @@ private theorem ggK1Abu_hcomp {p nf N : ℕ} {K : Type} [Field K] [Finite K]
     have hc := Subgroup.mem_centralizer_singleton_iff.mp hg
     have h2 := congrArg (ggK1Abu_iota N nf K) hc
     exact mem_gl_centralizer.mp
-      ((Subgroup.mem_centralizer_singleton_iff).mpr (by simpa only [map_mul] using h2))
+      ((Subgroup.mem_centralizer_singleton_iff).mpr (by
+        rw [map_mul, map_mul] at h2
+        exact h2))
   let φ : ↥(CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj xhat)) →*
       gl_centralizer x :=
     ((ggK1Abu_iota N nf K).comp

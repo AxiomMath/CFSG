@@ -196,14 +196,14 @@ omit [CharP K 2] in
 theorem map_one_add_single_one_four (ρ : K ≃+* K) (i j : Fin 4) :
     (1 + single i j (1 : K) : Matrix (Fin 4) (Fin 4) K).map ρ = 1 + single i j 1 := by
   ext a b
-  simp only [map_apply, Matrix.add_apply, one_apply, single_apply]
+  simp only [map_apply, Matrix.add_apply, Matrix.one_apply, single_apply]
   split_ifs <;> simp
 
 omit [CharP K 2] in
 theorem map_one_add_single_four (ρ : K ≃+* K) (i j : Fin 4) (c : K) :
     (1 + single i j c : Matrix (Fin 4) (Fin 4) K).map ρ = 1 + single i j (ρ c) := by
   ext a b
-  simp only [map_apply, Matrix.add_apply, one_apply, single_apply]
+  simp only [map_apply, Matrix.add_apply, Matrix.one_apply, single_apply]
   split_ifs <;> simp
 
 omit [CharP K 2] in
@@ -299,7 +299,7 @@ theorem eq_one_or_eq_graphBeta4 [Finite K] (θ : MulAut (SpecialLinearGroup (Fin
         1 + (single i j 1 + single k l 1) := by
     intro ρ i j k l
     ext a b
-    simp only [map_apply, Matrix.add_apply, one_apply, single_apply]
+    simp only [map_apply, Matrix.add_apply, Matrix.one_apply, single_apply]
     split_ifs <;> simp
   have sub1 : ∀ {N B : Matrix (Fin 4) (Fin 4) K}, Commute (1 + N) B → Commute N B := by
     intro N B h

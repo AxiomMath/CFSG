@@ -745,8 +745,8 @@ theorem padicValNat_two_omegaOrd {ε : Bool} {m : ℕ} (hm : 1 ≤ m) :
         CFSG.HardMathSupport.Curtis.Coordinator.PLType.fourProd (m - 1)) := by
     unfold omegaOrd
     ring
-  rw [this, padicValNat.mul (by positivity) hpos, padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd hodd.not_two_dvd_nat, add_zero]
+  rw [this, Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) hpos,
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hodd.not_two_dvd_nat, add_zero]
 
 theorem omegaOrd_inj {ε ε' : Bool} {m m' : ℕ} (hm : 1 ≤ m) (hm' : 1 ≤ m')
     (h : omegaOrd ε m = omegaOrd ε' m') : ε = ε' ∧ m = m' := by
@@ -1161,9 +1161,11 @@ theorem centralizer_equiv_coord {k : ℕ} (e : ι ≃ Fin (2 * k))
     constructor
     · intro h
       have := congrArg ρ h
+      rw [Commute, SemiconjBy]
       simpa using this
     · intro h
       apply ρ.injective
+      rw [Commute, SemiconjBy] at h
       simpa using h
   have hmap : (StatedOmega ⇑Q ⊓ Subgroup.centralizer {reflM Q w}).map ρ.toMonoidHom =
       matrixDerived Q' ⊓ symmetryCentralizer Q' v' := by

@@ -71,7 +71,7 @@ private lemma sporOrderTestRu {n : ℕ} (hn : Odd n) (hn3 : 3 ≤ n)
   have ha : a ≤ 11 := by omega
   interval_cases a <;>
     norm_num [CFSG.HardMathSupport.Solomon.Coordinator.sporOrd, orderRu] at h
-  all_goals omega
+  omega
 
 private lemma eq_one_of_odd_dvd_multiplier {c : ℕ} {s : TauCeti.SporadicName}
     (h : c ∣ CFSG.RankThree.PartTwo.Sec4.Census.sporadicMultiplierOrder s)

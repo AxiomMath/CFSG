@@ -102,8 +102,8 @@ theorem r16_68_close_holds (D : Data G) (hSg : UC6S846.SigmaStd D) (h61 : UC6.R6
   intro V₀ V L hV hS hs h0 A g hA hAbar hAg
   subst h0
   have hmsubbot : mSub (⊥ : Subgroup G) = 0 := by
-    rw [mSub, rk, Subgroup.card_bot]
-    exact padicValNat.eq_zero_of_not_dvd (by norm_num)
+    rw [mSub, rk, Subgroup.card_bot, Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd (by norm_num)
   obtain ⟨x, hxM, hxn⟩ := c23_exists_mem_not_nBar D hS.setting.hyp151 hV hs.1.2.2.1
   let W : Subgroup G := wSub ⊥ V hV L
   let W₂ : Subgroup G := conjSubgroup W x
@@ -156,7 +156,7 @@ theorem r16_68_close_holds (D : Data G) (hSg : UC6S846.SigmaStd D) (h61 : UC6.R6
     have hmq : E3.mQuot A B ≤ 1 := by
       change E3.mQuot A (A ⊓ centralizer (V : Set G)) ≤ 1
       unfold E3.mQuot
-      rw [hrelB]
+      rw [hrelB, Nat.padicValNat_def]
       simp
     have hVleCB : V ≤ centralizer (B : Set G) := by
       have hBle : B ≤ centralizer (V : Set G) := inf_le_right
@@ -198,8 +198,8 @@ theorem r16_68_close_holds (D : Data G) (hSg : UC6S846.SigmaStd D) (h61 : UC6.R6
     rw [hk, hk2]
     norm_num
   refine ⟨?_, hΓ, ?_⟩
-  · rw [rk, hcard, hn4, show (4 : ℕ) = 2 ^ 2 by norm_num]
-    exact padicValNat.prime_pow (p := 2) 2
+  · rw [rk, hcard, hn4, show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.padicValNat_def]
+    exact Nat.multiplicity_prime_pow (p := 2) (n := 2)
   · exact s1667_relIndex_gammaOneBar_le_two hV hsup hinf hW₁ hW₂ hAea hperm hn4
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

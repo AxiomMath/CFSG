@@ -44,12 +44,12 @@ theorem exists_root_of_rootCheck {k : ℕ} (hK : Fintype.card K = 3 ^ k) {f : F3
   have hq : 1 < Fintype.card K := Fintype.one_lt_card
   have hsplit : Splits (X ^ Fintype.card K - X : K[X]) := by
     rw [splits_iff_card_roots, FiniteField.roots_X_pow_card_sub_X,
-      FiniteField.X_pow_card_sub_X_natDegree_eq K hq]
+      natDegree_X_pow_sub_X hq]
     rfl
   have hdvdK : g.map (castThree K) ∣ X ^ Fintype.card K - X := by
     rw [hK]
     simpa using Polynomial.map_dvd (castThree K) hdvd
-  have hgs := hsplit.of_dvd (FiniteField.X_pow_card_sub_X_ne_zero K hq) hdvdK
+  have hgs := hsplit.of_dvd (X_pow_sub_X_ne_zero hq) hdvdK
   have hcoeff : (g.map (castThree K)).coeff k ≠ 0 := by
     have hn : f.n.testBit k = false := by
       have := hv'.not_both k

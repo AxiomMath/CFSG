@@ -36,14 +36,14 @@ theorem nonempty_mulEquiv_Co1_of_eq
     (CFSG.Perm.pairG (gs CFSG.Sporadic.Co1.Native.co1Data))
     (CFSG.Sporadic.Bridge.VecSurj.rep_chainLetters CFSG.Sporadic.Co1.co1Facts)
     (show Sporadic.co1Presentation.generatorCount = co1Spec.m by
-      simp [GroupPresentation.generatorCount, co1Spec])
+      simp [co1Spec])
     (show Sporadic.co1Presentation.relatorLetters = co1Spec.rels by
       rw [Sporadic.co1Presentation_relatorLetters]; rfl)
     co1_bridge_check
   exact ⟨(QuasithinUnique.SQTK.mulEquivOfSurjective φ hφ).trans e.symm⟩
 
 theorem nonempty_mulEquiv_Co1
-    [IsSimpleGroup SporadicName.Co1.Group] :
+    (h : IsSimpleGroup SporadicName.Co1.Group) :
     Nonempty (SporadicName.Co1.Group ≃* Blueprint.NativeSporadic.Co1) :=
   nonempty_mulEquiv_Co1_of_eq SporadicName.Co1.presentation rfl
 

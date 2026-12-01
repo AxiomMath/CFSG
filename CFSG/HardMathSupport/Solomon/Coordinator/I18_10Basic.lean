@@ -33,16 +33,16 @@ theorem i1810_card_sylow_eq_one_of_le_center {H : Type*} [Group H] [Finite H]
   rw [← hidx, hK, Subgroup.index_top]
 
 theorem i1810_exists_derivedSeries_succ_eq (H : Type*) [Group H] [Finite H] :
-    ∃ n, derivedSeries H (n + 1) = derivedSeries H n := by
+    ∃ n, Subgroup.derivedSeries H (n + 1) = Subgroup.derivedSeries H n := by
   by_contra h
   push Not at h
-  have key : ∀ n, n + Nat.card (derivedSeries H n) ≤ Nat.card H := by
+  have key : ∀ n, n + Nat.card (Subgroup.derivedSeries H n) ≤ Nat.card H := by
     intro n
     induction n with
     | zero => simp
     | succ n ih =>
-      have hle : derivedSeries H (n + 1) ≤ derivedSeries H n := by
-        rw [derivedSeries_succ]
+      have hle : Subgroup.derivedSeries H (n + 1) ≤ Subgroup.derivedSeries H n := by
+        rw [Subgroup.derivedSeries_succ]
         exact Subgroup.commutator_le_left _ _
       have hlt := Subgroup.card_lt_of_lt (lt_of_le_of_ne hle (h n))
       omega

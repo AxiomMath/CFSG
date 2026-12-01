@@ -85,10 +85,10 @@ theorem sylow_normalized_prime_residual_characteristic_normalizers_and_core_cont
   have hMLT := maximalTwoLocalsContaining_eq_of_unique hA.unique
   have hR' : pCoreOf 2 (X ⊔ T) = (CFSG.pCore 2 (X ⊔ T : Subgroup G)).map (X ⊔ T).subtype := by
     unfold CFSG.Open.pCoreOf
-    try with_reducible rfl
+    with_reducible rfl
   have hqD : (CFSG.pCore 2 D).map D.subtype = pCoreOf 2 D := by
     unfold CFSG.Open.pCoreOf
-    try with_reducible rfl
+    with_reducible rfl
   have hsingle : CFSG.fittingSubgroup (↥D ⧸ CFSG.pCore 2 ↥D) =
         CFSG.pCore p (↥D ⧸ CFSG.pCore 2 ↥D) →
       ⁅pCoreOf 2 (X ⊔ T), D⁆ ≤ pCoreOf 2 D ∧
@@ -179,7 +179,7 @@ theorem sylow_normalized_prime_residual_characteristic_normalizers_and_core_cont
         unfold CFSG.Open.pCoreOf at h1
         rw [h1, Subgroup.map_sup, map_subgroupOf_eq_of_le hTH, hXG]
         unfold CFSG.Open.pCoreOf
-        try with_reducible rfl
+        with_reducible rfl
       have hconfC : ∀ C : Subgroup ↥(D ⊔ T), C ≤ (CFSG.pCore 2 (((X.subgroupOf D).map
           φ.toMonoidHom).map (D.subgroupOf (D ⊔ T)).subtype ⊔ T.subgroupOf (D ⊔ T) :
             Subgroup ↥(D ⊔ T))).map (((X.subgroupOf D).map φ.toMonoidHom).map
@@ -237,7 +237,7 @@ theorem sylow_normalized_prime_residual_characteristic_normalizers_and_core_cont
       (normalizer (pCoreOf 2 (X ⊔ T) : Set G)).subtype =
         pCoreOf 2 (normalizer (pCoreOf 2 (X ⊔ T) : Set G)) := by
     unfold CFSG.Open.pCoreOf
-    try with_reducible rfl
+    with_reducible rfl
   have hRN' : pCoreOf 2 (normalizer (pCoreOf 2 (X ⊔ T) : Set G)) = pCoreOf 2 (X ⊔ T) := by
     rw [← hN]
     exact hRN.symm

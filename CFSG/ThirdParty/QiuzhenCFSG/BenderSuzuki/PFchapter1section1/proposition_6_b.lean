@@ -329,7 +329,7 @@ private theorem proposition_6_b_even_card_of_contains_involution
     rw [← horder]
     exact orderOf_dvd_natCard uK
   have hEven : Even (Nat.card K) := even_iff_two_dvd.mpr htwo_dvd_card
-  simpa [Nat.card, Nat.card_coe_set_eq] using hEven
+  exact hEven
 
 private theorem proposition_6_b_exists_fixed_ne_two
     {G Ω : Type*} [Group G] [MulAction G Ω] [Finite Ω]

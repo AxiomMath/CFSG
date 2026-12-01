@@ -47,7 +47,7 @@ theorem isClassicalMember_slB {p f : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (h5 : 5
   have hzB : slLong σ hσ (-1) ∈ (slB σ hσ).range := ⟨-1, slB_neg_one hσ⟩
   have hLC : (slB σ hσ).range ≤ centralizer ({slLong σ hσ (-1)} : Set (twistedGroup σ)) := by
     rintro _ ⟨C, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← slB_neg_one hσ, ← map_mul, ← map_mul,
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← slB_neg_one hσ, ← map_mul, ← map_mul,
       ← neg_one_mul_comm_SL2]
   have hconj : ∀ c ∈ centralizer ({slLong σ hσ (-1)} : Set (twistedGroup σ)),
       ∀ C : SL(2, GaloisField p f), ∃ C', c * slB σ hσ C * c⁻¹ = slB σ hσ C' := fun c hc C =>

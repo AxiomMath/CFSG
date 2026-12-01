@@ -33,7 +33,7 @@ theorem mQuot_le_of_relIndex_le {A B : Subgroup G} (hA : ∀ x ∈ A, x ^ 2 = 1)
     rw [← hN]
     exact Subgroup.relIndex_dvd_card B A
   obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
-  rw [E3.mQuot, hk, padicValNat.prime_pow]
+  rw [E3.mQuot, hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rw [hk] at h
   exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h
 

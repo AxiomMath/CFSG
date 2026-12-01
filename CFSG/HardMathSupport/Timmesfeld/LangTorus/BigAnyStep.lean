@@ -70,7 +70,7 @@ theorem map_nSL (σ : L →+* L) (c : Lˣ) :
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.map_apply_coe]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [nSL, RingHom.mapMatrix_apply]
+  fin_cases i <;> fin_cases j <;> simp [nSL]
 
 theorem conjSL_diagUnitOne_nSL (s c : Lˣ) : conjSL (diagUnitOne s) (nSL c) = nSL (s * c) := by
   apply conjSL_eq_of

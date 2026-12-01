@@ -71,8 +71,8 @@ private theorem false_of_normalizing_twentyThree
     change ((rho g) ^ 23) x = x
     rw [← map_pow,← hg,pow_orderOf_eq_one,map_one]
     rfl
-  have hmF := Equiv.Perm.card_fixedPoints_modEq (f := a) (p := 23) (n := 1)
-    (by simpa only [pow_one] using ha)
+  have hmF := Equiv.Perm.card_fixedPoints_modEq (f := (a : F → F)) (p := 23) (n := 1)
+    (by rw [pow_one]; exact ha)
   change Fintype.card F % 23 = Fintype.card (Function.fixedPoints (rho g)) % 23 at hmF
   rw [← Nat.card_eq_fintype_card,← Nat.card_eq_fintype_card,hFc] at hmF
   let b : Function.End X := g.val.val.toFun
@@ -81,8 +81,8 @@ private theorem false_of_normalizing_twentyThree
     change ((g ^ 23).val.val) x = x
     rw [← hg,pow_orderOf_eq_one]
     rfl
-  have hmX := Equiv.Perm.card_fixedPoints_modEq (f := b) (p := 23) (n := 1)
-    (by simpa only [pow_one] using hb)
+  have hmX := Equiv.Perm.card_fixedPoints_modEq (f := (b : X → X)) (p := 23) (n := 1)
+    (by rw [pow_one]; exact hb)
   change Fintype.card X % 23 = Fintype.card (Function.fixedPoints g.val.val) % 23 at hmX
   rw [hcard,← Nat.card_eq_fintype_card] at hmX
   omega

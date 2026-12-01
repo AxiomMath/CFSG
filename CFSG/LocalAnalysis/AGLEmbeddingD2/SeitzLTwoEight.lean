@@ -20,7 +20,7 @@ theorem d2IndexCaseAt_of_split {i : TauCeti.CFSGIndex} {Pp Q : ℕ → Prop}
 
 theorem D2AlmostSimple.isSolvable_inf_of_psl28 {X : Type*}
     [Group X] [Finite X] {p : ℕ} {R : Sylow p X} {A X₀ K : Subgroup X}
-    (h : D2AlmostSimple p X R A X₀ K) [Fact (Nat.Prime 2)] (e : K ≃* PSL2GF 2 3) :
+    (h : D2AlmostSimple p X R A X₀ K) (e : K ≃* PSL2GF 2 3) :
     Group.IsSolvable (X₀ ⊓ K : Subgroup X) := by
   have hne : (X₀.subgroupOf K).map e.toMonoidHom ≠ ⊤ := by
     intro htop

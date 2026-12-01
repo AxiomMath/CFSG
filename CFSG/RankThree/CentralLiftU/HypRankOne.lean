@@ -68,7 +68,7 @@ theorem restrGram_quadIdx {i j : Fin r} (hij : i ≠ j) :
   ext a b
   rw [restrGram_apply]
   rcases a with a | a <;> rcases b with b | b <;> fin_cases a <;> fin_cases b <;>
-    simp [quadIdx, quadGram, Ne.symm hij, hij, one_apply]
+    simp [quadIdx, quadGram, Ne.symm hij, hij]
 
 @[expose] def gramJ3 (K : Type) [Field K] : Matrix (Fin 3) (Fin 3) K :=
   !![0, 0, 1; 0, 1, 0; 1, 0, 0]

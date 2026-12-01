@@ -60,7 +60,7 @@ structure D1J3Config (P : Sylow 3 G) (M H R : Subgroup G) : Prop where
     Nonempty (K ≃* (TauCeti.CFSGIndex.sporadic .J3).Group) ∧
     Subgroup.centralizer (K : Set (H ⧸ primeComplementCore (G := H) 3)) = ⊥
 
-theorem D1ComponentConfig.d1J3Config [Fact (Nat.Prime 3)] {P : Sylow 3 G} {M H R : Subgroup G}
+theorem D1ComponentConfig.d1J3Config {P : Sylow 3 G} {M H R : Subgroup G}
     {Rbar : Sylow 3 (H ⧸ primeComplementCore (G := H) 3)}
     (hcfg : D1ComponentConfig 3 P M H R Rbar)
     {K : Subgroup (H ⧸ primeComplementCore (G := H) 3)} (hK : IsComponentOf K ⊤)

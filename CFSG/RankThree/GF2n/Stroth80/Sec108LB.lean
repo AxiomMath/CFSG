@@ -119,8 +119,8 @@ theorem Sec108Data.delta_mul (D : Sec108Data hc t Y)
   have hcomp : AM.φ ⟨(x * y : ↥(LB M Q B)), hc.LB_le_H0 (x * y).2⟩ a =
       AM.φ ⟨x, hc.LB_le_H0 x.2⟩ (AM.φ ⟨y, hc.LB_le_H0 y.2⟩ a) := by
     rw [hxy, map_mul]
-    exact LinearEquiv.mul_apply (R := AM.K) (M := AM.M₀.E)
-      (AM.φ ⟨x, hc.LB_le_H0 x.2⟩) (AM.φ ⟨y, hc.LB_le_H0 y.2⟩) (a : AM.M₀.E)
+    exact mul_apply_eq_comp (AM.φ ⟨x, hc.LB_le_H0 x.2⟩) (AM.φ ⟨y, hc.LB_le_H0 y.2⟩)
+      (a : AM.M₀.E)
   have hfix : AM.φ ⟨x, hc.LB_le_H0 x.2⟩ (AM.φ ⟨y, hc.LB_le_H0 y.2⟩ a - a) =
       AM.φ ⟨y, hc.LB_le_H0 y.2⟩ a - a := by
     have hw : AM.φ ⟨y, hc.LB_le_H0 y.2⟩ a - a ∈ D.Bsp AM := by

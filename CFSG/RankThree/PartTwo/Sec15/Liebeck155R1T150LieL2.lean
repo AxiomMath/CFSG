@@ -15,7 +15,7 @@ open scoped commutatorElement
 private theorem k150_not_isPerfect_of_surjective_comm {X A : Type*} [Group X] [CommGroup A]
     [Nontrivial A] (φ : X →* A) (hφ : Function.Surjective φ) : ¬ Group.IsPerfect X := by
   intro hperf
-  have hle := Abelianization.commutator_subset_ker φ
+  have hle := Group.Abelianization.commutator_le_ker φ
   rw [@Group.IsPerfect.commutator_eq_top _ _ hperf, top_le_iff] at hle
   obtain ⟨a, ha⟩ := exists_ne (1 : A)
   obtain ⟨x, rfl⟩ := hφ a

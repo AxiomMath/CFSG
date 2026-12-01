@@ -20,8 +20,9 @@ theorem four_le_padicValNat_numerator_PSL_six :
     4 ≤ padicValNat 3 (lieOrderNumerator .PSL 6 (2 ^ 1)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h : lieOrderNumerator .PSL 6 (2 ^ 1) = 2 ^ 15 * (3 * 7 * 15 * 31 * 63) := by decide
-  have hne : lieOrderNumerator .PSL 6 (2 ^ 1) ≠ 0 := by rw [h]; norm_num
-  exact (padicValNat_dvd_iff_le hne).mp (by rw [h]; norm_num)
+  have hne : (2 ^ 15 * (3 * 7 * 15 * 31 * 63) : ℕ) ≠ 0 := by norm_num
+  rw [h, Nat.padicValNat_def]
+  exact (multiplicity_dvd_iff_le hne).mp (by norm_num)
 
 end OLThreeAdic
 
@@ -45,7 +46,10 @@ theorem twoLocalWhen_PSL_six : TwoLocalWhen .PSL (fun n f₀ => n = 6 ∧ f₀ =
     (Fintype.card_fin 6) (by rw [hFcard, hfp]) hp6 e R hR2 hR1
   have hd : lieOrderDivisor .PSL 6 (2 ^ 1) = 1 := by decide
   have h4 := OLThreeAdic.four_le_padicValNat_numerator_PSL_six
-  rw [hd, padicValNat_one_right]
+  have h1 : padicValNat 3 1 = 0 := by
+    rw [Nat.padicValNat_def]
+    exact multiplicity_one_right
+  rw [hd, h1]
   omega
 
 theorem overgroupLocalWhen_PSL_six (hOver : CFSG.Quasithin.AsLieTwoOvergroups) :

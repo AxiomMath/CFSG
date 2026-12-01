@@ -59,7 +59,7 @@ theorem lred3_alt_of_symmetric (hV : ∀ v : V, v ^ 2 = 1) {G L : Subgroup (MulA
   have hPA : P ≤ alternatingGroup (Fin n) := by
     intro σ hσ
     rw [Equiv.Perm.mem_alternatingGroup]
-    have h1 := Abelianization.commutator_subset_ker (Equiv.Perm.sign.comp P.subtype)
+    have h1 := Group.Abelianization.commutator_le_ker (Equiv.Perm.sign.comp P.subtype)
     rw [Group.IsPerfect.commutator_eq_top] at h1
     exact MonoidHom.mem_ker.1 (h1 (Subgroup.mem_top ⟨σ, hσ⟩))
   have : IsSimpleGroup ↥(alternatingGroup (Fin n)) :=
@@ -180,7 +180,7 @@ theorem lred3_b42_alt6 (hF : Facts10_1) (hV : ∀ v : V, v ^ 2 = 1) (hB : B4Hyp 
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       have hp : IsPGroup 2 ↥A := hA.2.2.1.isPGroup
       obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hp
-      have hrk' : rk ↥A = k := by rw [rk, hk, padicValNat.prime_pow]
+      have hrk' : rk ↥A = k := by rw [rk, hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
       have hk3 : k = 3 * n := hrk'.symm.trans hrk
       have hdvd : Nat.card ↥A ∣ Nat.card ↥L := Subgroup.card_dvd_of_le hAL
       rw [hk, hk3, hL.card] at hdvd

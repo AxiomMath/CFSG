@@ -49,7 +49,7 @@ theorem ff_aux_hsquare {ρ : ↥(simGroup Q)}
       algebraMap (ZMod 3) (Module.End (ZMod 3) V) (-1) := by
   rw [pow_two]
   ext v
-  rw [Module.End.mul_apply]
+  rw [mul_apply_eq_comp]
   have h : ((ρ : V ≃ₗ[ZMod 3] V) : Module.End (ZMod 3) V)
       (((ρ : V ≃ₗ[ZMod 3] V) : Module.End (ZMod 3) V) v) = -v := by
     simpa using hρρ v
@@ -71,7 +71,7 @@ theorem ff_aux_fixSub_eq {ρ : ↥(simGroup Q)} :
       congrArg (fun t : OGroup Q => (t : V ≃ₗ[ZMod 3] V)) hg
     rw [coe_simAct] at h1
     have h2 := congrArg (fun e : V ≃ₗ[ZMod 3] V => e ((ρ : V ≃ₗ[ZMod 3] V) x)) h1
-    simp only [LinearEquiv.mul_apply, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply] at h2
+    simp only [mul_apply_eq_comp, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply] at h2
     exact h2.symm
   · intro hg
     apply Subtype.ext
@@ -79,7 +79,7 @@ theorem ff_aux_fixSub_eq {ρ : ↥(simGroup Q)} :
     ext y
     have h2 := hg ((ρ : V ≃ₗ[ZMod 3] V)⁻¹ y)
     simp only [LinearEquiv.coe_inv, LinearEquiv.apply_symm_apply] at h2
-    simpa only [LinearEquiv.mul_apply, LinearEquiv.coe_inv] using h2.symm
+    simpa only [mul_apply_eq_comp, LinearEquiv.coe_inv] using h2.symm
 
 theorem ff_aux_layerModel_core' (hQ : Q.Nondegenerate)
     (hdim : Module.finrank (ZMod 3) V = 6) (_hsgn : quadSign Q = 1) {ρ : ↥(simGroup Q)}

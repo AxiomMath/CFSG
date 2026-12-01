@@ -49,11 +49,11 @@ theorem ggWAut_imprim_norm [Module.Finite (ZMod 3) V] (hn : 5 ≤ Module.finrank
         have hb_apply : ∀ v, b v = -(a v) := by
           intro v
           show (m * a) v = -(a v)
-          rw [LinearEquiv.mul_apply, hm_apply]
+          rw [mul_apply_eq_comp, hm_apply]
         have hbact : ∀ i, b (f i) = (-ε i) • f (σ i) := by
           intro i
           show (m * a) (f i) = (-ε i) • f (σ i)
-          rw [LinearEquiv.mul_apply, hact i, map_smul, hm_apply (f (σ i)), smul_neg, neg_smul]
+          rw [mul_apply_eq_comp, hact i, map_smul, hm_apply (f (σ i)), smul_neg, neg_smul]
         have hbprod : ∏ i, (-ε i) = 1 := by
           have h1 : ∏ i, (-ε i) = (∏ _i : Fin n, (-1 : ZMod 3)) * ∏ i, ε i := by
             rw [← Finset.prod_mul_distrib]

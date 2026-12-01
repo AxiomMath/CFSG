@@ -12,7 +12,7 @@ open scoped MatrixGroups
 
 section Hyp
 
-variable {E : Type} [Field E] [Finite E] [Fact (Nat.Prime 3)] [CharP E 3] {m : ℕ}
+variable {E : Type} [Field E] [Finite E] [CharP E 3] {m : ℕ}
 
 @[expose] def jh (E : Type) [Field E] (m : ℕ) : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) E :=
   fromBlocks 0 1 1 0
@@ -36,7 +36,7 @@ theorem hmat_pow (x : SUG (unitaryInvolution E 3 1) (jh E m)) (n : ℕ) :
 theorem hmat_unitary (x : SUG (unitaryInvolution E 3 1) (jh E m)) :
     cT (unitaryInvolution E 3 1) (hmat x) * jh E m * hmat x = jh E m := x.2.2
 
-omit [Finite E] [Fact (Nat.Prime 3)] [CharP E 3] in
+omit [Finite E] [CharP E 3] in
 theorem cT_diag_mul_jh_mul_diag (σ : E ≃+* E) (A B : Matrix (Fin m) (Fin m) E) :
     cT σ (fromBlocks A 0 0 B) * jh E m * fromBlocks A 0 0 B =
       fromBlocks 0 (cT σ A * B) (cT σ B * A) 0 := by
@@ -44,7 +44,7 @@ theorem cT_diag_mul_jh_mul_diag (σ : E ≃+* E) (A B : Matrix (Fin m) (Fin m) E
   rw [jh, cT_fromBlocks, h0]
   simp [fromBlocks_multiply]
 
-omit [Finite E] [Fact (Nat.Prime 3)] [CharP E 3] in
+omit [Finite E] [CharP E 3] in
 theorem det_cT (σ : E ≃+* E) {n : Type} [Fintype n] [DecidableEq n] (M : Matrix n n E) :
     (cT σ M).det = σ M.det := by
   rw [cT, Matrix.det_transpose]
@@ -65,12 +65,12 @@ theorem mem_centralizer_dgn_hyp {μ : E} (hμ : (2 : E) * μ ≠ 0)
   have := fromBlocks_inj.mp hu
   exact ⟨this.2.1, this.2.2.1⟩
 
-omit [Finite E] [Fact (Nat.Prime 3)] [CharP E 3] in
+omit [Finite E] [CharP E 3] in
 theorem sl_mul_inv_coe (S : SL(m, E)) :
     (S : Matrix (Fin m) (Fin m) E) * ((S⁻¹ : SL(m, E)) : Matrix (Fin m) (Fin m) E) = 1 := by
   rw [← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one]
 
-omit [Finite E] [Fact (Nat.Prime 3)] [CharP E 3] in
+omit [Finite E] [CharP E 3] in
 theorem sl_inv_mul_coe (S : SL(m, E)) :
     ((S⁻¹ : SL(m, E)) : Matrix (Fin m) (Fin m) E) * (S : Matrix (Fin m) (Fin m) E) = 1 := by
   rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one]

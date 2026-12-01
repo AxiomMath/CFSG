@@ -173,7 +173,9 @@ theorem local422_of_fixComm_faithful
           Set _) :=
       le_top.trans (Subgroup.normalizer_eq_top_iff.mpr inferInstance).ge
     refine hKF K _ hK (isComponent_map_of_mem_thetaComponents Nat.prime_three hL) hne ?_ ?_
-    · rw [hABZX, inf_comm, ← Subgroup.inf_sup_assoc_of_le hBN hcC, inf_comm, hBbot, bot_sup_eq]
+    · rw [hABZX, inf_comm, ← Subgroup.inf_sup_assoc_of_le
+        (Subgroup.coe_mul_of_left_le_normalizer_right _ _ hBN) hcC, inf_comm, hBbot,
+        bot_sup_eq]
     · refine le_antisymm (fun x hx => (hfaith x hx.1).mp hx.2) fun x hx => ?_
       have hxA := Subgroup.zpowers_le.mpr (Subgroup.mem_map_of_mem _ hcA) hx
       exact ⟨hxA, (hfaith x hxA).mpr hx⟩

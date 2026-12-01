@@ -78,7 +78,7 @@ theorem threeResidualQuot_eq_top_of_sp (S : Setting z E F) {a : G} {w : ℕ} (h 
   obtain ⟨Φ, -⟩ := Orth2.exists_mulEquiv_isometryGroup_of_fischerLinearModel halt hsp
   have hb : b.IsAlt := halt
   have hbn := Orth2.nondegenerate_of_isAlt halt hnd
-  have : IsSimpleGroup (TauCeti.BilinForm.isometryGroup b) :=
+  have : IsSimpleGroup (LinearMap.BilinForm.isometryGroup b) :=
     Recognition.SymO.isSimpleGroup_isometryGroup b hb hbn (Module.finrank_fin_fun _) hm
   have : IsSimpleGroup ↥(threeResidualQuot d) := Φ.isSimpleGroup
   exact threeResidualQuot_eq_top_of_isSimpleGroup (pair_Xsub S h h217 h3) (twoCore_Xsub S)

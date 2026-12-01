@@ -103,7 +103,7 @@ theorem levi_stdGroup : ∃ y₀ : ↥stdGroup, orderOf y₀ = 3 ∧ ∃ L : Sub
   · intro x hx
     obtain ⟨h1, h2⟩ := Subgroup.mem_inf.mp (stdLevi_subgroupOf_le hx)
     rw [Subgroup.mem_centralizer_singleton_iff] at h1 h2 ⊢
-    rw [← mul_assoc, h1, mul_assoc, h2, ← mul_assoc]
+    exact h1.mul_right h2
   · intro P hPc hPp
     have hk : Nat.card (ZMod 2) = 2 := Nat.card_zmod 2
     have hK : Nat.card K = 2 ^ 2 := by
@@ -138,7 +138,7 @@ theorem levi_stdGroup : ∃ y₀ : ↥stdGroup, orderOf y₀ = 3 ∧ ∃ L : Sub
       rintro _ ⟨p, hp, rfl⟩
       have h := hPc hp
       rw [Subgroup.mem_centralizer_singleton_iff] at h ⊢
-      rw [Subgroup.coe_subtype, ← Subgroup.coe_mul, ← Subgroup.coe_mul, h]
+      exact h.map stdGroup.subtype
     have hQA := CFSG.SeitzReduction.TwistedE6Pilot.le_subsystemGroup_of_perfect_of_le_centralizer
       (k := ZMod 2) (K := K) hk hK (algebraMap (ZMod 2) K) ha ha3 hQp hQC hQa
     intro x hx
@@ -160,8 +160,7 @@ theorem levi_of_model {X : Type} [Group X] [Finite X]
   · rintro _ ⟨l, hl, rfl⟩
     have h1 := hLc hl
     rw [Subgroup.mem_centralizer_singleton_iff] at h1 ⊢
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, h1]
+    exact h1.map e.symm
   · rw [Subgroup.card_map_of_injective e.symm.injective, hLcard]
   · intro P hPc hPp
     have hP' : P.map e.toMonoidHom ≤ L := by
@@ -169,9 +168,9 @@ theorem levi_of_model {X : Type} [Group X] [Finite X]
       · rintro _ ⟨p, hp, rfl⟩
         have h1 := hPc hp
         rw [Subgroup.mem_centralizer_singleton_iff] at h1 ⊢
-        have h2 := congrArg e h1
-        simp only [map_mul, MulEquiv.apply_symm_apply] at h2
-        simpa using h2
+        have h2 := h1.map e
+        simp only [MulEquiv.apply_symm_apply] at h2
+        exact h2
       · rw [← Subgroup.map_commutator, hPp]
     intro x hx
     exact ⟨e x, hP' ⟨x, hx, rfl⟩, by simp⟩

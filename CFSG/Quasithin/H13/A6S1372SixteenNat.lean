@@ -27,7 +27,10 @@ theorem card_modEq_card_fix [Finite V] {c : MulAut V} (hc : c ^ 3 = 1) {W : Subg
     have h := congrArg (fun φ : MulAut V => φ (w : V)) hc
     simp only [pow_succ, pow_zero, one_mul, MulAut.mul_apply, MulAut.one_apply] at h
     exact h
-  have hmod := Equiv.Perm.card_fixedPoints_modEq (p := 3) (n := 1) (f := g) (by simpa using hg3)
+  have hg3' : g^[3] = id := by
+    change (g : Function.End ↥W) ^ 3 = 1
+    exact hg3
+  have hmod := Equiv.Perm.card_fixedPoints_modEq (p := 3) (n := 1) (f := g) (by simpa using hg3')
   have e : Function.fixedPoints g ≃ ↥(W ⊓ fixV (Subgroup.zpowers c)) :=
     { toFun := fun w => ⟨(w.1 : V), w.1.2, H.mem_fixV_zpowers_iff.2 (congrArg Subtype.val w.2)⟩
       invFun := fun v => ⟨⟨v, v.2.1⟩, Subtype.ext (H.mem_fixV_zpowers_iff.1 v.2.2)⟩

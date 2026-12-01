@@ -16,7 +16,7 @@ variable {F : Type} [Field F] {n : ℕ}
 
 theorem mul_antidiag_apply (M : Matrix (Fin n) (Fin n) F) (x y : Fin n) :
     (M * (antidiag n : Matrix (Fin n) (Fin n) F)) x y = M x (Fin.rev y) := by
-  simp only [mul_apply, antidiag, of_apply]
+  simp only [Matrix.mul_apply, antidiag, Matrix.of_apply]
   rw [Finset.sum_eq_single (Fin.rev y)]
   · simp
   · intro t _ ht
@@ -26,7 +26,7 @@ theorem mul_antidiag_apply (M : Matrix (Fin n) (Fin n) F) (x y : Fin n) :
 
 theorem antidiag_mul_apply (M : Matrix (Fin n) (Fin n) F) (x y : Fin n) :
     ((antidiag n : Matrix (Fin n) (Fin n) F) * M) x y = M (Fin.rev x) y := by
-  simp only [mul_apply, antidiag, of_apply]
+  simp only [Matrix.mul_apply, antidiag, Matrix.of_apply]
   rw [Finset.sum_eq_single (Fin.rev x)]
   · simp
   · intro t _ ht

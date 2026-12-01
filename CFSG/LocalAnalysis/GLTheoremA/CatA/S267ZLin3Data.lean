@@ -759,7 +759,7 @@ theorem glaPLayer_block_inf_fix_ne_bot {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 
       apply Matrix.SpecialLinearGroup.ext
       intro i j
       rw [slF_coe, Matrix.map_apply]
-      simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+      simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
       exact ((g₁ : Matrix (Fin 3) (Fin 3) K₀) i j).2
   have hcD : Function.Injective (slC D).toMonoidHom := (slC D).injective
   have hblock : (coordBlockSL K blk).map (slC D).toMonoidHom = coordBlockSL K blk := by

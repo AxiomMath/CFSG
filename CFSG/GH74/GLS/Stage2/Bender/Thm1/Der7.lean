@@ -144,6 +144,8 @@ theorem lemma7_4_of (h72 : Lemma7_2) (h73 : Lemma7_3) (h34 : Leaf_Prop34) : Lemm
     rw [Subgroup.mem_centralizer_singleton_iff, hz']
     have e1 : g⁻¹ * w * g⁻¹⁻¹ * (g⁻¹ * v * g) = g⁻¹ * (w * v) * g := by group
     have e2 : g⁻¹ * v * g * (g⁻¹ * w * g⁻¹⁻¹) = g⁻¹ * (v * w) * g := by group
+    show (g⁻¹ * w * g⁻¹⁻¹) * (g⁻¹ * v * g) =
+      (g⁻¹ * v * g) * (g⁻¹ * w * g⁻¹⁻¹)
     rw [e1, e2, hwv]
   have hgM : g⁻¹ ∈ M := h73 G z k S M p hC V hV.four hCv g⁻¹ hVle
   have hvC : v ∈ Cen z := LC_le_Cen z (hV.le_L hv)

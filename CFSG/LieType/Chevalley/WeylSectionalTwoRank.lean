@@ -13,17 +13,17 @@ open CFSG.Blueprint.Chevalley CFSG.GH74
 
 private theorem card_weylGroup_E6_eq :
     Nat.card (WeylGroup .E6) = 51840 := by
-  have : Fintype (WeylGroup .E6) := Fintype.ofFinite _
   have h := CFSG.RankThree.Chevalley.sum_length_E6_eq 1
   simp at h
-  rw [Nat.card_eq_fintype_card, h]
+  rw [Nat.card_eq_fintype_card]
+  exact h
 
 private theorem card_weylGroup_E7_eq :
     Nat.card (WeylGroup .E7) = 2903040 := by
-  have : Fintype (WeylGroup .E7) := Fintype.ofFinite _
   have h := CFSG.RankThree.Chevalley.sum_length_E7_eq 1
   simp at h
-  rw [Nat.card_eq_fintype_card, h]
+  rw [Nat.card_eq_fintype_card]
+  exact h
 
 theorem card_weylGroup_D4_le :
     Nat.card (WeylGroup Tag.D4) ≤ 192 := by

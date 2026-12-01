@@ -356,12 +356,12 @@ theorem conjSubgroup_eq_of_chi_eq_one (h2 : (2 : K) ≠ 0) (g : centralizerΩ Q 
     exact neg_one_ne_one h2 (by simpa using h')
 
 theorem conjSubgroup_eq_of_mem_derivedSeries_two (h2 : (2 : K) ≠ 0)
-    (g : centralizerΩ Q (F.La (-1))) (hg : g ∈ derivedSeries (centralizerΩ Q (F.La (-1))) 2) :
+    (g : centralizerΩ Q (F.La (-1))) (hg : g ∈ Subgroup.derivedSeries (centralizerΩ Q (F.La (-1))) 2) :
     conjSubgroup g.1 F.La.range = F.La.range := by
   refine conjSubgroup_eq_of_chi_eq_one h2 g ?_
-  have h1 : derivedSeries (centralizerΩ Q (F.La (-1))) 2 ≤ (chi h2 F).ker :=
-    (derivedSeries_antitone (G := centralizerΩ Q (F.La (-1))) (by norm_num : 1 ≤ 2)).trans
-      (Abelianization.commutator_subset_ker _)
+  have h1 : Subgroup.derivedSeries (centralizerΩ Q (F.La (-1))) 2 ≤ (chi h2 F).ker :=
+    (Subgroup.derivedSeries_antitone (G := centralizerΩ Q (F.La (-1))) (by norm_num : 1 ≤ 2)).trans
+      (Group.Abelianization.commutator_le_ker _)
   exact MonoidHom.mem_ker.mp (h1 hg)
 
 end Centralizer
@@ -377,21 +377,21 @@ theorem commutator_eq (h4 : 4 ≤ Nat.card K) (h : IsFundamental Q L i) : ⁅L, 
   exact Subgroup.isPerfect_iff.mp hperf
 
 theorem le_derivedSeries_two (h4 : 4 ≤ Nat.card K) (h : IsFundamental Q L i) :
-    L.subgroupOf (centralizerΩ Q i) ≤ derivedSeries (centralizerΩ Q i) 2 := by
+    L.subgroupOf (centralizerΩ Q i) ≤ Subgroup.derivedSeries (centralizerΩ Q i) 2 := by
   obtain ⟨e⟩ := h.nonempty_mulEquiv
   have hLC := h.le_centralizerΩ
   have hperf : Group.IsPerfect (L.subgroupOf (centralizerΩ Q i)) :=
     CFSG.ClassicalInvolution.isPerfect_of_equiv_sl2 h4
       ((Subgroup.subgroupOfEquivOfLe hLC).trans e.symm)
   have h1 := Subgroup.isPerfect_iff.mp hperf
-  have h2 : L.subgroupOf (centralizerΩ Q i) ≤ derivedSeries (centralizerΩ Q i) 1 := by
+  have h2 : L.subgroupOf (centralizerΩ Q i) ≤ Subgroup.derivedSeries (centralizerΩ Q i) 1 := by
     rw [← h1]
     exact Subgroup.commutator_mono le_top le_top
   rw [← h1]
   exact Subgroup.commutator_mono h2 h2
 
 theorem derivedSeries_two_le_normalizer (hodd : Odd (Nat.card K)) (h : IsFundamental Q L i) :
-    derivedSeries (centralizerΩ Q i) 2 ≤
+    Subgroup.derivedSeries (centralizerΩ Q i) 2 ≤
       Subgroup.normalizer ((L.subgroupOf (centralizerΩ Q i) : Subgroup _) : Set _) := by
   have h2 := two_ne_zero_of_odd hodd
   obtain ⟨F, rfl, rfl⟩ := h
@@ -421,8 +421,8 @@ theorem inf_twin (hodd : Odd (Nat.card K)) (h : IsFundamental Q L i) {L' : Subgr
 
 theorem isSubnormal (hodd : Odd (Nat.card K)) (h4 : 4 ≤ Nat.card K) (h : IsFundamental Q L i) :
     (L.subgroupOf (centralizerΩ Q i)).IsSubnormal := by
-  refine Subgroup.IsSubnormal.step _ (derivedSeries (centralizerΩ Q i) 2)
-    (h.le_derivedSeries_two h4) (Subgroup.Normal.isSubnormal (derivedSeries_normal _ 2)) ?_
+  refine Subgroup.IsSubnormal.step _ (Subgroup.derivedSeries (centralizerΩ Q i) 2)
+    (h.le_derivedSeries_two h4) (Subgroup.Normal.isSubnormal (Subgroup.derivedSeries_normal _ 2)) ?_
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer (h.le_derivedSeries_two h4)]
   exact h.derivedSeries_two_le_normalizer hodd
 

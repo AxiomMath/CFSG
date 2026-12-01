@@ -294,8 +294,8 @@ theorem miyamotoI_le_N1_sup_N2 : miyamotoI h ≤ miyamotoN1 h ⊔ miyamotoN2 h :
     rw [map_mul] at hF
     fin_cases i <;> fin_cases j <;>
       simp [miyamotoN1Mat, miyamotoN2Mat, Matrix.mul_apply, Fin.sum_univ_four]
-    all_goals field_simp
-    all_goals first | linear_combination hF | linear_combination -hF
+    field_simp
+    first | linear_combination hF | linear_combination -hF
   rw [e]
   exact mul_mem (mem_sup_left hn₁) (mem_sup_right hn₂)
 

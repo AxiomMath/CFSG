@@ -114,7 +114,7 @@ theorem conjM6_apply (A : primeFormUnitary hF4 (idGram F4 6)) (x : M6) :
 
 theorem mem_CenD {B : GL (Fin 6) F4} {u : M6} :
     u ∈ CenD B ↔ (u : GL (Fin 6) F4) * B = B * (u : GL (Fin 6) F4) := by
-  rw [CenD, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
+  rw [CenD, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem fixSubgroup_conjM6 (A : primeFormUnitary hF4 (idGram F4 6)) :
     fixSubgroup (conjM6 A) = CenD (A : GL (Fin 6) F4) := by

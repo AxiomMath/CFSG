@@ -240,8 +240,10 @@ omit [CharP K 2] in
 theorem card_le_four (h : ∀ y : K, y ^ 4 = y) : Nat.card K ≤ 4 := by
   classical
   have : Fintype K := Fintype.ofFinite K
-  have hne := FiniteField.X_pow_card_sub_X_ne_zero K (p := 4) (by norm_num)
-  have hdeg := FiniteField.X_pow_card_sub_X_natDegree_eq K (p := 4) (by norm_num)
+  have hne : (Polynomial.X ^ 4 - Polynomial.X : Polynomial K) ≠ 0 :=
+    Polynomial.X_pow_sub_X_ne_zero (R := K) (n := 4) (by norm_num)
+  have hdeg : (Polynomial.X ^ 4 - Polynomial.X : Polynomial K).natDegree = 4 :=
+    Polynomial.natDegree_X_pow_sub_X (R := K) (n := 4) (by norm_num)
   rw [Nat.card_eq_fintype_card, ← Finset.card_univ, ← hdeg]
   refine Polynomial.card_le_degree_of_subset_roots fun y _ => ?_
   rw [Polynomial.mem_roots hne, Polynomial.IsRoot, Polynomial.eval_sub, Polynomial.eval_pow,

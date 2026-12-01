@@ -525,9 +525,10 @@ theorem padicValNat_card_specialLinear {E : Type} [Field E] [Finite E] {m e : �
       CFSG.Timmesfeld.Orders.odd_pow_sub_one he (by
         have := (Finset.mem_Icc.1 hj).1
         omega)
-  rw [padicValNat.mul (pow_ne_zero _ (pow_ne_zero _ (by norm_num))) hprodpos.ne',
-    ← pow_mul, padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd hprododd.not_two_dvd_nat, add_zero]
+  rw [Nat.padicValNat_def,
+    Nat.multiplicity_mul (pow_ne_zero _ (pow_ne_zero _ (by norm_num))) hprodpos.ne',
+    ← pow_mul, Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd hprododd.not_two_dvd_nat, add_zero]
 
 theorem card_SL_two_ne_ordTwistedA {n : ℕ} (hn1 : 1 ≤ n) (hn : Odd n) :
     2 ^ (3 * n) * (2 ^ (2 * (3 * n)) - 1) ≠ ordTwistedA 2 (2 ^ n) := by
@@ -585,7 +586,7 @@ theorem toLin_scalar_eq_algebraMap (c : Kˣ) :
   apply LinearMap.ext
   intro w
   rw [toLin_scalar_apply, Algebra.algebraMap_eq_smul_one, LinearMap.smul_apply,
-    Module.End.one_apply]
+    one_apply_eq_self]
 
 theorem exists_scalar_of_primaryComponent_eq_top (hn : 1 ≤ n)
     {A : GL (Fin n) K}
@@ -690,10 +691,10 @@ theorem padicValNat_two_of_central_surjective {G T : Type*} [Group G] [Group T] 
   have hRZ : 0 < r * Nat.card (Subgroup.center G) :=
     Nat.mul_pos hr.pos Nat.card_pos
   have hRZodd : Odd (r * Nat.card (Subgroup.center G)) := hr.mul hZodd
-  rw [hsplit,
-    padicValNat.mul (pow_ne_zero _ (by norm_num)) hRZ.ne',
-    padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd hRZodd.not_two_dvd_nat, add_zero]
+  rw [Nat.padicValNat_def, hsplit,
+    Nat.multiplicity_mul (pow_ne_zero _ (by norm_num)) hRZ.ne',
+    Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd hRZodd.not_two_dvd_nat, add_zero]
 
 theorem card_eq_of_central_surjective_of_center_eq_one {G T : Type*} [Group G] [Group T]
     [Finite G] (hperf : commutator G = ⊤) (f : G →* T) (hf : Function.Surjective f)

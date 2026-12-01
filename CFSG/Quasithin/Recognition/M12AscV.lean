@@ -255,14 +255,13 @@ theorem exists_fixed_of_cube_eq_id {α : Type*} [Finite α] (f : α → α)
     (hf : ∀ x, f (f (f x)) = x) (hcard : Nat.card α = 4) : ∃ x, f x = x := by
   classical
   have := Fintype.ofFinite α
-  let g : Function.End α := f
-  have hf3 : g ^ 3 = 1 := by
+  have hf3 : f^[3] = id := by
     funext x
     exact hf x
-  have hmod := Equiv.Perm.card_fixedPoints_modEq (p := 3) (n := 1) (f := g) (by simpa using hf3)
+  have hmod := Equiv.Perm.card_fixedPoints_modEq (p := 3) (n := 1) (f := f) (by simpa using hf3)
   by_contra hno
   push Not at hno
-  have hfix : Fintype.card g.fixedPoints = 0 := by
+  have hfix : Fintype.card f.fixedPoints = 0 := by
     rw [Fintype.card_eq_zero_iff]
     exact ⟨fun x => hno x.1 x.2⟩
   rw [hfix, Fintype.card_eq_nat_card, hcard] at hmod

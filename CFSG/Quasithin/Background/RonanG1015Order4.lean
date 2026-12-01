@@ -32,7 +32,7 @@ theorem tv_comm (hf : IsSymplectic f) {u w : U} (huw : f u w = 0) :
     tv f u * tv f w = tv f w * tv f u := by
   have hwu : f w u = 0 := by rw [hf.symm']; exact huw
   refine LinearEquiv.ext fun z => ?_
-  simp only [LinearEquiv.mul_apply, tv_apply hf, map_add, map_smul, LinearMap.add_apply,
+  simp only [mul_apply_eq_comp, tv_apply hf, map_add, map_smul, LinearMap.add_apply,
     LinearMap.smul_apply, smul_eq_mul, huw, hwu, mul_zero, add_zero]
   abel
 
@@ -50,7 +50,7 @@ theorem path_apply (hf : IsSymplectic f) (hab : f a b = 1) (hbc : f b c = 1) (ha
   have hba : f b a = 1 := by rw [hf.symm']; exact hab
   have hcb : f c b = 1 := by rw [hf.symm']; exact hbc
   have hca : f c a = 0 := by rw [hf.symm']; exact hac
-  simp only [LinearEquiv.mul_apply, tv_apply hf, map_add, map_smul, LinearMap.add_apply,
+  simp only [mul_apply_eq_comp, tv_apply hf, map_add, map_smul, LinearMap.add_apply,
     LinearMap.smul_apply, smul_eq_mul, hba, hcb, hca, mul_one,
     zero_add]
   generalize f z a = p
@@ -131,7 +131,7 @@ theorem path_sq_ne_one (hf : IsSymplectic f) (hab : f a b = 1) (hbc : f b c = 1)
     (hac : f a c = 0) (hne : a ≠ c) : (tv f a * tv f b * tv f c) ^ 2 ≠ 1 := by
   intro h
   have h1 := LinearEquiv.congr_fun h a
-  rw [pow_two, LinearEquiv.mul_apply, LinearEquiv.coe_one, id,
+  rw [pow_two, mul_apply_eq_comp, FunLike.coe_one_eq_id, id,
     path_sq_apply hf hab hbc hac a] at h1
   have haa : f a a = 0 := hf.1 a
   have h3 : a + a = 0 := g12_vadd_self a

@@ -9,28 +9,26 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure
 
 open CFSG.Blueprint.NativeSporadic CFSG.Open
 
-theorem wcOn_B_three_aux
-    [Finite CFSG.Blueprint.NativeSporadic.B] : WCOn 3 CFSG.Blueprint.NativeSporadic.B := by
+instance WeakClosureSporB_finiteCarrierB : Finite (Carrier .B) :=
+  inferInstanceAs (Finite CFSG.Blueprint.NativeSporadic.B)
+
+theorem wcOn_B_three_aux : WCOn 3 CFSG.Blueprint.NativeSporadic.B := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   exact WCOn.of_hasNoncommPair (hasNoncommPair_of_commData (G := CFSG.Blueprint.NativeSporadic.B)
     Nat.prime_three CFSG.Monster.B.Pinned.commData_three (i := 0) (j := 1) rfl)
 
-theorem wcOn_B_three
-    [Finite (Carrier .B)] : WCOn 3 (Carrier .B) :=
+theorem wcOn_B_three : WCOn 3 (Carrier .B) :=
   wcOn_B_three_aux
 
-theorem wcOn_B_five_aux
-    [Finite CFSG.Blueprint.NativeSporadic.B] : WCOn 5 CFSG.Blueprint.NativeSporadic.B := by
+theorem wcOn_B_five_aux : WCOn 5 CFSG.Blueprint.NativeSporadic.B := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   exact WCOn.of_hasNoncommPair (hasNoncommPair_of_commData (G := CFSG.Blueprint.NativeSporadic.B)
     Nat.prime_five CFSG.Monster.B.Pinned.commData_five (i := 0) (j := 1) rfl)
 
-theorem wcOn_B_five
-    [Finite (Carrier .B)] : WCOn 5 (Carrier .B) :=
+theorem wcOn_B_five : WCOn 5 (Carrier .B) :=
   wcOn_B_five_aux
 
-theorem wcSporadicAt_B_of_seven
-    [Finite (Carrier .B)] (h7 : WCOn 7 (Carrier .B)) : WCSporadicAt .B := by
+theorem wcSporadicAt_B_of_seven (h7 : WCOn 7 (Carrier .B)) : WCSporadicAt .B := by
   have hN : Nat.card CFSG.Blueprint.NativeSporadic.B = 4154781481226426191177580544000000 := by
     rw [CFSG.Monster.Existence.card_nativeB]
     decide

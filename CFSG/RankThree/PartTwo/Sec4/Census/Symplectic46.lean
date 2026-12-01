@@ -23,6 +23,18 @@ open CFSG.RankThree.Classical (siegelGL torusGL coe_torusGL torusGL_conj_siegelG
 
 variable {K : Type} [Field K]
 
+noncomputable instance Symplectic46_finiteProjSp_four_two : Finite (projSp 4 (GaloisField 2 1)) := by
+  have : Finite (ProjGenLinGroup (Fin 4 ⊕ Fin 4) (GaloisField 2 1)) :=
+    Finite.of_surjective (ProjGenLinGroup.mk (n := Fin 4 ⊕ Fin 4) (R := GaloisField 2 1))
+      ProjGenLinGroup.mk_surjective
+  infer_instance
+
+noncomputable instance Symplectic46_finiteProjSp_three_four : Finite (projSp 3 (GaloisField 2 2)) := by
+  have : Finite (ProjGenLinGroup (Fin 3 ⊕ Fin 3) (GaloisField 2 2)) :=
+    Finite.of_surjective (ProjGenLinGroup.mk (n := Fin 3 ⊕ Fin 3) (R := GaloisField 2 2))
+      ProjGenLinGroup.mk_surjective
+  infer_instance
+
 noncomputable def statedSpEquivProjSp (n : ℕ) (K : Type) [Field K] :
     StatedProj (StatedSp n K) ≃* projSp n K :=
   CFSG.RankThree.PartTwo.Census.statedProjEquivProjImage (StatedSp n K)
@@ -92,7 +104,7 @@ theorem three_le_localRank_statedSp_four [Finite K] [CharP K 2] :
       rw [← map_mul, ← map_mul, (commute_lam_lam (hlast i).symm A (sl2Upper 1)).eq])
   simpa using h
 
-theorem three_le_localRank_projSp_four_two [Finite (projSp 4 (GaloisField 2 1))] :
+theorem three_le_localRank_projSp_four_two :
     3 ≤ localRank 3 (projSp 4 (GaloisField 2 1)) := by
   rw [← CFSG.RankThree.PartTwo.Census.localRank_eq_of_mulEquiv
     (statedSpEquivProjSp 4 (GaloisField 2 1)) Nat.prime_three]
@@ -189,7 +201,7 @@ theorem three_le_localRank_statedSp_three [Finite K] [CharP K 2] (hK : 3 ∣ Nat
           ((τ s : StatedSp 3 K) : GL (Fin 3 ⊕ Fin 3) K)⁻¹
     rw [hτGL, torusGL_conj_siegelGL]
 
-theorem three_le_localRank_projSp_three_four [Finite (projSp 3 (GaloisField 2 2))] :
+theorem three_le_localRank_projSp_three_four :
     3 ≤ localRank 3 (projSp 3 (GaloisField 2 2)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hK : Nat.card (GaloisField 2 2)ˣ = 3 := by

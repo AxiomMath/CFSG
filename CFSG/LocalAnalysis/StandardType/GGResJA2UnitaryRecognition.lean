@@ -29,7 +29,6 @@ open CFSG.ClassicalGroups.UnitaryFlag
 
 theorem card_ggAutomizer_eq_factorial_of_unitaryTorusData
     {G : Type} [Group G] [Finite G] {r n : ℕ} {Bs J : Subgroup G}
-    [Fact (Nat.Prime 3)]
     (hBs : IsElemAbelian 3 Bs)
     (hSC : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ 3 = 1 → g ∈ Bs)
     (hN : Bs ≤ Subgroup.normalizer (J : Set G))

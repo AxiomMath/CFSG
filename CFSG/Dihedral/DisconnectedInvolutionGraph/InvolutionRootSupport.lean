@@ -39,7 +39,7 @@ theorem involution_zpowers_normalizer_eq_centralizer (involution : Involution G)
       omega
     · apply Subgroup.mem_centralizer_singleton_iff.mpr
       have heq := congrArg (fun element => element * actor) hequal
-      simpa only [inv_mul_cancel_right] using heq
+      simpa only [inv_mul_cancel_right, Commute, SemiconjBy] using heq
   · intro actor hactor
     apply Subgroup.centralizer_le_normalizer
     rw [Subgroup.mem_centralizer_iff]

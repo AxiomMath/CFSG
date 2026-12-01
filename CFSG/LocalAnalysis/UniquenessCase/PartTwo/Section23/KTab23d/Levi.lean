@@ -23,10 +23,10 @@ private theorem map_perfectResidual_eq_of_leviHom_D1 {G A : Type} [Group G] [Fin
   have hSB : (CFSG.perfectResidual ↥β.range).map β.range.subtype = S := by
     apply le_antisymm
     · calc (CFSG.perfectResidual ↥β.range).map β.range.subtype
-          ≤ (derivedSeries ↥β.range 1).map β.range.subtype :=
+          ≤ (Subgroup.derivedSeries ↥β.range 1).map β.range.subtype :=
             Subgroup.map_mono (iInf_le _ 1)
         _ = ⁅β.range, β.range⁆ := by
-            rw [derivedSeries_one, commutator_def]
+            rw [Subgroup.derivedSeries_one, _root_.commutator_def]
             simp only [Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
         _ ≤ S := hcomm
     · exact CFSG.RankThreeCoreUniqueness.Helpers.perfect_subgroup_le_perfectResidualOf S β.range

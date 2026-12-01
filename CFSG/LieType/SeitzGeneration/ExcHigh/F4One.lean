@@ -42,7 +42,7 @@ theorem not_dvd_sumLength_F4_of_dvd_sub_one {p q : ℕ} (hp : p.Prime) (hp5 : 5 
 section Certified
 
 
-theorem relIndex_borel_F4 {K : Type} [Field K] [Finite K] [Fintype (WeylGroup .F4)] :
+theorem relIndex_borel_F4 {K : Type} [Field K] [Finite K] :
     (parabolicSubgroup .F4 K (∅ : Set (Fin Tag.F4.rank))).relIndex (adjointGroup .F4 K) =
       geomSum 2 1 (Nat.card K) * geomSum 3 1 (Nat.card K) *
         (geomSum 4 1 (Nat.card K) * geomSum 2 3 (Nat.card K)) *
@@ -57,7 +57,6 @@ theorem normalizesRSubgroup_F4_of_dvd_sub_one (q : PrimePower)
     (hEp : IsPGroup p E) (hin : InnerPlane ⟨.F4 q, hv⟩ p E) :
     NormalizesRSubgroup ⟨.F4 q, hv⟩ E := by
   have : Fact p.Prime := ⟨hp⟩
-  have : Fintype (WeylGroup .F4) := Fintype.ofFinite _
   obtain ⟨K, _, _, hK, -, ⟨e⟩⟩ :=
     exists_catEquiv_adjointGroup Even.chevalleyBridgesAll.f4 q hv
   have hr : ∃ n, Nat.card K = q.p ^ n := ⟨q.exponent, by rw [hK, PrimePower.card_def]⟩

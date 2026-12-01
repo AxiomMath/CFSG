@@ -154,7 +154,7 @@ theorem signedPermAut_mul (σ τ : Equiv.Perm (Fin r)) (δ ε : Fin r → ℤˣ)
     signedPermAut r σ δ * signedPermAut r τ ε =
       signedPermAut r (σ * τ) fun i => ε i * δ (τ i) := by
   ext x j
-  simp only [LinearEquiv.mul_apply, signedPermAut_apply, mul_inv_rev, Equiv.Perm.mul_apply,
+  simp only [mul_apply_eq_comp, signedPermAut_apply, mul_inv_rev, Equiv.Perm.mul_apply,
     Equiv.Perm.coe_inv, Equiv.apply_symm_apply, Units.val_mul]
   ring
 

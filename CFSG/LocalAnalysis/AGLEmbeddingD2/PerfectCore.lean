@@ -46,14 +46,14 @@ theorem le_iterCommutator_of_commutator_eq {Y A : Subgroup X} (hY : ⁅Y, Y⁆ =
 theorem exists_iterCommutator_eq_bot (A : Subgroup X) [Group.IsSolvable A] :
     ∃ n, iterCommutator A n = ⊥ := by
   obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := A)
-  have key : ∀ k, (derivedSeries A k).map A.subtype = iterCommutator A k := by
+  have key : ∀ k, (Subgroup.derivedSeries A k).map A.subtype = iterCommutator A k := by
     intro k
     induction k with
     | zero =>
-      rw [derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+      rw [Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
       rfl
     | succ k ih =>
-      rw [derivedSeries_succ, Subgroup.map_commutator, ih]
+      rw [Subgroup.derivedSeries_succ, Subgroup.map_commutator, ih]
       rfl
   exact ⟨n, by rw [← key, hn, Subgroup.map_bot]⟩
 
@@ -160,7 +160,7 @@ theorem not_dvd_card_inf_glbConj_map {G : Type*} [Group G] {p : ℕ} {M H : Subg
         simp
       rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at e
       have ho : h * (a⁻¹ * (h⁻¹ * b * h))⁻¹ * h⁻¹ ∈ O :=
-        Subgroup.Normal.conj_mem inferInstance _ (O.inv_mem e) h
+        Subgroup.Normal.conj_mem _ (O.inv_mem e) h
       have e2 : h * a * h⁻¹ = b * (h * (a⁻¹ * (h⁻¹ * b * h))⁻¹ * h⁻¹) := by group
       rw [e2]
       exact B.mul_mem hb (hOM ho)

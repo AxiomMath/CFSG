@@ -144,7 +144,7 @@ theorem ggStdPos_mem_normalizer_ggTorus_iff {K : Type*} [Group K] {D : Universal
     rw [mul_inv_cancel] at h1
     refine ⟨k * (ν w)⁻¹, Subgroup.mem_iInf.mpr fun γ => Subgroup.mem_iInf.mpr fun hγ => ?_, w,
       by group⟩
-    rw [mem_normalizer_iff_map_conj, h1 γ hγ, map_one, Module.End.one_apply]
+    rw [mem_normalizer_iff_map_conj, h1 γ hγ, map_one, one_apply_eq_self]
   · rintro ⟨h, hh, w, rfl⟩
     have hν' := ggStdPos_actsAs_weylLift hν w
     refine mul_mem (Subgroup.le_normalizer hh) (Subgroup.mem_normalizer_iff.mpr fun t => ⟨fun ht =>

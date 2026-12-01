@@ -145,7 +145,7 @@ theorem chevTorus_injective {ζ : Kˣ} (hζo : orderOf ζ = p) (hζ : ζ ^ p = 1
   have hj : ∀ j, ∑ i, (τ.cartan i j : ZMod p) * Multiplicative.toAdd a i = 0 := by
     intro j
     have h := torusCoordHom_apply_rootVec_single (R := K) (chevTorusExp τ ζ hζ a) j
-    rw [ht, OneMemClass.coe_one, Units.val_one, Module.End.one_apply,
+    rw [ht, OneMemClass.coe_one, Units.val_one, one_apply_eq_self,
       rootVec_eq_single_of_isRoot (isRoot_single τ j)] at h
     have h' := congrArg (fun v : RootModule τ K =>
       v (Sum.inr ⟨Pi.single j 1, isRoot_single τ j⟩)) h
@@ -248,7 +248,7 @@ theorem chevalley_split_torus_witness {G : Type*} [Group G] [Finite G] (Y : Subg
         intro h
         have h1 := torusElt_rootVec (R := K) i₀ (-1) (isRoot_single τ j₀)
         rw [show torusElt τ K i₀ (-1) = 1 from congrArg Subtype.val h, Units.val_one,
-          Module.End.one_apply, sum_cartan_mul_pi_single, hodd.neg_one_zpow, Units.val_neg,
+          one_apply_eq_self, sum_cartan_mul_pi_single, hodd.neg_one_zpow, Units.val_neg,
           Units.val_one, neg_one_smul, eq_neg_iff_add_eq_zero, ← two_smul K] at h1
         have h2 : (2 : K) = 0 := by
           by_contra h2

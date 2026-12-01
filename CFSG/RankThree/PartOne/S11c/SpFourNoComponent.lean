@@ -77,7 +77,7 @@ theorem symplectic_noComponent_of_radical_data {p f : ℕ} (hp : p.Prime) (hp3 :
   refine noComponent_of_pointwise_centralizer hinj hp (U := R.map (proj r K)) ?_ ?_ ?_ ?_
   ·
     rintro _ ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hRu y hy]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hRu y hy]
   ·
     rintro _ ⟨y, hy, rfl⟩
     rw [← map_pow, hRp y hy, map_one]

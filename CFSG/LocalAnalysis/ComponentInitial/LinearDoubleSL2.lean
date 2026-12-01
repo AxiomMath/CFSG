@@ -237,7 +237,7 @@ theorem isSolvable_bilinIsometryGroup_of_finrank_eq_two (hk : ringChar k ≠ 2)
     fin_cases i
     · simp [hT0, hJ0]
     · simp only [Fin.mk_one, Fin.isValue, LinearMap.add_apply, LinearMap.smul_apply,
-        Module.End.one_apply, hT1, hJ1, hz']
+        one_apply_eq_self, hT1, hJ1, hz']
       module
   let det : bilinIsometryGroup β →* kˣ :=
     (Units.map (LinearMap.det : (W →ₗ[k] W) →* k)).comp (bilinIsometryGroup β).subtype

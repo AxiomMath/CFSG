@@ -54,7 +54,7 @@ theorem mElt_conj_upperElt [CharP E 2] (a : E) (ha : a ≠ 0) (r : E) :
   rw [val_mul, val_mul, val_mElt, val_upperElt, val_lowerElt, Matrix.mul_fin_two,
     Matrix.mul_fin_two]
   ext i j
-  fin_cases i <;> fin_cases j <;> (simp [ha]; try ring)
+  fin_cases i <;> fin_cases j <;> simp [ha, mul_comm, mul_left_comm]
 
 theorem entry_eq_zero_of_conj (x : SpecialLinearGroup (Fin 2) E) {c d : E} (hc : c ≠ 0)
     (h : x * upperElt E c * x⁻¹ = lowerElt E d) : x.1 0 0 = 0 := by

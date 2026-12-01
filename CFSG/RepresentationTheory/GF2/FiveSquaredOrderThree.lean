@@ -173,7 +173,7 @@ theorem four_dvd_finrank_range_lineIdem {E : Type*} {U : Type} [Group E] [Fintyp
         refine ⟨ρE e u, ?_⟩
         have h := congrArg (fun k : Module.End (ZMod 2) U => k u)
           (commute_lineIdem ρE hcomm e (some ⟨L, hL⟩)).symm.eq
-        simpa [Module.End.mul_apply] using h }
+        simpa [mul_apply_eq_comp] using h }
   have hfixW : ∀ w : Wsub.toSubmodule, (∀ e : E, Wsub.toRepresentation e w = w) → w = 0 := by
     rintro ⟨u, hu⟩ hw
     obtain ⟨v, rfl⟩ := hu
@@ -190,7 +190,7 @@ theorem four_dvd_finrank_range_lineIdem {E : Type*} {U : Type} [Group E] [Fintyp
         simpa [f, lineIdem] using lineIdem_mul_of_ne (K := ZMod 2) (V := U) (ρ := ρE)
           (p := 5) Nat.prime_five hexp (by rw [hEcard]; norm_num) (by decide) hne
       have := congrArg (fun k : Module.End (ZMod 2) U => k v) h
-      simpa [Module.End.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     apply Subtype.ext
     change f v = 0
     rw [← htop, hzero]
@@ -311,7 +311,7 @@ theorem finrank_range_lineIdem_pow_two {Γ E : Type*} {U : Type} [Group Γ] [Gro
   have hρg_inv : (ρ ((g ^ 2)⁻¹)).comp (ρ (g ^ 2)) = 1 := by
     ext x
     change ρ ((g ^ 2)⁻¹) (ρ (g ^ 2) x) = x
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   rw [← hconj]
   exact finrank_range_conj_of_inv (K := ZMod 2) (ρ (g ^ 2)) (ρ ((g ^ 2)⁻¹)) hρg_inv _
 

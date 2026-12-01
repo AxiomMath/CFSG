@@ -240,8 +240,8 @@ theorem exists_opt_two (Mm : MatModel L₁ L₂ F 2)
     show commSub (commSub (commSub ⊤ (Bsub Mm)) (Bsub Mm)) (Bsub Mm) = ⊥
     exact le_bot_iff.mp (h3 ▸ commSub_mono ((commSub_mono h1 le_rfl).trans h2) le_rfl)
   · show padicValNat 2 (Nat.card (Bsub Mm)) = 2 * n
-    rw [hB, hF, ← pow_add, padicValNat.prime_pow, two_mul]
+    rw [hB, hF, ← pow_add, Nat.padicValNat_def, Nat.multiplicity_prime_pow, two_mul]
   · show padicValNat 2 (fixV (Bsub Mm)).index = 3 * n
-    rw [hidx, padicValNat.prime_pow]
+    rw [hidx, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 end CFSG.Quasithin.RonanD37

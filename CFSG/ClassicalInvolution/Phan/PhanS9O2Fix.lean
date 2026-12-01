@@ -16,12 +16,12 @@ variable {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V] (Q : Quad
 @[expose] def fixSub (S : Set V) : Subgroup (spinGroup Q) where
   carrier := {g | ∀ x ∈ S, spinAction Q g x = x}
   mul_mem' {a b} ha hb x hx := by
-    rw [map_mul, LinearEquiv.mul_apply, hb x hx, ha x hx]
+    rw [map_mul, mul_apply_eq_comp, hb x hx, ha x hx]
   one_mem' x _ := by rw [map_one]; rfl
   inv_mem' {a} ha x hx := by
     have h := ha x hx
     calc spinAction Q a⁻¹ x = spinAction Q a⁻¹ (spinAction Q a x) := by rw [h]
-      _ = x := by rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl
+      _ = x := by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl
 
 variable {Q}
 

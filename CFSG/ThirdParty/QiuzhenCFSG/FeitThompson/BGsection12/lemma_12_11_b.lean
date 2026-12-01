@@ -336,7 +336,7 @@ public theorem CFSG.section12_sylow_inf_normal_ne_bot_of_prime_dvd_normal
     simpa [hg] using hxSyl
   have hxD : x ∈ D := by
     simpa [x] using
-      Subgroup.Normal.conj_mem (inferInstance : D.Normal) (q : R) hqD g
+      Subgroup.Normal.conj_mem (H := D) (q : R) hqD g
   have hx_ne : x ≠ 1 := by
     intro hx
     have hq_eq : (q : R) = 1 := by
@@ -369,6 +369,7 @@ private theorem CFSG.section12_sylow_le_derived_of_sigma_or_tau3
         (G := G) S hqodd (by omega)
     rcases corollary_1_19_a (G := M) q.val S hcyc with hbot | hle
     · exfalso
+      have : (derivedSubgroup M).Normal := Subgroup.derivedSeries_normal M 1
       exact section12_sylow_inf_normal_ne_bot_of_prime_dvd_normal
         (R := M) (D := derivedSubgroup M) S hqD hbot
     · exact hle
@@ -555,7 +556,7 @@ public theorem CFSG.lemma_12_11_b
     let Dbar : Subgroup (Mstar ⧸ α) := D.map qMstar
     have hDbar_norm : Dbar.Normal := by
       dsimp [Dbar]
-      exact Subgroup.Normal.map (H := D) inferInstance qMstar
+      exact Subgroup.Normal.map (H := D) (Subgroup.derivedSeries_normal Mstar 1) qMstar
         (QuotientGroup.mk'_surjective α)
     have : Dbar.Normal := hDbar_norm
     have hDquot_nil :

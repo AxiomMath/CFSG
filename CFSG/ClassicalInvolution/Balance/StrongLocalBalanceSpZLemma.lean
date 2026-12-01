@@ -134,7 +134,7 @@ theorem zLemma [Finite F] [Finite X] (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat.card F
   have hkerΨ : Ψ.ker ≤ Subgroup.center (StatedSp 2 F) := by
     intro y hy
     have h1 : g * y * g⁻¹ ∈ Subgroup.center (StatedSp 2 F) := hker (by simpa [hΨ] using hy)
-    have h2 := Subgroup.Normal.conj_mem (inferInstance : (Subgroup.center _).Normal) _ h1 g⁻¹
+    have h2 := (inferInstance : (Subgroup.center (StatedSp 2 F)).Normal).conj_mem (g * y * g⁻¹) h1 g⁻¹
     have e1 : g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y := by group
     rwa [e1] at h2
   have hnormΨ : Ψ.range.Normal := by rw [hrange]; exact hnorm

@@ -103,6 +103,7 @@ theorem s16h_e3_l3_rk_commSub_autSec_add {τ : MulAut W} {U Z : Subgroup W} (hZU
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe (sup_le hC_le hZU)).toEquiv
   rw [hcardZ, hcardU] at hcard
   unfold rk
-  rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', hcard]
+  simp only [Nat.padicValNat_def]
+  rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', hcard]
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

@@ -63,7 +63,7 @@ theorem trvGram_transpose : (trvGram K m)ᵀ = trvGram K m := by
 
 theorem trvGram_mul_self : trvGram K m * trvGram K m = 1 := by
   ext i j
-  simp only [mul_apply, trvGram_apply, one_apply]
+  simp only [Matrix.mul_apply, Matrix.one_apply, trvGram_apply]
   rw [Finset.sum_eq_single (trvPerm m i)]
   · simp [trvPerm_trvPerm, eq_comm]
   · intro k _ hk

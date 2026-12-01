@@ -64,7 +64,7 @@ variable {F : Type} [Field F]
 
 theorem mul_ggInvUNil_six_three_apply (G : Matrix (Fin 6) (Fin 6) F) (a b : Fin 6) :
     (G * ggInvUNil 6 3 F) a b = if (b : ℕ) < 3 then G a (Fin.rev b) else 0 := by
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   by_cases hb : (b : ℕ) < 3
   · rw [ite_eq_left hb, Finset.sum_eq_single (Fin.rev b)]
     · rw [ggInvUNil_apply, ite_eq_left ⟨hb, by rw [Fin.val_rev]; omega,
@@ -79,7 +79,7 @@ theorem mul_ggInvUNil_six_three_apply (G : Matrix (Fin 6) (Fin 6) F) (a b : Fin 
 
 theorem ggInvUNil_six_three_mul_apply (G : Matrix (Fin 6) (Fin 6) F) (a b : Fin 6) :
     (ggInvUNil 6 3 F * G) a b = if 3 ≤ (a : ℕ) then G (Fin.rev a) b else 0 := by
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   by_cases ha : 3 ≤ (a : ℕ)
   · rw [ite_eq_left ha, Finset.sum_eq_single (Fin.rev a)]
     · have := a.isLt
@@ -135,7 +135,7 @@ theorem blockA_apply (G : Matrix (Fin 6) (Fin 6) F) (i j : Fin 3) : blockA G i j
 theorem blockA_mul {G G' : Matrix (Fin 6) (Fin 6) F} (h1 : ∀ i j, G (lo i) (hi j) = 0) :
     blockA (G * G') = blockA G * blockA G' := by
   ext i j
-  rw [blockA_apply, mul_apply, sum_fin_six_split, mul_apply]
+  rw [blockA_apply, Matrix.mul_apply, sum_fin_six_split, Matrix.mul_apply]
   have hz : ∑ k : Fin 3, G (lo i) (hi k) * G' (hi k) (lo j) = 0 :=
     Finset.sum_eq_zero fun k _ => by rw [h1, zero_mul]
   rw [hz, add_zero]
@@ -143,7 +143,7 @@ theorem blockA_mul {G G' : Matrix (Fin 6) (Fin 6) F} (h1 : ∀ i j, G (lo i) (hi
 
 theorem blockA_one : blockA (1 : Matrix (Fin 6) (Fin 6) F) = 1 := by
   ext i j
-  rw [blockA_apply, one_apply, one_apply]
+  rw [blockA_apply, Matrix.one_apply, Matrix.one_apply]
   by_cases hij : i = j
   · subst hij; rw [ite_eq_left rfl, ite_eq_left rfl]
   · rw [ite_eq_right (fun h => hij (lo_injective h)), ite_eq_right hij]
@@ -178,7 +178,7 @@ theorem blockA_unitary {G : Matrix (Fin 6) (Fin 6) F} (h1 : ∀ i j, G (lo i) (h
     refine Finset.sum_congr rfl fun k _ => ?_
     simp only [rev_hi, h2, Fin.rev_rev, Fin.revPerm_apply, blockA_apply]
   rw [hs] at e
-  rw [mul_apply, one_apply]
+  rw [Matrix.mul_apply, Matrix.one_apply]
   simp only [transpose_apply, map_apply]
   rw [e]
   by_cases hij : i = j
@@ -196,7 +196,7 @@ theorem isometry_of_blocks {G : Matrix (Fin 6) (Fin 6) F} (h1 : ∀ i j, G (lo i
       (1 : Matrix (Fin 3) (Fin 3) F) i j := by
     intro i j
     have := congrFun (congrFun hA i) j
-    rw [mul_apply] at this
+    rw [Matrix.mul_apply] at this
     simpa only [transpose_apply, map_apply, blockA_apply] using this
   have hrev : ∀ i j, ∑ k : Fin 3, σ (G (lo (Fin.rev k)) (lo i)) * G (lo (Fin.rev k)) (lo j) =
       (1 : Matrix (Fin 3) (Fin 3) F) i j := by
@@ -214,7 +214,7 @@ theorem isometry_of_blocks {G : Matrix (Fin 6) (Fin 6) F} (h1 : ∀ i j, G (lo i
         (1 : Matrix (Fin 3) (Fin 3) F) i (Fin.rev j) := by
       rw [← hrev i (Fin.rev j)]
       exact Finset.sum_congr rfl fun k _ => by rw [h2]
-    rw [e1, e2, zero_add, rev_lo, one_apply]
+    rw [e1, e2, zero_add, rev_lo, Matrix.one_apply]
     by_cases hij : i = Fin.rev j
     · rw [ite_eq_left hij, ite_eq_left (by rw [hij, Fin.rev_rev])]
     · rw [ite_eq_right hij, ite_eq_right (fun h => hij (by rw [hi_injective h, Fin.rev_rev]))]
@@ -224,7 +224,7 @@ theorem isometry_of_blocks {G : Matrix (Fin 6) (Fin 6) F} (h1 : ∀ i j, G (lo i
       exact Finset.sum_congr rfl fun k _ => by rw [h2, Fin.rev_rev]
     have e2 : ∑ k : Fin 3, σ (G (lo (Fin.rev k)) (hi i)) * G (hi k) (lo j) = 0 :=
       Finset.sum_eq_zero fun k _ => by rw [h1, map_zero, zero_mul]
-    rw [e1, e2, add_zero, rev_hi, one_apply]
+    rw [e1, e2, add_zero, rev_hi, Matrix.one_apply]
     by_cases hij : Fin.rev i = j
     · rw [ite_eq_left hij, ite_eq_left (by rw [hij])]
     · rw [ite_eq_right hij, ite_eq_right (fun h => hij (lo_injective h).symm)]
@@ -385,7 +385,7 @@ theorem uMat_blocks (X : Matrix (Fin 3) (Fin 3) F) :
       ∀ i j, uMat X (hi i) (hi j) = uMat X (lo (Fin.rev i)) (lo (Fin.rev j)) :=
   ⟨fun i j => by rw [uMat, blockMat_lo_hi, Matrix.zero_apply],
     fun i j => by
-      rw [uMat, blockMat_hi_hi, blockMat_lo_lo, one_apply, one_apply]
+      rw [uMat, blockMat_hi_hi, blockMat_lo_lo, Matrix.one_apply, Matrix.one_apply]
       by_cases hij : i = j
       · subst hij; rw [ite_eq_left rfl, ite_eq_left rfl]
       · rw [ite_eq_right hij, ite_eq_right (fun h => hij (Fin.rev_injective h))]⟩
@@ -477,7 +477,7 @@ theorem uMat_mem_SU {X : Matrix (Fin 3) (Fin 3) F} (hX : X ∈ skewHermMatrices 
   refine isometry_of_blocks _ h1 h2 ?_ fun i j => ?_
   · rw [blockA_uMat]
     ext i j
-    simp [one_apply]
+    simp [Matrix.one_apply]
   · have hXij := (mem_skewHermMatrices_iff h).mp hX i j
     rw [bar_eq_unitaryInvolution h] at hXij
     have e1 : ∑ k : Fin 3, unitaryInvolution F 2 a (uMat X (hi (Fin.rev k)) (lo i)) *

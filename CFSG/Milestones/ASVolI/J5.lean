@@ -579,7 +579,7 @@ private theorem burnsideJ10b_ofRT {G Ω : Type} [Group G] [MulAction G Ω]
 end
 
 open scoped MatrixGroups in
-private theorem burnsideJ10b_card_mulAut_psl25 [Fact (Nat.Prime 5)] :
+private theorem burnsideJ10b_card_mulAut_psl25 :
     Nat.card (MulAut PSL(2, GaloisField 5 2)) = 31200 := by
   have hKcard : Nat.card (GaloisField 5 2) = 5 ^ 2 := GaloisField.card 5 2 (by norm_num)
   have hodd : CFSG.GorensteinWalter.IsOddPrimePower (Nat.card (GaloisField 5 2)) :=
@@ -594,7 +594,7 @@ private theorem burnsideJ10b_card_mulAut_psl25 [Fact (Nat.Prime 5)] :
   norm_num
 
 open scoped MatrixGroups in
-private theorem burnsideJ10b_card_psl25 [Fact (Nat.Prime 5)] : Nat.card PSL(2, GaloisField 5 2)
+private theorem burnsideJ10b_card_psl25 : Nat.card PSL(2, GaloisField 5 2)
     = 7800 := by
   have := CFSG.Glauberman.Dickson.MaxUp.card_psl2_galoisField (p := 5) (m := 2) (by norm_num)
     (by norm_num)
@@ -602,7 +602,7 @@ private theorem burnsideJ10b_card_psl25 [Fact (Nat.Prime 5)] : Nat.card PSL(2, G
   norm_num
 
 open scoped MatrixGroups in
-private theorem burnsideJ10b_psl25_perfect [Fact (Nat.Prime 5)] :
+private theorem burnsideJ10b_psl25_perfect :
     Group.IsPerfect PSL(2, GaloisField 5 2) := by
   have hK : 4 ≤ Nat.card (GaloisField 5 2) := by
     rw [GaloisField.card 5 2 (by norm_num)]
@@ -618,7 +618,7 @@ private theorem burnsideJ10b_psl25_perfect [Fact (Nat.Prime 5)] :
   · exact h
 
 open scoped MatrixGroups in
-private theorem burnsideJ10b_commutator_eq [Fact (Nat.Prime 5)] {G : Type*} [Group G] (F :
+private theorem burnsideJ10b_commutator_eq {G : Type*} [Group G] (F :
     Subgroup G)
     (K : Subgroup F) [K.Normal] (hidx : K.index = 2) (e : K ≃* PSL(2, GaloisField 5 2)) :
     ⁅F, F⁆ = K.map F.subtype := by
@@ -636,7 +636,7 @@ private theorem burnsideJ10b_commutator_eq [Fact (Nat.Prime 5)] {G : Type*} [Gro
   rw [← Subgroup.map_subtype_commutator, h1]
 
 open scoped MatrixGroups in
-private theorem burnsideJ10b_aut_core [Fact (Nat.Prime 5)] {G : Type*} [Group G] [Finite G]
+private theorem burnsideJ10b_aut_core {G : Type*} [Group G] [Finite G]
     (S F K : Subgroup G) (hFS : F ≤ S) (hSn : ∀ s ∈ S, ∀ f ∈ F, s * f * s⁻¹ ∈ F)
     (hsq : ∀ s ∈ S, s ^ 2 ∈ F) (hcomm : K = ⁅F, F⁆) (e : K ≃* PSL(2, GaloisField 5 2))
     (hCK : ∀ f ∈ F, (∀ k ∈ K, f * k = k * f) → f = 1) (hS : 31200 ≤ Nat.card S)
@@ -686,7 +686,7 @@ private theorem burnsideJ10b_aut_core [Fact (Nat.Prime 5)] {G : Type*} [Group G]
     by_contra hne
     refine hC (s : G) hs2 (fun h => hne (Subtype.ext h)) _ hP fun x hx => ?_
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact (hcs x (hPK hx)).symm ▸ rfl
+    exact (commute_iff_eq _ _).2 (hcs x (hPK hx))
   let eY : ↥Y ≃* PSL(2, GaloisField 5 2) := (Subgroup.subgroupOfEquivOfLe hKS).trans e
   have hAut : Nat.card (MulAut ↥Y) = 31200 := by
     rw [Nat.card_congr (MulAut.congr eY).toEquiv]
@@ -760,7 +760,7 @@ private theorem burnsideJ10b_exists_pairStab_subgroup {G Ω : Type} [Group G] [M
       exact ⟨inv_smul_eq_iff.mpr h2.symm, inv_smul_eq_iff.mpr h1.symm⟩
 
 open scoped MatrixGroups in
-private theorem burnsideJ10b_card_isL225Plus [Fact (Nat.Prime 5)] {Y : Type*} [Group Y]
+private theorem burnsideJ10b_card_isL225Plus {Y : Type*} [Group Y]
     (h : CFSG.Quasithin.RuRank3.IsL225Plus Y) : Nat.card Y = 15600 := by
   obtain ⟨K, -, hidx, ⟨e⟩, -, -⟩ := h
   have hK : Nat.card K = 7800 := by
@@ -790,7 +790,7 @@ private theorem burnsideJ10b_eq_of_card_three {α : Type*} [Finite α] (hc : Nat
 
 open scoped MatrixGroups in
 open CFSG.Quasithin.RuRank3 MulAction in
-private theorem burnsideJ10b_J54_abstract [Fact (Nat.Prime 5)] {G Ω : Type} [Group G] [Finite G]
+private theorem burnsideJ10b_J54_abstract {G Ω : Type} [Group G] [Finite G]
     [MulAction G Ω] (hrt : CFSG.Quasithin.RuRank3.IsRudvalisRank3 G Ω) (ω δ : Ω) {F : Subgroup G}
     (hF : stabilizer G ω = F)
     (hFcard : Nat.card F = 35942400) (hδ : Nat.card ↥(orbit ↥F δ) = 1755)
@@ -938,7 +938,7 @@ section
 
 open CFSG.Quasithin.RuType in
 open scoped MatrixGroups in
-private theorem burnsideJ10b_J54_of_M [Fact (Nat.Prime 5)] {G : Type} [Group G] [Finite G] (M :
+private theorem burnsideJ10b_J54_of_M {G : Type} [Group G] [Finite G] (M :
     RuDataM G)
     (φ : ↥(M.F1 ⊔ M.F2) ≃* CFSG.Sporadic.Schreier.Tits.titsA) {F : Subgroup G} {y : G}
     (hF : F = CFSG.conjugate (M.F1 ⊔ M.F2) y) (δ : G ⧸ F)
@@ -1148,9 +1148,14 @@ set_option maxHeartbeats 0 in
 private theorem burnsideJ55_genE_le :
     genSubgroup 4060 ruEGArrs.size ruEGen ≤ burnsideJ55_E0 := by
   rw [genSubgroup, ruEGArrs_size, Subgroup.closure_le]
-  rintro _ ⟨i, hi, rfl⟩
+  -- Substitute the generator without a beta-redex and rewrite ruR0 by an explicit equation:
+  -- otherwise the Lean v4.36 kernel recurses without bound.
+  rintro x ⟨i, hi, hx⟩
+  have hxi : ruEGen i = x := hx
+  subst hxi
   have h0 : ruEGen i ∈ ruR0 := by
-    unfold ruR0
+    have e : ruR0 = ruP ⊓ MulAction.stabilizer (Equiv.Perm (Fin 4060)) (0 : Fin 4060) := rfl
+    rw [e]
     exact Subgroup.mem_inf.2 ⟨ruEGen_mem hi, burnsideJ55_ruEGen_mem_stab hi⟩
   exact burnsideJ55_mem_E0.2 ⟨h0, ruEGen_g0 hi⟩
 
@@ -1260,7 +1265,9 @@ set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
 private theorem burnsideJ55_ruEGen_mem_E0 {k : ℕ} (hk : k < 2) : ruEGen k ∈ burnsideJ55_E0 := by
   have h0 : ruEGen k ∈ ruR0 := by
-    unfold ruR0
+    -- Rewrite ruR0 by an explicit equation: unfolding it sends the v4.36 kernel into deep recursion.
+    have e : ruR0 = ruP ⊓ MulAction.stabilizer (Equiv.Perm (Fin 4060)) (0 : Fin 4060) := rfl
+    rw [e]
     exact Subgroup.mem_inf.2 ⟨ruEGen_mem hk, burnsideJ55_ruEGen_mem_stab hk⟩
   exact burnsideJ55_mem_E0.2 ⟨h0, ruEGen_g0 hk⟩
 
@@ -2154,7 +2161,7 @@ private theorem burnsideJ55_dist_iso {V W : Type} {G : SimpleGraph V} {H : Simpl
       rw [SimpleGraph.dist_eq_zero_of_not_reachable this]
   refine le_antisymm (key e u v) ?_
   have := key e.symm (e u) (e v)
-  simpa using this
+  simp
 
 private theorem burnsideJ55_inc_dist_smul (y : Y) (u v : Y ⧸ M1) :
     (ChIJK.incGraph M1 M2).dist (Sum.inl (y • u)) (Sum.inl (y • v)) =
@@ -2385,7 +2392,7 @@ private theorem burnsideJ55_mem_sigmaAt_iff {G Ω : Type} [Group G] [MulAction G
     exact MulAction.mem_orbit_self γ
 
 open scoped MatrixGroups in
-private theorem burnsideJ55_card_psl25 [Fact (Nat.Prime 5)] : Nat.card PSL(2, GaloisField 5 2)
+private theorem burnsideJ55_card_psl25 : Nat.card PSL(2, GaloisField 5 2)
     = 7800 := by
   have := CFSG.Glauberman.Dickson.MaxUp.card_psl2_galoisField (p := 5) (m := 2) (by norm_num)
     (by norm_num)
@@ -2393,7 +2400,7 @@ private theorem burnsideJ55_card_psl25 [Fact (Nat.Prime 5)] : Nat.card PSL(2, Ga
   norm_num
 
 open scoped MatrixGroups in
-private theorem burnsideJ55_card_isL225Plus [Fact (Nat.Prime 5)] {Y : Type*} [Group Y]
+private theorem burnsideJ55_card_isL225Plus {Y : Type*} [Group Y]
     (h : CFSG.Quasithin.RuRank3.IsL225Plus Y) : Nat.card Y = 15600 := by
   obtain ⟨K, -, hidx, ⟨e⟩, -, -⟩ := h
   have hK : Nat.card K = 7800 := by
@@ -5133,7 +5140,7 @@ private theorem burnsideJ57_dist_iso {V W : Type} {G : SimpleGraph V} {H : Simpl
       rw [SimpleGraph.dist_eq_zero_of_not_reachable this]
   refine le_antisymm (key e u v) ?_
   have := key e.symm (e u) (e v)
-  simpa using this
+  simp
 
 private theorem burnsideJ57_ncard_equiv {α β : Type} (e : α ≃ β) (P : α → Prop) (Q : β → Prop)
     (h : ∀ a, P a ↔ Q (e a)) : {a | P a}.ncard = {b | Q b}.ncard := by

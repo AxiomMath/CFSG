@@ -110,8 +110,8 @@ theorem two_pow_card_le_finrank_fixed_szZ
       intro x y hxy
       have hleft : ∀ z, ρ (suzukiWElt a K)⁻¹ (ρ (suzukiWElt a K) z) = z := by
         intro z
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-          Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+          one_apply_eq_self]
       rw [← hleft x, ← hleft y, hxy]
     exact le_of_eq (LinearEquiv.finrank_eq
       (Submodule.equivMapOfInjective (ρ (suzukiWElt a K)) hinj

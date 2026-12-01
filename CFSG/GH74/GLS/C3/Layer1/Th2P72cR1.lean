@@ -170,15 +170,16 @@ theorem le_of_perfect_le_mul {J O K : Subgroup G}
   have hK'p : ⁅K', K'⁆ = K' := by
     apply Subgroup.map_injective H.subtype_injective
     rw [Subgroup.map_commutator, hK', Subgroup.map_subgroupOf_eq_of_le hKH, hKp]
-  have key : ∀ n, K'.map f ≤ derivedSeries (↥H ⧸ J.subgroupOf H) n := by
+  have key : ∀ n, K'.map f ≤ Subgroup.derivedSeries (↥H ⧸ J.subgroupOf H) n := by
     intro n
     induction n with
     | zero => exact le_top
     | succ n ih =>
-      rw [derivedSeries_succ]
+      rw [Subgroup.derivedSeries_succ]
       calc K'.map f = (⁅K', K'⁆).map f := by rw [hK'p]
         _ = ⁅K'.map f, K'.map f⁆ := Subgroup.map_commutator _ _ _
-        _ ≤ ⁅derivedSeries (↥H ⧸ J.subgroupOf H) n, derivedSeries (↥H ⧸ J.subgroupOf H) n⁆ :=
+        _ ≤ ⁅Subgroup.derivedSeries (↥H ⧸ J.subgroupOf H) n,
+            Subgroup.derivedSeries (↥H ⧸ J.subgroupOf H) n⁆ :=
           Subgroup.commutator_mono ih ih
   obtain ⟨n, hn⟩ := hsolv.solvable
   have hbot : K'.map f = ⊥ := le_bot_iff.1 (by simpa [hn] using key n)

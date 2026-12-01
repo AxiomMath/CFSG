@@ -124,7 +124,7 @@ theorem imageAbar_le [K.Normal] (hS : SwapShape t Sg V) {m : ℕ}
   · intro g hg
     rw [imageAbar] at hg
     obtain ⟨k, hk, rfl⟩ := Subgroup.mem_map.mp hg
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hkC : (k : X) ∈ centralizer ({t} : Set X) :=
       hS.commutator_sg_le_centralizer hk
     have htk : t * (k : X) = (k : X) * t :=

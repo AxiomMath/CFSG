@@ -24,7 +24,8 @@ theorem mQuot_le_of_relIndex_le {A B : Subgroup G} {k : ℕ} (h : B.relIndex A �
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   unfold E3.mQuot
   have h1 : 2 ^ padicValNat 2 (B.relIndex A) ≤ 2 ^ k :=
-    (Nat.le_of_dvd (Nat.pos_of_ne_zero (E3.relIndex_ne_zero' A B)) pow_padicValNat_dvd).trans h
+    (Nat.le_of_dvd (Nat.pos_of_ne_zero (E3.relIndex_ne_zero' A B))
+      (by rw [Nat.padicValNat_def]; exact pow_multiplicity_dvd 2 (B.relIndex A))).trans h
   exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h1
 
 theorem r2Gen_sl3 (hfl : Flag24 L V X T V₁ V₂ n) (hk : KindSL3 L V n) {A : Subgroup G}

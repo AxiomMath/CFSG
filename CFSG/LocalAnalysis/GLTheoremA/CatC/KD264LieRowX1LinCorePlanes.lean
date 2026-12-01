@@ -131,7 +131,7 @@ theorem map_range_le_of_comm (g h : V ≃ₗ[ZMod 2] V) (hgh : g * h = h * g) :
   rintro _ ⟨_, ⟨v, rfl⟩, rfl⟩
   refine ⟨g v, ?_⟩
   have hc : ∀ w, g (h w) = h (g w) := fun w => by
-    rw [← LinearEquiv.mul_apply, hgh, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, hgh, mul_apply_eq_comp]
   simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe]
   rw [← hc]
   simp
@@ -220,14 +220,14 @@ theorem range_pair (D : PieceData E X ρf) {p₁ p₂ : Fin k} (hp₁ : Module.f
       X p₁ ⊔ X p₂ := by
   have f1 : ∀ x ∈ X p₁, (e₁ * e₂) x = ρf p₁ x := by
     intro x hx
-    rw [LinearEquiv.mul_apply, h₂' p₁ hne x hx, h₁ x hx]
+    rw [mul_apply_eq_comp, h₂' p₁ hne x hx, h₁ x hx]
   have f2 : ∀ x ∈ X p₂, (e₁ * e₂) x = ρf p₂ x := by
     intro x hx
-    rw [LinearEquiv.mul_apply, h₂ x hx, h₁' p₂ (Ne.symm hne) _
+    rw [mul_apply_eq_comp, h₂ x hx, h₁' p₂ (Ne.symm hne) _
       (D.inv p₂ (ρf p₂) (D.gen_mem p₂) x hx)]
   have f3 : ∀ j, j ≠ p₁ → j ≠ p₂ → ∀ x ∈ X j, (e₁ * e₂) x = x := by
     intro j hj1 hj2 x hx
-    rw [LinearEquiv.mul_apply, h₂' j hj2 x hx, h₁' j hj1 x hx]
+    rw [mul_apply_eq_comp, h₂' j hj2 x hx, h₁' j hj1 x hx]
   apply le_antisymm
   · rintro _ ⟨v, rfl⟩
     have hsub := sub_mem_of_pieces D.sup (e₁ * e₂) (X p₁ ⊔ X p₂) (fun j x hx => by

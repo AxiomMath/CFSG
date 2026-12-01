@@ -144,7 +144,7 @@ theorem E6_rational_graph_coset_fixed_components
     have : Finite (fixSubfield σ) := by
       have hq1 : 1 < p ^ (e + e) := Nat.one_lt_pow (by omega) (Fact.out : p.Prime).one_lt
       have hP0 : (Polynomial.X ^ (p ^ (e + e)) - Polynomial.X : Polynomial k) ≠ 0 :=
-        FiniteField.X_pow_card_sub_X_ne_zero k hq1
+        Polynomial.X_pow_sub_X_ne_zero (R := k) hq1
       refine Set.Finite.to_subtype ((Polynomial.finite_setOfPred_isRoot hP0).subset fun c hc => ?_)
       rw [Set.mem_ofPred_eq, Polynomial.IsRoot.def, Polynomial.eval_sub, Polynomial.eval_pow,
         Polynomial.eval_X, sub_eq_zero]
@@ -155,7 +155,8 @@ theorem E6_rational_graph_coset_fixed_components
       obtain ⟨hgG, hgF⟩ := Subgroup.mem_inf.1 hg
       have hgF' : F g = g := hgF
       refine Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨hgG, ?_⟩, ?_⟩
-      · rw [map_one, Subgroup.mem_centralizer_singleton_iff, one_mul, mul_one]
+      · rw [map_one, Subgroup.mem_centralizer_singleton_iff]
+        exact Commute.one_right g
       · change Units.map (entrywiseHom σ.toRingHom) g = g
         rw [iterateFrobeniusEquiv_toRingHom]
         change entrywiseFrobGL TwistTag.E6.tag k p (e + e) g = g

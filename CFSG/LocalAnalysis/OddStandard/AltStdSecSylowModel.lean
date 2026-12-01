@@ -102,7 +102,7 @@ theorem sum_sub_one_bitIndices (n : ℕ) :
 theorem card_Gam_bitIndices (n : ℕ) :
     Nat.card (Gam n.bitIndices) = 2 ^ ((Nat.factorial n).factorization 2) := by
   rw [card_Gam, sum_sub_one_bitIndices, Nat.factorization_def _ Nat.prime_two]
-  have h := sub_one_mul_padicValNat_factorial (p := 2) n
+  have h := Nat.Prime.sub_one_mul_multiplicity_factorial (n := n) Nat.prime_two
   rw [digits_sum_eq_length] at h
   simpa using h.symm
 

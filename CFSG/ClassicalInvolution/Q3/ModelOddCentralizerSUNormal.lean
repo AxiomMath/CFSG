@@ -62,7 +62,7 @@ end Gram
 
 section NormalOne
 
-variable {E : Type} [Field E] [Finite E] [Fact (Nat.Prime 3)] [CharP E 3] {ι : Type} [Fintype ι]
+variable {E : Type} [Field E] [Finite E] [CharP E 3] {ι : Type} [Fintype ι]
   [DecidableEq ι]
 
 omit [DecidableEq ι] in
@@ -86,14 +86,14 @@ theorem gram_mul_inv_eq_one {ι' : Type} [Fintype ι'] [DecidableEq ι'] {G : Ma
           cT (unitaryInvolution E 3 1) Q' := by simp only [Matrix.mul_assoc]
     _ = 1 := by rw [h1, Matrix.mul_one, Matrix.mul_nonsing_inv _ hG, Matrix.mul_one, hc]
 
-omit [Finite E] [Fact (Nat.Prime 3)] [CharP E 3] in
+omit [Finite E] [CharP E 3] in
 theorem two_mul_ne_zero_of_pow_four {μ : E} (h2 : (2 : E) ≠ 0) (hμ : μ ^ 4 = 1 ∨ μ ^ 4 = -1) :
     (2 : E) * μ ≠ 0 := by
   refine mul_ne_zero h2 fun h0 => ?_
   rw [h0] at hμ
   rcases hμ with h | h <;> norm_num at h
 
-omit [Finite E] [Fact (Nat.Prime 3)] [CharP E 3] in
+omit [Finite E] [CharP E 3] in
 theorem eq_zero_of_neg_one_smul_eq {n m : Type} (h2 : (2 : E) ≠ 0) {B : Matrix n m E}
     (h : (-1 : E) • B = B) : B = 0 := by
   ext i j
@@ -184,13 +184,13 @@ theorem exists_normal_form_one (hE : Nat.card E = 9) {G g : Matrix ι ι E} {μ 
       _ = Q₀ * (D * S) := by rw [hgQ, Matrix.mul_assoc]
       _ = Q₀ * S * D := by rw [hDS, Matrix.mul_assoc]
 
-omit [Finite E] [Fact (Nat.Prime 3)] [CharP E 3] [Fintype ι] [DecidableEq ι] in
+omit [Finite E] [CharP E 3] [Fintype ι] [DecidableEq ι] in
 theorem le_of_injective_mulVec {a b : ℕ} {C : Matrix (Fin b) (Fin a) E}
     (h : Function.Injective C.mulVec) : a ≤ b := by
   have := LinearMap.finrank_le_finrank_of_injective (f := C.mulVecLin) h
   simpa [Module.finrank_fintype_fun_eq_card] using this
 
-omit [Finite E] [Fact (Nat.Prime 3)] [CharP E 3] [Fintype ι] [DecidableEq ι] in
+omit [Finite E] [CharP E 3] [Fintype ι] [DecidableEq ι] in
 theorem injective_mulVec_of_isUnit_fromBlocks_zero {a b : ℕ} (B : Matrix (Fin a) (Fin b) E)
     (C : Matrix (Fin b) (Fin a) E)
     (h : IsUnit (fromBlocks 0 B C 0 : Matrix (Fin a ⊕ Fin b) (Fin a ⊕ Fin b) E).det) :
@@ -208,7 +208,7 @@ theorem injective_mulVec_of_isUnit_fromBlocks_zero {a b : ℕ} (B : Matrix (Fin 
       simp [Sum.elim_comp_inl, Sum.elim_comp_inr, hxy])
     simpa using congrArg (fun z => z ∘ Sum.inr) this
 
-omit [Finite E] [Fact (Nat.Prime 3)] [CharP E 3] [Fintype ι] [DecidableEq ι] in
+omit [Finite E] [CharP E 3] [Fintype ι] [DecidableEq ι] in
 theorem eq_of_isUnit_fromBlocks_zero {a b : ℕ} (B : Matrix (Fin a) (Fin b) E)
     (C : Matrix (Fin b) (Fin a) E)
     (h : IsUnit (fromBlocks 0 B C 0 : Matrix (Fin a ⊕ Fin b) (Fin a ⊕ Fin b) E).det) :

@@ -17,7 +17,7 @@ theorem le_or_commute_of_normal {L P : Subgroup Γ} [L.Normal] [P.Normal]
   rcases normal_le_center_or_eq_top hL (P.comap L.subtype) with hc | htop
   · right
     let α : ↥L →* ↥L :=
-      MonoidHom.mk' (fun l => ⟨y * l * y⁻¹, (Subgroup.Normal.conj_mem ‹L.Normal› l l.2 y)⟩) (by
+      MonoidHom.mk' (fun l => ⟨y * l * y⁻¹, (Subgroup.Normal.conj_mem (H := L) l.1 l.2 y)⟩) (by
         intro a b
         apply Subtype.ext
         simp only [Subgroup.coe_mul]
@@ -31,7 +31,7 @@ theorem le_or_commute_of_normal {L P : Subgroup Γ} [L.Normal] [P.Normal]
         show (q : Γ) * (y * q * y⁻¹)⁻¹ = (q : Γ) * y * (q : Γ)⁻¹ * y⁻¹
         group
       rw [e]
-      exact P.mul_mem (Subgroup.Normal.conj_mem ‹P.Normal› y hy q) (P.inv_mem hy)
+      exact P.mul_mem (Subgroup.Normal.conj_mem (H := P) y hy q) (P.inv_mem hy)
     have hid := hom_apply_eq_of_central hL.1 α hcentral
     intro l hl
     have h2 : y * l * y⁻¹ = l := congrArg Subtype.val (hid ⟨l, hl⟩)

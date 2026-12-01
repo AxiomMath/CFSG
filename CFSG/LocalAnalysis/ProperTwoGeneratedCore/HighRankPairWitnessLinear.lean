@@ -39,8 +39,7 @@ omit [CharP K 2] in
 theorem sl2_diag_eq_of_mul_self {g : SL(2, K)} (hg2 : g * g = 1) : g 0 0 = g 1 1 := by
   have hginv : g⁻¹ = g := inv_eq_of_mul_eq_one_right hg2
   have h := congrArg (fun C : SL(2, K) => C 0 0) hginv
-  simp only [Matrix.SpecialLinearGroup.SL2_inv_expl, Matrix.cons_val', Matrix.cons_val_zero,
-    Matrix.empty_val', Matrix.cons_val_fin_one] at h
+  simp only [Matrix.SpecialLinearGroup.SL2_inv_expl] at h
   exact h.symm
 
 theorem sl2_det_one_add_smul {g : SL(2, K)} (hg2 : g * g = 1) (c : K) :
@@ -219,7 +218,7 @@ theorem subfieldCentralizer_of_fieldInvolution {G : Type*} [Group G] {L : Subgro
     intro l
     ext i j
     rw [hφ l ⟨_, hfconj l⟩ rfl i j, sl2FieldAction_apply,
-      Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+      Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
     exact (hσ _).symm
   let tL : L := ⟨t, htL⟩
   let T : SL(2, F) := φ tL

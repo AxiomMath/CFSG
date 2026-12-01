@@ -49,8 +49,8 @@ theorem fix_Fbar_of_fix {u : S.Qt} (hu : u ∈ Fbar S g K) (hu0 : u ≠ 0) {x : 
     fin_cases i
     · exact hxu
     · show (x : S.Qt ≃ₗ[ZMod 2] S.Qt) ((k : S.Qt ≃ₗ[ZMod 2] S.Qt) u) = _
-      rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, ← hxK k hk, Subgroup.coe_mul,
-        LinearEquiv.mul_apply, hxu]
+      rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, ← hxK k hk, Subgroup.coe_mul,
+        mul_apply_eq_comp, hxu]
       rfl
   | zero => exact map_zero _
   | add v w _ _ hv hw => rw [map_add, hv, hw]
@@ -85,7 +85,7 @@ theorem card_Ebar_eq_mul {u₀ : S.Qt} (hu₀ : u₀ ∈ Fbar S g₁ K) (hu₀0 
         apply Multiplicative.toAdd.injective
         ext
         simp only [toAdd_ofAdd, toAdd_mul, Submodule.coe_add, Subgroup.coe_mul,
-          LinearEquiv.mul_apply]
+          mul_apply_eq_comp]
         have h1 := hF e e.2 e' e'.2
         rw [map_sub] at h1
         rw [← sub_add_sub_cancel ((e : S.Qt ≃ₗ[ZMod 2] S.Qt) ((e' : S.Qt ≃ₗ[ZMod 2] S.Qt) u₀))

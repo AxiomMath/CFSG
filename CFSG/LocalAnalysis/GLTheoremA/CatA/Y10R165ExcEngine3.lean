@@ -119,7 +119,7 @@ theorem concl165Avoid_of_central_lift {H K : Type} [Group H] [Finite H] [Group K
     intro g hg
     have hπg : π g ∈ Subgroup.centralizer ({π x} : Set K) := by
       rw [Subgroup.mem_centralizer_singleton_iff] at hg ⊢
-      rw [← map_mul, ← map_mul, hg]
+      exact hg.map π
     exact ExcEngine.mem_normalizer_comap_of_mem_normalizer hπ
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hJx).mp hJn hπg)
   have hJ'n : (J'.subgroupOf (Subgroup.centralizer ({x} : Set H))).Normal := by
@@ -150,7 +150,7 @@ theorem concl165Avoid_of_central_lift {H K : Type} [Group H] [Finite H] [Group K
       Subgroup.mem_comap.mp (Subgroup.commutator_le_self M hgJ')
     have hπgz : π g ∈ Subgroup.centralizer ({π z} : Set K) := by
       rw [Subgroup.mem_centralizer_singleton_iff] at hgz ⊢
-      rw [← map_mul, ← map_mul, hgz]
+      exact hgz.map π
     exact ExcEngine.mem_normalizer_comap_of_mem_normalizer hπ (hQN ⟨hπgJ, hπgz⟩)
   have hQ'n : (Q'.subgroupOf (J' ⊓ Subgroup.centralizer ({z} : Set H))).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hQ'le, hQ']

@@ -81,7 +81,7 @@ theorem mU1_mulVec (x : Fin 4 → k) :
   funext i
   fin_cases i
   all_goals simp [mU1, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
-  all_goals ring
+  ring
 
 theorem mUw_mulVec (δ : k) (x : Fin 4 → k) :
     mUw δ *ᵥ x = ![x 0 - δ * x 1 - 2 * δ * x 3, x 1, x 2, x 3 + x 1] := by

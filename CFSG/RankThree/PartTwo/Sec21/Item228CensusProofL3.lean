@@ -33,7 +33,7 @@ theorem eq_one_of_finrank_eq_one {K : Type*} [Field K] {S : Type*} [AddCommGroup
     | zero => intro w; simp
     | succ k ih =>
       intro w
-      rw [pow_succ, LinearEquiv.mul_apply, hfw, ih, smul_smul, ← pow_succ]
+      rw [pow_succ, mul_apply_eq_comp, hfw, ih, smul_smul, ← pow_succ]
   have hcp : c ^ p = 1 := by
     have h1 := hfp p v
     rw [hf] at h1

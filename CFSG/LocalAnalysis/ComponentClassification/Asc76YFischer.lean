@@ -271,10 +271,10 @@ theorem exists_hom_zmod_three : ∃ ψ : prodGroup hP →* Multiplicative (ZMod 
   have hnt : Nontrivial (prodGroup hP) :=
     (Subgroup.nontrivial_iff_ne_bot _).2 (prodGroup_ne_bot hP hdis hd)
   have hlt := Group.IsSolvable.commutator_lt_top_of_nontrivial (prodGroup hP)
-  have hA : Nontrivial (Abelianization (prodGroup hP)) := QuotientGroup.nontrivial_iff.2 hlt.ne
-  have hexp : ∀ a : Abelianization (prodGroup hP), a ^ 3 = 1 := by
+  have hA : Nontrivial (Group.Abelianization (prodGroup hP)) := QuotientGroup.nontrivial_iff.2 hlt.ne
+  have hexp : ∀ a : Group.Abelianization (prodGroup hP), a ^ 3 = 1 := by
     intro a
-    obtain ⟨⟨x, hx⟩, rfl⟩ : ∃ m, Abelianization.of m = a := QuotientGroup.mk_surjective a
+    obtain ⟨⟨x, hx⟩, rfl⟩ : ∃ m, Group.Abelianization.of m = a := QuotientGroup.mk_surjective a
     induction hx using closure_induction with
     | mem y hy =>
       obtain ⟨e, he, f, hf, rfl⟩ := hy
@@ -290,14 +290,14 @@ theorem exists_hom_zmod_three : ∃ ψ : prodGroup hP →* Multiplicative (ZMod 
       rw [show (⟨y⁻¹, inv_mem hy⟩ : prodGroup hP) = (⟨y, hy⟩)⁻¹ from rfl, map_inv, inv_pow, ih,
         inv_one]
   obtain ⟨ι, hι, n, hn1, ⟨e⟩⟩ :=
-    CommGroup.equiv_prod_multiplicative_zmod_of_finite (Abelianization (prodGroup hP))
+    CommGroup.equiv_prod_multiplicative_zmod_of_finite (Group.Abelianization (prodGroup hP))
   have hne : Nonempty ι := by
     by_contra h
     rw [not_nonempty_iff] at h
     obtain ⟨a, b, hab⟩ := hA
     exact hab (e.injective (funext fun i => (h.elim i)))
   obtain ⟨i⟩ := hne
-  let χ₀ : Abelianization (prodGroup hP) →* Multiplicative (ZMod (n i)) :=
+  let χ₀ : Group.Abelianization (prodGroup hP) →* Multiplicative (ZMod (n i)) :=
     (Pi.evalMonoidHom _ i).comp e.toMonoidHom
   have hχ₀ : Function.Surjective χ₀ := by
     intro y
@@ -313,11 +313,11 @@ theorem exists_hom_zmod_three : ∃ ψ : prodGroup hP →* Multiplicative (ZMod 
     rw [ZMod.natCast_eq_zero_iff] at h2
     have := hn1 i
     rcases (Nat.dvd_prime Nat.prime_three).1 h2 with h | h <;> omega
-  let χ : Abelianization (prodGroup hP) →* Multiplicative (ZMod 3) :=
+  let χ : Group.Abelianization (prodGroup hP) →* Multiplicative (ZMod 3) :=
     ((ZMod.ringEquivCongr h3).toAddEquiv.toMultiplicative.toMonoidHom).comp χ₀
   have hχ : Function.Surjective χ :=
     (ZMod.ringEquivCongr h3).toAddEquiv.toMultiplicative.surjective.comp hχ₀
-  refine ⟨χ.comp Abelianization.of, hχ.comp fun a => QuotientGroup.mk_surjective a, ?_⟩
+  refine ⟨χ.comp Group.Abelianization.of, hχ.comp fun a => QuotientGroup.mk_surjective a, ?_⟩
   have hdd := compR_mul_self hP hd
   have hdi : (compR hP d)⁻¹ = compR hP d := inv_eq_of_mul_eq_one_right hdd
   rintro ⟨x, hx⟩
@@ -349,7 +349,7 @@ theorem exists_hom_zmod_three : ∃ ψ : prodGroup hP →* Multiplicative (ZMod 
     exact mul_comm _ _
   | inv y hy ih =>
     rw [show (⟨y⁻¹, inv_mem hy⟩ : prodGroup hP) = (⟨y, hy⟩)⁻¹ from rfl, map_inv, inv_inv]
-    apply mul_right_cancel (b := (χ.comp Abelianization.of)
+    apply mul_right_cancel (b := (χ.comp Group.Abelianization.of)
       ((@MulAut.conjNormal _ _ (prodGroup hP) hn (compR hP d)) ⟨y, hy⟩))
     rw [← map_mul, inv_mul_cancel, map_one, ih, ← map_mul, mul_inv_cancel, map_one]
 

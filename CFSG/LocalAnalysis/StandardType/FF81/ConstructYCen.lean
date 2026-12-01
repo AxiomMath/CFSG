@@ -23,8 +23,8 @@ theorem centralizer_inf_range_eq_map {H G : Type*} [Group H] [Group G] {f : H �
     rw [map_mul, map_mul]
     exact Subgroup.mem_centralizer_singleton_iff.mp hg
   · rintro ⟨y, hy, rfl⟩
-    refine ⟨Subgroup.mem_centralizer_singleton_iff.mpr ?_, ⟨y, rfl⟩⟩
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hy]
+    exact ⟨Subgroup.mem_centralizer_singleton_iff.mpr
+      ((Subgroup.mem_centralizer_singleton_iff.mp hy).map f), ⟨y, rfl⟩⟩
 
 theorem range_blockSL_two_eq_iSup (F : Type) [Field F] (k : ℕ) :
     (blockSL F (k + 2 + 1) (k + 1) 2 (by omega)).range =

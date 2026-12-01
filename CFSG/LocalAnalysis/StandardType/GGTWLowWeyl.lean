@@ -303,9 +303,11 @@ theorem ggTWLow_weyl_E8
       ⟨fun i => Module.reflection (hβx i), hlinLift⟩
   have hFrange : F.range =
       Subgroup.closure (Set.range (fun i => Module.reflection (hβx i))) := by
-    rw [MonoidHom.range_eq_map, ← CoxeterMatrix.E₈.toCoxeterSystem.subgroup_closure_range_simple,
+    rw [MonoidHom.range_eq_map, ← CoxeterMatrix.E₈.toCoxeterSystem.subgroupClosure_range_simple,
       MonoidHom.map_closure, ← Set.range_comp]
-    congr 1
+    rw [show (F ∘ CoxeterMatrix.E₈.toCoxeterSystem.simple) =
+        (fun i => Module.reflection (hβx i)) from
+      funext fun i => CoxeterMatrix.E₈.toCoxeterSystem.lift_apply_simple hlinLift i]
   have hcardE : 696729600 ≤
       Nat.card ↥(Subgroup.closure (Set.range (fun i => Module.reflection (hβx i)))) := by
     rw [← l05nD9_card_weyl_E8]

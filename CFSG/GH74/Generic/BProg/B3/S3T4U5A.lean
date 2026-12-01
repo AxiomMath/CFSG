@@ -95,8 +95,8 @@ theorem mul_eq_smul_of_eigen {A W : Submodule K V} (hc : IsCompl A W) {T₁ T₂
   refine LinearMap.ext fun x => ?_
   obtain ⟨a, ha, w, hw, rfl⟩ :=
     Submodule.mem_sup.1 (hc.sup_eq_top ▸ Submodule.mem_top : x ∈ A ⊔ W)
-  rw [Module.End.mul_apply, map_add, hA₂ a ha, hW₂ w hw, map_add, map_neg, map_smul, map_smul,
-    hA₁ a ha, hW₁ w hw, LinearMap.smul_apply, Module.End.one_apply, smul_add, smul_smul,
+  rw [mul_apply_eq_comp, map_add, hA₂ a ha, hW₂ w hw, map_add, map_neg, map_smul, map_smul,
+    hA₁ a ha, hW₁ w hw, LinearMap.smul_apply, one_apply_eq_self, smul_add, smul_smul,
     smul_neg, neg_neg, smul_smul, mul_comm c₂ c₁]
 
 end Abstract
@@ -128,10 +128,10 @@ theorem exists_sign_mem_summand [FiniteDimensional E V] (hB : B.IsSymm) {A W : S
     rw [hD, Matrix.toLin_self]
     simp [Matrix.diagonal_apply]
   have hDD' : D * D = 1 := b.ext fun k => by
-    rw [Module.End.mul_apply, hDb, map_smul, hDb, smul_smul, hd, signs_mul_self, one_smul,
-      Module.End.one_apply]
+    rw [mul_apply_eq_comp, hDb, map_smul, hDb, smul_smul, hd, signs_mul_self, one_smul,
+      one_apply_eq_self]
   have hDD : Function.Involutive D := fun x => by
-    rw [← Module.End.mul_apply, hDD', Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hDD', one_apply_eq_self]
   set gA : LinearMap.GeneralLinearGroup E A :=
     LinearMap.GeneralLinearGroup.ofLinearEquiv (LinearEquiv.ofInvolutive D hDD) with hgAdef
   have hgA_apply : ∀ x, ((gA : LinearMap.GeneralLinearGroup E A) : Module.End E A) x = D x :=
@@ -219,13 +219,13 @@ theorem mul_eq_smul_of_summand_eq (hp : p ≠ 2) [FiniteDimensional E V] (hB : B
   have hplus : ∀ {l : E} {T : Module.End E V}, l ≠ 0 → ∀ a ∈ eigenPlus l T, T a = l • a := by
     intro l T hl a ha
     rw [eigenPlus_eq_ker hl, LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply,
-      Module.End.one_apply, sub_eq_zero] at ha
+      one_apply_eq_self, sub_eq_zero] at ha
     exact ha
   have hminus : ∀ {l : E} {T : Module.End E V}, l ≠ 0 → ∀ w ∈ eigenMinus l T,
       T w = -(l • w) := by
     intro l T hl w hw
     rw [eigenMinus_eq_ker hl, LinearMap.mem_ker, LinearMap.add_apply, LinearMap.smul_apply,
-      Module.End.one_apply, add_eq_zero_iff_eq_neg] at hw
+      one_apply_eq_self, add_eq_zero_iff_eq_neg] at hw
     exact hw
   refine mul_eq_smul_of_eigen hc₁ (hplus hl₁) (hminus hl₁) (fun a ha => hplus hl₂ a ?_)
     (fun w hw => hminus hl₂ w ?_)

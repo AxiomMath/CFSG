@@ -47,10 +47,12 @@ theorem card_centralizer_tJ :
       invFun := fun y => ⟨⟨y.1, y.2.1⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
-  · rw [← coe_mul_tJ, ← coe_tJ_mul, Subgroup.mem_centralizer_singleton_iff.mp x.2]
+  · change x.1.1 * rootInvM = rootInvM * x.1.1
+    rw [← coe_mul_tJ x.1, ← coe_tJ_mul x.1,
+      (Subgroup.mem_centralizer_singleton_iff.mp x.2).eq]
   · refine Subtype.ext ?_
     rw [coe_mul_tJ, coe_tJ_mul]
-    exact Subgroup.mem_centralizer_singleton_iff.mp y.2.2
+    exact (Subgroup.mem_centralizer_singleton_iff.mp y.2.2).eq
 
 theorem card_centralizer_betaStarElt :
     Nat.card (Subgroup.centralizer {betaStarElt}) = 6622253206732800 := by

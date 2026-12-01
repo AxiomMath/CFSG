@@ -29,6 +29,7 @@ theorem map_centralizer_singleton (φ : G ≃* G') (a : G) :
   simp only [mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨x, hx, rfl⟩
+    rw [commute_iff_eq] at hx ⊢
     rw [← map_mul, ← map_mul, hx]
   · intro hy
     refine ⟨φ.symm y, ?_, φ.apply_symm_apply y⟩

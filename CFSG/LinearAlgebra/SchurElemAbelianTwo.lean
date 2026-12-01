@@ -59,12 +59,12 @@ private theorem sub_one_mem_flag {n : ℕ} (b : Basis (Fin n) K V) {T : V →ₗ
     rcases hjk.lt_or_eq with hlt | heq
     · have h0 : LinearMap.toMatrixAlgEquiv b T k j = 0 := hTu (show id j < id k from hlt)
       rw [LinearMap.toMatrixAlgEquiv_apply] at h0
-      rw [LinearMap.sub_apply, map_sub, Finsupp.sub_apply, h0, Module.End.one_apply,
+      rw [LinearMap.sub_apply, map_sub, Finsupp.sub_apply, h0, one_apply_eq_self,
         Basis.repr_self, Finsupp.single_apply, ite_eq_right hlt.ne, sub_zero]
     · subst heq
       have h1 : LinearMap.toMatrixAlgEquiv b T j j = 1 := hTd j
       rw [LinearMap.toMatrixAlgEquiv_apply] at h1
-      rw [LinearMap.sub_apply, map_sub, Finsupp.sub_apply, h1, Module.End.one_apply,
+      rw [LinearMap.sub_apply, map_sub, Finsupp.sub_apply, h1, one_apply_eq_self,
         Basis.repr_self, Finsupp.single_eq_same, sub_self]
   exact hle hv
 
@@ -101,7 +101,7 @@ private theorem eq_zero_of_forall_mem_compl {N : Submodule K (V →ₗ[K] V)}
       obtain ⟨z, hz, x, -, rfl⟩ := hu
       have hyz : y (z x) = z (y x) := by
         have := LinearMap.congr_fun (hcomm y hy z hz).eq x
-        simpa only [Module.End.mul_apply] using this
+        simpa only [mul_apply_eq_comp] using this
       rw [hyz]
       exact subset_span ⟨z, hz, y x, LinearMap.mem_range_self y x, rfl⟩
     | zero => simp

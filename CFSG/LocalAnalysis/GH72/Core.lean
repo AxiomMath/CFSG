@@ -56,7 +56,7 @@ theorem index_ne_two_of_commutator_eq_top (hperf : commutator Y = ⊤) (N : Subg
   have : IsCyclic (Y ⧸ N) := isCyclic_of_prime_card rfl
   let : CommGroup (Y ⧸ N) := IsCyclic.commGroup
   have hle : commutator Y ≤ (QuotientGroup.mk' N).ker :=
-    Abelianization.commutator_subset_ker (QuotientGroup.mk' N)
+    Group.Abelianization.commutator_le_ker (QuotientGroup.mk' N)
   rw [hperf, QuotientGroup.ker_mk', top_le_iff] at hle
   rw [hle, Subgroup.index_top] at h2
   exact absurd h2 (by norm_num)
@@ -128,11 +128,11 @@ theorem eq_top_of_odd_index_of_perfect {Y : Type*} [Group Y] [Finite Y]
     rw [_root_.commutator_def] at ha ⊢
     have := Subgroup.mem_map_of_mem (QuotientGroup.mk' N) ha
     rwa [map_commutator, map_top_of_surjective _ (QuotientGroup.mk'_surjective N)] at this
-  have hds : ∀ n, derivedSeries (Y ⧸ N) n = ⊤ := by
+  have hds : ∀ n, Subgroup.derivedSeries (Y ⧸ N) n = ⊤ := by
     intro n
     induction n with
     | zero => rfl
-    | succ n ih => rw [derivedSeries_succ, ih, ← _root_.commutator_def, hperfQ]
+    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def, hperfQ]
   obtain ⟨n, hn⟩ := hsolv.solvable
   have htb : (⊤ : Subgroup (Y ⧸ N)) = ⊥ := (hds n).symm.trans hn
   have h1 : N.index = 1 := by

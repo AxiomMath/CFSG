@@ -17,7 +17,7 @@ variable {K : Type*} [Field K] {n : ℕ}
 theorem commutator_le_ordinaryRange [Nonempty (Fin n)] (T : GL (Fin n) K) :
     commutator (centralizer {ProjGenLinGroup.mk T}) ≤ (ordinaryCentralizerProjection T).range := by
   rw [← projectiveScalarCharacter_kernel_eq]
-  exact Abelianization.commutator_subset_ker _
+  exact Group.Abelianization.commutator_le_ker _
 
 theorem le_ordinaryRange_of_perfect [Nonempty (Fin n)] (T : GL (Fin n) K)
     {B : Subgroup (centralizer {ProjGenLinGroup.mk T})} (hB : ⁅B, B⁆ = B) :

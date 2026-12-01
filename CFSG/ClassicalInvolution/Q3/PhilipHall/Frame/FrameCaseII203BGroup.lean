@@ -154,7 +154,8 @@ theorem cent203b_not_two_dvd {a b m : ℕ} (hm : m = a * b) (hm0 : m ≠ 0)
   have h4 : 2 ^ 2 ∣ m := by
     rw [hm, show (2 : ℕ) ^ 2 = 2 * 2 from rfl]
     exact mul_dvd_mul ha hb
-  have := (padicValNat_dvd_iff_le hm0).mp h4
+  have hle : 2 ≤ multiplicity 2 m := (multiplicity_dvd_iff_le hm0).mp h4
+  rw [Nat.padicValNat_def] at hpad
   omega
 
 end Generic

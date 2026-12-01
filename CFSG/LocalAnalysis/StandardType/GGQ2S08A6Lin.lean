@@ -36,7 +36,7 @@ theorem conj_refl6 (g : V6 ≃ₗ[ZMod 3] V6) (c a : V6) (h : a ⬝ᵥ c = 2) :
       refl6 (g c) (dualVec (g.symm : V6 →ₗ[ZMod 3] V6) a) (by
         rw [dualVec_dotProduct]; simpa using h) := by
   ext v
-  simp only [LinearEquiv.mul_apply, LinearEquiv.coe_inv, refl6_apply, map_sub, map_smul,
+  simp only [mul_apply_eq_comp, LinearEquiv.coe_inv, refl6_apply, map_sub, map_smul,
     LinearEquiv.apply_symm_apply, dualVec_dotProduct]
   rfl
 
@@ -87,7 +87,7 @@ theorem perm6_mul (σ τ : Equiv.Perm (Fin 6)) : perm6 (σ * τ) = perm6 σ * pe
   apply LinearEquiv.ext
   intro v
   funext i
-  rw [LinearEquiv.mul_apply, perm6_apply, perm6_apply, perm6_apply]
+  rw [mul_apply_eq_comp, perm6_apply, perm6_apply, perm6_apply]
   have h : (σ * τ).symm i = τ.symm (σ.symm i) := by
     rw [Equiv.symm_apply_eq]
     simp [Equiv.Perm.mul_apply]
@@ -128,13 +128,13 @@ private lemma a6_noTransv_forward {A : Subgroup (V6 ≃ₗ[ZMod 3] V6)}
   have hTapply : ∀ v : V6, (refl6 c a h * refl6 c' a' h') v
       = v - (a' ⬝ᵥ v) • c' - (a ⬝ᵥ v) • c := by
     intro v
-    rw [LinearEquiv.mul_apply, refl6_apply, refl6_apply, dotProduct_sub, dotProduct_smul,
+    rw [mul_apply_eq_comp, refl6_apply, refl6_apply, dotProduct_sub, dotProduct_smul,
       hcc, smul_zero, sub_zero]
   have hT2apply : ∀ v : V6,
       ((refl6 c a h * refl6 c' a' h') * (refl6 c a h * refl6 c' a' h')) v
         = v + ((a' ⬝ᵥ c) * (a ⬝ᵥ v)) • c' := by
     intro v
-    rw [LinearEquiv.mul_apply, hTapply, hTapply]
+    rw [mul_apply_eq_comp, hTapply, hTapply]
     simp only [dotProduct_sub, dotProduct_smul, h', h, hcc, smul_eq_mul, mul_zero, sub_zero]
     funext i
     simp only [Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
@@ -215,7 +215,7 @@ theorem phi6_perm6 (b : ZMod 3) (σ : Equiv.Perm (Fin 6)) :
   apply LinearEquiv.ext
   intro v
   funext i
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, phi6_apply, phi6_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, phi6_apply, phi6_apply]
   have hsum : (∑ j, v (σ.symm j)) = ∑ j, v j := Equiv.sum_comp σ.symm v
   simp only [perm6_apply, Pi.add_apply, Pi.smul_apply, one6, smul_eq_mul,
     mul_one, hsum]
@@ -247,7 +247,7 @@ private lemma a6_isTransv6_conj {g : V6 ≃ₗ[ZMod 3] V6} (κ : V6 ≃ₗ[ZMod 
   · rw [dualVec_dotProduct]
     simpa using hac
   · intro v
-    simp only [LinearEquiv.mul_apply, LinearEquiv.coe_inv]
+    simp only [mul_apply_eq_comp, LinearEquiv.coe_inv]
     rw [hv, map_add, map_smul, LinearEquiv.apply_symm_apply, dualVec_dotProduct]
     rfl
 
@@ -266,7 +266,7 @@ private lemma a6_fixesLine6_conj (κ : V6 ≃ₗ[ZMod 3] V6) (hκ1 : κ one6 = o
     have := congrArg κ.symm hκ1
     simpa using this.symm
   have happ : (κ * g * κ⁻¹) one6 = κ (g one6) := by
-    simp only [LinearEquiv.mul_apply, LinearEquiv.coe_inv]
+    simp only [mul_apply_eq_comp, LinearEquiv.coe_inv]
     rw [hκ1']
   constructor
   · rintro (h | h)
@@ -423,7 +423,7 @@ private lemma a6diag_union {s t : Finset (Fin 6)} (h : Disjoint s t) :
   apply LinearEquiv.ext
   intro v
   funext i
-  rw [LinearEquiv.mul_apply, a6diag_apply, a6diag_apply, a6diag_apply]
+  rw [mul_apply_eq_comp, a6diag_apply, a6diag_apply, a6diag_apply]
   by_cases hs : i ∈ s
   · have ht : i ∉ t := Finset.disjoint_left.mp h hs
     rw [ite_eq_left (Finset.mem_union_left t hs), ite_eq_left hs, ite_eq_right ht]
@@ -480,7 +480,7 @@ private lemma a6diag45 :
   apply LinearEquiv.ext
   intro v
   funext k
-  rw [LinearEquiv.mul_apply, a6diag_apply]
+  rw [mul_apply_eq_comp, a6diag_apply]
   by_cases hk4 : k = 4
   · subst hk4
     have h45 : (Equiv.swap (4 : Fin 6) 5).symm 4 = 5 := by decide
@@ -503,7 +503,7 @@ private lemma a6diag_conj45 (τ : Equiv.Perm (Fin 6)) :
   apply LinearEquiv.ext
   intro v
   funext k
-  simp only [LinearEquiv.mul_apply, perm6_apply, a6diag_apply]
+  simp only [mul_apply_eq_comp, perm6_apply, a6diag_apply]
   have hkk : (τ⁻¹).symm (τ.symm k) = k := by
     change (τ.symm).symm (τ.symm k) = k
     rw [Equiv.symm_symm, Equiv.apply_symm_apply]
@@ -620,7 +620,7 @@ theorem monoEven_mem {M : Subgroup (V6 ≃ₗ[ZMod 3] V6)} (hW : ∀ σ, perm6 �
     have hb2 : ∀ i, (perm6 σ * a6diag S) (e6 i) =
         (if i ∈ S then (-1 : ZMod 3) else 1) • e6 (σ i) := by
       intro i
-      rw [LinearEquiv.mul_apply, a6diag_single, LinearEquiv.map_smul, a6_perm6_e6]
+      rw [mul_apply_eq_comp, a6diag_single, LinearEquiv.map_smul, a6_perm6_e6]
     change (g : V6 →ₗ[ZMod 3] V6) v =
       ((perm6 σ * a6diag S : V6 ≃ₗ[ZMod 3] V6) : V6 →ₗ[ZMod 3] V6) v
     rw [a6_apply_eq_sum hb v, a6_apply_eq_sum hb2 v]

@@ -14,8 +14,7 @@ open CFSG.Open CFSG.Quasithin.JonesParshall CFSG.Quasithin.Vol2.KGNat
   CFSG.Quasithin.Vol2.Ch11.G2Q8 CFSG.Quasithin.B42G2
 
 theorem B42G2.padicValNat_two_pow (k : ℕ) : padicValNat 2 (2 ^ k) = k := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact padicValNat.prime_pow k
+  exact Nat.padicValNat_def.trans (Nat.multiplicity_prime_pow k)
 
 theorem asB42G2Even_holds (hGM : GM04G2EvenFFNatural) : AsB42G2Even := by
   intro V _ _ hV G L hHyp hP A hA

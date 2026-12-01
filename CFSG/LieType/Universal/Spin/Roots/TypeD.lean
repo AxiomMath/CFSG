@@ -317,7 +317,7 @@ private def IsStdOrbitD (e : Fin n → ℤ) : Prop :=
 
 private theorem isStdOrbitD_toStdD_single (k : Fin n) :
     IsStdOrbitD n (toStdD n (Pi.single k 1)) :=
-  ⟨1, k, by rw [map_one, Module.End.one_apply]⟩
+  ⟨1, k, by rw [map_one, one_apply_eq_self]⟩
 
 private theorem IsStdOrbitD.neg {e : Fin n → ℤ} (he : IsStdOrbitD n e) : IsStdOrbitD n (-e) := by
   obtain ⟨w, k, rfl⟩ := he

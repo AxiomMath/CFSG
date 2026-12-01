@@ -356,10 +356,11 @@ theorem hat_shape (hd : IsSp4Data M T L k F a) (hq : Nat.card F = 2)
     have := hZst hw
     rw [hst] at this
     exact this
+  -- Mathlib changed `Subgroup.mem_centralizer_singleton_iff` so that its right-hand side is
+  -- now `Commute k g` instead of the equation `k * g = g * k`.
   have hmemC : ∀ {w u : (puAmalgam h.le).Universal},
-      w ∈ Subgroup.centralizer ({u} : Set _) ↔ u * w = w * u := fun {w u} => by
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact eq_comm
+      w ∈ Subgroup.centralizer ({u} : Set _) ↔ u * w = w * u := fun {w u} =>
+    Subgroup.mem_centralizer_singleton_iff.trans Commute.symm_iff
   have hZα : ZM (puAmalgam h.le) (baseA _) = imM h.le (Z0q M T) := puAmalgam.zm_baseA h.le
   have hker₁ : ∀ m : ↥M, (puAmalgam h.le).ofA m ∈ Z' → (puAmalgam h.le).ofA m ∈ C₁ →
       (puAmalgam h.le).ofA m ∈ C₂ → a m = 1 := by
@@ -379,9 +380,9 @@ theorem hat_shape (hd : IsSp4Data M T L k F a) (hq : Nat.card F = 2)
       have hy' : (puAmalgam h.le).ofA ⟨y, Z0q_le M T hy⟩ ∈ ZM (puAmalgam h.le) (baseA _) := by
         rw [hZα]
         exact ⟨⟨y, Z0q_le M T hy⟩, Subgroup.mem_subgroupOf.2 hy, rfl⟩
-      have := Subgroup.mem_centralizer_singleton_iff.1 (hZc hy')
-      rw [← map_mul, ← map_mul] at this
-      exact congrArg Subtype.val ((puAmalgam h.le).ofA_injective this)
+      have hc := (Subgroup.mem_centralizer_singleton_iff.1 (hZc hy')).eq
+      rw [← map_mul, ← map_mul] at hc
+      exact congrArg Subtype.val ((puAmalgam h.le).ofA_injective hc)
     obtain ⟨hm', hm1⟩ := (mem_kerG a).1 (hd.centralizer_Z0q_le_kerG h m.2 hmZ0)
     exact hm1
   have hker₂ : ∀ m : ↥M, (puAmalgam h.le).ofA m ∈ Z' → a m = 1 →
@@ -395,6 +396,8 @@ theorem hat_shape (hd : IsSp4Data M T L k F a) (hq : Nat.card F = 2)
       · rw [hZα] at hy
         obtain ⟨y', hy', rfl⟩ := hy
         refine Subgroup.mem_centralizer_singleton_iff.2 ?_
+        show (puAmalgam h.le).ofA y' * (puAmalgam h.le).ofA m =
+          (puAmalgam h.le).ofA m * (puAmalgam h.le).ofA y'
         rw [← map_mul, ← map_mul]
         congr 1
         exact Subtype.ext (Subgroup.mem_centralizer_iff.1 hmZ0 _

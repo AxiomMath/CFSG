@@ -29,7 +29,7 @@ theorem mem_unitarySpecial {C : A →ₛₗ[h.bar] A →ₗ[E] E} {g : sesqUnita
 
 theorem commutator_le_unitarySpecial (C : A →ₛₗ[h.bar] A →ₗ[E] E) :
     _root_.commutator (sesqUnitaryGroup C) ≤ unitarySpecial C :=
-  Abelianization.commutator_subset_ker _
+  Group.Abelianization.commutator_le_ker _
 
 variable [FiniteDimensional E A]
 

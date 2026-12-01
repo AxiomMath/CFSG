@@ -10,6 +10,8 @@ namespace CFSG.Sporadic.Co1Schreier
 open CFSG.Sporadic.SmallF2 (rowsMatrix toVecD toVecD_injective rowsMatrix_mulVec)
 open ElemThree Matrix
 
+open scoped Pointwise
+
 abbrev Mat24 : Type := Matrix (Fin 24) (Fin 24) (ZMod 2)
 
 @[expose] def MS (g : Mat24) (p : Fin 12 → Fin 12) (a s : Fin 12 → ZMod 3) : Prop :=

@@ -103,13 +103,13 @@ private theorem g211s_solvable {G : Type} [Group G] [Finite G] {X : Subgroup G}
   have hKp : IsPGroup 3 ↥φ.ker :=
     IsPGroup.of_card (n := 3) (by rw [g211s_card_ker hK]; norm_num)
   have hKsol : Group.IsSolvable ↥φ.ker :=
-    @IsNilpotent.to_isSolvable ↥φ.ker _ (IsPGroup.isNilpotent hKp)
+    @Group.IsNilpotent.to_isSolvable ↥φ.ker _ (IsPGroup.isNilpotent hKp)
   have hQ8sol : Group.IsSolvable (QuaternionGroup 2) := by
     have hp : IsPGroup 2 (QuaternionGroup 2) :=
       IsPGroup.of_card (n := 3) (by
         rw [Nat.card_eq_fintype_card, QuaternionGroup.card]
         norm_num)
-    exact @IsNilpotent.to_isSolvable (QuaternionGroup 2) _ (IsPGroup.isNilpotent hp)
+    exact @Group.IsNilpotent.to_isSolvable (QuaternionGroup 2) _ (IsPGroup.isNilpotent hp)
   have hquotsol : Group.IsSolvable (Bar2 X ⧸ φ.ker) :=
     @Group.isSolvable_of_surjective (QuaternionGroup 2) (Bar2 X ⧸ φ.ker) _ _
       (QuotientGroup.quotientKerEquivOfSurjective φ hφ).symm.toMonoidHom
@@ -117,7 +117,7 @@ private theorem g211s_solvable {G : Type} [Group G] [Finite G] {X : Subgroup G}
   have hBarsol : Group.IsSolvable (Bar2 X) :=
     @Group.isSolvable_of_subgroup_quotient (Bar2 X) _ φ.ker _ hKsol hquotsol
   have hUsol : Group.IsSolvable ↥U :=
-    @IsNilpotent.to_isSolvable ↥U _ (CFSG.pCore_isPGroup (p := 2) (G := ↥X)).isNilpotent
+    @Group.IsNilpotent.to_isSolvable ↥U _ (CFSG.pCore_isPGroup (p := 2) (G := ↥X)).isNilpotent
   exact @Group.isSolvable_of_subgroup_quotient (↥X) _ U _ hUsol hBarsol
 
 private theorem g211s_zof_eq {G : Type} [Group G] (R : Subgroup G) :

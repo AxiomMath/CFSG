@@ -10,6 +10,9 @@ namespace CertificateChecks.KernelA7T3
 
 open Equiv CFSG.KD.A7T3K CFSG.KC.LQT.P CFSG.KC.Ord CFSG.KD.A7Nat CFSG.KC.A7Nat
 
+-- `code` is ambiguous with Lean's `_root_.code` (doc), so pin it to the permutation code here.
+local notation "code" => CFSG.KC.LQT.P.code
+
 theorem t0_codes : A7T3.T0l.map code = t0C := by
   simp only [A7T3.T0l, A7T3.ga, A7T3.gb, List.map_cons, List.map_nil, ← code_mul h7, ← code_swap,
     ← code_one]

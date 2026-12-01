@@ -109,7 +109,7 @@ theorem derivedSeries_two_eq_bot_of_datum (h3 : 3 < D.q) {Xh X₀ : Subgroup (Mo
       ((D.withOrbit J').orbitGroup).map (MulAut.conj u).toMonoidHom ≤ Y)
     (hY2 : ∀ y ∈ Y, y ^ 2 ∈ X₀) (hYn : ∀ y ∈ Y, ∀ v ∈ X₀, y * v * y⁻¹ ∈ X₀)
     {N : Subgroup (ModGL τ k)} (hNs : IsSubnormal N Y) (hsolv : Group.IsSolvable N)
-    (hodd : IsOddGenerated N) : derivedSeries ↥N 2 = ⊥ := by
+    (hodd : IsOddGenerated N) : Subgroup.derivedSeries ↥N 2 = ⊥ := by
   classical
   have hq4 : 4 ≤ D.q := h3
   have hNY : N ≤ Y := CFSG.ClassicalInvolution.isSubnormal_le hNs

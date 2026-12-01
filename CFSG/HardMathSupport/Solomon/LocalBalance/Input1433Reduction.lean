@@ -245,7 +245,7 @@ theorem I1433Cfg.q1_eq_commutator (c : I1433Cfg K Q₁ Q J t q) :
     have hwT' : (⟨⁅(x : X), t⁆, hw⟩ : ↥Q₁) ∈ T' :=
       Subgroup.mem_subgroupOf.2 (Subgroup.commutator_mem_commutator x.2 (Subgroup.mem_zpowers t))
     have hnorm : (x * φ * x⁻¹)⁻¹ ∈ frattini ↥Q₁ :=
-      (frattini ↥Q₁).inv_mem ((Subgroup.Normal.conj_mem inferInstance φ hφ x))
+      (frattini ↥Q₁).inv_mem ((Subgroup.Normal.conj_mem φ hφ x))
     have heq : x ^ 2 = (x * φ * x⁻¹)⁻¹ * ⟨⁅(x : X), t⁆, hw⟩ := by
       apply Subtype.ext
       simp only [Subgroup.coe_mul, Subgroup.coe_inv, pow_two, commutatorElement_def]

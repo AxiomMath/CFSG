@@ -33,7 +33,7 @@ theorem perm5_card_centralizer {c : Equiv.Perm (Fin 5)} (hc3 : c ^ 3 = 1) (hc1 :
   have e : ((Subgroup.centralizer ({c} : Set (Equiv.Perm (Fin 5)))) : Set (Equiv.Perm (Fin 5))) =
       ↑(Finset.univ.filter fun d : Equiv.Perm (Fin 5) => d * c = c * d) := by
     ext d
-    simp [Subgroup.mem_centralizer_singleton_iff]
+    simp [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]
   show Set.ncard _ = 6
   rw [e, Set.ncard_coe_finset, perm5_card_comm c hc3 hc1]
 

@@ -74,7 +74,7 @@ theorem mem_hypUnitriangular_of_midBlock_corner {h : UnitaryFieldData p f K}
   have hm : ∀ i j : Fin 2, ((g : GL (HypIndex 2 0) K) : Matrix (HypIndex 2 0) (HypIndex 2 0) K)
       (midIdx i) (midIdx j) = if i = j then 1 else 0 := fun i j => by
     have := congrFun (congrFun h1 i) j
-    simpa [midBlock, one_apply] using this
+    simpa [midBlock, Matrix.one_apply] using this
   have m00 := hm 0 0
   have m01 := hm 0 1
   have m10 := hm 1 0

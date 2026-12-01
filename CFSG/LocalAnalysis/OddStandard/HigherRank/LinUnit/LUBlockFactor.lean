@@ -25,7 +25,7 @@ theorem exists_scalar_of_component {p f : ℕ} {E : Type} [Field E] (h : Unitary
   let s : sesqUnitaryGroup C :=
     ⟨u, mem_sesqUnitaryGroup.mpr fun x y => by
       rw [hu]
-      simp only [LinearMap.smul_apply, Module.End.one_apply]
+      simp only [LinearMap.smul_apply, one_apply_eq_self]
       rw [sesq_smul_smul, hζ, one_mul]⟩
   have hs : unitaryOp s = ζ • 1 := rfl
   have hz : s ∈ sesqNormOneScalars h C := ⟨ζ, hζ, rfl⟩

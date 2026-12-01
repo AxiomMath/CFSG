@@ -74,7 +74,7 @@ theorem exponents_through_nine {a b : ℕ} (ha0 : 4 ≤ a) (ha : a ≤ 9) (hb : 
   interval_cases a <;> interval_cases b
   all_goals norm_num [fifty_threeResidues] at h53
   all_goals norm_num [seventeenResidues] at h17
-  all_goals norm_num [thirteenResidues] at h13
+  norm_num [thirteenResidues] at h13
   norm_num
 
 end FiveTransitive.Degree54FiveFixerNumeric

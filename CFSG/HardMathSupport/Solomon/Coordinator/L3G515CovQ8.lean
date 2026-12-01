@@ -21,8 +21,8 @@ theorem isSolvable_of_commutator_le {H : Type*} [Group H] (C T : Subgroup H)
   have hψ : Function.Injective ψ := fun x y hxy =>
     Subtype.ext (Subtype.ext (show (ψ x).1 = (ψ y).1 from congrArg Subtype.val hxy))
   have : Group.IsSolvable ↥S' := Group.isSolvable_of_isSolvable_injective hψ
-  refine Group.isSolvable_of_ker_le_range S'.subtype (Abelianization.of : ↥C →* Abelianization ↥C) ?_
-  rw [Abelianization.ker_of, Subgroup.range_subtype]
+  refine Group.isSolvable_of_ker_le_range S'.subtype (Group.Abelianization.of : ↥C →* Group.Abelianization ↥C) ?_
+  rw [Group.Abelianization.ker_of, Subgroup.range_subtype]
   refine Subgroup.commutator_le.2 fun a _ b _ => ?_
   exact Subgroup.mem_subgroupOf.2 (Subgroup.commutator_mem_commutator a.2 b.2)
 

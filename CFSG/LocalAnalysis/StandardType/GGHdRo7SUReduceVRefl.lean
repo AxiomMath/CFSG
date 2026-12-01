@@ -20,7 +20,7 @@ theorem hdRo7SUReduceVAux_neg_one_ne_zero : (-1 : ZMod 3) ≠ 0 := by decide +re
 
 theorem hdRo7SUReduceVAux_neg_two_ne_zero : (-2 : ZMod 3) ≠ 0 := by decide +revert
 
-theorem hdRo7SUReduceVAux_reflData {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Fact (Nat.Prime 3)] [Module.Finite (ZMod 3) V] (r : V ≃ₗ[ZMod 3] V)
+theorem hdRo7SUReduceVAux_reflData {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Module.Finite (ZMod 3) V] (r : V ≃ₗ[ZMod 3] V)
     (hr : GGLinRefl (p := 3) r) : ∃ (u : V) (φ : V →ₗ[ZMod 3] ZMod 3), ReflData r u φ := by
   have h2 : (2 : ZMod 3) ≠ 0 := hdRo7SUReduceVAux_two_ne_zero
   have hrank : Module.finrank (ZMod 3) (LinearMap.range (Nop r)) = 1 := by
@@ -30,12 +30,12 @@ theorem hdRo7SUReduceVAux_reflData {V : Type} [AddCommGroup V] [Module (ZMod 3) 
     exact hr.2
   exact CFSG.RankThree.PartOne.Sec138Loc.exists_reflData_field h2 r hr.1 hrank
 
-theorem hdRo7SUReduceVAux_coord_basis {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V) (k l : Fin m) :
+theorem hdRo7SUReduceVAux_coord_basis {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V) (k l : Fin m) :
     b.coord k (b l) = (if k = l then 1 else 0 : ZMod 3) := by
   rw [Module.Basis.coord_apply, Module.Basis.repr_self]
   by_cases h : k = l <;> simp [h]
 
-theorem hdRo7SUReduceVAux_swap_reflData {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V)
+theorem hdRo7SUReduceVAux_swap_reflData {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V)
     {i j : Fin m} (hij : i ≠ j) :
     ReflData (b.equiv b (Equiv.swap i j)) (b i - b j) (b.coord i - b.coord j) := by
   refine ⟨?_, ?_, ?_⟩
@@ -71,7 +71,7 @@ theorem hdRo7SUReduceVAux_swap_reflData {V : Type} [AddCommGroup V] [Module (ZMo
     have h := congrArg (fun L : V →ₗ[ZMod 3] V => L v) hlin
     simpa [LinearMap.sub_apply, LinearMap.id_apply, LinearMap.smulRight_apply] using h
 
-theorem hdRo7SUReduceVAux_mul_sq_apply {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {r t : V ≃ₗ[ZMod 3] V} {u k : V}
+theorem hdRo7SUReduceVAux_mul_sq_apply {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {r t : V ≃ₗ[ZMod 3] V} {u k : V}
     {φ ψ : V →ₗ[ZMod 3] ZMod 3} (hr : ReflData r u φ) (ht : ReflData t k ψ)
     (h0 : φ k = 0) (w : V) :
     (t * r) ((t * r) w) = w - (ψ u * φ w) • k := by
@@ -80,7 +80,7 @@ theorem hdRo7SUReduceVAux_mul_sq_apply {V : Type} [AddCommGroup V] [Module (ZMod
   rw [ht.mul_apply hr u, ht.mul_apply hr k, ht.mul_apply hr w, hr.pair, ht.pair, h0]
   module
 
-theorem hdRo7SUReduceVAux_range_smul_eq {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {L : V →ₗ[ZMod 3] V} {c : ZMod 3} (hc : c ≠ 0) :
+theorem hdRo7SUReduceVAux_range_smul_eq {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {L : V →ₗ[ZMod 3] V} {c : ZMod 3} (hc : c ≠ 0) :
     LinearMap.range (c • L) = LinearMap.range L := by
   apply le_antisymm
   · rintro w ⟨v, rfl⟩
@@ -89,7 +89,7 @@ theorem hdRo7SUReduceVAux_range_smul_eq {V : Type} [AddCommGroup V] [Module (ZMo
     exact ⟨c⁻¹ • v, by
       rw [LinearMap.smul_apply, map_smul, smul_smul, mul_inv_cancel₀ hc, one_smul]⟩
 
-theorem hdRo7SUReduceVAux_range_smulRight {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {k : V} (_hk : k ≠ 0) {φ : V →ₗ[ZMod 3] ZMod 3}
+theorem hdRo7SUReduceVAux_range_smulRight {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {k : V} (_hk : k ≠ 0) {φ : V →ₗ[ZMod 3] ZMod 3}
     (hφ : φ ≠ 0) : LinearMap.range (φ.smulRight k) = Submodule.span (ZMod 3) {k} := by
   apply le_antisymm
   · rintro w ⟨v, rfl⟩
@@ -102,7 +102,7 @@ theorem hdRo7SUReduceVAux_range_smulRight {V : Type} [AddCommGroup V] [Module (Z
     refine ⟨(φ v)⁻¹ • v, ?_⟩
     rw [LinearMap.smulRight_apply, map_smul, smul_eq_mul, inv_mul_cancel₀ hv, one_smul]
 
-theorem hdRo7SUReduceVAux_sq_transv {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {r t : V ≃ₗ[ZMod 3] V} {u k : V}
+theorem hdRo7SUReduceVAux_sq_transv {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {r t : V ≃ₗ[ZMod 3] V} {u k : V}
     {φ ψ : V →ₗ[ZMod 3] ZMod 3} (hr : ReflData r u φ) (ht : ReflData t k ψ)
     (h0 : φ k = 0) (hc : ψ u ≠ 0) : C2Transv (p := 3) ((t * r) ^ 2) := by
   have hkey : ∀ w, (t * r) ((t * r) w) = w - (ψ u * φ w) • k :=
@@ -116,7 +116,7 @@ theorem hdRo7SUReduceVAux_sq_transv {V : Type} [AddCommGroup V] [Module (ZMod 3)
         (-(ψ u)) • φ.smulRight k := by
       ext w
       rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, pow_two,
-        LinearEquiv.mul_apply, hkey w, LinearMap.smul_apply, LinearMap.smulRight_apply,
+        mul_apply_eq_comp, hkey w, LinearMap.smul_apply, LinearMap.smulRight_apply,
         smul_smul]
       module
     rw [ggLinMove, hmap, hdRo7SUReduceVAux_range_smul_eq (neg_ne_zero.mpr hc),
@@ -125,12 +125,12 @@ theorem hdRo7SUReduceVAux_sq_transv {V : Type} [AddCommGroup V] [Module (ZMod 3)
   · intro w
     have h1 : ((t * r) ^ 2) w = w - (ψ u * φ w) • k := by rw [pow_two]; exact hkey w
     have h2 : ((t * r) ^ 2) k = k := by
-      rw [pow_two, LinearEquiv.mul_apply, hkey k, h0, mul_zero, zero_smul, sub_zero]
+      rw [pow_two, mul_apply_eq_comp, hkey k, h0, mul_zero, zero_smul, sub_zero]
     have hx : ((t * r) ^ 2) w - w = -((ψ u * φ w)) • k := by
       rw [h1, show w - (ψ u * φ w) • k - w = -((ψ u * φ w) • k) by abel, neg_smul]
     rw [hx, map_smul, h2]
 
-theorem hdRo7SUReduceVAux_zero_pair {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {A : Subgroup (V ≃ₗ[ZMod 3] V)}
+theorem hdRo7SUReduceVAux_zero_pair {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {A : Subgroup (V ≃ₗ[ZMod 3] V)}
     (hNoT : ∀ a ∈ A, ¬ C2Transv (p := 3) a)
     {r t : V ≃ₗ[ZMod 3] V} {u k : V} {φ ψ : V →ₗ[ZMod 3] ZMod 3}
     (hr : ReflData r u φ) (ht : ReflData t k ψ) (hrA : r ∈ A) (htA : t ∈ A)
@@ -140,7 +140,7 @@ theorem hdRo7SUReduceVAux_zero_pair {V : Type} [AddCommGroup V] [Module (ZMod 3)
     simpa [pow_two] using A.mul_mem (A.mul_mem htA hrA) (A.mul_mem htA hrA)
   exact hNoT ((t * r) ^ 2) hmem (hdRo7SUReduceVAux_sq_transv hr ht h0 hc)
 
-theorem hdRo7SUReduceVAux_zero_pair_iff {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {A : Subgroup (V ≃ₗ[ZMod 3] V)}
+theorem hdRo7SUReduceVAux_zero_pair_iff {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {A : Subgroup (V ≃ₗ[ZMod 3] V)}
     (hNoT : ∀ a ∈ A, ¬ C2Transv (p := 3) a)
     {r t : V ≃ₗ[ZMod 3] V} {u k : V} {φ ψ : V →ₗ[ZMod 3] ZMod 3}
     (hr : ReflData r u φ) (ht : ReflData t k ψ) (hrA : r ∈ A) (htA : t ∈ A) :
@@ -148,7 +148,7 @@ theorem hdRo7SUReduceVAux_zero_pair_iff {V : Type} [AddCommGroup V] [Module (ZMo
   ⟨hdRo7SUReduceVAux_zero_pair hNoT hr ht hrA htA,
     hdRo7SUReduceVAux_zero_pair hNoT ht hr htA hrA⟩
 
-theorem hdRo7SUReduceVAux_coord_iff {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V)
+theorem hdRo7SUReduceVAux_coord_iff {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V)
     {A : Subgroup (V ≃ₗ[ZMod 3] V)} (hNoT : ∀ a ∈ A, ¬ C2Transv (p := 3) a)
     (hsA : ∀ i j, i ≠ j → b.equiv b (Equiv.swap i j) ∈ A)
     {r : V ≃ₗ[ZMod 3] V} {u : V} {φ : V →ₗ[ZMod 3] ZMod 3} (hr : ReflData r u φ)
@@ -158,7 +158,7 @@ theorem hdRo7SUReduceVAux_coord_iff {V : Type} [AddCommGroup V] [Module (ZMod 3)
     hrA (hsA i j hij)
   simpa using hiff
 
-theorem hdRo7SUReduceVAux_root_const_of_phi_const {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V)
+theorem hdRo7SUReduceVAux_root_const_of_phi_const {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V)
     {A : Subgroup (V ≃ₗ[ZMod 3] V)} (hNoT : ∀ a ∈ A, ¬ C2Transv (p := 3) a)
     (hsA : ∀ i j, i ≠ j → b.equiv b (Equiv.swap i j) ∈ A)
     {r : V ≃ₗ[ZMod 3] V} {u : V} {φ : V →ₗ[ZMod 3] ZMod 3} (hr : ReflData r u φ)
@@ -170,7 +170,7 @@ theorem hdRo7SUReduceVAux_root_const_of_phi_const {V : Type} [AddCommGroup V] [M
   · have h0 : φ (b i - b j) = 0 := by rw [map_sub, hφ i j, sub_self]
     exact sub_eq_zero.mp ((hdRo7SUReduceVAux_coord_iff b hNoT hsA hr hrA hij).mp h0)
 
-theorem hdRo7SUReduceVAux_coord_ones {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V) (k : Fin m) :
+theorem hdRo7SUReduceVAux_coord_ones {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V) (k : Fin m) :
     b.coord k (SUOnes 3 b) = 1 := by
   rw [SUOnes, map_sum]
   simp [Module.Basis.coord_apply, Module.Basis.repr_self]
@@ -183,7 +183,7 @@ theorem hdRo7SUReduceVAux_exists_notMem {m : ℕ} {s : Finset (Fin m)} (h : s.ca
   rw [hs, Finset.card_univ, Fintype.card_fin] at h
   exact absurd h (lt_irrefl m)
 
-theorem hdRo7SUReduceVAux_indep_of_two_coords {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {m : ℕ} [NeZero m]
+theorem hdRo7SUReduceVAux_indep_of_two_coords {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {m : ℕ} [NeZero m]
     (b : Module.Basis (Fin m) (ZMod 3) V)
     {w0 wl : V} {k : Fin m} (_hk : k ≠ 0) {A0 B0 c : ZMod 3}
     (hA0 : b.coord 0 w0 = A0) (hB0 : b.coord 0 wl = B0)
@@ -206,7 +206,7 @@ theorem hdRo7SUReduceVAux_indep_of_two_coords {V : Type} [AddCommGroup V] [Modul
   rw [hα, zero_add] at hsum
   exact hsum
 
-theorem hdRo7SUReduceVAux_coord_move {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {m : ℕ} [NeZero m] (b : Module.Basis (Fin m) (ZMod 3) V)
+theorem hdRo7SUReduceVAux_coord_move {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {m : ℕ} [NeZero m] (b : Module.Basis (Fin m) (ZMod 3) V)
     {r : V ≃ₗ[ZMod 3] V} {σ : Equiv.Perm (Fin m)} {c : ZMod 3}
     (hform : ∀ i, r (b i) = -b (σ i) + c • SUOnes 3 b) (i t : Fin m) :
     b.coord t ((r.toLinearMap - (LinearMap.id : V →ₗ[ZMod 3] V)) (b i)) =
@@ -229,7 +229,7 @@ theorem hdRo7SUReduceVAux_card_four {m : ℕ} [NeZero m] (a b d e : Fin m) :
   have h2 := hdRo7SUReduceVAux_card_three b d e
   omega
 
-theorem hdRo7SUReduceVAux_second_form_not_refl {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V)
+theorem hdRo7SUReduceVAux_second_form_not_refl {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V)
     (hm : 5 ≤ m) (hm3 : ¬ 3 ∣ m) {σ : Equiv.Perm (Fin m)} {r : V ≃ₗ[ZMod 3] V}
     (hform : ∀ i, r (b i) = -b (σ i) + (2 / (m : ZMod 3)) • SUOnes 3 b)
     (hr : GGLinRefl (p := 3) r) : False := by
@@ -357,7 +357,7 @@ theorem hdRo7SUReduceVAux_second_form_not_refl {V : Type} [AddCommGroup V] [Modu
           rw [this]; exact hdRo7SUReduceVAux_neg_one_ne_zero) hc
     exact contra (w z) (w l) hind (hmem z) (hmem l)
 
-theorem hdRo7SUReduceVAux_phi_const_of_root_const {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V)
+theorem hdRo7SUReduceVAux_phi_const_of_root_const {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V)
     {A : Subgroup (V ≃ₗ[ZMod 3] V)} (hNoT : ∀ a ∈ A, ¬ C2Transv (p := 3) a)
     (hsA : ∀ i j, i ≠ j → b.equiv b (Equiv.swap i j) ∈ A)
     {r : V ≃ₗ[ZMod 3] V} {u : V} {φ : V →ₗ[ZMod 3] ZMod 3} (hr : ReflData r u φ)

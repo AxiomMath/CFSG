@@ -54,7 +54,8 @@ theorem mRel_add_rk_aux {G : Type} [Group G] [Finite G] {N J : Subgroup G} (h : 
     intro h0
     rw [h0, zero_mul] at h1
     exact Nat.card_pos.ne' h1.symm
-  rw [← h1, padicValNat.mul h2 h3]
+  rw [← h1]
+  simp only [Nat.padicValNat_def, ← Nat.multiplicity_mul h2 h3]
 
 theorem twoSummands_of_perm_aux [Finite V] {ι : Type} {I : ι → Subgroup V} (hind : iSupIndep I)
     (hsup : ⨆ i, I i = ⊤) (hrank : ∀ i, 2 ≤ rk (I i)) (hcard : Nat.card ι = 2)
@@ -409,7 +410,7 @@ variable {V : Type} [CommGroup V]
   {Y | Y ≤ pCoreOf 3 X ∧ Nat.card Y = 3 ∧ rk (commV Y) = 4}
 
 theorem exists_gen_of_cyclic {G : Type*} [Group G] {Y : Subgroup G} (h : IsCyclic ↥Y) :
-    ∃ x : G, Subgroup.zpowers x = Y := (Subgroup.isCyclic_iff_exists_zpowers_eq_top Y).mp h
+    ∃ x : G, Subgroup.zpowers x = Y := (Subgroup.isCyclic_iff_exists_zpowers_eq Y).mp h
 
 section CycHelpers
 

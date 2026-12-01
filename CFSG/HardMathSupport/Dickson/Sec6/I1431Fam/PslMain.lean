@@ -110,12 +110,12 @@ theorem s1431_false_psl (hn : 3 ≤ n) (hpk : (3 : K) ≠ 0)
   have hJ : GLAPComponent 3 X J := hψX ▸ c.comp
   have hbX : y ∈ X := by
     rw [hX, Subgroup.mem_centralizer_singleton_iff, hax]
-    exact hxy.symm ▸ rfl
+    exact hxy.symm
   let N : PslIdx a → Subgroup (projectiveSL n K) := fun i => pslBlock a i.1.1
   have hNX : ∀ i, N i ≤ X := fun i => pslBlock_le_centralizer i.1.1
   have hNn : ∀ i, ∀ c ∈ X, ∀ m ∈ N i, c * m * c⁻¹ ∈ N i := fun i => pslBlock_normal hZ ha3 i.1.1
   have hNq : ∀ i, CFSG.IsQuasisimple (N i) := fun i => isQuasisimple_pslBlock hpk ha3 i.1.2 i.2
-  have hk : ∃ k : ℕ, ∀ x ∈ derivedSeries ↥X k, (x : projectiveSL n K) ∈ ⨆ i, N i :=
+  have hk : ∃ k : ℕ, ∀ x ∈ Subgroup.derivedSeries ↥X k, (x : projectiveSL n K) ∈ ⨆ i, N i :=
     pslBlocks_derived hZ ha3 hpk
   have hb : ∀ i, barX 3 X (N i) = barX 3 X J →
       ∃ m ∈ N i, ∃ c ∈ X, (∀ m' ∈ N i, c * m' = m' * c) ∧ y = m * c := by

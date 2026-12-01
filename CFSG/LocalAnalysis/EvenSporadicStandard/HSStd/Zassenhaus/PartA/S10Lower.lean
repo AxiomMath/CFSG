@@ -37,8 +37,9 @@ theorem card_cent_le_48 {K : Type} [Group K] [Finite K] (hK : commutator K = ⊤
   refine le_trans ?_ (card_centralizer_le_of_involution (Φ γ) hΦ2 hΦ1)
   refine Nat.card_le_card_of_injective
     (fun x => (⟨Φ x, ?_⟩ : centralizer ({Φ γ} : Set (MulAut (alternatingGroup (Fin 6)))))) ?_
-  · have hx : (x : MulAut K) * γ = γ * x := mem_centralizer_singleton_iff.1 x.2
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hx]
+  · have hx : Commute (x : MulAut K) γ := mem_centralizer_singleton_iff.1 x.2
+    rw [mem_centralizer_singleton_iff]
+    exact hx.map Φ
   · intro x y hxy
     exact Subtype.ext (hΦ (congrArg Subtype.val hxy))
 

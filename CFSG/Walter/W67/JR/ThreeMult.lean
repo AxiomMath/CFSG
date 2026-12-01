@@ -151,11 +151,11 @@ theorem eq_bot_of_layers [Finite E] [Finite L] {π : E →* L} (hπ : Function.S
   let f₂ := addPair (pair Pt 0)
   let f₃ := (AddMonoidHom.compHom (addPair (pair Pt 1))).comp f₂
   let f₄ := (AddMonoidHom.compHom (AddMonoidHom.compHom (addPair (pair Pt 2)))).comp f₃
-  let c₁ : MultilinearMap (ZMod 3) (fun _ : Fin 2 => Additive (LayerQ Pt 0))
+  let c₁ : MultilinearMap (RingHom.id (ZMod 3)) (fun _ : Fin 2 => Additive (LayerQ Pt 0))
       (Additive (LayerQ Pt 1)) := ml2 f₂
-  let c₂ : MultilinearMap (ZMod 3) (fun _ : Fin 3 => Additive (LayerQ Pt 0))
+  let c₂ : MultilinearMap (RingHom.id (ZMod 3)) (fun _ : Fin 3 => Additive (LayerQ Pt 0))
       (Additive (LayerQ Pt 2)) := ml3 f₃
-  let c₃ : MultilinearMap (ZMod 3) (fun _ : Fin 4 => Additive (LayerQ Pt 0))
+  let c₃ : MultilinearMap (RingHom.id (ZMod 3)) (fun _ : Fin 4 => Additive (LayerQ Pt 0))
       (Additive (LayerQ Pt 3)) := ml4 f₄
   have hc₁ : ∀ x, c₁ (fun j => addConj Pt g hgN 0 (x j)) = addConj Pt g hgN 1 (c₁ x) := by
     intro x

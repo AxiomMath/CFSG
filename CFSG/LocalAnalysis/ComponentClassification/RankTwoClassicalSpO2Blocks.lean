@@ -23,7 +23,7 @@ theorem aeval_mem_of_invariant {f : Module.End K V} {W : Submodule K V}
   induction g using Polynomial.induction_on with
   | C c =>
     intro w hw
-    rw [aeval_C, Algebra.algebraMap_eq_smul_one, LinearMap.smul_apply, Module.End.one_apply]
+    rw [aeval_C, Algebra.algebraMap_eq_smul_one, LinearMap.smul_apply, one_apply_eq_self]
     exact W.smul_mem c hw
   | add p q hp hq =>
     intro w hw
@@ -31,7 +31,7 @@ theorem aeval_mem_of_invariant {f : Module.End K V} {W : Submodule K V}
     exact W.add_mem (hp w hw) (hq w hw)
   | monomial n c hn =>
     intro w hw
-    rw [pow_succ, ← mul_assoc, map_mul, aeval_X, Module.End.mul_apply]
+    rw [pow_succ, ← mul_assoc, map_mul, aeval_X, mul_apply_eq_comp]
     exact hn _ (hf w hw)
 
 variable {x : Module.End K V} {a : K[X]} [Fact (Irreducible a)]
@@ -125,7 +125,7 @@ theorem altTransvection_mem_unitaryCentralizer (H : AltPrimaryData B x) {v : V}
       LinearMap.smul_apply, smul_eq_mul, H.alt v, H.skew u v]
     ring
   · refine LinearMap.ext fun u => ?_
-    simp only [Module.End.mul_apply, altTransvection_apply, map_add, map_smul, hv]
+    simp only [mul_apply_eq_comp, altTransvection_apply, map_add, map_smul, hv]
     congr 2
     have := H.isom_apply v u
     rwa [hv] at this

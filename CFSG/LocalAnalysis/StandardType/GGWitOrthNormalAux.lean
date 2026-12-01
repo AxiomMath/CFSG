@@ -185,14 +185,10 @@ private theorem owNm_orth_normal_field (K : Type) [Field K] [Invertible (2 : K)]
     apply hQ.1 x
     intro y
     have hxy := hx y
-    have hassoc : (QuadraticMap.associated Q x) y =
-        (⅟(2 : K)) • ((QuadraticMap.polarBilin Q x) y) := by
-      rw [QuadraticMap.associated_apply K, QuadraticMap.polarBilin_apply_apply]
-      simp [QuadraticMap.polar]
-    rw [hassoc] at hxy
-    exact (smul_eq_zero.mp hxy).resolve_left (by
-      rw [invOf_eq_inv]
-      exact inv_ne_zero h2)
+    have htwo := congrArg (fun f : LinearMap.BilinMap K V K => f x y)
+      (QuadraticMap.two_nsmul_associated (S := K) Q)
+    simp only [LinearMap.smul_apply] at htwo
+    rw [← htwo, hxy, smul_zero]
   obtain ⟨w, ⟨iso⟩⟩ :=
     QuadraticForm.equivalent_weightedSumSquares_units_of_nondegenerate' Q hSep
   refine ⟨iso.toLinearEquiv, fun i => (w i : K), fun i => (w i).ne_zero, fun v => ?_⟩

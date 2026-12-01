@@ -150,8 +150,9 @@ theorem exists_perfect_le_of_mulEquiv_of_forall' {G : Type*} [Group G] {L : Subg
   · rintro _ ⟨p, -, rfl⟩
     exact (e.symm p).2
   · rintro _ ⟨p, hp, rfl⟩
-    have h := mem_centralizer_singleton_iff.1 (hPc hp)
-    rw [mem_centralizer_singleton_iff, ← hφw, ← map_mul, ← map_mul, h]
+    have h := (mem_centralizer_singleton_iff.1 (hPc hp)).map φ
+    rw [mem_centralizer_singleton_iff, ← hφw]
+    exact h
 
 variable {f : ℕ} {k K : Type} [Field k] [Field K] [Algebra k K]
 

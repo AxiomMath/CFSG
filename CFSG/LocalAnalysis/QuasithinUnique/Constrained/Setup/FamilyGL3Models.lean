@@ -87,7 +87,7 @@ theorem conjA_apply (g : GL32) (X : traceZero) :
     simp
   map_mul' g h := by
     refine LinearEquiv.ext fun X => Subtype.ext ?_
-    rw [LinearEquiv.mul_apply, conjA_apply, conjA_apply, conjA_apply]
+    rw [mul_apply_eq_comp, conjA_apply, conjA_apply, conjA_apply]
     simp only [_root_.mul_inv_rev, Units.val_mul, Matrix.mul_assoc]
 
 theorem repA_apply (g : GL32) (X : traceZero) :

@@ -153,7 +153,7 @@ theorem phi3_A2_exists_rootSL2 (hℓ : ℓ.Prime) (hf : 1 ≤ f)
   · have hu : Matrix.SpecialLinearGroup.map ι
         (CFSG.LocalAnalysis.ComponentInitial.sl2Upper (fixSubfield σ) c) = uSL (ι c) := by
       ext i j
-      rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+      rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
       fin_cases i <;> fin_cases j <;> simp [CFSG.LocalAnalysis.ComponentInitial.sl2Upper, uSL]
     have hmem := hkey (Matrix.SpecialLinearGroup.transvection (show (0 : Fin 3) ≠ 1 by decide) c)
       ⟨_, xUnit_mem_subsystemGroup e6Index_0_mem_support13 (ι c)⟩ (by
@@ -165,7 +165,7 @@ theorem phi3_A2_exists_rootSL2 (hℓ : ℓ.Prime) (hf : 1 ≤ f)
   · have hv : Matrix.SpecialLinearGroup.map ι
         (CFSG.LocalAnalysis.ComponentInitial.sl2Lower (fixSubfield σ) c) = vSL (ι c) := by
       ext i j
-      rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+      rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
       fin_cases i <;> fin_cases j <;> simp [CFSG.LocalAnalysis.ComponentInitial.sl2Lower, vSL]
     have hmem := hkey (Matrix.SpecialLinearGroup.transvection (show (1 : Fin 3) ≠ 0 by decide) c)
       ⟨_, yUnit_mem_subsystemGroup e6Index_0_mem_support13 (ι c)⟩ (by

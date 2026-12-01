@@ -185,7 +185,7 @@ theorem orth213Odd_of (h24 : Smith24ActStatement)
     obtain ⟨w, hw⟩ := hvR
     have hvw : v = orthTensor gx ox w - w := by
       rw [← hw]
-      simp only [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe, hXa]
+      simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, hXa]
     rw [hYb] at hvy
     rw [hvw] at hvy hvp
     obtain ⟨A, hA, hAle, hAy⟩ := exists_root_group_centralizer hc C h28 h4 h5 hz hz1 hsx hsy
@@ -203,7 +203,7 @@ theorem orth213Odd_of (h24 : Smith24ActStatement)
       apply C.φ.injective
       rw [map_zero]
       refine hkint (C.φ e) ⟨C.φ e', ?_⟩ ?_
-      · simp only [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe,
+      · simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe,
           conjEquiv_apply_φ]
         rw [← map_sub, ← he']
         rfl

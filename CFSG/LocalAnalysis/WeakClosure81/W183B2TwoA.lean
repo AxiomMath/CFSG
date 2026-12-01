@@ -197,9 +197,9 @@ theorem w183b2_two_fixSub_eq_bot (hc : Br1Base Y Γ VA T 𝒢 Zs m i₀ δ)
         rw [MulAut.conj_apply]
         group
       rwa [← this]
-    calc l (t w) = (l * t) w := (LinearEquiv.mul_apply l t w).symm
+    calc l (t w) = (l * t) w := (mul_apply_eq_comp l t w).symm
       _ = (t * (t⁻¹ * l * t)) w := by congr 1; group
-      _ = t ((t⁻¹ * l * t) w) := LinearEquiv.mul_apply t (t⁻¹ * l * t) w
+      _ = t ((t⁻¹ * l * t) w) := mul_apply_eq_comp t (t⁻¹ * l * t) w
       _ = t w := by rw [hw _ hmem]
   obtain ⟨w, hwW, hw0, hwT⟩ :=
     exists_fixed_of_isPGroup (p := 2) hc.sylow.isPGroup hne hinv
@@ -208,7 +208,7 @@ theorem w183b2_two_fixSub_eq_bot (hc : Br1Base Y Γ VA T 𝒢 Zs m i₀ δ)
   obtain ⟨l, hl, t, ht, rfl⟩ := hL.gen y hyY
   have htw : t w = w := hwT t ht
   have hlw : l w = w := hwW l hl
-  exact hyw (by rw [LinearEquiv.mul_apply, htw, hlw])
+  exact hyw (by rw [mul_apply_eq_comp, htw, hlw])
 
 omit [Finite V] in
 theorem w183b2_two_top_eq (hc : Br1Base Y Γ VA T 𝒢 Zs m i₀ δ) (hL : Br2TwoComp Y T L₁ L₂) :
@@ -225,9 +225,9 @@ theorem w183b2_two_top_eq (hc : Br1Base Y Γ VA T 𝒢 Zs m i₀ δ) (hL : Br2Tw
     have htz : t z = z := by
       have hzT : z ∈ fixSub T := by rw [← hc.zs_eq]; exact hz
       exact hzT t ht
-    rw [LinearEquiv.mul_apply, htz]
+    rw [mul_apply_eq_comp, htz]
     obtain ⟨l₁, hl₁, l₂, hl₂, rfl⟩ := w183b2_exists_mul_of_mem_sup hL.comm hl
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     have h1 : l₁ (l₂ z) - l₂ z ∈ commSpace L₁ ⊤ :=
       sub_mem_commSpace (K := L₁) (U := ⊤) hl₁ trivial
     have h2 : l₂ z - z ∈ commSpace L₂ ⊤ :=
@@ -275,7 +275,7 @@ theorem w183b2_finrank_comm_le {D B : Subgroup (LGL 2 V)} (_hDe : IsElemAbelian 
         have hb : (b : LGL 2 V) e - e ∈ commSub D := sub_mem_commSub (A := D) b.2 e
         have hfix : (a : LGL 2 V) ((b : LGL 2 V) e - e) = (b : LGL 2 V) e - e :=
           htriv a a.2 _ hb
-        rw [Subgroup.coe_mul, LinearEquiv.mul_apply]
+        rw [Subgroup.coe_mul, mul_apply_eq_comp]
         have haux : (a : LGL 2 V) ((b : LGL 2 V) e) =
             (a : LGL 2 V) ((b : LGL 2 V) e - e) + (a : LGL 2 V) e := by
           conv_lhs => rw [← sub_add_cancel ((b : LGL 2 V) e) e]

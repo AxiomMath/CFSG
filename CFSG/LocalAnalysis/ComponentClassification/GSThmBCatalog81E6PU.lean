@@ -22,8 +22,9 @@ theorem cf81E6P211U4 : CF81E6P211U4 := by
     (LocalCores.generalized_fitting_characteristic (G := X)).2
   set F := generalizedFitting X with hFdef
   have hSCM := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hLie
-  have hder : derivedSeries (MulAut F) 2 ≤ (MulAut.conj : F →* MulAut F).range := by
-    have h1 := map_derivedSeries_eq
+  have hder : Subgroup.derivedSeries (MulAut F) 2 ≤ (MulAut.conj : F →* MulAut F).range := by
+    have h1 := Subgroup.map_derivedSeries_eq
+      (f := QuotientGroup.mk' (OuterAutomorphisms.inner F))
       (QuotientGroup.mk'_surjective (OuterAutomorphisms.inner F)) 2
     rw [(LocalAnalysis.ComponentInitial.UnitaryHigher.unitary_rank_two_classical_model_schreier
       (Or.inl rfl) hSCM).1, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h1
@@ -46,22 +47,25 @@ theorem cf81E6P211U4 : CF81E6P211U4 := by
   have hD : Nat.card D = 2 ^ m := by
     obtain ⟨R, hR⟩ := hDsyl
     have h1 := R.card_eq_multiplicity
-    rw [hR, Nat.factorization_def _ Nat.prime_two, v2_card_quot, card_sec8J hJt,
+    rw [hR, Nat.factorization_def _ Nat.prime_two, ← Nat.padicValNat_def, v2_card_quot, card_sec8J hJt,
       show p ^ (2 * f) = (p ^ f) ^ 2 by ring, v2_ordA hqodd hq3] at h1
     rw [← h1]
     exact (Nat.card_congr (subgroupOfEquivOfLe hDJ).toEquiv).symm
   have hKv : 2 ^ (2 * m) ∣ Nat.card K := by
     refine dvd_trans ?_ (Subgroup.card_quotient_dvd_card (pPrimeCore 2 ↥K))
     rcases hKt with hL | ⟨rfl, rfl, ⟨eA⟩⟩
-    · rw [GH74.card_of_lieModel_PSp (by norm_num) hp2 hL, ← v2_ordBC hqodd hq3]
-      exact pow_padicValNat_dvd
+    · rw [GH74.card_of_lieModel_PSp (by norm_num) hp2 hL, ← v2_ordBC hqodd hq3,
+        Nat.padicValNat_def]
+      exact pow_multiplicity_dvd 2 _
     · rw [Nat.card_congr eA.toEquiv, nat_card_alternatingGroup, Nat.card_fin, hm,
-        show (3 ^ 1) ^ 2 - 1 = 2 ^ 3 by norm_num, padicValNat.prime_pow]
+        show (3 ^ 1) ^ 2 - 1 = 2 ^ 3 by norm_num, Nat.padicValNat_def,
+        Nat.multiplicity_prime_pow]
       decide
   have hnm : n ≤ m := by
     obtain ⟨T⟩ : Nonempty (Sylow 2 ↥F) := inferInstance
     have hT := T.card_eq_multiplicity
-    rw [Nat.factorization_def _ Nat.prime_two, hFcard, v2_ordTwistedA_three hq'odd hq'3 h8] at hT
+    rw [Nat.factorization_def _ Nat.prime_two, ← Nat.padicValNat_def, hFcard,
+      v2_ordTwistedA_three hq'odd hq'3 h8] at hT
     have hb2 := hbound ((T : Subgroup ↥F).map F.subtype) (map_subtype_le _) (T.isPGroup.map _)
     rw [Subgroup.card_map_of_injective F.subtype_injective, hT, hD, ← pow_mul 2 m 2,
       ← pow_succ'] at hb2
@@ -153,8 +157,15 @@ theorem cf81E6P211U4 : CF81E6P211U4 := by
     have h0 : (p' ^ f') ^ 2 * (((p' ^ f') ^ 2 - 1) * ((p' ^ f') ^ 4 - 1)) ≠ 0 :=
       Nat.mul_ne_zero (pow_ne_zero 2 hq'0) (Nat.mul_ne_zero hq2 hq4)
     have h3 := le_v2_of_dvd h0 hk hd
-    rw [padicValNat.mul (pow_ne_zero 2 hq'0) (Nat.mul_ne_zero hq2 hq4), padicValNat.pow,
-      v2_odd hq'odd, mul_zero, zero_add, padicValNat.mul hq2 hq4, v2_four hq'odd hq'3] at h3
+    have hv2 : multiplicity 2 (p' ^ f') = 0 := by
+      rw [← Nat.padicValNat_def]; exact v2_odd hq'odd
+    have hv4 : multiplicity 2 ((p' ^ f') ^ 4 - 1) =
+        multiplicity 2 ((p' ^ f') ^ 2 - 1) + 1 := by
+      rw [← Nat.padicValNat_def, ← Nat.padicValNat_def]; exact v2_four hq'odd hq'3
+    rw [Nat.padicValNat_def, Nat.multiplicity_mul (pow_ne_zero 2 hq'0)
+        (Nat.mul_ne_zero hq2 hq4),
+      Nat.multiplicity_pow, hv2, mul_zero, zero_add, Nat.multiplicity_mul hq2 hq4, hv4,
+      ← Nat.padicValNat_def] at h3
     omega
   obtain ⟨hSs, hScard⟩ := exists_simple_of_alt_U4 hud hp2' hAu hAA ψ hψv
   set S := (ψ.eqLocus (MonoidHom.id _)).map

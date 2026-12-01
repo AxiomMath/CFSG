@@ -69,7 +69,7 @@ theorem isTransvection_of_rank_sub_one_eq_one {g : GL ι (ZMod 2)} (hg : g * g =
     abel
   have hTT : ∀ x, (T : (ι → ZMod 2) →ₗ[ZMod 2] (ι → ZMod 2))
       ((T : (ι → ZMod 2) →ₗ[ZMod 2] (ι → ZMod 2)) x) = x := fun x => by
-    rw [← Module.End.mul_apply, ← Units.val_mul, hT, Units.val_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, hT, Units.val_one, one_apply_eq_self]
   have h2 : ∀ y : ι → ZMod 2, y + y = 0 := fun y => by
     rw [← two_smul (ZMod 2) y, show (2 : ZMod 2) = 0 from rfl, zero_smul]
   have hφφ : ∀ x, φ (φ x) = 0 := by

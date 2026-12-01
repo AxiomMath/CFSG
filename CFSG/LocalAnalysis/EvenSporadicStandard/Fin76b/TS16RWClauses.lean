@@ -89,7 +89,7 @@ theorem no_class7 {y' : M} (hy2 : y' * y' = 1) (hΦ : h.ctx.Phi y' = repPg 7) : 
     exact Subgroup.mem_centralizer_iff.1 hn' b0 (h.ctx.b0_mem)
   exact twist_contra h.oddN ht2 ht1 htc h.z_sq (h.ctx.z_b0 h.z_E h.z_a h.z_b) (h.ctx.b0_sq) hNb hk hy
 
-theorem no_class4 [Fact (Nat.Prime 2)] {y m' : M} (hy2 : y * y = 1)
+theorem no_class4 {y m' : M} (hy2 : y * y = 1)
     (hΦ : h.ctx.Phi (m'⁻¹ * y * m') = repPg 4) {Q : Subgroup M} (hQ : IsPGroup 2 Q)
     (hcard : 512 ≤ Nat.card ↥(Q ⊓ Subgroup.centralizer ({y} : Set M))) : False := by
   have ht2 := h.ctx.t_sq
@@ -182,7 +182,6 @@ theorem clauses : ∃ Q' P : Subgroup M, IsPGroup 2 Q' ∧ ¬ 2 ∣ Q'.index ∧
       R ≤ Subgroup.centralizer ({η} : Set M) ∧ 1024 ≤ Nat.card R) ∧
     (∀ y ∈ Q', y * y = 1 → y ∉ P → 512 ≤ Nat.card ↥(Q' ⊓ Subgroup.centralizer ({y} : Set M)) →
       ∃ m : M, y = m * z * m⁻¹) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Φ := h.ctx.Phi with hΦdef
   have hsurj : Function.Surjective Φ := h.Phi_surj
   have hker : Φ.ker = N ⊔ zpowers t := h.Phi_ker

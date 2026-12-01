@@ -55,7 +55,7 @@ theorem conj_A1_of_not_base {w : W5} (hw : w.right = g2) :
     obtain ⟨σ, hσ, rfl⟩ := hy
     show w * incl1 σ * w⁻¹ ∈ A2
     rw [conj_incl1_of_not_base hw]
-    exact incl2_mem_A2 (Subgroup.Normal.conj_mem inferInstance σ hσ _)
+    exact incl2_mem_A2 (Subgroup.Normal.conj_mem σ hσ _)
   · intro hx
     refine ⟨w⁻¹ * x * w, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
     obtain ⟨σ, hσ, rfl⟩ := hx
@@ -63,7 +63,7 @@ theorem conj_A1_of_not_base {w : W5} (hw : w.right = g2) :
     have := conj_incl2_of_not_base hw' σ
     rw [inv_inv] at this
     rw [this]
-    exact incl1_mem_A1 (Subgroup.Normal.conj_mem inferInstance σ hσ _)
+    exact incl1_mem_A1 (Subgroup.Normal.conj_mem σ hσ _)
 
 theorem conj_A2_of_not_base {w : W5} (hw : w.right = g2) :
     A2.map (MulAut.conj w).toMonoidHom = A1 := by
@@ -73,7 +73,7 @@ theorem conj_A2_of_not_base {w : W5} (hw : w.right = g2) :
     obtain ⟨σ, hσ, rfl⟩ := hy
     show w * incl2 σ * w⁻¹ ∈ A1
     rw [conj_incl2_of_not_base hw]
-    exact incl1_mem_A1 (Subgroup.Normal.conj_mem inferInstance σ hσ _)
+    exact incl1_mem_A1 (Subgroup.Normal.conj_mem σ hσ _)
   · intro hx
     refine ⟨w⁻¹ * x * w, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
     obtain ⟨σ, hσ, rfl⟩ := hx
@@ -81,7 +81,7 @@ theorem conj_A2_of_not_base {w : W5} (hw : w.right = g2) :
     have := conj_incl1_of_not_base hw' σ
     rw [inv_inv] at this
     rw [this]
-    exact incl2_mem_A2 (Subgroup.Normal.conj_mem inferInstance σ hσ _)
+    exact incl2_mem_A2 (Subgroup.Normal.conj_mem σ hσ _)
 
 theorem right_eq_g2_of_not_mem_base {w : W5} (hw : w ∉ base) : w.right = g2 := by
   rcases Q2_cases w.right with h | h

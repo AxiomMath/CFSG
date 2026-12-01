@@ -57,7 +57,7 @@ theorem odd_critical_exponent_subgroup (hp2 : p ≠ 2) (hP : IsPGroup p P) [Nont
     refine ⟨?_, centralizer_le (SetLike.coe_subset_coe.2 hDC) hz.2⟩
     have e : ⁅d, g⁆ = d * (g * d⁻¹ * g⁻¹) := by rw [commutatorElement_def]; group
     rw [e]
-    exact mul_mem hd (Normal.conj_mem inferInstance _ (inv_mem hd) g)
+    exact mul_mem hd (Normal.conj_mem _ (inv_mem hd) g)
   · intro x hx
     obtain ⟨y, hy, rfl⟩ := mem_map.1 hx
     rw [subtype_apply, ← coe_pow, hΩpow y hy, coe_one]

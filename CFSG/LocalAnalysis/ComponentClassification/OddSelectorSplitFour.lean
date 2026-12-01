@@ -146,8 +146,8 @@ theorem not_forall_commute_of_sq_eq_neg_one (h2 : (2 : k) ≠ 0) {Z : Matrix (Fi
   have h2' := congrFun (congrFun (h (single 1 0 1)) 0) 0
   have h3 := congrFun (congrFun (h (single 0 1 1)) 0) 1
   have h4 := congrFun (congrFun hZ 0) 0
-  simp only [mul_apply, Fin.sum_univ_two, single_apply, Fin.isValue] at h1 h2' h3
-  simp [mul_apply, Fin.sum_univ_two] at h4
+  simp only [Matrix.mul_apply, Fin.sum_univ_two, single_apply, Fin.isValue] at h1 h2' h3
+  simp [Matrix.mul_apply, Fin.sum_univ_two] at h4
   norm_num at h1 h2' h3
   have e2 : Z 0 1 = 0 := h2'.symm
   rw [det_fin_two, h1, e2, h3] at hdet
@@ -169,11 +169,12 @@ theorem splitShear_not_normalizes (h2 : (2 : k) ≠ 0) {Z : Matrix (Fin 2) (Fin 
     rw [hD, hE, splitLower]
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [mul_apply, single_apply, Matrix.vecMul, dotProduct]
+      simp [Matrix.mul_apply, single_apply, Matrix.vecMul, dotProduct]
   have hDD : D * D = 1 := by
     rw [hDval]
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two]
+    fin_cases i <;> fin_cases j <;>
+      simp [Matrix.mul_apply, Fin.sum_univ_two]
   clear_value A D E
   have h1 := hX 1
   rw [Matrix.mul_one, Matrix.mul_one, Matrix.mul_one] at h1
@@ -192,7 +193,7 @@ theorem splitShear_pow_apply (Y X : Matrix (Fin 2) (Fin 2) k) (n : ℕ) :
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ', LinearEquiv.mul_apply, ih, splitShear_apply]
+    rw [pow_succ', mul_apply_eq_comp, ih, splitShear_apply]
     simp only [Matrix.mul_add, Matrix.mul_smul, ← Matrix.mul_assoc, single01_mul_single01,
       Matrix.zero_mul, smul_zero, add_zero, succ_nsmul]
     abel
@@ -281,7 +282,7 @@ theorem det_splitLeftHom (hq : 5 ≤ Nat.card k) (U : SpecialLinearGroup (Fin 2)
     CatalogueBGeneralLinear.specialLinear_perfect 2 k le_rfl (Or.inr (by omega))
       (Or.inr (by omega))
   have hU : U ∈ (GeneralLinearGroup.det.comp (splitLeftHom ψ)).ker :=
-    Abelianization.commutator_subset_ker _ Group.IsPerfect.mem_commutator
+    Group.Abelianization.commutator_le_ker _ Group.IsPerfect.mem_commutator
   rw [MonoidHom.mem_ker, MonoidHom.comp_apply] at hU
   have := congrArg Units.val hU
   rwa [GeneralLinearGroup.val_det_apply, Units.val_one] at this
@@ -292,7 +293,7 @@ theorem det_splitRightHom (hq : 5 ≤ Nat.card k) (W : SpecialLinearGroup (Fin 2
     CatalogueBGeneralLinear.specialLinear_perfect 2 k le_rfl (Or.inr (by omega))
       (Or.inr (by omega))
   have hW : W ∈ (GeneralLinearGroup.det.comp (splitRightHom ψ)).ker :=
-    Abelianization.commutator_subset_ker _ Group.IsPerfect.mem_commutator
+    Group.Abelianization.commutator_le_ker _ Group.IsPerfect.mem_commutator
   rw [MonoidHom.mem_ker, MonoidHom.comp_apply] at hW
   have := congrArg Units.val hW
   rwa [GeneralLinearGroup.val_det_apply, Units.val_one] at this

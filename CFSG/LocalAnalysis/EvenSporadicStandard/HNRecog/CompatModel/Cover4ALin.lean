@@ -19,13 +19,13 @@ theorem five_nsmul_eq (x : V) : (5 : ℕ) • x = x := by
 
 theorem End_apply_pow_succ (σ : V →ₗ[ZMod 2] V) (i : ℕ) (x : V) :
     σ ((σ ^ i) x) = (σ ^ (i + 1)) x := by
-  rw [pow_succ', Module.End.mul_apply]
+  rw [pow_succ', mul_apply_eq_comp]
 
 theorem End_sum_fixed {σ : V →ₗ[ZMod 2] V} (h5 : σ ^ 5 = 1) (x : V) :
     σ (∑ i ∈ Finset.range 5, (σ ^ i) x) = ∑ i ∈ Finset.range 5, (σ ^ i) x := by
   have h5x : (σ ^ 5) x = x := by rw [h5]; rfl
   simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add, map_add,
-    End_apply_pow_succ, pow_zero, Module.End.one_apply, h5x]
+    End_apply_pow_succ, pow_zero, one_apply_eq_self, h5x]
   simp only [pow_one]
   abel
 
@@ -63,17 +63,17 @@ theorem cover_lin (β : V →ₗ[ZMod 2] V →ₗ[ZMod 2] ZMod 2)
     intro x
     have h5x : (σ ^ 5) x = x := by rw [h5]; rfl
     have e : ∀ i : ℕ, (σ ^ i) (σ x) = (σ ^ (i + 1)) x := fun i => by
-      rw [pow_succ, Module.End.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp]
     rw [hTapp, hTapp]
     simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add, e,
-      pow_zero, Module.End.one_apply, h5x]
+      pow_zero, one_apply_eq_self, h5x]
     simp only [pow_one]
     abel
   have hTσpow : ∀ (i : ℕ) x, T ((σ ^ i) x) = T x := by
     intro i
     induction i with
     | zero => intro x; rfl
-    | succ i ih => intro x; rw [pow_succ', Module.End.mul_apply, hTσ, ih]
+    | succ i ih => intro x; rw [pow_succ', mul_apply_eq_comp, hTσ, ih]
   have hker : ∀ x, T (x - T x) = 0 := fun x => by rw [map_sub, hTT, sub_self]
   have hinv : ∀ (i : ℕ) x y, β ((σ ^ i) x) ((σ ^ i) y) = β x y := by
     intro i
@@ -102,9 +102,9 @@ theorem cover_lin (β : V →ₗ[ZMod 2] V →ₗ[ZMod 2] ZMod 2)
     intro i j
     have h1 := hinv (4 * j) ((σ ^ i) d) ((σ ^ j) t)
     have e1 : (σ ^ (4 * j)) ((σ ^ i) d) = (σ ^ (4 * j + i)) d := by
-      rw [pow_add, Module.End.mul_apply]
+      rw [pow_add, mul_apply_eq_comp]
     have e2 : (σ ^ (4 * j)) ((σ ^ j) t) = t := by
-      rw [← Module.End.mul_apply, ← pow_add]
+      rw [← mul_apply_eq_comp, ← pow_add]
       have h4 : 4 * j + j = 5 * j := by ring
       rw [h4, pow_mul, h5, one_pow]
       rfl

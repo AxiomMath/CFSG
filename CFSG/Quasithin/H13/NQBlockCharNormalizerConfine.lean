@@ -210,7 +210,7 @@ theorem normal_of_linear_three_escape (hPLU : PrimeLinearThreeAmbientPlane)
   have hβX : ((X.subgroupOf KC).map ((QuotientGroup.mk' (center (↥KC ⧸ CFSG.pCore 2 ↥KC))).comp
       (QuotientGroup.mk' (CFSG.pCore 2 ↥KC)))).map β.toMonoidHom = projElationSubgroup V := by
     rw [hβ, hmap, radU_eq_elationSubgroup hp hp5 hF' V hV]
-    try rfl
+    rfl
   obtain ⟨-, -, -, -, -, -, -, -, -, hQ2⟩ :=
     NQTerm.prime_linear_three_unipotent_plane_normalizes_no_two_subgroup hp hp5 hF' V hV
   let ψ₀ : ↥(normalizer (KC : Set G)) →* MulAut (projectiveSL 3 F) :=

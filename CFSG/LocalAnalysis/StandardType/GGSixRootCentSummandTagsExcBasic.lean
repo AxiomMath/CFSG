@@ -49,13 +49,12 @@ theorem ggRCQL_range_inf_centralizer {C : Type*} [Group C] {φ : C →* G}
   apply le_antisymm
   · rintro _ ⟨⟨s, rfl⟩, hs⟩
     refine ⟨s, ?_, rfl⟩
-    have hs2 : φ s * φ z = φ z * φ s := Subgroup.mem_centralizer_singleton_iff.mp hs
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    exact hφ (by rw [map_mul, map_mul, hs2])
+    exact (Subgroup.mem_centralizer_singleton_iff.mp hs).of_map hφ
   · rintro _ ⟨s, hs, rfl⟩
-    have hs2 : s * z = z * s := Subgroup.mem_centralizer_singleton_iff.mp hs
     refine Subgroup.mem_inf.mpr ⟨⟨s, rfl⟩, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, hs2, map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp hs).map φ
 
 theorem ggRootCentDerivedAt_of_sup_eq [Finite G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {G₀ : Subgroup G} {r : G} {Q L : Subgroup G} (hQ2 : IsPGroup 2 Q)

@@ -15,7 +15,7 @@ theorem coord_eq_zero_of_row {n : ℕ} (A : Matrix (Fin n) (Fin n) (ZMod 2))
     (hrow : ∀ m, A r m = (1 : Matrix (Fin n) (Fin n) (ZMod 2)) r m + if m = k then 1 else 0) :
     x k = 0 := by
   have h := congrFun hx r
-  simp only [mulVec, dotProduct, hrow, add_mul, Finset.sum_add_distrib, one_apply, ite_mul,
+  simp only [mulVec, dotProduct, hrow, add_mul, Finset.sum_add_distrib, Matrix.one_apply, ite_mul,
     one_mul, zero_mul, Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, ite_true] at h
   exact add_eq_left.mp h
 

@@ -157,10 +157,10 @@ variable {E : Type*} [Group E] [Finite E]
 theorem mem_commutator_of_mem_center (hE : Subgroup.closure {x : E | Odd (orderOf x)} = ⊤)
     {T : Subgroup E} (hT : IsPGroup 2 T) (hodd : Odd T.index) {c : E}
     (hc : c ∈ Subgroup.center E) (hcT : c ∈ T) : c ∈ ⁅T, T⁆ := by
-  have hA : IsPGroup 2 (Abelianization T) :=
-    hT.of_surjective Abelianization.of (fun q => QuotientGroup.mk_surjective q)
+  have hA : IsPGroup 2 (Group.Abelianization T) :=
+    hT.of_surjective Group.Abelianization.of (fun q => QuotientGroup.mk_surjective q)
   obtain ⟨V, hV⟩ := CFSG.Semidihedral.CentralTransferSplitting.exists_normalized_transfer 2 T hA
-    (Nat.coprime_two_left.2 hodd) Abelianization.of
+    (Nat.coprime_two_left.2 hodd) Group.Abelianization.of
   have hV1 : ∀ g, V g = 1 := by
     have hle : Subgroup.closure {x : E | Odd (orderOf x)} ≤ V.ker := by
       rw [Subgroup.closure_le]
@@ -175,7 +175,7 @@ theorem mem_commutator_of_mem_center (hE : Subgroup.closure {x : E | Odd (orderO
     rw [hE] at hle
     exact fun g => hle (Subgroup.mem_top g)
   have h1 : (⟨c, hcT⟩ : T) ∈ commutator T := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker, ← hV c hcT hc, hV1]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker, ← hV c hcT hc, hV1]
   rw [← Subgroup.map_subtype_commutator]
   exact ⟨_, h1, rfl⟩
 

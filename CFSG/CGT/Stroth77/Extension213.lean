@@ -88,8 +88,8 @@ theorem profile2_t120 (h : 3 ≤ s + 3) :
   all_goals simp only [t120_uv_eq3, t120_t_eq3, t120_u_eq3, t120_ρ_eq3]
   · refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
     first
-    | (apply odd_of_cast_two; simp [Type120.uvM, Type120.uvA, Type120.tM, Type120.ρM, ofCols_apply,
-        hi, hF]; try decide)
+    | (apply odd_of_cast_two; simp +decide [Type120.uvM, Type120.uvA, Type120.tM, Type120.ρM,
+        ofCols_apply, hi, hF])
     | (apply even_of_cast_two; simp [Type120.uvM, Type120.uvA, Type120.tM, Type120.ρM,
         ofCols_apply, hi, hF]; decide)
   · refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>

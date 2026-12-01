@@ -76,7 +76,7 @@ theorem rightConjugate_eq_of_fusionModel_odd {T : Subgroup Ω} (hD : FusionModel
       refine hdvd.trans (card_dvd_of_le ?_)
       rintro _ ⟨n, hn, rfl⟩
       refine ⟨hφT ⟨n, rfl⟩, mem_centralizer_singleton_iff.mpr ?_⟩
-      rw [← map_mul, ← map_mul]
+      rw [commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext (mem_centralizer_singleton_iff.mp (mem_subgroupOf.mp hn))
     ·
@@ -87,7 +87,7 @@ theorem rightConjugate_eq_of_fusionModel_odd {T : Subgroup Ω} (hD : FusionModel
       · rintro _ ⟨n, hn, rfl⟩
         replace hn : (n : G) ∈ N' := hn
         refine ⟨hφ.map_mem _ (hN'le hn).1, mem_centralizer_singleton_iff.mpr ?_⟩
-        rw [← map_mul, ← map_mul]
+        rw [commute_iff_eq, ← map_mul, ← map_mul]
         congr 1
         exact Subtype.ext (mem_centralizer_singleton_iff.mp (hN'le hn).2)
       · intro y hy
@@ -146,7 +146,7 @@ theorem rightConjugate_eq_of_fusionModel_odd {T : Subgroup Ω} (hD : FusionModel
     intro x hx
     rw [mem_rightConjugate_iff] at hx
     have h1 := mem_centralizer_singleton_iff.mp (hPt' hx)
-    rw [mem_centralizer_singleton_iff]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq]
     have e : x * z = g⁻¹ * ((g * x * g⁻¹) * t) * g := by rw [ht]; group
     have e' : z * x = g⁻¹ * (t * (g * x * g⁻¹)) * g := by rw [ht]; group
     rw [e, e', h1]

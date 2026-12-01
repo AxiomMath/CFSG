@@ -49,14 +49,14 @@ theorem psl35_graph_fixed_order_four {F : Type} [Field F] [Fintype F] (hF : Fint
     have e16' : (2 : F) * (2 * (2 * 2)) = 1 := by linear_combination 3 * h5
     have e81' : (3 : F) * (3 * (3 * 3)) = 1 := by linear_combination 16 * h5
     fin_cases i
-    · simp [pow_succ, Module.End.mul_apply, hL0, smul_smul, e16']
-    · simp [pow_succ, Module.End.mul_apply, hL1, smul_smul, e81']
-    · simp [pow_succ, Module.End.mul_apply, hL2]
+    · simp [pow_succ, hL0, smul_smul, e16']
+    · simp [pow_succ, hL1, smul_smul, e81']
+    · simp [pow_succ, hL2]
   have hL22 : (L ^ 2) (b 0) = (4 : F) • b 0 := by
-    rw [pow_two, Module.End.mul_apply, hL0, map_smul, hL0, smul_smul]
+    rw [pow_two, mul_apply_eq_comp, hL0, map_smul, hL0, smul_smul]
     norm_num
   have hL2b : (L ^ 2) (b 2) = b 2 := by
-    rw [pow_two, Module.End.mul_apply, hL2, hL2]
+    rw [pow_two, mul_apply_eq_comp, hL2, hL2]
   have hpow : ∀ n : ℕ, Y ^ n = LinearMap.toMatrix' (L ^ n) := by
     intro n
     induction n with

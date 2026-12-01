@@ -112,7 +112,7 @@ private theorem exists_neg_vector (hC : TauCeti.IsFiniteType C) (t : (coxeterMat
   have hzv : (⟨toRat z, hzK⟩ : negKer hC t) ≠ 0 := by
     intro h
     exact hz0 (congrArg Subtype.val h)
-  have hspan0 := (finrank_eq_one_iff_of_nonzero' (K := ℚ) (V := negKer hC t)
+  have hspan0 := (finrank_eq_one_iff_of_ne_zero' (K := ℚ) (V := negKer hC t)
     ⟨toRat z, hzK⟩ hzv).mp hdim'
   have hspan : ∀ w : ι → ℚ, w ∈ negKer hC t → ∃ c : ℚ, w = c • toRat z := by
     intro w hw
@@ -135,7 +135,7 @@ private theorem toRat_weylAction_reflection (hC : TauCeti.IsFiniteType C)
   have hx' : toRat x ≠ 0 := fun h => hx0 (toRat_injective (by rw [h, map_zero]))
   have hBxx : form hC (toRat x) (toRat x) ≠ 0 := (form_pos hC hx').ne'
   have htt : weylAction hC t (weylAction hC t v) = v := by
-    rw [← weylAction_mul_apply, ht, map_one, Module.End.one_apply]
+    rw [← weylAction_mul_apply, ht, map_one, one_apply_eq_self]
   let d : ι → ℚ := toRat v - toRat (weylAction hC t v)
   have hdK : d ∈ negKer hC t := by
     rw [mem_negKer_iff]
@@ -344,7 +344,7 @@ private theorem false_of_no_root_smul (hC : TauCeti.IsFiniteType C)
         _ = u⁻¹ * 1 * u := by rw [h]
         _ = 1 := by group
     have hxneg : x = -x := by
-      rw [← htx, ht1, map_one, Module.End.one_apply]
+      rw [← htx, ht1, map_one, one_apply_eq_self]
     have h2 : x + x = 0 := eq_neg_iff_add_eq_zero.mp hxneg
     have hz : toRat x = 0 := by
       have h3 : (2 : ℚ) • toRat x = 0 := by

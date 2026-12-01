@@ -202,9 +202,8 @@ theorem exists_perfect_cent (hK : Ivk93KindM12) (hM : M12Facts) {z : G} {S : Sub
   have hPJc : PJ ≤ centralizer ({ξ} : Set ↥J) := by
     rintro _ ⟨g, hg, rfl⟩
     have h1 := Subgroup.mem_centralizer_singleton_iff.1 (hPc hg)
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    have h' := congrArg eJ.symm h1
-    simpa using h'
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+    simpa using congrArg eJ.symm ((commute_iff_eq _ _).mp h1)
   have hPJp : ⁅PJ, PJ⁆ = PJ := by rw [hPJ, ← Subgroup.map_commutator, hPp]
   have hPJn : PJ ≠ ⊥ := fun h =>
     hPn ((Subgroup.map_eq_bot_iff_of_injective _ eJ.symm.injective).1 h)

@@ -78,7 +78,7 @@ theorem exists_fixed_gram_basis (h : UnitaryFieldData 2 f K) {C : GL (Fin n) K}
     obtain ⟨b, hb⟩ := exists_orthonormal_basis_of_charTwo hsq hBsymm hBnd (Or.inr hx)
     refine ⟨b.reindex (finCongr hfin), 1, isPrimeFormGram_one, fun i j => ?_,
       Or.inl ⟨Units.val_one, halt⟩⟩
-    rw [Basis.reindex_apply, Basis.reindex_apply, ← hBapply, hb, Units.val_one, one_apply]
+    rw [Basis.reindex_apply, Basis.reindex_apply, ← hBapply, hb, Units.val_one, Matrix.one_apply]
     simp only [(finCongr hfin).symm.injective.eq_iff]
     split_ifs <;> rfl
 

@@ -124,7 +124,7 @@ theorem OrthNormData.block_le_rank2 (hr : 4 ≤ Φ.r) {I : Finset (Fin Φ.r)} (h
         intro w
         funext j
         simp [diagHom_apply, hvdef]
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, suEndN_apply, suEndN_apply, smul_def,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, suEndN_apply, suEndN_apply, smul_def,
         smul_def, hD, hD]
       exact (congrFun (key u) i).symm
     have h2 := ggSu_range_le_ggOTwoPrime qTwoD_card_gf4 (by omega : 2 ≤ J.card)

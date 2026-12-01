@@ -23,7 +23,7 @@ instance chiefQuot_normal (X Y : Subgroup G) [X.Normal] [Y.Normal] : (chiefQuot 
 theorem chiefConj_mk (X Y : Subgroup G) [X.Normal] [Y.Normal] (g x : G) (hx : x ∈ X) :
     chiefConj X Y g ⟨QuotientGroup.mk' Y x, Subgroup.mem_map_of_mem _ hx⟩ =
       ⟨QuotientGroup.mk' Y (g * x * g⁻¹),
-        Subgroup.mem_map_of_mem _ (Subgroup.Normal.conj_mem inferInstance x hx g)⟩ := by
+        Subgroup.mem_map_of_mem _ ((inferInstance : X.Normal).conj_mem x hx g)⟩ := by
   apply Subtype.ext
   change ((MulAut.conjNormal (QuotientGroup.mk' Y g))
     ⟨QuotientGroup.mk' Y x, Subgroup.mem_map_of_mem _ hx⟩ : G ⧸ Y) =
@@ -55,7 +55,7 @@ theorem solvable_chief_factor_module [Finite G] (hG : Group.IsSolvable G) {X Y :
             (∀ (g x : G) (hx : x ∈ X),
               ρ g (Additive.ofMul ⟨QuotientGroup.mk' Y x, Subgroup.mem_map_of_mem _ hx⟩) =
                 Additive.ofMul ⟨QuotientGroup.mk' Y (g * x * g⁻¹),
-                  Subgroup.mem_map_of_mem _ (Subgroup.Normal.conj_mem inferInstance x hx g)⟩) ∧
+                  Subgroup.mem_map_of_mem _ ((inferInstance : X.Normal).conj_mem x hx g)⟩) ∧
             (∀ W : Submodule (ZMod p) (Additive (chiefQuot X Y)),
               (∀ g : G, ∀ w ∈ W, ρ g w ∈ W) → W = ⊥ ∨ W = ⊤) ∧
             ∀ L : Subgroup G, (∀ g ∈ L, ρ g = 1) ↔ ⁅L, X⁆ ≤ Y := by
@@ -148,7 +148,7 @@ theorem solvable_chief_factor_module [Finite G] (hG : Group.IsSolvable G) {X Y :
       intro g hg x hx
       have h := congrArg (fun f => f (Additive.ofMul
         (⟨QuotientGroup.mk' Y x, Subgroup.mem_map_of_mem _ hx⟩ : U))) (hL g hg)
-      simp only [hρ, toMul_ofMul, LinearEquiv.coe_one, id_eq] at h
+      simp only [hρ, toMul_ofMul, FunLike.coe_one_eq_id, id_eq] at h
       have h' := congrArg Subtype.val (Additive.ofMul.injective h)
       change QuotientGroup.mk' Y (g * x * g⁻¹) = QuotientGroup.mk' Y x at h'
       rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at h'
@@ -156,11 +156,11 @@ theorem solvable_chief_factor_module [Finite G] (hG : Group.IsSolvable G) {X Y :
         rw [commutatorElement_def]
         group
       rw [h2]
-      exact inv_mem (Subgroup.Normal.conj_mem inferInstance _ h' x)
+      exact inv_mem ((inferInstance : Y.Normal).conj_mem _ h' x)
     · intro hLX g hg
       refine LinearEquiv.ext fun a => ?_
       obtain ⟨⟨_, x, hx, rfl⟩, rfl⟩ : ∃ u : U, Additive.ofMul u = a := ⟨Additive.toMul a, rfl⟩
-      rw [hρ, toMul_ofMul, LinearEquiv.coe_one, id, chiefConj_mk X Y g x hx]
+      rw [hρ, toMul_ofMul, FunLike.coe_one_eq_id, id, chiefConj_mk X Y g x hx]
       congr 2
       have hc' : ⁅g, x⁆ ∈ Y := (Subgroup.commutator_le.mp hLX) g hg x hx
       rw [show g * x * g⁻¹ = ⁅g, x⁆ * x by rw [commutatorElement_def]; group, map_mul,

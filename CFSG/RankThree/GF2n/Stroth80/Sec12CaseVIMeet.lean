@@ -54,7 +54,7 @@ theorem caseVIMeet_of_coord {n : ℕ} (hcB : Ctx M Q Z B) (hw : Width Q Z n) (hn
         ⟨p, hLH p.2⟩ * ⟨(p : G)⁻¹ * (g : G) * (p : G), hSH hmem⟩ :=
       Subtype.ext (by simp [mul_assoc])
     show φ ⟨g, _⟩ (φ ⟨p, _⟩ e) = φ ⟨p, _⟩ (φ ⟨_, _⟩ e)
-    rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← map_mul, ← map_mul, key]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, key]
   have hdich : ∀ p : ↥(LB M Q B), C.Preserves (T p) ∨ C.Swaps (T p) := fun p =>
     C.preserves_or_swaps hn3 hrange (T p) (hTnorm p)
   have hpresQ : ∀ p : ↥(LB M Q B), C.Preserves (T p) → (p : G) ∈ Q := by

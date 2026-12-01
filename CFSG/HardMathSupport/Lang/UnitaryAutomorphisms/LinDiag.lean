@@ -45,7 +45,7 @@ theorem exists_eigenbasis_of_pow_three {ζ : K} (hζ : IsPrimitiveRoot ζ 3)
     have hne : b₀ (e₀.symm j) ≠ 0 := b₀.ne_zero _
     have hev : g.HasEigenvector (e₀.symm j).1 (b₀ (e₀.symm j)) := ⟨hmem j, hne⟩
     have h1 := hev.pow_apply 3
-    rw [hg3, Module.End.one_apply] at h1
+    rw [hg3, one_apply_eq_self] at h1
     have h2 : ((e₀.symm j).1 ^ 3 - 1) • b₀ (e₀.symm j) = 0 := by
       rw [sub_smul, ← h1, one_smul, sub_self]
     exact sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right hne)

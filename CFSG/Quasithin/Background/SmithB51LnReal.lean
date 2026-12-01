@@ -215,10 +215,10 @@ theorem RealM.rkIdx_fixV_autSec [Finite V] (h : RealM L W Y π M) {B : Subgroup 
   have h1 := rk_add_rkIdx (fixV (autSec B W Y))
   have h2 : rk (fixV (autSec B W Y)) = finrank (ZMod 2) (fixM M (pre π B)) := by
     unfold rk
-    rw [h.card_fixV_autSec hBL, padicValNat.prime_pow]
+    rw [h.card_fixV_autSec hBL, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have h3 : rk (Sec W Y) = n := by
     unfold rk
-    rw [h.card_sec, padicValNat.prime_pow]
+    rw [h.card_sec, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   omega
 
 theorem RealM.commN_le_fixN (h : RealM L W Y π mat) {B : Subgroup (MulAut V)}

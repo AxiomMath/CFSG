@@ -141,7 +141,7 @@ private theorem ggK1Dn_scalarUnit_central {E M : Type} [Field E] [AddCommGroup M
   apply Units.ext
   ext v
   simp only [Units.val_mul, ggK1Dn_scalarUnit, Algebra.algebraMap_eq_smul_one',
-    LinearMap.smul_apply, Module.End.mul_apply, Module.End.one_apply, map_smul]
+    LinearMap.smul_apply, mul_apply_eq_comp, one_apply_eq_self, map_smul]
 
 private theorem ggK1Dn_scalarUnit_mem_unitary {E M : Type} [Field E] [AddCommGroup M]
     [Module E M] {σ : E →+* E} {B : M →ₛₗ[σ] M →ₗ[E] E}
@@ -151,7 +151,7 @@ private theorem ggK1Dn_scalarUnit_mem_unitary {E M : Type} [Field E] [AddCommGro
   rw [CFSG.LocalAnalysis.ComponentInitial.mem_sesqUnitaryGroup]
   intro v w
   simp only [ggK1Dn_scalarUnit, Algebra.algebraMap_eq_smul_one', LinearMap.smul_apply,
-    Module.End.one_apply]
+    one_apply_eq_self]
   rw [map_smulₛₗ, map_smulₛₗ]
   simp only [RingHom.id_apply, smul_eq_mul]
   rw [show σ (c:E) = (c:E)⁻¹ from eq_inv_of_mul_eq_one_left hc]

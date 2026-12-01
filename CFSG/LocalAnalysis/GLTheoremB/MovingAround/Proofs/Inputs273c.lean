@@ -721,7 +721,7 @@ theorem eq_one_of_fixes_centralizer_Pv (σ : MulAut ↥Pv) (hσ2 : σ ^ 2 = 1) {
       σ c ∈ Subgroup.centralizer ({onSevenX0} : Set ↥Pv) := by
     intro c hc
     rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
-    rw [← hσx, ← map_mul, ← map_mul, hc]
+    simpa [hσx] using hc.map σ
   have hσF : ∀ f ∈ F, σ f ∈ F := by
     have hle := le_of_isPGroup_of_normal_full (p := 7) (K := Subgroup.centralizer ({onSevenX0} : Set ↥Pv))
       (T := F) (X := F.map σ.toMonoidHom) hFC hFn

@@ -145,7 +145,7 @@ theorem invariant_subspace_eq_bot_or_top {p r : ℕ} [hp : Fact p.Prime] [hr : F
     | zero => intro w; simp
     | succ n ih =>
       intro w
-      rw [pow_succ, pow_succ, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp]
       rw [ih]
       rfl
   have hcWpow : ∃ k : ℕ, cW ^ (r ^ k) = 1 := by

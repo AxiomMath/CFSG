@@ -234,7 +234,7 @@ theorem card_filter_range (n : Nat) (p : Nat → Bool) :
 
 theorem len_ok : lenOK = true := by
   rw [lenOK, lenOKg, tabs_eq, tabsL_length]
-  all_goals rfl
+  rfl
 
 theorem nodup_ok : nodupOK = true := by
   unfold nodupOK

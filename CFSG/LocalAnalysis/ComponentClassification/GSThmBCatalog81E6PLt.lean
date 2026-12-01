@@ -69,12 +69,12 @@ end Twist
 
 theorem derivedSeries_three_le_projectiveSL_n {n : ℕ} (hn : 3 ≤ n) {k : Type*} [Field k]
     [Finite k] :
-    derivedSeries (MulAut (projectiveSL n k)) 3 ≤
+    Subgroup.derivedSeries (MulAut (projectiveSL n k)) 3 ≤
       (MulAut.conj : projectiveSL n k →* MulAut (projectiveSL n k)).range := by
   have hR := (automorphism_generation (K := k) (n := n) hn).1
   have h := (standard_outer_quotients (K := k) (n := n)).2.2.2.2.2.2.2.2.2
   rw [hR] at h
-  simpa only [derivedSeries_succ, derivedSeries_zero] using h
+  simpa only [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero] using h
 
 theorem v2_cube_sub_one {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) :
     padicValNat 2 (q ^ 3 - 1) = padicValNat 2 (q - 1) := by
@@ -86,7 +86,13 @@ theorem v2_cube_sub_one {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) :
   have hodd : Odd (q ^ 2 + q + 1) := by
     obtain ⟨k, rfl⟩ := hq
     exact ⟨2 * k * k + 3 * k + 1, by ring⟩
-  rw [h1, padicValNat.mul (by omega) (by positivity), v2_odd hodd, add_zero]
+  have h0 : q - 1 ≠ 0 := by omega
+  have hp : q ^ 2 + q + 1 ≠ 0 := by positivity
+  have hv2 : multiplicity 2 (q ^ 2 + q + 1) = 0 := by
+    simpa only [Nat.padicValNat_def] using v2_odd hodd
+  simp only [Nat.padicValNat_def]
+  rw [h1, Nat.multiplicity_mul (p := 2) (a := q - 1) (b := q ^ 2 + q + 1) h0 hp, hv2,
+    add_zero]
 
 theorem ordA_three_mul (q : ℕ) (hq : 1 ≤ q) :
     Open.ordA 3 q * Nat.gcd 4 (q - 1) = q ^ 6 * ((q ^ 2 - 1) * (q ^ 3 - 1) * (q ^ 4 - 1)) := by
@@ -127,11 +133,23 @@ theorem v2_ordA_three {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) (h8 : q % 8 ≠ 1) 
     intro h
     rw [h, zero_mul] at hx
     exact Nat.mul_ne_zero (by positivity) (Nat.mul_ne_zero (Nat.mul_ne_zero h2 h3) h4) hx.symm
+  have hv2q : multiplicity 2 q = 0 := by
+    simpa only [Nat.padicValNat_def] using v2_odd hq
+  have hv2cube : multiplicity 2 (q ^ 3 - 1) = multiplicity 2 (q - 1) := by
+    simpa only [Nat.padicValNat_def] using v2_cube_sub_one hq hq3
+  have hv2four : multiplicity 2 (q ^ 4 - 1) = multiplicity 2 (q ^ 2 - 1) + 1 := by
+    simpa only [Nat.padicValNat_def] using v2_four hq hq3
   have hv := congrArg (padicValNat 2) hx
-  rw [padicValNat.mul hx0 hg0, padicValNat.mul (by positivity)
-      (Nat.mul_ne_zero (Nat.mul_ne_zero h2 h3) h4), padicValNat.pow, v2_odd hq, mul_zero,
-    zero_add, padicValNat.mul (Nat.mul_ne_zero h2 h3) h4, padicValNat.mul h2 h3,
-    v2_cube_sub_one hq hq3, v2_four hq hq3] at hv
+  simp only [Nat.padicValNat_def] at hv ⊢
+  rw [Nat.multiplicity_mul (p := 2) (a := Open.ordA 3 q) (b := Nat.gcd 4 (q - 1)) hx0 hg0,
+    Nat.multiplicity_mul (p := 2) (a := q ^ 6)
+      (b := (q ^ 2 - 1) * (q ^ 3 - 1) * (q ^ 4 - 1)) (by positivity)
+      (Nat.mul_ne_zero (Nat.mul_ne_zero h2 h3) h4),
+    Nat.multiplicity_pow (p := 2) (a := q) (n := 6), hv2q, mul_zero, zero_add,
+    Nat.multiplicity_mul (p := 2) (a := (q ^ 2 - 1) * (q ^ 3 - 1)) (b := q ^ 4 - 1)
+      (Nat.mul_ne_zero h2 h3) h4,
+    Nat.multiplicity_mul (p := 2) (a := q ^ 2 - 1) (b := q ^ 3 - 1) h2 h3, hv2cube,
+    hv2four] at hv
   obtain ⟨k, rfl⟩ := hq
   rcases (show k % 2 = 1 ∨ k % 4 = 2 by omega) with hk | hk
   ·
@@ -140,26 +158,38 @@ theorem v2_ordA_three {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) (h8 : q % 8 ≠ 1) 
     have hg : Nat.gcd 4 (2 * (2 * j + 1) + 1 - 1) = 2 := by
       rw [hq1, show (4 : ℕ) = 2 * 2 by rfl, Nat.gcd_mul_left,
         Nat.Coprime.gcd_eq_one (Nat.coprime_two_left.mpr ⟨j, rfl⟩)]
-    have hv1 : padicValNat 2 (2 * (2 * j + 1) + 1 - 1) = 1 := by
-      rw [hq1, padicValNat.mul (by norm_num) (by omega), padicValNat.self (by norm_num),
-        v2_odd ⟨j, rfl⟩]
-    rw [hg, hv1, padicValNat.self (by norm_num)] at hv
+    have hodd : multiplicity 2 (2 * j + 1) = 0 := by
+      simpa only [Nat.padicValNat_def] using v2_odd (q := 2 * j + 1) ⟨j, rfl⟩
+    have hv1 : multiplicity 2 (2 * (2 * j + 1) + 1 - 1) = 1 := by
+      rw [hq1, Nat.multiplicity_mul (p := 2) (a := 2) (b := 2 * j + 1) (by norm_num)
+          (by omega),
+        Nat.multiplicity_self (p := 2) (by norm_num), hodd]
+    rw [hg, hv1, Nat.multiplicity_self (p := 2) (by norm_num)] at hv
     omega
   ·
     obtain ⟨j, rfl⟩ : ∃ j, k = 4 * j + 2 := ⟨k / 4, by omega⟩
-    have h4' : padicValNat 2 4 = 2 := by
-      rw [show (4 : ℕ) = 2 ^ 2 by rfl, padicValNat.prime_pow]
+    have h4' : multiplicity 2 4 = 2 := by
+      rw [show (4 : ℕ) = 2 ^ 2 by rfl, Nat.multiplicity_prime_pow (p := 2) (n := 2)]
     have hq1 : 2 * (4 * j + 2) + 1 - 1 = 4 * (2 * j + 1) := by omega
     have hg : Nat.gcd 4 (2 * (4 * j + 2) + 1 - 1) = 4 := by
       rw [hq1]
       exact Nat.gcd_mul_right_right _ 4
-    have hv1 : padicValNat 2 (2 * (4 * j + 2) + 1 - 1) = 2 := by
-      rw [hq1, padicValNat.mul (by norm_num) (by omega), v2_odd ⟨j, rfl⟩, h4']
-    have hn : padicValNat 2 ((2 * (4 * j + 2) + 1) ^ 2 - 1) = 3 := by
-      rw [show (2 * (4 * j + 2) + 1) ^ 2 - 1 = 8 * ((2 * j + 1) * (4 * j + 3)) by ring_nf; omega,
-        padicValNat.mul (by norm_num) (by positivity), show (8 : ℕ) = 2 ^ 3 by rfl,
-        padicValNat.prime_pow,
-        v2_odd (q := (2 * j + 1) * (4 * j + 3)) (Nat.odd_mul.mpr ⟨⟨j, rfl⟩, ⟨2 * j + 1, by ring⟩⟩)]
+    have hodd : multiplicity 2 (2 * j + 1) = 0 := by
+      simpa only [Nat.padicValNat_def] using v2_odd (q := 2 * j + 1) ⟨j, rfl⟩
+    have hv1 : multiplicity 2 (2 * (4 * j + 2) + 1 - 1) = 2 := by
+      rw [hq1, Nat.multiplicity_mul (p := 2) (a := 4) (b := 2 * j + 1) (by norm_num)
+          (by omega),
+        hodd, h4']
+    have hoddmul : multiplicity 2 ((2 * j + 1) * (4 * j + 3)) = 0 := by
+      simpa only [Nat.padicValNat_def] using
+        v2_odd (q := (2 * j + 1) * (4 * j + 3))
+          (Nat.odd_mul.mpr ⟨⟨j, rfl⟩, ⟨2 * j + 1, by ring⟩⟩)
+    have hn : multiplicity 2 ((2 * (4 * j + 2) + 1) ^ 2 - 1) = 3 := by
+      rw [show (2 * (4 * j + 2) + 1) ^ 2 - 1 = 8 * ((2 * j + 1) * (4 * j + 3)) by
+          ring_nf; omega,
+        Nat.multiplicity_mul (p := 2) (a := 8) (b := (2 * j + 1) * (4 * j + 3))
+          (by norm_num) (by positivity),
+        show (8 : ℕ) = 2 ^ 3 by rfl, Nat.multiplicity_prime_pow (p := 2) (n := 3), hoddmul]
     rw [hg, hv1, h4', hn] at hv
     rw [hn]
     omega

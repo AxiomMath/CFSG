@@ -143,7 +143,7 @@ theorem oddCent_bot_of_surj_simple [IsSimpleGroup M] (f : X →* M) (hf : Functi
         have hoC : o ∈ Subgroup.centralizer ({w} : Set X) := hoH.1
         have h1 := Subgroup.mem_centralizer_singleton_iff.mp hoC
         refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-        rw [← map_mul, ← map_mul, h1]
+        exact h1.map f
       · intro m hm
         have hm' : m * f w = f w * m := Subgroup.mem_centralizer_singleton_iff.mp hm
         have hmY : m ∈ Y₀.map f := by rw [htop]; trivial

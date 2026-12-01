@@ -142,7 +142,7 @@ private theorem coset_inf_centralizer {G : Type*} [Group G] {N : Subgroup G} {f�
     have h3 : Commute ((g * n₀)⁻¹ * f₂ * (g * n₀)) f₁ := h2.mul_left hx₀comm
     have h4 : Commute ((g * n₀)⁻¹ * f₂ * (g * n₀) * f₂⁻¹) f₁ :=
       h3.mul_left hcomm.inv_left
-    simpa only [mul_assoc] using h4.eq
+    simpa only [mul_assoc] using h4
 
 private theorem exists_fixed_mem_coset_of_fixed_pow
     {G : Type*} [Group G] {N : Subgroup G} {f f₁ f₂ g n₀ n' : G} {p k m : ℕ}

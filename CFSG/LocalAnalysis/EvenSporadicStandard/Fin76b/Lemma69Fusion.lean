@@ -25,8 +25,8 @@ theorem mk_mem_of_mem_commutator {K : Type*} [Group K] {N : Subgroup K} [N.Norma
     {H : Subgroup (K ⧸ N)} (hidx : H.index = 2) {d : K} (hd : d ∈ _root_.commutator K) :
     (QuotientGroup.mk d : K ⧸ N) ∈ H := by
   apply commutator_le_of_index_two hidx
-  have := map_derivedSeries_le_derivedSeries (QuotientGroup.mk' N) 1
-  rw [derivedSeries_one, derivedSeries_one] at this
+  have := Subgroup.map_derivedSeries_le_derivedSeries (QuotientGroup.mk' N) 1
+  rw [Subgroup.derivedSeries_one, Subgroup.derivedSeries_one] at this
   exact this ⟨d, hd, rfl⟩
 
 section Wreath

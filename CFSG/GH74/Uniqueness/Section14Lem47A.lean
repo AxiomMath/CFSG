@@ -156,7 +156,7 @@ theorem complement_exists {y : X} (hyJ : y ∈ J) (hyp : (orderOf y).Prime)
   obtain ⟨A, hA⟩ : ∃ A : Subgroup X, A = centralizer ({x₁ * y₁} : Set X) ⊓ S2 := ⟨_, rfl⟩
   have hmem : ∀ g : X, g ∈ A ↔ g * (x₁ * y₁) = (x₁ * y₁) * g ∧ g ∈ S2 := by
     intro g
-    rw [hA, mem_inf, mem_centralizer_singleton_iff]
+    rw [hA, mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
   have hAS : A ≤ S2 := fun g hg => ((hmem g).mp hg).2
   have ha₀A : a₀ ∈ A := by
     rw [hA]

@@ -214,7 +214,7 @@ theorem eq_of_apply_aVec_eq_of_inf_commSpaceFixer_eq_bot (S : Setting z E F) {a 
       rhoLin S (y' : Hbar z) (aVec S h.mem_Q)) : y = y' := by
   have hfix : rhoLin S ((y : Hbar z)⁻¹ * (y' : Hbar z)) (aVec S h.mem_Q) =
       aVec S h.mem_Q := by
-    rw [rhoLin_mul, rhoLin_inv, LinearEquiv.mul_apply, ← hval]
+    rw [rhoLin_mul, rhoLin_inv, mul_apply_eq_comp, ← hval]
     simp
   have hy'R : (y : Hbar z)⁻¹ * (y' : Hbar z) ∈ R :=
     R.mul_mem (R.inv_mem y.2) y'.2

@@ -188,7 +188,7 @@ theorem mk_mem_centralizer_iff (hC : CentData z ι) (hz : z ∈ centralizer ({z 
         centralizer ({(QuotientGroup.mk ⟨z, hz⟩ : TwoSec (z * ι τ₀))} :
           Set (TwoSec (z * ι τ₀))) ↔
       c * z * c⁻¹ = z ∨ c * z * c⁻¹ = ι τ₀ := by
-  rw [mem_centralizer_singleton_iff]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq]
   rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq_iff_div_mem]
   have hcoe : (((⟨c, hc⟩ * ⟨z, hz⟩) / (⟨z, hz⟩ * ⟨c, hc⟩) :
       ↥(centralizer ({z * ι τ₀} : Set G))) : G) = c * z * c⁻¹ * z⁻¹ := by

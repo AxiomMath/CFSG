@@ -35,7 +35,7 @@ theorem coord_eq_zero_of_commute_diag {M g : ModGL τ K} (χ : Label τ → K)
       · rw [Finsupp.single_apply, ite_eq_right hca, mul_zero, mul_zero, mul_zero]
   have h1 := congrArg (fun f : ModGL τ K => (f : Module.End K (RootModule τ K))
     (Finsupp.single b 1) a) hMg
-  simp only [Units.val_mul, Module.End.mul_apply] at h1
+  simp only [Units.val_mul, mul_apply_eq_comp] at h1
   rw [hg, map_smul, Finsupp.smul_apply, smul_eq_mul, hdiag] at h1
   have h2 : (χ a - χ b) * (M : Module.End K (RootModule τ K)) (Finsupp.single b 1) a = 0 := by
     rw [sub_mul, h1, sub_self]
@@ -70,7 +70,7 @@ variable {τ : Tag} {K : Type} [Field K]
 theorem SupportedBy.mul {r s : Label τ → Label τ → Prop} {A B : Module.End K (RootModule τ K)}
     (hA : SupportedBy r A) (hB : SupportedBy s B) :
     SupportedBy (fun a b => ∃ x, r a x ∧ s x b) (A * B) := fun a b hab => by
-  rw [Module.End.mul_apply, ← Finsupp.sum_single (B (Finsupp.single b 1)), Finsupp.sum,
+  rw [mul_apply_eq_comp, ← Finsupp.sum_single (B (Finsupp.single b 1)), Finsupp.sum,
     map_sum, Finsupp.finsetSum_apply] at hab
   obtain ⟨c, hc, hc'⟩ := Finset.exists_ne_zero_of_sum_ne_zero hab
   rw [← Finsupp.smul_single_one, map_smul, Finsupp.smul_apply, smul_eq_mul] at hc'
@@ -106,7 +106,7 @@ theorem IsSupp.mul {w w' : WeylGroup τ} {A B : Module.End K (RootModule τ K)} 
 
 theorem isSupp_one : IsSupp (1 : WeylGroup τ) (1 : Module.End K (RootModule τ K)) := by
   intro a b hab
-  rw [Module.End.one_apply, Finsupp.single_apply] at hab
+  rw [one_apply_eq_self, Finsupp.single_apply] at hab
   have hba : b = a := by
     by_contra h
     exact hab (ite_eq_right h)
@@ -439,7 +439,7 @@ theorem SignedLines.mul {g g' : ModGL τ K} {w w' : WeylGroup τ} (h : SignedLin
   have h₁ := h (w' • α) (CFSG.LieType.Chevalley.IsRoot.smul hα w')
   rw [mul_smul]
   rcases h' α hα with e | e <;> rcases h₁ with e' | e' <;>
-    simp [Units.val_mul, Module.End.mul_apply, e, e']
+    simp [Units.val_mul, e, e']
 
 theorem signedLines_weylElt (i : Fin τ.rank) : SignedLines (weylElt τ K i 1) (simple τ i) := by
   intro α hα
@@ -458,8 +458,8 @@ theorem SignedLines.pow {g : ModGL τ K} {w : WeylGroup τ} (h : SignedLines g w
 theorem sq_eq_one_of_signedLines {g : ModGL τ K} (h : SignedLines g 1)
     (hh : ∀ j, (g : Module.End K (RootModule τ K)) (hVec τ K j) = hVec τ K j) : g ^ 2 = 1 := by
   refine Units.ext (rootModule_end_ext (fun j => ?_) fun α hα => ?_)
-  · rw [pow_two, Units.val_mul, Module.End.mul_apply, hh, hh, Units.val_one, Module.End.one_apply]
-  · rw [pow_two, Units.val_mul, Module.End.mul_apply, Units.val_one, Module.End.one_apply]
+  · rw [pow_two, Units.val_mul, mul_apply_eq_comp, hh, hh, Units.val_one, one_apply_eq_self]
+  · rw [pow_two, Units.val_mul, mul_apply_eq_comp, Units.val_one, one_apply_eq_self]
     rcases h α hα with e | e <;> rw [one_smul] at e <;> simp [e]
 
 end Torus
@@ -498,7 +498,7 @@ theorem rootChar_smul_eq_of_commute {τ : Tag} {K : Type} [Field K]
   obtain ⟨c, hcβ⟩ := hn β hβ
   have hwβ := CFSG.LieType.Chevalley.IsRoot.smul hβ w
   have h := congrArg (fun f : ModGL τ K => (f : Module.End K (RootModule τ K)) (rootVec τ K β)) hc
-  simp only [Units.val_mul, Module.End.mul_apply] at h
+  simp only [Units.val_mul, mul_apply_eq_comp] at h
   change rootDiag v ((n : Module.End K (RootModule τ K)) (rootVec τ K β)) =
     (n : Module.End K (RootModule τ K)) (rootDiag v (rootVec τ K β)) at h
   rw [hcβ, map_smul, rootDiag_rootVec v hwβ, rootDiag_rootVec v hβ, map_smul, hcβ, smul_smul,

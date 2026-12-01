@@ -50,7 +50,7 @@ theorem smul01 {v : Fin 24 → ZMod 2} {g : Co1} (hg : g ∈ co1Stab v) {a : Fin
     exact add01 (smul01 hg (hhw w hw)) (hgw w hw)
   one_mem' := by
     refine ⟨one_mem _, fun w _ => Or.inl ?_⟩
-    rw [map_one, Module.End.one_apply]
+    rw [map_one, one_apply_eq_self]
     exact vec_add_self w
   inv_mem' := by
     rintro h ⟨hh, hhw⟩

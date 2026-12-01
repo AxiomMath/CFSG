@@ -79,7 +79,7 @@ theorem mul_tvEnd {H : LinearMap.BilinForm E W} {v : W} {h : Module.End E W}
     have h1 : lam * H v (h u) = H v u := by
       have := hiso v u
       rwa [hv, map_smul, LinearMap.smul_apply, smul_eq_mul] at this
-    simp only [Module.End.mul_apply, rankOne_apply, map_smul, hv, LinearMap.smul_apply, smul_smul]
+    simp only [mul_apply_eq_comp, rankOne_apply, map_smul, hv, LinearMap.smul_apply, smul_smul]
     congr 1
     calc H v u * lam = lam * H v u := mul_comm _ _
       _ = lam * (lam * H v (h u)) := by rw [h1]
@@ -145,7 +145,7 @@ theorem psylowSub_sesqUnitary_alt [FiniteDimensional E W] (hp : p.Prime) {ζ : E
         Module.End E W) (T h v) = v := by
       have := congrArg (fun f : Module.End E W => f v)
         (Units.inv_mul (h : LinearMap.GeneralLinearGroup E W))
-      simp only [Module.End.mul_apply, Module.End.one_apply] at this
+      simp only [mul_apply_eq_comp, one_apply_eq_self] at this
       exact this
     rw [← h2, h1, map_zero]
   have hlam_g : lam g₀' = ξ := by
@@ -167,7 +167,7 @@ theorem psylowSub_sesqUnitary_alt [FiniteDimensional E W] (hp : p.Prime) {ζ : E
     intro h
     obtain ⟨u, hu⟩ := hsep v hv0
     have h1 := congrArg (fun g : LinearMap.GeneralLinearGroup E W => (g : Module.End E W) u) h
-    simp only [val_tvHomSp, tvEnd_apply, Units.val_one, Module.End.one_apply, one_mul] at h1
+    simp only [val_tvHomSp, tvEnd_apply, Units.val_one, one_apply_eq_self, one_mul] at h1
     have h2 : H v u • v = 0 := by
       have := congrArg (fun z => z - u) h1
       simpa using this

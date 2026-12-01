@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S3Eight
 public import CFSG.LargeExtraspecial.Types
+public import TauCeti.LinearAlgebra.BilinearForm.Orthogonal
 
 public section
 
@@ -273,7 +274,7 @@ theorem exists_L0_eq {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * 
       rw [T.cl_conj_of_mem hxQ hyQ'] at hyW
       exact hyW
   · have hfin := LinearMap.BilinForm.IsAlt.finrank_orthogonal_span_pair_add_two
-      T.polarBilin_isAlt T.q_nondegenerate (e := T.cl S.z) (f := T.cl w)
+      T.polarBilin_isAlt (e := T.cl S.z) (f := T.cl w)
       (by rw [polarBilin_apply_apply]; exact hpwz)
     rw [T.finrank_Qt_eq_two_mul_width, S.width_conjBy] at hfin
     have hfin' : finrank (ZMod 2) W + 2 = 2 * S.width := hfin
@@ -295,7 +296,7 @@ theorem exists_L0_eq {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * 
       (T.z_mem_clPre W) ha1 hZ (fun x hx y hy => T.commutator_eq_one_or_z hx.1 hy.1)
       (fun x hx => T.sq_eq_one_or_z hx.1) ?_
     have hfin := LinearMap.BilinForm.IsAlt.finrank_orthogonal_span_pair_add_two
-      T.polarBilin_isAlt T.q_nondegenerate (e := T.cl S.z) (f := T.cl w)
+      T.polarBilin_isAlt (e := T.cl S.z) (f := T.cl w)
       (by rw [polarBilin_apply_apply]; exact hpwz)
     rw [T.finrank_Qt_eq_two_mul_width, S.width_conjBy] at hfin
     have hfin' : finrank (ZMod 2) W + 2 = 2 * S.width := hfin

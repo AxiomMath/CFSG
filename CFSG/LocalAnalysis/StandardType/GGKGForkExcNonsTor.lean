@@ -135,7 +135,7 @@ theorem exists_nons_frame_conj_into_torus {τ : Tag} (hτ : τ = .E7 ∨ τ = .E
   have hMp : ((M.charpoly.eval (Nat.card K : ℤ)).natAbs).factorization p = τ.rank * a := by
     rw [hMfac, Nat.factorization_pow]
     simp only [Finsupp.smul_apply, smul_eq_mul]
-    rw [Nat.factorization_def (Nat.card K + 1) hp, ← ha]
+    rw [Nat.factorization_def (Nat.card K + 1) hp, ← Nat.padicValNat_def, ← ha]
   by_cases hord0 : (Nat.card (adjointGroup τ K)).factorization p ≤ τ.rank * a
   · have hordS : (Nat.card (adjointGroup τ K)).factorization p ≤
         ((M.charpoly.eval (Nat.card K : ℤ)).natAbs).factorization p := by

@@ -20,13 +20,13 @@ variable {F : Type} [Field F] {ε : F} {hε : ε ≠ 0} {h4 : (4 : F) ≠ 0}
     Subgroup (spinGroup (quadPlus 4 F)) where
   carrier := {y | ∀ x ∈ planeA ε hε h4, spinAction (quadPlus 4 F) y x = x}
   mul_mem' {a b} ha hb x hx := by
-    rw [map_mul, LinearEquiv.mul_apply, hb x hx, ha x hx]
+    rw [map_mul, mul_apply_eq_comp, hb x hx, ha x hx]
   one_mem' x _ := by simp
   inv_mem' {a} ha x hx := by
     have := ha x hx
     calc spinAction (quadPlus 4 F) a⁻¹ x = spinAction (quadPlus 4 F) a⁻¹
           (spinAction (quadPlus 4 F) a x) := by rw [this]
-      _ = x := by rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl
+      _ = x := by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl
 
 section Card
 
@@ -148,14 +148,14 @@ theorem exists_tor_zero_mul_fix (hK : Nat.card K = (p ^ f) ^ 2) (hg : GoodFamily
   refine ⟨t, ht, fun x hx => ?_⟩
   obtain ⟨α, β, rfl⟩ := exists_comb_of_mem_planeA h2 hx
   have hinv : ∀ y, spinAction (quadPlus 4 F) t⁻¹ (spinAction (quadPlus 4 F) t y) = y := fun y => by
-    rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
     rfl
   have hA1 : spinAction (quadPlus 4 F) g (vecA1 F) = spinAction (quadPlus 4 F) t (vecA1 F) := by
     rw [hpr, hta]
   have e1 : spinAction (quadPlus 4 F) (t⁻¹ * g) (vecA1 F) = vecA1 F := by
-    rw [map_mul, LinearEquiv.mul_apply, hA1, hinv]
+    rw [map_mul, mul_apply_eq_comp, hA1, hinv]
   have e2 : spinAction (quadPlus 4 F) (t⁻¹ * g) (jOp ε (vecA1 F)) = jOp ε (vecA1 F) := by
-    rw [map_mul, LinearEquiv.mul_apply, hgJ.2 _ (vecA1_mem_planeA ε hε h4), hA1,
+    rw [map_mul, mul_apply_eq_comp, hgJ.2 _ (vecA1_mem_planeA ε hε h4), hA1,
       ← spinAction_comm_jOp_of_mem_range_zero hS htR, hinv]
   rw [map_add, map_smul, map_smul, e1, e2]
 

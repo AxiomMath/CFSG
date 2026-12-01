@@ -205,7 +205,7 @@ theorem mul_charIdem (hζ : ζ ^ p = 1) (h : Γ) (χ : Additive Γ →+ ZMod p) 
 theorem charIdem_apply_mem (hζ : ζ ^ p = 1) (χ : Additive Γ →+ ZMod p) (v : M) :
     charIdem ρ ζ χ v ∈ charSpace ρ ζ χ :=
   mem_charSpace.mpr fun g => by
-    rw [← Module.End.mul_apply, mul_charIdem hζ, LinearMap.smul_apply]
+    rw [← mul_apply_eq_comp, mul_charIdem hζ, LinearMap.smul_apply]
 
 theorem charIdem_apply_of_mem (hζ : ζ ^ p = 1) (hΓ : (Fintype.card Γ : F) ≠ 0)
     {χ : Additive Γ →+ ZMod p} {v : M} (hv : v ∈ charSpace ρ ζ χ) : charIdem ρ ζ χ v = v := by
@@ -245,7 +245,7 @@ theorem charSpace_le_ker_charIdem (hζ : IsPrimitiveRoot ζ p) (hΓ : (Fintype.c
     {χ ψ : Additive Γ →+ ZMod p} (h : ψ ≠ χ) :
     charSpace ρ ζ ψ ≤ LinearMap.ker (charIdem ρ ζ χ) := by
   intro v hv
-  rw [LinearMap.mem_ker, ← charIdem_apply_of_mem hζ.pow_eq_one hΓ hv, ← Module.End.mul_apply,
+  rw [LinearMap.mem_ker, ← charIdem_apply_of_mem hζ.pow_eq_one hΓ hv, ← mul_apply_eq_comp,
     charIdem_mul_charIdem_of_ne hζ h.symm, LinearMap.zero_apply]
 
 theorem iSupIndep_charSpace (hζ : IsPrimitiveRoot ζ p) (hΓ : (Fintype.card Γ : F) ≠ 0) :
@@ -292,7 +292,7 @@ theorem sum_charIdem [Fintype (Additive Γ →+ ZMod p)] (hp : p.Prime) (hζ : I
 theorem eq_sum_charIdem_apply [Fintype (Additive Γ →+ ZMod p)] (hp : p.Prime)
     (hζ : IsPrimitiveRoot ζ p) (hexp : ∀ g : Γ, g ^ p = 1) (hΓ : (Fintype.card Γ : F) ≠ 0)
     (v : M) : v = ∑ χ : Additive Γ →+ ZMod p, charIdem ρ ζ χ v := by
-  rw [← LinearMap.sum_apply, sum_charIdem hp hζ hexp hΓ, Module.End.one_apply]
+  rw [← LinearMap.sum_apply, sum_charIdem hp hζ hexp hΓ, one_apply_eq_self]
 
 theorem iSup_charSpace_eq_top [Fintype (Additive Γ →+ ZMod p)] (hp : p.Prime)
     (hζ : IsPrimitiveRoot ζ p) (hexp : ∀ g : Γ, g ^ p = 1) (hΓ : (Fintype.card Γ : F) ≠ 0) :
@@ -442,7 +442,7 @@ theorem closure_support_charSpace_eq_top [Fintype (Additive Γ →+ ZMod p)] (hp
     _ = ∑ χ : Additive Γ →+ ZMod p, charIdem ρ ζ χ v := by
         rw [map_sum]
         exact Finset.sum_congr rfl fun χ _ => hterm χ
-    _ = (1 : Module.End F M) v := by rw [Module.End.one_apply, ← hv]
+    _ = (1 : Module.End F M) v := by rw [one_apply_eq_self, ← hv]
 
 end Pairing
 

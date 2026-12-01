@@ -33,7 +33,7 @@ def commSubgroup (hab : ∀ a ∈ N, ∀ b ∈ N, a * b = b * a) (t : G) : Subgr
     rintro _ _ ⟨n₁, hn₁, rfl⟩ ⟨n₂, hn₂, rfl⟩
     refine ⟨n₁ * n₂, N.mul_mem hn₁ hn₂, ?_⟩
     have h1 : t * n₁⁻¹ * t⁻¹ ∈ N := by
-      have := Normal.conj_mem (inferInstance : N.Normal) _ (N.inv_mem hn₁) t
+      have := Normal.conj_mem _ (N.inv_mem hn₁) t
       exact this
     have h2 := hab n₂ hn₂ (t * n₁⁻¹ * t⁻¹) h1
     calc n₁ * t * n₁⁻¹ * t⁻¹ * (n₂ * t * n₂⁻¹ * t⁻¹)
@@ -45,13 +45,13 @@ def commSubgroup (hab : ∀ a ∈ N, ∀ b ∈ N, a * b = b * a) (t : G) : Subgr
     rintro _ ⟨n, hn, rfl⟩
     refine ⟨n⁻¹, N.inv_mem hn, ?_⟩
     have h1 : t * n⁻¹ * t⁻¹ ∈ N := by
-      have := Normal.conj_mem (inferInstance : N.Normal) _ (N.inv_mem hn) t
+      have := Normal.conj_mem _ (N.inv_mem hn) t
       exact this
     have h2 := hab n hn (t * n⁻¹ * t⁻¹) h1
     calc (n * t * n⁻¹ * t⁻¹)⁻¹ = t * n * t⁻¹ * n⁻¹ := by group
       _ = n⁻¹ * (n * (t * n * t⁻¹)) * n⁻¹ := by group
       _ = n⁻¹ * ((t * n * t⁻¹) * n) * n⁻¹ := by
-        have h3 : t * n * t⁻¹ ∈ N := Normal.conj_mem (inferInstance : N.Normal) _ hn t
+        have h3 : t * n * t⁻¹ ∈ N := Normal.conj_mem _ hn t
         rw [hab n hn _ h3]
       _ = n⁻¹ * t * n⁻¹⁻¹ * t⁻¹ := by group
 
@@ -97,7 +97,7 @@ theorem commutator_le_commSubgroup (hidx : N.index = 2) (hab : ∀ a ∈ N, ∀ 
 theorem commF_mul (hab : ∀ a ∈ N, ∀ b ∈ N, a * b = b * a) (t : G) {n₁ n₂ : G} (hn₁ : n₁ ∈ N)
     (hn₂ : n₂ ∈ N) :
     (n₁ * n₂) * t * (n₁ * n₂)⁻¹ * t⁻¹ = (n₁ * t * n₁⁻¹ * t⁻¹) * (n₂ * t * n₂⁻¹ * t⁻¹) := by
-  have h1 : t * n₁⁻¹ * t⁻¹ ∈ N := Normal.conj_mem (inferInstance : N.Normal) _ (N.inv_mem hn₁) t
+  have h1 : t * n₁⁻¹ * t⁻¹ ∈ N := Normal.conj_mem _ (N.inv_mem hn₁) t
   have h2 := hab n₂ hn₂ (t * n₁⁻¹ * t⁻¹) h1
   calc (n₁ * n₂) * t * (n₁ * n₂)⁻¹ * t⁻¹ = n₁ * n₂ * t * (n₂ * n₁)⁻¹ * t⁻¹ := by
         rw [hab n₁ hn₁ n₂ hn₂]
@@ -136,9 +136,9 @@ theorem exists_two_part [Finite G] (hidx : N.index = 2) (hab : ∀ a ∈ N, ∀ 
   have hSN : CFSG.ABGLocalTools.IsSylowOf 2 (S ⊓ N) N :=
     CFSG.ABGLocalTools.IsSylowOf.inf_of_le_normalizer hS le_top (by
       intro g _
-      exact Subgroup.mem_normalizer_iff.mpr fun h => ⟨fun hh => Normal.conj_mem inferInstance h hh g,
+      exact Subgroup.mem_normalizer_iff.mpr fun h => ⟨fun hh => Normal.conj_mem h hh g,
         fun hh => by
-          have := Normal.conj_mem (inferInstance : N.Normal) _ hh g⁻¹
+          have := Normal.conj_mem _ hh g⁻¹
           simpa [mul_assoc] using this⟩)
   obtain ⟨Q, hQ⟩ := hSN.exists_sylow_eq_subgroupOf
   have hnorm : (⟨n ^ m, hn'N⟩ : N) ∈ Subgroup.normalizer ((Q : Subgroup N) : Set N) := by

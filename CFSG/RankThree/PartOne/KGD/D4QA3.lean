@@ -191,7 +191,7 @@ theorem twHom_injective {Fr : L →+* L} (M : GL (Fin 2) L) :
     rwa [twHom_apply, twHom_apply, h0, h0] at this
   apply Subtype.ext
   have h2 := congrArg Subtype.val h1
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply] at h2
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe] at h2
   exact Matrix.map_injective Fr.injective h2
 
 theorem isQuasisimple_map_twHom {Fr : L →+* L} (M : GL (Fin 2) L) {S : Subgroup (SL2 L)}
@@ -248,7 +248,7 @@ theorem map_map_sl2 (f g : L →+* L) (B : SL2 L) :
     Matrix.SpecialLinearGroup.map f (Matrix.SpecialLinearGroup.map g B) =
       Matrix.SpecialLinearGroup.map (f.comp g) B :=
   Subtype.ext (by
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_map]
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_map]
     rfl)
 
 theorem glMap_diagUnitOne (Fr : L →+* L) (c : Lˣ) :

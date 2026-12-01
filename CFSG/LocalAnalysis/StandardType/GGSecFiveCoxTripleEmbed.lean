@@ -436,21 +436,21 @@ private theorem ct_em_hfix_orth {I : Type} [Fintype I] [DecidableEq I] {C : Matr
       · exact hfix_gen 0
       · exact hfix_gen 1
       · exact hfix_gen 2
-  | one => intro x hx; rw [map_one, Module.End.one_apply]
+  | one => intro x hx; rw [map_one, one_apply_eq_self]
   | mul y z hy hz ihy ihz =>
       intro x hx
-      rw [map_mul, Module.End.mul_apply, ihz x hx, ihy x hx]
+      rw [map_mul, mul_apply_eq_comp, ihz x hx, ihy x hx]
   | inv y hy ihy =>
       intro x hx
       have hinj : Function.Injective (W y) := by
         have hleft : Function.LeftInverse (W y⁻¹) (W y) := by
           intro z
-          rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-            Module.End.one_apply]
+          rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+            one_apply_eq_self]
         exact hleft.injective
       have h1 : W y (W y⁻¹ x - x) = W y 0 := by
-        rw [map_zero, map_sub, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel,
-          map_one, Module.End.one_apply, ihy x hx, sub_self]
+        rw [map_zero, map_sub, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel,
+          map_one, one_apply_eq_self, ihy x hx, sub_self]
       exact sub_eq_zero.mp (hinj h1)
 
 private theorem ct_em_hUmap {I : Type} [Fintype I] [DecidableEq I] {C : Matrix I I ℤ}
@@ -590,14 +590,14 @@ private theorem ct_em_Phi_basic {I : Type} [Fintype I] [DecidableEq I] {C : Matr
     rw [hΦm (h * g)]
     change coeff (ct_em_W hC (h * g) (e l)) i = (Φm h * Φm g) i l
     rw [show ct_em_W hC (h * g) (e l) = ct_em_W hC h (ct_em_W hC g (e l)) by
-        rw [map_mul, Module.End.mul_apply],
+        rw [map_mul, mul_apply_eq_comp],
       hcoeff_W h hh (ct_em_W hC g (e l)), hcoeff_W g hg (e l), hcoeff_single l,
       Matrix.mulVec_mulVec, Matrix.mulVec_single_one, Matrix.col_apply]
   have hPhi_one : Φm 1 = 1 := by
     ext i l
     rw [hΦm 1]
     change coeff (ct_em_W hC 1 (e l)) i = (1 : Matrix (Fin 3) (Fin 3) ℚ) i l
-    rw [map_one, Module.End.one_apply, hcoeff_single l]
+    rw [map_one, one_apply_eq_self, hcoeff_single l]
     simp [Matrix.one_apply, Pi.single_apply]
   exact ⟨hcoeff_W, hPhi_mul, hPhi_one⟩
 
@@ -640,8 +640,9 @@ private theorem ct_em_Phi_tk {I : Type} [Fintype I] [DecidableEq I] {C : Matrix 
   by_cases hab : a = b <;> by_cases hak : a = k
   all_goals simp_all [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, gramRefl,
     Matrix.sub_apply, Matrix.of_apply, Matrix.map_apply, RingHom.mapMatrix_apply]
-  all_goals ring
+  ring
 
+open scoped Pointwise in
 private theorem ct_em_hHmono {I : Type} [Fintype I] [DecidableEq I] {C : Matrix I I ℤ}
     (hC : TauCeti.IsFiniteType C) (g : Fin 3 → (coxeterMatrix hC).Group) (i : Fin 3 → I)
     (ht_mul_self : ∀ k : Fin 3,
@@ -781,7 +782,7 @@ private theorem ct_em_Phi_eq_one {I : Type} [Fintype I] [DecidableEq I] {C : Mat
     rw [← ct_em_ratExt_toRat (weylAction hC h) v]
     change ct_em_ratExt (weylAction hC h) (toRat v) = toRat v
     rw [show ct_em_ratExt (weylAction hC h) = ct_em_W hC h from rfl, hWh,
-      Module.End.one_apply]
+      one_apply_eq_self]
   exact weylAction_injective hC (by rw [hw1, map_one])
 
 private theorem ct_em_Phi_injective {I : Type} [Fintype I] [DecidableEq I] {C : Matrix I I ℤ}
@@ -803,8 +804,8 @@ private theorem ct_em_Phi_injective {I : Type} [Fintype I] [DecidableEq I] {C : 
     rw [hW_e h.1 h.2 l, hW_e g.1 g.2 l, hΦm]
   have hfix : ∀ l : Fin 3, ct_em_W hC (g.1⁻¹ * h.1) (e l) = e l := by
     intro l
-    rw [map_mul, Module.End.mul_apply, heq l, ← Module.End.mul_apply,
-      ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [map_mul, mul_apply_eq_comp, heq l, ← mul_apply_eq_comp,
+      ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have hk := hPhi_eq_one (g.1⁻¹ * h.1) (H.mul_mem (H.inv_mem g.2) h.2) hfix
   have : h.1 = g.1 := by
     have h1 : g.1 * (g.1⁻¹ * h.1) = h.1 := by group

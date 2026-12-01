@@ -143,8 +143,8 @@ public theorem secondCase_a7_U_inter_E_quotient_card_eq_three
       Subgroup.centralizer ({q tE} : Set (E ⧸ Z)) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
     apply eQ.injective
-    simpa [bQ, qt7] using
-      (Subgroup.mem_centralizer_singleton_iff.mp hb7cent)
+    have h := (Subgroup.mem_centralizer_singleton_iff.mp hb7cent).eq
+    simpa [bQ, qt7] using h
   have hbQmap : bQ ∈ C0.map q := by
     rw [← hcentmap, hTqsingle]
     exact hbQcent
@@ -170,9 +170,9 @@ public theorem secondCase_a7_U_inter_E_quotient_card_eq_three
   have hC0mapH : C0.map E.subtype ≤ c.H := by
     intro y hy
     rcases Subgroup.mem_map.mp hy with ⟨y0, hy0, rfl⟩
-    have hcomm := Subgroup.mem_centralizer_singleton_iff.mp hy0
+    have hcomm := (Subgroup.mem_centralizer_singleton_iff.mp hy0).eq
     rw [c.H_eq_centralizer, Subgroup.mem_centralizer_singleton_iff]
-    simpa [tE] using congrArg Subtype.val hcomm
+    simpa [Commute, SemiconjBy, tE] using congrArg Subtype.val hcomm
   have hPmapH : P.map E.subtype ≤ c.H :=
     (Subgroup.map_mono hPleC0).trans hC0mapH
   have hPodd : Odd (Nat.card (P.map E.subtype)) := by
@@ -217,7 +217,7 @@ public theorem secondCase_a7_U_inter_E_quotient_card_eq_three
       apply Subtype.ext
       exact Subgroup.mem_centralizer_singleton_iff.mp hyH
     apply Subgroup.mem_centralizer_singleton_iff.mpr
-    simpa using congrArg q hycomm
+    simpa [Commute, SemiconjBy] using congrArg q hycomm
   let UE7 : Subgroup (alternatingGroup (Fin 7)) := UEbar.map eQ.toMonoidHom
   have hUE7odd : Odd (Nat.card UE7) := by
     rw [Subgroup.card_map_of_injective eQ.injective]
@@ -226,9 +226,9 @@ public theorem secondCase_a7_U_inter_E_quotient_card_eq_three
       Subgroup.centralizer ({qt7} : Set (alternatingGroup (Fin 7))) := by
     intro y hy
     rcases Subgroup.mem_map.mp hy with ⟨y0, hy0, rfl⟩
-    have hycomm := Subgroup.mem_centralizer_singleton_iff.mp (hUEbarcent hy0)
+    have hycomm := (Subgroup.mem_centralizer_singleton_iff.mp (hUEbarcent hy0)).eq
     apply Subgroup.mem_centralizer_singleton_iff.mpr
-    simpa [qt7] using congrArg eQ hycomm
+    simpa [Commute, SemiconjBy, qt7] using congrArg eQ hycomm
   have hle7 : Nat.card UE7 ≤ 3 :=
     aSeven_odd_subgroup_centralizing_involution_card_le_three
       hUE7odd hqt7 hUE7cent

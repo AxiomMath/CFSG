@@ -90,8 +90,7 @@ theorem commutator_eq_top_of_simple_card {G : Type*} [Group G] [IsSimpleGroup G]
 theorem factorization_two_le_one {m : ℕ} (h0 : 0 < m) (h : m ≤ 2) : m.factorization 2 ≤ 1 := by
   interval_cases m
   · simp
-  · rw [Nat.factorization_def _ Nat.prime_two]
-    decide +kernel
+  · rw [Nat.Prime.factorization_self Nat.prime_two]
 
 theorem exists_conj_mem_of_two_part {A : Type*} [Group A] [Finite A] (H : Subgroup A)
     (h : (Nat.card A).factorization 2 ≤ (Nat.card H).factorization 2) {x : A} (hx : x * x = 1) :

@@ -21,7 +21,7 @@ theorem coreFree_centrality_of_simple_rank_one
   classical
   generalize cardinality_eq : Nat.card group = cardinality
   induction cardinality using Nat.strong_induction_on generalizing group with
-  | h cardinality induction_hypothesis =>
+  | ind cardinality induction_hypothesis =>
       have involution_ne_one : involution.val ≠ 1 := by
         intro equal_one
         have order_eq := involution.property

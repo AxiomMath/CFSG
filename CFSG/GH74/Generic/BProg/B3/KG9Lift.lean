@@ -37,12 +37,12 @@ theorem pPrimeCoreOf_eq_bot_of_oddLie {X : Type} [Group X] [Finite X] {M : Subgr
       rw [Subgroup.mem_centralizer_singleton_iff]
       apply Subtype.ext
       have := Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp y.2).1
-      simpa [ht', hκdef] using this
+      simpa [ht', hκdef, commute_iff_eq] using this
     · intro hx
       rw [Subgroup.mem_centralizer_singleton_iff] at hx
       refine ⟨⟨x, Subgroup.mem_inf.mpr ⟨Subgroup.mem_centralizer_singleton_iff.mpr ?_, x.2⟩⟩,
         rfl⟩
-      simpa [ht'] using congrArg Subtype.val hx
+      simpa [ht', commute_iff_eq] using congrArg Subtype.val hx
   set ρ : ↥K →* ↥M ⧸ center ↥M := π.comp κ with hρ
   have hρker : ρ.ker ≤ center ↥K := by
     intro k hk

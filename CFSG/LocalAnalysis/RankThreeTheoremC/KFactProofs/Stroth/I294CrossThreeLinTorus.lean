@@ -64,12 +64,12 @@ theorem shiftOp_add (a a' : Fin 3 → ZMod 3) :
   refine b.ext fun i => ?_
   rcases i with ⟨j, e⟩ | k
   · rcases fin_two_cases e with rfl | rfl
-    · rw [Module.End.mul_apply, shiftOp_inl_zero, shiftOp_inl_zero, shiftOp_tri, Pi.add_apply,
+    · rw [mul_apply_eq_comp, shiftOp_inl_zero, shiftOp_inl_zero, shiftOp_tri, Pi.add_apply,
         add_comm]
-    · rw [Module.End.mul_apply, shiftOp_inl_one, shiftOp_inl_one, shiftOp_tri, Pi.add_apply]
+    · rw [mul_apply_eq_comp, shiftOp_inl_one, shiftOp_inl_one, shiftOp_tri, Pi.add_apply]
       congr 1
       ring
-  · rw [Module.End.mul_apply, shiftOp_inr, shiftOp_inr, shiftOp_inr]
+  · rw [mul_apply_eq_comp, shiftOp_inr, shiftOp_inr, shiftOp_inr]
 
 @[expose] noncomputable def shiftHom : Multiplicative (Fin 3 → ZMod 3) →* Module.End K V where
   toFun a := shiftOp b (Multiplicative.toAdd a)
@@ -145,12 +145,12 @@ theorem shiftOp_comm (g : Module.End K V)
     have ht' : g (b (Sum.inl (j, 1))) = planeTri b j (c + 1) := ht
     have hg : ∀ k, g (planeTri b j k) = planeTri b j (k + c) := map_tri g hs ht
     rcases fin_two_cases e with rfl | rfl
-    · rw [Module.End.mul_apply, Module.End.mul_apply, hs', shiftOp_inl_zero, shiftOp_tri, hg,
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, hs', shiftOp_inl_zero, shiftOp_tri, hg,
         add_comm]
-    · rw [Module.End.mul_apply, Module.End.mul_apply, ht', shiftOp_inl_one, shiftOp_tri, hg]
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, ht', shiftOp_inl_one, shiftOp_tri, hg]
       congr 1
       ring
-  · rw [Module.End.mul_apply, Module.End.mul_apply, shiftOp_inr, shiftOp_fix b a (hW k)]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, shiftOp_inr, shiftOp_fix b a (hW k)]
 
 end Main
 

@@ -13,14 +13,14 @@ namespace CFSG.EvenSporadicStandard.HNRecog
 open Subgroup CFSG.RankThree.Literature.FSmith
 
 variable {C : Type} [Group C] [Finite C] {Q : Subgroup C} [hQn : Q.Normal]
-  [Module (ZMod 2) (Additive (Abelianization Q))]
+  [Module (ZMod 2) (Additive (Group.Abelianization Q))]
 
 theorem AschbacherHyp.exists_eq_add_of_fixed (hC : AschbacherHyp C Q) {τ : C}
-    (hτ : τ ∉ commutator C) (hτ2 : τ ^ 2 ∈ centerOf Q) (x : Additive (Abelianization Q))
-    (hx : conjLinEquiv hQn τ x = x) : ∃ y : Additive (Abelianization Q), x = y + conjLinEquiv hQn τ y := by
+    (hτ : τ ∉ commutator C) (hτ2 : τ ^ 2 ∈ centerOf Q) (x : Additive (Group.Abelianization Q))
+    (hx : conjLinEquiv hQn τ x = x) : ∃ y : Additive (Group.Abelianization Q), x = y + conjLinEquiv hQn τ y := by
   classical
   have : Finite Q := hC.plus.finite
-  have : Finite (Additive (Abelianization Q)) := by
+  have : Finite (Additive (Group.Abelianization Q)) := by
     change Finite (Q ⧸ _root_.commutator Q)
     infer_instance
   obtain ⟨t, ht⟩ := hC.exists_isOuterInvolution
@@ -101,15 +101,15 @@ theorem AschbacherHyp.exists_eq_add_of_fixed (hC : AschbacherHyp C Q) {τ : C}
     group
   have hρt2 : conjLinEquiv hQn t * conjLinEquiv hQn t = 1 := by
     rw [← pow_two, ← map_pow, ht.2.1, map_one]
-  have hb : (↑(conjLinEquiv hQn t) : Additive (Abelianization Q) →ₗ[ZMod 2]
-        Additive (Abelianization Q)) *
-      (↑(conjLinEquiv hQn t) : Additive (Abelianization Q) →ₗ[ZMod 2]
-        Additive (Abelianization Q)) = 1 := by
+  have hb : (↑(conjLinEquiv hQn t) : Additive (Group.Abelianization Q) →ₗ[ZMod 2]
+        Additive (Group.Abelianization Q)) *
+      (↑(conjLinEquiv hQn t) : Additive (Group.Abelianization Q) →ₗ[ZMod 2]
+        Additive (Group.Abelianization Q)) = 1 := by
     ext z
-    have h := congrArg (fun f : Additive (Abelianization Q) ≃ₗ[ZMod 2]
-      Additive (Abelianization Q) => f z) hρt2
-    simpa [LinearEquiv.mul_apply, Module.End.mul_apply] using h
-  have h8 : Module.finrank (ZMod 2) (Additive (Abelianization Q)) = 8 := by
+    have h := congrArg (fun f : Additive (Group.Abelianization Q) ≃ₗ[ZMod 2]
+      Additive (Group.Abelianization Q) => f z) hρt2
+    simpa [mul_apply_eq_comp, mul_apply_eq_comp] using h
+  have h8 : Module.finrank (ZMod 2) (Additive (Group.Abelianization Q)) = 8 := by
     rw [hC.plus.finrank_quotient]
   have hAx : (conjLinEquiv hQn t) ((conjLinEquiv hQn (l : C)) x) =
       (conjLinEquiv hQn (l : C)) x := by
@@ -119,11 +119,11 @@ theorem AschbacherHyp.exists_eq_add_of_fixed (hC : AschbacherHyp C Q) {τ : C}
           conjLinEquiv hQn (l : C)) x = x := by
         rw [← hC_eq]
         exact hx
-      simpa only [LinearEquiv.mul_apply] using h3
+      simpa only [mul_apply_eq_comp] using h3
     have h4 := congrArg (fun z => (conjLinEquiv hQn (l : C)) z) h2
     simpa using h4
   obtain ⟨y, hy⟩ := Free.exists_eq_add_of_four_le_finrank_range
-    (↑(conjLinEquiv hQn t) : Additive (Abelianization Q) →ₗ[ZMod 2] Additive (Abelianization Q))
+    (↑(conjLinEquiv hQn t) : Additive (Group.Abelianization Q) →ₗ[ZMod 2] Additive (Group.Abelianization Q))
     hb h8 hfree ((conjLinEquiv hQn (l : C)) x) hAx
   refine ⟨(conjLinEquiv hQn (l : C))⁻¹ y, ?_⟩
   calc x = (conjLinEquiv hQn (l : C))⁻¹ ((conjLinEquiv hQn (l : C)) x) := by simp
@@ -136,6 +136,6 @@ theorem AschbacherHyp.exists_eq_add_of_fixed (hC : AschbacherHyp C Q) {τ : C}
     _ = (conjLinEquiv hQn (l : C))⁻¹ y +
           conjLinEquiv hQn τ ((conjLinEquiv hQn (l : C))⁻¹ y) := by
         rw [hC_eq]
-        simp only [LinearEquiv.mul_apply, LinearEquiv.coe_inv, LinearEquiv.apply_symm_apply]
+        simp only [mul_apply_eq_comp, LinearEquiv.coe_inv, LinearEquiv.apply_symm_apply]
 
 end CFSG.EvenSporadicStandard.HNRecog

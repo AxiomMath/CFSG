@@ -120,37 +120,37 @@ abbrev baerAddCommGroup : AddCommGroup D where
 
 end Baer
 
-theorem exists_ofMul_of_eq (v : Additive (Abelianization D)) :
-    ∃ x : D, Additive.ofMul (Abelianization.of x) = v := by
+theorem exists_ofMul_of_eq (v : Additive (Group.Abelianization D)) :
+    ∃ x : D, Additive.ofMul (Group.Abelianization.of x) = v := by
   obtain ⟨x, hx⟩ := QuotientGroup.mk_surjective (Additive.toMul v)
   refine ⟨x, ?_⟩
-  change Additive.ofMul (QuotientGroup.mk x : Abelianization D) = v
+  change Additive.ofMul (QuotientGroup.mk x : Group.Abelianization D) = v
   rw [hx]
   rfl
 
-theorem abelianization_of_commutatorElement (x y : D) : Abelianization.of ⁅x, y⁆ = 1 := by
-  rw [← MonoidHom.mem_ker, Abelianization.ker_of]
+theorem abelianization_of_commutatorElement (x y : D) : Group.Abelianization.of ⁅x, y⁆ = 1 := by
+  rw [← MonoidHom.mem_ker, Group.Abelianization.ker_of]
   exact commutator_mem_commutator (mem_top x) (mem_top y)
 
 section Form
 
 variable {p : ℕ} (hZ : center D = commutator D) (ε : center D ≃* Multiplicative (ZMod p))
 
-@[expose] def centerCommFormLeft (w : Additive (Abelianization D)) :
-    Additive (Abelianization D) →+ ZMod p :=
+@[expose] def centerCommFormLeft (w : Additive (Group.Abelianization D)) :
+    Additive (Group.Abelianization D) →+ ZMod p :=
   AddMonoidHom.mk' (fun v => Multiplicative.toAdd
     (CFSG.OddSolvableUnitary.commPairing hZ ε (Additive.toMul v) (Additive.toMul w)))
     fun v v' => by simp
 
-@[expose] def centerCommFormRight (v : Additive (Abelianization D)) :
-    Additive (Abelianization D) →+ ZMod p :=
+@[expose] def centerCommFormRight (v : Additive (Group.Abelianization D)) :
+    Additive (Group.Abelianization D) →+ ZMod p :=
   AddMonoidHom.mk' (fun w => Multiplicative.toAdd
     (CFSG.OddSolvableUnitary.commPairing hZ ε (Additive.toMul v) (Additive.toMul w)))
     fun w w' => by simp
 
-variable [Module (ZMod p) (Additive (Abelianization D))]
+variable [Module (ZMod p) (Additive (Group.Abelianization D))]
 
-@[expose] def centerCommForm : LinearMap.BilinForm (ZMod p) (Additive (Abelianization D)) :=
+@[expose] def centerCommForm : LinearMap.BilinForm (ZMod p) (Additive (Group.Abelianization D)) :=
   LinearMap.mk₂ (ZMod p)
     (fun v w => Multiplicative.toAdd
       (CFSG.OddSolvableUnitary.commPairing hZ ε (Additive.toMul v) (Additive.toMul w)))
@@ -160,8 +160,8 @@ variable [Module (ZMod p) (Additive (Abelianization D))]
     (fun c v w => ZMod.map_smul (centerCommFormRight hZ ε v) c w)
 
 theorem centerCommForm_apply (x y : D) :
-    centerCommForm hZ ε (Additive.ofMul (Abelianization.of x))
-        (Additive.ofMul (Abelianization.of y)) =
+    centerCommForm hZ ε (Additive.ofMul (Group.Abelianization.of x))
+        (Additive.ofMul (Group.Abelianization.of y)) =
       Multiplicative.toAdd
         (ε ⟨⁅x, y⁆, CFSG.OddSolvableUnitary.commutatorElement_mem_center hZ x y⟩) :=
   rfl
@@ -189,12 +189,12 @@ variable (D) in
 
 section Action
 
-variable {p : ℕ} [Module (ZMod p) (Additive (Abelianization D))]
+variable {p : ℕ} [Module (ZMod p) (Additive (Group.Abelianization D))]
 
 variable (p) in
 @[expose] def autAbelianizationEndZMod :
-    MulAut D →* Module.End (ZMod p) (Additive (Abelianization D)) where
-  toFun ψ := (MonoidHom.toAdditive (Abelianization.map (ψ : D →* D))).toZModLinearMap p
+    MulAut D →* Module.End (ZMod p) (Additive (Group.Abelianization D)) where
+  toFun ψ := (MonoidHom.toAdditive (Group.Abelianization.map (ψ : D →* D))).toZModLinearMap p
   map_one' := by
     refine LinearMap.ext fun v => ?_
     obtain ⟨q, rfl⟩ := exists_ofMul_of_eq v
@@ -206,15 +206,15 @@ variable (p) in
 
 variable (p) in
 @[expose] def autAbelianizationGLZMod :
-    MulAut D →* LinearMap.GeneralLinearGroup (ZMod p) (Additive (Abelianization D)) :=
+    MulAut D →* LinearMap.GeneralLinearGroup (ZMod p) (Additive (Group.Abelianization D)) :=
   (autAbelianizationEndZMod p).toHomUnits
 
 theorem autAbelianizationGLZMod_apply (ψ : MulAut D) (x : D) :
     ((autAbelianizationGLZMod p ψ : LinearMap.GeneralLinearGroup (ZMod p)
-        (Additive (Abelianization D))) :
-        Additive (Abelianization D) →ₗ[ZMod p] Additive (Abelianization D))
-        (Additive.ofMul (Abelianization.of x)) =
-      Additive.ofMul (Abelianization.of (ψ x)) :=
+        (Additive (Group.Abelianization D))) :
+        Additive (Group.Abelianization D) →ₗ[ZMod p] Additive (Group.Abelianization D))
+        (Additive.ofMul (Group.Abelianization.of x)) =
+      Additive.ofMul (Group.Abelianization.of (ψ x)) :=
   rfl
 
 variable (hZ : center D = commutator D) (ε : center D ≃* Multiplicative (ZMod p))
@@ -241,22 +241,22 @@ theorem autAbelianizationGLZMod_mem_bilinIsometryGroup (α : centerFixingAut D) 
 theorem centerFixingAutSp_apply (α : centerFixingAut D) (x : D) :
     (((centerFixingAutSp hZ ε α : CFSG.LocalAnalysis.ComponentInitial.bilinIsometryGroup
         (centerCommForm hZ ε)) : LinearMap.GeneralLinearGroup (ZMod p)
-        (Additive (Abelianization D))) :
-        Additive (Abelianization D) →ₗ[ZMod p] Additive (Abelianization D))
-        (Additive.ofMul (Abelianization.of x)) =
-      Additive.ofMul (Abelianization.of ((α : MulAut D) x)) :=
+        (Additive (Group.Abelianization D))) :
+        Additive (Group.Abelianization D) →ₗ[ZMod p] Additive (Group.Abelianization D))
+        (Additive.ofMul (Group.Abelianization.of x)) =
+      Additive.ofMul (Group.Abelianization.of ((α : MulAut D) x)) :=
   rfl
 
 end Action
 
 section Section
 
-variable {p : ℕ} [hp : Fact p.Prime] [Module (ZMod p) (Additive (Abelianization D))]
+variable {p : ℕ} [hp : Fact p.Prime] [Module (ZMod p) (Additive (Group.Abelianization D))]
 
 theorem exists_baer_section (hp2 : p ≠ 2) (hZ : center D = commutator D)
     (hexp : ∀ x : D, x ^ p = 1) :
-    ∃ σ : Additive (Abelianization D) → D,
-      (∀ v, Additive.ofMul (Abelianization.of (σ v)) = v) ∧
+    ∃ σ : Additive (Group.Abelianization D) → D,
+      (∀ v, Additive.ofMul (Group.Abelianization.of (σ v)) = v) ∧
       ∀ v w, σ (v + w) = σ v * σ w * ⁅σ v, σ w⁆ ^ ((p - 1) / 2) := by
   classical
   have hc : ∀ x y : D, ⁅x, y⁆ ∈ center D :=
@@ -277,19 +277,19 @@ theorem exists_baer_section (hp2 : p ≠ 2) (hZ : center D = commutator D)
       neg_mem' := fun {a} ha => by change a⁻¹ ∈ center D; exact inv_mem ha }
   let Zs : Submodule (ZMod p) D := AddSubgroup.toZModSubmodule p Zadd
   have hZs : ∀ x, x ∈ Zs ↔ x ∈ center D := fun x => Iff.rfl
-  let prAdd : D →+ Additive (Abelianization D) :=
-    { toFun := fun x => Additive.ofMul (Abelianization.of x)
+  let prAdd : D →+ Additive (Group.Abelianization D) :=
+    { toFun := fun x => Additive.ofMul (Group.Abelianization.of x)
       map_zero' := by rw [hzero, map_one, ofMul_one]
       map_add' := fun x y => by
-        change Additive.ofMul (Abelianization.of (x * y * ⁅x, y⁆ ^ ((p - 1) / 2))) =
-          Additive.ofMul (Abelianization.of x) + Additive.ofMul (Abelianization.of y)
-        rw [map_mul Abelianization.of, map_mul Abelianization.of, map_pow Abelianization.of,
+        change Additive.ofMul (Group.Abelianization.of (x * y * ⁅x, y⁆ ^ ((p - 1) / 2))) =
+          Additive.ofMul (Group.Abelianization.of x) + Additive.ofMul (Group.Abelianization.of y)
+        rw [map_mul Group.Abelianization.of, map_mul Group.Abelianization.of, map_pow Group.Abelianization.of,
           abelianization_of_commutatorElement, one_pow, mul_one, ofMul_mul] }
-  let pr : D →ₗ[ZMod p] Additive (Abelianization D) := prAdd.toZModLinearMap p
-  have hpr : ∀ x, pr x = Additive.ofMul (Abelianization.of x) := fun _ => rfl
+  let pr : D →ₗ[ZMod p] Additive (Group.Abelianization D) := prAdd.toZModLinearMap p
+  have hpr : ∀ x, pr x = Additive.ofMul (Group.Abelianization.of x) := fun _ => rfl
   have hprZ : ∀ x, pr x = 0 ↔ x ∈ center D := by
     intro x
-    rw [hpr, ofMul_eq_zero, ← MonoidHom.mem_ker, Abelianization.ker_of, hZ]
+    rw [hpr, ofMul_eq_zero, ← MonoidHom.mem_ker, Group.Abelianization.ker_of, hZ]
   obtain ⟨W, hW⟩ := Submodule.exists_isCompl Zs
   have hinj : Function.Injective (pr.domRestrict W) := by
     rw [injective_iff_map_eq_zero]
@@ -328,7 +328,7 @@ section Lift
 
 open CFSG.LocalAnalysis.ComponentInitial
 
-variable {p : ℕ} [hp : Fact p.Prime] [Module (ZMod p) (Additive (Abelianization D))]
+variable {p : ℕ} [hp : Fact p.Prime] [Module (ZMod p) (Additive (Group.Abelianization D))]
   (hZ : center D = commutator D) (ε : center D ≃* Multiplicative (ZMod p))
 
 theorem exists_section_centerFixingAutSp (hp2 : p ≠ 2) (hexp : ∀ x : D, x ^ p = 1) :
@@ -340,13 +340,13 @@ theorem exists_section_centerFixingAutSp (hp2 : p ≠ 2) (hexp : ∀ x : D, x ^ 
     CFSG.OddSolvableUnitary.commutatorElement_mem_center hZ
   set β := centerCommForm hZ ε with hβ
   set h := (p - 1) / 2 with hh
-  let vD : D → Additive (Abelianization D) := fun x => Additive.ofMul (Abelianization.of x)
-  have hvD : ∀ x, vD x = Additive.ofMul (Abelianization.of x) := fun _ => rfl
+  let vD : D → Additive (Group.Abelianization D) := fun x => Additive.ofMul (Group.Abelianization.of x)
+  have hvD : ∀ x, vD x = Additive.ofMul (Group.Abelianization.of x) := fun _ => rfl
   have hvDmul : ∀ x y, vD (x * y) = vD x + vD y := fun x y => by
     rw [hvD, hvD, hvD, map_mul, ofMul_mul]
   have hvDinv : ∀ x, vD x⁻¹ = -vD x := fun x => by rw [hvD, hvD, map_inv, ofMul_inv]
   have hvD0 : ∀ c, vD c = 0 ↔ c ∈ center D := fun c => by
-    rw [hvD, ofMul_eq_zero, ← MonoidHom.mem_ker, Abelianization.ker_of, hZ]
+    rw [hvD, ofMul_eq_zero, ← MonoidHom.mem_ker, Group.Abelianization.ker_of, hZ]
   have hvDσ : ∀ w, vD (σ w) = w := hσ1
   let zD : D → D := fun x => (σ (vD x))⁻¹ * x
   have hzD : ∀ x, zD x = (σ (vD x))⁻¹ * x := fun _ => rfl
@@ -360,9 +360,9 @@ theorem exists_section_centerFixingAutSp (hp2 : p ≠ 2) (hexp : ∀ x : D, x ^ 
   have hβσ : ∀ v w, β v w = Multiplicative.toAdd (ε ⟨⁅σ v, σ w⁆, hc _ _⟩) := fun v w => by
     conv_lhs => rw [← hvDσ v, ← hvDσ w]
     exact centerCommForm_apply hZ ε (σ v) (σ w)
-  let app : bilinIsometryGroup β → Additive (Abelianization D) → Additive (Abelianization D) :=
-    fun s v => ((s : LinearMap.GeneralLinearGroup (ZMod p) (Additive (Abelianization D))) :
-      Additive (Abelianization D) →ₗ[ZMod p] Additive (Abelianization D)) v
+  let app : bilinIsometryGroup β → Additive (Group.Abelianization D) → Additive (Group.Abelianization D) :=
+    fun s v => ((s : LinearMap.GeneralLinearGroup (ZMod p) (Additive (Group.Abelianization D))) :
+      Additive (Group.Abelianization D) →ₗ[ZMod p] Additive (Group.Abelianization D)) v
   have happ_mul : ∀ s t v, app (s * t) v = app s (app t v) := fun _ _ _ => rfl
   have happ_one : ∀ v, app 1 v = v := fun _ => rfl
   have happ_add : ∀ s v w, app s (v + w) = app s v + app s w := fun s v w => map_add _ v w
@@ -412,15 +412,15 @@ theorem ker_centerFixingAutSp [Finite D] :
   rw [MonoidHom.mem_ker, mem_subgroupOf, MonoidHom.mem_range]
   constructor
   · intro h1
-    have htriv : ∀ x : D, Abelianization.of (α x) = Abelianization.of x := by
+    have htriv : ∀ x : D, Group.Abelianization.of (α x) = Group.Abelianization.of x := by
       intro x
       have h2 := congrArg (fun g : bilinIsometryGroup (centerCommForm hZ ε) =>
-        ((g : LinearMap.GeneralLinearGroup (ZMod p) (Additive (Abelianization D))) :
-          Additive (Abelianization D) →ₗ[ZMod p] Additive (Abelianization D))
-          (Additive.ofMul (Abelianization.of x))) h1
+        ((g : LinearMap.GeneralLinearGroup (ZMod p) (Additive (Group.Abelianization D))) :
+          Additive (Group.Abelianization D) →ₗ[ZMod p] Additive (Group.Abelianization D))
+          (Additive.ofMul (Group.Abelianization.of x))) h1
       exact Additive.ofMul.injective h2
     have hf : ∀ x : D, x⁻¹ * α x ∈ center D := fun x => by
-      rw [hZ, ← Abelianization.ker_of, MonoidHom.mem_ker, map_mul, map_inv, htriv,
+      rw [hZ, ← Group.Abelianization.ker_of, MonoidHom.mem_ker, map_mul, map_inv, htriv,
         inv_mul_cancel]
     let f : D →* center D :=
       { toFun := fun x => ⟨x⁻¹ * α x, hf x⟩
@@ -432,21 +432,21 @@ theorem ker_centerFixingAutSp [Finite D] :
             _ = (x⁻¹ * α x) * y⁻¹ * α y := by rw [mem_center_iff.1 (hf x) y⁻¹]
             _ = x⁻¹ * α x * (y⁻¹ * α y) := by group) }
     have hfval : ∀ x, (f x : D) = x⁻¹ * α x := fun _ => rfl
-    let ℓ : Additive (Abelianization D) →ₗ[ZMod p] ZMod p :=
-      (MonoidHom.toAdditiveLeft (ε.toMonoidHom.comp (Abelianization.lift f))).toZModLinearMap p
-    have hℓ : ∀ x, ℓ (Additive.ofMul (Abelianization.of x)) = Multiplicative.toAdd (ε (f x)) :=
+    let ℓ : Additive (Group.Abelianization D) →ₗ[ZMod p] ZMod p :=
+      (MonoidHom.toAdditiveLeft (ε.toMonoidHom.comp (Group.Abelianization.lift f))).toZModLinearMap p
+    have hℓ : ∀ x, ℓ (Additive.ofMul (Group.Abelianization.of x)) = Multiplicative.toAdd (ε (f x)) :=
       fun x => rfl
     obtain ⟨-, hβn⟩ := centerCommForm_isAlt_nondegenerate hZ ε
-    have : Finite (Additive (Abelianization D)) :=
-      Finite.of_surjective (fun x : D => Additive.ofMul (Abelianization.of x))
+    have : Finite (Additive (Group.Abelianization D)) :=
+      Finite.of_surjective (fun x : D => Additive.ofMul (Group.Abelianization.of x))
         fun v => exists_ofMul_of_eq v
-    have : FiniteDimensional (ZMod p) (Additive (Abelianization D)) := Module.Finite.of_finite
+    have : FiniteDimensional (ZMod p) (Additive (Group.Abelianization D)) := Module.Finite.of_finite
     set w := ((centerCommForm hZ ε).toDual hβn).symm ℓ with hwdef
     have hw : ∀ v, centerCommForm hZ ε w v = ℓ v := fun v => by
       rw [← LinearMap.BilinForm.toDual_def hβn, hwdef, LinearEquiv.apply_symm_apply]
     obtain ⟨u, hu⟩ := exists_ofMul_of_eq w
     refine ⟨u, MulEquiv.ext fun x => ?_⟩
-    have h1 := hw (Additive.ofMul (Abelianization.of x))
+    have h1 := hw (Additive.ofMul (Group.Abelianization.of x))
     rw [← hu, centerCommForm_apply, hℓ] at h1
     have h2 : ⁅u, x⁆ = x⁻¹ * α x := by
       have h3 := ε.injective (Multiplicative.toAdd.injective h1)
@@ -459,8 +459,8 @@ theorem ker_centerFixingAutSp [Finite D] :
   · rintro ⟨g, rfl⟩
     refine Subtype.ext (Units.ext (LinearMap.ext fun v => ?_))
     obtain ⟨x, rfl⟩ := exists_ofMul_of_eq v
-    rw [centerFixingAutSp_apply, MulAut.conj_apply, map_mul Abelianization.of,
-      map_mul Abelianization.of, map_inv Abelianization.of, mul_inv_cancel_comm]
+    rw [centerFixingAutSp_apply, MulAut.conj_apply, map_mul Group.Abelianization.of,
+      map_mul Group.Abelianization.of, map_inv Group.Abelianization.of, mul_inv_cancel_comm]
     rfl
 
 end Lift
@@ -472,7 +472,7 @@ open CFSG.LocalAnalysis.ComponentInitial
 theorem odd_exponent_extraspecial_center_fixing_automorphism_split [Finite D] {p : ℕ}
     [hp : Fact p.Prime] (hp2 : p ≠ 2) (hexp : ∀ x : D, x ^ p = 1)
     (hZ : center D = commutator D) (ε : center D ≃* Multiplicative (ZMod p))
-    [Module (ZMod p) (Additive (Abelianization D))] :
+    [Module (ZMod p) (Additive (Group.Abelianization D))] :
     ((centerCommForm hZ ε).IsAlt ∧ (centerCommForm hZ ε).Nondegenerate) ∧
       Function.Surjective (centerFixingAutSp hZ ε) ∧
       (centerFixingAutSp hZ ε).ker =

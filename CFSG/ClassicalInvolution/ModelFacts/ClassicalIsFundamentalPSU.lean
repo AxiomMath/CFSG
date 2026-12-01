@@ -35,7 +35,7 @@ theorem isClassicalMember_map_mulEquiv {L : Subgroup Y} {z : Y} (h : IsClassical
         Subgroup.centralizer ({φ z} : Set Y') := by
       ext x
       simp only [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom,
-        Subgroup.mem_centralizer_singleton_iff]
+        Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       constructor
       · intro hx
         have := congrArg φ hx

@@ -5,8 +5,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafAlt
 
 public section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.SeitzReduction.SporadicRefine
 
 open CFSG Subgroup CFSG.Blueprint Matrix
@@ -28,7 +26,7 @@ theorem lowTriMat_mul (a b : F4 × F4 × F4) :
     lowTriMat a * lowTriMat b = lowTriMat (lowTriMul a b) := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [lowTriMat, lowTriMul, Matrix.mul_apply, Fin.sum_univ_three]
-  all_goals ring
+  ring
 
 @[expose] def lowTriSL (a : F4 × F4 × F4) : SpecialLinearGroup (Fin 3) F4 :=
   ⟨lowTriMat a, det_lowTriMat a⟩
@@ -78,7 +76,7 @@ theorem r₁_eq_lowTriPerm : r₁ = lowTriPerm (0, 0, 1) := by
 
 theorem lowTriPerm_mem_C₁ (a : F4 × F4 × F4) : lowTriPerm a ∈ C₁ := by
   refine mem_inf.mpr ⟨mem_centralizer_singleton_iff.mpr ?_, lowTriPerm_mem a⟩
-  rw [r₁_eq_lowTriPerm, lowTriPerm_mul, lowTriPerm_mul]
+  rw [commute_iff_eq, r₁_eq_lowTriPerm, lowTriPerm_mul, lowTriPerm_mul]
   congr 1
   simp only [lowTriMul, Prod.mk.injEq]
   exact ⟨by ring, by ring, by ring⟩

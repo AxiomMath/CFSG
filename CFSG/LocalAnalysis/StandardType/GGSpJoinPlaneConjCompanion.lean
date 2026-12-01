@@ -24,7 +24,7 @@ theorem sl2W_conj_spCompanion (h2 : (2 : F) = 0) (t : F) :
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
     Matrix.SpecialLinearGroup.coe_inv, coe_spCompanion, adjugate_fin_two_of]
   fin_cases i <;> fin_cases j <;>
-    simp [sl2W, mul_apply, Fin.sum_univ_two, hneg]
+    simp [sl2W, hneg]
 
 theorem spPlaneZetaCompanion_conj_sl2W (hp : p.Prime) (h2 : (2 : F) = 0) (t : F)
     (ht : spCompanion t ^ p = 1) (a : Multiplicative (ZMod p)) :

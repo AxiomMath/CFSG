@@ -35,7 +35,7 @@ theorem odd_centralizer_normalizer_of_psl2_equiv
     intro y hy
     obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hy
     rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa using congrArg e (Subgroup.mem_centralizer_singleton_iff.mp (hXcent hx))
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hXcent hx)).map e.toMonoidHom
   apply Subgroup.map_injective (f := e.toMonoidHom) e.injective
   rw [Subgroup.map_equiv_normalizer_eq, CFSG.centralizer_singleton_map]
   exact psl2_odd_centralizer_normalizer hK hte Y hYne hYodd hYcent

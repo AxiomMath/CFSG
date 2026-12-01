@@ -28,14 +28,14 @@ theorem rf_holds : LargeReeCentralizerActsInner := by
     (orderOf_injective e.toMonoidHom e.injective x).trans hx
   have hc' : e c ∈ Subgroup.centralizer ({e x} : Set ↥(ReeTag.F4.reeGamma K m)) := by
     rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
-    simpa using congrArg e hc
+    simpa [Commute, SemiconjBy] using congrArg e hc
   have hNle' : N.map e.toMonoidHom ≤
       Subgroup.centralizer ({e x} : Set ↥(ReeTag.F4.reeGamma K m)) := by
     intro g hg
     obtain ⟨n, hn, rfl⟩ := Subgroup.mem_map.mp hg
     have hnC : n * x = x * n := Subgroup.mem_centralizer_singleton_iff.1 (hNle hn)
     rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa using congrArg e hnC
+    simpa [Commute, SemiconjBy] using congrArg e hnC
   have huniq' : ∀ D : Subgroup ↥(ReeTag.F4.reeGamma K m),
       CFSG.RankThree.PartOne.IsComponentOf
         (Subgroup.centralizer ({e x} : Set ↥(ReeTag.F4.reeGamma K m))) D →

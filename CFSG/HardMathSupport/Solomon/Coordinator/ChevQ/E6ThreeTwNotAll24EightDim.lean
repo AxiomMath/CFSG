@@ -20,7 +20,7 @@ theorem pow_apply_of_apply_eq_smul {s : Module.End K V} {c : K} {v : V} (h : s v
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ, Module.End.mul_apply, h, map_smul, ih, smul_smul, pow_succ, mul_comm]
+    rw [pow_succ, mul_apply_eq_comp, h, map_smul, ih, smul_smul, pow_succ, mul_comm]
 
 theorem finrank_ker_sub_smul_le_of_conj_pow [FiniteDimensional K V] (s : Module.End K V)
     (m : V ≃ₗ[K] V) (k : ℕ) (hm : ∀ v, m (s v) = (s ^ k) (m v)) (c : K) :
@@ -29,7 +29,7 @@ theorem finrank_ker_sub_smul_le_of_conj_pow [FiniteDimensional K V] (s : Module.
   have hker : ∀ (t : Module.End K V) (d : K) (v : V),
       v ∈ LinearMap.ker (t - d • 1) ↔ t v = d • v := by
     intro t d v
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply,
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
       sub_eq_zero]
   have h1 : LinearMap.ker (s - c • 1) ≤ LinearMap.ker (s ^ k - c ^ k • 1) := by
     intro v hv
@@ -68,7 +68,7 @@ theorem ker_rootDiag_sub_smul (a : Fin τ.rank → Kˣ) (c : K) :
   · intro h b hb
     have h1 := congrArg (fun w : RootModule τ K => w b) h
     simp only [LinearMap.sub_apply, Finsupp.coe_sub, Pi.sub_apply, rootDiag_coord,
-      LinearMap.smul_apply, Module.End.one_apply, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul,
+      LinearMap.smul_apply, one_apply_eq_self, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul,
       Finsupp.coe_zero, Pi.zero_apply] at h1
     have hv : v b ≠ 0 := Finsupp.mem_support_iff.1 hb
     have h2 : (((rootChar a (labelWt τ b) : Kˣ) : K) - c) * v b = 0 := by
@@ -80,7 +80,7 @@ theorem ker_rootDiag_sub_smul (a : Fin τ.rank → Kˣ) (c : K) :
   · intro h
     ext b
     simp only [LinearMap.sub_apply, Finsupp.coe_sub, Pi.sub_apply, rootDiag_coord,
-      LinearMap.smul_apply, Module.End.one_apply, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul,
+      LinearMap.smul_apply, one_apply_eq_self, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul,
       Finsupp.coe_zero, Pi.zero_apply]
     by_cases hb : v b = 0
     · rw [hb, mul_zero, mul_zero, sub_zero]

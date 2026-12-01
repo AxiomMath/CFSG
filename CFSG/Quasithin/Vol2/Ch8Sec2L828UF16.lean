@@ -93,7 +93,7 @@ theorem ob5_aeval_cyc5_zero {W : Type} [AddCommGroup W] [Module (ZMod 2) W] [Fin
   ext w
   obtain ⟨u, rfl⟩ := hsurj w
   have := congrArg (fun T : Module.End (ZMod 2) W => T u) hgeom
-  simpa [Module.End.mul_apply] using this
+  simpa [mul_apply_eq_comp] using this
 
 theorem ob5_finrank_two {W : Type} [AddCommGroup W] [Module (ZMod 2) W] [Finite W]
     (hW : Nat.card W = 2 ^ 8) (σ : Module.End (ZMod 2) W)

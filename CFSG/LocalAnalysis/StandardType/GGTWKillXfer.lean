@@ -155,7 +155,7 @@ lemma l05nKX_refl_invol {p N : ℕ} (c f : GGTWE p N) (h : ggDepAdot f c = 2) :
   apply LinearMap.ext; intro v
   ext j
   have hone : (1 : Module.End (ZMod p) (GGTWE p N)) v = v := rfl
-  simp only [Module.End.mul_apply, l05nKX_refl_apply, Pi.sub_apply, Pi.smul_apply,
+  simp only [mul_apply_eq_comp, l05nKX_refl_apply, Pi.sub_apply, Pi.smul_apply,
     l05nKX_dot_sub, l05nKX_dot_smul, h]
   rw [hone]
   ring

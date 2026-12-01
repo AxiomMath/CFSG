@@ -86,7 +86,7 @@ theorem rho_eltPos (w : List Bool) (x : Fin 11 → ZMod 2) :
     rw [this, map_one]
     rfl
   | cons c w ih =>
-    rw [eltPos_cons, map_mul, LinearEquiv.mul_apply, ih]
+    rw [eltPos_cons, map_mul, mul_apply_eq_comp, ih]
     cases c
     · simp only [Bool.false_eq_true, ↓reduceIte, actPos]
       exact hA _

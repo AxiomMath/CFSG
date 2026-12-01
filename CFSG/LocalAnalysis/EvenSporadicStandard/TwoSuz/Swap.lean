@@ -12,7 +12,7 @@ variable {G : Type*} [Group G]
 
 theorem mem_comm_pair {z x h : G} :
     h ∈ (centralizer {z} ⊓ centralizer {x} : Subgroup G) ↔ h * z = z * h ∧ h * x = x * h := by
-  rw [mem_inf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
+  simp only [mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
 
 @[expose] def swapEquiv (z g : G) :
     (centralizer {z} ⊓ centralizer {g * z * g⁻¹} : Subgroup G) ≃*

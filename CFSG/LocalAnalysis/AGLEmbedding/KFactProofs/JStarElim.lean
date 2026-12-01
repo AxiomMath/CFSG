@@ -25,11 +25,11 @@ theorem card_mulAut_of_alternating {p : ℕ} (hp : 3 ≤ p) {L : Type} [Group L]
 theorem le_four_of_pow_dvd_factorial {p k : ℕ} [Fact p.Prime] (hp : 3 ≤ p)
     (h : p ^ k ∣ (3 * p).factorial) : k ≤ 4 := by
   have hne : (3 * p).factorial ≠ 0 := Nat.factorial_ne_zero _
-  rw [padicValNat_dvd_iff_le hne, mul_comm, padicValNat_factorial_mul] at h
-  have h6 : padicValNat p (Nat.factorial 3) ≤ 1 := by
+  rw [multiplicity_dvd_iff_le hne, mul_comm, multiplicity_factorial_mul] at h
+  have h6 : multiplicity p (Nat.factorial 3) ≤ 1 := by
     by_contra h2
     push Not at h2
-    have := (padicValNat_dvd_iff_le (p := p) (by decide : Nat.factorial 3 ≠ 0)).mpr h2
+    have := (multiplicity_dvd_iff_le (p := p) (by decide : Nat.factorial 3 ≠ 0)).mpr h2
     have h3 : p ^ 2 ≤ Nat.factorial 3 := Nat.le_of_dvd (by decide) this
     nlinarith [show Nat.factorial 3 = 6 by decide]
   omega

@@ -82,7 +82,7 @@ theorem bcOp_tmul (g : GLV V) (a : AlgebraicClosure (ZMod 2)) (v : V) :
 theorem eq_one_of_bcOp_eq_one (g : GLV V) (h : bcOp g = 1) : g = 1 := by
   ext v
   have h1 := congrArg (fun T => T ((1 : AlgebraicClosure (ZMod 2)) ⊗ₜ[ZMod 2] v)) h
-  simp only [bcOp_tmul, Module.End.one_apply] at h1
+  simp only [bcOp_tmul, one_apply_eq_self] at h1
   have := Module.Flat.tensorProduct_mk_injective (ZMod 2) V (AlgebraicClosure (ZMod 2)) h1
   simpa using this
 

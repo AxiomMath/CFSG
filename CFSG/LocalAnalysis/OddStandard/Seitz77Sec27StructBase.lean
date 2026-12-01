@@ -20,6 +20,7 @@ namespace Local27
 
 theorem isSimpleGroup_X (c : Local27 N X t) : IsSimpleGroup ↥X := by
   obtain ⟨e⟩ := c.exists_equiv_alt
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   exact e.isSimpleGroup
 
 theorem not_isPGroup_X (c : Local27 N X t) : ¬ IsPGroup 2 ↥X := by
@@ -81,7 +82,7 @@ private theorem inf_centralizer_invariant {Q : Subgroup N} [Q.Normal] :
     ∀ d ∈ centralizer ({t} : Set N), ∀ m ∈ Q ⊓ centralizer ({t} : Set N),
       d * m * d⁻¹ ∈ Q ⊓ centralizer ({t} : Set N) := by
   intro d hd m hm
-  exact ⟨Normal.conj_mem inferInstance m hm.1 d,
+  exact ⟨Normal.conj_mem m hm.1 d,
     Subgroup.mul_mem _ (Subgroup.mul_mem _ hd hm.2) (Subgroup.inv_mem _ hd)⟩
 
 theorem O2_bot27 (c : Local27 N X t) {Q : Subgroup N} [Q.Normal]
@@ -137,10 +138,10 @@ theorem O2_bot27 (c : Local27 N X t) {Q : Subgroup N} [Q.Normal]
       exact h2
   have hcen : ∀ n : N, n * t = t * n := by
     intro n
-    have hu : n * t * n⁻¹ ∈ Q := Normal.conj_mem inferInstance t htQ n
+    have hu : n * t * n⁻¹ ∈ Q := Normal.conj_mem t htQ n
     have hu' : t * (n * t * n⁻¹) = (n * t * n⁻¹) * t := by
       have hv : n⁻¹ * t * n ∈ Q := by
-        simpa using Normal.conj_mem inferInstance t htQ n⁻¹
+        simpa using Normal.conj_mem t htQ n⁻¹
       have := hQc (n⁻¹ * t * n) hv
       calc t * (n * t * n⁻¹) = n * ((n⁻¹ * t * n) * t) * n⁻¹ := by group
         _ = n * (t * (n⁻¹ * t * n)) * n⁻¹ := by rw [this]

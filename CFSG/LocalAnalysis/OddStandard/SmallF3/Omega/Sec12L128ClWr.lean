@@ -89,7 +89,7 @@ theorem sec128Pf_swap (a b : D) :
   · simp [sec128PfPair]
 
 theorem sec128_A5_perfect : _root_.commutator ↥(alternatingGroup (Fin 5)) = ⊤ := by
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
       (_root_.commutator ↥(alternatingGroup (Fin 5))) with h | h
   · exfalso
@@ -102,7 +102,7 @@ theorem sec128_A5_perfect : _root_.commutator ↥(alternatingGroup (Fin 5)) = �
 
 theorem sec128_A5_exists_noncomm {a : ↥(alternatingGroup (Fin 5))} (ha : a ≠ 1) :
     ∃ h : ↥(alternatingGroup (Fin 5)), h * a ≠ a * h := by
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   by_contra hcon
   push Not at hcon
   have hz : a ∈ Subgroup.center ↥(alternatingGroup (Fin 5)) := Subgroup.mem_center_iff.mpr hcon
@@ -121,7 +121,7 @@ theorem sec128_pf_wr_normal
     (hN : ⁅N, N⁆ = N) (hN1 : N ≠ ⊥) :
     N = (rightHom : WrZ2 ↥(alternatingGroup (Fin 5)) →* Multiplicative (ZMod 2)).ker := by
   classical
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hle : N ≤ (rightHom : WrZ2 ↥(alternatingGroup (Fin 5)) →*
       Multiplicative (ZMod 2)).ker :=
     sec128_perfect_le_ker (fun a b => mul_comm a b) N hN rightHom

@@ -275,7 +275,7 @@ theorem twinAt_mk_deltaSL :
       rw [hA, swapMat_diagBlk]
       exact diagBlk_swap_comm a b c d e f g h hc1 hc2 hc3
     refine ⟨QuotientGroup.mk swapSL, ?_, ?_, ?_, ?_⟩
-    · rw [Subgroup.mem_centralizer_singleton_iff, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
+    · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
         mk_eq_mk_iff]
       right
       simp only [Matrix.SpecialLinearGroup.coe_mul, coe_swapSL, coe_deltaSL]

@@ -49,7 +49,7 @@ private lemma zs4j_exists_neg_vec {t : U ≃ₗ[ZMod p] U} (ht : IsRefl p t) :
   rw [← hu]
   have htt : t (t u) = u := by
     have := congrArg (fun e : U ≃ₗ[ZMod p] U => e u) ht.1
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   change t (t u - u) = -(t u - u)
   rw [map_sub, htt]
   abel
@@ -277,7 +277,7 @@ private lemma zs4j_span_range_b {F : Subgroup (U ≃ₗ[ZMod p] U)}
     (Submodule.subtype (HardMathSupport.Kantor79.commutatorSpace F))) b.span_eq
   rw [Submodule.map_span, Submodule.map_subtype_top] at h
   rw [← Set.range_comp] at h
-  simpa [Function.comp_def] using h
+  exact h
 
 omit [Module.Finite (ZMod p) U] in
 private lemma zs4j_linearIndependent_b {F : Subgroup (U ≃ₗ[ZMod p] U)}
@@ -1066,7 +1066,7 @@ private lemma zs4j_exists_monomial_action (S : ImpExtStd G H d e j₀ j₁ ζ) {
     refine ⟨σ, d, ?_⟩
     have h1 := congrArg (fun g : HardMathSupport.Kantor79.commutatorSpace H ≃ₗ[ZMod p]
         HardMathSupport.Kantor79.commutatorSpace H => g (e j)) hgeq
-    rw [LinearEquiv.mul_apply, permMap_apply_basis, diagMap_apply_basis] at h1
+    rw [mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis] at h1
     have h2 := congrArg (fun v : HardMathSupport.Kantor79.commutatorSpace H => (v : U)) h1
     simpa [φ, restrictHom_apply, map_smul] using h2
   · have hg : φ ⟨h, hh⟩ ∈ g2mmn p e j₀ j₁ ζ := by rwa [← hmono]
@@ -1074,7 +1074,7 @@ private lemma zs4j_exists_monomial_action (S : ImpExtStd G H d e j₀ j₁ ζ) {
     refine ⟨σ, d, ?_⟩
     have h1 := congrArg (fun g : HardMathSupport.Kantor79.commutatorSpace H ≃ₗ[ZMod p]
         HardMathSupport.Kantor79.commutatorSpace H => g (e j)) hgeq
-    rw [LinearEquiv.mul_apply, permMap_apply_basis, diagMap_apply_basis] at h1
+    rw [mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis] at h1
     have h2 := congrArg (fun v : HardMathSupport.Kantor79.commutatorSpace H => (v : U)) h1
     simpa [φ, restrictHom_apply, map_smul] using h2
 
@@ -1150,7 +1150,7 @@ private lemma map_mem_impFrame_of_mem_mul_coord (_hp : p ≠ 2) (S : ImpExtStd G
         ((e j : HardMathSupport.Kantor79.commutatorSpace H) : U) =
       (lam * (d (σ j) : ZMod p)) •
         ((e (σ j) : HardMathSupport.Kantor79.commutatorSpace H) : U) := by
-    rw [LinearEquiv.coe_toLinearMap_mul, Module.End.mul_apply]
+    rw [LinearEquiv.coe_toLinearMap_mul, mul_apply_eq_comp]
     change (h : U →ₗ[ZMod p] U) (c ((e j : HardMathSupport.Kantor79.commutatorSpace H) : U)) =
       (lam * (d (σ j) : ZMod p)) • ((e (σ j) : HardMathSupport.Kantor79.commutatorSpace H) : U)
     rw [hc_action, map_smul]
@@ -1176,16 +1176,16 @@ theorem map_mem_impFrame_of_mem_mul (hp : p ≠ 2) (S : ImpExtStd G H d e j₀ j
       · rw [Submodule.map_le_iff_le_comap]
         intro v hv
         rw [Submodule.mem_comap]
-        rw [LinearEquiv.coe_toLinearMap_mul, Module.End.mul_apply]
+        rw [LinearEquiv.coe_toLinearMap_mul, mul_apply_eq_comp]
         change h (c v) ∈ centralizerSpace H
         have hcv : c v ∈ centralizerSpace H := by
           rw [mem_centralizerSpace] at hv ⊢
           intro g hg
           have hcomm : c * g = g * c :=
             ((Subgroup.mem_centralizer_iff.mp hc) g hg).symm
-          calc g (c v) = (g * c) v := (LinearEquiv.mul_apply g c v).symm
+          calc g (c v) = (g * c) v := (mul_apply_eq_comp g c v).symm
             _ = (c * g) v := by rw [hcomm.symm]
-            _ = c (g v) := LinearEquiv.mul_apply c g v
+            _ = c (g v) := mul_apply_eq_comp c g v
             _ = c v := by rw [hv g hg]
         rw [mem_centralizerSpace] at hcv ⊢
         intro g hg

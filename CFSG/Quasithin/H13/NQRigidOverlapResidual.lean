@@ -26,9 +26,9 @@ theorem le_of_perfect_of_pow_mem {K O : Subgroup G} (hK : ⁅K, K⁆ = K) (hOK :
   have : Group.IsNilpotent (↥K ⧸ O.subgroupOf K) := hp.isNilpotent
   obtain ⟨n, hn⟩ := (Group.isSolvable_def _).mp
     (inferInstance : Group.IsSolvable (↥K ⧸ O.subgroupOf K))
-  have h1 : (derivedSeries (↥K) n).map (QuotientGroup.mk' (O.subgroupOf K)) = ⊥ := by
-    rw [map_derivedSeries_eq (QuotientGroup.mk'_surjective _) n, hn]
-  have h3 : derivedSeries (↥K) n ≤ O.subgroupOf K := by
+  have h1 : (Subgroup.derivedSeries (↥K) n).map (QuotientGroup.mk' (O.subgroupOf K)) = ⊥ := by
+    rw [Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective _) n, hn]
+  have h3 : Subgroup.derivedSeries (↥K) n ≤ O.subgroupOf K := by
     rw [← QuotientGroup.ker_mk' (O.subgroupOf K), ← Subgroup.map_eq_bot_iff]
     exact h1
   have h4 := Subgroup.map_mono (f := K.subtype) h3

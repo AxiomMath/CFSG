@@ -90,8 +90,8 @@ theorem card_cent (j : Fin 9) :
       fun w g hw hg => commW_iff (repPerm_rep j.2) (repPerm_mem j.2) hw hg
   rw [← h2, ← h1]
   refine Nat.card_congr (Equiv.subtypeEquivRight fun x => ?_)
-  rw [Subgroup.mem_centralizer_singleton_iff, Subtype.ext_iff]
-  rfl
+  rw [Subgroup.mem_centralizer_singleton_iff]
+  exact Subtype.ext_iff
 
 end Counts
 

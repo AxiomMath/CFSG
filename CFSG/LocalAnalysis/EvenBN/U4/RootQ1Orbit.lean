@@ -242,9 +242,9 @@ theorem orbit_shape_bar (hS : Setting h L η t Q T) :
     have hiI := mem_subgroupOf.1 hi
     refine mem_inf.2 ⟨proj_mem_bar (hS.IG_le_normalizer_Q1 hiI),
       mem_centralizer_singleton_iff.2 ?_⟩
-    rw [htb, ← map_mul, ← map_mul]
+    rw [htb, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (mem_centralizer_singleton_iff.1 (hS.IG_le_C hiI))
+    exact Subtype.ext (mem_centralizer_singleton_iff.1 (hS.IG_le_C hiI)).eq
   have htrans : ∀ a ∈ bar F₁ P₁, a ≠ 1 → ∀ a' ∈ bar F₁ P₁, a' ≠ 1 →
       ∃ c ∈ bar F₁ (miyamotoIG h L η), c⁻¹ * a * c = a' := by
     intro a ha ha1 a' ha' ha'1
@@ -268,7 +268,7 @@ theorem orbit_shape_bar (hS : Setting h L η t Q T) :
     have hlift2 : IsPGroup 2 (lift S) := isPGroup_lift hS.isPGroup_F1 hS2
     have hliftB : lift S ≤ normalizer (miyamotoB1 h L η t : Set G) := fun g hg => by
       obtain ⟨hgN, hgS⟩ := mem_lift_iff.1 hg
-      have hc := mem_centralizer_singleton_iff.1 (mem_inf.1 (hSle hgS)).2
+      have hc := (mem_centralizer_singleton_iff.1 (mem_inf.1 (hSle hgS)).2).eq
       rw [htb, ← map_mul, ← map_mul, proj_eq_proj_iff] at hc
       exact hS.mem_normalizer_B1_of_crossed_mem_F1 hgN hc
     have h1 := hS.card_le_of_le_normalizer_B1 hlift2 hliftB

@@ -36,7 +36,7 @@ theorem perm4_odd_normal (W : Subgroup (Equiv.Perm (Fin 4))) [W.Normal] (hW : Od
     exact hc.dvd_of_dvd_mul_left (by simpa using h24)
   have hw3 : w ^ 3 = 1 := orderOf_dvd_iff_pow_eq_one.1 h3
   obtain ⟨g, hg2, hg1⟩ := perm4_aux w hw1' hw3
-  have hc : w * (g * w * g⁻¹) ∈ W := W.mul_mem hw (Subgroup.Normal.conj_mem inferInstance w hw g)
+  have hc : w * (g * w * g⁻¹) ∈ W := W.mul_mem hw (Subgroup.Normal.conj_mem w hw g)
   have hord : orderOf (w * (g * w * g⁻¹)) = 2 := orderOf_eq_prime hg2 hg1
   have hdvd : 2 ∣ Nat.card W := hord ▸ Subgroup.orderOf_dvd_natCard W hc
   exact (Nat.not_even_iff_odd.2 hW) (even_iff_two_dvd.2 hdvd)

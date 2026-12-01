@@ -47,7 +47,7 @@ theorem card_fix_sq_of_not_commute_endRing (ρ : Representation (ZMod 2) G W)
     { toFun := σf
       map_one' := LinearMap.ext fun w => by rw [hσf]; simp [hs]
       map_mul' := fun a b => LinearMap.ext fun w => by
-        simp only [Module.End.mul_apply, hσf, hs]
+        simp only [mul_apply_eq_comp, hσf, hs]
       map_zero' := LinearMap.ext fun w => by rw [hσf]; simp
       map_add' := fun a b => LinearMap.ext fun w => by
         simp only [LinearMap.add_apply, hσf, map_add] }

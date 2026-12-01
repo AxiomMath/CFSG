@@ -39,7 +39,7 @@ private theorem fixU_map_le_co3 {A : SUid σ 6 →* (V ≃ₗ[K] V)} {g : SUid �
     rw [← map_mul, ← map_mul]
     exact congrArg A (by group)
   have h2 : A u (A g v) = A g (A (g⁻¹ * u * g) v) := by
-    rw [← LinearEquiv.mul_apply (A u) (A g), ← LinearEquiv.mul_apply (A g) (A (g⁻¹ * u * g)), key]
+    rw [← mul_apply_eq_comp (A u) (A g), ← mul_apply_eq_comp (A g) (A (g⁻¹ * u * g)), key]
   show A u (A g v) = A g v
   rw [h2, hfix]
 
@@ -64,7 +64,7 @@ theorem exists_chiV (A : SUid σ 6 →* (V ≃ₗ[K] V)) (hline : finrank K (fix
     intro g h
     apply smul_left_injective K hne
     show c (g * h) • v₀ = (c g * c h) • v₀
-    rw [hc (g * h), Subgroup.coe_mul, map_mul, LinearEquiv.mul_apply, ← hc h, map_smul, ← hc g,
+    rw [hc (g * h), Subgroup.coe_mul, map_mul, mul_apply_eq_comp, ← hc h, map_smul, ← hc g,
       smul_smul, mul_comm]
   refine ⟨{ toFun := fun g => Units.mk0 (c g) (hcne g)
             map_one' := ?_
@@ -175,10 +175,10 @@ theorem hhom_U (A : SUid σ 6 →* (V ≃ₗ[K] V)) {v₀ : V} (χV : ↥(Pstab 
   refine ⟨((χV ⟨g'⁻¹ * g, hh⟩ : Kˣ) : K), Units.ne_zero _, ?_, ?_⟩
   · have h1 : e3uWact σ e' g (e3uP0 σ e') =
         e3uWact σ e' g' (e3uWact σ e' (g'⁻¹ * g) (e3uP0 σ e')) := by
-      rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel_left]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
     rw [h1, hE, map_smul, hchi]
   · have h2 : A g v₀ = A g' (A (g'⁻¹ * g) v₀) := by
-      rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel_left]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
     rw [h2, hA, map_smul]
 
 end CFSG.RankThree.GF2n.Smith81.S81V

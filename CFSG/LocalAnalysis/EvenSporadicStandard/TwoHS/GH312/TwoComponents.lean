@@ -439,7 +439,7 @@ theorem nonempty_mulEquiv_alternatingGroup_five_of_two_components
             rw [← hmapA, Subgroup.card_map_of_injective (MulAut.conj c).injective]
           have hK_simple : IsSimpleGroup ↥K := by
             obtain ⟨ee⟩ := nonempty_mulEquiv_alternatingGroup_comap_altSubgroup e
-            exact (MulEquiv.isSimpleGroup_congr ee).mpr (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+            exact (MulEquiv.isSimpleGroup_congr ee).mpr (alternatingGroup.isSimpleGroup (by simp))
           have hK_normal : K.Normal := inferInstance
           have hKnonab : ∃ a b : ↥K, a * b ≠ b * a := by
             obtain ⟨ee⟩ := nonempty_mulEquiv_alternatingGroup_comap_altSubgroup e

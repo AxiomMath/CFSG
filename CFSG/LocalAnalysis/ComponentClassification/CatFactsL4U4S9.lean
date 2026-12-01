@@ -16,8 +16,8 @@ open CFSG GorensteinWalter CatalogueSchreierLinearTwo Subgroup AutL2Facts
 theorem mem_centralizer_conj_iff {F : Type} [Field F] [Finite F] {Y : Type} [Group Y]
     (e : Y ≃* PSL2 F) (α : MulAut Y) (y : Y) :
     α ∈ centralizer ({MulAut.conj y} : Set (MulAut Y)) ↔ α y = y := by
-  rw [mem_centralizer_singleton_iff, apply_eq_iff_commute e, ← autEquiv_conj, ← map_mul,
-    ← map_mul, (autEquiv e).injective.eq_iff]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, apply_eq_iff_commute e, ← autEquiv_conj,
+    ← map_mul, ← map_mul, (autEquiv e).injective.eq_iff]
 
 theorem centPerfect_body : ∀ (Y : Type) [Group Y] [Finite Y] (p f : ℕ), p.Prime → p ≠ 2 →
     1 ≤ f → Blueprint.LieModel Y .PSL 2 p f → ∀ y₀ : Y, orderOf y₀ = 2 →

@@ -60,8 +60,7 @@ theorem ggMaxRank_levi_false {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.P
   have hAcl : Subgroup.closure (Set.range fun i : Fin 8 => eJ ((CoxeterMatrix.A 8).simple i))
       = ⊤ := by
     have h1 : Subgroup.closure (Set.range (CoxeterMatrix.A 8).simple) = ⊤ := by
-      simpa [CoxeterMatrix.toCoxeterSystem_simple] using
-        CoxeterSystem.subgroup_closure_range_simple (cs := (CoxeterMatrix.A 8).toCoxeterSystem)
+      simp
     have hmap := MonoidHom.map_closure eJ.toMonoidHom
       (Set.range (CoxeterMatrix.A 8).simple)
     have hrange : eJ.toMonoidHom '' Set.range (CoxeterMatrix.A 8).simple

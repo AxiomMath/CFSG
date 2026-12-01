@@ -97,7 +97,7 @@ theorem exists_ne_one_of_tightSwap (hY : ∀ y : Y, y ^ 2 = 1) {X : Subgroup (Mu
     have hord : orderOf a = 2 := orderOf_eq_prime haa ha1'
     have hrkA : rk ↥A = 1 := by
       unfold rk
-      rw [hAeq, Nat.card_zpowers, hord]
+      rw [hAeq, Nat.card_zpowers, hord, Nat.padicValNat_def]
       simp
     have hidx : rkIdx (fixV A) ≤ 2 := by
       have h1 := hA2.rAV_mul

@@ -124,11 +124,11 @@ theorem blockEnd_mem_sesqSpecialUnitaryGroupLE (hp : p.Prime) (hpF : (p : K) ≠
           calc (((restrictEquiv (blockSpace A D.1) (t D : V ≃ₗ[K] V) h1 h2) ^ (m + 1)) x : V)
               = (((restrictEquiv (blockSpace A D.1) (t D : V ≃ₗ[K] V) h1 h2) ^ m)
                   (restrictEquiv (blockSpace A D.1) (t D : V ≃ₗ[K] V) h1 h2 x) : V) := by
-                rw [pow_succ, LinearEquiv.mul_apply]
+                rw [pow_succ, mul_apply_eq_comp]
             _ = (((t D : V ≃ₗ[K] V) ^ m) ((t D : V ≃ₗ[K] V) x) : V) := by
                 rw [ih, coe_restrictEquiv]
             _ = (((t D : V ≃ₗ[K] V) ^ (m + 1)) x : V) := by
-                rw [pow_succ, LinearEquiv.mul_apply]
+                rw [pow_succ, mul_apply_eq_comp]
     rw [hcoe p u, htDp]
     rfl
   have hdetrestr := det_eq_one_of_pow_eq_one (h := h)
@@ -159,7 +159,7 @@ theorem pointwiseStab_le_centralizer_blockEnd_sesq (hp : p.Prime) (hpF : (p : K)
   refine Subtype.ext ?_
   simp only [Subgroup.coe_mul]
   refine LinearEquiv.ext fun v => ?_
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   obtain ⟨u, r, -, rfl⟩ :=
     exists_coe_add_of_isCompl (isCompl_blockSpace_ker A hp hpF hA D) v
   have hr : (r : V) ∈ LinearMap.ker (projBlock A hp hpF hA D) := by
@@ -227,7 +227,7 @@ theorem centralizer_mapsTo_blockSpace (hp : p.Prime) (hpF : (p : K) ≠ 0)
   have hgw : (blockEnd A hp hpF hA t ht D : V →ₗ[K] V) (g w) =
       g ((blockEnd A hp hpF hA t ht D : V →ₗ[K] V) w) := by
     have h := congrArg (fun e : V ≃ₗ[K] V => (e : V ≃ₗ[K] V) w) hg
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at h
     exact h.symm
   rw [LinearMap.sub_apply, LinearMap.sub_apply, hgw, map_sub]
   rfl
@@ -544,11 +544,11 @@ theorem orderOf_neg_le_finrank_blockSpace [Finite K] (hp : p.Prime) (hpF : (p : 
           intro x
           calc (((gg ^ (m + 1)) x : ↥(blockSpace A D.1)) : V)
               = (((gg ^ m) (gg x) : ↥(blockSpace A D.1)) : V) := by
-                rw [pow_succ, LinearEquiv.mul_apply]
+                rw [pow_succ, mul_apply_eq_comp]
             _ = (((t D : V ≃ₗ[K] V) ^ m) ((t D : V ≃ₗ[K] V) x) : V) := by
                 rw [ih, hgg, coe_restrictEquiv]
             _ = (((t D : V ≃ₗ[K] V) ^ (m + 1)) x : V) := by
-                rw [pow_succ, LinearEquiv.mul_apply]
+                rw [pow_succ, mul_apply_eq_comp]
     rw [hcoe p u, htDp]
     rfl
   have hgne : gg ≠ 1 := by

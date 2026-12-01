@@ -18,7 +18,7 @@ theorem lay_conj_mem {H : Subgroup G} {g z : G} (hg : g ∈ H) (hz : z ∈ Lay H
   obtain ⟨z', hz', rfl⟩ := Subgroup.mem_map.mp hz
   refine Subgroup.mem_map.mpr ⟨⟨g, hg⟩ * z' * ⟨g, hg⟩⁻¹, ?_, by simp⟩
   have := CFSG.LocalCores.layer_characteristic (G := ↥H)
-  exact Subgroup.Normal.conj_mem (layer ↥H).normal_of_characteristic z' hz' ⟨g, hg⟩
+  exact Subgroup.Normal.conj_mem (self := (layer ↥H).normal_of_characteristic) z' hz' ⟨g, hg⟩
 
 theorem lay_mem_nor {H : Subgroup G} {g : G} (hg : g ∈ H) : g ∈ Nor (Lay H) := by
   rw [Subgroup.mem_normalizer_iff]
@@ -64,7 +64,7 @@ theorem comp_kill {N : Subgroup G} {M : Type*} [Group M] (e : N ≃* M)
       c * e ⟨k, hkN⟩ * c⁻¹ * (e ⟨k, hkN⟩)⁻¹ := by
     have h1 : (⟨(s : G) * k * (s : G)⁻¹ * k⁻¹, hsk⟩ : N) =
         s * ⟨k, hkN⟩ * s⁻¹ * ⟨k, hkN⟩⁻¹ := rfl
-    rw [MulEquiv.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass, h1]
+    rw [MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_ofClass, h1]
     simp [hcs]
   rw [hEq] at hw'
   exact hcnot hw'

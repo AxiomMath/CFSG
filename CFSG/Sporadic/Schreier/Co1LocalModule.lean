@@ -375,7 +375,7 @@ theorem degree_bound
       have h1 := hwt f'
       simp only [hf', ↓reduceIte] at h1
       intro x hx
-      obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' u hu0).mp h1 ⟨x, hx⟩
+      obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' u hu0).mp h1 ⟨x, hx⟩
       have : (x : Fin n → Kbar) = c • (u : Fin n → Kbar) := by
         rw [← Submodule.coe_smul, hc]
       rw [this]

@@ -101,7 +101,7 @@ theorem eq_bot_or_isSimpleGroup_of_isL2 {S : Type} [Group S]
     · change Nonempty (↥Y ≃* alternatingGroup (Fin 5)) at hA5
       obtain ⟨e5⟩ := hA5
       have : IsSimpleGroup (alternatingGroup (Fin 5)) :=
-        (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+        alternatingGroup.isSimpleGroup (by simp)
       exact e5.isSimpleGroup
     · exact CFSG.Blueprint.LieModel.isSimpleGroup_psl_two hL2
 

@@ -62,7 +62,7 @@ theorem oddCore_centralizer_of_fourth_derived_fixed {E : Set G}
     (hq : Nat.gcd (Nat.card {x : E // r * x * r⁻¹ = x}) (Nat.card G) ∣ 8 * 63 ∨
       Nat.gcd (Nat.card {x : E // r * x * r⁻¹ = x}) (Nat.card G) ∣ 8 * 87)
     {k : ℕ} (w : Fin k → ↥(Subgroup.centralizer ({r} : Set G)))
-    (hw : ∀ i, w i ∈ derivedSeries ↥(Subgroup.centralizer ({r} : Set G)) 4) {m : ℕ}
+    (hw : ∀ i, w i ∈ Subgroup.derivedSeries ↥(Subgroup.centralizer ({r} : Set G)) 4) {m : ℕ}
     (hfix : Nat.card {x : E // r * x * r⁻¹ = x ∧
       ∀ i, (w i : G) * x * (w i : G)⁻¹ = x} = 2 ^ m) :
     CFSG.oddCore ↥(Subgroup.centralizer ({r} : Set G)) = ⊥ := by
@@ -132,7 +132,7 @@ theorem fi24_oddCore_of_wit
     (hq : Nat.gcd (Nat.card {x : D24 // r * x * r⁻¹ = x}) 2510411418381323442585600 ∣ 8 * 63 ∨
       Nat.gcd (Nat.card {x : D24 // r * x * r⁻¹ = x}) 2510411418381323442585600 ∣ 8 * 87)
     {k : ℕ} (w : Fin k → ↥(Subgroup.centralizer ({r} : Set R)))
-    (hw : ∀ i, w i ∈ derivedSeries ↥(Subgroup.centralizer ({r} : Set R)) 4) {m : ℕ}
+    (hw : ∀ i, w i ∈ Subgroup.derivedSeries ↥(Subgroup.centralizer ({r} : Set R)) 4) {m : ℕ}
     (hfix : Nat.card {x : D24 // r * x * r⁻¹ = x ∧
       ∀ i, (w i : R) * x * (w i : R)⁻¹ = x} = 2 ^ m) :
     CFSG.oddCore ↥(Subgroup.centralizer ({r} : Set R)) = ⊥ :=

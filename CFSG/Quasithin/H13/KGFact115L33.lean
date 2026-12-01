@@ -113,7 +113,7 @@ theorem centralizer_z_eq : centralizer {z} = blkHom.range := by
     congr 1
     exact (eq_inv_of_mul_eq_one_right hdet).symm
   · rintro _ ⟨A, rfl⟩
-    rw [mem_centralizer_singleton_iff, z, ← map_mul, ← map_mul, mul_neg_one, neg_one_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, z, ← map_mul, ← map_mul, mul_neg_one, neg_one_mul]
 
 theorem card_centralizer_z : Nat.card (centralizer {z} : Subgroup SL3) = 48 := by
   rw [centralizer_z_eq, MonoidHom.range_eq_map, card_map_of_injective blkHom_injective,

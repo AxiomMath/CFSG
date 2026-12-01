@@ -374,7 +374,8 @@ private lemma rckPSU_unitary_range_card_le {X : Type} [Group X] [Finite X] {p : 
   rcases Nat.eq_zero_or_pos m with hm0 | hmpos
   · subst m
     have : Subsingleton (GL (Fin 0) E) := ⟨fun a b => Units.ext (Subsingleton.elim _ _)⟩
-    have : Subsingleton (CFSG.Open.StatedProj (ClassicalBlocks.GUFull 0 Q E)) := inferInstance
+    have : Subsingleton (CFSG.Open.StatedProj (ClassicalBlocks.GUFull 0 Q E)) :=
+      Quotient.instSubsingletonQuotient _
     have hle1 : Nat.card β'.range ≤ 1 :=
       Finite.card_le_one_iff_subsingleton.mpr inferInstance
     exact hle1.trans (Nat.one_le_pow 2 p hp.pos)

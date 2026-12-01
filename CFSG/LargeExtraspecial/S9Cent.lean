@@ -161,7 +161,7 @@ theorem commute_Nbar_of_comm_mem (hNo : NoA2 S g) {y : S.O} (hyt : y * t = t * y
     (beta_aV_bV H C ht ht1 hVQ hh hb) hD
   have htK : t ∈ centralizer ({y} : Set S.O) := mem_centralizer_singleton_iff.mpr hyt.symm
   have htt : t * t = 1 := mul_self_of_mem_Lbar S H.conj_mem ht
-  have hsub : ∀ (x : TauCeti.BilinForm.isometryGroup (beta H C ht ht1 hVQ)) (n : Nbar S g t),
+  have hsub : ∀ (x : LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ)) (n : Nbar S g t),
       nqRep S g t hSp.eq_sp x (nqMk n) - nqMk n ∈
         S8.nqImage S g t (centralizer ({y} : Set S.O)) := by
     intro x n
@@ -217,7 +217,7 @@ theorem exists_Lbar_mul_not_mem (h4 : 4 ≤ finrank (ZMod 2) (Vt S g t)) :
   have hsq : ∀ e ∈ LmodN S g t, e * e = 1 := by
     rintro e ⟨x, hx, hex⟩
     ext v
-    rw [LinearEquiv.mul_apply, hex, hex, ← coe_mul_apply, mul_self_of_mem_Lbar S H.conj_mem hx]
+    rw [mul_apply_eq_comp, hex, hex, ← coe_mul_apply, mul_self_of_mem_Lbar S H.conj_mem hx]
     rfl
   obtain ⟨e₁, ⟨l₁, hl₁, he₁⟩, e₂, ⟨l₂, hl₂, he₂⟩, he₁1, he₂1, he₁₂⟩ :=
     exists_mul_ne_one_of_three_le _ hcard hsq
@@ -231,7 +231,7 @@ theorem exists_Lbar_mul_not_mem (h4 : 4 ≤ finrank (ZMod 2) (Vt S g t)) :
     exact (mem_Nbar.mp hxN).2 v v.2
   refine ⟨l₁, hl₁, l₂, hl₂, hnot e₁ l₁ he₁1 he₁, hnot e₂ l₂ he₂1 he₂,
     hnot (e₁ * e₂) (l₁ * l₂) he₁₂ fun v => ?_⟩
-  rw [LinearEquiv.mul_apply, he₁, he₂, coe_mul_apply]
+  rw [mul_apply_eq_comp, he₁, he₂, coe_mul_apply]
 
 omit hCE hNo C ht ht1 hVQ hSp hh hb in
 theorem normal_centralizer_subgroupOf {y : S.O}

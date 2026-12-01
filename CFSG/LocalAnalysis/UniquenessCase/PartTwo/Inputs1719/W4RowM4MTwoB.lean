@@ -5,12 +5,19 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowM4MLift
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowM4HeisIndex
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.MDichotomy
 public import CFSG.Monster.Existence.Defs
+public import CFSG.Sporadic.B
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Row
 
 open CFSG.Quasithin CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit Subgroup ArithmeticFunction
+
+/-- The sporadic group `B` is simple.  This is a global instance (rather than a local hypothesis)
+because `CFSG.Blueprint.NativeSporadic.B` has no free variables; the proof is
+`CFSG.Sporadic.B.fam_b_simplicity`. -/
+instance W4RowM4MTwoB_isSimpleGroupB : IsSimpleGroup CFSG.Blueprint.NativeSporadic.B :=
+  CFSG.Sporadic.B.fam_b_simplicity
 
 private theorem m4_orderOf_two_zmod_three : orderOf (2 : ZMod 3) = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -19,7 +26,7 @@ private theorem m4_orderOf_two_zmod_three : orderOf (2 : ZMod 3) = 2 := by
 set_option exponentiation.threshold 648 in
 theorem two_pow_four_le_index_of_twoB {W : Type} [CommGroup W] [Finite W]
     (hW : ∀ w : W, w * w = 1) {G : Type} [Group G] [Finite G]
-    [IsSimpleGroup CFSG.Blueprint.NativeSporadic.B] (ι : G →* MulAut W)
+    (ι : G →* MulAut W)
     (hι : Function.Injective ι) {a t : G} (ha2 : orderOf a = 2) (ht2 : orderOf t = 2)
     (hat : a * t = t * a) (hne : t ≠ a)
     (hA : CFSG.Monster.Existence.IsTwoACentralizer a)

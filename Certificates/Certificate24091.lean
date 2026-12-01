@@ -222,8 +222,8 @@ theorem certificate24091 : (Finite (PG 2 plainWords) ∧ Nat.card (PG 2 plainWor
     ∀ e : Fin 2 → Bool, (∃ i, e i = true) →
       Finite (PG (2 + 1) (epsRels U T e)) ∧ Nat.card (PG (2 + 1) (epsRels U T e)) ≤ 50232960 := by
   obtain ⟨hfin, hle⟩ := card_uhat_le
-  refine ⟨⟨(card_plain_le_uhat).1, (card_plain_le_uhat).2.trans hle⟩, fun e he => ?_⟩
-  exact ⟨(card_eps_le_uhat e he).1, (card_eps_le_uhat e he).2.trans hle⟩
+  refine ⟨⟨(card_plain_le_uhat hfin).1, (card_plain_le_uhat hfin).2.trans hle⟩, fun e he => ?_⟩
+  exact ⟨(card_eps_le_uhat hfin e he).1, (card_eps_le_uhat hfin e he).2.trans hle⟩
 
 end
 

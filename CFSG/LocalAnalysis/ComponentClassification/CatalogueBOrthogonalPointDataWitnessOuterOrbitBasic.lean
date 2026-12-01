@@ -65,20 +65,21 @@ theorem familyConjugacyOuterEquiv_mk (rho : G →* Equiv.Perm X) (x : X)
 theorem familyConjugacyOuter_derived_eq_bot (rho : G →* Equiv.Perm X) (x : X)
     (hfamily : family rho =
       CatalogueBOrthogonalSmallFamilyOrbit.conjugacyFamily (pointStabilizer rho x))
-    (d : ℕ) (hd : derivedSeries (familyOuter rho) d = ⊥) :
-    derivedSeries
+    (d : ℕ) (hd : Subgroup.derivedSeries (familyOuter rho) d = ⊥) :
+    Subgroup.derivedSeries
       (CatalogueBOrthogonalSmallFamilyOrbit.FamilyOuter (pointStabilizer rho x)) d = ⊥ := by
-  rw [← map_derivedSeries_eq (f := (familyConjugacyOuterEquiv rho x hfamily).toMonoidHom)
-    (familyConjugacyOuterEquiv rho x hfamily).surjective d, hd, Subgroup.map_bot]
+  rw [← Subgroup.map_derivedSeries_eq
+      (f := (familyConjugacyOuterEquiv rho x hfamily).toMonoidHom)
+      (familyConjugacyOuterEquiv rho x hfamily).surjective d, hd, Subgroup.map_bot]
 
 theorem outer_derived_eq_bot_of_small_point_family [Finite G]
     (rho : G →* Equiv.Perm X) (x : X)
     (hfamily : family rho =
       CatalogueBOrthogonalSmallFamilyOrbit.conjugacyFamily (pointStabilizer rho x))
-    (d : ℕ) (hd : derivedSeries (familyOuter rho) d = ⊥)
+    (d : ℕ) (hd : Subgroup.derivedSeries (familyOuter rho) d = ⊥)
     (hO : Nat.card
       (CatalogueBOrthogonalSmallFamilyOrbit.FamilyOrbit (pointStabilizer rho x)) ≤ 3) :
-    derivedSeries (OuterAutomorphisms.Outer G) (d + 2) = ⊥ :=
+    Subgroup.derivedSeries (OuterAutomorphisms.Outer G) (d + 2) = ⊥ :=
   CatalogueBOrthogonalSmallFamilyOrbit.orthogonal_geometry_small_family_orbit_solvability
     (pointStabilizer rho x) d (familyConjugacyOuter_derived_eq_bot rho x hfamily d hd) hO
 
@@ -106,8 +107,8 @@ theorem outer_derived_eq_bot_of_point_family_top [Finite G]
     (rho : G →* Equiv.Perm X) (x : X)
     (hfamily : family rho =
       CatalogueBOrthogonalSmallFamilyOrbit.conjugacyFamily (pointStabilizer rho x))
-    (d : ℕ) (hd : derivedSeries (familyOuter rho) d = ⊥) (htop : familyAut rho = ⊤) :
-    derivedSeries (OuterAutomorphisms.Outer G) d = ⊥ :=
+    (d : ℕ) (hd : Subgroup.derivedSeries (familyOuter rho) d = ⊥) (htop : familyAut rho = ⊤) :
+    Subgroup.derivedSeries (OuterAutomorphisms.Outer G) d = ⊥ :=
   CatalogueBOrthogonalSmallFamilyOrbit.orthogonal_geometry_singleton_family_orbit_solvability
     (pointStabilizer rho x) d (familyConjugacyOuter_derived_eq_bot rho x hfamily d hd)
     (familyOrbit_card_one_of_familyAut_top rho x hfamily htop)

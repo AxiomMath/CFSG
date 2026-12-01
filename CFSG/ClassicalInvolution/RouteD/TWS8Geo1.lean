@@ -154,10 +154,10 @@ theorem exists_mixed_of_fix (fr : OFrame Q) {H : Subgroup (V ≃ₗ[F] V)} (hH :
     set k₁ : V ≃ₗ[F] V := eichler Q fr.e₁ (-η) * k with hk₁
     have hηe' : polar Q fr.e₁ (-η) = 0 := by rw [polar_neg_right, hηe, neg_zero]
     have hk₁e : k₁ fr.e₁ = fr.e₁ := by
-      rw [hk₁, LinearEquiv.mul_apply, hke]
+      rw [hk₁, mul_apply_eq_comp, hke]
       exact eichler_apply_self fr.e₁ (-η)
     have hk₁f : k₁ fr.f₁ ∈ wPlane fr := by
-      rw [hk₁, LinearEquiv.mul_apply, eichler_apply hQe hηe']
+      rw [hk₁, mul_apply_eq_comp, eichler_apply hQe hηe']
       have h3 : polar Q (k fr.f₁) fr.e₁ = 1 := by rw [hpol, fr.polar_f₁_e₁]
       rw [h3]
       have h4 : k fr.f₁ + (1 : F) • (-η) = fr.f₁ := by
@@ -174,7 +174,7 @@ theorem exists_mixed_of_fix (fr : OFrame Q) {H : Subgroup (V ≃ₗ[F] V)} (hH :
     have hk₁y : ∀ y ∈ wPlane fr, polar Q y fr.e₁ = 0 → k₁ y ∈ wPlane fr := by
       intro y hy hye
       have hky : k y ∈ wPlane fr := hφ y hy hye
-      rw [hk₁, LinearEquiv.mul_apply, eichler_apply hQe hηe', hpol, hye, zero_smul, add_zero]
+      rw [hk₁, mul_apply_eq_comp, eichler_apply hQe hηe', hpol, hye, zero_smul, add_zero]
       exact (wPlane fr).sub_mem hky ((wPlane fr).smul_mem _ heW)
     have hk₁W : ∀ y ∈ wPlane fr, k₁ y ∈ wPlane fr := by
       intro y hy

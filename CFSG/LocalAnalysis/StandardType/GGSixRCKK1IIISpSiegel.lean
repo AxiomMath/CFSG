@@ -68,7 +68,7 @@ private theorem rckSpS_spB_zero_left (m : ℕ) (v : Fin m ⊕ Fin m → GaloisFi
 
 private theorem rckSpS_spAct_one {m : ℕ} (v : Fin m ⊕ Fin m → GaloisField 2 1) :
     spAct (1 : ↥(StatedSp m (GaloisField 2 1))) v = v := by
-  rw [spAct_eq_natRep, map_one, Module.End.one_apply]
+  rw [spAct_eq_natRep, map_one, one_apply_eq_self]
 
 theorem spAct_add {m : ℕ} (g : ↥(StatedSp m (GaloisField 2 1)))
     (u w : Fin m ⊕ Fin m → GaloisField 2 1) :
@@ -85,7 +85,7 @@ theorem spAct_smul {m : ℕ} (g : ↥(StatedSp m (GaloisField 2 1)))
 private theorem rckSpS_spAct_mul {m : ℕ} (s t : ↥(StatedSp m (GaloisField 2 1)))
     (v : Fin m ⊕ Fin m → GaloisField 2 1) :
     spAct (s * t) v = spAct s (spAct t v) := by
-  simp only [spAct_eq_natRep, map_mul, Module.End.mul_apply]
+  simp only [spAct_eq_natRep, map_mul, mul_apply_eq_comp]
 
 theorem spAct_inv_apply {m : ℕ} (g : ↥(StatedSp m (GaloisField 2 1)))
     (v : Fin m ⊕ Fin m → GaloisField 2 1) :

@@ -88,7 +88,7 @@ theorem gap5_exists_action {V H T U : Subgroup G} (hD : DispatchHyp V H T U) {X 
   have hVpow : Nat.card ↥V = 2 ^ rk ↥V := by
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hVp
     unfold rk
-    rw [hk, padicValNat.prime_pow]
+    rw [Nat.padicValNat_def, hk, Nat.multiplicity_prime_pow]
   have hAea : IsElemAbelian 2 ρ.range := by
     rw [MonoidHom.range_eq_map]
     have h1 : IsElemAbelian 2 (U.subgroupOf U) := hUea.subgroupOf U

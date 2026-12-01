@@ -39,7 +39,7 @@ theorem t6psuh_conj_eq (H : UnitaryPrimaryData hK.bar B x) {O : Set K[X]}
   have hmc : Commute (m : Module.End K V) (x : Module.End K V) := mem_gl_centralizer.mp hm.1.2
   have hinv : ∀ w, ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V)
       ((g : Module.End K V) w) = w := fun w => by
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]
     rfl
   have hucomm : u * m = m * u := by
     refine Units.ext (ext_primaryComponent hsq fun c hc v hv => ?_)
@@ -48,7 +48,7 @@ theorem t6psuh_conj_eq (H : UnitaryPrimaryData hK.bar B x) {O : Set K[X]}
     by_cases hcO : c ∈ O
     · have hu1 : ∀ w ∈ primaryComponent (x : Module.End K V) c, (u : Module.End K V) w = w := by
         intro w hw
-        rw [hu, Units.val_mul, Module.End.mul_apply, ← hgy c hc hcO w hw, hinv]
+        rw [hu, Units.val_mul, mul_apply_eq_comp, ← hgy c hc hcO w hw, hinv]
       have hmv : (m : Module.End K V) v ∈ primaryComponent (x : Module.End K V) c :=
         apply_mem_primaryComponent hmc hv
       rw [hu1 _ hmv, hu1 v hv]
@@ -86,8 +86,8 @@ theorem t6psuh_component_pow_three (H : UnitaryPrimaryData hK.bar B x) {O : Set 
           rw [Units.val_pow_eq_pow_val]
           exact hyc.pow_left k
         exact apply_mem_primaryComponent hck hw
-      rw [pow_succ', Units.val_mul, Module.End.mul_apply, ih c hc hcO w hw, pow_succ',
-        Units.val_mul, Module.End.mul_apply]
+      rw [pow_succ', Units.val_mul, mul_apply_eq_comp, ih c hc hcO w hw, pow_succ',
+        Units.val_mul, mul_apply_eq_comp]
       exact hgy c hc hcO _ hbw
   have hpowo : ∀ k : ℕ, ∀ c ∈ primaryFactors (x : Module.End K V), c ∉ O →
       ∀ w ∈ primaryComponent (x : Module.End K V) c,
@@ -97,7 +97,7 @@ theorem t6psuh_component_pow_three (H : UnitaryPrimaryData hK.bar B x) {O : Set 
     | zero => intro c _ _ w _; rfl
     | succ k ih =>
       intro c hc hcO w hw
-      rw [pow_succ', Units.val_mul, Module.End.mul_apply, ih c hc hcO w hw]
+      rw [pow_succ', Units.val_mul, mul_apply_eq_comp, ih c hc hcO w hw]
       exact hg.2 c hc hcO w hw
   refine eq_one_of_forall_apply_eq hsq fun c hc w hw => ?_
   by_cases hcO : c ∈ O

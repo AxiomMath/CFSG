@@ -149,6 +149,8 @@ open CFSG.RankThree.PartOne.LyFive
 open CFSG.Sporadic.Ly CFSG.Sporadic.LySchreier CFSG.Sporadic.LySchreier.Native
   CFSG.Sporadic.He.Native CFSG.RankThree.Native
 
+open Certificates.certificate3085 (lySeed)
+
 private theorem ly31_parts :
     (mulM 5 111 (ly31C ()) (ly31Ci ()) == idM 111) = true ∧
       (powM 5 111 (ly31P ()) 31 == idM 111) = true ∧
@@ -158,57 +160,58 @@ private theorem ly31_parts :
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
-private noncomputable def ly31CJ : J :=
-  evalWord seedFam ly31Word
+private noncomputable def ly31CJ : J lySeed :=
+  evalWord (seedFam lySeed) ly31Word
 
-private theorem repM_ly31C : RepM (ly31C ()) ly31CJ :=
-  repM_evalWordM repM_seedM repM_seedMInv ly31Word
+private theorem repM_ly31C : RepM lySeed (ly31C ()) ly31CJ :=
+  repM_evalWordM lySeed (repM_seedM lySeed) (repM_seedMInv lySeed) ly31Word
 
 private theorem repM_ly31Ci :
-    RepM (ly31Ci ()) ly31CJ⁻¹ :=
-  repM_ly31C.inv_of_check (beq_iff_eq.1 ly31_parts.1)
+    RepM lySeed (ly31Ci ()) ly31CJ⁻¹ :=
+  repM_ly31C.inv_of_check lySeed (beq_iff_eq.1 ly31_parts.1)
 
 private theorem repM_ly31P :
-    RepM (ly31P ()) (a * (ly31CJ * a * ly31CJ⁻¹)) :=
-  repM_matA.mul ((repM_ly31C.mul repM_matA).mul repM_ly31Ci)
+    RepM lySeed (ly31P ()) (a lySeed * (ly31CJ * a lySeed * ly31CJ⁻¹)) :=
+  (repM_matA lySeed).mul lySeed
+    ((repM_ly31C.mul lySeed (repM_matA lySeed)).mul lySeed repM_ly31Ci)
 
 private theorem orderOf_ly31 :
-    orderOf (a * (ly31CJ * a * ly31CJ⁻¹)) = 31 := by
+    orderOf (a lySeed * (ly31CJ * a lySeed * ly31CJ⁻¹)) = 31 := by
   have : Fact (Nat.Prime 31) := ⟨by norm_num⟩
-  have hpow : RepM (powM 5 111 (ly31P ()) 31) ((a * (ly31CJ * a * ly31CJ⁻¹)) ^ 31) := by
+  have hpow : RepM lySeed (powM 5 111 (ly31P ()) 31) ((a lySeed * (ly31CJ * a lySeed * ly31CJ⁻¹)) ^ 31) := by
     have h := repM_ly31P
     unfold RepM at h ⊢
-    rw [toMat_powM, h, mat_pow']
+    rw [toMat_powM, h, mat_pow' lySeed]
   rw [beq_iff_eq.1 ly31_parts.2.1] at hpow
-  refine orderOf_eq_prime (hpow.unique repM_id) fun h1 => ?_
+  refine orderOf_eq_prime (hpow.unique lySeed (repM_id lySeed)) fun h1 => ?_
   apply toMat_ne_of_diffMod5 ly31_parts.2.2
-  rw [show toMat 5 111 (ly31P ()) = mat _ from repM_ly31P, h1,
-    show toMat 5 111 (idM 111) = mat 1 from repM_id]
+  rw [show toMat 5 111 (ly31P ()) = mat lySeed _ from repM_ly31P, h1,
+    show toMat 5 111 (idM 111) = mat lySeed 1 from repM_id lySeed]
 
 private theorem centralizer_fiveQ_J :
-    Subgroup.centralizer (fiveQ lyFiveXJ lyFiveVJ : Set J) = Subgroup.zpowers lyFiveXJ := by
+    Subgroup.centralizer (fiveQ lyFiveXJ lyFiveVJ : Set (J lySeed)) = Subgroup.zpowers lyFiveXJ := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, h11, -, h13, -, -, h16, -, -, h19⟩ :=
     lyFiveMRelJ.local_structure lyFiveCertJ
-  have hsubU : fiveU lyFiveAJ lyFiveBJ ≤ Subgroup.centralizer ({lyFiveXJ} : Set J) := by
+  have hsubU : fiveU lyFiveAJ lyFiveBJ ≤ Subgroup.centralizer ({lyFiveXJ} : Set (J lySeed)) := by
     rw [h13]
     exact inf_le_left
-  have hcardM : Nat.card (Subgroup.closure ({lyFiveAJ, lyFiveBJ} : Set J)) = 9000000 := by
+  have hcardM : Nat.card (Subgroup.closure ({lyFiveAJ, lyFiveBJ} : Set (J lySeed))) = 9000000 := by
     have := h11
     norm_num at this
     exact this
   have hcardU : Nat.card (fiveU lyFiveAJ lyFiveBJ) = 2250000 := by omega
-  have hCxU : Subgroup.centralizer ({lyFiveXJ} : Set J) = fiveU lyFiveAJ lyFiveBJ :=
+  have hCxU : Subgroup.centralizer ({lyFiveXJ} : Set (J lySeed)) = fiveU lyFiveAJ lyFiveBJ :=
     (Subgroup.eq_of_le_of_card_ge hsubU (by rw [lyFive_card_x, hcardU])).symm
   refine le_antisymm ?_ ?_
   · intro g hg
-    have hgx : g ∈ Subgroup.centralizer ({lyFiveXJ} : Set J) :=
+    have hgx : g ∈ Subgroup.centralizer ({lyFiveXJ} : Set (J lySeed)) :=
       Subgroup.centralizer_le (by
         intro y hy
         rw [Set.mem_singleton_iff] at hy
         subst hy
         exact FiveQRel.x_mem) hg
     rw [hCxU] at hgx
-    have hmem : g ∈ Subgroup.centralizer (fiveQ lyFiveXJ lyFiveVJ : Set J) ⊓
+    have hmem : g ∈ Subgroup.centralizer (fiveQ lyFiveXJ lyFiveVJ : Set (J lySeed)) ⊓
         fiveU lyFiveAJ lyFiveBJ := ⟨hg, hgx⟩
     rwa [h19] at hmem
   · intro g hg
@@ -218,29 +221,29 @@ private theorem centralizer_fiveQ_J :
     exact ((lyFiveQRelJ.x_comm hq).zpow_left k).eq.symm
 
 private theorem card_centralizer_fiveQ_map
-    {L : Type} [Group L] [Finite L] (eJ : L ≃* J) :
-    Nat.card (Subgroup.centralizer (((fiveQ lyFiveXJ lyFiveVJ).map (eJ.symm : J →* L) :
+    {L : Type} [Group L] [Finite L] (eJ : L ≃* J lySeed) :
+    Nat.card (Subgroup.centralizer (((fiveQ lyFiveXJ lyFiveVJ).map (eJ.symm : J lySeed →* L) :
       Subgroup L) : Set L)) = 5 := by
-  let Q0 : Subgroup J := fiveQ lyFiveXJ lyFiveVJ
-  let Q0L : Subgroup L := Q0.map (eJ.symm : J →* L)
-  have hcardQ : Nat.card (Subgroup.centralizer (Q0 : Set J)) = 5 := by
+  let Q0 : Subgroup (J lySeed) := fiveQ lyFiveXJ lyFiveVJ
+  let Q0L : Subgroup L := Q0.map (eJ.symm : J lySeed →* L)
+  have hcardQ : Nat.card (Subgroup.centralizer (Q0 : Set (J lySeed))) = 5 := by
     rw [show Q0 = fiveQ lyFiveXJ lyFiveVJ from rfl, centralizer_fiveQ_J,
       Nat.card_zpowers, lyFiveQRelJ.orderOf_x]
   have hcard : Nat.card (Subgroup.centralizer (Q0L : Set L)) =
-      Nat.card (Subgroup.centralizer (Q0 : Set J)) := by
+      Nat.card (Subgroup.centralizer (Q0 : Set (J lySeed))) := by
     refine Nat.card_congr (Equiv.subtypeEquiv eJ.toEquiv fun u => ?_)
     rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
     constructor
     · intro h q hq
       have hq' : eJ.symm q ∈ Q0L := by
-        rw [show Q0L = Q0.map (eJ.symm : J →* L) from rfl]
+        rw [show Q0L = Q0.map (eJ.symm : J lySeed →* L) from rfl]
         exact Subgroup.mem_map.mpr ⟨q, hq, rfl⟩
       have := congrArg eJ (h (eJ.symm q) hq')
       simpa using this
     · intro h q hq
       have hqJ : eJ q ∈ Q0 := by
         have hq' : q ∈ Q0L := hq
-        rw [show Q0L = Q0.map (eJ.symm : J →* L) from rfl] at hq'
+        rw [show Q0L = Q0.map (eJ.symm : J lySeed →* L) from rfl] at hq'
         obtain ⟨q0, hq0, hqeq⟩ := Subgroup.mem_map.mp hq'
         have : eJ q = q0 := by
           rw [← hqeq]
@@ -251,11 +254,11 @@ private theorem card_centralizer_fiveQ_map
   rw [hcard, hcardQ]
 
 private theorem centralizer_fiveQ_map
-    {L : Type} [Group L] [Finite L] (eJ : L ≃* J) :
-    Subgroup.centralizer (((fiveQ lyFiveXJ lyFiveVJ).map (eJ.symm : J →* L) :
+    {L : Type} [Group L] [Finite L] (eJ : L ≃* J lySeed) :
+    Subgroup.centralizer (((fiveQ lyFiveXJ lyFiveVJ).map (eJ.symm : J lySeed →* L) :
       Subgroup L) : Set L) = Subgroup.zpowers (eJ.symm lyFiveXJ) := by
-  let Q0 : Subgroup J := fiveQ lyFiveXJ lyFiveVJ
-  let Q0L : Subgroup L := Q0.map (eJ.symm : J →* L)
+  let Q0 : Subgroup (J lySeed) := fiveQ lyFiveXJ lyFiveVJ
+  let Q0L : Subgroup L := Q0.map (eJ.symm : J lySeed →* L)
   have hxord : orderOf (eJ.symm lyFiveXJ) = 5 := by
     rw [MulEquiv.orderOf_eq, lyFiveQRelJ.orderOf_x]
   have hle : Subgroup.zpowers (eJ.symm lyFiveXJ) ≤
@@ -266,7 +269,7 @@ private theorem centralizer_fiveQ_map
     intro q hq
     have hq0 : eJ q ∈ Q0 := by
       have hq' : q ∈ Q0L := hq
-      rw [show Q0L = Q0.map (eJ.symm : J →* L) from rfl] at hq'
+      rw [show Q0L = Q0.map (eJ.symm : J lySeed →* L) from rfl] at hq'
       obtain ⟨q0, hq0, hqeq⟩ := Subgroup.mem_map.mp hq'
       have : eJ q = q0 := by
         rw [← hqeq]
@@ -281,7 +284,7 @@ private theorem centralizer_fiveQ_map
     rw [show Nat.card (Subgroup.centralizer (Q0L : Set L)) = 5 from
       card_centralizer_fiveQ_map eJ, Nat.card_zpowers, hxord])).symm
 
-private theorem center_sylow_card_conj [Fact (Nat.Prime 5)] {L : Type} [Group L] [Finite L]
+private theorem center_sylow_card_conj {L : Type} [Group L] [Finite L]
     (Q S : Sylow 5 L) (g : L)
     (hg : (Q : Subgroup L).map (MulAut.conj g).toMonoidHom = (S : Subgroup L)) :
     Nat.card (Subgroup.center ↥(Q : Subgroup L)) =
@@ -292,16 +295,15 @@ private theorem center_sylow_card_conj [Fact (Nat.Prime 5)] {L : Type} [Group L]
   rw [← Subgroup.map_center_eq eQ, Subgroup.card_map_of_injective eQ.injective]
 
 private theorem center_sylow_containing
-    [Fact (Nat.Prime 5)]
-    {L : Type} [Group L] [Finite L] (eJ : L ≃* J) (S : Sylow 5 L)
-    (hQ0LS : ((fiveQ lyFiveXJ lyFiveVJ).map (eJ.symm : J →* L) :
+    {L : Type} [Group L] [Finite L] (eJ : L ≃* J lySeed) (S : Sylow 5 L)
+    (hQ0LS : ((fiveQ lyFiveXJ lyFiveVJ).map (eJ.symm : J lySeed →* L) :
       Subgroup L) ≤ (S : Subgroup L)) :
     Nat.card (Subgroup.center ↥(S : Subgroup L)) = 5 := by
-  let Q0 : Subgroup J := fiveQ lyFiveXJ lyFiveVJ
-  let Q0L : Subgroup L := Q0.map (eJ.symm : J →* L)
+  let Q0 : Subgroup (J lySeed) := fiveQ lyFiveXJ lyFiveVJ
+  let Q0L : Subgroup L := Q0.map (eJ.symm : J lySeed →* L)
   let xL : L := eJ.symm lyFiveXJ
   have hxQ0L : xL ∈ Q0L := by
-    rw [show Q0L = Q0.map (eJ.symm : J →* L) from rfl]
+    rw [show Q0L = Q0.map (eJ.symm : J lySeed →* L) from rfl]
     exact Subgroup.mem_map.mpr ⟨lyFiveXJ, FiveQRel.x_mem, rfl⟩
   have hxS : xL ∈ (S : Subgroup L) := hQ0LS hxQ0L
   have hx1 : xL ≠ 1 := by
@@ -319,7 +321,7 @@ private theorem center_sylow_containing
   have hxord : orderOf xL = 5 := by
     rw [show xL = eJ.symm lyFiveXJ from rfl, MulEquiv.orderOf_eq, lyFiveQRelJ.orderOf_x]
   have hZleC : (Subgroup.center ↥(S : Subgroup L)).map (S : Subgroup L).subtype ≤
-      Subgroup.centralizer (((fiveQ lyFiveXJ lyFiveVJ).map (eJ.symm : J →* L) :
+      Subgroup.centralizer (((fiveQ lyFiveXJ lyFiveVJ).map (eJ.symm : J lySeed →* L) :
         Subgroup L) : Set L) := by
     intro z hz
     obtain ⟨zS, hzS, rfl⟩ := Subgroup.mem_map.mp hz
@@ -339,11 +341,10 @@ private theorem center_sylow_containing
   · exact h
 
 private theorem center_sylow_card
-    {L : Type} [Group L] [Finite L] (eJ : L ≃* J) (Q : Sylow 5 L) :
+    {L : Type} [Group L] [Finite L] (eJ : L ≃* J lySeed) (Q : Sylow 5 L) :
     Nat.card (Subgroup.center ↥(Q : Subgroup L)) = 5 := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  let Q0 : Subgroup J := fiveQ lyFiveXJ lyFiveVJ
-  let Q0L : Subgroup L := Q0.map (eJ.symm : J →* L)
+  let Q0 : Subgroup (J lySeed) := fiveQ lyFiveXJ lyFiveVJ
+  let Q0L : Subgroup L := Q0.map (eJ.symm : J lySeed →* L)
   have hQ0Lp : IsPGroup 5 Q0L := by
     refine IsPGroup.of_card (n := 5) ?_
     rw [show Nat.card Q0L = Nat.card Q0 from
@@ -360,14 +361,14 @@ private theorem center_sylow_card
 theorem card_center_sylow_Ly
     {L : Type} [Group L] [Finite L] (e : L ≃* Carrier .Ly) (Q : Sylow 5 L) :
     Nat.card (Subgroup.center ↥(Q : Subgroup L)) = 5 :=
-  center_sylow_card (e.trans lyEquivJ) Q
+  center_sylow_card (e.trans (lyEquivJ lySeed)) Q
 
 theorem exists_exponent_five_Ly
     {L : Type} [Group L] [Finite L] (e : L ≃* Carrier .Ly) :
     ∃ F : Subgroup L, Nat.card F = 5 ^ 5 ∧ ∀ g ∈ F, g ^ 5 = 1 := by
-  let eJ : L ≃* J := e.trans lyEquivJ
-  let Q0 : Subgroup J := fiveQ lyFiveXJ lyFiveVJ
-  refine ⟨Q0.map (eJ.symm : J →* L), ?_, ?_⟩
+  let eJ : L ≃* J lySeed := e.trans (lyEquivJ lySeed)
+  let Q0 : Subgroup (J lySeed) := fiveQ lyFiveXJ lyFiveVJ
+  refine ⟨Q0.map (eJ.symm : J lySeed →* L), ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective eJ.symm.injective, lyFiveQRelJ.card_fiveQ]
     norm_num
   · intro g hg
@@ -379,11 +380,11 @@ theorem card_centralizer_Ly_five
     (hv : orderOf v = 5) :
     Nat.card (Subgroup.centralizer ({v} : Set L)) = 2250000 ∨
       Nat.card (Subgroup.centralizer ({v} : Set L)) = 3750 := by
-  let eJ : L ≃* J := e.trans lyEquivJ
+  let eJ : L ≃* J lySeed := e.trans (lyEquivJ lySeed)
   have hv' : orderOf (eJ v) = 5 := by rw [MulEquiv.orderOf_eq]; exact hv
   have h := lyFive_card_centralizer hv'
   have hcard : Nat.card (Subgroup.centralizer ({v} : Set L)) =
-      Nat.card (Subgroup.centralizer ({eJ v} : Set J)) := by
+      Nat.card (Subgroup.centralizer ({eJ v} : Set (J lySeed))) := by
     refine Nat.card_congr (Equiv.subtypeEquiv eJ.toEquiv fun u => ?_)
     rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
     constructor
@@ -399,27 +400,30 @@ theorem exists_inverted_thirtyOne_Ly
     {L : Type} [Group L] [Finite L]
     (e : L ≃* Carrier .Ly) :
     ∃ a t : L, orderOf a = 31 ∧ t ^ 2 = 1 ∧ t * a * t⁻¹ = a⁻¹ := by
-  let eJ : L ≃* J := e.trans lyEquivJ
-  let cJ : J := ly31CJ
-  let aL : L := eJ.symm (a * (cJ * a * cJ⁻¹))
-  let tL : L := eJ.symm a
-  have ha2 : a * a = 1 := by simpa only [a_inv'] using mul_inv_cancel a
+  let eJ : L ≃* J lySeed := e.trans (lyEquivJ lySeed)
+  let cJ : J lySeed := ly31CJ
+  let aL : L := eJ.symm (a lySeed * (cJ * a lySeed * cJ⁻¹))
+  let tL : L := eJ.symm (a lySeed)
+  have ha2 : a lySeed * a lySeed = 1 := by simpa only [a_inv' lySeed] using mul_inv_cancel (a lySeed)
   have ht2 : tL ^ 2 = 1 := by
-    rw [show tL = eJ.symm a from rfl, ← map_pow, pow_two, ha2, map_one]
+    rw [show tL = eJ.symm (a lySeed) from rfl, ← map_pow, pow_two, ha2, map_one]
   have hinv : tL * aL * tL⁻¹ = aL⁻¹ := by
-    have hJ : a * (a * (cJ * a * cJ⁻¹)) * a⁻¹ = (a * (cJ * a * cJ⁻¹))⁻¹ := by
-      rw [a_inv']
-      rw [show (a * (cJ * a * cJ⁻¹))⁻¹ = cJ * a * cJ⁻¹ * a by
-        simp only [mul_inv_rev, inv_inv, a_inv']
+    have hJ : a lySeed * (a lySeed * (cJ * a lySeed * cJ⁻¹)) * (a lySeed)⁻¹ =
+        (a lySeed * (cJ * a lySeed * cJ⁻¹))⁻¹ := by
+      rw [a_inv' lySeed]
+      rw [show (a lySeed * (cJ * a lySeed * cJ⁻¹))⁻¹ = cJ * a lySeed * cJ⁻¹ * a lySeed by
+        simp only [mul_inv_rev, inv_inv, a_inv' lySeed]
         group]
-      calc a * (a * (cJ * a * cJ⁻¹)) * a = (a * a) * (cJ * a * cJ⁻¹) * a := by group
-        _ = (cJ * a * cJ⁻¹) * a := by rw [ha2, one_mul]
-    calc tL * aL * tL⁻¹ = eJ.symm (a * (a * (cJ * a * cJ⁻¹)) * a⁻¹) := by
+      calc a lySeed * (a lySeed * (cJ * a lySeed * cJ⁻¹)) * a lySeed =
+            (a lySeed * a lySeed) * (cJ * a lySeed * cJ⁻¹) * a lySeed := by group
+        _ = (cJ * a lySeed * cJ⁻¹) * a lySeed := by rw [ha2, one_mul]
+    calc tL * aL * tL⁻¹ =
+          eJ.symm (a lySeed * (a lySeed * (cJ * a lySeed * cJ⁻¹)) * (a lySeed)⁻¹) := by
           simp [tL, aL, map_mul, map_inv]
-      _ = eJ.symm ((a * (cJ * a * cJ⁻¹))⁻¹) := by rw [hJ]
+      _ = eJ.symm ((a lySeed * (cJ * a lySeed * cJ⁻¹))⁻¹) := by rw [hJ]
       _ = aL⁻¹ := by simp [aL, map_inv]
   refine ⟨aL, tL, ?_, ht2, hinv⟩
-  rw [show aL = eJ.symm (a * (cJ * a * cJ⁻¹)) from rfl, MulEquiv.orderOf_eq,
+  rw [show aL = eJ.symm (a lySeed * (cJ * a lySeed * cJ⁻¹)) from rfl, MulEquiv.orderOf_eq,
     show cJ = ly31CJ from rfl, orderOf_ly31]
 
 theorem exists_involution_commute_seven_Ly

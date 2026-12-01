@@ -13,7 +13,8 @@ open scoped commutatorElement
 theorem m7Facts : Certificates.S3x3GL42.Facts :=
   Certificates.certificate320040
 
-theorem leafM7 [DSLeaf LeafFrattiniFaithful] [DSLeaf LeafRankBounds] :
+theorem leafM7 (hFrattiniFaithful : DSLeaf LeafFrattiniFaithful)
+    (hRankBounds : DSLeaf LeafRankBounds) :
     LeafM7 := by
   intro G _ _ L P d k h hk hko
   obtain ⟨t, hC⟩ := M7.exists_ctx h hk hko
@@ -23,9 +24,9 @@ theorem leafM7 [DSLeaf LeafFrattiniFaithful] [DSLeaf LeafRankBounds] :
     CFSG.RankThree.PartOne.SectionalRank.le_normalizer_pCoreOf 2 P
   have hPΦ : P ≤ Subgroup.normalizer ((dsFrattini (pCoreOf 2 P) : Subgroup G) : Set G) :=
     fun g hg => frattiniChief_mem_normalizer _ (hPQ hg)
-  have h16 := hC.relIndex_sixteen
+  have h16 := hC.relIndex_sixteen hFrattiniFaithful hRankBounds
   obtain ⟨F₀⟩ := exists_elemFrame (frattiniChief_isElemSec _ hQ) h16 hPQ hPΦ
-  obtain ⟨F, hker, hstd⟩ := hC.exists_std_frame F₀ (hC.frame_ker F₀)
+  obtain ⟨F, hker, hstd⟩ := hC.exists_std_frame F₀ (hC.frame_ker hFrattiniFaithful F₀)
   have hrel := hC.rel_mat F hker
   refine ⟨h16, ?_⟩
   rcases hstd with ⟨hA, hB⟩ | ⟨hA, hB⟩

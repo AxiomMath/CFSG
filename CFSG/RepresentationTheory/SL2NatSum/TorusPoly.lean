@@ -121,7 +121,7 @@ private lemma diagLin_pow_apply [Algebra (ZMod 2) K] (α β : K) (n : ℕ)
   | zero => ext j; fin_cases j <;> simp
   | succ n ih =>
       rw [pow_succ']
-      simp only [Module.End.mul_apply]
+      simp only [mul_apply_eq_comp]
       rw [ih]
       ext j
       fin_cases j <;> simp [diagLin, pow_succ, mul_assoc, mul_comm]
@@ -157,8 +157,8 @@ lemma aeval_comp_apply {R M N : Type*} [CommRing R] [AddCommGroup M]
     | zero => intro x; simp
     | succ n ih =>
         intro x
-        rw [pow_succ, Module.End.mul_apply, ih, h]
-        rw [pow_succ, Module.End.mul_apply]
+        rw [pow_succ, mul_apply_eq_comp, ih, h]
+        rw [pow_succ, mul_apply_eq_comp]
   rw [Polynomial.aeval_endomorphism, Polynomial.aeval_endomorphism, Polynomial.sum_def,
     Polynomial.sum_def, map_sum]
   refine Finset.sum_congr rfl fun n _ => ?_
@@ -315,7 +315,7 @@ private lemma aeval_pow_succ_eq_zero {V : Type} [AddCommGroup V] [Module (ZMod 2
   change T ^ (k' + 1) = 0
   ext v
   rw [pow_succ']
-  simp only [Module.End.mul_apply]
+  simp only [mul_apply_eq_comp]
   exact hTvan _ ((Submodule.Quotient.mk_eq_zero N.toSubmodule).1 (hqT v))
 
 theorem exists_pow_aeval_eq_zero {n : ℕ}

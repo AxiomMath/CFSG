@@ -17,7 +17,7 @@ theorem spRho_add_smul (hβ : β.IsAlt) {c d : V} (hcd : β c d = 0) (l s : ZMod
     (h : β c (d + s • c) = 0) : spRho hβ h l = spRho hβ hcd l := by
   ext x
   rw [spRho_apply, spRho_apply, map_add, map_smul]
-  match_scalars <;> (ring_nf; try reduce_mod_char)
+  match_scalars <;> (ring_nf; first | done | reduce_mod_char)
 
 theorem spRho_one_mul_apply (hβ : β.IsAlt) {a b e : V} (hab : β a b = 1) (hae : β a e = 0)
     (hbe : β b e = 0) (v : V) :
@@ -25,10 +25,10 @@ theorem spRho_one_mul_apply (hβ : β.IsAlt) {a b e : V} (hab : β a b = 1) (hae
       v + (β v a + β v b) • a + (β v b + β v e) • b + (β v a + β v e) • e := by
   have hba : β b a = 1 := by rw [isAlt_symm hβ, hab]
   have hea : β e a = 0 := by rw [isAlt_symm hβ, hae]
-  rw [LinearEquiv.mul_apply, spRho_apply, spRho_apply]
+  rw [mul_apply_eq_comp, spRho_apply, spRho_apply]
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, hba,
     hea, hbe, hβ.self_eq_zero]
-  match_scalars <;> (ring_nf; try reduce_mod_char)
+  match_scalars <;> (ring_nf; first | done | reduce_mod_char)
 
 theorem pow_three_eq_one_of_apply (hβ : β.IsAlt) {a b e : V} (hab : β a b = 1)
     (hae : β a e = 0) (hbe : β b e = 0) {g : V ≃ₗ[ZMod 2] V}
@@ -39,7 +39,7 @@ theorem pow_three_eq_one_of_apply (hβ : β.IsAlt) {a b e : V} (hab : β a b = 1
   have heb : β e b = 0 := by rw [isAlt_symm hβ, hbe]
   have hga : g a = b := by
     rw [hg, hβ.self_eq_zero, hab, hae]
-    match_scalars <;> (ring_nf; try reduce_mod_char)
+    match_scalars <;> (ring_nf; first | done | reduce_mod_char)
   have hgb : g b = a + b + e := by
     rw [hg, hba, hβ.self_eq_zero, hbe]
     match_scalars <;> (ring_nf)
@@ -53,16 +53,16 @@ theorem pow_three_eq_one_of_apply (hβ : β.IsAlt) {a b e : V} (hab : β a b = 1
   have h2 : g (g v) = v + ((β v a + β v b) + (β v b + β v e)) • a + (β v a + β v b) • b +
       (β v b + β v e) • e := by
     rw [h1, map_add, map_add, map_add, map_smul, map_smul, map_smul, h1, hga, hgb, hge]
-    match_scalars <;> (ring_nf; try reduce_mod_char)
-  rw [pow_succ, pow_succ, pow_one, LinearEquiv.mul_apply, LinearEquiv.mul_apply, h2, map_add,
+    match_scalars <;> (ring_nf; first | done | reduce_mod_char)
+  rw [pow_succ, pow_succ, pow_one, mul_apply_eq_comp, mul_apply_eq_comp, h2, map_add,
     map_add, map_add, map_smul, map_smul, map_smul, h1, hga, hgb, hge]
-  match_scalars <;> (ring_nf; try reduce_mod_char)
+  match_scalars <;> (ring_nf; first | done | reduce_mod_char)
 
 variable [FiniteDimensional (ZMod 2) V]
 
 theorem spRho_zero_mem_of_conj (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     (h4 : finrank (ZMod 2) V = 4) {X E : Subgroup (V ≃ₗ[ZMod 2] V)} {a : V} (ha : a ≠ 0)
-    (hXI : X ≤ TauCeti.BilinForm.isometryGroup β) (hEX : E ≤ X)
+    (hXI : X ≤ LinearMap.BilinForm.isometryGroup β) (hEX : E ≤ X)
     (hEU : E ≤ spPointRadical β a) (hcard : Nat.card (spPointRadical β a) ≤ 2 * Nat.card E)
     (hτ : spTransvection β hβ a ∉ E) (htr : ∀ v : V, v ≠ 0 → ∃ x ∈ X, x a = v)
     (hnorm : ∀ x ∈ X, x a = a → x ∈ normalizer (E : Set (V ≃ₗ[ZMod 2] V)))
@@ -73,7 +73,7 @@ theorem spRho_zero_mem_of_conj (hβ : β.IsAlt) (hnd : β.Nondegenerate)
   classical
   have : Finite V := Module.finite_of_finite (ZMod 2)
   have : Finite (V ≃ₗ[ZMod 2] V) := finite_linearEquiv_of_finite
-  have hkI := TauCeti.BilinForm.mem_isometryGroup_iff.mp (hXI hk)
+  have hkI := LinearMap.BilinForm.mem_isometryGroup_iff.mp (hXI hk)
   have hke : k (k⁻¹ e) = e := k.apply_symm_apply e
   have hx : β a (k⁻¹ e) = 0 := by rw [← hkI a (k⁻¹ e), hke]; exact hbe
   refine ⟨hx, ?_⟩
@@ -122,7 +122,7 @@ theorem spRho_zero_mem_of_conj (hβ : β.IsAlt) (hnd : β.Nondegenerate)
   set y := r⁻¹ * g * r with hy
   have hyX : y ∈ X := mul_mem (mul_mem (inv_mem hrX) hgX) hrX
   have hya : y a = a := by
-    rw [hy, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hra, hge, ← hra]
+    rw [hy, mul_apply_eq_comp, mul_apply_eq_comp, hra, hge, ← hra]
     exact r.symm_apply_apply a
   have hy3 : y ^ 3 = 1 := by
     rw [hy, show r⁻¹ * g * r = r⁻¹ * g * r⁻¹⁻¹ by rw [inv_inv], conj_pow, hg3, mul_one,

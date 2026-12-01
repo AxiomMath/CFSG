@@ -21,7 +21,7 @@ theorem s16h_delta15_eq_zero_of_inf_fixV (D : Data G) {V₀ V L : Subgroup G}
     (h : wTil V₀ V hV L ⊓ fixV (lBar V₀ V hV L) = ⊥) : delta15 D.M V₀ V hV L = 0 := by
   unfold delta15
   rw [s16c167_v1Sub_eq_bot_of_inf_fixV D hV h0 h, bot_inf_eq]
-  simp [mSub, rk]
+  simp [mSub, rk, Nat.padicValNat_def]
 
 private theorem s16h_odd_card_of_isElemAbelianOfRank_three {X : Type} [Group X] {r : ℕ}
     (h : IsElemAbelianOfRank 3 r X) : Odd (Nat.card X) := by

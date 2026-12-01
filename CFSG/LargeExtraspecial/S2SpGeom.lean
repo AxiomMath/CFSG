@@ -59,13 +59,13 @@ theorem spSiegel_apply (hf : f.IsAlt) {p u : V} (hpu : f p u = 0) (c : ZMod 2) (
 theorem spSiegel_mul_self (hf : f.IsAlt) {p u : V} (hpu : f p u = 0) (c : ZMod 2) :
     spSiegel f hf p u c * spSiegel f hf p u c = 1 := by
   ext x
-  rw [LinearEquiv.mul_apply, spSiegel, dite_eq_left hpu]
+  rw [mul_apply_eq_comp, spSiegel, dite_eq_left hpu]
   exact spSiegelLin_involutive hf hpu c x
 
 theorem spSiegel_mem_isometryGroup (hf : f.IsAlt) {p u : V} (hpu : f p u = 0) (c : ZMod 2) :
-    spSiegel f hf p u c ∈ TauCeti.BilinForm.isometryGroup f := by
+    spSiegel f hf p u c ∈ LinearMap.BilinForm.isometryGroup f := by
   have hup : f u p = 0 := by rw [isAlt_symm hf, hpu]
-  rw [TauCeti.BilinForm.mem_isometryGroup_iff]
+  rw [LinearMap.BilinForm.mem_isometryGroup_iff]
   intro x y
   rw [spSiegel_apply hf hpu, spSiegel_apply hf hpu]
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, hpu, hup,
@@ -93,21 +93,21 @@ theorem spSiegel_one_mul_zero_one (hf : f.IsAlt) {p u : V} (hpu : f p u = 0) :
   have hp0 : f p 0 = 0 := map_zero _
   have hup : f u p = 0 := by rw [isAlt_symm hf, hpu]
   ext x
-  rw [LinearEquiv.mul_apply, spSiegel_apply hf hpu, spSiegel_apply hf hp0, spSiegel_apply hf hpu]
+  rw [mul_apply_eq_comp, spSiegel_apply hf hpu, spSiegel_apply hf hp0, spSiegel_apply hf hpu]
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
     hf.self_eq_zero, map_zero, smul_zero, add_zero, zero_add, mul_zero, one_mul, hpu, zero_mul]
   refine eq_of_one_smul_eq ?_
   match_scalars <;> first | ring1 | (ring_nf; reduce_mod_char)
 
 theorem spSiegel_conj (hf : f.IsAlt) {g : V ≃ₗ[ZMod 2] V}
-    (hg : g ∈ TauCeti.BilinForm.isometryGroup f) {p u : V} (hpu : f p u = 0) (c : ZMod 2) :
+    (hg : g ∈ LinearMap.BilinForm.isometryGroup f) {p u : V} (hpu : f p u = 0) (c : ZMod 2) :
     g * spSiegel f hf p u c * g⁻¹ = spSiegel f hf (g p) (g u) c := by
-  have hg' := TauCeti.BilinForm.mem_isometryGroup_iff.mp hg
+  have hg' := LinearMap.BilinForm.mem_isometryGroup_iff.mp hg
   have hgpu : f (g p) (g u) = 0 := by rw [hg', hpu]
   ext x
   have hx : ∀ y, f (g⁻¹ x) y = f x (g y) := fun y => by
     rw [← hg', CFSG.ClassicalGroups.Orthogonal.LinearEquiv.apply_inv_apply']
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, spSiegel_apply hf hpu, spSiegel_apply hf hgpu,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, spSiegel_apply hf hpu, spSiegel_apply hf hgpu,
     map_add, map_add, map_smul, map_smul,
     CFSG.ClassicalGroups.Orthogonal.LinearEquiv.apply_inv_apply', hx, hx]
 
@@ -151,7 +151,7 @@ theorem spSiegel_eq_one_iff (hf : f.IsAlt) (hnd : f.Nondegenerate) {p u : V} (hp
   constructor
   · intro h1
     have h := LinearEquiv.congr_fun h1 b
-    rw [spSiegel_apply hf hpu, hbp, one_smul, mul_one, LinearEquiv.coe_one, id, add_assoc,
+    rw [spSiegel_apply hf hpu, hbp, one_smul, mul_one, FunLike.coe_one_eq_id, id, add_assoc,
       add_eq_left] at h
     have hu : u = (f b u + c) • p := by
       rw [add_eq_zero_iff_eq_neg, vec_neg] at h
@@ -164,7 +164,7 @@ theorem spSiegel_eq_one_iff (hf : f.IsAlt) (hnd : f.Nondegenerate) {p u : V} (hp
     rw [show a • p = 0 + a • p by rw [zero_add], spSiegel_add_smul hf (map_zero _)] at h1
     have h2 := LinearEquiv.congr_fun h1 b
     rw [spSiegel_apply hf (map_zero _), hbp, map_zero, smul_zero, add_zero, zero_add, mul_one,
-      LinearEquiv.coe_one, id, add_eq_left, smul_eq_zero] at h2
+      FunLike.coe_one_eq_id, id, add_eq_left, smul_eq_zero] at h2
     exact h2.resolve_right hp0
   · rintro ⟨hu, rfl⟩
     obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hu
@@ -240,7 +240,7 @@ theorem isSpTypeA_spSiegel_zero [FiniteDimensional (ZMod 2) V] (hf : f.IsAlt)
     (hpu : f p u = 0) (hli : LinearIndependent (ZMod 2) ![p, u]) :
     IsSpTypeA f (spSiegel f hf p u 0) 2 := by
   have hp0 : p ≠ 0 := (linearIndependent_pair_iff.mp hli).1
-  refine ⟨TauCeti.BilinForm.mem_isometryGroup_iff.mp (spSiegel_mem_isometryGroup hf hpu 0),
+  refine ⟨LinearMap.BilinForm.mem_isometryGroup_iff.mp (spSiegel_mem_isometryGroup hf hpu 0),
     fun h => ?_, spSiegel_mul_self hf hpu 0, by rw [commSpace_spSiegel hf hnd hpu hli,
       finrank_span_pair hli], fun v => by rw [apply_spSiegel_self hf hpu, zero_mul]⟩
   have := ((spSiegel_eq_one_iff hf hnd hp0 hpu 0).mp h).1
@@ -251,7 +251,7 @@ theorem isSpTypeC_spSiegel_one [FiniteDimensional (ZMod 2) V] (hf : f.IsAlt)
     (hpu : f p u = 0) (hli : LinearIndependent (ZMod 2) ![p, u]) :
     IsSpTypeC f (spSiegel f hf p u 1) 2 := by
   have hp0 : p ≠ 0 := (linearIndependent_pair_iff.mp hli).1
-  refine ⟨TauCeti.BilinForm.mem_isometryGroup_iff.mp (spSiegel_mem_isometryGroup hf hpu 1),
+  refine ⟨LinearMap.BilinForm.mem_isometryGroup_iff.mp (spSiegel_mem_isometryGroup hf hpu 1),
     fun h => ?_, spSiegel_mul_self hf hpu 1, by rw [commSpace_spSiegel hf hnd hpu hli,
       finrank_span_pair hli], even_two, exists_apply_spSiegel_one_ne_zero hf hnd hp0 hpu⟩
   have := ((spSiegel_eq_one_iff hf hnd hp0 hpu 1).mp h).2

@@ -183,7 +183,7 @@ section Groups
   mul_mem' := by
     rintro g h ⟨A, hA⟩ ⟨B, hB⟩
     refine ⟨A * B, fun X => ?_⟩
-    rw [LinearEquiv.mul_apply, hB, hA, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_assoc]
+    rw [mul_apply_eq_comp, hB, hA, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_assoc]
   one_mem' := ⟨1, fun X => by simp⟩
   inv_mem' := by
     rintro g ⟨A, hA⟩
@@ -198,7 +198,7 @@ section Groups
   mul_mem' := by
     rintro g h ⟨A, hA⟩ ⟨B, hB⟩
     refine ⟨B * A, fun X => ?_⟩
-    rw [LinearEquiv.mul_apply, hB, hA, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_assoc]
+    rw [mul_apply_eq_comp, hB, hA, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_assoc]
   one_mem' := ⟨1, fun X => by simp⟩
   inv_mem' := by
     rintro g ⟨B, hB⟩
@@ -249,7 +249,7 @@ theorem conjSubgroup_reflection_leftGrp (v : Matrix (Fin 2) (Fin 2) K)
   · rintro ⟨A, hA⟩
     refine ⟨⟨rightMult v A, det_rightMult hv A.2⟩, fun Y => ?_⟩
     have h1 := hA (reflM v Y)
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, reflection_detQ_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, reflection_detQ_apply,
       reflection_detQ_inv_apply] at h1
     have h2 := congrArg (reflM v) h1
     rw [reflM_reflM hv, reflM_mul_reflM hv] at h2
@@ -257,7 +257,7 @@ theorem conjSubgroup_reflection_leftGrp (v : Matrix (Fin 2) (Fin 2) K)
     exact h2
   · rintro ⟨B, hB⟩
     refine ⟨⟨leftMult v B, det_leftMult hv B.2⟩, fun X => ?_⟩
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, reflection_detQ_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, reflection_detQ_apply,
       reflection_detQ_inv_apply, hB]
     exact reflM_mulRight_reflM hv B X
 
@@ -271,7 +271,7 @@ theorem conjSubgroup_reflection_rightGrp (v : Matrix (Fin 2) (Fin 2) K)
   · rintro ⟨B, hB⟩
     refine ⟨⟨leftMult v B, det_leftMult hv B.2⟩, fun Y => ?_⟩
     have h1 := hB (reflM v Y)
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, reflection_detQ_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, reflection_detQ_apply,
       reflection_detQ_inv_apply] at h1
     have h2 := congrArg (reflM v) h1
     rw [reflM_reflM hv, reflM_mulRight_reflM hv] at h2
@@ -279,7 +279,7 @@ theorem conjSubgroup_reflection_rightGrp (v : Matrix (Fin 2) (Fin 2) K)
     exact h2
   · rintro ⟨A, hA⟩
     refine ⟨⟨rightMult v A, det_rightMult hv A.2⟩, fun X => ?_⟩
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, reflection_detQ_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, reflection_detQ_apply,
       reflection_detQ_inv_apply, hA]
     exact reflM_mul_reflM hv A X
 

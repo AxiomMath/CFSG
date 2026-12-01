@@ -190,6 +190,7 @@ theorem K_conj_le
       _ = g * q * g⁻¹ * (g * k * g⁻¹) := by group
   have hKnorm : ∀ k ∈ K, ∀ z ∈ K', k * z * k⁻¹ ∈ K' := fun k hk z hz =>
     hK'norm k (hKC k hk) z hz
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup ↥K := (h.K_equiv_alt.some).isSimpleGroup
   have hMn : ((K ⊓ K').subgroupOf K).Normal := ⟨fun z hz k => by
     rw [Subgroup.mem_subgroupOf] at hz ⊢

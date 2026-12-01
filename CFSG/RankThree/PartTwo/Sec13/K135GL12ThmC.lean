@@ -170,7 +170,7 @@ private lemma gl12kC2_pow_coe {K : Type} [Field K] (M : Matrix.SpecialLinearGrou
     ((M ^ n : Matrix.SpecialLinearGroup (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) =
       Matrix.diagonal (fun i => d i ^ n) := by
   rw [Matrix.SpecialLinearGroup.coe_pow, hM, Matrix.diagonal_pow]
-  try rfl
+  rfl
 
 private lemma gl12kC2_comm_of_diag {K : Type} [Field K] (M N : Matrix.SpecialLinearGroup (Fin 4) K)
     (d e : Fin 4 → K) (hM : (M : Matrix (Fin 4) (Fin 4) K) = Matrix.diagonal d)

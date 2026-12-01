@@ -183,7 +183,7 @@ theorem commutator_mem_blk3SU {D : GL (Fin 4) K} {ω : K} (hω : ω ≠ 1)
     exact e
   exact mem_blk3SU_of h hgk.1 (hpat _ hgk) h33
 
-theorem commutator_blk3SU [Finite K] [Fact (Nat.Prime 2)] (hf : 1 < f) :
+theorem commutator_blk3SU [Finite K] (hf : 1 < f) :
     ⁅blk3SU h, blk3SU h⁆ = blk3SU h := by
   have hK := card_sq_of_unitary h
   have hq : (3, 2 ^ f) ≠ (3, 2) := by
@@ -203,7 +203,7 @@ theorem commutator_blk3SU [Finite K] [Fact (Nat.Prime 2)] (hf : 1 < f) :
       (MulEquiv.surjective _)
   exact Subgroup.isPerfect_iff.mp this
 
-theorem perfectResidual_blk3SU [Finite K] [Fact (Nat.Prime 2)] (hf : 1 < f) {D : GL (Fin 4) K}
+theorem perfectResidual_blk3SU [Finite K] (hf : 1 < f) {D : GL (Fin 4) K}
     {ω : K} (hω : ω ≠ 1)
     (hD : (D : Matrix (Fin 4) (Fin 4) K) = diagonal ![ω, ω, ω, 1]) :
     inSubgroup perfectResidual (uS h 4 ⊓ Subgroup.centralizer ({D} : Set (GL (Fin 4) K))) =

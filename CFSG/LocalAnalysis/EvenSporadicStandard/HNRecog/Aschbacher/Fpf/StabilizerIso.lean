@@ -91,16 +91,16 @@ theorem nonempty_mulEquiv_stabilizer (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V))
       rw [hS]
       have h2 : σ a⁻¹ (σ a v) = σ a⁻¹ (σ b v) := congrArg (fun w => σ a⁻¹ w) h
       have h3 : σ a⁻¹ (σ a v) = v := by
-        rw [← LinearEquiv.mul_apply, map_inv, inv_mul_cancel]
+        rw [← mul_apply_eq_comp, map_inv, inv_mul_cancel]
         simp
       have h4 : σ a⁻¹ (σ b v) = v := h2.symm.trans h3
-      rw [← LinearEquiv.mul_apply, ← map_mul] at h4
+      rw [← mul_apply_eq_comp, ← map_mul] at h4
       exact h4
     · intro h
       have hfixv : σ (a⁻¹ * b) v = v := (hS _).mp h
-      rw [map_mul, LinearEquiv.mul_apply] at hfixv
+      rw [map_mul, mul_apply_eq_comp] at hfixv
       calc σ a v = σ a (σ a⁻¹ (σ b v)) := by rw [hfixv]
-        _ = (σ a * σ a⁻¹) (σ b v) := by rw [LinearEquiv.mul_apply]
+        _ = (σ a * σ a⁻¹) (σ b v) := by rw [mul_apply_eq_comp]
         _ = σ b v := by rw [map_inv, mul_inv_cancel]; simp
   let g : A5 × A5 → {u : V // u ≠ 0} := fun a =>
     ⟨σ a v, fun h0 => hv ((σ a).injective (by simpa using h0))⟩

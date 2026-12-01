@@ -81,7 +81,7 @@ theorem normal_le_center_or_top (hQ : CFSG.IsQuasisimple Q) (N : Subgroup Q) [N.
         commutatorElement_central_mul_left hz, commutatorElement_central_mul_right hw]
       have e : ⁅n, m⁆ = n * (m * n⁻¹ * m⁻¹) := by rw [commutatorElement_def]; group
       rw [e]
-      exact N.mul_mem hn (Subgroup.Normal.conj_mem inferInstance n⁻¹ (N.inv_mem hn) m)
+      exact N.mul_mem hn (Subgroup.Normal.conj_mem n⁻¹ (N.inv_mem hn) m)
     have htop : (⊤ : Subgroup Q) ≤ N := by
       have h2 := hc
       rw [show ⁅(⊤ : Subgroup Q), ⊤⁆ = (⊤ : Subgroup Q) from hQ.1.commutator_eq_top] at h2

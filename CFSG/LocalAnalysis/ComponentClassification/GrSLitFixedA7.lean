@@ -85,7 +85,7 @@ theorem card_le_sixty_of_isPerfect {Q : Subgroup (Perm (Fin 7))} [Group.IsPerfec
     (fun h => hswA (mem_inf.mp h).2)
   have htF : swap (0 : Fin 7) 1 * swap 2 3 ∈
       centralizer {swap (0 : Fin 7) 1} ⊓ alternatingGroup (Fin 7) := by
-    refine mem_inf.mpr ⟨mem_centralizer_singleton_iff.mpr (by decide), ?_⟩
+    refine mem_inf.mpr ⟨mem_centralizer_singleton_iff.mpr ((commute_iff_eq _ _).mpr (by decide)), ?_⟩
     rw [Perm.mem_alternatingGroup, Perm.sign_mul, Perm.sign_swap (by decide),
       Perm.sign_swap (by decide)]
     decide

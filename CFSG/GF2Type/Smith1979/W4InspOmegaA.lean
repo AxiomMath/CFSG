@@ -191,11 +191,11 @@ theorem eichler_mem_closure_odd_of_map_eq_one (hq : q.polarBilin.Nondegenerate)
   have hρΩ : ρ ∈ omegaGroup q hq := reflect_mul_reflect_mem_omegaGroup hq hw hz
   have hρO := omegaGroup_le q hq hρΩ
   have hρx : ρ x = x := by
-    rw [hρ, LinearEquiv.mul_apply, reflect_apply_of_polar_eq_zero hzx,
+    rw [hρ, mul_apply_eq_comp, reflect_apply_of_polar_eq_zero hzx,
       reflect_apply_of_polar_eq_zero hwx]
   have hρ3 : ρ ^ 3 = 1 := reflect_mul_reflect_pow_three hw hz hwz
   have hρz : ρ z = z + w := by
-    rw [hρ, LinearEquiv.mul_apply, reflect_apply_of_polar_eq_zero (polar_self_eq_zero q z),
+    rw [hρ, mul_apply_eq_comp, reflect_apply_of_polar_eq_zero (polar_self_eq_zero q z),
       reflect_apply_of_map_eq_one hw, hzw, one_smul]
   set E := eichler q x z with hE
   have hEΩ : E ∈ omegaGroup q hq := eichler_mem_omegaGroup hq x z
@@ -216,7 +216,7 @@ theorem eichler_mem_closure_odd_of_map_eq_one (hq : q.polarBilin.Nondegenerate)
   rw [hdecomp]
   refine mul_mem (hmem _ (mul_mem (mul_mem hEΩ hρΩ) (inv_mem hEΩ)) ?_ ?_)
     (hmem _ (inv_mem hρΩ) ?_ ?_)
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hEinvx, hρx, hEx]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, hEinvx, hρx, hEx]
   · rw [conj_pow, hρ3, mul_one, mul_inv_cancel]
   · conv_lhs => rw [← hρx]
     exact CFSG.ClassicalGroups.Orthogonal.LinearEquiv.inv_apply_apply' ρ x

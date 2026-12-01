@@ -185,7 +185,7 @@ theorem actV_eq_one_iff {P : Subgroup L} [P.Normal] (g : L) :
   · intro h y hy
     have h2 : actV P g (⟨y, hy⟩ : ↥P) = (⟨y, hy⟩ : ↥P) := by rw [h]; rfl
     rw [actV_apply_mk, mk_eq_mk_iff, MulAut.conjNormal_apply] at h2
-    have hu : g * y * g⁻¹ ∈ P := Subgroup.Normal.conj_mem ‹P.Normal› y hy g
+    have hu : g * y * g⁻¹ ∈ P := Subgroup.Normal.conj_mem (n := (y : L)) hy g
     exact (inv_mul_mem_iff_mul_inv_mem hu hy).1 h2
   · intro h
     apply MulEquiv.ext
@@ -196,7 +196,7 @@ theorem actV_eq_one_iff {P : Subgroup L} [P.Normal] (g : L) :
       show _ = ((y : ↥P) : ↥P ⧸ Subgroup.center ↥P)
       rw [mk_eq_mk_iff, MulAut.conjNormal_apply]
       have hy := y.2
-      have hu : g * (y : L) * g⁻¹ ∈ P := Subgroup.Normal.conj_mem ‹P.Normal› y hy g
+      have hu : g * (y : L) * g⁻¹ ∈ P := Subgroup.Normal.conj_mem (n := (y : L)) hy g
       exact (inv_mul_mem_iff_mul_inv_mem hu hy).2 (h y hy)
 
 theorem actV_eq_inv_iff {P : Subgroup L} [P.Normal] (g : L) :
@@ -206,7 +206,7 @@ theorem actV_eq_inv_iff {P : Subgroup L} [P.Normal] (g : L) :
       ((y : ↥P ⧸ Subgroup.center ↥P))⁻¹ ↔ (g * y * g⁻¹) * y ∈ centerOf P := by
     intro y
     have hy := y.2
-    have hu : g * (y : L) * g⁻¹ ∈ P := Subgroup.Normal.conj_mem ‹P.Normal› y hy g
+    have hu : g * (y : L) * g⁻¹ ∈ P := Subgroup.Normal.conj_mem (n := (y : L)) hy g
     rw [actV_apply_mk, ← QuotientGroup.mk_inv, mk_eq_mk_iff, MulAut.conjNormal_apply]
     show (g * (y : L) * g⁻¹)⁻¹ * (y : L)⁻¹ ∈ centerOf P ↔ _
     have : (g * (y : L) * g⁻¹)⁻¹ * (y : L)⁻¹ = (y * (g * y * g⁻¹))⁻¹ := by group

@@ -3,8 +3,6 @@ module
 public import CFSG.HardMathSupport.Seitz.G2Anisotropic.ExceptionsTransport.G2VecAction
 public import CFSG.LieType.Chevalley.LangRootRankOne
 
-set_option linter.unusedSectionVars false
-
 public noncomputable section
 
 namespace CFSG.HardMathSupport.Seitz.G2Anisotropic.ExceptionsTransport
@@ -23,7 +21,7 @@ theorem M_val : (((uSL (1 : K) * vSL (-1) * uSL 2 : SL2 K)) : Matrix (Fin 2) (Fi
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
   show !![1, 1; 0, 1] * !![1, 0; -1, 1] * !![(1 : K), 2; 0, 1] = _
   ext i j
-  fin_cases i <;> fin_cases j <;> (simp [Matrix.mul_apply, Fin.sum_univ_two]; try ring)
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]; ring_nf
 
 theorem M_cube : (uSL (1 : K) * vSL (-1) * uSL 2) ^ 3 = 1 := by
   apply Subtype.ext
@@ -110,13 +108,13 @@ theorem norm_vec (s : K) :
     ((s, 0, 0, 0) : K × K × K × K) + Nmat (Xmat 1 ((s, 0, 0, 0) : K × K × K × K)) +
       Nmat (Xmat 1 (Nmat (Xmat 1 ((s, 0, 0, 0) : K × K × K × K)))) = (0, -s, -s, 0) := by
   simp only [Xmat, Nmat, Prod.mk_add_mk]
-  refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_)) <;> (simp; try ring)
+  refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_)) <;> simp; ring_nf
 
 theorem extract_vec (s : K) :
     Xmat 1 ((0, -s, -s, 0) : K × K × K × K) + Xmat (-1) ((0, -s, -s, 0) : K × K × K × K) -
       (0, -s, -s, 0) - (0, -s, -s, 0) = (0, 0, 0, 6 * s) := by
   simp only [Xmat, Prod.mk_add_mk, Prod.mk_sub_mk]
-  refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_)) <;> (simp; try ring)
+  refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_)) <;> simp; ring_nf
 
 @[expose] def vecHom (K : Type) [Field K] : (K × K × K × K) →+ V (Qg K) (Zg K) :=
   AddMonoidHom.mk' vec vec_add

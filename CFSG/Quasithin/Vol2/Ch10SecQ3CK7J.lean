@@ -57,7 +57,7 @@ theorem exists_ne_one_centralizes {E Y : Subgroup G} (hE9 : Nat.card E = 9)
   have hne1 : ∀ v ∈ Y, Nat.card ↥(stab E v) = 3 → v ≠ 1 := by
     rintro v - h3 rfl
     have : stab E 1 = E := inf_eq_left.mpr fun y _ => Subgroup.mem_centralizer_singleton_iff.mpr
-      (by group)
+      (Commute.one_right y)
     rw [this, hE9] at h3
     omega
   have hexists : ∀ v ∈ Y, Nat.card ↥(stab E v) = 3 → ∃ y ∈ E, y ∉ stab E v := by

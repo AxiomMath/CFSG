@@ -142,14 +142,14 @@ theorem perfect_field_factor_one_trivial_core_torus_has_two_small_normalizer_quo
       have hcx : (⟨x, hxC⟩ : C t) * ((r' : ActualFourGroupCentralizer.D sC) : C t) =
           ((r' : ActualFourGroupCentralizer.D sC) : C t) * ⟨x, hxC⟩ := by
         apply Subtype.ext
-        simpa using Subgroup.mem_centralizer_singleton_iff.mp hxw
+        exact (Subgroup.mem_centralizer_singleton_iff.mp hxw).eq
       have hxs := hcentR ⟨r', hr'⟩ hr1 ⟨x, hxC⟩ hcx
       change x ∈ Subgroup.centralizer
         ((Subgroup.zpowers t ⊔ Subgroup.zpowers s₀ : Subgroup G) : Set G)
       rw [centralizer_zpowers_sup_zpowers]
       refine Subgroup.mem_inf.mpr ⟨hxC, ?_⟩
       rw [Subgroup.mem_centralizer_singleton_iff]
-      simpa using congrArg Subtype.val hxs
+      exact (commute_iff_eq x s₀).mpr (congrArg Subtype.val hxs)
     · intro x hx
       refine Subgroup.mem_inf.mpr ⟨hDC hx, ?_⟩
       rw [Subgroup.mem_centralizer_singleton_iff]

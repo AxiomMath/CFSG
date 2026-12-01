@@ -20,9 +20,9 @@ omit [Finite V] in
 theorem caseI_pair0_apply_cube (T : Module.End (ZMod 2) V) (hT : T ^ 3 = 1) (u : V) :
     T (T (T u)) = u := by
   have h := congrArg (fun f : Module.End (ZMod 2) V => f u) hT
-  rw [Module.End.one_apply] at h
+  rw [one_apply_eq_self] at h
   rwa [show T ^ 3 = T * (T * T) by rw [pow_succ, pow_two, mul_assoc],
-    Module.End.mul_apply, Module.End.mul_apply] at h
+    mul_apply_eq_comp, mul_apply_eq_comp] at h
 
 theorem caseI_pair0_e2_sq {T : Module.End (ZMod 2) V} (hT : T ^ 3 = 1) :
     e2 (T ^ 2) = e2 T := by
@@ -39,7 +39,7 @@ theorem caseI_pair0_preserves_ker (T U : Module.End (ZMod 2) V) (hT : T * U = U 
     ∀ v ∈ LinearMap.ker (e2 U), T v ∈ LinearMap.ker (e2 U) := by
   intro v hv
   rw [LinearMap.mem_ker] at hv ⊢
-  rw [← Module.End.mul_apply, ← mul_e2_comm_of_comm T U hT, Module.End.mul_apply, hv,
+  rw [← mul_apply_eq_comp, ← mul_e2_comm_of_comm T U hT, mul_apply_eq_comp, hv,
     map_zero]
 
 omit [Finite V] in
@@ -48,20 +48,20 @@ theorem caseI_pair0_preserves_ker_of_e2 (T U : Module.End (ZMod 2) V)
     ∀ v ∈ LinearMap.ker (e2 U), T v ∈ LinearMap.ker (e2 U) := by
   intro v hv
   rw [LinearMap.mem_ker] at hv ⊢
-  rw [← Module.End.mul_apply, ← hT, Module.End.mul_apply, hv, map_zero]
+  rw [← mul_apply_eq_comp, ← hT, mul_apply_eq_comp, hv, map_zero]
 
 omit [Finite V] in
 theorem caseI_pair0_e2_preserves_ker (T U : Module.End (ZMod 2) V) (hT : T * U = U * T) :
     ∀ v ∈ LinearMap.ker (e2 U), e2 T v ∈ LinearMap.ker (e2 U) := by
   intro v hv
   rw [LinearMap.mem_ker] at hv ⊢
-  rw [← Module.End.mul_apply, ← e2_end_comm hT, Module.End.mul_apply, hv, map_zero]
+  rw [← mul_apply_eq_comp, ← e2_end_comm hT, mul_apply_eq_comp, hv, map_zero]
 
 omit [Finite V] in
 theorem caseI_pair0_e2_preserves_range (T U : Module.End (ZMod 2) V) (hT : T * U = U * T) :
     ∀ w ∈ LinearMap.range (e2 U), e2 T w ∈ LinearMap.range (e2 U) := by
   rintro w ⟨w', rfl⟩
-  exact ⟨e2 T w', by rw [← Module.End.mul_apply, ← e2_end_comm hT, Module.End.mul_apply]⟩
+  exact ⟨e2 T w', by rw [← mul_apply_eq_comp, ← e2_end_comm hT, mul_apply_eq_comp]⟩
 
 omit [Finite V] in
 theorem caseI_pair0_fpf_ker (h0 : A0 ^ 3 = 1) :
@@ -164,12 +164,12 @@ private theorem caseI_pair0_second_piece_fpf (B C : Module.End (ZMod 2) V)
     rw [← mul_assoc, hA0C.symm, mul_assoc, ← pow_succ', hC, mul_one]
   have hCu : C u = A0 u := by
     have h1 : C ((A0 * C ^ 2) u) = C u := congrArg C hAC2
-    rw [← Module.End.mul_apply, hCAC2] at h1
+    rw [← mul_apply_eq_comp, hCAC2] at h1
     exact h1.symm
   have hBfix : B (A0 u) = A0 u := by
-    rw [← Module.End.mul_apply, hA0B.symm, Module.End.mul_apply, hBu]
+    rw [← mul_apply_eq_comp, hA0B.symm, mul_apply_eq_comp, hBu]
   have hzA : (A0 * B * C) u = A0 (A0 u) := by
-    rw [Module.End.mul_apply, Module.End.mul_apply, hCu, hBfix]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hCu, hBfix]
   have hA0sq : A0 (A0 u) = u := hzA ▸ hzu
   have hA0u : A0 u = u := by
     have h3 := congrArg A0 hA0sq
@@ -220,7 +220,7 @@ private theorem caseI_pair0_second_piece_D_invariant (B C : Module.End (ZMod 2) 
   have h1W : C u ∈ LinearMap.range (e2 (A0 * C ^ 2)) := hCW u huW
   have h2W : B (C u) ∈ LinearMap.range (e2 (A0 * C ^ 2)) := hBW (C u) h1W
   have h3W : A0 (B (C u)) ∈ LinearMap.range (e2 (A0 * C ^ 2)) := hA0W (B (C u)) h2W
-  rw [Module.End.mul_apply, Module.End.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   exact ⟨h3Y, h3W⟩
 
 theorem caseI_pair0_second_piece_eq_bot (B C : Module.End (ZMod 2) V)
@@ -312,7 +312,7 @@ private theorem caseI_pair0_Y_e2_AC_eq_zero (B C : Module.End (ZMod 2) V)
       LinearMap.ker (e2 C)) :
     e2 (A0 * C) v = 0 := by
   have hSi1 : Si (e2 (A0 * C) v) = e2 (A0 * C ^ 2) (Si v) := by
-    rw [← Module.End.mul_apply, hSiAC', Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, hSiAC', mul_apply_eq_comp]
   have hmem : Si (e2 (A0 * C) v) ∈
       (LinearMap.ker (e2 A0) ⊓ LinearMap.range (e2 B) ⊓ LinearMap.ker (e2 C)) ⊓
         LinearMap.range (e2 (A0 * C ^ 2)) := by
@@ -320,7 +320,7 @@ private theorem caseI_pair0_Y_e2_AC_eq_zero (B C : Module.End (ZMod 2) V)
     exact ⟨hY2 (Si v) (hSiY v hv), LinearMap.mem_range.mpr ⟨Si v, rfl⟩⟩
   have hSi0 : Si (e2 (A0 * C) v) = 0 := by rw [h2] at hmem; exact hmem
   calc e2 (A0 * C) v = S (Si (e2 (A0 * C) v)) := by
-        rw [← Module.End.mul_apply, hSSi, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, hSSi, one_apply_eq_self]
     _ = 0 := by rw [hSi0, map_zero]
 
 theorem caseI_pair0_Y_eq_bot (B C : Module.End (ZMod 2) V)
@@ -372,9 +372,9 @@ private def caseI_endSubring (D : Submodule (ZMod 2) V) : Subring (Module.End (Z
   carrier := {T | ∀ v ∈ D, T v ∈ D}
   mul_mem' := by
     intro a b ha hb v hv
-    rw [Module.End.mul_apply]
+    rw [mul_apply_eq_comp]
     exact ha _ (hb v hv)
-  one_mem' := by intro v hv; rwa [Module.End.one_apply]
+  one_mem' := by intro v hv; rwa [one_apply_eq_self]
   add_mem' := by
     intro a b ha hb v hv
     rw [LinearMap.add_apply]
@@ -465,9 +465,9 @@ private theorem caseI_pair0_D_fpf (hW : Wt49 A0 A1 A2 X Xi S Si) :
     rw [Commute.mul_pow hW.comm12 3, hW.cube1, hW.cube2, one_mul]
   intro w hw hzw
   have hwAB' : (A1 * A2) w = w := (mem_range_e2_iff (A1 * A2) hAB3 w).mp hw.2
-  have hA1A2w : A1 (A2 w) = w := by rw [← Module.End.mul_apply, hwAB']
+  have hA1A2w : A1 (A2 w) = w := by rw [← mul_apply_eq_comp, hwAB']
   have hzwA : (A0 * A1 * A2) w = A0 w := by
-    rw [Module.End.mul_apply, Module.End.mul_apply, hA1A2w]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hA1A2w]
   exact caseI_pair0_fpf_ker hW.cube0 w hw.1 (hzwA ▸ hzw)
 
 private theorem caseI_pair0_D_le_Uz (hW : Wt49 A0 A1 A2 X Xi S Si) :
@@ -495,7 +495,7 @@ private theorem caseI_pair0_D_e2_b_zero (hW : Wt49 A0 A1 A2 X Xi S Si) (hP : Pat
   have hA1fix : A1 (e2 (A0 * A1 ^ 2) v) = e2 (A0 * A1 ^ 2) v := h01 _ hbWb
   have hA2fix : A2 (e2 (A0 * A1 ^ 2) v) = e2 (A0 * A1 ^ 2) v := by
     have h1 : A1 (A2 (e2 (A0 * A1 ^ 2) v)) = e2 (A0 * A1 ^ 2) v := by
-      rw [← Module.End.mul_apply, hfix]
+      rw [← mul_apply_eq_comp, hfix]
     have h2 : A1 (A1 (A1 (A2 (e2 (A0 * A1 ^ 2) v)))) =
         A1 (A1 (e2 (A0 * A1 ^ 2) v)) := by rw [h1]
     have h3 : A1 (A1 (e2 (A0 * A1 ^ 2) v)) = e2 (A0 * A1 ^ 2) v := by
@@ -525,7 +525,7 @@ private theorem caseI_pair0_D_e2_bz_zero (hW : Wt49 A0 A1 A2 X Xi S Si) (hP : Pa
   have hA1fix : A1 (e2 ((A0 * A1 ^ 2) * (A0 * A1 * A2)) v) =
       e2 ((A0 * A1 ^ 2) * (A0 * A1 * A2)) v := by
     calc A1 _ = A1 (A2 _) := by rw [hA2fix]
-      _ = (A1 * A2) _ := (Module.End.mul_apply A1 A2 _).symm
+      _ = (A1 * A2) _ := (mul_apply_eq_comp A1 A2 _).symm
       _ = _ := hfix
   exact h11 _ hbzWbz hA1fix
 
@@ -585,7 +585,7 @@ theorem caseI_pair0_triv_A2_on_K_range_A1 (hW : Wt49 A0 A1 A2 X Xi S Si)
     · exact Submodule.sub_mem _ hvK hwK
     · exact Submodule.sub_mem _ hvA1 hwA1
     · change e2 A2 (v - e2 A2 v) = 0
-      rw [map_sub, ← Module.End.mul_apply, e2_end_mul_self A2 hW.cube2, sub_self]
+      rw [map_sub, ← mul_apply_eq_comp, e2_end_mul_self A2 hW.cube2, sub_self]
   have hzero : v - e2 A2 v = 0 := by rw [hY1] at hsub; exact hsub
   have hv_eq : v = e2 A2 v := sub_eq_zero.mp hzero
   calc A2 v = A2 (e2 A2 v) := congrArg A2 hv_eq
@@ -618,7 +618,7 @@ theorem caseI_pair0_triv_A1_on_K_range_A2 (hW : Wt49 A0 A1 A2 X Xi S Si)
     · exact Submodule.sub_mem _ hvK hwK
     · exact Submodule.sub_mem _ hvA2 hwA2
     · change e2 A1 (v - e2 A1 v) = 0
-      rw [map_sub, ← Module.End.mul_apply, e2_end_mul_self A1 hW.cube1, sub_self]
+      rw [map_sub, ← mul_apply_eq_comp, e2_end_mul_self A1 hW.cube1, sub_self]
   have hzero : v - e2 A1 v = 0 := by rw [hY2] at hsub; exact hsub
   have hv_eq : v = e2 A1 v := sub_eq_zero.mp hzero
   calc A1 v = A1 (e2 A1 v) := congrArg A1 hv_eq
@@ -689,24 +689,24 @@ theorem caseI_pair0_triv_on_D' (hW : Wt49 A0 A1 A2 X Xi S Si) (hP : PatI A0 A1 A
   have hSi1R : (Xi * Si * X) w ∈ LinearMap.range (e2 (A1 * A2)) := by
     obtain ⟨u, hu⟩ := LinearMap.mem_range.mp hwAB2
     have h : (Xi * Si * X) w = e2 (A1 * A2) ((Xi * Si * X) u) := by
-      rw [← hu, ← Module.End.mul_apply, hSi1AB', Module.End.mul_apply]
+      rw [← hu, ← mul_apply_eq_comp, hSi1AB', mul_apply_eq_comp]
     exact LinearMap.mem_range.mpr ⟨(Xi * Si * X) u, h.symm⟩
   have hD := hT3 ((Xi * Si * X) w) ⟨hSi1K, hSi1R⟩
   have hSw : (Xi * S * X) ((Xi * Si * X) w) = w := by
-    rw [← Module.End.mul_apply, h3.SSi, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, h3.SSi, one_apply_eq_self]
   have hA1sq : (A1 ^ 2) ((Xi * Si * X) w) = (Xi * Si * X) w := by
-    rw [pow_two, Module.End.mul_apply, hD.1, hD.1]
+    rw [pow_two, mul_apply_eq_comp, hD.1, hD.1]
   constructor
   · calc A1 w = A1 ((Xi * S * X) ((Xi * Si * X) w)) := congrArg A1 hSw.symm
-      _ = (A1 * (Xi * S * X)) ((Xi * Si * X) w) := (Module.End.mul_apply A1 _ _).symm
+      _ = (A1 * (Xi * S * X)) ((Xi * Si * X) w) := (mul_apply_eq_comp A1 _ _).symm
       _ = ((Xi * S * X) * A1 ^ 2) ((Xi * Si * X) w) := by rw [hA1S1]
-      _ = (Xi * S * X) ((A1 ^ 2) ((Xi * Si * X) w)) := Module.End.mul_apply _ (A1 ^ 2) _
+      _ = (Xi * S * X) ((A1 ^ 2) ((Xi * Si * X) w)) := mul_apply_eq_comp _ (A1 ^ 2) _
       _ = (Xi * S * X) ((Xi * Si * X) w) := congrArg (Xi * S * X) hA1sq
       _ = w := hSw
   · calc A2 w = A2 ((Xi * S * X) ((Xi * Si * X) w)) := congrArg A2 hSw.symm
-      _ = (A2 * (Xi * S * X)) ((Xi * Si * X) w) := (Module.End.mul_apply A2 _ _).symm
+      _ = (A2 * (Xi * S * X)) ((Xi * Si * X) w) := (mul_apply_eq_comp A2 _ _).symm
       _ = ((Xi * S * X) * A2) ((Xi * Si * X) w) := by rw [hA2S1]
-      _ = (Xi * S * X) (A2 ((Xi * Si * X) w)) := Module.End.mul_apply _ A2 _
+      _ = (Xi * S * X) (A2 ((Xi * Si * X) w)) := mul_apply_eq_comp _ A2 _
       _ = (Xi * S * X) ((Xi * Si * X) w) := by rw [hD.2]
       _ = w := hSw
 
@@ -826,7 +826,7 @@ theorem caseI_trivial_on_ker (hP : PatI (c.opA 0) (c.opA 1) (c.opA 2)) {i j : �
     c.op_comm hj hi hij.symm hg (c.ai_mem i)
   have hec := mul_e2_comm_of_comm _ _ hcomm
   rw [LinearMap.mem_ker] at hw ⊢
-  rw [← Module.End.mul_apply, ← hec, Module.End.mul_apply, hw, map_zero]
+  rw [← mul_apply_eq_comp, ← hec, mul_apply_eq_comp, hw, map_zero]
 
 @[expose] noncomputable def caseI_L_trivial_W' (i : ℕ) :
     Submodule (ZMod 2) (Additive (N ⧸ M.subgroupOf N)) :=
@@ -865,7 +865,7 @@ theorem caseI_L_trivial_W'_inv (i : ℕ) {g : ↥H} (hg : (g : G) ∈ Lc L x i)
     rw [caseI_L_trivial_W', Submodule.span_le]
     rintro v ⟨g', hg', u, hu, rfl⟩
     exact Submodule.subset_span ⟨g * g', (Lc L x i).mul_mem hg hg', u, hu, by
-      rw [caseI_L_trivial_op_mul c, Module.End.mul_apply]⟩
+      rw [caseI_L_trivial_op_mul c, mul_apply_eq_comp]⟩
   exact hle hw
 
 theorem caseI_L_trivial_W'_fixed (hP : PatI (c.opA 0) (c.opA 1) (c.opA 2)) {i j : ℕ}
@@ -875,8 +875,8 @@ theorem caseI_L_trivial_W'_fixed (hP : PatI (c.opA 0) (c.opA 1) (c.opA 2)) {i j 
     rw [caseI_L_trivial_W', Submodule.span_le]
     rintro v ⟨g, hg, u, hu, rfl⟩
     change op49 c.chief h (op49 c.chief g u) = op49 c.chief g u
-    rw [← Module.End.mul_apply, c.op_comm (i := j) (j := i) hj hi hij.symm hh hg,
-      Module.End.mul_apply, c.caseI_trivial_on_ker hP hi hj hij h hh u hu]
+    rw [← mul_apply_eq_comp, c.op_comm (i := j) (j := i) hj hi hij.symm hh hg,
+      mul_apply_eq_comp, c.caseI_trivial_on_ker hP hi hj hij h hh u hu]
   intro w hw
   have hfix := hle hw
   change op49 c.chief h w = w at hfix
@@ -899,7 +899,7 @@ theorem caseI_L_trivial_W'_fixed (hP : PatI (c.opA 0) (c.opA 1) (c.opA 2)) {i j 
             (op49 c.chief (Subgroup.inclusion (c.Lc_H i) g') v) +
           (op49 c.chief (Subgroup.inclusion (c.Lc_H i) g') - 1) v := by
       rw [map_mul, caseI_L_trivial_op_mul c]
-      simp only [LinearMap.sub_apply, Module.End.mul_apply, Module.End.one_apply]
+      simp only [LinearMap.sub_apply, mul_apply_eq_comp, one_apply_eq_self]
       abel
     rw [h1]
     exact Submodule.add_mem _ (hg _) (hg' v)
@@ -911,15 +911,15 @@ theorem caseI_L_trivial_W'_fixed (hP : PatI (c.opA 0) (c.opA 1) (c.opA 2)) {i j 
         caseI_L_trivial_op_one c]
     have hval : op49 c.chief (Subgroup.inclusion (c.Lc_H i) g)
         (op49 c.chief (Subgroup.inclusion (c.Lc_H i) g⁻¹) v) = v := by
-      rw [← Module.End.mul_apply, hgg, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, hgg, one_apply_eq_self]
     have hmem : (op49 c.chief (Subgroup.inclusion (c.Lc_H i) g) - 1)
         (op49 c.chief (Subgroup.inclusion (c.Lc_H i) g⁻¹) v) ∈
           caseI_L_trivial_W' c i := hg _
-    rw [LinearMap.sub_apply, hval, Module.End.one_apply] at hmem
+    rw [LinearMap.sub_apply, hval, one_apply_eq_self] at hmem
     have hneg : op49 c.chief (Subgroup.inclusion (c.Lc_H i) g⁻¹) v - v ∈
         caseI_L_trivial_W' c i := by
       simpa only [neg_sub] using Submodule.neg_mem _ hmem
-    simpa only [LinearMap.sub_apply, Module.End.one_apply] using hneg
+    simpa only [LinearMap.sub_apply, one_apply_eq_self] using hneg
 
 omit [Finite G] in
 theorem caseI_L_trivial_T_normal (i : ℕ) : (caseI_L_trivial_T c i).Normal := by
@@ -931,7 +931,7 @@ theorem caseI_L_trivial_T_normal (i : ℕ) : (caseI_L_trivial_T c i).Normal := b
       caseI_L_trivial_op_one c]
   have hval : op49 c.chief (Subgroup.inclusion (c.Lc_H i) h)
       (op49 c.chief (Subgroup.inclusion (c.Lc_H i) h⁻¹) v) = v := by
-    rw [← Module.End.mul_apply, hgg, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hgg, one_apply_eq_self]
   have hw : (op49 c.chief (Subgroup.inclusion (c.Lc_H i) g) - 1)
       (op49 c.chief (Subgroup.inclusion (c.Lc_H i) h⁻¹) v) ∈
         caseI_L_trivial_W' c i := hg _
@@ -941,8 +941,8 @@ theorem caseI_L_trivial_T_normal (i : ℕ) : (caseI_L_trivial_T c i).Normal := b
         caseI_L_trivial_W' c i :=
     caseI_L_trivial_W'_inv c i h.2 hw
   rw [map_mul, map_mul, caseI_L_trivial_op_mul c, caseI_L_trivial_op_mul c]
-  simp only [LinearMap.sub_apply, Module.End.mul_apply, Module.End.one_apply]
-  simpa only [LinearMap.sub_apply, map_sub, Module.End.one_apply, hval] using hfix
+  simp only [LinearMap.sub_apply, mul_apply_eq_comp, one_apply_eq_self]
+  simpa only [LinearMap.sub_apply, map_sub, one_apply_eq_self, hval] using hfix
 
 theorem caseI_L_trivial_T_eq_top (_hP : PatI (c.opA 0) (c.opA 1) (c.opA 2)) {i : ℕ}
     (hi : i < 3) : caseI_L_trivial_T c i = ⊤ := by
@@ -982,7 +982,7 @@ theorem caseI_L_trivial_T_eq_top (_hP : PatI (c.opA 0) (c.opA 1) (c.opA 2)) {i :
     rw [he]
     refine caseI_L_trivial_ker_le_W' c i ?_
     rw [ker_e2_eq_range_one_sub (c.opA i) (caseI_L_trivial_cube c (i := i) hi)]
-    exact ⟨-v, by simp only [LinearMap.sub_apply, Module.End.one_apply, map_neg]; abel⟩
+    exact ⟨-v, by simp only [LinearMap.sub_apply, one_apply_eq_self, map_neg]; abel⟩
   have htop : K = Lc L x i :=
     eq_top_of_isAlt_five_quotient (K := K) (O := Lc L x i ⊓ Q) (L := Lc L x i)
       hKL hKnorm hOK (c.Lc_pCore i) (c.Lc_alt i)
@@ -1059,7 +1059,7 @@ theorem caseI_L_trivial_commutator_le_F (hP : PatI (c.opA 0) (c.opA 1) (c.opA 2)
     intro h hh
     have hdiff : (op49 c.chief g' - 1) (Additive.ofMul (QuotientGroup.mk n')) =
         Additive.ofMul (QuotientGroup.mk u) := by
-      rw [LinearMap.sub_apply, Module.End.one_apply]
+      rw [LinearMap.sub_apply, one_apply_eq_self]
       rw [show op49 c.chief g' (Additive.ofMul (QuotientGroup.mk n')) =
           Additive.ofMul (QuotientGroup.mk (chiefConj c.chief.2.1 g' n')) from
         chiefRep_apply_mk (p := 2) c.chief.2.1 c.chief.2.2.1 g' n']

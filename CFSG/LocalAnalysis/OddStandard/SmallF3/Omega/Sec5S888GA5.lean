@@ -174,7 +174,7 @@ theorem lemma519_of_quad [Finite G] (hq : Sec5B517Quad K z)
         Subgroup.map_subgroupOf_eq_of_le (hK j)] at hmem
     have hyd : (y : G) ∈ centralizer ({(d : G)} : Set G) := by
       rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-      simpa using congrArg Subtype.val hy
+      exact congrArg Subtype.val hy
     have hyN : (y : G) ∈ normalizer (Sec5B517Q8 hq : Set G) :=
       hCd (d : G) hdQ' hd2' hd1' hdz' ⟨i, j, hij, hdK'⟩ ⟨hyd, y.2⟩
     rw [hQ8, ← Subgroup.subgroupOf_normalizer_eq hQH]

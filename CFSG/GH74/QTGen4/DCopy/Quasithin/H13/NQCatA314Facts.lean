@@ -23,7 +23,8 @@ theorem a314Facts_holds_F4 :
   ⟨CFSG.QuasithinUnique.A5.G3.a314ModelFacts,
     ⟨(fun G _ _ => desc_lie G), (fun G _ _ => desc_alt7 G), (fun G _ _ => desc_sl3five G),
       (fun G _ _ => desc_l3five G), (fun G _ _ => desc_mathieu G), (fun G _ _ => desc_j1 G),
-      (fun G _ _ => desc_j2 G), (fun G _ _ => CFSG.Quasithin.H13.KGA314J4.a314j4_holds G),
+      (fun G _ _ => desc_j2 G),
+      (fun G _ _ => CFSG.Quasithin.H13.KGA314J4.a314j4_holds inferInstance G),
       (fun G _ _ => desc_hs G), (fun G _ _ => desc_ru G)⟩⟩
 
 end CFSG.Quasithin.H13.NQCat.A314D

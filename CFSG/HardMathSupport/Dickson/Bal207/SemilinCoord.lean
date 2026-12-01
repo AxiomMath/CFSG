@@ -40,7 +40,7 @@ theorem semMat_comp {τ : E →+* E} {T : W →+ W} (hT : ∀ (c : E) (v : W), T
   ext i j
   have h := congrFun (repr_semilin b hT (T' (b j))) i
   rw [Module.Basis.equivFun_apply] at h
-  rw [semMat_apply, h, mul_apply]
+  rw [semMat_apply, h, Matrix.mul_apply]
   simp only [mulVec, dotProduct, Function.comp_apply, Module.Basis.equivFun_apply, map_apply,
     semMat_apply]
 
@@ -165,9 +165,9 @@ theorem semMat_unitary {H : W →ₛₗ[h.bar] W →ₗ[E] E}
     ((semMat b T).map h.bar)ᵀ * semMat b T = 1 := by
   ext i j
   have h1 := CFSG.RankThree.CentralLift.form_eq_gramForm h b
-    (G := (1 : Matrix (Fin n) (Fin n) E)) (fun i j => by rw [hb, one_apply]) (T (b i)) (T (b j))
+    (G := (1 : Matrix (Fin n) (Fin n) E)) (fun i j => by rw [hb, Matrix.one_apply]) (T (b i)) (T (b j))
   rw [hT, gramForm_apply, Matrix.one_mulVec] at h1
-  rw [one_apply, h1, mul_apply]
+  rw [Matrix.one_apply, h1, Matrix.mul_apply]
   simp only [dotProduct, transpose_apply, map_apply, semMat_apply, Module.Basis.equivFun_apply]
 
 @[expose] noncomputable def semU {T : W → W} (hM : ((semMat b T).map h.bar)ᵀ * semMat b T = 1) :
@@ -212,7 +212,7 @@ theorem toLin'_mem_sesqUnitaryGroup_iff {H : W →ₛₗ[h.bar] W →ₗ[E] E}
     Matrix.GeneralLinearGroup.toLin' b M ∈ sesqUnitaryGroup H ↔
       M ∈ primeFormUnitary h (oneGram E n) := by
   have he : ∀ i j, H (b i) (b j) = (1 : Matrix (Fin n) (Fin n) E) i j := fun i j => by
-    rw [hb, one_apply]
+    rw [hb, Matrix.one_apply]
   rw [mem_sesqUnitaryGroup]
   change _ ↔ ((M : Matrix (Fin n) (Fin n) E).map h.bar)ᵀ *
     ((1 : GL (Fin n) E) : Matrix (Fin n) (Fin n) E) * M =

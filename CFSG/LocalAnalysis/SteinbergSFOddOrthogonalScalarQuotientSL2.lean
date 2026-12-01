@@ -88,7 +88,7 @@ theorem det_eq_one_of_mem_commutator {q : QuadraticForm k V}
     {g : TauCeti.QuadraticMap.orthogonalGroup q}
     (hg : g ∈ commutator (TauCeti.QuadraticMap.orthogonalGroup q)) :
     LinearEquiv.det (g : V ≃ₗ[k] V) = 1 :=
-  Abelianization.commutator_subset_ker
+  Group.Abelianization.commutator_le_ker
     (LinearEquiv.det.comp (TauCeti.QuadraticMap.orthogonalGroup q).subtype) hg
 
 end Scalars

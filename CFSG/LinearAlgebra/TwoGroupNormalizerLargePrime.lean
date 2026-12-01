@@ -105,7 +105,7 @@ theorem commute_of_mem_normalizer (h2 : (2 : K) ≠ 0) (hV : finrank K V ≤ 4)
     rw [mem_weightSpace] at hv ⊢
     intro n
     have hnh : (n : Γ) * h = h * n := mem_centralizer_iff.mp h.2 n n.2
-    rw [← Module.End.mul_apply, ← map_mul, hnh, map_mul, Module.End.mul_apply, hv n, map_smul]
+    rw [← mul_apply_eq_comp, ← map_mul, hnh, map_mul, mul_apply_eq_comp, hv n, map_smul]
   have hkey : ∀ (χ : Z → K), ∀ z ∈ C, ∀ c ∈ C, ∀ v ∈ weightSpace ρ Z χ,
       ρ ((y * z * y⁻¹) * c * (y * z * y⁻¹)⁻¹) v = ρ (z * c * z⁻¹) v := by
     intro χ z hz c hc v hv
@@ -128,7 +128,7 @@ theorem commute_of_mem_normalizer (h2 : (2 : K) ≠ 0) (hV : finrank K V ≤ 4)
       have hab : ∀ w : W, (χ ⟨_, hn⟩ * χ ⟨_, hn'⟩) • w = w := by
         intro w
         have h1 : σ n (σ n⁻¹ w) = w := by
-          rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+          rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
         rw [hinvσ, map_smul, hσn, smul_smul, mul_comm] at h1
         exact h1
       refine LinearMap.ext fun T => LinearMap.ext fun w => ?_
@@ -164,7 +164,7 @@ theorem commute_of_mem_normalizer (h2 : (2 : K) ≠ 0) (hV : finrank K V ≤ 4)
     have hT := LinearMap.congr_fun (LinearMap.congr_fun hconj (σ ⟨c, hCH hc⟩)) ⟨v, hv⟩
     have hT' := congrArg Subtype.val hT
     simp only [hAd, hσ] at hT'
-    simpa [y', map_mul, Module.End.mul_apply, mul_assoc] using hT'
+    simpa [y', map_mul, mul_apply_eq_comp, mul_assoc] using hT'
   have htop := (iSupIndep_weightSpace_and_iSup_eq_top ρ Z hZcomm hZchar).2
   have hCfix : ∀ z ∈ C, y * z * y⁻¹ = z := by
     intro z hz

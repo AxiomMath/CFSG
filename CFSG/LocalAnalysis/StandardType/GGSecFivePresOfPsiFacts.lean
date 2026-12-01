@@ -42,7 +42,7 @@ theorem ggWeyl_eq_one_of_fixes_simple {w : GGWeyl D}
   rw [map_one]
   apply LinearMap.pi_ext
   intro i x
-  rw [Module.End.one_apply]
+  rw [one_apply_eq_self]
   show weylAction D.isFiniteType w (Pi.single i x) = Pi.single i x
   have hx : (Pi.single i x : Fin D.rank → ℤ) = x • Pi.single i 1 := by
     rw [← Pi.single_smul' i x (1 : ℤ)]

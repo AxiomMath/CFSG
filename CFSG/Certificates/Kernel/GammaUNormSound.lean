@@ -72,7 +72,7 @@ theorem frP_conj {L : List Nat} {A : Nat} {nm : Nat → Nat}
   obtain ⟨m, hm, hlm⟩ := hl
   obtain ⟨hnm, hv⟩ := nm_spec h hU hm
   refine ⟨nm m, hnm, fun v => ?_⟩
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hlm, hv]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hlm, hv]
 
 theorem nlP_spec {L : List Nat} {TH : Nat} {D0 : List Nat} {A B : Nat} {nm nm' : Nat → Nat}
     (hTH : ∀ v, linP TH v = theta0 v) (hD : ∀ v ∈ D0, v < 4096)
@@ -99,8 +99,8 @@ theorem NLK.one (L D0 : List Nat) : NLK L D0 1 := by
 theorem NLK.mul {L D0 : List Nat} {g h : GL} (hg : NLK L D0 g) (hh : NLK L D0 h) :
     NLK L D0 (g * h) := by
   refine ⟨mul_mem hg.1 hh.1, ?_, fun y => ?_, fun l => ?_⟩
-  · rw [LinearEquiv.mul_apply, hh.2.1, hg.2.1]
-  · rw [LinearEquiv.mul_apply, hg.2.2.1, hh.2.2.1]
+  · rw [mul_apply_eq_comp, hh.2.1, hg.2.1]
+  · rw [mul_apply_eq_comp, hg.2.2.1, hh.2.2.1]
   · rw [show g * h * l * (g * h)⁻¹ = g * (h * l * h⁻¹) * g⁻¹ by group, hg.2.2.2, hh.2.2.2]
 
 theorem lGrp_ind {G n : Nat} (P : GL → Prop) (h1 : P 1) (hmul : ∀ x y, P x → P y → P (x * y))

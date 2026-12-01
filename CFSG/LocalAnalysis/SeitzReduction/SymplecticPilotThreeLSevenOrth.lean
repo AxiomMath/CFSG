@@ -117,7 +117,8 @@ theorem oddRegUnip_mul_oddZ : oddRegUnip F * oddZ F = oddZ F * oddRegUnip F := b
     SpecialLinearGroup.transvection_coe]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    (simp [Matrix.mul_apply, Fin.sum_univ_five, Matrix.single_apply, Matrix.one_apply]; try ring)
+    simp [Matrix.mul_apply, Fin.sum_univ_five, Matrix.single_apply, Matrix.one_apply,
+      add_assoc]
 
 end OrthModel
 
@@ -370,7 +371,7 @@ theorem diagA_mul_Q (a : Fˣ) (c : F) :
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_five, Matrix.single_apply, Matrix.one_apply,
       Matrix.diagonal_apply]
-  all_goals field_simp
+  field_simp
 
 theorem diagB_mul_P (a : Fˣ) (c : F) :
     diagB a * (tr5 0 2 (by decide) c * tr5 3 1 (by decide) c) =
@@ -391,7 +392,7 @@ theorem diagB_mul_Q (a : Fˣ) (c : F) :
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_five, Matrix.single_apply, Matrix.one_apply,
       Matrix.diagonal_apply]
-  all_goals field_simp
+  field_simp
 
 omit [Field F] in
 theorem commute_tr5_02_31 [Field F] (c d : F) :

@@ -23,8 +23,8 @@ theorem commutator_eq_closure_inv_commutators (A B : Subgroup G) :
   · rintro ⟨a, ha, b, hb, rfl⟩
     exact ⟨a⁻¹, inv_mem ha, b⁻¹, inv_mem hb, by simp⟩
 
-theorem derivedSeries_one_eq_bot [IsMulCommutative G] : derivedSeries G 1 = ⊥ := by
-  rw [derivedSeries_one, commutator_eq_bot]
+theorem derivedSeries_one_eq_bot [IsMulCommutative G] : Subgroup.derivedSeries G 1 = ⊥ := by
+  rw [Subgroup.derivedSeries_one, commutator_eq_bot]
 
 theorem isSolvable_of_isMulCommutative [IsMulCommutative G] : Group.IsSolvable G :=
   (Group.isSolvable_def G).2 ⟨1, derivedSeries_one_eq_bot⟩

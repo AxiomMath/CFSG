@@ -85,7 +85,7 @@ theorem centralizes_altFive {Y P : Subgroup A} (hPY : P ≤ Y)
       centralizer {σ} ⊓ alternatingGroup (Fin 5) := by
     refine ⟨?_, (eY x).2⟩
     show ((eY x : alternatingGroup (Fin 5)) : Perm (Fin 5)) ∈ centralizer {σ}
-    rw [mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     conv_lhs => rw [hxσ]
     group
   have hodd' : Odd (orderOf ((eY x : alternatingGroup (Fin 5)) : Perm (Fin 5))) := by

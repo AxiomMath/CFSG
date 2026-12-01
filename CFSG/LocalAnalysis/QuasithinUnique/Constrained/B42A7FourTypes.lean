@@ -59,6 +59,7 @@ theorem tab_mem_e7t {x : Perm (Fin 7)} (h : tab x ∈ l7t) (hx : x ∈ alternati
     exact absurd h2 (by decide)
 
 set_option maxRecDepth 100000 in
+set_option synthInstance.maxSize 1024 in
 theorem klein7_cases : ∀ a ∈ e7t, ∀ b ∈ e7t, a ≠ List.range 7 → b ≠ List.range 7 → a ≠ b →
     tmul a b = tmul b a →
     (([1, 0, 3, 2, 4, 5, 6] ∈ [a, b, tmul a b] ∧ [2, 3, 0, 1, 4, 5, 6] ∈ [a, b, tmul a b] ∧

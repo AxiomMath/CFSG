@@ -279,7 +279,7 @@ theorem IsProductDisconnected.prop36c (hZ : IsInvariantInvolutionSet Z)
   · have h1 : (1 : X) ∈ CFSG.OddInversion.invertedSet (pPrimeCoreIn (M ⊓ conjugate M t)) t :=
       ⟨(pPrimeCoreIn (M ⊓ conjugate M t)).one_mem, by simp⟩
     have := h.eq_of_mem_invertedSet hZ ht htM hy.1 hy.2 h1 hx (by
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       simpa using hxy)
     exact this.symm
 

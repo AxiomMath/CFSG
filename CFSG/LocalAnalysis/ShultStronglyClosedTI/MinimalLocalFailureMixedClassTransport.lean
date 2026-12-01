@@ -24,7 +24,7 @@ theorem conj_eq_self_of_mem_centralizer {c u : G}
 
 theorem mem_centralizer_of_conj_eq_self {c u : G} (h : c⁻¹ * u * c = u) :
     c ∈ Subgroup.centralizer ({u} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   conv_lhs => rw [← h]
   group
 

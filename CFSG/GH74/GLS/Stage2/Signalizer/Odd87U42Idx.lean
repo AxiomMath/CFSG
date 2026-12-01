@@ -45,8 +45,8 @@ theorem exists_threeCycle_of_sylow {Ω : Type} [Fintype Ω] [DecidableEq Ω] (h�
 theorem fac3 (a b : ℕ) (hb : ¬ 3 ∣ b) : (3 ^ a * b).factorization 3 = a := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hb0 : b ≠ 0 := fun h => hb (h ▸ dvd_zero 3)
-  rw [Nat.factorization_def _ Nat.prime_three, padicValNat.mul (pow_ne_zero a (by norm_num)) hb0,
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hb, add_zero]
+  rw [Nat.factorization_def _ Nat.prime_three, Nat.multiplicity_mul (pow_ne_zero a (by norm_num)) hb0,
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hb, add_zero]
 
 theorem fac3_25920 : (25920 : ℕ).factorization 3 = 4 := by
   have e : (25920 : ℕ) = 3 ^ 4 * 320 := by norm_num

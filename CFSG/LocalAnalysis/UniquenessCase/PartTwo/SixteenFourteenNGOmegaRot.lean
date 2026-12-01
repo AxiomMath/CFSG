@@ -43,19 +43,19 @@ theorem s1614_rot_apply_left [CharP K 2] {Q : QuadraticForm K V} {a a' : V} (ha 
     rw [s1614_rt_reflect_apply_of_map_eq_one ha (a + a'), polar_add_left,
       polar_comm Q a' a, haa, h, zero_add, one_smul]
     rw [add_assoc, add_comm a' a, ← add_assoc, s1614_rt_add_self_eq_zero (K := K), zero_add]
-  rw [s1614_rot, LinearEquiv.mul_apply, h1, h2]
+  rw [s1614_rot, mul_apply_eq_comp, h1, h2]
 
 theorem s1614_rot_apply_right [CharP K 2] {Q : QuadraticForm K V} {a a' : V} (ha : Q a = 1)
     (ha' : Q a' = 1) (h : polar Q a a' = 1) : s1614_rot Q a a' a' = a + a' := by
   have ha'a' : polar Q a' a' = 0 := by rw [polar_self, ha', CharTwo.two_nsmul]
   have h1 : reflect Q a' a' = a' := by
     rw [s1614_rt_reflect_apply_of_map_eq_one ha' a', ha'a', zero_smul, add_zero]
-  rw [s1614_rot, LinearEquiv.mul_apply, h1, s1614_rt_reflect_apply_of_map_eq_one ha a',
+  rw [s1614_rot, mul_apply_eq_comp, h1, s1614_rt_reflect_apply_of_map_eq_one ha a',
     polar_comm Q a' a, h, one_smul, add_comm]
 
 theorem s1614_rot_apply_of_polar_eq_zero {Q : QuadraticForm K V} {a a' v : V}
     (h : polar Q a v = 0) (h' : polar Q a' v = 0) : s1614_rot Q a a' v = v := by
-  rw [s1614_rot, LinearEquiv.mul_apply, reflect_apply_of_polar_eq_zero h',
+  rw [s1614_rot, mul_apply_eq_comp, reflect_apply_of_polar_eq_zero h',
     reflect_apply_of_polar_eq_zero h]
 
 theorem s1614_rot_pow_three [CharP K 2] {Q : QuadraticForm K V} {a a' : V} (ha : Q a = 1)

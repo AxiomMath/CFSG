@@ -192,7 +192,7 @@ theorem isHat_alt6_of_altCover {W : Type} [CommGroup W] [Finite W] [Nontrivial W
     hW6k ▸ Subgroup.index_dvd_card _
   obtain ⟨j, hj6, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hidx_dvd
   have hmj : E3.mQuot ⊤ (fixV (Subgroup.zpowers t)) = j := by
-    rw [E3.mQuot, Subgroup.relIndex_top_right, hj, padicValNat.prime_pow]
+    rw [E3.mQuot, Subgroup.relIndex_top_right, hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rw [hmj] at hm
   have hk1 : k = 1 := by
     by_cases hout : ∀ y : ↥L, α ≠ MulAut.conj y

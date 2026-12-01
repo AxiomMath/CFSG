@@ -28,7 +28,7 @@ open CFSG.Open CFSG.Assembly.LowTwoRank
     IsPGroup 2 (Subgroup.center X)
 
 @[expose] def OutSolvable (X : Type) [Group X] : Prop :=
-  ∃ n : ℕ, derivedSeries (MulAut X) n ≤ (MulAut.conj : X →* MulAut X).range
+  ∃ n : ℕ, Subgroup.derivedSeries (MulAut X) n ≤ (MulAut.conj : X →* MulAut X).range
 
 @[expose] def SchreierFact : Prop :=
   ∀ (X : Type) [Group X] [Finite X], CFSG.IsQuasisimple X → CFSG.SectionRank.IsKGroupCat X → OutSolvable X

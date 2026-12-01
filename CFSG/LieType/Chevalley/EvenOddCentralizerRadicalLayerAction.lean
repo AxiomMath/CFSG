@@ -286,13 +286,13 @@ theorem layerMap_parabolicLevi
     | inv_mem g hgs => exact hgen g⁻¹ (hinv g hgs) _
     | one =>
       intro x _
-      rw [Units.val_one, Module.End.one_apply]
+      rw [Units.val_one, one_apply_eq_self]
       exact (levelConj_one J n _).symm
     | mul g h hg₁ hh₁ ihg ihh =>
       intro x hx
       have hgM : g ∈ parabolicLevi τ K J := hM ▸ hg₁
       have hhM : h ∈ parabolicLevi τ K J := hM ▸ hh₁
-      rw [Units.val_mul, Module.End.mul_apply, ihg _ (parabolicLevi_preserves hhM _ hx),
+      rw [Units.val_mul, mul_apply_eq_comp, ihg _ (parabolicLevi_preserves hhM _ hx),
         ihh x hx]
       exact (levelConj_mul J n hgM hhM _).symm
   exact hmain g (hM ▸ hg) x hx

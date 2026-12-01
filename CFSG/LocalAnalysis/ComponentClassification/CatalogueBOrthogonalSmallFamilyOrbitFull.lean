@@ -40,9 +40,9 @@ theorem singletonFamilyOuterEquiv_mk (H : Subgroup G)
       (QuotientGroup.mk' (OuterAutomorphisms.inner G)) alpha.val := rfl
 
 theorem orthogonal_geometry_small_family_orbit_solvability [Finite G]
-    (H : Subgroup G) (d : Nat) (hA : derivedSeries (FamilyOuter H) d = ⊥)
+    (H : Subgroup G) (d : Nat) (hA : Subgroup.derivedSeries (FamilyOuter H) d = ⊥)
     (hO : Nat.card (FamilyOrbit H) ≤ 3) :
-    derivedSeries (OuterAutomorphisms.Outer G) (d + 2) = ⊥ := by
+    Subgroup.derivedSeries (OuterAutomorphisms.Outer G) (d + 2) = ⊥ := by
   simpa only [Nat.add_comm] using
     derived_bound_of_kernel_le_range (kernelOuterHom H) (outerOrbitAction H)
       (outerOrbitAction_kernel_eq_range H).le d 2
@@ -50,10 +50,10 @@ theorem orthogonal_geometry_small_family_orbit_solvability [Finite G]
       (symmetric_second_derived_eq_bot (FamilyOrbit H) hO)
 
 theorem orthogonal_geometry_singleton_family_orbit_solvability [Finite G]
-    (H : Subgroup G) (d : Nat) (hA : derivedSeries (FamilyOuter H) d = ⊥)
+    (H : Subgroup G) (d : Nat) (hA : Subgroup.derivedSeries (FamilyOuter H) d = ⊥)
     (hO : Nat.card (FamilyOrbit H) = 1) :
-    derivedSeries (OuterAutomorphisms.Outer G) d = ⊥ := by
-  rw [← map_derivedSeries_eq (singletonFamilyOuterEquiv H hO).surjective d, hA,
+    Subgroup.derivedSeries (OuterAutomorphisms.Outer G) d = ⊥ := by
+  rw [← Subgroup.map_derivedSeries_eq (singletonFamilyOuterEquiv H hO).surjective d, hA,
     Subgroup.map_bot]
 
 end CFSG.ComponentClassification.CatalogueBOrthogonalSmallFamilyOrbit

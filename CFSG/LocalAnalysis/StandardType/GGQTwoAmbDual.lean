@@ -98,13 +98,13 @@ theorem exists_fixedLine_b (hp : p = 3) (M : GGQTwoAmbModel p Bs x y L H) (hbas 
       rw [M.simple_apply, hy'0 k hk, zero_smul, sub_zero]
     · rw [map_one]; rfl
     · intro a b _ _ ha hb
-      rw [map_mul, LinearEquiv.mul_apply, hb, ha]
+      rw [map_mul, mul_apply_eq_comp, hb, ha]
     · intro a _ ha
       rw [map_inv]
       have h1 : (ggLin (p := p) M.model a)⁻¹ ((ggLin (p := p) M.model a) y') =
           (ggLin (p := p) M.model a)⁻¹ y' :=
         congrArg (fun z => (ggLin (p := p) M.model a)⁻¹ z) ha
-      rw [← LinearEquiv.mul_apply, inv_mul_cancel] at h1
+      rw [← mul_apply_eq_comp, inv_mul_cancel] at h1
       exact h1.symm
   have hle1 : Submodule.span (ZMod p) {y'} ≤ ggFixedSubmodule (p := p) M.model
       (Subgroup.closure (M.simple '' {k | k ≠ M.b})) :=

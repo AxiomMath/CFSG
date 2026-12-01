@@ -110,7 +110,7 @@ theorem m1M_det : (m1M d.i).det = 1 := by
 theorem m2M_unitary : ((m2M F).map (· ^ 3))ᵀ * m2M F = 1 := by
   ext a b
   fin_cases a <;> fin_cases b <;> simp [m2M, Matrix.mul_apply, Fin.sum_univ_three]
-  all_goals norm_num
+  norm_num
 
 theorem m2M_det : (m2M F).det = 1 := by
   simp [m2M, Matrix.det_fin_three]

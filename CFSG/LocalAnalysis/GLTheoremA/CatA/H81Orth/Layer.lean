@@ -72,7 +72,7 @@ theorem othersSpace_le_othersSpace_mul :
   obtain ⟨s, hs, rfl⟩ := exists_mem_othersSpace_sub_eq hx hr
   have hys : y s = s := apply_eq_of_mem_othersSpace hx hyR hs
   have := sub_mem_othersSpace (oddOrderIsometry_mul hx hy hxy) s
-  rwa [LinearEquiv.mul_apply, hys] at this
+  rwa [mul_apply_eq_comp, hys] at this
 
 omit hy in
 theorem fixedSpace_mul_le : fixedSpace (x * y) ≤ fixedSpace x := by
@@ -85,7 +85,7 @@ theorem fixedSpace_mul_le : fixedSpace (x * y) ≤ fixedSpace x := by
   have hxr : x r ∈ othersSpace x.toLinearMap (X - 1) :=
     mem_othersSpace_of_apply (Subgroup.mem_centralizer_singleton_iff.mpr rfl) hr
   have hw : (x * y) (u + r) = y u + x r := by
-    rw [LinearEquiv.mul_apply, map_add, hyr, map_add, mem_fixedSpace.mp hyu]
+    rw [mul_apply_eq_comp, map_add, hyr, map_add, mem_fixedSpace.mp hyu]
   rw [mem_fixedSpace, hw] at hv
   have h1 : y u - u = r - x r := by rw [sub_eq_sub_iff_add_eq_add, hv, add_comm]
   have h0 : r - x r = 0 :=
@@ -115,7 +115,7 @@ theorem supportedBlock_mul_le :
   have hsu : s u ∈ fixedSpace (x * y) :=
     mem_fixedSpace_of_apply (Subgroup.mem_centralizer_singleton_iff.mpr hsw') hu
   have hxsu : x (s u) = s u := mem_fixedSpace.mp (fixedSpace_mul_le hx hxy hyR hsu)
-  simp only [LinearEquiv.mul_apply, map_add]
+  simp only [mul_apply_eq_comp, map_add]
   rw [hxu, hsR _ hxt, hsR t ht, hxsu]
 
 theorem supportedFixedDerived_mul_le :
@@ -190,7 +190,7 @@ theorem le_centralizerImage_mul [Finite K] (hQ : (QuadraticMap.polarBilin Q).Non
     Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hs₁y).2
   refine ⟨s₁, Subgroup.mem_subgroupOf.mpr ⟨(Subgroup.mem_inf.mp hs₁y).1,
     Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩, rfl⟩
-  rw [← mul_assoc, hs₁x, mul_assoc, hs₁y', ← mul_assoc]
+  rw [commute_iff_eq, ← mul_assoc, hs₁x, mul_assoc, hs₁y', ← mul_assoc]
 
 theorem normal_fixedComponentImage_mul [Finite K] (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
     (hT : ∃ T : Submodule K V, finrank K T = 3 ∧ ∀ x ∈ T, Q x = 0) (hp : p.Prime) (hp2 : p ≠ 2)
@@ -240,7 +240,7 @@ theorem dvd_card_fixedComponentImage (hw : OddOrderIsometry Q p w) (hp : p.Prime
       induction n with
       | zero => rfl
       | succ n ih =>
-        rw [pow_succ', pow_succ', LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← ih]
+        rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, ← ih]
         rfl
     rw [this p, htp]
     rfl

@@ -89,7 +89,7 @@ theorem centralizer_proj_eq_map [CharP K 2] {A : SpecialLinearGroup (Fin n) K} (
     exact commute_of_proj_commute hA (Subgroup.mem_centralizer_singleton_iff.1 hx)
   · rintro _ ⟨B, hB, rfl⟩
     refine Subgroup.mem_centralizer_singleton_iff.2 ?_
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 hB]
+    rw [commute_iff_eq, ← map_mul, ← map_mul, (Subgroup.mem_centralizer_singleton_iff.1 hB).eq]
 
 theorem transvection_mul_self [CharP K 2] {i j : Fin n} (hij : i ≠ j) (c : K) :
     SpecialLinearGroup.transvection hij c * SpecialLinearGroup.transvection hij c = 1 := by
@@ -174,7 +174,7 @@ theorem radical_pow_four [CharP K 2] {r : SpecialLinearGroup (Fin n) K} (hr : r 
     rw [hX, Matrix.sub_apply, hr i j h, sub_self]
   have hXX : ∀ i j, ¬ (P.level i = 0 ∧ P.level j = 2) → (X * X) i j = 0 := by
     intro i j hij
-    rw [mul_apply]
+    rw [Matrix.mul_apply]
     refine Finset.sum_eq_zero fun l _ => ?_
     by_cases h1 : P.level l ≤ P.level i
     · rw [hX0 i l h1, zero_mul]
@@ -185,7 +185,7 @@ theorem radical_pow_four [CharP K 2] {r : SpecialLinearGroup (Fin n) K} (hr : r 
         omega
   have hX4 : X * X * (X * X) = 0 := by
     ext i j
-    rw [mul_apply, Matrix.zero_apply]
+    rw [Matrix.mul_apply, Matrix.zero_apply]
     refine Finset.sum_eq_zero fun l _ => ?_
     by_cases h : P.level i = 0 ∧ P.level l = 2
     · rw [hXX l j (fun h' => by omega), mul_zero]
@@ -250,7 +250,7 @@ theorem regionPart_mul_radical {r r' : SpecialLinearGroup (Fin n) K} (hr : r ∈
   · have hij : i ≠ j := by
       rintro rfl
       omega
-    rw [Matrix.SpecialLinearGroup.coe_mul, mul_apply, Finset.sum_eq_add i j hij]
+    rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Finset.sum_eq_add i j hij]
     · rw [hr i i le_rfl, hr' j j le_rfl, one_apply_eq, one_apply_eq, one_mul, mul_one, add_comm]
     · intro l _ hl
       by_cases h1 : P.level l ≤ P.level i
@@ -345,7 +345,7 @@ theorem commute_submatrix_u_of_commute {m : SpecialLinearGroup (Fin n) K}
     intro x z
     rw [hent x x z, hent z z z, ite_eq_left rfl, ite_eq_left rfl]
   ext x z
-  simp only [mul_apply, submatrix_apply]
+  simp only [Matrix.mul_apply, Matrix.submatrix_apply]
   rw [Finset.sum_eq_single x, Finset.sum_eq_single z]
   · rw [hdiag x z, mul_comm]
   · intro y _ hyz

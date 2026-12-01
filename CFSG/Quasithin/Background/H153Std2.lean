@@ -15,8 +15,7 @@ open CFSG.ASVolI.ChH CFSG.Open CFSG.Monster.Code CFSG.Quasithin CFSG.Quasithin.H
 
 theorem rk_of_card {W : Type*} [Group W] {k : ℕ} (h : Nat.card W = 2 ^ k) : rk W = k := by
   unfold rk
-  rw [h]
-  exact padicValNat.prime_pow k
+  rw [h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem chief_of_map' {V W : Type*} [CommGroup V] [CommGroup W] (eg : V ≃* W)
     {G : Subgroup (MulAut V)} {X Y : Subgroup V} {G' : Subgroup (MulAut W)} {X' Y' : Subgroup W}

@@ -208,10 +208,10 @@ theorem ONLoc.exists_e27_data
         ·
           rintro _ ⟨v, hv, rfl⟩
           refine Subgroup.mem_inf.mpr ⟨⟨v, rfl⟩, ?_⟩
-          rw [Subgroup.mem_centralizer_singleton_iff]
+          rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
           have hvC : (v : Γ) * x = x * v := by
             have h1 := (pPrimeCoreOf_le 3 _ (Subgroup.mem_subgroupOf.mp hv)).2
-            exact Subgroup.mem_centralizer_singleton_iff.mp h1
+            exact (Subgroup.mem_centralizer_singleton_iff.mp h1).eq
           rw [hfdef, MonoidHom.comp_apply, hxbardef, ← map_mul, ← map_mul]
           congr 1
           exact Subtype.ext hvC

@@ -370,7 +370,7 @@ theorem IsRot.rightConjugate (hΩ : Assumption41 Ω) {U : Subgroup G} (hU : IsRo
     rightConjugate_le_rightConjugate hUR g, ?_, ?_⟩
   · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact isSylowOf_rightConjugate hR g
-  · obtain ⟨ρ, hρ⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top U).mp hUc
+  · obtain ⟨ρ, hρ⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq U).mp hUc
     rw [← hρ, AschbacherTightEmbedding.rightConjugate, MonoidHom.map_zpowers]
     infer_instance
   · rw [relIndex_rightConjugate, hUi]

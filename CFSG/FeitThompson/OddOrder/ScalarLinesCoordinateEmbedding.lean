@@ -112,7 +112,7 @@ theorem lineScalar_mul (i : ZMod q) (a a' : S.A) :
   refine (S.eq_lineScalar i (a * a') ?_).symm
   intro v hv
   have h1 : ((a * a' : S.A) : V ≃ₗ[k] V) v = (a : V ≃ₗ[k] V) ((a' : V ≃ₗ[k] V) v) := by
-    simp [LinearEquiv.mul_apply]
+    rfl
   rw [h1, S.apply_eq_lineScalar_smul i a' hv, map_smul, S.apply_eq_lineScalar_smul i a hv]
   simp [smul_smul, mul_comm]
 
@@ -137,7 +137,7 @@ theorem lineScalar_conj (i : ZMod q) (a : S.A) :
   intro v hv
   have hb : S.b.symm v ∈ S.L i := S.symm_b_mem_L i hv
   change (S.b * (a : V ≃ₗ[k] V) * S.b⁻¹) v = _
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   change S.b ((a : V ≃ₗ[k] V) (S.b.symm v)) = _
   rw [S.apply_eq_lineScalar_smul i a hb, map_smul, LinearEquiv.apply_symm_apply]
 
@@ -159,7 +159,7 @@ theorem eq_one_of_forall_lineScalar_eq {a : S.A} {c : kˣ} (h : ∀ i, S.lineSca
     apply LinearEquiv.toLinearMap_injective
     ext v
     change ((a : V ≃ₗ[k] V) * S.b) v = (S.b * (a : V ≃ₗ[k] V)) v
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hscal, hscal, map_smul]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hscal, hscal, map_smul]
   exact Subtype.ext (S.eq_one_of_commute a.2 hcomm)
 
 theorem eq_of_forall_lineScalar_eq {a a' : S.A}

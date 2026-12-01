@@ -158,12 +158,12 @@ theorem apply_vec {g : ModGL τ K} (hg : g ∈ subsystemGroup τ K J) (j : Fin n
 
 theorem Mat_one : D.Mat (1 : ModGL τ K) = 1 := by
   ext i j
-  rw [Mat, Matrix.of_apply, Units.val_one, Module.End.one_apply, D.vec_apply, Matrix.one_apply]
+  rw [Mat, Matrix.of_apply, Units.val_one, one_apply_eq_self, D.vec_apply, Matrix.one_apply]
 
 theorem Mat_mul {g h : ModGL τ K} (_hg : g ∈ subsystemGroup τ K J)
     (hh : h ∈ subsystemGroup τ K J) : D.Mat (g * h) = D.Mat g * D.Mat h := by
   ext i j
-  rw [Mat, Matrix.of_apply, Units.val_mul, Module.End.mul_apply, D.apply_vec hh, map_sum,
+  rw [Mat, Matrix.of_apply, Units.val_mul, mul_apply_eq_comp, D.apply_vec hh, map_sum,
     Finsupp.finsetSum_apply, Matrix.mul_apply]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [map_smul, Finsupp.smul_apply, smul_eq_mul, mul_comm]

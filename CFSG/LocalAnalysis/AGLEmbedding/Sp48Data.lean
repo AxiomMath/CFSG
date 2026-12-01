@@ -16,7 +16,7 @@ section DataProof
 
 variable {G : Type} [Group G] [Finite G] {H : Subgroup G}
 
-theorem isElemAbelian_of_map {R Z : Subgroup G} [Fact (Nat.Prime 3)] (hRH : R ≤ H)
+theorem isElemAbelian_of_map {R Z : Subgroup G} (hRH : R ≤ H)
     (hR : IsPGroup 3 R) (hZR : Z ≤ R)
     (hcomm : ∀ a ∈ (Z.subgroupOf H).map (QuotientGroup.mk' (primeComplementCore (G := H) 3)),
       ∀ b ∈ (Z.subgroupOf H).map (QuotientGroup.mk' (primeComplementCore (G := H) 3)),
@@ -44,7 +44,7 @@ theorem isElemAbelian_of_map {R Z : Subgroup G} [Fact (Nat.Prime 3)] (hRH : R �
 
 
 theorem exists_sp48Data₂_of_socle (hSurv : StmtSp48Surv) (hKD : KFactSp48Data)
-    [Fact (Nat.Prime 3)] {P : Sylow 3 G} {M R : Subgroup G}
+    {P : Sylow 3 G} {M R : Subgroup G}
     {Rbar : Sylow 3 (H ⧸ primeComplementCore (G := H) 3)} (hext : D1Extremal 3 P M H R)
     (hrbar : (Rbar : Subgroup _) = (R.subgroupOf H).map (QuotientGroup.mk' (primeComplementCore 3)))
     (hred : ReducedNongeneration 3 (H ⧸ primeComplementCore (G := H) 3) Rbar

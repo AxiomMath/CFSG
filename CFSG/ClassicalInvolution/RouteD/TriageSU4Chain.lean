@@ -91,6 +91,6 @@ theorem chain_le_centralizer_mul (hq : 4 ≤ p ^ f) (h2 : (2 : GaloisField p f) 
   obtain ⟨_, ⟨A, rfl⟩, rfl⟩ := hk
   have hc := Subgroup.mem_center_iff.mp (blockSL_neg_one_mul_mem_center (GaloisField p f))
     (blockSL (GaloisField p f) 4 2 1 (by omega) A)
-  rw [Subgroup.mem_centralizer_singleton_iff, hzw, ← map_mul, ← map_mul, hc]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hzw, ← map_mul, ← map_mul, hc]
 
 end CFSG.ClassicalInvolution.RouteD.SU4Pattern

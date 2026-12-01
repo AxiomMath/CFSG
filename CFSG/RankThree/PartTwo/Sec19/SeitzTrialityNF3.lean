@@ -29,7 +29,7 @@ theorem sl2_lang_general (φ : F ≃+* F) (hφ3 : φ ^ 3 = 1) (hφ1 : φ ≠ 1)
     have h := congrArg (fun M : Matrix.SpecialLinearGroup (Fin 2) F =>
       (M : Matrix (Fin 2) (Fin 2) F)) ha
     simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one,
-      Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply] at h
+      Matrix.SpecialLinearGroup.map_apply_coe] at h
     show A * (A * (A * (1 : Matrix (Fin 2) (Fin 2) F).map φ).map φ).map φ = 1
     have h1 : (1 : Matrix (Fin 2) (Fin 2) F).map φ = 1 := Matrix.map_one φ (map_zero φ) (map_one φ)
     rw [h1, mul_one, Matrix.map_mul, ← mul_assoc]

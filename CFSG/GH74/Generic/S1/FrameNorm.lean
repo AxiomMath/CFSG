@@ -80,7 +80,7 @@ theorem exists_refl_conj (hchar : ringChar F ≠ 2) {ρ : GL (Fin 4) F} (hρ : �
         LinearMap.ker (toLin' (ρ : Matrix (Fin 4) (Fin 4) F) + 1) := by
       ext v
       simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.add_apply, toLin'_apply,
-        Module.End.one_apply, Units.val_neg, neg_mulVec]
+        one_apply_eq_self, Units.val_neg, neg_mulVec]
       rw [← neg_add', neg_eq_zero]
     have hk₁3 : k₁ = 3 := by
       rw [hk₁, hker]

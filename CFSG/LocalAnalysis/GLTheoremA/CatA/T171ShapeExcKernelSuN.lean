@@ -60,7 +60,10 @@ theorem suN_not_small_of_isQuasisimple {τ : Tag} {L : Type} [Field L] [IsAlgClo
     by_contra hnt
     rw [not_nontrivial_iff_subsingleton] at hnt
     obtain ⟨u, v, huv⟩ := hQS.2.2
-    exact huv (Subsingleton.elim (u * v) (v * u))
+    have hs : Subsingleton (↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) ⧸
+        Subgroup.center ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i)) :=
+      Quotient.instSubsingletonQuotient _
+    exact huv (@Subsingleton.elim _ hs (u * v) (v * u))
   exact Group.IsPerfect.not_isSolvable _ hsolv
 
 theorem centerQuotientHom_mem_innAutDerived_unitaryKind_of_elementOrder

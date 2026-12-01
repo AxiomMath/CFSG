@@ -98,11 +98,11 @@ theorem reflect_mul_reflect_mem_supportedOrthDerived (h2 : (2 : K) ≠ 0) {R : S
       intro a ha y
       rw [reflect_apply (show (Q.comp R.subtype) a ≠ 0 from ha), reflect_apply ha]
       simp [polar_comp_subtype]
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [key uR hu0, key vR hv0]
   · have h1 : polar Q v w = 0 := mem_orthPerp.mp hw v hv
     have h2' : polar Q u w = 0 := mem_orthPerp.mp hw u hu
-    rw [LinearEquiv.mul_apply, reflect_apply_of_polar_eq_zero h1,
+    rw [mul_apply_eq_comp, reflect_apply_of_polar_eq_zero h1,
       reflect_apply_of_polar_eq_zero h2']
 
 end Reflect

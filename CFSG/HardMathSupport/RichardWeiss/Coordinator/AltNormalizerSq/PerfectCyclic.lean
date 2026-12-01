@@ -48,16 +48,16 @@ namespace CFSG.HardMathSupport.RichardWeiss.Coordinator
 open Equiv Equiv.Perm
 
 theorem exists_derivedSeries_succ_eq (G : Type*) [Group G] [Finite G] :
-    ∃ n : ℕ, derivedSeries G (n + 1) = derivedSeries G n := by
+    ∃ n : ℕ, Subgroup.derivedSeries G (n + 1) = Subgroup.derivedSeries G n := by
   by_contra h
   push Not at h
-  have hlt : ∀ n, Nat.card (derivedSeries G (n + 1)) < Nat.card (derivedSeries G n) := by
+  have hlt : ∀ n, Nat.card (Subgroup.derivedSeries G (n + 1)) < Nat.card (Subgroup.derivedSeries G n) := by
     intro n
-    have hle : derivedSeries G (n + 1) ≤ derivedSeries G n := by
-      rw [derivedSeries_succ]
+    have hle : Subgroup.derivedSeries G (n + 1) ≤ Subgroup.derivedSeries G n := by
+      rw [Subgroup.derivedSeries_succ]
       exact Subgroup.commutator_le_left _ _
     exact Subgroup.card_lt_of_lt (lt_of_le_of_ne hle (h n))
-  have hbound : ∀ n, Nat.card (derivedSeries G n) + n ≤ Nat.card G := by
+  have hbound : ∀ n, Nat.card (Subgroup.derivedSeries G n) + n ≤ Nat.card G := by
     intro n
     induction n with
     | zero => simp
@@ -65,20 +65,20 @@ theorem exists_derivedSeries_succ_eq (G : Type*) [Group G] [Finite G] :
       have := hlt n
       omega
   have h1 := hbound (Nat.card G + 1)
-  have h2 : 0 < Nat.card (derivedSeries G (Nat.card G + 1)) := Nat.card_pos
+  have h2 : 0 < Nat.card (Subgroup.derivedSeries G (Nat.card G + 1)) := Nat.card_pos
   omega
 
 theorem derivedSeries_perm_eq_alternatingGroup {α : Type*} [Fintype α] [DecidableEq α]
     (h5 : 5 ≤ Fintype.card α) {n : ℕ} (hn : 1 ≤ n) :
-    derivedSeries (Perm α) n = alternatingGroup α := by
+    Subgroup.derivedSeries (Perm α) n = alternatingGroup α := by
   have h5' : 5 ≤ Nat.card α := by rwa [Nat.card_eq_fintype_card]
   induction n with
   | zero => omega
   | succ n ih =>
     rcases Nat.eq_zero_or_pos n with rfl | hn'
-    · rw [derivedSeries_succ, derivedSeries_zero, ← commutator_def]
+    · rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero, ← commutator_def]
       exact alternatingGroup.commutator_perm_eq h5'
-    · rw [derivedSeries_succ, ih hn']
+    · rw [Subgroup.derivedSeries_succ, ih hn']
       exact commutator_alternatingGroup_eq_self h5'
 
 theorem exists_not_isCyclic_isPGroup_alternatingGroup {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -154,14 +154,14 @@ theorem lt_two_mul_of_perfect_cyclic {X : Type*} [Group X] [Finite X] {p k : ℕ
     omega
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨n, hn⟩ := exists_derivedSeries_succ_eq ↥J
-  have hDperf : ⁅derivedSeries ↥J (n + 1), derivedSeries ↥J (n + 1)⁆ =
-      derivedSeries ↥J (n + 1) := by
-    rw [hn, ← derivedSeries_succ]
+  have hDperf : ⁅Subgroup.derivedSeries ↥J (n + 1), Subgroup.derivedSeries ↥J (n + 1)⁆ =
+      Subgroup.derivedSeries ↥J (n + 1) := by
+    rw [hn, ← Subgroup.derivedSeries_succ]
     exact hn
-  have hDimg : (derivedSeries ↥J (n + 1)).map ρ = alternatingGroup (Fin k) := by
-    rw [map_derivedSeries_eq hρ]
+  have hDimg : (Subgroup.derivedSeries ↥J (n + 1)).map ρ = alternatingGroup (Fin k) := by
+    rw [Subgroup.map_derivedSeries_eq hρ]
     exact derivedSeries_perm_eq_alternatingGroup hk5 (by omega)
-  generalize derivedSeries ↥J (n + 1) = D at hDperf hDimg
+  generalize Subgroup.derivedSeries ↥J (n + 1) = D at hDperf hDimg
   obtain ⟨E, hEA, hEp, hEnc⟩ := exists_not_isCyclic_isPGroup_alternatingGroup hp hp2 hk
   set H : Subgroup ↥J := D ⊓ E.comap ρ with hH
   let f : ↥H →* ↥E := (ρ.comp H.subtype).codRestrict E fun h => h.2.2

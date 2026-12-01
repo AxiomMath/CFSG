@@ -133,8 +133,8 @@ theorem conjC_mem {u : NativeSporadic.Co1} (hu : u ∈ Cz) : conjC u ∈ cA := b
   refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
   · rw [conjC_apply]
     exact GA.mul_mem (GA.mul_mem cG_mem (co1MatEquiv u).2) (GA.inv_mem cG_mem)
-  · rw [Subgroup.mem_centralizer_singleton_iff, ← conjC_epsA, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.1 hu]
+  · rw [Subgroup.mem_centralizer_singleton_iff, ← conjC_epsA]
+    exact (Subgroup.mem_centralizer_singleton_iff.1 hu).map conjC
 
 @[expose] def chiC : Cz →* cA := (conjC.domRestrict Cz).codRestrict cA fun u => conjC_mem u.2
 

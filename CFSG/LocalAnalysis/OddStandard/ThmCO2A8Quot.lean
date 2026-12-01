@@ -69,7 +69,8 @@ theorem qa_sylow_norm {G : Type} [Group G] [Finite G] (hG : Nat.card G = 20) (y 
   obtain ⟨P⟩ := (inferInstance : Nonempty (Sylow 5 G))
   have hf : (Nat.card G).factorization 5 = 1 := by
     rw [hG, Nat.factorization_def _ (by norm_num : Nat.Prime 5)]
-    decide +kernel
+    rw [show (20 : ℕ) = 5 * 4 by norm_num, multiplicity_base_mul (by norm_num) (by norm_num)]
+    rw [show multiplicity 5 4 = 0 from by rw [Nat.multiplicity_eq_zero_iff]; norm_num]
   have hP : Nat.card P = 5 := by rw [Sylow.card_eq_multiplicity, hf]; norm_num
   have hidx : (P : Subgroup G).index = 4 := by
     have := (P : Subgroup G).card_mul_index

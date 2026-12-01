@@ -23,7 +23,7 @@ theorem x0_comm_omegaE : x0 * omegaE = omegaE * x0 := s12e_comm_omegaE
 theorem x0_mul_self : x0 * x0 = 1 := by
   refine LinearEquiv.ext fun v => ?_
   have h : mulR s12Rows s12Rows = idR := by decide +kernel
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   change linOfRows s12Rows (linOfRows s12Rows v) = v
   rw [← linOfRows_mulR, h, linOfRows_idR]
 

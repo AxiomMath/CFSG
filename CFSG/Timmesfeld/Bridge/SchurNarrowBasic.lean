@@ -40,14 +40,15 @@ theorem mem_commutator_sylow_of_mem_commutator {G : Type*} [Group G] [Finite G] 
     intro k g₀ _
     have hzk : z ^ k ∈ Subgroup.center G := Subgroup.pow_mem _ hz k
     rw [Subgroup.mem_center_iff.mp hzk g₀⁻¹, inv_mul_cancel_right]
-  let φ : (P : Subgroup G) →* Abelianization (P : Subgroup G) := Abelianization.of
+  let φ : (P : Subgroup G) →* Group.Abelianization (P : Subgroup G) :=
+    Group.Abelianization.of
   have htr := MonoidHom.transfer_eq_pow φ z key
   have htriv : φ.transfer z = 1 :=
-    MonoidHom.mem_ker.mp (Abelianization.commutator_subset_ker (φ.transfer) hzc)
+    MonoidHom.mem_ker.mp (Group.Abelianization.commutator_le_ker (φ.transfer) hzc)
   rw [htriv] at htr
   have hpow : (⟨z, hzP⟩ : (P : Subgroup G)) ^ (P : Subgroup G).index ∈
       commutator (P : Subgroup G) := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     have heq : (⟨z, hzP⟩ : (P : Subgroup G)) ^ (P : Subgroup G).index =
         ⟨z ^ (P : Subgroup G).index, MonoidHom.transfer_eq_pow_aux z key⟩ :=
       Subtype.ext (by simp)

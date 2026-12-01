@@ -60,7 +60,7 @@ theorem le_rangeNormalizer_repUnits
     refine ⟨y, ?_⟩
     apply LinearEquiv.ext
     intro w
-    simp only [LinearEquiv.mul_apply, repUnits_apply]
+    simp only [mul_apply_eq_comp, repUnits_apply]
     rw [hy (a⁻¹ w)]
     simp
   · rintro ⟨y, hy⟩
@@ -72,7 +72,7 @@ theorem le_rangeNormalizer_repUnits
     apply LinearEquiv.ext
     intro w
     rw [hh]
-    simp only [LinearEquiv.mul_apply, repUnits_apply]
+    simp only [mul_apply_eq_comp, repUnits_apply]
     have hz' : a⁻¹ ((ρ y) (a w)) = ρ z w := by
       have h := hz (a w)
       rwa [show a⁻¹ (a w) = w by simp] at h
@@ -129,7 +129,7 @@ theorem commute_of_mem_offender (hm : 3 ≤ m)
     have hinv : ∀ U : Submodule (ZMod 2) W,
         ∀ g, ∀ u ∈ U, (ρ g) u ∈ U := by
       intro U g u hu
-      simpa only [hρ g, Module.End.one_apply] using hu
+      simpa only [hρ g, one_apply_eq_self] using hu
     have hsimple : ∀ U : Submodule (ZMod 2) W, U = ⊥ ∨ U = ⊤ :=
       fun U => hirr' U (hinv U)
     obtain ⟨v, hv⟩ := exists_ne (0 : W)

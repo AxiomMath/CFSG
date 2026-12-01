@@ -186,9 +186,9 @@ theorem exists_rootPairCover_of_normalizing_actor
     constructor
     · rintro ⟨-, h⟩
       apply Subtype.ext
-      simpa using h
+      simpa using h.eq
     · intro h
-      exact ⟨g.2, by simpa using congrArg Subtype.val h⟩
+      exact ⟨g.2, by rw [commute_iff_eq]; exact congrArg Subtype.val h.eq⟩
   have hcx : (G₀ ⊓ Subgroup.centralizer ({(x₀ : X)} : Set X)).subgroupOf G₀ =
       Subgroup.centralizer ({(x₀ : G₀)} : Set G₀) := by
     ext g
@@ -196,9 +196,9 @@ theorem exists_rootPairCover_of_normalizing_actor
     constructor
     · rintro ⟨-, h⟩
       apply Subtype.ext
-      simpa using h
+      simpa using h.eq
     · intro h
-      exact ⟨g.2, by simpa using congrArg Subtype.val h⟩
+      exact ⟨g.2, by rw [commute_iff_eq]; exact congrArg Subtype.val h.eq⟩
   have hK₀ : CFSG.Assembly.IsComponentOf (K.subgroupOf G₀)
       (Subgroup.centralizer ({(e₀ : G₀)} : Set G₀)) := by
     have h := CFSG.StandardType.ggIsComponentOf_subgroupOf_of_le G₀ hKG₀ hK

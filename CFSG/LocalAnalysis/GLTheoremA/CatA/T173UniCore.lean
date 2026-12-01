@@ -83,7 +83,7 @@ private theorem exists_isFlip_of_maps_aux3 (hU : IsPlaneSystem Q U) {i j : Fin k
     hhp (g u) (mem_perp.2 fun y hy => hU.perp j i (Ne.symm hij) y hy (g u) (hgi u hu))
   have hhv : g (h v) = h v :=
     hgp (h v) (mem_perp.2 fun y hy => hU.perp i j hij y hy (h v) (hhj v hv))
-  simp only [LinearEquiv.mul_apply, map_add, hhp u hui, hgp v hvj, hgu, hhv, hgp r hri, hhp r hrj]
+  simp only [mul_apply_eq_comp, map_add, hhp u hui, hgp v hvj, hgu, hhv, hgp r hri, hhp r hrj]
 
 omit [Finite F] [CharP F 2] in
 private theorem exists_isFlip_of_maps_aux4 {d : V ≃ₗ[F] V}
@@ -109,11 +109,11 @@ private theorem exists_isFlip_of_maps_aux5 {σ : Fin k → V ≃ₗ[F] V}
   have hcomm' : ((Finset.univ.erase j : Finset (Fin k)) : Set (Fin k)).Pairwise
       (Function.onFun Commute σ) :=
     fun _ hx _ hy hxy => comm (Finset.mem_of_mem_erase hx) (Finset.mem_of_mem_erase hy) hxy
-  rw [← Finset.noncommProd_erase_mul Finset.univ (Finset.mem_univ j) σ comm hcomm', LinearEquiv.mul_apply]
+  rw [← Finset.noncommProd_erase_mul Finset.univ (Finset.mem_univ j) σ comm hcomm', mul_apply_eq_comp]
   have herase : ∀ y ∈ U j, (Finset.univ.erase j).noncommProd σ hcomm' y = y := by
     intro y hy
     refine Finset.noncommProd_induction (Finset.univ.erase j) σ hcomm' (fun g => g y = y)
-      (fun a b ha hb => by rw [LinearEquiv.mul_apply, hb, ha]) rfl (fun i hi => ?_)
+      (fun a b ha hb => by rw [mul_apply_eq_comp, hb, ha]) rfl (fun i hi => ?_)
     exact mem_stabPW.1 (hσfix i j (Finset.mem_erase.mp hi).1) y hy
   exact herase (σ j x) (hσU j x hx)
 
@@ -207,7 +207,7 @@ theorem exists_isFlip_of_maps (hU : IsPlaneSystem Q U) {d : V ≃ₗ[F] V}
       (fun a b ha hb => Subgroup.mul_mem _ ha hb) (Subgroup.one_mem _) (fun i _ => hσO i)
   · intro x hx
     refine Finset.noncommProd_induction Finset.univ σ hcomm (fun g => g x = x)
-      (fun a b ha hb => by rw [LinearEquiv.mul_apply, hb, ha]) rfl (fun i _ => ?_)
+      (fun a b ha hb => by rw [mul_apply_eq_comp, hb, ha]) rfl (fun i _ => ?_)
     have hxi : x ∈ perp Q (U i) := mem_perp.2 fun y hy => mem_polarPerp_iff.1 hx y (le_iSup U i hy)
     rw [hσdef i]
     by_cases hi : i ∈ J
@@ -330,7 +330,7 @@ private theorem aeval_mem_rootSet_specialBlock_aux2 (_hp : p.Prime) (_hp2 : p �
     | zero => intro a; simp
     | succ n ih =>
         intro a
-        conv_lhs => rw [pow_succ, Module.End.mul_apply, hxι, ih]
+        conv_lhs => rw [pow_succ, mul_apply_eq_comp, hxι, ih]
         congr 1
         rw [← mul_smul, ← pow_succ]
   intro q
@@ -346,7 +346,7 @@ private theorem aeval_mem_rootSet_specialBlock_aux2 (_hp : p.Prime) (_hp2 : p �
           algebraMap F (AdjoinRoot h) c * AdjoinRoot.root h ^ n := by
         rw [← Polynomial.C_mul_X_pow_eq_monomial, map_mul, map_pow, AdjoinRoot.mk_C, AdjoinRoot.mk_X]
         rfl
-      rw [hmk, Module.End.mul_apply, Module.algebraMap_end_apply, hxpow]
+      rw [hmk, mul_apply_eq_comp, Module.algebraMap_end_apply, hxpow]
       rw [show c • ι (AdjoinRoot.root h ^ n • a) = ι (c • (AdjoinRoot.root h ^ n • a)) from
         (map_smul ι c _).symm]
       congr 1
@@ -447,7 +447,7 @@ private theorem aeval_mem_rootSet_specialBlock_aux5 (_hp : p.Prime) (_hp2 : p �
         (1 : Module.End F V) + aeval x.toLinearMap q := by
       rw [map_add, map_one]
     have h1q : aeval x.toLinearMap (1 + q) (ι a) = ι a + w := by
-      rw [h1map, LinearMap.add_apply, Module.End.one_apply]
+      rw [h1map, LinearMap.add_apply, one_apply_eq_self]
     apply (algebraMap F (AdjoinRoot h)).injective
     rw [map_add, map_add, map_mul, htrace, ← h1q, hQsmul (1 + q) a, hQsmul q a, hQιE a]
     simp only [map_add, map_one]
@@ -1187,7 +1187,7 @@ theorem exists_decomp_of_polar_eq_zero (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p �
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
 private theorem mem_rootSet_of_polar_eq_zero_aux1 {x : V ≃ₗ[F] V} (c : F) (u : V) :
     (aeval x.toLinearMap (C c * X)) u = c • (x u) := by
-  rw [Polynomial.C_mul_X_eq_monomial, Polynomial.aeval_monomial, Module.End.mul_apply,
+  rw [Polynomial.C_mul_X_eq_monomial, Polynomial.aeval_monomial, mul_apply_eq_comp,
     Module.algebraMap_end_apply, pow_one]
   rfl
 
@@ -1206,7 +1206,7 @@ private theorem mem_rootSet_of_polar_eq_zero_aux2 (hp : p.Prime) {d : V ≃ₗ[F
     intro n
     induction n with
     | zero => simpa using hx
-    | succ n ih => rw [pow_succ', LinearEquiv.mul_apply]; exact hmaps j _ ih
+    | succ n ih => rw [pow_succ', mul_apply_eq_comp]; exact hmaps j _ ih
   exact hpow (p - 1)
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
@@ -1231,12 +1231,12 @@ private theorem mem_rootSet_of_polar_eq_zero_aux11 {a c : Fin k} {d d'' : V ≃�
     intro m
     induction m with
     | zero => simpa using hy
-    | succ m ih => rw [pow_succ', LinearEquiv.mul_apply]; exact hinv j _ ih
+    | succ m ih => rw [pow_succ', mul_apply_eq_comp]; exact hinv j _ ih
   have hmem_d : ∀ m : ℕ, (d ^ m) y ∈ U j := by
     intro m
     induction m with
     | zero => simpa using hy
-    | succ m ih => rw [pow_succ', LinearEquiv.mul_apply]; exact hmaps j _ ih
+    | succ m ih => rw [pow_succ', mul_apply_eq_comp]; exact hmaps j _ ih
   by_cases hj : j ∈ ({a, c} : Finset (Fin k))
   · have hag : ∀ s ∈ U j, d'' s = d⁻¹ s := fun s hs => by rw [hd''.2.2 j s hs, ite_eq_left hj]
     have hpow : ∀ m : ℕ, (d'' ^ m) y = ((d⁻¹) ^ m) y := by
@@ -1244,7 +1244,7 @@ private theorem mem_rootSet_of_polar_eq_zero_aux11 {a c : Fin k} {d d'' : V ≃�
       induction m with
       | zero => rfl
       | succ m ih =>
-        rw [pow_succ', pow_succ', LinearEquiv.mul_apply, LinearEquiv.mul_apply, ih]
+        rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, ih]
         exact hag _ (hmem_inv m)
     rw [hpow p, hdinvpow]
     rfl
@@ -1254,7 +1254,7 @@ private theorem mem_rootSet_of_polar_eq_zero_aux11 {a c : Fin k} {d d'' : V ≃�
       induction m with
       | zero => rfl
       | succ m ih =>
-        rw [pow_succ', pow_succ', LinearEquiv.mul_apply, LinearEquiv.mul_apply, ih]
+        rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, ih]
         exact hag _ (hmem_d m)
     rw [hpow p, hd.pow_eq_one]
     rfl
@@ -1278,7 +1278,7 @@ private theorem mem_rootSet_of_polar_eq_zero_aux4 {a c : Fin k} (hU : IsPlaneSys
       intro n
       induction n with
       | zero => rfl
-      | succ n ih => rw [pow_succ', LinearEquiv.mul_apply, ih]; exact hd''.2.1 w hw
+      | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih]; exact hd''.2.1 w hw
     exact this p
   refine LinearEquiv.ext fun v => ?_
   have hv : v ∈ (⨆ j, U j) ⊔ polarPerp Q (⨆ j, U j) := by
@@ -1343,8 +1343,8 @@ private theorem mem_rootSet_of_polar_eq_zero_aux6 (hp : p.Prime) (hp2 : p ≠ 2)
     have h1 : aeval d.toLinearMap h y = 0 := mem_primaryComponent.mp hy
     rw [Polynomial.aeval_eq_sum_range' (n := 3) (by omega)] at h1
     simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, LinearMap.add_apply,
-      LinearMap.smul_apply, hc2, pow_zero, Module.End.one_apply, pow_one, one_smul] at h1
-    have h2 : (d.toLinearMap ^ 2) y = d (d y) := by rw [pow_two, Module.End.mul_apply]; rfl
+      LinearMap.smul_apply, hc2, pow_zero, one_apply_eq_self, pow_one, one_smul] at h1
+    have h2 : (d.toLinearMap ^ 2) y = d (d y) := by rw [pow_two, mul_apply_eq_comp]; rfl
     rw [h2] at h1
     simp only [LinearEquiv.coe_coe] at h1
     calc d (d y) + h.coeff 1 • d y + y = h.coeff 0 • y + h.coeff 1 • d y + d (d y) := by

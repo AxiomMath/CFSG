@@ -1,4 +1,3 @@
-
 module
 
 public import CFSG.GroupTheory.TwoWeightData
@@ -18,13 +17,13 @@ open CFSG.Sporadic.Ly.TwoWeights
 
 section
 
-noncomputable def twGs (j : ℕ) : J := slpG genG twWords j
+noncomputable def twGs (j : ℕ) : J Certificates.certificate3085.lySeed := slpG (genG Certificates.certificate3085.lySeed) twWords j
 
-noncomputable def twLetterG (z : ℤ) : J :=
-  if z.natAbs ≤ 2 then genG z
+noncomputable def twLetterG (z : ℤ) : J Certificates.certificate3085.lySeed :=
+  if z.natAbs ≤ 2 then genG Certificates.certificate3085.lySeed z
   else if 0 < z then twGs (z.natAbs - 3) else (twGs (z.natAbs - 3))⁻¹
 
-theorem twLetterG_eq : twLetterG = Omega.slpLetter twWords := by
+theorem twLetterG_eq : twLetterG = Omega.slpLetter Certificates.certificate3085.lySeed twWords := by
   funext z
   unfold twLetterG twGs Omega.slpLetter genG Omega.seedLetter
   rfl
@@ -33,7 +32,7 @@ end
 
 section
 
-theorem tw_L1 : twLetterG 1 = a := by simp [twLetterG, genG]
+theorem tw_L1 : twLetterG 1 = a Certificates.certificate3085.lySeed := by simp [twLetterG, genG]
 
 theorem tw_L4 : twLetterG 4 = twGs 1 := by simp [twLetterG]
 
@@ -54,10 +53,11 @@ theorem tw_rels : ∀ r ∈ twRels, wordG twLetterG r.1 = wordG twLetterG r.2 :=
   exact ly_word_facts.2.1
 
 theorem two_weight_rels :
-    CFSG.GroupTheory.TwoWeights.Data a (twGs 1) (twGs 6) (twGs 7) (twGs 10) (twGs 11) := by
+    CFSG.GroupTheory.TwoWeights.Data (a Certificates.certificate3085.lySeed) (twGs 1) (twGs 6) (twGs 7)
+      (twGs 10) (twGs 11) := by
   have R := tw_rels
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
-    ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
+    ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · have h := R ([1, 1], []) (by decide +kernel)
     simpa [wordG, tw_L1, tw_L4, tw_L9, tw_L10, tw_L13, tw_L14, tw_Ln13,
       tw_Ln14, mul_assoc] using h

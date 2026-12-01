@@ -20,11 +20,12 @@ noncomputable abbrev cenGL (x : F42C) : Subgroup (ModGL ReeTag.F4.tag (ZMod 2)) 
 
 theorem coe_mem_cenGL {x g : F42C} : (g : ModGL ReeTag.F4.tag (ZMod 2)) ∈ cenGL x ↔
     g * x = x * g := by
-  rw [← Subgroup.mem_centralizer_singleton_iff]
+  rw [cenGL, Subgroup.mem_map]
   constructor
   · rintro ⟨y, hy, he⟩
+    rw [Subgroup.mem_centralizer_singleton_iff] at hy
     rwa [← Subtype.ext he]
-  · exact fun h => ⟨g, h, rfl⟩
+  · exact fun h => ⟨g, Subgroup.mem_centralizer_singleton_iff.2 h, rfl⟩
 
 theorem card_cenGL (x : F42C) :
     Nat.card (cenGL x) = Nat.card (Subgroup.centralizer ({x} : Set F42C)) :=
@@ -196,7 +197,7 @@ theorem conj_center_of_card_cen {v : F42C} (hv : orderOf v = 2)
   set C := Subgroup.centralizer ({v} : Set F42C)
   obtain ⟨T⟩ : Nonempty (Sylow 2 C) := inferInstance
   have hvT : (⟨v, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩ : C) ∈ T :=
-    mem_sylow_of_commute (fun g => Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp g.2))
+    mem_sylow_of_commute (fun g => Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp g.2).eq)
       ((Subgroup.orderOf_coe _).symm.trans hv) T
   set S := (T : Subgroup C).map C.subtype
   have hS : Nat.card S = 2 ^ 24 := by

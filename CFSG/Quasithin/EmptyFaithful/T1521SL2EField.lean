@@ -56,7 +56,7 @@ theorem card_twistedFixed_le [Finite K] {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card 
         (fun x : {x : K // t * σ x = x} => (⟨x.1 / x0, hmem x⟩ : S0)) := by
       intro x y hxy
       have h1 : x.1 / x0 = y.1 / x0 := congrArg Subtype.val hxy
-      exact Subtype.ext ((div_left_inj' hx0).mp h1)
+      exact Subtype.ext ((div_left_inj₀ hx0).mp h1)
     exact (Nat.card_le_card_of_injective _ hinj).trans hle
   · have hex' : ∀ x0 : K, x0 ≠ 0 → t * σ x0 ≠ x0 := fun x0 h0 h => hex ⟨x0, h0, h⟩
     have hsub : Subsingleton {x : K // t * σ x = x} := by

@@ -429,7 +429,7 @@ theorem ctuOddGramEquiv_ctuEmbed [CharP h.fixedField 2] [Finite h.fixedField] {K
     rfl
   · simp
   · simp
-  · rw [fromBlocks_apply₂₂, fromBlocks_apply₂₂, one_apply, one_apply]
+  · rw [fromBlocks_apply₂₂, fromBlocks_apply₂₂, Matrix.one_apply, Matrix.one_apply]
     split_ifs <;> simp
 
 end OddGram

@@ -16,7 +16,7 @@ theorem ggR4_pd_transport (hPD : GGProjDegreeF4) {G : Type} [Group G] {M₀ Hb L
       Subgroup.center (Matrix.GeneralLinearGroup (Fin d) K)))
     (hinj : ∀ (b : G) (hb : b ∈ Hb), Φ ⟨b, hHb hb⟩ = 1 → b = 1)
     (hcard : Nat.card Hb = 3 ^ 4) (hab : IsElemAbelian 3 Hb)
-    [Fact (Nat.Prime 3)] {Γ : Type} [Fintype Γ] [DecidableEq Γ] {C : Matrix Γ Γ ℤ}
+    {Γ : Type} [Fintype Γ] [DecidableEq Γ] {C : Matrix Γ Γ ℤ}
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {ι : Additive ↥Hb ≃+ V}
     {φ : Γ → MulAut ↥Hb} {h : Γ → V} {α : Γ → Module.Dual (ZMod 3) V}
     (hD : GGExtDatum ι C φ h α)

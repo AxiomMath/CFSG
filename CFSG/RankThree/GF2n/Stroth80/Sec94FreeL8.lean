@@ -314,7 +314,7 @@ theorem step94SNu_of (h34 : Stroth34Statement) (h92 : Stroth92Statement)
     rintro _ ⟨r, rfl⟩ v hv
     rw [hmemU] at hv ⊢
     have := congrArg (fun φ => φ v) (hcommρ r)
-    simp only [LinearEquiv.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [← this, hv]
   have hUne : U ≠ ⊥ := by
     have hpos : (⊤ : Submodule (GaloisField 2 n')

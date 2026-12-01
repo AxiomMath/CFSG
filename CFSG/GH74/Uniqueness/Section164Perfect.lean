@@ -12,13 +12,14 @@ namespace Sec164
 
 theorem perf_mul_self_mem_commutator {E : Type*} [Group E]
     (hgen : closure {x : E | x * x = 1} = ⊤) (g : E) : g * g ∈ commutator E := by
-  let φ : E →* Abelianization E := (powMonoidHom 2).comp Abelianization.of
-  have hφ : ∀ g, φ g = Abelianization.of (g * g) := fun g => by simp [φ, sq]
+  let φ : E →* Group.Abelianization E :=
+    (powMonoidHom 2).comp Group.Abelianization.of
+  have hφ : ∀ g, φ g = Group.Abelianization.of (g * g) := fun g => by simp [φ, sq]
   have hker : closure {x : E | x * x = 1} ≤ φ.ker := by
     refine (closure_le _).mpr fun x hx => ?_
     rw [SetLike.mem_coe, MonoidHom.mem_ker, hφ, show x * x = 1 from hx, map_one]
   have h1 : φ g = 1 := MonoidHom.mem_ker.mp (hker (by rw [hgen]; exact mem_top g))
-  rw [← Abelianization.ker_of, MonoidHom.mem_ker, ← hφ]
+  rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker, ← hφ]
   exact h1
 
 theorem commutator_eq_top_of_odd_center

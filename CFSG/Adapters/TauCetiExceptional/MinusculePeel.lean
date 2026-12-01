@@ -128,7 +128,7 @@ theorem apply_list_prod_rootUnit_single
       have h1 : φ β + φ (γ j) = 0 := by rw [← map_add, h0, map_zero]
       omega
     rw [listProd_cons]
-    simp only [Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply,
+    simp only [mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self,
       LinearMap.smul_apply, Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul]
     refine ⟨by rw [ih1, hEa, mul_zero, add_zero], fun x hx => ?_⟩
     by_cases hwx : w x = 0
@@ -178,7 +178,7 @@ theorem list_prod_rootUnit_single_apply_head
     rootOp_apply_eq_of_unique hV hroot fun x _ hx =>
       hV.wt_injective (add_right_cancel (hx.symm.trans hab))
   rw [listProd_cons]
-  simp only [Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply,
+  simp only [mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self,
     LinearMap.smul_apply, Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul]
   change w b + c j₀ * D.rootOp R (γ j₀) w b = _
   rw [hwb, hE, h1, zero_add, one_mul]

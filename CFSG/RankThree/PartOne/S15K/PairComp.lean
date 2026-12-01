@@ -183,7 +183,8 @@ theorem exists_thetaComp_pair (hS : SchreierFor InCatalog)
       rw [hbot]
       infer_instance
     have h2 := hq.2.1.toNontrivial
-    have : Subsingleton (↥(kZero p E t) ⧸ Subgroup.center ↥(kZero p E t)) := inferInstance
+    have : Subsingleton (↥(kZero p E t) ⧸ Subgroup.center ↥(kZero p E t)) :=
+      Quotient.instSubsingletonQuotient _
     exact (not_subsingleton _) this
   have hsupeq : (kZero p E t).subgroupOf C ⊔ (kZero p E s).subgroupOf C =
       (kZero p E t ⊔ kZero p E s).subgroupOf C := (Subgroup.subgroupOf_sup hK1C hK2C).symm

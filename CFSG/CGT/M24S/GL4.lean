@@ -47,7 +47,7 @@ theorem apply_succ_zero_of_mulVec_e0 (hg : g *ᵥ e0 = e0) (i : Fin 3) : g i.suc
 
 theorem blk_mul (hg : g *ᵥ e0 = e0) : blk (g * g') = blk g * blk g' := by
   ext i j
-  simp only [blk, submatrix_apply, mul_apply, Fin.sum_univ_succ (n := 3),
+  simp only [blk, submatrix_apply, Matrix.mul_apply, Fin.sum_univ_succ (n := 3),
     apply_succ_zero_of_mulVec_e0 g hg, zero_mul, zero_add]
 
 theorem tail_mulVec (hg : g *ᵥ e0 = e0) (w : Fin 4 → ZMod 2) :
@@ -58,7 +58,7 @@ theorem tail_mulVec (hg : g *ᵥ e0 = e0) (w : Fin 4 → ZMod 2) :
 
 theorem top_mul (hg : g *ᵥ e0 = e0) : top (g * g') = top g' + vecMul (top g) (blk g') := by
   ext j
-  simp only [top, blk, mul_apply, vecMul, dotProduct, submatrix_apply, Pi.add_apply,
+  simp only [top, blk, Matrix.mul_apply, vecMul, dotProduct, submatrix_apply, Pi.add_apply,
     Fin.sum_univ_succ (n := 3), apply_zero_zero_of_mulVec_e0 g hg, one_mul]
 
 theorem mulVec_apply_zero (hg : g *ᵥ e0 = e0) (w : Fin 4 → ZMod 2) :
@@ -116,10 +116,10 @@ theorem mk4_zero_one : mk4 0 1 = 1 := by
     · simp [Fin.succ_ne_zero]
   · rw [blk_mk4]
     ext i j
-    simp [blk, one_apply]
+    simp [blk, Matrix.one_apply]
   · rw [top_mk4]
     ext j
-    simp [top, one_apply, (Fin.succ_ne_zero j).symm]
+    simp [top, (Fin.succ_ne_zero j).symm]
 
 theorem eq_mk4 (g : Matrix (Fin 4) (Fin 4) (ZMod 2)) (hg : g *ᵥ e0 = e0) :
     g = mk4 (top g) (blk g) :=
@@ -136,7 +136,7 @@ theorem eq_one_of_forall_mulVec_eq {n : ℕ} {M : Matrix (Fin n) (Fin n) (ZMod 2
   ext i j
   have h1 := congrFun (h (Pi.single j 1)) i
   rw [mulVec_single_one] at h1
-  rw [one_apply]
+  rw [Matrix.one_apply]
   by_cases hij : i = j
   · subst hij
     simpa using h1

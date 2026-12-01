@@ -42,7 +42,7 @@ theorem false_of_c3System {G : Type} [Group G] [Finite G]
     rw [Subgroup.mem_centralizer_singleton_iff]
     apply Subtype.ext
     have := Subgroup.mem_centralizer_singleton_iff.mp (hzC hx)
-    simpa using this
+    simpa using this.eq
   have hcard : Nat.card ↥((Es 2).subgroupOf E) = Nat.card ↥(Es 2) :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe h2E).toEquiv
   exact (hcard ▸ h7).trans (Subgroup.card_dvd_of_le hle)

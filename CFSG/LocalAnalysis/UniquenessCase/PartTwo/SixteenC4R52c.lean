@@ -67,7 +67,8 @@ theorem s16c4_mSub_preTil {V₀ V : Subgroup G} (hV : IsElemAbelian 2 V) (hle : 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   unfold mSub rk
   rw [s16c4_card_preTil hV hle S]
-  exact padicValNat.mul (card_subgroup_pos V₀).ne' (card_subgroup_pos S).ne'
+  rw [Nat.padicValNat_def, Nat.padicValNat_def, Nat.padicValNat_def]
+  exact Nat.multiplicity_mul (card_subgroup_pos V₀).ne' (card_subgroup_pos S).ne'
 
 omit [Finite G] in
 theorem s16c4_r52_root_bar {V₀ V L : Subgroup G} {hV : IsElemAbelian 2 V}

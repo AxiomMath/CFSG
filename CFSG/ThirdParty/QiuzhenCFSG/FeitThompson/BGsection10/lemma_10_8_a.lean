@@ -561,7 +561,7 @@ private theorem CFSG.section10_betaHallSubgroup_le_mbetaSubgroup
       exact hCπ p (hp_dvd.trans (Subgroup.card_map_dvd (H := C) D.subtype))
   have : D.Normal := by
     dsimp [D]
-    infer_instance
+    exact Subgroup.derivedSeries_normal M 1
   let : C.Characteristic := hCchar
   have hCmap_normal : (C.map D.subtype).Normal := by
     infer_instance

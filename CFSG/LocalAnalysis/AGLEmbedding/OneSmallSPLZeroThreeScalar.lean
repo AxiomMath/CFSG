@@ -83,10 +83,10 @@ theorem D1PhaseThree.false_of_three_blocks_scalar (h3 : D1PhaseThree p P M H R)
     rw [this, map_one]
   have hXbz : Xb ≤ Subgroup.centralizer ({zb} : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
     rintro _ ⟨⟨x, hxM⟩, hxX, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hzb, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, hzb, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext
-      (Subgroup.mem_centralizer_singleton_iff.mp (hXz (Subgroup.mem_subgroupOf.mp hxX)))
+      (Subgroup.mem_centralizer_singleton_iff.mp (hXz (Subgroup.mem_subgroupOf.mp hxX))).eq
   have hzbC : zb ∈ Subgroup.centralizer (Xb : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
     CFSG.LocalAnalysis.ComponentInitial.mem_centralizer_of_le_centralizer_singleton hXbz
   have hzbX : zb ∉ Xb := mk_not_mem_barM_of_commute hp hp2 hXel.2 hzM hzp hzX hXz

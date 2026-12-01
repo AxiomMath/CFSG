@@ -776,7 +776,7 @@ private theorem exists_lam_mul_spEmbed_succAbove_of_entries_zero {n : ℕ} {i : 
         ← map_mul, inv_mul_cancel, map_one, Matrix.one_mulVec]
     rw [← mulVec_single_one_apply (mat (n + 1) F u₁) t r, hcol]
     by_cases hrt : r = t
-    · subst hrt; simp [one_apply]
+    · subst hrt; simp
     · rw [Pi.single_eq_of_ne hrt, one_apply_ne hrt]
   have hmem : u₁ ∈ (spEmbed (K := F) (σ := i.succAbove)
       (Fin.succAbove_right_injective (p := i))).range := by

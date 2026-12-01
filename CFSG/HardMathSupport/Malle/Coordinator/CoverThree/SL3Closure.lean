@@ -47,7 +47,7 @@ theorem transvection_mul_comm_of_diag {X : SL(3, F)}
   fin_cases a <;> fin_cases b <;> (try exact absurd rfl hab) <;>
     (fin_cases i <;> fin_cases j <;>
       simp_all [Matrix.mul_apply, Fin.sum_univ_three,
-        Matrix.single_apply]; (try ring))
+        Matrix.single_apply]; ring)
 
 def diagEntry (P : Subgroup SL(3, F))
     (hdiag : ∀ x ∈ P, ∀ i j : Fin 3, i ≠ j → (x : Matrix (Fin 3) (Fin 3) F) i j = 0)

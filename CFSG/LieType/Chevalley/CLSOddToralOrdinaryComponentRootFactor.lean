@@ -31,12 +31,12 @@ theorem isComponent_subgroupOf_of_isComponentOf {L K : Subgroup G}
 
 theorem range_eq_bot_of_commutator_eq_top {P Q : Type*} [Group P] [Group Q] [Group.IsSolvable Q]
     (hP : commutator P = ⊤) (f : P →* Q) : f.range = ⊥ := by
-  have h : ∀ n, f.range ≤ derivedSeries Q n := by
+  have h : ∀ n, f.range ≤ Subgroup.derivedSeries Q n := by
     intro n
     induction n with
     | zero => exact le_top
     | succ n ih =>
-      rw [derivedSeries_succ, MonoidHom.range_eq_map, ← hP, commutator_def,
+      rw [Subgroup.derivedSeries_succ, MonoidHom.range_eq_map, ← hP, commutator_def,
         Subgroup.map_commutator, ← MonoidHom.range_eq_map]
       exact Subgroup.commutator_mono ih ih
   obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := Q)

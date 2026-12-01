@@ -82,12 +82,12 @@ theorem resBlockHom_leviEHom (h : UnitaryFieldData p f K) (hε : ε ≤ 1) {I : 
   rcases x with i | l | i <;> rcases y with j | m | j
   · simp only [resIdx, blk3_inl_inl]
     rw [extendMat_apply_of_not_mem _ _ (Or.inl (hout i))]
-    simp [one_apply]
+    simp [Matrix.one_apply]
   all_goals try first
-    | (simp [resIdx, blk3, one_apply]; done)
+    | (simp [resIdx, blk3, Matrix.one_apply]; done)
   · simp only [resIdx, blk3_inr_inr_inr_inr, hD]
     rw [extendMat_apply_of_not_mem _ _ (Or.inl (hout i))]
-    simp [one_apply]
+    simp [Matrix.one_apply]
 
 theorem resBlockHom_leviResHom (h : UnitaryFieldData p f K) (hε : ε ≤ 1) {I : Set ℕ}
     (ht : t ∈ I) (B : hypSU h s ε) (hB : leviResHom h hε t B ∈ flagStabilizer h (t + s) ε I) :
@@ -171,14 +171,14 @@ theorem commutator_range_le_pi (h : UnitaryFieldData p f K) (hε : ε ≤ 1) {I 
   rintro _ ⟨z, hz, rfl⟩
   refine (Subgroup.mem_pi _).mpr fun j _ => ?_
   rcases j with _ | b
-  · have hdet := Abelianization.commutator_subset_ker
+  · have hdet := Group.Abelianization.commutator_le_ker
       (Matrix.GeneralLinearGroup.det.comp (resBlockHom h hε (Finset.mem_coe.mpr hI.mem))) hz
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply] at hdet
     refine mem_hypSU.mpr ⟨resBlock_gram h hε (Finset.mem_coe.mpr hI.mem) z, ?_⟩
     have := congrArg Units.val hdet
     rw [Matrix.GeneralLinearGroup.val_det_apply, Units.val_one] at this
     exact this
-  · have hdet := Abelianization.commutator_subset_ker
+  · have hdet := Group.Abelianization.commutator_le_ker
       (Matrix.GeneralLinearGroup.det.comp (eBlockHom h hε b.2 (hI.le b.1 b.2).1
         ((hI.le b.1 b.2).2.trans (Nat.le_add_right t s)))) hz
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply] at hdet

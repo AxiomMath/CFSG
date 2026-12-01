@@ -74,7 +74,7 @@ theorem code23_not_isFOneModule
     (card_fixV (chainActC23 e g) hchain)
   have hrk : rk ↥A = k := by
     unfold rk
-    rw [hk, padicValNat.prime_pow]
+    rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   omega
 
 theorem code23_alphaH

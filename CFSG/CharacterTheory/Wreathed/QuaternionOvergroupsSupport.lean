@@ -548,7 +548,7 @@ theorem centralizer_swap_comm {m : ℕ} (hm : 1 < m) (p q : ZMod m) {g₁ g₂ :
     (h₂ : g₂ ∈ Subgroup.centralizer {element m p q 1}) : g₁ * g₂ = g₂ * g₁ := by
   obtain ⟨i, i', e, rfl⟩ := exists_element g₁
   obtain ⟨l, l', f, rfl⟩ := exists_element g₂
-  rw [Subgroup.mem_centralizer_singleton_iff, commute_swap_iff] at h₁ h₂
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_swap_iff] at h₁ h₂
   rcases h₁ with ⟨rfl, rfl⟩ | ⟨rfl, h₁⟩
   · exact (Subgroup.mem_center_iff.mp
       ((element_mem_center_iff m hm _ _ _).mpr ⟨rfl, rfl⟩) _).symm
@@ -564,7 +564,7 @@ theorem centralizer_inf_base (N j : ℕ) (hj : j ≤ N + 1) (p q : ZMod (2 ^ (N 
   have hm := one_lt_modulus N
   ext g
   obtain ⟨i, i', e, rfl⟩ := exists_element g
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_swap_iff, U_eq,
+  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_swap_iff, U_eq,
     element_mem_base, Z_eq _ hm, element_mem_center_iff _ hm]
   constructor
   · rintro ⟨he, hK, (⟨-, h⟩ | ⟨h1, -⟩)⟩
@@ -661,7 +661,7 @@ theorem centralizer_swap_equiv (N k j : ℕ) (hkj : k + j = N + 1) (hj1 : 1 ≤ 
     · change element _ (scaleHom N (k + 1) (j - 1) (by omega) (Multiplicative.toAdd t))
         (scaleHom N (k + 1) (j - 1) (by omega) (Multiplicative.toAdd t)) 0 ∈ _
       refine Subgroup.mem_inf.mpr ⟨(mem_ker_nuMod_base N j _ _ _).mpr (hdiag t), ?_⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, commute_swap_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_swap_iff]
       exact Or.inl ⟨rfl, rfl⟩
     · change element _ (scaleHom N (k + 1) (j - 1) (by omega) (Multiplicative.toAdd t) +
           (p - (h : ZMod (2 ^ (N + 1)))))
@@ -672,7 +672,7 @@ theorem centralizer_swap_equiv (N k j : ℕ) (hkj : k + j = N + 1) (hj1 : 1 ≤ 
           ← hdiag t]
         congr 1
         ring
-      · rw [Subgroup.mem_centralizer_singleton_iff, commute_swap_iff]
+      · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_swap_iff]
         exact Or.inr ⟨rfl, by linear_combination hβ⟩
   have hι : Function.Injective ι := fun x y hxy =>
     Multiplicative.toAdd.injective (scaleHom_injective N (k + 1) (j - 1) (by omega)

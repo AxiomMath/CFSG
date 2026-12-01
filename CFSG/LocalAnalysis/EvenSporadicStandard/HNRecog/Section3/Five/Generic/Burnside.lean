@@ -144,8 +144,10 @@ theorem exists_normal_two_complement_of_klein {K : Subgroup G} [Finite K] {a u :
     have h8 : 2 ^ 3 ∣ Nat.card ↥K := by
       rw [← Subgroup.card_mul_index (T.subgroupOf K), hcardSub, hm]
       exact ⟨m, by ring⟩
-    have hnot := pow_succ_padicValNat_not_dvd (p := 2) (n := Nat.card ↥K) Nat.card_pos.ne'
-    rw [hsyl] at hnot
+    have hsyl' : multiplicity 2 (Nat.card ↥K) = 2 := by
+      rw [← Nat.padicValNat_def]; exact hsyl
+    have hnot := pow_succ_multiplicity_not_dvd (p := 2) (n := Nat.card ↥K) Nat.card_pos.ne'
+    rw [hsyl'] at hnot
     exact hnot h8
   have hT2 : IsPGroup 2 (T.subgroupOf K) :=
     IsPGroup.of_card (n := 2) (by rw [hcardSub]; norm_num)
@@ -357,8 +359,10 @@ theorem exists_normal_two_complement_of_involution {K : Subgroup G} [Finite K] {
     have h4 : 2 ^ 2 ∣ Nat.card ↥K := by
       rw [← Subgroup.card_mul_index (T.subgroupOf K), hcardSub, hm]
       exact ⟨m, by ring⟩
-    have hnot := pow_succ_padicValNat_not_dvd (p := 2) (n := Nat.card ↥K) Nat.card_pos.ne'
-    rw [hsyl] at hnot
+    have hsyl' : multiplicity 2 (Nat.card ↥K) = 1 := by
+      rw [← Nat.padicValNat_def]; exact hsyl
+    have hnot := pow_succ_multiplicity_not_dvd (p := 2) (n := Nat.card ↥K) Nat.card_pos.ne'
+    rw [hsyl'] at hnot
     exact hnot h4
   have hT2 : IsPGroup 2 (T.subgroupOf K) :=
     IsPGroup.of_card (n := 1) (by rw [hcardSub]; norm_num)
@@ -366,7 +370,7 @@ theorem exists_normal_two_complement_of_involution {K : Subgroup G} [Finite K] {
   have hPcoe : (P : Subgroup ↥K) = T.subgroupOf K := IsPGroup.toSylow_coe hT2 hnotdvd
   have hPcard : Nat.card (P : Subgroup ↥K) = 2 := by rw [hPcoe]; exact hcardSub
   have hPcyc : IsCyclic P := isCyclic_of_prime_card (p := 2) hPcard
-  have h2dvd : 2 ∣ Nat.card ↥K := dvd_of_one_le_padicValNat (by rw [hsyl])
+  have h2dvd : 2 ∣ Nat.card ↥K := dvd_of_one_le_multiplicity (by rw [← Nat.padicValNat_def, hsyl])
   have hmin : (Nat.card ↥K).minFac = 2 := (Nat.minFac_eq_two_iff _).mpr h2dvd
   have hP : Subgroup.normalizer (P : Set ↥K) ≤ Subgroup.centralizer (P : Set ↥K) :=
     hPcyc.normalizer_le_centralizer hmin

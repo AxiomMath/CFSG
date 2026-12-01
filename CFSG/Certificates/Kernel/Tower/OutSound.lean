@@ -169,7 +169,7 @@ theorem cntB_eq_card (n : Nat) (f : Nat → Bool) :
     cases hf : f n
     · simp
     · rw [ite_eq_left rfl, Finset.card_insert_of_notMem (by simp)]
-      simp only [_root_.Bool.cond_true]
+      simp only [Bool.cond_true]
       omega
 
 variable {Y : Type*} [Group Y] {dec : Nat → Y}
@@ -248,7 +248,9 @@ theorem oRep_sound (M : IsModel (⊤ : Subgroup Y) 16384 mul2 dec) (D' : ExtData
     intro p hp
     have hq : p.1 < 128 := (hsm p).1 hp
     have h0 : (⟨dec (l16 H p.1), false⟩ : CycExt D') ∈ (centralizer {xr} : Subgroup _) := by
-      rw [mem_centralizer_singleton_iff, CycExt.mk_mul_mk, CycExt.mk_mul_mk]
+      rw [mem_centralizer_singleton_iff]
+      show (⟨dec (l16 H p.1), false⟩ : CycExt D') * xr = xr * ⟨dec (l16 H p.1), false⟩
+      rw [CycExt.mk_mul_mk, CycExt.mk_mul_mk]
       simp [CycExt.pw, CycExt.sq, hcm _ hq]
     have hx : xr ∈ (centralizer {xr} : Subgroup (CycExt D')) := mem_centralizer_singleton_iff.2 rfl
     by_cases hb : p.2 = true

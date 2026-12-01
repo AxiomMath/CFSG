@@ -215,7 +215,7 @@ theorem eightTenNodeColourFourTwoMove : EightTenNodeColourFourTwoMove := by
   have hUnorm : ∀ h ∈ Subgroup.normalizer (W : Set (Perm (Fin m))), h ∈ θ.range →
       ∀ u ∈ U, h * u * h⁻¹ ∈ U := by
     intro h hh _ u hu
-    exact ⟨conj_mem_pairPres (hσcomm h hh) hu.1, Subgroup.Normal.conj_mem inferInstance u hu.2 h⟩
+    exact ⟨conj_mem_pairPres (hσcomm h hh) hu.1, Subgroup.Normal.conj_mem u hu.2 h⟩
   have hUS : U ≤ Sstar :=
     le_theta_S_of_normal_two hA' (le_sup_right : S ≤ L ⊔ S) θ hθS W rfl U hUN hU2 hUr hUnorm
   have hU : ∀ g ∈ pairPres σ hσ1 hσ2, g ∈ alternatingGroup (Fin m) → g ∈ Sstar :=

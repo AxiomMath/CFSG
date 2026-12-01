@@ -17,7 +17,7 @@ private lemma ggLinMove_smul_involution
   rintro x ⟨v, rfl⟩
   have hr' : r.toLinearMap (r.toLinearMap v) = v := by
     have h := congrArg (fun e : V ≃ₗ[ZMod p] V => e v) hr
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   change r.toLinearMap ((r.toLinearMap - LinearMap.id : V →ₗ[ZMod p] V) v) =
     -((r.toLinearMap - LinearMap.id : V →ₗ[ZMod p] V) v)
   rw [LinearMap.sub_apply, LinearMap.id_apply, map_sub, hr']

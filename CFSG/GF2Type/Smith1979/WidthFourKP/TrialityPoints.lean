@@ -61,7 +61,7 @@ theorem span_points_eq_top (H : Hyp4 S g) (hirr : ¬ S.IsReducible) :
     obtain ⟨k, rfl⟩ := hx
     have hprod := congrArg (fun x : S.O => ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) v))
       (map_mul S.ρ m k)
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply] at hprod
+    rw [Subgroup.coe_mul, mul_apply_eq_comp] at hprod
     rw [← hprod]
     exact Submodule.subset_span ⟨m * k, rfl⟩
   | zero => rw [map_zero]; exact W.zero_mem
@@ -129,7 +129,7 @@ theorem polar_eq_one_of_points_eq (hw : S.width = 4) (H : Hyp4 S g) (C : Cons311
   rw [mul_one] at e1
   have hφmul : φ (k₁' * k₀) = (φ k₁' : S.Qt ≃ₗ[ZMod 2] S.Qt) * φ k₀ := rfl
   rw [← e1, ← e2]
-  rw [hφmul, LinearEquiv.mul_apply]
+  rw [hφmul, mul_apply_eq_comp]
   rw [hiso k₁' v (φ k₀ v)]
   exact hk₀1
 
@@ -231,14 +231,14 @@ theorem exists_q_ne_zero_of_ne_one (hw : S.width = 4) (H : Hyp4 S g) (C : Cons31
   have hpol : polar S.q p' p = 1 := by
     have hne : (((S.ρ m * S.ρ k : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v₀) ≠
         (((S.ρ k : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v₀) := by
-      rw [Subgroup.coe_mul, LinearEquiv.mul_apply]
+      rw [Subgroup.coe_mul, mul_apply_eq_comp]
       exact hk
     have h := polar_eq_one_of_ne hw H C hirr h8
       (x := S.ρ m * S.ρ k) (y := S.ρ k)
       (S.Mbar.mul_mem (MonoidHom.mem_range.mpr ⟨m, rfl⟩)
         (MonoidHom.mem_range.mpr ⟨k, rfl⟩))
       (MonoidHom.mem_range.mpr ⟨k, rfl⟩) hne
-    rwa [Subgroup.coe_mul, LinearEquiv.mul_apply] at h
+    rwa [Subgroup.coe_mul, mul_apply_eq_comp] at h
   have hq0 : S.q p = 0 := by
     rw [hp, @TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup (ZMod 2) S.Qt (ZMod 2)
       inferInstance inferInstance inferInstance inferInstance Semiring.toModule S.q (S.ρ k)

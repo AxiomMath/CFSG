@@ -98,7 +98,7 @@ theorem semiregular_of_transitive
     intro w hw
     obtain ⟨d, hd, w', hw', hdw⟩ := h.exists_add (x⁻¹ w)
     have h1 : (x⁻¹ * η ^ k * x) (x⁻¹ w) = x⁻¹ w := by
-      simp only [LinearEquiv.mul_apply]
+      simp only [mul_apply_eq_comp]
       rw [LinearEquiv.coe_inv, LinearEquiv.apply_symm_apply, ← LinearEquiv.coe_inv,
         apply_eq_of_mem_zpowers hg hw]
     have h2 : (x⁻¹ * η ^ k * x) d ∈ comSp η := h.apply_mem_comSp_of_normalizes hgN hd
@@ -109,7 +109,7 @@ theorem semiregular_of_transitive
     have h4 := (h.add_inj h2 hd h3 hw' h1).2
     have h5 : (η ^ k) (x w') = x w' := by
       have := congrArg x h4
-      simpa [LinearEquiv.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     have h6 : x w' ∈ x • fixSp η ⊓ fixSp η :=
       Submodule.mem_inf.mpr ⟨Submodule.smul_mem_pointwise_smul _ _ _ hw',
         h.mem_fixSp_of_apply_eq hg hk1 h5⟩

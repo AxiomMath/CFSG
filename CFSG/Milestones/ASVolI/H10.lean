@@ -25,7 +25,7 @@ theorem mQuot_succ_le_rk {G : Type*} [Group G] [Finite G] (A X : Subgroup G) (hA
     exact Subgroup.eq_bot_of_card_eq X hn
   have h1 : E3.mQuot X ⊥ = n := by
     unfold E3.mQuot
-    rw [Subgroup.relIndex_bot_left, hn, padicValNat.prime_pow]
+    rw [Subgroup.relIndex_bot_left, hn, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have h2 := E3.mQuot_add (V := A) (U := ⊥) (U' := X) bot_le hXA
   rw [h1, mQuot_bot_eq_rk] at h2
   omega

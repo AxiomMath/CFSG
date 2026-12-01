@@ -654,7 +654,7 @@ private lemma bmsdop_glueG_mul (k f : ℕ)
     bmsdop_glueG k f S h1 θ (g * h) =
       bmsdop_glueG k f S h1 θ g * bmsdop_glueG k f S h1 θ h := by
   ext x <;> simp only [bmsdop_glueG, LinearEquiv.prodCongr_apply, LinearEquiv.trans_apply,
-    LinearEquiv.mul_apply, LinearEquiv.symm_apply_apply, LinearEquiv.refl_apply]
+    mul_apply_eq_comp, LinearEquiv.symm_apply_apply, LinearEquiv.refl_apply]
 
 private noncomputable def bmsdop_glueFun (k f : ℕ)
     (S : Set (GL (Fin (k + 3) ⊕ Fin (k + 3)) (GaloisField 2 f)))
@@ -719,7 +719,7 @@ private lemma bmsdop_glueFun_mul (k f : ℕ)
         (bmsdop_isCompl_W h1.1))) from rfl]
   rw [bmsdop_glueG_mul]
   ext v
-  simp only [LinearEquiv.trans_apply, LinearEquiv.mul_apply, LinearEquiv.symm_apply_apply]
+  simp only [LinearEquiv.trans_apply, mul_apply_eq_comp, LinearEquiv.symm_apply_apply]
 
 private noncomputable def bmsdop_glue (k f : ℕ)
     (S : Set (GL (Fin (k + 3) ⊕ Fin (k + 3)) (GaloisField 2 f)))
@@ -2314,7 +2314,7 @@ private theorem bmsdop_r3m_ambient
   obtain ⟨γ₀, hγ₀, hmax⟩ :=
     exists_maxHeight (D := Spin.Twisted.minusDatum 3 hirr) (show 0 < 3 - 1 by omega)
   have hlong : GGLongRoot (Spin.Twisted.minusDatum 3 hirr) γ₀ :=
-    ⟨1, γ₀, hγ₀, hmax, by rw [map_one, Module.End.one_apply]⟩
+    ⟨1, γ₀, hγ₀, hmax, by rw [map_one, one_apply_eq_self]⟩
   obtain ⟨i, j, hij, s, t, hst⟩ :=
     bmsdop_r3m_exists_long hirr (by norm_num : 3 ≤ 3) hlong
   let Fr : Spin.HypFrame Q (3 - 1) := (Spin.Twisted.minusFrame 3 β γ).toHypFrame
@@ -3049,7 +3049,8 @@ private lemma bmsdop_r2_degenerate (k f : ℕ)
     CFSG.RankThree.PartTwo.Sec21.subsingleton_of_isPerfect_of_isSolvable hperf hsolvJ
   have hsubI : Subsingleton ↥J' := hsub
   have : Nontrivial (↥J' ⧸ Subgroup.center ↥J') := (isSimpleGroup_iff _).mp hJe.2.2.2 |>.1
-  exact not_subsingleton (↥J' ⧸ Subgroup.center ↥J') inferInstance
+  exact not_subsingleton (↥J' ⧸ Subgroup.center ↥J')
+    (Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (Subgroup.center ↥J')))
 
 private lemma bmsdop_r2_restrict (k f : ℕ)
     (S : Set (GL (Fin (k + 3) ⊕ Fin (k + 3)) (GaloisField 2 f)))
@@ -3512,7 +3513,7 @@ private lemma bmsdop_r2_swEquiv_eq (f : ℕ)
   ext x
   simp only [CFSG.RankThree.GF2n.Smith81.FourPlus.swEquiv,
     CFSG.RankThree.GF2n.Smith81.D2.pairEquiv_apply, LinearEquiv.trans_apply,
-    LinearEquiv.mul_apply, bmsdop_r2_rhoLFun_apply, bmsdop_r2_rhoRFun_apply,
+    mul_apply_eq_comp, bmsdop_r2_rhoLFun_apply, bmsdop_r2_rhoRFun_apply,
     LinearEquiv.apply_symm_apply, Matrix.SpecialLinearGroup.coe_transpose, inv_inv, Matrix.mul_assoc]
 
 private lemma bmsdop_r2_sl_eq_one_of_central (f : ℕ)

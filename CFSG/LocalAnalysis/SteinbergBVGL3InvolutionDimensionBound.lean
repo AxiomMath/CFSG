@@ -132,7 +132,7 @@ theorem exists_basis_toGL_eq_t01 (hV : finrank (ZMod 2) V = 3) {a : V ≃ₗ[ZMo
     rw [← two_smul (ZMod 2) x, show (2 : ZMod 2) = 0 from rfl, zero_smul]
   have haa : ∀ x, a (a x) = x := fun x => by
     have h := DFunLike.congr_fun ha x
-    rw [LinearEquiv.mul_apply] at h
+    rw [mul_apply_eq_comp] at h
     exact h
   set N : V →ₗ[ZMod 2] V := (a : V →ₗ[ZMod 2] V) - LinearMap.id with hN
   have hNx : ∀ x, N x = a x - x := fun x => rfl
@@ -268,7 +268,7 @@ theorem GL3_three_involution_commutator_dimension_bound {V : Type*} [AddCommGrou
       have h : ρ x⁻¹ - LinearMap.id = -((ρ x - LinearMap.id) ∘ₗ ρ x⁻¹) := by
         ext e
         have h1 : ρ x (ρ x⁻¹ e) = e := by
-          rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+          rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
         simp [h1]
       rw [h, LinearMap.range_neg]
       exact (LinearMap.range_comp_le_range _ _).trans hx
@@ -283,7 +283,7 @@ theorem GL3_three_involution_commutator_dimension_bound {V : Type*} [AddCommGrou
     have h : ρ (q * b * q⁻¹) - LinearMap.id = ρ q ∘ₗ ((ρ b - LinearMap.id) ∘ₗ ρ q⁻¹) := by
       ext e
       have h1 : ρ q (ρ q⁻¹ e) = e := by
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
       simp [h1]
     rw [h, LinearMap.range_comp]
     exact (Submodule.finrank_map_le _ _).trans

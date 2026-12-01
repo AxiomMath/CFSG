@@ -158,7 +158,7 @@ private theorem exists_transv {E : Subgroup G}
     (wAction_coordVec_eq_iff f ⟨e₀, hEN he₀⟩ hy).mpr (hEc e₀ he₀ y hyE)
   let ι : ↥(E ⊓ D : Subgroup G) → LinearMap.ker ((t : V →ₗ[ZMod 3] V) - 1) :=
     fun y => ⟨Sec12.coordVec f ⟨y.1, (Subgroup.mem_inf.mp y.2).2⟩, by
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply,
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self,
         hfix y.1 (Subgroup.mem_inf.mp y.2).2 (Subgroup.mem_inf.mp y.2).1, sub_self]⟩
   have hι : Function.Injective ι := by
     intro y y' h

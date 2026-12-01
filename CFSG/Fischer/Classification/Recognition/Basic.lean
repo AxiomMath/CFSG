@@ -51,10 +51,10 @@ theorem map_centralizer_singleton (φ : G ≃* H) (d : G) :
   simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨g, hg, rfl⟩
-    rw [← map_mul, ← map_mul, hg]
+    simpa using hg.map φ.toMonoidHom
   · intro hh
-    refine ⟨φ.symm h, φ.injective ?_, φ.apply_symm_apply h⟩
-    simpa [map_mul] using hh
+    refine ⟨φ.symm h, ?_, φ.apply_symm_apply h⟩
+    simpa using hh.map φ.symm.toMonoidHom
 
 section Components
 

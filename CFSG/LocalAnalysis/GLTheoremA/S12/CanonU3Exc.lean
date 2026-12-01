@@ -287,7 +287,7 @@ theorem U3CoreHyp.twF4_setup {S : Type} [Group S] [Finite S] {labL : GLALabel}
     simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
     constructor
     · rintro ⟨g, hg, rfl⟩
-      rw [← map_mul, ← map_mul, hg]
+      exact hg.map eS
     · intro hz
       refine ⟨eS.symm z, ?_, by simp⟩
       apply eS.injective

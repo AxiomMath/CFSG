@@ -26,7 +26,7 @@ theorem perm3_normal_trivial (N : Subgroup (Equiv.Perm (Fin 3))) [N.Normal]
       ∃ y : Equiv.Perm (Fin 3), (x * (y * x * y⁻¹)) * (x * (y * x * y⁻¹)) ≠ 1 := by decide +kernel
   obtain ⟨y, hy⟩ := key x hx1 (h x hx)
   have hxy : x * (y * x * y⁻¹) ∈ N :=
-    N.mul_mem hx (Subgroup.Normal.conj_mem inferInstance x hx y)
+    N.mul_mem hx (Subgroup.Normal.conj_mem x hx y)
   exact hy (h _ hxy)
 
 theorem perm3_sq_of_pow_two (s : Equiv.Perm (Fin 3)) (k : ℕ) (h : s ^ (2 ^ k) = 1) :
@@ -107,7 +107,7 @@ theorem Ea_map {H : Type} [Group H] (ψ : G →* H) (Φ : Set (Subgroup G)) (a :
     obtain ⟨x, hx, rfl⟩ := hy
     rw [Subgroup.mem_centralizer_singleton_iff]
     have := Subgroup.mem_centralizer_singleton_iff.mp (hLa hx)
-    rw [← map_mul, ← map_mul, this]
+    exact this.map ψ
 
 end Ea
 

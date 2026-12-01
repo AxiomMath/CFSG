@@ -42,7 +42,7 @@ theorem card_centralizer_of_coe {t : M22} (ht : ⇑(t : Equiv.Perm (Fin 22)) = a
     Nat.card (Subgroup.centralizer {t}) = 384 := by
   rw [← count_centralizer_a, ← card_m22_subtype]
   refine Nat.card_congr (Equiv.subtypeEquivRight fun g => ?_)
-  rw [Subgroup.mem_centralizer_singleton_iff, Subtype.ext_iff, Subgroup.coe_mul,
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, Subtype.ext_iff, Subgroup.coe_mul,
     Subgroup.coe_mul, Equiv.ext_iff]
   simp only [Equiv.Perm.mul_apply, ht]
 
@@ -51,7 +51,7 @@ theorem card_centralizer_eq_stabilizer (t : M22) :
   refine Nat.card_congr (ConjAct.toConjAct.toEquiv.subtypeEquiv fun g => ?_)
   change g ∈ Subgroup.centralizer {t} ↔ ConjAct.toConjAct g ∈ stabilizer (ConjAct M22) t
   rw [mem_stabilizer_iff, ConjAct.smul_def, ConjAct.ofConjAct_toConjAct, mul_inv_eq_iff_eq_mul,
-    Subgroup.mem_centralizer_singleton_iff]
+    Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem orderOf_of_isConj {s t : M22} (h : IsConj s t) : orderOf s = orderOf t := by
   obtain ⟨c, rfl⟩ := isConj_iff.1 h

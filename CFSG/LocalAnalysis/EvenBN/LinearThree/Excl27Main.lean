@@ -80,7 +80,7 @@ theorem projTil_eq_one_of_actB_eq_one [Finite G] (w : WData d Vi q) {x : w.Nbar}
     intro y hy
     obtain ⟨x', rfl⟩ := exists_cW_eq w hy
     have h4 := cW_actB w n' x'
-    rw [hn'', hx, Module.End.one_apply] at h4
+    rw [hn'', hx, one_apply_eq_self] at h4
     calc cW w x' * n' = ((n' : G) * cW w x' * (n' : G)⁻¹) * n' := by rw [← h4]
       _ = n' * cW w x' := by group
   have h5 := w.projTil_projBar_eq_one hnC
@@ -263,7 +263,7 @@ theorem not_lieModel_PSL3 (hf : 3 ≤ f) (d : Datum A) {V₁ V₂ Vi : Subgroup 
   · exact fun h1' => hyb_ne (w.projTil_eq_one_of_actB_eq_one h1')
   · intro v
     refine ⟨actB w w.tbar v, ?_⟩
-    rw [← Module.End.mul_apply, ← map_mul, tbar_mul_self w, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, tbar_mul_self w, map_one, one_apply_eq_self]
   · have h6 : w.tbar * yb = yb ^ (r ^ a - 1) * w.tbar := by
       calc w.tbar * yb = (w.tbar * yb * w.tbar⁻¹) * w.tbar := by group
         _ = yb⁻¹ * w.tbar := by rw [hybt]

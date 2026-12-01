@@ -38,7 +38,7 @@ theorem exists_sl2_copy_of_perfect {K : Type*} [Field K] {X : Type*} [Group X]
   have hdet : ∀ x : X, ((ρ x : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K).det = 1 := by
     intro x
     have h := (MonoidHom.mem_ker (f := Matrix.GeneralLinearGroup.det.comp ρ)).mp
-      (Abelianization.commutator_subset_ker _ (Group.IsPerfect.mem_commutator (g := x)))
+      (Group.Abelianization.commutator_le_ker _ (Group.IsPerfect.mem_commutator (g := x)))
     have := congrArg Units.val h
     simpa using this
   let σ : X →* SL(2, K) :=

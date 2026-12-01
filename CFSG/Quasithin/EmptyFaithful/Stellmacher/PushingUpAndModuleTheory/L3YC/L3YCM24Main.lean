@@ -100,8 +100,8 @@ theorem mem_Kg_iff {g : G24} : g ∈ Kg ↔ ∃ h : g ∈ Z2, rho2 ⟨g, h⟩ = 
 
 theorem Kg_le_Z2 : Kg ≤ Z2 := fun _ hg => (mem_Kg_iff.mp hg).1
 
-theorem card_Kg [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] : Nat.card Kg = 10752 := by
-  rw [Kg, ← card_rho2.2]
+theorem card_Kg (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) : Nat.card Kg = 10752 := by
+  rw [Kg, ← (card_rho2 hM24Lat).2]
   exact (Nat.card_congr (rho2.ker.equivMapOfInjective Z2.subtype Z2.subtype_injective).toEquiv).symm
 
 theorem Z2_le_normalizer_Kg : Z2 ≤ Subgroup.normalizer (Kg : Set G24) := by
@@ -152,17 +152,17 @@ end Octads
 section Main
 
 
-theorem eq_Kg [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] {B : Subgroup G24} (hperf : ⁅B, B⁆ = B)
-    (hN : m24CtxE.S ≤ Subgroup.normalizer (B : Set G24)) (hcard : Nat.card B = 10752) :
+theorem eq_Kg (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) {B : Subgroup G24} (hperf : ⁅B, B⁆ = B)
+    (hN : (m24CtxE hM24Lat).S ≤ Subgroup.normalizer (B : Set G24)) (hcard : Nat.card B = 10752) :
     B = Kg := by
-  have hBZ6 : B ≤ Z6 := (sup_S_eq_Z6 hperf hN hcard) ▸ le_sup_left
-  have hBZ2 : B ≤ Z2 := hBZ6.trans Z6_le_Z2
+  have hBZ6 : B ≤ Z6 := (sup_S_eq_Z6 hM24Lat hperf hN hcard) ▸ le_sup_left
+  have hBZ2 : B ≤ Z2 := hBZ6.trans (Z6_le_Z2 hM24Lat)
   have hBA : B ≤ perfectCore Z2 := le_perfectCore_of_perfect hBZ2 hperf
   have : Group.IsSolvable (Equiv.Perm (Fin T2.length)) :=
     Equiv.Perm.isSolvable (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; decide)
   have hle : B ≤ Kg := fun b hb =>
     mem_Kg_iff.mpr ⟨hBZ2 hb, map_eq_one_of_mem_perfectCore rho2 (hBZ2 hb) (hBA hb)⟩
-  exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_Kg, hcard])
+  exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_Kg hM24Lat, hcard])
 
 theorem octad_fixed {b : G24} (hb : b ∈ Kg) : ∀ x ∈ T2, b • x = x := by
   intro x hx
@@ -214,12 +214,12 @@ theorem V6_fix_oct : ∀ v ∈ V6, ∀ x ∈ T2, v • x = x := by
   have : ∀ t ∈ V6T, ∀ x ∈ T2, actSet t x = x := by decide +kernel
   exact this _ hgT x hx
 
-theorem V6_le_Kg [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] : V6 ≤ Kg := fun v hv =>
-  mem_Kg_iff.mpr ⟨V6_le_Z6.trans Z6_le_Z2 hv,
+theorem V6_le_Kg (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) : V6 ≤ Kg := fun v hv =>
+  mem_Kg_iff.mpr ⟨V6_le_Z6.trans (Z6_le_Z2 hM24Lat) hv,
     listHom_eq_one_of_fix Z2 T2 T2_nodup Z2_inv _ (V6_fix_oct v hv)⟩
 
-theorem y6_mem_Kg [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] : y6 ∈ Kg := by
-  have hz : y6 ∈ Z2 := Z6_le_Z2 y6_mem
+theorem y6_mem_Kg (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) : y6 ∈ Kg := by
+  have hz : y6 ∈ Z2 := Z6_le_Z2 hM24Lat y6_mem
   refine mem_Kg_iff.mpr ⟨hz, ?_⟩
   have h7 : (rho2 ⟨y6, hz⟩) ^ 7 = 1 := by
     rw [← map_pow]
@@ -279,8 +279,8 @@ end Final
 section Native
 
 
-theorem m24_row14_native [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] {B : Subgroup G24} (hperf : ⁅B, B⁆ = B)
-    (hN : m24CtxE.S ≤ Subgroup.normalizer (B : Set G24))
+theorem m24_row14_native (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) {B : Subgroup G24} (hperf : ⁅B, B⁆ = B)
+    (hN : (m24CtxE hM24Lat).S ≤ Subgroup.normalizer (B : Set G24))
     (hext : IsExt ↥B (fun V _ => IsE2 6 V) (fun Y _ => IsPSL 3 2 1 Y)) :
     ∃ ω : G24, ω ∈ Subgroup.normalizer (B : Set G24) ∧ ω ^ 3 = 1 ∧
       (∀ b ∈ B, ∃ q ∈ (CFSG.pCore 2 ↥B).map B.subtype, ω * q * ω⁻¹ ≠ b * q * b⁻¹) ∧
@@ -293,9 +293,9 @@ theorem m24_row14_native [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] {B : Subg
   have hcardB : Nat.card B = 10752 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup V, hVcard,
       Stellmacher.PU.L3YC.card_L32 hVQ]
-  have hBK : B = Kg := eq_Kg hperf hN hcardB
-  have hBZ6 : B ≤ Z6 := (sup_S_eq_Z6 hperf hN hcardB) ▸ le_sup_left
-  have hVB : V6 ≤ B := hBK ▸ V6_le_Kg
+  have hBK : B = Kg := eq_Kg hM24Lat hperf hN hcardB
+  have hBZ6 : B ≤ Z6 := (sup_S_eq_Z6 hM24Lat hperf hN hcardB) ▸ le_sup_left
+  have hVB : V6 ≤ B := hBK ▸ V6_le_Kg hM24Lat
   have hP1 := V6_le_pCore hBZ6 hVB
   refine ⟨omega, hBK ▸ Z2_le_normalizer_Kg omega_mem, omega_pow_three, ?_, ?_⟩
   · intro b hb
@@ -316,7 +316,7 @@ theorem m24_row14_native [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] {B : Subg
       hVcard ▸ Subgroup.card_le_of_le hle
     have hPeq : V6.subgroupOf B = CFSG.pCore 2 ↥B :=
       Subgroup.eq_of_le_of_card_ge hP1 (by rw [hV6card]; exact hPcard)
-    have hy6 : y6 ∈ B := hBK ▸ y6_mem_Kg
+    have hy6 : y6 ∈ B := hBK ▸ y6_mem_Kg hM24Lat
     refine le_antisymm (Subgroup.commutator_le_left _ _) ?_
     rw [← hPeq]
     intro p hp

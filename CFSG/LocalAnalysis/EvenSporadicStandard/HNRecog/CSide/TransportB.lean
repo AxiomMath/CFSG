@@ -68,8 +68,8 @@ theorem cSideOmega_transport {V V' : Type} [AddCommGroup V] [Module (ZMod 2) V]
       rw [MulEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply] at hh
       rw [← hh, LinearEquiv.symm_apply_apply]
     have hmul : ω (σ (ψ.symm g') (a.symm v')) = σ (ψ.symm g') (ω (a.symm v')) := by
-      rw [← LinearEquiv.mul_apply, hcomm (ψ.symm g'), LinearEquiv.mul_apply]
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, Swap.transport_apply,
+      rw [← mul_apply_eq_comp, hcomm (ψ.symm g'), mul_apply_eq_comp]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, Swap.transport_apply,
       Swap.transport_apply, hσ, hmul, hψ (ψ.symm g') (ω (a.symm v')),
       MulEquiv.apply_symm_apply]
   · intro v'

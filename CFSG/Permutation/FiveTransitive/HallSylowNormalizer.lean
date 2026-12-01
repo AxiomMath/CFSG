@@ -192,8 +192,8 @@ private theorem exists_mem_normalizer_maps_fixedEmbedding
     rw [mul_smul]
     change (y : G) • (x • aX i) = bX i
     rw [show x • aX i = bX i by
-      simpa [Function.Embedding.smul_apply] using hxi]
-    simpa [Function.Embedding.smul_apply] using hyi
+      simpa [smul_apply] using hxi]
+    simpa [smul_apply] using hyi
 
 omit [Fintype X] in
 theorem exists_mem_normalizer_ambientSylow_maps

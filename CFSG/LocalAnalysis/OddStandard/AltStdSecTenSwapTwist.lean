@@ -15,7 +15,7 @@ variable {G : Type} [Group G] [Finite G] {z : G} {ι : Perm (Fin 10) →* G}
 omit [Finite G] in
 theorem ι_liftS8_mem_centralizer (ι : Perm (Fin 10) →* G) (ρ : Perm (Fin 8)) :
     ι (liftS8 ρ) ∈ centralizer ({ι τ₀} : Set G) := by
-  rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, liftS8_mul_τ₀]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, liftS8_mul_τ₀]
 
 section Centralizer
 

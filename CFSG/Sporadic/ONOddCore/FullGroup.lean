@@ -19,11 +19,13 @@ theorem centralizer_map_equiv {G G' : Type*} [Group G] [Group G'] (φ : G ≃* G
   simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨x, hx, rfl⟩
+    show φ x * φ a = φ a * φ x
     rw [← map_mul, hx, map_mul]
   · intro hy
     refine ⟨φ.symm y, ?_, by simp⟩
     apply φ.injective
-    simp only [map_mul, MulEquiv.apply_symm_apply, hy]
+    simp only [map_mul, MulEquiv.apply_symm_apply]
+    exact hy
 
 @[expose] def centralizerCongr {G G' : Type*} [Group G] [Group G'] (φ : G ≃* G') (a : G) :
     Subgroup.centralizer {a} ≃* Subgroup.centralizer {φ a} :=
@@ -37,7 +39,9 @@ theorem centralizer_subtype_map {G : Type*} [Group G] (H : Subgroup G) (a : H) :
     Subgroup.coe_subtype]
   constructor
   · rintro ⟨x, hx, rfl⟩
-    exact ⟨x.2, by rw [← Subgroup.coe_mul, hx, Subgroup.coe_mul]⟩
+    refine ⟨x.2, ?_⟩
+    show (x : G) * (a : G) = (a : G) * (x : G)
+    rw [← Subgroup.coe_mul, hx, Subgroup.coe_mul]
   · rintro ⟨hy, hya⟩
     exact ⟨⟨y, hy⟩, Subtype.ext hya, rfl⟩
 

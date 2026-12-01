@@ -92,11 +92,11 @@ theorem not_perfRes_le [Finite Γ] {B : Subgroup Γ} (hBX₁ : B ≤ X₁) (h : 
   have hBn : B ≤ AChief.nrm X₂ := hBX₁.trans (pair_le_nrm hP)
   rw [qimg_eq_of_sup_eq hP hBX₁ h]
   obtain ⟨n, hn, -⟩ := CFSG.exists_perfectResidual_eq_derivedSeries (G := ↥B)
-  have hle' : derivedSeries ↥B n ≤ X₂.subgroupOf B := by
+  have hle' : Subgroup.derivedSeries ↥B n ≤ X₂.subgroupOf B := by
     rw [← hn]
     exact Subgroup.map_le_iff_le_comap.mp hle
   refine ⟨n, ?_⟩
-  rw [← map_derivedSeries_eq (SolQuot.qres_surjective hBn) n, Subgroup.map_eq_bot_iff,
+  rw [← Subgroup.map_derivedSeries_eq (SolQuot.qres_surjective hBn) n, Subgroup.map_eq_bot_iff,
     SolQuot.ker_qres hBn]
   exact hle'
 
@@ -126,7 +126,7 @@ theorem not_isSolvableSection_of_mem_iPairs (hP : (X₁, X₂) ∈ iPairs A X) :
   have hX₁ : X₁ ≤ AChief.nrm X₂ :=
     pair_le_nrm (Y := X₂ ⊓ cenIn X (A : Set Γ)) (⟨hP, rfl⟩ : (X₁, X₂) ∈ iPairsY A X _)
   refine not_isSolvable_qimg_of_mem_iPairs hP ⟨n, ?_⟩
-  rw [← map_derivedSeries_eq (SolQuot.qres_surjective hX₁) n, Subgroup.map_eq_bot_iff,
+  rw [← Subgroup.map_derivedSeries_eq (SolQuot.qres_surjective hX₁) n, Subgroup.map_eq_bot_iff,
     SolQuot.ker_qres hX₁]
   exact hn
 

@@ -105,7 +105,7 @@ theorem q3n_false_split {G : Type} [Group G] [Finite G] {n : ℕ}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hv4 : (Nat.card ↥(S.U.subgroupOf Mg)).factorization 2 = 2 := by
     rw [hUcard, Nat.factorization_def _ Nat.prime_two]
-    have := padicValNat.prime_pow (p := 2) 2
+    have := Nat.multiplicity_prime_pow (p := 2) 2
     simpa using this
   rw [hv4, hdfb] at hdvd
   have hK₁le := S.K₁_le_centralizer_z

@@ -1579,6 +1579,7 @@ private def l2cr_ofs_N (m : ℕ) : ℕ :=
 private theorem l2cr_ofs_N_val (m : ℕ) (hm : m ≠ 0) :
     padicValNat 3 (l2cr_ofs_N m) = 2 + 2 * padicValNat 3 m := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  simp only [Nat.padicValNat_def]
   have hm2 : 2 ≤ 2 ^ m := by
     calc 2 = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) (Nat.one_le_iff_ne_zero.mpr hm)
@@ -1594,41 +1595,42 @@ private theorem l2cr_ofs_N_val (m : ℕ) (hm : m ≠ 0) :
     rw [← pow_mul, show (4 : ℕ) = 2 ^ 2 by norm_num, ← pow_mul, mul_comm m 2]
   have hquad : (2 ^ m) ^ 4 = 16 ^ m := by
     rw [← pow_mul, show (16 : ℕ) = 2 ^ 4 by norm_num, ← pow_mul, mul_comm m 4]
-  have hvA : padicValNat 3 ((2 ^ m) ^ 4) = 0 := by
-    rw [padicValNat.pow, padicValNat.pow,
-      padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2)]
+  have hvA : multiplicity 3 ((2 ^ m) ^ 4) = 0 := by
+    rw [Nat.multiplicity_pow, Nat.multiplicity_pow,
+      multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2)]
     ring
-  have hLTE4 : padicValNat 3 ((2 ^ m) ^ 2 - 1) = 1 + padicValNat 3 m := by
+  have hLTE4 : multiplicity 3 ((2 ^ m) ^ 2 - 1) = 1 + multiplicity 3 m := by
     rw [hsq]
-    have h := padicValNat.pow_sub_pow (p := 3) (by decide : Odd 3) (by norm_num : 1 < 4)
+    have h := Nat.multiplicity_pow_sub_pow (p := 3) (by decide : Odd 3) (by norm_num : 1 < 4)
       (by norm_num : 3 ∣ 4 - 1) (by norm_num : ¬ 3 ∣ 4) (n := m) hm
-    rwa [one_pow, show 4 - 1 = 3 by norm_num, padicValNat.self (by norm_num : 1 < 3)] at h
-  have hLTE16 : padicValNat 3 ((2 ^ m) ^ 4 - 1) = 1 + padicValNat 3 m := by
+    rwa [one_pow, show 4 - 1 = 3 by norm_num, Nat.multiplicity_self (by norm_num : 1 < 3)] at h
+  have hLTE16 : multiplicity 3 ((2 ^ m) ^ 4 - 1) = 1 + multiplicity 3 m := by
     rw [hquad]
-    have h := padicValNat.pow_sub_pow (p := 3) (by decide : Odd 3) (by norm_num : 1 < 16)
+    have h := Nat.multiplicity_pow_sub_pow (p := 3) (by decide : Odd 3) (by norm_num : 1 < 16)
       (by norm_num : 3 ∣ 16 - 1) (by norm_num : ¬ 3 ∣ 16) (n := m) hm
     rw [one_pow, show 16 - 1 = 15 by norm_num, show (15 : ℕ) = 3 * 5 by norm_num,
-      padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.self (by norm_num : 1 < 3),
-      padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 5), add_zero] at h
+      Nat.multiplicity_mul (by norm_num) (by norm_num),
+      Nat.multiplicity_self (by norm_num : 1 < 3),
+      multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 5), add_zero] at h
     exact h
-  rw [l2cr_ofs_N, padicValNat.mul hA (mul_ne_zero hB hC), padicValNat.mul hB hC,
+  rw [l2cr_ofs_N, Nat.multiplicity_mul hA (mul_ne_zero hB hC), Nat.multiplicity_mul hB hC,
     hvA, hLTE4, hLTE16]
   ring
 
 private theorem l2cr_ofs_padicValNat_div {p n : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) (hn : n ≠ 0)
     (hdvd : p ∣ n) : padicValNat 3 (n / p) = padicValNat 3 n := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  simp only [Nat.padicValNat_def]
   have hp_le : p ≤ n := Nat.le_of_dvd (Nat.pos_of_ne_zero hn) hdvd
   have hnp : n / p ≠ 0 := (Nat.div_pos hp_le hp.pos).ne'
   have h : n / p * p = n := Nat.div_mul_cancel hdvd
-  have hp0 : padicValNat 3 p = 0 :=
-    padicValNat.eq_zero_of_not_dvd
+  have hp0 : multiplicity 3 p = 0 :=
+    multiplicity_eq_zero_of_not_dvd
       (fun h3 => hp3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp h3).symm)
-  calc padicValNat 3 (n / p)
-      = padicValNat 3 (n / p) + padicValNat 3 p := by rw [hp0, add_zero]
-    _ = padicValNat 3 (n / p * p) := by rw [padicValNat.mul hnp hp.pos.ne']
-    _ = padicValNat 3 n := by rw [h]
+  calc multiplicity 3 (n / p)
+      = multiplicity 3 (n / p) + multiplicity 3 p := by rw [hp0, add_zero]
+    _ = multiplicity 3 (n / p * p) := by rw [Nat.multiplicity_mul hnp hp.pos.ne']
+    _ = multiplicity 3 n := by rw [h]
 
 private theorem l2cr_ofs_N_factorization {p n : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) (hn : n ≠ 0)
     (hdvd : p ∣ n) :
@@ -1636,8 +1638,9 @@ private theorem l2cr_ofs_N_factorization {p n : ℕ} (hp : p.Prime) (hp3 : p ≠
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hp_le : p ≤ n := Nat.le_of_dvd (Nat.pos_of_ne_zero hn) hdvd
   have hnp : n / p ≠ 0 := (Nat.div_pos hp_le hp.pos).ne'
-  rw [Nat.factorization_def _ Nat.prime_three, Nat.factorization_def _ Nat.prime_three,
-    l2cr_ofs_N_val n hn, l2cr_ofs_N_val (n / p) hnp,
+  rw [Nat.factorization_def _ Nat.prime_three, Nat.factorization_def _ Nat.prime_three]
+  simp only [← Nat.padicValNat_def]
+  rw [l2cr_ofs_N_val n hn, l2cr_ofs_N_val (n / p) hnp,
     l2cr_ofs_padicValNat_div hp hp3 hn hdvd]
 
 private theorem l2cr_ofs_card_proj {L : Type} [Field L] [Finite L] {m : ℕ}
@@ -1791,10 +1794,10 @@ private theorem l2cr_ofg_lte4 (m : ℕ) (hm : m ≠ 0) :
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hodd : Odd 3 := by decide
   rw [Nat.factorization_def _ Nat.prime_three]
-  have h := padicValNat.pow_sub_pow (p := 3) (x := 4) (y := 1) hodd (by norm_num) (by norm_num)
+  have h := Nat.multiplicity_pow_sub_pow (p := 3) (x := 4) (y := 1) hodd (by norm_num) (by norm_num)
       (by norm_num) hm
   simp only [one_pow] at h
-  rw [show (4:ℕ) - 1 = 3 by norm_num, padicValNat_self] at h
+  rw [show (4:ℕ) - 1 = 3 by norm_num, Nat.multiplicity_self (by norm_num : 1 < 3)] at h
   rw [← Nat.factorization_def m Nat.prime_three] at h
   exact h
 
@@ -2541,7 +2544,7 @@ private theorem l2cr_su5t_mem_scalars_of_coord {m : ℕ} {K : Type} [Field K]
       · fin_cases i
         all_goals simp [torusEntries]
       · fin_cases k
-        all_goals simp [torusEntries]
+        simp [torusEntries]
       · fin_cases i
         all_goals simp [torusEntries, hcb]
     change ((g : GL (HypIndex 2 1) K) : Matrix (HypIndex 2 1) (HypIndex 2 1) K) =

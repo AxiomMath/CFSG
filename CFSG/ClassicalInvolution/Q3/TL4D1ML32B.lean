@@ -28,7 +28,7 @@ theorem lpermHom_injective : Function.Injective lpermHom := by
   have := congrFun (hcol k) r
   rw [mulVec_single_one] at this
   show A.1 r k = (1 : Matrix (Fin 3) (Fin 3) (ZMod 2)) r k
-  exact this.trans (by rw [Pi.single_apply, one_apply])
+  exact this.trans (by rw [Pi.single_apply, Matrix.one_apply])
 
 theorem exists_lpermHom_eq {σ : Equiv.Perm (Fin 7)} (hσ : σ ∈ l32) :
     ∃ A : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2), lpermHom A = σ := by

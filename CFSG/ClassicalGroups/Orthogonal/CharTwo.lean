@@ -135,14 +135,14 @@ theorem exists_mem_elementaryGroup_fix_succ (hQ : (polarBilin Q).Nondegenerate) 
         sub_zero, mul_zero]
   refine ⟨b₂ * b₁, mul_mem (eichler_mem_elementaryGroup Q _ _) hb₁, fun i hi => ?_⟩
   rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hi | rfl
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-      LinearEquiv.mul_apply, (hfix i hi).1, (hfix i hi).2,
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp,
+      mul_apply_eq_comp, (hfix i hi).1, (hfix i hi).2,
       hb₁fix _ fun w hw => hperp i hi _ (Or.inl rfl) w hw,
       hb₁fix _ fun w hw => hperp i hi _ (Or.inr rfl) w hw, hb₂fix i hi _ (Or.inl rfl),
       hb₂fix i hi _ (Or.inr rfl)]
     exact ⟨rfl, rfl⟩
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-      LinearEquiv.mul_apply, hb₁x, ← hy, hb₂y, hb₂, eichler_apply_self]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp,
+      mul_apply_eq_comp, hb₁x, ← hy, hb₂y, hb₂, eichler_apply_self]
     exact ⟨rfl, rfl⟩
 
 include hP in
@@ -215,9 +215,9 @@ theorem mem_closure_reflect_of_fix_all {h : V ≃ₗ[K] V}
       exact neg_eq_self_of_two_eq_zero h2 x
   set h' := ρ₁ * h with hh'
   have hh'O : h' ∈ TauCeti.QuadraticMap.orthogonalGroup Q := mul_mem hρ₁O hh
-  have hh'x : h' x = x := by rw [hh', LinearEquiv.mul_apply, ← hy, hρ₁y]
+  have hh'x : h' x = x := by rw [hh', mul_apply_eq_comp, ← hy, hρ₁y]
   have hh'fix : ∀ i < r, h' (P i).e = (P i).e ∧ h' (P i).f = (P i).f := fun i hi => by
-    rw [hh', LinearEquiv.mul_apply, LinearEquiv.mul_apply, (hfix i hi).1, (hfix i hi).2]
+    rw [hh', mul_apply_eq_comp, mul_apply_eq_comp, (hfix i hi).1, (hfix i hi).2]
     exact hρ₁fix i hi
   have hAnd : PolarNondegOn Q A := polarNondegOn_tailSpace hP hQ le_rfl
   obtain ⟨t₀, ht₀A, ht₀⟩ := hAnd.exists_polar_ne_zero hxA hx0
@@ -255,12 +255,12 @@ theorem mem_closure_reflect_of_fix_all {h : V ≃ₗ[K] V}
       have hsx : reflect Q x * h' = 1 := by
         apply hone
         · intro i hi
-          rw [LinearEquiv.mul_apply (reflect Q x) h', LinearEquiv.mul_apply (reflect Q x) h',
+          rw [mul_apply_eq_comp (reflect Q x) h', mul_apply_eq_comp (reflect Q x) h',
             (hh'fix i hi).1, (hh'fix i hi).2]
           exact hreflfix x hxA i hi
-        · rw [LinearEquiv.mul_apply (reflect Q x) h', hh'x, reflect_apply hQx,
+        · rw [mul_apply_eq_comp (reflect Q x) h', hh'x, reflect_apply hQx,
             polar_self_eq_two_mul, h2, zero_mul, zero_div, zero_smul, sub_zero]
-        · rw [LinearEquiv.mul_apply (reflect Q x) h', hα, map_add, map_smul, reflect_apply hQx,
+        · rw [mul_apply_eq_comp (reflect Q x) h', hα, map_add, map_smul, reflect_apply hQx,
             polar_self_eq_two_mul, h2, zero_mul, zero_div, zero_smul, sub_zero, reflect_apply hQx,
             hxt, hαx, one_div]
           abel
@@ -346,8 +346,8 @@ theorem exists_mem_closure_reflect_fix_all (hr : 1 ≤ r) {k : V ≃ₗ[K] V}
       refine ⟨reflect Q ((P m).e + (P m).f) * reflect Q (y + (P m).f),
         R.mul_mem (reflect_mem_closure _) (reflect_mem_closure _),
         mul_mem (reflect_mem_orthogonalGroup Q _) (reflect_mem_orthogonalGroup Q _),
-        by rw [LinearEquiv.mul_apply, h1, h2'], fun i hi => ?_⟩
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, (hreflfix _ hv₁U i hi).1,
+        by rw [mul_apply_eq_comp, h1, h2'], fun i hi => ?_⟩
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, (hreflfix _ hv₁U i hi).1,
         (hreflfix _ hv₁U i hi).2, (hreflfix _ hv₂U i hi).1, (hreflfix _ hv₂U i hi).2]
       exact ⟨rfl, rfl⟩
     · have hQv : Q ((P m).e + y) = polar Q y (P m).e := by
@@ -362,9 +362,9 @@ theorem exists_mem_closure_reflect_fix_all (hr : 1 ≤ r) {k : V ≃ₗ[K] V}
       exact neg_eq_self_of_two_eq_zero h2 _
   set h₁ := ρ₁ * k with hh₁
   have hh₁O : h₁ ∈ TauCeti.QuadraticMap.orthogonalGroup Q := mul_mem hρ₁O hk
-  have hh₁e : h₁ (P m).e = (P m).e := by rw [hh₁, LinearEquiv.mul_apply, ← hy, hρ₁y]
+  have hh₁e : h₁ (P m).e = (P m).e := by rw [hh₁, mul_apply_eq_comp, ← hy, hρ₁y]
   have hh₁fix : ∀ i < m, h₁ (P i).e = (P i).e ∧ h₁ (P i).f = (P i).f := fun i hi => by
-    rw [hh₁, LinearEquiv.mul_apply, LinearEquiv.mul_apply, (hfix i hi).1, (hfix i hi).2]
+    rw [hh₁, mul_apply_eq_comp, mul_apply_eq_comp, (hfix i hi).1, (hfix i hi).2]
     exact hρ₁fix i hi
   set z := h₁ (P m).f with hz
   have hzU : z ∈ U := apply_mem_tailSpace hh₁O hh₁fix hfU
@@ -405,10 +405,10 @@ theorem exists_mem_closure_reflect_fix_all (hr : 1 ≤ r) {k : V ≃ₗ[K] V}
   refine ⟨ρ₂ * ρ₁, R.mul_mem hρ₂ hρ₁, mul_mem hρ₂O hρ₁O, fun i hi => ?_⟩
   rw [mul_assoc, ← hh₁]
   rcases Nat.lt_succ_iff_lt_or_eq.mp (show i < m + 1 by omega) with hi' | hi'
-  · rw [LinearEquiv.mul_apply ρ₂ h₁, LinearEquiv.mul_apply ρ₂ h₁, (hh₁fix i hi').1,
+  · rw [mul_apply_eq_comp ρ₂ h₁, mul_apply_eq_comp ρ₂ h₁, (hh₁fix i hi').1,
       (hh₁fix i hi').2]
     exact hρ₂fix i hi'
-  · rw [hi', LinearEquiv.mul_apply ρ₂ h₁, LinearEquiv.mul_apply ρ₂ h₁, hh₁e, ← hz, hρ₂e, hρ₂z]
+  · rw [hi', mul_apply_eq_comp ρ₂ h₁, mul_apply_eq_comp ρ₂ h₁, hh₁e, ← hz, hρ₂e, hρ₂z]
     exact ⟨rfl, rfl⟩
 
 include hP hQ h2 hA hA' in

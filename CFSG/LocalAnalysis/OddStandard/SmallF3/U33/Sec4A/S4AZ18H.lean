@@ -35,7 +35,7 @@ theorem z18_exp4_aut {Y : Type} [Group Y] [Finite Y] (hcomm : ∀ a b : Y, a * b
     | zero => intro y; simp [f]
     | succ n ih =>
       intro y
-      rw [pow_succ, Module.End.mul_apply, hf, ih, pow_succ, MulAut.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp, hf, ih, pow_succ, MulAut.mul_apply]
   have hfpow : f ^ (2 ^ k) = 1 := by
     refine LinearMap.ext fun x => ?_
     have h := hpow (2 ^ k) x.toMul
@@ -76,7 +76,7 @@ theorem z18_exp4_aut {Y : Type} [Group Y] [Finite Y] (hcomm : ∀ a b : Y, a * b
         exact zero_add 1
   refine MulEquiv.ext fun y => ?_
   have h1 := congrArg (fun g : Module.End (ZMod 2) V => g (Additive.ofMul y)) hf4
-  simp only [Module.End.one_apply] at h1
+  simp only [one_apply_eq_self] at h1
   rw [hpow 4 y] at h1
   exact Additive.ofMul.injective h1
 

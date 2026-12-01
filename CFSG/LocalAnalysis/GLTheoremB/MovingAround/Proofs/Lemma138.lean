@@ -162,7 +162,7 @@ theorem core_isComponent
   obtain ⟨⟨w, hwW⟩, hw1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hWne
   have hw1' : w ≠ 1 := fun h => hw1 (Subtype.ext h)
   have hKY : K ≤ Y :=
-    le_of_simple_inf hKs (fun k _ x hx => Subgroup.Normal.conj_mem hYn x hx k)
+    le_of_simple_inf hKs (fun k _ x hx => hYn.conj_mem x hx k)
       (hWK hwW) (hWY hwW) hw1'
   have hWX : W ≤ ⨆ g ∈ Y, GLBConj g W := by
     have h1 := le_iSup₂ (f := fun g (_ : g ∈ Y) => GLBConj g W) (1 : Q) Y.one_mem

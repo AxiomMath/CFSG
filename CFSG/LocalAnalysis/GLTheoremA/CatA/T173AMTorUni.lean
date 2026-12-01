@@ -714,13 +714,13 @@ private noncomputable def restrictHom {d : ℕ} {F : Type} [Field F]
     intro v
     apply Subtype.ext
     rw [restrictEquiv_apply]
-    simp only [Subgroup.coe_one, Units.val_one, Matrix.one_mulVec, LinearEquiv.coe_one]
+    simp only [Subgroup.coe_one, Units.val_one, Matrix.one_mulVec, FunLike.coe_one_eq_id]
     rfl
   map_mul' A B := by
     apply LinearEquiv.ext
     intro v
     apply Subtype.ext
-    rw [LinearEquiv.mul_apply, restrictEquiv_apply, restrictEquiv_apply, restrictEquiv_apply]
+    rw [mul_apply_eq_comp, restrictEquiv_apply, restrictEquiv_apply, restrictEquiv_apply]
     rw [Subgroup.coe_mul, Units.val_mul]
     exact (Matrix.mulVec_mulVec (v : Fin d → F)
       (((A : ↥G) : GL (Fin d) F) : Matrix (Fin d) (Fin d) F)

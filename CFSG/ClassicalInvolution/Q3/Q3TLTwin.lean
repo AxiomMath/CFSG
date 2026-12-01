@@ -31,10 +31,12 @@ theorem map_centralizer_eq {T : Subgroup Y} {P : Type*} [Group P] (e : T ≃* P)
   constructor
   · rintro ⟨p, hp, rfl⟩
     refine ⟨(e.symm p).2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
+    change (e.symm p : Y) * z = z * (e.symm p : Y)
     have h1 := congrArg (fun q => (e.symm q : Y)) (Subgroup.mem_centralizer_singleton_iff.mp hp)
     simpa using h1
   · rintro ⟨hyT, hyz⟩
     refine ⟨e ⟨y, hyT⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_, by simp⟩
+    change e ⟨y, hyT⟩ * e ⟨z, hzT⟩ = e ⟨z, hzT⟩ * e ⟨y, hyT⟩
     rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hyz)

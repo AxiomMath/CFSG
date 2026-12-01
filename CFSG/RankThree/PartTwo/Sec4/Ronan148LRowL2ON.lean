@@ -17,7 +17,9 @@ open CFSG.Assembly.RankThreeEven (projSU)
 theorem two_pow_nine_dvd_card_projSU {m : ℕ} (hm3 : 3 ≤ m) :
     2 ^ 9 ∣ Nat.card (projSU 3 2 m) := by
   have hU := padicValNat_card_projSU (by omega : 1 ≤ m)
-  have h2 : 2 ^ (3 * m) ∣ Nat.card (projSU 3 2 m) := hU ▸ pow_padicValNat_dvd
+  have h2 : 2 ^ (3 * m) ∣ Nat.card (projSU 3 2 m) := by
+    rw [← hU, Nat.padicValNat_def]
+    exact pow_multiplicity_dvd 2 _
   exact (pow_dvd_pow 2 (by omega)).trans h2
 
 section L2
@@ -186,7 +188,7 @@ theorem rowU3_ON {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup S)
     [Group.IsPerfect Y] (_hsub : (Y.subgroupOf (Sec4.autFix σ)).IsSubnormal) {m : ℕ}
     (hmo : Odd m) (hm1 : 1 < m) (π : Y →* projSU 3 2 m) (hπ : Function.Surjective π)
     (_hker : Nat.Coprime (Nat.card π.ker) 3) : False := by
-  have := hs
+  have _hs' : IsSimpleGroup S := hs
   have hZ := RonanK429H.center_eq_bot_of_simple_nonab hna
   have hout := RonanK429H.not_three_dvd_outer_of_mulEquiv eS inputs47Core_outON
   obtain ⟨s, rfl⟩ := cubeInner_of_not_three_dvd_card_outer hout σ hσ3

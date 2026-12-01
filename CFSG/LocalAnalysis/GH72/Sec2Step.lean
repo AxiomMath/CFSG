@@ -85,7 +85,7 @@ theorem commutator_sup_le_of_abelian {S T U W : Subgroup G} (hS : U ≤ normaliz
     exact hW b (hle j hb) a (hle i ha)
   have h := iSup_commutator_eq_of_commute (H := fun b : Bool => cond b S T) (K := U)
     (fun b => by cases b <;> assumption) hcomm
-  simp only [iSup_bool_eq, _root_.Bool.cond_true, Bool.cond_false] at h
+  simp only [iSup_bool_eq, Bool.cond_true, Bool.cond_false] at h
   exact h.le
 
 theorem isKleinFour_map {Z₀ : Subgroup A₀} (hZ : IsKleinFour Z₀) {ι : A₀ →* G}
@@ -441,19 +441,19 @@ variable {G : Type*} [Group G]
 private theorem exists_pCore_ne_bot {M : Type*} [Group M] [Finite M] [Group.IsSolvable M]
     (hM : (⊤ : Subgroup M) ≠ ⊥) : ∃ p : ℕ, p.Prime ∧ pCore p M ≠ ⊥ := by
   classical
-  have hex : ∃ n, derivedSeries M n = ⊥ := Group.IsSolvable.solvable
-  have hk : derivedSeries M (Nat.find hex) = ⊥ := Nat.find_spec hex
+  have hex : ∃ n, Subgroup.derivedSeries M n = ⊥ := Group.IsSolvable.solvable
+  have hk : Subgroup.derivedSeries M (Nat.find hex) = ⊥ := Nat.find_spec hex
   have hk0 : Nat.find hex ≠ 0 := by
     intro h0
-    rw [h0, derivedSeries_zero] at hk
+    rw [h0, Subgroup.derivedSeries_zero] at hk
     exact hM hk
   obtain ⟨m, hm⟩ : ∃ m, Nat.find hex = m + 1 := Nat.exists_eq_succ_of_ne_zero hk0
-  set D : Subgroup M := derivedSeries M m with hD
+  set D : Subgroup M := Subgroup.derivedSeries M m with hD
   have hD1 : D ≠ ⊥ := Nat.find_min hex (by omega)
   have hDab : ∀ a ∈ D, ∀ b ∈ D, a * b = b * a := by
     intro a ha b hb
     have h := commutator_mem_commutator ha hb
-    rw [← derivedSeries_succ, ← hm, hk, mem_bot] at h
+    rw [← Subgroup.derivedSeries_succ, ← hm, hk, mem_bot] at h
     exact commutatorElement_eq_one_iff_mul_comm.mp h
   have hcard : Nat.card D ≠ 1 := fun h => hD1 (card_eq_one.mp h)
   obtain ⟨p, hp, hpD⟩ := Nat.exists_prime_and_dvd hcard
@@ -468,7 +468,7 @@ private theorem exists_pCore_ne_bot {M : Type*} [Group M] [Finite M] [Group.IsSo
     rw [e]
     exact hn⟩
   have : (S : Subgroup D).Characteristic := Sylow.characteristic_of_normal S hSn
-  have : D.Normal := derivedSeries_normal M m
+  have : D.Normal := Subgroup.derivedSeries_normal M m
   have hSnM : ((S : Subgroup D).map D.subtype).Normal := inferInstance
   have hle : (S : Subgroup D).map D.subtype ≤ pCore p M := le_sSup ⟨hSnM, S.isPGroup.map _⟩
   refine ⟨p, hp, fun h => S.ne_bot_of_dvd_card hpD ?_⟩

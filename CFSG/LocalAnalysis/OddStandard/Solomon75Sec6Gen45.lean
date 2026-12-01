@@ -160,9 +160,9 @@ theorem exists_pair_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
   rw [eq_top_iff, ← hgen', closure_le]
   rintro _ (rfl | rfl)
   · refine mem_sup_left (mem_centralizer_singleton_iff.2 ?_)
-    rw [← map_mul, ← map_mul, hz]
+    rw [commute_iff_eq, ← map_mul, ← map_mul, hz]
   · refine mem_sup_right (mem_centralizer_singleton_iff.2 ?_)
-    rw [← map_mul, ← map_mul, hw]
+    rw [commute_iff_eq, ← map_mul, ← map_mul, hw]
 
 theorem sup_centralizer_eq_top_of_conj {X : Type*} [Group X] {x y a b g : X}
     (hx : g * x * g⁻¹ = a) (hy : g * y * g⁻¹ = b)
@@ -324,19 +324,22 @@ section Ly
 open CFSG.Sporadic.Ly CFSG.Sporadic.Ly.Gen
 open CFSG.Sporadic.Ly.Native (matA matB)
 open CFSG.Sporadic.He.Native (toMat toMat_apply toMat_mulM toMat_idM toMat_powM mulM powM idM)
+open Certificates.certificate3085 (lySeed)
 
-theorem mat_pow (g : J) (k : ℕ) : mat (g ^ k) = mat g ^ k := by
+theorem mat_pow (g : J lySeed) (k : ℕ) : mat lySeed (g ^ k) = mat lySeed g ^ k := by
   induction k with
-  | zero => rw [pow_zero, pow_zero, mat_one]
-  | succ k ih => rw [pow_succ, pow_succ, mat_mul, ih]
+  | zero => rw [pow_zero, pow_zero, mat_one lySeed]
+  | succ k ih => rw [pow_succ, pow_succ, mat_mul lySeed, ih]
 
-theorem b_inv_eq : b⁻¹ = b ^ 4 := by
-  have h5 : b ^ 5 = 1 := mat_injective (by rw [mat_pow, mat_b, mB_pow, mat_one])
+theorem b_inv_eq : (b lySeed)⁻¹ = b lySeed ^ 4 := by
+  have h5 : b lySeed ^ 5 = 1 :=
+    mat_injective lySeed (by rw [mat_pow, mat_b, mB_pow lySeed, mat_one])
   rw [inv_eq_iff_mul_eq_one, ← pow_succ']
   exact h5
 
 theorem mat_genG (z : ℤ) :
-    mat (genG z) = toMat 5 111 (Gen45.letterM matA matB (powM 5 111 matB 4) z) := by
+    mat lySeed (genG lySeed z) =
+      toMat 5 111 (Gen45.letterM matA matB (powM 5 111 matB 4) z) := by
   unfold genG Gen45.letterM
   by_cases h1 : z = 1
   · rw [ite_eq_left h1, ite_eq_left (Or.inl h1), mat_a, toMat_matA]
@@ -355,15 +358,18 @@ theorem wordM_cons (A B Bi : Array (Array ℕ)) (z : ℤ) (w : List ℤ) :
   simp only [Gen45.wordM, List.foldr_cons]
 
 theorem mat_wordG (w : List ℤ) :
-    mat (wordG genG w) = toMat 5 111 (Gen45.wordM matA matB (powM 5 111 matB 4) w) := by
+    mat lySeed (wordG (genG lySeed) w) =
+      toMat 5 111 (Gen45.wordM matA matB (powM 5 111 matB 4) w) := by
   induction w with
-  | nil => rw [wordM_nil, toMat_idM, show wordG genG [] = 1 by simp [wordG], mat_one]
+  | nil =>
+    rw [wordM_nil, toMat_idM, show wordG (genG lySeed) [] = 1 by simp [wordG], mat_one lySeed]
   | cons z w ih =>
-    rw [show wordG genG (z :: w) = genG z * wordG genG w by simp [wordG], wordM_cons, mat_mul,
-      ih, mat_genG, toMat_mulM]
+    rw [show wordG (genG lySeed) (z :: w) = genG lySeed z * wordG (genG lySeed) w by
+        simp [wordG],
+      wordM_cons, mat_mul lySeed, ih, mat_genG, toMat_mulM]
 
 theorem genGs_five (hall : ∀ z ∈ genWords[5]!, z.natAbs ≤ 2) :
-    genGs 5 = wordG genG genWords[5]! := by
+    genGs 5 = wordG (genG lySeed) genWords[5]! := by
   unfold genGs
   rw [slpG_eq]
   unfold wordG
@@ -385,8 +391,8 @@ theorem toMat_ne_one_of_mod {X : Array (Array ℕ)} {i j : ℕ} (hi : i < 111) (
   exact h e'
 
 theorem ly_pair_gen :
-    ∃ a b z w : ↥J, orderOf a = 2 ∧ orderOf b = 2 ∧ a ≠ b ∧ a * b = b * a ∧
-      a * z = z * a ∧ b * w = w * b ∧ Subgroup.closure ({z, w} : Set ↥J) = ⊤ := by
+    ∃ a b z w : ↥(J lySeed), orderOf a = 2 ∧ orderOf b = 2 ∧ a ≠ b ∧ a * b = b * a ∧
+      a * z = z * a ∧ b * w = w * b ∧ Subgroup.closure ({z, w} : Set ↥(J lySeed)) = ⊤ := by
   have h : Gen45.bCertificate () = true := Certificates.certificate36500
   simp only [Gen45.bCertificate, Gen45.bCheck, Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq,
     and_assoc] at h
@@ -397,29 +403,29 @@ theorem ly_pair_gen :
   have hall' : ∀ z ∈ genWords[5]!, z.natAbs ≤ 2 := by
     intro z hz
     simpa using (List.all_eq_true.1 hall) z hz
-  have hmatT : mat (genGs 5) = toMat 5 111 T := by rw [genGs_five hall', mat_wordG]
-  have hmatB : mat ((a * genGs 5) ^ 3) = toMat 5 111 D := by
+  have hmatT : mat lySeed (genGs 5) = toMat 5 111 T := by rw [genGs_five hall', mat_wordG]
+  have hmatB : mat lySeed ((a lySeed * genGs 5) ^ 3) = toMat 5 111 D := by
     rw [mat_pow, mat_mul, mat_a, hmatT, hD, toMat_powM, toMat_mulM, toMat_matA]
-  have hb2 : (a * genGs 5) ^ 3 * (a * genGs 5) ^ 3 = 1 :=
-    mat_injective (by rw [mat_mul, hmatB, ← toMat_mulM, hD2, toMat_idM, mat_one])
-  have hb1 : (a * genGs 5) ^ 3 ≠ 1 := by
+  have hb2 : (a lySeed * genGs 5) ^ 3 * (a lySeed * genGs 5) ^ 3 = 1 :=
+    mat_injective lySeed (by rw [mat_mul, hmatB, ← toMat_mulM, hD2, toMat_idM, mat_one])
+  have hb1 : (a lySeed * genGs 5) ^ 3 ≠ 1 := by
     intro h1
     refine toMat_ne_one_of_mod (X := D) (i := 0) (j := 2) (by norm_num) (by norm_num)
       (by norm_num) hD02 ?_
-    calc toMat 5 111 D = mat ((a * genGs 5) ^ 3) := hmatB.symm
-      _ = mat 1 := by rw [h1]
-      _ = 1 := mat_one
-  refine ⟨a, (a * genGs 5) ^ 3, genGs 4, genGs 5, orderOf_a,
+    calc toMat 5 111 D = mat lySeed ((a lySeed * genGs 5) ^ 3) := hmatB.symm
+      _ = mat lySeed 1 := by rw [h1]
+      _ = 1 := mat_one lySeed
+  refine ⟨a lySeed, (a lySeed * genGs 5) ^ 3, genGs 4, genGs 5, orderOf_a,
     orderOf_eq_prime (by rw [sq]; exact hb2) hb1, ?_, ?_, gen_a_z hF, ?_, closure_gen_zt hF⟩
   · intro hab
     refine toMat_ne_of_mod (X := D) (Y := matA) (i := 0) (j := 0) (by norm_num) (by norm_num)
       hD00 ?_
-    calc toMat 5 111 D = mat ((a * genGs 5) ^ 3) := hmatB.symm
-      _ = mat a := by rw [← hab]
+    calc toMat 5 111 D = mat lySeed ((a lySeed * genGs 5) ^ 3) := hmatB.symm
+      _ = mat lySeed (a lySeed) := by rw [← hab]
       _ = toMat 5 111 matA := by rw [mat_a, toMat_matA]
-  · refine mat_injective ?_
+  · refine mat_injective lySeed ?_
     rw [mat_mul, mat_mul, mat_a, hmatB, ← toMat_matA, ← toMat_mulM, ← toMat_mulM, hAD]
-  · refine (mat_injective ?_).symm
+  · refine (mat_injective lySeed ?_).symm
     rw [mat_mul, mat_mul, hmatT, hmatB, ← toMat_mulM, ← toMat_mulM, hTD]
 
 end Ly
@@ -429,6 +435,7 @@ end Sec6Gen45
 section Ly
 
 open Sec6Gen45
+open Certificates.certificate3085 (lySeed)
 
 theorem ly_sup_centralizer_eq_top
     {G : Type} [Group G] [Finite G]
@@ -437,8 +444,8 @@ theorem ly_sup_centralizer_eq_top
     centralizer ({x} : Set G) ⊔ centralizer ({y} : Set G) = ⊤ := by
   obtain ⟨a, b, z, w, ha, hb, hab, hcab, hz, hw, hgen⟩ := ly_pair_gen
   obtain ⟨a', b', ha', hb', hab', hcab', htop⟩ :=
-    exists_pair_of_mulEquiv (X := G) (Y := ↥Sporadic.Ly.J) (by exact e.trans Sporadic.Ly.lyEquivJ)
-      ha hb hab hcab hz hw hgen
+    exists_pair_of_mulEquiv (X := G) (Y := ↥(Sporadic.Ly.J lySeed))
+      (by exact e.trans (Sporadic.Ly.lyEquivJ lySeed)) ha hb hab hcab hz hw hgen
   have hcov : ∀ t : G, orderOf t = 2 → IsDoubleCoverOfAlt ↥(centralizer ({t} : Set G)) 11 :=
     fun t ht => Sporadic.LySchreier.involution_centralizers_quasisimple ⟨e⟩ t ht
   have hconj : ∀ u v : G, orderOf u = 2 → orderOf v = 2 → IsConj u v := fun u v hu hv =>

@@ -80,7 +80,7 @@ theorem permSixHom_mem_alternatingGroup {α : Type} (M : Subgroup (Equiv.Perm α
   rw [Equiv.Perm.mem_alternatingGroup]
   have : IsMulCommutative ℤˣ :=
     IsMulCommutative.of_comm (fun a b => mul_comm a b)
-  have hle := Abelianization.commutator_subset_ker
+  have hle := Group.Abelianization.commutator_le_ker
     (Equiv.Perm.sign.comp (permSixHom M o ho hstab))
   rw [hperf] at hle
   have hm : (Equiv.Perm.sign.comp (permSixHom M o ho hstab)) m = 1 := by

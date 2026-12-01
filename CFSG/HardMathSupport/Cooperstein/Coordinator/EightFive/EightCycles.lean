@@ -26,7 +26,7 @@ theorem exists_isThreeCycle_commute_commute {n : ℕ} (hn : 8 ≤ n) {σ τ : Pe
     have hsub : (swap a b * swap a c).support ⊆ (σ.support ∪ τ.support)ᶜ := by
       intro x hx
       have hx' := support_mul_le (swap a b) (swap a c) hx
-      rw [Finset.sup_eq_union, support_swap hab, support_swap hac] at hx'
+      rw [support_swap hab, support_swap hac] at hx'
       simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton] at hx'
       rcases hx' with (rfl | rfl) | (rfl | rfl) <;> assumption
     have hdσ : (swap a b * swap a c).Disjoint σ := by

@@ -42,7 +42,7 @@ theorem exists_spin_incl_eq [Invertible (2 : F)] [FiniteDimensional F V] [Finite
     exact mul_inv_cancel _
   obtain ⟨x, hx⟩ := exists_spinAction_eq hQnd g' hd hs
   refine ⟨x, fun Y => ?_⟩
-  rw [hx, hg', Subgroup.coe_mul, LinearEquiv.mul_apply, hhfix _ ⟨Y, rfl⟩]
+  rw [hx, hg', Subgroup.coe_mul, mul_apply_eq_comp, hhfix _ ⟨Y, rfl⟩]
   exact hgi Y
 
 end Frames
@@ -182,14 +182,14 @@ theorem d4FixLift_proved : D4FixLift p f := by
     intro y
     refine LinearEquiv.ext fun v => ?_
     have := hθa y (a.symm v)
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   obtain ⟨A, hA⟩ := glLin_surjective (θ x * a * (θ x)⁻¹)
   refine ⟨A, RingEquiv.refl _, 1, fun v => ?_, fun y => ?_⟩
   · have h1 : ((A : Matrix _ _ _).mulVec (fun i => (RingEquiv.refl (GaloisField p f)) (v i))) =
         θ x (a ((θ x)⁻¹ v)) := by
       have := glLin_apply A v
       rw [hA] at this
-      simpa [LinearEquiv.mul_apply] using this.symm
+      simpa [mul_apply_eq_comp] using this.symm
     rw [h1, map_spinAction, hQa, show (θ x)⁻¹ = θ x⁻¹ from (map_inv θ x).symm, map_spinAction]
     simp
   · rw [glFieldEquiv_refl]

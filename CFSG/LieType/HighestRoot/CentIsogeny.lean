@@ -117,7 +117,7 @@ theorem eq_of_isogeny_of_card_eq_three
     rintro _ ⟨l, hl, rfl⟩
     refine (mem_toralCentralizer_iff_mem_centralizer hzC (θ l)).2
       (Subgroup.mem_centralizer_singleton_iff.2 ?_)
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 (hLC hl)]
+    exact (Subgroup.mem_centralizer_singleton_iff.1 (hLC hl)).map θ
   have hLN : rootSpan τ K (rootCharKernel (signTuple τ K i)) ≤
       Subgroup.normalizer ((L.map f : Subgroup (ModGL τ K)) : Set (ModGL τ K)) := by
     refine iSup₂_le fun α hα => ?_

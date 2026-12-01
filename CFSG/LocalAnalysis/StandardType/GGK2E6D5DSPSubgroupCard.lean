@@ -28,7 +28,7 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
       have hcomp : (∏ i, c (τ i)) = ∏ i, c i := Equiv.prod_comp τ c
       rw [hcomp, hprod, mul_one]
     · intro i
-      rw [LinearEquiv.mul_apply, hqact i, map_smul, hact (τ i), smul_smul,
+      rw [mul_apply_eq_comp, hqact i, map_smul, hact (τ i), smul_smul,
         Equiv.Perm.mul_apply]
   one_mem' := by
     refine ⟨1, fun _ => 1, rfl, rfl, fun i => Or.inl rfl, by simp, ?_⟩

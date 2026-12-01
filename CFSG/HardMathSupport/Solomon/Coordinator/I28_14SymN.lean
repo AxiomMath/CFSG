@@ -17,7 +17,7 @@ theorem i28_14_isF2Transvection_conj {H : Type} [AddCommGroup H] [Module (ZMod 2
   obtain ⟨φ, a, h, hφ, ha, rfl⟩ := (isF2Transvection_iff t).mp ht
   have hgi : ∀ v : H, ((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) H) : H →ₗ[ZMod 2] H)
       ((g : H →ₗ[ZMod 2] H) v) = v := fun v => by
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]
     rfl
   have h' : (φ ∘ₗ ((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) H) : H →ₗ[ZMod 2] H))
       ((g : H →ₗ[ZMod 2] H) a) = 0 := by

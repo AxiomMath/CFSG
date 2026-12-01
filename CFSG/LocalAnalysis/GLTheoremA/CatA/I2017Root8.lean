@@ -160,7 +160,7 @@ theorem root8_of_fix_component {Q : Type} [Group Q] [Finite Q] {n : ℕ}
           intro u hu
           have hu' := Equiv.Perm.support_mul_le _ _ hu
           rw [Equiv.Perm.support_swap (Ne.symm hvi), Equiv.Perm.support_swap (Ne.symm hwv)] at hu'
-          simp only [Finset.sup_eq_union, Finset.mem_union, Finset.mem_insert,
+          simp only [Finset.mem_union, Finset.mem_insert,
             Finset.mem_singleton] at hu'
           rcases hu' with (rfl | rfl) | (rfl | rfl) <;> assumption
         rw [← hJs] at hσs
@@ -250,7 +250,7 @@ theorem root7_of_le_root8 {Q : Type} [Group Q] [Finite Q] {n : ℕ}
         intro u hu
         have hu' := Equiv.Perm.support_mul_le _ _ hu
         rw [Equiv.Perm.support_swap (Ne.symm hvi), Equiv.Perm.support_swap (Ne.symm hwv)] at hu'
-        simp only [Finset.sup_eq_union, Finset.mem_union, Finset.mem_insert,
+        simp only [Finset.mem_union, Finset.mem_insert,
           Finset.mem_singleton] at hu'
         rcases hu' with (rfl | rfl) | (rfl | rfl) <;> assumption
       rw [← hHeqA] at hσt

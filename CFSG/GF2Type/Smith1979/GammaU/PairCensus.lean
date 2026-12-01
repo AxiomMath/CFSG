@@ -71,11 +71,11 @@ theorem nlMem_gen {i : ℕ} {g gi : Array ℕ} (hg : gammaUN g = true) (hmul : m
     · rintro ⟨x, hx, hlx⟩
       refine ⟨mulR (mulR gi x) g, hci x hx, fun y => ?_⟩
       rw [linOfRows_mulR, linOfRows_mulR, ← hlx, ← inv_rows hg hmul, ← toU_apply g hg]
-      simp only [LinearEquiv.mul_apply, inv_apply_apply]
+      simp only [mul_apply_eq_comp, inv_apply_apply]
     · rintro ⟨x, hx, hlx⟩
       refine ⟨mulR (mulR g x) gi, hc x hx, fun y => ?_⟩
       rw [linOfRows_mulR, linOfRows_mulR, ← hlx, ← inv_rows hg hmul, ← toU_apply g hg]
-      simp only [LinearEquiv.mul_apply]
+      simp only [mul_apply_eq_comp]
 
 theorem pair_census
     {i : ℕ} (hi : i = 0 ∨ i = 1) {r₁ r₂ : Array ℕ}

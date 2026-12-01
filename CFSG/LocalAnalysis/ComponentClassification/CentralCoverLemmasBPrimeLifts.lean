@@ -108,15 +108,15 @@ theorem universal_noncommuting_prime_lifts_bound_central_p_kernels {p : ℕ} (hp
         apply hC'ne
         apply Subgroup.eq_top_of_card_eq
         rw [hC'card, hi, hk, h]
-    obtain ⟨K, hKcard, hCK⟩ := Sylow.exists_subgroup_card_pow_prime_le p
-      (n := i) (m := k - 1) (by rw [hk]; exact pow_dvd_pow p (Nat.sub_le k 1)) C'
-      (by rw [hC'card, hi]) (by omega)
+    obtain ⟨K, hKcard, hCK⟩ := Sylow.exists_subgroup_card_pow_prime_le_le (p := p) (n := k - 1)
+      hp (H := C') (L := ⊤) (by rw [hC'card, hi]; exact pow_dvd_pow p (by omega))
+      (by rw [Subgroup.card_top, hk]; exact pow_dvd_pow p (Nat.sub_le k 1)) le_top
     set N : Subgroup L := K.map A.subtype with hN
     have hNA : N ≤ A := by
       rintro _ ⟨a, -, rfl⟩
       exact a.2
     have hNn : N.Normal := normal_of_le_center (hNA.trans hcen)
-    have hcN : c ∈ N := ⟨⟨c, hcA⟩, hCK (mem_subgroupOf.mpr (mem_zpowers c)), rfl⟩
+    have hcN : c ∈ N := ⟨⟨c, hcA⟩, hCK.1 (mem_subgroupOf.mpr (mem_zpowers c)), rfl⟩
     let ρ : L ⧸ N →* Q := QuotientGroup.lift N π hNA
     have hρsurj : Function.Surjective ρ := QuotientGroup.lift_surjective_of_surjective N π hπ hNA
     have hρker : ρ.ker = A.map (QuotientGroup.mk' N) := QuotientGroup.ker_lift N π hNA

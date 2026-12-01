@@ -40,7 +40,7 @@ section Ly
 open CFSG.RankThree.Native
 
 theorem qsLy_pca :
-    PCentralAbelianAt CFSG.Sporadic.Ly.J 5 := by
+    PCentralAbelianAt (CFSG.Sporadic.Ly.J Certificates.certificate3085.lySeed) 5 := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have hQ := lyFiveMRelJ.q
   have hcardQ : Nat.card (fiveQ lyFiveXJ lyFiveVJ) = 5 ^ 5 := hQ.card_fiveQ
@@ -52,8 +52,10 @@ theorem pcaSpor_Ly5 :
   intro K _ _ ⟨e⟩
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have e' : K ≃* NativeSporadic.Ly := e
-  have φ : K ≃* CFSG.Sporadic.Ly.J := e'.trans CFSG.Sporadic.Ly.lyEquivJ
-  exact @PCentralAbelianAt.of_mulEquiv K CFSG.Sporadic.Ly.J _ _ (inferInstance) (inferInstance) 5 _ φ qsLy_pca
+  have φ : K ≃* CFSG.Sporadic.Ly.J Certificates.certificate3085.lySeed :=
+    e'.trans (CFSG.Sporadic.Ly.lyEquivJ Certificates.certificate3085.lySeed)
+  exact @PCentralAbelianAt.of_mulEquiv K (CFSG.Sporadic.Ly.J Certificates.certificate3085.lySeed)
+    _ _ (inferInstance) (inferInstance) 5 _ φ qsLy_pca
 
 end Ly
 
@@ -114,7 +116,7 @@ open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterFive
 open CFSG.AGLEmbedding.Norton.MON5_7 CFSG.Monster.Generated
 open CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.SporM5
 
-theorem qsM5_exists_exponent [Finite Gmat] :
+theorem qsM5_exists_exponent :
     ∃ U : Subgroup Gmat, IsPGroup 5 U ∧ (∀ u ∈ U, u ^ 5 = 1) ∧ 5 ^ 5 ≤ Nat.card U :=
   rSub_Gmat
 
@@ -129,7 +131,6 @@ theorem pcaSpor_M5 : PCASporAt .M 5 := by
     CFSG.AGLEmbedding.Norton.OrdinaryProofs.carrier_M_simple
   obtain ⟨e'⟩ := CFSG.RankThree.PartOne.SPOR.mulEquiv_Gmat_of_simple
     (T := NativeSporadic.Carrier .M) (MulEquiv.refl _)
-  have : Finite CFSG.Monster.Generated.Gmat := Finite.of_equiv K (e.trans e').toEquiv
   obtain ⟨U, hU, hexp, hcard⟩ := qsM5_exists_exponent
   exact PCentralAbelianAt.of_mulEquiv (e.trans e') (PCentralAbelianAt.of_exponent hU hexp hcard)
 

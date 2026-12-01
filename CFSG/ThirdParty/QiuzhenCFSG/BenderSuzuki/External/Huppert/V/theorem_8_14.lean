@@ -593,7 +593,7 @@ private theorem hkt_nilpotent_of_odd_prime_period_product_identity_not_two_group
         have hR_q : IsPGroup q R :=
           htop_q.of_equiv (Subgroup.topEquiv : (⊤ : Subgroup R) ≃* R)
         have : Group.IsNilpotent R := hR_q.isNilpotent
-        exact hnot_solvable IsNilpotent.to_isSolvable
+        exact hnot_solvable Group.IsNilpotent.to_isSolvable
     have hnormalizer_rank_ne_bot : Nrank ≠ ⊥ := by
       intro hNbot
       have hJrank_le_Nrank : Jrank ≤ Nrank := by

@@ -75,7 +75,7 @@ theorem natCard_centralizer (w : unitaryFourW K hK) (hw : fst w ≠ 0) :
     · intro h
       obtain ⟨v, hv⟩ := exists_fst_eq (hK := hK) c
       have hvC : v ∈ Cw := by
-        rw [hCw, Subgroup.mem_centralizer_singleton_iff, mul_comm_iff, hv]
+        rw [hCw, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, mul_comm_iff, hv]
         exact h
       exact ⟨⟨v, hvC⟩, by simp [hφ, hv]⟩
   have hrange : Nat.card φ.range = 4 := by
@@ -197,7 +197,7 @@ theorem unitary_four_sylow_centralizer_order_four {T : Type} [Group T]
     constructor
     · rintro ⟨s, hs, rfl⟩
       have hs' : s * x' = x' * s := Subgroup.mem_centralizer_singleton_iff.mp hs
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       simp only [MulEquiv.coe_toMonoidHom]
       rw [← map_mul, ← map_mul, hs']
     · intro hv

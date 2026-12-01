@@ -67,7 +67,7 @@ theorem commutatorElement_mem_swap {N : Subgroup G} {x g : G} (h : ⁅g, x⁆ �
     · have e : ⁅x * y, g⁆ = x * ⁅y, g⁆ * x⁻¹ * ⁅x, g⁆ := by
         simp only [commutatorElement_def]; group
       rw [e]
-      exact mul_mem (Normal.conj_mem inferInstance _ (hyN g) x) (hxN g)
+      exact mul_mem (Normal.conj_mem _ (hyN g) x) (hxN g)
     · have hc : ⁅y, x⁆ ∈ N := hyN x
       have hcx : Commute x ⁅y, x⁆ := mem_centralizer_iff.1 (hNC hc) x hxC
       have hcy : Commute y ⁅y, x⁆ := mem_centralizer_iff.1 (hNC hc) y hyC
@@ -79,7 +79,7 @@ theorem commutatorElement_mem_swap {N : Subgroup G} {x g : G} (h : ⁅g, x⁆ �
     rintro x ⟨hxC, hxN, hxp⟩
     refine ⟨inv_mem hxC, fun g => ?_, by rw [inv_pow]; exact inv_mem hxp⟩
     rw [commutatorElement_inv_left]
-    have h := Normal.conj_mem inferInstance _ (commutatorElement_mem_swap (hxN g)) x⁻¹
+    have h := Normal.conj_mem _ (commutatorElement_mem_swap (hxN g)) x⁻¹
     rwa [inv_inv] at h
 
 theorem mem_centralTorsionMod {N C : Subgroup G} [N.Normal] {hNC : N ≤ centralizer (C : Set G)}

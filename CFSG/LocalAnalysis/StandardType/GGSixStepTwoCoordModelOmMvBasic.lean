@@ -25,7 +25,7 @@ variable {K : Type} [Field K] {X V : Type} [AddCommGroup X] [Module K X] [AddCom
 @[expose] def fc : (X ≃ₗ[K] X) →* (V ≃ₗ[K] V) where
   toFun M := Φ.symm.trans (M.trans Φ)
   map_one' := LinearEquiv.ext fun v => by simp
-  map_mul' M M' := LinearEquiv.ext fun v => by simp [LinearEquiv.mul_apply]
+  map_mul' M M' := LinearEquiv.ext fun v => by simp
 
 theorem fc_apply (M : X ≃ₗ[K] X) (x : X) : fc Φ M (Φ x) = Φ (M x) := by
   simp [fc]

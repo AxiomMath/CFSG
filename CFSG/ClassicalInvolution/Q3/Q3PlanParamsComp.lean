@@ -97,25 +97,25 @@ theorem commute_of_isSubnormal_of_isSolvable {C A N : Subgroup G}
 omit [Group G] in
 theorem derivedSeries_two_eq_bot_of_commutator_mem {H : Type*} [Group H] {J B : Subgroup H}
     (hB : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a) (h : ∀ x ∈ J, ∀ y ∈ J, ⁅x, y⁆ ∈ B) :
-    derivedSeries ↥J 2 = ⊥ := by
-  have h1 : derivedSeries ↥J 1 ≤ B.subgroupOf J := by
-    rw [derivedSeries_one, commutator_def, Subgroup.commutator_le]
+    Subgroup.derivedSeries ↥J 2 = ⊥ := by
+  have h1 : Subgroup.derivedSeries ↥J 1 ≤ B.subgroupOf J := by
+    rw [Subgroup.derivedSeries_one, commutator_def, Subgroup.commutator_le]
     intro x _ y _
     exact h x x.2 y y.2
-  rw [derivedSeries_succ, eq_bot_iff, Subgroup.commutator_le]
+  rw [Subgroup.derivedSeries_succ, eq_bot_iff, Subgroup.commutator_le]
   intro u hu v hv
   rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
   exact Subtype.ext (hB u.1 (h1 hu) v.1 (h1 hv))
 
 omit [Group G] in
 theorem derivedSeries_two_eq_bot_of_commute {H : Type*} [Group H] {N : Subgroup H}
-    (h : ∀ a ∈ N, ∀ b ∈ N, a * b = b * a) : derivedSeries ↥N 2 = ⊥ := by
-  have h1 : derivedSeries ↥N 1 = ⊥ := by
-    rw [derivedSeries_one, eq_bot_iff, commutator_def, Subgroup.commutator_le]
+    (h : ∀ a ∈ N, ∀ b ∈ N, a * b = b * a) : Subgroup.derivedSeries ↥N 2 = ⊥ := by
+  have h1 : Subgroup.derivedSeries ↥N 1 = ⊥ := by
+    rw [Subgroup.derivedSeries_one, eq_bot_iff, commutator_def, Subgroup.commutator_le]
     intro x _ y _
     rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
     exact Subtype.ext (h x x.2 y y.2)
-  rw [derivedSeries_succ, h1]
+  rw [Subgroup.derivedSeries_succ, h1]
   simp
 
 section Transport
@@ -131,12 +131,12 @@ theorem IsOddGenerated.map {N : Subgroup G} (f : G →* H) (hf : Function.Inject
   exact ⟨Subgroup.mem_map_of_mem f hxN, by rwa [orderOf_injective f hf]⟩
 
 theorem derivedSeries_eq_bot_of_map {N : Subgroup G} (f : G →* H) (hf : Function.Injective f)
-    {n : ℕ} (h : derivedSeries ↥(N.map f) n = ⊥) : derivedSeries ↥N n = ⊥ := by
+    {n : ℕ} (h : Subgroup.derivedSeries ↥(N.map f) n = ⊥) : Subgroup.derivedSeries ↥N n = ⊥ := by
   have hsurj : Function.Surjective (Subgroup.equivMapOfInjective N f hf).toMonoidHom :=
     (Subgroup.equivMapOfInjective N f hf).surjective
   have hinj : Function.Injective (Subgroup.equivMapOfInjective N f hf).toMonoidHom :=
     (Subgroup.equivMapOfInjective N f hf).injective
-  have h1 := map_derivedSeries_eq hsurj n
+  have h1 := Subgroup.map_derivedSeries_eq hsurj n
   rw [h] at h1
   apply Subgroup.map_injective hinj
   rw [h1, Subgroup.map_bot]

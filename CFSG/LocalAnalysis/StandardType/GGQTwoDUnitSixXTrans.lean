@@ -647,7 +647,7 @@ theorem ggQTwoDUnitSix_X_rankTwo (hEA : GGQTwoEdgeAmbientInputOn fun m => m = 6)
     apply Additive.ofMul.injective
     apply βL.injective
     simp only [MulAut.mul_apply, hact, hact']
-    simpa only [LinearEquiv.mul_apply] using
+    simpa only [mul_apply_eq_comp] using
       congrArg (fun T : DVec 6 ≃ₗ[ZMod 3] DVec 6 => T (βL (Additive.ofMul s))) h
   obtain ⟨p₀, p₁, p₂, V', hp1, hp2, hc0, hc1, hc2, hV'mem, hV'fix', hV'conj1, hV'conj2⟩ :=
     qtwoDB20_normal_form_pair_lin (by norm_num) hij hi'j' hci hcj hci' hcj' hnc'
@@ -683,7 +683,7 @@ theorem ggQTwoDUnitSix_X_rankTwo (hEA : GGQTwoEdgeAmbientInputOn fun m => m = 6)
         V' (dTau 6 sgn i j (V'⁻¹ (βL (Additive.ofMul s)))) := by
       rw [MulAut.mul_apply, MulAut.mul_apply, ha₀V', hact, hainv s]
     rw [h1, he₁act s, ← qtwoDB20_dTau_false]
-    simpa only [LinearEquiv.mul_apply] using hcomp
+    simpa only [mul_apply_eq_comp] using hcomp
   have heq2 : a₀ * r' * a₀⁻¹ = e₂ := by
     refine MulEquiv.ext fun s => ?_
     apply Additive.ofMul.injective
@@ -694,7 +694,7 @@ theorem ggQTwoDUnitSix_X_rankTwo (hEA : GGQTwoEdgeAmbientInputOn fun m => m = 6)
         V' (dTau 6 sgn' i' j' (V'⁻¹ (βL (Additive.ofMul s)))) := by
       rw [MulAut.mul_apply, MulAut.mul_apply, ha₀V', hact', hainv s]
     rw [h1, he₂act s, ← qtwoDB20_dTau_false]
-    simpa only [LinearEquiv.mul_apply] using hcomp
+    simpa only [mul_apply_eq_comp] using hcomp
   have heC₁ : e₁ ∈ ggCoxRefl M e :=
     hcox false p₀ p₁ hp0p1 e₁ (ggAutomizer_le_ggAutomizerJoin (Or.inl rfl) heA₁)
       (fun s => by rw [he₁act s, qtwoDB20_dTau_false])

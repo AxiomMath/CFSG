@@ -44,7 +44,7 @@ theorem exists_label_of_conj_diag {ι : Type*} (z : (Module.End L (RootModule τ
     intro h0
     have h1 : ((z⁻¹ : (Module.End L (RootModule τ L))ˣ) : Module.End L (RootModule τ L)) v =
         Finsupp.single α 1 := by
-      rw [hv, ← Module.End.mul_apply, Units.inv_mul, Module.End.one_apply]
+      rw [hv, ← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self]
     rw [h0, map_zero] at h1
     exact one_ne_zero (Finsupp.single_eq_zero.1 h1.symm)
   obtain ⟨b, hb⟩ : ∃ b, v b ≠ 0 := by
@@ -54,7 +54,7 @@ theorem exists_label_of_conj_diag {ι : Type*} (z : (Module.End L (RootModule τ
   refine ⟨b, fun t => ?_⟩
   have h1 : D t v = μ' t α • v := by
     have h2 := congrArg (fun f : Module.End L (RootModule τ L) => f (Finsupp.single α 1)) (hz t)
-    simp only [Module.End.mul_apply, hD', map_smul] at h2
+    simp only [mul_apply_eq_comp, hD', map_smul] at h2
     rw [hv, ← h2]
   have h3 := congrArg (fun w : RootModule τ L => w b) h1
   simp only [apply_coord_of_diag (hD t), Finsupp.smul_apply, smul_eq_mul] at h3
@@ -188,14 +188,14 @@ theorem sl2_map_uSL {K₀ : Type} [Field K₀] (ι : K₀ →+* L) (c : K₀) :
   refine Subtype.ext ?_
   rw [Matrix.SpecialLinearGroup.map_apply_coe]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [uSL, RingHom.mapMatrix_apply]
+  fin_cases i <;> fin_cases j <;> simp [uSL]
 
 theorem sl2_map_vSL {K₀ : Type} [Field K₀] (ι : K₀ →+* L) (c : K₀) :
     Matrix.SpecialLinearGroup.map ι (vSL c) = vSL (ι c) := by
   refine Subtype.ext ?_
   rw [Matrix.SpecialLinearGroup.map_apply_coe]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [vSL, RingHom.mapMatrix_apply]
+  fin_cases i <;> fin_cases j <;> simp [vSL]
 
 
 theorem commute_rootRankOneGroup_of_twisted [IsAlgClosed L] {K₀ : Type} [Field K₀] [Fintype K₀]

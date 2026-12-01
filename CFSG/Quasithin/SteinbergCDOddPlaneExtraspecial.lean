@@ -19,7 +19,7 @@ theorem finrank_sub_le_finrank_commSpan [FiniteDimensional (ZMod 2) V]
       finrank (ZMod 2) (commSpan (zpowers y)) := by
   set T : Module.End (ZMod 2) V := (y : V →ₗ[ZMod 2] V) - 1 with hT
   have hTU : ∀ u ∈ U, T u ∈ U := fun u hu => by
-    rw [hT, LinearMap.sub_apply, Module.End.one_apply]
+    rw [hT, LinearMap.sub_apply, one_apply_eq_self]
     exact U.sub_mem (hU u hu) hu
   let TU : Module.End (ZMod 2) U := T.restrict hTU
   have h := LinearMap.finrank_range_add_finrank_ker TU
@@ -33,7 +33,7 @@ theorem finrank_sub_le_finrank_commSpan [FiniteDimensional (ZMod 2) V]
   have hrange : (LinearMap.range TU).map U.subtype ≤ commSpan (zpowers y) := by
     rintro _ ⟨_, ⟨w, rfl⟩, rfl⟩
     change T w ∈ commSpan (zpowers y)
-    rw [hT, LinearMap.sub_apply, Module.End.one_apply]
+    rw [hT, LinearMap.sub_apply, one_apply_eq_self]
     exact sub_mem_commSpan _ (mem_zpowers y) w
   have h1 := Submodule.finrank_map_subtype_eq U (LinearMap.ker TU)
   have h2 := Submodule.finrank_map_subtype_eq U (LinearMap.range TU)
@@ -146,7 +146,7 @@ theorem twelve_le_finrank_commSpan_zpowers [FiniteDimensional (ZMod 2) V] (hp : 
   have hval : ∀ (g h : LinearMap.GeneralLinearGroup (ZMod 2) V) (v : V),
       ((g * h : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) v =
         (g : V →ₗ[ZMod 2] V) ((h : V →ₗ[ZMod 2] V) v) := fun g h v => by
-    rw [Units.val_mul, Module.End.mul_apply]
+    rw [Units.val_mul, mul_apply_eq_comp]
   have hPZ : ∀ g ∈ P, ∀ c ∈ Z, g * c = c * g := fun g hg c hc => by
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hc
     exact (Commute.zpow_right (hzc g hg) n).eq
@@ -217,9 +217,9 @@ theorem twelve_le_finrank_commSpan_zpowers [FiniteDimensional (ZMod 2) V] (hp : 
     have hW₀inv : ∀ x ∈ Z, ∀ u ∈ W₀, (x : V →ₗ[ZMod 2] V) u ∈ W₀ := by
       intro x hx u hu
       obtain ⟨huU, huk⟩ := Submodule.mem_inf.1 hu
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at huk
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at huk
       refine Submodule.mem_inf.2 ⟨hUP x (hZP hx) u huU, ?_⟩
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, ← hval,
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, ← hval,
         hPZ y' hy'P x hx, hval, huk]
     have hmod := two_pow_finrank_modEq_one Z (IsPGroup.of_card (n := 1)
       (by rw [hZcard, pow_one])) W₀ hW₀inv fun u hu hfix => by

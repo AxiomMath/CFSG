@@ -77,7 +77,7 @@ private theorem card_closure_range_le {n : ℕ} (x : Fin n → G)
     intro i _
     apply Subtype.ext
     simpa [z, pow_two] using hsq i
-  have hcl := TauCeti.closure_image_eq_image_powerset (Finset.univ : Finset (Fin n)) z hsqz
+  have hcl := Finset.closure_image_eq_image_powerset (Finset.univ : Finset (Fin n)) z hsqz
   have hle : Nat.card (Subgroup.closure (z '' (Finset.univ : Finset (Fin n)) : Set X)) ≤ 2 ^ n := by
     change Set.ncard (Subgroup.closure (z '' (Finset.univ : Finset (Fin n)) : Set X) : Set X)
       ≤ 2 ^ n
@@ -358,7 +358,7 @@ theorem prod_frameLift_ne_one (h : ElevenOneHyp hC) {T : Sylow 2 (Halpha D hC.al
     rw [h.center, Subgroup.mem_center_iff]
     intro y
     apply Subtype.ext
-    simpa using Subgroup.mem_centralizer_singleton_iff.mp (Halpha_le_centralizer_d hC y.2)
+    simpa using (Subgroup.mem_centralizer_singleton_iff.mp (Halpha_le_centralizer_d hC y.2)).eq
   let y : Fin 3 → G := fun i => x i.succ
   have hy_range : Set.range y = ({x 1, x 2, x 3} : Set G) := by
     ext g; constructor

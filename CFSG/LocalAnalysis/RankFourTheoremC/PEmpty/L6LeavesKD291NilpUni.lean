@@ -155,7 +155,7 @@ theorem kd291Nilp_uni (hGA : CFSG.Open.GriessAllModelsStatement) {p : ℕ} {Y : 
     exact hτ1 (by simpa [hτu] using congrArg (fun u : Kˣ => (u : K)) h2)
   have hcyζ : cy ζ = ζ := hcyscal ζ hζmem
   have : Fact (Irreducible (X ^ p - C (ω : K) : K[X])) :=
-    ⟨X_pow_sub_C_irreducible_of_prime hp hωnp⟩
+    ⟨irreducible_X_pow_sub_C_of_prime hp hωnp⟩
   have hωq : (ω : K) ^ (r ^ f + 1) = 1 := by
     have h2 : orderOf ω ∣ r ^ f + 1 := by
       rw [hω]

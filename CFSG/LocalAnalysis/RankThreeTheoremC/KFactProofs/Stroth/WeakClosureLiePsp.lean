@@ -89,7 +89,7 @@ theorem wcOn_projSp {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {K : Type} [Field K
       a * r + r.factorial.factorization p := by
     rw [factorization_card_projSp hp2,
       CFSG.GroupTheory.WeirSylow.factorization_card_statedSp hp1 K hpK' n, he, ha_def,
-      hr_def, Nat.factorization_def _ hp]
+      hr_def, Nat.factorization_def _ hp, Nat.padicValNat_def]
   have hinj : Function.Injective ((spProj n K).comp F.T) :=
     spProj_comp_injective hp2 F.T F.T_injective fun c => ⟨a, pow_pPow_eq_one_pi c⟩
   exact (F.map (spProj n K) hinj).wcOn hp2 ha hcard

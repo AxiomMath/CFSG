@@ -152,12 +152,8 @@ theorem wit_classRefl_of_mem_closure {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {U
   have hxx : x * x = 1 := by
     have h1 : (-1 : (ZMod p)ˣ) * (-1 : (ZMod p)ˣ) = 1 := by simp
     have h2 : TauCeti.squareClassHom u * TauCeti.squareClassHom u = 1 := by
-      rw [← map_mul, TauCeti.squareClassHom_apply]
-      have hu2 : TauCeti.squareClass (u * u) = 0 := by
-        rw [TauCeti.squareClass_eq_zero_iff]
-        exact ⟨u, rfl⟩
-      rw [hu2]
-      rfl
+      rw [← map_mul, TauCeti.squareClassHom_eq_one_iff]
+      exact ⟨u, rfl⟩
     show (((-1 : (ZMod p)ˣ) * (-1 : (ZMod p)ˣ)),
       TauCeti.squareClassHom u * TauCeti.squareClassHom u) = 1
     rw [h1, h2]
@@ -177,12 +173,11 @@ theorem wit_classRefl_of_mem_closure {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {U
     have hdet := owSp_detSpinorNorm_of_form Q hQ hto hQa' β' hβa' hform'
     obtain ⟨a, ha, hta⟩ := ht.2.2
     have hsc := owSp_squareClass_eq_of_form hc hQa' hform' ha hta
-    have hschom : TauCeti.squareClassHom (Units.mk0 (Q a') hQa') = TauCeti.squareClassHom u := by
-      have h := congrArg Multiplicative.ofAdd hsc
-      simpa [TauCeti.squareClassHom_apply] using h
+    have hschom : TauCeti.squareClassHom (Units.mk0 (Q a') hQa') = TauCeti.squareClassHom u :=
+      (TauCeti.squareClassHom_eq_iff _ _).mpr hsc
     refine Subgroup.mem_map.mpr ⟨⟨t, hto⟩, Subgroup.mem_comap.mpr ?_, rfl⟩
     rw [hdet, hschom]
-    exact Subgroup.subset_closure (by simp [x])
+    exact Subgroup.subset_closure rfl
   have hr_orth : r ∈ TauCeti.QuadraticMap.orthogonalGroup Q :=
     (Subgroup.closure_le (TauCeti.QuadraticMap.orthogonalGroup Q)).mpr hClassOrth hmem
   have hrH : r ∈ H := (Subgroup.closure_le H).mpr hclassH hmem
@@ -232,13 +227,12 @@ theorem wit_classRefl_of_mem_closure {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {U
       have h : TauCeti.squareClassHom (Units.mk0 (Q a_r) hQa_r) = x.2 :=
         congrArg Prod.snd (hdet_r.symm.trans hyx)
       exact h
-    have hsc_r' : TauCeti.squareClass (Units.mk0 (Q a_r) hQa_r) = TauCeti.squareClass u := by
-      have h := congrArg Multiplicative.toAdd hsc_r
-      simpa [TauCeti.squareClassHom_apply] using h
+    have hsc_r' : TauCeti.squareClass (Units.mk0 (Q a_r) hQa_r) = TauCeti.squareClass u :=
+      (TauCeti.squareClassHom_eq_iff _ _).mp hsc_r
     obtain ⟨s, hs⟩ : ∃ s : ZMod p, Q a_r * c = s * s := by
       have hsq : IsSquare (Units.mk0 (Q a_r) hQa_r * u) :=
         (TauCeti.squareClass_eq_iff_isSquare_mul _ _).mp hsc_r'
-      obtain ⟨s, hs⟩ := TauCeti.isSquare_units_val_iff.mpr hsq
+      obtain ⟨s, hs⟩ := Units.isSquare_coe_iff.mpr hsq
       exact ⟨s, by simpa [Units.val_mul, Units.val_mk0, hu] using hs⟩
     have hs0 : s ≠ 0 := by
       intro hs0

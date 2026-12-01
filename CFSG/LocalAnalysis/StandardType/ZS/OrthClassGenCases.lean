@@ -115,7 +115,7 @@ private lemma ocg_list_prod_ofFn_apply {n : ℕ} {V : Type*} [AddCommGroup V]
     obtain ⟨ih1, ih2⟩ := ih (fun i => f i.succ) (fun i => b i.succ) hfix' hneg'
     constructor
     · intro j
-      rw [List.ofFn_succ, List.prod_cons, LinearEquiv.mul_apply]
+      rw [List.ofFn_succ, List.prod_cons, mul_apply_eq_comp]
       refine Fin.cases ?_ ?_ j
       · have h0 : (List.ofFn fun i : Fin n => f i.succ).prod (b 0) = b 0 :=
           ih2 (b 0) (fun i => hfix i.succ 0 (Fin.succ_ne_zero i))
@@ -123,7 +123,7 @@ private lemma ocg_list_prod_ofFn_apply {n : ℕ} {V : Type*} [AddCommGroup V]
       · intro i
         rw [ih1 i, map_neg, hfix 0 i.succ (Fin.succ_ne_zero i).symm]
     · intro v hv
-      rw [List.ofFn_succ, List.prod_cons, LinearEquiv.mul_apply]
+      rw [List.ofFn_succ, List.prod_cons, mul_apply_eq_comp]
       have hv' : (List.ofFn fun i : Fin n => f i.succ).prod v = v := ih2 v (fun i => hv i.succ)
       rw [hv', hv 0]
 

@@ -68,8 +68,7 @@ theorem stmtSp62Escape_of (hSoc : StmtChevTwoSocle) (hKE : KFactSp62Escape) :
       (primeComplementCore (G := H) 3) (primeComplementCore_coprime 3) he3 hy
     refine ⟨g, ?_, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hg ⊢
-    have := congrArg Subtype.val hg
-    simpa using this
+    exact congrArg Subtype.val hg
   refine ⟨(a : G), haR, hao, ?_, ?_, ?_⟩
   ·
     intro hle
@@ -96,9 +95,7 @@ theorem stmtSp62Escape_of (hSoc : StmtChevTwoSocle) (hKE : KFactSp62Escape) :
           rw [Subgroup.coe_mul]; exact R.mul_mem haR hbR
         exact eq_of_mk_primeComplementCore_eq (H := H) hR3 hb1 hb2
           (by rw [map_mul, map_mul, hcomm])
-      exact Subgroup.mem_centralizer_singleton_iff.mpr (by
-        have := congrArg Subtype.val hba
-        simpa using this)
+      exact Subgroup.mem_centralizer_singleton_iff.mpr (congrArg Subtype.val hba)
     · rw [Subgroup.card_map_of_injective H.subtype_injective, hE₁c, hAc]
   ·
     set W : Subgroup G := Subgroup.centralizer ({(a : G)} : Set G) ⊓ (W₀.comap π).map H.subtype

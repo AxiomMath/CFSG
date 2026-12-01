@@ -247,8 +247,8 @@ theorem padicValNat_centralizers (p f : ℕ) (hp : p.Prime) (hF : Nat.card F = p
     exact (Nat.prime_dvd_prime_iff_eq hrc hp).mp (hrc.dvd_of_dvd_pow hdvd)
   have hcop := coprime_facts hZ
   rw [hpc] at hcop
-  have hl0 : padicValNat p (Nat.card Z) = 0 :=
-    padicValNat.eq_zero_of_not_dvd ((Nat.Prime.coprime_iff_not_dvd hp).mp hcop.1)
+  have hl0 : multiplicity p (Nat.card Z) = 0 :=
+    multiplicity_eq_zero_of_not_dvd ((Nat.Prime.coprime_iff_not_dvd hp).mp hcop.1)
   have hq5 : 3 ≤ Nat.card F := by
     have := odd_card_F h2
     have h1 : 1 < Nat.card F := Finite.one_lt_card
@@ -256,16 +256,20 @@ theorem padicValNat_centralizers (p f : ℕ) (hp : p.Prime) (hF : Nat.card F = p
     omega
   have hq1 : 1 ≤ Nat.card F - 1 := by omega
   refine ⟨?_, ?_⟩
-  · have hR : padicValNat p ((Nat.card F - 1) ^ 2 * (Nat.card F + 1)) = 0 :=
-      padicValNat.eq_zero_of_not_dvd ((Nat.Prime.coprime_iff_not_dvd hp).mp hcop.2.1)
-    have hqv : padicValNat p (Nat.card F) = f := by rw [hF, padicValNat.prime_pow]
+  · have hR : multiplicity p ((Nat.card F - 1) ^ 2 * (Nat.card F + 1)) = 0 :=
+      multiplicity_eq_zero_of_not_dvd ((Nat.Prime.coprime_iff_not_dvd hp).mp hcop.2.1)
+    have hqv : multiplicity p (Nat.card F) = f := by
+      rw [hF, Nat.multiplicity_prime_pow]
     have e1 : padicValNat p (Nat.card (Subgroup.centralizer ({J} : Set G)) * Nat.card Z) =
         padicValNat p (Nat.card (Subgroup.centralizer ({J} : Set G))) := by
-      rw [padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', hl0, add_zero]
+      rw [Nat.padicValNat_def, Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', hl0,
+        add_zero, Nat.padicValNat_def]
     have e2 : padicValNat p (Nat.card F * (Nat.card F - 1) ^ 2 * (Nat.card F + 1)) = f := by
-      rw [mul_assoc, padicValNat.mul (by positivity) (by positivity), hqv, hR, add_zero]
+      rw [Nat.padicValNat_def, mul_assoc, Nat.multiplicity_mul (by positivity) (by positivity),
+        hqv, hR, add_zero]
     rw [← e1, hc, e2]
-  · apply padicValNat.eq_zero_of_not_dvd
+  · rw [Nat.padicValNat_def]
+    apply multiplicity_eq_zero_of_not_dvd
     intro hdvd
     have h1 : p ∣ (Nat.card F - 1) ^ 2 := by
       rw [← hd]
@@ -312,8 +316,9 @@ theorem order_formula_of_cube_dvd
     hchar ideal hmax h2mem
   obtain ⟨hvc, hvd⟩ := padicValNat_centralizers φ hZ hZodd h2 p f hp hF
   have hvG : 3 * f ≤ padicValNat p (Nat.card G) := by
+    rw [Nat.padicValNat_def]
     rw [hF, ← pow_mul] at hcube
-    exact (padicValNat_dvd_iff_le Nat.card_pos.ne').mp (by rw [mul_comm]; exact hcube)
+    exact (multiplicity_dvd_iff_le Nat.card_pos.ne').mp (by rw [mul_comm]; exact hcube)
   have hval : 3 * (padicValNat p (Nat.card (Subgroup.centralizer ({J} : Set G))) : ℤ) -
       2 * (padicValNat p (Nat.card (Subgroup.centralizer ({J} : Set G) ⊓
         Subgroup.centralizer ({(e' (CFSG.Semidihedral.s _) : G)} : Set G) : Subgroup G)) : ℤ) ≤

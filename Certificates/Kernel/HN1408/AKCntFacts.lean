@@ -29,8 +29,7 @@ theorem commF_iff {R Y : Nat} {r y : Equiv.Perm (Fin 1408)} (hR : RepC R r) (hY 
     unfold commF at h
     simp only [CFSG.KS.Raw.Orb.bIf_eq] at h
     split_ifs at h
-    all_goals first
-      | exact comm_of_commP hR hY h
+    exact comm_of_commP hR hY h
   · intro h
     have hp : ∀ p, p < 1408 → commAt R Y p = true := by
       intro p hp

@@ -86,7 +86,7 @@ private theorem mem_fix {F U : Type*} [Field F] [AddCommGroup U] [Module F U]
     (ρ : SL3 →* Module.End F U) (u : U) :
     u ∈ (⨅ e ∈ E₀, LinearMap.ker (ρ e - 1)) ↔ ∀ e ∈ E₀, ρ e u = u := by
   simp only [Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.sub_apply,
-    Module.End.one_apply, sub_eq_zero]
+    one_apply_eq_self, sub_eq_zero]
 
 private theorem core {U : Type} [AddCommGroup U] [Module (ZMod 2) U] [Finite U]
     (ω : Module.End (ZMod 2) U) (hω : ω ^ 2 + ω + 1 = 0)
@@ -194,7 +194,7 @@ theorem index_dvd_of_fixed {W : Type} [CommGroup W] [Finite W] (hsq : ∀ w : W,
     congrArg Additive.ofMul (hc (Additive.toMul u))
   have hω : ω ^ 2 + ω + 1 = 0 := by
     refine LinearMap.ext fun u => ?_
-    simp only [sq, Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply,
+    simp only [sq, mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self,
       LinearMap.zero_apply]
     rw [show ω (ω u) + ω u + u = u + ω u + ω (ω u) by abel]
     exact hωA u

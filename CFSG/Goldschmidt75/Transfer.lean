@@ -13,7 +13,8 @@ variable {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
 theorem mem_commutator_of_mem_center (Q : Sylow p G) {z : G} (hzc : z ∈ center G)
     (hzQ : z ∈ (Q : Subgroup G)) (hzG : z ∈ commutator G) :
     z ∈ ⁅(Q : Subgroup G), (Q : Subgroup G)⁆ := by
-  set ϕ : (Q : Subgroup G) →* Abelianization (Q : Subgroup G) := Abelianization.of
+  set ϕ : (Q : Subgroup G) →* Group.Abelianization (Q : Subgroup G) :=
+    Group.Abelianization.of
   have hkey : ∀ (k : ℕ) (g₀ : G), g₀⁻¹ * z ^ k * g₀ ∈ (Q : Subgroup G) →
       g₀⁻¹ * z ^ k * g₀ = z ^ k := by
     intro k g₀ _
@@ -21,12 +22,12 @@ theorem mem_commutator_of_mem_center (Q : Sylow p G) {z : G} (hzc : z ∈ center
     rw [mul_assoc, ← hc]
     group
   have h1 := MonoidHom.transfer_eq_pow ϕ z hkey
-  have h2 : ϕ.transfer z = 1 := Abelianization.commutator_subset_ker _ hzG
+  have h2 : ϕ.transfer z = 1 := Group.Abelianization.commutator_le_ker _ hzG
   rw [h2] at h1
   have hzi : z ^ (Q : Subgroup G).index ∈ (Q : Subgroup G) := pow_mem hzQ _
   have h3 : (⟨z ^ (Q : Subgroup G).index, hzi⟩ : (Q : Subgroup G)) ∈
       commutator (Q : Subgroup G) := by
-    rw [← Abelianization.ker_of]
+    rw [← Group.Abelianization.ker_of]
     exact MonoidHom.mem_ker.mpr h1.symm
   have h4 : z ^ (Q : Subgroup G).index ∈ ⁅(Q : Subgroup G), (Q : Subgroup G)⁆ := by
     rw [← Subgroup.map_subtype_commutator]

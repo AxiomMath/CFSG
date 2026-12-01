@@ -175,10 +175,10 @@ theorem center_of_babyFi22Slice
     Subgroup.mem_centralizer_singleton_iff.mpr (comm_of_mem_twoANbr h hx hd'.2)
   have hg1 : coverMap φ (g : G) = 1 := by
     refine hcen _ (Subgroup.mem_inf.mpr ⟨?_, ?_⟩) ?_
-    · rw [Subgroup.mem_centralizer_singleton_iff, ← coverMap_mul hgC hbC,
-        ← coverMap_mul hbC hgC, Subgroup.mem_centralizer_singleton_iff.mp hgb]
-    · rw [Subgroup.mem_centralizer_singleton_iff, ← coverMap_mul hgC hxC,
-        ← coverMap_mul hxC hgC, Subgroup.mem_centralizer_singleton_iff.mp hgx]
+    · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← coverMap_mul hgC hbC,
+        ← coverMap_mul hbC hgC, (Subgroup.mem_centralizer_singleton_iff.mp hgb).eq]
+    · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← coverMap_mul hgC hxC,
+        ← coverMap_mul hxC hgC, (Subgroup.mem_centralizer_singleton_iff.mp hgx).eq]
     · intro t ht
       obtain ⟨f, hf, rfl⟩ := hbij.surjOn ht
       have hfH := mem_inf_of_mem h hb hx hf.1

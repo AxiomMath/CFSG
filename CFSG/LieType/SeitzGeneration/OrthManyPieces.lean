@@ -515,7 +515,7 @@ theorem coe_pow_of_intertwine {U : Submodule K V} {A : Module.End K U} {B : Modu
   induction n generalizing u with
   | zero => rfl
   | succ n ih =>
-    rw [pow_succ, Module.End.mul_apply, pow_succ, Module.End.mul_apply, ih, hAB]
+    rw [pow_succ, mul_apply_eq_comp, pow_succ, mul_apply_eq_comp, ih, hAB]
 
 theorem coe_aeval_of_intertwine {U : Submodule K V} {A : Module.End K U} {B : Module.End K V}
     (hAB : ∀ u : U, (A u : V) = B u) (q : K[X]) (u : U) :
@@ -889,7 +889,7 @@ theorem false_of_eigenvector (hp : p.Prime) (h2 : orderOf ((Nat.card K : ℕ) : 
     intro n
     induction n with
     | zero => simp
-    | succ n ih => rw [pow_succ', LinearEquiv.mul_apply, ih, map_smul, hc, smul_smul, pow_succ]
+    | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hc, smul_smul, pow_succ]
   have h1 : u = c ^ p • u := by
     have := hpow p
     rwa [hTp] at this

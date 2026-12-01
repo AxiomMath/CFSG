@@ -16,7 +16,7 @@ theorem commutator_le_of_index_two {H : Type*} [Group H] {N : Subgroup H} (h : N
   have hc : Nat.card (H ⧸ N) = 2 := h
   have : Finite (H ⧸ N) := Nat.finite_of_card_ne_zero (by rw [hc]; norm_num)
   have : IsMulCommutative (H ⧸ N) := isMulCommutative_of_card_le_four' (by omega)
-  have := Abelianization.commutator_subset_ker (QuotientGroup.mk' N)
+  have := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' N)
   rwa [QuotientGroup.ker_mk'] at this
 
 theorem orderOf_eq_of_isConj_baby {G : Type*} [Group G] {a b : G} (h : IsConj a b) :
@@ -70,7 +70,9 @@ theorem isIdx2Cover_comap_mulEquiv {H H' : Type} [Group H] [Group H'] {E : Subgr
     ↥(L ⊓ centralizer ({u} : Set G)) ≃* ↥(centralizer ({e ⟨u, hu⟩} : Set H)) :=
   let f : ↥(L ⊓ centralizer ({u} : Set G)) →* ↥(centralizer ({e ⟨u, hu⟩} : Set H)) :=
     { toFun := fun x => ⟨e ⟨x, x.2.1⟩, by
-        rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+        rw [mem_centralizer_singleton_iff]
+        show e ⟨x, x.2.1⟩ * e ⟨u, hu⟩ = e ⟨u, hu⟩ * e ⟨x, x.2.1⟩
+        rw [← map_mul, ← map_mul]
         exact congrArg e (Subtype.ext (mem_centralizer_singleton_iff.1 x.2.2))⟩
       map_one' := Subtype.ext (by simp)
       map_mul' := fun x y => Subtype.ext (map_mul e (⟨x, x.2.1⟩ : ↥L) ⟨y, y.2.1⟩) }

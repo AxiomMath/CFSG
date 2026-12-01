@@ -22,10 +22,10 @@ theorem normal_eq_factor {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
   let H₁ : Subgroup S := H.comap (MonoidHom.inl S S)
   let H₂ : Subgroup S := H.comap (MonoidHom.inr S S)
   have : H₁.Normal := ⟨fun n hn g => by
-    have := Subgroup.Normal.conj_mem ‹H.Normal› _ hn (MonoidHom.inl S S g)
+    have := ‹H.Normal›.conj_mem _ hn (MonoidHom.inl S S g)
     simpa [H₁] using this⟩
   have : H₂.Normal := ⟨fun n hn g => by
-    have := Subgroup.Normal.conj_mem ‹H.Normal› _ hn (MonoidHom.inr S S g)
+    have := ‹H.Normal›.conj_mem _ hn (MonoidHom.inr S S g)
     simpa [H₂] using this⟩
   have hcardprod : ∀ A B : Subgroup S, Nat.card (A.prod B) = Nat.card A * Nat.card B :=
     fun A B => by rw [Nat.card_congr (Subgroup.prodEquiv A B).toEquiv, Nat.card_prod]
@@ -38,7 +38,7 @@ theorem normal_eq_factor {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
         have ha : a = 1 := by
           refine hcen a fun c => ?_
           have h3 : ((c, 1) * (a, b) * (c, 1)⁻¹) * (a, b)⁻¹ ∈ H :=
-            H.mul_mem (Subgroup.Normal.conj_mem ‹H.Normal› _ hab _) (H.inv_mem hab)
+            H.mul_mem (‹H.Normal›.conj_mem _ hab _) (H.inv_mem hab)
           have h4 : (c * a * c⁻¹ * a⁻¹, (1 : S)) ∈ H := by simpa using h3
           have h5 : c * a * c⁻¹ * a⁻¹ ∈ H₁ := h4
           rw [h1, Subgroup.mem_bot] at h5
@@ -47,7 +47,7 @@ theorem normal_eq_factor {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
         have hb : b = 1 := by
           refine hcen b fun c => ?_
           have h3 : ((1, c) * (a, b) * (1, c)⁻¹) * (a, b)⁻¹ ∈ H :=
-            H.mul_mem (Subgroup.Normal.conj_mem ‹H.Normal› _ hab _) (H.inv_mem hab)
+            H.mul_mem (‹H.Normal›.conj_mem _ hab _) (H.inv_mem hab)
           have h4 : ((1 : S), c * b * c⁻¹ * b⁻¹) ∈ H := by simpa using h3
           have h5 : c * b * c⁻¹ * b⁻¹ ∈ H₂ := h4
           rw [h2, Subgroup.mem_bot] at h5

@@ -7,8 +7,6 @@ public import CFSG.ClassicalInvolution.RouteD.TwinYSetup
 
 public section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.ClassicalInvolution.Asc77.S28
 
 open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Models.OrthogonalPairs
@@ -25,6 +23,7 @@ section Images
 variable {F V : Type} [Field F] [Finite F] [AddCommGroup V] [Module F V] [FiniteDimensional F V]
   {Q : QuadraticForm F V}
 
+omit [FiniteDimensional F V] in
 theorem twin_images {X : Type} [Group X] (π : X →* (V ≃ₗ[F] V))
     (hker : π.ker ≤ Subgroup.center X) (hodd : Odd (Nat.card F)) {𝓕 : Set (Subgroup X)}
     (hperf : ∀ R ∈ 𝓕, ⁅R, R⁆ = R) (hmap : ∀ R ∈ 𝓕, R.map π ∈ fundSet Q)
@@ -73,12 +72,13 @@ variable {F V : Type} [Field F] [Finite F] [AddCommGroup V] [Module F V] [Finite
   ∀ (L L' : Subgroup (V ≃ₗ[F] V)) (i i' : V ≃ₗ[F] V), IsFundamental Q L i → IsFundamental Q L' i' →
     IsTwinPair (fundSet Q) L L' → i' = i ∨ i * i' ∈ Subgroup.center (V ≃ₗ[F] V)
 
+omit [Finite F] [FiniteDimensional F V] in
 theorem neg_mem_center {z : V ≃ₗ[F] V} (hz : ∀ v, z v = -v) :
     z ∈ Subgroup.center (V ≃ₗ[F] V) := by
   rw [Subgroup.mem_center_iff]
   intro g
   ext v
-  simp [LinearEquiv.mul_apply, hz]
+  simp [hz]
 
 theorem sameOrOrth_of_lt_eight (hodd : Odd (Nat.card F)) (hdim : Module.finrank F V < 8) :
     SameOrOrth Q := fun _ _ _ _ hL hL' hTP =>
@@ -88,6 +88,7 @@ theorem sameOrOrth_of_nine_le (hodd : Odd (Nat.card F)) (hQ : (polarBilin Q).Non
     (hdim : 9 ≤ Module.finrank F V) : SameOrOrth Q := fun _ _ _ _ hL hL' hTP =>
   Or.inl (twin_same_involution hodd hQ hdim hL hL' hTP)
 
+omit [FiniteDimensional F V] in
 theorem sameOrOrth_of_noOrth (hodd : Odd (Nat.card F))
     (hNo : ∀ F₀ F₁ : OFrame Q, F₁.span ≤ F₀.perp → False) : SameOrOrth Q := by
   intro L L' i i' hL hL' hTP
@@ -120,7 +121,7 @@ theorem mul_apply_of_orth (hodd : Odd (Nat.card F)) (hdim : Module.finrank F V =
   have a1 := (Frame.mem_perp_iff_fix F₁ h2).mp (by rw [← e₀]; exact ha)
   have b0 := (Frame.mem_perp_iff_fix F₀ h2).mp hb
   have b1 := (Frame.mem_span_iff_inv F₁ h2).mp (by rw [e₁]; exact hb)
-  simp only [LinearEquiv.mul_apply, map_add, a0, a1, b0, b1, map_neg, neg_add]
+  simp only [mul_apply_eq_comp, map_add, a0, a1, b0, b1, map_neg, neg_add]
 
 theorem sameOrOrth_of_eight (hodd : Odd (Nat.card F)) (hdim : Module.finrank F V = 8) :
     SameOrOrth Q := by
@@ -139,6 +140,7 @@ section Orth
 variable {F V : Type} [Field F] [Finite F] [AddCommGroup V] [Module F V] [FiniteDimensional F V]
   {Q : QuadraticForm F V}
 
+omit [FiniteDimensional F V] in
 theorem twinProductCentral_orth {X : Type} [Group X] (hodd : Odd (Nat.card F))
     (π : X →* (V ≃ₗ[F] V)) (hker : π.ker ≤ Subgroup.center X)
     (hX : ⁅(⊤ : Subgroup X), (⊤ : Subgroup X)⁆ = ⊤) {𝓕 : Set (Subgroup X)}

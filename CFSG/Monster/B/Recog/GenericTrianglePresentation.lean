@@ -185,10 +185,10 @@ theorem exists_unique_extend_of_sThree {X Y : Type*} [Group X] [Group Y] {K A₁
   have hnorm : Γ ≤ Subgroup.normalizer (ΓK : Set (X × Y)) := by
     refine sup_le (hconj A₁ g₁ (fun _ => rfl) fun x k => ?_)
       (hconj A₂ g₂ (fun _ => rfl) fun x k => ?_)
-    · refine ⟨⟨x * k * x⁻¹, Subgroup.Normal.conj_mem inferInstance _ k.2 _⟩, ?_⟩
+    · refine ⟨⟨x * k * x⁻¹, Subgroup.Normal.conj_mem _ k.2 x⟩, ?_⟩
       rw [hgK₁, hgK₁, ← map_inv, ← map_mul, ← map_mul]
       rfl
-    · refine ⟨⟨x * k * x⁻¹, Subgroup.Normal.conj_mem inferInstance _ k.2 _⟩, ?_⟩
+    · refine ⟨⟨x * k * x⁻¹, Subgroup.Normal.conj_mem _ k.2 x⟩, ?_⟩
       rw [hgK₂, hgK₂, ← map_inv, ← map_mul, ← map_mul]
       rfl
   have hgen₁ : g₁.range ≤ ΓK ⊔ Subgroup.zpowers α ⊔ Subgroup.zpowers β := by

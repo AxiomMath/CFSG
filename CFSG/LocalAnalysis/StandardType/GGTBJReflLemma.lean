@@ -13,7 +13,7 @@ private theorem ggReflCross_of_commute {p : ℕ} [Fact p.Prime] {V : Type} [AddC
     (f y * g w) • x = (g x * f w) • y := by
   have hw := congrArg (fun T : V ≃ₗ[ZMod p] V => T w)
     ((commute_iff_eq (Module.reflection hfx) (Module.reflection hgy)).mp hcomm)
-  simp only [LinearEquiv.mul_apply] at hw
+  simp only [mul_apply_eq_comp] at hw
   have hdiff : Module.reflection hfx (Module.reflection hgy w) -
         Module.reflection hgy (Module.reflection hfx w)
       = (f y * g w) • x - (g x * f w) • y := by

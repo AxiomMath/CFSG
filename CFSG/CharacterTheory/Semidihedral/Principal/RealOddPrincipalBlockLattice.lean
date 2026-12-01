@@ -82,7 +82,7 @@ theorem orbitLattice_invariant (ρ : Representation E G V) {ι : Type*} (b : ι 
   induction hx using Submodule.span_induction with
   | mem y hy =>
     obtain ⟨⟨h, i⟩, rfl⟩ := hy
-    exact Submodule.subset_span ⟨⟨g * h, i⟩, by simp only [map_mul, Module.End.mul_apply]⟩
+    exact Submodule.subset_span ⟨⟨g * h, i⟩, by simp only [map_mul, mul_apply_eq_comp]⟩
   | zero => rw [map_zero]; exact Submodule.zero_mem _
   | add x y _ _ hx hy => rw [map_add]; exact Submodule.add_mem _ hx hy
   | smul r x _ hx => rw [LinearMap.map_smul_of_tower]; exact Submodule.smul_mem _ r hx
@@ -117,7 +117,7 @@ theorem orbitLattice_free [IsDomain R] [IsPrincipalIdealRing R] [Module.IsTorsio
     simp
   map_mul' g h := by
     ext x
-    simp only [map_mul, Module.End.mul_apply]
+    simp only [map_mul, mul_apply_eq_comp]
     rfl
 
 theorem submoduleRepresentation_apply (ρ : Representation E G V) (L : Submodule R V)

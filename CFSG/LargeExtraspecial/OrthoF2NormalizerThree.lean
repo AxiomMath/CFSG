@@ -308,7 +308,7 @@ theorem sub_apply_mem_span_pair_of_commute {ω : V ≃ₗ[ZMod 2] V}
   have hmU : p u₀ - u₀ ∈ commSpace ω :=
     (commSpace ω).sub_mem (AS35QCo.apply_mem_commSpace hpω hu₀) hu₀
   have hpωc : p (ω c) = ω c := by
-    rw [← LinearEquiv.mul_apply, hpω, LinearEquiv.mul_apply, hpc]
+    rw [← mul_apply_eq_comp, hpω, mul_apply_eq_comp, hpc]
   have hmorth : p u₀ - u₀ ∈ LinearMap.BilinForm.orthogonal q.polarBilin ℓ := by
     have hc0' : (q.polarBilin) c (p u₀ - u₀) = 0 := by
       have h := TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hpO c u₀
@@ -368,13 +368,13 @@ theorem eq_of_apply_eq_of_mem_centralizer {ω : V ≃ₗ[ZMod 2] V}
     isCompl_commSpace_fixSpace hq hωq hω3
   let d : V →ₗ[ZMod 2] V := (p : V →ₗ[ZMod 2] V) - (r : V →ₗ[ZMod 2] V)
   have hpωc : p (ω c) = ω c := by
-    rw [← LinearEquiv.mul_apply, hpω, LinearEquiv.mul_apply, hfix p hpP]
+    rw [← mul_apply_eq_comp, hpω, mul_apply_eq_comp, hfix p hpP]
   have hrωc : r (ω c) = ω c := by
-    rw [← LinearEquiv.mul_apply, hrω, LinearEquiv.mul_apply, hfix r hrP]
+    rw [← mul_apply_eq_comp, hrω, mul_apply_eq_comp, hfix r hrP]
   have hpωu : p (ω u₀) = ω (p u₀) := by
-    rw [← LinearEquiv.mul_apply, hpω, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, hpω, mul_apply_eq_comp]
   have hrωu : r (ω u₀) = ω (r u₀) := by
-    rw [← LinearEquiv.mul_apply, hrω, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, hrω, mul_apply_eq_comp]
   have hkerC : fixSpace ω ≤ LinearMap.ker d := by
     intro v hv
     change p v - r v = 0
@@ -529,7 +529,7 @@ theorem exists_injective_to_bool_prod_centralizer {ω : V ≃ₗ[ZMod 2] V}
       (true, ⟨p.1, Subgroup.mem_inf.mpr
         ⟨p.2, Subgroup.mem_centralizer_singleton_iff.mpr (by
           have h := congrArg (fun x => x * (p : V ≃ₗ[ZMod 2] V)) hp
-          simpa [mul_assoc] using h)⟩⟩)
+          simpa [Commute, SemiconjBy, mul_assoc] using h)⟩⟩)
     else
       (false, ⟨p₁⁻¹ * p.1, hprod p.1 p.2 (hconv p.1 p.2 hp)⟩)
   have hf : Function.Injective f := by
@@ -584,7 +584,7 @@ theorem card_le_two_mul_card_centralizer {ω : V ≃ₗ[ZMod 2] V}
       intro p hpP
       refine Subgroup.mem_inf.mpr ⟨hpP, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
       have h := congrArg (fun x => x * (p : V ≃ₗ[ZMod 2] V)) (hcomm p hpP)
-      simpa [mul_assoc] using h
+      simpa [Commute, SemiconjBy, mul_assoc] using h
     have hcard : Nat.card P ≤ Nat.card P₀ := by
       refine Nat.card_le_card_of_injective (fun p : P => (⟨p.1, hle p.2⟩ : P₀)) ?_
       intro p r hpr

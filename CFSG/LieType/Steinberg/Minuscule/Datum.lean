@@ -109,7 +109,7 @@ theorem nm_braidWord (i j : Fin τ.rank) :
       ((CoxeterSystem.braidWord (coxeterMatrix hA) j i).map (hV.nm k)).prod := by
   rcases eq_or_ne i j with rfl | hij
   · rfl
-  simp only [CoxeterSystem.braidWord, coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply]
+  simp only [CoxeterSystem.braidWord, coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply]
   by_cases h0 : τ.cartan i j = 0
   · have h0' : τ.cartan j i = 0 := (hA.apply_eq_zero_iff).1 h0
     rw [h0, h0', zero_mul, TauCeti.coxeterOrder_zero]

@@ -95,7 +95,7 @@ theorem thmU_companionMat_pow_apply (c : K) (j : ℕ) (hj : j ≤ p) (i k : Fin 
       if k = i - (j : Fin p) then (if j ≤ (i : ℕ) then (1 : K) else c) else 0 := by
   induction j generalizing k with
   | zero =>
-    rw [pow_zero, one_apply]
+    rw [pow_zero, Matrix.one_apply]
     simp only [Nat.cast_zero, sub_zero, zero_le, ite_true]
     by_cases h : i = k
     · subst h; simp
@@ -105,7 +105,7 @@ theorem thmU_companionMat_pow_apply (c : K) (j : ℕ) (hj : j ≤ p) (i k : Fin 
     have hjp : j < p := by omega
     have hkey : (k = i - ((j + 1 : ℕ) : Fin p)) ↔ (k + 1 = i - (j : Fin p)) := by
       rw [Nat.cast_succ, ← sub_sub, eq_sub_iff_add_eq]
-    rw [pow_succ, mul_apply, Finset.sum_eq_single (k + 1)]
+    rw [pow_succ, Matrix.mul_apply, Finset.sum_eq_single (k + 1)]
     · rw [ih hj' (k + 1), thmU_companionMat_apply, ite_eq_left rfl]
       by_cases h : k + 1 = i - (j : Fin p)
       · rw [ite_eq_left h, ite_eq_left (hkey.mpr h), thmU_wrap_step c i k hjp h]
@@ -481,7 +481,7 @@ theorem thmU_companionMat_unitary (h : UnitaryFieldData ℓ f K) {p : ℕ} [NeZe
     (hc : h.bar c * c = 1) :
     ((companionMat p c).map h.bar)ᵀ * companionMat p c = 1 := by
   ext k l
-  rw [mul_apply, one_apply, Finset.sum_eq_single (k + 1)]
+  rw [Matrix.mul_apply, Matrix.one_apply, Finset.sum_eq_single (k + 1)]
   · rw [transpose_apply, map_apply, thmU_companionMat_apply, ite_eq_left rfl, thmU_companionMat_apply]
     by_cases hkl : k = l
     · subst hkl
@@ -895,13 +895,16 @@ theorem thmU_cayley_unitary (h : UnitaryFieldData ℓ f K) (ε : K) (hodd : Odd 
         Ne.symm hij]
   have hstarY : ((1 + h.bar ε • (companionMat p c)⁻¹).map h.bar)ᵀ =
       1 + ε • companionMat p c := by
-    conv_rhs => rw [← hstarCinv]
     ext i j
+    have hCij : h.bar ((companionMat p c)⁻¹ j i) = companionMat p c i j := by
+      have hh := congrFun (congrFun hstarCinv i) j
+      simpa only [Matrix.transpose_apply, Matrix.map_apply] using hh
+    have hbb : h.bar (h.bar ε) = ε := UnitaryFieldData.bar_bar h ε
+    simp only [Matrix.transpose_apply, Matrix.map_apply, Matrix.add_apply, Matrix.smul_apply,
+      Matrix.one_apply, smul_eq_mul, map_add, map_mul, hCij, hbb]
     by_cases hij : j = i
-    · subst hij
-      simp [Matrix.map_apply, Matrix.transpose_apply, UnitaryFieldData.bar_bar]
-    · simp [Matrix.map_apply, Matrix.transpose_apply, hij,
-        Ne.symm hij, UnitaryFieldData.bar_bar]
+    · subst hij; simp
+    · simp [hij, Ne.symm hij]
   have hMQ := thmU_cayleyQ_mul_add' hodd c (h.bar ε)
   have hMu : IsUnit (companionMat p c + h.bar ε • (1 : Matrix (Fin p) (Fin p) K)) := by
     refine (Matrix.isUnit_iff_isUnit_det _).mpr

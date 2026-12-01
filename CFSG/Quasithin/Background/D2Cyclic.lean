@@ -37,7 +37,7 @@ theorem rAV_zpowers {t : MulAut V} (ht1 : t ≠ 1) (ht2 : t ^ 2 = 1) :
   have hrk : rk (Subgroup.zpowers t) = 1 := by
     unfold rk
     rw [Nat.card_zpowers, hord]
-    simp
+    simp [Nat.padicValNat_def]
   unfold rAV
   rw [hrk, rkIdx_fixV_zpowers]
   simp

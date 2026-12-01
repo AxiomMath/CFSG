@@ -118,7 +118,9 @@ theorem J₁_psolv (h : FF84Sec4 b L B K b₁ b₂) (hA : A8Model L)
     · show ((x' * o'⁻¹ : ↥D₀) : G) ∈ D₀ ⊓ Cen b₂
       refine Subgroup.mem_inf.2 ⟨(x' * o'⁻¹).2, ?_⟩
       have := Subgroup.mem_centralizer_iff.1 hc b₂ (Subgroup.mem_zpowers b₂)
-      exact Subgroup.mem_centralizer_singleton_iff.2 (by simpa using this.symm)
+      exact Subgroup.mem_centralizer_singleton_iff.2 (by
+        rw [commute_iff_eq]
+        simpa using this.symm)
     · have : f o' = 1 := (QuotientGroup.eq_one_iff o').2 ho'
       simp [map_mul, map_inv, this]
   have hHsolv : IsPSolvable 3 ↥((J₁.subgroupOf D₀)) :=

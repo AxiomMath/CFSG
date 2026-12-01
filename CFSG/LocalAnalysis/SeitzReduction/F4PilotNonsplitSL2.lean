@@ -165,7 +165,7 @@ theorem exists_sq_sub_mul_add_one_eq_zero (t : K) :
     have hdvd : f ∣ X ^ Nat.card K ^ 2 - X :=
       (hirr.natDegree_dvd_iff_dvd_X_pow_card_pow_sub_X).1 (by rw [hdeg])
     have hne : (X ^ Nat.card K ^ 2 - X : K[X]) ≠ 0 :=
-      FiniteField.X_pow_card_pow_sub_X_ne_zero K two_ne_zero Finite.one_lt_card
+      X_pow_sub_X_ne_zero (Nat.one_lt_pow two_ne_zero Finite.one_lt_card)
     have hsplit : (f.map (algebraMap K (FiniteField.Extension K 2 2))).Splits :=
       Splits.of_dvd (IsSplittingField.splits (FiniteField.Extension K 2 2) _)
         (Polynomial.map_ne_zero hne) (Polynomial.map_dvd _ hdvd)
@@ -201,12 +201,12 @@ theorem exists_map_eq_of_map_eq {K₀ : Type*} [Field K₀] (ι : K₀ →+* K) 
     have h := congrArg (fun g : SL2 K => (g : Matrix (Fin 2) (Fin 2) K) i j) hB
     simpa [Matrix.SpecialLinearGroup.map_apply_coe] using h
   choose b hb using hent
-  have hmap : ι.mapMatrix (Matrix.of b) = (B : Matrix (Fin 2) (Fin 2) K) := by
+  have hmap : (Matrix.of b).map ⇑ι = (B : Matrix (Fin 2) (Fin 2) K) := by
     ext i j
     simp [hb]
   have hdet : (Matrix.of b).det = 1 := by
     apply ι.injective
-    rw [RingHom.map_det, hmap, map_one]
+    rw [RingHom.map_det, RingHom.mapMatrix_apply, hmap, map_one]
     exact B.2
   set B₀ : SL2 K₀ := ⟨Matrix.of b, hdet⟩ with hB₀
   have hB₀coe : (B₀ : Matrix (Fin 2) (Fin 2) K₀) = Matrix.of b := rfl
@@ -260,13 +260,13 @@ theorem exists_inv_mul_map_mul_eq_HSL {A : SL2 K} (hA : orderOf A = Nat.card K +
   have hc' : ((Matrix.SpecialLinearGroup.map (algebraMap K (FiniteField.Extension K 2 2)) A :
       SL2 (FiniteField.Extension K 2 2)) :
         Matrix (Fin 2) (Fin 2) (FiniteField.Extension K 2 2)) 1 0 ≠ 0 := by
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
     exact (_root_.map_ne_zero _).2 hc
   have htr : Matrix.trace ((Matrix.SpecialLinearGroup.map
       (algebraMap K (FiniteField.Extension K 2 2)) A : SL2 (FiniteField.Extension K 2 2)) :
         Matrix (Fin 2) (Fin 2) (FiniteField.Extension K 2 2)) =
       algebraMap K _ (Matrix.trace (A : Matrix (Fin 2) (Fin 2) K)) := by
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.trace_fin_two,
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.trace_fin_two,
       Matrix.trace_fin_two, Matrix.map_apply, Matrix.map_apply, map_add]
   obtain ⟨P, hP⟩ := exists_inv_mul_mul_eq_HSL _ hc' l (by rw [htr, hlx]; exact hx) hll
   refine ⟨l, P, hx, fun h => hx1 (by rw [← hlx, h, Units.val_one]), ?_, hP⟩
@@ -397,6 +397,7 @@ theorem centralizer_eq_zpowers_of_orderOf_eq {A : SL2 K} (hA : orderOf A = Nat.c
           exact (Multiset.toFinset_card_le _).trans (card_nthRoots _ _)
   have hle : Subgroup.zpowers A ≤ Subgroup.centralizer {A} := by
     rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff]
+    exact Commute.refl A
   refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
   rw [Nat.card_zpowers, hA]
   exact hcard
@@ -453,13 +454,13 @@ theorem exists_orderOf_eq_natCard_add_one : ∃ A : SL2 K, orderOf A = Nat.card 
   have hc : ((Matrix.SpecialLinearGroup.map (algebraMap K (FiniteField.Extension K 2 2)) A :
       SL2 (FiniteField.Extension K 2 2)) :
         Matrix (Fin 2) (Fin 2) (FiniteField.Extension K 2 2)) 1 0 ≠ 0 := by
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply, hAcoe]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply, hAcoe]
     simp
   have htr : Matrix.trace ((Matrix.SpecialLinearGroup.map
       (algebraMap K (FiniteField.Extension K 2 2)) A : SL2 (FiniteField.Extension K 2 2)) :
         Matrix (Fin 2) (Fin 2) (FiniteField.Extension K 2 2)) =
       algebraMap K _ t := by
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.trace_fin_two,
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.trace_fin_two,
       Matrix.map_apply, Matrix.map_apply, hAcoe]
     simp
   have hlroot : (l : FiniteField.Extension K 2 2) ^ 2 -

@@ -16,10 +16,10 @@ open CFSG.PSL2Table CFSG.GorensteinWalter Subgroup
 theorem s1667_kgl2_centralizer_equiv {G H : Type} [Group G] [Group H] (e : G ≃* H) (x : G) :
     Nonempty (↥(centralizer ({x} : Set G)) ≃* ↥(centralizer ({e x} : Set H))) :=
   ⟨{ toFun := fun y => ⟨e y.1, Subgroup.mem_centralizer_singleton_iff.mpr (by
-        simpa only [map_mul] using congrArg e
+        simpa only [map_mul, Commute, SemiconjBy] using congrArg e
           (Subgroup.mem_centralizer_singleton_iff.mp y.2))⟩
      invFun := fun y => ⟨e.symm y.1, Subgroup.mem_centralizer_singleton_iff.mpr (by
-        simpa only [map_mul, e.symm_apply_apply] using congrArg e.symm
+        simpa only [map_mul, e.symm_apply_apply, Commute, SemiconjBy] using congrArg e.symm
           (Subgroup.mem_centralizer_singleton_iff.mp y.2))⟩
      left_inv := fun y => by ext; simp
      right_inv := fun y => by ext; simp

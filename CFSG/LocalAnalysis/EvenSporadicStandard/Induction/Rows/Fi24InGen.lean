@@ -17,6 +17,7 @@ open CFSG.EvenSporadicStandard.Solomon78.Fi24Row
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 
+set_option quotPrecheck false in
 local notation "W" => (LocalClass D24 tR ∩ LocalClass D24 xb)
 
 attribute [local instance] fi24inKAction

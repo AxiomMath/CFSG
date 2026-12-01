@@ -75,22 +75,22 @@ omit [Finite W] in
 theorem natCard_fixed_conj_units (a c : (Module.End k₀ W)ˣ) :
     Nat.card {w : W // (c⁻¹ * a * c).val w = w} = Nat.card {w : W // a.val w = w} := by
   have hc : ∀ w, (c⁻¹).val (c.val w) = w := fun w => by
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self]
   have hc' : ∀ w, c.val ((c⁻¹).val w) = w := fun w => by
-    rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      one_apply_eq_self]
   refine Nat.card_congr
     { toFun := fun w => ⟨c.val w.1, ?_⟩
       invFun := fun w => ⟨(c⁻¹).val w.1, ?_⟩
       left_inv := fun w => Subtype.ext (hc w.1)
       right_inv := fun w => Subtype.ext (hc' w.1) }
   · have h := w.2
-    simp only [Units.val_mul, Module.End.mul_apply] at h
+    simp only [Units.val_mul, mul_apply_eq_comp] at h
     have h2 := congrArg c.val h
     rwa [hc'] at h2
   · have h := w.2
-    simp only [Units.val_mul, Module.End.mul_apply]
+    simp only [Units.val_mul, mul_apply_eq_comp]
     rw [hc', h]
 
 theorem natCard_fixed_le (S : Subgroup (Module.End k₀ W)ˣ) {a : (Module.End k₀ W)ˣ} (ha : a ∈ S) :
@@ -205,7 +205,7 @@ theorem outer_core {n : ℕ} (hn : 2 ≤ n) {F : Type*} [Field F] [Fintype F]
     apply LinearMap.ext
     intro w
     have h := congrArg (fun u : (Module.End (ZMod 2) W)ˣ => u.val w) ha'2
-    simp only [Units.val_mul, Module.End.mul_apply, Units.val_one, Module.End.one_apply] at h
+    simp only [Units.val_mul, mul_apply_eq_comp, Units.val_one, one_apply_eq_self] at h
     exact h
   have hconjD : ∀ g, aD * repD ρ g = repD ρ (fieldAut F s g) * aD := by
     intro g
@@ -216,7 +216,7 @@ theorem outer_core {n : ℕ} (hn : 2 ≤ n) {F : Type*} [Field F] [Fintype F]
       calc a' * ρU g = (a' * ρU g * a'⁻¹) * a' := by group
         _ = ρU (fieldAut F s g) * a' := by rw [h]
     have h2 := congrArg (fun u : (Module.End (ZMod 2) W)ˣ => u.val w) h'
-    simp only [Units.val_mul, Module.End.mul_apply, hρU_val] at h2
+    simp only [Units.val_mul, mul_apply_eq_comp, hρU_val] at h2
     exact h2
   obtain ⟨hJs, m', hm', hCa'⟩ := outer_involution_count ρ (Module.finBasis (EndRing ρ) W) ιD J Φ
     hs1 hF2 hJ2 aD haD2 hconjD

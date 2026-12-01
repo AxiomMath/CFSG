@@ -5,7 +5,7 @@ public import CFSG.Adapters.TauCetiExceptional.MinusculeClosure
 public import CFSG.Adapters.TauCetiExceptional.MinusculeCell
 public import TauCeti.Algebra.Lie.D4.Tripled.Generation
 public import TauCeti.LinearAlgebra.RootSystem.FiniteType.Classical
-import all TauCeti.LinearAlgebra.RootSystem.SimplyConnectedRootDatum.D.TripledWeight
+import all TauCeti.LinearAlgebra.RootSystem.SimplyConnectedRootDatum.D.TripledWeight.Basic
 
 public noncomputable section
 

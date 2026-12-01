@@ -52,7 +52,7 @@ private theorem fzrAux_cent_iff {u x : ℕ} (hu : u < 512) (hx : x < 512) :
     have h1 := fzrMu_mul D hx hu
     have h2 := fzrMu_mul D hu hx
     rw [he] at h1
-    rw [← h1, ← h2]
+    exact h1.symm.trans h2
   · intro hcomm
     refine ⟨hx, ?_⟩
     apply fzrMu_inj D ((fzrPar_mul D).lt x u hx hu) ((fzrPar_mul D).lt u x hu hx)

@@ -175,7 +175,7 @@ theorem exists_equivariant_section (a b : P) (hgen : Subgroup.closure ({a, b} : 
       inv_mem' := fun {p} hp v => by
         have h1 := hp (Multiplicative.ofAdd (ρ p⁻¹ (Multiplicative.toAdd v)))
         have h2 : ρ p (ρ p⁻¹ (Multiplicative.toAdd v)) = Multiplicative.toAdd v := by
-          rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]; rfl
+          rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]; rfl
         simp only [toAdd_ofAdd, h2, ofAdd_toAdd] at h1
         have h3 : Q.γ p⁻¹ (Q.γ p (s' (Multiplicative.ofAdd (ρ p⁻¹ (Multiplicative.toAdd v))))) =
             s' (Multiplicative.ofAdd (ρ p⁻¹ (Multiplicative.toAdd v))) := by

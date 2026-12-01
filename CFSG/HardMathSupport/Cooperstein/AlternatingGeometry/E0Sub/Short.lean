@@ -57,7 +57,7 @@ theorem alternatingGroup_le_map {H : Type*} [Group H] {N : ℕ} (hN : 5 ≤ N)
     refine ⟨fun n hn g => ?_⟩
     obtain ⟨c, hc, hcn⟩ := Subgroup.mem_subgroupOf.mp hn
     obtain ⟨m, hm⟩ := hsurj g g.2
-    refine Subgroup.mem_subgroupOf.mpr ⟨m * c * m⁻¹, Subgroup.Normal.conj_mem inferInstance c hc m,
+    refine Subgroup.mem_subgroupOf.mpr ⟨m * c * m⁻¹, Subgroup.Normal.conj_mem c hc m,
       ?_⟩
     simp [hm, hcn]
   have := hnorm

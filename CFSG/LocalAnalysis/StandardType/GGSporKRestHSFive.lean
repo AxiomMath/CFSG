@@ -83,7 +83,7 @@ private theorem sporKRest_unmarked_of_simple_index_two
     rcases CFSG.Assembly.IsSubnormal.eq_bot_or_top hC'.2.1 with h | h
     · exfalso
       have : Subsingleton ↥C' := by rw [h]; infer_instance
-      have : Subsingleton (↥C' ⧸ Subgroup.center ↥C') := inferInstance
+      have : Subsingleton (↥C' ⧸ Subgroup.center ↥C') := Quotient.instSubsingletonQuotient _
       have : Nontrivial (↥C' ⧸ Subgroup.center ↥C') := hC'.2.2.2.toNontrivial
       exact (not_subsingleton (↥C' ⧸ Subgroup.center ↥C')) inferInstance
     · exact h

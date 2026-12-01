@@ -24,7 +24,7 @@ variable {K : Type} [Field K]
   carrier := {g | ∀ v ∈ W, spinAction Q g v ∈ W}
   mul_mem' := by
     intro g h hg hh v hv
-    rw [map_mul, LinearEquiv.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
     exact hg _ (hh v hv)
   one_mem' := by
     intro v hv
@@ -45,7 +45,7 @@ variable {K : Type} [Field K]
       calc spinAction Q g⁻¹ v
           = spinAction Q g⁻¹ (spinAction Q g (w : σ → K)) := by rw [hw']
         _ = (spinAction Q g⁻¹ * spinAction Q g) (w : σ → K) :=
-            (LinearEquiv.mul_apply _ _ _).symm
+            (mul_apply_eq_comp _ _ _).symm
         _ = w := by rw [← map_mul, inv_mul_cancel, map_one]; rfl
     rw [this]
     exact w.2

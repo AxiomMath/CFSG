@@ -194,17 +194,17 @@ theorem quasisimple_closure_of_cover {G : Type} [Group G]
   have hcenter_eq : Subgroup.center ↥J = N := le_antisymm hcenter_le hN_le_center
   have hcardCenter : Nat.card ↥(Subgroup.center ↥J) = 2 := by
     rw [hcenter_eq, hcardN]
-  have hab : Abelianization.of y' = 1 ∧ Abelianization.of e' = 1 := by
-    have hE3 : (Abelianization.of e') ^ 3 = 1 := by rw [← map_pow, he'3, map_one]
-    have hA5 : (Abelianization.of y') ^ 5 = 1 := by rw [← map_pow, hy'5, map_one]
-    have hrel7 : ((Abelianization.of e' * Abelianization.of y') ^ 7) ^ 2 = 1 := by
+  have hab : Group.Abelianization.of y' = 1 ∧ Group.Abelianization.of e' = 1 := by
+    have hE3 : (Group.Abelianization.of e') ^ 3 = 1 := by rw [← map_pow, he'3, map_one]
+    have hA5 : (Group.Abelianization.of y') ^ 5 = 1 := by rw [← map_pow, hy'5, map_one]
+    have hrel7 : ((Group.Abelianization.of e' * Group.Abelianization.of y') ^ 7) ^ 2 = 1 := by
       rw [← map_mul, ← map_pow, ← map_pow, ← ha'7, ha'2, map_one]
     exact eq_one_of_pow_five_three_seven hA5 hE3 hrel7
   have hy_comm : y' ∈ commutator ↥J := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     exact hab.1
   have he_comm : e' ∈ commutator ↥J := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     exact hab.2
   have hclJ2 : Subgroup.closure ({y', e'} : Set ↥J) = ⊤ :=
     CFSG.Sporadic.Mathieu.closure_pair_eq_top hJdef hyJ heJ

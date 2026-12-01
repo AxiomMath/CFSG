@@ -107,7 +107,7 @@ private theorem noDoubleComponentGL_of_comm (r : ℕ) [Fact r.Prime] (hr5 : 5 �
     intro g hg
     ext w
     have h1 := LinearMap.congr_fun hg (Additive.ofMul w)
-    rw [hρ, Module.End.one_apply] at h1
+    rw [hρ, one_apply_eq_self] at h1
     exact congrArg Additive.toMul h1
   have hTn' : (T.subgroupOf Γ).Normal :=
     (Subgroup.normal_subgroupOf_iff hTΓ).2 fun h k hh hk => hTn k hk h hh

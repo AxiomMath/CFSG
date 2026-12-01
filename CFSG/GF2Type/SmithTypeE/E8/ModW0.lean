@@ -101,10 +101,10 @@ theorem coord_pinned_sub {β : Fin (Tag.rank .E7) → ℤ} (hβ : IsRoot .E7 β)
     simp⟩
   mul_mem' := by
     rintro g h ⟨hg1, hg2⟩ ⟨hh1, hh2⟩
-    refine ⟨by rw [map_mul, Module.End.mul_apply, hh1, hg1], fun w hw => ?_⟩
+    refine ⟨by rw [map_mul, mul_apply_eq_comp, hh1, hg1], fun w hw => ?_⟩
     have e : e7Rep56 (ZMod 2) (g * h) w - w =
         e7Rep56 (ZMod 2) g (e7Rep56 (ZMod 2) h w - w) + (e7Rep56 (ZMod 2) g w - w) := by
-      rw [map_mul, Module.End.mul_apply, map_sub]
+      rw [map_mul, mul_apply_eq_comp, map_sub]
       abel
     rw [e]
     refine add_mem ?_ (hg2 w hw)
@@ -115,13 +115,13 @@ theorem coord_pinned_sub {β : Fin (Tag.rank .E7) → ℤ} (hβ : IsRoot .E7 β)
     rintro g ⟨hg1, hg2⟩
     have hv : e7Rep56 (ZMod 2) g⁻¹ e7Y56 = e7Y56 := by
       have := congrArg (e7Rep56 (ZMod 2) g⁻¹) hg1
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
         at this
       exact this.symm
     refine ⟨hv, fun w hw => ?_⟩
     have e : e7Rep56 (ZMod 2) g⁻¹ w - w = - e7Rep56 (ZMod 2) g⁻¹ (e7Rep56 (ZMod 2) g w - w) := by
-      rw [map_sub, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-        Module.End.one_apply]
+      rw [map_sub, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+        one_apply_eq_self]
       abel
     rw [e]
     refine neg_mem ?_
@@ -264,7 +264,7 @@ theorem e7Rep56_mem_W0 {s : ↥(adjointGroup .E7 (ZMod 2))}
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp h2
   have e : e7Rep56 (ZMod 2) q (e7Rep56 (ZMod 2) s u) - e7Rep56 (ZMod 2) s u =
       e7Rep56 (ZMod 2) s (e7Rep56 (ZMod 2) (s⁻¹ * q * s) u - u) := by
-    rw [map_sub, ← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+    rw [map_sub, ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
     simp
   rw [e, ← hc, map_smul, hs]
   exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
@@ -275,10 +275,10 @@ theorem mem_collSpace_iff (g : ↥(adjointGroup .E7 (ZMod 2))) (u : Fin e7Data.d
   · rintro ⟨g', hg', hq⟩
     have hq' : e7Rep56 (ZMod 2) g'⁻¹ u ∈ W0 := (mem_W0_iff' _).2 hq
     have hs : e7Rep56 (ZMod 2) (g⁻¹ * g') e7Y56 = e7Y56 := by
-      rw [map_mul, Module.End.mul_apply, hg']
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [map_mul, mul_apply_eq_comp, hg']
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     have := e7Rep56_mem_W0 hs hq'
-    rw [← Module.End.mul_apply, ← map_mul] at this
+    rw [← mul_apply_eq_comp, ← map_mul] at this
     simpa using this
   · intro h
     refine ⟨g, rfl, fun q hq => ?_⟩

@@ -54,7 +54,7 @@ lemma w183b2_toMatrix_map_map {k : Type*} [Field k] {U : Type*} [AddCommGroup U]
       rw [← LinearMap.toMatrix_mul]
       have hcomp : (φ.symm : U →ₗ[k] U) * (φ : U →ₗ[k] U) = 1 := by
         ext x
-        simp [Module.End.mul_apply]
+        simp [mul_apply_eq_comp]
       rw [hcomp, LinearMap.toMatrix_one]
     rw [hφ] at h1
     calc LinearMap.toMatrix b b (φ.symm : U →ₗ[k] U)

@@ -78,7 +78,7 @@ theorem exists_special_of_pow_scalar {E W : Type*} [Field E] [Finite E] [AddComm
   have hγp' : γ ^ p = sc c' := hγp
   have hcomm : Commute γ (sc μ⁻¹) := by
     refine Units.ext (LinearMap.ext fun w => ?_)
-    simp only [Units.val_mul, Module.End.mul_apply, hsc, map_smul]
+    simp only [Units.val_mul, mul_apply_eq_comp, hsc, map_smul]
   set γ' : LinearMap.GeneralLinearGroup E W := γ * sc μ⁻¹ with hγ'
   have hγ'p : γ' ^ p = 1 := by
     rw [hγ', hcomm.mul_pow, hγp', ← map_pow sc, inv_pow, hμp, ← map_mul, mul_inv_cancel, map_one]

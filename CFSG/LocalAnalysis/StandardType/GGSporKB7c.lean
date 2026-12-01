@@ -24,8 +24,8 @@ private theorem gk7c_card_centralizer_eq_of_le
     (hle : Subgroup.centralizer ({x} : Set G) ≤ Subgroup.centralizer ({α} : Set G)) :
     Nat.card (Subgroup.centralizer ({x} : Set G)) =
       Nat.card (Subgroup.centralizer
-        ({ψ ⟨x, hle ((Subgroup.mem_centralizer_singleton_iff (G := G)).2 rfl)⟩} : Set Y)) := by
-  set y : Y := ψ ⟨x, hle ((Subgroup.mem_centralizer_singleton_iff (G := G)).2 rfl)⟩ with hy
+        ({ψ ⟨x, hle ((Subgroup.mem_centralizer_singleton_iff (G := G)).2 (Commute.refl x))⟩} : Set Y)) := by
+  set y : Y := ψ ⟨x, hle ((Subgroup.mem_centralizer_singleton_iff (G := G)).2 (Commute.refl x))⟩ with hy
   refine Nat.card_congr
     { toFun := fun g => ⟨ψ ⟨g, hle g.2⟩, ?_⟩
       invFun := fun h => ⟨((ψ.symm h : ↥(Subgroup.centralizer ({α} : Set G))) : G), ?_⟩
@@ -34,23 +34,22 @@ private theorem gk7c_card_centralizer_eq_of_le
   · have hg : (g : G) * x = x * g :=
       (Subgroup.mem_centralizer_singleton_iff (G := G)).1 g.2
     refine (Subgroup.mem_centralizer_singleton_iff (G := Y)).2 ?_
-    rw [hy, ← map_mul, ← map_mul]
+    rw [commute_iff_eq, hy, ← map_mul, ← map_mul]
     exact congrArg ψ (Subtype.ext (by simpa using hg))
   · have hh : (h : Y) * y = y * (h : Y) :=
       (Subgroup.mem_centralizer_singleton_iff (G := Y)).1 h.2
     refine (Subgroup.mem_centralizer_singleton_iff (G := G)).2 ?_
     have he : ψ.symm (h : Y) *
-          ⟨x, hle ((Subgroup.mem_centralizer_singleton_iff (G := G)).2 rfl)⟩ =
-        ⟨x, hle ((Subgroup.mem_centralizer_singleton_iff (G := G)).2 rfl)⟩ *
+          ⟨x, hle ((Subgroup.mem_centralizer_singleton_iff (G := G)).2 (Commute.refl x))⟩ =
+        ⟨x, hle ((Subgroup.mem_centralizer_singleton_iff (G := G)).2 (Commute.refl x))⟩ *
           ψ.symm (h : Y) := by
       apply ψ.injective
       rw [map_mul, map_mul, MulEquiv.apply_symm_apply, ← hy]
       exact hh
     have he' := congrArg Subtype.val he
-    simpa only [Subgroup.coe_mul] using he'
+    exact he'
 
-theorem bSevenSpread_native
-    [Finite NativeSporadic.B] (hB7a : BSevenComp NativeSporadic.B) :
+theorem bSevenSpread_native (hB7a : BSevenComp NativeSporadic.B) :
     BSevenSpread NativeSporadic.B := by
   intro E hE h49 hex
   obtain ⟨t, ht1, hall⟩ := hex
@@ -130,8 +129,12 @@ theorem bSevenSpread_native
   rw [← hψeq, ← hcard]
   exact h9
 
+/-- The carrier `TauCeti.CFSGIndex.sporadic .B` is the presented Baby Monster, which is finite;
+recorded as a global instance so that it need not be assumed locally. -/
+instance GGSporKB7c_finiteSporadicB : Finite (TauCeti.CFSGIndex.sporadic .B).Group :=
+  CFSG.Sporadic.Bridge.B.finite_card_le.1
+
 theorem ggSporK_bSevenSpread_B
-    [Finite (TauCeti.CFSGIndex.sporadic .B).Group]
     (hB7a : BSevenComp (TauCeti.CFSGIndex.sporadic .B).Group) :
     BSevenSpread (TauCeti.CFSGIndex.sporadic .B).Group := by
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.B.nonempty_mulEquiv

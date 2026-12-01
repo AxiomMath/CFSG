@@ -97,7 +97,7 @@ theorem exists_inv_of_m24 {X : Type} [Group X] [Finite X] (e : X ≃* NativeSpor
       rw [Subgroup.mem_centralizer_singleton_iff, ← hφx, hp']
       have h1 : φ p * φ x = φ x * φ p := by rw [← map_mul, ← map_mul, hpx]
       have h2 := congrArg Subtype.val h1
-      simpa only [Subgroup.coe_mul] using h2
+      exact h2
     have hp'3 : p' ^ 3 = 1 := by
       rw [hp', ← Subgroup.coe_pow, ← map_pow, hp3, map_one, Subgroup.coe_one]
     obtain ⟨q, hq, hqx, i, j, hqp⟩ := exists_inv_spec hp'C hp'3

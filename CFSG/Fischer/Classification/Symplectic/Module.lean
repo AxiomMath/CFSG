@@ -265,7 +265,7 @@ theorem map_ker_freeForm (hP : Pair X E) (g : X) :
   map_mul' g h := by
     refine LinearEquiv.ext fun v => ?_
     induction v using Submodule.Quotient.induction_on with
-    | H φ => simp [LinearEquiv.mul_apply]
+    | H φ => simp [mul_apply_eq_comp]
 
 theorem rho_mk (hP : Pair X E) (g : X) (φ : E →₀ ZMod 2) :
     rho hP g (Submodule.Quotient.mk φ) = Submodule.Quotient.mk (freeRep hP g φ) :=
@@ -332,7 +332,7 @@ theorem rho_injective (hP : Pair X E) (hZ : Subgroup.center X = ⊥)
   have h1 : rho hP ⁅d, e⁆ = 1 := hle hmem
   rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm] at h1
   have h2 := congrArg (fun φ : SympModule E ≃ₗ[ZMod 2] SympModule E => φ (bar ⟨d, hd⟩)) h1
-  simp only [LinearEquiv.mul_apply] at h2
+  simp only [mul_apply_eq_comp] at h2
   have hd' : rho hP d = rho hP ((⟨d, hd⟩ : E) : X) := rfl
   have he' : rho hP e = rho hP ((⟨e, he⟩ : E) : X) := rfl
   rw [hd', he', rho_apply_eq hP hsymp ⟨e, he⟩, rho_apply_eq hP hsymp ⟨d, hd⟩,

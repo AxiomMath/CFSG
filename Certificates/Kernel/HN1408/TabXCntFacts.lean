@@ -141,7 +141,8 @@ theorem card_cent_of_stabK (hP : Nat.card ↥P1408 = 177408000) {H n : Nat}
         Set (Equiv.Perm (Fin 1408))) =
       {g | g ∈ P1408 ⊓ centralizer ({elemZ} : Set (Equiv.Perm (Fin 1408))) ∧ g * h = h * g} := by
     ext g
-    rw [SetLike.mem_coe, mem_inf, Set.mem_ofPred_eq, mem_centralizer_singleton_iff]
+    rw [SetLike.mem_coe, mem_inf, Set.mem_ofPred_eq, mem_centralizer_singleton_iff,
+      commute_iff_eq]
   have hcard : Nat.card ↥(P1408 ⊓ centralizer ({elemZ} : Set (Equiv.Perm (Fin 1408))) ⊓
       centralizer ({h} : Set (Equiv.Perm (Fin 1408)))) =
       ((P1408 ⊓ centralizer ({elemZ} : Set (Equiv.Perm (Fin 1408))) ⊓

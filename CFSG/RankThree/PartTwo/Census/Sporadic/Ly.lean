@@ -17,8 +17,7 @@ theorem lyNC2_check :
       ∀ s ∈ S ⊓ S.map (MulAut.conj g).toMonoidHom, x * s = s * x :=
   Certificates.certificate8159
 
-theorem not_isCharTwoType_Ly
-    [Finite NativeSporadic.Ly] :
+theorem not_isCharTwoType_Ly :
     ¬ CFSG.Assembly.IsCharTwoType NativeSporadic.Ly :=
   not_isCharTwoType_of_nc2Facts lyNC2_check (by
     rw [show Nat.card NativeSporadic.Ly = 51765179004000000 from CFSG.Sporadic.Ly.card_Ly,

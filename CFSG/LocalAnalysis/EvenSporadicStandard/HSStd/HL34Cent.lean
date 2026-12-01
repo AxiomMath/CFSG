@@ -84,7 +84,7 @@ theorem eq_bot_of_fixed_point_free
     (N : Subgroup D) [N.Normal] [Finite N] {t : D} (ht : t * t = 1)
     (hfix : ∀ n ∈ N, t * n * t⁻¹ = n → n = 1) : N = ⊥ := by
   have hinv := conj_eq_inv_of_fixed_point_free N ht
-    (fun n hn => Normal.conj_mem inferInstance n hn t) hfix
+    (fun n hn => Normal.conj_mem n hn t) hfix
   refine hZ N inferInstance ?_
   by_contra hev
   have h2 : 2 ∣ Nat.card N := even_iff_two_dvd.1 (Nat.not_odd_iff_even.1 hev)

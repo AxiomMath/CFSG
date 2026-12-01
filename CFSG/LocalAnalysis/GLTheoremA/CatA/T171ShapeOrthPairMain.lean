@@ -68,6 +68,9 @@ theorem orthPairedBlockModel_holds_dvd (hp : p.Prime)
     have : Subsingleton ↥(specialBlock Q (x : V ≃ₗ[K] V) h) := by
       rw [hbot]
       infer_instance
+    have hsub : Subsingleton (↥(specialBlock Q (x : V ≃ₗ[K] V) h) ⧸
+        Subgroup.center ↥(specialBlock Q (x : V ≃ₗ[K] V) h)) :=
+      Quotient.instSubsingletonQuotient _
     obtain ⟨u, v, huv⟩ := hq.2.2
     exact huv (Subsingleton.elim (u * v) (v * u))
   let eJ := orthPairedComponentEquiv hpi hspecΩ J hJeq

@@ -327,7 +327,7 @@ private theorem ggQ2xE8c_cm_eq_K {i k : ℕ} (hk : k < 8) : ggQ2xE8c_cm i k = gg
     unfold ggQ2xE8c_cm
     rw [List.getD_eq_getElem?_getD (l := ggQ2xE8c_cartan),
       List.getElem?_eq_none (by change 8 ≤ i; omega)]
-    try rfl
+    rfl
 
 private theorem ggQ2xE8c_recAdd_congr {f g : ℕ → ℕ} : ∀ n, (∀ k < n, f k = g k) →
     GGQ2E8K.recAdd f n = GGQ2E8K.recAdd g n
@@ -340,14 +340,14 @@ private theorem ggQ2xE8c_dotC_eq_K : ggQ2xE8c_dotC = ggQ2xE8c_dotCK := by
   funext i v
   unfold ggQ2xE8c_dotC ggQ2xE8c_dotCK
   rw [GGQ2E8K.foldl_range_eq_rec (fun k => ggQ2xE8c_cm i k * ggQ2xE8c_dig v k) 8]
-  exact congrArg (· % 3) (ggQ2xE8c_recAdd_congr 8 fun k hk => by rw [ggQ2xE8c_cm_eq_K hk]; try rfl)
+  exact congrArg (· % 3) (ggQ2xE8c_recAdd_congr 8 fun k hk => by rw [ggQ2xE8c_cm_eq_K hk]; rfl)
 
 private theorem ggQ2xE8c_beta_eq_K : ggQ2xE8c_beta = ggQ2xE8c_betaK := by
   funext u v
   unfold ggQ2xE8c_beta ggQ2xE8c_betaK
   rw [GGQ2E8K.foldl_range_eq_rec (fun i => ggQ2xE8c_dig u i * ggQ2xE8c_dotC i v) 8,
     ggQ2xE8c_dotC_eq_K]
-  try rfl
+  rfl
 
 private theorem ggQ2xE8c_sref_eq_K : ggQ2xE8c_sref = ggQ2xE8c_srefK := by
   funext i v
@@ -356,7 +356,7 @@ private theorem ggQ2xE8c_sref_eq_K : ggQ2xE8c_sref = ggQ2xE8c_srefK := by
     ggQ2xE8c_dotC i v) % 3 else ggQ2xE8c_dig v k)]
   refine GGQ2E8K.recSum_congr (fun k => ?_) 8
   rw [GGQ2E8K.ite_eq_rec, ggQ2xE8c_dotC_eq_K]
-  try rfl
+  rfl
 
 private theorem ggQ2xE8c_srefS_chk_0 : (List.range 6561).all (fun v =>
     Nat.beq (ggQ2xE8c_srefK 0 v) (ggQ2xE8c_srefS 0 v)) = true := by

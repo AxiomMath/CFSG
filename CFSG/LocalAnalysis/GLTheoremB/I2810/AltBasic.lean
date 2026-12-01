@@ -227,7 +227,7 @@ theorem comm_mem_of_indOf_eq_one {b : X} (hN : b ∈ Subgroup.normalizer (K : Se
   have h2 : (QuotientGroup.mk (k : X) : X ⧸ W) = QuotientGroup.mk (b * k * b⁻¹) :=
     congrArg Subtype.val h0
   have h3 : (k : X)⁻¹ * (b * k * b⁻¹) ∈ W := QuotientGroup.eq.1 h2
-  have h4 := Subgroup.Normal.conj_mem inferInstance _ h3 (k : X)
+  have h4 := Subgroup.Normal.conj_mem _ h3 (k : X)
   have h5 : ⁅b, k⁆ = (k : X) * ((k : X)⁻¹ * (b * k * b⁻¹)) * (k : X)⁻¹ := by
     simp only [commutatorElement_def]; group
   rw [h5]
@@ -243,7 +243,7 @@ theorem comm_mem_of_indOf_eq {b c : X} (hb : b ∈ Subgroup.normalizer (K : Set 
   have h2 : (QuotientGroup.mk (c * k * c⁻¹) : X ⧸ W) = QuotientGroup.mk (b * k * b⁻¹) :=
     congrArg Subtype.val e1
   have h3 : (c * k * c⁻¹)⁻¹ * (b * k * b⁻¹) ∈ W := QuotientGroup.eq.1 h2
-  have h4 := Subgroup.Normal.conj_mem inferInstance _ h3 (b⁻¹ * (c * k * c⁻¹))
+  have h4 := Subgroup.Normal.conj_mem _ h3 (b⁻¹ * (c * k * c⁻¹))
   have h5 : ⁅b⁻¹ * c, k⁆ = ((b⁻¹ * (c * k * c⁻¹)) * ((c * k * c⁻¹)⁻¹ * (b * k * b⁻¹)) *
       (b⁻¹ * (c * k * c⁻¹))⁻¹)⁻¹ := by
     simp only [commutatorElement_def]; group

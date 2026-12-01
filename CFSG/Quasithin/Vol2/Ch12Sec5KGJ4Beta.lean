@@ -300,7 +300,7 @@ theorem D_eq
     ⟨le_sup_right, sup_le (fun _ hc => ⟨hc.1, D_le_M3 hc.2⟩) H13.KGT3J4.P0_le_NV,
       by rw [card_NV, card_P0 hM hF]; ring, by rw [card_CV_sup_P0, card_P0 hM hF],
       CV_sup_P0_not_le⟩
-  obtain ⟨ψ, hψ⟩ := M24.exists_equiv ⟨MulEquiv.refl G24⟩ isSylowTwoOf_bar_P0
+  obtain ⟨ψ, hψ⟩ := M24.exists_equiv M24.m24Lat_of_cert ⟨MulEquiv.refl G24⟩ isSylowTwoOf_bar_P0
   have h1 := M24.map_D ψ hψ (config63_bar hc hNH)
   have h2 := M24.map_D ψ hψ (config63_bar hc2 hNH)
   have hb : bar D = bar (J4Rad.CV ⊔ P0) :=

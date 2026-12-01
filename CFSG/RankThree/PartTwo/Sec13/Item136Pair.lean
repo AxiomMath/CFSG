@@ -145,6 +145,12 @@ theorem exists_twoSubgroup_of_mk_commute {K E : Subgroup G} (hK : K ∈ thetaCom
       obtain ⟨a, b, hab⟩ := hKc.1.2.2
       by_contra hn
       rw [not_nontrivial_iff_subsingleton] at hn
+      have hsub : Subsingleton (Kb ⧸ Subgroup.center Kb) := by
+        rw [QuotientGroup.subsingleton_iff]
+        exact top_unique fun x _ => by
+          rw [Subgroup.mem_center_iff]
+          intro y
+          exact Subsingleton.elim _ _
       exact hab (Subsingleton.elim _ _)
     exact Group.IsPerfect.not_isSolvable Kb hsol
   obtain ⟨T⟩ : Nonempty (Sylow 2 Kb) := inferInstance

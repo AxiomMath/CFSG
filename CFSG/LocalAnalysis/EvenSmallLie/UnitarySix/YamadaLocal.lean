@@ -62,7 +62,7 @@ theorem commutator_commutator_eq_bot_of_card_dvd_six {Q : Type*} [Group Q] [Fini
     · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       have hc : Nat.card (Q ⧸ (P : Subgroup Q)) = 2 := by rw [← Subgroup.index_eq_card, h2]
       have : IsCyclic (Q ⧸ (P : Subgroup Q)) := isCyclic_of_prime_card hc
-      have := Abelianization.commutator_subset_ker (QuotientGroup.mk' (P : Subgroup Q))
+      have := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' (P : Subgroup Q))
       rwa [QuotientGroup.ker_mk'] at this
   have hPc : ∀ a ∈ (P : Subgroup Q), ∀ b ∈ (P : Subgroup Q), a * b = b * a := by
     intro a ha b hb
@@ -162,7 +162,7 @@ theorem not_mem_commutator_of_card_dvd_twelve {E : Type*} [Group E] [Finite E]
       exact Nat.dvd_of_mul_dvd_mul_left (by norm_num) this
     have := isMulCommutative_of_card_dvd_four hQ
     have hle : commutator E ≤ (P : Subgroup E) := by
-      have := Abelianization.commutator_subset_ker (QuotientGroup.mk' (P : Subgroup E))
+      have := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' (P : Subgroup E))
       rwa [QuotientGroup.ker_mk'] at this
     intro hzc'
     have hd := Subgroup.orderOf_dvd_natCard _ (hle hzc')

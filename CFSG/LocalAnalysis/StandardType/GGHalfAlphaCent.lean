@@ -450,7 +450,7 @@ private theorem omega_pow_apply_z0_z0 {m : ℕ} (hm : 3 ≤ m) {a : ℕ} (ha : a
     have h6 : zk m ≠ ok m := zk_ne_ok m
     grind [gf2_two]
   · rw [pow_two]
-    try rw [Matrix.SpecialLinearGroup.coe_mul]
+    rw [Matrix.SpecialLinearGroup.coe_mul]
     rw [coe_omegaBlock_sum, sq_formula (show (⟨0, by omega⟩ : Fin (m + 1 + 1)).castSucc ≠ (⟨0, by omega⟩ : Fin (m + 1 + 1)).succ from Fin.castSucc_lt_succ.ne)]
     simp only [z0, Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
     have h1 : z0 m ≠ o1 m := z0_ne_o1 m
@@ -475,7 +475,7 @@ private theorem omega_pow_apply_z0_o1 {m : ℕ} (hm : 3 ≤ m) {a : ℕ} (ha : a
     have h6 : zk m ≠ ok m := zk_ne_ok m
     grind [gf2_two]
   · rw [pow_two]
-    try rw [Matrix.SpecialLinearGroup.coe_mul]
+    rw [Matrix.SpecialLinearGroup.coe_mul]
     rw [coe_omegaBlock_sum, sq_formula (show (⟨0, by omega⟩ : Fin (m + 1 + 1)).castSucc ≠ (⟨0, by omega⟩ : Fin (m + 1 + 1)).succ from Fin.castSucc_lt_succ.ne)]
     simp only [z0, o1, Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
     have h1 : z0 m ≠ o1 m := z0_ne_o1 m
@@ -500,7 +500,7 @@ private theorem omegak_pow_apply_zk_zk {m : ℕ} (hm : 3 ≤ m) {a : ℕ} (ha : 
     have h6 : zk m ≠ ok m := zk_ne_ok m
     grind [gf2_two]
   · rw [pow_two]
-    try rw [Matrix.SpecialLinearGroup.coe_mul]
+    rw [Matrix.SpecialLinearGroup.coe_mul]
     rw [coe_omegaBlock_sum, sq_formula (show (⟨m + 1, by omega⟩ : Fin (m + 1 + 1)).castSucc ≠ (⟨m + 1, by omega⟩ : Fin (m + 1 + 1)).succ from Fin.castSucc_lt_succ.ne)]
     simp only [zk, Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
     have h1 : z0 m ≠ o1 m := z0_ne_o1 m
@@ -525,7 +525,7 @@ private theorem omegak_pow_apply_zk_ok {m : ℕ} (hm : 3 ≤ m) {a : ℕ} (ha : 
     have h6 : zk m ≠ ok m := zk_ne_ok m
     grind [gf2_two]
   · rw [pow_two]
-    try rw [Matrix.SpecialLinearGroup.coe_mul]
+    rw [Matrix.SpecialLinearGroup.coe_mul]
     rw [coe_omegaBlock_sum, sq_formula (show (⟨m + 1, by omega⟩ : Fin (m + 1 + 1)).castSucc ≠ (⟨m + 1, by omega⟩ : Fin (m + 1 + 1)).succ from Fin.castSucc_lt_succ.ne)]
     simp only [zk, ok, Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
     have h1 : z0 m ≠ o1 m := z0_ne_o1 m
@@ -550,7 +550,7 @@ private theorem omegak_pow_fixes_z0 {m : ℕ} (hm : 3 ≤ m) {a : ℕ} (ha : a �
     have h6 : zk m ≠ ok m := zk_ne_ok m
     grind [gf2_two]
   · rw [pow_two]
-    try rw [Matrix.SpecialLinearGroup.coe_mul]
+    rw [Matrix.SpecialLinearGroup.coe_mul]
     rw [coe_omegaBlock_sum, sq_formula (show (⟨m + 1, by omega⟩ : Fin (m + 1 + 1)).castSucc ≠ (⟨m + 1, by omega⟩ : Fin (m + 1 + 1)).succ from Fin.castSucc_lt_succ.ne)]
     simp only [z0, Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
     have h1 : z0 m ≠ o1 m := z0_ne_o1 m
@@ -575,7 +575,7 @@ private theorem omegak_pow_fixes_o1 {m : ℕ} (hm : 3 ≤ m) {a : ℕ} (ha : a �
     have h6 : zk m ≠ ok m := zk_ne_ok m
     grind [gf2_two]
   · rw [pow_two]
-    try rw [Matrix.SpecialLinearGroup.coe_mul]
+    rw [Matrix.SpecialLinearGroup.coe_mul]
     rw [coe_omegaBlock_sum, sq_formula (show (⟨m + 1, by omega⟩ : Fin (m + 1 + 1)).castSucc ≠ (⟨m + 1, by omega⟩ : Fin (m + 1 + 1)).succ from Fin.castSucc_lt_succ.ne)]
     simp only [o1, Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
     have h1 : z0 m ≠ o1 m := z0_ne_o1 m
@@ -600,7 +600,7 @@ private theorem omega_pow_fixes_zk {m : ℕ} (hm : 3 ≤ m) {a : ℕ} (ha : a �
     have h6 : zk m ≠ ok m := zk_ne_ok m
     grind [gf2_two]
   · rw [pow_two]
-    try rw [Matrix.SpecialLinearGroup.coe_mul]
+    rw [Matrix.SpecialLinearGroup.coe_mul]
     rw [coe_omegaBlock_sum, sq_formula (show (⟨0, by omega⟩ : Fin (m + 1 + 1)).castSucc ≠ (⟨0, by omega⟩ : Fin (m + 1 + 1)).succ from Fin.castSucc_lt_succ.ne)]
     simp only [zk, Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
     have h1 : z0 m ≠ o1 m := z0_ne_o1 m

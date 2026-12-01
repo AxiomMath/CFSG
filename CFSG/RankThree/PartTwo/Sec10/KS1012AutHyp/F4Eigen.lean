@@ -44,7 +44,7 @@ theorem cube_scalar_eq_one {K : Type} [Field K] (hK : Nat.card K = 4)
   by_contra hμ1
   set p : K[X] := X ^ 3 - C μ with hp
   have hpm : p.Monic := monic_X_pow_sub_C μ (by norm_num)
-  have hpdeg : p.natDegree = 3 := natDegree_X_pow_sub_C
+  have hpdeg : p.natDegree = 3 := by rw [hp]; exact natDegree_X_pow_sub_C μ
   have hroots : p.roots = 0 := by
     refine Multiset.eq_zero_of_forall_notMem (fun l hl => ?_)
     rw [mem_roots hpm.ne_zero, IsRoot, hp, eval_sub, eval_pow, eval_X, eval_C, sub_eq_zero] at hl

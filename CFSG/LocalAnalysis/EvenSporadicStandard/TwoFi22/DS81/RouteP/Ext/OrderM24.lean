@@ -14,8 +14,8 @@ open CFSG.Monster.Code CFSG.Quasithin.H.Mathieu CFSG.Sporadic.Bridge
 private theorem m24_presentation_eq :
     SporadicName.M24.presentation = Sporadic.m24Presentation := rfl
 
-theorem m24Presentation_generatorCount : Sporadic.m24Presentation.generatorCount = 2 := by
-  simp [GroupPresentation.generatorCount]
+theorem m24Presentation_generatorCount : Sporadic.m24Presentation.generatorCount = 2 :=
+  Sporadic.m24Presentation_generatorCount
 
 theorem relWords_eq : relWords = Sporadic.m24Presentation.relatorLetters := by
   rw [GroupPresentation.relatorLetters_def, GroupPresentation.relators_def,

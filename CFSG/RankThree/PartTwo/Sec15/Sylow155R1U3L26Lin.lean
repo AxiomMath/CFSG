@@ -150,7 +150,7 @@ private theorem false_of_finrank_four {W : Type*} [AddCommGroup W] [Module (ZMod
       intro u hu
       rw [LinearMap.mem_ker] at hu ⊢
       have h := LinearMap.congr_fun hcomm.eq u
-      rw [Module.End.mul_apply, Module.End.mul_apply, hu, map_zero] at h
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hu, map_zero] at h
       exact h.symm
     rcases hirr _ hker with h | h
     · exact LinearMap.ker_eq_bot.1 h
@@ -177,7 +177,7 @@ private theorem false_of_finrank_four {W : Type*} [AddCommGroup W] [Module (ZMod
     ext v
     obtain ⟨u, rfl⟩ := (LinearMap.injective_iff_surjective.1 hx) v
     have := LinearMap.congr_fun h u
-    simpa [Module.End.mul_apply] using this.symm
+    simpa [mul_apply_eq_comp] using this.symm
   have hr5 : aeval (g ^ 5) χ = 0 := by
     rw [aeval_pow_five, hr1]
     simp
@@ -259,12 +259,12 @@ theorem false_of_pow_thirteen_conj_cube {V : Type*} [AddCommGroup V] [Module (ZM
       induction n with
       | zero => simp
       | succ n ih =>
-        rw [pow_succ', Module.End.mul_apply, ih, map_add, map_smul, hw, hγv, Nat.cast_succ,
+        rw [pow_succ', mul_apply_eq_comp, ih, map_add, map_smul, hw, hγv, Nat.cast_succ,
           add_smul, one_smul]
         abel
     have h13 : ((13 : ℕ) : ZMod 5) • w = 0 := by
       have := hk 13
-      rw [hγ, Module.End.one_apply] at this
+      rw [hγ, one_apply_eq_self] at this
       exact add_eq_left.1 this.symm
     rcases smul_eq_zero.1 h13 with h | h
     · exact absurd h h13ne
@@ -278,7 +278,7 @@ theorem false_of_pow_thirteen_conj_cube {V : Type*} [AddCommGroup V] [Module (ZM
     have h : ξ * (γ - 1) = (γ - 1) * (∑ i ∈ Finset.range 3, γ ^ i) * ξ := by
       rw [mul_geom_sum, mul_sub, mul_one, hξγ, sub_mul, one_mul]
     have := LinearMap.congr_fun h v
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     exact this.symm
   have hfin : Module.finrank (ZMod 5) W = 4 := by
     have h4 := four_dvd_finrank_of_stable hγ hγW hfixW
@@ -296,7 +296,7 @@ theorem false_of_pow_thirteen_conj_cube {V : Type*} [AddCommGroup V] [Module (ZM
     | zero => intro w; simp
     | succ n ih =>
       intro w
-      rw [pow_succ, pow_succ, Module.End.mul_apply, Module.End.mul_apply, ih, hγWc]
+      rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih, hγWc]
   have hgW : γW ^ 13 = 1 := by
     ext w
     rw [hpowW, hγ]
@@ -314,8 +314,8 @@ theorem false_of_pow_thirteen_conj_cube {V : Type*} [AddCommGroup V] [Module (ZM
   have hxgW : ξW * γW = γW ^ 3 * ξW := by
     ext w
     have h := LinearMap.congr_fun hξγ (w : V)
-    rw [Module.End.mul_apply, Module.End.mul_apply] at h
-    rw [Module.End.mul_apply, Module.End.mul_apply, hξWc, hγWc, hpowW, hξWc]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at h
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hξWc, hγWc, hpowW, hξWc]
     exact h
   exact false_of_finrank_four hfin hgW hfixWW hxW hxgW
 

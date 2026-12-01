@@ -206,7 +206,7 @@ theorem exists_isNormalForm (hK : 4 ≤ Nat.card K)
   refine ⟨j, wts D ρ, T, hl, hWt, hmem, hspan, ?_⟩
   intro α hα c a ha
   rw [hform α hα c]
-  simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply]
+  simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self]
   rw [hact a ha α hα]
   by_cases hc : a + (2 : ZMod (Nat.card Kˣ)) ^ j • castW (Nat.card Kˣ) α ∈ wts D ρ
   · simp [hc]

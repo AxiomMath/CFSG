@@ -59,7 +59,7 @@ end Transfer
 section Unitary
 
 theorem mem_primeFormUnitary_of_isIdUnitary {F : Type} [Field F] [Finite F] {f n : ℕ}
-    (h : UnitaryFieldData 2 f F) [Fact (Nat.Prime 2)] [CharP F 2] {B : GL (Fin n) F}
+    (h : UnitaryFieldData 2 f F) [CharP F 2] {B : GL (Fin n) F}
     (hB : IsIdUnitary (unitaryInvolution F 2 f) B) : B ∈ primeFormUnitary h (idGram F n) := by
   rw [mem_primeFormUnitary, idGram, Units.val_one, Matrix.mul_one]
   have hσ : (⇑(unitaryInvolution F 2 f) : F → F) = ⇑h.bar :=

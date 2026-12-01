@@ -26,7 +26,7 @@ theorem exists_orthonormal_eigenvectors {F : Type} [Field F] (h₀ : UnitaryFiel
     ∃ (u : Fin 4 → W) (μ : Fin 4 → F), (∀ i j, B (u i) (u j) = if i = j then 1 else 0) ∧
       (∀ j, P (u j) = μ j • u j) ∧ ∀ j, μ j ^ 3 = 1 := by
   have hP3' : P ^ 3 = 1 := LinearMap.ext fun x => by
-    simpa [pow_succ, Module.End.mul_apply] using hP3 x
+    simpa [pow_succ, mul_apply_eq_comp] using hP3 x
   obtain ⟨z, hz⟩ := exists_orderOf_eq_three (F := F) (by rw [h₀.card]; norm_num)
   have hζ : IsPrimitiveRoot (z : F) 3 :=
     IsPrimitiveRoot.coe_units_iff.mpr (by simpa [hz] using IsPrimitiveRoot.orderOf z)
@@ -45,7 +45,7 @@ theorem exists_orthonormal_eigenvectors {F : Type} [Field F] (h₀ : UnitaryFiel
   · have hev : Module.End.HasEigenvector P (μ () (e j)) (u (e j)) :=
       ⟨Module.End.mem_eigenspace_iff.mpr (hu () (e j)), u.ne_zero (e j)⟩
     have h1 := hev.pow_apply 3
-    rw [hP3', Module.End.one_apply] at h1
+    rw [hP3', one_apply_eq_self] at h1
     have h2 : (μ () (e j) ^ 3 - 1) • (u (e j)) = 0 := by rw [sub_smul, ← h1, one_smul, sub_self]
     exact sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right (u.ne_zero (e j)))
 

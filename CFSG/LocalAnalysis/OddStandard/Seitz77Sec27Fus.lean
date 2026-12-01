@@ -132,9 +132,10 @@ theorem padicValNat_card_qPi_add {M : Type*} [Group M] [Finite M] (K : Subgroup 
   have hK0 : Nat.card K ≠ 0 := Nat.card_pos.ne'
   have hO0 : Nat.card (CFSG.oddCore (M ⧸ K)) ≠ 0 := Nat.card_pos.ne'
   have hQ0 : Nat.card ((M ⧸ K) ⧸ CFSG.oddCore (M ⧸ K)) ≠ 0 := Nat.card_pos.ne'
-  have hodd : padicValNat 2 (Nat.card (CFSG.oddCore (M ⧸ K))) = 0 :=
-    padicValNat.eq_zero_of_not_dvd (Odd.not_two_dvd_nat odd_card_oddCore_s27)
-  rw [← h1, padicValNat.mul (mul_ne_zero hK0 hO0) hQ0, padicValNat.mul hK0 hO0, hodd]
+  have hodd : multiplicity 2 (Nat.card (CFSG.oddCore (M ⧸ K))) = 0 :=
+    multiplicity_eq_zero_of_not_dvd (Odd.not_two_dvd_nat odd_card_oddCore_s27)
+  simp only [Nat.padicValNat_def]
+  rw [← h1, Nat.multiplicity_mul (mul_ne_zero hK0 hO0) hQ0, Nat.multiplicity_mul hK0 hO0, hodd]
   omega
 
 theorem card_map_qPi_mul_card {M : Type*} [Group M] [Finite M] (K : Subgroup M) [K.Normal]
@@ -162,19 +163,23 @@ theorem padicValNat_image_lt {M : Type*} [Group M] [Finite M] (K : Subgroup M) [
   have h1 := padicValNat_card_qPi_add K
   have hS := L34.isSylowOf_map hT (qPi K)
   have h2 : Nat.card (T.map (qPi K)) = 2 ^ padicValNat 2 (Nat.card (Y.map (qPi K))) := by
-    rw [hS.card_eq, Nat.factorization_def _ Nat.prime_two]
+    rw [hS.card_eq, Nat.factorization_def _ Nat.prime_two, Nat.padicValNat_def]
   have h3 := card_map_qPi_mul_card K hTP hKT
   obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp hTP
   obtain ⟨b, hb⟩ := IsPGroup.iff_card.mp hK
-  have hvK : padicValNat 2 (Nat.card K) = b := by rw [hb, padicValNat.prime_pow]
+  have hvK : padicValNat 2 (Nat.card K) = b := by
+    rw [hb, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hMne : Nat.card M ≠ 0 := Nat.card_pos.ne'
   have hdvd : 2 ^ a ∣ Nat.card M := ha ▸ Subgroup.card_subgroup_dvd_card T
-  have hale : a ≤ padicValNat 2 (Nat.card M) := (padicValNat_dvd_iff_le hMne).mp hdvd
+  have hale : a ≤ padicValNat 2 (Nat.card M) := by
+    rw [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le hMne).mp hdvd
   have hane : a ≠ padicValNat 2 (Nat.card M) := by
     intro hEq
     apply hnot
     apply isSylowOf_of_card le_top
-    rw [Subgroup.card_top, Nat.factorization_def _ Nat.prime_two, ha, ← hEq]
+    rw [Subgroup.card_top, Nat.factorization_def _ Nat.prime_two, ← Nat.padicValNat_def,
+      ha, ← hEq]
   rw [h2, hb, ha, ← pow_add] at h3
   have h4 := Nat.pow_right_injective (le_refl 2) h3
   omega
@@ -275,7 +280,7 @@ theorem centralizer_pi_eq_map :
       apply Subtype.ext
       rw [hc]
       exact mem_centralizer_singleton_iff.mp hwn
-    rw [mem_centralizer_singleton_iff, hpn, ← map_mul, ← map_mul, hcomm]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, hpn, ← map_mul, ← map_mul, hcomm]
 
 theorem padicValNat_centralizer_pi_lt
     (hnot : ¬ IsSylowOf 2 Sy (normalizer ((Sy ⊓ Wt : Subgroup G) : Set G))) :

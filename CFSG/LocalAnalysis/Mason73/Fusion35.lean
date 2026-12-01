@@ -74,7 +74,7 @@ theorem conj_x1T_of_fourth_power (hn : 3 ≤ n) {ι : L4Model n →* G} (hι : F
     (isSylowOf_zT hn hS) (u := ι l) (h := g) (by rw [← hg]; group)
   have hcl : ι c ∈ (ι.range ⊓ centralizer {ι l} : Subgroup G) := by
     refine Subgroup.mem_inf.2 ⟨⟨c, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 hc]
+    exact (Subgroup.mem_centralizer_singleton_iff.1 hc).map ι
   obtain ⟨⟨d, hd⟩, -⟩ := Subgroup.mem_inf.1 (hk _ hcl)
   have hzk : k⁻¹ * ι (zT (by omega)) * k = ι (d ^ 4) := by
     rw [map_pow, hd, ← hc4, map_pow, GHarris.conj_pow_inv]

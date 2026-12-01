@@ -9,8 +9,6 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWHull
 
 public section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
 
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
@@ -31,7 +29,6 @@ theorem mem_kPerp_of_twin_gen (hΩ : HypOmegaGen Ω) {K L : Subgroup G} (hK : K 
 end Pre
 
 section
-variable [PrintedQuotOdd] [PrintedQuotCent] [PrintedHull]
 
 open CFSG.ClassicalInvolution.Asc77
 open CFSG.Open CFSG.ClassicalInvolution.Generic
@@ -89,7 +86,6 @@ theorem MinCexQ8.hC_of_conj (c : MinCexQ8 Ω K S R W H) (_hA : EtaAbelian Ω) (_
 end
 
 section
-variable [PrintedQuotOdd] [PrintedQuotCent] [PrintedHull]
 
 open CFSG.ClassicalInvolution.Asc77
 open CFSG.Open CFSG.ClassicalInvolution.Generic
@@ -164,7 +160,6 @@ theorem MinCexQ8.exists_delta (_h : E18_6Q8) (c : MinCexQ8 Ω K S R W H) {z t : 
 end
 
 section
-variable [PrintedQuotOdd] [PrintedQuotCent] [PrintedHull]
 
 open CFSG.ClassicalInvolution.Asc77
 open CFSG.Open CFSG.ClassicalInvolution.Generic

@@ -172,7 +172,7 @@ theorem IsSwap.not_isInvariant_swapD (hS : IsSwap τ H A a S) :
     { carrier := {g | g ∈ H ∧ ∀ d ∈ swapD τ a S, τ g d = d}
       one_mem' := ⟨H.one_mem, fun d _ => by simp⟩
       mul_mem' := fun {g g'} hg hg' => ⟨H.mul_mem hg.1 hg'.1, fun d hd => by
-        rw [map_mul, LinearEquiv.mul_apply, hg'.2 d hd, hg.2 d hd]⟩
+        rw [map_mul, mul_apply_eq_comp, hg'.2 d hd, hg.2 d hd]⟩
       inv_mem' := fun {g} hg => ⟨H.inv_mem hg.1, fun d hd => by
         have := hg.2 d hd
         calc τ g⁻¹ d = τ g⁻¹ (τ g d) := by rw [this]
@@ -192,7 +192,7 @@ theorem IsSwap.not_isInvariant_swapD (hS : IsSwap τ H A a S) :
       have h2 : τ h⁻¹ d ∈ swapD τ a S := hinv h⁻¹ (H.inv_mem hh) d hd
       have h3 : τ b (τ h⁻¹ d) = τ h⁻¹ d := hS.fixD_swapD hb h2
       calc τ (h * b * h⁻¹ * b⁻¹) d = τ h (τ b (τ h⁻¹ (τ b⁻¹ d))) := by
-            simp only [map_mul, LinearEquiv.mul_apply]
+            simp only [map_mul, mul_apply_eq_comp]
         _ = d := by rw [h1, h3, ρ_apply_inv]
   apply hS.nontriv
   intro y hy h hh

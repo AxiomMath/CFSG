@@ -28,10 +28,9 @@ theorem isSemisimplePoint_of_torus
     (T : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k) (hT : TauCeti.torusCommHopfAlgProperty k T)
     (t : WithConv (T →ₐ[k] k)) : TauCeti.HopfAlgebra.IsSemisimplePoint t := by
   obtain ⟨r, ⟨e⟩⟩ := exists_coordinateEquiv_of_torus T hT
-  let E := AlgHom.mapDomainMulEquiv (A := k) e
-  have hs := (TauCeti.DiagonalizableGroup.isSemisimplePoint (E t)).mapDomain e.symm.toBialgHom
-  change TauCeti.HopfAlgebra.IsSemisimplePoint (E.symm (E t)) at hs
-  rwa [MulEquiv.symm_apply_apply] at hs
+  have hs := TauCeti.DiagonalizableGroup.isSemisimplePoint
+    (BialgHom.mapDomain (e : MonoidAlgebra k (Multiplicative (Fin r →₀ ℤ)) →ₐc[k] T) t)
+  exact (TauCeti.HopfAlgebra.isSemisimplePoint_mapDomain_iff e t).mp hs
 
 
 end CFSG.LieType.AlgebraicGroups

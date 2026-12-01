@@ -53,7 +53,7 @@ theorem sumZeroRep_injective (hm : 3 ≤ m) : Function.Injective (sumZeroRep m) 
   refine perm_eq_one_of_pair_fixed hm σ fun i k _ => ?_
   have hx := congrArg (fun g : LinearMap.GeneralLinearGroup (ZMod 2) (sumZero m) =>
     (g : sumZero m →ₗ[ZMod 2] sumZero m) (pairVec i k)) hσ
-  simp only [sumZeroRep_apply, Units.val_one, Module.End.one_apply] at hx
+  simp only [sumZeroRep_apply, Units.val_one, one_apply_eq_self] at hx
   have := congrArg (fun y : sumZero m => (y : Fin m → ZMod 2)) hx
   simpa only [coe_sumZeroEquiv, coe_pairVec] using this
 
@@ -64,7 +64,7 @@ theorem heartRep_injective (hm : 5 ≤ m) : Function.Injective (heartRep m) := b
   have hx := congrArg (fun g : LinearMap.GeneralLinearGroup (ZMod 2) (sumZero m ⧸ onesLine m) =>
     (g : (sumZero m ⧸ onesLine m) →ₗ[ZMod 2] (sumZero m ⧸ onesLine m))
       (Submodule.Quotient.mk (pairVec i k))) hσ
-  simp only [heartRep_apply_mk, Units.val_one, Module.End.one_apply] at hx
+  simp only [heartRep_apply_mk, Units.val_one, one_apply_eq_self] at hx
   rw [Submodule.Quotient.eq] at hx
   obtain ⟨c, hc⟩ := mem_onesLine.mp hx
   have hc' : ∀ j, permCoord σ (Pi.single i 1 + Pi.single k 1) j -

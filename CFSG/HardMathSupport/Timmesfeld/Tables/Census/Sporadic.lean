@@ -182,9 +182,9 @@ theorem sporadicLocalCensus_of_bridges
   | M =>
     left
     refine two_le_pRank_three_of_equiv e ?_
-    have : Nontrivial NativeSporadic.M := hntC
-    have : Finite NativeSporadic.M := hfinC
-    obtain ⟨E, hE, hc⟩ := CFSG.SectionRank.M_nontrivial_elementary_three_rank_four
+    have hntM : Nontrivial NativeSporadic.M := hntC
+    have hfinM : Finite NativeSporadic.M := hfinC
+    obtain ⟨E, hE, hc⟩ := CFSG.SectionRank.M_nontrivial_elementary_three_rank_four hntM
     exact (by norm_num : 2 ≤ 4).trans (CFSG.SectionRank.le_pRank (by norm_num) le_top hE hc)
   | _ => exact Or.inl (h14 (by simp [hnames]) (by simp))
 

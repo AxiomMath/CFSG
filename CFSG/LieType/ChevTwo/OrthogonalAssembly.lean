@@ -284,7 +284,8 @@ theorem core_induced (hQ : GoodQ Q) {ε : Bool} {n : ℕ}
     have hc'd : (⟨c, hcO⟩ : isoGrp Q) * d = d * ⟨c, hcO⟩ := Subtype.ext hcd
     have hc'C : kappa Q ⟨c, hcO⟩ ∈
         Subgroup.centralizer ({kappa Q d} : Set (MulAut ↥(StatedOmega Q))) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hc'd]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact Commute.map (show Commute (⟨c, hcO⟩ : isoGrp Q) d from hc'd) (kappa Q)
     have hc'N := hRn (Subgroup.mem_inf.2 ⟨hκO ⟨c, hcO⟩, hc'C⟩)
     have h3 : kappa Q (⟨c, hcO⟩ * ⟨x, hxO⟩ * (⟨c, hcO⟩ : isoGrp Q)⁻¹) ∈ R := by
       rw [map_mul, map_mul, map_inv]
@@ -351,8 +352,8 @@ theorem core (hQ : GoodQ Q) {ε : Bool} {n : ℕ}
     rwa [inv_inv, show τ⁻¹ * (τ * r * τ⁻¹) * τ = r by group] at this
   have hRa' : R.map φ ≤ Subgroup.centralizer ({φ a} : Set (MulAut ↥(StatedOmega Q))) := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.1 (hRa hx)]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact Commute.map (Subgroup.mem_centralizer_singleton_iff.1 (hRa hx)) φ
   have hRn' : X'.map φ ⊓ Subgroup.centralizer ({φ a} : Set (MulAut ↥(StatedOmega Q))) ≤
       Subgroup.normalizer ((R.map φ : Subgroup _) : Set (MulAut ↥(StatedOmega Q))) := by
     intro c hc
@@ -407,8 +408,9 @@ theorem assembly_of_iso (hQ : GoodQ Q) {ε : Bool} {n : ℕ}
     exact hsK (mem_of_rhoK_mem_inner K hcent h')
   have hRa : R ≤ Subgroup.centralizer ({θ d₀} : Set (MulAut ↥(StatedOmega Q))) := by
     rintro _ ⟨x, hx, rfl⟩
-    have := Subgroup.mem_centralizer_singleton_iff.1 (BorelTits.pCoreOf_le 2 C hx)
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, this]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact Commute.map
+      (Subgroup.mem_centralizer_singleton_iff.1 (BorelTits.pCoreOf_le 2 C hx)) θ
   have hRn : θ.range ⊓ Subgroup.centralizer ({θ d₀} : Set (MulAut ↥(StatedOmega Q))) ≤
       Subgroup.normalizer (R : Set (MulAut ↥(StatedOmega Q))) := by
     intro c hc

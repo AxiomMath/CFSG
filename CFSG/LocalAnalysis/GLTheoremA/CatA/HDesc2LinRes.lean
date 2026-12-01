@@ -101,7 +101,7 @@ theorem finrank_range_eq_one_of_mul_self_eq_zero (hV : finrank k V = 3) {N : Mod
   have h1 : LinearMap.range N ≤ LinearMap.ker N := by
     rintro _ ⟨v, rfl⟩
     show N (N v) = 0
-    rw [← Module.End.mul_apply, hN2, LinearMap.zero_apply]
+    rw [← mul_apply_eq_comp, hN2, LinearMap.zero_apply]
   have hrn := LinearMap.finrank_range_add_finrank_ker N
   have hle := Submodule.finrank_mono h1
   have hpos : 0 < finrank k (LinearMap.range N) := by

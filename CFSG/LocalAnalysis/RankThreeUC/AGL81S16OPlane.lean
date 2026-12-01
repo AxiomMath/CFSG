@@ -224,7 +224,7 @@ theorem not_two_dvd_card_nonzero_singular (hirr : ∀ s : F, s ^ 2 + b * s + c �
   have hev : Even (Nat.card F) := by
     rw [hF]
     exact Nat.even_pow.mpr ⟨even_two, by omega⟩
-  have hevZ : Even (Nat.card F : ℤ) := (Int.even_coe_nat _).mpr hev
+  have hevZ : Even (Nat.card F : ℤ) := (Int.even_natCast _).mpr hev
   have hodd : Odd (((Nat.card F : ℤ) ^ 3 + 1) * ((Nat.card F : ℤ) ^ 2 - 1)) :=
     Odd.mul ((hevZ.pow_of_ne_zero (by norm_num)).add_one)
       ((hevZ.pow_of_ne_zero (by norm_num)).sub_odd odd_one)

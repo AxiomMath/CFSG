@@ -45,9 +45,9 @@ theorem commOn_invariant {ρ : Representation (ZMod 2) X V} {A : Subgroup X}
     obtain ⟨a, ha, u, hu, rfl⟩ := hw
     have h1 : ρ g (ρ a u - u) = ρ (g * a * g⁻¹) (ρ g u) - ρ g u := by
       rw [map_sub, show ρ (g * a * g⁻¹) (ρ g u) = ρ g (ρ a u) from ?_]
-      rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply,
+      rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
         show ρ g⁻¹ (ρ g u) = u from ?_]
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     rw [h1]
     exact sub_mem_commOn (hgA a ha) (hgU u hu)
   | zero => rw [map_zero]; exact Submodule.zero_mem _
@@ -149,7 +149,7 @@ theorem NatDec.lemma21 (d : NatDec ρ Nbar Nb) {i j : Fin m} (hji : j ≠ i) {g 
       have hδ : ρ g u - u ∈ natC ρ Nbar := d.step1 hji hg hu
       have hfixh : ρ h (ρ g u - u) = ρ g u - u := natC_fix (d.le i hh) hδ
       have hcomm : ρ g (ρ h u) = ρ h (ρ g u) := by
-        rw [← Module.End.mul_apply, ← map_mul, d.comm hji hg hh, map_mul, Module.End.mul_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, d.comm hji hg hh, map_mul, mul_apply_eq_comp]
       show ρ g (ρ h u - u) = ρ h u - u
       rw [map_sub, hcomm]
       rw [map_sub] at hfixh
@@ -203,21 +203,21 @@ theorem NatDec.pi_act (d : NatDec ρ Nbar Nb) (f : ∀ i, ↥(Nb i)) (i : Fin m)
         intro f g hf hg i x hx
         have hgx : ρ ((g i : ↥(Nb i)) : X) x ∈ natIi ρ Nbar (Nb i) :=
           d.inv_Ii (d.le i (g i).2) i x hx
-        rw [map_mul, map_mul, Module.End.mul_apply, hg i x hx, hf i _ hgx, Pi.mul_apply,
-          Subgroup.coe_mul, map_mul, Module.End.mul_apply]
+        rw [map_mul, map_mul, mul_apply_eq_comp, hg i x hx, hf i _ hgx, Pi.mul_apply,
+          Subgroup.coe_mul, map_mul, mul_apply_eq_comp]
       inv_mem' := by
         intro f hf i x hx
         have hy : ρ (((f i : ↥(Nb i)) : X)⁻¹) x ∈ natIi ρ Nbar (Nb i) :=
           d.inv_Ii (Nbar.inv_mem (d.le i (f i).2)) i x hx
         have h1 : ρ (d.natPi f) (ρ (((f i : ↥(Nb i)) : X)⁻¹) x) = x := by
-          rw [hf i _ hy, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+          rw [hf i _ hy, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
           rfl
         have h2 : ρ (d.natPi f⁻¹) x = ρ (((f i : ↥(Nb i)) : X)⁻¹) x := by
           calc ρ (d.natPi f⁻¹) x
               = ρ ((d.natPi f)⁻¹) (ρ (d.natPi f) (ρ (((f i : ↥(Nb i)) : X)⁻¹) x)) := by
                 rw [h1, map_inv]
             _ = ρ (((f i : ↥(Nb i)) : X)⁻¹) x := by
-                rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+                rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
                 rfl
         rw [h2]
         simp }

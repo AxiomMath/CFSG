@@ -130,10 +130,10 @@ theorem isClassicalMember3_map_subtype {W : Subgroup G} (hW : IsSubnormal W ⊤)
       · rintro ⟨y, hy, rfl⟩
         refine ⟨y.2, ?_⟩
         have := congrArg Subtype.val hy
-        simpa using this
+        exact this
       · rintro ⟨hxW, hx⟩
         refine ⟨⟨x, hxW⟩, Subtype.ext ?_, rfl⟩
-        simpa using hx
+        exact hx.eq
     rw [h2] at h1
     have h3 := isSubnormal_inf hW (Subgroup.centralizer ({(z : G)} : Set G))
     rw [top_inf_eq] at h3

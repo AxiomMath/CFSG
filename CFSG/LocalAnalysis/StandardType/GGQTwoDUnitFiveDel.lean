@@ -145,6 +145,7 @@ theorem qtwoDU5_fixed_isSolvable (hF0 : Nat.card F0 = 4) {ω : F0ˣ} (hω : orde
       rw [Subgroup.mem_centralizer_singleton_iff]
       simp only [MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom, Subgroup.coe_subtype,
         Function.comp_apply]
+      show E u * E w₀ = E w₀ * E u
       rw [← map_mul, ← map_mul, hcomm u u.2]
   have hθ : Function.Injective θ := by
     intro a b hab

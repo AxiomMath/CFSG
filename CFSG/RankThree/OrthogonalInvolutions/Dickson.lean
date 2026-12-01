@@ -20,7 +20,7 @@ theorem inf_map_prodMap_diagonal (g : V →ₗ[K] V) :
       (LinearMap.ker (g - 1)).map (LinearMap.id.prod LinearMap.id : V →ₗ[K] V × V) := by
   ext p
   simp only [Submodule.mem_inf, LinearMap.mem_range, Submodule.mem_map, LinearMap.mem_ker,
-    LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   constructor
   · rintro ⟨⟨v, rfl⟩, ⟨_, ⟨w, rfl⟩, hw⟩⟩
     have h1 : g w = v := by simpa using congrArg Prod.fst hw
@@ -157,7 +157,7 @@ theorem finrank_commSpace_reflection [FiniteDimensional K V] {Q : QuadraticForm 
       by_contra! h
       exact ha (hQ.1 a fun w => by rw [polarBilin_apply_apply]; exact h w)
     have h2 := LinearEquiv.congr_fun h1 w
-    rw [TauCeti.QuadraticMap.reflection_apply, LinearEquiv.coe_one, id, sub_eq_self,
+    rw [TauCeti.QuadraticMap.reflection_apply, FunLike.coe_one_eq_id, id, sub_eq_self,
       smul_eq_zero] at h2
     have hQa : Q a ≠ 0 := Invertible.ne_zero (Q a)
     rcases h2 with h2 | h2

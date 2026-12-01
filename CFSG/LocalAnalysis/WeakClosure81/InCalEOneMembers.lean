@@ -232,7 +232,8 @@ theorem inCalEi_sup_tA_of_isSimpleGroup {T A : Subgroup G} {i : ℕ}
         rw [← card_barO2_subgroupOf_eq hAK, hAbar2]
       unfold E3.mQuot
       rw [hrel]
-      exact padicValNat.self (p := 2) (by norm_num)
+      rw [Nat.padicValNat_def]
+      exact Nat.multiplicity_self (by norm_num)
     refine ⟨⟨hτ, CFSG.ABGLocalTools.isSylowOf_iff.mpr hSyl, hnA, Or.inr hII⟩, ?_⟩
     rw [hm]
     exact hi

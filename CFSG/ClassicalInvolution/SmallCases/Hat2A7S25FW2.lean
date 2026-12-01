@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S25FW1
 public import CFSG.ClassicalInvolution.AschTight.Hall196Lift
 public import Certificates.Data.ExceptionalSL3
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -145,7 +146,7 @@ theorem nonempty_fixedIn_equiv_sl2 {k : Type} [Field k] [Finite k] (hk : ringCha
   exact CFSG.ClassicalInvolution.Disconnected.AschTight.Hall196.nonempty_mulEquiv_sl2_of_ker hk ρ
     hρ hker hord huniq
 
-theorem nonempty_fixedIn_equiv_sl2_five [Fact (Nat.Prime 5)] (h : IsDoubleCoverA7 π z)
+theorem nonempty_fixedIn_equiv_sl2_five (h : IsDoubleCoverA7 π z)
     (α : MulAut E) (hα : α * α = 1) (hne : α ≠ 1) (hc : (h.autPerm α).cycleType = {2}) :
     Nonempty (↥(fixedIn α ⊤) ≃* SL(2, GaloisField 5 1)) := by
   obtain ⟨e₁⟩ := nonempty_image_equiv_alternating_five h α hα hne hc

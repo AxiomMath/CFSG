@@ -351,7 +351,7 @@ theorem fixed_data_with_t {A : Subgroup H32} (ht : tGen ∈ A)
             have : (v : Vec3) ∈ fixDual3 B := by rw [hdual]; exact v.2
             exact this
           show repP a (v.1, v.1) = (v.1, v.1)
-          rw [hdecomp a, map_mul, LinearEquiv.mul_apply]
+          rw [hdecomp a, map_mul, mul_apply_eq_comp]
           have h1 : repP (SemidirectProduct.inr a.right) (v.1, v.1) = (v.1, v.1) := by
             rcases hc2 a.right with h | h
             · rw [h, map_one, map_one]

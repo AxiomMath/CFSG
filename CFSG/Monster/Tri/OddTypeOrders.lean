@@ -62,7 +62,7 @@ theorem centralizer_eq_map_symm {T K : Type*} [Group T] [Group K] (ψ : T ≃* K
   constructor
   · intro hu
     refine ⟨ψ u, Subgroup.mem_centralizer_singleton_iff.2 ?_, by simp⟩
-    rw [← map_mul, ← map_mul, hu]
+    exact hu.map ψ
   · rintro ⟨v, hv, rfl⟩
     have hv' := Subgroup.mem_centralizer_singleton_iff.1 hv
     apply ψ.injective

@@ -35,7 +35,7 @@ theorem exists_gen_mod [Finite X] (hX : ∀ x : X, x ^ 2 = 1) {U : Subgroup X} :
     have hrks : rk ↥(Subgroup.zpowers s) = 1 := by
       unfold rk
       rw [Nat.card_zpowers, hord]
-      simp
+      simp [Nat.padicValNat_def]
     have hinf : rk ↥(C ⊓ Subgroup.zpowers s) = 0 := by
       by_contra h0
       have h1 : rk ↥(C ⊓ Subgroup.zpowers s) ≤ 1 := hrks ▸ rk_mono inf_le_right
@@ -106,7 +106,11 @@ theorem rk_le_mul_of_faithful [Finite X] (hX : ∀ x : X, x ^ 2 = 1) {F : Subgro
   have hcard := Nat.card_le_card_of_injective Φ hΦ
   rw [Nat.card_fun, Nat.card_eq_fintype_card (α := Fin α), Fintype.card_fin,
     card_eq_two_pow hX (commSub U F), ← pow_mul] at hcard
-  have h3 : 2 ^ rk ↥F ≤ Nat.card ↥F := Nat.le_of_dvd Nat.card_pos pow_padicValNat_dvd
+  have h3 : 2 ^ rk ↥F ≤ Nat.card ↥F := by
+    have h : 2 ^ multiplicity 2 (Nat.card ↥F) ∣ Nat.card ↥F := pow_multiplicity_dvd 2 _
+    unfold rk
+    rw [Nat.padicValNat_def]
+    exact Nat.le_of_dvd Nat.card_pos h
   have h4 := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 (h3.trans hcard)
   rw [mul_comm] at h4
   exact h4

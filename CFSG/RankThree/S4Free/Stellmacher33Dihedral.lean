@@ -987,7 +987,7 @@ theorem X_le_of_relIndex_le_four [Finite G] {X₁ : Subgroup G}
   have hcF : ∀ v ∈ X W P u, c ∈ fixMod L X₁ hX₁ v := by
     intro v hv
     obtain ⟨d, hd0, hd4, hdF⟩ := exists_pow_mem_fixMod hX₁ hcL hcX hv hidx
-    refine Subgroup.mem_of_forall_prime_exists_pow_mem (fun p hp => ?_)
+    refine TauCeti.mem_of_forall_prime_exists_pow_mem (fun p hp => ?_)
     by_cases hp2 : p = 2
     · subst hp2
       refine ⟨m, fun h2 => by have := Nat.odd_iff.mp hm; omega, ⟨pow_mem hcL m, hDX₁ ?_⟩⟩

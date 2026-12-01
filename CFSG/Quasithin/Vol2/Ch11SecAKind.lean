@@ -14,13 +14,13 @@ open CFSG.Assembly.LowTwoRank (StatedSp)
 
 theorem eq_of_two_pow_mul_odd {a b m m' : ℕ} (hm : Odd m) (hm' : Odd m')
     (h : 2 ^ a * m = 2 ^ b * m') : a = b := by
-  have hv := congrArg (padicValNat 2) h
+  have hv := congrArg (multiplicity 2) h
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [padicValNat.mul (by positivity) (by rintro rfl; exact (Nat.not_odd_zero hm)),
-    padicValNat.mul (by positivity) (by rintro rfl; exact (Nat.not_odd_zero hm')),
-    padicValNat.prime_pow, padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (fun hd => by have := Nat.odd_iff.mp hm; omega),
-    padicValNat.eq_zero_of_not_dvd (fun hd => by have := Nat.odd_iff.mp hm'; omega)] at hv
+  rw [Nat.multiplicity_mul (by positivity) (by rintro rfl; exact (Nat.not_odd_zero hm)),
+    Nat.multiplicity_mul (by positivity) (by rintro rfl; exact (Nat.not_odd_zero hm')),
+    Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (fun hd => by have := Nat.odd_iff.mp hm; omega),
+    multiplicity_eq_zero_of_not_dvd (fun hd => by have := Nat.odd_iff.mp hm'; omega)] at hv
   omega
 
 theorem odd_two_pow_sub_one {e : ℕ} (he : 1 ≤ e) : Odd (2 ^ e - 1) := by

@@ -42,7 +42,7 @@ theorem one_ne_neg_one_GL {F : Type*} [Field F] (hF : ringChar F ≠ 2) {W : Typ
     (1 : LinearMap.GeneralLinearGroup F W) ≠ -1 := fun h => by
   obtain ⟨v, hv⟩ := exists_ne (0 : W)
   have h1 := congrArg (fun u : LinearMap.GeneralLinearGroup F W => (u : Module.End F W) v) h
-  simp only [Units.val_one, Units.val_neg, Module.End.one_apply, LinearMap.neg_apply] at h1
+  simp only [Units.val_one, Units.val_neg, one_apply_eq_self, LinearMap.neg_apply] at h1
   have h2 : (2 : F) • v = 0 := by
     rw [two_smul]
     nth_rewrite 1 [h1]

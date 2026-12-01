@@ -72,7 +72,7 @@ theorem mem_Q_iff (hs : IsDyadicSpinNormalizer s) (r : GL SpinIdx ℚ) :
 
 theorem one : IsDyadicSpinNormalizer 1 := by
   refine ⟨one_mem _, fun i j => ?_, (image_conj_eq_Q_iff 1).2 fun r => by simp⟩
-  rw [Units.val_one, one_apply]
+  rw [Units.val_one, Matrix.one_apply]
   split_ifs
   · exact dyadic.one_mem
   · exact dyadic.zero_mem
@@ -82,7 +82,7 @@ theorem mul (hs : IsDyadicSpinNormalizer s) (ht : IsDyadicSpinNormalizer t) :
   refine ⟨?_, fun i j => ?_, (image_conj_eq_Q_iff _).2 fun r => ?_⟩
   · rw [Units.val_mul]
     exact mul_mem hs.1 ht.1
-  · rw [Units.val_mul, mul_apply]
+  · rw [Units.val_mul, Matrix.mul_apply]
     exact dyadic.sum_mem fun k _ => dyadic.mul_mem (hs.2.1 i k) (ht.2.1 k j)
   · rw [hs.mem_Q_iff, ht.mem_Q_iff]
     simp only [_root_.mul_inv_rev, mul_assoc]

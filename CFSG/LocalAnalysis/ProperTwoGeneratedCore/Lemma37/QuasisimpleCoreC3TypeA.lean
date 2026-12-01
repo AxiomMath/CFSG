@@ -177,6 +177,7 @@ theorem mk_pow_four (hs : CaseC3Top T Q P₁ S e u y x) (hZ : ∀ x, x ∈ Z ↔
       Subgroup.centralizer {((s * s : G) : G ⧸ Z)} :=
     ⟨Subgroup.mem_map_of_mem _ (hc.mul_self_mem_sup ht),
       Subgroup.mem_centralizer_singleton_iff.mpr (by
+        rw [commute_iff_eq]
         simp only [QuotientGroup.mk_mul]
         group)⟩
   have hcomm : ((s * s * (s * s) : G) : G ⧸ Z) * (s : G ⧸ Z) =

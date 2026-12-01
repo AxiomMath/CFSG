@@ -351,9 +351,8 @@ section Inner
 
 theorem fixSub_conj (a : A) : fixSub (MulAut.conj a) = centralizer ({a} : Set A) := by
   ext y
-  rw [mem_fixSub, mem_centralizer_singleton_iff]
-  simp only [MulAut.conj_apply]
-  rw [mul_inv_eq_iff_eq_mul, eq_comm]
+  rw [mem_fixSub, mem_centralizer_singleton_iff, MulAut.conj_apply]
+  exact mul_inv_eq_iff_eq_mul.trans eq_comm
 
 theorem conj_prod_eq (t : A) (l : List A) :
     (l.map fun g => MulAut.conj g * MulAut.conj t * (MulAut.conj g)⁻¹).prod =

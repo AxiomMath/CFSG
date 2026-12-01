@@ -82,7 +82,7 @@ theorem u6_pure_sub {f : ℕ} (hF : Nat.card F = (2 ^ f) ^ 2)
     exact smul_mem_RootPt hc₀ hc₀0 (rho_mem_RootPt h.2 pt0_mem_RootPt)
   have key : wv (e3uWact (unitaryInvolution F 2 f) e g p - p) =
       (rho F (g : GL (Fin 6) F) - 1) (wv p) := by
-    rw [wv_sub, wv_act, LinearMap.sub_apply, Module.End.one_apply]
+    rw [wv_sub, wv_act, LinearMap.sub_apply, one_apply_eq_self]
   rcases rho_sub_one_mem_RootPt_or_eq_zero g.2 hgt hwp with hR | hR
   · right
     obtain ⟨g', c', hc'0, hσc', hξ'⟩ := u6RootTransStatement_holds F f hF _ hR

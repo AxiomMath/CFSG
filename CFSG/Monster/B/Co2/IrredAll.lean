@@ -56,7 +56,7 @@ theorem trW_surjective (g : OLq) (x : L2) : Function.Surjective (trW g x) := by
     exact Subtype.ext (kOp_apply_inv' g z')
 where
   kOp_apply_inv' (g : OLq) (y : L2) : kOp g (kOp g⁻¹ y) = y := by
-    rw [← kOp_apply_mul, inv_mul_cancel, kOp_one, Module.End.one_apply]
+    rw [← kOp_apply_mul, inv_mul_cancel, kOp_one, one_apply_eq_self]
 
 theorem irreducible_of_conj (g : OLq) (x : L2)
     (hx : ∀ U : Submodule (ZMod 2) (Wv x),

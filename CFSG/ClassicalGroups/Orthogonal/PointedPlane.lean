@@ -90,8 +90,8 @@ theorem exists_mem_elementaryGroup_apply_pair_or_add
     exists_eichler_apply_fixed_mark (r := r') (v := v₁) (w := w)
       hr' hQv₁ hw hrv₁ hrw hβ
   refine ⟨eichler Q u r' * a, mul_mem (eichler_mem_elementaryGroup Q u r') ha, ?_, ?_⟩
-  · rw [LinearEquiv.mul_apply, har, hfix]
-  · rw [LinearEquiv.mul_apply, ← hv₁]
+  · rw [mul_apply_eq_comp, har, hfix]
+  · rw [mul_apply_eq_comp, ← hv₁]
     rcases hβ with h0 | h1
     · left
       rw [hmove, h0, zero_smul, add_zero]

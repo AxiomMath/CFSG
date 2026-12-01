@@ -264,6 +264,8 @@ theorem signalizer_eq_bot_of_constrained {X : Type} [Group X] [Finite X] {p : �
           calc d * ((b : X) * z * (b : X)⁻¹) = (d * (b : X)) * z * (b : X)⁻¹ := by group
             _ = ((b : X) * d) * z * (b : X)⁻¹ := by rw [← hβd]
             _ = (b : X) * (d * z) * (b : X)⁻¹ := by group
+        show z * d = d * z ↔
+          (b : X) * z * (b : X)⁻¹ * d = d * ((b : X) * z * (b : X)⁻¹)
         rw [e1, e2]
         constructor
         · intro h
@@ -364,7 +366,7 @@ theorem three_le_pRank_centralizer_of_normal {P : Type*} [Group P] [Finite P] {p
     have hxC : x ∈ C := Subgroup.mem_centralizer_singleton_iff.2 rfl
     let : CommGroup E := IsMulCommutative.instCommGroup
     let φ : E →* E := ((MulAut.conj x).toMonoidHom.comp E.subtype).codRestrict E
-      (fun e => Subgroup.Normal.conj_mem inferInstance (e : P) e.2 x)
+      (fun e => Subgroup.Normal.conj_mem (e : P) e.2 x)
     let σ : AddMonoid.End (Additive E) := MonoidHom.toAdditive φ
     have hσ : ∀ v : Additive E, (((σ v).toMul : E) : P) = x * ((v.toMul : E) : P) * x⁻¹ :=
       fun v => rfl

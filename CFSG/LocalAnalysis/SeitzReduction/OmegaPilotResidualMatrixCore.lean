@@ -29,7 +29,7 @@ theorem eq_eichler_of_commute_rootSylowSub [CharP F 2] (hQ : (polarBilin Q).Nond
       ∀ x, Z (E x) = E (Z x) := by
     intro E hE hEΩ' x
     have h := congrArg (fun A : V ≃ₗ[F] V => A x) (hcomm E hE hEΩ')
-    simpa only [LinearEquiv.mul_apply] using h
+    simpa only [mul_apply_eq_comp] using h
   obtain ⟨-, γ, -, x₀, -, hx₀, hZ⟩ := eq_smul_eichler_of_commute (φ := Z.toAddEquiv)
     (σ := RingEquiv.refl F) (μ := 1) (polarNondegOn_top hQ) h₁₂
     Submodule.mem_top Submodule.mem_top Submodule.mem_top Submodule.mem_top one_ne_zero
@@ -48,7 +48,7 @@ theorem eq_eichler_of_commute_rootSylowSub [CharP F 2] (hQ : (polarBilin Q).Nond
     apply LinearEquiv.ext
     intro x
     have h := hcommR _ (eichler_mem_rootSylowSub_right h₁₂.ee h2w h1w) (hEΩ _ _) x
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [← hZE, ← hZE]
     exact h.symm
   refine ⟨polar Q x₀ P₂.f, fun h0 => hZ1 ?_, ?_⟩

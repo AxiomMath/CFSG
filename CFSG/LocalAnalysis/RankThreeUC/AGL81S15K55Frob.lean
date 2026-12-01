@@ -22,8 +22,10 @@ theorem exists_subgroup_card_21 : ∃ F : Subgroup GL32, Nat.card F = 21 := by
   have hP7 : Nat.card P = 7 := by
     rw [Sylow.card_eq_multiplicity P, card_GL32]
     have : (168 : ℕ).factorization 7 = 1 := by
-      rw [Nat.factorization_def _ h7.out]
-      decide +kernel
+      have h168 : (168 : ℕ) = 7 * 24 := by norm_num
+      rw [h168, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+        Nat.Prime.factorization_self h7.out,
+        Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 7 ∣ 24), add_zero]
     rw [this]
     norm_num
   have hindex : (P : Subgroup GL32).index = 24 := by
@@ -128,14 +130,14 @@ theorem fixed_eq_zero_of_generation [Finite G] (ρ : Representation (ZMod 2) G W
   have hec : ∀ c : W, (∀ s ∈ S₀, ρ s c = c) → ∀ l ∈ L, e (ρ l c) = e c := by
     intro c hc l hl
     obtain ⟨f, hf, s, hs, rfl⟩ := hLfs l hl
-    have h1 : ρ (f * s) c = ρ f c := by rw [map_mul, Module.End.mul_apply, hc s hs]
-    rw [h1, ← Module.End.mul_apply, hmul f hf]
+    have h1 : ρ (f * s) c = ρ f c := by rw [map_mul, mul_apply_eq_comp, hc s hs]
+    rw [h1, ← mul_apply_eq_comp, hmul f hf]
   have hkill : ∀ l ∈ L, ∀ v : W, e (ρ l v - v) = 0 := by
     intro l hl v
     induction hgen v using Submodule.span_induction with
     | mem x hx =>
       obtain ⟨l₂, hl₂, c, hc, rfl⟩ := hx
-      rw [map_sub, ← Module.End.mul_apply (ρ l) (ρ l₂), ← map_mul,
+      rw [map_sub, ← mul_apply_eq_comp (ρ l) (ρ l₂), ← map_mul,
         hec c hc (l * l₂) (L.mul_mem hl hl₂), hec c hc l₂ hl₂, sub_self]
     | zero => simp
     | add x y _ _ hx hy =>
@@ -179,7 +181,7 @@ theorem not_secTrivial_of_fixed_zero [Finite G] (ρ : Representation (ZMod 2) G 
     intro f' hf'
     rw [hez, map_sum]
     refine Fintype.sum_equiv (Equiv.mulLeft (⟨f', hf'⟩ : ↥F)) _ _ (fun f => ?_)
-    rw [← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul]
     rfl
   have hez0 : ez = 0 := hU ez (hZ₁U hez1) hezfix
   have hdiff : ez - z ∈ Z₀ := by

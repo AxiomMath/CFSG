@@ -69,13 +69,13 @@ theorem card_range_commAutU3 (hW2 : ∀ w : W, w ^ 2 = 1) {K : Subgroup (MulAut 
     constructor
     · rintro ⟨v, rfl⟩
       refine LinearMap.mem_range.2 ⟨Additive.ofMul v, ?_⟩
-      rw [LinearMap.sub_apply, Module.End.one_apply, hρ, commAutU3_apply, ofMul_mul, ofMul_inv,
+      rw [LinearMap.sub_apply, one_apply_eq_self, hρ, commAutU3_apply, ofMul_mul, ofMul_inv,
         ← sub_eq_add_neg]
       rfl
     · intro hm
       obtain ⟨n, hn⟩ := LinearMap.mem_range.1 hm
       refine ⟨Additive.toMul n, ?_⟩
-      rw [LinearMap.sub_apply, Module.End.one_apply, hρ, sub_eq_add_neg] at hn
+      rw [LinearMap.sub_apply, one_apply_eq_self, hρ, sub_eq_add_neg] at hn
       rw [commAutU3_apply]
       apply Additive.ofMul.injective
       rw [ofMul_mul, ofMul_inv, ← hn]

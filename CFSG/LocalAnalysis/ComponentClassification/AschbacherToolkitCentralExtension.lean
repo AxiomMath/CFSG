@@ -22,9 +22,9 @@ theorem central_sylow_commutator {p : ℕ} [Fact p.Prime] (P : Sylow p E)
   · intro z hz
     obtain ⟨hzZ, hzD⟩ := Subgroup.mem_inf.mp hz
     refine Subgroup.mem_inf.mpr ⟨hzZ, ?_⟩
-    let τ : E →* Abelianization (P : Subgroup E) :=
-      MonoidHom.transfer (Abelianization.of : (P : Subgroup E) →* _)
-    have hτ1 : τ z = 1 := Abelianization.commutator_subset_ker τ hzD
+    let τ : E →* Group.Abelianization (P : Subgroup E) :=
+      MonoidHom.transfer (Group.Abelianization.of : (P : Subgroup E) →* _)
+    have hτ1 : τ z = 1 := Group.Abelianization.commutator_le_ker τ hzD
     have hzc : z ∈ Subgroup.center E := hZc hzZ
     have hkey : ∀ (k : ℕ) (g₀ : E), g₀⁻¹ * z ^ k * g₀ ∈ (P : Subgroup E) →
         g₀⁻¹ * z ^ k * g₀ = z ^ k := fun k g₀ _ => by
@@ -32,10 +32,10 @@ theorem central_sylow_commutator {p : ℕ} [Fact p.Prime] (P : Sylow p E)
       rw [Subgroup.mem_center_iff] at hk
       rw [mul_assoc, ← hk g₀, ← mul_assoc, inv_mul_cancel, one_mul]
     have hτ2 := MonoidHom.transfer_eq_pow
-      (Abelianization.of : (P : Subgroup E) →* Abelianization (P : Subgroup E)) z hkey
+      (Group.Abelianization.of : (P : Subgroup E) →* Group.Abelianization (P : Subgroup E)) z hkey
     have hmem : (⟨z ^ (P : Subgroup E).index, MonoidHom.transfer_eq_pow_aux z hkey⟩ :
         (P : Subgroup E)) ∈ commutator (P : Subgroup E) := by
-      rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+      rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
       exact hτ2.symm.trans hτ1
     have hpow : z ^ (P : Subgroup E).index ∈
         (commutator (P : Subgroup E)).map (P : Subgroup E).subtype := ⟨_, hmem, rfl⟩

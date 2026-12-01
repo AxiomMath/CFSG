@@ -61,7 +61,7 @@ theorem finL4Four16_holds :
   have hdd : mulAutLinearEquiv (g' : MulAut W) * mulAutLinearEquiv (g' : MulAut W) = 1 := by
     refine LinearEquiv.ext fun w => ?_
     show mulAutLinear (g' : MulAut W) (mulAutLinear (g' : MulAut W) w) = w
-    rw [← Module.End.mul_apply, ← mulAutLinear_mul, hgg, mulAutLinear_one]
+    rw [← mul_apply_eq_comp, ← mulAutLinear_mul, hgg, mulAutLinear_one]
     rfl
   rw [← hconj, mQuot_fixV_zpowers_eq_finrank_range_sub_one]
   rcases hx with ⟨y, hy⟩ | ⟨B, hB, τ, hgraph⟩ | ⟨τ, hτ1, hfield⟩

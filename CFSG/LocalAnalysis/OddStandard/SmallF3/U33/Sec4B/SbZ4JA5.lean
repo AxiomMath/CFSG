@@ -123,8 +123,7 @@ theorem z4j_tt_sylow_of (hN : Odd (Nat.card N)) (hCN : ∀ n ∈ N, t * n = n * 
     rw [hKbdef, ← hS0eq]
     rintro _ ⟨a, ha, rfl⟩
     apply mem_centralizer_singleton_iff.2
-    rw [← map_mul, ← map_mul]
-    exact congrArg (z4iπ N) (mem_centralizer_singleton_iff.1 (hAcent ha))
+    exact (mem_centralizer_singleton_iff.1 (hAcent ha)).map (z4iπ N)
   have hmax : ∀ T : Subgroup (X ⧸ N), IsPGroup 2 T → T ≤ Kb → S0 ≤ T → T ≤ S0 := by
     intro T hT hTK hS0T
     rw [hKbdef] at hTK

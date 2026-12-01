@@ -551,7 +551,7 @@ theorem coeffOp_comp_of_check_pair
     · have hk4 : k < 4 := Finset.mem_range.1 hk
       obtain ⟨e1, hv1⟩ := coeffOp_vecOf simpleRow_E6 e6_allValid K y i' hc.2
         (validVec_f4ToE6Pos p)
-      rw [LinearMap.comp_apply, Module.End.mul_apply, f4ToE6Module_posVec K hp, e1,
+      rw [LinearMap.comp_apply, mul_apply_eq_comp, f4ToE6Module_posVec K hp, e1,
         (coeffOp_vecOf simpleRow_E6 e6_allValid K y i hk4 hv1).1]
     · simp
   rw [Finset.sum_congr rfl hL, e]

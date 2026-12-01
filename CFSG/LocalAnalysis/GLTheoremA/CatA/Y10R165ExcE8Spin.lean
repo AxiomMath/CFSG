@@ -262,11 +262,11 @@ private def spinFixW2 (K : Type) [Field K] : Subgroup (spinGroup (quadPlus 8 K))
   one_mem' := by intro v _; rw [map_one]; rfl
   mul_mem' := by
     intro a b ha hb v hv
-    rw [map_mul, LinearEquiv.mul_apply, hb v hv, ha v hv]
+    rw [map_mul, mul_apply_eq_comp, hb v hv, ha v hv]
   inv_mem' := by
     intro a ha v hv
     have h1 : spinAction (quadPlus 8 K) a (spinAction (quadPlus 8 K) a⁻¹ v) = v := by
-      rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
       rfl
     exact (spinAction (quadPlus 8 K) a).injective (h1.trans (ha v hv).symm)
 

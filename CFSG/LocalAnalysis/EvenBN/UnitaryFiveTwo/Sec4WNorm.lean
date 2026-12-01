@@ -113,7 +113,7 @@ theorem ZX₄_le_W
 theorem mem_ZX₄_iff_W
     (h : d.Hyp) (v : G) :
     v ∈ d.ZX₄ ↔ v ∈ d.W ∧ v * d.t = d.t * v := by
-  rw [← h.W_inf_H, Subgroup.mem_inf, Data.H, mem_centralizer_singleton_iff]
+  rw [← h.W_inf_H, Subgroup.mem_inf, Data.H, mem_centralizer_singleton_iff, Commute, SemiconjBy]
 
 theorem t_conj_mem_W
     (h : d.Hyp) {w : G}

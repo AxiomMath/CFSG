@@ -2009,17 +2009,17 @@ private theorem chapter2_claim17_normal_index_from_hallWielandt_cases_source_int
       have hDqCard : Nat.card (derivedSubgroup (R1 ⧸ Zsub)) ≤ 3 := by
         have htemp := chapter2_claim17_commutator_card_le_three_of_center_index_le_nine
           hQp hcenterIndexLe
-        have h_eq : derivedSubgroup (R1 ⧸ Zsub) = commutator (R1 ⧸ Zsub) := by
-          dsimp [derivedSubgroup]
+        have h_eq : derivedSubgroup (R1 ⧸ Zsub) = commutator (R1 ⧸ Zsub) :=
+          Subgroup.derivedSeries_one _
         simpa [h_eq] using htemp
       have hqZtop : (⊤ : Subgroup R1).map qZ = ⊤ :=
         Subgroup.map_top_of_surjective qZ (QuotientGroup.mk'_surjective Zsub)
       have hmapDerived : (derivedSubgroup R1).map qZ =
           derivedSubgroup (R1 ⧸ Zsub) := by
-        have h_eq1 : derivedSubgroup R1 = commutator R1 := by
-          dsimp [derivedSubgroup]
-        have h_eq2 : derivedSubgroup (R1 ⧸ Zsub) = commutator (R1 ⧸ Zsub) := by
-          dsimp [derivedSubgroup]
+        have h_eq1 : derivedSubgroup R1 = commutator R1 :=
+          Subgroup.derivedSeries_one _
+        have h_eq2 : derivedSubgroup (R1 ⧸ Zsub) = commutator (R1 ⧸ Zsub) :=
+          Subgroup.derivedSeries_one _
         have h_comm_map : (commutator R1).map qZ = commutator (R1 ⧸ Zsub) := by
           calc
             Subgroup.map qZ (commutator R1) = Subgroup.map qZ (⁅(⊤ : Subgroup R1), (⊤ : Subgroup R1)⁆) := rfl
@@ -2042,8 +2042,9 @@ private theorem chapter2_claim17_normal_index_from_hallWielandt_cases_source_int
         omega
       obtain ⟨b, hbB, hbD⟩ := Set.not_subset.mp hB0notDerived
       let D1 : Subgroup R1 := derivedSubgroup R1
-      let : D1.Normal := by dsimp [D1]; infer_instance
-      let : D1.Characteristic := by dsimp [D1]; infer_instance
+      let : D1.Normal := by dsimp [D1]; exact Subgroup.derivedSeries_normal R1 1
+      let : D1.Characteristic := by
+        dsimp [D1]; exact Subgroup.derivedSeries_characteristic R1 1
       let qD : R1 →* R1 ⧸ D1 := QuotientGroup.mk' D1
       let bAb : R1 ⧸ D1 := qD b
       have hbAbNe : bAb ≠ 1 := by

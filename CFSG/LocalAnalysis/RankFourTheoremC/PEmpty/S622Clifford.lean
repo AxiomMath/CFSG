@@ -90,33 +90,33 @@ private theorem s622_exists_abelian_invariant {G : Type*} [Group G] {D : Subgrou
       ∀ g ∈ normalizer (D : Set G), g ∈ normalizer (N : Set G) := by
   classical
   have hnt : Nontrivial D := (Subgroup.nontrivial_iff_ne_bot D).mpr hD1
-  have hex : ∃ k, derivedSeries D k ≠ ⊥ ∧ derivedSeries D (k + 1) = ⊥ := by
+  have hex : ∃ k, Subgroup.derivedSeries D k ≠ ⊥ ∧ Subgroup.derivedSeries D (k + 1) = ⊥ := by
     obtain ⟨n, hn⟩ := hD.solvable
     by_contra hcon
-    have hall : ∀ k, derivedSeries D k ≠ ⊥ := by
+    have hall : ∀ k, Subgroup.derivedSeries D k ≠ ⊥ := by
       intro k
       induction k with
-      | zero => rw [derivedSeries_zero]; exact top_ne_bot
+      | zero => rw [Subgroup.derivedSeries_zero]; exact top_ne_bot
       | succ k ih => exact fun h => hcon ⟨k, ih, h⟩
     exact hall n hn
   obtain ⟨k, hk1, hk2⟩ := hex
-  refine ⟨(derivedSeries D k).map D.subtype, Subgroup.map_subtype_le _, ?_, ?_, ?_⟩
+  refine ⟨(Subgroup.derivedSeries D k).map D.subtype, Subgroup.map_subtype_le _, ?_, ?_, ?_⟩
   · intro h
-    exact hk1 ((Subgroup.map_eq_bot_iff_of_injective (derivedSeries D k) D.subtype_injective).mp h)
+    exact hk1 ((Subgroup.map_eq_bot_iff_of_injective (Subgroup.derivedSeries D k) D.subtype_injective).mp h)
   · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     have h1 : ⁅a, b⁆ ∈ (⊥ : Subgroup D) := by
-      rw [← hk2, derivedSeries_succ]
+      rw [← hk2, Subgroup.derivedSeries_succ]
       exact Subgroup.commutator_mem_commutator ha hb
     have h3 : a * b = b * a := commutatorElement_eq_one_iff_mul_comm.mp h1
     exact congrArg Subtype.val h3
-  · have key : ∀ g ∈ normalizer (D : Set G), ∀ h ∈ (derivedSeries D k).map D.subtype,
-        g * h * g⁻¹ ∈ (derivedSeries D k).map D.subtype := by
+  · have key : ∀ g ∈ normalizer (D : Set G), ∀ h ∈ (Subgroup.derivedSeries D k).map D.subtype,
+        g * h * g⁻¹ ∈ (Subgroup.derivedSeries D k).map D.subtype := by
       intro g hg h hh
       obtain ⟨y, hy, rfl⟩ := hh
       let φ : D ≃* D := Subgroup.normalizerMonoidHom D ⟨g, hg⟩
-      have hφ : φ y ∈ derivedSeries D k := by
-        have hfix := (Subgroup.characteristic_iff_comap_eq.mp (derivedSeries_characteristic D k)) φ
-        have : y ∈ (derivedSeries D k).comap φ.toMonoidHom := by rw [hfix]; exact hy
+      have hφ : φ y ∈ Subgroup.derivedSeries D k := by
+        have hfix := (Subgroup.characteristic_iff_comap_eq.mp (Subgroup.derivedSeries_characteristic D k)) φ
+        have : y ∈ (Subgroup.derivedSeries D k).comap φ.toMonoidHom := by rw [hfix]; exact hy
         exact this
       exact ⟨φ y, hφ, rfl⟩
     intro g hg

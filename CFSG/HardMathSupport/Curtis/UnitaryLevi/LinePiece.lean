@@ -30,7 +30,7 @@ theorem generalLinearGroup_comm_of_finrank_eq_one {M : Type*} [AddCommGroup M] [
   refine Units.ext ?_
   rw [Units.val_mul, Units.val_mul, hc, hd]
   ext x
-  simp [Module.End.mul_apply, smul_comm d c x]
+  simp [smul_comm d c x]
 
 theorem perfect_trivial_on_piece_of_solvable {F F' : Submodule K V}
     [Group.IsSolvable (LinearMap.GeneralLinearGroup K (PieceQ F F'))]
@@ -48,7 +48,7 @@ theorem perfect_trivial_on_piece_of_solvable {F F' : Submodule K V}
   have h2 : ψ ⟨d, hd⟩ = 1 := perfect_hom_eq_one ψ ⟨d, hd⟩
   have h3 := congrArg (fun g : LinearMap.GeneralLinearGroup K (PieceQ F F') =>
     (g : Module.End K (PieceQ F F')) (Submodule.Quotient.mk (⟨v, hv⟩ : ↥F'))) h2
-  simp only [Units.val_one, Module.End.one_apply] at h3
+  simp only [Units.val_one, one_apply_eq_self] at h3
   change quotEnd F F' ⟨d, hmem d hd⟩ (Submodule.Quotient.mk ⟨v, hv⟩) = _ at h3
   rw [quotEnd_mk, Submodule.Quotient.eq] at h3
   simpa [Submodule.mem_comap] using h3

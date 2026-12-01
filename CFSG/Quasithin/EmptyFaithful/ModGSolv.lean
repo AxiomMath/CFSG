@@ -55,7 +55,7 @@ theorem not_solvable_of_235 {G : Type*} [Group G] {a b : G} (ha : a ^ 2 = 1) (hb
     intro h
     apply hb1
     exact congrArg Subtype.val h
-  have h1 := comm_235 (A := Abelianization ↥H) (x := Abelianization.of a') (y := Abelianization.of b')
+  have h1 := comm_235 (A := Group.Abelianization ↥H) (x := Group.Abelianization.of a') (y := Group.Abelianization.of b')
     (by rw [← map_pow]; have : a' ^ 2 = 1 := Subtype.ext ha; rw [this, map_one])
     (by rw [← map_pow]; have : b' ^ 3 = 1 := Subtype.ext hb; rw [this, map_one])
     (by rw [← map_mul, ← map_pow]; have : (a' * b') ^ 5 = 1 := Subtype.ext hab; rw [this, map_one])

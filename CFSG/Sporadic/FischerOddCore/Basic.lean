@@ -12,8 +12,8 @@ variable {G H : Type*} [Group G] [Group H]
 
 @[expose] def centralizerMulEquiv (e : G ≃* H) (x : G) :
     ↥(Subgroup.centralizer ({x} : Set G)) ≃* ↥(Subgroup.centralizer ({e x} : Set H)) where
-  toFun g := ⟨e g, Subgroup.mem_centralizer_singleton_iff.mpr (by
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp g.2])⟩
+  toFun g := ⟨e g, Subgroup.mem_centralizer_singleton_iff.mpr
+    ((Subgroup.mem_centralizer_singleton_iff.mp g.2).map e)⟩
   invFun g := ⟨e.symm g, Subgroup.mem_centralizer_singleton_iff.mpr (by
     have hg := Subgroup.mem_centralizer_singleton_iff.mp g.2
     apply e.injective

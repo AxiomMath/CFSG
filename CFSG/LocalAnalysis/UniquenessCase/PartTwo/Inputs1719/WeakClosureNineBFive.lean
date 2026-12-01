@@ -282,7 +282,7 @@ theorem false_of_fiveUse {U : Subgroup G} {u : G} (w : Witness V T U u) {g : G}
   have hA0W : R ⊓ A ≤ W1R := by
     refine E3.le_wClos_of_mQuot_le c.elem g inf_le_left inf_le_right ?_ c.one_lt_rk
     show padicValNat 2 ((R ⊓ A).relIndex A) ≤ 1
-    rw [Subgroup.inf_relIndex_right, hrel, padicValNat_self]
+    rw [Subgroup.inf_relIndex_right, hrel, Nat.padicValNat_def, Nat.multiplicity_self (by norm_num)]
   have hHW1R : H ≤ normalizer (W1R : Set G) := hHR.trans (E3.normalizer_le_normalizer_wClos R)
   set Y := H ⊓ centralizer (W1R : Set G) with hY
   have hHY : H ≤ normalizer (Y : Set G) := fun n hn =>

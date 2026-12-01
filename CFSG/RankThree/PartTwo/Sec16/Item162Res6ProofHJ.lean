@@ -521,7 +521,7 @@ theorem false_of_le_normalizer_j2
     have h1 : QuotientGroup.mk' P o' = 1 := (QuotientGroup.eq_one_iff o').mpr ho'P
     refine ⟨⟨l, hl⟩, ?_⟩
     rw [hi', map_mul, h1, mul_one]
-    try rfl
+    rfl
   set e := MulEquiv.ofBijective ψ ⟨hψinj, hψsurj⟩ with hedef
   set θ : ↥I →* ↥L := e.symm.toMonoidHom.comp (QuotientGroup.mk' P) with hθdef
   have hθL : ∀ l : ↥L, θ (Subgroup.inclusion hLI l) = l := by

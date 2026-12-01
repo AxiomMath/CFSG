@@ -123,13 +123,13 @@ theorem ch17575_prod_apply : ∀ P : List ((ℕ × ℕ) × F4), (∀ p ∈ P, p.
       Module.End K (RootModule Tag.E6 K)) (eLab K 77) with hw
     have s1 := ch17575_step hgr (a := ⟨p.1.1, h1'⟩) h1 l1
     have s2 := ch17575_step hgr (a := ⟨p.1.2, h2'⟩) h2 l2
-    rw [List.map_cons, List.prod_cons, Units.val_mul, Module.End.mul_apply, ← hw]
+    rw [List.map_cons, List.prod_cons, Units.val_mul, mul_apply_eq_comp, ← hw]
     by_cases ho : p.1.1 = p.1.2
     · rw [yElt, ite_eq_left ho]
       refine ⟨(s1 _ w).1.trans ih77, fun k hk => ?_⟩
       rw [List.map_cons, List.sum_cons, (s1 _ w).2 k hk, ih k hk, ih77, ch17575Contrib, ite_eq_left ho]
       split_ifs <;> simp [add_comm]
-    · rw [yElt, ite_eq_right ho, Units.val_mul, Module.End.mul_apply]
+    · rw [yElt, ite_eq_right ho, Units.val_mul, mul_apply_eq_comp]
       refine ⟨((s1 _ _).1.trans (s2 _ w).1).trans ih77, fun k hk => ?_⟩
       rw [List.map_cons, List.sum_cons, (s1 _ _).2 k hk, (s2 _ w).2 k hk, (s2 _ w).1, ih k hk, ih77,
         ch17575Contrib, ite_eq_right ho]
@@ -153,7 +153,7 @@ theorem ch17575_prod_ofFn_last {G : Type*} [Monoid G] :
 
 theorem ch17575_proj1_apply (y : RootModule Tag.E6 K) (k : Fin 78) :
     ch17575Proj1 y (lab k) = if lev k = 1 then y (lab k) else 0 := by
-  rw [ch17575Proj1, _root_.Finsupp.finsetSum_apply, Finset.sum_eq_single k]
+  rw [ch17575Proj1, Finsupp.finsetSum_apply, Finset.sum_eq_single k]
   · rw [Finsupp.smul_apply, ch17575_eLab_apply, ite_eq_left rfl, smul_eq_mul, mul_one]
   · intro j _ hj
     rw [Finsupp.smul_apply, ch17575_eLab_apply, ite_eq_right hj, smul_zero]
@@ -244,7 +244,7 @@ theorem ch17575_yElt_zero {o : ℕ × ℕ} : yElt o 0 = 1 := by
 theorem ch17575_z_apply (y : RootModule Tag.E6 K) :
     (((rootInv * tMinus : stdGroup) : ModGL Tag.E6 K) : Module.End K (RootModule Tag.E6 K)) y =
       xOne K (eLab K 76) (xOne K (eLab K 77) y) := by
-  rw [Subgroup.coe_mul, coe_rootInv, coe_tMinus, rootInvM, Units.val_mul, Module.End.mul_apply,
+  rw [Subgroup.coe_mul, coe_rootInv, coe_tMinus, rootInvM, Units.val_mul, mul_apply_eq_comp,
     pinnedX_eq isRoot_theta, pinnedX_eq isRoot_neg_theta, rootOp_apply, rootOp_apply,
     ch17575_rootVec_theta, ch17575_rootVec_negTheta]
   simp only [one_smul, one_pow, xOne]
@@ -299,15 +299,15 @@ theorem ch17575_eq_of_mem_conjOrbit_of_inverts
     have hzβ : (((rootInv * tMinus : stdGroup) : ModGL Tag.E6 K) :
         Module.End K (RootModule Tag.E6 K)) (eLab K β) = eLab K β := by
       rw [eLab, Subgroup.coe_mul, coe_rootInv, coe_tMinus, rootInvM, Units.val_mul,
-        Module.End.mul_apply, e77, e76]
+        mul_apply_eq_comp, e77, e76]
     have hxβ : ((x : ModGL Tag.E6 K) : Module.End K (RootModule Tag.E6 K)) (eLab K β) =
         eLab K β + bracket K e (eLab K β) + form K e (eLab K β) • e := by
       rw [hx', conj_pinnedX_one_apply hqA isRoot_neg_theta, ch17575_rootVec_negTheta]
     have hfixβ : xOne K (eLab K 76) (xOne K (eLab K 77)
         (((x : ModGL Tag.E6 K) : Module.End K (RootModule Tag.E6 K)) (eLab K β))) =
         ((x : ModGL Tag.E6 K) : Module.End K (RootModule Tag.E6 K)) (eLab K β) := by
-      rw [← ch17575_z_apply, ← Module.End.mul_apply, ← Units.val_mul, ← Subgroup.coe_mul, hzx,
-        Subgroup.coe_mul, Units.val_mul, Module.End.mul_apply, Subgroup.coe_inv,
+      rw [← ch17575_z_apply, ← mul_apply_eq_comp, ← Units.val_mul, ← Subgroup.coe_mul, hzx,
+        Subgroup.coe_mul, Units.val_mul, mul_apply_eq_comp, Subgroup.coe_inv,
         units_inv_apply_eq hzβ]
     have h0 := hfix _ hfixβ k hk
     have hne : β ≠ k := fun h => by

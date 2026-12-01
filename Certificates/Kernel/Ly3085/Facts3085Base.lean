@@ -22,20 +22,21 @@ theorem subSizes_blocks : ∀ S : Finset (Fin 5), (0 : Fin 5) ∈ S →
 
 section
 
-variable [LySeed]
+variable (hseed : LySeed)
+include hseed
 
-def omE : orbit J opE := ⟨opE, mem_orbit_self _⟩
+def omE : orbit (J hseed) opE := ⟨opE, mem_orbit_self _⟩
 
-theorem mem_subO_iff (i : Fin 5) (y : LyOperator) : y ∈ subO i ↔ y ∈ orbit lyH (repOp i.val) := by
+theorem mem_subO_iff (i : Fin 5) (y : LyOperator) : y ∈ subO hseed i ↔ y ∈ orbit (lyH hseed) (repOp hseed i.val) := by
   unfold subO
   rw [Set.Finite.mem_toFinset]
 
-theorem smul_mem_subO {h : J} (hh : h ∈ lyH) {i : Fin 5} {y : LyOperator} (hy : y ∈ subO i) :
-    h • y ∈ subO i := by
-  rw [mem_subO_iff] at hy ⊢
+theorem smul_mem_subO {h : J hseed} (hh : h ∈ lyH hseed) {i : Fin 5} {y : LyOperator} (hy : y ∈ subO hseed i) :
+    h • y ∈ subO hseed i := by
+  rw [mem_subO_iff hseed] at hy ⊢
   obtain ⟨⟨g, hg⟩, rfl⟩ := hy
-  refine ⟨⟨h * g, lyH.mul_mem hh hg⟩, ?_⟩
-  change (h * g) • repOp i.val = h • (g • repOp i.val)
+  refine ⟨⟨h * g, (lyH hseed).mul_mem hh hg⟩, ?_⟩
+  change (h * g) • repOp hseed i.val = h • (g • repOp hseed i.val)
   exact mul_smul h g _
 
 end

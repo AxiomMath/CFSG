@@ -119,7 +119,7 @@ theorem coeffMap_injective {ρ : Representation (ZMod 2) G5 V} (hρ : IsSimpleRe
   · exfalso
     have hy : y ∈ LinearMap.ker (coeffMap ρ f) := hk ▸ Submodule.mem_top
     have h1 := congrFun (LinearMap.mem_ker.mp hy) 1
-    rw [coeffMap_apply, map_one, Module.End.one_apply, hfy, Pi.zero_apply] at h1
+    rw [coeffMap_apply, map_one, one_apply_eq_self, hfy, Pi.zero_apply] at h1
     exact one_ne_zero h1
 
 theorem range_coeffMap_le {V' : Type*} [AddCommGroup V'] [Module (ZMod 2) V']

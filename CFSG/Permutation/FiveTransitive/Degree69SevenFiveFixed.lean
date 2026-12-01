@@ -60,7 +60,7 @@ theorem exists_five_large_fixed
     (fun x : Function.fixedPoints (rho g) => x.val) Subtype.val_injective
   rw [hF] at hlocal
   let a : Function.End F := (rho g).toFun
-  have ha : a ^ 5 = 1 := by
+  have ha : (a : F → F)^[5] = id := by
     funext x
     change ((rho g) ^ 5) x = x
     rw [← map_pow,hg5,map_one]
@@ -70,7 +70,7 @@ theorem exists_five_large_fixed
   change Fintype.card F % 5 = Fintype.card (Function.fixedPoints (rho g)) % 5 at hm5
   rw [← Nat.card_eq_fintype_card,← Nat.card_eq_fintype_card,hF] at hm5
   let b : Function.End X := g.val.val.toFun
-  have hb : b ^ 5 = 1 := by
+  have hb : (b : X → X)^[5] = id := by
     funext x
     change (g ^ 5).val.val x = x
     rw [hg5]
@@ -115,7 +115,7 @@ theorem not_dvd_ambient_of_five_fixed_le
   intro hd
   obtain ⟨g,hg⟩ := exists_prime_orderOf_dvd_card' (G := P) 7 hd
   let a : Function.End X := g.val.toFun
-  have ha : a ^ 7 = 1 := by
+  have ha : (a : X → X)^[7] = id := by
     funext x
     change (g ^ 7).val x = x
     rw [← hg,pow_orderOf_eq_one]

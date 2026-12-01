@@ -51,8 +51,7 @@ theorem card_centralizer_congr {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) 
     · rintro ⟨z, hz, rfl⟩
       rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hz
       rw [mem_centralizer_singleton_iff]
-      simp only [MulEquiv.coe_toMonoidHom]
-      rw [← map_mul e z x, hz, map_mul]
+      simpa only [MulEquiv.coe_toMonoidHom] using hz.map e.toMonoidHom
     · intro hy
       refine ⟨e.symm y, ?_, by simp⟩
       rw [mem_centralizer_singleton_iff] at hy

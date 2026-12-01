@@ -154,7 +154,7 @@ theorem finite_fixSubfield_frobenius {e : ℕ} (he : 1 ≤ e) :
     Finite (fixSubfield (iterateFrobeniusEquiv k p e)) := by
   have hq1 : 1 < p ^ e := Nat.one_lt_pow (by omega) (Fact.out : p.Prime).one_lt
   have hP0 : (Polynomial.X ^ (p ^ e) - Polynomial.X : Polynomial k) ≠ 0 :=
-    FiniteField.X_pow_card_sub_X_ne_zero k hq1
+    Polynomial.X_pow_sub_X_ne_zero hq1
   refine Set.Finite.to_subtype ((Polynomial.finite_setOfPred_isRoot hP0).subset fun c hc => ?_)
   rw [Set.mem_ofPred_eq, Polynomial.IsRoot.def, Polynomial.eval_sub, Polynomial.eval_pow,
     Polynomial.eval_X, sub_eq_zero]

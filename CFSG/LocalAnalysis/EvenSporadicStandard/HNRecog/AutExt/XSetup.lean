@@ -21,7 +21,7 @@ open scoped commutatorElement
 
 theorem mem_XP_iff {g : Equiv.Perm (Fin 1408)} :
     g ∈ XP ↔ g ∈ P1408 ∧ g * elemZ = elemZ * g := by
-  rw [XP, mem_inf, mem_centralizer_singleton_iff]
+  rw [XP, mem_inf, mem_centralizer_singleton_iff, Commute, SemiconjBy]
 
 theorem closure_xU (hX : ClassSpec classz elemZ) :
     closure ({elemW xU1, elemW xU2} : Set (Equiv.Perm (Fin 1408))) = XP := by

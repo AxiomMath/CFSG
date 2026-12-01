@@ -61,8 +61,8 @@ private lemma ilp_swapTwist_neg {t : ℕ} {e : PlaneRaw.V t} (he : ∀ i, e i �
     PlaneRaw.swapTwist t (-e) i j = PlaneRaw.swapTwist t e i j := by
   apply LinearEquiv.ext
   intro v
-  rw [PlaneRaw.swapTwist, PlaneRaw.swapTwist, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-    LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [PlaneRaw.swapTwist, PlaneRaw.swapTwist, mul_apply_eq_comp, mul_apply_eq_comp,
+    mul_apply_eq_comp, mul_apply_eq_comp]
   rw [ilp_orientEquiv_neg_apply he, map_neg, map_neg, ilp_orientEquiv_neg_symm_apply he]
   simp
 

@@ -32,8 +32,9 @@ private theorem s16c1610_false_of_isQuasisimple_of_comm {X : Type*} [Group X]
   have : Subsingleton X := by
     rw [Subgroup.eq_bot_iff_forall] at htopbot
     exact ⟨fun a b => (htopbot a trivial).trans (htopbot b trivial).symm⟩
-  have : Nontrivial (X ⧸ Subgroup.center X) := h.2.toNontrivial
-  obtain ⟨a, b, hab⟩ := (inferInstance : Nontrivial (X ⧸ Subgroup.center X)).exists_pair_ne
+  have : Subsingleton (X ⧸ Subgroup.center X) := Quotient.instSubsingletonQuotient _
+  have hnt : Nontrivial (X ⧸ Subgroup.center X) := h.2.toNontrivial
+  obtain ⟨a, b, hab⟩ := hnt.exists_pair_ne
   exact hab (Subsingleton.elim a b)
 
 private theorem s16c1610_rk_commSub_eq_six_of_conc4133 {W : Type} [CommGroup W] [Finite W]

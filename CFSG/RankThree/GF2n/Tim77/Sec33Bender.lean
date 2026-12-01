@@ -528,7 +528,7 @@ theorem sec33_g2_five {n : ℕ} (h : BenderType K n 2 1) {a x : K} (_ha : a * a 
         exact this
       have hc : ((k : K)⁻¹ * k') * u = u * ((k : K)⁻¹ * k') := by
         have := Subgroup.mem_centralizer_singleton_iff.mp hmem
-        simpa using this
+        simpa using (Subgroup.mem_centralizer_singleton_iff.mp hmem).eq
       show (k : K) * u * (k : K)⁻¹ = (k' : K) * u * (k' : K)⁻¹
       calc (k : K) * u * (k : K)⁻¹ = (k : K) * (u * ((k : K)⁻¹ * k')) * (k' : K)⁻¹ := by group
         _ = (k : K) * (((k : K)⁻¹ * k') * u) * (k' : K)⁻¹ := by rw [hc]

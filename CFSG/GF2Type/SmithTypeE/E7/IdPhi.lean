@@ -21,7 +21,7 @@ variable {G : Type} [Group G] [Finite G]
     simp
   map_mul' g h := by
     ext v
-    simp only [map_mul, Subgroup.coe_mul, LinearEquiv.trans_apply, LinearEquiv.mul_apply,
+    simp only [map_mul, Subgroup.coe_mul, LinearEquiv.trans_apply, mul_apply_eq_comp,
       LinearEquiv.symm_apply_apply]
 
 variable {S : Setting G} {φ : S.Qt ≃ₗ[ZMod 2] (Fin 32 → ZMod 2)}

@@ -179,7 +179,7 @@ theorem nsOmegaCTData_minus_of_aligned_eight (hK : Nat.card K = 2) (e : L ≃* S
       rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, hperfM]
     have hAz : f.range.map ψ ≤ centralizer ({((e.symm (nsElt k) : L) : G)} : Set G) := by
       rintro _ ⟨_, ⟨m, rfl⟩, rfl⟩
-      rw [mem_centralizer_singleton_iff, ← hrot k, ← map_mul, ← map_mul]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hrot k, ← map_mul, ← map_mul]
       congr 1
       apply (peRhoEquiv hn).injective
       have hc := pcOMExt_range_le_centralizer (K := K) k (by omega) ⟨m, rfl⟩

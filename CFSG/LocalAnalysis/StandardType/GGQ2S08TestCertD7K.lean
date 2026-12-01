@@ -106,11 +106,11 @@ theorem d7fK_conj {Mg : Subgroup (Vn 8 ≃ₗ[ZMod 3] Vn 8)} {κ : Vn 8 ≃ₗ[Z
     have hk : ∀ v, κ⁻¹ (κ v) = v := fun v => by simp
     refine ⟨fun g hg v => ?_, fun v g hg => ?_⟩
     · have h := h1 _ (hmem g hg) (κ v)
-      simp only [LinearEquiv.mul_apply, hk] at h
+      simp only [mul_apply_eq_comp, hk] at h
       rw [← map_sub κ (g v) v, hk] at h
       exact κ.injective h
     · have h := h2 (κ v) _ (hmem g hg)
-      simp only [LinearEquiv.mul_apply, hk] at h
+      simp only [mul_apply_eq_comp, hk] at h
       rw [← map_sub κ (u v) v, hk] at h
       exact κ.injective h
 
@@ -146,7 +146,7 @@ theorem d7f_W_orth : ∀ w ∈ Subgroup.closure (Set.range fun k : Fin 7 => dFul
   | one => intro u v; rfl
   | mul a b _ _ iha ihb =>
       intro u v
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, iha, ihb]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, iha, ihb]
   | inv a _ iha =>
       intro u v
       rw [← iha (a⁻¹ u) (a⁻¹ v)]
@@ -440,12 +440,12 @@ private lemma d7f_D2 {A Mg : Subgroup (Vn 8 ≃ₗ[ZMod 3] Vn 8)}
       have ht_inv' : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht_inv
       have htt : ∀ v, t (t v) = v := fun v => by
         have := congrArg (fun f => f v) ht_inv
-        simpa [LinearEquiv.mul_apply] using this
+        simpa [mul_apply_eq_comp] using this
       have hconjA : t * refl (μ • xLast 7) (l' • xLast 7) hac * t ∈ A :=
         A.mul_mem (A.mul_mem htA huA) htA
       have hfixx : FixesLine (xLast 7) (t * refl (μ • xLast 7) (l' • xLast 7) hac * t) := by
         unfold FixesLine
-        simp only [LinearEquiv.mul_apply]
+        simp only [mul_apply_eq_comp]
         rw [htx]
         rcases hfz with h | h
         · left; rw [h, ← htx, htt]
@@ -484,7 +484,7 @@ private lemma d7f_K_core {A Mg : Subgroup (Vn 8 ≃ₗ[ZMod 3] Vn 8)}
   have ht_sq : ∀ v : Vn 8, t (t v) = v := by
     intro v
     have := congrArg (fun f => f v) ht_inv
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have ht_ct : t c_t = -c_t := by
     rw [ht_eq, refl_apply, ht2]
     funext i
@@ -536,11 +536,11 @@ private lemma d7f_K_core {A Mg : Subgroup (Vn 8 ≃ₗ[ZMod 3] Vn 8)}
       intro heq
       apply hu_moves_t
       have := congrArg t heq
-      simpa [LinearEquiv.mul_apply, ht_sq] using this
+      simpa [mul_apply_eq_comp, ht_sq] using this
     by_cases hu'_fix : FixesLine (xLast 7) (t * u * t)
     · have hfixz : FixesLine (t (xLast 7)) u := by
         unfold FixesLine at hu'_fix ⊢
-        simp only [LinearEquiv.mul_apply] at hu'_fix
+        simp only [mul_apply_eq_comp] at hu'_fix
         rcases hu'_fix with h | h
         · left
           have := congrArg t h
@@ -570,7 +570,7 @@ private lemma d7f_K_core {A Mg : Subgroup (Vn 8 ≃ₗ[ZMod 3] Vn 8)}
     induction hh using Subgroup.closure_induction with
     | mem s' hs' => exact hRfix s' hs'
     | one => rfl
-    | mul a b ha hb iha ihb => rw [LinearEquiv.mul_apply, ihb, iha]
+    | mul a b ha hb iha ihb => rw [mul_apply_eq_comp, ihb, iha]
     | inv a ha iha =>
         apply a.injective
         change a ((LinearEquiv.symm a) c_t) = a c_t
@@ -601,7 +601,7 @@ private lemma d7f_K_core {A Mg : Subgroup (Vn 8 ≃ₗ[ZMod 3] Vn 8)}
     | mul a b _ _ iha ihb =>
         intro v
         have hsplit : (a * b) v - v = (a (b v) - b v) + (b v - v) := by
-          rw [LinearEquiv.mul_apply]
+          rw [mul_apply_eq_comp]
           abel
         rw [hsplit, map_add, iha, ihb]
     | inv a _ iha =>

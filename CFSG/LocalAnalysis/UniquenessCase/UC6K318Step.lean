@@ -183,7 +183,7 @@ theorem exists_lower_of_reducible {L : Type} [Group L] [Finite L] [Group.IsPerfe
       exact this
     · have := congrArg (fun T : Module.End (ZMod q) ((Fin d → ZMod q) ⧸ W) =>
         T (Submodule.Quotient.mk v)) hg2
-      simp only [quotRep, MonoidHom.coe_mk, OneHom.coe_mk, Module.End.one_apply] at this
+      simp only [quotRep, MonoidHom.coe_mk, OneHom.coe_mk, one_apply_eq_self] at this
       exact (Submodule.Quotient.eq W).1 this
   have hpg : IsPGroup q φ.range := by
     rintro ⟨_, g, rfl⟩

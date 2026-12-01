@@ -37,7 +37,7 @@ theorem normal_pgroup_eq_bot_prod {A B : Type} [Group A] [Group B] [IsSimpleGrou
     rw [Subgroup.mem_center_iff]
     intro a
     have hmem : ((a, 1) : A × B) * (r₁, r₂) * (a, 1)⁻¹ * (r₁, r₂)⁻¹ ∈ R :=
-      R.mul_mem (Subgroup.Normal.conj_mem ‹_› _ hr _) (R.inv_mem hr)
+      R.mul_mem (Subgroup.Normal.conj_mem _ hr _) (R.inv_mem hr)
     have hmem' : (a * r₁ * a⁻¹ * r₁⁻¹, (1 : B)) ∈ R := by simpa using hmem
     have h : a * r₁ * a⁻¹ * r₁⁻¹ ∈ R.comap (MonoidHom.inl A B) := hmem'
     rw [h1, Subgroup.mem_bot] at h
@@ -47,7 +47,7 @@ theorem normal_pgroup_eq_bot_prod {A B : Type} [Group A] [Group B] [IsSimpleGrou
     rw [Subgroup.mem_center_iff]
     intro b
     have hmem : ((1, b) : A × B) * (r₁, r₂) * (1, b)⁻¹ * (r₁, r₂)⁻¹ ∈ R :=
-      R.mul_mem (Subgroup.Normal.conj_mem ‹_› _ hr _) (R.inv_mem hr)
+      R.mul_mem (Subgroup.Normal.conj_mem _ hr _) (R.inv_mem hr)
     have hmem' : ((1 : A), b * r₂ * b⁻¹ * r₂⁻¹) ∈ R := by simpa using hmem
     have h : b * r₂ * b⁻¹ * r₂⁻¹ ∈ R.comap (MonoidHom.inr A B) := hmem'
     rw [h2, Subgroup.mem_bot] at h

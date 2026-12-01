@@ -65,6 +65,7 @@ theorem false_of_twinSigma3_twinE4
       _ = f k := by rw [mul_assoc, h1, mul_one]
   have hcr : f c ∈ Subgroup.centralizer ({f k} : Set Q) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
+    show f c * f k = f k * f c
     have e : c * k = k' * c := by rw [← hk']; group
     rw [← map_mul, e, map_mul, hfk]
   have hne : (conjSub c K).map f ≠ K.map f := by

@@ -42,10 +42,10 @@ private theorem fixedSub_inf_commSub_eq_bot_model {A A' : Subgroup SL(2, F)}
   have hb' : hermRep l hF (d⁻¹ * c) a ∈ commSub (hermRep l hF) upperSylow := by
     have hb'' : b = hermRep l hF (d⁻¹ * c) a := by
       calc b = hermRep l hF d⁻¹ (hermRep l hF d b) := by
-              rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-                Module.End.one_apply]
+              rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+                one_apply_eq_self]
         _ = hermRep l hF d⁻¹ (hermRep l hF c a) := by rw [hb_eq]
-        _ = hermRep l hF (d⁻¹ * c) a := by rw [map_mul, Module.End.mul_apply]
+        _ = hermRep l hF (d⁻¹ * c) a := by rw [map_mul, mul_apply_eq_comp]
     rw [← hb'']
     exact hb
   have hz11 : ((hermRep l hF (d⁻¹ * c)

@@ -96,7 +96,9 @@ theorem c23a_o2_rk_sup_of_comm {H K : Subgroup G}
     (hcomm : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) (hinf : H ⊓ K = ⊥) :
     rk ↥(H ⊔ K) = rk ↥H + rk ↥K := by
   unfold rk
-  rw [c23a_o2_card_sup_of_comm hcomm hinf, padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne']
+  rw [c23a_o2_card_sup_of_comm hcomm hinf]
+  simp only [Nat.padicValNat_def]
+  rw [Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne']
 
 omit [Finite G] in
 theorem c23a_o2_comm_mem_inf {M V W W' : Subgroup G} {g : G}

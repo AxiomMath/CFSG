@@ -79,6 +79,7 @@ theorem E27Config.false_of_e81_data (h : E27Config X K R T z) (hz : z ∈ K) {G 
     rw [Subgroup.mem_centralizer_singleton_iff]
     have := congrArg (fun y : G => (e.symm y : ↥K).1)
       (IsMulCommutative.is_comm.comm (⟨d, hd⟩ : E) ⟨_, hwE⟩ |> congrArg Subtype.val)
+    show ↑(e.symm d) * z = z * ↑(e.symm d)
     simpa using this
   have hp : IsPGroup 3 Ex := fun y => ⟨1, Subtype.ext (by
     obtain ⟨_, ⟨d, hd, rfl⟩, hy⟩ := y.2

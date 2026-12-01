@@ -20,7 +20,6 @@ open CFSG.ClassicalInvolution.WeakCT CFSG.ClassicalInvolution.WeakCT.SU4
   CFSG.LieType.Chevalley
 open scoped Matrix MatrixGroups
 
-set_option linter.unusedSectionVars false
 set_option maxRecDepth 100000
 
 theorem center_spinGroup_quadMinus_pow_four {F : Type} [Field F] [Finite F] {n : ℕ}
@@ -41,7 +40,7 @@ theorem center_spinGroup_quadMinus_pow_four {F : Type} [Field F] [Finite F] {n :
   have hxx : x * x ∈ (spinAction (quadMinus n F b c)).ker := by
     rw [MonoidHom.mem_ker]
     refine LinearEquiv.ext fun v => ?_
-    rw [map_mul, LinearEquiv.mul_apply, hd, hd, smul_smul, hd2, one_smul]
+    rw [map_mul, mul_apply_eq_comp, hd, hd, smul_smul, hd2, one_smul]
     rfl
   have h1 := CFSG.ClassicalInvolution.ModelFacts.OrthAut.minus_hker2 hirr (x * x) hxx
   calc x ^ 4 = (x * x) * (x * x) := by simp only [pow_succ, pow_zero, one_mul, mul_assoc]

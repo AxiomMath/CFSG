@@ -51,12 +51,12 @@ variable {K : Type} [Group K]
 theorem eq_bot_of_perfect_of_solvable {H : Subgroup K} (hperf : ⁅H, H⁆ = H)
     (hsolv : Group.IsSolvable ↥H) : H = ⊥ := by
   have hP : Group.IsPerfect ↥H := Subgroup.isPerfect_iff.mpr hperf
-  have hall : ∀ m : ℕ, derivedSeries ↥H m = ⊤ := by
+  have hall : ∀ m : ℕ, Subgroup.derivedSeries ↥H m = ⊤ := by
     intro m
     induction m with
     | zero => simp
     | succ m ih =>
-      rw [derivedSeries_succ, ih]
+      rw [Subgroup.derivedSeries_succ, ih]
       exact hP.commutator_eq_top
   obtain ⟨n, hn⟩ := hsolv.solvable
   rw [hall n] at hn

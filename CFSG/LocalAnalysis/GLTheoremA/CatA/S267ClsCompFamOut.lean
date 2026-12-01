@@ -70,9 +70,9 @@ theorem commute_of_forall_semiConj_pow (hUW : IsCompl U W)
         rw [h1]
     _ = glEquiv (y * (ModelGen.semiConj A σ ^ k) (glEquiv.symm (extU hUW s)))
           ((ModelGen.semiMap A σ)^[k] v) := by
-        rw [← glEquiv_semiConj_pow_apply, map_mul, LinearEquiv.mul_apply]
+        rw [← glEquiv_semiConj_pow_apply, map_mul, mul_apply_eq_comp]
     _ = glEquiv (glEquiv.symm (extU hUW s)) (glEquiv y ((ModelGen.semiMap A σ)^[k] v)) := by
-        rw [hjy, map_mul, LinearEquiv.mul_apply]
+        rw [hjy, map_mul, mul_apply_eq_comp]
     _ = (s ⟨_, hTv⟩ : ι → K) := by
         rw [MulEquiv.apply_symm_apply]
         exact extU_apply_mem hUW s ⟨_, hTv⟩

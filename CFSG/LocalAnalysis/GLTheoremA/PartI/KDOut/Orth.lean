@@ -22,7 +22,7 @@ open scoped commutatorElement Pointwise
 
 theorem outTowerAt_of_orthLayers_three {K : Type} [Field K] [Finite K] {d : ℕ}
     (Q : QuadraticForm K (Fin d → K)) (hnd : (QuadraticMap.polarBilin Q).Nondegenerate)
-    (hQ : ∃ v, Q v ≠ 0) (hab : Nat.card (Abelianization (matrixIsometries Q)) ≤ 4)
+    (hQ : ∃ v, Q v ≠ 0) (hab : Nat.card (Group.Abelianization (matrixIsometries Q)) ≤ 4)
     (hneg : ∃ A : matrixIsometries Q, isometryDet Q A ≠ 1) (htop : matrixProjectiveImage Q = ⊤) :
     OutTowerAt (matrixProjectiveDerived Q) 3 := by
   have hsurj : Function.Surjective (matrixProjectiveConjugationHom Q) :=
@@ -38,7 +38,7 @@ theorem outTowerAt_of_orthLayers_three {K : Type} [Field K] [Finite K] {d : ℕ}
   have hNK : inner (matrixProjectiveDerived Q) ≤
       (specialIsometries Q).map (isometryConjugationHom Q) := by
     rw [inner_eq_map_commutator Q]
-    exact Subgroup.map_mono (Abelianization.commutator_subset_ker (isometryDet Q))
+    exact Subgroup.map_mono (Group.Abelianization.commutator_le_ker (isometryDet Q))
   have hKO : (specialIsometries Q).map (isometryConjugationHom Q) ≤
       (isometryConjugationHom Q).range := Subgroup.map_le_range _ _
   have hOD : (isometryConjugationHom Q).range ≤ (linearConjugationHom Q).range :=

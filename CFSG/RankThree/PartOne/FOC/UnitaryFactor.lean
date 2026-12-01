@@ -32,10 +32,10 @@ theorem pow_apply_eq_of_apply_eq {W : Submodule K V} {u u' : LinearMap.GeneralLi
       induction k generalizing v with
       | zero => exact hv
       | succ k ihk =>
-        rw [pow_succ', Units.val_mul, Module.End.mul_apply]
+        rw [pow_succ', Units.val_mul, mul_apply_eq_comp]
         exact hu' _ (ihk v hv)
-    rw [pow_succ', Units.val_mul, Module.End.mul_apply, ih v hv, pow_succ', Units.val_mul,
-      Module.End.mul_apply]
+    rw [pow_succ', Units.val_mul, mul_apply_eq_comp, ih v hv, pow_succ', Units.val_mul,
+      mul_apply_eq_comp]
     exact h _ hw
 
 theorem pow_apply_eq_self {W : Submodule K V} {u : LinearMap.GeneralLinearGroup K V}
@@ -46,7 +46,7 @@ theorem pow_apply_eq_self {W : Submodule K V} {u : LinearMap.GeneralLinearGroup 
   | zero => intro v _; rfl
   | succ k ih =>
     intro v hv
-    rw [pow_succ, Units.val_mul, Module.End.mul_apply, h v hv, ih v hv]
+    rw [pow_succ, Units.val_mul, mul_apply_eq_comp, h v hv, ih v hv]
 
 theorem inv_apply_eq_self {u : LinearMap.GeneralLinearGroup K V} {v : V}
     (h : ((u : LinearMap.GeneralLinearGroup K V) : Module.End K V) v = v) :
@@ -55,7 +55,7 @@ theorem inv_apply_eq_self {u : LinearMap.GeneralLinearGroup K V} {v : V}
       = ((u⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V)
         (((u : LinearMap.GeneralLinearGroup K V) : Module.End K V) v) := by rw [h]
     _ = v := by
-      rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel]; rfl
+      rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]; rfl
 
 end Powers
 
@@ -88,7 +88,7 @@ theorem commute_of_commute_supported {O : Set K[X]}
   have hm' : mO⁻¹ * m ∈ supportedUnitary B x {c | c ∉ O} := by
     refine ⟨mul_mem (inv_mem hmO.1) hm, fun b hb hbS v hv => ?_⟩
     have hbO : b ∈ O := by simpa using hbS
-    rw [Units.val_mul, Module.End.mul_apply, ← hmeq b hb hbO v hv, ← Module.End.mul_apply,
+    rw [Units.val_mul, mul_apply_eq_comp, ← hmeq b hb hbO v hv, ← mul_apply_eq_comp,
       ← Units.val_mul, inv_mul_cancel]
     rfl
   have hd : Disjoint O {c | c ∉ O} := Set.disjoint_left.mpr fun c hc hc' => hc' hc
@@ -132,13 +132,13 @@ theorem peel_component {O : Set K[X]} {g gO : LinearMap.GeneralLinearGroup K V}
   have hgc : Commute (g : Module.End K V) (x : Module.End K V) := (mem_unitaryCentralizer.mp hg).2
   constructor
   · intro b hb hbO v hv
-    rw [Units.val_mul, Module.End.mul_apply, ← hgeq b hb hbO v hv, ← Module.End.mul_apply,
+    rw [Units.val_mul, mul_apply_eq_comp, ← hgeq b hb hbO v hv, ← mul_apply_eq_comp,
       ← Units.val_mul, inv_mul_cancel]
     rfl
   · intro b hb hbO v hv
     have hgv : (g : Module.End K V) v ∈ primaryComponent (x : Module.End K V) b :=
       apply_mem_primaryComponent hgc hv
-    rw [Units.val_mul, Module.End.mul_apply]
+    rw [Units.val_mul, mul_apply_eq_comp]
     exact inv_apply_eq_self (hgO.2 b hb hbO _ hgv)
 
 end Orbits

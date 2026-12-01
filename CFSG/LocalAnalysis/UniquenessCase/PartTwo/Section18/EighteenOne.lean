@@ -150,7 +150,7 @@ theorem mQuot_le_one_of_hyp65
       Nat.dvd_one.1 (h1 ▸ hdvd)
     have hrel1 : (conjSubgroup M g).relIndex V = 1 := Nat.dvd_one.1 (hLK1 ▸ hrel)
     unfold CFSG.Quasithin.E3.mQuot
-    rw [hrel1]
+    rw [hrel1, Nat.padicValNat_def]
     simp
   · have hrel6 : (conjSubgroup M g).relIndex V ∣ 6 := by
       refine hrel.trans (hdvd.trans ?_)
@@ -160,8 +160,10 @@ theorem mQuot_le_one_of_hyp65
       have : 4 ∣ 6 := h4.trans hrel6
       norm_num at this
     have h2 : padicValNat 2 ((conjSubgroup M g).relIndex V) ≤ 1 := by
+      rw [Nat.padicValNat_def]
       by_contra hcon
-      exact h4 ((padicValNat_dvd_iff_le (p := 2) (n := 2) hpos).mpr (by omega))
+      exact h4 (by simpa using
+        (multiplicity_dvd_iff_le (p := 2) (n := 2) hpos).mpr (by omega))
     exact h2
 
 theorem inCalO_one_of_hyp65

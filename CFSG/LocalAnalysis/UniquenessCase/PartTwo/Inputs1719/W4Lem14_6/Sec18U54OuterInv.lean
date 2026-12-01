@@ -80,7 +80,7 @@ open CFSG.LocalAnalysis.EvenBN.U5.OuterInvolution
 open CFSG.ClassicalInvolution.ModelFacts.MF15
 
 private theorem exists_order41_inverted {K : Type} [Field K] [Finite K]
-    [Fact (Nat.Prime 2)] [CharP K 2] (h : UnitaryFieldData 2 2 K) :
+    [CharP K 2] (h : UnitaryFieldData 2 2 K) :
     ∃ y : hypPSU h 2 1, orderOf y = 41 ∧
       Phi h (fieldElt h (barEquiv (p := 2) (f := 2) (K := K))) y = y⁻¹ := by
   let : Fintype K := Fintype.ofFinite K

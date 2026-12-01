@@ -126,7 +126,7 @@ theorem stmt8_2_5_of
     have h2 : ch82U (fsuV T I) h = ⊥ := le_bot_iff.mp h1
     rw [h2] at hUpos
     unfold rk at hUpos
-    rw [Subgroup.card_bot, padicValNat_one_right] at hUpos
+    rw [Subgroup.card_bot, Nat.padicValNat_def, multiplicity_one_right] at hUpos
     exact absurd hUpos (lt_irrefl 0)
   have hUC : ch82U (fsuV T I) h ≤ Subgroup.centralizer (ch82I (fsuV T I) h : Set G) :=
     hZeq ▸ hZC

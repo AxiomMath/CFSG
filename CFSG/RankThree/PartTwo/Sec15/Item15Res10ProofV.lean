@@ -214,6 +214,7 @@ theorem le_centralizer_c
       (orderOf_dvd_of_pow_eq_one hu2))
   rw [orderOf_eq_one_iff] at hord
   rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
+  change x * c = c * x
   have e : c * x = u * x * c := by rw [hu]; group
   rw [e, hord, one_mul]
 

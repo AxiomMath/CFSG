@@ -24,13 +24,13 @@ theorem sub_mem_of_mem_closure {W : Submodule (ZMod 2) V} {S : Set (GLV V)}
   | one => simp
   | mul g k _ _ hg hk =>
     have e : (g * k) v - v = (g (k v) - k v) + (k v - v) := by
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       abel
     rw [e]
     exact W.add_mem (hg (k v)) (hk v)
   | inv g _ hg =>
     have e1 : g (g⁻¹ v) = v := by
-      rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+      rw [← mul_apply_eq_comp, mul_inv_cancel]
       rfl
     have e : g⁻¹ v - v = -(g (g⁻¹ v) - g⁻¹ v) := by
       rw [e1]
@@ -64,7 +64,7 @@ theorem false_of_thirteen_dvd_orderOf {W : Submodule (ZMod 2) V}
     | zero => intro w; rfl
     | succ n ih =>
       intro w
-      rw [pow_succ', pow_succ', LinearEquiv.mul_apply, ← ih]
+      rw [pow_succ', pow_succ', mul_apply_eq_comp, ← ih]
       rfl
   have hf13 : f ^ 13 ^ 1 = 1 := by
     funext w
@@ -114,7 +114,7 @@ theorem false_of_thirteen_dvd_orderOf {W : Submodule (ZMod 2) V}
     have hw := congrArg Subtype.val (hall ⟨x v - v, hxW v⟩)
     change x (x v - v) = x v - v at hw
     rw [map_sub] at hw
-    rw [pow_two, LinearEquiv.mul_apply]
+    rw [pow_two, mul_apply_eq_comp]
     show x (x v) = v
     have : x (x v) = (x v - v) + x v := by rw [← hw, sub_add_cancel]
     rw [this, sub_add_eq_add_sub, add_self_eq_zero', zero_sub, neg_eq_self']
@@ -135,9 +135,9 @@ theorem false_of_three_conj {c h₂ h₃ : GLV V}
     refine ⟨c (h⁻¹ v) - h⁻¹ v, hcU _, ?_⟩
     show h (c (h⁻¹ v) - h⁻¹ v) = (h * c * h⁻¹) v - v
     have e1 : h (h⁻¹ v) = v := by
-      rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+      rw [← mul_apply_eq_comp, mul_inv_cancel]
       rfl
-    rw [map_sub, LinearEquiv.mul_apply, LinearEquiv.mul_apply, e1]
+    rw [map_sub, mul_apply_eq_comp, mul_apply_eq_comp, e1]
   have hS : ∀ s ∈ ({c, h₂ * c * h₂⁻¹, h₃ * c * h₃⁻¹} : Set (GLV V)), ∀ v : V, s v - v ∈ W := by
     rintro s hs v
     rcases hs with rfl | rfl | rfl

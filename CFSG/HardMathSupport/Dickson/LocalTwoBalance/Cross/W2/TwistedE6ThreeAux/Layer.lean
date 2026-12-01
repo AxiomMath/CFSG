@@ -15,7 +15,7 @@ variable {C : Type*} [Group C]
 theorem map_perfectResidual_mulEquiv' {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
     (CFSG.perfectResidual A).map e.toMonoidHom = CFSG.perfectResidual B := by
   rw [CFSG.perfectResidual, CFSG.perfectResidual, Subgroup.map_iInf _ e.injective]
-  exact iInf_congr fun n => map_derivedSeries_eq e.surjective n
+  exact iInf_congr fun n => Subgroup.map_derivedSeries_eq e.surjective n
 
 theorem map_inSubgroup_perfectResidual_of_injective {M : Type*} [Group M] (ψ : C →* M)
     (hψ : Function.Injective ψ) (X : Subgroup C) :
@@ -56,8 +56,7 @@ theorem isComponent_image_of_stable
   have hRM : R.map (MulAut.conj : C →* MulAut C) ≤ M := by
     rintro _ ⟨r, hr, rfl⟩
     refine ⟨hH ⟨r, rfl⟩, mem_centralizer_singleton_iff.2 ?_⟩
-    have := mem_centralizer_singleton_iff.1 (hRD hr)
-    rw [← map_mul, ← map_mul, this]
+    exact (mem_centralizer_singleton_iff.1 (hRD hr)).map (MulAut.conj : C →* MulAut C)
   refine ⟨hRM, CFSG.LocalCores.isQuasisimple_of_mulEquiv
     ((Subgroup.equivMapOfInjective R (MulAut.conj : C →* MulAut C) hinj).trans
       (Subgroup.subgroupOfEquivOfLe hRM).symm) hq, ?_⟩
@@ -66,7 +65,7 @@ theorem isComponent_image_of_stable
     obtain ⟨r, hr, hrn⟩ := hn
     have hmx : (m : MulAut C) b = b := by
       apply hinj
-      have h1 := mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 m.2).2
+      have h1 := (mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 m.2).2).eq
       rw [← mul_conj_mul_inv, h1, mul_assoc, mul_inv_cancel, mul_one]
     refine ⟨(m : MulAut C) r, hRst _ hmx r hr, ?_⟩
     change MulAut.conj ((m : MulAut C) r) = (m : MulAut C) * ((n : M) : MulAut C) * (m : MulAut C)⁻¹

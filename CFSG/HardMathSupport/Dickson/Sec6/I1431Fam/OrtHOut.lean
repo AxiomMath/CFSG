@@ -20,7 +20,7 @@ section Generic
 variable {K : Type} [Field K] [Finite K] {d : ℕ} (Q : QuadraticForm K (Fin d → K))
 
 theorem t6orth_isInnerAut_of_image_top (hQ : ∃ v, Q v ≠ 0)
-    (hab : ∃ k : ℕ, Nat.card (Abelianization (matrixIsometries Q)) = 2 ^ k)
+    (hab : ∃ k : ℕ, Nat.card (Group.Abelianization (matrixIsometries Q)) = 2 ^ k)
     (htop : matrixProjectiveImage Q = ⊤) {τ : MulAut (matrixProjectiveDerived Q)}
     (hτ : τ ∈ innAutDerived (matrixProjectiveDerived Q)) (h3 : τ ^ 3 = 1) : IsInnerAut τ := by
   have hmem : ∀ α : MulAut (matrixProjectiveDerived Q),

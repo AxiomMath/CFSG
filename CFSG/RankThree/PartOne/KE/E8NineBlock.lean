@@ -105,7 +105,7 @@ theorem e8Nine_block_cyclic (δ : ℤ) (hδ : δ = 1 ∨ δ = -1) {L : Type} [Fi
     (by
       rw [aeval_nine_poly δ hδ, hrel0]
       exact Submodule.sub_mem _ (hmem _ (by simp)) (hmem _ (by simp)))
-    Fr hFr hℓ hℓq (Or.inl (by simp [Polynomial.coeff_add, Polynomial.coeff_X_pow])) hne
+    Fr hFr hℓ hℓq (Or.inl (by simp [Polynomial.coeff_X_pow])) hne
   rw [e8NineCols_image_lt_two] at h
   refine ⟨h.1, ?_⟩
   rw [h.2]

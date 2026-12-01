@@ -27,7 +27,7 @@ theorem torusSub_comm_jOp_B (hK : Nat.card K = (p ^ f) ^ 2) (hg : GoodFamily S)
   have hgx : spinAction (quadPlus 4 F) g x ∈ planeB ε hε h4 :=
     (torusSub_le_stabOf_eigSpace hK hg hS h2 h2K (-1) (-1) 1 hgT x).2 hx
   have h1 := LinearEquiv.congr_fun (congrArg (spinAction (quadPlus 4 F)) hcomm) x
-  simp only [map_mul, LinearEquiv.mul_apply] at h1
+  simp only [map_mul, mul_apply_eq_comp] at h1
   rw [hab x hx, map_sub, map_smul, map_smul, hab _ hgx] at h1
   have h3 : b • (spinAction (quadPlus 4 F) g (jOp ε x) - jOp ε (spinAction (quadPlus 4 F) g x)) =
       0 := by
@@ -109,16 +109,16 @@ theorem exists_tor_eq_on_span [Finite F] (hK : Nat.card K = (p ^ f) ^ 2) (hg : G
     rw [hpr₁, ht₀a]
   have hinv : ∀ y, spinAction (quadPlus 4 F) t₀⁻¹ (spinAction (quadPlus 4 F) t₀ y) = y :=
       fun y => by
-    rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
     rfl
   have hinv' : ∀ y, spinAction (quadPlus 4 F) t₀ (spinAction (quadPlus 4 F) t₀⁻¹ y) = y :=
       fun y => by
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     rfl
   set g₁ := t₀⁻¹ * h with hg₁
   have hg₁act : ∀ y, spinAction (quadPlus 4 F) g₁ y =
       spinAction (quadPlus 4 F) t₀⁻¹ (spinAction (quadPlus 4 F) h y) := fun y => by
-    rw [hg₁, map_mul, LinearEquiv.mul_apply]
+    rw [hg₁, map_mul, mul_apply_eq_comp]
   have hc1 : ∀ x ∈ planeA ε hε h4, spinAction (quadPlus 4 F) g₁ x = x := by
     intro x hx
     obtain ⟨α, β, rfl⟩ := exists_comb_of_mem_planeA h2 hx
@@ -173,7 +173,7 @@ theorem exists_tor_eq_on_span [Finite F] (hK : Nat.card K = (p ^ f) ^ 2) (hg : G
   have hgb : spinAction (quadPlus 4 F) t₀ (spinAction (quadPlus 4 F) g₁ b) =
       spinAction (quadPlus 4 F) h b := by
     rw [hg₁act, hinv']
-  rw [map_mul, LinearEquiv.mul_apply, map_add, hta, htb, map_add, hga, hgb, map_add]
+  rw [map_mul, mul_apply_eq_comp, map_add, hta, htb, map_add, hga, hgb, map_add]
 
 end Orient
 

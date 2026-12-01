@@ -66,9 +66,8 @@ theorem card_nCore {a : G} (ha : a ∈ D) (h5 : 5 ≤ (rootLines D a).ncard) :
     have ht := S.toList_prod_mem_zpowers ha h5 hPk hP hnc hcov
     have hne : P.toList ≠ [] := by
       intro h
-      have := congrArg List.length h
-      rw [Finset.length_toList, hPk] at this
-      simp at this
+      have hlen : P.toList.length = 0 := by rw [h]; rfl
+      rw [Finset.length_toList, hPk] at hlen
       omega
     obtain ⟨x₀, rest, hrest⟩ := List.exists_cons_of_ne_nil hne
     have hnd : (x₀ :: rest).Nodup := hrest ▸ P.nodup_toList

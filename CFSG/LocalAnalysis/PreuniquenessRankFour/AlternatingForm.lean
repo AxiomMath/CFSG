@@ -133,7 +133,7 @@ theorem alternating_nondegenerate_form_finrank_even
             pairing.IsAlt → pairing.Nondegenerate → Even dimension := by
     intro dimension
     induction dimension using Nat.strong_induction_on with
-    | h dimension hinduction =>
+    | ind dimension hinduction =>
       intro carrier _ _ _ hdimension pairing hpairingAlt hpairingNondegenerate
       by_cases hzero : dimension = 0
       · rw [hzero]

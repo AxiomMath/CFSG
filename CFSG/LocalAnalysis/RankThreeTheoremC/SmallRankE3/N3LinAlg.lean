@@ -198,7 +198,7 @@ theorem Z_eq_neg_one [FiniteDimensional F V] (h2 : (2 : F) ≠ 0) (hdim : Module
       apply LinearMap.ext
       intro v
       by_contra hv
-      rw [Module.End.one_apply] at hv
+      rw [one_apply_eq_self] at hv
       exact hcon ⟨v, hv⟩
     obtain ⟨v, hv⟩ := hex
     refine ⟨v - Z v, ?_, ?_⟩
@@ -246,7 +246,7 @@ theorem Z_eq_neg_one [FiniteDimensional F V] (h2 : (2 : F) ≠ 0) (hdim : Module
   have hRAZu : Z (R (A u)) = -(R (A u)) := (h.neg_stable hAZu).2.2.1
   have hmem : ∀ x : V, Z x = -x → x ∈ LinearMap.ker (Z + 1) := by
     intro x hx
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, hx, neg_add_cancel]
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, hx, neg_add_cancel]
   have hsub : Submodule.span F (Set.range ![u, A u, R u, R (A u)]) ≤ LinearMap.ker (Z + 1) := by
     rw [Submodule.span_le]
     rintro _ ⟨i, rfl⟩
@@ -265,11 +265,11 @@ theorem Z_eq_neg_one [FiniteDimensional F V] (h2 : (2 : F) ≠ 0) (hdim : Module
     have hx : x ∈ LinearMap.ker (Z + 1) := by
       rw [hW]
       exact Submodule.mem_top
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply] at hx
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self] at hx
     exact eq_neg_of_add_eq_zero_left hx
   apply LinearMap.ext
   intro x
-  rw [hall x, LinearMap.neg_apply, Module.End.one_apply]
+  rw [hall x, LinearMap.neg_apply, one_apply_eq_self]
 
 end Q8D8Op
 

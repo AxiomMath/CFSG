@@ -46,12 +46,12 @@ theorem le_inSubgroup_perfectResidual {G : Type} [Group G] {K C : Subgroup G} (h
   have hL' : ⁅L', L'⁆ = L' := by
     apply Subgroup.map_injective C.subtype_injective
     rw [Subgroup.map_commutator, hL'def, Subgroup.map_subgroupOf_eq_of_le hKC, hK]
-  have h1 : ∀ k : ℕ, L' ≤ derivedSeries ↥C k := by
+  have h1 : ∀ k : ℕ, L' ≤ Subgroup.derivedSeries ↥C k := by
     intro k
     induction k with
-    | zero => rw [derivedSeries_zero]; exact le_top
+    | zero => rw [Subgroup.derivedSeries_zero]; exact le_top
     | succ k ih =>
-      rw [derivedSeries_succ, ← hL']
+      rw [Subgroup.derivedSeries_succ, ← hL']
       exact Subgroup.commutator_mono ih ih
   have h2 : L' ≤ perfectResidual ↥C := le_iInf h1
   intro x hx
@@ -203,7 +203,7 @@ variable {S : Type} [Group S] [Finite S]
 
 omit [Finite S] in
 theorem nonempty_quotCenter_mulEquiv {n : ℕ} (hZ : Subgroup.center S = ⊥)
-    (e : S ≃* projSU 4 2 n) [Fact (Nat.Prime 2)] :
+    (e : S ≃* projSU 4 2 n) :
     Nonempty (S ⧸ Subgroup.center S ≃* StatedProj (StatedSU 4 (2 ^ n) (GaloisField 2 (2 * n)))) :=
   ⟨((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans
     (e.trans (CFSG.PGLModel.projSUEquivStatedProj 4 2 n))⟩

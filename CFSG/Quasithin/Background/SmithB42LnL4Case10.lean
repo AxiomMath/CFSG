@@ -240,7 +240,7 @@ theorem case10_eq_core (hV : ∀ v : V, v ^ 2 = 1) (hHyp : B4HypCore G L)
   refine ⟨slExteriorTwo_of_wedge4 e hβ, Or.inl ⟨hGL.trans hJ.symm, hJ, ?_, ?_⟩⟩
   · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     unfold rk
-    rw [h8, show (8 : ℕ) = 2 ^ 3 by norm_num, padicValNat.prime_pow]
+    rw [h8, show (8 : ℕ) = 2 ^ 3 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   · refine qOf_eq_of_offenders hV le_rfl (fun B hB => ?_) ⟨A, hA, ?_⟩
     · have hBL : B ≤ L := hGL ▸ hB.1
       have hle := (card_mul_fixV_le4 hβ hBL hB.2.2.1).1

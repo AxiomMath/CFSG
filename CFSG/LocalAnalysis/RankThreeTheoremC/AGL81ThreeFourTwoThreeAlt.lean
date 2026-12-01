@@ -62,8 +62,8 @@ private theorem card_sylow_altNine (T : Sylow 3 (alternatingGroup (Fin 9))) :
   have hf : (Nat.card (alternatingGroup (Fin 9))).factorization 3 = 4 := by
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     rw [hA, Nat.factorization_def _ Nat.prime_three,
-      show (181440 : ℕ) = 3 ^ 4 * 2240 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+      show (181440 : ℕ) = 3 ^ 4 * 2240 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
   rw [Sylow.card_eq_multiplicity, hf]
   norm_num
 

@@ -118,7 +118,7 @@ theorem exists_hyperplane_not_mem {V M' : Subgroup G} (hV : IsElemAbelian 2 V) (
   have h2 : N.relIndex V = 2 := Nat.eq_of_mul_eq_mul_right Nat.card_pos (h1.trans (mul_comm _ _))
   unfold E3.mQuot
   rw [h2]
-  exact padicValNat_self (p := 2)
+  exact Nat.padicValNat_def.trans Nat.Prime.multiplicity_self
 
 end Tools
 
@@ -180,7 +180,7 @@ theorem mQuot_sup_zpowers {V B : Subgroup G} (hV : IsElemAbelian 2 V) (hBV : B �
     Nat.eq_of_mul_eq_mul_right Nat.card_pos (h1.trans (mul_comm _ _))
   unfold E3.mQuot
   rw [h2]
-  exact padicValNat_self (p := 2)
+  exact Nat.padicValNat_def.trans Nat.Prime.multiplicity_self
 
 theorem mQuot_sup_zpowers_add {V B : Subgroup G} (hV : IsElemAbelian 2 V) (hBV : B ≤ V)
     {x : G} (hxV : x ∈ V) (hxB : x ∉ B) :

@@ -107,7 +107,7 @@ theorem witness_of_diag [Finite K] [CharP K 2] (h4 : 4 ≤ Nat.card K) {p : ℕ}
   · have hle : (oneBlock s).map φ ≤ G₀ ⊓ Subgroup.centralizer {e} := by
       rintro _ ⟨g, hg, rfl⟩
       refine ⟨hrange ▸ ⟨g, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-      rw [he, ← map_mul, ← map_mul, (commute_diagSp_of_mem_oneBlock hg).eq]
+      rw [commute_iff_eq, he, ← map_mul, ← map_mul, (commute_diagSp_of_mem_oneBlock hg).eq]
     have hnorm : (((oneBlock s).map φ).subgroupOf (G₀ ⊓ Subgroup.centralizer {e})).Normal := by
       rw [Subgroup.normal_subgroupOf_iff hle]
       rintro _ y ⟨g, hg, rfl⟩ ⟨hyG, hyc⟩
@@ -353,7 +353,7 @@ theorem ggSixSeventeenWitnessOn_PSpSplit : GGSixSeventeenWitnessOn GGPSpSplit :=
     rw [hN]
     rintro _ ⟨g, hg, rfl⟩
     refine ⟨hφrange ▸ ⟨g, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [hb, ← φ.map_mul, ← φ.map_mul, (commute_diagSp_of_mem_oneBlock hg).eq]
+    rw [commute_iff_eq, hb, ← φ.map_mul, ← φ.map_mul, (commute_diagSp_of_mem_oneBlock hg).eq]
   have hNnorm : (N.subgroupOf (ggG0 p B x L D J ⊓ Subgroup.centralizer {b})).Normal := by
     rw [Subgroup.normal_subgroupOf_iff hNle]
     intro h y hh hy

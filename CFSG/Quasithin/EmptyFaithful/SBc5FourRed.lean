@@ -120,6 +120,8 @@ theorem input32Four_of_residue (h113 : StageLemma14113) (hPre : Input32Preamble)
       by_contra h
       rw [not_nontrivial_iff_subsingleton] at h
       have hss : Subsingleton ↥(autOn L (UI153 T I)) := h
+      have : Subsingleton (↥(autOn L (UI153 T I)) ⧸ Subgroup.center ↥(autOn L (UI153 T I))) :=
+        Quotient.instSubsingletonQuotient _
       exact hab (by rw [Subsingleton.elim a b])
     exact e'.injective.nontrivial
   have hLp : ⁅autI hUe L, autI hUe L⁆ = autI hUe L := by

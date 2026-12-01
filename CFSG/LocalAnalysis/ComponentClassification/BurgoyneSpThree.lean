@@ -348,7 +348,7 @@ theorem lrInv_oddCoreIn_eq_bot_three [Finite K] (h3 : Nat.card K = 3) (hr : 2 �
       ∀ X : SL(2, K), conjProjH (StatedSp r K) (lam j X) ∈
         centralizer ({conjAut r K (lrInvGsp r K i₀)} : Set _) := by
     intro j hj X
-    rw [mem_centralizer_singleton_iff, ht, ← map_mul, ← map_mul, hj X]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ht, ← map_mul, ← map_mul, hj X]
   rw [eq_bot_iff]
   intro y hy
   rw [mem_bot]

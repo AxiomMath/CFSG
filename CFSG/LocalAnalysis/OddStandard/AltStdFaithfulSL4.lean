@@ -37,13 +37,13 @@ theorem card_modEq_card_ker_inf {p n : ℕ} [hp : Fact p.Prime] {g : Module.End 
       ((v.1 : U) : V) ∈ LinearMap.ker (g - 1) := by
     intro v
     have h : g (v.1 : V) = (v.1 : V) := congrArg Subtype.val v.2
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self]
     exact sub_eq_zero.2 h
   have hfix : ∀ w : ↥(U ⊓ LinearMap.ker (g - 1) : Submodule K V),
       (f : U → U) ⟨w.1, w.2.1⟩ = ⟨w.1, w.2.1⟩ := by
     intro w
     have h := (LinearMap.mem_ker.1 w.2.2)
-    rw [LinearMap.sub_apply, Module.End.one_apply] at h
+    rw [LinearMap.sub_apply, one_apply_eq_self] at h
     exact Subtype.ext (sub_eq_zero.1 h)
   let e : (Function.fixedPoints (f : U → U)) ≃ ↥(U ⊓ LinearMap.ker (g - 1) : Submodule K V) :=
     { toFun := fun v => ⟨(v.1 : V), v.1.2, hmem v⟩

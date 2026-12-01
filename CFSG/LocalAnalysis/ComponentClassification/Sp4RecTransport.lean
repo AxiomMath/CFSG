@@ -39,9 +39,11 @@ theorem map_centralizer_singleton_equiv (e : A ≃* B) (x : A) :
   simp only [MulEquiv.symm_apply_apply]
   constructor
   · intro h
-    rw [← map_mul, ← map_mul, h]
+    rw [commute_iff_eq] at h ⊢
+    simpa using congrArg e h
   · intro h
-    exact e.injective (by rw [map_mul, map_mul, h])
+    rw [commute_iff_eq] at h ⊢
+    simpa using congrArg e.symm h
 
 end Generic
 
@@ -134,7 +136,7 @@ theorem conjugate_K_le_G : conjugate c.K c.a ≤ generalizedFitting H := by
   have h1 := c.K_le_G (mem_conjugate_iff.mp hx)
   have h2 : x = c.a⁻¹ * (c.a * x * c.a⁻¹) * c.a⁻¹⁻¹ := by group
   rw [h2]
-  exact Subgroup.Normal.conj_mem this _ h1 _
+  exact Subgroup.Normal.conj_mem (self := this) _ h1 _
 
 theorem conjugate_K_le : conjugate c.K c.a ≤ centralizer ({c.b} : Set H) :=
   UnbalancedCorr.conjugate_le_of_mem c.K_le c.a_mem_centralizer_b
@@ -342,14 +344,14 @@ theorem pairConfig {M : Type*} [Group M] [Finite M] (θ : ↥(generalizedFitting
         have h1 := mem_centralizer_iff.mp htC (θ ⟨k, c.K_le_G hk⟩)
           (mem_sup_left ⟨⟨k, c.K_le_G hk⟩, mem_subgroupOf.mpr hk, rfl⟩)
         have h2 := congrArg (fun z => ((θ.symm z : generalizedFitting H) : H)) h1
-        simpa using h2
+        simpa [commute_iff_eq] using h2
       have hKa : conjugate c.K c.a ≤ centralizer ({(θ.symm t : H)} : Set H) := by
         intro k hk
         rw [mem_centralizer_singleton_iff]
         have h1 := mem_centralizer_iff.mp htC (θ ⟨k, c.conjugate_K_le_G hk⟩)
           (mem_sup_right ⟨⟨k, c.conjugate_K_le_G hk⟩, mem_subgroupOf.mpr hk, rfl⟩)
         have h2 := congrArg (fun z => ((θ.symm z : generalizedFitting H) : H)) h1
-        simpa using h2
+        simpa [commute_iff_eq] using h2
       rw [mem_centralizer_iff]
       intro v hv
       exact (mem_centralizer_singleton_iff.mp (sup_le hK hKa hv))

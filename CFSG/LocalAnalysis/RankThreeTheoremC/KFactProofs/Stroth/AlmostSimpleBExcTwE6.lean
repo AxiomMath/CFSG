@@ -27,7 +27,6 @@ theorem noSylowNormalizesTwo_twE6 {K : Type} [Field K] [Finite K] [CharP K 2] (�
     (h34 : e = 3 ∨ e = 4) :
     NoSylowNormalizesTwo p (twistedE6RootGroup K σ) := by
   classical
-  have : Fintype (WeylGroup TwistTag.E6.tag) := Fintype.ofFinite _
   refine noSylowNormalizesTwo_graphFixed_of_parabolic TwistTag.E6 σ hH fun J hJ hdvd => ?_
   have hfin : Finite (ModGL TwistTag.E6.tag K) := finite_modGL
   obtain ⟨a, ha⟩ := (Set.ne_univ_iff_exists_notMem J).1 hJ
@@ -62,7 +61,7 @@ theorem noSylowNormalizesTwo_twE6 {K : Type} [Field K] [Finite K] [CharP K 2] (�
       Nat.card (graphFixedRootBorel TwistTag.E6 K σ.toRingHom) *
         ((twE6Fac a).map fun f => geomSum f.1 f.2 (2 ^ n)).prod := by
     rw [card_graphFixedParabolic_eq_borel_mul σ hq, foldMask_compl_E6,
-      twistedParabolicSum_twE6_coat_eq]
+      (twistedParabolicSum_twE6_coat_eq a (2 ^ n))]
   rw [eX, eP, Nat.factorization_mul hBne hWne, Nat.factorization_mul hBne hAne,
     Finsupp.add_apply, Finsupp.add_apply] at hval
   have hlt := factorization_prod_lt_of_cnt_lt hp (by omega) hpq hq2 he hGa hGI hcnt

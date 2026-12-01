@@ -86,12 +86,12 @@ theorem finrank_perpQuot_eq [FiniteDimensional K V] (hσ : Function.Surjective �
 
 theorem coe_inv_apply_apply (g : LinearMap.GeneralLinearGroup K V) (v : V) :
     ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V) ((g : Module.End K V) v) = v := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]
   rfl
 
 theorem coe_apply_inv_apply (g : LinearMap.GeneralLinearGroup K V) (v : V) :
     (g : Module.End K V) (((g⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V) v) = v := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel]
   rfl
 
 @[expose] def isoStab (B : V →ₛₗ[σ] V →ₗ[K] K) (P : Submodule K V) :
@@ -101,9 +101,9 @@ theorem coe_apply_inv_apply (g : LinearMap.GeneralLinearGroup K V) (v : V) :
   mul_mem' := by
     rintro g h ⟨hg1, hg2⟩ ⟨hh1, hh2⟩
     refine ⟨fun v w => ?_, fun v => ?_⟩
-    · simp only [Units.val_mul, Module.End.mul_apply]
+    · simp only [Units.val_mul, mul_apply_eq_comp]
       rw [hg1, hh1]
-    · simp only [Units.val_mul, Module.End.mul_apply]
+    · simp only [Units.val_mul, mul_apply_eq_comp]
       rw [hg2, hh2]
   one_mem' := by
     refine ⟨fun v w => ?_, fun v => ?_⟩ <;> simp
@@ -168,7 +168,7 @@ theorem perpEnd_mk {B : V →ₛₗ[σ] V →ₗ[K] K} {P : Submodule K V} (g : 
         refine LinearMap.ext fun q => ?_
         induction q using Submodule.Quotient.induction_on with
         | _ x =>
-          rw [Module.End.mul_apply]
+          rw [mul_apply_eq_comp]
           have h1 := perpEnd_mk h x (perpRestrict h x) rfl
           rw [h1]
           have h2 := perpEnd_mk g (perpRestrict h x) (perpRestrict g (perpRestrict h x)) rfl
@@ -255,7 +255,7 @@ theorem scalOf_mul (h : ChainStabData B s W U) (u u' : U) (i : Fin s) :
   have h4 := (W i.1).add_mem h3 ((W i.1).smul_mem (h.scalOf u' i) h2)
   convert h4 using 1
   rw [mul_comm (h.scalOf u i)]
-  simp only [Subgroup.coe_mul, Units.val_mul, Module.End.mul_apply, map_sub, map_smul, smul_sub,
+  simp only [Subgroup.coe_mul, Units.val_mul, mul_apply_eq_comp, map_sub, map_smul, smul_sub,
     mul_smul]
   abel
 

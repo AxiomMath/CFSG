@@ -84,7 +84,7 @@ theorem alt5_three_excluded {L K T : Subgroup Γ} (eL : ↥L ≃* alternatingGro
     interval_cases d <;> omega
   have hPn : (P : Subgroup ↥L).Normal :=
     Subgroup.normalizer_eq_top_iff.mp (Subgroup.index_eq_one.mp h1)
-  have : IsSimpleGroup ↥L := (MulEquiv.isSimpleGroup_congr eL).2 inferInstance
+  have : IsSimpleGroup ↥L := (MulEquiv.isSimpleGroup_congr eL).2 (alternatingGroup.isSimpleGroup (by simp))
   have hc : Nat.card ↥(P : Subgroup ↥L) = 3 := by rw [hP]; exact hKLc
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (P : Subgroup ↥L) with h | h
   · rw [h, Subgroup.card_bot] at hc

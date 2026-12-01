@@ -2,7 +2,8 @@ module
 
 public import CFSG.LieType.Chevalley.BorelStructure
 public import CFSG.LieType.Chevalley.CartanPositiveForm
-public import TauCeti.GroupTheory.Coxeter.Geometric
+public import TauCeti.GroupTheory.Coxeter.Geometric.Basic
+public import Mathlib.GroupTheory.Coxeter.Length
 
 public noncomputable section
 
@@ -54,7 +55,7 @@ theorem weylToAut_injective
 
 theorem range_weylToAut
     : (weylToAut τ).range = latticeWeylGroup τ := by
-  rw [MonoidHom.range_eq_map, ← (coxeterSystem τ).subgroup_closure_range_simple,
+  rw [MonoidHom.range_eq_map, ← (coxeterSystem τ).subgroupClosure_range_simple,
     MonoidHom.map_closure, ← Set.range_comp,
     show ⇑(weylToAut τ) ∘ (coxeterSystem τ).simple = reflectUnit τ from funext weylToAut_simple]
   rfl
@@ -100,13 +101,14 @@ theorem borel_monomial_data
 
 theorem orderOf_simple_eq_two
     (i : Fin τ.rank) : orderOf (simple τ i) = 2 :=
-  orderOf_eq_prime ((coxeterSystem τ).simple_sq i) ((coxeterSystem τ).simple_ne_one i)
+  orderOf_eq_prime ((coxeterSystem τ).simple_sq i) fun h => by
+    simpa [h] using (coxeterSystem τ).length_simple i
 
 theorem orderOf_simple_mul_simple_eq
     (i j : Fin τ.rank) :
     orderOf (simple τ i * simple τ j) = TauCeti.coxeterOrder (τ.cartan i j * τ.cartan j i) := by
   rw [(coxeterSystem τ).orderOf_simple_mul_simple i j, coxeterMatrix,
-    TauCeti.coxeterMatrixOfCartanMatrix_apply]
+    CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply]
 
 variable (τ) in
 theorem finite_weyl_pair_orders :

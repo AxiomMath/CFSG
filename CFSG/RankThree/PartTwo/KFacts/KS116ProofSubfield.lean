@@ -182,7 +182,7 @@ theorem conj_uu_of_lowerLeft {M : SL(2, F)} (hM : M 1 0 = 0) (c : F) :
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_inv_sl, coe_uu,
     coe_uu, coe_eta M, Matrix.mul_fin_two, Matrix.mul_fin_two]
   ext i j
-  fin_cases i <;> fin_cases j <;> (try simp [hM]) <;>
+  fin_cases i <;> fin_cases j <;> simp [hM] <;>
     first
     | linear_combination hd
     | (ring_nf; simp [ofNat_eq_mod_two])
@@ -325,7 +325,7 @@ theorem exists_conj_eq_uu_one [Finite F] {X : SL(2, F)} (hX2 : X * X = 1) (hX1 :
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_uu, coe_eta X,
       hPc, Matrix.mul_fin_two, Matrix.mul_fin_two]
     ext i j
-    fin_cases i <;> fin_cases j <;> (try simp [hs]) <;>
+    fin_cases i <;> fin_cases j <;> simp [hs] <;>
       first
       | linear_combination a * hd
       | (ring_nf; simp [ofNat_eq_mod_two])

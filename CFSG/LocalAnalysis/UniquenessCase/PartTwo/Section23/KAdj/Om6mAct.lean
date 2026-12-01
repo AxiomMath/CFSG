@@ -76,9 +76,9 @@ private theorem om6m_prodCongr_swapAll_mul_self_D09 {r : ℕ} :
     ((swapAll r K).prodCongr (LinearEquiv.refl K (Fin 2 → K))) *
         ((swapAll r K).prodCongr (LinearEquiv.refl K (Fin 2 → K))) = 1 := by
   refine LinearEquiv.ext fun v => ?_
-  simp only [LinearEquiv.mul_apply, LinearEquiv.prodCongr_apply, LinearEquiv.refl_apply]
+  simp only [mul_apply_eq_comp, LinearEquiv.prodCongr_apply, LinearEquiv.refl_apply]
   rw [show (swapAll r K) ((swapAll r K) v.1) = v.1 by
-    rw [← LinearEquiv.mul_apply, swapAll_mul_self]
+    rw [← mul_apply_eq_comp, swapAll_mul_self]
     rfl]
   rfl
 
@@ -87,14 +87,14 @@ private theorem om6m_prodCongr_swapAll_conj_tailDiag_D09 {r : ℕ} (t : Fin r �
     ((swapAll r K).prodCongr (LinearEquiv.refl K (Fin 2 → K))) * tailDiag r t 1 *
         ((swapAll r K).prodCongr (LinearEquiv.refl K (Fin 2 → K))) = tailDiag r t⁻¹ 1 := by
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   change ((swapAll r K).prodCongr (LinearEquiv.refl K (Fin 2 → K)))
       (tailDiag r t 1 (((swapAll r K).prodCongr (LinearEquiv.refl K (Fin 2 → K))) v)) =
     tailDiag r t⁻¹ 1 v
   rw [LinearEquiv.prodCongr_apply, LinearEquiv.refl_apply, tailDiag_apply,
     LinearEquiv.prodCongr_apply, LinearEquiv.refl_apply, tailDiag_apply]
   refine Prod.ext ?_ rfl
-  rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, swapAll_mul_torusElt_mul_swapAll]
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, swapAll_mul_torusElt_mul_swapAll]
 
 omit [Finite K] [CharP K 2] in
 private theorem om6m_tailDiag_inv_D09 {r : ℕ} (t : Fin r → Kˣ) :
@@ -235,7 +235,7 @@ private theorem om6m_mul_conj_apply_D09
     (D B : ((Fin 1 ⊕ Fin 1 → K) × (Fin 2 → K)) ≃ₗ[K] ((Fin 1 ⊕ Fin 1 → K) × (Fin 2 → K)))
     (x : (Fin 1 ⊕ Fin 1 → K) × (Fin 2 → K)) :
     (D * B * D⁻¹) (D x) = D (B x) := by
-  simp only [LinearEquiv.mul_apply, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply]
+  simp only [mul_apply_eq_comp, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply]
 
 omit [Finite K] [CharP K 2] in
 theorem om6m_tailDiag_conj_orthLeviRes (s : Kˣ)
@@ -246,7 +246,7 @@ theorem om6m_tailDiag_conj_orthLeviRes (s : Kˣ)
         (tailDiag 1 ![s⁻¹] 1 * B * (tailDiag 1 ![s⁻¹] 1)⁻¹) := by
   rw [mul_inv_eq_iff_eq_mul]
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, orthLeviRes_apply, orthLeviRes_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, orthLeviRes_apply, orthLeviRes_apply,
     orthResExt_apply, orthResExt_apply, map_add]
   congr 1
   rw [om6m_tailDiag_incl_D09, om6m_tailDiag_proj_D09, map_sub]

@@ -32,7 +32,7 @@ theorem ggQ2s08_card_automizer_le {G : Type} [Group G] [Finite G] {Bs L : Subgro
   have hcomp : (⇑Φ) ∘ M.coxeter.toCoxeterSystem.simple = M.simple := funext hsimple
   have hrange : Φ.range = ggAutomizer L Bs := by
     rw [M.automizer_L, MonoidHom.range_eq_map,
-      ← M.coxeter.toCoxeterSystem.subgroup_closure_range_simple, MonoidHom.map_closure,
+      ← M.coxeter.toCoxeterSystem.subgroupClosure_range_simple, MonoidHom.map_closure,
       ← Set.range_comp, hcomp]
   have hfix : GGIsWeylMatrixFixed M.coxeter := by
     obtain ⟨-, htag, hrank⟩ := hlab

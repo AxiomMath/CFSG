@@ -278,7 +278,8 @@ theorem le_complSp_of_perfect_of_le_centralizer_threeTorus {κ : Kˣ} (hκ : κ 
     (commute_siegDiag_of_mem_centralizer hg c).symm
   have hsC : ∀ c : K, siegDiag K (1 : Fin 3) c ∈
       centralizer ({siegDiag K (1 : Fin 3) 1} : Set (StatedSp 3 K)) := fun c =>
-    mem_centralizer_singleton_iff.2 (by rw [siegDiag_mul, siegDiag_mul, add_comm])
+    mem_centralizer_singleton_iff.2 (by
+      rw [commute_iff_eq, siegDiag_mul, siegDiag_mul, add_comm])
   rw [← hP, Subgroup.commutator_le]
   intro p₁ hp₁ p₂ hp₂
   obtain ⟨c₁, m₁, hm₁, rfl⟩ := hdec p₁ hp₁

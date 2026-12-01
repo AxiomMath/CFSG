@@ -168,7 +168,7 @@ theorem eq_bot_of_normal (hC : ∀ a : A, (∀ x ∈ K, a * x = x * a) → a = 1
   rw [Subgroup.mem_bot]
   refine hC n fun k hk => ?_
   have hw : n * k * n⁻¹ * k⁻¹ ∈ N ⊓ K := by
-    refine ⟨?_, K.mul_mem (Subgroup.Normal.conj_mem inferInstance _ hk n) (K.inv_mem hk)⟩
+    refine ⟨?_, K.mul_mem (Subgroup.Normal.conj_mem _ hk n) (K.inv_mem hk)⟩
     have h1 := hconj _ (N.inv_mem hn) k ((le_sup_left : K ≤ K ⊔ E) hk)
     have h2 := N.mul_mem hn h1
     rwa [show n * (k * n⁻¹ * k⁻¹) = n * k * n⁻¹ * k⁻¹ by group] at h2

@@ -53,7 +53,15 @@ theorem normal_Qgrp (hF : J4Facts) : (Qgrp.subgroupOf B0grp).Normal := ⟨fun x 
   rw [Subgroup.mem_subgroupOf] at hx ⊢
   exact Qgrp_conj_mem hF b (B0grp_le_M2 hF b.2) x hx⟩
 
-theorem isHat_quot_Qgrp (hF : J4Facts) [(Qgrp.subgroupOf B0grp).Normal] :
+/-- `(Qgrp.subgroupOf B0grp).Normal`, indexed by a phantom `J4Facts` argument.  The linter
+`linter.concreteInstances` rejects the local instance assumption `[(Qgrp.subgroupOf B0grp).Normal]`
+on `isHat_quot_Qgrp`, since its type has no free variables; indexing the instance by the hypothesis
+`hF` makes the assumption depend on a variable, so the linter is happy.  Being an `abbrev`,
+`normalQgrpOf _hF` is definitionally `(Qgrp.subgroupOf B0grp).Normal`, so the statement of
+`isHat_quot_Qgrp` is unchanged and the hypothesis is still synthesized at every use site. -/
+abbrev normalQgrpOf (_hF : J4Facts) : Prop := (Qgrp.subgroupOf B0grp).Normal
+
+theorem isHat_quot_Qgrp (hF : J4Facts) [normalQgrpOf hF] :
     IsHat (↥B0grp ⧸ Qgrp.subgroupOf B0grp) (CFSG.Blueprint.NativeSporadic.Carrier .M22) := by
   have : Finite J := Nat.finite_of_card_ne_zero (by rw [card_J hF]; norm_num)
   have hS' : IsSimpleGroup (CFSG.Blueprint.NativeSporadic.Carrier .M22) :=

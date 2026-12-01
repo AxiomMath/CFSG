@@ -69,11 +69,11 @@ theorem nq_two_natural_three_space_stabilizers {V : Type*} [AddCommGroup V] [Mod
   let tv : W → Module.End (ZMod 2) V := fun w => 1 + f.smulRight (w : V)
   have htv : ∀ w x, tv w x = x + f x • (w : V) := fun w x => rfl
   have htvmul : ∀ w w', tv w * tv w' = tv (w + w') := fun w w' => LinearMap.ext fun x => by
-    rw [Module.End.mul_apply, htv, htv, htv, map_add, map_smul, hfw _ w'.2, smul_eq_mul,
+    rw [mul_apply_eq_comp, htv, htv, htv, map_add, map_smul, hfw _ w'.2, smul_eq_mul,
       mul_zero, add_zero, Submodule.coe_add, smul_add]
     abel
   have htv0 : tv 0 = 1 := LinearMap.ext fun x => by
-    rw [htv, Submodule.coe_zero, smul_zero, add_zero, Module.End.one_apply]
+    rw [htv, Submodule.coe_zero, smul_zero, add_zero, one_apply_eq_self]
   have htvsq : ∀ w, tv w * tv w = 1 := fun w => by
     rw [htvmul, show w + w = 0 from by
       ext
@@ -93,7 +93,7 @@ theorem nq_two_natural_three_space_stabilizers {V : Type*} [AddCommGroup V] [Mod
       exact hf0 (LinearMap.ext h)
     have h1 := congrArg (fun g : LinearMap.GeneralLinearGroup (ZMod 2) V =>
       (g : V →ₗ[ZMod 2] V) x) hw
-    simp only [hφ, Units.val_one, Module.End.one_apply, add_eq_left] at h1
+    simp only [hφ, Units.val_one, one_apply_eq_self, add_eq_left] at h1
     have h2 := (smul_eq_zero.1 h1).resolve_left hx
     have h3 : Multiplicative.toAdd w = 0 := Subtype.ext h2
     exact h3

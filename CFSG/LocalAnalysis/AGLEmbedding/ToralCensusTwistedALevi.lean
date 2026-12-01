@@ -175,7 +175,7 @@ theorem diagBlockThree_apply_of_le (A : Matrix (Fin 3) (Fin 3) K) {j : Fin (3 + 
       rw [← finSumFinEquiv_apply_right, ← hk, Equiv.apply_symm_apply]
     subst hk'
     simp [diagBlockThree, coe_reindexAlgEquiv, reindex_apply, submatrix_apply,
-      finSumFinEquiv_symm_apply_natAdd, one_apply]
+      finSumFinEquiv_symm_apply_natAdd, Matrix.one_apply]
 
 @[expose] noncomputable def leviMatTwistedA (h : UnitaryFieldData p f K) {r : ℕ}
     (A : Matrix (Fin r) (Fin r) K) : Matrix (HypIndex r ε) (HypIndex r ε) K :=

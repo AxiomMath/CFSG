@@ -49,7 +49,7 @@ theorem wAct_n6vec_mem
     := by
   obtain ⟨h, hh, e⟩ := exists_wAct_wFr j
   obtain ⟨j', hj'⟩ := (mem_range_n6vec_iff _).1
-    ⟨h * u, Usig.mul_mem hh u.2, by rw [wAct_mul, Module.End.mul_apply, e]⟩
+    ⟨h * u, Usig.mul_mem hh u.2, by rw [wAct_mul, mul_apply_eq_comp, e]⟩
   exact ⟨j', hj'⟩
 
 @[expose] def genU
@@ -129,7 +129,7 @@ theorem natIdx_mul
     (natIdx u j) :=
   n6vec_injective (by
     rw [n6vec_natIdx, n6vec_natIdx, n6vec_natIdx, Subgroup.coe_mul, wAct_mul,
-      Module.End.mul_apply])
+      mul_apply_eq_comp])
 
 @[expose, instance_reducible] def natAction :
     MulAction Usig (Fin 891) where

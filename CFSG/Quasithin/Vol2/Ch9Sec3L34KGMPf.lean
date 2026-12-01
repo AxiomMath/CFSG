@@ -365,16 +365,16 @@ theorem exists_fixed_ne_zero {E : Type} [AddCommGroup E] [Module (ZMod 2) E] [Fi
           invFun := ρ p⁻¹
           left_inv := fun x => by
             show ρ p⁻¹ (ρ p x) = x
-            rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+            rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
           right_inv := fun x => by
             show ρ p (ρ p⁻¹ x) = x
-            rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply] }
+            rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self] }
       map_one' := Equiv.ext fun x => by
         show ρ 1 x = x
-        rw [map_one, Module.End.one_apply]
+        rw [map_one, one_apply_eq_self]
       map_mul' := fun p q => Equiv.ext fun x => by
         show ρ (p * q) x = ρ p (ρ q x)
-        rw [map_mul, Module.End.mul_apply] }
+        rw [map_mul, mul_apply_eq_comp] }
   let _ : MulAction P E := MulAction.compHom E φ
   obtain ⟨v, hv0⟩ := exists_ne (0 : E)
   have h2 : 2 ∣ Nat.card E := by
@@ -409,7 +409,7 @@ theorem isInvSub_map {X L : Subgroup (MulAut V)}
   obtain ⟨g', hg'⟩ := exists_comm hXN hφ hx g
   refine ⟨(linV.comp φ) g' w, hW g' w hw, ?_⟩
   simp only [MonoidHom.comp_apply]
-  rw [← Module.End.mul_apply, ← map_mul, ← hg', map_mul, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, ← hg', map_mul, mul_apply_eq_comp]
 
 theorem irr_map {X L : Subgroup (MulAut V)}
     (hXN : X ≤ Subgroup.normalizer (L : Set (MulAut V))) {φ : SL(3, F4) →* MulAut V}
@@ -423,7 +423,7 @@ theorem irr_map {X L : Subgroup (MulAut V)}
   have hle' : M.map (linV x⁻¹) ≤ W := by
     rintro _ ⟨v, hv, rfl⟩
     obtain ⟨w, hw, rfl⟩ := hle hv
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     exact hw
   rcases hW _ (isInvSub_map hXN hφ (X.inv_mem hx) hM) hle' with h | h
   · left
@@ -511,10 +511,10 @@ theorem model_of_irr {φ : SL(3, F4) →* MulAut V} (hZ : φ zSL = 1)
     { toFun := fun g => (linV (φ g)).restrict (hW g)
       map_one' := LinearMap.ext fun w => Subtype.ext (by
         show linV (φ 1) (w : Additive V) = w
-        rw [map_one, map_one, Module.End.one_apply])
+        rw [map_one, map_one, one_apply_eq_self])
       map_mul' := fun g h => LinearMap.ext fun w => Subtype.ext (by
         show linV (φ (g * h)) (w : Additive V) = linV (φ g) (linV (φ h) w)
-        rw [map_mul, map_mul, Module.End.mul_apply]) }
+        rw [map_mul, map_mul, mul_apply_eq_comp]) }
   have hσ : ∀ g (w : W), σ g w = ⟨linV (φ g) w, hW g w w.2⟩ := fun _ _ => rfl
   have hirrσ : ∀ N : Submodule (ZMod 2) W, (∀ g, ∀ v ∈ N, σ g v ∈ N) → N = ⊥ ∨ N = ⊤ := by
     intro N hN
@@ -539,7 +539,7 @@ theorem model_of_irr {φ : SL(3, F4) →* MulAut V} (hZ : φ zSL = 1)
       rwa [show u = v from Subtype.ext hu'] at hu
   have hZσ : σ zSL = 1 := LinearMap.ext fun w => Subtype.ext (by
     show linV (φ zSL) (w : Additive V) = w
-    rw [hZ, map_one, Module.End.one_apply])
+    rw [hZ, map_one, one_apply_eq_self])
   have hntσ : ∃ g, σ g ≠ 1 := by
     obtain ⟨g, w, hw, hne⟩ := hnt
     refine ⟨g, fun h => hne ?_⟩
@@ -580,7 +580,7 @@ theorem factL34Modules_holds : FactL34Modules := by
       (∀ x ∈ X, ∀ m ∈ N, linV x m ∈ N) → N = ⊥ ∨ N = ⊤ := fun N hN =>
     eq_bot_or_top_of_irr hirr hN
   have hlinV : ∀ (z : MulAut V) m, linV z⁻¹ (linV z m) = m := fun z m => by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   obtain ⟨W₀, hW₀i, hW₀0, hW₀irr⟩ := exists_irr_sub ρ
   let Wf : ↥X → Submodule (ZMod 2) (Additive V) := fun x => W₀.map (linV (x : MulAut V))
   have hWfi : ∀ x, IsInvSub ρ (Wf x) := fun x => isInvSub_map hXN hφ x.2 hW₀i
@@ -620,14 +620,14 @@ theorem factL34Modules_holds : FactL34Modules := by
     have hFinv : ∀ z ∈ X, ∀ v ∈ F, linV z v ∈ F := fun z hz v hv g => by
       obtain ⟨g', hg'⟩ := exists_comm hXN hφ hz g
       show linV (φ g) (linV z v) = linV z v
-      rw [← Module.End.mul_apply, ← map_mul, hg', map_mul, Module.End.mul_apply, hv g']
+      rw [← mul_apply_eq_comp, ← map_mul, hg', map_mul, mul_apply_eq_comp, hv g']
     have hF : F = ⊤ := by
       rw [eq_top_iff, ← htop]
       refine iSup_le fun y => ?_
       rintro _ ⟨w, hw, rfl⟩
       have e : linV (y : MulAut V) w = linV ((y : MulAut V) * (x : MulAut V)⁻¹)
           (linV (x : MulAut V) w) := by
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel_right]
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel_right]
       rw [e]
       exact hFinv _ (X.mul_mem y.2 (X.inv_mem x.2)) _ (fun g => h g _ ⟨w, hw, rfl⟩)
     apply hφu
@@ -636,7 +636,7 @@ theorem factL34Modules_holds : FactL34Modules := by
     have hv : v ∈ F := by
       rw [hF]
       exact Submodule.mem_top
-    rw [map_one, Module.End.one_apply]
+    rw [map_one, one_apply_eq_self]
     exact hv _
   have hmodel : ∀ x, IsModelOf ρ R9 (Wf x) ∨ IsModelOf ρ R9g (Wf x) ∨
       IsModelOf ρ R16 (Wf x) ∨ IsModelOf ρ R64 (Wf x) := fun x =>
@@ -673,14 +673,14 @@ theorem factL34Modules_holds : FactL34Modules := by
         mul_mem' := fun {x y} hx hy => ⟨fun g => by
             obtain ⟨g₁, h₁⟩ := hy.1 g
             obtain ⟨g₂, h₂⟩ := hx.1 g₁
-            exact ⟨g₂, by rw [Subgroup.coe_mul, map_mul, Module.End.mul_apply, h₁, h₂]⟩,
+            exact ⟨g₂, by rw [Subgroup.coe_mul, map_mul, mul_apply_eq_comp, h₁, h₂]⟩,
           fun g => by
             obtain ⟨g₁, h₁⟩ := hx.2 g
             obtain ⟨g₂, h₂⟩ := hy.2 g₁
             exact ⟨g₂, by
-              rw [Subgroup.coe_mul, _root_.mul_inv_rev, map_mul, Module.End.mul_apply, h₁, h₂]⟩⟩
-        one_mem' := ⟨fun g => ⟨g, by rw [Subgroup.coe_one, map_one, Module.End.one_apply]⟩,
-          fun g => ⟨g, by rw [Subgroup.coe_one, inv_one, map_one, Module.End.one_apply]⟩⟩
+              rw [Subgroup.coe_mul, _root_.mul_inv_rev, map_mul, mul_apply_eq_comp, h₁, h₂]⟩⟩
+        one_mem' := ⟨fun g => ⟨g, by rw [Subgroup.coe_one, map_one, one_apply_eq_self]⟩,
+          fun g => ⟨g, by rw [Subgroup.coe_one, inv_one, map_one, one_apply_eq_self]⟩⟩
         inv_mem' := fun {x} hx => ⟨fun g => by
             obtain ⟨g', h'⟩ := hx.2 g
             exact ⟨g', by rw [Subgroup.coe_inv]; exact h'⟩,
@@ -691,9 +691,9 @@ theorem factL34Modules_holds : FactL34Modules := by
       intro x hx
       obtain ⟨g₀, hg₀⟩ : (x : MulAut V) ∈ φ.range := hφ ▸ Subgroup.mem_subgroupOf.mp hx
       refine ⟨fun g => ⟨g₀ * g, ?_⟩, fun g => ⟨g₀⁻¹ * g, ?_⟩⟩
-      · rw [← hg₀, map_mul ρ, Module.End.mul_apply]
+      · rw [← hg₀, map_mul ρ, mul_apply_eq_comp]
         rfl
-      · rw [← hg₀, ← map_inv φ g₀, map_mul ρ, Module.End.mul_apply]
+      · rw [← hg₀, ← map_inv φ g₀, map_mul ρ, mul_apply_eq_comp]
         rfl
     have hSStab : (S : Subgroup ↥X) ≤ Stab := by
       intro s hs
@@ -702,7 +702,7 @@ theorem factL34Modules_holds : FactL34Modules := by
         obtain ⟨g', hg'⟩ := exists_comm' hXN hφ t.2 g
         refine ⟨g', ?_⟩
         show linV (t : MulAut V) (linV (φ g) c) = linV (φ g') c
-        rw [← Module.End.mul_apply, ← map_mul, hg', map_mul, Module.End.mul_apply, hcs t ht]
+        rw [← mul_apply_eq_comp, ← map_mul, hg', map_mul, mul_apply_eq_comp, hcs t ht]
       exact ⟨key s hs, fun g => by
         obtain ⟨g', h'⟩ := key s⁻¹ (S.inv_mem hs) g
         exact ⟨g', by rw [← Subgroup.coe_inv]; exact h'⟩⟩
@@ -714,7 +714,7 @@ theorem factL34Modules_holds : FactL34Modules := by
       · exfalso
         have : c ∈ N₀ := Submodule.subset_span ⟨1, by
           show ρ 1 c = c
-          rw [map_one, Module.End.one_apply]⟩
+          rw [map_one, one_apply_eq_self]⟩
         rw [h, Submodule.mem_bot] at this
         exact hc0 this
       · exact h

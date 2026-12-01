@@ -313,7 +313,7 @@ private theorem w16g_six_le_rk_commSub (h : Cfg132 t P) {x : MulAut W} (hx9 : or
         simpa using hxv
       · change CFSG.RankThree.FFModules.autRep W x
           (CFSG.RankThree.FFModules.autRep W x⁻¹ v) = v
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
         rfl
   let V : Submodule (ZMod 2) (Additive W) := w16g_toSub W₁
   let X : V ≃ₗ[ZMod 2] V := hX.ofSubmodules V V hmap
@@ -331,12 +331,12 @@ private theorem w16g_six_le_rk_commSub (h : Cfg132 t P) {x : MulAut W} (hx9 : or
     | zero => intro v; rfl
     | succ n ih =>
       intro v
-      rw [pow_succ, pow_succ, LinearEquiv.mul_apply, Module.End.mul_apply, ih, hXapply]
+      rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih, hXapply]
   have harep : (CFSG.RankThree.FFModules.autRep W x) ^ 9 = 1 := by
     rw [← map_pow, show x ^ 9 = 1 by rw [← hx9]; exact pow_orderOf_eq_one x, map_one]
   have hX9 : X ^ 9 = 1 := by
     ext v
-    rw [hXpow 9 v, harep, Module.End.one_apply]
+    rw [hXpow 9 v, harep, one_apply_eq_self]
     rfl
   have hX3 : X ^ 3 ≠ 1 := by
     intro h1
@@ -488,7 +488,7 @@ private theorem w16g_six_le_rk_of_x_stable (hW : ∀ w : W, w ^ 2 = 1) {x : MulA
         simpa using hxv
       · change CFSG.RankThree.FFModules.autRep W x
           (CFSG.RankThree.FFModules.autRep W x⁻¹ v) = v
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
         rfl
   let V : Submodule (ZMod 2) (Additive W) := w16g_toSub U
   let X : V ≃ₗ[ZMod 2] V := hX.ofSubmodules V V hmap
@@ -506,12 +506,12 @@ private theorem w16g_six_le_rk_of_x_stable (hW : ∀ w : W, w ^ 2 = 1) {x : MulA
     | zero => intro v; rfl
     | succ n ih =>
       intro v
-      rw [pow_succ, pow_succ, LinearEquiv.mul_apply, Module.End.mul_apply, ih, hXapply]
+      rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih, hXapply]
   have harep : (CFSG.RankThree.FFModules.autRep W x) ^ 9 = 1 := by
     rw [← map_pow, show x ^ 9 = 1 by rw [← hx9]; exact pow_orderOf_eq_one x, map_one]
   have hX9 : X ^ 9 = 1 := by
     ext v
-    rw [hXpow 9 v, harep, Module.End.one_apply]
+    rw [hXpow 9 v, harep, one_apply_eq_self]
     rfl
   have hX3 : X ^ 3 ≠ 1 := by
     intro h1

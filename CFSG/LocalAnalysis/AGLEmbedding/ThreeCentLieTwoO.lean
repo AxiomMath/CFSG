@@ -22,8 +22,8 @@ theorem ThreeCentInnerKey.of_mulEquiv {S S' : Type*} [Group S] [Group S'] (e : S
   intro a ha3 hfree y hy p hp hp5 hyp
   have hcent : ∀ z : S, z ∈ Subgroup.centralizer ({a} : Set S) ↔
       e z ∈ Subgroup.centralizer ({e a} : Set S') := fun z => by
-    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
-      ← map_mul, ← map_mul, e.injective.eq_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+    exact ⟨fun hz => hz.map e, fun hz => by simpa using hz.map e.symm⟩
   refine e.injective ((h (e a) (by rw [← map_pow, ha3, map_one]) (fun P hP hPP => ?_) (e y)
     ((hcent y).mp hy) p hp hp5 (by rw [← map_pow, hyp, map_one])).trans (map_one e).symm)
   have h1 := hfree (P.map e.symm.toMonoidHom) (by

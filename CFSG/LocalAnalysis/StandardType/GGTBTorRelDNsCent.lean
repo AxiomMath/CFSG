@@ -26,9 +26,9 @@ private theorem restrictEquiv_pow_coe {W : Submodule F V} {g : V ≃ₗ[F] V}
   induction n with
   | zero => simp
   | succ n ih =>
-      rw [pow_succ', LinearEquiv.mul_apply,
+      rw [pow_succ', mul_apply_eq_comp,
         CFSG.RankThree.PartOne.KCOrthogonal.coe_restrictEquiv, ih, pow_succ',
-        LinearEquiv.mul_apply]
+        mul_apply_eq_comp]
 
 omit [Finite F] [CharP F 2] in
 theorem preserves_plane_of_commute (hF : OmNsRootGen.IsCoherentFrame Q p U e E u c t)
@@ -45,12 +45,12 @@ theorem preserves_plane_of_commute (hF : OmNsRootGen.IsCoherentFrame Q p U e E u
       (e a : V ≃ₗ[F] V) ((g : V ≃ₗ[F] V) x) := by
     intro x
     have h := congrArg (fun f : V ≃ₗ[F] V => f x) hge
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have happ' : ∀ x : V, (g : V ≃ₗ[F] V).symm ((e a : V ≃ₗ[F] V) x) =
       (e a : V ≃ₗ[F] V) ((g : V ≃ₗ[F] V).symm x) := by
     intro x
     have h := congrArg (fun f : V ≃ₗ[F] V => f x) hge'
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hgP : ∀ w ∈ polarPerp Q (U a), (g : V ≃ₗ[F] V) w ∈ polarPerp Q (U a) := by
     intro w hw
     rw [← (hF.toIsPlaneFrame).fixedSpace_eq_polarPerp a] at hw ⊢
@@ -117,13 +117,13 @@ theorem restrictEquiv_mem_centralizer (hF : OmNsRootGen.IsCoherentFrame Q p U e 
       (e a : V ≃ₗ[F] V) ((g : V ≃ₗ[F] V) x) := by
     intro x
     have h := congrArg (fun f : V ≃ₗ[F] V => f x) hge
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   rw [Subgroup.mem_centralizer_iff]
   intro y hy
   rw [Set.mem_singleton_iff] at hy
   subst hy
   refine LinearEquiv.ext fun w => Subtype.ext ?_
-  simp only [LinearEquiv.mul_apply, planeEquiv_apply,
+  simp only [mul_apply_eq_comp, planeEquiv_apply,
     CFSG.RankThree.PartOne.KCOrthogonal.coe_restrictEquiv]
   exact (happ (w : V)).symm
 
@@ -191,7 +191,7 @@ theorem commute_planeRot_of_commute (hF : OmNsRootGen.IsCoherentFrame Q p U e E 
   have hkey : (g : V ≃ₗ[F] V) ((planeLinEquiv hF a z uu : ↥(U a)) : V) =
       ((planeLinEquiv hF a z ⟨(g : V ≃ₗ[F] V) (uu : V), hgU uu uu.2⟩ : ↥(U a)) : V) := by
     have h := congrArg (fun (f : ↥(U a) ≃ₗ[F] ↥(U a)) => f uu) hcommU
-    simp only [LinearEquiv.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     rw [← hGcoe (planeLinEquiv hF a z uu), h]
     exact congrArg (fun w : ↥(U a) => ((planeLinEquiv hF a z w : ↥(U a)) : V))
       (Subtype.ext (hGcoe uu))
@@ -271,11 +271,11 @@ private theorem exists_normOne_of_commute (hF : OmNsRootGen.IsCoherentFrame Q p 
         planeEnd hF a ((planeAlg hF a z) (frameU hF a)) := by
       have h := congrArg (fun (f : Module.End F ↥(U a)) => f (frameU hF a))
         (planeAlg_commute_planeEnd hF a z).eq
-      simpa [Module.End.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     have h2 : planeEnd hF a (G (frameU hF a)) =
         (G : Module.End F ↥(U a)) (planeEnd hF a (frameU hF a)) := by
       have h := congrArg (fun (f : Module.End F ↥(U a)) => f (frameU hF a)) hGend
-      simpa [Module.End.mul_apply] using h.symm
+      simpa [mul_apply_eq_comp] using h.symm
     calc planeAlg hF a z (frameEU hF a)
         = planeAlg hF a z (planeEnd hF a (frameU hF a)) := by rw [planeEnd_frameU]
       _ = planeEnd hF a ((planeAlg hF a z) (frameU hF a)) := h1

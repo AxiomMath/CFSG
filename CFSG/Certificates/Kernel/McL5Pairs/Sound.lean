@@ -153,12 +153,12 @@ theorem append_get4 {a b : Array Tab} (ha : a.size = 4) (hb : b.size = 4) {t : N
 theorem l8_lt {B : Nat → Nat} {i j t : Nat} (h : t < 4) : l8 B i j t = B (4 * i + t) := by
   unfold l8
   rw [Nat.blt_eq.mpr h]
-  try rfl
+  rfl
 
 theorem l8_ge {B : Nat → Nat} {i j t : Nat} (h : ¬ t < 4) : l8 B i j t = B (4 * j + (t - 4)) := by
   unfold l8
   rw [Bool.eq_false_iff.2 (fun h' => h (Nat.blt_eq.mp h'))]
-  try rfl
+  rfl
 
 theorem joinOK_of {GA GB : Nat} {BK BKI : Nat → Nat} {blocks : Array (Array Tab)}
     (hblk : ∀ k < 3, (blocks.getD k #[]).size = 4 ∧

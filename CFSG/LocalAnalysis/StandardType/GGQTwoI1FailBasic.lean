@@ -23,7 +23,7 @@ private lemma ggQ2nP2_cube {V : Type*} [AddCommGroup V] [Module (ZMod 3) V]
     ν ^ 3 = 1 := by
   have hcast : (ν : Module.End (ZMod 3) V) = 1 + N := by
     ext v
-    rw [LinearMap.add_apply, Module.End.one_apply]
+    rw [LinearMap.add_apply, one_apply_eq_self]
     exact h1 v
   have h3z : (3 : Module.End (ZMod 3) V) = 0 := by
     rw [show (3 : Module.End (ZMod 3) V) = ((3 : ℕ) : Module.End (ZMod 3) V) by
@@ -199,14 +199,14 @@ private lemma ggQ2nP2_case_two {V : Type*} [AddCommGroup V] [Module (ZMod 3) V] 
         simpa using h
       have hNw : ((x.1 : V →ₗ[ZMod 3] V) - 1) w = 0 := by
         have hwx : (x.1 : V →ₗ[ZMod 3] V) w = w := (hH x.1 x.2).2 w hwF
-        rw [LinearMap.sub_apply, Module.End.one_apply, hwx, sub_self]
+        rw [LinearMap.sub_apply, one_apply_eq_self, hwx, sub_self]
       have hNu : ((x.1 : V →ₗ[ZMod 3] V) - 1) u = a • w := by
         have hx_u : (x.1 : V →ₗ[ZMod 3] V) u = a • w + b • u := hab.symm
-        rw [LinearMap.sub_apply, Module.End.one_apply, hx_u, hb]
+        rw [LinearMap.sub_apply, one_apply_eq_self, hx_u, hb]
         simp
       refine ggQ2nP2_cube x.1 ((x.1 : V →ₗ[ZMod 3] V) - 1) Z ?_ ?_ ?_
-      · intro v; simp only [LinearMap.sub_apply, Module.End.one_apply]; abel
-      · intro v; rw [LinearMap.sub_apply, Module.End.one_apply]; exact (hH x.1 x.2).1 v
+      · intro v; simp only [LinearMap.sub_apply, one_apply_eq_self]; abel
+      · intro v; rw [LinearMap.sub_apply, one_apply_eq_self]; exact (hH x.1 x.2).1 v
       · intro z hz
         have hzspan : z ∈ Submodule.span (ZMod 3) ({w, u} : Set V) := by
           rw [← hZspan]; exact hz
@@ -233,10 +233,13 @@ private lemma ggQ2nP2_case_two {V : Type*} [AddCommGroup V] [Module (ZMod 3) V] 
     rwa [h2units] at h
   have hRval : padicValNat 2 (Nat.card ↥χ.range) ≤ 1 := by
     rcases Nat.Prime.eq_one_or_self_of_dvd Nat.prime_two (Nat.card ↥χ.range) hR_dvd with h | h
-    · rw [h]; simp
-    · rw [h]; norm_num
-  rw [← hcard, padicValNat.mul hKne hRne, padicValNat.eq_zero_of_not_dvd hodd]
-  omega
+    · rw [h, Nat.padicValNat_def]; simp
+    · rw [h, Nat.padicValNat_def]; norm_num
+  have hRval' : multiplicity 2 (Nat.card ↥χ.range) ≤ 1 := by
+    rw [← Nat.padicValNat_def]; exact hRval
+  rw [Nat.padicValNat_def, ← hcard, Nat.multiplicity_mul hKne hRne,
+    multiplicity_eq_zero_of_not_dvd hodd, Nat.zero_add]
+  exact hRval'
 
 private lemma ggQ2nP2_case_one {V : Type*} [AddCommGroup V] [Module (ZMod 3) V] [Finite V]
     (Z F : Submodule (ZMod 3) V) (H : Subgroup (V ≃ₗ[ZMod 3] V))
@@ -250,9 +253,9 @@ private lemma ggQ2nP2_case_one {V : Type*} [AddCommGroup V] [Module (ZMod 3) V] 
   have hcube : ∀ ν ∈ H, ν ^ 3 = 1 := by
     intro ν hν
     have h1 : ∀ v, ν v = v + ((ν : V →ₗ[ZMod 3] V) - 1) v := by
-      intro v; simp only [LinearMap.sub_apply, Module.End.one_apply]; abel
+      intro v; simp only [LinearMap.sub_apply, one_apply_eq_self]; abel
     have hNmem : ∀ v, ((ν : V →ₗ[ZMod 3] V) - 1) v ∈ Z := by
-      intro v; rw [LinearMap.sub_apply, Module.End.one_apply]; exact (hH ν hν).1 v
+      intro v; rw [LinearMap.sub_apply, one_apply_eq_self]; exact (hH ν hν).1 v
     have hNsq : ∀ z ∈ Z, ((ν : V →ₗ[ZMod 3] V) - 1) (((ν : V →ₗ[ZMod 3] V) - 1) z) = 0 := by
       intro z hz
       have hz' : z ∈ Submodule.span (ZMod 3) ({w} : Set V) := by rw [← hZspan]; exact hz
@@ -260,12 +263,12 @@ private lemma ggQ2nP2_case_one {V : Type*} [AddCommGroup V] [Module (ZMod 3) V] 
       have hwfix : ν w = w := (hH ν hν).2 w hwF
       have hwfix' : (ν : V →ₗ[ZMod 3] V) w = w := (hH ν hν).2 w hwF
       have hNw : ((ν : V →ₗ[ZMod 3] V) - 1) w = 0 := by
-        rw [LinearMap.sub_apply, Module.End.one_apply, hwfix', sub_self]
+        rw [LinearMap.sub_apply, one_apply_eq_self, hwfix', sub_self]
       rw [← hc]
       simp [map_smul, hNw]
     exact ggQ2nP2_cube ν ((ν : V →ₗ[ZMod 3] V) - 1) Z h1 hNmem hNsq
   have hodd : ¬ 2 ∣ Nat.card ↥H := ggQ2nP2_odd H hcube
-  rw [padicValNat.eq_zero_of_not_dvd hodd]
+  rw [Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd hodd]
   exact Nat.zero_le 1
 
 theorem ggQ2n_P_two_part {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Finite V]

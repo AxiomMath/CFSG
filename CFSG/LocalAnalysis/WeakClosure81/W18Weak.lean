@@ -75,8 +75,8 @@ private theorem conjSubgroup_le_wClos_one {V T : Subgroup G} (hV : IsElemAbelian
     refine ⟨hBE.trans hg, g, hBE, ?_⟩
     show E3.mQuot (conjSubgroup V g) B = 1
     unfold E3.mQuot
-    rw [hBrel]
-    exact padicValNat_self
+    rw [hBrel, Nat.padicValNat_def]
+    exact Nat.Prime.multiplicity_self
   exact E3.le_wClos hmem hxB
 
 theorem normalizer_wClos_one_le {V T : Subgroup G} (hV : IsElemAbelian 2 V) (h4 : 4 ≤ Nat.card V) :

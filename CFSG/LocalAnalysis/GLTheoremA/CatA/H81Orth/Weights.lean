@@ -227,12 +227,12 @@ private theorem iSupIndep_range_of_orthogonalIdempotents {e : ι → Module.End 
   have hle : (⨆ j, ⨆ (_ : j ≠ i), LinearMap.range (e j)) ≤ LinearMap.ker (e i) := by
     refine iSup₂_le fun j hj => ?_
     rintro _ ⟨z, rfl⟩
-    rw [LinearMap.mem_ker, ← Module.End.mul_apply, he.ortho (Ne.symm hj)]
+    rw [LinearMap.mem_ker, ← mul_apply_eq_comp, he.ortho (Ne.symm hj)]
     rfl
   have h0 : e i x = 0 := hle hx'
   obtain ⟨y, rfl⟩ := hx
   have hidem : e i (e i y) = e i y := by
-    rw [← Module.End.mul_apply, (he.idem i).eq]
+    rw [← mul_apply_eq_comp, (he.idem i).eq]
   calc e i y = e i (e i y) := hidem.symm
     _ = 0 := h0
 
@@ -293,7 +293,7 @@ variable [Finite A]
 theorem apply_asAlgebraHom_eSub {U : Subgroup A} {a : A} (ha : a ∈ U) (v : V) :
     ρ a (ρ.asAlgebraHom (eSub U) v) = ρ.asAlgebraHom (eSub U) v := by
   have := congrArg (fun x => ρ.asAlgebraHom x v) (of_mul_eSub (K := K) ha)
-  simpa [map_mul, Representation.asAlgebraHom_of, Module.End.mul_apply] using this
+  simpa [map_mul, Representation.asAlgebraHom_of, mul_apply_eq_comp] using this
 
 theorem apply_eq_of_mem_weightSpace {H : Subgroup A} {h : A} (hh : h ∈ H) {v : V}
     (hv : v ∈ weightSpace ρ H) : ρ h v = v := by
@@ -301,13 +301,13 @@ theorem apply_eq_of_mem_weightSpace {H : Subgroup A} {h : A} (hh : h ∈ H) {v :
   have := congrArg (fun x => ρ.asAlgebraHom x w)
     (show MonoidAlgebra.of K A h * (eSub H - eSub ⊤) = (eSub H - eSub ⊤ : MonoidAlgebra K A) by
       rw [mul_sub, of_mul_eSub hh, of_mul_eSub (Subgroup.mem_top h)])
-  simpa [map_mul, Representation.asAlgebraHom_of, Module.End.mul_apply] using this
+  simpa [map_mul, Representation.asAlgebraHom_of, mul_apply_eq_comp] using this
 
 omit [Finite A] in
 theorem apply_asAlgebraHom_comm (X : MonoidAlgebra K A) (a : A) (v : V) :
     ρ a (ρ.asAlgebraHom X v) = ρ.asAlgebraHom X (ρ a v) := by
   have := congrArg (fun x => ρ.asAlgebraHom x v) (mul_comm (MonoidAlgebra.of K A a) X)
-  simpa [map_mul, Representation.asAlgebraHom_of, Module.End.mul_apply] using this
+  simpa [map_mul, Representation.asAlgebraHom_of, mul_apply_eq_comp] using this
 
 omit [Finite A] in
 theorem apply_mem_weightSpace (H : Subgroup A) (a : A) {v : V} (hv : v ∈ weightSpace ρ H) :
@@ -351,7 +351,7 @@ theorem mem_weightSpace_iff (H : Subgroup A) (v : V) :
     have := congrArg (fun x => ρ.asAlgebraHom x w)
       (show eSub (⊤ : Subgroup A) * (eSub H - eSub ⊤) = (0 : MonoidAlgebra K A) by
         rw [mul_sub, hTH, hTT, sub_self])
-    simpa [map_mul, Module.End.mul_apply] using this
+    simpa [map_mul, mul_apply_eq_comp] using this
   · rintro ⟨hv, h0⟩
     refine ⟨v, ?_⟩
     rw [map_sub, LinearMap.sub_apply, h0, sub_zero]
@@ -394,7 +394,7 @@ theorem eq_zero_of_mem_weightSpace_of_fixed {H : Hyperplane A p} {a : A} (ha : a
         have hg1 : ρ g v = v := hg
         have hg2 : ρ g' v = v := hg'
         show ρ (g * g') v = v
-        rw [map_mul, Module.End.mul_apply, hg2, hg1]
+        rw [map_mul, mul_apply_eq_comp, hg2, hg1]
       one_mem' := by
         show ρ 1 v = v
         rw [map_one]
@@ -427,10 +427,10 @@ theorem eq_one_of_forall_mem_hyperplane (hρ : Function.Injective ρ) {a : A}
     · rw [weightFamily_none ρ hp hA hpK]
       intro v hv
       rw [LinearMap.mem_ker, LinearMap.sub_apply, hv a (Subgroup.mem_top a),
-        Module.End.one_apply, sub_self]
+        one_apply_eq_self, sub_self]
     · rw [weightFamily_some]
       intro v hv
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       by_cases hbot : weightSpace ρ H.1 = ⊥
       · rw [hbot, Submodule.mem_bot] at hv
         rw [hv, map_zero]
@@ -438,7 +438,7 @@ theorem eq_one_of_forall_mem_hyperplane (hρ : Function.Injective ρ) {a : A}
   rw [iSup_weightFamily ρ hp hA hpK, top_le_iff] at hle
   refine LinearMap.ext fun v => ?_
   have hv : v ∈ LinearMap.ker (ρ a - 1) := by rw [hle]; exact Submodule.mem_top
-  rwa [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+  rwa [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
 
 end Spaces
 
@@ -492,7 +492,7 @@ theorem exists_ne_zero_fixed_of_odd_finrank (h2 : (2 : K) ≠ 0) {B : LinearMap.
     (bot_lt_iff_ne_bot.mp (LinearMap.bot_lt_ker_of_det_eq_zero hdg))
   refine ⟨w, hw0, ?_⟩
   have hw' : (g - 1) w = 0 := hw
-  rwa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hw'
+  rwa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hw'
 
 end Isometry
 
@@ -565,7 +565,7 @@ theorem polar_eq_zero_of_mem_weightFamily {i j : Option (Hyperplane A p)} (hij :
     (hv : v ∈ weightFamily ρ i) (hw : w ∈ weightFamily ρ j) : QuadraticMap.polar Q v w = 0 := by
   obtain ⟨v', rfl⟩ := hv
   obtain ⟨w', rfl⟩ := hw
-  rw [polar_asAlgebraHom_eps_left ρ Q hρQ i, ← Module.End.mul_apply,
+  rw [polar_asAlgebraHom_eps_left ρ Q hρQ i, ← mul_apply_eq_comp,
     (orthogonalIdempotents_asAlgebraHom_eps ρ hp hA hpK).ortho hij]
   simp
 
@@ -575,7 +575,7 @@ theorem nondegenerate_weightFamily (i : Option (Hyperplane A p)) {v : V}
     v = 0 := by
   have hidem : ρ.asAlgebraHom (eps K A p i) v = v := by
     obtain ⟨v', rfl⟩ := hv
-    rw [← Module.End.mul_apply, ((orthogonalIdempotents_asAlgebraHom_eps ρ hp hA hpK).idem i).eq]
+    rw [← mul_apply_eq_comp, ((orthogonalIdempotents_asAlgebraHom_eps ρ hp hA hpK).idem i).eq]
   refine hQ.1 v fun w => ?_
   rw [QuadraticMap.polarBilin_apply_apply]
   calc QuadraticMap.polar Q v w

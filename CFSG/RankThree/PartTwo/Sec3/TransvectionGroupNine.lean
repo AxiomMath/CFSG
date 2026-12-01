@@ -29,7 +29,7 @@ theorem exists_eq_add_smul_of_center {r : V ≃ₗ[ZMod 3] V} {v u : V} {f : Dua
 
 theorem conj_apply_eq {t g : V ≃ₗ[ZMod 3] V} {u : V} {f : Dual (ZMod 3) V}
     (ht : ∀ y, t y = y + f y • u) (y : V) : (g * t * g⁻¹) y = y + f (g⁻¹ y) • g u := by
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ht, map_add, map_smul]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ht, map_add, map_smul]
   congr 1
   change g (g.symm y) = y
   exact g.apply_symm_apply y
@@ -227,14 +227,14 @@ theorem exists_subgroup_of_pair (hV : finrank (ZMod 3) V = 3)
         exact P.sub_mem (hmap p hp) hp
     | one =>
       refine ⟨fun p hp => hp, fun y => ?_, fun hP => ?_⟩
-      · rw [LinearEquiv.coe_one, id, sub_self]; exact P.zero_mem
+      · rw [FunLike.coe_one_eq_id, id, sub_self]; exact P.zero_mem
       · convert LinearMap.det_id (A := ZMod 3) (M := P) using 2
         ext y
         rfl
     | mul a b _ _ iha ihb =>
       refine ⟨fun p hp => iha.1 _ (ihb.1 p hp), fun y => ?_, fun hP => ?_⟩
       · have : (a * b) y - y = (a (b y) - b y) + (b y - y) := by
-          rw [LinearEquiv.mul_apply]; abel
+          rw [mul_apply_eq_comp]; abel
         rw [this]
         exact P.add_mem (iha.2.1 _) (ihb.2.1 _)
       · have hmul : ((a * b : V ≃ₗ[ZMod 3] V) : V →ₗ[ZMod 3] V).restrict hP =
@@ -337,7 +337,7 @@ theorem exists_subgroup_of_pair (hV : finrank (ZMod 3) V = 3)
       add_mem' := by
         rintro p p' ⟨hp, h, hh, hhy⟩ ⟨hp', h', hh', hh'y⟩
         refine ⟨P.add_mem hp hp', h * h', H.mul_mem hh hh', fun y => ?_⟩
-        rw [LinearEquiv.mul_apply, hh'y, map_add, map_smul, hhy y, hhy p', hf₀P p' hp',
+        rw [mul_apply_eq_comp, hh'y, map_add, map_smul, hhy y, hhy p', hf₀P p' hp',
           zero_smul, add_zero, smul_add]
         abel
       zero_mem' := ⟨P.zero_mem, 1, H.one_mem, fun y => by
@@ -428,7 +428,7 @@ theorem exists_subgroup_of_pair (hV : finrank (ZMod 3) V = 3)
       have hform : ∀ y, (a : V ≃ₗ[ZMod 3] V) y = y + f₀ y • pa := hkerform a ha
       have hpa : f₀ pa = 0 := hf₀P _ ((hgood _ a.2).2.1 l₀)
       change ((a ^ 3 : H) : V ≃ₗ[ZMod 3] V) y = y
-      rw [Subgroup.coe_pow, pow_three, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hform y,
+      rw [Subgroup.coe_pow, pow_three, mul_apply_eq_comp, mul_apply_eq_comp, hform y,
         hform (y + f₀ y • pa), hf₀add y pa hpa, hform, hf₀add _ pa hpa, hf₀add y pa hpa]
       have h3 := zmod3_three_smul (f₀ y • pa)
       calc y + f₀ y • pa + f₀ y • pa + f₀ y • pa = y + (3 : ℕ) • (f₀ y • pa) := by abel
@@ -459,9 +459,9 @@ theorem exists_subgroup_of_pair (hV : finrank (ZMod 3) V = 3)
             rcases (by decide : ∀ c : ZMod 3, c ≠ 0 → c = 1 ∨ c = 2) _
               (mul_ne_zero hgv hα) with hc | hc
             · refine ⟨t₁⁻¹ * t₂, H.mul_mem (H.inv_mem ht₁H) ht₂H, ?_⟩
-              rw [LinearEquiv.mul_apply, ht₁inv, hft₂u, hc, one_smul, ht₂u, add_sub_cancel_left]
+              rw [mul_apply_eq_comp, ht₁inv, hft₂u, hc, one_smul, ht₂u, add_sub_cancel_left]
             · refine ⟨t₁ * t₂, H.mul_mem ht₁H ht₂H, ?_⟩
-              rw [LinearEquiv.mul_apply, ht₁, hft₂u, hc, ht₂u, add_assoc, ← add_assoc u,
+              rw [mul_apply_eq_comp, ht₁, hft₂u, hc, ht₂u, add_assoc, ← add_assoc u,
                 ← add_comm (ψ u • g u), add_assoc]
               have : u + (2 : ZMod 3) • u = 0 := by
                 rw [show (2 : ZMod 3) • u = u + u by

@@ -124,7 +124,7 @@ theorem false_of_Otm [Finite X] (hφ : Function.Surjective φ)
     rw [← ofMask_mask (evalWordW cols e.1 tW), mask_evalWordW hcolslt, mask_tW, ht₀]
     decide
   have hyC : y ∈ centralizer ({t} : Set X) := by
-    rw [mem_centralizer_singleton_iff]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq]
     have h1 := hy.conj_t
     rw [hyt, F.ht] at h1
     have := congrArg (· * y) h1

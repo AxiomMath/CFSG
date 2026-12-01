@@ -314,7 +314,7 @@ theorem diagUnits_mem_normGU_lin {x : Kˣ}
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [CFSG.LieType.SeitzGeneration.diagSL, Matrix.scalar_apply]
-    all_goals field_simp
+    field_simp
   have h3' : diagUnits 1 1 c ∈ Q := by
     rw [hcdiag]
     exact Q.mul_mem hc'q hgQ
@@ -393,14 +393,14 @@ theorem hessL_top (hK : PiField true p f K) (h9 : p ^ f % 9 = 1) :
     rw [Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar, coe_diagUnits, hadef, hxa]
     ext i j
     fin_cases i <;> fin_cases j <;> simp
-    all_goals field_simp
+    field_simp
   have hH2 : ∃ g ∈ Q, (g : Matrix (Fin 3) (Fin 3) K) = diagonal ![a, a, a⁻¹ ^ 2] := by
     refine ⟨Matrix.GeneralLinearGroup.scalar (Fin 3) au * diagUnits 1 1 x,
       Q.mul_mem (hscal au) (hdiag3 x hx), ?_⟩
     rw [Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar, coe_diagUnits, hadef, hxa]
     ext i j
     fin_cases i <;> fin_cases j <;> simp
-    all_goals field_simp
+    field_simp
   set F := fourierGLlin hτ hτ1 h3 with hF
   have hFQ : F ∈ Q := fourierGLlin_mem_normGU hπ hτ hτ1 hc hd h3
   set ζ : Kˣ := au ^ 3 with hζ

@@ -57,7 +57,7 @@ private theorem card_eq_twenty_five
     rw [Nat.card_eq_fintype_card,Equiv.Perm.card_fixedPoints,g.val.val.sum_cycleType,hcard]
     omega
   let a : Function.End F := (rho g).toFun
-  have ha : a ^ 7 = 1 := by
+  have ha : a^[7] = id := by
     funext x
     change ((rho g) ^ 7) x = x
     rw [← map_pow,hg7,map_one]
@@ -67,7 +67,7 @@ private theorem card_eq_twenty_five
   change Fintype.card F % 7 = Fintype.card (Function.fixedPoints (rho g)) % 7 at hmL
   rw [← Nat.card_eq_fintype_card,← Nat.card_eq_fintype_card,hFc] at hmL
   let b : Function.End X := g.val.val.toFun
-  have hb7 : b ^ 7 = 1 := by
+  have hb7 : b^[7] = id := by
     funext x
     change (g ^ 7).val.val x = x
     rw [hg7]

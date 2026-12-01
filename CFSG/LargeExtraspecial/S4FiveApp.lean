@@ -51,7 +51,7 @@ theorem conj_mem_LmodN (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g)
     simpa using this
   obtain ⟨y, hy, hfy⟩ := hf
   refine ⟨x * y * x⁻¹, (mem_normalizer_iff.mp hxN y).mp hy, fun v => ?_⟩
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hex, hfy]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hex, hfy]
   have h1 : ((e⁻¹ v : Vt S g t) : S.Qt) = ((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v := by
     have := hex (e⁻¹ v)
     rw [show e (e⁻¹ v) = v from e.apply_symm_apply v] at this

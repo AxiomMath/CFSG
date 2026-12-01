@@ -134,12 +134,12 @@ theorem negOneIsometry_sq : negOneIsometry K n ^ 2 = 1 := by
   rw [← map_pow, neg_one_sq, map_one]
 
 theorem of_negOneIsometry_ne_one (h2 : ringChar K ≠ 2) :
-    Abelianization.of (negOneIsometry K n) ≠ 1 := by
+    Group.Abelianization.of (negOneIsometry K n) ≠ 1 := by
   intro h
   let δ : matrixIsometries (coordinateQuadOdd n K) →* Kˣ :=
     GeneralLinearGroup.det.comp (matrixIsometries (coordinateQuadOdd n K)).subtype
-  have h1 := congrArg (Abelianization.lift δ) h
-  rw [Abelianization.lift_apply_of, map_one] at h1
+  have h1 := congrArg (Group.Abelianization.lift δ) h
+  rw [Group.Abelianization.lift_apply_of, map_one] at h1
   have hδ : δ (negOneIsometry K n) = -1 := by
     change GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin (2 * n + 1)) (-1 : Kˣ)) = -1
     rw [GeneralLinearGroup.det_scalar, Fintype.card_fin, Odd.neg_one_pow ⟨n, rfl⟩]
@@ -147,21 +147,21 @@ theorem of_negOneIsometry_ne_one (h2 : ringChar K ≠ 2) :
   exact Ring.neg_one_ne_one_of_char_ne_two h2 (by simpa using congrArg Units.val h1)
 
 @[expose] def innerOdd : Subgroup (matrixIsometries (coordinateQuadOdd n K)) :=
-  (zpowers (Abelianization.of (negOneIsometry K n))).comap Abelianization.of
+  (zpowers (Group.Abelianization.of (negOneIsometry K n))).comap Group.Abelianization.of
 
 theorem index_innerOdd_le_two [Finite K] (h2 : ringChar K ≠ 2) : (innerOdd K n).index ≤ 2 := by
-  have hcard : Nat.card (Abelianization (matrixIsometries (coordinateQuadOdd n K))) ≤ 4 :=
+  have hcard : Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadOdd n K))) ≤ 4 :=
     (card_abelianization_matrixIsometries_reindex (oddIndexEquiv n) (quadOdd n K)).le.trans
       (CFSG.LocalAnalysis.ComponentInitial.odd_orthogonal_abelianization_order_bound h2
         (CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_quadOdd n K
           (Ring.two_ne_zero h2))).2.1
   have hidx : (innerOdd K n).index =
-      (zpowers (Abelianization.of (negOneIsometry K n))).index :=
+      (zpowers (Group.Abelianization.of (negOneIsometry K n))).index :=
     index_comap_of_surjective _ (QuotientGroup.mk_surjective (s := commutator _))
-  have horder : orderOf (Abelianization.of (negOneIsometry K n)) = 2 := by
+  have horder : orderOf (Group.Abelianization.of (negOneIsometry K n)) = 2 := by
     refine orderOf_eq_prime ?_ (of_negOneIsometry_ne_one K n h2)
     rw [← map_pow, negOneIsometry_sq, map_one]
-  have hmul := card_mul_index (zpowers (Abelianization.of (negOneIsometry K n)))
+  have hmul := card_mul_index (zpowers (Group.Abelianization.of (negOneIsometry K n)))
   rw [Nat.card_zpowers, horder] at hmul
   omega
 
@@ -172,7 +172,7 @@ theorem isometryConjugationHom_mem_inner_of_mem_innerOdd
   obtain ⟨k, hk⟩ := mem_zpowers_iff.mp (mem_comap.mp hA)
   have hc : (negOneIsometry K n ^ k)⁻¹ * A ∈
       commutator (matrixIsometries (coordinateQuadOdd n K)) := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker, map_mul, map_inv, map_zpow, hk,
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker, map_mul, map_inv, map_zpow, hk,
       inv_mul_cancel]
   have hA' : A = negOneIsometry K n ^ k * ((negOneIsometry K n ^ k)⁻¹ * A) := by group
   rw [hA', map_mul, map_zpow, isometryConjugationHom_negOneIsometry, _root_.one_zpow, one_mul,

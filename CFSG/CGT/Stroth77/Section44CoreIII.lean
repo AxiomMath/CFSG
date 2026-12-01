@@ -415,7 +415,8 @@ theorem t201_iii_hF (hm : 1 ≤ m) (hφe : hE.φe = torusDiag _ ![-1, -1, -1]) (
           rw [hinv', mul_assoc (e * dD.uv) e e, he, mul_one]
       _ = dD.ofTorus hE.wuv * dD.uv * e := by rw [hE.conj_uv]
   rw [Subgroup.closure_le]
-  rintro g (rfl | rfl | rfl) <;> rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
+  rintro g (rfl | rfl | rfl) <;>
+    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   · rw [za_om]
     exact t201_iii_comm_mul_e dD hE hm hφe _ hd
   · rw [zb_om]
@@ -687,7 +688,7 @@ theorem t201_iii_conj_uvte (hm : 1 ≤ m) (hφe : hE.φe = torusDiag _ ![-1, -1,
   rw [om201_apply]
   apply t201_eq_of_nf dD
   t201_iii_nf
-  t201_coord <;> (try simp only [Nat.add_sub_cancel])
+  t201_coord <;> (simp only [Nat.add_sub_cancel])
   · exact ⟨4 - 32 * (2 ^ k) + 2 * c2 + 2 * s - 8 * (2 ^ k) * c2 + 12 * (2 ^ k) * r -
       16 * (2 ^ k) * s - 32 * (2 ^ k) ^ 2 + 32 * (2 ^ k) ^ 2 * c2 - 32 * (2 ^ k) ^ 2 * r +
       64 * (2 ^ k) ^ 2 * x0 - 192 * (2 ^ k) ^ 3 - 128 * (2 ^ k) ^ 3 * s - 512 * (2 ^ k) ^ 4 +

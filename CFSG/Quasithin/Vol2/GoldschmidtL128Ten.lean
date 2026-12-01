@@ -36,7 +36,7 @@ theorem ten_four_relIndex (S : Setting V V₁ L T) {g : G} (hg : Good V₁ L g) 
         exact R.add_mem (hy (D.ρ z v)) (hz v)
       inv_mem' := fun {y} hy v => by
         have e : D.ρ y⁻¹ v - v = -(D.ρ y (D.ρ y⁻¹ v) - D.ρ y⁻¹ v) := by
-          rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+          rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
           simp
         rw [e]
         exact R.neg_mem (hy (D.ρ y⁻¹ v)) }

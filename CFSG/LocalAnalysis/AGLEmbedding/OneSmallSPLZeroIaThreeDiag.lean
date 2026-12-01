@@ -117,6 +117,8 @@ theorem range_conjDiag_le_centralizer (hu : u ^ 3 = 1) :
           rw [pow_two]; group
       _ = (u * l * u⁻¹) * (u ^ 2 * l * (u ^ 2)⁻¹) * l * u := by
           rw [← this, hu, ← pow_two]; group
+  change u * ((l : Y) * (u * l * u⁻¹) * (u ^ 2 * l * (u ^ 2)⁻¹)) =
+    ((l : Y) * (u * l * u⁻¹) * (u ^ 2 * l * (u ^ 2)⁻¹)) * u
   rw [e3]
   calc (u * l * u⁻¹) * (u ^ 2 * l * (u ^ 2)⁻¹) * (l : Y) * u
       = (u * l * u⁻¹) * ((u ^ 2 * l * (u ^ 2)⁻¹) * l) * u := by group

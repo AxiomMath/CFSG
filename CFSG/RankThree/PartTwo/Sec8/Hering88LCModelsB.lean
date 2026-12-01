@@ -32,8 +32,8 @@ theorem PerfFacts.of_mulEquiv (e : M ≃* N) (h : PerfFacts N) : PerfFacts M whe
     exact e.injective (this.trans (map_one e).symm)
   perf g hg3 hg1 p hp := by
     have hpe : e p ∈ Subgroup.centralizer ({e g} : Set N) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-        Subgroup.mem_centralizer_singleton_iff.mp hp]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact (Subgroup.mem_centralizer_singleton_iff.mp hp).map e
     have h1 := h.perf (e g) (by rw [← map_pow, hg3, map_one])
       (fun h1 => hg1 (e.injective (h1.trans (map_one e).symm))) hpe
     rw [← residual_centralizer_map e g] at h1

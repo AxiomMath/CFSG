@@ -24,10 +24,7 @@ theorem exists_scalar_of_commute_map_SL3 {K : Type} [Field K] (f : K →+* L) (C
   have hmap : ∀ {a b : Fin 3} (hab : a ≠ b),
       ((SpecialLinearGroup.map f (transvection hab (1 : K)) : SL(3, L)) :
         Matrix (Fin 3) (Fin 3) L) = 1 + single a b 1 := fun hab => by
-    ext p q
-    simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
-      CFSG.LinearGroups.coe_transvection, Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
-    split_ifs <;> simp
+    simp [SpecialLinearGroup.map_transvection, SpecialLinearGroup.transvection_coe]
   have h := fun {a b : Fin 3} (hab : a ≠ b) => hmap hab ▸ hC _ ⟨transvection hab 1, rfl⟩
   refine ⟨(C : Matrix (Fin 3) (Fin 3) L) 0 0, ?_⟩
   rw [Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal]

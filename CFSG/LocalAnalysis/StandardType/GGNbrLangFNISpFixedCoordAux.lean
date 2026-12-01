@@ -291,7 +291,7 @@ theorem kgfniSpFix_restrict_ker_sub_one_nondegenerate {K V : Type} [Field K] [Ch
   have hx0 : (B.restrict (LinearMap.ker (A - 1))) x = 0 := LinearMap.mem_ker.mp hx
   have hxfix : A (x : V) = x := by
     have := x.2
-    rwa [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at this
+    rwa [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at this
   have hBx : B (x : V) = 0 := by
     apply LinearMap.ext
     intro v

@@ -27,7 +27,8 @@ theorem map_conj_inf_centralizer {G : Type*} [Group G] {P : Subgroup G} {g : G}
     · apply (Subgroup.mem_normalizer_iff.1 hg (g⁻¹ * x * g)).2
       rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group]
     · have e : g⁻¹ * x * g * τ = g⁻¹ * (x * (g * τ * g⁻¹)) * g := by group
-      rw [e, hxc]
+      show g⁻¹ * x * g * τ = τ * (g⁻¹ * x * g)
+      rw [e, hxc.eq]
       group
     · change g * (g⁻¹ * x * g) * g⁻¹ = x
       group

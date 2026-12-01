@@ -57,8 +57,8 @@ theorem centralizer_quotient_eq (hN : N ≤ Subgroup.center K)
             rw [this]
     · rintro ⟨c, hc, hck⟩
       have hc' := Subgroup.mem_centralizer_singleton_iff.mp hc
-      have hck' : ((c : K ⧸ N)) = (k : K ⧸ N) := hck
-      rw [← hck', ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hc']
+      rw [← hck]
+      exact hc'.map (QuotientGroup.mk' N)
 
 theorem nonempty_mulEquiv_dihedral_centralizer_quotient (hN : N ≤ Subgroup.center K)
     (hNcard : Nat.card N = 3) {t : K} (ht : t * t = 1)

@@ -135,7 +135,7 @@ theorem card_dvd_card_centralizer_of_le [Finite Y] {N A : Subgroup Y} (hAN : A �
     apply Subtype.ext
     have hxw : (x : Y) ∈ centralizer ({w} : Set Y) := hAw hx
     rw [Subgroup.mem_centralizer_singleton_iff] at hxw
-    simpa using hxw
+    simpa [Commute, SemiconjBy] using hxw
   have hcard : Nat.card ↥(A.subgroupOf N) = Nat.card ↥A :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAN).toEquiv
   have hdvd : Nat.card ↥(A.subgroupOf N) ∣
@@ -227,7 +227,7 @@ theorem exists_mem_orderOf_eq_ten [Finite Y] {N : Subgroup Y} [N.Normal] (hidx :
             rw [← orderOf_dvd_iff_pow_eq_one, hw]
             norm_num
           rw [hcomm.symm.mul_pow 10, hd10, hw10, mul_one]
-        refine orderOf_eq_of_pow_and_pow_div_prime (n := 10) (by norm_num) hdw10 ?_
+        refine orderOf_eq_of_pow_and_pow_div_prime (n := 10) hdw10 ?_
         intro p hp hpdvd
         have hpdvd' : p ∣ 2 * 5 := by
           rwa [show (2 : ℕ) * 5 = 10 by norm_num]

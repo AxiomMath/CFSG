@@ -42,11 +42,11 @@ theorem lineSpace_stable (hE : ∀ x y : E, x * y = y * x) (M : Subgroup E) (y :
       apply_eq_of_mem_lineFixSpace (E := E) ⟨m, hm⟩ hs.1
     change (((m : E) : orthDerived Q) : V ≃ₗ[K] V)
       (((y : orthDerived Q) : V ≃ₗ[K] V) s) = ((y : orthDerived Q) : V ≃ₗ[K] V) s
-    rw [← LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp]
     have : (((m : E) : orthDerived Q) : V ≃ₗ[K] V) * ((y : orthDerived Q) : V ≃ₗ[K] V) =
         ((y : orthDerived Q) : V ≃ₗ[K] V) * (((m : E) : orthDerived Q) : V ≃ₗ[K] V) :=
       congrArg (fun z : orthDerived Q => (z : V ≃ₗ[K] V)) hcomm
-    rw [this, LinearEquiv.mul_apply, h1]
+    rw [this, mul_apply_eq_comp, h1]
   · rw [SetLike.mem_coe, LinearMap.BilinForm.mem_orthogonal_iff]
     intro u hu
     have hyu : ((y : orthDerived Q) : V ≃ₗ[K] V) u = u := apply_eq_of_mem_planeFixSpace y hu
@@ -104,7 +104,7 @@ theorem eq_zero_of_fixed_lineSpace (hK : KernelLineData Q p E) (hp : p.Prime) {L
         have : ((((a : E) * (b : E) : E) : orthDerived Q) : V ≃ₗ[K] V) =
             (((a : E) : orthDerived Q) : V ≃ₗ[K] V) * (((b : E) : orthDerived Q) : V ≃ₗ[K] V) :=
           rfl
-        rw [this, LinearEquiv.mul_apply, hb, ha]
+        rw [this, mul_apply_eq_comp, hb, ha]
       one_mem' := rfl
       inv_mem' := fun {a} ha => by
         change ((((a : E)⁻¹ : E) : orthDerived Q) : V ≃ₗ[K] V) v = v
@@ -244,7 +244,7 @@ theorem exists_mixing_factor_orth (hQ : (polarBilin Q).Nondegenerate) (hp : p.Pr
         aeval ((((tL : E) : orthDerived Q) : V ≃ₗ[K] V).toLinearMap ^ j) f₁ := by
       rw [Polynomial.aeval_comp, aeval_X_pow]
     obtain ⟨q, hq⟩ := hdvd
-    rw [← hcomp, hq, mul_comm, map_mul, Module.End.mul_apply, mem_primaryComponent.mp hwg,
+    rw [← hcomp, hq, mul_comm, map_mul, mul_apply_eq_comp, mem_primaryComponent.mp hwg,
       map_zero]
   have hmem : f₁ ∈ primaryFactors
       (((a : E) : orthDerived Q) : V ≃ₗ[K] V).toLinearMap :=

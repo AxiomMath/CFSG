@@ -263,8 +263,8 @@ theorem entrywise_mul (σ : R →+* R) (A B : Module.End R (RootModule τ R)) :
   apply Finsupp.lhom_ext'
   intro b
   ext l
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, Module.End.mul_apply]
-  rw [entrywise_single, entrywise_single, entrywise_apply_mapRange, Module.End.mul_apply]
+  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, mul_apply_eq_comp]
+  rw [entrywise_single, entrywise_single, entrywise_apply_mapRange, mul_apply_eq_comp]
 
 @[expose] def entrywiseHom (σ : R →+* R) :
     Module.End R (RootModule τ R) →* Module.End R (RootModule τ R) where

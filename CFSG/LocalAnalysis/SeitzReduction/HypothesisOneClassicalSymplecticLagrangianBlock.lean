@@ -88,7 +88,9 @@ theorem leviSp_conj_upperUnipotentSp (A : GL (Fin r) K) {T : Matrix (Fin r) (Fin
 
 theorem upperUnipotentSp_mem_centralizer {S T : Matrix (Fin r) (Fin r) K} (hS : Sᵀ = S)
     (hT : Tᵀ = T) : upperUnipotentSp r K hT ∈ centralizer {upperUnipotentSp r K hS} := by
-  rw [mem_centralizer_singleton_iff, upperUnipotentSp_mul_upperUnipotentSp,
+  rw [mem_centralizer_singleton_iff]
+  refine (commute_iff_eq _ _).mpr ?_
+  rw [upperUnipotentSp_mul_upperUnipotentSp,
     upperUnipotentSp_mul_upperUnipotentSp]
   exact upperUnipotentSp_eq_of_eq _ _ (add_comm T S)
 

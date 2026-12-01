@@ -103,7 +103,7 @@ theorem cc_pow (g : V ≃ₗ[ZMod 2] V) (k : ℕ) (x : V) :
     cc bs ((g ^ k) x) = apN (tupOf bs g) k (cc bs x) := by
   induction k with
   | zero => simp [apN]
-  | succ k ih => rw [pow_succ', LinearEquiv.mul_apply, cc_apply, ih]; rfl
+  | succ k ih => rw [pow_succ', mul_apply_eq_comp, cc_apply, ih]; rfl
 
 section Form
 
@@ -197,7 +197,7 @@ theorem tupOf_pow_two (g : V ≃ₗ[ZMod 2] V) : tupOf bs (g ^ 2) = sq (tupOf bs
 
 theorem cc_prod (a c : V ≃ₗ[ZMod 2] V) (p : ℕ) (z : V) :
     cc bs ((a ^ (p / 3) * c ^ (p % 3)) z) = prodAp (tupOf bs a) (tupOf bs c) p (cc bs z) := by
-  rw [LinearEquiv.mul_apply, cc_pow, cc_pow]
+  rw [mul_apply_eq_comp, cc_pow, cc_pow]
   rfl
 
 theorem pairHyp_tupOf (a c : V ≃ₗ[ZMod 2] V) (hca : c ≠ a) (hca2 : c ≠ a ^ 2)

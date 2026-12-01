@@ -126,7 +126,7 @@ theorem ggRC_scalars_pm1 (hJr : GGForkJr) (hPump : GGForkPumpOr)
     intro w
     have h1 : ggLin (p := p) ι (ψ * φ (some j) * ψ⁻¹) = δ * r (some j) * δ⁻¹ := by
       rw [map_mul, map_mul, map_inv, hδ_eq]
-    rw [h1, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hsl, map_sub, map_smul]
+    rw [h1, mul_apply_eq_comp, mul_apply_eq_comp, hsl, map_sub, map_smul]
     simp [αt, ht]
   have hnc : ψ * φ (some j) * ψ⁻¹ * φ (some j') ≠
       φ (some j') * (ψ * φ (some j) * ψ⁻¹) := by

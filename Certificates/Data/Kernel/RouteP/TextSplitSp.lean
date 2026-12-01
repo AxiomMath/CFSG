@@ -23,9 +23,9 @@ theorem splitSL_space (cs : List Char) :
     by_cases hn : cs.length ≤ i
     · have e : i = cs.length := by omega
       subst e
-      rw [if_pos hn, List.drop_length]
+      rw [ite_eq_left hn, List.drop_length]
       simp [splitSp]
-    · rw [if_neg hn]
+    · rw [ite_eq_right hn]
       have hlt : i < cs.length := by omega
       have hd : cs.drop i = cs[i] :: cs.drop (i + 1) := List.drop_eq_getElem_cons hlt
       have hg : cs.getD i 'a' = cs[i] := by
@@ -33,16 +33,16 @@ theorem splitSL_space (cs : List Char) :
       rw [hg, hd]
       by_cases hc : cs[i] = ' '
       · have hb' : (cs[i] == [' '].getD 0 'a') = true := by rw [hc]; rfl
-        rw [if_pos hb', if_pos (by simp), ih (i + 1) (i + 1) _ (Nat.le_refl _) (by omega) (by omega)]
+        rw [ite_eq_left hb', ite_eq_left (by simp), ih (i + 1) (i + 1) _ (Nat.le_refl _) (by omega) (by omega)]
         simp [splitSp, hc, Nat.sub_zero]
       · have hb' : (cs[i] == [' '].getD 0 'a') = false := by
           simp only [List.getD_cons_zero]
           exact beq_false_of_ne hc
-        rw [if_neg (by rw [hb']; exact Bool.false_ne_true), Nat.sub_zero,
+        rw [ite_eq_right (by rw [hb']; exact Bool.false_ne_true), Nat.sub_zero,
           ih b (i + 1) r (by omega) (by omega) (by omega)]
-        simp only [splitSp, if_neg hc]
+        simp only [splitSp, ite_eq_right hc]
         congr 2
-        rw [show i + 1 - b = (i - b) + 1 by omega, List.take_succ, List.getElem?_drop,
+        rw [show i + 1 - b = (i - b) + 1 by omega, List.take_add_one, List.getElem?_drop,
           show b + (i - b) = i by omega, List.getElem?_eq_getElem hlt]
         rfl
 

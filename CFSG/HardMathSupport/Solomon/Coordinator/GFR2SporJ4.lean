@@ -68,11 +68,10 @@ private theorem map_centralizer_mulEquiv_j4 {S M : Type*} [Group S] [Group M] (e
   simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨z, hz, rfl⟩
-    rw [← map_mul, ← map_mul, hz]
+    exact hz.map e.toMonoidHom
   · intro hy
     refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply, hy]
+    simpa using hy.map e.symm.toMonoidHom
 
 private theorem centralizer_facts_of_model_j4 {S G₀ : Type*} [Group S] [Group G₀]
     {H : Subgroup G₀} {c : ↥H} {N : ℕ} (e : S ≃* ↥H)

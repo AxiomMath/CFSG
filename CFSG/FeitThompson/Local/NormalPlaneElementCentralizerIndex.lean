@@ -57,7 +57,7 @@ theorem sup_zpowers_eq_of_notMem [Finite G] (hp : p.Prime) (hB : Nat.card B = p 
 
 theorem mem_centralizer_iff_le_centralizer_singleton {x : G} (B : Subgroup G) :
     x ∈ centralizer (B : Set G) ↔ B ≤ centralizer ({x} : Set G) := by
-  simp only [_root_.IsConcreteLE.le_iff, mem_centralizer_iff, Set.mem_singleton_iff, SetLike.mem_coe]
+  simp only [IsConcreteLE.le_iff, mem_centralizer_iff, Set.mem_singleton_iff, SetLike.mem_coe]
   exact ⟨fun h y hy z hz => hz ▸ (h y hy).symm, fun h y hy => (h hy x rfl).symm⟩
 
 theorem inf_centralizer_singleton_eq_inf_centralizer
@@ -112,9 +112,9 @@ theorem relIndex_inf_centralizer_singleton_le [Finite G] (hp : p.Prime) (hP : Is
     ext x
     rw [mem_stabilizer_iff, hsmul, mem_subgroupOf, Subgroup.mem_inf]
     refine ⟨fun h => ⟨x.2, mem_centralizer_singleton_iff.mpr ?_⟩, fun h => ?_⟩
-    · conv_rhs => rw [← h]
-      group
-    · rw [mem_centralizer_singleton_iff.mp h.2]; group
+    · rw [commute_iff_eq]
+      exact mul_inv_eq_iff_eq_mul.mp h
+    · rw [Commute.eq (mem_centralizer_singleton_iff.mp h.2)]; group
   have horb : orbit ↥P b ⊆ (B : Set G) \ {1} := by
     rintro y ⟨x, hy⟩
     simp only at hy

@@ -131,12 +131,12 @@ theorem le_coe_pow (x : V ≃ₗ[ZMod 5] V) (n : ℕ) (v : V) :
   induction n generalizing v with
   | zero => rfl
   | succ n ih =>
-    rw [pow_succ', pow_succ', LinearEquiv.mul_apply, Module.End.mul_apply, ih]
+    rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, ih]
     rfl
 theorem pow_five_apply (x : V ≃ₗ[ZMod 5] V) (h : x ^ 5 = 1) (v : V) :
     x (x (x (x (x v)))) = v := by
   have := congrArg (fun f : V ≃ₗ[ZMod 5] V => f v) h
-  simpa [pow_succ, LinearEquiv.mul_apply] using this
+  simpa [pow_succ, mul_apply_eq_comp] using this
 
 end J8
 
@@ -147,7 +147,7 @@ theorem kw_pow_apply {V : Type} [AddCommGroup V] [Module (ZMod 5) V]
   induction n generalizing v with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ', Module.End.mul_apply, ih]
+    rw [pow_succ', mul_apply_eq_comp, ih]
     show x (v + n • (x v - v)) = _
     have h1 : x (x v) = 2 • x v - v := by
       have := hphi v
@@ -479,7 +479,7 @@ theorem Cfg3.K_rel (c : Cfg3 G p f z S K₁ K₂ t u H w₁ X₁ Y) {v : G} (hv 
       rw [← map_mul, ← map_inv, ← map_mul, hrel]
     intro vv
     have := congrArg (fun f : QV (RR t X₁) (XB t X₁) ≃ₗ[ZMod 5] QV (RR t X₁) (XB t X₁) => f vv) hrel'
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hww : ∀ vv, QV.actHom nw (QV.actHom nw vv) = -vv := by
     have hrel : nw * nw = nz := by
       apply Subtype.ext
@@ -487,7 +487,7 @@ theorem Cfg3.K_rel (c : Cfg3 G p f z S K₁ K₂ t u H w₁ X₁ Y) {v : G} (hv 
       rw [← pow_two]; exact c.b66.w₁_sq
     intro vv
     have h1 : QV.actHom nw (QV.actHom nw vv) = QV.actHom nz vv := by
-      rw [← LinearEquiv.mul_apply, ← map_mul, hrel]
+      rw [← mul_apply_eq_comp, ← map_mul, hrel]
     rw [h1]
     exact act_neg_all nz (fun r hr => by rw [hnz]; exact c.z_inv_R.1 r hr) vv
   have hw3 : (QV.sub (X := XB t X₁) (X3 v X₁) hA3R).map
@@ -539,7 +539,7 @@ theorem Cfg3.K_rel (c : Cfg3 G p f z S K₁ K₂ t u H w₁ X₁ Y) {v : G} (hv 
       rw [← map_mul, ← map_pow, ← map_mul, hrel]
     intro vv
     have := congrArg (fun f : QV (RR t X₁) (XB t X₁) ≃ₗ[ZMod 5] QV (RR t X₁) (XB t X₁) => f vv) hrel'
-    simp only [LinearEquiv.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [this, le_coe_pow]
   obtain ⟨kh, hkh⟩ := hexp h hh
   obtain ⟨kh3, hkh3⟩ := hexp3 h hh
@@ -561,7 +561,7 @@ theorem Cfg3.K_rel (c : Cfg3 G p f z S K₁ K₂ t u H w₁ X₁ Y) {v : G} (hv 
       rw [← map_mul, ← map_pow, ← map_mul, hrel]
     intro vv
     have := congrArg (fun f : QV (RR t X₁) (XB t X₁) ≃ₗ[ZMod 5] QV (RR t X₁) (XB t X₁) => f vv) hrel'
-    simp only [LinearEquiv.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [this, le_coe_pow]
   have key := K_weight_linear (QV.actHom nx) (QV.actHom nu) (QV.actHom nw) (QV.actHom nh0)
     _ _ _ _ hc hd34 hd56 d3 d4 d5 d6 hxF hx5 huF huF' hux hww hw3 hw4 hgen kx

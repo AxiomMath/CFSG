@@ -200,8 +200,8 @@ theorem thin_four_twentySix_commutator_eq_bot {W : Type*} [CommGroup W] [Finite 
             Subgroup.comap_map_eq_self_of_injective A.subtype_injective]
           exact hBidx
         unfold E3.mQuot
-        rw [h1]
-        simp
+        rw [h1, Nat.padicValNat_def, Nat.Prime.multiplicity_self]
+        norm_num
       have hfix := hAfix _ hB'A hm
       refine s16_LemmaP_step hW hAel (hXn ▸ hXodd) hAX ?_
       intro x hx u hu

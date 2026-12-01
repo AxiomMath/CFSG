@@ -164,6 +164,7 @@ theorem IsDecP.b2_core (S : Setting146 G T M) {PQ : Subgroup G} (hred : IsRedCE 
     rw [hD] at hpos
     unfold mIdx at hpos
     rw [Subgroup.relIndex_self] at hpos
+    rw [Nat.padicValNat_def] at hpos
     simp at hpos
   obtain ⟨ε, ε', k₂, y, sk₂, hyγ, hyγ₁, eU, eB, eDH, eDγ⟩ :=
     h98.exists_symmetric_setup sk (h98.not_Vγ_le_ballStab_of_lt sk hDlt)

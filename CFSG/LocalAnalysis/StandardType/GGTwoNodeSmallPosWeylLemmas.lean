@@ -233,7 +233,7 @@ lemma pww2_sigmaWord_vec (P : Pt) [Fact P.p.Prime] {n : ℕ} (S : List (Vec × V
         simp only [Pt.sigmaWord, List.foldr_cons, List.getElem?_eq_getElem hilt]
       rw [hstep, ← hgetD, ← hσ ⟨i, hi⟩ (P.sigmaWord S w v)]
       rw [pww2_sigmaWord_vec P S hSlen σ hσ w hwt v]
-      simp only [pww2_sigmaProd, LinearEquiv.mul_apply]
+      simp only [pww2_sigmaProd, mul_apply_eq_comp]
 
 lemma pww2_A_M (n : ℕ) (i j : Fin n) (hij : i ≠ j) :
     (CoxeterMatrix.A n).M i j =

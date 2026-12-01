@@ -212,7 +212,7 @@ theorem commute_of_cyclic_normal {G : Type*} [Group G] [Group.IsPerfect G] {H : 
     (IsCyclic.mulAutMulEquiv (G := H)).toMonoidHom.comp (MulAut.conjNormal (H := H))
   have hker : ψ.ker = ⊤ := by
     rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := G)]
-    exact Abelianization.commutator_subset_ker ψ
+    exact Group.Abelianization.commutator_le_ker ψ
   have h1 : ψ g = 1 := (MonoidHom.mem_ker).mp (hker ▸ Subgroup.mem_top g)
   have h2 : MulAut.conjNormal (H := H) g = 1 := by
     apply (IsCyclic.mulAutMulEquiv (G := H)).injective

@@ -141,7 +141,7 @@ theorem commute_of_mem_fixW (hU : IsCompl U (perpOf Q U)) {x g : V ≃ₗ[ZMod 2
   ext v
   obtain ⟨u, hu, w, hw, rfl⟩ :=
     Submodule.mem_sup.mp (hU.sup_eq_top ▸ Submodule.mem_top (x := v))
-  simp only [LinearEquiv.mul_apply, map_add]
+  simp only [mul_apply_eq_comp, map_add]
   rw [hg.2 _ (hxU u hu), hxP w hw, hg.2 u hu, hxP _ (map_mem_perpOf hg hw)]
 
 theorem commutator_commutator_fixW (hU : IsCompl U (perpOf Q U))
@@ -172,7 +172,7 @@ theorem exists_pow_inv_mul_mem_fixW (hU : IsCompl U (perpOf Q U))
     ∃ i : ℕ, (x ^ i)⁻¹ * g ∈ fixW Q U := by
   have hgx' : ∀ v, g (x v) = x (g v) := fun v => by
     have := congrArg (fun f : V ≃ₗ[ZMod 2] V => f v) hgx
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hsub : ∀ v, x v - v ∈ U := by
     intro v
     obtain ⟨u, hu, w, hw, rfl⟩ :=
@@ -246,7 +246,7 @@ theorem exists_pow_inv_mul_mem_fixW (hU : IsCompl U (perpOf Q U))
     have hfix : x (x (x u₀) + x u₀ + u₀) = x (x u₀) + x u₀ + u₀ := by
       have h3 : x (x (x u₀)) = u₀ := by
         have := congrArg (fun f : V ≃ₗ[ZMod 2] V => f u₀) hx3
-        simpa [pow_succ, LinearEquiv.mul_apply] using this
+        simpa [pow_succ, mul_apply_eq_comp] using this
       rw [map_add, map_add, h3]
       abel
     have h0 := hdis _ hmem hfix
@@ -269,15 +269,15 @@ theorem exists_pow_inv_mul_mem_fixW (hU : IsCompl U (perpOf Q U))
       rfl
     · refine ⟨2, ?_⟩
       rw [one_smul, one_smul] at hab
-      rw [← hab, pow_two, LinearEquiv.mul_apply, hx2]
+      rw [← hab, pow_two, mul_apply_eq_comp, hx2]
   have hgUi : ∀ u ∈ U, g u = (x ^ i) u := by
     intro u hu
     obtain ⟨c, d, rfl⟩ := hmemU u hu
     have hcomm : (x ^ i) (x u₀) = x ((x ^ i) u₀) := by
-      rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← pow_succ, ← pow_succ']
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← pow_succ, ← pow_succ']
     rw [map_add, map_smul, map_smul, hgx', hi, map_add, map_smul, map_smul, hcomm]
   refine ⟨i, ⟨mul_mem (inv_mem (pow_mem hxO i)) hgO, fun u hu => ?_⟩⟩
-  rw [LinearEquiv.mul_apply, hgUi u hu]
+  rw [mul_apply_eq_comp, hgUi u hu]
   exact (x ^ i).symm_apply_apply u
 
 theorem commutator_le_commutator_fixW (hQ : (polarBilin Q).Nondegenerate)
@@ -379,8 +379,8 @@ theorem centralizer_decomp_of_plane (hQ : (polarBilin Q).Nondegenerate)
     · exfalso
       have h3 : x (x (x u₀)) = u₀ := by
         have := congrArg (fun f : V ≃ₗ[ZMod 2] V => f u₀) hx3
-        simpa [pow_succ, LinearEquiv.mul_apply] using this
-      have h2 : x (x u₀) = u₀ := by simpa [pow_two, LinearEquiv.mul_apply] using hfu
+        simpa [pow_succ, mul_apply_eq_comp] using this
+      have h2 : x (x u₀) = u₀ := by simpa [pow_two, mul_apply_eq_comp] using hfu
       have : x u₀ = u₀ := by
         have := congrArg x h2
         rw [h3] at this

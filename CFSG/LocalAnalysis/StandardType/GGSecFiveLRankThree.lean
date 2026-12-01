@@ -51,7 +51,7 @@ private lemma natCard_group_fin1_le (M : CoxeterMatrix (Fin 1)) : Nat.card M.Gro
   have htop : Subgroup.zpowers s = ⊤ := by
     rw [Subgroup.zpowers_eq_closure]
     apply le_antisymm le_top
-    rw [← cs.subgroup_closure_range_simple]
+    rw [← cs.subgroupClosure_range_simple]
     apply Subgroup.closure_mono
     rintro x ⟨i, rfl⟩
     fin_cases i
@@ -113,7 +113,7 @@ private lemma natCard_group_fin2_le (M : CoxeterMatrix (Fin 2)) (hlo : 2 ≤ M 0
     · exact ht_mem
   have hPtop : P = ⊤ := by
     apply le_antisymm le_top
-    rw [← cs.submonoid_closure_range_simple]
+    rw [← cs.submonoidClosure_range_simple]
     exact hP
   have hUuniv : U = Set.univ := by
     have := congrArg (fun Q : Submonoid M.Group => (Q : Set M.Group)) hPtop

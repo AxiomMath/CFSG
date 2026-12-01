@@ -139,7 +139,7 @@ theorem le_finrank_of_eigen_orbit
     apply LinearMap.ext
     intro v
     have h := congrArg (fun e : V' ≃ₗ[K'] V' => e v) hT'pow
-    simpa [f, LinearEquiv.pow_apply, Module.End.pow_apply] using h
+    simpa [f, pow_apply_eq_iterate, pow_apply_eq_iterate] using h
   have hNconj : N⁻¹ * T * N = T ^ k := by
     change (ρ n)⁻¹ * ρ t * ρ n = (ρ t) ^ k
     rw [← map_inv, ← map_mul, ← map_mul, hn, ← map_pow]
@@ -151,7 +151,7 @@ theorem le_finrank_of_eigen_orbit
     apply LinearMap.ext
     intro v
     have hv := congrArg (fun L : V' ≃ₗ[K'] V' => L v) hNconj'
-    simpa [e, f, LinearEquiv.conj_apply_apply, Module.End.pow_apply, LinearEquiv.pow_apply]
+    simpa [e, f, LinearEquiv.conj_apply_apply, pow_apply_eq_iterate, pow_apply_eq_iterate]
       using hv
   have : FaithfulSMul K K' :=
     (faithfulSMul_iff_algebraMap_injective K K').mpr (RingHom.injective _)

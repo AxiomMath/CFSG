@@ -277,7 +277,7 @@ theorem qtwoDB19_map_le_dEven (e' : Fin m ≃ ι)
     rw [hsi]
     exact dTau_mem_dEven m _ (OrthTorus.simpleLo_ne_simpleHi (by omega) (e'.symm i))
   have htop : Subgroup.closure (Set.range ((ggCoxeterMatrixD m).reindex e').simple) = ⊤ :=
-    ((ggCoxeterMatrixD m).reindex e').toCoxeterSystem.subgroup_closure_range_simple
+    ((ggCoxeterMatrixD m).reindex e').toCoxeterSystem.subgroupClosure_range_simple
   rw [htop] at hgen
   intro g hg
   obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.mp hg

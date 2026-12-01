@@ -11,14 +11,14 @@ open Subgroup CFSG.ComponentClassification.M12Cover
 theorem map_perfect_eq_bot {K G : Type*} [Group K] [Group G] [Group.IsSolvable G]
     (f : K →* G) {P : Subgroup K} (hP : P ≤ ⁅P, P⁆) : P.map f = ⊥ := by
   obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := G)
-  have key : ∀ k, P.map f ≤ derivedSeries G k := by
+  have key : ∀ k, P.map f ≤ Subgroup.derivedSeries G k := by
     intro k
     induction k with
     | zero => exact le_top
     | succ k ih =>
       calc P.map f ≤ (⁅P, P⁆).map f := Subgroup.map_mono hP
         _ = ⁅P.map f, P.map f⁆ := Subgroup.map_commutator P P f
-        _ ≤ ⁅derivedSeries G k, derivedSeries G k⁆ := Subgroup.commutator_mono ih ih
+        _ ≤ ⁅Subgroup.derivedSeries G k, Subgroup.derivedSeries G k⁆ := Subgroup.commutator_mono ih ih
   exact le_bot_iff.mp (hn ▸ key n)
 
 theorem le_centralizer_of_ncard_conjugatesOf_le_four {K : Type*} [Group K] [Finite K]

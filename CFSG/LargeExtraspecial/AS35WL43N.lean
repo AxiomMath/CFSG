@@ -75,7 +75,7 @@ theorem nineRange_perfect : ⁅nineProj.range, nineProj.range⁆ = nineProj.rang
     Group.IsPerfect.commutator_eq_top
   rw [MonoidHom.range_eq_map, ← map_commutator, htop]
 
-theorem false_of_nineInvolution [Finite (ProjectiveSpecialLinearGroup (Fin 2 × Fin 2) nineBase)]
+theorem false_of_nineInvolution
     (hz : W2Data (ProjectiveSpecialLinearGroup (Fin 2 × Fin 2) nineBase)
       (QuotientGroup.mk' (center (SpecialLinearGroup (Fin 2 × Fin 2) nineBase)) nineInvolution)) :
     False := by
@@ -86,12 +86,12 @@ theorem false_of_nineInvolution [Finite (ProjectiveSpecialLinearGroup (Fin 2 × 
   refine hz.false_of_component H₀ nineProj.range ?_ ?_ ?_ ?_ hs ?_
   · rintro _ ⟨g, hg, rfl⟩
     have hg' : g * T = T * g := mem_centralizer_singleton_iff.1 hg
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hg']
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hg']
   · intro c hc x hx
     obtain ⟨h, rfl⟩ := QuotientGroup.mk'_surjective _ c
     obtain ⟨g, hg, rfl⟩ := hx
     replace hg : g * T = T * g := mem_centralizer_singleton_iff.1 hg
-    rw [mem_centralizer_singleton_iff] at hc
+    rw [mem_centralizer_singleton_iff, commute_iff_eq] at hc
     rw [← map_mul, ← map_mul] at hc
     set κ := (h * T)⁻¹ * (T * h) with hκdef
     have hκ : κ ∈ center (SpecialLinearGroup (Fin 2 × Fin 2) nineBase) :=

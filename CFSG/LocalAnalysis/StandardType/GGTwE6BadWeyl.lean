@@ -225,9 +225,11 @@ theorem ggTwE6Bad_weylOfType_of_rank
     rw [← CoxeterMatrix.toCoxeterSystem_simple, CoxeterSystem.lift_apply_simple]
   have hFrange : F.range = Subgroup.closure (Set.range φ) := by
     rw [MonoidHom.range_eq_map,
-      ← CoxeterMatrix.E₆.toCoxeterSystem.subgroup_closure_range_simple,
+      ← CoxeterMatrix.E₆.toCoxeterSystem.subgroupClosure_range_simple,
       MonoidHom.map_closure, ← Set.range_comp]
     congr 1
+    rw [show (⇑F ∘ CoxeterMatrix.E₆.toCoxeterSystem.simple) = φ from
+      funext fun i => hFsimple i]
   have hFrange' : F.range = ggAutomizer X Bs := hFrange.trans hGen
   let F' : CoxeterMatrix.E₆.Group →* ↥(ggAutomizer X Bs) :=
     F.codRestrict (ggAutomizer X Bs) (by

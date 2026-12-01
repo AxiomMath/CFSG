@@ -240,7 +240,7 @@ theorem inf_centralizer_eq {r₁ : ℕ} {L₁ L₂ : Subgroup (CentralizerBar z)
     Nat.coprime_two_left.mp (pPrimeCore_coprime_card (p := 2) (G := ↥(Cen z)))
   have hzW : zElt z ∈ O22Res ↥(Cen z) := zElt_mem_O22Res hsh hz
   have hzc : ∀ a : ↥(Cen z), zElt z * a = a * zElt z := fun a =>
-    (Subtype.ext (mem_centralizer_singleton_iff.1 a.2)).symm
+    (Subtype.ext (mem_centralizer_singleton_iff.1 a.2).eq).symm
   have hzp : IsPGroup 2 ↥(zpowers (zElt z)) := by
     have hord : orderOf (zElt z) = 2 := by
       rw [← hz, ← Subgroup.orderOf_coe]

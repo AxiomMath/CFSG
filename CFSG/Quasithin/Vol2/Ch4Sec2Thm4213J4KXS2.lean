@@ -166,7 +166,7 @@ theorem odd_core_centralizes {K : Subgroup Γ} (hK : CFSG.IsQuasisimple ↥K)
     have hN : ((CFSG.oddCore Γ ⊓ K).subgroupOf K).Normal := by
       rw [Subgroup.normal_subgroupOf_iff inf_le_right]
       intro h m hh hm
-      exact Subgroup.mem_inf.mpr ⟨Subgroup.Normal.conj_mem hOn h (Subgroup.mem_inf.mp hh).1 m,
+      exact Subgroup.mem_inf.mpr ⟨hOn.conj_mem h (Subgroup.mem_inf.mp hh).1 m,
         K.mul_mem (K.mul_mem hm (Subgroup.mem_inf.mp hh).2) (K.inv_mem hm)⟩
     have hne : (CFSG.oddCore Γ ⊓ K).subgroupOf K ≠ ⊤ := by
       intro htop
@@ -190,7 +190,7 @@ theorem odd_core_centralizes {K : Subgroup Γ} (hK : CFSG.IsQuasisimple ↥K)
     · rw [commutatorElement_def]
       have : o * q * o⁻¹ * q⁻¹ = o * (q * o⁻¹ * q⁻¹) := by group
       rw [this]
-      exact (CFSG.oddCore Γ).mul_mem ho (Subgroup.Normal.conj_mem hOn o⁻¹ ((CFSG.oddCore Γ).inv_mem ho) q)
+      exact (CFSG.oddCore Γ).mul_mem ho (hOn.conj_mem o⁻¹ ((CFSG.oddCore Γ).inv_mem ho) q)
     · rw [commutatorElement_def]
       have : o * q * o⁻¹ * q⁻¹ = (o * q * o⁻¹) * q⁻¹ := rfl
       rw [this]

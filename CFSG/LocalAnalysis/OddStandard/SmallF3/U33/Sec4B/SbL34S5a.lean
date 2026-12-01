@@ -18,18 +18,12 @@ private theorem card_modEq_fixed_perm {α : Type*} [Finite α] (σ : Equiv.Perm 
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Fintype α := Fintype.ofFinite α
-  let f : Function.End α := ⇑σ
-  have hpow : ∀ k : ℕ, f ^ k = (⇑(σ ^ k) : Function.End α) := by
-    intro k
-    induction k with
-    | zero => rfl
-    | succ k ih =>
-      rw [pow_succ, ih, pow_succ]
-      rfl
-  have h := Equiv.Perm.card_fixedPoints_modEq (f := f) (p := 3) (n := 1) (by
-    rw [pow_one, hpow, h3]; rfl)
+  have h := Equiv.Perm.card_fixedPoints_modEq (f := ⇑σ) (p := 3) (n := 1) (by
+    rw [← Equiv.Perm.coe_pow]
+    simp [h3])
   have e : Nat.card α = Fintype.card α := Nat.card_eq_fintype_card
-  have e2 : (Function.fixedPoints σ).ncard = Fintype.card ↑(Function.fixedPoints f) := by
+  have e2 : (Function.fixedPoints σ).ncard =
+      Fintype.card ↑(Function.fixedPoints (⇑σ)) := by
     rw [← Nat.card_coe_set_eq, Nat.card_eq_fintype_card]
   rw [e, e2]
   exact h

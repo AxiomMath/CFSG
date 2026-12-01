@@ -80,7 +80,7 @@ theorem det_eq_one_of_isPerfect {F V K : Type*} [Field F] [AddCommGroup V] [Modu
     [Group K] [Group.IsPerfect K] (ρ : Representation F K V) (k : K) :
     LinearMap.det (ρ k) = 1 := by
   let φ : K →* Fˣ := (Units.map (LinearMap.det : (V →ₗ[F] V) →* F)).comp ρ.asGroupHom
-  have hker : commutator K ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : commutator K ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   rw [Group.IsPerfect.commutator_eq_top] at hker
   have h := hker (Subgroup.mem_top k)
   rw [MonoidHom.mem_ker] at h

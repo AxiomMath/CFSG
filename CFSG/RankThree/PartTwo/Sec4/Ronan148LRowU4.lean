@@ -89,9 +89,9 @@ theorem padicValNat_ordSU4_two_pow {k : ℕ} (hk : 1 ≤ k) :
   have h2 : Odd ((2 ^ k) ^ 3 + 1) := ((Nat.even_pow' (by norm_num)).mpr hq).add_one
   have h3 : Odd ((2 ^ k) ^ 4 - 1) := CFSG.Timmesfeld.Orders.odd_pow_sub_one (by omega) (by norm_num)
   have hodd := (h1.mul h2).mul h3
-  rw [padicValNat.mul (by positivity) hodd.pos.ne',
-    padicValNat.eq_zero_of_not_dvd hodd.not_two_dvd_nat, add_zero, ← pow_mul,
-    padicValNat.prime_pow, mul_comm]
+  rw [Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) hodd.pos.ne',
+    multiplicity_eq_zero_of_not_dvd hodd.not_two_dvd_nat, add_zero, ← pow_mul,
+    Nat.multiplicity_prime_pow, mul_comm]
 
 theorem false_of_su4_cover {k : ℕ} {F : Type} [Field F] (h₀ : UnitaryFieldData 2 k F)
     {G : Type*} [Group G] {C Y : Subgroup G} (eC : C ≃* unitarySU 2 k F 4) (hYC : Y ≤ C)
@@ -238,7 +238,8 @@ theorem false_of_u4OddInner {n : ℕ} (hn : Odd n) {S : Type} [Group S] [Finite 
     exact hρU k
   have hK₂C : K₂ ≤ Subgroup.centralizer {ρ x} := by
     rintro _ ⟨k, hk, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hxK k hk]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+      hxK k hk]
   have hK₂p : ⁅K₂, K₂⁆ = K₂ := by
     rw [hK₂, ← Subgroup.map_commutator, Subgroup.commutator_eq_self]
   have hE₂K : E₂ ≤ K₂ := Subgroup.map_mono hEK

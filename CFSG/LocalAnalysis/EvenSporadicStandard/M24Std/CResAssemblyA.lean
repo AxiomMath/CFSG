@@ -18,8 +18,8 @@ theorem exists_fixed_in_coset {Y : Type*} [Group Y] [Finite Y] (Q : Subgroup Y) 
     intro x hx
     have hx' : g⁻¹ * x ∈ Q := hx
     show g⁻¹ * (z * x * z⁻¹) ∈ Q
-    have h1 : z * (g⁻¹ * x) * z⁻¹ ∈ Q := Normal.conj_mem inferInstance _ hx' z
-    have h2 : g⁻¹ * (z * g * z⁻¹ * g⁻¹) * g⁻¹⁻¹ ∈ Q := Normal.conj_mem inferInstance _ hg g⁻¹
+    have h1 : z * (g⁻¹ * x) * z⁻¹ ∈ Q := Normal.conj_mem _ hx' z
+    have h2 : g⁻¹ * (z * g * z⁻¹ * g⁻¹) * g⁻¹⁻¹ ∈ Q := Normal.conj_mem _ hg g⁻¹
     have e : g⁻¹ * (z * x * z⁻¹) =
         (g⁻¹ * (z * g * z⁻¹ * g⁻¹) * g⁻¹⁻¹) * (z * (g⁻¹ * x) * z⁻¹) := by group
     rw [e]

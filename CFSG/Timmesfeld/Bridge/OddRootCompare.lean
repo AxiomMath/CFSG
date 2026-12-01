@@ -337,7 +337,7 @@ private theorem conjDefect_eq_one_imp_mem_Z
     have htcent : Commute u t :=
       (Subgroup.mem_centralizer_singleton_iff.mp (hS'cent ht)).symm
     exact Subgroup.mem_centralizer_singleton_iff.mpr
-      (by simpa [MulAut.conj_apply] using
+      (by simpa [commute_iff_eq, MulAut.conj_apply] using
         ((hus.mul_right htcent).mul_right hus.inv_right).symm.eq)
   have hgen := compl_sylow_sup h hd hx hdx hpx hC hn₀C hn₀S hsS hs1
   have hCcent : C ≤ Subgroup.centralizer ({u} : Set G) := by

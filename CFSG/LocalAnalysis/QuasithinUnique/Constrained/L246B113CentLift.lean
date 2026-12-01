@@ -101,7 +101,7 @@ theorem centralizes_of_sylowAutTrivial {Ω : Type} [Group Ω] [Finite Ω] {L T :
         calc (a * b)⁻¹ * cx (a * b) = b⁻¹ * (a⁻¹ * cx a) * cx b := by rw [map_mul]; group
           _ = (a⁻¹ * cx a) * b⁻¹ * cx b := by rw [← hca]
           _ = (a⁻¹ * cx a) * (b⁻¹ * cx b) := by group }
-  have hker : commutator ↥L ≤ c.ker := Abelianization.commutator_subset_ker c
+  have hker : commutator ↥L ≤ c.ker := Group.Abelianization.commutator_le_ker c
   have hall : ∀ l : ↥L, cx l = l := by
     intro l
     have hl : l ∈ c.ker := hker (by rw [hperf.commutator_eq_top]; trivial)

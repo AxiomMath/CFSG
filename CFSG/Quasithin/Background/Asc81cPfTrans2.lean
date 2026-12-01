@@ -29,8 +29,10 @@ theorem rkIdx_fixV_eq (hW : ∀ w : W, w ^ 2 = 1) {X : Subgroup (MulAut W)}
     (hX : Odd (Nat.card X)) : rkIdx (fixV X) = rk (commSub (⊤ : Subgroup W) X) := by
   have h1 := rk_add_rkIdx (fixV X)
   have h2 : rk (fixV X) + rk (commSub (⊤ : Subgroup W) X) = rk W := by
-    unfold rk
-    rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', card_fixV_mul_card_commSub hW hX]
+    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+    simp only [rk, Nat.padicValNat_def]
+    rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne',
+      card_fixV_mul_card_commSub hW hX]
   omega
 
 omit [Finite W] in

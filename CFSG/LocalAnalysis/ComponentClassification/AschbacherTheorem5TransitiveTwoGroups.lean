@@ -85,8 +85,8 @@ theorem exists_embedding {R : Subgroup X} (e : R ≃* D) :
 
 theorem isCyclic_of_isCyclic_comap {f : D →* X} {P : Subgroup X} (hP : P ≤ f.range)
     (h : IsCyclic (P.comap f)) : IsCyclic P := by
-  obtain ⟨d, hd⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top (P.comap f)).1 h
-  refine (Subgroup.isCyclic_iff_exists_zpowers_eq_top P).2 ⟨f d, ?_⟩
+  obtain ⟨d, hd⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq (P.comap f)).1 h
+  refine (Subgroup.isCyclic_iff_exists_zpowers_eq P).2 ⟨f d, ?_⟩
   rw [← MonoidHom.map_zpowers, hd, Subgroup.map_comap_eq_self hP]
 
 theorem normal_comap {f : D →* X} {P : Subgroup X} (hP : (P.subgroupOf f.range).Normal) :
@@ -146,13 +146,13 @@ theorem mem_centralizer_sr_iff (i : ZMod (2 * m)) (g : DihedralGroup (2 * m)) :
   rw [Subgroup.mem_centralizer_singleton_iff]
   cases g with
   | r j =>
-    rw [r_mul_sr, sr_mul_r, sr.injEq]
+    rw [Commute, SemiconjBy, r_mul_sr, sr_mul_r, sr.injEq]
     have h : i - j = i + j ↔ 2 * j = 0 :=
       ⟨fun h => by linear_combination -h, fun h => by linear_combination -h⟩
     rw [h, CFSG.GroupTheory.two_mul_eq_zero_iff_zmod]
     simp only [r.injEq, reduceCtorEq, or_false]
   | sr j =>
-    rw [sr_mul_sr, sr_mul_sr, r.injEq]
+    rw [Commute, SemiconjBy, sr_mul_sr, sr_mul_sr, r.injEq]
     have h : i - j = j - i ↔ 2 * (j - i) = 0 :=
       ⟨fun h => by linear_combination -h, fun h => by linear_combination -h⟩
     rw [h, CFSG.GroupTheory.two_mul_eq_zero_iff_zmod, sub_eq_zero, sub_eq_iff_eq_add,
@@ -475,6 +475,8 @@ theorem not_normalizer_le_centralizer {G : Type*} [Group G] [Finite G] [Group.Is
     ⟨⟨fun x y => Subtype.ext (Subtype.ext (hNC (Subgroup.le_normalizer y.1.2) x.1 x.1.2))⟩⟩
   have : Group.IsPerfect (MonoidHom.transferSylow Q hNC).range :=
     Group.IsPerfect.range (MonoidHom.transferSylow Q hNC)
+  have : Subsingleton (MonoidHom.transferSylow Q hNC).range :=
+    Group.IsPerfect.subsingleton_of_isMulCommutative
   have hker : (MonoidHom.transferSylow Q hNC).ker = ⊤ := by
     refine eq_top_iff.2 fun g _ => (MonoidHom.mem_ker).2 ?_
     exact congrArg Subtype.val

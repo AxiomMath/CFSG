@@ -633,7 +633,7 @@ theorem T2 (Q : Subgroup P8) (hA : Q ≤ A8s) (hP : IsPGroup 2 Q)
     intro g hg
     rw [hQ'] at hg
     obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.1 hg
-    exact Subgroup.Normal.conj_mem hN y (hA hy) nn
+    exact hN.conj_mem y (hA hy) nn
   have hP' : IsPGroup 2 Q' := by
     rw [hQ']
     exact hP.map phi
@@ -1149,10 +1149,12 @@ theorem core_Y (Y : Subgroup P8) (hYA : Y ≤ A8s) (hY2 : IsPGroup 2 Y)
   have hdd : dd ∈ Subgroup.normalizer (Y : Set P8) := hEY dd_mem_Eo
   have hm1 : Y ⊓ Subgroup.centralizer ({cc * dd} : Set P8) = ⊥ :=
     R_bot hYA hY2 hcc hdd (by decide) (by decide)
-      (card_dvd_two Y hYA hY2 _ card_cent_m1 (Subgroup.mem_centralizer_singleton_iff.2 (by decide)))
+      (card_dvd_two Y hYA hY2 _ card_cent_m1
+        (Subgroup.mem_centralizer_singleton_iff.2 (by rw [commute_iff_eq]; decide)))
   have hm2 : Y ⊓ Subgroup.centralizer ({cc * (dd * dd)} : Set P8) = ⊥ :=
     R_bot hYA hY2 hcc hdd (by decide) (by decide)
-      (card_dvd_two Y hYA hY2 _ card_cent_m2 (Subgroup.mem_centralizer_singleton_iff.2 (by decide)))
+      (card_dvd_two Y hYA hY2 _ card_cent_m2
+        (Subgroup.mem_centralizer_singleton_iff.2 (by rw [commute_iff_eq]; decide)))
   have hsup := Y_sup Y hY2 hEY hm1 hm2
   have hA1 : Y ⊓ Subgroup.centralizer ({cc} : Set P8) ≤ A8s := inf_le_left.trans hYA
   have hA2 : Y ⊓ Subgroup.centralizer ({dd} : Set P8) ≤ A8s := inf_le_left.trans hYA

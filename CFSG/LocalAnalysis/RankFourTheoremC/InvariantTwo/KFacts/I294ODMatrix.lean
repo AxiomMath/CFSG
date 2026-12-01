@@ -15,7 +15,7 @@ open Polynomial Matrix
 theorem minpoly_eq_of_pow_eq {K A : Type*} [Field K] [Ring A] [Algebra K A] [Nontrivial A]
     {p : ℕ} (hp : p.Prime) {ζ : K} (hζ : ∀ b : K, b ^ p ≠ ζ) {M : A}
     (hM : M ^ p = algebraMap K A ζ) : minpoly K M = X ^ p - C ζ := by
-  refine (minpoly.eq_of_irreducible_of_monic (X_pow_sub_C_irreducible_of_prime hp hζ) ?_
+  refine (minpoly.eq_of_irreducible_of_monic (irreducible_X_pow_sub_C_of_prime hp hζ) ?_
     (monic_X_pow_sub_C ζ hp.ne_zero)).symm
   simp only [map_sub, map_pow, aeval_X, aeval_C, hM, sub_self]
 

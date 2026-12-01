@@ -88,7 +88,7 @@ theorem exists_t1_sl2_frame (hp2 : p ≠ 2) {K : Type} [Field K] [Finite K] [Alg
     intro A B h
     ext i j
     have h1 := congrArg (fun X : SL2 L => (X : Matrix (Fin 2) (Fin 2) L) i j) h
-    simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply] at h1
+    simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply] at h1
     exact (algebraMap K L).injective h1
   have hPinj : Function.Injective (conjSL Pm) := fun A B h => by
     have h1 := congrArg (conjSL Pm⁻¹) h

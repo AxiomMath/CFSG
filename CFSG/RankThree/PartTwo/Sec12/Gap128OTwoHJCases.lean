@@ -95,12 +95,12 @@ theorem false_of_central_involution {Y : Type} [Group Y]
   set Z := ρ z with hZ
   set S := ρ s with hS
   have hZZ : ∀ v, Z (Z v) = v := fun v => by
-    rw [← Module.End.mul_apply, hZ, ← map_mul, ← pow_two, hz2, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hZ, ← map_mul, ← pow_two, hz2, map_one, one_apply_eq_self]
   have hSS : ∀ v, S (S v) = v := fun v => by
-    rw [← Module.End.mul_apply, hS, ← map_mul, ← pow_two, hs2, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hS, ← map_mul, ← pow_two, hs2, map_one, one_apply_eq_self]
   have hzs : s * z = z * s := hzc s hsL
   have hZS : ∀ v, Z (S v) = S (Z v) := fun v => by
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, hZ, hS, ← map_mul, ← map_mul, hzs]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, hZ, hS, ← map_mul, ← map_mul, hzs]
   have hzinv : z⁻¹ = z := inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hz2)
   have hzs1 : z * s ≠ 1 := fun h => hsz ((eq_inv_of_mul_eq_one_right h).trans hzinv)
   have hzs2 : (z * s) ^ 2 = 1 := by
@@ -125,7 +125,7 @@ theorem false_of_central_involution {Y : Type} [Group Y]
     rw [halves S u]
     refine Submodule.add_mem_sup (Submodule.smul_mem _ _ ?_) (Submodule.smul_mem _ _ ?_)
     · rw [Module.End.mem_eigenspace_iff, one_smul, map_add, hSS, add_comm]
-    · rw [Module.End.mem_eigenspace_iff, one_smul, map_mul, Module.End.mul_apply, ← hZ, ← hS,
+    · rw [Module.End.mem_eigenspace_iff, one_smul, map_mul, mul_apply_eq_comp, ← hZ, ← hS,
         map_sub, hSS, map_sub, hZS, hu', map_neg]
       abel
   have hdimUm : Module.finrank (ZMod p) Um ≤ 4 := by
@@ -138,7 +138,7 @@ theorem false_of_central_involution {Y : Type} [Group Y]
   set ρL := ρ.comp L.subtype with hρL
   have hcomm : ∀ g : L, ∀ v, ρL g (Z v) = Z (ρL g v) := fun g v => by
     change ρ g (ρ z v) = ρ z (ρ g v)
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, hzc g g.2]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, hzc g g.2]
   have invUp : ∀ g : L, ∀ u ∈ Up, ρL g u ∈ Up := fun g u hu => by
     rw [memUp] at hu ⊢
     rw [← hcomm, hu]
@@ -154,7 +154,7 @@ theorem false_of_central_involution {Y : Type} [Group Y]
     refine LinearMap.ext fun v => ?_
     have e1 : ρ (L.subtype g) (v + Z v) = v + Z v := tUp g _ (hp' v)
     have e2 : ρ (L.subtype g) (v - Z v) = v - Z v := tUm g _ (hm' v)
-    rw [Module.End.one_apply, halves Z v, map_add, map_smul, map_smul, e1, e2]
+    rw [one_apply_eq_self, halves Z v, map_add, map_smul, map_smul, e1, e2]
   obtain ⟨y, hy⟩ := exists_ne (1 : NativeSporadic.J2)
   obtain ⟨g, rfl⟩ := hL y
   exact hy (htriv g)

@@ -20,7 +20,7 @@ theorem exists_lt_pow_eq_of_pow_eq_one {r : ℕ} (hr : 0 < r) {ω z : ℂ} (hω 
   have hωr : ω ^ r = 1 := hω ▸ pow_orderOf_eq_one ω
   set f : ℂ[X] := X ^ r - C 1 with hf
   have hfne : f ≠ 0 := X_pow_sub_C_ne_zero hr 1
-  have hfdeg : f.natDegree = r := natDegree_X_pow_sub_C
+  have hfdeg : f.natDegree = r := by rw [hf]; exact natDegree_X_pow_sub_C 1
   have hinj : Set.InjOn (fun n : ℕ => ω ^ n) (Set.Iio r) := by
     rw [← hω]; exact pow_injOn_Iio_orderOf
   set S : Finset ℂ := insert z ((Finset.range r).image (fun n => ω ^ n)) with hS

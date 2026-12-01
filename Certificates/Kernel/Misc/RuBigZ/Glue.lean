@@ -464,7 +464,7 @@ theorem conj64_distinctK {i j : Nat} (hi : i < 20) (hj : j < 20) (hij : i ≠ j)
   have hin := inSp_of_mem p64 ebasisK.2.1
     (ptR_comp hcj.2 (ptR_comp hci.1 (ptR_comp (p64 k hk) (ptR_comp hci.2 hcj.1)))) hy
   split_ifs at h with hin'
-  all_goals exact hin' hin
+  exact hin' hin
 
 theorem ns_memP : ∀ g ∈ [ruNs0, ruNs1], g ∈ ruP := by
   intro g hg

@@ -80,7 +80,7 @@ theorem gradedBasis_apply {J : Set (Fin τ.rank)} {d : ℤ} (hd : d ≠ 0)
   map_mul' := by
     intro g h
     ext x
-    simp [LinearMap.restrict_apply, Module.End.mul_apply]
+    simp [LinearMap.restrict_apply]
 
 theorem coe_gradedRestrictHom (J : Set (Fin τ.rank)) (d : ℤ)
     (g : ↥(parabolicLevi τ K J)) (x : parabolicGraded τ K J d) :

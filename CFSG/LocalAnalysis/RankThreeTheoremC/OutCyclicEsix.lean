@@ -44,7 +44,7 @@ theorem torusElt_mul_apply_single (i j k : Fin τ.rank) (a b : ℕ) (ζ : Kˣ) :
       (((ζ ^ a) ^ τ.cartan i k * (ζ ^ b) ^ τ.cartan j k : Kˣ) : K) •
         rootVec τ K (Pi.single k 1) := by
   have hr : IsRoot τ (Pi.single k (1 : ℤ)) := isRoot_single τ k
-  rw [Units.val_mul, Module.End.mul_apply, torusElt_rootVec j (ζ ^ b) hr, map_smul,
+  rw [Units.val_mul, mul_apply_eq_comp, torusElt_rootVec j (ζ ^ b) hr, map_smul,
     torusElt_rootVec i (ζ ^ a) hr, smul_smul, sum_cartan_single, sum_cartan_single]
   congr 1
   rw [mul_comm]
@@ -70,7 +70,7 @@ theorem exists_nine_adjointGroup {i j : Fin τ.rank}
       simpa [torusElt_pow_eq] using this
     have hi := torusElt_mul_apply_single (K := K) i j i a b ζ
     have hj := torusElt_mul_apply_single (K := K) i j j a b ζ
-    rw [h', Units.val_one, Module.End.one_apply] at hi hj
+    rw [h', Units.val_one, one_apply_eq_self] at hi hj
     have hi1 := rootVec_single_ne i _ hi.symm
     have hj1 := rootVec_single_ne j _ hj.symm
     rw [Tag.cartan_self, hij0] at hi1

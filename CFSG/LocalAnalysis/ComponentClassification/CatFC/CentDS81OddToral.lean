@@ -8,8 +8,6 @@ namespace CFSG.ComponentClassification.CatFC.DS81
 
 open Subgroup CFSG CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
-set_option linter.unusedSectionVars false
-
 theorem isSolvable_pi_of_finite {ι : Type*} [Finite ι] {H : ι → Type*} [∀ i, Group (H i)]
     [∀ i, Group.IsSolvable (H i)] : Group.IsSolvable (∀ i, H i) := by
   classical
@@ -20,15 +18,15 @@ theorem isSolvable_pi_of_finite {ι : Type*} [Finite ι] {H : ι → Type*} [∀
   intro g hg
   rw [Subgroup.mem_bot]
   funext i
-  have h1 : (Pi.evalMonoidHom H i) g ∈ derivedSeries (H i) (Finset.univ.sup n) := by
-    have := map_derivedSeries_le_derivedSeries (Pi.evalMonoidHom H i) (Finset.univ.sup n)
+  have h1 : (Pi.evalMonoidHom H i) g ∈ Subgroup.derivedSeries (H i) (Finset.univ.sup n) := by
+    have := Subgroup.map_derivedSeries_le_derivedSeries (Pi.evalMonoidHom H i) (Finset.univ.sup n)
     exact this ⟨g, hg, rfl⟩
-  have h2 : derivedSeries (H i) (Finset.univ.sup n) ≤ derivedSeries (H i) (n i) :=
-    derivedSeries_antitone (H i) (Finset.le_sup (Finset.mem_univ i))
+  have h2 : Subgroup.derivedSeries (H i) (Finset.univ.sup n) ≤
+      Subgroup.derivedSeries (H i) (n i) :=
+    Subgroup.derivedSeries_antitone (H i) (Finset.le_sup (Finset.mem_univ i))
   have h3 := h2 h1
   rw [hn i, Subgroup.mem_bot] at h3
   exact h3
-
 
 theorem hasCompOrSolv_toralCentralizer (τ : Tag) {K : Type} [Field K] [Finite K]
     (hK : ringChar K ≠ 2) (b : Fin τ.rank → Kˣ) (hb : ∀ i, b i = 1 ∨ b i = -1) :
@@ -48,10 +46,12 @@ theorem hasCompOrSolv_toralCentralizer (τ : Tag) {K : Type} [Field K] [Finite K
     have : ∀ i, Group.IsSolvable (componentRootSpan K χ i) := hall
     have : Group.IsSolvable (∀ i : KernelComponent χ, componentRootSpan K χ i) :=
       isSolvable_pi_of_finite
-    have hS' : Group.IsSolvable (rootSpan τ K (kernelRoots χ)) := Group.isSolvable_of_surjective hμs
+    have hS' : Group.IsSolvable (rootSpan τ K (kernelRoots χ)) :=
+      Group.isSolvable_of_surjective hμs
     have hS : Group.IsSolvable (rootSpan τ K (rootCharKernel b)) := by
       rw [hker]; exact hS'
-    have : Group.IsSolvable ((rootSpan τ K (rootCharKernel b)).subgroupOf (toralCentralizer τ K b)) :=
+    have hSsub : Group.IsSolvable
+        ((rootSpan τ K (rootCharKernel b)).subgroupOf (toralCentralizer τ K b)) :=
       Group.isSolvable_of_surjective (f := (Subgroup.subgroupOfEquivOfLe hSle).symm.toMonoidHom)
         (Subgroup.subgroupOfEquivOfLe hSle).symm.surjective
     have := hquot

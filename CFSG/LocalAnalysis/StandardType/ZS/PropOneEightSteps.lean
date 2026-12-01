@@ -147,7 +147,7 @@ private def invariantSubgroup (Y : Submodule (ZMod p) U) :
     rintro x z ⟨hx1, hx2⟩ ⟨hz1, hz2⟩
     refine ⟨fun y hy => hx1 (z y) (hz1 y hy), fun y hy => ?_⟩
     have hmul : (x * z)⁻¹ y = z⁻¹ (x⁻¹ y) := by
-      rw [mul_inv_rev, LinearEquiv.mul_apply]
+      rw [mul_inv_rev, mul_apply_eq_comp]
     rw [hmul]
     exact hz2 (x⁻¹ y) (hx2 y hy)
   inv_mem' := by
@@ -344,7 +344,7 @@ private theorem conj_not_mem_centralizer_D_lt
     rw [map_sub]
     have heq : a (h w) - a w = (MulAut.conj a h) (a w) - a w := by
       rw [MulAut.conj_apply]
-      simp [LinearEquiv.mul_apply]
+      simp [mul_apply_eq_comp]
     rw [heq]
     exact hgen
   exact hle hv
@@ -392,7 +392,7 @@ private theorem conj_not_mem_centralizer_hfix_refl (hp : p ≠ 2)
     obtain ⟨v, rfl⟩ := hu
     have hru : r (b v) = b (r v) := by
       have h := congrArg (fun e : U ≃ₗ[ZMod p] U => e v) hrb
-      simpa [LinearEquiv.mul_apply] using h.symm
+      simpa [mul_apply_eq_comp] using h.symm
     show r (b v - v) ∈ HardMathSupport.Kantor79.movedSpace b
     rw [map_sub, hru]
     exact ⟨r v, rfl⟩
@@ -412,7 +412,7 @@ private theorem conj_not_mem_centralizer_hDfix {b : U ≃ₗ[ZMod p] U}
   | one => intro w hw; rfl
   | mul x y hx hy ihx ihy =>
       intro w hw
-      rw [LinearEquiv.mul_apply, ihy w hw, ihx w hw]
+      rw [mul_apply_eq_comp, ihy w hw, ihx w hw]
   | inv x hx ihx =>
       intro w hw
       calc x⁻¹ w = x⁻¹ (x w) := by rw [ihx w hw]
@@ -453,7 +453,7 @@ private theorem conj_not_mem_centralizer_hVbleVcF (hS : LemmaOneSixSetting F H a
     · exact hfix_H g hgH w hw
   · rfl
   · rintro x y hx hy ihx ihy
-    rw [LinearEquiv.mul_apply, ihy, ihx]
+    rw [mul_apply_eq_comp, ihy, ihx]
   · rintro x hx ihx
     calc x⁻¹ w = x⁻¹ (x w) := by rw [ihx]
       _ = w := LinearEquiv.symm_apply_apply x w

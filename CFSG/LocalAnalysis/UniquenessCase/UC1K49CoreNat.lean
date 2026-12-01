@@ -921,6 +921,7 @@ private theorem mem_centralizer_zpowers_iff' {x g : G} :
     g ∈ Subgroup.centralizer (Subgroup.zpowers x : Set G) ↔ g * x = x * g := by
   rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure,
     Subgroup.mem_centralizer_singleton_iff]
+  exact Iff.rfl
 
 omit [Finite G] in
 private theorem Ctx49.mem_centralizer_X_iff (c : Ctx49 H X L Q I N M x V) {g : G} :

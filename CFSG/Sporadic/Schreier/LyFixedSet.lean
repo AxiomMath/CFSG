@@ -19,8 +19,8 @@ theorem xPt_of_lt {n : ℕ} (hn : n < 8835156) : xPt n = ⟨n, hn⟩ := Fin.ext 
 
 @[expose] def fixedList : List (Fin 8835156) := fixedIdx.toList.map xPt
 
-theorem evalWord_eq_wordG [LySeed]
-    (g : ℕ → J) (w : List ℤ) : evalWord g w = wordG (letterVal g) w :=
+theorem evalWord_eq_wordG (hLySeed : LySeed)
+    (g : ℕ → J hLySeed) (w : List ℤ) : evalWord g w = wordG (letterVal g) w :=
   rfl
 
 theorem fixedMask_spec (n : ℕ) (xs : Array ℕ) (hxs : ∀ x ∈ xs.toList, x < n) {i : ℕ}

@@ -201,7 +201,7 @@ theorem lemma21_caseD {K R T Y : Subgroup G} {g : G} (hK : TightlyEmbedded K)
     have hUC : (R.subgroupOf Y).map ψ ≤
         centralizer ({ψ ⟨r, hr⟩} : Set PSL(2, GaloisField 2 n)) := by
       rintro _ ⟨ρ, hρ, rfl⟩
-      rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
       apply Subtype.ext
       have h := congrArg Subtype.val
@@ -253,7 +253,7 @@ theorem lemma21_caseD {K R T Y : Subgroup G} {g : G} (hK : TightlyEmbedded K)
             _ = w * (r * z) * w⁻¹ := by group
         simpa using this
       have hzC : ψ ⟨z, hzY⟩ ∈ centralizer ({ψ ⟨r, hrY⟩} : Set PSL(2, GaloisField 2 n)) := by
-        rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+        rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
         congr 1
         exact Subtype.ext hzr
       rw [hU r hrR hr1 hrY] at hzC

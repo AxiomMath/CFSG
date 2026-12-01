@@ -842,7 +842,7 @@ theorem mat_leviHom (g : centralizer ({twoCentralElt n p q a b} : Set (StatedSp 
 
 theorem leviHom_mem_centralizer (g : centralizer ({twoCentralElt n p q a b} : Set (StatedSp n K))) :
     leviHom hpq a hb g ∈ centralizer ({twoCentralElt n p q a b} : Set (StatedSp n K)) := by
-  rw [mem_centralizer_singleton_iff, commute_twoCentralElt_iff, mat_leviHom]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, commute_twoCentralElt_iff, mat_leviHom]
   exact leviPart_commute hpq ((commute_twoCentralElt_iff a b).1
     (mem_centralizer_singleton_iff.1 g.2))
 

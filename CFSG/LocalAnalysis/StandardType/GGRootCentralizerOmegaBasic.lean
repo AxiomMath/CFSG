@@ -65,7 +65,7 @@ theorem reflect_mul_reflect_comm {a b : V} (hab : polar Q a b = 0) :
   by_cases hb : Q b = 0
   · rw [reflect_of_map_eq_zero hb, one_mul, mul_one]
   refine LinearEquiv.ext fun x => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, reflect_apply ha, reflect_apply hb,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, reflect_apply ha, reflect_apply hb,
     reflect_apply ha, reflect_apply hb, polar_sub_right, polar_sub_right, polar_smul_right_eq,
     polar_smul_right_eq, hab, polar_comm Q b a, hab, mul_zero, mul_zero, sub_zero, sub_zero]
   abel
@@ -197,8 +197,8 @@ theorem exists_extend_of_mem_elementaryGroup {W : Submodule K V} {g' : W ≃ₗ[
     obtain ⟨g, hg, hgx, hgz⟩ := iha
     obtain ⟨h, hh, hhx, hhz⟩ := ihb
     refine ⟨g * h, mul_mem hg hh, fun x => ?_, fun z hz => ?_⟩
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hhx, hgx]
-    · rw [LinearEquiv.mul_apply, hhz z hz, hgz z hz]
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, hhx, hgx]
+    · rw [mul_apply_eq_comp, hhz z hz, hgz z hz]
   | inv a _ iha =>
     obtain ⟨g, hg, hgx, hgz⟩ := iha
     refine ⟨g⁻¹, inv_mem hg, fun x => ?_, fun z hz => ?_⟩
@@ -231,8 +231,8 @@ theorem exists_extend_of_mem_closure {W : Submodule K V} {g' : W ≃ₗ[K] W}
     obtain ⟨g, hg, hgx, hgz⟩ := iha
     obtain ⟨h, hh, hhx, hhz⟩ := ihb
     refine ⟨g * h, mul_mem hg hh, fun x => ?_, fun z hz => ?_⟩
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hhx, hgx]
-    · rw [LinearEquiv.mul_apply, hhz z hz, hgz z hz]
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, hhx, hgx]
+    · rw [mul_apply_eq_comp, hhz z hz, hgz z hz]
   | inv a _ iha =>
     obtain ⟨g, hg, hgx, hgz⟩ := iha
     refine ⟨g⁻¹, inv_mem hg, fun x => ?_, fun z hz => ?_⟩

@@ -298,8 +298,10 @@ theorem exists_isExt_stdGroup_fixDim :
 
 theorem sylowThree_card_factorization :
     (Nat.card Rgrp).factorization 3 = 9 := by
-  rw [card_stdGroup, Nat.factorization_def _ Nat.prime_three]
-  decide +kernel
+  have hfac : (76532479683774853939200 : ℕ) = 3 ^ 9 * 3888252790924902400 := by norm_num
+  rw [card_stdGroup, hfac, Nat.factorization_mul (by norm_num) (by norm_num),
+    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.add_apply, Finsupp.single_eq_same,
+    Nat.factorization_eq_zero_of_not_dvd (by decide), add_zero]
 
 theorem exists_sylow_isExt_fixDim :
     ∃ (P : Sylow 3 Rgrp) (E : Subgroup P) (ι : E ≃* Multiplicative E5) (ρ : P →* GL5),

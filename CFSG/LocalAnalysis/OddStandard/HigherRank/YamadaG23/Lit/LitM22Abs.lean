@@ -27,10 +27,10 @@ theorem lit_mem_iff_of_simple {G : Type} [Group G] [Finite G] {M : Subgroup G} [
         exact congrArg Subtype.val hx
       have hcomm : ∀ x ∈ M', ∀ m ∈ M, m * x = x * m := by
         intro x hx m hm
-        have h1 : x * m * x⁻¹ * m⁻¹ ∈ M := M.mul_mem (Normal.conj_mem inferInstance m hm x)
-          (M.inv_mem hm)
+        have h1 : x * m * x⁻¹ * m⁻¹ ∈ M :=
+          M.mul_mem ((inferInstance : M.Normal).conj_mem m hm x) (M.inv_mem hm)
         have h2 : x * (m * x⁻¹ * m⁻¹) ∈ M' :=
-          M'.mul_mem hx (Normal.conj_mem inferInstance x⁻¹ (M'.inv_mem hx) m)
+          M'.mul_mem hx ((inferInstance : M'.Normal).conj_mem x⁻¹ (M'.inv_mem hx) m)
         have h3 : x * m * x⁻¹ * m⁻¹ = 1 := hinf _ h1 (by simpa [mul_assoc] using h2)
         have h4 : x * m = m * x := by
           calc x * m = (x * m * x⁻¹ * m⁻¹) * (m * x) := by group
@@ -64,7 +64,7 @@ theorem lit_restrict_one {G : Type} [Group G] {M : Subgroup G} [M.Normal]
   intro g
   have hcomm : ∀ m ∈ M, m * (g⁻¹ * σ g) = (g⁻¹ * σ g) * m := by
     intro m hm
-    have hgm : g * m * g⁻¹ ∈ M := Normal.conj_mem inferInstance m hm g
+    have hgm : g * m * g⁻¹ ∈ M := (inferInstance : M.Normal).conj_mem m hm g
     have h2 := hfix _ hgm
     rw [map_mul, map_mul, map_inv, hfix m hm] at h2
     calc m * (g⁻¹ * σ g) = g⁻¹ * (g * m * g⁻¹) * σ g := by group

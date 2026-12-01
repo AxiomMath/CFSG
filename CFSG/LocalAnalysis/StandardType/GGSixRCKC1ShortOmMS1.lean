@@ -25,7 +25,7 @@ noncomputable def rckSOmM1_N (Q : QuadraticForm K V) (e w : V) : V →ₗ[K] V :
 
 private theorem rckSOmM1_N_apply (e w x : V) :
     rckSOmM1_N Q e w x = polar Q x e • w - (polar Q x w + Q w * polar Q x e) • e := by
-  simp only [rckSOmM1_N, LinearMap.sub_apply, Module.End.one_apply, eichlerLin_apply]
+  simp only [rckSOmM1_N, LinearMap.sub_apply, one_apply_eq_self, eichlerLin_apply]
   abel
 
 theorem rckSOmM1_N_apply' [CharP K 2] (e w x : V) :

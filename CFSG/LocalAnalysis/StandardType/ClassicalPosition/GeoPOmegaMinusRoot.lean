@@ -45,7 +45,7 @@ theorem exists_conj_rootGroup_eq_siegelGroup_POmegaMinus (n : ℕ) {F : Type} [F
   obtain ⟨γ, hγ, hmax⟩ :=
     exists_maxHeight (D := Spin.Twisted.minusDatum n hirr) (show 0 < n - 1 by omega)
   have hlong : GGLongRoot (Spin.Twisted.minusDatum n hirr) γ :=
-    ⟨1, γ, hγ, hmax, by rw [map_one, Module.End.one_apply]⟩
+    ⟨1, γ, hγ, hmax, by rw [map_one, one_apply_eq_self]⟩
   obtain ⟨i, j, hij, s, t, hst⟩ :=
     RootCentOmega.exists_long_of_ggLongRoot_minus hirr hn hlong
   let Fr : Spin.HypFrame Q (n - 1) := (Spin.Twisted.minusFrame n bq cq).toHypFrame

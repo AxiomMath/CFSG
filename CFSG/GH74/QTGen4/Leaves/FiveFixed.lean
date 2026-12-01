@@ -114,7 +114,7 @@ theorem exists_five_acting {G : Type} [Group G] [Finite G] (K W : Subgroup G)
         = (g : G) * (((g : G)⁻¹ * w * g) * c) * (g : G)⁻¹ := by group
       _ = (g : G) * (c * ((g : G)⁻¹ * w * g)) * (g : G)⁻¹ := by rw [hcw]
       _ = ((g : G) * c * (g : G)⁻¹) * w := by group
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hmapn : (C.map φ).Normal := Subgroup.Normal.map hCn φ hφ
   rcases (IsSimpleGroup.eq_bot_or_eq_top_of_normal (C.map φ)) with hbot | htop
   swap

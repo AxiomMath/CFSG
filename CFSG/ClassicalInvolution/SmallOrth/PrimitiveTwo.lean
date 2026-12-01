@@ -69,11 +69,11 @@ theorem exists_fix_apply_eq_smul_of_polar_eq_zero (hQ : (polarBilin Q).Nondegene
   · have h1 : (eichler Q P₁.e vy)⁻¹ P₁.e = P₁.e := by
       apply (eichler Q P₁.e vy).injective
       rw [LinearEquiv.apply_inv_apply', eichler_apply_self]
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, eichler_apply_self, hge, h1]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, eichler_apply_self, hge, h1]
   · have h1 : (eichler Q P₁.e vy)⁻¹ wy = y := by
       apply (eichler Q P₁.e vy).injective
       rw [LinearEquiv.apply_inv_apply', hyw]
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hxw, hgw, map_smul, h1]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hxw, hgw, map_smul, h1]
 
 theorem e₂_ne (h₁₂ : P₁.Orth P₂) : ∀ c : K, P₂.e ≠ c • P₁.e := by
   intro c hc

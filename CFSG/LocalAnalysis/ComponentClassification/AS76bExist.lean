@@ -323,7 +323,7 @@ theorem exists_even_overlap {A : Subgroup G} (hA : standardComponentIsStandard A
   have hodd : CFSG.ComponentClassification.AschbacherTightEmbedding.OddNormalizerOverlaps K := by
     intro g hg
     rw [hNK] at hg ⊢
-    exact Nat.not_even_iff_odd.mp (hcon g hg)
+    exact hcon g hg
   obtain ⟨E, hEK, hE, hE4⟩ := exists_elemAbelian_four hrank
   rcases CFSG.ComponentClassification.AschbacherStrongEmbedding.theorem_2_part_two
       CFSG.ShultStronglyClosedTI.not_minimalInvolutionPointLocalFailure

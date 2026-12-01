@@ -42,7 +42,7 @@ theorem goodC_iff_conj (x c : Gmat) : GoodC (c * x * c⁻¹) ↔ GoodC x := by
 section Roots
 
 theorem goodC_of_same_data
-    (hP : ∀ P : Subgroup Gmat, P ≤ CQ → IsPGroup 3 P → P ≤ Subgroup.zpowers tbw) [Finite Gmat]
+    (hP : ∀ P : Subgroup Gmat, P ≤ CQ → IsPGroup 3 P → P ≤ Subgroup.zpowers tbw)
     {R y : Gmat} {D : ActD 12} (hR : R ∈ tbL) (hRD : IsAct tbSys R D) (hD : D ≠ idD 12)
     (hR3 : R ^ 3 = 1) (hgood : ∀ e < 3, GoodC (R * tbw ^ e)) (hy : y ∈ tbL)
     (hyD : IsAct tbSys y D) (hy3 : y ^ 3 = 1) : GoodC y := by
@@ -53,7 +53,7 @@ theorem goodC_of_same_data
   exact (goodC_iff_conj y b).1 h
 
 theorem goodC_of_idData
-    (hP : ∀ P : Subgroup Gmat, P ≤ CQ → IsPGroup 3 P → P ≤ Subgroup.zpowers tbw) [Finite Gmat]
+    (hP : ∀ P : Subgroup Gmat, P ≤ CQ → IsPGroup 3 P → P ≤ Subgroup.zpowers tbw)
     {y : Gmat} (hy : y ∈ tbL) (hyD : IsAct tbSys y (idD 12)) (hy3 : y ^ 3 = 1) (hy1 : y ≠ 1)
     (hw : GoodC tbw) : GoodC y := by
   have hyC : y ∈ CQ := ⟨mem_centralizer_of_isAct hyD, hy⟩
@@ -93,7 +93,7 @@ theorem goodC_mul_pow_of_collapse {R u : Gmat} (hu : u ∈ QQ) (hc : u⁻¹ * R 
   else ∀ e < 3, GoodC (repG c.1 c.2.1 * tbw ^ e)
 
 theorem goodC_of_claim (hinv : letterInvCheck () = true)
-    (hP : ∀ P : Subgroup Gmat, P ≤ CQ → IsPGroup 3 P → P ≤ Subgroup.zpowers tbw) [Finite Gmat]
+    (hP : ∀ P : Subgroup Gmat, P ≤ CQ → IsPGroup 3 P → P ≤ Subgroup.zpowers tbw)
     {c : ℕ × List ℕ × ℕ × List ℕ} (ht3 : tG c.1 ^ 3 = 1) (hok : rootOK c = true)
     (hgood : RootGoodC c) {y : Gmat} (hy : y ∈ tbL) (hy3 : y ^ 3 = 1) (hy1 : y ≠ 1)
     (hyD : IsAct tbSys y (toD (repD c.1 c.2.1))) : GoodC y := by
@@ -155,7 +155,7 @@ theorem goodC_of_claim (hinv : letterInvCheck () = true)
     exact goodC_of_same_data hP (repG_mem k v) hRD hD hR3 hgood hy hyD hy3
 
 theorem goodC_of_fibre (hinv : letterInvCheck () = true)
-    (hP : ∀ P : Subgroup Gmat, P ≤ CQ → IsPGroup 3 P → P ≤ Subgroup.zpowers tbw) [Finite Gmat]
+    (hP : ∀ P : Subgroup Gmat, P ≤ CQ → IsPGroup 3 P → P ≤ Subgroup.zpowers tbw)
     (hroots : rootsOK () = true) (ht3 : ∀ k < 4, tG k ^ 3 = 1)
     (hgood : ∀ c ∈ rootClaims, RootGoodC c) {k : ℕ} (hk4 : k < 4) (hk : FibreRoots k)
     {p : ℕ} (hp : p < nPts) {x : Gmat} (hx : x ∈ tbL) (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1)
@@ -344,7 +344,7 @@ end Roots
 section Final
 
 theorem goodC_of_mem_tbL (hinv : letterInvCheck () = true) (hsyl : SylFact)
-    (hP : ∀ P : Subgroup Gmat, P ≤ CQ → IsPGroup 3 P → P ≤ Subgroup.zpowers tbw) [Finite Gmat]
+    (hP : ∀ P : Subgroup Gmat, P ≤ CQ → IsPGroup 3 P → P ≤ Subgroup.zpowers tbw)
     (hroots : rootsOK () = true) (hfib : ∀ k < 4, FibreRoots k) (ht3 : ∀ k < 4, tG k ^ 3 = 1)
     (hgood : ∀ c ∈ rootClaims, RootGoodC c) {x : Gmat} (hx : x ∈ tbL) (hx3 : x ^ 3 = 1)
     (hx1 : x ≠ 1) : GoodC x := by

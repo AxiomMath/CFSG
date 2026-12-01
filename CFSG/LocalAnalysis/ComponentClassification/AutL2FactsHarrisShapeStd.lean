@@ -150,7 +150,7 @@ theorem HarrisHyp.shape_small_of_ne (hH : HarrisHyp F) (hK : pGammaL2PSLRange F 
   have hsub : (((rStd F ⊓ centralizer {nm F a₁ true 1} : Subgroup (PGammaL2 F))) :
       Set (PGammaL2 F)) ⊆ {1, nm F (-1) false 1} := by
     rintro ρ ⟨hρ, hρC⟩
-    replace hρC := Subgroup.mem_centralizer_singleton_iff.mp hρC
+    replace hρC := (Subgroup.mem_centralizer_singleton_iff.mp hρC).eq
     obtain ⟨b, hb, ε', rfl⟩ := (mem_map_stdT_iff hH.sq ρ).mp hρ
     rw [nm_mul, nm_mul, nm_eq_nm_iff] at hρC
     cases ε'

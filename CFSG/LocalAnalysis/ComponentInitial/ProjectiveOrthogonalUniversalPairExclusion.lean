@@ -207,14 +207,14 @@ theorem odd_projective_orthogonal_commuting_universal_pair_exclusion {p f : ℕ}
     exact fun g hg => hfixA g hg a ha
   rcases hA'W' with ⟨-, rfl⟩ | ⟨-, rfl⟩
   · have h1 := LinearMap.mem_ker.1 (hAfix vp hvpA)
-    rw [LinearMap.add_apply, Module.End.one_apply] at h1
+    rw [LinearMap.add_apply, one_apply_eq_self] at h1
     change (S : V ≃ₗ[K] V) vp + vp = 0 at h1
     have h2 : (S : V ≃ₗ[K] V) vp = vp := hvp
     rw [h2] at h1
     exact hvp0 ((smul_eq_zero.1 (by rw [two_smul]; exact h1 : (2 : K) • vp = 0)).resolve_left
       htwo)
   · have h1 := LinearMap.mem_ker.1 (hAfix vm hvmA)
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h1
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h1
     have h2 : (S : V ≃ₗ[K] V) vm = -vm := hvm
     change (S : V ≃ₗ[K] V) vm = vm at h1
     rw [h2] at h1

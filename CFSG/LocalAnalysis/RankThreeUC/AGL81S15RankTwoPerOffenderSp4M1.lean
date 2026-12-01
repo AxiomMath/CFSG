@@ -45,7 +45,7 @@ theorem k54NatQuotSp4_proof : K54NatQuotSp4 := by
       rw [Subgroup.mem_bot]
       apply hfaith
       ext v
-      rw [map_one, Module.End.one_apply]
+      rw [map_one, one_apply_eq_self]
       exact (h hl).2 v Submodule.mem_top
     exact (Subgroup.nontrivial_iff_ne_bot L).mp hntL hbot
   have hA2 : CFSG.IsElementaryAbelian 2 A := by
@@ -53,7 +53,7 @@ theorem k54NatQuotSp4_proof : K54NatQuotSp4 := by
     intro a ha hfix
     apply hfaith
     ext v
-    rw [map_one, Module.End.one_apply]
+    rw [map_one, one_apply_eq_self]
     exact hfix v
   obtain ⟨B, hBA, hUinv, hLU, hBU, hbestB, hquad, hmove, -⟩ :=
     exists_strictMin_moving (ρ := ρ) L A hA2 hAN hLA hKnt hbest

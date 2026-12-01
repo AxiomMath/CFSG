@@ -64,7 +64,7 @@ theorem mem_normalizer_map_of_normal {H : Subgroup G} (K : Subgroup ↥H) [K.Nor
     (hg : g ∈ H) : g ∈ Subgroup.normalizer ((K.map H.subtype : Subgroup G) : Set G) := by
   have key : ∀ g' : ↥H, ∀ u ∈ K.map H.subtype, (g' : G) * u * (g' : G)⁻¹ ∈ K.map H.subtype := by
     rintro g' _ ⟨k, hk, rfl⟩
-    exact ⟨g' * k * g'⁻¹, Subgroup.Normal.conj_mem inferInstance k hk g', by simp⟩
+    exact ⟨g' * k * g'⁻¹, Subgroup.Normal.conj_mem k hk g', by simp⟩
   rw [Subgroup.mem_normalizer_iff]
   intro u
   refine ⟨key ⟨g, hg⟩ u, fun hu => ?_⟩
@@ -74,7 +74,7 @@ theorem mem_normalizer_map_of_normal {H : Subgroup G} (K : Subgroup ↥H) [K.Nor
 theorem conj_mem_zpowers_of_normal {H : Subgroup G} {x : G} (hx : x ∈ H)
     (hn : (Subgroup.zpowers (⟨x, hx⟩ : ↥H)).Normal) {h : G} (hh : h ∈ H) :
     h * x * h⁻¹ ∈ Subgroup.zpowers x := by
-  have := Subgroup.Normal.conj_mem hn ⟨x, hx⟩ (Subgroup.mem_zpowers _) ⟨h, hh⟩
+  have := hn.conj_mem ⟨x, hx⟩ (Subgroup.mem_zpowers _) ⟨h, hh⟩
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 this
   refine Subgroup.mem_zpowers_iff.2 ⟨k, ?_⟩
   have := congrArg Subtype.val hk

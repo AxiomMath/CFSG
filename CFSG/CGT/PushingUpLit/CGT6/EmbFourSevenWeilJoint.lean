@@ -54,18 +54,18 @@ theorem sub_one_apply_eq_zero_of_sq (c : Module.End K W) {N : ℕ} (hc : c ^ N =
     (hN : (N : K) = 1) (u : W) (h : c ((c - 1) u) = (c - 1) u) : (c - 1) u = 0 := by
   set w : W := (c - 1) u with hw
   have hu : c u = u + w := by
-    rw [hw, LinearMap.sub_apply, Module.End.one_apply]
+    rw [hw, LinearMap.sub_apply, one_apply_eq_self]
     abel
   have hpow : ∀ n : ℕ, (c ^ n) u = u + (n : K) • w := by
     intro n
     induction n with
     | zero => simp
     | succ n ih =>
-      rw [pow_succ', Module.End.mul_apply, ih, map_add, map_smul, h, hu]
+      rw [pow_succ', mul_apply_eq_comp, ih, map_add, map_smul, h, hu]
       simp only [Nat.cast_succ, add_smul, one_smul]
       abel
   have h1 := hpow N
-  rw [hc, hN, one_smul, Module.End.one_apply] at h1
+  rw [hc, hN, one_smul, one_apply_eq_self] at h1
   have h2 : w = 0 := by
     have := congrArg (fun y => y - u) h1
     simpa using this.symm

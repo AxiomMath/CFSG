@@ -36,20 +36,20 @@ theorem orderOf_dvd_card_aut_of_odd (g : E ≃ₗ[ZMod 2] E) (hodd : Odd (orderO
     | zero => intro x; rfl
     | succ j ih =>
       intro x
-      rw [pow_succ, LinearEquiv.mul_apply, hĝ, ih, pow_succ, LinearEquiv.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp, hĝ, ih, pow_succ, mul_apply_eq_comp]
   have hfixpow : ∀ (j : ℕ), ∀ y ∈ N, (g ^ j) y = y := by
     intro j
     induction j with
     | zero => intro y _; rfl
     | succ j ih =>
       intro y hy
-      rw [pow_succ, LinearEquiv.mul_apply, (hmem y).1 hy, ih y hy]
+      rw [pow_succ, mul_apply_eq_comp, (hmem y).1 hy, ih y hy]
   have hsq : ∀ j : ℕ, ĝ ^ j = 1 → g ^ (2 * j) = 1 := by
     intro j hj
     ext x
     have h1 : (g ^ j) x - x ∈ N := by
       have := congrArg (fun f : (E ⧸ N) ≃ₗ[ZMod 2] (E ⧸ N) => f (Submodule.Quotient.mk x)) hj
-      simp only [hpow, LinearEquiv.coe_one, id_eq] at this
+      simp only [hpow, FunLike.coe_one_eq_id, id_eq] at this
       exact (Submodule.Quotient.eq N).1 this
     have h2 : (g ^ j) ((g ^ j) x - x) = (g ^ j) x - x := hfixpow j _ h1
     rw [map_sub] at h2
@@ -63,7 +63,7 @@ theorem orderOf_dvd_card_aut_of_odd (g : E ≃ₗ[ZMod 2] E) (hodd : Odd (orderO
       calc (g ^ j) x - x + (g ^ j) x = ((g ^ j) x + (g ^ j) x) - x := by abel
         _ = -x := by rw [hy2, zero_sub]
         _ = x := by rw [neg_eq_iff_add_eq_zero]; exact hx2
-    rw [pow_mul', pow_two, LinearEquiv.mul_apply, h3]
+    rw [pow_mul', pow_two, mul_apply_eq_comp, h3]
     rfl
   have hodd2 : ∀ j : ℕ, ĝ ^ j = 1 → g ^ j = 1 := by
     intro j hj

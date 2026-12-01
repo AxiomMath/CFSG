@@ -24,13 +24,13 @@ theorem one_apply' (v : V) : (1 : V ≃ₗ[K] V) v = v := rfl
 theorem pow_apply_of_fixed {z : V ≃ₗ[K] V} {v : V} (hv : z v = v) (i : ℕ) : (z ^ i) v = v := by
   induction i with
   | zero => rfl
-  | succ i ih => rw [pow_succ', LinearEquiv.mul_apply, ih, hv]
+  | succ i ih => rw [pow_succ', mul_apply_eq_comp, ih, hv]
 
 theorem apply_avg {n : ℕ} {z : V ≃ₗ[K] V} (hz : z ^ n = 1) (v : V) :
     z (avg n z v) = avg n z v := by
   rw [avg_apply, map_sum]
   have h1 : ∀ i, z ((z ^ i) v) = (z ^ (i + 1)) v := fun i => by
-    rw [pow_succ', LinearEquiv.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
   simp only [h1]
   have h2 := Finset.sum_range_succ' (fun i => (z ^ i) v) n
   have h3 := Finset.sum_range_succ (fun i => (z ^ i) v) n
@@ -46,7 +46,7 @@ theorem avg_comm {n : ℕ} {z x : V ≃ₗ[K] V} (hxz : x * z = z * x) (v : V) :
     x (avg n z v) = avg n z (x v) := by
   rw [avg_apply, avg_apply, map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ((Commute.pow_right hxz i).eq)]
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ((Commute.pow_right hxz i).eq)]
 
 theorem exists_ne_one_fixed_moved {p : ℕ} (hp : p.Prime) (hpK : (p : K) ≠ 0)
     {E : Subgroup (V ≃ₗ[K] V)} (hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x)
@@ -70,7 +70,7 @@ theorem exists_ne_one_fixed_moved {p : ℕ} (hp : p.Prime) (hpK : (p : K) ≠ 0)
     have hpow : ∀ a i : ℕ, ((x₀ ^ a * y₀) ^ i) v = ((x₀ ^ i) ^ a) ((y₀ ^ i) v) := by
       intro a i
       have hc : Commute (x₀ ^ a) y₀ := Commute.pow_left (hcomm x₀ hx₀ y₀ hy₀) a
-      rw [hc.mul_pow, ← pow_mul, mul_comm a i, pow_mul, LinearEquiv.mul_apply]
+      rw [hc.mul_pow, ← pow_mul, mul_comm a i, pow_mul, mul_apply_eq_comp]
     have hsum : ∑ a ∈ Finset.range p, avg p (x₀ ^ a * y₀) v =
         ∑ i ∈ Finset.range p, avg p (x₀ ^ i) ((y₀ ^ i) v) := by
       simp only [avg_apply, hpow]
@@ -131,21 +131,21 @@ theorem partEquiv_pow_apply (he : ∀ v, e (e v) = e v) (x : V ≃ₗ[K] V)
   have hxn : ∀ m : ℕ, ∀ v, (x ^ m) (e v) = e ((x ^ m) v) := fun m => by
     induction m with
     | zero => intro v; rfl
-    | succ m ih => intro v; rw [pow_succ', LinearEquiv.mul_apply, LinearEquiv.mul_apply, ih, hx]
+    | succ m ih => intro v; rw [pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, ih, hx]
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ', LinearEquiv.mul_apply, ih]
+    rw [pow_succ', mul_apply_eq_comp, ih]
     have h := part_part he (hxn n) v (x := x)
     rw [part_apply e (x ^ n)] at h
-    rw [partEquiv_apply, ← part_apply, h, pow_succ', LinearEquiv.mul_apply]
+    rw [partEquiv_apply, ← part_apply, h, pow_succ', mul_apply_eq_comp]
 
 theorem partEquiv_comm (he : ∀ v, e (e v) = e v) (x : V ≃ₗ[K] V)
     (hx : ∀ v, x (e v) = e (x v)) {c : V ≃ₗ[K] V} (hcx : c * x = x * c)
     (hce : ∀ v, c (e v) = e (c v)) : c * partEquiv e he x hx = partEquiv e he x hx * c := by
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, partEquiv_apply, partEquiv_apply, map_add,
-    ← LinearEquiv.mul_apply, hcx, LinearEquiv.mul_apply, map_sub, hce]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, partEquiv_apply, partEquiv_apply, map_add,
+    ← mul_apply_eq_comp, hcx, mul_apply_eq_comp, map_sub, hce]
 
 theorem partEquiv_mem_orthogonalGroup (he : ∀ v, e (e v) = e v) {Q : QuadraticForm K V}
     (hperp : ∀ u w, e u = 0 → e w = w → QuadraticMap.polar Q u w = 0) {x : V ≃ₗ[K] V}
@@ -340,7 +340,7 @@ theorem exists_eigen_normalizer (Q : QuadraticForm K V)
   let EA : Subgroup (V ≃ₗ[K] V) :=
     { carrier := {g | g ∈ E ∧ ∀ v, e v = v → g v = v}
       mul_mem' := fun {a b} ha hb => ⟨E.mul_mem ha.1 hb.1, fun v hv => by
-        rw [LinearEquiv.mul_apply, hb.2 v hv, ha.2 v hv]⟩
+        rw [mul_apply_eq_comp, hb.2 v hv, ha.2 v hv]⟩
       one_mem' := ⟨E.one_mem, fun v _ => rfl⟩
       inv_mem' := fun {a} ha => ⟨E.inv_mem ha.1, fun v hv => by
         change a.symm v = v
@@ -348,7 +348,7 @@ theorem exists_eigen_normalizer (Q : QuadraticForm K V)
   let EB : Subgroup (V ≃ₗ[K] V) :=
     { carrier := {g | g ∈ E ∧ ∀ v, e v = 0 → g v = v}
       mul_mem' := fun {a b} ha hb => ⟨E.mul_mem ha.1 hb.1, fun v hv => by
-        rw [LinearEquiv.mul_apply, hb.2 v hv, ha.2 v hv]⟩
+        rw [mul_apply_eq_comp, hb.2 v hv, ha.2 v hv]⟩
       one_mem' := ⟨E.one_mem, fun v _ => rfl⟩
       inv_mem' := fun {a} ha => ⟨E.inv_mem ha.1, fun v hv => by
         change a.symm v = v
@@ -369,7 +369,7 @@ theorem exists_eigen_normalizer (Q : QuadraticForm K V)
         rw [partEquiv_apply, he'_apply, sub_sub_cancel]
       have heX : e (x (e v) + (v - e v)) = x (e v) := by
         rw [map_add, ← hxe x hx (e v), hee, hk v, add_zero]
-      rw [LinearEquiv.mul_apply, hX, partEquiv_apply, heX, add_sub_cancel_left, ← map_add,
+      rw [mul_apply_eq_comp, hX, partEquiv_apply, heX, add_sub_cancel_left, ← map_add,
         sub_add_cancel]
   have hpgrp : ∀ S : Subgroup (V ≃ₗ[K] V), S ≤ E → Odd (Nat.card S) := by
     intro S hSE
@@ -393,7 +393,7 @@ theorem exists_eigen_normalizer (Q : QuadraticForm K V)
     rw [← hgBk u hu, hBO gB hgBO]
     exact hperp u v hu hv
   have hcA : ∀ s ∈ EB, gA * s = s * gA := fun s hs => LinearEquiv.ext fun v => by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     have hs1 : e (s (e v)) = s (e v) := by rw [← hxe s hs.1, hee]
     calc gA (s v) = gA (s (e v) + (v - e v)) := by
           rw [← hs.2 _ (hk v), ← map_add, add_sub_cancel]
@@ -402,7 +402,7 @@ theorem exists_eigen_normalizer (Q : QuadraticForm K V)
           rw [map_add, hgAr _ (hee v), hs.2 _ (hgAk _ (hk v))]
       _ = s (gA v) := by rw [← map_add, add_sub_cancel]
   have hcB : ∀ s ∈ EA, gB * s = s * gB := fun s hs => LinearEquiv.ext fun v => by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     have hs1 : e (s (v - e v)) = 0 := by rw [← hxe s hs.1, hk, map_zero]
     have hsv : s v = e v + s (v - e v) := by
       conv_lhs => rw [← add_sub_cancel (e v) v]

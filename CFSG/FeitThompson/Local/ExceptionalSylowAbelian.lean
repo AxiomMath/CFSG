@@ -58,7 +58,7 @@ theorem exists_line_inf_centralizer_ne_bot [Finite G] {p q : ℕ}
   have hfp := Fact.mk hp
   have hfq := Fact.mk hq
   have hQnil : Group.IsNilpotent ↥Q := hQ.isNilpotent
-  have hQsolv : Group.IsSolvable ↥Q := IsNilpotent.to_isSolvable
+  have hQsolv : Group.IsSolvable ↥Q := Group.IsNilpotent.to_isSolvable
   have hpQ : ¬ p ∣ Nat.card ↥Q := by
     obtain ⟨k, hk⟩ := hQ.exists_card_eq
     rw [hk]

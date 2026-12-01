@@ -795,7 +795,7 @@ private theorem pCore_PG_le_zpowers_e (h : ElevenTwoHyp hC) (hF : ElevenTwoFrame
         (ha_comm.mul_left (Commute.refl u)).eq, haPG⟩
     by_cases hau : a = u
     · have hxCu : x ∈ Subgroup.centralizer {u} := by
-        rw [Subgroup.mem_centralizer_singleton_iff]
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
         have h := congrArg (fun z : G => z * x) hau
         rw [hadef] at h
         simpa [mul_assoc] using h

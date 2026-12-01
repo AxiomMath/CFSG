@@ -217,11 +217,11 @@ theorem finrank_eq_nine_of_central (X : GGNineDepCtx h α r s x) {z : V ≃ₗ[Z
   have hz2 : ∀ v, z (z v) = v := by
     intro v
     have := congrArg (fun e : V ≃ₗ[ZMod 3] V => e v) hzz
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hzs : ∀ k v, z (s k v) = s k (z v) := by
     intro k v
     have := congrArg (fun e : V ≃ₗ[ZMod 3] V => e v) (hcent k)
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   let Vp : Submodule (ZMod 3) V := LinearMap.ker ((z : V →ₗ[ZMod 3] V) - LinearMap.id)
   let Vm : Submodule (ZMod 3) V := LinearMap.ker ((z : V →ₗ[ZMod 3] V) + LinearMap.id)
   have hVp : ∀ v, v ∈ Vp ↔ z v = v := by
@@ -309,7 +309,7 @@ theorem finrank_eq_nine_of_central (X : GGNineDepCtx h α r s x) {z : V ≃ₗ[Z
     have e2 : s i vm = vm := htrivm i hi vm hm
     have e3 : s i (s j vm) = s j vm := htrivm i hi _ (hsVm j vm hm)
     have e4 : s j (s i vp) = s i vp := htrivp j hj _ (hsVp i vp hp)
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [hv]
     simp only [map_add, e1, e2, e3, e4]
   have hsame : ∀ i j, (ggLinMove (s i) ≤ Vp ↔ ggLinMove (s j) ≤ Vp) := by
@@ -352,7 +352,7 @@ theorem finrank_eq_nine_of_central (X : GGNineDepCtx h α r s x) {z : V ≃ₗ[Z
     | one => intro v _; rfl
     | mul a b _ _ ha hb =>
       intro v hv
-      rw [LinearEquiv.mul_apply, hb v hv, ha v hv]
+      rw [mul_apply_eq_comp, hb v hv, ha v hv]
     | inv a _ ha =>
       intro v hv
       have h1 := ha v hv

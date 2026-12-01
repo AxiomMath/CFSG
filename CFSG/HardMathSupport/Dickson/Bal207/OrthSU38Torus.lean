@@ -68,15 +68,15 @@ theorem semilin_aeval (hS : ∀ (c : F) (v : V), S (c • v) = σ c • S v)
   have hpow : ∀ (n : ℕ) (w : V), S ((xe.toLinearMap ^ n) w) = (xe.toLinearMap ^ n) (S w) := by
     intro n
     induction n with
-    | zero => intro w; rw [pow_zero, Module.End.one_apply, Module.End.one_apply]
+    | zero => intro w; rw [pow_zero, one_apply_eq_self, one_apply_eq_self]
     | succ n ih =>
       intro w
-      rw [pow_succ, Module.End.mul_apply, Module.End.mul_apply, ih]
+      rw [pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih]
       exact congrArg (fun u => (xe.toLinearMap ^ n) u) (hSx w)
   induction p using Polynomial.induction_on' with
   | add p q hp hq => simp only [map_add, Polynomial.map_add, LinearMap.add_apply, hp, hq]
   | monomial n c =>
-    simp only [aeval_monomial, Polynomial.map_monomial, Module.End.mul_apply,
+    simp only [aeval_monomial, Polynomial.map_monomial, mul_apply_eq_comp,
       Module.algebraMap_end_apply, hS, hpow, RingEquiv.coe_toRingHom]
 
 theorem semilin_mem_primaryComponent (hS : ∀ (c : F) (v : V), S (c • v) = σ c • S v)

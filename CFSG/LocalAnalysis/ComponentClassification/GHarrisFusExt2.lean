@@ -87,6 +87,7 @@ theorem good_of_rep' {A : Fus.Data} (hA : A.checkM (· * ·) = true) (hcls : SE.
     intro s hs
     have hsu : D.toG s ∈ (D.S : Subgroup G) ⊓ centralizer ({u} : Set G) := by
       refine mem_inf.mpr ⟨D.toG_mem s, mem_centralizer_singleton_iff.mpr ?_⟩
+      show D.toG s * u = u * D.toG s
       rw [← hsrc, ← map_mul, ← map_mul, hs]
     exact (mem_inf.mp (hC _ hsu)).1
   refine D.fus_good hA hcls (by rw [hsrc, htgt]; exact hgu) hgC hbad
@@ -135,6 +136,7 @@ theorem mem_M_of_fixz {A : Fus.Data} (hA : A.checkM (· * ·) = true) {u : G} {v
     intro s hs
     have hsu : D.toG s ∈ (D.S : Subgroup G) ⊓ centralizer ({u} : Set G) := by
       refine mem_inf.mpr ⟨D.toG_mem s, mem_centralizer_singleton_iff.mpr ?_⟩
+      show D.toG s * u = u * D.toG s
       rw [← hsrc, ← map_mul, ← map_mul, hs]
     exact (mem_inf.mp (hC _ hsu)).1
   have h := D.img_conj hA (by rw [hsrc, htgt]; exact hgu) hgC hk

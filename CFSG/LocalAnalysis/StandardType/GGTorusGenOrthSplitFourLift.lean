@@ -69,7 +69,7 @@ theorem frame_apply_eq_pow_of_mem_fixedSpace [NeZero p] (F : SevOm.Frame Q p E r
     intro j hj u hu
     have hjk : j ≠ k := fun h => hj (h ▸ htk)
     exact (F.fix s w).mp (mem_fixedSpace.mp hw) j (hothers j hjk) u hu
-  rw [h1, LinearEquiv.mul_apply, h2]
+  rw [h1, mul_apply_eq_comp, h2]
 
 omit [Finite K] [CharP K 2] in
 theorem exists_eq_pow_of_mem_supportedBlock [NeZero p] (F : SevOm.Frame Q p E r)
@@ -103,6 +103,7 @@ theorem commute_frame_of_commute_fixRho [NeZero p] (hEΩ : E ≤ orthDerived Q)
   have hcX : F.ι t ∈ isometryCentralizer Q (F.ι s) :=
     Subgroup.mem_inf.mpr ⟨orthDerived_le_orthogonalGroup (hEΩ hc),
       Subgroup.mem_centralizer_singleton_iff.mpr (by
+        show F.ι t * F.ι s = F.ι s * F.ι t
         rw [← map_mul, ← map_mul]
         exact congrArg F.ι (mul_comm t s))⟩
   have hres : resFix (F.ι s) ⟨F.ι t, (Subgroup.mem_inf.mp hcX).2⟩ =

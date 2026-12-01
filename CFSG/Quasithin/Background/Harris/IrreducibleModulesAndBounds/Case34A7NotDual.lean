@@ -83,8 +83,8 @@ theorem false_alt [Finite V] {g : GLV V} (hord : orderOf g = 7) (hV : Nat.card V
     induction n with
     | zero => simp
     | succ n ih =>
-      rw [show 2 * (n + 1) = 2 + 2 * n by ring, pow_add, LinearEquiv.mul_apply, ih, pow_two,
-        LinearEquiv.mul_apply, hg2]
+      rw [show 2 * (n + 1) = 2 + 2 * n by ring, pow_add, mul_apply_eq_comp, ih, pow_two,
+        mul_apply_eq_comp, hg2]
   have hg8 : g ^ (2 * 4) = g := by
     have h7 : g ^ 7 = 1 := hord ▸ pow_orderOf_eq_one g
     calc g ^ (2 * 4) = g * g ^ 7 := by rw [← pow_succ']

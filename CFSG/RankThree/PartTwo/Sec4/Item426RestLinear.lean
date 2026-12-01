@@ -50,7 +50,7 @@ noncomputable def detRestrict (ρ : P →* Matrix (Fin 3) (Fin 3) E) (W : Submod
 theorem detRestrict_eq_one [Group.IsPerfect P] (ρ : P →* Matrix (Fin 3) (Fin 3) E)
     (W : Submodule E (Fin 3 → E)) (hW : ∀ g, ∀ v ∈ W, (ρ g) *ᵥ v ∈ W) (g : P) :
     detRestrict ρ W hW g = 1 := by
-  have hker := Abelianization.commutator_subset_ker (detRestrict ρ W hW).toHomUnits
+  have hker := Group.Abelianization.commutator_le_ker (detRestrict ρ W hW).toHomUnits
   rw [Group.IsPerfect.commutator_eq_top (G := P)] at hker
   have hg := hker (Subgroup.mem_top g)
   rw [MonoidHom.mem_ker] at hg

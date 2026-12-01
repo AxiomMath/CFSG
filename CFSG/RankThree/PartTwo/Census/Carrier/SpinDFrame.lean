@@ -193,7 +193,7 @@ theorem latticeBasis_single (i : Fin n) :
 theorem act_act (c d : Cl n) (x : Sp n) :
     spinAction _ (polarization n) c (spinAction _ (polarization n) d x) =
       spinAction _ (polarization n) (c * d) x := by
-  rw [map_mul, Module.End.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
 
 theorem act_add_eq {c d e : Cl n} (h : c + d = e) (x : Sp n) :
     spinAction _ (polarization n) c x + spinAction _ (polarization n) d x =
@@ -202,7 +202,7 @@ theorem act_add_eq {c d e : Cl n} (h : c + d = e) (x : Sp n) :
 
 theorem act_one (x : Sp n) :
     spinAction (splitEvenForm ℚ n) (polarization n) (1 : Cl n) x = x := by
-  rw [map_one, Module.End.one_apply]
+  rw [map_one, one_apply_eq_self]
 
 theorem act_zero (x : Sp n) :
     spinAction (splitEvenForm ℚ n) (polarization n) (0 : Cl n) x = 0 := by

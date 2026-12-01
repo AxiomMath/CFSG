@@ -17,10 +17,10 @@ open CFSG.KC.LQT.X6 CFSG.KC.LQT.S CFSG.QuasithinUnique.Unc25K1.Six
 @[expose] def CR : List Nat :=
   [170919972, 168919170, 38899714, 68161699, 36770944, 35782819]
 
-theorem h0 : d0Gens.map code = C0 := by decide +kernel
-theorem ha : saGens.map code = Ca := by decide +kernel
-theorem hb : sbGens.map code = Cb := by decide +kernel
-theorem hr : repsP.map code = CR := by decide +kernel
+theorem h0 : d0Gens.map CFSG.KC.LQT.S.code = C0 := by decide +kernel
+theorem ha : saGens.map CFSG.KC.LQT.S.code = Ca := by decide +kernel
+theorem hb : sbGens.map CFSG.KC.LQT.S.code = Cb := by decide +kernel
+theorem hr : repsP.map CFSG.KC.LQT.S.code = CR := by decide +kernel
 theorem hk : c4051 C0 Ca Cb CR 4 5 5 11 8 24 24 = true := by quickRfl
 
 end CFSG.KD.LQT.C4051

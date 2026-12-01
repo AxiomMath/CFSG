@@ -126,7 +126,7 @@ theorem i112f_pRank_mulAut_le_quot {K : Type} [Group K] [Finite K] (hK : commuta
             _ = (x⁻¹ * α x) * y⁻¹ * α y := by rw [← hxc]
             _ = x⁻¹ * α x * (y⁻¹ * α y) := by group }
     have hδ : ∀ x : K, δ x = 1 := fun x =>
-      (Abelianization.commutator_subset_ker δ (hK ▸ Subgroup.mem_top x) : x ∈ δ.ker)
+      (Group.Abelianization.commutator_le_ker δ (hK ▸ Subgroup.mem_top x) : x ∈ δ.ker)
     refine MulEquiv.ext fun x => ?_
     have h1 : x⁻¹ * α x = 1 := congrArg Subtype.val (hδ x)
     rw [MulAut.one_apply]

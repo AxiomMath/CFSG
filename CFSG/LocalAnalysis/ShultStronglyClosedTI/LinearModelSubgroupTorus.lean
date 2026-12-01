@@ -24,9 +24,11 @@ theorem centralizer_singleton_map_equiv (e : G ≃* G) (x : G) :
     Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro h
+    rw [commute_iff_eq] at h ⊢
     apply e.injective
     simpa only [map_mul, MulEquiv.apply_symm_apply] using h
   · intro h
+    rw [commute_iff_eq] at h ⊢
     simpa only [map_mul, MulEquiv.apply_symm_apply] using congrArg e h
 
 theorem conjugate_reflection_torus_normalizer (T : Subgroup G) [IsCyclic T] (w : G)

@@ -77,7 +77,7 @@ theorem eq_one_of_mem_commutator_of_centralizes [Finite X] {p r : ℕ} [hp' : Fa
     { (inferInstance : Group ↥V) with mul_comm := fun a b => Subtype.ext (hVab _ a.2 _ b.2) }
   have _ : Fintype ↥R := Fintype.ofFinite _
   let cj : ↥R → ↥V → ↥V := fun ρ v =>
-    ⟨(ρ : X) * v * (ρ : X)⁻¹, Subgroup.Normal.conj_mem inferInstance _ v.2 _⟩
+    ⟨(ρ : X) * v * (ρ : X)⁻¹, (inferInstance : V.Normal).conj_mem _ v.2 _⟩
   have cj_mul : ∀ ρ v w, cj ρ (v * w) = cj ρ v * cj ρ w := by
     intro ρ v w
     apply Subtype.ext
@@ -135,7 +135,7 @@ theorem conj_mem_commutator {V R : Subgroup X} [V.Normal] {g : X} (hg : g ∈ no
   have hle : ⁅V, R⁆ ≤ (⁅V, R⁆).comap (MulAut.conj g).toMonoidHom := by
     rw [Subgroup.commutator_le]
     intro a ha b hb
-    have h1 : g * a * g⁻¹ ∈ V := Subgroup.Normal.conj_mem inferInstance a ha g
+    have h1 : g * a * g⁻¹ ∈ V := (inferInstance : V.Normal).conj_mem a ha g
     have h2 : g * b * g⁻¹ ∈ R := (Subgroup.mem_normalizer_iff.1 hg b).1 hb
     have h3 := Subgroup.commutator_mem_commutator h1 h2
     have h4 : g * ⁅a, b⁆ * g⁻¹ = ⁅g * a * g⁻¹, g * b * g⁻¹⁆ := by
@@ -151,7 +151,7 @@ theorem abelian_lemma [Finite X] {p r : ℕ} [hp' : Fact p.Prime] [hr' : Fact r.
   have hzi : z⁻¹ = z := inv_eq_of_mul_eq_one_right hz
   set V₁ : Subgroup X := ⁅V, R⁆ with hV₁
   have hV₁V : V₁ ≤ V := Subgroup.commutator_le_left V R
-  have hzV : ∀ x ∈ V, z * x * z⁻¹ ∈ V := fun x hx => Subgroup.Normal.conj_mem inferInstance x hx z
+  have hzV : ∀ x ∈ V, z * x * z⁻¹ ∈ V := fun x hx => (inferInstance : V.Normal).conj_mem x hx z
   have hD : ∀ c ∈ V₁, (∀ ρ ∈ R, ρ * c = c * ρ) → c = 1 := fun c hc hcR =>
     eq_one_of_mem_commutator_of_centralizes hpr hV hVab hR hc hcR
   have hF : ∀ v ∈ V₁, z * v * z⁻¹ = v⁻¹ := by

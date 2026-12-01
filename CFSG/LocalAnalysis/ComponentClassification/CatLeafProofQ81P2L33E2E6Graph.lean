@@ -53,7 +53,7 @@ theorem graph_E6_not_isPGroup
       constructor
       · rintro ⟨hgJ, hgt⟩
         refine ⟨e ⟨g, hgJ⟩, ?_, ?_⟩
-        · rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+        · rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
           congr 1
           exact Subtype.ext hgt.symm
         · apply Subtype.ext

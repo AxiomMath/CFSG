@@ -71,7 +71,7 @@ theorem ggDepA_linRefl_iff {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Type} [
         rw [hg_apply, hu, hf0]; exact one_ne_zero
       have h1 : T (T u) = u := by
         have := congrArg (fun e : V ≃ₗ[ZMod p] V => e u) hTT
-        simpa [LinearEquiv.mul_apply] using this
+        simpa [mul_apply_eq_comp] using this
       have h2 : T (T u) = u + (g u + g (T u)) • y := by
         rw [hTv (T u), hTv u]
         module
@@ -105,7 +105,7 @@ theorem ggDepA_linRefl_iff {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Type} [
     have hf : f ≠ 0 := (ne_zero_of_apply_eq_two hp2 hfx).2
     refine ⟨?_, ?_⟩
     · ext v
-      simpa [LinearEquiv.mul_apply] using IsLinRefl.apply_apply hrefl v
+      simpa [mul_apply_eq_comp] using IsLinRefl.apply_apply hrefl v
     · have hL : T.toLinearMap - LinearMap.id = (-f).smulRight x := by
         ext v
         change T v - v = (LinearMap.smulRight (-f) x) v
@@ -151,8 +151,8 @@ theorem ggDepA_restrict {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Mo
       map_mul' := by
         intro g h
         ext u
-        simp only [LinearEquiv.mul_apply, LinearEquiv.coe_ofInjectiveEndo, l05nDR_resEndo_apply]
-        rw [Subgroup.coe_mul, LinearEquiv.mul_apply] }
+        simp only [mul_apply_eq_comp, LinearEquiv.coe_ofInjectiveEndo, l05nDR_resEndo_apply]
+        rw [Subgroup.coe_mul, mul_apply_eq_comp] }
   refine ⟨res, ?_, ?_, ?_⟩
   · intro g u
     show ((l05nDR_resEndo U (g : V ≃ₗ[ZMod p] V) (hmap g g.2) u : ↥U) : V) =

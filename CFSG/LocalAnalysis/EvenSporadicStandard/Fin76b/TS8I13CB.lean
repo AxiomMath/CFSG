@@ -168,8 +168,7 @@ theorem hbigB (hB : ∀ a b : MulAut ↥E, (a, b) ∈ c.rho.range) (hE : EFacts6
       (Subgroup.centralizer ({ψ.1.1} : Set (MulAut ↥E))).prod
         (Subgroup.centralizer ({ψ.1.2} : Set (MulAut ↥E))) := by
     ext x
-    simp only [mem_centralizer_singleton_iff, Subgroup.mem_prod, Prod.ext_iff, Prod.fst_mul,
-      Prod.snd_mul]
+    simp only [mem_centralizer_singleton_iff, Subgroup.mem_prod, Prod.commute_iff]
   have h0 : ψ.1 * ψ.1 = 1 := congrArg Subtype.val hψ
   have ha : ψ.1.1 * ψ.1.1 = 1 := congrArg Prod.fst h0
   have hb : ψ.1.2 * ψ.1.2 = 1 := congrArg Prod.snd h0

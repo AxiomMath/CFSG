@@ -103,8 +103,18 @@ private theorem isLEquiv_conjN :
   rw [coe_conjN, coe_conjN, ha']
   exact (M24.conj_nE_comm hl a.2).symm
 
-private theorem binaryNaturalSL_W1
-    [IsMulCommutative ↥(W 1)] :
+private instance instIsMulCommutativeW1 : IsMulCommutative ↥(W 1) :=
+  IsMulCommutative.of_setLike_mul_comm fun x hx y hy => by
+    rw [W_one] at hx hy
+    obtain ⟨u, hu, rfl⟩ := hx
+    obtain ⟨v, hv, rfl⟩ := hy
+    have hcomm : nE * u * nE⁻¹ * (nE * v * nE⁻¹) = nE * v * nE⁻¹ * (nE * u * nE⁻¹) := by
+      have h1 : nE * u * nE⁻¹ * (nE * v * nE⁻¹) = nE * (u * v) * nE⁻¹ := by group
+      have h2 : nE * v * nE⁻¹ * (nE * u * nE⁻¹) = nE * (v * u) * nE⁻¹ := by group
+      rw [h1, h2, eSub_comm basis_u5 u v hu hv]
+    simpa [MulAut.conj_apply] using hcomm
+
+private theorem binaryNaturalSL_W1 :
     BinaryNaturalSL (V := ↥(W 1)) (autOn Lq (W 1)) ⊤ ⊥ 3 1 := by
   have : IsMulCommutative ↥(eSub basis_u5) :=
     IsMulCommutative.of_setLike_mul_comm fun x hx y hy => eSub_comm basis_u5 x y hx hy

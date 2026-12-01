@@ -97,17 +97,17 @@ theorem comm_X2_X8 (t u : F.K) :
   have hD2t : D2 = F.sigma t * t := by
     rw [hD2, hc, hsa, map_inv₀, map_mul, F.sigma_sigma]
     field_simp
-    try ring
+    ring
   have hD3a : D3 * a = D1 := by
     rw [hD3, hD1, hc, hb, ha, hsa, hsb]
     field_simp
   have hCa : C * a = D4 := by
     rw [hC, hD4, hc, hb, ha, hsb]
-    try simp only [map_mul, map_inv₀, F.sigma_sigma]
+    simp only [map_mul, map_inv₀, F.sigma_sigma]
     field_simp
   have hD5sa : D5 = F.sigma a * a := by
     rw [hD5, hc, hb, ha, hsb]
-    try simp only [map_mul, F.sigma_sigma]
+    simp only [map_mul, F.sigma_sigma]
     field_simp
   have hD3t : D3 = F.sigma t * t * u := by
     rw [hD3, hc, hb, ha, hsb]

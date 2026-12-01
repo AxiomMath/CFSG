@@ -175,7 +175,7 @@ theorem le_rkIdx_of_card_le {V : Type*} [Group V] [Finite V] {m j : ℕ}
     rw [h3] at h1
     exact Nat.eq_of_mul_eq_mul_left (by positivity) h1
   unfold rkIdx
-  rw [h2, padicValNat.prime_pow]
+  rw [h2, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   omega
 
 theorem zpow_apply_eq_of_apply_eq {V : Type*} [Group V] {y : MulAut V} {v : V} (hv : y v = v)

@@ -192,16 +192,16 @@ theorem uc22p22r_shape_facts (hfaith : Function.Injective ρ) {L : Subgroup H} {
       have h2 := hc'W _ h1
       have e : c = t * (t⁻¹ * c * t) * t⁻¹ := by group
       calc ρ c w = ρ (t * (t⁻¹ * c * t) * t⁻¹) w := by rw [← e]
-        _ = ρ t (ρ (t⁻¹ * c * t) (ρ t⁻¹ w)) := by simp only [map_mul, Module.End.mul_apply]
+        _ = ρ t (ρ (t⁻¹ * c * t) (ρ t⁻¹ w)) := by simp only [map_mul, mul_apply_eq_comp]
         _ = ρ t (ρ t⁻¹ w) := by rw [h2]
-        _ = w := by rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+        _ = w := by rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     apply hfaith
     rw [map_one]
     apply LinearMap.ext
     intro x
     have hx : x ∈ W ⊔ W' := hsum ▸ Submodule.mem_top
     obtain ⟨y, hy, z, hz, rfl⟩ := Submodule.mem_sup.1 hx
-    rw [map_add, hcW y hy, hcW' z hz, Module.End.one_apply]
+    rw [map_add, hcW y hy, hcW' z hz, one_apply_eq_self]
   · intro S hS
     set B := Lt ⊔ C with hB
     have hBL : B ≤ centralizer (L : Set H) := by

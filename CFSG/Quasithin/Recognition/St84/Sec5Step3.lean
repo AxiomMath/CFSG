@@ -1846,11 +1846,11 @@ private theorem ZtExt_one_ge (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀) {r₀ l r :
     have h1 : Even ((l : ℤ) - 1) := by
       have h := hEvenU.1.neg
       rwa [show -(1 - (l : ℤ)) = (l : ℤ) - 1 by ring] at h
-    exact (Int.odd_coe_nat l).mp (even_sub_one.mp h1)
+    exact (Int.odd_natCast l).mp (even_sub_one.mp h1)
   have hoddR : Odd r := by
     have h1 : Even ((r : ℤ) + 1) := by
       simpa [add_comm] using hEvenU.2
-    exact (Int.odd_coe_nat r).mp (even_add_one.mp h1)
+    exact (Int.odd_natCast r).mp (even_add_one.mp h1)
   obtain ⟨hlow, hrlow⟩ := ZtExt_one_lower Y hU hfix
   have hfixm1 : Y.Zt 1 ≤ Y.Gi ((r₀ : ℤ) - 1) :=
     hfix.trans (Y.arcStab_le_Gi_of_between (m := 2 - (r₀ : ℤ)) (r := (r₀ : ℤ))

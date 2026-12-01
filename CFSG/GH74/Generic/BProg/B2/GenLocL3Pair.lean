@@ -84,7 +84,7 @@ theorem fieldAut_phiB (σ : K ≃+* K) (g : SL(2, K)) :
       Matrix (Fin 3) (Fin 3) K) =
     blkMatB ((Matrix.SpecialLinearGroup.map σ.toRingHom g : SL(2, K)) : Matrix (Fin 2) (Fin 2) K)
   rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.map_apply_coe,
-    RingHom.mapMatrix_apply, RingHom.mapMatrix_apply]
+    coe_blkHomB]
   exact blkMatB_map σ _
 
 theorem dualAut_phiB (g : SL(2, K)) :

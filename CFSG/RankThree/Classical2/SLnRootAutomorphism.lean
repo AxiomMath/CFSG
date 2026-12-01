@@ -253,7 +253,7 @@ theorem exists_diag_eq_conj_map_of_root_hom (hn : 3 ≤ n) (φ : K →+* K)
   change (diagHom n d : Matrix (Fin n) (Fin n) K) *
       ((SpecialLinearGroup.map φ X : SL(n, K)) : Matrix (Fin n) (Fin n) K) *
         (↑(diagHom n d)⁻¹ : Matrix (Fin n) (Fin n) K) = _
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe]
 
 end RootHom
 

@@ -271,7 +271,9 @@ theorem ggRCST_range_inf_centralizer {U : Type*} [Group U] {ψ : U →* G}
   · rintro _ ⟨B, hB, rfl⟩
     refine Subgroup.mem_inf.mpr ⟨⟨B, rfl⟩, ?_⟩
     have hB' : B * T = T * B := Subgroup.mem_centralizer_singleton_iff.mp hB
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, hB', map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    change ψ B * ψ T = ψ T * ψ B
+    rw [← map_mul, hB', map_mul]
 
 theorem ggRCST_ggRCSX_le_map {U : Type*} [Group U] {ψ : U →* G}
     (hker : ψ.ker ≤ Subgroup.center U) (hZ : ∀ z ∈ Subgroup.center U, z ^ 2 = 1 → z = 1)
@@ -296,7 +298,7 @@ theorem ggRCST_map_le_ggRCSX_of_isPGroup {U : Type*} [Group U] (ψ : U →* G) {
   refine Subgroup.mem_inf.mpr ⟨⟨x, rfl⟩, ?_⟩
   have := hPC hx
   rw [Subgroup.mem_centralizer_singleton_iff] at this ⊢
-  rw [← map_mul, this, map_mul]
+  exact this.map ψ
 
 theorem ggRCST_range_le_ggRCSX {U M : Type*} [Group U] [Group M] (ψ : U →* G) {T : U}
     (φ : M →* U) (hφ : φ.range ≤ Subgroup.centralizer {T})
@@ -307,7 +309,8 @@ theorem ggRCST_range_le_ggRCSX {U M : Type*} [Group U] [Group M] (ψ : U →* G)
   refine Subgroup.mem_inf.mpr ⟨⟨φ x, rfl⟩, ?_⟩
   have := hφ ⟨x, rfl⟩
   rw [Subgroup.mem_centralizer_singleton_iff] at this ⊢
-  rw [MonoidHom.comp_apply, ← map_mul, this, map_mul]
+  rw [MonoidHom.comp_apply]
+  exact this.map ψ
 
 theorem ggRCST_ggRCSX_le_normalizer {U : Type*} [Group U] {ψ : U →* G}
     (hker : ψ.ker ≤ Subgroup.center U) (hZ : ∀ z ∈ Subgroup.center U, z ^ 2 = 1 → z = 1)

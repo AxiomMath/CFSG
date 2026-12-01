@@ -58,7 +58,7 @@ theorem noNonsolvableClassical_statedProj_statedSp {f r : ℕ} (hf : 1 ≤ f) (h
     exact Subgroup.mem_centralizer_singleton_iff.mp hc
   have hQC : Q ≤ Subgroup.centralizer ({proj r k s} : Set (StatedProj (StatedSp r k))) := by
     rintro _ ⟨h, hh, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
       commute_of_mem_flagKernel hs hh]
   have hQp : IsPGroup 2 Q := hRp.map (proj r k)
   have hconjR : ∀ g : StatedSp r k, g * s = s * g → ∀ h ∈ R, g * h * g⁻¹ ∈ R := by

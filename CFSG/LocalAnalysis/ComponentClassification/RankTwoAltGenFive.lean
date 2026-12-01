@@ -84,7 +84,7 @@ theorem treeEvenAlt_le_centralizer (h : 2 * 4 ≤ N) :
   have hy' : (y : Perm (Fin 4 × Fin 2)) ∈ treePerm := (mem_subgroupOf.mp hy).1
   have hyz : y * zAlt (m := 4) ⟨2, rfl⟩ = zAlt (m := 4) ⟨2, rfl⟩ * y :=
     Subtype.ext (treePerm_commute_zPair hy')
-  rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hyz]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hyz]
 
 theorem exists_card_eq_le_centralizer_of_cycleType_even (h : 2 * 4 ≤ N)
     {π : alternatingGroup (Fin N)} (hπ : (π : Perm (Fin N)).cycleType = {2, 2, 2, 2}) :

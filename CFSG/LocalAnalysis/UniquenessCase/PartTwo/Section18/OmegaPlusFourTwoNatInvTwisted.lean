@@ -227,7 +227,9 @@ theorem card_fixV_of_mQuot_top {w : MulAut W} (hW : Nat.card W = 2 ^ 16)
     exact Subgroup.index_dvd_card _
   obtain ⟨k, hk_le, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hidx_dvd
   have hk4 : k = 4 := by
-    have hpk : padicValNat 2 (2 ^ k) = k := padicValNat.prime_pow (p := 2) k
+    have hpk : padicValNat 2 (2 ^ k) = k := by
+      rw [Nat.padicValNat_def]
+      exact Nat.multiplicity_prime_pow (p := 2) k
     rw [← hk] at hpk
     omega
   have hidx : (fixV (Subgroup.zpowers w)).index = 16 := by

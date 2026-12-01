@@ -30,7 +30,7 @@ theorem sub_eq_zero_of_fix {x : LGL 2 W} (hodd : Odd (orderOf x)) {u : W}
     induction k with
     | zero => simp
     | succ k ih =>
-      rw [pow_succ', LinearEquiv.mul_apply, ih, map_add, map_nsmul, h, succ_nsmul]
+      rw [pow_succ', mul_apply_eq_comp, ih, map_add, map_nsmul, h, succ_nsmul]
       abel
   have h1 := key (orderOf x)
   rw [pow_orderOf_eq_one] at h1
@@ -48,7 +48,7 @@ theorem fix_of_sq_fix {x : LGL 2 W} (hodd : Odd (orderOf x)) {v : W} (h : x (x v
     | succ k ih =>
       have e : x ^ (2 * (k + 1)) = x ^ (2 * k) * (x * x) := by
         rw [mul_add, mul_one, pow_add, pow_two]
-      rw [e, LinearEquiv.mul_apply, LinearEquiv.mul_apply, h, ih]
+      rw [e, mul_apply_eq_comp, mul_apply_eq_comp, h, ih]
   have e : x ^ (2 * (m + 1)) = x := by
     have : 2 * (m + 1) = orderOf x + 1 := by omega
     rw [this, pow_succ, pow_orderOf_eq_one, one_mul]
@@ -62,10 +62,10 @@ theorem eq_one_of_dihedral_fix {a x : LGL 2 W} (ha : a * a = 1) (hax : a * x * a
       _ = x⁻¹ * a := by rw [hax]
   have hax'' : ∀ u : W, a (x u) = x⁻¹ (a u) := fun u => by
     have := congrArg (fun f : LGL 2 W => f u) hax'
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have haa : ∀ u : W, a (a u) = u := fun u => by
     have := congrArg (fun f : LGL 2 W => f u) ha
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hstar : ∀ u : W, x⁻¹ (a u) - a u = x u - u := fun u => by
     have := hfix u
     rwa [map_sub, hax''] at this

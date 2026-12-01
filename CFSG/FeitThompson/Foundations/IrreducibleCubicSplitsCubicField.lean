@@ -58,7 +58,8 @@ theorem splits_map (hcard : Nat.card F = p ^ 3) (hdeg : f.natDegree = 3)
   have h := splits_X_pow_nat_card_sub_X (K := F)
   rw [hcard] at h
   exact Splits.of_dvd h
-    (FiniteField.X_pow_card_pow_sub_X_ne_zero F three_ne_zero (Fact.out : p.Prime).one_lt)
+    (Polynomial.X_pow_sub_X_ne_zero (n := p ^ 3) (Nat.one_lt_pow three_ne_zero
+      (Fact.out : p.Prime).one_lt))
     (map_dvd_X_pow_pow_sub_X hdeg hnoroot)
 
 theorem card_roots_map_eq_three (hcard : Nat.card F = p ^ 3) (hdeg : f.natDegree = 3)
@@ -76,7 +77,7 @@ theorem nodup_roots_map (hcard : Nat.card F = p ^ 3) (hdeg : f.natDegree = 3)
     rw [show p ^ 3 = Fintype.card F by rw [← hcard, Nat.card_eq_fintype_card]]
     exact FiniteField.roots_X_pow_card_sub_X F
   exact Multiset.nodup_of_le (roots.le_of_dvd
-      (FiniteField.X_pow_card_pow_sub_X_ne_zero F three_ne_zero hp.one_lt)
+      (Polynomial.X_pow_sub_X_ne_zero (n := p ^ 3) (Nat.one_lt_pow three_ne_zero hp.one_lt))
       (map_dvd_X_pow_pow_sub_X hdeg hnoroot))
     (by rw [hbig]; exact Finset.univ.nodup)
 

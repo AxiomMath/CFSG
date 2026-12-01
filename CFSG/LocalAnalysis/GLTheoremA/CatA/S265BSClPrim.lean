@@ -75,18 +75,18 @@ theorem exists_pow_mul_fixedSpace_eq_two (hF : Nat.card F = 2) (hV : finrank F V
     · exact absurd h hdw0
     · exact absurd (hdfix w h) hw0'
     · refine ⟨2, ?_⟩
-      rw [LinearEquiv.mul_apply, pow_two, LinearEquiv.mul_apply, hdc, hdc, h, he3']
+      rw [mul_apply_eq_comp, pow_two, mul_apply_eq_comp, hdc, hdc, h, he3']
     · refine ⟨1, ?_⟩
-      rw [LinearEquiv.mul_apply, pow_one, hdc, h, map_add, add_comm, hee]
+      rw [mul_apply_eq_comp, pow_one, hdc, h, map_add, add_comm, hee]
   have hae : ∀ x, (d * e ^ k) (e x) = e ((d * e ^ k) x) := fun x =>
     LinearEquiv.congr_fun (Commute.mul_right (show Commute d e from hde).symm
       (Commute.pow_right (Commute.refl e) k)).eq.symm x
   have hfixpow : ∀ (n : ℕ) (c : V), e c = c → (e ^ n) c = c := fun n c hc' => by
     induction n with
     | zero => rw [pow_zero]; rfl
-    | succ n ih => rw [pow_succ, LinearEquiv.mul_apply, hc', ih]
+    | succ n ih => rw [pow_succ, mul_apply_eq_comp, hc', ih]
   have hac : ∀ c, e c = c → (d * e ^ k) c = d c := fun c hc' => by
-    rw [LinearEquiv.mul_apply, hfixpow k c hc']
+    rw [mul_apply_eq_comp, hfixpow k c hc']
   have hamM : ∀ m ∈ M, (d * e ^ k) m = m := by
     intro m hm
     rcases hspan m hm with h | h | h | h

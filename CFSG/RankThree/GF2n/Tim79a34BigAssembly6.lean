@@ -21,11 +21,17 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
+/-- The sporadic group `Jâ` is simple.  This is recorded as a global instance (with a name unique to
+this file) rather than as a local instance assumption, so that the statements below and their use
+sites can rely on it without assuming a concrete instance. -/
+instance Tim79a34BigAssembly6_isSimpleGroupJ2 : IsSimpleGroup NativeSporadic.J2 :=
+  CFSG.Sporadic.J2.isSimpleGroup_J2
+
 theorem bigNormalStatement_of_barFactsA (hb : BigBarFactsA) : BigNormalStatement :=
   bigNormalStatement_of_bar hb.wbarCard
     (fun G _ _ M V Q P H hH => (hb.epsNormalizer G M V Q P H hH).le)
 
-theorem bigHJDataStatement_of_barA [IsSimpleGroup NativeSporadic.J2]
+theorem bigHJDataStatement_of_barA
     (hAS : AschbacherSeitzStatement) (hb : BigBarFactsA) (hFA : BigEpsilonFaithfulAStatement)
     (hPD : BigPDerivedStatement) (hPQ : BigPQCommStatement) (hPO : BigPOrderStatement)
     (hRN : BigRNontrivialStatement) : BigHJDataStatement := by
@@ -128,8 +134,7 @@ theorem bigBarFactsA_of_natural (hZ : Sec34CentreTrivialStatement) (hN : BigNatu
     bigEpsilonCentralizerStatement_of_faithfulTwo hZ hN hIW hγ
       (bigEpsFConjStatement_of_natural hZ hN hIW hγ) hLe hF2⟩
 
-theorem tim79a34BigTildeEndStatement_of_natural6 [IsSimpleGroup NativeSporadic.J2]
-    [IsSimpleGroup ↥NativeSporadic.M12] (hM12 : M12OrderStatement)
+theorem tim79a34BigTildeEndStatement_of_natural6 (hM12 : M12OrderStatement)
     (hF1 : M12A5CentralizerStatement) (hF2 : M12AutOrderStatement)
     (hAS : AschbacherSeitzStatement) (hHJ : AschbacherHJRepresentationStatement)
     (hI : A9AbsIrrStatement) (hZ : Sec34CentreTrivialStatement) (hN : BigNaturalStatement)

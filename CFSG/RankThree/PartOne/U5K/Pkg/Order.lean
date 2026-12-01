@@ -50,18 +50,22 @@ theorem padicValNat_ordTwistedA_four {b : ℕ} (hb : 1 ≤ b) :
     exact Dvd.dvd.mul_left (dvd_mul_of_dvd_right hg1 _) _
   have hXval : padicValNat 2 X = b * 10 :=
     padicValNat_pow_two_pow_mul_odd (odd_ordTwistedA_four_part hb)
+  have hXval' : multiplicity 2 X = b * 10 := by
+    rw [← Nat.padicValNat_def]
+    exact hXval
   have hXpos : X ≠ 0 := by
     intro h0
-    rw [h0] at hXval
-    simp at hXval
+    rw [h0] at hXval'
+    simp at hXval'
     omega
   have hsplit : g * (X / g) = X := Nat.mul_div_cancel' hgX
   have hq0 : X / g ≠ 0 := by
     intro h0
     rw [h0, mul_zero] at hsplit
     exact hXpos hsplit.symm
-  have := padicValNat.mul (p := 2) (a := g) (b := X / g) hgodd.pos.ne' hq0
-  rw [hsplit, hXval, padicValNat.eq_zero_of_not_dvd hgodd.not_two_dvd_nat, zero_add] at this
+  have := Nat.multiplicity_mul (p := 2) (a := g) (b := X / g) hgodd.pos.ne' hq0
+  rw [hsplit, hXval', multiplicity_eq_zero_of_not_dvd hgodd.not_two_dvd_nat, zero_add] at this
+  rw [Nat.padicValNat_def]
   omega
 
 theorem card_projSU_five {b : ℕ} (hb : 1 ≤ b) :

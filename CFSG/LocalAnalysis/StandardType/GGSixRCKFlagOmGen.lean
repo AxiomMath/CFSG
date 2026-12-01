@@ -190,7 +190,7 @@ theorem rckFlagIrredW_quadratic {K : Type} [Field K] [Finite K] [CharP K 2] {σ 
       have hx : ((Spin.spinMatrix Q) r : Matrix σ σ K).mulVec x = x + N x := by
         have h := congrArg (fun L : (σ → K) →ₗ[K] (σ → K) => L x) hNr
         rw [Matrix.toLin'_apply] at h
-        rw [h, LinearMap.add_apply, Module.End.one_apply]
+        rw [h, LinearMap.add_apply, one_apply_eq_self]
         abel
       rw [hx, QuadraticMap.map_add Q, hBalt x, add_zero] at hpres
       have h2 : Q x + Q (N x) = Q x + 0 := by simpa using hpres
@@ -294,8 +294,8 @@ theorem rckFlagIrredW_quadratic {K : Type} [Field K] [Finite K] [CharP K 2] {σ 
           rw [hMg, hNr]
           apply LinearMap.ext
           intro y
-          rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.add_apply, Module.End.one_apply,
-            LinearMap.add_apply, Module.End.one_apply, map_add, hcommN y]
+          rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.add_apply, one_apply_eq_self,
+            LinearMap.add_apply, one_apply_eq_self, map_add, hcommN y]
         have hgr : g * r = r * g := by
           apply hinj
           rw [map_mul, map_mul]

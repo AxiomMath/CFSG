@@ -43,12 +43,12 @@ theorem l3u3_inn_two_pow_mul_odd_inj {a b u w : ℕ} (hu : Odd u) (hw : Odd w)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hu0 : u ≠ 0 := hu.pos.ne'
   have hw0 : w ≠ 0 := hw.pos.ne'
-  have hv := congrArg (padicValNat 2) h
-  rw [padicValNat.mul (pow_ne_zero _ (by norm_num)) hu0,
-    padicValNat.mul (pow_ne_zero _ (by norm_num)) hw0, padicValNat.prime_pow,
-    padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.2 (Nat.odd_iff.1 hu)),
-    padicValNat.eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.2 (Nat.odd_iff.1 hw))] at hv
+  have hv := congrArg (multiplicity 2) h
+  rw [Nat.multiplicity_mul (pow_ne_zero _ (by norm_num)) hu0,
+    Nat.multiplicity_mul (pow_ne_zero _ (by norm_num)) hw0, Nat.multiplicity_prime_pow,
+    Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.2 (Nat.odd_iff.1 hu)),
+    multiplicity_eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.2 (Nat.odd_iff.1 hw))] at hv
   have hab : a = b := by omega
   subst hab
   exact ⟨rfl, Nat.eq_of_mul_eq_mul_left (pow_pos (by norm_num) a) h⟩
@@ -66,15 +66,16 @@ theorem l3u3_inn_not_three_dvd_of_card_eq {N m T Z S : ℕ} (hN : L3U3Order N) (
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨n, hn3, hn1, hv⟩ := hN.padicValNat_two
   have hZodd : Odd Z := hT.of_dvd_nat hZ
-  have h1 := congrArg (padicValNat 2) h
+  have hv' : multiplicity 2 N = 3 * n := by simpa only [← Nat.padicValNat_def] using hv
+  have h1 := congrArg (multiplicity 2) h
   have h2pow : ((2 : ℕ) ^ m) ^ 3 ≠ 0 := pow_ne_zero _ (pow_ne_zero _ (by norm_num))
-  rw [padicValNat.mul hN.ne_zero hZodd.pos.ne',
-    padicValNat.mul (mul_ne_zero hT.pos.ne' h2pow) hS.pos.ne',
-    padicValNat.mul hT.pos.ne' h2pow,
-    padicValNat.eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.2 (Nat.odd_iff.1 hZodd)),
-    padicValNat.eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.2 (Nat.odd_iff.1 hT)),
-    padicValNat.eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.2 (Nat.odd_iff.1 hS)),
-    padicValNat.pow, padicValNat.prime_pow, hv] at h1
+  rw [Nat.multiplicity_mul hN.ne_zero hZodd.pos.ne',
+    Nat.multiplicity_mul (mul_ne_zero hT.pos.ne' h2pow) hS.pos.ne',
+    Nat.multiplicity_mul hT.pos.ne' h2pow,
+    multiplicity_eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.2 (Nat.odd_iff.1 hZodd)),
+    multiplicity_eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.2 (Nat.odd_iff.1 hT)),
+    multiplicity_eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.2 (Nat.odd_iff.1 hS)),
+    Nat.multiplicity_pow, Nat.multiplicity_prime_pow, hv'] at h1
   intro h3
   apply hn3
   omega
@@ -289,12 +290,13 @@ theorem l3u3_inn_not_order_of_card_sl {ν m N : ℕ} (hν : 5 ≤ ν) (hm : 1 �
             rw [Finset.mem_Icc] at hk
             exact l3u3_inn_odd_sub_one_of_even (Nat.even_pow.2 ⟨hQeven, by omega⟩)
               (by positivity)
-          have h1 := congrArg (padicValNat 2) hcard
-          rw [padicValNat.mul hN.ne_zero hg0,
-            padicValNat.mul (pow_ne_zero _ (by omega)) hPodd.pos.ne',
-            padicValNat.eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.2 (Nat.odd_iff.1 hgodd)),
-            padicValNat.eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.2 (Nat.odd_iff.1 hPodd)),
-            padicValNat.pow, hQ, padicValNat.prime_pow, hv] at h1
+          have hv' : multiplicity 2 N = 3 * n := by simpa only [← Nat.padicValNat_def] using hv
+          have h1 := congrArg (multiplicity 2) hcard
+          rw [Nat.multiplicity_mul hN.ne_zero hg0,
+            Nat.multiplicity_mul (pow_ne_zero _ (by omega)) hPodd.pos.ne',
+            multiplicity_eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.2 (Nat.odd_iff.1 hgodd)),
+            multiplicity_eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.2 (Nat.odd_iff.1 hPodd)),
+            Nat.multiplicity_pow, hQ, Nat.multiplicity_prime_pow, hv'] at h1
           norm_num at h1
           omega
         have hT := hsub {2, 4, 6} (by

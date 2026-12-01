@@ -38,6 +38,7 @@ private lemma ffE8Sign_single_one {ι : Type} [Fintype ι] [DecidableEq ι] {c :
   have hunit : unitOfInvertible (Q (fr.b k)) = 1 :=
     Units.ext (by rw [val_unitOfInvertible, fr.norm k, h]; rfl)
   rw [hunit, map_one]
+  rfl
 
 private lemma ffE8Sign_single_neg {ι : Type} [Fintype ι] [DecidableEq ι] {c : ι → ZMod 3}
     (hQ : Q.Nondegenerate) (fr : PFrame Q ι c) {k : ι} (h : c k = -1) :
@@ -47,7 +48,8 @@ private lemma ffE8Sign_single_neg {ι : Type} [Fintype ι] [DecidableEq ι] {c :
   rw [ffE8Sign_single_eq_reflection fr k, detSpinorNorm_reflectionOrthogonal hQ]
   have hunit : unitOfInvertible (Q (fr.b k)) = (-1 : (ZMod 3)ˣ) :=
     Units.ext (by rw [val_unitOfInvertible, fr.norm k, h]; rfl)
-  rw [hunit, squareClassHom_apply]
+  rw [hunit, squareClassHom_apply, TauCeti.squareClass_def]
+  rfl
 
 theorem ffE8Sign_detSpinor (hQ : Q.Nondegenerate) {ι : Type} [Fintype ι] [DecidableEq ι]
     {c : ι → ZMod 3} (fr : PFrame Q ι c) (hc : ∀ i, c i = 1 ∨ c i = -1) (K : Finset ι) :

@@ -111,7 +111,7 @@ theorem not_isSolvable_and_of_projOrth {K : Type} [Field K] [Finite K]
     have hcomm : (y₁ : V ≃ₗ[K] V) * (y : V ≃ₗ[K] V) =
         (y : V ≃ₗ[K] V) * (y₁ : V ≃ₗ[K] V) := by
       simpa using congrArg Subtype.val hcy₁.symm.eq
-    simpa only [LinearEquiv.mul_apply] using congrArg (fun e : V ≃ₗ[K] V => e v) hcomm
+    simpa only [mul_apply_eq_comp] using congrArg (fun e : V ≃ₗ[K] V => e v) hcomm
   have hy₂mem : (y₂ : V ≃ₗ[K] V) ∈ isometryCentralizer Q (y : V ≃ₗ[K] V) := by
     rw [mem_isometryCentralizer]
     refine ⟨fun v => (TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp
@@ -119,7 +119,7 @@ theorem not_isSolvable_and_of_projOrth {K : Type} [Field K] [Finite K]
     have hcomm : (y₂ : V ≃ₗ[K] V) * (y : V ≃ₗ[K] V) =
         (y : V ≃ₗ[K] V) * (y₂ : V ≃ₗ[K] V) := by
       simpa using congrArg Subtype.val hcy₂.symm.eq
-    simpa only [LinearEquiv.mul_apply] using congrArg (fun e : V ≃ₗ[K] V => e v) hcomm
+    simpa only [mul_apply_eq_comp] using congrArg (fun e : V ≃ₗ[K] V => e v) hcomm
   have hy₁3 : (y₁ : V ≃ₗ[K] V) ^ 3 = 1 := by
     simpa using congrArg Subtype.val hy₁3sub
   have hy₂3 : (y₂ : V ≃ₗ[K] V) ^ 3 = 1 := by

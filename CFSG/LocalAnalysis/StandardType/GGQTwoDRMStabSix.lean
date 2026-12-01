@@ -96,7 +96,7 @@ theorem dEvenPerm_eq (w : ↥(dEven m)) {σ : Equiv.Perm (Fin m)} {c : Fin m →
     obtain ⟨c, -, h, -⟩ := dEvenPerm_spec w
     obtain ⟨c', -, h', -⟩ := dEvenPerm_spec w'
     refine dEvenPerm_eq (w * w') (c := fun i => c' i * c (dEvenPerm w' i)) (fun i => ?_)
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, h', map_smul, h, smul_smul,
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, h', map_smul, h, smul_smul,
       Equiv.Perm.mul_apply]
 
 theorem apply_dEvenPerm_ne_zero_of_fix (w : ↥(dEven m)) {v : DVec m}
@@ -132,7 +132,7 @@ theorem commute_of_dEvenPerm_eq_one {w w' : ↥(dEven m)} (hw : dEvenPerm w = 1)
   apply Subtype.ext
   rw [Subgroup.coe_mul, Subgroup.coe_mul]
   refine (dBasis m).ext' fun i => ?_
-  simp only [LinearEquiv.mul_apply, map_smul, hb, hb', hw, hw', Equiv.Perm.one_apply, smul_smul]
+  simp only [mul_apply_eq_comp, map_smul, hb, hb', hw, hw', Equiv.Perm.one_apply, smul_smul]
   rw [mul_comm]
 
 end Perm
@@ -302,7 +302,7 @@ theorem a6BoundaryStabAt_of_native (ha₀ : GGLNoncyclicInput) {G : Type} [Group
         mul_mem (inv_mem (hLtop ha')) (Subgroup.subset_closure ha)
       have hφind : a'⁻¹ * a ∈ ggInduced ⊤ Bs := mem_ggAutomizer_iff.mp hφ
       refine hNT _ hφind (ggIsTransvection_of_ggLin β hε hq fun v => ?_)
-      rw [map_mul, map_inv, LinearEquiv.mul_apply, hform, ← hwa', ← LinearEquiv.mul_apply,
+      rw [map_mul, map_inv, mul_apply_eq_comp, hform, ← hwa', ← mul_apply_eq_comp,
         inv_mul_cancel]
       rfl
   refine ⟨?_, hkey⟩

@@ -76,7 +76,7 @@ theorem alt_data {K : Type} [Group K] (n : ℕ) (hn : 5 ≤ n) (hn6 : n ≠ 6)
             τ (e.symm ⟨g, mem_alternatingGroup.2 hs'⟩) = e.symm ⟨g, mem_alternatingGroup.2 hs'⟩
             from Iff.rfl]
         rw [key]
-        simpa using (Subgroup.mem_centralizer_singleton_iff.1 hg).symm
+        simpa using Commute.eq (Subgroup.mem_centralizer_singleton_iff.1 hg).symm
       · apply Subtype.ext
         apply Subtype.ext
         simp [f]

@@ -143,7 +143,7 @@ theorem normalizer_fixedA2Torus_support_long
     have e := congrArg (fun X : ModGL .E6 Ω =>
       (X : Module.End Ω (RootModule .E6 Ω)) (Finsupp.single b 1) a)
       (eq_mul_of_mul_inv_eq (hθ' s u))
-    simp only [Units.val_mul, Module.End.mul_apply] at e
+    simp only [Units.val_mul, mul_apply_eq_comp] at e
     rw [hdiag (diagTuple s u) b, map_smul, Finsupp.smul_apply, smul_eq_mul] at e
     rw [CFSG.HardMathSupport.C14IdxDet.rootDiagUnit_apply_apply
       (diagTuple (θ₁ s u) (θ₂ s u)) (R' (Finsupp.single b 1)) a] at e
@@ -250,7 +250,7 @@ theorem normalizer_Wlong
       (R : Module.End Ω (RootModule .E6 Ω))
         (((R⁻¹ : ModGL .E6 Ω) : Module.End Ω (RootModule .E6 Ω)) v) = v := by
     intro v
-    rw [← Module.End.mul_apply]
+    rw [← mul_apply_eq_comp]
     change (((R * R⁻¹ : ModGL .E6 Ω)) : Module.End Ω (RootModule .E6 Ω)) v = v
     rw [mul_inv_cancel, Units.val_one]
     rfl
@@ -258,7 +258,7 @@ theorem normalizer_Wlong
       (((R⁻¹ : ModGL .E6 Ω) : Module.End Ω (RootModule .E6 Ω))
         ((R : Module.End Ω (RootModule .E6 Ω)) v)) = v := by
     intro v
-    rw [← Module.End.mul_apply]
+    rw [← mul_apply_eq_comp]
     change ((((R⁻¹ * R : ModGL .E6 Ω)) : Module.End Ω (RootModule .E6 Ω))) v = v
     rw [inv_mul_cancel, Units.val_one]
     rfl
@@ -276,7 +276,7 @@ theorem normalizer_Wlong
       change ((R : Module.End Ω (RootModule .E6 Ω)) *
         (w : Module.End Ω (RootModule .E6 Ω)) *
           ((R⁻¹ : ModGL .E6 Ω) : Module.End Ω (RootModule .E6 Ω))) v = v
-      rw [Module.End.mul_apply, Module.End.mul_apply, hw.2 _ hRv, hRRinv]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hw.2 _ hRv, hRRinv]
   · intro hw
     rw [Wlong] at hw ⊢
     rw [Subgroup.mem_inf] at hw
@@ -292,7 +292,7 @@ theorem normalizer_Wlong
           ((R⁻¹ : ModGL .E6 Ω) : Module.End Ω (RootModule .E6 Ω)))
             ((R : Module.End Ω (RootModule .E6 Ω)) v) =
               (R : Module.End Ω (RootModule .E6 Ω)) v at hzfix
-      rw [Module.End.mul_apply, Module.End.mul_apply, hRinvR] at hzfix
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hRinvR] at hzfix
       have := congrArg (fun x => (((R⁻¹ : ModGL .E6 Ω) : Module.End Ω
         (RootModule .E6 Ω)) x)) hzfix
       simpa only [hRinvR] using this

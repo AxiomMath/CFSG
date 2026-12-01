@@ -156,7 +156,7 @@ theorem three_rank_irreducible_normal_transvection_actor_forces_S3_or_S7
   have hρ'surj : Function.Surjective ρ' := eH.surjective.comp hρ
   have halt : N' = ⊤ ∨
       (∃ β : LinearMap.BilinForm (ZMod 2) V, β.IsAlt ∧ β.Nondegenerate ∧
-        N' = TauCeti.BilinForm.isometryGroup β) ∨
+        N' = LinearMap.BilinForm.isometryGroup β) ∨
       (∃ q : QuadraticForm (ZMod 2) V, (QuadraticMap.polarBilin q).Nondegenerate ∧
         N' = TauCeti.QuadraticMap.orthogonalGroup q) ∨
       ∃ m : ℕ, 3 ≤ m ∧ ∃ ψ : Perm (Fin m) ≃* N',

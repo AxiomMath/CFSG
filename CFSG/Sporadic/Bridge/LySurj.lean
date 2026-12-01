@@ -31,6 +31,7 @@ public section
 namespace CFSG.Sporadic.Bridge.Ly
 
 open CFSG.Sporadic.Ly CFSG.Sporadic.Bridge.SurjD.Native TauCeti
+open Certificates.certificate3085 (lySeed)
 
 theorem bridge_hom :
     ∃ φ : Sporadic.Lyons.presentation.Group →* GL (Fin 111) (ZMod 5),
@@ -41,7 +42,7 @@ private theorem presentation_eq :
     SporadicName.Ly.presentation = Sporadic.Lyons.presentation := rfl
 
 theorem generatorCount_eq : Sporadic.Lyons.presentation.generatorCount = lySpec.m := by
-  simp [GroupPresentation.generatorCount, lySpec]
+  simp [lySpec]
 
 theorem relatorLetters_eq : Sporadic.Lyons.presentation.relatorLetters = lySpec.rels := by
   simp only [lySpec, lyRels, GroupPresentation.relatorLetters_def,
@@ -61,12 +62,12 @@ theorem nonempty_mulEquiv_of_card_le
   rw [presentation_eq]
   intro hfin hcard
   obtain ⟨φ, hφ⟩ := bridge_hom
-  have hJ : J ≤ φ.range := by
+  have hJ : J lySeed ≤ φ.range := by
     rw [Subgroup.closure_le]
     rintro x (rfl | rfl)
     exacts [hφ _ (Or.inl rfl), hφ _ (Or.inr rfl)]
   obtain ⟨e⟩ := nonempty_mulEquiv_of_le_range φ hJ hcard (le_of_eq card_J.symm)
-  exact ⟨lyEquivJ.trans e⟩
+  exact ⟨(lyEquivJ lySeed).trans e⟩
 
 theorem nonempty_mulEquiv :
     Nonempty (Blueprint.NativeSporadic.Ly ≃* SporadicName.Ly.Group) :=

@@ -159,7 +159,7 @@ private theorem CB_le_normalizer_OB :
   intro g hg x hx
   obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.1 hx
   have hpc : (⟨g, hg⟩ : ↥CB) * y * (⟨g, hg⟩ : ↥CB)⁻¹ ∈ CFSG.pCore 5 ↥CB :=
-    Subgroup.Normal.conj_mem (CFSG.pCore_normal (p := 5) (G := ↥CB)) y hy ⟨g, hg⟩
+    (CFSG.pCore_normal (p := 5) (G := ↥CB)).conj_mem y hy ⟨g, hg⟩
   refine Subgroup.mem_map.2 ⟨_, hpc, ?_⟩
   rfl
 
@@ -301,8 +301,9 @@ private theorem pCore_eq_Q_aux (hB : CFSG.Open.IsKGroup NativeSporadic.B) : OB =
       apply Subtype.ext
       have hyO : (y : NativeSporadic.B) ∈ OB := Subgroup.mem_map_of_mem CB.subtype hy
       rw [h] at hyO
-      have hzc : c * zFive = zFive * c := by
-        simpa only [CB, Subgroup.mem_centralizer_singleton_iff] using hc
+      have hzc : c * zFive = zFive * c :=
+        (show Commute c zFive from by
+          simpa only [CB, Subgroup.mem_centralizer_singleton_iff] using hc).eq
       have hcz : zFive * c = c * zFive := hzc.symm
       have hle : Subgroup.zpowers zFive ≤
           Subgroup.centralizer ({c} : Set NativeSporadic.B) :=
@@ -332,8 +333,8 @@ private theorem exists_prime_element_not_mem_centralizer_Q
   obtain ⟨v, hv⟩ := @exists_prime_orderOf_dvd_card ↥CB inferInstance hF r ⟨hr⟩ hdvd
   refine ⟨(v : NativeSporadic.B), ?_, ?_, ?_, ?_⟩
   · rw [Subgroup.orderOf_coe, hv]
-  · have h := v.2
-    simpa only [CB, Subgroup.mem_centralizer_singleton_iff] using h
+  · exact (show Commute (v : NativeSporadic.B) zFive from by
+      simpa only [CB, Subgroup.mem_centralizer_singleton_iff] using v.2).eq
   · exact CB_le_normalizer_Q hO v.2
   · intro huQ
     have hvcent : v ∈ Subgroup.centralizer (CFSG.pCore 5 ↥CB : Set ↥CB) := by

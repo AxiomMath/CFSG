@@ -17,7 +17,7 @@ variable {F G : Type} [Field F] [Group G] {M : Type} [AddCommGroup M] [Module F 
 theorem finrank_end_eq_one [Nontrivial M]
     (h : ∀ φ : Module.End (MonoidAlgebra F G) M, ∃ c : F, ∀ x, φ x = c • x) :
     Module.finrank F (Module.End (MonoidAlgebra F G) M) = 1 := by
-  rw [finrank_eq_one_iff_of_nonzero' (1 : Module.End (MonoidAlgebra F G) M) one_ne_zero]
+  rw [finrank_eq_one_iff_of_ne_zero' (1 : Module.End (MonoidAlgebra F G) M) one_ne_zero]
   intro φ
   obtain ⟨c, hc⟩ := h φ
   exact ⟨c, by ext x; simp [hc]⟩

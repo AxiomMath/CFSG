@@ -45,7 +45,7 @@ theorem map_centralizer_singleton_of_injective (hι : Function.Injective ι) (x 
     Subgroup.mem_centralizer_singleton_iff]
   constructor
   · rintro ⟨z, hz, rfl⟩
-    exact ⟨⟨z, rfl⟩, by rw [← map_mul, ← map_mul, hz]⟩
+    exact ⟨⟨z, rfl⟩, hz.map ι⟩
   · rintro ⟨⟨z, rfl⟩, hz⟩
     exact ⟨z, hι (by rw [map_mul, map_mul, hz]), rfl⟩
 

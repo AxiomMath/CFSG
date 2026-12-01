@@ -294,9 +294,9 @@ theorem card_two_subgroup_dvd
       (Subgroup.centralizer {w}) := by
     intro y hy
     refine ⟨Subgroup.mem_top _, ?_⟩
-    have hyu := hP₂'u hy
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hz, ← map_mul, ← map_mul] at hyu
-    have hyz := hΦinj hyu
+    have hyu : Commute (Φ y) (Φ z) := by
+      simpa [← hz] using (Subgroup.mem_centralizer_singleton_iff.mp (hP₂'u hy))
+    have hyz : y * z = z * y := hΦinj (by simpa only [map_mul] using hyu.eq)
     show y.2 ∈ Subgroup.centralizer {w}
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact congrArg Prod.snd hyz

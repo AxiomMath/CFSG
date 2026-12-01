@@ -178,7 +178,7 @@ theorem asym_numerics {Z U UK Up X C A₁ D Dg : Subgroup G}
     rw [this]
     unfold mIdx
     rw [Subgroup.relIndex_self]
-    simp
+    simp [padicValNat]
   have hnXK : ¬ X ≤ XK := by
     intro h
     have h0 := hCXtop (h.trans hXKD)
@@ -191,7 +191,7 @@ theorem asym_numerics {Z U UK Up X C A₁ D Dg : Subgroup G}
     have hDgeq : Dg = XK := by
       rw [← hXKXp, hXpeq]; exact inf_eq_left.mpr hXKX
     have hz : mIdx XK Dg = 0 := by
-      rw [hDgeq]; unfold mIdx; rw [Subgroup.relIndex_self]; simp
+      rw [hDgeq]; unfold mIdx; rw [Subgroup.relIndex_self]; simp [padicValNat]
     refine ⟨fun e he y hy => ?_, by omega, by omega, hnXK⟩
     have : e ∈ Xp := hX he
     exact this.2.2 y hy

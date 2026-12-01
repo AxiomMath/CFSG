@@ -205,7 +205,7 @@ theorem FF81Sec5.W_eq {i : Fin 13} {p q : Fin 3 → ZMod 3} (hp : dot (hypF i) p
     h5.W i = Op 2 (Cen s₀) ⊓ Cen (h5.εA p) ⊓ Cen (h5.εA q) := by
   ext y
   simp only [FF81Sec5.W, Subgroup.mem_inf, h5.coordA.cenS_hyp hp hq hspan,
-    Subgroup.mem_centralizer_singleton_iff, and_assoc]
+    Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, and_assoc]
 
 theorem FF81Sec5.W₁_eq : h5.W 1 = Op 2 (Cen s₀) ⊓ Cen b ⊓ Cen (b₂ * b₃) := by
   rw [h5.W_eq (by decide) (by decide) S55.span_reps.1, h5.εA_b, h5.εA_u₃]

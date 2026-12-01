@@ -61,7 +61,7 @@ theorem isG2Type_tPull [Fintype K] (hK : Fintype.card K = 2 ^ f)
     have e1 : tPull ψ lab (dC .G2 K i0 a * dC .G2 K i1 b) (tHwZ K k lab) =
         (algebraMap K k (a : K) ^ eExp lab i0 * algebraMap K k (b : K) ^ eExp lab i1) •
           tHwZ K k lab := by
-      rw [map_mul, Module.End.mul_apply, tPull_dC ψ hψ lab i1, map_smul, tPull_dC ψ hψ lab i0,
+      rw [map_mul, mul_apply_eq_comp, tPull_dC ψ hψ lab i1, map_smul, tPull_dC ψ hψ lab i0,
         smul_smul, mul_comm]
     refine e1.trans ?_
     congr 1

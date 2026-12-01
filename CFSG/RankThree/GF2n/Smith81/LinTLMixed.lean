@@ -291,7 +291,7 @@ theorem LinSetup.not_mixed_of_index_le_two (hc : Ctx M Q Z B) (hS : LinSetup M Q
     have hsx : ∀ x ∈ V₁, Tₕ (t⁻¹ * t') (M₀.π x) = M₀.π x := by
       intro x hx
       have hxe : M₀.π x ∈ W₁ := (hW₁mem _).mpr (M₀.pi_mem_img hx (hV₁Q hx))
-      rw [map_mul, LinearEquiv.mul_apply, hT' _ hxe, hinv]
+      rw [map_mul, mul_apply_eq_comp, hT' _ hxe, hinv]
     have hcomm : ∀ x ∈ V₁, ⁅((t⁻¹ * t' : ↥P) : G), x⁆ ∈ Z := by
       intro x hx
       have hxQ : x ∈ Q := hV₁Q hx

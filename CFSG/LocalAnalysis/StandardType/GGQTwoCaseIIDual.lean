@@ -40,11 +40,11 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
     rfl
   map_mul' g h := by
     ext f v
-    rw [LinearEquiv.mul_apply, LinearEquiv.dualMap_apply, LinearEquiv.dualMap_apply,
+    rw [mul_apply_eq_comp, LinearEquiv.dualMap_apply, LinearEquiv.dualMap_apply,
       LinearEquiv.dualMap_apply]
     have hsym : (g * h).symm v = h.symm (g.symm v) := by
       apply (g * h).injective
-      rw [LinearEquiv.apply_symm_apply, LinearEquiv.mul_apply, LinearEquiv.apply_symm_apply,
+      rw [LinearEquiv.apply_symm_apply, mul_apply_eq_comp, LinearEquiv.apply_symm_apply,
         LinearEquiv.apply_symm_apply]
     rw [hsym]
 

@@ -45,10 +45,10 @@ theorem tightCore_sup_commutator (hgen : TightSelfGen R) : tightCore R ⊔ commu
   simpa [mul_assoc] using h1
 
 theorem abel_pow_eq_one (hgen : TightSelfGen R) (y : Y) :
-    Abelianization.of y ^ 2 ^ Nat.card Y = 1 := by
+    Group.Abelianization.of y ^ 2 ^ Nat.card Y = 1 := by
   set T : Subgroup Y :=
-    (powMonoidHom (2 ^ Nat.card Y) : Abelianization Y →* Abelianization Y).ker.comap
-      Abelianization.of with hT
+    (powMonoidHom (2 ^ Nat.card Y) : Group.Abelianization Y →* Group.Abelianization Y).ker.comap
+      Group.Abelianization.of with hT
   have hK : tightCore R ≤ T := by
     refine (Subgroup.closure_le _).mpr ?_
     rintro x ⟨-, hx2⟩
@@ -62,13 +62,13 @@ theorem abel_pow_eq_one (hgen : TightSelfGen R) (y : Y) :
     have hx : x ^ 2 ^ Nat.card Y = 1 := by
       rw [← orderOf_dvd_iff_pow_eq_one, hm]
       exact pow_dvd_pow 2 hmle
-    show (powMonoidHom (2 ^ Nat.card Y)) (Abelianization.of x) = 1
+    show (powMonoidHom (2 ^ Nat.card Y)) (Group.Abelianization.of x) = 1
     rw [powMonoidHom_apply, ← map_pow, hx, map_one]
   have hC : commutator Y ≤ T := by
     intro c hc
-    show (powMonoidHom (2 ^ Nat.card Y)) (Abelianization.of c) = 1
-    have h1 : Abelianization.of c = 1 := by
-      rw [← MonoidHom.mem_ker, Abelianization.ker_of]
+    show (powMonoidHom (2 ^ Nat.card Y)) (Group.Abelianization.of c) = 1
+    have h1 : Group.Abelianization.of c = 1 := by
+      rw [← MonoidHom.mem_ker, Group.Abelianization.ker_of]
       exact hc
     rw [h1, map_one]
   have hT : T = ⊤ := by
@@ -78,26 +78,26 @@ theorem abel_pow_eq_one (hgen : TightSelfGen R) (y : Y) :
   exact hy
 
 theorem abel_eq_one_of_mem_oddCoreImg (hgen : TightSelfGen R) {o : Y}
-    (ho : o ∈ oddCoreImg R) : Abelianization.of o = 1 := by
+    (ho : o ∈ oddCoreImg R) : Group.Abelianization.of o = 1 := by
   have hodd : Odd (orderOf o) := by
     have h1 : orderOf (⟨o, ho⟩ : oddCoreImg R) ∣ Nat.card (oddCoreImg R) :=
       orderOf_dvd_natCard _
     rw [Subgroup.orderOf_mk] at h1
     exact (odd_natCard_oddCoreImg R).of_dvd_nat h1
-  have h1 : orderOf (Abelianization.of o) ∣ 2 ^ Nat.card Y :=
+  have h1 : orderOf (Group.Abelianization.of o) ∣ 2 ^ Nat.card Y :=
     orderOf_dvd_of_pow_eq_one (abel_pow_eq_one hgen o)
-  have h2 : orderOf (Abelianization.of o) ∣ orderOf o := orderOf_map_dvd _ o
+  have h2 : orderOf (Group.Abelianization.of o) ∣ orderOf o := orderOf_map_dvd _ o
   have h3 : Nat.Coprime (orderOf o) (2 ^ Nat.card Y) :=
     Nat.Coprime.pow_right _ (Nat.coprime_two_right.mpr hodd)
-  have h4 : orderOf (Abelianization.of o) ∣ 1 := by
+  have h4 : orderOf (Group.Abelianization.of o) ∣ 1 := by
     rw [← h3.gcd_eq_one]
     exact Nat.dvd_gcd h2 h1
   exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h4)
 
 omit [Finite Y] in
-theorem abel_exists_mem (hgen : TightSelfGen R) (b : Abelianization Y) :
-    ∃ x ∈ R, Abelianization.of x = b := by
-  have hsurj : Function.Surjective (Abelianization.of : Y →* Abelianization Y) :=
+theorem abel_exists_mem (hgen : TightSelfGen R) (b : Group.Abelianization Y) :
+    ∃ x ∈ R, Group.Abelianization.of x = b := by
+  have hsurj : Function.Surjective (Group.Abelianization.of : Y →* Group.Abelianization Y) :=
     QuotientGroup.mk_surjective
   obtain ⟨y, rfl⟩ := hsurj b
   have hy : y ∈ ((tightCore R ⊔ commutator Y : Subgroup Y) : Set Y) := by
@@ -106,8 +106,8 @@ theorem abel_exists_mem (hgen : TightSelfGen R) (b : Abelianization Y) :
   rw [Subgroup.mul_normal] at hy
   obtain ⟨k, hk, c, hc, rfl⟩ := hy
   refine ⟨k, tightCore_le R hk, ?_⟩
-  have h1 : Abelianization.of c = 1 := by
-    rw [← MonoidHom.mem_ker, Abelianization.ker_of]
+  have h1 : Group.Abelianization.of c = 1 := by
+    rw [← MonoidHom.mem_ker, Group.Abelianization.ker_of]
     exact hc
   rw [map_mul, h1, mul_one]
 
@@ -134,7 +134,7 @@ theorem index_commutator_le_two (hd : TightDatum R S t)
     (hsw : TwSwap R t) : (commutator Y).index ≤ 2 := by
   obtain ⟨g, hg, r, hr, hgr⟩ := hsw
   obtain ⟨φ, hφ⟩ := exists_quatHom hd hq
-  set ψ : Y →* Abelianization Y := Abelianization.of with hψ
+  set ψ : Y →* Group.Abelianization Y := Group.Abelianization.of with hψ
   have hψφ : ∀ a b : R, φ a = φ b → ψ a = ψ b := by
     intro a b hab
     have h1 : φ (a⁻¹ * b) = 1 := by rw [map_mul, map_inv, hab, inv_mul_cancel]
@@ -177,7 +177,7 @@ theorem index_commutator_le_two (hd : TightDatum R S t)
     rw [Subgroup.coe_mul, Subgroup.coe_inv, map_mul, map_inv, inv_mul_eq_one] at h1
     exact h1
   rw [Subgroup.index]
-  show Nat.card (Abelianization Y) ≤ 2
+  show Nat.card (Group.Abelianization Y) ≤ 2
   refine card_le_two_of_forall fun x y => ?_
   obtain ⟨a, haR, rfl⟩ := abel_exists_mem hgen x
   obtain ⟨b, hbR, rfl⟩ := abel_exists_mem hgen y
@@ -196,8 +196,8 @@ theorem commutator_eq_top_of_acts3 (hd : TightDatum R S t)
     rw [hθdef, ← map_pow, h1, map_one]
   have hθ1 : θ ≠ 1 := fun h => hxr ((tl3Act_eq_one_iff R _).mp h r₀ hr₀)
   have hθ3 : θ ^ 3 = 1 := tl3_aut_pow_three_of_pow_three_pow eM hθk
-  set ψ : Y →* Abelianization Y := Abelianization.of with hψ
-  let ρ : R ⧸ oddCore R →* Abelianization Y :=
+  set ψ : Y →* Group.Abelianization Y := Group.Abelianization.of with hψ
+  let ρ : R ⧸ oddCore R →* Group.Abelianization Y :=
     QuotientGroup.lift (oddCore R) (ψ.comp R.subtype) (fun o ho => MonoidHom.mem_ker.mpr
       (abel_eq_one_of_mem_oddCoreImg hgen ((mem_oddCore_iff_coe_mem_oddCoreImg R o).mp ho)))
   have hρθ : ∀ m, ρ (θ m) = ρ m := by
@@ -212,7 +212,7 @@ theorem commutator_eq_top_of_acts3 (hd : TightDatum R S t)
   have hθ'3 : θ' ^ 3 = 1 := by rw [hθ', ← map_pow, hθ3, map_one]
   have hθ'1 : θ' ≠ 1 := fun h =>
     hθ1 ((MulAut.congr eM).injective (by rw [← hθ', h, map_one]))
-  let f : QuaternionGroup 2 →* Abelianization Y := ρ.comp eM.symm.toMonoidHom
+  let f : QuaternionGroup 2 →* Group.Abelianization Y := ρ.comp eM.symm.toMonoidHom
   have hf : ∀ y, f (θ' y) = f y := by
     intro y
     simp only [f, hθ', MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.congr_apply,
@@ -227,7 +227,7 @@ theorem commutator_eq_top_of_acts3 (hd : TightDatum R S t)
     exact h1
   rw [eq_top_iff, ← tightCore_sup_commutator hgen]
   refine sup_le (fun y hy => ?_) le_rfl
-  rw [← Abelianization.ker_of]
+  rw [← Group.Abelianization.ker_of]
   exact hR y (tightCore_le R hy)
 
 theorem twSwap_of_sq (hd : TightDatum R S t)

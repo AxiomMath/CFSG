@@ -45,10 +45,10 @@ theorem le_normalizer_map_subtype {X : Type*} [Group X] (E : Subgroup X) (K' : S
   intro g
   constructor
   · rintro ⟨k, hk, rfl⟩
-    exact ⟨⟨h, hh⟩ * k * ⟨h, hh⟩⁻¹, Subgroup.Normal.conj_mem inferInstance k hk ⟨h, hh⟩, rfl⟩
+    exact ⟨⟨h, hh⟩ * k * ⟨h, hh⟩⁻¹, (inferInstance : K'.Normal).conj_mem k hk ⟨h, hh⟩, rfl⟩
   · rintro ⟨k, hk, hkg⟩
     refine ⟨⟨h, hh⟩⁻¹ * k * ⟨h, hh⟩, ?_, ?_⟩
-    · have := Subgroup.Normal.conj_mem (inferInstance : K'.Normal) k hk ⟨h, hh⟩⁻¹
+    · have := (inferInstance : K'.Normal).conj_mem k hk ⟨h, hh⟩⁻¹
       simpa using this
     · simp only [Subgroup.subtype_apply, Subgroup.coe_mul, Subgroup.coe_inv] at hkg ⊢
       rw [hkg]

@@ -18,7 +18,7 @@ theorem x_mem_S [Finite G] (hσ : σ.IsValid) : σ.x ∈ (σ.S : Subgroup G) :=
   hσ.x_mem_center.1
 
 theorem mem_N_iff (g : G) : g ∈ σ.N ↔ g * σ.x = σ.x * g := by
-  rw [N, Subgroup.mem_centralizer_singleton_iff]
+  rw [N, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem x_mem_N : σ.x ∈ σ.N :=
   (σ.mem_N_iff σ.x).mpr rfl

@@ -370,7 +370,7 @@ theorem map_centralizer_rho {N : Type*} [Group N] {H : Subgroup N} [H.Normal]
   · rintro ⟨y, hy, rfl⟩
     refine ⟨⟨y, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
     have h1 := Subgroup.mem_centralizer_singleton_iff.1 hy
-    rw [← map_mul, ← map_mul, h1]
+    exact h1.map (rhoOf e)
   · rintro ⟨⟨y, rfl⟩, hx⟩
     refine ⟨y, Subgroup.mem_centralizer_singleton_iff.2 ?_, rfl⟩
     have h1 := Subgroup.mem_centralizer_singleton_iff.1 hx
@@ -390,7 +390,7 @@ theorem map_inf_centralizer_rho {N : Type*} [Group N] {H : Subgroup N} [H.Normal
     · have := rhoOf_mem e ⟨y, hyH⟩
       exact ⟨e ⟨y, hyH⟩, this.symm⟩
     · have h1 := Subgroup.mem_centralizer_singleton_iff.1 hyc
-      rw [← map_mul, ← map_mul, h1]
+      exact h1.map (rhoOf e)
   · rintro ⟨hxi, hxc⟩
     obtain ⟨p, rfl⟩ := hxi
     refine ⟨((e.symm p : ↥H) : N), ⟨(e.symm p).2, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩, ?_⟩

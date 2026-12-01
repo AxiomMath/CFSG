@@ -59,7 +59,7 @@ theorem qJ_vc {B : LinearMap.BilinForm (ZMod 2) V} (hgram : ∀ i j, B (b i) (b 
     b2z (qJ (qCode b q) (vc b v)) = q v := by
   rw [qJ, b2z_qfN, vec4_vc, qCode, vec4_enc4, q_eq_qfE hq b v, gramOf_antidiag hgram]
 
-theorem exists_move_quad [Finite V] [Sp4Data] {s : Node}
+theorem exists_move_quad [Finite V] (hD : Sp4Data) {s : Node}
     (hsL : s ∈ ov5K ∨ s ∈ ov9K) (h : IsNodeOf b Γ s)
     (hcase : s.mask = specK.s120.2 ∨ 360 ≤ s.els.length) {B : LinearMap.BilinForm (ZMod 2) V}
     (hgram : ∀ i j, B (b i) (b j) = antidiagGram i j) {u w : V} (hu : u ≠ 0) (hw : w ≠ 0)
@@ -77,7 +77,7 @@ theorem exists_move_quad [Finite V] [Sp4Data] {s : Node}
   have hz : ((lineOf b u w).all fun y => !qJ (qCode b q) y) = true := by
     rw [all_lineOf, hzero u hqu, hzero w hqw, hzero _ hquw]
     simp
-  have hmove := quadOk_apply hsL hcase (enc4_lt _) (lineOf_mem b hgram hu hw huw hB) hz
+  have hmove := quadOk_apply hD hsL hcase (enc4_lt _) (lineOf_mem b hgram hu hw huw hB) hz
   simp only [List.any_eq_true, List.mem_range, bne_iff_ne, ne_eq] at hmove
   obtain ⟨d, hd, v, hv, hne⟩ := hmove
   obtain ⟨γ, hγ, rfl⟩ := h.surj d hd

@@ -106,7 +106,7 @@ theorem orthHypWeyl_basis (h : P₁.Orth P₂) {t : K} (ht : t ≠ 0) :
       orthHypWeyl Q P₁ P₂ t P₁.f = -t • P₂.f ∧ orthHypWeyl Q P₁ P₂ t P₂.f = t⁻¹ • P₁.f := by
   obtain ⟨xe₁, xe₂, xf₁, xf₂⟩ := orthHypRootX_basis h t
   obtain ⟨ye₁, ye₂, yf₁, yf₂⟩ := orthHypRootY_basis h (-t⁻¹)
-  simp only [orthHypWeyl, LinearEquiv.mul_apply]
+  simp only [orthHypWeyl, mul_apply_eq_comp]
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [xe₁, ye₁, map_add, map_smul, xe₁, xe₂]
     match_scalars <;> field_simp
@@ -148,26 +148,26 @@ theorem orthogonal_elementary_diagonal (h : P₁.Orth P₂) {t : K} (ht : t ≠ 
   have hfixW : ∀ s z, polar Q z P₁.e = 0 → polar Q z P₁.f = 0 → polar Q z P₂.e = 0 →
       polar Q z P₂.f = 0 → orthHypWeyl Q P₁ P₂ s z = z := by
     intro s z h1 h2 h3 h4
-    simp only [orthHypWeyl, LinearEquiv.mul_apply]
+    simp only [orthHypWeyl, mul_apply_eq_comp]
     rw [hfixX s z h1 h4, hfixY _ z h3 h2, hfixX s z h1 h4]
   obtain ⟨we₁, we₂, wf₁, wf₂⟩ := orthHypWeyl_basis h ht
   obtain ⟨ve₁, ve₂, vf₁, vf₂⟩ := orthHypWeyl_basis h (neg_ne_zero.2 one_ne_zero : (-1 : K) ≠ 0)
   have hmem : orthHypWeyl Q P₁ P₂ t ∈ orthElementaryGroup Q :=
     Subgroup.mul_mem _ (Subgroup.mul_mem _ (hX t) (hY _)) (hX t)
   refine ⟨hX, hY, hmem, we₁, we₂, wf₁, wf₂, hfixW t, ?_, ?_, ?_, ?_, fun z h1 h2 h3 h4 => ?_⟩
-  · rw [LinearEquiv.mul_apply, ve₁, map_smul, we₂]
+  · rw [mul_apply_eq_comp, ve₁, map_smul, we₂]
     match_scalars
     simp
-  · rw [LinearEquiv.mul_apply, ve₂, map_smul, we₁]
+  · rw [mul_apply_eq_comp, ve₂, map_smul, we₁]
     match_scalars
     simp
-  · rw [LinearEquiv.mul_apply, vf₁, map_smul, wf₂]
+  · rw [mul_apply_eq_comp, vf₁, map_smul, wf₂]
     match_scalars
     simp
-  · rw [LinearEquiv.mul_apply, vf₂, map_smul, wf₁]
+  · rw [mul_apply_eq_comp, vf₂, map_smul, wf₁]
     match_scalars
     simp
-  · rw [LinearEquiv.mul_apply, hfixW (-1) z h1 h2 h3 h4, hfixW t z h1 h2 h3 h4]
+  · rw [mul_apply_eq_comp, hfixW (-1) z h1 h2 h3 h4, hfixW t z h1 h2 h3 h4]
 
 end Diagonal
 
@@ -292,7 +292,7 @@ variable {U W : Submodule K V}
     exact LinearEquiv.apply_symm_apply _ x
   map_mul' g h := LinearEquiv.ext fun x => by
     simp only [LinearEquiv.trans_apply, LinearEquiv.prodCongr_apply, LinearEquiv.refl_apply,
-      LinearEquiv.symm_apply_apply, LinearEquiv.mul_apply]
+      LinearEquiv.symm_apply_apply, mul_apply_eq_comp]
 
 theorem orthExtend_apply (hUW : IsCompl U W) (g : U ≃ₗ[K] U) (u : U) (w : W) :
     orthExtend hUW g ((u : V) + w) = (g u : V) + w := by

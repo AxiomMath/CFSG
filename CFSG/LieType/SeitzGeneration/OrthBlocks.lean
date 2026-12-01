@@ -24,7 +24,7 @@ theorem apply_normOp {g : V ≃ₗ[K] V} {p : ℕ} (hg : g ^ p = 1) (v : V) :
     g (normOp g p v) = normOp g p v := by
   rw [normOp_apply, map_sum]
   have h3 : ∀ i : ℕ, g ((g ^ i) v) = (g ^ (i + 1)) v := fun i => by
-    rw [pow_succ', LinearEquiv.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
   simp only [h3]
   have h1 := Finset.sum_range_succ' (fun i => (g ^ i) v) p
   have h2 := Finset.sum_range_succ (fun i => (g ^ i) v) p
@@ -38,7 +38,7 @@ theorem apply_normOp {g : V ≃ₗ[K] V} {p : ℕ} (hg : g ^ p = 1) (v : V) :
 theorem pow_apply_of_fixed {g : V ≃ₗ[K] V} {v : V} (hv : g v = v) (i : ℕ) : (g ^ i) v = v := by
   induction i with
   | zero => rfl
-  | succ i ih => rw [pow_succ', LinearEquiv.mul_apply, ih, hv]
+  | succ i ih => rw [pow_succ', mul_apply_eq_comp, ih, hv]
 
 theorem normOp_apply_of_fixed {g : V ≃ₗ[K] V} {p : ℕ} {v : V} (hv : g v = v) :
     normOp g p v = (p : K) • v := by
@@ -57,7 +57,7 @@ theorem pow_apply_mem {g : V ≃ₗ[K] V} {S : Submodule K V} (hS : ∀ s ∈ S,
     ∀ s ∈ S, (g ^ i) s ∈ S := by
   induction i with
   | zero => intro s hs; exact hs
-  | succ i ih => intro s hs; rw [pow_succ', LinearEquiv.mul_apply]; exact hS _ (ih s hs)
+  | succ i ih => intro s hs; rw [pow_succ', mul_apply_eq_comp]; exact hS _ (ih s hs)
 
 theorem normOp_mem {g : V ≃ₗ[K] V} {p : ℕ} {S : Submodule K V} (hS : ∀ s ∈ S, g s ∈ S) {s : V}
     (hs : s ∈ S) : normOp g p s ∈ S := by
@@ -145,7 +145,7 @@ theorem fixIn_stable {a b : V ≃ₗ[K] V} (hab : Commute a b) {S : Submodule K 
   obtain ⟨hvS, hva⟩ := mem_fixIn.mp hv
   refine mem_fixIn.mpr ⟨hSb v hvS, ?_⟩
   have : (a * b) v = (b * a) v := by rw [hab.eq]
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hva] at this
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hva] at this
   exact this
 
 theorem normOp_comm {a b : V ≃ₗ[K] V} (hab : Commute a b) (p : ℕ) (v : V) :
@@ -153,7 +153,7 @@ theorem normOp_comm {a b : V ≃ₗ[K] V} (hab : Commute a b) (p : ℕ) (v : V) 
   rw [normOp_apply, normOp_apply, map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   have : (a ^ i * b) v = (b * a ^ i) v := by rw [(hab.pow_left i).eq]
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at this
+  rw [mul_apply_eq_comp, mul_apply_eq_comp] at this
   exact this
 
 theorem normKer_stable {a b : V ≃ₗ[K] V} (hab : Commute a b) {S : Submodule K V}
@@ -207,7 +207,7 @@ theorem norm_identity (hp : p.Prime) {a b : V ≃ₗ[K] V} (hab : Commute a b) (
   obtain ⟨p', hp'⟩ : ∃ p', p = p' + 1 := Nat.exists_eq_succ_of_ne_zero hp.ne_zero
   have e1 : ∑ j ∈ Finset.range p, normOp (a * b ^ j) p v =
       ∑ i ∈ Finset.range p, ∑ j ∈ Finset.range p, (a ^ i) ((b ^ (j * i)) v) := by
-    simp only [normOp_apply, hpow, LinearEquiv.mul_apply]
+    simp only [normOp_apply, hpow, mul_apply_eq_comp]
     exact Finset.sum_comm
   have e2 : normOp a p (normOp b p v) =
       ∑ i ∈ Finset.range p, ∑ k ∈ Finset.range p, (a ^ i) ((b ^ k) v) := by
@@ -257,7 +257,7 @@ theorem eq_zero_of_fixedPointFree_plane (hp : p.Prime) (hpK : (p : K) ≠ 0) {a 
     have hg : (a * b ^ j) ^ p = 1 := by
       rw [hcomm.mul_pow, ha, ← pow_mul, mul_comm, pow_mul, hb, one_pow, one_mul]
     have hgS : ∀ s ∈ S, (a * b ^ j) s ∈ S := fun s hs => by
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       exact hSa _ (pow_apply_mem hSb j s hs)
     refine hnorm _ hg hgS (fun s hs hfix => h 1 j (fun hd => ?_) s hs (by simpa using hfix)) v hv
     exact absurd (Nat.le_of_dvd one_pos hd.1) (by have := hp.one_lt; omega)
@@ -274,7 +274,7 @@ variable {K V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm
 
 @[expose] def stabPW (S : Submodule K V) : Subgroup (V ≃ₗ[K] V) where
   carrier := {g | ∀ s ∈ S, g s = s}
-  mul_mem' := fun {a b} ha hb s hs => by rw [LinearEquiv.mul_apply, hb s hs, ha s hs]
+  mul_mem' := fun {a b} ha hb s hs => by rw [mul_apply_eq_comp, hb s hs, ha s hs]
   one_mem' := fun _ _ => rfl
   inv_mem' := fun {a} ha s hs => (LinearEquiv.symm_apply_eq a).mpr (ha s hs).symm
 
@@ -337,8 +337,8 @@ theorem extendId_pow [FiniteDimensional K V] {S : Submodule K V} (hS : PolarNond
   induction n with
   | zero => rfl
   | succ n ih =>
-    rw [pow_succ', LinearEquiv.mul_apply, ih,
-      extendId_apply hS h1 h2 (pow_apply_mem h1 n u hu) hr, pow_succ', LinearEquiv.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp, ih,
+      extendId_apply hS h1 h2 (pow_apply_mem h1 n u hu) hr, pow_succ', mul_apply_eq_comp]
 
 structure IsBlock (Q : QuadraticForm K V) (p : ℕ) (S : Submodule K V) (g : V ≃ₗ[K] V) : Prop where
   mem : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q

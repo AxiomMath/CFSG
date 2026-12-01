@@ -49,7 +49,7 @@ theorem card_le_three_of_fixed_exponent_three_U [Finite F] (hg : 3 ∣ ℓ ^ f +
     Nat.card T ≤ 3 := by
   classical
   have hirr : Irreducible (X ^ 3 - C (c : F) : F[X]) :=
-    X_pow_sub_C_irreducible_of_prime Nat.prime_three hnp
+    irreducible_X_pow_sub_C_of_prime Nat.prime_three hnp
   let G := gramSU h (idGram F 3)
   let Z : Subgroup G := normOneScalars h G 3
   let π : G →* primeFormP h (idGram F 3) := QuotientGroup.mk' Z

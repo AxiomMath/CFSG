@@ -46,11 +46,13 @@ variable (K) in
 
 theorem permPlaneMat_transpose_mul : (permPlaneMat K)ᵀ * permPlaneMat K = 1 := by
   ext (i | i) (j | j) <;> fin_cases i <;> fin_cases j <;>
-    simp [permPlaneMat, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, fromBlocks]
+    simp [permPlaneMat, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, fromBlocks,
+      Function.swap]
 
 theorem permPlaneMat_mul_transpose : permPlaneMat K * (permPlaneMat K)ᵀ = 1 := by
   ext (i | i) (j | j) <;> fin_cases i <;> fin_cases j <;>
-    simp [permPlaneMat, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, fromBlocks]
+    simp [permPlaneMat, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, fromBlocks,
+      Function.swap]
 
 variable (K) in
 @[expose] def permPlane : GL V₄ K where
@@ -65,7 +67,7 @@ theorem permPlane_gram :
   change (permPlaneMat K)ᵀ * gramStd K * permPlaneMat K = gramPlane K
   ext (i | i) (j | j) <;> fin_cases i <;> fin_cases j <;>
     simp [permPlaneMat, gramStd, gramPlane, symJ2, Matrix.mul_apply, Fintype.sum_sum_type,
-      Fin.sum_univ_two, fromBlocks]
+      Fin.sum_univ_two, fromBlocks, Function.swap]
 
 theorem permPlane_conj (h2 : (2 : K) ≠ 0) {X : Matrix V₄ V₄ K}
     (hX : X * tStdMat = tStdMat * X) :
@@ -75,7 +77,7 @@ theorem permPlane_conj (h2 : (2 : K) ≠ 0) {X : Matrix V₄ V₄ K}
   change (permPlaneMat K)ᵀ * X * permPlaneMat K = _
   ext (i | i) (j | j) <;> fin_cases i <;> fin_cases j <;>
     simp [permPlaneMat, minusBlock, plusBlock, Matrix.mul_apply, Fintype.sum_sum_type,
-      Fin.sum_univ_two, fromBlocks, z1, z2, z3, z4, z5, z6, z7, z8]
+      Fin.sum_univ_two, fromBlocks, Function.swap, z1, z2, z3, z4, z5, z6, z7, z8]
 
 theorem jStd_eq :
     (jStd : Matrix V₄ V₄ K) = fromBlocks !![0, -3; 1, 0] 0 0 !![0, -1; 3, 0] := by
@@ -114,7 +116,7 @@ theorem frameTensor_gram (h2 : (2 : K) ≠ 0) (h3 : (3 : K) ≠ 0) :
   change (frameTensorMat K)ᵀ * gramStd K * frameTensorMat K = gramTensor K
   ext (i | i) (j | j) <;> fin_cases i <;> fin_cases j <;>
     simp [frameTensorMat, gramStd, gramTensor, gramS, Matrix.mul_apply, Fintype.sum_sum_type,
-      Fin.sum_univ_two, fromBlocks] <;> field_simp <;> ring
+      Fin.sum_univ_two, fromBlocks, Function.swap] <;> field_simp <;> ring
 
 theorem jStd_mul_frameTensorMat (h2 : (2 : K) ≠ 0) :
     (2⁻¹ : K) • (jStd - 1) * frameTensorMat K =

@@ -23,11 +23,11 @@ variable {K : Type} [Field K] {W : Type} [AddCommGroup W] [Module K W]
       invFun := fun m => ⟨σ g⁻¹ m, hσ g⁻¹ m m.2⟩
       left_inv := fun m => Subtype.ext (by
         show σ g⁻¹ (σ g (m : W)) = m
-        rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
         rfl)
       right_inv := fun m => Subtype.ext (by
         show σ g (σ g⁻¹ (m : W)) = m
-        rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
         rfl) }
   map_one' := LinearEquiv.ext fun m => Subtype.ext (by
     show σ 1 (m : W) = m

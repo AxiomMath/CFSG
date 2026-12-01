@@ -132,7 +132,7 @@ theorem s16k_dot_plusA_plusD [CharP K 2] {i j : Fin m} (hij : i ≠ j) :
   unfold plusA
   rw [add_dotProduct, s16k_single_inl_dot, s16k_single_inr_dot]
   simp [s16k_plusD, hij]
-  try linear_combination two_eq_zero_K (K := K)
+  linear_combination two_eq_zero_K (K := K)
 
 theorem s16k_dot_plusB_plusA [CharP K 2] {i j : Fin m} (hij : i ≠ j) :
     plusB i j ⬝ᵥ (plusM m K *ᵥ plusA j) = 0 := by
@@ -140,7 +140,7 @@ theorem s16k_dot_plusB_plusA [CharP K 2] {i j : Fin m} (hij : i ≠ j) :
   rw [add_dotProduct, add_dotProduct, s16k_single_inl_dot, s16k_single_inl_dot,
     s16k_single_inr_dot]
   simp [hij]
-  try linear_combination two_eq_zero_K (K := K)
+  linear_combination two_eq_zero_K (K := K)
 
 theorem s16k_dot_plusB_plusD [CharP K 2] {i j : Fin m} (hij : i ≠ j) :
     plusB i j ⬝ᵥ (plusM m K *ᵥ s16k_plusD (K := K) i j) = 0 := by
@@ -148,7 +148,7 @@ theorem s16k_dot_plusB_plusD [CharP K 2] {i j : Fin m} (hij : i ≠ j) :
   rw [add_dotProduct, add_dotProduct, s16k_single_inl_dot, s16k_single_inl_dot,
     s16k_single_inr_dot]
   simp [s16k_plusD, hij.symm]
-  try linear_combination two_eq_zero_K (K := K)
+  linear_combination two_eq_zero_K (K := K)
 
 theorem s16k_plusD_apply_eq_zero {i j : Fin m} {r : Fin m ⊕ Fin m}
     (hi : plusIdx r ≠ i) (hj : plusIdx r ≠ j) :

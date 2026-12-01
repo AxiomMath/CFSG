@@ -117,7 +117,7 @@ private theorem ggQ2s08bf4_swap_of_perm_refl {N : ℕ} {f0 : Fin N → Vn N}
     apply Equiv.ext; intro j
     apply hf0inj
     have h := congrArg (fun T : Vn N ≃ₗ[ZMod 3] Vn N => T (f0 j)) hg2
-    rw [LinearEquiv.mul_apply, hσ j, hσ (σ j)] at h
+    rw [mul_apply_eq_comp, hσ j, hσ (σ j)] at h
     simpa using h
   have hσ2c : ∀ c, σ (σ c) = c := by
     intro c
@@ -209,7 +209,7 @@ private lemma ggQ2s08bf4_perm_pow_apply {N : ℕ} {f0 : Fin N → Vn N}
   | zero => intro k; simp
   | succ n ih =>
       intro k
-      simp only [pow_succ, LinearEquiv.mul_apply, Equiv.Perm.mul_apply, hσ, ih]
+      simp only [pow_succ, mul_apply_eq_comp, Equiv.Perm.mul_apply, hσ, ih]
 
 private lemma ggQ2s08bf4_perm_pow_eq_one {N : ℕ} {f0 : Fin N → Vn N}
     (hf0inj : Function.Injective f0) {g : Vn N ≃ₗ[ZMod 3] Vn N}
@@ -226,7 +226,7 @@ private lemma ggQ2s08bf4_perm_mul_apply {N : ℕ} {f0 : Fin N → Vn N}
     (hσ : ∀ k, g (f0 k) = f0 (σ k)) (hτ : ∀ k, h (f0 k) = f0 (τ k)) :
     ∀ k, (g * h) (f0 k) = f0 ((σ * τ) k) := by
   intro k
-  simp only [LinearEquiv.mul_apply, hτ k, hσ (τ k), Equiv.Perm.mul_apply]
+  simp only [mul_apply_eq_comp, hτ k, hσ (τ k), Equiv.Perm.mul_apply]
 
 private lemma ggQ2s08bf4_perm_comm_of_lin_comm {N : ℕ} {f0 : Fin N → Vn N}
     (hf0inj : Function.Injective f0) {g h : Vn N ≃ₗ[ZMod 3] Vn N}

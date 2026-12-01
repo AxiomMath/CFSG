@@ -29,10 +29,9 @@ theorem map_centralizer_singleton {G H : Type*} [Group G] [Group H]
   constructor
   · rintro ⟨y, hy, rfl⟩
     refine Subgroup.mem_inf.2 ⟨⟨y, rfl⟩, ?_⟩
-    have hy' : y ∈ Subgroup.centralizer ({x} : Set G) := hy
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy'
+    have hy' : Commute y x := Subgroup.mem_centralizer_singleton_iff.1 hy
     rw [Subgroup.mem_centralizer_singleton_iff]
-    rw [← map_mul, ← map_mul, hy']
+    exact hy'.map β
   · rintro ⟨⟨y, rfl⟩, hz⟩
     refine ⟨y, ?_, rfl⟩
     have hz' : β y ∈ Subgroup.centralizer ({β x} : Set H) := hz

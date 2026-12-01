@@ -133,7 +133,7 @@ theorem center_eq_bot_of_commute_lifts [Finite H] (hH : commutator H = ⊤)
   have hrange : ψ.range = alternatingGroup (Fin 7) := by
     refine le_antisymm ?_ hψ
     rintro _ ⟨h, rfl⟩
-    have hk := Abelianization.commutator_subset_ker (Perm.sign.comp ψ)
+    have hk := Group.Abelianization.commutator_le_ker (Perm.sign.comp ψ)
     rw [hH] at hk
     exact mem_alternatingGroup.mpr (MonoidHom.mem_ker.mp (hk (mem_top h)))
   have hpow : ∀ (E : Subgroup (Perm (Fin 7))) (T : Set H), (∀ a ∈ T, ∀ b ∈ T, a * b = b * a) →
@@ -342,7 +342,7 @@ theorem center_barM_eq_bot_of_natural_seven {X S L : Subgroup G}
         group
   have hAlt' : ∀ σ ∈ alternatingGroup (Fin 7), ∃ l : ↥L, θ' ⟨l, hLM l.2⟩ = σ := by
     intro σ hσ
-    obtain ⟨l, hl⟩ := hAlt (τ⁻¹ * σ * τ⁻¹⁻¹) (Normal.conj_mem inferInstance σ hσ τ⁻¹)
+    obtain ⟨l, hl⟩ := hAlt (τ⁻¹ * σ * τ⁻¹⁻¹) (Normal.conj_mem (H := alternatingGroup (Fin 7)) σ hσ τ⁻¹)
     refine ⟨l, ?_⟩
     show τ * θ ⟨l, hLM l.2⟩ * τ⁻¹ = σ
     rw [hl]

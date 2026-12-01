@@ -37,9 +37,9 @@ theorem commSub_zpowers_le_fixedSub_zpowers (hx : x * x = 1) :
     commSub ρ (Subgroup.zpowers x) ≤ fixedSub ρ (Subgroup.zpowers x) := by
   rw [commSub_zpowers_eq_range ρ hx, fixedSub_zpowers]
   rintro _ ⟨v, rfl⟩
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply]
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self]
   have h1 : (ρ x) ((ρ x) v) = v := by
-    rw [← Module.End.mul_apply, ← map_mul, hx, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, hx, map_one, one_apply_eq_self]
   change (ρ x) ((ρ x) v - v) - ((ρ x) v - v) = 0
   rw [map_sub, h1]
   have hneg : (ρ x) v - v = -(v - (ρ x) v) := by abel

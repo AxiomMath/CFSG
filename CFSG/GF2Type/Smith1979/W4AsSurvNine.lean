@@ -102,7 +102,7 @@ theorem six_le_finrank_of_orderOf_eq_nine {V : Type*} [AddCommGroup V] [Module (
         apply ha
         have h1 : σ ^ ((Int.gcd k 9 : ℕ) : ℤ) = σ := by rw [hi']; simp
         rw [h1] at hm'
-        simp only [pow_succ, pow_zero, one_mul, LinearEquiv.mul_apply, hm']
+        simp only [pow_succ, pow_zero, one_mul, mul_apply_eq_comp, hm']
       · exfalso
         apply ha
         have h1 : σ ^ ((Int.gcd k 9 : ℕ) : ℤ) = σ ^ 3 := by rw [hi']; simp

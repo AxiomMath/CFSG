@@ -41,7 +41,8 @@ theorem secWA_smul (k : Fin 6) (i : Fin TwistTag.D4.tag.rank) :
     secWA k • (Pi.single i 1 : Fin TwistTag.D4.tag.rank → ℤ) = secWAVec k i := by
   fin_cases k <;>
     simp only [secWA, secRefl, secW, secSE, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_two, Matrix.cons_val, mul_inv_rev, inv_one, simple_inv_D4, mul_one,
+      Matrix.cons_val_two, Matrix.cons_val, Matrix.cons_val_zero', Matrix.cons_val_succ',
+      Matrix.head_cons, Matrix.tail_cons, mul_inv_rev, inv_one, simple_inv_D4, mul_one,
       one_mul, mul_smul, simple_smul, one_smul] <;>
     revert i <;> decide +kernel
 
@@ -50,6 +51,7 @@ theorem secW_smul (j : Fin 3) (i : Fin 3) :
     secW j • (Pi.single (![0, 1, 3] i) 1 : Fin TwistTag.D4.tag.rank → ℤ) = secVec j i := by
   fin_cases j <;>
     simp only [secW, secSE, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.cons_val_zero', Matrix.cons_val_succ', Matrix.head_cons, Matrix.tail_cons,
       mul_smul, simple_smul, one_smul] <;>
     revert i <;> decide +kernel
 

@@ -31,7 +31,7 @@ theorem IsPermAction.mem_alternatingGroup_of_perfect {M : Subgroup X} {r : ℕ}
   have : Group.IsPerfect ↥L := Subgroup.isPerfect_iff.mpr hperf
   set φ : ↥L →* ℤˣ := Perm.sign.comp (ρ.comp (Subgroup.inclusion hLN)) with hφdef
   have h1 : (⟨y, hy⟩ : ↥L) ∈ φ.ker :=
-    Abelianization.commutator_subset_ker φ Group.IsPerfect.mem_commutator
+    Group.Abelianization.commutator_le_ker φ Group.IsPerfect.mem_commutator
   rw [Perm.mem_alternatingGroup]
   exact (MonoidHom.mem_ker).mp h1
 

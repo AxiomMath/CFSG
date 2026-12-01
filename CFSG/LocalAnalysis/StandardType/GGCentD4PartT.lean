@@ -16,13 +16,13 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.RankThree.PartOne.KE CFSG.RankThree.Chevalley
 
 private noncomputable def d4pt_frobPowEquiv {K : Type} [Field K] [Finite K]
-    [Fact (Nat.Prime 2)] [CharP K 2] (n : ℕ) : K ≃+* K :=
+    [CharP K 2] (n : ℕ) : K ≃+* K :=
   RingEquiv.ofBijective (iterateFrobenius K 2 n)
     ⟨(iterateFrobenius K 2 n).injective,
       Finite.surjective_of_injective (iterateFrobenius K 2 n).injective⟩
 
 private theorem d4pt_frobPowEquiv_apply {K : Type} [Field K] [Finite K]
-    [Fact (Nat.Prime 2)] [CharP K 2] (n : ℕ) (c : K) :
+    [CharP K 2] (n : ℕ) (c : K) :
     d4pt_frobPowEquiv (K := K) n c = c ^ 2 ^ n := by
   change iterateFrobenius K 2 n c = c ^ 2 ^ n
   exact iterateFrobenius_def 2 n c

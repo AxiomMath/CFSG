@@ -78,15 +78,15 @@ lemma exists_character_of_iInf_eigenspace_ne_bot {c : A → k}
     refine hv0 ?_
     have hz : ρ a v = 0 := by rw [hv a, ha, zero_smul]
     have hv' := congrArg (ρ a⁻¹ : Module.End k V) hz
-    rwa [map_zero, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-      Module.End.one_apply] at hv'
+    rwa [map_zero, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+      one_apply_eq_self] at hv'
   refine ⟨{ toFun := fun a ↦ Units.mk0 (c a) (hne a), map_one' := ?_, map_mul' := ?_ }, ?_⟩
   · have h1 : c 1 • v = (1 : k) • v := by
-      rw [← hv 1, map_one, Module.End.one_apply, one_smul]
+      rw [← hv 1, map_one, one_apply_eq_self, one_smul]
     exact Units.ext (by simpa using smul_left_injective k hv0 h1)
   · intro a b
     have h1 : ρ (a * b) v = (c a * c b) • v := by
-      rw [map_mul, Module.End.mul_apply, hv b, map_smul, hv a, smul_smul, mul_comm]
+      rw [map_mul, mul_apply_eq_comp, hv b, map_smul, hv a, smul_smul, mul_comm]
     rw [hv (a * b)] at h1
     exact Units.ext (by simpa using smul_left_injective k hv0 h1)
   · intro a; rfl

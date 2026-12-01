@@ -150,7 +150,7 @@ theorem fix7_map_le_of_mem_PN {g : Gp K} (hg : g ∈ PN K) :
     rw [← map_mul, ← map_mul]
     exact congrArg A (by group)
   have h2 : A u (A g v) = A g (A (g⁻¹ * u * g) v) := by
-    rw [← LinearEquiv.mul_apply (A u) (A g), ← LinearEquiv.mul_apply (A g) (A (g⁻¹ * u * g)), key]
+    rw [← mul_apply_eq_comp (A u) (A g), ← mul_apply_eq_comp (A g) (A (g⁻¹ * u * g)), key]
   show A u (A g v) = A g v
   rw [h2, hfix]
 
@@ -158,9 +158,9 @@ def lineStab (L : Submodule K V) : Subgroup (Gp K) where
   carrier := {g | (∀ x ∈ L, A g x ∈ L) ∧ ∀ x ∈ L, A g⁻¹ x ∈ L}
   mul_mem' {g h} hg hh := by
     refine ⟨fun x hx => ?_, fun x hx => ?_⟩
-    · rw [map_mul, LinearEquiv.mul_apply]
+    · rw [map_mul, mul_apply_eq_comp]
       exact hg.1 _ (hh.1 x hx)
-    · rw [_root_.mul_inv_rev, map_mul, LinearEquiv.mul_apply]
+    · rw [_root_.mul_inv_rev, map_mul, mul_apply_eq_comp]
       exact hh.2 _ (hg.2 x hx)
   one_mem' := by
     refine ⟨fun x hx => ?_, fun x hx => ?_⟩

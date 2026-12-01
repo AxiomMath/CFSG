@@ -70,10 +70,10 @@ theorem exists_isometry_conj_charTwo (hQ : (polarBilin Q).Nondegenerate)
     rw [polar_comm]
     exact (HypPair.mem_perp.mp hu).2
   have h1 : (c * a) F.e₁ = F'.e₁ := by
-    rw [LinearEquiv.mul_apply, hae]
+    rw [mul_apply_eq_comp, hae]
     exact OrthNS.extU_apply_perp hU b hep
   have h2 : (c * a) F.f₁ = F'.f₁ := by
-    rw [LinearEquiv.mul_apply, haf]
+    rw [mul_apply_eq_comp, haf]
     exact OrthNS.extU_apply_perp hU b hfp
   have h3 : (c * a) F.e₂ = F'.e₂ := by
     change OrthNS.extU hU b S.e = F'.P'.e

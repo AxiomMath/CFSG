@@ -82,7 +82,7 @@ private theorem lemma106107_normalizer_cx {a g : G} (hg : g ∈ cx a) :
     calc a * (g * k * g⁻¹) = (a * g) * k * g⁻¹ := by group
       _ = (g * a) * k * g⁻¹ := by rw [← hg']
       _ = g * (a * k) * g⁻¹ := by group
-  rw [e1, e2]
+  rw [commute_iff_eq, commute_iff_eq, e1, e2]
   constructor
   · intro hk
     rw [hk]
@@ -107,7 +107,7 @@ private theorem lemma106107_gLBConj_cx {a s : G} (hs : s ∈ cx a) :
     calc a * (s * y * s⁻¹) = (a * s) * y * s⁻¹ := by group
       _ = (s * a) * y * s⁻¹ := by rw [← hs']
       _ = s * (a * y) * s⁻¹ := by group
-  rw [e1, e2]
+  rw [commute_iff_eq, commute_iff_eq, e1, e2]
   constructor
   · intro hk
     exact mul_left_cancel (mul_right_cancel hk)

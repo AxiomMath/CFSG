@@ -32,7 +32,7 @@ private theorem linHom_apply_eq_zero_iff (P : Subgroup (GL ι K)) (x : P) (v : �
   constructor
   · intro h
     have h1 : linHom P (x⁻¹) (linHom P x v) = 0 := by rw [h, map_zero]
-    rwa [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] at h1
+    rwa [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] at h1
   · intro h
     rw [h, map_zero]
 
@@ -89,7 +89,7 @@ omit [IsAlgClosed K] in
 private theorem weight_one {χ : A → K} (hχ : weightSpace P A χ ≠ ⊥) : χ 1 = 1 := by
   obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hχ
   have h1 : linHom P ((1 : A) : P) v = χ 1 • v := (mem_weightSpace P A χ v).1 hv 1
-  rw [Subgroup.coe_one, map_one, Module.End.one_apply] at h1
+  rw [Subgroup.coe_one, map_one, one_apply_eq_self] at h1
   have h2 : χ 1 • v = (1 : K) • v := by
     rw [one_smul]
     exact h1.symm
@@ -104,7 +104,7 @@ private theorem weight_mul {χ : A → K} (hχ : weightSpace P A χ ≠ ⊥) (a 
   have hab : linHom P ((a * b : A) : P) v = χ (a * b) • v :=
     (mem_weightSpace P A χ v).1 hv (a * b)
   have h1 : linHom P ((a * b : A) : P) v = (χ a * χ b) • v := by
-    rw [Subgroup.coe_mul, map_mul, Module.End.mul_apply, hb, map_smul, ha, smul_smul, mul_comm]
+    rw [Subgroup.coe_mul, map_mul, mul_apply_eq_comp, hb, map_smul, ha, smul_smul, mul_comm]
   rw [hab] at h1
   exact smul_left_injective K hv0 h1
 
@@ -170,10 +170,10 @@ private theorem weightSpace_actFun_ne_bot (x : P) {χ : A → K}
       (mem_weightSpace P A χ v).1 hv ((MulAut.conjNormal x).symm a)
     calc
       linHom P (a : P) (linHom P x v) = linHom P ((a : P) * x) v := by
-        rw [← Module.End.mul_apply, ← map_mul]
+        rw [← mul_apply_eq_comp, ← map_mul]
       _ = linHom P (x * ((MulAut.conjNormal x).symm a : P)) v := by rw [hcomm]
       _ = linHom P x (linHom P ((MulAut.conjNormal x).symm a : P) v) := by
-        rw [map_mul, Module.End.mul_apply]
+        rw [map_mul, mul_apply_eq_comp]
       _ = linHom P x (actFun (MulAut.conjNormal x) χ a • v) := by rw [hva]
       _ = actFun (MulAut.conjNormal x) χ a • linHom P x v := by rw [map_smul]
   · intro h0

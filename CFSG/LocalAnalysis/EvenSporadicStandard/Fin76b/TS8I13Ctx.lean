@@ -40,7 +40,7 @@ variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {z t : G} {T E : Subgr
 @[expose] noncomputable def N1 : Subgroup G := c.Nc ⊓ centralizer ({α} : Set G)
 
 theorem mem_Qs {q : G} : q ∈ c.Qs ↔ q ∈ c.h.Fsub c.hα ∧ q * α = α * q := by
-  simp only [Qs, mem_inf, mem_centralizer_singleton_iff]
+  simp only [Qs, mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem mem_Nc {g : G} : g ∈ c.Nc ↔ ∀ q : G, q ∈ c.Qs ↔ g * q * g⁻¹ ∈ c.Qs := by
   simp only [Nc, mem_normalizer_iff]

@@ -257,7 +257,8 @@ theorem hdRo7CKCoordAux_component_comap {G : Type} [Group G] [Finite G]
       rw [map_mul, map_mul, htz]
       exact h
     · intro h
-      rw [← htz, ← map_mul, ← map_mul, h]
+      rw [← htz]
+      exact h.map φ
   have hcomap_eq : (K ⊓ Subgroup.centralizer ({z} : Set G)).comap φ =
       Subgroup.centralizer ({t} : Set (StatedSp m (GaloisField 2 1))) := by
     rw [Subgroup.comap_inf, hKcomap, hcen, top_inf_eq]

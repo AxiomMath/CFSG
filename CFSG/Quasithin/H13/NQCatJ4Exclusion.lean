@@ -32,7 +32,7 @@ theorem mul_comm_of_normal_of_card_le_two {H : Type*} [Group H] [Finite H] {D : 
     [D.Normal] (hD : Nat.card D ≤ 2) {d : H} (hd : d ∈ D) (h : H) : h * d = d * h := by
   by_cases hd1 : d = 1
   · rw [hd1, mul_one, one_mul]
-  have hc : h * d * h⁻¹ ∈ D := Subgroup.Normal.conj_mem inferInstance d hd h
+  have hc : h * d * h⁻¹ ∈ D := Subgroup.Normal.conj_mem d hd h
   by_cases he : h * d * h⁻¹ = d
   · calc h * d = h * d * h⁻¹ * h := by group
       _ = d * h := by rw [he]

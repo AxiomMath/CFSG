@@ -191,7 +191,7 @@ theorem det_hermOddRho (h4 : 4 ≤ Nat.card E) (g : SL(2, E)) :
   have := sl2_isPerfect_of_four_le h4
   let φ : SL(2, E) →* Kˣ := LinearEquiv.det.comp (hermOddRho D)
   have : Group.IsPerfect φ.range := Group.IsPerfect.range φ
-  have hsub : Subsingleton φ.range := inferInstance
+  have hsub : Subsingleton φ.range := Group.IsPerfect.subsingleton_of_isMulCommutative
   have h1 : (⟨φ g, g, rfl⟩ : φ.range) = ⟨1, φ.range.one_mem⟩ := Subsingleton.elim _ _
   exact congrArg Subtype.val h1
 

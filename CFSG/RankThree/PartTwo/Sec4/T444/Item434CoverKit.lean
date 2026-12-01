@@ -33,7 +33,7 @@ theorem mulAut_eq_conj_of_ker_le_center {L X : Type*} [Group L] [Group X] [Group
         refine Subtype.ext ?_
         simp
       map_mul' := fun l m => Subtype.ext (hmul l m) }
-  have hker : _root_.commutator L ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hker : _root_.commutator L ≤ f.ker := Group.Abelianization.commutator_le_ker f
   ext l
   have hl : l ∈ f.ker := hker Group.IsPerfect.mem_commutator
   have h1 : (MulAut.conj ũ l)⁻¹ * α l = 1 := congrArg Subtype.val (MonoidHom.mem_ker.mp hl)

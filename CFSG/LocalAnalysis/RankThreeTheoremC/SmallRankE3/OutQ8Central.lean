@@ -259,7 +259,7 @@ variable {K : Type*} [Group K]
 
 theorem exists_zpowers_inf_of_isCyclic {Y : Subgroup K} (hY : IsCyclic Y) (H : Subgroup K) :
     ∃ c : K, H ⊓ Y = Subgroup.zpowers c := by
-  obtain ⟨y, hy⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top Y).mp hY
+  obtain ⟨y, hy⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq Y).mp hY
   have hle : H ⊓ Y ≤ Subgroup.zpowers y := inf_le_right.trans_eq hy.symm
   obtain ⟨n, hn⟩ := (Subgroup.le_zpowers_iff y (H ⊓ Y)).mp hle
   exact ⟨y ^ n, hn⟩

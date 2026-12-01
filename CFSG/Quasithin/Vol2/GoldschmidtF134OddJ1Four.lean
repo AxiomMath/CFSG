@@ -49,7 +49,7 @@ theorem exists_two_centralizing_of_card_eight {G : Type*} [Group G] [Finite G] {
   have hconj : ∀ u : G, u * y = y * u ↔ u * y * u⁻¹ = y := fun u => by
     rw [mul_inv_eq_iff_eq_mul]
   have hmemD : ∀ u : U, u ∈ D ↔ (u : G) * y * (u : G)⁻¹ = y := fun u => by
-    rw [hD, mem_subgroupOf, mem_centralizer_singleton_iff, hconj]
+    rw [hD, mem_subgroupOf, mem_centralizer_singleton_iff, commute_iff_eq, hconj]
   have hinvD : ∀ u : U, u ∉ D → (u : G) * y * (u : G)⁻¹ = y⁻¹ := fun u hu =>
     (conj_eq_or_inv_of_normalizes_zpowers hp hy (hsq u u.2) (hN u u.2)).resolve_left
       ((hmemD u).not.mp hu)

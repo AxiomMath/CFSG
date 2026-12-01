@@ -58,7 +58,7 @@ theorem s1347_iii_z_F4 (hedge : GoldschmidtEdgeBoundS3) (h1332 : Stmt13_3_2_F4)
     with hCdef
   have hKC : K ≤ C := fun κ hκ => ⟨hKX hκ, mem_centralizer_singleton_iff.2 (by
     have h1 := congrArg Subtype.val (hzc ⟨κ, hκ⟩).eq
-    simpa only [Subgroup.coe_mul] using h1)⟩
+    exact h1)⟩
   have hTC : autOn T (v0Of T H₁ H₂) ≤ C := fun β hβ => ⟨hTX hβ, by
     show β ∈ centralizer ({z} : Set (MulAut ↥(v0Of T H₁ H₂)))
     rw [mem_centralizer_singleton_iff]

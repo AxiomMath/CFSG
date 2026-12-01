@@ -168,7 +168,7 @@ private theorem su_aut_normal_form {f m : ℕ} {K : Type} [Field K] [Finite K] [
             _ = (σB a)⁻¹ * δ a * ((σB b)⁻¹ * δ b) := by group }
     have hker : χ.ker = ⊤ := by
       rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := H)]
-      exact Abelianization.commutator_subset_ker χ
+      exact Group.Abelianization.commutator_le_ker χ
     intro g
     have hs : χ g = 1 := MonoidHom.mem_ker.mp (hker ▸ Subgroup.mem_top g)
     have hs' : (σB g)⁻¹ * δ g = 1 := congrArg Subtype.val hs
@@ -265,8 +265,8 @@ private theorem omK_conj_uniEmb {G : Type} [Group G] {p f m : ℕ} {F K : Type} 
     apply Subtype.ext
     apply LinearEquiv.ext
     intro v
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply,
-      LinearEquiv.mul_apply, hTinv v, uniEmb_apply, hT, uniEmb_apply, LineU.coe_conjN,
+    rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp,
+      mul_apply_eq_comp, hTinv v, uniEmb_apply, hT, uniEmb_apply, LineU.coe_conjN,
       Units.val_mul, Units.val_mul, coe_frameDiag, coe_frameDiag_inv, Matrix.mul_assoc,
       ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
     refine Prod.ext rfl ?_

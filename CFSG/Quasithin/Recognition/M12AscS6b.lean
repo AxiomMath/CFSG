@@ -26,7 +26,7 @@ theorem card_C1 : Nat.card (Subgroup.centralizer ({pz} : Set (Perm (Fin 6)))) = 
   have : Nat.card (Subgroup.centralizer ({pz} : Set (Perm (Fin 6)))) =
       Nat.card {γ : Perm (Fin 6) // γ * pz = pz * γ} :=
     Nat.card_congr (Equiv.subtypeEquivRight (fun γ => by
-      rw [Subgroup.mem_centralizer_singleton_iff]))
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]))
   rw [this, Nat.card_eq_fintype_card]
   decide +kernel
 
@@ -34,7 +34,7 @@ theorem card_C2 : Nat.card (Subgroup.centralizer ({ps} : Set (Perm (Fin 6)))) = 
   have : Nat.card (Subgroup.centralizer ({ps} : Set (Perm (Fin 6)))) =
       Nat.card {γ : Perm (Fin 6) // γ * ps = ps * γ} :=
     Nat.card_congr (Equiv.subtypeEquivRight (fun γ => by
-      rw [Subgroup.mem_centralizer_singleton_iff]))
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]))
   rw [this, Nat.card_eq_fintype_card]
   decide +kernel
 

@@ -515,7 +515,7 @@ theorem false_of_onan_pump (hS : SchreierFor Blueprint.Catalog)
     have hqvM : q * vM = vM * q := by
       apply Subtype.ext
       simpa [vM] using hqv
-    rw [← map_mul, ← map_mul, hqvM]
+    rw [commute_iff_eq, ← map_mul, ← map_mul, hqvM]
   let C : Subgroup ↥M := Subgroup.centralizer ({vM} : Set ↥M)
   have hQC : Q.subgroupOf M ≤ C := by
     intro x hx
@@ -534,6 +534,7 @@ theorem false_of_onan_pump (hS : SchreierFor Blueprint.Catalog)
     have hcG : (c : G) ∈ Subgroup.centralizer ({v} : Set G) := by
       have hc' := Subgroup.mem_centralizer_singleton_iff.mp hc
       rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [commute_iff_eq]
       simpa [vM] using congrArg (fun z : ↥M => (z : G)) hc'
     have hcN : (c : G) ∈ Subgroup.normalizer (Q : Set G) := hQN_G hcG
     have hxQ : (x : G) ∈ Q := Subgroup.mem_subgroupOf.mp hx

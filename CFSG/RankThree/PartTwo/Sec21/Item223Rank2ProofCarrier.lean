@@ -2,7 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item223Rank2ProofCliff
 public import CFSG.Adapters.TauCetiExceptional.EvenD4
-import all TauCeti.LinearAlgebra.RootSystem.SimplyConnectedRootDatum.D.TripledWeight
+import all TauCeti.LinearAlgebra.RootSystem.SimplyConnectedRootDatum.D.TripledWeight.Basic
 
 public section
 

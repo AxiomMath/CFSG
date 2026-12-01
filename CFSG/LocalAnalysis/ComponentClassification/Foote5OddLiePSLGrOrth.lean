@@ -106,7 +106,7 @@ theorem eq_one_orth_data (hK : ringChar K ≠ 2) (hn : 3 ≤ n)
     have h := slConj_map_eq_of_commutator_eq hperfS hfix hg
     have := congrArg (fun x : SpecialLinearGroup (Fin n) K => (x : Matrix (Fin n) (Fin n) K)) h
     simp only [CatalogueBHigherLinearAction.slConjugation_matrix,
-      Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply] at this
+      Matrix.SpecialLinearGroup.map_apply_coe] at this
     exact this
   exact orth_centralizer hK hn hw hodd (hRi _ hr) hex
 

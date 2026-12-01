@@ -19,7 +19,7 @@ public import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Quotient.Kernel.Finitenes
 public import TauCeti.Algebra.Coalgebra.Comodule.MatrixCoefficient.ChangeBasis
 public import TauCeti.LinearAlgebra.Matrix.Rank
 public import TauCeti.RingTheory.FiniteType.Tensor.PointSeparation
-public import TauCeti.RingTheory.Polynomial.BinomialBasis
+public import TauCeti.RingTheory.Polynomial.Binomial.Basis
 public import TauCeti.RingTheory.TensorProduct.PointSeparation
 
 public noncomputable section
@@ -122,24 +122,24 @@ variable {W : Type u} [AddCommGroup W] [Module k W] [TauCeti.Comodule k M W]
 omit [IsAlgClosed k] in
 theorem point_conjugate_ofConv (l : M →ₐc[k] LaurentPolynomial k) (u : WithConv (M →ₐ[k] k))
     (t : kˣ) (h : M) :
-    TauCeti.MultiplicativeGroup.point (R := k) t
+    TauCeti.laurentEval (R := k) t
         ((TauCeti.Cocharacter.conjugate k l u).ofConv h) =
       (TauCeti.Cocharacter.pointsHom k l t * u * (TauCeti.Cocharacter.pointsHom k l t)⁻¹).ofConv
         h := by
-  have hunit : Units.map (TauCeti.MultiplicativeGroup.point (R := k) t).toMonoidHom
-      (TauCeti.MultiplicativeGroup.genericUnit k) = t := by
+  have hunit : Units.map (TauCeti.laurentEval (R := k) t).toMonoidHom
+      (LaurentPolynomial.genericUnit k) = t := by
     ext
-    rw [Units.coe_map, TauCeti.MultiplicativeGroup.genericUnit_val]
-    change TauCeti.MultiplicativeGroup.point (R := k) t (LaurentPolynomial.T 1) = (t : k)
-    rw [TauCeti.MultiplicativeGroup.point_T, zpow_one]
-  have hid : (TauCeti.MultiplicativeGroup.point (R := k) t).comp
+    rw [Units.coe_map, LaurentPolynomial.genericUnit_val]
+    change TauCeti.laurentEval (R := k) t (LaurentPolynomial.T 1) = (t : k)
+    rw [TauCeti.laurentEval_T, zpow_one]
+  have hid : (TauCeti.laurentEval (R := k) t).comp
       (IsScalarTower.toAlgHom k k (LaurentPolynomial k)) = AlgHom.id k k := by
     ext
-  have hu : AlgHom.mapValue ((TauCeti.MultiplicativeGroup.point (R := k) t).comp
+  have hu : AlgHom.mapValue ((TauCeti.laurentEval (R := k) t).comp
       (IsScalarTower.toAlgHom k k (LaurentPolynomial k))) u = u := by
     rw [hid, AlgHom.mapValue_apply, AlgHom.id_comp, toConv_ofConv]
   have key := TauCeti.Cocharacter.mapValue_conjugate (A := k) (l := l)
-    (TauCeti.MultiplicativeGroup.point (R := k) t) u
+    (TauCeti.laurentEval (R := k) t) u
   rw [hunit, hu] at key
   rw [← key, AlgHom.mapValue_apply, ofConv_toConv, AlgHom.comp_apply]
 
@@ -157,11 +157,11 @@ theorem weightProj_basePointsRepresentation_of_mem_unipotent (l : M →ₐc[k] L
   set F := TauCeti.Comodule.matrixCoefficient (C := M) φ ω
   set p := (TauCeti.Cocharacter.conjugate k l u).ofConv F
   set c := φ (basePointsRepresentation (H := M) W u ω)
-  have hpt : ∀ t : kˣ, TauCeti.MultiplicativeGroup.point (R := k) t p = (t : k) ^ (m - m') * c := by
+  have hpt : ∀ t : kˣ, TauCeti.laurentEval (R := k) t p = (t : k) ^ (m - m') * c := by
     intro t
     have ht0 : (t : k) ≠ 0 := t.ne_zero
     rw [point_conjugate_ofConv, TauCeti.Comodule.apply_matrixCoefficient, map_mul, map_mul,
-      Module.End.mul_apply, Module.End.mul_apply, ← map_inv,
+      mul_apply_eq_comp, mul_apply_eq_comp, ← map_inv,
       basePointsRepresentation_pointsHom_of_mem_weightSpace l t⁻¹ hω, map_smul, map_smul,
       map_smul]
     simp only [φ, LinearMap.comp_apply, weightProj_basePointsRepresentation_pointsHom, map_smul,
@@ -172,7 +172,7 @@ theorem weightProj_basePointsRepresentation_of_mem_unipotent (l : M →ₐc[k] L
     rw [← sub_eq_zero]
     apply RegularCocharacter.laurentPolynomial_eq_zero_of_forall_point
     intro t
-    rw [map_sub, map_mul, TauCeti.MultiplicativeGroup.point_C, TauCeti.MultiplicativeGroup.point_T,
+    rw [map_sub, map_mul, AlgHom.apply_laurentPolynomial_C, TauCeti.laurentEval_T,
       hpt, Units.val_zpow_eq_zpow_val, Algebra.algebraMap_self, RingHom.id_apply, mul_comm,
       sub_self]
   have hcoeff : ∀ n : ℤ, p.coeff n = if n = m - m' then c else 0 := by
@@ -189,7 +189,7 @@ theorem weightProj_basePointsRepresentation_of_mem_unipotent (l : M →ₐc[k] L
     rw [hlim, hcoeff, ite_eq_left (by omega)] at h0
     change c = θ ω
     rw [← h0, show (1 : WithConv (M →ₐ[k] k)) = 1 from rfl,
-      TauCeti.Comodule.apply_matrixCoefficient, map_one, Module.End.one_apply]
+      TauCeti.Comodule.apply_matrixCoefficient, map_one, one_apply_eq_self]
     simp only [φ, LinearMap.comp_apply, weightProj_of_mem l hω]
   · rw [ite_eq_right hmm, map_zero]
     have h0 := (CFSG.ThirdParty.TauCeti.Cocharacter.mem_parabolic_iff_forall_coeff_conjugate_eq_zero
@@ -324,7 +324,7 @@ theorem mem_quotientPointsSubgroup_of_commute_pointsHom_of_sup
       apply eq_zero_of_forall_unipotent_mul_of_sup M l B hB hsup
       intro u hu' b hb
       obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp ((hstab b).mp hb)
-      rw [TauCeti.Comodule.apply_matrixCoefficient, map_mul, Module.End.mul_apply, ← hc, map_smul,
+      rw [TauCeti.Comodule.apply_matrixCoefficient, map_mul, mul_apply_eq_comp, ← hc, map_smul,
         LinearMap.comp_apply, map_smul, map_smul, hu u hu', smul_zero]
     have h := congrArg (fun F => g.ofConv F) hF
     simp only [TauCeti.Comodule.apply_matrixCoefficient, LinearMap.comp_apply, map_zero] at h

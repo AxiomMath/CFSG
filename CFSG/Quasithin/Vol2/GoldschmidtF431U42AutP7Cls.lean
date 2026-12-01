@@ -89,11 +89,11 @@ theorem card_inf_centralizer {H : Subgroup Ah} (hf : fhatA ∈ H) :
     constructor
     · rintro ⟨-, h⟩
       apply Subtype.ext
-      simpa only [Subgroup.coe_mul] using h
+      simpa only [Subgroup.coe_mul, commute_iff_eq] using h
     · intro h
       refine ⟨x.2, ?_⟩
       have h' := congrArg (fun y : ↥H => (y : Ah)) h
-      simpa only [Subgroup.coe_mul] using h'
+      simpa only [Subgroup.coe_mul, commute_iff_eq] using h'
   rw [← e]
   exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv).symm
 

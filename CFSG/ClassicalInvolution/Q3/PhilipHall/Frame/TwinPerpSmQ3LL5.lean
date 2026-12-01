@@ -35,8 +35,8 @@ theorem commute_of_model {N : Subgroup Y} [N.Normal] {P : Type} [Group P] {ι : 
   have hHN : H ≤ N := hιN ▸ Subgroup.map_le_range ι H₀
   have hHt : H ≤ Subgroup.centralizer ({t} : Set Y) := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hιu, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp (hH₀ hx)]
+    rw [Subgroup.mem_centralizer_singleton_iff, ← hιu]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hH₀ hx)).map ι
   have hHD : H ≤ D := le_inf hHN hHt
   have hHp : ⁅H, H⁆ = H := by rw [hHdef, ← Subgroup.map_commutator, hH₀p]
   have hmaxD : ∀ M : Subgroup Y, M ≤ D → ⁅M, M⁆ = M → M ≤ H := by
@@ -47,8 +47,8 @@ theorem commute_of_model {N : Subgroup Y} [N.Normal] {P : Type} [Group P] {ι : 
     have hM0t : M.comap ι ≤ Subgroup.centralizer {u} := fun x hx => by
       rw [Subgroup.mem_centralizer_singleton_iff]
       have h1 := Subgroup.mem_centralizer_singleton_iff.mp ((hMD hx).2)
-      rw [← hιu, ← map_mul, ← map_mul] at h1
-      exact hι h1
+      rw [← hιu] at h1
+      exact Commute.of_map hι h1
     rw [← Subgroup.map_comap_eq_self hMr]
     exact Subgroup.map_mono (hmax _ hM0t hM0)
   have hHDn : (H.subgroupOf D).Normal := by

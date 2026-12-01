@@ -97,17 +97,17 @@ theorem rk_add {P Q : Module.End (ZMod 2) V} (hP : P * P = P) (hQP : Q * P = 0)
     · refine sup_le ?_ ?_
       · rintro _ ⟨v, rfl⟩
         refine ⟨P v, ?_⟩
-        rw [LinearMap.add_apply, ← Module.End.mul_apply, ← Module.End.mul_apply, hP, hQP,
+        rw [LinearMap.add_apply, ← mul_apply_eq_comp, ← mul_apply_eq_comp, hP, hQP,
           LinearMap.zero_apply, add_zero]
       · rintro _ ⟨v, rfl⟩
         refine ⟨Q v, ?_⟩
-        rw [LinearMap.add_apply, ← Module.End.mul_apply, ← Module.End.mul_apply, hQ, hPQ,
+        rw [LinearMap.add_apply, ← mul_apply_eq_comp, ← mul_apply_eq_comp, hQ, hPQ,
           LinearMap.zero_apply, zero_add]
   have hinf : LinearMap.range P ⊓ LinearMap.range Q = ⊥ := by
     rw [eq_bot_iff]
     rintro _ ⟨⟨v, rfl⟩, ⟨w, hw⟩⟩
-    have e1 : P v = P (P v) := by rw [← Module.End.mul_apply, hP]
-    rw [Submodule.mem_bot, e1, ← hw, ← Module.End.mul_apply, hPQ, LinearMap.zero_apply]
+    have e1 : P v = P (P v) := by rw [← mul_apply_eq_comp, hP]
+    rw [Submodule.mem_bot, e1, ← hw, ← mul_apply_eq_comp, hPQ, LinearMap.zero_apply]
   have h := Submodule.finrank_sup_add_finrank_inf_eq (LinearMap.range P) (LinearMap.range Q)
   rw [hinf, finrank_bot, add_zero, ← hsup] at h
   exact h
@@ -201,14 +201,14 @@ theorem range_tri {f : Module.End (ZMod 2) V} (hf : f ^ 3 = 1) :
     LinearMap.range (1 + f + f ^ 2) = LinearMap.ker (f - 1) := by
   apply le_antisymm
   · rintro _ ⟨v, rfl⟩
-    rw [LinearMap.mem_ker, ← Module.End.mul_apply]
+    rw [LinearMap.mem_ker, ← mul_apply_eq_comp]
     have : (f - 1) * (1 + f + f ^ 2) = f ^ 3 - 1 := by noncomm_ring
     rw [this, hf, sub_self, LinearMap.zero_apply]
   · intro v hv
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
     refine ⟨v, ?_⟩
-    rw [LinearMap.add_apply, LinearMap.add_apply, Module.End.one_apply, pow_two,
-      Module.End.mul_apply, hv, hv, add_self_vec', zero_add]
+    rw [LinearMap.add_apply, LinearMap.add_apply, one_apply_eq_self, pow_two,
+      mul_apply_eq_comp, hv, hv, add_self_vec', zero_add]
 
 theorem rk_tri_add_rc {g : V ≃ₗ[ZMod 2] V} (hg : (g : Module.End (ZMod 2) V) ^ 3 = 1) :
     rk (1 + (g : Module.End (ZMod 2) V) + (g : Module.End (ZMod 2) V) ^ 2) + rc g =
@@ -354,7 +354,7 @@ theorem bw_line (a b c : V ≃ₗ[ZMod 2] V) (hab : a * b = b * a) (hac : a * c 
     apply hinj
     rw [map_ofNat, map_zero, show (2 : Module.End (ZMod 2) V) = 1 + 1 from one_add_one_eq_two.symm]
     ext v
-    rw [LinearMap.add_apply, Module.End.one_apply, add_self_vec']
+    rw [LinearMap.add_apply, one_apply_eq_self, add_self_vec']
     rfl
   let A : Algebra.adjoin (ZMod 2) S := ⟨a, Algebra.subset_adjoin (by simp [S])⟩
   let B : Algebra.adjoin (ZMod 2) S := ⟨b, Algebra.subset_adjoin (by simp [S])⟩
@@ -390,10 +390,10 @@ theorem fixSpace_inv (g : V ≃ₗ[ZMod 2] V) : fixSpace g⁻¹ = fixSpace g := 
   constructor
   · intro h
     calc g v = g (g⁻¹ v) := by rw [h]
-      _ = v := by rw [← LinearEquiv.mul_apply, mul_inv_cancel, LinearEquiv.coe_one, id]
+      _ = v := by rw [← mul_apply_eq_comp, mul_inv_cancel, FunLike.coe_one_eq_id, id]
   · intro h
     calc g⁻¹ v = g⁻¹ (g v) := by rw [h]
-      _ = v := by rw [← LinearEquiv.mul_apply, inv_mul_cancel, LinearEquiv.coe_one, id]
+      _ = v := by rw [← mul_apply_eq_comp, inv_mul_cancel, FunLike.coe_one_eq_id, id]
 
 theorem rc_inv (g : V ≃ₗ[ZMod 2] V) : rc g⁻¹ = rc g := by
   have h1 := finrank_commSpace_add_finrank_fixSpace g
@@ -406,19 +406,19 @@ omit [FiniteDimensional (ZMod 2) V] in
 theorem commSpace_conj (x g : V ≃ₗ[ZMod 2] V) :
     commSpace (x * g * x⁻¹) = (commSpace g).map (x : V →ₗ[ZMod 2] V) := by
   have hx : ∀ v, x (x⁻¹ v) = v := fun v => by
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel, LinearEquiv.coe_one, id]
+    rw [← mul_apply_eq_comp, mul_inv_cancel, FunLike.coe_one_eq_id, id]
   have hx' : ∀ v, x⁻¹ (x v) = v := fun v => by
-    rw [← LinearEquiv.mul_apply, inv_mul_cancel, LinearEquiv.coe_one, id]
+    rw [← mul_apply_eq_comp, inv_mul_cancel, FunLike.coe_one_eq_id, id]
   ext w
   rw [mem_commSpace, Submodule.mem_map]
   constructor
   · rintro ⟨v, rfl⟩
     refine ⟨g (x⁻¹ v) - x⁻¹ v, sub_mem_commSpace g _, ?_⟩
-    rw [LinearEquiv.coe_coe, map_sub, hx, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [LinearEquiv.coe_coe, map_sub, hx, mul_apply_eq_comp, mul_apply_eq_comp]
   · rintro ⟨u, hu, rfl⟩
     obtain ⟨v, rfl⟩ := mem_commSpace.mp hu
     refine ⟨x v, ?_⟩
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hx', LinearEquiv.coe_coe, map_sub]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hx', LinearEquiv.coe_coe, map_sub]
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem rc_conj (x g : V ≃ₗ[ZMod 2] V) : rc (x * g * x⁻¹) = rc g := by
@@ -429,7 +429,7 @@ theorem rc_mul_le (g h : V ≃ₗ[ZMod 2] V) : rc (g * h) ≤ rc g + rc h := by
     intro w hw
     obtain ⟨v, rfl⟩ := mem_commSpace.mp hw
     have e : (g * h) v - v = (g (h v) - h v) + (h v - v) := by
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       abel
     rw [e]
     exact Submodule.add_mem_sup (sub_mem_commSpace g _) (sub_mem_commSpace h _)

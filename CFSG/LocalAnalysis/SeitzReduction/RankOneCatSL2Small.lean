@@ -72,7 +72,7 @@ theorem eq_one_of_forall_inv_mul_mem_center {D : Type*} [Group D] [Group.IsPerfe
           _ = (a⁻¹ * α a) * (b⁻¹ * α b) := by group) }
   have hker : φ.ker = ⊤ := by
     rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := D)]
-    exact Abelianization.commutator_subset_ker φ
+    exact Group.Abelianization.commutator_le_ker φ
   ext d
   have hd : d ∈ φ.ker := hker ▸ mem_top d
   rw [MonoidHom.mem_ker] at hd

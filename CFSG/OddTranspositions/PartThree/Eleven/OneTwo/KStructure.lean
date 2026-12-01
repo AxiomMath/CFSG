@@ -57,24 +57,24 @@ private theorem frameE_mem_commutator {hC : HypothesisC D} {S : Sylow 2 G}
     (h : ElevenTwoHyp hC) (hF : ElevenTwoFrame hC S T r) :
     (⟨frameE hC r, frameE_mem_localGroup h hF⟩ :
         localGroup D (frameE hC r)) ∈ commutator (localGroup D (frameE hC r)) := by
-  rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+  rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
   have hu : hC.d ∈ centSet D (frameE hC r) := d_mem_centSet h hF
   let uK : localGroup D (frameE hC r) := ⟨hC.d, mem_localGroup_of_mem hu⟩
   let rK : Fin 3 → localGroup D (frameE hC r) := fun i =>
     ⟨((r i : Halpha D hC.alpha) : G), mem_localGroup_of_mem (mem_centSet h hF i)⟩
   have hx : ∀ x : localGroup D (frameE hC r), (x : G) ∈ centSet D (frameE hC r) →
-      Abelianization.of x = Abelianization.of uK := by
+      Group.Abelianization.of x = Group.Abelianization.of uK := by
     intro x hx
     obtain ⟨k, hk, hkx⟩ := transitive h hF (x : G) hx
     have hkK : (⟨k, hk⟩ : localGroup D (frameE hC r)) * uK *
         (⟨k, hk⟩ : localGroup D (frameE hC r))⁻¹ = x := by
       apply Subtype.ext
       exact hkx
-    calc Abelianization.of x = Abelianization.of
+    calc Group.Abelianization.of x = Group.Abelianization.of
           ((⟨k, hk⟩ : localGroup D (frameE hC r)) * uK *
             (⟨k, hk⟩ : localGroup D (frameE hC r))⁻¹) := by rw [hkK]
-      _ = Abelianization.of uK := by simp [map_mul, map_inv]
-  have hu2 : Abelianization.of uK * Abelianization.of uK = 1 := by
+      _ = Group.Abelianization.of uK := by simp [map_mul, map_inv]
+  have hu2 : Group.Abelianization.of uK * Group.Abelianization.of uK = 1 := by
     rw [← map_mul, show uK * uK = 1 from Subtype.ext (hC.setup.oddT.mul_self_eq_one hu.1),
       map_one]
   have he : (⟨frameE hC r, frameE_mem_localGroup h hF⟩ :
@@ -97,7 +97,7 @@ private theorem map_commutator_kbar {hC : HypothesisC D} {S : Sylow 2 G}
         (QuotientGroup.mk' (CFSG.solvableRadical (localGroup D (frameE hC r)))) =
       commutator (localGroup D (frameE hC r) ⧸
         CFSG.solvableRadical (localGroup D (frameE hC r))) :=
-  TauCeti.Subgroup.map_commutator_eq_commutator (QuotientGroup.mk'_surjective _)
+  _root_.map_commutator_of_surjective (QuotientGroup.mk'_surjective _)
 
 omit [Finite G] in
 private theorem map_commutator_commutator_kbar {hC : HypothesisC D} {S : Sylow 2 G}
@@ -236,7 +236,7 @@ private theorem solvableRadical_le_double_commutator_of_disjoint {hC : Hypothesi
   have hmap : (commutator (localGroup D (frameE hC r))).map
         (QuotientGroup.mk' (⁅commutator (localGroup D (frameE hC r)),
           commutator (localGroup D (frameE hC r))⁆)) = ⊥ := by
-    rw [TauCeti.Subgroup.map_commutator_eq_commutator (QuotientGroup.mk'_surjective _),
+    rw [_root_.map_commutator_of_surjective (QuotientGroup.mk'_surjective _),
       hcommbot]
   have hK'le : commutator (localGroup D (frameE hC r)) ≤
       ⁅commutator (localGroup D (frameE hC r)),

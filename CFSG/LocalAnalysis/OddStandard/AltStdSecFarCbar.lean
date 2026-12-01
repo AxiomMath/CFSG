@@ -208,7 +208,9 @@ abbrev Cbar : Type := TwoSec (wA O h4)
 
 theorem Φ4_mem_centralizer {x : Perm (Fin 4)} (hx : x ∈ dEight) :
     Φ4 O h4 x ∈ centralizer ({wA O h4} : Set G) := by
-  rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, mem_dEight_iff.1 hx]
+  rw [mem_centralizer_singleton_iff]
+  show Φ4 O h4 x * wA O h4 = wA O h4 * Φ4 O h4 x
+  rw [← map_mul, ← map_mul, mem_dEight_iff.1 hx]
 
 @[expose] noncomputable def psi4 : dEight →* Cbar O h4 :=
   (QuotientGroup.mk' _).comp

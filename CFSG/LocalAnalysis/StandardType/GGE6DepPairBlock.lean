@@ -77,7 +77,7 @@ private theorem gg6B_isCyclic_center_map {H K : Type*} [Group H] [Group K]
       (Subgroup.center ↥N).map (e : ↥N →* ↥(N.map f)) :=
     (Subgroup.map_center_eq e).symm
   rw [hmap]
-  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top (Subgroup.center N)).mp h
+  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq (Subgroup.center N)).mp h
   rw [← hg, MonoidHom.map_zpowers]
   exact Subgroup.isCyclic_zpowers (e g)
 

@@ -25,7 +25,7 @@ noncomputable def linearCharRep (lam : G →* ℂˣ) : Representation ℂ G ℂ 
     apply LinearMap.ext
     intro v
     simp only [map_mul, Units.val_mul, LinearMap.smul_apply, LinearMap.id_apply,
-      Module.End.mul_apply, smul_eq_mul]
+      mul_apply_eq_comp, smul_eq_mul]
     ring
 
 theorem linearCharRep_character (lam : G →* ℂˣ) (g : G) :
@@ -69,7 +69,7 @@ theorem exists_hom_of_mem_blocksIrr [IsMulCommutative G] {ε : G → ℂ} (hε :
       rw [map_mul, hscalar a, hscalar b]
       apply LinearMap.ext
       intro v
-      simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.id_apply, map_smul,
+      simp only [mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.id_apply, map_smul,
         mul_smul]
       exact smul_comm _ _ _
     rw [Representation.character, hab]

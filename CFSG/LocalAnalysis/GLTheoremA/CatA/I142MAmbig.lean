@@ -88,7 +88,7 @@ theorem perfect_eq_bot_of_order_seven {S : Type} [Group S] [Finite S] (hc : Nat.
     have hcn := Subgroup.mem_center_iff.1 (hNc hn) g
     rw [hcn, mul_inv_cancel_right]
     exact hn⟩
-  have : Group.IsSolvable ↥N := _root_.Group.isSolvable_of_comm fun a b =>
+  have : Group.IsSolvable ↥N := Group.isSolvable_of_comm fun a b =>
     Subtype.ext ((Subgroup.mem_center_iff.1 (hNc b.2)) a)
   have hN7 : Nat.card ↥N = 7 := by
     rw [hN, Nat.card_zpowers, ← Subgroup.orderOf_coe]
@@ -118,7 +118,7 @@ theorem perfect_alt_equiv_alt5 {S : Type} [Group S] (n : ℕ) (hn : n = 5 ∨ n 
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h := Subgroup.mem_centralizer_singleton_iff.1 (hKC hk)
     simp only [MulEquiv.coe_toMonoidHom, hy]
-    rw [← map_mul, ← map_mul, h]
+    exact h.map e.toMonoidHom
   have hLperf : ⁅L, L⁆ = L := by rw [hL, ← Subgroup.map_commutator, hperf]
   have hLne : L ≠ ⊥ := fun h => hne ((Subgroup.map_eq_bot_iff_of_injective K e.injective).1 h)
   have hKL : Nonempty (↥K ≃* ↥L) := ⟨K.equivMapOfInjective e.toMonoidHom e.injective⟩
@@ -191,7 +191,7 @@ theorem perfect_alt_equiv_alt5 {S : Type} [Group S] (n : ℕ) (hn : n = 5 ∨ n 
 
 theorem isChevSimple_two_of_equiv_alt5 {H : Type} [Group H] (e : H ≃* alternatingGroup (Fin 5)) :
     IsChevSimple 2 (H ⧸ Subgroup.center H) := by
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup H := e.isSimpleGroup
   have hA5 : ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a := by
     refine ⟨⟨Equiv.swap 0 1 * Equiv.swap 1 2, ?_⟩, ⟨Equiv.swap 0 1 * Equiv.swap 2 3, ?_⟩, ?_⟩
@@ -228,7 +228,7 @@ theorem chevCompTypesAmbig_holds : ChevCompTypesAmbig := by
     rw [not_nontrivial_iff_subsingleton] at h
     have := h
     have := hK.2.2.2.toNontrivial
-    exact (not_subsingleton_iff_nontrivial.2 this) inferInstance
+    exact (not_subsingleton_iff_nontrivial.2 this) Quot.Subsingleton
   have hKne : K ≠ ⊥ := (Subgroup.nontrivial_iff_ne_bot K).1 hKnt
   obtain ⟨i, hi, ⟨e⟩⟩ := hamb
   cases i with

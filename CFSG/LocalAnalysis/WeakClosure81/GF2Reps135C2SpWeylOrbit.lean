@@ -30,7 +30,7 @@ private theorem sum_Iic_eq_sum_Iic_pred {n : ℕ} (c : Fin n → ℤ) {a : Fin n
     ext x
     simp only [Finset.mem_Iio, Finset.mem_Iic, Fin.lt_def, Fin.le_def]
     omega
-  rw [← Finset.Iio_insert a, Finset.sum_insert (by simp), hIio]
+  rw [← Finset.insert_Iio a, Finset.sum_insert (by simp), hIio]
 
 private theorem Iic_eq_univ_of_last {n : ℕ} {a : Fin n} (h : a.val + 1 = n) :
     Finset.Iic a = Finset.univ := by

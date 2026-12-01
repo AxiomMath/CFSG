@@ -83,7 +83,8 @@ theorem Hyp167.comm_conj_eSub_of_one_lt (hI : NamedInputs15 G)
   have hmq : E3.mQuot (conjSubgroup V₀ g) (conjSubgroup V₀ g ⊓ kerMOf M X) = mSub V₀ := by
     change padicValNat 2
       ((conjSubgroup V₀ g ⊓ kerMOf M X).relIndex (conjSubgroup V₀ g)) = mSub V₀
-    rw [hBbot, Subgroup.relIndex_bot_left, hcardB, padicValNat.prime_pow]
+    rw [hBbot, Subgroup.relIndex_bot_left, hcardB, Nat.padicValNat_def,
+      Nat.multiplicity_prime_pow]
   have hk_le_n : k ≤ E3.mQuot V (U ⊔ V₀) :=
     Hyp167.le_n_of_quad hI.mult hS h152 h1 hX hVO hDab hBA hY.1 hYX hY.2.1 h12
       (Hyp167.quad_of_inf_centralizer_eq_bot h1 hS hX hVO hBC)

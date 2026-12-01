@@ -46,7 +46,7 @@ theorem card_modEq_card_inf_centralizer {G : Type*} [Group G] [Finite G] {p n : 
     show y * r * y⁻¹ = r
     rw [← this, mul_inv_cancel_right]
   · have h : y * (r.1 : G) * y⁻¹ = r.1 := congrArg Subtype.val r.2
-    rw [mem_centralizer_singleton_iff]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq]
     nth_rw 1 [← h]
     group
 

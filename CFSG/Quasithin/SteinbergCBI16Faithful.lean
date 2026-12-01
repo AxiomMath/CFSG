@@ -54,8 +54,8 @@ theorem finrank_H1_faithful_center {ρ : Representation (ZMod 2) Γ W}
   let U : Subrepresentation ρ :=
     { toSubmodule := LinearMap.ker (ρ z - 1)
       apply_mem_toSubmodule := fun g v hv => by
-        rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply] at hv ⊢
-        rw [← Module.End.mul_apply, ← map_mul, hzc g, map_mul, Module.End.mul_apply,
+        rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self] at hv ⊢
+        rw [← mul_apply_eq_comp, ← map_mul, hzc g, map_mul, mul_apply_eq_comp,
           sub_eq_zero.1 hv, sub_self] }
   have hker : LinearMap.ker (ρ z - 1) = ⊥ := by
     rcases hirr.eq_bot_or_eq_top U with h | h
@@ -69,7 +69,7 @@ theorem finrank_H1_faithful_center {ρ : Representation (ZMod 2) Γ W}
         change v ∈ U.toSubmodule
         rw [h]
         exact Submodule.mem_top
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
       exact hv
   have hinj : Function.Injective (ρ z - 1 : Module.End (ZMod 2) W) := LinearMap.ker_eq_bot.1 hker
   have hbij : Function.Bijective (ρ z - 1 : Module.End (ZMod 2) W) :=

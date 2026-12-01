@@ -13,6 +13,7 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
 
 theorem a5_perfect_eq_top155 (H : Subgroup (alternatingGroup (Fin 5))) (hH : ⁅H, H⁆ = H)
     (hne : H ≠ ⊥) : H = ⊤ := by
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have h60 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
     rw [nat_card_alternatingGroup]
     simp [Nat.factorial]
@@ -53,6 +54,7 @@ theorem nonempty_mulEquiv_a5_of_le155 {X J : Subgroup G} (hXJ : X ≤ J)
     (hXp : Group.IsPerfect ↥X) (hX1 : X ≠ ⊥)
     (e : ↥J ⧸ CFSG.pCore 2 ↥J ≃* alternatingGroup (Fin 5)) :
     Nonempty (↥X ⧸ CFSG.pCore 2 ↥X ≃* alternatingGroup (Fin 5)) := by
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h60 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
     rw [nat_card_alternatingGroup]

@@ -18,7 +18,7 @@ private theorem apply_conj_inv {a x : LGL 2 W} (hax : a * x * a⁻¹ = x⁻¹) (
     calc a * x = (a * x * a⁻¹) * a := by group
       _ = x⁻¹ * a := by rw [hax]
   have := congrArg (fun f : LGL 2 W => f v) hax'
-  simpa [LinearEquiv.mul_apply] using this
+  simpa [mul_apply_eq_comp] using this
 
 private theorem apply_conj_inv' {a x : LGL 2 W} (hax : a * x * a⁻¹ = x⁻¹) (v : W) :
     a (x⁻¹ v) = x (a v) := by
@@ -29,21 +29,21 @@ private theorem apply_conj_inv' {a x : LGL 2 W} (hax : a * x * a⁻¹ = x⁻¹) 
 
 private theorem apply_apply_of_mul_self {a : LGL 2 W} (ha : a * a = 1) (v : W) : a (a v) = v := by
   have := congrArg (fun f : LGL 2 W => f v) ha
-  simpa [LinearEquiv.mul_apply] using this
+  simpa [mul_apply_eq_comp] using this
 
 theorem fix_comm_of_quadratic {a x b : LGL 2 W} (hodd : Odd (orderOf x))
     (hax : a * x * a⁻¹ = x⁻¹) (ha : a * a = 1) (hbx : b * x = x * b)
     (hq : ∀ w : W, b (a w - w) = a w - w) (u : W) : b (x u - u) = x u - u := by
   have hbxv : ∀ v : W, b (x v) = x (b v) := fun v => by
     have := congrArg (fun f : LGL 2 W => f v) hbx
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hbxn : ∀ (n : ℕ) (v : W), b ((x ^ n) v) = (x ^ n) (b v) := by
     intro n
     induction n with
     | zero => intro v; simp
     | succ n ih =>
       intro v
-      rw [pow_succ', LinearEquiv.mul_apply, LinearEquiv.mul_apply, hbxv, ih]
+      rw [pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, hbxv, ih]
   have h1 : ∀ w : W, b (x (x w) - w) = x (x w) - w := by
     intro w
     have hs1 : x (x⁻¹ (a w)) = a w := LinearEquiv.apply_symm_apply x _
@@ -61,7 +61,7 @@ theorem fix_comm_of_quadratic {a x b : LGL 2 W} (hodd : Odd (orderOf x))
         rw [mul_add, mul_one, pow_add, pow_two]
       have e2 : (x ^ (2 * (k + 1))) u - u =
           (x ^ (2 * k)) (x (x u) - u) + ((x ^ (2 * k)) u - u) := by
-        rw [e, LinearEquiv.mul_apply, LinearEquiv.mul_apply, map_sub]
+        rw [e, mul_apply_eq_comp, mul_apply_eq_comp, map_sub]
         abel
       rw [e2, map_add, hbxn, h1 u, ih]
   obtain ⟨m, hm⟩ := hodd
@@ -77,7 +77,7 @@ theorem fix_of_conj_fix {a x y : LGL 2 W} (hax : a * x * a⁻¹ = x⁻¹)
   have hxyv : ∀ v : W, x⁻¹ (y v) = y (x⁻¹ v) := fun v => by
     have := congrArg (fun f : LGL 2 W => f v)
       (show x⁻¹ * y = y * x⁻¹ from (Commute.inv_left (show Commute x y from hxy)).eq)
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have h1 := hfix (x⁻¹ u)
   have h2 : y (x⁻¹ u) - x⁻¹ u = x⁻¹ (y u - u) := by rw [map_sub, hxyv]
   rw [h2, apply_conj_inv' hax, hfix u] at h1

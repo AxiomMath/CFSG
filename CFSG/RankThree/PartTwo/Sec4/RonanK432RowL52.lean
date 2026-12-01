@@ -52,18 +52,17 @@ theorem listRow_gl5 : ListRow (GL (Fin 5) (ZMod 2)) :=
   listRow_of_E9_rotation (a := a5) (b := b5) (r := r5) ab_comm_gl5 rs5_spec.1 rs5_spec.2.1
     card_closure_ab not_27_dvd_card_gl5
 
-theorem listRow_l52 [Finite (projSL 5 (GaloisField 2 1))] :
+theorem listRow_l52 :
     ListRow (projSL 5 (GaloisField 2 1)) :=
   ListRow.of_mulEquiv gl5EquivProjSL listRow_gl5
 
-theorem outerRow_l52 [Finite (projSL 5 (GaloisField 2 1))] :
+theorem outerRow_l52 :
     OuterRow (projSL 5 (GaloisField 2 1)) :=
   outerRow_of_not_three_dvd_outer
     (Item434SmallTwoOther.not_three_dvd_card_outer_projSL_gf2 (by norm_num))
 
 theorem row_l52 : RowOf (projSL 5 (GaloisField 2 1)) := by
   intro S _ _ _ _ ⟨e⟩
-  have : Finite (projSL 5 (GaloisField 2 1)) := Finite.of_equiv S e.toEquiv
   exact GoodRow.of_mulEquiv e.symm ⟨listRow_l52, outerRow_l52⟩
 
 end CFSG.RankThree.PartTwo.Sec4.RonanK432

@@ -1290,7 +1290,7 @@ theorem sec47_comm_of_act (h : Sec3Ctx A Abar S₀ B)
           (Sec45Z A Abar B)).subgroupOf ((Sec45Q A Abar B).subgroupOf (Sec45Z A Abar B)))))
     (hρ : ∀ (x : ↥(Sec45Z A Abar B)) (n : ↥((Sec45Q A Abar B).subgroupOf (Sec45Z A Abar B))),
       ρ (QuotientGroup.mk x) (QuotientGroup.mk n) = QuotientGroup.mk
-        ⟨x * n * x⁻¹, Subgroup.Normal.conj_mem inferInstance (n : ↥(Sec45Z A Abar B)) n.2 x⟩)
+        ⟨x * n * x⁻¹, hN.conj_mem (n : ↥(Sec45Z A Abar B)) n.2 x⟩)
     (hnt : ∀ y ∈ commutator (↥(Sec45Z A Abar B) ⧸ (Sec45Q A Abar B).subgroupOf
       (Sec45Z A Abar B)), ρ y = 1) :
     ∀ u ∈ ⁅Sec45Z A Abar B, Sec45Z A Abar B⁆, ∀ q ∈ Sec45Q A Abar B,
@@ -1369,7 +1369,7 @@ theorem sec47_hnt_of_act
           (Sec45Z A Abar B)).subgroupOf ((Sec45Q A Abar B).subgroupOf (Sec45Z A Abar B)))))
     (hρ : ∀ (x : ↥(Sec45Z A Abar B)) (n : ↥((Sec45Q A Abar B).subgroupOf (Sec45Z A Abar B))),
       ρ (QuotientGroup.mk x) (QuotientGroup.mk n) = QuotientGroup.mk
-        ⟨x * n * x⁻¹, Subgroup.Normal.conj_mem inferInstance (n : ↥(Sec45Z A Abar B)) n.2 x⟩) :
+        ⟨x * n * x⁻¹, hN.conj_mem (n : ↥(Sec45Z A Abar B)) n.2 x⟩) :
     ∃ y ∈ commutator (↥(Sec45Z A Abar B) ⧸ (Sec45Q A Abar B).subgroupOf (Sec45Z A Abar B)),
       ρ y ≠ 1 := by
   by_contra hcon

@@ -232,7 +232,7 @@ theorem blockFacts (hBlk : J4BlockFacts) {K B : Subgroup G} (hK : IsSporadic .J4
       exact this
     · rintro ⟨hgK, hgC⟩
       refine ⟨⟨g, hgK⟩, Subgroup.mem_centralizer_singleton_iff.mpr (Subtype.ext ?_), rfl⟩
-      simpa using Subgroup.mem_centralizer_singleton_iff.mp hgC
+      simpa only [Subgroup.coe_mul] using (Subgroup.mem_centralizer_singleton_iff.mp hgC).eq
   have hPC : (perfectCore Cx).map f = perfectCore (K ⊓ Subgroup.centralizer ({(x : G)} : Set G)) :=
     (perfectCore_map f hf Cx).trans (by rw [hCx])
   set eP : ↥(perfectCore Cx) ≃*
@@ -299,7 +299,7 @@ theorem blockFacts (hBlk : J4BlockFacts) {K B : Subgroup G} (hK : IsSporadic .J4
     have h1 : (y : G) ∈ pCoreOf 2 B ⊓ Subgroup.centralizer ({(x : G)} : Set G) := by
       refine ⟨hQ ▸ ⟨y, hyQ, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
       have := congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hyC)
-      simpa using this
+      exact this
     rw [hb, Subgroup.mem_bot] at h1
     exact Subgroup.mem_bot.mpr (Subtype.ext h1)
   ·
@@ -317,7 +317,7 @@ theorem blockFacts (hBlk : J4BlockFacts) {K B : Subgroup G} (hK : IsSporadic .J4
     have h1 : (y : G) ∈ pCoreOf 2 B ⊓ Subgroup.centralizer ({(x : G)} : Set G) := by
       refine ⟨hQ ▸ ⟨y, hyQ, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
       have := congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hyC)
-      simpa using this
+      exact this
     have h2 := hle h1
     rw [← hPC] at h2
     exact (mem_centralizer_map_iff f hf).mp h2

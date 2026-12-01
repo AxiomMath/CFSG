@@ -255,7 +255,7 @@ theorem exists_singer_SUid {K : Type} [Field K] [Finite K] [CharP K 2] (σ : K �
         (Polynomial.X ^ 3 - 1 : Polynomial K).natDegree := by
       rw [LinearMap.charpoly_natDegree, hfin]
       rw [show (Polynomial.X ^ 3 - 1 : Polynomial K).natDegree = 3 by
-        simpa using (Polynomial.natDegree_X_pow_sub_C (n := 3) (r := (1 : K)))]
+        simpa using (Polynomial.natDegree_X_pow_sub_C (n := 3) (a := (1 : K)))]
     exact Polynomial.eq_of_monic_of_dvd_of_natDegree_le
       (Polynomial.monic_X_pow_sub_C (1 : K) (by norm_num : (3 : ℕ) ≠ 0))
       (LinearMap.charpoly_monic _) hdvd hdeg

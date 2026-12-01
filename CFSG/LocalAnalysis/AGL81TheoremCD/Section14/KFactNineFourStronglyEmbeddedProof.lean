@@ -53,7 +53,7 @@ private theorem false_of_abelian_generalizedFitting {X : Type} [Group X] [Finite
     (IsCyclic.mulAutMulEquiv ↥(CFSG.generalizedFitting X)).injective
       (by rw [map_mul, map_mul, mul_comm])⟩⟩
   have hXX : commutator X ≤ CFSG.generalizedFitting X := by
-    refine (Abelianization.commutator_subset_ker
+    refine (Group.Abelianization.commutator_le_ker
       (MulAut.conjNormal (H := CFSG.generalizedFitting X))).trans ?_
     intro g hg
     rw [← hC]

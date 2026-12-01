@@ -24,7 +24,7 @@ theorem commute_of_commSpace_fixed {V : Type} [AddCommGroup V] [Module (ZMod 2) 
   have h1 := hσ _ (sub_mem_commSpace τ v)
   have h2 := hτ _ (sub_mem_commSpace σ v)
   rw [map_sub] at h1 h2
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   have e1 : σ (τ v) = τ v - v + σ v := by rw [← h1]; abel
   have e2 : τ (σ v) = σ v - v + τ v := by rw [← h2]; abel
   rw [e1, e2]

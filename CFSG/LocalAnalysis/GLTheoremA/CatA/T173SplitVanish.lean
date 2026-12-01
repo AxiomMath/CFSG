@@ -150,10 +150,10 @@ private theorem exists_mem_normalizer_swap_aux4 {m : ℕ} {e f : Fin m → V} {j
     {c : Fin m → Fˣ} {a : V ≃ₗ[F] V} (hdiag : IsHypDiag Q e f c a) :
     IsHypDiag Q e f (fun i => c (Equiv.swap j k i)) (n0 * a * n0⁻¹) := by
   refine ⟨fun i => ?_, fun i => ?_, fun v hv1 hv2 => ?_⟩
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp,
       show n0⁻¹ (e i) = e (Equiv.swap j k i) by rw [hn0inv]; exact he i,
       hdiag.1 (Equiv.swap j k i), map_smul, he (Equiv.swap j k i), Equiv.swap_apply_self]
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp,
       show n0⁻¹ (f i) = f (Equiv.swap j k i) by rw [hn0inv]; exact hf i,
       hdiag.2.1 (Equiv.swap j k i), map_smul, hf (Equiv.swap j k i), Equiv.swap_apply_self]
   · have h1 : ∀ i, polar Q (e i) (n0⁻¹ v) = 0 := by
@@ -166,7 +166,7 @@ private theorem exists_mem_normalizer_swap_aux4 {m : ℕ} {e f : Fin m → V} {j
       have hpol := TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hn0O (f i) (n0⁻¹ v)
       rw [show n0 (n0⁻¹ v) = v from LinearEquiv.apply_symm_apply n0 v, hf i] at hpol
       rw [← hpol]; exact hv2 (Equiv.swap j k i)
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hdiag.2.2 (n0⁻¹ v) h1 h2]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hdiag.2.2 (n0⁻¹ v) h1 h2]
     exact LinearEquiv.apply_symm_apply n0 v
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
@@ -308,7 +308,7 @@ private theorem exists_mem_normalizer_flip_aux6 {m : ℕ} {e f : Fin m → V} (h
           S.noncommProd (fun k => reflect Q (e k + f k)) (exists_mem_normalizer_flip_aux5 hef S) from
           congrArg (fun c => S.noncommProd (fun k => reflect Q (e k + f k)) c)
             (Subsingleton.elim _ _),
-        LinearEquiv.mul_apply]
+        mul_apply_eq_comp]
       by_cases hik : i = k
       · subst i
         rw [ih k, ite_eq_right hk, (exists_mem_normalizer_flip_aux3 hef k).1, ite_eq_left (Finset.mem_insert_self k S)]
@@ -334,7 +334,7 @@ private theorem exists_mem_normalizer_flip_aux7 {m : ℕ} {e f : Fin m → V} (h
           S.noncommProd (fun k => reflect Q (e k + f k)) (exists_mem_normalizer_flip_aux5 hef S) from
           congrArg (fun c => S.noncommProd (fun k => reflect Q (e k + f k)) c)
             (Subsingleton.elim _ _),
-        LinearEquiv.mul_apply]
+        mul_apply_eq_comp]
       by_cases hik : i = k
       · subst i
         rw [ih k, ite_eq_right hk, (exists_mem_normalizer_flip_aux3 hef k).2, ite_eq_left (Finset.mem_insert_self k S)]
@@ -500,13 +500,13 @@ private theorem exists_mem_normalizer_flip_aux12 {m : ℕ} {e f : Fin m → V} {
     {c : Fin m → Fˣ} {a : V ≃ₗ[F] V} (hdiag : IsHypDiag Q e f c a) :
     IsHypDiag Q e f (fun i => if i ∈ S then (c i)⁻¹ else c i) (g * a * g⁻¹) := by
   refine ⟨fun i => ?_, fun i => ?_, fun v hv1 hv2 => ?_⟩
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hginve i]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, hginve i]
     by_cases his : i ∈ S
     · rw [ite_eq_left his, hdiag.2.1 i, map_smul, hgf i]
       simp only [his, ite_true]
     · rw [ite_eq_right his, hdiag.1 i, map_smul, hge i]
       simp only [his, ite_false]
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hginvf i]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, hginvf i]
     by_cases his : i ∈ S
     · rw [ite_eq_left his, hdiag.1 i, map_smul, hge i]
       simp only [his, ite_true, inv_inv]
@@ -524,7 +524,7 @@ private theorem exists_mem_normalizer_flip_aux12 {m : ℕ} {e f : Fin m → V} {
       rw [show g (g⁻¹ v) = v from LinearEquiv.apply_symm_apply g v, hgf i] at hpol
       rw [← hpol]
       by_cases his : i ∈ S <;> simp [his, hv1, hv2]
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hdiag.2.2 (g⁻¹ v) h1 h2]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hdiag.2.2 (g⁻¹ v) h1 h2]
     exact LinearEquiv.apply_symm_apply g v
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
@@ -770,8 +770,8 @@ private theorem eichler_mem_supportedFixedDerived_of_weightOne_aux4 {d : V ≃�
     have h0 : eichler Q a b v - v = 0 := by
       obtain ⟨u, v', huv⟩ := isCoprime_of_mem_primaryFactors hmem hk (Ne.symm hk1)
       have h1 := congrArg (fun f : F[X] => aeval d.toLinearMap f (eichler Q a b v - v)) huv
-      simp only [map_add, map_mul, map_one, LinearMap.add_apply, Module.End.mul_apply,
-        Module.End.one_apply, mem_primaryComponent.mp hEdiff, mem_primaryComponent.mp hdiffk,
+      simp only [map_add, map_mul, map_one, LinearMap.add_apply, mul_apply_eq_comp,
+        one_apply_eq_self, mem_primaryComponent.mp hEdiff, mem_primaryComponent.mp hdiffk,
         map_zero, add_zero] at h1
       exact h1.symm
     exact sub_eq_zero.mp h0
@@ -900,11 +900,11 @@ private theorem eichler_mem_specialBlock_aux1 {u : Fˣ} (hu : u ≠ 1) {d : ↥(
   have hdx : (d : V ≃ₗ[F] V) x = (u : F) • x := by
     have h := mem_primaryComponent.mp hx
     rw [map_sub, aeval_X, aeval_C] at h
-    simpa [Algebra.algebraMap_eq_smul_one, Module.End.mul_apply, sub_eq_zero] using h
+    simpa [Algebra.algebraMap_eq_smul_one, mul_apply_eq_comp, sub_eq_zero] using h
   have hdy : (d : V ≃ₗ[F] V) y = (u : F) • y := by
     have h := mem_primaryComponent.mp hy
     rw [map_sub, aeval_X, aeval_C] at h
-    simpa [Algebra.algebraMap_eq_smul_one, Module.End.mul_apply, sub_eq_zero] using h
+    simpa [Algebra.algebraMap_eq_smul_one, mul_apply_eq_comp, sub_eq_zero] using h
   have hu2 : (u : F) * (u : F) ≠ 1 := by
     intro h
     have h' : (u : F) ^ 2 = 1 := by rwa [pow_two]
@@ -1013,7 +1013,7 @@ private theorem eichler_mem_specialBlock_aux5 {u : Fˣ} (hu : u ≠ 1) {d : ↥(
         rfl }
   have hf_eq : f.restrictScalars F = 1 + LinearMap.smulRight φ a' := by
     refine LinearMap.ext fun w => Subtype.ext ?_
-    rw [LinearMap.add_apply, Module.End.one_apply, LinearMap.smulRight_apply]
+    rw [LinearMap.add_apply, one_apply_eq_self, LinearMap.smulRight_apply]
     show ((f.restrictScalars F) w : V) = (w : V) + (φ w • a' : _)
     rw [show ((f.restrictScalars F) w : V) = eichler Q a b (w : V) from hfapp w]
     rw [eichler_apply hgen.1 hgen.2,
@@ -1409,8 +1409,8 @@ private theorem closureIn_eq_top_of_plus_aux5 (hQ : (QuadraticMap.polarBilin Q).
     closureIn_eq_top_of_plus_aux2 hnkN hnk_a (by rw [map_smul, hnk_b]) (hbaseK α) rfl
   have h3 : ∀ α : F, eichler Q (b i) (α • a k) ∈ IMG := fun α =>
     closureIn_eq_top_of_plus_aux2 (NN.mul_mem hnkN hniN)
-      (by simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, hni_a, hnk_bi])
-      (by simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, map_smul, hni_bk, hnk_b])
+      (by simp only [Subgroup.coe_mul, mul_apply_eq_comp, hni_a, hnk_bi])
+      (by simp only [Subgroup.coe_mul, mul_apply_eq_comp, map_smul, hni_bk, hnk_b])
       (hbaseK α) rfl
   intro α
   exact ⟨hbase α, h1 α, h2 α, h3 α⟩

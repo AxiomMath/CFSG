@@ -39,16 +39,16 @@ theorem exists_peel_of_not_abelian [Finite K] (hK : Nat.card K = 4) [FiniteDimen
   have hg3lin : (g : V →ₗ[K] V) ^ 3 = 1 := by
     ext v
     have h := congrArg (fun e : V ≃ₗ[K] V => e v) hg3
-    simpa [LinearEquiv.pow_apply, Module.End.pow_apply] using h
+    simpa [pow_apply_eq_iterate, pow_apply_eq_iterate] using h
   have hxy : (g : V →ₗ[K] V) * (h : V →ₗ[K] V) =
       ω • ((h : V →ₗ[K] V) * (g : V →ₗ[K] V)) := by
     ext v
-    simp only [Module.End.mul_apply, LinearMap.smul_apply]
+    simp only [mul_apply_eq_comp, LinearMap.smul_apply]
     exact hconj v
   have hker : (⊤ : Submodule K V) ⊓ LinearMap.ker ((g : V →ₗ[K] V) - 1) = eig g 1 := by
     rw [top_inf_eq]
     ext v
-    simp only [LinearMap.mem_ker, mem_eig_iff, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [LinearMap.mem_ker, mem_eig_iff, LinearMap.sub_apply, one_apply_eq_self,
       sub_eq_zero, one_smul]
     exact Iff.rfl
   have hdim : Module.finrank K V = 3 * Module.finrank K (eig g 1) := by

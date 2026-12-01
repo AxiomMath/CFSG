@@ -24,12 +24,13 @@ namespace Item218Res2Proof
 
 theorem padicValNat_two_pow_cube_mul_odd {a x : ℕ} (hx : Odd x) :
     padicValNat 2 ((2 ^ a) ^ 3 * x) = 3 * a := by
-  rw [← pow_mul, padicValNat.mul (by positivity) hx.pos.ne', padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd hx.not_two_dvd_nat, add_zero, mul_comm]
+  rw [← pow_mul, Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) hx.pos.ne',
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hx.not_two_dvd_nat, add_zero,
+    mul_comm]
 
 theorem padicValNat_two_pow_mul_odd' {k x : ℕ} (hx : Odd x) : padicValNat 2 (2 ^ k * x) = k := by
-  rw [padicValNat.mul (by positivity) hx.pos.ne', padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd hx.not_two_dvd_nat, add_zero]
+  rw [Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) hx.pos.ne',
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hx.not_two_dvd_nat, add_zero]
 
 theorem odd_sl3Part {n : ℕ} (hn : 1 ≤ n) : Odd (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1)) :=
   (Timmesfeld.Orders.odd_pow_sub_one (by omega) (by norm_num)).mul
@@ -57,11 +58,14 @@ theorem padicValNat_card_projSL {n : ℕ} (hn : Even n) (hn1 : 1 ≤ n) :
     have : 0 < (2 ^ n) ^ 3 * (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1)) :=
       Nat.mul_pos (by positivity) (odd_sl3Part hn1).pos
     omega
-  have h := congrArg (padicValNat 2) h0
-  rw [padicValNat.mul hP (by norm_num),
-    padicValNat.eq_zero_of_not_dvd (show ¬ 2 ∣ 3 by norm_num), add_zero,
-    padicValNat_two_pow_cube_mul_odd (odd_sl3Part hn1)] at h
-  exact h
+  have h := congrArg (multiplicity 2) h0
+  rw [Nat.multiplicity_mul hP (by norm_num),
+    multiplicity_eq_zero_of_not_dvd (show ¬ 2 ∣ 3 by norm_num), add_zero] at h
+  have h2 : multiplicity 2
+      ((2 ^ n) ^ 3 * (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1))) = 3 * n := by
+    rw [← Nat.padicValNat_def, padicValNat_two_pow_cube_mul_odd (odd_sl3Part hn1)]
+  rw [Nat.padicValNat_def]
+  exact h.trans h2
 
 theorem card_SL3 {n : ℕ} (hn1 : 1 ≤ n) :
     Nat.card (SL3 n) = (2 ^ n) ^ 3 * (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1)) := by

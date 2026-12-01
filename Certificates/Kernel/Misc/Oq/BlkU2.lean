@@ -15,7 +15,7 @@ private theorem allN_of_forall {m : ℕ} {f : ℕ → Bool} (h : ∀ i, i < m �
   | succ m ih =>
     change CFSG.KC.Ord.andB (f m) (allN m f) = true
     rw [h m (Nat.lt_succ_self m), ih fun i hi => h i (by omega)]
-    all_goals rfl
+    rfl
 
 theorem blkU2_0 : okUs 2 0 = true := by decide +kernel
 

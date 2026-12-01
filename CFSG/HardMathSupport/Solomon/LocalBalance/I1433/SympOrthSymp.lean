@@ -166,7 +166,7 @@ theorem eq_one_of_mem_spSupported_fixed {r ℓ f : ℕ} {K : Type} [Field K] {x 
     have hle : (⨆ k : primaryFactors (spEnd x), primaryComponent (spEnd x) (k : K[X])) ≤
         LinearMap.ker (spEnd x - 1) := by
       refine iSup_le fun k w hw => ?_
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, hall k w hw, Module.End.one_apply, sub_self]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, hall k w hw, one_apply_eq_self, sub_self]
     have := LinearMap.mem_ker.mp (hle hmem)
     simpa [sub_eq_zero] using this
   apply spLin_injective (r := r) (K := K)

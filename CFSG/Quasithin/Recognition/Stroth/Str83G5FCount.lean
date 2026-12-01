@@ -40,7 +40,7 @@ private theorem d1_claim_aux (hF : Hyp111 L1 L2 S)
       IsNormalIn (L1 ⊔ S) (Q1 L1 L2 S) R → Claim R := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro R hcard hR
       by_cases hRbot : R = ⊥
       · subst R

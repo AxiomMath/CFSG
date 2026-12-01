@@ -99,7 +99,7 @@ theorem MinCE.false
         (orderOf_eq_prime s.2.2.2 s.2.2.1) fun t ht ht2 => ?_
       by_cases ht1 : t = 1
       · intro o _
-        rw [ht1, mem_centralizer_singleton_iff, mul_one, one_mul]
+        rw [ht1, mem_centralizer_singleton_iff]; exact Commute.one_right o
       · have h1 := (hWb s.1 s.2.1 (orderOf_eq_prime s.2.2.2 s.2.2.1) t ht
           (orderOf_eq_prime ht2 ht1)).1
         rw [hW1, le_bot_iff] at h1

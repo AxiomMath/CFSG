@@ -55,6 +55,7 @@ theorem exists_component_levi (e : ι ≃ (Fin 2 ⊕ Fin 2) ⊕ ι') {Q : (ι �
   have hle' : U.map φ₀ ≤ φ₀.range ⊓ Subgroup.centralizer {φ₀ d} := by
     rintro _ ⟨z, hz, rfl⟩
     refine ⟨⟨z, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
+    show φ₀ z * φ₀ d = φ₀ d * φ₀ z
     rw [← map_mul, ← map_mul, hUd z hz]
   refine ⟨U.map φ₀, ⟨hle', ?_, SURepair.isQuasisimple_map_of_isQuasisimple hker hUq⟩,
     ⟨(U.equivMapOfInjective φ₀ hφ).symm.trans eU⟩⟩

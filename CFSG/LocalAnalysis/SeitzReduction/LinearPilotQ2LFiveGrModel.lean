@@ -19,10 +19,8 @@ theorem fieldAut_mem_projUnitriangular {n : ℕ} (σ : F ≃+* F) {u : projectiv
   refine ⟨_, ?_, rfl⟩
   obtain ⟨hlow, hdiag⟩ := mem_unitriangular.1 hU
   refine mem_unitriangular.2 ⟨fun i j hij => ?_, fun i => ?_⟩
-  · rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
-      hlow i j hij, map_zero]
-  · rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply, hdiag i,
-      map_one]
+  · rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply, hlow i j hij, map_zero]
+  · rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply, hdiag i, map_one]
 
 theorem fieldAut_mem_inf_centralizer {n : ℕ} (σ : F ≃+* F) {y u : projectiveSL n F}
     (hy : fieldAut n F σ y = y)

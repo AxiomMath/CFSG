@@ -39,7 +39,8 @@ theorem Rank3Witness.of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H
     have hycomm : y * t = t * y := Subgroup.mem_centralizer_singleton_iff.mp (hEcent hy)
     have hcomm : e (y * t) = e (t * y) := by rw [hycomm]
     rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa only [map_mul, MulEquiv.coe_toMonoidHom] using hcomm
+    simp only [map_mul] at hcomm
+    exact hcomm
 
 private theorem omegaTenTransfer_map_mulVec {ι : Type} [Fintype ι] {K L : Type} [Field K] [Field L]
     (σ : K ≃+* L) (A : Matrix ι ι K) (v : ι → K) :

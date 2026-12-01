@@ -35,7 +35,7 @@ theorem normal_sup_zpowers {R' : Type} [Group R'] {H : Subgroup R'} [H.Normal] {
     rw [Subgroup.map_sup, MonoidHom.map_zpowers]
     refine sup_le (fun y hy => ?_) (Subgroup.zpowers_le.mpr (hcomm g))
     obtain ⟨h, hh, rfl⟩ := Subgroup.mem_map.mp hy
-    exact Subgroup.mem_sup_left (Subgroup.Normal.conj_mem ‹H.Normal› h hh g)
+    exact Subgroup.mem_sup_left (Subgroup.Normal.conj_mem h hh g)
   exact ⟨fun n hn g => key g (Subgroup.mem_map.mpr ⟨n, hn, rfl⟩)⟩
 
 theorem mem_pCore_two_of_comm {R' : Type} [Group R'] {H : Subgroup R'} [H.Normal]
@@ -174,7 +174,7 @@ theorem ntTI_of (hLine : NtLineStatement) : NtTIStatement := by
       apply Subtype.ext
       simp only [Subgroup.coe_mul]
       group
-    simpa only [LinearEquiv.mul_apply] using
+    simpa only [mul_apply_eq_comp] using
       congrArg (fun f : AM.M₀.E ≃ₗ[AM.K] AM.M₀.E => f e) h1
   have hc0 : c ≠ 0 := by
     intro h0

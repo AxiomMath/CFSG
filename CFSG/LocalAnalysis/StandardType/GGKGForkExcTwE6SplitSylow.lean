@@ -126,10 +126,9 @@ private lemma ggKGTz_factorization {N p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (h
   have hN1 : N - 1 ≠ 0 := by omega
   have hN1' : N + 1 ≠ 0 := by omega
   rw [Nat.factorization_def _ hp]
-  rw [padicValNat.mul (pow_ne_zero _ hN1) (pow_ne_zero _ hN1')]
-  rw [padicValNat.pow, padicValNat.pow]
-  rw [padicValNat.eq_zero_of_not_dvd hNdvd]
-  ring
+  rw [Nat.multiplicity_mul (pow_ne_zero _ hN1) (pow_ne_zero _ hN1')]
+  rw [Nat.multiplicity_pow, Nat.multiplicity_pow]
+  rw [multiplicity_eq_zero_of_not_dvd hNdvd, Nat.mul_zero, add_zero, ← Nat.padicValNat_def]
 
 private lemma ggKGTz_M_hev {n : ℕ} (hn0 : n ≠ 0) :
     ggKGTz_M.charpoly.eval (((2 ^ n : ℕ) : ℤ)) ≠ 0 := by
@@ -203,7 +202,8 @@ theorem twE6SCTorusInput_split
   have hp3 : 3 < p := by omega
   have hord : (Nat.card (twistedE6RootGroup K σ)).factorization p ≤
       ((ggKGTz_M.charpoly.eval (((2 ^ n : ℕ) : ℤ))).natAbs).factorization p := by
-    rw [Nat.factorization_def _ hp, padicValNat_card_twE6_split σ hp hp5 hK hσ hpq]
+    rw [Nat.factorization_def _ hp, ← Nat.padicValNat_def,
+      padicValNat_card_twE6_split σ hp hp5 hK hσ hpq]
     exact le_of_eq (ggKGTz_M_factorization hn0 hp hp5 hpq).symm
   obtain ⟨Fr, hFr, g0, hg0C, hg0, hconj⟩ :=
     exists_langFrame_twistedE6_sylow (ℓ := 2) (f := n) (n := 2) Nat.prime_two hf K hK σ hσ

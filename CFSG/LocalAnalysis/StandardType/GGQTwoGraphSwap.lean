@@ -70,7 +70,7 @@ theorem ggQ2g_swap_stable {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (D : GGQ2Lin 
   have hw'w : ∀ v : D.V, w' (w v) = h⁻¹ v := by
     intro v
     change (h⁻¹ * w⁻¹) (w v) = h⁻¹ v
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     show h⁻¹ (w.symm (w v)) = h⁻¹ v
     rw [LinearEquiv.symm_apply_apply]
   have hw'x : w' x = -x := by
@@ -82,7 +82,7 @@ theorem ggQ2g_swap_stable {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (D : GGQ2Lin 
       calc h⁻¹ x = h⁻¹ (h (-x)) := by rw [h2]
         _ = -x := LinearEquiv.symm_apply_apply h (-x)
     change (h⁻¹ * w⁻¹) x = -x
-    rw [LinearEquiv.mul_apply, hw1x, hh1x]
+    rw [mul_apply_eq_comp, hw1x, hh1x]
   have hcoroot : ∀ i : D.ι, i ≠ D.a →
       h (D.coroot i) = D.coroot (Equiv.swap (e ⟨m - 2, by omega⟩) (e ⟨m - 1, by omega⟩) i) :=
     ggQ2gw_h_coroot hm e h hchain hfm2 hfm1 ha

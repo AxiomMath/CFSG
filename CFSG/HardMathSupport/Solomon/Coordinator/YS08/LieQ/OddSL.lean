@@ -93,7 +93,7 @@ theorem exists_transvection_mem_flagKernel_q (q : ℕ) [Fact q.Prime] [CharP F q
       rw [hy', map_sub, map_smul, hφ w hw, smul_zero, sub_zero]
       abel
     have h2 := congrArg (ρ y⁻¹) h1
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] at h2
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] at h2
     exact h2.symm
   refine ⟨y, ⟨?_, ?_⟩, hy'⟩
   · intro k v hv
@@ -147,9 +147,9 @@ theorem rigidInner_SL {q : ℕ} [Fact q.Prime] [CharP F q] (Q : Subgroup (Stated
     { toFun := ρ x
       invFun := ρ x⁻¹
       left_inv := fun v => by
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
       right_inv := fun v => by
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply] }
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self] }
   have hrv : ∀ v, r v = ρ x v := fun v => rfl
   have hr : r ∈ semilinGroup F (Fin n → F) :=
     ⟨fun u v => by rw [hrv, hrv, hrv]; exact map_add (ρ x) u v, RingEquiv.refl F,
@@ -160,7 +160,7 @@ theorem rigidInner_SL {q : ℕ} [Fact q.Prime] [CharP F q] (Q : Subgroup (Stated
     | zero => intro v; simp
     | succ k ih =>
       intro v
-      rw [pow_succ', Equiv.Perm.mul_apply, ih, hrv, pow_succ', Module.End.mul_apply]
+      rw [pow_succ', Equiv.Perm.mul_apply, ih, hrv, pow_succ', mul_apply_eq_comp]
   have hrm : r ^ orderOf x = 1 := by
     refine Equiv.ext fun v => ?_
     rw [hpow, ← map_pow, pow_orderOf_eq_one, map_one]
@@ -171,7 +171,7 @@ theorem rigidInner_SL {q : ℕ} [Fact q.Prime] [CharP F q] (Q : Subgroup (Stated
     intro w φ hw hφ v
     obtain ⟨y, hy, hyv⟩ := exists_transvection_mem_flagKernel_q n q Q w hw φ hφ
     have := congrArg (fun z : StatedSL n F => ρ z v) (hcomm y hy)
-    simp only [map_mul, Module.End.mul_apply] at this
+    simp only [map_mul, mul_apply_eq_comp] at this
     rw [hyv v, hyv (ρ x v)] at this
     rw [hrv, hrv]
     exact this

@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartOne.HNB.UnitaryBridge
 public import Certificates.Certificate34002
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -19,7 +20,7 @@ open CFSG.ComponentClassification.SolMax.SwapP2 CFSG.RankThree.PartOne.HNB
 noncomputable abbrev i50 : Subgroup (Equiv.Perm (Fin 50)) := (ExactFin.u35FC ()).ctx.chP.sub 50
 
 private theorem nonempty_psu3_mulEquiv_of_chain
-    [Fact (Nat.Prime 5)] (cd : ExactFin.ChainData) (hP : cd.check 50 = true) (hk6 : cd.k = 6)
+ (cd : ExactFin.ChainData) (hP : cd.check 50 = true) (hk6 : cd.k = 6)
     (hS6 : cd.S.extract 0 6 = smallPerms) (hcP : Nat.card (cd.sub 50) = cd.order 50)
     (hordP : cd.order 50 = 126000) : Nonempty (↥(CFSG.Open.PSU3 5 1) ≃* ↥(cd.sub 50)) := by
   have hB := CFSG.EvenSporadicStandard.HNRecog.Section3Model.psu3_five_statedClassicalModel
@@ -66,7 +67,7 @@ private theorem nonempty_psu3_mulEquiv_of_chain
   exact ⟨eS.trans ((statedProjSUEquiv eK 3 (5 ^ 1)).trans eI.symm)⟩
 
 theorem nonempty_psu3_mulEquiv_i50
-    [Fact (Nat.Prime 5)] : Nonempty (↥(CFSG.Open.PSU3 5 1) ≃* ↥i50) := by
+ : Nonempty (↥(CFSG.Open.PSU3 5 1) ≃* ↥i50) := by
   have hc : ExactFin.u35FCCheck () = true := Certificates.certificate34002
   simp only [ExactFin.u35FCCheck, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hc
   obtain ⟨⟨⟨⟨hok, hk6⟩, hS6⟩, hordP⟩, -⟩ := hc

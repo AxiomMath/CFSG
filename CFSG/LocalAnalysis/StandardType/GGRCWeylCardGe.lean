@@ -180,7 +180,7 @@ private theorem l05nK3c_signedPerm_unique {k : ℕ} (hk : 3 ≤ k) {g : ggWeylD 
   have hfix : ∀ m : ℕ, ∀ hm : m < k, f ⟨m, hm⟩ = ⟨m, hm⟩ := by
     intro m
     induction m using Nat.strong_induction_on with
-    | h m ih =>
+    | ind m ih =>
       intro hm
       rcases Nat.eq_zero_or_pos m with hm0 | hmpos
       · subst hm0

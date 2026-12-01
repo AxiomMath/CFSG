@@ -69,7 +69,7 @@ theorem specialBlock_X_sub_one_le {x t : LinearMap.GeneralLinearGroup K V}
     simpa using mem_primaryComponent_X_sub_C.mp hv
   have hgt : Commute (g : Module.End K V) (t : Module.End K V) := by
     refine ext_primaryComponent H.squarefree fun c hc v hv => ?_
-    simp only [Module.End.mul_apply]
+    simp only [mul_apply_eq_comp]
     by_cases hc1 : c = X - C 1
     · have hgv : (g : Module.End K V) v ∈ primaryComponent (x : Module.End K V) c :=
         apply_mem_primaryComponent hgx hv
@@ -81,7 +81,7 @@ theorem specialBlock_X_sub_one_le {x t : LinearMap.GeneralLinearGroup K V}
       ∀ v ∈ primaryComponent (t : Module.End K V) b, (g : Module.End K V) v = v := by
     intro b hb hb1 v hv
     have hsum := LinearMap.congr_fun (sum_primaryProjection H.squarefree) v
-    rw [LinearMap.sum_apply, Module.End.one_apply] at hsum
+    rw [LinearMap.sum_apply, one_apply_eq_self] at hsum
     have hterm : ∀ c ∈ primaryFactors (x : Module.End K V),
         (g : Module.End K V) (primaryProjection (x : Module.End K V) c v) =
           primaryProjection (x : Module.End K V) c v := by

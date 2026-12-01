@@ -19,7 +19,8 @@ private theorem one_le_padicValNat_pow_orderOf_sub_one {p : ℕ} [Fact p.Prime] 
   have he : 0 < orderOf (q : ZMod p) := by
     rw [← ordMod_natCast]
     exact ordMod_pos (c := (q : ℤ)) (by exact_mod_cast hpq)
-  refine one_le_padicValNat_of_dvd ?_ ?_
+  rw [Nat.padicValNat_def]
+  refine one_le_multiplicity_of_dvd (p := p) ?_ ?_
   · have h1 : 1 < q ^ orderOf (q : ZMod p) := Nat.one_lt_pow he.ne' hq
     omega
   · have h1 : ((q : ZMod p) ^ orderOf (q : ZMod p)) = 1 := pow_orderOf_eq_one _

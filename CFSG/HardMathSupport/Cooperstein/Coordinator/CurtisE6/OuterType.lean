@@ -256,7 +256,7 @@ theorem outer_type {ρ : Representation k ↥(e6Data_valid.minGroup K) V} (hρ :
       rw [h1, h2, e1, mul_one, e6Data_valid.nt_eq_hm_mul K]
     have hx : N ((e6CoverRankOne K).x s c) =
         (e6CoverRankOne K).x (j s) ((a (j s) : K) * σ c) := hat_x a σ ε N hπ s c
-    rw [hNm, hx, hm_mul_nm_comm, ← mul_assoc, map_mul, Module.End.mul_apply,
+    rw [hNm, hx, hm_mul_nm_comm, ← mul_assoc, map_mul, mul_apply_eq_comp,
       ht.2.2.1 _ (e6_hm_mem_H (j s) (a (j s))⁻¹), map_smul]
   have hJ' : ∀ s, s ∈ J' ↔ (∀ u : Kˣ, χ' (e6Data_valid.hm K s u) = 1) ∧
       (e6CoverData K).datum.heckeT ρ' s y = 0 := by

@@ -77,7 +77,7 @@ theorem mem_Qa_of_commute_of_card_Dbar_eq_four (hTI : WeaklyClosedTITransitive.{
     (mem_pointRadical.mp ht₁.2).2.1
   have e := S.apply_cl_eq_add_of_not_mem_Qa hTI hn haQ hne hno hirr hh hab hbQa
     (mul_mem ht₁ ht₂) h12
-  rw [Subgroup.coe_mul, LinearEquiv.mul_apply,
+  rw [Subgroup.coe_mul, mul_apply_eq_comp,
     S.apply_cl_eq_add_of_not_mem_Qa hTI hn haQ hne hno hirr hh hab hbQa ht₂ ht₂'.1, map_add,
     S.apply_cl_eq_add_of_not_mem_Qa hTI hn haQ hne hno hirr hh hab hbQa ht₁ ht₁', hfix,
     add_assoc, vec_add_self, add_zero] at e

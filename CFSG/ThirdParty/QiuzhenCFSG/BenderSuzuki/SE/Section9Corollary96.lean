@@ -30,6 +30,19 @@ open scoped Pointwise commutatorElement
 
 universe u
 
+/-- `CFSG.derivedSubgroup` is an `abbrev` for `derivedSeries G 1`; since the
+Mathlib `derivedSeries` instances are stated for `Subgroup.derivedSeries`, the
+head of `derivedSubgroup` no longer matches them, so record the characteristic
+(and hence normal) instances locally.  The declaration is public so that the
+instance is also available in the statements of public theorems. -/
+public local instance instDerivedSubgroupCharacteristic_sec9_96 (G : Type u) [Group G] :
+    (derivedSubgroup G).Characteristic :=
+  Subgroup.derivedSeries_characteristic G 1
+
+public local instance instDerivedSubgroupNormal_sec9_96 (G : Type u) [Group G] :
+    (derivedSubgroup G).Normal :=
+  Subgroup.derivedSeries_normal G 1
+
 set_option maxHeartbeats 1000000
 
 private theorem sylow_normalClosure_of_sylow_of_le

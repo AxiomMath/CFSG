@@ -92,7 +92,7 @@ theorem invConcl7_of_conj (g a : TD6) (h : InvConcl7 (g * a * g⁻¹)) : InvConc
     have e := rhoMod_conj_tvEquiv g k'
     rw [hgk'] at e
     have e2 := congrArg (fun f : V ≃ₗ[ZMod 2] V => f (rhoMod g n₀)) e
-    simp only [LinearEquiv.mul_apply, linv_apply, LinearEquiv.symm_apply_apply] at e2
+    simp only [mul_apply_eq_comp, linv_apply, LinearEquiv.symm_apply_apply] at e2
     exact e2
   obtain ⟨i, hi, hiN⟩ := hM q' hpol' hwt' hsing' _ hN' hNle' hinv'
   obtain ⟨n, hn, hni⟩ := hiN

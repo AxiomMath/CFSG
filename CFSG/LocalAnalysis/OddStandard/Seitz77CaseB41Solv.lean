@@ -133,7 +133,7 @@ theorem TwoComp.mem_layer_of_inner {N : Type} [Group N] {S₁ S₂ : Subgroup N}
 open scoped commutatorElement in
 theorem derivedSeries_two_le_layer_of_twoComp {N : Type} [Group N] [Finite N]
     {S₁ S₂ : Subgroup N} (hT : TwoComp N S₁ S₂) (h₁ : Nat.card S₁ = 60)
-    (h₂ : Nat.card S₂ = 60) : derivedSeries N 2 ≤ layer N := by
+    (h₂ : Nat.card S₂ = 60) : Subgroup.derivedSeries N 2 ≤ layer N := by
   have hS₁ := hT.simple₁
   have hS₂ := hT.simple₂
   obtain ⟨e₁⟩ := CFSG.QuasithinUnique.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty h₁
@@ -197,7 +197,7 @@ theorem derivedSeries_two_le_layer_of_twoComp {N : Type} [Group N] [Finite N]
   have hker : ∀ (χ : Γ →* ℤˣ) (a b : Γ), χ ⁅a, b⁆ = 1 := fun χ a b => by
     rw [map_commutatorElement]
     exact commutatorElement_eq_one_iff_commute.2 (Commute.all _ _)
-  have hD : derivedSeries N 2 = ⁅⁅(⊤ : Subgroup N), ⊤⁆, ⁅(⊤ : Subgroup N), ⊤⁆⁆ := rfl
+  have hD : Subgroup.derivedSeries N 2 = ⁅⁅(⊤ : Subgroup N), ⊤⁆, ⁅(⊤ : Subgroup N), ⊤⁆⁆ := rfl
   have hDΓ : ⁅(⊤ : Subgroup N), ⊤⁆ ≤ Γ := commutator_le.2 fun x _ y _ => hcomm x y
   rw [hD]
   refine commutator_le.2 fun a ha b hb => ?_

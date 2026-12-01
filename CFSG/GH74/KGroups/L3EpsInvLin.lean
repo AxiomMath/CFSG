@@ -102,9 +102,8 @@ theorem invData_of_equiv [Finite F] {p f : ℕ} (hp : p.Prime) (hFc : Nat.card F
   have hcen : ∀ x : K, x ∈ Subgroup.centralizer ({t} : Set K) ↔
       e x ∈ Subgroup.centralizer ({tInv} : Set (projectiveSL 3 F)) := by
     intro x
-    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, ← ht, ← map_mul,
-      ← map_mul]
-    exact ⟨fun h => by rw [h], fun h => e.injective h⟩
+    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, ← ht]
+    exact ⟨fun h => h.map e, fun h => by simpa using h.map e.symm⟩
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · have e1 : ↥(subgroupOfEquiv e blockSub) ≃* ↥(blockSub : Subgroup (projectiveSL 3 F)) :=
       (MulEquiv.subgroupMap e.symm blockSub).symm

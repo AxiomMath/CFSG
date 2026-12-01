@@ -71,7 +71,7 @@ theorem ggSL9Fun_comp {i j : Fin 3} (hij : i ≠ j) (n : ℕ) (μ μ' : GaloisFi
 @[expose] noncomputable def ggSL9RootHom (i j : Fin 3) (hij : i ≠ j) (n : ℕ) :
     Multiplicative (GaloisField 2 3) →* (GGSL9V ≃ₗ[ZMod 2] GGSL9V) :=
   MonoidHom.mk' (fun μ => ggSL9Root i j hij n (toAdd μ)) fun μ μ' => LinearEquiv.ext fun v => by
-    rw [LinearEquiv.mul_apply, ggSL9Root_apply, ggSL9Root_apply, ggSL9Root_apply,
+    rw [mul_apply_eq_comp, ggSL9Root_apply, ggSL9Root_apply, ggSL9Root_apply,
       ggSL9Fun_comp hij, toAdd_mul]
 
 theorem ggSL9RootHom_apply {i j : Fin 3} (hij : i ≠ j) (n : ℕ) (μ : GaloisField 2 3) :
@@ -121,7 +121,7 @@ theorem ggSL9Diag_apply (t : Fin 3 → (GaloisField 2 3)ˣ) (v : GGSL9V) (i : Fi
 @[expose] noncomputable def ggSL9DiagHom :
     (Fin 3 → (GaloisField 2 3)ˣ) →* (GGSL9V ≃ₗ[ZMod 2] GGSL9V) :=
   MonoidHom.mk' ggSL9Diag fun s t => LinearEquiv.ext fun v => by
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     exact (ggSL9DiagFun_mul s t v).symm
 
 theorem ggSL9DiagHom_apply (t : Fin 3 → (GaloisField 2 3)ˣ) : ggSL9DiagHom t = ggSL9Diag t :=
@@ -243,7 +243,7 @@ theorem ggSL9Diag_conj_root (t : Fin 3 → (GaloisField 2 3)ˣ) {i j : Fin 3} (h
   apply LinearEquiv.ext
   intro v
   funext l
-  simp only [LinearEquiv.mul_apply, ggSL9Root_apply, ggSL9Fun, ggSL9Diag_apply, ggSL9Diag_inv,
+  simp only [mul_apply_eq_comp, ggSL9Root_apply, ggSL9Fun, ggSL9Diag_apply, ggSL9Diag_inv,
     Pi.add_apply, Pi.inv_apply]
   by_cases hl : l = j
   · subst hl
@@ -446,7 +446,7 @@ theorem ggSL9Shift_conj_torusCoord (f : Multiplicative (Fin 3 → ZMod 7)) :
   apply LinearEquiv.ext
   intro v
   funext l
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ggSL9Shift_apply, ggSL9Shift_inv_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ggSL9Shift_apply, ggSL9Shift_inv_apply,
     ggSL9ShiftCoord_apply']
   fin_cases l <;> simp [ggSL9TorusCoord_apply', ggSL9ShiftInvFun]
   · rw [mul_pow]

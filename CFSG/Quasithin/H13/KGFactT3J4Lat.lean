@@ -136,45 +136,46 @@ theorem tab_fH_wordProd
   rw [tab_fH, starHom_wordProd w hw]
   exact tab_starWord w hw
 
-@[expose] noncomputable def yM [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
+@[expose] noncomputable def yM (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
     G24 :=
-  wordElt m24CtxE.a m24CtxE.b t3yWord
+  wordElt (m24CtxE hM24Lat).a (m24CtxE hM24Lat).b t3yWord
 
-theorem tab_yM [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
-    (tab 24 yM).toArray = t3yTab := by
-  have hel : ∀ l < (#[m24CtxE.a, m24CtxE.b] : Array G24).size,
-      (#[m24CtxE.ta, m24CtxE.tb] : Array (Array ℕ)).getD l #[] =
-        (tab 24 ((#[m24CtxE.a, m24CtxE.b] : Array G24).getD l 1)).toArray := by
+theorem tab_yM (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
+    (tab 24 (yM hM24Lat)).toArray = t3yTab := by
+  have hel : ∀ l < (#[(m24CtxE hM24Lat).a, (m24CtxE hM24Lat).b] : Array G24).size,
+      (#[(m24CtxE hM24Lat).ta, (m24CtxE hM24Lat).tb] : Array (Array ℕ)).getD l #[] =
+        (tab 24 ((#[(m24CtxE hM24Lat).a, (m24CtxE hM24Lat).b] : Array G24).getD l 1)).toArray := by
     intro l hl
     have hl' : l < 2 := by simpa using hl
     interval_cases l
-    · exact m24CtxE.ha.symm
-    · exact m24CtxE.hb.symm
+    · exact (m24CtxE hM24Lat).ha.symm
+    · exact (m24CtxE hM24Lat).hb.symm
   have hw : ∀ l ∈ t3yWord, l < 2 := by decide +kernel
-  exact (wordTabA_eq (n := 24) #[m24CtxE.a, m24CtxE.b] #[m24CtxE.ta, m24CtxE.tb] hel t3yWord
+  exact (wordTabA_eq (n := 24) #[(m24CtxE hM24Lat).a, (m24CtxE hM24Lat).b]
+    #[(m24CtxE hM24Lat).ta, (m24CtxE hM24Lat).tb] hel t3yWord
     fun l hl => by simpa using hw l hl).symm
 
-theorem lab_yM [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
-    lab 24 m24CtxE.A m24CtxE.Δ yM = t3yLab := by
-  show m24CtxE.A.act (tab 24 yM).toArray m24CtxE.Δ = _
+theorem lab_yM (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
+    lab 24 (m24CtxE hM24Lat).A (m24CtxE hM24Lat).Δ (yM hM24Lat) = t3yLab := by
+  show (m24CtxE hM24Lat).A.act (tab 24 (yM hM24Lat)).toArray (m24CtxE hM24Lat).Δ = _
   rw [tab_yM]
   rfl
 
-@[expose] noncomputable def kappa [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
+@[expose] noncomputable def kappa (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
     G24 →* G24 :=
-  (MulAut.conj yM⁻¹).toMonoidHom
+  (MulAut.conj (yM hM24Lat)⁻¹).toMonoidHom
 
-theorem kappa_apply [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
-    (x : G24) : kappa x = yM⁻¹ * x * yM := by
+theorem kappa_apply (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
+    (x : G24) : kappa hM24Lat x = (yM hM24Lat)⁻¹ * x * yM hM24Lat := by
   simp [kappa]
 
-theorem kappa_injective [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
-    Function.Injective kappa :=
-  (MulAut.conj yM⁻¹).injective
+theorem kappa_injective (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
+    Function.Injective (kappa hM24Lat) :=
+  (MulAut.conj (yM hM24Lat)⁻¹).injective
 
-theorem kappa_surjective [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
-    Function.Surjective kappa :=
-  (MulAut.conj yM⁻¹).surjective
+theorem kappa_surjective (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
+    Function.Surjective (kappa hM24Lat) :=
+  (MulAut.conj (yM hM24Lat)⁻¹).surjective
 
 theorem card_map_fH
     {Z : Subgroup J}
@@ -200,46 +201,48 @@ theorem card_map_fH
   rw [hr, hkc, hZc] at h1
   rw [← h1, mul_comm]
 
-theorem kappa_fH_kJ_mem [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
-    {i : ℕ} (hi : i < 4) : kappa (fH ⟨kJ i, kJ_mem hi⟩) ∈ m24CtxE.S := by
-  rw [kappa_apply, m24CtxE.conj_mem_S_iff, lab_yM]
+theorem kappa_fH_kJ_mem (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
+    {i : ℕ} (hi : i < 4) : kappa hM24Lat (fH ⟨kJ i, kJ_mem hi⟩) ∈ (m24CtxE hM24Lat).S := by
+  rw [kappa_apply, (m24CtxE hM24Lat).conj_mem_S_iff, lab_yM]
   have h := tab_fH_wordProd (kWords.getD i []) (kJ_letters hi)
   have e : (⟨kJ i, kJ_mem hi⟩ : ↥Hj) =
       ⟨wordProd xJ (kWords.getD i []), wordProd_mem_Hj (kJ_letters hi)⟩ := rfl
   rw [e, h]
   exact Certificates.certificate7171.2.1 i hi
 
-theorem map_P0_eq_S [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
-    ((P0.subgroupOf Hj).map fH).map kappa = m24CtxE.S := by
+theorem map_P0_eq_S (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
+    ((P0.subgroupOf Hj).map fH).map (kappa hM24Lat) = (m24CtxE hM24Lat).S := by
   have hM := j4Facts.mat
-  have hle : ((P0.subgroupOf Hj).map fH).map kappa ≤ m24CtxE.S := by
+  have hle : ((P0.subgroupOf Hj).map fH).map (kappa hM24Lat) ≤ (m24CtxE hM24Lat).S := by
     rw [Subgroup.map_map, Subgroup.map_le_iff_le_comap]
-    have key : P0 ≤ (m24CtxE.S.comap (kappa.comp fH)).map Hj.subtype := by
+    have key : P0 ≤ ((m24CtxE hM24Lat).S.comap ((kappa hM24Lat).comp fH)).map Hj.subtype := by
       rw [Subgroup.closure_le]
       rintro g (⟨j, hj, rfl⟩ | ⟨i, hi, rfl⟩)
       · refine ⟨⟨uJ j, uJ_mem hj⟩, ?_, rfl⟩
         have h1 : fH ⟨uJ j, uJ_mem hj⟩ = 1 := by
           rw [← MonoidHom.mem_ker, ker_fH]
           exact Subgroup.mem_subgroupOf.mpr (u_mem_Eg hj)
-        show kappa (fH _) ∈ m24CtxE.S
+        show kappa hM24Lat (fH _) ∈ (m24CtxE hM24Lat).S
         rw [h1, map_one]
         exact one_mem _
-      · exact ⟨⟨kJ i, kJ_mem hi⟩, kappa_fH_kJ_mem hi, rfl⟩
+      · exact ⟨⟨kJ i, kJ_mem hi⟩, kappa_fH_kJ_mem hM24Lat hi, rfl⟩
     intro x hx
     obtain ⟨z, hz, hzx⟩ := key (Subgroup.mem_subgroupOf.mp hx)
     rw [show z = x from Subtype.ext hzx] at hz
     exact hz
   refine Subgroup.eq_of_le_of_card_ge hle ?_
-  rw [Subgroup.card_map_of_injective kappa_injective, m24CtxE.S_card]
+  rw [Subgroup.card_map_of_injective (kappa_injective hM24Lat), (m24CtxE hM24Lat).S_card]
   have h := card_map_fH (Z := P0) Eg_le_P0 P0_le_Hj
   rw [card_P0 hM j4Facts] at h
-  have hk : m24CtxE.k = 10 := rfl
+  have hk : (m24CtxE hM24Lat).k = 10 := rfl
   rw [hk]
   omega
 
-theorem S_le_conj [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
-    {Z : Subgroup J} (hPZ : P0 ≤ Z) : m24CtxE.S ≤ ((Z.subgroupOf Hj).map fH).map kappa := by
-  rw [← map_P0_eq_S]
+
+theorem S_le_conj (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
+    {Z : Subgroup J} (hPZ : P0 ≤ Z) :
+    (m24CtxE hM24Lat).S ≤ ((Z.subgroupOf Hj).map fH).map (kappa hM24Lat) := by
+  rw [← map_P0_eq_S hM24Lat]
   exact Subgroup.map_mono (Subgroup.map_mono fun x hx => hPZ hx)
 
 theorem P0_le_NV :
@@ -308,15 +311,15 @@ theorem card_NV :
   rw [e] at h
   exact Nat.eq_of_mul_eq_mul_right (by norm_num) h
 
-theorem card_of_le_Hj [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
+theorem card_of_le_Hj (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     {Z : Subgroup J} (hPZ : P0 ≤ Z) (hZH : Z ≤ Hj) :
     Z = Hj ∨ ∃ j < 13, Nat.card Z = memIdx[j]! * 2 ^ 21 := by
   have hc := card_map_fH (Eg_le_P0.trans hPZ) hZH
-  by_cases htop : ((Z.subgroupOf Hj).map fH).map kappa = ⊤
+  by_cases htop : ((Z.subgroupOf Hj).map fH).map (kappa hM24Lat) = ⊤
   · left
     have h1 : (Z.subgroupOf Hj).map fH = ⊤ := by
-      apply Subgroup.map_injective kappa_injective
-      rw [htop, Subgroup.map_top_of_surjective _ kappa_surjective]
+      apply Subgroup.map_injective (kappa_injective hM24Lat)
+      rw [htop, Subgroup.map_top_of_surjective _ (kappa_surjective hM24Lat)]
     have hkle : fH.ker ≤ Z.subgroupOf Hj := by
       rw [ker_fH]
       intro x hx
@@ -331,51 +334,51 @@ theorem card_of_le_Hj [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
       exact Subgroup.mem_top _
     exact this
   · right
-    obtain ⟨j, hj, -, hcard⟩ := overgroup_member (S_le_conj hPZ) htop
+    obtain ⟨j, hj, -, hcard⟩ := overgroup_member hM24Lat (S_le_conj hM24Lat hPZ) htop
     refine ⟨j, hj, ?_⟩
-    rw [Subgroup.card_map_of_injective kappa_injective] at hcard
+    rw [Subgroup.card_map_of_injective (kappa_injective hM24Lat)] at hcard
     rw [← hc, hcard]
     ring
 
-theorem le_NV_of_card_nine [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
+theorem le_NV_of_card_nine (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     {Z : Subgroup J} (hPZ : P0 ≤ Z) (hZH : Z ≤ Hj) (hZ : Nat.card Z = 9 * 2 ^ 21)
     (hCV : CV ≤ Z) : Z ≤ NV := by
   have hc := card_map_fH (Eg_le_P0.trans hPZ) hZH
-  have hWc : Nat.card (((Z.subgroupOf Hj).map fH).map kappa) = 9 * 2 ^ 10 := by
-    rw [Subgroup.card_map_of_injective kappa_injective]
+  have hWc : Nat.card (((Z.subgroupOf Hj).map fH).map (kappa hM24Lat)) = 9 * 2 ^ 10 := by
+    rw [Subgroup.card_map_of_injective (kappa_injective hM24Lat)]
     omega
-  have htop : ((Z.subgroupOf Hj).map fH).map kappa ≠ ⊤ := by
+  have htop : ((Z.subgroupOf Hj).map fH).map (kappa hM24Lat) ≠ ⊤ := by
     intro h
     rw [h, Subgroup.card_top, show Nat.card G24 = 244823040 from CFSG.Sporadic.Mathieu.card_M24]
       at hWc
     norm_num at hWc
-  obtain ⟨j, hj, hWj, -⟩ := overgroup_member (S_le_conj hPZ) htop
+  obtain ⟨j, hj, hWj, -⟩ := overgroup_member hM24Lat (S_le_conj hM24Lat hPZ) htop
   set c : ↥Hj := ⟨cJ, wordProd_mem_Hj t3cWord_letters⟩ with hcdef
-  have hcW : kappa (fH c) ∈ m24CtxE.Y j := by
+  have hcW : kappa hM24Lat (fH c) ∈ (m24CtxE hM24Lat).Y j := by
     rw [← hWj]
     exact Subgroup.mem_map_of_mem _ (Subgroup.mem_map_of_mem _
       (Subgroup.mem_subgroupOf.mpr (hCV cJ_mem_CV)))
   have hct : tab 24 (fH c) = starWordTab t3cWord := tab_fH_wordProd t3cWord t3cWord_letters
   rw [kappa_apply] at hcW
-  have hYc : Nat.card (m24CtxE.Y j) = 9 * 2 ^ 10 := by rw [← hWj, hWc]
-  have hY2 : m24CtxE.Y j ≤ m24CtxE.Y 2 :=
+  have hYc : Nat.card ((m24CtxE hM24Lat).Y j) = 9 * 2 ^ 10 := by rw [← hWj, hWc]
+  have hY2 : (m24CtxE hM24Lat).Y j ≤ (m24CtxE hM24Lat).Y 2 :=
     Certificates.certificate4068.2.2.2.2.2.1 (fH c) hct j hj hYc hcW
   have hPNV := P0_le_NV
   have hcN := card_map_fH (Eg_le_P0.trans hPNV) NV_le_Hj
-  have hWNc : Nat.card (((NV.subgroupOf Hj).map fH).map kappa) = 63 * 2 ^ 10 := by
-    rw [Subgroup.card_map_of_injective kappa_injective]
+  have hWNc : Nat.card (((NV.subgroupOf Hj).map fH).map (kappa hM24Lat)) = 63 * 2 ^ 10 := by
+    rw [Subgroup.card_map_of_injective (kappa_injective hM24Lat)]
     rw [card_NV] at hcN
     exact Nat.eq_of_mul_eq_mul_right (by norm_num) (hcN.trans (by norm_num))
-  have htopN : ((NV.subgroupOf Hj).map fH).map kappa ≠ ⊤ := by
+  have htopN : ((NV.subgroupOf Hj).map fH).map (kappa hM24Lat) ≠ ⊤ := by
     intro h
     rw [h, Subgroup.card_top, show Nat.card G24 = 244823040 from CFSG.Sporadic.Mathieu.card_M24]
       at hWNc
     norm_num at hWNc
-  obtain ⟨j', hj', hWNj, hcard'⟩ := overgroup_member (S_le_conj hPNV) htopN
+  obtain ⟨j', hj', hWNj, hcard'⟩ := overgroup_member hM24Lat (S_le_conj hM24Lat hPNV) htopN
   have hj2 : j' = 2 := idx_63 j' hj' (by rw [hWNc] at hcard'; omega)
   subst hj2
   have hle : (Z.subgroupOf Hj).map fH ≤ (NV.subgroupOf Hj).map fH := by
-    rw [← Subgroup.map_le_map_iff_of_injective kappa_injective, hWj, hWNj]
+    rw [← Subgroup.map_le_map_iff_of_injective (kappa_injective hM24Lat), hWj, hWNj]
     exact hY2
   intro z hz
   obtain ⟨n, hn, hnz⟩ := hle ⟨⟨z, hZH hz⟩, Subgroup.mem_subgroupOf.mpr hz, rfl⟩

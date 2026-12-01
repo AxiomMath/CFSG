@@ -46,7 +46,7 @@ theorem burnsideF429a_congr_one {ι : Type} [Fintype ι] [DecidableEq ι]
         BilinForm.toMatrix_mul_basis_toMatrix _ _ _
     _ = 1 := by
         ext i j
-        rw [BilinForm.toMatrix_apply, Basis.reindex_apply, Basis.reindex_apply, hb, one_apply]
+        rw [BilinForm.toMatrix_apply, Basis.reindex_apply, Basis.reindex_apply, hb, Matrix.one_apply]
         simp only [e.symm.injective.eq_iff]
 
 theorem burnsideF429a_congr_hyp {M : Matrix Ix Ix F} (hdet : M.det ≠ 0)
@@ -105,7 +105,7 @@ theorem burnsideF429a_rank_single {ι F : Type} [Fintype ι] [DecidableEq ι] [F
     let C : Matrix ι (Fin 1) F := Matrix.of fun b _ => if j = b then 1 else 0
     have e1 : (single i j c : Matrix ι ι F) * C = Matrix.of fun a _ => if i = a then c else 0 := by
       ext a b
-      rw [mul_apply]
+      rw [Matrix.mul_apply]
       simp only [C, Matrix.of_apply, single_apply]
       rw [Finset.sum_eq_single j]
       · simp
@@ -115,7 +115,7 @@ theorem burnsideF429a_rank_single {ι F : Type} [Fintype ι] [DecidableEq ι] [F
     have e : R * single i j c * C = 1 := by
       rw [Matrix.mul_assoc, e1]
       ext a b
-      rw [mul_apply]
+      rw [Matrix.mul_apply]
       simp only [R, Matrix.of_apply]
       rw [Finset.sum_eq_single i]
       · fin_cases a
@@ -170,15 +170,15 @@ theorem burnsideF429a_U4_ref {θ : K} (hθ : θ + h.bar θ = 1) :
   have := h.charP
   constructor
   · ext i j
-    rw [mul_apply, sum_ix]
-    simp only [mul_apply, sum_ix, transpose_apply, map_apply]
+    rw [Matrix.mul_apply, sum_ix]
+    simp only [Matrix.mul_apply, sum_ix, transpose_apply, map_apply]
     rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-      simp [one_apply, hypGram_apply]; grind
+      simp [hypGram_apply]; grind
   · ext i j
-    rw [mul_apply, sum_ix]
+    rw [Matrix.mul_apply, sum_ix]
     simp only [map_apply]
     rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-      simp [one_apply]; grind
+      simp; grind
 
 theorem burnsideF429a_U4_cocycle_mat {G : Matrix Ix Ix K}
     (hGu : (G.map h.bar)ᵀ * hypGram 2 0 K * G = hypGram 2 0 K) (hGG : G * G.map h.bar = 1) :
@@ -387,21 +387,21 @@ theorem burnsideF429a_U4_z0_mul_self :
   apply hypSU_ext h
   rw [coe_mul_hypSU, burnsideF429a_U4_coe_z0]
   ext i j
-  rw [mul_apply, sum_ix]
+  rw [Matrix.mul_apply, sum_ix]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-    simp [one_apply]; grind
+    simp; grind
 
 theorem burnsideF429a_U4_frobElt_z0 : frobElt h (burnsideF429a_U4_z0 h) = burnsideF429a_U4_z0 h := by
   apply hypSU_ext h
   rw [coe_frobElt, burnsideF429a_U4_coe_z0]
   ext i j
-  simp [one_apply, single_apply, apply_ite h.bar]
+  simp [Matrix.one_apply, single_apply, apply_ite h.bar]
 
 theorem burnsideF429a_U4_z0_ne_one : burnsideF429a_U4_z0 h ≠ 1 := by
   intro h1
   have e := congrArg (fun x : hypSU h 2 0 => ((x : GL Ix K) : Matrix Ix Ix K) ie1 if1) h1
   simp only [burnsideF429a_U4_coe_z0, OneMemClass.coe_one, Units.val_one] at e
-  simp [one_apply] at e
+  simp at e
 
 theorem burnsideF429a_U4_rank_z0 :
     ((((burnsideF429a_U4_z0 h : hypSU h 2 0) : GL Ix K) : Matrix Ix Ix K) - 1).rank = 1 := by
@@ -412,8 +412,8 @@ theorem burnsideF429a_U4_row_of_form [CharP K 2] {X : Matrix Ix Ix K} {c : Ix}
     (hX : Xᵀ * (hypGram 2 0 K + single c c 1) * X = hypGram 2 0 K + single c c 1) (j : Ix) :
     X c j = if c = j then 1 else 0 := by
   have e := congrFun (congrFun hX j) j
-  rw [mul_apply, sum_ix] at e
-  simp only [mul_apply, sum_ix, transpose_apply, Matrix.add_apply, hypGram_apply,
+  rw [Matrix.mul_apply, sum_ix] at e
+  simp only [Matrix.mul_apply, sum_ix, transpose_apply, Matrix.add_apply, hypGram_apply,
     single_apply] at e
   have e' : X c j ^ 2 = if c = j then 1 else 0 := by
     rcases ix_cases c with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
@@ -432,7 +432,7 @@ theorem burnsideF429a_U4_z0t_mul_J :
   ext a b
   rw [mul_hypGram_apply, transpose_apply]
   rcases ix_cases a with rfl | rfl | rfl | rfl <;> rcases ix_cases b with rfl | rfl | rfl | rfl <;>
-    simp [one_apply, hypGram_apply]
+    simp [hypGram_apply]
 
 theorem burnsideF429a_U4_J_mul_z0t :
     hypGram 2 0 K * ((1 : Matrix Ix Ix K) + single ie1 if1 1)ᵀ =
@@ -440,7 +440,7 @@ theorem burnsideF429a_U4_J_mul_z0t :
   ext a b
   rw [hypGram_mul_apply, transpose_apply]
   rcases ix_cases a with rfl | rfl | rfl | rfl <;> rcases ix_cases b with rfl | rfl | rfl | rfl <;>
-    simp [one_apply, hypGram_apply]
+    simp [hypGram_apply]
 
 theorem burnsideF429a_U4_comm_z0_mat [CharP K 2] {X : Matrix Ix Ix K}
     (hXu : (X.map h.bar)ᵀ * hypGram 2 0 K * X = hypGram 2 0 K)
@@ -451,9 +451,9 @@ theorem burnsideF429a_U4_comm_z0_mat [CharP K 2] {X : Matrix Ix Ix K}
   have hZZ : Z * Z = 1 := by
     rw [hZ]
     ext i j
-    rw [mul_apply, sum_ix]
+    rw [Matrix.mul_apply, sum_ix]
     rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-      simp [one_apply]; grind
+      simp; grind
   have hZt : Zᵀ * Zᵀ = 1 := by rw [← transpose_mul, hZZ, transpose_one]
   have hXbar : X.map h.bar = Z * X * Z := by
     calc X.map h.bar = Z * Z * X.map h.bar := by rw [hZZ, Matrix.one_mul]
@@ -493,7 +493,7 @@ theorem burnsideF429a_U4_comm_z0_mat [CharP K 2] {X : Matrix Ix Ix K}
   rw [hZ, Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, Matrix.one_mul]
   congr 1
   ext i j
-  rw [mul_apply, mul_apply, sum_ix, sum_ix]
+  rw [Matrix.mul_apply, Matrix.mul_apply, sum_ix, sum_ix]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
     simp [hr, hc]
 

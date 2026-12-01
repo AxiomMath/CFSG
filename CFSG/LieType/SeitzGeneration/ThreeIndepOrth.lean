@@ -177,7 +177,7 @@ theorem leftA_rightA_indep (a b : ℕ) (ha : a < 3) (hb : b < 3)
     (h : (leftA : Module.End K _) ^ a * rightA ^ b = 1) : a = 0 ∧ b = 0 :=
   cubeA_indep a b ha hb fun X => by
     have := LinearMap.congr_fun h X
-    simpa [Module.End.mul_apply, leftA_pow_apply, rightA_pow_apply] using this
+    simpa [mul_apply_eq_comp, leftA_pow_apply, rightA_pow_apply] using this
 
 theorem leftA_indep (c : ℕ) (hc : c < 3) (h : (leftA : Module.End K _) ^ c = 1) : c = 0 :=
   (cubeA_indep c 0 hc (by norm_num) fun X => by

@@ -34,7 +34,7 @@ theorem map_swapPair_flag (hr : 0 < r) :
         exact hv.1
       · rw [Equiv.swap_apply_of_ne_of_ne Sum.inr_ne_inl (by simpa using hk)]
         exact hv.2 k hk
-    · rw [LinearEquiv.coe_coe, ← LinearEquiv.mul_apply, swapPair_mul_self]
+    · rw [LinearEquiv.coe_coe, ← mul_apply_eq_comp, swapPair_mul_self]
       rfl
 
 theorem map_swapPair_Xstar (hr : 0 < r) :

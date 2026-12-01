@@ -36,18 +36,18 @@ theorem apply_eq_of_mem_of_perfect {t : sesqSpecialUnitaryGroup B} {e f : W} (he
     have h1 : suEnd B c * suEnd B t = suEnd B t * suEnd B c := by
       rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.mp c.2]
     have h2 := LinearMap.congr_fun h1 f
-    rw [ht, Module.End.mul_apply, Module.End.mul_apply, hermTransvection_apply,
+    rw [ht, mul_apply_eq_comp, mul_apply_eq_comp, hermTransvection_apply,
       hermTransvection_apply, hef, one_mul, one_smul, map_add, one_mul] at h2
     exact add_left_cancel h2
   let lam : centralizer ({t} : Set (sesqSpecialUnitaryGroup B)) →* F :=
     { toFun := fun c => B e (((centGL t c : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) f)
-      map_one' := by rw [map_one, Units.val_one, Module.End.one_apply, hef]
+      map_one' := by rw [map_one, Units.val_one, one_apply_eq_self, hef]
       map_mul' := fun c d => by
         refine smul_left_injective F he0 ?_
         change B e (((centGL t (c * d) : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) f) • e =
           (B e (((centGL t c : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) f) *
             B e (((centGL t d : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) f)) • e
-        rw [← hc, map_mul, Units.val_mul, Module.End.mul_apply, hc d, map_smul, hc c, smul_smul,
+        rw [← hc, map_mul, Units.val_mul, mul_apply_eq_comp, hc d, map_smul, hc c, smul_smul,
           mul_comm] }
   have hK : K ≤ (lam.toHomUnits).ker := by
     rw [← hperf]

@@ -49,7 +49,7 @@ theorem d6Step_step {g x : Nat} (hg : g < 13) (hx : x < 4096) : d6Step g (d6Step
   obtain ⟨hu, hw, huw, -, -⟩ := d6GenPair_ts g hg
   apply eq_of_dec12_eq (d6Step_lt hg (d6Step_lt hg hx)) hx
   rw [d6Step, d6Step, ← siegelEquiv_dec12 hu hw huw, ← siegelEquiv_dec12 hu hw huw,
-    ← LinearEquiv.mul_apply, siegelEquiv_mul_self (tsPair_dec12 hu hw huw)]
+    ← mul_apply_eq_comp, siegelEquiv_mul_self (tsPair_dec12 hu hw huw)]
   rfl
 
 theorem d6Step_zero (g : Nat) : d6Step g 0 = 0 := by

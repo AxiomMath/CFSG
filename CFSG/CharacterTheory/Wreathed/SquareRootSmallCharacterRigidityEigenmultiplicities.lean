@@ -21,7 +21,7 @@ theorem finiteOrderEigenprojection_apply_of_eigenvector {V : Type*} [AddCommGrou
     induction k with
     | zero => rfl
     | succ k hk =>
-      rw [pow_succ', Module.End.mul_apply, hk, LinearMap.smul_apply, hx, smul_smul,
+      rw [pow_succ', mul_apply_eq_comp, hk, LinearMap.smul_apply, hx, smul_smul,
         Units.inv_mul, one_smul]
   change (↑periodUnit⁻¹ : ℂ) •
     ((∑ k ∈ Finset.range period, ((↑eigenvalue⁻¹ : ℂ) • operator) ^ k) x) = x

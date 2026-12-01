@@ -150,11 +150,11 @@ theorem GomiConjugatesCommute.subgroupOf_center_eq {L : Subgroup G} (h : GomiCon
       · have hwl : MulAut.conj c l ∈ L := by
           rw [← hceq]
           exact Subgroup.mem_map.mpr ⟨l, hl, rfl⟩
-        simpa only [MulAut.conj_apply] using commute_of_mem_center_ghc hx hwl
+        simpa only [MulAut.conj_apply, commute_iff_eq] using commute_of_mem_center_ghc hx hwl
       · have hxcent : (x : G) ∈ Subgroup.centralizer
             ((L.map (MulAut.conj c).toMonoidHom : Subgroup G) : Set G) :=
           Subgroup.commutator_eq_bot_iff_le_centralizer.mp (h.commute c hceq) x.property
-        simpa only [MulAut.conj_apply] using Subgroup.mem_centralizer_iff.mp hxcent
+        simpa only [MulAut.conj_apply, commute_iff_eq] using Subgroup.mem_centralizer_iff.mp hxcent
           (MulAut.conj c l) (Subgroup.mem_map.mpr ⟨l, hl, rfl⟩)
     exact Subgroup.mem_centralizer_singleton_iff.mp (hle hy)
 

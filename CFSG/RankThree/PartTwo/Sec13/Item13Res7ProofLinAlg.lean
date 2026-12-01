@@ -33,20 +33,20 @@ theorem eq_one_of_fix_three (h2 : (2 : K) ≠ 0) {A B : Module.End K V} (hA : A 
     (h₁ : ∀ v, A v = v → X v = v) (h₂ : ∀ v, B v = v → X v = v)
     (h₃ : ∀ v, (A * B) v = v → X v = v) : X = 1 := by
   have hA' : ∀ v, A (A v) = v := fun v => by
-    rw [← Module.End.mul_apply, hA, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hA, one_apply_eq_self]
   have hB' : ∀ v, B (B v) = v := fun v => by
-    rw [← Module.End.mul_apply, hB, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hB, one_apply_eq_self]
   have hAB' : ∀ v, A (B v) = B (A v) := fun v => by
-    rw [← Module.End.mul_apply, hAB, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, hAB, mul_apply_eq_comp]
   ext v
-  rw [Module.End.one_apply]
+  rw [one_apply_eq_self]
   set w := v - A v with hw
   have hAw : A w = -w := by rw [hw, map_sub, hA']; abel
   have e₁ : X (v + A v) = v + A v := h₁ _ (by rw [map_add, hA']; abel)
   have e₂ : X (w + B w) = w + B w := h₂ _ (by rw [map_add, hB']; abel)
   have e₃ : X (w - B w) = w - B w := by
     refine h₃ _ ?_
-    rw [Module.End.mul_apply, map_sub, hB', map_sub, hAB', hAw, map_neg]
+    rw [mul_apply_eq_comp, map_sub, hB', map_sub, hAB', hAw, map_neg]
     abel
   have hsum : (4 : ℕ) • v = (2 : ℕ) • (v + A v) + (w + B w) + (w - B w) := by
     rw [hw]
@@ -73,11 +73,11 @@ variable (h : QuatData Z I J E a b)
 include h
 
 theorem zz' (v : V) : Z (Z v) = v := by
-  rw [← Module.End.mul_apply, h.zz, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, h.zz, one_apply_eq_self]
 
-theorem ii' (v : V) : I (I v) = Z v := by rw [← Module.End.mul_apply, h.ii]
+theorem ii' (v : V) : I (I v) = Z v := by rw [← mul_apply_eq_comp, h.ii]
 
-theorem jj' (v : V) : J (J v) = Z v := by rw [← Module.End.mul_apply, h.jj]
+theorem jj' (v : V) : J (J v) = Z v := by rw [← mul_apply_eq_comp, h.jj]
 
 theorem iz (v : V) : I (Z v) = Z (I v) := by
   rw [← h.ii' v, ← h.ii' (I v)]
@@ -86,7 +86,7 @@ theorem jz (v : V) : J (Z v) = Z (J v) := by
   rw [← h.jj' v, ← h.jj' (J v)]
 
 theorem ij' (v : V) : I (J v) = Z (J (I v)) := by
-  rw [← Module.End.mul_apply, h.ij, Module.End.mul_apply, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, h.ij, mul_apply_eq_comp, mul_apply_eq_comp]
 
 theorem ji' (v : V) : J (I v) = Z (I (J v)) := by
   rw [h.ij', h.zz']
@@ -101,10 +101,10 @@ theorem M_M (v : V) : I (J (I (J v))) = Z v := by
   rw [h.iji (J v), h.jj']
 
 theorem ee' (v : V) : E (E v) = v := by
-  rw [← Module.End.mul_apply, h.ee, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, h.ee, one_apply_eq_self]
 
 theorem ez' (v : V) : E (Z v) = Z (E v) := by
-  rw [← Module.End.mul_apply, h.ez, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, h.ez, mul_apply_eq_comp]
 
 omit h in
 @[expose] def U (_h : QuatData Z I J E a b) : Module.End K V := a • I + b • J
@@ -179,7 +179,7 @@ theorem eq_one (h2 : (2 : K) ≠ 0) (X : Module.End K V) (hXI : ∀ v, X (I v) =
     simp only [h.U_apply, map_add, map_smul, hXI, hXJ]
   have hXM : ∀ v, X (I (J v)) = I (J (X v)) := fun v => by rw [hXI, hXJ]
   ext v
-  rw [Module.End.one_apply]
+  rw [one_apply_eq_self]
   set v' := v - Z v with hv'
   have hZv' : Z v' = -v' := by rw [hv', map_sub, h.zz']; abel
   set q := v' - h.U v' with hq
@@ -221,7 +221,7 @@ theorem two_mul_finrank_le (h2 : (2 : K) ≠ 0) :
     apply Subtype.ext
     apply h.M_injective
     have := congrArg Subtype.val hvw
-    simpa [hMlin, LinearMap.restrict_apply, Module.End.mul_apply] using this
+    simpa [hMlin, LinearMap.restrict_apply, mul_apply_eq_comp] using this
   have hle₁ : Module.finrank K h.Eplus ≤ Module.finrank K h.Eminus :=
     LinearMap.finrank_le_finrank_of_injective hMinj
   have hsupP : h.Eplus ⊔ h.Eminus ≤ Module.End.eigenspace Z (-1) :=
@@ -241,7 +241,7 @@ theorem two_mul_finrank_le (h2 : (2 : K) ≠ 0) :
     refine Submodule.add_mem_sup ?_ ?_
     · rw [mem_eigenspace_one_iff', map_add, h.ee']
       abel
-    · rw [mem_eigenspace_one_iff', Module.End.mul_apply, map_sub, h.ee', map_sub, hv,
+    · rw [mem_eigenspace_one_iff', mul_apply_eq_comp, map_sub, h.ee', map_sub, hv,
         ← h.ez', hv, map_neg]
       abel
   have hle₃ := (Submodule.finrank_mono hP).trans

@@ -152,7 +152,7 @@ theorem card_fixedField_le {K : Type} [Field K] [Finite K] {σ : K →+* K} {q :
     (hσ : ∀ c, σ c = c ^ q) : Nat.card (fixedField σ) ≤ q := by
   classical
   set P : Polynomial K := Polynomial.X ^ q - Polynomial.X with hPdef
-  have hP : P ≠ 0 := FiniteField.X_pow_card_sub_X_ne_zero K hq
+  have hP : P ≠ 0 := by rw [hPdef]; exact Polynomial.X_pow_sub_X_ne_zero (R := K) hq
   have hmem : ∀ c : fixedField σ, (c : K) ∈ P.roots.toFinset := by
     intro c
     have hc : σ c = c := c.2
@@ -165,7 +165,7 @@ theorem card_fixedField_le {K : Type} [Field K] [Finite K] {σ : K →+* K} {q :
     _ = P.roots.toFinset.card := by rw [Nat.card_eq_fintype_card, Fintype.card_coe]
     _ ≤ Multiset.card P.roots := Multiset.toFinset_card_le _
     _ ≤ P.natDegree := Polynomial.card_roots' P
-    _ = q := FiniteField.X_pow_card_sub_X_natDegree_eq K hq
+    _ = q := by rw [hPdef]; exact Polynomial.natDegree_X_pow_sub_X (R := K) hq
 
 section Main
 

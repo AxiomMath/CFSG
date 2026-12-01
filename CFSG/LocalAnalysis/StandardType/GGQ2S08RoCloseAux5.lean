@@ -135,7 +135,7 @@ theorem ggQ2s08r4_sign_K_le
     have hmy : m * y * m⁻¹ = (wB : G) := by
       have h := ggQ2s08r4_conj_eq_of_lin M hIndm yB wB ?_
       · simpa using h
-      · rw [hmlin, LinearEquiv.mul_apply,
+      · rw [hmlin, mul_apply_eq_comp,
           ggQ2s08r4_singleEquiv_eq_self M (ggQ2s08r4_basis M f hf) j hj,
           show M.model (Additive.ofMul wB) = v from rfl]
         exact hv_single.symm

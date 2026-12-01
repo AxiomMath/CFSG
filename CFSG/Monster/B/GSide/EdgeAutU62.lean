@@ -177,7 +177,7 @@ theorem inl_mem_commutator (p : unitaryPSU hF4 6) :
 theorem commutator_PSU62 : commutator PSU62 = (SemidirectProduct.inl).range := by
   refine le_antisymm ?_ ?_
   · rw [SemidirectProduct.range_inl_eq_ker_rightHom]
-    exact Abelianization.commutator_subset_ker _
+    exact Group.Abelianization.commutator_le_ker _
   · rintro _ ⟨p, rfl⟩
     exact inl_mem_commutator p
 

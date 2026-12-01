@@ -20,7 +20,8 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.Blueprint
 theorem noDatum_Ly_of_dvd (hOut : Nat.card (Outer NativeSporadic.Ly) ∣ 2) (F : Type) [Group F]
     (h : NativeSporadic.IsSporadic F .Ly) : NoDatum F := by
   obtain ⟨e⟩ := h
-  have : Finite NativeSporadic.Ly := Finite.of_equiv _ CFSG.Sporadic.Ly.lyEquivJ.symm.toEquiv
+  have : Finite NativeSporadic.Ly :=
+    Finite.of_equiv _ (CFSG.Sporadic.Ly.lyEquivJ Certificates.certificate3085.lySeed).symm.toEquiv
   exact NoDatum.of_mulEquiv e (noDatum_of_noUniqueInvNormal noUniqueInvNormal_Ly
     (OutTwoCyclic.of_card_le_two (F := NativeSporadic.Ly) (Nat.le_of_dvd two_pos hOut)))
 

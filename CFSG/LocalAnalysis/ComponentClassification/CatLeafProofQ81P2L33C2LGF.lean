@@ -45,8 +45,7 @@ theorem hasWit_fieldAut_mul_dualAut (h2 : (2 : K) = 0) (hn : 4 ≤ n) (σ : K �
       SpecialLinearGroup.map σ.toRingHom (slPerm h2 π) = slPerm h2 π := by
     intro π
     ext i j
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
-      coe_slPerm]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply, coe_slPerm]
     simp only [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply]
     split_ifs <;> simp
   have hfix : ∀ π : Equiv.Perm (Fin n), (fieldAut n K σ * dualAut n K) (proj n K (slPerm h2 π)) =

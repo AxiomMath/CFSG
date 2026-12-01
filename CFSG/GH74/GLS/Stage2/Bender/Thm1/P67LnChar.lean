@@ -198,7 +198,7 @@ theorem semilin_qHom {N : Matrix (Fin n) (Fin n) K} {B : GL (Fin n) K} {σ : K �
   congr 1
   apply Subtype.ext
   rw [coe_slConjugation, Matrix.SpecialLinearGroup.map_apply_coe, coe_slOf, coe_slOf]
-  simp only [RingHom.mapMatrix_apply, toAdd_ofAdd]
+  simp only [toAdd_ofAdd]
   change (B : Matrix (Fin n) (Fin n) K) *
     (1 + ((Multiplicative.toAdd θ : ↥(TN N)) : Matrix (Fin n) (Fin n) K)).map σ *
     ((B⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = _

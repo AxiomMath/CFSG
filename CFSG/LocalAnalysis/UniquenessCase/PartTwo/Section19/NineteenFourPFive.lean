@@ -104,14 +104,14 @@ theorem le_of_normal_of_isSimple_19 {J S N : Subgroup G} (hJs : IsSimpleGroup (B
     have hconjN : (g : G) * (n : G) * (g : G)⁻¹ ∈ N := by
       have hmem : (⟨(n : G), hNH hnN⟩ : ↥(J ⊔ S)) ∈ N.subgroupOf (J ⊔ S) :=
         Subgroup.mem_subgroupOf.mpr hnN
-      have h := Subgroup.Normal.conj_mem hNnorm ⟨(n : G), hNH hnN⟩ hmem
+      have h := hNnorm.conj_mem ⟨(n : G), hNH hnN⟩ hmem
         ⟨(g : G), Subgroup.mem_sup_left hgJ⟩
       exact Subgroup.mem_subgroupOf.mp h
     have hconjJ : (g : G) * (n : G) * (g : G)⁻¹ ∈ J := by
       have hmem : (⟨(n : G), Subgroup.mem_sup_left hnJ⟩ : ↥(J ⊔ S)) ∈
           J.subgroupOf (J ⊔ S) :=
         Subgroup.mem_subgroupOf.mpr hnJ
-      have h := Subgroup.Normal.conj_mem hJnorm ⟨(n : G), Subgroup.mem_sup_left hnJ⟩ hmem
+      have h := hJnorm.conj_mem ⟨(n : G), Subgroup.mem_sup_left hnJ⟩ hmem
         ⟨(g : G), Subgroup.mem_sup_left hgJ⟩
       exact Subgroup.mem_subgroupOf.mp h
     refine Subgroup.mem_subgroupOf.mpr ⟨?_, ?_⟩
@@ -137,7 +137,7 @@ theorem le_of_normal_of_isSimple_19 {J S N : Subgroup G} (hJs : IsSimpleGroup (B
         have hconjN : z * x * z⁻¹ ∈ N := by
           have hmem : (⟨x, hNH hx⟩ : ↥(J ⊔ S)) ∈ N.subgroupOf (J ⊔ S) :=
             Subgroup.mem_subgroupOf.mpr hx
-          have h := Subgroup.Normal.conj_mem hNnorm ⟨x, hNH hx⟩ hmem
+          have h := hNnorm.conj_mem ⟨x, hNH hx⟩ hmem
             ⟨(z : G), Subgroup.mem_sup_left z.2⟩
           exact Subgroup.mem_subgroupOf.mp h
         have hcommN : x * (z : G) * x⁻¹ * (z : G)⁻¹ ∈ N := by
@@ -212,10 +212,10 @@ theorem le_pCoreOf_of_inf_le_pCoreOf_19 {J T N : Subgroup G}
     refine Subgroup.Normal.mk fun n hn g => ?_
     have hnNJ : (n : G) ∈ N ⊓ J := Subgroup.mem_subgroupOf.mp hn
     refine Subgroup.mem_subgroupOf.mpr (Subgroup.mem_inf.mpr ⟨?_, ?_⟩)
-    · have h := Subgroup.Normal.conj_mem hNnorm ⟨(n : G), hNH hnNJ.1⟩
+    · have h := hNnorm.conj_mem ⟨(n : G), hNH hnNJ.1⟩
         (Subgroup.mem_subgroupOf.mpr hnNJ.1) ⟨(g : G), hNH g.2⟩
       exact Subgroup.mem_subgroupOf.mp h
-    · have h := Subgroup.Normal.conj_mem hJnorm ⟨(n : G), Subgroup.mem_sup_left hnNJ.2⟩
+    · have h := hJnorm.conj_mem ⟨(n : G), Subgroup.mem_sup_left hnNJ.2⟩
         (Subgroup.mem_subgroupOf.mpr hnNJ.2) ⟨(g : G), hNH g.2⟩
       exact Subgroup.mem_subgroupOf.mp h
   have hA2 : IsPGroup 2 ↥((N ⊓ J).subgroupOf N) :=
@@ -416,12 +416,12 @@ theorem le_sup_pCoreOf_left_or_right_19 {D : Data G}
     refine Subgroup.mem_subgroupOf.mpr (Subgroup.mem_inf.mpr ⟨?_, ?_⟩)
     · have hmem : (⟨(n : G), hNH hnN⟩ : ↥((L ⊔ K) ⊔ D.T)) ∈
           N.subgroupOf ((L ⊔ K) ⊔ D.T) := Subgroup.mem_subgroupOf.mpr hnN
-      have h := Subgroup.Normal.conj_mem hNnormH ⟨(n : G), hNH hnN⟩ hmem
+      have h := hNnormH.conj_mem ⟨(n : G), hNH hnN⟩ hmem
         ⟨(g : G), Subgroup.mem_sup_left hgJ⟩
       exact Subgroup.mem_subgroupOf.mp h
     · have hmem : (⟨(n : G), Subgroup.mem_sup_left hnJ⟩ : ↥((L ⊔ K) ⊔ D.T)) ∈
           (L ⊔ K).subgroupOf ((L ⊔ K) ⊔ D.T) := Subgroup.mem_subgroupOf.mpr hnJ
-      have h := Subgroup.Normal.conj_mem hJnormH ⟨(n : G), Subgroup.mem_sup_left hnJ⟩ hmem
+      have h := hJnormH.conj_mem ⟨(n : G), Subgroup.mem_sup_left hnJ⟩ hmem
         ⟨(g : G), Subgroup.mem_sup_left hgJ⟩
       exact Subgroup.mem_subgroupOf.mp h
   let π : ↥(L ⊔ K) →* Bar2 (L ⊔ K) := QuotientGroup.mk' (CFSG.pCore 2 ↥(L ⊔ K))
@@ -693,12 +693,12 @@ theorem sup_le_of_normal_LKT_19 {D : Data G} {V₀ V : Subgroup G}
     refine Subgroup.mem_subgroupOf.mpr (Subgroup.mem_inf.mpr ⟨?_, ?_⟩)
     · have hmem : (⟨(n : G), hNH hnN⟩ : ↥((L ⊔ K) ⊔ D.T)) ∈
           N.subgroupOf ((L ⊔ K) ⊔ D.T) := Subgroup.mem_subgroupOf.mpr hnN
-      have h := Subgroup.Normal.conj_mem hNnormH ⟨(n : G), hNH hnN⟩ hmem
+      have h := hNnormH.conj_mem ⟨(n : G), hNH hnN⟩ hmem
         ⟨(g : G), Subgroup.mem_sup_left hgJ⟩
       exact Subgroup.mem_subgroupOf.mp h
     · have hmem : (⟨(n : G), Subgroup.mem_sup_left hnJ⟩ : ↥((L ⊔ K) ⊔ D.T)) ∈
           (L ⊔ K).subgroupOf ((L ⊔ K) ⊔ D.T) := Subgroup.mem_subgroupOf.mpr hnJ
-      have h := Subgroup.Normal.conj_mem hJnormH ⟨(n : G), Subgroup.mem_sup_left hnJ⟩ hmem
+      have h := hJnormH.conj_mem ⟨(n : G), Subgroup.mem_sup_left hnJ⟩ hmem
         ⟨(g : G), Subgroup.mem_sup_left hgJ⟩
       exact Subgroup.mem_subgroupOf.mp h
   have hAmap : ((N ⊓ (L ⊔ K)).subgroupOf (L ⊔ K)).map

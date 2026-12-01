@@ -35,12 +35,12 @@ theorem blk_smul_one_eq_diagonal (u : K) :
   rw [blk_apply_fs, diagonal_apply]
   simp only [finSumFinEquiv.injective.eq_iff]
   rcases a with a | a <;> rcases b with b | b
-  · rw [fromBlocks_apply₁₁, Matrix.smul_apply, one_apply, bdiagv_inl]
+  · rw [fromBlocks_apply₁₁, Matrix.smul_apply, Matrix.one_apply, bdiagv_inl]
     simp only [Sum.inl.injEq]
     split_ifs <;> simp
   · simp
   · simp
-  · rw [fromBlocks_apply₂₂, Matrix.smul_apply, one_apply, bdiagv_inr]
+  · rw [fromBlocks_apply₂₂, Matrix.smul_apply, Matrix.one_apply, bdiagv_inr]
     simp only [Sum.inr.injEq]
     split_ifs <;> simp
 
@@ -172,7 +172,7 @@ theorem tconj_of_mem_tvSub (c : rootsOfUnity (2 ^ f + 1) K) {t : stabE (ε := 2)
     ext i j
     rw [diagonal_mul, mul_diagonal]
     rcases i with i | i | i <;> rcases j with j | j | j <;>
-      simp [tdiagv, one_apply, Fin.eq_zero, mul_comm]
+      simp [tdiagv, Matrix.one_apply, Fin.eq_zero, mul_comm]
   apply Subtype.ext
   rw [coe_tconj, hcomm, mul_inv_cancel_right]
 

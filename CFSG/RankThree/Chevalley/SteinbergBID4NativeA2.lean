@@ -140,9 +140,9 @@ theorem d4A2Rep_injective : Function.Injective (d4A2Rep K) := by
     have hn' : canonicalRep (coxeterSystem Tag.D4) K w = b⁻¹ * (g : ModGL Tag.D4 K) * v⁻¹ := by
       rw [← hgbv]
       group
-    rw [hn', Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+    rw [hn', Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       hfix _ (mem_d4A2Module_of_mem (inv_mem hvS) (d4A2Vec_mem j)), Units.val_mul,
-      Module.End.mul_apply]
+      mul_apply_eq_comp]
   have hprec : ∀ j j', d4A2Weight j' = w • d4A2Weight j → ¬j < j' := by
     intro j j' hj' hlt
     obtain ⟨ε, hε, hne⟩ := canonicalRep_rootVec (K := K) w (isRoot_d4A2Weight j)

@@ -197,13 +197,11 @@ theorem triD4LineTheta_conj
     change ((d4A2QvEquiv (K := L) triD4LineV ⟨triEmb K σ L m, m.2⟩ :
       Matrix.SpecialLinearGroup (Fin 3) L) : Matrix (Fin 3) (Fin 3) L) = _
     rw [hs, Matrix.SpecialLinearGroup.map_apply_coe]
-    rfl
   have hsM' : (P' : Matrix (Fin 3) (Fin 3) L) =
       (s' : Matrix (Fin 3) (Fin 3) k).map (algebraMap k L) := by
     change ((d4A2QvEquiv (K := L) triD4LineV ⟨triEmb K σ L m', m'.2⟩ :
       Matrix.SpecialLinearGroup (Fin 3) L) : Matrix (Fin 3) (Fin 3) L) = _
     rw [hs', Matrix.SpecialLinearGroup.map_apply_coe]
-    rfl
   have hmap : (algebraMap k L).mapMatrix ((s' : Matrix (Fin 3) (Fin 3) k) * Dmat) =
       (algebraMap k L).mapMatrix (Dmat * (s : Matrix (Fin 3) (Fin 3) k)) := by
     rw [hsM', hsM, hA] at h1

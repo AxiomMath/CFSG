@@ -45,18 +45,18 @@ theorem entries_of_isPairRadical {M : Matrix (Fin 6) (Fin 6) F}
   refine ⟨fun i => ?_, fun j => ?_, fun i j hi hj => ?_⟩
   · have := congrFun (h1 _ (Submodule.mem_span_singleton_self _)) i
     rw [mulVec_single_one, col_apply, Pi.single_apply] at this
-    rw [this, one_apply]
+    rw [this, Matrix.one_apply]
   · have := h3 (Pi.single j 1)
     rw [mem_radL, Pi.sub_apply, mulVec_single_one, col_apply, Pi.single_apply,
       sub_eq_zero] at this
-    rw [this, one_apply]
+    rw [this, Matrix.one_apply]
   · have hj' : Pi.single j (1 : F) ∈ radL F := by
       rw [mem_radL, Pi.single_apply, ite_eq_right (Ne.symm hj)]
     obtain ⟨c, hc⟩ := mem_radW.mp (h2 _ hj')
     have := congrFun hc i
     rw [Pi.smul_apply, Pi.single_apply, ite_eq_right hi, smul_zero, Pi.sub_apply, mulVec_single_one,
       col_apply, Pi.single_apply, eq_comm, sub_eq_zero] at this
-    rw [this, one_apply]
+    rw [this, Matrix.one_apply]
 
 theorem isPairRadical_of_entries {M : Matrix (Fin 6) (Fin 6) F}
     (h5 : ∀ i, M i 5 = (1 : Matrix (Fin 6) (Fin 6) F) i 5)
@@ -65,7 +65,7 @@ theorem isPairRadical_of_entries {M : Matrix (Fin 6) (Fin 6) F}
     IsPairRadical (radW F) (radL F) M := by
   have hcol : M *ᵥ Pi.single 5 1 = Pi.single 5 1 := by
     ext i
-    rw [mulVec_single_one, col_apply, h5 i, one_apply, Pi.single_apply]
+    rw [mulVec_single_one, col_apply, h5 i, Matrix.one_apply, Pi.single_apply]
   refine ⟨fun w hw => ?_, fun v hv => ?_, fun v => ?_⟩
   · obtain ⟨c, rfl⟩ := mem_radW.mp hw
     rw [mulVec_smul, hcol]
@@ -278,7 +278,7 @@ theorem radVec_mul {M M' : Matrix (Fin 6) (Fin 6) F} (hM : IsPairRadical (radW F
   obtain ⟨-, -, hm⟩ := entries_of_isPairRadical hM
   obtain ⟨-, h0', -⟩ := entries_of_isPairRadical hM'
   funext k
-  rw [radVec, Pi.add_apply, radVec, radVec, mul_apply, Finset.sum_eq_add_of_mem 0 (midIdx k)
+  rw [radVec, Pi.add_apply, radVec, radVec, Matrix.mul_apply, Finset.sum_eq_add_of_mem 0 (midIdx k)
     (Finset.mem_univ _) (Finset.mem_univ _) (midIdx_ne_zero k).symm]
   · rw [h0' 0, one_apply_eq, mul_one, hm _ _ (midIdx_ne_five k) (midIdx_ne_zero k),
       one_apply_eq, one_mul]
@@ -290,10 +290,10 @@ variable (σ : F ≃+* F)
 theorem conjTr_antidiag_mul_apply (A : Matrix (Fin 6) (Fin 6) F) (i j : Fin 6) :
     (conjTr σ A * antidiag 6 * A : Matrix (Fin 6) (Fin 6) F) i j =
       ∑ b, σ (A (Fin.rev b) i) * A b j := by
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   refine Finset.sum_congr rfl fun b _ => ?_
   congr 1
-  rw [mul_apply, Finset.sum_eq_single (Fin.rev b)]
+  rw [Matrix.mul_apply, Finset.sum_eq_single (Fin.rev b)]
   · rw [antidiag, of_apply, Fin.rev_rev, ite_eq_left rfl, mul_one]
     rfl
   · intro a _ ha
@@ -345,7 +345,7 @@ theorem mul_entry_five_zero [CharP F 2] {M M' : Matrix (Fin 6) (Fin 6) F}
     (M * M') 5 0 = M 5 0 + M' 5 0 + radB σ (radVec M) (radVec M') := by
   obtain ⟨h5, -, -⟩ := entries_of_isPairRadical hM
   obtain ⟨-, h0', -⟩ := entries_of_isPairRadical hM'
-  rw [mul_apply, sum_fin_six_mid, h0' 0, one_apply_eq, mul_one, h5 5, one_apply_eq, one_mul]
+  rw [Matrix.mul_apply, sum_fin_six_mid, h0' 0, one_apply_eq, mul_one, h5 5, one_apply_eq, one_mul]
   have hs : ∑ k : Fin 4, M 5 (midIdx k) * M' (midIdx k) 0 = radB σ (radVec M) (radVec M') := by
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [entry_five_mid hM hU k]

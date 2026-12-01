@@ -30,8 +30,7 @@ theorem exists_twoComponent_centralizer {H : Type} [Group H] [Finite H] (K : Sub
     rw [← hmap]
     rintro _ ⟨k, hk, rfl⟩
     change q k ∈ centralizer ({q z} : Set (H ⧸ N))
-    rw [mem_centralizer_singleton_iff]
-    rw [← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     apply (QuotientGroup.eq (s := N)).2
     have h1 : ⁅k⁻¹, z⁻¹⁆ ∈ ⁅K, zpowers z⁆ :=
       commutator_mem_commutator (K.inv_mem hk) (Subgroup.inv_mem _ (Subgroup.mem_zpowers z))

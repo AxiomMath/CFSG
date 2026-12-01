@@ -46,7 +46,7 @@ theorem rank_eq (cx : Ctx15350 T Mc M V₁ V₂ t) {N₁ N₂ : Subgroup (MulAut
     rw [e] at h1
     exact Nat.eq_of_mul_eq_mul_right (by norm_num) h1
   unfold mIdx
-  rw [h2, padicValNat.prime_pow]
+  rw [h2, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   ring
 
 end Rank

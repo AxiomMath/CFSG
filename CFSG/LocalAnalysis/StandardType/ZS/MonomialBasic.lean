@@ -34,7 +34,7 @@ theorem permMap_apply_basis (b : Module.Basis (Fin n) (ZMod p) U) (σ : Equiv.Pe
 theorem diagMap_mul (b : Module.Basis (Fin n) (ZMod p) U) (d d' : Fin n → (ZMod p)ˣ) :
     diagMap p b d * diagMap p b d' = diagMap p b (d * d') := by
   refine b.ext' fun k => ?_
-  rw [LinearEquiv.mul_apply, diagMap_apply_basis, map_smul, diagMap_apply_basis,
+  rw [mul_apply_eq_comp, diagMap_apply_basis, map_smul, diagMap_apply_basis,
     diagMap_apply_basis, Pi.mul_apply, Units.val_mul, mul_comm (d k : ZMod p) (d' k), smul_smul]
 
 theorem diagMap_one (b : Module.Basis (Fin n) (ZMod p) U) : diagMap p b 1 = 1 := by
@@ -45,7 +45,7 @@ theorem diagMap_one (b : Module.Basis (Fin n) (ZMod p) U) : diagMap p b 1 = 1 :=
 theorem permMap_mul (b : Module.Basis (Fin n) (ZMod p) U) (σ τ : Equiv.Perm (Fin n)) :
     permMap p b σ * permMap p b τ = permMap p b (σ * τ) := by
   refine b.ext' fun k => ?_
-  rw [LinearEquiv.mul_apply, permMap_apply_basis, permMap_apply_basis, permMap_apply_basis]
+  rw [mul_apply_eq_comp, permMap_apply_basis, permMap_apply_basis, permMap_apply_basis]
   rfl
 
 theorem permMap_mul_diagMap_mul_inv (b : Module.Basis (Fin n) (ZMod p) U)
@@ -53,7 +53,7 @@ theorem permMap_mul_diagMap_mul_inv (b : Module.Basis (Fin n) (ZMod p) U)
     permMap p b σ * diagMap p b d * (permMap p b σ)⁻¹ = diagMap p b (d ∘ σ.symm) := by
   have h : permMap p b σ * diagMap p b d = diagMap p b (d ∘ σ.symm) * permMap p b σ := by
     refine b.ext' fun k => ?_
-    simp only [LinearEquiv.mul_apply, diagMap_apply_basis, map_smul, permMap_apply_basis,
+    simp only [mul_apply_eq_comp, diagMap_apply_basis, map_smul, permMap_apply_basis,
       Function.comp_apply, Equiv.symm_apply_apply]
   calc permMap p b σ * diagMap p b d * (permMap p b σ)⁻¹
       = (diagMap p b (d ∘ σ.symm) * permMap p b σ) * (permMap p b σ)⁻¹ := by rw [h]
@@ -65,7 +65,7 @@ theorem eq_diagMap_mul_permMap (b : Module.Basis (Fin n) (ZMod p) U) {g : U ≃�
     (hg : ∀ i, g (b i) = (c i : ZMod p) • b (σ i)) :
     g = diagMap p b (c ∘ σ.symm) * permMap p b σ := by
   refine b.ext' fun i => ?_
-  simp only [hg i, LinearEquiv.mul_apply, permMap_apply_basis, diagMap_apply_basis,
+  simp only [hg i, mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis,
     Function.comp_apply, Equiv.symm_apply_apply]
 
 theorem pairUnit_mul (i j : Fin n) (c c' : (ZMod p)ˣ) :

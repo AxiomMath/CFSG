@@ -123,7 +123,7 @@ theorem map_centralizer {H : Type} [Group H] {Ψ : H →* G} (hinj : Function.In
     have hy'' : y' ∈ centralizer ({y} : Set H) := hy'
     refine Subgroup.mem_inf.2 ⟨⟨y', rfl⟩, ?_⟩
     rw [mem_centralizer_singleton_iff] at hy'' ⊢
-    rw [← map_mul, ← map_mul, hy'']
+    exact hy''.map Ψ
   · intro hx
     obtain ⟨⟨y', rfl⟩, hx⟩ := Subgroup.mem_inf.1 hx
     refine ⟨y', ?_, rfl⟩
@@ -203,6 +203,6 @@ theorem sec4TBFacts_holds : Sec4TBFacts := by
     refine ⟨Ψ g, hmemTB g, ?_⟩
     rw [← map_inv, ← map_mul, ← map_mul, ← htm]
     rw [mem_centralizer_singleton_iff] at hg ⊢
-    rw [← map_mul, ← map_mul, hg]
+    exact hg.map Ψ
 
 end CFSG.OddStandard.AltStdSmall4

@@ -1230,7 +1230,7 @@ theorem center_eq_bot_of_e8 (hD : ThmDHyp r Ω) (hZK : ∀ K ∈ Ω, Subgroup.ce
     rw [hBmap, hS', card_e8 hE] at h1
     rw [hBmap]
     omega
-  set T : G →* Abelianization ↥H := (Abelianization.of : ↥H →* Abelianization ↥H).transfer
+  set T : G →* Group.Abelianization ↥H := (Group.Abelianization.of : ↥H →* Group.Abelianization ↥H).transfer
     with hT_def
   have hcommB : commutator ↥H ≤ B.subgroupOf H := by
     rw [commutator_def, Subgroup.commutator_le]
@@ -1249,11 +1249,11 @@ theorem center_eq_bot_of_e8 (hD : ThmDHyp r Ω) (hZK : ∀ K ∈ Ω, Subgroup.ce
       intro k g₀ _
       have := Subgroup.mem_center_iff.mp (Subgroup.pow_mem _ hc k) g₀
       rw [mul_assoc, ← this, ← mul_assoc, inv_mul_cancel, one_mul]
-    have h1 := MonoidHom.transfer_eq_pow (Abelianization.of : ↥H →* Abelianization ↥H) c hkey
+    have h1 := MonoidHom.transfer_eq_pow (Group.Abelianization.of : ↥H →* Group.Abelianization ↥H) c hkey
     rw [← hT_def, hTc] at h1
     have hmem : c ^ H.index ∈ H := MonoidHom.transfer_eq_pow_aux c hkey
     have h2 : (⟨c ^ H.index, hmem⟩ : ↥H) ∈ commutator ↥H := by
-      rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+      rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
       exact h1.symm
     have h3 : c ^ 21 ∈ B := by
       have h' : c ^ H.index ∈ B := Subgroup.mem_subgroupOf.mp (hcommB h2)

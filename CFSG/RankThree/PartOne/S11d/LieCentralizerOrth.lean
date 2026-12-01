@@ -105,7 +105,8 @@ theorem orth_centralizer_component {K : Type} [Field K] [Finite K] [CharP K 2] {
     constructor
     · rintro ⟨g, hg, rfl⟩
       refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-      rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hg]
+      exact (Subgroup.mem_centralizer_singleton_iff.mp hg).map
+        (QuotientGroup.mk' ((scalars K V).subgroupOf (orthDerived Q)))
     · intro ht
       obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective _ t
       refine ⟨g, Subgroup.mem_centralizer_singleton_iff.mpr (hinj ?_), rfl⟩
@@ -149,7 +150,7 @@ theorem orth_centralizer_component {K : Type} [Field K] [Finite K] [CharP K 2] {
       intro w hw
       rw [mem_fixedSpace] at hw ⊢
       have := congrArg (fun f : V ≃ₗ[K] V => f w) hyx
-      simp only [LinearEquiv.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       rw [hw] at this
       exact this.symm
     set c := CFSG.RankThree.OrthogonalInvolutions.commSpace y' with hcdef

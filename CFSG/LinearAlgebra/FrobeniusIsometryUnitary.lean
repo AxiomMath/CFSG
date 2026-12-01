@@ -205,7 +205,7 @@ theorem exists_hermitian_isometry_conj_eq_pow_card {K : Type} [Field K] [Finite 
     | zero => intro v; simp
     | succ k ih =>
       intro v
-      rw [pow_succ, LinearEquiv.mul_apply, ih, pow_succ, mul_smul]
+      rw [pow_succ, mul_apply_eq_comp, ih, pow_succ, mul_smul]
       rfl
   have hpowS : ∀ a ∈ S, a ^ N = 1 := by
     rintro a (⟨x, hx, rfl⟩ | rfl)
@@ -387,7 +387,7 @@ theorem exists_hermitian_isometry_conj_eq_inv_pow {K : Type} [Field K] [Finite K
     | zero => intro v; simp
     | succ k ih =>
       intro v
-      rw [pow_succ, LinearEquiv.mul_apply, ih, pow_succ, mul_smul]
+      rw [pow_succ, mul_apply_eq_comp, ih, pow_succ, mul_smul]
       rfl
   have hpowS : ∀ a ∈ S, a ^ N = 1 := by
     rintro a (⟨x, hx, rfl⟩ | rfl)

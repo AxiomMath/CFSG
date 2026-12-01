@@ -37,7 +37,7 @@ private theorem toL_one {n : ℕ} : toL (1 : Su K 2 1 n) = 1 := by
 private theorem toL_mul {n : ℕ} (g h : Su K 2 1 n) : toL (g * h) = toL g * toL h := by
   apply LinearMap.ext
   intro v
-  simp only [toL_apply, Module.End.mul_apply, Subgroup.coe_mul, Units.val_mul,
+  simp only [toL_apply, mul_apply_eq_comp, Subgroup.coe_mul, Units.val_mul,
     Matrix.mulVec_mulVec]
 
 private theorem toL_pow {n : ℕ} (g : Su K 2 1 n) (k : ℕ) : toL (g ^ k) = toL g ^ k := by
@@ -312,7 +312,7 @@ private theorem eigenspace_inv_map {t s : Su K 2 1 4}
     apply toL_injective t
     calc toL t (toL t⁻¹ v) = (toL t * toL t⁻¹) v := rfl
       _ = (toL (t * t⁻¹)) v := by rw [toL_mul]
-      _ = v := by rw [mul_inv_cancel, toL_one, Module.End.one_apply]
+      _ = v := by rw [mul_inv_cancel, toL_one, one_apply_eq_self]
       _ = (μ⁻¹ * μ) • v := by rw [inv_mul_cancel₀ hμ, one_smul]
       _ = μ⁻¹ • (μ • v) := by rw [smul_smul]
       _ = μ⁻¹ • toL t v := by rw [hv']
@@ -348,7 +348,7 @@ private theorem finrank_eigenspace_eq_of_inv {t s : Su K 2 1 4}
     change toL s (toL s⁻¹ (v : Fin 4 → K)) = (v : Fin 4 → K)
     calc toL s (toL s⁻¹ v) = (toL s * toL s⁻¹) v := rfl
       _ = (toL (s * s⁻¹)) v := by rw [toL_mul]
-      _ = v := by rw [mul_inv_cancel, toL_one, Module.End.one_apply]
+      _ = v := by rw [mul_inv_cancel, toL_one, one_apply_eq_self]
   have hgf : g.comp f = 1 := by
     apply LinearMap.ext
     intro v
@@ -356,7 +356,7 @@ private theorem finrank_eigenspace_eq_of_inv {t s : Su K 2 1 4}
     change toL s⁻¹ (toL s (v : Fin 4 → K)) = (v : Fin 4 → K)
     calc toL s⁻¹ (toL s v) = (toL s⁻¹ * toL s) v := rfl
       _ = (toL (s⁻¹ * s)) v := by rw [toL_mul]
-      _ = v := by rw [inv_mul_cancel, toL_one, Module.End.one_apply]
+      _ = v := by rw [inv_mul_cancel, toL_one, one_apply_eq_self]
   exact LinearEquiv.finrank_eq (LinearEquiv.ofLinearMap f g hfg hgf)
 
 private theorem eq_zero_or_eq_three_of_dvd {d : ℕ} (h3 : 3 ∣ d) (h4 : d ≤ 4) :
@@ -512,7 +512,7 @@ private theorem wElt_central {ω : K} (hω : unitaryInvolution K 2 1 ω * ω = 1
   rw [toL_mul, toL_mul, wElt_toL]
   apply LinearMap.ext
   intro v
-  simp only [Module.End.mul_apply, LinearMap.smul_apply, Module.End.one_apply]
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply, one_apply_eq_self]
   rw [map_smul]
 
 private theorem wElt_pow_three {ω : K} (hω : unitaryInvolution K 2 1 ω * ω = 1) :
@@ -522,7 +522,7 @@ private theorem wElt_pow_three {ω : K} (hω : unitaryInvolution K 2 1 ω * ω =
   apply LinearMap.ext
   intro v
   rw [pow_three]
-  simp only [Module.End.mul_apply, LinearMap.smul_apply, Module.End.one_apply]
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply, one_apply_eq_self]
   have hω3 : ω ^ 3 = 1 := by
     rw [show (3 : ℕ) = 2 + 1 by norm_num, pow_succ]
     rwa [unitaryInvolution_apply] at hω
@@ -592,7 +592,7 @@ private theorem pow_finrank_eigenspace_of_mul_eq {z x y : Su K 2 1 4} {μ : K}
     intro w
     apply Subtype.ext
     change toL x (toL y (w : Fin 4 → K)) = μ • toL y (toL x (w : Fin 4 → K))
-    calc toL x (toL y w) = toL (x * y) w := by rw [toL_mul, Module.End.mul_apply]
+    calc toL x (toL y w) = toL (x * y) w := by rw [toL_mul, mul_apply_eq_comp]
       _ = toL (z * y * x) w := by rw [hxy]
       _ = toL z (toL y (toL x w)) := by
         rw [show z * y * x = z * (y * x) by group, toL_mul, toL_mul]
@@ -1102,7 +1102,7 @@ private theorem eigenspace_one_map_of_conj {t y : Su K 2 1 4}
       apply toL_injective t
       calc toL t (toL t⁻¹ w) = (toL t * toL t⁻¹) w := rfl
         _ = (toL (t * t⁻¹)) w := by rw [toL_mul]
-        _ = w := by rw [mul_inv_cancel, toL_one, Module.End.one_apply]
+        _ = w := by rw [mul_inv_cancel, toL_one, one_apply_eq_self]
         _ = toL t w := by rw [hw']
     rw [Module.End.mem_eigenspace_iff]
     calc toL t (toL y w) = (toL t * toL y) w := rfl

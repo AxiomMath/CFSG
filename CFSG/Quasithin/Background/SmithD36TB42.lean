@@ -28,8 +28,8 @@ theorem b42_card_two_of_a38Types
     fun hN hnot => hnot (hN ▸ hcard)
   have hrk : rk ↥A = 1 := by
     unfold rk
-    rw [hA2]
-    simp
+    rw [hA2, Nat.padicValNat_def]
+    exact Nat.multiplicity_self (by norm_num)
   have one_le : ∀ {K : Type} [Field K] [Finite K] {n : ℕ}, Nat.card K = 2 ^ n → 1 ≤ n := by
     intro K _ _ n hK
     by_contra h

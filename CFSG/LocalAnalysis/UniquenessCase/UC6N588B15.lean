@@ -16,16 +16,16 @@ theorem le_inftyOf_of_perfect_uc6b {G : Type} [Group G] {X E : Subgroup G} (hEX 
   have hcomm : ⁅E.subgroupOf X, E.subgroupOf X⁆ = E.subgroupOf X := by
     apply Subgroup.map_injective X.subtype_injective
     rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hEX, hperf]
-  have key : ∀ k : ℕ, E.subgroupOf X ≤ derivedSeries ↥X k := by
+  have key : ∀ k : ℕ, E.subgroupOf X ≤ Subgroup.derivedSeries ↥X k := by
     intro k
     induction k with
     | zero => exact le_top
     | succ k ih =>
-      rw [derivedSeries_succ]
+      rw [Subgroup.derivedSeries_succ]
       calc E.subgroupOf X = ⁅E.subgroupOf X, E.subgroupOf X⁆ := hcomm.symm
-        _ ≤ ⁅derivedSeries ↥X k, derivedSeries ↥X k⁆ := Subgroup.commutator_mono ih ih
+        _ ≤ ⁅Subgroup.derivedSeries ↥X k, Subgroup.derivedSeries ↥X k⁆ := Subgroup.commutator_mono ih ih
   calc E = (E.subgroupOf X).map X.subtype := (Subgroup.map_subgroupOf_eq_of_le hEX).symm
-    _ ≤ (derivedSeries ↥X (Nat.card ↥X)).map X.subtype := Subgroup.map_mono (key _)
+    _ ≤ (Subgroup.derivedSeries ↥X (Nat.card ↥X)).map X.subtype := Subgroup.map_mono (key _)
     _ = inftyOf X := rfl
 
 namespace Mz614

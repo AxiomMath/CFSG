@@ -909,7 +909,7 @@ public lemma main_signed_degree_ne_neg_one (c : Hyp11 G)
       refine ⟨hneg, ?_⟩
       rw [Pi.neg_apply, ← hn, hnegone]
       norm_num
-    have htker := Abelianization.commutator_subset_ker (linearCharHom hlin)
+    have htker := Group.Abelianization.commutator_le_ker (linearCharHom hlin)
       (main_t_mem_commutator_of_section4 c hS4)
     have htval : (-psi) c.t = 1 := by
       have hunit := congrArg (fun z : ℂˣ => (z : ℂ)) htker

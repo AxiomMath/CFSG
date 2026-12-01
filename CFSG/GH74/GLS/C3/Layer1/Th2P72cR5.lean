@@ -180,7 +180,7 @@ theorem ivk_10_6_L2 {K : Type} [Group K] [Finite K]
     rw [hx, fixedSubgroup_conj]
     exact TwoThin.pPrimeCoreOf_le _ hcX
   have hmem : ∀ y : K, y ∈ fixedSubgroup K x ↔ y * v = v * y := fun y => by
-    rw [hx, fixedSubgroup_conj, Subgroup.mem_centralizer_singleton_iff]
+    rw [hx, fixedSubgroup_conj, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hvC : v ∈ fixedSubgroup K x := (hmem v).2 rfl
   have hbC : b ∈ fixedSubgroup K x := (hmem b).2 hbc
   set vD : ↥(fixedSubgroup K x) := ⟨v, hvC⟩ with hvD

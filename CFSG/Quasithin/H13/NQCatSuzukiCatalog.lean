@@ -36,8 +36,8 @@ theorem sporadic_models_order_divisible_by_three
   by_cases hM : s = .M
   · subst hM
     change 3 ∣ Nat.card NativeSporadic.M
-    have : Nontrivial NativeSporadic.M := e.symm.toEquiv.nontrivial
-    obtain ⟨E, -, hE⟩ := SectionRank.M_nontrivial_elementary_three_rank_four
+    have hnt : Nontrivial NativeSporadic.M := e.symm.toEquiv.nontrivial
+    obtain ⟨E, -, hE⟩ := SectionRank.M_nontrivial_elementary_three_rank_four hnt
     have hdvd := Subgroup.card_subgroup_dvd_card E
     rw [hE] at hdvd
     exact (dvd_pow_self 3 (by norm_num)).trans hdvd

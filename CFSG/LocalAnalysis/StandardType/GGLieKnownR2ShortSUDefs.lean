@@ -56,16 +56,16 @@ open scoped Matrix
   mul_mem' := by
     rintro g h ⟨hg1, hg2⟩ ⟨hh1, hh2⟩
     refine ⟨mul_mem hg1 hh1, fun y hy => ?_⟩
-    rw [map_mul, Module.End.mul_apply, hh2 y hy, hg2 y hy]
+    rw [map_mul, mul_apply_eq_comp, hh2 y hy, hg2 y hy]
   one_mem' := by
     refine ⟨one_mem _, fun y hy => ?_⟩
-    rw [map_one, Module.End.one_apply]
+    rw [map_one, one_apply_eq_self]
   inv_mem' := by
     rintro g ⟨hg1, hg2⟩
     refine ⟨inv_mem hg1, fun y hy => ?_⟩
     have h1 : natRep (SU (unitaryInvolution F 2 f) n) g⁻¹
         (natRep (SU (unitaryInvolution F 2 f) n) g y) = y := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     rwa [hg2 y hy] at h1
 
 theorem suFrame_isTotallyIsotropic {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
@@ -794,7 +794,7 @@ private theorem suSwap_of_frame {F : Type} [Field F] [CharP F 2] {m : ℕ}
     refine ⟨2, ?_⟩
     rw [pow_two]
     refine LinearMap.ext fun z => ?_
-    rw [Module.End.mul_apply, LinearMap.zero_apply]
+    rw [mul_apply_eq_comp, LinearMap.zero_apply]
     exact hcomp z
   let f : (Fin m → F) →ₗ[F] (Fin m → F) := LinearMap.id + N
   have hf : ∀ z, f z = z + N z := by intro z; simp [f]

@@ -106,7 +106,7 @@ theorem rotHom_commute {g : (Fin d → K) ≃ₗ[K] (Fin d → K)}
     (hga' : g (a' k) = a' k) (x : Fˣ) : g * E.rotHom (hF.unit k) x = E.rotHom (hF.unit k) x * g := by
   apply LinearEquiv.ext
   intro v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, E.rotHom_apply, E.rotHom_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, E.rotHom_apply, E.rotHom_apply]
   have h := unitRotLin_conj hg (a k) (a' k) (E.param x).1 (E.param x).2 (g v)
   rw [LinearEquiv.symm_apply_apply, hga, hga'] at h
   exact h

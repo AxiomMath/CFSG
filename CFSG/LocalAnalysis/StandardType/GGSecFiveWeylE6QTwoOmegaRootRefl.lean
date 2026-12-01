@@ -110,7 +110,7 @@ theorem rootRefl_conj_iso {g : V ≃ₗ[ZMod 3] V}
     g * rootRefl (B := B) v hv * g⁻¹ = rootRefl (B := B) (g v) (by rw [hg, hv]) := by
   apply LinearEquiv.ext
   intro u
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, rootRefl_apply, rootRefl_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, rootRefl_apply, rootRefl_apply]
   rw [map_sub, map_smul]
   have hga : g (g⁻¹ u) = u := LinearEquiv.apply_symm_apply g u
   have h := hg v (g⁻¹ u)

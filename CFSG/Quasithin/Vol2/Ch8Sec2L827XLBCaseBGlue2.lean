@@ -204,7 +204,7 @@ theorem conjLEGlue2_one (p : ℕ) [Module (ZMod p) E] (hq : Function.Surjective 
   apply LinearEquiv.ext
   intro e
   obtain ⟨x, rfl⟩ := hq e
-  rw [conjLEGlue2_apply, conjFunGlue2_q hq hker, LinearEquiv.coe_one, id]
+  rw [conjLEGlue2_apply, conjFunGlue2_q hq hker, FunLike.coe_one_eq_id, id]
   congr 1
   apply Subtype.ext
   simp [conjXEquiv_coe]
@@ -219,7 +219,7 @@ theorem conjLEGlue2_mul (p : ℕ) [Module (ZMod p) E] (hq : Function.Surjective 
   apply LinearEquiv.ext
   intro e
   obtain ⟨x, rfl⟩ := hq e
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   simp only [conjLEGlue2_apply, conjFunGlue2_q hq hker]
   congr 1
   apply Subtype.ext

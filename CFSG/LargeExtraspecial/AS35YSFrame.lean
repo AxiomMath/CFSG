@@ -20,7 +20,7 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {q : QuadraticForm (ZM
 theorem t_ne_one_YS (F : Frame q) : F.t ≠ 1 := by
   intro e
   have h4 := F.t_c
-  rw [e, LinearEquiv.coe_one, id] at h4
+  rw [e, FunLike.coe_one_eq_id, id] at h4
   apply F.a_ne_zero
   have h5 := congrArg (· - F.c) h4
   simpa using h5.symm

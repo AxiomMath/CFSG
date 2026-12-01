@@ -76,7 +76,7 @@ theorem ctufSiegelMat_map {K : Type} [Field K] {ι : K →+* F} (hι : ∀ c, σ
       (CFSG.LieType.Universal.Symplectic.SpExtras.mat N K (leviEmbedSL K N x)).map ι := by
   rw [mat_leviEmbedSL, fromBlocks_map, ctufSiegelMat, ← map_inv, Matrix.map_zero _ (map_zero ι)]
   congr 1
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe]
   ext i j
   simp only [transpose_apply, Matrix.map_apply, hι]
 

@@ -27,7 +27,7 @@ theorem nilpotent_end_eq_zero_of_injective (T : Module.End k V)
       intro x y hxy
       apply ih
       apply hinj
-      simpa only [pow_succ', Module.End.mul_apply] using hxy
+      simpa only [pow_succ', mul_apply_eq_comp] using hxy
   have hz : ∀ v : V, v = 0 := by
     intro v
     apply hpow n
@@ -55,7 +55,7 @@ theorem central_p_element_action_eq_one {p : ℕ} [Fact p.Prime] [CharP k p]
         ext v
         have heval := congrArg (fun A : Module.End k V => A v) hc
         simpa only [T, LinearMap.comp_apply, LinearMap.sub_apply,
-          Module.End.one_apply, map_sub, Module.End.mul_apply] using
+          one_apply_eq_self, map_sub, mul_apply_eq_comp] using
           congrArg (fun w => w - ρ h v) heval }
   have hnil : IsNilpotent T := by
     refine ⟨p ^ n, ?_⟩
@@ -94,7 +94,7 @@ theorem negativeSpace_invariant (ρ : Representation k G V) (t : G)
     rw [← map_mul, ← map_mul]
     exact congrArg ρ ((Subgroup.mem_center_iff.mp ht) g).symm
   have heval := congrArg (fun A : Module.End k V => A v) hcomm
-  simpa only [Module.End.mul_apply, (mem_negativeSpace ρ t v).mp hv,
+  simpa only [mul_apply_eq_comp, (mem_negativeSpace ρ t v).mp hv,
     map_neg] using heval
 
 @[expose] def negativeSubrepresentation (ρ : Representation k G V) (t : G)
@@ -120,7 +120,7 @@ theorem negativeSpace_ne_bot (ρ : Representation k G V) (t : G)
   ext v
   have hsquare : ρ t * ρ t = 1 := by rw [← map_mul, ← pow_two, ht, map_one]
   have hval := congrArg (fun A : Module.End k V => A v) hsquare
-  simp only [Module.End.mul_apply, Module.End.one_apply] at hval
+  simp only [mul_apply_eq_comp, one_apply_eq_self] at hval
   have hv : ρ t v - v ∈ negativeSpace ρ t := by
     apply (mem_negativeSpace ρ t _).mpr
     rw [map_sub, hval]
@@ -218,7 +218,7 @@ theorem neg_one_end_ne_one [Finite k] [Nontrivial V] (hkodd : Odd (Nat.card k)) 
   obtain ⟨v, hv⟩ := exists_ne (0 : V)
   intro heq
   have hvneg : -v = v := by
-    simpa only [LinearMap.neg_apply, Module.End.one_apply] using
+    simpa only [LinearMap.neg_apply, one_apply_eq_self] using
       congrArg (fun A : Module.End k V => A v) heq
   have hz : (2 : k) • v = 0 := by
     rw [two_smul]

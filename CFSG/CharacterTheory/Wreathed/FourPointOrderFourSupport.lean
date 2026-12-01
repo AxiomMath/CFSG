@@ -293,14 +293,12 @@ theorem card_centralizer_map_equiv {K L : Type*} [Group K] [Group L] (Φ : K ≃
   have h : Subgroup.centralizer {Φ w} = (Subgroup.centralizer {w}).map Φ.toMonoidHom := by
     ext l
     rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_map_equiv,
-      Subgroup.mem_centralizer_singleton_iff]
+      Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq]
     constructor
     · intro hl
-      apply Φ.injective
-      simp [hl]
+      simpa using congrArg Φ.symm hl
     · intro hl
-      have h2 := congrArg Φ hl
-      simpa using h2
+      simpa using congrArg Φ hl
   rw [h, Subgroup.card_map_of_injective Φ.injective]
 
 theorem odd_classes_of_equiv {K : Type*} [Group K]

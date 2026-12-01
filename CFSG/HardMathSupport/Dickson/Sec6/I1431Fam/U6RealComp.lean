@@ -158,7 +158,7 @@ theorem u6r_block_quasisimple (H : UnitaryPrimaryData h.bar (idForm h n) (t6psub
   exact not_le_centralizer_of_isQuasisimple (isQuasisimple_open hq) hle'
 
 theorem u6r_block_derived (H : UnitaryPrimaryData h.bar (idForm h n) (t6psub_toLin B)) :
-    ∃ k : ℕ, ∀ x ∈ derivedSeries ↥((fixSubgroup (t6psub_actSU h n B)).map
+    ∃ k : ℕ, ∀ x ∈ Subgroup.derivedSeries ↥((fixSubgroup (t6psub_actSU h n B)).map
         (QuotientGroup.mk' (normOneScalars h (gramSU h (idGram K n)) n))) k,
       (x : primeFormP h (idGram K n)) ∈ ⨆ i : t6psub_Idx h n B, (t6psub_block B i).map
         (QuotientGroup.mk' (normOneScalars h (gramSU h (idGram K n)) n)) := by
@@ -171,7 +171,7 @@ theorem u6r_block_derived (H : UnitaryPrimaryData h.bar (idForm h n) (t6psub_toL
     rintro ⟨z, x, hx, rfl⟩
     exact ⟨⟨x, hx⟩, rfl⟩
   refine ⟨k, fun x hx => ?_⟩
-  rw [← map_derivedSeries_eq hπ's k] at hx
+  rw [← Subgroup.map_derivedSeries_eq hπ's k] at hx
   obtain ⟨x0, hx0, rfl⟩ := hx
   have hmem := hk x0 hx0
   have h2 : π (x0 : ↥(gramSU h (idGram K n))) ∈ (⨆ i : t6psub_Idx h n B, t6psub_block B i).map π :=

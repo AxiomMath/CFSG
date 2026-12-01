@@ -58,7 +58,7 @@ theorem sl3_graph_offender_false {f : ℕ} (hf : 2 ≤ f) {F : Type} [Field F] [
     show (δu d) ((δu d) z) = z
     rw [hδu_val, hδu_val]
     have h := congrArg (fun e : Module.End (ZMod 2) Z => e z) (hD2 d)
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hcomm : ∀ a ∈ Aim, ∀ b ∈ Aim, a * b = b * a := by
     intro a ha b hb
     have hab : a * b ∈ Aim := Aim.mul_mem ha hb

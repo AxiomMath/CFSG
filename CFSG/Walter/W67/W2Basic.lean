@@ -38,7 +38,7 @@ theorem commutator_le_of_index_two {M N : Subgroup G} (hn : (N.subgroupOf M).Nor
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : IsCyclic (M ⧸ N.subgroupOf M) :=
     isCyclic_of_prime_card (p := 2) (by rw [← Subgroup.index_eq_card, h2])
-  have h1 := Abelianization.commutator_subset_ker (QuotientGroup.mk' (N.subgroupOf M))
+  have h1 := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' (N.subgroupOf M))
   rw [QuotientGroup.ker_mk'] at h1
   rw [← Subgroup.map_subtype_commutator]
   rintro _ ⟨x, hx, rfl⟩
@@ -74,10 +74,10 @@ theorem odd_index_commutator (hidx : ∀ N : Subgroup G, N.Normal → N.index �
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   by_contra hev
   rw [Nat.not_odd_iff_even] at hev
-  have h2 : 2 ∣ Nat.card (Abelianization G) := by
-    rw [Abelianization, ← Subgroup.index_eq_card]
+  have h2 : 2 ∣ Nat.card (Group.Abelianization G) := by
+    rw [Group.Abelianization, ← Subgroup.index_eq_card]
     exact even_iff_two_dvd.mp hev
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := Abelianization G) 2 h2
+  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := Group.Abelianization G) 2 h2
   have hz2 : IsPGroup 2 (Subgroup.zpowers z) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hz, pow_one])
   obtain ⟨P, hP⟩ := hz2.exists_le_sylow
@@ -87,8 +87,8 @@ theorem odd_index_commutator (hidx : ∀ N : Subgroup G, N.Normal → N.index �
   obtain ⟨H, hHn, hH⟩ := JT.exists_normal_index_eq_of_commute_normalizer P
     ⟨⟨fun a b => Subtype.ext (mul_comm _ _)⟩⟩ (hP (Subgroup.mem_zpowers z)) hz1
     (fun n _ => mul_comm n z)
-  apply hidx (H.comap Abelianization.of) (hHn.comap _)
-  rw [Subgroup.index_comap_of_surjective (f := Abelianization.of) H
+  apply hidx (H.comap Group.Abelianization.of) (hHn.comap _)
+  rw [Subgroup.index_comap_of_surjective (f := Group.Abelianization.of) H
     (QuotientGroup.mk'_surjective (commutator G))]
   exact hH
 

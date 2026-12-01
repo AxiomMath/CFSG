@@ -57,8 +57,8 @@ theorem formTransitive_of_comm [Finite K] [CharP K 2] [FiniteDimensional K D] {c
   have : Finite (Module.End K D) := Module.finite_of_finite K
   have : Finite A := Subtype.finite
   let sq : A → A := fun S => ⟨S.1 * S.1, fun x => by
-      rw [Module.End.mul_apply, Module.End.mul_apply, S.2.1, S.2.1],
-    fun x y => by rw [Module.End.mul_apply, Module.End.mul_apply, S.2.2, S.2.2]⟩
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, S.2.1, S.2.1],
+    fun x y => by rw [mul_apply_eq_comp, mul_apply_eq_comp, S.2.2, S.2.2]⟩
   have hsqinj : Function.Injective sq := by
     intro S S' h
     have h1 : S.1 * S.1 = S'.1 * S'.1 := congrArg Subtype.val h
@@ -79,10 +79,10 @@ theorem formTransitive_of_comm [Finite K] [CharP K 2] [FiniteDimensional K D] {c
     intro x hx
     apply hβnd.1 x
     intro y
-    rw [← hT, ← hSS, Module.End.mul_apply, hx, map_zero, LinearMap.map_zero₂]
+    rw [← hT, ← hSS, mul_apply_eq_comp, hx, map_zero, LinearMap.map_zero₂]
   refine ⟨LinearEquiv.ofInjectiveEndo S.1 hSinj, fun x => S.2.1 x, fun x y => ?_⟩
   change β' (S.1 x) (S.1 y) = β x y
-  rw [S.2.2, ← Module.End.mul_apply, hSS, ← hTsa, hT]
+  rw [S.2.2, ← mul_apply_eq_comp, hSS, ← hTsa, hT]
 
 theorem mem_twistGroup_of_conj {p : ℕ} [NeZero p] {c : D ≃ₗ[K] D} (hc : c ^ p = 1)
     (htr : FormTransitive K D c) {β : LinearMap.BilinForm K D} (hβa : β.IsAlt)
@@ -180,7 +180,7 @@ theorem exists_normFrame {c : D →ₗ[K] D} {cE : D ≃ₗ[K] D} (hcE : ∀ x, 
     obtain ⟨k, hk⟩ := hΦS x₁ hx₁S
     refine LinearMap.ext fun v => ?_
     obtain ⟨⟨d, w⟩, rfl⟩ := Φ₀.surjective v
-    rw [hk, Module.End.one_apply]
+    rw [hk, one_apply_eq_self]
     congr 2
     funext i
     exact isEmptyElim i
@@ -194,7 +194,7 @@ theorem exists_normFrame {c : D →ₗ[K] D} {cE : D ≃ₗ[K] D} (hcE : ∀ x, 
     intro i m x
     induction m generalizing x with
     | zero => simp
-    | succ m ih => rw [pow_succ', Module.End.mul_apply, Module.End.mul_apply, ← hcE, hTc, ih, hcE]
+    | succ m ih => rw [pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, ← hcE, hTc, ih, hcE]
   set e := Fintype.equivFin ι with he
   set Φ : ((Fin (Fintype.card ι) → D) × (κ → K)) ≃ₗ[K] V :=
     ((LinearEquiv.funCongrLeft K D e).prodCongr (LinearEquiv.refl K (κ → K))).trans

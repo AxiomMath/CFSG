@@ -79,7 +79,7 @@ theorem s16k_statedOmega_moves {K : Type} [Field K] [Finite K] (_hK : Nat.card K
     exact h
   rw [← Subgroup.map_subtype_commutator] at hcomm
   obtain ⟨G₀, hG₀comm, hG₀eq⟩ := Subgroup.mem_map.mp hcomm
-  have hker := Abelianization.commutator_subset_ker
+  have hker := Group.Abelianization.commutator_le_ker
     (dicksonHom (quadPlus 4 K) hQ) hG₀comm
   rw [MonoidHom.mem_ker, dicksonHom_apply] at hker
   have heven₀ : Even (finrank K (commSpace

@@ -334,7 +334,7 @@ theorem localFacts_of_rankOneLocal [Finite H] {z : V} {X : Type} [Group X] [Fini
         _ = AX := by simp
     have hAXeq : AX = N ⊓ MulAction.stabilizer X wΩ ⊓
         MulAction.stabilizer X yΩ := le_antisymm hAXle hAXge
-    obtain ⟨gen, hgen⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top
+    obtain ⟨gen, hgen⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq
       (N ⊓ MulAction.stabilizer X wΩ ⊓ MulAction.stabilizer X yΩ)).mp
       (h.torus_cyclic wΩ yΩ hwΩ)
     have hgenodd : Odd (orderOf gen) :=

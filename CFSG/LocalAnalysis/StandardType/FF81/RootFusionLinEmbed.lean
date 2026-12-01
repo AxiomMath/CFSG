@@ -37,12 +37,14 @@ theorem exists_injective_hom_of_centralizer_equiv {G Γ A B : Type*} [Group G] [
   have hw_Y : ∀ z, g⁻¹ * w z * g ∈ Y := fun z => hC (hw_cent z)
   have hf_mem : ∀ z, φ ⟨g⁻¹ * w z * g, hw_Y z⟩ ∈ Subgroup.centralizer ({φ t'} : Set Γ) := by
     intro z
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show φ ⟨g⁻¹ * w z * g, hw_Y z⟩ * φ t' = φ t' * φ ⟨g⁻¹ * w z * g, hw_Y z⟩
+    rw [← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     have h := hw_cent z
     rw [Subgroup.mem_centralizer_singleton_iff] at h
-    simpa [ht'] using h
+    exact h
   let f : Subgroup.centralizer ({φ x'} : Set Γ) →* Subgroup.centralizer ({φ t'} : Set Γ) :=
     { toFun := fun z => ⟨φ ⟨g⁻¹ * w z * g, hw_Y z⟩, hf_mem z⟩
       map_one' := by

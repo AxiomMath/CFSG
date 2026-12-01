@@ -106,9 +106,17 @@ theorem e68BorelKernel_holds : E6.E68BorelKernel := by
       have h2 : p ∣ (2 ^ n + 1) - (2 ^ n - 1) := Nat.dvd_sub hpq hpn
       have h2' : (2 ^ n + 1) - (2 ^ n - 1) = 2 := by omega
       exact hp2 (h2' ▸ h2)
-  rw [← pow_mul, padicValNat.mul (by positivity) (by positivity), padicValNat.mul (by positivity)
-    (mul_ne_zero hq1 he0), padicValNat.mul hq1 he0, padicValNat.eq_zero_of_not_dvd (hpow (n * i)),
-    padicValNat.eq_zero_of_not_dvd hpe, padicValNat.eq_zero_of_not_dvd (hpow k)]
+  simp only [Nat.padicValNat_def]
+  have h2ni : (2 : ℕ) ^ (n * i) ≠ 0 := by positivity
+  have h2k : (2 : ℕ) ^ k ≠ 0 := by positivity
+  have h2e : (2 : ℕ) ^ n - 1 ≠ 0 := hq1
+  rw [← pow_mul,
+    Nat.multiplicity_mul (mul_ne_zero h2ni (mul_ne_zero h2e he0)) h2k,
+    Nat.multiplicity_mul h2ni (mul_ne_zero h2e he0),
+    Nat.multiplicity_mul h2e he0,
+    multiplicity_eq_zero_of_not_dvd (hpow (n * i)),
+    multiplicity_eq_zero_of_not_dvd hpe,
+    multiplicity_eq_zero_of_not_dvd (hpow k)]
   ring
 
 end CFSG.Quasithin.H13.NQCat

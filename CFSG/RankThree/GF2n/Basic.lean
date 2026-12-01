@@ -71,10 +71,10 @@ theorem le_normalizer_map_subtype (H : Subgroup G) (N : Subgroup H) [N.Normal] :
   intro x
   constructor
   · rintro ⟨y, hy, rfl⟩
-    exact ⟨⟨h, hh⟩ * y * ⟨h, hh⟩⁻¹, Subgroup.Normal.conj_mem inferInstance y hy _, rfl⟩
+    exact ⟨⟨h, hh⟩ * y * ⟨h, hh⟩⁻¹, Subgroup.Normal.conj_mem y hy ⟨h, hh⟩, rfl⟩
   · rintro ⟨y, hy, hyx⟩
     refine ⟨⟨h, hh⟩⁻¹ * y * ⟨h, hh⟩, ?_, ?_⟩
-    · simpa using Subgroup.Normal.conj_mem inferInstance y hy (⟨h, hh⟩⁻¹ : H)
+    · simpa using Subgroup.Normal.conj_mem y hy (⟨h, hh⟩⁻¹ : H)
     · have : (y : G) = h * x * h⁻¹ := hyx
       simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv, this]
       group

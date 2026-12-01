@@ -167,14 +167,12 @@ theorem oddCoreIn_map {N N' : Type} [Group N] [Group N'] (Φ : N ≃* N') (B : S
       refine Subgroup.mem_inf.2 ⟨⟨z, hzB, rfl⟩, ?_⟩
       rw [mem_centralizer_singleton_iff] at hzt ⊢
       simp only [MulEquiv.coe_toMonoidHom]
-      rw [← map_mul, ← map_mul, hzt]
+      exact hzt.map Φ.toMonoidHom
     · intro hy
       obtain ⟨⟨z, hzB, rfl⟩, hzt⟩ := Subgroup.mem_inf.1 hy
       refine ⟨z, Subgroup.mem_inf.2 ⟨hzB, ?_⟩, rfl⟩
       rw [mem_centralizer_singleton_iff] at hzt ⊢
-      simp only [MulEquiv.coe_toMonoidHom] at hzt
-      rw [← map_mul, ← map_mul] at hzt
-      exact Φ.injective hzt
+      exact hzt.of_map Φ.injective
   set C : Subgroup N := B ⊓ centralizer ({t} : Set N) with hCdef
   set C' : Subgroup N' := B.map Φ.toMonoidHom ⊓ centralizer ({Φ t} : Set N') with hC'def
   let ψ : ↥C ≃* ↥C' := (Φ.subgroupMap C).trans (MulEquiv.subgroupCongr hC)
@@ -207,7 +205,7 @@ theorem kgAut_of_mulEquiv (e : T ≃* T') (h : KGAut T) : KGAut T' := by
     refine Subgroup.mem_inf.2 ⟨⟨ψ' i, hiB, rfl⟩, ?_⟩
     rw [mem_centralizer_singleton_iff] at hit ⊢
     simp only [hψdef, MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom, ht]
-    rw [← map_mul, ← map_mul, hit]
+    exact hit.map Φ.symm.toMonoidHom
   have hy : Φ.symm y' ∈ oddCoreIn B t := by
     have hmap := oddCoreIn_map Φ B t
     have htt : Φ t = t' := by rw [ht, MulEquiv.apply_symm_apply]

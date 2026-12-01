@@ -51,12 +51,12 @@ private theorem exists_orderOf_eq_four_of_projSL {S : Type} [Group S] {r f : ℕ
       !![(-1 : K), 0, 1; 0, -1, 1; 0, 0, 1] := by
     rw [Units.val_pow_eq_pow_val, hgA, pow_two]
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [A, mul_apply, Fin.sum_univ_three]
+    fin_cases i <;> fin_cases j <;> simp [A, Matrix.mul_apply, Fin.sum_univ_three]
   have h4 : g ^ 4 = 1 := by
     apply Units.ext
     rw [show g ^ 4 = (g ^ 2) ^ 2 by group, Units.val_pow_eq_pow_val, hg2, pow_two]
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three] <;> ring
+    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
   have h2 : ∀ c : K, ((g ^ 2 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) ≠ scalar (Fin 3) c := by
     intro c h
     have h02 := congrFun (congrFun h 0) 2
@@ -86,12 +86,12 @@ private theorem exists_orderOf_eq_four_of_projSU_odd {S : Type} [Group S] {r f :
       !![(-1 : K), 0, 0; 0, -1, 0; 0, 0, 1] := by
     rw [Units.val_pow_eq_pow_val, hgA, pow_two]
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [A, mul_apply, Fin.sum_univ_three]
+    fin_cases i <;> fin_cases j <;> simp [A, Matrix.mul_apply, Fin.sum_univ_three]
   have h4 : g ^ 4 = 1 := by
     apply Units.ext
     rw [show g ^ 4 = (g ^ 2) ^ 2 by group, Units.val_pow_eq_pow_val, hg2, pow_two]
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three] <;> ring
+    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
   have h2 : ∀ c : K, ((g ^ 2 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) ≠ scalar (Fin 3) c := by
     intro c h
     have h00 := congrFun (congrFun h 0) 0
@@ -105,7 +105,7 @@ private theorem exists_orderOf_eq_four_of_projSU_odd {S : Type} [Group S] {r f :
   have hunit : ((g : Matrix (Fin 3) (Fin 3) K).map hUF.bar)ᵀ * (g : Matrix (Fin 3) (Fin 3) K) = 1 := by
     rw [hgA, hmap]
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [A, mul_apply, Fin.sum_univ_three, one_apply]; ring
+    fin_cases i <;> fin_cases j <;> simp [A, Matrix.mul_apply, Fin.sum_univ_three]
   have hg : g ∈ Sec4.slPi false 3 (r ^ f) K := by
     rw [Sec4.mem_slPi_false hUF]
     exact ⟨by rw [hgA, hdet], hunit⟩
@@ -123,7 +123,7 @@ private theorem sq_charTwo {K : Type} [Field K] (h2 : (2 : K) = 0) (s : K) :
     (!![s, s + 1, 1; s + 1, s, 1; 1, 1, 1] : Matrix (Fin 3) (Fin 3) K) *
       !![s, s + 1, 1; s + 1, s, 1; 1, 1, 1] = !![0, 1, 0; 1, 0, 0; 0, 0, 1] := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
   · linear_combination (s ^ 2 + s + 1) * h2
   · linear_combination (s ^ 2 + s) * h2
   · linear_combination (s + 1) * h2
@@ -138,7 +138,7 @@ private theorem unitary_charTwo {K : Type} [Field K] (h2 : (2 : K) = 0) (s : K) 
     (!![s + 1, s, 1; s, s + 1, 1; 1, 1, 1] : Matrix (Fin 3) (Fin 3) K)ᵀ *
       !![s, s + 1, 1; s + 1, s, 1; 1, 1, 1] = 1 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, one_apply]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
   · linear_combination (s ^ 2 + s) * h2
   · linear_combination (s ^ 2 + s + 1) * h2
   · linear_combination (s + 1) * h2
@@ -149,7 +149,7 @@ private theorem unitary_charTwo {K : Type} [Field K] (h2 : (2 : K) = 0) (s : K) 
   · linear_combination (s + 1) * h2
   · linear_combination h2
 
-private theorem exists_orderOf_eq_four_of_projSU_two {S : Type} [Group S] {f : ℕ} [Fact (2 : ℕ).Prime]
+private theorem exists_orderOf_eq_four_of_projSU_two {S : Type} [Group S] {f : ℕ}
     (hf : 1 ≤ f) (φ : S ≃* CFSG.Assembly.RankThreeEven.projSU 3 2 f) :
     ∃ s : S, orderOf s = 4 := by
   let K := GaloisField 2 (2 * f)
@@ -176,7 +176,7 @@ private theorem exists_orderOf_eq_four_of_projSU_two {S : Type} [Group S] {f : �
     apply Units.ext
     rw [show g ^ 4 = (g ^ 2) ^ 2 by group, Units.val_pow_eq_pow_val, hg2, pow_two]
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
+    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
   have h2ns : ∀ c : K, ((g ^ 2 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) ≠
       scalar (Fin 3) c := by
     intro c h

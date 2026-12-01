@@ -62,11 +62,12 @@ private theorem s15_Twelve_mQuot_inf_add_rk {W : Type*} [Group W] [Finite W]
     E3.mQuot Y (Y ⊓ C) + rk ↥(Y ⊓ C) = rk ↥Y := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h := E3.card_eq_two_pow_mul (V := Y) (U := Y ⊓ C) hY inf_le_left
-  have h' := congrArg (padicValNat 2) h
-  rw [padicValNat.mul (p := 2) (a := 2 ^ E3.mQuot Y (Y ⊓ C))
+  have h' := congrArg (multiplicity 2) h
+  rw [Nat.multiplicity_mul (p := 2) (a := 2 ^ E3.mQuot Y (Y ⊓ C))
       (b := Nat.card ↥(Y ⊓ C)) (by positivity) (Nat.card_pos.ne'),
-    padicValNat.prime_pow] at h'
+    Nat.multiplicity_prime_pow] at h'
   unfold rk
+  simp only [Nat.padicValNat_def]
   exact h'.symm
 
 omit [Finite G] in

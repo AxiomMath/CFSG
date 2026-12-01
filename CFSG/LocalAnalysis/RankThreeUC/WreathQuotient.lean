@@ -124,16 +124,18 @@ theorem card_le_nine_of_surjective {A : Type*} [CommGroup A] (f : WreathThree �
 private lemma exists_abelian_normal {X : Type*} [Group X] [Group.IsSolvable X] [Nontrivial X] :
     ∃ A : Subgroup X, A.Normal ∧ A ≠ ⊥ ∧ ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := by
   classical
-  have hex : ∃ n, derivedSeries X n = ⊥ := Group.IsSolvable.solvable
-  obtain ⟨n, hn, hmin⟩ : ∃ n, derivedSeries X n = ⊥ ∧ ∀ k < n, derivedSeries X k ≠ ⊥ :=
+  have hex : ∃ n, Subgroup.derivedSeries X n = ⊥ := Group.IsSolvable.solvable
+  obtain ⟨n, hn, hmin⟩ : ∃ n, Subgroup.derivedSeries X n = ⊥ ∧
+      ∀ k < n, Subgroup.derivedSeries X k ≠ ⊥ :=
     ⟨Nat.find hex, Nat.find_spec hex, fun k hk => Nat.find_min hex hk⟩
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := by
     refine Nat.exists_eq_succ_of_ne_zero ?_
     rintro rfl
     exact top_ne_bot hn
-  refine ⟨derivedSeries X m, derivedSeries_normal X m, hmin m (Nat.lt_succ_self m), ?_⟩
+  refine ⟨Subgroup.derivedSeries X m, Subgroup.derivedSeries_normal X m,
+    hmin m (Nat.lt_succ_self m), ?_⟩
   intro x hx y hy
-  have hxy : _ ∈ derivedSeries X (m + 1) := commutator_mem_commutator hx hy
+  have hxy : _ ∈ Subgroup.derivedSeries X (m + 1) := commutator_mem_commutator hx hy
   rw [hn, mem_bot] at hxy
   exact commutatorElement_eq_one_iff_mul_comm.mp hxy
 

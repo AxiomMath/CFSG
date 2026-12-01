@@ -31,7 +31,7 @@ theorem qd32Z_mem_of_normal {N : Subgroup QD32} [N.Normal] (hN : N ≠ ⊥) : qd
   have hcent : t ∈ Subgroup.center QD32 := by
     rw [Subgroup.mem_center_iff]
     intro g
-    have h1 : g * t * g⁻¹ ∈ N := Subgroup.Normal.conj_mem inferInstance t htN g
+    have h1 : g * t * g⁻¹ ∈ N := Subgroup.Normal.conj_mem t htN g
     have h2 : g * t * g⁻¹ ≠ 1 := by
       intro h
       apply ht1'

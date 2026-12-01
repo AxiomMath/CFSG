@@ -216,7 +216,7 @@ theorem omegaBSpParamInput_holds : OmegaBSpParamInput := by
     intro u
     have h1 : (⟨x₀, hx₀H⟩ : H) * ⟨x₀, hx₀H⟩ = 1 := Subtype.ext hx₀x₀
     have h2 := congrArg (fun g => ρ g u) h1
-    simp only [map_mul, map_one, Module.End.mul_apply, Module.End.one_apply] at h2
+    simp only [map_mul, map_one, mul_apply_eq_comp, one_apply_eq_self] at h2
     exact h2
   have ha := bParam_typeA (S := matrixLinearIso s.val) s.2 hW1 y hyact
   have hrank' : finrank K (LinearMap.range (omegaInvNil (matrixLinearIso s.val))) = 2 * j + 1 := by

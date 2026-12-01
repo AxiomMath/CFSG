@@ -61,7 +61,7 @@ theorem card_le_sixteen_of_finrank_four [Finite F] (hF : Nat.card F = 2)
       rw [ha, zero_smul, add_zero] at hcy
       apply hv₀
       have key : ρ u⁻¹ (ρ u v₀) = v₀ := by
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
       rw [← key, ← hcy, hinv u hu c hc]
       exact hc
     rw [eq_one_of_ne_zero_of_card_two hF ha, one_smul] at hcy

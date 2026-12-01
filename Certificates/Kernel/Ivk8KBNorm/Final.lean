@@ -127,7 +127,7 @@ theorem cent_fact :
     rw [pkp_eq_of_val L34.ch5250_d1]
     exact ev_mem_S wordD1 (by decide)
   have hd1C : pkp L34.d1 ∈ C₁ :=
-    Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2 (by rw [← hsq, mul_assoc]), hd1S⟩
+    Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2 (by rw [← hsq]; exact (Commute.refl _).mul_right (Commute.refl _)), hd1S⟩
   have hcomm : ∀ x, x * pkp L34.d1 = pkp L34.d1 * x → x * r₁ = r₁ * x := by
     intro x hx
     rw [← hsq, ← mul_assoc, hx, mul_assoc, hx, mul_assoc]

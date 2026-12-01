@@ -25,7 +25,7 @@ theorem pi'_apply (π : E →* A7) (x : E) : pi' π x = (π x : Perm (Fin 7)) :=
 theorem mem_centA {σ y : Perm (Fin 7)} :
     y ∈ centA σ ↔ y * σ = σ * y ∧ y ∈ alternatingGroup (Fin 7) := by
   unfold centA
-  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem fixed_mem_cent (h : IsDoubleCoverA7 π z) (φ : MulAut E) {x : E}
     (hx : x ∈ fixedSubgroup E φ) : pi' π x ∈ centA (h.autPerm φ) := by

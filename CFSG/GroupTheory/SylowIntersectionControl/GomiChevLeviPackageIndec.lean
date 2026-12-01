@@ -151,7 +151,8 @@ theorem IsGomiLeviPackage.isSylowOf_inf [Finite G] (hU : IsSylowOf 2 U L)
   have hded : (pCoreOf 2 P ⊔ M) ⊓ U = pCoreOf 2 P ⊔ (U ⊓ M) := by
     rw [sup_comm (pCoreOf 2 P) (U ⊓ M), inf_comm (pCoreOf 2 P ⊔ M) U,
       sup_comm (pCoreOf 2 P) M]
-    exact (Subgroup.inf_sup_assoc_of_le (H := M) (K := U) (N := pCoreOf 2 P) hMN hRU).symm
+    exact (Subgroup.inf_sup_assoc_of_le (H := M) (K := U) (N := pCoreOf 2 P)
+      (Subgroup.coe_mul_of_left_le_normalizer_right M (pCoreOf 2 P) hMN) hRU).symm
   rw [hded] at hTsyl
   refine isSylowOf_iff.mpr ⟨inf_le_right, hU.isPGroup.to_inf_left, ?_⟩
   rw [h.relIndex_inf_eq_relIndex_sup hM]

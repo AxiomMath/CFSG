@@ -116,7 +116,7 @@ theorem centralizer_le_of_caseI_twelve (htri : ExactShapeTrichotomy) (h : Settin
     exact ⟨⟨w, hDx w.2⟩, Subgroup.mem_subgroupOf.2 (hDF w.2), rfl⟩
   have hDbr : Db ≤ centralizer ({rb} : Set (TwoSec x)) := by
     rintro _ ⟨w, rfl⟩
-    rw [mem_centralizer_singleton_iff, hιD, MonoidHom.comp_apply, hrb, QuotientGroup.mk'_apply,
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, hιD, MonoidHom.comp_apply, hrb, QuotientGroup.mk'_apply,
       ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
     congr 1
     exact Subtype.ext (hDr w w.2)

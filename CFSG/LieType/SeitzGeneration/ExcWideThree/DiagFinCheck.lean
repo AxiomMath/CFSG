@@ -135,7 +135,7 @@ theorem rfPlanes_true : rfPlaneBases.all (fun p => rfPlaneCheck p.1 p.2) = true 
   rw [rfAll_take_drop rfPlaneBases 10, rfAll_take_drop (rfPlaneBases.drop 10) 10,
     rfAll_take_drop ((rfPlaneBases.drop 10).drop 10) 10, rfPlanes_0, rfPlanes_1, rfPlanes_2,
     rfPlanes_3]
-  all_goals decide
+  decide
 
 @[expose] def rfPlaneSets : List ℕ := rfPlaneBases.map fun p => planeBits p.1 p.2
 

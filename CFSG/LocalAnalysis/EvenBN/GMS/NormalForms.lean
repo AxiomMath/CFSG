@@ -70,11 +70,13 @@ theorem natCard_subfield_le_of_pow_two_pow_eq {F : Type} [Field F] [Finite F] {e
   set S := Finset.univ.filter fun c : F => c ^ 2 ^ e = c with hSdef
   have hS : S.val ⊆ (Polynomial.X ^ 2 ^ e - Polynomial.X : Polynomial F).roots := by
     intro c hc
-    rw [Polynomial.mem_roots (FiniteField.X_pow_card_pow_sub_X_ne_zero F (by omega) one_lt_two)]
+    rw [Polynomial.mem_roots
+      (Polynomial.X_pow_sub_X_ne_zero (n := 2 ^ e) (Nat.one_lt_pow (by omega) one_lt_two))]
     have hc' : c ^ 2 ^ e = c := by simpa [hSdef] using hc
     simp [hc']
   have h := Polynomial.card_le_degree_of_subset_roots hS
-  rw [FiniteField.X_pow_card_pow_sub_X_natDegree_eq F (by omega) one_lt_two] at h
+  rw [Polynomial.natDegree_X_pow_sub_X (n := 2 ^ e)
+    (Nat.one_lt_pow (by omega : e ≠ 0) one_lt_two)] at h
   refine le_trans ?_ h
   rw [← Nat.card_eq_finsetCard]
   exact Nat.card_le_card_of_injective (fun c => ⟨c, by simpa [hSdef] using hF₀ c c.2⟩)

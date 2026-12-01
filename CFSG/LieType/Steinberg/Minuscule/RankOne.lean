@@ -57,7 +57,7 @@ theorem blockOp_one (i : Fin τ.rank) : hV.blockOp k i 1 = 1 :=
     rcases hV.wt_mem a i with h | h | h
     · rw [hV.blockOp_single_of_eq_neg_one k h]
       simp
-    · rw [hV.blockOp_single_of_eq_zero k h, Module.End.one_apply]
+    · rw [hV.blockOp_single_of_eq_zero k h, one_apply_eq_self]
     · rw [hV.blockOp_single_of_eq_one k h]
       simp
 
@@ -66,7 +66,7 @@ theorem blockOp_mul (i : Fin τ.rank) (M N : Matrix (Fin 2) (Fin 2) k) :
   ext_single fun a => by
     have hs := hV.wt_sRefl_self i a
     have hss := hV.sRefl_sRefl i a
-    rw [Module.End.mul_apply]
+    rw [mul_apply_eq_comp]
     rcases hV.wt_mem a i with h | h | h
     · rw [hV.blockOp_single_of_eq_neg_one k h, hV.blockOp_single_of_eq_neg_one k h, map_add,
         map_smul, map_smul, hV.blockOp_single_of_eq_one k (by rw [hs, h]; rfl),
@@ -112,7 +112,7 @@ theorem blockOp_upper (i : Fin τ.rank) (c : k) :
     hV.blockOp k i !![1, c; 0, 1] = 1 + c • D.rootOp k (Pi.single i 1) :=
   ext_single fun a => by
     have hs := hV.wt_sRefl_self i a
-    rw [LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply,
+    rw [LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply,
       hV.rootOp_single_apply]
     rcases hV.wt_mem a i with h | h | h
     · rw [hV.blockOp_single_of_eq_neg_one k h, ite_eq_left h]
@@ -126,7 +126,7 @@ theorem blockOp_upper (i : Fin τ.rank) (c : k) :
 theorem blockOp_lower (i : Fin τ.rank) (c : k) :
     hV.blockOp k i !![1, 0; c, 1] = 1 + c • D.rootOp k (-Pi.single i 1) :=
   ext_single fun a => by
-    rw [LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply,
+    rw [LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply,
       hV.rootOp_neg_single_apply]
     rcases hV.wt_mem a i with h | h | h
     · rw [hV.blockOp_single_of_eq_neg_one k h, ite_eq_right (by omega), smul_zero, add_zero]

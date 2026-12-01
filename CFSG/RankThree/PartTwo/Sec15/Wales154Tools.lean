@@ -318,7 +318,7 @@ theorem mem_centralizer_of_fix {R : Subgroup Γ} (hR4 : Nat.card R = 4)
 omit [Group Γ] in
 theorem eq_one_of_isPerfect {H A : Type*} [Group H] [Group A] [IsMulCommutative A]
     [hH : Group.IsPerfect H] (f : H →* A) (x : H) : f x = 1 := by
-  have h := Abelianization.commutator_subset_ker f
+  have h := Group.Abelianization.commutator_le_ker f
   rw [hH.commutator_eq_top] at h
   exact h (Subgroup.mem_top x)
 

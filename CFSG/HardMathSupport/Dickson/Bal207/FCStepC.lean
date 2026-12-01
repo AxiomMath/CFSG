@@ -145,7 +145,7 @@ theorem eq_one_of_isDiag (h : UnitaryFieldData ℓ f K) {k : ℕ} (hq : ℓ ^ f 
     rw [one_apply_eq]
     have h1 : h.bar (T i i) * T i i = 1 := by
       have h2 := congrFun (congrFun hU i) i
-      rwa [mul_apply, Finset.sum_eq_single i, transpose_apply, map_apply, one_apply_eq] at h2
+      rwa [Matrix.mul_apply, Finset.sum_eq_single i, transpose_apply, map_apply, one_apply_eq] at h2
       · intro k _ hk
         rw [transpose_apply, map_apply, hT hk, map_zero, zero_mul]
       · intro hi
@@ -164,7 +164,7 @@ theorem block_offDiag (h : UnitaryFieldData ℓ f K) {T X : Matrix (Fin n) (Fin 
   have hent : ∀ a b, (X * T * X ^ 2) a b = X a a * T a b * X b b ^ 2 := fun a b => by
     rw [mul_diag_apply (isDiag_pow hX 2), diag_mul_apply hX, pow_apply_diag hX]
   have e1 := congrFun (congrFun hc i) i
-  rw [mul_apply, mul_apply] at e1
+  rw [Matrix.mul_apply, Matrix.mul_apply] at e1
   simp only [hent] at e1
   have s1 : ∑ k, T i k * (X k k * T k i * X i i ^ 2) =
       T i i * (X i i * T i i * X i i ^ 2) + T i j * (X j j * T j i * X i i ^ 2) :=
@@ -177,13 +177,13 @@ theorem block_offDiag (h : UnitaryFieldData ℓ f K) {T X : Matrix (Fin n) (Fin 
   have hprod : T i j * T j i = 0 :=
     (mul_eq_zero.1 key).resolve_right (mul_ne_zero (mul_ne_zero hxi hxj) (sub_ne_zero.2 hxij))
   have u1 := congrFun (congrFun hU i) i
-  rw [mul_apply, one_apply_eq] at u1
+  rw [Matrix.mul_apply, one_apply_eq] at u1
   simp only [transpose_apply, map_apply] at u1
   have u1' : ∑ k, h.bar (T k i) * T k i = h.bar (T i i) * T i i + h.bar (T j i) * T j i :=
     Fintype.sum_eq_add i j hij fun k hk => by rw [(hsupp k hk).2, mul_zero]
   rw [u1'] at u1
   have u2 := congrFun (congrFun hU' i) i
-  rw [mul_apply, one_apply_eq] at u2
+  rw [Matrix.mul_apply, one_apply_eq] at u2
   simp only [transpose_apply, map_apply] at u2
   have u2' : ∑ k, T i k * h.bar (T i k) = T i i * h.bar (T i i) + T i j * h.bar (T i j) :=
     Fintype.sum_eq_add i j hij fun k hk => by rw [(hsupp k hk).1, zero_mul]
@@ -309,7 +309,7 @@ theorem eq_bot_of_full (h : UnitaryFieldData ℓ f K) {k : ℕ} (hq : ℓ ^ f + 
     (Set.toFinite _) ⟨t₀, ht₀A, ht₀1⟩
   set E : Subgroup (GL (Fin n) K) := D ⊓ Subgroup.centralizer {t} with hE
   have hmemE : ∀ {e}, e ∈ E ↔ e ∈ D ∧ e * t = t * e := fun {e} => by
-    rw [hE, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+    rw [hE, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hDc : ∀ d ∈ D, ∀ d' ∈ D, d * d' = d' * d := fun d hd d' hd' =>
     Units.ext (by
       rw [Units.val_mul, Units.val_mul]

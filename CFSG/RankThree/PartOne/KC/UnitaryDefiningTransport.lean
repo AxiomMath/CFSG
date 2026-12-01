@@ -42,12 +42,10 @@ theorem NormalPrimeComplementsTrivial.map_mulEquiv {p : ℕ} {T T' : Type*} [Gro
     simp only [Subgroup.mem_inf, hmemB, Subgroup.mem_centralizer_singleton_iff]
     constructor
     · rintro ⟨h1, h2⟩
-      refine ⟨h1, ?_⟩
-      have := congrArg φ h2
-      simpa using this
+      exact ⟨h1, h2.map φ⟩
     · rintro ⟨h1, h2⟩
-      refine ⟨h1, φ.injective ?_⟩
-      simpa using h2
+      refine ⟨h1, ?_⟩
+      simpa using h2.map φ.symm
   have hSC : S ≤ B ⊓ Subgroup.centralizer ({a} : Set (MulAut T)) := by
     intro s hs
     exact (hmemC s).mpr (hS'C ((hmemS s).mp hs))

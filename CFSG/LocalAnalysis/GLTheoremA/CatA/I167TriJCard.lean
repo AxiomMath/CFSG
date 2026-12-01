@@ -41,7 +41,9 @@ private theorem card_gt_of_type167_aux1 (r : ℕ) (hr : 4 ≤ r) : 12096 < order
 
 private theorem card_gt_of_type167_aux2 {Q : Type} [Group Q] [Finite Q] {v : ℕ}
     (hv : 18 ≤ v) (h : padicValNat 2 (Nat.card Q) = v) : 12096 < Nat.card Q := by
-  have hdvd : 2 ^ v ∣ Nat.card Q := by simpa [h] using pow_padicValNat_dvd (p := 2) (n := Nat.card Q)
+  have hdvd : 2 ^ v ∣ Nat.card Q := by
+    rw [← h, Nat.padicValNat_def]
+    exact pow_multiplicity_dvd 2 (Nat.card Q)
   have hle : 2 ^ v ≤ Nat.card Q := Nat.le_of_dvd Nat.card_pos hdvd
   have h18 : 2 ^ 18 ≤ 2 ^ v := Nat.pow_le_pow_right (by norm_num) hv
   exact lt_of_lt_of_le (by norm_num : 12096 < 2 ^ 18) (le_trans h18 hle)

@@ -19,7 +19,7 @@ theorem det_one_add_restrict_eq_one {x : Module.End F (Fin n → F)} {h : F[X]}
   · intro v
     rw [LinearMap.mem_ker]
     have := congrArg (fun g => g v) hNN
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   · intro w hw
     exact LinearMap.mem_ker.1 hw
 
@@ -46,13 +46,13 @@ theorem exists_mem_blockImage_of_commute {M : GL (Fin n) F} {x : Module.End F (F
   have hkill : ∀ k ∈ primaryFactors x, k ≠ (h : F[X]) → ∀ v ∈ primaryComponent x k,
       (β * primaryProjection x (h : F[X])) v = 0 := by
     intro k hk hkh v hv
-    rw [Module.End.mul_apply, primaryProjection_of_mem_ne hsq h.2 hk hkh hv, map_zero]
+    rw [mul_apply_eq_comp, primaryProjection_of_mem_ne hsq h.2 hk hkh hv, map_zero]
   have hdet : LinearMap.det (1 + commutantRestrict (h : F[X])
       ⟨β * primaryProjection x (h : F[X]), hβ'⟩) = 1 := by
     refine det_one_add_restrict_eq_one _ ?_
     refine LinearMap.ext fun v => Subtype.ext ?_
     have := congrArg (fun g => g (v : Fin n → F)) hββ'
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   exact exists_mem_blockImage_one_add hsq hax h (β * primaryProjection x (h : F[X])) hβ' hββ'
     hkill hdet
 
@@ -111,7 +111,7 @@ theorem exists_mem_one_add_of_blocks {M : GL (Fin n) F} {x : Module.End F (Fin n
                 _ = 0 := by rw [hPP, mul_zero]
       have h0 : (β * ∑ b ∈ S, primaryProjection x b) ((β * primaryProjection x a) v) = 0 := by
         have := congrArg (fun g => g v) hcross
-        simpa [Module.End.mul_apply] using this
+        simpa [mul_apply_eq_comp] using this
       have hmul : (↑(s * s') : Matrix (Fin n) (Fin n) F) =
           (s : Matrix (Fin n) (Fin n) F) * (s' : Matrix (Fin n) (Fin n) F) :=
         Matrix.SpecialLinearGroup.coe_mul s s'

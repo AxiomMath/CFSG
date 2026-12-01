@@ -85,7 +85,7 @@ private theorem caFAut_psi_apply {k : ℕ} {Y : Subgroup G}
 private theorem caFAut_embGL_mem_cent_iff {k : ℕ} (x : GL (BlkIdx 1 k) (ZMod 2)) :
     x ∈ Cent 1 k ↔ embGL k x ∈ Cent 1 (k + 2) := by
   rw [Cent, Cent, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff, ← embGL_jGL k]
+    Subgroup.mem_centralizer_singleton_iff, ← embGL_jGL k, commute_iff_eq, commute_iff_eq]
   constructor
   · intro h
     rw [← map_mul, ← map_mul, h]

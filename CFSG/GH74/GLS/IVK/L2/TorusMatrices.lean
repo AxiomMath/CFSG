@@ -178,7 +178,7 @@ theorem X_pow_card_sub_X_eq_list (F : Type*) [Field F] [Fintype F] :
     (X ^ Fintype.card F - X : F[X]) = (Finset.univ.toList.map fun a : F => (X - C a)).prod := by
   classical
   have hdeg : (X ^ Fintype.card F - X : F[X]).natDegree = Fintype.card F :=
-    FiniteField.X_pow_card_sub_X_natDegree_eq F Fintype.one_lt_card
+    Polynomial.natDegree_X_pow_sub_X Fintype.one_lt_card
   have hmonic : (X ^ Fintype.card F - X : F[X]).Monic := by
     apply Polynomial.monic_X_pow_sub
     rw [degree_X]

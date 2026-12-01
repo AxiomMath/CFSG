@@ -26,8 +26,8 @@ theorem normal_cyclic_le_derived_centralizer {G : Type*} [Group G]
   let action : G →* MulAut subgroup := MulAut.conjNormal
   let : IsMulCommutative (MulAut subgroup) := automorphisms_commutative subgroup
   have htrivial : (commutator G).map action = ⊥ := by
-    have hderived := map_derivedSeries_le_derivedSeries action 1
-    rw [derivedSeries_one, derivedSeries_one, commutator_eq_bot (MulAut subgroup)] at hderived
+    have hderived := Subgroup.map_derivedSeries_le_derivedSeries action 1
+    rw [Subgroup.derivedSeries_one, Subgroup.derivedSeries_one, commutator_eq_bot (MulAut subgroup)] at hderived
     exact le_antisymm hderived bot_le
   have hkernel := (Subgroup.map_eq_bot_iff _).mp htrivial
   intro element hmem

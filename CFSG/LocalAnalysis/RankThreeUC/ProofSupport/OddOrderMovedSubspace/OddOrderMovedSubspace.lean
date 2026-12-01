@@ -34,7 +34,7 @@ private lemma pow_sub_one_apply (t : W ≃ₗ[F] W) (i : ℕ) (x : W) :
       dd t (∑ j ∈ Finset.range i, ((t.toLinearMap) ^ j) x) := by
   have h := mul_geom_sum (t.toLinearMap) i
   have := congrArg (fun f : W →ₗ[F] W => f x) h
-  simpa [LinearMap.sub_apply, LinearMap.sum_apply, Module.End.mul_apply,
+  simpa [LinearMap.sub_apply, LinearMap.sum_apply, mul_apply_eq_comp,
     Module.End.one_eq_id] using this.symm
 
 omit [FiniteDimensional F W] in
@@ -60,7 +60,7 @@ theorem complementary {r : ℕ} (_hr : Odd r) (hrF : (r : F) ≠ 0) (t : W ≃�
       induction i with
       | zero => simp
       | succ n ih =>
-        rw [pow_succ', Module.End.mul_apply, ih]
+        rw [pow_succ', mul_apply_eq_comp, ih]
         have h3 := LinearMap.mem_ker.mp hxC
         have h4 : t (t w) - t w = t w - w := by simpa [sub_eq_zero] using h3
         show t (t w - w) = t w - w
@@ -72,7 +72,7 @@ theorem complementary {r : ℕ} (_hr : Odd r) (hrF : (r : F) ≠ 0) (t : W ≃�
       rw [Nat.cast_smul_eq_nsmul]
     have h0 : S (dd t w) = 0 := by
       have := congrArg (fun f : W →ₗ[F] W => f w) h1
-      simpa [Module.End.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     rw [h0] at hSx
     exact (smul_eq_zero.mp hSx.symm).resolve_left hrF
   · rw [codisjoint_iff, eq_top_iff]
@@ -85,7 +85,7 @@ theorem complementary {r : ℕ} (_hr : Odd r) (hrF : (r : F) ≠ 0) (t : W ≃�
     · refine Submodule.smul_mem _ _ ?_
       rw [LinearMap.mem_ker]
       have := congrArg (fun f : W →ₗ[F] W => f x) h2
-      simpa [Module.End.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     · refine Submodule.smul_mem _ _ ?_
       have : (r : F) • x - S x = ∑ i ∈ Finset.range r, (x - (T ^ i) x) := by
         rw [hS, LinearMap.sum_apply, Finset.sum_sub_distrib]
@@ -119,13 +119,13 @@ theorem diff_inverse_injective_on_moved {r : ℕ} (hr : Odd r) (hrF : (r : F) �
     | succ n ih =>
       have : t ^ (2 * (n + 1)) = t ^ (2 * n) * (t * t) := by
         rw [show 2 * (n + 1) = 2 * n + 1 + 1 by ring, pow_succ, pow_succ, mul_assoc]
-      rw [this, LinearEquiv.mul_apply, LinearEquiv.mul_apply, h2, ih]
+      rw [this, mul_apply_eq_comp, mul_apply_eq_comp, h2, ih]
   obtain ⟨k, hk'⟩ := hr
   have htz : t z = z := by
     have h := hk k
     have : t ^ r = t * t ^ (2 * k) := by rw [hk', pow_succ']
     have h5 : (t ^ r) z = z := by rw [ht]; rfl
-    rw [this, LinearEquiv.mul_apply, h] at h5
+    rw [this, mul_apply_eq_comp, h] at h5
     exact h5
   have hzC : z ∈ fixed t := by
     rw [LinearMap.mem_ker]

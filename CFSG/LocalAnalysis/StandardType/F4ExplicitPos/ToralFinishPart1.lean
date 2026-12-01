@@ -38,8 +38,10 @@ theorem mem_kernelWeylGroup_one_F4 {w : WeylGroup Tag.F4} :
       kernelWeylGroup (1 : Multiplicative (Fin Tag.F4.rank → ℤ) →* Unit) := by
     rw [Subgroup.closure_le]
     rintro _ ⟨i, rfl⟩
-    exact Subgroup.subset_closure ⟨1, i, ⟨isRoot_single Tag.F4 i, rfl⟩, by group⟩
-  rw [(coxeterSystem Tag.F4).subgroup_closure_range_simple] at hle
+    refine Subgroup.subset_closure ⟨1, i, ?_, by group⟩
+    rw [one_smul]
+    exact ⟨isRoot_single Tag.F4 i, rfl⟩
+  rw [(coxeterSystem Tag.F4).subgroupClosure_range_simple] at hle
   exact hle (Subgroup.mem_top w)
 
 theorem weylQuotientHom_pow_eq_one_F4

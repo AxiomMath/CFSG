@@ -47,8 +47,8 @@ theorem card_le_of_codes {W : Type} [CommGroup W] (C : Coding W) {A : Subgroup (
 theorem padicValNat_lt_two {n : ℕ} (h0 : n ≠ 0) (h2 : n ≤ 2) : padicValNat 2 n < 2 := by
   interval_cases n
   · exact absurd rfl h0
-  · simp
-  · simp
+  · rw [Nat.padicValNat_def]; norm_num
+  · rw [Nat.padicValNat_def]; norm_num
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} [IsMulCommutative ↥V]
 

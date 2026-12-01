@@ -64,29 +64,29 @@ theorem gWordG_mem_commutator
     (e3 : Even (letterCount 3 w)) (e4 : Even (letterCount 4 w)) :
     gWordG K w ∈ commutator (reeFixed ReeTag.F4 K 0) := by
   have hker : ∀ x : reeFixed ReeTag.F4 K 0, x ∈ commutator (reeFixed ReeTag.F4 K 0) ↔
-      (Abelianization.of x) = 1 := fun x => by
-    rw [← MonoidHom.mem_ker, Abelianization.ker_of]
-  have ha : Abelianization.of (g0 K) = 1 := (hker _).1 h0
-  have hb2 : Abelianization.of (g1 K) ^ 2 = 1 := by rw [← map_pow]; exact (hker _).1 h1
-  have hc2 : Abelianization.of (z1 K) ^ 2 = 1 := by rw [← map_pow]; exact (hker _).1 h2
-  have hd2 : Abelianization.of (z2 K) ^ 2 = 1 := by rw [← map_pow]; exact (hker _).1 h3
-  have hbi : (Abelianization.of (g1 K))⁻¹ = Abelianization.of (g1 K) :=
+      (Group.Abelianization.of x) = 1 := fun x => by
+    rw [← MonoidHom.mem_ker, Group.Abelianization.ker_of]
+  have ha : Group.Abelianization.of (g0 K) = 1 := (hker _).1 h0
+  have hb2 : Group.Abelianization.of (g1 K) ^ 2 = 1 := by rw [← map_pow]; exact (hker _).1 h1
+  have hc2 : Group.Abelianization.of (z1 K) ^ 2 = 1 := by rw [← map_pow]; exact (hker _).1 h2
+  have hd2 : Group.Abelianization.of (z2 K) ^ 2 = 1 := by rw [← map_pow]; exact (hker _).1 h3
+  have hbi : (Group.Abelianization.of (g1 K))⁻¹ = Group.Abelianization.of (g1 K) :=
     inv_eq_of_mul_eq_one_right (by rwa [← sq])
-  have hci : (Abelianization.of (z1 K))⁻¹ = Abelianization.of (z1 K) :=
+  have hci : (Group.Abelianization.of (z1 K))⁻¹ = Group.Abelianization.of (z1 K) :=
     inv_eq_of_mul_eq_one_right (by rwa [← sq])
-  have hdi : (Abelianization.of (z2 K))⁻¹ = Abelianization.of (z2 K) :=
+  have hdi : (Group.Abelianization.of (z2 K))⁻¹ = Group.Abelianization.of (z2 K) :=
     inv_eq_of_mul_eq_one_right (by rwa [← sq])
-  have hlet : ∀ l : ℤ, GoodLetter l → Abelianization.of (gEltG K l) =
-      Abelianization.of (g1 K) ^ (if l.natAbs = 2 then 1 else 0) *
-        Abelianization.of (z1 K) ^ (if l.natAbs = 3 then 1 else 0) *
-        Abelianization.of (z2 K) ^ (if l.natAbs = 4 then 1 else 0) := by
+  have hlet : ∀ l : ℤ, GoodLetter l → Group.Abelianization.of (gEltG K l) =
+      Group.Abelianization.of (g1 K) ^ (if l.natAbs = 2 then 1 else 0) *
+        Group.Abelianization.of (z1 K) ^ (if l.natAbs = 3 then 1 else 0) *
+        Group.Abelianization.of (z2 K) ^ (if l.natAbs = 4 then 1 else 0) := by
     intro l ⟨hl0, hl4⟩
     have : l = -4 ∨ l = -3 ∨ l = -2 ∨ l = -1 ∨ l = 1 ∨ l = 2 ∨ l = 3 ∨ l = 4 := by omega
     rcases this with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
       simp [gEltG, genG, ha, hbi, hci, hdi]
-  have hword : ∀ w : List ℤ, (∀ l ∈ w, GoodLetter l) → Abelianization.of (gWordG K w) =
-      Abelianization.of (g1 K) ^ letterCount 2 w * Abelianization.of (z1 K) ^ letterCount 3 w *
-        Abelianization.of (z2 K) ^ letterCount 4 w := by
+  have hword : ∀ w : List ℤ, (∀ l ∈ w, GoodLetter l) → Group.Abelianization.of (gWordG K w) =
+      Group.Abelianization.of (g1 K) ^ letterCount 2 w * Group.Abelianization.of (z1 K) ^ letterCount 3 w *
+        Group.Abelianization.of (z2 K) ^ letterCount 4 w := by
     intro w
     induction w with
     | nil => intro _; simp [gWordG_nil, letterCount_nil]

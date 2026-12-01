@@ -345,13 +345,13 @@ theorem entrywise_mul (σ : K ≃+* K) (g h : Module.End K (LargeEvenChevModule 
       LargeEvenEntrywise A K σ (map_zero σ) g * LargeEvenEntrywise A K σ (map_zero σ) h := by
   apply end_ext_basis
   intro b
-  simp only [Module.End.mul_apply, entrywise_single_one, entrywise_mapRange]
+  simp only [mul_apply_eq_comp, entrywise_single_one, entrywise_mapRange]
 
 theorem entrywise_one (σ : K ≃+* K) :
     LargeEvenEntrywise A K σ (map_zero σ) (1 : Module.End K (LargeEvenChevModule A K)) = 1 := by
   apply end_ext_basis
   intro b
-  simp only [Module.End.one_apply, entrywise_single_one, Finsupp.mapRange_single, map_one]
+  simp only [one_apply_eq_self, entrywise_single_one, Finsupp.mapRange_single, map_one]
 
 @[expose] noncomputable def entrywiseHom (σ : K ≃+* K) :
     Module.End K (LargeEvenChevModule A K) →* Module.End K (LargeEvenChevModule A K) where

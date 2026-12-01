@@ -217,7 +217,7 @@ theorem prod_lastSigns (hr : 2 ≤ r) {i : Fin r} (h : ¬i.val + 1 < r) :
     intro j
     simp only [lastSigns, Fin.ext_iff]
     split_ifs <;> simp_all
-    all_goals omega
+    omega
   rw [Finset.prod_congr rfl fun j _ => hsplit j, Finset.prod_mul_distrib, Finset.prod_ite_eq',
     Finset.prod_ite_eq']
   simp
@@ -382,7 +382,7 @@ theorem exists_weyl_apply_eq (hr : 3 ≤ r) {α β : Fin r → ℤ} (hα : α �
   obtain ⟨w₁, hw₁, h₁⟩ := exists_weyl_apply_base hr hα
   obtain ⟨w₂, hw₂, h₂⟩ := exists_weyl_apply_base hr hβ
   refine ⟨w₂ * w₁⁻¹, mul_mem hw₂ (inv_mem hw₁), ?_⟩
-  rw [LinearEquiv.mul_apply, ← h₁, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply, h₂]
+  rw [mul_apply_eq_comp, ← h₁, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply, h₂]
 
 end Transitive
 
@@ -581,7 +581,7 @@ theorem inversionSet_simpleRefl_mul (hr : 2 ≤ r) {w : (Fin r → ℤ) ≃ₗ[�
     rw [LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply]
   refine ⟨Set.ext fun β => ?_, hi, by rw [hwβ₀, neg_neg]; exact hαpos⟩
   simp only [inversionSet, Set.mem_sdiff, Set.mem_ofPred_eq, Set.mem_singleton_iff,
-    LinearEquiv.mul_apply]
+    mul_apply_eq_comp]
   constructor
   · rintro ⟨hβ, hs⟩
     have hγ : w β ∈ roots r := apply_mem_roots hw (posRoots_subset_roots hβ)
@@ -649,7 +649,7 @@ theorem bijOn_simpleRefl (hr : 2 ≤ r) (i : Fin r) :
     Set.BijOn (simpleRefl r i) (posRoots r \ {simpleRoot r i}) (posRoots r \ {simpleRoot r i}) := by
   have hαpos := simpleRoot_mem_posRoots hr i
   have hinvol : ∀ x, simpleRefl r i (simpleRefl r i x) = x := fun x => by
-    rw [← LinearEquiv.mul_apply, simpleRefl_mul_self hr]
+    rw [← mul_apply_eq_comp, simpleRefl_mul_self hr]
     rfl
   have hmaps : Set.MapsTo (simpleRefl r i) (posRoots r \ {simpleRoot r i})
       (posRoots r \ {simpleRoot r i}) := by

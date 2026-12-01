@@ -106,7 +106,7 @@ theorem fam_split_exists_hom
   have hσι : ∀ c : SL(ν, ↥K), Matrix.SpecialLinearGroup.map σQ.toRingHom (ι c) = ι c := by
     intro c
     ext i j
-    simp only [ι, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+    simp only [ι, Matrix.SpecialLinearGroup.map_apply_coe, 
       Matrix.map_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
     exact (mem_fixSubfield σQ).1 (c i j).2
   have hιrange : ∀ Y : SL(ν, L), Matrix.SpecialLinearGroup.map σQ.toRingHom Y = Y →
@@ -114,7 +114,7 @@ theorem fam_split_exists_hom
     intro Y hY
     refine exists_map_eq_of_forall_mem_range K.subtype_injective Y fun i j => ?_
     have := congrArg (fun Z : SL(ν, L) => (Z : Matrix (Fin ν) (Fin ν) L) i j) hY
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, 
       Matrix.map_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom] at this
     exact ⟨⟨_, (mem_fixSubfield σQ).2 this⟩, rfl⟩
   let θ : SL(ν, ↥K) →* ModGL τ L := (MulAut.conj z).toMonoidHom.comp (ψ.comp ι)

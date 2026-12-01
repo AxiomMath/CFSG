@@ -250,7 +250,7 @@ private theorem l10su2_phi_eigen {F : Type} [Field F] [Finite F] [CharP F 2] {f 
       ζ • natRep (Unitary.SU (unitaryInvolution F 2 f) n) t
         ((A : Matrix (Fin n) (Fin n) F) *ᵥ fun i => φ (v i)) := by
     rw [hyt]
-    simp only [map_mul, Module.End.mul_apply]
+    simp only [map_mul, mul_apply_eq_comp]
     rw [hzW (natRep (Unitary.SU (unitaryInvolution F 2 f) n) t
         ((A : Matrix (Fin n) (Fin n) F) *ᵥ fun i => φ (v i))), map_smul, hrW _ htBv_mem]
   have hstruct_w : natRep (Unitary.SU (unitaryInvolution F 2 f) n) (y t)
@@ -258,7 +258,7 @@ private theorem l10su2_phi_eigen {F : Type} [Field F] [Finite F] [CharP F 2] {f 
       ζ • natRep (Unitary.SU (unitaryInvolution F 2 f) n) t
         ((A : Matrix (Fin n) (Fin n) F) *ᵥ fun i => φ (w i)) := by
     rw [hyt]
-    simp only [map_mul, Module.End.mul_apply]
+    simp only [map_mul, mul_apply_eq_comp]
     rw [hzW (natRep (Unitary.SU (unitaryInvolution F 2 f) n) t
         ((A : Matrix (Fin n) (Fin n) F) *ᵥ fun i => φ (w i))), map_smul, hrW _ htBw_mem]
   have hsemi_v : natRep (Unitary.SU (unitaryInvolution F 2 f) n) (y t)

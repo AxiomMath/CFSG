@@ -11,6 +11,7 @@ namespace CFSG.RankThree.PartOne.LyFive
 open CFSG.Sporadic.Ly CFSG.Sporadic.LySchreier CFSG.Sporadic.LySchreier.Native
   CFSG.Sporadic.Ly.Native CFSG.Sporadic.He.Native Matrix
 open CFSG.Sporadic.Th (allIn_eq_true)
+open Certificates.certificate3085 (lySeed)
 
 theorem conjTree_parts' {root : Array ℕ} {gens : Array (Array ℕ × Array ℕ)}
     {T : Array (Array ℕ) × Array ℕ × Array ℕ} (h : conjTreeOK root gens T = true) :
@@ -35,52 +36,52 @@ theorem conjTree_parts' {root : Array ℕ} {gens : Array (Array ℕ × Array ℕ
     rw [← e1, ← e2, he]
 
 theorem conj_witness'
-    {t : J} (ht : t ∈ stabU) {root : Array ℕ}
-    (hroot : mat7 root = restr7 t) {T : Array (Array ℕ) × Array ℕ × Array ℕ}
+    {t : J lySeed} (ht : t ∈ stabU lySeed) {root : Array ℕ}
+    (hroot : mat7 root = restr7 lySeed t) {T : Array (Array ℕ) × Array ℕ × Array ℕ}
     (hT : conjTreeOK root (hGenPairs asArr) T = true) :
-    ∀ k < T.1.size, ∃ h ∈ lyH, mat7 (T.1[k]!) = restr7 (h * t * h⁻¹) := by
+    ∀ k < T.1.size, ∃ h ∈ lyH lySeed, mat7 (T.1[k]!) = restr7 lySeed (h * t * h⁻¹) := by
   obtain ⟨h0, -, hstep, -⟩ := conjTree_parts' hT
   intro k
   induction k using Nat.strong_induction_on with
   | _ k ih =>
     intro hk
     rcases Nat.eq_zero_or_pos k with rfl | hpos
-    · refine ⟨1, lyH.one_mem, ?_⟩
+    · refine ⟨1, (lyH lySeed).one_mem, ?_⟩
       rw [h0, hroot]
       simp
     · obtain ⟨hp, hl, he⟩ := hstep k hpos hk
       rw [hGenPairs_size] at hl
       obtain ⟨h, hH, hhm⟩ := ih _ hp (by omega)
-      obtain ⟨m1, m2⟩ := mat7_hGenPair hl
-      refine ⟨aStar (T.2.2[k]! + 2) * h, lyH.mul_mem (aStar_mem_lyH (by omega)) hH, ?_⟩
+      obtain ⟨m1, m2⟩ := mat7_hGenPair lySeed hl
+      refine ⟨aStar lySeed (T.2.2[k]! + 2) * h, (lyH lySeed).mul_mem (aStar_mem_lyH lySeed (by omega)) hH, ?_⟩
       rw [← he, mat7_mul7, mat7_mul7, m1, m2, hhm]
-      have hS1 := aStar_mem_stabU (j := T.2.2[k]! + 2) (by omega) (by omega)
-      have hS2 : h * t * h⁻¹ ∈ stabU :=
-        stabU.mul_mem (stabU.mul_mem (lyH_le_stabU hH) ht) (stabU.inv_mem (lyH_le_stabU hH))
-      have e1 := rho7.map_mul ⟨_, hS1⟩ ⟨_, hS2⟩
-      have e2 := rho7.map_mul (⟨_, hS1⟩ * ⟨_, hS2⟩) ⟨_, stabU.inv_mem hS1⟩
-      simp only [rho7_apply] at e1 e2
+      have hS1 := aStar_mem_stabU lySeed (j := T.2.2[k]! + 2) (by omega) (by omega)
+      have hS2 : h * t * h⁻¹ ∈ stabU lySeed :=
+        (stabU lySeed).mul_mem ((stabU lySeed).mul_mem (lyH_le_stabU lySeed hH) ht) ((stabU lySeed).inv_mem (lyH_le_stabU lySeed hH))
+      have e1 := (rho7 lySeed).map_mul ⟨_, hS1⟩ ⟨_, hS2⟩
+      have e2 := (rho7 lySeed).map_mul (⟨_, hS1⟩ * ⟨_, hS2⟩) ⟨_, (stabU lySeed).inv_mem hS1⟩
+      simp only [rho7_apply lySeed] at e1 e2
       rw [← e1, ← e2]
-      refine congrArg restr7 ?_
+      refine congrArg (restr7 lySeed) ?_
       simp only [Subgroup.coe_mul]
       group
 
 theorem card_conj_class_ge'
-    {t : J} (ht : t ∈ lyH) {root : Array ℕ}
-    (hroot : mat7 root = restr7 t) {T : Array (Array ℕ) × Array ℕ × Array ℕ}
+    {t : J lySeed} (ht : t ∈ lyH lySeed) {root : Array ℕ}
+    (hroot : mat7 root = restr7 lySeed t) {T : Array (Array ℕ) × Array ℕ × Array ℕ}
     (hT : conjTreeOK root (hGenPairs asArr) T = true) :
-    T.1.size ≤ Nat.card (MulAction.orbit (ConjAct lyH) (⟨t, ht⟩ : lyH)) := by
+    T.1.size ≤ Nat.card (MulAction.orbit (ConjAct (lyH lySeed)) (⟨t, ht⟩ : lyH lySeed)) := by
   obtain ⟨-, hred, -, hidx⟩ := conjTree_parts' hT
-  have hw := conj_witness' (lyH_le_stabU ht) hroot hT
+  have hw := conj_witness' (lyH_le_stabU lySeed ht) hroot hT
   choose! hk hkH hkm using hw
-  let φ : Fin T.1.size → MulAction.orbit (ConjAct lyH) (⟨t, ht⟩ : lyH) := fun k =>
-    ⟨⟨hk k * t * (hk k)⁻¹, lyH.mul_mem (lyH.mul_mem (hkH k k.2) ht) (lyH.inv_mem (hkH k k.2))⟩,
+  let φ : Fin T.1.size → MulAction.orbit (ConjAct (lyH lySeed)) (⟨t, ht⟩ : lyH lySeed) := fun k =>
+    ⟨⟨hk k * t * (hk k)⁻¹, (lyH lySeed).mul_mem ((lyH lySeed).mul_mem (hkH k k.2) ht) ((lyH lySeed).inv_mem (hkH k k.2))⟩,
       ⟨ConjAct.toConjAct ⟨hk k, hkH k k.2⟩, by
         apply Subtype.ext
         simp [ConjAct.smul_def]⟩⟩
   have hφ : Function.Injective φ := by
     intro k k' h
-    have e := congrArg (fun x => restr7 ((x : lyH) : J)) (congrArg Subtype.val h)
+    have e := congrArg (fun x => restr7 lySeed ((x : lyH lySeed) : J lySeed)) (congrArg Subtype.val h)
     simp only [φ] at e
     rw [← hkm k k.2, ← hkm k' k'.2] at e
     apply Fin.ext
@@ -92,14 +93,14 @@ theorem card_conj_class_ge'
   simpa using this
 
 theorem card_centralizer_lyH_le
-    {t : J} (ht : t ∈ lyH) {root : Array ℕ}
-    (hroot : mat7 root = restr7 t) {T : Array (Array ℕ) × Array ℕ × Array ℕ}
+    {t : J lySeed} (ht : t ∈ lyH lySeed) {root : Array ℕ}
+    (hroot : mat7 root = restr7 lySeed t) {T : Array (Array ℕ) × Array ℕ × Array ℕ}
     (hT : conjTreeOK root (hGenPairs asArr) T = true) {N : ℕ} (hN : N ≤ T.1.size) :
-    Nat.card (Subgroup.centralizer ({t} : Set J) ⊓ lyH : Subgroup J) * N ≤ 5859000000 := by
+    Nat.card (Subgroup.centralizer ({t} : Set (J lySeed)) ⊓ lyH lySeed : Subgroup (J lySeed)) * N ≤ 5859000000 := by
   have hc := card_conj_class_ge' ht hroot hT
-  have h1 := card_centralizer_mul_le (⟨t, ht⟩ : lyH) (hN.trans hc)
-  rw [← card_centralizer_inf_eq lyH t ht] at h1
-  have hcard : Nat.card lyH = 5859000000 := seven_space_centralizer_bound.2.1
+  have h1 := card_centralizer_mul_le (⟨t, ht⟩ : lyH lySeed) (hN.trans hc)
+  rw [← card_centralizer_inf_eq (lyH lySeed) t ht] at h1
+  have hcard : Nat.card (lyH lySeed) = 5859000000 := seven_space_centralizer_bound.2.1
   rwa [hcard] at h1
 
 theorem foldl_insert_contains (pts : Array (Array ℕ)) (n : ℕ) (y : Array ℕ) :
@@ -127,44 +128,44 @@ theorem conjClosedOK_spec {gens : Array (Array ℕ × Array ℕ)}
   have h2 := h1 gens[j]! (by rw [getElem!_pos gens j hj]; exact Array.getElem_mem hj)
   exact foldl_insert_contains T.1 T.1.size _ h2
 
-theorem restr7_mul {a b : J}
-    (ha : a ∈ stabU) (hb : b ∈ stabU) : restr7 (a * b) = restr7 a * restr7 b :=
-  rho7.map_mul ⟨a, ha⟩ ⟨b, hb⟩
+theorem restr7_mul {a b : J lySeed}
+    (ha : a ∈ stabU lySeed) (hb : b ∈ stabU lySeed) : restr7 lySeed (a * b) = restr7 lySeed a * restr7 lySeed b :=
+  (rho7 lySeed).map_mul ⟨a, ha⟩ ⟨b, hb⟩
 
 theorem restr7_eq_one_imp
-    {g : J} (hg : g ∈ lyH) (h1 : restr7 g = 1) : g = 1 := by
+    {g : J lySeed} (hg : g ∈ lyH lySeed) (h1 : restr7 lySeed g = 1) : g = 1 := by
   obtain ⟨-, -, -, hinj, -⟩ := (seven_space_centralizer_bound : _)
   apply hinj g hg
   intro v hv
   obtain ⟨x, rfl⟩ := LinearMap.mem_range.mp hv
-  rw [Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, mem_stabU.1 (lyH_le_stabU hg),
+  rw [Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, (mem_stabU lySeed).1 (lyH_le_stabU lySeed hg),
     ← Matrix.mulVec_mulVec, h1, Matrix.one_mulVec]
 
 theorem restr7_inj_lyH
-    {u u' : J} (hu : u ∈ lyH) (hu' : u' ∈ lyH)
-    (h : restr7 u = restr7 u') : u = u' := by
-  have hS := lyH_le_stabU hu
-  have hS' := lyH_le_stabU hu'
-  have hinv : u'⁻¹ ∈ lyH := lyH.inv_mem hu'
-  have hm : u'⁻¹ * u ∈ lyH := lyH.mul_mem hinv hu
-  have hr : restr7 (u'⁻¹ * u) = 1 := by
-    have e1 : restr7 (u'⁻¹ * u) = restr7 u'⁻¹ * restr7 u := restr7_mul (lyH_le_stabU hinv) hS
-    have e2 : restr7 (u'⁻¹ * u') = restr7 u'⁻¹ * restr7 u' := restr7_mul (lyH_le_stabU hinv) hS'
-    rw [e1, h, ← e2, inv_mul_cancel, restr7_one]
+    {u u' : J lySeed} (hu : u ∈ lyH lySeed) (hu' : u' ∈ lyH lySeed)
+    (h : restr7 lySeed u = restr7 lySeed u') : u = u' := by
+  have hS := lyH_le_stabU lySeed hu
+  have hS' := lyH_le_stabU lySeed hu'
+  have hinv : u'⁻¹ ∈ lyH lySeed := (lyH lySeed).inv_mem hu'
+  have hm : u'⁻¹ * u ∈ lyH lySeed := (lyH lySeed).mul_mem hinv hu
+  have hr : restr7 lySeed (u'⁻¹ * u) = 1 := by
+    have e1 : restr7 lySeed (u'⁻¹ * u) = restr7 lySeed u'⁻¹ * restr7 lySeed u := restr7_mul (lyH_le_stabU lySeed hinv) hS
+    have e2 : restr7 lySeed (u'⁻¹ * u') = restr7 lySeed u'⁻¹ * restr7 lySeed u' := restr7_mul (lyH_le_stabU lySeed hinv) hS'
+    rw [e1, h, ← e2, inv_mul_cancel, restr7_one lySeed]
   have := restr7_eq_one_imp hm hr
   exact (inv_mul_eq_one.mp this).symm
 
 theorem mem_tree_conj
-    {t : J} (ht : t ∈ lyH) {root : Array ℕ}
-    (hroot : mat7 root = restr7 t) {T : Array (Array ℕ) × Array ℕ × Array ℕ}
+    {t : J lySeed} (ht : t ∈ lyH lySeed) {root : Array ℕ}
+    (hroot : mat7 root = restr7 lySeed t) {T : Array (Array ℕ) × Array ℕ × Array ℕ}
     (hT : conjTreeOK root (hGenPairs asArr) T = true) (hpos : 0 < T.1.size)
     (hcl : conjClosedOK (hGenPairs asArr) T = true) :
-    ∀ h ∈ lyH, ∃ k < T.1.size, mat7 (T.1[k]!) = restr7 (h * t * h⁻¹) := by
+    ∀ h ∈ lyH lySeed, ∃ k < T.1.size, mat7 (T.1[k]!) = restr7 lySeed (h * t * h⁻¹) := by
   obtain ⟨h0, -, -, -⟩ := conjTree_parts' hT
   have hspec := conjClosedOK_spec hcl
-  have key : ∀ h ∈ lyH, ∀ M : Matrix (Fin 7) (Fin 7) (ZMod 5),
+  have key : ∀ h ∈ lyH lySeed, ∀ M : Matrix (Fin 7) (Fin 7) (ZMod 5),
       (∃ k < T.1.size, mat7 (T.1[k]!) = M) →
-        ∃ k < T.1.size, mat7 (T.1[k]!) = restr7 h * M * restr7 h⁻¹ := by
+        ∃ k < T.1.size, mat7 (T.1[k]!) = restr7 lySeed h * M * restr7 lySeed h⁻¹ := by
     intro h hh
     induction hh using Subgroup.closure_induction with
     | mem g hg =>
@@ -173,32 +174,32 @@ theorem mem_tree_conj
       have hj' : j - 2 < 5 := by omega
       obtain ⟨k', hk', hk'e⟩ := hspec k hk (j - 2) (by rw [hGenPairs_size]; exact hj')
       refine ⟨k', hk', ?_⟩
-      obtain ⟨m1, m2⟩ := mat7_hGenPair hj'
+      obtain ⟨m1, m2⟩ := mat7_hGenPair lySeed hj'
       rw [hk'e, mat7_mul7, mat7_mul7, m1, m2, show j - 2 + 2 = j by omega]
     | one =>
       intro M hM
-      rw [restr7_one, inv_one, restr7_one, Matrix.one_mul, Matrix.mul_one]
+      rw [restr7_one lySeed, inv_one, restr7_one lySeed, Matrix.one_mul, Matrix.mul_one]
       exact hM
     | mul g1 g2 hg1 hg2 ih1 ih2 =>
       rintro M hM
       obtain ⟨k, hk, hke⟩ := ih2 M hM
       obtain ⟨k', hk', hk'e⟩ := ih1 _ ⟨k, hk, hke⟩
       refine ⟨k', hk', ?_⟩
-      have hg1' : g1 ∈ lyH := hg1
-      have hg2' : g2 ∈ lyH := hg2
-      rw [hk'e, _root_.mul_inv_rev, restr7_mul (lyH_le_stabU hg1') (lyH_le_stabU hg2'),
-        restr7_mul (lyH_le_stabU (lyH.inv_mem hg2')) (lyH_le_stabU (lyH.inv_mem hg1'))]
+      have hg1' : g1 ∈ lyH lySeed := hg1
+      have hg2' : g2 ∈ lyH lySeed := hg2
+      rw [hk'e, _root_.mul_inv_rev, restr7_mul (lyH_le_stabU lySeed hg1') (lyH_le_stabU lySeed hg2'),
+        restr7_mul (lyH_le_stabU lySeed ((lyH lySeed).inv_mem hg2')) (lyH_le_stabU lySeed ((lyH lySeed).inv_mem hg1'))]
       simp only [Matrix.mul_assoc]
     | inv g hg ih =>
-      have hg' : g ∈ lyH := hg
+      have hg' : g ∈ lyH lySeed := hg
       have hpow : ∀ n : ℕ, ∀ M : Matrix (Fin 7) (Fin 7) (ZMod 5),
           (∃ k < T.1.size, mat7 (T.1[k]!) = M) →
-            ∃ k < T.1.size, mat7 (T.1[k]!) = restr7 (g ^ n) * M * restr7 (g ^ n)⁻¹ := by
+            ∃ k < T.1.size, mat7 (T.1[k]!) = restr7 lySeed (g ^ n) * M * restr7 lySeed (g ^ n)⁻¹ := by
         intro n
         induction n with
         | zero =>
           intro M hM
-          rw [pow_zero, restr7_one, inv_one, restr7_one, Matrix.one_mul, Matrix.mul_one]
+          rw [pow_zero, restr7_one lySeed, inv_one, restr7_one lySeed, Matrix.one_mul, Matrix.mul_one]
           exact hM
         | succ n ihn =>
           intro M hM
@@ -206,8 +207,8 @@ theorem mem_tree_conj
           obtain ⟨k', hk', hk'e⟩ := ih _ ⟨k, hk, hke⟩
           refine ⟨k', hk', ?_⟩
           rw [hk'e, pow_succ', _root_.mul_inv_rev,
-            restr7_mul (lyH_le_stabU hg') (lyH_le_stabU (lyH.pow_mem hg' n)),
-            restr7_mul (lyH_le_stabU (lyH.inv_mem (lyH.pow_mem hg' n))) (lyH_le_stabU (lyH.inv_mem hg'))]
+            restr7_mul (lyH_le_stabU lySeed hg') (lyH_le_stabU lySeed ((lyH lySeed).pow_mem hg' n)),
+            restr7_mul (lyH_le_stabU lySeed ((lyH lySeed).inv_mem ((lyH lySeed).pow_mem hg' n))) (lyH_le_stabU lySeed ((lyH lySeed).inv_mem hg'))]
           simp only [Matrix.mul_assoc]
       have hinv : g⁻¹ = g ^ (orderOf g - 1) := by
         rw [inv_eq_iff_mul_eq_one, ← pow_succ', Nat.sub_add_cancel (orderOf_pos g),
@@ -218,47 +219,47 @@ theorem mem_tree_conj
   intro h hh
   obtain ⟨k, hk, hke⟩ := key h hh (mat7 root) ⟨0, hpos, by rw [h0]⟩
   refine ⟨k, hk, ?_⟩
-  rw [hke, hroot, restr7_mul (lyH_le_stabU (lyH.mul_mem hh ht)) (lyH_le_stabU (lyH.inv_mem hh)),
-    restr7_mul (lyH_le_stabU hh) (lyH_le_stabU ht)]
+  rw [hke, hroot, restr7_mul (lyH_le_stabU lySeed ((lyH lySeed).mul_mem hh ht)) (lyH_le_stabU lySeed ((lyH lySeed).inv_mem hh)),
+    restr7_mul (lyH_le_stabU lySeed hh) (lyH_le_stabU lySeed ht)]
 
 theorem orbit_card_le_of_closed
-    {t : J} (ht : t ∈ lyH) {root : Array ℕ}
-    (hroot : mat7 root = restr7 t) {T : Array (Array ℕ) × Array ℕ × Array ℕ}
+    {t : J lySeed} (ht : t ∈ lyH lySeed) {root : Array ℕ}
+    (hroot : mat7 root = restr7 lySeed t) {T : Array (Array ℕ) × Array ℕ × Array ℕ}
     (hT : conjTreeOK root (hGenPairs asArr) T = true) (hpos : 0 < T.1.size)
     (hcl : conjClosedOK (hGenPairs asArr) T = true) :
-    Nat.card (MulAction.orbit (ConjAct lyH) (⟨t, ht⟩ : lyH)) ≤ T.1.size := by
+    Nat.card (MulAction.orbit (ConjAct (lyH lySeed)) (⟨t, ht⟩ : lyH lySeed)) ≤ T.1.size := by
   have hmem := mem_tree_conj ht hroot hT hpos hcl
-  have hex : ∀ y : MulAction.orbit (ConjAct lyH) (⟨t, ht⟩ : lyH),
-      ∃ k : Fin T.1.size, mat7 (T.1[k.val]!) = restr7 (((y : lyH) : lyH) : J) := by
+  have hex : ∀ y : MulAction.orbit (ConjAct (lyH lySeed)) (⟨t, ht⟩ : lyH lySeed),
+      ∃ k : Fin T.1.size, mat7 (T.1[k.val]!) = restr7 lySeed (((y : lyH lySeed) : lyH lySeed) : J lySeed) := by
     intro y
     obtain ⟨c, hc⟩ := y.2
-    have hy : ((y : lyH) : J) = (ConjAct.ofConjAct c : lyH) * t * ((ConjAct.ofConjAct c : lyH) : J)⁻¹ := by
+    have hy : ((y : lyH lySeed) : J lySeed) = (ConjAct.ofConjAct c : lyH lySeed) * t * ((ConjAct.ofConjAct c : lyH lySeed) : J lySeed)⁻¹ := by
       rw [← hc]
       simp [ConjAct.smul_def]
-    obtain ⟨k, hk, hke⟩ := hmem (ConjAct.ofConjAct c : lyH) (ConjAct.ofConjAct c).2
+    obtain ⟨k, hk, hke⟩ := hmem (ConjAct.ofConjAct c : lyH lySeed) (ConjAct.ofConjAct c).2
     exact ⟨⟨k, hk⟩, by rw [hy]; exact hke⟩
   choose φ hφ using hex
   have hinj : Function.Injective φ := by
     intro y y' h
     apply Subtype.ext
     apply Subtype.ext
-    apply restr7_inj_lyH (y : lyH).2 (y' : lyH).2
+    apply restr7_inj_lyH (y : lyH lySeed).2 (y' : lyH lySeed).2
     rw [← hφ y, ← hφ y', h]
   have := Nat.card_le_card_of_injective φ hinj
   simpa using this
 
 theorem card_centralizer_lyH_ge
-    {t : J} (ht : t ∈ lyH) {root : Array ℕ}
-    (hroot : mat7 root = restr7 t) {T : Array (Array ℕ) × Array ℕ × Array ℕ}
+    {t : J lySeed} (ht : t ∈ lyH lySeed) {root : Array ℕ}
+    (hroot : mat7 root = restr7 lySeed t) {T : Array (Array ℕ) × Array ℕ × Array ℕ}
     (hT : conjTreeOK root (hGenPairs asArr) T = true) (hpos : 0 < T.1.size)
     (hcl : conjClosedOK (hGenPairs asArr) T = true) :
-    5859000000 ≤ Nat.card (Subgroup.centralizer ({t} : Set J) ⊓ lyH : Subgroup J) * T.1.size := by
+    5859000000 ≤ Nat.card (Subgroup.centralizer ({t} : Set (J lySeed)) ⊓ lyH lySeed : Subgroup (J lySeed)) * T.1.size := by
   have hc := orbit_card_le_of_closed ht hroot hT hpos hcl
-  have h := Nat.card_congr (MulAction.orbitProdStabilizerEquivGroup (ConjAct lyH)
-    (⟨t, ht⟩ : lyH))
+  have h := Nat.card_congr (MulAction.orbitProdStabilizerEquivGroup (ConjAct (lyH lySeed))
+    (⟨t, ht⟩ : lyH lySeed))
   rw [Nat.card_prod, Nat.card_congr ConjAct.toConjAct.symm.toEquiv, card_stabilizer_conjAct'] at h
-  rw [← card_centralizer_inf_eq lyH t ht] at h
-  have hcard : Nat.card lyH = 5859000000 := seven_space_centralizer_bound.2.1
+  rw [← card_centralizer_inf_eq (lyH lySeed) t ht] at h
+  have hcard : Nat.card (lyH lySeed) = 5859000000 := seven_space_centralizer_bound.2.1
   rw [hcard] at h
   rw [← h, mul_comm]
   exact Nat.mul_le_mul_left _ hc
@@ -269,15 +270,15 @@ section Point
 attribute [local instance] lyXAction
 
 theorem stab_zero_eq :
-    MulAction.stabilizer J (0 : Fin 8835156) = lyH := by
+    MulAction.stabilizer (J lySeed) (0 : Fin 8835156) = lyH lySeed := by
   rw [(seven_space_centralizer_bound).1]
   ext g
   rw [MulAction.mem_stabilizer_iff, Subgroup.mem_comap, MulAction.mem_stabilizer_iff]
   rfl
 
 theorem conj_mem_lyH
-    (w τ : J) (d : Fin 8835156) (hτ : lyAct τ 0 = d)
-    (hw : lyAct w d = d) : τ⁻¹ * w * τ ∈ lyH := by
+    (w τ : J lySeed) (d : Fin 8835156) (hτ : lyAct τ 0 = d)
+    (hw : lyAct w d = d) : τ⁻¹ * w * τ ∈ lyH lySeed := by
   rw [(seven_space_centralizer_bound).1, Subgroup.mem_comap, MulAction.mem_stabilizer_iff]
   show lyAct (τ⁻¹ * w * τ) 0 = 0
   have hinv : lyAct τ⁻¹ d = 0 := by
@@ -285,11 +286,11 @@ theorem conj_mem_lyH
   rw [map_mul, map_mul, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hτ, hw, hinv]
 
 theorem card_centralizer_stab_mul_le
-    (w τ : J) (d : Fin 8835156) (hτ : lyAct τ 0 = d)
-    (hw : lyAct w d = d) {root : Array ℕ} (hroot : mat7 root = restr7 (τ⁻¹ * w * τ))
+    (w τ : J lySeed) (d : Fin 8835156) (hτ : lyAct τ 0 = d)
+    (hw : lyAct w d = d) {root : Array ℕ} (hroot : mat7 root = restr7 lySeed (τ⁻¹ * w * τ))
     {T : Array (Array ℕ) × Array ℕ × Array ℕ}
     (hT : conjTreeOK root (hGenPairs asArr) T = true) {N : ℕ} (hN : N ≤ T.1.size) :
-    Nat.card (Subgroup.centralizer ({w} : Set J) ⊓ MulAction.stabilizer J d : Subgroup J) * N ≤
+    Nat.card (Subgroup.centralizer ({w} : Set (J lySeed)) ⊓ MulAction.stabilizer (J lySeed) d : Subgroup (J lySeed)) * N ≤
       5859000000 := by
   have hτ' : τ • (0 : Fin 8835156) = d := hτ
   have hle := card_inf_stabilizer_le_of_conj w τ d 0 hτ'
@@ -298,12 +299,12 @@ theorem card_centralizer_stab_mul_le
   exact (Nat.mul_le_mul_right N hle).trans h2
 
 theorem card_centralizer_stab_eq
-    (w τ : J) (d : Fin 8835156) (hτ : lyAct τ 0 = d)
-    (hw : lyAct w d = d) {root : Array ℕ} (hroot : mat7 root = restr7 (τ⁻¹ * w * τ))
+    (w τ : J lySeed) (d : Fin 8835156) (hτ : lyAct τ 0 = d)
+    (hw : lyAct w d = d) {root : Array ℕ} (hroot : mat7 root = restr7 lySeed (τ⁻¹ * w * τ))
     {T : Array (Array ℕ) × Array ℕ × Array ℕ}
     (hT : conjTreeOK root (hGenPairs asArr) T = true) (hpos : 0 < T.1.size)
     (hcl : conjClosedOK (hGenPairs asArr) T = true) :
-    Nat.card (Subgroup.centralizer ({w} : Set J) ⊓ MulAction.stabilizer J d : Subgroup J) *
+    Nat.card (Subgroup.centralizer ({w} : Set (J lySeed)) ⊓ MulAction.stabilizer (J lySeed) d : Subgroup (J lySeed)) *
       T.1.size = 5859000000 := by
   have hτ' : τ • (0 : Fin 8835156) = d := hτ
   have heq := card_inf_stabilizer_eq_of_conj w τ d 0 hτ'

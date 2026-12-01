@@ -8,6 +8,7 @@ public import CFSG.GroupTheory.ClosurePairInvert
 public import Mathlib.Tactic.Group
 public import TauCeti.Algebra.Group.Subgroup.ZPowers
 public import TauCeti.Algebra.Group.Subgroup.ModularLaw
+public import TauCeti.Algebra.Group.Subgroup.Pointwise
 public import TauCeti.GroupTheory.SemidirectProduct
 
 public section
@@ -467,7 +468,7 @@ private theorem C_le_normalizer_W (D : Fs81CentData X) :
     exact D.C_conj_commSet_mem_W c hc q hq
   change w ∈ Subgroup.closure (fs81CommSet D.Q D.σ) ⊔ Subgroup.zpowers D.t₀ at hw
   obtain ⟨a, ha, z, hz, rfl⟩ :=
-    (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left D.Z_le_normalizer_Ws).mp hw
+    (Subgroup.mem_sup_of_right_le_normalizer_left D.Z_le_normalizer_Ws).mp hw
   have haW : c * a * c⁻¹ ∈ D.W := by
     have h := hcomap ha
     change (MulAut.conj c) a ∈ D.W at h
@@ -485,7 +486,7 @@ private theorem mem_M (D : Fs81CentData X) {x : X} (hxH : x ∈ D.H)
   intro w hw
   change w ∈ Subgroup.closure (fs81CommSet D.Q D.σ) ⊔ Subgroup.zpowers D.t₀ at hw
   obtain ⟨a, ha, z, hz, rfl⟩ :=
-    (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left D.Z_le_normalizer_Ws).mp hw
+    (Subgroup.mem_sup_of_right_le_normalizer_left D.Z_le_normalizer_Ws).mp hw
   have haZ : ⁅x, a⁆ ∈ D.Z :=
     commutatorElement_mem_closure_of_central D.zcentral D.Ws_subset_H hxH hxWs a ha
   have hz1 : ⁅x, z⁆ = 1 := by
@@ -658,7 +659,7 @@ private theorem K_le_normalizer_T0 (D : Fs81CentData X) :
   intro x hxK y hy
   change y ∈ D.Q ⊔ D.S at hy
   obtain ⟨q, hq, s, hs, rfl⟩ :=
-    (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left
+    (Subgroup.mem_sup_of_right_le_normalizer_left
       (D.hSH.trans D.hHnorm)).mp hy
   have hq' : x * q * x⁻¹ ∈ D.Q :=
     (Subgroup.mem_normalizer_iff.mp (D.hHnorm (D.hKH hxK)) q).mp hq
@@ -673,7 +674,7 @@ private theorem P_le_normalizer_T0 (D : Fs81CentData X) :
   intro x hxP y hy
   change y ∈ D.Q ⊔ D.S at hy
   obtain ⟨q, hq, s, hs, rfl⟩ :=
-    (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left
+    (Subgroup.mem_sup_of_right_le_normalizer_left
       (D.hSH.trans D.hHnorm)).mp hy
   have hq' : x * q * x⁻¹ ∈ D.Q :=
     (Subgroup.mem_normalizer_iff.mp (D.hHnorm (D.hPH hxP)) q).mp hq
@@ -702,7 +703,7 @@ private theorem P_le_normalizer_T (D : Fs81CentData X) :
 private theorem T_isSolvable [Finite X] (D : Fs81CentData X)
     (hT2 : IsPGroup 2 D.T) : Group.IsSolvable ↥D.T := by
   have : Group.IsNilpotent ↥D.T := IsPGroup.isNilpotent hT2
-  exact IsNilpotent.to_isSolvable
+  exact Group.IsNilpotent.to_isSolvable
 
 private theorem b_zpow_eq_one_of_mem_N (D : Fs81CentData X)
     (hN2 : IsPGroup 2 D.N) {m : ℤ} (hmN : D.b ^ m ∈ D.N) : D.b ^ m = 1 := by
@@ -808,10 +809,10 @@ private theorem fpf [Finite X] (D : Fs81CentData X)
     D.hlast (t * n) ⟨ht'H, ht'Y⟩ ht'Q ht'Ws
   have ht'sup' : t * n ∈ D.T0 ⊔ D.K := ht'sup
   obtain ⟨x, hxT0, κ, hκK, hxκ⟩ :=
-    (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left hKnormT0).mp ht'sup'
+    (Subgroup.mem_sup_of_right_le_normalizer_left hKnormT0).mp ht'sup'
   have hxN : x ∈ D.N := D.Q_sup_S_le_N hxT0
   have hκN : κ ∈ D.N := by
-    have hκ : κ = x⁻¹ * (t * n) := by rw [hxκ]; group
+    have hκ : κ = x⁻¹ * (t * n) := by rw [← hxκ]; group
     rw [hκ]
     exact D.N.mul_mem (D.N.inv_mem hxN) ht'N
   have hκbot : κ ∈ (⊥ : Subgroup X) := by
@@ -819,7 +820,7 @@ private theorem fpf [Finite X] (D : Fs81CentData X)
     exact ⟨hκN, hκK⟩
   have hκ1 : κ = 1 := Subgroup.mem_bot.mp hκbot
   have ht'T0 : t * n ∈ D.T0 := by
-    rw [hxκ, hκ1, mul_one]
+    rw [← hxκ, hκ1, mul_one]
     exact hxT0
   have htT0 : t ∈ D.T0 := by
     have h : t = (t * n) * n⁻¹ := by group
@@ -855,8 +856,8 @@ private theorem decomp (D : Fs81CentData X)
       (fun w hw => D.M_commutator_W m hm w (D.Ws_subset_W hw))
   have hmSup' : m ∈ D.T0 ⊔ D.K := hmSup
   obtain ⟨x, hxT0, κ, hκK, hxκ⟩ :=
-    (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left hKnormT0).mp hmSup'
-  refine ⟨x, ?_, κ, hκK, hxκ⟩
+    (Subgroup.mem_sup_of_right_le_normalizer_left hKnormT0).mp hmSup'
+  refine ⟨x, ?_, κ, hκK, hxκ.symm⟩
   rwa [hT0eqN] at hxT0
 
 private theorem centralizer_b_le (D : Fs81CentData X)

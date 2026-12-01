@@ -114,7 +114,7 @@ private theorem alt8_ct_three :
     Equiv.Perm.Disjoint.mul_left (Equiv.Perm.disjoint_swap_swap (by decide))
       (Equiv.Perm.disjoint_swap_swap (by decide))
   rw [hd.cycleType_mul, alt8_ct_two, alt8_ct_swap (by decide : (4 : Fin 8) ≠ 5)]
-  all_goals rfl
+  rfl
 
 private theorem alt8_ct_four :
     (Equiv.swap (0 : Fin 8) 1 * Equiv.swap 2 3 * Equiv.swap 4 5 * Equiv.swap 6 7).cycleType =
@@ -126,7 +126,7 @@ private theorem alt8_ct_four :
         (Equiv.Perm.disjoint_swap_swap (by decide)))
       (Equiv.Perm.disjoint_swap_swap (by decide))
   rw [hd.cycleType_mul, alt8_ct_three, alt8_ct_swap (by decide : (6 : Fin 8) ≠ 7)]
-  all_goals rfl
+  rfl
 
 private theorem alt8_std_one : ∃ π₀ g₀ : Equiv.Perm (Fin 8),
     π₀.cycleType = Multiset.replicate 1 2 ∧ Equiv.Perm.sign g₀ = 1 ∧ g₀ * π₀ = π₀ * g₀ ∧

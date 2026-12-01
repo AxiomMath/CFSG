@@ -308,8 +308,7 @@ theorem centralizer_T : Subgroup.centralizer (D.T : Set G) = D.C := by
     · exact h2.symm
 
 theorem mem_C_iff {g : G} : g ∈ D.C ↔ g * D.x = D.x * g ∧ g * D.z = D.z * g := by
-  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
+  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem C_le_N : D.C ≤ D.N := inf_le_left
 

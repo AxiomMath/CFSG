@@ -211,8 +211,8 @@ theorem exists_bilin_dual_action [FiniteDimensional K V] (hB : B.IsAlt) {W₁ W�
     intro y hy
     refine Subtype.ext (hpair _ y.2 fun v hv => ?_)
     have h1 := hspec y (((gp : LinearMap.GeneralLinearGroup K W₁) : Module.End K W₁) ⟨v, hv⟩)
-    rw [hy, Submodule.coe_zero, map_zero, LinearMap.zero_apply, hθapp, ← Module.End.mul_apply,
-      ← Units.val_mul, inv_mul_cancel, Units.val_one, Module.End.one_apply] at h1
+    rw [hy, Submodule.coe_zero, map_zero, LinearMap.zero_apply, hθapp, ← mul_apply_eq_comp,
+      ← Units.val_mul, inv_mul_cancel, Units.val_one, one_apply_eq_self] at h1
     exact h1.symm
   obtain ⟨gmapE, hgmapE⟩ := (⟨LinearEquiv.ofInjectiveEndo gmap hgmapinj, rfl⟩ :
     ∃ x : W₂ ≃ₗ[K] W₂, x = LinearEquiv.ofInjectiveEndo gmap hgmapinj)
@@ -221,8 +221,8 @@ theorem exists_bilin_dual_action [FiniteDimensional K V] (hB : B.IsAlt) {W₁ W�
       LinearMap.GeneralLinearGroup K W₂) : Module.End K W₂) y = gmap y := by
     rw [hgmapE]
     rfl
-  rw [hy, ← LinearMap.IsAlt.neg hB, hspec, hθapp, ← Module.End.mul_apply, ← Units.val_mul,
-    inv_mul_cancel, Units.val_one, Module.End.one_apply, LinearMap.IsAlt.neg hB]
+  rw [hy, ← LinearMap.IsAlt.neg hB, hspec, hθapp, ← mul_apply_eq_comp, ← Units.val_mul,
+    inv_mul_cancel, Units.val_one, one_apply_eq_self, LinearMap.IsAlt.neg hB]
 
 theorem exists_bilin_paired_equiv [FiniteDimensional K V] (h2 : (2 : K) ≠ 0) (hB : B.IsAlt)
     (hBnd : B.Nondegenerate) {A : LinearMap.GeneralLinearGroup K V} {l : K} (hl0 : l ≠ 0)

@@ -158,8 +158,6 @@ end Items
 
 section Certified
 
-set_option linter.unusedSectionVars false
-
 variable {G : Type} [Group G] [Finite G]
 
 theorem Standing.false_of_A_two (hS : Standing G) (q : PrimePower)
@@ -324,7 +322,6 @@ theorem Standing.false_of_A_three (hS : Standing G) (q : PrimePower)
   by_cases h3 : q.p = 3
   · set F := GaloisField q.p q.exponent
     have := Fintype.ofFinite F
-    have := Fintype.ofFinite nineBase
     have hF : Fintype.card F = 3 := by
       rw [← Nat.card_eq_fintype_card, GaloisField.card _ _ hf, h3, he1]
       norm_num

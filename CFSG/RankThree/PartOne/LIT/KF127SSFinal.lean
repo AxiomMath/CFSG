@@ -258,7 +258,7 @@ theorem flag_consequences {Γ Λ : Subgroup (V ≃ₗ[ZMod p] V)} (hp : 3 ≤ p)
     have hcomm := flag_comm hp Γ Λ hΛΓ v hnorm hfix hO _ _ le_rfl hvD hD hD
       (trGroup_le Γ hrT) hrf hl
     have h1 := DFunLike.congr_fun hcomm x
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hr x, hr (l x), map_add, map_smul] at h1
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hr x, hr (l x), map_add, map_smul] at h1
     exact add_left_cancel h1
   refine ⟨?_, fun hlw x => ?_⟩
   · obtain ⟨u, huW, hun⟩ := exists_notMem_span_of_finrank_two hd hw hw0
@@ -362,7 +362,7 @@ theorem ss_final {p : ℕ} [Fact p.Prime] (hp : 5 ≤ p) {V : Type*} [AddCommGro
   have h1 := hfixD a ha _ (hsub b hb x)
   have h2 := hfixD b hb _ (hsub a ha x)
   rw [map_sub] at h1 h2
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   calc a (b x) = (a (b x) - a x) + a x := by abel
     _ = (b x - x) + a x := by rw [h1]
     _ = (a x - x) + b x := by abel

@@ -94,7 +94,7 @@ theorem normal_two_fixes {N : Subgroup ↥HM} [N.Normal] (hN : IsPGroup 2 N) (s 
   intro n
   obtain ⟨h, hh⟩ := HM_trans s0 s
   have hk : h⁻¹ * (n : ↥HM) * h ∈ N := by
-    have := Subgroup.Normal.conj_mem inferInstance (n : ↥HM) n.2 h⁻¹
+    have := (inferInstance : N.Normal).conj_mem (n : ↥HM) n.2 h⁻¹
     simpa using this
   have hkfix : (h⁻¹ * (n : ↥HM) * h) • s0 = s0 := hfix0 ⟨_, hk⟩
   rw [← hh]

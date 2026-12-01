@@ -273,7 +273,7 @@ theorem omPlusAut_graph_swapGL {n : ℕ} {F : Type} [Field F] [Finite F] [CharP 
   have hrr : r * r = 1 := by
     apply LinearEquiv.ext
     intro v
-    rw [LinearEquiv.mul_apply, hr]
+    rw [mul_apply_eq_comp, hr]
     exact swapIso_swapIso n F i₀ v
   have hRR : R * R = 1 := by
     apply (omPlusAutGlLin (Fin n ⊕ Fin n) F).injective
@@ -293,7 +293,7 @@ theorem omPlusAut_graph_swapGL {n : ℕ} {F : Type} [Field F] [Finite F] [CharP 
     rw [map_mul, map_mul, omPlusAutGlLin_spinMatrix, hRr, omPlusAutGlLin_spinMatrix]
     apply LinearEquiv.ext
     intro v
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hr]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hr]
     exact (spinAction_graphSpin i₀ g v).symm
   exact ⟨R, hAeq, hRg, hRinv⟩
 

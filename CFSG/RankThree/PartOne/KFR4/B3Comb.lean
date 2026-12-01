@@ -149,8 +149,8 @@ theorem reflLin_single (ρ : Root) (k : Fin 3) :
 theorem reflLin_single_eq (ρ : Root) (k : Fin 3) :
     reflLin p ρ (Pi.single k 1) = ((ρ.sgn k : ℤ) : ZMod p) • Pi.single (ρ.perm k) 1 := by
   rw [reflLin_single]
-  cases ρ <;> fin_cases k <;> (funext j; fin_cases j <;> simp [Root.vecp, Root.corp, Root.vec,
-    Root.cor, Root.perm, Root.sgn, Equiv.swap_apply_def]; try norm_num)
+  cases ρ <;> fin_cases k <;> funext j <;> fin_cases j <;> simp [Root.vecp, Root.corp, Root.vec,
+    Root.cor, Root.perm, Root.sgn, Equiv.swap_apply_def] <;> norm_num
 
 instance [NeZero p] : Finite (Vec p ≃ₗ[ZMod p] Vec p) :=
   Finite.of_injective (fun g : Vec p ≃ₗ[ZMod p] Vec p => (g : Vec p → Vec p))
@@ -186,7 +186,7 @@ variable (p : ℕ)
       · right; rw [h, h']; ring
       · right; rw [h, h']; ring
       · left; rw [h, h']; ring
-    · rw [LinearEquiv.mul_apply, hg', map_smul, hg, smul_smul]
+    · rw [mul_apply_eq_comp, hg', map_smul, hg, smul_smul]
       rfl
   one_mem' := ⟨1, fun _ => 1, fun _ => Or.inl rfl, fun k => by simp⟩
   inv_mem' := by
@@ -256,7 +256,7 @@ variable (p : ℕ)
     obtain ⟨a', b'⟩ := hg' k
     refine ⟨?_, ?_⟩
     · obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 a'
-      rw [LinearEquiv.mul_apply, ← hc, map_smul]
+      rw [mul_apply_eq_comp, ← hc, map_smul]
       exact Submodule.smul_mem _ _ a
     · obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 b
       show g'.symm (g.symm _) ∈ _
@@ -268,7 +268,7 @@ variable (p : ℕ)
 @[expose] def cubGroup : Subgroup (Vec p ≃ₗ[ZMod p] Vec p) where
   carrier := {g | ∀ x : Vec p, g x 0 * g x 1 * g x 2 = x 0 * x 1 * x 2}
   mul_mem' := fun {g g'} hg hg' x => by
-    rw [LinearEquiv.mul_apply, hg, hg']
+    rw [mul_apply_eq_comp, hg, hg']
   one_mem' := fun x => rfl
   inv_mem' := fun {g} hg x => by
     have := hg (g.symm x)

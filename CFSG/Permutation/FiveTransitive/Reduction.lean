@@ -31,7 +31,7 @@ theorem isMultiplyPretransitive_range_toPermHom
   apply Function.Embedding.ext
   intro i
   have hgi := DFunLike.congr_fun hg i
-  simpa [Function.Embedding.smul_apply, Subgroup.smul_def,
+  simpa [smul_apply, Subgroup.smul_def,
     Equiv.Perm.smul_def, MulAction.toPermHom_apply, MulAction.toPerm_apply] using hgi
 
 theorem card_range_toPermHom

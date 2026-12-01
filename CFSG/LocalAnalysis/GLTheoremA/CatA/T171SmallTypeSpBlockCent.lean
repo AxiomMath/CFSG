@@ -60,8 +60,8 @@ private theorem coe_restrictLinearEquiv_pow (g : V ≃ₗ[ZMod 2] V) {P : Submod
   induction k generalizing x with
   | zero => rfl
   | succ k ih =>
-      rw [pow_succ, LinearEquiv.mul_apply, ih, coe_restrictLinearEquiv, pow_succ,
-        LinearEquiv.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp, ih, coe_restrictLinearEquiv, pow_succ,
+        mul_apply_eq_comp]
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem maps_plane_of_mem_centralizer
@@ -82,7 +82,7 @@ theorem maps_plane_of_mem_centralizer
   refine mem_comSp.mpr ⟨(g : V ≃ₗ[ZMod 2] V) v, ?_⟩
   rw [map_sub]
   have h := congrArg (fun z : V ≃ₗ[ZMod 2] V => z v) hgVcomm
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h
+  rw [mul_apply_eq_comp, mul_apply_eq_comp] at h
   rw [h]
 
 theorem exists_zpow_mul_mem_pointwiseStab
@@ -123,7 +123,7 @@ theorem exists_zpow_mul_mem_pointwiseStab
     | zero => intro p hp; simpa using hp
     | succ j ih =>
         intro p hp
-        rw [pow_succ', LinearEquiv.mul_apply]
+        rw [pow_succ', mul_apply_eq_comp]
         exact hyP _ (ih p hp)
 
   have hgcomm : g * y = y * g := Subgroup.mem_centralizer_singleton_iff.mp hg
@@ -138,7 +138,7 @@ theorem exists_zpow_mul_mem_pointwiseStab
     refine mem_comSp.mpr ⟨(g : V ≃ₗ[ZMod 2] V) v, ?_⟩
     rw [map_sub]
     have h := congrArg (fun z : V ≃ₗ[ZMod 2] V => z v) hgVcomm
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at h
     rw [h]
   have hginvP : ∀ p ∈ P, (g : V ≃ₗ[ZMod 2] V)⁻¹ p ∈ P := by
     have hginv : g⁻¹ ∈ Subgroup.centralizer ({y} : Set ↥(linIsometryGroup B)) :=
@@ -155,7 +155,7 @@ theorem exists_zpow_mul_mem_pointwiseStab
     refine mem_comSp.mpr ⟨(g : V ≃ₗ[ZMod 2] V)⁻¹ v, ?_⟩
     rw [map_sub]
     have h := congrArg (fun z : V ≃ₗ[ZMod 2] V => z v) hginvVcomm
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at h
     rw [h]
   let yP : P ≃ₗ[ZMod 2] P := restrictLinearEquiv (y : V ≃ₗ[ZMod 2] V) hyP
   let gP : P ≃ₗ[ZMod 2] P := restrictLinearEquiv (g : V ≃ₗ[ZMod 2] V) hgP
@@ -186,7 +186,7 @@ theorem exists_zpow_mul_mem_pointwiseStab
     apply LinearEquiv.ext
     intro x
     apply Subtype.ext
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, coe_restrictLinearEquiv,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, coe_restrictLinearEquiv,
       coe_restrictLinearEquiv, coe_restrictLinearEquiv, coe_restrictLinearEquiv]
     exact congrArg (fun z : V ≃ₗ[ZMod 2] V => z (x : V)) hgVcomm
   obtain ⟨k, hk3, hyPk⟩ := linearEquiv_centralizer_zpowers_nat hP2 hyP3 hyP1 hgPcomm
@@ -210,8 +210,8 @@ theorem exists_zpow_mul_mem_pointwiseStab
       ((g : V ≃ₗ[ZMod 2] V) * ((y : V ≃ₗ[ZMod 2] V) ^ k)⁻¹) p = p := by
     intro p hp
     have hq : (((y : V ≃ₗ[ZMod 2] V) ^ k)⁻¹) p ∈ P := hy_inv_pow_maps k p hp
-    rw [LinearEquiv.mul_apply, hg_apply ⟨_, hq⟩]
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+    rw [mul_apply_eq_comp, hg_apply ⟨_, hq⟩]
+    rw [← mul_apply_eq_comp, mul_inv_cancel]
     rfl
   let dH : ↥(linIsometryGroup B) := g * (y ^ k)⁻¹
   have hdD : dH ∈ pointwiseStab (linIsometryGroup B) P := by
@@ -263,7 +263,7 @@ theorem centralizer_eq_zpowers_sup_pointwiseStab
     | zero => intro p hp; simpa using hp
     | succ j ih =>
         intro p hp
-        rw [pow_succ', LinearEquiv.mul_apply]
+        rw [pow_succ', mul_apply_eq_comp]
         exact hyP _ (ih p hp)
   have hD_le : pointwiseStab (linIsometryGroup B) P ≤
       Subgroup.centralizer ({y} : Set ↥(linIsometryGroup B)) := by
@@ -290,7 +290,7 @@ theorem centralizer_eq_zpowers_sup_pointwiseStab
         (y : V ≃ₗ[ZMod 2] V) (p : V) := hdfix _ (hyP p p.2)
     calc ((d : V ≃ₗ[ZMod 2] V) * (y : V ≃ₗ[ZMod 2] V)) v
         = (d : V ≃ₗ[ZMod 2] V) ((y : V ≃ₗ[ZMod 2] V) ((p : V) + (q : V))) := by
-          rw [LinearEquiv.mul_apply, hpq]
+          rw [mul_apply_eq_comp, hpq]
       _ = (d : V ≃ₗ[ZMod 2] V) ((y : V ≃ₗ[ZMod 2] V) (p : V) +
             (y : V ≃ₗ[ZMod 2] V) (q : V)) := by rw [map_add]
       _ = (y : V ≃ₗ[ZMod 2] V) (p : V) + (d : V ≃ₗ[ZMod 2] V) (q : V) := by
@@ -298,7 +298,7 @@ theorem centralizer_eq_zpowers_sup_pointwiseStab
       _ = (y : V ≃ₗ[ZMod 2] V) ((d : V ≃ₗ[ZMod 2] V) ((p : V) + (q : V))) := by
           rw [map_add, hdp, map_add, hdqf]
       _ = ((y : V ≃ₗ[ZMod 2] V) * (d : V ≃ₗ[ZMod 2] V)) v := by
-          rw [LinearEquiv.mul_apply, hpq]
+          rw [mul_apply_eq_comp, hpq]
   have h_factor : ∀ g : ↥(linIsometryGroup B),
       g ∈ Subgroup.centralizer ({y} : Set ↥(linIsometryGroup B)) →
       ∃ k : ℕ, k < 3 ∧ ∃ d ∈ pointwiseStab (linIsometryGroup B) P,

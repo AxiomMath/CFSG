@@ -24,15 +24,15 @@ theorem cSideFacts_inv_classes :
   have hC : WeakHyp C Q := WeakHyp.of_cIrreducible hE hI
   have : Finite C := hC.finite
   have : Finite Q := hC.finite_Q
-  let : Module (ZMod 2) (Additive (Abelianization Q)) :=
+  let : Module (ZMod 2) (Additive (Group.Abelianization Q)) :=
     CFSG.GroupTheory.extraspecialQuotientModule hC.isExtraspecialPGroup
-  have : Finite (Additive (Abelianization Q)) := by
+  have : Finite (Additive (Group.Abelianization Q)) := by
     change Finite (Q ⧸ _root_.commutator Q)
     infer_instance
   obtain ⟨S⟩ := hC.nonempty_setup
   let q := extraspecialQuadForm hC.isExtraspecialPGroup
   obtain ⟨O, hcover, hdisj, hinv, htrans, h0, h1⟩ := (S.model hC).orbits
-  have hq : ∀ c : C, ∀ v : Additive (Abelianization Q), q (conjLinEquiv hQn c v) = q v := by
+  have hq : ∀ c : C, ∀ v : Additive (Group.Abelianization Q), q (conjLinEquiv hQn c v) = q v := by
     intro c v
     exact TauCeti.QuadraticMap.mem_orthogonalGroup_iff.1
       (conjLinEquiv_mem hC.isExtraspecialPGroup hQn c) v

@@ -82,13 +82,14 @@ theorem center_inf_commutator_le {L H : Subgroup Y} (hodd : Odd H.index) (hHL : 
     have hc : g₀ * z ^ k = z ^ k * g₀ :=
       Subgroup.mem_center_iff.mp ((Subgroup.center Y).pow_mem hzZ k) g₀
     rw [mul_assoc, ← hc, inv_mul_cancel_left]
-  have h1 : MonoidHom.transfer (Abelianization.of : ↥H →* Abelianization ↥H) z = 1 :=
-    Abelianization.commutator_subset_ker _ hzC
+  have h1 : MonoidHom.transfer (Group.Abelianization.of : ↥H →* Group.Abelianization ↥H) z = 1 := by
+    exact Group.Abelianization.commutator_le_ker
+      (MonoidHom.transfer (Group.Abelianization.of : ↥H →* Group.Abelianization ↥H)) hzC
   rw [MonoidHom.transfer_eq_pow _ z hkey] at h1
   have h2 : z ^ H.index ∈ ⁅H, H⁆ := by
     rw [← H.map_subtype_commutator]
     refine ⟨⟨z ^ H.index, MonoidHom.transfer_eq_pow_aux z hkey⟩, ?_, rfl⟩
-    rw [← Abelianization.ker_of]
+    rw [← Group.Abelianization.ker_of]
     exact h1
   have h3 : z ^ H.index ∈ L := hHL h2
   obtain ⟨k, hk⟩ := hZ2 ⟨z, hzZ⟩

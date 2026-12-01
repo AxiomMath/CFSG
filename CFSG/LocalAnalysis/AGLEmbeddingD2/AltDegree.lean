@@ -22,13 +22,13 @@ theorem map_centralizer_singleton_mulEquiv {G H : Type*} [Group G] [Group H] (e 
   ext y
   constructor
   · rintro ⟨x, hx, rfl⟩
-    have hx' := Subgroup.mem_centralizer_singleton_iff.mp hx
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (by simpa using congrArg e hx')
+    have hx' : Commute x g := Subgroup.mem_centralizer_singleton_iff.mp hx
+    exact Subgroup.mem_centralizer_singleton_iff.mpr (Commute.map hx' e.toMonoidHom)
   · intro hy
-    have hy' := Subgroup.mem_centralizer_singleton_iff.mp hy
+    have hy' : Commute y (e g) := Subgroup.mem_centralizer_singleton_iff.mp hy
     refine ⟨e.symm y, Subgroup.mem_centralizer_singleton_iff.mpr ?_, by simp⟩
     apply e.injective
-    simpa using hy'
+    simpa using hy'.eq
 
 theorem three_le_pRank_of_mulEquiv_alternating {n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hn : 3 * p ≤ n) (e : K ≃* alternatingGroup (Fin n)) : 3 ≤ Open.pRank p K := by

@@ -365,7 +365,7 @@ theorem mat_spALeviHom (g : centralizer ({spARep n j} : Set (StatedSp n K))) :
 
 theorem spALeviHom_mem_centralizer (g : centralizer ({spARep n j} : Set (StatedSp n K))) :
     spALeviHom hjn g ∈ centralizer ({spARep n j} : Set (StatedSp n K)) := by
-  rw [mem_centralizer_singleton_iff, commute_spARep_iff, mat_spALeviHom]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, commute_spARep_iff, mat_spALeviHom]
   exact spALeviPart_commute hjn (commute_spARep_iff.1 (mem_centralizer_singleton_iff.1 g.2))
 
 theorem spALeviHom_spALeviHom (g : centralizer ({spARep n j} : Set (StatedSp n K))) :

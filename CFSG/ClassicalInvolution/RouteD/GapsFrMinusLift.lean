@@ -184,7 +184,7 @@ theorem minusLift_of_diag (hp2 : p ≠ 2) (hirr : ∀ s : F, s ^ 2 + b * s + c �
       field_simp
     rw [smul_eq_mul, ← mul_assoc, this, one_mul]
   · refine LinearEquiv.ext fun x => ?_
-    simp only [LinearEquiv.mul_apply, LinearEquiv.coe_one, id_eq]
+    simp only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq]
     exact hinv x
   · intro y z
     rw [hg₀, hg₀, map_smul, hα y z]

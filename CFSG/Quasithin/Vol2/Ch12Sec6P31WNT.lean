@@ -62,16 +62,19 @@ theorem padicValNat_three_two_pow_sub_one {m : ℕ} (hm : Even m) (hm0 : 0 < m) 
   have hj : j ≠ 0 := by omega
   have h4 : (2 : ℕ) ^ (j + j) = 4 ^ j := by
     rw [← two_mul, pow_mul, show ((2 : ℕ) ^ 2) = 4 by norm_num]
-  have hmul : padicValNat 3 (2 * j) = padicValNat 3 2 + padicValNat 3 j :=
-    padicValNat.mul (by norm_num) (by omega)
-  have h32 : padicValNat 3 2 = 0 := padicValNat.eq_zero_of_not_dvd (by norm_num)
-  have hv2 : padicValNat 3 (j + j) = padicValNat 3 j := by
+  have hmul : multiplicity 3 (2 * j) = multiplicity 3 2 + multiplicity 3 j :=
+    Nat.multiplicity_mul (p := 3) (by norm_num) (by omega)
+  have h32 : multiplicity 3 2 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
+  have hv2 : multiplicity 3 (j + j) = multiplicity 3 j := by
     rw [show j + j = 2 * j by omega, hmul, h32, zero_add]
-  have key := padicValNat.pow_sub_pow (p := 3) (x := 4) (y := 1) (n := j) ⟨1, by norm_num⟩
+  have key := Nat.multiplicity_pow_sub_pow (p := 3) (x := 4) (y := 1) (n := j) ⟨1, by norm_num⟩
     (by norm_num) (by norm_num) (by norm_num) hj
-  rw [one_pow, show (4 : ℕ) - 1 = 3 by norm_num, padicValNat_self] at key
-  rw [hv2, h4]
-  exact key
+  rw [one_pow, show (4 : ℕ) - 1 = 3 by norm_num, Nat.Prime.multiplicity_self] at key
+  have hkey : multiplicity 3 (2 ^ (j + j) - 1) = 1 + multiplicity 3 (j + j) := by
+    rw [h4, hv2]
+    exact key
+  simp only [Nat.padicValNat_def]
+  exact hkey
 
 theorem not_two_pow_odd_modEq_one {p k j : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpk : p ∣ 2 ^ k + 1)
     (hj : Odd j) : ¬ 2 ^ j ≡ 1 [MOD p] := by

@@ -35,7 +35,7 @@ private noncomputable def hdRo7CNormAux_P {V : Type} [AddCommGroup V] [Module (Z
       change d i * c (τ i) = 1 ∨ d i * c (τ i) = -1
       rcases hd i with h | h <;> rcases hc (τ i) with h' | h' <;> rw [h, h'] <;> decide
     · intro i
-      calc (s * t) (b i) = s (t (b i)) := LinearEquiv.mul_apply s t (b i)
+      calc (s * t) (b i) = s (t (b i)) := mul_apply_eq_comp s t (b i)
         _ = s (d i • b (τ i)) := by rw [ht i]
         _ = d i • s (b (τ i)) := by rw [map_smul]
         _ = d i • (c (τ i) • b (σ (τ i))) := by rw [hs (τ i)]
@@ -103,7 +103,7 @@ private lemma hdRo7CNormAux_sigma_mul {V : Type} [AddCommGroup V] [Module (ZMod 
       (hdRo7CNormAux_sign b t i * hdRo7CNormAux_sign b s (hdRo7CNormAux_sigma b t i)) •
         b ((hdRo7CNormAux_sigma b s * hdRo7CNormAux_sigma b t) i) := by
     intro i
-    calc (s * t).1 (b i) = s.1 (t.1 (b i)) := LinearEquiv.mul_apply s.1 t.1 (b i)
+    calc (s * t).1 (b i) = s.1 (t.1 (b i)) := mul_apply_eq_comp s.1 t.1 (b i)
       _ = s.1 (hdRo7CNormAux_sign b t i • b (hdRo7CNormAux_sigma b t i)) := by
             rw [hdRo7CNormAux_sigma_spec b t i]
       _ = hdRo7CNormAux_sign b t i • s.1 (b (hdRo7CNormAux_sigma b t i)) := by rw [map_smul]
@@ -184,7 +184,7 @@ private lemma hdRo7CNormAux_D_sq {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
   apply Subtype.ext
   apply LinearEquiv.ext
   intro x
-  simpa [pow_two, LinearEquiv.mul_apply] using
+  simpa [pow_two, mul_apply_eq_comp] using
     congrArg (fun f : V →ₗ[ZMod 3] V => f x) hmap
 private lemma hdRo7CNormAux_finite_P {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {n : ℕ}
     (b : Module.Basis (Fin (n + 1)) (ZMod 3) V) : Finite (hdRo7CNormAux_P b) := by
@@ -329,14 +329,14 @@ private lemma hdRo7CNormAux_range_conj {V : Type} [AddCommGroup V] [Module (ZMod
     refine ⟨((CFSG.StandardType.OrthF3.ggOrthSignChange b j.succ : V ≃ₗ[ZMod 3] V) : V →ₗ[ZMod 3] V) (a⁻¹ y) - a⁻¹ y, ⟨a⁻¹ y, rfl⟩, ?_⟩
     show a (((CFSG.StandardType.OrthF3.ggOrthSignChange b j.succ : V ≃ₗ[ZMod 3] V) : V →ₗ[ZMod 3] V) (a⁻¹ y) - a⁻¹ y) =
       (a * CFSG.StandardType.OrthF3.ggOrthSignChange b j.succ * a⁻¹) y - y
-    rw [map_sub, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [map_sub, mul_apply_eq_comp, mul_apply_eq_comp]
     rw [show a (a⁻¹ y) = y from LinearEquiv.apply_symm_apply a y]
     rfl
   · rintro ⟨z, ⟨y, rfl⟩, rfl⟩
     refine ⟨a y, ?_⟩
     show (a * CFSG.StandardType.OrthF3.ggOrthSignChange b j.succ * a⁻¹) (a y) - a y =
       a (((CFSG.StandardType.OrthF3.ggOrthSignChange b j.succ : V ≃ₗ[ZMod 3] V) : V →ₗ[ZMod 3] V) y - y)
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     rw [show a⁻¹ (a y) = y from LinearEquiv.symm_apply_apply a y]
     rw [map_sub]
     rfl
@@ -415,7 +415,7 @@ private lemma hdRo7CNormAux_coord_line {V : Type} [AddCommGroup V] [Module (ZMod
     change rP.1 (a (b j.succ)) - a (b j.succ) = a (b j.succ)
     have hr : rP.1 (a (b j.succ)) = -a (b j.succ) := by
       show (a * CFSG.StandardType.OrthF3.ggOrthSignChange b j.succ * a⁻¹) (a (b j.succ)) = -a (b j.succ)
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp]
       rw [show a⁻¹ (a (b j.succ)) = b j.succ from LinearEquiv.symm_apply_apply a (b j.succ)]
       rw [CFSG.StandardType.OrthF3.ggOrthSignChange_apply_self, map_neg]
     rw [hr]

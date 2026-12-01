@@ -10,7 +10,7 @@ namespace CFSG.RankThree.PartTwo.Sec20
 open Matrix CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open scoped MatrixGroups
 
-variable [Fact (Nat.Prime 5)]
+local instance : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
 
 private noncomputable def heisU (a b c : GaloisField 5 1) : SL(3, GaloisField 5 1) :=
   ⟨!![1, a, c; 0, 1, b; 0, 0, 1], by simp [Matrix.det_fin_three]⟩

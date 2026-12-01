@@ -197,7 +197,7 @@ theorem le_fixedDim_cubeAct_stdTransvection :
     have hfix := cubeAct_stdTransvection_cubeBasis_of_not (fixedTriple i) (fixedTriple_fixed i)
     show (cubeAct CFSG.Holt.SL6.stdTransvection - 1)
         (A5Cube.cubeBasis (ZMod 2) (fixedTriple i)) = 0
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     exact hfix
   have hdim : Module.finrank (ZMod 2)
       (Submodule.span (ZMod 2) (Set.range (fun i => b (fixedTriple i)))) = 14 :=

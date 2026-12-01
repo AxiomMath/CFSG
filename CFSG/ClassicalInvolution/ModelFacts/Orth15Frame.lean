@@ -32,7 +32,7 @@ theorem twinInv_incl (X : Matrix (Fin 2) (Fin 2) F) :
     twinInv fr A A' (fr.incl X) =
       fr.incl ((A : Matrix (Fin 2) (Fin 2) F) * X * sigmaLin (A' : Matrix (Fin 2) (Fin 2) F)) := by
   unfold twinInv
-  rw [LinearEquiv.mul_apply, Frame.La_swap_apply, Frame.embLin_apply, Frame.coords_incl,
+  rw [mul_apply_eq_comp, Frame.La_swap_apply, Frame.embLin_apply, Frame.coords_incl,
     ← map_add, Frame.La_apply_incl]
   congr 1
   simp only [LinearMap.mulRight_apply]
@@ -41,7 +41,7 @@ theorem twinInv_incl (X : Matrix (Fin 2) (Fin 2) F) :
 
 theorem twinInv_perp {x : V} (hx : x ∈ fr.perp) : twinInv fr A A' x = x := by
   unfold twinInv
-  rw [LinearEquiv.mul_apply, Frame.La_swap_apply, Frame.embLin_apply, (Frame.mem_perp_iff fr).mp hx]
+  rw [mul_apply_eq_comp, Frame.La_swap_apply, Frame.embLin_apply, (Frame.mem_perp_iff fr).mp hx]
   simp only [map_zero, sub_self, add_zero]
   exact Frame.La_apply_of_coords_eq_zero fr A ((Frame.mem_perp_iff fr).mp hx)
 
@@ -268,11 +268,11 @@ theorem twinDatum_of_frame [FiniteDimensional F V] (h2 : (2 : F) ≠ 0)
     obtain ⟨y₂, hy₂, y₃, hy₃, rfl⟩ := Submodule.mem_sup.mp hx
     rw [map_add, (mem_eigIn_iff.mp hy₂).2, one_smul, twinInv_perp fr A A' hy₃]
   neg₂ := fun x hx => by
-    rw [LinearEquiv.mul_apply, La_neg_one_of_mem_span fr (mem_eigIn_iff.mp hx).1, map_neg,
+    rw [mul_apply_eq_comp, La_neg_one_of_mem_span fr (mem_eigIn_iff.mp hx).1, map_neg,
       (mem_eigIn_iff.mp hx).2, one_smul]
   fix₂ := fun x hx => by
     obtain ⟨y₁, hy₁, y₃, hy₃, rfl⟩ := Submodule.mem_sup.mp hx
-    rw [LinearEquiv.mul_apply, map_add, map_add, La_neg_one_of_mem_span fr (mem_eigIn_iff.mp hy₁).1,
+    rw [mul_apply_eq_comp, map_add, map_add, La_neg_one_of_mem_span fr (mem_eigIn_iff.mp hy₁).1,
       La_neg_one_of_mem_perp fr hy₃, map_neg, (mem_eigIn_iff.mp hy₁).2, twinInv_perp fr A A' hy₃,
       neg_one_smul, neg_neg]
   mem₁ := twinInv_mem_elementaryGroup fr A A'

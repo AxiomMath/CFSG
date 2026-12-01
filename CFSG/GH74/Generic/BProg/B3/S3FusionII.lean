@@ -221,7 +221,7 @@ theorem le_imgBar_Th {x y : G} (hyC : y ∈ centralizer ({x} : Set G)) (hy2 : y 
     intro p hp
     obtain ⟨g, hg1, hg2⟩ := proj_cent x hu2 p (by rw [← piC_of_mem x hyC]; exact hPc p hp)
     have hgM : (g : G) ∈ MM x y := ⟨g.2, mem_centralizer_singleton_iff.mpr (by
-      simpa using congrArg Subtype.val hg1)⟩
+      simpa [Commute, SemiconjBy] using congrArg Subtype.val hg1)⟩
     exact ⟨⟨g, hgM⟩, hg2⟩
   obtain ⟨Q, hQ, hQf⟩ := exists_perfect_lift f hP hf
   have hQ' : ⁅Q.map (MM x y).subtype, Q.map (MM x y).subtype⁆ = Q.map (MM x y).subtype := by

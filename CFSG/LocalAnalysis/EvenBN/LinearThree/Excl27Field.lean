@@ -38,14 +38,14 @@ theorem add_self (m : M) : m + m = 0 := by
   rw [← two_smul (ZMod 2) m, show (2 : ZMod 2) = 0 from rfl, zero_smul]
 
 theorem τ_τ (m : M) : S.τ (S.τ m) = m := by
-  rw [← Module.End.mul_apply, S.τ_mul_self, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, S.τ_mul_self, one_apply_eq_self]
 
 theorem τ_sub_mem (m : M) : S.τ (S.τ m - m) = S.τ m - m := by
   rw [map_sub, S.τ_τ, ← neg_sub]
   exact neg_eq_of_add_eq_zero_right (add_self _)
 
 theorem h₀_τ_apply (m : M) : S.h₀ (S.τ m) = S.τ (S.h₀ m) := by
-  rw [← Module.End.mul_apply, S.h₀_τ, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, S.h₀_τ, mul_apply_eq_comp]
 
 theorem aeval_h₀_τ (P : (ZMod 2)[X]) (m : M) : aeval S.h₀ P (S.τ m) = S.τ (aeval S.h₀ P m) := by
   induction P using Polynomial.induction_on generalizing m with
@@ -53,7 +53,7 @@ theorem aeval_h₀_τ (P : (ZMod 2)[X]) (m : M) : aeval S.h₀ P (S.τ m) = S.τ
   | add P Q hP hQ => rw [map_add, LinearMap.add_apply, LinearMap.add_apply, hP, hQ, map_add]
   | monomial k a h =>
     rw [pow_succ, ← mul_assoc, map_mul (aeval S.h₀) (C a * X ^ k) X, aeval_X,
-      Module.End.mul_apply, Module.End.mul_apply, S.h₀_τ_apply, h]
+      mul_apply_eq_comp, mul_apply_eq_comp, S.h₀_τ_apply, h]
 
 theorem aeval_h₀_ι [Algebra (ZMod 2) K] (P : (ZMod 2)[X]) (v : Fin 2 → K) :
     aeval S.h₀ P (S.ι v) = S.ι (aeval S.c P • v) := by
@@ -66,7 +66,7 @@ theorem aeval_h₀_ι [Algebra (ZMod 2) K] (P : (ZMod 2)[X]) (v : Fin 2 → K) :
   | add P Q hP hQ => rw [map_add, map_add, LinearMap.add_apply, hP, hQ, add_smul, map_add]
   | monomial k a h =>
     rw [pow_succ, ← mul_assoc, map_mul (aeval S.h₀) (C a * X ^ k) X,
-      map_mul (aeval S.c) (C a * X ^ k) X, Module.End.mul_apply, aeval_X, aeval_X,
+      map_mul (aeval S.c) (C a * X ^ k) X, mul_apply_eq_comp, aeval_X, aeval_X,
       S.h₀_ι, h, smul_smul]
 
 theorem aeval_minpoly_eq_zero [Algebra (ZMod 2) K] [Finite K] [Finite M] :
@@ -115,7 +115,7 @@ theorem aeval_minpoly_eq_zero [Algebra (ZMod 2) K] [Finite K] [Finite M] :
   ext m
   obtain ⟨m', rfl⟩ := hsurj m
   have := congrArg (fun φ : Module.End (ZMod 2) M => φ m') hQ
-  simpa only [Module.End.mul_apply, LinearMap.zero_apply] using this
+  simpa only [mul_apply_eq_comp, LinearMap.zero_apply] using this
 
 theorem false_of_mul_eq_pow_mul [Algebra (ZMod 2) K] [Finite K] [Finite M]
     (hgen : Nat.card (IntermediateField.adjoin (ZMod 2) {S.c}) = Nat.card K)
@@ -147,14 +147,14 @@ theorem false_of_mul_eq_pow_mul [Algebra (ZMod 2) K] [Finite K] [Finite M]
       { toFun := g
         map_add' := g.map_add
         map_smul' := fun x v => by
-          rw [hsmul, hsmul, RingHom.id_apply, ← Module.End.mul_apply, hcomm hg x,
-            Module.End.mul_apply] }
+          rw [hsmul, hsmul, RingHom.id_apply, ← mul_apply_eq_comp, hcomm hg x,
+            mul_apply_eq_comp] }
   have hlin : ∀ (g : Module.End (ZMod 2) M) (hg : g * S.h₀ = S.h₀ * g) (v : M),
       lin g hg v = g v := fun _ _ _ => rfl
   have hlinpow : ∀ (g : Module.End (ZMod 2) M) (hg : g * S.h₀ = S.h₀ * g) (k : ℕ) (v : M),
       (lin g hg ^ k) v = (g ^ k) v := by
     intro g hg k v
-    rw [Module.End.pow_apply, Module.End.pow_apply]
+    rw [pow_apply_eq_iterate, pow_apply_eq_iterate]
     rfl
   have : Module.Finite F M := Module.Finite.of_finite
   have hK2 : 2 ≤ Nat.card K := Finite.one_lt_card
@@ -166,15 +166,15 @@ theorem false_of_mul_eq_pow_mul [Algebra (ZMod 2) K] [Finite K] [Finite M]
     hdim.le hr a (hgen ▸ h1) (hgen ▸ h2) (hgen ▸ h3) (s := lin s hsh) (m := lin m hmh) ?_ ?_
     hm ?_
   · ext v
-    rw [hlinpow s hsh, hs, Module.End.one_apply, Module.End.one_apply]
+    rw [hlinpow s hsh, hs, one_apply_eq_self, one_apply_eq_self]
   · intro h1'
     apply hs1
     ext v
     have := congrArg (fun φ : Module.End F M => φ v) h1'
     simpa [hlin s hsh] using this
   · ext v
-    rw [Module.End.mul_apply, Module.End.mul_apply, hlin m hmh, hlin s hsh, hlinpow s hsh,
-      hlin m hmh, ← Module.End.mul_apply, hms, Module.End.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hlin m hmh, hlin s hsh, hlinpow s hsh,
+      hlin m hmh, ← mul_apply_eq_comp, hms, mul_apply_eq_comp]
 
 theorem card_dvd_card_GL [Algebra (ZMod 2) K] [Finite K] [Finite M]
     (hgen : Nat.card (IntermediateField.adjoin (ZMod 2) {S.c}) = Nat.card K)
@@ -204,8 +204,8 @@ theorem card_dvd_card_GL [Algebra (ZMod 2) K] [Finite K] [Finite M]
       { toFun := g
         map_add' := g.map_add
         map_smul' := fun x v => by
-          rw [hsmul, hsmul, RingHom.id_apply, ← Module.End.mul_apply, hcomm hg x,
-            Module.End.mul_apply] }
+          rw [hsmul, hsmul, RingHom.id_apply, ← mul_apply_eq_comp, hcomm hg x,
+            mul_apply_eq_comp] }
   have : Module.Finite F M := Module.Finite.of_finite
   have hK2 : 2 ≤ Nat.card K := Finite.one_lt_card
   have hdim : Module.finrank F M = 4 := by

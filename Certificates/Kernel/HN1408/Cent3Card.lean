@@ -36,7 +36,7 @@ theorem mem_cent_iff (hpf : PrimeFacts 3 [fix3]) (y : ↥P1408) :
   obtain ⟨-, hcl⟩ := hpf.1 fix3 (by simp)
   change _ ↔ (y : Equiv.Perm (Fin 1408)) ∈ closure (elemW '' {w | w ∈ fix3.cent})
   rw [hcl, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
+    Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq]
   constructor
   · intro h
     exact ⟨y.2, by simpa [repP] using congrArg Subtype.val h⟩

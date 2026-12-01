@@ -89,7 +89,7 @@ theorem inspInput_Gw (h : Ctx T M g A t d x) (hf : LocalFacts T d x)
     exact hf.wp1.z_not_mem_P ((mem_pCore_iff_mk_eq_one _).mp h1)
   · rintro _ ⟨s, hs, rfl⟩
     refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-    rw [hzq, ← map_mul, ← map_mul]
+    rw [hzq, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (h.z_comm_Tw (Subgroup.mem_subgroupOf.mp hs))
   · rw [Subgroup.normal_subgroupOf_iff hKle]

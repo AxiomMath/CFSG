@@ -56,9 +56,10 @@ theorem burnsideA315s_noConfig_HS :
   have e : CFSG.Blueprint.NativeSporadic.Carrier .HS ≃* ↥(J hsData) :=
     seedEquiv hs_facts.toBaseFacts
   have h : ∀ S B : Subgroup ↥(J hsData), ¬ burnsideA315x_Config ↥(J hsData) S B :=
-    burnsideA315s_false_of_list hs_S_sylow (L := #[1, 15, 21, 3, 3]) hs_complete
-      (fun j hj => by rw [hs_card_S]; exact hs_member_card j hj) (by decide) (N := 86625)
-      (by norm_num [hs_card, hs_card_S]) (by norm_num)
+    burnsideA315s_false_of_list (hs_S_sylow hsLat_of_cert) (L := #[1, 15, 21, 3, 3])
+      (hs_complete hsLat_of_cert)
+      (fun j hj => by rw [hs_card_S hsLat_of_cert]; exact hs_member_card hsLat_of_cert j hj)
+      (by decide) (N := 86625) (by norm_num [hs_card, hs_card_S hsLat_of_cert]) (by norm_num)
   exact @burnsideA315s_noConfig_of_equiv (CFSG.Blueprint.NativeSporadic.Carrier .HS)
     ↥(J hsData) _ _ e h
 
@@ -80,12 +81,13 @@ open CFSG.QuasithinUnique.Ch1.SporLat.He in
 theorem burnsideA315s_noConfig_He :
     ∀ S B : Subgroup (CFSG.Blueprint.NativeSporadic.Carrier .He),
       ¬ burnsideA315x_Config (CFSG.Blueprint.NativeSporadic.Carrier .He) S B := by
+  have hHe : HeOverFacts := inferInstance
   have e : CFSG.Blueprint.NativeSporadic.Carrier .He ≃* ↥CFSG.Sporadic.He.J :=
     CFSG.Sporadic.He.heEquivJ
   have h : ∀ S B : Subgroup ↥CFSG.Sporadic.He.J, ¬ burnsideA315x_Config ↥CFSG.Sporadic.He.J S B :=
-    burnsideA315s_false_of_list he_S_sylow (L := #[1, 3, 9, 135, 135, 9, 3, 21, 3, 9, 3])
-      he_complete (fun j hj => by rw [he_card_S]; exact he_member_card j hj) (by decide)
-      (N := 3935925) (by rw [he_card, he_card_S]; ring) (by norm_num)
+    burnsideA315s_false_of_list (he_S_sylow hHe) (L := #[1, 3, 9, 135, 135, 9, 3, 21, 3, 9, 3])
+      (he_complete hHe) (fun j hj => by rw [he_card_S hHe]; exact he_member_card hHe j hj)
+      (by decide) (N := 3935925) (by rw [he_card, he_card_S hHe]; ring) (by norm_num)
   exact @burnsideA315s_noConfig_of_equiv (CFSG.Blueprint.NativeSporadic.Carrier .He)
     ↥CFSG.Sporadic.He.J _ _ e h
 

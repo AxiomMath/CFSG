@@ -271,7 +271,7 @@ theorem fixedSpace_centralizerOn_conj (hPn : ∀ γ ∈ Γ, ∀ n ∈ P, γ * n 
     have h1 := hv _ hk'
     have h2 : g.symm (k v) = g.symm v := by
       have : (g⁻¹ * k * g) (g.symm v) = g.symm (k v) := by
-        simp [LinearEquiv.mul_apply]
+        simp [mul_apply_eq_comp]
       rw [← this]
       exact h1
     exact g.symm.injective h2

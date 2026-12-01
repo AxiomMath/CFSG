@@ -60,7 +60,7 @@ theorem alphaOf_klein_of_complex (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card 
       congrArg (fun m : V ≃ₗ[F] V => m u) hAz.symm
     have hLL : ∀ u, fr.La (-1) (fr.La (-1) u) = u := fun u =>
       congrArg (fun m : V ≃ₗ[F] V => m u) fr.La_neg_one_mul_self
-    simp only [hA'def, LinearEquiv.mul_apply]
+    simp only [hA'def, mul_apply_eq_comp]
     rw [hc, hLL, hA2]
   have hA'z : A' * fr.La (-1) = fr.La (-1) * A' := by
     calc A' * fr.La (-1) = fr.La (-1) * (A * fr.La (-1)) := by rw [hA'def, mul_assoc]

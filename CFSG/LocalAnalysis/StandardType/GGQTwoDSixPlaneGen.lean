@@ -219,7 +219,7 @@ private lemma commute_suEndN_diagHom {J : Finset (Fin n)} {s : Su K 2 1 n}
     simp only [Matrix.mulVec_mulVec]
     rw [hmat]
   refine LinearEquiv.ext fun u => ?_
-  simp only [LinearEquiv.mul_apply, suEndN_apply, CFSG.ClassicalGroups.Unitary.smul_def, hD]
+  simp only [mul_apply_eq_comp, suEndN_apply, CFSG.ClassicalGroups.Unitary.smul_def, hD]
   exact key u
 
 theorem commute_sixSU_rot_triple (hK : Nat.card K = 4) (hω : ω ^ 2 + ω + 1 = 0)
@@ -440,8 +440,8 @@ theorem crefl_mul_mul_crefl_mem_supp (k : Fin n ⊕ Fin n) {T : Finset (Fin n)}
     rw [hconj, CFSG.RankThree.OrthogonalInvolutions.finrank_commSpace_conj]
     exact hgOm.2
   · have h2 : crefl n k (crefl n k v) = v := by
-      simpa [LinearEquiv.mul_apply] using congrArg (fun e => e v) (crefl_mul_self k)
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hgfix _ (hmem v hv), h2]
+      simpa [mul_apply_eq_comp] using congrArg (fun e => e v) (crefl_mul_self k)
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hgfix _ (hmem v hv), h2]
 
 private lemma rot_pow_two_mul (i : Fin n) {m : ℕ} (hm : m = 1 ∨ m = 2) :
     rot n i ^ (2 * m) = rot n i ^ (3 - m) := by

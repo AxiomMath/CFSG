@@ -38,7 +38,7 @@ theorem conj_mem_glaPPrimeCoreOf {J : Subgroup G} {l u : G} (hl : l ∈ J)
   have : (CFSG.pPrimeCore 3 ↥J).Normal := CFSG.pPrimeCore_normal
   obtain ⟨n, hn, hnv⟩ := Subgroup.mem_map.1 hu
   have hc : (⟨l, hl⟩ : ↥J) * n * (⟨l, hl⟩ : ↥J)⁻¹ ∈ CFSG.pPrimeCore 3 ↥J :=
-    Subgroup.Normal.conj_mem inferInstance n hn ⟨l, hl⟩
+    (inferInstance : (CFSG.pPrimeCore 3 ↥J).Normal).conj_mem n hn ⟨l, hl⟩
   refine Subgroup.mem_map.2 ⟨(⟨l, hl⟩ : ↥J) * n * (⟨l, hl⟩ : ↥J)⁻¹, hc, ?_⟩
   subst hnv
   rfl

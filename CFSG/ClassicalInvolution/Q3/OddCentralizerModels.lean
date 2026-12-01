@@ -30,8 +30,7 @@ theorem OddCoreFree.of_mulEquiv {P P' : Type} [Group P] [Finite P] [Group P'] [F
     simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff]
     constructor
     · rintro ⟨y, hy, rfl⟩
-      simp only [MulEquiv.coe_toMonoidHom]
-      rw [← map_mul, ← map_mul, hy]
+      exact hy.map e.toMonoidHom
     · intro hx
       refine ⟨e.symm x, ?_, by simp⟩
       apply e.injective

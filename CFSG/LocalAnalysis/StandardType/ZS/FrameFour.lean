@@ -815,7 +815,7 @@ private lemma zff_conj_data (_hp : p ≠ 2) {A : Subgroup (U ≃ₗ[ZMod p] U)}
   have hsymm : w.symm = w := zff_wEps_inv hε
   have hwwu : w (w u) = u := by
     have := congrArg (fun e : U ≃ₗ[ZMod p] U => e u) hww
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hβ : β (w u) = 2 := by
     dsimp only [β]
     rw [LinearMap.comp_apply, hsymm]

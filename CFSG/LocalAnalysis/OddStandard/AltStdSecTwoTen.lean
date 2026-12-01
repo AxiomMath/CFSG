@@ -24,11 +24,10 @@ theorem card_centralizer_mulEquiv {A B : Type*} [Group A] [Group B] (φ : A ≃*
     Nat.card (centralizer ({a} : Set A)) = Nat.card (centralizer ({φ a} : Set B)) := by
   refine Nat.card_congr ⟨fun x => ⟨φ x, ?_⟩, fun y => ⟨φ.symm y, ?_⟩, ?_, ?_⟩
   · have hx := mem_centralizer_singleton_iff.1 x.2
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hx]
+    exact mem_centralizer_singleton_iff.2 (hx.map φ)
   · have hy := mem_centralizer_singleton_iff.1 y.2
-    rw [mem_centralizer_singleton_iff]
-    apply φ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hy]
+    exact mem_centralizer_singleton_iff.2 (by
+      simpa using (hy.map φ.symm))
   · intro x
     exact Subtype.ext (φ.symm_apply_apply x)
   · intro y

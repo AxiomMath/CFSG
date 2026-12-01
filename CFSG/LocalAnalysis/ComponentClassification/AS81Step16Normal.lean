@@ -353,7 +353,7 @@ theorem exists_normal_perfect {d : L34E16Cert}
         rw [Subgroup.subgroupOf_sup (hcommL.trans hLN) hCN, commutator_subgroupOf hLN]
       rw [heq]
       refine sup_le ((Subgroup.commutator_mono le_top le_top).trans
-        (Abelianization.commutator_subset_ker ψ)) fun c hc => ?_
+        (Group.Abelianization.commutator_le_ker ψ)) fun c hc => ?_
       rw [MonoidHom.mem_ker, MonoidHom.coe_comp, Function.comp_apply,
         pointsAction_eq_one_of_mem_centralizer hc, map_one]
     intro x hx

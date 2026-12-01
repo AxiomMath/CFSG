@@ -27,7 +27,7 @@ theorem sq_eq_add_of_cube (c : GLV V) (h3 : c ^ 3 = 1) (hfix : ∀ v : V, c v = 
   have hc3 : c (c (c v)) = v := by
     rw [pow_three] at h3
     have h := congrArg (fun g : GLV V => g v) h3
-    simpa only [LinearEquiv.mul_apply, LinearEquiv.coe_one, id_eq] using h
+    simpa only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq] using h
   have h0 : c (c v) + c v + v = 0 := hfix _ (by rw [map_add, map_add, hc3]; abel)
   calc c (c v) = c (c v) + c v + v + (c v + v) := by
         rw [add_assoc (c (c v)) (c v) v, add_assoc, add_self_eq_zero'' (c v + v), add_zero]

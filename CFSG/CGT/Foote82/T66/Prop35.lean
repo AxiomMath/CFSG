@@ -110,7 +110,7 @@ private theorem conj_mem_layerIn {G : Subgroup (GLV V)} {g : GLV V} (hg : g ∈ 
     (he : e ∈ layerIn G) : g * e * g⁻¹ ∈ layerIn G := by
   have : (CFSG.layer ↥G).Characteristic := CFSG.LocalCores.layer_characteristic
   obtain ⟨e₀, he₀, rfl⟩ := he
-  exact ⟨⟨g, hg⟩ * e₀ * ⟨g, hg⟩⁻¹, Subgroup.Normal.conj_mem inferInstance e₀ he₀ ⟨g, hg⟩,
+  exact ⟨⟨g, hg⟩ * e₀ * ⟨g, hg⟩⁻¹, Subgroup.Normal.conj_mem e₀ he₀ ⟨g, hg⟩,
     by simp⟩
 
 omit [Finite V] in

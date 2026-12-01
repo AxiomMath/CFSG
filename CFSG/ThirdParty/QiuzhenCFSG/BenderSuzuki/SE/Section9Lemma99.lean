@@ -985,7 +985,8 @@ private theorem lemma99_commutator_le_fitting_of_cyclic
     (hFcyclic : IsCyclic (fittingSubgroup R)) :
     derivedSubgroup R ≤ fittingSubgroup R := by
   let : (fittingSubgroup R).Normal := inferInstance
-  simpa only [derivedSubgroup, derivedSeries_one] using
+  show Subgroup.derivedSeries R 1 ≤ fittingSubgroup R
+  simpa only [Subgroup.derivedSeries_one] using
     (Subgroup.Normal.quotient_commutative_iff_commutator_le).mp
       (lemma99_fitting_quotient_commutative hsolv hFcyclic)
 

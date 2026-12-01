@@ -128,7 +128,9 @@ private theorem tcsp_centralizer_eq_torus {t : Fin 2 → Kˣ}
     rw [mem_centralizer_singleton_iff] at hy
     exact tcsp_mem_torus_of_commute hinj hy
   · rintro _ ⟨s, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, mul_comm]
+    rw [mem_centralizer_singleton_iff]
+    show torusHom s * torusHom t = torusHom t * torusHom s
+    rw [← map_mul, ← map_mul, mul_comm]
 
 private theorem tcsp_torusHom_eq_lam (t : Fin 2 → Kˣ) :
     torusHom t = lam 0 (sl2Diag (t 0)) * lam 1 (sl2Diag (t 1)) := by

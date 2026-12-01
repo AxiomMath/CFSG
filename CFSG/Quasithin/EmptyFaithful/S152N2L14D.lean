@@ -400,8 +400,8 @@ theorem two_le_rkIdx_of_qOf (hW : ∀ w : W, w ^ 2 = 1) {X : Subgroup (MulAut W)
   unfold rAV at h2
   have hrk : rk (Subgroup.zpowers t) = 1 := by
     unfold rk
-    rw [Nat.card_zpowers, ht2]
-    exact padicValNat_self
+    rw [Nat.card_zpowers, ht2, Nat.padicValNat_def]
+    exact Nat.Prime.multiplicity_self
   rw [hrk] at h2
   have h3 : (2 : ℚ) ≤ (rkIdx (fixV (Subgroup.zpowers t)) : ℚ) := by simpa using h2
   exact_mod_cast h3
@@ -466,7 +466,7 @@ theorem params14 (hD : Data14 T Mc M B₀) (hΩ : Omega4PlusIsS3xS3) :
     omega
   have hbr : rkIdx (fixV (Subgroup.zpowers b')) = 2 := by
     unfold rkIdx
-    rw [hidx, show (4 : ℕ) = 2 ^ 2 by norm_num, padicValNat.prime_pow]
+    rw [hidx, show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   exact mParam_eq_two hW (hD.q_eq hV) hev hbX' hbord' hbr
 
 theorem Tbar_fixes_zS (hST : sOf152 T Mc M B₀ = T) :

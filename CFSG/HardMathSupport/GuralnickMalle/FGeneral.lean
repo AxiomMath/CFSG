@@ -212,10 +212,10 @@ theorem fixSubGen_eq_bot_of_normal_ne_bot {ρ : Representation K G V} {N : Subgr
         rw [mem_fixSubGen] at hv ⊢
         intro n hn
         have hconj : g⁻¹ * n * g ∈ N := by simpa using hN.conj_mem n hn g⁻¹
-        calc ρ n (ρ g v) = ρ (n * g) v := by rw [← Module.End.mul_apply, ← map_mul]
+        calc ρ n (ρ g v) = ρ (n * g) v := by rw [← mul_apply_eq_comp, ← map_mul]
           _ = ρ (g * (g⁻¹ * n * g)) v := by
                 rw [show n * g = g * (g⁻¹ * n * g) by group]
-          _ = ρ g (ρ (g⁻¹ * n * g) v) := by rw [map_mul, Module.End.mul_apply]
+          _ = ρ g (ρ (g⁻¹ * n * g) v) := by rw [map_mul, mul_apply_eq_comp]
           _ = ρ g v := by rw [hv _ hconj] }
   rcases IsSimpleOrder.eq_bot_or_eq_top σ with hbot | htop
   · have hσ : fixSubGen ρ N = ⊥ := by

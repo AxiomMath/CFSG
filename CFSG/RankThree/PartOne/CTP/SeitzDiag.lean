@@ -61,14 +61,14 @@ theorem mem_iSup_eigenspace_of_prod_apply_eq_zero {K V : Type*} [Field K] [AddCo
   induction s using Finset.induction_on generalizing v with
   | empty => simp at hv; simp [hv]
   | insert a s ha ih =>
-    rw [Finset.prod_insert ha, map_mul, Module.End.mul_apply] at hv
+    rw [Finset.prod_insert ha, map_mul, mul_apply_eq_comp] at hv
     set A : Module.End K V := Polynomial.aeval f (Polynomial.X - Polynomial.C a) with hA
     set g : Module.End K V := Polynomial.aeval f (∏ b ∈ s, (Polynomial.X - Polynomial.C b))
     have hAg : Commute A g := (Commute.all _ _).map (Polynomial.aeval f)
     have hAv : A v ∈ ⨆ b ∈ s, f.eigenspace b := by
       apply ih
       change (g * A) v = 0
-      rw [← hAg.eq, Module.End.mul_apply]
+      rw [← hAg.eq, mul_apply_eq_comp]
       exact hv
     have hU : (⨆ b ∈ s, f.eigenspace b) ≤ (⨆ b ∈ s, f.eigenspace b).map A := by
       refine iSup₂_le fun b hb u hu => ?_

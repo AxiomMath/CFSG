@@ -108,7 +108,7 @@ private theorem torusRootChar_conj_of_mapsRootLines
     change ((n * n⁻¹ : ModGL τ K) : Module.End K (RootModule τ K)) (rootVec τ K α) = _
     rw [mul_inv_cancel]
     rfl
-  rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply, hc, map_smul,
+  rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, hc, map_smul,
     apply_rootVec_of_mem_diagonalGroup hh hα', smul_comm, map_smul, e2]
 
 private theorem torusRootChar_rootDiagUnit'

@@ -271,7 +271,7 @@ theorem torus_of_red {G : Type} [Group G] [Finite G] {K P K₁ K₂ V V' : Subgr
       have hc := hle (Subgroup.commutator_mem_commutator hVa hVb)
       rw [Subgroup.mem_centralizer_singleton_iff] at hc
       have h2 : ⁅xa, xb⁆ * x = x * ⁅xa, xb⁆ :=
-        Subtype.ext (by simpa [commutatorElement_def] using hc)
+        Subtype.ext (by simpa [commutatorElement_def] using hc.eq)
       rw [Subgroup.mem_centralizer_singleton_iff]
       have := congrArg π h2
       rw [map_mul, map_mul, hπx, map_commutatorElement] at this

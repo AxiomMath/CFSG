@@ -51,7 +51,8 @@ theorem exists_genFamData {H T M V : Subgroup G} (hV : IsElemAbelian 2 V)
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right :
         autI hV T ⊓ L ≤ L)).toEquiv, hSylL.card_eq]
     unfold twoPart
-    rw [card_of_isSymCoreModule ⟨θ, β, hβ⟩, Nat.factorization_def _ Nat.prime_two]
+    rw [card_of_isSymCoreModule ⟨θ, β, hβ⟩, Nat.factorization_def _ Nat.prime_two,
+      Nat.padicValNat_def]
   have hDp : IsPGroup 2 ↥D := IsPGroup.of_card hDcard
   have hJTne : autI hV (thompsonJ T) ≠ ⊥ := fun h =>
     hJ ((autI_eq_bot_iff hV ((thompsonJ_le_self T).trans (hTH.trans hHN))).1 h)

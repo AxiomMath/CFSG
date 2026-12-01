@@ -152,7 +152,8 @@ theorem ggStdSubTwoTorusNorm_of_elt {p r : ℕ} (hp : p.Prime) {R : Type} [Group
   have hψC : ∀ y ∈ C, ψ y ∈ Subgroup.centralizer ({χ a₀} : Set R) := by
     intro y hy
     rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    rw [← ht', ← map_mul, ← map_mul, hy]
+    rw [← ht']
+    exact hy.map ψ
   have hχa₁ : χ a₀ ≠ 1 := by
     intro h1
     apply ha1
@@ -200,7 +201,9 @@ theorem ggStdSubTwoTorusNorm_of_elt {p r : ℕ} (hp : p.Prime) {R : Type} [Group
     CFSG.LocalAnalysis.ComponentInitial.eq_of_isComponentOf_le hKcomp hEcomp' hKE
   have hAbC : ∀ a' : A, χ a' ∈ Subgroup.centralizer ({χ a₀} : Set R) := by
     intro a'
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show χ a' * χ a₀ = χ a₀ * χ a'
+    rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (TableB.IsElemAbelian.comm hA a'.2 a₀.2)
   have hmemK : ∀ d ∈ D, ∃ k ∈ K, ψ k = d := by

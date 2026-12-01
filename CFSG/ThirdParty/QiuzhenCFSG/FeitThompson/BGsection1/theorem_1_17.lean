@@ -155,7 +155,7 @@ public theorem commutator_inf_eq_feitThompsonFocalSubgroup (P : Sylow p G) :
   let : (P : Subgroup G).FiniteIndex := Subgroup.finiteIndex_of_finite
   apply le_antisymm
   · apply le_trans ?_ (ker_feitThompsonTransferFocal_inf_eq_feitThompsonFocalSubgroup P).le
-    exact inf_le_inf_right _ (Abelianization.commutator_subset_ker ((P : Subgroup G).feitThompsonTransferFocal))
+    exact inf_le_inf_right _ (Group.Abelianization.commutator_le_ker ((P : Subgroup G).feitThompsonTransferFocal))
   · exact le_inf ((P : Subgroup G).feitThompsonFocalSubgroup_le_commutator) ((P : Subgroup G).feitThompsonFocalSubgroup_le)
 
 end Subgroup

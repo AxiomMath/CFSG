@@ -46,7 +46,7 @@ theorem exists_odd_of_polar_eq_one_of_coeff [Finite K] [CharP K 2] [FiniteDimens
   have hO : ∀ v, reflect Q v ∈ TauCeti.QuadraticMap.orthogonalGroup Q :=
     reflect_mem_orthogonalGroup Q
   have hrr : ∀ w y, reflect Q w (reflect Q w y) = y := fun w y => by
-    rw [← LinearEquiv.mul_apply, reflect_mul_self]
+    rw [← mul_apply_eq_comp, reflect_mul_self]
     rfl
   set h₀ := reflect Q a * reflect Q b with hh₀
   set P : Submodule K V := Submodule.span K {p₁, p₂} with hP
@@ -61,13 +61,13 @@ theorem exists_odd_of_polar_eq_one_of_coeff [Finite K] [CharP K 2] [FiniteDimens
     · rw [reflect_apply hQw]
       exact P.sub_mem hv (P.smul_mem _ hw)
   have hh₀P : ∀ v ∈ P, h₀ v ∈ P := fun v hv => by
-    rw [hh₀, LinearEquiv.mul_apply]
+    rw [hh₀, mul_apply_eq_comp]
     exact hrP a haP _ (hrP b hbP v hv)
   have hfix : ∀ v ∈ P, h₀ v = v → v = 0 := by
     intro v hv hfv
     obtain ⟨α, β, rfl⟩ := Submodule.mem_span_pair.1 hv
     set v := α • p₁ + β • p₂ with hv'
-    rw [hh₀, LinearEquiv.mul_apply] at hfv
+    rw [hh₀, mul_apply_eq_comp] at hfv
     have hba : reflect Q b v = reflect Q a v := by
       calc reflect Q b v = reflect Q a (reflect Q a (reflect Q b v)) := (hrr a _).symm
         _ = reflect Q a v := by rw [hfv]
@@ -137,7 +137,7 @@ theorem exists_odd_of_polar_eq_one_of_coeff [Finite K] [CharP K 2] [FiniteDimens
     have hxa : polar Q a x = 0 := by rw [hpa, hx1, hx2, mul_zero, add_zero]
     have hxb : polar Q b x = 0 := by rw [hpb, hx1, hx2, mul_zero, add_zero]
     have h0x : h₀ x = x := by
-      rw [hh₀, LinearEquiv.mul_apply, reflect_apply_of_polar_eq_zero hxb,
+      rw [hh₀, mul_apply_eq_comp, reflect_apply_of_polar_eq_zero hxb,
         reflect_apply_of_polar_eq_zero hxa]
     exact omegaPlane_pow_apply_of_apply_eq h0x _
   have hhP : ∀ v ∈ P, h v ∈ P := omegaPlane_pow_apply_mem_of_mapsTo hh₀P _

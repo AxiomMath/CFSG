@@ -90,7 +90,7 @@ theorem eq_one_of_forall_insert (hK : Nat.card K = 3) {i₀ i₁ : Fin n} (hij :
       y * (oddFrame n K).longTorus hr true true (-1) =
         (oddFrame n K).longTorus hr true true (-1) * y := by
     intro y
-    simp only [hM, mem_inf, mem_iInf, mem_centralizer_singleton_iff]
+    simp only [hM, mem_inf, mem_iInf, mem_centralizer_singleton_iff, commute_iff_eq]
   have hxM : x ∈ M := (hmemM x).mpr ⟨hx, hxS⟩
   have hshort : ∀ r : Fin n, r ≠ i₀ → r ≠ i₁ → r ∉ S → ∀ b : Bool,
       x * (oddFrame n K).shortRoot r b (.ofAdd 1) =

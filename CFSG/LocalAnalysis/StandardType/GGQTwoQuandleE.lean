@@ -99,7 +99,7 @@ lemma ggQ2xQ_tc_comm_iff {V : Type*} [AddCommGroup V] [Module (ZMod 3) V]
     have h1 := ggQ2xQ_tc_comm_apply B hB c c' c
     have h0 : ggQ2xQ_tc B c (ggQ2xQ_tc B c' c) - ggQ2xQ_tc B c' (ggQ2xQ_tc B c c) = 0 := by
       have := LinearMap.congr_fun h c
-      simp only [Module.End.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       rw [this, sub_self]
     rw [h0, hc] at h1
     have hs : B c' c = B c c' := hB.eq c' c
@@ -120,7 +120,7 @@ lemma ggQ2xQ_tc_comm_iff {V : Type*} [AddCommGroup V] [Module (ZMod 3) V]
     ext v
     have h1 := ggQ2xQ_tc_comm_apply B hB c c' v
     rw [ha, zero_smul, sub_eq_zero] at h1
-    simpa [Module.End.mul_apply] using h1
+    simpa [mul_apply_eq_comp] using h1
 
 @[expose] noncomputable def ggQ2xQ_reflE {V : Type*} [AddCommGroup V] [Module (ZMod 3) V]
     (B : LinearMap.BilinForm (ZMod 3) V) (c : V) (h : B c c = 2) : V ≃ₗ[ZMod 3] V :=
@@ -268,7 +268,7 @@ lemma ggQ2xQ_form_preserve (D : GGQ2Lin 3) (hbas : D.Basis)
     (fun u hu => hgen u hu) (fun x y => rfl)
     (fun a b _ _ iha ihb => by
       intro x y
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, iha, ihb])
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, iha, ihb])
     (fun a _ iha => by
       intro x y
       have h := iha (a⁻¹ x) (a⁻¹ y)
@@ -286,7 +286,7 @@ lemma ggQ2xQ_conj_simpleRefl (D : GGQ2Lin 3) (hbas : D.Basis)
     rw [ggQ2xQ_form_preserve D hbas hCsym hw, ggQ2xQ_form_coroot, D.isCartan.1]; norm_num
   refine ⟨h2, ?_⟩
   ext v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, GGQ2Lin.simpleRefl, Module.reflection_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, GGQ2Lin.simpleRefl, Module.reflection_apply,
     Module.reflection_apply]
   have hb : (ggQ2xQ_form D hbas) (w (D.coroot k)) v = D.root k (w⁻¹ v) := by
     have h := ggQ2xQ_form_preserve D hbas hCsym hw (D.coroot k) (w⁻¹ v)
@@ -365,7 +365,7 @@ lemma ggQ2xQ_IsRoot_neg {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p) {v : D.ι → �
     (hv : ggQ2xQ_IsRoot D v) : ggQ2xQ_IsRoot D (-v) := by
   obtain ⟨w, hw, k, hk⟩ := hv
   refine ⟨w * ggQ2xQ_intRefl D k, Subgroup.mul_mem _ hw (ggQ2xQ_intRefl_mem_intWeyl D k), k, ?_⟩
-  rw [LinearEquiv.mul_apply, ggQ2xQ_intRefl_self, map_neg, hk]
+  rw [mul_apply_eq_comp, ggQ2xQ_intRefl_self, map_neg, hk]
 
 end Integral
 
@@ -532,7 +532,7 @@ private lemma ggQ2xQ_Q23_intWeyl_preserve (D : GGQ2Lin 3) (hE : ggQ2xQ_IsE D)
     (fun u hu => hgen u hu) (fun x y => rfl)
     (fun a b _ _ iha ihb => by
       intro x y
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, iha, ihb])
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, iha, ihb])
     (fun a _ iha => by
       intro x y
       have h := iha (a⁻¹ x) (a⁻¹ y)
@@ -612,7 +612,7 @@ private lemma ggQ2xQ_Q23_red_surj (D : GGQ2Lin 3) (_hbas : D.Basis) (_hE : ggQ2x
     refine ⟨ua * ub, fun x => ?_⟩
     change ggQ2xQ_rhoBar D ((↑ua * ↑ub : (D.ι → ℤ) ≃ₗ[ℤ] (D.ι → ℤ)) x) =
       a (b (ggQ2xQ_rhoBar D x))
-    rw [LinearEquiv.mul_apply, hua, hub]
+    rw [mul_apply_eq_comp, hua, hub]
   · intro a ha iha
     obtain ⟨u, hu⟩ := iha
     refine ⟨u⁻¹, fun x => ?_⟩
@@ -660,7 +660,7 @@ private theorem ggQ2xQ_Q2_red (D : GGQ2Lin 3) (_hbas : D.Basis) (_hE : ggQ2xQ_Is
     obtain ⟨ga, hga, hia⟩ := iha
     obtain ⟨gb, hgb, hib⟩ := ihb
     refine ⟨ga * gb, Subgroup.mul_mem _ hga hgb, fun x => ?_⟩
-    rw [LinearEquiv.mul_apply, hia, hib, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, hia, hib, mul_apply_eq_comp]
   · intro a ha iha
     obtain ⟨g, hg, hi⟩ := iha
     refine ⟨g⁻¹, Subgroup.inv_mem _ hg, fun x => ?_⟩
@@ -776,7 +776,7 @@ lemma ggQ2xQ4_intForm_preserve (D : GGQ2Lin 3)
     (fun u hu => hgen u hu) (fun x y => rfl)
     (fun a b _ _ iha ihb => by
       intro x y
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, iha, ihb])
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, iha, ihb])
     (fun a _ iha => by
       intro x y
       have h := iha (a⁻¹ x) (a⁻¹ y)
@@ -820,7 +820,7 @@ lemma ggQ2xQ4_reflOf_mem_intWeyl (D : GGQ2Lin 3)
   have heq : ggQ2xQ4_reflOf D (w (Pi.single k 1)) h =
       w * ggQ2xQ_intRefl D k * w⁻¹ := by
     ext x
-    rw [ggQ2xQ4_reflOf_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [ggQ2xQ4_reflOf_apply, mul_apply_eq_comp, mul_apply_eq_comp,
       ggQ2xQ_intRefl_apply, map_sub, map_smul]
     rw [show w (w⁻¹ x) = x from by simp]
     have hiso : ggQ2xQ_intForm D (w (Pi.single k 1)) x =
@@ -894,7 +894,7 @@ lemma ggQ2xQ4_intWeyl_smul_isRoot (D : GGQ2Lin 3)
     {w : (D.ι → ℤ) ≃ₗ[ℤ] (D.ι → ℤ)} (hw : w ∈ ggQ2xQ_intWeyl D)
     {v : D.ι → ℤ} (hv : ggQ2xQ_IsRoot D v) : ggQ2xQ_IsRoot D (w v) := by
   obtain ⟨w', hw', k, rfl⟩ := hv
-  exact ⟨w * w', Subgroup.mul_mem _ hw hw', k, by rw [LinearEquiv.mul_apply]⟩
+  exact ⟨w * w', Subgroup.mul_mem _ hw hw', k, by rw [mul_apply_eq_comp]⟩
 
 lemma ggQ2xQ4_isRoot_nonneg_or_nonpos (D : GGQ2Lin 3) (hbas : D.Basis) (hE : ggQ2xQ_IsE D)
     {v : D.ι → ℤ} (hv : ggQ2xQ_IsRoot D v) :
@@ -912,19 +912,19 @@ lemma ggQ2xQ4_isRoot_nonneg_or_nonpos (D : GGQ2Lin 3) (hbas : D.Basis) (hE : ggQ
     rcases hyP k with h | h
     · by_cases hcase : y (Pi.single k 1) = Pi.single i 1
       · right
-        rw [LinearEquiv.mul_apply, hcase, ggQ2xQ_intRefl_self]
+        rw [mul_apply_eq_comp, hcase, ggQ2xQ_intRefl_self]
         intro j
         exact neg_nonpos.mpr (ggQ2xQ4_single_nonneg D i j)
       · left
-        rw [LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp]
         exact ggQ2xQ4_refl_pos D hbas hE hroot h i hcase
     · by_cases hcase : -(y (Pi.single k 1)) = Pi.single i 1
       · left
         have hy' : y (Pi.single k 1) = -Pi.single i 1 := by rw [← hcase, neg_neg]
-        rw [LinearEquiv.mul_apply, hy', map_neg, ggQ2xQ_intRefl_self, neg_neg]
+        rw [mul_apply_eq_comp, hy', map_neg, ggQ2xQ_intRefl_self, neg_neg]
         exact ggQ2xQ4_single_nonneg D i
       · right
-        rw [LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp]
         have hroot' : ggQ2xQ_IsRoot D (-(y (Pi.single k 1))) :=
           ggQ2xQ_IsRoot_neg D hroot
         have hpos' : ∀ j, 0 ≤ (-(y (Pi.single k 1))) j := fun j => neg_nonneg.mpr (h j)
@@ -1213,7 +1213,7 @@ lemma ggQ2xQ4_F_mem_roots (D : GGQ2Lin 3) (hCsym : ∀ i j, D.cartan i j = D.car
     · exact ⟨1, (ggQ2xQ_intWeyl D).one_mem, fun x => by simp⟩
     · rintro a b _ _ ⟨a', ha', hFa⟩ ⟨b', hb', hFb⟩
       exact ⟨a' * b', Subgroup.mul_mem _ ha' hb', fun x => by
-        rw [LinearEquiv.mul_apply, hFa, LinearEquiv.mul_apply, hFb]⟩
+        rw [mul_apply_eq_comp, hFa, mul_apply_eq_comp, hFb]⟩
     · rintro a _ ⟨a', ha', hFa⟩
       refine ⟨a'⁻¹, Subgroup.inv_mem _ ha', fun x => ?_⟩
       have h := hFa (a⁻¹ x)
@@ -1373,7 +1373,7 @@ private lemma ggQ2xQ4_frame_perm (D : GGQ2Lin 3) (hbas : D.Basis) (hE : ggQ2xQ_I
       exact h.symm
     have hval : ggQ2xQ_intForm D x₀ (vk.1 (ggQ2xQ4_F D γ x₀)) =
         ggQ2xQ_intForm D x₀ z - d * ggQ2xQ_intForm D (Pi.single k 1) z := by
-      rw [hvk, LinearEquiv.mul_apply, ← hz, hsym, ggQ2xQ_intRefl_apply, hx₀ k]
+      rw [hvk, mul_apply_eq_comp, ← hz, hsym, ggQ2xQ_intRefl_apply, hx₀ k]
       rw [map_sub, LinearMap.sub_apply, map_smul, LinearMap.smul_apply, zsmul_eq_mul,
         Int.cast_id]
     have hlt : ggQ2xQ_intForm D x₀ z < ggQ2xQ_intForm D x₀ (vk.1 (ggQ2xQ4_F D γ x₀)) := by
@@ -1607,7 +1607,7 @@ private lemma ggQ2xQ4_neg_one_notMem_E6 (D : GGQ2Lin 3) (hbas : D.Basis) (hE : g
       rw [hzero, zero_smul, sub_zero]
     · rfl
     · intro a b _ _ iha ihb
-      rw [LinearEquiv.mul_apply, ihb, iha]
+      rw [mul_apply_eq_comp, ihb, iha]
     · intro a _ iha
       calc a⁻¹ ρ = a⁻¹ (a ρ) := by rw [iha]
         _ = ρ := by simp
@@ -1756,7 +1756,7 @@ private theorem ggQ2xQ_Q4 (D : GGQ2Lin 3) (hbas : D.Basis) (hE : ggQ2xQ_IsE D)
                   (D.ι → ℤ) ≃ₗ[ℤ] (D.ι → ℤ)) =
                 (u : (D.ι → ℤ) ≃ₗ[ℤ] (D.ι → ℤ)) *
                 (w : (D.ι → ℤ) ≃ₗ[ℤ] (D.ι → ℤ)) from rfl,
-                LinearEquiv.mul_apply, neg_one_smul]
+                mul_apply_eq_comp, neg_one_smul]
   · have hc := ggQ2xQ_cartan_E7 D e he
     have hσ1 : σ = 1 := ggQ2xQ4_diagram_auto_D_E7 D e hc σ hσ
     refine ⟨u, 1, Or.inl rfl, fun k => ?_⟩
@@ -2143,7 +2143,7 @@ private lemma ggQ2xQ5_intForm_preserve (D : GGQ2Lin 3) (hE : ggQ2xQ_IsE D)
     (fun u hu => hgen u hu) (fun x y => rfl)
     (fun a b _ _ iha ihb => by
       intro x y
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, iha, ihb])
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, iha, ihb])
     (fun a _ iha => by
       intro x y
       have h := iha (a⁻¹ x) (a⁻¹ y)

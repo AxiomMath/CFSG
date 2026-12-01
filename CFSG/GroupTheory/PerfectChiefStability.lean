@@ -119,7 +119,7 @@ theorem commutator_eq_bot_of_forall_chief_pCoreOf {G : Type*} [Group G] [Finite 
       · exact hXΘ.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf (r := q) Θ)
     have : Group.IsNilpotent ↥(CFSG.Open.pCoreOf q Θ) :=
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := q) Θ).isNilpotent
-    have hsolv : Group.IsSolvable (CFSG.Open.pCoreOf q Θ) := IsNilpotent.to_isSolvable
+    have hsolv : Group.IsSolvable (CFSG.Open.pCoreOf q Θ) := Group.IsNilpotent.to_isSolvable
     have hbotnorm : ∀ S : Subgroup G, S ≤ Subgroup.normalizer (⊥ : Subgroup G) := by
       intro S
       rw [Subgroup.normalizer_eq_top]

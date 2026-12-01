@@ -89,7 +89,9 @@ theorem twinSqAlphaOn_of_spin_neg (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card
   have hc1 : c = -1 := by
     have h1 := hc (F₁.incl 1)
     have h2' : ((w * w) * F₁.La (-1)) (F₁.incl 1) = -(F₁.incl 1) := by
-      simp [LinearEquiv.mul_apply, La_neg_one_of_mem_span F₁ hspan1, hwspan _ hspan1]
+      have hz : F₁.La (-1) (F₁.incl 1) = -(F₁.incl 1) := La_neg_one_of_mem_span F₁ hspan1
+      have hwx : w (F₁.incl 1) = F₁.incl 1 := hwspan _ hspan1
+      simp only [mul_apply_eq_comp, hz, map_neg, hwx]
     rw [h2'] at h1
     have h3 : (c + 1) • F₁.incl 1 = 0 := by
       rw [add_smul, one_smul, ← h1]

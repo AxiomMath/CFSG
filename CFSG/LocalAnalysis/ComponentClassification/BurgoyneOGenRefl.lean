@@ -109,7 +109,7 @@ theorem reflGLv_mem_oIsoBlock {w : Fin d → K} (hw : ∀ i, w i ≠ 0) {v : Fin
   rw [mem_oIsoBlock_iff]
   refine ⟨(CatalogueBGraphForm.mem_isometryGroup _ _ _ _).2 (by
     rw [coe_reflGLv, coe_diagGL]; exact reflM_isometry w hv), fun i j hij => ?_⟩
-  rw [coe_reflGLv, reflM, Matrix.sub_apply, Matrix.smul_apply, vecMulVec_apply, one_apply]
+  rw [coe_reflGLv, reflM, Matrix.sub_apply, Matrix.smul_apply, vecMulVec_apply, Matrix.one_apply]
   rcases hij with hi | hj
   · rw [hvI i hi]
     simp
@@ -141,7 +141,7 @@ theorem reflM_single (w : Fin d → K) {b : Fin d} (hb : w b ≠ 0) :
       (by simp)]
     simp
   ext i j
-  rw [reflM, hq, Matrix.sub_apply, Matrix.smul_apply, vecMulVec_apply, one_apply, signMat,
+  rw [reflM, hq, Matrix.sub_apply, Matrix.smul_apply, vecMulVec_apply, Matrix.one_apply, signMat,
     diagonal_apply, smul_eq_mul]
   by_cases hij : i = j
   · subst hij

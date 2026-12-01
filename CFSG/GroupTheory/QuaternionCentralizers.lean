@@ -90,7 +90,7 @@ theorem quaternion_centralizers (hm : 2 ≤ m) :
   have hcxa : ∀ (j : ZMod (2 * m)) (g : QuaternionGroup m), g ∈ Subgroup.centralizer {xa j} ↔
       g = a 0 ∨ g = a (m : ZMod (2 * m)) ∨ g = xa j ∨ g = xa (j + (m : ZMod (2 * m))) := by
     intro j g
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     cases g with
     | a k =>
       rw [a_mul_xa_eq_xa_mul_a_iff]
@@ -132,7 +132,7 @@ theorem quaternion_centralizers (hm : 2 ≤ m) :
     omega
   refine ⟨fun i hi0 him g => ?_, fun j g => ⟨by rw [hcxa, hzxa], hzxa j g⟩, fun g => ?_,
     fun H hH => ?_⟩
-  · rw [Subgroup.mem_centralizer_singleton_iff]
+  · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     cases g with
     | a k =>
       simp only [a_mul_a, add_comm, a.injEq, exists_eq']

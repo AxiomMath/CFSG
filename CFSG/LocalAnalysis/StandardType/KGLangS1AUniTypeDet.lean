@@ -125,7 +125,7 @@ private theorem kgLangS1AUniTypeDetAux_largeEvenSU_subsingleton {n q : ℕ} {K :
         infer_instance
       infer_instance
   have := h
-  infer_instance
+  exact Quot.Subsingleton
 
 private theorem kgLangS1AUniTypeDetAux_ordTwistedA_one_eq_ordA_one {m : ℕ} (hm : 1 ≤ m) :
     Open.ordTwistedA 1 (2 ^ m) = Open.ordA 1 (2 ^ m) := by

@@ -19,7 +19,7 @@ theorem uc22p21c_commutator_le_centralizer_of_cyclic {Q : Type*} [Group Q] (A : 
   let φ : Q →* MulAut A := MulAut.conjNormal (H := A)
   let ψ : Q →* (ZMod (Nat.card A))ˣ := (IsCyclic.mulAutMulEquiv A).toMonoidHom.comp φ
   intro g hg
-  have h1 : ψ g = 1 := Abelianization.commutator_subset_ker ψ hg
+  have h1 : ψ g = 1 := Group.Abelianization.commutator_le_ker ψ hg
   have h2 : φ g = 1 := (IsCyclic.mulAutMulEquiv A).injective (by simpa [ψ] using h1)
   rw [Subgroup.mem_centralizer_iff]
   intro n hn
@@ -32,11 +32,11 @@ theorem uc22p21c_mem_commutator_of_oResidual_eq_top {H : Type*} [Group H] {p : �
     (hgen : CFSG.GH74.GLS.oResidual p H = ⊤) {x : H} {k : ℕ} (hx : orderOf x ∣ p ^ k) :
     x ∈ commutator H := by
   have key : ∀ y ∈ CFSG.GH74.GLS.oResidual p H,
-      Nat.Coprime (orderOf (Abelianization.of y)) p := by
+      Nat.Coprime (orderOf (Group.Abelianization.of y)) p := by
     intro y hy
     unfold CFSG.GH74.GLS.oResidual at hy
     induction hy using Subgroup.closure_induction with
-    | mem y hy => exact Nat.Coprime.coprime_dvd_left (orderOf_map_dvd Abelianization.of y) hy
+    | mem y hy => exact Nat.Coprime.coprime_dvd_left (orderOf_map_dvd Group.Abelianization.of y) hy
     | one => simp
     | mul a b _ _ ha hb =>
       rw [map_mul]
@@ -44,17 +44,17 @@ theorem uc22p21c_mem_commutator_of_oResidual_eq_top {H : Type*} [Group H] {p : �
         (Nat.Coprime.mul_left ha hb)
     | inv a _ ha => simpa using ha
   have h1 := key x (hgen ▸ Subgroup.mem_top x)
-  have h2 : orderOf (Abelianization.of x) ∣ p ^ k := (orderOf_map_dvd _ x).trans hx
-  have h3 : orderOf (Abelianization.of x) = 1 :=
+  have h2 : orderOf (Group.Abelianization.of x) ∣ p ^ k := (orderOf_map_dvd _ x).trans hx
+  have h3 : orderOf (Group.Abelianization.of x) = 1 :=
     Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_right k h1) h2
   rw [orderOf_eq_one_iff] at h3
-  rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+  rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
   exact h3
 
 theorem uc22p21c_perfectResidual_le_commutator (Q : Type*) [Group Q] :
     CFSG.perfectResidual Q ≤ commutator Q := by
-  calc CFSG.perfectResidual Q ≤ derivedSeries Q 1 := iInf_le (fun n : ℕ => derivedSeries Q n) 1
-    _ = commutator Q := derivedSeries_one Q
+  calc CFSG.perfectResidual Q ≤ Subgroup.derivedSeries Q 1 := iInf_le (fun n : ℕ => Subgroup.derivedSeries Q n) 1
+    _ = commutator Q := Subgroup.derivedSeries_one Q
 
 theorem uc22p21c_normal_centralizer {Q : Type*} [Group Q] (S : Subgroup Q) [hS : S.Normal] :
     (Subgroup.centralizer (S : Set Q)).Normal := by
@@ -202,9 +202,9 @@ theorem uc22p21c_le_perfectResidual {H : Type*} [Group H] (P : Subgroup H) (hP :
   induction n with
   | zero => exact le_top
   | succ n ih =>
-    rw [derivedSeries_succ]
+    rw [Subgroup.derivedSeries_succ]
     calc P = ⁅P, P⁆ := hP.symm
-      _ ≤ ⁅derivedSeries H n, derivedSeries H n⁆ := Subgroup.commutator_mono ih ih
+      _ ≤ ⁅Subgroup.derivedSeries H n, Subgroup.derivedSeries H n⁆ := Subgroup.commutator_mono ih ih
 
 theorem uc22p21c_map_perfectResidual {A B : Type*} [Group A] [Group B] [Finite A] (f : A →* B)
     (hf : Function.Surjective f) :
@@ -212,13 +212,13 @@ theorem uc22p21c_map_perfectResidual {A B : Type*} [Group A] [Group B] [Finite A
   apply le_antisymm
   · apply le_iInf
     intro n
-    exact (Subgroup.map_mono (iInf_le _ n)).trans (map_derivedSeries_le_derivedSeries f n)
+    exact (Subgroup.map_mono (iInf_le _ n)).trans (Subgroup.map_derivedSeries_le_derivedSeries f n)
   · obtain ⟨n, hn⟩ := CFSG.RankThreeCoreUniqueness.Helpers.finite_perfectResidual_eq_derivedSeries
       (G := A)
-    have hbound := derivedSeries_le_map_derivedSeries hf n
-    have hn' : CFSG.perfectResidual A = derivedSeries A n := hn
+    have hbound := Subgroup.derivedSeries_le_map_derivedSeries hf n
+    have hn' : CFSG.perfectResidual A = Subgroup.derivedSeries A n := hn
     rw [← hn'] at hbound
-    exact (iInf_le (fun k : ℕ => derivedSeries B k) n).trans hbound
+    exact (iInf_le (fun k : ℕ => Subgroup.derivedSeries B k) n).trans hbound
 
 end Abstract
 
@@ -448,7 +448,7 @@ theorem uc22p21c_perfectResidual_normalizes {M L : Subgroup G}
     MulAction.toPermHom ↥M ↥(MulAction.orbit ↥M L)
   intro m hm x hx
   have hker : m ∈ φ.ker :=
-    Abelianization.commutator_subset_ker φ (uc22p21c_perfectResidual_le_commutator _ hm)
+    Group.Abelianization.commutator_le_ker φ (uc22p21c_perfectResidual_le_commutator _ hm)
   have hfix : m • L = L := by
     have := congrArg (fun σ : Equiv.Perm ↥(MulAction.orbit ↥M L) =>
       (σ ⟨L, MulAction.mem_orbit_self L⟩ : Subgroup G)) (MonoidHom.mem_ker.mp hker)

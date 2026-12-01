@@ -118,7 +118,6 @@ theorem id7ChkQa_of_pinned
     rw [← Nat.zero_xor (id7ProjP id7QaPairs w), ← foldl_id7ProjP, id7QaPairs, List.foldl_map]
     unfold id7Proj
     refine foldl_range_congr (fun acc t ht => ?_) 0
-    try dsimp only
     rw [fB_eq_fBK, hvec t ht]
   have hwl : J.wtC.length = 37 := by rw [← lenC_eq, SmithD6Trees.wtC_lenC]
   have hstream : ∀ s ∈ J.wtC.flatten, id7QaWtOK id7QaPairs s = true := by

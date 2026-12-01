@@ -101,8 +101,9 @@ theorem card_le_of_isPGroup_mulAut_psl2 {X : Type*} [Group X] [Finite X] {f : �
   have hdvd' : 2 ^ k ∣ 2 ^ f * f := hcop.dvd_of_dvd_mul_left hdvd
   have hf0 : f ≠ 0 := by omega
   have hle : k ≤ f + padicValNat 2 f := by
-    have h1 := (padicValNat_dvd_iff_le (p := 2) (by positivity)).mp hdvd'
-    rwa [padicValNat.mul (by positivity) hf0, padicValNat.prime_pow] at h1
+    have h1 := (multiplicity_dvd_iff_le (p := 2) (by positivity)).mp hdvd'
+    rw [Nat.multiplicity_mul (by positivity) hf0, Nat.multiplicity_prime_pow] at h1
+    simpa only [Nat.padicValNat_def] using h1
   rw [hk, ← pow_add]
   exact Nat.pow_le_pow_right (by norm_num) hle
 

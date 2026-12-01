@@ -35,7 +35,7 @@ theorem commutator_mem_of_diag_ker {G : Type} [Group G] {B U : Subgroup G}
     {b b' : G} (hb : b ∈ B) (hb' : b' ∈ B) : ⁅b, b'⁆ ∈ U := by
   have hmem : ⁅(⟨b, hb⟩ : ↥B), (⟨b', hb'⟩ : ↥B)⁆ ∈ _root_.commutator ↥B :=
     commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
-  have hker' := Abelianization.commutator_subset_ker φ hmem
+  have hker' := Group.Abelianization.commutator_le_ker φ hmem
   rw [hker, Subgroup.mem_subgroupOf] at hker'
   have hcoe : ((⁅(⟨b, hb⟩ : ↥B), (⟨b', hb'⟩ : ↥B)⁆ : ↥B) : G) = ⁅b, b'⁆ :=
     map_commutatorElement B.subtype ⟨b, hb⟩ ⟨b', hb'⟩

@@ -95,7 +95,7 @@ theorem defect_mul (ρ : Representation (ZMod 2) (GL (Fin 3) (ZMod 2)) E)
     defect ρ σ (g * h) x = defect ρ σ g x +
       ρ g (defect ρ σ h
         (((g⁻¹ : GL (Fin 3) (ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2)) *ᵥ x)) := by
-  rw [defect_apply, defect_apply, defect_apply, map_sub, map_mul, Module.End.mul_apply,
+  rw [defect_apply, defect_apply, defect_apply, map_sub, map_mul, mul_apply_eq_comp,
     _root_.mul_inv_rev, Units.val_mul, ← mulVec_mulVec]
   abel
 
@@ -226,7 +226,7 @@ theorem natural_binary_three_space_self_extension_splitting {E : Type*} [AddComm
   have hJT : ∀ g, ∀ h ∈ sylowT, J (g * h) = J g := by
     intro g h hh
     refine LinearMap.ext fun x => ?_
-    rw [hJx, hJx, map_mul, Module.End.mul_apply, _root_.mul_inv_rev, Units.val_mul,
+    rw [hJx, hJx, map_mul, mul_apply_eq_comp, _root_.mul_inv_rev, Units.val_mul,
       ← mulVec_mulVec, hσTeq ⟨h, hh⟩, mulVec_inv_mulVec]
   have hJout : ∀ g : GL (Fin 3) (ZMod 2),
       J (QuotientGroup.mk g : GL (Fin 3) (ZMod 2) ⧸ sylowT).out = J g := by
@@ -236,7 +236,7 @@ theorem natural_binary_three_space_self_extension_splitting {E : Type*} [AddComm
   have hJs : ∀ (s g : GL (Fin 3) (ZMod 2)) x,
       ρ s (J g x) = J (s * g) ((s : Matrix (Fin 3) (Fin 3) (ZMod 2)) *ᵥ x) := by
     intro s g x
-    rw [hJx, hJx, map_mul, Module.End.mul_apply, _root_.mul_inv_rev, Units.val_mul,
+    rw [hJx, hJx, map_mul, mul_apply_eq_comp, _root_.mul_inv_rev, Units.val_mul,
       ← mulVec_mulVec, inv_mulVec_mulVec]
   have hπJ : ∀ g x, π (J g x) = x := fun g x => by
     rw [hJx, hπ, hπσT, mulVec_inv_mulVec]

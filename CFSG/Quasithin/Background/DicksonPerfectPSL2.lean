@@ -12,6 +12,7 @@ open CFSG.Glauberman.Dickson CFSG.GorensteinWalter
 open scoped commutatorElement
 
 theorem not_isSolvable_alt_five : ¬ Group.IsSolvable (alternatingGroup (Fin 5)) := by
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hnc : ¬ ∀ a b : alternatingGroup (Fin 5), a * b = b * a := by decide +kernel
   exact fun h => hnc (IsSimpleGroup.comm_iff_isSolvable.2 h)
 

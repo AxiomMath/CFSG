@@ -77,7 +77,7 @@ namespace MinCex
 
 variable {M V Q P H : Subgroup G} [Finite G]
 
-theorem Vy_le_Rbar (hc : MinCex M V Q P H) : Vy V H ≤ Rbar V H P := fun _v hv =>
+theorem Vy_le_Rbar (hc : MinCex M V Q P H) : Vy V H ≤ Rbar V H P := fun _ hv =>
   mem_Rbar.mpr (barOf_mono hc.V_le_P (Subgroup.mem_subgroupOf.mp hv))
 
 omit [Finite G] in
@@ -128,7 +128,7 @@ theorem commutator_mem_Rbar (hc : MinCex M V Q P H) {b : Xbar V H}
   obtain ⟨p', hp', hpp⟩ := mem_barOf_iff.mp hp
   have hxX : (b : Hbar V H) * p * (b : Hbar V H)⁻¹ * p⁻¹ ∈ barOf V H (xOf V H) := by
     have h1 : p * (b : Hbar V H)⁻¹ * p⁻¹ ∈ barOf V H (xOf V H) :=
-      Subgroup.Normal.conj_mem inferInstance _ ((barOf V H (xOf V H)).inv_mem b.2) p
+      (normal_barOf_xOf V H).conj_mem _ ((barOf V H (xOf V H)).inv_mem b.2) p
     have := (barOf V H (xOf V H)).mul_mem b.2 h1
     simpa [mul_assoc] using this
   have hxP : (b : Hbar V H) * p * (b : Hbar V H)⁻¹ * p⁻¹ ∈ barOf V H P := by

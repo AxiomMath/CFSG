@@ -121,7 +121,7 @@ theorem exists_scalar_of_fieldAut_proj_eq {σ : K ≃+* K} {g : SpecialLinearGro
   have h2 := congrArg (fun y : SpecialLinearGroup (Fin n) K =>
     (y : Matrix (Fin n) (Fin n) K) a b) h1
   simp only [Matrix.SpecialLinearGroup.coe_mul, hc, SpecialLinearGroup.map_apply_coe, scalar_apply,
-    Matrix.mul_diagonal, RingHom.mapMatrix_apply, Matrix.map_apply] at h2
+    Matrix.mul_diagonal, Matrix.map_apply] at h2
   exact h2
 
 theorem fixed_point_mem_range {k : Subfield K} {σ : K ≃+* K} (hk : ∀ x, x ∈ k ↔ σ x = x)

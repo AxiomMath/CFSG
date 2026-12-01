@@ -188,7 +188,7 @@ theorem exists_mul_ne_mul_of_isSz {K : Subgroup G} {n : ℕ}
     have hcent := CFSG.RankThree.centralizer_eq_sylow hcard hz P (hP (Subgroup.mem_zpowers z))
     intro k
     have hkP : e k ∈ (P : Subgroup ↥(CFSG.Blueprint.suzukiGroup a F)) := by
-      rw [← hcent, Subgroup.mem_centralizer_singleton_iff]
+      rw [← hcent, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       have := hab k (e.symm z)
       have h3 := congrArg e this
       simpa using h3

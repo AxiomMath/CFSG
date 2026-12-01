@@ -598,7 +598,8 @@ private theorem cyclic_irreducible_plane_field_model
     have hroot := AdjoinRoot.isRoot_root chi
     have hrootE :
         ((chi.map (AdjoinRoot.of chi)).map eRoot.toRingEquiv.toRingHom).IsRoot
-          (eRoot (AdjoinRoot.root chi)) := hroot.map
+          (eRoot (AdjoinRoot.root chi)) :=
+      hroot.map eRoot.toRingEquiv.toRingHom
     rw [Polynomial.map_map] at hrootE
     convert hrootE using 1
     congr 1

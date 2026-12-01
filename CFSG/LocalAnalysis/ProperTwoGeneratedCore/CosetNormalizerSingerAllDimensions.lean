@@ -88,7 +88,7 @@ theorem exists_card_eq_mul_dvd_of_semilinear [Finite F] (G : Subgroup (F ≃ₗ[
     { toFun := fun g => Φ g
       map_one' := huniq 1 _ _ (hΦ 1 G.one_mem) (fun a x => by simp)
       map_mul' := fun g h => huniq (g * h) _ _ (hΦ _ (G.mul_mem g.2 h.2)) (fun a x => by
-        simp only [LinearEquiv.mul_apply, AlgEquiv.mul_apply]
+        simp only [mul_apply_eq_comp, AlgEquiv.mul_apply]
         rw [hΦ h h.2, hΦ g g.2]) }
   set G₁ : Subgroup (F ≃ₗ[k] F) := Φhom.ker.map G.subtype
   have hmem : ∀ g ∈ G, (g ∈ G₁ ↔ ∀ (a : l) (x : F), g (a * x) = a * g x) := by

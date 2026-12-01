@@ -113,7 +113,7 @@ theorem not_harrisF_L34
     have h1 := RankThree.PartTwo.KFacts.L34.centralizer_eq_of_card_eq_nine hk4 hE'
       (mem_map_of_mem e.toMonoidHom ht) (fun h => ht1 (e.map_eq_one_iff.mp h))
     have h2 : e.toMonoidHom g ∈ Subgroup.centralizer ({e.toMonoidHom t} : Set _) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hg]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hg]
     rw [h1] at h2
     obtain ⟨g', hg', hgg'⟩ := h2
     have hgg : g' = g := e.injective (by simpa using hgg')

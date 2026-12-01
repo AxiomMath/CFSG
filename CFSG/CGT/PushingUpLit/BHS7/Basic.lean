@@ -46,7 +46,7 @@ theorem concl_of_forall_not_minCex [Finite Γ] (h : ∀ G T : Subgroup Γ, ¬ Mi
     (G T : Subgroup Γ) (hc : CharTwo G) (hT : IsSylowOf 2 T G) (hne : cStarIn G T ≠ G) :
     LocalCStarConcl G T := by
   induction hn : Nat.card G using Nat.strong_induction_on generalizing G T with
-  | h n ih =>
+  | ind n ih =>
     by_contra hcon
     refine h G T ⟨hc, hT, hne, hcon, fun G' T' hlt hc' hT' hne' => ?_⟩
     exact ih _ (hn ▸ hlt) G' T' hc' hT' hne' rfl

@@ -106,7 +106,7 @@ theorem centralizes_of_isQuasisimple_of_comm_mem_oddCoreIn (hΩ : InClass p f Ω
     have hperf : commutator X = ⊤ := by
       have := hzX.perfect
       exact Group.IsPerfect.commutator_eq_top
-    have hker : commutator X ≤ ψ.ker := Abelianization.commutator_subset_ker ψ
+    have hker : commutator X ≤ ψ.ker := Group.Abelianization.commutator_le_ker ψ
     rw [hperf] at hker
     intro y hy
     have h1 : ψ ⟨y, hy⟩ = 1 := MonoidHom.mem_ker.mp (hker (Subgroup.mem_top _))

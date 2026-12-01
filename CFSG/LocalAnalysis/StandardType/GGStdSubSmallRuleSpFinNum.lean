@@ -42,8 +42,8 @@ theorem card_sq_le_sub (hK : Nat.card K = 2) (B : LinearMap.BilinForm K V) (hB :
       hTX x⁻¹ (X.inv_mem hx) t ht
     have h2 := hinv x hx (((x⁻¹ : (Module.End K V)ˣ) : Module.End K V) t) s
     have h3 : (x : Module.End K V) (((x⁻¹ : (Module.End K V)ˣ) : Module.End K V) t) = t := by
-      rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+        one_apply_eq_self]
     rw [h3] at h2
     rw [h2]
     exact hs.2 _ h1
@@ -89,9 +89,9 @@ theorem card_sq_le_sub (hK : Nat.card K = 2) (B : LinearMap.BilinForm K V) (hB :
         _ = 0 - w := by rw [hv2]
         _ = w := by rw [zero_sub]; exact neg_eq_of_add_eq_zero_right (hv2 w)
     have h6 : (g : Module.End K V) w = w := by
-      have h7 : ((g : Module.End K V) ^ 3) w = w := by rw [hg3, Module.End.one_apply]
+      have h7 : ((g : Module.End K V) ^ 3) w = w := by rw [hg3, one_apply_eq_self]
       have h8 : ((g : Module.End K V) ^ 3) w = (g : Module.End K V) w := by
-        rw [pow_succ, Module.End.mul_apply, pow_two, Module.End.mul_apply, h5]
+        rw [pow_succ, mul_apply_eq_comp, pow_two, mul_apply_eq_comp, h5]
       rw [← h8, h7]
     exact h6
   have hcard : Nat.card (X ⊓ fixG S : Subgroup (Module.End K V)ˣ) ≤
@@ -123,7 +123,7 @@ open CFSG.RankThree.PartOne.OddIso
 omit [Finite K] [CharP K 2] [FiniteDimensional K V] in
 theorem sub_one_apply_comm {x y : Module.End K V} (h : x * y = y * x) (v : V) :
     (x - 1) (y v) = y ((x - 1) v) := by
-  have h' : x (y v) = y (x v) := by rw [← Module.End.mul_apply, h, Module.End.mul_apply]
+  have h' : x (y v) = y (x v) := by rw [← mul_apply_eq_comp, h, mul_apply_eq_comp]
   simp [LinearMap.sub_apply, h']
 
 omit [Finite K] [FiniteDimensional K V] in
@@ -200,8 +200,8 @@ theorem rng_ne_bot {x₀ : (Module.End K V)ˣ} (hx₁ : x₀ ≠ 1) :
   intro v
   have : ((x₀ : Module.End K V) - 1) v ∈ LinearMap.range ((x₀ : Module.End K V) - 1) :=
     LinearMap.mem_range_self _ v
-  rw [h, Submodule.mem_bot, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at this
-  rw [this, Units.val_one, Module.End.one_apply]
+  rw [h, Submodule.mem_bot, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at this
+  rw [this, Units.val_one, one_apply_eq_self]
 
 theorem even_finrank_rng (hK : Nat.card K = 2) {x₀ : (Module.End K V)ˣ} (hx3 : x₀ ^ 3 = 1) :
     Even (finrank K (LinearMap.range ((x₀ : Module.End K V) - 1))) :=
@@ -226,11 +226,11 @@ theorem splitTI {x₀ : (Module.End K V)ˣ}
   have haT : a ∈ T := hT t htT
   have hbT : b ∈ T := hT a haT
   have hxb : (x₀ : Module.End K V) b = t := by
-    have h7 : ((x₀ : Module.End K V) ^ 3) t = t := by rw [hx3v, Module.End.one_apply]
-    rw [← h7, pow_succ, Module.End.mul_apply, pow_two, Module.End.mul_apply]
+    have h7 : ((x₀ : Module.End K V) ^ 3) t = t := by rw [hx3v, one_apply_eq_self]
+    rw [← h7, pow_succ, mul_apply_eq_comp, pow_two, mul_apply_eq_comp]
   have hv1T : t + a + b ∈ T := T.add_mem (T.add_mem htT haT) hbT
   have hv1K : t + a + b ∈ LinearMap.ker ((x₀ : Module.End K V) - 1) := by
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, map_add, map_add, hxb,
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, map_add, map_add, hxb,
       ← ha, ← hb]
     rw [sub_eq_zero]
     abel
@@ -242,7 +242,7 @@ theorem splitTI {x₀ : (Module.End K V)ˣ}
   have h2 := add_self_eq_zero_mod K (V := V)
   have htr : t ∈ LinearMap.range ((x₀ : Module.End K V) - 1) := by
     refine ⟨a, ?_⟩
-    rw [LinearMap.sub_apply, Module.End.one_apply, ← hb, sub_eq_add_neg,
+    rw [LinearMap.sub_apply, one_apply_eq_self, ← hb, sub_eq_add_neg,
       neg_eq_of_add_eq_zero_right (h2 a)]
     have h3 : t = -(a + b) := eq_neg_of_add_eq_zero_left (by rw [← hv1]; abel)
     rw [h3, neg_eq_of_add_eq_zero_right (h2 (a + b))]

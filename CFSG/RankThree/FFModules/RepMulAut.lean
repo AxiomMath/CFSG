@@ -26,7 +26,7 @@ variable {k : Type*} [CommSemiring k] {X : Type*} [Group X] {W : Type*} [AddComm
     simp
   map_mul' a b := by
     ext v
-    simp [Module.End.mul_apply]
+    simp [mul_apply_eq_comp]
 
 theorem repMulAut_apply (ρ : Representation k X W) (x : X) (v : Multiplicative W) :
     repMulAut ρ x v = Multiplicative.ofAdd (ρ x (Multiplicative.toAdd v)) := rfl

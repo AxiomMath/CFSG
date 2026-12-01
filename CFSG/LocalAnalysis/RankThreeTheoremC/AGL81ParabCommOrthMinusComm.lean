@@ -24,7 +24,7 @@ theorem ScalarMod.mul {Sup T : Submodule K M} {g g' : M ≃ₗ[K] M} {a a' : K}
     ScalarMod Sup T (g * g') (a * a') := by
   intro v hv
   have h : (g * g') v - (a * a') • v = g (g' v - a' • v) + a' • (g v - a • v) := by
-    simp only [LinearEquiv.mul_apply, map_sub, map_smul, smul_sub, mul_smul]
+    simp only [mul_apply_eq_comp, map_sub, map_smul, smul_sub, mul_smul]
     rw [smul_comm a' a v]
     abel
   rw [h]
@@ -78,7 +78,7 @@ theorem IsSim.mul {g g' : ((Fin r ⊕ Fin r → K) × (Fin 2 → K)) ≃ₗ[K]
       ((Fin r ⊕ Fin r → K) × (Fin 2 → K))} {μ μ' : K} (hg : IsSim (b := b) (c := c) g μ)
     (hg' : IsSim (b := b) (c := c) g' μ') : IsSim (b := b) (c := c) (g * g') (μ * μ') := by
   intro x y
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hg, hg', mul_assoc]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hg, hg', mul_assoc]
 
 theorem IsSim.inv {g : ((Fin r ⊕ Fin r → K) × (Fin 2 → K)) ≃ₗ[K]
       ((Fin r ⊕ Fin r → K) × (Fin 2 → K))} {μ : K} (hμ : μ ≠ 0)
@@ -86,10 +86,10 @@ theorem IsSim.inv {g : ((Fin r ⊕ Fin r → K) × (Fin 2 → K)) ≃ₗ[K]
   intro x y
   have h := hg (g⁻¹ x) (g⁻¹ y)
   have e1 : g (g⁻¹ x) = x := by
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+    rw [← mul_apply_eq_comp, mul_inv_cancel]
     rfl
   have e2 : g (g⁻¹ y) = y := by
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+    rw [← mul_apply_eq_comp, mul_inv_cancel]
     rfl
   rw [e1, e2] at h
   rw [h]

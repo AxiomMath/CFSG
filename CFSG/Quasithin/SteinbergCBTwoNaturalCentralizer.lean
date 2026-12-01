@@ -129,7 +129,7 @@ theorem exists_eq_smul_id_of_commute [FiniteDimensional (ZMod 2) V]
     refine LinearMap.ext fun v => ?_
     have := hf (LinearEquiv.transvection h0) v
     rw [LinearEquiv.transvection.apply] at this
-    rw [Module.End.mul_apply, Module.End.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     exact this
   refine ⟨(a : ZMod 2), ?_⟩
   rw [ha]

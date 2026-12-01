@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7E1
+public import TauCeti.Algebra.Group.Subgroup.Pointwise
 public import TauCeti.GroupTheory.PGroup
 public import TauCeti.GroupTheory.SemidirectProduct
 
@@ -84,7 +85,8 @@ theorem s7f_M_decomp [Finite G] (h710c : Asc82Lemma710c) (h710d : Asc82Lemma710d
   have hm' : m ∈ (MSub S B ⊓ centralizer (B : Set G)) ⊔ (L ⊓ MSub S B) := by
     rw [← (h710d G t L S z g B hc).1]
     exact hm
-  exact (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left hle).mp hm'
+  obtain ⟨k, hk, n, hn, hkn⟩ := (Subgroup.mem_sup_of_right_le_normalizer_left hle).mp hm'
+  exact ⟨k, hk, n, hn, hkn.symm⟩
 
 theorem s7f_K_eq_mul [Finite G] (h36 : Asc82Lemma36) (h76 : Asc82Lemma76) (hP : Asc82Tab6P)
     (h77b : Asc82Lemma77b) (h78 : Asc82Lemma78) (h710d : Asc82Lemma710d) {t : G}
@@ -99,8 +101,9 @@ theorem s7f_K_eq_mul [Finite G] (h36 : Asc82Lemma36) (h76 : Asc82Lemma76) (hP : 
     exact hcC
   have hle : oddCoreIn (MSub S B) ≤ normalizer ((ASub S B : Subgroup G) : Set G) :=
     (oddCoreIn_normal (MSub S B)).1
-  obtain ⟨a, ha, o, ho, rfl⟩ :=
-    (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left hle).mp hcA
+  obtain ⟨a, ha, o, ho, hEq⟩ :=
+    (Subgroup.mem_sup_of_right_le_normalizer_left hle).mp hcA
+  subst hEq
   exact ⟨e * a, E.mul_mem he (hAE ha), o, ho, by group⟩
 
 theorem s7f_frattini [Finite G] (h36 : Asc82Lemma36) (h76 : Asc82Lemma76) (hP : Asc82Tab6P)

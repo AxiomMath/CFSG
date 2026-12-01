@@ -394,7 +394,7 @@ theorem le_mParam (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
           ring
   · rw [rk, hV]
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    rw [padicValNat.prime_pow]
+    rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     omega
 
 end L3Nine

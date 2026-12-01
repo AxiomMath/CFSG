@@ -325,6 +325,7 @@ theorem isCoord_M [Finite G] (h : OneAxisData L K n φ TG t M) (hv : FrobeniusIn
   · obtain ⟨b, hbx⟩ := hb _ (hU x hx)
     rw [hbx, (lcoord_uElt φ 0 b 0 0).2.1, ← h.M_inf_centralizer, mem_inf,
       mem_centralizer_singleton_iff]
+    change b = 0 ↔ x ∈ M ∧ x * t = t * x
     have hiff : x * t = t * x ↔ t⁻¹ * (x⁻¹ * t * x) = 1 := by
       constructor
       · intro hxt

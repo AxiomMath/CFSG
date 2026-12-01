@@ -70,7 +70,7 @@ theorem ggF4H4Psl64_cube_two_dim {F U : Type*} [Field F] [Finite F] (hF : Nat.ca
       induction n with
       | zero => simp
       | succ n ih =>
-          rw [pow_succ, Module.End.mul_apply, ht, map_smul, ih, smul_smul, pow_succ']
+          rw [pow_succ, mul_apply_eq_comp, ht, map_smul, ih, smul_smul, pow_succ']
     have h3' : (y ^ 3) w = c • w := by rw [hy]; simp
     have hct : c = t ^ 3 := by
       have hct' : c • w = t ^ 3 • w := by rw [← h3', hpow 3]
@@ -111,7 +111,7 @@ theorem ggF4H4Psl64_cube_two_dim {F U : Type*} [Field F] [Finite F] (hF : Nat.ca
       fin_cases i <;> simp
     obtain ⟨α, β, hαβ⟩ := Submodule.mem_span_pair.mp hmem
     have hiter : (y ^ 3) w = y (y (y w)) := by
-      rw [Module.End.pow_apply]
+      rw [pow_apply_eq_iterate]
       norm_num [Function.iterate_succ]
     have hy3w : (y ^ 3) w = (β * α) • w + (α + β ^ 2) • y w := by
       rw [hiter, ← hαβ, map_add, map_smul, map_smul, ← hαβ, smul_add, smul_smul, smul_smul]
@@ -177,8 +177,8 @@ theorem ggF4H4Psl64_scalar_of_commute {F V : Type*} [Field F] [Finite F] (hF : N
     obtain ⟨ω, hω1, hω3, hωsum⟩ := ggF4H4Psl64_exists_omega hF
     have hfactor : (Z - 1) * (Z - ω • 1) * (Z - ω ^ 2 • 1) = Z ^ 3 - 1 := by
       ext v
-      simp only [Module.End.mul_apply, LinearMap.sub_apply, LinearMap.smul_apply,
-        Module.End.one_apply, Module.End.pow_apply, Function.iterate_succ,
+      simp only [mul_apply_eq_comp, LinearMap.sub_apply, LinearMap.smul_apply,
+        one_apply_eq_self, pow_apply_eq_iterate, Function.iterate_succ,
         Function.iterate_zero, Function.comp_apply, id_eq, smul_sub, smul_smul,
         map_sub, map_smul]
       have hω21 : ω ^ 2 * ω = 1 := by rw [show ω ^ 2 * ω = ω ^ 3 by ring, hω3]
@@ -194,7 +194,7 @@ theorem ggF4H4Psl64_scalar_of_commute {F V : Type*} [Field F] [Finite F] (hF : N
     have haz' : ∀ v, a (z v) = z (a v) := by
       intro v
       have h := congrArg (fun f : V ≃ₗ[F] V => (f : V → V) v) haz
-      simpa [LinearEquiv.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     have hinv : ∀ t : F, ∀ u ∈ LinearMap.ker (Z - t • 1), a u ∈ LinearMap.ker (Z - t • 1) := by
       intro t u hu
       rw [LinearMap.mem_ker] at hu ⊢
@@ -235,7 +235,7 @@ theorem ggF4H4Psl64_scalar_of_commute {F V : Type*} [Field F] [Finite F] (hF : N
           have hcomp_inj : Function.Injective
               (⇑((Z - 1) * (Z - ω • 1) * (Z - ω ^ 2 • 1)) : V → V) := by
             intro x y hxy
-            simp only [Module.End.mul_apply] at hxy
+            simp only [mul_apply_eq_comp] at hxy
             exact hω2inj (hωinj (h1inj hxy))
           have hv0 : ((Z - 1) * (Z - ω • 1) * (Z - ω ^ 2 • 1)) v₀ = 0 := by
             rw [hprod0]; simp
@@ -249,7 +249,7 @@ theorem ggF4H4Psl64_scalar_of_commute {F V : Type*} [Field F] [Finite F] (hF : N
     have hbz' : ∀ v, b (z v) = z (b v) := by
       intro v
       have h := congrArg (fun f : V ≃ₗ[F] V => (f : V → V) v) hbz
-      simpa [LinearEquiv.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     let P : Submodule F V := LinearMap.ker ((b : V →ₗ[F] V) - 1)
     have hP2 : Module.finrank F P = 2 :=
       ggF4H4Psl64_fixed_finrank_two hF hV b hb hb1
@@ -271,8 +271,8 @@ theorem ggF4H4Psl64_scalar_of_commute {F V : Type*} [Field F] [Finite F] (hF : N
         | zero => intro q; simp
         | succ n ih =>
             intro q
-            rw [pow_succ, Module.End.mul_apply, ih, show ((y q : P) : V) = z (q : V) from rfl,
-              pow_succ, LinearEquiv.mul_apply]
+            rw [pow_succ, mul_apply_eq_comp, ih, show ((y q : P) : V) = z (q : V) from rfl,
+              pow_succ, mul_apply_eq_comp]
       rw [hiter 3 p, hc (p : V)]
       simp
     have hc01 : c = 0 ∨ c = 1 := ggF4H4Psl64_cube_two_dim hF hP2 y c hycube

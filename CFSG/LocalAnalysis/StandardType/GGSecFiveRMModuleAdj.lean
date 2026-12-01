@@ -20,7 +20,7 @@ private lemma exists_span_and_repr_of_ggLinRefl
   have hrr : ∀ v, r (r v) = v := by
     intro v
     have h := congrArg (fun T : V ≃ₗ[ZMod p] V => T v) hr2
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   let N : V →ₗ[ZMod p] V := r.toLinearMap - LinearMap.id
   have here : r e = -e := by
     have heU' : e ∈ LinearMap.range N := by

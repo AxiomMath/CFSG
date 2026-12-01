@@ -40,7 +40,7 @@ theorem not_isA5xA5_of_isAlt_five {X : Type} [Group X] (h : IsAlt X 5) :
   obtain ⟨e⟩ := h
   intro hA
   exact not_isSimpleGroup_of_isA5xA5 (e.isSimpleGroup_congr.mpr
-    (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)) hA
+    (alternatingGroup.isSimpleGroup (by simp))) hA
 
 theorem jM_eq_five_of_mem_calL5Star
     {D : Data G} {p : ℕ}

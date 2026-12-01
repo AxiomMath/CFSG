@@ -355,7 +355,7 @@ theorem mcltf_compat (k : Multiplicative (ZMod 2)) :
     ext γ m : 3
     simp only [mcltf_swapHom, mcltf_tauHom, mcltf_hom2_gen, mcltf_rhoHom, MonoidHom.comp_apply,
       MulEquiv.coe_toMonoidHom, MulEquiv.coe_prodComm, MonoidHom.codRestrict_apply,
-      MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply, ρ₀_apply,
+      MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp, ρ₀_apply,
       hinv, mcltf_tau_apply, act, Prod.fst_swap, Prod.snd_swap, Matrix.transpose_mul,
       Matrix.transpose_transpose, Matrix.mul_assoc]
 

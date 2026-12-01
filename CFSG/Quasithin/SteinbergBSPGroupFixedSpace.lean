@@ -91,7 +91,7 @@ theorem commuting_p_group_fixed_space_kernel {p : ℕ} [hp : Fact p.Prime] [Fini
     rintro b hb _ ⟨v, rfl⟩
     have hab : a * b = b * a := (Subgroup.mem_centralizer_iff.1 haC b hb).symm
     have h1 : b (a v - v) = a (b v) - b v := by
-      rw [map_sub, ← LinearEquiv.mul_apply, ← hab, LinearEquiv.mul_apply]
+      rw [map_sub, ← mul_apply_eq_comp, ← hab, mul_apply_eq_comp]
     rw [hTv, h1]
     exact hmemF _
   obtain ⟨w, ⟨v, hv⟩, hw0, hwB⟩ := exists_fixed_ne_zero hB F hFne hFB
@@ -102,7 +102,7 @@ theorem commuting_p_group_fixed_space_kernel {p : ℕ} [hp : Fact p.Prime] [Fini
     induction n with
     | zero => simp
     | succ n ih =>
-      rw [pow_succ', LinearEquiv.mul_apply, ih, map_add, map_nsmul, haw, succ_nsmul]
+      rw [pow_succ', mul_apply_eq_comp, ih, map_add, map_nsmul, haw, succ_nsmul]
       rw [hw]
       abel
   have hd0 : d • w = 0 := by
@@ -128,7 +128,7 @@ theorem p_centralizer_irreducible_module_triviality {p : ℕ} [Fact p.Prime] [Fi
     intro s hs u hu b hb
     have hbs : b * s = s * b := (Subgroup.mem_centralizer_iff.1 (hBS hb) s hs).symm
     show b (s u) = s u
-    rw [← LinearEquiv.mul_apply, hbs, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, hbs, mul_apply_eq_comp]
     rw [show b u = u from hu b hb]
   rcases hS (fixGL B) hinv with h | h
   · exact absurd ((Submodule.mem_bot k).1 (h ▸ hwB : w ∈ (⊥ : Submodule k E))) hw0

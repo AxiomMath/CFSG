@@ -250,15 +250,26 @@ theorem exists_sylow_center [Finite K] {n : ℕ} (hn : 0 < n) (hev : Even n)
     exact padicValNat_torus hq3 hq1
   have hvN : padicValNat 3 (Nat.card (H ⊔ zpowers t : Subgroup C)) =
       2 * padicValNat 3 (q - 1) + 2 := by
-    rw [hNcard, padicValNat.mul (by norm_num) Nat.card_pos.ne', hvH, padicValNat_self]
+    have h2 : padicValNat 3 (3 * Nat.card H) = 1 + padicValNat 3 (Nat.card H) := by
+      nth_rw 1 [Nat.padicValNat_def]
+      rw [Nat.multiplicity_mul (by norm_num) Nat.card_pos.ne', Nat.Prime.multiplicity_self,
+        ← Nat.padicValNat_def]
+    rw [hNcard, h2, hvH]
     ring
   have hvC : padicValNat 3 (Nat.card C) = 2 * padicValNat 3 (q - 1) + 2 := by
     rw [hCcard]
     exact padicValNat_trialityD4 hq3 hq1
+  have hvNm : multiplicity 3 (Nat.card (H ⊔ zpowers t : Subgroup C)) =
+      2 * padicValNat 3 (q - 1) + 2 :=
+    Nat.padicValNat_def.symm.trans hvN
+  have hvCm : multiplicity 3 (Nat.card C) = 2 * padicValNat 3 (q - 1) + 2 :=
+    Nat.padicValNat_def.symm.trans hvC
+  have hvHm : multiplicity 3 (Nat.card H) = 2 * padicValNat 3 (q - 1) + 1 :=
+    Nat.padicValNat_def.symm.trans hvH
   have hfac : (Nat.card (H ⊔ zpowers t : Subgroup C)).factorization 3 =
       (Nat.card C).factorization 3 := by
-    rw [Nat.factorization_def _ Nat.prime_three, Nat.factorization_def _ Nat.prime_three, hvN,
-      hvC]
+    rw [Nat.factorization_def _ Nat.prime_three, Nat.factorization_def _ Nat.prime_three,
+      hvNm, hvCm]
   set zA : C := ⟨trialityOuterTorus K σ (trialityFixedUnit K σ ζ), hH₁C (by
     rw [← trialityTorusHom_one_right]
     exact trialityTorusHom_mem hσ3 _)⟩ with hzA
@@ -337,8 +348,8 @@ theorem exists_sylow_center [Finite K] {n : ℕ} (hn : 0 < n) (hev : Even n)
     by_contra hcon
     push Not at hcon
     have hdvd : Nat.card P ∣ Nat.card H := card_dvd_of_le hcon
-    rw [hPcard, Nat.factorization_def _ Nat.prime_three, hvN,
-      padicValNat_dvd_iff_le Nat.card_pos.ne', hvH] at hdvd
+    rw [hPcard, Nat.factorization_def _ Nat.prime_three, hvNm,
+      multiplicity_dvd_iff_le Nat.card_pos.ne', hvHm] at hdvd
     omega
   have hset := coe_mul_of_left_le_normalizer_right (zpowers t) H hle
   have hpN' : p ∈ ((zpowers t ⊔ H : Subgroup C) : Set C) := by

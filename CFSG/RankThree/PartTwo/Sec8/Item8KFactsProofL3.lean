@@ -25,13 +25,13 @@ theorem exists_pair_autFix_fieldAut {K : Type*} [Field K] (σ : K ≃+* K) {ω :
   set D : Matrix.SpecialLinearGroup (Fin 3) K := dHom (ω, 1) with hD
   have hDfix : Matrix.SpecialLinearGroup.map σ.toRingHom D = D := by
     apply Subtype.ext
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, hD, coe_dHom]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, hD, coe_dHom]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [Matrix.diagonal, hσω, map_inv₀]
   have hrfix : Matrix.SpecialLinearGroup.map σ.toRingHom (rSL : Matrix.SpecialLinearGroup
       (Fin 3) K) = rSL := by
     apply Subtype.ext
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, coe_rSL]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_rSL]
     ext i j
     fin_cases i <;> fin_cases j <;> simp
   have hafix : fieldAut 3 K σ (proj 3 K D) = proj 3 K D := by rw [fieldAut_proj, hDfix]

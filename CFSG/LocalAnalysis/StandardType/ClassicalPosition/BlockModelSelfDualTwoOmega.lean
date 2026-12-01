@@ -253,7 +253,7 @@ private lemma bmst_fixed_eq_zero (f : ℕ) {N : Type} [Fintype N] [DecidableEq N
     rw [← hc, Algebra.algebraMap_eq_smul_one]
     exact Submodule.mem_span_singleton.mpr ⟨c, rfl⟩
   have hfin : Module.finrank (GaloisField 2 f) K = 1 :=
-    (finrank_eq_one_iff_of_nonzero (1 : K) one_ne_zero).mpr hspan
+    (finrank_eq_one_iff_of_ne_zero (1 : K) one_ne_zero).mpr hspan
   have hdeg2 : Module.finrank (GaloisField 2 f) K = 2 := hπdeg.trans hdeg
   rw [hfin] at hdeg2
   omega

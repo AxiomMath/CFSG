@@ -157,7 +157,7 @@ private theorem k329pf_center_endRestrict {K : Type} [Field K] [Finite K] {n : �
       map_add' := f.map_add
       map_smul' := fun g m => by
         have h := LinearMap.congr_fun (hcomm g) m
-        simpa [Module.End.mul_apply] using h }
+        simpa [mul_apply_eq_comp] using h }
   have : Module.Finite (Module.End (MonoidAlgebra K (Subgroup.zpowers s))
       (rhoOf (Subgroup.zpowers s)).asModule) (rhoOf (Subgroup.zpowers s)).asModule :=
     Module.Finite.of_restrictScalars_finite K _ _
@@ -646,9 +646,7 @@ private theorem k329pc_mem_centralizer_subtype {G H : Type} [Group G] [Group H] 
     a ∈ Subgroup.centralizer ({x} : Set G) ↔
       f a ∈ Subgroup.centralizer ({(f x)} : Set H) := by
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h; rw [← map_mul, ← map_mul, h]
-  · intro h; exact hf (by rw [map_mul, map_mul, h])
+  exact ⟨fun h => h.map f, fun h => Commute.of_map (f := f) hf h⟩
 
 private theorem k329pc_pi_eq_iSup {ι : Type} [Fintype ι] [DecidableEq ι] {M : ι → Type}
     [∀ i, Group (M i)] (S : (i : ι) → Subgroup (M i)) :

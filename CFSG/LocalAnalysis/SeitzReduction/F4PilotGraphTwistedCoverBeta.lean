@@ -98,7 +98,7 @@ theorem twCoverPhi_sigmaHat {x y : twLevi F (σ : F →+* F) AmalgamNeighbour.Y.
       (descentField σ)) : Matrix _ _ (descentField σ)) = minusShearMat (d4MinusB hσσ ω) := rfl
   rw [coe_twCoverPhi, d4Iota_d4DescentEquiv, hψy]
   change d4Psi F (d4Frob ((RingEquiv.refl F) : F →+* F) g) (d4Iota σ ω v) = _
-  rw [hψ, LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← map_inv, toLinEquiv_apply,
+  rw [hψ, mul_apply_eq_comp, mul_apply_eq_comp, ← map_inv, toLinEquiv_apply,
     toLinEquiv_apply, hinv, hmat, ← d4Swap_d4Iota hσσ ω, coe_twCoverPhi, d4Iota_d4DescentEquiv,
     hψx, ← d4Swap_d4Iota hσσ ω]
 

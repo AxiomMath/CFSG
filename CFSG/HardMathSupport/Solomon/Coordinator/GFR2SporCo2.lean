@@ -452,7 +452,7 @@ theorem fiveGen_transport
     simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
     constructor
     · rintro ⟨y, hy, rfl⟩
-      exact ⟨by rw [← map_mul, ← map_mul, hy], hrange ▸ MonoidHom.mem_range.2 ⟨y, rfl⟩⟩
+      exact ⟨hy.map ψ, hrange ▸ MonoidHom.mem_range.2 ⟨y, rfl⟩⟩
     · rintro ⟨hx, hxP⟩
       obtain ⟨y, rfl⟩ := MonoidHom.mem_range.1 (hrange ▸ hxP)
       exact ⟨y, hψ (by rw [map_mul, map_mul, hx]), rfl⟩

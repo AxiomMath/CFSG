@@ -29,6 +29,7 @@ theorem Data.Hyp.theta_mem_F_of_mem_I₀ {x : G} (hx : x ∈ d.Y ⊓ K₀) :
   rw [Data.theta_apply]
   refine Subgroup.mem_inf.2 ⟨d.Y.mul_mem hx.1 (h.t_conj_mem_Y hx.1),
     mem_centralizer_singleton_iff.2 ?_⟩
+  rw [commute_iff_eq]
   have e1 : d.t * (x * (d.t * x * d.t)) = ((d.t * x * d.t) * x) * d.t := by
     calc d.t * (x * (d.t * x * d.t)) = d.t * x * d.t * x * d.t := by group
       _ = ((d.t * x * d.t) * x) * d.t := rfl

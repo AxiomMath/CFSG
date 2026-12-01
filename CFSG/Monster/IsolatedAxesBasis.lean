@@ -30,7 +30,7 @@ theorem finite_of_isolated_axes_basis {V : Type*} [AddCommGroup V] [Module ℚ V
   let conj : (V ≃ₗ[ℚ] V) →* ((Fin N → ℚ) ≃ₗ[ℚ] (Fin N → ℚ)) :=
     { toFun := fun g => e.symm.trans (g.trans e)
       map_one' := LinearEquiv.ext fun x => by simp
-      map_mul' := fun g h => LinearEquiv.ext fun x => by simp [LinearEquiv.mul_apply] }
+      map_mul' := fun g h => LinearEquiv.ext fun x => by simp [mul_apply_eq_comp] }
   have conj_apply : ∀ g x, conj g x = e (g (e.symm x)) := fun _ _ => rfl
   have conj_inj : Function.Injective conj := fun g h hgh => LinearEquiv.ext fun v => by
     have := congrArg (fun f : (Fin N → ℚ) ≃ₗ[ℚ] (Fin N → ℚ) => f (e v)) hgh

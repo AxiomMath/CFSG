@@ -189,8 +189,7 @@ theorem exists_fixed_of_quadratic
       rw [hcoe]
       refine Subgroup.mem_inf.mpr ⟨R.inv_mem (R.pow_mem huR k), ?_⟩
       rw [Subgroup.mem_centralizer_singleton_iff]
-      rw [show (u ^ k)⁻¹ * v = v * (u ^ k)⁻¹ by
-        rw [← (Commute.inv_left (Commute.pow_left (show Commute v u from hxu).symm k)).eq]]
+      exact Commute.inv_left (Commute.pow_left (show Commute v u from hxu).symm k)
     have hWZ : ⁅W, Subgroup.zpowers x'⁆ = ⊥ := by
       rw [eq_bot_iff, Subgroup.commutator_le]
       intro w hw z hz

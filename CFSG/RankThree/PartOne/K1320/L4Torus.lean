@@ -346,7 +346,7 @@ theorem diagHom_mem_centralizer_slB_iff (x : Fin 3 → Kˣ) {i j : Fin 4} (h : i
             rw [adSL_eM, map_one]
             apply Subtype.ext
             simp
-          rw [this, one_mul, mul_one]
+          simp [this]
         · exact ((diagHom_comm_eM_iff x hij hc).2 hx).symm
       · refine Subgroup.mem_centralizer_singleton_iff.2 ?_
         by_cases hc : c = 0
@@ -356,7 +356,7 @@ theorem diagHom_mem_centralizer_slB_iff (x : Fin 3 → Kˣ) {i j : Fin 4} (h : i
             rw [adSL_eM, map_one]
             apply Subtype.ext
             simp
-          rw [this, one_mul, mul_one]
+          simp [this]
         · exact ((diagHom_comm_eM_iff x hij.symm hc).2 hx.symm).symm
     exact (Subgroup.mem_centralizer_singleton_iff.1 (hle hg))
 

@@ -67,8 +67,8 @@ private theorem CFSG.derivedSubgroup_isPGroup_of_faithful_elementaryAbelian_card
       intro y
       exact (IsMulCommutative.is_comm (M := B)).comm y x
     have hD_bot : derivedSubgroup B = ⊥ := by
-      change derivedSeries B 1 = ⊥
-      rw [derivedSeries_one]
+      change Subgroup.derivedSeries B 1 = ⊥
+      rw [Subgroup.derivedSeries_one]
       exact (commutator_eq_bot_iff_center_eq_top B).2 hcenter
     rw [hD_bot]
     exact IsPGroup.of_card (p := p) (G := (⊥ : Subgroup B)) (n := 0) (by simp)
@@ -238,8 +238,8 @@ public theorem CFSG.theorem_4_17 {R A : Type*} [Group R] [Finite R] [Group A] [F
       derivedSubgroup_isPGroup_of_faithful_elementaryAbelian_card_le_p_sq_odd
         (B := B) (V := V) (p := p) hBodd (by simpa [V] using hVcard)
     have hmap_der : (derivedSubgroup A).map φB = derivedSubgroup B := by
-      simpa [derivedSubgroup, derivedSeries_one] using
-        (map_derivedSeries_eq (f := φB) φ.rangeRestrict_surjective 1)
+      change (Subgroup.derivedSeries A 1).map φB = Subgroup.derivedSeries B 1
+      exact Subgroup.map_derivedSeries_eq (f := φB) φ.rangeRestrict_surjective 1
     have hDimage_p : IsPGroup p ((derivedSubgroup A).map φ) := by
       have hmap_p : IsPGroup p ((derivedSubgroup A).map φB) := by
         rw [hmap_der]

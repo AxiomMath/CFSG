@@ -269,7 +269,7 @@ theorem map_eq_one_of_perfect {U : Type*} [Group U] {C : Subgroup U} {H : Type*}
     (Ψ : C ≃* H) {M : Type*} [CommGroup M] (δ : U →* M) {T : Subgroup H}
     (hT : Group.IsPerfect T) (x : T) : δ (Ψ.symm x : C) = 1 := by
   have h1 : x ∈ commutator T := by rw [hT.commutator_eq_top]; exact mem_top x
-  exact Abelianization.commutator_subset_ker
+  exact Group.Abelianization.commutator_le_ker
     (δ.comp (C.subtype.comp (Ψ.symm.toMonoidHom.comp T.subtype))) h1
 
 theorem orth_branch {U : Type*} [Group U] {Z C : Subgroup U} {M : Type*} [CommGroup M]
@@ -432,7 +432,7 @@ theorem symmetric_descent (h : UnitaryFieldData p f E) (hp : p ≠ 2) [FiniteDim
       Function.Bijective (LinearMap.liftBaseChange E (conjFixed h τ₀).subtype) ∧
       ∃ Bf : LinearMap.BilinForm h.fixedField (conjFixed h τ₀),
         (∀ v w, (Bf v w : E) = Hf v w) ∧ Bf.IsSymm ∧ Bf.Nondegenerate ∧
-        ∃ Φ : commutingUnitary Hf τ₀ ≃* TauCeti.BilinForm.isometryGroup Bf,
+        ∃ Φ : commutingUnitary Hf τ₀ ≃* LinearMap.BilinForm.isometryGroup Bf,
           ∀ g w, (((Φ g : conjFixed h τ₀ ≃ₗ[h.fixedField] conjFixed h τ₀) w : conjFixed h τ₀) :
             V) = ((g : LinearMap.GeneralLinearGroup E V) : V →ₗ[E] V) w := by
   obtain ⟨-, -, ⟨t, ht⟩, hall⟩ := odd_unitary_conjugate_semilinear_involution_descent h
@@ -617,7 +617,7 @@ theorem odd_unitary_involution_fixed_root_small_field_selector
         Function.Bijective (LinearMap.liftBaseChange E (conjFixed h τ₀).subtype) ∧
         ∃ Bf : LinearMap.BilinForm h.fixedField (conjFixed h τ₀),
           (∀ v w, (Bf v w : E) = hypForm h 1 1 v w) ∧ Bf.IsSymm ∧ Bf.Nondegenerate ∧
-          ∃ Φ : commutingUnitary (hypForm h 1 1) τ₀ ≃* TauCeti.BilinForm.isometryGroup Bf,
+          ∃ Φ : commutingUnitary (hypForm h 1 1) τ₀ ≃* LinearMap.BilinForm.isometryGroup Bf,
             ∀ g w, (((Φ g : conjFixed h τ₀ ≃ₗ[h.fixedField] conjFixed h τ₀) w : conjFixed h τ₀) :
               HypIndex 1 1 → E) = ((g : LinearMap.GeneralLinearGroup E (HypIndex 1 1 → E)) :
                 (HypIndex 1 1 → E) →ₗ[E] HypIndex 1 1 → E) w := by
@@ -721,7 +721,7 @@ theorem odd_unitary_involution_fixed_root_small_field_selector_of_classicalModel
         Function.Bijective (LinearMap.liftBaseChange E (conjFixed h τ₀).subtype) ∧
         ∃ Bf : LinearMap.BilinForm h.fixedField (conjFixed h τ₀),
           (∀ v w, (Bf v w : E) = hypForm h 1 1 v w) ∧ Bf.IsSymm ∧ Bf.Nondegenerate ∧
-          ∃ Φ : commutingUnitary (hypForm h 1 1) τ₀ ≃* TauCeti.BilinForm.isometryGroup Bf,
+          ∃ Φ : commutingUnitary (hypForm h 1 1) τ₀ ≃* LinearMap.BilinForm.isometryGroup Bf,
             ∀ g w, (((Φ g : conjFixed h τ₀ ≃ₗ[h.fixedField] conjFixed h τ₀) w : conjFixed h τ₀) :
               HypIndex 1 1 → E) = ((g : LinearMap.GeneralLinearGroup E (HypIndex 1 1 → E)) :
                 (HypIndex 1 1 → E) →ₗ[E] HypIndex 1 1 → E) w :=

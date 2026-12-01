@@ -40,7 +40,7 @@ theorem exists_central_involution_mulAut (hp2 : p ≠ 2) {W : Type*} [Group W] [
       rw [commutator_def, Subgroup.map_commutator, Subgroup.map_top_of_surjective _
         φ.surjective, ← commutator_def] at this
       exact this
-    exact Abelianization.commutator_subset_ker Matrix.GeneralLinearGroup.det hy'
+    exact Group.Abelianization.commutator_le_ker Matrix.GeneralLinearGroup.det hy'
   rcases Nat.lt_or_ge d 2 with hlt | hge
   ·
     refine ⟨1, Subgroup.one_mem _, fun y hy _ => Or.inl ?_⟩

@@ -172,7 +172,7 @@ private theorem sixAction_mul (σ τ : Equiv.Perm (Fin 6)) :
     generalize o i = r
     revert p q r
     decide
-  rw [Module.End.mul_apply, sixAction_apply σ (sixAction τ y), sixCoordSum_sixAction,
+  rw [mul_apply_eq_comp, sixAction_apply σ (sixAction τ y), sixCoordSum_sixAction,
     sixAction_apply τ y, sixAction_apply (σ * τ) y]
   simp only [map_add, map_smul, sixToFiveLin_perm_ext_sixToFiveLin,
     sixToFiveLin_perm_ext_correction]

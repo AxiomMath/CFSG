@@ -77,7 +77,7 @@ theorem NM_pow_mem {W : Submodule K V} (hW : ∀ w ∈ W, T w ∈ W) (n : ℕ) :
   | zero => intro w hw; simpa using hw
   | succ n ih =>
     intro w hw
-    rw [pow_succ', Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
     exact hW _ (ih w hw)
 
 omit [CharP K 2] in
@@ -91,7 +91,7 @@ theorem NM_ev_mem {W : Submodule K V} (hW : ∀ w ∈ W, T w ∈ W) (p : K[X]) :
   | monomial n c =>
     intro w hw
     rw [← C_mul_X_pow_eq_monomial, map_mul, aeval_C, aeval_X_pow]
-    simp only [Module.algebraMap_end_apply, Module.End.mul_apply]
+    simp only [Module.algebraMap_end_apply, mul_apply_eq_comp]
     exact W.smul_mem _ (NM_pow_mem T hW n w hw)
 
 theorem NM_quad_of_ev {a : K} {f : V} (h : aeval T (X ^ 2 + C a * X + 1 : K[X]) f = 0) :
@@ -136,7 +136,7 @@ theorem NM_exists_quadratic_vec (hK : Nat.card K = 4) (hT5 : T ^ 5 = 1) (W : Sub
     apply hf
     have h1 : aeval T (X + 1 : K[X]) f = 0 := by
       rw [NM_ev_congr T hT5 pI3, NM_ev_mul, ← hf2, h0, map_zero]
-    simp only [map_add, aeval_X, map_one, LinearMap.add_apply, Module.End.one_apply] at h1
+    simp only [map_add, aeval_X, map_one, LinearMap.add_apply, one_apply_eq_self] at h1
     exact NM_eq_of_add_eq_zero K h1
   have hP12 : aeval T ((X ^ 2 + C ω * X + 1) * (X ^ 2 + C (ω + 1) * X + 1)) f2 = 0 :=
     (NM_ev_congr T hT5 pI1 f2).symm.trans hΦf2

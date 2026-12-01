@@ -821,7 +821,7 @@ private theorem CFSG.subgroupOf_inf_centralizer_singleton_eq
       have hxfix : zX * x = x * zX := by
         rw [Subgroup.mem_centralizer_iff] at hx
         exact hx zX (Subgroup.mem_zpowers zX)
-      simpa using (congrArg Subtype.val hxfix).symm
+      simpa [Commute, SemiconjBy] using (congrArg Subtype.val hxfix).symm
 
 private theorem CFSG.card_le_card_sylow_of_isPGroup
     {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
@@ -1176,7 +1176,7 @@ private theorem CFSG.proposition_7_5_case_scn
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hcommP : (⟨x, hx⟩ : P) * z0 = z0 * ⟨x, hx⟩ :=
       (Subgroup.mem_center_iff.mp hz0_center) ⟨x, hx⟩
-    simpa [z, zP] using congrArg Subtype.val hcommP
+    simpa [Commute, SemiconjBy, z, zP] using congrArg Subtype.val hcommP
   let B : Subgroup G := B0.map (P : Subgroup G).subtype
   have hB_le_A : B ≤ A := by
     rintro _ ⟨b0, hb0, rfl⟩
@@ -1242,7 +1242,7 @@ private theorem CFSG.proposition_7_5_case_scn
               rw [Subgroup.mem_centralizer_singleton_iff]
               have hcommB0 : (b0 : P) * z0 = z0 * (b0 : P) :=
                 setLike_mul_comm (s := B0) b0.2 z0.2
-              simpa [b, bP, z, zP] using (congrArg Subtype.val hcommB0).symm
+              simpa [Commute, SemiconjBy, b, bP, z, zP] using (congrArg Subtype.val hcommB0).symm
             let P1 : Subgroup G := (P : Subgroup G) ⊓ Xb
             have hP1_le_P : P1 ≤ (P : Subgroup G) := inf_le_left
             have hP1_le_Xb : P1 ≤ Xb := inf_le_right
@@ -1275,7 +1275,7 @@ private theorem CFSG.proposition_7_5_case_scn
               have hx_comm : (bP : P) * x = x * bP := by
                 have := congrArg (fun t : P => t * x) hx_conj
                 simpa [bP, mul_assoc] using this.symm
-              simpa [bP] using hx_comm.symm
+              simpa [Commute, SemiconjBy, bP] using hx_comm.symm
             have hker_index_eq : φ.ker.index = Nat.card φ.range := by
               simpa [Subgroup.index_eq_card] using (Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv)
             have hP1idx_dvd : P1subP.index ∣ Nat.card φ.range := by

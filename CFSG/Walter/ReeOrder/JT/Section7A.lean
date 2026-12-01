@@ -226,7 +226,8 @@ theorem lemma_7_1_a
     have hbg : b * g * y * (b * g)⁻¹ = (b * y * b⁻¹)⁻¹ := by
       rw [show b * g * y * (b * g)⁻¹ = b * (g * y * g⁻¹) * b⁻¹ by group, hg]
       group
-    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
+      commute_iff_eq, commute_iff_eq]
     have hc : ∀ c : G, c * y = y * c ↔ c * y * c⁻¹ = y := fun c => by
       constructor
       · intro h1; rw [h1, mul_inv_cancel_right]
@@ -469,7 +470,8 @@ theorem lemma_7_2 {H : Subgroup G}
     · have h1 := Subgroup.mem_centralizer_singleton_iff.mp hz.1.2
       have h2 := Subgroup.mem_centralizer_singleton_iff.mp hz.2
       show z ∈ Subgroup.centralizer ({a * b} : Set G)
-      rw [Subgroup.mem_centralizer_singleton_iff, ← mul_assoc, h1, mul_assoc, h2, ← mul_assoc]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+        ← mul_assoc, h1, mul_assoc, h2, ← mul_assoc]
   rw [hea, heb, heab] at hBW
   have hC₀pos : 0 < Nat.card C₀ := Nat.card_pos
   have hH₀C₀ : Nat.card H₀ = Nat.card C₀ := by

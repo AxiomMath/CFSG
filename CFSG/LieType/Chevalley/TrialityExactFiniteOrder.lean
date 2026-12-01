@@ -96,7 +96,6 @@ theorem triality_both_orientations_exact_finite_order
     hcardL
   have hU : Nat.card (graphFixedPosUnipotent TwistTag.D4 K σ) = q ^ 12 := by
     rw [card_graphFixedPosUnipotent hsurj hq, ncard_posRoots_twistedD4]
-  have : Fintype (WeylGroup TwistTag.D4.tag) := Fintype.ofFinite _
   have hC := card_graphFixedRootGroup hsurj hq
   rw [sum_length_relWeylTwist_D4, ncard_posRoots_twistedD4, ← graphFixedRootTorus_eq_compatTorus
     hsurj, hT, ordTrialityD4_eq q hq1, CFSG.Open.ordTrialityD4] at hC

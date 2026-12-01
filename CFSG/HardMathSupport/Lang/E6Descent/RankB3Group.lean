@@ -100,7 +100,7 @@ theorem psi_conj (x : Multiplicative (WS F)) : hGL F * psi F x * (hGL F)⁻¹ = 
   apply LinearMap.ext
   intro v
   have hinv : (((hUnit F)⁻¹ : (V3 F →ₗ[F] V3 F)ˣ) : V3 F →ₗ[F] V3 F) = hV F := rfl
-  simp only [Units.val_mul, Module.End.mul_apply, hinv, MonoidHom.coe_toHomUnits, eichHom_apply,
+  simp only [Units.val_mul, mul_apply_eq_comp, hinv, MonoidHom.coe_toHomUnits, eichHom_apply,
     toAdd_inv]
   have h := hV_eich (mem_WS.2 (mem_WS.1 (Multiplicative.toAdd x).2)) (hV F v)
   rw [hV_hV] at h

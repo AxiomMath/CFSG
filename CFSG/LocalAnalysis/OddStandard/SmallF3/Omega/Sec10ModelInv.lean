@@ -191,6 +191,7 @@ theorem equiv_perm_six :
       x ∈ QP45.originalSubgroup ⊓ Subgroup.centralizer ({r4 ()} : Set P45) := by
     intro x
     rw [mem_d0List, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+    exact Iff.rfl
   have hKD' : Ksub ≤ QP45.originalSubgroup ⊓ Subgroup.centralizer ({r4 ()} : Set P45) :=
     fun x hx => (hmemD x).1 (hKD x hx)
   have hcardD : Nat.card ↥(QP45.originalSubgroup ⊓

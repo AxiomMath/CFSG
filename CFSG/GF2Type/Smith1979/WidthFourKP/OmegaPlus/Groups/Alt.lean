@@ -198,6 +198,7 @@ theorem false_of_alt5 (D : LayerData X A τ B) (e : X ≃* alternatingGroup (Fin
       simpa using congrArg (fun z : alternatingGroup (Fin 5) => (z : Perm (Fin 5))) hy3
     exact Subtype.ext
       (a5_invol_W1 (v : Perm (Fin 5)) hv2' hv1' v.2 (y : Perm (Fin 5)) hcomm' hy3' y.2)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   exact (D.map e).false_of_outTwo hnonab hA hC
 
 

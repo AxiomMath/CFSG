@@ -28,7 +28,7 @@ theorem finrank_invariants_eq_iInf_toMatrix {K V : Type*} [Field K] [AddCommGrou
       ⨅ g : G, LinearMap.ker (Matrix.toLin' (LinearMap.toMatrix b b (ρ g)) - 1) := by
     ext x
     simp only [Submodule.mem_map, Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.sub_apply,
-      Module.End.one_apply, sub_eq_zero, Representation.mem_invariants]
+      one_apply_eq_self, sub_eq_zero, Representation.mem_invariants]
     constructor
     · rintro ⟨v, hv, rfl⟩ g
       show Matrix.toLin' (LinearMap.toMatrix b b (ρ g)) (b.equivFun v) = b.equivFun v

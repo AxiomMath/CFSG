@@ -1615,7 +1615,7 @@ theorem matrix_core {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq �
       have : 1 < 2 ^ ((n : ℕ) * d) := Nat.one_lt_two_pow (mul_ne_zero n.ne_zero hd0)
       omega
     have hpi : S.p ^ i ∣ 2 ^ ((n : ℕ) * d) - 1 := hi ▸ orderOf_dvd_of_pow_eq_one hxQ
-    rw [padicValNat_dvd_iff_le hne, pow_mul] at hpi
+    rw [multiplicity_dvd_iff_le hne, pow_mul, ← Nat.padicValNat_def] at hpi
     exact orderOf_dvd_iff_pow_eq_one.1 (hi ▸ pow_dvd_pow S.p hpi)
   refine ⟨s, hs2, k, hk, fun x y hx hy => Units.ext ?_, fun x hx => ⟨hexp x hx, ?_⟩,
     fun x hx w _ hw => Units.ext ?_, ?_⟩

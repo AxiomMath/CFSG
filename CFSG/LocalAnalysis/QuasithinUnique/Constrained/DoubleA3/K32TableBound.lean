@@ -40,8 +40,7 @@ theorem k32_noDatum_of_quot {K N : Type} [Group K] [Finite K] [Group N] [Finite 
   have hWΦC : W.map Φ ≤ Subgroup.centralizer ({Φ ω} : Set (MulAut N)) := by
     rintro _ ⟨w, hw, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have h1 := Subgroup.mem_centralizer_singleton_iff.mp (hWC hw)
-    rw [← map_mul, ← map_mul, h1]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hWC hw)).map Φ
   have hbound := hN (Φ ω) hω3' (W.map Φ) hWΦJ hWΦ2 hWΦC
   rw [Subgroup.card_map_of_injective hΦinj] at hbound
   have h2 : twoPart (innAut K) = 2 ^ (Nat.card N).factorization 2 := by

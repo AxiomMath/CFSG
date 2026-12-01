@@ -31,15 +31,16 @@ theorem map_centralizer_eq {P : Type} [Group P] {n : ℕ} (π : P →* Equiv.Per
   · rintro ⟨x, hx, rfl⟩
     refine mem_inf.mpr ⟨hr ▸ ⟨x, rfl⟩, ?_⟩
     rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hx
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hx]
+    rw [mem_centralizer_singleton_iff]
+    exact Commute.map hx π
   · intro hy
     obtain ⟨hyA, hyc⟩ := mem_inf.mp hy
     rw [← hr] at hyA
     obtain ⟨x, rfl⟩ := hyA
     refine ⟨x, ?_, rfl⟩
     rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul] at hyc
-    exact hπ hyc
+    rw [mem_centralizer_singleton_iff] at hyc
+    exact Commute.of_map hπ hyc
 
 theorem card_oddPart_conj {n : ℕ} (A₀ : Subgroup (Equiv.Perm (Fin n))) {g : Equiv.Perm (Fin n)}
     (hg : g ∈ A₀) (t : Equiv.Perm (Fin n)) :

@@ -168,8 +168,8 @@ theorem frobMatrix_mul_self : frobMatrix F E basis * frobMatrix F E basis = 1 :=
   rw [frobMatrix, ← LinearMap.toMatrix_mul, ← LinearMap.toMatrix_one basis]
   congr 1
   ext t
-  simp only [Module.End.mul_apply, AlgHom.toLinearMap_apply, frobeniusAlgHom_apply',
-    Module.End.one_apply]
+  simp only [mul_apply_eq_comp, AlgHom.toLinearMap_apply, frobeniusAlgHom_apply',
+    one_apply_eq_self]
   exact pow_card_pow_card F E basis t
 
 theorem frobMatrix_mul_mulMatrix (t : E) :
@@ -179,7 +179,7 @@ theorem frobMatrix_mul_mulMatrix (t : E) :
     Algebra.leftMulMatrix_apply, ← LinearMap.toMatrix_mul, ← LinearMap.toMatrix_mul]
   congr 1
   ext s
-  simp only [Module.End.mul_apply, AlgHom.toLinearMap_apply, frobeniusAlgHom_apply',
+  simp only [mul_apply_eq_comp, AlgHom.toLinearMap_apply, frobeniusAlgHom_apply',
     Algebra.coe_lmul_eq_mul, LinearMap.mul_apply', mul_pow]
 
 omit [Fintype F] in

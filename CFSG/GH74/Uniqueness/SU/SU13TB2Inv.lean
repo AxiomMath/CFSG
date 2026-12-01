@@ -169,7 +169,7 @@ theorem eq_of_central_sylow (f : Mbar M ≃* GL23) (hzM : z ∈ M) (hz : orderOf
   have hle : barImage M R ≤ centralizer ({yb} : Set (Mbar M)) := by
     intro w hw
     obtain ⟨r, hr, rfl⟩ := (mem_barImage M).mp hw
-    rw [mem_centralizer_singleton_iff, hyb, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, hyb, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     exact hyc r hr

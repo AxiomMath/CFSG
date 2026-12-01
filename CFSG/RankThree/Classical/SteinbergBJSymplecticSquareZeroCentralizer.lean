@@ -349,7 +349,8 @@ theorem symplectic_four_square_zero_rank_two_centralizer_normal_prime_complement
   have hres : ∀ t : MulAut (StatedProj (StatedSp r K)), t x = x → ∀ c ∈ C, t c ∈ C := by
     intro t ht c hc
     rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
-    rw [← ht, ← map_mul, ← map_mul, hc]
+    rw [← ht]
+    exact hc.map t
   have hP₀inv : ∀ s ∈ L, ∀ y ∈ P₀, s y ∈ P₀ := by
     intro s hs y hy
     have hs1 := hfix s hs
@@ -374,8 +375,8 @@ theorem symplectic_four_square_zero_rank_two_centralizer_normal_prime_complement
       obtain ⟨c, -, rfl⟩ := hy
       exact c.2
     refine Subgroup.mem_inf.2 ⟨hB ⟨y, rfl⟩, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.1 hyC]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.1 hyC).map MulAut.conj
   have hWnorm : ∀ s ∈ L, ∀ w ∈ W, s * w * s⁻¹ ∈ W := by
     rintro s hs _ ⟨y, hy, rfl⟩
     exact ⟨s y, hP₀inv s hs y hy, hconj s y⟩

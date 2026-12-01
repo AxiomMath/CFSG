@@ -36,7 +36,7 @@ namespace Res148
 
 open Matrix
 
-theorem center_l37_eq_bot [Fact (Nat.Prime 7)] :
+theorem center_l37_eq_bot :
     Subgroup.center (projSL 3 (GaloisField 7 1)) = ⊥ := by
   have hS : IsSimpleGroup (projSL 3 (GaloisField 7 1)) :=
     Sec19.Step1914TriProof.isSimpleGroup_projSL_three_of_field (GaloisField 7 1)
@@ -93,7 +93,7 @@ section ON
 
 
 theorem kf148ONInner_holds : KF148ONInner := by
-  intro Λ _ _ hperf hT σ hσ3 P hPp hσP _ hf
+  intro Λ _ _ hperf hT σ hσ3 P hPp hσP hf
   obtain ⟨f, hfs⟩ := hf
   set Z := Subgroup.center Λ with hZdef
   have hZ : ∀ z ∈ Z, σ z = z := fix_center_of_pow_three σ hσ3 hT.1

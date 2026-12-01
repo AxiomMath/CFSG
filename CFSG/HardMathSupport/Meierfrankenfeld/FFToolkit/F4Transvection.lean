@@ -93,11 +93,11 @@ theorem pow_four_eq_one_of_nilp {N N' g : Module.End (ZMod 2) V}
     g ^ 4 = 1 := by
   have hX : ∀ v, (g - 1) v = N' v + N v + N (N' v) := by
     intro v
-    rw [LinearMap.sub_apply, hg, Module.End.one_apply]
+    rw [LinearMap.sub_apply, hg, one_apply_eq_self]
     abel
   have hX3 : (g - 1) ^ 3 = 0 := by
     ext v
-    simp only [pow_succ, pow_zero, one_mul, Module.End.mul_apply, hX, map_add, hN2, hN'2,
+    simp only [pow_succ, pow_zero, one_mul, mul_apply_eq_comp, hX, map_add, hN2, hN'2,
       LinearMap.zero_apply]
     rcases h with h | h
     · simp [h]
@@ -207,11 +207,11 @@ theorem general_position_order [Finite V] {N N' g : Module.End (ZMod 2) V}
     | zero => intro c; simp
     | succ k ih =>
       intro c
-      rw [pow_succ, Module.End.mul_apply, hθ, ih, Matrix.mulVec_mulVec, pow_succ]
+      rw [pow_succ, mul_apply_eq_comp, hθ, ih, Matrix.mulVec_mulVec, pow_succ]
   obtain ⟨n, hn1, hn5, hMn⟩ := f4Mat_pow_of_cases hp
   refine ⟨n, hn1, hn5, ?_⟩
   ext w
-  rw [Module.End.one_apply]
+  rw [one_apply_eq_self]
   obtain ⟨γ, δ, hγδ⟩ : ∃ γ δ : ZMod 2, N w = γ • u + δ • z u := by
     rcases hA4 _ ⟨w, rfl⟩ with h | h | h | h
     · exact ⟨0, 0, by simp [h]⟩
@@ -245,7 +245,7 @@ theorem general_position_order [Finite V] {N N' g : Module.End (ZMod 2) V}
     intro k
     induction k with
     | zero => simp
-    | succ k ih => rw [pow_succ, Module.End.mul_apply, hq, ih]
+    | succ k ih => rw [pow_succ, mul_apply_eq_comp, hq, ih]
   have hpp : (g ^ n) p = p := by
     rw [hp', hpow, hMn]
     simp
@@ -268,9 +268,9 @@ theorem f4_transvection_order [Finite V] {t t' : Module.End (ZMod 2) V} (hz3 : z
   have ht't' : ∀ v, t' (t' v) = v := fun v => by
     simpa using congrArg (fun f : Module.End (ZMod 2) V => f v) ht'2
   have hN : ∀ v, (t - 1) v = t v + v := fun v => by
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_add_neg, neg_eq_zmod_two]
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_add_neg, neg_eq_zmod_two]
   have hN' : ∀ v, (t' - 1) v = t' v + v := fun v => by
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_add_neg, neg_eq_zmod_two]
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_add_neg, neg_eq_zmod_two]
   have hN2 : ∀ v, (t - 1) ((t - 1) v) = 0 := fun v => by
     rw [hN, hN, map_add, htt]
     have := add_self_zmod_two (t v)
@@ -285,19 +285,19 @@ theorem f4_transvection_order [Finite V] {t t' : Module.End (ZMod 2) V} (hz3 : z
       _ = 0 := by rw [this, h2, add_zero]
   have hNz : ∀ v, (t - 1) (z v) = z ((t - 1) v) := fun v => by
     have := congrArg (fun f : Module.End (ZMod 2) V => f v) htz
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [LinearMap.sub_apply, LinearMap.sub_apply, map_sub, this]
     simp
   have hN'z : ∀ v, (t' - 1) (z v) = z ((t' - 1) v) := fun v => by
     have := congrArg (fun f : Module.End (ZMod 2) V => f v) ht'z
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [LinearMap.sub_apply, LinearMap.sub_apply, map_sub, this]
     simp
   have hg : ∀ v, (t * t') v = v + (t' - 1) v + (t - 1) v + (t - 1) ((t' - 1) v) := fun v => by
     have e1 : t' v = v + (t' - 1) v := by rw [hN', add_comm v, add_assoc, add_self_zmod_two, add_zero]
     have e2 : ∀ x, t x = x + (t - 1) x := fun x => by
       rw [hN, add_comm x, add_assoc, add_self_zmod_two, add_zero]
-    rw [Module.End.mul_apply, e1, map_add, e2 v, e2 ((t' - 1) v)]
+    rw [mul_apply_eq_comp, e1, map_add, e2 v, e2 ((t' - 1) v)]
     abel
   by_cases h1 : ∀ v, (t - 1) ((t' - 1) v) = 0
   · exact ⟨4, by norm_num, by norm_num, pow_four_eq_one_of_nilp hg hN2 hN'2 (Or.inl h1)⟩

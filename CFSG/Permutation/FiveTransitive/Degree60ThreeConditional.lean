@@ -81,12 +81,12 @@ private theorem fixed_six_excluded_of_five_fixed_cases
     exact Subtype.ext (Subtype.ext hh)
   have hle := Nat.card_le_card_of_injective f hf
   let a : Function.End F := (rho g).toFun
-  have ha : a ^ 5 = 1 := by
+  have ha : (a : F → F)^[5] = id := by
     funext x
     change ((rho g) ^ 5) x = x
     rw [← map_pow,hg5,map_one]
     rfl
-  have hm5 := Equiv.Perm.card_fixedPoints_modEq (f := a) (p := 5) (n := 1)
+  have hm5 := Equiv.Perm.card_fixedPoints_modEq (f := (a : F → F)) (p := 5) (n := 1)
     (by simpa only [pow_one] using ha)
   change Fintype.card F % 5 = Fintype.card (Function.fixedPoints (rho g)) % 5 at hm5
   rw [← Nat.card_eq_fintype_card,← Nat.card_eq_fintype_card,hF] at hm5

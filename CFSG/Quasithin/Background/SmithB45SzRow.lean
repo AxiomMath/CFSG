@@ -113,7 +113,8 @@ theorem rk_rootImage (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     rk ↥(rootImage a K) = 2 * a + 1 := by
   unfold rk rootImage
   rw [Subgroup.card_map_of_injective (natAut_injective _),
-    CFSG.QuasithinUnique.Setup.Family.card_suzukiZ0 hK, padicValNat.prime_pow]
+    CFSG.QuasithinUnique.Setup.Family.card_suzukiZ0 hK, Nat.padicValNat_def,
+    Nat.multiplicity_prime_pow]
 
 theorem isElemAbelian2_rootImage
     (hK : Nat.card K = 2 ^ (2 * a + 1)) : IsElemAbelian2 (rootImage a K) := by

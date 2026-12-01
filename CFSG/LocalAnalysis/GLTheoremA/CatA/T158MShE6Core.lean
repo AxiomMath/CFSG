@@ -47,6 +47,7 @@ theorem exists_le_of_glaPComponent_le_iSup {q : ℕ} (hq : q.Prime) {X J : Subgr
   have h2 := Subgroup.map_mono (f := X.subtype) hi
   rwa [Subgroup.map_subgroupOf_eq_of_le hJX, Subgroup.map_subgroupOf_eq_of_le (hNX i)] at h2
 
+omit [Finite C] in
 theorem glaPComponent_eq_of_le_component {q : ℕ} {X J K : Subgroup C}
     (hJ : GLAPComponent q X J) (hK : CFSG.Open.IsComponentOf K X) (hJK : J ≤ K) : J = K := by
   have hperf : ⁅J, J⁆ = J := CFSG.LocalAnalysis.GLTheoremB.glaPComponent_perfect hJ

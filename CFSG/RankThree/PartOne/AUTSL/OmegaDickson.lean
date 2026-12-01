@@ -112,7 +112,7 @@ theorem conj_reflMat {γ : GL (Fin d) K} (hγ : γ ∈ matrixIsometries Q) (w : 
   refine LinearEquiv.ext fun x => ?_
   have hinv : γ.val *ᵥ (γ⁻¹).val *ᵥ x = x := by
     rw [Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.one_mulVec]
-  rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, matrixLinearIso_apply,
+  rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, matrixLinearIso_apply,
     matrixLinearIso_apply, matrixLinearIso_apply, reflMat_mulVec, Matrix.mulVec_sub,
     Matrix.mulVec_smul, hinv]
   change x - (polar Q w ((γ⁻¹).val *ᵥ x) / Q w) • (γ.val *ᵥ w) =

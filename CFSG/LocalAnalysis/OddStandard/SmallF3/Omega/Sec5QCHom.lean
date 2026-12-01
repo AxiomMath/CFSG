@@ -72,7 +72,7 @@ theorem sec5qc_twoRes_lift {Δ : Type*} [Group Δ] {z : G} (hzL : z ∈ L) (f f'
     obtain ⟨hgL, hgz⟩ := Subgroup.mem_inf.mp hg
     have hcomm : (⟨g, hgL⟩ : ↥L) * ⟨z, hzL⟩ = ⟨z, hzL⟩ * ⟨g, hgL⟩ := by
       apply Subtype.ext
-      simpa using Subgroup.mem_centralizer_singleton_iff.mp hgz
+      simpa using (Subgroup.mem_centralizer_singleton_iff.mp hgz).eq
     have hoddL : Odd (orderOf (⟨g, hgL⟩ : ↥L)) := by
       rw [← Subgroup.orderOf_coe (⟨g, hgL⟩ : ↥L)]
       simpa using hodd

@@ -38,7 +38,7 @@ theorem Hyp.mul_self_ne_t
     (hd : d.Hyp) (y : G) : y * y ≠ d.t := by
   intro hyy
   have hy : y ∈ centralizer ({d.t} : Set G) := by
-    rw [mem_centralizer_singleton_iff, ← hyy, mul_assoc]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hyy, mul_assoc]
   have h1 : (d.ρ ⟨y, hy⟩ : Equiv.Perm (Fin 1755)) * d.ρ ⟨y, hy⟩ = 1 := by
     have e : (⟨y, hy⟩ : centralizer ({d.t} : Set G)) * ⟨y, hy⟩ = ⟨d.t, d.t_mem_centralizer⟩ :=
       Subtype.ext hyy

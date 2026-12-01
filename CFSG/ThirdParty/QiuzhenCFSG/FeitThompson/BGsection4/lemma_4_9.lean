@@ -376,8 +376,9 @@ public theorem CFSG.lemma_4_9 {R : Type u} [Group R] [Finite R] {p : ℕ} [Fact 
             IsPGroup.isMulCommutative_of_card_eq_prime_sq
               (p := p) (G := G ⧸ ΩG) hΩG_quot_card
           have hder_le_ΩG : derivedSubgroup G ≤ ΩG := by
-            simpa [derivedSubgroup, derivedSeries_one, _root_.commutator_def] using
-              (Subgroup.Normal.quotient_commutative_iff_commutator_le (N := ΩG)).1 hquot_comm
+            change Subgroup.derivedSeries G 1 ≤ ΩG
+            rw [Subgroup.derivedSeries_one]
+            exact (Subgroup.Normal.quotient_commutative_iff_commutator_le (N := ΩG)).1 hquot_comm
           have hclass3 : NilpotencyClassLe 3 G :=
             nilpotencyClassLe_of_card_le_p_four (R := G) (p := p) (by simp [hGcard_p4])
           obtain ⟨φ, hφ⟩ :=

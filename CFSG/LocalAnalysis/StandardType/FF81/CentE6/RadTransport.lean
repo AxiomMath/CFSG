@@ -162,7 +162,7 @@ theorem exists_radGeom_of_embedding
     exact (Subgroup.map_mono hlE).trans (Subgroup.le_normalizer_map φ)
   have hQeq : Q = R.map φ := by
     have hmod := Subgroup.inf_sup_assoc_of_le (H := lE.map φ) (K := Q) (N := R.map φ)
-      hL'norm hm0Q
+      (Subgroup.coe_mul_of_left_le_normalizer_right _ _ hL'norm) hm0Q
     rw [hQL'.1, sup_comm (lE.map φ) (R.map φ), hmL] at hmod
     rw [bot_sup_eq, inf_eq_left.mpr (le_sup_left.trans hQL'.2.le)] at hmod
     exact hmod.symm

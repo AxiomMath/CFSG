@@ -52,7 +52,7 @@ theorem yOp_apply_rootVec_single (i : Fin τ.rank) (d : R) :
 theorem xOp_mul_yOp_sub_apply_rootVec_single (i : Fin τ.rank) (c d : R) :
     (xOp τ R i c * yOp τ R i d - yOp τ R i d * xOp τ R i c) (rootVec τ R (Pi.single i 1)) =
       (2 * c * d + c ^ 2 * d ^ 2) • rootVec τ R (Pi.single i 1) + (c * d ^ 2) • hVec τ R i := by
-  rw [LinearMap.sub_apply, Module.End.mul_apply, Module.End.mul_apply,
+  rw [LinearMap.sub_apply, mul_apply_eq_comp, mul_apply_eq_comp,
     xOp_apply_rootVec_single, yOp_apply_rootVec_single, map_add, map_add, map_smul, map_smul,
     xOp_apply_rootVec_single, xOp_apply_hVec_self, xOp_apply_rootVec_neg_single]
   simp only [smul_add, smul_smul, add_smul]

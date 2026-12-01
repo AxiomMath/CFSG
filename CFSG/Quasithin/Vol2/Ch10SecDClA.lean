@@ -29,7 +29,8 @@ theorem isQuasisimple_of_mulEquiv_alt5 {Q : Type*} [Group Q]
     simpa using this
   have : Nontrivial Q := ⟨⟨a * b, b * a, hab⟩⟩
   have hs : IsSimpleGroup Q :=
-    IsSimpleGroup.isSimpleGroup_of_surjective e.symm.toMonoidHom e.symm.surjective
+    (alternatingGroup.isSimpleGroup (α := Fin 5) (by simp)).isSimpleGroup_of_surjective
+      e.symm.toMonoidHom e.symm.surjective
   have hZ : Subgroup.center Q = ⊥ := by
     rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
     · exact h

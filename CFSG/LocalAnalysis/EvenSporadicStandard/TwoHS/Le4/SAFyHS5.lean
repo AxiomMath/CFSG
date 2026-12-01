@@ -45,7 +45,7 @@ theorem eq_bot_of_normal_card_dvd_eight (hα : Fintype.card α = 5) (K : Subgrou
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hg ⊢
     obtain ⟨c, hc⟩ := isConj_iff.1 (isConj_iff_cycleType_eq.2 hg.symm)
     rw [← hc]
-    exact Subgroup.Normal.conj_mem inferInstance _ z.2 c
+    exact (inferInstance : K.Normal).conj_mem _ z.2 _
   have hle := Finset.card_le_card hsub
   have h10 := ten_le_card_cycleType_eq hα hz'
   have hKcard : (Finset.univ.filter (· ∈ K)).card = Nat.card K := by

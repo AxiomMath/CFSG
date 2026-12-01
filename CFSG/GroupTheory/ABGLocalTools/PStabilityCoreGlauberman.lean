@@ -56,7 +56,7 @@ theorem quadratic_restrict (Γ : Subgroup (LinearMap.GeneralLinearGroup (ZMod p)
     ((invariantRestrict Γ W hW g : W →ₗ[ZMod p] W) - 1) ^ 2 = 0 := by
   ext w
   have h := congrArg (fun φ : V →ₗ[ZMod p] V => φ w) hg
-  simp only [sq, Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+  simp only [sq, mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
     LinearMap.zero_apply] at h ⊢
   rw [Submodule.coe_sub, coe_invariantRestrict_apply, Submodule.coe_sub,
     coe_invariantRestrict_apply]
@@ -69,14 +69,14 @@ theorem quadratic_quotient (Γ : Subgroup (LinearMap.GeneralLinearGroup (ZMod p)
   refine LinearMap.ext fun v => ?_
   obtain ⟨v, rfl⟩ := Submodule.Quotient.mk_surjective W v
   have h := congrArg (fun φ : V →ₗ[ZMod p] V => φ v) hg
-  simp only [sq, Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+  simp only [sq, mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
     LinearMap.zero_apply] at h
   have h1 : ∀ w : V, ((invariantQuotient Γ W hW g : (V ⧸ W) →ₗ[ZMod p] V ⧸ W) - 1)
       (Submodule.Quotient.mk w) = Submodule.Quotient.mk ((g.1 : V →ₗ[ZMod p] V) w - w) := by
     intro w
-    rw [LinearMap.sub_apply, Module.End.one_apply, invariantQuotient_apply_mk,
+    rw [LinearMap.sub_apply, one_apply_eq_self, invariantQuotient_apply_mk,
       Submodule.Quotient.mk_sub]
-  rw [sq, Module.End.mul_apply, h1, h1, LinearMap.zero_apply, h, Submodule.Quotient.mk_zero]
+  rw [sq, mul_apply_eq_comp, h1, h1, LinearMap.zero_apply, h, Submodule.Quotient.mk_zero]
 
 theorem range_eq_closure_pair {G M : Type*} [Group G] [Group M] {Γ : Subgroup G} {a b : G}
     (hΓ : closure {a, b} = Γ) (f : Γ →* M) (ha : a ∈ Γ) (hb : b ∈ Γ) :

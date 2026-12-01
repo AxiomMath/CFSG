@@ -685,7 +685,7 @@ theorem sz5e1_aut13_trivial {Q : Type} [Group Q] [Finite Q]
         intro a
         calc (ᾱ ^ (n + 1)) (Additive.ofMul (QuotientGroup.mk a))
             = (ᾱ ^ n) (ᾱ (Additive.ofMul (QuotientGroup.mk a))) := by
-                rw [pow_succ, LinearEquiv.mul_apply]
+                rw [pow_succ, mul_apply_eq_comp]
           _ = (ᾱ ^ n) (Additive.ofMul (eM (QuotientGroup.mk a))) := by rw [hbar_apply]
           _ = (ᾱ ^ n) (Additive.ofMul (QuotientGroup.mk (α a))) := by rw [heM_mk]
           _ = Additive.ofMul (QuotientGroup.mk ((α ^ n) (α a))) := ih (α a)
@@ -717,7 +717,7 @@ theorem sz5e1_aut13_trivial {Q : Type} [Group Q] [Finite Q]
     have h := congrArg
       (fun f : Additive (Q ⧸ Z) ≃ₗ[ZMod 2] Additive (Q ⧸ Z) =>
         f (Additive.ofMul (QuotientGroup.mk q))) hbar1
-    simp only [LinearEquiv.coe_one, id_eq] at h
+    simp only [FunLike.coe_one_eq_id, id_eq] at h
     rw [hbar_apply] at h
     have heq : eM (QuotientGroup.mk q) = QuotientGroup.mk q := by
       have h2 := congrArg Additive.toMul h
@@ -892,7 +892,7 @@ theorem sz5e1_P_central_of_bounds {D : Type} [Group D] [Finite D] (P : Subgroup 
     exact orderOf_dvd_of_pow_eq_one hkD
   have hQclass : Q.lowerCentralSeries 2 = ⊥ := by
     change (C.map P.subtype).lowerCentralSeries 2 = ⊥
-    rw [← Subgroup.map_lowerCentralSeries (S := C) P.subtype 2, hCclass, Subgroup.map_bot]
+    rw [← Subgroup.map_lowerCentralSeries (H := C) P.subtype 2, hCclass, Subgroup.map_bot]
   have hQtclass : (⊤ : Subgroup ↥Q).lowerCentralSeries 2 = ⊥ := by
     have h := Subgroup.top_subtype_lowerCentralSeries Q 2
     rw [hQclass] at h

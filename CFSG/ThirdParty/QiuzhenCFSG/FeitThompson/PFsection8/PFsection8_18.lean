@@ -648,9 +648,9 @@ private theorem theorem_8_18_ambientDerivedSubgroup_conjBy
     let e : H ≃* H.conjBy g := (MulAut.conj g).subgroupMap H
     have hmap : (derivedSubgroup H).map e.toMonoidHom =
         derivedSubgroup (H.conjBy g) := by
-      change (derivedSeries H 1).map e.toMonoidHom =
-        derivedSeries (H.conjBy g) 1
-      exact map_derivedSeries_eq (f := e.toMonoidHom) e.surjective 1
+      change (Subgroup.derivedSeries H 1).map e.toMonoidHom =
+        Subgroup.derivedSeries (H.conjBy g) 1
+      exact Subgroup.map_derivedSeries_eq (f := e.toMonoidHom) e.surjective 1
     have hy' : y ∈ (derivedSubgroup H).map e.toMonoidHom := hmap.symm ▸ hy
     rcases Subgroup.mem_map.mp hy' with ⟨z, hz, hzy⟩
     refine Subgroup.mem_map.mpr ?_
@@ -664,9 +664,9 @@ private theorem theorem_8_18_ambientDerivedSubgroup_conjBy
     let e : H ≃* H.conjBy g := (MulAut.conj g).subgroupMap H
     have hmap : (derivedSubgroup H).map e.toMonoidHom =
         derivedSubgroup (H.conjBy g) := by
-      change (derivedSeries H 1).map e.toMonoidHom =
-        derivedSeries (H.conjBy g) 1
-      exact map_derivedSeries_eq (f := e.toMonoidHom) e.surjective 1
+      change (Subgroup.derivedSeries H 1).map e.toMonoidHom =
+        Subgroup.derivedSeries (H.conjBy g) 1
+      exact Subgroup.map_derivedSeries_eq (f := e.toMonoidHom) e.surjective 1
     refine Subgroup.mem_map.mpr ?_
     refine ⟨e z, ?_, ?_⟩
     · exact hmap ▸ Subgroup.mem_map_of_mem e.toMonoidHom hz
@@ -745,7 +745,7 @@ private theorem theorem_8_18_elementCentralizerIn_conjBy
       have hcent : y * (g * x * g⁻¹) = (g * x * g⁻¹) * y :=
         Subgroup.mem_centralizer_singleton_iff.mp hyCent
       have hback := congrArg (fun t : G => g⁻¹ * t * g) hcent
-      simpa [← hzy', mul_assoc] using hback
+      simpa [Commute, SemiconjBy, ← hzy', mul_assoc] using hback
     · exact hzy
   · intro hy
     rcases Subgroup.mem_map.mp hy with ⟨z, hz, hzy⟩

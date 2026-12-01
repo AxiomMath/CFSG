@@ -86,7 +86,7 @@ theorem ffMono_of_normalizes (fr : NFrame Q (Fin 6) 1) (γ : simGroup Q)
     have hbJ : (fr.signChange K : V ≃ₗ[ZMod 3] V) (X (fr.b i)) =
         X ((fr.signChange J : V ≃ₗ[ZMod 3] V) (fr.b i)) := by
       have hh := congrArg (fun e : V ≃ₗ[ZMod 3] V => X (e (fr.b i))) hX
-      simpa only [LinearEquiv.mul_apply, LinearEquiv.coe_inv,
+      simpa only [mul_apply_eq_comp, LinearEquiv.coe_inv,
         LinearEquiv.apply_symm_apply] using hh
     rw [hbJ, fr.signChange_basis J i]
     by_cases hi : i ∈ J

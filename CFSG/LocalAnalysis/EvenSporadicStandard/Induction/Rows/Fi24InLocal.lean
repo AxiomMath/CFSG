@@ -63,10 +63,10 @@ theorem fi24in_le_of_perfect_of_base (huL : u ∈ L) {P : Subgroup H} (hP : ⁅P
   have hbarPC : bar P' ≤
       centralizer ({((⟨u, huL⟩ : ↥L) : ↥L ⧸ center ↥L)} : Set (↥L ⧸ center ↥L)) := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [mem_centralizer_singleton_iff]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq]
     simp only [QuotientGroup.mk'_apply]
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
-      mem_centralizer_singleton_iff.1 (hP'C hx)]
+      (mem_centralizer_singleton_iff.1 (hP'C hx)).eq]
   have hle := hbase.le_of_perfect_le_centralizer hbarP hbarPC
   have hsup : P' ≤ K.subgroupOf L ⊔ center ↥L := by
     intro x hx

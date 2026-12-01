@@ -236,7 +236,7 @@ theorem split_four_false {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (h
   · obtain ⟨v, hv⟩ := ht₂ns c
     apply hv
     have h1 := LinearMap.congr_fun h v
-    rw [LinearEquiv.coe_coe, hφ, LinearMap.smul_apply, Module.End.one_apply] at h1
+    rw [LinearEquiv.coe_coe, hφ, LinearMap.smul_apply, one_apply_eq_self] at h1
     exact h1
 
 theorem orth_ext_small_false {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (he : 1 ≤ e)

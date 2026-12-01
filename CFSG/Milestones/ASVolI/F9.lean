@@ -135,17 +135,19 @@ private theorem lt_of_mIdx_pos {G : Type} [Group G] {X Y : Subgroup G} (hYX : Y 
     (h : 0 < CFSG.Quasithin.mIdx X Y) : Y < X := by
   refine lt_of_le_of_ne hYX fun e => ?_
   subst e
-  simp [CFSG.Quasithin.mIdx] at h
+  simp [CFSG.Quasithin.mIdx, Nat.padicValNat_def] at h
 
 private theorem mIdx_le_mIdx_bot {G : Type} [Group G] [Finite G] {X Y : Subgroup G}
     (_hYX : Y ≤ X) : CFSG.Quasithin.mIdx X Y ≤ CFSG.Quasithin.mIdx X ⊥ := by
   unfold CFSG.Quasithin.mIdx
+  rw [Nat.padicValNat_def, Nat.padicValNat_def]
   have hd : Y.relIndex X ∣ (⊥ : Subgroup G).relIndex X :=
     Subgroup.relIndex_dvd_of_le_left X bot_le
   have hb : (⊥ : Subgroup G).relIndex X ≠ 0 := by
     show ((⊥ : Subgroup G).subgroupOf X).index ≠ 0
     exact Subgroup.index_ne_zero_of_finite
-  exact (padicValNat_dvd_iff_le hb).mp (dvd_trans pow_padicValNat_dvd hd)
+  exact (multiplicity_dvd_iff_le hb).mp
+    (dvd_trans (pow_multiplicity_dvd 2 (Y.relIndex X)) hd)
 
 @[expose] def F_9_2 : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (T V L V₁ Vp H : Subgroup G), HypF_9_1 T V L V₁ Vp H →

@@ -52,7 +52,7 @@ theorem notBC3_unitary {E W : Type} [Field E] [Finite E] [AddCommGroup W] [Modul
         sigma h hsym hnd hsigma hne hd
       have hadm : StatedLieAdmissible .PSL 2 ℓ e :=
         CatLeafProof.OddInner.admissible_PSL hℓ he le_rfl (Or.inr (by omega)) (Or.inr h3)
-      exact notBC3_of_commutator_le hquasi (Abelianization.commutator_subset_ker _)
+      exact notBC3_of_commutator_le hquasi (Group.Abelianization.commutator_le_ker _)
         (NotBC3.of_mulEquiv eSL (notBC3_SL hadm hfix)) hL
   · have hadm : StatedLieAdmissible .PSU (Module.finrank E W) ℓ e :=
       ⟨hℓ, he, hW3, fun h' => by have := (Prod.mk.inj h').2; omega⟩

@@ -21,7 +21,8 @@ theorem one_add_negBlock_three : (1 : Matrix (Fin 3) (Fin 3) K) + negBlock K 3 0
     !![0, 0, 0; 0, 0, 0; 0, 0, 2] := by
   rw [negBlock_three_zero]
   ext i j
-  fin_cases i <;> fin_cases j <;> (simp; try norm_num)
+  fin_cases i <;> fin_cases j <;> simp
+  norm_num
 
 theorem entries_of_commute (h2 : (2 : K) ≠ 0) {X : Matrix (Fin 3) (Fin 3) K}
     (hX : X * negBlock K 3 0 = negBlock K 3 0 * X) :

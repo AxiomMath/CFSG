@@ -76,7 +76,7 @@ theorem card_cent (hρ : Function.Surjective ρ) (hker : ρ.ker = Subgroup.cente
       Subgroup.mem_centralizer_singleton_iff]
     constructor
     · intro h
-      rw [← map_mul, ← map_mul, h]
+      exact h.map ρ
     · exact lift_comm ρ hker hZ hu
   rw [this, card_comap_of_surjective ρ hρ, hker]
 
@@ -354,10 +354,10 @@ theorem ff84_2_2 :
           (Subgroup.mem_inf.2 ⟨hb₁L, Subgroup.mem_centralizer_singleton_iff.2 rfl⟩)
       · intro g hg
         obtain ⟨hgL, hgC⟩ := Subgroup.mem_inf.1 hg
-        have hw : (⟨g, hgL⟩ : ↥L) * u = u * ⟨g, hgL⟩ :=
-          Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 hgC)
+        have hgC' : Commute g b₁ := Subgroup.mem_centralizer_singleton_iff.1 hgC
+        have hw : Commute (⟨g, hgL⟩ : ↥L) u := Subtype.ext hgC'
         have hρw : ρ ⟨g, hgL⟩ ∈ Subgroup.centralizer ({ρ u} : Set A8) :=
-          Subgroup.mem_centralizer_singleton_iff.2 (by rw [← map_mul, ← map_mul, hw])
+          Subgroup.mem_centralizer_singleton_iff.2 (hw.map ρ)
         rw [← hsup] at hρw
         obtain ⟨i, h, hh, hρeq⟩ := exists_mul_of_mem_sup_zpowers hHc hρw
         have hw' : ρ (u ^ (-i) * ⟨g, hgL⟩) = h := by

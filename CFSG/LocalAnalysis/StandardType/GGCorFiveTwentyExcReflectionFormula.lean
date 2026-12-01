@@ -25,10 +25,10 @@ theorem exists_reflection_formula_of_finrank_ker_add_one {w : WeylGroup τ} (hw 
     rw [hf, ← map_mul, hw, map_one]
   have hff_apply : ∀ v : RootSpace τ, f (f v) = v := fun v => by
     have h := congrArg (fun g : Module.End ℝ (RootSpace τ) => g v) hff
-    simpa only [Module.End.mul_apply, Module.End.one_apply] using h
+    simpa only [mul_apply_eq_comp, one_apply_eq_self] using h
   have hmem : ∀ v : RootSpace τ, v - f v ∈ LinearMap.ker (f + 1) := by
     intro v
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply]
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self]
     simp only [map_sub, hff_apply]
     abel
   have hKdim : finrank ℝ (LinearMap.ker (f + 1)) = 1 := by rw [hf]; exact hdim
@@ -37,7 +37,7 @@ theorem exists_reflection_formula_of_finrank_ker_add_one {w : WeylGroup τ} (hw 
   have hxne : (x : RootSpace τ) ≠ 0 := fun h => hx0 (Subtype.ext h)
   have hxneg : f (x : RootSpace τ) = -(x : RootSpace τ) := by
     have hker : (f + 1) (x : RootSpace τ) = 0 := x.2
-    rw [LinearMap.add_apply, Module.End.one_apply] at hker
+    rw [LinearMap.add_apply, one_apply_eq_self] at hker
     exact eq_neg_of_add_eq_zero_left hker
   have hiso : ∀ v : RootSpace τ,
       inner ℝ (f v) (f (x : RootSpace τ)) = inner ℝ v (x : RootSpace τ) :=

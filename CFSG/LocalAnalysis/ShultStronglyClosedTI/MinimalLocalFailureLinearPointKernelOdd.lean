@@ -235,8 +235,8 @@ theorem pair_centralizer_odd_two_core_trivial
   have hpn : p ^ (2 ^ n) = 1 := by simpa using congrArg Subtype.val hn
   have hpy : p * y = y * p := Subgroup.mem_centralizer_singleton_iff.mp (hPBY hp).2
   have hxmem : ψ (f ⟨p, hpJ⟩) ∈ Subgroup.centralizer ({x₀} : Set (PSL2MatrixGroup k)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, hx₀def, ← map_mul, ← map_mul, ← map_mul,
-      ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hx₀def, ← map_mul, ← map_mul,
+      ← map_mul, ← map_mul]
     exact congrArg (fun w => ψ (f w)) (Subtype.ext hpy)
   have hdvd : orderOf (ψ (f ⟨p, hpJ⟩)) ∣
       Nat.card (Subgroup.centralizer ({x₀} : Set (PSL2MatrixGroup k))) := by

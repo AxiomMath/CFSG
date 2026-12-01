@@ -18,7 +18,7 @@ noncomputable def adOp (A : (Module.End K W)ˣ) : Module.End K (Module.End K W) 
 
 theorem mem_ker_adOp_sub_one (A : (Module.End K W)ˣ) (φ : Module.End K W) :
     φ ∈ LinearMap.ker (adOp A - 1) ↔ (A : Module.End K W) * φ = φ * (A : Module.End K W) := by
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   change (A : Module.End K W) * φ * ((A⁻¹ : (Module.End K W)ˣ) : Module.End K W) = φ ↔ _
   constructor
   · intro h
@@ -339,7 +339,7 @@ theorem extraspecial_core_coprime [IsAlgClosed K] [FiniteDimensional K U] [Nontr
       Module.End K W) w)) (hφ (θ.symm g))
     have h3 := congrArg (fun F : Module.End K U => F (φ (((A⁻¹ : (Module.End K W)ˣ) :
       Module.End K W) w))) (hyinv g)
-    simp only [Module.End.mul_apply, LinearMap.comp_apply] at h1 h2 h3 ⊢
+    simp only [mul_apply_eq_comp, LinearMap.comp_apply] at h1 h2 h3 ⊢
     rw [h1, h2, h3]
   let τ : Module.End K M :=
     { toFun := fun φ => ⟨(y : Module.End K U) ∘ₗ φ.1 ∘ₗ
@@ -367,7 +367,7 @@ theorem extraspecial_core_coprime [IsAlgClosed K] [FiniteDimensional K U] [Nontr
   have hφy : ∀ w, (y : Module.End K U) (φ w) = ζ • φ ((A : Module.End K W) w) := fun w => by
     have h1 := congrArg (fun ψ : M => (ψ : W →ₗ[K] U) ((A : Module.End K W) w)) hτφ
     simp only [τ, LinearMap.coe_mk, AddHom.coe_mk, LinearMap.comp_apply] at h1
-    rw [← Module.End.mul_apply, Units.inv_mul, Module.End.one_apply] at h1
+    rw [← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self] at h1
     exact h1
   have hφinj : Function.Injective φ := by
     have hker : ∀ g, ∀ w ∈ LinearMap.ker φ,
@@ -394,7 +394,7 @@ theorem extraspecial_core_coprime [IsAlgClosed K] [FiniteDimensional K U] [Nontr
     | zero => intro u hu; simpa using hu
     | succ n ih =>
       intro u hu
-      rw [pow_succ', Units.val_mul, Module.End.mul_apply]
+      rw [pow_succ', Units.val_mul, mul_apply_eq_comp]
       exact hW'y _ (ih u hu)
   have hW'yinv : ∀ u ∈ W', ((y⁻¹ : (Module.End K U)ˣ) : Module.End K U) u ∈ W' := by
     intro u hu
@@ -439,17 +439,17 @@ theorem extraspecial_core_coprime [IsAlgClosed K] [FiniteDimensional K U] [Nontr
       val_inv := by
         refine LinearMap.ext fun w => Subtype.ext ?_
         change (y : Module.End K U) (((y⁻¹ : (Module.End K U)ˣ) : Module.End K U) w) = w
-        rw [← Module.End.mul_apply, Units.mul_inv, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, Units.mul_inv, one_apply_eq_self]
       inv_val := by
         refine LinearMap.ext fun w => Subtype.ext ?_
         change ((y⁻¹ : (Module.End K U)ˣ) : Module.End K U) ((y : Module.End K U) w) = w
-        rw [← Module.End.mul_apply, Units.inv_mul, Module.End.one_apply] }
+        rw [← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self] }
   have hy'θ : ∀ g, y' * ρ' g * y'⁻¹ = ρ' (θ g) := fun g => by
     apply Units.ext
     refine LinearMap.ext fun w => Subtype.ext ?_
     have h1 := congrArg (fun F : Module.End K U => F w) (congrArg Units.val (hyθ g))
-    simp only [Units.val_mul, Module.End.mul_apply] at h1
-    rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply]
+    simp only [Units.val_mul, mul_apply_eq_comp] at h1
+    rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp]
     exact h1
   have hy'P : y' ^ p = 1 := by
     apply Units.ext
@@ -461,8 +461,8 @@ theorem extraspecial_core_coprime [IsAlgClosed K] [FiniteDimensional K U] [Nontr
       | zero => intro w; rfl
       | succ n ih =>
         intro w
-        rw [pow_succ', Units.val_mul, Module.End.mul_apply, pow_succ', Units.val_mul,
-          Module.End.mul_apply, ← ih]
+        rw [pow_succ', Units.val_mul, mul_apply_eq_comp, pow_succ', Units.val_mul,
+          mul_apply_eq_comp, ← ih]
         rfl
     rw [hpow, hyP]
     rfl

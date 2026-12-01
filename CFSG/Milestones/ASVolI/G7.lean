@@ -363,7 +363,7 @@ private lemma g71_ord_le {p : ℕ} (hp : p.Prime) {A K : Subgroup (GLV V)}
     | zero => intro w; simp
     | succ n ih =>
       intro w
-      rw [pow_succ', pow_succ', LinearEquiv.mul_apply, LinearEquiv.mul_apply, he, ih]
+      rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, he, ih]
   have hep : e ^ p = 1 := by
     apply LinearEquiv.ext
     intro w
@@ -413,7 +413,7 @@ private lemma g71_sum_conj {A : Subgroup (GLV V)} {g : GLV V}
   rw [g71Sum_apply A x, g71Sum_apply A (g x), map_sum]
   refine Fintype.sum_bijective _ hbij _ _ fun a => ?_
   show g ((a : GLV V) x) = (g * (a : GLV V) * g⁻¹) (g x)
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   simp
 
 omit [Finite V] in
@@ -545,7 +545,7 @@ private lemma g71_avg {A : Subgroup (GLV V)} (hodd : Odd (Nat.card A))
     intro b hb v
     rw [hPav, hPav, map_sum]
     refine (Fintype.sum_equiv (Equiv.mulLeft (⟨b, hb⟩ : A)) _ _ fun a => ?_).symm
-    simp [mul_inv_rev, LinearEquiv.mul_apply, g71_inv_apply]
+    simp [mul_inv_rev, g71_inv_apply]
   refine ⟨LinearMap.ker Pav, fun a ha w hw => ?_, ?_⟩
   · rw [LinearMap.mem_ker] at hw ⊢
     rw [hPavequiv a ha, hw, map_zero]
@@ -604,7 +604,7 @@ private lemma g71_simple_card {p : ℕ} (hp : p.Prime) {M G : Type} [AddCommGrou
       rw [LinearMap.mem_ker] at hx ⊢
       have hc := hRS (E (ψ g)) ⟨g, rfl⟩ a
       have := congrArg (fun r : Module.End (ZMod 2) M => r x) hc
-      simp only [Module.End.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       rw [hx, map_zero] at this
       exact this
     rcases hsimple _ hker with hbot | htop
@@ -614,7 +614,7 @@ private lemma g71_simple_card {p : ℕ} (hp : p.Prime) {M G : Type} [AddCommGrou
       have hbx : (b : Module.End (ZMod 2) M) x ∈ LinearMap.ker (a : Module.End (ZMod 2) M) := by
         rw [LinearMap.mem_ker]
         have := congrArg (fun r : Module.End (ZMod 2) M => r x) hab'
-        simpa [Module.End.mul_apply] using this
+        simpa [mul_apply_eq_comp] using this
       rw [hbot, Submodule.mem_bot] at hbx
       simpa using hbx
     · exfalso
@@ -631,7 +631,7 @@ private lemma g71_simple_card {p : ℕ} (hp : p.Prime) {M G : Type} [AddCommGrou
   have : IsDomain (Subring.closure S) := NoZeroDivisors.to_isDomain _
   let f : Polynomial (Subring.closure S) := Polynomial.X ^ p - Polynomial.C 1
   have hf0 : f ≠ 0 := Polynomial.X_pow_sub_C_ne_zero hp.pos 1
-  have hfdeg : f.natDegree = p := Polynomial.natDegree_X_pow_sub_C
+  have hfdeg : f.natDegree = p := Polynomial.natDegree_X_pow_sub_C 1
   let rts : Finset (Subring.closure S) := f.roots.toFinset
   have hrts : ∀ r : Subring.closure S, r ^ p = 1 → r ∈ rts := by
     intro r hr

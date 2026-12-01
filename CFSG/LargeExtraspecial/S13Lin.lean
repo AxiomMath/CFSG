@@ -19,7 +19,7 @@ theorem fix_of_fix_sq {k : V ≃ₗ[ZMod 2] V} (hk3 : k ^ 3 = 1) {v : V} (hv : k
     k v = v := by
   have h3 : k (k (k v)) = v := by
     have := congrArg (fun f : V ≃ₗ[ZMod 2] V => f v) hk3
-    simpa [pow_succ, LinearEquiv.mul_apply] using this
+    simpa [pow_succ, mul_apply_eq_comp] using this
   rw [hv] at h3
   exact h3
 
@@ -32,7 +32,7 @@ theorem inf_map_eq_bot_of_le_fixSpace {k τ : V ≃ₗ[ZMod 2] V} (hk3 : k ^ 3 =
   have h1 : τ (k w) = k w := hW _ hvW
   have h2 : τ (k w) = k⁻¹ (τ w) := by
     have := congrArg (fun f : V ≃ₗ[ZMod 2] V => f w) hinv
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   rw [hW w hwW] at h2
   have h3 : k⁻¹ w = k w := h2.symm.trans h1
   have h4 : k (k w) = w := by
@@ -55,7 +55,7 @@ theorem commSpace_le_fixSpace {τ : V ≃ₗ[ZMod 2] V} (hττ : τ * τ = 1) :
   rw [mem_fixSpace, map_sub]
   have h : τ (τ v) = v := by
     have := congrArg (fun f : V ≃ₗ[ZMod 2] V => f v) hττ
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   rw [h, ← neg_sub, zmod2_neg_eq]
 
 variable [FiniteDimensional (ZMod 2) V]

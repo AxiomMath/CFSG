@@ -173,7 +173,7 @@ theorem exists_plane_of_blocks (hQ : (polarBilin Q).Nondegenerate)
       rw [this]
       exact hsep.symm s hs u hu
     have h4 : g₂ u = u := F1 u hu
-    simp only [LinearEquiv.mul_apply, map_add, h1, h2, h3, h4]
+    simp only [mul_apply_eq_comp, map_add, h1, h2, h3, h4]
   have hi : ∀ i j : ℤ, (⟨g₁, hg₁⟩ : orthDerived Q) ^ i * (⟨g₂, hg₂⟩ : orthDerived Q) ^ j = 1 →
       (p : ℤ) ∣ i ∧ (p : ℤ) ∣ j := by
     intro i j h
@@ -185,7 +185,7 @@ theorem exists_plane_of_blocks (hQ : (polarBilin Q).Nondegenerate)
       (stabPW (perp Q S₁)).zpow_mem (fun w hw => b₁.fix w (mem_perp.mp hw)) i
     have hP' : g₁ ^ i ∈ stabPW S₁ := fun u hu => by
       have := congrArg (fun f : V ≃ₗ[K] V => f u) h'
-      simp only [LinearEquiv.mul_apply, hS₁ u hu] at this
+      simp only [mul_apply_eq_comp, hS₁ u hu] at this
       exact this
     have h1 : g₁ ^ i = 1 := by
       have : g₁ ^ i ∈ stabPW (S₁ ⊔ perp Q S₁) := by rw [stabPW_sup]; exact ⟨hP', hP⟩
@@ -209,7 +209,7 @@ theorem exists_plane_of_blocks (hQ : (polarBilin Q).Nondegenerate)
   have hfe₁ : g₁ e = e := b₁.fix e he₁
   have hfe₂ : g₂ e = e := b₂.fix e he₂
   change ((g₁ ^ i * g₂ ^ j : V ≃ₗ[K] V)) e = e
-  rw [LinearEquiv.mul_apply, zpow_apply_of_fixed hfe₂ j, zpow_apply_of_fixed hfe₁ i]
+  rw [mul_apply_eq_comp, zpow_apply_of_fixed hfe₂ j, zpow_apply_of_fixed hfe₁ i]
 
 end Geometry
 

@@ -120,7 +120,7 @@ theorem ggQ2_gammaNbr_of_detModel (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInp
       (T * w * T⁻¹) (ggLin (p := 3) M.model φ v) ∈ Submodule.span (ZMod 3) {M.xV, M.yV} := by
     intro v hv
     have hTv : (T * w * T⁻¹) (T v) = T (w v) := by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp]
       congr 2
       exact T.symm_apply_apply v
     change (T * w * T⁻¹) (T v) ∈ _

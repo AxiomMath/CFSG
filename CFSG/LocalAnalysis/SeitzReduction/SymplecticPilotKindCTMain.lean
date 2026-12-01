@@ -30,11 +30,11 @@ theorem commute_of_mem_blockSpecialLinear_of_diag {n : ℕ} {I : Finset (Fin n)}
   ext i j
   have h1 : ((x : Matrix (Fin n) (Fin n) K) * (d : Matrix (Fin n) (Fin n) K)) i j =
       (x : Matrix (Fin n) (Fin n) K) i j * (d : Matrix (Fin n) (Fin n) K) j j := by
-    rw [mul_apply, Finset.sum_eq_single j (fun k _ hkj => by rw [hd k j hkj, mul_zero])
+    rw [Matrix.mul_apply, Finset.sum_eq_single j (fun k _ hkj => by rw [hd k j hkj, mul_zero])
       (fun h => absurd (Finset.mem_univ j) h)]
   have h2 : ((d : Matrix (Fin n) (Fin n) K) * (x : Matrix (Fin n) (Fin n) K)) i j =
       (d : Matrix (Fin n) (Fin n) K) i i * (x : Matrix (Fin n) (Fin n) K) i j := by
-    rw [mul_apply, Finset.sum_eq_single i (fun k _ hki => by rw [hd i k (Ne.symm hki), zero_mul])
+    rw [Matrix.mul_apply, Finset.sum_eq_single i (fun k _ hki => by rw [hd i k (Ne.symm hki), zero_mul])
       (fun h => absurd (Finset.mem_univ i) h)]
   rw [h1, h2]
   by_cases hij : i ∈ I ∧ j ∈ I

@@ -138,7 +138,9 @@ end DSBS3
 
 open DSBS3
 
-theorem leafDSBS3Vertex [DSLeaf LeafDSBA5Vertex] [DSLeaf LeafSylowS] [DSLeaf LeafFrattiniFaithful] [DSLeaf LeafFrattiniChief] [DSLeaf LeafM7] [DSLeaf LeafRankBounds] : LeafDSBS3Vertex := by
+theorem leafDSBS3Vertex (hDSBA5Vertex : DSLeaf LeafDSBA5Vertex) (hSylowS : DSLeaf LeafSylowS)
+    (_hFrattiniFaithful : DSLeaf LeafFrattiniFaithful) (_hFrattiniChief : DSLeaf LeafFrattiniChief)
+    (_hM7 : DSLeaf LeafM7) (_hRankBounds : DSLeaf LeafRankBounds) : LeafDSBS3Vertex := by
   intro G _ _ L1 L2 S h
   obtain ⟨e⟩ := h.s3
   have H2 : Hyp111R L2 L1 S := h.hyp.symm
@@ -148,8 +150,8 @@ theorem leafDSBS3Vertex [DSLeaf LeafDSBA5Vertex] [DSLeaf LeafSylowS] [DSLeaf Lea
   set N : Subgroup G := pCoreOf 2 L2 with hNdef
   set B : Subgroup G := bigB L2 L1 S with hBdef
   set C : Subgroup G := dsCentMod P L2 Q with hCdef
-  have hS := sylow_s H2
-  have hS1 := sylow_s h.hyp
+  have hS := sylow_s hSylowS H2
+  have hS1 := sylow_s hSylowS h.hyp
   have hSyl : IsSylowTwoOf S P := hS.2.1
   have hSP : S ≤ P := hSyl.1
   have hS2 : IsPGroup 2 S := hSyl.2.1
@@ -430,7 +432,7 @@ theorem leafDSBS3Vertex [DSLeaf LeafDSBA5Vertex] [DSLeaf LeafSylowS] [DSLeaf Lea
     have h2 : (S ⊓ L2 ⊔ Q).relIndex S = 1 := by omega
     exact le_antisymm (Subgroup.relIndex_eq_one.mp h2) (sup_le inf_le_left hQS)
   have hG4 : Nat.card Q = 2 * Nat.card (dsQ L1 L2 S) := by
-    have hA := dsba5_vertex h
+    have hA := dsba5_vertex hDSBA5Vertex h
     have hQ1S : dsQ L1 L2 S ≤ S := hS1.2.2
     have hQ1idx : (dsQ L1 L2 S).relIndex S * Nat.card (dsQ L1 L2 S) = Nat.card S := by
       have h1 := Subgroup.relIndex_mul_card (H := dsQ L1 L2 S) (K := S)

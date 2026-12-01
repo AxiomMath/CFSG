@@ -21,12 +21,12 @@ theorem barInvT_one : barInvT h (1 : Matrix (Fin r) (Fin r) K) = 1 := by
 theorem oddDiag_one : oddDiag h (1 : Matrix (Fin r) (Fin r) K) 1 = 1 := by
   ext a b
   rcases a with i | k | i <;> rcases b with j | l | j <;>
-    simp [oddDiag, blk3, barInvT_one, one_apply]
+    simp [oddDiag, blk3, barInvT_one, Matrix.one_apply]
   exact Subsingleton.elim k l
 
 theorem oddUni_zero : oddUni h (0 : Fin r → K) 0 = 1 := by
   ext a b
-  rcases a with i | k | i <;> rcases b with j | l | j <;> simp [oddUni, blk3, one_apply]
+  rcases a with i | k | i <;> rcases b with j | l | j <;> simp [oddUni, blk3, Matrix.one_apply]
 
 theorem isRad_zero : IsRad h (0 : Fin r → K) 0 := by
   simp [IsRad]
@@ -51,7 +51,7 @@ theorem isRad_of_gram {x : Fin r → K} {C : Matrix (Fin r) (Fin r) K}
   unfold IsRad
   ext i j
   have e := congrFun (congrFun h4 i) j
-  simp only [Matrix.add_apply, mul_apply, transpose_apply, map_apply, replicateRow_apply,
+  simp only [Matrix.add_apply, Matrix.mul_apply, transpose_apply, map_apply, replicateRow_apply,
     Finset.univ_unique, Finset.sum_singleton, Matrix.zero_apply, map_neg, h.bar_bar,
     Matrix.map_one _ (map_zero h.bar) (map_one h.bar), transpose_one, Matrix.one_mul,
     Matrix.mul_one] at e
@@ -99,7 +99,7 @@ theorem oddUni_mul (x y : Fin r → K) (C D : Matrix (Fin r) (Fin r) K) :
   · ext i k
     simp [add_comm]
   · ext i j
-    simp only [Matrix.one_mul, Matrix.mul_one, Matrix.add_apply, Matrix.sub_apply, mul_apply,
+    simp only [Matrix.one_mul, Matrix.mul_one, Matrix.add_apply, Matrix.sub_apply, Matrix.mul_apply,
       replicateCol_apply, replicateRow_apply, Finset.univ_unique, Finset.sum_singleton,
       vecMulVec_apply]
     ring
@@ -303,7 +303,7 @@ theorem lMat_mul (A B : Matrix (Fin r) (Fin r) K) : lMat h (A * B) = lMat h A * 
   · simp
   · simp
   · ext k l
-    simp [mul_apply]
+    simp [Matrix.mul_apply]
   · simp
 
 variable (h r) in
@@ -333,7 +333,7 @@ theorem lMat_mul_oddUni {A : Matrix (Fin r) (Fin r) K} (hA : IsUnit A.det) (x : 
         ((replicateRow (Fin 1) fun j => h.bar (x j)) * (A.map h.bar)ᵀ) := by
     ext k j
     simp only [replicateRow_apply, Pi.smul_apply, smul_eq_mul, mulVec, dotProduct,
-      map_mul, map_sum, map_inv₀, Matrix.smul_apply, mul_apply, transpose_apply, map_apply,
+      map_mul, map_sum, map_inv₀, Matrix.smul_apply, Matrix.mul_apply, transpose_apply, map_apply,
       Finset.mul_sum, neg_mul, Finset.sum_neg_distrib]
     refine congrArg Neg.neg (Finset.sum_congr rfl fun l _ => ?_)
     ring
@@ -341,7 +341,7 @@ theorem lMat_mul_oddUni {A : Matrix (Fin r) (Fin r) K} (hA : IsUnit A.det) (x : 
   congr 1
   · rw [Matrix.one_mul]
   · ext i k
-    simp only [mul_apply, replicateCol_apply, of_apply, Finset.univ_unique, Finset.sum_singleton,
+    simp only [Matrix.mul_apply, replicateCol_apply, of_apply, Finset.univ_unique, Finset.sum_singleton,
       Matrix.mul_zero, zero_add, Pi.smul_apply, smul_eq_mul, mulVec, dotProduct]
     field_simp
   · rw [Matrix.mul_zero, Matrix.mul_zero, add_zero, zero_add, Matrix.mul_assoc,
@@ -421,7 +421,7 @@ theorem eq_one_of_hypProj_lHom {A : GL (Fin r) K} (hA : (A : Matrix (Fin r) (Fin
   refine Units.ext ?_
   ext i j
   have := congrFun (congrFun hm (.inl i)) (.inl j)
-  simpa [oddDiag, hc1, one_apply] using this
+  simpa [oddDiag, hc1, Matrix.one_apply] using this
 
 section FieldTwo
 

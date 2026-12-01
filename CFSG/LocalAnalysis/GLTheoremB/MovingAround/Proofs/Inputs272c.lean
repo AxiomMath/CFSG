@@ -22,7 +22,7 @@ variable {F : Type} [Field F] {p : ℕ}
 
 theorem irreducible_kpoly (hp : p.Prime) {c : Fˣ} (hc : ¬ ∃ μ : Fˣ, μ ^ p = c) :
     Irreducible (X ^ p - C (c : F)) := by
-  apply X_pow_sub_C_irreducible_of_prime hp
+  apply irreducible_X_pow_sub_C_of_prime hp
   intro b hb
   have hb0 : b ≠ 0 := by
     rintro rfl
@@ -38,7 +38,7 @@ theorem exists_algebraMap_of_pow [Finite F] {E : Type*} [Field E] [Algebra F E] 
   push Not at hne
   have hQ : 1 < Nat.card F := Finite.one_lt_card
   set P : E[X] := X ^ (Nat.card F - 1) - C 1 with hP
-  have hdeg : P.natDegree = Nat.card F - 1 := natDegree_X_pow_sub_C
+  have hdeg : P.natDegree = Nat.card F - 1 := natDegree_X_pow_sub_C 1
   have hP0 : P ≠ 0 := X_pow_sub_C_ne_zero (by omega) 1
   set T : Finset E := insert e (Finset.univ.image (fun b : Fˣ => algebraMap F E (b : F))) with hT
   have hTsub : T ⊆ P.roots.toFinset := by
@@ -95,20 +95,20 @@ theorem exists_prime_dvd_geom {Q : ℕ} (hQ : 1 < Q) (hp : p.Prime) (hp2 : p ≠
     have h1 : p ∣ Q - (Q - 1) := Nat.dvd_sub h hpQ
     rw [show Q - (Q - 1) = 1 by omega] at h1
     exact hp.one_lt.ne' (Nat.dvd_one.1 h1)
-  have hlte := padicValNat.pow_sub_pow (p := p) (hp.odd_of_ne_two hp2) (y := 1) (x := Q) hQ
+  have hlte := Nat.multiplicity_pow_sub_pow (p := p) (hp.odd_of_ne_two hp2) (y := 1) (x := Q) hQ
     (by simpa using hpQ) hpQ' hp.ne_zero
-  rw [one_pow, padicValNat_self] at hlte
+  rw [one_pow, Nat.Prime.multiplicity_self] at hlte
   have hQ1 : Q - 1 ≠ 0 := by omega
   have hN0 : N ≠ 0 := by
     intro h0
     rw [h0, mul_zero] at hmul
     have : 1 < Q ^ p := Nat.one_lt_pow hp.ne_zero hQ
     omega
-  rw [← hmul, padicValNat.mul hQ1 hN0] at hlte
-  have hvN : padicValNat p N = 1 := by omega
+  rw [← hmul, Nat.multiplicity_mul hQ1 hN0] at hlte
+  have hvN : multiplicity p N = 1 := by omega
   have hp2N : ¬ p ^ 2 ∣ N := by
     intro h
-    have := (padicValNat_dvd_iff_le hN0).1 h
+    have := (multiplicity_dvd_iff_le hN0).1 h
     omega
   have hNgt : p < N := by
     have h1 : ∀ k, k ≤ ∑ i ∈ Finset.range k, Q ^ i := by
@@ -1242,17 +1242,17 @@ theorem exists_prime_dvd_geomU {Q p : ℕ} (hQ3 : 3 ≤ Q) (hp : p.Prime) (hp2 :
     have h1 : p ∣ Q + 1 - Q := Nat.dvd_sub hpQ h
     rw [show Q + 1 - Q = 1 by omega] at h1
     exact hp.one_lt.ne' (Nat.dvd_one.1 h1)
-  have hlte := padicValNat.pow_add_pow (p := p) hpodd (x := Q) (y := 1) hpQ hpQ' hpodd
-  rw [one_pow, padicValNat_self, hN] at hlte
+  have hlte := Nat.multiplicity_pow_add_pow (p := p) hpodd (x := Q) (y := 1) hpQ hpQ' hpodd
+  rw [one_pow, Nat.Prime.multiplicity_self, hN] at hlte
   have hN0 : N ≠ 0 := by
     rintro rfl
     rw [mul_zero] at hN
     omega
-  rw [padicValNat.mul (by omega) hN0] at hlte
-  have hvN : padicValNat p N = 1 := by omega
+  rw [Nat.multiplicity_mul (by omega) hN0] at hlte
+  have hvN : multiplicity p N = 1 := by omega
   have hp2N : ¬ p ^ 2 ∣ N := by
     intro h
-    have := (padicValNat_dvd_iff_le hN0).1 h
+    have := (multiplicity_dvd_iff_le hN0).1 h
     omega
   have hNgt : p < N := by
     have h1 := pow_ge_mul hQ3 hp3

@@ -122,13 +122,12 @@ theorem fixed_card_cases
   by_cases hfixed : 5 ≤ Nat.card (Function.fixedPoints g.val)
   · exact Or.inr (fixed_card_eq_eight P hcard h5 hnotAlt g hg hfixed)
   · let _ : Fact (Nat.Prime 5) := ⟨by decide⟩
-    let f : Function.End X := g.val.toFun
-    have hf : f ^ 5 = 1 := by
+    have hf : (g.val : X → X)^[5] = id := by
       funext x
       change (g ^ 5).val x = x
       rw [← hg,pow_orderOf_eq_one]
       rfl
-    have hm := Equiv.Perm.card_fixedPoints_modEq (f := f) (p := 5) (n := 1)
+    have hm := Equiv.Perm.card_fixedPoints_modEq (f := (g.val : X → X)) (p := 5) (n := 1)
       (by simpa only [pow_one] using hf)
     change Fintype.card X % 5 = Fintype.card (Function.fixedPoints g.val) % 5 at hm
     rw [hcard,← Nat.card_eq_fintype_card] at hm

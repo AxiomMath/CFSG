@@ -1,6 +1,6 @@
 module
 
-public import TauCeti.Algebra.AlgebraicGroup.Representation.SemisimplePoint
+public import TauCeti.Algebra.AlgebraicGroup.Representation.SemisimplePoint.Basic
 public import TauCeti.Algebra.AlgebraicGroup.Representation.UnipotentPoint.Faithful
 public import TauCeti.Algebra.AlgebraicGroup.Hopf.Translation
 public import TauCeti.Algebra.Coalgebra.Comodule.MatrixCoefficient.PointAction
@@ -90,7 +90,7 @@ theorem translatedCharpolyIdeal_le_ker_iff {d : ℕ} (C : Matrix (Fin d) (Fin d)
     rw [translatedCharpolyIdeal, Ideal.span_le]
     constructor
     · intro h
-      rw [Polynomial.ext_iff]
+      rw [AddMonoidAlgebra.ext_iff, Finsupp.ext_iff]
       intro n
       rw [Polynomial.coeff_map, Polynomial.coeff_zero]
       simpa using h (Set.mem_range_self n)

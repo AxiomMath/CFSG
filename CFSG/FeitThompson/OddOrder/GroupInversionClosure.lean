@@ -14,6 +14,7 @@ set_option maxSynthPendingDepth 3
 namespace CFSG.FeitThompson
 
 open Multiplicative Subgroup
+open scoped Pointwise
 
 variable {p q m : ℕ} {F : Type*} [Field F] {G : Type*} [Group G]
 

@@ -302,7 +302,7 @@ theorem isReflection_of_inner {M G : Type} [Group M] [Finite M] [Group G] [Finit
     intro b
     rw [Subgroup.mem_comap]
     change (a b = b) ↔ (β b : M) ∈ Subgroup.centralizer ({(w : M)} : Set M)
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     constructor
     · intro h
       have h2 : ψ w * (b : G) * (ψ w)⁻¹ = (b : G) := by

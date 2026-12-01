@@ -660,7 +660,7 @@ private theorem uPerm_spec {ps : List Nat} {inXP inWP : Nat → Bool} {pw : Bool
         ∀ p (hp : p < n), puAt w r j p = (uPerm n w r j ⟨p, hp⟩ : Nat) := by
     intro d
     induction d using Nat.strong_induction_on with
-    | h d ih =>
+    | ind d ih =>
       intro j hj hdj
       have hent := List.all_eq_true.1 hentries j (List.mem_range.mpr hj)
       rcases pentryOKB_spec hent with
@@ -1872,7 +1872,7 @@ private theorem uPerm_leaf {ps : List Nat} {inXP inWP : Nat → Bool} {pw : Bool
       LeafConcl X pw bmode skip (toP n w r.x) (uPerm n w r j) := by
     intro d
     induction d using Nat.strong_induction_on with
-    | h d ih =>
+    | ind d ih =>
       intro j hj hd
       have hentry := List.all_eq_true.1 hentries j (List.mem_range.mpr hj)
       rcases pentryOKB_spec hentry with ⟨h0, -, -, -, -⟩ | ⟨hne0, ha_lt, hda, hb_lt⟩
@@ -2010,6 +2010,7 @@ private theorem rootConjB_facts_gap {ps : List Nat} {inXP inWP : Nat → Bool} {
       simp only [Bool.and_eq_true] at hc0
       exact hc0.1
     have hpc_eq : pc n w x r.x = pc n w r.x x := Nat.eq_of_beq_eq_true hxpc
+    show toP n w x * toP n w r.x = toP n w r.x * toP n w x
     rw [← toP_pc hn hw hxcan hcx hxpv hpvx, hpc_eq, toP_pc hn hw hcx hxcan hpvx hxpv]
   have hxsk_mem : toP n w (r.xs[k]!) ∈ T := by
     rw [hTdef]

@@ -36,7 +36,7 @@ variable {k : Type u} [Field k] [IsAlgClosed k]
 @[expose] def PointImageCentral
     {M T : TauCeti.FiniteTypeCommHopfAlgCat.{u, u} k} (iT : M →ₐc[k] T) : Prop :=
   ∀ (A : CommAlgCat.{u} k) (t : TauCeti.HopfAlgebra.points (R := k) (H := T) A),
-    TauCeti.HopfAlgebra.IsCentralPoint (TauCeti.AlgHom.mapDomain iT t)
+    TauCeti.HopfAlgebra.IsCentralPoint (BialgHom.mapDomain iT t)
 
 omit [IsAlgClosed k] in
 theorem pointImageCentral_of_isCentral_ker
@@ -47,7 +47,7 @@ theorem pointImageCentral_of_isCentral_ker
   apply TauCeti.CommHopfAlgCat.isCentralPoint_of_mem_quotientPointsSubgroup M.obj I hI A
   rw [TauCeti.CommHopfAlgCat.mem_quotientPointsSubgroup_iff]
   intro x hx
-  rw [TauCeti.AlgHom.mapDomain_apply_apply]
+  rw [BialgHom.mapDomain_apply_apply]
   rw [hker x hx, map_zero]
 
 omit [IsAlgClosed k] in
@@ -56,8 +56,8 @@ theorem pointImage_commute
     (iT : M →ₐc[k] T) (iD : M →ₐc[k] D) (hT : PointImageCentral iT)
     (A : CommAlgCat.{u} k) (t : TauCeti.HopfAlgebra.points (R := k) (H := T) A)
     (d : TauCeti.HopfAlgebra.points (R := k) (H := D) A) :
-    Commute (TauCeti.AlgHom.mapDomain iT t) (TauCeti.AlgHom.mapDomain iD d) :=
-  (hT A t).commute (TauCeti.AlgHom.mapDomain iD d)
+    Commute (BialgHom.mapDomain iT t) (BialgHom.mapDomain iD d) :=
+  (hT A t).commute (BialgHom.mapDomain iD d)
 
 omit [IsAlgClosed k] in
 theorem centralProductAlgHom_point_eq
@@ -66,9 +66,9 @@ theorem centralProductAlgHom_point_eq
     (A : CommAlgCat.{u} k)
     (y : TauCeti.HopfAlgebra.points (R := k) (H := T ⊗[k] D) A) :
     toConv (y.ofConv.comp (centralProductAlgHom (k := k) iT iD)) =
-      TauCeti.AlgHom.mapDomain iT
+      BialgHom.mapDomain iT
           (TauCeti.AffineGroup.Product.pointsMulEquiv (R := k) (A := A) y).1 *
-        TauCeti.AlgHom.mapDomain iD
+        BialgHom.mapDomain iD
           (TauCeti.AffineGroup.Product.pointsMulEquiv (R := k) (A := A) y).2 := by
   let phi : (M ⊗[k] M) →ₐ[k] A :=
     y.ofConv.comp (Algebra.TensorProduct.map (iT : M →ₐ[k] T) (iD : M →ₐ[k] D))
@@ -93,18 +93,18 @@ theorem centralProductAlgHom_point_eq
   have hfst : (TauCeti.AffineGroup.Product.pointsMulEquiv (R := k) (A := A) y).1 =
       toConv (y.ofConv.comp
         (TauCeti.Bialgebra.TensorProduct.includeLeft (R := k) (H₁ := T) (H₂ := D)).toAlgHom) := by
-    rw [TauCeti.AffineGroup.Product.pointsMulEquiv_apply, TauCeti.AlgHom.mapDomain_apply]
+    rw [TauCeti.AffineGroup.Product.pointsMulEquiv_apply, BialgHom.mapDomain_apply]
   have hsnd : (TauCeti.AffineGroup.Product.pointsMulEquiv (R := k) (A := A) y).2 =
       toConv (y.ofConv.comp
         (TauCeti.Bialgebra.TensorProduct.includeRight (R := k) (H₁ := T) (H₂ := D)).toAlgHom) := by
-    rw [TauCeti.AffineGroup.Product.pointsMulEquiv_apply, TauCeti.AlgHom.mapDomain_apply]
-    rfl
+    rw [TauCeti.AffineGroup.Product.pointsMulEquiv_apply, BialgHom.mapDomain_apply]
+    simp only [BialgHom.mapDomain_apply]
   change toConv (phi.comp (Bialgebra.comulAlgHom k M)) = _
   rw [hraw,
     ← TauCeti.Bialgebra.TensorProduct.includeLeft_toAlgHom (R := k) (H₁ := M) (H₂ := M),
     ← TauCeti.Bialgebra.TensorProduct.includeRight_toAlgHom (R := k) (H₁ := M) (H₂ := M),
     hleft, hright, hfst, hsnd]
-  rfl
+  simp only [BialgHom.mapDomain_apply]
 
 omit [IsAlgClosed k] in
 theorem centralProductAlgHom_point_mul
@@ -127,33 +127,33 @@ theorem centralProductAlgHom_point_mul
   have hsnd : (P (y * z)).2 = (P y).2 * (P z).2 := by
     rw [hcomp]
     rfl
-  have hcomm : Commute (TauCeti.AlgHom.mapDomain iT (P z).1)
-      (TauCeti.AlgHom.mapDomain iD (P y).2) :=
+  have hcomm : Commute (BialgHom.mapDomain iT (P z).1)
+      (BialgHom.mapDomain iD (P y).2) :=
     pointImage_commute (k := k) iT iD hT A (P z).1 (P y).2
   calc
     toConv ((y * z).ofConv.comp (centralProductAlgHom (k := k) iT iD)) =
-        TauCeti.AlgHom.mapDomain iT (P (y * z)).1 *
-          TauCeti.AlgHom.mapDomain iD (P (y * z)).2 := hyz
-    _ = TauCeti.AlgHom.mapDomain iT ((P y).1 * (P z).1) *
-          TauCeti.AlgHom.mapDomain iD ((P y).2 * (P z).2) := by rw [hfst, hsnd]
-    _ = (TauCeti.AlgHom.mapDomain iT (P y).1 * TauCeti.AlgHom.mapDomain iT (P z).1) *
-          (TauCeti.AlgHom.mapDomain iD (P y).2 * TauCeti.AlgHom.mapDomain iD (P z).2) := by
+        BialgHom.mapDomain iT (P (y * z)).1 *
+          BialgHom.mapDomain iD (P (y * z)).2 := hyz
+    _ = BialgHom.mapDomain iT ((P y).1 * (P z).1) *
+          BialgHom.mapDomain iD ((P y).2 * (P z).2) := by rw [hfst, hsnd]
+    _ = (BialgHom.mapDomain iT (P y).1 * BialgHom.mapDomain iT (P z).1) *
+          (BialgHom.mapDomain iD (P y).2 * BialgHom.mapDomain iD (P z).2) := by
       rw [map_mul, map_mul]
-    _ = (TauCeti.AlgHom.mapDomain iT (P y).1 * TauCeti.AlgHom.mapDomain iD (P y).2) *
-          (TauCeti.AlgHom.mapDomain iT (P z).1 * TauCeti.AlgHom.mapDomain iD (P z).2) := by
+    _ = (BialgHom.mapDomain iT (P y).1 * BialgHom.mapDomain iD (P y).2) *
+          (BialgHom.mapDomain iT (P z).1 * BialgHom.mapDomain iD (P z).2) := by
       calc
-        (TauCeti.AlgHom.mapDomain iT (P y).1 * TauCeti.AlgHom.mapDomain iT (P z).1) *
-            (TauCeti.AlgHom.mapDomain iD (P y).2 * TauCeti.AlgHom.mapDomain iD (P z).2) =
-          TauCeti.AlgHom.mapDomain iT (P y).1 *
-            ((TauCeti.AlgHom.mapDomain iT (P z).1 *
-              TauCeti.AlgHom.mapDomain iD (P y).2) *
-              TauCeti.AlgHom.mapDomain iD (P z).2) := by rw [mul_assoc, mul_assoc]
-        _ = TauCeti.AlgHom.mapDomain iT (P y).1 *
-            ((TauCeti.AlgHom.mapDomain iD (P y).2 *
-              TauCeti.AlgHom.mapDomain iT (P z).1) *
-              TauCeti.AlgHom.mapDomain iD (P z).2) := by rw [hcomm.eq]
-        _ = (TauCeti.AlgHom.mapDomain iT (P y).1 * TauCeti.AlgHom.mapDomain iD (P y).2) *
-            (TauCeti.AlgHom.mapDomain iT (P z).1 * TauCeti.AlgHom.mapDomain iD (P z).2) := by
+        (BialgHom.mapDomain iT (P y).1 * BialgHom.mapDomain iT (P z).1) *
+            (BialgHom.mapDomain iD (P y).2 * BialgHom.mapDomain iD (P z).2) =
+          BialgHom.mapDomain iT (P y).1 *
+            ((BialgHom.mapDomain iT (P z).1 *
+              BialgHom.mapDomain iD (P y).2) *
+              BialgHom.mapDomain iD (P z).2) := by rw [mul_assoc, mul_assoc]
+        _ = BialgHom.mapDomain iT (P y).1 *
+            ((BialgHom.mapDomain iD (P y).2 *
+              BialgHom.mapDomain iT (P z).1) *
+              BialgHom.mapDomain iD (P z).2) := by rw [hcomm.eq]
+        _ = (BialgHom.mapDomain iT (P y).1 * BialgHom.mapDomain iD (P y).2) *
+            (BialgHom.mapDomain iT (P z).1 * BialgHom.mapDomain iD (P z).2) := by
           rw [mul_assoc, mul_assoc]
     _ = toConv (y.ofConv.comp (centralProductAlgHom (k := k) iT iD)) *
           toConv (z.ofConv.comp (centralProductAlgHom (k := k) iT iD)) := by rw [hy, hz]
@@ -198,30 +198,30 @@ theorem centralProductBialgHom_point_eq
     [IsReduced T] [IsReduced D]
     (A : CommAlgCat.{u} k)
     (y : TauCeti.HopfAlgebra.points (R := k) (H := T ⊗[k] D) A) :
-    TauCeti.AlgHom.mapDomain (centralProductBialgHom (k := k) iT iD hT) y =
-      TauCeti.AlgHom.mapDomain iT
+    BialgHom.mapDomain (centralProductBialgHom (k := k) iT iD hT) y =
+      BialgHom.mapDomain iT
           (TauCeti.AffineGroup.Product.pointsMulEquiv (R := k) (A := A) y).1 *
-        TauCeti.AlgHom.mapDomain iD
+        BialgHom.mapDomain iD
           (TauCeti.AffineGroup.Product.pointsMulEquiv (R := k) (A := A) y).2 := by
   rw [← centralProductAlgHom_point_eq (k := k) iT iD A y]
-  rw [TauCeti.AlgHom.mapDomain_apply, coe_centralProductBialgHom]
+  rw [BialgHom.mapDomain_apply, coe_centralProductBialgHom]
 
 omit [IsAlgClosed k] in
 theorem isCentralPoint_of_mapDomain_of_surjective
     {M T : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k}
     (i : M →ₐc[k] T) (hi : Function.Surjective i)
     {A : CommAlgCat.{u} k} (t : TauCeti.HopfAlgebra.points (R := k) (H := T) A)
-    (ht : TauCeti.HopfAlgebra.IsCentralPoint (TauCeti.AlgHom.mapDomain i t)) :
+    (ht : TauCeti.HopfAlgebra.IsCentralPoint (BialgHom.mapDomain i t)) :
     TauCeti.HopfAlgebra.IsCentralPoint t := by
   rw [TauCeti.HopfAlgebra.isCentralPoint_def] at ht ⊢
   intro B _ _ φ x
   rw [commute_iff_eq]
   apply _root_.CommHopfAlgCat.Hom.mapPointsFunctor_app_injective_of_surjective
     (_root_.CommHopfAlgCat.ofHom i) hi (CommAlgCat.of k B)
-  change TauCeti.AlgHom.mapDomain i _ = TauCeti.AlgHom.mapDomain i _
+  change BialgHom.mapDomain i _ = BialgHom.mapDomain i _
   simp only [map_mul]
-  have h := ht φ (TauCeti.AlgHom.mapDomain i x)
-  have hn := DFunLike.congr_fun (TauCeti.AlgHom.mapValue_mapDomain i φ) t
+  have h := ht φ (BialgHom.mapDomain i x)
+  have hn := DFunLike.congr_fun (BialgHom.mapValue_mapDomain i φ) t
   simp only [MonoidHom.comp_apply] at hn
   rw [hn]
   exact h.eq
@@ -256,24 +256,26 @@ theorem isCentral_kernel_centralProductHom
     [IsReduced T] [IsReduced D] :
     (TauCeti.CommHopfAlgCat.kernelHopfIdeal (centralProductHom iT iD hT).hom).IsCentral := by
   change ∀ (A : CommAlgCat.{u} k) (t : TauCeti.HopfAlgebra.points (R := k) (H := T) A),
-    TauCeti.HopfAlgebra.IsCentralPoint (TauCeti.AlgHom.mapDomain iT t) at hT
+    TauCeti.HopfAlgebra.IsCentralPoint (BialgHom.mapDomain iT t) at hT
   apply (TauCeti.CommHopfAlgCat.isCentral_iff_forall_isCentralPoint _ _).2
   intro A y hy
-  have hy1 : TauCeti.AlgHom.mapDomain (centralProductBialgHom iT iD hT) y = 1 :=
-    (TauCeti.CommHopfAlgCat.mapPointsFunctor_app_eq_one_iff
+  have hy1 : BialgHom.mapDomain (centralProductBialgHom iT iD hT) y = 1 := by
+    have h := (TauCeti.CommHopfAlgCat.mapPointsFunctor_app_eq_one_iff
       (centralProductHom iT iD hT).hom A y).2 hy
+    rw [BialgHom.mapDomain_apply]
+    exact h
   have heq := centralProductBialgHom_point_eq iT iD hT A y
   rw [hy1] at heq
   let P := TauCeti.AffineGroup.Product.pointsMulEquiv (R := k) (H₁ := T) (H₂ := D) (A := A)
   have htimage : TauCeti.HopfAlgebra.IsCentralPoint
-      (TauCeti.AlgHom.mapDomain iT (P y).1) := hT A (P y).1
+      (BialgHom.mapDomain iT (P y).1) := hT A (P y).1
   have hdimage : TauCeti.HopfAlgebra.IsCentralPoint
-      (TauCeti.AlgHom.mapDomain iD (P y).2) := by
-    have hprod : TauCeti.AlgHom.mapDomain iT (P y).1 *
-        TauCeti.AlgHom.mapDomain iD (P y).2 = 1 := heq.symm
-    have hdinv : TauCeti.AlgHom.mapDomain iD (P y).2 =
-        (TauCeti.AlgHom.mapDomain iT (P y).1)⁻¹ := by
-      have h := congrArg (fun x => (TauCeti.AlgHom.mapDomain iT (P y).1)⁻¹ * x) hprod
+      (BialgHom.mapDomain iD (P y).2) := by
+    have hprod : BialgHom.mapDomain iT (P y).1 *
+        BialgHom.mapDomain iD (P y).2 = 1 := heq.symm
+    have hdinv : BialgHom.mapDomain iD (P y).2 =
+        (BialgHom.mapDomain iT (P y).1)⁻¹ := by
+      have h := congrArg (fun x => (BialgHom.mapDomain iT (P y).1)⁻¹ * x) hprod
       simpa only [← mul_assoc, inv_mul_cancel, one_mul, mul_one] using h
     rw [hdinv]
     exact htimage.inv
@@ -304,14 +306,14 @@ theorem isCentralPoint_snd_of_product
     dsimp only [x']
     rw [MulEquiv.apply_symm_apply]
   have hcomm := ((TauCeti.HopfAlgebra.isCentralPoint_def _).1 hq) φ x'
-  have hmap := hcomm.map (TauCeti.AlgHom.mapDomain
+  have hmap := hcomm.map (BialgHom.mapDomain
     (TauCeti.Bialgebra.TensorProduct.includeRight (R := k) (H₁ := T) (H₂ := D)))
   have hnat := DFunLike.congr_fun
-    (TauCeti.AlgHom.mapValue_mapDomain
+    (BialgHom.mapValue_mapDomain
       (TauCeti.Bialgebra.TensorProduct.includeRight (R := k) (H₁ := T) (H₂ := D)) φ) q
   simp only [MonoidHom.comp_apply] at hnat
   rw [hnat] at hmap
-  rw [show TauCeti.AlgHom.mapDomain
+  rw [show BialgHom.mapDomain
       (TauCeti.Bialgebra.TensorProduct.includeRight (R := k) (H₁ := T) (H₂ := D)) x' =
         (TauCeti.AffineGroup.Product.pointsMulEquiv (R := k)
           (H₁ := T) (H₂ := D) (A := Bc) x').2 from by
@@ -368,18 +370,18 @@ theorem kernelProjection_eq_includeLeft
     change π x = 0
     exact (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient_eq_zero_iff TD I x).2
       (TauCeti.HopfIdeal.mem_toIdeal.mpr hx)
-  have hq1 : TauCeti.AlgHom.mapDomain (centralProductBialgHom iT iD hT) q = 1 := by
+  have hq1 : BialgHom.mapDomain (centralProductBialgHom iT iD hT) q = 1 := by
     have h := (TauCeti.CommHopfAlgCat.mapPointsFunctor_app_eq_one_iff
       (centralProductHom iT iD hT).hom A q).2 hqmem
     change toConv (q.ofConv.comp
       (centralProductBialgHom iT iD hT : M →ₐ[k] TD)) = 1 at h
-    simpa only [TauCeti.AlgHom.mapDomain_apply] using h
+    simpa only [BialgHom.mapDomain_apply] using h
   have hpoint := centralProductBialgHom_point_eq iT iD hT A q
   rw [hq1] at hpoint
   let P := TauCeti.AffineGroup.Product.pointsMulEquiv (R := k)
     (H₁ := T) (H₂ := D) (A := A)
-  let t : WithConv (M →ₐ[k] K) := TauCeti.AlgHom.mapDomain iT (P q).1
-  let d : WithConv (M →ₐ[k] K) := TauCeti.AlgHom.mapDomain iD (P q).2
+  let t : WithConv (M →ₐ[k] K) := BialgHom.mapDomain iT (P q).1
+  let d : WithConv (M →ₐ[k] K) := BialgHom.mapDomain iD (P q).2
   have hprod : t * d = 1 := hpoint.symm
   have ht : t = d⁻¹ := by
     calc
@@ -393,14 +395,14 @@ theorem kernelProjection_eq_includeLeft
         (TauCeti.FiniteTypeCommHopfAlgCat.includeLeft T D) (iT m)) := by
     dsimp only [t, P]
     rw [TauCeti.AffineGroup.Product.pointsMulEquiv_apply]
-    simp only [TauCeti.AlgHom.mapDomain_apply, ofConv_toConv]
+    simp only [BialgHom.mapDomain_apply]
     rfl
   have hright : (d⁻¹).ofConv m =
       kernelProjection M T D iT iD hT (iD (HopfAlgebra.antipode k m)) := by
     rw [WithConv.algHom_inv_apply]
     dsimp only [d, P]
     rw [TauCeti.AffineGroup.Product.pointsMulEquiv_apply]
-    simp only [TauCeti.AlgHom.mapDomain_apply, ofConv_toConv]
+    simp only [BialgHom.mapDomain_apply]
     rfl
   rw [← hleft, heval, hright]
 
@@ -417,8 +419,8 @@ theorem kernelProjection_surjective
     (kernelQuotientMap M T D iT iD hT)
   let di : D →ₐc[k] K := kernelProjection M T D iT iD hT
   have hπ_surj : Function.Surjective π := by
-    change Function.Surjective (TauCeti.CommHopfAlgCat.mkQuotient TD.obj I).hom
-    exact TauCeti.CommHopfAlgCat.mkQuotient_surjective TD.obj I
+    change Function.Surjective (CommHopfAlgCat.mkQuotient TD.obj I).hom
+    exact CommHopfAlgCat.mkQuotient_surjective TD.obj I
   have hrange : ∀ x : T ⊗[k] D, π x ∈ Set.range di := by
     intro x
     induction x using TensorProduct.inductionOn with
@@ -460,7 +462,7 @@ theorem kernelProjection_isCentralPoint
     (z : TauCeti.HopfAlgebra.points (R := k)
       (H := kernelQuotient M T D iT iD hT) A) :
     TauCeti.HopfAlgebra.IsCentralPoint
-      (TauCeti.AlgHom.mapDomain (kernelProjection M T D iT iD hT) z) := by
+      (BialgHom.mapDomain (kernelProjection M T D iT iD hT) z) := by
   let TD := TauCeti.FiniteTypeCommHopfAlgCat.tensorProduct T D
   let I := TauCeti.CommHopfAlgCat.kernelHopfIdeal (centralProductHom iT iD hT).hom
   let K := kernelQuotient M T D iT iD hT
@@ -468,23 +470,24 @@ theorem kernelProjection_isCentralPoint
     (kernelQuotientMap M T D iT iD hT)
   let di : D →ₐc[k] K := kernelProjection M T D iT iD hT
   let q : TauCeti.HopfAlgebra.points (R := k) (H := TD) A :=
-    TauCeti.AlgHom.mapDomain π z
+    BialgHom.mapDomain π z
   have hqmem : q ∈ TauCeti.CommHopfAlgCat.quotientPointsSubgroup TD.obj I A := by
     rw [TauCeti.CommHopfAlgCat.mem_quotientPointsSubgroup_iff]
     intro x hx
-    change z.ofConv (π x) = 0
+    dsimp only [q]
+    rw [BialgHom.mapDomain_apply_apply]
     rw [(TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient_eq_zero_iff TD I x).2
       (TauCeti.HopfIdeal.mem_toIdeal.mpr hx), map_zero]
   have hqcentral : TauCeti.HopfAlgebra.IsCentralPoint q :=
     (TauCeti.CommHopfAlgCat.isCentral_iff_forall_isCentralPoint TD.obj I).1
       (isCentral_kernel_centralProductHom iT iD hT hiT hiD) A q hqmem
   have hsnd := isCentralPoint_snd_of_product T D q hqcentral
-  have hdi_eq : TauCeti.AlgHom.mapDomain di z =
+  have hdi_eq : BialgHom.mapDomain di z =
       (TauCeti.AffineGroup.Product.pointsMulEquiv (R := k)
         (H₁ := T) (H₂ := D) (A := A) q).2 := by
-    dsimp only [di, q, π]
-    rw [TauCeti.AlgHom.mapDomain_apply, TauCeti.AlgHom.mapDomain_apply,
-      TauCeti.AffineGroup.Product.pointsMulEquiv_apply]
+    have hdi : di = π.comp (TauCeti.Bialgebra.TensorProduct.includeRight
+        (R := k) (H₁ := T) (H₂ := D)) := rfl
+    rw [hdi, TauCeti.AffineGroup.Product.pointsMulEquiv_apply, BialgHom.mapDomain_comp]
     rfl
   simpa only [di, hdi_eq] using hsnd
 
@@ -512,7 +515,7 @@ theorem moduleFinite_kernelQuotient
       f hf A] at hz
     obtain ⟨z', rfl⟩ := hz
     change TauCeti.HopfAlgebra.IsCentralPoint
-      (TauCeti.AlgHom.mapDomain (kernelProjection M T D iT iD hT) z')
+      (BialgHom.mapDomain (kernelProjection M T D iT iD hT) z')
     exact kernelProjection_isCentralPoint iT iD hT hiT hiD z'
   have hcenter_le : TauCeti.CommHopfAlgCat.centerDefiningIdeal D.obj ≤
       TauCeti.HopfIdeal.kerOfSurjective di hdi :=

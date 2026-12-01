@@ -353,8 +353,8 @@ theorem exists_conj_img_R (hX : GNSetting X T) (hRL : R ≤ nL T L) (hRT : R ≤
   have h2 : (Nat.card (Perm (Fin 7))).factorization 2 = 4 := by
     rw [Nat.card_perm, Nat.card_fin, Nat.factorization_def _ Nat.prime_two]
     have : Nat.factorial 7 = 2 ^ 4 * 315 := by decide
-    rw [this, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow]
-    simp [padicValNat.eq_zero_of_not_dvd (show ¬ 2 ∣ 315 by decide)]
+    rw [this, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow]
+    simp [multiplicity_eq_zero_of_not_dvd (show ¬ 2 ∣ 315 by decide)]
   have hP : Nat.card (c.img R) = 2 ^ (Nat.card (Perm (Fin 7))).factorization 2 := by
     rw [h2, c.card_img_R hX hRL hRT hJR hLR hL hJ]; norm_num
   have hQ : Nat.card D = 2 ^ (Nat.card (Perm (Fin 7))).factorization 2 := by

@@ -55,13 +55,13 @@ theorem not_isTransitiveMonomial_of_perfect {G : Subgroup (GL (Fin 3) K)} [Group
       map_mul' := fun a b => Equiv.ext fun i => hmul a b a.2 b.2 i }
   have hsign : ∀ g : G, Equiv.Perm.sign (ρ g) = 1 := fun g =>
     (MonoidHom.mem_ker (f := Equiv.Perm.sign.comp ρ)).mp
-      (Abelianization.commutator_subset_ker _ (Group.IsPerfect.mem_commutator (g := g)))
+      (Group.Abelianization.commutator_le_ker _ (Group.IsPerfect.mem_commutator (g := g)))
   let ρ' : G →* alternatingGroup (Fin 3) :=
     ρ.codRestrict _ fun g => Equiv.Perm.mem_alternatingGroup.mpr (hsign g)
   have : IsMulCommutative (alternatingGroup (Fin 3)) :=
     alternatingGroup.isMulCommutative_of_card_le_three (by simp)
   have htriv : ∀ g : G, ρ g = 1 := fun g =>
-    congrArg Subtype.val (Abelianization.commutator_subset_ker ρ'
+    congrArg Subtype.val (Group.Abelianization.commutator_le_ker ρ'
       (Group.IsPerfect.mem_commutator (g := g)))
   obtain ⟨g, hg, hg01⟩ := htrans 0 1
   have h0 : π g hg 0 = 0 := congrArg (fun σ : Equiv.Perm (Fin 3) => σ 0) (htriv ⟨g, hg⟩)
@@ -185,6 +185,7 @@ theorem component_irreducible [Finite K] {G : Subgroup (GL (Fin 3) K)}
     · exfalso
       have : IsMulCommutative (L.map G.subtype) := hcyc.isMulCommutative
       have : Group.IsPerfect (L.map G.subtype) := Group.IsPerfect.map _
+      have := Group.IsPerfect.subsingleton_of_isMulCommutative (G := L.map G.subtype)
       have hbot : L.map G.subtype = ⊥ := Subgroup.eq_bot_of_subsingleton _
       exact hLne ((Subgroup.map_eq_bot_iff_of_injective L G.subtype_injective).mp hbot)
   · exact absurd h (not_forall_scalar_of_perfect L hLne)
@@ -243,7 +244,7 @@ theorem exists_quasisimple_normal_gl3 [Finite K] {G : Subgroup (GL (Fin 3) K)}
     intro x hx
     have h1 := (MonoidHom.mem_ker
       (f := Matrix.GeneralLinearGroup.det.comp (L.map G.subtype).subtype)).mp
-      (Abelianization.commutator_subset_ker _
+      (Group.Abelianization.commutator_le_ker _
         (Group.IsPerfect.mem_commutator (g := (⟨x, hx⟩ : L.map G.subtype))))
     have h2 := congrArg Units.val h1
     simpa only [MonoidHom.coe_comp, Function.comp_apply, Subgroup.coe_subtype,

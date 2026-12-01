@@ -132,11 +132,11 @@ theorem conjClassFun_ne_of_free [Finite L] (hZc : Z ≤ centralizer (P : Set L))
   intro hcon
   refine hker ?_
   have hmapsP : ∀ v : ↥P, ((u⁻¹ * (v : L) * u : L)) ∈ P := fun v => by
-    simpa using Subgroup.Normal.conj_mem ‹P.Normal› (v : L) v.2 u⁻¹
+    simpa using ‹P.Normal›.conj_mem' (v : L) v.2 u
   have hmapsZ : ∀ z : ↥(Z.subgroupOf P), ((u⁻¹ * ((z : ↥P) : L) * u : L)) ∈ Z := by
     intro z
     have hz : (((z : ↥P) : L)) ∈ Z := z.2
-    simpa using Subgroup.Normal.conj_mem ‹Z.Normal› _ hz u⁻¹
+    simpa using ‹Z.Normal›.conj_mem' _ hz u
   set f : ↥(Z.subgroupOf P) →* ↥(Z.subgroupOf P) :=
     { toFun := fun z => ⟨⟨u⁻¹ * ((z : ↥P) : L) * u, hmapsP _⟩, hmapsZ z⟩
       map_one' := by refine Subtype.ext (Subtype.ext ?_); simp
@@ -280,7 +280,7 @@ theorem indFamDetect_eq_irrDetect (hZP : Z ≤ P) (hZc : Z ≤ centralizer (P : 
     have hrow := cfInner_eq_ite_of_mem_Irr hind hfIrr
     have heq : indClassFun P θ = f := by
       by_contra hne
-      rw [ite_eq_right hne, ] at hrow
+      rw [ite_eq_right hne] at hrow
       rw [hrow] at hpos
       exact absurd hpos (by simp)
     rw [← heq]

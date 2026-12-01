@@ -173,7 +173,8 @@ theorem le_padicValNat_of_sl2 (hp2 : p ≠ 2) {F : Type} [Field F] [Finite F] (h
     (Nat.card F - 1) / 2 ≤ padicValNat p (Nat.card X) := by
   obtain ⟨d, hd, h1, -⟩ := cross_sl2_frattini hp2 hodd hpq ι hX hX1 hnorm hcomm
   have hdvd : p ^ d ∣ Nat.card X := hd ▸ Subgroup.card_quotient_dvd_card (frattini ↥X)
-  exact h1.trans ((padicValNat_dvd_iff_le Nat.card_pos.ne').1 hdvd)
+  rw [Nat.padicValNat_def]
+  exact h1.trans ((multiplicity_dvd_iff_le Nat.card_pos.ne').1 hdvd)
 
 theorem le_padicValNat_of_sl2_of_le (hp2 : p ≠ 2) {F : Type} [Field F] [Finite F]
     (hodd : Odd (Nat.card F)) (hpq : ¬ p ∣ Nat.card F) (ι : SL2 F →* A) {X K : Subgroup A}
@@ -181,8 +182,9 @@ theorem le_padicValNat_of_sl2_of_le (hp2 : p ≠ 2) {F : Type} [Field F] [Finite
     (hcomm : ⁅X, Subgroup.zpowers (ι (-1))⁆ = X) :
     (Nat.card F - 1) / 2 ≤ padicValNat p (Nat.card K) := by
   refine (le_padicValNat_of_sl2 hp2 hodd hpq ι hX hX1 hnorm hcomm).trans ?_
-  exact (padicValNat_dvd_iff_le Nat.card_pos.ne').1
-    ((pow_padicValNat_dvd (p := p) (n := Nat.card X)).trans (Subgroup.card_dvd_of_le hXK))
+  rw [Nat.padicValNat_def, Nat.padicValNat_def]
+  exact (multiplicity_dvd_iff_le Nat.card_pos.ne').1
+    ((pow_multiplicity_dvd p (Nat.card X)).trans (Subgroup.card_dvd_of_le hXK))
 
 end SL2Wrapper
 

@@ -19,7 +19,7 @@ theorem isometry_pow {B : LinearMap.BilinForm (ZMod 2) V} {g : V ≃ₗ[ZMod 2] 
   induction i with
   | zero => rfl
   | succ i ih =>
-    rw [pow_succ', LinearEquiv.mul_apply, LinearEquiv.mul_apply, hg, ih]
+    rw [pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, hg, ih]
 
 theorem eq_one_of_pow_seven [Finite V] {B : LinearMap.BilinForm (ZMod 2) V}
     (halt : ∀ v, B v v = 0) (hnd : ∀ v, (∀ w, B v w = 0) → v = 0)
@@ -49,12 +49,12 @@ theorem eq_one_of_pow_seven [Finite V] {B : LinearMap.BilinForm (ZMod 2) V}
       change (g ^ k) v = v
       induction k using Int.induction_on with
       | zero => rfl
-      | succ k ih => rw [zpow_add_one, LinearEquiv.mul_apply, h, ih]
+      | succ k ih => rw [zpow_add_one, mul_apply_eq_comp, h, ih]
       | pred k ih =>
         have hginv : g⁻¹ v = v := by
           conv_lhs => rw [← h]
           exact g.symm_apply_apply v
-        rw [zpow_sub_one, LinearEquiv.mul_apply, hginv, ih]
+        rw [zpow_sub_one, mul_apply_eq_comp, hginv, ih]
   have hmod := hZp.card_modEq_card_fixedPoints V
   rw [hfix, Module.natCard_eq_pow_finrank (K := ZMod 2) (V := V), hdim,
     Module.natCard_eq_pow_finrank (K := ZMod 2) (V := C), Nat.card_zmod] at hmod
@@ -96,7 +96,7 @@ theorem eq_one_of_pow_seven [Finite V] {B : LinearMap.BilinForm (ZMod 2) V}
     have heC : e ∈ C := by
       rw [hmemC, he, map_sum]
       have hs : ∀ i, g ((g ^ i) w) = (g ^ (i + 1)) w := fun i => by
-        rw [pow_succ', LinearEquiv.mul_apply]
+        rw [pow_succ', mul_apply_eq_comp]
       simp_rw [hs]
       rw [Finset.sum_range_succ, Finset.sum_range_succ' (fun i => (g ^ i) w), h7]
       simp only [pow_zero]
@@ -105,7 +105,7 @@ theorem eq_one_of_pow_seven [Finite V] {B : LinearMap.BilinForm (ZMod 2) V}
       have hci : ∀ i, (g ^ i) c = c := fun i => by
         induction i with
         | zero => rfl
-        | succ i ih => rw [pow_succ', LinearEquiv.mul_apply, ih, (hmemC c).1 hcC]
+        | succ i ih => rw [pow_succ', mul_apply_eq_comp, ih, (hmemC c).1 hcC]
       have hterm : ∀ i ∈ Finset.range 7, B c ((g ^ i) w) = B c w := fun i _ => by
         conv_lhs => rw [← hci i]
         exact isometry_pow hg i c w

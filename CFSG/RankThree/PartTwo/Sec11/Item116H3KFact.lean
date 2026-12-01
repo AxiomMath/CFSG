@@ -60,6 +60,10 @@ theorem exists_fixed_on_fibre {H : Type*} [Group H] [Finite H] (N : Subgroup H)
     have h := hk 3 s
     rw [hφ3] at h
     exact h
+  have hf3' : (f : Fibre N y0 → Fibre N y0)^[3] = id := by
+    rw [← hom_coe_pow (M := Fibre N y0) (fun g : Function.End (Fibre N y0) => g) rfl
+      (fun g h => rfl) f 3, hf3]
+    rfl
   have hmem : ∀ t : N, ((y0 * (t : H) : H) : H ⧸ N) = (y0 : H ⧸ N) := by
     intro t
     apply QuotientGroup.eq.mpr
@@ -84,7 +88,7 @@ theorem exists_fixed_on_fibre {H : Type*} [Group H] [Finite H] (N : Subgroup H)
     have : IsEmpty (Function.fixedPoints f) := ⟨fun x => hno x.1 x.2⟩
     have h0 : Nat.card (Function.fixedPoints f) = 0 := Nat.card_of_isEmpty
     have hmod := Equiv.Perm.card_fixedPoints_modEq (α := Fibre N y0) (f := f) (p := 3) (n := 1)
-      (by simpa using hf3)
+      hf3'
     rw [← @Nat.card_eq_fintype_card _ _, ← @Nat.card_eq_fintype_card _ _, h0, hcard] at hmod
     exact hN ((Nat.modEq_zero_iff_dvd).mp hmod)
   obtain ⟨s, hs⟩ := hfix
@@ -167,7 +171,7 @@ theorem k4_inSubgroup_pr_conj {G : Type} [Group G] {M : Subgroup G} {k n : G}
   unfold inSubgroup at hn ⊢
   obtain ⟨m, hm, rfl⟩ := Subgroup.mem_map.mp hn
   refine Subgroup.mem_map.mpr ⟨(⟨k, hk⟩ : M) * m * (⟨k, hk⟩ : M)⁻¹,
-    Subgroup.Normal.conj_mem inferInstance m hm _, ?_⟩
+    Subgroup.Normal.conj_mem m hm _, ?_⟩
   simp
 
 theorem k4_thetaCent_conj {G : Type} [Group G] [Finite G] {a k n : G}
@@ -177,7 +181,7 @@ theorem k4_thetaCent_conj {G : Type} [Group G] [Finite G] {a k n : G}
   obtain ⟨c, hc, rfl⟩ := Subgroup.mem_map.mp hn
   refine Subgroup.mem_map.mpr ⟨(⟨k, hk⟩ : Subgroup.centralizer ({a} : Set G)) * c *
     (⟨k, hk⟩ : Subgroup.centralizer ({a} : Set G))⁻¹,
-    Subgroup.Normal.conj_mem inferInstance c hc _, ?_⟩
+    Subgroup.Normal.conj_mem c hc _, ?_⟩
   simp
 
 theorem k4_isSolvable_thetaCent {G : Type} [Group G] [Finite G] (a : G) :

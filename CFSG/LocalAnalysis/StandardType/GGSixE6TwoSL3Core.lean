@@ -105,7 +105,7 @@ theorem sl3_four_core {G : Type} [Group G] [Finite G] (hq : CFSG.Assembly.IsQuas
     intro h1
     apply hg₀v₀
     have hfix : σ g₀ (Submodule.Quotient.mk ⟨v₀, hv₀⟩) =
-        Submodule.Quotient.mk ⟨v₀, hv₀⟩ := by rw [h1, Module.End.one_apply]
+        Submodule.Quotient.mk ⟨v₀, hv₀⟩ := by rw [h1, one_apply_eq_self]
     have hmem : CFSG.Quasithin.SL3Small.resRep ρ hU'inv g₀ ⟨v₀, hv₀⟩ -
         (⟨v₀, hv₀⟩ : ↥U') ∈ U.comap U'.subtype := by
       rw [← Submodule.Quotient.eq, ← hσmk g₀ ⟨v₀, hv₀⟩]
@@ -230,7 +230,7 @@ theorem sl3_four_core {G : Type} [Group G] [Finite G] (hq : CFSG.Assembly.IsQuas
     have hρg : ρ g = 1 := by
       apply LinearMap.ext
       intro v
-      have hv : ι (ρ g v) = ι v := by rw [hι_equiv g v, hσg, Module.End.one_apply]
+      have hv : ι (ρ g v) = ι v := by rw [hι_equiv g v, hσg, one_apply_eq_self]
       exact hinj hv
     exact hρ (by rw [hρg, map_one])
   have hinjK : Function.Injective (QuotientGroup.mk' K) :=

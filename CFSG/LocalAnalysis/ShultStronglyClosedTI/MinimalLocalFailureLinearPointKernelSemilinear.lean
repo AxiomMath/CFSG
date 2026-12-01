@@ -177,7 +177,7 @@ theorem regular_cyclic_semilinear_embedding {Q X B : Subgroup G} {e : ℕ}
     · intro hb x hx
       have h1 := congrArg (fun g : LinearMap.GeneralLinearGroup (ZMod 2) (Additive Q) =>
         (((g : Module.End (ZMod 2) (Additive Q)) (Additive.ofMul ⟨x, hx⟩)).toMul : G)) hb
-      simp only [hρ, toMul_ofMul, Units.val_one, Module.End.one_apply] at h1
+      simp only [hρ, toMul_ofMul, Units.val_one, one_apply_eq_self] at h1
       calc x * (b : G) = (b : G) * x * (b : G)⁻¹ * b := by rw [h1]
         _ = b * x := by group
     · intro hb

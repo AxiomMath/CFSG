@@ -48,9 +48,10 @@ theorem a312SL2Fact : A312SL2Fact := by
       rcases normal_le_center_or_eq_top hp5 (P.map f.toMonoidHom) with hc | htop'
       ·
         have hperf : Group.IsPerfect B' := Subgroup.isPerfect_iff.2 hB'perf
-        have : IsMulCommutative B' := ⟨⟨fun a b =>
+        have hcomm : IsMulCommutative B' := ⟨⟨fun a b =>
           Subtype.ext (Subgroup.mem_center_iff.1
             (hc (Subgroup.map_mono hBP a.2)) b).symm⟩⟩
+        have : Subsingleton B' := hperf.subsingleton_of_isMulCommutative
         exact hB'ne (Subgroup.eq_bot_of_subsingleton B')
       · exact hPlt.ne (Subgroup.map_injective hfinj (by
           rw [htop', Subgroup.map_top_of_surjective _ f.surjective]))

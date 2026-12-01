@@ -26,18 +26,18 @@ theorem apply_pow_two_pow_eq [CharP K 2] {g : H} {e : ℕ} {v : V}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h1 := add_pow_char_pow_of_commute 2 e (Commute.one_right (ρ g - 1))
   rw [sub_add_cancel, one_pow] at h1
-  rw [map_pow, h1, LinearMap.add_apply, hv, Module.End.one_apply, zero_add]
+  rw [map_pow, h1, LinearMap.add_apply, hv, one_apply_eq_self, zero_add]
 
 @[expose] def fixingSubgroup' (W : Submodule K V) : Subgroup H where
   carrier := {g | ∀ w ∈ W, ρ g w = w}
-  one_mem' := fun w _ => by rw [map_one, Module.End.one_apply]
+  one_mem' := fun w _ => by rw [map_one, one_apply_eq_self]
   mul_mem' := fun {a b} ha hb w hw => by
-    rw [map_mul, Module.End.mul_apply, hb w hw, ha w hw]
+    rw [map_mul, mul_apply_eq_comp, hb w hw, ha w hw]
   inv_mem' := fun {a} ha w hw => by
     have h := ha w hw
     calc ρ a⁻¹ w = ρ a⁻¹ (ρ a w) := by rw [h]
-      _ = w := by rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-        Module.End.one_apply]
+      _ = w := by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+        one_apply_eq_self]
 
 omit [Finite K] in
 theorem apply_eq_of_mem_isoSeq_of_perfect [CharP K 2] (hρ : IsIsometric F ρ) (R : Subgroup H)
@@ -67,8 +67,8 @@ theorem apply_eq_of_mem_isoSeq_of_perfect [CharP K 2] (hρ : IsIsometric F ρ) (
     intro u hu
     have hbu : ρ (b : H)⁻¹ u ∈ W := apply_mem_isoSeq F ρ hρ R d (hXN (inv_mem b.2)) hu
     change ρ ((b : H) * (a : H) * (b : H)⁻¹) u = u
-    rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, ha _ hbu,
-      ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]⟩
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, ha _ hbu,
+      ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]⟩
   have hQp : IsPGroup 2 (X ⧸ N) := by
     intro g
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective g
@@ -141,9 +141,9 @@ theorem spBorelTitsCountInput_holds :
       have hrw : ρ r⁻¹ w ∈ W := apply_mem_isoSeq F ρ hρ R d
         (Subgroup.le_normalizer (inv_mem hr)) hw
       change ρ (r * x * r⁻¹ * x⁻¹) w = w
-      rw [map_mul, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply,
-        Module.End.mul_apply, hXW _ (inv_mem hx) w hw, hXW _ hx _ hrw, ← Module.End.mul_apply,
-        ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [map_mul, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+        mul_apply_eq_comp, hXW _ (inv_mem hx) w hw, hXW _ hx _ hrw, ← mul_apply_eq_comp,
+        ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     intro r hr w hw
     exact (hRX ▸ hle) hr w hw
   have hRA : ∀ r ∈ R, ∀ a ∈ A, ρ r a - a ∈ W := fun r hr a ha =>
@@ -156,7 +156,7 @@ theorem spBorelTitsCountInput_holds :
         rw [LinearMap.mem_ker]
         apply Subtype.ext
         simp only [LinearMap.codRestrict_apply, LinearMap.comp_apply, Submodule.subtype_apply,
-          LinearMap.sub_apply, Module.End.one_apply, ZeroMemClass.coe_zero]
+          LinearMap.sub_apply, one_apply_eq_self, ZeroMemClass.coe_zero]
         rw [hRW r r.2 a ha, sub_self])
   have hΦ : ∀ (r : R) (a : A), ((Φ r (Submodule.Quotient.mk a) : W) : V) = ρ (r : H) a - a := by
     intro r a
@@ -172,10 +172,10 @@ theorem spBorelTitsCountInput_holds :
     have hsR : s ∈ R := hs ▸ mul_mem (inv_mem r'.2) r.2
     have hsA : ∀ a ∈ A, ρ s a = a := by
       intro a ha
-      rw [hs, map_mul, Module.End.mul_apply, hra a ha, ← Module.End.mul_apply, ← map_mul,
-        inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [hs, map_mul, mul_apply_eq_comp, hra a ha, ← mul_apply_eq_comp, ← map_mul,
+        inv_mul_cancel, map_one, one_apply_eq_self]
     have hs1 : s = 1 := hC s hsR fun x hx => hinj (LinearMap.ext fun v => by
-      rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply]
+      rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
       exact apply_comm_of_triv F ρ hρ hsA (hXW x hx) (hXA x hx) v)
     apply Subtype.ext
     rw [hs] at hs1

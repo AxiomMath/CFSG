@@ -91,7 +91,7 @@ theorem mul_comm_reflOf_of_orth (u v : W) (hu : R u ≠ 0) (hv : R v ≠ 0)
   apply Subtype.ext
   apply LinearEquiv.ext
   intro x
-  simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, coe_reflOf_apply]
+  simp only [Subgroup.coe_mul, mul_apply_eq_comp, coe_reflOf_apply]
   have h1 : polar R u (x - (polar R v x / R v) • v) = polar R u x := by
     rw [QuadraticMap.polar_sub_right, QuadraticMap.polar_smul_right, huv, smul_zero, sub_zero]
   have h2 : polar R v (x - (polar R u x / R u) • u) = polar R v x := by
@@ -117,13 +117,13 @@ theorem commSp_reflOf_mul_reflOf_of_orth (hR : R.Nondegenerate) (u v : W) (hu : 
     rw [reflOf_eq u hu, TauCeti.QuadraticMap.coe_reflectionOrthogonal]
     exact TauCeti.QuadraticMap.reflection_apply_self R u
   have hu_g : (g : W ≃ₗ[ZMod 3] W) u = -u := by
-    rw [hg, Subgroup.coe_mul, LinearEquiv.mul_apply]
+    rw [hg, Subgroup.coe_mul, mul_apply_eq_comp]
     have hv' : (reflOf R v hv : W ≃ₗ[ZMod 3] W) u = u := by
       rw [coe_reflOf_apply v hv u, QuadraticMap.polar_comm R v u, huv, zero_div, zero_smul,
         sub_zero]
     rw [hv', hu_self]
   have hv_g : (g : W ≃ₗ[ZMod 3] W) v = -v := by
-    rw [hg, Subgroup.coe_mul, LinearEquiv.mul_apply]
+    rw [hg, Subgroup.coe_mul, mul_apply_eq_comp]
     have hv_self : (reflOf R v hv : W ≃ₗ[ZMod 3] W) v = -v := by
       let : Invertible (R v) := invertibleOfNonzero hv
       rw [reflOf_eq v hv, TauCeti.QuadraticMap.coe_reflectionOrthogonal]
@@ -144,7 +144,7 @@ theorem commSp_reflOf_mul_reflOf_of_orth (hR : R.Nondegenerate) (u v : W) (hu : 
     obtain ⟨huy, hvy⟩ := ff_mem_orth_pair_iff.mp hy
     rw [mem_fixSp_iff]
     show (g : W ≃ₗ[ZMod 3] W) y = y
-    rw [hg, Subgroup.coe_mul, LinearEquiv.mul_apply, coe_reflOf_apply v hv y, hvy, zero_div,
+    rw [hg, Subgroup.coe_mul, mul_apply_eq_comp, coe_reflOf_apply v hv y, hvy, zero_div,
       zero_smul, sub_zero, coe_reflOf_apply u hu y, huy, zero_div, zero_smul, sub_zero]
   have horth_fin := ff_finrank_orth_pair (Q := R) hR hu hv huv
   have hfix_fin : Module.finrank (ZMod 3) W - 2 ≤ Module.finrank (ZMod 3) (fixSp g) := by
@@ -249,17 +249,17 @@ theorem k3Sig_actions (hzu : polar R z u = 0) (hzv : polar R z v = 0)
       ← huv']
     norm_num
   refine ⟨?_, ?_, ?_⟩
-  · rw [k3Sig, Subgroup.coe_mul, LinearEquiv.mul_apply]
+  · rw [k3Sig, Subgroup.coe_mul, mul_apply_eq_comp]
     have hb_z : ((reflOf R (v + z) hbv : OGroup R) : W ≃ₗ[ZMod 3] W) z = -v := by
       rw [coe_reflOf_apply (v + z) hbv z, hp_bz, hRbv, hratio, one_smul]
       abel
     rw [hb_z, map_neg, coe_reflOf_apply (u + z) hau v, hp_av, zero_div, zero_smul, sub_zero]
-  · rw [k3Sig, Subgroup.coe_mul, LinearEquiv.mul_apply]
+  · rw [k3Sig, Subgroup.coe_mul, mul_apply_eq_comp]
     have hb_u : ((reflOf R (v + z) hbv : OGroup R) : W ≃ₗ[ZMod 3] W) u = u := by
       rw [coe_reflOf_apply (v + z) hbv u, hp_bu, zero_div, zero_smul, sub_zero]
     rw [hb_u, coe_reflOf_apply (u + z) hau u, hp_au, hRay, hratio, one_smul]
     abel
-  · rw [k3Sig, Subgroup.coe_mul, LinearEquiv.mul_apply]
+  · rw [k3Sig, Subgroup.coe_mul, mul_apply_eq_comp]
     have hb_v : ((reflOf R (v + z) hbv : OGroup R) : W ≃ₗ[ZMod 3] W) v = -z := by
       rw [coe_reflOf_apply (v + z) hbv v, hp_bv, hRbv, hratio, one_smul]
       abel
@@ -276,11 +276,11 @@ theorem k3_sig_cube (hdim : Module.finrank (ZMod 3) W = 3)
   have hcube : ((k3Sig z u v hau hbv : OGroup R) : W ≃ₗ[ZMod 3] W) ^ 3 = 1 := by
     apply k3_ext z u v hdim hzu hzv huv hz huv' hne
     · show (((k3Sig z u v hau hbv : OGroup R) : W ≃ₗ[ZMod 3] W) ^ 3) z = z
-      simp only [pow_three, LinearEquiv.mul_apply, hz', hu', hv', map_neg, neg_neg]
+      simp only [pow_three, mul_apply_eq_comp, hz', hu', hv', map_neg, neg_neg]
     · show (((k3Sig z u v hau hbv : OGroup R) : W ≃ₗ[ZMod 3] W) ^ 3) u = u
-      simp only [pow_three, LinearEquiv.mul_apply, hz', hu', hv', map_neg, neg_neg]
+      simp only [pow_three, mul_apply_eq_comp, hz', hu', hv', map_neg, neg_neg]
     · show (((k3Sig z u v hau hbv : OGroup R) : W ≃ₗ[ZMod 3] W) ^ 3) v = v
-      simp only [pow_three, LinearEquiv.mul_apply, hz', hu', hv', map_neg, neg_neg]
+      simp only [pow_three, mul_apply_eq_comp, hz', hu', hv', map_neg, neg_neg]
   apply Subtype.ext
   simpa using hcube
 

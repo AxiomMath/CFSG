@@ -35,7 +35,7 @@ theorem sup_eq_top_of_isCoatom_centralizer {x : G} {K L : Subgroup G}
     intro y
     have hyC : (y : G) ∈ C := hLC y.property
     exact Subtype.ext (by
-      have := Subgroup.mem_centralizer_singleton_iff.1 hyC
+      have := (Subgroup.mem_centralizer_singleton_iff.1 hyC).eq
       simpa [mul_comm] using this)
   rw [hZ, Subgroup.mem_bot] at hxZ
   have hx1 : x = 1 := congrArg Subtype.val hxZ

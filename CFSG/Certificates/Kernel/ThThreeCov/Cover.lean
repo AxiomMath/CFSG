@@ -95,7 +95,7 @@ structure TabFacts (T G : ℕ → J) : Prop where
   ∃ Z : Set J, (∀ z ∈ Z, ∃ j < 81, IsConj r (T j) ∧ z * T j = T j * z) ∧
     x ∈ Subgroup.closure Z ∧ y ∈ Subgroup.closure Z
 
-theorem exists_S [Finite J] {T G : ℕ → J} (hT : TabFacts T G) :
+theorem exists_S {T G : ℕ → J} (hT : TabFacts T G) :
     ∃ S : Subgroup J, IsPGroup 3 S ∧ ∀ j < 81, T j ∈ S := by
   set S : Subgroup J := Subgroup.closure (G '' Set.Iio 2) with hS
   have hmem : ∀ j < 81, T j ∈ S := by
@@ -134,7 +134,7 @@ theorem exists_S [Finite J] {T G : ℕ → J} (hT : TabFacts T G) :
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   exact ⟨S, IsPGroup.of_card (n := 4) (by rw [hcard]; norm_num), hmem⟩
 
-theorem class_generating [Finite J] {T : ℕ → J}
+theorem class_generating {T : ℕ → J}
     {S : Subgroup J} (hSp : IsPGroup 3 S) (hS : ∀ j < 81, T j ∈ S) {r : J} (hr : ClassGen T r)
     (hco : IsCoatom M) (hMS : ∀ P : Sylow 3 J, ¬ (P : Subgroup J) ≤ M) {w : J}
     (hw : IsConj r w) : SporKRestGenerating 3 w := by

@@ -31,7 +31,7 @@ variable (E : LiftData GD GX A R d r)
   carrier := {u | ∃ f : (Fin d → R) →+ A, (∀ v, E.p (f v) = 0) ∧
     ∀ (g : GD) (v : Fin d → R), E.cochain s g (Matrix.vecMulVec v u) =
       f v - f ((E.ρ g : Matrix (Fin d) (Fin d) R) *ᵥ v)}
-  zero_mem' := ⟨0, fun v => map_zero _, fun g v => by simp [vecMulVec_zero_right]⟩
+  zero_mem' := ⟨0, fun v => map_zero _, fun g v => by simp⟩
   add_mem' := by
     rintro u u' ⟨f, hf, hfg⟩ ⟨f', hf', hfg'⟩
     refine ⟨f + f', fun v => by simp [hf, hf'], fun g v => ?_⟩

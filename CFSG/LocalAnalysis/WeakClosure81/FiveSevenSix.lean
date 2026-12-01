@@ -70,7 +70,6 @@ theorem exists_embedding_of_six {H M A : Subgroup G} (h : Sec5Hyp H M A)
   have h8 : 8 ∣ Nat.card ↥(Fstar H ⊓ M) := by
     have hdvd := two_pow_factorization_dvd_card_inf hMH h.odd_relIndex hFH hFnormal
     have hf : (360 : ℕ).factorization 2 = 3 := by
-      rw [Nat.factorization_def _ Nat.prime_two]
       decide +kernel
     rw [hFcard, hf] at hdvd
     simpa using hdvd

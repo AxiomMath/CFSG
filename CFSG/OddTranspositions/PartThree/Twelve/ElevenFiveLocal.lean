@@ -79,7 +79,7 @@ theorem prodLinearEquiv_mul (f g : (Fin (k + 1) → ZMod 5) ≃ₗ[ZMod 5]
     prodLinearEquiv (f * g) = prodLinearEquiv f * prodLinearEquiv g := by
   apply LinearEquiv.ext
   rintro ⟨v, c⟩
-  simp [LinearEquiv.mul_apply]
+  simp [mul_apply_eq_comp]
 
 @[expose] noncomputable def adjoinIotaLinearEquiv (A : FiveAdjoin k ε π) :
     ((Fin (k + 1) → ZMod 5) ≃ₗ[ZMod 5] (Fin (k + 1) → ZMod 5)) →*

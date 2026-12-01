@@ -19,9 +19,8 @@ theorem map_glConjSL (δ : F ≃+* F) (D : GL (Fin 2) F) (A : SL2 F) :
       glConjSL (GeneralLinearGroup.map δ.toRingHom D) (SpecialLinearGroup.map δ.toRingHom A) := by
   apply Subtype.ext
   rw [SpecialLinearGroup.map_apply_coe, glConjSL_coe, glConjSL_coe,
-    SpecialLinearGroup.map_apply_coe,
-    ← map_inv, RingHom.map_mul, RingHom.map_mul]
-  rfl
+    SpecialLinearGroup.map_apply_coe, ← map_inv, GeneralLinearGroup.val_map_apply,
+    GeneralLinearGroup.val_map_apply, Matrix.map_mul, Matrix.map_mul]
 
 theorem glConjSL_of_mem_center {Z : GL (Fin 2) F} (hZ : Z ∈ Subgroup.center (GL (Fin 2) F))
     (A : SL2 F) : glConjSL Z A = A := by

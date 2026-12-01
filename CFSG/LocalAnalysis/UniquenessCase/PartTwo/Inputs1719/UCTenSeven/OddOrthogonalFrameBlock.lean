@@ -215,7 +215,7 @@ theorem frame_apply_eq_self_of_commute_sylow {K V : Type} [Field K] [Finite K]
     frame_neg_one_mem_sylow hodd Q₁
   have hLa_comm : ∀ y : V, F.La (-1) (h y) = h (F.La (-1) y) := by
     intro y
-    rw [← LinearEquiv.mul_apply, ← h₁ (-1) hneg1, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, ← h₁ (-1) hneg1, mul_apply_eq_comp]
   have hLa_incl : ∀ Z : Matrix (Fin 2) (Fin 2) K, F.La (-1) (F.incl Z) = -F.incl Z := by
     intro Z
     rw [F.La_apply_incl, Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one,
@@ -246,7 +246,7 @@ theorem frame_apply_eq_self_of_commute_sylow {K V : Type} [Field K] [Finite K]
       T ((A : Matrix (Fin 2) (Fin 2) K) * X) = (A : Matrix (Fin 2) (Fin 2) K) * T X := by
     intro A hA X
     have hcomm : h (F.La A (F.incl X)) = F.La A (h (F.incl X)) := by
-      rw [← LinearEquiv.mul_apply, h₁ A hA, LinearEquiv.mul_apply]
+      rw [← mul_apply_eq_comp, h₁ A hA, mul_apply_eq_comp]
     have hLaX : F.incl ((A : Matrix (Fin 2) (Fin 2) K) * X) = F.La A (F.incl X) :=
       (F.La_apply_incl A X).symm
     rw [hTapply]
@@ -263,7 +263,7 @@ theorem frame_apply_eq_self_of_commute_sylow {K V : Type} [Field K] [Finite K]
       intro Y
       rw [F.embLin_apply_eq, F.coords_incl, sub_self, add_zero, LinearMap.mulRight_apply]
     have hcomm : h (F.swap.La B (F.incl X)) = F.swap.La B (h (F.incl X)) := by
-      rw [← LinearEquiv.mul_apply, h₂ B hB, LinearEquiv.mul_apply]
+      rw [← mul_apply_eq_comp, h₂ B hB, mul_apply_eq_comp]
     have hsw : F.swap.La B (F.incl X) =
         F.incl (X * sigmaLin (B : Matrix (Fin 2) (Fin 2) K)) := by
       rw [F.La_swap_apply, hmb]
@@ -307,7 +307,7 @@ theorem frame_apply_eq_self_of_commute_sylow {K V : Type} [Field K] [Finite K]
     induction n with
     | zero => simp
     | succ n ih =>
-        rw [pow_succ', LinearEquiv.mul_apply, ih, map_smul, hscale, smul_smul, ← pow_succ]
+        rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hscale, smul_smul, ← pow_succ]
   have hincl1 : F.incl (1 : Matrix (Fin 2) (Fin 2) K) ≠ 0 := by
     intro h0
     have hkey := congrArg F.coords h0

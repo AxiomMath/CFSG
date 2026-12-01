@@ -199,7 +199,7 @@ theorem rep_cases {Y U : Subgroup G} (e : O2Q Y ≃* alternatingGroup (Fin 7))
     intro w
     induction w using Additive.rec with
     | ofMul q =>
-      rw [hρYapp, Module.End.one_apply]
+      rw [hρYapp, one_apply_eq_self]
       congr 1
       apply Subtype.ext
       rw [coe_conjAut]
@@ -283,12 +283,12 @@ theorem rep_cases {Y U : Subgroup G} (e : O2Q Y ≃* alternatingGroup (Fin 7))
       | nil =>
         intro s
         show Ψ (LinearMap.id s) = ρ 1 (Ψ s)
-        rw [LinearMap.id_apply, map_one, Module.End.one_apply]
+        rw [LinearMap.id_apply, map_one, one_apply_eq_self]
       | cons b w ih =>
         intro s
         rw [wmap_cons, hΨ, ih]
         show ρ (gen7 b) (ρ (eval7 w) (Ψ s)) = ρ (gen7 b * eval7 w) (Ψ s)
-        rw [map_mul, Module.End.mul_apply]
+        rw [map_mul, mul_apply_eq_comp]
     refine ⟨j, hj, Ψ.toEquiv.trans Additive.toMul, ?_, fun w y hy s => ?_, fun s t => ?_⟩
     · show Additive.toMul (Ψ 0) = 1
       rw [map_zero]

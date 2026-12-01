@@ -1004,7 +1004,8 @@ theorem rk_eq_add_one_of_swap (hS : D321Sit M Mp T L V t A r) {a₀ : MulAut W} 
   have hcard := (A ⊓ N).subgroupOf A |>.card_mul_index
   rw [hidx, Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv] at hcard
   unfold rk
-  rw [← hcard, padicValNat.mul Nat.card_pos.ne' (by norm_num), padicValNat_self]
+  rw [← hcard, Nat.padicValNat_def, Nat.multiplicity_mul Nat.card_pos.ne' (by norm_num),
+    Nat.Prime.multiplicity_self, Nat.padicValNat_def]
 
 theorem le_normalizer_of_count (hA21 : AsA21SQTKSection) (hB42 : AsB42) (h9 : A38B42)
     (hS : D321Sit M Mp T L V t A r) (hVt : ∀ v ∈ V, ∀ g ∈ conjAutSub t L, g v = v)

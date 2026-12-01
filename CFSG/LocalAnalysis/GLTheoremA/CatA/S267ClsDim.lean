@@ -57,10 +57,10 @@ theorem exists_smul_of_finrank_eq_one [FiniteDimensional K V] {H : Hyperplane A 
     induction n with
     | zero => simp
     | succ n ih =>
-      rw [pow_succ, map_mul, Module.End.mul_apply, hc', map_smul, ih, smul_smul, ← pow_succ']
+      rw [pow_succ, map_mul, mul_apply_eq_comp, hc', map_smul, ih, smul_smul, ← pow_succ']
   refine ⟨c, ?_, ?_, hall⟩
   · have h := hpow p
-    rw [hA x, map_one, Module.End.one_apply] at h
+    rw [hA x, map_one, one_apply_eq_self] at h
     have h' : (c ^ p - 1) • (v₀ : V) = 0 := by rw [sub_smul, ← h, one_smul, sub_self]
     exact sub_eq_zero.mp ((smul_eq_zero.mp h').resolve_right hv₀0)
   · rintro rfl

@@ -425,7 +425,7 @@ private theorem ltromm_movingBlock_ggInnerOn {F : Type} [Field F] [Finite F] [Ch
     refine ⟨orthDerived_le_orthogonalGroup y.2, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h := congrArg (fun z : ↥(orthDerived Q) => (z : V ≃ₗ[F] V)) hxy
-    simpa using h.symm
+    exact h.symm
   obtain ⟨hself, hdim⟩ := ltromm_label_selfDual_finrank hx' hh hne hq hlab
   have hq' : CFSG.Open.IsQuasisimple ↥(specialBlock Q (x : V ≃ₗ[F] V) h) :=
     ⟨hq.1.commutator_eq_top, hq.2.1⟩

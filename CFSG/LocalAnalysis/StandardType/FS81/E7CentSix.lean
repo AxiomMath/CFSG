@@ -23,7 +23,7 @@ private lemma isSolvable_of_fixedPointFree_three {X : Type} [Group X] [Finite X]
     CFSG.RankThree.PartOne.MB3.isNilpotent_of_fixedPointFree_prime α
       (show Nat.Prime (orderOf α) by rw [hα]; exact Nat.prime_three) hfix
   have := hnil
-  exact IsNilpotent.to_isSolvable
+  exact Group.IsNilpotent.to_isSolvable
 
 private lemma exists_normalizer_lt_of_isPGroup {X : Type*} [Group X] [Finite X] {p : ℕ}
     [hp : Fact p.Prime] (hX : IsPGroup p X) {H : Subgroup X} (hH : H ≠ ⊤) :
@@ -229,7 +229,7 @@ private lemma six_sylow_absurd {G : Type} [Group G] [Finite G] {M : Subgroup G} 
     · exact hk'
   have hxT : (x.val : G) ∈ M ⊓ Subgroup.centralizer ({k} : Set G) := by
     refine Subgroup.mem_inf.mpr ⟨x.val.2, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have h' : x.val * kM = kM * x.val := by
       calc x.val * kM = (x.val * kM * x.val⁻¹) * x.val := by group
         _ = kM * x.val := by rw [hz_eq]
@@ -364,7 +364,7 @@ private lemma six_K_abelian {G : Type} [Group G] [Finite G] {M : Subgroup G} {k 
       rwa [MulAut.conjNormal_apply] at h
     have hxT : ((x : ↥K) : G) ∈ M ⊓ Subgroup.centralizer ({k} : Set G) := by
       refine Subgroup.mem_inf.mpr ⟨(x : ↥M).2, ?_⟩
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       have h2 : kM * (x : ↥M) = (x : ↥M) * kM := by
         calc kM * (x : ↥M) = kM * (x : ↥M) * kM⁻¹ * kM := by group
           _ = (x : ↥M) * kM := by rw [hxM_eq]

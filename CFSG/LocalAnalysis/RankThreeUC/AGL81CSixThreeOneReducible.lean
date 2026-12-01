@@ -100,7 +100,7 @@ private theorem actWEnd_mul (H : Subgroup (GL (Fin 3) F))
     (hW : ∀ g : ↥H, ∀ x ∈ W, (H.subtype g : Matrix (Fin 3) (Fin 3) F) *ᵥ x ∈ W) (g h : ↥H) :
     actWEnd H hW (g * h) = actWEnd H hW g * actWEnd H hW h := by
   ext x
-  simp only [actWEnd, LinearMap.coe_restrict_apply, Module.End.mul_apply, map_mul,
+  simp only [actWEnd, LinearMap.coe_restrict_apply, mul_apply_eq_comp, map_mul,
     Units.val_mul]
 
 omit [Finite F] in
@@ -171,7 +171,7 @@ private theorem actW'End_mul (H : Subgroup (GL (Fin 3) F))
   apply LinearMap.ext
   intro w
   apply Subtype.ext
-  simp only [actW'End, LinearMap.coe_restrict_apply, Module.End.mul_apply, LinearMap.comp_apply,
+  simp only [actW'End, LinearMap.coe_restrict_apply, mul_apply_eq_comp, LinearMap.comp_apply,
     map_mul, Units.val_mul]
   rw [Matrix.toLin'_mul, LinearMap.comp_apply]
   have hzero : (W'.projection W hcompl.symm)
@@ -241,11 +241,11 @@ private theorem actEnd_sub_one_sq (H : Subgroup (GL (Fin 3) F))
   have hkill : ∀ x ∈ W, n x = 0 := by
     intro x hx
     have h1 : actWEnd H hW g ⟨x, hx⟩ = ⟨x, hx⟩ := by
-      rw [hWg, Module.End.one_apply]
+      rw [hWg, one_apply_eq_self]
     have h2 : (actEnd H g : Module.End F (Fin 3 → F)) x = x := by
       have h := congrArg Subtype.val h1
       simpa [actWEnd, LinearMap.coe_restrict_apply] using h
-    rw [hn, LinearMap.sub_apply, h2, Module.End.one_apply, sub_self]
+    rw [hn, LinearMap.sub_apply, h2, one_apply_eq_self, sub_self]
   have hinto : ∀ v : Fin 3 → F, n v ∈ W := by
     intro v
     have hv : v ∈ W ⊔ W' := by rw [hcompl.sup_eq_top]; trivial
@@ -261,12 +261,12 @@ private theorem actEnd_sub_one_sq (H : Subgroup (GL (Fin 3) F))
         (W'.projection W hcompl.symm).ker := by
       rw [LinearMap.mem_ker, map_sub, h2,
         Submodule.projection_apply_left (hpq := hcompl.symm) ⟨y, hy⟩, sub_self]
-    rw [hn, LinearMap.sub_apply, Module.End.one_apply]
+    rw [hn, LinearMap.sub_apply, one_apply_eq_self]
     rwa [Submodule.ker_projection (hpq := hcompl.symm)] at hker
   rw [pow_two]
   apply LinearMap.ext
   intro v
-  rw [Module.End.mul_apply, hkill (n v) (hinto v), LinearMap.zero_apply]
+  rw [mul_apply_eq_comp, hkill (n v) (hinto v), LinearMap.zero_apply]
 
 omit [Fact (Nat.Prime p)] [Finite F] in
 private theorem pow_eq_one_of_sq_eq_zero {n : Module.End F (Fin 3 → F)} (hn : n * n = 0) :

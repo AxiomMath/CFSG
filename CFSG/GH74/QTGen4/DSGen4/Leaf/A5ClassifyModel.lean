@@ -60,7 +60,7 @@ theorem iotaOf_injective (F : ElemFrame P E K) (h : A5Pre P L E K)
     (hker : ∀ y : ↥L, y ∈ CFSG.Open.pCore 2 ↥L → F.M (Subgroup.inclusion h.le y) = 1)
     (e : oTwoQuot ↥L ≃* Alt5) : Function.Injective (iotaOf F h hker e) := by
   rw [← MonoidHom.ker_eq_bot_iff]
-  have hsimple : IsSimpleGroup Alt5 := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have hsimple : IsSimpleGroup Alt5 := alternatingGroup.isSimpleGroup (by simp)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (iotaOf F h hker e).ker with h1 | h1
   · exact h1
   · exfalso

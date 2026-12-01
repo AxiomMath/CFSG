@@ -20,7 +20,7 @@ theorem fromBlocks_one_mulVec_single_inl (C : Matrix (Fin 2) (Fin 2) K) (i : Fin
       Pi.single (Sum.inl i) 1 := by
   rw [mulVec_single_one]
   ext y
-  rcases y with k | k <;> simp [col_apply, Pi.single_apply, one_apply]
+  rcases y with k | k <;> simp [col_apply, Pi.single_apply, Matrix.one_apply]
 
 omit [CharP K 2] in
 theorem fromBlocks_one_mulVec_single_inr (C : Matrix (Fin 2) (Fin 2) K) (j : Fin 2) :
@@ -30,7 +30,7 @@ theorem fromBlocks_one_mulVec_single_inr (C : Matrix (Fin 2) (Fin 2) K) (j : Fin
   ext y
   rcases y with k | k
   · fin_cases k <;> simp [col_apply]
-  · simp [col_apply, Pi.single_apply, one_apply]
+  · simp [col_apply, Pi.single_apply, Matrix.one_apply]
 
 theorem exists_conj_eq_ut {g : StatedSp 2 K} (hg2 : g * g = 1) (hg1 : g ≠ 1) :
     ∃ (h : StatedSp 2 K) (C : Matrix (Fin 2) (Fin 2) K) (hC : Cᵀ = C), C ≠ 0 ∧

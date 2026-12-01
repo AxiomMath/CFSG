@@ -383,12 +383,12 @@ theorem uc22r3e5_isSolvable_quotient {M L K : Subgroup G}
       (Subgroup.normalizer (barImage M L : Set (Bar2 M)) ⊓
         Subgroup.normalizer (barImage M K : Set (Bar2 M)))⁆ ≤ Fbar :=
     uc22r3e5_commutator_le_pairKernel hL hK hset hS
-  have hstep : derivedSeries (Bar2 M ⧸ Fbar) 1 =
+  have hstep : Subgroup.derivedSeries (Bar2 M ⧸ Fbar) 1 =
       (⁅(⊤ : Subgroup (Bar2 M)), (⊤ : Subgroup (Bar2 M))⁆).map (QuotientGroup.mk' Fbar) := by
-    rw [derivedSeries_succ, derivedSeries_zero, Subgroup.map_commutator,
+    rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero, Subgroup.map_commutator,
       Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective Fbar)]
   refine ⟨2, ?_⟩
-  rw [derivedSeries_succ, hstep, ← Subgroup.map_commutator, Subgroup.map_eq_bot_iff,
+  rw [Subgroup.derivedSeries_succ, hstep, ← Subgroup.map_commutator, Subgroup.map_eq_bot_iff,
     QuotientGroup.ker_mk']
   calc ⁅⁅(⊤ : Subgroup (Bar2 M)), (⊤ : Subgroup (Bar2 M))⁆,
         ⁅(⊤ : Subgroup (Bar2 M)), (⊤ : Subgroup (Bar2 M))⁆⁆

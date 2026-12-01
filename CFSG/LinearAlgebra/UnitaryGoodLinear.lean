@@ -87,7 +87,7 @@ theorem exists_linear_of_good_unitaryBlock
   · have hc' : ∀ b : K, b ^ p ≠ (c : K) := by
       rintro b hb
       exact hc ⟨b, hb⟩
-    have hirr : Irreducible (X ^ p - C (c : K)) := X_pow_sub_C_irreducible_of_prime hp hc'
+    have hirr : Irreducible (X ^ p - C (c : K)) := irreducible_X_pow_sub_C_of_prime hp hc'
     have hassoc : Associated a (X ^ p - C (c : K)) :=
       (irreducible_of_mem_primaryFactors ha).associated_of_dvd hirr hdvdpoly
     have heq : a = X ^ p - C (c : K) :=

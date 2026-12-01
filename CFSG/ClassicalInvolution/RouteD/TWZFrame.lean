@@ -81,7 +81,7 @@ theorem La_comm_of_neg_on_span (fr : OFrame Q) {g : V ≃ₗ[F] V}
     (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hneg : ∀ x ∈ fr.span, g x = -x)
     (A : SL(2, F)) : g * fr.La A = fr.La A * g := by
   refine LinearEquiv.ext fun x => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, Frame.La_apply, Frame.La_apply, map_add,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, Frame.La_apply, Frame.La_apply, map_add,
     hneg _ ⟨_, rfl⟩, coords_apply_of_neg fr hg hneg x]
   simp only [mul_neg, map_sub, map_neg]
   abel
@@ -220,9 +220,9 @@ theorem exists_linked_frame (hodd : Odd (Nat.card F)) (fr₂ : OFrame Q) {y : V 
       (y * fr₂.La (-1)) (a + c) = -(a + c) ∧ (y * fr₂.La (-1)) (a - c) = -(a - c) := by
     intro a c hya hyc hLa hLc
     constructor
-    · simp only [LinearEquiv.mul_apply, map_add, map_neg, hLa, hLc, hya, hyc]
+    · simp only [mul_apply_eq_comp, map_add, map_neg, hLa, hLc, hya, hyc]
       abel
-    · simp only [LinearEquiv.mul_apply, map_sub, map_neg, hLa, hLc, hya, hyc]
+    · simp only [mul_apply_eq_comp, map_sub, map_neg, hLa, hLc, hya, hyc]
       abel
   have τ₁ := hτ a₁ c₁ hya₁ hyc₁ hLa₁ hLc₁
   have τ₂ := hτ a₂ c₂ hya₂ hyc₂ hLa₂ hLc₂
@@ -252,7 +252,7 @@ theorem exists_linked_frame (hodd : Odd (Nat.card F)) (fr₂ : OFrame Q) {y : V 
     rw [hf₁, he₁, map_smul, map_sub, hya₁, hyc₁, ← smul_neg]
     congr 1
     abel
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hLf₁, hyf₁, map_neg, map_smul, hLe₁,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hLf₁, hyf₁, map_neg, map_smul, hLe₁,
     map_sub, hyf₁] at hA
   have hye₂ : y fr'.e₂ = 0 := sub_eq_self.mp hA
   have he₂0 : fr'.e₂ = 0 := (LinearEquiv.map_eq_zero_iff y).mp hye₂
@@ -354,7 +354,7 @@ theorem sign_on_span (h2 : (2 : F) ≠ 0) (fr : OFrame Q) {y : V ≃ₗ[F] V}
     intro A X
     apply hinj
     have h := congrArg (fun g : V ≃ₗ[F] V => g (fr.incl X)) (hcomm A)
-    simp only [LinearEquiv.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     rw [Frame.La_apply_incl, hTy, hTy, Frame.La_apply_incl] at h
     exact h
   have e12 : (!![1, 1; 0, 1] : Matrix (Fin 2) (Fin 2) F) = 1 + !![0, 1; 0, 0] := by

@@ -425,7 +425,7 @@ theorem clauses1235_of_equiv [IsSimpleGroup G] (I : Inputs10) (hAS : AschbacherS
     simp
   map_mul' s t := by
     ext v
-    simp only [Subgroup.coe_mul, LinearEquiv.trans_apply, LinearEquiv.mul_apply,
+    simp only [Subgroup.coe_mul, LinearEquiv.trans_apply, mul_apply_eq_comp,
       LinearEquiv.symm_apply_apply]
 
 theorem PhiO_injective (φ : S.Qt ≃ₗ[ZMod 2] (Fin 32 → ZMod 2)) :

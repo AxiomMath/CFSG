@@ -186,7 +186,7 @@ theorem conjAut_range_inf_centralizer_eq_map (hr : 1 ≤ r) {p : ℕ} (hp : Odd 
       _ = spXg x * A := by rw [h1]
   · rintro ⟨A, hA, rfl⟩
     refine ⟨⟨A, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hA]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp hA).map (conjAut r K)
 
 end Kernel
 

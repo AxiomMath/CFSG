@@ -48,7 +48,7 @@ theorem rAV_eq_two (h : E9Z4Str X Tb P) {A : Subgroup (MulAut V)} (hA : IsA2 X A
   have hrk : rk (Subgroup.zpowers x) = 1 := by
     unfold rk
     rw [Nat.card_zpowers, hx2]
-    simp
+    rw [Nat.padicValNat_def, Nat.Prime.multiplicity_self]
   unfold rAV
   rw [hrk, rkIdx_fixV_zpowers, h.rk_commV_involution hx hx2]
   norm_num

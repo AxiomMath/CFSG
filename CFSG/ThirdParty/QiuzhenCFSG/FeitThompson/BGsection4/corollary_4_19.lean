@@ -344,7 +344,7 @@ private theorem CFSG.derivedSubgroup_le_centralizerOfChiefFactor_of_chief_conj_i
     exact hDimg_map_p.of_equiv
       (Subgroup.equivMapOfInjective (f := A.subtype) Dimg A.subtype_injective).symm
   have hDimg_norm : Dimg.Normal := by
-    exact Subgroup.Normal.map (inferInstance : (derivedSubgroup G).Normal) φA φ.rangeRestrict_surjective
+    exact Subgroup.Normal.map (Subgroup.derivedSeries_normal G 1) φA φ.rangeRestrict_surjective
   have hDimg_le_pcore : Dimg ≤ pCore p A := by
     exact le_sSup ⟨hDimg_norm, hDimg_p⟩
   have hDimg_bot : Dimg = ⊥ := by
@@ -402,8 +402,7 @@ private theorem CFSG.derived_image_isPGroup_of_mulAut_range_rank_le_two
   have hAder_p : IsPGroup p (derivedSubgroup A) := by
     exact theorem_4_17 (R := R) (A := A) (p := p) hpodd hsolvA hR_rank hAodd
   have hmap_der : (derivedSubgroup G).map φA = derivedSubgroup A := by
-    simpa [derivedSubgroup, derivedSeries_one] using
-      (map_derivedSeries_eq (f := φA) φ.rangeRestrict_surjective 1)
+    exact Subgroup.map_derivedSeries_eq (f := φA) φ.rangeRestrict_surjective 1
   have hmap_p : IsPGroup p ((derivedSubgroup G).map φA) := by
     rw [hmap_der]
     exact hAder_p

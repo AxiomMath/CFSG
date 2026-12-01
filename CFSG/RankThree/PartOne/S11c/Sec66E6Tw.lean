@@ -139,7 +139,7 @@ theorem sec66T_K1_twistedE6 :
     exact inferInstance
   have hsolv : Group.IsSolvable (↥Γ ⧸ N.subgroupOf Γ) := by
     have : (N.subgroupOf Γ).Normal := hNnormal
-    have : CommGroup (↥Γ ⧸ commutator ↥Γ) := inferInstanceAs (CommGroup (Abelianization ↥Γ))
+    have : CommGroup (↥Γ ⧸ commutator ↥Γ) := inferInstanceAs (CommGroup (Group.Abelianization ↥Γ))
     have : Group.IsSolvable (↥Γ ⧸ commutator ↥Γ) := inferInstance
     exact Group.isSolvable_of_surjective
       (f := (QuotientGroup.quotientMulEquivOfEq hNsub.symm).toMonoidHom)

@@ -84,7 +84,7 @@ theorem finRowStmt_psl_of_orbit_bound
       (d := mulAutLinearEquiv (g' : MulAut W)) hB (τ := τ) ?_ ?_
     · refine LinearEquiv.ext fun w => ?_
       show mulAutLinear (g' : MulAut W) (mulAutLinear (g' : MulAut W) w) = w
-      rw [← Module.End.mul_apply, ← mulAutLinear_mul, hgg, mulAutLinear_one]
+      rw [← mul_apply_eq_comp, ← mulAutLinear_mul, hgg, mulAutLinear_one]
       rfl
     · intro y w
       have h := congrArg (fun z : ↥Y => (z : MulAut W) (Additive.toMul w)) (hgraph y)

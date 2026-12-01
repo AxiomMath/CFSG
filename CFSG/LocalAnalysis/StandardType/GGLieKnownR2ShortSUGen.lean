@@ -298,7 +298,7 @@ theorem suStabRad_sup_suPair_eq_top {F : Type} [Field F] [Finite F] [CharP F 2] 
         change (α + b) + b = α
         rw [add_assoc, su_vec_add_self_eq_zero b, add_zero]
       refine ⟨T' * E, L.mul_mem hT'L (hrad hErad), ?_⟩
-      rw [map_mul, Module.End.mul_apply, hEy, hT'αb]
+      rw [map_mul, mul_apply_eq_comp, hEy, hT'αb]
       exact hαA
     have case2 : ∀ y : Fin n → F, (suH hc n).β y y = 0 → (suH hc n).β v y = 0 →
         (suH hc n).β w y = 0 → ((suH hc n).β v' y ≠ 0 ∨ (suH hc n).β w' y ≠ 0) →
@@ -330,7 +330,7 @@ theorem suStabRad_sup_suPair_eq_top {F : Type} [Field F] [Finite F] [CharP F 2] 
         exact h
       obtain ⟨g, hgL, hgz⟩ := case1 z hzβ hzvis
       refine ⟨g * T', L.mul_mem hgL hT'L, ?_⟩
-      rw [map_mul, Module.End.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
       exact hgz
     have case3 : ∀ y : Fin n → F, (suH hc n).β y y = 0 → (suH hc n).β v y = 0 →
         (suH hc n).β w y = 0 → (suH hc n).β v' y = 0 → (suH hc n).β w' y = 0 →
@@ -419,7 +419,7 @@ theorem suStabRad_sup_suPair_eq_top {F : Type} [Field F] [Finite F] [CharP F 2] 
       obtain ⟨g, hgL, hgz⟩ :=
         case2 z hzβ hzv hzw (Or.inr (by rw [hzw']; exact one_ne_zero))
       refine ⟨g * E, L.mul_mem hgL (hrad hErad), ?_⟩
-      rw [map_mul, Module.End.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
       exact hgz
     by_cases hvis : (suH hc n).β v x ≠ 0 ∨ (suH hc n).β w x ≠ 0
     · exact case1 x hxβ hvis

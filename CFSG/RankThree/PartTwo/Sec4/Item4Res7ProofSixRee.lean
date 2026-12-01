@@ -26,14 +26,15 @@ namespace Res4Seven
 
 theorem le_perfectResidual_of_isPerfect {Γ : Type} [Group Γ] {L : Subgroup Γ}
     (hL : Group.IsPerfect L) : L ≤ perfectResidual Γ := by
-  have h : ∀ n : ℕ, L ≤ derivedSeries Γ n := by
+  have h : ∀ n : ℕ, L ≤ Subgroup.derivedSeries Γ n := by
     intro n
     induction n with
     | zero => exact le_top
     | succ n ih =>
-      rw [derivedSeries_succ]
+      rw [Subgroup.derivedSeries_succ]
       calc L = ⁅L, L⁆ := Subgroup.commutator_eq_self.symm
-        _ ≤ ⁅derivedSeries Γ n, derivedSeries Γ n⁆ := Subgroup.commutator_mono ih ih
+        _ ≤ ⁅Subgroup.derivedSeries Γ n, Subgroup.derivedSeries Γ n⁆ :=
+            Subgroup.commutator_mono ih ih
   exact le_iInf h
 
 theorem not_hasType424_of_perfectResidual {Γ : Type} [Group Γ] [Finite Γ]
@@ -88,11 +89,11 @@ noncomputable def centralizerMapEquiv {X Y : Type} [Group X] [Group Y] (φ : X �
         Subgroup.mem_centralizer_singleton_iff]
       constructor
       · intro h
-        have h' := congrArg φ h
-        simpa using h'
+        rw [commute_iff_eq]
+        simpa using congrArg φ h.eq
       · intro h
         apply φ.injective
-        simpa using h))
+        simpa using h.eq))
 
 noncomputable def perfectResidualEquivIn {Y : Type} [Group Y] (H : Subgroup Y) :
     perfectResidual H ≃* inSubgroup perfectResidual H :=

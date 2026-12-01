@@ -47,7 +47,7 @@ theorem actsAs_inv {K : Type*} [Group K] {D : UniversalRootDatum K} {x : K}
   intro γ hγ
   have hγ' : weylAction D.isFiniteType w⁻¹ γ ∈ D.roots := weylAction_mem_roots _ _ hγ
   have h1 := hx _ hγ'
-  rw [← weylAction_mul_apply, mul_inv_cancel, map_one, Module.End.one_apply] at h1
+  rw [← weylAction_mul_apply, mul_inv_cancel, map_one, one_apply_eq_self] at h1
   rw [← h1, Subgroup.map_map]
   convert Subgroup.map_id (D.rootGroup (weylAction D.isFiniteType w⁻¹ γ))
   ext g
@@ -338,7 +338,7 @@ theorem LowMember₁.mem_lowSet_iff_of_parJ
     refine ⟨hB.reflection_mem_of_mem_stabBar h hA hAne hmax hA₀ h2 hΔ₁ hΔ₂ hne ha, fun hβ => ?_⟩
     have := hB.reflection_mem_of_mem_stabBar h hA hAne hmax hA₀ h2 hΔ₁ hΔ₂ hne ha hβ
     rwa [← weylAction_mul_apply, CoxeterSystem.simple_mul_simple_self, map_one,
-      Module.End.one_apply] at this
+      one_apply_eq_self] at this
 
 omit hmax h2 hΔ₂ hne in
 theorem LowMember₁.mem_lambdaSet_of_mem_lowSet {β : Fin F.D.rank → ℤ}

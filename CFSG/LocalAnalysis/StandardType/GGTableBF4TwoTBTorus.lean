@@ -84,7 +84,7 @@ theorem tC_iSupIndep : iSupIndep fun i => (tC K i).range := by
     rintro _ ⟨b, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff, tC_apply_rho]
     exact (TableBF4Two.commute_rho hj _ _).eq
-  have hc := Subgroup.mem_centralizer_singleton_iff.mp (hle hx')
+  have hc := (Subgroup.mem_centralizer_singleton_iff.mp (hle hx')).eq
   rw [tC_apply_rho, ← map_mul, ← map_mul] at hc
   have hc' := TableBF4Two.rho_injective _ hc
   by_contra hne

@@ -88,8 +88,8 @@ theorem exists_conj_neg_of_nonsquare [Nonempty ι] (A : GL ι K) (lambda : Kˣ)
     apply matrixActionEquiv.injective
     apply LinearEquiv.ext
     intro v
-    rw [map_mul, map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-      LinearEquiv.mul_apply, matrixActionEquiv_apply_symm_apply, matrixActionEquiv_apply,
+    rw [map_mul, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+      mul_apply_eq_comp, matrixActionEquiv_apply_symm_apply, matrixActionEquiv_apply,
       matrixActionEquiv_apply, matrixActionEquiv_apply, hkey, hsmul]
   calc matrixActionEquiv.symm W * A * (matrixActionEquiv.symm W)⁻¹
       = (s * A) * matrixActionEquiv.symm W * (matrixActionEquiv.symm W)⁻¹ := by rw [hrel]

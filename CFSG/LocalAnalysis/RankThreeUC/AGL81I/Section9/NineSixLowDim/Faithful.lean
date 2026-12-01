@@ -28,7 +28,7 @@ theorem le_centralizer_of_normalizerQuotCenterHom_eq_one {X : Type*} [Group X]
           _ = c⁻¹ * a c * (d⁻¹ * a d) := by rw [hc]; group }
   intro c hc
   have hker : f ⟨c, hc⟩ = 1 :=
-    Abelianization.commutator_subset_ker f (by rw [hC.commutator_eq_top]; trivial)
+    Group.Abelianization.commutator_le_ker f (by rw [hC.commutator_eq_top]; trivial)
   have h1 : a ⟨c, hc⟩ = ⟨c, hc⟩ := by
     exact (inv_mul_eq_one.mp (congrArg Subtype.val hker)).symm
   have h2 : (g : X) * c * (g : X)⁻¹ = c := congrArg Subtype.val h1

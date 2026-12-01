@@ -460,8 +460,8 @@ theorem fendel_T_involution
 theorem factorization_2903040_two : Nat.factorization 2903040 2 = 10 := by
   rw [Nat.factorization_def _ Nat.prime_two]
   have h : (2903040 : ℕ) = 2 ^ 10 * 2835 := by norm_num
-  rw [h, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num)]
+  rw [h, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem card_co3T_subgroupOf_M :
     Nat.card (co3T.subgroupOf co3M) = 1024 := by

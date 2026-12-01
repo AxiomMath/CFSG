@@ -208,22 +208,22 @@ private theorem i167CLin_tilde_centJ_aux3 {K : Type} [Field K] {V : Type} [AddCo
   change A (M v) = M (A v)
   have hv : P v + Q (G v) = v := by
     have := congrArg (fun f : V →ₗ[K] V => f v) hPQG'
-    simpa [LinearMap.add_apply, Module.End.mul_apply, Module.End.one_apply] using this
+    simpa [LinearMap.add_apply, mul_apply_eq_comp, one_apply_eq_self] using this
   have hPv : G (P v) = P v := by
     have := congrArg (fun f : V →ₗ[K] V => f v) hPmul'
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hMU : M (Q (G v)) = Q (G v) := by
     have h := hM (G v)
-    simpa [hQ, LinearMap.sub_apply, Module.End.mul_apply, Module.End.one_apply] using h
+    simpa [hQ, LinearMap.sub_apply, mul_apply_eq_comp, one_apply_eq_self] using h
   have hMP : G (M (P v)) = M (P v) := by
     have h := congrArg (fun f : V →ₗ[K] V => f (P v)) hMG
-    simp only [Module.End.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     rw [hPv] at h
     exact h.symm
   have hAx : M (A (Q (G v))) = A (Q (G v)) := by
     have h := congrArg (fun f : V →ₗ[K] V => f (G v)) hAQ'
     have hQv : A (Q (G v)) = G (A (G v)) - A (G v) := by
-      simpa [hQ, Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply] using h
+      simpa [hQ, mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self] using h
     rw [hQv]; exact hM (A (G v))
   have hMv : M v = M (P v) + Q (G v) := by
     have h := congrArg M hv.symm
@@ -275,13 +275,13 @@ private theorem i167CLin_tilde_centJ_aux4 {K : Type} [Field K] {d : ℕ} {g a m 
   have hA : ∀ v, G v = v → A v = v := by
     intro v hv
     have hvker : v ∈ LinearMap.ker (Matrix.toLin' ((g : Matrix (Fin d) (Fin d) K) - 1)) := by
-      rw [LinearMap.mem_ker, hsub, LinearMap.sub_apply, Module.End.one_apply, hv, sub_self]
+      rw [LinearMap.mem_ker, hsub, LinearMap.sub_apply, one_apply_eq_self, hv, sub_self]
     simpa [A] using haW v hvker
   have hM : ∀ v, M (G v - v) = G v - v := by
     intro v
     have hmem : G v - v ∈ LinearMap.range (Matrix.toLin' ((g : Matrix (Fin d) (Fin d) K) - 1)) := by
       refine ⟨v, ?_⟩
-      rw [hsub, LinearMap.sub_apply, Module.End.one_apply]
+      rw [hsub, LinearMap.sub_apply, one_apply_eq_self]
     simpa [M] using hmU (G v - v) hmem
   have hcomm := i167CLin_tilde_centJ_aux3 A M G h2 hG3 hAG hMG hA hM
   have := congrArg (fun f : (Fin d → K) →ₗ[K] (Fin d → K) => LinearMap.toMatrixAlgEquiv' f) hcomm

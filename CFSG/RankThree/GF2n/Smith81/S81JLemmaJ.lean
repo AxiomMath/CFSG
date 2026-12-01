@@ -34,12 +34,12 @@ private theorem sub_one_mem_flag {V : Type*} [AddCommGroup V] [Module K V] {n : 
     rcases hjk.lt_or_eq with hlt | heq
     · have h0 : LinearMap.toMatrixAlgEquiv b T k j = 0 := hTu (show id j < id k from hlt)
       rw [LinearMap.toMatrixAlgEquiv_apply] at h0
-      rw [LinearMap.sub_apply, map_sub, Finsupp.sub_apply, h0, Module.End.one_apply,
+      rw [LinearMap.sub_apply, map_sub, Finsupp.sub_apply, h0, one_apply_eq_self,
         Basis.repr_self, Finsupp.single_apply, ite_eq_right hlt.ne, sub_zero]
     · subst heq
       have h1 : LinearMap.toMatrixAlgEquiv b T j j = 1 := hTd j
       rw [LinearMap.toMatrixAlgEquiv_apply] at h1
-      rw [LinearMap.sub_apply, map_sub, Finsupp.sub_apply, h1, Module.End.one_apply,
+      rw [LinearMap.sub_apply, map_sub, Finsupp.sub_apply, h1, one_apply_eq_self,
         Basis.repr_self, Finsupp.single_eq_same, sub_self]
   exact hle hv
 
@@ -211,10 +211,10 @@ theorem lemmaJ [Finite K] [CharP K 2] {E : Subgroup (GL (Fin 6) K)}
       fun v => Matrix.toLinAlgEquiv'_apply _ v
     refine mem_UnipGL_iff'.2 ⟨hdet, fun v => ?_, fun s hs => ?_⟩
     · have h1 := hWN _ hy v
-      rw [LinearMap.sub_apply, Module.End.one_apply, hact] at h1
+      rw [LinearMap.sub_apply, one_apply_eq_self, hact] at h1
       exact h1
     · have h1 := hWN0 _ hy s hs
-      rw [LinearMap.sub_apply, Module.End.one_apply, hact, sub_eq_zero] at h1
+      rw [LinearMap.sub_apply, one_apply_eq_self, hact, sub_eq_zero] at h1
       exact h1
   have : Finite (GL (Fin 6) K) :=
     Finite.of_injective (fun g : GL (Fin 6) K => (g : Matrix (Fin 6) (Fin 6) K))

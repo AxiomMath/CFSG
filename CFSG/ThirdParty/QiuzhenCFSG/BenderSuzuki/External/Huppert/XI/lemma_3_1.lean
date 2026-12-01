@@ -1066,7 +1066,7 @@ public theorem suzukiTorusGL_conj_root
       Matrix.mul_apply, Fin.sum_univ_four, mul_pow, hpi_formula,
       hratio, hsigma_sq, hmiddle, houter_sq, hpi_iter, inv_pow,
       mul_comm, mul_left_comm] <;> ring_nf
-  all_goals rw [mul_assoc, hsigma_inv, mul_one]
+  rw [mul_assoc, hsigma_inv, mul_one]
 
 /-- The twisted norm of a unit is one exactly at the unit one. -/
 public theorem binaryGaloisField_tits_norm_eq_one_iff

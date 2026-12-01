@@ -30,7 +30,7 @@ theorem oddCore_props {G : Type*} [Group G] [Finite G] (b : G) :
   · intro g hg n hn
     obtain ⟨n₀, hn₀, rfl⟩ := hn
     refine ⟨⟨g, hg⟩ * n₀ * ⟨g, hg⟩⁻¹, ?_, rfl⟩
-    exact Subgroup.Normal.conj_mem inferInstance n₀ hn₀ ⟨g, hg⟩
+    exact Subgroup.Normal.conj_mem n₀ hn₀ ⟨g, hg⟩
   · unfold involutionOddCore
     rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _), oddCore_eq_pPrimeCore]
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -62,7 +62,7 @@ theorem twist_mem (hZ : ∀ z : X, (∀ g : X, g * z = z * g) → z = 1)
   have hphiC : ∀ w ∈ centralizer ({t} : Set X), phi hH w ∈ centralizer ({phi hH t} : Set ↥H) := by
     intro w hw
     rw [Subgroup.mem_centralizer_singleton_iff] at hw ⊢
-    rw [← map_mul, ← map_mul, hw]
+    exact hw.map (phi hH)
   have hQC : Q₀ ≤ centralizer ({t} : Set X) := by
     intro q hq
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp (hN1 hq)
@@ -233,9 +233,10 @@ theorem Q_eq_bot {π : P →* X} (hπ : Function.Surjective π) {z : P} (hzc : �
       exact hz1 this
   have hRn : ∀ g ∈ centralizer ({u} : Set P), ∀ r ∈ R, g * r * g⁻¹ ∈ R := by
     intro g hg r hr
-    have hg' : g * u = u * g := Subgroup.mem_centralizer_singleton_iff.mp hg
+    have hg' : Commute g u := Subgroup.mem_centralizer_singleton_iff.mp hg
     have hπg : π g ∈ centralizer ({π u} : Set X) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hg']
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact hg'.map π
     show π (g * r * g⁻¹) ∈ Q
     rw [map_mul, map_mul, map_inv]
     exact hQn _ hπg _ hr

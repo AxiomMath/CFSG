@@ -113,13 +113,12 @@ theorem ggPsiInnerDiag_pz_D4_of_two_le_degree {B Bs L D J : Subgroup G} {x : G} 
     cases tag
     all_goals dsimp only [markTag] at ht
     all_goals try split_ifs at ht
-    all_goals try cases ht
-    all_goals
-      have hr' : r = 4 := by
-        simpa only [markRank, ite_eq_right (by assumption)] using hr
-      have hd' : k = f := hd
-      subst r k
-      rfl
+    all_goals cases ht
+    have hr' : r = 4 := by
+      simpa only [markRank, ite_eq_right (by assumption)] using hr
+    have hd' : k = f := hd
+    subst r k
+    rfl
   subst labK
   have hLG : L ≤ G₀ := le_ggG0_left 3 B x L D J
   have hLx : CFSG.Assembly.IsComponentOf L (Subgroup.centralizer ({x} : Set G)) :=

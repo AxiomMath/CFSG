@@ -133,18 +133,19 @@ theorem ResCtx.exists_cover
       exact ⟨⟨d, hdL⟩, hdS3, rfl⟩
     · rw [Sylow.coe_mapSurjective]
       rintro _ ⟨s, hs, rfl⟩
-      have hs' := hS3d hs
-      rw [Subgroup.mem_centralizer_singleton_iff] at hs' ⊢
-      rw [hz, ← map_mul, ← map_mul, hs']
+      have hs' : Commute s (⟨d, hdL⟩ : ↥Lb) :=
+        Subgroup.mem_centralizer_singleton_iff.mp (hS3d hs)
+      rw [hz, Subgroup.mem_centralizer_singleton_iff]
+      exact hs'.map ρ
   have hDz : (D.subgroupOf Lb).map ρ ≤
       Subgroup.centralizer ({z} : Set (↥Lb ⧸ θL)) := by
     rintro _ ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    have hyd : (y : G) * d = d * y :=
-      Subgroup.mem_centralizer_singleton_iff.mp (hDd (Subgroup.mem_subgroupOf.mp hy))
-    rw [hz, ← map_mul, ← map_mul]
-    congr 1
-    exact Subtype.ext hyd
+    rw [Subgroup.mem_centralizer_singleton_iff, hz]
+    have hyd : Commute (y : ↥Lb) (⟨d, hdL⟩ : ↥Lb) := by
+      rw [commute_iff_eq]
+      exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp
+        (hDd (Subgroup.mem_subgroupOf.mp hy)))
+    simpa using hyd.map ρ
   have hF60 : Nat.card ((D.subgroupOf Lb).map ρ) = 60 :=
     Proof152Gen.card_map_eq_sixty hXs hX60 hJ hθL2 hDX hDLb hDtop hDp hz1 hzc hDz
   have h2 : 2 ∣ Nat.card (↥X ⧸ aschbacherSolvableCore 3 ↥X) := by

@@ -36,17 +36,17 @@ theorem normalClosureIn_mono {X Y : Subgroup G} (A : Subgroup G) (hXY : X ≤ Y)
     (show (⟨x, hXY x.2⟩ : Y) ∈ A.subgroupOf Y from hx), rfl⟩
 
 theorem derivedSeries_add_eq {X : Type*} [Group X] {n : ℕ}
-    (hn : derivedSeries X (n + 1) = derivedSeries X n) (k : ℕ) :
-    derivedSeries X (n + k) = derivedSeries X n := by
+    (hn : Subgroup.derivedSeries X (n + 1) = Subgroup.derivedSeries X n) (k : ℕ) :
+    Subgroup.derivedSeries X (n + k) = Subgroup.derivedSeries X n := by
   induction k with
   | zero => rfl
-  | succ k ih => rw [← add_assoc, derivedSeries_succ, ih, ← derivedSeries_succ, hn]
+  | succ k ih => rw [← add_assoc, Subgroup.derivedSeries_succ, ih, ← Subgroup.derivedSeries_succ, hn]
 
 theorem map_derivedSeries_le_of_le {K L : Subgroup G} (hKL : K ≤ L) (m : ℕ) :
-    (derivedSeries K m).map K.subtype ≤ (derivedSeries L m).map L.subtype := by
+    (Subgroup.derivedSeries K m).map K.subtype ≤ (Subgroup.derivedSeries L m).map L.subtype := by
   have h : K.subtype = L.subtype.comp (Subgroup.inclusion hKL) := rfl
   rw [h, ← Subgroup.map_map]
-  exact Subgroup.map_mono (map_derivedSeries_le_derivedSeries _ m)
+  exact Subgroup.map_mono (Subgroup.map_derivedSeries_le_derivedSeries _ m)
 
 variable [Finite G]
 
@@ -137,23 +137,23 @@ theorem G71_of (h312 : S_G312) (h64 : S_G64) (h31 : S_G31) : S_G71 := by
   have hKH : IsNormalIn K H := normalClosureIn_isNormalIn H A
   obtain ⟨n, hn⟩ := exists_derivedSeries_succ_eq K
   refine ⟨n, ?_⟩
-  set D := (derivedSeries K n).map K.subtype with hDdef
-  have : Group.IsPerfect (derivedSeries K n) :=
-    Subgroup.isPerfect_iff.mpr (by rw [← derivedSeries_succ, hn])
+  set D := (Subgroup.derivedSeries K n).map K.subtype with hDdef
+  have : Group.IsPerfect (Subgroup.derivedSeries K n) :=
+    Subgroup.isPerfect_iff.mpr (by rw [← Subgroup.derivedSeries_succ, hn])
   have : Group.IsPerfect D := Group.IsPerfect.map _
   have hDK : D ≤ K := Subgroup.map_subtype_le _
   have hDp : ∀ p : ℕ, p.Prime → p ≠ 2 → D ≤ Subgroup.centralizer (qCoreOf H p : Set G) := by
     intro p hp hp2
     obtain ⟨m, hm⟩ := (h312 G H A hS p hp hp2 (hrk p hp hp2)).1
-    calc D = (derivedSeries K (n + m)).map K.subtype := by rw [derivedSeries_add_eq hn]
-      _ ≤ (derivedSeries (K ⊔ CFSG.Goldschmidt.oddCoreOf H : Subgroup G) (n + m)).map
+    calc D = (Subgroup.derivedSeries K (n + m)).map K.subtype := by rw [derivedSeries_add_eq hn]
+      _ ≤ (Subgroup.derivedSeries (K ⊔ CFSG.Goldschmidt.oddCoreOf H : Subgroup G) (n + m)).map
           (K ⊔ CFSG.Goldschmidt.oddCoreOf H).subtype := map_derivedSeries_le_of_le le_sup_left _
-      _ ≤ (derivedSeries (K ⊔ CFSG.Goldschmidt.oddCoreOf H : Subgroup G) m).map
+      _ ≤ (Subgroup.derivedSeries (K ⊔ CFSG.Goldschmidt.oddCoreOf H : Subgroup G) m).map
           (K ⊔ CFSG.Goldschmidt.oddCoreOf H).subtype :=
-        Subgroup.map_mono (derivedSeries_antitone _ (Nat.le_add_left m n))
+        Subgroup.map_mono (Subgroup.derivedSeries_antitone _ (Nat.le_add_left m n))
       _ ≤ Subgroup.centralizer (qCoreOf H p : Set G) := hm
   have hDF : D ≤ generalizedFittingSubgroupOf H := fun x hx =>
     (h31 G H A hS).2 ⟨hDK hx, le_centralizer_oddCoreOf_fittingSubgroupOf hKH hDp hx⟩
-  exact le_componentLayerOf_of_isNormalIn hKH hDK hDF
+  exact le_componentLayerOf_of_isNormalIn (D := D) hKH hDK hDF
 
 end CFSG.Goldschmidt

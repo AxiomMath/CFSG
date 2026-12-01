@@ -58,7 +58,7 @@ theorem isPGroup_two_of_normal (hΓ : Order23 Γ) {N : Subgroup Γ} [N.Normal] {
     obtain ⟨k, hk⟩ := exists_conj_mem_zpowers ⟨a, ha⟩ hg hz
     have hkN : k * g * k⁻¹ ∈ N := Subgroup.zpowers_le.2 x.2 hk
     apply hgN
-    have := Subgroup.Normal.conj_mem inferInstance _ hkN k⁻¹
+    have := Subgroup.Normal.conj_mem (H := N) (n := k * g * k⁻¹) hkN k⁻¹
     have e : k⁻¹ * (k * g * k⁻¹) * k⁻¹⁻¹ = g := by group
     rwa [e] at this
   have hcop : Nat.Coprime (Nat.card N) 3 := (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 h3 |>.symm
@@ -94,7 +94,7 @@ theorem mem_of_isSubnormal (hΓ : Order23 Γ) {H : Subgroup Γ} (hH : H.IsSubnor
     obtain ⟨k, hk⟩ := exists_conj_mem_zpowers hK23 hz' hy'
     have hkH : k * ⟨z, hzK⟩ * k⁻¹ ∈ H.subgroupOf K :=
       Subgroup.zpowers_le.2 (show (⟨y, hHK hy⟩ : K) ∈ H.subgroupOf K from hy) hk
-    have := Subgroup.Normal.conj_mem hN _ hkH k⁻¹
+    have := Subgroup.Normal.conj_mem (H := H.subgroupOf K) (n := k * ⟨z, hzK⟩ * k⁻¹) hkH k⁻¹
     have e : k⁻¹ * (k * (⟨z, hzK⟩ : K) * k⁻¹) * k⁻¹⁻¹ = ⟨z, hzK⟩ := by group
     rw [e] at this
     exact this

@@ -73,7 +73,7 @@ theorem rkIdx_V9 : rkIdx V9 = 2 := by
   unfold rkIdx
   rw [h]
   have : (4 : ℕ) = 2 ^ 2 := by norm_num
-  rw [this, padicValNat.prime_pow]
+  rw [this, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 @[expose] def t3Cols : List ℕ := [834, 554, 163, 256, 227, 492, 1024, 1104, 1440, 18, 20]
 

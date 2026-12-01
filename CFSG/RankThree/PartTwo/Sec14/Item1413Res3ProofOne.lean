@@ -247,7 +247,7 @@ theorem ai_ne_one (i : Fin 3) :
   have h2 : Subgroup.centralizer ({ai i} : Set G12) = ⊤ := by
     rw [h]
     exact Subgroup.eq_top_iff' _ |>.mpr fun g =>
-      Subgroup.mem_centralizer_singleton_iff.mpr (by rw [one_mul, mul_one])
+      Subgroup.mem_centralizer_singleton_iff.mpr (Commute.one_right g)
   rw [h2, Subgroup.card_top, KFacts.KS14.card_nativeM12] at h1
   norm_num at h1
 

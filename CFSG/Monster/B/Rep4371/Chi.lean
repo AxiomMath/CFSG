@@ -57,10 +57,10 @@ theorem coe_chiC_apply (g : Cgen) (v : Vst) :
 
 theorem tAxis_apply_of_eigen4 (a v : SpaceB) (hv : gmul a v = (4 : ℚ) • v) : tAxis a v = v := by
   have h16 : (gmul a - (16 : ℚ) • 1) v = (-12 : ℚ) • v := by
-    rw [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, hv]
+    rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, hv]
     module
   have h4 : (gmul a - (4 : ℚ) • 1) ((-12 : ℚ) • v) = 0 := by
-    rw [map_smul, LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, hv, sub_self,
+    rw [map_smul, LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, hv, sub_self,
       smul_zero]
   change v - (16 / 217 : ℚ) • (gmul a ((gmul a - (4 : ℚ) • 1) ((gmul a - (16 : ℚ) • 1) v))) = v
   rw [h16, h4, map_zero, smul_zero, sub_zero]
@@ -157,9 +157,9 @@ theorem chi_xbar_ne_one : chi xbar ≠ 1 := by
   exact (mul_eq_zero.1 this).resolve_right hj
 
 theorem chi_injective
-    [IsSimpleGroup Cbar] : Function.Injective chi := by
+    (hCbar : IsSimpleGroup Cbar) : Function.Injective chi := by
   rw [← MonoidHom.ker_eq_bot_iff]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal chi.ker with h | h
+  rcases hCbar.eq_bot_or_eq_top_of_normal chi.ker with h | h
   · exact h
   · exfalso
     apply chi_xbar_ne_one

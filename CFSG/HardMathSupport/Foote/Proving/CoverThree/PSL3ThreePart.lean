@@ -17,18 +17,22 @@ public theorem padicValNat_three_natCard_PSL3_of_three_cover (F : Type*) [Field 
   rw [hgcd] at hmul
   have hSLne : Nat.card (Matrix.SpecialLinearGroup (Fin 3) F) ≠ 0 := by
     intro h0
-    rw [h0, padicValNat_zero_right] at hSL
+    rw [h0, Nat.padicValNat_def, multiplicity_zero_right] at hSL
     exact absurd hSL (by norm_num)
   have hPSLne : Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 3) F) ≠ 0 := by
     intro h0
     rw [h0, zero_mul] at hmul
     exact hSLne hmul.symm
   have h3ne : (3 : ℕ) ≠ 0 := by norm_num
-  have key : padicValNat 3 (Nat.card (Matrix.SpecialLinearGroup (Fin 3) F)) =
-      padicValNat 3 (Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 3) F)) + padicValNat 3 3 := by
-    conv_lhs => rw [← hmul]
-    exact padicValNat.mul hPSLne h3ne
-  rw [padicValNat_self] at key
+  have key : multiplicity 3 (Nat.card (Matrix.SpecialLinearGroup (Fin 3) F)) =
+      multiplicity 3 (Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 3) F)) + multiplicity 3 3 := by
+    rw [← hmul]
+    exact Nat.multiplicity_mul hPSLne h3ne
+  rw [Nat.Prime.multiplicity_self] at key
+  have hSL' : multiplicity 3 (Nat.card (Matrix.SpecialLinearGroup (Fin 3) F)) = 3 := by
+    rw [← Nat.padicValNat_def]
+    exact hSL
+  rw [Nat.padicValNat_def]
   omega
 
 end CFSG.HardMathSupport.Foote.Proving

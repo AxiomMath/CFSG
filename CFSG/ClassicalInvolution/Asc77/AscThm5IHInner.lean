@@ -29,7 +29,7 @@ theorem thm5IH_odd_core_centralizes {ε : S →* Y} (hε : Function.Injective ε
       ε s ∈ Subgroup.centralizer ({ε x} : Set Y) := by
     intro s hs
     rw [Subgroup.mem_centralizer_singleton_iff] at hs ⊢
-    rw [← map_mul, ← map_mul, hs]
+    exact hs.map ε
   set N : Subgroup S := O.comap ε with hN
   have hNle : N ≤ Subgroup.centralizer ({x} : Set S) := by
     intro n hn

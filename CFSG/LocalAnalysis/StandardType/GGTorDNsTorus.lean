@@ -124,8 +124,8 @@ theorem framePoly_dvd_cyclotomic (hF : IsCoherentFrame Q p U e E u c t) (hp : p.
       simp [map_add, map_mul, map_pow, Algebra.smul_def]
     rw [hpoly]
     refine LinearMap.ext fun x => Subtype.ext ?_
-    simp only [LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply, pow_two,
-      Module.End.mul_apply, Submodule.coe_add, Submodule.coe_smul,
+    simp only [LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply, pow_two,
+      mul_apply_eq_comp, Submodule.coe_add, Submodule.coe_smul,
       hφapply]
     change rotE e a (rotE e a (x : V)) + t • rotE e a (x : V) + (x : V) = 0
     rw [rotE_rotE_apply_of_mem hF hp hpq x.2]
@@ -301,13 +301,13 @@ private noncomputable def dnsTorus_planeRotSL_equiv (hF : IsCoherentFrame Q p U 
     (hX : X * spCompanion t = spCompanion t * X) : V ≃ₗ[F] V :=
   LinearEquiv.ofLinearMap (planeRotSL e t a X) (planeRotSL e t a X⁻¹)
     (LinearMap.ext fun x => by
-      rw [LinearMap.comp_apply, LinearMap.id_apply, ← Module.End.mul_apply,
+      rw [LinearMap.comp_apply, LinearMap.id_apply, ← mul_apply_eq_comp,
         ← planeRotSL_mul hF hp hpq hX (dnsTorus_inv_comm hX), mul_inv_cancel, planeRotSL_one,
-        Module.End.one_apply])
+        one_apply_eq_self])
     (LinearMap.ext fun x => by
-      rw [LinearMap.comp_apply, LinearMap.id_apply, ← Module.End.mul_apply,
+      rw [LinearMap.comp_apply, LinearMap.id_apply, ← mul_apply_eq_comp,
         ← planeRotSL_mul hF hp hpq (dnsTorus_inv_comm hX) hX, inv_mul_cancel, planeRotSL_one,
-        Module.End.one_apply])
+        one_apply_eq_self])
 
 private theorem dnsTorus_planeRotSL_equiv_pow (hF : IsCoherentFrame Q p U e E u c t)
     (hp : p.Prime) (hpq : ¬ p ∣ Nat.card F - 1) (a : Fin k)
@@ -436,7 +436,7 @@ private theorem dnsTorus_coord_commute (hQ : (polarBilin Q).Nondegenerate)
       (((D.ζm x : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) 1 0)
       (((D.ζm y : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) 0 0)
       (((D.ζm y : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) 1 0)) v
-  simpa only [Module.End.mul_apply, planeRotSL] using h
+  simpa only [mul_apply_eq_comp, planeRotSL] using h
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
 private theorem dnsTorus_noncommProd_apply_of_eq_of_ne {ι : Type*} [DecidableEq ι]
@@ -456,20 +456,20 @@ private theorem dnsTorus_noncommProd_apply_of_eq_of_ne {ι : Type*} [DecidableEq
       have h1 : (s.noncommProd g hcomm') x = x := by
         refine Finset.noncommProd_induction s g hcomm' (fun y => y x = x) ?_ rfl ?_
         · intro u v hu hv
-          rw [LinearEquiv.mul_apply, hv, hu]
+          rw [mul_apply_eq_comp, hv, hu]
         · intro i hi
           exact h i (Finset.mem_insert_of_mem hi) fun hia => ha (hia ▸ hi)
-      rw [LinearEquiv.mul_apply, h1]
+      rw [mul_apply_eq_comp, h1]
     · have hcs : c ∈ s := by
         rcases Finset.mem_insert.mp hc with hca | hcs
         · exact absurd hca.symm hac
         · exact hcs
       have h1 : (s.noncommProd g hcomm') x = g c x :=
         ih hcomm' hcs fun i hi hic => h i (Finset.mem_insert_of_mem hi) hic
-      rw [LinearEquiv.mul_apply, h1]
+      rw [mul_apply_eq_comp, h1]
       have hcomm_ac : Commute (g a) (g c) :=
         hcomm (Finset.mem_insert_self a s) (Finset.mem_insert_of_mem hcs) hac
-      rw [← LinearEquiv.mul_apply, hcomm_ac.eq, LinearEquiv.mul_apply,
+      rw [← mul_apply_eq_comp, hcomm_ac.eq, mul_apply_eq_comp,
         h a (Finset.mem_insert_self a s) hac]
 
 theorem exists_fullTorus (hQ : (polarBilin Q).Nondegenerate)
@@ -787,7 +787,7 @@ theorem mem_range_of_commute (hF : IsCoherentFrame Q p U e E u c t) (hp : p.Prim
             planeRotLin e t a (α a) (β a) (((e a : V ≃ₗ[F] V)) (u a)) := by
           have h := LinearMap.congr_fun
             (planeRotLin_comm_rotE (a := a) (j := a) hF (α a) (β a)) (u a)
-          simpa [Module.End.mul_apply] using h.symm
+          simpa [mul_apply_eq_comp] using h.symm
         have hgu : ((g : V ≃ₗ[F] V)) (u a) = planeRotLin e t a (α a) (β a) (u a) := by
           rw [hαβ, planeRotLin_apply_of_mem hF hp hpq (hF.mem a)]
         change ((g : V ≃ₗ[F] V)) (((e a : V ≃ₗ[F] V)) (u a)) =

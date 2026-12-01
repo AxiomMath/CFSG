@@ -124,7 +124,7 @@ theorem map_mem_centralizer {G H : Type*} [Group G] [Group H] (f : G →* H) {z 
     (hx : x ∈ Subgroup.centralizer ({z} : Set G)) :
     f x ∈ Subgroup.centralizer ({f z} : Set H) := by
   rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-  rw [← map_mul, ← map_mul, hx]
+  exact hx.map f
 
 end Base
 

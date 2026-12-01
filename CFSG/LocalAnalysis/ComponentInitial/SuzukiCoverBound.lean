@@ -88,7 +88,7 @@ theorem card_ker_le (ha : 1 ≤ a) {E : Type*} [Group E] [Finite E] [Group.IsPer
   have hW : ∀ w : K, suzukiSElt a K 0 w ∈ ⁅suzukiU a K, suzukiU a K⁆ :=
     suzukiSElt_zero_mem_commutator hK ha
   obtain ⟨β', hβ'⟩ : ∃ β' : K → K → θ.ker, ∀ w v,
-      β' w v = β ⟨suzukiSElt a K 0 w, hW w⟩ (Abelianization.of (sU (a := a) v)) :=
+      β' w v = β ⟨suzukiSElt a K 0 w, hW w⟩ (Group.Abelianization.of (sU (a := a) v)) :=
     ⟨_, fun _ _ => rfl⟩
   have hβ'₁ : ∀ w w' v, β' (w + w') v = β' w v * β' w' v := fun w w' v => by
     rw [hβ', hβ', hβ', ← hβ₁]

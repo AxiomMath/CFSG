@@ -18,8 +18,7 @@ theorem e22pl2sevb_comap_centralizer {Γ Λ : Type*} [Group Γ] [Group Λ] (φ :
     (Subgroup.centralizer ({φ w} : Set Γ)).comap φ = Subgroup.centralizer ({w} : Set Λ) := by
   ext x
   rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-  exact hφ.eq_iff
+    Subgroup.mem_centralizer_singleton_iff, commute_map_iff hφ]
 
 theorem e22pl2sevb_exists_mem_centralizer_not_mem_range {Γ Λ : Type*} [Group Γ] [Group Λ]
     (φ : Λ →* Γ) (hφ : Function.Injective φ) (hN : φ.range.Normal) (hidx : φ.range.index = 2)

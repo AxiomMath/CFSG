@@ -110,7 +110,7 @@ private theorem ggRootKer_exists_coroot_not_dvd {I : Type} [Fintype I] [Decidabl
     have hdc : A d c = 0 := by
       rw [← coroot_single A d c, hc, map_add, map_zsmul, map_zsmul, hda, hdb, smul_zero,
         smul_zero, add_zero]
-    simp only [coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply, hdc, mul_zero,
+    simp only [coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply, hdc, mul_zero,
       TauCeti.coxeterOrder_zero] at hcd
     omega
   obtain ⟨k₀, hk₀⟩ : ∃ k, ∃ P ∈ L, (Pi.single k 1 : I → ℤ) = P.1 • a + P.2 • b := by

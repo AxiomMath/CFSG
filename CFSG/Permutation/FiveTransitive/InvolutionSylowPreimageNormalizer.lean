@@ -38,7 +38,7 @@ theorem normalizer_zpowers_eq_centralizer [Finite H] (t : H) (ht : orderOf t = 2
       simp [ht1] at ht
     · rw [Subgroup.mem_centralizer_singleton_iff]
       have he' := congrArg (fun z : H => z * x) he
-      simpa only [mul_assoc, inv_mul_cancel, mul_one] using he'
+      exact (commute_iff_eq x t).mpr (by simpa only [mul_assoc, inv_mul_cancel, mul_one] using he')
   · intro hx
     apply Subgroup.centralizer_le_normalizer (Subgroup.zpowers t : Set H)
     rw [Subgroup.mem_centralizer_iff]

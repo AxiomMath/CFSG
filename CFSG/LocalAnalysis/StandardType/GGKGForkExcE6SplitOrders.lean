@@ -16,16 +16,26 @@ private theorem ggKGSo_pow_sub_one_ne_zero {q d : ℕ} (hq : 1 < q) (hd : d ≠ 
   have h : 1 < q ^ d := one_lt_pow₀ hq hd
   omega
 
+private theorem ggKGSo_padicValNat_one_right (p : ℕ) : padicValNat p 1 = 0 := by
+  rw [Nat.padicValNat_def, multiplicity_one_right]
+
+private theorem ggKGSo_padicValNat_mul {p a b : ℕ} [Fact p.Prime] (ha : a ≠ 0) (hb : b ≠ 0) :
+    padicValNat p (a * b) = padicValNat p a + padicValNat p b := by
+  rw [Nat.padicValNat_def, Nat.multiplicity_mul ha hb, Nat.padicValNat_def, Nat.padicValNat_def]
+
+private theorem ggKGSo_padicValNat_eq_zero {p n : ℕ} (h : ¬ p ∣ n) : padicValNat p n = 0 := by
+  rw [Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd h]
+
 private theorem ggKGSo_padicValNat_list_prod {p : ℕ} [Fact p.Prime] (l : List ℕ)
     (h : ∀ a ∈ l, a ≠ 0) :
     padicValNat p l.prod = (l.map (padicValNat p)).sum := by
   induction l with
-  | nil => simp
+  | nil => simp [ggKGSo_padicValNat_one_right]
   | cons a t ih =>
     have ha : a ≠ 0 := h a (by simp)
     have ht : ∀ b ∈ t, b ≠ 0 := fun b hb => h b (by simp [hb])
     have hprod : t.prod ≠ 0 := List.prod_ne_zero (fun h0 => ht 0 h0 rfl)
-    rw [List.prod_cons, padicValNat.mul ha hprod, ih ht, List.map_cons, List.sum_cons]
+    rw [List.prod_cons, ggKGSo_padicValNat_mul ha hprod, ih ht, List.map_cons, List.sum_cons]
 
 private theorem ggKGSo_padicValNat_prodA {p q : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     (hq : 1 < q) (hpq : p ∣ q - 1) :
@@ -46,27 +56,28 @@ private theorem ggKGSo_padicValNat_prodA {p q : ℕ} (hp : p.Prime) (hp5 : 5 ≤
   have hLTE : ∀ d : ℕ, d ≠ 0 →
       padicValNat p (q ^ d - 1) = padicValNat p (q - 1) + padicValNat p d := by
     intro d hd
-    have := padicValNat.pow_sub_pow (p := p) (x := q) (y := 1) hpodd hq hpq hp_not_dvd_q hd
-    simpa using this
+    have := Nat.multiplicity_pow_sub_pow (p := p) (x := q) (y := 1) hpodd hq hpq hp_not_dvd_q hd
+    simpa [Nat.padicValNat_def] using this
   have h36 : padicValNat p (q ^ 36) = 0 := by
-    rw [padicValNat.pow, padicValNat.eq_zero_of_not_dvd hp_not_dvd_q]
-  have h2 : padicValNat p 2 = 0 := padicValNat.eq_zero_of_not_dvd (by
+    rw [Nat.padicValNat_def, Nat.multiplicity_pow,
+      multiplicity_eq_zero_of_not_dvd hp_not_dvd_q, mul_zero]
+  have h2 : padicValNat p 2 = 0 := ggKGSo_padicValNat_eq_zero (by
     intro hd; have := Nat.le_of_dvd (by norm_num) hd; omega)
-  have h6 : padicValNat p 6 = 0 := padicValNat.eq_zero_of_not_dvd (by
+  have h6 : padicValNat p 6 = 0 := ggKGSo_padicValNat_eq_zero (by
     intro hd
     rw [show (6 : ℕ) = 2 * 3 by norm_num] at hd
     rcases (Nat.Prime.dvd_mul hp).mp hd with h2' | h3'
     · have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2'; omega
     · have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h3'; omega)
-  have h8 : padicValNat p 8 = 0 := padicValNat.eq_zero_of_not_dvd (by
+  have h8 : padicValNat p 8 = 0 := ggKGSo_padicValNat_eq_zero (by
     intro hd
     rw [show (8 : ℕ) = 2 ^ 3 by norm_num] at hd
     have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hd); omega)
-  have h9 : padicValNat p 9 = 0 := padicValNat.eq_zero_of_not_dvd (by
+  have h9 : padicValNat p 9 = 0 := ggKGSo_padicValNat_eq_zero (by
     intro hd
     rw [show (9 : ℕ) = 3 ^ 2 by norm_num] at hd
     have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp (hp.dvd_of_dvd_pow hd); omega)
-  have h12 : padicValNat p 12 = 0 := padicValNat.eq_zero_of_not_dvd (by
+  have h12 : padicValNat p 12 = 0 := ggKGSo_padicValNat_eq_zero (by
     intro hd
     rw [show (12 : ℕ) = 2 ^ 2 * 3 by norm_num] at hd
     rcases (Nat.Prime.dvd_mul hp).mp hd with h2' | h3'
@@ -84,9 +95,9 @@ private theorem ggKGSo_padicValNat_prodA {p q : ℕ} (hp : p.Prime) (hp5 : 5 ≤
       rw [show (10368 : ℕ) = 2 ^ 7 * 3 ^ 4 by norm_num]
       exact h
     have hmul : padicValNat p (5 * 10368) = padicValNat p 5 + padicValNat p 10368 :=
-      padicValNat.mul (by norm_num) (by norm_num)
+      ggKGSo_padicValNat_mul (by norm_num) (by norm_num)
     rw [show (51840 : ℕ) = 5 * 10368 by norm_num, hmul,
-      padicValNat.eq_zero_of_not_dvd h10368, add_zero]
+      ggKGSo_padicValNat_eq_zero h10368, add_zero]
   have hne : ∀ a ∈ ([q ^ 36, q ^ 12 - 1, q ^ 9 - 1, q ^ 8 - 1, q ^ 6 - 1, q ^ 5 - 1,
       q ^ 2 - 1] : List ℕ), a ≠ 0 := by
     intro a ha
@@ -152,9 +163,9 @@ theorem padicValNat_card_adjointGroup_split
     have hmul : padicValNat p (Nat.card (adjointGroup .E6 K) * (Nat.card K - 1).gcd 3) =
         padicValNat p (Nat.card (adjointGroup .E6 K)) +
           padicValNat p ((Nat.card K - 1).gcd 3) :=
-      padicValNat.mul Nat.card_pos.ne' hg0
+      ggKGSo_padicValNat_mul Nat.card_pos.ne' hg0
     rw [hCEq] at hmul
-    rw [padicValNat.eq_zero_of_not_dvd hp_not_dvd_gcd, add_zero] at hmul
+    rw [ggKGSo_padicValNat_eq_zero hp_not_dvd_gcd, add_zero] at hmul
     exact hmul.symm
   rw [hval, ggKGSo_padicValNat_prodA hp hp5 hq2 hpq]
 

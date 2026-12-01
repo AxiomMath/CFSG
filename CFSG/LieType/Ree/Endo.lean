@@ -208,7 +208,7 @@ theorem twist_unique (hf : t.ShortFaithful K) {g₁ g₂ : ModGL t.tag K}
       (g₂ : Module.End K (RootModule t.tag K)) * t.lengthMap K) : g₁ = g₂ :=
   hf.eq_of_eqOn h₁ h₂ fun v hv => by
     obtain ⟨u, rfl⟩ : v ∈ LinearMap.range (t.lengthMap K) := by rwa [range_lengthMap K]
-    rw [← Module.End.mul_apply, h, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, h, mul_apply_eq_comp]
 
 variable (t K) in
 @[expose] def twist (hp : (t.prime : K) = 0) (g : adjointGroup t.tag K) : adjointGroup t.tag K :=

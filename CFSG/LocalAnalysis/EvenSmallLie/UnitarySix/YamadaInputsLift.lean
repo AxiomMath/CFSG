@@ -27,7 +27,7 @@ theorem eq_of_inv_mul_mem_center {H M : Type*} [Group H] [Group M] [Group.IsPerf
               rw [hc]
               group }
   ext x
-  have hx : x ∈ d.ker := Abelianization.commutator_subset_ker d
+  have hx : x ∈ d.ker := Group.Abelianization.commutator_le_ker d
     (by rw [Group.IsPerfect.commutator_eq_top]; trivial)
   have h1 : (f x)⁻¹ * g x = 1 := congrArg Subtype.val hx
   exact (inv_mul_eq_one.mp h1)

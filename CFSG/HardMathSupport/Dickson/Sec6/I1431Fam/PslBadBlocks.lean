@@ -17,7 +17,7 @@ variable {n : ℕ} {K : Type} [Field K] [Finite K]
 
 theorem goodBlocks_derived {g : GL (Fin n) K}
     (hsq : Squarefree (minpoly K (glA g : Module.End K (Fin n → K)))) :
-    ∃ k : ℕ, ∀ x ∈ derivedSeries ↥(fixSubgroup (slConjugation n K g)) k,
+    ∃ k : ℕ, ∀ x ∈ Subgroup.derivedSeries ↥(fixSubgroup (slConjugation n K g)) k,
       (x : SpecialLinearGroup (Fin n) K) ∈
         ⨆ h : {h : primaryFactors (glA g : Module.End K (Fin n → K)) // IsGoodFactor g h},
           specialFactor g h.1.1 := by

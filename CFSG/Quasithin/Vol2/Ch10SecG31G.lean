@@ -44,7 +44,7 @@ theorem sub_mem_span {g : W ≃ₗ[ZMod 2] W} (hg : g ∈ Subgroup.closure (gens
   | one => simp
   | mul a b _ _ ha hb =>
     have : (a * b) v - v = (a (b v) - b v) + (b v - v) := by
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       abel
     rw [this]
     exact Submodule.add_mem _ (ha _) (hb _)
@@ -136,7 +136,7 @@ theorem fix_of_ne (hO : OrbHyp Gm Δ₀ F Δ) {i j : Fin s} (hij : i ≠ j) {g :
       exact mem_C.1 (hle hv) φ hφ
     rw [transvection_apply, hφv, zero_smul, add_zero]
   | one => rfl
-  | mul a b _ _ ha hb => rw [LinearEquiv.mul_apply, hb, ha]
+  | mul a b _ _ ha hb => rw [mul_apply_eq_comp, hb, ha]
   | inv a _ ha =>
     show a.symm v = v
     rw [LinearEquiv.symm_apply_eq, ha]
@@ -185,7 +185,7 @@ theorem eq_one (hO : OrbHyp Gm Δ₀ F Δ) {g : W ≃ₗ[ZMod 2] W}
         rintro a b ⟨ha, ha'⟩ ⟨hb, hb'⟩
         refine ⟨Subgroup.mul_mem _ ha hb, fun v hv h hh => ?_⟩
         have e : (a * b) v - v = (a (b v) - b v) + (b v - v) := by
-          rw [LinearEquiv.mul_apply]
+          rw [mul_apply_eq_comp]
           abel
         rw [e, map_add, ha' _ (hH.map_mem_span (hG₀m hb) hv) h hh, hb' v hv h hh]
       one_mem' := ⟨Subgroup.one_mem _, fun v _ h _ => by simp⟩
@@ -204,10 +204,10 @@ theorem eq_one (hO : OrbHyp Gm Δ₀ F Δ) {g : W ≃ₗ[ZMod 2] W}
         have := hH.conj_mem (Gm.inv_mem hk) hh
         rwa [inv_inv] at this
       have e : (k * n * k⁻¹) v - v = k (n (k⁻¹ v) - k⁻¹ v) := by
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, map_sub,
+        rw [mul_apply_eq_comp, mul_apply_eq_comp, map_sub,
           show k (k⁻¹ v) = v from k.apply_symm_apply v]
       have h1 := hn.2 _ hkv _ hconj
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h1
+      rw [mul_apply_eq_comp, mul_apply_eq_comp] at h1
       have h2 := congrArg (⇑k) h1
       rw [show k (k⁻¹ (h (k (n (k⁻¹ v) - k⁻¹ v)))) = h (k (n (k⁻¹ v) - k⁻¹ v)) from
         k.apply_symm_apply _] at h2
@@ -225,8 +225,8 @@ theorem eq_one (hO : OrbHyp Gm Δ₀ F Δ) {g : W ≃ₗ[ZMod 2] W}
       have h4 : n (n (n (n v))) = v := by
         rw [h3, map_add, map_add, hnv, hna, hb, add_assoc v a (a + b), ← add_assoc a a b,
           two_add_self, zero_add, add_assoc, two_add_self, add_zero]
-      rw [pow_succ, pow_succ, pow_succ, pow_one, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-        LinearEquiv.mul_apply]
+      rw [pow_succ, pow_succ, pow_succ, pow_one, mul_apply_eq_comp, mul_apply_eq_comp,
+        mul_apply_eq_comp]
       exact h4
   have hgN : g ∈ N := ⟨hg, hfix⟩
   rw [hN] at hgN
@@ -250,7 +250,7 @@ theorem exists_proj (hO : OrbHyp Gm Δ₀ F Δ) (i : Fin s) {g : W ≃ₗ[ZMod 2
     obtain ⟨a', ha', ha⟩ := ha
     obtain ⟨b', hb', hb⟩ := hb
     refine ⟨a' * b', Subgroup.mul_mem _ ha' hb', fun v hv => ?_⟩
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ha _ (hO.map_mem_span_i i hb₀ hv), hb v hv]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, ha _ (hO.map_mem_span_i i hb₀ hv), hb v hv]
   | inv a ha₀ ha =>
     obtain ⟨a', ha', ha⟩ := ha
     refine ⟨a'⁻¹, Subgroup.inv_mem _ ha', fun v hv => ?_⟩

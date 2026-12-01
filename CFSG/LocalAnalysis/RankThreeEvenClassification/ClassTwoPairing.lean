@@ -58,33 +58,33 @@ theorem classTwo_commutator_mul_right {G : Type u} [Group G]
     exact classTwo_commutator_mul_left hclass first second third
 
 @[expose] def classTwoQuotientHom {G : Type u} [Group G]
-    (hclass : commutator G ≤ Subgroup.center G) : G →* (Abelianization G →* Subgroup.center G) where
-  toFun first := Abelianization.lift (classTwoCommutatorHomRight hclass first)
+    (hclass : commutator G ≤ Subgroup.center G) : G →* (Group.Abelianization G →* Subgroup.center G) where
+  toFun first := Group.Abelianization.lift (classTwoCommutatorHomRight hclass first)
   map_one' := by
-    apply Abelianization.hom_ext
+    apply Group.Abelianization.hom_ext
     ext second
-    simp only [MonoidHom.comp_apply, Abelianization.lift_apply_of, MonoidHom.one_apply]
+    simp only [MonoidHom.comp_apply, Group.Abelianization.lift_apply_of, MonoidHom.one_apply]
     exact commutatorElement_one_left second
   map_mul' first second := by
-    apply Abelianization.hom_ext
+    apply Group.Abelianization.hom_ext
     ext third
-    simp only [MonoidHom.comp_apply, Abelianization.lift_apply_of, MonoidHom.mul_apply]
+    simp only [MonoidHom.comp_apply, Group.Abelianization.lift_apply_of, MonoidHom.mul_apply]
     exact classTwo_commutator_mul_left hclass first second third
 
 @[expose] def classTwoAbelianPairing {G : Type u} [Group G]
     (hclass : commutator G ≤ Subgroup.center G) :
-    Abelianization G →* (Abelianization G →* Subgroup.center G) :=
-  Abelianization.lift (classTwoQuotientHom hclass)
+    Group.Abelianization G →* (Group.Abelianization G →* Subgroup.center G) :=
+  Group.Abelianization.lift (classTwoQuotientHom hclass)
 
 theorem classTwoAbelianPairing_apply {G : Type u} [Group G]
     (hclass : commutator G ≤ Subgroup.center G) (first second : G) :
-    (classTwoAbelianPairing hclass (Abelianization.of first) (Abelianization.of second) : G) =
+    (classTwoAbelianPairing hclass (Group.Abelianization.of first) (Group.Abelianization.of second) : G) =
       ⁅first, second⁆ := by
-  simp only [classTwoAbelianPairing, Abelianization.lift_apply_of, classTwoQuotientHom,
+  simp only [classTwoAbelianPairing, Group.Abelianization.lift_apply_of, classTwoQuotientHom,
     MonoidHom.coe_mk, OneHom.coe_mk, classTwoCommutatorHomRight]
 
 theorem classTwoAbelianPairing_alternating {G : Type u} [Group G]
-    (hclass : commutator G ≤ Subgroup.center G) (vector : Abelianization G) :
+    (hclass : commutator G ≤ Subgroup.center G) (vector : Group.Abelianization G) :
     classTwoAbelianPairing hclass vector vector = 1 := by
   refine QuotientGroup.induction_on vector ?_
   intro representative
@@ -95,26 +95,26 @@ theorem classTwoAbelianPairing_alternating {G : Type u} [Group G]
 theorem classTwoAbelianPairing_invariant {G : Type u} [Group G]
     (hclass : commutator G ≤ Subgroup.center G) (automorphism : MulAut G)
     (hfixed : ∀ element ∈ commutator G, automorphism element = element)
-    (first second : Abelianization G) :
-    classTwoAbelianPairing hclass (Abelianization.map automorphism.toMonoidHom first)
-      (Abelianization.map automorphism.toMonoidHom second) = classTwoAbelianPairing hclass first second := by
+    (first second : Group.Abelianization G) :
+    classTwoAbelianPairing hclass (Group.Abelianization.map automorphism.toMonoidHom first)
+      (Group.Abelianization.map automorphism.toMonoidHom second) = classTwoAbelianPairing hclass first second := by
   refine QuotientGroup.induction_on first ?_
   intro firstRepresentative
   refine QuotientGroup.induction_on second ?_
   intro secondRepresentative
   apply Subtype.ext
   change (classTwoAbelianPairing hclass
-    (Abelianization.map automorphism.toMonoidHom (Abelianization.of firstRepresentative))
-    (Abelianization.map automorphism.toMonoidHom (Abelianization.of secondRepresentative)) : G) =
-      (classTwoAbelianPairing hclass (Abelianization.of firstRepresentative)
-        (Abelianization.of secondRepresentative) : G)
-  rw [Abelianization.map_of, Abelianization.map_of, classTwoAbelianPairing_apply,
+    (Group.Abelianization.map automorphism.toMonoidHom (Group.Abelianization.of firstRepresentative))
+    (Group.Abelianization.map automorphism.toMonoidHom (Group.Abelianization.of secondRepresentative)) : G) =
+      (classTwoAbelianPairing hclass (Group.Abelianization.of firstRepresentative)
+        (Group.Abelianization.of secondRepresentative) : G)
+  rw [Group.Abelianization.map_of, Group.Abelianization.map_of, classTwoAbelianPairing_apply,
     classTwoAbelianPairing_apply, ← map_commutatorElement]
   exact hfixed _ (Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _))
 
 @[expose] def classTwoAdditivePairing {G : Type u} [Group G]
     (hclass : commutator G ≤ Subgroup.center G) :
-    Additive (Abelianization G) →+ Additive (Abelianization G) →+ Additive (Subgroup.center G) where
+    Additive (Group.Abelianization G) →+ Additive (Group.Abelianization G) →+ Additive (Subgroup.center G) where
   toFun first := MonoidHom.toAdditive (classTwoAbelianPairing hclass (Additive.toMul first))
   map_zero' := by
     apply AddMonoidHom.ext
@@ -131,12 +131,12 @@ theorem classTwoAbelianPairing_invariant {G : Type u} [Group G]
     rw [MonoidHom.map_mul₂]
 
 theorem classTwoAdditivePairing_apply {G : Type u} [Group G]
-    (hclass : commutator G ≤ Subgroup.center G) (first second : Additive (Abelianization G)) :
+    (hclass : commutator G ≤ Subgroup.center G) (first second : Additive (Group.Abelianization G)) :
     classTwoAdditivePairing hclass first second =
       Additive.ofMul (classTwoAbelianPairing hclass (Additive.toMul first) (Additive.toMul second)) := rfl
 
 theorem classTwoAdditivePairing_alternating {G : Type u} [Group G]
-    (hclass : commutator G ≤ Subgroup.center G) (vector : Additive (Abelianization G)) :
+    (hclass : commutator G ≤ Subgroup.center G) (vector : Additive (Group.Abelianization G)) :
     classTwoAdditivePairing hclass vector vector = 0 := by
   rw [classTwoAdditivePairing_apply, classTwoAbelianPairing_alternating]
   rfl
@@ -144,10 +144,10 @@ theorem classTwoAdditivePairing_alternating {G : Type u} [Group G]
 theorem classTwoAdditivePairing_invariant {G : Type u} [Group G]
     (hclass : commutator G ≤ Subgroup.center G) (automorphism : MulAut G)
     (hfixed : ∀ element ∈ commutator G, automorphism element = element)
-    (first second : Additive (Abelianization G)) :
+    (first second : Additive (Group.Abelianization G)) :
     classTwoAdditivePairing hclass
-      (MonoidHom.toAdditive (Abelianization.map automorphism.toMonoidHom) first)
-      (MonoidHom.toAdditive (Abelianization.map automorphism.toMonoidHom) second) =
+      (MonoidHom.toAdditive (Group.Abelianization.map automorphism.toMonoidHom) first)
+      (MonoidHom.toAdditive (Group.Abelianization.map automorphism.toMonoidHom) second) =
       classTwoAdditivePairing hclass first second := by
   simp only [classTwoAdditivePairing_apply, MonoidHom.toAdditive_apply_apply]
   exact congrArg Additive.ofMul (classTwoAbelianPairing_invariant hclass automorphism hfixed _ _)

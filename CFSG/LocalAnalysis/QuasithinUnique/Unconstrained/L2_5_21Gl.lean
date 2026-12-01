@@ -240,7 +240,7 @@ theorem Lv2520.centralizer_t_le_Mplus (h : Lv2520 N t zK)
         rw [← hp.htx]; group
       have e2 : t * (N.x * c * N.x⁻¹) = N.x * (zK * c) * N.x⁻¹ := by
         rw [← hp.htx]; group
-      rw [e1, e2, hcz]
+      rw [commute_iff_eq, e1, e2, hcz]
 
 theorem Lv2520.t_mem_Kx (h : Lv2520 N t zK) (hp : CaseCParams N t zK R) :
     t ∈ CFSG.conjugate N.K N.x := by

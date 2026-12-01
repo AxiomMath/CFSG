@@ -150,7 +150,8 @@ theorem exists_mem_modOdd_ne_one_centralizes (Fr : ToralFrame F Ω E S) {a : G} 
     exact hf1 (congrArg Subtype.val (eq_one_of_oddQuotMk_eq_one hsq h))
   · intro y hy
     obtain ⟨k, hkK, rfl⟩ := mem_modOdd_iff.mp hy
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+      ← map_mul, ← map_mul]
     exact congrArg (oddQuotMk a) (Subtype.ext (hfax.2 (k : G) hkK))
 
 variable (𝒜 : Set (Subgroup G)) in

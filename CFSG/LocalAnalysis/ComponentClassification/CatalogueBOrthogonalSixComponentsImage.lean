@@ -33,7 +33,7 @@ theorem sixGramSpecialUnitary_action_ne_one (h2 : (2 : K) ≠ 0) :
   change (sixGram (extension delta) * X.val * (sixGram (extension delta)).transpose) 0 1 =
     X.val 0 1 at hx
   simp [X, sixCoordinateMatrix, skewMatrix, sixGram, Matrix.mul_apply,
-    Matrix.transpose_apply, Fin.sum_univ_succ] at hx
+    Fin.sum_univ_succ] at hx
 
 theorem sixSpecialKappa_kernel_ne_top (h2 : (2 : K) ≠ 0) :
     (sixSpecialKappa delta h2).ker ≠ ⊤ := by

@@ -19,7 +19,7 @@ theorem intCast_eq_of_two_pow_dvd_sub {k : ℕ} {a b : ℤ} (h : (2 : ℤ) ^ k �
   exact_mod_cast h'
 
 theorem isUnit_intCast_of_odd {k : ℕ} {z : ℤ} (hz : Odd z) : IsUnit (z : ZMod (2 ^ k)) := by
-  rw [ZMod.coe_int_isUnit_iff_isCoprime]
+  rw [ZMod.isUnit_intCast_iff_isCoprime]
   have h2 : IsCoprime (2 : ℤ) z := by
     obtain ⟨w, rfl⟩ := hz
     exact ⟨-w, 1, by ring⟩

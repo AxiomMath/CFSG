@@ -245,8 +245,12 @@ theorem isSylowOf_centralizer_of_not_field (h45 : Sec4.Item4_5) (h113 : Item113)
         have : Nontrivial (Y' ⧸ aschbacherSolvableCore 3 Y') := by
           by_contra hnt
           rw [not_nontrivial_iff_subsingleton] at hnt
+          have hsub : Subsingleton ((Y' ⧸ aschbacherSolvableCore 3 Y') ⧸
+              Subgroup.center (Y' ⧸ aschbacherSolvableCore 3 Y')) :=
+            @Quotient.instSubsingletonQuotient _ (QuotientGroup.leftRel (Subgroup.center
+              (Y' ⧸ aschbacherSolvableCore 3 Y'))) hnt
           obtain ⟨u, w, huw⟩ := hq.2.2
-          exact huw (Subsingleton.elim _ _)
+          exact huw (Subsingleton.elim (h := hsub) (u * w) (w * u))
         exact Group.IsPerfect.not_isSolvable _ ‹_›
       have hP' : ¬ ∃ (π : Bool) (p f : ℕ) (K : Type) (_ : Field K), Sec4.PiField π p f K ∧
           Sec4.ModThree π (p ^ f) ∧ Nonempty (X ≃* CFSG.Assembly.RankThreeEven.projImage

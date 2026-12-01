@@ -46,8 +46,7 @@ theorem isCyclic_centralizer_of_injective_hom {G : Type*} [Group G] {F : Type*} 
     (Λ.comp (Subgroup.centralizer ({g} : Set G)).subtype).codRestrict _ (by
       rintro ⟨x, hx⟩
       rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-      simp only [MonoidHom.comp_apply, Subgroup.coe_subtype]
-      rw [← map_mul, ← map_mul, hx])
+      simpa only [MonoidHom.comp_apply, Subgroup.coe_subtype] using hx.map Λ)
   refine isCyclic_of_injective φ ?_
   rintro ⟨x, hx⟩ ⟨y, hy⟩ h
   apply Subtype.ext

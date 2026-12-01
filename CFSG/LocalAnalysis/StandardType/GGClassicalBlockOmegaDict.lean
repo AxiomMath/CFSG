@@ -157,7 +157,7 @@ lemma ggOmegaBlk_primaryProjection_mul_eq_zero {K V : Type} [Field K] [AddCommGr
     primaryProjection x a * primaryProjection x b = 0 := by
   apply LinearMap.ext
   intro v
-  rw [Module.End.mul_apply, LinearMap.zero_apply]
+  rw [mul_apply_eq_comp, LinearMap.zero_apply]
   exact primaryProjection_of_mem_ne hsq ha hb (Ne.symm hab) (primaryProjection_mem hsq hb v)
 
 lemma ggOmegaBlk_isPrimIdem_map {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq ι]
@@ -515,6 +515,6 @@ lemma ggOmegaBlk_toLin_one_sub {K : Type} [Field K] {ι : Type} [Fintype ι] [De
   apply LinearMap.ext
   intro v
   rw [Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec, LinearMap.sub_apply,
-    Module.End.one_apply, Matrix.toLin'_apply]
+    one_apply_eq_self, Matrix.toLin'_apply]
 
 end CFSG.StandardType.ClassicalBlocks

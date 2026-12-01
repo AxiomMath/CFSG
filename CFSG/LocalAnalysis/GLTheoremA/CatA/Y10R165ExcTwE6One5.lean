@@ -434,10 +434,10 @@ theorem QSU_commute_zSU (h : UnitaryFieldData 2 f K) (p : ℕ) [NeZero p] (hp : 
       toLinLE K (zSU h p ζ hζ hζbar : GL (Fin 6) K) *
         toLinLE K ((x : ↥(gramSU h (C6 K))) : GL (Fin 6) K) := by
     refine linearEquiv_ext_of_isCompl hcompl (fun u hu => ?_) (fun w hw => ?_)
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp]
       rw [x.2 (toLinLE K (zSU h p ζ hζ hζbar : GL (Fin 6) K) u)
         (zSU_maps_U2 h p hp ζ hζ hζbar hu), x.2 u hu]
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp]
       rw [zSU_fixes_orthogonal h p hp ζ hζ hζbar hw]
       rw [zSU_fixes_orthogonal h p hp ζ hζ hζbar (QSU_maps_orthogonal h x hw)]
   apply Subtype.ext

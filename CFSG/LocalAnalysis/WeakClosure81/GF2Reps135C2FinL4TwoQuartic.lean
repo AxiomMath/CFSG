@@ -19,7 +19,7 @@ theorem qpoly_conj {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] (c : V ≃�
       (c : V →ₗ[ZMod 2] V) ∘ₗ qpoly f ∘ₗ (c.symm : V →ₗ[ZMod 2] V) := by
   apply LinearMap.ext
   intro v
-  simp [qpoly, Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply,
+  simp [qpoly, LinearMap.add_apply, 
     LinearEquiv.symm_apply_apply]
 
 theorem finrank_range_qpoly_eq_of_twist {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
@@ -57,7 +57,7 @@ theorem equiv_act_qpoly {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {d : �
     (e : V ≃ₗ[ZMod 2] (Fin d → ZMod 2)) (f : V →ₗ[ZMod 2] V)
     (A : Matrix (Fin d) (Fin d) (ZMod 2)) (h : ∀ v, e (f v) = A *ᵥ e v) (v : V) :
     e (qpoly f v) = qpoly A *ᵥ e v := by
-  simp only [qpoly, Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply, map_add, h,
+  simp only [qpoly, mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self, map_add, h,
     Matrix.add_mulVec, Matrix.one_mulVec, Matrix.mulVec_mulVec, Matrix.mul_assoc]
 
 theorem finrank_range_qpoly_eq_of_intertwine {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]

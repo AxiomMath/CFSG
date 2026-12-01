@@ -133,7 +133,7 @@ theorem exists_eqLocus_xiAut_eq_map (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)
     · rintro ⟨hgJ, hgt⟩
       refine ⟨e ⟨_, hgJ⟩, ?_, Subtype.ext (by rw [hψcoe, e.symm_apply_apply])⟩
       refine mem_centralizer_singleton_iff.2 ?_
-      rw [← map_mul, ← map_mul]
+      rw [commute_iff_eq, ← map_mul, ← map_mul]
       exact congrArg e (Subtype.ext hgt.symm)
     · rintro ⟨y, hy, rfl⟩
       refine ⟨(e.symm y).2, ?_⟩

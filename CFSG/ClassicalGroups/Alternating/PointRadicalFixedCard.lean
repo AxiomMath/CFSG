@@ -235,7 +235,7 @@ theorem slToGsp_upper (hB : B.IsAlt) (bs : Basis (Fin 2) K V) (h01 : B (bs 0) (b
       ((symplecticTransvection B hB (bs 0) s : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) := by
     refine Basis.ext bs fun i => ?_
     rw [Matrix.toLin_self, symplecticTransvection_apply]
-    fin_cases i <;> simp [Fin.sum_univ_two, hB.self_eq_zero, h10, CharTwo.neg_eq]; try abel
+    fin_cases i <;> simp [Fin.sum_univ_two, hB.self_eq_zero, h10, CharTwo.neg_eq]; abel
   refine Gsp.ext' fun x => ?_
   rw [slToGsp_app, hlin]
   rfl

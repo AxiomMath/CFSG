@@ -23,10 +23,10 @@ theorem pow_le_finrank_of_invariant [Finite S] {n : ℕ} (hS : IsExtraspecialPGr
     { toFun := fun s => (ρ s).restrict (hinv s)
       map_one' := LinearMap.ext fun w => Subtype.ext (by
         change ρ 1 (w : V) = w
-        rw [map_one, Module.End.one_apply])
+        rw [map_one, one_apply_eq_self])
       map_mul' := fun s t => LinearMap.ext fun w => Subtype.ext (by
         change ρ (s * t) (w : V) = ρ s (ρ t w)
-        rw [map_mul, Module.End.mul_apply]) }
+        rw [map_mul, mul_apply_eq_comp]) }
   have hρWz : ρW z = -1 := LinearMap.ext fun w => Subtype.ext (by
     change ρ z (w : V) = -(w : V)
     exact hzW w w.2)
@@ -58,8 +58,8 @@ theorem minimal_extraspecial_module_scalar_centralizer [Finite S] {n : ℕ}
     set Vm := Module.End.eigenspace (ρ z) (-1) with hVm
     have hdiff : ∀ v, -v + ρ z v ∈ Vm := by
       intro v
-      rw [Module.End.mem_eigenspace_iff, map_add, map_neg, ← Module.End.mul_apply, hρzz,
-        Module.End.one_apply, neg_one_smul, neg_add, neg_neg, add_comm]
+      rw [Module.End.mem_eigenspace_iff, map_add, map_neg, ← mul_apply_eq_comp, hρzz,
+        one_apply_eq_self, neg_one_smul, neg_add, neg_neg, add_comm]
     have hVm_ne : Vm ≠ ⊥ := by
       intro h
       apply hρz1
@@ -67,13 +67,13 @@ theorem minimal_extraspecial_module_scalar_centralizer [Finite S] {n : ℕ}
       intro v
       have hw := hdiff v
       rw [h, Submodule.mem_bot] at hw
-      rw [Module.End.one_apply]
+      rw [one_apply_eq_self]
       exact (neg_add_eq_zero.mp hw).symm
     have hinv : ∀ s : S, ∀ v ∈ Vm, ρ s v ∈ Vm := by
       intro s v hv
       rw [Module.End.mem_eigenspace_iff] at hv ⊢
-      rw [← Module.End.mul_apply, ← map_mul, ← mem_center_iff.mp hzc s, map_mul,
-        Module.End.mul_apply, hv, map_smul]
+      rw [← mul_apply_eq_comp, ← map_mul, ← mem_center_iff.mp hzc s, map_mul,
+        mul_apply_eq_comp, hv, map_smul]
     have hle := pow_le_finrank_of_invariant hS hcard hz h2 ρ Vm hVm_ne hinv fun w hw => by
       rw [(Module.End.mem_eigenspace_iff.mp hw), neg_one_smul]
     have htop : Vm = ⊤ := Submodule.eq_top_of_finrank_eq
@@ -82,7 +82,7 @@ theorem minimal_extraspecial_module_scalar_centralizer [Finite S] {n : ℕ}
     intro v
     have hv : v ∈ Vm := htop ▸ Submodule.mem_top
     rw [(Module.End.mem_eigenspace_iff.mp hv), neg_one_smul, LinearMap.neg_apply,
-      Module.End.one_apply]
+      one_apply_eq_self]
   refine ⟨hρz, ?_, ?_⟩
   ·
     intro L _ _ W hW
@@ -100,7 +100,7 @@ theorem minimal_extraspecial_module_scalar_centralizer [Finite S] {n : ℕ}
     have hle := pow_le_finrank_of_invariant hS hcard hz h2L ρL W hW0 (fun s w hw => hW s w hw)
       fun w _ => by
         rw [hρL, hρz, LinearMap.baseChange_neg, LinearMap.baseChange_one, LinearMap.neg_apply,
-          Module.End.one_apply]
+          one_apply_eq_self]
     exact Submodule.eq_top_of_finrank_eq (le_antisymm (Submodule.finrank_le _)
       (by rw [Module.finrank_baseChange, hdim]; exact hle))
   have hzinv : z⁻¹ = z := by
@@ -124,12 +124,12 @@ theorem minimal_extraspecial_module_scalar_centralizer [Finite S] {n : ℕ}
   have hendz : endConj ρ z = 1 := by
     apply LinearMap.ext
     intro f
-    rw [endConj_apply, hzinv, hρz, Module.End.one_apply]
+    rw [endConj_apply, hzinv, hρz, one_apply_eq_self]
     simp
   have hend1 : endConj ρ 1 = 1 := by
     apply LinearMap.ext
     intro f
-    rw [endConj_apply, inv_one, map_one, one_mul, mul_one, Module.End.one_apply]
+    rw [endConj_apply, inv_one, map_one, one_mul, mul_one, one_apply_eq_self]
   have hendc : ∀ s s' : S, Commute (endConj ρ s) (endConj ρ s') := by
     intro s s'
     have hss : s * s' = ⁅s, s'⁆ * (s' * s) := by rw [commutatorElement_def]; group

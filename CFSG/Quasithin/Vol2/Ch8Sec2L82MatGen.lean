@@ -164,7 +164,8 @@ theorem index_maskSub {n : ℕ} {L : List ℕ} (hl : ∀ a ∈ L, a < 2 ^ n) (hn
 theorem mQuot_top_maskSub {n : ℕ} {L : List ℕ} (hl : ∀ a ∈ L, a < 2 ^ n)
     (hnd : (combos L).Nodup) : mQuot ⊤ (maskSub n L) = n - L.length := by
   unfold mQuot
-  rw [Subgroup.relIndex_top_right, index_maskSub hl hnd, padicValNat.prime_pow]
+  rw [Subgroup.relIndex_top_right, index_maskSub hl hnd, Nat.padicValNat_def,
+    Nat.multiplicity_prime_pow]
 
 theorem relIndex_maskSub {n : ℕ} {L2 L : List ℕ} (hl2 : ∀ a ∈ L2, a < 2 ^ n)
     (hnd2 : (combos L2).Nodup) (hl : ∀ a ∈ L, a < 2 ^ n) (hnd : (combos L).Nodup)

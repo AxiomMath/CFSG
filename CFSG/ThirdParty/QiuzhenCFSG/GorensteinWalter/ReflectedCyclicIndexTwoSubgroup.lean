@@ -77,7 +77,7 @@ public theorem exists_dihedral_subgroup_le_index_two_of_reflected_cyclic
       dsimp [R]
       exact inf_le_left)
   obtain ⟨r, hrgen⟩ :=
-    (Subgroup.isCyclic_iff_exists_zpowers_eq_top R).mp hRcyclic
+    (Subgroup.isCyclic_iff_exists_zpowers_eq R).mp hRcyclic
   have hrR : r ∈ R := by
     rw [← hrgen]
     exact Subgroup.mem_zpowers r

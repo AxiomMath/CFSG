@@ -44,7 +44,7 @@ theorem commOf_injective {π : H →* Module.End (ZMod 2) Q} (hirr : IrrOn π)
     intro h z hz
     rw [LinearMap.mem_ker] at hz ⊢
     have := congrArg (fun φ : Module.End (ZMod 2) Q => φ z) ((mem_commOf.mp hψ) h)
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [hz, map_zero] at this
     exact this.symm
   rcases hirr _ hinv with h | h
@@ -74,7 +74,7 @@ theorem commOf_isField [Finite Q] [Nontrivial Q] {π : H →* Module.End (ZMod 2
         intro v
         apply commOf_injective hirr a.2 ha
         have h := congrArg (fun φ : Module.End (ZMod 2) Q => φ v) hab'
-        simpa [Module.End.mul_apply] using h⟩
+        simpa [mul_apply_eq_comp] using h⟩
   have : IsDomain (commOf π) := NoZeroDivisors.to_isDomain _
   exact Finite.isDomain_to_isField _
 
@@ -84,7 +84,7 @@ section Linear
 
 theorem perfect_hom_eq_one {G M : Type*} [Group G] [Group.IsPerfect G] [CommMonoid M]
     (f : G →* M) (g : G) : f g = 1 := by
-  have h := Abelianization.commutator_subset_ker f.toHomUnits
+  have h := Group.Abelianization.commutator_le_ker f.toHomUnits
   rw [Group.IsPerfect.commutator_eq_top] at h
   have hg : f.toHomUnits g = 1 := h (Subgroup.mem_top g)
   rw [← MonoidHom.coe_toHomUnits, hg, Units.val_one]
@@ -573,7 +573,7 @@ theorem k542_of_clause [Finite X] (Ls : Subgroup (X ⧸ gnC T)) [IsSimpleGroup �
   have hmapC : ∀ g' : X ⧸ gnC T, (∀ a ∈ Ls, a * g' = g' * a) → ∀ c ∈ C, ρ g' c ∈ C := by
     intro g' hg' c hc
     refine mem_fixOn.mpr ⟨hmapU g' hg' c (mem_fixOn.mp hc).1, fun a ha => ?_⟩
-    rw [← Module.End.mul_apply, ← map_mul, hg' a ha, map_mul, Module.End.mul_apply,
+    rw [← mul_apply_eq_comp, ← map_mul, hg' a ha, map_mul, mul_apply_eq_comp,
       (mem_fixOn.mp hc).2 a ha]
   have hmain : ∀ w ∈ U, ρ g w - w ∈ C := by
     refine endo_rel (π := ρ.comp Ls.subtype) (ξ := ρ g) hnab hn hcard U C
@@ -585,14 +585,14 @@ theorem k542_of_clause [Finite X] (Ls : Subgroup (X ⧸ gnC T)) [IsSimpleGroup �
       exact hc
     · intro h w
       show ρ h.1 (ρ g w) = ρ g (ρ h.1 w)
-      rw [← Module.End.mul_apply, ← map_mul, hcomm h.1 h.2, map_mul, Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, hcomm h.1 h.2, map_mul, mul_apply_eq_comp]
     · intro Z hZ hCZ hZU
       exact hirr Z (fun a ha z hz => hZ ⟨a, ha⟩ z hz) hCZ hZU
     · intro w hw hwC
       have hcg : ∀ a ∈ Ls, a * g⁻¹ = g⁻¹ * a := fun a ha =>
         Commute.inv_right (show Commute a g from hcomm a ha)
       have := hmapC g⁻¹ hcg _ hwC
-      rwa [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rwa [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
         at this
   obtain ⟨w, hwU, rfl⟩ := (mem_subOf hV).1 (show u ∈ subOf hV U by rw [hUs]; exact hu)
   rw [← hCs]

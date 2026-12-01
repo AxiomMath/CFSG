@@ -13,8 +13,8 @@ variable {G : Type} [Group G]
 private theorem cen_inv (x : G) : Cen x⁻¹ = Cen x := by
   ext c
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  exact ⟨fun h => by simpa using (Commute.inv_right (show Commute c x⁻¹ from h)).eq,
-    fun h => (Commute.inv_right (show Commute c x from h)).eq⟩
+  exact ⟨fun h => by simpa using (show Commute c x⁻¹ from h).inv_right,
+    fun h => (show Commute c x from h).inv_right⟩
 
 theorem Good43.inv {σ x : G} (h : Good43 σ x) : Good43 σ x⁻¹ := by
   unfold Good43 at h ⊢
@@ -26,8 +26,8 @@ theorem Good43.of_mul_eq_one {σ x y : G} (hxy : x * y = 1) (h : Good43 σ x) : 
 theorem good43_map (φ : G ≃* G) {σ x : G} (h : Good43 σ x) : Good43 (φ σ) (φ x) := by
   have hcen : ∀ {x y : G}, y ∈ Cen x ↔ φ y ∈ Cen (φ x) := by
     intro x y
-    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
-      ← map_mul, ← map_mul, φ.injective.eq_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+    exact (commute_map_iff φ.injective).symm
   intro Q hQ hQle hQn
   let Q' : Subgroup G := Q.comap φ.toMonoidHom
   have hQ' : IsPGroup 2 Q' := by

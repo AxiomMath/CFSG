@@ -82,7 +82,7 @@ theorem card_Kt_vecAut :
 
 theorem delta_vecAut_aux :
     delta (Multiplicative (Fin k → Fin 3 → F)) (vecAut k B hB) = k * chiMat B := by
-  rw [delta, card_Kp_vecAut, card_Kt_vecAut, padicValNat.pow, padicValNat.pow, chiMat]
+  simp only [delta, card_Kp_vecAut, card_Kt_vecAut, chiMat, Nat.padicValNat_def, Nat.multiplicity_pow]
   push_cast
   ring
 

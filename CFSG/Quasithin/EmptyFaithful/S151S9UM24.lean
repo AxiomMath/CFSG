@@ -26,18 +26,18 @@ theorem m24_actionDataG_of_hom {X : Type} [Group X] {m : ℕ} (hm : 5 ≤ m)
 theorem m24_actionData_octad :
     ActionData A312M24.Z1 := by
   refine m24_actionDataG_of_hom (m := A312M24.LO.length) (by decide) A312M24.rho1 ?_ ?_
-  · rw [A312M24.rho1_ker.2]
+  · rw [(A312M24.rho1_ker m24Lat_of_cert).2]
     refine IsPGroup.of_card (n := 4) ?_
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe A312M24.V1_le_Z1).toEquiv,
       A312M24.card_V1]
     norm_num
-  · exact (A312M24.rho1_range).ge
+  · exact (A312M24.rho1_range m24Lat_of_cert).ge
 
 theorem m24_mldAtSylow :
-    MLDAtSylow A312M24.m24CtxE.S := by
-  obtain ⟨z₀, hz2, hZ, hzT⟩ := CFSG.Quasithin.S151S9T.m24_centre
-  have hZ' : centerOf A312M24.m24CtxE.S = Subgroup.zpowers z₀ := hZ
-  have h4 : m24Ctx.Y 4 ≤ Subgroup.centralizer ({z₀} : Set A312M24.G24) :=
+    MLDAtSylow (A312M24.m24CtxE m24Lat_of_cert).S := by
+  obtain ⟨z₀, hz2, hZ, hzT⟩ := CFSG.Quasithin.S151S9T.m24_centre m24Lat_of_cert
+  have hZ' : centerOf (A312M24.m24CtxE m24Lat_of_cert).S = Subgroup.zpowers z₀ := hZ
+  have h4 : (A312M24.m24CtxE m24Lat_of_cert).Y 4 ≤ Subgroup.centralizer ({z₀} : Set A312M24.G24) :=
     m24_Y4_le_centralizer hzT
   refine ⟨by rw [hZ', Nat.card_zpowers, hz2], ?_⟩
   intro W hWS hW0 Y hSY hY hlt
@@ -49,7 +49,7 @@ theorem m24_mldAtSylow :
     · exact absurd (Subtype.ext h1) hw1
     · rw [Subgroup.zpowers_le, ← h1]
       exact w.2
-  have hcW : m24Ctx.Y 4 ≤ Subgroup.centralizer (W : Set A312M24.G24) := by
+  have hcW : (A312M24.m24CtxE m24Lat_of_cert).Y 4 ≤ Subgroup.centralizer (W : Set A312M24.G24) := by
     intro y hy
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
@@ -58,8 +58,8 @@ theorem m24_mldAtSylow :
     have hyz : z₀ * y = y * z₀ :=
       CFSG.Quasithin.S151S9T.LatAux.mem_centralizer_single_iff.mp (h4 hy)
     exact (Commute.zpow_left hyz k).eq
-  obtain ⟨j, hj, hYj, -⟩ := A312M24.overgroup_member hSY hY
-  have hY4j : m24Ctx.Y 4 ≤ m24Ctx.Y j := by
+  obtain ⟨j, hj, hYj, -⟩ := A312M24.overgroup_member m24Lat_of_cert hSY hY
+  have hY4j : (A312M24.m24CtxE m24Lat_of_cert).Y 4 ≤ (A312M24.m24CtxE m24Lat_of_cert).Y j := by
     have := hcW.trans hlt.le
     rw [hYj] at this
     exact this
@@ -69,7 +69,7 @@ theorem m24_mldAtSylow :
   rw [hrow] at hmem
   have hj14 : j = 1 ∨ j = 4 := by simpa using hmem
   rcases hj14 with rfl | rfl
-  · rw [hYj, ← A312M24.Z1_eq_Y1.2]
+  · rw [hYj, ← (A312M24.Z1_eq_Y1 m24Lat_of_cert).2]
     exact m24_actionData_octad
   · exfalso
     rw [hYj] at hlt
@@ -79,6 +79,6 @@ theorem mldAt_m24 :
     MLDAt .M24 := by
   intro Q _ _ hQ
   obtain ⟨e⟩ := hQ
-  exact mldOver_of_sylow (Γ := A312M24.G24) e A312M24.m24_S_sylow' m24_mldAtSylow
+  exact mldOver_of_sylow (Γ := A312M24.G24) e (A312M24.m24_S_sylow' m24Lat_of_cert) m24_mldAtSylow
 
 end CFSG.Quasithin.S151S9U

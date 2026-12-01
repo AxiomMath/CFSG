@@ -106,7 +106,9 @@ theorem fuzzy_of_mem_omegaNbr (hK : IsClassicalMember3 K z)
       have := Subgroup.card_dvd_of_le hRle
       rwa [hR8] at this
     have h3 : 3 ≤ padicValNat 2 (Nat.card ↥(N ⊓ conjSub a N)) :=
-      (padicValNat_dvd_iff_le Nat.card_pos.ne').mp h8
+      by
+        rw [Nat.padicValNat_def]
+        exact (multiplicity_dvd_iff_le Nat.card_pos.ne').mp h8
     omega
   refine ⟨hconj, ?_⟩
   have haN : ∀ y ∈ Subgroup.zpowers a, conjSub y N = N := by

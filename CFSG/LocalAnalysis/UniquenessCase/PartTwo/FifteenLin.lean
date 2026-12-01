@@ -50,11 +50,12 @@ private lemma padicValNat_prod_finset {ι : Type*} (s : Finset ι) (f : ι → �
     padicValNat 2 (∏ i ∈ s, f i) = ∑ i ∈ s, padicValNat 2 (f i) := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  simp only [Nat.padicValNat_def]
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s ha ih =>
     rw [Finset.prod_insert ha, Finset.sum_insert ha,
-      padicValNat.mul (h a (Finset.mem_insert_self a s))
+      Nat.multiplicity_mul (h a (Finset.mem_insert_self a s))
         (Finset.prod_ne_zero_iff.mpr fun i hi => h i (Finset.mem_insert_of_mem hi)),
       ih fun i hi => h i (Finset.mem_insert_of_mem hi)]
 
@@ -389,7 +390,7 @@ theorem s15_Lin_exists_hyperplane {W : Type*} [CommGroup W] [Finite W]
       exact haE ha
   refine ⟨E, hBE, hEltA, ?_⟩
   show padicValNat 2 (E.relIndex A) = 1
-  rw [hrel, padicValNat_self]
+  rw [hrel, Nat.padicValNat_def, Nat.Prime.multiplicity_self]
 
 theorem s15_Lin_map_eq_iff_mem_stabSub {W : Type*} [CommGroup W] [Finite W] (U : Subgroup W)
     (e : MulAut W) : U.map e.toMonoidHom = U ↔ e ∈ stabSub U := by

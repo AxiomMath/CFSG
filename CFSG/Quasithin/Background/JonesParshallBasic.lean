@@ -34,7 +34,7 @@ variable {G : Type*} [Group G] {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 
 theorem B1_le_Z1 (ρ : Representation (ZMod 2) G V) : B1 ρ ≤ Z1 ρ := by
   rintro _ ⟨v, rfl⟩ g h
-  simp only [coboundary, LinearMap.coe_mk, AddHom.coe_mk, map_mul, Module.End.mul_apply,
+  simp only [coboundary, LinearMap.coe_mk, AddHom.coe_mk, map_mul, mul_apply_eq_comp,
     map_sub]
   abel
 

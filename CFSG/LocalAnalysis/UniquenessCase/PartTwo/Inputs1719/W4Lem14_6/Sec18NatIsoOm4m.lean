@@ -52,8 +52,10 @@ private lemma hermFourRho_map {K E : Type} [Field K] [Finite K] [CharP K 2] [Fie
       (g : Matrix (Fin 2) (Fin 2) E).map (⇑τ ∘ ⇑D.σ) := by
     rw [show τ.toRingHom.mapMatrix (g : Matrix (Fin 2) (Fin 2) E) =
       (g : Matrix (Fin 2) (Fin 2) E).map ⇑τ from rfl, Matrix.map_map, hσ]
-  rw [hg, show τ.toRingHom.mapMatrix (g : Matrix (Fin 2) (Fin 2) E) =
-    (g : Matrix (Fin 2) (Fin 2) E).map ⇑τ from rfl]
+  rw [show (g : Matrix (Fin 2) (Fin 2) E).map ⇑τ.toRingHom =
+      τ.toRingHom.mapMatrix (g : Matrix (Fin 2) (Fin 2) E) from rfl, hg,
+    show τ.toRingHom.mapMatrix (g : Matrix (Fin 2) (Fin 2) E) =
+      (g : Matrix (Fin 2) (Fin 2) E).map ⇑τ from rfl]
 
 private theorem exists_natAct_intertwine_omegaFourMinus {K : Type} [Field K] [Finite K]
     [CharP K 2] {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)

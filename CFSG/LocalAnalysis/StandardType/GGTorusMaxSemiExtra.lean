@@ -26,48 +26,48 @@ private lemma card_hom_le_card {A Z : Type} [Group A] [Finite A] [Group Z] [Fini
   let : IsCyclic Z := isCyclic_of_prime_card hZ
   let eZ : Z ≃* Multiplicative (ZMod 3) :=
     mulEquivOfPrimeCardEq hZ (by simp)
-  have h3ab : ∀ a : Abelianization A, a ^ 3 = 1 := by
+  have h3ab : ∀ a : Group.Abelianization A, a ^ 3 = 1 := by
     intro a
     refine QuotientGroup.induction_on a ?_
     intro a
-    change (Abelianization.of a) ^ 3 = 1
+    change (Group.Abelianization.of a) ^ 3 = 1
     rw [← map_pow, h3 a, map_one]
-  let : Finite (Abelianization A) :=
-    Finite.of_surjective (Abelianization.of (G := A)) (QuotientGroup.mk_surjective)
-  let : Finite (Additive (Abelianization A)) := inferInstance
-  let : Module (ZMod 3) (Additive (Abelianization A)) :=
+  let : Finite (Group.Abelianization A) :=
+    Finite.of_surjective (Group.Abelianization.of (G := A)) (QuotientGroup.mk_surjective)
+  let : Finite (Additive (Group.Abelianization A)) := inferInstance
+  let : Module (ZMod 3) (Additive (Group.Abelianization A)) :=
     AddCommGroup.zmodModule (fun x => by
       show (3 : ℕ) • x = 0
       rw [← ofMul_toMul x, ← ofMul_pow, h3ab (Additive.toMul x), ofMul_one])
-  let : Module.Finite (ZMod 3) (Additive (Abelianization A)) := Module.Finite.of_finite
-  have hdual : Nat.card (Module.Dual (ZMod 3) (Additive (Abelianization A))) =
-      Nat.card (Additive (Abelianization A)) := by
+  let : Module.Finite (ZMod 3) (Additive (Group.Abelianization A)) := Module.Finite.of_finite
+  have hdual : Nat.card (Module.Dual (ZMod 3) (Additive (Group.Abelianization A))) =
+      Nat.card (Additive (Group.Abelianization A)) := by
     rw [Module.natCard_eq_pow_finrank (K := ZMod 3)]
-    rw [show Module.finrank (ZMod 3) (Module.Dual (ZMod 3) (Additive (Abelianization A))) =
-        Module.finrank (ZMod 3) (Additive (Abelianization A)) from Subspace.dual_finrank_eq]
-    rw [← Module.natCard_eq_pow_finrank (K := ZMod 3) (V := Additive (Abelianization A))]
-  have h1 : Nat.card (A →* Z) = Nat.card (Abelianization A →* Z) :=
-    Nat.card_congr (Abelianization.lift (A := Z))
-  let eHom : (Abelianization A →* Z) ≃ (Abelianization A →* Multiplicative (ZMod 3)) :=
+    rw [show Module.finrank (ZMod 3) (Module.Dual (ZMod 3) (Additive (Group.Abelianization A))) =
+        Module.finrank (ZMod 3) (Additive (Group.Abelianization A)) from Subspace.dual_finrank_eq]
+    rw [← Module.natCard_eq_pow_finrank (K := ZMod 3) (V := Additive (Group.Abelianization A))]
+  have h1 : Nat.card (A →* Z) = Nat.card (Group.Abelianization A →* Z) :=
+    Nat.card_congr (Group.Abelianization.lift (A := Z))
+  let eHom : (Group.Abelianization A →* Z) ≃ (Group.Abelianization A →* Multiplicative (ZMod 3)) :=
     { toFun := fun f => eZ.toMonoidHom.comp f
       invFun := fun f => eZ.symm.toMonoidHom.comp f
       left_inv := fun f => by ext x; simp
       right_inv := fun f => by ext x; simp }
-  have h2 : Nat.card (Abelianization A →* Z) =
-      Nat.card (Abelianization A →* Multiplicative (ZMod 3)) :=
+  have h2 : Nat.card (Group.Abelianization A →* Z) =
+      Nat.card (Group.Abelianization A →* Multiplicative (ZMod 3)) :=
     Nat.card_congr eHom
-  have h3a : Nat.card (Abelianization A →* Multiplicative (ZMod 3)) =
-      Nat.card (Additive (Abelianization A) →+ ZMod 3) :=
-    Nat.card_congr (MonoidHom.toAdditiveLeft (α := Abelianization A) (β := ZMod 3))
-  have h3b : Nat.card (Additive (Abelianization A) →+ ZMod 3) =
-      Nat.card (Module.Dual (ZMod 3) (Additive (Abelianization A))) :=
+  have h3a : Nat.card (Group.Abelianization A →* Multiplicative (ZMod 3)) =
+      Nat.card (Additive (Group.Abelianization A) →+ ZMod 3) :=
+    Nat.card_congr (MonoidHom.toAdditiveLeft (α := Group.Abelianization A) (β := ZMod 3))
+  have h3b : Nat.card (Additive (Group.Abelianization A) →+ ZMod 3) =
+      Nat.card (Module.Dual (ZMod 3) (Additive (Group.Abelianization A))) :=
     Nat.card_congr (AddMonoidHom.toZModLinearMapEquiv 3).toEquiv
   calc Nat.card (A →* Z)
-      = Nat.card (Abelianization A) := by
+      = Nat.card (Group.Abelianization A) := by
         rw [h1, h2, h3a, h3b, hdual]
-        exact Nat.card_congr (Additive.toMul (α := Abelianization A))
+        exact Nat.card_congr (Additive.toMul (α := Group.Abelianization A))
     _ ≤ Nat.card A := by
-        exact Nat.card_le_card_of_surjective (Abelianization.of (G := A)) (QuotientGroup.mk_surjective)
+        exact Nat.card_le_card_of_surjective (Group.Abelianization.of (G := A)) (QuotientGroup.mk_surjective)
 
 private lemma commutator_mul_left {P : Type} [Group P] (Z : Subgroup P)
     (hZc : ∀ z ∈ Z, ∀ a : P, z * a = a * z)

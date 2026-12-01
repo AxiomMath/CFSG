@@ -30,7 +30,7 @@ theorem compIndicator_eq_reindex (J : Finset (Fin n)) :
     have hij : i ≠ j := fun h => hi (h ▸ hj)
     simp [hij]
   · rw [Equiv.sumCompl_symm_apply_of_neg hi, Equiv.sumCompl_symm_apply_of_neg hj,
-      fromBlocks_apply₂₂, one_apply]
+      fromBlocks_apply₂₂, Matrix.one_apply]
     by_cases hij : i = j
     · subst hij
       simp [hi]
@@ -40,7 +40,7 @@ theorem compIndicator_eq_reindex (J : Finset (Fin n)) :
 theorem compIndicator_compl (J : Finset (Fin n)) :
     compIndicator K Jᶜ = 1 - compIndicator K J := by
   ext i j
-  rw [Matrix.sub_apply, compIndicator_apply, compIndicator_apply, one_apply]
+  rw [Matrix.sub_apply, compIndicator_apply, compIndicator_apply, Matrix.one_apply]
   by_cases hij : i = j
   · subst hij
     by_cases hi : i ∈ J <;> simp [hi]
@@ -107,7 +107,7 @@ theorem sq_sub_trace_smul_add_one {X : Matrix (Fin 2) (Fin 2) K} (hX : X.det = 1
   rw [det_fin_two] at hX
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, trace_fin_two, one_apply] <;>
+    simp [Matrix.mul_apply, Fin.sum_univ_two, trace_fin_two] <;>
     first | linear_combination hX | linear_combination (-1 : K) * hX | linear_combination (0 : K) * hX
 
 theorem one_add_pow_of_sq_eq_zero {m : ℕ} {N : Matrix (Fin m) (Fin m) K} (hN : N * N = 0)
@@ -292,7 +292,7 @@ theorem coordBlockSU_inf_compl (J : Finset (Fin n)) :
   apply Subtype.ext
   apply Units.ext
   ext i j
-  rw [OneMemClass.coe_one, Units.val_one, one_apply]
+  rw [OneMemClass.coe_one, Units.val_one, Matrix.one_apply]
   by_cases hi : i ∈ J
   · exact hg' i j (Or.inl (by simpa using hi))
   · exact hg i j (Or.inl hi)
@@ -565,7 +565,7 @@ theorem diagGL_mem_SUid {n : ℕ} {a : Fin n → Kˣ}
     simpa [Units.coe_prod] using this
   · rw [coe_diagGL, conjTr, diagonal_map (map_zero _), diagonal_transpose, diagonal_mul_diagonal]
     ext i j
-    rw [diagonal_apply, one_apply]
+    rw [diagonal_apply, Matrix.one_apply]
     split_ifs with h
     · exact hσ i
     · rfl

@@ -81,34 +81,59 @@ theorem wordProd_map_fin {G : Type*} [Group G] {m : ℕ} (x : Fin m → G)
     rw [ih]
     cases b <;> simp [i.isLt]
 
+/-- Displaying the generator bounds of a compiled relator word forgets a transport of those
+bounds: the hypothesis is an equality of generator counts, so substituting it leaves the displayed
+letter list unchanged. -/
+private lemma map_val_cast_toWord {n : ℕ} (h : (8 : ℕ) = n) :
+    ((cast (congrArg (fun k => List (TauCeti.Relator (Fin k))) h)
+        TauCeti.Sporadic.Thompson.relatorList).map TauCeti.Relator.toWord).map
+      (List.map fun l => (l.1.val, l.2)) =
+    (TauCeti.Sporadic.Thompson.relatorList.map TauCeti.Relator.toWord).map
+      (List.map fun l => (l.1.val, l.2)) := by
+  cases h
+  rfl
+
+/-- **The Thompson row's relator letters are satisfied exactly by the assignments satisfying the
+compiled relators of `TauCeti.Sporadic.Thompson.relatorList`.**
+
+The row carries its relators over `Fin presentation.generatorCount`, which
+`TauCeti.Sporadic.Thompson.presentation_generatorCount` identifies with `Fin 8` only
+propositionally, and the transport of the generator bounds leaves the compiled words' displayed
+letters, and hence the satisfaction of a word by an assignment on `Fin 8`, unchanged. -/
 theorem th_relatorLetters_iff {G : Type*} [Group G] (x : Fin 8 → G) :
     (∀ v ∈ TauCeti.SporadicName.Th.presentation.relatorLetters,
       CFSG.Sporadic.Bridge.wordProd (fun i => if h : i < 8 then x ⟨i, h⟩ else 1) v = 1) ↔
     ∀ w : List (Fin 8 × Bool),
-      w ∈ (TauCeti.Sporadic.Thompson.presentation.relators :
-        List (List (Fin 8 × Bool))) → wprod x w = 1 := by
+      w ∈ TauCeti.Sporadic.Thompson.relatorList.map TauCeti.Relator.toWord →
+        wprod x w = 1 := by
   have hpres : TauCeti.SporadicName.Th.presentation =
       TauCeti.Sporadic.Thompson.presentation := rfl
+  have h8 : (8 : ℕ) = TauCeti.Sporadic.Thompson.presentation.generatorCount :=
+    TauCeti.Sporadic.Thompson.presentation_generatorCount.symm
+  -- `Sporadic.Thompson.presentation` is a sealed row, so its generator count is `8` only
+  -- propositionally and its transcribed relators are `relatorList` transported along that
+  -- equality, which `map_val_cast_toWord` shows leaves the displayed letters unchanged.
+  have hletters : TauCeti.SporadicName.Th.presentation.relatorLetters =
+      (TauCeti.Sporadic.Thompson.relatorList.map TauCeti.Relator.toWord).map
+        (List.map fun l => (l.1.val, l.2)) := by
+    have hcast : TauCeti.Sporadic.Thompson.presentation.transcribed =
+        cast (congrArg (fun k => List (TauCeti.Relator (Fin k))) h8)
+          TauCeti.Sporadic.Thompson.relatorList := by
+      rw [TauCeti.Sporadic.Thompson.presentation_transcribed]
+    rw [TauCeti.GroupPresentation.relatorLetters_def, hpres,
+      TauCeti.GroupPresentation.relators_def, hcast, map_val_cast_toWord h8]
   constructor
   · intro h w hw
-    have hwT : w ∈ (TauCeti.Sporadic.Thompson.presentation.relators :
-        List (List (Fin 8 × Bool))) := hw
     have hm : w.map (fun l => (l.1.val, l.2)) ∈
         TauCeti.SporadicName.Th.presentation.relatorLetters := by
-      rw [TauCeti.GroupPresentation.relatorLetters_def, hpres]
-      exact List.mem_map_of_mem hwT
+      rw [hletters]
+      exact List.mem_map_of_mem hw
     have h1 := h _ hm
     simpa [wordProd_map_fin] using h1
   · intro h v hv
-    rw [TauCeti.GroupPresentation.relatorLetters_def, hpres, List.mem_map] at hv
+    rw [hletters, List.mem_map] at hv
     obtain ⟨w, hw, rfl⟩ := hv
-    let w8 : List (Fin 8 × Bool) := w
-    have hw8 : w8 ∈ (TauCeti.Sporadic.Thompson.presentation.relators :
-        List (List (Fin 8 × Bool))) := hw
-    have h1 := h w8 hw8
-    change CFSG.Sporadic.Bridge.wordProd
-      (fun i => if h : i < 8 then x ⟨i, h⟩ else 1)
-      (w8.map fun l => (l.1.val, l.2)) = 1
+    have h1 := h w hw
     rwa [wordProd_map_fin]
 
 end Bridge

@@ -26,12 +26,12 @@ theorem two_orbit_of_hyperplane {A B : Subgroup (LGL 2 W)} (hA : IsElemAbelian 2
     have hba : b * a₁ ∈ B := key
     have h1 : b (a₁ w) = w := by
       have := hw _ hba
-      simpa [LinearEquiv.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     have hbb : b * b = 1 := hA.mul_self_eq_one hb
     calc b w = b (b (a₁ w)) := by rw [h1]
       _ = a₁ w := by
         have := congrArg (fun f : LGL 2 W => f (a₁ w)) hbb
-        simpa [LinearEquiv.mul_apply] using this
+        simpa [mul_apply_eq_comp] using this
 
 theorem exists_two_orbit_conf [Finite W] {A X : Subgroup (LGL 2 W)} (hA : IsElemAbelian 2 A)
     (hodd : Odd (Nat.card X)) (hAX : A ≤ normalizer (X : Set (LGL 2 W)))

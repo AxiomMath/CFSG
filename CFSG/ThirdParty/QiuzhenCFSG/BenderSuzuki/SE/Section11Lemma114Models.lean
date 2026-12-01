@@ -237,7 +237,7 @@ public theorem lemma114_oddCentralCover_eq_bot
         rw [hperfect]
         trivial
       have hxker : x ∈ tr.ker :=
-        Abelianization.commutator_subset_ker tr hxcomm
+        Group.Abelianization.commutator_le_ker tr hxcomm
       exact hxker
     have hkey : ∀ (k : ℕ) (g₀ : E),
         g₀⁻¹ * zE ^ k * g₀ ∈ (S : Subgroup E) →
@@ -321,16 +321,16 @@ private theorem lemma114_coprime_qsq_add_one_gl_card
   · rw [Matrix.card_GL_field]
     have hq2q : q ^ 2 - q = q * (q - 1) := by
       rw [Nat.mul_sub_left_distrib]
-      ring
+      ring_nf
     simpa [Fin.prod_univ_two, q, hq2q] using
       hcop2.mul_right (hcopq.mul_right hcop1)
   · rw [Matrix.card_GL_field]
     have hq3q : q ^ 3 - q = q * (q ^ 2 - 1) := by
       rw [Nat.mul_sub_left_distrib]
-      ring
+      ring_nf
     have hq3q2 : q ^ 3 - q ^ 2 = q ^ 2 * (q - 1) := by
       rw [Nat.mul_sub_left_distrib]
-      ring
+      ring_nf
     simpa [Fin.prod_univ_three, q, hq3q, hq3q2] using
       hcop3.mul_right
         (hcopq.mul_right hcop2) |>.mul_right
@@ -1083,7 +1083,7 @@ public theorem lemma114_suzuki_oddSylow_isCyclic
           rw [Sylow.card_eq_multiplicity, lemma114_suzukiZero_card]
           rw [Nat.factorization_def _ Nat.prime_five]
           rw [show 20 = 2 ^ 2 * 5 ^ 1 by norm_num,
-            padicValNat_mul_pow_right (p := 2) (q := 5) 2 1
+            multiplicity_mul_pow_right (p := 2) (q := 5) 2 1
               (by norm_num : 5 ≠ 2)]
           norm_num
     · have hRcard : Nat.card R = 1 := by
@@ -1960,7 +1960,7 @@ public theorem lemma114_quotient_model_psl_or_suzuki_of_model
         zbar ∈ Subgroup.centralizer ({q tF} : Set (F0 ⧸ Z)) := by
       apply Subgroup.mem_centralizer_singleton_iff.mpr
       apply e.injective
-      simpa using Subgroup.mem_centralizer_singleton_iff.mp hzQcent
+      simpa using (Subgroup.mem_centralizer_singleton_iff.mp hzQcent).eq
     obtain ⟨x, hxq⟩ := QuotientGroup.mk'_surjective Z zbar
     have hxB : q x ∈ B0 := by rw [hxq]; exact hzbarB
     have hxM : (x : X) ∈ M := (hqB_iff x).mp hxB
@@ -3380,8 +3380,8 @@ private theorem lemma114_perm5_sylow_count :
     rw [Sylow.card_eq_multiplicity, hGcard]
     rw [Nat.factorization_def _ Nat.prime_five]
     rw [show 120 = 24 * 5 by norm_num,
-      padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.eq_zero_of_not_dvd (by norm_num), padicValNat.self] <;>
+      Nat.multiplicity_mul (by norm_num) (by norm_num),
+      multiplicity_eq_zero_of_not_dvd (by norm_num), Nat.multiplicity_self] <;>
       norm_num
   have hPindex : P.index = 24 := by
     apply Nat.eq_of_mul_eq_mul_left (by norm_num : 0 < 5)
@@ -3434,6 +3434,8 @@ private theorem lemma114_perm5_sylow_count :
     have hAltcard : Nat.card (alternatingGroup (Fin 5)) = 60 := by
       rw [nat_card_alternatingGroup, Nat.card_fin]
       norm_num [Nat.factorial]
+    have : IsSimpleGroup (alternatingGroup (Fin 5)) :=
+      alternatingGroup.isSimpleGroup (by simp)
     rcases hPAnormal.eq_bot_or_eq_top with hbot | htop
     · have : Nat.card PA = 1 := by simp [hbot]
       omega
@@ -3456,7 +3458,7 @@ private theorem lemma114_order20_subgroup_eq_normalizer
     rw [Sylow.card_eq_multiplicity, hAcard]
     rw [Nat.factorization_def _ Nat.prime_five]
     rw [show 20 = 2 ^ 2 * 5 ^ 1 by norm_num,
-      padicValNat_mul_pow_right (p := 2) (q := 5) 2 1 (by norm_num)]
+      multiplicity_mul_pow_right (p := 2) (q := 5) 2 1 (by norm_num)]
     norm_num
   have hPAindex : PA.index = 4 := by
     apply Nat.eq_of_mul_eq_mul_left (by norm_num : 0 < 5)
@@ -3495,8 +3497,8 @@ private theorem lemma114_order20_subgroup_eq_normalizer
     rw [hGcard]
     rw [Nat.factorization_def _ Nat.prime_five]
     rw [show 120 = 24 * 5 by norm_num,
-      padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.eq_zero_of_not_dvd (by norm_num), padicValNat.self] <;>
+      Nat.multiplicity_mul (by norm_num) (by norm_num),
+      multiplicity_eq_zero_of_not_dvd (by norm_num), Nat.multiplicity_self] <;>
       norm_num
   let PAG : Sylow 5 G :=
     Sylow.ofCard PAmap (hPAmapcard.trans hfactor.symm)

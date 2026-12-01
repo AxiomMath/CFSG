@@ -45,7 +45,7 @@ theorem isQuasisimple_centralizer_of_mulEquiv {X Y : Type*} [Group X] [Group Y] 
     simp only [mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
     constructor
     · rintro ⟨z, hz, rfl⟩
-      rw [← map_mul, ← map_mul, hz]
+      exact hz.map e
     · intro hy
       refine ⟨e.symm y, ?_, by simp⟩
       apply e.injective
@@ -88,18 +88,19 @@ theorem isQuasisimple_centralizer_McL :
 theorem isQuasisimple_centralizer_Ly :
     ∀ y : Blueprint.NativeSporadic.Ly, orderOf y = 2 →
       Open.IsQuasisimple ↥(centralizer ({y} : Set Blueprint.NativeSporadic.Ly)) := by
-  refine isQuasisimple_centralizer_of_mulEquiv_all (Y := ↥CFSG.Sporadic.Ly.J) ?e ?_
-  case e => exact CFSG.Sporadic.Ly.lyEquivJ
+  refine isQuasisimple_centralizer_of_mulEquiv_all
+    (Y := ↥(CFSG.Sporadic.Ly.J Certificates.certificate3085.lySeed)) ?e ?_
+  case e => exact CFSG.Sporadic.Ly.lyEquivJ Certificates.certificate3085.lySeed
   intro y hy
   obtain ⟨hCK, hq, -, -⟩ := ClassicalInvolution.LyProof.K_facts
   obtain ⟨hSp, hidx⟩ := ClassicalInvolution.LyProof.S_sylow
   obtain ⟨-, hcover⟩ := ClassicalInvolution.LyProof.S_facts
   have hz : Open.IsQuasisimple
-      ↥(centralizer ({ClassicalInvolution.LyProof.zJ} : Set CFSG.Sporadic.Ly.J)) := by
+      ↥(centralizer ({ClassicalInvolution.LyProof.zJ} : Set (CFSG.Sporadic.Ly.J Certificates.certificate3085.lySeed))) := by
     rw [hCK]
     exact hq
   have hSz : ∀ s ∈ ClassicalInvolution.LyProof.SJ, orderOf s = 2 →
-      ∃ c ∈ (⊤ : Subgroup CFSG.Sporadic.Ly.J), s = c * ClassicalInvolution.LyProof.zJ * c⁻¹ := by
+      ∃ c ∈ (⊤ : Subgroup (CFSG.Sporadic.Ly.J Certificates.certificate3085.lySeed)), s = c * ClassicalInvolution.LyProof.zJ * c⁻¹ := by
     intro s hs hord
     have hss : s * s = 1 := by
       have := pow_orderOf_eq_one s

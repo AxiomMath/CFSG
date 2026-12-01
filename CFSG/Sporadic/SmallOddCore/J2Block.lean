@@ -54,6 +54,8 @@ theorem commuting_block_j2_overgroup_exclusion
     by_contra h
     rw [not_nontrivial_iff_subsingleton] at h
     obtain ⟨a, b, hab⟩ := hq2.2.2
+    have : Subsingleton (↥(centerQuotientImage L K₂) ⧸ center ↥(centerQuotientImage L K₂)) :=
+      Quotient.instSubsingletonQuotient _
     exact hab (Subsingleton.elim _ _)
   have : Group.IsSolvable ↥(centerQuotientImage L K₂) :=
     Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hle)

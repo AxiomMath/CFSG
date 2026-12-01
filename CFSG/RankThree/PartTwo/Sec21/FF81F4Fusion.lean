@@ -74,10 +74,10 @@ theorem K12P_aut (α : F42C ≃* F42C) {x : F42C} (h : K12P x) : K12P (α x) := 
     constructor
     · intro h'
       have := congrArg α.symm h'
-      simpa using this
+      simpa [Commute, SemiconjBy] using this
     · intro h'
       have := congrArg α h'
-      simpa using this
+      simpa [Commute, SemiconjBy] using this
   have hK₀x : Subgroup.zpowers x ⊔ K₀ = Subgroup.centralizer ({x} : Set F42C) := by
     rw [← hz, ← hcen, ← hK, Subgroup.map_sup]
   have hm₀ : StatedClassicalModel ↥K₀ .PSp 3 2 1 :=

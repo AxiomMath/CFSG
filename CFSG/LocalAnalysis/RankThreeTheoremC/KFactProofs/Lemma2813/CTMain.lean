@@ -24,7 +24,7 @@ theorem ct_classify {p₀ : V3} {d : GL32} (h : CTHyp M p₀ d) :
   obtain ⟨q₀, hq₀, hq₀p⟩ : ∃ q : V3, q ≠ 0 ∧ q ≠ p₀ := by
     by_cases h1 : p₀ = Pi.single 0 1
     · refine ⟨Pi.single 1 1, ?_, ?_⟩ <;> simp [h1, Pi.single_apply, funext_iff, Fin.forall_fin_succ]
-    · exact ⟨Pi.single 0 1, by simp [funext_iff, Fin.forall_fin_succ], fun h => h1 h.symm⟩
+    · exact ⟨Pi.single 0 1, by simp [funext_iff], fun h => h1 h.symm⟩
   have hM0 := h.fixed
   have hp₀ := h.hp₀
   have hC1 := Ncnt_total (M := M) hM0

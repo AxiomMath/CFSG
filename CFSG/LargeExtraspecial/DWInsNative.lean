@@ -227,10 +227,10 @@ theorem inCoset_mul_rho (h : dw27Check = true)
   obtain ⟨ω, hω, k, hk, j, hj, rfl⟩ := hx
   interval_cases j
   · refine ⟨ω, hω, (k + 1) % 3, Nat.mod_lt _ (by norm_num), 0, by norm_num, ?_⟩
-    try simp only [pow_zero, mul_one]
+    simp only [pow_zero, mul_one]
     rw [← pow_mod_three (rho_cube h) (k + 1), mul_assoc, ← pow_succ]
   · refine ⟨ω, hω, (k + 2) % 3, Nat.mod_lt _ (by norm_num), 1, by norm_num, ?_⟩
-    try simp only [pow_one]
+    simp only [pow_one]
     rw [← pow_mod_three (rho_cube h) (k + 2), mul_assoc (ω * gen 8 ^ k), tau_rho h,
       ← mul_assoc, mul_assoc ω, ← pow_add]
 

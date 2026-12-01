@@ -49,8 +49,8 @@ theorem not_isSimpleGroup_of_card_72 {Y : Type} [Group Y] (hY : Nat.card Y = 72)
     have hfac : (72 : ℕ).factorization 3 = 2 := by
       rw [Nat.factorization_def _ Nat.prime_three]
       have h72 : (72 : ℕ) = 3 ^ 2 * 8 := by norm_num
-      rw [h72, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-        padicValNat.eq_zero_of_not_dvd (by norm_num)]
+      rw [h72, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+        multiplicity_eq_zero_of_not_dvd (by norm_num)]
     have hP9 : Nat.card (P : Subgroup Y) = 9 := by
       rw [Sylow.card_eq_multiplicity, hY, hfac]; norm_num
     rcases hS.eq_bot_or_eq_top_of_normal (P : Subgroup Y) with hb | ht

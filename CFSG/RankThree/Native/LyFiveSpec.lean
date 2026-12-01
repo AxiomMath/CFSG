@@ -10,6 +10,7 @@ namespace CFSG.RankThree.Native
 
 open CFSG.Sporadic.Ly CFSG.Sporadic.Ly.Native Subgroup
 open scoped commutatorElement
+open Certificates.certificate3085 (lySeed)
 
 attribute [local irreducible] lyFiveParArr lyFiveGenArr lyFiveNextArr lyFiveQArr
 open CFSG.Sporadic.He.Native (toMat toMat_mulM toMat_powM toMat_idM toMat_eq_of_beq mulM powM
@@ -83,12 +84,12 @@ theorem fiveWord_eq_fiveWordM {G : Type*} [Group G] (a b : G) (w : List ℤ) :
 
 end Generic
 
-@[expose] def lyMatHom : J →* Matrix (Fin 111) (Fin 111) (ZMod 5) :=
-  (Units.coeHom _).comp J.subtype
+@[expose] def lyMatHom : J lySeed →* Matrix (Fin 111) (Fin 111) (ZMod 5) :=
+  (Units.coeHom _).comp (J lySeed).subtype
 
-theorem lyMatHom_apply (g : J) : lyMatHom g = mat g := rfl
+theorem lyMatHom_apply (g : J lySeed) : lyMatHom g = mat lySeed g := rfl
 
-theorem lyMatHom_injective : Function.Injective lyMatHom := mat_injective
+theorem lyMatHom_injective : Function.Injective lyMatHom := mat_injective lySeed
 
 structure FiveRegsRep (r : Array (Array (Array ℕ))) (R : ℕ → Matrix (Fin 111) (Fin 111) (ZMod 5)) :
     Prop where
@@ -158,14 +159,14 @@ theorem toMat_lyFiveRegsArr {k : ℕ} (hk : k < 65) :
     toMat 5 111 lyFiveRegsArr[k]! = fiveSlpRun lyFiveProg (fiveInit mA mB) k :=
   (fiveRunArr_rep lyFiveProg lyFiveProg_lt65 fiveInitArr_rep).get k hk
 
-@[expose] def lyFiveAJ : J := fiveSlpRun lyFiveProg (fiveInit a b) 1
+@[expose] def lyFiveAJ : J lySeed := fiveSlpRun lyFiveProg (fiveInit (a lySeed) (b lySeed)) 1
 
-@[expose] def lyFiveBJ : J := fiveSlpRun lyFiveProg (fiveInit a b) 2
+@[expose] def lyFiveBJ : J lySeed := fiveSlpRun lyFiveProg (fiveInit (a lySeed) (b lySeed)) 2
 
 theorem lyMatHom_regs (k : ℕ) :
-    lyMatHom (fiveSlpRun lyFiveProg (fiveInit a b) k) =
+    lyMatHom (fiveSlpRun lyFiveProg (fiveInit (a lySeed) (b lySeed)) k) =
       fiveSlpRun lyFiveProg (fiveInit mA mB) k := by
-  have h := congrFun (fiveSlpRun_map lyMatHom lyFiveProg (fiveInit a b)) k
+  have h := congrFun (fiveSlpRun_map lyMatHom lyFiveProg (fiveInit (a lySeed) (b lySeed))) k
   rw [fiveInit_map] at h
   exact h.symm
 
@@ -214,9 +215,9 @@ theorem toMat_fiveWordArr (w : List ℤ) :
   simp only [fiveLetterArr, lyFiveAiArr, lyFiveBiArr]
   split_ifs <;> simp [toMat_powM]
 
-@[expose] def lyFiveXJ : J := lyFiveAJ ^ 5
+@[expose] def lyFiveXJ : J lySeed := lyFiveAJ ^ 5
 
-@[expose] def lyFiveVJ (i : Fin 4) : J := fiveWord lyFiveAJ lyFiveBJ (lyFiveVWords i)
+@[expose] def lyFiveVJ (i : Fin 4) : J lySeed := fiveWord lyFiveAJ lyFiveBJ (lyFiveVWords i)
 
 theorem lyFiveAJ_pow25 : lyFiveAJ ^ 25 = 1 := by
   apply lyMatHom_injective
@@ -553,7 +554,7 @@ theorem lyFiveRelJ_bool (k : ℕ) (s : Bool) (hk : k < 2880) :
 
 @[expose] def fiveMulEq {G : Type*} [Group G] (u w y z : G) : Prop := u * w = y * z
 
-theorem fiveMulEq_J {u w y z : J} (h : u * w = y * z) : fiveMulEq u w y z := h
+theorem fiveMulEq_J {u w y z : J lySeed} (h : u * w = y * z) : fiveMulEq u w y z := h
 
 theorem lyFiveCertJ : CosetCert lyFiveXJ lyFiveVJ lyFiveAJ lyFiveBJ lyFiveAbar lyFiveBbar 2880
     lyFivePar lyFiveGen (fiveLift lyFiveAJ lyFiveBJ) lyFiveTb lyFiveNext lyFiveQc where

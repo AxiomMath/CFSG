@@ -94,7 +94,12 @@ theorem escape {G : Type*} [Group G] [Finite G] (ambient acting intersection : S
       apply Subgroup.mem_centralizer_singleton_iff.mpr
       have heq := congrArg (fun value : G => actor⁻¹ * value * actor)
         (Subgroup.mem_centralizer_singleton_iff.mp (hactingFusedCentral horiginal))
-      convert heq using 1 <;> group
+      change actor⁻¹ * original * actor * central.val =
+        central.val * (actor⁻¹ * original * actor)
+      calc actor⁻¹ * original * actor * central.val
+          = actor⁻¹ * (original * (actor * central.val * actor⁻¹)) * actor := by group
+        _ = actor⁻¹ * (actor * central.val * actor⁻¹ * original) * actor := heq
+        _ = central.val * (actor⁻¹ * original * actor) := by group
     refine ⟨?_, ?_⟩
     · convert hcentralMem using 1
       change actor⁻¹ * original * actor⁻¹⁻¹ ∈ Subgroup.centralizer {central.val} ↔ _

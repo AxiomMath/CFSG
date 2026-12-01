@@ -124,7 +124,7 @@ theorem dig_comp (M N : ℕ) {a : ℕ} (ha : a < d) : dig (comp d M N) a = compD
 theorem toEnd_comp {M N : ℕ} (hN : WF d N) :
     toEnd R d (comp d M N) = toEnd R d M * toEnd R d N := by
   refine ext_single fun a => ?_
-  rw [Module.End.mul_apply, toEnd_single, toEnd_single, dig_comp M N a.2]
+  rw [mul_apply_eq_comp, toEnd_single, toEnd_single, dig_comp M N a.2]
   rcases hN a a.2 with h0 | ⟨h2, hlt⟩
   · rw [compDigit, ite_eq_left h0, h0, digVec_zero, map_zero]
   · rw [digVec_of_le h2 hlt, map_smul, toEnd_single, compDigit, ite_eq_right (by omega)]
@@ -279,13 +279,13 @@ theorem wf_inv (hd : d ≤ 127) : WF d (inv d P) := fun b hb => by
 
 theorem toEnd_inv_mul (hd : d ≤ 127) : toEnd R d (inv d P) * toEnd R d P = 1 :=
   ext_single fun a => by
-    rw [Module.End.mul_apply, hP.toEnd_single, map_smul, hP.toEnd_inv_single hd,
-      Equiv.symm_apply_apply, smul_smul, neg_one_pow_mul_self, one_smul, Module.End.one_apply]
+    rw [mul_apply_eq_comp, hP.toEnd_single, map_smul, hP.toEnd_inv_single hd,
+      Equiv.symm_apply_apply, smul_smul, neg_one_pow_mul_self, one_smul, one_apply_eq_self]
 
 theorem toEnd_mul_inv (hd : d ≤ 127) : toEnd R d P * toEnd R d (inv d P) = 1 :=
   ext_single fun b => by
-    rw [Module.End.mul_apply, hP.toEnd_inv_single hd, map_smul, hP.toEnd_single,
-      Equiv.apply_symm_apply, smul_smul, neg_one_pow_mul_self, one_smul, Module.End.one_apply]
+    rw [mul_apply_eq_comp, hP.toEnd_inv_single hd, map_smul, hP.toEnd_single,
+      Equiv.apply_symm_apply, smul_smul, neg_one_pow_mul_self, one_smul, one_apply_eq_self]
 
 theorem toEnd_conj (hd : d ≤ 127) {M : ℕ} (hM : WF d M) :
     toEnd R d (conj d P M) = toEnd R d P * toEnd R d M * toEnd R d (inv d P) := by

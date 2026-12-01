@@ -586,7 +586,7 @@ private theorem ksLY_img_mem {n w A B N : Nat} {OP OG : List Nat}
         ((g⁻¹ p : Fin n) : Nat) ∈ lgetL OS 0 := by
   intro i
   induction i using Nat.strong_induction_on with
-  | h i ih =>
+  | ind i ih =>
     intro hiN
     by_cases hi0 : i = 0
     · subst i
@@ -1225,7 +1225,7 @@ private theorem ksLY_orb_reach {n w k L : Nat} {G : Nat → Nat} {TL TP TG TD : 
         ∀ u : Fin n, (u : Nat) < (t p : Nat) → lget TL u ≠ lget TL p := by
   intro d
   induction d using Nat.strong_induction_on with
-  | h d ih =>
+  | ind d ih =>
     intro p hd
     have hpf := ksLY_orb_facts h p.2
     by_cases hroot : lget TP p = p

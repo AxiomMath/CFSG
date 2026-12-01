@@ -321,7 +321,7 @@ theorem exists_frobenius_normalizer_on_W {E : Subgroup (V ≃ₗ[K] V)} [Finite 
   let y : W ≃ₗ[K] W := ρ ⟨x, hx⟩
   have hy : y ∈ E_W := MonoidHom.mem_range.mpr ⟨⟨x, hx⟩, rfl⟩
   have h := (LinearEquiv.ext_iff.mp (hφ y hy)) (φ v)
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h
+  rw [mul_apply_eq_comp, mul_apply_eq_comp] at h
   change φ (y (φ.symm (φ v))) = (y ^ Fintype.card K) (φ v) at h
   rw [LinearEquiv.symm_apply_apply] at h
   have hyv : (y v : V) = x v :=

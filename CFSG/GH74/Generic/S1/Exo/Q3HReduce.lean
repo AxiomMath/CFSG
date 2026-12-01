@@ -61,10 +61,10 @@ theorem two_elt_q8 {ψ : Q8 →* H} (g : Q8) : ∃ k : ℕ, (ψ g) ^ (2 ^ k) = 1
 
 theorem Nbhd3Hyp.mem_cent_iff (h : Nbhd3Hyp H c y JA JB) (g : H) :
     g ∈ centralizer ({c * y} : Set H) ↔ g * y = y * g := by
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have e1 : c * y * g = c * (y * g) := by rw [mul_assoc]
   have e2 : g * (c * y) = c * (g * y) := by rw [← mul_assoc, h.c_central g, mul_assoc]
-  rw [e1, e2]
+  rw [e2, e1]
   exact ⟨fun h' => mul_left_cancel h', fun h' => by rw [h']⟩
 
 theorem Nbhd3Hyp.comp_eq_of_mem (h : Nbhd3Hyp H c y JA JB) {N K : Subgroup H} (hN : IsComponent N)

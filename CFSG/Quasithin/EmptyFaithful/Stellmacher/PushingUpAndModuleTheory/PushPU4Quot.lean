@@ -83,7 +83,7 @@ theorem perm3_normal_two_group (K : Subgroup (Perm (Fin 3))) [K.Normal] (hK : Is
   by_contra hne
   have hsq : σ * σ = 1 := (perm3_two_pow hk').resolve_left hne
   set c : Perm (Fin 3) := swap 0 1 * swap 1 2 with hc
-  have hρ : c * σ * c⁻¹ ∈ K := Subgroup.Normal.conj_mem ‹K.Normal› σ hσ c
+  have hρ : c * σ * c⁻¹ ∈ K := ‹K.Normal›.conj_mem σ hσ c
   have hπ : c * σ * c⁻¹ * σ ∈ K := K.mul_mem hρ hσ
   obtain ⟨k', hk'⟩ := hK ⟨_, hπ⟩
   have hk'' : (c * σ * c⁻¹ * σ) ^ 2 ^ k' = 1 := by simpa using congrArg Subtype.val hk'

@@ -85,14 +85,14 @@ theorem trS_inf_centralizer (φ : ↥L ≃* ↥L') {w : X} (hw : w ∈ L) :
   · rintro ⟨x, hx, rfl⟩
     refine mem_inf.mpr ⟨(φ x).2, mem_centralizer_singleton_iff.mpr ?_⟩
     have h1 : x * ⟨w, hw⟩ = ⟨w, hw⟩ * x :=
-      Subtype.ext (mem_centralizer_singleton_iff.mp (mem_inf.mp hx).2)
-    rw [← coe_mul, ← coe_mul, ← map_mul, ← map_mul, h1]
+      Subtype.ext (mem_centralizer_singleton_iff.mp (mem_inf.mp hx).2).eq
+    rw [commute_iff_eq, ← coe_mul, ← coe_mul, ← map_mul, ← map_mul, h1]
   · intro hy
     obtain ⟨hyL, hyC⟩ := mem_inf.mp hy
     refine ⟨φ.symm ⟨y, hyL⟩, mem_inf.mpr ⟨(φ.symm ⟨y, hyL⟩).2, ?_⟩, by simp⟩
     rw [mem_centralizer_singleton_iff]
     have h1 : (⟨y, hyL⟩ : ↥L') * φ ⟨w, hw⟩ = φ ⟨w, hw⟩ * ⟨y, hyL⟩ :=
-      Subtype.ext (mem_centralizer_singleton_iff.mp hyC)
+      Subtype.ext (mem_centralizer_singleton_iff.mp hyC).eq
     have h2 := congrArg φ.symm h1
     rw [map_mul, map_mul, MulEquiv.symm_apply_apply] at h2
     exact congrArg Subtype.val h2

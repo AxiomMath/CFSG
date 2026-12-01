@@ -118,7 +118,7 @@ theorem card_le_three_pow_finrank_div_three [Finite K] (hK : Nat.card K = 4)
   have hc3L : ((c : V ≃ₗ[K] V) : V →ₗ[K] V) ^ 3 = algebraMap K (Module.End K V) l := by
     ext v
     rw [Module.algebraMap_end_apply]
-    simpa [Module.End.pow_apply, LinearEquiv.pow_apply] using hc3 v
+    simpa [pow_apply_eq_iterate, pow_apply_eq_iterate] using hc3 v
   have hle : 3 * k ≤ Module.finrank K V := by
     have hmul := Finset.mul_card_image_le_card
       (f := fun (j : Fin (Module.finrank K V)) (t : T) => μ t j) (Finset.univ) 3 ?_
@@ -164,7 +164,7 @@ theorem three_dvd_finrank_and_card_le_of_abelian_cube [Finite K] (hK : Nat.card 
       algebraMap K (Module.End K V) (ω : K) := by
     ext v
     rw [Module.algebraMap_end_apply]
-    simpa [Module.End.pow_apply, LinearEquiv.pow_apply] using hω v
+    simpa [pow_apply_eq_iterate, pow_apply_eq_iterate] using hω v
   have h3dvd : 3 ∣ Module.finrank K V := by
     have := CFSG.StandardType.UnitSixThreeKG.three_dvd_finrank_of_invariant
       (M := ((x : V ≃ₗ[K] V) : V →ₗ[K] V)) (l := (ω : K)) hl hx3L ⊤

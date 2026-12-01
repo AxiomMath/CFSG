@@ -72,7 +72,7 @@ section Unitary
 
 variable {K : Type} [Field K]
 
-theorem cT_eq_cube [Finite K] [Fact (Nat.Prime 3)] [CharP K 3] {m n : Type} (A : Matrix m n K) :
+theorem cT_eq_cube [Finite K] [CharP K 3] {m n : Type} (A : Matrix m n K) :
     cT (unitaryInvolution K 3 1) A = (A.map (· ^ 3))ᵀ := by
   have h : (⇑(unitaryInvolution K 3 1) : K → K) = fun z => z ^ 3 :=
     funext fun z => by rw [unitaryInvolution_apply, pow_one]

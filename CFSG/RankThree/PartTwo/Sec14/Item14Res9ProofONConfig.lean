@@ -120,8 +120,9 @@ theorem exists_isLBConfig_on
       exact ⟨_, hdS, rfl⟩
     · change (S : Subgroup ↥Lb').map (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥Lb')) ≤ _
       rintro _ ⟨s, hs, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-        Subgroup.mem_centralizer_singleton_iff.mp (hSd hs)]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact (Subgroup.mem_centralizer_singleton_iff.mp (hSd hs)).map
+        (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥Lb'))
   have hALK : A ⊓ Lb' ≤ K :=
     (inf_le_residual_of_central hA.1 hJ2 hd'A hdL hd'1 hπbc).trans hRK
   obtain ⟨-, h9, -⟩ := j2_point_facts hdata hJ2

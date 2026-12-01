@@ -24,7 +24,7 @@ theorem le_normalizer_wClos_of_le {V S R L : Subgroup G} {j : ℕ} (hRS : R ≤ 
   exact hL.trans (E3.normalizer_le_normalizer_wClos R)
 
 theorem conj_mem_sup_pCore_aux {Y : Type} [Group Y] [Finite Y] {p : ℕ} [Fact p.Prime]
-    [Fact (Nat.Prime 2)] (_hp2 : p ≠ 2) (hsolv : Group.IsSolvable Y)
+    (_hp2 : p ≠ 2) (hsolv : Group.IsSolvable Y)
     (hcard : ∀ q : ℕ, q.Prime → q ∣ Nat.card Y → q = 2 ∨ q = p) (P : Sylow p Y)
     (hab : ∀ x ∈ (P : Subgroup Y), ∀ y ∈ (P : Subgroup Y), x * y = y * x) :
     ∀ g : Y, ∀ x ∈ (P : Subgroup Y), g * x * g⁻¹ ∈ (P : Subgroup Y) ⊔ CFSG.pCore 2 Y := by

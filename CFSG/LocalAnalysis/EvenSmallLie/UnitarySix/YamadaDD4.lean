@@ -56,7 +56,8 @@ theorem D_sq [Finite G] {x : G} (hx : x ∈ d.D) : x * x ∈ d.A₄ := by
     rw [← h.D_inf_H]
     refine mem_inf.mpr ⟨mul_mem hx hx, ?_⟩
     change x * x ∈ centralizer ({d.t} : Set G)
-    rw [mem_centralizer_singleton_iff, ← crossed_eq_one_iff h.t_sq, h.crossed_U₄_mul hxU hxU]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← crossed_eq_one_iff h.t_sq,
+      h.crossed_U₄_mul hxU hxU]
     exact h.A₄_sq (h.crossed_X₄ hxU.1)
   rcases (h.mem_withT_iff h.A₄_le_L).mp hxx with h1 | h1
   · exact h1
@@ -180,7 +181,7 @@ theorem conj_comm_mem_withT [Finite G] {σ x : G} (hσL : σ ∈ d.L)
   rw [← h.D_inf_H]
   refine mem_inf.mpr ⟨mul_mem hxD (inv_mem hx), ?_⟩
   change σ * x * σ⁻¹ * x⁻¹ ∈ centralizer ({d.t} : Set G)
-  rw [mem_centralizer_singleton_iff, ← crossed_eq_one_iff h.t_sq,
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← crossed_eq_one_iff h.t_sq,
     h.crossed_U₄_mul (h.D_le_U₄ hxD) (inv_mem (h.D_le_U₄ hx)), crossed_conj hσt,
     h.crossed_U₄_inv (h.D_le_U₄ hx)]
   have hc := h.crossed_X₄ (D_le_X₄ hx)

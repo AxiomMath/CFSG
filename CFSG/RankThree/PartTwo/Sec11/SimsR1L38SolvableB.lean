@@ -20,7 +20,7 @@ theorem finrank_ker_restrict_sub_one_le (W : Submodule K V) (f : V →ₗ[K] V)
   let g : LinearMap.ker (f.restrict hW - 1) →ₗ[K] LinearMap.ker (f - 1) :=
     { toFun := fun w => ⟨(w.1 : V), by
         have := w.2
-        rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at this ⊢
+        rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at this ⊢
         exact congrArg Subtype.val this⟩
       map_add' := fun a b => rfl
       map_smul' := fun c a => rfl }
@@ -66,7 +66,7 @@ theorem finrank_ker_sub_one_mapQ_le (W : Submodule K V) (f : V →ₗ[K] V) (hf 
       Module.finrank K (LinearMap.ker (f - 1)) := by
   have hT : W ≤ W.comap (f - 1) := by
     intro w hw
-    rw [Submodule.mem_comap, LinearMap.sub_apply, Module.End.one_apply]
+    rw [Submodule.mem_comap, LinearMap.sub_apply, one_apply_eq_self]
     exact W.sub_mem (hf hw) hw
   have h : W.mapQ W f hf - 1 = W.mapQ W (f - 1) hT := by
     apply Submodule.linearMap_qext

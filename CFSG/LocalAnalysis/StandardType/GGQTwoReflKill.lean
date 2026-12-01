@@ -86,7 +86,7 @@ theorem ggQ2_reflKill {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
         a (c i) = lam i a • c i := by
       intro a ha i
       have happ := congrArg (fun T : V ≃ₗ[ZMod p] V => T (c i)) (hcommA i a ha)
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at happ
+      rw [mul_apply_eq_comp, mul_apply_eq_comp] at happ
       rw [show t i (a (c i)) = a (c i) - f i (a (c i)) • c i from ht_apply i (a (c i)),
         show t i (c i) = -c i from Module.reflection_apply_self (hfc i), map_neg] at happ
       have h2ac : (2 : ZMod p) • a (c i) = f i (a (c i)) • c i := by
@@ -100,7 +100,7 @@ theorem ggQ2_reflKill {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
         f i (a v) = f i v * lam i a := by
       intro a ha i v
       have happ := congrArg (fun T : V ≃ₗ[ZMod p] V => T v) (hcommA i a ha)
-      simp only [t, LinearEquiv.mul_apply, Module.reflection_apply, map_sub, map_smul] at happ
+      simp only [t, mul_apply_eq_comp, Module.reflection_apply, map_sub, map_smul] at happ
       rw [hlam_smul a ha i] at happ
       have h3 : f i (a v) • c i = (f i v * lam i a) • c i := by
         simpa [smul_smul] using sub_right_injective happ
@@ -237,7 +237,7 @@ theorem ggQ2_reflKill {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
           nu (a * b) = nu a * nu b := by
         intro a b ha hb
         have h := hν_apply a ha (b v0)
-        simpa [nu, LinearEquiv.mul_apply] using h
+        simpa [nu, mul_apply_eq_comp] using h
       have hν_one : nu (1 : V ≃ₗ[ZMod p] V) = 1 := by simp [nu, hψv0]
       have hν_ne : ∀ (a : V ≃ₗ[ZMod p] V) (ha : a ∈ A), nu a ≠ 0 := by
         intro a ha h0

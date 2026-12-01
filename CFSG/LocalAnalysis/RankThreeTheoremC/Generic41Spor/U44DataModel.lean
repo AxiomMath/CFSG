@@ -77,7 +77,7 @@ theorem card_centralizer_singleton_mulEquiv {G K : Type*} [Group G] [Group K] (�
     exact this
   · have := Subgroup.mem_centralizer_singleton_iff.mp w.2
     rw [Subgroup.mem_centralizer_singleton_iff]
-    rw [← map_mul, ← map_mul, this]
+    exact this.map ψ
   · exact Subtype.ext (by simp)
   · exact Subtype.ext (by simp)
 

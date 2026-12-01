@@ -15,7 +15,7 @@ namespace ModZ
 variable {α : Type} [Group α] [DecidableEq α]
 
 theorem commB_iff (g x : α) : commB g x = true ↔ g ∈ centralizer ({x} : Set α) := by
-  rw [mem_centralizer_singleton_iff, commB, beq_iff_eq]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, commB, beq_iff_eq]
 
 omit [DecidableEq α] in
 theorem natCard_subgroup {L : List α} (hL : ∀ x, x ∈ L) (hnd : L.Nodup) (H : Subgroup α)

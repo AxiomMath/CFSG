@@ -261,7 +261,7 @@ theorem map_fixSubgroup_conjSL {d : ℕ} (A : GL (Fin d) K) :
     rw [conjSL_apply_val] at h
     have h' : A * (y : GL (Fin d) K) * A⁻¹ * A = (y : GL (Fin d) K) * A := by rw [h]
     refine ⟨?_, y.2⟩
-    simpa [mul_assoc] using h'.symm
+    simpa [Commute, SemiconjBy, mul_assoc] using h'.symm
   · rintro ⟨hc, hx⟩
     refine ⟨⟨x, hx⟩, ?_, rfl⟩
     apply Subtype.ext

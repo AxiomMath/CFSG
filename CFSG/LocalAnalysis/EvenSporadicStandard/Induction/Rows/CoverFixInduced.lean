@@ -79,7 +79,7 @@ theorem eq_one_of_induced_eq_one (hperf : Group.IsPerfect K) (π : K →* G)
     Group.IsPerfect.ofSurjective (f := (Subgroup.topEquiv (G := K)).symm.toMonoidHom)
       (Subgroup.topEquiv (G := K)).symm.surjective
   have hker : commutator ↥(⊤ : Subgroup K) ≤ (discrHom π hZ α ⊤ fun x _ => h x).ker :=
-    Abelianization.commutator_subset_ker _
+    Group.Abelianization.commutator_le_ker _
   refine MulEquiv.ext fun x => ?_
   have hx : (⟨x, Subgroup.mem_top x⟩ : ↥(⊤ : Subgroup K)) ∈
       (discrHom π hZ α ⊤ fun x _ => h x).ker := by

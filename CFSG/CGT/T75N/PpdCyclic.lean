@@ -98,7 +98,7 @@ theorem card_modEq_submodule (y : V ≃ₗ[F] V) (hy : y ^ p = 1) (W : Submodule
     | zero => intro v hv; simpa using hv
     | succ k ih =>
       intro v hv
-      rw [pow_succ, LinearEquiv.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp]
       exact ih _ (hW v hv)
   have hinv : ∀ v ∈ W, y⁻¹ v ∈ W := by
     intro v hv
@@ -251,7 +251,7 @@ theorem isCyclic_of_isPGroup_ppd (hn : Module.finrank F V = n) (hn0 : 0 < n)
       rcases hsimple (LinearMap.ker (a : V →ₗ[F] V)) (fun v hv => by
         rw [LinearMap.mem_ker] at hv ⊢
         have h3 := congrArg (fun m : V →ₗ[F] V => m v) hya
-        simp only [Module.End.mul_apply] at h3
+        simp only [mul_apply_eq_comp] at h3
         show (a : V →ₗ[F] V) (y v) = 0
         exact h3.symm.trans (by rw [hv, map_zero])) with h | h
       · exact h

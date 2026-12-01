@@ -82,7 +82,7 @@ theorem commutes_of_exact (h : TypeRFam r Φ) {L M : Subgroup X} (hL : L ∈ Φ)
     have hLM2 : IsPGroup 2 ↥(L ⊓ M) := hL2.to_le inf_le_left
     obtain ⟨k, hk⟩ := hLM2.exists_card_eq
     have hval : padicValNat 2 (Nat.card ↥(L ⊓ M)) = k := by
-      rw [hk, padicValNat.prime_pow]
+      rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     rcases Nat.lt_or_ge k 1 with hk0 | hk1
     · have hk0' : k = 0 := by omega
       rw [hk0', pow_zero] at hk

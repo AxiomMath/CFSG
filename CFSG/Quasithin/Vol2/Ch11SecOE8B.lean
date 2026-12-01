@@ -29,10 +29,9 @@ theorem smul_single (A : SL(3, F)) (j : Fin 3) :
 omit [Finite F] [CharP F 2] in
 theorem entry_of_mem_elation {k : Fin 3} {A : SL(3, F)} (hA : A ∈ elationSubgroup (pt F k)) :
     (∀ i j, i ≠ k → A i j = if i = j then 1 else 0) ∧ ∀ i, A i k = if i = k then 1 else 0 := by
-  have hv : (Pi.single k 1 : Fin 3 → F) ≠ 0 := Pi.single_ne_zero_iff.mpr one_ne_zero
   rw [elationSubgroup_eq_lineStab (finrank_pt k)] at hA
   have h1 := (Matrix.SpecialLinearGroup.mem_lineStab_iff A (pt F k)).mp hA
-  have h2 := Matrix.SpecialLinearGroup.lineStab_fix_of_span _ hv A hA
+  have h2 := Matrix.SpecialLinearGroup.lineStab_fix_of_span _ A hA
   refine ⟨fun i j hik => ?_, fun i => ?_⟩
   · obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (h1 (Pi.single j 1))
     have h := congrFun hc i

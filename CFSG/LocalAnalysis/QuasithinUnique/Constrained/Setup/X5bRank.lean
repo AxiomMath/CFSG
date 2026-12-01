@@ -29,7 +29,7 @@ def annIdeal {F V : Type*} [Field F] [AddCommGroup V] [Module F V] (T : Module.E
     intro c x hx
     change aeval T x w = 0 at hx
     change aeval T (c • x) w = 0
-    rw [smul_eq_mul, map_mul, Module.End.mul_apply, hx, map_zero]
+    rw [smul_eq_mul, map_mul, mul_apply_eq_comp, hx, map_zero]
 
 theorem mem_annIdeal {F V : Type*} [Field F] [AddCommGroup V] [Module F V] (T : Module.End F V)
     (w : V) (p : F[X]) : p ∈ annIdeal T w ↔ aeval T p w = 0 := Iff.rfl
@@ -43,7 +43,7 @@ theorem exists_irreducible_factor_annihilating {F V : Type*} [Field F] [AddCommG
   have hPI : P ∈ annIdeal T w := h
   have hI1 : (1 : F[X]) ∉ annIdeal T w := by
     intro h1
-    rw [mem_annIdeal, map_one, Module.End.one_apply] at h1
+    rw [mem_annIdeal, map_one, one_apply_eq_self] at h1
     exact hw h1
   have hμP : μ ∣ P := by
     have : P ∈ Ideal.span {μ} := by
@@ -87,13 +87,13 @@ theorem exists_irreducible_factor_annihilating {F V : Type*} [Field F] [AddCommG
   have hgI : g ∈ annIdeal T w' := by
     rw [mem_annIdeal, hw']
     have : aeval T g (aeval T μ' w) = aeval T (g * μ') w := by
-      rw [map_mul, Module.End.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
     rw [this, ← hμ']
     exact hμI
   have hI'1 : annIdeal T w' ≠ ⊤ := by
     intro htop
     have : (1 : F[X]) ∈ annIdeal T w' := htop ▸ Submodule.mem_top
-    rw [mem_annIdeal, map_one, Module.End.one_apply] at this
+    rw [mem_annIdeal, map_one, one_apply_eq_self] at this
     exact hw'0 this
   have hmax := PrincipalIdealRing.isMaximal_of_irreducible hg
   have hle : (F[X] ∙ g) ≤ annIdeal T w' := by
@@ -117,7 +117,7 @@ theorem exists_family_distinct_mod_fixed {V : Type*} [AddCommGroup V] [Module (Z
   obtain ⟨w₀, hw₀⟩ : ∃ w₀ : V, T w₀ ≠ w₀ := by
     by_contra hcon
     push Not at hcon
-    exact hT1 (LinearMap.ext fun w => by rw [Module.End.one_apply]; exact hcon w)
+    exact hT1 (LinearMap.ext fun w => by rw [one_apply_eq_self]; exact hcon w)
   set P : (ZMod 2)[X] := cyclotomic ℓ (ZMod 2) with hP
   have hP0 : P ≠ 0 := cyclotomic_ne_zero ℓ (ZMod 2)
   have hP1 : P.eval 1 ≠ 0 := by
@@ -129,7 +129,7 @@ theorem exists_family_distinct_mod_fixed {V : Type*} [AddCommGroup V] [Module (Z
   have hw₁ : T w₀ - w₀ ≠ 0 := sub_ne_zero.mpr hw₀
   have hPw₁ : aeval T P (T w₀ - w₀) = 0 := by
     have h2 : (T w₀ - w₀) = aeval T (X - 1 : (ZMod 2)[X]) w₀ := by simp
-    rw [h2, ← Module.End.mul_apply, ← map_mul, hP, cyclotomic_prime_mul_X_sub_one]
+    rw [h2, ← mul_apply_eq_comp, ← map_mul, hP, cyclotomic_prime_mul_X_sub_one]
     simp [map_sub, hT]
   obtain ⟨g, hg, hgP, w, hw0, hann⟩ := exists_irreducible_factor_annihilating T hP0 hw₁ hPw₁
   have hdeg : g.natDegree = orderOf (2 : ZMod ℓ) := by
@@ -145,9 +145,9 @@ theorem exists_family_distinct_mod_fixed {V : Type*} [AddCommGroup V] [Module (Z
     simp [map_sub, LinearMap.sub_apply]
   rw [hd] at h
   have h1 : aeval T ((X - 1) * (r.1 - s.1)) w = 0 := by
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
     generalize aeval T (r.1 - s.1) w = u at h ⊢
-    rw [map_sub, aeval_X, map_one, LinearMap.sub_apply, Module.End.one_apply, h, sub_self]
+    rw [map_sub, aeval_X, map_one, LinearMap.sub_apply, one_apply_eq_self, h, sub_self]
   have hdvd : g ∣ (X - 1) * (r.1 - s.1) := (hann _).mp h1
   rcases hg.prime.dvd_or_dvd hdvd with h2 | h2
   · exfalso
@@ -220,7 +220,7 @@ theorem two_pow_orderOf_le_index_fixV {W : Type*} [CommGroup W] [Finite W]
     | zero => intro w; simp
     | succ n ih =>
       intro w
-      rw [pow_succ, Module.End.mul_apply, hTapp, ih, pow_succ, MulAut.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp, hTapp, ih, pow_succ, MulAut.mul_apply]
   have hT : T ^ ℓ = 1 := by
     ext x
     obtain ⟨w, rfl⟩ := Additive.ofMul.surjective x

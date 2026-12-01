@@ -206,7 +206,7 @@ theorem mem_normalizer_of_commute {e : S11} (he : e ∈ Eu) (he1 : e ≠ 1) {g :
     rw [hC, Subgroup.mem_centralizer_singleton_iff]
     exact hg
   have hmem : (⟨g, hgC⟩ : C) * ⟨e', hEC he'⟩ * (⟨g, hgC⟩ : C)⁻¹ ∈ Eu.subgroupOf C :=
-    Subgroup.Normal.conj_mem inferInstance _ (Subgroup.mem_subgroupOf.2 he') _
+    Subgroup.Normal.conj_mem (H := Eu.subgroupOf C) _ (Subgroup.mem_subgroupOf.2 he') _
   exact Subgroup.mem_subgroupOf.1 hmem
 
 theorem absKN_m11 (P : Prop) : AbsKN S11 3 Eu P := by

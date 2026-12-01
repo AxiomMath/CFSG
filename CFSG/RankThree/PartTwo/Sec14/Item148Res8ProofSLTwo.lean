@@ -169,7 +169,7 @@ theorem mem_of_pow_eq_self [Finite K] (F₀ : Subfield K) {q : ℕ} (hq : Nat.ca
   have := Fintype.ofFinite F₀
   by_contra hxF
   set P : Polynomial K := Polynomial.X ^ q - Polynomial.X with hP
-  have hP0 : P ≠ 0 := FiniteField.X_pow_card_sub_X_ne_zero K hq1
+  have hP0 : P ≠ 0 := Polynomial.X_pow_sub_X_ne_zero (R := K) hq1
   have hroot : ∀ y : K, y ^ q = y → y ∈ P.roots.toFinset := by
     intro y hy
     rw [Multiset.mem_toFinset, Polynomial.mem_roots hP0, hP, Polynomial.IsRoot,
@@ -195,7 +195,7 @@ theorem mem_of_pow_eq_self [Finite K] (F₀ : Subfield K) {q : ℕ} (hq : Nat.ca
   have h1 := Finset.card_le_card hSsub
   have h2 := Multiset.toFinset_card_le P.roots
   have h3 := Polynomial.card_roots' P
-  have h4 : P.natDegree = q := FiniteField.X_pow_card_sub_X_natDegree_eq K hq1
+  have h4 : P.natDegree = q := Polynomial.natDegree_X_pow_sub_X (R := K) hq1
   omega
 
 theorem two_pow_mul_odd_inj {a b c d : ℕ} (hb : Odd b) (hd : Odd d)

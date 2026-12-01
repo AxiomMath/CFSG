@@ -14,19 +14,19 @@ open Subgroup CFSG.RankThree.Literature.FSmith
 
 variable {C C' : Type} [Group C] [Group C'] [Finite C] [Finite C'] {Q : Subgroup C}
   {Q' : Subgroup C'} [hQn : Q.Normal] [hQn' : Q'.Normal]
-  [Module (ZMod 2) (Additive (Abelianization Q))] [Module (ZMod 2) (Additive (Abelianization Q'))]
+  [Module (ZMod 2) (Additive (Group.Abelianization Q))] [Module (ZMod 2) (Additive (Group.Abelianization Q'))]
 
 theorem AschbacherHyp.exists_isometry (hC : AschbacherHyp C Q) (hC' : AschbacherHyp C' Q')
     (α : ↥(commutator C) ≃* ↥(commutator C')) :
-    ∃ a : Additive (Abelianization Q) ≃ₗ[ZMod 2] Additive (Abelianization Q'),
+    ∃ a : Additive (Group.Abelianization Q) ≃ₗ[ZMod 2] Additive (Group.Abelianization Q'),
       (∀ v, extraspecialQuadForm hC'.plus.isExtraspecialPGroup (a v) =
         extraspecialQuadForm hC.plus.isExtraspecialPGroup v) ∧
-      (∀ (l : ↥(commutator C)) (v : Additive (Abelianization Q)),
+      (∀ (l : ↥(commutator C)) (v : Additive (Group.Abelianization Q)),
         a (conjLinEquiv hQn (l : C) v) =
           conjLinEquiv hQn' ((α l : ↥(commutator C')) : C') (a v)) ∧
       (∀ (l : ↥(commutator C)) (hl : (l : C) ∈ Q),
-        a (Additive.ofMul (Abelianization.of (⟨(l : C), hl⟩ : Q))) =
-          Additive.ofMul (Abelianization.of
+        a (Additive.ofMul (Group.Abelianization.of (⟨(l : C), hl⟩ : Q))) =
+          Additive.ofMul (Group.Abelianization.of
             (⟨((α l : ↥(commutator C')) : C'), hC.map_mem_of_mem hC' α hl⟩ : Q'))) := by
   let f : Q →* Q' :=
     { toFun := fun x => ⟨(α ⟨x, hC.le_commutator x.2⟩ : C'),
@@ -79,12 +79,12 @@ theorem AschbacherHyp.exists_isometry (hC : AschbacherHyp C Q) (hC' : Aschbacher
     apply Subtype.ext
     show (α ⟨(l : C), hC.le_commutator hl⟩ : C') = (α l : C')
     rw [show (⟨(l : C), hC.le_commutator hl⟩ : ↥(commutator C)) = l from Subtype.ext rfl]
-  let aAdd : Additive (Abelianization Q) ≃+ Additive (Abelianization Q') :=
+  let aAdd : Additive (Group.Abelianization Q) ≃+ Additive (Group.Abelianization Q') :=
     (MulEquiv.abelianizationCongr φ).toAdditive
-  let a : Additive (Abelianization Q) ≃ₗ[ZMod 2] Additive (Abelianization Q') :=
+  let a : Additive (Group.Abelianization Q) ≃ₗ[ZMod 2] Additive (Group.Abelianization Q') :=
     aAdd.toLinearEquiv fun c v => ZMod.map_smul aAdd c v
-  have a_of : ∀ x : Q, a (Additive.ofMul (Abelianization.of x)) =
-      Additive.ofMul (Abelianization.of (φ x)) := fun _ => rfl
+  have a_of : ∀ x : Q, a (Additive.ofMul (Group.Abelianization.of x)) =
+      Additive.ofMul (Group.Abelianization.of (φ x)) := fun _ => rfl
   refine ⟨a, ?_, ?_, ?_⟩
   · intro v
     obtain ⟨x, rfl⟩ := exists_ofMul_of v

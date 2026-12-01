@@ -278,7 +278,7 @@ theorem exists_odd_mem_dK (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Th
         rw [← Subgroup.orderOf_coe, hx1, orderOf_one]
       rw [this] at hx
       exact hqp.one_lt.ne hx
-    · exact h1 hx1 hodd
+    · exact absurd (h1 hx1) (Nat.not_even_iff_odd.mpr hodd)
   have hDO : dK T V ≤ pCoreOf 2 (mK T V) :=
     le_pCoreOf_of_le_normalizer 2 (fun d hd => hd.1) mK_le_normalizer_dK hp
   have hDT : dK T V ≤ T :=

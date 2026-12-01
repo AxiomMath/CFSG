@@ -139,7 +139,7 @@ theorem exists_cyclic_basis [Finite V] (hV : Nat.card V = 2 ^ 11) (C Y : Module.
   let S : ℕ → Submodule (ZMod 2) V := fun d =>
     Submodule.span (ZMod 2) (Set.range fun j : Fin d => seq j)
   have hseq_succ : ∀ n, seq (n + 1) = C (seq n) := by
-    intro n; simp [seq, pow_succ', Module.End.mul_apply]
+    intro n; simp [seq, pow_succ']
   have hnot : ∀ d ≤ 10, seq d ∉ S d := by
     intro d hd hmem
     have hd0 : d ≠ 0 := by

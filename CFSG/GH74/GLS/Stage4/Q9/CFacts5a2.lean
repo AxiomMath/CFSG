@@ -21,12 +21,14 @@ theorem card_inf_centralizer_of_mulEquiv {G H : Type*} [Group G] [Group H] {K : 
     Nat.card ↥(K ⊓ centralizer ({x} : Set G)) = Nat.card ↥(centralizer ({ψ ⟨x, hx⟩} : Set H)) := by
   refine Nat.card_congr ?_
   refine
-    { toFun := fun g => ⟨ψ ⟨g.1, g.2.1⟩, ?_⟩
+    { toFun := fun g => ⟨ψ ⟨g.1, (Subgroup.mem_inf.mp g.2).1⟩, ?_⟩
       invFun := fun h => ⟨((ψ.symm h : K) : G), (ψ.symm h).2, ?_⟩
       left_inv := fun g => ?_
       right_inv := fun h => ?_ }
-  · have hg := mem_centralizer_singleton_iff.mp g.2.2
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+  · have hg := (mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp g.2).2).eq
+    rw [mem_centralizer_singleton_iff]
+    unfold Commute SemiconjBy
+    rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext hg
   · have hh := mem_centralizer_singleton_iff.mp h.2
@@ -203,9 +205,10 @@ theorem oddC_x5
     rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, hx5]
   have hN : ψ₁ ⟨m, hm₁⟩ ∈ centralizer ({ψ₁ ⟨x, hx⟩} : Set SL2) := by
     refine mem_centralizer_singleton_iff.mpr ?_
+    unfold Commute SemiconjBy
     rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (mem_centralizer_singleton_iff.mp hmx)
+    exact Subtype.ext (mem_centralizer_singleton_iff.mp hmx).eq
   have hNodd : Odd (orderOf (ψ₁ ⟨m, hm₁⟩)) := by
     rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk]
     exact hmodd

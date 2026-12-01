@@ -46,7 +46,7 @@ theorem ggTCJEnnolaKnown_of_simple
       rw [ha, hb]⟩
     have : Subsingleton J := ⟨fun a b =>
       Subtype.ext (Subsingleton.elim (a : L') (b : L'))⟩
-    have : Subsingleton (J ⧸ Subgroup.center J) := inferInstance
+    have : Subsingleton (J ⧸ Subgroup.center J) := Quot.Subsingleton
     have : Nontrivial (J ⧸ Subgroup.center J) := hJ.2.2.2.toNontrivial
     obtain ⟨a, b, hab⟩ := exists_pair_ne (J ⧸ Subgroup.center J)
     exact hab (Subsingleton.elim a b)

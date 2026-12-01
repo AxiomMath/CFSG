@@ -231,7 +231,7 @@ theorem eq_one_of_mem_center_of_mul_self_eq_one {Q : GL (Fin (m + 1)) F} (hQ : I
     exact this
   have h00 : Z 0 0 * Z 0 0 = 1 := by
     have h4 := congrFun (congrFun hZZ 0) 0
-    rw [mul_apply, Finset.sum_eq_single 0 (fun k _ hk => by rw [hoff k 0 hk, zero_mul])
+    rw [Matrix.mul_apply, Finset.sum_eq_single 0 (fun k _ hk => by rw [hoff k 0 hk, zero_mul])
       (fun h => absurd (Finset.mem_univ 0) h), one_apply_eq] at h4
     exact h4
   have h0 : Z 0 0 = 1 := by

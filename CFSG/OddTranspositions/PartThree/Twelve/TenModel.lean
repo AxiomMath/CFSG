@@ -22,12 +22,12 @@ structure IsSpQuadForm (Q : (Fin k ⊕ Fin k → F) → F) : Prop where
 
 def spOrthSubgroup (Q : (Fin k ⊕ Fin k → F) → F) : Subgroup (StatedSp k F) where
   carrier := {g | ∀ x, Q (spEnd g x) = Q x}
-  mul_mem' {a b} ha hb x := by rw [spEnd_mul, Module.End.mul_apply, ha, hb]
-  one_mem' x := by rw [spEnd_one, Module.End.one_apply]
+  mul_mem' {a b} ha hb x := by rw [spEnd_mul, mul_apply_eq_comp, ha, hb]
+  one_mem' x := by rw [spEnd_one, one_apply_eq_self]
   inv_mem' {a} ha x := by
     have h := ha (spEnd a⁻¹ x)
-    rw [← Module.End.mul_apply, ← spEnd_mul, mul_inv_cancel, spEnd_one,
-      Module.End.one_apply] at h
+    rw [← mul_apply_eq_comp, ← spEnd_mul, mul_inv_cancel, spEnd_one,
+      one_apply_eq_self] at h
     exact h.symm
 
 theorem mem_spOrthSubgroup {Q : (Fin k ⊕ Fin k → F) → F} {g : StatedSp k F} :
@@ -144,7 +144,7 @@ theorem normalizer_spOrthSubgroup [Finite F] [CharP F 2] (hF : 2 < Nat.card F) :
   rw [conj_spTransvection] at h1
   have hgv0 : spEnd g v ≠ 0 := fun h => hv0 (by
     have := congrArg (spEnd g⁻¹) h
-    rwa [← Module.End.mul_apply, ← spEnd_mul, inv_mul_cancel, spEnd_one, Module.End.one_apply,
+    rwa [← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one, one_apply_eq_self,
       map_zero] at this)
   rw [hQ.spTransvection_mem_iff hgv0] at h1
   linear_combination h1 - h2

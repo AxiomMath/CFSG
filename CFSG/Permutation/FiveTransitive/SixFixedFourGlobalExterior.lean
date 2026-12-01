@@ -35,13 +35,12 @@ theorem exists_fixed_exterior
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
   let f : Function.End F := (rho g).toFun
-  have hf : f ^ 5 = 1 := by
+  have hf : f^[5] = id := by
     funext x
     change (rho g ^ 5) x = x
     rw [← map_pow,hg,map_one]
     rfl
-  have hm := Equiv.Perm.card_fixedPoints_modEq (f := f) (p := 5) (n := 1)
-    (by simpa only [pow_one] using hf)
+  have hm := Equiv.Perm.card_fixedPoints_modEq (f := f) (p := 5) (n := 1) hf
   change Fintype.card F % 5 = Fintype.card (Function.fixedPoints (rho g)) % 5 at hm
   rw [← Nat.card_eq_fintype_card,← Nat.card_eq_fintype_card,Nat.card_congr E,hglobal] at hm
   change Nat.card F = 6 at hF

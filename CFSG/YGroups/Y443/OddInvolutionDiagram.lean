@@ -63,20 +63,20 @@ theorem pair_mem_commutator (Γ : SimpleGraph I) (t : I → G) (hΓ : Γ.Connect
     (hsq : ∀ i, t i * t i = 1)
     (hodd : ∀ i j, Γ.Adj i j → ∃ m : ℕ, Odd m ∧ (t i * t j) ^ m = 1) (i j : I) :
     t i * t j ∈ commutator G := by
-  have hadj : ∀ i j, Γ.Adj i j → Abelianization.of (t i) = Abelianization.of (t j) := by
+  have hadj : ∀ i j, Γ.Adj i j → Group.Abelianization.of (t i) = Group.Abelianization.of (t j) := by
     intro i j hij
     obtain ⟨m, hm, hmij⟩ := hodd i j hij
     refine eq_of_pow_odd ?_ ?_ hm ?_
     · rw [← map_mul, hsq, map_one]
     · rw [← map_mul, hsq, map_one]
     · rw [← map_mul, ← map_pow, hmij, map_one]
-  have hall : ∀ i j, Abelianization.of (t i) = Abelianization.of (t j) := by
+  have hall : ∀ i j, Group.Abelianization.of (t i) = Group.Abelianization.of (t j) := by
     intro i j
     have h := (SimpleGraph.reachable_iff_reflTransGen i j).1 (hΓ.preconnected i j)
     induction h with
     | refl => rfl
     | tail _ hb ih => exact ih.trans (hadj _ _ hb)
-  rw [← Abelianization.ker_of, MonoidHom.mem_ker, map_mul, hall i j, ← map_mul, hsq, map_one]
+  rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker, map_mul, hall i j, ← map_mul, hsq, map_one]
 
 def edgeNormalClosure (Γ : SimpleGraph I) (t : I → G) : Subgroup G :=
   Subgroup.normalClosure {x | ∃ i j, Γ.Adj i j ∧ x = t i * t j}

@@ -114,7 +114,7 @@ private theorem detSpinorNorm_sec4IT_single (hQ : Q.Nondegenerate) (fr : Sec4IFr
   rw [sec4IT_single_eq_reflection fr i, detSpinorNorm_reflectionOrthogonal]
   have hunit : unitOfInvertible (Q (fr.b i)) = (-1 : (ZMod 3)ˣ) :=
     Units.ext (by rw [val_unitOfInvertible, fr.neg i]; rfl)
-  rw [hunit, squareClassHom_apply]
+  rw [hunit, squareClassHom_apply, sec4INegClass, squareClass_def]
   rfl
 
 private lemma sum_sec4IEvec_eq (s : Finset (Fin 7)) :
@@ -212,6 +212,7 @@ private theorem detSpinorNorm_sec4IP_swap (hQ : Q.Nondegenerate) (fr : Sec4IFram
   have hunit : unitOfInvertible (Q (fr.b a - fr.b b)) = 1 :=
     Units.ext (by rw [val_unitOfInvertible, sec4IQ_sub fr hab]; rfl)
   rw [hunit, map_one]
+  rfl
 
 private theorem detSpinorNorm_sec4IP (hQ : Q.Nondegenerate) (fr : Sec4IFrame Q)
     (σ : Equiv.Perm (Fin 7)) :

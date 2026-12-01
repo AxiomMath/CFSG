@@ -45,7 +45,7 @@ theorem ncard_shellIn_mul_simple {x : C} (hx : x ∈ R) {w : W} {j : ι} (hj : j
     have hbz := hB.dist_eq_simple_of_eq_simple hb hd hz hj hbd hzd hne
     have h := (hB.mul_simple x hx b hb z hz j hj hbz).2 (by rw [hbw]; exact hw)
     rw [hzw, hbw] at h
-    exact cs.simple_ne_one j (left_eq_mul.mp h)
+    exact CFSG.LieType.Chevalley.CosetBuilding.simple_ne_one (cs := cs) j (left_eq_mul.mp h)
   have hback : ∀ d : ↥{d | d ∈ R ∧ δ x d = w * cs.simple j}, δ (φ d) d.1 = cs.simple j :=
     fun d => hB.symm_of_eq_simple d.2.1 (hφR d) hj (hφ1 d)
   let e : ↥{d | d ∈ R ∧ δ x d = w * cs.simple j} ≃
@@ -151,7 +151,7 @@ theorem finite_ncard_residue_of_isResidueBuilding [Finite W] {J : Set ι} {x : C
     · rintro ⟨hz, h⟩
       refine ⟨mem_residue_singleton.mpr ((hadj y hy z hz j hj).mpr (Or.inr h)), fun hzy => ?_⟩
       rw [hzy, hB.eq_one_self hy] at h
-      exact cs.simple_ne_one j h.symm
+      exact CFSG.LieType.Chevalley.CosetBuilding.simple_ne_one (cs := cs) j h.symm
     · rintro ⟨hz, hne⟩
       have hzR := hsub hz
       refine ⟨hzR, ?_⟩

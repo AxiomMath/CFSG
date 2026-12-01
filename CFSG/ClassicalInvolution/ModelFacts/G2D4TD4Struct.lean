@@ -321,8 +321,8 @@ theorem mem_SProd_of_centralizes (hK : (-1 : Kˣ) ≠ 1)
   set S := (SProd σ hσ).map (twistedIncl σ) with hS
   have hga : twistedIncl σ x ∈
       Subgroup.centralizer ({rootDiagUnit d4 (aLongTD4 K)} : Set (ModGL d4 K)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← twistedIncl_slLong_neg_one hσ, ← map_mul,
-      ← map_mul, hx]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← twistedIncl_slLong_neg_one hσ,
+      ← map_mul, ← map_mul, hx]
   have key : twistedIncl σ x ∈ S := by
     refine mem_of_centralizes_aux_gen' hσ (aLongTD4 K) S ?_ (psi_long_closed hK)
       (psi_long_rho hK) ?_ ?_ hC₀ (hgF x) hga

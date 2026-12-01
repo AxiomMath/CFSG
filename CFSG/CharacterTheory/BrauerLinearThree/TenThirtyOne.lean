@@ -181,6 +181,7 @@ theorem false_of_field_card_thirtyone
   obtain ⟨F', hF', hF'fin, A', ρ', hdata⟩ := actual_simple_layer_matrix_data n hn S fS hG t ht2
     hnonab hcentral hnc p f hp hpodd hf hmodel
   have hqM : 2 ^ padicValNat 2 (Nat.card F ^ 2 - 1) = modulus n := by
+    rw [Nat.padicValNat_def]
     have h := hdata.two_part
     rw [hdata.field_card, Nat.factorization_def _ Nat.prime_two] at h
     rw [hFcard, h]
@@ -192,9 +193,10 @@ theorem false_of_field_card_thirtyone
   have he : (if Nat.card F % 4 = 1 then (1 : ℤ) else -1) = -1 := by rw [hFq]; norm_num
   have hM : modulus n = 64 := by
     have h := hqM
+    rw [Nat.padicValNat_def] at h
     rw [hFq, modulus, show (31 ^ 2 - 1 : ℕ) = 2 ^ 6 * 15 by norm_num,
-      padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd (by norm_num)] at h
+      Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd (by norm_num)] at h
     rw [modulus, ← h]
     norm_num
   have hc₁' : (128 : ℤ) ∣ (Module.finrank ℂ (basis.representation χ₁).vector : ℤ) - 33 * δ₁ := by

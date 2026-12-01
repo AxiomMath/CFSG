@@ -120,7 +120,7 @@ theorem qtwoDB43_factor_through_ext {Q : QuadraticForm (ZMod 2) V}
       map_mul' := by
         intro γ δ
         refine LinearEquiv.ext fun w => Subtype.ext ?_
-        simp [CFSG.LinearAlgebra.restrictEquiv_apply, map_mul, LinearEquiv.mul_apply] }
+        simp [CFSG.LinearAlgebra.restrictEquiv_apply, map_mul] }
   have hρ'coe : ∀ (γ : Γ) (w : W), ((ρ' γ) w : V) = ρ γ w := by
     intro γ w
     change (CFSG.LinearAlgebra.restrictEquiv (hPres γ) w : V) = ρ γ w

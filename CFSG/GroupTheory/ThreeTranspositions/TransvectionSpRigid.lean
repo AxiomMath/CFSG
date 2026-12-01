@@ -249,7 +249,7 @@ theorem exists_separating_of_model {π : W →* K} (hker : π.ker ≤ Subgroup.c
     (hodd : Odd (Nat.card π.ker)) {D : Set W} (hself : ∀ x ∈ D, x * x = 1)
     (h3 : ∀ x ∈ D, ∀ y ∈ D, orderOf (x * y) ∈ ({1, 2, 3} : Set ℕ))
     (halt : ∀ x, b x x = 0) (hnd : ∀ x, (∀ y, b x y = 0) → x = 0)
-    (Φ : K ≃* TauCeti.BilinForm.isometryGroup b)
+    (Φ : K ≃* LinearMap.BilinForm.isometryGroup b)
     (hΦ : ∀ g, g ∈ π '' D ↔ ∃ v, v ≠ 0 ∧ Φ g = spT (f := b) halt v) :
     ∀ e ∈ D, ∀ e' ∈ D, e ≠ e' → ∃ x ∈ D, x * e ≠ e * x ∧ x * e' = e' * x := by
   have hb : b.IsAlt := halt

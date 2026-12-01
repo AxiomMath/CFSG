@@ -83,7 +83,7 @@ public theorem secondCase_a7_u_inter_m_quotient_card_le_three
       exact Subgroup.mem_centralizer_singleton_iff.mp hyH
     have hycomm : y0 * tM = tM * y0 := Subtype.ext hycent
     apply Subgroup.mem_centralizer_singleton_iff.mpr
-    simpa using congrArg q hycomm
+    exact (commute_iff_eq _ _).mpr (by simpa using congrArg q hycomm)
   have hAmbient := secondCase_a7_ambient_quotient_model hmin c w d hA7 hmodel
   let eQ : (M ⧸ O) ≃* alternatingGroup (Fin 7) := hAmbient.some
   let Y7 : Subgroup (alternatingGroup (Fin 7)) := Ybar.map eQ.toMonoidHom
@@ -106,7 +106,7 @@ public theorem secondCase_a7_u_inter_m_quotient_card_le_three
     have hycomm : y0 * q tM = q tM * y0 :=
       Subgroup.mem_centralizer_singleton_iff.mp (hYbarcent hy0)
     apply Subgroup.mem_centralizer_singleton_iff.mpr
-    simpa [t7] using congrArg eQ hycomm
+    exact (commute_iff_eq _ _).mpr (by simpa [t7] using congrArg eQ hycomm)
   have hY7le : Nat.card Y7 ≤ 3 :=
     aSeven_odd_subgroup_centralizing_involution_card_le_three
       hY7odd ht7 hY7cent

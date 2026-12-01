@@ -20,7 +20,7 @@ theorem IsWeight.mul {ρ : G →* End F W} {A : Subgroup G} {χ : A → F} (h : 
     (a b : A) : χ (a * b) = χ a * χ b := by
   obtain ⟨w, hw0, hw⟩ := h
   have h1 : ρ ((a * b : A) : G) w = (χ a * χ b) • w := by
-    rw [Subgroup.coe_mul, map_mul, Module.End.mul_apply, hw b, map_smul, hw a, smul_smul,
+    rw [Subgroup.coe_mul, map_mul, mul_apply_eq_comp, hw b, map_smul, hw a, smul_smul,
       mul_comm]
   have h2 := hw (a * b)
   rw [h1] at h2
@@ -30,7 +30,7 @@ theorem IsWeight.one {ρ : G →* End F W} {A : Subgroup G} {χ : A → F} (h : 
     χ 1 = 1 := by
   obtain ⟨w, hw0, hw⟩ := h
   have := hw 1
-  rw [Subgroup.coe_one, map_one, Module.End.one_apply] at this
+  rw [Subgroup.coe_one, map_one, one_apply_eq_self] at this
   have h3 : (1 - χ 1) • w = 0 := by rw [sub_smul, one_smul, ← this, sub_self]
   rcases smul_eq_zero.mp h3 with h | h
   · exact (sub_eq_zero.mp h).symm
@@ -136,7 +136,7 @@ theorem card_le_of_abelian_mod_scalars {s : ℕ} (hs : 0 < s)
     refine ⟨c, fun ψ => ?_⟩
     obtain ⟨w, hw0, hw⟩ := ψ.2
     have h1 := hw g
-    rw [hc, LinearMap.smul_apply, Module.End.one_apply] at h1
+    rw [hc, LinearMap.smul_apply, one_apply_eq_self] at h1
     exact (smul_left_injective F hw0 h1).symm
   have hkey : ∀ a b : A, Θ a = Θ b ↔ (a⁻¹ * b : A) ∈ Zs' := by
     intro a b

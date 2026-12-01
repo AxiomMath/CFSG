@@ -113,7 +113,7 @@ theorem HasMatOn.mul
     (hA : HasMatOn R lab A M) (hB : HasMatOn R lab B N) : HasMatOn R lab (A * B) (M * N) := by
   intro b
   have hA' : ∀ c, A (Finsupp.single (lab c) 1) = ∑ a, M a c • Finsupp.single (lab a) 1 := hA
-  rw [Module.End.mul_apply, hB b, map_sum]
+  rw [mul_apply_eq_comp, hB b, map_sum]
   simp only [map_smul, hA', Finset.smul_sum, smul_smul, Matrix.mul_apply, Finset.sum_smul]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun c _ => by rw [mul_comm]

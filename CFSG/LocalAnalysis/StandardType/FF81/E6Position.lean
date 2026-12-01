@@ -320,8 +320,8 @@ theorem centralizer_inf_eq_of_e6Position {G : Type} [Group G] {Y L : Subgroup G}
     · rw [← hL]
       rintro _ ⟨y, hy, rfl⟩
       refine ⟨Subgroup.mem_centralizer_singleton_iff.2 ?_, hrange ▸ ⟨y, rfl⟩⟩
-      rw [← hz, ← map_mul, ← map_mul,
-        Subgroup.mem_centralizer_singleton_iff.1 (lE_le_centralizer_zE hy)]
+      rw [← hz]
+      exact (Subgroup.mem_centralizer_singleton_iff.1 (lE_le_centralizer_zE hy)).map φ
 
 theorem exists_e6Position_of_yData {G : Type} [Group G] [Finite G] {n : ℕ} {b t : G}
     {L : Subgroup G} {K : ℕ → Subgroup G} (hA : HypA G n b L) (hU : Upstream n b L K t)

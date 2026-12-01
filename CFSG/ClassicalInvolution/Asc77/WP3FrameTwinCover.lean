@@ -448,8 +448,8 @@ theorem cover_twin [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a)
       L ≤ Subgroup.centralizer ({b} : Set G) → L ≤ Subgroup.centralizer ({a * b} : Set G) := by
     intro L a b ha hb y hy
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp (ha hy)
-    have h2 := Subgroup.mem_centralizer_singleton_iff.mp (hb hy)
-    rw [Subgroup.mem_centralizer_singleton_iff, ← mul_assoc, h1, mul_assoc, h2, mul_assoc]
+    have h2 : Commute y b := Subgroup.mem_centralizer_singleton_iff.mp (hb hy)
+    exact Subgroup.mem_centralizer_singleton_iff.mpr (h1.mul_right h2)
   have hJx : J ∈ centMembers (𝒞 K) (z * t) :=
     ⟨cfg.hJ.1, hcent cfg.hJ.2 (le_centralizer_of_isClassicalMember cfg.hJt)⟩
   have hsx : s ∈ Subgroup.centralizer ({z * t} : Set G) := by

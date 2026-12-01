@@ -61,8 +61,8 @@ theorem alphaOf_klein_of_twist (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
     have h1 : ∀ t, w (fr.La a t) = fr.La a (w t) := fun t =>
       (congrArg (fun m : V ≃ₗ[F] V => m t) (hwLa a)).symm
     have hLaa : ∀ t, fr.La a (fr.La a t) = fr.La (-1) t := fun t => by
-      rw [← LinearEquiv.mul_apply, ← map_mul, haa]
-    simp only [hAdef, LinearEquiv.mul_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, haa]
+    simp only [hAdef, mul_apply_eq_comp]
     rw [h1, hLaa, hww, map_neg, hLL]
   have hAz : A * fr.La (-1) = fr.La (-1) * A := by
     calc A * fr.La (-1) = fr.La a * (w * fr.La (-1)) := by rw [hAdef, mul_assoc]

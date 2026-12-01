@@ -34,7 +34,7 @@ theorem e6FourP_natDegree : e6FourP.natDegree = 3 := by
   compute_degree!
 
 theorem e6FourP_coeff_zero : e6FourP.coeff 0 = -1 := by
-  simp [e6FourP, Polynomial.coeff_sub, Polynomial.coeff_add, Polynomial.coeff_X_pow]
+  simp [e6FourP, Polynomial.coeff_X_pow]
 
 theorem e6FourP_eval (q : ℤ) : e6FourP.eval q = q ^ 3 - q ^ 2 + q - 1 := by
   simp [e6FourP]

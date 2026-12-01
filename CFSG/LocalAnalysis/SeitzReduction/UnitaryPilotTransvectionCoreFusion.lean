@@ -37,7 +37,8 @@ theorem not_isUnitaryTransvection_conj (hset : SeitzSetting G L) (e : L ≃* uni
     exact (e.symm x).2
   · rintro _ ⟨x, hx, rfl⟩
     have h1 := mem_centralizer_singleton_iff.1 (perfectCore_le _ hx)
-    rw [mem_centralizer_singleton_iff, ← hφw, ← map_mul, ← map_mul, h1]
+    rw [mem_centralizer_singleton_iff, ← hφw]
+    exact h1.map φ
 
 theorem not_forall_commute_sylow_conj (hset : SeitzSetting G L) (e : L ≃* unitaryPSU h n)
     (hn : 6 ≤ n) {t : G} (htC : t ∈ centralizer (L : Set G)) (ht : orderOf t = 2) :

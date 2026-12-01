@@ -129,9 +129,8 @@ theorem invLite_of_equiv {F : Type} [Field F] [Finite F] (h2 : (2 : F) ≠ 0) (h
   have hcen : ∀ x : K, x ∈ Subgroup.centralizer ({t} : Set K) ↔
       e x ∈ Subgroup.centralizer ({tInv} : Set (projectiveSL 3 F)) := by
     intro x
-    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, ← ht,
-      ← map_mul, ← map_mul]
-    exact ⟨fun h => by rw [h], fun h => e.injective h⟩
+    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, ← ht]
+    exact (commute_map_iff e.injective).symm
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · exact LocalCores.isQuasisimple_of_mulEquiv (MulEquiv.subgroupMap e.symm blockSub)
       (isQuasisimple_blockSub h4)

@@ -29,8 +29,8 @@ theorem mem_suppPerp {Q : QuadraticForm K V} {W : Submodule K V} {v : V} :
   mul_mem' := by
     rintro g₁ g₂ ⟨hg₁, a₁, ha₁, e₁⟩ ⟨hg₂, a₂, ha₂, e₂⟩
     refine ⟨fun v hv => ?_, a₁ * a₂, mul_mem ha₁ ha₂, fun w => ?_⟩
-    · rw [LinearEquiv.mul_apply, hg₂ v hv, hg₁ v hv]
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← e₂ w, e₁]
+    · rw [mul_apply_eq_comp, hg₂ v hv, hg₁ v hv]
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, ← e₂ w, e₁]
   inv_mem' := by
     rintro g ⟨hg, a, ha, e⟩
     refine ⟨fun v hv => ?_, a⁻¹, inv_mem ha, fun w => ?_⟩

@@ -109,11 +109,11 @@ theorem unitaryTwist_slConjugation {f : ℕ} (h : UnitaryFieldData 2 f K) {σ : 
   apply Subtype.ext
   change antiId K * (((Matrix.SpecialLinearGroup.map σ (slConjugation 6 K P⁻¹ B))⁻¹ :
     SpecialLinearGroup (Fin 6) K) : Matrix (Fin 6) (Fin 6) K)ᵀ * antiId K = _
-  rw [← map_inv, ← map_inv, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+  rw [← map_inv, ← map_inv, Matrix.SpecialLinearGroup.map_apply_coe,
     CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation_matrix,
     CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation_matrix, inv_inv,
     UnitaryPilot.graphFieldSL_apply, Matrix.SpecialLinearGroup.map_apply_coe,
-    RingHom.mapMatrix_apply, Matrix.map_mul, Matrix.map_mul, Matrix.transpose_mul,
+    Matrix.map_mul, Matrix.map_mul, Matrix.transpose_mul,
     Matrix.transpose_mul]
   have hb : (barRingEquiv h).toRingHom = σ := by
     ext c

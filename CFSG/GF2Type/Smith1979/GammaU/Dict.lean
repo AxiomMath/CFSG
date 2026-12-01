@@ -20,7 +20,7 @@ variable {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
   invFun l := φ.trans (l.trans φ.symm)
   left_inv m := LinearEquiv.ext fun v => by simp
   right_inv l := LinearEquiv.ext fun v => by simp
-  map_mul' m₁ m₂ := LinearEquiv.ext fun v => by simp [LinearEquiv.mul_apply]
+  map_mul' m₁ m₂ := LinearEquiv.ext fun v => by simp [mul_apply_eq_comp]
 
 theorem trEquiv_apply (φ : W ≃ₗ[ZMod 2] V12) (m : W ≃ₗ[ZMod 2] W) (v : V12) :
     trEquiv φ m v = φ (m (φ.symm v)) := rfl

@@ -61,7 +61,7 @@ theorem centralizer_not_le_of_dvd_index {B : Subgroup X}
     intro w hw
     rw [show C = Subgroup.centralizer ({y} : Set X) from rfl,
       Subgroup.mem_centralizer_singleton_iff]
-    simpa using congrArg (fun t : ↥(R : Subgroup X) => (t : X))
+    simpa [commute_iff_eq] using congrArg (fun t : ↥(R : Subgroup X) => (t : X))
       (Subgroup.mem_center_iff.mp hycenter (⟨w, hw⟩ : ↥(R : Subgroup X)))
   have hcardR : Nat.card (R : Subgroup X) ∣ r :=
     (Subgroup.card_dvd_of_le (le_inf hRleC le_rfl : R ≤ C ⊓ R)).trans hDdvd_r

@@ -132,9 +132,8 @@ theorem eq_zero_of_mulVec_eq_of_planeStab (hKG : SL3ParabolicAutFact) {F : Type}
   have hdet : ∀ (w : Fin 3 → F) (a : F), w ∈ W → (1 + vecMulVec w (a • fv)).det = 1 := by
     intro w a hw
     have h3 : vecMulVec w (a • fv) =
-        replicateCol Unit w * replicateRow Unit (a • fv) := by
-      ext i j
-      simp [vecMulVec_apply, mul_apply]
+        replicateCol Unit w * replicateRow Unit (a • fv) :=
+      vecMulVec_eq Unit w (a • fv)
     rw [h3, det_one_add_replicateCol_mul_replicateRow (ι := Unit), smul_dotProduct, hfv,
       (hmemW w).mp hw, smul_zero, add_zero]
   have hB : ∀ u ∈ W, (∀ y ∈ Y, (mat y).mulVec u = u) → u = 0 := by

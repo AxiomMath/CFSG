@@ -22,10 +22,10 @@ theorem conjSub_eq_of_normal_subgroup {Inn : Subgroup H} [Inn.Normal] (g : H) :
   rw [mem_conjSub]
   constructor
   · intro h
-    have := Subgroup.Normal.conj_mem inferInstance _ h g
+    have := Subgroup.Normal.conj_mem _ h g
     simpa [mul_assoc] using this
   · intro h
-    have := Subgroup.Normal.conj_mem inferInstance _ h g⁻¹
+    have := Subgroup.Normal.conj_mem _ h g⁻¹
     simpa using this
 
 theorem exists_mem_normalizer_split {T B₀ Inn : Subgroup H} [Inn.Normal] (hTI : T ≤ Inn)
@@ -47,7 +47,7 @@ theorem exists_mem_normalizer_split {T B₀ Inn : Subgroup H} [Inn.Normal] (hTI 
       have h1 : n * (n⁻¹ * y * n) * n⁻¹ ∈ N := N.mul_mem (N.mul_mem hn hb) (N.inv_mem hn)
       simpa [mul_assoc] using h1
     · have hb := hBI hy
-      have h1 := Subgroup.Normal.conj_mem inferInstance _ hb n
+      have h1 := Subgroup.Normal.conj_mem _ hb n
       simpa [mul_assoc] using h1
   set T' : Subgroup ↥N0 := T.subgroupOf N0 with hT'
   set B' : Subgroup ↥N0 := B₀.subgroupOf N0 with hB'

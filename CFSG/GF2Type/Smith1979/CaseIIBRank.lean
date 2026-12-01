@@ -65,7 +65,7 @@ theorem vec_mul (C : Ctx q a E L) {s s' : V ≃ₗ[ZMod 2] V} (hs : s ∈ L) (hs
     C.sub_A s hs _ (mem_Asp.mp (X.sub_b_mem_A C hs'))
   have h : (s * s') X.b - X.b = (s X.b - X.b) + (s' X.b - X.b) +
       (s (s' X.b - X.b) - (s' X.b - X.b)) := by
-    simp only [LinearEquiv.mul_apply, map_sub]
+    simp only [mul_apply_eq_comp, map_sub]
     abel
   rw [vec, h, map_add, map_add, X.P_E _ hE, add_zero]
   rfl
@@ -186,7 +186,7 @@ theorem Tfun_add₁ (C : Ctx q a E L) (X : Aux q a E) (w₁ w₁' w₂ w₃ : Ws
   have h : (Sv C X w₁ * Sv C X w₁') (w₃ : V) - w₃ =
       (Sv C X w₁ w₃ - w₃) + (Sv C X w₁' w₃ - w₃) +
         (Sv C X w₁ (Sv C X w₁' w₃ - w₃) - (Sv C X w₁' w₃ - w₃)) := by
-    simp only [LinearEquiv.mul_apply, map_sub]
+    simp only [mul_apply_eq_comp, map_sub]
     abel
   have hxa : polar q (w₂ : V) a = 0 := by
     rw [polar_comm]

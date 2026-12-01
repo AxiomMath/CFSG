@@ -220,7 +220,7 @@ theorem exists_klein_members_chain (hΩ : InClass3 Ω) (hex : ExactMembers3 Ω)
     have hcen : r'⁻¹ * r ∈ Subgroup.center (D.kind i).G := D.ker_le_center i (by
       rw [MonoidHom.mem_ker, map_mul, map_inv, h1, inv_mul_cancel])
     rw [inv_eq_of_mul_eq_one_right hr'2, hr'e, hrdef] at hcen
-    have hc2 := Subgroup.Normal.conj_mem inferInstance _ hcen g⁻¹
+    have hc2 := Subgroup.Normal.conj_mem _ hcen g⁻¹
     have e : g⁻¹ * (g * τ₂ * g⁻¹ * (g * τ₁ * g⁻¹)) * g⁻¹⁻¹ = τ₂ * τ₁ := by group
     rw [e] at hc2
     exact hd.prod_not_central (by rw [hd.comm]; exact hc2)

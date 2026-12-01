@@ -38,10 +38,10 @@ structure ChiefData (E : Type) [Group E] (N0 : ℕ) : Prop where
 variable {U E : Type} [Group U] [Group E]
 
 theorem derivedSeries_eq_top_of_perfect (hU : commutator U = ⊤) (n : ℕ) :
-    derivedSeries U n = ⊤ := by
+    Subgroup.derivedSeries U n = ⊤ := by
   induction n with
   | zero => rfl
-  | succ n ih => rw [derivedSeries_succ, ih]; exact hU
+  | succ n ih => rw [Subgroup.derivedSeries_succ, ih]; exact hU
 
 theorem ker_le_of_nontrivial [Finite U] (hFT : OddSolv) (hU : commutator U = ⊤) (q : U →* E)
     (hq : Function.Surjective q) (hodd : Odd (Nat.card q.ker))
@@ -76,8 +76,8 @@ theorem ker_le_of_nontrivial [Finite U] (hFT : OddSolv) (hU : commutator U = ⊤
       Finite.of_surjective ρ.rangeRestrict (MonoidHom.rangeRestrict_surjective ρ)
     have hsolv : Group.IsSolvable ρ.range := hFT _ hRodd
     obtain ⟨n, hn⟩ := hsolv.solvable
-    have h1 : derivedSeries ρ.range n = ⊤ := by
-      rw [← map_derivedSeries_eq (f := ρ.rangeRestrict) (MonoidHom.rangeRestrict_surjective ρ) n,
+    have h1 : Subgroup.derivedSeries ρ.range n = ⊤ := by
+      rw [← Subgroup.map_derivedSeries_eq (f := ρ.rangeRestrict) (MonoidHom.rangeRestrict_surjective ρ) n,
         derivedSeries_eq_top_of_perfect hU n, ← MonoidHom.range_eq_map,
         MonoidHom.range_eq_top]
       exact MonoidHom.rangeRestrict_surjective ρ

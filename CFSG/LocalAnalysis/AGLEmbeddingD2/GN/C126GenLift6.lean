@@ -79,7 +79,7 @@ theorem phi_mem_alt (k : ↥(Khat s d x)) : hx.phi k ∈ alternatingGroup (Fin N
       d.th_mul (d.L.mul_mem (mem_A₁.1 ha).2 (mem_A₁.1 hzA).2) (d.L.inv_mem (mem_A₁.1 ha).2),
       d.th_mul (mem_A₁.1 ha).2 (mem_A₁.1 hzA).2, d.th_inv (mem_A₁.1 ha).2]
     have hzalt : d.th (cv hV z) ∈ alternatingGroup (Fin N) := (hz hz').2
-    exact Subgroup.Normal.conj_mem (inferInstance : (alternatingGroup (Fin N)).Normal) _ hzalt _
+    exact (inferInstance : (alternatingGroup (Fin N)).Normal).conj_mem _ hzalt _
   exact (hK k.2).2
 
 @[expose] noncomputable def alpha : ↥(Khat s d x) →* ↥(alternatingGroup (Fin N)) :=

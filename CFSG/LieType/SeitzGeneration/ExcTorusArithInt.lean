@@ -46,10 +46,10 @@ theorem ordProj_int_pow_sub_one_of_dvd {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
     Int.natAbs_ne_zero.2 (int_pow_sub_one_ne_zero hQ (mul_ne_zero he0 hk))
   have hz2 : (Q ^ e - 1).natAbs ≠ 0 := Int.natAbs_ne_zero.2 (int_pow_sub_one_ne_zero hQ he0)
   rw [← Int.emultiplicity_natAbs, ← Int.emultiplicity_natAbs,
-    ← padicValNat_eq_emultiplicity hz1, ← padicValNat_eq_emultiplicity hz2,
-    ← padicValNat_eq_emultiplicity hk] at h
-  have h' : padicValNat p (Q ^ (e * k) - 1).natAbs =
-      padicValNat p (Q ^ e - 1).natAbs + padicValNat p k := by exact_mod_cast h
+    ← multiplicity_eq_emultiplicity hz1, ← multiplicity_eq_emultiplicity hz2,
+    ← multiplicity_eq_emultiplicity hk] at h
+  have h' : multiplicity p (Q ^ (e * k) - 1).natAbs =
+      multiplicity p (Q ^ e - 1).natAbs + multiplicity p k := by exact_mod_cast h
   rw [Nat.factorization_def _ hp, Nat.factorization_def _ hp, Nat.factorization_def _ hp, h',
     pow_add]
 

@@ -133,7 +133,7 @@ theorem e6_two_simpleRootsJ
     | zero => intro γ; simp
     | succ n ih =>
       intro γ
-      rw [pow_succ, Module.End.mul_apply, hθ, ih, Function.iterate_succ_apply]
+      rw [pow_succ, mul_apply_eq_comp, hθ, ih, Function.iterate_succ_apply]
   have hPθ : ∀ (n : ℕ) (γ : Fin (Tag.rank .E6) → ℤ),
       ((thetaMap (ToralSign.wordElt .E6 []) TwistTag.E6.perm)^[n] γ) (e6Node 1) =
         γ (e6Node 1) := by

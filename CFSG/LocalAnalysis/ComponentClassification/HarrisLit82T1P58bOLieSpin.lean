@@ -1,7 +1,7 @@
 module
 
 public import CFSG.LieType.Universal.Spin.Action
-public import TauCeti.LinearAlgebra.CliffordAlgebra.VolumeElement
+public import TauCeti.LinearAlgebra.CliffordAlgebra.VolumeElement.Basic
 
 public section
 
@@ -14,7 +14,7 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticFor
 theorem spinAction_spinAction {s : spinGroup Q} (hs : s * s = 1) (v : V) :
     spinAction Q s (spinAction Q s v) = v := by
   have h := congrArg (fun x => spinAction Q x v) hs
-  simp only [map_mul, LinearEquiv.mul_apply, map_one] at h
+  simp only [map_mul, mul_apply_eq_comp, map_one] at h
   exact h
 
 theorem spinAction_eq_neg {s : spinGroup Q} {w : V}

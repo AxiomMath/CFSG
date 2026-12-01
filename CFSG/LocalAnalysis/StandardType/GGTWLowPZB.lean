@@ -47,7 +47,7 @@ private lemma l05nLB_depA_refl_mul_self {p N : ℕ} (c f : GGDepAE p N) (h : ggD
       ggDepAdot f v - ggDepAdot f v * ggDepAdot f c := by
     rw [l05nLB_dot_sub, l05nLB_dot_smul]
   have hone : (1 : Module.End (ZMod p) (GGDepAE p N)) v = v := rfl
-  simp only [Module.End.mul_apply, l05nNC_refl_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+  simp only [mul_apply_eq_comp, l05nNC_refl_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
   rw [hd, h, hone]
   ring
 private lemma l05nLB_refl_mul_self {p N : ℕ} (c f : GGTWE p N) (h : ggTWdot f c = 2) :

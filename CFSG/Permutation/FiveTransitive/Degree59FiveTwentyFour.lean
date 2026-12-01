@@ -63,7 +63,7 @@ private theorem false_of_centralizing_eleven
     rw [hcard] at hs
     omega
   let a : Function.End F := (rho g).toFun
-  have ha : a ^ 11 = 1 := by
+  have ha : a^[11] = id := by
     funext x
     change ((rho g) ^ 11) x = x
     rw [← map_pow,← hg,pow_orderOf_eq_one,map_one]
@@ -73,7 +73,7 @@ private theorem false_of_centralizing_eleven
   change Fintype.card F % 11 = Fintype.card (Function.fixedPoints (rho g)) % 11 at hmF
   rw [← Nat.card_eq_fintype_card,← Nat.card_eq_fintype_card,hFc] at hmF
   let b : Function.End X := g.val.val.toFun
-  have hb : b ^ 11 = 1 := by
+  have hb : b^[11] = id := by
     funext x
     change ((g ^ 11).val.val) x = x
     rw [← hg,pow_orderOf_eq_one]

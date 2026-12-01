@@ -97,14 +97,14 @@ theorem commute_end_of_fix [FiniteDimensional K V] {X : Submodule K V}
     f₁ * f₂ = f₂ * f₁ := by
   ext v
   obtain ⟨x, hx, y, hy, rfl⟩ := exists_add_orth hX v
-  simp only [Module.End.mul_apply, map_add, h₂ x hx, h₁ y hy, h₁ _ (h₂Y y hy), h₂ _ (h₁X x hx)]
+  simp only [mul_apply_eq_comp, map_add, h₂ x hx, h₁ y hy, h₁ _ (h₂Y y hy), h₂ _ (h₁X x hx)]
 
 theorem eq_one_of_fix_fix [FiniteDimensional K V] {X : Submodule K V}
     (hX : NondegOn (polarBilin Q) X) {f : Module.End K V} (h₁ : ∀ x ∈ X, f x = x)
     (h₂ : ∀ y ∈ X.orthogonalBilin (polarBilin Q), f y = y) : f = 1 := by
   ext v
   obtain ⟨x, hx, y, hy, rfl⟩ := exists_add_orth hX v
-  simp only [map_add, h₁ x hx, h₂ y hy, Module.End.one_apply]
+  simp only [map_add, h₁ x hx, h₂ y hy, one_apply_eq_self]
 
 end Supp
 
@@ -171,7 +171,7 @@ theorem glin_pow_of_eqOn {y b : GL (Fin d) K}
   | succ k ih =>
     intro u hu
     have hyk : glin (y ^ k) u ∈ grng y := pow_mem_of_inv hUy k u hu
-    rw [pow_succ', glin_mul, Module.End.mul_apply, ih u hu, hbon _ hyk, ← Module.End.mul_apply,
+    rw [pow_succ', glin_mul, mul_apply_eq_comp, ih u hu, hbon _ hyk, ← mul_apply_eq_comp,
       ← glin_mul, ← pow_succ']
 
 theorem mem_zpowers_of_piece (hnd : Q.polarBilin.Nondegenerate)
@@ -250,8 +250,8 @@ theorem mem_zpowers_of_piece (hnd : Q.polarBilin.Nondegenerate)
         nlinarith
       have ha : c * b ^ ((p - 1) * k) ∈ A₀ := by
         refine ⟨A.mul_mem hc (A.pow_mem hbA _), fun u hu => ?_⟩
-        rw [glin_mul, Module.End.mul_apply, hbpow _ u hu, hk _ (pow_mem_of_inv hUy _ u hu),
-          ← Module.End.mul_apply, ← glin_mul, ← pow_add, hpk, pow_mul, hA.pow y hy, one_pow,
+        rw [glin_mul, mul_apply_eq_comp, hbpow _ u hu, hk _ (pow_mem_of_inv hUy _ u hu),
+          ← mul_apply_eq_comp, ← glin_mul, ← pow_add, hpk, pow_mul, hA.pow y hy, one_pow,
           glin_one]
         rfl
       refine ⟨(⟨_, ha⟩, ⟨b ^ k, Subgroup.npow_mem_zpowers b k⟩), Subtype.ext ?_⟩

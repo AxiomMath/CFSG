@@ -23,7 +23,7 @@ omit [Finite G] in
 theorem mem_Mc {H M : Subgroup G} {d : Geo H M} {r x : G} :
     x ∈ Mc d r ↔ x ∈ Zv d ∧ x * r = r * x := by
   unfold Mc
-  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 omit [Finite G] in
 theorem mem_Mc_conj {H M : Subgroup G} (e : ↥(H ⊔ M)) (d : Geo H M) (r x : G) :

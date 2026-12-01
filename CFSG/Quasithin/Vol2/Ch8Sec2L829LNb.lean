@@ -84,7 +84,7 @@ private theorem coatom_contains_sq_comm_L829N {P : Type} [Group P] [Finite P] (h
   have hidx : M.index = 2 := (IsPGroup.isCoatom_iff_index_eq_prime hP).mp hM
   have hcard : Nat.card (P ⧸ M) = 2 := by rw [← Subgroup.index_eq_card, hidx]
   have : IsCyclic (P ⧸ M) := isCyclic_of_prime_card hcard
-  have := _root_.IsCyclic.isMulCommutative (α := P ⧸ M)
+  have := IsCyclic.isMulCommutative (α := P ⧸ M)
   refine ⟨fun x => ?_, fun x y => ?_⟩
   · have h := Subgroup.pow_index_mem M x
     rwa [hidx, pow_two] at h

@@ -353,19 +353,19 @@ theorem exists_abelian_normal_of_solvable {G : Type*} [Group G] [Group.IsSolvabl
     (hG : (⊤ : Subgroup G) ≠ ⊥) :
     ∃ B : Subgroup G, B.Normal ∧ B ≠ ⊥ ∧ ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := by
   classical
-  have hex : ∃ n, derivedSeries G n = ⊥ := Group.IsSolvable.solvable
-  have hk : derivedSeries G (Nat.find hex) = ⊥ := Nat.find_spec hex
+  have hex : ∃ n, Subgroup.derivedSeries G n = ⊥ := Group.IsSolvable.solvable
+  have hk : Subgroup.derivedSeries G (Nat.find hex) = ⊥ := Nat.find_spec hex
   have hk0 : Nat.find hex ≠ 0 := by
     intro h0
-    rw [h0, derivedSeries_zero] at hk
+    rw [h0, Subgroup.derivedSeries_zero] at hk
     exact hG hk
   obtain ⟨m, hm⟩ : ∃ m, Nat.find hex = m + 1 := Nat.exists_eq_succ_of_ne_zero hk0
   rw [hm] at hk
-  refine ⟨derivedSeries G m, inferInstance, ?_, ?_⟩
+  refine ⟨Subgroup.derivedSeries G m, inferInstance, ?_, ?_⟩
   · exact Nat.find_min hex (by omega)
   · intro a ha b hb
-    have hcomm : ⁅a, b⁆ ∈ derivedSeries G (m + 1) := by
-      rw [derivedSeries_succ]
+    have hcomm : ⁅a, b⁆ ∈ Subgroup.derivedSeries G (m + 1) := by
+      rw [Subgroup.derivedSeries_succ]
       exact Subgroup.commutator_mem_commutator ha hb
     rw [hk, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hcomm
     exact hcomm
@@ -430,7 +430,7 @@ theorem BenderType.suzuki_odd_subgroup_le
       have := hBn.conj_mem (b : A) (b.2) (⟨a, ha⟩ : A)⁻¹
       simpa using this
     have h2 := hBcomm _ h1 (b : A) b.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have := congrArg Subtype.val h2
     simpa [hx₀] using this
   have hnormT : ∀ a ∈ A, ∀ c ∈ centralizer ({x₀} : Set K), a * c * a⁻¹ ∈ centralizer ({x₀} : Set K) := by

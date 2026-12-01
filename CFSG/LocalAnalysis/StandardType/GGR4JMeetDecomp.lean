@@ -15,7 +15,7 @@ theorem ggR4J_card_Bs {G : Type} [Group G] [Finite G] {Bs : Subgroup G} {V : Typ
     [AddCommGroup V] [Module (ZMod 3) V] {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     {ι : Additive ↥Bs ≃+ V} {X : Matrix (Option Λ) (Option Λ) ℤ}
     {φ' : Option Λ → MulAut ↥Bs} {h' : Option Λ → V} {α' : Option Λ → Module.Dual (ZMod 3) V}
-    [Fact (Nat.Prime 3)] (hD : GGExtDatum ι X φ' h' α')
+    (hD : GGExtDatum ι X φ' h' α')
     (hspan : Submodule.span (ZMod 3) (Set.range h') = ⊤) (hcard : Fintype.card Λ = 4) :
     Nat.card Bs = 3 ^ 5 := by
   have hb : Module.Basis (Option Λ) (ZMod 3) V :=

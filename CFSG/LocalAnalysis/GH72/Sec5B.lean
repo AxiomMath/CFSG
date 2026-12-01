@@ -616,7 +616,7 @@ theorem exists_mem_not_mem_conj_eq_inv [Finite G] {A N M : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have ht1 : t ≠ 1 := by
     rintro rfl
-    exact hNM fun n hn => htM ⟨hn, mem_centralizer_singleton_iff.mpr (by group)⟩
+    exact hNM fun n hn => htM ⟨hn, mem_centralizer_singleton_iff.mpr (Commute.one_right n)⟩
   have : Nontrivial A := ⟨⟨⟨t, ht⟩, 1, fun h => ht1 (congrArg Subtype.val h)⟩⟩
   have : CFSG.IsElementaryAbelian 2 A :=
     { is_comm := hA.1.is_comm
@@ -695,7 +695,7 @@ theorem exists_le_card_le_of_isCyclic [Finite G] {p : ℕ} (hp : 0 < p) {W : Sub
     [IsCyclic W] : ∃ W₁ : Subgroup G, W₁ ≤ W ∧ Nat.card W₁ ≤ p ∧
       (∀ w ∈ W, w ^ p = 1 → w ∈ W₁) ∧ normalizer (W : Set G) ≤ normalizer (W₁ : Set G) := by
   have hcomm : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a := fun a ha b hb =>
-    congrArg Subtype.val ((_root_.IsCyclic.isMulCommutative (α := W)).is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
+    congrArg Subtype.val (mul_comm' (M := W) ⟨a, ha⟩ ⟨b, hb⟩)
   let W₁ : Subgroup G :=
     { carrier := {w | w ∈ W ∧ w ^ p = 1}
       mul_mem' := fun {a b} ha hb => ⟨mul_mem ha.1 hb.1, by
@@ -959,7 +959,7 @@ theorem le_C_of_Pstar_le_C (Q : Subgroup G) (hQP : Q ≤ 𝔨.P) (hAQ : A ≤ no
   by_cases hx1 : x = 1
   · intro q _
     rw [hx1]
-    exact mem_centralizer_singleton_iff.mpr (by group)
+    exact mem_centralizer_singleton_iff.mpr (Commute.one_right q)
   have hxo : orderOf x = 2 := orderOf_eq_two_of_isKleinFour ρ.isKleinFour_X hx hx1
   have hxQ : x ∈ normalizer (Q : Set G) := hAQ (ρ.X_le_A hx)
   have hVP : 𝔨.V ≤ 𝔨.P := 𝔨.V_le_Pstar.trans 𝔨.Pstar_le_P
@@ -1020,7 +1020,7 @@ theorem lemma_5_9_of (Q : Subgroup G) (hQP : Q ≤ 𝔨.P) (hAQ : A ≤ normaliz
     ρ.comm (ρ.X_le_A hx) ha
   have hEab : ∀ a ∈ ⁅𝔨.Pstar, ρ.X⁆, ∀ b ∈ ⁅𝔨.Pstar, ρ.X⁆, a * b = b * a :=
     fun a ha b hb => congrArg Subtype.val
-      ((_root_.IsCyclic.isMulCommutative (α := ↥(⁅𝔨.Pstar, ρ.X⁆ : Subgroup G))).is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
+      (mul_comm' (M := ↥(⁅𝔨.Pstar, ρ.X⁆ : Subgroup G)) ⟨a, ha⟩ ⟨b, hb⟩)
   have hinvE : ∀ e ∈ ⁅𝔨.Pstar, ρ.X⁆, x₂ * e * x₂⁻¹ = e⁻¹ := by
     intro e he
     have he' : x₂ * e * x₂⁻¹ ∈ ⁅𝔨.Pstar, ρ.X⁆ :=

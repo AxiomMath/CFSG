@@ -145,7 +145,7 @@ theorem range_barHom_le_centralizer {L B : Subgroup X} (hB : IsElemAbelian p B)
     (hin : ∀ b ∈ B, ∃ k ∈ L, k⁻¹ * b ∈ Subgroup.centralizer (L : Set X)) (e : ↥B) :
     (barHom hin).range ≤ Subgroup.centralizer ({barHom hin e} : Set (↥L ⧸ Subgroup.center ↥L)) := by
   rintro _ ⟨b, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
   congr 1
   exact Subtype.ext (isElemAbelian_commute hB b.2 e.2)
 

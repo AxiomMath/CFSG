@@ -14,9 +14,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Minu
   CFSG.LieType.Steinberg.Isogeny CFSG.RankThree.E6
 open scoped MatrixGroups
 
-set_option linter.unusedSectionVars false
-
-
 variable {k : Type} [Field k] [Finite k]
 
 abbrev G (k : Type) [Field k] := ↥(e6Data_valid.minGroup k)
@@ -54,6 +51,7 @@ theorem map_Qh (J : Set (Fin Tag.E6.rank)) :
     · exact ⟨_, ⟨j, hj, c, Or.inl rfl⟩, piGL_xm_single j c⟩
     · exact ⟨_, ⟨j, hj, c, Or.inr rfl⟩, piGL_xm_neg_single j c⟩
 
+omit [Finite k] in
 theorem endo_fix_of_mem_Qh {J : Set (Fin Tag.E6.rank)} {a : Fin e6Data.d}
     (ha : ∀ j ∈ J, e6Data.wt a j = 0) {g : G k} (hg : g ∈ Qh k J) :
     e6Data_valid.endo k g (Finsupp.single a 1) = Finsupp.single a 1 := by
@@ -67,7 +65,7 @@ theorem endo_fix_of_mem_Qh {J : Set (Fin Tag.E6.rank)} {a : Fin e6Data.d}
         e6Data_valid.rootOp_neg_single_apply (R := k), ite_eq_right (by rw [ha j hj]; decide)]
       simp
   | one => simp [e6Data_valid.endo_one]
-  | mul x y _ _ hx hy => rw [e6Data_valid.endo_mul, Module.End.mul_apply, hy, hx]
+  | mul x y _ _ hx hy => rw [e6Data_valid.endo_mul, mul_apply_eq_comp, hy, hx]
   | inv x _ hx =>
     have h := e6Data_valid.endo_inv_mul k x
     calc e6Data_valid.endo k x⁻¹ (Finsupp.single a 1)
@@ -75,6 +73,7 @@ theorem endo_fix_of_mem_Qh {J : Set (Fin Tag.E6.rank)} {a : Fin e6Data.d}
       _ = (e6Data_valid.endo k x⁻¹ * e6Data_valid.endo k x) (Finsupp.single a 1) := rfl
       _ = Finsupp.single a 1 := by rw [h]; rfl
 
+omit [Finite k] in
 theorem commute_rootOp_of_center {z : G k} (hz : z ∈ Subgroup.center (G k))
     (γ : Fin Tag.E6.rank → ℤ) :
     Commute (e6Data_valid.endo k z) (e6Data.rootOp k γ) := by
@@ -85,6 +84,7 @@ theorem commute_rootOp_of_center {z : G k} (hz : z ∈ Subgroup.center (G k))
     simpa [add_mul, mul_add] using h'
   exact h''.symm
 
+omit [Finite k] in
 theorem endo_center_scalar {z : G k} (hz : z ∈ Subgroup.center (G k)) :
     ∃ c : k, e6Data_valid.endo k z = c • (1 : Module.End k (Fin e6Data.d →₀ k)) :=
   CFSG.RankThree.PartOne.KE6.eq_smul_one_of_commute
@@ -135,12 +135,14 @@ theorem not_isRoot_sum :
   rcases hi with rfl | rfl <;> rcases hj with rfl | rfl <;>
     simp only [← mem_rootFinset] <;> decide +kernel
 
+omit [Finite k] in
 theorem xm_comm_of_not_root {γ δ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 γ)
     (hδ : IsRoot Tag.E6 δ) (hne : γ + δ ≠ 0) (hnr : ¬ IsRoot Tag.E6 (γ + δ)) (c d : k) :
     Commute (e6Data_valid.xm k γ c) (e6Data_valid.xm k δ d) := by
   have h := (e6Data_valid.commutator_xm k hγ hδ hne).2 hnr c d
   exact commutatorElement_eq_one_iff_mul_comm.1 h
 
+omit [Finite k] in
 theorem commute_Qh {x y : G k} (hx : x ∈ Qh k support13) (hy : y ∈ Qh k support56) :
     Commute x y := by
   induction hx using Subgroup.closure_induction with
@@ -224,12 +226,14 @@ theorem piGL_rhoSC (s : SL(3, k) × SL(3, k)) : piGL k (rhoSC k s) = twoA2Mul k 
   obtain ⟨A, B⟩ := s
   rw [rhoSC_apply, map_mul, piGL_rho₁, piGL_rho₂, twoA2Mul_apply]
 
+omit [Finite k] in
 theorem nt_mem_Qh {J : Set (Fin Tag.E6.rank)} {i : Fin Tag.E6.rank} (hi : i ∈ J) (t : kˣ) :
     e6Data_valid.nt k i t ∈ Qh k J :=
   mul_mem (mul_mem (Subgroup.subset_closure ⟨i, hi, t, Or.inl rfl⟩)
     (Subgroup.subset_closure ⟨i, hi, _, Or.inr rfl⟩))
     (Subgroup.subset_closure ⟨i, hi, t, Or.inl rfl⟩)
 
+omit [Finite k] in
 theorem hm_mem_Qh {J : Set (Fin Tag.E6.rank)} {i : Fin Tag.E6.rank} (hi : i ∈ J) (t : kˣ) :
     e6Data_valid.hm k i t ∈ Qh k J :=
   mul_mem (nt_mem_Qh hi t) (inv_mem (nt_mem_Qh hi 1))
@@ -279,7 +283,7 @@ theorem endo_rhoSC_scalar {l : k} (hl : l ^ 3 = 1) (A B : SL(3, k))
         e6Data.wt a (e6Index 4) + 2 * e6Data.wt a (e6Index 5)) : kˣ) : k) •
           Finsupp.single a 1 := by
   rw [rhoSC_apply, rho₁_scalar hl A hA, rho₂_scalar hl B hB]
-  simp only [e6Data_valid.endo_mul, e6Data_valid.endo_hm, Module.End.mul_apply,
+  simp only [e6Data_valid.endo_mul, e6Data_valid.endo_hm, mul_apply_eq_comp,
     e6Data.hDiag_single, map_smul, smul_smul]
   congr 1
   rw [← Units.val_mul, ← Units.val_mul, ← Units.val_mul]
@@ -374,6 +378,7 @@ abbrev wE6 : WeylGroup Tag.E6 := (coxeterSystem Tag.E6).wordProd TwClass.wordE6
   (MulAut.conj (canonicalRep (coxeterSystem Tag.E6) k wE6)).toMonoidHom.comp
     (Units.map (entrywiseHom σ))
 
+omit [Finite k] in
 theorem sigmaGL_apply (σ : k →+* k) (x : ModGL Tag.E6 k) :
     sigmaGL k σ x = canonicalRep (coxeterSystem Tag.E6) k wE6 * Units.map (entrywiseHom σ) x *
       (canonicalRep (coxeterSystem Tag.E6) k wE6)⁻¹ := rfl
@@ -386,6 +391,7 @@ theorem wE6_smul_56 (i j : Fin 3) (hij : i ≠ j) :
     wE6 • (chainRoot chain56 i j : Fin Tag.E6.rank → ℤ) = chainRoot chain13 i j :=
   QuasiE6X2.w_smul_56 i j hij
 
+omit [Finite k] in
 theorem twist_13_gen (σ : k →+* k) (i j : Fin 3) (hij : i ≠ j) :
     ∃ e : k, e * e = 1 ∧ ∀ c : k, sigmaGL k σ (pinnedX Tag.E6 k (chainRoot chain13 i j) c) =
       pinnedX Tag.E6 k (chainRoot chain56 i j) (e * σ c) := by
@@ -398,6 +404,7 @@ theorem twist_13_gen (σ : k →+* k) (i j : Fin 3) (hij : i ≠ j) :
   rw [sigmaGL_apply, CFSG.RankThree.PartOne.KE.units_map_entrywiseHom_pinnedX σ _ c]
   exact h'
 
+omit [Finite k] in
 theorem twist_56_gen (σ : k →+* k) (i j : Fin 3) (hij : i ≠ j) :
     ∃ e : k, e * e = 1 ∧ ∀ c : k, sigmaGL k σ (pinnedX Tag.E6 k (chainRoot chain56 i j) c) =
       pinnedX Tag.E6 k (chainRoot chain13 i j) (e * σ c) := by
@@ -410,6 +417,7 @@ theorem twist_56_gen (σ : k →+* k) (i j : Fin 3) (hij : i ≠ j) :
   rw [sigmaGL_apply, CFSG.RankThree.PartOne.KE.units_map_entrywiseHom_pinnedX σ _ c]
   exact h'
 
+omit [Finite k] in
 theorem sigmaGL_twoA2Mul_mem (σ : k →+* k) (s : SL(3, k) × SL(3, k)) :
     sigmaGL k σ (twoA2Mul k s) ∈ (twoA2Mul k).range := by
   obtain ⟨hQ12, -⟩ := CFSG.RankThree.PartOne.KE6.exists_sl3_root_permuting_12 (Fr := σ)
@@ -455,6 +463,7 @@ theorem minBC_comp {k k' k'' : Type} [Field k] [Field k'] [Field k''] (ι : k �
   · simp only [MonoidHom.comp_apply, CFSG.HardMathSupport.Timmesfeld.CrossChar.minBC_xm_neg_single,
       RingHom.comp_apply]
 
+omit [Finite k] in
 theorem Fsc_minBC {K : Type} [Field K] (ι : K →+* k) (σ : k →+* k) (hσι : σ.comp ι = ι)
     (x : ↥(e6Data_valid.minGroup K)) :
     Fsc σ (CFSG.HardMathSupport.Timmesfeld.CrossChar.minBC e6Data_valid ι x) =
@@ -463,6 +472,7 @@ theorem Fsc_minBC {K : Type} [Field K] (ι : K →+* k) (σ : k →+* k) (hσι 
   simp only [MonoidHom.comp_apply, hσι] at h
   exact h.symm
 
+omit [Finite k] in
 theorem Fsc_tilde (σ : k →+* k) : Fsc σ (tilde k) = tilde k := by
   unfold tilde CFSG.HardMathSupport.Timmesfeld.CrossChar.e6NWord Fsc
   rw [map_list_prod, List.map_map]

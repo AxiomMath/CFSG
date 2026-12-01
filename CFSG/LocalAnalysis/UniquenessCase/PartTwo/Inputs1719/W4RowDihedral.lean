@@ -72,7 +72,7 @@ private theorem le_rkIdx_fixV_of_dihedral {W : Type} [CommGroup W] [Finite W]
   have hmle : orderOf (2 : ZMod p) ≤ m * 2 :=
     (Nat.pow_le_pow_iff_right (by norm_num)).1 hkey
   have hρm : ρ ≤ m := by omega
-  rwa [rkIdx, hm, padicValNat.prime_pow]
+  rwa [rkIdx, hm, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem le_mParam_of_dihedral {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     {Y L : Subgroup (MulAut W)} (hO2 : O2Trivial L) (hYL : ∀ t ∈ Y, orderOf t = 2 → t ∈ L)

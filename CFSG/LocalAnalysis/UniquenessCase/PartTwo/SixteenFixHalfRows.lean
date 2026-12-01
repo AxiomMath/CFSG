@@ -19,7 +19,8 @@ variable {W : Type} [CommGroup W]
 private theorem s16fh_rk_le_of_card_le {Z : Subgroup W} {m : ℕ} (h : Nat.card ↥Z ≤ 2 ^ m) :
     rk ↥Z ≤ m := by
   change padicValNat 2 (Nat.card ↥Z) ≤ m
-  calc padicValNat 2 (Nat.card ↥Z) ≤ Nat.log 2 (Nat.card ↥Z) := padicValNat_le_nat_log _
+  calc padicValNat 2 (Nat.card ↥Z) = multiplicity 2 (Nat.card ↥Z) := Nat.padicValNat_def
+    _ ≤ Nat.log 2 (Nat.card ↥Z) := multiplicity_le_nat_log _
     _ ≤ Nat.log 2 (2 ^ m) := Nat.log_mono_right h
     _ = m := Nat.log_pow (by norm_num) m
 

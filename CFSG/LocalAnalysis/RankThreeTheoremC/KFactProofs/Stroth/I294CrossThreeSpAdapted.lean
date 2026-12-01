@@ -1,6 +1,7 @@
 module
 
 public import TauCeti.LinearAlgebra.BilinearForm.SymplecticBasis
+public import TauCeti.LinearAlgebra.BilinearForm.Orthogonal
 import Mathlib.Algebra.Order.Floor.Extended
 import Mathlib.Algebra.Order.Interval.Basic
 import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
@@ -153,7 +154,7 @@ theorem exists_adapted_symplectic_basis (h3 : (3 : K) ≠ 0) :
   · exact ⟨0, Basis.empty V, fun x => isEmptyElim x, fun x => isEmptyElim x⟩
   obtain ⟨e, f, hfe, hge, hgf⟩ := exists_invariant_hyperbolic_pair hB hnd h3 hiso hg3
   set Z := B.orthogonal (Submodule.span K {e, f}) with hZ
-  have hZn : finrank K Z + 2 = n := hn ▸ hB.finrank_orthogonal_span_pair_add_two hnd hfe
+  have hZn : finrank K Z + 2 = n := hn ▸ hB.finrank_orthogonal_span_pair_add_two hfe
   have hspan : ∀ p ∈ Submodule.span K {e, f}, g p ∈ Submodule.span K {e, f} := by
     intro p hp
     obtain ⟨a, b, rfl⟩ := Submodule.mem_span_pair.1 hp
@@ -172,7 +173,7 @@ theorem exists_adapted_symplectic_basis (h3 : (3 : K) ≠ 0) :
     (fun z => hB.self_eq_zero z) (hB.restrict_nondegenerate_orthogonal_span_pair hfe hnd) gZ
     (fun x y => hiso x y) (fun x => Subtype.ext (hg3 x))
   have hc' : ∀ x y, B (c x) (c y) = Matrix.J (Fin m) K x y := hc
-  obtain ⟨b, hb, hbd⟩ := hB.exists_basis_apply_eq_J_of_basis_orthogonal_span_pair hnd hfe c hc'
+  obtain ⟨b, hb, hbd⟩ := hB.exists_basis_apply_eq_J_of_basis_orthogonal_span_pair hfe c hc'
   refine ⟨m + 1, b, hb, fun i => ?_⟩
   have hbl : ∀ j : Fin m, b (Sum.inl j.succ) = (c (Sum.inl j) : V) := fun j => by
     rw [hbd]; simp

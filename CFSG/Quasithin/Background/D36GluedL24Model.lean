@@ -82,7 +82,7 @@ theorem exists_smul_of_mem_kerN24 {N : Matrix (Fin 2) (Fin 2) K} (hN2 : N * N = 
     ∃ c : K, c • v = y := by
   have h := (finrank_kerN24_eq_and_range hN2 hN).1
   have hv' : (⟨v, mem_kerN24.mpr hv⟩ : kerN24 N) ≠ 0 := fun h0 => hv0 (congrArg Subtype.val h0)
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' _ hv').mp h ⟨y, mem_kerN24.mpr hy⟩
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' _ hv').mp h ⟨y, mem_kerN24.mpr hy⟩
   exact ⟨c, congrArg Subtype.val hc⟩
 
 theorem mulVec_eq_zero_of_comm24 {N N' : Matrix (Fin 2) (Fin 2) K} (hN2 : N * N = 0) (hN : N ≠ 0)
@@ -377,11 +377,11 @@ theorem rk_eq [Finite V] (hcard : Nat.card K = 4) (hZU : Z ≤ U) : rk ↥U = rk
     simp [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, D.φ_ker]
   have h := card_eq_ker_mul24 hcard D.φ D.φ_surj
   rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZU).toEquiv] at h
+  have h16 : multiplicity 2 16 = 4 := by
+    rw [show (16 : ℕ) = 2 ^ 4 by norm_num, Nat.multiplicity_prime_pow]
   unfold rk
-  rw [← h, padicValNat.mul Nat.card_pos.ne' (by norm_num)]
-  have : padicValNat 2 16 = 4 := by
-    rw [show (16 : ℕ) = 2 ^ 4 by norm_num, padicValNat.prime_pow]
-  rw [this]
+  simp only [Nat.padicValNat_def]
+  rw [← h, Nat.multiplicity_mul Nat.card_pos.ne' (by norm_num), h16]
 
 theorem card_elem_le (hcard : Nat.card K = 4) {R : Subgroup (MulAut V)} (hRH : R ≤ H)
     (hR : IsElemAbelian2 R) : Nat.card ↥R ≤ 4 := by

@@ -225,7 +225,9 @@ theorem radicalP_inf_centralizer_eq_rootGroup {a b : Fin n} (hab : a ≠ b)
       rootGroup hab := by
   apply le_antisymm
   · rintro x ⟨⟨r, hr, rfl⟩, hx⟩
-    have hx' := mem_centralizer_singleton_iff.1 hx
+    have hx' : (proj n K) r * (proj n K) (torusDiagSL d) =
+        (proj n K) (torusDiagSL d) * (proj n K) r :=
+      mem_centralizer_singleton_iff.1 hx
     rw [← map_mul, ← map_mul, proj_eq_proj_iff] at hx'
     obtain ⟨s, -, hs⟩ := mem_scalars.1 hx'
     obtain ⟨w, hw⟩ : ∃ w, w = (r * torusDiagSL d)⁻¹ * (torusDiagSL d * r) := ⟨_, rfl⟩

@@ -62,7 +62,7 @@ theorem sl2_top_mem_fundamentalSubgroups :
   have hroot : (Pi.single (0 : Fin 1) 1 : Fin 1 → ℤ) ∈
       (SpecialLinear.rootDatum 1 (GaloisField p f)).roots := by
     refine Or.inl ⟨1, (0 : Fin 1), ?_⟩
-    simp only [map_one, Module.End.one_apply]
+    simp only [map_one, one_apply_eq_self]
     rfl
   refine ⟨1, (Pi.single (0 : Fin 1) 1 : Fin 1 → ℤ), Or.inl ⟨hroot, ?_⟩, ?_⟩
   · rintro δ (⟨w, i, rfl⟩ | ⟨w, i, hi, rfl⟩)

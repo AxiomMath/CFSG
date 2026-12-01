@@ -17,7 +17,7 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {K : Type*} [Group K]
 
 @[expose] def stabIn (X : Subgroup (V ≃ₗ[ZMod 2] V)) (a : V) : Subgroup (V ≃ₗ[ZMod 2] V) where
   carrier := {g | g ∈ X ∧ g a = a}
-  mul_mem' := fun {g g'} hg hg' => ⟨mul_mem hg.1 hg'.1, by rw [LinearEquiv.mul_apply, hg'.2, hg.2]⟩
+  mul_mem' := fun {g g'} hg hg' => ⟨mul_mem hg.1 hg'.1, by rw [mul_apply_eq_comp, hg'.2, hg.2]⟩
   one_mem' := ⟨one_mem _, rfl⟩
   inv_mem' := fun {g} hg => ⟨inv_mem hg.1, by
     conv_lhs => rw [← hg.2]

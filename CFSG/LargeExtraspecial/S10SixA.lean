@@ -54,11 +54,11 @@ theorem mem_fixWstar_conj' {τ : S.O} (X : Hyp10 S g t) {k : S.M}
       (mem_Wt_conj' X.haQ hτ).mpr (by rw [inv_apply_apply_O]; exact hw)
     have h1 := (mem_Vt_conj' X.haQ hτ).mp (h _ hw')
     rw [map_sub, inv_apply_apply_O] at h1
-    simpa only [Subgroup.coe_mul, LinearEquiv.mul_apply] using h1
+    simpa only [Subgroup.coe_mul, mul_apply_eq_comp] using h1
   · have h1 := h _ ((mem_Wt_conj' X.haQ hτ).mp hw)
     refine (mem_Vt_conj' X.haQ hτ).mpr ?_
     rw [map_sub]
-    simpa only [Subgroup.coe_mul, LinearEquiv.mul_apply, apply_inv_apply_O] using h1
+    simpa only [Subgroup.coe_mul, mul_apply_eq_comp, apply_inv_apply_O] using h1
 
 theorem orthogonal_Wt (t : S.O) :
     LinearMap.BilinForm.orthogonal S.q.polarBilin (Wt S g t) = Vt S g t :=

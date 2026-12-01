@@ -42,8 +42,7 @@ theorem card_centralizer_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) 
   apply Nat.card_congr
   refine e.toEquiv.subtypeEquiv fun k => ?_
   simp only [Subgroup.mem_centralizer_singleton_iff, MulEquiv.toEquiv_eq_coe, EquivLike.coe_coe]
-  rw [← map_mul, ← map_mul]
-  exact e.injective.eq_iff.symm
+  exact ⟨fun h => h.map e, fun h => by simpa using h.map e.symm⟩
 
 
 theorem stageB2_of_loc {N Cm : Type} [Group N] [Group Cm]
@@ -51,8 +50,8 @@ theorem stageB2_of_loc {N Cm : Type} [Group N] [Group Cm]
   intro G _ _ _ hna hone f hf he
   obtain ⟨x, hx, hx5⟩ := hL G hna hone f hf he
   obtain ⟨e⟩ := he
-  have hcount : TauCeti.Sporadic.onanPresentation.generatorCount = 7 := by
-    simp [TauCeti.GroupPresentation.generatorCount]
+  have hcount : TauCeti.Sporadic.onanPresentation.generatorCount = 7 :=
+    TauCeti.Sporadic.onanPresentation_generatorCount
   set s : Set G := Set.range fun i : Fin 7 => x i with hs_def
   set H : Subgroup G := Subgroup.closure s with hH
   have hfH : f ∈ H := by

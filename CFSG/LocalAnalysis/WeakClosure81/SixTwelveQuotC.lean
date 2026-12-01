@@ -101,7 +101,7 @@ theorem quotShape (h : Hyp612 n M V g)
   have hrel : (conjSubgroup M g).relIndex V =
       2 ^ twoRank (↥(LOf V g) ⧸ (KOf M V g).subgroupOf (LOf V g)) := by
     rw [← h.card_imgK_V, hcard]
-  rw [hrel, padicValNat.prime_pow]
+  rw [hrel, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem inCalOStar (h : Hyp612 n M V g)
     (hd : H3Cond n (conjSubgroup M g) (conjSubgroup V g) g⁻¹) :

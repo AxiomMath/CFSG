@@ -333,7 +333,8 @@ theorem exists_coord0 :
       exact piC_eq_one_iff.2 (mem_Wc.2 (WK_le_W h hk')))
   have hΦ : ∀ k : ↥K, Φ (QuotientGroup.mk k) = piC x ⟨k, h.K_le_C k.2⟩ := fun k => rfl
   have hΦinj : Function.Injective Φ := by
-    have hs : IsSimpleGroup (kBar K) := e5.isSimpleGroup
+    have hs : IsSimpleGroup (kBar K) :=
+      (MulEquiv.isSimpleGroup_congr e5).mpr (alternatingGroup.isSimpleGroup (α := Fin 5) (by simp))
     rw [← MonoidHom.ker_eq_bot_iff]
     rcases hs.eq_bot_or_eq_top_of_normal Φ.ker with hb | ht
     · exact hb
@@ -485,7 +486,7 @@ theorem exists_coord1 :
     refine isSylowOf_of_card le_top ?_
     have hcardF : (Nat.card (Fgrp 5)).factorization 2 = 5 := by
       rw [card_Fgrp_eq, Nat.factorization_def _ Nat.prime_two]
-      decide +kernel
+      exact multiplicity_eq_of_dvd_of_not_dvd (k := 5) (by decide) (by decide)
     rw [Nat.card_congr (Subgroup.topEquiv (G := ↥(Fgrp 5))).toEquiv, hcardF, hTmcard]
     norm_num
   have hP0' : IsSylowOf 2 (P0 : Subgroup (Fgrp 5)) ⊤ :=
@@ -565,7 +566,8 @@ theorem co_K_snd
     rw [f1_snd] at h1
     rw [f2_snd] at h2
     exact V4_cent h1 h2
-  have hs : IsSimpleGroup (kBar K) := e5.isSimpleGroup
+  have hs : IsSimpleGroup (kBar K) :=
+      (MulEquiv.isSimpleGroup_congr e5).mpr (alternatingGroup.isSimpleGroup (α := Fin 5) (by simp))
   have hker1 : φ.ker = ⊤ := by
     rcases hs.eq_bot_or_eq_top_of_normal φ.ker with hb | ht
     · exfalso
@@ -618,7 +620,8 @@ theorem co_K_onto
       exact (MonoidHom.mem_ker).2 ((hker _).2 (mem_Wc.2 (WK_le_W h hk'))))
   have hΦ : ∀ k : ↥K, Φ (QuotientGroup.mk k) = co ⟨k, h.K_le_C k.2⟩ := fun k => rfl
   have hΦinj : Function.Injective Φ := by
-    have hs : IsSimpleGroup (kBar K) := e5.isSimpleGroup
+    have hs : IsSimpleGroup (kBar K) :=
+      (MulEquiv.isSimpleGroup_congr e5).mpr (alternatingGroup.isSimpleGroup (α := Fin 5) (by simp))
     rw [← MonoidHom.ker_eq_bot_iff]
     rcases hs.eq_bot_or_eq_top_of_normal Φ.ker with hb | ht
     · exact hb

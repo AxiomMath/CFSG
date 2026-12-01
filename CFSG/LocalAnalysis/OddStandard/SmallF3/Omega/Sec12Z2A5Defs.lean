@@ -18,7 +18,7 @@ open Subgroup CFSG.Blueprint
 
 @[expose] def BenderL34Socle (Q : Type) [Group Q] : Prop :=
   ∃ E : Subgroup Q, E.Normal ∧ IsSimpleGroup ↥E ∧ centralizer (E : Set Q) = ⊥ ∧
-    derivedSeries Q 2 ≤ E ∧
+    Subgroup.derivedSeries Q 2 ≤ E ∧
     (LieModel ↥E .PSL 2 2 4 ∨ LieModel ↥E .PSU 3 2 2 ∨ LieModel ↥E .PSL 3 2 2)
 
 @[expose] def Asc82Z2A5K : Prop :=
@@ -26,14 +26,14 @@ open Subgroup CFSG.Blueprint
     IsO4Plus4 (Y ⧸ oddCore Y) ∨ BenderL34Socle (Y ⧸ oddCore Y)
 
 theorem benderL34_perfect_eq {Q : Type} [Group Q] {E P : Subgroup Q} [E.Normal] [P.Normal]
-    (hEs : IsSimpleGroup ↥E) (hd : derivedSeries Q 2 ≤ E) (hP : ⁅P, P⁆ = P) (hP1 : P ≠ ⊥) :
+    (hEs : IsSimpleGroup ↥E) (hd : Subgroup.derivedSeries Q 2 ≤ E) (hP : ⁅P, P⁆ = P) (hP1 : P ≠ ⊥) :
     P = E := by
-  have hle : ∀ n, P ≤ derivedSeries Q n := by
+  have hle : ∀ n, P ≤ Subgroup.derivedSeries Q n := by
     intro n
     induction n with
     | zero => exact le_top
     | succ n ih =>
-      rw [derivedSeries_succ, ← hP]
+      rw [Subgroup.derivedSeries_succ, ← hP]
       exact Subgroup.commutator_mono ih ih
   have hPE : P ≤ E := (hle 2).trans hd
   have hn : (P.subgroupOf E).Normal := Subgroup.normal_subgroupOf

@@ -112,8 +112,9 @@ theorem mem_zpowers_of_isPGroup (c : Local27 N X t) {g : N}
   have hne : Nat.card ↥(centralizer ({t} : Set N) ⊓ centralizer (X : Set N)) ≠ 0 :=
     Nat.card_pos.ne'
   have hk1 : k ≤ 1 := by
-    have := (padicValNat_dvd_iff_le (p := 2) hne).1 hdvd
-    rwa [c.cent_two] at this
+    have h := (multiplicity_dvd_iff_le (p := 2) hne).1 hdvd
+    rw [← Nat.padicValNat_def, c.cent_two] at h
+    exact h
   have hle : zpowers t ≤ zpowers g ⊔ zpowers t := le_sup_right
   have hcard : Nat.card ↥(zpowers g ⊔ zpowers t) ≤ Nat.card ↥(zpowers t) := by
     rw [hk, Nat.card_zpowers, c.t_order]
@@ -200,12 +201,18 @@ theorem padicValNat_D_le (c : Local27 N X t) :
   have h1 : padicValNat 2 (Nat.card φ.range) ≤ 3 := by
     by_contra hlt
     push Not at hlt
-    have h2 : 2 ^ 4 ∣ Nat.card φ.range := (padicValNat_dvd_iff_le (p := 2) hr0).2 (by omega)
+    rw [Nat.padicValNat_def] at hlt
+    have h2 : 2 ^ 4 ∣ Nat.card φ.range :=
+      (multiplicity_dvd_iff_le (p := 2) hr0).2 (by omega)
     have h3 : 2 ^ 4 ∣ 120 := h2.trans hrange
     omega
   have hD' : Nat.card ↥D = Nat.card φ.range * Nat.card R := by
     rw [hcard]
-  rw [hD', padicValNat.mul hr0 hR0, c.cent_two]
+  have h1' : multiplicity 2 (Nat.card φ.range) ≤ 3 := by
+    simpa [← Nat.padicValNat_def] using h1
+  have hR' : multiplicity 2 (Nat.card R) = 1 := by
+    simpa [← Nat.padicValNat_def, hR] using c.cent_two
+  rw [hD', Nat.padicValNat_def, Nat.multiplicity_mul hr0 hR0]
   omega
 
 end Local27

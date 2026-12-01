@@ -195,7 +195,7 @@ theorem exists_plane_of_normalizes {g : G12} (hg : g ∈ gammaU)
     have h1 : diagE c * g = g * diagE c' := by rw [← hc']; group
     calc diagE c (g x) = (g * diagE c') x := by rw [← h1]; rfl
       _ = g (diagE (fun _ => c' i) x) := by
-        rw [LinearEquiv.mul_apply, diagE_eq_const_of_mem_plane hx]
+        rw [mul_apply_eq_comp, diagE_eq_const_of_mem_plane hx]
       _ = diagE (fun _ => e * c' i) (g x) := he _ _
   obtain ⟨j, hj⟩ : ∃ j, pr (g x) j ≠ 0 := by
     by_contra hcon

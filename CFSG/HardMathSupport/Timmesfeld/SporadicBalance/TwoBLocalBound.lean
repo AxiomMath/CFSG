@@ -23,7 +23,7 @@ theorem mem_ker_centMap (K : Subgroup H) [K.Normal] (e : H ⧸ K ≃* Q) (x : H)
 theorem range_centMap_le (K : Subgroup H) [K.Normal] (e : H ⧸ K ≃* Q) (x : H) :
     (centMap K e x).range ≤ Subgroup.centralizer ({e (QuotientGroup.mk x)} : Set Q) := by
   rintro _ ⟨h, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, centMap_apply, ← map_mul, ← map_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, centMap_apply, commute_iff_eq, ← map_mul, ← map_mul]
   congr 1
   rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
     Subgroup.mem_centralizer_singleton_iff.1 h.2]

@@ -82,7 +82,7 @@ theorem conj_injective_uP (hn3 : 3 ≤ n) (hnq : ¬(n = 3 ∧ 2 ^ f = 2)) :
     rw [Subgroup.mem_bot] at ha hb
     rw [ha, hb]
 
-omit [CharP K 2] in
+omit [Fact (Nat.Prime 2)] [CharP K 2] in
 theorem inf_inner_eq_bot_uP (hf : Even f) (hn3 : 3 ≤ n) (hnq : ¬(n = 3 ∧ 2 ^ f = 2))
     {E₀ : Subgroup (uS h n)} (hE₀3 : ∀ x ∈ E₀, x ^ 3 = 1)
     (hC2 : ∀ s : uS h n, (∀ e ∈ E₀, s * e = e * s) → ∀ k : ℕ, s ^ 2 ^ k = 1 → s = 1)

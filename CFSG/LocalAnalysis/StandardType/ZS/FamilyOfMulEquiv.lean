@@ -80,7 +80,7 @@ theorem not_isRefl_neg_mul [Module.Finite (ZMod p) U] (hp : p ≠ 2)
       -((Module.reflection hφ : U →ₗ[ZMod p] U) + LinearMap.id) := by
     ext x
     simp only [LinearMap.sub_apply, LinearMap.neg_apply, LinearMap.add_apply,
-      LinearMap.id_apply, LinearEquiv.coe_coe, LinearEquiv.mul_apply, LinearEquiv.neg_apply]
+      LinearMap.id_apply, LinearEquiv.coe_coe, mul_apply_eq_comp, LinearEquiv.neg_apply]
     abel
   have hrange : Module.finrank (ZMod p) (LinearMap.range
       (((LinearEquiv.neg (ZMod p) * Module.reflection hφ : U ≃ₗ[ZMod p] U) :
@@ -159,7 +159,7 @@ private lemma mul_self_of_map_eq_neg {p : ℕ} {U : Type} [AddCommGroup U]
   apply Subtype.ext
   rw [map_mul, map_one, Subgroup.coe_mul, Subgroup.coe_one, hez]
   ext x
-  simp [LinearEquiv.mul_apply, LinearEquiv.neg_apply]
+  simp [LinearEquiv.neg_apply]
 
 private lemma coe_map_mul {p : ℕ} {U : Type} [AddCommGroup U] [Module (ZMod p) U]
     {k : ExcRow} {A : Subgroup (U ≃ₗ[ZMod p] U)} {e : ↥(model k) ≃* ↥A}

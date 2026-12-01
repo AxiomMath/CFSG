@@ -116,7 +116,7 @@ theorem ggQ2s08_big_restrict (hKG : GGReflClassLargeThree) {V : Type} [AddCommGr
           have h1 : ((f a1).1 ⟨u, hu⟩ : V) = a1.1 u := hchoose1 ⟨u, hu⟩
           have h2 : ((f a2).1 ⟨u, hu⟩ : V) = a2.1 u := hchoose2 ⟨u, hu⟩
           rw [← h1, hval, h2]
-        rw [LinearEquiv.mul_apply, heq.symm]
+        rw [mul_apply_eq_comp, heq.symm]
         simp
       have hk1 : a1.1⁻¹ * a2.1 = 1 :=
         hWfaith _ (W.mul_mem (W.inv_mem a1.2) a2.2) hfix

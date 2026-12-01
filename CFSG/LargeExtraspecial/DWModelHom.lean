@@ -174,8 +174,8 @@ theorem nonempty_centralizer_mulEquiv (hN : 2 ≤ m + 1) {z : H} (hz : z ∈ V)
       X.toSL b c ∈ centralizer ({cornerTransvection hN} :
         Set (SpecialLinearGroup (Fin (m + 1)) (ZMod 2))) := by
     intro c
-    rw [mem_centralizer_singleton_iff, ← htz, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.mp c.2]
+    rw [mem_centralizer_singleton_iff, ← htz]
+    exact (mem_centralizer_singleton_iff.mp c.2).map (X.toSL b)
   let φ : centralizer ({z} : Set H) →* centralizer ({cornerTransvection hN} :
       Set (SpecialLinearGroup (Fin (m + 1)) (ZMod 2))) :=
     ((X.toSL b).comp (centralizer ({z} : Set H)).subtype).codRestrict _ hmem

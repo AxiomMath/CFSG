@@ -278,6 +278,7 @@ theorem map_equiv [Finite W] (h : HypIIConfig X E M) (φ : W ≃* W)
     have hcx' : φ.symm c ∈ centralizer ({x} : Set W) := by
       have hcx2 : c ∈ centralizer ({φ x} : Set W) := hcx
       rw [mem_centralizer_singleton_iff] at hcx2 ⊢
+      rw [commute_iff_eq] at hcx2 ⊢
       apply φ.injective
       simpa using hcx2
     have h1 := h.centralizer_le x hx hx1' ⟨hcX', hcx'⟩

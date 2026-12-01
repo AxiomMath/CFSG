@@ -57,7 +57,7 @@ theorem card_centralizer_quotient_cases {C : Type*} [Group C] [Finite C] {ξ : C
   have mem_theta : ∀ y : D', (y : C) * c * (y : C)⁻¹ * c⁻¹ ∈ Z := by
     intro y
     have hy : π (y : C) ∈ centralizer ({π c} : Set (C ⧸ Z)) := y.2
-    have hcomm : π (y : C) * π c = π c * π (y : C) := mem_centralizer_singleton_iff.1 hy
+    have hcomm : π (y : C) * π c = π c * π (y : C) := (mem_centralizer_singleton_iff.1 hy).eq
     have h1 : π ((y : C) * c * (y : C)⁻¹ * c⁻¹) = 1 := by
       rw [map_mul, map_mul, map_mul, map_inv, map_inv, hcomm]
       group
@@ -76,14 +76,14 @@ theorem card_centralizer_quotient_cases {C : Type*} [Group C] [Finite C] {ξ : C
     intro y hy
     show π y ∈ centralizer ({π c} : Set (C ⧸ Z))
     rw [mem_centralizer_singleton_iff]
-    rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hy]
+    exact (mem_centralizer_singleton_iff.1 hy).map π
   have hDsub : Nat.card ↥(D.subgroupOf D') = Nat.card ↥D :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDD').toEquiv
   have hZsub : Nat.card ↥(Z.subgroupOf D') = 2 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZD').toEquiv, hZcard]
   have hkerθ : θ.ker = D.subgroupOf D' := by
     ext y
-    rw [Subgroup.mem_subgroupOf, MonoidHom.mem_ker, mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_subgroupOf, MonoidHom.mem_ker, mem_centralizer_singleton_iff, commute_iff_eq]
     constructor
     · intro hy
       have h1 : (y : C) * c * (y : C)⁻¹ * c⁻¹ = 1 :=

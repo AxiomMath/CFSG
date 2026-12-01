@@ -13,8 +13,7 @@ variable {X Y : Type*} [Group X] [Group Y]
 private theorem symm_mem_centralizer_singleton {t : X} (e : X ≃* Y) {c : Y}
     (hc : c ∈ Subgroup.centralizer {e t}) : e.symm c ∈ Subgroup.centralizer {t} := by
   rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
-  apply e.injective
-  simpa using hc
+  exact Commute.of_map e.injective (by simpa using hc)
 
 private theorem map_mul_conj (e : X ≃* Y) (t g : X) :
     e t * (e g * e t * (e g)⁻¹) = e (t * (g * t * g⁻¹)) := by
@@ -60,7 +59,7 @@ theorem IsA2PlaneKernel.map {t : X} {a : ℕ} {N : Subgroup X} (h : IsA2PlaneKer
     rw [Subgroup.mem_map_equiv] at hy
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp (h.le_centralizer hy)
     refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-    simpa using congrArg e h1
+    simpa using h1.map e
   conj_mem c hc y hy := by
     rw [Subgroup.mem_map_equiv] at hy ⊢
     simpa using h.conj_mem _ (symm_mem_centralizer_singleton e hc) _ hy

@@ -49,7 +49,7 @@ theorem map_perfectResidual_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A
   rw [Subgroup.map_iInf _ e.injective]
   congr 1
   ext1 n
-  exact map_derivedSeries_eq e.surjective n
+  exact Subgroup.map_derivedSeries_eq e.surjective n
 
 omit [Finite G] in
 theorem inSubgroup_perfectResidual_map {Y : Type} [Group Y] {ι : Y →* G}

@@ -132,7 +132,7 @@ private theorem ten_eight_bot_centralizer_tenS {A Y₁ : Subgroup G} [Y₁.Norma
     rw [Subgroup.mem_centralizer_iff] at hc ⊢
     intro y hy
     have hy' : g⁻¹ * y * g ∈ Y₁ := by
-      have := Subgroup.Normal.conj_mem inferInstance y hy g⁻¹
+      have := (inferInstance : Y₁.Normal).conj_mem y hy g⁻¹
       simpa using this
     have h1 := hc _ hy'
     calc y * (g * c * g⁻¹) = g * ((g⁻¹ * y * g) * c) * g⁻¹ := by group
@@ -214,7 +214,7 @@ private theorem ten_eight_step_ne_bot_tenS {A Y₁ J₁ : Subgroup G} [Y₁.Norm
   have hcommY : ⁅Y₁, A⁆ ≤ Y₁ := Subgroup.commutator_le.mpr fun n hn a ha => by
     have e : ⁅n, a⁆ = n * (a * n⁻¹ * a⁻¹) := by simp only [commutatorElement_def]; group
     rw [e]
-    exact Y₁.mul_mem hn (Subgroup.Normal.conj_mem inferInstance n⁻¹ (Y₁.inv_mem hn) a)
+    exact Y₁.mul_mem hn ((inferInstance : Y₁.Normal).conj_mem n⁻¹ (Y₁.inv_mem hn) a)
   set N := Subgroup.normalClosure ((⁅Y₁, A⁆ : Subgroup G) : Set G) with hN
   have hNY : N ≤ Y₁ := Subgroup.normalClosure_le_normal hcommY
   have hNne : N ≠ ⊥ := fun h => hYA0 (le_bot_iff.mp (Subgroup.le_normalClosure.trans h.le))

@@ -85,7 +85,7 @@ theorem p4insporth_perm8Lin_mk (σ : Equiv.Perm (Fin 8)) (x : ↥(permCore 8)) :
   map_mul' σ τ := by
     refine LinearEquiv.ext fun y => ?_
     refine Submodule.Quotient.induction_on _ y fun x => ?_
-    rw [LinearEquiv.mul_apply, p4insporth_perm8Lin_mk, p4insporth_perm8Lin_mk,
+    rw [mul_apply_eq_comp, p4insporth_perm8Lin_mk, p4insporth_perm8Lin_mk,
       p4insporth_perm8Lin_mk, map_mul]
     rfl
 

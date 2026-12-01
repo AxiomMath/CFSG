@@ -17,7 +17,7 @@ theorem le_normalizer_map_subtype (H : Subgroup G) (N : Subgroup H) [N.Normal] :
     intro h hh x hx
     obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
     exact Subgroup.mem_map.mpr ⟨⟨h, hh⟩ * y * ⟨h, hh⟩⁻¹,
-      Normal.conj_mem inferInstance y hy ⟨h, hh⟩, rfl⟩
+      (inferInstance : N.Normal).conj_mem y hy ⟨h, hh⟩, rfl⟩
   intro h hh
   exact mem_normalizer_of_forward (key h hh) (fun x hx => by
     simpa using key h⁻¹ (Subgroup.inv_mem _ hh) x hx)

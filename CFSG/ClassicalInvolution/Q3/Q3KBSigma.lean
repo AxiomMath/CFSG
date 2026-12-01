@@ -61,8 +61,8 @@ theorem exists_odd_normalized_lift {N : Subgroup X} [N.Normal] (hN : Odd (Nat.ca
     show π (u * r * u⁻¹) ∈ M
     rw [map_mul, map_mul, map_inv]
     refine conj_mem_oddCoreIn ?_ hr.2
-    refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hu]
+    exact Subgroup.mem_centralizer_singleton_iff.mpr
+      ((Subgroup.mem_centralizer_singleton_iff.mp hu).map π)
   · show π d₀ ∈ M
     rw [hd₀]
     exact hd

@@ -290,11 +290,10 @@ theorem centralizer_eq_of_mul_central {X : Type*} [Group X] {a x z : X} (ha3 : a
   have hcom : ∀ y : X, Commute y z := fun y => (Subgroup.mem_center_iff.1 hz y)
   ext y
   simp only [Subgroup.mem_centralizer_singleton_iff]
-  have h1 : y * (x * z) = x * z * y ↔ Commute y x := by
+  have h1 : Commute y (x * z) ↔ Commute y x := by
     constructor
     · intro h
-      have : Commute y (x * z) := h
-      have := this.mul_right (hcom y).inv_right
+      have := h.mul_right (hcom y).inv_right
       simpa using this
     · intro h
       exact (h.mul_right (hcom y)).eq

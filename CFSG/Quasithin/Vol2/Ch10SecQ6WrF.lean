@@ -46,7 +46,7 @@ theorem false_of_hypFix (hW : ∀ w : W, w ^ 2 = 1) {ρ : SymFiveWrTwo →* MulA
   have hmq : E3.mQuot A (B'.map ρ) < 2 := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     unfold E3.mQuot
-    rw [hB, padicValNat_self]
+    rw [hB, Nat.padicValNat_def, Nat.Prime.multiplicity_self]
     norm_num
   have hBA : B'.map ρ ≤ A := by
     rintro _ ⟨b, hb, rfl⟩

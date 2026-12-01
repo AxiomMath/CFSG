@@ -175,7 +175,7 @@ theorem resHom_minusSp_comm (hg : i ∈ stabSub (minusSp i)) (φ : minusSp i ≃
   have h1 : resHom (minusSp i) ⟨i, hg⟩ x = -x := Subtype.ext (mem_minusSp.mp x.2)
   have h2 : resHom (minusSp i) ⟨i, hg⟩ (φ x) = -(φ x) :=
     Subtype.ext (mem_minusSp.mp (φ x).2)
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, h1, h2, map_neg]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, h1, h2, map_neg]
 
 theorem oddCoreIn_centralizer_eq_bot_of_involution [Finite K] [FiniteDimensional K V]
     (hK : Nat.card K = 3) (hQ : (polarBilin Q).Nondegenerate) (hdim : 3 ≤ Module.finrank K V)

@@ -121,7 +121,7 @@ theorem KComp.Ez_eq (h : KComp Y s K) {L : Subgroup (barQ Y)} (hL : CFSG.IsCompo
     · intro hx; exact Subtype.ext hx
   have hKCb : K.map (barMk Y) ≤ Cb := by
     rintro _ ⟨k, hk, rfl⟩
-    rw [hCb, mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [hCb, mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     rw [(mem_centralizer_singleton_iff.mp (h.le hk))]
   have hKX : (K.map (barMk Y)).subgroupOf L ≤ X := by
     intro x hx

@@ -19,6 +19,7 @@ theorem a5_aut_centralizer_inner
     {H : Type} [Group H] (e : H ≃* alternatingGroup (Fin 5))
     (P : Subgroup H) (hP : Nat.card ↥P = 4) (α : MulAut H) (hα : ∀ p ∈ P, α p = p) :
     ∃ h : H, α = MulAut.conj h := by
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : Finite H := Finite.of_equiv _ e.symm.toEquiv
   have : IsSimpleGroup H := MulEquiv.isSimpleGroup e
   have hH : Nat.card H = 60 := by

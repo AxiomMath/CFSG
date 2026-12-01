@@ -56,7 +56,7 @@ theorem eq_zero_of_forall_mem_compl {N : Submodule K (V →ₗ[K] V)}
       obtain ⟨z, hz, x, -, rfl⟩ := hu
       have hyz : y (z x) = z (y x) := by
         have := LinearMap.congr_fun (hcomm y hy z hz).eq x
-        simpa only [Module.End.mul_apply] using this
+        simpa only [mul_apply_eq_comp] using this
       rw [hyz]
       exact subset_span ⟨z, hz, y x, LinearMap.mem_range_self y x, rfl⟩
     | zero => simp
@@ -98,7 +98,7 @@ private theorem kills_of_surj_aux {N : Submodule K (V →ₗ[K] V)}
     obtain ⟨a, ha, hac⟩ := hev c μ' hμ' w hw
     have hcomp : u (a (c : V)) = a (u (c : V)) := by
       have := LinearMap.congr_fun (hcomm u hu a ha).eq (c : V)
-      simpa [Module.End.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     rw [← hac, hcomp, hu0, map_zero]
   intro y hy w hw
   let g : C →ₗ[K] W := LinearMap.codRestrict W (y.comp C.subtype) (fun c => hNW y hy c)

@@ -16,7 +16,7 @@ theorem i192_le_centralizer {G : Type*} [Group G] {p : ℕ} {B : Subgroup G}
   rw [Subgroup.mem_centralizer_singleton_iff]
   have := hB.1
   have h := mul_comm' (⟨y, hy⟩ : B) ⟨x, hx⟩
-  simpa using congrArg Subtype.val h
+  exact congrArg Subtype.val h
 
 theorem input19_2_2Pos_holds :
     ∀ (G : Type) [Group G] [Finite G] [IsSimpleGroup G], (∃ a b : G, a * b ≠ b * a) →

@@ -85,10 +85,10 @@ theorem le_of_isPerfect_of_isSolvable_quotient {Y : Type*} [Group Y] {J N : Subg
     [N.Normal] (hJ : Group.IsPerfect J) (hQ : Group.IsSolvable (Y ⧸ N)) : J ≤ N := by
   intro j hj
   obtain ⟨k, hk⟩ := hQ.solvable
-  have hmem : (⟨j, hj⟩ : J) ∈ derivedSeries J k := by
+  have hmem : (⟨j, hj⟩ : J) ∈ Subgroup.derivedSeries J k := by
     rw [Group.IsPerfect.derivedSeries_eq_top]
     exact Subgroup.mem_top _
-  have h2 := map_derivedSeries_le_derivedSeries ((QuotientGroup.mk' N).comp J.subtype) k
+  have h2 := Subgroup.map_derivedSeries_le_derivedSeries ((QuotientGroup.mk' N).comp J.subtype) k
     ⟨_, hmem, rfl⟩
   rw [hk, Subgroup.mem_bot] at h2
   exact (QuotientGroup.eq_one_iff j).mp h2

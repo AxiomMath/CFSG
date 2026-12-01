@@ -80,7 +80,7 @@ theorem rk_eq_of_equiv (e : ↥U ≃* Multiplicative (Fin n → ZMod 2)) : rk �
   unfold rk
   rw [Nat.card_congr (e.toEquiv.trans Multiplicative.toAdd), Nat.card_fun,
     Nat.card_eq_fintype_card (α := Fin n), Fintype.card_fin, Nat.card_eq_fintype_card (α := ZMod 2),
-    ZMod.card, padicValNat.prime_pow]
+    ZMod.card, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 end Equiv
 

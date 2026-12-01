@@ -27,7 +27,7 @@ open Polynomial
 noncomputable def mkP (c : ℕ → ℕ) (n : ℕ) : ℕ[X] := ∑ i ∈ Finset.range n, monomial i (c i)
 
 theorem coeff_mkP (c : ℕ → ℕ) (n i : ℕ) : (mkP c n).coeff i = if i < n then c i else 0 := by
-  simp [mkP, finsetSum_coeff, coeff_monomial]
+  simp [mkP, coeff_monomial, Finsupp.single_apply]
 
 theorem eval_mkP (c : ℕ → ℕ) (n x : ℕ) :
     (mkP c n).eval x = ∑ i ∈ Finset.range n, c i * x ^ i := by

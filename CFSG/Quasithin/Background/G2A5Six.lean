@@ -129,7 +129,7 @@ theorem exists_mul_of_mem_VL {g : G} (hg : g ∈ L) (hgN : g ∉ Subgroup.normal
   · have hvv : (⟨v, hv⟩ : conjClosure V₁ L) = v₁ * v₂ := by
       apply D.ψ.injective
       rw [map_mul, hv₁, hv₂, ← ofAdd_add, ← hxyz]
-      try rfl
+      rfl
     exact congrArg Subtype.val hvv
 
 end NatData5

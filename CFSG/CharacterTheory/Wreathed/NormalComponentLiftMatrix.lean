@@ -21,7 +21,7 @@ theorem conj_inv_of_anticommute (B X : SpecialLinearGroup (Fin 2) F)
   have h01 := congrFun (congrFun hm 0) 1
   have h10 := congrFun (congrFun hm 1) 0
   have h11 := congrFun (congrFun hm 1) 1
-  simp only [mul_apply, Fin.sum_univ_two, of_apply, cons_val', cons_val_zero, cons_val_one,
+  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply, cons_val', cons_val_zero, cons_val_one,
     empty_val', cons_val_fin_one, scalar_apply, diagonal_apply, Fin.isValue] at h00 h01 h10 h11
   norm_num at h00 h01 h10 h11
   suffices hXBX : X * B * X = B by
@@ -33,7 +33,7 @@ theorem conj_inv_of_anticommute (B X : SpecialLinearGroup (Fin 2) F)
   rw [SL_coe_mul, SL_coe_mul, hXm]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp only [mul_apply, Fin.sum_univ_two, of_apply, cons_val', cons_val_zero, cons_val_one,
+    simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply, cons_val', cons_val_zero, cons_val_one,
       empty_val', cons_val_fin_one, Fin.zero_eta, Fin.mk_one, Fin.isValue, h11, h10] <;>
     first
       | linear_combination ((B : Matrix (Fin 2) (Fin 2) F) 0 0) * hvw

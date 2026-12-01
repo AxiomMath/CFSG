@@ -584,7 +584,7 @@ theorem factTripleA6Row1321 : FactTripleA6Row1321 := by
       (k := 3) (hcardV.trans (by norm_num))
     have hrk := hc.rank
     unfold rkIdx at hrk
-    rw [hidx, padicValNat.prime_pow] at hrk
+    rw [hidx, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hrk
     omega
 
 end Fact

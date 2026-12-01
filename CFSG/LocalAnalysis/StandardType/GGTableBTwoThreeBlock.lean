@@ -36,7 +36,7 @@ theorem coe_g0_apply (i k : Fin (m + 2)) :
   rw [g0, Matrix.SpecialLinearGroup.coe_mul, CFSG.LinearGroups.coe_transvection,
     CFSG.LinearGroups.coe_transvection, add_mul, mul_add, mul_add, Matrix.one_mul,
     Matrix.mul_one, Matrix.one_mul, single_mul_single_same]
-  simp only [Matrix.add_apply, one_apply, single_apply]
+  simp only [Matrix.add_apply, Matrix.one_apply, single_apply]
   by_cases hi0 : i = 0
   · subst hi0
     by_cases hk0 : k = 0
@@ -110,7 +110,7 @@ theorem g0_pow_three : g0 m K ^ 3 = 1 := by
   rw [pow_succ, Matrix.SpecialLinearGroup.coe_mul, sq, Matrix.SpecialLinearGroup.coe_mul,
     Matrix.mul_assoc, g0_mul_apply, g0_mul_apply, g0_mul_apply, g0_mul_apply,
     Matrix.SpecialLinearGroup.coe_one]
-  simp only [coe_g0_apply, one_apply]
+  simp only [coe_g0_apply, Matrix.one_apply]
   by_cases hi0 : i = 0
   · subst hi0
     by_cases hj0 : j = 0
@@ -435,7 +435,7 @@ theorem col_eq_of_commute_J0 [Finite K] (hK : Nat.card K = 2) (hm : 2 ≤ m)
   have hT : SpecialLinearGroup.transvection hjk (1 : K) ∈ coordBlockSL K (J01 m) := by
     rw [mem_coordBlockSL_iff]
     intro a b hab
-    rw [CFSG.LinearGroups.coe_transvection, Matrix.add_apply, one_apply, single_apply]
+    rw [CFSG.LinearGroups.coe_transvection, Matrix.add_apply, Matrix.one_apply, single_apply]
     have : ¬ (j = a ∧ k = b) := by
       rintro ⟨rfl, rfl⟩
       rcases hab with h | h <;> contradiction

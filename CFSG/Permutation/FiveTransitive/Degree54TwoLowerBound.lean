@@ -39,7 +39,7 @@ private theorem centralizer_five_free
     exact Nat.card_le_card_of_injective f (fun x y h =>
       Subtype.ext (Subtype.ext (congrArg (fun t => t.val) h)))
   let a : Function.End F := (rho g).toFun
-  have ha : a ^ 5 = 1 := by
+  have ha : a^[5] = id := by
     funext x
     change ((rho g) ^ 5) x = x
     rw [← map_pow,hg,map_one]

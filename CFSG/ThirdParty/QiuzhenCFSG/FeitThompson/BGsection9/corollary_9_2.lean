@@ -160,8 +160,8 @@ public theorem CFSG.section9_c92_omega1_card_eq_card_quotient_frattini_of_commut
         (Subgroup.commutator_eq_bot_iff_le_centralizer).2 hcomm_top
       simpa [_root_.commutator_def] using htop_comm_bot
     have hderived_bot : derivedSubgroup R = ⊥ := by
-      change derivedSeries R 1 = ⊥
-      rw [derivedSeries_one]
+      change Subgroup.derivedSeries R 1 = ⊥
+      rw [Subgroup.derivedSeries_one]
       exact hcomm_bot
     have hrange :
         Set.range (fun x : R => x ^ p) = ((φ.range : Subgroup R) : Set R) := by

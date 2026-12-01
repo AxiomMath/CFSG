@@ -265,7 +265,7 @@ theorem eq_one_on_commSpace_of_conj_inv (S : Setting z E F) {f ρ i : Hbar z}
   have h1 : gr v = gr⁻¹ v := by
     have h : gi (gr (gi⁻¹ v)) = gr⁻¹ v := by
       have := congrArg (fun h : V ≃ₗ[ZMod 2] V => h v) hconj
-      simpa only [LinearEquiv.mul_apply] using this
+      simpa only [mul_apply_eq_comp] using this
     rw [hgiinv] at h
     rw [hi_triv (gr v) (hgrVf v hv)] at h
     exact h
@@ -275,7 +275,7 @@ theorem eq_one_on_commSpace_of_conj_inv (S : Setting z E F) {f ρ i : Hbar z}
   have h3 : gr (gr (gr v)) = gr v := by rw [h2]
   have h4 : gr (gr (gr v)) = v := by
     have h := congrArg (fun h : V ≃ₗ[ZMod 2] V => h v) hgr3
-    simpa [pow_three, LinearEquiv.mul_apply] using h
+    simpa [pow_three, mul_apply_eq_comp] using h
   rw [h4] at h3
   exact h3.symm
 

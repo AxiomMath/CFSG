@@ -20,7 +20,7 @@ theorem blkSL_one_mul (A A' : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :
   rcases fin_add_cases a with ⟨a', rfl⟩ | ⟨a', rfl⟩ <;>
     rcases fin_add_cases b with ⟨b', rfl⟩ | ⟨b', rfl⟩ <;>
     simp [blk_cc, blk_cn, blk_nc, blk_nn, Matrix.mul_apply, Matrix.SpecialLinearGroup.coe_mul]
-  all_goals (fin_cases a' <;> fin_cases b' <;> rfl)
+  fin_cases a' <;> fin_cases b' <;> rfl
 
 theorem blkSL_one_pow (A : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) (n : ℕ) :
     blkSL (1 : Matrix.SpecialLinearGroup (Fin 2) (ZMod 2)) A ^ n = blkSL 1 (A ^ n) := by

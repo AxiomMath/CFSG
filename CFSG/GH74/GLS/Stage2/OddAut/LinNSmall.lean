@@ -98,7 +98,7 @@ theorem exists_pow_eq_of_stable (hr : r.Prime) (a : Matrix (Fin n) (Fin n) K) (�
   by_contra hcon
   push Not at hcon
   obtain ⟨v, hvE, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
-  have hirr : Irreducible (X ^ r - C α : K[X]) := X_pow_sub_C_irreducible_of_prime hr hcon
+  have hirr : Irreducible (X ^ r - C α : K[X]) := irreducible_X_pow_sub_C_of_prime hr hcon
   let w : Fin r → (Fin n → K) := fun i => (a ^ (i : ℕ)) *ᵥ v
   have hwE : ∀ m : ℕ, (a ^ m) *ᵥ v ∈ E := by
     intro m
@@ -135,7 +135,7 @@ theorem exists_pow_eq_of_stable (hr : r.Prime) (a : Matrix (Fin n) (Fin n) K) (�
       have := degree_sum_fin_lt c
       rw [hg]
       exact natDegree_lt_iff_degree_lt hgne |>.mpr (by simpa [hg] using this)
-    have hpdeg : (X ^ r - C α : K[X]).natDegree = r := natDegree_X_pow_sub_C
+    have hpdeg : (X ^ r - C α : K[X]).natDegree = r := natDegree_X_pow_sub_C (n := r) α
     have hcop : IsCoprime (X ^ r - C α : K[X]) g := by
       rw [hirr.coprime_iff_not_dvd]
       intro hdvd

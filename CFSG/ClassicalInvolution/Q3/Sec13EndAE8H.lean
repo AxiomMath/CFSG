@@ -230,8 +230,9 @@ private theorem e8h_normalizes {P Ω : Set (Subgroup G)} (H : End18.Hyp Ω) (hP�
   have h22 : 2 ^ 2 ∣ Nat.card ↥(K ⊓ conjSub x K) := by
     norm_num
     exact hdvd
-  have h2 : 2 ≤ padicValNat 2 (Nat.card ↥(K ⊓ conjSub x K)) :=
-    (padicValNat_dvd_iff_le hpos).mp h22
+  have h2 : 2 ≤ padicValNat 2 (Nat.card ↥(K ⊓ conjSub x K)) := by
+    rw [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le hpos).mp h22
   have h1 := (H.endHyp.thmD.hyp.omega4 K (hPΩ hK) (conjSub x K) (hPΩ hconj)
     (Ne.symm hne)).1
   omega

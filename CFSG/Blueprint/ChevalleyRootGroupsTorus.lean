@@ -47,13 +47,13 @@ namespace MapsWeights
 variable {f g : Module.End R (RootModule τ R)} {φ ψ : (Fin τ.rank → ℤ) → Fin τ.rank → ℤ}
 
 theorem one : MapsWeights (1 : Module.End R (RootModule τ R)) id := fun a b hab => by
-  rw [Module.End.one_apply] at hab
+  rw [one_apply_eq_self] at hab
   obtain ⟨rfl, -⟩ := Finsupp.single_apply_ne_zero.1 hab
   rfl
 
 theorem mul (hf : MapsWeights f φ) (hg : MapsWeights g ψ) : MapsWeights (f * g) (φ ∘ ψ) := by
   intro a b hab
-  rw [Module.End.mul_apply, ← Finsupp.sum_single (g (Finsupp.single b 1)), Finsupp.sum, map_sum,
+  rw [mul_apply_eq_comp, ← Finsupp.sum_single (g (Finsupp.single b 1)), Finsupp.sum, map_sum,
     Finsupp.finsetSum_apply] at hab
   obtain ⟨c, hc, hc'⟩ := Finset.exists_ne_zero_of_sum_ne_zero hab
   rw [← Finsupp.smul_single_one, map_smul, Finsupp.smul_apply, smul_eq_mul] at hc'
@@ -191,7 +191,7 @@ theorem pinnedX_weight_shift {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) (c 
       (Finsupp.single b 1 : RootModule τ R) a) :
     ∃ k : ℕ, 1 ≤ k ∧ a.latticeWeight = b.latticeWeight + k • α := by
   rw [pinnedX_eq_sum, Finset.sum_range_succ', pow_zero, one_smul, pinnedCoeff_zero,
-    LinearMap.add_apply, Module.End.one_apply, Finsupp.add_apply, Ne, add_eq_right,
+    LinearMap.add_apply, one_apply_eq_self, Finsupp.add_apply, Ne, add_eq_right,
     LinearMap.sum_apply, Finsupp.finsetSum_apply] at h
   obtain ⟨k, -, hk⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
   rw [LinearMap.smul_apply, Finsupp.smul_apply, smul_eq_mul] at hk
@@ -229,14 +229,14 @@ theorem torusElt_mul_pinnedCoeff (i : Fin τ.rank) (t : Rˣ) {α : Fin τ.rank �
       (((t ^ (∑ j, τ.cartan i j * α j) : Rˣ) : R) ^ k) •
         (pinnedCoeff τ R α k * (torusElt τ R i t : Module.End R (RootModule τ R))) := by
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring (Finsupp.ext fun a => ?_)
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, Module.End.mul_apply,
+  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, mul_apply_eq_comp,
     LinearMap.smul_apply, torusElt_single_eq, map_smul, Finsupp.smul_apply, smul_eq_mul,
     torusElt_apply_eq]
   by_cases hD : pinnedCoeff τ R α k (Finsupp.single b 1) a = 0
   · rw [hD]
     ring
   rcases Nat.eq_zero_or_pos k with rfl | hk
-  · rw [pinnedCoeff_zero, Module.End.one_apply] at hD ⊢
+  · rw [pinnedCoeff_zero, one_apply_eq_self] at hD ⊢
     obtain ⟨rfl, -⟩ := Finsupp.single_apply_ne_zero.1 hD
     ring
   · have hw : a.latticeWeight = b.latticeWeight + k • α := mapsWeights_pinnedCoeff hα hk a b hD

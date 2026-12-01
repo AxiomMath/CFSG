@@ -25,10 +25,10 @@ theorem normal_two_subgroup_eq_bot {Γ : Type} [Group Γ] (ρ : Γ →* Module.E
   have hWinv : ∀ g : Γ, ∀ w ∈ W, ρ g w ∈ W := by
     intro g w hw p hp
     have hmem : g⁻¹ * p * g ∈ P := by
-      have := Subgroup.Normal.conj_mem ‹P.Normal› p hp g⁻¹
+      have := Subgroup.Normal.conj_mem' ‹P.Normal› p hp g
       simpa using this
     calc ρ p (ρ g w) = ρ g (ρ (g⁻¹ * p * g) w) := by
-          rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+          rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
           congr 2
           group
       _ = ρ g w := by rw [hw _ hmem]

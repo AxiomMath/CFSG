@@ -294,7 +294,7 @@ theorem mem_cmComm_iff [Finite K] (hc : Ctx M Q Z B)
       (mem_XbarH_iff hc (m : ↥(H0 M Z))).mp m.2
     refine ⟨⁅q, (m : G)⁆, Subgroup.commutator_mem_commutator hq hmPre, ?_⟩
     rw [pi_commutatorElement hc φ hφπ hq m, hqπ, map_neg]
-    simp only [LinearMap.sub_apply, Module.End.one_apply]
+    simp only [LinearMap.sub_apply, one_apply_eq_self]
     abel
   constructor
   · intro he

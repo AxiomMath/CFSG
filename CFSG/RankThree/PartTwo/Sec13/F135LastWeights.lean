@@ -96,7 +96,7 @@ theorem l10a_fix {T : Type*} [CommGroup T] [Module (ZMod 2) (Additive T)]
   intro v hv
   have h := (mem_signWeightSpace ρ χ v).mp hv (Additive.toMul x)
   have hx' : χ (Additive.ofMul (Additive.toMul x)) = 0 := hx
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, h, hx',
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, h, hx',
     ZMod.val_zero, pow_zero, one_smul]
 
 theorem l10a_card_le {T : Type*} [CommGroup T] [Finite T] [Module (ZMod 2) (Additive T)]

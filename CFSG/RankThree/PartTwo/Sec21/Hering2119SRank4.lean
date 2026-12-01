@@ -36,18 +36,18 @@ theorem isCompl_ker_sub_one_ker_add_one (T : Module.End F3 V) (hT : T * T = 1) :
   refine ⟨?_, ?_⟩
   · rw [Submodule.disjoint_def]
     intro x hx hx'
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hx
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply,
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hx
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self,
       add_eq_zero_iff_eq_neg] at hx'
     exact eq_zero_of_eq_neg_F3 x (hx.symm.trans hx')
   · rw [codisjoint_iff, Submodule.eq_top_iff']
     intro x
     rw [Submodule.mem_sup]
     refine ⟨-x - T x, ?_, T x - x, ?_, ?_⟩
-    · rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, map_sub,
+    · rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, map_sub,
         map_neg, hT']
       abel
-    · rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply,
+    · rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self,
         add_eq_zero_iff_eq_neg, map_sub, hT']
       abel
     · have h4 : -x - T x + (T x - x) = -(x + x) := by abel
@@ -130,17 +130,17 @@ theorem rank_four (A B C : Module.End F3 V) (hA : A * A = -1) (hB : B * B = -1)
     Submodule.finrank_add_eq_of_isCompl (isCompl_ker_sub_one_ker_add_one (A * C) hτ)
   have hBP : ∀ x ∈ LinearMap.ker (A * C - 1), B x ∈ LinearMap.ker (A * C + 1) := by
     intro x hx
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hx
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, add_eq_zero_iff_eq_neg]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hx
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, add_eq_zero_iff_eq_neg]
     have h0 := congrArg (fun f : Module.End F3 V => f x) hBτ
     have h : B ((A * C) x) = -((A * C) (B x)) := h0
     rw [hx] at h
     exact neg_eq_iff_eq_neg.mp h.symm
   have hBM : ∀ x ∈ LinearMap.ker (A * C + 1), B x ∈ LinearMap.ker (A * C - 1) := by
     intro x hx
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply,
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self,
       add_eq_zero_iff_eq_neg] at hx
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     have h0 := congrArg (fun f : Module.End F3 V => f x) hBτ
     have h : B ((A * C) x) = -((A * C) (B x)) := h0
     rw [hx, map_neg] at h
@@ -153,19 +153,19 @@ theorem rank_four (A B C : Module.End F3 V) (hA : A * A = -1) (hB : B * B = -1)
     finrank_le_of_injective_mapsTo B hBinj hBM
   have hAP : ∀ x ∈ LinearMap.ker (A * C - 1), A x ∈ LinearMap.ker (A * C - 1) := by
     intro x hx
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hx ⊢
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hx ⊢
     have h : (A * C) (A x) = A ((A * C) x) := by
-      calc (A * C) (A x) = ((A * C) * A) x := (Module.End.mul_apply (A * C) A x).symm
+      calc (A * C) (A x) = ((A * C) * A) x := (mul_apply_eq_comp (A * C) A x).symm
         _ = (A * (A * C)) x := by rw [hAτ]
-        _ = A ((A * C) x) := Module.End.mul_apply A (A * C) x
+        _ = A ((A * C) x) := mul_apply_eq_comp A (A * C) x
     rw [h, hx]
   have hJJ : (A.restrict hAP) * (A.restrict hAP) = -1 := by
     apply LinearMap.ext
     intro x
     apply Subtype.ext
     have h := congrArg (fun f : Module.End F3 V => f (x : V)) hA
-    simp only [Module.End.mul_apply, LinearMap.neg_apply, Module.End.one_apply] at h
-    simp only [Module.End.mul_apply, LinearMap.neg_apply, Module.End.one_apply,
+    simp only [mul_apply_eq_comp, LinearMap.neg_apply, one_apply_eq_self] at h
+    simp only [mul_apply_eq_comp, LinearMap.neg_apply, one_apply_eq_self,
       LinearMap.coe_restrict_apply, Submodule.coe_neg]
     exact h
   have hEven : Even (Module.finrank F3 (LinearMap.ker (A * C - 1))) :=

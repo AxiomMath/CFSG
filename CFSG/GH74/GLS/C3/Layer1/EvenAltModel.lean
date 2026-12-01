@@ -22,6 +22,7 @@ theorem mem_alt_inf_centralizer_x4_iff (d : Perm (Fin 4)) :
       (d = 1 ∨ d = swap 0 1 * swap 2 3 ∨ d = swap 0 2 * swap 1 3 ∨ d = swap 0 3 * swap 1 2) := by
   rw [Subgroup.mem_inf, mem_alternatingGroup, Subgroup.mem_centralizer_singleton_iff]
   revert d
+  show ∀ d : Perm (Fin 4), (sign d = 1 ∧ d * x4 = x4 * d ↔ d = 1 ∨ d = swap 0 1 * swap 2 3 ∨ d = swap 0 2 * swap 1 3 ∨ d = swap 0 3 * swap 1 2)
   decide
 
 theorem mem_vSub_iff (n : ℕ) (p : Amb n) :

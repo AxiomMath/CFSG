@@ -29,18 +29,18 @@ theorem isUnit_toMatrix_pow_sub (hℓ : ℓ.Prime) (hK : ¬ ℓ ∣ Nat.card K -
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
     intro d hd
     have h2 : (c ^ j) d = c₀ • d := by
-      rw [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, sub_eq_zero] at hd
+      rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, sub_eq_zero] at hd
       exact hd
     have h3 : ∀ m : ℕ, (c ^ (j * m)) d = c₀ ^ m • d := by
       intro m
       induction m with
-      | zero => rw [mul_zero, pow_zero, pow_zero, one_smul, Module.End.one_apply]
-      | succ m ih => rw [Nat.mul_succ, pow_add, Module.End.mul_apply, h2, map_smul, ih, smul_smul,
+      | zero => rw [mul_zero, pow_zero, pow_zero, one_smul, one_apply_eq_self]
+      | succ m ih => rw [Nat.mul_succ, pow_add, mul_apply_eq_comp, h2, map_smul, ih, smul_smul,
           pow_succ, mul_comm]
     by_contra hd0
     have h4 : c₀ ^ ℓ = 1 := by
       have h5 := h3 ℓ
-      rw [mul_comm, pow_mul, hcℓ, one_pow, Module.End.one_apply] at h5
+      rw [mul_comm, pow_mul, hcℓ, one_pow, one_apply_eq_self] at h5
       have h6 : (c₀ ^ ℓ - 1) • d = 0 := by rw [sub_smul, ← h5, one_smul, sub_self]
       exact sub_eq_zero.mp ((smul_eq_zero.mp h6).resolve_right hd0)
     have hc₀ : c₀ = 1 := OrdPNS.eq_one_of_pow_eq_one hℓ hK h4
@@ -209,7 +209,7 @@ theorem spNonsplitFrame_core {G : Type} [Group G] {n f p : ℕ} (hf : 1 ≤ f) (
       exact (mul_eq_zero.mp h0).resolve_left (sub_ne_zero.mpr hμ)
   have hpowp : ∀ μ : AdjoinRoot g, μ ^ p = 1 → LinearMap.mulLeft (GaloisField 2 f) μ ^ p = 1 :=
     fun μ hμ => LinearMap.ext fun d => by
-      rw [LinearMap.pow_mulLeft, LinearMap.mulLeft_apply, hμ, one_mul, Module.End.one_apply]
+      rw [LinearMap.pow_mulLeft, LinearMap.mulLeft_apply, hμ, one_mul, one_apply_eq_self]
   have hζp' : (AdjoinRoot.root g ^ (p - 1)) ^ p = 1 := by
     rw [← pow_mul, mul_comm, pow_mul, hζ.pow_eq_one, one_pow]
   by_cases hσ : aeval (AdjoinRoot.root g ^ (p - 1)) g = 0

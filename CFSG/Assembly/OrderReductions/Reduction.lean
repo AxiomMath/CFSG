@@ -247,7 +247,7 @@ theorem cfsg_of_proper_simple_section_step
     Nat.card group ∈ cfsgOrders := by
   generalize order_eq : Nat.card group = order
   induction order using Nat.strong_induction_on generalizing group with
-  | h order induction_hypothesis =>
+  | ind order induction_hypothesis =>
       rw [← order_eq]
       apply classification_step group
       apply properSimpleSectionOrders_of_smaller_orders

@@ -5,8 +5,6 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEPf9Sev3
 
 public section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
 
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
@@ -18,7 +16,8 @@ namespace TwinThmEW
 open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE
 
 section Part2
-variable [PrintedQuotOdd] [PrintedQuotCent] [PrintedHull]
+
+variable (hOdd : PrintedQuotOdd) (hCent : PrintedQuotCent) (hHull : PrintedHull)
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {K : Subgroup G} {S : Sylow 2 G}
   {R W H : Subgroup G}
@@ -57,6 +56,7 @@ theorem endgame_cases_Q8 (hΩ : HypOmegaGen Ω)
       conjSub d₁ (conjSub g K) ≠ conjSub g K → conjSub d₂ (conjSub g K) ≠ conjSub g K →
       conjSub (d₁ * d₂) (conjSub g K) ≠ conjSub g K → False
 
+include hOdd hCent hHull in
 theorem MinCexQ8.part2 (h : E18_6Q8) (h4 : E18_4CQ8) (hO4 : E187Orbit4Q8)
     (c : MinCexQ8 Ω K S R W H) {z : G} (hz : IsUniqueInvolution K z)
     (hzH : Subgroup.centralizer ({z} : Set G) ≤ H) :
@@ -97,8 +97,8 @@ theorem MinCexQ8.part2 (h : E18_6Q8) (h4 : E18_4CQ8) (hO4 : E187Orbit4Q8)
   obtain ⟨g₂, hg₂H, ht, hCS⟩ := exists_g_hCS hSylz ht₃ hzH hg₃H
   have hgood : GoodFourWD (S' : Subgroup G) H W' t := by
     by_cases hcomm : t * z = z * t
-    · exact c'.goodFourD_of_commute hz hzH hg₂H ht ht₃S hcomm
-    · exact c'.goodFourD_of_noncommute h h4 hz hzW' hzH hSylz hg₂H ht ht₃S hcomm
+    · exact c'.goodFourD_of_commute hOdd hCent hHull hz hzH hg₂H ht ht₃S hcomm
+    · exact c'.goodFourD_of_noncommute hOdd hCent hHull h h4 hz hzW' hzH hSylz hg₂H ht ht₃S hcomm
   obtain ⟨d₁, d₂, g₁', g₂', g₃', hc, hW₁, hW₂, hshape⟩ := hgood
   have hK₁ : conjSub g₂ K ∈ Ω := hΩ.conjInvariant g₂ K c.stand.mem
   have hK₁t : IsUniqueInvolution (conjSub g₂ K) t := by rw [ht]; exact hz.conj g₂
@@ -115,10 +115,11 @@ theorem MinCexQ8.part2 (h : E18_6Q8) (h4 : E18_4CQ8) (hO4 : E187Orbit4Q8)
   exact hO4 G Ω K S' R W' H c' z g₂ t d₁ d₂ hz hzW' hzH hSylz hg₂H ht ht₃S hCS hCSyl g₁' g₂' g₃' hc
     hW₁ hW₂ hshape m₁ m₂ m₃
 
+include hOdd hCent hHull in
 theorem e18_7Q8_of (h : E18_6Q8) (h4 : E18_4CQ8) (hO4 : E187Orbit4Q8) : E18_7Q8 := by
   intro G _ _ Ω K S R W H c a ha1 ha2 haH g hgt
   obtain ⟨z, hz, hzW, hzH⟩ := c.exists_z
-  exact c.part1 h h4 hz hzW (c.part2 h h4 hO4 hz hzH) ha2 ha1 haH hgt
+  exact c.part1 h h4 hz hzW (c.part2 hOdd hCent hHull h h4 hO4 hz hzH) ha2 ha1 haH hgt
 end Part2
 
 end TwinThmEW

@@ -258,7 +258,7 @@ open CFSG.KC.LQT.M CFSG.KC.LQT.S CFSG.KD.LQT.M11 CFSG.QuasithinUnique.Setup.X1
     1448166581078020, 11514189022627010, 11548279078950946, 11506502200395781, 1453835697623266]
 @[expose] def LG : List Nat := [110197259667498, 4547824010330402, 5631739699503337]
 
-theorem hgs : ((List.finRange 3).map m11G).map code = LG := by decide +kernel
+theorem hgs : ((List.finRange 3).map m11G).map CFSG.KC.LQT.S.code = LG := by decide +kernel
 theorem hk : c4135 R1 R2 R3 R4 CA LI LF CFSG.KD.LQT.C4144.WI LG = true := by quickRfl
 
 end CFSG.KD.LQT.C4135

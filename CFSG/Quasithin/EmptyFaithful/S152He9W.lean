@@ -265,7 +265,7 @@ theorem A2_ne_bot : A2 ≠ ⊥ := by
 theorem key_conj_A1 {q : W5} (hq : q ∈ base) {x : W5} (hx : x ∈ A1) : q * x * q⁻¹ ∈ A1 := by
   obtain ⟨σ, hσ, rfl⟩ := hx
   rw [conj_incl1_of_base hq]
-  exact ⟨_, Subgroup.Normal.conj_mem inferInstance σ hσ (q.left 1), rfl⟩
+  exact ⟨_, Subgroup.Normal.conj_mem σ hσ (q.left 1), rfl⟩
 
 theorem normalizer_A1 : Subgroup.normalizer (A1 : Set W5) = base := by
   apply le_antisymm
@@ -294,7 +294,7 @@ theorem normalizer_A1 : Subgroup.normalizer (A1 : Set W5) = base := by
 theorem key_conj_A2 {q : W5} (hq : q ∈ base) {x : W5} (hx : x ∈ A2) : q * x * q⁻¹ ∈ A2 := by
   obtain ⟨σ, hσ, rfl⟩ := hx
   rw [conj_incl2_of_base hq]
-  exact ⟨_, Subgroup.Normal.conj_mem inferInstance σ hσ (q.left g2), rfl⟩
+  exact ⟨_, Subgroup.Normal.conj_mem σ hσ (q.left g2), rfl⟩
 
 theorem normalizer_A2 : Subgroup.normalizer (A2 : Set W5) = base := by
   apply le_antisymm
@@ -375,11 +375,11 @@ theorem conj_mem_S0 (p : W5) {w : W5} (hw : w ∈ S0) : p * w * p⁻¹ ∈ S0 :=
   rcases Q2_cases p.right with hr | hr
   · have hp : p ∈ base := mem_base.2 hr
     rw [conj_incl1_of_base hp, conj_incl2_of_base hp]
-    exact mul_mem_S0 (incl1_mem_A1 (Subgroup.Normal.conj_mem inferInstance σ hσ _))
-      (incl2_mem_A2 (Subgroup.Normal.conj_mem inferInstance τ' hτ _))
+    exact mul_mem_S0 (incl1_mem_A1 (Subgroup.Normal.conj_mem σ hσ _))
+      (incl2_mem_A2 (Subgroup.Normal.conj_mem τ' hτ _))
   · rw [conj_incl1_of_not_base hr, conj_incl2_of_not_base hr]
-    exact mul_mem (A2_le_S0 (incl2_mem_A2 (Subgroup.Normal.conj_mem inferInstance σ hσ _)))
-      (A1_le_S0 (incl1_mem_A1 (Subgroup.Normal.conj_mem inferInstance τ' hτ _)))
+    exact mul_mem (A2_le_S0 (incl2_mem_A2 (Subgroup.Normal.conj_mem σ hσ _)))
+      (A1_le_S0 (incl1_mem_A1 (Subgroup.Normal.conj_mem τ' hτ _)))
 
 instance S0_normal : S0.Normal := ⟨fun _ hn g => conj_mem_S0 g hn⟩
 
@@ -955,7 +955,7 @@ theorem eq_base_of_equiv_prod {J : Subgroup W5} (e : ↥J ≃* S5 × S5) : J = b
     intro j hj d hd
     obtain ⟨a, ha, rfl⟩ := hd
     obtain ⟨x, hx⟩ : ∃ x : S5 × S5, e.symm x = ⟨j, hj⟩ := ⟨e ⟨j, hj⟩, e.symm_apply_apply _⟩
-    refine ⟨x.1 * a * x.1⁻¹, Subgroup.Normal.conj_mem inferInstance a ha x.1, ?_⟩
+    refine ⟨x.1 * a * x.1⁻¹, Subgroup.Normal.conj_mem a ha x.1, ?_⟩
     have key : e.symm (x.1 * a * x.1⁻¹, 1) = e.symm x * e.symm (a, 1) * (e.symm x)⁻¹ := by
       rw [← map_inv, ← map_mul, ← map_mul]
       congr 1

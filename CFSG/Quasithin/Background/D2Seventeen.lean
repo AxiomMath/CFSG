@@ -130,8 +130,8 @@ theorem D2_18 (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup (MulAut V)} {r : ℚ} 
   have : Fact p.Prime := ⟨hp⟩
   have hrk : rk A = 1 := by
     have : rk A = padicValNat 2 (Nat.card A) := rfl
-    rw [this, hcard]
-    simp
+    rw [this, hcard, Nat.padicValNat_def]
+    exact Nat.multiplicity_self (by norm_num)
   exact ((D2_13 hV h.qhat hA hp2 rfl hne).2.2.1 hrk).1
 
 theorem isPGroup_pCoreOf_sup {X E : Subgroup (MulAut V)} {p : ℕ} [Fact p.Prime] (hEX : E ≤ X)

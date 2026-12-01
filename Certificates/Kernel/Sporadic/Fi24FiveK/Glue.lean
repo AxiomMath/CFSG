@@ -167,11 +167,11 @@ theorem wordElt_two : wordElt [2] = CFSG.Sporadic.Fi24.b := by
 
 theorem val_five : (Nat.card ↥CFSG.Sporadic.Fi24.J).factorization 5 = 2 := by
   rw [CFSG.Sporadic.Fi24.card_J, Nat.factorization_def 1255205709190661721292800 (p := 5) (by norm_num)]
-  have hc : padicValNat 5 50208228367626468851712 = 0 :=
-    padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 5 ∣ 50208228367626468851712)
+  have hc : multiplicity 5 50208228367626468851712 = 0 :=
+    multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 5 ∣ 50208228367626468851712)
   have e1 : (1255205709190661721292800 : ℕ) = 5 * (5 * 50208228367626468851712) := by norm_num
-  rw [e1, padicValNat_base_mul (by norm_num) (by norm_num),
-    padicValNat_base_mul (by norm_num) (by norm_num), hc]
+  rw [e1, multiplicity_base_mul (by norm_num) (by norm_num),
+    multiplicity_base_mul (by norm_num) (by norm_num), hc]
 
 section Bridge
 

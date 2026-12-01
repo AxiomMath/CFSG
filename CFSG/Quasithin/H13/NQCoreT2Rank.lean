@@ -191,7 +191,8 @@ theorem pRank_quotient_pCore_le_two_of_models {Q : Type} [Group Q] [Finite Q]
   have hZ : center ↥Yb = ⊥ := by
     rcases hE' with h5 | hL
     · obtain ⟨e5⟩ := h5
-      have : IsSimpleGroup (alternatingGroup (Fin 5)) := inferInstance
+      have : IsSimpleGroup (alternatingGroup (Fin 5)) :=
+        alternatingGroup.isSimpleGroup (by simp)
       have : IsSimpleGroup ↥Yb := e5.isSimpleGroup
       exact center_eq_bot_of_isSimpleGroup_of_isPerfect hperf
     · obtain ⟨e3⟩ := CFSG.LieType.SteinbergBR.AltFiveGL3.nonempty_equiv_GL32 hL

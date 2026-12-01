@@ -303,15 +303,15 @@ theorem exists_orth_conj_weights [Finite K] [CharP K 2] [FiniteDimensional K V]
   have hge : ∀ k, g (bas (Sum.inl (σ' k))) = e k := fun k => hgu (Sum.inl k)
   have hgf : ∀ k, g (bas (Sum.inr (σ' k))) = f k := fun k => hgu (Sum.inr k)
   have hginv : ∀ v, g⁻¹ (g v) = v := fun v => by
-    rw [← LinearEquiv.mul_apply, inv_mul_cancel]
+    rw [← mul_apply_eq_comp, inv_mul_cancel]
     rfl
   have hgginv : ∀ v, g (g⁻¹ v) = v := fun v => by
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+    rw [← mul_apply_eq_comp, mul_inv_cancel]
     rfl
   refine ⟨g, hgO, fun k => s (Sum.inl (σ' k)), fun x k => ?_, fun x k => ?_, fun x v hve hvf => ?_,
     fun t ht => ?_⟩
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← hge, hginv, hρbas, map_smul]
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← hgf, hginv, hρbas, map_smul, hpair,
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, ← hge, hginv, hρbas, map_smul]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, ← hgf, hginv, hρbas, map_smul, hpair,
       MonoidHom.inv_apply]
   ·
     set w := g⁻¹ v with hw
@@ -335,7 +335,7 @@ theorem exists_orth_conj_weights [Finite K] [CharP K 2] [FiniteDimensional K V]
       have h1 : QuadraticMap.polar QF (bas y) (ρ x w) =
           ((s y x⁻¹ : Kˣ) : K) * QuadraticMap.polar QF (bas y) w := by
         have h2 := hpolρ x (ρ x⁻¹ (bas y)) w
-        rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one, LinearEquiv.coe_one,
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, FunLike.coe_one_eq_id,
           id, hρbas, QuadraticMap.polar_smul_left, smul_eq_mul] at h2
         exact h2
       rw [h1]
@@ -349,7 +349,7 @@ theorem exists_orth_conj_weights [Finite K] [CharP K 2] [FiniteDimensional K V]
       have := LinearMap.congr_fun h1 a
       rwa [LinearMap.flip_apply, LinearMap.zero_apply] at this
     have h0 : ρ x w - w = 0 := hnd.2 _ hall
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← hw, sub_eq_zero.mp h0, hgw]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, ← hw, sub_eq_zero.mp h0, hgw]
   · obtain ⟨x, hx⟩ := hφsurj fun i => ⟨t (σ.symm i), (mem_rootsOfUnity p _).mpr (ht _)⟩
     refine ⟨x, fun k => ?_⟩
     have := congrArg Subtype.val (congrFun hx (σ k))

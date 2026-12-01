@@ -143,7 +143,7 @@ theorem good_of_rep {A : Fus.Data} (hA : A.checkM (· * ·) = true) (hcls : SE.c
     (fun h => absurd (hE ▸ h) Bool.false_ne_true) (fun h => absurd (hF ▸ h) Bool.false_ne_true)
   have hsu : D.toG s ∈ (D.S : Subgroup G) ⊓ centralizer ({u} : Set G) := by
     refine mem_inf.mpr ⟨D.toG_mem s, mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [← hsrc, ← map_mul, ← map_mul, hs]
+    rw [commute_iff_eq, ← hsrc, ← map_mul, ← map_mul, hs]
   exact (mem_inf.mp (hC _ hsu)).1
 
 end GHSylow

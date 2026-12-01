@@ -13,16 +13,16 @@ open CFSG.Timmesfeld CFSG.Timmesfeld.Bridge CFSG.Timmesfeld.Bridge.Asc72
 
 theorem derivedSeries_one_eq_two_of_sup_eq_top {X : Type*} [Group X] {N A : Subgroup X}
     [N.Normal] (hN : ⁅N, N⁆ = N) (hA : IsMulCommutative A) (hNA : N ⊔ A = ⊤) :
-    derivedSeries X 1 = N ∧ derivedSeries X 2 = N := by
-  have h1 : derivedSeries X 1 = N := by
-    rw [derivedSeries_one]
+    Subgroup.derivedSeries X 1 = N ∧ Subgroup.derivedSeries X 2 = N := by
+  have h1 : Subgroup.derivedSeries X 1 = N := by
+    rw [Subgroup.derivedSeries_one]
     have : IsMulCommutative A := hA
     refine le_antisymm
       (Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top (H := A) hNA) ?_
     calc N = ⁅N, N⁆ := hN.symm
       _ ≤ ⁅(⊤ : Subgroup X), ⊤⁆ := Subgroup.commutator_mono le_top le_top
   refine ⟨h1, ?_⟩
-  rw [show (2 : ℕ) = 1 + 1 from rfl, derivedSeries_succ, h1, hN]
+  rw [show (2 : ℕ) = 1 + 1 from rfl, Subgroup.derivedSeries_succ, h1, hN]
 
 theorem commutator_self_eq_of_isSimpleGroup {X : Type*} [Group X] {M : Subgroup X}
     (hMs : IsSimpleGroup M) (hMna : ¬ IsMulCommutative M) : ⁅M, M⁆ = M := by
@@ -64,7 +64,7 @@ theorem sup_zpowers_eq_top_of_not_two_lt_index {M : Subgroup G} (hidx : ¬ 2 < M
 theorem derivedSeries_eq_or_l2Wreath_or_almostSimpleCase
     (hS : Setup G D)
     (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥) :
-    derivedSeries G 1 = derivedSeries G 2 ∨
+    Subgroup.derivedSeries G 1 = Subgroup.derivedSeries G 2 ∨
       (∃ f r : ℕ, 2 ≤ f ∧ 2 ≤ r ∧ ∃ Φ : G ≃* L2Wreath f r, ∀ u ∈ D, ∃ i j : Fin r, i ≠ j ∧
         IsConj (SemidirectProduct.inr (Equiv.swap i j)) (Φ u)) ∨
       AlmostSimpleCase G D := by
@@ -154,7 +154,7 @@ theorem solvableRadical_sup_zpowers_eq_bot [M.Normal] (hMs : IsSimpleGroup M)
 omit [Finite G] in
 theorem derivedSeries_sup_zpowers [M.Normal] (hMs : IsSimpleGroup M)
     (hMna : ¬ IsMulCommutative M) :
-    derivedSeries ↥(M ⊔ Subgroup.zpowers u) 1 = derivedSeries ↥(M ⊔ Subgroup.zpowers u) 2 := by
+    Subgroup.derivedSeries ↥(M ⊔ Subgroup.zpowers u) 1 = Subgroup.derivedSeries ↥(M ⊔ Subgroup.zpowers u) 2 := by
   have e := Subgroup.subgroupOfEquivOfLe (le_sup_left : M ≤ M ⊔ Subgroup.zpowers u)
   have := hMs
   have : (M.subgroupOf (M ⊔ Subgroup.zpowers u)).Normal := Subgroup.normal_subgroupOf

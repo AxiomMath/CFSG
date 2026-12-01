@@ -26,14 +26,14 @@ theorem inFlag_cay [Nontrivial V] (hn : Z ^ n = 0) (t : K) : InFlag Z (cay Z n t
     have hZx : Z x = 0 := LinearMap.mem_ker.1 hx
     have hpow : ∀ i : ℕ, ((t • Z) ^ (i + 1)) x = 0 := by
       intro i
-      rw [pow_succ, Module.End.mul_apply, LinearMap.smul_apply, hZx, smul_zero, map_zero]
+      rw [pow_succ, mul_apply_eq_comp, LinearMap.smul_apply, hZx, smul_zero, map_zero]
     have hsum : (∑ i ∈ Finset.range (m + 1), (t • Z) ^ i) x = x := by
-      rw [Finset.sum_range_succ', LinearMap.add_apply, pow_zero, Module.End.one_apply]
+      rw [Finset.sum_range_succ', LinearMap.add_apply, pow_zero, one_apply_eq_self]
       have : (∑ i ∈ Finset.range m, (t • Z) ^ (i + 1)) x = 0 := by
         rw [LinearMap.sum_apply]
         exact Finset.sum_eq_zero fun i _ => hpow i
       rw [this, zero_add]
-    rw [cay, Module.End.mul_apply, hsum, LinearMap.add_apply, Module.End.one_apply,
+    rw [cay, mul_apply_eq_comp, hsum, LinearMap.add_apply, one_apply_eq_self,
       LinearMap.smul_apply, hZx, smul_zero, add_zero]
   refine ⟨fun x => ?_, fun x hx => ?_, fun x hx => ?_⟩
   · have := cay_comm (Z := Z) (n := m + 1) (s := Z) rfl t
@@ -65,7 +65,7 @@ variable [NeZero d] {Q : QuadraticForm K (Fin d → K)} {p : ℕ} [Fact p.Prime]
 
 theorem frame_orth (hp2 : p ≠ 2) (hd : 5 ≤ d) (hnd : (polarBilin Q).Nondegenerate)
     (hQ : ∃ v, Q v ≠ 0)
-    (hab : ∃ m : ℕ, Nat.card (Abelianization (matrixIsometries Q)) = 2 ^ m)
+    (hab : ∃ m : ℕ, Nat.card (Group.Abelianization (matrixIsometries Q)) = 2 ^ m)
     (y : matrixProjectiveDerived Q) (hy : orderOf y = p) : Frame p y := by
   have hp : p.Prime := Fact.out
   have h2 : (2 : K) ≠ 0 := by
@@ -124,7 +124,7 @@ theorem frame_orth (hp2 : p ≠ 2) (hd : 5 ≤ d) (hnd : (polarBilin Q).Nondegen
 
 theorem kdCharPAt_of_orthEquiv {T : Type} [Group T] [Finite K] (hp2 : p ≠ 2) (hd : 5 ≤ d)
     (hnd : (polarBilin Q).Nondegenerate) (hQ : ∃ v, Q v ≠ 0)
-    (hab : ∃ m : ℕ, Nat.card (Abelianization (matrixIsometries Q)) = 2 ^ m)
+    (hab : ∃ m : ℕ, Nat.card (Group.Abelianization (matrixIsometries Q)) = 2 ^ m)
     (e : T ≃* matrixProjectiveDerived Q) (hT : IsSimpleGroup T) : KDCharPAt p T := by
   have : IsSimpleGroup T := hT
   have : IsSimpleGroup (matrixProjectiveDerived Q) := e.symm.isSimpleGroup

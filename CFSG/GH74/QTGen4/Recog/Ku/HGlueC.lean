@@ -20,24 +20,25 @@ namespace KuHyp
 
 variable [Finite G] {T M H P : Subgroup G} {z : G}
 
-theorem kuA_inf_pCore_M [KuLeaf LeafEqKuAOfElemAbelian] [KuLeaf LeafTInfCentralizerKuWLeKuA]
-    [KuLeaf LeafKuV2LeKuW]
-    (h : KuHyp G T M H P z) : kuA P H ⊓ pCoreOf 2 M = kuV2 T M := by
+theorem kuA_inf_pCore_M (h : KuHyp G T M H P z) (hEq : KuLeaf LeafEqKuAOfElemAbelian)
+    (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA) (hV2W : KuLeaf LeafKuV2LeKuW) :
+    kuA P H ⊓ pCoreOf 2 M = kuV2 T M := by
   refine le_antisymm ?_ ?_
   · intro a ha
     have hP : a ∈ pCoreOf 2 M ⊓ P := by
-      rw [← h.pCore_M_inf_pCore_H]
+      rw [← h.pCore_M_inf_pCore_H hEq]
       exact ⟨ha.2, ha.1.1⟩
     have hkW : a ∈ kuA P H ⊓ P := ⟨ha.1, hP.2⟩
     rw [h.kuA_inf_P] at hkW
-    rw [← h.kuW_inf_pCore_M]
+    rw [← h.kuW_inf_pCore_M hEq hTC hV2W]
     exact ⟨hkW, ha.2⟩
   · intro v hv
-    exact ⟨h.kuW_le_kuA (h.kuV2_le_kuW hv), hv.1⟩
+    exact ⟨h.kuW_le_kuA (h.kuV2_le_kuW hV2W hv), hv.1⟩
 
-theorem isElemAbelian_kuA [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA]
-    [KuLeaf LeafEqKuAOfElemAbelian] [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW]
-    (h : KuHyp G T M H P z) : IsElemAbelian 2 (kuA P H) := by
+theorem isElemAbelian_kuA (h : KuHyp G T M H P z) (hCard : KuLeaf LeafCardKuA)
+    (hComm : KuLeaf LeafIsMulCommutativeKuA) (hEq : KuLeaf LeafEqKuAOfElemAbelian)
+    (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA) (hV2W : KuLeaf LeafKuV2LeKuW) :
+    IsElemAbelian 2 (kuA P H) := by
   have hW : ∃ w ∈ kuW P H, w ∉ kuV2 T M := by
     by_contra hc
     have hle : kuW P H ≤ kuV2 T M := fun w hw =>
@@ -53,15 +54,17 @@ theorem isElemAbelian_kuA [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA]
     have := hel.2 w hw
     rw [← pow_two]
     exact this
-  exact h.abelian_complement_elem h.kuA_le_kuR h.isMulCommutative_kuA h.card_kuA
-    h.kuA_inf_pCore_M ⟨w, hwA, hwV, hsq⟩
+  exact h.abelian_complement_elem (h.kuA_le_kuR hComm hV2W) (h.isMulCommutative_kuA hComm)
+    (h.card_kuA hCard) (h.kuA_inf_pCore_M hEq hTC hV2W) ⟨w, hwA, hwV, hsq⟩
 
-theorem M_inf_normalizer_V2_le_normalizer_kuA [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA]
-    [KuLeaf LeafEqKuAOfElemAbelian] [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW]
-    (h : KuHyp G T M H P z) :
+theorem M_inf_normalizer_V2_le_normalizer_kuA (h : KuHyp G T M H P z)
+    (hCard : KuLeaf LeafCardKuA) (hComm : KuLeaf LeafIsMulCommutativeKuA)
+    (hEq : KuLeaf LeafEqKuAOfElemAbelian) (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA)
+    (hV2W : KuLeaf LeafKuV2LeKuW) :
     M ⊓ Subgroup.normalizer (kuV2 T M : Set G) ≤ Subgroup.normalizer (kuA P H : Set G) :=
   h.M_inf_normalizer_V2_le_normalizer_E (E := kuA P H)
-    ⟨h.kuA_le_kuR, h.isElemAbelian_kuA, h.card_kuA, h.kuA_inf_pCore_M⟩
+    ⟨h.kuA_le_kuR hComm hV2W, h.isElemAbelian_kuA hCard hComm hEq hTC hV2W,
+      h.card_kuA hCard, h.kuA_inf_pCore_M hEq hTC hV2W⟩
 
 end KuHyp
 

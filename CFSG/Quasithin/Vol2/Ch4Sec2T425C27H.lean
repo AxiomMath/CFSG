@@ -86,7 +86,7 @@ theorem blkOne_mul {g h : Matrix (Fin 3) (Fin 3) F} (hg : g 1 0 = 0 ∧ g 2 0 = 
   ext i j
   have : g i.succ 0 = 0 := by fin_cases i; exacts [hg.1, hg.2]
   show (g * h) i.succ j.succ = ∑ k : Fin 2, g i.succ k.succ * h k.succ j.succ
-  rw [mul_apply, Fin.sum_univ_succ, this, zero_mul, zero_add]
+  rw [Matrix.mul_apply, Fin.sum_univ_succ, this, zero_mul, zero_add]
 
 theorem blkTwo_mul {g h : Matrix (Fin 3) (Fin 3) F} (hh : h 2 0 = 0 ∧ h 2 1 = 0) :
     blkTwo (g * h) = blkTwo g * blkTwo h := by
@@ -94,7 +94,7 @@ theorem blkTwo_mul {g h : Matrix (Fin 3) (Fin 3) F} (hh : h 2 0 = 0 ∧ h 2 1 = 
   have : h (Fin.last 2) j.castSucc = 0 := by fin_cases j; exacts [hh.1, hh.2]
   show (g * h) i.castSucc j.castSucc =
     ∑ k : Fin 2, g i.castSucc k.castSucc * h k.castSucc j.castSucc
-  rw [mul_apply, Fin.sum_univ_castSucc, this, mul_zero, add_zero]
+  rw [Matrix.mul_apply, Fin.sum_univ_castSucc, this, mul_zero, add_zero]
 
 theorem det_eq_blkOne {g : Matrix (Fin 3) (Fin 3) F} (hg : g 1 0 = 0 ∧ g 2 0 = 0) :
     g.det = g 0 0 * (blkOne g).det := by

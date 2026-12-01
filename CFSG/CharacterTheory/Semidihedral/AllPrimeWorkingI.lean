@@ -66,7 +66,7 @@ private theorem wreath_not_embed_semidihedral {n k : ℕ} (hn : 4 ≤ n) (hk : 1
   rw [hz] at h1
   obtain ⟨hC, hK⟩ := h1 (ι x) hX2 hXz
   have hYC : ι y ∈ Subgroup.centralizer ({ι x} : Set (SemidihedralGroup n)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hxy]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hxy]
   rw [hC] at hYC
   have hYsq := congrArg Subtype.val (IsKleinFour.mul_self (⟨ι y, hYC⟩ :
     Subgroup.closure ({z n, ι x} : Set (SemidihedralGroup n))))
@@ -184,7 +184,7 @@ private theorem centralizer_singleton_eq_inf_subgroupOf (H : Subgroup G) (t : H)
       (H ⊓ Subgroup.centralizer ({(t : G)} : Set G)).subgroupOf H := by
   ext c
   simp only [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf, Subgroup.mem_inf,
-    SetLike.coe_mem, true_and, Subtype.ext_iff, Subgroup.coe_mul]
+    SetLike.coe_mem, true_and, Submonoid.commute_coe_coe]
 
 private theorem map_pPrimeCore_centralizer_eq_oddCoreIn (H : Subgroup G) (t : H) :
     ((CFSG.pPrimeCore 2 (Subgroup.centralizer ({t} : Set H))).map

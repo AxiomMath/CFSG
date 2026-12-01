@@ -695,7 +695,7 @@ theorem pure_five_principal_tuple
   have hqM : 2 ^ padicValNat 2 (Nat.card F ^ 2 - 1) = modulus n := by
     have h := hdata.two_part
     rw [hdata.field_card, Nat.factorization_def _ Nat.prime_two] at h
-    rw [hFcard, h]
+    rw [Nat.padicValNat_def, hFcard, h]
     rfl
   obtain ⟨hf₁, hf₂, hf₃, -, -, ho₃, hsigns, hsum2, hprod, -, -⟩ :=
     perfect_family_degree_data hn fS hcent ht2 hnonab basis ideal₂ principal hprincipal

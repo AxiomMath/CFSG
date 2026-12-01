@@ -44,9 +44,9 @@ theorem PerfectInvolutions.transport {X Y : Type} [Group X] [Group Y] (e : X ≃
       centralizer ({w} : Set Y) := by
     rintro _ ⟨y, hy, rfl⟩
     refine mem_centralizer_singleton_iff.2 ?_
-    have hy' : y * e.symm w = e.symm w * y := mem_centralizer_singleton_iff.1 hy
-    have := congrArg e.toMonoidHom hy'
-    simpa using this
+    rw [commute_iff_eq]
+    have hy' : y * e.symm w = e.symm w * y := (mem_centralizer_singleton_iff.1 hy).eq
+    simpa using congrArg e.toMonoidHom hy'
   have h2 := mem_map_of_mem e.toMonoidHom h1
   rw [map_commutator] at h2
   have := commutator_mono hmap hmap h2

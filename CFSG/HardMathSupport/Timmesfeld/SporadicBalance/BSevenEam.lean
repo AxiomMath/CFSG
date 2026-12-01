@@ -74,7 +74,7 @@ private theorem exists_mem_centralizer_lift {G Q : Type*} [Group G] [Finite G] [
   simp only [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure] at hcent
   obtain ⟨g₀, rfl⟩ := φ.surjective g
   have h1 : g₀ ∈ Subgroup.centralizer ({QuotientGroup.mk' M t} : Set (G ⧸ M)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff] at hg ⊢
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hg ⊢
     apply φ.injective
     simpa only [map_mul, QuotientGroup.mk'_apply] using hg
   rw [hcent] at h1
@@ -109,8 +109,8 @@ theorem eam_inf_le_center (hp : p.Prime) (hp2 : p ≠ 2) (_hZc : Z ≤ Subgroup.
   have hSC : S ≤ Subgroup.centralizer ({quotHom φ x'} : Set R) := by
     rintro _ ⟨a, ha, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_subgroupOf] at ha
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-    exact congrArg (quotHom φ) (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 (hK ha)))
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
+    exact congrArg (quotHom φ) (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 (hK ha)).eq)
   have hSn : ∀ g ∈ Subgroup.centralizer ({quotHom φ x'} : Set R), ∀ r ∈ S, g * r * g⁻¹ ∈ S := by
     intro g hg r hr
     obtain ⟨c, hc, rfl⟩ := hlift g hg
@@ -168,8 +168,8 @@ theorem eam_le_center (hp : p.Prime) (hp2 : p ≠ 2) (hZc : Z ≤ Subgroup.cente
       (u : Y) ^ 2 ∉ Z → (u : Y) ^ 3 ∉ Z → False := by
     intro u huc h6 h2 h3
     refine hR6 _ hs (quotHom φ u) ?_ (orderOf_eq_six ?_ ?_ ?_)
-    · rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-      exact congrArg (quotHom φ) (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 huc))
+    · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
+      exact congrArg (quotHom φ) (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 huc).eq)
     · exact (quotHom_pow_eq_one_iff φ u 6).2 h6
     · exact fun h => h2 ((quotHom_pow_eq_one_iff φ u 2).1 h)
     · exact fun h => h3 ((quotHom_pow_eq_one_iff φ u 3).1 h)

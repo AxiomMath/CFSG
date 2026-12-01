@@ -60,7 +60,7 @@ theorem lemmaJ_coeff_eq_zero (S : QSpace K) {V : Submodule K S.E} {β : S.E →�
     rw [← two_smul K x, h2, zero_smul]
   set N : S.E →ₗ[K] S.E := T - 1 with hNdef
   have hNe : ∀ e, N e = T e - e := fun e => by
-    rw [hNdef, LinearMap.sub_apply, Module.End.one_apply]
+    rw [hNdef, LinearMap.sub_apply, one_apply_eq_self]
   have hNN : ∀ e, N (N e) = c • β e := by
     intro e
     simp only [hNe, map_sub, hT2]
@@ -100,7 +100,7 @@ theorem lemmaJ (S : QSpace K) {V : Submodule K S.E} {β : S.E →ₗ[K] S.E}
     rw [← two_smul K x, h2, zero_smul]
   set N : S.E →ₗ[K] S.E := T - 1 with hNdef
   have hNe : ∀ e, N e = T e - e := fun e => by
-    rw [hNdef, LinearMap.sub_apply, Module.End.one_apply]
+    rw [hNdef, LinearMap.sub_apply, one_apply_eq_self]
   have hsymm : ∀ e f : S.E, S.B e f = S.B f e := by
     intro e f
     linear_combination (-1 : K) * KFLin.B_swap S e f + S.B e f * h2
@@ -125,7 +125,7 @@ theorem lemmaJ (S : QSpace K) {V : Submodule K S.E} {β : S.E →ₗ[K] S.E}
       ∃ v₀ ∈ V, N v₀ = a := by
     obtain ⟨a', ha'⟩ := (Module.finrank_pos_iff_exists_ne_zero (R := K)).mp
       (by omega : 0 < Module.finrank K ↥(V.map N))
-    have hspan := (finrank_eq_one_iff_of_nonzero' a' ha').mp hrk
+    have hspan := (finrank_eq_one_iff_of_ne_zero' a' ha').mp hrk
     refine ⟨(a' : S.E), fun h => ha' (Subtype.ext h), fun v hv => ?_,
       Submodule.mem_map.mp a'.2⟩
     obtain ⟨c, hc⟩ := hspan ⟨N v, Submodule.mem_map_of_mem hv⟩
@@ -403,7 +403,7 @@ theorem lemmaJ (S : QSpace K) {V : Submodule K S.E} {β : S.E →ₗ[K] S.E}
   have hJ1 : ∀ e, (T ∘ₗ (LinearMap.id + μ • β) - 1) e = N e + μ • T (β e) := by
     intro e
     simp only [LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.add_apply,
-      LinearMap.smul_apply, LinearMap.id_apply, Module.End.one_apply, map_add, map_smul, hNe]
+      LinearMap.smul_apply, LinearMap.id_apply, one_apply_eq_self, map_add, map_smul, hNe]
     abel
   have hββ : ∀ e, β (β e) = 0 := fun e => hβ.kills _ (hβ.range e)
   have hJβ : ∀ e, (T ∘ₗ (LinearMap.id + μ • β)) (β e) =

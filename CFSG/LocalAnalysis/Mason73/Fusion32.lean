@@ -21,9 +21,9 @@ theorem card_range_inf_centralizer {ι : L4Model n →* G} (hι : Function.Injec
       Subgroup.mem_centralizer_singleton_iff]
     constructor
     · rintro ⟨⟨y, rfl⟩, hy⟩
-      exact ⟨y, hι (by rw [map_mul, map_mul, hy]), rfl⟩
+      exact ⟨y, Commute.of_map hι hy, rfl⟩
     · rintro ⟨y, hy, rfl⟩
-      exact ⟨⟨y, rfl⟩, by rw [← map_mul, ← map_mul, hy]⟩
+      exact ⟨⟨y, rfl⟩, hy.map ι⟩
   rw [h, Subgroup.card_map_of_injective hι]
 
 theorem exists_pow_of_conj_extremal (hn : 3 ≤ n) {ι : L4Model n →* G}
@@ -37,7 +37,7 @@ theorem exists_pow_of_conj_extremal (hn : 3 ≤ n) {ι : L4Model n →* G}
     intro x hx
     have hmem : ι x ∈ (ι.range ⊓ centralizer {ι a} : Subgroup G) := by
       refine Subgroup.mem_inf.2 ⟨⟨x, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-      rw [← map_mul, ← map_mul, A_comm hx ha]
+      rw [commute_iff_eq, ← map_mul, ← map_mul, A_comm hx ha]
     obtain ⟨⟨y, hy⟩, -⟩ := Subgroup.mem_inf.1 (hk _ hmem)
     exact ⟨y, hy⟩
   set M : Subgroup G := ((A n).map ι).map (MulAut.conj k⁻¹).toMonoidHom with hM
@@ -83,7 +83,7 @@ theorem isSylowOf_zT (hn : 3 ≤ n) {ι : L4Model n →* G} (hS : IsSylowOf 2 ι
       (centralizer {ι (zT (by omega))}) := by
   refine GHarris.isSylowOf_inf_centralizer_of_le hS ?_
   rintro _ ⟨y, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
     (Subgroup.mem_center_iff.1 (zT_mem_center (n := n) (by omega)) y)]
 
 theorem r1T_mem_A : r1T n ∈ A n := mem_A_of_one _

@@ -14,17 +14,17 @@ open scoped IsMulCommutative
 
 private noncomputable def bilinIsometryEquiv {K V : Type*} [Field K] [AddCommGroup V]
     [Module K V] (B : LinearMap.BilinForm K V) :
-    bilinIsometryGroup B ≃* TauCeti.BilinForm.isometryGroup B :=
+    bilinIsometryGroup B ≃* LinearMap.BilinForm.isometryGroup B :=
   ((LinearMap.GeneralLinearGroup.generalLinearEquiv K V).subgroupMap
       (bilinIsometryGroup B)).trans
     (MulEquiv.subgroupCongr (by
       ext g
       constructor
       · rintro ⟨h, hh, rfl⟩
-        exact TauCeti.BilinForm.mem_isometryGroup_iff.mpr hh
+        exact LinearMap.BilinForm.mem_isometryGroup_iff.mpr hh
       · intro hg
         exact ⟨(LinearMap.GeneralLinearGroup.generalLinearEquiv K V).symm g,
-          TauCeti.BilinForm.mem_isometryGroup_iff.mp hg,
+          LinearMap.BilinForm.mem_isometryGroup_iff.mp hg,
           (LinearMap.GeneralLinearGroup.generalLinearEquiv K V).apply_symm_apply g⟩))
 
 theorem hbar_embeds_perm_six {G : Type} [Group G] [Finite G] {z : G}

@@ -79,7 +79,7 @@ theorem commute_of_e_commute (hker : KerScalar Q e) {g h : ↥(elementaryGroup Q
   have hgz' : (h : V ≃ₗ[F] V) ((g : V ≃ₗ[F] V)⁻¹ z) = (g : V ≃ₗ[F] V)⁻¹ z := hhfix _ hgz
   have h2 := hc' z
   have h3 : ((g * h * g⁻¹ * h⁻¹ : ↥(elementaryGroup Q)) : V ≃ₗ[F] V) z = z := by
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply]
+    simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp]
     rw [hhz', hgz', LinearEquiv.apply_inv_apply']
   rw [h3] at h2
   have hc1 : c = 1 := by
@@ -102,7 +102,7 @@ theorem rel_pow {g a : V ≃ₗ[F] V} {c : F} (hc : ∀ x, g (a x) = c • a (g 
   | zero => intro x; simp
   | succ k ih =>
     intro x
-    rw [pow_succ', LinearEquiv.mul_apply, ih x, map_smul, hc, smul_smul, LinearEquiv.mul_apply,
+    rw [pow_succ', mul_apply_eq_comp, ih x, map_smul, hc, smul_smul, mul_apply_eq_comp,
       pow_succ]
 
 end Bridge
@@ -163,7 +163,8 @@ theorem img_join_le_centralizer (D : LocalData e a S T) :
   intro x hx
   obtain ⟨g, hg, rfl⟩ := (mem_img_iff e).mp hx
   rw [Subgroup.mem_centralizer_singleton_iff]
-  have h1 := Subgroup.mem_centralizer_singleton_iff.mp (join_le_centralizer D hg)
+  have h1 := (Subgroup.mem_centralizer_singleton_iff.mp (join_le_centralizer D hg)).eq
+  show e g * e a = e a * e g
   rw [← map_mul, ← map_mul]
   congr 1
   exact Subtype.ext h1
@@ -442,7 +443,7 @@ theorem commute_of_scalar_on_T {S T : Submodule F V} (hdec : ∀ x : V, ∃ s �
     (hbS : ∀ x ∈ S, b x = x) (hbT : ∀ x ∈ T, b x ∈ T) : g * b = b * g := by
   refine LinearEquiv.ext fun x => ?_
   obtain ⟨s, hs, t, ht, rfl⟩ := hdec x
-  simp only [LinearEquiv.mul_apply, map_add, hbS s hs, hgT t ht, hbS _ (hgS s hs), map_smul,
+  simp only [mul_apply_eq_comp, map_add, hbS s hs, hgT t ht, hbS _ (hgS s hs), map_smul,
     hgT _ (hbT t ht)]
 
 

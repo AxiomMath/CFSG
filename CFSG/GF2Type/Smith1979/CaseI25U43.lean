@@ -354,7 +354,7 @@ theorem false_of_faithful {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     have h := levWord_conj w a
     rw [mul_inv_eq_iff_eq_mul] at h
     show φ (thetaBar (sw w a)) (φ (levWord w) v) = φ (levWord w) (φ (thetaBar a) v)
-    rw [← LinearEquiv.mul_apply, ← map_mul, ← h, map_mul, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, ← h, map_mul, mul_apply_eq_comp]
   have h := LemmaW.two_mul_le_finrank ρ pow_three_eq_one_gen hfaith (fun w => φ (levWord w)) sw
     hβ (m := 10) ten_le_ncard_orbit
   omega

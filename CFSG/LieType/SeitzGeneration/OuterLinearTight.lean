@@ -60,7 +60,7 @@ theorem apply_eq_of_pow_apply_eq {p : ℕ} (hp : p.Prime) (T : Module.End k V) (
   have h1 : ∀ m : ℕ, ((T ^ i) ^ m) v = v := fun m => by
     induction m with
     | zero => simp
-    | succ m ih => rw [pow_succ, Module.End.mul_apply, hv, ih]
+    | succ m ih => rw [pow_succ, mul_apply_eq_comp, hv, ih]
   have h2 : T ^ (i * m) = T := by
     have hdm := Nat.div_add_mod (i * m) p
     rw [hm] at hdm
@@ -95,7 +95,7 @@ theorem exists_split_pair [FiniteDimensional k V] {p : ℕ} (hp : p.Prime) (hpk 
     rw [Module.End.mem_invtSubmodule, hZ, Submodule.span_le]
     rintro _ ⟨i, rfl⟩
     show T ((T ^ (i : ℕ)) e₀) ∈ Z
-    rw [← Module.End.mul_apply, ← pow_succ']
+    rw [← mul_apply_eq_comp, ← pow_succ']
     exact hTmem _ i.2
   have hsum : ∑ i : Fin p, orb i = 0 := by
     have hS : ∑ i : Fin p, orb i = ∑ i ∈ Finset.range p, (T ^ i) e₀ :=
@@ -103,11 +103,11 @@ theorem exists_split_pair [FiniteDimensional k V] {p : ℕ} (hp : p.Prime) (hpk 
     have hTS : T (∑ i ∈ Finset.range p, (T ^ i) e₀) = ∑ i ∈ Finset.range p, (T ^ i) e₀ := by
       rw [map_sum]
       have h1 : ∀ i : ℕ, T ((T ^ i) e₀) = (T ^ (i + 1)) e₀ := fun i => by
-        rw [pow_succ', Module.End.mul_apply]
+        rw [pow_succ', mul_apply_eq_comp]
       simp only [h1]
       have h2 := Finset.sum_range_succ' (fun i => (T ^ i) e₀) p
       have h3 := Finset.sum_range_succ (fun i => (T ^ i) e₀) p
-      simp only [pow_zero, Module.End.one_apply, hT] at h2 h3
+      simp only [pow_zero, one_apply_eq_self, hT] at h2 h3
       exact add_right_cancel (h2.symm.trans h3)
     rw [hS]
     exact hB _ 1 (by rw [one_smul]; exact hTS)
@@ -153,7 +153,7 @@ theorem exists_split_pair [FiniteDimensional k V] {p : ℕ} (hp : p.Prime) (hpk 
     | zero => intro z hz; simpa using hz
     | succ m ih =>
       intro z hz
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       exact (Module.End.mem_invtSubmodule T).mp hZinv (ih z hz)
   have hTZ' : ∀ m : ℕ, ∀ z ∈ Z', (T ^ m) z ∈ Z' := by
     intro m
@@ -161,7 +161,7 @@ theorem exists_split_pair [FiniteDimensional k V] {p : ℕ} (hp : p.Prime) (hpk 
     | zero => intro z hz; simpa using hz
     | succ m ih =>
       intro z hz
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       exact (Module.End.mem_invtSubmodule T).mp hZ'inv (ih z hz)
   let π : V →ₗ[k] V := Z.subtype ∘ₗ Z.projectionOnto Z' hcompl
   have hπZ : ∀ z ∈ Z, π z = z := fun z hz => by
@@ -193,16 +193,16 @@ theorem exists_split_pair [FiniteDimensional k V] {p : ℕ} (hp : p.Prime) (hpk 
     | zero => intro z hz z' hz'; simp
     | succ m ih =>
       intro z hz z' hz'
-      rw [pow_succ', Module.End.mul_apply, ih z hz z' hz', hA _ (hTZ m z hz) z' hz', pow_succ',
-        Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp, ih z hz z' hz', hA _ (hTZ m z hz) z' hz', pow_succ',
+        mul_apply_eq_comp]
   have hBpow : ∀ m : ℕ, ∀ z ∈ Z, ∀ z' ∈ Z', (B ^ m) (z + z') = z + (T ^ m) z' := by
     intro m
     induction m with
     | zero => intro z hz z' hz'; simp
     | succ m ih =>
       intro z hz z' hz'
-      rw [pow_succ', Module.End.mul_apply, ih z hz z' hz', hBm z hz _ (hTZ' m z' hz'), pow_succ',
-        Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp, ih z hz z' hz', hBm z hz _ (hTZ' m z' hz'), pow_succ',
+        mul_apply_eq_comp]
   have hApT : A ^ p = 1 := LinearMap.ext fun x => by
     obtain ⟨z, hz, z', hz', rfl⟩ := hdec x
     rw [hApow p z hz z' hz', hT]
@@ -215,7 +215,7 @@ theorem exists_split_pair [FiniteDimensional k V] {p : ℕ} (hp : p.Prime) (hpk 
     obtain ⟨z, hz, z', hz', rfl⟩ := hdec x
     have hTz : T z ∈ Z := by simpa using hTZ 1 z hz
     have hTz' : T z' ∈ Z' := by simpa using hTZ' 1 z' hz'
-    rw [Module.End.mul_apply, Module.End.mul_apply, hBm z hz z' hz', hA z hz (T z') hTz',
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hBm z hz z' hz', hA z hz (T z') hTz',
       hA z hz z' hz', hBm (T z) hTz z' hz']
 
   have hdetA : LinearMap.det A = 1 := by
@@ -234,7 +234,7 @@ theorem exists_split_pair [FiniteDimensional k V] {p : ℕ} (hp : p.Prime) (hpk 
     simpa using this
   have hev₀ : (T ^ i) e₀ = c • e₀ := by
     have h1 := congrArg (fun F : Module.End k V => F e₀) hc
-    simp only [Module.End.mul_apply] at h1
+    simp only [mul_apply_eq_comp] at h1
     rw [hB1, hA1] at h1
     simpa using h1
   have hcpow : ∀ m : ℕ, ((T ^ i) ^ m) e₀ = c ^ m • e₀ := by
@@ -242,7 +242,7 @@ theorem exists_split_pair [FiniteDimensional k V] {p : ℕ} (hp : p.Prime) (hpk 
     induction m with
     | zero => simp
     | succ m ih =>
-      rw [pow_succ, Module.End.mul_apply, hev₀, map_smul, ih, smul_smul, pow_succ]
+      rw [pow_succ, mul_apply_eq_comp, hev₀, map_smul, ih, smul_smul, pow_succ]
       ring_nf
   have hc1 : c = 1 := by
     apply hroots
@@ -266,7 +266,7 @@ theorem exists_split_pair [FiniteDimensional k V] {p : ℕ} (hp : p.Prime) (hpk 
       simpa using this
     have hev : (T ^ j) z₁ = c • z₁ := by
       have h1 := congrArg (fun F : Module.End k V => F z₁) hc
-      simp only [Module.End.mul_apply] at h1
+      simp only [mul_apply_eq_comp] at h1
       rw [hB2, hA2] at h1
       simpa using h1
     have hfix : (T ^ j) z₁ = z₁ := by rw [hev, hc1, one_smul]

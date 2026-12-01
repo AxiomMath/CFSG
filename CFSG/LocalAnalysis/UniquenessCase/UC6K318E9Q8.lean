@@ -189,7 +189,7 @@ theorem card_jointE_le_finrank [FiniteDimensional K V] {A B : End K V} {ω : K}
 theorem pow_three_of_hasEigenvector {T : End K V} (hT : T ^ 3 = 1) {μ : K} {x : V}
     (hx : T.HasEigenvector μ x) : μ ^ 3 = 1 := by
   have h := hx.pow_apply 3
-  rw [hT, Module.End.one_apply] at h
+  rw [hT, one_apply_eq_self] at h
   have h0 : (μ ^ 3 - 1) • x = 0 := by rw [sub_smul, ← h, one_smul, sub_self]
   exact sub_eq_zero.1 ((smul_eq_zero.1 h0).resolve_right hx.2)
 
@@ -199,7 +199,7 @@ theorem exists_jointE_ne_bot_of_eigenspace [IsAlgClosed K] [FiniteDimensional K 
   have hBE : ∀ x ∈ A.eigenspace (cr ω s), B x ∈ A.eigenspace (cr ω s) := by
     intro x hx
     rw [mem_eigenspace_iff] at hx ⊢
-    rw [← Module.End.mul_apply, hAB, Module.End.mul_apply, hx, map_smul]
+    rw [← mul_apply_eq_comp, hAB, mul_apply_eq_comp, hx, map_smul]
   have : Nontrivial (A.eigenspace (cr ω s)) := Submodule.nontrivial_iff_ne_bot.2 hs
   obtain ⟨ν, hν⟩ := Module.End.exists_eigenvalue (B.restrict hBE)
   obtain ⟨v, hv⟩ := hν.exists_hasEigenvector
@@ -245,7 +245,7 @@ theorem pow_three_of_twist [Nontrivial V] {X Y M : End K V} {c : K} (hX : X ^ 3 
 
 theorem apply_twist {X Y T : End K V} {c μ : K} {v : V} (h : X * T = T * (c • Y))
     (hv : Y v = μ • v) : X (T v) = (c * μ) • T v := by
-  rw [← Module.End.mul_apply, h, Module.End.mul_apply, LinearMap.smul_apply, hv, smul_smul,
+  rw [← mul_apply_eq_comp, h, mul_apply_eq_comp, LinearMap.smul_apply, hv, smul_smul,
     map_smul]
 
 theorem eq_smul_one_of_q8 [IsAlgClosed K] [FiniteDimensional K V] (h3 : (3 : K) ≠ 0)
@@ -284,18 +284,18 @@ theorem eq_smul_one_of_q8 [IsAlgClosed K] [FiniteDimensional K V] (h3 : (3 : K) 
   have hA2v : ∀ x v, v ∈ jointE A B ω x → (A ^ 2) v = (cr ω x.1 ^ 2) • v := by
     intro x v hv
     rw [mem_jointE_iff] at hv
-    rw [sq, Module.End.mul_apply, hv.1, map_smul, hv.1, smul_smul, sq]
+    rw [sq, mul_apply_eq_comp, hv.1, map_smul, hv.1, smul_smul, sq]
   have hABv : ∀ x v, v ∈ jointE A B ω x → (A * B) v = (cr ω x.1 * cr ω x.2) • v := by
     intro x v hv
     rw [mem_jointE_iff] at hv
-    rw [Module.End.mul_apply, hv.2, map_smul, hv.1, smul_smul, mul_comm]
+    rw [mul_apply_eq_comp, hv.2, map_smul, hv.1, smul_smul, mul_comm]
   have hAB2v : ∀ x v, v ∈ jointE A B ω x →
       (A * B ^ 2) v = (cr ω x.1 * cr ω x.2 ^ 2) • v := by
     intro x v hv
     rw [mem_jointE_iff] at hv
     have hB2 : (B ^ 2) v = (cr ω x.2 ^ 2) • v := by
-      rw [sq, Module.End.mul_apply, hv.2, map_smul, hv.2, smul_smul, sq]
-    rw [Module.End.mul_apply, hB2, map_smul, hv.1, smul_smul, mul_comm]
+      rw [sq, mul_apply_eq_comp, hv.2, map_smul, hv.2, smul_smul, sq]
+    rw [mul_apply_eq_comp, hB2, map_smul, hv.1, smul_smul, mul_comm]
   have hI : ∀ x ∈ S, fI (e₁, e₂) x ∈ S := hmove M hM _ (fun x v hv => by
     have hv' := mem_jointE_iff.1 hv
     refine mem_jointE_iff.2 ⟨?_, ?_⟩
@@ -315,7 +315,7 @@ theorem eq_smul_one_of_q8 [IsAlgClosed K] [FiniteDimensional K V] (h3 : (3 : K) 
     intro v hv
     by_contra hv0
     have hAv : A v = cr ω r • v := by
-      rw [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, sub_eq_zero] at hv
+      rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, sub_eq_zero] at hv
       exact hv
     have hE : A.eigenspace (cr ω r) ≠ ⊥ := by
       intro h
@@ -366,7 +366,7 @@ theorem eq_smul_one_of_q8 [IsAlgClosed K] [FiniteDimensional K V] (h3 : (3 : K) 
   refine ⟨μ, LinearMap.ext fun v => ?_⟩
   obtain ⟨u, rfl⟩ := hQ v
   have h := congrArg (fun T : End K V => T u) hid
-  simp only [Module.End.mul_apply, LinearMap.zero_apply] at h
+  simp only [mul_apply_eq_comp, LinearMap.zero_apply] at h
   rw [LinearMap.sub_apply] at h
   exact sub_eq_zero.1 h
 
@@ -395,7 +395,7 @@ theorem commute_of_q8_GL {F : Type*} [Field F] (h3 : (3 : F) ≠ 0) {d : ℕ} (h
   have hinj : ∀ X : GL (Fin d) F, Function.Injective (Φ X) := by
     intro X x y hxy
     have h := congrArg (Φ X⁻¹) hxy
-    rwa [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel,
+    rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel,
       map_one] at h
   have hrel : ∀ {X Y T : GL (Fin d) F}, X * T = T * Y → Φ X * Φ T = Φ T * ((1 : L) • Φ Y) := by
     intro X Y T h

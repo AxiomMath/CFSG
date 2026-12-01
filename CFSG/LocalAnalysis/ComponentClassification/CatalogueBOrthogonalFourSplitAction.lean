@@ -27,7 +27,7 @@ theorem leftRight_mul (A B C E : Matrix.GeneralLinearGroup (Fin 2) K) :
     leftRight (A * C) (B * E) = leftRight A B * leftRight C E := by
   apply LinearEquiv.ext
   intro X
-  simp only [LinearEquiv.mul_apply, leftRight_apply, Units.val_mul, _root_.mul_inv_rev]
+  simp only [mul_apply_eq_comp, leftRight_apply, Units.val_mul, _root_.mul_inv_rev]
   simp [Matrix.mul_assoc]
 
 theorem leftRight_det (A B : Matrix.GeneralLinearGroup (Fin 2) K) (X : Matrix (Fin 2) (Fin 2) K) :

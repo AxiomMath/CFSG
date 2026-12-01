@@ -14,7 +14,7 @@ theorem perfect_map_eq_one {Γ : Type*} [Group Γ] [Group.IsPerfect Γ] {M : Typ
     [IsMulCommutative M] (χ : Γ → M) (hχ : ∀ g h, χ (g * h) = χ g * χ h) : ∀ g, χ g = 1 := by
   let f : Γ →* M := MonoidHom.mk' χ hχ
   have : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have : Subsingleton f.range := inferInstance
+  have : Subsingleton f.range := Group.IsPerfect.subsingleton_of_isMulCommutative
   intro s
   have h : (⟨f s, s, rfl⟩ : f.range) = 1 := Subsingleton.elim _ _
   exact congrArg Subtype.val h

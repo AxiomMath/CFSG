@@ -107,7 +107,7 @@ theorem zwr_centralizer_of_mem_J (hn : 1 ≤ n) (e : P ≃* ZWr n) {a : P}
     rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
     constructor
     · intro hx
-      rw [← hZeq, Subgroup.mem_centralizer_singleton_iff]
+      rw [← hZeq, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       simpa using congrArg e hx
     · intro hx
       apply e.injective
@@ -161,8 +161,8 @@ theorem zwr_no_commuting_nonabelian (hn : 1 ≤ n) (e : P ≃* ZWr n) {T₁ T₂
       rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff,
         Subgroup.mem_centralizer_singleton_iff]
       constructor
-      · intro hx; simpa using congrArg e hx
-      · intro hx; exact e.injective (by simpa using hx)
+      · intro hx; rw [commute_iff_eq]; simpa using congrArg e hx
+      · intro hx; rw [commute_iff_eq]; exact e.injective (by simpa using hx.eq)
     have hCcomm : IsMulCommutative (Subgroup.centralizer ({y} : Set P)) := by
       rw [hCeq]
       have := hCyZwr

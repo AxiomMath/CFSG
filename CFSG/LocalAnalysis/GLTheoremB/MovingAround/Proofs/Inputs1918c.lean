@@ -212,7 +212,8 @@ theorem innerStepAt_of_groupStepAt {T : Type} [Group T] {p : ℕ}
     · rintro ⟨g, hg, rfl⟩
       have hg' := Subgroup.mem_centralizer_singleton_iff.mp hg
       refine Subgroup.mem_inf.mpr ⟨⟨g, rfl⟩, ?_⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hg']
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact hg'.map (MulAut.conj : T →* MulAut T)
   rw [hC, pCoreOf_map_of_injective hinj] at ht
   obtain ⟨t₀, ht₀, rfl⟩ := ht
   have := h a b hao hbp hab t₀ ht₀
@@ -325,7 +326,7 @@ theorem sp_commute {ℓ f p : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (hK : Nat.c
   rw [map_mul, map_mul, Units.val_mul, Units.val_mul]
   change spEnd y * spEnd n = spEnd n * spEnd y
   refine ext_primaryComponent hsq fun a ha v hv => ?_
-  rw [Module.End.mul_apply, Module.End.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   by_cases ha1 : a = X - 1
   ·
     subst ha1
@@ -349,13 +350,13 @@ theorem sp_commute {ℓ f p : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (hK : Nat.c
     let Fix : Subgroup (StatedSp r K) :=
       { carrier := {g | ∀ u ∈ primaryComponent (spEnd x) (X - 1), spEnd g u = u}
         mul_mem' := fun {g g'} hg hg' u hu => by
-          rw [spEnd_mul_eq, Module.End.mul_apply, hg' u hu, hg u hu]
+          rw [spEnd_mul_eq, mul_apply_eq_comp, hg' u hu, hg u hu]
         one_mem' := fun u _ => by rw [spEnd_one_eq]; rfl
         inv_mem' := fun {g} hg u hu => by
           have h1 := hg u hu
           calc spEnd g⁻¹ u = spEnd g⁻¹ (spEnd g u) := by rw [h1]
             _ = u := by
-              rw [← Module.End.mul_apply, ← spEnd_mul_eq, inv_mul_cancel, spEnd_one_eq]
+              rw [← mul_apply_eq_comp, ← spEnd_mul_eq, inv_mul_cancel, spEnd_one_eq]
               rfl }
     have hzF : z ∈ Fix := by
       refine (iSup₂_le fun O hO => ?_ : (⨆ (i : ↥(reciprocalOrbits (spEnd x))) (_ : i ≠ O₀), H i) ≤ Fix) hz
@@ -382,7 +383,7 @@ theorem sp_commute {ℓ f p : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (hK : Nat.c
       exact hw
     have hyw : ∀ u ∈ primaryComponent (spEnd x) (X - 1), spEnd y u = spEnd w u := by
       intro u hu
-      rw [hyz, spEnd_mul_eq, Module.End.mul_apply, hzF u hu]
+      rw [hyz, spEnd_mul_eq, mul_apply_eq_comp, hzF u hu]
     have hnv : spEnd n v ∈ primaryComponent (spEnd x) (X - 1) :=
       apply_mem_primaryComponent hny hv
     by_cases hl : SpFixedListed x
@@ -393,7 +394,7 @@ theorem sp_commute {ℓ f p : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (hK : Nat.c
       have hnw := commute_of_twoCentral hq.1 (twoCentral_of_isQuasisimple hq) hP2
         (fun g hg m hm => hPn g (spFixedFactor_le_centralizer x hg) m hm)
         (fun m hm g hg => spFixedFactor_normalized x m (hPC hm) g hg) n hn w hwF
-      rw [hyw _ hnv, hyw v hv, ← Module.End.mul_apply, ← Module.End.mul_apply, ← spEnd_mul_eq,
+      rw [hyw _ hnv, hyw v hv, ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← spEnd_mul_eq,
         ← spEnd_mul_eq, hnw]
     ·
       have hw1 : w = 1 := eq_one_of_not_listed hp hp5 blocks hl hwF (hwp p hyp)
@@ -654,7 +655,7 @@ theorem orth_commute (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) {p : ℕ} 
           have := hcommF g.1 g.2
           exact congrArg (fun φ : V ≃ₗ[K] V => φ w) this
       refine LinearMap.ext fun w => ?_
-      rw [Module.End.mul_apply, Module.End.mul_apply, hcγ, hcγ, map_smul]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hcγ, hcγ, map_smul]
     · have hm1 : primaryMultiplicity x.toLinearMap a ≤ 1 := by omega
       exact CFSG.RankThree.PartOne.KCUnitary.End_commute_of_finrank_le_one hm1 _ _
 

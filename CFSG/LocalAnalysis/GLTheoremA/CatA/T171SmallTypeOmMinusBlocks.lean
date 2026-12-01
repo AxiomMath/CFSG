@@ -91,7 +91,7 @@ theorem exists_invariant_totallyIsotropic_of_twoLocal
           (((b : ↥(orthDerived Q)) : V ≃ₗ[ZMod 2] V) v)
         = (((p : ↥(orthDerived Q)) : V ≃ₗ[ZMod 2] V) *
             ((b : ↥(orthDerived Q)) : V ≃ₗ[ZMod 2] V)) v :=
-          (LinearEquiv.mul_apply ..).symm
+          (mul_apply_eq_comp ..).symm
       _ = (((b : ↥(orthDerived Q)) : V ≃ₗ[ZMod 2] V) *
             ((((b : ↥(orthDerived Q))⁻¹ * p * b : ↥(orthDerived Q)) :
               V ≃ₗ[ZMod 2] V))) v := by
@@ -99,7 +99,7 @@ theorem exists_invariant_totallyIsotropic_of_twoLocal
           group
       _ = ((b : ↥(orthDerived Q)) : V ≃ₗ[ZMod 2] V)
             ((((b : ↥(orthDerived Q))⁻¹ * p * b : ↥(orthDerived Q)) :
-              V ≃ₗ[ZMod 2] V) v) := LinearEquiv.mul_apply ..
+              V ≃ₗ[ZMod 2] V) v) := mul_apply_eq_comp ..
       _ = ((b : ↥(orthDerived Q)) : V ≃ₗ[ZMod 2] V) v := by rw [hv _ hconj]
   have hCorthinv : ∀ b ∈ Bb, ∀ v ∈ Corth,
       ((b : ↥(orthDerived Q)) : V ≃ₗ[ZMod 2] V) v ∈ Corth := by

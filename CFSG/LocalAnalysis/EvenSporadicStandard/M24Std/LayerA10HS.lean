@@ -19,7 +19,7 @@ theorem card_hsP_inf_centralizer
   by_cases h1 : x = 1
   · subst h1
     have htop : hsP ⊓ centralizer ({1} : Set (Equiv.Perm (Fin 3850))) = hsP :=
-      inf_eq_left.2 fun p _ => mem_centralizer_singleton_iff.2 (by rw [one_mul, mul_one])
+      inf_eq_left.2 fun p _ => mem_centralizer_singleton_iff.2 (by simp)
     rw [htop, card_hsP]
     exact ⟨by simp, by omega⟩
   obtain ⟨-, -, -, hrows, hcover, -, hlist, -⟩ := hs_involution_centralizers
@@ -50,7 +50,7 @@ theorem not_isLayerInvolutionAut_hs
   have hiff : ∀ p : hsP, e x p = p ↔
       (p : Equiv.Perm (Fin 3850)) ∈ centralizer ({(x : Equiv.Perm (Fin 3850))} : Set _) := by
     intro p
-    rw [mem_centralizer_singleton_iff, ← Subtype.coe_inj, he, Subgroup.coe_inv,
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← Subtype.coe_inj, he, Subgroup.coe_inv,
       mul_inv_eq_iff_eq_mul, eq_comm]
   have hfix : Nat.card {p : hsP // e x p = p} = Nat.card (hsP ⊓
       centralizer ({(x : Equiv.Perm (Fin 3850))} : Set _) : Subgroup _) :=

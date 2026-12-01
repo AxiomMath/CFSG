@@ -128,11 +128,12 @@ theorem step148RankFive_of_sol
       img148 A Y Z ≤ Subgroup.centralizer ({σ} : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) := by
     intro Z hZ hZe z hz
     obtain ⟨g, hgM, hgZ, rfl⟩ := mem_img148_iff.mp hz
-    rw [Subgroup.mem_centralizer_singleton_iff, hσ, alpha148_eq_mk', ← map_mul, ← map_mul]
-    congr 1
-    apply Subtype.ext
-    simp only [Subgroup.coe_mul]
-    exact (Subgroup.mem_centralizer_singleton_iff.mp (hZe hgZ))
+    have hge : Commute g e := Subgroup.mem_centralizer_singleton_iff.mp (hZe hgZ)
+    have hge' : Commute (⟨g, hgM⟩ : ↥(Y ⊔ A))
+        (⟨e, (le_sup_right : A ≤ Y ⊔ A) he⟩ : ↥(Y ⊔ A)) :=
+      Subtype.ext hge.eq
+    rw [Subgroup.mem_centralizer_singleton_iff, hσ, alpha148_eq_mk']
+    exact hge'.map (QuotientGroup.mk' (ker148 A Y))
   have hMKimg : img148 A Y M = img148 A Y K := by
     have hKsub : img148 A Y K ≤ img148 A Y J := img148_mono hKJ
     have hMsub : img148 A Y M ≤ img148 A Y J := by

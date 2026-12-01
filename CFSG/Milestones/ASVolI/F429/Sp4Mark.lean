@@ -34,7 +34,7 @@ theorem burnsideF429_sp_exists_mulVec_eq {v : Fin 2 ⊕ Fin 2 → k} (hv : v ≠
     intro x
     rw [hBapp]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_two, fromBlocks_apply₁₁, fromBlocks_apply₁₂,
-      fromBlocks_apply₂₁, fromBlocks_apply₂₂, Matrix.zero_apply, one_apply, Matrix.neg_apply]
+      fromBlocks_apply₂₁, fromBlocks_apply₂₂, Matrix.zero_apply, Matrix.one_apply, Matrix.neg_apply]
     simp
     ring
   have hnd : B.Nondegenerate := by
@@ -55,14 +55,14 @@ theorem burnsideF429_sp_exists_mulVec_eq {v : Fin 2 ⊕ Fin 2 → k} (hv : v ≠
   · ext x y
     have := hb x y
     rw [hBapp] at this
-    simp only [mul_apply, transpose_apply, Matrix.of_apply]
+    simp only [Matrix.mul_apply, transpose_apply, Matrix.of_apply]
     have e : ∑ j, (∑ i, b x i * burnsideF429_spJ k i j) * b y j =
         ∑ i, ∑ j, b x i * burnsideF429_spJ k i j * b y j := by
       simp only [Finset.sum_mul]
       rw [Finset.sum_comm]
     rw [e, this]
     rcases x with i | i <;> rcases y with j | j <;>
-      simp [Matrix.J, fromBlocks, one_apply, CharTwo.neg_eq]
+      simp [Matrix.J, fromBlocks, Matrix.one_apply, CharTwo.neg_eq]
   · ext i
     simp only [mulVec, dotProduct, burnsideF429_spE1, Pi.single_apply, mul_ite, mul_one, mul_zero,
       Finset.sum_ite_eq', Finset.mem_univ, ite_true, Matrix.of_apply]
@@ -174,14 +174,14 @@ theorem burnsideF429_sp4_transvection_conj {A : GL (Fin 2 ⊕ Fin 2) k} (hA : A 
   have hwa : ∀ a, a ≠ Sum.inr 0 → w a = 0 := by
     intro a ha
     have h1 := congrFun (congrFun hsymp a) (Sum.inr 0)
-    simp only [mul_apply, transpose_apply, Fintype.sum_sum_type, Fin.sum_univ_two, hMe] at h1
+    simp only [Matrix.mul_apply, transpose_apply, Fintype.sum_sum_type, Fin.sum_univ_two, hMe] at h1
     rcases a with i | i <;> fin_cases i
-    · simp [one_apply, fromBlocks] at h1 ⊢
+    · simp [Matrix.one_apply, fromBlocks] at h1 ⊢
       first | exact h1
-    · simp [one_apply, fromBlocks] at h1 ⊢
+    · simp [Matrix.one_apply, fromBlocks] at h1 ⊢
       first | exact h1
     · exact absurd rfl ha
-    · simp [one_apply, fromBlocks] at h1 ⊢
+    · simp [Matrix.one_apply, fromBlocks] at h1 ⊢
       first | exact h1
   refine ⟨w (Sum.inr 0), ?_, ?_⟩
   · intro hc0
@@ -229,7 +229,7 @@ theorem burnsideF429_longRoot_mul (c c' : k) :
   have hEE : (matrixUnit (Sum.inl 0) (Sum.inr 0) c : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) k) *
       matrixUnit (Sum.inl 0) (Sum.inr 0) c' = 0 := by
     ext a b
-    rw [mul_apply, Matrix.zero_apply, Finset.sum_eq_zero]
+    rw [Matrix.mul_apply, Matrix.zero_apply, Finset.sum_eq_zero]
     intro j _
     by_cases hj : j = Sum.inr 0
     · subst hj; simp [matrixUnit]

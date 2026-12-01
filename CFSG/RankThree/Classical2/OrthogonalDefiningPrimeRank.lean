@@ -162,7 +162,7 @@ theorem orthogonal_defining_prime_central_cover_two_local_rank {G : Type*} [Grou
     simp [hij]
   have hzv : ∀ i, z₀ (v i) = -v i := by
     intro i
-    rw [hz₀def, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [hz₀def, mul_apply_eq_comp, mul_apply_eq_comp]
     fin_cases i
     · change ε₀ (ε₁ (ε₂ (v 0))) = -v 0
       rw [hε₂x _ (hpvv 4 0 (by decide)) (hpvv 5 0 (by decide)),
@@ -202,7 +202,7 @@ theorem orthogonal_defining_prime_central_cover_two_local_rank {G : Type*} [Grou
     have hvr : ∀ i, polar Q (v i) r = 0 := fun i => by
       have := hr (v i) (hvW i)
       rwa [polarBilin_apply_apply] at this
-    rw [hz₀def, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hε₂x r (hvr 4) (hvr 5),
+    rw [hz₀def, mul_apply_eq_comp, mul_apply_eq_comp, hε₂x r (hvr 4) (hvr 5),
       hε₁x r (hvr 2) (hvr 3), hε₀x r (hvr 0) (hvr 1)]
   have hcompl : IsCompl W (LinearMap.BilinForm.orthogonal (polarBilin Q) W) :=
     LinearMap.BilinForm.isCompl_orthogonal_of_restrict_nondegenerate
@@ -212,9 +212,9 @@ theorem orthogonal_defining_prime_central_cover_two_local_rank {G : Type*} [Grou
         LinearMap.ker (((z₀ ^ 2 : V ≃ₗ[K] V) : V →ₗ[K] V) - LinearMap.id) := by
       refine sup_le (fun w hw => ?_) (fun r hr => ?_)
       · rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
-          pow_two, LinearEquiv.mul_apply, hzW w hw, map_neg, hzW w hw, neg_neg, sub_self]
+          pow_two, mul_apply_eq_comp, hzW w hw, map_neg, hzW w hw, neg_neg, sub_self]
       · rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
-          pow_two, LinearEquiv.mul_apply, hzR r hr, hzR r hr, sub_self]
+          pow_two, mul_apply_eq_comp, hzR r hr, hzR r hr, sub_self]
     rw [hcompl.sup_eq_top] at hle
     refine LinearEquiv.ext fun x => ?_
     have := hle (Submodule.mem_top (x := x))

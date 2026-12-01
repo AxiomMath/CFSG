@@ -53,9 +53,9 @@ theorem no_four_group_aux {L Y H : Subgroup G} {y : G} (hYL : Y ≤ L)
     fun s a h ha hC => ha (h ▸ (hψ1 s).mpr hC)
   have hn₁y : (a₁ : G) * ((s₁ : ↥H) : G)⁻¹ * y = y * ((a₁ : G) * ((s₁ : ↥H) : G)⁻¹) := by
     have := Subgroup.mem_centralizer_singleton_iff.mp (hHy (a₁ * (s₁ : ↥H)⁻¹).2)
-    simpa using this
+    simpa using this.eq
   have hcomm : (a₁ : G) * (a₂ : G) = (a₂ : G) * (a₁ : G) :=
-    Subgroup.mem_centralizer_singleton_iff.mp (le_centralizer_of_isElemAbelian hA hA₂ hA₁)
+    (Subgroup.mem_centralizer_singleton_iff.mp (le_centralizer_of_isElemAbelian hA hA₂ hA₁)).eq
   have key := mul_mem_centralizer_of_pair hYL hyC hy1 hy2 hY2 hLC hout hS₁ hS₂
     (hn a₁ s₁ hs₁) (hn a₂ s₂ hs₂) hn₁y (hsC s₁ a₁ hs₁ hv₁1) (hsC s₂ a₂ hs₂ hv₂1)
     (hsq _ hA₁) (hsq _ hA₂) hcomm
@@ -83,7 +83,7 @@ theorem nParam_centralizer_le_one_five {L : Subgroup G} {y : G}
   have hyC : y ∈ Subgroup.centralizer (Y : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro s hs
-    exact (Subgroup.mem_centralizer_singleton_iff.mp (hYC hs))
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hYC hs)).eq
   have hsl : ∀ {s : G} (hs : s ∈ Y), s * s = 1 → e ⟨s, hs⟩ = 1 ∨ e ⟨s, hs⟩ = -1 :=
     fun hs hss => sl2_eq_one_or_neg_one h2 (by
       rw [← map_mul, show (⟨_, hs⟩ * ⟨_, hs⟩ : ↥Y) = 1 from Subtype.ext hss, map_one])

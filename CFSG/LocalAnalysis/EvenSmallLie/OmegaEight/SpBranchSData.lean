@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchSTabData
 public import Aesop.BuiltinRules
 public import Mathlib.Algebra.Group.Nat.Defs
 public import Mathlib.Tactic.ToDual
+public import Std.Data.HashSet
 
 public section
 

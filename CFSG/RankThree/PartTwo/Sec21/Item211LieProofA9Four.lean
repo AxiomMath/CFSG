@@ -281,6 +281,7 @@ theorem eq_bot_of_isPGroup_two_of_normal {F : Finset (Fin 9)} (hF : F.card = 3 �
     rw [hk0, pow_zero] at hk
     exact Subgroup.eq_bot_of_card_eq N hk
   · have e : F ≃ Fin 5 := Fintype.equivFinOfCardEq (by rw [Fintype.card_coe, h5])
+    have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     have : IsSimpleGroup (alternatingGroup F) := (Equiv.altCongrHom e).isSimpleGroup
     rcases Subgroup.Normal.eq_bot_or_eq_top N with h | h
     · exact h

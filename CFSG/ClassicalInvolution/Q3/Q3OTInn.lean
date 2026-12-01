@@ -85,7 +85,7 @@ theorem mem_fixed_iff_commutes (L : Subgroup H) (a : ↥(inducedAutOn L)) (t : �
         fixedSubgroup (autToCentralQuotient ↥L (a : MulAut ↥L)) ↔
       innL L t ∈ Subgroup.centralizer ({a} : Set ↥(inducedAutOn L)) := by
   rw [mem_fixedSubgroup_iff, autToCentralQuotient_mk, Subgroup.mem_centralizer_singleton_iff,
-    ← conj_eq_conj_iff_mk, Subtype.ext_iff]
+    commute_iff_eq, ← conj_eq_conj_iff_mk, Subtype.ext_iff]
   simp only [Subgroup.coe_mul, innL_coe]
   have h1 : (a : MulAut ↥L) * MulAut.conj t * (a : MulAut ↥L)⁻¹ =
       MulAut.conj ((a : MulAut ↥L) t) := mul_conj_mul_inv _ _

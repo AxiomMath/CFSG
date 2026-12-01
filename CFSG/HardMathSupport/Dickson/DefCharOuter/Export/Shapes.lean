@@ -29,6 +29,7 @@ section Simple
 
 variable {p : ℕ} {S : Type} [Group S] [Finite S] {β : MulAut S} {M : Subgroup S}
 
+omit [Finite S] in
 theorem SimpleNormalData.eq_of_glaPComponent (h : SimpleNormalData p β M) {I : Subgroup S}
     (hI : GLAPComponent p (fixSubgroup β) I) : I = M := by
   have := h.normal

@@ -73,7 +73,7 @@ private theorem exists_prime_exterior_bound
     rw [← map_pow,hgp,map_one]
     rfl
   have hm := Equiv.Perm.card_fixedPoints_modEq (f := a) (p := p) (n := 1)
-    (by simpa only [pow_one] using ha)
+    (by rw [Nat.pow_one]; exact ha)
   change Fintype.card F % p = Fintype.card (Function.fixedPoints (rho g)) % p at hm
   rw [← Nat.card_eq_fintype_card,← Nat.card_eq_fintype_card,hF] at hm
   have hlocal : p = 3 → 2 ≤ Nat.card (Function.fixedPoints (rho g)) := by

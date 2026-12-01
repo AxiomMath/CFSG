@@ -32,7 +32,7 @@ theorem harith_J4 (N R : Subgroup G) (hG : Nat.card G = 86775571046077562880)
   norm_num at hmod
   exact hmod
 
-theorem normMax_of_TI_involution_J4 [Finite G] [Fact (Nat.Prime 11)] (R : Sylow 11 G)
+theorem normMax_of_TI_involution_J4 [Finite G] (R : Sylow 11 G)
     (hG : Nat.card G = 86775571046077562880)
     (hN : Nat.card (normalizer (R : Set G) : Subgroup G) = 319440)
     (hR : Nat.card (R : Subgroup G) = 1331)
@@ -45,7 +45,9 @@ theorem normMax_of_TI_involution_J4 [Finite G] [Fact (Nat.Prime 11)] (R : Sylow 
       T ≤ Subgroup.centralizer {t} → normalizer (R : Set G) ⊔ T = ⊤)
     (Y : Subgroup G) (hY : normalizer (R : Set G) ≤ Y) :
     Y = normalizer (R : Set G) ∨ Y = ⊤ :=
-  normMax_of_TI_involution R hTI (harith_J4 _ _ hG hN hR) t htN ht hfuse hover Y hY
+    by
+  have h11 : Fact (Nat.Prime 11) := ⟨by norm_num⟩
+  exact normMax_of_TI_involution R hTI (harith_J4 _ _ hG hN hR) t htN ht hfuse hover Y hY
 
 end CFSG.AGLEmbeddingD2.Wilson.Proving
 

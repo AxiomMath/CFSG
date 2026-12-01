@@ -260,7 +260,7 @@ theorem ggRCSSix_false_of_y {G : Type} [Group G] [Finite G] {p : ℕ}
     ggRCS_kv_sigma_bar_exists (G₀ := ggG0 p B x L D J) (r := r)
   have hσsol : Group.IsSolvable ↥σ.ker := by
     have : Group.IsNilpotent ↥σ.ker := hσker.isNilpotent
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   have hD'compX : CFSG.Open.IsComponentOf ((D'.subgroupOf Y).map σ) ⊤ :=
     (ggRCS_component_map_solvable_ker σ hσsurj hσsol hD'compY).1
   have hD'J : (D'.subgroupOf Y).map σ ≤
@@ -437,7 +437,7 @@ theorem ggRCSSix_false_of_y {G : Type} [Group G] [Finite G] {p : ℕ}
         (Subgroup.inclusion_injective hD'Y)).symm
   have hσDsol : Group.IsSolvable ↥σD.ker := by
     have : Group.IsNilpotent ↥σD.ker := hσDker.isNilpotent
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   have hstep3aux : ∀ d : ↥D', d⁻¹ * βD d ∈ Subgroup.center ↥D' := by
     intro d
     let z : ↥D' := ⟨ybar * (d : GGRCSNbar r) * ybar⁻¹ * (d : GGRCSNbar r)⁻¹,

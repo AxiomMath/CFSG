@@ -99,7 +99,7 @@ theorem data_of_nine (A : primeFormUnitary hF4 (idGram F4 6)) {c : F4ˣ} (hc : c
       LinearMap.GeneralLinearGroup F4 (Fin 6 → F4)) : Module.End F4 (Fin 6 → F4)) := by
     rw [hprim]; exact Finset.mem_singleton_self _
   have huniq := (Finset.eq_singleton_iff_unique_mem.1 hprim).2
-  refine ⟨_H, ⟨_, hmem⟩, fun b => Subtype.ext (huniq b.1 b.2), ?_, ?_, natDegree_X_pow_sub_C⟩
+  refine ⟨_H, ⟨_, hmem⟩, fun b => Subtype.ext (huniq b.1 b.2), ?_, ?_, by simp⟩
   · exact huniq _ (dualPoly_mem_primaryFactors _H hmem)
   · show primaryMultiplicity _ (X ^ 3 - C (c : F4)) = 2
     have hdim := finrank_eq_sum_degree_mul_multiplicity _H.squarefree

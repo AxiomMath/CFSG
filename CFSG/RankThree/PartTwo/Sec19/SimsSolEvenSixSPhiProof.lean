@@ -203,7 +203,7 @@ theorem sixPhi_sq_eq_one : ∀ q ∈ CFSG.Open.pCoreOf 2 M, q * q = 1 := by
   have himg : ((CMOf M (k⁻¹ * r * k)).subgroupOf M).map C.θ ≤
       Subgroup.centralizer ({σ} : Set (Perm (Fin 6))) := by
     rintro _ ⟨m, hm, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hm' : (m : G) ∈ CMOf M (k⁻¹ * r * k) := Subgroup.mem_subgroupOf.1 hm
     have hmr : (m : G) * (k⁻¹ * r * k) * (m : G)⁻¹ = k⁻¹ * r * k :=
       mem_centralizer_zpowers_iff.1 (Subgroup.mem_inf.1 hm').2

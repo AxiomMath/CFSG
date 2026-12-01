@@ -199,7 +199,7 @@ theorem innAut_le_map [IsSimpleGroup S] (hS : ∃ a b : S, a * b ≠ b * a) (φ 
           (MulAut.conj t)⁻¹ ∈ N ⊓ innAut S := by
         refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
         · have h1 : MulAut.conj t * (φ (MulAut.conj s))⁻¹ * (MulAut.conj t)⁻¹ ∈ N :=
-            Normal.conj_mem inferInstance _ (N.inv_mem hn) _
+            Subgroup.Normal.conj_mem _ (N.inv_mem hn) _
           have := N.mul_mem hn h1
           have e : φ (MulAut.conj s) * MulAut.conj t * (φ (MulAut.conj s))⁻¹ *
               (MulAut.conj t)⁻¹ = φ (MulAut.conj s) * (MulAut.conj t *
@@ -207,7 +207,7 @@ theorem innAut_le_map [IsSimpleGroup S] (hS : ∃ a b : S, a * b ≠ b * a) (φ 
           rw [e]
           exact this
         · have h1 : φ (MulAut.conj s) * MulAut.conj t * (φ (MulAut.conj s))⁻¹ ∈ innAut S :=
-            Normal.conj_mem inferInstance _ hi _
+            Subgroup.Normal.conj_mem _ hi _
           exact (innAut S).mul_mem h1 ((innAut S).inv_mem hi)
       have hone : φ (MulAut.conj s) * MulAut.conj t * (φ (MulAut.conj s))⁻¹ *
           (MulAut.conj t)⁻¹ = 1 := by

@@ -196,13 +196,13 @@ theorem tmOver_comm_of_solvable {H N : Subgroup G} (hNn : ∀ h ∈ H, ∀ x ∈
     have htop : commutator N = ⊤ := by
       apply Subgroup.map_injective N.subtype_injective
       rw [Subgroup.map_subtype_commutator, h, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-    have hds : ∀ n, derivedSeries N n = ⊤ := by
+    have hds : ∀ n, Subgroup.derivedSeries N n = ⊤ := by
       intro n
       induction n with
       | zero => rfl
-      | succ n ih => rw [derivedSeries_succ, ih]; exact htop
+      | succ n ih => rw [Subgroup.derivedSeries_succ, ih]; exact htop
     obtain ⟨n, hn⟩ := hsolv.solvable
-    rw [hds] at hn
+    rw [hds n] at hn
     apply hN1
     rw [eq_bot_iff]
     intro x hx

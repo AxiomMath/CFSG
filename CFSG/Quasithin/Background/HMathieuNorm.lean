@@ -43,11 +43,11 @@ theorem normalizer_map_eq {G : Type*} [Group G] [Finite G] {Γ' : Type*} [Group 
     intro h
     constructor
     · rintro ⟨y, hy, rfl⟩
-      exact ⟨x * y * x⁻¹, Subgroup.Normal.conj_mem inferInstance y hy x, by
+      exact ⟨x * y * x⁻¹, Subgroup.Normal.conj_mem y hy x, by
         rw [map_mul, map_mul, map_inv]⟩
     · rintro ⟨y, hy, hxy⟩
       refine ⟨x⁻¹ * y * x, ?_, ?_⟩
-      · have := Subgroup.Normal.conj_mem inferInstance y hy x⁻¹
+      · have := Subgroup.Normal.conj_mem y hy x⁻¹
         rwa [inv_inv] at this
       · rw [map_mul, map_mul, map_inv, hxy]
         group

@@ -25,7 +25,7 @@ theorem psl2_cover_of_griessOdd (hGA : TBLit.GriessMultipliersOdd) {p f : ℕ} (
   have hexc : Odd (exceptionalOrders .PSL 2 p f).1 ∧ Odd (exceptionalOrders .PSL 2 p f).2 := by
     unfold exceptionalOrders
     split <;> simp_all
-    all_goals decide
+    decide
   have h1 : Nat.gcd 2 (p ^ f - 1) = 2 := by
     obtain ⟨k, hk⟩ := hoddp
     exact Nat.gcd_eq_left ⟨k, by omega⟩

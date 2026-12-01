@@ -61,7 +61,7 @@ theorem s45_lt_odd_of_not_comm_le (H : X.Sec4Hyp s r) {d₀ d₁ : ℕ} (hd₀ :
   have hodd : Odd d₁ := by
     obtain ⟨k, hk⟩ := heven
     have hodd' : Odd ((d₁ : ℤ)) := ⟨k - 1, by omega⟩
-    exact (Int.odd_coe_nat d₁).mp hodd'
+    exact (Int.odd_natCast d₁).mp hodd'
   have hHasB : X.HasB ((d₁ : ℤ) + 1) d₀ := by
     rw [← hdeq]
     exact he

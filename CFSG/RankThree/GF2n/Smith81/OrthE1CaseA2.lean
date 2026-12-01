@@ -190,10 +190,10 @@ theorem caseA2_nilp_bot {L : Subgroup G} (hQM : Q ≤ M) (hQL : Q ≤ L) (hLM : 
   have hAb_norm : ∀ g ∈ bar M Q L, ∀ a ∈ Ab, g * a * g⁻¹ ∈ Ab := by
     intro g hg a ha
     obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp ha
-    have hc := A.mul_mem (A.mul_mem (Subgroup.Normal.conj_mem inferInstance y hy ⟨g, hg⟩)
+    have hc := A.mul_mem (A.mul_mem ((inferInstance : A.Normal).conj_mem y hy ⟨g, hg⟩)
       (A.one_mem)) (A.one_mem)
     refine Subgroup.mem_map.mpr ⟨⟨g, hg⟩ * y * ⟨g, hg⟩⁻¹, ?_, rfl⟩
-    exact Subgroup.Normal.conj_mem inferInstance y hy ⟨g, hg⟩
+    exact (inferInstance : A.Normal).conj_mem y hy ⟨g, hg⟩
   set Ah : Subgroup G := caseA2_lift Ab with hAh
   have hbarAh : bar M Q Ah = Ab := caseA2_bar_lift Ab
   have hQAh : Q ≤ Ah := by
@@ -259,11 +259,11 @@ theorem caseA2_solv_bot {L : Subgroup G}
     (P : Subgroup ↥(bar M Q L)) [P.Normal] (hs : Group.IsSolvable ↥P) : P = ⊥ := by
   classical
   by_contra hP
-  have hex : ∃ n, derivedSeries ↥P n = ⊥ := hs.solvable
-  have hk : derivedSeries ↥P (Nat.find hex) = ⊥ := Nat.find_spec hex
+  have hex : ∃ n, Subgroup.derivedSeries ↥P n = ⊥ := hs.solvable
+  have hk : Subgroup.derivedSeries ↥P (Nat.find hex) = ⊥ := Nat.find_spec hex
   have hk0 : Nat.find hex ≠ 0 := by
     intro h0
-    rw [h0, derivedSeries_zero] at hk
+    rw [h0, Subgroup.derivedSeries_zero] at hk
     apply hP
     rw [eq_bot_iff]
     intro x hx
@@ -273,15 +273,15 @@ theorem caseA2_solv_bot {L : Subgroup G}
     exact congrArg Subtype.val hx'
   obtain ⟨j, hj⟩ : ∃ j, Nat.find hex = j + 1 := ⟨Nat.find hex - 1, by omega⟩
   rw [hj] at hk
-  have hjne : derivedSeries ↥P j ≠ ⊥ := Nat.find_min hex (show j < Nat.find hex by omega)
-  have h1 : ⁅derivedSeries ↥P j, derivedSeries ↥P j⁆ = ⊥ := by
-    rw [← derivedSeries_succ]
+  have hjne : Subgroup.derivedSeries ↥P j ≠ ⊥ := Nat.find_min hex (show j < Nat.find hex by omega)
+  have h1 : ⁅Subgroup.derivedSeries ↥P j, Subgroup.derivedSeries ↥P j⁆ = ⊥ := by
+    rw [← Subgroup.derivedSeries_succ]
     exact hk
-  have hcomm : IsMulCommutative ↥(derivedSeries ↥P j) := Subgroup.commutator_self_eq_bot_iff.mp h1
-  have : ((derivedSeries ↥P j).map P.subtype).Normal := inferInstance
-  have hBnil : Group.IsNilpotent ↥((derivedSeries ↥P j).map P.subtype) :=
+  have hcomm : IsMulCommutative ↥(Subgroup.derivedSeries ↥P j) := Subgroup.commutator_self_eq_bot_iff.mp h1
+  have : ((Subgroup.derivedSeries ↥P j).map P.subtype).Normal := inferInstance
+  have hBnil : Group.IsNilpotent ↥((Subgroup.derivedSeries ↥P j).map P.subtype) :=
     Group.nilpotent_of_mulEquiv
-      ((derivedSeries ↥P j).equivMapOfInjective P.subtype P.subtype_injective)
+      ((Subgroup.derivedSeries ↥P j).equivMapOfInjective P.subtype P.subtype_injective)
   have hB := hnil _ inferInstance hBnil
   exact hjne ((Subgroup.map_eq_bot_iff_of_injective _ P.subtype_injective).1 hB)
 
@@ -529,7 +529,7 @@ theorem caseA2_normalClosure_map {L N : Subgroup G} (hQM : Q ≤ M) (hQN : Q ≤
     have hnK : (⟨_, hnbarL⟩ : ↥(bar M Q L)) ∈ K := Subgroup.subset_normalClosure hnT
     have hgbar : QuotientGroup.mk' (Q.subgroupOf M) (⟨g, hgM⟩ : M) ∈ bar M Q L :=
       (caseA2_mem_bar hQL _).mpr hg
-    have hcon := Subgroup.Normal.conj_mem inferInstance _ hnK (⟨_, hgbar⟩ : ↥(bar M Q L))
+    have hcon := (inferInstance : K.Normal).conj_mem _ hnK (⟨_, hgbar⟩ : ↥(bar M Q L))
     refine Subgroup.mem_map.mpr ⟨_, hcon, ?_⟩
     have e : (⟨x, hxM⟩ : M) = (⟨g, hgM⟩ : M) * ⟨g⁻¹ * x * g, hnM⟩ * (⟨g, hgM⟩ : M)⁻¹ :=
       Subtype.ext (by simp only [Subgroup.coe_mul, Subgroup.coe_inv]; group)

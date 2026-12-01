@@ -144,7 +144,8 @@ theorem padicValNat_card_le_of_invariant {p : ℕ} (hq : Nat.card F = 2 ^ p)
     rw [natCard_linearEquiv, hq]
     exact padicValNat_three_prod_gl hp (by omega)
   have hle := padicValNat_le_of_dvd' Nat.prime_three (mul_ne_zero hA0 hB0) hdvd
-  rw [padicValNat.mul hA0 hB0, hA, hB] at hle
+  simp only [Nat.padicValNat_def] at hA hB hle ⊢
+  rw [Nat.multiplicity_mul hA0 hB0, hA, hB] at hle
   omega
 
 end Bound
@@ -220,7 +221,7 @@ theorem padicValNat_three_card_normalizer_le {ι : Type} [Fintype ι] [Decidable
       rw [map_mul, map_mul, map_inv]
       group
     have h2 := congrArg (fun φ : (ι → F) ≃ₗ[F] (ι → F) => φ v) key
-    simp only [LinearEquiv.mul_apply] at h2
+    simp only [mul_apply_eq_comp] at h2
     show ρ y (ρ n v) = ρ n v
     rw [h2, h1]
   have hW0 : W ≠ ⊥ := by
@@ -247,9 +248,10 @@ theorem padicValNat_three_card_normalizer_le {ι : Type} [Fintype ι] [Decidable
   have hQcard : Nat.card Q = Nat.card (P : Subgroup Ñ) := Subgroup.card_map_of_injective hθ
   have hPcard : Nat.card (P : Subgroup Ñ) = 3 ^ (Nat.card Ñ).factorization 3 :=
     Sylow.card_eq_multiplicity P
-  rw [hQcard, hPcard, padicValNat.prime_pow] at hbound
+  rw [hQcard, hPcard, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hbound
   have hÑ3 : padicValNat 3 (Nat.card Ñ) ≤ 3 := by
-    rwa [← Nat.factorization_def _ Nat.prime_three]
+    rw [Nat.padicValNat_def, ← Nat.factorization_def _ Nat.prime_three]
+    exact hbound
   have hdvd : Nat.card N ∣ Nat.card Ñ := by
     have := Subgroup.card_map_dvd (QuotientGroup.mk' ((StatedScalars ι F).subgroupOf H))
       (H := Ñ)

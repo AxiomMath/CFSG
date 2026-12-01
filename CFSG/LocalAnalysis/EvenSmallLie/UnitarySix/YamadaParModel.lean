@@ -66,7 +66,7 @@ theorem not_inW0_and_inW1 (r : Fin 16) : ¬ (inW0 r = true ∧ inW1 r = true) :=
 
 theorem embedM_mul_embedM (ψ ψ' : Mat8) : embedM ψ * embedM ψ' = 0 := by
   ext r c
-  rw [mul_apply, Matrix.zero_apply]
+  rw [Matrix.mul_apply, Matrix.zero_apply]
   refine Finset.sum_eq_zero fun k _ => ?_
   simp only [embedM, Matrix.of_apply]
   rcases inW0_or_inW1 k with h | h
@@ -164,7 +164,7 @@ theorem toMat_rho16 (A : Array ℕ) : toMat 16 16 (rho16 A) = rhoM (toMat 8 8 A)
 
 theorem toMat_id16 : toMat 16 16 id16 = 1 := by
   ext r c
-  rw [toMat_apply, id16, getD_ofFn, Nat.testBit_two_pow, one_apply]
+  rw [toMat_apply, id16, getD_ofFn, Nat.testBit_two_pow, Matrix.one_apply]
   by_cases h : r = c
   · subst h; simp
   · have : (r : ℕ) ≠ c := Fin.val_ne_of_ne h

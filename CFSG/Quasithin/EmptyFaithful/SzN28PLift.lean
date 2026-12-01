@@ -134,8 +134,7 @@ theorem false_of_elem_three_two
     have hQ : Nat.card (P.mapSurjective hfsurj : Subgroup ↥E) =
         3 ^ (Nat.card E).factorization 3 := Sylow.card_eq_multiplicity _
     have h93 : (Nat.card E).factorization 3 = 2 := by
-      rw [hE9, Nat.factorization_def _ Nat.prime_three]
-      decide +kernel
+      rw [hE9, show (9 : ℕ) = 3 ^ 2 by norm_num, Nat.factorization_pow_self Nat.prime_three]
     rw [Sylow.coe_mapSurjective, h93] at hQ
     have hge : Nat.card ((P : Subgroup ↥K0).map f) ≤ Nat.card (P : Subgroup ↥K0) :=
       Nat.card_le_card_of_surjective (f.subgroupMap (P : Subgroup ↥K0))

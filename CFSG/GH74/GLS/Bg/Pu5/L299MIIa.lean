@@ -102,6 +102,7 @@ theorem l299m_caseIIa (h44 : II4_44) (hquat : II4_4_quat) (h296 : L296) (hFour :
           show z * t * t = t * (z * t)
           rw [mul_assoc, ht2, mul_one, ← mul_assoc, ← hzt, mul_assoc, ht2, mul_one]
         · rw [h]
+          exact Commute.refl b0
     have hEcard : E.card = 4 := by
       have h1 : (1 : ↥X) ≠ z0 := fun h => hz1 (congrArg Subtype.val h).symm
       have h2 : (1 : ↥X) ≠ z0 * b0 := fun h => by

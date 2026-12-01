@@ -42,7 +42,7 @@ private lemma two_mul_finrank_map_le {V : Type*} [AddCommGroup V] [Module (ZMod 
     rintro _ ⟨y, hy, rfl⟩
     refine ⟨hX y hy, ?_⟩
     show B (B y) = 0
-    simpa only [Module.End.mul_apply, LinearMap.zero_apply] using
+    simpa only [mul_apply_eq_comp, LinearMap.zero_apply] using
       congrArg (fun f : V →ₗ[ZMod 2] V => f y) hBB
   have hfinle : Module.finrank (ZMod 2) (X.map B) ≤
       Module.finrank (ZMod 2) (X ⊓ LinearMap.ker B : Submodule (ZMod 2) V) :=
@@ -72,7 +72,7 @@ theorem rank_sub_one_le_of_commute_orderOf_five (hι : Fintype.card ι ≤ 8)
     apply LinearMap.ext
     intro v
     simp only [Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec, B, y,
-      LinearMap.sub_apply, Module.End.one_apply,
+      LinearMap.sub_apply, one_apply_eq_self,
       LinearMap.GeneralLinearGroup.generalLinearEquiv_to_linearMap,
       Matrix.GeneralLinearGroup.coe_toLin]
   have hrank : ((g : Matrix ι ι (ZMod 2)) - 1).rank =
@@ -105,7 +105,7 @@ theorem rank_sub_one_le_of_commute_orderOf_five (hι : Fintype.card ι ≤ 8)
         ((x : (ι → ZMod 2) →ₗ[ZMod 2] (ι → ZMod 2)) v) := by
     intro v
     have h := congrArg (fun f : (ι → ZMod 2) →ₗ[ZMod 2] (ι → ZMod 2) => f v) hyxlin
-    simpa only [Module.End.mul_apply] using h.symm
+    simpa only [mul_apply_eq_comp] using h.symm
   have hxorder : orderOf x = 5 := by
     have h1 : orderOf x = orderOf (Matrix.GeneralLinearGroup.toLin d) :=
       MulEquiv.orderOf_eq (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2)
@@ -174,7 +174,7 @@ theorem rank_sub_one_le_of_commute_orderOf_five (hι : Fintype.card ι ≤ 8)
       (x : (ι → ZMod 2) →ₗ[ZMod 2] (ι → ZMod 2)) (B v) := by
     intro v
     have := congrArg (fun f : (ι → ZMod 2) →ₗ[ZMod 2] (ι → ZMod 2) => f v) hBxlin
-    simpa only [Module.End.mul_apply] using this
+    simpa only [mul_apply_eq_comp] using this
   have hBU : ∀ u ∈ U, B u ∈ U := by
     intro u hu
     have hu' : nu x u = 0 := LinearMap.mem_ker.mp hu

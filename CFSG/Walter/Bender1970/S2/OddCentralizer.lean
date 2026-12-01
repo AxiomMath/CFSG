@@ -187,7 +187,8 @@ theorem inf_centralizer_sylow_le_centralizer_component
     have hCtop : Subgroup.centralizer ({ℓ'} : Set L) = ⊤ := by
       rw [hℓ1, eq_top_iff]
       intro x _
-      rw [Subgroup.mem_centralizer_singleton_iff, one_mul, mul_one]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact Commute.one_right x
     have hRn : R.Normal := by
       rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff, ← hCtop]
       exact hCR
@@ -345,8 +346,8 @@ theorem bender1970_2_5_inf_centralizer_le
     (q.subgroupMap_surjective U)
   have hUbt : Ub ≤ Subgroup.centralizer ({q t} : Set (X ⧸ O)) := by
     rintro _ ⟨u, hu, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp (hUt hu)]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hUt hu)).map q
   have hCUb : Subgroup.centralizer ({q t} : Set (X ⧸ O)) ≤
       Subgroup.normalizer (Ub : Set (X ⧸ O)) := by
     have htp : IsPGroup 2 (Subgroup.zpowers t) :=

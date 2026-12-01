@@ -49,7 +49,7 @@ private theorem propB_exists_conj (c : Eight2.CtxA0 X) :
   set C := centralizer ({c.s.h.a * c.Z.z} : Set X)
   set R := (c.s.h.S ⊓ c.s.h.secG0 c.s.y) ⊔ zpowers c.s.t
   have hSC : c.s.h.S ≤ C := fun u hu => mem_centralizer_singleton_iff.mpr (by
-    rw [← mul_assoc, c.s.h.comm_a hu, mul_assoc, c.Z.hzS u hu, ← mul_assoc])
+    rw [commute_iff_eq, ← mul_assoc, c.s.h.comm_a hu, mul_assoc, c.Z.hzS u hu, ← mul_assoc])
   have hRC : R ≤ C := sup_le (inf_le_left.trans hSC) (zpowers_le.mpr c.t_mem_centralizer_az)
   have hS02 : IsPGroup 2 ↥(c.s.h.S ⊓ c.s.h.secG0 c.s.y) := c.s.h.isPGroup_S.to_le inf_le_left
   obtain ⟨k, hk⟩ := hS02 ⟨c.s.t * c.s.t, c.ht2⟩

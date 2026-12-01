@@ -34,7 +34,7 @@ private theorem k91syl_fix_of_mem_zpowers {K R W : Type*} [Group K] [Finite K] [
     [AddCommGroup W] [Module R W] (ρ : K →* Module.End R W) {e₀ x : K}
     (hx : x ∈ Subgroup.zpowers e₀) {w : W} (hfix : ρ e₀ w = w) : ρ x w = w := by
   obtain ⟨n, rfl⟩ := (Submonoid.mem_powers_iff _ _).mp (mem_powers_iff_mem_zpowers.mpr hx)
-  rw [map_pow, Module.End.pow_apply]
+  rw [map_pow, pow_apply_eq_iterate]
   exact Function.iterate_fixed hfix n
 
 theorem exists_fixed_of_orderOf_eq_five {K R W : Type*} [Group K] [Finite K] [CommRing R]
@@ -53,10 +53,10 @@ theorem exists_fixed_of_orderOf_eq_five {K R W : Type*} [Group K] [Finite K] [Co
   rw [← hP₀] at hs
   rw [MulAut.smul_def, MulAut.conj_apply] at hse
   have hgi : ρ g⁻¹ (ρ g w) = w := by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   refine ⟨ρ g w, fun h0 => hw ?_, ?_⟩
   · rw [← hgi, h0, map_zero]
-  · rw [← hse, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, hgi,
+  · rw [← hse, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hgi,
       k91syl_fix_of_mem_zpowers ρ hs hfix]
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.KInputs

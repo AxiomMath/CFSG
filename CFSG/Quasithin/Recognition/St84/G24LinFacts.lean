@@ -721,17 +721,17 @@ private theorem ext2Map_add (X Y : Fin 3 → Matrix (Fin 2) (Fin 4) (ZMod 2)) :
   · change ((X 0 + Y 0) + (X 0 + Y 0) * aN) =
       (X 0 + X 0 * aN) + (Y 0 + Y 0 * aN)
     simp only [Matrix.add_mul]
-    try abel
+    abel
   · change ((X 1 + Y 1) * (1 + bN + bN ^ 2)) =
       X 1 * (1 + bN + bN ^ 2) + Y 1 * (1 + bN + bN ^ 2)
     simp only [Matrix.add_mul, Matrix.mul_add]
-    try abel
+    abel
   · change (((X 1 + Y 1) + (X 0 + Y 0) * bN) *
         ∑ k : Fin 5, (aN * bN) ^ (k : ℕ)) =
       (X 1 + X 0 * bN) * (∑ k : Fin 5, (aN * bN) ^ (k : ℕ)) +
         (Y 1 + Y 0 * bN) * (∑ k : Fin 5, (aN * bN) ^ (k : ℕ))
     simp only [Matrix.add_mul]
-    try abel
+    abel
   · change (om ^ 2 * (X 2 + Y 2) + om * (X 2 + Y 2) * CFSG.Quasithin.St84.G24LE.omegaN +
         (X 2 + Y 2) * CFSG.Quasithin.St84.G24LE.omegaN ^ 2) =
       (om ^ 2 * X 2 + om * X 2 * CFSG.Quasithin.St84.G24LE.omegaN +
@@ -739,19 +739,19 @@ private theorem ext2Map_add (X Y : Fin 3 → Matrix (Fin 2) (Fin 4) (ZMod 2)) :
       (om ^ 2 * Y 2 + om * Y 2 * CFSG.Quasithin.St84.G24LE.omegaN +
         Y 2 * CFSG.Quasithin.St84.G24LE.omegaN ^ 2)
     simp only [Matrix.add_mul, Matrix.mul_add]
-    try abel
+    abel
   · change ((X 2 + Y 2) + (X 0 + Y 0) * CFSG.Quasithin.St84.G24LE.omegaN +
         om * (X 0 + Y 0) + (X 2 + Y 2) * aN) =
       (X 2 + X 0 * CFSG.Quasithin.St84.G24LE.omegaN + om * X 0 + X 2 * aN) +
         (Y 2 + Y 0 * CFSG.Quasithin.St84.G24LE.omegaN + om * Y 0 + Y 2 * aN)
     simp only [Matrix.add_mul, Matrix.mul_add]
-    try abel
+    abel
   · change ((X 2 + Y 2) + (X 1 + Y 1) * CFSG.Quasithin.St84.G24LE.omegaN +
         om * (X 1 + Y 1) + (X 2 + Y 2) * bN) =
       (X 2 + X 1 * CFSG.Quasithin.St84.G24LE.omegaN + om * X 1 + X 2 * bN) +
         (Y 2 + Y 1 * CFSG.Quasithin.St84.G24LE.omegaN + om * Y 1 + Y 2 * bN)
     simp only [Matrix.add_mul, Matrix.mul_add]
-    try abel
+    abel
 
 private theorem ext2Map_smul (a : ZMod 2)
     (X : Fin 3 → Matrix (Fin 2) (Fin 4) (ZMod 2)) :

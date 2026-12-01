@@ -453,7 +453,7 @@ theorem perfect_le_of_prod (S R : Subgroup H) [S.Normal]
       h * s * h⁻¹ ∈ (⨆ i, F i : Subgroup H) := by
     intro h s hs
     rw [hFsup] at hs ⊢
-    exact Subgroup.Normal.conj_mem inferInstance s hs h
+    exact (inferInstance : S.Normal).conj_mem s hs h
   have hstab := exists_eq_of_conj_factor F hsimple hnonab hcomm hSn
   rw [← hFsup] at hC ⊢
   have hSnormal : (⨆ i, F i : Subgroup H).Normal := by rw [hFsup]; infer_instance
@@ -479,10 +479,10 @@ theorem perfect_le_of_outer (S R : Subgroup H) [S.Normal]
     ext x
     constructor
     · rintro ⟨y, hy, rfl⟩
-      simpa [MulAut.conj_apply] using Subgroup.Normal.conj_mem inferInstance y hy h
+      simpa [MulAut.conj_apply] using (inferInstance : S.Normal).conj_mem y hy h
     · intro hx
       refine ⟨h⁻¹ * x * h, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-      simpa [mul_assoc] using Subgroup.Normal.conj_mem inferInstance x hx h⁻¹
+      simpa [mul_assoc] using (inferInstance : S.Normal).conj_mem x hx h⁻¹
   have h := perfect_le_iSup_of_factors (ι := Unit) (fun _ => S) (fun _ _ _ => rfl) hstab
     (fun i j hij => absurd (Subsingleton.elim i j) hij) (fun _ => hO)
     (Equiv.Perm.isSolvable (by simp)) (by rw [hsup]; exact hC) (by rw [hsup]; infer_instance) hR
@@ -657,7 +657,7 @@ theorem perfect_le_of_prod3 (S R : Subgroup H) [S.Normal]
       h * s * h⁻¹ ∈ (⨆ i, facTri S e i : Subgroup H) := by
     intro h s hs
     rw [hsup] at hs ⊢
-    exact Subgroup.Normal.conj_mem inferInstance s hs h
+    exact (inferInstance : S.Normal).conj_mem s hs h
   have hstab := exists_eq_of_conj_factor (facTri S e) hsimple hnonab hcomm hSn
   rw [← hsup] at hC ⊢
   have hSnormal : (⨆ i, facTri S e i : Subgroup H).Normal := by rw [hsup]; infer_instance

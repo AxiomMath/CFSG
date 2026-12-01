@@ -155,7 +155,9 @@ theorem gLBConj_centralizer_of_comm {b y : G} (hby : b * y = y * b) :
         _ = y * (b * z * b⁻¹) := h1
         _ = b * y * b⁻¹ * (b * z * b⁻¹) := by rw [hby]; group
         _ = b * (y * z) * b⁻¹ := by group
-    simpa using e
+    calc z * y = b⁻¹ * (b * (z * y) * b⁻¹) * b := by group
+      _ = b⁻¹ * (b * (y * z) * b⁻¹) * b := by rw [e]
+      _ = y * z := by group
   · intro h
     have e : b * z * b⁻¹ * y = y * (b * z * b⁻¹) := by
       calc b * z * b⁻¹ * y = b * (z * (b⁻¹ * y * b)) * b⁻¹ := by group

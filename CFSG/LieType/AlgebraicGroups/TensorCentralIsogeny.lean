@@ -80,18 +80,18 @@ theorem pointsMulEquiv_mapDomain_lTensor
     (y : TauCeti.HopfAlgebra.points (R := k)
       (H := TauCeti.FiniteTypeCommHopfAlgCat.tensorProduct T S) A) :
     TauCeti.FiniteTypeCommHopfAlgCat.pointsMulEquiv A T D
-        (TauCeti.AlgHom.mapDomain (q.hom.lTensor T) y) =
+        (BialgHom.mapDomain (q.hom.lTensor T) y) =
       ((TauCeti.FiniteTypeCommHopfAlgCat.pointsMulEquiv A T S y).1,
-        TauCeti.AlgHom.mapDomain q.hom
+        BialgHom.mapDomain q.hom
           (TauCeti.FiniteTypeCommHopfAlgCat.pointsMulEquiv A T S y).2) := by
   apply Prod.ext
   · rw [CFSG.LieType.AlgebraicGroups.FixedProduct.pointsMulEquiv_fst_eq,
-      ← MonoidHom.comp_apply, ← TauCeti.AlgHom.mapDomain_comp,
+      ← MonoidHom.comp_apply, ← BialgHom.mapDomain_comp,
       lTensor_comp_includeLeft,
       CFSG.LieType.AlgebraicGroups.FixedProduct.pointsMulEquiv_fst_eq]
   · rw [CFSG.LieType.AlgebraicGroups.FixedProduct.pointsMulEquiv_snd_eq,
-      ← MonoidHom.comp_apply, ← TauCeti.AlgHom.mapDomain_comp,
-      lTensor_comp_includeRight, TauCeti.AlgHom.mapDomain_comp, MonoidHom.comp_apply,
+      ← MonoidHom.comp_apply, ← BialgHom.mapDomain_comp,
+      lTensor_comp_includeRight, BialgHom.mapDomain_comp, MonoidHom.comp_apply,
       CFSG.LieType.AlgebraicGroups.FixedProduct.pointsMulEquiv_snd_eq]
 
 theorem isCentralPoint_of_fst_one
@@ -137,21 +137,23 @@ theorem isCentralIsogeny_lTensor
     intro A y hy
     let P_D := TauCeti.FiniteTypeCommHopfAlgCat.pointsMulEquiv (R := k) (A := A) T D
     let P_S := TauCeti.FiniteTypeCommHopfAlgCat.pointsMulEquiv (R := k) (A := A) T S
-    have hy1 : TauCeti.AlgHom.mapDomain (q.hom.lTensor T) y = 1 :=
-      (TauCeti.CommHopfAlgCat.mapPointsFunctor_app_eq_one_iff F A y).2 hy
+    have hy1 : BialgHom.mapDomain (q.hom.lTensor T) y = 1 := by
+      rw [BialgHom.mapDomain_apply]
+      exact (TauCeti.CommHopfAlgCat.mapPointsFunctor_app_eq_one_iff F A y).2 hy
     have hpair := pointsMulEquiv_mapDomain_lTensor T D S q A y
     have hfirst : (P_S y).1 = 1 := by
       have h := congrArg (fun w => (P_D w).1) hy1
       rw [hpair, map_one] at h
       simpa [P_S] using h
-    have hsecond : TauCeti.AlgHom.mapDomain q.hom (P_S y).2 = 1 := by
+    have hsecond : BialgHom.mapDomain q.hom (P_S y).2 = 1 := by
       have h := congrArg (fun w => (P_D w).2) hy1
       rw [hpair, map_one] at h
       simpa [P_S] using h
     have hc : TauCeti.HopfAlgebra.IsCentralPoint (P_S y).2 :=
       TauCeti.CommHopfAlgCat.isCentralPoint_of_mem_quotientPointsSubgroup S.obj
         (TauCeti.CommHopfAlgCat.kernelHopfIdeal q) hq.isCentral_kernelHopfIdeal A
-        ((TauCeti.CommHopfAlgCat.mapPointsFunctor_app_eq_one_iff q A (P_S y).2).1 hsecond)
+        ((TauCeti.CommHopfAlgCat.mapPointsFunctor_app_eq_one_iff q A (P_S y).2).1
+          (by simpa only [BialgHom.mapDomain_apply] using hsecond))
     simpa [Sft, P_S] using isCentralPoint_of_fst_one T S y hfirst hc
   exact (TauCeti.CommHopfAlgCat.isCentralIsogeny_iff F).2 ⟨hfin, hflat, hcentral⟩
 

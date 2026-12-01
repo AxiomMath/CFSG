@@ -604,7 +604,9 @@ theorem s16c167_twenty_nine_swap (D : Data G) {V L : Subgroup G} {hV : IsElemAbe
     have hNpos : Nat.card ↥(wSub (⊥ : Subgroup G) V hV L ⊓ centralizer (B' : Set G)) ≠ 0 :=
       Nat.card_pos.ne'
     have h8 : 8 ∣ Nat.card ↥(wSub (⊥ : Subgroup G) V hV L ⊓ centralizer (B' : Set G)) := by
-      have h := (padicValNat_dvd_iff_le (p := 2) (n := 3) hNpos).2 h3
+      rw [rk, Nat.padicValNat_def] at h3
+      have h := (multiplicity_dvd_iff_le (p := 2) (n := 3) hNpos).2 h3
+      have h := (multiplicity_dvd_iff_le (p := 2) (n := 3) hNpos).2 h3
       simpa using h
     exact Nat.le_of_dvd Nat.card_pos h8
 

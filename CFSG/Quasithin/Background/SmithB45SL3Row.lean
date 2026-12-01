@@ -310,10 +310,10 @@ theorem qhatOf_le_of_model (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   refine kq_le_iff.2 ⟨A, hA2, hcub, ?_⟩
   have hrkA : rk ↥A = 4 * n := by
     unfold rk
-    rw [hcard, padicValNat.prime_pow]
+    rw [hcard, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hrkV : rk (HMod n K) = 9 * n := by
     unfold rk
-    rw [card_HMod hn hK, padicValNat.prime_pow]
+    rw [card_HMod hn hK, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hfix : 4 * n ≤ rk ↥(fixV (radImg hK)) := by
     have hle := Subgroup.card_le_of_le (hermV0_le_fixV hK)
     have h4 := (le_card_hermV0 hn hK).trans hle
@@ -323,7 +323,7 @@ theorem qhatOf_le_of_model (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
         exact Subgroup.card_subgroup_dvd_card _
       exact (Nat.dvd_prime_pow Nat.prime_two).mp hdvd |>.imp fun j hj => hj.2
     unfold rk
-    rw [hj, padicValNat.prime_pow]
+    rw [hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     rw [hj] at h4
     exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h4
   have hidx : rkIdx (fixV A) ≤ 5 * n := by
@@ -513,15 +513,15 @@ theorem card_innerPart_le_of_row (hF : Fintype.card F = 2 ^ f) (hf : 1 ≤ f) {m
         inferInstance _ (x : ↥A).2 _ a₀.2
       refine LinearMap.ext fun u => ?_
       have h1 := LinearEquiv.congr_fun hc u
-      simp only [LinearEquiv.mul_apply] at h1
-      rw [Module.End.mul_apply, Module.End.mul_apply, ← htρ x, ← htρ ⟨a₀, ha₀I⟩,
+      simp only [mul_apply_eq_comp] at h1
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, ← htρ x, ← htρ ⟨a₀, ha₀I⟩,
         ← htρ x, ← htρ ⟨a₀, ha₀I⟩]
       exact h1
     have hcomm : t₀ * t x = t x * t₀ := (commute_of_rep ρ hker ht₀tr hcommρ).symm
     have hq : (ρ (t x) - 1) ∘ₗ (ρ t₀ - 1) = 0 := by
       refine LinearMap.ext fun u => ?_
       have h1 := hquad _ a₀.2 _ (x : ↥A).2 u
-      simp only [LinearMap.comp_apply, LinearMap.sub_apply, Module.End.one_apply,
+      simp only [LinearMap.comp_apply, LinearMap.sub_apply, one_apply_eq_self,
         LinearMap.zero_apply]
       rw [← htρ x, ← htρ ⟨a₀, ha₀I⟩, h1, sub_self]
     have hT := quad_of_sub ρ bas W₀ e₀ hq

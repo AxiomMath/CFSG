@@ -57,8 +57,8 @@ theorem bilinear_eq_smul_beta (B' : Cube K →ₗ[K] Cube K →ₗ[K] K)
     have key : ∀ u, beta K u (T (rho K g v) - rho K g (T v)) = 0 := by
       intro u
       have hu : u = rho K g (rho K g⁻¹ u) := by
-        rw [← Module.End.mul_apply, ← rho_mul, mul_inv_cancel, rho_one_QF1,
-          Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← rho_mul, mul_inv_cancel, rho_one_QF1,
+          one_apply_eq_self]
       obtain ⟨u', rfl⟩ : ∃ u', u = rho K g u' := ⟨_, hu⟩
       rw [map_sub, sub_eq_zero, hT, hinv g hg u' v, beta_rho, hg, one_mul, hT]
     exact sub_eq_zero.mp (beta_right_nondeg _ key)

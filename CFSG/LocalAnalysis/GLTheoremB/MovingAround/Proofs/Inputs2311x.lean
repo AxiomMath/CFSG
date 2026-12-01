@@ -144,7 +144,7 @@ theorem exists_moving_rElt_minus_inputs2311x (hEsc : Inputs2311u.TriOddA2Escape)
         · calc MulAut.conj x * ((MulAut.conj t)⁻¹ * β)
               = (MulAut.conj t)⁻¹ * (MulAut.conj x * β) := by rw [← mul_assoc, h1, mul_assoc]
             _ = (MulAut.conj t)⁻¹ * β * MulAut.conj x := by rw [← hβcx, mul_assoc]
-        · rw [← mul_assoc, h2, mul_assoc]
+        · rw [commute_iff_eq, ← mul_assoc, h2, mul_assoc]
       exact fun α hα => Subgroup.mem_centralizer_singleton_iff.1 (hle hα)
   ·
     have hcomm : ((g : C0 σ) * x * (g : C0 σ)⁻¹) * x = x * ((g : C0 σ) * x * (g : C0 σ)⁻¹) := by

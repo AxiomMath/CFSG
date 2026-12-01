@@ -163,7 +163,8 @@ theorem iLemma [Finite F] [Finite X] (hodd : ringChar F ≠ 2) (h4 : 4 ≤ Nat.c
   have hkerΨ : Ψ.ker ≤ Subgroup.center (StatedSp 2 F) := by
     intro y hy
     have h1 : g * y * g⁻¹ ∈ Subgroup.center (StatedSp 2 F) := hker (by simpa [hΨ] using hy)
-    have h2 := Subgroup.Normal.conj_mem (inferInstance : (Subgroup.center _).Normal) _ h1 g⁻¹
+    have h2 : g⁻¹ * (g * y * g⁻¹) * (g⁻¹)⁻¹ ∈ Subgroup.center (StatedSp 2 F) :=
+      Subgroup.Normal.conj_mem _ h1 g⁻¹
     have e1 : g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y := by group
     rwa [e1] at h2
   have hnormΨ : Ψ.range.Normal := by rw [hrange]; exact hnorm

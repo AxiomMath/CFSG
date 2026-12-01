@@ -290,7 +290,7 @@ theorem IsL24.eq_of_le (h : IsL24 S M A L) (hKL : K ≤ L) (hAK : A ≤ K) (hKM 
 
 theorem IsL24.eq_of_inf_lt (h : IsL24 S M A L) (hAM : A ≤ M) (hKL : K ≤ L) (hlt : M ⊓ L < K) :
     K = L := by
-  obtain ⟨x, hxK, hxML⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨x, hxK, hxML⟩ := IsConcreteLE.exists_of_lt hlt
   have hxM : x ∉ M := fun hxM => hxML ⟨hxM, hKL hxK⟩
   exact h.eq_of_le hKL ((le_inf hAM h.le).trans hlt.le) fun hKM => hxM (hKM hxK)
 
@@ -514,7 +514,7 @@ theorem exists_isL24_of_sup_normalCore [Group.IsSolvable H] (ih : IH24.{u} (Nat.
         rw [htop]
         exact mem_top _
       exact this
-    · obtain ⟨k, hkK, hkM⟩ := _root_.IsConcreteLE.exists_of_lt hK
+    · obtain ⟨k, hkK, hkM⟩ := IsConcreteLE.exists_of_lt hK
       have hKD : K.map U.subtype ⊔ D = ⊤ := by
         apply h.isCoatom.2
         refine lt_of_le_of_ne (fun m hm => ?_) fun heq => hkM ?_
@@ -679,8 +679,7 @@ theorem exists_isL24_of_comap_ne_top [Group.IsSolvable H] (ih : IH24.{u} (Nat.ca
       rw [show S ⊔ D = (S.map π).comap π by rw [comap_map_eq, hker], relIndex_comap, hmapL₁]
     have h3 : S.relIndex ((S ⊔ D) ⊓ L₁) = Nat.card D := by
       have hX : (S ⊔ D) ⊓ L₁ = (S ⊓ L₁) ⊔ D := by
-        rw [inf_comm, ← Subgroup.inf_sup_assoc_of_le
-          (by rw [normalizer_eq_top_iff.mpr inferInstance]; exact le_top) hDL₁, inf_comm L₁ S]
+        rw [inf_comm, ← Subgroup.inf_sup_assoc_of_le (mul_normal S D) hDL₁, inf_comm L₁ S]
       have hSX : S ⊓ ((S ⊔ D) ⊓ L₁) = S ⊓ L₁ := by
         rw [← inf_assoc, inf_of_le_left (le_sup_left : S ≤ S ⊔ D)]
       have hSLD : S ⊓ L₁ ⊓ D = ⊥ := by
@@ -700,7 +699,7 @@ theorem exists_isL24_of_comap_ne_top [Group.IsSolvable H] (ih : IH24.{u} (Nat.ca
         rw [htop]
         exact mem_top _
       exact this
-    · obtain ⟨k, hkK, hkM⟩ := _root_.IsConcreteLE.exists_of_lt hK
+    · obtain ⟨k, hkK, hkM⟩ := IsConcreteLE.exists_of_lt hK
       have hkM' : (k : H) ∉ M := by rwa [mem_subgroupOf] at hkM
       set K₁ := K.map L₁.subtype with hK₁
       have hMK : M ⊓ L₁ ≤ K₁ := by
@@ -847,7 +846,7 @@ theorem isL24_top_of_comap_eq_top (h : Hyp24 S M A) (hO : oTwo H = ⊥)
         rw [← hgen]
         refine sup_le (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr rfl))
           (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr ?_))
-        rw [hg, mul_assoc, ← hab, ← mul_assoc]
+        rw [hg, Commute, SemiconjBy, mul_assoc, ← hab, ← mul_assoc]
       exact mem_centralizer_singleton_iff.mp (hle (mem_top y))
     have hnorm : A.Normal := ⟨fun n hn y => by
       rw [hAz] at hn ⊢

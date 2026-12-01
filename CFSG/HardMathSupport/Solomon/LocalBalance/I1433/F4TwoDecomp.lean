@@ -168,7 +168,7 @@ theorem exists_decomposition {κ κ' : ℤ} (hκ : κ = 1 ∨ κ = 2)
     · rw [ipF4_smul_left, h4]; ring
     · rw [smul_comm, h5]
       simp only [smul_add, smul_smul]
-      congr 1 <;> (try congr 1) <;> (try congr 1) <;> (try congr 1) <;> ring_nf
+      congr 1 <;> congr 1 <;> (try congr 1) <;> (try congr 1) <;> ring_nf
   have hsingle : ∀ j : Fin Tag.F4.rank, P (Pi.single j 1) := fun j =>
     decomposition_single hκ hκ' hs ht hs' ht' hss htt hst hs's' hss' hts' ht't' hs't' hst' htt' j
   have hv : v = ∑ j, v j • (Pi.single j 1 : V4) := by

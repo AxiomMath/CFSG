@@ -549,14 +549,15 @@ theorem map_inf_centralizer_eq [Finite G] {X L : Subgroup G} (hLX : L ≤ X) (hs
   · rintro ⟨a, ha, rfl⟩
     have ha' : (a : G) ∈ L ⊓ Subgroup.centralizer ({x} : Set G) := (Subgroup.mem_subgroupOf).1 ha
     refine ⟨⟨a, (Subgroup.mem_subgroupOf).2 ha'.1, rfl⟩, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     have := Subgroup.mem_centralizer_singleton_iff.1 ha'.2
-    simpa using this
+    simpa [commute_iff_eq] using this
   · rintro ⟨⟨l, hl, rfl⟩, hcen⟩
     have hlL : (l : G) ∈ L := (Subgroup.mem_subgroupOf).1 hl
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, QuotientGroup.mk'_apply,
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+      QuotientGroup.mk'_apply,
       QuotientGroup.mk'_apply, QuotientGroup.eq] at hcen
     have hc1 : ((l * ⟨x, hxX⟩)⁻¹ * (⟨x, hxX⟩ * l) : ↥X) ∈ GLAPPrimeCore 3 ↥X := hcen
     have hc2 : ((l : G)⁻¹ * (x * l * x⁻¹)) ∈ GLAPPrimeCoreOf 3 X := by

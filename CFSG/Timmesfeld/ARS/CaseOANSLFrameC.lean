@@ -96,14 +96,14 @@ end SL
 theorem map_sl2Upper {F F' : Type} [Field F] [Field F'] (f : F →+* F') (c : F) :
     SpecialLinearGroup.map f (sl2Upper c) = sl2Upper (f c) := by
   ext i j
-  rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
-  fin_cases i <;> fin_cases j <;> simp [sl2Upper]
+  rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply, coe_sl2Upper, coe_sl2Upper]
+  fin_cases i <;> fin_cases j <;> simp
 
 theorem map_sl2Lower {F F' : Type} [Field F] [Field F'] (f : F →+* F') (c : F) :
     SpecialLinearGroup.map f (sl2Lower c) = sl2Lower (f c) := by
   ext i j
-  rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
-  fin_cases i <;> fin_cases j <;> simp [sl2Lower]
+  rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply, coe_sl2Lower, coe_sl2Lower]
+  fin_cases i <;> fin_cases j <;> simp
 
 section SpGen
 

@@ -81,14 +81,14 @@ theorem tw6SixFrameWeyl_supportA2A2 {p q : ℕ} [Fact p.Prime] (hp5 : 5 < p)
       e6RootVec m (e6Index 0) = e6RootVec m (e6Index 4)) →
       (tw6SixFrameWeyl • e6RootVec m) (e6Index 1) = 0 ∧
         (tw6SixFrameWeyl • e6RootVec m) (e6Index 3) = 0 := by
-    rw [tw6SixFrameWeyl]
-    decide +kernel
+    simp only [tw6SixFrameWeyl, wordProd_e6Word_smul]
+    decide +kernel +revert
   have hpre : ∀ m : Fin 72, (e6RootVec m (e6Index 1) = 0 ∧ e6RootVec m (e6Index 3) = 0) →
       ∃ m' : Fin 72, (e6RootVec m' (e6Index 1) = 0 ∧
         e6RootVec m' (e6Index 0) = e6RootVec m' (e6Index 4)) ∧
         tw6SixFrameWeyl • e6RootVec m' = e6RootVec m := by
-    rw [tw6SixFrameWeyl]
-    decide +kernel
+    simp only [tw6SixFrameWeyl, wordProd_e6Word_smul]
+    decide +kernel +revert
   rw [hSx, Set.image_image]
   ext α
   constructor

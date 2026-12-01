@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrReflGenCore
 public import CFSG.LocalAnalysis.StandardType.GGNbrReflGenWeylLift
 public import CFSG.LocalAnalysis.StandardType.GGNbrReflGenTwE6Three
 import TauCeti.GroupTheory.SpecificGroups.Dihedral.Basic
+import TauCeti.GroupTheory.Coxeter.Length
 
 public section
 
@@ -21,7 +22,7 @@ private lemma ggWTGlue_card_G2 : Nat.card (CoxeterMatrix.G₂).Group = 12 := by
   have hn : orderOf (cs.simple 0 * cs.simple 1) = 6 := by
     rw [cs.orderOf_simple_mul_simple]; decide
   have hgen : Subgroup.closure ({cs.simple 0, cs.simple 1} : Set (CoxeterMatrix.G₂).Group) = ⊤ := by
-    rw [← cs.subgroup_closure_range_simple]
+    rw [← cs.subgroupClosure_range_simple]
     congr 1
     ext x
     simp only [Set.mem_range, Set.mem_insert_iff, Set.mem_singleton_iff]

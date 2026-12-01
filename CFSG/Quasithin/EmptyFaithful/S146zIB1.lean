@@ -118,7 +118,7 @@ theorem input14613B1P_of_act (hact : Input14613B1Act) : Input14613B1P := by
         (F8.Uγ (VZ T M) H (k : G)) = 1 := Subgroup.relIndex_eq_one.mpr hUD
     unfold mIdx at hpos
     rw [h1] at hpos
-    simp at hpos
+    simp [padicValNat] at hpos
   have hxH : x ∈ H := hUkH hx
   rcases h.exists_nontrivial_of_not_mem S hred hxH hxQ with ⟨u, hu, hn⟩ | ⟨u, hu, hn⟩
   · exact Or.inl (h.case13One_of_act S hred hkg hUkH hUle hnorm hx hu hn hr₁)
@@ -135,6 +135,6 @@ theorem input14613B1P_of_act (hact : Input14613B1Act) : Input14613B1P := by
         exact h3
       rw [hZeq] at hr₁
       unfold mIdx at hr₁
-      simp at hr₁
+      simp [padicValNat] at hr₁
 
 end CFSG.Quasithin

@@ -347,7 +347,7 @@ theorem exists_map_eq_of_five_cycle (hfix : ∀ σ ∈ X, ∀ x, x ∉ Ω → σ
   have hg_apply : ∀ i, (g : Perm {x // x ∈ Ω}) (f i) = f' i := by
     intro i
     have h := (Function.Embedding.ext_iff.mp hg) i
-    simpa [Function.Embedding.smul_apply, Subgroup.smul_def, Perm.smul_def] using h
+    simpa [smul_apply, Subgroup.smul_def, Perm.smul_def] using h
   have hrangeF : Subtype.val '' (Set.range f) = (F : Set β) := by
     have h : Set.range f = Subtype.val ⁻¹' (F : Set β) := by
       ext x

@@ -156,7 +156,7 @@ theorem comm_mem_ZA (F : Data M Q Z B) (h52 : Smith52ActStatement) {A : Subgroup
     have h3 := Submodule.add_mem_sup h1 h2
     have e : w - o w - a • u = -(((o : (F.C.ι → F.C.K) →ₗ[F.C.K] (F.C.ι → F.C.K)) - 1) w) +
         (-a) • u := by
-      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply]
+      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self]
       module
     rw [e]
     exact h3

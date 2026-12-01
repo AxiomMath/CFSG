@@ -66,8 +66,8 @@ theorem false_of_fixed_point_free_aut_hundred {N : Type*} [Group N] [Finite N]
   obtain ⟨P⟩ : Nonempty (Sylow 5 N) := inferInstance
   have hP : Nat.card P = 25 := by
     rw [Sylow.card_eq_multiplicity, hcard, Nat.factorization_def _ Fact.out,
-      show (100 : ℕ) = 5 ^ 2 * 4 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+      show (100 : ℕ) = 5 ^ 2 * 4 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
     norm_num
   have hindex : (P : Subgroup N).index = 4 := by
     have := Subgroup.card_mul_index (P : Subgroup N)

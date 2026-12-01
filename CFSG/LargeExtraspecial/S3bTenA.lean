@@ -261,7 +261,7 @@ theorem sub_mem_span_of_mem_Abar {g v : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
     have hsv : (s' : S.Qt ≃ₗ[ZMod 2] S.Qt) vt = vt + w := by rw [add_sub_cancel]
     have hss : (s' : S.Qt ≃ₗ[ZMod 2] S.Qt) ((s : S.Qt ≃ₗ[ZMod 2] S.Qt) vt) =
         (s : S.Qt ≃ₗ[ZMod 2] S.Qt) ((s' : S.Qt ≃ₗ[ZMod 2] S.Qt) vt) := by
-      rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← Subgroup.coe_mul,
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← Subgroup.coe_mul,
         ← Subgroup.coe_mul, hcomm]
     rw [map_sub, hss, hsv, map_add, hsw]
     abel

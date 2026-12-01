@@ -150,7 +150,7 @@ theorem gl12_fs_core {F : Type*} [Field F] (h2 : (2 : F) ≠ 0) {V : Type*} [Add
       have hdot : l ⬝ᵥ x = 0 := (Finset.mem_filter.mp hl).2
       rintro _ ⟨v, rfl⟩
       rw [LinearMap.mem_ker, LinearMap.sub_apply, hR.isWeight_proj l v x, chi_eq_one hdot,
-        one_smul, Module.End.one_apply, sub_self]
+        one_smul, one_apply_eq_self, sub_self]
     exact (gl12k_sum_finrank_le hR h2 _ hK).trans (hfix x hx0)
   have h4 : ∑ x ∈ (Finset.univ.erase (0 : Fin d → ZMod 2)),
       ∑ l ∈ Finset.univ.filter (fun l => l ⬝ᵥ x = 0),

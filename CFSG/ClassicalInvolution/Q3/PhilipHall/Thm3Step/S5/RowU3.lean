@@ -329,17 +329,17 @@ theorem S5Hyp.false_of_rowU3
     rw [hNtop, Subgroup.index_top] at hidx
     exact absurd hidx (by norm_num)
   obtain ⟨i₀, hi₀, j₀, hj₀, hij₀, hspan₀, hi₀c, hj₀N⟩ := houter T₀ hT₀ hT₀out
-  have hab1 : ∀ g ∈ commutator G, Abelianization.of g = 1 := fun g hg => by
-    rw [← MonoidHom.mem_ker, Abelianization.ker_of]
+  have hab1 : ∀ g ∈ commutator G, Group.Abelianization.of g = 1 := fun g hg => by
+    rw [← MonoidHom.mem_ker, Group.Abelianization.ker_of]
     exact hg
-  set U : Subgroup G := (Subgroup.zpowers (Abelianization.of j₀)).comap Abelianization.of
+  set U : Subgroup G := (Subgroup.zpowers (Group.Abelianization.of j₀)).comap Group.Abelianization.of
     with hU
   have hG'U : commutator G ≤ U := fun g hg => by
-    show Abelianization.of g ∈ Subgroup.zpowers (Abelianization.of j₀)
+    show Group.Abelianization.of g ∈ Subgroup.zpowers (Group.Abelianization.of j₀)
     rw [hab1 g hg]
     exact Subgroup.one_mem _
   have hT₀U : T₀ ≤ U := fun t ht =>
-    mem_of_mem_q8Span (hG'U hi₀c) (Subgroup.mem_zpowers (Abelianization.of j₀)) (hspan₀ t ht)
+    mem_of_mem_q8Span (hG'U hi₀c) (Subgroup.mem_zpowers (Group.Abelianization.of j₀)) (hspan₀ t ht)
   have hallU : ∀ T ∈ RSet Φ, T ≤ U := by
     intro T hT
     by_cases hTN : ∀ t ∈ T, ρ t ∈ N
@@ -347,11 +347,11 @@ theorem S5Hyp.false_of_rowU3
     · push Not at hTN
       obtain ⟨c, rfl⟩ := hconj T hT T₀ hT₀ hTN hT₀out
       rintro _ ⟨t, ht, rfl⟩
-      show Abelianization.of ((MulAut.conj c).toMonoidHom t) ∈
-        Subgroup.zpowers (Abelianization.of j₀)
-      have h1 : Abelianization.of ((MulAut.conj c).toMonoidHom t) = Abelianization.of t := by
+      show Group.Abelianization.of ((MulAut.conj c).toMonoidHom t) ∈
+        Subgroup.zpowers (Group.Abelianization.of j₀)
+      have h1 : Group.Abelianization.of ((MulAut.conj c).toMonoidHom t) = Group.Abelianization.of t := by
         simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul, map_inv]
-        rw [mul_comm (Abelianization.of c) (Abelianization.of t), mul_inv_cancel_right]
+        rw [mul_comm (Group.Abelianization.of c) (Group.Abelianization.of t), mul_inv_cancel_right]
       rw [h1]
       exact hT₀U ht
   have hQU : Q ≤ U := by
@@ -360,15 +360,15 @@ theorem S5Hyp.false_of_rowU3
     exact le_top.trans h1
   have hQG' : Q ≤ commutator G := by
     intro q hq
-    have h1 : Abelianization.of q ∈ Subgroup.zpowers (Abelianization.of j₀) := hQU hq
-    have hsq : Abelianization.of j₀ * Abelianization.of j₀ = 1 := by
+    have h1 : Group.Abelianization.of q ∈ Subgroup.zpowers (Group.Abelianization.of j₀) := hQU hq
+    have hsq : Group.Abelianization.of j₀ * Group.Abelianization.of j₀ = 1 := by
       rw [← map_mul, ← sq, ← hij₀.2.2.1, map_pow, hab1 i₀ hi₀c, one_pow]
     rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hsq h1 with h2 | h2
-    · rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+    · rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
       exact h2
     · exfalso
       have h3 : j₀⁻¹ * q ∈ commutator G := by
-        rw [← Abelianization.ker_of, MonoidHom.mem_ker, map_mul, map_inv, h2, inv_mul_cancel]
+        rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker, map_mul, map_inv, h2, inv_mul_cancel]
       have h4 := hG'N _ h3
       have hρq : ρ q = 1 := by
         rw [← MonoidHom.mem_ker, hker]

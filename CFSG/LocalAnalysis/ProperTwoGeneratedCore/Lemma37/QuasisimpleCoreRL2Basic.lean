@@ -103,7 +103,7 @@ theorem eq_of_mem_right_of_isCyclic [Finite G] (hc : PartC T Q P₁ e u) (hcyc :
 theorem exists_generator [Finite G] (hc : PartC T Q P₁ e u) (hcyc : IsCyclic P₁) :
     ∃ c : G, ∃ n : ℕ, Subgroup.zpowers c = P₁ ∧ orderOf c = 2 ^ n ∧ 2 ≤ n ∧
       c ^ 2 ^ (n - 1) = e := by
-  obtain ⟨c, hcP⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top P₁).mp hcyc
+  obtain ⟨c, hcP⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq P₁).mp hcyc
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (hc.isPGroup.to_le hc.right_le)
   have hco : orderOf c = 2 ^ n := by rw [← Nat.card_zpowers, hcP, hn]
   have hu : orderOf u ∣ orderOf c :=
@@ -187,7 +187,7 @@ theorem mul_self_eq_of_not_isCyclic [Finite G] (hc : PartC T Q P₁ e u) (hcyc :
         have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
         exact orderOf_eq_prime_pow h4 hw8
       apply hP
-      rw [Subgroup.isCyclic_iff_exists_zpowers_eq_top]
+      rw [Subgroup.isCyclic_iff_exists_zpowers_eq]
       refine ⟨w, Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hw) ?_⟩
       rw [Nat.card_zpowers, hord, hcardP]
   · obtain ⟨k, -, hcard, ⟨φ⟩⟩ := hc.quaternion_of_unique (hc.sup_zpowers_le hyT)

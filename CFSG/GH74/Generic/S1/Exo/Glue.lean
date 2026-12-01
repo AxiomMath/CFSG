@@ -88,11 +88,12 @@ theorem blkA_comm_blkB : ∀ a ∈ blkA mo D, ∀ b ∈ blkB mo D, a * b = b * a
 
 theorem blkA_le_cent (hDc : D.ι mo.z0 = c) : blkA mo D ≤ centralizer ({c} : Set G) := by
   rintro _ ⟨a, ha, rfl⟩
-  rw [mem_centralizer_singleton_iff, ← hDc, ← map_mul, ← map_mul, mo.z0_cent a ha]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hDc, ← map_mul, ← map_mul,
+    mo.z0_cent a ha]
 
 theorem blkB_le_cent (hDc : D.ι mo.z0 = c) : blkB mo D ≤ centralizer ({c} : Set G) := by
   rintro _ ⟨b, hb, rfl⟩
-  rw [mem_centralizer_singleton_iff, ← hDc, ← map_mul, ← map_mul,
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hDc, ← map_mul, ← map_mul,
     mo.ops.commute 2 3 0 1 (by decide) (by decide) (by decide) (by decide) (by decide)
       (by decide) b hb mo.z0 mo.z0_mem]
 
@@ -393,7 +394,7 @@ theorem barSub_le_cent {c u : G} (hu : u ∈ centralizer ({c} : Set G)) {B : Sub
     S45.barSub c B ≤ centralizer ({proj c ⟨u, hu⟩} : Set (CentralizerBar c)) := by
   intro y hy
   obtain ⟨b, hb, hbB, rfl⟩ := S45.mem_barSub.1 hy
-  rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
   congr 1
   apply Subtype.ext
   exact mem_centralizer_singleton_iff.1 (hBu hbB)

@@ -369,20 +369,26 @@ theorem burnsideF447_card_eq_of_iso {F K : Type} [Field F] [Finite F] [Field K] 
     have hqm1 : Odd (q - 1) := by simpa using hodd1 1 le_rfl
     have hgodd : Odd (Nat.gcd 3 (q - 1)) := hqm1.of_dvd_nat (Nat.gcd_dvd_right _ _)
     have hgpos : 0 < Nat.gcd 3 (q - 1) := Nat.gcd_pos_of_pos_left _ (by norm_num)
-    have hv0 : ∀ m : ℕ, Odd m → padicValNat 2 m = 0 := fun m hm =>
-      padicValNat.eq_zero_of_not_dvd (fun hd => (Nat.not_even_iff_odd.mpr hm) (even_iff_two_dvd.mpr hd))
+    have hv0 : ∀ m : ℕ, Odd m → padicValNat 2 m = 0 := fun m hm => by
+      rw [Nat.padicValNat_def]
+      exact multiplicity_eq_zero_of_not_dvd
+        (fun hd => (Nat.not_even_iff_odd.mpr hm) (even_iff_two_dvd.mpr hd))
+    have hmul2 : ∀ a b : ℕ, a ≠ 0 → b ≠ 0 →
+        padicValNat 2 (a * b) = padicValNat 2 a + padicValNat 2 b := fun a b ha hb => by
+      rw [Nat.padicValNat_def, Nat.padicValNat_def, Nat.padicValNat_def, Nat.multiplicity_mul ha hb]
     have hv : padicValNat 2 NF = 3 * f := by
       have hpos : NF ≠ 0 := by
         have : 0 < NF := Nat.card_pos
         omega
-      have h1 := padicValNat.mul (p := 2) hpos hgpos.ne'
+      have h1 := hmul2 NF (Nat.gcd 3 (q - 1)) hpos hgpos.ne'
       have e := congrArg (padicValNat 2) hF3
       have hq3 : q ^ 3 ≠ 0 := by positivity
-      have h2 := padicValNat.mul (p := 2) (mul_ne_zero hq3 (hodd1 2 (by norm_num)).pos.ne')
+      have h2 := hmul2 (q ^ 3 * (q ^ 2 - 1)) (q ^ 3 - 1)
+        (mul_ne_zero hq3 (hodd1 2 (by norm_num)).pos.ne')
         (hodd1 3 (by norm_num)).pos.ne'
-      have h3 := padicValNat.mul (p := 2) hq3 (hodd1 2 (by norm_num)).pos.ne'
+      have h3 := hmul2 (q ^ 3) (q ^ 2 - 1) hq3 (hodd1 2 (by norm_num)).pos.ne'
       have h4 : padicValNat 2 (q ^ 3) = 3 * f := by
-        rw [hF, ← pow_mul, padicValNat.prime_pow]
+        rw [hF, ← pow_mul, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
         ring
       rw [h1, hv0 _ hgodd] at e
       rw [h2, h3, hv0 _ (hodd1 2 (by norm_num)), hv0 _ (hodd1 3 (by norm_num)), h4] at e
@@ -480,21 +486,19 @@ theorem burnsideF447_projIso_conj {F K : Type} [Field F] [Field K] (τ : F ≃+*
   congr 1
   apply Subtype.ext
   have hB : ∀ C : GL (Fin 3) K,
-      (τ.toRingHom.mapMatrix : Matrix (Fin 3) (Fin 3) F →+* Matrix (Fin 3) (Fin 3) K)
-        ((Matrix.GeneralLinearGroup.map (τ.symm : K →+* F) C : GL (Fin 3) F) :
-          Matrix (Fin 3) (Fin 3) F) = (C : Matrix (Fin 3) (Fin 3) K) := by
+      (((Matrix.GeneralLinearGroup.map (τ.symm : K →+* F) C : GL (Fin 3) F) :
+          Matrix (Fin 3) (Fin 3) F).map τ.toRingHom) = (C : Matrix (Fin 3) (Fin 3) K) := by
     intro C
     ext i j
     simp [Matrix.GeneralLinearGroup.map]
   have hB' : ∀ C : GL (Fin 3) K,
-      (τ.toRingHom.mapMatrix : Matrix (Fin 3) (Fin 3) F →+* Matrix (Fin 3) (Fin 3) K)
-        ((((Matrix.GeneralLinearGroup.map (τ.symm : K →+* F) C)⁻¹ : GL (Fin 3) F)) :
-          Matrix (Fin 3) (Fin 3) F) = ((C⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) := by
+      ((((Matrix.GeneralLinearGroup.map (τ.symm : K →+* F) C)⁻¹ : GL (Fin 3) F) :
+          Matrix (Fin 3) (Fin 3) F).map τ.toRingHom) =
+        ((C⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) := by
     intro C
     rw [← map_inv]
     exact hB C⁻¹
-  simp only [coe_slConjugation, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, map_mul, hB, hB']
-
+  simp only [coe_slConjugation, Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_mul, hB, hB']
 end Transport
 
 section InnDiag2
@@ -712,7 +716,7 @@ theorem burnsideF447_fieldAut_dMat (σ : F ≃+* F) (t₁ t₂ : Fˣ) :
   apply Subtype.ext
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [coe_dMat, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    simp [coe_dMat, Matrix.SpecialLinearGroup.map_apply_coe]
 
 theorem burnsideF447_fieldAut_U (σ : F ≃+* F) {p : projectiveSL 3 F}
     (hp : p ∈ projUnitriangular 3 F) : fieldAut 3 F σ p ∈ projUnitriangular 3 F := by
@@ -958,7 +962,7 @@ theorem burnsideF447_frattini [Finite E] [Φ.range.Normal] (_hq : 2 < Nat.card F
     · show n * y * n⁻¹ ∈ Subgroup.normalizer (R : Set E)
       exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hn hy'.1) (Subgroup.inv_mem _ hn)
     · show n * y * n⁻¹ ∈ Φ.range
-      exact Subgroup.Normal.conj_mem inferInstance y hy'.2 n
+      exact Subgroup.Normal.conj_mem y hy'.2 n
   have hRB : R ⊓ B = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨⟨u, hu, rfl⟩, ⟨b, hb, hbu⟩⟩
@@ -993,7 +997,7 @@ theorem burnsideF447_frattini [Finite E] [Φ.range.Normal] (_hq : 2 < Nat.card F
       refine ⟨?_, ?_⟩
       · have := Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ hn) hf.1) hn
         exact this
-      · have := Subgroup.Normal.conj_mem (inferInstance : Φ.range.Normal) f hf.2 n⁻¹
+      · have := Subgroup.Normal.conj_mem f hf.2 n⁻¹
         simpa using this
     obtain ⟨r, hr, b, hb, hrb⟩ := hFB _ hf'
     refine ⟨n * r * n⁻¹, hRn r hr, n * b * n⁻¹, ⟨b, hb, rfl⟩, ?_⟩
@@ -2058,10 +2062,10 @@ theorem burnsideF447_E_le_Gp [Gp.Normal] (C : burnsideF447_Ctx f Φ ρ Gp)
     ext x
     constructor
     · rintro ⟨y, hy, rfl⟩
-      exact Subgroup.Normal.conj_mem inferInstance y hy e
+      exact Subgroup.Normal.conj_mem y hy e
     · intro hx
       refine ⟨e⁻¹ * x * e, ?_, ?_⟩
-      · have := Subgroup.Normal.conj_mem (inferInstance : Gp.Normal) x hx e⁻¹
+      · have := Subgroup.Normal.conj_mem x hx e⁻¹
         simpa using this
       · simp only [MulEquiv.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass, MulAut.conj_apply]
         group
@@ -4635,10 +4639,10 @@ theorem burnsideF447_map_conj_normal (H : Subgroup E) [H.Normal] (u : E) :
   constructor
   · rintro ⟨y, hy, rfl⟩
     simp only [MulEquiv.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass, MulAut.conj_apply, inv_inv]
-    have := Subgroup.Normal.conj_mem inferInstance y hy u⁻¹
+    have := Subgroup.Normal.conj_mem y hy u⁻¹
     simpa using this
   · intro hx
-    refine ⟨u * x * u⁻¹, Subgroup.Normal.conj_mem inferInstance x hx u, ?_⟩
+    refine ⟨u * x * u⁻¹, Subgroup.Normal.conj_mem x hx u, ?_⟩
     simp only [MulEquiv.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass, MulAut.conj_apply, inv_inv]
     group
 

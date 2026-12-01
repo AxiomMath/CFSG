@@ -97,12 +97,10 @@ theorem fi_map_centralizer_singleton {G H : Type*} [Group G] [Group H] (e : G �
   simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨x, hx, rfl⟩
-    rw [← map_mul, ← map_mul, hx]
+    exact hx.map e.toMonoidHom
   · intro hy
     refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply]
-    exact hy
+    simpa using (commute_map_iff (f := e.symm) e.symm.injective).2 hy
 
 noncomputable def fiCentralizerEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (g : G) :
     Subgroup.centralizer ({g} : Set G) ≃* Subgroup.centralizer ({e g} : Set H) :=

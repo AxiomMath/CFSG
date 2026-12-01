@@ -60,10 +60,10 @@ theorem card_centralizer_eq_of_mulEquiv {X : Type*} [Group X] (e : X ≃* Y) (a 
   Nat.card_congr
     { toFun := fun x => ⟨e x.1, mem_centralizer_singleton_iff.2 (by
         have := congrArg e (mem_centralizer_singleton_iff.1 x.2)
-        simpa using this)⟩
+        simpa [Commute, SemiconjBy] using this)⟩
       invFun := fun y => ⟨e.symm y.1, mem_centralizer_singleton_iff.2 (by
         have := congrArg e.symm (mem_centralizer_singleton_iff.1 y.2)
-        simpa using this)⟩
+        simpa [Commute, SemiconjBy] using this)⟩
       left_inv := fun x => Subtype.ext (e.symm_apply_apply _)
       right_inv := fun y => Subtype.ext (e.apply_symm_apply _) }
 

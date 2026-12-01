@@ -167,7 +167,7 @@ theorem ggLieInnerDiag_of_lift (hraw : GGRawInnFieldInput) (hiso : GGRawInndiagI
   have hS4 : (ggAutFixedSubgroup δ).map ψ = Subgroup.centralizer ({d} : Set G) := by
     apply le_antisymm
     · rintro y ⟨x, hx, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       have h := hd x
       rw [show δ x = x from hx] at h
       conv_lhs => rw [h]

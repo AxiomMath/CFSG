@@ -34,7 +34,7 @@ theorem centralizes_of_card_le_thirteen_cube {H : Type*} [Group H] [Finite H] {R
   have : Fact (Nat.Prime 13) := ⟨by norm_num⟩
   have h5 : Nat.Prime 5 := by norm_num
   have hF : ∀ g ∈ zpowers z, ∀ s ∈ (R : Set H), g * s * g⁻¹ ∈ (R : Set H) := fun g _ s hs =>
-    Subgroup.Normal.conj_mem inferInstance s hs g
+    (inferInstance : R.Normal).conj_mem s hs g
   have hmod := ncard_modEq_fixed h5 hz hF
   set K : Subgroup H := R ⊓ centralizer ({z} : Set H) with hK
   have hset : {s | s ∈ (R : Set H) ∧ z * s = s * z} = (K : Set H) := by

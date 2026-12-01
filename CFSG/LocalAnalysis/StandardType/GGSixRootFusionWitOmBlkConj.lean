@@ -54,7 +54,7 @@ theorem exists_orthDerived_of_orth [Finite K] [FiniteDimensional K V]
       push_cast
       rw [show (2 : ZMod 2) = 0 from rfl, zero_mul, zero_add]
       rfl
-    · rw [LinearEquiv.mul_apply, TauCeti.QuadraticMap.reflection_apply_of_polar_eq_zero _ _ hy]
+    · rw [mul_apply_eq_comp, TauCeti.QuadraticMap.reflection_apply_of_polar_eq_zero _ _ hy]
 
 theorem exists_orthDerived_frame [Finite K] [FiniteDimensional K V]
     (hQ : Q.polarBilin.Nondegenerate)

@@ -100,7 +100,7 @@ private theorem isSylowOf_map_hom_185 {X Y : Type} [Group X] [Group Y] [Finite X
   rw [Sylow.coe_mapSurjective, Subgroup.map_map, Subgroup.map_map]
   rfl
 
-private theorem isSylowOf_actImage {K P : Subgroup G} [Fact (Nat.Prime 3)]
+private theorem isSylowOf_actImage {K P : Subgroup G}
     (hsyl : IsSylowOf 3 (P ⊓ K) K) :
     IsSylowOf 3 (Sec19.SimsC198.actImage K (P ⊓ K)) (Sec19.SimsC198.actImage K K) := by
   have hKN : K ≤ Subgroup.normalizer (K : Set G) := Subgroup.le_normalizer

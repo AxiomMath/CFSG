@@ -100,8 +100,7 @@ theorem specialLinearGroup_map_injective {R S : Type*} [CommRing R] [CommRing S]
   intro X Y h
   ext i j
   have := congrArg (fun Z : SL(n, S) => (Z : Matrix (Fin n) (Fin n) S) i j) h
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-    Matrix.map_apply] at this
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply] at this
   exact hψ this
 
 theorem exists_map_eq_of_forall_mem_range {R S : Type*} [CommRing R] [CommRing S] {ψ : R →+* S}
@@ -189,8 +188,7 @@ theorem exists_map_algebraMap_eq_iff (hℓ : ℓ.Prime) (hf : 1 ≤ f) (hk : Nat
   constructor
   · rintro ⟨Y, rfl⟩
     ext i j
-    rw [Matrix.map_apply, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-      Matrix.map_apply]
+    rw [Matrix.map_apply, Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
     exact (mem_range_algebraMap_iff hℓ hf hk _).mp ⟨_, rfl⟩
   · intro hX
     refine exists_map_eq_of_forall_mem_range (algebraMap k Ω).injective X fun i j => ?_
@@ -233,14 +231,14 @@ theorem sln_root_permuting_frobenius_fixed_split (hℓ : ℓ.Prime) (hf : 1 ≤ 
   have hΦB : ∀ X : SL(n, Ω), Φ X = B * Matrix.SpecialLinearGroup.map σ X * B⁻¹ := fun X =>
     Subtype.ext (by
       rw [hA' X, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-        Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, hB, hσ])
+        Matrix.SpecialLinearGroup.map_apply_coe, hB, hσ])
   obtain ⟨-, hlang⟩ := matrix_frobenius_lang hℓ hf hk (by omega : 1 ≤ n)
     (Matrix.SpecialLinearGroup.toGL B)
   obtain ⟨H, hHdet, hBH⟩ := hlang B.2
   set Hs : SL(n, Ω) := ⟨H, hHdet⟩ with hHsdef
   have hBHs : B = Hs⁻¹ * Matrix.SpecialLinearGroup.map σ Hs := Subtype.ext (by
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.map_apply_coe,
-      RingHom.mapMatrix_apply, hσ, coe_inv_eq_nonsing_inv]
+      hσ, coe_inv_eq_nonsing_inv]
     change (Matrix.SpecialLinearGroup.toGL B : Matrix (Fin n) (Fin n) Ω) = _
     rw [hBH, Matrix.coe_units_inv])
   have hΦH : ∀ X, Φ X = Hs⁻¹ * Matrix.SpecialLinearGroup.map σ (Hs * X * Hs⁻¹) * Hs := fun X => by
@@ -253,10 +251,10 @@ theorem sln_root_permuting_frobenius_fixed_split (hℓ : ℓ.Prime) (hf : 1 ≤ 
     constructor
     · intro h
       have := congrArg (fun Z : SL(n, Ω) => (Z : Matrix (Fin n) (Fin n) Ω)) h
-      simpa only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply] using this
+      simpa only [Matrix.SpecialLinearGroup.map_apply_coe] using this
     · intro h
       apply Subtype.ext
-      rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, h]
+      rw [Matrix.SpecialLinearGroup.map_apply_coe, h]
   have hfix : ∀ X : SL(n, Ω), X ∈ fixSubgroup Φ ↔
       ∃ Y : SL(n, k), X = Hs⁻¹ * Matrix.SpecialLinearGroup.map (algebraMap k Ω) Y * Hs⁻¹⁻¹ := by
     intro X
@@ -297,7 +295,7 @@ theorem sln_root_permuting_frobenius_fixed_split (hℓ : ℓ.Prime) (hf : 1 ≤ 
     refine coe_conj_eq_scalar _ _ ?_
     change ((Matrix.SpecialLinearGroup.map (algebraMap k Ω) (e.symm x) : SL(n, Ω)) :
       Matrix (Fin n) (Fin n) Ω) = _
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, ← hr, scalar_map]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, ← hr, scalar_map]
   ·
     rw [← natCard_center_eq_of_mulEquiv e, Nat.card_congr
         (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity' (⟨0, by omega⟩ : Fin n)).toEquiv,

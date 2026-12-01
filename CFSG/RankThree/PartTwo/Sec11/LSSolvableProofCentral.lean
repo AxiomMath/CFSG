@@ -29,7 +29,7 @@ theorem eq_bot_of_isPGroup_of_normal (hρ : Function.Injective ρ) (hirr : IsIrr
   have hmemW : ∀ v, v ∈ W ↔ ∀ g ∈ P, ρ g v = v := by
     intro v
     simp only [hW, Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.sub_apply,
-      Module.End.one_apply, sub_eq_zero]
+      one_apply_eq_self, sub_eq_zero]
     exact ⟨fun h g hg => h ⟨g, hg⟩, fun h g => h g g.2⟩
   let _ : MulAction P V := MulAction.compHom V (ρ.comp P.subtype)
   have hsmul : ∀ (g : P) (v : V), g • v = ρ g v := fun _ _ => rfl
@@ -72,7 +72,7 @@ theorem eq_bot_of_isPGroup_of_normal (hρ : Function.Injective ρ) (hirr : IsIrr
       rw [← map_mul, ← map_mul]
       congr 1
       group
-    rw [← Module.End.mul_apply, h1, Module.End.mul_apply, hw _ hconj]
+    rw [← mul_apply_eq_comp, h1, mul_apply_eq_comp, hw _ hconj]
   rcases hirr W hWinv with hbot | htop
   · exfalso
     rw [hbot, Submodule.mem_bot] at hvW
@@ -85,7 +85,7 @@ theorem eq_bot_of_isPGroup_of_normal (hρ : Function.Injective ρ) (hirr : IsIrr
     apply LinearMap.ext
     intro w
     have hw : w ∈ W := by rw [htop]; exact Submodule.mem_top
-    rw [Module.End.one_apply]
+    rw [one_apply_eq_self]
     exact (hmemW w).mp hw g hg
 
 theorem not_dvd_card_of_comm_of_normal (hρ : Function.Injective ρ) (hirr : IsIrreducibleRep ρ)
@@ -118,10 +118,10 @@ theorem ker_sub_one_eq_bot_of_mem_center (hρ : Function.Injective ρ)
     LinearMap.ker (ρ z - 1) = ⊥ := by
   have hinv : ∀ y, ∀ v ∈ LinearMap.ker (ρ z - 1), ρ y v ∈ LinearMap.ker (ρ z - 1) := by
     intro y v hv
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv ⊢
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv ⊢
     have h1 : ρ z * ρ y = ρ y * ρ z := by
       rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz y]
-    rw [← Module.End.mul_apply, h1, Module.End.mul_apply, hv]
+    rw [← mul_apply_eq_comp, h1, mul_apply_eq_comp, hv]
   rcases hirr _ hinv with h | h
   · exact h
   · exfalso
@@ -240,8 +240,8 @@ theorem le_center_of_comm_of_normal (hρ : Function.Injective ρ) (hirr : IsIrre
     rintro c _ ⟨w, rfl⟩
     refine ⟨σ c w, ?_⟩
     have h1 : σ b * σ c = σ c * σ b := by rw [← map_mul, ← map_mul, hA b hbA c c.2]
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
-    rw [← Module.End.mul_apply, h1, Module.End.mul_apply]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
+    rw [← mul_apply_eq_comp, h1, mul_apply_eq_comp]
   obtain ⟨w, hwU, hw0, χ, hχ⟩ := exists_common_eigenvector_of_isAlgClosed
     (fun c : A => σ c) hcomm U hUinv hU0
   set χY : Y → L := fun g => if h : g ∈ A then χ ⟨g, h⟩ else 0 with hχY
@@ -261,7 +261,7 @@ theorem le_center_of_comm_of_normal (hρ : Function.Injective ρ) (hirr : IsIrre
   have hbe : σ b ^ orderOf b = 1 := by rw [← map_pow, pow_orderOf_eq_one, map_one]
   have hker := ker_inf_range_eq_bot hbe horder
   have hwker : w ∈ LinearMap.ker (σ b - 1) := by
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, hwfix, sub_self]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, hwfix, sub_self]
   have : w ∈ LinearMap.ker (σ b - 1) ⊓ LinearMap.range (σ b - 1) := ⟨hwker, hwU⟩
   rw [hker, Submodule.mem_bot] at this
   exact hw0 this

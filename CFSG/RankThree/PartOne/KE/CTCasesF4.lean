@@ -134,7 +134,7 @@ theorem F4_twelve_cyclic_sylow (hmainF4 : CyclicTorusTheoremF4) (K : Type) [Fiel
 theorem F4_twelve_n0_odd (q : ℕ) : Odd (q ^ 4 - q ^ 2 + 1) := by
   rcases lt_or_ge q 2 with hq | hq
   · interval_cases q <;> decide
-  · rw [← Int.odd_coe_nat, cast_f12 hq, ← ZMod.intCast_eq_one_iff_odd]
+  · rw [← Int.odd_natCast, cast_f12 hq, ← ZMod.intCast_eq_one_iff_odd]
     have key : ∀ y : ZMod 2, y ^ 4 - y ^ 2 + 1 = 1 := by decide
     push_cast
     exact key _

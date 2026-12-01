@@ -28,7 +28,7 @@ theorem ivk714_mcl :
       ext x
       show MulAut.conj t x = x ↔ _
       rw [Subgroup.mem_centralizer_singleton_iff]
-      simp only [MulAut.conj_apply]
+      simp only [MulAut.conj_apply, Commute, SemiconjBy]
       rw [mul_inv_eq_iff_eq_mul, eq_comm]
     have hcomps := CompsSatisfy.of_mulEquiv (isoInvariant_quotient_center_equiv _)
       (MulEquiv.subgroupCongr hfix) (mcl_inner_comps e t ht2)

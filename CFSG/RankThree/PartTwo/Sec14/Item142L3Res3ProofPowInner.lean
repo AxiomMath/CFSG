@@ -198,6 +198,7 @@ theorem step142TypesL3InnerPowCent_proof :
         ext z
         rw [Res5Types.mem_fixSubgroup, sigmaOf_eq_conj hβ.2 z, hβb, conj_eq_self_iff,
           Subgroup.mem_centralizer_singleton_iff]
+        exact Iff.rfl
       rw [hfix]
       intro y hy
       have hy' : Φ.symm y ∈ Y' := ⟨y, hy, rfl⟩

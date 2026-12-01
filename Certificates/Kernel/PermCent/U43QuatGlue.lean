@@ -203,7 +203,8 @@ theorem ident_frame {K : Subgroup (Equiv.Perm (Fin 820))}
   obtain ⟨L, hL, hKL⟩ := eq_of_identSqCheck hd' hc (fun u hu huu => by
       have hu' : u ∈ psi.range ⊓ centralizer ({tRep 0} : Set (Equiv.Perm (Fin 820))) := by
         refine mem_inf.2 ⟨P_eq_range ▸ hu, mem_centralizer_singleton_iff.2 ?_⟩
-        rw [← huu, mul_assoc]
+        rw [← huu]
+        exact Commute.mul_right (Commute.refl u) (Commute.refl u)
       obtain ⟨i, hi, hp⟩ := hcen u hu'
       have hiu := ofPk_eq hp
       have hmem := (hspec.2 i hi).1 (by rw [hiu, huu])

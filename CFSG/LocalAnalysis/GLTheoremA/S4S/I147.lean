@@ -28,8 +28,8 @@ private theorem i147_map_centralizer {H S : Type} [Group H] [Group S] [Finite H]
   ext s
   constructor
   · rintro ⟨x, hx, rfl⟩
-    have hx' : x * a = a * x := Subgroup.mem_centralizer_singleton_iff.1 hx
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hx']
+    have hx' : Commute x a := Subgroup.mem_centralizer_singleton_iff.1 hx
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hx'.eq]
   · intro hs
     obtain ⟨w, rfl⟩ := hψ s
     have hs' : ψ w * ψ a = ψ a * ψ w := Subgroup.mem_centralizer_singleton_iff.1 hs
@@ -178,14 +178,15 @@ theorem i147At_of {G : Type} [Group G] [Finite G] (h : KD147) : I147At G := by
       ext g
       constructor
       · rintro ⟨x, hx, rfl⟩
-        have hx' : x * z' = z' * x := Subgroup.mem_centralizer_singleton_iff.1 hx
-        rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+        have hx' : Commute x z' := Subgroup.mem_centralizer_singleton_iff.1 hx
+        rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
         refine ⟨x.2, ?_⟩
-        have := congrArg Subtype.val hx'
+        have := congrArg Subtype.val hx'.eq
         simpa [hz'] using this
       · intro hg
-        rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff] at hg
+        rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hg
         refine ⟨⟨g, hg.1⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_, rfl⟩
+        rw [commute_iff_eq]
         apply Subtype.ext
         simpa [hz'] using hg.2
     rw [hAmap] at hKι

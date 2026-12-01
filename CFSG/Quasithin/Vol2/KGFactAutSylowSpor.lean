@@ -158,7 +158,7 @@ theorem factAutSylowM24_holds :
     simp
   obtain ⟨hex, hZ⟩ := exists_selfNormalizing_of_rows (Q := Carrier .M24) M24.m24Mems
     (by rw [hf]; norm_num) (by rw [hf, hcard]; norm_num) (by rw [hf]; decide)
-    (fun T Y hT hTY => M24.m24_overgroups ⟨MulEquiv.refl _⟩ hT hTY)
+    (fun T Y hT hTY => M24.m24_overgroups M24.m24Lat_of_cert ⟨MulEquiv.refl _⟩ hT hTY)
   exact autSylowSelfNorm_of_equiv e hZ hex
     (card_outer_le_two_of_inner CFSG.QuasithinUnique.Ch1.m24_all_inner)
 

@@ -27,7 +27,7 @@ private theorem closure_reflections_eq_of_mulEquiv {ι : Type} {M : CoxeterMatri
     (hfeq : ∀ i, (f (M.simple i) : U ≃ₗ[ZMod p] U) = Module.reflection (hφ i)) :
     A = Subgroup.closure (Set.range fun i => Module.reflection (hφ i)) := by
   have hgen : Subgroup.closure (Set.range M.simple) = ⊤ := by
-    have hg := CoxeterSystem.subgroup_closure_range_simple M.toCoxeterSystem
+    have hg := CoxeterSystem.subgroupClosure_range_simple M.toCoxeterSystem
     rwa [CoxeterMatrix.toCoxeterSystem_simple] at hg
   let H : Subgroup (U ≃ₗ[ZMod p] U) :=
     Subgroup.closure (Set.range fun i => Module.reflection (hφ i))

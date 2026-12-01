@@ -169,10 +169,10 @@ theorem unitaryInnerInvolutionTwoPart_holds (h : UnitaryFieldData 2 f K) (n : �
     hR2.of_surjective _ (π.comp R.subtype).rangeRestrict_surjective, ?_, ?_⟩
   · rintro _ ⟨g, rfl⟩
     rw [mem_centralizer_singleton_iff]
-    have := mem_centralizer_singleton_iff.mp (hRC g.2)
-    simp only [MonoidHom.coe_comp, Function.comp_apply, Subgroup.coe_subtype, hπ,
-      QuotientGroup.mk'_apply]
-    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, this]
+    have this := (mem_centralizer_singleton_iff.mp (hRC g.2)).map
+      (QuotientGroup.mk' (unitaryScalars h n))
+    simpa only [MonoidHom.coe_comp, Function.comp_apply, Subgroup.coe_subtype, hπ,
+      QuotientGroup.mk'_apply] using this
   · rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv]
     exact hRcard
 

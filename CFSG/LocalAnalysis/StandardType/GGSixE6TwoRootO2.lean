@@ -138,7 +138,7 @@ private theorem rootO2E6_map_castHom_surjective :
   apply Subtype.ext
   ext i j
   rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.map_apply_coe,
-    RingHom.mapMatrix_apply, RingHom.mapMatrix_apply, hφ]
+    Matrix.map_apply, Matrix.map_apply, hφ]
   exact ε.symm_apply_apply (A i j)
 
 private def rootO2E6_word : List (Fin (Tag.rank .E6)) := [3, 1, 4, 3, 2, 5, 4, 3, 1]

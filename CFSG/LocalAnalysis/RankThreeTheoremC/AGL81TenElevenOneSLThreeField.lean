@@ -46,11 +46,11 @@ theorem aschbacherSolvableCore_eq_bot_of_mulEquiv {L : Type*} [Group L] [Finite 
     have := hsol
     have : Group.IsSolvable L := Group.isSolvable_of_surjective
       (f := (Subgroup.topEquiv (G := L)).toMonoidHom) (Subgroup.topEquiv (G := L)).surjective
-    have hder : ∀ k, derivedSeries L k = ⊤ := by
+    have hder : ∀ k, Subgroup.derivedSeries L k = ⊤ := by
       intro k
       induction k with
       | zero => rfl
-      | succ k ih => rw [derivedSeries_succ, ih]; exact hq.1
+      | succ k ih => rw [Subgroup.derivedSeries_succ, ih]; exact hq.1
     obtain ⟨k, hk⟩ := (Group.isSolvable_def L).1 inferInstance
     rw [hder k] at hk
     have hall : ∀ x : L, x = 1 := fun x => by

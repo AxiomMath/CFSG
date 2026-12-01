@@ -85,7 +85,7 @@ theorem exists_gen_of_isAutTripleM22 {X : Type} [Group X]
       (∃ τ : X, τ * ζ ≠ ζ * τ) ∧ Nat.card X = 2661120 := by
   obtain ⟨Z, hZn, hZ3, hidx, hperf, hcen, -, ψ, -, hψs, hψk, -⟩ := hX
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨ζ, hζ⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top Z).mp (isCyclic_of_prime_card hZ3)
+  obtain ⟨ζ, hζ⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq Z).mp (isCyclic_of_prime_card hZ3)
   have hord : orderOf ζ = 3 := by rw [← Nat.card_zpowers, hζ, hZ3]
   have hζZ : ζ ∈ Z := hζ ▸ mem_zpowers ζ
   have hC : centralizer (Z : Set X) = centralizer ({ζ} : Set X) := by

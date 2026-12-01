@@ -35,11 +35,11 @@ private theorem tau_smul_mem_invariants {K : Type} [Field K] {m : ℕ}
   calc (ρ.comp 𝔇.U.subtype) u (((ρ.comp 𝔇.tau) g) v)
       = ρ ((u : Γ) * 𝔇.tau g) v := by
           simp only [MonoidHom.comp_apply]
-          rw [← Module.End.mul_apply, ← map_mul]
+          rw [← mul_apply_eq_comp, ← map_mul]
           rfl
     _ = ρ (𝔇.tau g * ((𝔇.tau g)⁻¹ * (u : Γ) * 𝔇.tau g)) v := by rw [hmul]
     _ = ρ (𝔇.tau g) (ρ ((𝔇.tau g)⁻¹ * (u : Γ) * 𝔇.tau g) v) := by
-          rw [map_mul, Module.End.mul_apply]
+          rw [map_mul, mul_apply_eq_comp]
     _ = ρ (𝔇.tau g) v := by rw [hfix]
     _ = ((ρ.comp 𝔇.tau) g) v := rfl
 
@@ -70,7 +70,7 @@ theorem exists_U_fixed_weight {K : Type} [Field K] [CharP K 2]
   classical
   let S : Submodule k W := Representation.invariants (ρ.comp 𝔇.U.subtype)
   have hSne : S ≠ ⊥ := by
-    have h := Representation.invariants_ne_bot_of_isPGroup 2 𝔇.pgroup (ρ.comp 𝔇.U.subtype)
+    have h := Representation.invariants_ne_bot_of_isPGroup (p := 2) 𝔇.pgroup (ρ.comp 𝔇.U.subtype)
     simpa [S] using h
   have : Nontrivial S := (Submodule.nontrivial_iff_ne_bot (p := S)).mpr hSne
   have hle : ∀ g : Kˣ × Kˣ, S ≤ S.comap ((ρ.comp 𝔇.tau) g) := by
@@ -97,7 +97,7 @@ theorem exists_U_fixed_weight {K : Type} [Field K] [CharP K 2]
       have h₁ : τ₁ l' = σ (l', 1) := rfl
       have h₂ : τ₂ l = σ (1, l) := rfl
       rw [h₁, h₂]
-      rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
       have hprod : (l', 1) * (1, l) = (1, l) * (l', 1) := by ext <;> simp
       rw [hprod]
     rw [hcomm, hv l', map_smul]
@@ -146,7 +146,7 @@ theorem exists_U_fixed_weight {K : Type} [Field K] [CharP K 2]
     calc ρ (𝔇.tau (l₁, l₂)) v.val.val
         = ρ (𝔇.tau (l₁, 1) * 𝔇.tau (1, l₂)) v.val.val := by rw [htau]
       _ = ρ (𝔇.tau (l₁, 1)) (ρ (𝔇.tau (1, l₂)) v.val.val) := by
-            rw [map_mul, Module.End.mul_apply]
+            rw [map_mul, mul_apply_eq_comp]
       _ = ρ (𝔇.tau (l₁, 1)) ((wchar1 (K := K) k x₂ l₂ : k) • v.val.val) := by
             rw [hfix₂ l₂]
       _ = (wchar1 (K := K) k x₂ l₂ : k) • ρ (𝔇.tau (l₁, 1)) v.val.val := by rw [map_smul]

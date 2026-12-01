@@ -110,8 +110,8 @@ theorem z5Y_mem_centerOf (hf : 2 ≤ f) : z5Y h ∈ centerOf (perfectCore (u5PtP
     have hcm : ⁅a₀, b₀⁆ ∈ u5PtStab h := by
       rw [commutatorElement_def]
       exact mul_mem (mul_mem (mul_mem ha₀ hb₀) (inv_mem ha₀)) (inv_mem hb₀)
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_commutatorElement, z5Y, ← map_mul,
-      ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_commutatorElement, z5Y,
+      ← map_mul, ← map_mul]
     exact congrArg _ (mul_z₁SU_comm_of_nuP hcm (nuP_commutator ha₀ hb₀))
   exact Subgroup.mem_centralizer_singleton_iff.1 (hle hy')
 

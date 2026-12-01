@@ -282,7 +282,7 @@ public theorem hkt_no_normal_p_complement_of_characteristic_simple
       hquot_bot.of_equiv (QuotientGroup.quotientBot (G := Q))
     have hQ_nil : Group.IsNilpotent Q := hQ_p.isNilpotent
     have : Group.IsNilpotent Q := hQ_nil
-    exact hnot_solvable IsNilpotent.to_isSolvable
+    exact hnot_solvable Group.IsNilpotent.to_isSolvable
   · have hcop : Nat.Coprime q (Nat.card Q) := by
       simpa [hcore_top] using pPrimeCore_coprime_card (G := Q) (p := q)
     exact ((Fact.out : Nat.Prime q).coprime_iff_not_dvd.mp hcop) hq_dvd
@@ -582,6 +582,6 @@ public theorem hkt_normalizer_thompsonSubgroup_ne_top_of_characteristically_simp
     have hQ_q : IsPGroup q Q :=
       htop_q.of_equiv (Subgroup.topEquiv : (⊤ : Subgroup Q) ≃* Q)
     have : Group.IsNilpotent Q := hQ_q.isNilpotent
-    exact hnot_solvable IsNilpotent.to_isSolvable
+    exact hnot_solvable Group.IsNilpotent.to_isSolvable
 end External
 end CFSG.BenderSuzuki

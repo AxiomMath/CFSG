@@ -71,7 +71,7 @@ theorem succ_rev (s : Fin m) :
     (Fin.rev s).succ = Fin.rev (Fin.castSucc s) := by
   ext
   simp [Fin.val_rev, Fin.val_castSucc, Fin.val_succ]
-  try omega
+  omega
 
 theorem borelGraph_hdiag (s : Fin m) (u : Fˣ) :
     borelGraph (m + 1) F (hdiag m F s u) = hdiag m F (Fin.rev s) u := by

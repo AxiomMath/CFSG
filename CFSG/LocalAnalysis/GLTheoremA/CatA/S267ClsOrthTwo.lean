@@ -29,7 +29,7 @@ theorem pblk_pblk_apply {T' : Module.End K V} (hT' : ∀ v, π (T' v) = T' (π v
     (T : Module.End K V) (v : V) : pblk π T (pblk π T' v) = pblk π (T * T') v := by
   have h : π (pblk π T' v) = T' (π v) := by
     rw [pblk_apply, map_add, map_sub, hπ, sub_self, zero_add, hT', hπ]
-  rw [pblk_apply, h, pblk_apply, pblk_apply, Module.End.mul_apply]
+  rw [pblk_apply, h, pblk_apply, pblk_apply, mul_apply_eq_comp]
   abel
 
 theorem pblk_pow_apply {T : Module.End K V} (hT : ∀ v, π (T v) = T (π v)) (n : ℕ) (v : V) :
@@ -40,27 +40,27 @@ theorem pblk_pow_apply {T : Module.End K V} (hT : ∀ v, π (T v) = T (π v)) (n
     | zero => intro v; rfl
     | succ m ih =>
       intro v
-      rw [pow_succ', Module.End.mul_apply, Module.End.mul_apply, hT, ih]
+      rw [pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, hT, ih]
   induction n generalizing v with
   | zero => simp [pblk_apply]
   | succ n ih =>
-    rw [pow_succ', Module.End.mul_apply, ih, pblk_pblk_apply hπ (hTn n), ← pow_succ']
+    rw [pow_succ', mul_apply_eq_comp, ih, pblk_pblk_apply hπ (hTn n), ← pow_succ']
 
 theorem pblk_pow_eq_one {T : Module.End K V} (hT : ∀ v, π (T v) = T (π v)) {n : ℕ}
     (hTn : T ^ n = 1) : pblk π T ^ n = 1 :=
   LinearMap.ext fun v => by
-    rw [pblk_pow_apply hπ hT, hTn, pblk_apply, Module.End.one_apply, Module.End.one_apply,
+    rw [pblk_pow_apply hπ hT, hTn, pblk_apply, one_apply_eq_self, one_apply_eq_self,
       sub_add_cancel]
 
 @[expose] noncomputable def pblkEquiv {T : Module.End K V} (hT : ∀ v, π (T v) = T (π v))
     {n : ℕ} (hn : 0 < n) (hTn : T ^ n = 1) : V ≃ₗ[K] V :=
   LinearEquiv.ofLinearMap (pblk π T) (pblk π T ^ (n - 1))
     (LinearMap.ext fun v => by
-      rw [LinearMap.comp_apply, ← Module.End.mul_apply, ← pow_succ', Nat.sub_add_cancel hn,
+      rw [LinearMap.comp_apply, ← mul_apply_eq_comp, ← pow_succ', Nat.sub_add_cancel hn,
         pblk_pow_eq_one hπ hT hTn]
       rfl)
     (LinearMap.ext fun v => by
-      rw [LinearMap.comp_apply, ← Module.End.mul_apply, ← pow_succ, Nat.sub_add_cancel hn,
+      rw [LinearMap.comp_apply, ← mul_apply_eq_comp, ← pow_succ, Nat.sub_add_cancel hn,
         pblk_pow_eq_one hπ hT hTn]
       rfl)
 
@@ -70,7 +70,7 @@ theorem pblkEquiv_pow_apply {T : Module.End K V} (hT : ∀ v, π (T v) = T (π v
   induction m generalizing v with
   | zero => rfl
   | succ m ih =>
-    rw [pow_succ', LinearEquiv.mul_apply, ih, pow_succ', Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp, ih, pow_succ', mul_apply_eq_comp]
     rfl
 
 end PBlk
@@ -81,10 +81,10 @@ theorem eq_zero_of_apply_eq_neg {g : Module.End K V} {n : ℕ} (hn : Odd n) (hgn
     intro m
     induction m with
     | zero => simp
-    | succ m ih => rw [pow_succ', Module.End.mul_apply, ih, map_smul, hv, pow_succ, mul_smul,
+    | succ m ih => rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hv, pow_succ, mul_smul,
         neg_one_smul]
   have h := hpow n
-  rw [hgn, Module.End.one_apply, hn.neg_one_pow, neg_one_smul] at h
+  rw [hgn, one_apply_eq_self, hn.neg_one_pow, neg_one_smul] at h
   have h2v : (2 : K) • v = 0 := by
     rw [two_smul]
     nth_rewrite 1 [h]
@@ -253,7 +253,7 @@ theorem finrank_weightSpace_eq_two [FiniteDimensional K V] (hβ : β.SeparatingL
       | zero => intro u hu; simpa using hu
       | succ n ih =>
         intro u hu
-        rw [pow_succ', map_mul, Module.End.mul_apply]
+        rw [pow_succ', map_mul, mul_apply_eq_comp]
         exact hUx _ (ih u hu)
     intro a u hu
     obtain ⟨n, hn⟩ := exists_pow_of_weightSpace ρ hp hx a
@@ -320,7 +320,7 @@ theorem finrank_weightSpace_eq_two [FiniteDimensional K V] (hβ : β.SeparatingL
   have hgp : ∀ v, (g ^ p) v = v := by
     intro v
     rw [hgdef, pblkEquiv_pow_apply hππ hπx hp.pos hxp p v, pblk_pow_eq_one hππ hπx hxp,
-      Module.End.one_apply]
+      one_apply_eq_self]
   have hgA : ∀ (a : A) (v : V), g (ρ a v) = ρ a (g v) := by
     intro a v
     rw [hgapp, hgapp, hπρ a v, map_add, map_sub, rho_rho ρ x a, rho_rho ρ a x, mul_comm]

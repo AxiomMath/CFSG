@@ -47,7 +47,7 @@ theorem mul_dTau (m : ℕ) {U : DVec m ≃ₗ[ZMod 3] DVec m} {σ : Equiv.Perm (
   have hsq : ∀ i, c i * c i = 1 := fun i => by rcases hc i with h | h <;> rw [h] <;> decide
   rw [mul_inv_eq_iff_eq_mul]
   refine (dBasis m).ext' fun k => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   by_cases hka : k = a
   · rw [hka, dTau_apply_left m ε hab, map_smul, hU b, hU a, map_smul,
       dTau_apply_left m ε' hσab, smul_smul, smul_smul]
@@ -183,7 +183,7 @@ theorem exists_conj_pair_fix (m : ℕ) {p₀ p₁ p₂ p₃ y x z c : Fin m} (h0
   have hπc : π c = c := by simpa using hπ 3
   refine ⟨dPerm m π * D, (dEven m).mul_mem (dPerm_mem_dEven m π) hD, ?_, ?_, ?_⟩
   · obtain ⟨κ, hκ, hDκ⟩ := hDdiag c
-    exact ⟨κ, hκ, by rw [LinearEquiv.mul_apply, hDκ, map_smul, dPerm_apply, hπc]⟩
+    exact ⟨κ, hκ, by rw [mul_apply_eq_comp, hDκ, map_smul, dPerm_apply, hπc]⟩
   · rw [perm_mul_conj_dTau m π hD1, hπ0, hπ1]
   · rw [perm_mul_conj_dTau m π hD2, hπ1, hπ2]
 

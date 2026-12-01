@@ -36,13 +36,13 @@ private theorem CFSG.section11_normalizer_map_subtype_eq_of_maximal_of_normal_ne
     · intro hx
       rcases hx with ⟨n, hn, rfl⟩
       refine ⟨(⟨m, hm⟩ : M) * n * (⟨m, hm⟩ : M)⁻¹, ?_, ?_⟩
-      · exact Subgroup.Normal.conj_mem inferInstance n hn ⟨m, hm⟩
+      · exact Subgroup.Normal.conj_mem n hn ⟨m, hm⟩
       · rfl
     · intro hx
       rcases hx with ⟨n, hn, hnx⟩
       refine ⟨(⟨m, hm⟩ : M)⁻¹ * n * (⟨m, hm⟩ : M), ?_, ?_⟩
       · simpa using
-          Subgroup.Normal.conj_mem inferInstance n hn ((⟨m, hm⟩ : M)⁻¹)
+          Subgroup.Normal.conj_mem n hn ((⟨m, hm⟩ : M)⁻¹)
       · have hnx' : (n : G) = m * x * m⁻¹ := by
           simpa using hnx
         change m⁻¹ * (n : G) * m = x
@@ -2325,8 +2325,7 @@ public theorem CFSG.theorem_11_7
       have ha1M : a1 ∈ M := h11.A_le_M (hA1.1 ha1)
       have hc2M : ⁅x, a2⁆ ∈ M := hNsup_le_M hc2
       have hc2_sub : (⟨⁅x, a2⁆, hc2M⟩ : M) ∈ Nsup.subgroupOf M := hc2
-      have hconj_sub :=
-        Subgroup.Normal.conj_mem hNsup_norm (⟨⁅x, a2⁆, hc2M⟩ : M) hc2_sub
+      have hconj_sub := hNsup_norm.conj_mem (⟨⁅x, a2⁆, hc2M⟩ : M) hc2_sub
           (⟨a1, ha1M⟩ : M)
       change ((a1 * ⁅x, a2⁆) * a1⁻¹) ∈ Nsup
       exact Subgroup.mem_subgroupOf.mp hconj_sub

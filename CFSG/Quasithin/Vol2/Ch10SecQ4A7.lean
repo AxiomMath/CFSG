@@ -221,6 +221,7 @@ theorem inf_centralizer_blockU_le (hL : IsShort2 L) (h5 : IsAltType L 5) :
           _ = l⁻¹ * ((l * x * l⁻¹) * (l * u * l⁻¹)) * l := by rw [this]
           _ = x * u := by group)
   have hmapn : (N.map α).Normal := hNn.map α hα
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   rcases hmapn.eq_bot_or_eq_top with h | h
   · intro x hx
     have hxN : (⟨x, hx.1⟩ : ↥L) ∈ N := hx

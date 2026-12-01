@@ -199,7 +199,7 @@ theorem zp_exists_pow_p_eq {τ : Tag} {K : Type} [Field K] [IsAlgClosed K] {p : 
           simp [CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootChar_add]) }
   let hN : N →+ ZMod p := hζ.zmodEquivZPowers.symm.toAddMonoidHom.comp h₀
   have hhN : ∀ α : N, ζ ^ ((hN α).val) = rootChar u₀ α := fun α => by
-    have e1 := hζ.zmodEquivZPowers_apply_coe_nat ((hN α).val)
+    have e1 := hζ.zmodEquivZPowers_apply_natCast ((hN α).val)
     rw [ZMod.natCast_zmod_val] at e1
     have e2 : hζ.zmodEquivZPowers (hN α) = h₀ α := by
       simp [hN]

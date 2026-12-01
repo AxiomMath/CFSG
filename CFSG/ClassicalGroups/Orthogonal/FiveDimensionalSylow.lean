@@ -7,6 +7,7 @@ public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import TauCeti.Algebra.Group.Subgroup.ZPowers
+public import TauCeti.Algebra.Group.Subgroup.Pointwise
 public import TauCeti.GroupTheory.SemidirectProduct
 public import CFSG.ClassicalInvolution.Orders.OrthogonalIndex
 
@@ -259,7 +260,7 @@ theorem sSO_ne_one (F : FrameData Q) : F.sSO ≠ 1 := by
     congrArg (fun g : Q.specialOrthogonalWithin =>
       F.coord ((g : V ≃ₗ[K] V) (F.e 0))) h
   rw [F.s_e] at h0
-  simp only [FrameData.coord_e, OneMemClass.coe_one, LinearEquiv.coe_one, id_eq] at h0
+  simp only [FrameData.coord_e, OneMemClass.coe_one, FunLike.coe_one_eq_id, id_eq] at h0
   have h1 := congrFun h0 2
   simp at h1
 
@@ -448,7 +449,7 @@ theorem tO_ne_one (F : FrameData Q) : F.tO ≠ 1 := by
   have h0 := congrArg (fun g : TauCeti.QuadraticMap.orthogonalGroup Q =>
     F.coord ((g : V ≃ₗ[K] V) (F.e 0))) h
   rw [F.t_e] at h0
-  simp only [FrameData.coord_e, OneMemClass.coe_one, LinearEquiv.coe_one, id_eq] at h0
+  simp only [FrameData.coord_e, OneMemClass.coe_one, FunLike.coe_one_eq_id, id_eq] at h0
   have h1 := congrFun h0 0
   simp at h1
   exact F.two_ne_zero (by
@@ -465,7 +466,7 @@ theorem zO_ne_one (F : FrameData Q) : F.zO ≠ 1 := by
   have h0 := congrArg (fun g : TauCeti.QuadraticMap.orthogonalGroup Q =>
     F.coord ((g : V ≃ₗ[K] V) (F.e 0))) h
   rw [F.z_e] at h0
-  simp only [FrameData.coord_e, OneMemClass.coe_one, LinearEquiv.coe_one, id_eq] at h0
+  simp only [FrameData.coord_e, OneMemClass.coe_one, FunLike.coe_one_eq_id, id_eq] at h0
   have h1 := congrFun h0 0
   simp at h1
   exact F.two_ne_zero (by
@@ -623,23 +624,23 @@ theorem mem_normalFour_iff (F : FrameData Q)
     constructor
     · intro hx
       obtain ⟨y, hy, z, hz, hxyz⟩ :=
-        (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left
+        (_root_.Subgroup.mem_sup_of_right_le_normalizer_left
           (H := Subgroup.zpowers F.zO) (K := Subgroup.zpowers F.tO) hLE).mp hx
       have hy' := (Subgroup.mem_zpowers_iff_of_orderOf_eq_two hzord).mp hy
       have hz' := (Subgroup.mem_zpowers_iff_of_orderOf_eq_two htord).mp hz
-      rw [hxyz]
+      rw [← hxyz]
       rcases hy' with rfl | rfl <;> rcases hz' with rfl | rfl <;> simp
     · rintro (rfl | rfl | rfl | rfl)
-      · refine (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left
+      · refine (_root_.Subgroup.mem_sup_of_right_le_normalizer_left
           (H := Subgroup.zpowers F.zO) (K := Subgroup.zpowers F.tO) hLE).mpr
           ⟨1, by simp, 1, by simp, by simp⟩
-      · refine (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left
+      · refine (_root_.Subgroup.mem_sup_of_right_le_normalizer_left
           (H := Subgroup.zpowers F.zO) (K := Subgroup.zpowers F.tO) hLE).mpr
           ⟨F.zO, Subgroup.mem_zpowers_iff.mpr ⟨1, by simp⟩, 1, by simp, by simp⟩
-      · refine (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left
+      · refine (_root_.Subgroup.mem_sup_of_right_le_normalizer_left
           (H := Subgroup.zpowers F.zO) (K := Subgroup.zpowers F.tO) hLE).mpr
           ⟨1, by simp, F.tO, Subgroup.mem_zpowers_iff.mpr ⟨1, by simp⟩, by simp⟩
-      · refine (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left
+      · refine (_root_.Subgroup.mem_sup_of_right_le_normalizer_left
           (H := Subgroup.zpowers F.zO) (K := Subgroup.zpowers F.tO) hLE).mpr
           ⟨F.zO, Subgroup.mem_zpowers_iff.mpr ⟨1, by simp⟩,
             F.tO, Subgroup.mem_zpowers_iff.mpr ⟨1, by simp⟩, rfl⟩
@@ -962,12 +963,12 @@ theorem center_of_subgroup_le_wreath (F : FrameData Q) (D : Subgroup (O2 K))
     obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hy
     have hxS : (x : Q.specialOrthogonalWithin) ∈ wreathSub F D := hPle x.property
     obtain ⟨b, hb, c, hcC, hxbc⟩ :=
-      (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left
+      (_root_.Subgroup.mem_sup_of_right_le_normalizer_left
         (H := betaBase F D) (K := swapSub F) (swapSub_le_normalizer_betaBase F D)).mp hxS
     have hcCases := (Subgroup.mem_zpowers_iff_of_orderOf_eq_two (orderOf_sSO F)).mp hcC
     rcases hcCases with hc1 | hcs
     ·
-      have hx_b : (x : Q.specialOrthogonalWithin) = b := by simpa [hc1] using hxbc
+      have hx_b : (x : Q.specialOrthogonalWithin) = b := by simpa [hc1] using hxbc.symm
       obtain ⟨p, hp, hpb⟩ := Subgroup.mem_map.mp hb
       have hx_beta : (x : Q.specialOrthogonalWithin) = F.betaSO p.1 p.2 := by
         rw [hx_b, ← hpb]
@@ -1032,7 +1033,8 @@ theorem center_of_subgroup_le_wreath (F : FrameData Q) (D : Subgroup (O2 K))
         rw [hxO]
         exact Subgroup.mem_zpowers_iff.mpr ⟨1, by simp⟩
     ·
-      have hx_s : (x : Q.specialOrthogonalWithin) = b * F.sSO := by simpa [hcs] using hxbc
+      have hx_s : (x : Q.specialOrthogonalWithin) = b * F.sSO := by
+        simpa [hcs] using hxbc.symm
       obtain ⟨p, hp, hpb⟩ := Subgroup.mem_map.mp hb
       have hx_beta : (x : Q.specialOrthogonalWithin) = F.betaSO p.1 p.2 * F.sSO := by
         rw [hx_s, ← hpb]
@@ -1137,7 +1139,8 @@ theorem exists_wreathData (F : FrameData Q) (hodd : Odd (Nat.card K))
   let m' : ℕ := m.divMaxPow 2
   have hfac : m = 2 ^ r * m' := by
     dsimp only [r, m']
-    exact (Nat.pow_padicValNat_mul_divMaxPow 2 m).symm
+    rw [Nat.padicValNat_def]
+    exact (Nat.pow_multiplicity_mul_divMaxPow 2 m).symm
   have hm' : Odd m' := by
     have hnd : ¬ 2 ∣ m' := Nat.not_dvd_divMaxPow (p := 2) (n := m) (by norm_num)
       (Nat.pos_iff_ne_zero.mp hmpos)
@@ -1460,8 +1463,10 @@ theorem mem_wreathSub_iff (F : FrameData Q) (D : Subgroup (O2 K))
     (x : Q.specialOrthogonalWithin) :
     x ∈ wreathSub F D ↔
       ∃ b ∈ betaBase F D, ∃ c ∈ swapSub F, x = b * c :=
-  TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left
-    (H := betaBase F D) (K := swapSub F) (swapSub_le_normalizer_betaBase F D)
+  (Subgroup.mem_sup_of_right_le_normalizer_left
+    (H := betaBase F D) (K := swapSub F) (swapSub_le_normalizer_betaBase F D)).trans
+    (exists_congr fun _b => and_congr_right fun _ =>
+      exists_congr fun _c => and_congr_right fun _ => eq_comm)
 
 private def conjFrame (F : FrameData Q)
     (g : TauCeti.QuadraticMap.orthogonalGroup Q) : FrameData Q where
@@ -1491,7 +1496,7 @@ private theorem conjFrame_z (F : FrameData Q)
     rw [Module.Basis.map_apply]
   change (conjFrame F g).z ((conjFrame F g).e i) =
     ((g : V ≃ₗ[K] V) * F.z * (g : V ≃ₗ[K] V)⁻¹) ((conjFrame F g).e i)
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   have hsymm : ((g : V ≃ₗ[K] V)⁻¹) ((conjFrame F g).e i) = F.e i := by
     rw [he]
     exact Equiv.symm_apply_apply ((g : V ≃ₗ[K] V) : V ≃ V) (F.e i)
@@ -1511,7 +1516,7 @@ private theorem conjFrame_t (F : FrameData Q)
     rw [Module.Basis.map_apply]
   change (conjFrame F g).t ((conjFrame F g).e i) =
     ((g : V ≃ₗ[K] V) * F.t * (g : V ≃ₗ[K] V)⁻¹) ((conjFrame F g).e i)
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   have hsymm : ((g : V ≃ₗ[K] V)⁻¹) ((conjFrame F g).e i) = F.e i := by
     rw [he]
     exact Equiv.symm_apply_apply ((g : V ≃ₗ[K] V) : V ≃ V) (F.e i)

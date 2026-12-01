@@ -97,12 +97,12 @@ theorem classify_t211 (V W U R : Torus (Type120.k 3) →+ Torus (Type120.k 3))
     have r1 := Int.ModEq.dvd (r 1)
     have r2 := Int.ModEq.dvd (r 2)
     clear r
-    try norm_num [Type120.k] at r0
-    try ring_nf at r0
-    try norm_num [Type120.k] at r1
-    try ring_nf at r1
-    try norm_num [Type120.k] at r2
-    try ring_nf at r2
+    norm_num [Type120.k] at r0
+    ring_nf at r0
+    norm_num [Type120.k] at r1
+    ring_nf at r1
+    norm_num [Type120.k] at r2
+    ring_nf at r2
     omega
   subst xV
   have c2 : xW = 0 := by
@@ -114,12 +114,12 @@ theorem classify_t211 (V W U R : Torus (Type120.k 3) →+ Torus (Type120.k 3))
     have r1 := Int.ModEq.dvd (r 1)
     have r2 := Int.ModEq.dvd (r 2)
     clear r
-    try norm_num [Type120.k] at r0
-    try ring_nf at r0
-    try norm_num [Type120.k] at r1
-    try ring_nf at r1
-    try norm_num [Type120.k] at r2
-    try ring_nf at r2
+    norm_num [Type120.k] at r0
+    ring_nf at r0
+    norm_num [Type120.k] at r1
+    ring_nf at r1
+    norm_num [Type120.k] at r2
+    ring_nf at r2
     omega
   subst xW
   have c3 : xR = 0 := by
@@ -130,12 +130,12 @@ theorem classify_t211 (V W U R : Torus (Type120.k 3) →+ Torus (Type120.k 3))
     have r1 := Int.ModEq.dvd (r 1)
     have r2 := Int.ModEq.dvd (r 2)
     clear r
-    try norm_num [Type120.k] at r0
-    try ring_nf at r0
-    try norm_num [Type120.k] at r1
-    try ring_nf at r1
-    try norm_num [Type120.k] at r2
-    try ring_nf at r2
+    norm_num [Type120.k] at r0
+    ring_nf at r0
+    norm_num [Type120.k] at r1
+    ring_nf at r1
+    norm_num [Type120.k] at r2
+    ring_nf at r2
     omega
   subst xR
   have c4 : zU = yU := by
@@ -146,12 +146,12 @@ theorem classify_t211 (V W U R : Torus (Type120.k 3) →+ Torus (Type120.k 3))
     have r1 := Int.ModEq.dvd (r 1)
     have r2 := Int.ModEq.dvd (r 2)
     clear r
-    try norm_num [Type120.k] at r0
-    try ring_nf at r0
-    try norm_num [Type120.k] at r1
-    try ring_nf at r1
-    try norm_num [Type120.k] at r2
-    try ring_nf at r2
+    norm_num [Type120.k] at r0
+    ring_nf at r0
+    norm_num [Type120.k] at r1
+    ring_nf at r1
+    norm_num [Type120.k] at r2
+    ring_nf at r2
     omega
   subst zU
   have c5 : yR = yU := by
@@ -162,12 +162,12 @@ theorem classify_t211 (V W U R : Torus (Type120.k 3) →+ Torus (Type120.k 3))
     have r1 := Int.ModEq.dvd (r 1)
     have r2 := Int.ModEq.dvd (r 2)
     clear r
-    try norm_num [Type120.k] at r0
-    try ring_nf at r0
-    try norm_num [Type120.k] at r1
-    try ring_nf at r1
-    try norm_num [Type120.k] at r2
-    try ring_nf at r2
+    norm_num [Type120.k] at r0
+    ring_nf at r0
+    norm_num [Type120.k] at r1
+    ring_nf at r1
+    norm_num [Type120.k] at r2
+    ring_nf at r2
     omega
   subst yR
   have c6 : (yV + zV + zW) % 2 = 0 ∧ yW = zV := by
@@ -179,12 +179,12 @@ theorem classify_t211 (V W U R : Torus (Type120.k 3) →+ Torus (Type120.k 3))
     have r1 := Int.ModEq.dvd (r 1)
     have r2 := Int.ModEq.dvd (r 2)
     clear r
-    try norm_num [Type120.k] at r0
-    try ring_nf at r0
-    try norm_num [Type120.k] at r1
-    try ring_nf at r1
-    try norm_num [Type120.k] at r2
-    try ring_nf at r2
+    norm_num [Type120.k] at r0
+    ring_nf at r0
+    norm_num [Type120.k] at r1
+    ring_nf at r1
+    norm_num [Type120.k] at r2
+    ring_nf at r2
     exact ⟨by omega, by omega⟩
   obtain ⟨c6, c7⟩ := c6
   subst yW
@@ -196,12 +196,12 @@ theorem classify_t211 (V W U R : Torus (Type120.k 3) →+ Torus (Type120.k 3))
     have r1 := Int.ModEq.dvd (r 1)
     have r2 := Int.ModEq.dvd (r 2)
     clear r
-    try norm_num [Type120.k] at r0
-    try ring_nf at r0
-    try norm_num [Type120.k] at r1
-    try ring_nf at r1
-    try norm_num [Type120.k] at r2
-    try ring_nf at r2
+    norm_num [Type120.k] at r0
+    ring_nf at r0
+    norm_num [Type120.k] at r1
+    ring_nf at r1
+    norm_num [Type120.k] at r2
+    ring_nf at r2
     omega
   have hz : (2 : ℤ) • Torus.ofInt (Type120.k 3) ![4 * zV, 8 * zR, 8 * (zR + yU)] = 0 := by
     rw [← Torus.ofInt_zsmul, Torus.ofInt_eq_zero_iff]
@@ -216,9 +216,9 @@ theorem classify_t211 (V W U R : Torus (Type120.k 3) →+ Torus (Type120.k 3))
   rcases bxU with hxU | hxU <;> subst xU
   ·
     refine Or.inr ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> intro i <;> fin_cases i <;>
-      (rw [Int.modEq_iff_dvd]; norm_num [Type120.k]; try (try ring_nf); try omega)
+      (rw [Int.modEq_iff_dvd]; first | (norm_num [Type120.k]; ring_nf; omega) | norm_num [Type120.k])
   ·
     refine Or.inl ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> intro i <;> fin_cases i <;>
-      (rw [Int.modEq_iff_dvd]; norm_num [Type120.k]; try (try ring_nf); try omega)
+      (rw [Int.modEq_iff_dvd]; first | (norm_num [Type120.k]; ring_nf; omega) | norm_num [Type120.k])
 
 end CFSG.CGT.Stroth77

@@ -98,9 +98,9 @@ theorem centralizer_sylow_le (hK : Nat.card K = p) (hp : Odd p) (h5 : 5 ≤ p)
         Nat.card (Subgroup.centralizer ({DihedralGroup.sr j} : Set (DihedralGroup (2 * k)))) := by
       refine Nat.card_le_card_of_injective
         (fun y => ⟨eC ⟨y.1, hCu y.2⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩) ?_
-      · rw [← hj, ← map_mul, ← map_mul]
-        congr 1
-        exact Subtype.ext (Subgroup.mem_centralizer_iff.mp y.2 x hxV).symm
+      · simpa only [← hj] using
+          Commute.map (show Commute (⟨y.1, hCu y.2⟩ : C) ⟨x, hxC⟩ from
+            Subtype.ext (Subgroup.mem_centralizer_iff.mp y.2 x hxV).symm) eC
       · intro y₁ y₂ h
         have h' := congrArg Subtype.val h
         exact Subtype.ext (congrArg Subtype.val (eC.injective h') :)

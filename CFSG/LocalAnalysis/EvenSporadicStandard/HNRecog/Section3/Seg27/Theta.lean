@@ -54,7 +54,7 @@ theorem seg27_exists_theta {H : Type} [Group H] (ψ : H ≃* Elem2 2 × alternat
     intro g hg
     have hp : p (φ g : H) = 1 := hg
     have hf : fst (φ g : H) = 1 :=
-      MonoidHom.mem_ker.mp (Abelianization.commutator_subset_ker fst (φ g).2)
+      MonoidHom.mem_ker.mp (Group.Abelianization.commutator_le_ker fst (φ g).2)
     have hψ : ψ (φ g : H) = 1 := by
       apply Prod.ext
       · simpa [fst] using hf

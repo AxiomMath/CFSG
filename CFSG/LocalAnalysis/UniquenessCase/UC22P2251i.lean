@@ -33,7 +33,7 @@ theorem card_modEq_card_fix (f : Module.End (ZMod 2) V) {r : ℕ} (hr : r.Prime)
     | zero => intro s; simp
     | succ n ih =>
       intro s
-      rw [Function.iterate_succ_apply', hfS, ih, pow_succ', Module.End.mul_apply]
+      rw [Function.iterate_succ_apply', hfS, ih, pow_succ', mul_apply_eq_comp]
   have hid : fS^[r] = id := funext fun s => Subtype.ext (by simp [hit, hf])
   have h := CFSG.EvenSporadicStandard.TwoB.card_modEq_card_fixedPoints_of_iterate_eq_id hr hid
   have e : Function.fixedPoints fS ≃ {v : V // v ∈ S ∧ f v = v} :=
@@ -253,9 +253,9 @@ theorem uc22p2251i_exists_mem (D : Data G) (Ch : Choice2011 G) (h3 : S22_3_3 D C
     intro n hn
     have h1 : ab⁻¹ * n * ab ∈ mbarImage D.M D.U (proofN D) := by
       simpa using hNn.conj_mem n hn ab⁻¹
-    calc ρ n (ρ ab x) = ρ (n * ab) x := by rw [map_mul ρ n ab, Module.End.mul_apply]
+    calc ρ n (ρ ab x) = ρ (n * ab) x := by rw [map_mul ρ n ab, mul_apply_eq_comp]
       _ = ρ (ab * (ab⁻¹ * n * ab)) x := by rw [show ab * (ab⁻¹ * n * ab) = n * ab by group]
-      _ = ρ ab (ρ (ab⁻¹ * n * ab) x) := by rw [map_mul ρ ab (ab⁻¹ * n * ab), Module.End.mul_apply]
+      _ = ρ ab (ρ (ab⁻¹ * n * ab) x) := by rw [map_mul ρ ab (ab⁻¹ * n * ab), mul_apply_eq_comp]
       _ = ρ ab x := by rw [hx _ h1]
   have hfB : ∀ x ∈ commOn ρ (Nb i) (modI D ρ) ⊓ modCI D ρ,
       ρ ab x ∈ commOn ρ (Nb i) (modI D ρ) ⊓ modCI D ρ := fun x hx =>

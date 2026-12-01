@@ -285,7 +285,7 @@ private theorem w135c2_omfMNat_heckeT_zero {n : ℕ} (hn : 4 ≤ n)
           (SmallO8mCurtis.naturalRep n b c φ (D.n i)
             (Pi.single (Sum.inl (⟨0, by omega⟩ : Fin (n - 1))) (1 : k))) := by
     intro x
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
   have hsum : (∑ x : D.X i,
         SmallO8mCurtis.naturalRep n b c φ ((x : spinGroup _) * D.n i)
           (Pi.single (Sum.inl (⟨0, by omega⟩ : Fin (n - 1))) (1 : k))) =
@@ -321,7 +321,7 @@ private theorem w135c2_omfMNat_heckeT_ne {n : ℕ} (hn : 4 ≤ n)
           (SmallO8mCurtis.naturalRep n b c φ (D.n i)
             (Pi.single (Sum.inl (⟨0, by omega⟩ : Fin (n - 1))) (1 : k))) := by
     intro x
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
   have hsum : (∑ x : D.X i,
         SmallO8mCurtis.naturalRep n b c φ ((x : spinGroup _) * D.n i)
           (Pi.single (Sum.inl (⟨0, by omega⟩ : Fin (n - 1))) (1 : k))) =

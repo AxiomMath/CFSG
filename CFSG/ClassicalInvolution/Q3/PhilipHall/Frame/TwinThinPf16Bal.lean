@@ -37,7 +37,7 @@ theorem inf_centralizer_eq_bot_of_balance {t s : G}
     rw [Subgroup.mem_centralizer_singleton_iff]
     apply Subtype.ext
     have h := Subgroup.mem_centralizer_singleton_iff.mp (hOs hx.1)
-    simpa [hs'] using h
+    simpa [hs'] using h.eq
   have hXodd : Odd (Nat.card ↥X) := by
     have hle : (O ⊓ C) ≤ O := inf_le_left
     have hcard : Nat.card ↥X = Nat.card ↥(O ⊓ C) := by
@@ -50,8 +50,8 @@ theorem inf_centralizer_eq_bot_of_balance {t s : G}
     rw [hXdef, Subgroup.mem_subgroupOf] at hn ⊢
     have he' : (e : G) ∈ Subgroup.centralizer ({s} : Set G) := by
       have h := Subgroup.mem_centralizer_singleton_iff.mp he
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      have := congrArg Subtype.val h
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+      have := congrArg Subtype.val h.eq
       simpa [hs'] using this
     refine ⟨?_, ?_⟩
     · show (e : G) * (n : G) * (e : G)⁻¹ ∈ O

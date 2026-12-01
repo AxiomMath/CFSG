@@ -412,19 +412,19 @@ private theorem ell_case (hnd : F.Nondegenerate) (halt : F.IsAlt) (hq : 4 ≤ Na
       abel
     have hnw : ∀ κ : K, (X κ * Y κ⁻¹ * X κ) w₀ = w₀ := by
       intro κ
-      simp only [LinearEquiv.mul_apply, hXw, hYw]
+      simp only [mul_apply_eq_comp, hXw, hYw]
     have hn_e : ∀ κ : K, κ ≠ 0 →
         (X κ * Y κ⁻¹ * X κ) e = κ⁻¹ • f + (ss κ⁻¹ + κ⁻¹ * tt κ) • w₀ := by
       intro κ hκ
       have hk : (κ⁻¹ * κ) • e = e := by rw [inv_mul_cancel₀ hκ, one_smul]
-      simp only [LinearEquiv.mul_apply, hXe, hYe', map_add, map_smul, hXw, hXf']
+      simp only [mul_apply_eq_comp, hXe, hYe', map_add, map_smul, hXw, hXf']
       linear_combination (norm := module) hk + two_smul_zero_K (K := K) e
     have hn_f : ∀ κ : K, κ ≠ 0 →
         (X κ * Y κ⁻¹ * X κ) f = κ • e + (tt κ + κ * ss κ⁻¹) • w₀ := by
       intro κ hκ
       have hk : (κ * κ⁻¹) • (f + (tt κ • w₀ + κ • e)) = f + (tt κ • w₀ + κ • e) := by
         rw [mul_inv_cancel₀ hκ, one_smul]
-      simp only [LinearEquiv.mul_apply, hXf', map_add, map_smul, hYf, hYw, hYe', hXe, hXw]
+      simp only [mul_apply_eq_comp, hXf', map_add, map_smul, hYf, hYw, hYe', hXe, hXw]
       linear_combination (norm := module) hk + two_smul_zero_K (K := K) f
         + tt κ • two_smul_zero_K (K := K) w₀ + κ • two_smul_zero_K (K := K) e
     obtain ⟨h, hh⟩ : ∃ h : V ≃ₗ[K] V,
@@ -434,9 +434,9 @@ private theorem ell_case (hnd : F.Nondegenerate) (halt : F.IsAlt) (hq : 4 ≤ Na
       exact J.mul_mem (J.mul_mem (J.mul_mem (hXJ' lam) (hYJ' lam⁻¹)) (hXJ' lam))
         (J.mul_mem (J.mul_mem (hXJ' 1) (hYJ' 1⁻¹)) (hXJ' 1))
     have hhw : h w₀ = w₀ := by
-      rw [hh, LinearEquiv.mul_apply, hnw, hnw]
+      rw [hh, mul_apply_eq_comp, hnw, hnw]
     have he_eq : h e = lam • e + ((tt lam + lam * ss lam⁻¹) + (ss 1⁻¹ + 1⁻¹ * tt 1)) • w₀ := by
-      rw [hh, LinearEquiv.mul_apply, hn_e 1 one_ne_zero, map_add, map_smul, map_smul,
+      rw [hh, mul_apply_eq_comp, hn_e 1 one_ne_zero, map_add, map_smul, map_smul,
         hn_f lam hlam, hnw]
       simp only [inv_one, one_smul]
       module
@@ -537,7 +537,7 @@ private theorem ell_case (hnd : F.Nondegenerate) (halt : F.IsAlt) (hq : 4 ≤ Na
       rw [pointRad_apply_perp halt hef' hy₁Q (f + t • w) hvf, hy₁ω, hF8, one_smul,
         add_right_comm, vec_add_self K f, zero_add]
     have hge : (y₁ * x₁ * x * y) e = a' w • (t • w) := by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hxye, map_smul,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp, hxye, map_smul,
         hx₁chain, map_smul, hy₁f]
     have hgJ : y₁ * x₁ * x * y ∈ J := J.mul_mem (J.mul_mem (J.mul_mem hy₁J' hx₁J') hxJ') hyJ'
     have hFg : F ((y₁ * x₁ * x * y) e) e = 0 := by
@@ -610,7 +610,7 @@ private theorem hasTransv_conj (_halt : F.IsAlt) {e : V} {J : Subgroup (V ≃ₗ
   have h1 := hk' (k⁻¹ v) e
   rw [show k (k⁻¹ v) = v by simp, hke] at h1
   simp only [map_smul, smul_eq_mul] at h1
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [hg₀ (k⁻¹ v), map_add, map_smul, hke, show k (k⁻¹ v) = v by simp, ← h1]
   congr 1
   rw [smul_smul]

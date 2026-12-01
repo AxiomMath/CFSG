@@ -95,7 +95,7 @@ theorem eichMat_mul (a γ b δ : GaloisField 2 (2 * f)) :
   have h2 : (2 : GaloisField 2 (2 * f)) = 0 := CharTwo.two_eq_zero
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [eichMat, mul_apply, Fin.sum_univ_three, frob_add] <;> ring_nf <;> simp [h2]
+    simp [eichMat, Matrix.mul_apply, Fin.sum_univ_three, frob_add] <;> ring_nf <;> simp [h2]
 
 theorem det_eichMat (a γ : GaloisField 2 (2 * f)) : (eichMat f a γ).det = 1 := by
   have h2 : (2 : GaloisField 2 (2 * f)) = 0 := CharTwo.two_eq_zero
@@ -115,7 +115,7 @@ theorem unitary_eichMat (hf : 1 ≤ f) {a γ : GaloisField 2 (2 * f)}
     fin_cases i <;> fin_cases j <;> simp [eichMat, haa, h1γ]
   rw [hmap]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [eichMat, mul_apply, Fin.sum_univ_three] <;>
+  fin_cases i <;> fin_cases j <;> simp [eichMat, Matrix.mul_apply, Fin.sum_univ_three] <;>
     first
     | linear_combination hγ + (γ * γ ^ 2 ^ f + a * a ^ 2 ^ f) * h2
     | linear_combination (a ^ 2 ^ f + γ ^ 2 ^ f * a ^ 2 ^ f) * h2
@@ -175,8 +175,6 @@ theorem commutatorElement_eichGL (a γ b δ : GaloisField 2 (2 * f)) :
     _ = (eichGL f b δ * eichGL f 0 c) * (eichGL f b δ)⁻¹ := by group
     _ = (eichGL f 0 c * eichGL f b δ) * (eichGL f b δ)⁻¹ := by rw [hT2]
     _ = eichGL f 0 c := by group
-
-variable [Fact (Nat.Prime 2)]
 
 theorem mk_eichGL_mem (hf : 1 ≤ f) {a γ : GaloisField 2 (2 * f)}
     (hγ : γ + γ ^ 2 ^ f = a * a ^ 2 ^ f) :

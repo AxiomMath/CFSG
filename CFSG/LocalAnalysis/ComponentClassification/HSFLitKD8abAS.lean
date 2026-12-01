@@ -82,6 +82,7 @@ theorem sq_of_conjTo {x : X} (hx : ConjTo t x) (ht2 : t * t = 1) : x * x = 1 := 
 
 theorem mem_U₁ {g : X} : g ∈ P.U₁ ↔ g ∈ P.T₂ ∧ g * P.w = P.w * g := by
   rw [U₁, Subgroup.mem_inf, mem_centralizer_singleton_iff]
+  exact Iff.rfl
 
 theorem comm_of_conj {g a : X} (h : g * a * g⁻¹ = a) : g * a = a * g := by
   calc g * a = g * a * g⁻¹ * g := by group

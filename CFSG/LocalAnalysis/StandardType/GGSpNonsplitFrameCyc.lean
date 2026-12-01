@@ -54,12 +54,12 @@ theorem aeval_cycMap (z : Module.End K V) (v : V) (hv : aeval z g v = 0) (μ : A
 
 theorem cycMap_one (z : Module.End K V) (v : V) (hv : aeval z g v = 0) :
     cycMap z v hv 1 = v := by
-  rw [← map_one (AdjoinRoot.mk g), cycMap_mk, map_one, Module.End.one_apply]
+  rw [← map_one (AdjoinRoot.mk g), cycMap_mk, map_one, one_apply_eq_self]
 
 theorem cycMap_mk_mul (z : Module.End K V) (v : V) (hv : aeval z g v = 0) (Q : K[X])
     (μ : AdjoinRoot g) : cycMap z v hv (AdjoinRoot.mk g Q * μ) = aeval z Q (cycMap z v hv μ) := by
   induction μ using AdjoinRoot.induction_on with
-  | ih P => rw [← map_mul, cycMap_mk, cycMap_mk, map_mul, Module.End.mul_apply]
+  | ih P => rw [← map_mul, cycMap_mk, cycMap_mk, map_mul, mul_apply_eq_comp]
 
 theorem cycMap_root_mul (z : Module.End K V) (v : V) (hv : aeval z g v = 0) (μ : AdjoinRoot g) :
     cycMap z v hv (AdjoinRoot.root g * μ) = z (cycMap z v hv μ) := by
@@ -76,12 +76,12 @@ theorem aeval_mem_of_forall_mem {R : Submodule K V} {z : Module.End K V}
     rw [map_add, LinearMap.add_apply]
     exact R.add_mem hP hQ
   | monomial n c =>
-    rw [aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply]
+    rw [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply]
     refine R.smul_mem c ?_
     induction n with
-    | zero => rwa [pow_zero, Module.End.one_apply]
+    | zero => rwa [pow_zero, one_apply_eq_self]
     | succ n ih =>
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       exact hR _ ih
 
 theorem apply_cycMap {z x : Module.End K V} (hxz : Commute x z) {v : V} (hv : aeval z g v = 0)
@@ -90,10 +90,10 @@ theorem apply_cycMap {z x : Module.End K V} (hxz : Commute x z) {v : V} (hv : ae
   induction μ using AdjoinRoot.induction_on with
   | ih P =>
     have h1 : x (aeval z P v) = aeval z P (x v) := by
-      rw [← Module.End.mul_apply, ← (OrdPNS.commute_aeval hxz.symm P).eq, Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, ← (OrdPNS.commute_aeval hxz.symm P).eq, mul_apply_eq_comp]
     have h2 : aeval z P ((z ^ a) v) = (z ^ a) (aeval z P v) := by
-      rw [← Module.End.mul_apply, ((OrdPNS.commute_aeval (Commute.refl z) P).pow_right a).eq,
-        Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, ((OrdPNS.commute_aeval (Commute.refl z) P).pow_right a).eq,
+        mul_apply_eq_comp]
     rw [cycMap_mk, cycMap_root_pow_mul, cycMap_mk, h1, hxv, h2]
 
 variable [Fact (Irreducible g)]
@@ -126,11 +126,11 @@ theorem bilin_pow_pow (hyB : ∀ u w, B (y u) (y w) = B u w) (n : ℕ) (u w : V)
     B ((y ^ n) u) ((y ^ n) w) = B u w := by
   induction n generalizing u w with
   | zero => rfl
-  | succ n ih => rw [pow_succ, Module.End.mul_apply, Module.End.mul_apply, ih, hyB]
+  | succ n ih => rw [pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih, hyB]
 
 theorem bilin_apply_left (hyy : y * y' = 1) (hyB : ∀ u w, B (y u) (y w) = B u w) (u w : V) :
     B (y u) w = B u (y' w) := by
-  conv_lhs => rw [show w = y (y' w) by rw [← Module.End.mul_apply, hyy, Module.End.one_apply]]
+  conv_lhs => rw [show w = y (y' w) by rw [← mul_apply_eq_comp, hyy, one_apply_eq_self]]
   exact hyB u (y' w)
 
 theorem bilin_pow_left (hyy : y * y' = 1) (hyB : ∀ u w, B (y u) (y w) = B u w) (n : ℕ)
@@ -138,8 +138,8 @@ theorem bilin_pow_left (hyy : y * y' = 1) (hyB : ∀ u w, B (y u) (y w) = B u w)
   induction n generalizing u w with
   | zero => rfl
   | succ n ih =>
-    rw [pow_succ', Module.End.mul_apply, bilin_apply_left hyy hyB, ih, pow_succ,
-      Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp, bilin_apply_left hyy hyB, ih, pow_succ,
+      mul_apply_eq_comp]
 
 theorem bilin_aeval_left (hyy : y * y' = 1) (hyB : ∀ u w, B (y u) (y w) = B u w) (P : K[X])
     (u w : V) : B (aeval y P u) w = B u (aeval y' P w) := by
@@ -148,7 +148,7 @@ theorem bilin_aeval_left (hyy : y * y' = 1) (hyB : ∀ u w, B (y u) (y w) = B u 
     rw [map_add, map_add, LinearMap.add_apply, LinearMap.add_apply, map_add,
       LinearMap.add_apply, hP, hQ, map_add]
   | monomial n c =>
-    rw [aeval_monomial, aeval_monomial, Module.End.mul_apply, Module.End.mul_apply,
+    rw [aeval_monomial, aeval_monomial, mul_apply_eq_comp, mul_apply_eq_comp,
       Module.algebraMap_end_apply, Module.algebraMap_end_apply, LinearMap.map_smul₂,
       LinearMap.map_smul, bilin_pow_left hyy hyB]
 
@@ -205,8 +205,8 @@ theorem exists_eigenBasis (hℓ : ℓ.Prime) (hℓK : (ℓ : K) ≠ 0) (hgd : g 
       { toFun := x
         map_add' := x.map_add
         map_smul' := fun l v => by
-          rw [hsmul, hsmul, RingHom.id_apply, ← Module.End.mul_apply, (hcommφ x hx l).eq,
-            Module.End.mul_apply] }
+          rw [hsmul, hsmul, RingHom.id_apply, ← mul_apply_eq_comp, (hcommφ x hx l).eq,
+            mul_apply_eq_comp] }
   have hrc : ∀ x (hx : x ∈ T), Commute (x.restrict (hm x hx)) (kerRestr z g) := fun x hx =>
     OrdPNS.restrict_commute' (hTz x hx) _ _
   have : Finite (Module.End K V) := Module.finite_of_finite K
@@ -215,16 +215,16 @@ theorem exists_eigenBasis (hℓ : ℓ.Prime) (hℓK : (ℓ : K) ≠ 0) (hgd : g 
     LinearMap.ext fun v => LinearMap.congr_fun
       (OrdPNS.restrict_commute' (hTc i.1 i.2 j.1 j.2) (hm i.1 i.2) (hm j.1 j.2)).eq v
   have hfp : ∀ i, fT i ^ ℓ = 1 := fun i => LinearMap.ext fun v => by
-    rw [Module.End.pow_apply, Module.End.one_apply]
+    rw [pow_apply_eq_iterate, one_apply_eq_self]
     have h1 := LinearMap.congr_fun (OrdPNS.restrict_pow_eq_one (hTp i.1 i.2) (hm i.1 i.2)) v
-    rw [Module.End.pow_apply, Module.End.one_apply] at h1
+    rw [pow_apply_eq_iterate, one_apply_eq_self] at h1
     exact h1
   obtain ⟨b, μ, hb⟩ :=
     CFSG.RankThree.PartOne.exists_basis_common_eigenvectors_of_pow_eq_one hζ fT hfc hfp
   have hμp : ∀ i k, μ i k ^ ℓ = 1 := by
     intro i k
     have h1 := OrdPNS.pow_apply_of_apply_eq_smul (hb i k) ℓ
-    rw [hfp i, Module.End.one_apply] at h1
+    rw [hfp i, one_apply_eq_self] at h1
     have h2 : (μ i k ^ ℓ - 1) • b k = 0 := by rw [sub_smul, ← h1, one_smul, sub_self]
     exact sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right (b.ne_zero k))
   have hφpow : ∀ (a : ℕ) (v : W), ((φ (AdjoinRoot.root g ^ a) v : W) : V) = (z ^ a) (v : V) := by
@@ -267,13 +267,13 @@ theorem mod_eq_of_pair (hℓ : ℓ.Prime) (hℓK : (ℓ : K) ≠ 0) (hgd : g ∣
   have hyN : ∀ μ, B (cycMap y u hu μ) w = B ((y ^ N) (cycMap y u hu μ)) w := by
     intro μ
     have h1 : (y ^ ((ℓ - 1) * a')) ((y ^ a') w) = w := by
-      rw [← Module.End.mul_apply, ← pow_add]
+      rw [← mul_apply_eq_comp, ← pow_add]
       have : (ℓ - 1) * a' + a' = ℓ * a' := by
         rw [hm, Nat.add_sub_cancel]
         ring
-      rw [this, pow_mul, hyℓ, one_pow, Module.End.one_apply]
+      rw [this, pow_mul, hyℓ, one_pow, one_apply_eq_self]
     have h2 : (y ^ ((ℓ - 1) * a')) ((y ^ a) (cycMap y u hu μ)) = (y ^ N) (cycMap y u hu μ) := by
-      rw [← Module.End.mul_apply, ← pow_add, hN, add_comm]
+      rw [← mul_apply_eq_comp, ← pow_add, hN, add_comm]
     calc B (cycMap y u hu μ) w = B (x (cycMap y u hu μ)) (x w) := (hxB _ w).symm
       _ = B ((y ^ a) (cycMap y u hu μ)) ((y ^ a') w) := by rw [hxv μ, hxw]
       _ = B ((y ^ ((ℓ - 1) * a')) ((y ^ a) (cycMap y u hu μ)))

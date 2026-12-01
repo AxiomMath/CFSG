@@ -54,7 +54,7 @@ theorem eq_one_of_quotCenterAut614_eq_one {Y : Type*} [Group Y] (hY : commutator
     calc b⁻¹ * a⁻¹ * (σ a * σ b) = b⁻¹ * (a⁻¹ * σ a) * σ b := by group
       _ = a⁻¹ * σ a * b⁻¹ * σ b := by rw [hcomm]
       _ = a⁻¹ * σ a * (b⁻¹ * σ b) := by group)
-  have hker : commutator Y ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hker : commutator Y ≤ f.ker := Group.Abelianization.commutator_le_ker f
   rw [hY] at hker
   ext y
   have h1 : f y = 1 := hker (Subgroup.mem_top y)

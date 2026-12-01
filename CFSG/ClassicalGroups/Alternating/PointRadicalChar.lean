@@ -13,8 +13,8 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {B : BilinForm K 
 
 private theorem gl_inv_apply_apply_pt (g : LinearMap.GeneralLinearGroup K V) (x : V) :
     ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) ((g : V →ₗ[K] V) x) = x := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+    one_apply_eq_self]
 
 private theorem eq_one_of_fix_pair (hB : B.IsAlt) {u v : V} (hu1 : B u v = 1)
     {h : LinearMap.GeneralLinearGroup K V}
@@ -37,7 +37,7 @@ private theorem eq_one_of_fix_pair (hB : B.IsAlt) {u v : V} (hu1 : B u v = 1)
     rw [key, zero_smul, sub_eq_zero] at hc
     exact hc
   refine Units.ext (LinearMap.ext fun y => ?_)
-  rw [Units.val_one, Module.End.one_apply]
+  rw [Units.val_one, one_apply_eq_self]
   obtain ⟨p, hp⟩ : ∃ p : V, p = (B y v) • u - (B y u) • v := ⟨_, rfl⟩
   have hpv : B (y - p) v = 0 := by
     rw [hp]
@@ -90,9 +90,9 @@ theorem mem_pointRadical_iff (hB : B.IsAlt) (hBn : B.Nondegenerate)
     apply_self_of_mem_pointRadical hB hsinv
   have hhO : s⁻¹ * g ∈ bilinIsometryGroup B := mul_mem (inv_mem hsO) hgO
   have hhu : ((s⁻¹ * g : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) u = u := by
-    rw [Units.val_mul, Module.End.mul_apply, ← hsu, gl_inv_apply_apply_pt]
+    rw [Units.val_mul, mul_apply_eq_comp, ← hsu, gl_inv_apply_apply_pt]
   have hhv : ((s⁻¹ * g : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) v = v := by
-    rw [Units.val_mul, Module.End.mul_apply, hgv, hsinvv]
+    rw [Units.val_mul, mul_apply_eq_comp, hgv, hsinvv]
   have hhx : ∀ x, B x v = 0 → ∃ c : K,
       ((s⁻¹ * g : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) x - x = c • v := by
     intro x hx
@@ -105,7 +105,7 @@ theorem mem_pointRadical_iff (hB : B.IsAlt) (hBn : B.Nondegenerate)
     have hS : ((s⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) x = x + c₂ • v := by
       rw [← hc₂]
       abel
-    rw [Units.val_mul, Module.End.mul_apply, hG, map_add, map_smul, hsinvv, hS]
+    rw [Units.val_mul, mul_apply_eq_comp, hG, map_add, map_smul, hsinvv, hS]
     module
   have hone : s⁻¹ * g = 1 :=
     eq_one_of_fix_pair hB hu1 (mem_bilinIsometryGroup.mp hhO) hhu hhv hhx

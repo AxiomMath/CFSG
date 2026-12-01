@@ -19,10 +19,10 @@ def wStab (x : Wv v0) : Subgroup (Kstab v0) where
   carrier := {k | wAct v0 k x = x}
   one_mem' := by
     change wAct v0 1 x = x
-    rw [wAct_one, Module.End.one_apply]
+    rw [wAct_one, one_apply_eq_self]
   mul_mem' {k k'} hk hk' := by
     change wAct v0 (k * k') x = x
-    rw [wAct_mul, Module.End.mul_apply]
+    rw [wAct_mul, mul_apply_eq_comp]
     rw [show wAct v0 k x = x from hk, show wAct v0 k' x = x from hk']
   inv_mem' {k} hk := by
     change wAct v0 k⁻¹ x = x
@@ -35,10 +35,10 @@ def wSetStab
     (U : Submodule (ZMod 2) (Wv v0)) : Subgroup (Kstab v0) where
   carrier := {k | ∀ x ∈ U, wAct v0 k x ∈ U}
   one_mem' := fun x hx => by
-    rw [wAct_one, Module.End.one_apply]
+    rw [wAct_one, one_apply_eq_self]
     exact hx
   mul_mem' {k k'} hk hk' := fun x hx => by
-    rw [wAct_mul, Module.End.mul_apply]
+    rw [wAct_mul, mul_apply_eq_comp]
     exact hk' _ (hk x hx)
   inv_mem' {k} hk := fun x hx => by
     have hinj : Set.InjOn (wAct v0 k) (U : Set (Wv v0)) := fun a _ b _ hab => by
@@ -64,10 +64,10 @@ def wOrbit (x : Wv v0) : Set (Wv v0) := Set.range fun k : Kstab v0 => wAct v0 k 
   smul k x := wAct v0 k⁻¹ x
   one_smul x := by
     change wAct v0 1⁻¹ x = x
-    rw [inv_one, wAct_one, Module.End.one_apply]
+    rw [inv_one, wAct_one, one_apply_eq_self]
   mul_smul k k' x := by
     change wAct v0 (k * k')⁻¹ x = wAct v0 k⁻¹ (wAct v0 k'⁻¹ x)
-    rw [mul_inv_rev, wAct_mul, Module.End.mul_apply]
+    rw [mul_inv_rev, wAct_mul, mul_apply_eq_comp]
 
 theorem stabilizer_wLeftAction (x : Wv v0) :
     @MulAction.stabilizer (Kstab v0) (Wv v0) _ wLeftAction x = wStab x := by

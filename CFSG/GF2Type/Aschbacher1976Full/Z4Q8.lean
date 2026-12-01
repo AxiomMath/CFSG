@@ -12,7 +12,8 @@ open CFSG CFSG.Blueprint
 
 theorem valuation_three_one {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
     (h : padicValNat p 96 = f) : p = 3 ∧ f = 1 := by
-  have hdvd : p ∣ 96 := dvd_of_one_le_padicValNat (by omega)
+  have hm : multiplicity p 96 = f := by rw [← Nat.padicValNat_def]; exact h
+  have hdvd : p ∣ 96 := dvd_of_one_le_multiplicity (by omega)
   have key : ∀ q ∈ Nat.divisors 96, q.Prime → q = 2 ∨ q = 3 := by decide
   have hp3 : p = 3 := (key p (Nat.mem_divisors.mpr ⟨hdvd, by norm_num⟩) hp).resolve_left hp2
   subst hp3
@@ -20,8 +21,8 @@ theorem valuation_three_one {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 �
   have : Fact (Nat.Prime 3) := ⟨hp⟩
   have h3 : padicValNat 3 96 = 1 := by
     have e : (96 : ℕ) = 3 * 32 := by norm_num
-    rw [e, padicValNat.mul (by norm_num) (by norm_num), padicValNat_self,
-      padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    rw [e, Nat.padicValNat_def, Nat.multiplicity_mul (by norm_num) (by norm_num),
+      Nat.Prime.multiplicity_self, multiplicity_eq_zero_of_not_dvd (by norm_num)]
   omega
 
 section Certified

@@ -229,7 +229,8 @@ theorem F4_four_odd_card_commutator {ℓ f : ℕ} (hℓ : ℓ.Prime)
       refine odd_card_commutator_of_invariant hinj hB x₁ le_rfl (fun η hη z hz => ?_) φ hφ hp
         hp3 (IsElementaryAbelian.isPGroup p E) hEM hSM ?_
       · rw [mem_centralizer_singleton_iff] at hz ⊢
-        rw [← hη, ← map_mul, hz, map_mul]
+        rw [← hη]
+        exact hz.map η
       · rw [Subgroup.commutator_le]
         intro s hs e he
         have hct : ⁅s, e⁆ ∈ centralizer ({bx} : Set B) := by
@@ -260,7 +261,8 @@ theorem F4_four_odd_card_commutator {ℓ f : ℕ} (hℓ : ℓ.Prime)
             _ = x₁ := by simp
         refine Subgroup.mem_inf.2 ⟨?_, mem_centralizer_iff.2 fun r hr => ?_⟩
         · rw [mem_centralizer_singleton_iff] at hz1 ⊢
-          rw [← hη, ← map_mul, hz1, map_mul]
+          rw [← hη]
+          exact hz1.map η
         · have hr' := apply_mem_derived_centralizer hη' hr
           have h1 := mem_centralizer_iff.1 hz2 _ hr'
           have h2 := congrArg η h1

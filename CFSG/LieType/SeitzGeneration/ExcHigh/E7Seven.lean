@@ -46,7 +46,7 @@ theorem e7A6Chain_check : chainCheck e7A6Chain 125 = true := by
 section Index
 
 
-theorem parabolicSum_E7_A6_univ [Fintype (WeylGroup .E7)] (q : ℕ) :
+theorem parabolicSum_E7_A6_univ (q : ℕ) :
     parabolicSum .E7 Set.univ q = parabolicSum .E7 (maskSet .E7 125) q *
       (geomSum 2 4 q * geomSum 2 5 q * geomSum 2 7 q * geomSum 4 3 q * geomSum 18 1 q) := by
   have h127 := parabolicSum_eq_of_chainCheck q _ _ e7Chain_check
@@ -100,7 +100,7 @@ section RelIndex
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem relIndex_parabolicSubgroup_E7_A6 [Fintype (WeylGroup .E7)] :
+theorem relIndex_parabolicSubgroup_E7_A6 :
     (parabolicSubgroup .E7 K (maskSet .E7 125)).relIndex (adjointGroup .E7 K) =
       geomSum 2 4 (Nat.card K) * geomSum 2 5 (Nat.card K) * geomSum 2 7 (Nat.card K) *
         geomSum 4 3 (Nat.card K) * geomSum 18 1 (Nat.card K) := by
@@ -121,7 +121,6 @@ theorem normalizesRSubgroup_E7_A6_of_not_dvd_index (q : PrimePower)
     (hEp : IsPGroup p E) (hin : InnerPlane ⟨.E7 q, hv⟩ p E) :
     NormalizesRSubgroup ⟨.E7 q, hv⟩ E := by
   have : Fact p.Prime := ⟨hp⟩
-  have : Fintype (WeylGroup .E7) := Fintype.ofFinite _
   obtain ⟨K, _, _, hK, -, ⟨e⟩⟩ :=
     exists_catEquiv_adjointGroup Even.chevalleyBridgesAll.e7 q hv
   have hr : ∃ n, Nat.card K = q.p ^ n := ⟨q.exponent, by rw [hK, PrimePower.card_def]⟩

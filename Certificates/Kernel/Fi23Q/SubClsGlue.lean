@@ -473,7 +473,7 @@ theorem cj_vec {i j : ℕ} (hij : i < j) (hj : j < 9) :
 theorem colE_eq (CJ k c : ℕ) : colE CJ k c = Nat.shiftRight (f32 CJ (16 * k + (4 + c))) 8 := by
   unfold colE
   rw [cj_index]
-  try rfl
+  rfl
 
 theorem tauG_eq {G : Type*} [Group G] (x : ℕ → G) (a : ℕ) :
     tauG x a = x 0 ^ dg a 0 * (x 1 ^ dg a 1 * (x 2 ^ dg a 2 * x 3 ^ dg a 3)) := by

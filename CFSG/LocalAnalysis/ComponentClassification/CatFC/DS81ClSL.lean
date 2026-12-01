@@ -228,8 +228,8 @@ theorem eightynine_dvd_card_centralizer_of_dvd [Finite K] [CharP K 2] (hn : 3 �
       Matrix.mul_one]
   have hzo : orderOf z = 89 := orderOf_eq_prime hz89' hz1'
   have hzC : z ∈ C := by
-    rw [Subgroup.mem_centralizer_singleton_iff, hz, ← htτ, ← QuotientGroup.mk_mul,
-      ← QuotientGroup.mk_mul, hzht.eq]
+    rw [Subgroup.mem_centralizer_singleton_iff, hz, ← htτ]
+    simpa using hzht.map (QuotientGroup.mk' N)
   have := orderOf_dvd_natCard (⟨z, hzC⟩ : ↥C)
   rwa [Subgroup.orderOf_mk, hzo] at this
 

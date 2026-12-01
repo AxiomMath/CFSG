@@ -25,7 +25,7 @@ theorem ne_zero_of_not_comm {S : Type} [Group S] (n : ℕ) {K : Type} [Field K]
       have : Subsingleton (Matrix (Fin 0) (Fin 0) K) := inferInstance
       infer_instance
     have : Subsingleton ↥H := inferInstance
-    infer_instance
+    exact Quotient.instSubsingletonQuotient _
   exact e.injective (Subsingleton.elim _ _)
 
 theorem linUniE9_of_uniE9 (hU : UniE9) {p : ℕ} (hp5 : 5 ≤ p) : LinUniE9 p := by

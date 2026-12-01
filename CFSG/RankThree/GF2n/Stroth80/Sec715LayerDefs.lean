@@ -113,7 +113,7 @@ theorem map_wAct_vInW (ht : t ∈ LB M Q B) (x : ↥(bar M Q (Rt M (LB M Q B) t)
   refine le_antisymm (hle x) fun w hw => ?_
   refine ⟨wAct hS ht x⁻¹ w, hle x⁻¹ ⟨w, hw, rfl⟩, ?_⟩
   show (wAct hS ht x) ((wAct hS ht x⁻¹) w) = w
-  rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one, linEquiv_one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, linEquiv_one_apply]
 
 @[expose] def wvAct (ht : t ∈ LB M Q B) :
     ↥(bar M Q (Rt M (LB M Q B) t)) →* (wvQ hS t ≃ₗ[K] wvQ hS t) where
@@ -125,7 +125,7 @@ theorem map_wAct_vInW (ht : t ∈ LB M Q B) (x : ↥(bar M Q (Rt M (LB M Q B) t)
   map_mul' x y := LinearEquiv.ext fun w => Submodule.Quotient.induction_on _ w fun w => by
     show Submodule.Quotient.mk (wAct hS ht (x * y) w) =
       Submodule.Quotient.mk (wAct hS ht x (wAct hS ht y w))
-    rw [map_mul, LinearEquiv.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
 
 theorem wvAct_mk (ht : t ∈ LB M Q B) (x : ↥(bar M Q (Rt M (LB M Q B) t)))
     (w : ↥(S714.wsub hS t)) :
@@ -156,7 +156,7 @@ theorem conjLin_mul (x y : ↥(bar M Q (Rt M (LB M Q B) t))) :
     conjLin hS ht (x * y) = (conjLin hS ht x).comp (conjLin hS ht y) := by
   refine LinearMap.ext fun f => LinearMap.ext fun w => ?_
   rw [LinearMap.comp_apply, conjLin_apply, conjLin_apply, conjLin_apply, mul_inv_rev, map_mul,
-    LinearEquiv.mul_apply, Subgroup.coe_mul, act_mul_apply]
+    mul_apply_eq_comp, Subgroup.coe_mul, act_mul_apply]
 
 theorem conjLin_one : conjLin hS ht 1 = LinearMap.id := by
   refine LinearMap.ext fun f => LinearMap.ext fun w => ?_
@@ -213,7 +213,7 @@ theorem conjHom_map_deltaSub (x : ↥(bar M Q (Rt M (LB M Q B) t))) :
   refine le_antisymm (hle x) fun f hf => ?_
   refine ⟨conjHom hS ht x⁻¹ f, hle x⁻¹ ⟨f, hf, rfl⟩, ?_⟩
   show (conjHom hS ht x) ((conjHom hS ht x⁻¹) f) = f
-  rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one, linEquiv_one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, linEquiv_one_apply]
 
 @[expose] def deltaAct :
     ↥(bar M Q (Rt M (LB M Q B) t)) →* (↥(deltaSub hS t) ≃ₗ[K] ↥(deltaSub hS t)) where
@@ -225,7 +225,7 @@ theorem conjHom_map_deltaSub (x : ↥(bar M Q (Rt M (LB M Q B) t))) :
   map_mul' x y := LinearEquiv.ext fun f => Subtype.ext (by
     show conjHom hS ht (x * y) (f : ↥(S714.wsub hS t) →ₗ[K] M₀.E) =
       conjHom hS ht x (conjHom hS ht y f)
-    rw [map_mul, LinearEquiv.mul_apply])
+    rw [map_mul, mul_apply_eq_comp])
 
 theorem coe_deltaAct (x : ↥(bar M Q (Rt M (LB M Q B) t))) (f : ↥(deltaSub hS t)) :
     ((deltaAct hS ht x f : ↥(deltaSub hS t)) : ↥(S714.wsub hS t) →ₗ[K] M₀.E) =

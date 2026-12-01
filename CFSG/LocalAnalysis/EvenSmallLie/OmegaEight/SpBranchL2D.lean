@@ -110,7 +110,8 @@ theorem l2D_of {t : G} {TH : Subgroup G} {y : G} (hyN : y ∈ normalizer (T₁ :
     have h1 : u = 1 := congrArg Subtype.val h
     have hle : Nat.card TH ≤ Nat.card (T₁ ⊓ centralizer ({u} : Set G) : Subgroup G) := by
       refine Subgroup.card_le_of_le (le_inf hTHT₁ fun x _ => ?_)
-      rw [mem_centralizer_singleton_iff, h1, one_mul, mul_one]
+      rw [mem_centralizer_singleton_iff, h1]
+      exact Commute.one_right x
     have hpos : 0 < Nat.card (T₁ ⊓ centralizer ({u} : Set G) : Subgroup G) := Nat.card_pos
     omega
   obtain ⟨hnd, hrecC, hsumC⟩ := classOK_parts hcls

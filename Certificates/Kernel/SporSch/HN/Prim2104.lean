@@ -462,7 +462,7 @@ theorem subChecksH_ok :
 theorem primChecks_ok : primChecks (hnsData.orbit ()) = true := by
   have hreg := (progRegs_arrJ _ _ _ prog_lt (initRegs_get rfl rfl).1 (initRegs_get rfl rfl).2).1
   unfold primChecks
-  try dsimp only
+  dsimp only
   rw [hns_n, natTab_alpha, natTab_beta, hreg, regs_get (k := 1) (by omega),
     regs_get (k := 2) (by omega)]
   simp only [Bool.and_eq_true, beq_iff_eq]

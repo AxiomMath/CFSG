@@ -110,7 +110,7 @@ theorem exists_sl2_of_pow_three (hK : Nat.card K = 3)
   have hcube : ∀ X, a * a * a * X * (b * b * b) = X := fun X => by
     have h : T (T (T X)) = X := by
       have := LinearEquiv.congr_fun hT3 X
-      simpa [pow_succ, LinearEquiv.mul_apply] using this
+      simpa [pow_succ, mul_apply_eq_comp] using this
     calc a * a * a * X * (b * b * b) = T (T (T X)) := by simp only [hab, Matrix.mul_assoc]
       _ = X := h
   obtain ⟨a', b', ha', hb', hX⟩ := exists_sl2_pow_three_of_mul hK hcube
@@ -206,13 +206,13 @@ theorem eq_La_range_or_eq_swap3 (hK : Nat.card K = 3) (φ : SL(2, ZMod 3) →* (
     obtain ⟨a, b, ha, hb, hX⟩ := exists_sl2_of_pow_three hK hTuO hTu3
     have hTuab : Frame.transportEquiv (F := fr) h2 hc = lmulEquiv a * rmulEquiv b :=
       LinearEquiv.ext fun X => by
-        rw [hX X, LinearEquiv.mul_apply, rmulEquiv_apply, lmulEquiv_apply, Matrix.mul_assoc]
+        rw [hX X, mul_apply_eq_comp, rmulEquiv_apply, lmulEquiv_apply, Matrix.mul_assoc]
     have hb' : (b : Matrix (Fin 2) (Fin 2) K) * b * b = 1 := by
       have := congrArg Subtype.val hb
       rwa [Matrix.SpecialLinearGroup.coe_pow, pow_three, ← mul_assoc] at this
     have hs3 : (rmulEquiv b) ^ 3 = 1 := by
       refine LinearEquiv.ext fun X => ?_
-      rw [pow_three, LinearEquiv.mul_apply, LinearEquiv.mul_apply, rmulEquiv_apply,
+      rw [pow_three, mul_apply_eq_comp, mul_apply_eq_comp, rmulEquiv_apply,
         rmulEquiv_apply, rmulEquiv_apply]
       change X * b * b * b = X
       rw [Matrix.mul_assoc, Matrix.mul_assoc, ← Matrix.mul_assoc (b : Matrix (Fin 2) (Fin 2) K),

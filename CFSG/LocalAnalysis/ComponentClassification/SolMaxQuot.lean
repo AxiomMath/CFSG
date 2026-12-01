@@ -69,7 +69,7 @@ theorem map_centralizer_normal (x : H) [(zpowers (x ^ 2)).Normal] :
   have hle : (centralizer ({x} : Set H)).map f ≤ centralizer ({f x} : Set (H ⧸ N)) := by
     rintro _ ⟨y, hy, rfl⟩
     rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hy
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hy]
+    exact mem_centralizer_singleton_iff.mpr (hy.map f)
   have hconj : ∀ c : H, f c * f x = f x * f c → ∃ k : ℤ, c⁻¹ * x * c = x ^ k := by
     intro c hc
     have h1 : f (c⁻¹ * x * c) = f x := by

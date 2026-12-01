@@ -580,8 +580,10 @@ theorem mulAut_eq_one_of_centralizes_sylow (h : IsDoubleCoverA7 π z) (Q : Sylow
     (α : MulAut E) (hα : ∀ x ∈ (Q : Subgroup E), α x = x) : α = 1 := by
   have hcard : Nat.card (D8.comap π) = 2 ^ (Nat.card E).factorization 2 := by
     rw [QuaternionStructure.natCard_comap_eq π h.surjective D8, h.card_ker, card_D8, h.card_E,
-      Nat.factorization_def _ Nat.prime_two]
-    decide +kernel
+      Nat.factorization_def _ Nat.prime_two,
+      multiplicity_eq_of_dvd_of_not_dvd (show 2 ^ 4 ∣ 5040 by norm_num)
+        (show ¬ 2 ^ 5 ∣ 5040 by norm_num)]
+    norm_num
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let P₀ : Sylow 2 E := Sylow.ofCard (D8.comap π) hcard
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq E P₀ Q

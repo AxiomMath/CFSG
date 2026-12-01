@@ -43,7 +43,7 @@ variable {ρ N}
 
 theorem apply_conj_apply (n t : Γ) (w : V) :
     ρ (n * t * n⁻¹) (ρ n w) = ρ n (ρ t w) := by
-  simp only [map_mul, Module.End.mul_apply, Representation.inv_self_apply]
+  simp only [map_mul, mul_apply_eq_comp, Representation.inv_self_apply]
 
 theorem IsSimpleUnder.map {W : Submodule (ZMod p) V} (hW : IsSimpleUnder ρ N W) {g : Γ}
     (hg : g ∈ Subgroup.normalizer (N : Set Γ)) :
@@ -130,7 +130,7 @@ theorem quaternion_kernel_commute {T : Subgroup Γ} (hTN : T ≤ N)
     have hsz : ρ (s : Γ) z ∈ W := hW (s : Γ) (hTN s.2) z hz
     have h := hgs_fix (ρ (s : Γ) z) hsz
     have h' : ρ (n * (s : Γ) * n⁻¹) z = ρ (s : Γ) z := by
-      simpa [g, ← Module.End.mul_apply, ← map_mul, mul_assoc] using h
+      simpa [g, ← mul_apply_eq_comp, ← map_mul, mul_assoc] using h
     have h'' := apply_conj_apply (ρ := ρ) n (s : Γ) (ρ n⁻¹ z)
     rw [Representation.self_inv_apply, h'] at h''
     exact h''.symm
@@ -188,7 +188,7 @@ theorem acts_neg_one_of_quaternion_kernel {T : Subgroup Γ} (hTN : T ≤ N)
   have hA2 : ∀ w ∈ W, ρ (s : Γ) (ρ (s : Γ) w) = w := by
     intro w hw
     have h := (hker (s ^ 2)).mp (by rw [map_pow, hs]; decide) w hw
-    simpa [pow_two, map_mul, Module.End.mul_apply] using h
+    simpa [pow_two, map_mul, mul_apply_eq_comp] using h
   have hproper : ∃ w ∈ W, ρ (s : Γ) w ≠ w := by
     by_contra h
     push Not at h
@@ -218,7 +218,7 @@ theorem sumMap_apply_eq_zero_of_neg {K : Subgroup Γ} [Fintype K] {s : K} {w : V
   have h2 : (2 : ZMod p) ≠ 0 := Ring.two_ne_zero (by rwa [ZMod.ringChar_zmod_n])
   have hre : sumMap ρ K (ρ (s : Γ) w) = sumMap ρ K w := by
     simp only [sumMap, LinearMap.sum_apply]
-    simp_rw [← Module.End.mul_apply, ← map_mul]
+    simp_rw [← mul_apply_eq_comp, ← map_mul]
     exact Equiv.sum_comp (Equiv.mulRight s) (fun k : K => ρ (k : Γ) w)
   have hneg : -sumMap ρ K w = sumMap ρ K w := by
     simpa [hs, map_neg] using hre
@@ -244,7 +244,7 @@ theorem apply_sum_range_pow_apply {r : ℕ} {x : Γ} (hxr : x ^ r = 1) (u : V) :
   have h := Finset.sum_range_succ' (fun i => ρ (x ^ i) u) r
   rw [Finset.sum_range_succ, pow_zero, hxr] at h
   rw [map_sum]
-  simp_rw [← Module.End.mul_apply, ← map_mul, ← pow_succ']
+  simp_rw [← mul_apply_eq_comp, ← map_mul, ← pow_succ']
   exact (add_right_cancel h).symm
 
 @[expose]
@@ -255,15 +255,15 @@ def kernelIn (ρ : Representation (ZMod p) Γ V) (T : Subgroup Γ)
   mul_mem' := by
     rintro t s ⟨htT, htW⟩ ⟨hsT, hsW⟩
     refine ⟨T.mul_mem htT hsT, fun w hw => ?_⟩
-    rw [map_mul, Module.End.mul_apply, hsW w hw, htW w hw]
+    rw [map_mul, mul_apply_eq_comp, hsW w hw, htW w hw]
   inv_mem' := by
     rintro t ⟨htT, htW⟩
     refine ⟨T.inv_mem htT, fun w hw => ?_⟩
     calc
       ρ t⁻¹ w = ρ t⁻¹ (ρ t w) := by rw [htW w hw]
       _ = w := by
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-          Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+          one_apply_eq_self]
 
 theorem kernelIn_map_conj {T : Subgroup Γ} {W : Submodule (ZMod p) V} {g : Γ}
     (hg : g ∈ Subgroup.normalizer (T : Set Γ)) :

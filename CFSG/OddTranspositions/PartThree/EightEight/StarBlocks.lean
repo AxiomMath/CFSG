@@ -279,7 +279,7 @@ theorem mem_of_isThirdKind_of_mem (hC : HypothesisC D) (hZ : Subgroup.center G =
 theorem not_commute_of_mem_of_mem (h86 : Lemma8_6) (h87 : Theorem8_7) (hC : HypothesisC D)
     (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥) (hO4 : ¬ O4PairData G D)
     (hF : FaithfulOnBlocks hC.alpha)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {ρ : Set G} (hρ : ρ ∈ blockClass hC.alpha) {a b : G} (ha : a ∈ ρ) (hb : b ∈ ρ)
     (hab : a ≠ b) : ¬ Commute a b := by
   intro hcomm
@@ -313,7 +313,7 @@ theorem not_commute_of_mem_of_mem (h86 : Lemma8_6) (h87 : Theorem8_7) (hC : Hypo
 theorem setOf_commute_mem_conjOrbit_eq (h86 : Lemma8_6) (h87 : Theorem8_7) (hC : HypothesisC D)
     (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥) (hO4 : ¬ O4PairData G D)
     (hF : FaithfulOnBlocks hC.alpha)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} (ht : IsTriangle D x w y) {n : ℕ} (hn : Odd n)
     (hord : orderOf (x * y * w) = 2 * n) :
     {r | r ∈ conjOrbit (localGroup D ((x * y * w) ^ n)) x ∧ Commute r x} =

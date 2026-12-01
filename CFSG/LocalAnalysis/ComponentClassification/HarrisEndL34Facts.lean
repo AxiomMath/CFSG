@@ -151,7 +151,7 @@ theorem l34_outer_facts [Finite Y] (hY : Blueprint.LieModel Y .PSL 3 2 2) {τ : 
       rintro _ ⟨x, hx, rfl⟩
       rw [mem_centralizer_singleton_iff]
       have h := mem_centralizer_singleton_iff.mp (hP hx)
-      rw [hr, MulEquiv.coe_toMonoidHom, ← map_mul, ← map_mul, h]
+      exact h.map M.Φ
     have hdvd : Nat.card (P.map M.Φ.toMonoidHom) ∣ 672 := by
       rw [← card_centralizer_conj_r₂R ⟨c, hc⟩, ← hc']
       exact Subgroup.card_dvd_of_le hle

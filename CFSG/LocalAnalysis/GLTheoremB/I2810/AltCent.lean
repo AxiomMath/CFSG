@@ -76,7 +76,7 @@ theorem comm_a_mem_W {m : ℕ} {θ : ↥K →* ↥(alternatingGroup (Fin m))} {�
   have h5 : (k⁻¹ * k' : ↥K) = k⁻¹ * k' := rfl
   have h6 : ((k⁻¹ * k' : ↥K) : X) = (k : X)⁻¹ * (a * k * a⁻¹) := rfl
   rw [h6] at h4
-  have h7 := Subgroup.Normal.conj_mem inferInstance _ h4 (k : X)
+  have h7 := Subgroup.Normal.conj_mem (H := W) _ h4 (k : X)
   have h8 : ⁅(k : X), a⁆ = (k * ((k : X)⁻¹ * (a * k * a⁻¹)) * (k : X)⁻¹)⁻¹ := by
     simp only [commutatorElement_def]; group
   rw [h8]

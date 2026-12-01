@@ -212,7 +212,7 @@ theorem card_centralizer_mulEquiv_apply {K K' : Type*} [Group K] [Group K'] (e :
       Nat.card (Subgroup.centralizer ({a} : Set K)) := by
   refine (Nat.card_congr (e.toEquiv.subtypeEquiv fun x => ?_)).symm
   simp only [Subgroup.mem_centralizer_singleton_iff, MulEquiv.toEquiv_eq_coe, EquivLike.coe_coe]
-  rw [← map_mul, ← map_mul, e.injective.eq_iff]
+  exact (commute_map_iff e.injective).symm
 
 theorem card_centralizer_conj_eq (g a : G) :
     Nat.card (Subgroup.centralizer ({g * a * g⁻¹} : Set G)) =

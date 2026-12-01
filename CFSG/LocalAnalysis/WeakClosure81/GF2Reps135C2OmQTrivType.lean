@@ -28,6 +28,6 @@ theorem omq_rep_eq_one_of_isCurtisType_zero {G : Type*} [Group G] [Finite G] {B 
       (CharP.cast_eq_zero_iff k 2 (Nat.card (D.X s))).mpr (D.dvd_card_X s)]
     simp only [Pi.zero_apply, zero_smul]
   obtain ⟨β, hβ⟩ := D.iso_of_isCurtisType hσ hτ ht htτ
-  exact LinearMap.ext fun v => β.injective (by rw [hβ, Module.End.one_apply]; rfl)
+  exact LinearMap.ext fun v => β.injective (by rw [hβ, one_apply_eq_self]; rfl)
 
 end CFSG.LocalAnalysis.WeakClosure81

@@ -207,7 +207,7 @@ theorem e_bound
     (by rw [hcard]; exact Dvd.intro 21 rfl)
   refine ⟨((K.map (XC 0).subtype).map (MulAut.conj h⁻¹).toMonoidHom).map (ιM φ), ?_, ?_, ?_⟩
   · rintro _ ⟨y, ⟨y', ⟨y'', -, rfl⟩, rfl⟩, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← ιM_φ φ e, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← ιM_φ φ e, ← map_mul, ← map_mul]
     congr 1
     have hc0 : (y'' : Cz) * cR 0 = cR 0 * y'' := mem_centralizer_singleton_iff.mp y''.2
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv, Subgroup.coe_subtype]

@@ -195,7 +195,6 @@ theorem smallCfour_two_subgroup_conjugate
     ∃ u : (ResidualRing 1)ˣ, H.map (MulAut.conj u).toMonoidHom ≤ smallCfourSylow := by
   let chosen : Sylow 2 (ResidualRing 1)ˣ := Sylow.ofCard smallCfourSylow (by
     rw [smallCfourSylow_card, residual_unit_card_eq_one]
-    norm_num
     decide +kernel)
   obtain ⟨containing, hcontained⟩ := hpgroup.exists_le_sylow
   obtain ⟨u, hu⟩ := MulAction.exists_smul_eq (ResidualRing 1)ˣ containing chosen

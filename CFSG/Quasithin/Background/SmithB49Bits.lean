@@ -191,7 +191,7 @@ theorem decM_nil (e : ι ≃ Fin d) : decM e [] = 0 := by
 
 theorem decM_bone [DecidableEq ι] (e : ι ≃ Fin d) : decM e (bone d) = 1 := by
   ext p q
-  rw [decM_apply, getD_bone, ite_eq_left (e p).2, bitZ_two_pow, one_apply]
+  rw [decM_apply, getD_bone, ite_eq_left (e p).2, bitZ_two_pow, Matrix.one_apply]
   by_cases h : p = q
   · subst h
     simp

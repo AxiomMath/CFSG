@@ -190,6 +190,7 @@ theorem not_fused_of_row515 (hB1 : ConjFixStatement) (hCF23 : CFProp23Fusion)
       calc g * (u * h.a) * g⁻¹ = (g * u * g⁻¹) * (g * h.a * g⁻¹) := by group
         _ = (g * h.a * g⁻¹) * (g * u * g⁻¹) := h1
         _ = g * (h.a * u) * g⁻¹ := by group
+    show u * h.a = h.a * u
     simpa using h2
   have hB'p : IsPGroup 2 B' := h.isPGroup_B.map (MulAut.conj g⁻¹).toMonoidHom
   obtain ⟨m, hmC, hmS⟩ := exists_conjugate_le_of_sylow hSyl hB'C hB'p
@@ -214,6 +215,7 @@ theorem not_fused_of_row515 (hB1 : ConjFixStatement) (hCF23 : CFProp23Fusion)
       calc w * (k * h.a) * w⁻¹ = (w * k * w⁻¹) * (w * h.a * w⁻¹) := by group
         _ = (w * h.a * w⁻¹) * (w * k * w⁻¹) := h1
         _ = w * (h.a * k) * w⁻¹ := by group
+    show k * h.a = h.a * k
     simpa using h2
   have hKperf : Group.IsPerfect ↥h.K := by
     have := CatalogueBHeldSmallCore.pComponent_perfect 2 _ h.isPComponent_K.2

@@ -76,8 +76,7 @@ theorem mem_soGL_two_iff {a b : ZMod p} (ha : a ≠ 0) (g : GL (Fin 2) (ZMod p))
     refine ⟨?_, ?_⟩
     · ext i j
       fin_cases i <;> fin_cases j <;>
-        simp [rot, Matrix.mul_apply, Fin.sum_univ_two, Matrix.diagonal_apply,
-          Matrix.transpose_apply]
+        simp [rot, Matrix.mul_apply, Fin.sum_univ_two, Matrix.diagonal_apply]
       · linear_combination a * h
       · ring
       · ring

@@ -15,7 +15,7 @@ open scoped commutatorElement
 variable {Γ : Type} [Group Γ] [Finite Γ]
 
 private theorem exists_frattiniRep_ne_one_of_semiregular {E : Subgroup Γ} [E.Normal]
-    [Fact (Nat.Prime 2)] [IsElementaryAbelian 2 (↥E ⧸ frattini ↥E)]
+    [IsElementaryAbelian 2 (↥E ⧸ frattini ↥E)]
     (hE : IsPGroup 2 ↥E) {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {Q Q' : Subgroup Γ}
     (hQ : IsPGroup q ↥Q) (hQ'le : Q' ≤ Q) (hQ'ne : Q' ≠ ⊥)
     (hQE : Q ⊓ Subgroup.centralizer (E : Set Γ) = ⊥) :
@@ -37,7 +37,7 @@ private theorem exists_frattiniRep_ne_one_of_semiregular {E : Subgroup Γ} [E.No
   exact hQ'ne (le_bot_iff.mp hle)
 
 private theorem commute_of_semiregular_normal_two_of_fixV {E : Subgroup Γ} [E.Normal]
-    [Fact (Nat.Prime 2)] [Fact (IsPGroup 2 ↥E)]
+    [Fact (IsPGroup 2 ↥E)]
     [IsElementaryAbelian 2 (↥E ⧸ frattini ↥E)]
     {d : Γ} {r q : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hdr : orderOf d = r)
     (hq : q.Prime) (hq2 : q ≠ 2) (hqr : q ≠ r) {Q : Subgroup Γ} (hQ : IsPGroup q ↥Q)

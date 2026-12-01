@@ -31,18 +31,18 @@ private theorem orderOf_cases {q : ℕ} (hq : ¬ 5 ∣ q) :
   · exact Or.inr (Or.inl ⟨rfl, orderOf_eq_prime (by decide) (by decide)⟩)
 
 private theorem v5_of_not_dvd_25 {k : ℕ} (hk : k ≠ 0) (hk25 : ¬ 25 ∣ k) :
-    padicValNat 5 k = if 5 ∣ k then 1 else 0 := by
+    multiplicity 5 k = if 5 ∣ k then 1 else 0 := by
   split_ifs with h
-  · have h1 := one_le_padicValNat_of_dvd hk h
-    have h2 : ¬ 2 ≤ padicValNat 5 k := fun h2 =>
-      hk25 (by simpa using (padicValNat_dvd_iff_le (p := 5) (n := 2) hk).2 h2)
+  · have h1 := one_le_multiplicity_of_dvd hk h
+    have h2 : ¬ 2 ≤ multiplicity 5 k := fun h2 =>
+      hk25 (by simpa using (multiplicity_dvd_iff_le (p := 5) (n := 2) hk).2 h2)
     omega
-  · exact padicValNat.eq_zero_of_not_dvd h
+  · exact multiplicity_eq_zero_of_not_dvd h
 
 private theorem v5_pow_sub_one {q e A k : ℕ} (hq : 2 ≤ q) (h5 : ¬ 5 ∣ q)
-    (he : orderOf (q : ZMod 5) = e) (he4 : e ∣ 4) (hA : padicValNat 5 (q ^ e - 1) = A)
+    (he : orderOf (q : ZMod 5) = e) (he4 : e ∣ 4) (hA : multiplicity 5 (q ^ e - 1) = A)
     (hk : k ≠ 0) (hk25 : ¬ 25 ∣ k) :
-    padicValNat 5 (q ^ k - 1) = if e ∣ k then A + (if 5 ∣ k then 1 else 0) else 0 := by
+    multiplicity 5 (q ^ k - 1) = if e ∣ k then A + (if 5 ∣ k then 1 else 0) else 0 := by
   by_cases hek : e ∣ k
   · rw [ite_eq_left hek]
     obtain ⟨j, rfl⟩ := hek
@@ -51,35 +51,35 @@ private theorem v5_pow_sub_one {q e A k : ℕ} (hq : 2 ≤ q) (h5 : ¬ 5 ∣ q)
     have hdvd : 5 ∣ q ^ e - 1 := (five_dvd_pow_sub_one_iff (by omega)).2 (he ▸ dvd_rfl)
     have h1 : 1 < q ^ e := Nat.one_lt_pow he0 (by omega)
     have hpq : ¬ 5 ∣ q ^ e := fun h => h5 (Nat.prime_five.dvd_of_dvd_pow h)
-    have hlte := padicValNat.pow_sub_pow (p := 5) (by decide) (x := q ^ e) (y := 1) h1
+    have hlte := Nat.multiplicity_pow_sub_pow (p := 5) (by decide) (x := q ^ e) (y := 1) h1
       (by simpa using hdvd) hpq hj
     rw [one_pow, ← pow_mul] at hlte
     have he5 : ¬ 5 ∣ e := fun h => absurd (h.trans he4) (by decide)
-    rw [hlte, hA, ← v5_of_not_dvd_25 hk hk25, padicValNat.mul he0 hj,
-      padicValNat.eq_zero_of_not_dvd he5, zero_add]
+    rw [hlte, hA, ← v5_of_not_dvd_25 hk hk25, Nat.multiplicity_mul he0 hj,
+      multiplicity_eq_zero_of_not_dvd he5, zero_add]
   · rw [ite_eq_right hek]
-    exact padicValNat.eq_zero_of_not_dvd fun h =>
+    exact multiplicity_eq_zero_of_not_dvd fun h =>
       hek (he ▸ (five_dvd_pow_sub_one_iff (by omega)).1 h)
 
 private theorem exists_lte_data {q : ℕ} (hq2 : 2 ≤ q) (hq : ¬ 5 ∣ q) :
     ∃ e A, orderOf (q : ZMod 5) = e ∧
       ((q % 5 = 1 ∧ e = 1) ∨ (q % 5 = 4 ∧ e = 2) ∨ ((q % 5 = 2 ∨ q % 5 = 3) ∧ e = 4)) ∧
       1 ≤ A ∧ ∀ k, k ≠ 0 → ¬ 25 ∣ k →
-        padicValNat 5 (q ^ k - 1) = if e ∣ k then A + (if 5 ∣ k then 1 else 0) else 0 := by
+        multiplicity 5 (q ^ k - 1) = if e ∣ k then A + (if 5 ∣ k then 1 else 0) else 0 := by
   have hc := orderOf_cases hq
   have he4 : orderOf (q : ZMod 5) ∣ 4 := by
     rcases hc with ⟨-, he⟩ | ⟨-, he⟩ | ⟨-, he⟩ <;> rw [he] <;> decide
   have he0 : orderOf (q : ZMod 5) ≠ 0 := by
     rcases hc with ⟨-, he⟩ | ⟨-, he⟩ | ⟨-, he⟩ <;> rw [he] <;> decide
   have h1 : 1 < q ^ orderOf (q : ZMod 5) := Nat.one_lt_pow he0 (by omega)
-  exact ⟨_, _, rfl, hc, one_le_padicValNat_of_dvd (by omega)
+  exact ⟨_, _, rfl, hc, one_le_multiplicity_of_dvd (by omega)
     ((five_dvd_pow_sub_one_iff (by omega)).2 dvd_rfl), fun k hk hk25 =>
     v5_pow_sub_one hq2 hq rfl he4 rfl hk hk25⟩
 
 private theorem v5_pow_add_one {q B k : ℕ} (h5 : ¬ 5 ∣ q) (hq4 : q % 5 = 4)
-    (hB : padicValNat 5 (q + 1) = B) (hk : Odd k) (hk25 : ¬ 25 ∣ k) :
-    padicValNat 5 (q ^ k + 1) = B + if 5 ∣ k then 1 else 0 := by
-  have hlte := padicValNat.pow_add_pow (p := 5) (by decide) (x := q) (y := 1) (by omega) h5 hk
+    (hB : multiplicity 5 (q + 1) = B) (hk : Odd k) (hk25 : ¬ 25 ∣ k) :
+    multiplicity 5 (q ^ k + 1) = B + if 5 ∣ k then 1 else 0 := by
+  have hlte := Nat.multiplicity_pow_add_pow (p := 5) (by decide) (x := q) (y := 1) (by omega) h5 hk
   rw [one_pow] at hlte
   rw [hlte, hB, v5_of_not_dvd_25 hk.pos.ne' hk25]
 
@@ -90,8 +90,8 @@ private theorem not_five_dvd_pow_add_one {q k : ℕ} (hq : q % 5 = 1 ∨ q % 5 =
   rcases hq with h | h | h <;> rcases hk with rfl | rfl <;> rw [h] <;> decide
 
 private theorem v5_div {N g : ℕ} (hg : g ∣ N) (hg5 : ¬ 5 ∣ g) :
-    padicValNat 5 (N / g) = padicValNat 5 N := by
-  rw [padicValNat.div_of_dvd hg, padicValNat.eq_zero_of_not_dvd hg5, Nat.sub_zero]
+    multiplicity 5 (N / g) = multiplicity 5 N := by
+  rw [Nat.multiplicity_div_of_dvd hg, multiplicity_eq_zero_of_not_dvd hg5, Nat.sub_zero]
 
 private theorem pow_sub_one_pos {q k : ℕ} (hq : 2 ≤ q) (hk : k ≠ 0) : 0 < q ^ k - 1 :=
   Nat.sub_pos_of_lt (Nat.one_lt_pow hk (by omega))
@@ -112,8 +112,8 @@ theorem factorization_ordE6_ne_five {q : ℕ} (hq : ¬ 5 ∣ q) : (ordE6 q).fact
   have h6 := pow_sub_one_pos hq2 (k := 6) (by norm_num)
   have h5 := pow_sub_one_pos hq2 (k := 5) (by norm_num)
   have h2 := pow_sub_one_pos hq2 (k := 2) (by norm_num)
-  simp (disch := positivity) only [padicValNat.mul]
-  rw [padicValNat.pow, padicValNat.eq_zero_of_not_dvd hq, mul_zero, zero_add]
+  simp (disch := positivity) only [Nat.multiplicity_mul]
+  rw [Nat.multiplicity_pow, multiplicity_eq_zero_of_not_dvd hq, mul_zero, zero_add]
   obtain ⟨e, A, -, he, hA, hv⟩ := exists_lte_data hq2 hq
   simp (disch := decide) only [hv]
   rcases he with ⟨-, rfl⟩ | ⟨-, rfl⟩ | ⟨-, rfl⟩ <;> simp only [Nat.reduceDvd, ↓reduceIte] <;>
@@ -136,8 +136,8 @@ theorem factorization_ordE7_ne_five {q : ℕ} (hq : ¬ 5 ∣ q) : (ordE7 q).fact
   have h8 := pow_sub_one_pos hq2 (k := 8) (by norm_num)
   have h6 := pow_sub_one_pos hq2 (k := 6) (by norm_num)
   have h2 := pow_sub_one_pos hq2 (k := 2) (by norm_num)
-  simp (disch := positivity) only [padicValNat.mul]
-  rw [padicValNat.pow, padicValNat.eq_zero_of_not_dvd hq, mul_zero, zero_add]
+  simp (disch := positivity) only [Nat.multiplicity_mul]
+  rw [Nat.multiplicity_pow, multiplicity_eq_zero_of_not_dvd hq, mul_zero, zero_add]
   obtain ⟨e, A, -, he, hA, hv⟩ := exists_lte_data hq2 hq
   simp (disch := decide) only [hv]
   rcases he with ⟨-, rfl⟩ | ⟨-, rfl⟩ | ⟨-, rfl⟩ <;> simp only [Nat.reduceDvd, ↓reduceIte] <;>
@@ -160,25 +160,25 @@ theorem factorization_ordTwistedE6_ne_five {q : ℕ} (hq : ¬ 5 ∣ q) :
   have h8 := pow_sub_one_pos hq2 (k := 8) (by norm_num)
   have h6 := pow_sub_one_pos hq2 (k := 6) (by norm_num)
   have h2 := pow_sub_one_pos hq2 (k := 2) (by norm_num)
-  simp (disch := positivity) only [padicValNat.mul]
-  rw [padicValNat.pow, padicValNat.eq_zero_of_not_dvd hq, mul_zero, zero_add]
+  simp (disch := positivity) only [Nat.multiplicity_mul]
+  rw [Nat.multiplicity_pow, multiplicity_eq_zero_of_not_dvd hq, mul_zero, zero_add]
   obtain ⟨e, A, -, he, hA, hv⟩ := exists_lte_data hq2 hq
   simp (disch := decide) only [hv]
   rcases he with ⟨h1, rfl⟩ | ⟨h4, rfl⟩ | ⟨h23, rfl⟩
-  · rw [padicValNat.eq_zero_of_not_dvd (not_five_dvd_pow_add_one (Or.inl h1) (Or.inr rfl)),
-      padicValNat.eq_zero_of_not_dvd (not_five_dvd_pow_add_one (Or.inl h1) (Or.inl rfl))]
+  · rw [multiplicity_eq_zero_of_not_dvd (not_five_dvd_pow_add_one (Or.inl h1) (Or.inr rfl)),
+      multiplicity_eq_zero_of_not_dvd (not_five_dvd_pow_add_one (Or.inl h1) (Or.inl rfl))]
     simp only [Nat.reduceDvd, ↓reduceIte]
     omega
-  · obtain ⟨B, hB⟩ : ∃ B, padicValNat 5 (q + 1) = B := ⟨_, rfl⟩
+  · obtain ⟨B, hB⟩ : ∃ B, multiplicity 5 (q + 1) = B := ⟨_, rfl⟩
     have hB1 : 1 ≤ B := by
       rw [← hB]
-      exact one_le_padicValNat_of_dvd (by omega) (by omega)
+      exact one_le_multiplicity_of_dvd (by omega) (by omega)
     rw [v5_pow_add_one (k := 9) hq h4 hB (by decide) (by decide),
       v5_pow_add_one (k := 5) hq h4 hB (by decide) (by decide)]
     simp only [Nat.reduceDvd, ↓reduceIte]
     omega
-  · rw [padicValNat.eq_zero_of_not_dvd (not_five_dvd_pow_add_one (Or.inr h23) (Or.inr rfl)),
-      padicValNat.eq_zero_of_not_dvd (not_five_dvd_pow_add_one (Or.inr h23) (Or.inl rfl))]
+  · rw [multiplicity_eq_zero_of_not_dvd (not_five_dvd_pow_add_one (Or.inr h23) (Or.inr rfl)),
+      multiplicity_eq_zero_of_not_dvd (not_five_dvd_pow_add_one (Or.inr h23) (Or.inl rfl))]
     simp only [Nat.reduceDvd, ↓reduceIte]
     omega
 
@@ -196,8 +196,8 @@ theorem orderOf_eq_four_of_factorization_ordE8 {q : ℕ} (hq : ¬ 5 ∣ q)
   have h12 := pow_sub_one_pos hq2 (k := 12) (by norm_num)
   have h8 := pow_sub_one_pos hq2 (k := 8) (by norm_num)
   have h2 := pow_sub_one_pos hq2 (k := 2) (by norm_num)
-  simp (disch := positivity) only [padicValNat.mul] at h
-  rw [padicValNat.pow, padicValNat.eq_zero_of_not_dvd hq, mul_zero, zero_add] at h
+  simp (disch := positivity) only [Nat.multiplicity_mul] at h
+  rw [Nat.multiplicity_pow, multiplicity_eq_zero_of_not_dvd hq, mul_zero, zero_add] at h
   obtain ⟨e, A, hord, he, hA, hv⟩ := exists_lte_data hq2 hq
   simp (disch := decide) only [hv] at h
   rcases he with ⟨-, rfl⟩ | ⟨-, rfl⟩ | ⟨-, rfl⟩

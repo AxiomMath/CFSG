@@ -141,7 +141,7 @@ theorem coeff_eq_zero_of_eval_eq {N : ℕ} (hN : N < Nat.card F) (c : ℕ → L)
   have hP0 : P = 0 := Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero P
     (algebraMap F L).injective hPeval hdeg
   intro i hi1 hiN
-  have h2 := congrArg (fun Q => Polynomial.coeff Q i) hP0
+  have h2 := congrArg (fun Q => AddMonoidAlgebra.coeff Q i) hP0
   simp only [hP, Polynomial.coeff_sub, Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul_X_pow,
     Polynomial.coeff_C, Polynomial.coeff_zero] at h2
   have hi0 : i ≠ 0 := by omega

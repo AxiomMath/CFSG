@@ -62,7 +62,7 @@ theorem exists_plane_fixing_vector (hn : 1 ≤ n) (h3 : (3 : F) ≠ 0)
     simp [hU₁, LinearMap.mem_ker, sub_eq_zero]
   have hU₁D : ∀ e ∈ D, ∀ w ∈ U₁, ρ e w ∈ U₁ := fun e he w hw => by
     rw [hmemU₁] at hw ⊢
-    rw [← Module.End.mul_apply, ← hmul, hcomm z₁ hz₁D e he, hmul, Module.End.mul_apply, hw]
+    rw [← mul_apply_eq_comp, ← hmul, hcomm z₁ hz₁D e he, hmul, mul_apply_eq_comp, hw]
   have hU₁0 : U₁ ≠ ⊥ := fun h => hv0 (by
     have : v ∈ U₁ := (hmemU₁ v).2 hz₁v
     rw [h] at this
@@ -106,11 +106,11 @@ theorem exists_plane_fixing_vector (hn : 1 ≤ n) (h3 : (3 : F) ≠ 0)
   let S : Subgroup (SpecialLinearGroup (Fin n) F) :=
     { carrier := {x | x ∈ D ∧ ρ x u = u}
       mul_mem' := fun {a b} ha hb => ⟨D.mul_mem ha.1 hb.1, by
-        rw [hmul, Module.End.mul_apply, hb.2, ha.2]⟩
+        rw [hmul, mul_apply_eq_comp, hb.2, ha.2]⟩
       one_mem' := ⟨D.one_mem, by rw [hone]; rfl⟩
       inv_mem' := fun {a} ha => ⟨D.inv_mem ha.1, by
         conv_lhs => rw [← ha.2]
-        rw [← Module.End.mul_apply, ← hmul, inv_mul_cancel, hone]
+        rw [← mul_apply_eq_comp, ← hmul, inv_mul_cancel, hone]
         rfl⟩ }
   have hSD : S ≤ D := fun x hx => hx.1
   have hz₁S : z₁ ∈ S := ⟨hz₁D, hz₁u⟩

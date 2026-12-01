@@ -19,7 +19,7 @@ open scoped Pointwise
 
 theorem isCyclic_of_isPGroup_matrixProjectiveDerived {K : Type} [Field K] [Finite K] {d : ℕ}
     (Q : QuadraticForm K (Fin d → K)) (hQ : Q ≠ 0)
-    (hab : Nat.card (Abelianization (matrixIsometries Q)) ≤ 4)
+    (hab : Nat.card (Group.Abelianization (matrixIsometries Q)) ≤ 4)
     (hidx : (matrixProjectiveImage Q).index ≤ 3) {p : ℕ} (hp : p.Prime) (hp3 : 3 < p)
     (hpP : ¬ p ∣ Nat.card (matrixProjectiveDerived Q))
     {A : Subgroup (MulAut (matrixProjectiveDerived Q))} (hA : IsPGroup p A) : IsCyclic A := by
@@ -50,7 +50,7 @@ theorem isCyclic_of_isPGroup_matrixProjectiveDerived {K : Type} [Field K] [Finit
     rw [inner_eq_map_commutator Q]
     exact Subgroup.map_le_range _ _
   have hOD := isometryConjugationHom_range_le Q
-  have hA0 : 0 < Nat.card (Abelianization (matrixIsometries Q)) := Nat.card_pos
+  have hA0 : 0 < Nat.card (Group.Abelianization (matrixIsometries Q)) := Nat.card_pos
   have hsq : (powMonoidHom 2 : Kˣ →* Kˣ).range.index ≤ 2 := by
     rw [IsCyclic.index_powMonoidHom_range, Nat.card_units]
     exact Nat.gcd_le_right _ two_pos
@@ -76,7 +76,7 @@ theorem isCyclic_of_isPGroup_matrixProjectiveDerived {K : Type} [Field K] [Finit
 theorem card_abelianization_le_four_of_bound {K : Type} [Field K] {ι : Type} [Fintype ι]
     [DecidableEq ι] {d ℓ : ℕ} (e : ι ≃ Fin d) (Q₀ : QuadraticForm K (ι → K))
     (hab : IsometryAbelianizationBound ℓ Q₀) :
-    Nat.card (Abelianization (matrixIsometries (reindexQuadraticForm e Q₀))) ≤ 4 := by
+    Nat.card (Group.Abelianization (matrixIsometries (reindexQuadraticForm e Q₀))) ≤ 4 := by
   rw [card_abelianization_matrixIsometries_reindex]
   rcases eq_or_ne ℓ 2 with h2 | h2
   · exact (hab.2.2 h2).trans (by norm_num)

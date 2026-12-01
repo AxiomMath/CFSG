@@ -270,14 +270,14 @@ noncomputable def rhoOf {E : Type} [Field E] [Module E V] (C : Subgroup (GLV V))
            apply Submodule.linearMap_qext
            apply LinearMap.ext
            intro y
-           simp only [LinearMap.comp_apply, Submodule.mkQ_apply, Module.End.one_apply]
+           simp only [LinearMap.comp_apply, Submodule.mkQ_apply, one_apply_eq_self]
            rw [indEnd_mk]
            rfl
          map_mul' := fun c c' => by
            apply Submodule.linearMap_qext
            apply LinearMap.ext
            intro y
-           simp only [LinearMap.comp_apply, Submodule.mkQ_apply, Module.End.mul_apply]
+           simp only [LinearMap.comp_apply, Submodule.mkQ_apply, mul_apply_eq_comp]
            rw [indEnd_mk, indEnd_mk, indEnd_mk]
            rfl } : ↥C →* Module.End E (Mq E B v₁)))
 
@@ -421,10 +421,10 @@ theorem exists_xbar_commuting [Finite V] (hyp : G111Hyp B Γ v₁ W X X₀) {H :
     have hinv : x₀⁻¹ = x₀ := inv_eq_of_mul_eq_one_right hx₀sq
     have hzy : (x₀ * (p : GLV V) * x₀⁻¹ * (p : GLV V)⁻¹) ((p : GLV V) (x₀ (y : V))) =
         x₀ ((p : GLV V) y) := by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp]
       have h3 : (p : GLV V)⁻¹ ((p : GLV V) (x₀ (y : V))) = x₀ y := by
         have := glv_inv_mul_apply (p : GLV V) (x₀ (y : V))
-        rwa [LinearEquiv.mul_apply] at this
+        rwa [mul_apply_eq_comp] at this
       rw [h3, hinv, hx₀inv]
     rw [hzy] at hc
     refine mem_Nsp.2 ⟨-c, ?_⟩

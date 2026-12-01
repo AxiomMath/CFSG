@@ -54,20 +54,20 @@ theorem ActsTv.apply_apply {γ : Γ} {c : V} {μ : Dual (ZMod 2) V} (h : ActsTv 
 theorem ActsTv.inv_apply {γ : Γ} {c : V} {μ : Dual (ZMod 2) V} (h : ActsTv ρ γ c μ)
     (hc : μ c = 0) (x : V) : ρ γ⁻¹ x = ρ γ x := by
   apply (ρ γ).injective
-  rw [h.apply_apply hc, ← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+  rw [h.apply_apply hc, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
   rfl
 
 theorem ActsTv.mul {γ₁ γ₂ : Γ} {c : V} {μ₁ μ₂ : Dual (ZMod 2) V} (h₁ : ActsTv ρ γ₁ c μ₁)
     (h₂ : ActsTv ρ γ₂ c μ₂) (hc : μ₁ c = 0) : ActsTv ρ (γ₁ * γ₂) c (μ₁ + μ₂) := by
   intro x
-  rw [map_mul, LinearEquiv.mul_apply, h₂ x, h₁, map_add, map_smul, hc, smul_zero, add_zero,
+  rw [map_mul, mul_apply_eq_comp, h₂ x, h₁, map_add, map_smul, hc, smul_zero, add_zero,
     LinearMap.add_apply, add_smul]
   abel
 
 theorem ActsTv.mul_same {γ₁ γ₂ : Γ} {c₁ c₂ : V} {μ : Dual (ZMod 2) V} (h₁ : ActsTv ρ γ₁ c₁ μ)
     (h₂ : ActsTv ρ γ₂ c₂ μ) (hc : μ c₂ = 0) : ActsTv ρ (γ₁ * γ₂) (c₁ + c₂) μ := by
   intro x
-  rw [map_mul, LinearEquiv.mul_apply, h₂ x, h₁, map_add, map_smul, hc, smul_zero, add_zero,
+  rw [map_mul, mul_apply_eq_comp, h₂ x, h₁, map_add, map_smul, hc, smul_zero, add_zero,
     smul_add]
   abel
 
@@ -75,7 +75,7 @@ theorem ActsTv.conj {γ δ : Γ} {c d : V} {μ φ : Dual (ZMod 2) V} (hγ : Acts
     (hd : φ d = 0) (hδ : ActsTv ρ δ c μ) :
     ActsTv ρ (γ * δ * γ⁻¹) (c + φ c • d) (μ + μ d • φ) := by
   intro x
-  rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hγ.inv_apply hd, hδ,
+  rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hγ.inv_apply hd, hδ,
     map_add, map_smul, hγ.apply_apply hd, hγ c, hγ x, map_add, map_smul, LinearMap.add_apply,
     LinearMap.smul_apply, smul_eq_mul, mul_comm (φ x), smul_eq_mul]
 
@@ -187,9 +187,9 @@ theorem exists_actsTv_ne_zero [FiniteDimensional (ZMod 2) V] (h3 : 3 ≤ finrank
   have hεx : ∀ x, ρ (δ₀ * (γ * δ₀⁻¹ * γ⁻¹)) x =
       x + l x • v + l (ρ δ₀⁻¹ (ρ γ x)) • ρ δ₀ v := by
     intro x
-    rw [map_mul, map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-      LinearEquiv.mul_apply, hγ.inv_apply hlv', hγ (ρ δ₀⁻¹ (ρ γ x)), map_add, map_smul,
-      ← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one, hγ x]
+    rw [map_mul, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+      mul_apply_eq_comp, hγ.inv_apply hlv', hγ (ρ δ₀⁻¹ (ρ γ x)), map_add, map_smul,
+      ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, hγ x]
     rfl
   obtain ⟨ε, hεe⟩ : ∃ ε, ε = δ₀ * (γ * δ₀⁻¹ * γ⁻¹) := ⟨_, rfl⟩
   rw [← hεe] at hε hεx
@@ -240,7 +240,7 @@ theorem exists_actsTv_ne_zero [FiniteDimensional (ZMod 2) V] (h3 : 3 ≤ finrank
   obtain ⟨γ₂, hγ₂⟩ := hT u ν hνu
   have hε₂ : ε * (γ₂ * ε⁻¹ * γ₂⁻¹) ∈ Δ := mul_mem hε (hΔ.conj_mem _ (inv_mem hε) γ₂)
   have hεε : ∀ y, ρ ε (ρ ε⁻¹ y) = y := fun y => by
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     rfl
   have hνεi : ∀ y, ν (ρ ε⁻¹ y) = ν y := by
     intro y
@@ -249,7 +249,7 @@ theorem exists_actsTv_ne_zero [FiniteDimensional (ZMod 2) V] (h3 : 3 ≤ finrank
   have hε₂x : ActsTv ρ (ε * (γ₂ * ε⁻¹ * γ₂⁻¹)) (u + ρ ε u) ν := by
     intro x
     have e1 : ρ (ε * (γ₂ * ε⁻¹ * γ₂⁻¹)) x = ρ ε (ρ γ₂ (ρ ε⁻¹ (ρ γ₂⁻¹ x))) := by
-      simp only [map_mul, LinearEquiv.mul_apply]
+      simp only [map_mul, mul_apply_eq_comp]
     rw [e1, hγ₂.inv_apply hνu, hγ₂ (ρ ε⁻¹ _), map_add, map_smul, hεε, hνεi, hγ₂ x, map_add,
       map_smul, hνu, smul_zero, add_zero, smul_add, add_assoc]
   have hνc : ν (u + ρ ε u) = 0 := by rw [map_add, hνε, hνu, add_zero]

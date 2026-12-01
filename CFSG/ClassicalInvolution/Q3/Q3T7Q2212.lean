@@ -300,8 +300,8 @@ theorem z_mem_layer
     (Q3T8.Asc77.T7H.isUniqueInvolution_exactCore hΩ hcpg hK₃Ω h.hzK₃).mem
   exact Q3T8.Asc77.ExactLayer.exactCore_le_exactLayer hK₃Ω hzc₃
 
-theorem layer_hall [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3] (hR1 :
-    Q3T8.Asc77.S16.Z2NoD8) (h : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u₃)
+theorem layer_hall (hM11 : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3)
+    (hR1 : Q3T8.Asc77.S16.Z2NoD8) (h : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u₃)
     (hV3 : ∀ M ∈ twinSet Ω K, M = K ∨ M = K' ∨ M = K₃)
     (hAall : ∀ M ∈ Ω, ∀ J ∈ omegaStarNbr Ω M,
       ∃ w, IsUniqueInvolution M w ∧ IsUniqueInvolution J w) :
@@ -430,8 +430,8 @@ theorem layer_hall [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverte
         refine Subtype.ext ?_
         show (j₁ * j₂) * u₂ * (j₁ * j₂)⁻¹ = u₂⁻¹
         exact d.v_inv_u₂
-      exact Q3T8.Asc77.S16.false_of_t6_section hR1 hBelow hlt htrans htop hDE hstar ι hι (π g₂) (π
-          gv)
+      exact Q3T8.Asc77.S16.false_of_t6_section hM11 hR1 hBelow hlt htrans htop hDE hstar ι hι
+        (π g₂) (π gv)
         (hnorm g₂) (hnorm gv) hA3 hzA3 haA hvA ha2 hv2 hav
 end Hall
 end S16
@@ -455,8 +455,8 @@ set_option linter.unusedSectionVars false
 section Main
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {c : G}
 
-theorem layer_gen_psu [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.C22G.PsuLayerApi3] (hΩ :
-    Q3T7M.HM Ω)
+theorem layer_gen_psu (hapi : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.C22G.PsuLayerApi3)
+    (hΩ : Q3T7M.HM Ω)
     (hc2 : c * c = 1) (hLay : Q3T8.Asc77.LayerOrthType Ω c 6 false)
     {K K' L L' : Subgroup G} {z t b b' y : G}
     (hK : K ∈ Q3T8.Asc77.ExactLayer.tqMembers Ω c) (hK' : K' ∈ Q3T8.Asc77.ExactLayer.tqMembers Ω c)
@@ -611,7 +611,7 @@ theorem layer_gen_psu [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.C22G.PsuLayer
   have hnc₂ : ¬ Commutes (Q3T8.Asc77.T7H.exactImg Ω c K) (Q3T8.Asc77.T7H.exactImg Ω c L') := fun h
       =>
     hBn' (MuTab.mem_omegaNbr_of_commutes hB' hBB h)
-  have hsup := Q3T8.Asc77.C22G.PSULayer.sup_eq_of_chain3 (Fact.out : Q3T8.Asc77.C22G.PsuLayerApi3)
+  have hsup := Q3T8.Asc77.C22G.PSULayer.sup_eq_of_chain3 hapi.out
       P hRK hRL hRL' hKR hKR' hLR hL'R hzA htB htB'
     (Q3T8.Asc77.T7H.mem_exactImg hb hbE) (Q3T8.Asc77.T7H.mem_exactImg hb' hb'E) ob₁ hcomm hcomm'
         (by rw [hgen]; trivial)
@@ -759,13 +759,13 @@ theorem zStar_of_hall
       simpa only [map_mul, map_inv] using h1
     exact commutatorElement_eq_one_iff_mul_comm.mp h1'
 
-theorem layer_zStar [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3] (hR1 :
-    Q3T8.Asc77.S16.Z2NoD8) (h : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u₃)
+theorem layer_zStar (hM11 : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3)
+    (hR1 : Q3T8.Asc77.S16.Z2NoD8) (h : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u₃)
     (hV3 : ∀ M ∈ twinSet Ω K, M = K ∨ M = K' ∨ M = K₃)
     (hAall : ∀ M ∈ Ω, ∀ J ∈ omegaStarNbr Ω M,
       ∃ w, IsUniqueInvolution M w ∧ IsUniqueInvolution J w) :
     z ∈ zStarOf (Subgroup.centralizer ({u₁ * u₂} : Set G)) :=
-  Q3T8.Asc77.S16.zStar_of_hall h (Q3T8.Asc77.S16.layer_hall hR1 h hV3 hAall)
+  Q3T8.Asc77.S16.zStar_of_hall h (Q3T8.Asc77.S16.layer_hall hM11 hR1 h hV3 hAall)
 end ZStar
 end S16
 end Asc77

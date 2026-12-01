@@ -532,11 +532,12 @@ theorem card_le_four_of_full_conj {J : Subgroup G} (hst : IsStandardSubgroup J)
     · rintro ⟨hxJ, hxu⟩
       refine ⟨⟨x, hxJ⟩, ?_, rfl⟩
       exact Subgroup.mem_centralizer_singleton_iff.mpr
-        (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hxu))
+        (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hxu).eq)
     · rintro ⟨y, hy, rfl⟩
       refine ⟨y.2, ?_⟩
       exact Subgroup.mem_centralizer_singleton_iff.mpr (by
-        simpa using congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hy))
+        have hy' : Commute y uJ := Subgroup.mem_centralizer_singleton_iff.mp hy
+        exact congrArg Subtype.val hy'.eq)
   have hCJu_normQ0 : CJu ≤ Subgroup.normalizer (Q0 : Set G) := by
     intro x hx
     obtain ⟨hxJ, hxu⟩ := Subgroup.mem_inf.mp hx

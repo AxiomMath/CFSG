@@ -64,7 +64,7 @@ theorem exists_threeA_layer_linear {K : Type} [Field K] [Finite K] {ℓ f : ℕ}
       (tup ζ gT) ha hord vT hv x hx
 
 set_option maxHeartbeats 400000 in
-theorem exists_threeA_layer_unitary {K : Type} [Field K] [Finite K] {n : ℕ} [Fact (Nat.Prime 2)]
+theorem exists_threeA_layer_unitary {K : Type} [Field K] [Finite K] {n : ℕ}
     (hn1 : 1 ≤ n) (hq1 : 2 ^ n % 3 = 2) (hq2 : 2 < 2 ^ n)
     (hK : Nat.card K = (2 ^ n) ^ 3)
     {σ : K ≃+* K} (hσ : ∀ c, σ c = c ^ (2 ^ n)) [CharP (AlgebraicClosure K) 2]

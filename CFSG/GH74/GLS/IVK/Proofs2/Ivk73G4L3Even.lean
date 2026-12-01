@@ -216,7 +216,7 @@ theorem Ivk73Cfg.false_of_L3even
     rw [h2, hcg, Matrix.scalar_apply, ← smul_one_eq_diagonal, Matrix.mul_smul, Matrix.mul_one]
   have hGσ : ((SpecialLinearGroup.map σ.toRingHom g : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) =
       (g : Matrix (Fin 3) (Fin 3) F).map (fun a => a ^ (p ^ (f / 2))) := by
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe]
     congr 1
     funext a
     exact hσ a

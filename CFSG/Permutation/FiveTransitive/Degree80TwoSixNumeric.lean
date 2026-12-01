@@ -26,9 +26,8 @@ private theorem geometry (a b c d e f : ℕ)
     have hd : d ≤ 2 := by omega
     have hc : c ≤ 4 := by omega
     interval_cases e <;> interval_cases d <;> interval_cases c <;> try omega
-    all_goals
-      have hb : b ≤ 9 := by omega
-      interval_cases b <;> omega
+    have hb : b ≤ 9 := by omega
+    interval_cases b <;> omega
   · subst c; subst d; subst e; subst f
     have hb18 : b ≤ 18 := by omega
     interval_cases b <;> omega

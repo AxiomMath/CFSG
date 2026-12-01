@@ -90,7 +90,7 @@ theorem rank_bound_of_setting (hp2 : p ≠ 2) (hP : IsPGroup p P) (hP1 : P ≠ �
       omega
     · obtain ⟨v, hv⟩ := exists_ne (0 : Fin n → ZMod p)
       have h3 := LinearMap.congr_fun h1 v
-      simp only [Module.End.one_apply, LinearMap.neg_apply] at h3
+      simp only [one_apply_eq_self, LinearMap.neg_apply] at h3
       have h4 : (2 : ZMod p) • v = 0 := by
         rw [two_smul]
         nth_rewrite 1 [h3]

@@ -100,7 +100,7 @@ theorem glaPPrimeCore_quotient_eq_bot_of_le_center {Y : Type*} [Group Y] [Finite
     constructor
     intro n hn g
     obtain ⟨t, ht, rfl⟩ := Subgroup.mem_map.mp hn
-    have hconjR : g * (t : Y) * g⁻¹ ∈ R := Subgroup.Normal.conj_mem hRn (t : Y) t.2 g
+    have hconjR : g * (t : Y) * g⁻¹ ∈ R := hRn.conj_mem (t : Y) t.2 g
     obtain ⟨x, hx⟩ : ∃ x : R, (x : Y) = g * (t : Y) * g⁻¹ := ⟨⟨_, hconjR⟩, rfl⟩
     have hsemi : SemiconjBy g (t : Y) (x : Y) := by
       show g * (t : Y) = (x : Y) * g

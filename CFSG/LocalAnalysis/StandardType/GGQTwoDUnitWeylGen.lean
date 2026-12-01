@@ -88,7 +88,7 @@ theorem ggQTwoDUnit_dSign_eq_comm {m : ℕ} {a b k : Fin m} (hab : a ≠ b) (hka
     dSign m a k = dPerm m (Equiv.swap a k) *
       (dSign m a b * dPerm m (Equiv.swap a k) * dSign m a b) := by
   refine (dBasis m).ext' fun j => ?_
-  simp only [LinearEquiv.mul_apply, dSign_apply, map_smul, dPerm_apply, smul_smul,
+  simp only [mul_apply_eq_comp, dSign_apply, map_smul, dPerm_apply, smul_smul,
     Equiv.swap_apply_self]
   have hcoeff : (if j = a ∨ j = k then (-1 : ZMod 3) else 1)
       = (if j = a ∨ j = b then (-1 : ZMod 3) else 1)

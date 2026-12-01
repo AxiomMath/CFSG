@@ -242,7 +242,7 @@ theorem abelian_338 {q : ℕ} (hq : q.Prime) (hq3 : q ≠ 3) {V X₁ X₂ : Subg
   have hcyc : ∀ X : Subgroup G, Nat.card X = 3 → ∃ x, X = zpowers x := by
     intro X hX3
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-    obtain ⟨x, hx⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top X).1 (isCyclic_of_prime_card hX3)
+    obtain ⟨x, hx⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq X).1 (isCyclic_of_prime_card hX3)
     exact ⟨x, hx.symm⟩
   obtain ⟨x₁, hx₁⟩ := hcyc X₁ hX₁
   obtain ⟨x₂, hx₂⟩ := hcyc X₂ hX₂

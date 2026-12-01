@@ -52,7 +52,7 @@ theorem fixed_mod_or_commSpace_le [FiniteDimensional (ZMod 2) V] {d : V ≃ₗ[Z
       · rw [h1, Submodule.finrank_sup_span_singleton hu₁R]
     have hcM : c (d u₁ - u₁) ∈ M := by
       refine ⟨c u₁, hcU u₁ hu₁, ?_⟩
-      rw [hγa, map_sub, ← LinearEquiv.mul_apply, ← hcd, LinearEquiv.mul_apply]
+      rw [hγa, map_sub, ← mul_apply_eq_comp, ← hcd, mul_apply_eq_comp]
     have hmem : c (d u₁ - u₁) ∈ R ⊔ span (ZMod 2) {d u₁ - u₁} := hspan ▸ mem_sup_left hcM
     obtain ⟨r, hr, w, hw, hrw⟩ := mem_sup.mp hmem
     obtain ⟨a, rfl⟩ := mem_span_singleton.mp hw
@@ -82,7 +82,7 @@ variable [FiniteDimensional (ZMod 2) V] {Y X : Subgroup (V ≃ₗ[ZMod 2] V)}
   {f : LinearMap.BilinForm (ZMod 2) V}
 
 theorem exists_regular_of_oneFactor (hf : f.Nondegenerate) (hr : f.IsRefl)
-    (hY : Y ≤ TauCeti.BilinForm.isometryGroup f) (hO2 : S12NoNormalTwo Y)
+    (hY : Y ≤ LinearMap.BilinForm.isometryGroup f) (hO2 : S12NoNormalTwo Y)
     (hfix : ∀ v, (∀ y ∈ Y, y v = v) → v = 0) (hXY : X ≤ Y)
     (hXn : Y ≤ Subgroup.normalizer (X : Set (V ≃ₗ[ZMod 2] V)))
     (h2 : ∀ y ∈ Y, ∃ k : ℕ, ∃ x ∈ X, ∃ c ∈ Y, (∀ x' ∈ X, c * x' = x' * c) ∧ y ^ 2 ^ k = x * c)
@@ -93,7 +93,7 @@ theorem exists_regular_of_oneFactor (hf : f.Nondegenerate) (hr : f.IsRefl)
     ∃ W : Submodule (ZMod 2) V, IsInv Y W ∧ W ≠ ⊥ ∧ W ≠ ⊤ ∧ rad f W = ⊥ ∧ stab X ⊤ ≤ W := by
   classical
   have := finite_linearEquiv (V := V)
-  have hXle : X ≤ TauCeti.BilinForm.isometryGroup f := hXY.trans hY
+  have hXle : X ≤ LinearMap.BilinForm.isometryGroup f := hXY.trans hY
   have hconj : ∀ y ∈ Y, ∀ x ∈ X, y * x * y⁻¹ ∈ X := fun y hy x hx =>
     (Subgroup.mem_normalizer_iff.mp (hXn hy) x).mp hx
   set U := stab X ⊤ with hUdef
@@ -168,7 +168,7 @@ theorem exists_regular_of_oneFactor (hf : f.Nondegenerate) (hr : f.IsRefl)
       rw [hmemFc] at hv ⊢
       refine ⟨hUX x hx v hv.1, ?_⟩
       have h : c (x v) - x v = x (c v - v) := by
-        rw [map_sub, ← LinearEquiv.mul_apply, hcX x hx, LinearEquiv.mul_apply]
+        rw [map_sub, ← mul_apply_eq_comp, hcX x hx, mul_apply_eq_comp]
       rw [h]
       exact hRX x hx _ hv.2
     have hRFc : rad f U ≤ Fc := fun r hr =>
@@ -184,7 +184,7 @@ theorem exists_regular_of_oneFactor (hf : f.Nondegenerate) (hr : f.IsRefl)
     have hγa : ∀ v, γ v = c v - v := fun v => by simp [hγdef]
     have hγ : ∀ x ∈ X, ∀ v, γ (x v) = x (γ v) := by
       intro x hx v
-      rw [hγa, hγa, map_sub, ← LinearEquiv.mul_apply, hcX x hx, LinearEquiv.mul_apply]
+      rw [hγa, hγa, map_sub, ← mul_apply_eq_comp, hcX x hx, mul_apply_eq_comp]
     have hmap : U.map γ ≤ rad f U := map_le_iff_le_comap.mpr fun u hu => by
       rw [mem_comap, hγa]
       exact hCU c hcY hcX u hu
@@ -208,10 +208,10 @@ theorem exists_regular_of_oneFactor (hf : f.Nondegenerate) (hr : f.IsRefl)
       intro m
       induction m with
       | zero => rfl
-      | succ m ih => rw [pow_succ', LinearEquiv.mul_apply, ih, hC c hcY hcX s hs]
+      | succ m ih => rw [pow_succ', mul_apply_eq_comp, ih, hC c hcY hcX s hs]
     have hxs := hj s hs
     rw [mem_bot, sub_eq_zero] at hxs
-    rw [pow_add, pow_mul, hyk, hcomm.mul_pow, LinearEquiv.mul_apply, hcs, hxs]
+    rw [pow_add, pow_mul, hyk, hcomm.mul_pow, mul_apply_eq_comp, hcs, hxs]
   by_cases hC : ∀ c ∈ Y, (∀ x ∈ X, c * x = x * c) → c = 1
   · refine ⟨U, hUY, hU0, ?_, ?_, le_rfl⟩
     · intro hUtop
@@ -245,7 +245,7 @@ theorem exists_regular_of_oneFactor (hf : f.Nondegenerate) (hr : f.IsRefl)
           _ = y⁻¹ * ((y * x * y⁻¹) * a) * y := by rw [haC.2 _ hx']
           _ = x * (y⁻¹ * a * y) := by group
       have h : a (y v) = y ((y⁻¹ * a * y) v) := by
-        rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply]
+        rw [← mul_apply_eq_comp, ← mul_apply_eq_comp]
         congr 1
         group
       rw [h, hv _ hyay]
@@ -271,7 +271,7 @@ theorem exists_regular_of_oneFactor (hf : f.Nondegenerate) (hr : f.IsRefl)
       exact hr0 (hfix r hrfix)
 
 theorem dw2_2_3 (hf : f.Nondegenerate) (hr : f.IsRefl)
-    (hY : Y ≤ TauCeti.BilinForm.isometryGroup f) (hO2 : S12NoNormalTwo Y)
+    (hY : Y ≤ LinearMap.BilinForm.isometryGroup f) (hO2 : S12NoNormalTwo Y)
     (hfix : ∀ v, (∀ y ∈ Y, y v = v) → v = 0) (hXY : X ≤ Y)
     (hXn : Y ≤ Subgroup.normalizer (X : Set (V ≃ₗ[ZMod 2] V)))
     (h2 : ∀ y ∈ Y, ∃ k : ℕ, ∃ x ∈ X, ∃ c ∈ Y, (∀ x' ∈ X, c * x' = x' * c) ∧ y ^ 2 ^ k = x * c)

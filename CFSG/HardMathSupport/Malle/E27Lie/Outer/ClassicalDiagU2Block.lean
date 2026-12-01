@@ -38,7 +38,8 @@ theorem no_cube_root_of_card_units_three (h3 : Nat.card Fˣ = 3) {c : Fˣ} (hc :
 theorem irreducible_X_pow_three_sub_C (h3 : Nat.card Fˣ = 3) {c : Fˣ} (hc : c ≠ 1) :
     Irreducible (X ^ 3 - C (c : F) : F[X]) := by
   have hm : (X ^ 3 - C (c : F) : F[X]).Monic := monic_X_pow_sub_C _ (by norm_num)
-  have hd : (X ^ 3 - C (c : F) : F[X]).natDegree = 3 := natDegree_X_pow_sub_C
+  have hd : (X ^ 3 - C (c : F) : F[X]).natDegree = 3 :=
+    natDegree_X_pow_sub_C (n := 3) (c : F)
   rw [hm.irreducible_iff_roots_eq_zero_of_degree_le_three (by omega) (by omega)]
   refine Multiset.eq_zero_of_forall_notMem fun x hx => ?_
   rw [mem_roots hm.ne_zero, IsRoot.def] at hx
@@ -74,7 +75,7 @@ theorem exists_perfect_three_dvd_autFix_of_unitary_two [Finite F] (hq : ℓ ^ f 
   have hdeg : (minpoly F ((toLinU h n y : LinearMap.GeneralLinearGroup F (Fin n → F)) :
       Module.End F (Fin n → F))).natDegree ≤ 3 := by
     have h4 := Polynomial.natDegree_le_of_dvd hdvd hne0
-    rwa [natDegree_X_pow_sub_C] at h4
+    rwa [natDegree_X_pow_sub_C (n := 3)] at h4
   have hirr := irreducible_X_pow_three_sub_C (card_units_eq_three_of_pow_eq_two h hq) hc
   have hfr : Module.finrank F (Fin n → F) = n := Module.finrank_fin_fun F
   obtain ⟨a, ha⟩ := exists_primaryMultiplicity_gt (M := 1) hx hdeg (by omega)
@@ -82,7 +83,7 @@ theorem exists_perfect_three_dvd_autFix_of_unitary_two [Finite F] (hq : ℓ ^ f 
     obtain ⟨hai, ham, hadvd⟩ := mem_primaryFactors.mp a.2
     exact eq_of_monic_of_associated ham (monic_X_pow_sub_C _ (by norm_num))
       (hai.associated_of_dvd hirr (hadvd.trans hdvd))
-  have hadeg : (a : F[X]).natDegree = 3 := by rw [haeq, natDegree_X_pow_sub_C]
+  have hadeg : (a : F[X]).natDegree = 3 := by rw [haeq, natDegree_X_pow_sub_C (n := 3)]
   have hpow : ℓ ^ (f * (a : F[X]).natDegree) = 8 := by
     rw [hadeg, pow_mul, hq]
     norm_num

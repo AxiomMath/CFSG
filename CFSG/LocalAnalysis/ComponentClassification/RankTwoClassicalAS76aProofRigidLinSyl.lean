@@ -322,7 +322,7 @@ theorem eq_smul_one_add_single_of_commute_equiv {ι : Type*} [Fintype ι] [Decid
     simp [Matrix.submatrix_submatrix]
   rw [hg, hab]
   ext x y
-  simp only [submatrix_apply, Matrix.add_apply, Matrix.smul_apply, one_apply, single_apply,
+  simp only [submatrix_apply, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply, single_apply,
     Equiv.eq_symm_apply, Equiv.apply_symm_apply]
 
 theorem trSL_mul_self_charTwo [CharP K 2] {n : ℕ} {x y : Fin n} (hxy : x ≠ y) :

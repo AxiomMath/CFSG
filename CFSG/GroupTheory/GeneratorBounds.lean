@@ -71,10 +71,12 @@ theorem card_le_pow_pred_of_injective_perm {H : Type*} [Group H] [Finite H]
   obtain ⟨n, hn⟩ := hH.exists_card_eq
   have hpdvd : p ^ n ∣ k.factorial := by simpa [hn] using hdvd
   have hne : k.factorial ≠ 0 := Nat.factorial_ne_zero k
-  have hnle : n ≤ padicValNat p k.factorial :=
-    (padicValNat_dvd_iff_le (p := p) (a := k.factorial) (n := n) hne).mp hpdvd
-  have hklt : padicValNat p k.factorial < k :=
-    padicValNat_factorial_lt_of_ne_zero p (by omega : k ≠ 0)
+  have hnle : n ≤ padicValNat p k.factorial := by
+    rw [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le (p := p) (a := k.factorial) (n := n) hne).mp hpdvd
+  have hklt : padicValNat p k.factorial < k := by
+    rw [Nat.padicValNat_def]
+    exact multiplicity_factorial_lt_of_ne_zero (p := p) (n := k) (by omega : k ≠ 0)
   have hnle' : n ≤ k - 1 := by omega
   calc Nat.card H = p ^ n := hn
     _ ≤ p ^ (k - 1) := Nat.pow_le_pow_right (Fact.out : p.Prime).pos hnle'

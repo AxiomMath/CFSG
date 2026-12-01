@@ -144,7 +144,7 @@ private theorem mul_apply_sub_eq_of_disjoint {x y : V ≃ₗ[K] V} (hxy : x * y 
     (h0 : movedSpace x ⊓ movedSpace y = ⊥) (v : V) :
     (x * y) v - v = (x v - v) + (y v - v) := by
   have hc : x (y v) = y (x v) := by
-    simpa only [LinearEquiv.mul_apply] using DFunLike.congr_fun hxy v
+    simpa only [mul_apply_eq_comp] using DFunLike.congr_fun hxy v
   have h1 : x (y v - v) - (y v - v) ∈ movedSpace x ⊓ movedSpace y := by
     refine ⟨sub_mem_movedSpace x _, ?_⟩
     have : x (y v - v) - (y v - v) = (y (x v) - x v) - (y v - v) := by
@@ -152,7 +152,7 @@ private theorem mul_apply_sub_eq_of_disjoint {x y : V ≃ₗ[K] V} (hxy : x * y 
     rw [this]
     exact Submodule.sub_mem _ (sub_mem_movedSpace y _) (sub_mem_movedSpace y _)
   rw [h0, Submodule.mem_bot, sub_eq_zero] at h1
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   calc x (y v) - v = x ((y v - v) + v) - v := by rw [sub_add_cancel]
     _ = (x v - v) + (y v - v) := by rw [map_add, h1]; abel
 
@@ -321,7 +321,7 @@ private theorem commutatorSpace_range_le' {L : Type*} [Group L] (ψ : L →* (V 
       one_mem' := fun v => by simp
       mul_mem' := fun {g h} hg hh v => by
         have e : (g * h) v - v = (g (h v) - h v) + (h v - v) := by
-          rw [LinearEquiv.mul_apply]
+          rw [mul_apply_eq_comp]
           abel
         rw [e]
         exact U.add_mem (hg _) (hh v)

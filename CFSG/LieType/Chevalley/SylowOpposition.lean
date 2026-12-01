@@ -26,10 +26,10 @@ theorem pow_card_sub_one_eq_one_of_mem_diagonalGroup [Finite K] {g : ModGL τ K}
     induction n with
     | zero => simp
     | succ n ih =>
-      rw [pow_succ, Units.val_mul, Module.End.mul_apply, hc, map_smul, ih, smul_smul, pow_succ,
+      rw [pow_succ, Units.val_mul, mul_apply_eq_comp, hc, map_smul, ih, smul_smul, pow_succ,
         mul_comm]
   rw [hpow, Nat.card_eq_fintype_card, FiniteField.pow_card_sub_one_eq_one _ c.ne_zero, one_smul,
-    Units.val_one, Module.End.one_apply]
+    Units.val_one, one_apply_eq_self]
 
 theorem finite_modGL [Finite K] : Finite (ModGL τ K) := by
   have : Finite (Module.End K (RootModule τ K)) := Module.finite_of_finite K

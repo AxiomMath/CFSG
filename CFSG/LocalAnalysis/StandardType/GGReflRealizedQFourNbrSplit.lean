@@ -82,7 +82,7 @@ private theorem nsReal_isQuasisimple_of_levi
       ↥(ggAutomizer X Bs)) : MulAut ↥Bs) =
       (ggRootLevi D (Pi.single i 1)).map ψ := by
     have h := hlevi 1 i
-    simp only [one_mul, inv_one, mul_one, map_one, Module.End.one_apply] at h
+    simp only [one_mul, inv_one, mul_one, map_one, one_apply_eq_self] at h
     exact h
   have hr' : ((ε w : ↥(ggAutomizer X Bs)) : MulAut ↥Bs) *
       ((ε ((coxeterMatrix D.isFiniteType).simple i) : ↥(ggAutomizer X Bs)) :

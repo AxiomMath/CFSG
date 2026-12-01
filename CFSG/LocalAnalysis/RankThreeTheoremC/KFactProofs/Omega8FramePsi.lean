@@ -51,6 +51,7 @@ theorem threeCycle_mem :
 
 theorem psiA_injective : Function.Injective psiA := by
   rw [← MonoidHom.ker_eq_bot_iff]
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (MonoidHom.ker psiA) with h | h
   · exact h
   · exfalso
@@ -80,6 +81,7 @@ theorem card_alternatingGroup_five : Nat.card (alternatingGroup (Fin 5)) = 60 :=
 
 theorem hasW_beta_zero :
     HasW (betaP 0) := by
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   refine ⟨W0, ?_, W0Equiv.symm.isSimpleGroup, ?_, ?_⟩
   · rintro _ ⟨⟨σ, hσ⟩, rfl⟩
     refine Subgroup.mem_inf.2 ⟨mem_omegaT_of_sift (rep_psi σ) (psi_ok.2.2.2.1 σ hσ), ?_⟩

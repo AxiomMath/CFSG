@@ -248,7 +248,7 @@ theorem exists_conj_not_commute {Y : Type*} [Group Y] {K : Subgroup Y}
           rw [h1, h2] }
     obtain ⟨k, hk, hkt⟩ := hnc
     have hker : (⟨k, hk⟩ : K) ∈ φ.ker := by
-      apply Abelianization.commutator_subset_ker φ
+      apply Group.Abelianization.commutator_le_ker φ
       rw [hK.1]
       trivial
     rw [MonoidHom.mem_ker] at hker

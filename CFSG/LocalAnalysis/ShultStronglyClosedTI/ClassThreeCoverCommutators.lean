@@ -126,7 +126,7 @@ theorem derivedHom_surjective {G H : Type*} [Group G] [Group H]
   exact ⟨⟨x, hx⟩, Subtype.ext hxy⟩
 
 @[expose] def coverAbelianProjection {G H : Type*} [Group G] [Group H] (f : G →* H) :
-    G →* Abelianization H := Abelianization.of.comp f
+    G →* Group.Abelianization H := Group.Abelianization.of.comp f
 
 theorem coverAbelianProjection_surjective {G H : Type*} [Group G] [Group H]
     (f : G →* H) (hf : Function.Surjective f) : Function.Surjective (coverAbelianProjection f) := by
@@ -142,8 +142,8 @@ theorem coverAbelianProjection_ker {G H : Type*} [Group G] [Group H]
     change (⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆).map f = _
     rw [Subgroup.map_commutator, Subgroup.map_top_of_surjective f hf]
     rfl
-  change (Abelianization.of.comp f).ker = _
-  rw [← MonoidHom.comap_ker, Abelianization.ker_of, ← hmap, Subgroup.comap_map_eq,
+  change (Group.Abelianization.of.comp f).ker = _
+  rw [← MonoidHom.comap_ker, Group.Abelianization.ker_of, ← hmap, Subgroup.comap_map_eq,
     sup_eq_left.mpr hk]
 
 theorem centralCover_third_le_ker {G H : Type*} [Group G] [Group H]
@@ -263,7 +263,7 @@ theorem additivePairingComp_apply {A B C D : Type*}
     (hk : f.ker ≤ commutator G) (hc : f.ker ≤ Subgroup.center G)
     (hq : commutator H ≤ Subgroup.center H) :
     letI := subgroup_commutative_of_le_center ((centralCover_third_le_ker f hq).trans hc)
-    commutator H →* Abelianization H →* ↥⁅commutator G, (⊤ : Subgroup G)⁆ := by
+    commutator H →* Group.Abelianization H →* ↥⁅commutator G, (⊤ : Subgroup G)⁆ := by
   have hthird := (centralCover_third_le_ker f hq).trans hc
   let := classThree_derived_commutative hthird
   let := subgroup_commutative_of_le_center hthird
@@ -298,7 +298,7 @@ theorem centralCoverMixedPairing_apply {G H : Type*} [Group G] [Group H]
     (f : G →* H) (hf : Function.Surjective f) (hk : f.ker ≤ commutator G)
     (hc : commutator G ≤ Subgroup.center G) :
     letI := subgroup_commutative_of_le_center hc
-    Abelianization H →* Abelianization H →* commutator G := by
+    Group.Abelianization H →* Group.Abelianization H →* commutator G := by
   let := subgroup_commutative_of_le_center hc
   refine surjectivePairingLift (coverAbelianProjection f) (coverAbelianProjection_surjective f hf)
     (coverAbelianProjection f) (coverAbelianProjection_surjective f hf)

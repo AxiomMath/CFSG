@@ -179,8 +179,7 @@ theorem rank_lt_of_nonFF {Z U UK Up X C Dg : Subgroup G}
   have hself : ∀ Y : Subgroup G, mIdx Y Y = 0 := by
     intro Y
     unfold mIdx
-    rw [Subgroup.relIndex_self]
-    simp
+    rw [Subgroup.relIndex_self, Nat.padicValNat_def, multiplicity_one_right]
   by_cases hK : X ≤ XK
   · by_cases hp : X ≤ Xp
     · exact absurd (hXKXp ▸ le_inf hK hp) hnt

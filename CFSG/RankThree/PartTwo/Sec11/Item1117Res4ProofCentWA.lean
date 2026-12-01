@@ -292,7 +292,9 @@ theorem sylow11LocalCentWA_of (h45 : Sec4.Item4_5) : Sylow11LocalCentWA := by
       by_contra hnt
       rw [not_nontrivial_iff_subsingleton] at hnt
       obtain ⟨u, w, huw⟩ := hq.2.2
-      exact huw (Subsingleton.elim _ _)
+      have hsub : Subsingleton ((Y' ⧸ aschbacherSolvableCore 3 Y') ⧸ Subgroup.center (Y' ⧸ aschbacherSolvableCore 3 Y')) :=
+        Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (Subgroup.center (Y' ⧸ aschbacherSolvableCore 3 Y')))
+      exact huw (@Subsingleton.elim _ hsub _ _)
     exact Group.IsPerfect.not_isSolvable _ ‹_›
   have hP : ¬ ∃ (π : Bool) (p f : ℕ) (K : Type) (_ : Field K), Sec4.PiField π p f K ∧
       Sec4.ModThree π (p ^ f) ∧ Nonempty (X ≃* projImage (Sec4.glPi π 3 (p ^ f) K)) := by

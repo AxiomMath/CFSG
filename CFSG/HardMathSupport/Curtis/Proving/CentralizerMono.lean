@@ -18,7 +18,7 @@ theorem card_centralizer_subtype_dvd {G : Type*} [Group G] [Finite G] {A : Subgr
     rintro _ ⟨x, hx, rfl⟩
     have hx' : x ∈ centralizer ({(⟨s, hs⟩ : A)} : Set A) := hx
     rw [mem_centralizer_singleton_iff] at hx' ⊢
-    simpa using congrArg Subtype.val hx'
+    simpa [Commute, SemiconjBy] using congrArg Subtype.val hx'
   rw [← Subgroup.card_map_of_injective A.subtype_injective]
   exact Subgroup.card_dvd_of_le hle
 

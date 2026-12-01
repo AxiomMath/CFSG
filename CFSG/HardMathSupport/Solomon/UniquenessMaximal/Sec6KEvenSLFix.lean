@@ -102,7 +102,7 @@ theorem eq_one_of_finrank_eq_one (hT : IsPGroup 2 T) (ρ : T →* Module.End F X
     (hX : finrank F X = 1) (t : T) : ρ t = 1 := by
   have : Nontrivial X := Module.nontrivial_of_finrank_eq_succ hX
   obtain ⟨x, hx, hfix⟩ := exists_fixed_ne_zero hT ρ ‹_›
-  have hall := (finrank_eq_one_iff_of_nonzero' x hx).1 hX
+  have hall := (finrank_eq_one_iff_of_ne_zero' x hx).1 hX
   ext y
   obtain ⟨c, rfl⟩ := hall y
   simp [hfix t]
@@ -144,7 +144,7 @@ theorem comm_of_finrank_le_two (hT : IsPGroup 2 T) (ρ : T →* Module.End F X)
     ext y
     obtain ⟨a, ha⟩ := hkey t y
     obtain ⟨b, hb⟩ := hkey s y
-    simp only [Module.End.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [ha, hb, map_add, map_add, map_smul, map_smul, hfix s, hfix t, ha, hb]
     module
 

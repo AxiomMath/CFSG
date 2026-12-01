@@ -251,8 +251,8 @@ private theorem rank_abstract {B : Finset (Fin 8)} {T₁ : Subgroup P8} (hT : T�
     rw [← hcard, Nat.card_congr (Equiv.subtypeEquivRight hmem), Nat.card_eq_fintype_card,
       Fintype.card_coe]
   unfold rk
-  rw [hcardN, show (4 : ℕ) = 2 ^ 2 by norm_num]
-  exact padicValNat.prime_pow 2
+  rw [hcardN, show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.padicValNat_def]
+  exact Nat.multiplicity_prime_pow 2
 
 private theorem rank_case1 {T₁ : Subgroup P8} (hT : T₁ ≤ PStab {0, 1, 2, 3}) (hD : D8 ≤ T₁) :
     rk ↥(D8 ⊓ pCoreOf 2

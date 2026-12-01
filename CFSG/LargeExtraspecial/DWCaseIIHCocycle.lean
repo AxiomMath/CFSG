@@ -85,7 +85,7 @@ theorem conjE_lift (hω : ω.IsAlt) (v : V) {X : Module.End (ZMod 2) V} (hX : Is
 theorem sw_tvVal_self (hω : ω.IsAlt) (v : V) : sw ω v (H.tvVal v v) = 0 := by
   have h1 : ρ (H.lift v * H.lift v) = 1 := by
     ext x
-    rw [map_mul, LinearEquiv.mul_apply, H.lift_apply, H.lift_apply, tv_tv ω hω]
+    rw [map_mul, mul_apply_eq_comp, H.lift_apply, H.lift_apply, tv_tv ω hω]
     rfl
   have h2 := H.cocycle (H.lift v) (H.lift v)
   rw [H.ker _ h1, H.conjE_lift hω v (H.alt _)] at h2
@@ -100,7 +100,7 @@ theorem sw_tvVal_comm (hω : ω.IsAlt) {u v : V} (huv : ω u v = 0) :
     sw ω u (H.tvVal v u) = sw ω v (H.tvVal u v) := by
   have h1 : ρ (H.lift u * H.lift v) = ρ (H.lift v * H.lift u) := by
     ext x
-    rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, H.lift_apply,
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, H.lift_apply,
       H.lift_apply, H.lift_apply, H.lift_apply, tv_comm hω huv]
   have h2 := H.congr h1
   rw [H.cocycle, H.cocycle, H.conjE_lift hω u (H.alt _), H.conjE_lift hω v (H.alt _)] at h2
@@ -116,7 +116,7 @@ theorem tvVal_add_apply (hω : ω.IsAlt) {u v : V} (huv : ω u v = 1) (x : V) :
       tv ω u (H.tvVal v (tv ω u x) + tv ω v (H.tvVal u (tv ω v (tv ω u x)))) := by
   have h1 : ρ (H.lift u * (H.lift v * H.lift u)) = ρ (H.lift (u + v)) := by
     ext y
-    rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, H.lift_apply,
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, H.lift_apply,
       H.lift_apply, H.lift_apply, H.lift_apply, tv_tv_tv hω huv]
   have h2 := H.congr h1
   rw [H.cocycle, H.cocycle] at h2
@@ -128,7 +128,7 @@ theorem lift_four (hω : ω.IsAlt) {a b c : V} (hab : ω a b = 0) (hac : ω a c 
     ρ (H.lift a * (H.lift b * (H.lift c * H.lift (a + b + c)))) =
       ρ (H.lift (a + c) * (H.lift (b + c) * H.lift (a + b))) := by
   ext x
-  simp only [map_mul, LinearEquiv.mul_apply, H.lift_apply]
+  simp only [map_mul, mul_apply_eq_comp, H.lift_apply]
   exact tv_four hω hab hac hbc x
 
 variable [FiniteDimensional (ZMod 2) V]
@@ -167,7 +167,7 @@ theorem exists_tvData (hω : ω.IsAlt) (hnd : ω.Nondegenerate) (h4 : 4 ≤ finr
     have h1 := H.sw_tvVal_comm hω huv
     have hvu : ω v u = 0 := by rw [bilin_comm_of_isAlt hω, huv]
     rw [he v hv, he u hu] at h1
-    simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply, sw_apply, huv,
+    simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self, sw_apply, huv,
       hvu, zero_smul, add_zero, sw_add_right, sw_smul_right, sw_self, smul_zero, zero_add] at h1
     rw [sw_comm ω v u] at h1
     have h2 : (ω u (e v) + ω v (e u)) • sw ω u v = 0 := by

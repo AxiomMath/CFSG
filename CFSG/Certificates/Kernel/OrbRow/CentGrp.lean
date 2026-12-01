@@ -78,7 +78,7 @@ theorem closure_c3_rot : closure {c3, finRotate 5} = alternatingGroup (Fin 5) :=
       ⟨fun x hxH g => by
         simp_rw [Subgroup.mul_mem_iff_of_index_two hidx, hxH, iff_true, inv_mem_iff]⟩
     rcases @IsSimpleGroup.eq_bot_or_eq_top_of_normal (alternatingGroup (Fin 5)) _
-        (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge) N hn with hb | ht
+        (alternatingGroup.isSimpleGroup (by simp)) N hn with hb | ht
     · rw [hb, Subgroup.card_bot] at hN
       omega
     · rw [ht, Subgroup.card_top, card_alt5] at hN
@@ -199,7 +199,7 @@ theorem centralizer_le (K R T : Subgroup H) [K.Normal] [R.Normal] (hRK : R ≤ K
       rw [map_mul, map_mul, map_inv, hh, hzn]
       simp
     rcases @IsSimpleGroup.eq_bot_or_eq_top_of_normal (alternatingGroup (Fin 5)) _
-        (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge) N hNn with hb | ht
+        (alternatingGroup.isSimpleGroup (by simp)) N hNn with hb | ht
     · intro z hz
       have hzA : φ z ∈ A := by
         rw [← hrange]

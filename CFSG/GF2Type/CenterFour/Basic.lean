@@ -30,7 +30,7 @@ theorem Config.conj_mem_core (_hC : Config z n) {h : G} (hh : h ∈ centralizer 
   obtain ⟨q', hq', rfl⟩ := Subgroup.mem_map.mp hq
   exact Subgroup.mem_map.mpr
     ⟨(⟨h, hh⟩ : ↥(centralizer ({z} : Set G))) * q' * (⟨h, hh⟩ : ↥(centralizer ({z} : Set G)))⁻¹,
-      Subgroup.Normal.conj_mem inferInstance q' hq' _, by simp⟩
+      Subgroup.Normal.conj_mem q' hq' _, by simp⟩
 
 omit [Finite G] in
 theorem Config.core_le_centralizer_center (_hC : Config z n) :

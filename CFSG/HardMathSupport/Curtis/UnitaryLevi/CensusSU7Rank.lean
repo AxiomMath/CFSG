@@ -93,7 +93,7 @@ theorem g0_pow_three : g0 h ^ 3 = 1 := by
   ext a b
   rcases a with i | k | i <;> rcases b with j | l | j
   all_goals try exact Fin.elim0 ‹Fin 0›
-  all_goals simp [pow_succ, Matrix.mul_apply, Fintype.sum_sum_type, g0Mat, hypTwoEquiv, one_apply]
+  all_goals simp [pow_succ, Matrix.mul_apply, Fintype.sum_sum_type, g0Mat, hypTwoEquiv, Matrix.one_apply]
   all_goals first
     | exact Subsingleton.elim _ _
     | (rw [Subsingleton.elim i j]; simp only [↓reduceIte]; linear_combination h2)

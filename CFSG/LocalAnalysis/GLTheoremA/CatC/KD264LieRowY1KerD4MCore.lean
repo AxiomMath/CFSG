@@ -58,7 +58,7 @@ theorem Setting.mem_range_Qf_map (hs : Setting ρ Q) (o : Option (Subgroup Γ)) 
   obtain ⟨y, rfl⟩ := hx
   refine ⟨ρ g y, ?_⟩
   have := congrArg (fun f : Module.End K V => f y) (commute_Qf (ρ := ρ) hs.hcomm o g)
-  simpa [Module.End.mul_apply] using this.symm
+  simpa [mul_apply_eq_comp] using this.symm
 
 omit [Finite K] [FiniteDimensional K V] in
 theorem Setting.nondeg_Qf (hs : Setting ρ Q) (o : Option (Subgroup Γ)) :
@@ -193,7 +193,7 @@ theorem core_orth (hs : Setting ρ Q) (hnp : ¬ IsPlusType Q) (hdim : finrank K 
     cases o with
     | none =>
       have := congrArg (fun f : Module.End K V => f v) (left_mul_avTop (ρ := ρ) g)
-      simpa [Module.End.mul_apply, Qf] using this
+      simpa [mul_apply_eq_comp, Qf] using this
     | some F =>
       by_cases hr : LinearMap.range (Qf ρ (some F)) = ⊥
       · have h0 : Qf ρ (some F) = 0 := LinearMap.range_eq_bot.1 hr
@@ -206,7 +206,7 @@ theorem core_orth (hs : Setting ρ Q) (hnp : ¬ IsPlusType Q) (hdim : finrank K 
         have := congrArg (fun f : Module.End K V => f v)
           (show ρ g * Qf ρ (some F) = Qf ρ (some F) by
             rw [Qf_some_of_mem hmem, mul_sub, left_mul_av hgFg, left_mul_avTop g])
-        simpa [Module.End.mul_apply] using this
+        simpa [mul_apply_eq_comp] using this
   have hS4 : S.card ≤ 4 := by omega
   have o : ∀ {F F' : Subgroup Γ}, F ≠ F' → Qf ρ (some F) * Qf ρ (some F') = 0 := fun h =>
     hs.orth (fun h' => h (Option.some.inj h'))

@@ -53,10 +53,10 @@ theorem exists_good_of_simple {H : Type} [Group H] {E : Subgroup H}
         Subgroup.mem_centralizer_singleton_iff]
       constructor
       · intro h
-        simpa using congrArg Subtype.val h
+        exact h.map S₁.subtype
       · intro h
         apply Subtype.ext
-        simpa using h
+        exact h.eq
     have hcent' : ((Subgroup.centralizer ({t₁} : Set (Equiv.Perm (Fin 1408)))).subgroupOf
         S₁).map S₁.subtype = S₁ ⊓ Subgroup.centralizer ({t₁} : Set (Equiv.Perm (Fin 1408))) := by
       rw [Subgroup.subgroupOf_map_subtype, inf_comm]

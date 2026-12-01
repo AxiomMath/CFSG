@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.GroupAction.CoprimeFiniteSubgroups
+public import TauCeti.Algebra.Group.Subgroup.Pointwise
 public import TauCeti.GroupTheory.SemidirectProduct
 
 public section
@@ -202,8 +203,9 @@ theorem le_normalizer_center_of_le {A S Q : Subgroup H} (hAodd : Odd (Nat.card A
     have ht' : t ∈ Q ⊔ Subgroup.zpowers s := by
       rw [← hSgen]
       exact ht
-    exact (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left (H := Q)
-      (K := Subgroup.zpowers s) hSN).mp ht'
+    obtain ⟨q, hq, y, hy, hqy⟩ := (Subgroup.mem_sup_of_right_le_normalizer_left
+      (H := Q) (K := Subgroup.zpowers s) hSN).mp ht'
+    exact ⟨q, hq, y, hy, hqy.symm⟩
   have hmemZS : ∀ z : H, z ∈ ZS ↔ z ∈ ZQ ∧ s * z * s⁻¹ = z := by
     intro z
     constructor
@@ -307,10 +309,10 @@ theorem le_normalizer_center_of_le {A S Q : Subgroup H} (hAodd : Odd (Nat.card A
       hAcentA.trans (Subgroup.centralizer_le (show C ≤ A from inf_le_left))
     exact (hBA.trans hAcentC).trans (Subgroup.centralizer_le_normalizer (C : Set H))
   intro a ha
-  have hmem := (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left (H := C)
+  have hmem := (Subgroup.mem_sup_of_right_le_normalizer_left (H := C)
     (K := B) hBC).mp (by simpa [sup_comm] using hAleBC ha)
   obtain ⟨c, hcC, b, hbB, hbc⟩ := hmem
-  rw [hbc]
+  rw [← hbc]
   exact (Subgroup.normalizer (ZS : Set H)).mul_mem (hCnorm hcC) (hBnorm hbB)
 
 end CFSG.GroupTheory

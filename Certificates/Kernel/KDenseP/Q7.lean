@@ -219,7 +219,7 @@ theorem moveCheck_of_suffixW {w s : List Native.Gen}
     EdgeNoncomm.moveCheck w (wV ()) = true := by
   have hw' : ∀ g ∈ w, g.validB = true := fun g hg => hw g (List.mem_append_left _ hg)
   have hne := interp_ne_of_moveCheckAux h
-  rw [evalWord_sound _ hw, evalWord_sound _ hs, wordLin_append, LinearEquiv.mul_apply] at hne
+  rw [evalWord_sound _ hw, evalWord_sound _ hs, wordLin_append, mul_apply_eq_comp] at hne
   unfold EdgeNoncomm.moveCheck
   rw [Bool.and_eq_true]
   refine ⟨List.all_eq_true.2 hw', moveCheckAux_of_interp_ne

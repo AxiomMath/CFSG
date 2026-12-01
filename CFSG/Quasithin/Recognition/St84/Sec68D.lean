@@ -227,7 +227,7 @@ theorem A_eq_D_sup_V0 (hc : CharTwoStab (V := V) (G := G)) (hn0 : 2 ≤ X.n 0)
   have hA2 : IsPGroup 2 ↥X.A := (pCoreOf_isPGroup' (X.Gi 1)).to_le inf_le_left
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hnil : Group.IsNilpotent ↥X.A := hA2.isNilpotent
-  have hsolv : Group.IsSolvable ↥X.A := IsNilpotent.to_isSolvable
+  have hsolv : Group.IsSolvable ↥X.A := Group.IsNilpotent.to_isSolvable
   obtain ⟨na, hna⟩ := hA2.exists_card_eq
   have hcop : Nat.Coprime (Nat.card ↥(X.Ki 0)) (Nat.card ↥X.A) := by
     rw [hna]

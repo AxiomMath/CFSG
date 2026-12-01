@@ -92,7 +92,7 @@ theorem InvHyp.wtV_eq (h : InvHyp A π) {i j : ℕ} (hi : i < 891) (hj : j < 891
     obtain ⟨p, hp, rfl⟩ := hq'
     have hp' : p ∈ planeSet i := by rw [← Finset.mem_coe, ← wPlane_eq_planeSet hi]; exact hp
     have e := h.conj p
-    rw [← e, LinearEquiv.mul_apply, LinearEquiv.mul_apply, linv_apply,
+    rw [← e, mul_apply_eq_comp, mul_apply_eq_comp, linv_apply,
       LinearEquiv.symm_apply_apply, tvEquiv_wtV_self hi hp']
   rcases (fixed_iff hj _).mp hfix with h0 | h1
   · exact absurd (A.injective (h0.trans A.map_zero.symm)) (wtV_ne_zero hi)
@@ -163,7 +163,7 @@ theorem invConcl_of_conj (g : T46)
       ((g : Equiv.Perm (Fin 693)) * π * (g : Equiv.Perm (Fin 693))⁻¹)) :
     InvConcl A π := by
   have hint : ∀ v, (rhoMod g * A * (rhoMod g)⁻¹) (rhoMod g v) = rhoMod g (A v) := fun v => by
-    simp only [LinearEquiv.mul_apply, linv_apply, LinearEquiv.symm_apply_apply]
+    simp only [mul_apply_eq_comp, linv_apply, LinearEquiv.symm_apply_apply]
   have hdim := finrank_commSpace_of_intertwine (rhoMod g) hint
   obtain ⟨hl5, hts⟩ := hc
   refine ⟨hdim ▸ hl5, fun q hpol hwt hsing => ?_⟩

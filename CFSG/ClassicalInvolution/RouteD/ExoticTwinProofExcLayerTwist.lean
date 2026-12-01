@@ -135,7 +135,7 @@ theorem theta_pow (m : ℕ) (γ : Fin TwistTag.E6.tag.rank → ℤ) :
   induction m generalizing γ with
   | zero => simp
   | succ m ih =>
-    rw [pow_succ', Module.End.mul_apply, ih, hDθ, Function.iterate_succ_apply']
+    rw [pow_succ', mul_apply_eq_comp, ih, hDθ, Function.iterate_succ_apply']
 
 @[expose] def cls₁ (hDχ : D.χ = signMaskChar TwistTag.E6.tag 2) : KernelComponent D.χ :=
   Quotient.mk (kernelRootSetoid D.χ) ⟨e6Theta, (mask2_shape D hDχ).mem_e⟩

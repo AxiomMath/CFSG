@@ -47,7 +47,7 @@ theorem syl_decomp {g : hypSU h 2 1}
     rfl
   have hdd : h.bar d * d = 1 := by
     have := congrFun (congrFun h2 0) 0
-    simpa [mul_apply, hP] using this
+    simpa [Matrix.mul_apply, hP] using this
   set x : Fin 2 → K := fun i => ((blkA M)⁻¹ * blkX M) i 0 with hx
   have hX : blkX M = blkA M * replicateCol (Fin 1) x := by
     have : replicateCol (Fin 1) x = (blkA M)⁻¹ * blkX M := by
@@ -63,9 +63,10 @@ theorem syl_decomp {g : hypSU h 2 1}
     ext k j
     rw [Subsingleton.elim k 0]
     have := congrFun (congrFun h3 0) j
-    simp only [Matrix.add_apply, mul_apply, transpose_apply, map_apply, replicateCol_apply,
-      of_apply, Finset.univ_unique, Finset.sum_singleton, Matrix.zero_apply] at this
-    rw [of_apply]
+    simp only [Matrix.add_apply, Matrix.mul_apply, Matrix.transpose_apply, Matrix.map_apply,
+      replicateCol_apply, Matrix.of_apply, Finset.univ_unique, Finset.sum_singleton,
+      Matrix.zero_apply] at this
+    rw [Matrix.of_apply]
     linear_combination d * this - blkQ M 0 j * hdd
   refine ⟨blkA M, C, x, d, hdet, ?_, ?_, by rw [hMg], by rw [hMg]; exact hD, ?_⟩
   · rw [hY, hD, hQ, conjTranspose_mul', Matrix.mul_assoc, conjTranspose_mul_barInvT hdet,
@@ -73,7 +74,7 @@ theorem syl_decomp {g : hypSU h 2 1}
       conjTranspose_row_mul_row x d hdd] at h4
     rw [eq_neg_iff_add_eq_zero, ← h4]
     abel
-  · rw [det_blk3, hP, det_fin_one, of_apply, hD, det_barInvT hdet] at hdetM
+  · rw [det_blk3, hP, det_fin_one, Matrix.of_apply, hD, det_barInvT hdet] at hdetM
     have h0 : (blkA M).det ≠ 0 := hdet.ne_zero
     have h0' : h.bar (blkA M).det ≠ 0 := (map_ne_zero h.bar).mpr h0
     field_simp at hdetM

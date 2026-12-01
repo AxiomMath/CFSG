@@ -38,13 +38,13 @@ theorem exists_det_one_move {Q : QuadraticForm F V} (hQ : Q.Nondegenerate)
     have hfix : ∀ z, polar Q n z = 0 → TauCeti.QuadraticMap.reflection Q n z = z := fun z hz =>
       TauCeti.QuadraticMap.reflection_apply_of_polar_eq_zero Q n hz
     refine ⟨TauCeti.QuadraticMap.reflectionOrthogonal Q n * g₀, fun r hr => ?_, ?_, ?_, ?_⟩
-    · rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hR r hr,
+    · rw [Subgroup.coe_mul, mul_apply_eq_comp, hR r hr,
         TauCeti.QuadraticMap.coe_reflectionOrthogonal,
         hfix r (by rw [QuadraticMap.polar_comm]; exact hnR r hr)]
-    · rw [Subgroup.coe_mul, LinearEquiv.mul_apply, ha,
+    · rw [Subgroup.coe_mul, mul_apply_eq_comp, ha,
         TauCeti.QuadraticMap.coe_reflectionOrthogonal,
         hfix a' (by rw [QuadraticMap.polar_comm]; exact hna)]
-    · rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hb,
+    · rw [Subgroup.coe_mul, mul_apply_eq_comp, hb,
         TauCeti.QuadraticMap.coe_reflectionOrthogonal,
         hfix b' (by rw [QuadraticMap.polar_comm]; exact hnb)]
     · rw [map_mul, QuadraticMap.orthogonalDet_reflectionOrthogonal, hd]
@@ -73,10 +73,8 @@ theorem exists_rotation_correction [Finite F] (hodd : Odd (Nat.card F))
   have hcard : Fintype.card F % 2 = 1 := by
     rw [← Nat.card_eq_fintype_card]
     exact Nat.odd_iff.mp hodd
-  obtain ⟨u, hu⟩ : ∃ u : Fˣ, TauCeti.squareClassHom u = σ := by
-    refine ⟨Additive.toMul (Quotient.out (Multiplicative.toAdd σ)), ?_⟩
-    rw [TauCeti.squareClassHom_apply, TauCeti.squareClass_toMul_out]
-    rfl
+  obtain ⟨u, hu⟩ : ∃ u : Fˣ, TauCeti.squareClassHom u = σ :=
+    TauCeti.squareClassHom_surjective σ
   obtain ⟨s, t, hst⟩ := CFSG.RankThree.Classical.exists_mul_sq_add_mul_sq_eq hcard hα hα
     (α⁻¹ * (u : F))
   obtain ⟨w, hw⟩ : ∃ w : W7 F, w = s • a + t • b := ⟨_, rfl⟩
@@ -107,7 +105,7 @@ theorem exists_rotation_correction [Finite F] (hodd : Odd (Nat.card F))
       exact hRa r hr)
   refine ⟨TauCeti.QuadraticMap.reflectionOrthogonal (quadOdd 3 F) a *
     TauCeti.QuadraticMap.reflectionOrthogonal (quadOdd 3 F) w, fun r hr => ?_, ?_, ?_, ?_⟩
-  · rw [Subgroup.coe_mul, LinearEquiv.mul_apply, TauCeti.QuadraticMap.coe_reflectionOrthogonal,
+  · rw [Subgroup.coe_mul, mul_apply_eq_comp, TauCeti.QuadraticMap.coe_reflectionOrthogonal,
       TauCeti.QuadraticMap.coe_reflectionOrthogonal, hfixw r hr, hfixa r hr]
   · rw [map_mul, QuadraticMap.orthogonalDet_reflectionOrthogonal,
       QuadraticMap.orthogonalDet_reflectionOrthogonal]

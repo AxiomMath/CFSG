@@ -26,7 +26,8 @@ theorem chiMat_injective :
     Function.Injective chiMat := by
   refine (Units.map_injective (f := (matR : Module.End ℚ Vst →* Matrix (Fin 4371) (Fin 4371) ℚ))
     matR.injective).comp ?_
-  exact (LinearMap.GeneralLinearGroup.generalLinearEquiv ℚ Vst).symm.injective.comp chi_injective
+  exact (LinearMap.GeneralLinearGroup.generalLinearEquiv ℚ Vst).symm.injective.comp
+    (chi_injective isSimpleGroup_Cbar)
 
 theorem Cbar_nonabelian : ∃ a b : Cbar, a * b ≠ b * a := by
   obtain ⟨a, b, hab⟩ := Ebar_nonabelian
@@ -51,6 +52,6 @@ theorem short_centralizer_small_faithful_representations :
     rfl
   obtain ⟨h1, h2⟩ := OddDegree.simple_odd_rational_degree_binary_bound Cbar_nonabelian
     (n := 4371) (by norm_num) (by decide) chiMat hne
-  exact ⟨finrank_Vst, coe_chi_kappa_apply, chi_injective, trace_chi_xbar, h1, h2⟩
+  exact ⟨finrank_Vst, coe_chi_kappa_apply, chi_injective isSimpleGroup_Cbar, trace_chi_xbar, h1, h2⟩
 
 end CFSG.Monster.B

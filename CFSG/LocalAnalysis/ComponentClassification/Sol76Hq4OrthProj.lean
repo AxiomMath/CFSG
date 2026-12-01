@@ -83,7 +83,7 @@ theorem fourCommuting_of_sq_scalar [Fintype K] [DecidableEq K] [FiniteDimensiona
   · exact fourCommuting_of_sq_one h2 hnd hdim hg (LinearEquiv.ext fun w => by
       rw [hc w, one_smul]; rfl)
   · exact fourCommuting_of_sq_neg_one h2 hnd hdim hg hgΩ (fun w => by
-      rw [← LinearEquiv.mul_apply, hc w, neg_one_smul])
+      rw [← mul_apply_eq_comp, hc w, neg_one_smul])
 
 theorem pow_four_dvd_card_centralizer_statedProj {ι : Type} [Fintype ι] [DecidableEq ι]
     {K : Type} [Field K] [Fintype K] [DecidableEq K] (h2 : (2 : K) ≠ 0)

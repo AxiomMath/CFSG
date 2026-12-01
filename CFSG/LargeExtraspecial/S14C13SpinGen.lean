@@ -23,11 +23,11 @@ theorem lin_apply_inv (g : V ≃ₗ[ZMod 2] V) (x : V) : g (g⁻¹ x) = x := g.a
 theorem lin_inv_apply (g : V ≃ₗ[ZMod 2] V) (x : V) : g⁻¹ (g x) = x := g.symm_apply_apply x
 
 theorem conj_mem_spPointRadical {g t : V ≃ₗ[ZMod 2] V}
-    (hg : g ∈ TauCeti.BilinForm.isometryGroup f) {a : V} (ht : t ∈ spPointRadical f a) :
+    (hg : g ∈ LinearMap.BilinForm.isometryGroup f) {a : V} (ht : t ∈ spPointRadical f a) :
     g * t * g⁻¹ ∈ spPointRadical f (g a) := by
   obtain ⟨hti, hta, ht1, ht2⟩ := mem_spPointRadical.mp ht
-  have hgi := TauCeti.BilinForm.mem_isometryGroup_iff.mp hg
-  have hgi' := TauCeti.BilinForm.mem_isometryGroup_iff.mp (inv_mem hg)
+  have hgi := LinearMap.BilinForm.mem_isometryGroup_iff.mp hg
+  have hgi' := LinearMap.BilinForm.mem_isometryGroup_iff.mp (inv_mem hg)
   refine mem_spPointRadical.mpr ⟨mul_mem (mul_mem hg hti) (inv_mem hg), ?_, fun x hx => ?_,
     fun v => ?_⟩
   · show g (t (g⁻¹ (g a))) = g a
@@ -47,18 +47,18 @@ theorem conj_mem_spPointRadical {g t : V ≃ₗ[ZMod 2] V}
     exact this
 
 theorem spTransvection_comm {g : V ≃ₗ[ZMod 2] V} (hf : f.IsAlt)
-    (hg : g ∈ TauCeti.BilinForm.isometryGroup f) {c : V} (hgc : g c = c) (v : V) :
+    (hg : g ∈ LinearMap.BilinForm.isometryGroup f) {c : V} (hgc : g c = c) (v : V) :
     g (spTransvection f hf c v) = spTransvection f hf c (g v) := by
   rw [spTransvection_apply, spTransvection_apply, map_add, map_smul, hgc,
-    ← TauCeti.BilinForm.mem_isometryGroup_iff.mp hg v c, hgc]
+    ← LinearMap.BilinForm.mem_isometryGroup_iff.mp hg v c, hgc]
 
 theorem exists_orderOf_five_fix_pair [FiniteDimensional (ZMod 2) V] (hf : f.IsAlt)
     (hnd : f.Nondegenerate) (hdim : finrank (ZMod 2) V = 6) {e p : V} (hpe : f p e = 1) :
-    ∃ ε ∈ TauCeti.BilinForm.isometryGroup f, orderOf ε = 5 ∧ ε e = e ∧ ε p = p := by
+    ∃ ε ∈ LinearMap.BilinForm.isometryGroup f, orderOf ε = 5 ∧ ε e = e ∧ ε p = p := by
   have hZ : finrank (ZMod 2) (f.orthogonal (Submodule.span (ZMod 2) {e, p})) = 2 * 2 := by
-    have := hf.finrank_orthogonal_span_pair_add_two hnd hpe
+    have := hf.finrank_orthogonal_span_pair_add_two hpe
     omega
-  have hcard : Nat.card (MulAction.stabilizer (TauCeti.BilinForm.isometryGroup f) (e, p)) =
+  have hcard : Nat.card (MulAction.stabilizer (LinearMap.BilinForm.isometryGroup f) (e, p)) =
       720 := by
     rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_stabilizer_pair hf hpe,
       CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_isometryGroup 2
@@ -67,14 +67,14 @@ theorem exists_orderOf_five_fix_pair [FiniteDimensional (ZMod 2) V] (hf : f.IsAl
         hZ, Nat.card_zmod]
     decide
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  have : Finite (MulAction.stabilizer (TauCeti.BilinForm.isometryGroup f) (e, p)) :=
+  have : Finite (MulAction.stabilizer (LinearMap.BilinForm.isometryGroup f) (e, p)) :=
     Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   obtain ⟨x, hx5⟩ := exists_prime_orderOf_dvd_card' 5
-    (show 5 ∣ Nat.card (MulAction.stabilizer (TauCeti.BilinForm.isometryGroup f) (e, p)) by
+    (show 5 ∣ Nat.card (MulAction.stabilizer (LinearMap.BilinForm.isometryGroup f) (e, p)) by
       rw [hcard]; norm_num)
   have hxfix := MulAction.mem_stabilizer_iff.mp x.2
-  refine ⟨((x : TauCeti.BilinForm.isometryGroup f) : V ≃ₗ[ZMod 2] V),
-    (x : TauCeti.BilinForm.isometryGroup f).2, ?_, congrArg Prod.fst hxfix,
+  refine ⟨((x : LinearMap.BilinForm.isometryGroup f) : V ≃ₗ[ZMod 2] V),
+    (x : LinearMap.BilinForm.isometryGroup f).2, ?_, congrArg Prod.fst hxfix,
     congrArg Prod.snd hxfix⟩
   rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hx5]
 
@@ -89,14 +89,14 @@ theorem apply_mem_fixOf_of_conj {H M : Type*} [Group H] {X : Subgroup H} [AddCom
     rw [map_mul, map_mul, map_inv]
     group
   have h2 : (ρ x)⁻¹ (ρ x v) = v := (ρ x).symm_apply_apply v
-  rw [e, LinearEquiv.mul_apply, LinearEquiv.mul_apply, h2, h]
+  rw [e, mul_apply_eq_comp, mul_apply_eq_comp, h2, h]
 
 theorem fixfree_of_orderOf_five {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] [Finite M]
     (hM : Nat.card M = 256) (hf : f.IsAlt)
-    (ρ : TauCeti.BilinForm.isometryGroup f →* (M ≃ₗ[ZMod 2] M)) {a p₁ : V} (hap : f a p₁ = 1)
+    (ρ : LinearMap.BilinForm.isometryGroup f →* (M ≃ₗ[ZMod 2] M)) {a p₁ : V} (hap : f a p₁ = 1)
     (hcomp : IsCompl (S2.fixOf ρ (spPointRadical f a : Set (V ≃ₗ[ZMod 2] V)))
       (S2.fixOf ρ (spPointRadical f p₁ : Set (V ≃ₗ[ZMod 2] V))))
-    (x : TauCeti.BilinForm.isometryGroup f) (hx5 : x ^ 5 = 1)
+    (x : LinearMap.BilinForm.isometryGroup f) (hx5 : x ^ 5 = 1)
     (hxa : (x : V ≃ₗ[ZMod 2] V) a = a) (hxp : (x : V ≃ₗ[ZMod 2] V) p₁ = p₁)
     (hx1 : ∃ v, ρ x v ≠ v) : ∀ w, ρ x w = w → w = 0 := by
   have h2a : a + a = 0 := by
@@ -124,12 +124,12 @@ theorem fixfree_of_orderOf_five {M : Type*} [AddCommGroup M] [Module (ZMod 2) M]
   have hxip : (x : V ≃ₗ[ZMod 2] V)⁻¹ p₁ = p₁ := by
     have h := lin_inv_apply (x : V ≃ₗ[ZMod 2] V) p₁
     rwa [hxp] at h
-  let xτ : TauCeti.BilinForm.isometryGroup f :=
+  let xτ : LinearMap.BilinForm.isometryGroup f :=
     ⟨spTransvection f hf (a + p₁), spTransvection_mem_isometryGroup hf (a + p₁)⟩
-  have hconj : ∀ (y : TauCeti.BilinForm.isometryGroup f) {c d : V},
-      (y : V ≃ₗ[ZMod 2] V)⁻¹ c = d → ∀ u : TauCeti.BilinForm.isometryGroup f,
+  have hconj : ∀ (y : LinearMap.BilinForm.isometryGroup f) {c d : V},
+      (y : V ≃ₗ[ZMod 2] V)⁻¹ c = d → ∀ u : LinearMap.BilinForm.isometryGroup f,
         (u : V ≃ₗ[ZMod 2] V) ∈ spPointRadical f c →
-        ((y⁻¹ * u * y : TauCeti.BilinForm.isometryGroup f) : V ≃ₗ[ZMod 2] V) ∈
+        ((y⁻¹ * u * y : LinearMap.BilinForm.isometryGroup f) : V ≃ₗ[ZMod 2] V) ∈
           spPointRadical f d := by
     intro y c d hcd u hu
     have := conj_mem_spPointRadical (inv_mem y.2) hu
@@ -151,7 +151,7 @@ theorem fixfree_of_orderOf_five {M : Type*} [AddCommGroup M] [Module (ZMod 2) M]
   have hcomm : x * xτ = xτ * x := Subtype.ext (LinearEquiv.ext fun v =>
     spTransvection_comm hf x.2 hc v)
   have hfh : ∀ v, ρ x (ρ xτ v) = ρ xτ (ρ x v) := fun v => by
-    rw [← LinearEquiv.mul_apply, ← map_mul, hcomm, map_mul, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, hcomm, map_mul, mul_apply_eq_comp]
   have hf5 : ρ x ^ 5 = 1 := by rw [← map_pow, hx5, map_one]
   exact fixfree_of_swap hM hcomp hf5 hfA hfB hhA hhB hfh hx1
 

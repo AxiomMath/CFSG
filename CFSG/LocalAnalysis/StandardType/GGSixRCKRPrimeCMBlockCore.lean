@@ -285,7 +285,7 @@ private theorem rckModelConverse_SL_aux {k g : ℕ} {E : Type} [Field E] [Finite
       refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
       have h := congrArg (fun A : Matrix.SpecialLinearGroup (Fin (k + 1)) E =>
         ((A : Matrix (Fin (k + 1)) (Fin (k + 1)) E)) i j) hxy
-      simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+      simp only [Matrix.SpecialLinearGroup.map_apply_coe, 
         Matrix.map_apply] at h
       exact σ.injective h
     exact Matrix.SpecialLinearGroup.toGL_injective.comp hmapinj
@@ -304,7 +304,7 @@ private theorem rckModelConverse_SL_aux {k g : ℕ} {E : Type} [Field E] [Finite
       ⟨(A : Matrix (Fin (k + 1)) (Fin (k + 1)) E).map σ.symm.toRingHom, hdet⟩
     refine ⟨z, ?_⟩
     refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, 
       Matrix.map_apply]
     exact σ.apply_symm_apply ((A : Matrix (Fin (k + 1)) (Fin (k + 1)) E) i j)
   have hrangeSL : (Matrix.SpecialLinearGroup.toGL.comp

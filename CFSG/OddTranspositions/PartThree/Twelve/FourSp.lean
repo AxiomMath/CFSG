@@ -88,7 +88,7 @@ theorem spEnd_spTransvection_mul_mul_apply {a b e : Fin k ⊕ Fin k → F}
     (x : Fin k ⊕ Fin k → F) :
     spEnd (spTransvection a c * spTransvection b c * spTransvection e c) x =
       x + (c * spForm k F x a) • a + (c * spForm k F x b) • b + (c * spForm k F x e) • e := by
-  simp only [spEnd_mul, Module.End.mul_apply, spEnd_spTransvection, map_add, map_smul,
+  simp only [spEnd_mul, mul_apply_eq_comp, spEnd_spTransvection, map_add, map_smul,
     hba, hea, heb, mul_zero, add_zero,
     zero_smul]
 

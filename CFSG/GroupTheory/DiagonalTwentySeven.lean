@@ -217,7 +217,7 @@ theorem isElementaryAbelian_of_faithful {M : Type*} [Group M] [Finite M] {Y L : 
     have hsq : μ s i * μ s i = 1 := by
       have h1 : f s (f s (b i)) = b i := by
         have := congrArg (fun g : Module.End (ZMod 3) V => g (b i)) (hfsq s)
-        simpa [pow_two, Module.End.mul_apply] using this
+        simpa [pow_two, mul_apply_eq_comp] using this
       rw [hb s, map_smul, hb s, smul_smul] at h1
       have h3 : (μ s i * μ s i - 1) • b i = 0 := by
         rw [sub_smul, h1, one_smul, sub_self]
@@ -357,7 +357,7 @@ theorem exists_diagonal {M : Type*} [Group M] [Finite M] {Y L : Subgroup M}
     have hsq : μ₀ s i * μ₀ s i = 1 := by
       have h1 : f s (f s (b₀ i)) = b₀ i := by
         have := congrArg (fun g : Module.End (ZMod 3) (Additive Y) => g (b₀ i)) (hfsq s)
-        simpa [pow_two, Module.End.mul_apply] using this
+        simpa [pow_two, mul_apply_eq_comp] using this
       rw [hb₀ s, map_smul, hb₀ s, smul_smul] at h1
       have h3 : (μ₀ s i * μ₀ s i - 1) • b₀ i = 0 := by
         rw [sub_smul, h1, one_smul, sub_self]
@@ -520,7 +520,7 @@ theorem exists_diagonal {M : Type*} [Group M] [Finite M] {Y L : Subgroup M}
     have h1 : f (s * t) (b₀ i) = f s (f t (b₀ i)) := by
       change (f (s * t)) (b₀ i) = (f s * f t) (b₀ i)
       dsimp only [f]
-      rw [map_mul, Module.End.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
     rw [hb₀ (s * t) i] at h1
     rw [hb₀ t i, map_smul, hb₀ s i, smul_smul] at h1
     have h3 : (μ₀ (s * t) i - μ₀ t i * μ₀ s i) • b₀ i = 0 := by

@@ -39,7 +39,7 @@ theorem inf_centralizer_le_commutator_of_involution {Y : Subgroup G} {w : G} (hw
     Odd.of_dvd_nat hY (card_dvd_of_le (commutator_le_self_of_le_normalizer (zpowers_le.mpr hwY)))
   let φ : Z →* Z := ((MulAut.conj w).toMonoidHom.comp Z.subtype).codRestrict Z
     (fun z => (mem_normalizer_iff.mp hwZ z).mp z.2)
-  let π : Z →* Abelianization Z := Abelianization.of
+  let π : Z →* Group.Abelianization Z := Group.Abelianization.of
   have hφ : ∀ z : Z, ((φ z : Z) : G) = w * z * w⁻¹ := fun z => rfl
   have hT : (π.comp φ).eqLocus π⁻¹ = ⊤ := by
     rw [eq_top_iff, ← closure_closure_coe_preimage (k := {g | ∃ g₁ ∈ Y, ∃ g₂ ∈ zpowers w,
@@ -93,7 +93,7 @@ theorem inf_centralizer_le_commutator_of_involution {Y : Subgroup G} {w : G} (hw
       exact absurd hodd (Nat.not_odd_iff_even.mpr (Nat.even_pow.mpr ⟨even_two,
         Nat.succ_ne_zero j⟩))
   have h3 : z' ∈ _root_.commutator Z := by
-    rw [← Abelianization.ker_of]
+    rw [← Group.Abelianization.ker_of]
     exact h2
   have h4 := mem_map_of_mem Z.subtype h3
   rw [_root_.commutator, map_commutator, ← MonoidHom.range_eq_map, range_subtype] at h4

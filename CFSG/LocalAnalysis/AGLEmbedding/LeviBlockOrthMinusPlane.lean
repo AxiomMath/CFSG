@@ -146,22 +146,22 @@ theorem isOmegaTwisted_of_mem_orthogonalGroup [CharP K 2] (hb : b ≠ 0)
     · ring
     · linear_combination b ^ 2 * h2'
   refine ⟨l, hl, minusPlane_ext ?_ ?_⟩
-  · rw [Module.End.mul_apply, Module.End.mul_apply, minusOmegaMul_single_zero]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, minusOmegaMul_single_zero]
     funext j
     fin_cases j
     · simp [minusOmegaMul_apply_zero, hl0]
     · simp [minusOmegaMul_apply_one, hl1]
-  · rw [Module.End.mul_apply, Module.End.mul_apply, minusOmegaMul_single_one]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, minusOmegaMul_single_one]
     funext j
     fin_cases j
     · simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
-        Module.End.one_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul, LinearEquiv.coe_coe,
+        one_apply_eq_self, Pi.add_apply, Pi.smul_apply, smul_eq_mul, LinearEquiv.coe_coe,
         Fin.zero_eta, Fin.isValue, minusOmegaMul_apply_zero]
       rw [hl0, hl1]
       linear_combination (-(g (Pi.single 0 1) 0)) * hlb +
         (g (Pi.single 0 1) 0 * b * l - l * c * g (Pi.single 0 1) 1) * h2'
     · simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
-        Module.End.one_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul, LinearEquiv.coe_coe,
+        one_apply_eq_self, Pi.add_apply, Pi.smul_apply, smul_eq_mul, LinearEquiv.coe_coe,
         Fin.mk_one, Fin.isValue, minusOmegaMul_apply_one]
       rw [hl0, hl1]
       linear_combination (-(g (Pi.single 0 1) 1)) * hlb - (g (Pi.single 0 1) 0 * l) * h2'
@@ -181,8 +181,8 @@ theorem eq_of_isOmegaTwisted_zero {g : (Fin 2 → K) ≃ₗ[K] (Fin 2 → K)}
   have hRJ : R * minusOmegaMul b c = minusOmegaMul b c * R := by
     simp only [R, add_mul, mul_add, smul_mul_assoc, mul_smul_comm, one_mul, mul_one]
   refine minusPlane_ext h0 ?_
-  rw [← minusOmegaMul_single_zero (b := b) (c := c), ← Module.End.mul_apply, hg,
-    Module.End.mul_apply, h0, ← Module.End.mul_apply, ← hRJ, Module.End.mul_apply]
+  rw [← minusOmegaMul_single_zero (b := b) (c := c), ← mul_apply_eq_comp, hg,
+    mul_apply_eq_comp, h0, ← mul_apply_eq_comp, ← hRJ, mul_apply_eq_comp]
 
 theorem commute_of_isOmegaTwisted_zero {g h : (Fin 2 → K) ≃ₗ[K] (Fin 2 → K)}
     (hg : IsOmegaTwisted b c g 0) (hh : IsOmegaTwisted b c h 0) : g * h = h * g := by

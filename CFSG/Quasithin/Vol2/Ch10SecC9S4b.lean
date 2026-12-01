@@ -69,11 +69,11 @@ theorem not_isSolvable_of_isQuasisimple' {K : Subgroup G} (hK : CFSG.Open.IsQuas
     ¬ Group.IsSolvable ↥K := by
   intro hs
   obtain ⟨hperf, hsimp⟩ := hK
-  have hder : ∀ n, derivedSeries ↥K n = ⊤ := by
+  have hder : ∀ n, Subgroup.derivedSeries ↥K n = ⊤ := by
     intro n
     induction n with
     | zero => rfl
-    | succ n ih => rw [derivedSeries_succ, ih]; exact hperf
+    | succ n ih => rw [Subgroup.derivedSeries_succ, ih]; exact hperf
   obtain ⟨n, hn⟩ := hs.solvable
   have htop : (⊤ : Subgroup ↥K) = ⊥ := (hder n).symm.trans hn
   have : Subsingleton ↥K := by

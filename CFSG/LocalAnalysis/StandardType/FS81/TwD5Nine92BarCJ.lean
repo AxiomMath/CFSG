@@ -303,7 +303,8 @@ theorem twD5Bar_centralizer_inf_centralizer_le_zpowers_sup {G : Type} [Group G] 
   have hyC0 : (y : G) ∈ Subgroup.centralizer ({b₀} : Set G) := by
     have h := Subgroup.mem_centralizer_iff.mp hyC ⟨b₀, hb0⟩ (Subgroup.mem_zpowers _)
     exact Subgroup.mem_centralizer_singleton_iff.mpr (by
-      simpa using (congrArg Subtype.val h).symm)
+      rw [commute_iff_eq]
+      exact (congrArg Subtype.val h).symm)
   obtain ⟨d, hd, k, hk, hydec⟩ :=
     exists_mul_eq_of_mem_centralizer_inf_centralizer hstd hB hrec ⟨hyC0, y.2⟩
   have hKJ : k ∈ Subgroup.zpowers (B.b 2) ⊔ J := by

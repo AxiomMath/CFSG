@@ -230,7 +230,7 @@ private theorem linExt_swapEquiv_apply {t : ℕ} (i j : Fin t) (v : PlaneRaw.V t
 private theorem linExt_orientEquiv_mul_self {t : ℕ} (e : PlaneRaw.V t) :
     PlaneRaw.orientEquiv t e * PlaneRaw.orientEquiv t e = 1 := by
   ext w k
-  rw [LinearEquiv.mul_apply, linExt_orientEquiv_apply, linExt_orientEquiv_apply, ← mul_assoc,
+  rw [mul_apply_eq_comp, linExt_orientEquiv_apply, linExt_orientEquiv_apply, ← mul_assoc,
     linExt_orientCoeff_mul_self, one_mul]
   rfl
 
@@ -240,7 +240,7 @@ private theorem linExt_swapVec_eq_swapTwist {t : ℕ} (e : PlaneRaw.V t) {i j : 
   have h_inv : (PlaneRaw.orientEquiv t e)⁻¹ = PlaneRaw.orientEquiv t e :=
     inv_eq_of_mul_eq_one_left (linExt_orientEquiv_mul_self e)
   funext k
-  rw [PlaneRaw.swapTwist, h_inv, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [PlaneRaw.swapTwist, h_inv, mul_apply_eq_comp, mul_apply_eq_comp,
     linExt_orientEquiv_apply, linExt_swapEquiv_apply, linExt_orientEquiv_apply]
   by_cases hki : k = i
   · subst hki

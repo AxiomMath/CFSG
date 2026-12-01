@@ -205,8 +205,9 @@ theorem exists_conj_pair (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) {K K' : Subgr
     have hin : a' ∈ K ⊓ K' := ⟨ha'K, ha'⟩
     have hdvd : 4 ∣ Nat.card ↥(K ⊓ K') := ha'4 ▸ Subgroup.orderOf_dvd_natCard (K ⊓ K') hin
     have hpos : Nat.card ↥(K ⊓ K') ≠ 0 := Nat.card_pos.ne'
-    have h2 : 2 ≤ padicValNat 2 (Nat.card ↥(K ⊓ K')) :=
-      (padicValNat_dvd_iff_le (p := 2) hpos).mp (by simpa using hdvd)
+    have h2 : 2 ≤ padicValNat 2 (Nat.card ↥(K ⊓ K')) := by
+      rw [Nat.padicValNat_def]
+      exact (multiplicity_dvd_iff_le (p := 2) hpos).mp (by simpa using hdvd)
     have := (hΩ.omega4 K hK K' hK' hne).1
     omega
   have hs'1 : (k * k') * (a * a') * (k * k')⁻¹ ≠ 1 := by

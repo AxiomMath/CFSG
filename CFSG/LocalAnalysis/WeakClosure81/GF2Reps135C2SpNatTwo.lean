@@ -276,7 +276,7 @@ private theorem sp_natMap_weyl {n : ℕ} (hn : 2 ≤ n) (φ : ZMod 2 →+* k) (i
     rw [hi0]
     have h0 : (⟨0, by omega⟩ : Fin n).val + 1 < n := by show 0 + 1 < n; omega
     rw [CFSG.LieType.Universal.Symplectic.SpExtras.weylRep_eq_short h0]
-    simp only [map_mul, Module.End.mul_apply, sp_natMap_elt,
+    simp only [map_mul, mul_apply_eq_comp, sp_natMap_elt,
       sp_E_difference_mulVec_e0 (n := n) hn (a := (⟨0, by omega⟩ : Fin n))
         (b := (⟨1, h0⟩ : Fin n)) (ne_succ' h0) (by simp),
       sp_E_difference_mulVec_e0_of (n := n) hn (a := (⟨1, h0⟩ : Fin n))
@@ -290,14 +290,14 @@ private theorem sp_natMap_weyl {n : ℕ} (hn : 2 ≤ n) (φ : ZMod 2 →+* k) (i
   · rw [ite_eq_right hi]
     by_cases hshort : i.val + 1 < n
     · rw [CFSG.LieType.Universal.Symplectic.SpExtras.weylRep_eq_short hshort]
-      simp only [map_mul, Module.End.mul_apply, sp_natMap_elt,
+      simp only [map_mul, mul_apply_eq_comp, sp_natMap_elt,
         sp_E_difference_mulVec_e0 (n := n) hn (a := i) (b := (⟨i.val + 1, hshort⟩ : Fin n))
           (ne_succ' hshort) (by simp),
         sp_E_difference_mulVec_e0 (n := n) hn (a := (⟨i.val + 1, hshort⟩ : Fin n)) (b := i)
           (ne_succ' hshort).symm hi,
         map_one, CharTwo.neg_eq, one_smul, add_zero]
     · rw [CFSG.LieType.Universal.Symplectic.SpExtras.weylRep_eq_long hshort]
-      simp only [map_mul, Module.End.mul_apply, sp_natMap_elt,
+      simp only [map_mul, mul_apply_eq_comp, sp_natMap_elt,
         sp_E_positiveLong_mulVec_e0 (n := n) hn i,
         sp_E_negativeLong_mulVec_e0 (n := n) hn hi,
         map_one, CharTwo.neg_eq, one_smul, add_zero]
@@ -340,7 +340,7 @@ private theorem sp_natMap_hecke {n : ℕ} (hn : 2 ≤ n) (φ : ZMod 2 →+* k) (
   erw [CurtisDatum.heckeT_apply (spCurtisDatum n (ZMod 2))]
   have hbij := spXEquiv_bijective (K := ZMod 2) i
   rw [← hbij.sum_comp]
-  simp only [map_mul, Module.End.mul_apply]
+  simp only [map_mul, mul_apply_eq_comp]
   erw [spCurtisDatum_n n (ZMod 2) i]
   rw [sp_natMap_weyl hn φ i]
   by_cases hi : i.val = 0
@@ -380,6 +380,6 @@ theorem isCurtisType_sp_two_natural {n : ℕ} (hn : 2 ≤ n) (φ : ZMod 2 →+* 
     rw [spCurtisDatum_two_H n] at hmem
     simpa using hmem
   subst h1
-  rw [map_one, Module.End.one_apply, hχ, one_smul]
+  rw [map_one, one_apply_eq_self, hχ, one_smul]
 
 end CFSG.LocalAnalysis.WeakClosure81

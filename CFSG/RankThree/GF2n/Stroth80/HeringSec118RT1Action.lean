@@ -131,7 +131,7 @@ theorem Ctx.eq_zero_of_fixed_of_mem_cmComm [Finite K] {B : Subgroup G} (hc : Ctx
     have h1 : M₀.B v (φ (s : ↥(H0 M Z)) e) = M₀.B v e := by
       have h := hφB (s : ↥(H0 M Z)) v e
       rwa [hfix s] at h
-    simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
       LinearEquiv.coe_coe, map_sub, h1, sub_self]
   exact LinearMap.mem_ker.mp (hle hz)
 
@@ -153,7 +153,7 @@ theorem Ctx.commutatorSpace_cmCommAct_eq_top [Finite K] {B : Subgroup G} (hc : C
     obtain ⟨e₁, he₁, e₂, he₂, rfl⟩ := Submodule.mem_sup.mp hsup
     have h0 : (((φ (s : ↥(H0 M Z)) : M₀.E ≃ₗ[K] M₀.E) : M₀.E →ₗ[K] M₀.E) - 1) e₂ = 0 := by
       have hfix := fix_of_mem_orthogonal_cmComm hc hD φ hφπ hφB s he₂
-      simp only [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe, hfix, sub_self]
+      simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, hfix, sub_self]
     rw [map_add, h0, add_zero]
     have hy : (cmCommAct hc φ s) ⟨e₁, he₁⟩ - ⟨e₁, he₁⟩ ∈
         commutatorSpace (cmCommAct hc φ).range :=

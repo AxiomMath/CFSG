@@ -93,7 +93,7 @@ theorem e8SevenMinus_data {p q : ℕ} (hp : p.Prime) (hp7 : 7 < p)
         have := seven_eq_zero_of_phi14 x hx h1
         exact_mod_cast this)
     have h2ne : ((2 : ℕ) : ZMod p) ≠ 0 := CTE6.natCast_ne_zero_of_lt (by norm_num) (by omega)
-    refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) h14 fun ℓ hℓ hdvd => ?_
+    refine orderOf_eq_of_pow_and_pow_div_prime h14 fun ℓ hℓ hdvd => ?_
     have h14' : ℓ ∣ 2 * 7 := hdvd
     rcases (Nat.Prime.dvd_mul hℓ).1 h14' with h2 | h7d
     · obtain rfl := (Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_two).1 h2
@@ -182,7 +182,7 @@ open Polynomial in
         Algebra.algebraMap_eq_smul_one, sub_self]
     rw [h0, Matrix.zero_mulVec]
   hdet := by
-    rcases hδ with rfl | rfl <;> simp [Polynomial.coeff_sub, Polynomial.coeff_X_pow]
+    rcases hδ with rfl | rfl <;> simp [Polynomial.coeff_X_pow]
 
 theorem E8_seven_aux (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fact ℓ.Prime] [CharP K ℓ]
     (hf : 1 ≤ f) (hK : Nat.card K = ℓ ^ f) (δ : ℤ) (hδ : δ = 1 ∨ δ = -1) {p : ℕ}

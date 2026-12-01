@@ -41,11 +41,11 @@ theorem kd147c_layer_ne_bot {K : Type} [Field K] [Finite K] (hpK : ¬ 3 ∣ Nat.
     constructor
     · rintro ⟨c, hc, rfl⟩
       have := congrArg e hc
-      simpa using this
+      simpa [commute_iff_eq] using this
     · intro hy
       refine ⟨e.symm y, ?_, by simp⟩
       apply e.injective
-      simpa using hy
+      simpa [commute_iff_eq] using hy
   rw [hcen] at hmap
   intro hbot
   have hle : R.map (e : ↥(adjointGroup Tag.G2 K) →* S) ≤

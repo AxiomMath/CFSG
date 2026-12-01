@@ -124,7 +124,7 @@ theorem rootGroup_le_of_rankOne (hdiv : D.divisible = ∅) {nw : Fin D.rank → 
     rw [weylAction_simple] at h1
     have hrr : reflection D.cartan k (reflection D.cartan k γ) = γ := by
       have := reflection_mul_self (D.isFiniteType.apply_self k)
-      exact (by simpa [Module.End.mul_apply] using congrArg (fun T => T γ) this)
+      exact (by simpa [mul_apply_eq_comp] using congrArg (fun T => T γ) this)
     rw [hrr] at h1
     have hn : nw k ∈ M := hk (hCT.n_mem k)
     have h2 : nw k * y * (nw k)⁻¹ ∈ M := hM h1

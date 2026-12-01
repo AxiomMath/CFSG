@@ -45,8 +45,8 @@ theorem noL3InPSp4_thm : NoL3InPSp4 := by
     · exfalso
       refine not_conj_u2_of_mem_derived2 h2F (Y := (centralizer ({x} : Set X)).map f') ?_ ?_ ⟨g, hg⟩
       · rintro _ ⟨y, hy, rfl⟩
-        rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-          Subgroup.mem_centralizer_singleton_iff.mp hy]
+        exact Subgroup.mem_centralizer_singleton_iff.mpr
+          ((Subgroup.mem_centralizer_singleton_iff.mp hy).map f')
       · have e1 : ⁅⁅(centralizer ({x} : Set X)).map f', (centralizer ({x} : Set X)).map f'⁆,
             ⁅(centralizer ({x} : Set X)).map f', (centralizer ({x} : Set X)).map f'⁆⁆ =
             (⁅⁅centralizer ({x} : Set X), centralizer ({x} : Set X)⁆,

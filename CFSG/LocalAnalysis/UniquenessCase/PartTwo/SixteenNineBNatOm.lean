@@ -357,7 +357,7 @@ private theorem s16n9b_omegaPlus_model {K : Type} [Field K] [Finite K] [CharP K 
     (hcard : Nat.card K = 4) (v : Fin 2 ⊕ Fin 2 → K) (hv : v ≠ 0) :
     ∃ A ∈ StatedOmega (StatedQuadPlus 2 K),
       orderOf A = 3 ∧ (A : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *ᵥ v = v := by
-  obtain ⟨ω, hω⟩ := TauCeti.exists_sq_add_self_add_one_eq_zero_of_card_eq_four hcard
+  obtain ⟨ω, hω⟩ := TauCeti.exists_sq_add_self_add_one_eq_zero_of_natCard_eq_four hcard
   have h4 : 4 ≤ Nat.card K := by rw [hcard]
   have hv' : toMat K v ≠ 0 := by
     intro h

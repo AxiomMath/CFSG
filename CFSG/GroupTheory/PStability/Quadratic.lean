@@ -97,7 +97,7 @@ private theorem eq_one_of_isQuadratic_of_finrank_le_one {K V : Type*} [Field K] 
       have hq : (((a.val - LinearMap.id) * (a.val - LinearMap.id) : V →ₗ[K] V) v) = 0 := by
         rw [show _ * _ = (0 : V →ₗ[K] V) from ha, LinearMap.zero_apply]
       rw [hc] at hq
-      have : (c * c) • v = 0 := by simpa [Module.End.mul_apply, smul_smul] using hq
+      have : (c * c) • v = 0 := by simpa [mul_apply_eq_comp, smul_smul] using hq
       exact (smul_eq_zero.mp this).resolve_right hv
     apply Units.ext
     change a.val = LinearMap.id
@@ -202,7 +202,7 @@ private theorem restriction_isQuadratic (h : H) (hh : IsQuadratic h.val) :
   unfold IsQuadratic
   refine LinearMap.ext fun w => Subtype.ext ?_
   have he := congrArg (fun f : V →ₗ[K] V => f (w : V)) hh
-  simpa [Module.End.mul_apply, LinearMap.sub_apply, restriction_apply, map_sub] using he
+  simpa [mul_apply_eq_comp, LinearMap.sub_apply, restriction_apply, map_sub] using he
 
 private theorem quotient_isQuadratic (h : H) (hh : IsQuadratic h.val) :
     IsQuadratic (quotient H W hW h) := by
@@ -210,7 +210,7 @@ private theorem quotient_isQuadratic (h : H) (hh : IsQuadratic h.val) :
   refine LinearMap.ext fun x => ?_
   obtain ⟨v, rfl⟩ := W.mkQ_surjective x
   have he := congrArg (fun f : V →ₗ[K] V => W.mkQ (f v)) hh
-  simpa [Module.End.mul_apply, LinearMap.sub_apply, quotient_apply, map_sub] using he
+  simpa [mul_apply_eq_comp, LinearMap.sub_apply, quotient_apply, map_sub] using he
 
 private theorem isPGroup_of_restriction_of_quotient (p : ℕ) [Fact p.Prime] [CharP K p]
     [FiniteDimensional K V] [Finite H] (hWp : IsPGroup p (restriction H W hW).range)
@@ -370,7 +370,7 @@ private theorem isPGroup_closure_pair_of_isAlgClosed
     IsPGroup p (Subgroup.closure ({a, b} : Set (LinearMap.GeneralLinearGroup K V))) := by
   classical
   induction hn : Module.finrank K V using Nat.strong_induction_on generalizing V with
-  | h n ih =>
+  | ind n ih =>
     by_cases hsmall : Module.finrank K V ≤ 1
     ·
       obtain rfl := eq_one_of_isQuadratic_of_finrank_le_one hsmall ha
@@ -480,7 +480,7 @@ theorem quadratic_elementary_quotient
       ((β : Additive (P ⧸ N) →ₗ[ZMod p] Additive (P ⧸ N)) - 1)
         (Additive.ofMul (QuotientGroup.mk' N u)) =
       Additive.ofMul (QuotientGroup.mk' N (α u * u⁻¹)) := by
-    rw [LinearMap.sub_apply, Module.End.one_apply, hβV u]
+    rw [LinearMap.sub_apply, one_apply_eq_self, hβV u]
     apply Additive.ext
     simp only [toMul_sub, toMul_ofMul, div_eq_mul_inv, ← map_inv, ← map_mul]
   have hid : (1 : Additive (P ⧸ N) →ₗ[ZMod p] Additive (P ⧸ N)) = LinearMap.id := rfl
@@ -489,7 +489,7 @@ theorem quadratic_elementary_quotient
   obtain ⟨u, hu⟩ := QuotientGroup.mk'_surjective N (Additive.toMul v)
   have hv : v = Additive.ofMul (QuotientGroup.mk' N u) := by
     rw [← ofMul_toMul v, hu]
-  rw [← hid, hv, Module.End.mul_apply, LinearMap.zero_apply, hstep u, hstep (α u * u⁻¹),
+  rw [← hid, hv, mul_apply_eq_comp, LinearMap.zero_apply, hstep u, hstep (α u * u⁻¹),
     hfix u, mul_inv_cancel, map_one, ofMul_one]
 
 theorem frattini_elementary_quotient

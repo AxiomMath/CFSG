@@ -183,7 +183,7 @@ theorem d4b_rel_mul
   intro v
   have h1 := h ((A' : Module.End k (RootModule Tag.D4 k)) v)
   have h2 := h' v
-  simp only [Units.val_mul, Module.End.mul_apply]
+  simp only [Units.val_mul, mul_apply_eq_comp]
   calc d4bθ k ((A : Module.End k (RootModule Tag.D4 k)) ((A' : Module.End k (RootModule Tag.D4 k)) v)) *
         ((B : Matrix (Fin 8) (Fin 8) k) * (B' : Matrix (Fin 8) (Fin 8) k))
       = (d4bθ k ((A : Module.End k (RootModule Tag.D4 k)) ((A' : Module.End k (RootModule Tag.D4 k)) v)) *

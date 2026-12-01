@@ -327,46 +327,46 @@ theorem exists_hom_gsp [Finite Y] (hWn : W.Normal) (hext : Lemma1211.IsExtraspec
     have := hext.2.2.2
     rwa [centerOf, Subgroup.card_map_of_injective W.subtype_injective] at this
   have hD : ∀ x : W, x ^ 3 = 1 := fun x => Subtype.ext (by simpa using hext.2.1 x x.2)
-  let : Module (ZMod 3) (Additive (Abelianization W)) :=
+  let : Module (ZMod 3) (Additive (Group.Abelianization W)) :=
     AddCommGroup.zmodModule (nsmul_abelianization_eq_zero hD)
   obtain ⟨ε⟩ := nonempty_center_mulEquiv hc
   obtain ⟨B, hBa, hBn, hB⟩ := exists_commForm hZ ε
-  have : Finite (Additive (Abelianization W)) :=
-    Finite.of_surjective (fun x : W => Additive.ofMul (Abelianization.of x))
+  have : Finite (Additive (Group.Abelianization W)) :=
+    Finite.of_surjective (fun x : W => Additive.ofMul (Group.Abelianization.of x))
       fun v => QuotientGroup.mk_surjective (Additive.toMul v)
-  have : Module.Finite (ZMod 3) (Additive (Abelianization W)) := Module.Finite.of_finite
+  have : Module.Finite (ZMod 3) (Additive (Group.Abelianization W)) := Module.Finite.of_finite
   obtain ⟨m, bs, hbs⟩ := LinearMap.BilinForm.IsAlt.exists_basis_toMatrix_eq_J (K := ZMod 3) hBa hBn
   have hm : m = 2 := by
-    have h1 : Nat.card (Additive (Abelianization W)) = 3 ^ (2 * m) := by
+    have h1 : Nat.card (Additive (Group.Abelianization W)) = 3 ^ (2 * m) := by
       rw [Module.natCard_eq_pow_finrank (K := ZMod 3), Nat.card_zmod,
         Module.finrank_eq_card_basis bs, Fintype.card_sum, Fintype.card_fin, two_mul]
     have h2 := card_eq_card_abelianization_mul hZ hc
-    change Nat.card (Abelianization W) = _ at h1
+    change Nat.card (Group.Abelianization W) = _ at h1
     rw [h1, hext.1, ← pow_succ] at h2
     have := Nat.pow_right_injective (by norm_num : 2 ≤ 3) h2
     omega
   subst hm
-  have hof : ∀ v : Additive (Abelianization W), ∃ x : W, Additive.ofMul (Abelianization.of x) = v :=
+  have hof : ∀ v : Additive (Group.Abelianization W), ∃ x : W, Additive.ofMul (Group.Abelianization.of x) = v :=
     fun v => by
       obtain ⟨x, hx⟩ := QuotientGroup.mk_surjective (Additive.toMul v)
       exact ⟨x, hx⟩
-  let L : Y → Module.End (ZMod 3) (Additive (Abelianization W)) := fun y =>
+  let L : Y → Module.End (ZMod 3) (Additive (Group.Abelianization W)) := fun y =>
     AddMonoidHom.toZModLinearMap 3
-      (MonoidHom.toAdditive (Abelianization.map (MulAut.conjNormal y : MulAut W).toMonoidHom))
-  have hL : ∀ y (x : W), L y (Additive.ofMul (Abelianization.of x)) =
-      Additive.ofMul (Abelianization.of ((MulAut.conjNormal y : MulAut W) x)) := fun y x => rfl
-  have hLext : ∀ f g : Module.End (ZMod 3) (Additive (Abelianization W)),
-      (∀ x : W, f (Additive.ofMul (Abelianization.of x)) = g (Additive.ofMul (Abelianization.of x))) →
+      (MonoidHom.toAdditive (Group.Abelianization.map (MulAut.conjNormal y : MulAut W).toMonoidHom))
+  have hL : ∀ y (x : W), L y (Additive.ofMul (Group.Abelianization.of x)) =
+      Additive.ofMul (Group.Abelianization.of ((MulAut.conjNormal y : MulAut W) x)) := fun y x => rfl
+  have hLext : ∀ f g : Module.End (ZMod 3) (Additive (Group.Abelianization W)),
+      (∀ x : W, f (Additive.ofMul (Group.Abelianization.of x)) = g (Additive.ofMul (Group.Abelianization.of x))) →
         f = g := by
     intro f g h
     refine LinearMap.ext fun v => ?_
     obtain ⟨x, rfl⟩ := hof v
     exact h x
-  let ρ₀ : Y →* Module.End (ZMod 3) (Additive (Abelianization W)) :=
+  let ρ₀ : Y →* Module.End (ZMod 3) (Additive (Group.Abelianization W)) :=
     { toFun := L
       map_one' := hLext _ _ fun x => by rw [hL, map_one]; rfl
       map_mul' := fun y y' => hLext _ _ fun x => by
-        rw [Module.End.mul_apply, hL, hL, hL, map_mul]
+        rw [mul_apply_eq_comp, hL, hL, hL, map_mul]
         rfl }
   let ρ : Y →* GL V₄ (ZMod 3) :=
     ((LinearMap.toMatrixAlgEquiv bs).toRingEquiv.toMonoidHom.comp ρ₀).toHomUnits
@@ -426,13 +426,13 @@ theorem exists_hom_gsp [Finite Y] (hWn : W.Normal) (hext : Lemma1211.IsExtraspec
     have hLy : L y = 1 := by
       apply (LinearMap.toMatrix bs bs).injective
       rw [← hρ, hy, Units.val_one, LinearMap.toMatrix_one]
-    have h1 := congrArg (fun f : Module.End (ZMod 3) (Additive (Abelianization W)) =>
-      f (Additive.ofMul (Abelianization.of (⟨w, hw⟩ : W)))) hLy
-    simp only [hL, Module.End.one_apply] at h1
-    have h2 : Abelianization.of ((MulAut.conjNormal y : MulAut W) ⟨w, hw⟩ * (⟨w, hw⟩ : W)⁻¹) = 1 := by
+    have h1 := congrArg (fun f : Module.End (ZMod 3) (Additive (Group.Abelianization W)) =>
+      f (Additive.ofMul (Group.Abelianization.of (⟨w, hw⟩ : W)))) hLy
+    simp only [hL, one_apply_eq_self] at h1
+    have h2 : Group.Abelianization.of ((MulAut.conjNormal y : MulAut W) ⟨w, hw⟩ * (⟨w, hw⟩ : W)⁻¹) = 1 := by
       rw [map_mul, map_inv, Additive.ofMul.injective h1, mul_inv_cancel]
     have h3 : (MulAut.conjNormal y : MulAut W) ⟨w, hw⟩ * (⟨w, hw⟩ : W)⁻¹ ∈ commutator W := by
-      rw [← Abelianization.ker_of]
+      rw [← Group.Abelianization.ker_of]
       exact h2
     have h4 := Subgroup.mem_map_of_mem W.subtype h3
     rw [map_commutator_subtype] at h4

@@ -70,10 +70,10 @@ theorem orbitCone_eq_of_mem {v w : M} (hw : w ∈ orbitCone k H v) (hw0 : w ≠ 
   constructor
   · rintro ⟨h, d, rfl⟩
     refine ⟨h * g, d * c, ?_⟩
-    rw [map_smul, map_mul, Module.End.mul_apply, smul_smul]
+    rw [map_smul, map_mul, mul_apply_eq_comp, smul_smul]
   · rintro ⟨h, d, rfl⟩
     refine ⟨h * g⁻¹, d * c⁻¹, ?_⟩
-    rw [map_smul, smul_smul, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel_right, mul_assoc,
+    rw [map_smul, smul_smul, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel_right, mul_assoc,
       inv_mul_cancel₀ hc, mul_one]
 
 theorem isZariskiClosed_orbitCone_of_ker_le {n : ℕ} (b : Module.Basis (Fin n) k M) {v : M}
@@ -117,9 +117,9 @@ theorem isZariskiClosed_orbitCone_of_ker_le {n : ℕ} (b : Module.Basis (Fin n) 
   obtain ⟨g₂, c₂, hgc⟩ := (mem_orbitCone_iff b v w').mpr ⟨z₂, hz₂⟩
   refine ⟨g'⁻¹ * g₂, c'⁻¹ * c₂, ?_⟩
   have h1 : basePointsRepresentation (H := H) M g'⁻¹ w' = c' • w := by
-    simp only [w', map_smul, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-      Module.End.one_apply]
-  rw [hgc, map_smul, ← Module.End.mul_apply, ← map_mul] at h1
+    simp only [w', map_smul, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+      one_apply_eq_self]
+  rw [hgc, map_smul, ← mul_apply_eq_comp, ← map_mul] at h1
   rw [mul_smul, h1, smul_smul, inv_mul_cancel₀ hzX, one_smul]
 
 end Kernel
@@ -278,7 +278,7 @@ theorem aeval_eq_zero_of_forall_contract {n : ℕ} (bW : Module.Basis (Fin n) k 
   have hγ0 : γ ≠ 0 := by
     intro h0
     have h1 := hγ 1
-    rw [h0, map_zero, map_one, Module.End.one_apply] at h1
+    rw [h0, map_zero, map_one, one_apply_eq_self] at h1
     exact hφ h1.symm
   have hh0 : h = 0 := (mul_eq_zero.mp hzero).resolve_right hγ0
   rw [← hh g, hh0, map_zero]
@@ -318,8 +318,8 @@ theorem finite_orbitCone_tmul_contract_eq {w₀ : W} (hw₀ : w₀ ≠ 0) {f : F
     intro h0
     apply hw₀
     have := congrArg (basePointsRepresentation (H := H) W g₁⁻¹) h0
-    rwa [map_zero, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-      Module.End.one_apply] at this
+    rwa [map_zero, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+      one_apply_eq_self] at this
   have ha0 : c * φ (basePointsRepresentation (H := H) F g f) ≠ 0 := by
     intro h0
     rw [h0, zero_smul, eq_comm, smul_eq_zero] at hx
@@ -332,16 +332,16 @@ theorem finite_orbitCone_tmul_contract_eq {w₀ : W} (hw₀ : w₀ ≠ 0) {f : F
     Set.mem_biUnion ⟨g₁⁻¹ * g, ?_, rfl⟩
       ⟨Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _), ?_⟩, ?_⟩
   · refine Submodule.mem_span_singleton.mpr ⟨a⁻¹ * κ, ?_⟩
-    rw [map_mul, Module.End.mul_apply, hgw, map_smul, ← Module.End.mul_apply, ← map_mul,
-      inv_mul_cancel, map_one, Module.End.one_apply]
-  · rw [map_smul, map_smul, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel_left, smul_eq_mul]
+    rw [map_mul, mul_apply_eq_comp, hgw, map_smul, ← mul_apply_eq_comp, ← map_mul,
+      inv_mul_cancel, map_one, one_apply_eq_self]
+  · rw [map_smul, map_smul, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left, smul_eq_mul]
     calc c * (a⁻¹ * κ) * φ (basePointsRepresentation (H := H) F g f)
         = c * φ (basePointsRepresentation (H := H) F g f) * a⁻¹ * κ := by ring
       _ = κ := by rw [← ha, mul_inv_cancel₀ ha0, one_mul]
   · show basePointsRepresentation (H := H) W g₁ w₀ ⊗ₜ[k] basePointsRepresentation (H := H) F g₁
         ((c * (a⁻¹ * κ)) • basePointsRepresentation (H := H) F (g₁⁻¹ * g) f) =
       c • basePointsRepresentation (H := H) (W ⊗[k] F) g (w₀ ⊗ₜ[k] f)
-    rw [map_smul, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel_left,
+    rw [map_smul, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left,
       basePointsRepresentation_tmul, hgw, TensorProduct.tmul_smul, ← TensorProduct.smul_tmul',
       smul_smul]
 
@@ -390,7 +390,7 @@ theorem ringKrullDim_orbitComap_tmul_le {m n : ℕ} (bM : Module.Basis (Fin m) k
     IsLocalization.Away.finitePresentation ā
   have : Algebra.FiniteType k S :=
     Algebra.FiniteType.trans (S := MvPolynomial (Fin m) k ⧸ K0) inferInstance inferInstance
-  rw [← TauCeti.ringKrullDim_localization_away k hā]
+  rw [← TauCeti.ringKrullDim_localization_away k hā S]
   let ι : (MvPolynomial (Fin m) k ⧸ K0) →ₐ[k] S :=
     IsScalarTower.toAlgHom k (MvPolynomial (Fin m) k ⧸ K0) S
   obtain ⟨θ, hθ⟩ : ∃ θ : Module.Dual k W, θ w₀ ≠ 0 := by
@@ -409,7 +409,7 @@ theorem ringKrullDim_orbitComap_tmul_le {m n : ℕ} (bM : Module.Basis (Fin m) k
         (orbitComap H bM (w₀ ⊗ₜ[k] f))) pθ = 0 := by
       rw [AlgHom.comp_apply, h0, map_zero]
     rw [comp_orbitComap, tensorPoint_X, tensorPoint_comp_includeLeft, hpθ, one_smul, map_one,
-      Module.End.one_apply, contract_tmul, map_smul, smul_eq_mul] at h1
+      one_apply_eq_self, contract_tmul, map_smul, smul_eq_mul] at h1
     exact mul_ne_zero hφ hθ h1
   obtain ⟨t₁, ht₁⟩ := TauCeti.exists_algHom_apply_ne_zero_of_ne_zero (k := k) (K := k)
     (mul_ne_zero ha hb)
@@ -715,8 +715,8 @@ theorem basePointsRepresentation_eq_of_finite {W E : Type u} [AddCommGroup W] [M
     intro h h0
     apply hw₀
     have := congrArg (basePointsRepresentation (H := H) W h⁻¹) h0
-    rwa [map_zero, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-      Module.End.one_apply] at this
+    rwa [map_zero, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+      one_apply_eq_self] at this
   suffices hconst : ∀ φ : Module.Dual k E, ∀ h : WithConv (H →ₐ[k] k),
       φ (basePointsRepresentation (H := H) E h u) = φ u by
     have h0 : ∀ φ : Module.Dual k E, φ (basePointsRepresentation (H := H) E g u - u) = 0 :=
@@ -821,7 +821,7 @@ theorem basePointsRepresentation_eq_of_finite {W E : Type u} [AddCommGroup W] [M
       rw [← hmc]
       exact h1
     intro h
-    rw [hev h, ← hev 1, map_one, Module.End.one_apply]
+    rw [hev h, ← hev 1, map_one, one_apply_eq_self]
 
 end Fixed
 

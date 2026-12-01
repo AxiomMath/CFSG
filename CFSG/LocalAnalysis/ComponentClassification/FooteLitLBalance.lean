@@ -71,8 +71,9 @@ theorem oddCore_map_mk_facts {a : H} (ha : orderOf a = 2) {L : Subgroup H}
     obtain ⟨c₀, hc₀, rfl⟩ := hc
     exact le_normalizer_map π (mem_map_of_mem π (mem_normalizer_oddCoreOfCentralizer hc₀))
   · rintro _ ⟨x, hx, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.mp (oddCoreOfCentralizer_le_centralizer a hx)]
+    rw [mem_centralizer_singleton_iff]
+    exact Commute.map (mem_centralizer_singleton_iff.mp
+      (oddCoreOfCentralizer_le_centralizer a hx)) π
 
 theorem le_centralizer_map_of_commutator_mem {a : H} (ha : orderOf a = 2) {L : Subgroup H}
     (hL : IsPComponent 2 L) (hXL : oddCoreOfCentralizer a ≤ normalizer (L : Set H))

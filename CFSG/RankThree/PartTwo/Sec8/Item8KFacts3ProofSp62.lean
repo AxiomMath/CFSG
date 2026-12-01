@@ -381,7 +381,7 @@ theorem eq_bot_of_gammaThree {x : Fin 3 → ZMod 3} (h0 : x 0 ≠ 0) (h1 : x 1 �
   have hsq : ∀ v : Fin 3 → ZMod 3, Subgroup.centralizer {vecElt zH (v + v)} ≤
       Subgroup.centralizer {vecElt zH v} := by
     intro v g hg
-    rw [mem_centralizer_singleton_iff] at hg ⊢
+    rw [mem_centralizer_singleton_iff, commute_iff_eq] at hg ⊢
     have h3 : vecElt zH v ^ 3 = 1 := (isElemAbelian_baseA hf).2 _ (vecElt_mem_baseA hf v)
     have hv : vecElt zH v = vecElt zH (v + v) * vecElt zH (v + v) := by
       rw [vecElt_add hf, ← pow_two, ← pow_two, ← pow_mul,

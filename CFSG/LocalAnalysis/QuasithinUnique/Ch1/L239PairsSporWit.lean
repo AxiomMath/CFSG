@@ -49,7 +49,7 @@ theorem exists_noncomm_of_prime_order {r m : ℕ} [Fact r.Prime] (hY : Nat.card 
     exact hcon' ⟨q, hq, h⟩
   obtain ⟨g, hg⟩ := exists_conj_of_prime_order hY hm hb hb₀
   obtain ⟨q₀, hq₀, hne⟩ := h₀
-  have hq : g * q₀ * g⁻¹ ∈ Q := Subgroup.Normal.conj_mem inferInstance q₀ hq₀ g
+  have hq : g * q₀ * g⁻¹ ∈ Q := Subgroup.Normal.conj_mem q₀ hq₀ g
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hg
   have hc : (g * q₀ * g⁻¹) * (g * b₀ * g⁻¹) = (g * b₀ * g⁻¹) * (g * q₀ * g⁻¹) := by
     rw [← hk]
@@ -74,7 +74,7 @@ theorem hE_transfer {m : ℕ} (hY : Nat.card Y = 3 * m) (hm : ¬ 3 ∣ m) (Q : S
     rw [Subgroup.map_commutator]
     refine Subgroup.commutator_mono ?_ ?_
     · rintro _ ⟨q, hq, rfl⟩
-      exact Subgroup.Normal.conj_mem inferInstance q hq g
+      exact Subgroup.Normal.conj_mem q hq g
     · rw [MonoidHom.map_zpowers, Subgroup.zpowers_le]
       exact hg
   have hinj : Function.Injective f := (MulAut.conj g).injective

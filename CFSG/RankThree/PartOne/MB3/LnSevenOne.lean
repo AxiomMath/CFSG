@@ -101,7 +101,7 @@ theorem exists_pow_mul_ι₁_of_commute {A : SpecialLinearGroup (Fin 3 ⊕ J) (Z
 
 theorem mem_T₁ {A : SpecialLinearGroup (Fin 3 ⊕ J) (ZMod 2)} :
     A ∈ (T₁ : Subgroup (SpecialLinearGroup (Fin 3 ⊕ J) (ZMod 2))) ↔ A * β₁ = β₁ * A := by
-  rw [T₁, Subgroup.mem_centralizer_singleton_iff]
+  rw [T₁, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem ι₁_mem_T₁ (S : SpecialLinearGroup J (ZMod 2)) :
     ι₁ S ∈ (T₁ : Subgroup (SpecialLinearGroup (Fin 3 ⊕ J) (ZMod 2))) :=

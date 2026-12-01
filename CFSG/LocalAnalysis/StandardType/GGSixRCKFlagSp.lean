@@ -168,7 +168,7 @@ private theorem rckFlagSp_irredW_general [CharP K 2] (n : ℕ) :
           have hMN : Matrix.toLin' (mat n K G) * N = N * Matrix.toLin' (mat n K G) := by
             apply LinearMap.ext
             intro z
-            simpa only [Module.End.mul_apply] using hMN_pt z
+            simpa only [mul_apply_eq_comp] using hMN_pt z
           rw [hR_eq, mul_add, add_mul, mul_one, one_mul, hMN]
         apply Matrix.toLin'.injective
         rw [Matrix.toLin'_mul, Matrix.toLin'_mul]

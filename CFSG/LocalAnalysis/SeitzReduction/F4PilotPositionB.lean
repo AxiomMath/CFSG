@@ -16,7 +16,7 @@ variable {G : Type*} [Group G]
 theorem mem_centralizer_singleton_mul {x a b : G} (ha : x ∈ centralizer ({a} : Set G))
     (hb : x ∈ centralizer ({b} : Set G)) : x ∈ centralizer ({a * b} : Set G) := by
   rw [mem_centralizer_singleton_iff] at ha hb ⊢
-  rw [← mul_assoc, ha, mul_assoc, hb, mul_assoc]
+  exact ha.mul_right hb
 
 theorem mem_centralizer_singleton_of_mul {x a b : G} (hab : x ∈ centralizer ({a * b} : Set G))
     (hb : x ∈ centralizer ({b} : Set G)) : x ∈ centralizer ({a} : Set G) := by
@@ -154,7 +154,8 @@ theorem exists_mulEquiv_le_centralizer_of_conj_eq_mul {G : Type} [Group G] [Fini
     rw [hΛeq]
     rintro _ ⟨a, ha, rfl⟩
     refine mem_inf.2 ⟨hφr ▸ ⟨a, rfl⟩, ?_⟩
-    rw [mem_centralizer_singleton_iff, hydef, ← map_mul, ← map_mul, hW₁y a ha]
+    rw [mem_centralizer_singleton_iff]
+    exact (show Commute a (yRep K κ) from hW₁y a ha).map φ
   have hU₀L' : U₀ ≤ φ'₀.range := hφ'₀r ▸ hU₀Λ.trans (hΛL'.trans inf_le_right)
   set W := U₀.comap φ'₀ with hWdef
   have hWcard : Nat.card W = Nat.card (UC : Subgroup (adjointGroup .F4 K)) := by

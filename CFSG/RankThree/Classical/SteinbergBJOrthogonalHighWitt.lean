@@ -331,7 +331,7 @@ theorem orthogonal_high_Witt_derived_quotient_and_odd_lifts [Finite K] [FiniteDi
         rw [orthDerived, ← Subgroup.map_subtype_commutator] at hg
         obtain ⟨g', hg', hgg'⟩ := hg
         rwa [← Subtype.ext hgg']
-      exact Abelianization.commutator_subset_ker _ hg'
+      exact Group.Abelianization.commutator_le_ker _ hg'
     · let _ : Invertible (Q v) := invertibleOfNonzero hv
       have h1 : finrank K (CFSG.RankThree.OrthogonalInvolutions.commSpace (reflect Q v)) = 1 := by
         rw [reflect_eq_reflection]
@@ -413,7 +413,7 @@ theorem orthogonal_high_Witt_derived_quotient_and_odd_lifts [Finite K] [FiniteDi
       _ = x * g := by rw [hconj]
   · rintro _ ⟨g, hg, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hg
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hxa, QuotientGroup.mk'_apply,
-      ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hg]
+    rw [Subgroup.mem_centralizer_singleton_iff, ← hxa, QuotientGroup.mk'_apply]
+    exact hg.map (QuotientGroup.mk' ((scalars K V).subgroupOf (orthDerived Q)))
 
 end CFSG.RankThree.Classical

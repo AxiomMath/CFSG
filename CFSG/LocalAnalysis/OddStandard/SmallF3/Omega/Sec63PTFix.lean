@@ -29,8 +29,8 @@ theorem sec63PT_map_inf_centralizer {A P : Type} [Group A] [Group P] {ρ : A →
     rintro _ ⟨v, hv, rfl⟩
     obtain ⟨hvV, hvc⟩ := Subgroup.mem_inf.mp hv
     exact Subgroup.mem_inf.mpr
-      ⟨Subgroup.mem_map_of_mem ρ hvV, mem_centralizer_singleton_iff.mpr (by
-        rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.mp hvc])⟩
+      ⟨Subgroup.mem_map_of_mem ρ hvV,
+        mem_centralizer_singleton_iff.mpr ((mem_centralizer_singleton_iff.mp hvc).map ρ)⟩
   ·
     intro p hp
     obtain ⟨hpV, hpc⟩ := Subgroup.mem_inf.mp hp

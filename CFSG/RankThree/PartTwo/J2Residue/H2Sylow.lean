@@ -65,7 +65,7 @@ theorem rho_wordP (hρ : IsMRep ρ) (w : List ℕ) (v : V12) :
     show ρ 1 v = _
     simp
   | cons j w ih =>
-    rw [wordP, List.map_cons, List.prod_cons, ← wordP, map_mul, Module.End.mul_apply, ih,
+    rw [wordP, List.map_cons, List.prod_cons, ← wordP, map_mul, mul_apply_eq_comp, ih,
       List.map_cons, List.prod_cons, ← Matrix.mulVec_mulVec, hρ]
 
 @[expose] noncomputable def rhoS (ρ : ↥P →* Module.End (ZMod 2) V12) :
@@ -93,7 +93,7 @@ theorem rho_letterP_inv (hρ : IsMRep ρ) (j : ℕ) (v : V12) :
       rw [Subgroup.coe_inv, Subgroup.coe_mul]
       simp only [letterP, letter, hj, ite_false]
       exact gB_inv)
-    rw [e, map_mul, Module.End.mul_apply, hρ, hρ, Matrix.mulVec_mulVec, invColsJ, ite_eq_right hj,
+    rw [e, map_mul, mul_apply_eq_comp, hρ, hρ, Matrix.mulVec_mulVec, invColsJ, ite_eq_right hj,
       matOfCols_mulColsMat]
     simp [Mj, colsJ, hj]
 
@@ -106,7 +106,7 @@ theorem rho_wordP_inv (hρ : IsMRep ρ) (w : List ℕ) (v : V12) :
     simp
   | cons j w ih =>
     rw [wordP, List.map_cons, List.prod_cons, ← wordP, mul_inv_rev, map_mul,
-      Module.End.mul_apply, rho_letterP_inv hρ, ih, List.reverse_cons, List.map_append,
+      mul_apply_eq_comp, rho_letterP_inv hρ, ih, List.reverse_cons, List.map_append,
       List.prod_append, List.map_singleton, List.prod_singleton, Matrix.mulVec_mulVec]
 
 end Rep
@@ -122,7 +122,7 @@ variable {V : Type*}
 theorem defect_mul (f : ↥S → ↥S → V) (y p v w : ↥S) :
     defect σ f (y * p) v w = σ y (defect σ f p v w) + defect σ f y (p * v) w -
       defect σ f y p (v * w) + defect σ f y p v := by
-  simp only [defect, map_sub, map_add, map_mul, Module.End.mul_apply, mul_assoc]
+  simp only [defect, map_sub, map_add, map_mul, mul_apply_eq_comp, mul_assoc]
   abel
 
 theorem isNormCoc_of_gen {f : ↥S → ↥S → V} (h1 : ∀ t, f 1 t = 0)

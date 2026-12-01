@@ -14,7 +14,7 @@ open Subgroup
 @[expose] def SevenOneOne : Prop :=
   ∀ (X : Type) [Group X] [Finite X], CFSG.Open.IsKGroup X → ∀ L : Subgroup X,
     CFSG.IsComponent L → L.Normal →
-      ∃ n : ℕ, derivedSeries X n ≤ L ⊔ centralizer (L : Set X)
+      ∃ n : ℕ, Subgroup.derivedSeries X n ≤ L ⊔ centralizer (L : Set X)
 
 @[expose] def SevenOneThree : Prop :=
   ∀ (X : Type) [Group X] [Finite X], CFSG.Open.IsKGroup X → ∀ p : ℕ, p.Prime → p ≠ 2 →

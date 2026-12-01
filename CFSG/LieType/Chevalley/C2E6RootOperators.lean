@@ -26,6 +26,7 @@ theorem isRoot_iff_exists_e6Root {v : Fin Tag.E6.rank → ℤ} :
     IsRoot Tag.E6 v ↔ ∃ k : Fin 72, e6Root k = v :=
   ⟨exists_e6Root_eq, fun ⟨k, hk⟩ => hk ▸ isRoot_e6Root k⟩
 
+set_option synthInstance.maxSize 512 in
 theorem e6_root_strings_list : ∀ (k : Fin 72) (i : Fin Tag.E6.rank),
     List.ofFn (e6Root k) ≠ List.ofFn (Pi.single i 1 : Fin Tag.E6.rank → ℤ) →
     List.ofFn (e6Root k) ≠ List.ofFn (-Pi.single i 1 : Fin Tag.E6.rank → ℤ) →

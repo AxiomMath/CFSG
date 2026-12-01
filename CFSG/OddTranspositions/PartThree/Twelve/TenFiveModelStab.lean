@@ -566,7 +566,7 @@ theorem fiveSignPerp_span_orthogonal (hk : 4 ≤ k) (ε π : Bool) {c v : Fin (k
       rw [show v = u + fiveForm k ε v d • c + fiveForm k ε v c • d by
             rw [show u = v - fiveForm k ε v d • c - fiveForm k ε v c • d from rfl]; abel,
         hu0, hvc]
-    try simp
+    simp
   ·
     let W := fivePerpSubmodule k ε c
     let u : Fin (k + 1) → ZMod 5 := v - (fiveForm k ε v c * (fiveForm k ε c c)⁻¹) • c

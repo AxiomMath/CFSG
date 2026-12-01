@@ -75,12 +75,12 @@ theorem OmqMinusToral.mul {n : ℕ} {K : Type*} [Field K] {b c : K}
     (h : OmqMinusToral n g t z) (h' : OmqMinusToral n g' t' z') :
     OmqMinusToral n (g * g') (t * t') (z * z') := by
   refine ⟨fun i => ?_, fun i => ?_, ?_, fun u => ?_⟩
-  · rw [map_mul, LinearEquiv.mul_apply, h'.1 i, map_smul, h.1 i, smul_smul, Pi.mul_apply,
+  · rw [map_mul, mul_apply_eq_comp, h'.1 i, map_smul, h.1 i, smul_smul, Pi.mul_apply,
       Units.val_mul, mul_comm]
-  · rw [map_mul, LinearEquiv.mul_apply, h'.2.1 i, map_smul, h.2.1 i, smul_smul, Pi.mul_apply,
+  · rw [map_mul, mul_apply_eq_comp, h'.2.1 i, map_smul, h.2.1 i, smul_smul, Pi.mul_apply,
       mul_inv, Units.val_mul, mul_comm]
   · rw [map_mul, h.2.2.1, h'.2.2.1, one_mul]
-  · rw [map_mul, LinearEquiv.mul_apply, h'.2.2.2 u, h.2.2.2, mul_assoc]
+  · rw [map_mul, mul_apply_eq_comp, h'.2.2.2 u, h.2.2.2, mul_assoc]
 
 theorem OmqMinusToral.mat_inl_inl {n : ℕ} {K : Type*} [Field K] {b c : K}
     {g : spinGroup (quadMinus n K b c)} {t : Fin (n - 1) → Kˣ} {z : ShortField b c}

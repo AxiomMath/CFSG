@@ -21,7 +21,7 @@ theorem eichM_zero_left (σ : K →+* K) (c : K) :
     eichM (ε := ε) σ 0 c = 1 + c • Matrix.single hE hF 1 := by
   ext i j
   rcases i with i | i | i <;> rcases j with j | j | j <;>
-    simp [eichM, one_apply, Fin.eq_zero]
+    simp [eichM, Matrix.one_apply, Fin.eq_zero]
 
 theorem valid_zero {c : K} (hc : h.bar c = c) :
     c + h.bar c = ∑ k : Fin ε, h.bar ((0 : Fin ε → K) k) * (0 : Fin ε → K) k := by
@@ -56,7 +56,7 @@ theorem stabE_le_centralizer_tz {c : K} (hc : h.bar c = c) :
     (mem_ker_zBlockHom h _).mpr (eich_mem_eichSub h (valid_zero h hc))
   have hav : avec h (⟨tz h hc, tz_mem_stabE h hc⟩ : stabE (ε := ε) h) = 0 := by
     funext k
-    simp [avec, smat, coe_tz, one_apply]
+    simp [avec, smat, coe_tz]
   have h1 := commute_of_avec_eq_zero h hker hav ⟨g, hg⟩
   exact (congrArg Subtype.val h1).symm
 
@@ -224,7 +224,8 @@ theorem centralizer_uProj_eq {n : ℕ} (hn : 1 ≤ n) {x : StatedSU n (2 ^ f) K}
     exact commute_of_uProj_commute hn hx (mem_centralizer_singleton_iff.mp hz)
   · rintro _ ⟨g, hg, rfl⟩
     rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hg
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hg]
+    rw [mem_centralizer_singleton_iff]
+    exact hg.map (uProj K n f)
 
 omit [CharP K 2] in
 theorem range_psiU :

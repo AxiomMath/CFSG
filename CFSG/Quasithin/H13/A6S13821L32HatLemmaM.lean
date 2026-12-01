@@ -236,11 +236,11 @@ private theorem mem_fixedC {F U : Type*} [Field F] [AddCommGroup U] [Module F U]
     (ρ : SL3 →* Module.End F U) (u : U) :
     u ∈ (⨅ e ∈ E₀, LinearMap.ker (ρ e - 1)) ↔ ∀ e ∈ E₀, ρ e u = u := by
   simp only [Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.sub_apply,
-    Module.End.one_apply, sub_eq_zero]
+    one_apply_eq_self, sub_eq_zero]
 
 private theorem rho_mul {F U : Type*} [Field F] [AddCommGroup U] [Module F U]
     (ρ : SL3 →* Module.End F U) (a b : SL3) (u : U) : ρ (a * b) u = ρ a (ρ b u) := by
-  rw [map_mul, Module.End.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
 
 private theorem rho_stable {F U : Type*} [Field F] [AddCommGroup U] [Module F U]
     (ρ : SL3 →* Module.End F U) {s : SL3} (hs : s.1 *ᵥ e0v = e0v) {c : U}
@@ -286,9 +286,9 @@ private theorem sc_eq_one {F U : Type*} [Field F] [CharP F 2] [AddCommGroup U] [
   have h1 : φ (ρ t u₁) * φ (ρ s u₁) = φ (ρ s⁻¹ u₁) * φ (ρ t u₁) := by
     rw [← sc_mul ρ φ hker u₁ hu₁ t s ht, hts, sc_mul ρ φ hker u₁ hu₁ s⁻¹ t hsinv]
   have h2 : φ (ρ s u₁) * φ (ρ s⁻¹ u₁) = 1 := by
-    rw [← sc_mul ρ φ hker u₁ hu₁ s s⁻¹ hs, mul_inv_cancel, map_one, Module.End.one_apply, hu₁]
+    rw [← sc_mul ρ φ hker u₁ hu₁ s s⁻¹ hs, mul_inv_cancel, map_one, one_apply_eq_self, hu₁]
   have h3 : φ (ρ t u₁) * φ (ρ t⁻¹ u₁) = 1 := by
-    rw [← sc_mul ρ φ hker u₁ hu₁ t t⁻¹ ht, mul_inv_cancel, map_one, Module.End.one_apply, hu₁]
+    rw [← sc_mul ρ φ hker u₁ hu₁ t t⁻¹ ht, mul_inv_cancel, map_one, one_apply_eq_self, hu₁]
   have hc0 : φ (ρ t u₁) ≠ 0 := by
     intro h0
     rw [h0, zero_mul] at h3
@@ -444,7 +444,7 @@ theorem two_le_finrank_quot_fixed {F U : Type*} [Field F] [CharP F 2]
     have hone : ρ ela₁ = 1 := by
       refine LinearMap.ext fun u => ?_
       have hu : u ∈ C := by rw [htop]; exact Submodule.mem_top
-      rw [Module.End.one_apply]
+      rw [one_apply_eq_self]
       exact (mem_fixedC ρ u).1 hu ela₁ ela₁_mem_E0
     obtain ⟨g, hg⟩ := hnt
     exact hg (rho_eq_one_of_ela ρ hone g)
@@ -461,7 +461,7 @@ theorem two_le_finrank_quot_fixed {F U : Type*} [Field F] [CharP F 2]
   have hv0C : v₀ ∈ C := (mem_fixedC ρ v₀).2 fun a ha => hA a (E0_le_A0 ha)
   have hφv0 : φ v₀ = 0 := by rw [← LinearMap.mem_ker, hker]; exact hv0C
   obtain ⟨f, hf⟩ : ∃ f : SL3 → F, ∀ g, f g = φ (ρ g v₀) := ⟨fun g => φ (ρ g v₀), fun _ => rfl⟩
-  have hf1 : f 1 = 0 := by rw [hf, map_one, Module.End.one_apply, hφv0]
+  have hf1 : f 1 = 0 := by rw [hf, map_one, one_apply_eq_self, hφv0]
   have hV2 : ∀ s : SL3, s.1 *ᵥ e0v = e0v → ∀ g : SL3, f (s * g) = f g := by
     intro s hs g
     rw [hf, hf, rho_mul, scalar_formula ρ φ hker u₁ hu₁ hs, sc_eq_one ρ φ hker u₁ hu₁ hs, one_mul]
@@ -496,11 +496,11 @@ theorem two_le_finrank_quot_fixed {F U : Type*} [Field F] [CharP F 2]
     have hfix : ρ ela₁ (ρ swap01 w) = ρ swap01 w := (mem_fixedC ρ _).1 hC' ela₁ ela₁_mem_E0
     calc ρ x w = ρ swap01 (ρ ela₁ (ρ swap01 w)) := by rw [hxdef, rho_mul, rho_mul]
       _ = ρ swap01 (ρ swap01 w) := by rw [hfix]
-      _ = w := by rw [← rho_mul, hsw, map_one, Module.End.one_apply]
+      _ = w := by rw [← rho_mul, hsw, map_one, one_apply_eq_self]
   have hdecomp : ∀ u : U, ρ x u = u + φ (ρ swap01 u) • (ρ x (ρ swap01 u₁) - ρ swap01 u₁) := by
     intro u
     have hΦ : φ (ρ swap01 (ρ swap01 u₁)) = 1 := by
-      rw [← rho_mul, hsw, map_one, Module.End.one_apply, hu₁]
+      rw [← rho_mul, hsw, map_one, one_apply_eq_self, hu₁]
     have hw : φ (ρ swap01 (u - φ (ρ swap01 u) • ρ swap01 u₁)) = 0 := by
       simp only [map_sub, map_smul, hΦ, smul_eq_mul, mul_one, sub_self]
     have hfw := hρx _ hw

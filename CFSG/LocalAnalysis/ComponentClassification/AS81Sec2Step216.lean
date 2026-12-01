@@ -267,6 +267,8 @@ theorem le_card_map_sec2H (h24 : Step24) (h26 : Step26) (h212 : Step212)
     ρ.comp (inclusion hHK) with hf
   have hstep : ∀ k (hk : k ∈ sec2H E F), ρ ⟨k, hHK hk⟩ = 1 → k ∈ sec2S A R E F := by
     have hn : (f.ker.map C.φ).Normal := (MonoidHom.normal_ker f).map C.φ C.surj
+    have : IsSimpleGroup (alternatingGroup (Fin 5)) :=
+      alternatingGroup.isSimpleGroup (by simp)
     rcases hn.eq_bot_or_eq_top with hb | ht
     · intro k hk hk1
       have h1 : C.φ ⟨k, hk⟩ ∈ f.ker.map C.φ := ⟨⟨k, hk⟩, hk1, rfl⟩
@@ -494,6 +496,8 @@ theorem step216_of (h21 : Step21) (h24 : Step24) (h26 : Step26)
           have := conj_mem_sec2M (inv_mem (hHN k.2)) hx
           simpa using this⟩
       have hn' := hn.map C.φ C.surj
+      have : IsSimpleGroup (alternatingGroup (Fin 5)) :=
+        alternatingGroup.isSimpleGroup (by simp)
       rcases hn'.eq_bot_or_eq_top with hb | ht
       · exfalso
         obtain ⟨p, hp, hpS⟩ : ∃ p ∈ sec2P E, p ∉ sec2S A R E F := by
@@ -629,8 +633,8 @@ theorem step216_of (h21 : Step21) (h24 : Step24) (h26 : Step26)
       have h1 : r⁻¹ * x * r⁻¹⁻¹ ∈ timmesfeldOmega qMinus :=
         conj_mem_timmesfeldOmega (inv_mem (hO _)) hxΩ
       have h2 : (r⁻¹ * x * r⁻¹⁻¹) (ψ w) = ψ w := by
-        rw [inv_inv, LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← hp₁, hxp₁, hp₁,
-          ← LinearEquiv.mul_apply, inv_mul_cancel, LinearEquiv.coe_one, id]
+        rw [inv_inv, mul_apply_eq_comp, mul_apply_eq_comp, ← hp₁, hxp₁, hp₁,
+          ← mul_apply_eq_comp, inv_mul_cancel, FunLike.coe_one_eq_id, id]
       have h3 := hcY _ (hIY (hstab _ h1 h2))
       have e : r * (r⁻¹ * x * r⁻¹⁻¹) * r⁻¹ = x := by group
       rwa [e] at h3

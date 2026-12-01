@@ -116,9 +116,9 @@ theorem exists_isometry_apply_eq (h2 : (2 : K) ≠ 0) (Q : QuadraticForm K V) {r
       abel
     refine ⟨reflect Q s * reflect Q (r + s), mul_mem (reflect_mem_orthogonalGroup Q s)
       (reflect_mem_orthogonalGroup Q (r + s)), ?_, fun z hz1 hz2 => ?_⟩
-    · rw [LinearEquiv.mul_apply, h1, map_neg, reflect_apply_self hs0, neg_neg]
+    · rw [mul_apply_eq_comp, h1, map_neg, reflect_apply_self hs0, neg_neg]
     · have hz : polar Q (r + s) z = 0 := by rw [polar_add_left, hz1, hz2, add_zero]
-      rw [LinearEquiv.mul_apply, reflect_apply_of_polar_eq_zero hz,
+      rw [mul_apply_eq_comp, reflect_apply_of_polar_eq_zero hz,
         reflect_apply_of_polar_eq_zero hz2]
   · refine ⟨reflect Q (r - s), reflect_mem_orthogonalGroup Q _, ?_, fun z hz1 hz2 => ?_⟩
     · have hp : polar Q (r - s) r = Q (r - s) := by
@@ -138,9 +138,9 @@ theorem exists_isometry_pair (h2 : (2 : K) ≠ 0) (Q : QuadraticForm K V) {u v u
     rw [← hk₁u, polar_map_of_mem hk₁, polar_comm, huv]
   obtain ⟨k₂, hk₂, hk₂r, hk₂fix⟩ := exists_isometry_apply_eq h2 Q hr hv₀
   refine ⟨k₂ * k₁, mul_mem hk₂ hk₁, ?_, ?_⟩
-  · rw [LinearEquiv.mul_apply, hk₁u]
+  · rw [mul_apply_eq_comp, hk₁u]
     exact hk₂fix u₀ hr0 (by rw [polar_comm, huv₀])
-  · rw [LinearEquiv.mul_apply, hk₂r]
+  · rw [mul_apply_eq_comp, hk₂r]
 
 theorem reflect_mul_reflect_mem_orthDerived (h2 : (2 : K) ≠ 0) (Q : QuadraticForm K V) {u v : V}
     (hu : Q u = 1) (hv : Q v = 1) (huv : polar Q u v = 0) :

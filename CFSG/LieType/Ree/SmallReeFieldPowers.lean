@@ -68,6 +68,8 @@ theorem small_Ree_field_power_identities (a : ℕ) (K : Type) [Field K] [Finite 
       pow_mul, hpowq]
   ·
     have hlt : 1 < 3 * 3 ^ a := by have := Nat.one_le_pow a 3 (by norm_num); omega
+    have hdegX : (Polynomial.X ^ (3 * 3 ^ a) - Polynomial.X : Polynomial K).natDegree =
+        3 * 3 ^ a := Polynomial.natDegree_X_pow_sub_X hlt
     have hP := Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero
       (Polynomial.X ^ (3 * 3 ^ a) - Polynomial.X : Polynomial K) (f := id) Function.injective_id
       (fun x => by
@@ -75,15 +77,14 @@ theorem small_Ree_field_power_identities (a : ℕ) (K : Type) [Field K] [Finite 
         simp only [hσx, RingEquiv.refl_apply] at h
         simp [h])
       (by
-        rw [FiniteField.X_pow_card_sub_X_natDegree_eq K hlt, hcard]
+        rw [hdegX, hcard]
         calc 3 * 3 ^ a < 3 * 3 ^ a * 3 ^ a := by
               have : 3 ≤ 3 ^ a := by
                 calc 3 = 3 ^ 1 := by norm_num
                   _ ≤ 3 ^ a := Nat.pow_le_pow_right (by norm_num) ha
               nlinarith
           _ = 3 ^ (2 * a + 1) := by ring)
-    have hdeg := FiniteField.X_pow_card_sub_X_natDegree_eq K hlt
-    rw [hP, Polynomial.natDegree_zero] at hdeg
+    rw [hP, Polynomial.natDegree_zero] at hdegX
     omega
   · have hcop : (Nat.card Kˣ).Coprime (2 * 3 ^ a - 1) := by
       rw [Nat.card_eq_fintype_card, Fintype.card_units, hcard, Nat.Coprime, Nat.gcd_comm]

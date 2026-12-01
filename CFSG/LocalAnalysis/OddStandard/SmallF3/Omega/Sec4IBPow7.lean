@@ -30,21 +30,20 @@ theorem sec4I_fixed_of_pow_seven {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
         rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
         change h ((f^[m]) u : V) = h ((⇑h)^[m] (u : V))
         rw [ih u]
-  have hf : f ^ 7 = 1 := by
+  have hf : f^[7] = id := by
     funext u
     apply Subtype.ext
-    rw [congr_fun (hom_coe_pow (fun g : Function.End ↥p => g) rfl (fun _ _ => rfl) f 7) u]
-    show (f^[7] u : V) = (u : V)
+    show ((f^[7]) u : V) = (u : V)
     rw [hiter 7 u]
     show (⇑h)^[7] (u : V) = (u : V)
-    rw [← LinearEquiv.pow_apply h 7 (u : V), hh]
+    rw [← pow_apply_eq_iterate h 7 (u : V), hh]
     rfl
   let q : Submodule (ZMod 3) V := p ⊓ LinearMap.ker (h.toLinearMap - 1)
   have hq_le : q ≤ p := inf_le_left
   have hmem : ∀ x : ↥p, x ∈ Function.fixedPoints f ↔
       (x : V) ∈ LinearMap.ker (h.toLinearMap - 1) := by
     intro x
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     constructor
     · intro hfix
       have h' : f x = x := hfix
@@ -90,7 +89,7 @@ theorem sec4I_fixed_of_pow_seven {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
   have hxq : x ∈ q := by rw [hqp]; exact hx
   have hker : x ∈ LinearMap.ker (h.toLinearMap - 1) := (Submodule.mem_inf.mp hxq).2
   have hx' : h.toLinearMap x = x := by
-    simpa only [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] using
+    simpa only [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] using
       (LinearMap.mem_ker.mp hker)
   simpa using hx'
 

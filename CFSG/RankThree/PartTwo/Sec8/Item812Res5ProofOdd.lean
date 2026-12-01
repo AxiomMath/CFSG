@@ -43,10 +43,12 @@ theorem padicValNat_card_projSL_three {g : ℕ} (hg : 1 ≤ g) :
     omega
   have hR0 : (q ^ 2 - 1) * (q ^ 3 - 1) ≠ 0 := fun h0 => hR2 (h0 ▸ dvd_zero 2)
   have hq0 : q ≠ 0 := by omega
+  simp only [Nat.padicValNat_def]
   have h1 := congrArg (padicValNat 2) h
-  rw [padicValNat.mul hc0 hd0, padicValNat.eq_zero_of_not_dvd hd2, add_zero,
-    padicValNat.mul (pow_ne_zero 3 hq0) hR0, padicValNat.eq_zero_of_not_dvd hR2, add_zero,
-    padicValNat.pow q 3, hq, padicValNat.prime_pow] at h1
+  simp only [Nat.padicValNat_def] at h1
+  rw [Nat.multiplicity_mul hc0 hd0, multiplicity_eq_zero_of_not_dvd hd2, add_zero,
+    Nat.multiplicity_mul (pow_ne_zero 3 hq0) hR0, multiplicity_eq_zero_of_not_dvd hR2, add_zero,
+    Nat.multiplicity_pow q 3, hq, Nat.multiplicity_prime_pow] at h1
   exact h1
 
 end Item812Res5

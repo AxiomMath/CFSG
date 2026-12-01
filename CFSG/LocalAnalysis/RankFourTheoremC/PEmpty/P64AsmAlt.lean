@@ -83,11 +83,11 @@ theorem kdI278Alt_holds : KDI278Alt := by
           (CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj n hn5 h6)),
           Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
       rw [hcard] at hdvd
-      have h1 : k ≤ padicValNat p (n !) :=
-        (padicValNat_dvd_iff_le (Nat.factorial_ne_zero n)).mp hdvd
+      have h1 : k ≤ multiplicity p (n !) :=
+        (multiplicity_dvd_iff_le (Nat.factorial_ne_zero n)).mp hdvd
       have hnp : n < p ^ 2 := by nlinarith
-      have h2 : padicValNat p (n !) = n / p := by
-        rw [padicValNat_factorial (b := 2) (Nat.log_lt_of_lt_pow (by omega) hnp)]
+      have h2 : multiplicity p (n !) = n / p := by
+        rw [multiplicity_factorial (b := 2) (Nat.log_lt_of_lt_pow (by omega) hnp)]
         simp
       have h3 : n / p < 3 := (Nat.div_lt_iff_lt_mul hp.pos).mpr (by omega)
       omega

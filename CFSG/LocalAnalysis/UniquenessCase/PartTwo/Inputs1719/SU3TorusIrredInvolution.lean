@@ -23,10 +23,13 @@ private lemma three_dvd_of_mul_eq {a b c d : ℕ}
   have hc0 : c ≠ 0 := left_ne_zero_of_mul hcd
   have hd0 : d ≠ 0 := right_ne_zero_of_mul hcd
   have hv : padicValNat 3 c + padicValNat 3 d = padicValNat 3 a + padicValNat 3 b := by
-    rw [← padicValNat.mul hc0 hd0, h, padicValNat.mul ha0 hb0]
-  have h1 : 1 ≤ padicValNat 3 a := one_le_padicValNat_of_dvd ha0 ha
+    simp only [Nat.padicValNat_def]
+    rw [← Nat.multiplicity_mul hc0 hd0, h, Nat.multiplicity_mul ha0 hb0]
+  have h1 : 1 ≤ padicValNat 3 a := by
+    rw [Nat.padicValNat_def]
+    exact one_le_multiplicity_of_dvd ha0 ha
   have hd : 0 < padicValNat 3 d := by omega
-  exact (dvd_iff_padicValNat_ne_zero hd0).mpr hd.ne'
+  exact (dvd_iff_multiplicity_ne_zero hd0).mpr (by simpa [Nat.padicValNat_def] using hd.ne')
 
 private lemma padicValNat_three_card_statedSU (n : ℕ) (h3q : 3 ∣ 2 ^ n - 1) (hn : 1 ≤ n) :
     padicValNat 3 ((2 ^ n) ^ 3 * ((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 + 1)) =
@@ -66,7 +69,8 @@ private lemma padicValNat_three_card_statedSU (n : ℕ) (h3q : 3 ∣ 2 ^ n - 1) 
     rw [show q ^ 2 - q + 1 - (q ^ 2 - q) = 1 by omega] at h1
     omega
   have hq3 : padicValNat 3 (q ^ 3) = 0 := by
-    apply padicValNat.eq_zero_of_not_dvd
+    rw [Nat.padicValNat_def]
+    apply multiplicity_eq_zero_of_not_dvd
     intro h
     have h2 : 3 ∣ q := Nat.prime_three.dvd_of_dvd_pow h
     exact (by omega : ¬ 3 ∣ q) h2
@@ -79,17 +83,24 @@ private lemma padicValNat_three_card_statedSU (n : ℕ) (h3q : 3 ∣ 2 ^ n - 1) 
     zify [hq1, hqq]
     ring
   have hq21 : padicValNat 3 (q ^ 2 - 1) = padicValNat 3 (q - 1) + padicValNat 3 (q + 1) := by
-    rw [hfac1, padicValNat.mul hqsub0 hqadd0]
+    simp only [Nat.padicValNat_def]
+    rw [hfac1, Nat.multiplicity_mul hqsub0 hqadd0]
   have hq31 : padicValNat 3 (q ^ 3 + 1) =
       padicValNat 3 (q + 1) + padicValNat 3 (q ^ 2 - q + 1) := by
-    rw [hfac2, padicValNat.mul hqadd0 hq2q1]
+    simp only [Nat.padicValNat_def]
+    rw [hfac2, Nat.multiplicity_mul hqadd0 hq2q1]
   have hK : padicValNat 3 (q ^ 3 * (q ^ 2 - 1) * (q ^ 3 + 1))
       = padicValNat 3 (q ^ 3) + padicValNat 3 (q ^ 2 - 1) + padicValNat 3 (q ^ 3 + 1) := by
-    rw [padicValNat.mul (mul_ne_zero (pow_ne_zero 3 hq0) hq2sub0) hq3add0,
-      padicValNat.mul (pow_ne_zero 3 hq0) hq2sub0]
+    simp only [Nat.padicValNat_def]
+    rw [Nat.multiplicity_mul (mul_ne_zero (pow_ne_zero 3 hq0) hq2sub0) hq3add0,
+      Nat.multiplicity_mul (pow_ne_zero 3 hq0) hq2sub0]
   rw [hK, hq3, hq21, hq31]
-  have hqadd3 : padicValNat 3 (q + 1) = 0 := padicValNat.eq_zero_of_not_dvd h3qadd
-  have hq2q13 : padicValNat 3 (q ^ 2 - q + 1) = 0 := padicValNat.eq_zero_of_not_dvd h3q2q1
+  have hqadd3 : padicValNat 3 (q + 1) = 0 := by
+    rw [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd h3qadd
+  have hq2q13 : padicValNat 3 (q ^ 2 - q + 1) = 0 := by
+    rw [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd h3q2q1
   rw [hqadd3, hq2q13]
   omega
 
@@ -293,7 +304,8 @@ theorem exists_mem_inf_orderOf_eq_three (h : UnitaryFieldData 2 n K) (h3q : 3 �
       rintro rfl
       rw [mul_zero] at hk
       exact (Nat.card_pos : 0 < Nat.card (unitarySU 2 n K 3)).ne' hk
-    rw [hk, padicValNat.mul hc0 hk0]
+    simp only [Nat.padicValNat_def]
+    rw [hk, Nat.multiplicity_mul hc0 hk0]
     exact Nat.le_add_right _ _
   have hleT : padicValNat 3 (Nat.card (T ⊔ H : Subgroup (unitarySU 2 n K 3))) ≤
       padicValNat 3 (Nat.card T) := by

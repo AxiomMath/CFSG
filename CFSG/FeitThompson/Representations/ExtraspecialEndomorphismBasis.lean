@@ -92,7 +92,7 @@ def endConj (ρ : Representation k P V) (zeta : ↥(Subgroup.center P) →* kˣ)
       simpa [hc] using h
     refine LinearMap.ext fun f => LinearMap.ext fun w => ?_
     rw [Representation.linHom_apply]
-    simp only [LinearMap.comp_apply, Module.End.one_apply]
+    simp only [LinearMap.comp_apply, one_apply_eq_self]
     rw [hzi w, LinearMap.map_smul, hzz (c⁻¹ • f w), smul_smul,
       mul_inv_cancel₀ (Units.ne_zero _), one_smul]
 

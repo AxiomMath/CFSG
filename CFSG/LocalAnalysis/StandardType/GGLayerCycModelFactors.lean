@@ -35,7 +35,7 @@ theorem hasCycCore_top_GL {D : Type} [Field D] [Finite D] [CharP D 2] (m : ℕ) 
     · rw [SpecialLinearGroup.range_toGL_eq_ker_det] at hs ⊢
       exact (MonoidHom.normal_ker _).conj_mem s hs u
     · rw [LayerFacts.ggDer_succ, LayerFacts.ggDer_zero, SpecialLinearGroup.range_toGL_eq_ker_det]
-      exact Abelianization.commutator_subset_ker _
+      exact Group.Abelianization.commutator_le_ker _
     · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
         (MonoidHom.ofInjective SpecialLinearGroup.toGL_injective)
         (CFSG.RankThree.PartOne.KCUnitary.isQuasisimple_SL hg.1 hg.2)
@@ -133,7 +133,7 @@ theorem hasCycCore_herm {D : Type} [Field D] [Finite D] [CharP D 2] {d : ℕ}
     · have hxU : x ∈ matUnitary hT := Subgroup.commutator_le_self _ hx
       have hxdet : x ∈ (Matrix.GeneralLinearGroup.det : GL (Fin d) D →* Dˣ).ker :=
         ((Subgroup.commutator_mono le_top le_top).trans
-          (Abelianization.commutator_subset_ker _)) hx
+          (Group.Abelianization.commutator_le_ker _)) hx
       refine ⟨(hU x).mp hxU, ?_⟩
       rw [MonoidHom.mem_ker, Units.ext_iff, Matrix.GeneralLinearGroup.val_det_apply] at hxdet
       exact hxdet

@@ -27,6 +27,7 @@ private theorem wcgapsl_card_of_isL2 {X : Type} [Group X]
 private theorem wcgapsl_isSimpleGroup_of_isL2 {X : Type} [Group X]
     (h : IsL2 X 2) : IsSimpleGroup X := by
   obtain ⟨e⟩ := CFSG.LocalAnalysis.ComponentInitial.PSL2_four_alternating_five_model X h
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   exact e.isSimpleGroup
 
 private theorem wcgapsl_factorization_60_two : Nat.factorization 60 2 = 2 := by

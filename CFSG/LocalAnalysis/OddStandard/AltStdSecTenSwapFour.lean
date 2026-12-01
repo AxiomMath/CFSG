@@ -229,7 +229,7 @@ private theorem pairOrder_class
     | exact Or.inl ⟨trivial, by
         ext x
         simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
-        try simp only [a_mul_ab ha, ab_mul_a ha hab, b_mul_ab hb hab, ab_mul_b hb, hab.symm]
+        simp only [a_mul_ab ha, ab_mul_a ha hab, b_mul_ab hb hab, ab_mul_b hb, hab.symm]
         simp only [or_comm, or_left_comm, or_assoc]⟩
     | exact Or.inl ⟨trivial, trivial⟩
     | exact Or.inr (Or.inl ⟨trivial, by

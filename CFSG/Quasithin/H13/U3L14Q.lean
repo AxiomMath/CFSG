@@ -50,12 +50,12 @@ theorem commutator_eq_of_isComponent {Γ : Type} [Group Γ] [Finite Γ] {K X A :
           Group.isSolvable_of_isSolvable_injective (inclusion_injective hKle)
         obtain ⟨hperf, -, a, b, hab⟩ := hq
         obtain ⟨n, hn⟩ := hKs.solvable
-        have htop' : ∀ m, derivedSeries ↥Kb m = ⊤ := by
+        have htop' : ∀ m, Subgroup.derivedSeries ↥Kb m = ⊤ := by
           intro m
           induction m with
           | zero => rfl
           | succ m ih =>
-            rw [derivedSeries_succ, ih]
+            rw [Subgroup.derivedSeries_succ, ih]
             exact hperf.commutator_eq_top
         rw [htop'] at hn
         have h1 : ∀ x : ↥Kb, x = 1 := fun x => by

@@ -29,7 +29,7 @@ theorem perfect_sylow_two_not_cyclic {Y : Type*} [Group Y] [Finite Y] [Nontrivia
   have hker : (MonoidHom.transferSylow P (hP.normalizer_le_centralizer hp)).ker = ⊤ := by
     apply le_antisymm le_top
     rw [← Group.IsPerfect.commutator_eq_top (G := Y)]
-    exact Abelianization.commutator_subset_ker
+    exact Group.Abelianization.commutator_le_ker
       (MonoidHom.transferSylow P (hP.normalizer_le_centralizer hp))
   have hbot : (P : Subgroup Y) = ⊥ := by
     rw [hker] at hcomp

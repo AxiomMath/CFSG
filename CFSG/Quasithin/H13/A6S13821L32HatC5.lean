@@ -392,7 +392,8 @@ theorem hC_holds {S : Setting4 G T L V}
   have h16' : 2 ^ 4 ∣ CW.index := by
     norm_num
     exact h16
-  exact (padicValNat_dvd_iff_le hne).mp h16'
+  rw [Nat.padicValNat_def]
+  exact (multiplicity_dvd_iff_le hne).mp h16'
 
 end L32HatC5
 

@@ -48,7 +48,7 @@ theorem fixed_card_eq_one
       exact orderOf_dvd_natCard u
     exact five_not_dvd_five_fixer_card P hcard h5 hnotAlt s hs hd
   let f : Function.End X := g.val.toFun
-  have hf : f ^ 5 = 1 := by
+  have hf : f^[5] = id := by
     funext x
     change (g ^ 5).val x = x
     rw [← hg,pow_orderOf_eq_one]

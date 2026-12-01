@@ -239,7 +239,7 @@ theorem M42GL3.card (h : M42GL3 M) : Nat.card M = 168 := by
 
 theorem M42A5.simple (h : M42A5 M) : IsSimpleGroup ↥M := by
   obtain ⟨e⟩ := h
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   exact MulEquiv.isSimpleGroup e
 
 theorem M42GL3.simple (h : M42GL3 M) : IsSimpleGroup ↥M := by

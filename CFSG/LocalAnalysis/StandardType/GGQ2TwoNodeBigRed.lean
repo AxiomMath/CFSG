@@ -257,10 +257,10 @@ theorem ggQ2TN_caseII (hK : GGReflClassOmegaLarge) [Module.Finite (ZMod 3) V]
         rw [hs i x, hxfix i, zero_smul, sub_zero]
       · rfl
       · intro a b _ _ iha ihb
-        rw [LinearEquiv.mul_apply, ihb, iha]
+        rw [mul_apply_eq_comp, ihb, iha]
       · intro a _ iha
         have h2 : a⁻¹ (a x) = x := by
-          rw [← LinearEquiv.mul_apply, inv_mul_cancel]
+          rw [← mul_apply_eq_comp, inv_mul_cancel]
           rfl
         rwa [iha] at h2
     exact hRx (fun r hr => by rw [hxfixall r hr]; exact Submodule.mem_span_singleton_self x)

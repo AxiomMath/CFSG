@@ -64,7 +64,8 @@ theorem Z2SetR.actsTriv_or_actsTriv_mul_t (hs : Z2SetR r n R S t J u R₀ T₀ P
     rw [h2, h1, MulAut.conj_apply]
   have hct : g⁻¹ * s * g⁻¹⁻¹ ∈ Subgroup.centralizer ({t} : Set Y) := by
     rw [Subgroup.mem_centralizer_singleton_iff, ← hgu]
-    have h1 := Subgroup.mem_centralizer_singleton_iff.mp (hS₂u hs₂)
+    change g⁻¹ * s * g⁻¹⁻¹ * (g⁻¹ * u * g⁻¹⁻¹) = (g⁻¹ * u * g⁻¹⁻¹) * (g⁻¹ * s * g⁻¹⁻¹)
+    have h1 := (Subgroup.mem_centralizer_singleton_iff.mp (hS₂u hs₂)).eq
     rw [show g⁻¹ * s * g⁻¹⁻¹ * (g⁻¹ * u * g⁻¹⁻¹) = g⁻¹ * (s * u) * g⁻¹⁻¹ by group, h1]
     group
   have hcN : g⁻¹ * s * g⁻¹⁻¹ ∈ Subgroup.normalizer (linkLayer R t : Set Y) :=
@@ -143,9 +144,8 @@ theorem Z2SetR.exists_conj_sup_le (hs : Z2SetR r n R S t J u R₀ T₀ P) {S₂ 
       have h1 : z = s⁻¹ * (s * z * s⁻¹) * s := by group
       rw [h1, show s⁻¹ * (s * z * s⁻¹) * s = s⁻¹ * (s * z * s⁻¹) * s⁻¹⁻¹ by group]
       have hs' : s⁻¹ * (s * z * s⁻¹) * s⁻¹⁻¹ = s * z * s⁻¹ := by
-        have hst' : s⁻¹ * t = t * s⁻¹ := by
-          rw [Subgroup.mem_centralizer_singleton_iff.symm]
-          exact Subgroup.inv_mem _ (hS₂t hs₂)
+        have hst' : s⁻¹ * t = t * s⁻¹ :=
+          (Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.inv_mem _ (hS₂t hs₂))).eq
         obtain ⟨k, hk⟩ := hz
         rw [← hk]
         exact conj_eq_of_comm ((Commute.zpow_right (show Commute s⁻¹ t from hst') k).eq)

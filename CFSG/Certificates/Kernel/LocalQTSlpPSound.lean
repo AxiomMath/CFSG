@@ -195,7 +195,7 @@ private theorem regRef_pos_lt (regs : List ℕ) (len j : ℕ) (h : j < len) :
   show Bool.rec (motive := fun _ => Int) (Int.ofNat 0)
     (Int.ofNat (Nat.succ (getN regs (Nat.sub (Nat.sub len j) 1)))) (Nat.blt j len) = _
   rw [hb]
-  try rfl
+  rfl
 
 private theorem regRef_pos_ge (regs : List ℕ) (len j : ℕ) (h : ¬ j < len) :
     regRef regs len (Int.ofNat (j + 1)) = Int.ofNat 0 := by
@@ -213,7 +213,7 @@ private theorem regRef_neg_lt (regs : List ℕ) (len j : ℕ) (h : j < len) :
   show Bool.rec (motive := fun _ => Int) (Int.ofNat 0)
     (Int.negSucc (getN regs (Nat.sub (Nat.sub len j) 1))) (Nat.blt j len) = _
   rw [hb]
-  try rfl
+  rfl
 
 private theorem regRef_neg_ge (regs : List ℕ) (len j : ℕ) (h : ¬ j < len) :
     regRef regs len (Int.negSucc j) = Int.ofNat 0 := by

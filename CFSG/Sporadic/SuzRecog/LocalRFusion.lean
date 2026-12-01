@@ -23,7 +23,7 @@ theorem card_centralizer_mulEquiv {Y : Type*} [Group Y] (e : G ≃* Y) (u : G) :
   refine (Nat.card_congr (Equiv.subtypeEquiv e.toEquiv fun x => ?_)).symm
   rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
   simp only [MulEquiv.toEquiv_eq_coe, EquivLike.coe_coe]
-  rw [← map_mul, ← map_mul, e.injective.eq_iff]
+  exact ⟨fun h => h.map e, fun h => by simpa using h.map e.symm⟩
 
 theorem card_centralizer_of_isConj {a b : G} (h : IsConj a b) :
     Nat.card (centralizer ({a} : Set G)) = Nat.card (centralizer ({b} : Set G)) := by
@@ -41,7 +41,7 @@ theorem eq_of_isConj_of_mem_center {a b : G} (h : IsConj a b) (hb : b ∈ center
 theorem mem_of_isConj_of_mem {N : Subgroup G} [N.Normal] {a b : G} (h : IsConj a b)
     (hb : b ∈ N) : a ∈ N := by
   obtain ⟨c, rfl⟩ := isConj_iff.mp h
-  have := Normal.conj_mem inferInstance _ hb c⁻¹
+  have := Normal.conj_mem (H := N) _ hb c⁻¹
   simpa [mul_assoc] using this
 
 variable [Finite G]

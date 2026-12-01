@@ -54,8 +54,8 @@ variable {K : Type} [Field K]
 @[expose] def diagAB (a b : Kˣ) : GL (Fin 3) K :=
   ⟨!![(a : K), 0, 0; 0, (b : K), 0; 0, 0, 1],
     !![((a⁻¹ : Kˣ) : K), 0, 0; 0, ((b⁻¹ : Kˣ) : K), 0; 0, 0, 1],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]⟩
+    by ext i j; fin_cases i <;> fin_cases j <;> simp,
+    by ext i j; fin_cases i <;> fin_cases j <;> simp⟩
 
 theorem coe_diagAB (a b : Kˣ) :
     ((diagAB a b : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
@@ -71,7 +71,7 @@ theorem coe_diagAB (a b : Kˣ) :
   map_mul' x y := by
     ext i j
     rw [Units.val_mul, coe_diagAB, coe_diagAB, coe_diagAB]
-    fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
+    fin_cases i <;> fin_cases j <;> simp
 
 theorem coe_diagHom (x : Kˣ × Kˣ) :
     ((diagHom x : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
@@ -80,8 +80,8 @@ theorem coe_diagHom (x : Kˣ × Kˣ) :
 
 @[expose] def transv (t : K) : GL (Fin 3) K :=
   ⟨!![1, 0, t; 0, 1, 0; 0, 0, 1], !![1, 0, -t; 0, 1, 0; 0, 0, 1],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]⟩
+    by ext i j; fin_cases i <;> fin_cases j <;> simp,
+    by ext i j; fin_cases i <;> fin_cases j <;> simp⟩
 
 theorem coe_transv (t : K) :
     ((transv t : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = !![1, 0, t; 0, 1, 0; 0, 0, 1] :=
@@ -96,7 +96,7 @@ theorem coe_transv (t : K) :
   map_mul' s t := by
     ext i j
     rw [Units.val_mul, coe_transv, coe_transv, coe_transv]
-    fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, add_comm]
+    fin_cases i <;> fin_cases j <;> simp [add_comm]
 
 theorem coe_transvHom (t : Multiplicative K) :
     ((transvHom t : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
@@ -108,7 +108,7 @@ theorem diagHom_mul_transvHom (x : Kˣ × Kˣ) (t : Multiplicative K) :
       transvHom (Multiplicative.ofAdd ((x.1 : K) * Multiplicative.toAdd t)) * diagHom x := by
   ext i j
   rw [Units.val_mul, Units.val_mul, coe_diagHom, coe_transvHom, coe_transvHom]
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp
 
 theorem eq_of_mk_diagHom_eq {x y : Kˣ × Kˣ}
     (h : ProjGenLinGroup.mk (diagHom x) = ProjGenLinGroup.mk (diagHom y)) : x = y := by
@@ -120,7 +120,7 @@ theorem eq_of_mk_diagHom_eq {x y : Kˣ × Kˣ}
   have h11 := e 1 1
   have h22 := e 2 2
   simp only [Units.val_mul, GeneralLinearGroup.coe_scalar, coe_diagHom] at h00 h11 h22
-  simp [mul_apply, Fin.sum_univ_three] at h00 h11 h22
+  simp at h00 h11 h22
   have hu1 : u = 1 := h22
   subst hu1
   simp only [Units.val_one, mul_one] at h00 h11
@@ -133,7 +133,7 @@ theorem mk_transvHom_one_ne_one :
   obtain ⟨u, hu⟩ := h
   have h02 := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 0 2) hu
   simp only [Units.val_mul, GeneralLinearGroup.coe_scalar, coe_transvHom, Units.val_one] at h02
-  simp [mul_apply, Fin.sum_univ_three] at h02
+  simp at h02
 
 theorem hasLocalWitness_pgl [CharP K 2] {ω : Kˣ} (hω : orderOf ω = 3) :
     HasLocalWitness (1 : MulAut (PGL(3, K))) := by

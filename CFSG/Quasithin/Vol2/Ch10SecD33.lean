@@ -114,6 +114,8 @@ theorem le_of_case_two
         have eP : ↥P ≃* alternatingGroup (Fin 5) :=
           (P.equivMapOfInjective φ.toMonoidHom φ.injective).trans eA
         have : Nontrivial ↥P := eP.toEquiv.nontrivial
+        have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
+          alternatingGroup.isSimpleGroup (by simp)
         have hPs : IsSimpleGroup ↥P :=
           IsSimpleGroup.isSimpleGroup_of_surjective eP.symm.toMonoidHom eP.symm.surjective
         have hAP : barSub K₁ (H ⊓ K₁) ≤ P := Subgroup.map_mono fun x hx =>

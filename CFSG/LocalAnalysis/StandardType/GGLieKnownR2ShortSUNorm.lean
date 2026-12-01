@@ -44,7 +44,7 @@ theorem mem_normalizer_suPair_iff {F : Type} [Field F] [Finite F] [CharP F 2] {f
   have hker : ∀ (u : ↥(SU σ n)) (x : Fin n → F), ρ u x = 0 → x = 0 := by
     intro u x hx
     have := congrArg (ρ u⁻¹) hx
-    rwa [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply,
+    rwa [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self,
       map_zero] at this
   have hinj : ∀ (u : ↥(SU σ n)) {x y : Fin n → F}, ρ u x = ρ u y → x = y := by
     intro u x y hxy
@@ -147,9 +147,9 @@ theorem mem_normalizer_suPair_iff {F : Type} [Field F] [Finite F] [CharP F 2] {f
       have hty : ρ t1 y = y + x := by
         rw [ht1ρ y, one_mul, map_one, one_mul, hwy, hvy, add_assoc, hαβ]
       have hginv : ρ g⁻¹ (ρ g y) = y := by
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
       have hcomp : ρ g (ρ t1 y) = ρ (g * t1 * g⁻¹) (ρ g y) := by
-        rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, hginv]
+        rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hginv]
       have heq : ρ g x = (c1 * B.β w (ρ g y)) • v + (σ c1 * B.β v (ρ g y)) • w := by
         have hx' : x = ρ t1 y - y := by rw [hty]; abel
         rw [hx', map_sub, hcomp, hc1ρ (ρ g y)]

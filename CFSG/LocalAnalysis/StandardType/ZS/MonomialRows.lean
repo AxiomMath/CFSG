@@ -28,7 +28,7 @@ theorem eq_sign_or_eq_twist_of_isRefl (hp : p ≠ 2) (b : Module.Basis (Fin n) (
     · simp [hcj k hk, hk]
   · refine Or.inr ⟨i, j, hij, Units.mk0 (c j) (hc j), ?_⟩
     refine b.ext' fun k => ?_
-    rw [LinearEquiv.mul_apply, permMap_apply_basis, diagMap_apply_basis, hrb k, hσswap]
+    rw [mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis, hrb k, hσswap]
     by_cases hki : k = i
     · rw [hki]
       have hp : pairUnit p i j (Units.mk0 (c j) (hc j)) j = (Units.mk0 (c j) (hc j))⁻¹ := by
@@ -134,7 +134,7 @@ theorem eq_gmmn_of_permMap_mem (hp : p ≠ 2) (b : Module.Basis (Fin n) (ZMod p)
   have hMmem : ∀ c : (ZMod p)ˣ, c ∈ M ↔ diagMap p b (pairUnit p i₀ i₁ c) ∈ A := by
     intro c
     exact Subgroup.mem_comap
-  obtain ⟨ζ, hζ⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top M).mp (Subgroup.isCyclic M)
+  obtain ⟨ζ, hζ⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq M).mp (Subgroup.isCyclic M)
   have hMζ : M = Subgroup.zpowers ζ := hζ.symm
   have hgmmn_le : gmmn p b i₀ i₁ ζ ≤ A := by
     refine zs_gmmn_le_of_diag b hperm ?_
@@ -333,7 +333,7 @@ theorem eq_g2mmn_of_permMap_mem (hp : p ≠ 2) (b : Module.Basis (Fin n) (ZMod p
   let M : Subgroup (ZMod p)ˣ := A.comap φ
   have hMmem : ∀ c : (ZMod p)ˣ, c ∈ M ↔ diagMap p b (pairUnit p i₀ i₁ c) ∈ A :=
     fun c => Subgroup.mem_comap
-  obtain ⟨ζ₀, hζ₀⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top M).mp (Subgroup.isCyclic M)
+  obtain ⟨ζ₀, hζ₀⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq M).mp (Subgroup.isCyclic M)
   have hMζ : M = Subgroup.zpowers ζ₀ := hζ₀.symm
   have hφζ₀_A : φ ζ₀ ∈ A := (hMmem ζ₀).mp (by rw [hMζ]; exact Subgroup.mem_zpowers ζ₀)
   have hs := zsSignMemOfExists b hperm hsign
@@ -387,10 +387,10 @@ private theorem zsGmmnOne_fix_sum (b : Module.Basis (Fin n) (ZMod p) U) (i₀ i�
         rw [hx, pairUnit_one, diagMap_one]
         simp)
     (by simp)
-    (fun x y _ _ hx hy => by rw [LinearEquiv.mul_apply, hy, hx])
+    (fun x y _ _ hx hy => by rw [mul_apply_eq_comp, hy, hx])
     (fun x _ hx => by
       calc x⁻¹ (∑ i : Fin n, b i) = x⁻¹ (x (∑ i : Fin n, b i)) := by rw [hx]
-        _ = (x⁻¹ * x) (∑ i : Fin n, b i) := by rw [LinearEquiv.mul_apply]
+        _ = (x⁻¹ * x) (∑ i : Fin n, b i) := by rw [mul_apply_eq_comp]
         _ = ∑ i : Fin n, b i := by simp)
     ha'
 

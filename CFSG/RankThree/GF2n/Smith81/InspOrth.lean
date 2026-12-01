@@ -409,7 +409,10 @@ theorem orthE2_identify (h212 : Smith212OrthCoreStatement) (hK1 : K1NSLStatement
       e.toEquiv, Nat.card_prod, hAc, hBc, mul_comm]
   have hcf : f.factorization 2 + (2 * f.factorization 2 + 2) < 3 * f := by
     have h1 := Smith219Arith.four_mul_padicValNat_two_add_one_lt (by omega : 0 < f)
-    rw [← Nat.factorization_def f Nat.prime_two] at h1
+    have h2 : padicValNat 2 f = f.factorization 2 :=
+      (Nat.padicValNat_def (p := 2) (n := f)).trans
+        (Nat.factorization_def f Nat.prime_two).symm
+    rw [h2] at h1
     omega
   have h3D4 : m = 2 → ¬ Nat.card Q * (2 ^ f * ((2 ^ f) ^ 2 - 1) * ordB) ∣
       ordTrialityD4 (2 ^ f) := by

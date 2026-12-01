@@ -70,8 +70,8 @@ theorem mem_centralizer_R0_iff {g : Equiv.Perm (Fin 1782)} :
 theorem mem_J0_iff {g : Equiv.Perm (Fin 1782)} :
     g ∈ J0 ↔ g * Model.w0 = Model.w0 * g ∧ g * r1 = r1 * g ∧
       g * Model.rho1 = Model.rho1 * g ∧ g ∈ suzM := by
-  rw [J0, mem_inf, mem_inf, mem_centralizer_R0_iff, mem_centralizer_singleton_iff, and_assoc,
-    and_assoc]
+  rw [J0, mem_inf, mem_inf, mem_centralizer_R0_iff, mem_centralizer_singleton_iff,
+    commute_iff_eq, and_assoc, and_assoc]
 
 theorem J0_le_suzM : J0 ≤ suzM := fun _ hg => (mem_J0_iff.mp hg).2.2.2
 

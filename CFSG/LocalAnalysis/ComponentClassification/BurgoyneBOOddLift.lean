@@ -54,7 +54,7 @@ theorem eq_one_or_negOne_of_mem_center_spinOdd {K : Type} [Field K] [Invertible 
     have hle : StatedOmega (StatedQuadOdd n K) ≤
         (Matrix.GeneralLinearGroup.det : GL (Fin n ⊕ Fin n ⊕ Unit) K →* Kˣ).ker := by
       refine (Subgroup.commutator_mono le_top le_top).trans ?_
-      exact Abelianization.commutator_subset_ker _
+      exact Group.Abelianization.commutator_le_ker _
     have h1 := hle hmem
     rw [MonoidHom.mem_ker] at h1
     have h2' := congrArg Units.val h1

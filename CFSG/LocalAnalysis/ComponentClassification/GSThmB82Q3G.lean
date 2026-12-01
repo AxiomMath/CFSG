@@ -100,8 +100,8 @@ theorem l43FixedA6Input_holds : L43FixedA6Input := by
   set T' := T.map e'.toMonoidHom with hT'
   have hT'k : T' ≤ centralizer {proj 4 F k₀} := by
     rintro _ ⟨y, hy, rfl⟩
-    rw [mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom, ← he', ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.mp (hTC hy)]
+    rw [mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom, ← he']
+    exact (mem_centralizer_singleton_iff.mp (hTC hy)).map e'
   have hTp' : ⁅T, T⁆ = T := Subgroup.isPerfect_iff.mp hTp
   have hT'p : ⁅T', T'⁆ = T' := by rw [hT', ← map_commutator, hTp']
   have hcard' : Nat.card F ^ 2 * ((Nat.card F ^ 2) ^ 2 - 1) ≤ 2 * Nat.card T' := by

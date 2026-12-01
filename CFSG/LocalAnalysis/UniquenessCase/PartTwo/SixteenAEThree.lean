@@ -37,8 +37,8 @@ theorem s16ae_exists_index_two_fix_ne_of_klein {W : Type} [CommGroup W] [Finite 
       rw [inf_eq_left.2 (Subgroup.zpowers_le.2 htA), hzc, hA4] at h
       omega
     unfold E3.mQuot
-    rw [hrel]
-    exact padicValNat_self
+    rw [hrel, Nat.padicValNat_def]
+    exact Nat.Prime.multiplicity_self (p := 2)
   have hidx := s16c167_codim_core hW hcard hL hAn hA hA4
   have h2 : (fixV A).index ≤ 2 := (Subgroup.index_antitone hsup).trans hidx
   have h3 : rkIdx (fixV A) ≤ 1 := by
@@ -46,8 +46,8 @@ theorem s16ae_exists_index_two_fix_ne_of_klein {W : Type} [CommGroup W] [Finite 
     have h0 : (fixV A).index ≠ 0 := Subgroup.index_ne_zero_of_finite
     have h12 : (fixV A).index = 1 ∨ (fixV A).index = 2 := by omega
     rcases h12 with h | h
-    · rw [h]; simp
-    · rw [h]; exact padicValNat_self.le
+    · rw [h, Nat.padicValNat_def]; simp
+    · rw [h, Nat.padicValNat_def]; exact (Nat.Prime.multiplicity_self (p := 2)).le
   have h4 := E3.e3_2 hAX hA hA1
   omega
 
@@ -64,7 +64,7 @@ theorem s16ae_calABar_eq_empty_of_case168_3 (D : Data G) {V L : Subgroup G}
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hp
     have h6 : rk ↥(⊤ : Subgroup (Vtil ⊥ V hV)) = 6 := h3.2.1
     unfold rk at h6
-    rw [Subgroup.card_top, hn, padicValNat.prime_pow] at h6
+    rw [Subgroup.card_top, hn, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at h6
     rw [hn, h6]
   have hnorm := s16c167_mbar_le_normalizer_lbar D hV hc h3
   rw [Set.eq_empty_iff_forall_notMem]

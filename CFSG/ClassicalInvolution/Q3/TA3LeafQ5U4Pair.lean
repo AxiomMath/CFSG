@@ -164,7 +164,7 @@ theorem range_pairHom_le_centralizer {X : unitarySU p f K 4} {l : K} (hX : cP P 
     ((QuotientGroup.mk' (scal p f K)).comp (pairHom h hP)).range ≤
       centralizer {QuotientGroup.mk' (scal p f K) X} := by
   rintro _ ⟨a, rfl⟩
-  rw [mem_centralizer_singleton_iff, MonoidHom.comp_apply, ← map_mul, ← map_mul]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, MonoidHom.comp_apply, ← map_mul, ← map_mul]
   congr 1
   apply eq_of_cP_eq P
   rw [cP_mul, cP_mul, cP_pairHom, hX, bd_comm_X1]

@@ -46,7 +46,7 @@ private theorem map_transvection (σ : F ≃+* F) {i j : Fin 2} (hij : i ≠ j) 
     Matrix.SpecialLinearGroup.map σ.toRingHom (Matrix.SpecialLinearGroup.transvection hij b) =
       Matrix.SpecialLinearGroup.transvection hij (σ b) := by
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+  rw [Matrix.SpecialLinearGroup.map_apply_coe,
     Matrix.SpecialLinearGroup.transvection_coe, Matrix.SpecialLinearGroup.transvection_coe,
     Matrix.map_add _ (map_add σ.toRingHom),
     Matrix.map_one _ (map_zero σ.toRingHom) (map_one σ.toRingHom), Matrix.map_single]
@@ -292,7 +292,7 @@ theorem nonempty_mulEquiv_perm_six {D : Type} [Group D] [Finite D]
           (((g : GL (Fin 2) F)⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) := by
       rw [CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL_coe,
         Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, hg', hg'inv,
-        Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+        Matrix.SpecialLinearGroup.map_apply_coe]
       congr 2
       have hA' : (A' : Matrix (Fin 2) (Fin 2) F) =
           ((A : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) := by

@@ -27,7 +27,7 @@ private lemma noncommProd_apply_eq_self {K : Type*} [Field K] {V : Type*} [AddCo
   | empty => intro comm W hid w _; simp
   | insert a t ha ih =>
       intro comm W hid w hw
-      rw [Finset.noncommProd_insert_of_notMem t a f comm ha, Module.End.mul_apply]
+      rw [Finset.noncommProd_insert_of_notMem t a f comm ha, mul_apply_eq_comp]
       rw [ih (comm.mono (fun _ => Finset.mem_insert_of_mem)) W
             (fun i hi => hid i (Finset.mem_insert_of_mem hi)) w hw]
       exact hid a (Finset.mem_insert_self a t) w hw
@@ -44,7 +44,7 @@ private lemma noncommProd_apply_eq_of_forall {K : Type*} [Field K] {V : Type*} [
   | empty => intro comm i₀ W hi₀ _ _; exact absurd hi₀ (Finset.notMem_empty i₀)
   | insert a t ha ih =>
       intro comm i₀ W hi₀ hid hmem w hw
-      rw [Finset.noncommProd_insert_of_notMem t a f comm ha, Module.End.mul_apply]
+      rw [Finset.noncommProd_insert_of_notMem t a f comm ha, mul_apply_eq_comp]
       rcases Finset.mem_insert.mp hi₀ with h | h
       · subst h
         have hidt : ∀ i ∈ t, ∀ w ∈ W, f i w = w := by
@@ -71,22 +71,22 @@ private lemma pow_eq_of_apply_eq {K : Type*} [Field K] {V : Type*} [AddCommGroup
     have h0 : T (u - v) = 0 := by rw [map_sub, huv, sub_self]
     have h1 : (T ^ 2) (T (u - v)) = 0 := by rw [h0, map_zero]
     have h2 : (T ^ 3) (u - v) = 0 := by
-      rw [show T ^ 3 = T ^ 2 * T from pow_succ T 2, Module.End.mul_apply]
+      rw [show T ^ 3 = T ^ 2 * T from pow_succ T 2, mul_apply_eq_comp]
       exact h1
-    rw [hT3, Module.End.one_apply] at h2
+    rw [hT3, one_apply_eq_self] at h2
     exact sub_eq_zero.mp h2
   have hTpow_map : ∀ n, ∀ u ∈ W, (T ^ n) u ∈ W := by
     intro n
     induction n with
     | zero => intro u hu; simpa using hu
-    | succ n ih => intro u hu; rw [pow_succ', Module.End.mul_apply]; exact hTmap _ (ih u hu)
+    | succ n ih => intro u hu; rw [pow_succ', mul_apply_eq_comp]; exact hTmap _ (ih u hu)
   have hTpow_inj : ∀ n, ∀ u ∈ W, ∀ v ∈ W, (T ^ n) u = (T ^ n) v → u = v := by
     intro n
     induction n with
     | zero => intro u hu v hv hh; simpa using hh
     | succ n ih =>
         intro u hu v hv hh
-        rw [pow_succ, Module.End.mul_apply] at hh
+        rw [pow_succ, mul_apply_eq_comp] at hh
         exact hT_inj u hu v hv (ih (T u) (hTmap u hu) (T v) (hTmap v hv) hh)
   have hle : ∀ n m : ℕ, n ≤ m → m < 3 → (∀ u ∈ W, (T ^ n) u = (T ^ m) u) → n = m := by
     intro n m hnm hm h'
@@ -97,7 +97,7 @@ private lemma pow_eq_of_apply_eq {K : Type*} [Field K] {V : Type*} [AddCommGroup
         intro u hu
         have h1 : (T ^ n) u = (T ^ (n + (m - n))) u := by
           rw [Nat.add_sub_of_le hnm]; exact h' u hu
-        rw [pow_add, Module.End.mul_apply] at h1
+        rw [pow_add, mul_apply_eq_comp] at h1
         exact (hTpow_inj n u hu ((T ^ (m - n)) u) (hTpow_map (m - n) u hu) h1).symm
       have hcases : m - n = 1 ∨ m - n = 2 := by
         have hlt3 : m - n < 3 := lt_of_le_of_lt (Nat.sub_le m n) hm
@@ -108,8 +108,8 @@ private lemma pow_eq_of_apply_eq {K : Type*} [Field K] {V : Type*} [AddCommGroup
       · have hT2 : (T ^ 2) u₀ = u₀ := by simpa [h2] using hd_id u₀ hu₀W
         have hcong := congrArg (fun w => T w) hT2
         have heq : T ((T ^ 2) u₀) = (T ^ 3) u₀ := by
-          rw [← Module.End.mul_apply, ← pow_succ']
-        rw [heq, hT3, Module.End.one_apply] at hcong
+          rw [← mul_apply_eq_comp, ← pow_succ']
+        rw [heq, hT3, one_apply_eq_self] at hcong
         exact hu₀ne (hfix u₀ hu₀W hcong.symm)
   rcases le_total n m with hnm | hnm
   · exact hle n m hnm hm h
@@ -165,8 +165,8 @@ theorem genMax_card_eq_pow_pieces {K : Type} [Field K] [Finite K] [CharP K 2]
       intro w hw
       have hinv : glin ((z y')⁻¹) w = w := by
         have h1 : glin ((z y')⁻¹) (glin (z y') w) = w := by
-          rw [← Module.End.mul_apply, ← glin_mul, inv_mul_cancel, glin_one,
-            Module.End.one_apply]
+          rw [← mul_apply_eq_comp, ← glin_mul, inv_mul_cancel, glin_one,
+            one_apply_eq_self]
         rwa [hz'y_fix w hw] at h1
       have hiso := hA.iso (z y') (hzA y')
       have hweq : w = glin (z y') (glin ((z y')⁻¹) w) := by
@@ -186,7 +186,7 @@ theorem genMax_card_eq_pow_pieces {K : Type} [Field K] [Finite K] [CharP K 2]
     have heq : glin (z y) * glin (z y') = glin (z y') * glin (z y) := by
       refine LinearMap.ext fun v => ?_
       obtain ⟨m, hm, n, hn, rfl⟩ := SUTB.exists_add_orth hW v
-      simp only [Module.End.mul_apply, map_add]
+      simp only [mul_apply_eq_comp, map_add]
       rw [hz'y_fix m hm, hz'y_fix (glin (z y) m) (hzy_mem m hm),
         hzy_orth n hn, hzy_orth (glin (z y') n) (hz'y_mem_orth n hn)]
     exact glin_injective (by rw [glin_mul, glin_mul]; exact heq)
@@ -231,7 +231,7 @@ theorem genMax_card_eq_pow_pieces {K : Type} [Field K] [Finite K] [CharP K 2]
         intro n
         induction n with
         | zero => simp
-        | succ n ih => rw [pow_succ', Module.End.mul_apply, ih, hzid]
+        | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, hzid]
       exact hzpow ((k y).val)
     have hmem : ∀ y ∈ (Finset.univ : Finset S),
         ∀ w ∈ grng (y₀ : GL (Fin (2 * 4)) K),
@@ -249,7 +249,7 @@ theorem genMax_card_eq_pow_pieces {K : Type} [Field K] [Finite K] [CharP K 2]
           intro n
           induction n with
           | zero => simpa using hw
-          | succ n ih => rw [pow_succ', Module.End.mul_apply]; exact hzmap _ ih
+          | succ n ih => rw [pow_succ', mul_apply_eq_comp]; exact hzmap _ ih
         rw [glin_pow]
         exact hzpow ((k y₀).val)
       · have hw_orth : w ∈ (grng (y : GL (Fin (2 * 4)) K)).orthogonalBilin
@@ -262,7 +262,7 @@ theorem genMax_card_eq_pow_pieces {K : Type} [Field K] [Finite K] [CharP K 2]
           intro n
           induction n with
           | zero => simp
-          | succ n ih => rw [pow_succ', Module.End.mul_apply, ih, hzid]
+          | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, hzid]
         rw [glin_pow, hzpow ((k y).val)]
         exact hw
     refine (noncommProd_apply_eq_of_forall (Finset.univ : Finset S)
@@ -276,7 +276,7 @@ theorem genMax_card_eq_pow_pieces {K : Type} [Field K] [Finite K] [CharP K 2]
       | zero => intro v hv; simpa using hv
       | succ n ih =>
           intro v hv
-          rw [pow_succ', Module.End.mul_apply]
+          rw [pow_succ', mul_apply_eq_comp]
           exact grng_inv hA (hS.mem y₀.1 y₀.2) (hS.mem y₀.1 y₀.2) _ (ih v hv)
     have hzpow_y₀ : ∀ n : ℕ,
         ((glin (z y₀)) ^ n) u = ((glin (y₀ : GL (Fin (2 * 4)) K)) ^ n) u := by
@@ -284,7 +284,7 @@ theorem genMax_card_eq_pow_pieces {K : Type} [Field K] [Finite K] [CharP K 2]
       induction n with
       | zero => simp
       | succ n ih =>
-          rw [pow_succ', Module.End.mul_apply, pow_succ', Module.End.mul_apply, ih]
+          rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_apply_eq_comp, ih]
           exact hzag y₀ (((glin (y₀ : GL (Fin (2 * 4)) K)) ^ n) u) (hTy_map n u hu)
     exact hzpow_y₀ ((k y₀).val)
   have hinj : Function.Injective theta := by
@@ -325,7 +325,7 @@ theorem genMax_card_eq_pow_pieces {K : Type} [Field K] [Finite K] [CharP K 2]
         refine iSup₂_le fun y hy => ?_
         let yS : S := ⟨y, hy⟩
         intro u hu
-        simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+        simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
         have hyA : (y : GL (Fin (2 * 4)) K) ∈ A := hS.mem y hy
         have hinvA : (thetaG k)⁻¹ ∈ A := A.inv_mem (htheta_mem k)
         have hw : glin ((thetaG k)⁻¹) u ∈ grng (y : GL (Fin (2 * 4)) K) :=
@@ -333,7 +333,7 @@ theorem genMax_card_eq_pow_pieces {K : Type} [Field K] [Finite K] [CharP K 2]
         have hdapply : glin (d : GL (Fin (2 * 4)) K) u =
             glin c.1 (glin ((thetaG k)⁻¹) u) := by
           show glin (c.1 * (thetaG k)⁻¹) u = _
-          rw [glin_mul, Module.End.mul_apply]
+          rw [glin_mul, mul_apply_eq_comp]
         rw [hdapply]
         have hc := hkk yS (glin ((thetaG k)⁻¹) u) hw
         have hth := htheta_apply k yS hw
@@ -345,12 +345,12 @@ theorem genMax_card_eq_pow_pieces {K : Type} [Field K] [Finite K] [CharP K 2]
             glin (thetaG k) (glin ((thetaG k)⁻¹) u) := by
           rw [hc, hth, ← glin_pow, hykk]
         have hcancel : glin (thetaG k) (glin ((thetaG k)⁻¹) u) = u := by
-          rw [← Module.End.mul_apply, ← glin_mul, mul_inv_cancel, glin_one,
-            Module.End.one_apply]
+          rw [← mul_apply_eq_comp, ← glin_mul, mul_inv_cancel, glin_one,
+            one_apply_eq_self]
         rw [hcw, hcancel]
       intro v hv
       have := hle hv
-      simpa [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] using this
+      simpa [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] using this
     have hd1G : (d : GL (Fin (2 * 4)) K) = 1 := hterm (d : GL (Fin (2 * 4)) K) d.2 htriv
     have hd1 : d = 1 := Subtype.ext hd1G
     have hc_eq : c = theta k := by

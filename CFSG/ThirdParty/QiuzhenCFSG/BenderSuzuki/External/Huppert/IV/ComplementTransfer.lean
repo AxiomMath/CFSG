@@ -54,9 +54,9 @@ public theorem hkt_solvable_of_normal_nilpotent_and_quotient_nilpotent
     (hquot_nil : Group.IsNilpotent (Q ⧸ N)) :
     Group.IsSolvable Q := by
   have : Group.IsNilpotent N := hN_nil
-  have : Group.IsSolvable N := IsNilpotent.to_isSolvable
+  have : Group.IsSolvable N := Group.IsNilpotent.to_isSolvable
   have : Group.IsNilpotent (Q ⧸ N) := hquot_nil
-  have : Group.IsSolvable (Q ⧸ N) := IsNilpotent.to_isSolvable
+  have : Group.IsSolvable (Q ⧸ N) := Group.IsNilpotent.to_isSolvable
   exact Group.isSolvable_of_ker_le_range N.subtype (QuotientGroup.mk' N) (by
     rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
 

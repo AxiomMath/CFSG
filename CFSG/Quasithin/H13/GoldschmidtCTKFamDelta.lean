@@ -52,7 +52,7 @@ theorem isDelta5Ext_of_alt5 {G : Type} [Group G] [Finite G] {K V : Subgroup G}
   have hVsub : V.subgroupOf K = CFSG.pCore 2 K := by
     have h : pCoreOf 2 K = (CFSG.pCore 2 ↥K).map K.subtype := by
       unfold pCoreOf
-      try with_reducible rfl
+      with_reducible rfl
     rw [← hKV, h]
     exact Subgroup.comap_map_eq_self_of_injective K.subtype_injective _
   let ε : ↥(V.subgroupOf K) ≃* ↥(blockU K) :=

@@ -180,7 +180,7 @@ theorem isSubnormal_map_of_centralizer (hθ : Function.Surjective θ) (hker : θ
     intro s hs
     rw [hC', mem_comap, mem_centralizer_singleton_iff, ← hx]
     rw [mem_centralizer_singleton_iff] at hs
-    rw [← map_mul, ← map_mul, hs]
+    exact hs.map θ
   have h1 : (H.subgroupOf C').IsSubnormal :=
     GroupTheory.isSubnormal_subgroupOf_trans hHx hCx hHs
       (centralizer_normal_comap htL hker hx).isSubnormal

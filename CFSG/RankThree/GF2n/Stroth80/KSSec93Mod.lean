@@ -257,7 +257,7 @@ theorem le_QB_and_conj_le_Wt (h34 : Stroth34Statement) :
     fun g hg e => by
       have h1 := phi_mul_comm hφQ ⟨s, hsH⟩ g hg
       have h2 := congrArg (fun f : M₀.E ≃ₗ[GaloisField 2 nn] M₀.E => f e) h1
-      simp only [LinearEquiv.mul_apply] at h2
+      simp only [mul_apply_eq_comp] at h2
       rw [hΦe, hΦe, h2, map_sub]
   have hRcomm : ∀ (g : ↥(Rt M (LB M Q B) t)) e,
       Φ (φ₀ ⟨g, hc.Rt_le_H0 t g.2⟩ e) = φ₀ ⟨g, hc.Rt_le_H0 t g.2⟩ (Φ e) := fun g e =>

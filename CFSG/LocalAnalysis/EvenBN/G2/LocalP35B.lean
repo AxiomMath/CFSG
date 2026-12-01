@@ -354,7 +354,7 @@ private theorem closure_sq_yamadaV₃ (hW : CFSG.Walter.WalterOrderForm) (h : Se
       have e2 : t * ((t * a) * (t * a)) = a * t * a := by
         calc t * ((t * a) * (t * a)) = (t * t) * a * t * a := by group
           _ = a * t * a := by rw [htt, one_mul]
-      rw [e1, e2]
+      rw [commute_iff_eq, e1, e2]
     have : (t * a) * (t * a) ∈ yamadaW₃ d t ⊓ centralizer ({t} : Set G) := ⟨hbW₃, hbC⟩
     rwa [h.yamadaW₃_inf_centralizer hW d hK hQ] at this
   have hBeq : B = d.W := Subgroup.eq_of_le_of_card_ge hBW hBc.ge

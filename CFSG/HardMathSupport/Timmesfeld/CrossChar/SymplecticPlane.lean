@@ -77,9 +77,8 @@ theorem commute_of_spListedFacts [Finite K] {p : ℕ} (hp : p.Prime)
       H ⊓ Subgroup.centralizer ({MulAut.conj a} : Set (MulAut PSp)) := by
     rintro _ ⟨y, hy, rfl⟩
     refine ⟨hH ⟨y, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [← map_mul, ← map_mul]
-    congr 1
-    exact Subgroup.mem_centralizer_singleton_iff.mp (hJN hy)
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hJN hy)).map
+      (MulAut.conj : PSp →* MulAut PSp)
   have hle := le_fixSub_of_component hp hinj hg ha
     (fun h => ha1 (hinj (by rw [h, map_one]))) hTC hcomp
     (fun hc => (Nat.Prime.coprime_iff_not_dvd hp).1 hc hJ)

@@ -460,10 +460,11 @@ private theorem ggOmW6c_graph_clauses {K : Type} [Field K] [Finite K] [CharP K 2
     let g' : matrixDerived (coordinateQuadPlus n K) := ⟨g, hgΩ⟩
     have hg' : g' ∈ Subgroup.centralizer
         ({b} : Set (matrixDerived (coordinateQuadPlus n K))) := by
+      have h1 : (b : GL (Fin (2 * n)) K) * g = g * (b : GL (Fin (2 * n)) K) :=
+        Subgroup.mem_centralizer_iff.mp hg.1 (b : GL (Fin (2 * n)) K) (Set.mem_singleton _)
       rw [Subgroup.mem_centralizer_singleton_iff]
       apply Subtype.ext
-      first
-        | simpa using (Subgroup.mem_centralizer_singleton_iff.mp hg.1)
+      exact h1.symm
     have hcomm := ggGraphInv_conjBy_commute (coordinateQuadPlus n K) α s hconj g'
       (hfix g' hg')
     simpa [g'] using hcomm

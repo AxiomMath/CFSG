@@ -19,11 +19,12 @@ theorem false_of_isComponentOf_le_isSolvable {G : Type*} [Group G] {J H S : Subg
     Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hJS)
       (Subgroup.inclusion_injective hJS)
   obtain ⟨n, hn⟩ := (Group.isSolvable_def J).mp this
-  have htop : ∀ k, derivedSeries J k = ⊤ := by
+  have htop : ∀ k, Subgroup.derivedSeries J k = ⊤ := by
     intro k
     induction k with
-    | zero => exact derivedSeries_zero J
-    | succ k ih => rw [derivedSeries_succ, ih, ← _root_.commutator_def]; exact hperf
+    | zero => exact Subgroup.derivedSeries_zero J
+    | succ k ih =>
+      rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def]; exact hperf
   have hbot : (⊤ : Subgroup J) = ⊥ := (htop n).symm.trans hn
   have : Subsingleton J := ⟨fun a b => by
     have ha : a ∈ (⊥ : Subgroup J) := hbot ▸ Subgroup.mem_top a

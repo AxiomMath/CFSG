@@ -71,7 +71,7 @@ theorem normalizer_epsHom_range_le_theta_range :
       exact hiC.symm
     have hc : (iota p)⁻¹ * g ∈
         Subgroup.centralizer ({epsMask eMaskC} : Set NativeSporadic.Co1) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← mul_inv_eq_iff_eq_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← mul_inv_eq_iff_eq_mul]
       calc (iota p)⁻¹ * g * epsMask eMaskC * ((iota p)⁻¹ * g)⁻¹
           = (iota p)⁻¹ * (g * epsMask eMaskC * g⁻¹) * iota p := by group
         _ = (iota p)⁻¹ * (iota p * epsMask eMaskC * (iota p)⁻¹) * iota p := by rw [hconjC]

@@ -94,7 +94,7 @@ theorem exists_isometry_sqrt_b3 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {X : Type} [G
       a (spinAction (quadOdd 3 (GaloisField p f)) y z) := by
     intro y z
     have := LinearEquiv.congr_fun (hαdθ y) (a z)
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   refine ⟨h, αd, ?_, fun x hx => ?_, fun x => congrArg Subtype.val (hαdψ x) |>.trans (hσR _),
     fun y z => ?_⟩
   · refine TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr fun v => ?_

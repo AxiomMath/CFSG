@@ -46,7 +46,7 @@ theorem exists_twist {p : ℕ} (hp : p.Prime) (hodd : Odd p) {K : Type*} [Field 
       rw [← pow_succ', h1, Nat.mod_self, pow_zero, hτ]
   have hDT : D * Matrix.toLin' M = τ • (Matrix.toLin' M * D) := by
     refine b.ext fun x => ?_
-    simp only [Module.End.mul_apply, LinearMap.smul_apply, hD, hb, map_smul, smul_smul, hdsucc]
+    simp only [mul_apply_eq_comp, LinearMap.smul_apply, hD, hb, map_smul, smul_smul, hdsucc]
     congr 1
     ring
   have hmat : LinearMap.toMatrix b b D = Matrix.diagonal d := by
@@ -67,9 +67,9 @@ theorem exists_twist {p : ℕ} (hp : p.Prime) (hodd : Odd p) {K : Type*} [Field 
       induction n with
       | zero => simp
       | succ n ih =>
-        rw [pow_succ, Module.End.mul_apply, hD, map_smul, ih, smul_smul, ← pow_succ']
+        rw [pow_succ, mul_apply_eq_comp, hD, map_smul, ih, smul_smul, ← pow_succ']
     refine b.ext fun x => ?_
-    rw [h1, Module.End.one_apply]
+    rw [h1, one_apply_eq_self]
     have : d x ^ p = 1 := by
       simp only [hd]
       rw [← pow_mul, mul_comm, pow_mul, hτ, one_pow]

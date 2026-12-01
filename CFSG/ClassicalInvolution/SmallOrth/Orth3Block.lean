@@ -15,7 +15,7 @@ variable {K : Type} {V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : Qua
   carrier := {c | ∀ x, x ∈ W ↔ c x ∈ W}
   one_mem' := fun x => Iff.rfl
   mul_mem' := fun {c d} hc hd x => by
-    rw [LinearEquiv.mul_apply, ← hc (d x), ← hd x]
+    rw [mul_apply_eq_comp, ← hc (d x), ← hd x]
   inv_mem' := fun {c} hc x => by
     rw [hc (c⁻¹ x), LinearEquiv.apply_inv_apply']
 
@@ -57,12 +57,12 @@ theorem conj_orthExtend (hc : IsCompl W W') {c : V ≃ₗ[K] V} (hW : c ∈ stab
     exact w.2)
   have h1 := orthExtend_apply hc φ ⟨c⁻¹ (u : V), hu⟩ ⟨c⁻¹ (w : V), hw⟩
   have h2 := orthExtend_apply hc (resHom W ⟨c, hW⟩ * φ * (resHom W ⟨c, hW⟩)⁻¹) u w
-  rw [h2, LinearEquiv.mul_apply, LinearEquiv.mul_apply, map_add]
+  rw [h2, mul_apply_eq_comp, mul_apply_eq_comp, map_add]
   change c ((orthExtend hc φ) (((⟨c⁻¹ (u : V), hu⟩ : W) : V) + ((⟨c⁻¹ (w : V), hw⟩ : W') : V))) = _
   rw [h1, map_add]
   have h3 : (resHom W ⟨c, hW⟩)⁻¹ u = ⟨c⁻¹ (u : V), hu⟩ :=
     Subtype.ext (resHom_inv_apply W ⟨c, hW⟩ u)
-  simp only [LinearEquiv.mul_apply, resHom_apply, h3]
+  simp only [mul_apply_eq_comp, resHom_apply, h3]
   rw [LinearEquiv.apply_inv_apply']
 
 theorem commute_orthExtend_of_commute (hc : IsCompl W W') {c : V ≃ₗ[K] V} (hW : c ∈ stabSub W)

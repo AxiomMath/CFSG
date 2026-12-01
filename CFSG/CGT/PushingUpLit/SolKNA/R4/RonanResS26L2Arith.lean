@@ -31,7 +31,8 @@ lemma val_two_of_dvd_two_mul_not_dvd {d u : ℕ} (hd0 : d ≠ 0) (hu0 : u ≠ 0)
     · subst hp
       omega
     · exact hsame p hp
-  rwa [Nat.factorization_def d Nat.prime_two, Nat.factorization_def u Nat.prime_two] at key
+  rw [Nat.factorization_def d Nat.prime_two, Nat.factorization_def u Nat.prime_two] at key
+  simpa [Nat.padicValNat_def] using key
 
 lemma nat_core {r u w d : ℕ} (hr : 4 ≤ r) (hu : 2 ^ (r - 1) ∣ u) (hu0 : u ≠ 0)
     (hw : w = u + 2 ∨ u = w + 2) (hd0 : d ≠ 0) (hd : d ∣ 2 * u) (hnd : ¬ d ∣ u) :
@@ -41,24 +42,30 @@ lemma nat_core {r u w d : ℕ} (hr : 4 ≤ r) (hu : 2 ^ (r - 1) ∣ u) (hu0 : u 
     simpa using h
   have hw0 : w ≠ 0 := by omega
   have hw4 : w % 4 = 2 := by omega
-  have hw1 : padicValNat 2 w = 1 := by
+  have hw1 : multiplicity 2 w = 1 := by
     have hA : 2 ^ 1 ∣ w := by
       norm_num
       omega
     have hB : ¬ 2 ^ 2 ∣ w := by
       norm_num
       omega
-    have hA' := (padicValNat_dvd_iff_le (p := 2) hw0).mp hA
-    have hB' : ¬ 2 ≤ padicValNat 2 w := fun h => hB ((padicValNat_dvd_iff_le (p := 2) hw0).mpr h)
+    have hA' := (multiplicity_dvd_iff_le (p := 2) hw0).mp hA
+    have hB' : ¬ 2 ≤ multiplicity 2 w := fun h => hB ((multiplicity_dvd_iff_le (p := 2) hw0).mpr h)
     omega
-  have hu_val : r - 1 ≤ padicValNat 2 u := (padicValNat_dvd_iff_le (p := 2) hu0).mp hu
-  have hmul : padicValNat 2 (u * w) = padicValNat 2 u + 1 := by
-    rw [padicValNat.mul (p := 2) hu0 hw0, hw1]
-  have hd_val : padicValNat 2 d = padicValNat 2 u + 1 :=
-    val_two_of_dvd_two_mul_not_dvd hd0 hu0 hd hnd
-  refine ⟨?_, by rw [hd_val, hmul]⟩
-  rw [hmul]
-  omega
+  have hu_val : r - 1 ≤ multiplicity 2 u := (multiplicity_dvd_iff_le (p := 2) hu0).mp hu
+  have hmul : multiplicity 2 (u * w) = multiplicity 2 u + 1 := by
+    rw [Nat.multiplicity_mul (p := 2) hu0 hw0, hw1]
+  have hd_val : multiplicity 2 d = multiplicity 2 u + 1 := by
+    have h := val_two_of_dvd_two_mul_not_dvd hd0 hu0 hd hnd
+    rwa [Nat.padicValNat_def, Nat.padicValNat_def] at h
+  have hA'' : r ≤ multiplicity 2 (u * w) := by
+    rw [hmul]
+    omega
+  have hB'' : multiplicity 2 d = multiplicity 2 (u * w) := by
+    rw [hd_val, hmul]
+  refine ⟨?_, ?_⟩
+  · simpa only [Nat.padicValNat_def] using hA''
+  · simpa only [Nat.padicValNat_def] using hB''
 
 theorem l2_nu_facts {K : Type} [Field K] [Finite K] {r : ℕ} (hr : 4 ≤ r) {α γ : Kˣ} {ε q : ℕ}
     (hα : orderOf α = 2 ^ (r - 1)) (hε : ε ≤ 1) (hqq : q * q = Nat.card K) (hodd : Odd q)

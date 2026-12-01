@@ -20,8 +20,7 @@ abbrev P : TauCeti.GroupPresentation := TauCeti.Sporadic.hsPresentation
 
 noncomputable abbrev tg : ℕ → PresentedGroup P.relatorSet := pgen P.relatorSet
 
-theorem gens_eq : P.generatorCount = 2 := by
-  simp [TauCeti.GroupPresentation.generatorCount, TauCeti.Sporadic.hsPresentation_generatorNames]
+theorem gens_eq : P.generatorCount = 2 := TauCeti.Sporadic.hsPresentation_generatorCount
 
 theorem wordNat_eq : ∀ w : List (ℕ × Bool), HSK.wordNat w = CFSG.KC.Co2B.wordNat w
   | [] => rfl

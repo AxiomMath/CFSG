@@ -14,7 +14,7 @@ namespace Certificates
 
 local macro "collapse_unfold" : tactic => `(tactic|
   simp only [collapseRels, bfree, brel, R0', TauCeti.GroupPresentation.relators_def,
-    TauCeti.Sporadic.Thompson.presentation, TauCeti.Sporadic.Thompson.relatorList,
+    TauCeti.Sporadic.Thompson.relatorList,
     TauCeti.Sporadic.Thompson.relatorsOne, TauCeti.Sporadic.Thompson.relatorsTwo,
     TauCeti.Sporadic.Thompson.relatorsThree, TauCeti.Sporadic.Thompson.relatorsFour,
     TauCeti.Sporadic.Thompson.relatorsFive, TauCeti.Sporadic.Thompson.relatorsSix,

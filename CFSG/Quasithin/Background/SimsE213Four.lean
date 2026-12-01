@@ -92,7 +92,7 @@ theorem e213_four_nondih
     ((B6.isPGroup_of_isElemAbelian h.elem).to_le inf_le_right) (V ⊓ B6.conjSub g⁻¹ V)
   have hrk : rk ↥(autI h.elem A) = b := by
     unfold rk
-    rw [hcard, hb, padicValNat.prime_pow]
+    rw [hcard, hb, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have key : ∀ n : ℕ, 2 ^ n ≤ ((V ⊓ B6.conjSub g⁻¹ V).relIndex (kerIn (M ⊓ I) I ⊓ V)) ^ 2 →
       n ≤ 2 * rk ↥(autI h.elem A) := by
     intro n hn

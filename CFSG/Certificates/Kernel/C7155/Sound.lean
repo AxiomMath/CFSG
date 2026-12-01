@@ -548,11 +548,9 @@ theorem ptOK_sound (h : ptOKL tC = true) (x y : ZMod 5) (hxy : x ≠ 0 ∨ y ≠
   have hne := k7_fin5 (q := fun i => img (k7L u i) x.val y.val) h01 h02 h03 h04 h12 h13 h14 h23
     h24 h34
   refine ⟨fun i => mkG (k7L u i), fun i => ?_, fun i j hij hP => hne i j hij ?_⟩
-  · try dsimp only
-    rw [mem_T0_iff, k7_coe_mkG (k7_tC _ (hL i)).2]
+  · rw [mem_T0_iff, k7_coe_mkG (k7_tC _ (hL i)).2]
     exact (k7_tC _ (hL i)).1
-  · try dsimp only at hP
-    rw [k7_coe_mkG (k7_tC _ (hL i)).2, k7_coe_mkG (k7_tC _ (hL j)).2] at hP
+  · rw [k7_coe_mkG (k7_tC _ (hL i)).2, k7_coe_mkG (k7_tC _ (hL j)).2] at hP
     rw [k7_img, k7_img]
     exact (k7_nrm_smul hP).symm
 

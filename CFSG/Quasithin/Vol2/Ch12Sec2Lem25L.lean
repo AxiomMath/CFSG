@@ -77,7 +77,7 @@ theorem exists_hyp_rep [Finite G] {L V A : Subgroup G} [IsMulCommutative ↥V]
     refine le_antisymm (hσle x) fun w hw => ?_
     refine ⟨σ x⁻¹ w, hσle x⁻¹ ⟨w, hw, rfl⟩, ?_⟩
     show σ x (σ x⁻¹ w) = w
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     rfl
   let ρX : ↥X →* (W ≃ₗ[ZMod 2] W) :=
     { toFun := fun x => (σ x).ofSubmodules W W (hσW x)
@@ -137,7 +137,7 @@ theorem exists_hyp_rep [Finite G] {L V A : Subgroup G} [IsMulCommutative ↥V]
       have hw : Additive.ofMul (⟨a, hAV ha⟩ : ↥V) ∈ W := mem_subOf.2 ha
       have h1 := LinearEquiv.congr_fun hx ⟨_, hw⟩
       have h2 := congrArg (fun z : W => (((z : Additive ↥V).toMul : ↥V) : G)) h1
-      simp only [LinearEquiv.coe_one, id_eq] at h2
+      simp only [FunLike.coe_one_eq_id, id_eq] at h2
       change ((Additive.toMul (σ x (Additive.ofMul (⟨a, hAV ha⟩ : ↥V))) : ↥V) : G) = a at h2
       rw [hσ] at h2
       change (x : G) * a * (x : G)⁻¹ = a at h2
@@ -147,7 +147,7 @@ theorem exists_hyp_rep [Finite G] {L V A : Subgroup G} [IsMulCommutative ↥V]
       apply LinearEquiv.ext
       intro w
       apply Subtype.ext
-      rw [hρX, LinearEquiv.coe_one, id_eq]
+      rw [hρX, FunLike.coe_one_eq_id, id_eq]
       apply Additive.toMul.injective
       apply Subtype.ext
       rw [hσ]

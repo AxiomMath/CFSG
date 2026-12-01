@@ -12,10 +12,10 @@ theorem isSolvable_quotient_of_outSolvable {K : Type} [Group K] (F : Subgroup K)
     (hC : Subgroup.centralizer (F : Set K) ≤ F) (hout : OutSolvable ↥F) :
     Group.IsSolvable (K ⧸ F) := by
   obtain ⟨n, hn⟩ := hout
-  have hle : derivedSeries K n ≤ F := by
+  have hle : Subgroup.derivedSeries K n ≤ F := by
     intro k hk
-    have h1 : (MulAut.conjNormal : K →* MulAut ↥F) k ∈ derivedSeries (MulAut ↥F) n :=
-      (map_derivedSeries_le_derivedSeries _ n) (Subgroup.mem_map_of_mem _ hk)
+    have h1 : (MulAut.conjNormal : K →* MulAut ↥F) k ∈ Subgroup.derivedSeries (MulAut ↥F) n :=
+      (Subgroup.map_derivedSeries_le_derivedSeries _ n) (Subgroup.mem_map_of_mem _ hk)
     obtain ⟨f, hf⟩ := hn h1
     have hmem : (f : K)⁻¹ * k ∈ Subgroup.centralizer (F : Set K) := by
       rw [Subgroup.mem_centralizer_iff]
@@ -31,7 +31,7 @@ theorem isSolvable_quotient_of_outSolvable {K : Type} [Group K] (F : Subgroup K)
     rw [hk']
     exact F.mul_mem f.2 h3
   refine ⟨⟨n, ?_⟩⟩
-  rw [← map_derivedSeries_eq (QuotientGroup.mk'_surjective F) n, eq_bot_iff]
+  rw [← Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective F) n, eq_bot_iff]
   rintro _ ⟨k, hk, rfl⟩
   simpa using (QuotientGroup.eq_one_iff k).mpr (hle hk)
 

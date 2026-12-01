@@ -65,7 +65,7 @@ theorem NN_inf_GG {g : (Module.End K (V K))ˣ} (h1 : g ∈ NN K) (h2 : g ∈ GG 
   rw [Units.val_one]
   apply Finsupp.lhom_ext
   intro a b
-  rw [Module.End.one_apply]
+  rw [one_apply_eq_self]
   exact key a b
 
 theorem rootElt_form [CharP K 2] {t : (Module.End K (V K))ˣ} (ht : IsRootElt t) :
@@ -109,16 +109,16 @@ theorem Lam_le_GG [CharP K 2] : Lam K ≤ GG K := by
 
 theorem units_inv_apply_apply (u : (Module.End K (V K))ˣ) (x : V K) :
     ((u⁻¹ : (Module.End K (V K))ˣ) : Module.End K (V K)) ((u : Module.End K (V K)) x) = x := by
-  rw [← Module.End.mul_apply, Units.inv_mul, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self]
 
 theorem units_apply_inv_apply (u : (Module.End K (V K))ˣ) (x : V K) :
     (u : Module.End K (V K)) (((u⁻¹ : (Module.End K (V K))ˣ) : Module.End K (V K)) x) = x := by
-  rw [← Module.End.mul_apply, Units.mul_inv, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, Units.mul_inv, one_apply_eq_self]
 
 theorem conj_apply_sub (u E : (Module.End K (V K))ˣ) (x : V K) :
     ((u * E * u⁻¹ : (Module.End K (V K))ˣ) : Module.End K (V K)) ((u : Module.End K (V K)) x) -
       (u : Module.End K (V K)) x = (u : Module.End K (V K)) ((E : Module.End K (V K)) x - x) := by
-  rw [map_sub, Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+  rw [map_sub, Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
     units_inv_apply_apply]
 
 theorem conj_apply_sub' (u E : (Module.End K (V K))ˣ) (v : V K) :
@@ -202,7 +202,7 @@ theorem degree_core {Q Qi Y Tt : Module.End K (V K)} {k : ℤ} (hk : k ≠ 0) {i
     (hTeq : Tt = Q * Y * Qi) {z : V K} (hz : z ∈ Piece K i) :
     Y z - z = 0 := by
   have hQz : Q (Qi z) = z := by
-    rw [← Module.End.mul_apply, hQQi, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hQQi, one_apply_eq_self]
   have hr : Qi z - z ∈ Fil K (i + 1) := hQi i z (piece_mem_fil hz)
   have hB : Y (Qi z - z) - (Qi z - z) ∈ Fil K (i + 1 + k) := hY (i + 1) _ hr
   have hA : Y z - z ∈ Piece K (i + k) := hYP z hz
@@ -215,7 +215,7 @@ theorem degree_core {Q Qi Y Tt : Module.End K (V K)} {k : ℤ} (hk : k ≠ 0) {i
   have hC : Q (Y (Qi z) - Qi z) - (Y (Qi z) - Qi z) ∈ Fil K (i + k + 1) :=
     hQ (i + k) _ hmFil
   have hTz : Tt z - z = Q (Y (Qi z) - Qi z) := by
-    rw [hTeq, Module.End.mul_apply, Module.End.mul_apply, map_sub, hQz]
+    rw [hTeq, mul_apply_eq_comp, mul_apply_eq_comp, map_sub, hQz]
   have hTz2 : Tt z - z = (Y (Qi z) - Qi z) + (Q (Y (Qi z) - Qi z) - (Y (Qi z) - Qi z)) := by
     rw [hTz]
     abel

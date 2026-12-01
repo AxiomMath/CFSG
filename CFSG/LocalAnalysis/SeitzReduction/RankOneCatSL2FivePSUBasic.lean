@@ -48,7 +48,7 @@ theorem lieModel_of_isComponent_unitary {E W : Type} [Field E] [Finite E] [AddCo
     have hadm : StatedLieAdmissible .PSL 2 ℓ e :=
       CatLeafProof.OddInner.admissible_PSL hℓ he le_rfl (Or.inr (by omega)) (Or.inr h3)
     obtain rfl := CentralQuotientLift.eq_of_isComponent_of_quasisimple hquasi
-      (Abelianization.commutator_subset_ker _) hL
+      (Group.Abelianization.commutator_le_ker _) hL
     have hSL : LieModel (Matrix.SpecialLinearGroup (Fin (1 + 1))
         (CatalogueBLinearTwoDescent.fixedSubfield E sigma) ⧸ center _) .PSL (1 + 1) ℓ e :=
       Or.inl ⟨by decide,

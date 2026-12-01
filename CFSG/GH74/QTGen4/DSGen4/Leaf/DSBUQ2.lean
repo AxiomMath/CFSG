@@ -151,7 +151,7 @@ theorem le_normalizer_dsFrattini {P Q : Subgroup G} (hPQ : P ≤ Subgroup.normal
 theorem map_top_subtype' (Q : Subgroup G) : Subgroup.map Q.subtype ⊤ = Q := by
   rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
-theorem commutator_ne_bot [Finite4 G] [DSLeaf LeafRankBounds] {P Q : Subgroup G}
+theorem commutator_ne_bot [Finite4 G] (hRankBounds : DSLeaf LeafRankBounds) {P Q : Subgroup G}
     (hQ32 : Nat.card Q = 32) (hQ : IsPGroup 2 Q) (hPQ : P ≤ Subgroup.normalizer (Q : Set G))
     (hΦ : Nat.card (dsFrattini Q) = 2)
     (hirr : ∀ X : Subgroup G, dsFrattini Q ≤ X → X ≤ Q → P ≤ Subgroup.normalizer (X : Set G) →
@@ -234,17 +234,17 @@ theorem commutator_ne_bot [Finite4 G] [DSLeaf LeafRankBounds] {P Q : Subgroup G}
         rw [hK]
         exact hx
       exact ((hK0 x).mp hxK).2
-    have := (rank_bounds (G := G)).2 Q hEA
+    have := (rank_bounds hRankBounds (G := G)).2 Q hEA
     omega
 
-theorem center_eq_of_irr [Finite4 G] [DSLeaf LeafRankBounds] {P Q : Subgroup G} (hQP : Q ≤ P)
+theorem center_eq_of_irr [Finite4 G] (hRankBounds : DSLeaf LeafRankBounds) {P Q : Subgroup G} (hQP : Q ≤ P)
     (hQ32 : Nat.card Q = 32) (hQ : IsPGroup 2 Q) (hPQ : P ≤ Subgroup.normalizer (Q : Set G))
     (hΦ : Nat.card (dsFrattini Q) = 2)
     (hirr : ∀ X : Subgroup G, dsFrattini Q ≤ X → X ≤ Q → P ≤ Subgroup.normalizer (X : Set G) →
       X = dsFrattini Q ∨ X = Q)
     (hcentΦ : ∀ x ∈ dsFrattini Q, ∀ g ∈ P, g * x = x * g) :
     (Subgroup.center ↥Q).map Q.subtype = dsFrattini Q := by
-  have hNA := commutator_ne_bot hQ32 hQ hPQ hΦ hirr
+  have hNA := commutator_ne_bot hRankBounds hQ32 hQ hPQ hΦ hirr
   apply le_antisymm
   · have hMQ : (Subgroup.center ↥Q).map Q.subtype ≤ Q := Subgroup.map_subtype_le _
     have hMN : P ≤ Subgroup.normalizer (((Subgroup.center ↥Q).map Q.subtype : Subgroup G) : Set G) :=
@@ -302,13 +302,13 @@ theorem isSpecialPow_of {Q : Subgroup G} (hQ : IsPGroup 2 Q) (hQ32 : Nat.card Q 
     norm_num
   · rw [← Subgroup.card_map_of_injective Q.subtype_injective, hZ, hΦ]
 
-theorem commutator_eq_of [Finite4 G] [DSLeaf LeafRankBounds] {P Q : Subgroup G}
+theorem commutator_eq_of [Finite4 G] (hRankBounds : DSLeaf LeafRankBounds) {P Q : Subgroup G}
     (hQ32 : Nat.card Q = 32) (hQ : IsPGroup 2 Q) (hPQ : P ≤ Subgroup.normalizer (Q : Set G))
     (hΦ : Nat.card (dsFrattini Q) = 2)
     (hirr : ∀ X : Subgroup G, dsFrattini Q ≤ X → X ≤ Q → P ≤ Subgroup.normalizer (X : Set G) →
       X = dsFrattini Q ∨ X = Q) :
     ⁅Q, Q⁆ = dsFrattini Q := by
-  have hNA := commutator_ne_bot hQ32 hQ hPQ hΦ hirr
+  have hNA := commutator_ne_bot hRankBounds hQ32 hQ hPQ hΦ hirr
   have hle : ⁅Q, Q⁆ ≤ dsFrattini Q :=
     Subgroup.commutator_le.mpr (fun x hx y hy => comm_mem_dsFrattini hQ hx hy)
   have hgt : 1 < Nat.card ↥⁅Q, Q⁆ := (Subgroup.one_lt_card_iff_ne_bot _).mpr hNA
@@ -318,13 +318,16 @@ end DSBUQ2
 
 open DSBUQ2
 
-theorem leafDSBUQ2 [DSLeaf LeafDSBUQ1] [DSLeaf LeafDSBUQQ] [DSLeaf LeafDSBS3Vertex] [DSLeaf LeafZiChief] [DSLeaf LeafM3] [DSLeaf LeafM7] [DSLeaf LeafFrattiniChief] : LeafDSBUQ2 := by
+theorem leafDSBUQ2 (hDSBUQ1 : DSLeaf LeafDSBUQ1) (hDSBUQQ : DSLeaf LeafDSBUQQ)
+    (hDSBS3Vertex : DSLeaf LeafDSBS3Vertex) (hZiChief : DSLeaf LeafZiChief)
+    (hM3 : DSLeaf LeafM3) (hM7 : DSLeaf LeafM7)
+    (_hFrattiniChief : DSLeaf LeafFrattiniChief) : LeafDSBUQ2 := by
   intro G _ _ L1 L2 S h cU
-  have : DSLeaf LeafFrattiniFaithful := ⟨leafFrattiniFaithful⟩
-  have : DSLeaf LeafRankBounds := ⟨leafRankBounds⟩
-  obtain ⟨hpc1, hZ1Q1, -, -, hcard1, hnat1, hcardQ2, hcardZ⟩ := dsbuq1 h cU
-  obtain ⟨hQQ, hrelQ1, hZ1notQ2⟩ := dsbuqq h cU
-  obtain ⟨hS2, hrelS, hd3B, -⟩ := dsbs3_vertex h
+  have hFrattiniFaithful : DSLeaf LeafFrattiniFaithful := ⟨leafFrattiniFaithful⟩
+  have hRankBounds : DSLeaf LeafRankBounds := ⟨leafRankBounds⟩
+  obtain ⟨hpc1, hZ1Q1, -, -, hcard1, hnat1, hcardQ2, hcardZ⟩ := dsbuq1 hDSBUQ1 h cU
+  obtain ⟨hQQ, hrelQ1, hZ1notQ2⟩ := dsbuqq hDSBUQQ h cU
+  obtain ⟨hS2, hrelS, hd3B, -⟩ := dsbs3_vertex hDSBS3Vertex h
   have hZ1card : Nat.card ↥(dsZi L1 S) = 16 := by
     rw [← hZ1Q1, ← hpc1, hcard1]
   have hQ1S : dsQ L1 L2 S ≤ S := le_sup_left.trans hQQ.le
@@ -380,7 +383,7 @@ theorem leafDSBUQ2 [DSLeaf LeafDSBUQ1] [DSLeaf LeafDSBUQQ] [DSLeaf LeafDSBS3Vert
   have hdP : d ∈ L2 ⊔ bigB L2 L1 S := (le_sup_right : bigB L2 L1 S ≤ L2 ⊔ bigB L2 L1 S) (hB1 hdB)
   have hS3 : S3Par L2 (L2 ⊔ bigB L2 L1 S) d :=
     ⟨le_sup_left, hP2N, hCT, h.s3, hdP, hd3, fun l hl => hd3B d hdB hd3 l hl⟩
-  obtain ⟨hidx16, -, htype⟩ := m7 hS3 hkL2 hk3
+  obtain ⟨hidx16, -, htype⟩ := m7 hM7 hS3 hkL2 hk3
   have hidx16' : (dsFrattini (dsQ L2 L1 S)).relIndex (dsQ L2 L1 S) = 16 := hidx16
   have hQ2P2 : dsQ L2 L1 S ≤ L2 ⊔ bigB L2 L1 S := CFSG.LieType.BorelTits.pCoreOf_le 2 _
   have hP2Q2 : L2 ⊔ bigB L2 L1 S ≤ Subgroup.normalizer (dsQ L2 L1 S : Set G) :=
@@ -409,11 +412,11 @@ theorem leafDSBUQ2 [DSLeaf LeafDSBUQ1] [DSLeaf LeafDSBUQQ] [DSLeaf LeafDSBS3Vert
         ⟨hxc, sq_eq_one_of_card_two hΦcard hx⟩
       exact Subgroup.subset_closure hmem
     · exact (hcardZ.trans hΦcard.symm).le
-  obtain ⟨hZ1A5, -, hZS, -⟩ := zi_chief (⟨h.hyp, DSBHyp.bnorm h⟩ : ZSetting L1 L2 S) hA1.quot cU
+  obtain ⟨hZ1A5, -, hZS, -⟩ := zi_chief hZiChief (⟨h.hyp, DSBHyp.bnorm h⟩ : ZSetting L1 L2 S) hA1.quot cU
   have hnatZ : ¬ NatSec L1 ⊥ (dsZi L1 S) := by
     rw [← hZ1Q1, ← hpc1]
     exact hnat1
-  obtain ⟨hX3, hr2, hr8, -, -, hFF3⟩ := (m3 hZ1A5 hSyl).2 hnatZ
+  obtain ⟨hX3, hr2, hr8, -, -, hFF3⟩ := (m3 hM3 hZ1A5 hSyl).2 hnatZ
   have hcardA : Nat.card ↥⁅dsZi L1 S, S⁆ = 8 := by
     have h1 := hr8
     rw [Subgroup.relIndex_bot_left, sup_bot_eq] at h1
@@ -547,7 +550,7 @@ theorem leafDSBUQ2 [DSLeaf LeafDSBUQ1] [DSLeaf LeafDSBUQQ] [DSLeaf LeafDSBS3Vert
         have e : ⁅t, q'⁆ = ⁅q', t⁆⁻¹ := (commutatorElement_inv q' t).symm
         rw [e]
         exact Subgroup.inv_mem _ (hall q' hq')
-      exact htnot (frattini_faithful hCT t htP2 hcond)
+      exact htnot (frattini_faithful hFrattiniFaithful hCT t htP2 hcond)
   obtain ⟨hFFk, -, hirr⟩ := hII
   have hR : dsQ L2 L1 S ⊓ L2 = pCoreOf 2 L2 := F1.inf_pCoreOf_parabolic_eq h.hyp.symm
   have hRN : L2 ⊔ bigB L2 L1 S ≤ Subgroup.normalizer ((dsQ L2 L1 S ⊓ L2 : Subgroup G) : Set G) :=
@@ -586,8 +589,8 @@ theorem leafDSBUQ2 [DSLeaf LeafDSBUQ1] [DSLeaf LeafDSBUQQ] [DSLeaf LeafDSBS3Vert
       have hQL2 : dsQ L2 L1 S ≤ L2 := hRQ.trans inf_le_right
       rw [← hR]
       exact inf_eq_left.mpr hQL2
-  have hZc := center_eq_of_irr hQ2P2 hcardQ2 hQpg hP2Q2 hΦcard hirr hΦcent
-  have hCc := commutator_eq_of hcardQ2 hQpg hP2Q2 hΦcard hirr
+  have hZc := center_eq_of_irr hRankBounds hQ2P2 hcardQ2 hQpg hP2Q2 hΦcard hirr hΦcent
+  have hCc := commutator_eq_of hRankBounds hcardQ2 hQpg hP2Q2 hΦcard hirr
   refine ⟨hpcL2, hΦZ, ?_⟩
   rw [hpcL2]
   exact isSpecialPow_of hQpg hcardQ2 hZc hCc hΦcard

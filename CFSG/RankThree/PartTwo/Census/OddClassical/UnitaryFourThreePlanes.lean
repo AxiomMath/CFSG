@@ -49,7 +49,7 @@ theorem exists_eq_smul_one_of_commute {V : Type*} [AddCommGroup V] [Module F V]
     rw [this, hu3, h3E, zero_mul, sub_zero, sub_self]
   have hNNN : ∀ z, N (N (N z)) = 0 := fun z => by
     have := congrArg (fun T : Module.End F V => T z) hN3
-    simpa [pow_succ, Module.End.mul_apply] using this
+    simpa [pow_succ, mul_apply_eq_comp] using this
   have hN2 : ∀ y, N (N y) = 0 := by
     intro y
     by_contra hy
@@ -100,7 +100,7 @@ theorem exists_eq_smul_one_of_commute {V : Type*} [AddCommGroup V] [Module F V]
     exact this.symm
   have hxl : x l = β • l := by
     calc x l = (x * N) y := rfl
-      _ = N (x y) := by rw [hxN, Module.End.mul_apply]
+      _ = N (x y) := by rw [hxN, mul_apply_eq_comp]
       _ = β • l := by rw [hxy, map_add, map_smul, map_smul, hNl, smul_zero, zero_add]
   set M := x - β • (1 : Module.End F V) with hMdef
   have hM : M * M = 0 := by

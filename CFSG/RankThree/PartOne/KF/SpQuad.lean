@@ -127,7 +127,7 @@ theorem nonempty_m10Equiv : Nonempty (↥(M10 K) ≃* ↥(StatedSp 3 K)) := by
     (Pi.basisFun K (Fin 3 ⊕ Fin 3))
   have hmem : ∀ g : (stdSympSpace K 3).isom, M g.1 ∈ StatedSp 3 K := fun g => by
     rw [← CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.map_isometryGroup_eq_statedSp]
-    exact Subgroup.mem_map_of_mem _ (TauCeti.BilinForm.mem_isometryGroup_iff.2 g.2)
+    exact Subgroup.mem_map_of_mem _ (LinearMap.BilinForm.mem_isometryGroup_iff.2 g.2)
   let ψ₀ : (stdSympSpace K 3).isom →* StatedSp 3 K :=
     { toFun := fun g => ⟨M g.1, hmem g⟩
       map_one' := Subtype.ext (map_one M)
@@ -141,7 +141,7 @@ theorem nonempty_m10Equiv : Nonempty (↥(M10 K) ≃* ↥(StatedSp 3 K)) := by
     obtain ⟨g, hg, hgA⟩ := hA'
     refine ⟨⟨g, ?_⟩, Subtype.ext hgA⟩
     intro x y
-    exact TauCeti.BilinForm.mem_isometryGroup_iff.1 hg x y
+    exact LinearMap.BilinForm.mem_isometryGroup_iff.1 hg x y
   have hbij : Function.Bijective (ψ₀.comp e₁.toMonoidHom) :=
     ⟨hinj.comp e₁.injective, hsurj.comp e₁.surjective⟩
   exact ⟨MulEquiv.ofBijective _ hbij⟩
@@ -414,7 +414,8 @@ theorem factorization_card_m10 (hp : p.Prime) (hp5 : 5 ≤ p) (hpq : p ∣ Nat.c
     simp [hp2]
   rw [factorization_card_statedSp (hp.odd_of_ne_two hp2) K hpK 3, hord]
   have h2 : padicValNat p ((2 * 3 / 2).factorial) = 0 := by
-    apply padicValNat.eq_zero_of_not_dvd
+    rw [Nat.padicValNat_def]
+    apply multiplicity_eq_zero_of_not_dvd
     intro h
     have h6 : p ∣ 2 * 3 := by simpa [Nat.factorial] using h
     rcases (Nat.Prime.dvd_mul hp).mp h6 with h6 | h6
@@ -425,7 +426,7 @@ theorem factorization_card_m10 (hp : p.Prime) (hp5 : 5 ≤ p) (hpq : p ∣ Nat.c
   have hev : Even 2 := even_two
   simp only [hev, ite_true] at h2 ⊢
   rw [h2, add_zero, Nat.card_units, FiniteField.natCard_extension K 2 2,
-    Nat.factorization_def _ hp, hcard]
+    Nat.factorization_def _ hp, Nat.padicValNat_def, hcard]
   norm_num [mul_comm]
 
 @[expose] noncomputable def sylowHom3 (S : Subgroup (Qext K)ˣ) :

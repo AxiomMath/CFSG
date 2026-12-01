@@ -189,11 +189,11 @@ theorem w183b2_outer_decomp {k : Type} [Field k] [IsAlgClosed k] {G : Type} [Gro
             have := congrArg ρ (h.comm (q.1 : G) q.1.2 (p.2 : G) p.2.2)
             simpa only [map_mul] using this
           have := congrArg (fun F : Module.End k Q => F x) hh
-          simpa only [Module.End.mul_apply] using this
+          simpa only [mul_apply_eq_comp] using this
         ext x
         change (ρ ((p.1 * q.1 : ↥A₁) : G) * ρ ((p.2 * q.2 : ↥A₂) : G)) x
           = ((ρ (p.1 : G) * ρ (p.2 : G)) * (ρ (q.1 : G) * ρ (q.2 : G))) x
-        simp only [Subgroup.coe_mul, map_mul, Module.End.mul_apply]
+        simp only [Subgroup.coe_mul, map_mul, mul_apply_eq_comp]
         rw [hcomm] }
   have τ_fst : ∀ a : ↥A₁, τ (a, 1) = ρ (a : G) := by
     intro a
@@ -217,10 +217,10 @@ theorem w183b2_outer_decomp {k : Type} [Field k] [IsAlgClosed k] {G : Type} [Gro
           intro g h' hg hh u hu
           exact ⟨by
               have h1 := (hg (ρ h' u) (hh u hu).1).1
-              simpa only [map_mul, Module.End.mul_apply] using h1,
+              simpa only [map_mul, mul_apply_eq_comp] using h1,
             by
               have h1 := (hh (ρ g⁻¹ u) (hg u hu).2).2
-              simpa only [mul_inv_rev, map_mul, Module.End.mul_apply] using h1⟩
+              simpa only [mul_inv_rev, map_mul, mul_apply_eq_comp] using h1⟩
         inv_mem' := by
           intro g hg u hu
           exact ⟨(hg u hu).2, by simpa using (hg u hu).1⟩ }

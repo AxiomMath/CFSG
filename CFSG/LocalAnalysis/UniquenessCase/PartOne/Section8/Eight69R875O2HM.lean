@@ -829,7 +829,7 @@ private theorem r5oprd_index_arg {G : Type} [Group G] [Finite G] {X K₁ K₂ : 
     have hcardq : Nat.card (↥X ⧸ S) = 2 := hIndex
     have hScyc : IsCyclic (↥X ⧸ S) := isCyclic_of_prime_card (p := 2) hcardq
     have hcommS : commutator ↥X ≤ S := by
-      have := Abelianization.commutator_subset_ker (QuotientGroup.mk' S)
+      have := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' S)
       rwa [QuotientGroup.ker_mk'] at this
     have htop : commutator ↥X = ⊤ :=
       Group.isPerfect_def.mp (Subgroup.isPerfect_iff.mpr hperf)
@@ -1150,7 +1150,9 @@ private theorem r5oalt_psi_fixes_pair {G : Type} [Group G] {X : Subgroup G}
   have hrange : pairHom.range = ⊥ := by
     have : Group.IsPerfect ↥(pairHom.range) := Group.IsPerfect.range pairHom
     have : IsMulCommutative ↥(pairHom.range) := inferInstance
-    exact Subgroup.eq_bot_of_subsingleton _
+    have hsub : Subsingleton ↥(pairHom.range) :=
+      Group.IsPerfect.subsingleton_of_isMulCommutative
+    exact @Subgroup.eq_bot_of_subsingleton _ _ pairHom.range hsub
   have h1 : pairHom = 1 := MonoidHom.range_eq_bot_iff.mp hrange
   intro x
   constructor

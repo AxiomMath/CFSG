@@ -57,7 +57,7 @@ theorem commutant_block [Finite K] [FiniteDimensional K V] (hk : ringChar K ≠ 
       apply Subtype.ext
       rw [hxy]
       have h1 : y (C f) = C f := by
-        rw [← LinearEquiv.mul_apply, hCY y hy, LinearEquiv.mul_apply, hYF y hy f hf]
+        rw [← mul_apply_eq_comp, hCY y hy, mul_apply_eq_comp, hYF y hy f hf]
       rw [hmf, map_add, hYF y hy f' f'.2] at h1
       exact add_right_cancel h1
     rw [hmf, hm, ZeroMemClass.coe_zero, zero_add]
@@ -75,7 +75,7 @@ theorem commutant_block [Finite K] [FiniteDimensional K V] (hk : ringChar K ≠ 
       intro f
       have h1 : polar Q (C m) f = 0 := by
         have h2 := TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hCO m (C⁻¹ f)
-        rw [show C (C⁻¹ (f : V)) = f from by rw [← LinearEquiv.mul_apply, mul_inv_cancel]; rfl]
+        rw [show C (C⁻¹ (f : V)) = f from by rw [← mul_apply_eq_comp, mul_inv_cancel]; rfl]
           at h2
         rw [h2]
         exact horth m hm _ (hCF f f.2)
@@ -98,11 +98,11 @@ theorem commutant_block [Finite K] [FiniteDimensional K V] (hk : ringChar K ≠ 
     intro x hx
     obtain ⟨y, hy, hxy⟩ := hD x hx
     refine LinearEquiv.ext fun m => Subtype.ext ?_
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     change ((x (BM m) : M) : V) = B ((x m : M) : V)
     rw [hxy, hxy]
     change y (B m) = B (y m)
-    rw [← LinearEquiv.mul_apply, hBY y hy, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, hBY y hy, mul_apply_eq_comp]
   have hBMc' : BM ∈ ((centralizer ((orthSecondDerived (Q.comp M.subtype) :
       Subgroup (M ≃ₗ[K] M)) : Set (M ≃ₗ[K] M)) : Subgroup (M ≃ₗ[K] M)) : Set (M ≃ₗ[K] M)) :=
     hBMc

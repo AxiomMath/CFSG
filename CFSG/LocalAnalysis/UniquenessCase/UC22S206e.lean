@@ -24,11 +24,11 @@ theorem uc22s206e_common_eigen {A : Type*} (P : A → Module.End F V)
   | insert j s hj ih =>
     obtain ⟨v, hv0, hev, hv⟩ := ih
     have hjj : P j (P j v) = v := by
-      rw [← Module.End.mul_apply, hsq, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, hsq, one_apply_eq_self]
     have hej : e (P j v) = P j (e v) := by
-      rw [← Module.End.mul_apply, (he j).eq, Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, (he j).eq, mul_apply_eq_comp]
     have haj : ∀ a, P a (P j v) = P j (P a v) := fun a => by
-      rw [← Module.End.mul_apply, (hcomm a j).eq, Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, (hcomm a j).eq, mul_apply_eq_comp]
     by_cases h : v + P j v = 0
     · refine ⟨v, hv0, hev, fun a ha => ?_⟩
       rcases Finset.mem_insert.mp ha with rfl | ha
@@ -74,7 +74,7 @@ theorem uc22s206e_mem_range {Γ : Type*} [Group Γ] (P : Γ →* Module.End F V)
   | zero => simp
   | succ n ih =>
     have h : P (g ^ (n + 1)) v - v = (P g - 1) (P (g ^ n) v) + (P (g ^ n) v - v) := by
-      rw [pow_succ', map_mul, Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply]
+      rw [pow_succ', map_mul, mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self]
       abel
     rw [h]
     exact add_mem (LinearMap.mem_range_self _ _) ih
@@ -95,7 +95,7 @@ theorem uc22s206e_six {Γ : Type*} [Group Γ] [FiniteDimensional F V] (h2 : (2 :
     show P a * P b = P b * P a
     rw [← map_mul, ← map_mul, hEc a ha b hb]
   have hPinv : ∀ (a : Γ) (x : V), P a⁻¹ (P a x) = x := fun a x => by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   obtain ⟨e₀, he₀, he₀1⟩ : ∃ e₀ ∈ E, e₀ ≠ 1 := by
     have : Nontrivial E := Finite.one_lt_card_iff_nontrivial.mp (by rw [hE8]; norm_num)
     obtain ⟨a, ha⟩ := exists_ne (1 : E)
@@ -106,7 +106,7 @@ theorem uc22s206e_six {Γ : Type*} [Group Γ] [FiniteDimensional F V] (h2 : (2 :
     exact he₀1 (hPE e₀ he₀ (LinearMap.ext h))
   have hu0 : v - P e₀ v ≠ 0 := sub_ne_zero.mpr (Ne.symm hv)
   have heu : P e₀ (v - P e₀ v) = -(v - P e₀ v) := by
-    rw [map_sub, ← Module.End.mul_apply, hPsq e₀ he₀, Module.End.one_apply, neg_sub]
+    rw [map_sub, ← mul_apply_eq_comp, hPsq e₀ he₀, one_apply_eq_self, neg_sub]
   obtain ⟨w, hw0, hew, hw⟩ := uc22s206e_common_eigen (fun a : E => P a)
     (fun a b => hPc a a.2 b b.2) (fun a => hPsq a a.2) (fun a => hPc e₀ he₀ a a.2) hu0 heu
     Finset.univ
@@ -136,7 +136,7 @@ theorem uc22s206e_six {Γ : Type*} [Group Γ] [FiniteDimensional F V] (h2 : (2 :
     intro i a
     have h1 : P a (P (g ^ (i : ℕ)) w) =
         P (g ^ (i : ℕ)) (P ((g ^ (i : ℕ))⁻¹ * a * g ^ (i : ℕ)) w) := by
-      rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
       congr 2
       group
     simp only [hW, hχ']
@@ -166,8 +166,8 @@ theorem uc22s206e_six {Γ : Type*} [Group Γ] [FiniteDimensional F V] (h2 : (2 :
     let D : Subgroup Γ :=
       { carrier := {b | b ∈ E ∧ P b w = w}
         mul_mem' := fun {a b} ha hb =>
-          ⟨mul_mem ha.1 hb.1, by rw [map_mul, Module.End.mul_apply, hb.2, ha.2]⟩
-        one_mem' := ⟨one_mem _, by rw [map_one, Module.End.one_apply]⟩
+          ⟨mul_mem ha.1 hb.1, by rw [map_mul, mul_apply_eq_comp, hb.2, ha.2]⟩
+        one_mem' := ⟨one_mem _, by rw [map_one, one_apply_eq_self]⟩
         inv_mem' := fun {a} ha => ⟨inv_mem ha.1, by
           have h3 := hPinv a w
           rwa [ha.2] at h3⟩ }
@@ -213,7 +213,7 @@ theorem uc22s206e_six {Γ : Type*} [Group Γ] [FiniteDimensional F V] (h2 : (2 :
       rcases hw' _ hbE with h' | h'
       · exact ⟨_, ⟨hbE, h'⟩, hb1⟩
       · refine ⟨e₀ * (g * e₀ * g⁻¹), ⟨mul_mem he₀ hbE, ?_⟩, fun h'' => hbe ?_⟩
-        · rw [map_mul, Module.End.mul_apply, h', map_neg, hew, neg_neg]
+        · rw [map_mul, mul_apply_eq_comp, h', map_neg, hew, neg_neg]
         · rw [eq_inv_of_mul_eq_one_right h'', inv_eq_of_mul_eq_one_right (hEsq e₀ he₀)]
     obtain ⟨E', hE'D, -, hE'8, -, -⟩ :=
       uc22s206d_e8 hD2 (c := h) (by rw [hh, ← pow_mul, mul_comm, pow_mul, hg7, one_pow]) hhN

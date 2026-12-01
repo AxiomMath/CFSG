@@ -22,7 +22,7 @@ theorem exists_ringEquiv_comp_eq {E k : Type*} [Field E] [Finite E] [Field k] (Î
   set q := Fintype.card E with hq
   have hq1 : 1 < q := Fintype.one_lt_card
   have hpdeg : ((Polynomial.X ^ q - Polynomial.X : Polynomial k)).natDegree = q :=
-    FiniteField.X_pow_card_sub_X_natDegree_eq k hq1
+    Polynomial.natDegree_X_pow_sub_X hq1
   have hp0 : (Polynomial.X ^ q - Polynomial.X : Polynomial k) â‰  0 := by
     intro h
     rw [h, Polynomial.natDegree_zero] at hpdeg

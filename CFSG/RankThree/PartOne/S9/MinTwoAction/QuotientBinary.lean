@@ -53,7 +53,7 @@ theorem binary_action_data {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) {A S : Type*} 
         rfl
       have h2 := congrArg (fun f : Module.End (ZMod 2) (Additive (S ⧸ frattini S)) =>
         f (Additive.ofMul v)) h1
-      simp only [frattiniRep_apply, Module.End.one_apply] at h2
+      simp only [frattiniRep_apply, one_apply_eq_self] at h2
       exact Additive.ofMul.injective h2
     · intro h
       apply Units.ext

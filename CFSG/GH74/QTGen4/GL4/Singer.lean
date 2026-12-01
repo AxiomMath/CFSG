@@ -31,7 +31,7 @@ theorem orderOf_singerGL : orderOf singerGL = 15 := by
       singerMat ^ n := fun n => by
     rw [Units.val_pow_eq_pow_val]
     rfl
-  refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) (Units.ext ?_) ?_
+  refine orderOf_eq_of_pow_and_pow_div_prime (Units.ext ?_) ?_
   · rw [hv, singerMat_pow_fifteen]
     rfl
   · intro p hp hpd

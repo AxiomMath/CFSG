@@ -162,7 +162,8 @@ theorem commute_of_mem_commutator (hB : OddTranspBender) (h3 : Step6ThreeProduct
     intro q hq y hy
     rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
     rcases h.commutatorElement_eq hC ht htP hq hy with h1 | ⟨ℓ, hℓ, hℓP, hq', heq⟩
-    · rw [Subgroup.coe_subtype, h1, one_mul, mul_one]
+    · rw [Subgroup.coe_subtype, h1]
+      exact Commute.one_left f
     · rw [Subgroup.coe_subtype, heq]
       exact ((h.commute_of_mul_mem_qcore hB h3 hC hf hfN ht htP hft hℓ hℓP hq').mul_right
         hft).eq.symm

@@ -53,7 +53,8 @@ theorem odd_normal_subgroup_centralizer {L : Type} [Group L] [Finite L] [IsSimpl
       rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff]
       intro x _
       apply hCR
-      rw [hℓ1, Subgroup.mem_centralizer_singleton_iff, one_mul, mul_one]
+      rw [hℓ1, Subgroup.mem_centralizer_singleton_iff]
+      exact Commute.one_right x
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal R with h | h
     · exact h
     · exfalso
@@ -348,8 +349,8 @@ theorem IsAStar.isCyclic_quotient_centralizer (hX : IsAStar X) {t : X} (ht : ord
     Subgroup.map_le_iff_le_comap.mpr hUO
   have hUbt : Ub ≤ Subgroup.centralizer ({q t} : Set (X ⧸ O)) := by
     rintro _ ⟨u, hu, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp (hUt hu)]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hUt hu)).map q
   have hCUb : Subgroup.centralizer ({q t} : Set (X ⧸ O)) ≤
       Subgroup.normalizer (Ub : Set (X ⧸ O)) := by
     have : Fact (IsPGroup 2 (Subgroup.zpowers t)) := ⟨htp⟩

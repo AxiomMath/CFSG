@@ -142,7 +142,7 @@ theorem card_le_three_of_cube_subgroup_of_small_involution_family
     (hsq i) (hsq j) (hne i) (hne j) (by simpa only [hrange] using hgen) P hcube
 
 theorem card_le_three_of_cube_subgroup_of_small_reflection_datum
-    {E : Type} [Group E] [Finite E] [Fact (Nat.Prime 3)]
+    {E : Type} [Group E] [Finite E]
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     {Λ : Type} [Fintype Λ]
     (ι : Additive E ≃+ V) (φ : Λ → MulAut E) (h : Λ → V)
@@ -270,7 +270,7 @@ theorem card_le_two_of_invariant_linearForm
   omega
 
 theorem false_of_invariant_linearForm_and_nine_subgroup
-    {E : Type} [Group E] [Finite E] [Fact (Nat.Prime 3)]
+    {E : Type} [Group E] [Finite E]
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Finite V]
     {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     (M : CoxeterMatrix Λ) (hM : GGIsWeylMatrix M)
@@ -292,7 +292,7 @@ theorem false_of_invariant_linearForm_and_nine_subgroup
   omega
 
 theorem exists_nine_cube_subgroup_of_kernel_shears
-    {E : Type} [Group E] [Finite E] [Fact (Nat.Prime 3)]
+    {E : Type} [Group E] [Finite E]
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Finite V]
     (ι : Additive E ≃+ V) (Γ : Subgroup (MulAut E))
     (j : Module.Dual (ZMod 3) V) (hj : j ≠ 0)
@@ -389,7 +389,7 @@ theorem exists_nine_cube_subgroup_of_kernel_shears
   rw [← map_pow, hDcube, map_one]
 
 theorem false_of_invariant_linearForm_and_kernel_shears
-    {E : Type} [Group E] [Finite E] [Fact (Nat.Prime 3)]
+    {E : Type} [Group E] [Finite E]
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Finite V]
     {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     (M : CoxeterMatrix Λ) (hM : GGIsWeylMatrix M)
@@ -409,7 +409,7 @@ theorem false_of_invariant_linearForm_and_kernel_shears
     hpair hlin Γ hgen hdim j hj hinv P hcube hcardP
 
 theorem exists_linearForm_of_prime_three_character
-    {E H : Type} [Group E] [Group H] [Fact (Nat.Prime 3)]
+    {E H : Type} [Group E] [Group H]
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     (ι : Additive E ≃+ V) (ν : E →* H) (hH : Nat.card H = 3)
     (hν : ∃ a, ν a ≠ 1) :
@@ -463,7 +463,7 @@ theorem card_powQuot_three_of_nontrivial
     (Nat.le_of_dvd Nat.card_pos hd)
 
 theorem exists_linearForm_of_cube_class_character
-    {K E : Type} [Field K] [Finite K] [Group E] [Fact (Nat.Prime 3)]
+    {K E : Type} [Field K] [Finite K] [Group E]
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     (ι : Additive E ≃+ V) (ν : E →* PGLTor.PowQuot K 3)
     (hν : ∃ a, ν a ≠ 1) :
@@ -475,7 +475,7 @@ theorem exists_linearForm_of_cube_class_character
     (card_powQuot_three_of_nontrivial (by obtain ⟨a, ha⟩ := hν; exact ⟨ν a, ha⟩)) hν
 
 theorem false_of_power_class_kernel_moves
-    {K E : Type} [Field K] [Finite K] [Group E] [Finite E] [Fact (Nat.Prime 3)]
+    {K E : Type} [Field K] [Finite K] [Group E] [Finite E]
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Finite V]
     {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     (M : CoxeterMatrix Λ) (hM : GGIsWeylMatrix M)
@@ -566,7 +566,7 @@ theorem false_of_nonsplit_lift_of_kernel_normalizers
         (∀ y : N, c y ∈ inducedSub ψ A → (y : GL κ K) ^ 3 = 1 →
           (E : GL κ K) * y * (E : GL κ K)⁻¹ = y) ∧
         (E : GL κ K) * x₀ * (E : GL κ K)⁻¹ = (x₀ : GL κ K) * z)
-    [Fact (Nat.Prime 3)] {Λ : Type} [Fintype Λ] [DecidableEq Λ]
+    {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     (M : CoxeterMatrix Λ) (hM : GGIsWeylMatrix M)
     (C : Matrix Λ Λ ℤ) (hC : GGIntCartan M C)
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
@@ -692,7 +692,7 @@ theorem false_of_nonsplit_lift_nine_three
     {x₀ : GL (Fin 9) K} (hx₀ : conjAut 9 K x₀ ∈ inducedSub ψ A) {l₀ : Kˣ}
     (hx₀p : x₀ ^ 3 = GeneralLinearGroup.scalar (Fin 9) l₀)
     (hl₀ : ∀ μ : Kˣ, μ ^ 3 ≠ l₀)
-    [Fact (Nat.Prime 3)] {Λ : Type} [Fintype Λ] [DecidableEq Λ]
+    {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     (M : CoxeterMatrix Λ) (hM : GGIsWeylMatrix M)
     (C : Matrix Λ Λ ℤ) (hC : GGIntCartan M C)
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
@@ -778,7 +778,7 @@ theorem false_of_noncomm_lifts_nine_three
     (hy₀ : conjAut 9 K y₀ ∈ inducedSub ψ A) (hx₀p : x₀ ^ 3 = 1) {u₀ : Kˣ}
     (hu₀ : x₀ * y₀ = GeneralLinearGroup.scalar (Fin 9) u₀ * (y₀ * x₀))
     (hu₀1 : u₀ ≠ 1) (hu₀p : u₀ ^ 3 = 1)
-    [Fact (Nat.Prime 3)] {Λ : Type} {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
+    {Λ : Type} {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     (ι : Additive ↥A ≃+ V) (φ : Λ → MulAut ↥A) (h : Λ → V)
     (α : Λ → Module.Dual (ZMod 3) V) (hdiag : ∀ i, α i (h i) = 2)
     (hlin : ∀ i v, ggLin (p := 3) ι (φ i) v = v - α i v • h i)
@@ -821,7 +821,7 @@ theorem order_three_lifts_central_of_datum
     (hker : ψ.ker ≤ Subgroup.center L') (hperf : commutator L' = ⊤)
     (hA : IsElemAbelian 3 A)
     (hAI : ∀ a ∈ A, ∃ φ ∈ Set.range (conjAut 9 K), ∀ l : L', φ (ψ l) = ψ (a l))
-    [Fact (Nat.Prime 3)] {Λ : Type} {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
+    {Λ : Type} {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     (ι : Additive ↥A ≃+ V) (φ : Λ → MulAut ↥A) (h : Λ → V)
     (α : Λ → Module.Dual (ZMod 3) V) (hdiag : ∀ i, α i (h i) = 2)
     (hlin : ∀ i v, ggLin (p := 3) ι (φ i) v = v - α i v • h i)
@@ -846,7 +846,7 @@ theorem isToral_or_card_eq_twenty_seven_of_datum
     (hA : IsElemAbelian 3 A)
     (hAI : ∀ a ∈ A, ∃ φ ∈ Set.range (conjAut 9 K), ∀ l : L', φ (ψ l) = ψ (a l))
     (h3 : 3 ^ 3 ≤ Nat.card A)
-    [Fact (Nat.Prime 3)] {Λ : Type} {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
+    {Λ : Type} {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     (ι : Additive ↥A ≃+ V) (φ : Λ → MulAut ↥A) (h : Λ → V)
     (α : Λ → Module.Dual (ZMod 3) V) (hdiag : ∀ i, α i (h i) = 2)
     (hlin : ∀ i v, ggLin (p := 3) ι (φ i) v = v - α i v • h i)

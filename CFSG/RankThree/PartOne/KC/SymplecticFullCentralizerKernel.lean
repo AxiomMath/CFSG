@@ -59,7 +59,7 @@ theorem lineIdem_restrict_nondegenerate_skew (hΓ : Nat.card Γ = p ^ 2) (hpK : 
     apply hBnd
     intro v
     have := h (lineIdem ρ p i v) ⟨v, rfl⟩
-    rwa [lineIdem_selfAdjoint B hB, ← Module.End.mul_apply, lineIdem_mul_self hΓ hpK,
+    rwa [lineIdem_selfAdjoint B hB, ← mul_apply_eq_comp, lineIdem_mul_self hΓ hpK,
       ← lineIdem_selfAdjoint B hB] at this
   constructor
   · intro x hx
@@ -248,7 +248,7 @@ theorem symplectic_plane_kernel_line_decomposition {ℓ p : ℕ} [Finite K] (h�
     have hMeq : M = Subgroup.zpowers a := eq_zpowers_of_natCard_eq_prime_of_mem hp hexp hM ha1 haM
     refine ⟨?_, ?_⟩
     · ext v
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, hline,
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, hline,
         mem_fixSub]
       constructor
       · intro hv
@@ -256,15 +256,15 @@ theorem symplectic_plane_kernel_line_decomposition {ℓ p : ℕ} [Finite K] (h�
           { carrier := {d | ρ d v = v}
             mul_mem' := fun {x y} hx hy => by
               change ρ (x * y) v = v
-              rw [map_mul, Module.End.mul_apply, show ρ y v = v from hy, show ρ x v = v from hx]
+              rw [map_mul, mul_apply_eq_comp, show ρ y v = v from hy, show ρ x v = v from hx]
             one_mem' := by
               change ρ 1 v = v
-              rw [map_one, Module.End.one_apply]
+              rw [map_one, one_apply_eq_self]
             inv_mem' := fun {x} hx => by
               change ρ x⁻¹ v = v
               conv_lhs => rw [← show ρ x v = v from hx]
-              rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-                Module.End.one_apply] }
+              rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+                one_apply_eq_self] }
         have hle : M ≤ S := hMeq ▸ (Subgroup.zpowers_le).mpr (show ρ a v = v from hv)
         exact fun d hd => hle hd
       · intro h

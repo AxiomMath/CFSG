@@ -206,8 +206,8 @@ theorem four_L_std (hchk : chkL6 k = true)
   · rw [hR2]
     simp only [chkRL6, Bool.and_eq_true, beq_iff_eq] at hRL
     have h4 : (fourD k false).R2.length = 4 := hRL.1
-    rw [rk_subOf (n := 6) (K := (fourD k false).R2) hs.hR2, h4, show (4 : ℕ) = 2 ^ 2 by norm_num,
-      padicValNat.prime_pow]
+    rw [rk_subOf (n := 6) (K := (fourD k false).R2) hs.hR2, h4, show (4 : ℕ) = 2 ^ 2 by norm_num]
+    exact Nat.padicValNat_def.trans (Nat.multiplicity_prime_pow 2)
   · intro A hA hstr
     rw [hR2] at hA
     obtain ⟨K, hKo, hKR, hKw, -⟩ := strong_coded hS (B := (fourD k false).R2) hs.hR2

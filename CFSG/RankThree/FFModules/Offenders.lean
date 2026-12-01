@@ -29,7 +29,7 @@ variable {ρ : Representation (ZMod 2) G W}
 
 theorem fixSub_bot : fixSub ρ ⊥ = ⊤ := by
   ext w
-  simp only [mem_fixSub, Subgroup.mem_bot, forall_eq, map_one, Module.End.one_apply,
+  simp only [mem_fixSub, Subgroup.mem_bot, forall_eq, map_one, one_apply_eq_self,
     Submodule.mem_top]
 
 theorem fixSub_antitone {A B : Subgroup G} (h : A ≤ B) : fixSub ρ B ≤ fixSub ρ A :=
@@ -42,12 +42,12 @@ theorem fixSub_sup (A B : Subgroup G) : fixSub ρ (A ⊔ B) = fixSub ρ A ⊓ fi
     { carrier := {g | ρ g w = w}
       mul_mem' := fun {g h} hg hh => by
         change ρ (g * h) w = w
-        rw [map_mul, Module.End.mul_apply, hh, hg]
-      one_mem' := by change ρ 1 w = w; rw [map_one, Module.End.one_apply]
+        rw [map_mul, mul_apply_eq_comp, hh, hg]
+      one_mem' := by change ρ 1 w = w; rw [map_one, one_apply_eq_self]
       inv_mem' := fun {g} hg => by
         change ρ g⁻¹ w = w
         conv_lhs => rw [← hg]
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] }
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] }
   have : A ⊔ B ≤ S := sup_le (fun a ha => hA a ha) (fun b hb => hB b hb)
   exact this hx
 
@@ -167,9 +167,9 @@ end Finite
 theorem card_fixSub_conj (g : G) (A : Subgroup G) :
     Nat.card (fixSub ρ (A.map (MulAut.conj g).toMonoidHom)) = Nat.card (fixSub ρ A) := by
   have hρ : ∀ w, ρ g⁻¹ (ρ g w) = w := fun w => by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have hρ' : ∀ w, ρ g (ρ g⁻¹ w) = w := fun w => by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   refine Nat.card_congr
     { toFun := fun w => ⟨ρ g⁻¹ w, fun a ha => ?_⟩
       invFun := fun w => ⟨ρ g w, fun b hb => ?_⟩
@@ -177,13 +177,13 @@ theorem card_fixSub_conj (g : G) (A : Subgroup G) :
       right_inv := fun w => Subtype.ext (hρ w) }
   · have := w.2 (g * a * g⁻¹) ⟨a, ha, rfl⟩
     have e : ρ a (ρ g⁻¹ w) = ρ g⁻¹ (ρ (g * a * g⁻¹) w) := by
-      rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
       congr 2
       group
     rw [e, this]
   · obtain ⟨a, ha, rfl⟩ := hb
     change ρ (g * a * g⁻¹) (ρ g w) = ρ g w
-    rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, hρ, w.2 a ha]
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hρ, w.2 a ha]
 
 theorem card_map_conj (g : G) (A : Subgroup G) :
     Nat.card (A.map (MulAut.conj g).toMonoidHom) = Nat.card A :=

@@ -192,7 +192,7 @@ theorem case9_core (hV : ∀ v : V, v ^ 2 = 1) (hHyp : B4HypCore G L)
     have hA2 : IsA2 G B₀ := ⟨hB₀L.trans hLG, hne, hel⟩
     have hrk : rk ↥B₀ = n - 1 := by
       unfold rk
-      rw [hcard, padicValNat.prime_pow]
+      rw [hcard, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     have hidx : rkIdx (fixV B₀) = 1 := by
       rw [← rkSub_top, ← rkIdx_fixV_autSec_bot (hB₀L.trans hπ.hLW), hπ.rkIdx_fixV_autSec hB₀L,
         hpre, fixM_mat, fixN_axisGrp hn2, finrank_axisVec]

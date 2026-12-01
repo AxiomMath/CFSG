@@ -23,7 +23,7 @@ theorem rho_sub_one_add_centre {σ x t : GL (Fin 6) K} {a f θ : Fin 6 → K}
     funext i
     fin_cases i <;> rfl
   rw [hv]
-  simp only [LinearMap.add_apply, LinearMap.sub_apply, Module.End.one_apply]
+  simp only [LinearMap.add_apply, LinearMap.sub_apply, one_apply_eq_self]
   rw [rho_sub_one_ιMulti ht (v 0) (v 1) (v 2), rho_sub_one_ιMulti hσ (v 0) (v 1) (v 2),
     rho_sub_one_ιMulti hx (v 0) (v 1) (v 2)]
   simp only [add_dotProduct, add_smul]
@@ -41,7 +41,7 @@ theorem rho_sub_one_add_axis {σ x t : GL (Fin 6) K} {a w f : Fin 6 → K}
     funext i
     fin_cases i <;> rfl
   rw [hv]
-  simp only [LinearMap.add_apply, LinearMap.sub_apply, Module.End.one_apply]
+  simp only [LinearMap.add_apply, LinearMap.sub_apply, one_apply_eq_self]
   rw [rho_sub_one_ιMulti ht (v 0) (v 1) (v 2), rho_sub_one_ιMulti hσ (v 0) (v 1) (v 2),
     rho_sub_one_ιMulti hx (v 0) (v 1) (v 2)]
   simp only [ι3_add_fst, ι3_add_snd, ι3_add_thd, smul_add]

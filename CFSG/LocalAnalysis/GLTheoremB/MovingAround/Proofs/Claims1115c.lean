@@ -1085,7 +1085,7 @@ theorem frameSw_rot (h3 : (3 : K) ≠ 0) (F : EFrame Q) : (frameSw F).rot = F.ro
       rw [LinearMap.comp_apply, F.rotL_of_orth hv, F.rotL_of_orth hv,
         (frameSw F).rotL_of_orth (frameSw_orth.2 hv)]
   ext v
-  rw [pow_two, LinearEquiv.mul_apply, EFrame.rot_apply, EFrame.rot_apply, EFrame.rot_apply]
+  rw [pow_two, mul_apply_eq_comp, EFrame.rot_apply, EFrame.rot_apply, EFrame.rot_apply]
   exact LinearMap.congr_fun hext v
 
 @[expose] def PAdapted (g : V ≃ₗ[K] V) (F : EFrame Q) : Prop := Adapted g F ∨ Adapted g (frameSw F)
@@ -1150,24 +1150,24 @@ theorem exists_moved_frame (h3 : (3 : K) ≠ 0) (hg : g ∈ TauCeti.QuadraticMap
       rw [hc.mul_pow, ← pow_mul, ← pow_mul, mul_comm a 3, mul_comm b 3, pow_mul, pow_mul]
       have hg3' : g ^ 3 = 1 := by
         ext w
-        rw [pow_three, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+        rw [pow_three, mul_apply_eq_comp, mul_apply_eq_comp]
         exact hg3 w
       have hh3' : h ^ 3 = 1 := by
         ext w
-        rw [pow_three, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+        rw [pow_three, mul_apply_eq_comp, mul_apply_eq_comp]
         exact hh3 w
       rw [hg3', hh3', one_pow, one_pow, mul_one]
       rfl
     have hinv : ∀ (a b : ℕ), ∀ v ∈ M', (g ^ a * h ^ b) v ∈ M' := by
       intro a b v hv
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       have hb : ∀ k : ℕ, ∀ w ∈ M', (h ^ k) w ∈ M' := by
         intro k
         induction k with
         | zero => intro w hw; simpa using hw
         | succ k ih =>
           intro w hw
-          rw [pow_succ', LinearEquiv.mul_apply]
+          rw [pow_succ', mul_apply_eq_comp]
           exact hM'h _ (ih w hw)
       have ha : ∀ k : ℕ, ∀ w ∈ M', (g ^ k) w ∈ M' := by
         intro k
@@ -1175,7 +1175,7 @@ theorem exists_moved_frame (h3 : (3 : K) ≠ 0) (hg : g ∈ TauCeti.QuadraticMap
         | zero => intro w hw; simpa using hw
         | succ k ih =>
           intro w hw
-          rw [pow_succ', LinearEquiv.mul_apply]
+          rw [pow_succ', mul_apply_eq_comp]
           exact hM'g _ (ih w hw)
       exact ha a _ (hb b v hv)
     have hnO : ∀ a b : ℕ, g ^ a * h ^ b ∈ TauCeti.QuadraticMap.orthogonalGroup Q :=
@@ -1183,7 +1183,7 @@ theorem exists_moved_frame (h3 : (3 : K) ≠ 0) (hg : g ∈ TauCeti.QuadraticMap
     have hn3 : ∀ (a b : ℕ) (v : V), (g ^ a * h ^ b) ((g ^ a * h ^ b) ((g ^ a * h ^ b) v)) = v := by
       intro a b v
       have := hcube a b v
-      rwa [pow_three, LinearEquiv.mul_apply, LinearEquiv.mul_apply] at this
+      rwa [pow_three, mul_apply_eq_comp, mul_apply_eq_comp] at this
     obtain ⟨w, hwM', hw0⟩ := (Submodule.ne_bot_iff M').mp hgm
     have hw : w + g w + g (g w) = 0 := mem_movSp.mp hwM'.2
     have r1 : h w + g (h w) + g (g (h w)) = 0 := by
@@ -1218,7 +1218,7 @@ theorem exists_moved_frame (h3 : (3 : K) ≠ 0) (hg : g ∈ TauCeti.QuadraticMap
       have e0 := hcon 0 1 (Or.inl ⟨rfl, rfl⟩)
       have e1 := hcon 1 1 (Or.inr (Or.inl ⟨rfl, rfl⟩))
       have e2 := hcon 1 2 (Or.inr (Or.inr ⟨rfl, rfl⟩))
-      simp only [pow_zero, pow_one, one_mul, LinearEquiv.mul_apply, pow_two, hgh, hh3] at e0 e1 e2
+      simp only [pow_zero, pow_one, one_mul, mul_apply_eq_comp, pow_two, hgh, hh3] at e0 e1 e2
       rw [smul_eq_zero, or_iff_right (inv_ne_zero h3)] at e0 e1 e2
       rw [e0, e1, e2, add_zero, add_zero, smul_eq_zero] at key
       exact hw0 (key.resolve_left h3)
@@ -1526,7 +1526,7 @@ theorem exists_E81_of_pair_statedOmega (K : Type) [Field K] [Finite K] (h3 : (3 
       toLinEquiv (Fin 4 ⊕ Fin 4) K g (toLinEquiv (Fin 4 ⊕ Fin 4) K h v) := by
     intro v
     have e := congrArg (fun f : GL (Fin 4 ⊕ Fin 4) K => toLinEquiv (Fin 4 ⊕ Fin 4) K f v) hgh
-    simp only [map_mul, LinearEquiv.mul_apply] at e
+    simp only [map_mul, mul_apply_eq_comp] at e
     exact e.symm
   have hdim : finrank K (Fin 4 ⊕ Fin 4 → K) = 8 := by
     rw [Module.finrank_fintype_fun_eq_card]

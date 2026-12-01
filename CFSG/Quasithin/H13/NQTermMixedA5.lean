@@ -25,12 +25,12 @@ theorem eq_one_of_pow_five_of_finrank_range_le_two {V : Type*} [AddCommGroup V]
   have hTU : ∀ u ∈ U, T u ∈ U := by
     rintro _ ⟨v, rfl⟩
     refine ⟨T v, ?_⟩
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
   have hTinj : Function.Injective T := by
     have hinv : T ^ 4 * T = 1 := by rw [← pow_succ, hT]
     intro a b hab
     have e : (T ^ 4) (T a) = (T ^ 4) (T b) := by rw [hab]
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, hinv] at e
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, hinv] at e
     exact e
   set f : U → U := fun u => ⟨T u, hTU u u.2⟩ with hf
   have hfinj : Function.Injective f := fun a b h => Subtype.ext (hTinj (congrArg Subtype.val h))
@@ -41,11 +41,11 @@ theorem eq_one_of_pow_five_of_finrank_range_le_two {V : Type*} [AddCommGroup V]
     | zero => intro u; rfl
     | succ n ih =>
       intro u
-      rw [pow_succ', Equiv.Perm.mul_apply, pow_succ', Module.End.mul_apply, ← ih]
+      rw [pow_succ', Equiv.Perm.mul_apply, pow_succ', mul_apply_eq_comp, ← ih]
       rfl
   have hσ5 : σ ^ 5 = 1 := by
     ext u
-    rw [hσpow, hT, Module.End.one_apply, Equiv.Perm.one_apply]
+    rw [hσpow, hT, one_apply_eq_self, Equiv.Perm.one_apply]
   have hσ1 : σ = 1 := by
     have h1 : orderOf σ ∣ 5 := orderOf_dvd_of_pow_eq_one hσ5
     have h2 : orderOf σ ∣ (Nat.card U).factorial := by
@@ -60,14 +60,14 @@ theorem eq_one_of_pow_five_of_finrank_range_le_two {V : Type*} [AddCommGroup V]
     intro v
     have h1 : σ ⟨(T - 1) v, ⟨v, rfl⟩⟩ = ⟨(T - 1) v, ⟨v, rfl⟩⟩ := by rw [hσ1]; rfl
     have h3 : T ((T - 1) v) = (T - 1) v := congrArg Subtype.val h1
-    rw [LinearMap.sub_apply, Module.End.one_apply, map_sub] at h3
+    rw [LinearMap.sub_apply, one_apply_eq_self, map_sub] at h3
     have h4 : T (T v) = T v - v + T v := by rw [← h3]; abel
     rw [h4, sub_add_eq_add_sub, h2, zero_sub]
     have h5 := h2 v
     rw [add_eq_zero_iff_eq_neg] at h5
     exact h5.symm
   have hT2 : T * T = 1 := LinearMap.ext fun v => by
-    rw [Module.End.mul_apply, hTT, Module.End.one_apply]
+    rw [mul_apply_eq_comp, hTT, one_apply_eq_self]
   calc T = T * (T * T) * (T * T) := by rw [hT2, mul_one, mul_one]
     _ = T ^ 5 := by simp only [pow_succ, pow_zero, one_mul, mul_assoc]
     _ = 1 := hT
@@ -82,7 +82,7 @@ theorem mul_eq_one_of_pow_five_of_rank_le_one {V : Type*} [AddCommGroup V] [Modu
       LinearMap.range (y * y' - 1) ≤ LinearMap.range (y - 1) ⊔ LinearMap.range (y' - 1) := by
     rintro _ ⟨v, rfl⟩
     have e : (y * y' - 1) v = (y - 1) (y' v) + (y' - 1) v := by
-      simp only [LinearMap.sub_apply, Module.End.mul_apply, Module.End.one_apply]
+      simp only [LinearMap.sub_apply, mul_apply_eq_comp, one_apply_eq_self]
       abel
     rw [e]
     exact Submodule.add_mem_sup ⟨_, rfl⟩ ⟨_, rfl⟩
@@ -179,7 +179,7 @@ theorem natCard_commutantD_eq_two [FiniteDimensional (ZMod 2) S]
     omega
   have hUu : ∀ w ∈ U, w = 0 ∨ w = u := by
     intro w hw
-    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (⟨u, huU⟩ : U)
+    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨u, huU⟩ : U)
       (by simpa using hu0)).mp hU1 ⟨w, hw⟩
     have hc' : c • u = w := congrArg Subtype.val hc
     have hc01 : c = 0 ∨ c = 1 := by
@@ -196,8 +196,8 @@ theorem natCard_commutantD_eq_two [FiniteDimensional (ZMod 2) S]
     obtain ⟨v, rfl⟩ := huU
     refine ⟨φ v, ?_⟩
     have h1 := LinearMap.congr_fun ((mem_commutantD hDI).mp hφ b) v
-    rw [Module.End.mul_apply, Module.End.mul_apply] at h1
-    rw [LinearMap.sub_apply, LinearMap.sub_apply, Module.End.one_apply, Module.End.one_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at h1
+    rw [LinearMap.sub_apply, LinearMap.sub_apply, one_apply_eq_self, one_apply_eq_self,
       map_sub, h1]
   have h01 : ∀ φ ∈ commutantD hDI, φ = 0 ∨ φ = 1 := by
     intro φ hφ
@@ -214,7 +214,7 @@ theorem natCard_commutantD_eq_two [FiniteDimensional (ZMod 2) S]
     have hψinj := injective_of_mem_commutantD hDI hIirr hψ (sub_ne_zero.mpr h1)
     apply hu0
     apply hψinj
-    rw [LinearMap.sub_apply, hφu, Module.End.one_apply, sub_self, map_zero]
+    rw [LinearMap.sub_apply, hφu, one_apply_eq_self, sub_self, map_zero]
   have : Nontrivial I := Submodule.nontrivial_iff_ne_bot.mpr hI0
   rw [Nat.card_eq_two_iff]
   refine ⟨0, 1, fun h => zero_ne_one (α := Module.End (ZMod 2) I) (congrArg Subtype.val h),
@@ -285,7 +285,7 @@ theorem near_maximal_mixed_A5_action_exceeds_the_rank_budget
     intro b hb
     have hle : (I ⊓ C).comap I.subtype ≤ LinearMap.ker (resD hDI b - 1) := by
       intro v hv
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       apply Subtype.ext
       rw [LocalAnalysis.CommutingFactor.coe_resD]
       exact LocalAnalysis.CommutingFactor.mem_fixedSub.mp (Submodule.mem_inf.mp hv).2 b hb

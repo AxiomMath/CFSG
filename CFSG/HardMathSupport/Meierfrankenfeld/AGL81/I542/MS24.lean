@@ -13,11 +13,11 @@ variable {G : Type*} [Group G] {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
 
 theorem rep_apply_inv_apply (ρ : Representation (ZMod 2) G W) (g : G) (v : W) :
     ρ g (ρ g⁻¹ v) = v := by
-  rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one]; rfl
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]; rfl
 
 theorem rep_inv_apply_apply (ρ : Representation (ZMod 2) G W) (g : G) (v : W) :
     ρ g⁻¹ (ρ g v) = v := by
-  rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl
 
 @[expose] def fixCen (ρ : Representation (ZMod 2) G W) (K B : Subgroup G) :
     Submodule (ZMod 2) W where
@@ -30,9 +30,9 @@ theorem fixCen_invariant (ρ : Representation (ZMod 2) G W) (K B : Subgroup G) {
     (hk : k ∈ K) {v : W} (hv : v ∈ fixCen ρ K B) : ρ k v ∈ fixCen ρ K B := by
   intro c hc hcK
   have h := hcK k hk
-  calc ρ c (ρ k v) = ρ (c * k) v := by rw [map_mul, Module.End.mul_apply]
+  calc ρ c (ρ k v) = ρ (c * k) v := by rw [map_mul, mul_apply_eq_comp]
     _ = ρ (k * c) v := by rw [h]
-    _ = ρ k (ρ c v) := by rw [map_mul, Module.End.mul_apply]
+    _ = ρ k (ρ c v) := by rw [map_mul, mul_apply_eq_comp]
     _ = ρ k v := by rw [hv c hc hcK]
 
 theorem ms24 (ρ : Representation (ZMod 2) G W) {K B : Subgroup G} {U : Submodule (ZMod 2) W}
@@ -48,7 +48,7 @@ theorem ms24 (ρ : Representation (ZMod 2) G W) {K B : Subgroup G} {U : Submodul
     have e : ρ ⁅k, b⁆ u - u = ρ k (ρ b (ρ k⁻¹ (ρ b⁻¹ u)) - ρ k⁻¹ (ρ b⁻¹ u)) -
         (ρ b (ρ b⁻¹ u) - ρ b⁻¹ u) := by
       rw [commutatorElement_def]
-      simp only [map_mul, Module.End.mul_apply, map_sub]
+      simp only [map_mul, mul_apply_eq_comp, map_sub]
       rw [rep_apply_inv_apply ρ k, rep_apply_inv_apply ρ b]
       abel
     rw [e]
@@ -59,7 +59,7 @@ theorem ms24 (ρ : Representation (ZMod 2) G W) {K B : Subgroup G} {U : Submodul
     { carrier := {g | g ∈ K ∧ ∀ u ∈ U, ρ g u - u ∈ F}
       mul_mem' := fun {a b} ha hb => ⟨K.mul_mem ha.1 hb.1, fun u hu => by
         have e : ρ (a * b) u - u = ρ a (ρ b u - u) + (ρ a u - u) := by
-          simp only [map_mul, Module.End.mul_apply, map_sub]; abel
+          simp only [map_mul, mul_apply_eq_comp, map_sub]; abel
         rw [e]
         exact F.add_mem (fixCen_invariant ρ K B ha.1 (hb.2 u hu)) (ha.2 u hu)⟩
       one_mem' := ⟨K.one_mem, fun u _ => by simp⟩
@@ -92,7 +92,7 @@ theorem isInvariant_commOn_top (ρ : Representation (ZMod 2) G W) {K B : Subgrou
     obtain ⟨k, hk, v, -, rfl⟩ := hx
     have hkK : b * k * b⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.1 (hBN hb) k).1 hk
     have e : ρ b (ρ k v - v) = ρ (b * k * b⁻¹) (ρ b v) - ρ b v := by
-      simp only [map_mul, Module.End.mul_apply, map_sub]
+      simp only [map_mul, mul_apply_eq_comp, map_sub]
       rw [rep_inv_apply_apply ρ b]
     rw [e]
     exact Submodule.subset_span ⟨_, hkK, _, Submodule.mem_top, rfl⟩

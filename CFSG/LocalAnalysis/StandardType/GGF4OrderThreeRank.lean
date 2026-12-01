@@ -102,7 +102,7 @@ private theorem ggF4OrderThree_inner_of_data {H : Type} [Group H] [Finite H]
     (e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center H))) hψ hker hz3 hg hJc he1 hlabel
 
 private theorem exists_elemAbelian_of_equiv_sp_proj {X K : Type} [Group X] [Finite X]
-    [Field K] [CharP K 2] [Fact (Nat.Prime 3)]
+    [Field K] [CharP K 2]
     (e : X ⧸ Subgroup.center X ≃* LargeEvenProj (LargeEvenSpGroup K 3))
     (hZ : ¬ 3 ∣ Nat.card (Subgroup.center X)) :
     ∃ A : Subgroup X, IsElemAbelian 3 A ∧ Nat.card A = 3 ^ 3 := by
@@ -120,7 +120,7 @@ private theorem exists_elemAbelian_of_equiv_sp_proj {X K : Type} [Group X] [Fini
       (Subgroup.center X) hZ hEcomap
   exact ⟨A, hA, hAcard.trans (hcard.trans hEcard)⟩
 
-private theorem card_map_eq_of_center_coprime [Fact (Nat.Prime 3)]
+private theorem card_map_eq_of_center_coprime
     {H R : Type} [Group H] [Finite H] [Group R] {π : H →* R} {B : Subgroup H}
     (hπker : π.ker = Subgroup.center H) (hZ : ¬ 3 ∣ Nat.card (Subgroup.center H))
     (hB : IsElemAbelian 3 B) : Nat.card (B.map π) = Nat.card B := by

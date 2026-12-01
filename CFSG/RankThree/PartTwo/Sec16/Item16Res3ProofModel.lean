@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.KGFact12614U35a
 public import CFSG.RankThree.PartTwo.Sec4.Item47CasesEven
 import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofLA7
 import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -22,14 +23,14 @@ abbrev PU5 : Type := unitaryPSU hF 3
 
 @[expose] def fe (a b : ZMod 5) : F25 := (a, b)
 
-noncomputable def gfEquiv [Fact (Nat.Prime 5)] : GaloisField 5 (2 * 1) ≃+* F25 :=
+noncomputable def gfEquiv : GaloisField 5 (2 * 1) ≃+* F25 :=
   letI := Fintype.ofFinite (GaloisField 5 (2 * 1))
   FiniteField.ringEquivOfCardEq (by
     rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card,
       GaloisField.card 5 (2 * 1) (by norm_num), F25.card]
     norm_num)
 
-noncomputable def equivPU [Fact (Nat.Prime 5)] : ↥(projSU 3 5 1) ≃* PU5 :=
+noncomputable def equivPU : ↥(projSU 3 5 1) ≃* PU5 :=
   (Sec4.projSUEquivStatedProj 3 5 1).trans
     ((CFSG.Adapters.RankTwoModelTransports.statedProjCongr
       (CFSG.Adapters.RankTwoModelTransports.glCongr (ι := Fin 3) gfEquiv)

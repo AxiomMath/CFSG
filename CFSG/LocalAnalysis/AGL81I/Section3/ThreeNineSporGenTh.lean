@@ -319,8 +319,7 @@ theorem map_centGen_le (φ : K ≃* K') (A : Subgroup K) :
   have hg' : g ∈ Subgroup.centralizer ({a} : Set K) := hg
   show _ ∈ Subgroup.centralizer _
   rw [Subgroup.mem_centralizer_singleton_iff] at hg' ⊢
-  simp only [MulEquiv.coe_toMonoidHom]
-  rw [← map_mul, ← map_mul, hg']
+  simpa only [MulEquiv.coe_toMonoidHom] using hg'.map φ.toMonoidHom
 
 omit [Finite K] [Finite K'] in
 theorem centGen_eq_top_of_map {A : Subgroup K} (φ : K ≃* K') (h : centGen A = ⊤) :
@@ -651,14 +650,21 @@ section Concrete
 open CFSG.SectionRank CFSG.SectionRank.Native CFSG.RankThree.Asc83Table.Native CFSG.RankThree.Asc83Table
   CFSG.Blueprint CFSG.SectionRank.LocalWitness
 
+/-- `IsSimpleGroup (Carrier .Th)`, from the simplicity of the Thompson group.  The linter
+`linter.concreteInstances` requires a simplicity assumption on a concrete type to be a global
+instance rather than a hypothesis, so it is recorded here and the theorem below no longer assumes
+it.  (`Finite (Carrier .Th)` is already synthesizable from the global instance of `Finite Th`.) -/
+instance ThreeNineSporGenTh_isSimpleGroup_carrierTh : IsSimpleGroup (NativeSporadic.Carrier .Th) :=
+  CFSG.Milestones.fam_th_simplicity
+
 theorem centGen_Th_five_of_check
     (hC : seedCertCheck (ops2 248) NativeSporadic.ThSeed1 NativeSporadic.ThSeed2 thLineCert = true)
-    [Finite (NativeSporadic.Carrier .Th)] [IsSimpleGroup (NativeSporadic.Carrier .Th)]
     (hcard : ¬ 5 ^ 4 ∣ Nat.card (NativeSporadic.Carrier .Th))
     (A : Subgroup (NativeSporadic.Carrier .Th))
     (hA : IsElemAbelian 5 A) (hAc : Nat.card A = 25) : centGen A = ⊤ := by
-  have : Finite NativeSporadic.Th := ‹Finite (NativeSporadic.Carrier .Th)›
-  have : IsSimpleGroup NativeSporadic.Th := ‹IsSimpleGroup (NativeSporadic.Carrier .Th)›
+  have : Finite NativeSporadic.Th := inferInstance
+  have : IsSimpleGroup NativeSporadic.Th :=
+    inferInstanceAs (IsSimpleGroup (NativeSporadic.Carrier .Th))
   unfold seedCertCheck at hC
   simp only [Bool.and_eq_true] at hC
   obtain ⟨⟨hM, hAeq⟩, hBeq⟩ := hC

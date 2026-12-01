@@ -28,7 +28,7 @@ theorem pCore_two_eq_bot (ρ : Representation (ZMod 2) G V) (hρ : Function.Inje
         have := (CFSG.pCore_normal (p := 2) (G := G)).conj_mem n hn g⁻¹
         simpa using this
       have h1 : ρ n (ρ g v) = ρ g (ρ (g⁻¹ * n * g) v) := by
-        rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+        rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
         congr 2
         group
       rw [h1, hv _ hn']⟩

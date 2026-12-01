@@ -198,8 +198,8 @@ theorem pCoreOf_le_pCoreOf_of_d4 {X K1 : Subgroup G} (hKX : K1 ≤ X)
       Subgroup.centralizer ({e' (ψ ⟨z, hzX⟩)} : Set ↥trialityGroup8) := by
     rintro _ ⟨x, -, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have hx : (⟨z, hzX⟩ : ↥X) * x = x * ⟨z, hzX⟩ := Subtype.ext (hXz x x.2).symm
-    rw [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,← map_mul, ← map_mul, ← map_mul, ← map_mul, hx]
+    have hx : Commute (⟨z, hzX⟩ : ↥X) x := Subtype.ext (hXz x x.2).symm
+    exact (Commute.map hx (e'.toMonoidHom.comp ψ)).symm
   have hfin := S1421QA27.finite_trialityGroup8
   have hle1 := Subgroup.card_le_of_le hcent
   have hX : Nat.card X = 258048 := by

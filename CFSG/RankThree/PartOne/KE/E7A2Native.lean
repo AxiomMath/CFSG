@@ -68,7 +68,7 @@ theorem list_prod_weylElt_rootVec_of_isRoot {τ : Tag} (ω : List (Fin τ.rank))
         reflect τ i ((coxeterSystem τ).wordProd ω • β) := by
       rw [CoxeterSystem.wordProd_cons, mul_smul]
       exact simple_smul i _
-    rw [e, List.map_cons, List.prod_cons, Units.val_mul, Module.End.mul_apply, h, map_smul,
+    rw [e, List.map_cons, List.prod_cons, Units.val_mul, mul_apply_eq_comp, h, map_smul,
       weylElt_rootVec i 1 (IsRoot.smul hβ _), smul_smul]
 
 theorem canonicalRep_rootVec_of_isRoot {τ : Tag} (w : WeylGroup τ) {β : Fin τ.rank → ℤ}
@@ -336,9 +336,9 @@ theorem a2Rep_injective : Function.Injective (a2Rep K) := by
     have hn' : canonicalRep (coxeterSystem Tag.E7) K w = b⁻¹ * (g : ModGL Tag.E7 K) * v⁻¹ := by
       rw [← hgbv]
       group
-    rw [hn', Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+    rw [hn', Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       hfix _ (mem_a2Module_of_mem (inv_mem hvS) (a2Vec_mem j)), Units.val_mul,
-      Module.End.mul_apply]
+      mul_apply_eq_comp]
   have hprec : ∀ j j', a2Weight j' = w • a2Weight j → ¬j < j' := by
     intro j j' hj' hlt
     obtain ⟨ε, hε, hne⟩ := canonicalRep_rootVec_of_isRoot (K := K) w (isRoot_a2Weight j)

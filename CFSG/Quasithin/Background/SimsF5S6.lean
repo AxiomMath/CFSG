@@ -65,7 +65,7 @@ theorem isCoxeterA_s6Gen : CFSG.Permutation.SymmetricCoxeter.IsCoxeterA 5 s6Gen 
     exact s6Mat_comm ⟨i, by omega⟩ ⟨j, hj⟩ hij
 
 theorem s6_mem_DDot_iff {g : GL6} : g ∈ DDot ↔ g ∈ GDot ∧ g * fDot = fDot * g := by
-  rw [DDot, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+  rw [DDot, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 @[expose] def s6W : Fin 5 → V6 :=
   ![![0, 0, 0, 1, 1, 0], ![0, 0, 1, 0, 2, 0], ![0, 0, 0, 2, 1, 0], ![1, 1, 1, 2, 1, 0],

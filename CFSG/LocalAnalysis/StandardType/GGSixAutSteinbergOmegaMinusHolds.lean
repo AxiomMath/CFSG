@@ -48,7 +48,7 @@ theorem upper_mul_lower_pow_three [CharP K 2] :
 theorem spinAction_ordThreeMinus_vec {i j : Fin (n - 1)} (hij : i ≠ j) (s t : Bool) :
     spinAction (quadMinus n K b c) (ordThreeMinus hij s t) ((minusFrame n b c).vec i (!s)) =
       (minusFrame n b c).vec i (!s) - (minusFrame n b c).vec j (!t) := by
-  rw [ordThreeMinus_eq, map_mul, LinearEquiv.mul_apply]
+  rw [ordThreeMinus_eq, map_mul, mul_apply_eq_comp]
   have h1 : spinAction (quadMinus n K b c) ((minusFrame n b c).longRoot hij (!s) t (.ofAdd (-1)))
       ((minusFrame n b c).vec i (!s)) = (minusFrame n b c).vec i (!s) :=
     (minusFrame n b c).spinAction_longRoot_vec_left hij (!s) t (-1)
@@ -76,7 +76,7 @@ theorem orderOf_ordThreeMinus [CharP K 2] {i j : Fin (n - 1)} (hij : i ≠ j) (s
 theorem spinAction_ordThreeMinus_z {i j : Fin (n - 1)} (hij : i ≠ j) (s t : Bool) :
     spinAction (quadMinus n K b c) (ordThreeMinus hij s t) (minusFrame n b c).z =
       (minusFrame n b c).z := by
-  rw [ordThreeMinus_eq, map_mul, LinearEquiv.mul_apply,
+  rw [ordThreeMinus_eq, map_mul, mul_apply_eq_comp,
     (minusFrame n b c).spinAction_longRoot_z, (minusFrame n b c).spinAction_longRoot_z]
 
 end Spin

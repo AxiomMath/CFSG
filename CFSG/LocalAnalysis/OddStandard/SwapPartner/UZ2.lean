@@ -97,7 +97,7 @@ theorem exists_sylow_eight_swaps :
     change x ∈ centralizer ({ρ₄'} : Set (Perm (Fin 8)))
     rw [mem_centralizer_singleton_iff]
     simp only [k, Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-    rcases hx with rfl | rfl | rfl | rfl <;> decide
+    rcases hx with rfl | rfl | rfl | rfl <;> exact (commute_iff_eq _ _).2 (by decide)
   have hBpg : IsPGroup 2 B := by
     have hcomm : k.Pairwise Commute := by
       intro x hx y hy _

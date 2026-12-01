@@ -103,7 +103,7 @@ theorem false_of_spinOddThree (h412 : Harris82Lemma412Three) (h4 : Harris82FourG
     exact mem_map_of_mem Lh.subtype (mem_of_map_center_eq_zpowers hc₁))
   have huzz : u * z ∈ centralizer ({z} : Set G) := mul_mem huz hzH
   have huzu : u * z ∈ centralizer ({u} : Set G) := by
-    rw [mem_centralizer_singleton_iff, mul_assoc, ← hcomm, ← mul_assoc]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, mul_assoc, ← hcomm, ← mul_assoc]
   have huz2 : orderOf (u * z) = 2 := F3.orderOf_mul_of_commute hu hz hcomm hzu
   have huzJ₂ : u * z ∈ 𝒥₂ := hmem₂ (u * z) huzz huzu (by
     have hprod : (QuotientGroup.mk ⟨u * z, huzz⟩ : MBar z) =

@@ -23,7 +23,9 @@ theorem mQuot_le_of_card_le {D D₁ : Subgroup G} {n : ℕ} (hle : D₁ ≤ D)
     exact Nat.le_of_mul_le_mul_right h3 Nat.card_pos
   have h0 : 0 < D₁.relIndex D := Nat.pos_of_ne_zero (E3.relIndex_ne_zero' D D₁)
   unfold E3.mQuot
-  have hd : 2 ^ padicValNat 2 (D₁.relIndex D) ∣ D₁.relIndex D := pow_padicValNat_dvd
+  have hd : 2 ^ padicValNat 2 (D₁.relIndex D) ∣ D₁.relIndex D := by
+    rw [Nat.padicValNat_def]
+    exact pow_multiplicity_dvd ..
   have hle2 : 2 ^ padicValNat 2 (D₁.relIndex D) ≤ 2 ^ n := (Nat.le_of_dvd h0 hd).trans h2
   exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).mp hle2
 

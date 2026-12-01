@@ -31,7 +31,7 @@ theorem exists_eq_dihTv_of_rank_eq_one {M : Matrix (Fin n) (Fin n) K} (h : (M - 
   have hfin : Module.finrank K (LinearMap.range N.mulVecLin) = 1 := h
   obtain ⟨v, hv⟩ : ∃ v : LinearMap.range N.mulVecLin, v ≠ 0 :=
     Module.finrank_pos_iff_exists_ne_zero.mp (by rw [hfin]; exact Nat.one_pos)
-  have hspan := (finrank_eq_one_iff_of_nonzero' v hv).mp hfin
+  have hspan := (finrank_eq_one_iff_of_ne_zero' v hv).mp hfin
   set p : Fin n → K := (v : Fin n → K) with hpdef
   have hp : p ≠ 0 := by
     intro h0

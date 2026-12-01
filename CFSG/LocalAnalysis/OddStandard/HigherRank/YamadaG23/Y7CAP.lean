@@ -38,7 +38,7 @@ theorem y7c_inv_fixed_nontriv {R : Subgroup Γ} (hR : IsPGroup 2 ↥R) (hR1 : R 
   classical
   let f : Function.End ↥R := fun x => ⟨t * (x : Γ) * t⁻¹, hn x x.2⟩
   have ht2 : t * t = 1 := by simpa [pow_two] using ht
-  have hf2 : f ^ 2 = 1 := by
+  have hf2 : f^[2] = id := by
     funext x
     apply Subtype.ext
     show t * (t * (x : Γ) * t⁻¹) * t⁻¹ = (x : Γ)

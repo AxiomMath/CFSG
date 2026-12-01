@@ -93,7 +93,7 @@ private theorem endo_add_apply (g : StatedSp n K) (w : Fin n ⊕ Fin n → K) :
       natRep (StatedSp n K) g (natRep (StatedSp n K) g w)
         + natRep (StatedSp n K) g w + w := by
   change (spEnd g * spEnd g + spEnd g + 1) w = spEnd g (spEnd g w) + spEnd g w + w
-  rw [LinearMap.add_apply, LinearMap.add_apply, Module.End.mul_apply, Module.End.one_apply]
+  rw [LinearMap.add_apply, LinearMap.add_apply, mul_apply_eq_comp, one_apply_eq_self]
 
 omit [Finite K] in
 private theorem tor_proj_natRep (hζo : IsPrimitiveRoot ζ 3) (f : Fin F.s → ZMod 3)

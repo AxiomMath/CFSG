@@ -173,8 +173,14 @@ theorem wcOn_five_of_sym12_sub {K J A G : Type} [Group K] [Finite K] [Group J] [
   have h4 := (map_eq_one_iff e₂.toMonoidHom e₂.injective).1 h3'
   exact (map_eq_one_iff e₁.toMonoidHom e₁.injective).1 h4
 
-theorem wcOn_Fi22_three_aux
-    [Finite CFSG.Blueprint.NativeSporadic.Fi22] : WCOn 3 CFSG.Blueprint.NativeSporadic.Fi22 := by
+/-- `Finite (Carrier .Fi22)`, obtained from the global instance of `Finite Fi22`.  The linter
+`linter.concreteInstances` requires a finiteness assumption on a concrete type to be a global
+instance rather than a hypothesis, so the instance is recorded here and the results below no
+longer assume it. -/
+instance finite_carrier_Fi22 : Finite (Carrier .Fi22) :=
+  inferInstanceAs (Finite CFSG.Blueprint.NativeSporadic.Fi22)
+
+theorem wcOn_Fi22_three_aux : WCOn 3 CFSG.Blueprint.NativeSporadic.Fi22 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hN : Nat.card CFSG.Blueprint.NativeSporadic.Fi22 = 64561751654400 :=
     CFSG.Sporadic.Fi22.card_Fi22
@@ -184,8 +190,7 @@ theorem wcOn_Fi22_three_aux
   exact wcOn_of_sylowModuleData (X := CFSG.Blueprint.NativeSporadic.Fi22) sylowData_Fi22
     (by rw [hf]; norm_num)
 
-theorem wcOn_Fi22_three
-    [Finite (Carrier .Fi22)] : WCOn 3 (Carrier .Fi22) :=
+theorem wcOn_Fi22_three : WCOn 3 (Carrier .Fi22) :=
   wcOn_Fi22_three_aux
 
 theorem wcOn_Fi22_five_of_equiv
@@ -199,14 +204,11 @@ theorem wcOn_Fi22_five_of_equiv
   · have := CFSG.AGLEmbedding.kFactFi22Orbits K ⟨e⟩ P O hO hinv
     simpa using this
 
-theorem wcOn_Fi22_five
-    [Finite (Carrier .Fi22)] : WCOn 5 (Carrier .Fi22) := by
+theorem wcOn_Fi22_five : WCOn 5 (Carrier .Fi22) := by
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.Fi22.nonempty_mulEquiv
   exact wcOn_Fi22_five_of_equiv e CFSG.Sporadic.Fi22.card_Fi22
 
-theorem wcSporadicAt_Fi22
-    [Finite (Carrier .Fi22)] :
-    WCSporadicAt .Fi22 := by
+theorem wcSporadicAt_Fi22 : WCSporadicAt .Fi22 := by
   refine wcSporadicAt_of_card .Fi22 (N := 64561751654400) CFSG.Sporadic.Fi22.card_Fi22 ?_
   intro q hq hq2 hdvd
   have hpf : Nat.primeFactors 64561751654400 = {2, 3, 5, 7, 11, 13} := by
@@ -219,8 +221,14 @@ theorem wcSporadicAt_Fi22
   · exact wcOn_Fi22_five
   all_goals (exfalso; norm_num at hdvd)
 
-theorem wcOn_Fi23_three_aux
-    [Finite CFSG.Blueprint.NativeSporadic.Fi23] : WCOn 3 CFSG.Blueprint.NativeSporadic.Fi23 := by
+/-- `Finite (Carrier .Fi23)`, obtained from the global instance of `Finite Fi23`.  The linter
+`linter.concreteInstances` requires a finiteness assumption on a concrete type to be a global
+instance rather than a hypothesis, so the instance is recorded here and the results below no
+longer assume it. -/
+instance finite_carrier_Fi23 : Finite (Carrier .Fi23) :=
+  inferInstanceAs (Finite CFSG.Blueprint.NativeSporadic.Fi23)
+
+theorem wcOn_Fi23_three_aux : WCOn 3 CFSG.Blueprint.NativeSporadic.Fi23 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   open CFSG.HardMathSupport.Foote.E27.Fi23 in
   have hz : ⁅q 0, q 1⁆ = zq := by
@@ -235,8 +243,7 @@ theorem wcOn_Fi23_three_aux
       (q_pow 0) (q_pow 1) (by rw [hz]; exact zq_ne_one) (by rw [hz]; exact (comm_zq 0).symm)
       (by rw [hz]; exact (comm_zq 1).symm))
 
-theorem wcOn_Fi23_five_aux
-    [Finite CFSG.Blueprint.NativeSporadic.Fi23] : WCOn 5 CFSG.Blueprint.NativeSporadic.Fi23 := by
+theorem wcOn_Fi23_five_aux : WCOn 5 CFSG.Blueprint.NativeSporadic.Fi23 := by
   obtain ⟨ψ, hψ⟩ := CFSG.Sporadic.Fi23.exists_hom_s12
   have hψ2 : ψ sigmaTwo = CFSG.Sporadic.Fi23.sEl 0 * CFSG.Sporadic.Fi23.sEl 2 := by
     rw [sigmaTwo, map_mul, hψ 0 (by norm_num), hψ 2 (by norm_num)]
@@ -246,8 +253,7 @@ theorem wcOn_Fi23_five_aux
   exact wcOn_five_of_sym12 ψ hne CFSG.Sporadic.Fi23.fi23EquivJ.symm
     (by rw [CFSG.Sporadic.Fi23.card_Fi23]; norm_num)
 
-theorem wcSporadicAt_Fi23
-    [Finite (Carrier .Fi23)] : WCSporadicAt .Fi23 := by
+theorem wcSporadicAt_Fi23 : WCSporadicAt .Fi23 := by
   refine wcSporadicAt_of_card .Fi23 (N := 4089470473293004800) CFSG.Sporadic.Fi23.card_Fi23 ?_
   intro q hq hq2 hdvd
   have hpf : Nat.primeFactors 4089470473293004800 = {2, 3, 5, 7, 11, 13, 17, 23} := by
@@ -260,8 +266,14 @@ theorem wcSporadicAt_Fi23
   · exact wcOn_Fi23_five_aux
   all_goals (exfalso; norm_num at hdvd)
 
-theorem wcOn_Fi24_three_aux
-    [Finite CFSG.Blueprint.NativeSporadic.Fi24prime] :
+/-- `Finite (Carrier .Fi24Prime)`, obtained from the global instance of `Finite Fi24prime`.  The linter
+`linter.concreteInstances` requires a finiteness assumption on a concrete type to be a global
+instance rather than a hypothesis, so the instance is recorded here and the results below no
+longer assume it. -/
+instance finite_carrier_Fi24Prime : Finite (Carrier .Fi24Prime) :=
+  inferInstanceAs (Finite CFSG.Blueprint.NativeSporadic.Fi24prime)
+
+theorem wcOn_Fi24_three_aux :
     WCOn 3 CFSG.Blueprint.NativeSporadic.Fi24prime := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hN : Nat.card CFSG.Blueprint.NativeSporadic.Fi24prime = 1255205709190661721292800 :=
@@ -272,8 +284,7 @@ theorem wcOn_Fi24_three_aux
   exact wcOn_of_sylowModuleCover (X := CFSG.Blueprint.NativeSporadic.Fi24prime) sylowCover_Fi24
     (by rw [hf]; norm_num)
 
-theorem wcOn_Fi24_five_aux
-    [Finite CFSG.Blueprint.NativeSporadic.Fi24prime] :
+theorem wcOn_Fi24_five_aux :
     WCOn 5 CFSG.Blueprint.NativeSporadic.Fi24prime := by
   obtain ⟨ψ, hψ⟩ := CFSG.Sporadic.Fi23.exists_hom_s12
   have hψ2 : ψ sigmaTwo = CFSG.Sporadic.Fi23.sEl 0 * CFSG.Sporadic.Fi23.sEl 2 := by
@@ -291,14 +302,12 @@ theorem wcOn_Fi24_five_aux
   · exact CFSG.Sporadic.Fi24.fi23Equiv.symm
   · exact CFSG.Sporadic.Fi24.fi24EquivJ.symm
 
-theorem wcOn_Fi24_seven_aux
-    [Finite CFSG.Blueprint.NativeSporadic.Fi24prime] :
+theorem wcOn_Fi24_seven_aux :
     WCOn 7 CFSG.Blueprint.NativeSporadic.Fi24prime := by
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   exact WCOn.of_hasNoncommPair CFSG.RankThree.PartOne.CTP.hasNoncommPair_Fi24_seven
 
-theorem wcSporadicAt_Fi24Prime
-    [Finite (Carrier .Fi24Prime)] : WCSporadicAt .Fi24Prime := by
+theorem wcSporadicAt_Fi24Prime : WCSporadicAt .Fi24Prime := by
   refine wcSporadicAt_of_card .Fi24Prime (N := 1255205709190661721292800)
     CFSG.Sporadic.Fi24.card_Fi24prime ?_
   intro q hq hq2 hdvd

@@ -49,7 +49,7 @@ theorem holds_of_rootGroupData [Finite G] [Finite W] [Finite ι] [FiniteDimensio
   set n : W → G := fun w => (nW w : G) with hn
   have hsub : ∀ (x : G) i j, b.repr ((ρ x - 1) (b j)) i = b.repr (ρ x (b j) - b j) i := by
     intro x i j
-    rw [LinearMap.sub_apply, Module.End.one_apply]
+    rw [LinearMap.sub_apply, one_apply_eq_self]
   have hentry : ∀ α, ∀ x ∈ D.X α, ∀ v : E, ∀ i j, b.repr ((ρ x - 1) (b j)) i ≠ 0 →
       ∃ k : ℕ, 1 ≤ k ∧ ⟪wt i, v⟫ = ⟪wt j, v⟫ + k * ⟪rootE α, v⟫ := by
     intro α x hx v i j hij

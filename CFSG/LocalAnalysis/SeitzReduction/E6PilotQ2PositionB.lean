@@ -182,7 +182,8 @@ theorem exists_le_centralizer_mulEquiv_of_conj_eq_mul_E6_two {G : Type} [Group G
     rw [hΛeq]
     rintro _ ⟨a, ha, rfl⟩
     refine mem_inf.2 ⟨hφr ▸ ⟨a, rfl⟩, ?_⟩
-    rw [mem_centralizer_singleton_iff, hydef, ← map_mul, ← map_mul, hW₁y a ha]
+    rw [mem_centralizer_singleton_iff, hydef]
+    exact ((commute_iff_eq a (e6Rep K 0)).2 (hW₁y a ha)).map φ
   have hU₀L' : U₀ ≤ φ'₀.range := hφ'₀r ▸ hU₀Λ.trans (hΛL'.trans inf_le_right)
   set W := U₀.comap φ'₀ with hWdef
   have hWcard : Nat.card W = Nat.card (UC : Subgroup (adjointGroup .E6 K)) := by

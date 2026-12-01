@@ -87,7 +87,7 @@ theorem autHom_eq_one_of_irred (hp : p.Prime) (hp2 : p ≠ 2) (hr : 3 ≤ r)
   let fl : ↥B →* (𝕍 ≃ₗ[K] 𝕍) := MonoidHom.mk' fl0 fun y z => by
     refine isometry_unique hr hirr (α := αB (y * z)) (hgood (y * z)).iso (f' := fl0 y * fl0 z)
       (fun v => ?_) (hconj (y * z)) ?_
-    · rw [LinearEquiv.mul_apply, (hgood y).iso, (hgood z).iso]
+    · rw [mul_apply_eq_comp, (hgood y).iso, (hgood z).iso]
     · rw [map_mul]
       exact (hconj y).mul (hconj z)
   have hflgood : ∀ y, GoodIso b c hd (fl y) := fun y => hgood y

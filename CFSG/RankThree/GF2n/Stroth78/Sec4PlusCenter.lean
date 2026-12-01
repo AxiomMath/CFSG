@@ -74,7 +74,7 @@ theorem rhoLin_mul_self_eq_one_of_forall_commSpace (S : Setting z E F) {D : Set 
     { carrier := {g | ∀ u : Additive (QbarOf S), rhoLin S g (c u - u) = c u - u}
       mul_mem' := by
         intro g h hg hh u
-        rw [rhoLin_mul, LinearEquiv.mul_apply, hh u, hg u]
+        rw [rhoLin_mul, mul_apply_eq_comp, hh u, hg u]
       one_mem' := by
         intro u
         simp [rhoLin]
@@ -82,13 +82,13 @@ theorem rhoLin_mul_self_eq_one_of_forall_commSpace (S : Setting z E F) {D : Set 
         intro g hg u
         calc rhoLin S g⁻¹ (c u - u) = rhoLin S g⁻¹ (rhoLin S g (c u - u)) := by rw [hg u]
           _ = c u - u := by
-            rw [← LinearEquiv.mul_apply, ← rhoLin_mul, inv_mul_cancel]
+            rw [← mul_apply_eq_comp, ← rhoLin_mul, inv_mul_cancel]
             simp [rhoLin] }
   have hD : D ⊆ K := by
     intro d hd u
     have hdc : rhoLin S d (c u) = c (rhoLin S d u) := by
       have := congrArg (fun g => rhoLin S g u) (hcomm d hd)
-      simpa [rhoLin_mul, LinearEquiv.mul_apply] using this
+      simpa [rhoLin_mul, mul_apply_eq_comp] using this
     have h2 : c (rhoLin S d u - u) = rhoLin S d u - u := hfix d hd _ (sub_mem_commSpace _ _)
     have h1 : rhoLin S d (c u - u) - (c u - u) = c (rhoLin S d u - u) - (rhoLin S d u - u) := by
       simp only [map_sub, hdc]
@@ -164,7 +164,7 @@ theorem centerIn_Xsub_eq_bot_of_threeFourPlus (S : Setting z E F) {a : G} {w : �
     obtain ⟨x, hx, rfl⟩ := (hclass α₀ hα₀ α').mp hα'
     rw [rhoLin_conj, CFSG.LargeExtraspecial.AS35QCo.commSpace_conj, Submodule.mem_map] at hw
     obtain ⟨y, hy, rfl⟩ := hw
-    rw [LinearEquiv.coe_coe, ← LinearEquiv.mul_apply, hcomm x hx, LinearEquiv.mul_apply,
+    rw [LinearEquiv.coe_coe, ← mul_apply_eq_comp, hcomm x hx, mul_apply_eq_comp,
       hall y hy]
   have hsq : rhoLin S ζ * rhoLin S ζ = 1 :=
     rhoLin_mul_self_eq_one_of_forall_commSpace S (D := Eset S a) hζX

@@ -49,7 +49,7 @@ theorem t6orth_exists_barX_eq_of_blocks {X J : Subgroup G} (hJ : GLAPComponent 3
     (N : ι → Subgroup G) (hNX : ∀ i, N i ≤ X)
     (hNsn : ∀ i, ((N i).subgroupOf X).IsSubnormal)
     (hNq : ∀ i, CFSG.IsQuasisimple (N i))
-    (hk : ∃ k : ℕ, ∀ x ∈ derivedSeries ↥X k, (x : G) ∈ ⨆ i, N i) :
+    (hk : ∃ k : ℕ, ∀ x ∈ Subgroup.derivedSeries ↥X k, (x : G) ∈ ⨆ i, N i) :
     ∃ i, barX 3 X J = barX 3 X (N i) := by
   classical
   set O : Subgroup ↥X := GLAPPrimeCore 3 ↥X with hO
@@ -70,21 +70,21 @@ theorem t6orth_exists_barX_eq_of_blocks {X J : Subgroup G} (hJ : GLAPComponent 3
       exact ⟨hp.commutator_eq_top, hs⟩
   have hperf : ⁅barX 3 X J, barX 3 X J⁆ = barX 3 X J :=
     Subgroup.isPerfect_iff.1 (Group.isPerfect_def.2 hLcomp.2.2.1)
-  have hder : ∀ m : ℕ, barX 3 X J ≤ derivedSeries (↥X ⧸ O) m := by
+  have hder : ∀ m : ℕ, barX 3 X J ≤ Subgroup.derivedSeries (↥X ⧸ O) m := by
     intro m
     induction m with
     | zero => exact le_top
     | succ m ih =>
-      rw [derivedSeries_succ]
+      rw [Subgroup.derivedSeries_succ]
       calc barX 3 X J = ⁅barX 3 X J, barX 3 X J⁆ := hperf.symm
         _ ≤ _ := Subgroup.commutator_mono ih ih
   obtain ⟨k, hk⟩ := hk
-  have hk' : derivedSeries ↥X k ≤ ⨆ i, (N i).subgroupOf X := by
+  have hk' : Subgroup.derivedSeries ↥X k ≤ ⨆ i, (N i).subgroupOf X := by
     rw [← subgroupOf_iSup_eq N hNX]
     exact fun x hx => hk x hx
   have hLM : barX 3 X J ≤ ⨆ i, barX 3 X (N i) := by
     refine (hder k).trans ?_
-    rw [← map_derivedSeries_eq hπs k]
+    rw [← Subgroup.map_derivedSeries_eq hπs k]
     refine (Subgroup.map_mono hk').trans ?_
     rw [Subgroup.map_iSup]
     exact le_rfl
@@ -94,7 +94,7 @@ theorem t6orth_exists_inner_of_blocks {X J : Subgroup G} (hJ : GLAPComponent 3 X
     (N : ι → Subgroup G) (hNX : ∀ i, N i ≤ X)
     (hNsn : ∀ i, ((N i).subgroupOf X).IsSubnormal)
     (hNq : ∀ i, CFSG.IsQuasisimple (N i))
-    (hk : ∃ k : ℕ, ∀ x ∈ derivedSeries ↥X k, (x : G) ∈ ⨆ i, N i)
+    (hk : ∃ k : ℕ, ∀ x ∈ Subgroup.derivedSeries ↥X k, (x : G) ∈ ⨆ i, N i)
     {b : G} (hbX : b ∈ X)
     (hb : ∀ i, barX 3 X (N i) = barX 3 X J →
       ∃ n ∈ N i, ∃ c ∈ X, (∀ m ∈ N i, c * m = m * c) ∧ b = n * c) :
@@ -174,7 +174,7 @@ theorem t6orth_s1431_false_of_lift_blocks_sn (π : Xs →* T) (hπ : Function.Su
       (∀ i, N i ≤ Subgroup.centralizer ({a} : Set Xs)) ∧
       (∀ i, ((N i).subgroupOf (Subgroup.centralizer ({a} : Set Xs))).IsSubnormal) ∧
       (∀ i, CFSG.IsQuasisimple (N i)) ∧
-      (∃ k : ℕ, ∀ g ∈ derivedSeries ↥(Subgroup.centralizer ({a} : Set Xs)) k,
+      (∃ k : ℕ, ∀ g ∈ Subgroup.derivedSeries ↥(Subgroup.centralizer ({a} : Set Xs)) k,
         (g : Xs) ∈ ⨆ i, N i) ∧
       (∀ i, IsTypeL2 q (N i) → ∀ b ∈ Subgroup.centralizer ({a} : Set Xs), b ^ 3 = 1 →
         ∃ s ∈ N i, ∀ m ∈ N i, b * m * b⁻¹ = s * m * s⁻¹)) : False := by
@@ -244,10 +244,10 @@ theorem t6orth_s1431_false_of_lift_blocks_sn (π : Xs →* T) (hπ : Function.Su
     have hle' : N i ≤ Subgroup.centralizer (N i : Set Xs) := fun g hg =>
       (Subgroup.mem_centralizer_iff).2 fun h hh => (Subgroup.mem_center_iff.mp (hker (hle hg)) h)
     exact not_le_centralizer_of_isQuasisimple (isQuasisimple_open (hNq i)) hle'
-  have hk' : ∃ k : ℕ, ∀ g ∈ derivedSeries ↥X k, (g : T) ∈ ⨆ i, N' i := by
+  have hk' : ∃ k : ℕ, ∀ g ∈ Subgroup.derivedSeries ↥X k, (g : T) ∈ ⨆ i, N' i := by
     obtain ⟨k, hk⟩ := hk
     refine ⟨k, fun g hg => ?_⟩
-    rw [← map_derivedSeries_eq hπ's k] at hg
+    rw [← Subgroup.map_derivedSeries_eq hπ's k] at hg
     obtain ⟨g0, hg0, rfl⟩ := hg
     have hmem := hk g0 hg0
     have h2 : π (g0 : Xs) ∈ (⨆ i, N i).map π := ⟨_, hmem, rfl⟩

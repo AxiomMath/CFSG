@@ -23,37 +23,37 @@ open scoped commutatorElement
 section KGFacts
 
 theorem Y_le_of_incl {j jj : ℕ} (hj : j < 13) (hjj : jj < 13)
-    (h : jj ∈ CFSG.Quasithin.S151S9T.m24Incl[j]!) : kgCtx.Y j ≤ kgCtx.Y jj :=
+    (h : jj ∈ CFSG.Quasithin.S151S9T.m24Incl[j]!) : (kgCtx m24Lat_of_cert).Y j ≤ (kgCtx m24Lat_of_cert).Y jj :=
   (m24_Y_le_iff hj hjj).mpr h
 
 theorem not_Y_le_of_incl {j jj : ℕ} (hj : j < 13) (hjj : jj < 13)
-    (h : jj ∉ CFSG.Quasithin.S151S9T.m24Incl[j]!) : ¬ kgCtx.Y j ≤ kgCtx.Y jj :=
+    (h : jj ∉ CFSG.Quasithin.S151S9T.m24Incl[j]!) : ¬ (kgCtx m24Lat_of_cert).Y j ≤ (kgCtx m24Lat_of_cert).Y jj :=
   fun hle => h ((m24_Y_le_iff hj hjj).mp hle)
 
-theorem x_facts : elt xw ∈ kgCtx.Y 7 ∧ elt (xw ++ xw ++ xw) = 1 ∧ elt xw ≠ 1 :=
+theorem x_facts : elt xw ∈ (kgCtx m24Lat_of_cert).Y 7 ∧ elt (xw ++ xw ++ xw) = 1 ∧ elt xw ≠ 1 :=
   Certificates.certificate7249.1
 
 theorem alpha_facts :
-    elt (invW y3w ++ xw ++ y3w) ∉ kgCtx.Y 2 ∧ elt ([0] ++ xw ++ [0]) ∉ kgCtx.Y 2 :=
+    elt (invW y3w ++ xw ++ y3w) ∉ (kgCtx m24Lat_of_cert).Y 2 ∧ elt ([0] ++ xw ++ [0]) ∉ (kgCtx m24Lat_of_cert).Y 2 :=
   Certificates.certificate7249.2.1
 
-theorem k_facts : elt k1w ∈ kgCtx.Y 2 ∧ elt k2w ∈ kgCtx.Y 2 ∧
+theorem k_facts : elt k1w ∈ (kgCtx m24Lat_of_cert).Y 2 ∧ elt k2w ∈ (kgCtx m24Lat_of_cert).Y 2 ∧
     elt k1w = elt (commW (kWord c1v) (kWord c1u)) ∧
     elt k2w = elt (commW (kWord c2v) (kWord c2u)) ∧
-    elt (w6w ++ invW (kWord kw6)) ∈ kgCtx.S :=
+    elt (w6w ++ invW (kWord kw6)) ∈ (kgCtx m24Lat_of_cert).S :=
   Certificates.certificate7249.2.2.1
 
-theorem q_facts : ∃ Q : Subgroup Γ, Nat.card Q = 64 ∧ Q ≤ kgCtx.Y 2 ∧
-    kgCtx.Y 2 ≤ Subgroup.normalizer (Q : Set Γ) ∧
+theorem q_facts : ∃ Q : Subgroup Γ, Nat.card Q = 64 ∧ Q ≤ (kgCtx m24Lat_of_cert).Y 2 ∧
+    (kgCtx m24Lat_of_cert).Y 2 ≤ Subgroup.normalizer (Q : Set Γ) ∧
     ∀ g ∈ Q, g = 1 ∨ (elt vw * g ≠ g * elt vw ∧ elt ww * g ≠ g * elt ww) :=
   Certificates.certificate7249.2.2.2.1
 
-theorem vw_facts : elt vw ∈ kgCtx.Y 2 ∧ elt ww ∈ kgCtx.Y 2 ∧
+theorem vw_facts : elt vw ∈ (kgCtx m24Lat_of_cert).Y 2 ∧ elt ww ∈ (kgCtx m24Lat_of_cert).Y 2 ∧
     elt (vw ++ vw ++ vw ++ vw ++ vw ++ vw ++ vw) = 1 ∧ elt vw ≠ 1 ∧
     elt (ww ++ ww ++ ww) = 1 ∧ elt ww ≠ 1 :=
   Certificates.certificate7249.2.2.2.2.1
 
-theorem gens_facts : kgCtx.gens 3 = [elt y3w] ∧ kgCtx.gens 6 = [elt w6w] :=
+theorem gens_facts : (kgCtx m24Lat_of_cert).gens 3 = [elt y3w] ∧ (kgCtx m24Lat_of_cert).gens 6 = [elt w6w] :=
   Certificates.certificate7249.2.2.2.2.2
 
 end KGFacts
@@ -62,7 +62,7 @@ variable {X : Type} [Group X]
 
 theorem Y_le_Y2
     {j : ℕ}
-    (hj : j ∈ [2, 7, 10, 12]) : kgCtx.Y j ≤ kgCtx.Y 2 := by
+    (hj : j ∈ [2, 7, 10, 12]) : (kgCtx m24Lat_of_cert).Y j ≤ (kgCtx m24Lat_of_cert).Y 2 := by
   simp only [List.mem_cons, List.mem_nil_iff, or_false] at hj
   rcases hj with rfl | rfl | rfl | rfl
   · exact le_rfl
@@ -72,28 +72,28 @@ theorem Y_le_Y2
 
 theorem mem_of_Y7_le
     {j : ℕ} (hj : j ≤ 13)
-    (h : kgCtx.Y 7 ≤ memberOrTop 13 kgCtx.Y j) :
+    (h : (kgCtx m24Lat_of_cert).Y 7 ≤ memberOrTop 13 (kgCtx m24Lat_of_cert).Y j) :
     j = 2 ∨ j = 3 ∨ j = 7 ∨ j = 10 ∨ j = 12 ∨ j = 13 := by
   interval_cases j <;> first
     | omega
-    | (exfalso; rw [member_lt (by norm_num)] at h
+    | (exfalso; rw [member_lt m24Lat_of_cert (by norm_num)] at h
        exact not_Y_le_of_incl (by norm_num) (by norm_num) (by decide) h)
 
 theorem not_Y9_le
     {j : ℕ}
-    (hj : j ∈ [2, 7, 10, 12]) (h : kgCtx.Y 9 ≤ memberOrTop 13 kgCtx.Y j) : False := by
+    (hj : j ∈ [2, 7, 10, 12]) (h : (kgCtx m24Lat_of_cert).Y 9 ≤ memberOrTop 13 (kgCtx m24Lat_of_cert).Y j) : False := by
   have h9 : ∀ j ∈ [2, 7, 10, 12], j ∉ CFSG.Quasithin.S151S9T.m24Incl[9]! := by decide
   have hj' : j < 13 := by
     simp only [List.mem_cons, List.mem_nil_iff, or_false] at hj
     omega
-  rw [member_lt hj'] at h
+  rw [member_lt m24Lat_of_cert hj'] at h
   exact not_Y_le_of_incl (by norm_num) hj' (h9 j hj) h
 
 theorem Y6_le
     (ψ : X ≃* Γ)
-    {S N : Subgroup X} (hψ : S.map ψ.toMonoidHom = kgCtx.S)
-    (hN2 : N.map ψ.toMonoidHom = kgCtx.Y 2) :
-    kgCtx.Y 6 ≤ (CFSG.inSubgroup CFSG.perfectResidual N ⊔ S).map ψ.toMonoidHom := by
+    {S N : Subgroup X} (hψ : S.map ψ.toMonoidHom = (kgCtx m24Lat_of_cert).S)
+    (hN2 : N.map ψ.toMonoidHom = (kgCtx m24Lat_of_cert).Y 2) :
+    (kgCtx m24Lat_of_cert).Y 6 ≤ (CFSG.inSubgroup CFSG.perfectResidual N ⊔ S).map ψ.toMonoidHom := by
   obtain ⟨hk1, hk2, hc1, hc2, hw6⟩ := k_facts
   set K := Subgroup.closure ({elt k1w, elt k2w} : Set Γ) with hK
   have hk1K : elt k1w ∈ K := Subgroup.subset_closure (Set.mem_insert _ _)
@@ -131,8 +131,8 @@ theorem Y6_le
       exact Subgroup.commutator_mem_commutator (hKmem _) (hKmem _)
     · rw [hc2, elt_commW]
       exact Subgroup.commutator_mem_commutator (hKmem _) (hKmem _)
-  have hK2 : K ≤ kgCtx.Y 2 := by
-    refine (Subgroup.closure_le (kgCtx.Y 2)).mpr ?_
+  have hK2 : K ≤ (kgCtx m24Lat_of_cert).Y 2 := by
+    refine (Subgroup.closure_le ((kgCtx m24Lat_of_cert).Y 2)).mpr ?_
     rintro x (rfl | rfl)
     · exact hk1
     · exact hk2
@@ -149,14 +149,14 @@ theorem Y6_le
     intro k hk
     rw [Subgroup.mem_map_equiv]
     exact Subgroup.mem_sup_left (hK' ⟨k, hk, rfl⟩)
-  have hSY : kgCtx.S ≤ (CFSG.inSubgroup CFSG.perfectResidual N ⊔ S).map ψ.toMonoidHom := by
+  have hSY : (kgCtx m24Lat_of_cert).S ≤ (CFSG.inSubgroup CFSG.perfectResidual N ⊔ S).map ψ.toMonoidHom := by
     rw [← hψ]
     exact Subgroup.map_mono le_sup_right
-  show Subgroup.closure {x | x ∈ kgCtx.sg ++ kgCtx.gens 6} ≤ _
+  show Subgroup.closure {x | x ∈ (kgCtx m24Lat_of_cert).sg ++ (kgCtx m24Lat_of_cert).gens 6} ≤ _
   rw [Subgroup.closure_le]
   intro x hx
   rcases List.mem_append.mp hx with hx | hx
-  · exact hSY (kgCtx.sg_mem_S x hx)
+  · exact hSY ((kgCtx m24Lat_of_cert).sg_mem_S x hx)
   · rw [gens_facts.2, List.mem_singleton] at hx
     rw [hx]
     have e : elt w6w = elt (w6w ++ invW (kWord kw6)) * elt (kWord kw6) := by
@@ -166,16 +166,16 @@ theorem Y6_le
 
 theorem map_D
     (ψ : X ≃* Γ)
-    {S N D : Subgroup X} (hψ : S.map ψ.toMonoidHom = kgCtx.S) (hc : Config63 S N D) :
-    D.map ψ.toMonoidHom = kgCtx.Y 7 := by
-  have hN2 := map_N ψ hψ hc
+    {S N D : Subgroup X} (hψ : S.map ψ.toMonoidHom = (kgCtx m24Lat_of_cert).S) (hc : Config63 S N D) :
+    D.map ψ.toMonoidHom = (kgCtx m24Lat_of_cert).Y 7 := by
+  have hN2 := map_N m24Lat_of_cert ψ hψ hc
   obtain ⟨hSD, hDN, -, hDc, hnot⟩ := hc
-  obtain ⟨j, hj, h, hcard⟩ := exists_member_map ψ hψ hSD
-  rw [hDc, card_S ψ hψ] at hcard
-  have hDN' : memberOrTop 13 kgCtx.Y j ≤ kgCtx.Y 2 := by
+  obtain ⟨j, hj, h, hcard⟩ := exists_member_map m24Lat_of_cert ψ hψ hSD
+  rw [hDc, card_S m24Lat_of_cert ψ hψ] at hcard
+  have hDN' : memberOrTop 13 (kgCtx m24Lat_of_cert).Y j ≤ (kgCtx m24Lat_of_cert).Y 2 := by
     rw [← h, ← hN2]
     exact Subgroup.map_mono hDN
-  have hnot' : ¬ memberOrTop 13 kgCtx.Y j ≤ kgCtx.Y 6 := by
+  have hnot' : ¬ memberOrTop 13 (kgCtx m24Lat_of_cert).Y j ≤ (kgCtx m24Lat_of_cert).Y 6 := by
     intro hle
     apply hnot
     rw [← Subgroup.map_le_map_iff_of_injective (f := ψ.toMonoidHom) ψ.injective, h]
@@ -189,16 +189,16 @@ theorem map_D
   · simp at hcard
   · simp at hcard
   · simp at hcard
-  · exact member_lt (by norm_num)
+  · exact member_lt m24Lat_of_cert (by norm_num)
   · exfalso
-    rw [member_lt (by norm_num)] at hnot'
+    rw [member_lt m24Lat_of_cert (by norm_num)] at hnot'
     exact hnot' (Y_le_of_incl (by norm_num) (by norm_num) (by decide))
   · exfalso
-    rw [member_lt (by norm_num)] at hDN'
+    rw [member_lt m24Lat_of_cert (by norm_num)] at hDN'
     exact not_Y_le_of_incl (by norm_num) (by norm_num) (by decide) hDN'
   · simp at hcard
   · exfalso
-    rw [member_lt (by norm_num)] at hnot'
+    rw [member_lt m24Lat_of_cert (by norm_num)] at hnot'
     exact hnot' (Y_le_of_incl (by norm_num) (by norm_num) (by decide))
   · simp at hcard
   · simp at hcard
@@ -208,8 +208,8 @@ theorem kg125AlphaM24 :
       ∀ S N D : Subgroup X, QuasithinUnique.IsSylowTwoOf S ⊤ → Config63 S N D →
         Subgroup.normalizer (oTwoUpper D : Set X) ≤ N := by
   intro X _ _ hX S N D hS hc
-  obtain ⟨ψ, hψ⟩ := exists_equiv hX hS
-  have hN2 := map_N ψ hψ hc
+  obtain ⟨ψ, hψ⟩ := exists_equiv m24Lat_of_cert hX hS
+  have hN2 := map_N m24Lat_of_cert ψ hψ hc
   have hD7 := map_D ψ hψ hc
   obtain ⟨hSD, hDN, -, -, -⟩ := hc
   obtain ⟨hx7, hx3, hx1⟩ := x_facts
@@ -227,11 +227,11 @@ theorem kg125AlphaM24 :
     mem_oTwoUpper_of_odd hxD (by rw [hxo]; exact ⟨1, rfl⟩)
   have hDM : D ≤ Subgroup.normalizer (oTwoUpper D : Set X) :=
     Subgroup.le_normalizer.trans (CFSG.Quasithin.normalizer_le_normalizer_oTwoUpper D)
-  obtain ⟨j, hj, hM, -⟩ := exists_member_map ψ hψ (hSD.trans hDM)
-  have h7 : kgCtx.Y 7 ≤ memberOrTop 13 kgCtx.Y j := by
+  obtain ⟨j, hj, hM, -⟩ := exists_member_map m24Lat_of_cert ψ hψ (hSD.trans hDM)
+  have h7 : (kgCtx m24Lat_of_cert).Y 7 ≤ memberOrTop 13 (kgCtx m24Lat_of_cert).Y j := by
     rw [← hM, ← hD7]
     exact Subgroup.map_mono hDM
-  have hconj : ∀ g : Γ, g ∈ memberOrTop 13 kgCtx.Y j → g⁻¹ * elt xw * g ∈ kgCtx.Y 2 := by
+  have hconj : ∀ g : Γ, g ∈ memberOrTop 13 (kgCtx m24Lat_of_cert).Y j → g⁻¹ * elt xw * g ∈ (kgCtx m24Lat_of_cert).Y 2 := by
     intro g hg
     rw [← hM] at hg
     have h1 := (Subgroup.mem_normalizer_iff.mp
@@ -239,26 +239,26 @@ theorem kg125AlphaM24 :
     rw [inv_inv] at h1
     rw [← hN2, Subgroup.mem_map_equiv, map_mul, map_mul, map_inv]
     exact hDN (oTwoUpper_le D h1)
-  have hle : ∀ j', j' ∈ [2, 7, 10, 12] → memberOrTop 13 kgCtx.Y j = kgCtx.Y j' →
+  have hle : ∀ j', j' ∈ [2, 7, 10, 12] → memberOrTop 13 (kgCtx m24Lat_of_cert).Y j = (kgCtx m24Lat_of_cert).Y j' →
       Subgroup.normalizer (oTwoUpper D : Set X) ≤ N := by
     intro j' hj' he
     rw [← Subgroup.map_le_map_iff_of_injective (f := ψ.toMonoidHom) ψ.injective, hM, hN2, he]
     exact Y_le_Y2 hj'
   rcases mem_of_Y7_le hj h7 with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact hle 2 (by simp) (member_lt (by norm_num))
+  · exact hle 2 (by simp) (member_lt m24Lat_of_cert (by norm_num))
   · exfalso
-    have hy : elt y3w ∈ memberOrTop 13 kgCtx.Y 3 := by
-      rw [member_lt (by norm_num)]
-      exact kgCtx.gens_mem_Y _
+    have hy : elt y3w ∈ memberOrTop 13 (kgCtx m24Lat_of_cert).Y 3 := by
+      rw [member_lt m24Lat_of_cert (by norm_num)]
+      exact (kgCtx m24Lat_of_cert).gens_mem_Y _
         (by rw [gens_facts.1]; exact List.mem_singleton_self _)
     have h1 := hconj _ hy
     rw [← elt_invW, ← elt_append, ← elt_append] at h1
     exact hα3 h1
-  · exact hle 7 (by simp) (member_lt (by norm_num))
-  · exact hle 10 (by simp) (member_lt (by norm_num))
-  · exact hle 12 (by simp) (member_lt (by norm_num))
+  · exact hle 7 (by simp) (member_lt m24Lat_of_cert (by norm_num))
+  · exact hle 10 (by simp) (member_lt m24Lat_of_cert (by norm_num))
+  · exact hle 12 (by simp) (member_lt m24Lat_of_cert (by norm_num))
   · exfalso
-    have h1 := hconj m24a (by rw [member_top]; exact Subgroup.mem_top _)
+    have h1 := hconj m24a (by rw [member_top m24Lat_of_cert]; exact Subgroup.mem_top _)
     rw [inv_eq_of_mul_eq_one_left a_mul_a, ← elt_a, ← elt_append, ← elt_append] at h1
     exact hαa h1
 
@@ -269,14 +269,14 @@ theorem kg125BetaM24 :
   intro X _ _ hX S N D E hS hc hEO hNE
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-  obtain ⟨ψ, hψ⟩ := exists_equiv hX hS
+  obtain ⟨ψ, hψ⟩ := exists_equiv m24Lat_of_cert hX hS
   obtain ⟨Q, hQc, hQY, hQN, hfree⟩ := q_facts
-  have hN2 := map_N ψ hψ hc
+  have hN2 := map_N m24Lat_of_cert ψ hψ hc
   have hEQ : E ≤ Q.comap ψ.toMonoidHom := by
-    rw [← pCoreOf_eq ψ hS hψ hc hQc hQY hQN]
+    rw [← pCoreOf_eq m24Lat_of_cert ψ hS hψ hc hQc hQY hQN]
     exact hEO
   obtain ⟨hv2, hw2, hv7, hv1, hw3, hw1⟩ := vw_facts
-  have hmemN : ∀ w, elt w ∈ kgCtx.Y 2 → ψ.symm (elt w) ∈ N := fun w hw => by
+  have hmemN : ∀ w, elt w ∈ (kgCtx m24Lat_of_cert).Y 2 → ψ.symm (elt w) ∈ N := fun w hw => by
     have h1 : elt w ∈ N.map ψ.toMonoidHom := by
       rw [hN2]
       exact hw
@@ -316,32 +316,32 @@ theorem kg125GammaM24 :
   intro X _ _ K₀ _ hK₀ hC _ S hS
   have hK := eq_top_of_m24 hK₀ hC
   obtain ⟨e⟩ := hK₀
-  obtain ⟨ψ, hψ⟩ := exists_equiv
+  obtain ⟨ψ, hψ⟩ := exists_equiv m24Lat_of_cert
     ⟨(Subgroup.topEquiv.symm.trans (MulEquiv.subgroupCongr hK.symm)).trans e⟩ hS
-  have hSY : ∀ j, S ≤ (kgCtx.Y j).comap ψ.toMonoidHom := fun j => by
+  have hSY : ∀ j, S ≤ ((kgCtx m24Lat_of_cert).Y j).comap ψ.toMonoidHom := fun j => by
     rw [← Subgroup.map_le_iff_le_comap, hψ]
-    exact kgCtx.S_le_Y j
+    exact (kgCtx m24Lat_of_cert).S_le_Y j
   have hsolv : ∀ j < 13, [1, 315, 63, 135, 21, 9, 21, 3, 3, 3, 9, 3, 9, 239085].getD j 0 = 3 →
-      Group.IsSolvable ↥((kgCtx.Y j).comap ψ.toMonoidHom) := by
+      Group.IsSolvable ↥(((kgCtx m24Lat_of_cert).Y j).comap ψ.toMonoidHom) := by
     intro j hj h3
     refine isSolvable_of_card_eq ((card_comap_mulEquiv ψ _).trans ?_)
-    rw [← member_lt hj, card_member hj.le, h3]
-  have hAB : (kgCtx.Y 7).comap ψ.toMonoidHom ⊔ (kgCtx.Y 9).comap ψ.toMonoidHom ≤
+    rw [← member_lt m24Lat_of_cert hj, card_member m24Lat_of_cert hj.le, h3]
+  have hAB : ((kgCtx m24Lat_of_cert).Y 7).comap ψ.toMonoidHom ⊔ ((kgCtx m24Lat_of_cert).Y 9).comap ψ.toMonoidHom ≤
       sSup {H : Subgroup X | S ≤ H ∧ Group.IsSolvable ↥H} :=
     sup_le (le_sSup ⟨hSY 7, hsolv 7 (by norm_num) rfl⟩)
       (le_sSup ⟨hSY 9, hsolv 9 (by norm_num) rfl⟩)
   refine dvd_trans ?_ (Subgroup.card_dvd_of_le hAB)
-  obtain ⟨j, hj, h, hcard⟩ := exists_member_map ψ hψ ((hSY 7).trans le_sup_left)
-  have hmap : ((kgCtx.Y 7).comap ψ.toMonoidHom ⊔ (kgCtx.Y 9).comap ψ.toMonoidHom).map
-      ψ.toMonoidHom = kgCtx.Y 7 ⊔ kgCtx.Y 9 := by
+  obtain ⟨j, hj, h, hcard⟩ := exists_member_map m24Lat_of_cert ψ hψ ((hSY 7).trans le_sup_left)
+  have hmap : (((kgCtx m24Lat_of_cert).Y 7).comap ψ.toMonoidHom ⊔ ((kgCtx m24Lat_of_cert).Y 9).comap ψ.toMonoidHom).map
+      ψ.toMonoidHom = (kgCtx m24Lat_of_cert).Y 7 ⊔ (kgCtx m24Lat_of_cert).Y 9 := by
     rw [Subgroup.map_sup,
       Subgroup.map_comap_eq_self_of_surjective (f := ψ.toMonoidHom) ψ.surjective,
       Subgroup.map_comap_eq_self_of_surjective (f := ψ.toMonoidHom) ψ.surjective]
   rw [hmap] at h
-  have h7 : kgCtx.Y 7 ≤ memberOrTop 13 kgCtx.Y j := by
+  have h7 : (kgCtx m24Lat_of_cert).Y 7 ≤ memberOrTop 13 (kgCtx m24Lat_of_cert).Y j := by
     rw [← h]
     exact le_sup_left
-  have h9 : kgCtx.Y 9 ≤ memberOrTop 13 kgCtx.Y j := by
+  have h9 : (kgCtx m24Lat_of_cert).Y 9 ≤ memberOrTop 13 (kgCtx m24Lat_of_cert).Y j := by
     rw [← h]
     exact le_sup_right
   rw [hcard]

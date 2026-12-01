@@ -214,7 +214,7 @@ theorem act_eN_comm (ρ : Multiplicative Z3 →* Module.End K V) (φ y : Z3) (v 
   unfold eN
   simp only [LinearMap.sum_apply, map_sum]
   refine Finset.sum_congr rfl fun x _ => ?_
-  rw [← Module.End.mul_apply, ← Module.End.mul_apply, act_comm]
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, act_comm]
 
 theorem act_three (ρ : Multiplicative Z3 →* Module.End K V) (x : Z3) :
     act ρ x * act ρ x * act ρ x = 1 := by

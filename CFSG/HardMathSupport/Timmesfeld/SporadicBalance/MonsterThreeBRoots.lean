@@ -137,7 +137,7 @@ theorem not_mem_CQ_of_isAct {R : Gmat} {D : ActD 12} (h : IsAct tbSys R D) (hD :
     R ∉ CQ := fun hR => hD (isAct_unique h (isAct_of_mem_centralizer hR.1))
 
 theorem exists_conj_of_same_data
-    (hP : ∀ P : Subgroup Gmat, P ≤ CQ → IsPGroup 3 P → P ≤ Subgroup.zpowers tbw) [Finite Gmat]
+    (hP : ∀ P : Subgroup Gmat, P ≤ CQ → IsPGroup 3 P → P ≤ Subgroup.zpowers tbw)
     {R y : Gmat} {D : ActD 12} (hR : R ∈ tbL) (hRD : IsAct tbSys R D) (hD : D ≠ idD 12)
     (hR3 : R ^ 3 ∈ Subgroup.zpowers tbw) (hy : y ∈ tbL) (hyD : IsAct tbSys y D)
     (hy3 : y ^ 3 = 1) : ∃ b : Gmat, ∃ e < 3, b * y * b⁻¹ = R * tbw ^ e := by
@@ -152,7 +152,7 @@ theorem exists_conj_of_same_data
   exact ⟨b, e, he, by rw [hyc]; exact hb⟩
 
 theorem goodK_of_same_data
-    (hP : ∀ P : Subgroup Gmat, P ≤ CQ → IsPGroup 3 P → P ≤ Subgroup.zpowers tbw) [Finite Gmat]
+    (hP : ∀ P : Subgroup Gmat, P ≤ CQ → IsPGroup 3 P → P ≤ Subgroup.zpowers tbw)
     {R y : Gmat} {D : ActD 12} (hR : R ∈ tbL) (hRD : IsAct tbSys R D) (hD : D ≠ idD 12)
     (hR3 : R ^ 3 = 1) (hgood : ∀ e < 3, GoodK (R * tbw ^ e)) (hy : y ∈ tbL)
     (hyD : IsAct tbSys y D) (hy3 : y ^ 3 = 1) : GoodK y := by
@@ -163,7 +163,7 @@ theorem goodK_of_same_data
   exact (goodK_iff_conj y b).1 h
 
 theorem false_of_same_data
-    (hP : ∀ P : Subgroup Gmat, P ≤ CQ → IsPGroup 3 P → P ≤ Subgroup.zpowers tbw) [Finite Gmat]
+    (hP : ∀ P : Subgroup Gmat, P ≤ CQ → IsPGroup 3 P → P ≤ Subgroup.zpowers tbw)
     {R y : Gmat} {D : ActD 12} (hR : R ∈ tbL) (hRD : IsAct tbSys R D) (hD : D ≠ idD 12)
     (hR3 : R ^ 3 ∈ Subgroup.zpowers tbw) (hR3' : R ^ 3 ≠ 1) (hy : y ∈ tbL)
     (hyD : IsAct tbSys y D) (hy3 : y ^ 3 = 1) : False := by
@@ -183,7 +183,7 @@ theorem false_of_adPow {y : Gmat} {D : AD} (hyD : IsAct tbSys y (toD D)) (hy3 : 
   exact Bool.false_ne_true h.symm
 
 theorem goodK_of_idData
-    (hP : ∀ P : Subgroup Gmat, P ≤ CQ → IsPGroup 3 P → P ≤ Subgroup.zpowers tbw) [Finite Gmat]
+    (hP : ∀ P : Subgroup Gmat, P ≤ CQ → IsPGroup 3 P → P ≤ Subgroup.zpowers tbw)
     {y : Gmat} (hy : y ∈ tbL) (hyD : IsAct tbSys y (idD 12)) (hy3 : y ^ 3 = 1) (hy1 : y ≠ 1)
     (hw : GoodK tbw) : GoodK y := by
   have hyC : y ∈ CQ := ⟨mem_centralizer_of_isAct hyD, hy⟩
@@ -256,7 +256,7 @@ theorem isAct_repG (hinv : letterInvCheck () = true) (k : ℕ) (v : List ℕ) :
   else ∀ e < 3, GoodK (repG c.1 c.2.1 * tbw ^ e)
 
 theorem goodK_of_claim (hinv : letterInvCheck () = true)
-    (hP : ∀ P : Subgroup Gmat, P ≤ CQ → IsPGroup 3 P → P ≤ Subgroup.zpowers tbw) [Finite Gmat]
+    (hP : ∀ P : Subgroup Gmat, P ≤ CQ → IsPGroup 3 P → P ≤ Subgroup.zpowers tbw)
     {c : ℕ × List ℕ × ℕ × List ℕ} (ht3 : tG c.1 ^ 3 = 1) (hok : rootOK c = true)
     (hgood : RootGood c) {y : Gmat} (hy : y ∈ tbL) (hy3 : y ^ 3 = 1) (hy1 : y ≠ 1)
     (hyD : IsAct tbSys y (toD (repD c.1 c.2.1))) : GoodK y := by
@@ -322,7 +322,7 @@ theorem rootClaims_cover :
   decide
 
 theorem goodK_of_fibre (hinv : letterInvCheck () = true)
-    (hP : ∀ P : Subgroup Gmat, P ≤ CQ → IsPGroup 3 P → P ≤ Subgroup.zpowers tbw) [Finite Gmat]
+    (hP : ∀ P : Subgroup Gmat, P ≤ CQ → IsPGroup 3 P → P ≤ Subgroup.zpowers tbw)
     (hroots : rootsOK () = true) (ht3 : ∀ k < 4, tG k ^ 3 = 1)
     (hgood : ∀ c ∈ rootClaims, RootGood c) {k : ℕ} (hk4 : k < 4) (hk : FibreRoots k)
     {p : ℕ} (hp : p < nPts) {x : Gmat} (hx : x ∈ tbL) (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1)

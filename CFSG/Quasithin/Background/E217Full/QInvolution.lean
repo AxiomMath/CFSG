@@ -45,7 +45,8 @@ theorem index_fixV_zpowers [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (hV16 : Nat.ca
   have hz2 : z ^ 2 = 1 := by rw [pow_two]; exact hz
   have hrkV : rk V = 4 := by
     unfold rk
-    rw [hV16, show (16 : ℕ) = 2 ^ 4 by norm_num, padicValNat.prime_pow]
+    rw [hV16, show (16 : ℕ) = 2 ^ 4 by norm_num, Nat.padicValNat_def,
+      Nat.multiplicity_prime_pow]
   have hsum := rk_commV_add_rk_fixV z
   have hle := rk_mono (commV_zpowers_le_fixV hV hz2)
   have hidxrk := rkIdx_fixV_zpowers z
@@ -56,7 +57,7 @@ theorem index_fixV_zpowers [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (hV16 : Nat.ca
   obtain ⟨j, hj4, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
   have hjr : rkIdx (fixV (Subgroup.zpowers z)) = j := by
     unfold rkIdx
-    rw [hj, padicValNat.prime_pow]
+    rw [hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hne : (fixV (Subgroup.zpowers z)).index ≠ 1 := by
     intro h1
     rw [Subgroup.index_eq_one] at h1
@@ -92,7 +93,7 @@ theorem qhatOf_le_one_of_index_two [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
     norm_num [hz2]
   · rw [rAV_zpowers hz1 hz2, ← rkIdx_fixV_zpowers]
     unfold rkIdx
-    rw [hidx]
+    rw [hidx, Nat.padicValNat_def]
     norm_num
 
 end CFSG.Quasithin.E217Full.LemmaQ

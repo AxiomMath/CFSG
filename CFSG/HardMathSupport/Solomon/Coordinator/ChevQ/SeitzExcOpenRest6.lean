@@ -354,10 +354,10 @@ noncomputable def QE8Sylow : Sylow 3 (WeylGroup Tag.E8) :=
   Sylow.ofCard QE8 (by
     rw [card_QE8, CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.card_weylGroup_E8',
       Nat.factorization_def _ Nat.prime_three]
-    have : padicValNat 3 696729600 = 5 := by
+    have : multiplicity 3 696729600 = 5 := by
       rw [show (696729600 : ℕ) = 3 ^ 5 * 2867200 by norm_num,
-        padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-        padicValNat.eq_zero_of_not_dvd (by norm_num)]
+        Nat.multiplicity_mul (a := 3 ^ 5) (b := 2867200) (by norm_num) (by norm_num),
+        Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
     rw [this])
 
 theorem exists_conj_mem_QE8 (x : WeylGroup Tag.E8) (hx : ∃ k : ℕ, x ^ 3 ^ k = 1) :

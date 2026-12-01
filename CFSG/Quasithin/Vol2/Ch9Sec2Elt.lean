@@ -54,7 +54,8 @@ theorem exists_rho_smul_e11 {K : Type} [Field K] {c a : K} (hc : c ≠ 0) (ha : 
     ⟨(g₂, 1), key _ _ _ fun i j => ?_⟩, ⟨(g₂, h₂), key _ _ _ fun i j => ?_⟩⟩
   all_goals
     rw [mul_mul_transpose_apply]
-    fin_cases i <;> fin_cases j <;> (simp [g₁, g₂, h₂]; try field_simp)
+    fin_cases i <;> fin_cases j <;> simp [g₁, g₂, h₂]
+    field_simp
 
 omit [Finite G] in
 theorem aut_pow_eq_one {K : Type} [Field K] (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n)
@@ -322,13 +323,15 @@ theorem le_centralizer_T (hn : Odd n) :
   have hform : ∃ (μ : K) (τ : K ≃+* K), μ ≠ 0 ∧ ∀ c : K,
       bar e y (Multiplicative.ofAdd (c • !![(1 : K), 0; 0, 0])) =
         Multiplicative.ofAdd ((μ * τ c) • !![(1 : K), 0; 0, 0]) := by
-    obtain ⟨A, B, τ, h | h⟩ := hc.exists_form htM
+    obtain ⟨A, B, τ, h⟩ := hc.exists_form htM
+    have hE : ∀ c : K, bar e y (Multiplicative.ofAdd (c • !![(1 : K), 0; 0, 0])) =
+        (Om4.lr A B * Om4.frM τ) (Multiplicative.ofAdd (c • !![(1 : K), 0; 0, 0])) := by
+      intro c
+      rcases h with h | h
+      · rw [hy, h]
+      · rw [hy, h, MulAut.mul_apply, Om4.trM_smul_e11]
+    rcases h with h | h
     all_goals
-      have hE : ∀ c : K, bar e y (Multiplicative.ofAdd (c • !![(1 : K), 0; 0, 0])) =
-          (Om4.lr A B * Om4.frM τ) (Multiplicative.ofAdd (c • !![(1 : K), 0; 0, 0])) := by
-        intro c
-        rw [hy, h]
-        try rw [MulAut.mul_apply, Om4.trM_smul_e11]
       have hw := hc.symm_mem (e := e) 1
       have h2 := hc.toAdd_e_eq (hV1 _ hw)
       have h3 : e ⟨t * (e.symm (Multiplicative.ofAdd ((1 : K) • !![(1 : K), 0; 0, 0])) : G) *

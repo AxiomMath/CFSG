@@ -26,7 +26,7 @@ private theorem rotLE_apply (p : K × K) : rotLE K p = (-p.2, p.1 - p.2) := rfl
 theorem rotLE_pow_three : rotLE K ^ 3 = 1 := by
   refine LinearEquiv.ext fun p => ?_
   change (rotLE K ^ 3) p = p
-  rw [LinearEquiv.pow_apply]
+  rw [pow_apply_eq_iterate]
   simp only [Function.iterate_succ_apply', Function.iterate_zero_apply, rotLE_apply]
   refine Prod.ext ?_ ?_ <;> ring
 
@@ -47,7 +47,7 @@ private theorem rotPow_one_apply (p : K × K) : rotPow K 1 p = rotLE K p := by
 
 private theorem rotPow_two_apply (p : K × K) : rotPow K 2 p = rotLE K (rotLE K p) := by
   rw [rotPow, ZMod.val_two_eq_two_mod, show (2 : ℕ) % 3 = 2 by norm_num, pow_two,
-    LinearEquiv.mul_apply]
+    mul_apply_eq_comp]
 
 private theorem rotPow_apply_zero (k : ZMod 3) : rotPow K k (0 : K × K) = 0 := by
   simp [rotPow]
@@ -96,7 +96,7 @@ theorem cmEquiv_zero : cmEquiv K 0 = 1 := by
 theorem cmEquiv_add (v w : Fin 3 → ZMod 3) :
     cmEquiv K (v + w) = cmEquiv K v * cmEquiv K w := by
   refine LinearEquiv.ext fun x => ?_
-  simp only [cmEquiv_apply, LinearEquiv.mul_apply, Pi.add_apply, rotPow_add]
+  simp only [cmEquiv_apply, mul_apply_eq_comp, Pi.add_apply, rotPow_add]
 
 @[expose] def cm (K : Type) [Field K] :
     Multiplicative (Fin 3 → ZMod 3) →* (ModelSpace K ≃ₗ[K] ModelSpace K) where
@@ -142,7 +142,7 @@ private theorem rotForm_rotPow (k : ZMod 3) (p : K × K) :
     induction n generalizing p with
     | zero => simp
     | succ n ih =>
-      rw [pow_succ, LinearEquiv.mul_apply, ih (rotLE K p), rotForm_rotLE]
+      rw [pow_succ, mul_apply_eq_comp, ih (rotLE K p), rotForm_rotLE]
   exact h k.val
 
 theorem modelForm_cmEquiv (b c : K) (v : Fin 3 → ZMod 3) (x : ModelSpace K) :
@@ -209,7 +209,7 @@ private theorem rotLE_sq_fixed_eq_zero (h3 : (3 : K) ≠ 0) {p : K × K}
     (hp : rotLE K (rotLE K p) = p) : p = 0 := by
   have hfix : rotLE K p = p := by
     have h' : (rotLE K ^ 3) p = rotLE K p := by
-      rw [LinearEquiv.pow_apply]
+      rw [pow_apply_eq_iterate]
       simp only [Function.iterate_succ_apply', Function.iterate_zero_apply]
       exact congrArg (rotLE K) hp
     rw [rotLE_pow_three] at h'
@@ -328,7 +328,7 @@ theorem planeExtend_commute_cmEquiv (i : Fin 3) {g : (K × K) ≃ₗ[K] (K × K)
     (hg : Commute g (rotLE K)) (v : Fin 3 → ZMod 3) :
     Commute (planeExtend K i g) (cmEquiv K v) := by
   refine LinearEquiv.ext fun x => Prod.ext (funext fun k => ?_) rfl
-  simp only [LinearEquiv.mul_apply, planeExtend_apply, cmEquiv_apply]
+  simp only [mul_apply_eq_comp, planeExtend_apply, cmEquiv_apply]
   by_cases hk : k = i
   · subst hk
     have hc : Commute g (rotPow K (v k)) := hg.pow_right _

@@ -18,7 +18,7 @@ theorem exists_even_perm_of_emb {m : ℕ} (hm : m ≤ 6) (x y : Fin m ↪ Fin 8)
   obtain ⟨g, hg⟩ := MulAction.isMultiplyPretransitive_iff.mp this x y
   refine ⟨g, g.2, fun i => ?_⟩
   have := congrArg (fun e : Fin m ↪ Fin 8 => e i) hg
-  simpa [Function.Embedding.smul_apply, Subgroup.smul_def, Equiv.Perm.smul_def] using this
+  simpa [IsSMulApply.smul_apply, Subgroup.smul_def, Equiv.Perm.smul_def] using this
 
 theorem exists_even_perm_card {k : ℕ} (hk : k ≤ 6) {S T : Finset (Fin 8)} (hS : S.card = k)
     (hT : T.card = k) :

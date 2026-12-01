@@ -92,7 +92,7 @@ theorem slLong_mem_FixedSub (A : SL(2, fixedField σ.toRingHom)) :
   have hA : Matrix.SpecialLinearGroup.map (fixRestrict σ (fun c => rfl)).toRingHom A = A := by
     refine Subtype.ext ?_
     ext i j
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
     exact (coe_fixRestrict (σ := σ.toRingHom) σ (fun c => rfl) (A.1 i j)).trans (A.1 i j).2
   rw [hA] at h
   exact h
@@ -125,7 +125,7 @@ theorem nHat_one_mem_FixedSub : nHat σ.toRingHom (ng 1) ∈ FixedSub σ := by
   refine Subtype.ext ?_
   ext i j
   simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.coe_mul,
-    RingHom.mapMatrix_apply, Matrix.map_apply]
+    Matrix.map_apply]
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two, LieType.Steinberg.sl2Upper,
       LieType.Steinberg.sl2Lower]

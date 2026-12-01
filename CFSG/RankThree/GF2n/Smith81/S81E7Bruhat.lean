@@ -45,11 +45,11 @@ theorem prod_nm_endo_single [CharP K 2] (l : List (Fin (Tag.rank .E7))) (a : Fin
   induction l generalizing a with
   | nil =>
     refine ⟨a, ?_⟩
-    rw [List.map_nil, List.prod_nil, e7Data_valid.endo_one, Module.End.one_apply]
+    rw [List.map_nil, List.prod_nil, e7Data_valid.endo_one, one_apply_eq_self]
   | cons i l ih =>
     obtain ⟨c, hc⟩ := ih a
     refine ⟨e7Data_valid.sRefl i c, ?_⟩
-    rw [List.map_cons, List.prod_cons, e7Data_valid.endo_mul, Module.End.mul_apply, hc,
+    rw [List.map_cons, List.prod_cons, e7Data_valid.endo_mul, mul_apply_eq_comp, hc,
       e7Data_valid.endo_nm, e7Data_valid.nOp_single]
     split_ifs
     · rw [← Finsupp.single_neg, CharTwo.neg_eq]
@@ -87,18 +87,18 @@ theorem endo_tor_single {t : ↥(e7Data_valid.minGroup K)} (ht : t ∈ Tor K) (a
     rw [e7Data_valid.endo_hm, e7Data.hDiag_single]
   · refine ⟨1, ?_⟩
     change e7Data_valid.endo K 1 (Finsupp.single a 1) = _
-    rw [e7Data_valid.endo_one, Module.End.one_apply, one_smul]
+    rw [e7Data_valid.endo_one, one_apply_eq_self, one_smul]
   · rintro x y ⟨c, hc⟩ ⟨d, hd⟩
     refine ⟨d * c, ?_⟩
     change e7Data_valid.endo K (x * y) (Finsupp.single a 1) = _
-    rw [e7Data_valid.endo_mul, Module.End.mul_apply, hd, map_smul, hc, smul_smul]
+    rw [e7Data_valid.endo_mul, mul_apply_eq_comp, hd, map_smul, hc, smul_smul]
 
 theorem endo_uni_w0 [CharP K 2] {u : ↥(e7Data_valid.minGroup K)} (hu : u ∈ Uni K) :
     endoE u w0 = w0 := by
   have hu' : u ∈ ⨆ γ ∈ {γ | γ ∈ (e7Datum K).roots ∧ 0 < ht γ}, (e7Datum K).rootGroup γ := hu
   have hone : endoE (1 : ↥(e7Data_valid.minGroup K)) w0 = w0 := by
     change e7Data_valid.endo K 1 w0 = w0
-    rw [e7Data_valid.endo_one, Module.End.one_apply]
+    rw [e7Data_valid.endo_one, one_apply_eq_self]
   refine Subgroup.iSup_induction _ (C := fun v => endoE v w0 = w0) hu' ?_ hone ?_
   · intro γ x hx
     by_cases hγ : γ ∈ {γ | γ ∈ (e7Datum K).roots ∧ 0 < ht γ}
@@ -107,7 +107,7 @@ theorem endo_uni_w0 [CharP K 2] {u : ↥(e7Data_valid.minGroup K)} (hu : u ∈ U
       obtain ⟨hγr, hγp⟩ : γ ∈ (e7Datum K).roots ∧ 0 < ht γ := hγ
       have hr : IsRoot .E7 γ := (e7Data_valid.mem_minDatum_roots isFiniteType_cartan_E7 K).1 hγr
       change e7Data_valid.endo K (e7Data_valid.xm K γ c) w0 = w0
-      rw [e7Data_valid.endo_xm, LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply,
+      rw [e7Data_valid.endo_xm, LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self,
         rootOp_w0_eq_zero_of_pos (K := K) hr hγp, smul_zero, add_zero]
     · rw [iSup_neg hγ, Subgroup.mem_bot] at hx
       subst hx
@@ -116,7 +116,7 @@ theorem endo_uni_w0 [CharP K 2] {u : ↥(e7Data_valid.minGroup K)} (hu : u ∈ U
     change endoE x w0 = w0 at hx
     change endoE y w0 = w0 at hy
     change e7Data_valid.endo K (x * y) w0 = w0
-    rw [e7Data_valid.endo_mul, Module.End.mul_apply, hy]
+    rw [e7Data_valid.endo_mul, mul_apply_eq_comp, hy]
     exact hx
 
 theorem endo_bor_w0 [CharP K 2] {b : ↥(e7Data_valid.minGroup K)} (hb : b ∈ Bor K) :
@@ -129,7 +129,7 @@ theorem endo_bor_w0 [CharP K 2] {b : ↥(e7Data_valid.minGroup K)} (hb : b ∈ B
   refine ⟨c, ?_⟩
   have e : endoE (t * u) w0 = endoE t w0 := by
     change e7Data_valid.endo K (t * u) w0 = e7Data_valid.endo K t w0
-    rw [e7Data_valid.endo_mul, Module.End.mul_apply, endo_uni_w0 (K := K) (SetLike.mem_coe.1 hu)]
+    rw [e7Data_valid.endo_mul, mul_apply_eq_comp, endo_uni_w0 (K := K) (SetLike.mem_coe.1 hu)]
   rw [e]
   exact hc
 

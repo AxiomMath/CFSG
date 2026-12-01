@@ -279,7 +279,7 @@ theorem rigid_form_core_q (Φ : ReflForm F V) {ε : F} (hε : ε = 1 ∨ ε = -1
     have : ((R - algebraMap F (Module.End F V) l) ^ 3) v =
         (R - algebraMap F (Module.End F V) l)
           ((R - algebraMap F (Module.End F V) l) ((R - algebraMap F (Module.End F V) l) v)) := by
-      simp [pow_succ, Module.End.mul_apply]
+      simp [pow_succ]
     rw [this, hN3]
     simp
   have hN4 : (R - algebraMap F (Module.End F V) l) ^ (q ^ 2) = 0 := by
@@ -291,7 +291,7 @@ theorem rigid_form_core_q (Φ : ReflForm F V) {ε : F} (hε : ε = 1 ∨ ε = -1
     intro k
     induction k with
     | zero => intro v; simp
-    | succ k ih => intro v; rw [pow_succ', pow_succ', Module.End.mul_apply, Equiv.Perm.mul_apply, ih]; rfl
+    | succ k ih => intro v; rw [pow_succ', pow_succ', mul_apply_eq_comp, Equiv.Perm.mul_apply, ih]; rfl
   have hRm : R ^ m = 1 := by
     ext v
     rw [hRpow, hrm]

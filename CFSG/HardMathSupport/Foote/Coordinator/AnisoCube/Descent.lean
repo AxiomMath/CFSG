@@ -26,8 +26,7 @@ theorem mem_range_of_baseChangeGL_mem_range
     intro i j
     have h := congrArg
       (fun z : Matrix.SpecialLinearGroup (Fin 3) L => (z : Matrix (Fin 3) (Fin 3) L) i j) hyσ
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-      Matrix.map_apply] at h
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply] at h
     obtain ⟨c, hc⟩ := hfix _ h
     exact ⟨c, hc⟩
   choose c hc using hent
@@ -43,7 +42,7 @@ theorem mem_range_of_baseChangeGL_mem_range
   let A : Matrix.SpecialLinearGroup (Fin 3) K := ⟨Matrix.of c, hdet⟩
   have hAy : Matrix.SpecialLinearGroup.map f A = y :=
     Subtype.ext (by
-      rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+      rw [Matrix.SpecialLinearGroup.map_apply_coe]
       exact hA0)
   refine ⟨A, baseChangeGL_injective (f := f) ?_⟩
   rw [← hKL, hAy, hy]

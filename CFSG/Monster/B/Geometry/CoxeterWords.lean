@@ -75,7 +75,7 @@ theorem isReduced_toSWord_iff {ω : List ι} :
 
 theorem orderOf_simpleSet : ∀ s ∈ simpleSet cs, orderOf s = 2 := by
   rintro _ ⟨i, rfl⟩
-  exact cs.orderOf_simple i
+  exact orderOf_eq_prime (cs.simple_sq i) fun h => by simpa [h] using cs.length_simple i
 
 theorem pairOrder_simpleSet (i j : ι) :
     pairOrder (simpleSet cs) ⟨cs.simple i, i, rfl⟩ ⟨cs.simple j, j, rfl⟩ = M i j :=

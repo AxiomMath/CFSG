@@ -55,7 +55,7 @@ theorem sl3_cover_comm {M : Type*} [Group M] (R I K : Subgroup M) [R.Normal]
   obtain ⟨k', hk', hkk'⟩ := Subgroup.mem_map.mp hmem
   rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply] at hkk'
   have hrel : k'⁻¹ * k ∈ R := QuotientGroup.eq.mp hkk'
-  have hconj : k' * (k'⁻¹ * k) * k'⁻¹ ∈ R := Subgroup.Normal.conj_mem ‹R.Normal› _ hrel k'
+  have hconj : k' * (k'⁻¹ * k) * k'⁻¹ ∈ R := Subgroup.Normal.conj_mem _ hrel k'
   refine ⟨r * (k' * (k'⁻¹ * k) * k'⁻¹), R.mul_mem hr hconj, k', hk', ?_⟩
   group
 

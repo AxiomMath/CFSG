@@ -314,9 +314,8 @@ theorem cent_U_J
     have hxJ : (x : X) ∈ centralizer (c.L : Set X) := (mem_inf.mp x.2).2
     have hxu : (x : X) * u = u * x := mem_centralizer_singleton_iff.mp (mem_inf.mp x.2).1
     have hfx : f ⟨x, hxJ⟩ ∈ centralizer ({f ⟨u, hU.le hu⟩} : Set ↥c.L) := by
-      rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-      congr 1
-      exact Subtype.ext hxu
+      rw [mem_centralizer_singleton_iff, Commute, SemiconjBy, ← map_mul, ← map_mul]
+      exact congrArg f (Subtype.ext hxu)
     obtain ⟨k, hk⟩ := hP ⟨_, hfx⟩
     refine ⟨k, Subtype.ext ?_⟩
     have h3 : f (⟨x, hxJ⟩ ^ 2 ^ k) = f 1 := by

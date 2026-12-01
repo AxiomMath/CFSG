@@ -26,8 +26,7 @@ theorem isPGroup_centralizer_of_isSz {k : ℕ} (hSz : IsSz k Y) {t : Y} (ht : or
   intro c
   have hc : ψ c ∈ Subgroup.centralizer ({ψ t} : Set ↥(CFSG.Open.Sz a)) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have h1 := Subgroup.mem_centralizer_singleton_iff.mp c.2
-    rw [← map_mul, ← map_mul, h1]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp c.2).map ψ
   obtain ⟨n, hn⟩ := hC ⟨ψ c, hc⟩
   refine ⟨n, Subtype.ext (ψ.injective ?_)⟩
   have h2 := congrArg Subtype.val hn

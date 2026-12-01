@@ -109,8 +109,8 @@ theorem std_case {Kb : Type} [Group Kb] [Finite Kb] (e : Kb ≃* alternatingGrou
       (MulEquiv.surjective _)
   have hPpC : Pp ≤ Subgroup.centralizer ({a9S} : Set (Perm (Fin 9))) := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hιγ, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp (hPC hx)]
+    rw [Subgroup.mem_centralizer_singleton_iff, ← hιγ]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hPC hx)).map ι
   have hfix := Item8KFacts3.fixes_support_of_isPerfect (by simp) hS3 hPpperf hPpC
   set T : Subgroup (Perm (Fin 9)) := alternatingGroup (Fin 9) ⊓ stab012 with hT
   have hPpT : Pp ≤ T := by
@@ -251,8 +251,8 @@ theorem isThreeCycle_of_perfect {Kb : Type} [Group Kb] [Finite Kb]
       (MulEquiv.surjective _)
   have hPpC : Pp ≤ Subgroup.centralizer ({ι γ} : Set (Perm (Fin 9))) := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp (hPC hx)]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hPC hx)).map ι
   have hfix := Item8KFacts3.fixes_support_of_isPerfect (by simp) hσ3 hPpperf hPpC
   have hdvd : Nat.card Pp ∣ ((ι γ).support)ᶜ.card.factorial :=
     Item8KFacts3.card_dvd_factorial_of_fixes (T := Pp) ((ι γ).support)ᶜ

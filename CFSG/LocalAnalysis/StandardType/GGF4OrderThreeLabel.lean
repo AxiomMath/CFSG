@@ -215,7 +215,8 @@ private theorem map_centralizer_singleton_eq_of_ker_eq_center {H G : Type} [Grou
   constructor
   · rintro ⟨c, hc, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hc
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hc]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact hc.map π
   · intro hw
     rw [Subgroup.mem_centralizer_singleton_iff] at hw
     obtain ⟨c, rfl⟩ := hπ w
@@ -225,7 +226,7 @@ private theorem map_centralizer_singleton_eq_of_ker_eq_center {H G : Type} [Grou
       rw [← hker, MonoidHom.mem_ker]
       have h1 : π (c * z * c⁻¹) = π z := by
         rw [map_mul, map_mul, map_inv]
-        calc π c * π z * (π c)⁻¹ = π z * π c * (π c)⁻¹ := by rw [hw]
+        calc π c * π z * (π c)⁻¹ = π z * π c * (π c)⁻¹ := by rw [hw.eq]
           _ = π z := by group
       rw [map_mul, h1, map_inv, mul_inv_cancel]
     have hcop : Nat.Coprime 3 (Nat.card (Subgroup.center H)) :=

@@ -98,7 +98,7 @@ theorem mem_s6_of_mem {S E : Subgroup A} (hS2 : IsPGroup 2 S) (e : ↥K ≃* M6)
       ∃ hw : d * v * d⁻¹ * v⁻¹ ∈ K, ((e ⟨_, hw⟩ : M6) : P6) = zA := by
     intro d hd hdv
     have hwK : d * v * d⁻¹ * v⁻¹ ∈ K := by
-      have h1 : v * d⁻¹ * v⁻¹ ∈ K := Subgroup.Normal.conj_mem inferInstance _ (K.inv_mem hd.2) v
+      have h1 : v * d⁻¹ * v⁻¹ ∈ K := (inferInstance : K.Normal).conj_mem _ (K.inv_mem hd.2) v
       have h2 := K.mul_mem hd.2 h1
       rwa [show d * (v * d⁻¹ * v⁻¹) = d * v * d⁻¹ * v⁻¹ by group] at h2
     have hwE : d * v * d⁻¹ * v⁻¹ ∈ E :=

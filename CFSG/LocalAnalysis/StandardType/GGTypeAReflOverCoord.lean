@@ -22,7 +22,7 @@ variable {K M : Type*} [Field K] [AddCommGroup M] [Module K M]
 theorem reflection_mul_reflection_mul_self_apply (hf : f x = 2) (hg : g y = 2) (z : M) :
     (reflection hf * reflection hg * reflection hf) z =
       z - ((g - (g x) • f) z) • (y - (f y) • x) := by
-  rw [mul_assoc, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_assoc, mul_apply_eq_comp, mul_apply_eq_comp]
   simp only [reflection_apply, map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply,
     smul_eq_mul, hf]
   module
@@ -71,9 +71,9 @@ theorem linearIndependent_of_commute [NeZero (2 : K)] (hfx : f x = 2) (hgy : g y
     have hsq' : ∀ z : M, φ z • w + φ z • w = 0 := by
       intro z
       have hz := congrArg (fun T : M ≃ₗ[K] M => T z) hsq
-      rw [pow_two, LinearEquiv.mul_apply, hφ, hφ] at hz
+      rw [pow_two, mul_apply_eq_comp, hφ, hφ] at hz
       simp only [map_add, map_smul, hφw, smul_eq_mul, mul_zero, add_zero,
-        LinearEquiv.coe_one, id] at hz
+        FunLike.coe_one_eq_id, id] at hz
       have h : z + 0 = z + (φ z • w + φ z • w) := by
         rw [add_zero]
         simpa [add_assoc] using hz.symm

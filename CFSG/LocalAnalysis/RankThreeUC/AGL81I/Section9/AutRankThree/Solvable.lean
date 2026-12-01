@@ -64,7 +64,7 @@ theorem le_statedSp_of_isPerfect {r : ℕ} [Fact r.Prime]
   intro y hy
   let f : Y →* (ZMod r)ˣ := ((spMultHom X hX).toHomUnits).comp (Subgroup.inclusion hYX)
   have hker : (⟨y, hy⟩ : Y) ∈ f.ker :=
-    Abelianization.commutator_subset_ker f (by simp)
+    Group.Abelianization.commutator_le_ker f (by simp)
   have h1 : spMult y = 1 := by
     have := congrArg Units.val (MonoidHom.mem_ker.mp hker)
     simpa [f, spMultHom] using this

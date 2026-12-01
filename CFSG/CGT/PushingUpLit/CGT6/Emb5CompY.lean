@@ -353,7 +353,7 @@ theorem hom_apply_eq_of_central (hperf : Group.IsPerfect Q) (α : Q →* Q)
         _ = ((b * (α b)⁻¹) * a) * (α a)⁻¹ := by rw [hb a]
         _ = (b * (α b)⁻¹) * (a * (α a)⁻¹) := by group
         _ = (a * (α a)⁻¹) * (b * (α b)⁻¹) := (hb _).symm)
-  have hker : commutator Q ≤ β.ker := Abelianization.commutator_subset_ker β
+  have hker : commutator Q ≤ β.ker := Group.Abelianization.commutator_le_ker β
   rw [Group.isPerfect_def.mp hperf] at hker
   have h1 : β q = 1 := hker (Subgroup.mem_top q)
   have h2 : q * (α q)⁻¹ = 1 := congrArg Subtype.val h1

@@ -44,6 +44,8 @@ theorem sec128_layer_top
   let eP : (∀ _ : Fin 2, ↥(alternatingGroup (Fin 5))) ≃*
       (↥(alternatingGroup (Fin 5)) × ↥(alternatingGroup (Fin 5))) :=
     { piFinTwoEquiv (fun _ => ↥(alternatingGroup (Fin 5))) with map_mul' := fun _ _ => rfl }
+  have hsimple : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
+    alternatingGroup.isSimpleGroup (by simp)
   exact CFSG.LocalCores.layer_eq_top_of_mulEquiv_pi (ι := Fin 2)
     (S := fun _ => ↥(alternatingGroup (Fin 5))) (fun _ => sec128_A5_noncomm) (e.trans eP.symm)
 

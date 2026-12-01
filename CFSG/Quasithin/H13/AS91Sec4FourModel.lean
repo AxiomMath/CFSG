@@ -95,7 +95,7 @@ theorem fix192_gZ {U : V12 ≃ₗ[ZMod 2] V12} (hU : U ∈ gZGrp) :
     rw [hx, ← vecOf_appN, (zGrpOK44_spec.2.2.1 r hr).2]
   · rfl
   · intro x y _ _ hx hy
-    rw [LinearEquiv.mul_apply, hy, hx]
+    rw [mul_apply_eq_comp, hy, hx]
 
 theorem card_gZGrp : Nat.card gZGrp = 1920 := by
   obtain ⟨-, -, -, -, hid, hc, hn, -⟩ := zGrpOK44_spec
@@ -115,7 +115,7 @@ theorem p2Grp_comm {x y : V12 ≃ₗ[ZMod 2] V12} (hx : x ∈ p2Grp)
   obtain ⟨rx, hrx, hxr⟩ := complete hid hc x hx
   obtain ⟨ry, hry, hyr⟩ := complete hid hc y hy
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hxr, hyr, hxr, hyr, ← linOfRows_mulR,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hxr, hyr, hxr, hyr, ← linOfRows_mulR,
     ← linOfRows_mulR, hcomm rx hrx ry hry]
 
 theorem p2Grp_sq {x : V12 ≃ₗ[ZMod 2] V12} (hx : x ∈ p2Grp) :
@@ -123,7 +123,7 @@ theorem p2Grp_sq {x : V12 ≃ₗ[ZMod 2] V12} (hx : x ∈ p2Grp) :
   obtain ⟨-, -, -, -, -, -, -, hid, hc, -, -, -, hsq⟩ := zGrpOK44_spec
   obtain ⟨rx, hrx, hxr⟩ := complete hid hc x hx
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply, hxr, hxr, ← linOfRows_mulR, hsq rx hrx, linOfRows_idR]
+  rw [mul_apply_eq_comp, hxr, hxr, ← linOfRows_mulR, hsq rx hrx, linOfRows_idR]
   rfl
 
 theorem exists_stab1_moves :

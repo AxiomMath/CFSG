@@ -461,7 +461,7 @@ variable [Finite K] [CharP K 2] {ω : Kˣ}
 theorem range_leviOm_le_centralizer (hω3 : ω ^ 3 = 1) :
     (leviOm (K := K)).range ≤ Subgroup.centralizer {zStd ω} := by
   rintro _ ⟨A, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, ← leviOm_scalar hω3, ← map_mul, ← map_mul,
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← leviOm_scalar hω3, ← map_mul, ← map_mul,
     scalarSL_comm]
 
 omit [Finite K] [CharP K 2] in

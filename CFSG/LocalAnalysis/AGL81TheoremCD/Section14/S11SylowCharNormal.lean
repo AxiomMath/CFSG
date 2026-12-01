@@ -365,7 +365,7 @@ private theorem exists_char_normal_of_s11_offender
     CFSG.QuasithinUnique.CharTwo.of_pCoreOf_le hC le_top (hQR₀H k)
   have hkerSolv : Group.IsSolvable ↥θ'.ker := by
     have : Group.IsNilpotent ↥θ'.ker := hθ'ker2.isNilpotent
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   have hHperf : ∀ k, perfectCore (H k) = ⊥ := fun k =>
     perfectCore_comap_eq_bot θ' hkerSolv
       (CFSG.Permutation.FivePairs.isSolvable_pairParabolic k)

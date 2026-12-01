@@ -253,7 +253,7 @@ private lemma g5_e6ProdOrbitReflection_smul
     (v : Fin TwistTag.E6.tag.rank → ℤ) :
     (l.map TwistTag.E6.orbitReflection).prod • v = g5_e6WordAct l v := by
   induction l with
-  | nil => rfl
+  | nil => simp [g5_e6WordAct]
   | cons a l ih =>
     rw [List.map_cons, List.prod_cons, mul_smul, ih, g5_e6OrbitReflection_smul]
     rfl

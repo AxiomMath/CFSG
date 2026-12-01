@@ -177,7 +177,7 @@ theorem s16c167_cfg2_nc [Finite W] {X L : Subgroup (MulAut W)} {J₀ J₁ : Subg
       have htop : fixV (⊥ : Subgroup (MulAut W)) = ⊤ := by
         ext v
         simp [mem_fixV]
-      rw [htop, rkIdx, Subgroup.index_top, padicValNat_one_right]
+      rw [htop, rkIdx, Subgroup.index_top, Nat.padicValNat_def, multiplicity_one_right]
     omega
   constructor
   · intro hle

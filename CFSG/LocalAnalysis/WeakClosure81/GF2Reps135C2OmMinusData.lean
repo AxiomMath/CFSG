@@ -396,7 +396,7 @@ private theorem o8mNatural_heckeT_zero (hK : Nat.card K = 2) (φ : K →+* k) :
       SmallO8mCurtis.naturalRep 4 b c φ (x : _)
         (SmallO8mCurtis.naturalRep 4 b c φ (D.n 0) SmallO8mCurtis.highestVec) := by
     intro x
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
   have hsum : (∑ x : D.X 0, SmallO8mCurtis.naturalRep 4 b c φ ((x : _) * D.n 0)
         SmallO8mCurtis.highestVec) =
       ∑ x : D.X 0, SmallO8mCurtis.naturalRep 4 b c φ (x : _)
@@ -445,7 +445,7 @@ private theorem o8mNatural_heckeT_ne (φ : K →+* k) {i : Fin 3} (hi : i ≠ 0)
       SmallO8mCurtis.naturalRep 4 b c φ (x : _)
         (SmallO8mCurtis.naturalRep 4 b c φ (D.n i) SmallO8mCurtis.highestVec) := by
     intro x
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
   have hsum : (∑ x : D.X i, SmallO8mCurtis.naturalRep 4 b c φ ((x : _) * D.n i)
         SmallO8mCurtis.highestVec) =
       ∑ x : D.X i, SmallO8mCurtis.naturalRep 4 b c φ (x : _)

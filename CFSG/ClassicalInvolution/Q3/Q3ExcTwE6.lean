@@ -174,13 +174,13 @@ theorem tw6_core (hZ : Subgroup.center (twistedE6Group 3 1) = ⊥) {z : twistedE
     · rintro ⟨c, hc, rfl⟩
       refine ⟨hrange ▸ ⟨c, rfl⟩, ?_⟩
       have := congrArg Φ hc
-      simpa [map_mul] using this
+      simpa [Commute, SemiconjBy, map_mul] using this
     · rintro ⟨hyH, hyx⟩
       rw [← hrange] at hyH
       obtain ⟨c, rfl⟩ := hyH
       refine ⟨c, ?_, rfl⟩
       apply hΦinj
-      simpa [map_mul] using hyx
+      simpa [Commute, SemiconjBy, map_mul] using hyx
   refine ⟨?_, ?_⟩
   · set O := oddCoreIn (Subgroup.centralizer ({z} : Set (twistedE6Group 3 1))) with hO
     have hOle : O ≤ Subgroup.centralizer ({z} : Set (twistedE6Group 3 1)) := oddCoreIn_le _

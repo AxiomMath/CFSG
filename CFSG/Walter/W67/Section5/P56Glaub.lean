@@ -89,8 +89,8 @@ theorem subgroupOf_le_commutator_ZJ
   have hSN := le_normalizer_ZJ (S : Subgroup G)
   have hfoc := sylow_inf_derivedSubgroup_eq_focalSubgroup 3 S
   have hder : derivedSubgroup G = ⊤ := by
-    change derivedSeries G 1 = ⊤
-    rw [derivedSeries_one]
+    change Subgroup.derivedSeries G 1 = ⊤
+    rw [Subgroup.derivedSeries_one]
     exact hperf
   rw [hder, inf_top_eq] at hfoc
   intro s hs

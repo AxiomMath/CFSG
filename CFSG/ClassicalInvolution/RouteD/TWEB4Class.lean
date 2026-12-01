@@ -14,13 +14,12 @@ open CFSG.ClassicalInvolution.Models.OrthogonalPairs CFSG.ClassicalGroups.Orthog
 open CFSG.ClassicalInvolution.ModelFacts.Orth15 (polarNondegOn_sup)
 open scoped MatrixGroups
 
-set_option linter.unusedSectionVars false
-
 section Frame
 
 variable {K V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
   {Q : QuadraticForm K V}
 
+omit [Finite K] [FiniteDimensional K V] in
 theorem polarNondegOn_span (F : OFrame Q) : PolarNondegOn Q F.span := by
   rw [frame_span_eq]
   exact polarNondegOn_sup (polarNondegOn_hypPlane F.P) (polarNondegOn_hypPlane F.P')
@@ -54,7 +53,7 @@ theorem normalized_span (hodd : Odd (Nat.card K)) {g : V ≃ₗ[K] V}
   have hgg : g (g x) = x := by simpa using LinearEquiv.congr_fun hg2 x
   have h3 : F'.La (-1) (g x) = g (F.La (-1) x) := by
     rw [hLa]
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [hgg]
   rw [hi, h3, hx, map_neg]
 

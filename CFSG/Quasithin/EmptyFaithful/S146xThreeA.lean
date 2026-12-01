@@ -219,7 +219,8 @@ theorem Setting146.mIdx_decomp_eq_six (S : Setting146 G T M) (c19 : Conc14619 T 
   unfold mIdx
   rw [hrel]
   show padicValNat 2 (2 ^ 6) = 6
-  exact padicValNat.prime_pow 6
+  rw [Nat.padicValNat_def]
+  exact Nat.multiplicity_prime_pow 6
 
 end Decomp
 

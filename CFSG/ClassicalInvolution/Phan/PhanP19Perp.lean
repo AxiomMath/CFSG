@@ -80,8 +80,8 @@ theorem mem_mul_of_perp (M : StdModel p e) (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
     ρ h hρperp hperp
   have hyfix : y ∈ fixA M.ε M.hε M.h4 := hy1
   have hz : h⁻¹ * (y * ρ) ∈ fixA M.ε M.hε M.h4 := fun a ha => by
-    rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hy2 a ha,
-      ← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hy2 a ha,
+      ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
     rfl
   refine ⟨y, fixA_le_parab M hp2 hq hyfix, ρ, ?_, (h⁻¹ * (y * ρ))⁻¹,
     inv_mem (fixA_le_parab M hp2 hq hz), by group⟩

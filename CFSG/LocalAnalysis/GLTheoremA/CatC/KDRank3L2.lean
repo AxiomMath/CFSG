@@ -49,9 +49,9 @@ theorem le_of_commutator_eq_self {Inn D T E : Subgroup G} [Inn.Normal]
     have hcomm' : ⁅t, e⁆ = t * (e * t⁻¹ * e⁻¹) := by simp [commutatorElement_def, mul_assoc]
     rw [hcomm']
     by_cases htI : t ∈ Inn
-    · exact Inn.mul_mem htI (Subgroup.Normal.conj_mem ‹Inn.Normal› _ (Inn.inv_mem htI) e)
+    · exact Inn.mul_mem htI (Subgroup.Normal.conj_mem _ (Inn.inv_mem htI) e)
     · have hyI : e * t⁻¹ * e⁻¹ ∉ Inn := fun h => htI (by
-        have h1 := Subgroup.Normal.conj_mem ‹Inn.Normal› _ h e⁻¹
+        have h1 := Subgroup.Normal.conj_mem _ h e⁻¹
         have h2 : t⁻¹ ∈ Inn := by convert h1 using 1; group
         exact (Subgroup.inv_mem_iff Inn).1 h2)
       exact hD2 t (hTD ht) _ (hTD hy) htI hyI
@@ -155,6 +155,7 @@ theorem card_le_four_of_sq (hK : IsOddPrimePower (Nat.card K)) (V : Subgroup (PS
   have hVC : V ≤ Subgroup.centralizer ({v} : Set (PSL2 K)) := by
     intro x hx
     rw [Subgroup.mem_centralizer_singleton_iff]
+    show x * v = v * x
     have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right (hV x hx)
     have hvinv : v⁻¹ = v := inv_eq_of_mul_eq_one_right (hV v hvV)
     have hxv : (x * v)⁻¹ = x * v := inv_eq_of_mul_eq_one_right (hV _ (V.mul_mem hx hvV))

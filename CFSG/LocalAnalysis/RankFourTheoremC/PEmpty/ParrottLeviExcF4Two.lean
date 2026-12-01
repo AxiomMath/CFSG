@@ -97,7 +97,6 @@ theorem prime_eq_five_or_seven_of_dvd_card_parabolic [Finite K] (hK : Nat.card K
     ((standard_parabolic_cells .F4 K).2.2.2.1 J _).2 hsub
   have hdvd' := hdvd.trans (Subgroup.card_dvd_of_le hle)
   rw [(standard_parabolic_cells .F4 K).2.2.2.2.2.2] at hdvd'
-  have : Fintype (WeylGroup .F4) := Fintype.ofFinite _
   rw [CFSG.Timmesfeld.ExceptionalOrders.card_torusGroup_F4,
     CFSG.Timmesfeld.ExceptionalOrders.ncard_posRoots_F4, hK,
     CFSG.LieType.SeitzGeneration.finsum_parabolicWeylGroup_eq] at hdvd'

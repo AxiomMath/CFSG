@@ -220,11 +220,11 @@ theorem exists_hom_perm_six {X S : Subgroup G} {α β γ δ z : G} (hpres : QDPr
       Additive (↥D ⧸ Subgroup.center ↥D)) :=
     (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2)
       (Additive (↥D ⧸ Subgroup.center ↥D))).toMonoidHom.comp ρ
-  have hρ₂ : ∀ g, ρ₂ g ∈ TauCeti.BilinForm.isometryGroup b := fun g =>
-    TauCeti.BilinForm.mem_isometryGroup_iff.mpr (fun x y => hiso g x y)
-  refine ⟨Φ.toMonoidHom.comp (ρ₂.codRestrict (TauCeti.BilinForm.isometryGroup b) hρ₂),
+  have hρ₂ : ∀ g, ρ₂ g ∈ LinearMap.BilinForm.isometryGroup b := fun g =>
+    LinearMap.BilinForm.mem_isometryGroup_iff.mpr (fun x y => hiso g x y)
+  refine ⟨Φ.toMonoidHom.comp (ρ₂.codRestrict (LinearMap.BilinForm.isometryGroup b) hρ₂),
     fun g hg => ?_⟩
-  have h1 : ρ₂.codRestrict (TauCeti.BilinForm.isometryGroup b) hρ₂ g = 1 := by
+  have h1 : ρ₂.codRestrict (LinearMap.BilinForm.isometryGroup b) hρ₂ g = 1 := by
     apply Φ.injective
     rw [map_one]
     exact hg

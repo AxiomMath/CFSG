@@ -19,16 +19,16 @@ theorem bilinIsometryGroup_map_generalLinearEquiv {M : Type*} [AddCommGroup M]
     [Module (ZMod 2) M] (B : LinearMap.BilinForm (ZMod 2) M) :
     (bilinIsometryGroup B).map
         (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) M).toMonoidHom =
-      TauCeti.BilinForm.isometryGroup B := by
+      LinearMap.BilinForm.isometryGroup B := by
   ext e
   constructor
   · rintro ⟨g, hg, rfl⟩
-    rw [TauCeti.BilinForm.mem_isometryGroup_iff]
+    rw [LinearMap.BilinForm.mem_isometryGroup_iff]
     exact (mem_bilinIsometryGroup.mp hg)
   · intro he
     refine ⟨(LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) M).symm e, ?_, ?_⟩
     · refine mem_bilinIsometryGroup.mpr ?_
-      rw [TauCeti.BilinForm.mem_isometryGroup_iff] at he
+      rw [LinearMap.BilinForm.mem_isometryGroup_iff] at he
       change ∀ x y, B (e x) (e y) = B x y
       exact he
     · exact (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) M).apply_symm_apply e
@@ -36,7 +36,7 @@ theorem bilinIsometryGroup_map_generalLinearEquiv {M : Type*} [AddCommGroup M]
 
 noncomputable def bilinIsometryGroupEquivIsometryGroup {M : Type*} [AddCommGroup M]
     [Module (ZMod 2) M] (B : LinearMap.BilinForm (ZMod 2) M) :
-    bilinIsometryGroup B ≃* TauCeti.BilinForm.isometryGroup B :=
+    bilinIsometryGroup B ≃* LinearMap.BilinForm.isometryGroup B :=
   ((LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) M).subgroupMap
       (bilinIsometryGroup B)).trans
     (MulEquiv.subgroupCongr (bilinIsometryGroup_map_generalLinearEquiv B))
@@ -44,7 +44,7 @@ noncomputable def bilinIsometryGroupEquivIsometryGroup {M : Type*} [AddCommGroup
 @[simp]
 theorem bilinIsometryGroupEquivIsometryGroup_symm_apply {M : Type*} [AddCommGroup M]
     [Module (ZMod 2) M] (B : LinearMap.BilinForm (ZMod 2) M)
-    (x : TauCeti.BilinForm.isometryGroup B) (w : M) :
+    (x : LinearMap.BilinForm.isometryGroup B) (w : M) :
     (((bilinIsometryGroupEquivIsometryGroup B).symm x :
         LinearMap.GeneralLinearGroup (ZMod 2) M) : M → M) w =
       (x : M ≃ₗ[ZMod 2] M) w := by

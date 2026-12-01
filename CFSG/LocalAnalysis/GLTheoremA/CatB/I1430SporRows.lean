@@ -59,13 +59,6 @@ theorem a6Row_of_elem
     ext g
     rw [CFSG.LocalAnalysis.GLTheoremA.AltDown.mem_fixSubgroup_conj,
       Subgroup.mem_centralizer_singleton_iff]
-    constructor
-    · intro h
-      first
-        | exact h.eq
-    · intro h
-      first
-        | exact h
   rw [heq] at hJ
   exact h S ⟨e⟩ x hxo J hJ (ClsRed.card_a6 hB hT) hZ
 

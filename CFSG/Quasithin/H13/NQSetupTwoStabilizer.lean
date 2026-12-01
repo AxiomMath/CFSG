@@ -64,7 +64,7 @@ theorem centralizer_map_mem_fixGL {S : Subgroup (E ≃ₗ[ZMod 2] E)} {b : E ≃
     b e ∈ fixGL S := by
   refine mem_fixGL.2 fun s hs => ?_
   have hbs : s * b = b * s := mem_centralizer_iff.1 hb s hs
-  rw [← LinearEquiv.mul_apply, hbs, LinearEquiv.mul_apply, mem_fixGL.1 he s hs]
+  rw [← mul_apply_eq_comp, hbs, mul_apply_eq_comp, mem_fixGL.1 he s hs]
 
 theorem eq_bot_of_natural_extension {V : Type*} [AddCommGroup V]
     (S : Subgroup (E ≃ₗ[ZMod 2] E)) (hES : commGL S ⊤ = ⊤) (ρ : S → V → V) (φ : E →+ V)
@@ -111,7 +111,7 @@ theorem eq_bot_of_natural_extension {V : Type*} [AddCommGroup V]
     rw [← heq, hA, hA, ← heq]
     congr 1
     have hbs : (s : E ≃ₗ[ZMod 2] E) * b = b * s := mem_centralizer_iff.1 hbC s s.2
-    rw [← LinearEquiv.mul_apply, ← hbs, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, ← hbs, mul_apply_eq_comp]
   obtain ⟨m, hm⟩ := hB ⟨b, hb⟩
   have hbm : b ^ 2 ^ m = 1 := by simpa using congrArg Subtype.val hm
   have hiter : ∀ (n : ℕ) (e : E), (⇑A)^[n] (φ e) = φ ((b ^ n) e) := by
@@ -120,7 +120,7 @@ theorem eq_bot_of_natural_extension {V : Type*} [AddCommGroup V]
     | zero => intro e; simp
     | succ n ih =>
       intro e
-      rw [Function.iterate_succ_apply, hA, ih, pow_succ, LinearEquiv.mul_apply]
+      rw [Function.iterate_succ_apply, hA, ih, pow_succ, mul_apply_eq_comp]
   have hAid := hscalar A hAcomm m fun v => by
     obtain ⟨e, rfl⟩ := hφ v
     rw [hiter, hbm]
@@ -392,7 +392,7 @@ theorem eq_one_of_explicitNaturalThreeDouble {S : Subgroup (E ≃ₗ[ZMod 2] E)}
     clear hn hb'n
     induction n with
     | zero => rfl
-    | succ n ih => rw [pow_succ, LinearEquiv.mul_apply, hfixx, ih]
+    | succ n ih => rw [pow_succ, mul_apply_eq_comp, hfixx, ih]
   have hx0 : ψ e ≠ 0 := by
     intro h0
     apply he 1 (one_mem S)
@@ -410,8 +410,8 @@ theorem eq_one_of_explicitNaturalThreeDouble {S : Subgroup (E ≃ₗ[ZMod 2] E)}
     have h1 : κ (p⁻¹ * c * p) w = w := hw _ ⟨_, hc', rfl⟩
     simp only [MulEquiv.coe_toMonoidHom]
     calc κ c (κ p w) = κ p (κ (p⁻¹ * c * p) w) := by
-          rw [map_mul, map_mul, map_inv, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-            ← LinearEquiv.mul_apply (κ p), mul_inv_cancel]
+          rw [map_mul, map_mul, map_inv, mul_apply_eq_comp, mul_apply_eq_comp,
+            ← mul_apply_eq_comp (κ p), mul_inv_cancel]
           rfl
       _ = κ p w := by rw [h1]
   have : Finite F := inferInstance

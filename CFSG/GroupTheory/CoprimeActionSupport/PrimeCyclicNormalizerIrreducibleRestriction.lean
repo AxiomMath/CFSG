@@ -33,7 +33,7 @@ theorem Norm.mul {g h : M ≃ₗ[F] M} (hg : Norm (F := F) E g) (hh : Norm (F :=
   obtain ⟨β, hβ⟩ := hg
   obtain ⟨γ, hγ⟩ := hh
   refine ⟨β * γ, fun e m => ?_⟩
-  rw [LinearEquiv.mul_apply, hγ, hβ]
+  rw [mul_apply_eq_comp, hγ, hβ]
   rfl
 
 omit [IsScalarTower F F[E] M] in
@@ -359,7 +359,7 @@ theorem abstract_simple [IsAlgClosed F] [FiniteDimensional F M] [IsSemisimpleMod
     have hpow' : ∀ x : M, ((T ^ ((i : ℕ) + 1))⁻¹) (T x) = ((T ^ (i : ℕ))⁻¹) x := by
       intro x
       rw [pow_succ', mul_inv_rev]
-      simp [LinearEquiv.mul_apply]
+      simp [mul_apply_eq_comp]
     rw [hpow, hpow']
     exact hv
   have h0 : (W 0).restrictScalars F ≠ ⊥ := by
@@ -414,7 +414,7 @@ theorem restriction_irreducible {F : Type*} [Field F] [IsAlgClosed F]
     intro n
     induction n with
     | zero => intro m; simp
-    | succ n ih => intro m; rw [pow_succ, pow_succ, LinearEquiv.mul_apply, LinearEquiv.mul_apply, ih, hT'apply]
+    | succ n ih => intro m; rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih, hT'apply]
   have hT'r : T' ^ r = 1 := by
     ext m
     apply ι.injective

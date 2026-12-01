@@ -173,9 +173,9 @@ theorem false_of_slPi_three (hK : PiField π p f K) (hq : ModThree π (p ^ f))
       rw [Subgroup.closure_le]
       rintro x (rfl | rfl)
       · exact Subgroup.mem_centralizer_singleton_iff.mpr hua.symm
-      · rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
+      · rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
         rw [mul_assoc, ← huv, ← mul_assoc]
-    have hu : a' * u = u * a' := Subgroup.mem_centralizer_singleton_iff.mp (hle h)
+    have hu : a' * u = u * a' := (Subgroup.mem_centralizer_singleton_iff.mp (hle h)).eq
     apply ha1
     rw [← hcomm, ← hu]
     group

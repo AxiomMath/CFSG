@@ -95,7 +95,7 @@ theorem sigma_eq_of_entry (i j : Fin n) (h : i ≠ j)
         Matrix (Fin n) (Fin n) F) = A.val * Matrix.transvection i j (σ y) * (A⁻¹).val := by
       rw [hzφ, hw, slConjugation_matrix]
       congr 2
-      rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+      rw [Matrix.SpecialLinearGroup.map_apply_coe]
       exact map_transvection σ i j y
     have hMN : A.val * (A⁻¹).val = 1 := Units.mul_inv A
     have h3 := hentry y

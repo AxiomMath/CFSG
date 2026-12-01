@@ -235,7 +235,7 @@ theorem uSL_one_mul_self_of_two (h2 : (2 : K) = 0) : (uSL 1 : SL2 K) * uSL 1 = 1
   ext i j
   rw [Matrix.SpecialLinearGroup.coe_mul]
   fin_cases i <;> fin_cases j <;> simp [uSL, Matrix.mul_apply, Fin.sum_univ_two]
-  all_goals linear_combination h2
+  linear_combination h2
 
 theorem uSL_one_ne_one : (uSL 1 : SL2 K) ≠ 1 := fun h => by
   have := congrArg (fun A : SL2 K => (A : Matrix (Fin 2) (Fin 2) K) 0 1) h
@@ -273,11 +273,11 @@ theorem orderOf_pinnedElt_one [CharP K 2] (α : Fin τ.rank → ℤ) :
   refine orderOf_eq_prime ?_ ?_
   · apply Subtype.ext
     rw [Subgroup.coe_pow, hx, ← map_pow, pow_two, uSL_one_mul_self_of_two h2, map_one]
-    try rfl
+    rfl
   · intro h
     have h1 : rootSL2 τ K α (uSL 1) = rootSL2 τ K α 1 := by
       rw [map_one, ← hx, h]
-      try rfl
+      rfl
     exact uSL_one_ne_one
       (CFSG.LieType.Chevalley.E6GraphInvolution.rootSL2_injective_of_two h2 α h1)
 
@@ -297,11 +297,11 @@ theorem orderOf_rootThree [CharP K 2] {α : Fin τ.rank → ℤ} (hα : IsRoot �
   · apply Subtype.ext
     rw [Subgroup.coe_pow, hs, ← map_pow,
       CFSG.LieType.Chevalley.E6GraphRootSL2.uSL_mul_vSL_pow_three h2, map_one]
-    try rfl
+    rfl
   · intro h
     have h1 : rootSL2 τ K α (uSL 1 * vSL 1) = rootSL2 τ K α 1 := by
       rw [map_one, ← hs, h]
-      try rfl
+      rfl
     exact uSL_one_mul_vSL_one_ne_one
       (CFSG.LieType.Chevalley.E6GraphInvolution.rootSL2_injective_of_two h2 α h1)
 

@@ -63,15 +63,19 @@ private theorem dsa_commutator_eq_top_of_quotient {H : Type} [Group H] (N : Subg
     exact hyx
   simpa using (commutator H).mul_mem hy (hN hyN)
 
-theorem leafDSAVertex [DSLeaf LeafDSANoField] [DSLeaf LeafDSACaseIOffender] [DSLeaf LeafDSACaseIFrattini] [DSLeaf LeafZiStructure] [DSLeaf LeafZiChief] [DSLeaf LeafFrattiniChief] [DSLeaf LeafShort2OfA5] [DSLeaf LeafLin2OfNatural] [DSLeaf LeafSylowS] : LeafDSAVertex := by
+theorem leafDSAVertex (hDSANoField : DSLeaf LeafDSANoField) (hDSACaseIOffender : DSLeaf LeafDSACaseIOffender)
+    (hDSACaseIFrattini : DSLeaf LeafDSACaseIFrattini) (hZiStructure : DSLeaf LeafZiStructure)
+    (hZiChief : DSLeaf LeafZiChief) (_hFrattiniChief : DSLeaf LeafFrattiniChief)
+    (hShort2OfA5 : DSLeaf LeafShort2OfA5) (hLin2OfNatural : DSLeaf LeafLin2OfNatural)
+    (_hSylowS : DSLeaf LeafSylowS) : LeafDSAVertex := by
   intro G _ _ L1 L2 S h c1 c2
-  obtain ⟨hS1, -, hBS⟩ := dsa_no_field h
-  have hQE : dsQ L1 L2 S = dsZi L1 S := (dsa_case_i_frattini h c1 c2).1
-  have hnat0 : NatSec L1 ⊥ (dsZi L1 S) := (dsa_case_i_offender h c1 c2).2.2.1
+  obtain ⟨hS1, -, hBS⟩ := dsa_no_field hDSANoField h
+  have hQE : dsQ L1 L2 S = dsZi L1 S := (dsa_case_i_frattini hDSACaseIFrattini h c1 c2).1
+  have hnat0 : NatSec L1 ⊥ (dsZi L1 S) := (dsa_case_i_offender hDSACaseIOffender h c1 c2).2.2.1
   have hZS : ZSetting L1 L2 S := ⟨h.hyp, hBS⟩
-  obtain ⟨hZ0, hZZ, -, -, -, -, -⟩ := zi_structure hZS
+  obtain ⟨hZ0, hZZ, -, -, -, -, -⟩ := zi_structure hZiStructure hZS
   have hq : IsL2Quot 2 (oTwoQuot ↥L1) := (A5Par.of_hyp111R Finite4.gen4 h.hyp h.ns1).quot
-  obtain ⟨hA, -, -, -⟩ := zi_chief hZS hq c1
+  obtain ⟨hA, -, -, -⟩ := zi_chief hZiChief hZS hq c1
   have hle : ⁅dsZi L1 S, L1⁆ ≤ dsZi L1 S ⊓ L1 :=
     CFSG.Quasithin.F7.commutator_le_inf_of_normalizes
       (fun e he => hA.norm_L (hA.E_le he)) (fun l hl => hA.norm_E (hA.le hl))
@@ -112,11 +116,11 @@ theorem leafDSAVertex [DSLeaf LeafDSANoField] [DSLeaf LeafDSACaseIOffender] [DSL
     obtain ⟨hxL, hxC⟩ := Subgroup.mem_inf.mp hx
     have hLP : L1 ≤ L1 ⊔ bigB L1 L2 S := le_sup_left
     exact hC (Subgroup.mem_inf.mpr ⟨hLP hxL, hxC⟩)
-  have hShort : IsShort2 L1 := short2_of_a5 hq hCh1 hEab hcardE
+  have hShort : IsShort2 L1 := short2_of_a5 hShort2OfA5 hq hCh1 hEab hcardE
   have hNat : NatSec L1 ⊥ (pCoreOf 2 L1) := by
     rw [hpc1]
     exact hnat0
-  have hLin : IsLin2Type L1 2 := lin2_of_natural hq hCh1 hEab hcardE hNat
+  have hLin : IsLin2Type L1 2 := lin2_of_natural hLin2OfNatural hq hCh1 hEab hcardE hNat
   have hL1top : (⊤ : Subgroup ↥L1).map L1.subtype = L1 := by
     rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
   have hmapL : (commutator ↥L1).map L1.subtype = ⁅L1, L1⁆ := by

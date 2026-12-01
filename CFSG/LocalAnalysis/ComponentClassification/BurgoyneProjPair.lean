@@ -172,14 +172,14 @@ theorem pairSupp_pairMat (hab : a ≠ b) (X : Matrix (Fin 2) (Fin 2) K) :
   intro x y hxy
   simp only [mem_pair, not_or] at hxy
   rcases hxy with ⟨hxa, hxb⟩ | ⟨hya, hyb⟩
-  · simp [pairMat, hxa, hxb, one_apply]
+  · simp [pairMat, hxa, hxb, Matrix.one_apply]
   · by_cases hxa : x = a
     · subst hxa
       simp [pairMat, hya, hyb, Ne.symm hya]
     · by_cases hxb : x = b
       · subst hxb
         simp [pairMat, hya, hyb, hxa, Ne.symm hyb]
-      · simp [pairMat, hxa, hxb, one_apply]
+      · simp [pairMat, hxa, hxb, Matrix.one_apply]
 
 omit [Fintype ι] in
 theorem pairBlock_pairMat (hab : a ≠ b) (X : Matrix (Fin 2) (Fin 2) K) :
@@ -214,7 +214,7 @@ theorem pairMat_pairBlock (hab : a ≠ b) {M : Matrix ι ι K} (hM : PairSupp {a
           rw [h x y (Or.inr (by simp [hya, hyb]))]
           simp [Ne.symm hyb]
     · simp only [pairMat, Matrix.of_apply, hxa, hxb, ite_false]
-      rw [h x y (Or.inl (by simp [hxa, hxb])), one_apply]
+      rw [h x y (Or.inl (by simp [hxa, hxb])), Matrix.one_apply]
 
 theorem pairBlock_mul (hab : a ≠ b) {M N : Matrix ι ι K} (hM : BlockDiag {a, b} M) :
     pairBlock a b (M * N) = pairBlock a b M * pairBlock a b N := by

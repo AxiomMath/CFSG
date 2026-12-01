@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec20.SimsAsc1411Tools
 import CFSG.RankThree.PartTwo.Sec20.SimsAsc1411U37Group
 import CFSG.Models.PGL
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -33,11 +34,11 @@ theorem noSmall1411_of_U3_7 (h : Hyp1411 X L S)
   rw [pow_one, ← MulEquiv.orderOf_eq ε, ← e1]
   exact hy
 
-theorem statedClassicalModel_of_mulEquiv_projSU3_seven {G : Type} [Group G] [Fact (Nat.Prime 7)]
+theorem statedClassicalModel_of_mulEquiv_projSU3_seven {G : Type} [Group G]
     (e : G ≃* CFSG.Assembly.RankThreeEven.projSU 3 7 1) : StatedClassicalModel G .PSU 3 7 1 :=
   CFSG.PGLModel.statedClassicalModel_of_mulEquiv_projSU ⟨by norm_num, le_rfl, le_rfl, by decide⟩ e
 
-theorem statedScalars_subgroupOf_su3_seven_eq_bot [Fact (Nat.Prime 7)] :
+theorem statedScalars_subgroupOf_su3_seven_eq_bot :
     (CFSG.Open.StatedScalars (Fin 3) (GaloisField 7 (2 * 1))).subgroupOf
       (CFSG.Open.StatedSU 3 (7 ^ 1) (GaloisField 7 (2 * 1))) = ⊥ := by
   rw [eq_bot_iff]
@@ -63,12 +64,12 @@ theorem statedScalars_subgroupOf_su3_seven_eq_bot [Fact (Nat.Prime 7)] :
   have hx1 : x = Matrix.GeneralLinearGroup.scalar (Fin 3) c := hc.symm
   rw [hx1, hc1, map_one]
 
-theorem su3_seven_eq_statedSU [Fact (Nat.Prime 7)] :
+theorem su3_seven_eq_statedSU :
     Res6.su3 7 1 = CFSG.Open.StatedSU 3 (7 ^ 1) (GaloisField 7 (2 * 1)) := by
   rw [CFSG.PGLModel.statedSU_eq_closure_det]
   rfl
 
-theorem statedClassicalModel_of_mulEquiv_su3_seven {G : Type} [Group G] [Fact (Nat.Prime 7)]
+theorem statedClassicalModel_of_mulEquiv_su3_seven {G : Type} [Group G]
     (e : G ≃* Res6.su3 7 1) : StatedClassicalModel G .PSU 3 7 1 := by
   refine ⟨⟨by norm_num, le_rfl, le_rfl, by decide⟩, GaloisField 7 (2 * 1), inferInstance,
     inferInstance, ?_, ⟨?_⟩⟩
@@ -78,7 +79,7 @@ theorem statedClassicalModel_of_mulEquiv_su3_seven {G : Type} [Group G] [Fact (N
       (QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq
         statedScalars_subgroupOf_su3_seven_eq_bot.symm)))
 
-theorem statedClassicalModel_of_U3_7 {G : Type} [Group G] [Fact (Nat.Prime 7)]
+theorem statedClassicalModel_of_U3_7 {G : Type} [Group G]
     (hL : Nonempty (G ≃* Res6.su3 7 1) ∨
       Nonempty (G ≃* CFSG.Assembly.RankThreeEven.projSU 3 7 1)) :
     StatedClassicalModel G .PSU 3 7 1 := by
@@ -87,7 +88,7 @@ theorem statedClassicalModel_of_U3_7 {G : Type} [Group G] [Fact (Nat.Prime 7)]
   · exact statedClassicalModel_of_mulEquiv_projSU3_seven hL.some
 
 theorem asc82Item1411_U3_7 (X : Type) [Group X] [Finite X] (L S : Subgroup X)
-    [Fact (Nat.Prime 7)] (h : Hyp1411 X L S)
+ (h : Hyp1411 X L S)
     (hL : Nonempty (L.map (QuotientGroup.mk' (CFSG.pPrimeCore 3 X)) ≃*
       CFSG.Assembly.RankThreeEven.projSU 3 7 1))
     (hS : IsCyclic ↥(S.map (QuotientGroup.mk' (CFSG.pPrimeCore 3 X)))) :
@@ -97,7 +98,7 @@ theorem asc82Item1411_U3_7 (X : Type) [Group X] [Finite X] (L S : Subgroup X)
     (noSmall1411_of_U3_7 h (statedClassicalModel_of_U3_7 (Or.inr hL)))
 
 theorem asc82Item1411_U3_7_pRank (X : Type) [Group X] [Finite X] (L S : Subgroup X)
-    [Fact (Nat.Prime 7)] (h : Hyp1411 X L S)
+ (h : Hyp1411 X L S)
     (hL : Nonempty (L.map (QuotientGroup.mk' (CFSG.pPrimeCore 3 X)) ≃* Res6.su3 7 1) ∨
       Nonempty (L.map (QuotientGroup.mk' (CFSG.pPrimeCore 3 X)) ≃*
         CFSG.Assembly.RankThreeEven.projSU 3 7 1))

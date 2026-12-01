@@ -85,7 +85,7 @@ theorem primaryProjection_split {a : Module.End F (Fin n → F)} (hax : e⁻¹ �
   calc P v = E (P v) := h1.symm
     _ = P (E v) := by
       have := congrArg (fun g : Module.End F (Fin n → F) => g v) hEP.eq
-      simpa [Module.End.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     _ = E v := h2
 
 theorem eq_X_sub_C_of_mem_primaryFactors_split {a : Module.End F (Fin n → F)} (hax : e⁻¹ • x = a) [FiniteDimensional F (Fin n → F)]

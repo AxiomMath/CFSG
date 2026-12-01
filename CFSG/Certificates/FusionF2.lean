@@ -69,7 +69,7 @@ theorem kernel_central_sq (N : Subgroup G) [N.Normal] [Finite N] (hN : Nat.card 
       have := mul_left_cancel this
       rw [this]; simp
   · intro g
-    have hc : g * ν * g⁻¹ ∈ N := Subgroup.Normal.conj_mem inferInstance ν hν g
+    have hc : g * ν * g⁻¹ ∈ N := Subgroup.Normal.conj_mem (H := N) ν hν g
     rcases subgroup_card_le_two N hN N.one_mem hν hc with h | h | h
     · rw [← h]; simp
     · have : ν = 1 := by

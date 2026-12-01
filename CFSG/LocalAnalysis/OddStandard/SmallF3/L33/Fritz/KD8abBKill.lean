@@ -197,6 +197,7 @@ theorem cQ_mem : ∀ j < 8, ∀ x ∈ cQ j, inQ1 x = true := by decide +kernel
 
 theorem goodIdx_lt : ∀ p ∈ goodIdx, p.1 < 4 := by decide +kernel
 
+set_option synthInstance.maxSize 1024 in
 theorem kill_cover : ∀ j < 8, ∀ i < 16, (j, i) ∈ goodIdx ∨ ∃ e ∈ killOf j, e.1 = i := by
   decide +kernel
 

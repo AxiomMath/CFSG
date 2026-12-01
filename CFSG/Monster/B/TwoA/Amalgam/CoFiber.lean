@@ -29,7 +29,7 @@ theorem piPt_eq_of
   apply Subtype.ext
   show wAct v0 (jhatToKv0 k) Unitary.sigmaW = wAct v0 (jhatToKv0 k') Unitary.sigmaW
   have e : k' = (k' * k⁻¹) * k := by group
-  conv_rhs => rw [e, map_mul, wAct_mul, Module.End.mul_apply, Unitary.mem_Usig.1 hU]
+  conv_rhs => rw [e, map_mul, wAct_mul, mul_apply_eq_comp, Unitary.mem_Usig.1 hU]
 
 theorem cpsi_cvOf
     (k : Jhat) : cpsi ⟨cvOf (jhatS k), jhatS_mem_cPi0 k⟩ = piPt k := by

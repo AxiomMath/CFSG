@@ -84,7 +84,7 @@ theorem le_normalClosure_hat {a : GLV V} (ha : a ∈ X) {J : Submodule (ZMod 2) 
       have hc'u : c' u₀ ∈ J := hJ.1 c' hc'.1 u₀ hu₀
       have h1 : c' w = a (c' u₀) - c' u₀ := by
         have := congrArg (fun g : GLV V => g u₀) hac
-        simp only [LinearEquiv.mul_apply] at this
+        simp only [mul_apply_eq_comp] at this
         rw [hw, map_sub, ← this]
       have h2 : c' w ∈ Submodule.span (ZMod 2) {c} := by
         rw [h1]

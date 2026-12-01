@@ -46,18 +46,18 @@ section NormHom
 
 variable {Y : Type} [Group Y] (D : Subgroup Y) [D.Normal] (t : Y)
 
-@[expose] def normMap : D →* Abelianization D where
-  toFun d := Abelianization.of d * Abelianization.of (MulAut.conjNormal t d)
+@[expose] def normMap : D →* Group.Abelianization D where
+  toFun d := Group.Abelianization.of d * Group.Abelianization.of (MulAut.conjNormal t d)
   map_one' := by simp
   map_mul' a b := by
     simp only [map_mul]
     exact mul_mul_mul_comm _ _ _ _
 
 theorem normMap_apply (d : D) :
-    normMap D t d = Abelianization.of d * Abelianization.of (MulAut.conjNormal t d) := rfl
+    normMap D t d = Group.Abelianization.of d * Group.Abelianization.of (MulAut.conjNormal t d) := rfl
 
 theorem exists_norm_hom (ht : ∀ y : Y, y ∉ D → t⁻¹ * y ∈ D) :
-    ∃ h : Y →* Abelianization D, ∀ d : D, h d = (normMap D t d) ^ 2 := by
+    ∃ h : Y →* Group.Abelianization D, ∀ d : D, h d = (normMap D t d) ^ 2 := by
   have hconj : ∀ (g d : Y), d ∈ D → g * d * g⁻¹ ∈ D := fun g d hd => by
     simpa using (inferInstance : D.Normal).conj_mem d hd g
   have ht2 : ∀ y : Y, y ∉ D → t ^ 2 ∈ D := by
@@ -100,10 +100,10 @@ theorem exists_norm_hom (ht : ∀ y : Y, y ∉ D → t⁻¹ * y ∈ D) :
         simp only [MulAut.conjNormal_apply, Subgroup.coe_mul, Subgroup.coe_inv, pow_two]
         group)
       rw [hed, ← hdd]
-      show Abelianization.of (MulAut.conjNormal t d') *
-          Abelianization.of (MulAut.conjNormal t (MulAut.conjNormal t d')) =
-        Abelianization.of d' * Abelianization.of (MulAut.conjNormal t d')
-      rw [htt, map_mul, map_mul, map_inv, mul_comm (Abelianization.of (⟨t ^ 2, ht2 y hy⟩ : D)),
+      show Group.Abelianization.of (MulAut.conjNormal t d') *
+          Group.Abelianization.of (MulAut.conjNormal t (MulAut.conjNormal t d')) =
+        Group.Abelianization.of d' * Group.Abelianization.of (MulAut.conjNormal t d')
+      rw [htt, map_mul, map_mul, map_inv, mul_comm (Group.Abelianization.of (⟨t ^ 2, ht2 y hy⟩ : D)),
         mul_inv_cancel_right, mul_comm]
   have hcomm : ∀ y₁ y₂ : Y, ∃ hc : y₁⁻¹ * y₂ * y₁ * y₂⁻¹ ∈ D,
       normMap D t ⟨y₁⁻¹ * y₂ * y₁ * y₂⁻¹, hc⟩ = 1 := by

@@ -22,7 +22,7 @@ private noncomputable def P {n : ℕ} (σ : Equiv.Perm (Fin n)) : GGBCV n ≃ₗ
 
 private lemma P_mul {n} (σ τ : Equiv.Perm (Fin n)) : P (σ * τ) = P σ * P τ := by
   ext v i
-  simp only [P, LinearEquiv.mul_apply]
+  simp only [P, mul_apply_eq_comp]
   congr 1
 
 private lemma P_swap_apply {n} (a b : Fin n) (v : GGBCV n) (i : Fin n) :
@@ -256,7 +256,7 @@ private lemma negLin_conj {n} (a b : Fin n) (hab : a ≠ b) :
     exact map_one Phom
   rw [hq]
   ext v i
-  simp only [LinearEquiv.mul_apply, P_swap_apply, negLin_apply]
+  simp only [mul_apply_eq_comp, P_swap_apply, negLin_apply]
   have hswap : (Equiv.swap a b) ((Equiv.swap a b) i) = i := by
     rw [← Equiv.Perm.mul_apply, Equiv.swap_mul_self, Equiv.Perm.one_apply]
   rw [hswap]
@@ -317,7 +317,7 @@ private lemma refl_add_single {n} (a b : Fin n) (hab : a ≠ b) :
     ggBCRefl ((Pi.single a (1:ZMod 3) : GGBCV n) + Pi.single b (1:ZMod 3))
       (hc_add a b hab) = negLin a * negLin b * P (Equiv.swap a b) := by
   ext v i
-  rw [ggBCRefl_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [ggBCRefl_apply, mul_apply_eq_comp, mul_apply_eq_comp,
     negLin_apply, negLin_apply, P_swap_apply]
   have hcv : ((Pi.single a (1:ZMod 3) : GGBCV n) + Pi.single b (1:ZMod 3)) ⬝ᵥ v =
       v a + v b := dot_add_single a b hab v
@@ -585,7 +585,7 @@ private lemma ggQ2x_swap_lam1 {n : ℕ} [NeZero n] (_hn : 5 ≤ n) (a b : Fin n)
       b ≠ 0 → P (Equiv.swap a b) ∈ ggQ2x_A1 n := by
     intro k
     induction k using Nat.strong_induction_on with
-    | h k ih =>
+    | ind k ih =>
       intro a b hle hk ha hb
       have ha' : (a : ℕ) ≠ 0 := fun hh => ha (Fin.ext hh)
       have hb' : (b : ℕ) ≠ 0 := fun hh => hb (Fin.ext hh)
@@ -856,7 +856,7 @@ noncomputable def ggQ2x_T {n : ℕ} (D : GGQ2Lin 3) (τ : D.V ≃ₗ[ZMod 3] GGB
   invFun g := τ.trans (g.trans τ.symm)
   left_inv g := by ext v; simp
   right_inv g := by ext v; simp
-  map_mul' g h := by ext v; simp [LinearEquiv.mul_apply]
+  map_mul' g h := by ext v; simp [mul_apply_eq_comp]
 
 noncomputable def ggQ2x_Tm {n : ℕ} (D : GGQ2Lin 3) (τ : D.V ≃ₗ[ZMod 3] GGBCV n) :
     (D.V ≃ₗ[ZMod 3] D.V) →* (GGBCV n ≃ₗ[ZMod 3] GGBCV n) :=
@@ -1169,7 +1169,7 @@ private theorem ggQ2x_fixed_lam1 {n : ℕ} [NeZero n] (_hn : 5 ≤ n) (v : GGBCV
       refine Subgroup.closure_induction (fun x hx => hbase x hx) ?_ ?_ ?_ hg
       · rfl
       · intro x y hx hy ihx ihy
-        rw [LinearEquiv.mul_apply, ihy, ihx]
+        rw [mul_apply_eq_comp, ihy, ihx]
       · intro x hx ihx
         change x.symm (Pi.single 0 (1:ZMod 3) : GGBCV n) = Pi.single 0 (1:ZMod 3)
         have h := congrArg (fun w => x.symm w) ihx
@@ -1225,7 +1225,7 @@ private theorem ggQ2x_fixed_lamN {n : ℕ} (hn : 5 ≤ n) (v : GGBCV n) :
       refine Subgroup.closure_induction (fun x hx => hbase x hx) ?_ ?_ ?_ hg
       · rfl
       · intro x y hx hy ihx ihy
-        rw [LinearEquiv.mul_apply, ihy, ihx]
+        rw [mul_apply_eq_comp, ihy, ihx]
       · intro x hx ihx
         change x.symm (fun _ : Fin n => (1:ZMod 3)) = (fun _ : Fin n => (1:ZMod 3))
         have h := congrArg (fun w => x.symm w) ihx

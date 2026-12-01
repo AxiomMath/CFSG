@@ -797,8 +797,8 @@ theorem rhoS_elt {RS : List ℕ} {GP PP LMP : ℕ} (hrs : rsK RS GP PP aCols bCo
     intro hx v
     by_cases hx0 : x = 0
     · subst hx0
-      rw [elt_zero, map_one, h0, Matrix.one_mulVec, Module.End.one_apply]
-    · rw [elt_cons hx0 hx, map_mul, Module.End.mul_apply,
+      rw [elt_zero, map_one, h0, Matrix.one_mulVec, one_apply_eq_self]
+    · rw [elt_cons hx0 hx, map_mul, mul_apply_eq_comp,
         ih _ (par_lt hx0) ((par_lt hx0).trans hx), rhoS_yS hρ (gen_lt x), Matrix.mulVec_mulVec,
         hs x hx0 hx]
 

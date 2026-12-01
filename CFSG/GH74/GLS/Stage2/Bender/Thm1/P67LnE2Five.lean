@@ -57,14 +57,14 @@ theorem torEnd_comm_NB_notB2 (w : Lq K p) (a b : (Fin 2 ⊕ Fin 2) ⊕ Fin s)
     (ha : ∀ α, a ≠ Sum.inl (Sum.inr α)) (hb : ∀ β, b ≠ Sum.inl (Sum.inr β)) :
     torEnd K p s 1 w * NB K p s a b = NB K p s a b * torEnd K p s 1 w := by
   refine LinearMap.ext fun v => ?_
-  simp only [Module.End.mul_apply, NB, LinearMap.smulRight_apply, map_smul,
+  simp only [mul_apply_eq_comp, NB, LinearMap.smulRight_apply, map_smul,
     torEnd_Bs_of_notB2 K p s w a ha, coord_torEnd_of_notB2 K p s w b hb]
 
 theorem torEnd_comm_NB_notB1 (u : Lq K p) (a b : (Fin 2 ⊕ Fin 2) ⊕ Fin s)
     (ha : ∀ α, a ≠ Sum.inl (Sum.inl α)) (hb : ∀ β, b ≠ Sum.inl (Sum.inl β)) :
     torEnd K p s u 1 * NB K p s a b = NB K p s a b * torEnd K p s u 1 := by
   refine LinearMap.ext fun v => ?_
-  simp only [Module.End.mul_apply, NB, LinearMap.smulRight_apply, map_smul,
+  simp only [mul_apply_eq_comp, NB, LinearMap.smulRight_apply, map_smul,
     torEnd_Bs_of_notB1 K p s u a ha, coord_torEnd_of_notB1 K p s u b hb]
 
 end Coords

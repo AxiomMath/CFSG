@@ -139,7 +139,7 @@ theorem comm_mem_of_isSubnormal [Q.Normal] (hQ2 : ∀ q ∈ Q, ∃ m : ℕ, q ^ 
     exact hmono (Nat.zero_le i) h0
   have hcinv : ∀ i, ∀ x ∈ Q ⊓ f i, c * x * c⁻¹ ∈ Q ⊓ f i := fun i x hx => by
     obtain ⟨hxQ, hxf⟩ := Subgroup.mem_inf.1 hx
-    exact Subgroup.mem_inf.2 ⟨Subgroup.Normal.conj_mem inferInstance x hxQ c,
+    exact Subgroup.mem_inf.2 ⟨Subgroup.Normal.conj_mem x hxQ c,
       mul_mem (mul_mem (hcmem i) hxf) (inv_mem (hcmem i))⟩
   have h2 : ∀ i, ∀ x ∈ Q ⊓ f i, ∃ m : ℕ, x ^ 2 ^ m = 1 := fun i x hx =>
     hQ2 x (Subgroup.mem_inf.1 hx).1
@@ -149,7 +149,7 @@ theorem comm_mem_of_isSubnormal [Q.Normal] (hQ2 : ∀ q ∈ Q, ∃ m : ℕ, q ^ 
     rintro _ ⟨x, hx, rfl⟩
     obtain ⟨hxQ, hxf⟩ := Subgroup.mem_inf.1 hx
     refine Subgroup.mem_inf.2 ⟨mul_mem (inv_mem hxQ)
-      (Subgroup.Normal.conj_mem inferInstance x hxQ c), ?_⟩
+      (Subgroup.Normal.conj_mem x hxQ c), ?_⟩
     have h1 : x⁻¹ * c * x⁻¹⁻¹ ∈ f i := hnorm' i x⁻¹ (inv_mem hxf) c (hcmem i)
     have : x⁻¹ * (c * x * c⁻¹) = (x⁻¹ * c * x⁻¹⁻¹) * c⁻¹ := by group
     show x⁻¹ * (c * x * c⁻¹) ∈ f i

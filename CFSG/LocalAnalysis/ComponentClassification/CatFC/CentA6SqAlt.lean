@@ -54,13 +54,14 @@ theorem a6sq_map_centralizer_subtype {G : Type*} [Group G] (H : Subgroup G) (x :
   ext g
   constructor
   · rintro ⟨g, hg, rfl⟩
-    refine Subgroup.mem_inf.mpr ⟨g.2, mem_centralizer_singleton_iff.mpr ?_⟩
-    have := congrArg Subtype.val (mem_centralizer_singleton_iff.mp hg)
-    simpa using this
+    refine Subgroup.mem_inf.mpr ⟨g.2, ?_⟩
+    exact mem_centralizer_singleton_iff.mpr
+      (Subtype.ext_iff.mp (mem_centralizer_singleton_iff.mp hg).eq)
   · intro hg
     obtain ⟨hgH, hgC⟩ := Subgroup.mem_inf.mp hg
-    refine ⟨⟨g, hgH⟩, mem_centralizer_singleton_iff.mpr (Subtype.ext ?_), rfl⟩
-    simpa using mem_centralizer_singleton_iff.mp hgC
+    refine ⟨⟨g, hgH⟩, ?_, rfl⟩
+    exact mem_centralizer_singleton_iff.mpr
+      (Subtype.ext (mem_centralizer_singleton_iff.mp hgC).eq)
 
 theorem a6sq_card_centralizer_mulEquiv {S T : Type*} [Group S] [Group T] (θ : S ≃* T) (z : S) :
     Nat.card (centralizer ({θ z} : Set T)) = Nat.card (centralizer ({z} : Set S)) := by
@@ -125,7 +126,9 @@ theorem card_alt_inf_centralizer_five_lt (g : Perm (Fin 10)) (hg : orderOf g = 5
     have hug : g u = u := by simpa using hu
     have hvg : g v = v := by simpa using hv
     have hodd : Equiv.swap u v ∈ centralizer ({g} : Set (Perm (Fin 10))) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, Equiv.mul_swap_eq_swap_mul, hug, hvg]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      show Equiv.swap u v * g = g * Equiv.swap u v
+      rw [Equiv.mul_swap_eq_swap_mul, hug, hvg]
     have hd : (alternatingGroup (Fin 10)).relIndex (centralizer ({g} : Set (Perm (Fin 10)))) =
         2 := by
       have hdvd : (alternatingGroup (Fin 10)).relIndex

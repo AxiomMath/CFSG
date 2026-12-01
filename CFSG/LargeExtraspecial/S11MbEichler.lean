@@ -27,7 +27,7 @@ theorem polar_sub_comm {l : V ≃ₗ[ZMod 2] V} (hl : l ∈ orthogonalGroup q) (
     (x y : V) : polar q (l x - x) y = polar q (l y - y) x := by
   have h1 : polar q (l x) y = polar q x (l y) := by
     have := TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hl x (l y)
-    rwa [← LinearEquiv.mul_apply, hll, LinearEquiv.coe_one, id] at this
+    rwa [← mul_apply_eq_comp, hll, FunLike.coe_one_eq_id, id] at this
   rw [polar_sub_left, polar_sub_left, h1, polar_comm q x (l y), polar_comm q x y]
 
 theorem polar_sub_eq_zero_of_le {l : V ≃ₗ[ZMod 2] V} (hl : l ∈ orthogonalGroup q)
@@ -222,7 +222,7 @@ theorem card_le_eight [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.Nondegen
             ((l : V ≃ₗ[ZMod 2] V) x₁ - x₁) + ((l : V ≃ₗ[ZMod 2] V)
               ((l' : V ≃ₗ[ZMod 2] V) x₁ - x₁) - ((l' : V ≃ₗ[ZMod 2] V) x₁ - x₁)) +
               ((l' : V ≃ₗ[ZMod 2] V) x₁ - x₁) := by
-          rw [Subgroup.coe_mul, LinearEquiv.mul_apply, map_sub]
+          rw [Subgroup.coe_mul, mul_apply_eq_comp, map_sub]
           abel
         rw [e, polar_add_left, polar_add_left, h0, add_zero] }
   have hA₀ : φ.ker.map A.subtype ≤ pointRadical q c := by

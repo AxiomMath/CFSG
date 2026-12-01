@@ -114,7 +114,7 @@ theorem nHatE_braidWord
   have e11 : Tag.cartan .G2 (ng 1) (ng 1) * Tag.cartan .G2 (ng 1) (ng 1) = 4 := by decide
   have e01 : Tag.cartan .G2 (ng 0) (ng 1) * Tag.cartan .G2 (ng 1) (ng 0) = 3 := by decide
   have e10 : Tag.cartan .G2 (ng 1) (ng 0) * Tag.cartan .G2 (ng 0) (ng 1) = 3 := by decide
-  simp only [CoxeterSystem.braidWord, coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply]
+  simp only [CoxeterSystem.braidWord, coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply]
   match i, j with
   | ⟨0, _⟩, ⟨0, _⟩ => rfl
   | ⟨1, _⟩, ⟨1, _⟩ => rfl

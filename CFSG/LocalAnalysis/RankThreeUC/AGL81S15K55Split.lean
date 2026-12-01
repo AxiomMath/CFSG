@@ -26,7 +26,7 @@ theorem ext_nsmul_odd {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] (n : ℕ)
 
 theorem ext_perfect_hom_eq_one {G M : Type*} [Group G] [Group.IsPerfect G] [CommMonoid M]
     (f : G →* M) (g : G) : f g = 1 := by
-  have h := Abelianization.commutator_subset_ker f.toHomUnits
+  have h := Group.Abelianization.commutator_le_ker f.toHomUnits
   rw [Group.IsPerfect.commutator_eq_top] at h
   have hg : f.toHomUnits g = 1 := h (Subgroup.mem_top g)
   rw [← MonoidHom.coe_toHomUnits, hg, Units.val_one]
@@ -123,7 +123,7 @@ theorem ext_cocycle_coboundary (c : GL32 → Mat3)
       (c g + conjRep g m + m) + conjRep g (c h + conjRep h m + m) := by
     intro g h
     refine (ext_eq_of_eq_add_self (conjRep g m) ?_).symm
-    rw [hc g h, map_mul conjRep g h, LinearEquiv.mul_apply, map_add, map_add]
+    rw [hc g h, map_mul conjRep g h, mul_apply_eq_comp, map_add, map_add]
     abel
   have hS : ∀ s : GL32, s ∈ sylowT → c s + conjRep s m + m = 0 := by
     intro s hs
@@ -143,14 +143,14 @@ theorem ext_cocycle_coboundary (c : GL32 → Mat3)
 
 theorem ext_rep_mul {G E : Type*} [Group G] [AddCommGroup E] [Module (ZMod 2) E]
     (ρ : G →* Module.End (ZMod 2) E) (g h : G) (x : E) : ρ (g * h) x = ρ g (ρ h x) := by
-  rw [map_mul, Module.End.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
 
 theorem ext_repV_mul_inv (g : GL32) (v : Vec3) : repV g (repV g⁻¹ v) = v := by
-  rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
   rfl
 
 theorem ext_repV_inv_mul (g : GL32) (v : Vec3) : repV g⁻¹ (repV g v) = v := by
-  rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
   rfl
 
 theorem ext_repV_mul (g h : GL32) (v : Vec3) : repV (g * h) v = repV g (repV h v) := by

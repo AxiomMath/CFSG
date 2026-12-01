@@ -25,7 +25,7 @@ theorem central_of_central_modulo_central {E : Type*} [Group E] [Group.IsPerfect
         group) }
   have hker : φ.ker = ⊤ := by
     rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := E)]
-    exact Abelianization.commutator_subset_ker φ
+    exact Group.Abelianization.commutator_le_ker φ
   rw [mem_center_iff]
   intro h
   have h1 : φ h = 1 := by

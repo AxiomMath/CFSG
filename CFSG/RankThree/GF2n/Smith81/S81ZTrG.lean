@@ -72,13 +72,13 @@ theorem end_ext_single {f g : Module.End K' (ι →₀ K')}
 theorem twistEnd_one (σ : K ≃+* K') : twistEnd σ (1 : Module.End K (ι →₀ K)) = 1 := by
   apply twist_ext σ
   intro v
-  simp [twistEnd_vMap, Module.End.one_apply]
+  simp [twistEnd_vMap]
 
 theorem twistEnd_mul (σ : K ≃+* K') (φ ψ : Module.End K (ι →₀ K)) :
     twistEnd σ (φ * ψ) = twistEnd σ φ * twistEnd σ ψ := by
   apply twist_ext σ
   intro v
-  simp [twistEnd_vMap, Module.End.mul_apply]
+  simp [twistEnd_vMap]
 
 theorem twistEnd_add (σ : K ≃+* K') (φ ψ : Module.End K (ι →₀ K)) :
     twistEnd σ (φ + ψ) = twistEnd σ φ + twistEnd σ ψ := by

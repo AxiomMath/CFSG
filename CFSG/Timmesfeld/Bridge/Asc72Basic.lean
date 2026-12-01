@@ -186,27 +186,27 @@ theorem eq_top_of_subset (N : Subgroup G) (h : D ⊆ N) : N = ⊤ := by
   exact h
 
 theorem abelianization_eq {x y : G} (hx : x ∈ D) (hy : y ∈ D) :
-    Abelianization.of x = Abelianization.of y := by
+    Group.Abelianization.of x = Group.Abelianization.of y := by
   obtain ⟨c, rfl⟩ := isConj_iff.mp (hS.isConj hx hy)
   rw [map_mul, map_mul, map_inv, mul_inv_cancel_comm]
 
 theorem index_commutator_le_two [Finite G] : (commutator G).index ≤ 2 := by
   obtain ⟨d, hd⟩ := hS.nonempty
-  set t : Abelianization G := Abelianization.of d with ht
-  have htop : (⊤ : Subgroup (Abelianization G)) = Subgroup.zpowers t := by
+  set t : Group.Abelianization G := Group.Abelianization.of d with ht
+  have htop : (⊤ : Subgroup (Group.Abelianization G)) = Subgroup.zpowers t := by
     refine (eq_top_iff.mpr ?_).symm
     rintro x -
-    obtain ⟨g, rfl⟩ : ∃ g : G, Abelianization.of g = x := QuotientGroup.mk_surjective x
+    obtain ⟨g, rfl⟩ : ∃ g : G, Group.Abelianization.of g = x := QuotientGroup.mk_surjective x
     have hg : g ∈ Subgroup.closure D := hS.gen ▸ Subgroup.mem_top g
-    have hle : Subgroup.closure D ≤ (Subgroup.zpowers t).comap Abelianization.of := by
+    have hle : Subgroup.closure D ≤ (Subgroup.zpowers t).comap Group.Abelianization.of := by
       rw [Subgroup.closure_le]
       intro y hy
-      show Abelianization.of y ∈ Subgroup.zpowers t
+      show Group.Abelianization.of y ∈ Subgroup.zpowers t
       rw [hS.abelianization_eq hy hd]
       exact Subgroup.mem_zpowers t
     exact hle hg
-  have hcard : Nat.card (Abelianization G) ≤ 2 := by
-    rw [← Subgroup.card_top (G := Abelianization G), htop, Nat.card_zpowers]
+  have hcard : Nat.card (Group.Abelianization G) ≤ 2 := by
+    rw [← Subgroup.card_top (G := Group.Abelianization G), htop, Nat.card_zpowers]
     have h2 : t ^ 2 = 1 := by
       rw [ht, ← map_pow, pow_two, hS.oddT.mul_self_eq_one hd, map_one]
     exact orderOf_le_of_pow_eq_one (by norm_num) h2

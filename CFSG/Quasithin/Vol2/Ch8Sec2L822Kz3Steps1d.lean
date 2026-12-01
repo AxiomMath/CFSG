@@ -20,7 +20,7 @@ theorem kzPCoreOfConj_kz3 {G : Type} [Group G] {Gz : Subgroup G} {g n : G} (hg :
   have hnG : n ∈ Gz := hpG hn
   have hmem : (⟨n, hnG⟩ : ↥Gz) ∈ CFSG.pCore 2 ↥Gz :=
     (CFSG.Quasithin.P134.mem_pCoreOf_iff hnG).mp hn
-  have hc := Subgroup.Normal.conj_mem (CFSG.pCore_normal (p := 2) (G := ↥Gz)) _ hmem ⟨g, hg⟩
+  have hc := (CFSG.pCore_normal (p := 2) (G := ↥Gz)).conj_mem _ hmem ⟨g, hg⟩
   have hgG : g * n * g⁻¹ ∈ Gz := Gz.mul_mem (Gz.mul_mem hg hnG) (Gz.inv_mem hg)
   have heq : (⟨g * n * g⁻¹, hgG⟩ : ↥Gz) = ⟨g, hg⟩ * ⟨n, hnG⟩ * ⟨g, hg⟩⁻¹ := by
     apply Subtype.ext
@@ -87,7 +87,7 @@ theorem kzCase0Comm_kz3 {G : Type} [Group G] [Finite G] {Gz X K0 : Subgroup G}
   have hN1 := (QuotientGroup.eq).mp hq
   set y : ↥X := x * ((CFSG.Quasithin.H13.kzConjK_kz2 X k (hk0 ⟨k, hk⟩) x)⁻¹ * x) * x⁻¹ with hy
   have hyN : y ∈ CFSG.pCore 2 ↥X :=
-    Subgroup.Normal.conj_mem (CFSG.pCore_normal (p := 2) (G := ↥X)) _ hN1 x
+    (CFSG.pCore_normal (p := 2) (G := ↥X)).conj_mem _ hN1 x
   have hval : (y : G) = p * k * p⁻¹ * k⁻¹ := by
     rw [hy]
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, hx]

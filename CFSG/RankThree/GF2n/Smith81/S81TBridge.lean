@@ -99,7 +99,7 @@ theorem rootPt_of_orbit (d : EUniData M Q Z B M₀ ψ φ Γ p₀ U₀) (Hs : Str
   have hψa : ψ (M₀.π ((s : G) * a₀ * (s : G)⁻¹)) = c • g p₀ := by
     have ha₀eq' : ψ (M₀.π a₀) = c • g₀ p₀ := ha₀eq
     rw [d.equivariant s a₀ hA₀Q, ha₀eq', hs, LinearEquiv.map_smul]
-    rw [← LinearEquiv.mul_apply, mul_assoc, inv_mul_cancel, mul_one]
+    rw [← mul_apply_eq_comp, mul_assoc, inv_mul_cancel, mul_one]
   have haQ : (s : G) * a₀ * (s : G)⁻¹ ∈ Q := hsQ a₀ hA₀Q
   refine Or.inr ⟨conjSubgroup (s : G) A₀, ⟨(s : G) * g', by rw [hg', conjSubgroup_mul]⟩, ?_, ?_,
     _, haA, by rw [← hψa, LinearEquiv.symm_apply_apply]⟩

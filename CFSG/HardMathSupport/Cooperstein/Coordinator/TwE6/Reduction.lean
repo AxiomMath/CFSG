@@ -40,7 +40,8 @@ theorem sigma_ne_one {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K] [C
   have h2 : 1 < 2 ^ f := by
     calc 1 < 2 ^ 1 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  have hdeg := FiniteField.X_pow_card_sub_X_natDegree_eq K h2
+  have hdeg : (Polynomial.X ^ (2 ^ f) - Polynomial.X : Polynomial K).natDegree = 2 ^ f :=
+    Polynomial.natDegree_X_pow_sub_X h2
   have hne : (Polynomial.X ^ (2 ^ f) - Polynomial.X : Polynomial K) ≠ 0 := by
     intro h0
     rw [h0, Polynomial.natDegree_zero] at hdeg

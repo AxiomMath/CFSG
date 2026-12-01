@@ -186,11 +186,11 @@ theorem normalizer_AA_le_of_axes (d : SylowThreeData G) {p : ℕ}
     Subgroup.normalizer (d.AA : Set G) ≤ d.M := by
   classical
   obtain ⟨a₀, ha₀⟩ :=
-    (Subgroup.isCyclic_iff_exists_zpowers_eq_top (d.A 0)).mp (d.isCyclic_A 0)
+    (Subgroup.isCyclic_iff_exists_zpowers_eq (d.A 0)).mp (d.isCyclic_A 0)
   obtain ⟨a₁, ha₁⟩ :=
-    (Subgroup.isCyclic_iff_exists_zpowers_eq_top (d.A 1)).mp (d.isCyclic_A 1)
+    (Subgroup.isCyclic_iff_exists_zpowers_eq (d.A 1)).mp (d.isCyclic_A 1)
   obtain ⟨a₂, ha₂⟩ :=
-    (Subgroup.isCyclic_iff_exists_zpowers_eq_top (d.A 2)).mp (d.isCyclic_A 2)
+    (Subgroup.isCyclic_iff_exists_zpowers_eq (d.A 2)).mp (d.isCyclic_A 2)
   have hm₀ : a₀ ∈ d.A 0 := ha₀ ▸ Subgroup.mem_zpowers a₀
   have hm₁ : a₁ ∈ d.A 1 := ha₁ ▸ Subgroup.mem_zpowers a₁
   have hm₂ : a₂ ∈ d.A 2 := ha₂ ▸ Subgroup.mem_zpowers a₂

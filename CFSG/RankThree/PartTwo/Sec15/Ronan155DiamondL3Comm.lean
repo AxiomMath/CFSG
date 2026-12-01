@@ -167,7 +167,7 @@ theorem exists_fieldAut_comm_pow_twelve_ne_one {f : ℕ} (hK : Nat.card K = 2 ^ 
       coe_diagSL]
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [Matrix.mul_apply, Fin.sum_univ_three, RingHom.mapMatrix_apply]
+      simp [Matrix.mul_apply, Fin.sum_univ_three]
   refine ⟨proj 3 K (diagSL (x : K) (x : K)⁻¹ (mul_inv_cancel₀ hl)), ?_⟩
   have hY : fieldAut 3 K σ (proj 3 K (diagSL (x : K) (x : K)⁻¹ (mul_inv_cancel₀ hl))) *
       (proj 3 K (diagSL (x : K) (x : K)⁻¹ (mul_inv_cancel₀ hl)))⁻¹ =
@@ -256,7 +256,7 @@ theorem exists_fieldAut_mul_dualAut_comm_pow_twelve_ne_one {f : ℕ} (hK : Nat.c
       Matrix.SpecialLinearGroup.coe_transpose, coe_unipSL]
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [Matrix.mul_apply, Fin.sum_univ_three, RingHom.mapMatrix_apply]; ring
+      simp [Matrix.mul_apply, Fin.sum_univ_three]; ring
   refine ⟨proj 3 K (unipSL α), ?_⟩
   intro h
   rw [hY, ← map_pow (proj 3 K), proj_eq_one_iff, mem_scalars] at h

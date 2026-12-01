@@ -408,7 +408,7 @@ theorem ggQ2Hyp_R_move
     exact H.zero_mem
   · intro x y hx hy ihx ihy w
     have hxy : (x * y) w - w = (x (y w) - y w) + (y w - w) := by
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       abel
     rw [hxy]
     exact H.add_mem (ihx (y w)) (ihy w)

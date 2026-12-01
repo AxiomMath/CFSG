@@ -152,7 +152,8 @@ theorem HypOmega.commutes_of_twin {G : Type} [Group G] [Finite G] {Ω : Set (Sub
     have := Subgroup.orderOf_dvd_natCard (K ⊓ J) (x := z) ⟨hzK.mem, hzJ.mem⟩
     rwa [hz2] at this
   have hN : Nat.card ↥(K ⊓ J) ≠ 0 := Nat.card_pos.ne'
-  have h1 := one_le_padicValNat_of_dvd hN hdvd
+  have h1 : 1 ≤ padicValNat 2 (Nat.card ↥(K ⊓ J)) := by
+    simpa [Nat.padicValNat_def] using one_le_multiplicity_of_dvd hN hdvd
   obtain ⟨h2, h3⟩ := hΩ.omega4 K hK J hJ hKJ
   exact h3 (le_antisymm h2 h1)
 

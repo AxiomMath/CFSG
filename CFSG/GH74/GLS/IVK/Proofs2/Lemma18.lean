@@ -185,7 +185,7 @@ theorem ivk_1_8_ii :
         · exfalso
           apply hL'
           have hsolv : Group.IsSolvable (PSL2MatrixGroup (GaloisField 3 m)) :=
-            ⟨⟨1, by rw [derivedSeries_one]; exact hbot⟩⟩
+            ⟨⟨1, by rw [Subgroup.derivedSeries_one]; exact hbot⟩⟩
           exact Group.isSolvable_of_isSolvable_injective (f := e1.toMonoidHom) e1.injective
         · exact htop
       apply Subgroup.map_injective (f := ψ.toMonoidHom) ψ.injective

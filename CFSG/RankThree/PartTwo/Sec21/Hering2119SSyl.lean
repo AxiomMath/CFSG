@@ -371,7 +371,7 @@ theorem false_of_omega (hloc : localRank 3 G = 3) {T Ω : Subgroup G} (hΩ : IsE
     intro v
     apply Vec.toD_injective
     apply Subtype.ext
-    rw [hρ, LinearMap.neg_apply, Module.End.one_apply, Vec.toD_neg, Subgroup.coe_inv]
+    rw [hρ, LinearMap.neg_apply, one_apply_eq_self, Vec.toD_neg, Subgroup.coe_inv]
     exact hinv _ (Vec.toD v).2
   have hA : ρ a' * ρ a' = -1 := by
     rw [← map_mul, show a' * a' = t' from Subtype.ext hat, hρt]
@@ -443,7 +443,8 @@ theorem false_of_omega (hloc : localRank 3 G = 3) {T Ω : Subgroup G} (hΩ : IsE
     have htop : LinearMap.ker (ρ a' * ρ c' - 1) = ⊤ := by
       rw [eq_top_iff]
       intro v _
-      rw [hkerE, h1, Subgroup.mem_centralizer_singleton_iff, mul_one, one_mul]
+      rw [hkerE, h1, Subgroup.mem_centralizer_singleton_iff]
+      exact Commute.one_right _
     have : k = r := by rw [hk, htop, finrank_top]
     omega
   have hT0 : Subgroup.zpowers (a * c) ≠ ⊥ := fun h => hac1 (Subgroup.zpowers_eq_bot.mp h)

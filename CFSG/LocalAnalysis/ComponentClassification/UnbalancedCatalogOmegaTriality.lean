@@ -84,14 +84,14 @@ theorem exists_centralizing_witness (K : Type) [Field K] [Finite K] {f : ℕ} (h
       have hT'2 : T' * T' = 1 := by
         apply LinearEquiv.ext
         intro y
-        rw [LinearEquiv.mul_apply, hT'apply, hT'apply, LinearEquiv.apply_symm_apply, hTT,
+        rw [mul_apply_eq_comp, hT'apply, hT'apply, LinearEquiv.apply_symm_apply, hTT,
           LinearEquiv.symm_apply_apply]
         rfl
       obtain ⟨g', hg'E, -, -, hcomm, hm⟩ :=
         even_split_eight_linear_involution_centralizer_count_witness hT'O hT'2
       refine ⟨g', hg'E, fun y => ?_, hm⟩
       have h := DFunLike.congr_fun hcomm (r.symm y)
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hT'apply, hT'apply,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hT'apply, hT'apply,
         LinearEquiv.apply_symm_apply] at h
       rw [h, LinearEquiv.apply_symm_apply]
     ·

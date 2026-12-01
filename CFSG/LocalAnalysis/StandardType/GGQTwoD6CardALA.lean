@@ -9,7 +9,7 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly Module QTwoLin
 
 theorem ggQ2d6l_not_AL_le_AJ {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
-    {L D J : Subgroup G} [Fact (Nat.Prime 3)] (hS : GGQTwoSetting 3 B Bs x L D J) {y' : G}
+    {L D J : Subgroup G} (hS : GGQTwoSetting 3 B Bs x L D J) {y' : G}
     {K' : Subgroup G} (M' : GGQTwoModel 3 Bs x y' D L J K') :
     ¬ ggAutomizer L Bs ≤ ggAutomizer J Bs := by
   intro hle

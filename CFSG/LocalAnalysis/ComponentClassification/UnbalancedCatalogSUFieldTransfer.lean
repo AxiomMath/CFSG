@@ -294,7 +294,7 @@ theorem transferPsi_mem_centralizer
   have hcomm : primeFormFieldHom h hC x.right * primeFormFieldHom h hC σ =
       primeFormFieldHom h hC σ * primeFormFieldHom h hC x.right := by
     rw [← map_mul, ← map_mul, ringAut_commute]
-  rw [mul_assoc, hcomm, ← mul_assoc, h2, mul_assoc]
+  rw [commute_iff_eq, mul_assoc, hcomm, ← mul_assoc, h2, mul_assoc]
 
 include hσ in
 theorem exists_transferPsi_eq (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ 2 ^ f = 2))
@@ -313,7 +313,7 @@ theorem exists_transferPsi_eq (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ 2 ^ f = 2))
   have h2 : primeFormConjHom h _ A * primeFormFieldHom h hC σ =
       primeFormFieldHom h hC σ * primeFormConjHom h _ A := by
     have e := hα
-    rw [mul_assoc, hφσ, ← mul_assoc, ← mul_assoc] at e
+    rw [commute_iff_eq, mul_assoc, hφσ, ← mul_assoc, ← mul_assoc] at e
     exact mul_right_cancel e
   have h1 : primeFormConjHom h _ (primeFormFieldU h hC σ A) = primeFormConjHom h _ A := by
     rw [← primeFormField_conj_eq h hC σ A, ← h2, mul_inv_cancel_right]

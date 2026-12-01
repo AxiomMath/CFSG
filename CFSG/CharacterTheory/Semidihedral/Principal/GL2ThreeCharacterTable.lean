@@ -351,6 +351,7 @@ theorem indSix_reference (k : ℕ) (j : Fin 8) : indSix k (reference j) =
 @[expose] def indB : Fin 9 → Fin 8 → ℤ :=
   ![0, 0, ![0, 0, 0, 0, 0, 0, 1, -1], 0, 0, ![0, 0, 0, 0, 0, 0, -1, 1], 0, 0, 0]
 
+set_option maxHeartbeats 1000000 in
 theorem indFun_reference (r : Fin 9) (j : Fin 8) :
     indFun r (reference j) = (indA r j : ℂ) + (indB r j : ℂ) * omega8 := by
   fin_cases r <;> fin_cases j <;>

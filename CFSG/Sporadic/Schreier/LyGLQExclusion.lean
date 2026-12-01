@@ -11,9 +11,10 @@ namespace CFSG.Sporadic.LySchreier
 open CFSG.Sporadic.Ly CFSG.Blueprint
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open scoped Pointwise
+open Certificates.certificate3085 (lySeed)
 
-theorem exists_sylow_fixed (α : MulAut J) (hα : α ^ 2 = 1) :
-    ∃ P : Sylow 2 J, ∀ x ∈ (P : Subgroup J), α x ∈ (P : Subgroup J) := by
+theorem exists_sylow_fixed (α : MulAut (J lySeed)) (hα : α ^ 2 = 1) :
+    ∃ P : Sylow 2 (J lySeed), ∀ x ∈ (P : Subgroup (J lySeed)), α x ∈ (P : Subgroup (J lySeed)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hp : IsPGroup 2 (Subgroup.zpowers α) := by
     rw [IsPGroup.iff_orderOf]
@@ -24,32 +25,32 @@ theorem exists_sylow_fixed (α : MulAut J) (hα : α ^ 2 = 1) :
     rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h | h
     · exact ⟨0, by rw [h, pow_zero]⟩
     · exact ⟨1, by rw [h, pow_one]⟩
-  obtain ⟨P, hP⟩ := hp.nonempty_fixed_point_of_prime_not_dvd_card (Sylow 2 J)
-    (not_dvd_card_sylow 2 J)
+  obtain ⟨P, hP⟩ := hp.nonempty_fixed_point_of_prime_not_dvd_card (Sylow 2 (J lySeed))
+    (not_dvd_card_sylow 2 (J lySeed))
   refine ⟨P, fun x hx => ?_⟩
   have hfix : (⟨α, Subgroup.mem_zpowers α⟩ : Subgroup.zpowers α) • P = P := hP _
   have h1 : ((⟨α, Subgroup.mem_zpowers α⟩ : Subgroup.zpowers α) • x) ∈
-      ((⟨α, Subgroup.mem_zpowers α⟩ : Subgroup.zpowers α) • (P : Subgroup J)) :=
+      ((⟨α, Subgroup.mem_zpowers α⟩ : Subgroup.zpowers α) • (P : Subgroup (J lySeed))) :=
     Subgroup.smul_mem_pointwise_smul _ _ _ hx
   have h2 : ((⟨α, Subgroup.mem_zpowers α⟩ : Subgroup.zpowers α) • x) ∈
-      (((⟨α, Subgroup.mem_zpowers α⟩ : Subgroup.zpowers α) • P : Sylow 2 J) : Subgroup J) := h1
+      (((⟨α, Subgroup.mem_zpowers α⟩ : Subgroup.zpowers α) • P : Sylow 2 (J lySeed)) : Subgroup (J lySeed)) := h1
   rw [hfix] at h2
   exact h2
 
-theorem fixed_pair_J (α : MulAut J) (hα : α ^ 2 = 1) :
-    ∃ u v : J, u * u = 1 ∧ v * v = 1 ∧ u * v = v * u ∧ u ≠ 1 ∧ v ≠ 1 ∧ u ≠ v ∧ α u = u ∧
+theorem fixed_pair_J (α : MulAut (J lySeed)) (hα : α ^ 2 = 1) :
+    ∃ u v : J lySeed, u * u = 1 ∧ v * v = 1 ∧ u * v = v * u ∧ u ≠ 1 ∧ v ≠ 1 ∧ u ≠ v ∧ α u = u ∧
       α v = v := by
   obtain ⟨P, hP⟩ := exists_sylow_fixed α hα
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq J lySylow P
-  have hPg : (P : Subgroup J) = MulAut.conj g • lyS := by
+  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (J lySeed) lySylow P
+  have hPg : (P : Subgroup (J lySeed)) = MulAut.conj g • lyS lySeed := by
     rw [← hg, Sylow.coe_subgroup_smul]
     rfl
-  have hαα : ∀ y : J, α (α y) = y := fun y => by
+  have hαα : ∀ y : J lySeed, α (α y) = y := fun y => by
     have := DFunLike.congr_fun hα y
     rwa [pow_two, MulAut.mul_apply, MulAut.one_apply] at this
-  have hmem : ∀ x ∈ lyS, g⁻¹ * α (g * x * g⁻¹) * g ∈ lyS := by
+  have hmem : ∀ x ∈ lyS lySeed, g⁻¹ * α (g * x * g⁻¹) * g ∈ lyS lySeed := by
     intro x hx
-    have h1 : g * x * g⁻¹ ∈ (P : Subgroup J) := by
+    have h1 : g * x * g⁻¹ ∈ (P : Subgroup (J lySeed)) := by
       rw [hPg]
       exact ⟨x, hx, rfl⟩
     have h2 := hP _ h1
@@ -58,20 +59,20 @@ theorem fixed_pair_J (α : MulAut J) (hα : α ^ 2 = 1) :
       rw [MulAut.smul_def, ← map_inv, MulAut.conj_apply, inv_inv]
     rw [e] at h2
     exact h2
-  have hinv : ∀ x : J, g⁻¹ * α (g * (g⁻¹ * α (g * x * g⁻¹) * g) * g⁻¹) * g = x := by
+  have hinv : ∀ x : J lySeed, g⁻¹ * α (g * (g⁻¹ * α (g * x * g⁻¹) * g) * g⁻¹) * g = x := by
     intro x
     rw [show g * (g⁻¹ * α (g * x * g⁻¹) * g) * g⁻¹ = α (g * x * g⁻¹) by group, hαα]
     group
-  let β : MulAut lyS :=
+  let β : MulAut (lyS lySeed) :=
     { toFun := fun x => ⟨g⁻¹ * α (g * x * g⁻¹) * g, hmem x x.2⟩
       invFun := fun x => ⟨g⁻¹ * α (g * x * g⁻¹) * g, hmem x x.2⟩
       left_inv := fun x => Subtype.ext (hinv x)
       right_inv := fun x => Subtype.ext (hinv x)
       map_mul' := fun x y => Subtype.ext (by
         simp only [Subgroup.coe_mul]
-        rw [show g * (x * y : J) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) by group, map_mul]
+        rw [show g * (x * y : J lySeed) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) by group, map_mul]
         group) }
-  have hβ : ∀ x : lyS, (β x : J) = g⁻¹ * α (g * x * g⁻¹) * g := fun _ => rfl
+  have hβ : ∀ x : lyS lySeed, (β x : J lySeed) = g⁻¹ * α (g * x * g⁻¹) * g := fun _ => rfl
   have hβ2 : β ^ 2 = 1 := by
     apply MulEquiv.ext
     intro x
@@ -79,43 +80,43 @@ theorem fixed_pair_J (α : MulAut J) (hα : α ^ 2 = 1) :
     rw [pow_two, MulAut.mul_apply, MulAut.one_apply, hβ, hβ]
     exact hinv x
   obtain ⟨a, b, ha, hb, hab, ha1, hb1, hne, hfa, hfb⟩ := fixed_pair β hβ2
-  have hfix : ∀ x : lyS, β x = x → α (g * x * g⁻¹) = g * x * g⁻¹ := by
+  have hfix : ∀ x : lyS lySeed, β x = x → α (g * x * g⁻¹) = g * x * g⁻¹ := by
     intro x hx
     have h1 := congrArg Subtype.val hx
     rw [hβ] at h1
     calc α (g * x * g⁻¹) = g * (g⁻¹ * α (g * x * g⁻¹) * g) * g⁻¹ := by group
       _ = g * x * g⁻¹ := by rw [h1]
   refine ⟨g * a * g⁻¹, g * b * g⁻¹, ?_, ?_, ?_, ?_, ?_, ?_, hfix a hfa, hfix b hfb⟩
-  · have h1 : (a : J) * a = 1 := by
+  · have h1 : (a : J lySeed) * a = 1 := by
       have := congrArg Subtype.val ha
       simpa using this
-    calc g * (a : J) * g⁻¹ * (g * a * g⁻¹) = g * ((a : J) * a) * g⁻¹ := by group
+    calc g * (a : J lySeed) * g⁻¹ * (g * a * g⁻¹) = g * ((a : J lySeed) * a) * g⁻¹ := by group
       _ = 1 := by rw [h1]; group
-  · have h1 : (b : J) * b = 1 := by
+  · have h1 : (b : J lySeed) * b = 1 := by
       have := congrArg Subtype.val hb
       simpa using this
-    calc g * (b : J) * g⁻¹ * (g * b * g⁻¹) = g * ((b : J) * b) * g⁻¹ := by group
+    calc g * (b : J lySeed) * g⁻¹ * (g * b * g⁻¹) = g * ((b : J lySeed) * b) * g⁻¹ := by group
       _ = 1 := by rw [h1]; group
-  · have h1 : (a : J) * b = b * a := by
+  · have h1 : (a : J lySeed) * b = b * a := by
       have := congrArg Subtype.val hab
       simpa using this
-    calc g * (a : J) * g⁻¹ * (g * b * g⁻¹) = g * ((a : J) * b) * g⁻¹ := by group
-      _ = g * ((b : J) * a) * g⁻¹ := by rw [h1]
+    calc g * (a : J lySeed) * g⁻¹ * (g * b * g⁻¹) = g * ((a : J lySeed) * b) * g⁻¹ := by group
+      _ = g * ((b : J lySeed) * a) * g⁻¹ := by rw [h1]
       _ = g * b * g⁻¹ * (g * a * g⁻¹) := by group
   · intro h
     apply ha1
     apply Subtype.ext
-    calc (a : J) = g⁻¹ * (g * a * g⁻¹) * g := by group
+    calc (a : J lySeed) = g⁻¹ * (g * a * g⁻¹) * g := by group
       _ = 1 := by rw [h]; group
   · intro h
     apply hb1
     apply Subtype.ext
-    calc (b : J) = g⁻¹ * (g * b * g⁻¹) * g := by group
+    calc (b : J lySeed) = g⁻¹ * (g * b * g⁻¹) * g := by group
       _ = 1 := by rw [h]; group
   · intro h
     apply hne
     apply Subtype.ext
-    calc (a : J) = g⁻¹ * (g * a * g⁻¹) * g := by group
+    calc (a : J lySeed) = g⁻¹ * (g * a * g⁻¹) * g := by group
       _ = g⁻¹ * (g * b * g⁻¹) * g := by rw [h]
       _ = b := by group
 
@@ -201,9 +202,9 @@ theorem outer_involution_fixed_rank_one_exclusion {L : Type*} [Group L]
       2 ≤ CFSG.pRank 2 (fixedSubgroup α) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨e₀⟩ := hL
-  have e : L ≃* J := e₀.trans lyEquivJ
-  have : Finite L := Finite.of_equiv J e.symm.toEquiv
-  have hαJ : (e.symm.trans (α.trans e) : MulAut J) ^ 2 = 1 := by
+  have e : L ≃* J lySeed := e₀.trans (lyEquivJ lySeed)
+  have : Finite L := Finite.of_equiv (J lySeed) e.symm.toEquiv
+  have hαJ : (e.symm.trans (α.trans e) : MulAut (J lySeed)) ^ 2 = 1 := by
     apply MulEquiv.ext
     intro y
     have := DFunLike.congr_fun hα (e.symm y)
@@ -211,7 +212,7 @@ theorem outer_involution_fixed_rank_one_exclusion {L : Type*} [Group L]
     show e (α (e.symm (e (α (e.symm y))))) = y
     rw [MulEquiv.symm_apply_apply, this, MulEquiv.apply_symm_apply]
   obtain ⟨u, v, hu, hv, huv, hu1, hv1, hne, hfu, hfv⟩ := fixed_pair_J _ hαJ
-  have hfix : ∀ y : J, e (α (e.symm y)) = y → α (e.symm y) = e.symm y := by
+  have hfix : ∀ y : J lySeed, e (α (e.symm y)) = y → α (e.symm y) = e.symm y := by
     intro y hy
     have := congrArg e.symm hy
     rwa [MulEquiv.symm_apply_apply] at this

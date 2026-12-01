@@ -16,8 +16,8 @@ theorem inSubgroup_perfectResidual_eq_of_commutator {G : Type*} [Group G] {C N :
     (hNC : N ≤ C) (hN : ⁅N, N⁆ = N) (hcomm : ∀ x ∈ C, ∀ y ∈ C, x * y * x⁻¹ * y⁻¹ ∈ N) :
     inSubgroup perfectResidual C = N := by
   apply le_antisymm
-  · have h1 : perfectResidual C ≤ derivedSeries C 1 := iInf_le _ 1
-    rw [derivedSeries_one] at h1
+  · have h1 : perfectResidual C ≤ Subgroup.derivedSeries C 1 := iInf_le _ 1
+    rw [Subgroup.derivedSeries_one] at h1
     calc inSubgroup perfectResidual C = (perfectResidual C).map C.subtype := rfl
       _ ≤ (commutator C).map C.subtype := Subgroup.map_mono h1
       _ = ⁅C, C⁆ := by

@@ -448,10 +448,12 @@ theorem cOne_mem_centOne : cOne ∈ centOne :=
   ⟨mem_centralizer_singleton_iff.2 rfl, eNine_le_alternatingGroup cOne_mem_eNine⟩
 
 theorem cTwo_mem_centOne : cTwo ∈ centOne :=
-  ⟨mem_centralizer_singleton_iff.2 (by decide +kernel), eNine_le_alternatingGroup cTwo_mem_eNine⟩
+  ⟨mem_centralizer_singleton_iff.2 (by rw [commute_iff_eq]; decide +kernel),
+    eNine_le_alternatingGroup cTwo_mem_eNine⟩
 
 theorem cOne_mem_centTwo : cOne ∈ centTwo :=
-  ⟨mem_centralizer_singleton_iff.2 (by decide +kernel), eNine_le_alternatingGroup cOne_mem_eNine⟩
+  ⟨mem_centralizer_singleton_iff.2 (by rw [commute_iff_eq]; decide +kernel),
+    eNine_le_alternatingGroup cOne_mem_eNine⟩
 
 theorem cTwo_mem_centTwo : cTwo ∈ centTwo :=
   ⟨mem_centralizer_singleton_iff.2 rfl, eNine_le_alternatingGroup cTwo_mem_eNine⟩

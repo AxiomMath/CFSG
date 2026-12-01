@@ -29,7 +29,7 @@ variable (D : S5.SwapData S g)
     change (e : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v at he
     change (f : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v at hf
     change ((e : S.Qt ≃ₗ[ZMod 2] S.Qt) * (f : S.Qt ≃ₗ[ZMod 2] S.Qt)) v = v
-    rw [LinearEquiv.mul_apply, hf, he]
+    rw [mul_apply_eq_comp, hf, he]
   one_mem' := rfl
   inv_mem' := fun {e} he => by
     change (e : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v at he

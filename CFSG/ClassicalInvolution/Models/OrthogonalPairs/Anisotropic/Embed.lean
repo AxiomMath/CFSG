@@ -50,7 +50,7 @@ theorem embLin_one : D.embLin 1 = 1 := by
 theorem embLin_mul (S T : Module.End K (Fin 3 → K')) :
     D.embLin (S * T) = D.embLin S * D.embLin T := by
   ext x
-  simp only [embLin_apply, Module.End.mul_apply, map_add, D.coords_incl, map_sub]
+  simp only [embLin_apply, mul_apply_eq_comp, map_add, D.coords_incl, map_sub]
   abel
 
 theorem embLin_apply_eq (S : Module.End K (Fin 3 → K')) (x : V) :

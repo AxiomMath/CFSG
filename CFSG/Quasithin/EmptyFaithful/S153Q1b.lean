@@ -92,7 +92,7 @@ theorem closure_odd_eq_top {H : Type*} [Group H] [Finite H] [Group.IsPerfect H] 
     exact Subgroup.subset_closure (show Odd (orderOf (g ^ 2 ^ a)) by rw [hord]; exact hm)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Group.IsNilpotent (H ⧸ Subgroup.closure S) := h2.isNilpotent
-  have : Group.IsSolvable (H ⧸ Subgroup.closure S) := IsNilpotent.to_isSolvable
+  have : Group.IsSolvable (H ⧸ Subgroup.closure S) := Group.IsNilpotent.to_isSolvable
   by_contra hne
   have : Nontrivial (H ⧸ Subgroup.closure S) := QuotientGroup.nontrivial_iff.mpr hne
   exact Group.IsPerfect.not_isSolvable (H ⧸ Subgroup.closure S) inferInstance

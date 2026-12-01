@@ -62,7 +62,8 @@ theorem closure_centAut_zero :
   symm
   rw [eq_top_iff]
   intro x _
-  rw [Subgroup.mem_centralizer_singleton_iff, mul_one, one_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff]
+  exact Commute.one_right x
 
 theorem closure_centAut_of
     {j : ℕ} (hj : j = 1 ∨ j = 2) :

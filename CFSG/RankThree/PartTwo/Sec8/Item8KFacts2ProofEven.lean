@@ -209,7 +209,7 @@ theorem evenFrobGL_tv12 (c : L) :
   fin_cases a <;> fin_cases b <;>
     simp [Matrix.transvection, Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply,
       Matrix.single_apply, hinv, Matrix.map_apply, Matrix.diagonal_apply]
-  all_goals grind
+  grind
 
 theorem evenFrobGL_tv02 (c : L) :
     evenFrobGL μ Fr (tvGL (i := 0) (j := 2) (by decide) c) =
@@ -222,7 +222,7 @@ theorem evenFrobGL_tv02 (c : L) :
   fin_cases a <;> fin_cases b <;>
     simp [Matrix.transvection, Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply,
       Matrix.single_apply, hinv, Matrix.map_apply, Matrix.diagonal_apply]
-  all_goals grind
+  grind
 
 theorem evenFrobGL_tv10 (c : L) :
     evenFrobGL μ Fr (tvGL (i := 1) (j := 0) (by decide) c) =
@@ -235,7 +235,7 @@ theorem evenFrobGL_tv10 (c : L) :
   fin_cases a <;> fin_cases b <;>
     simp [Matrix.transvection, Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply,
       Matrix.single_apply, hinv, Matrix.map_apply, Matrix.diagonal_apply]
-  all_goals grind
+  grind
 
 theorem evenFrobGL_tv21 (c : L) :
     evenFrobGL μ Fr (tvGL (i := 2) (j := 1) (by decide) c) =
@@ -261,7 +261,7 @@ theorem evenFrobGL_tv20 (c : L) :
   fin_cases a <;> fin_cases b <;>
     simp [Matrix.transvection, Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply,
       Matrix.single_apply, hinv, Matrix.map_apply, Matrix.diagonal_apply]
-  all_goals grind
+  grind
 
 end Partners
 

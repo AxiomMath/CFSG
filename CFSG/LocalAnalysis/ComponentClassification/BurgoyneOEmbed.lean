@@ -65,7 +65,7 @@ theorem embed4_apply_of (hd : 4 ≤ d) (X : Matrix (Fin 4) (Fin 4) K) {i j : Fin
   · have hne : i ≠ j := fun h => by rw [h] at hi; omega
     rw [e4_symm_of_ge hd hi, e4_symm_of_lt hd hj, fromBlocks_apply₂₁, Matrix.zero_apply]
     simp [hne]
-  · rw [e4_symm_of_ge hd hi, e4_symm_of_ge hd hj, fromBlocks_apply₂₂, one_apply]
+  · rw [e4_symm_of_ge hd hi, e4_symm_of_ge hd hj, fromBlocks_apply₂₂, Matrix.one_apply]
     by_cases h : i = j
     · subst h
       simp

@@ -139,7 +139,7 @@ theorem isPrimeReduced_iff_open_pCore {E : Type*} [Group E] (p : ℕ) (V : Subgr
         CFSG.Open.pCore p (E ⧸ Subgroup.centralizer (V : Set E)) = ⊥ := by
   unfold IsPrimeReduced
   refine exists_congr fun hN => and_congr_right fun _ => ?_
-  try with_reducible rfl
+  with_reducible rfl
 
 namespace BlueprintB2
 

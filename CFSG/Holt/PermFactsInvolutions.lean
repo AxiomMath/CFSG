@@ -174,7 +174,7 @@ section Centralizer
 
 theorem padicValNat_two_factorial_two_mul (r : ℕ) :
     padicValNat 2 (2 * r)! = r + padicValNat 2 r ! := by
-  rw [padicValNat_factorial_mul, add_comm]
+  rw [Nat.padicValNat_def, multiplicity_factorial_mul, add_comm, Nat.padicValNat_def]
 
 theorem add_two_lt_two_pow_padicValNat_factorial {n : ℕ} (hn : 4 ≤ n) (heven : Even n) :
     n + 2 < 2 ^ padicValNat 2 n ! := by
@@ -185,8 +185,9 @@ theorem add_two_lt_two_pow_padicValNat_factorial {n : ℕ} (hn : 4 ≤ n) (heven
     induction k, hk using Nat.le_induction with
     | base => norm_num
     | succ k _ ih => rw [pow_succ]; omega
-  have h1 : 1 ≤ padicValNat 2 r ! :=
-    one_le_padicValNat_of_dvd (Nat.factorial_pos r).ne' (Nat.dvd_factorial two_pos hr)
+  have h1 : 1 ≤ padicValNat 2 r ! := by
+    rw [Nat.padicValNat_def]
+    exact one_le_multiplicity_of_dvd (Nat.factorial_pos r).ne' (Nat.dvd_factorial two_pos hr)
   have h2 := h2 r hr
   rw [← two_mul, padicValNat_two_factorial_two_mul]
   calc 2 * r + 2 < 2 ^ (r + 1) := by rw [pow_succ]; omega
@@ -226,7 +227,8 @@ theorem exists_isPGroup_le_centralizer_card_eq {s : Perm Γ} (hs : s ^ 2 = 1)
   rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _), T.card_eq_multiplicity,
     nat_card_centralizer_of_sq_eq_one hs hfree, hr, Nat.mul_div_cancel_left _ two_pos,
     padicValNat_two_factorial_two_mul, Nat.factorization_def _ Nat.prime_two,
-    padicValNat.mul (by positivity) (Nat.factorial_pos r).ne', padicValNat.prime_pow]
+    Nat.multiplicity_mul (by positivity) (Nat.factorial_pos r).ne', Nat.multiplicity_prime_pow,
+    Nat.padicValNat_def]
 
 end Centralizer
 

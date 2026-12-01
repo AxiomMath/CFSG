@@ -27,7 +27,7 @@ theorem exists_sevenElement_centralizing_D_aux_fixed {X : Type} [Group X] [Finit
     rintro ⟨a, ha⟩ ⟨y, hyY, hyN⟩
     refine ⟨Y.mul_mem (Y.mul_mem (hAY ha) hyY) (Y.inv_mem (hAY ha)), ?_⟩
     have h1 := hcomm a ha
-    have h2 : a * (x⁻¹ * y) * a⁻¹ ∈ N := Normal.conj_mem ‹N.Normal› _ hyN a
+    have h2 : a * (x⁻¹ * y) * a⁻¹ ∈ N := ‹N.Normal›.conj_mem _ hyN a
     have h3 : x⁻¹ * (a * y * a⁻¹) = (x⁻¹ * (a * x * a⁻¹)) * (a * (x⁻¹ * y) * a⁻¹) := by group
     show x⁻¹ * (a * y * a⁻¹) ∈ N
     rw [h3]

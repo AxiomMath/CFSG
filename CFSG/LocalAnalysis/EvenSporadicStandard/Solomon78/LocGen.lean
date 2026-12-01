@@ -112,7 +112,7 @@ theorem eq_of_index_two_of_isPerfect {H : Type*} [Group H] [Finite H] {E F : Sub
   have hcyc : IsCyclic (H ⧸ F) := isCyclic_of_prime_card hcard
   let _ : CommGroup (H ⧸ F) := IsCyclic.commGroup
   have hker : commutator E ≤ ((QuotientGroup.mk' F).comp E.subtype).ker :=
-    Abelianization.commutator_subset_ker _
+    Group.Abelianization.commutator_le_ker _
   rw [show commutator E = ⊤ from hE.commutator_eq_top] at hker
   have hEF : E ≤ F := by
     intro e he

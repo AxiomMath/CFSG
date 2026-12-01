@@ -71,7 +71,7 @@ theorem ne_bot_of_isComponent' {X : Type*} [Group X] {L : Subgroup X} (hL : CFSG
     have : Subsingleton L := by
       rw [h]
       infer_instance
-    infer_instance
+    exact Quotient.instSubsingletonQuotient _
   exact Subsingleton.elim _ _
 
 omit [Finite Q] in

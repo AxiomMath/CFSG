@@ -117,27 +117,30 @@ theorem padicValNat_235 (a b e : ℕ) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  have h2 : padicValNat 2 (3 ^ b) = 0 := padicValNat.eq_zero_of_not_dvd (by
+  have h2 : multiplicity 2 (3 ^ b) = 0 := multiplicity_eq_zero_of_not_dvd (by
     intro hd; have := (Nat.prime_two.dvd_of_dvd_pow hd); omega)
-  have h2' : padicValNat 2 (5 ^ e) = 0 := padicValNat.eq_zero_of_not_dvd (by
+  have h2' : multiplicity 2 (5 ^ e) = 0 := multiplicity_eq_zero_of_not_dvd (by
     intro hd; have := (Nat.prime_two.dvd_of_dvd_pow hd); omega)
-  have h3 : padicValNat 3 (2 ^ a) = 0 := padicValNat.eq_zero_of_not_dvd (by
+  have h3 : multiplicity 3 (2 ^ a) = 0 := multiplicity_eq_zero_of_not_dvd (by
     intro hd; have := (Nat.prime_three.dvd_of_dvd_pow hd); omega)
-  have h3' : padicValNat 3 (5 ^ e) = 0 := padicValNat.eq_zero_of_not_dvd (by
+  have h3' : multiplicity 3 (5 ^ e) = 0 := multiplicity_eq_zero_of_not_dvd (by
     intro hd; have := (Nat.prime_three.dvd_of_dvd_pow hd); omega)
-  have h5 : padicValNat 5 (2 ^ a) = 0 := padicValNat.eq_zero_of_not_dvd (by
+  have h5 : multiplicity 5 (2 ^ a) = 0 := multiplicity_eq_zero_of_not_dvd (by
     intro hd; have := ((by norm_num : Nat.Prime 5).dvd_of_dvd_pow hd); omega)
-  have h5' : padicValNat 5 (3 ^ b) = 0 := padicValNat.eq_zero_of_not_dvd (by
+  have h5' : multiplicity 5 (3 ^ b) = 0 := multiplicity_eq_zero_of_not_dvd (by
     intro hd; have := ((by norm_num : Nat.Prime 5).dvd_of_dvd_pow hd); omega)
   have p2 : (2 : ℕ) ^ a ≠ 0 := by positivity
   have p3 : (3 : ℕ) ^ b ≠ 0 := by positivity
   have p5 : (5 : ℕ) ^ e ≠ 0 := by positivity
   refine ⟨?_, ?_, ?_⟩
-  · rw [padicValNat.mul (by positivity) p5, padicValNat.mul p2 p3, padicValNat.prime_pow, h2, h2']
+  · rw [Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) p5,
+      Nat.multiplicity_mul p2 p3, Nat.multiplicity_prime_pow, h2, h2']
     simp
-  · rw [padicValNat.mul (by positivity) p5, padicValNat.mul p2 p3, padicValNat.prime_pow, h3, h3']
+  · rw [Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) p5,
+      Nat.multiplicity_mul p2 p3, Nat.multiplicity_prime_pow, h3, h3']
     simp
-  · rw [padicValNat.mul (by positivity) p5, padicValNat.mul p2 p3, padicValNat.prime_pow, h5, h5']
+  · rw [Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) p5,
+      Nat.multiplicity_mul p2 p3, Nat.multiplicity_prime_pow, h5, h5']
     simp
 
 theorem card_pow_inj {c c' m m' : ℕ} (hc : c = 6 ∨ c = 12 ∨ c = 20 ∨ c = 72)

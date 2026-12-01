@@ -202,7 +202,7 @@ theorem eq_one_or_eq_z_of_nuG_eq_one (h : T7F2.Hyp25T p f Ω K K' W S R R' z t u
   have hti : t'⁻¹ = t' := inv_eq_of_mul_eq_one_right ht2
   set C : Subgroup G := Subgroup.centralizer ({z} : Set G) with hCdef
   have hmemC : ∀ g : G, g ∈ C ↔ g * z = z * g := fun g => by
-    rw [hCdef, Subgroup.mem_centralizer_singleton_iff]
+    rw [hCdef, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hSC : (S : Subgroup G) ≤ C := fun s hs => (hmemC s).mpr (h.hyp.hzS s hs)
   obtain ⟨c, hcC, hcS⟩ := exists_conj_mem_sylow S hSC ((hmemC x).mpr hxz) hx2
   have hcz : c * z = z * c := (hmemC c).mp hcC
@@ -325,7 +325,7 @@ theorem exists_hom_swapProd (h : T7F2.Hyp25T p f Ω K K' W S R R' z t u₁ u₂ 
   let _ : CommGroup (GaloisField p f ≃+* GaloisField p f) := ringAutCommGroup _
   set C : Subgroup G := Subgroup.centralizer ({z} : Set G) with hC
   have hmemC : ∀ g : G, g ∈ C ↔ g * z = z * g := fun g => by
-    rw [hC, Subgroup.mem_centralizer_singleton_iff]
+    rw [hC, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have ht'z : t' * z = z * t' := t'_comm_z h
   have ht'C : t' ∈ C := (hmemC t').mpr ht'z
   set N : Subgroup G := C ⊓ Subgroup.normalizer (K : Set G) with hN

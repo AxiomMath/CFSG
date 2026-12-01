@@ -17,7 +17,8 @@ theorem exists_fusion_psl2 {F : Type} [Field F] [Finite F] (hF : Nat.card F = 3 
   obtain ⟨hUe, hUcard⟩ := centralizer_psl2_of_pow_three (n := 6) (by norm_num) hF hb1 hb3
   set U : Subgroup (PSL2 F) := Subgroup.centralizer ({b} : Set (PSL2 F)) with hUdef
   have hmemU : ∀ y : PSL2 F, y ∈ U ↔ y * b = b * y := fun y => by
-    rw [hUdef, Subgroup.mem_centralizer_singleton_iff]
+    rw [hUdef]
+    exact Subgroup.mem_centralizer_singleton_iff
   have hUc : ∀ x ∈ U, ∀ y ∈ U, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hUe.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hU3 : ∀ x ∈ U, x ^ 3 = 1 := hUe.2

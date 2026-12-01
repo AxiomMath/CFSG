@@ -84,10 +84,10 @@ theorem exists_noncentral_fixed_of_sylow_normal (hB : RankBoundTStar)
     exact hg₂ x hx
   have hTL : T ≤ L := fun y hy => by
     obtain ⟨x, hx, rfl⟩ := (hTmem y).1 hy
-    exact Subgroup.Normal.conj_mem ‹L.Normal› x (hT₀L hx) g₂
+    exact Subgroup.Normal.conj_mem (H := L) x (hT₀L hx) g₂
   have hFL : F ≤ L := fun y hy => by
     obtain ⟨x, hx, rfl⟩ := (hFmem y).1 hy
-    exact Subgroup.Normal.conj_mem ‹L.Normal› x (hF₀L hx) g₁
+    exact Subgroup.Normal.conj_mem (H := L) x (hF₀L hx) g₁
   have hZF : Z ≤ F := fun z hz => (hFmem z).2 ⟨z, hZF₀ hz, hZfix z hz g₁⟩
   have hFcard : Nat.card F = Nat.card F₀ :=
     Subgroup.card_map_of_injective (MulAut.conj g₁).injective

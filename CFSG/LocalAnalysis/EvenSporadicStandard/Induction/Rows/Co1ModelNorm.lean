@@ -33,7 +33,7 @@ theorem co1_K_eq {H : Type} [Group H] {L K : Subgroup H} {u : H}
   have hcent : ∀ k ∈ K.subgroupOf L, Ψ k ∈ GA ⊓ Subgroup.centralizer {A₁} := by
     intro k hk
     refine Subgroup.mem_inf.2 ⟨hΨA k, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hΨu, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hΨu, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (hQ.2.2.2.1 k (Subgroup.mem_subgroupOf.1 hk))
   have hle : (K.subgroupOf L).map Ψ ≤ ιC.range := by

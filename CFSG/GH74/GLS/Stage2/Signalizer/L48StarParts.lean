@@ -29,7 +29,7 @@ theorem le_of_normal_of_commutator_eq {C : Type} [Group C] {L : Subgroup C} [L.N
   rw [← h]
   refine Subgroup.commutator_le.mpr fun y _ w hw => ?_
   have hwL : w ∈ L := Subgroup.zpowers_le.mpr hs hw
-  have : y * w * y⁻¹ ∈ L := Subgroup.Normal.conj_mem inferInstance w hwL y
+  have : y * w * y⁻¹ ∈ L := Subgroup.Normal.conj_mem w hwL y
   simpa [commutatorElement_def] using L.mul_mem this (L.inv_mem hwL)
 
 

@@ -334,7 +334,7 @@ theorem E6_highest_root_graph_fixed_and_signed_order_five_descent (K : Type) [Fi
     obtain ⟨B, rfl⟩ := hg
     have hJ : Matrix.SpecialLinearGroup.map σ.toRingHom (WSL : SL2 K) = WSL := by
       ext i j
-      simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+      simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
       fin_cases i <;> fin_cases j <;> simp [WSL]
     have hJ2 : ((WSL : SL2 K) : Matrix (Fin 2) (Fin 2) K) * (WSL : SL2 K) = -1 := by
       ext i j

@@ -68,7 +68,7 @@ theorem fieldActor_twE6R0 {δ : K ≃+* K} (c : Kˣ)
   have hA : Matrix.SpecialLinearGroup.map δ.toRingHom (compSL2 ((c : K) + ((c⁻¹ : Kˣ) : K))) =
       compSL2 ((c : K) + ((c⁻¹ : Kˣ) : K)) := by
     apply Subtype.ext
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [compSL2]; simpa using hδc
   apply Subtype.ext
@@ -78,7 +78,7 @@ theorem fieldActor_twE6T (δ : K ≃+* K) :
     fieldActor (unitaryInvolution K ℓ f) δ (twE6T K ℓ f) = twE6T K ℓ f := by
   have hA : Matrix.SpecialLinearGroup.map δ.toRingHom (-1 : SL2 K) = -1 := by
     apply Subtype.ext
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe]
     ext i j
     fin_cases i <;> fin_cases j <;> simp
   apply Subtype.ext

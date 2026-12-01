@@ -60,7 +60,7 @@ theorem mul_apply_of_sameBlock {I : Set ℕ} {A B : SpecialLinearGroup (Fin n) K
     (hij : SameBlock I i j) {s : Finset (Fin n)} (hs : ∀ k : Fin n, SameBlock I i k → k ∈ s) :
     ((A * B : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) i j =
       ∑ k ∈ s, (A : Matrix (Fin n) (Fin n) K) i k * (B : Matrix (Fin n) (Fin n) K) k j := by
-  rw [SpecialLinearGroup.coe_mul, mul_apply]
+  rw [SpecialLinearGroup.coe_mul, Matrix.mul_apply]
   refine (Finset.sum_subset (Finset.subset_univ s) fun k _ hk => ?_).symm
   obtain ⟨c, hc, hck⟩ : ∃ c ∈ I, ¬ (c ≤ (i : ℕ) ↔ c ≤ (k : ℕ)) := by
     by_contra h
@@ -188,7 +188,7 @@ theorem blockMat_apply_of_eq {p : ℕ} {hp : p + 2 ≤ n} {A : Matrix (Fin n) (F
 theorem blockMat_one (p : ℕ) (hp : p + 2 ≤ n) :
     blockMat p hp (1 : Matrix (Fin n) (Fin n) K) = 1 := by
   ext a b
-  simp [blockMat, one_apply, Fin.ext_iff]
+  simp [blockMat, Matrix.one_apply, Fin.ext_iff]
 
 theorem sameBlock_pair_iff {J : Set ℕ} (hJ : ∀ x ∈ J, x + 1 ∉ J) {p : ℕ} (hpJ : p + 1 ∈ J)
     (hp : p + 2 ≤ n) {a : ℕ} (ha : a < 2) {k : ℕ} (hk : k < n) :
@@ -310,7 +310,7 @@ theorem mem_blockRadical_joinCuts_iff [Finite K] (hK : Nat.card K = 2) {J : Set 
       (sameBlock_pair_iff hJ hpJ hp ha (by omega)).mpr (by omega)
     have h := hA' ⟨p + a, by omega⟩ ⟨p + b, by omega⟩ hab
     rw [blockMat_apply_of_eq (i := ⟨p + a, by omega⟩) (j := ⟨p + b, by omega⟩) rfl rfl, h]
-    simp [one_apply, Fin.ext_iff]
+    simp [Matrix.one_apply, Fin.ext_iff]
   · intro h
     refine ⟨hA, fun i k hik => ?_⟩
     rw [sameBlock_joinCuts_iff hJ i.isLt k.isLt] at hik
@@ -346,7 +346,7 @@ theorem mul_apply_superdiag {A B : SpecialLinearGroup (Fin n) K} (hA : A ∈ uni
         (B : Matrix (Fin n) (Fin n) K) ⟨p, by omega⟩ ⟨p + 1, hp⟩ := by
   have hne : (⟨p, by omega⟩ : Fin n) ≠ ⟨p + 1, hp⟩ := fun h => by
     simpa using congrArg Fin.val h
-  rw [SpecialLinearGroup.coe_mul, mul_apply, Fintype.sum_eq_add _ _ hne fun k hk => ?_]
+  rw [SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fintype.sum_eq_add _ _ hne fun k hk => ?_]
   · rw [hA.2, hB.2, one_mul, mul_one, add_comm]
   · rcases lt_or_gt_of_ne hk.1 with h | h
     · rw [hA.1 _ _ h, zero_mul]

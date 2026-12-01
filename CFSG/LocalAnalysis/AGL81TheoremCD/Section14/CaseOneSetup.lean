@@ -544,7 +544,7 @@ theorem CaseOneCtx.R_le_normalizer_J
     exact (by norm_num : Nat.Coprime 27 2).pow_right n
   have hsolv : Group.IsSolvable ↥R := by
     have : Group.IsNilpotent ↥R := hR2.isNilpotent
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   have hmain := CFSG.AGLEmbedding.le_commutator_sup_inf_centralizer_of_coprime
     (R := R) (A := Q ⊓ J) hAR hcop hsolv
   refine hmain.trans (sup_le ?hcomm ?hcent)

@@ -34,7 +34,7 @@ theorem triality_pow_mem {N : Subgroup M} [N.Normal] {θ ρ ι c : M} {k : ℕ} 
         = (ρ * ι * ρ⁻¹) * (ρ * θ ^ k * ρ⁻¹) * (ρ * c * ρ⁻¹) * (c⁻¹ * (θ ^ k)⁻¹ * ι⁻¹) := by group
       _ = _ := by rw [h1, h2]; group
   rw [e] at hcomm
-  have hρι : ρ * ι * ρ⁻¹ ∈ N := Subgroup.Normal.conj_mem inferInstance ι hι ρ
+  have hρι : ρ * ι * ρ⁻¹ ∈ N := Subgroup.Normal.conj_mem (self := inferInstance) ι hι ρ
   have hT : (θ ^ k)⁻¹ * (θ ^ k)⁻¹ ∈ N := by
     have := N.mul_mem (N.mul_mem (N.inv_mem hρι) hcomm) hι
     simpa [mul_assoc] using this

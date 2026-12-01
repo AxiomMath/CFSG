@@ -83,7 +83,7 @@ private theorem isLinRefl_conj {V : Type*} [AddCommGroup V] [Module (ZMod p) V]
   refine ⟨g x, f.comp g.symm.toLinearMap, ?_, ?_⟩
   · simp [hfx]
   · intro v
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hT (g⁻¹ v)]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hT (g⁻¹ v)]
     simp [map_sub, map_smul]
 
 theorem isSwap_symm_apply_of_isRefl [Module.Finite (ZMod p) U] (hp : p ≠ 2) {ℓ : ℕ}

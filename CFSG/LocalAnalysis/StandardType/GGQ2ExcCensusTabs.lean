@@ -415,7 +415,7 @@ private theorem reflection_rt_aux (hT : Chk.tabsOK m T = true) (u t t' : Root m)
   have hεε : (ε : ZMod 3) * (ε : ZMod 3) = 1 := by
     rcases hε with rfl | rfl <;> norm_num
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   calc reflection m t' v
       = v - root m t' v • coroot m t' := reflection_apply m t' v
     _ = v - ((ε : ZMod 3) * (root m t v - (pairing m t u : ZMod 3) * root m u v)) •

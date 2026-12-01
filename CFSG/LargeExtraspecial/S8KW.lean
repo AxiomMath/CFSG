@@ -98,7 +98,7 @@ theorem apply_sub_mem_Vt_of_forall {l : S.O} (hl : l ∈ S.Lbar g)
         (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) ((l : S.Qt ≃ₗ[ZMod 2] S.Qt) w)) +
       ((τ : S.Qt ≃ₗ[ZMod 2] S.Qt) ((l : S.Qt ≃ₗ[ZMod 2] S.Qt) w - w) -
         ((l : S.Qt ≃ₗ[ZMod 2] S.Qt) w - w)) + ((l : S.Qt ≃ₗ[ZMod 2] S.Qt) v - v) := by
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply, map_add,
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, map_add,
       map_sub]
     rw [← coe_mul_apply l τ, h1, coe_mul_apply, coe_mul_apply]
     abel

@@ -140,7 +140,7 @@ theorem blockOn_apply_not_mem (J : Finset (Fin n)) (X : Matrix (Fin J.card) (Fin
     have hne : i ≠ j := fun h => hi (h ▸ hj)
     simp [hne]
   · rw [Equiv.sumCompl_symm_apply_of_neg hi, Equiv.sumCompl_symm_apply_of_neg hj,
-      fromBlocks_apply₂₂, one_apply]
+      fromBlocks_apply₂₂, Matrix.one_apply]
     by_cases h : i = j
     · subst h
       simp

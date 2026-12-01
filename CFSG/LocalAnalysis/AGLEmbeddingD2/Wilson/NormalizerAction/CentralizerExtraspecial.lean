@@ -98,7 +98,7 @@ theorem ker_sub_id_le_centralFixed (hfield : IsField (centralImageAlgebra ρ z))
     have e := congrArg (fun k : centralImageAlgebra ρ z =>
       (k : Module.End (ZMod 2) (centralImage ρ z)) ⟨w, hw⟩) hd'
     simp only [Subalgebra.coe_mul, Subalgebra.coe_sub, Subalgebra.coe_one,
-      Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply, hcw, sub_self, map_zero] at e
+      mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self, hcw, sub_self, map_zero] at e
     exact e.symm
   have : w = 0 := congrArg Subtype.val hw0
   rw [this, add_zero]
@@ -183,11 +183,11 @@ theorem centralizer_le_zpowers_of_realization {G : Type*} [Group G] [Finite G]
     apply Units.ext
     apply LinearMap.ext
     intro v
-    rw [Units.val_mul, Units.val_mul, Representation.asGroupHom_apply, Module.End.mul_apply,
-      Module.End.mul_apply]
+    rw [Units.val_mul, Units.val_mul, Representation.asGroupHom_apply, mul_apply_eq_comp,
+      mul_apply_eq_comp]
     have hcomm : (g : G) * h = h * g := Subgroup.mem_centralizer_iff.1 h.2 g g.2
     have h' := congrArg (fun k : G => (Λ k) v) hcomm
-    simp only [map_mul, LinearEquiv.mul_apply] at h'
+    simp only [map_mul, mul_apply_eq_comp] at h'
     exact h'
   let ψ : H →* C := MonoidHom.codRestrict
     ((LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) V).symm.toMonoidHom.comp
@@ -272,7 +272,7 @@ theorem centralizer_le_zpowers_of_realization {G : Type*} [Group G] [Finite G]
       apply LinearMap.ext
       intro v
       have h' := congrArg (fun k : G => (Λ k) v) hcomm
-      simp only [map_mul, LinearEquiv.mul_apply] at h'
+      simp only [map_mul, mul_apply_eq_comp] at h'
       exact h'.symm
     have h := scalar_pow_thirtythree_of_isometry ρ z hρz11 hcompl
       (QuadraticMap.polarBilin q) hnd hzb
@@ -316,7 +316,7 @@ theorem centralizer_le_zpowers_of_realization {G : Type*} [Group G] [Finite G]
     rw [h1] at h2
     have hwU : w ∈ centralFixed ρ z ⊓ centralImage ρ z := by
       refine Submodule.mem_inf.2 ⟨?_, hw⟩
-      simp only [centralFixed, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+      simp only [centralFixed, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
         sub_eq_zero]
       exact h2.symm
     rw [hcompl.inf_eq_bot] at hwU

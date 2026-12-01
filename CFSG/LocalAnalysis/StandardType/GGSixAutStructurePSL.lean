@@ -65,7 +65,7 @@ theorem gammaSL_map (σ : K ≃+* K) (g : SpecialLinearGroup (Fin n) K) :
   ext i j
   rw [coe_gammaSL, SpecialLinearGroup.map_apply_coe, coe_gammaSL, ← map_inv,
     SpecialLinearGroup.map_apply_coe]
-  simp [Matrix.submatrix_apply, Matrix.transpose_apply, RingHom.mapMatrix_apply]
+  simp [Matrix.submatrix_apply, Matrix.transpose_apply]
 
 theorem gammaSL_gammaSL (g : SpecialLinearGroup (Fin n) K) : gammaSL (gammaSL g) = g := by
   ext i j

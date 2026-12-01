@@ -172,8 +172,8 @@ theorem IsPSL3Cover.mem_inf_centralizer_single (hp : p.Prime) (hρ : IsPSL3Cover
     exact (hρ.commute_of_commute hp hd hxC'.symm).symm
   · rintro ⟨m, hm, rfl⟩
     refine Subgroup.mem_inf.2 ⟨hρ.range_eq ▸ ⟨m, rfl⟩, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.1 hm]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.1 hm).map ρ
 
 theorem IsPSL3Cover.inf_centralizer_tNon (hp : p.Prime) (hρ : IsPSL3Cover p A J ρ) {ζ : Kˣ}
     (hζ : IsZeta p ζ) :

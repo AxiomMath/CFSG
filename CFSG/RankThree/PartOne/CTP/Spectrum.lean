@@ -596,7 +596,7 @@ theorem perfect_fixes_line (H : Subgroup SL(3, F)) [Group.IsPerfect H] {v : Fin 
     intro g
     have hsub : Subsingleton χ.toHomUnits.range := by
       have : Group.IsPerfect χ.toHomUnits.range := Group.IsPerfect.range χ.toHomUnits
-      infer_instance
+      exact Group.IsPerfect.subsingleton_of_isMulCommutative
     have h1 : (⟨χ.toHomUnits g, ⟨g, rfl⟩⟩ : χ.toHomUnits.range) = 1 := Subsingleton.elim _ _
     have h2 : χ.toHomUnits g = 1 := congrArg Subtype.val h1
     have h3 := congrArg Units.val h2
@@ -953,7 +953,7 @@ theorem eigenbasis_or_commutative {F : Type} [Field F] [Finite F] {p : ℕ} (hp 
       _ = (r * d i) • b i := by rw [h, smul_smul]
   · right
     push Not at hr
-    have hirr := X_pow_sub_C_irreducible_of_prime hp hr
+    have hirr := irreducible_X_pow_sub_C_of_prime hp hr
     intro A B hA hB
     have hv : (Pi.single 0 1 : Fin 3 → F) ≠ 0 := by
       intro h

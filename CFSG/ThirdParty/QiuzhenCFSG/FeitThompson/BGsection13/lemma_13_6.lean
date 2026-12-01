@@ -467,14 +467,14 @@ private theorem CFSG.section13_le_normalizer_ambientDerivedSubgroup
     rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
     let aK : K := ⟨a, hAK ha⟩
     have hconj : aK * y * aK⁻¹ ∈ derivedSubgroup K := by
-      exact Subgroup.Normal.conj_mem inferInstance y hy aK
+      exact (Subgroup.derivedSeries_normal K 1).conj_mem y hy aK
     change a * ((y : K) : G) * a⁻¹ ∈ ambientDerivedSubgroup K
     exact Subgroup.mem_map_of_mem K.subtype hconj
   · intro hx
     rcases Subgroup.mem_map.mp hx with ⟨y, hy, hyx⟩
     let aK : K := ⟨a, hAK ha⟩
     have hconj : aK⁻¹ * y * aK ∈ derivedSubgroup K := by
-      simpa using (Subgroup.Normal.conj_mem inferInstance y hy aK⁻¹)
+      exact (Subgroup.derivedSeries_normal K 1).conj_mem' y hy aK
     refine Subgroup.mem_map.mpr ?_
     refine ⟨aK⁻¹ * y * aK, hconj, ?_⟩
     have hyx' : ((y : K) : G) = a * x * a⁻¹ := hyx

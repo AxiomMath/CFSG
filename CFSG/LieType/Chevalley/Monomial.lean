@@ -17,7 +17,7 @@ variable {b wt ρ}
 theorem isMonomial_one : IsMonomial b wt ρ 1 (1 : W) := by
   classical
   intro i j h
-  rw [map_one, Module.End.one_apply, Module.Basis.repr_self, Finsupp.single_apply] at h
+  rw [map_one, one_apply_eq_self, Module.Basis.repr_self, Finsupp.single_apply] at h
   split_ifs at h with hij
   · rw [hij, one_smul]
   · exact absurd rfl h
@@ -25,7 +25,7 @@ theorem isMonomial_one : IsMonomial b wt ρ 1 (1 : W) := by
 theorem IsMonomial.mul {x y : G} {w w' : W} (hx : IsMonomial b wt ρ x w)
     (hy : IsMonomial b wt ρ y w') : IsMonomial b wt ρ (x * y) (w * w') := by
   intro i j h
-  rw [map_mul, Module.End.mul_apply] at h
+  rw [map_mul, mul_apply_eq_comp] at h
   set c := b.repr (ρ y (b j)) with hc
   have hexp : ρ y (b j) = c.sum fun k a => a • b k := by
     rw [hc, ← Finsupp.linearCombination_apply, Module.Basis.linearCombination_repr]
@@ -47,7 +47,7 @@ theorem IsMonomial.unique (hfaith : ∀ w w' : W, (∀ j, w • wt j = w' • wt
   have hne : ρ x (b j) ≠ 0 := by
     intro h0
     have := congrArg (ρ x⁻¹) h0
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply,
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self,
       map_zero] at this
     exact b.ne_zero j this
   obtain ⟨i, hi⟩ : ∃ i, b.repr (ρ x (b j)) i ≠ 0 := by

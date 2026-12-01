@@ -214,7 +214,7 @@ theorem false_of_fixed_complement {K : Type*} [Field K] (h2 : (2 : K) ≠ 0) {V 
     · intro u hu
       refine ⟨ψ σ⁻¹ u, hU σ⁻¹ u hu, ?_⟩
       show ψ σ (ψ σ⁻¹ u) = u
-      rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
       rfl
   let ρ : Perm (Fin 4) →* (U ≃ₗ[K] U) :=
     { toFun := fun σ => LinearEquiv.ofSubmodules (ψ σ) U U (hmap σ)

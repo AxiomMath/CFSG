@@ -232,8 +232,8 @@ theorem kFacts1918_of_isA6ModZ3 {X : Type} [Group X] [Finite X] (hX : IsA6ModZ3 
     rw [Sylow.card_eq_multiplicity P, hRcard]
     rw [Nat.factorization_def 12 (by norm_num : Nat.Prime 2)]
     rw [show (12 : ℕ) = 2 ^ 2 * 3 by norm_num,
-      padicValNat_base_pow_mul (by norm_num) (by norm_num) 2,
-      padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3)]
+      multiplicity_base_pow_mul (by norm_num) (by norm_num) 2,
+      multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3)]
     norm_num
   have hPmapcard : Nat.card ↥(P.map R.subtype) = 4 := by
     rw [← Nat.card_congr

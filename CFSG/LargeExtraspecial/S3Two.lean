@@ -398,7 +398,8 @@ theorem lemma_3_2_index {α : G} (hαM : α ∈ S.M) (hα2 : α ^ 2 = 1)
     rintro _ ⟨g, hg, rfl⟩
     refine ⟨⟨g, rfl⟩, mem_centralizer_singleton_iff.mpr ?_⟩
     have hgα : g * ⟨α, hαM⟩ = ⟨α, hαM⟩ * g :=
-      Subtype.ext (mem_centralizer_singleton_iff.mp (mem_subgroupOf.mp hg).2)
+      Subtype.ext (mem_centralizer_singleton_iff.mp (mem_subgroupOf.mp hg).2).eq
+    show S.ρ g * S.ρ ⟨α, hαM⟩ = S.ρ ⟨α, hαM⟩ * S.ρ g
     rw [← map_mul, hgα, map_mul]
   by_cases hNH : N ≤ H
   · rw [relIndex_eq_one.mpr hNH]

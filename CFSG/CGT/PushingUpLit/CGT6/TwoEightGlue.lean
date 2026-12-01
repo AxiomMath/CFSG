@@ -176,10 +176,10 @@ theorem twoEight_of_model (hoff : IsOff A) (hAE : ∀ a ∈ A, ∀ e ∈ E, a * 
     exact hSmax _ hT'
   have hΓ₁ : ∀ h ∈ ΓS.range, ∀ g ∈ S₁.map ΓS, h * g * h⁻¹ ∈ S₁.map ΓS := by
     rintro _ ⟨t, rfl⟩ _ ⟨s, hs, rfl⟩
-    exact ⟨t * s * t⁻¹, Subgroup.Normal.conj_mem ‹S₁.Normal› s hs t, by simp⟩
+    exact ⟨t * s * t⁻¹, ‹S₁.Normal›.conj_mem s hs t, by simp⟩
   have hΓ₂ : ∀ h ∈ ΓS.range, ∀ g ∈ S₂.map ΓS, h * g * h⁻¹ ∈ S₂.map ΓS := by
     rintro _ ⟨t, rfl⟩ _ ⟨s, hs, rfl⟩
-    exact ⟨t * s * t⁻¹, Subgroup.Normal.conj_mem ‹S₂.Normal› s hs t, by simp⟩
+    exact ⟨t * s * t⁻¹, ‹S₂.Normal›.conj_mem s hs t, by simp⟩
   have hadd' : ∀ a ∈ rA.range, IsAddPerm a := by
     rintro _ ⟨a, rfl⟩
     rw [hrA]

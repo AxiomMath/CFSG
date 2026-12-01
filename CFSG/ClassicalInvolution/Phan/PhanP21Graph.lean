@@ -79,8 +79,8 @@ theorem StdModel.ediam_le_two (M : StdModel p e) (hp2 : p ≠ 2) (hq : 5 ≤ p ^
             (spinAction (quadPlus 4 (GaloisField p e)) ((g₁⁻¹ * g₂)⁻¹ * h) a) a' = 0 := by
         intro a ha a' ha'
         have := hh2 a ha a' ha'
-        rw [map_mul, LinearEquiv.mul_apply, ← polar_spinAction (quadPlus 4 (GaloisField p e))
-          (g₁⁻¹ * g₂), ← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+        rw [map_mul, mul_apply_eq_comp, ← polar_spinAction (quadPlus 4 (GaloisField p e))
+          (g₁⁻¹ * g₂), ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
         simpa using this
       obtain ⟨y, hy, ρ, hρ, z, hz, hyρz⟩ := mem_mul_of_perp M hp2 hq hperp
       refine Or.inr (ptGraph_adj_of_mul hy hρ hz ?_ (Ne.symm hne)).symm

@@ -68,7 +68,9 @@ theorem card_le_two_of_comm_r
     (hP : ⁅P, P⁆ = P) (hPu : ∀ x ∈ P, x * u = u * x) : Nat.card P ≤ 2 := by
   have hπP : P.map π ≤ centralizer ({elemR} : Set NativeSporadic.M12) := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hu, ← map_mul, ← map_mul, hPu x hx]
+    rw [Subgroup.mem_centralizer_singleton_iff, ← hu]
+    show π x * π u = π u * π x
+    rw [← map_mul, ← map_mul, hPu x hx]
   have hsolv : Group.IsSolvable ↥(P.map π) := by
     have := solvable_centralizer_elemR
     exact Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hπP)
@@ -88,7 +90,9 @@ theorem card_le_sixty_of_comm_z
     (hP : ⁅P, P⁆ = P) (hPu : ∀ x ∈ P, x * u = u * x) : Nat.card P ≤ 60 := by
   have hπP : P.map π ≤ centralizer ({elemZ} : Set NativeSporadic.M12) := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hu, ← map_mul, ← map_mul, hPu x hx]
+    rw [Subgroup.mem_centralizer_singleton_iff, ← hu]
+    show π x * π u = π u * π x
+    rw [← map_mul, ← map_mul, hPu x hx]
   have hD : P.map π ≤ fixedD := by
     have h1 : ⁅P.map π, P.map π⁆ = P.map π := by rw [← Subgroup.map_commutator, hP]
     calc P.map π = ⁅P.map π, P.map π⁆ := h1.symm

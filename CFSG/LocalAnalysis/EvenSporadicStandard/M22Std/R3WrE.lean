@@ -20,7 +20,7 @@ theorem alt6_prod_hom_trivial (ψ : alternatingGroup (Fin 6) × alternatingGroup
     (p : alternatingGroup (Fin 6) × alternatingGroup (Fin 6)) : ψ p = 1 := by
   have h5 : 5 ≤ Nat.card (Fin 6) := by simp
   have key : ∀ φ : alternatingGroup (Fin 6) →* ℤˣ, ∀ a, φ a = 1 := fun φ a => by
-    have := Abelianization.commutator_subset_ker φ
+    have := Group.Abelianization.commutator_le_ker φ
     rw [commutator_alternatingGroup_eq_top h5] at this
     exact MonoidHom.mem_ker.1 (this (Subgroup.mem_top a))
   have h1 := key (ψ.comp (MonoidHom.inl _ _)) p.1

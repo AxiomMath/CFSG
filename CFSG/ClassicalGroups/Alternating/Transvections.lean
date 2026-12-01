@@ -58,7 +58,7 @@ theorem symplecticTransvection_mul (hB : B.IsAlt) (a : V) (c d : K) :
     symplecticTransvection B hB a c * symplecticTransvection B hB a d =
       symplecticTransvection B hB a (c + d) := by
   refine gl_ext fun x => ?_
-  rw [Units.val_mul, Module.End.mul_apply, symplecticTransvection_apply,
+  rw [Units.val_mul, mul_apply_eq_comp, symplecticTransvection_apply,
     symplecticTransvection_apply, symplecticTransvection_apply, map_add, map_smul,
     LinearMap.add_apply, LinearMap.smul_apply, hB.self_eq_zero, smul_zero, add_zero]
   module
@@ -143,7 +143,7 @@ theorem alternating_fixed_vector_pair_adjustment (hB : B.IsAlt) {a x y : V} (hx 
     induction l with
     | nil => rfl
     | cons p l ih =>
-      rw [List.map_cons, List.prod_cons, Units.val_mul, Module.End.mul_apply,
+      rw [List.map_cons, List.prod_cons, Units.val_mul, mul_apply_eq_comp,
         ih fun q hq => hl q (List.mem_cons_of_mem p hq)]
       exact symplecticTransvection_apply_of_apply_eq_zero hB _ (hl p List.mem_cons_self)
   by_cases hxy : B x y = 0
@@ -161,7 +161,7 @@ theorem alternating_fixed_vector_pair_adjustment (hB : B.IsAlt) {a x y : V} (hx 
       constructor <;> simp
     refine ⟨[(y - z, (B z y)⁻¹), (z - x, (B x z)⁻¹)], by simp, hl, hfix _ hl, ?_⟩
     simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one,
-      Units.val_mul, Module.End.mul_apply]
+      Units.val_mul, mul_apply_eq_comp]
     rw [symplecticTransvection_sub_apply_self hB hxz, symplecticTransvection_sub_apply_self hB hzy]
   ·
     have hl : ∀ p ∈ [(y - x, (B x y)⁻¹)], B a p.1 = 0 := by
@@ -242,7 +242,7 @@ theorem alternating_transvection_vector_transitivity [FiniteDimensional K V] (hB
         exact neg_ne_zero.mpr hvw
       refine ⟨[(v - w, (B w v)⁻¹), (w - u, (B u w)⁻¹)], by simp, ?_⟩
       simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one,
-        Units.val_mul, Module.End.mul_apply]
+        Units.val_mul, mul_apply_eq_comp]
       rw [symplecticTransvection_sub_apply_self hB huw,
         symplecticTransvection_sub_apply_self hB hwv]
     ·

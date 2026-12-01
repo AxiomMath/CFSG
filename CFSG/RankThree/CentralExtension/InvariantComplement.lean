@@ -298,27 +298,27 @@ theorem invariant_complement_of_map_eq_top [Finite U] (π : U →* Q) (hC : π.k
     have h' := D.mul_mem h hd
     rwa [commutatorElement_def, inv_mul_cancel_right] at h'
   have : Fintype A := Fintype.ofFinite A
-  let e : U →* Abelianization U :=
-    { toFun := fun u => ∏ a : A, Abelianization.of ((a : MulAut U) u)
+  let e : U →* Group.Abelianization U :=
+    { toFun := fun u => ∏ a : A, Group.Abelianization.of ((a : MulAut U) u)
       map_one' := by simp
       map_mul' := fun u v => by simp only [map_mul, Finset.prod_mul_distrib] }
-  have he : ∀ u, e u = ∏ a : A, Abelianization.of ((a : MulAut U) u) := fun u => rfl
+  have he : ∀ u, e u = ∏ a : A, Group.Abelianization.of ((a : MulAut U) u) := fun u => rfl
   have heD : D ≤ e.ker := by
     rw [hDdef, autCommutator, closure_le]
     rintro _ ⟨u, b, hb, rfl⟩
     rw [SetLike.mem_coe, MonoidHom.mem_ker, map_mul, map_inv, he, he]
     have hre := Equiv.prod_comp (Equiv.mulRight (⟨b, hb⟩ : A))
-      (fun a : A => Abelianization.of ((a : MulAut U) u))
+      (fun a : A => Group.Abelianization.of ((a : MulAut U) u))
     simp only [Equiv.coe_mulRight, Subgroup.coe_mul, MulAut.mul_apply] at hre
     rw [hre, inv_mul_cancel]
   have hinf : π.ker ⊓ D = ⊥ := by
     refine eq_bot_iff.2 fun c hc => ?_
     obtain ⟨hcC, hcD⟩ := mem_inf.1 hc
-    have hec : e c = Abelianization.of (c ^ Fintype.card A) := by
+    have hec : e c = Group.Abelianization.of (c ^ Fintype.card A) := by
       rw [he, map_pow, ← Finset.card_univ, ← Finset.prod_const]
       exact Finset.prod_congr rfl fun a _ => by rw [hfix _ a.2 c hcC]
     have h1 : c ^ Fintype.card A ∈ commutator U := by
-      rw [← Abelianization.ker_of, MonoidHom.mem_ker, ← hec]
+      rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker, ← hec]
       exact heD hcD
     obtain ⟨k, hk⟩ := hCp ⟨c, hcC⟩
     have hk' : c ^ p ^ k = 1 := by simpa using congrArg Subtype.val hk

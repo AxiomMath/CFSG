@@ -33,8 +33,8 @@ theorem sigmaFacts_of_adapted {e : L ≃* PSL2 K} {ι : G →* PGammaL2 K} (h : 
     exact hcomm w b (Subgroup.mem_centralizer_singleton_iff.mp hw'.2)
   · exact d.symm.injective (by rw [map_mul, map_mul, he])
   · have hc' : ι c ∈ Subgroup.centralizer ({ι b} : Set (PGammaL2 K)) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-        Subgroup.mem_centralizer_singleton_iff.mp hc]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact (Subgroup.mem_centralizer_singleton_iff.mp hc).map ι
     rw [Subgroup.mem_normalizer_iff]
     intro w
     have := Subgroup.mem_normalizer_iff.mp (hnorm hc') (ι w)

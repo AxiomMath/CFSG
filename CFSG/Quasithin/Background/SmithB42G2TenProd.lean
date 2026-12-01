@@ -220,7 +220,7 @@ theorem det_gramSt_ne_zero_of_card_two [Fintype F] (hF : Fintype.card F = 2) :
     hv hdim
   have hwmem : w ∈ fixedSub (rhoSt F) ⊤ := fun u _ => hwfix u
   have hhw : (Pi.single hwS 1 : SIdx → F) ∈ fixedSub (rhoSt F) ⊤ := fun u _ => repSt_U0_hw u.2
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (⟨w, hwmem⟩ : fixedSub (rhoSt F) ⊤)
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨w, hwmem⟩ : fixedSub (rhoSt F) ⊤)
     (fun h => hw0 (congrArg Subtype.val h))).mp hfix ⟨_, hhw⟩
   have hc' : c • w = Pi.single hwS 1 := congrArg Subtype.val hc
   have hzero : (gramSt F).mulVec (Pi.single hwS 1) = 0 := by

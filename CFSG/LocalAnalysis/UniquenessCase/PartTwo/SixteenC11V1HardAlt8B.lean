@@ -906,7 +906,7 @@ theorem s16c11_v1_coreMod_eight_dimD1 {E : Subgroup (MulAut ↥(coreMod 8))}
       rw [E3.mQuot, hrel, hQidx]
       have hpp : padicValNat 2 2 = 1 := by
         nth_rewrite 2 [show (2 : ℕ) = 2 ^ 1 by norm_num]
-        rw [padicValNat.prime_pow]
+        rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow]
       omega
     have hfix := hE.2.2.2 (Q.map (G6.coreAct 8)) hBle hmq
     rw [← hPmap] at hfix
@@ -916,7 +916,7 @@ theorem s16c11_v1_coreMod_eight_dimD1 {E : Subgroup (MulAut ↥(coreMod 8))}
   have hcard8 : Nat.card ↥(coreMod 8) = 2 ^ 7 := by
     rw [CFSG.Quasithin.H13.VolI.card_coreMod_eight]; norm_num
   have hrk8 : rk ↥(coreMod 8) = 7 := by
-    unfold rk; rw [hcard8, padicValNat.prime_pow]
+    unfold rk; rw [hcard8, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hpos : Nat.card ↥(fixV E) ≠ 0 := Nat.card_pos.ne'
   have hnotdvd : ¬ 2 ^ 5 ∣ Nat.card ↥(fixV E) := by
     intro hdvd
@@ -925,9 +925,10 @@ theorem s16c11_v1_coreMod_eight_dimD1 {E : Subgroup (MulAut ↥(coreMod 8))}
     omega
   have hle : rk ↥(fixV E) ≤ 4 := by
     unfold rk
+    rw [Nat.padicValNat_def]
     by_contra h
-    have h5 : 5 ≤ padicValNat 2 (Nat.card ↥(fixV E)) := by omega
-    exact hnotdvd ((padicValNat_dvd_iff_le hpos).2 h5)
+    have h5 : 5 ≤ multiplicity 2 (Nat.card ↥(fixV E)) := by omega
+    exact hnotdvd ((multiplicity_dvd_iff_le hpos).2 h5)
   have hsum : rk ↥(fixV E) + rkIdx (fixV E) = 7 := (rk_add_rkIdx (fixV E)).trans hrk8
   omega
 

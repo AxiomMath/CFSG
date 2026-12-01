@@ -211,7 +211,7 @@ private lemma ggNineDepRowLinAux_sup_fix {M : Type} [AddCommGroup M] [Module (ZM
   have haPa : a (b Pa) = b Pa := by
     have hcomm : a (b Pa) = b (a Pa) := by
       have h := congrArg (fun e : M ≃ₗ[ZMod 3] M => e Pa) hab
-      simpa [LinearEquiv.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     rw [hcomm, hPa_fix]
   have hw_fix_a : a w = w := by
     dsimp [w]
@@ -449,11 +449,11 @@ private theorem ggNineDepRowLinAux_main
   have hcommV1 : (d1 : V ≃ₗ[ZMod 3] V) * (uhat : V ≃ₗ[ZMod 3] V) =
       (uhat : V ≃ₗ[ZMod 3] V) * (d1 : V ≃ₗ[ZMod 3] V) := by
     have hh := congrArg (fun a : ↥A => (a : V ≃ₗ[ZMod 3] V)) huhat_d1
-    simpa [LinearEquiv.mul_apply] using hh.symm
+    simpa [mul_apply_eq_comp] using hh.symm
   have hcommV2 : (d2 : V ≃ₗ[ZMod 3] V) * (uhat : V ≃ₗ[ZMod 3] V) =
       (uhat : V ≃ₗ[ZMod 3] V) * (d2 : V ≃ₗ[ZMod 3] V) := by
     have hh := congrArg (fun a : ↥A => (a : V ≃ₗ[ZMod 3] V)) huhat_d2
-    simpa [LinearEquiv.mul_apply] using hh.symm
+    simpa [mul_apply_eq_comp] using hh.symm
   have huhat_fix_W : ∀ w ∈ W, (uhat : V ≃ₗ[ZMod 3] V) w = w := by
     intro w hw
     have hmem : (uhat : V ≃ₗ[ZMod 3] V) w - w ∈ Tr :=
@@ -463,14 +463,14 @@ private theorem ggNineDepRowLinAux_main
       have hcw : (d1 : V ≃ₗ[ZMod 3] V) ((uhat : V ≃ₗ[ZMod 3] V) w) =
           (uhat : V ≃ₗ[ZMod 3] V) ((d1 : V ≃ₗ[ZMod 3] V) w) := by
         have hh := congrArg (fun e : V ≃ₗ[ZMod 3] V => e w) hcommV1
-        simpa [LinearEquiv.mul_apply] using hh
+        simpa [mul_apply_eq_comp] using hh
       rw [map_sub, hcw, hw (d1 : V ≃ₗ[ZMod 3] V) (by simp)]
     have hfix2 : (d2 : V ≃ₗ[ZMod 3] V) ((uhat : V ≃ₗ[ZMod 3] V) w - w) =
         (uhat : V ≃ₗ[ZMod 3] V) w - w := by
       have hcw : (d2 : V ≃ₗ[ZMod 3] V) ((uhat : V ≃ₗ[ZMod 3] V) w) =
           (uhat : V ≃ₗ[ZMod 3] V) ((d2 : V ≃ₗ[ZMod 3] V) w) := by
         have hh := congrArg (fun e : V ≃ₗ[ZMod 3] V => e w) hcommV2
-        simpa [LinearEquiv.mul_apply] using hh
+        simpa [mul_apply_eq_comp] using hh
       rw [map_sub, hcw, hw (d2 : V ≃ₗ[ZMod 3] V) (by simp)]
     have hmemW : (uhat : V ≃ₗ[ZMod 3] V) w - w ∈ W := by
       intro g hg

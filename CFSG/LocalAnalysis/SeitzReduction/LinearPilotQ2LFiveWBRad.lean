@@ -57,7 +57,7 @@ theorem transpose_eq_pointRadElem_of_mem_radical_of_freeRowCol_fst_eq_zero
     · rw [ite_eq_left ⟨rfl, hj⟩, one_apply_ne (Ne.symm hj), zero_add]
   · rw [ite_eq_right (fun h => hi h.1), add_zero]
     by_cases hle : P.level i ≤ P.level j
-    · rw [hB j i hle, one_apply, one_apply]
+    · rw [hB j i hle, Matrix.one_apply, Matrix.one_apply]
       by_cases hij : i = j
       · rw [ite_eq_left hij.symm, ite_eq_left hij]
       · rw [ite_eq_right (Ne.symm hij), ite_eq_right hij]

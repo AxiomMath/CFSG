@@ -45,7 +45,7 @@ private lemma l05nPC_refl_invol {p N : ℕ} (c f : GGDepAE p N) (h : ggDepAdot f
   apply LinearMap.ext; intro v
   ext j
   have hone : (1 : Module.End (ZMod p) (GGDepAE p N)) v = v := rfl
-  simp only [Module.End.mul_apply, l05nPC_refl_apply, Pi.sub_apply, Pi.smul_apply,
+  simp only [mul_apply_eq_comp, l05nPC_refl_apply, Pi.sub_apply, Pi.smul_apply,
     l05nPC_dot_sub, l05nPC_dot_smul, h]
   rw [hone]
   ring
@@ -56,7 +56,7 @@ private lemma l05nPC_refl_conj {p N : ℕ} (c f gc gf : GGDepAE p N)
       ggDepARefl (c - ggDepAdot gf c • gc) (f - ggDepAdot f gc • gf) := by
   apply LinearMap.ext; intro v
   ext j
-  simp only [Module.End.mul_apply, l05nPC_refl_apply, Pi.sub_apply, Pi.smul_apply,
+  simp only [mul_apply_eq_comp, l05nPC_refl_apply, Pi.sub_apply, Pi.smul_apply,
     l05nPC_dot_sub, l05nPC_dot_smul, l05nPC_dot_sub_left, l05nPC_dot_smul_left, h]
   ring
 
@@ -112,7 +112,7 @@ private lemma l05nPC_refl_mul_same {p N : ℕ} (c f1 f2 : GGDepAE p N)
   apply LinearMap.ext; intro v
   ext j
   have hone : (1 : Module.End (ZMod p) (GGDepAE p N)) v = v := rfl
-  simp only [Module.End.mul_apply, l05nPC_refl_apply, LinearMap.add_apply,
+  simp only [mul_apply_eq_comp, l05nPC_refl_apply, LinearMap.add_apply,
     LinearMap.smulRight_apply, Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
     l05nPC_dot_sub, l05nPC_dot_smul, l05nPC_dot_sub_left, l05nPC_form_apply, h1]
   rw [hone]
@@ -127,7 +127,7 @@ private lemma l05nPC_refl_mul_prop {p N : ℕ} [Fact p.Prime] (c1 c2 f1 f2 : GGD
   apply LinearMap.ext; intro v
   ext j
   have hone : (1 : Module.End (ZMod p) (GGDepAE p N)) v = v := rfl
-  simp only [Module.End.mul_apply, l05nPC_refl_apply, LinearMap.add_apply,
+  simp only [mul_apply_eq_comp, l05nPC_refl_apply, LinearMap.add_apply,
     LinearMap.smulRight_apply, Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
     l05nPC_dot_sub, l05nPC_dot_smul, l05nPC_dot_smul_left, l05nPC_form_apply]
   rw [hone, hk]

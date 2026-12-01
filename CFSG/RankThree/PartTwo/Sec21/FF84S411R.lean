@@ -74,6 +74,7 @@ theorem two_subgroup_P2_trivial (hPair : HypOmPair) (X : Subgroup OmG) (hXP : X 
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     exact hnorm g g.2 n hn⟩
   have : (X'.map eA.toMonoidHom).Normal := Subgroup.Normal.map hX'n _ eA.surjective
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (X'.map eA.toMonoidHom) with h | h
   · rw [Subgroup.eq_bot_iff_forall]
     intro x hx

@@ -46,7 +46,7 @@ theorem commute_of_central_commutators {Q : Subgroup H} (hperf : Group.IsPerfect
     Subtype.ext (hmul a b))
   have hker : φ.ker = ⊤ := by
     refine top_unique ?_
-    have h1 := Abelianization.commutator_subset_ker φ
+    have h1 := Group.Abelianization.commutator_le_ker φ
     rwa [hperf.commutator_eq_top] at h1
   intro q hq
   have h1 : (⟨q, hq⟩ : ↥Q) ∈ φ.ker := by rw [hker]; trivial

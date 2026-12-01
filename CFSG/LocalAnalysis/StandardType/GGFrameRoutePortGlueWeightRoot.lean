@@ -70,7 +70,7 @@ theorem rhoEquiv_apply_eq_coe
   map_mul' := by
     intro w w'
     ext v
-    simp only [LinearEquiv.mul_apply, rhoEquiv_apply_eq_coe, map_mul]
+    simp only [mul_apply_eq_comp, rhoEquiv_apply_eq_coe, map_mul]
     rfl
 
 theorem rhoLinear_injective :
@@ -126,7 +126,7 @@ theorem exists_weyl_of_mem_closure
       refine ⟨simple Tag.E7 (index i) * w, ?_⟩
       intro v
       rw [List.prod_cons, ← Matrix.mulVec_mulVec, hw, map_mul,
-        LinearEquiv.mul_apply]
+        mul_apply_eq_comp]
       exact (rootToWeight_simple i (rhoLinear w v)).symm
 
 theorem rhoLinear_mem_rootSet

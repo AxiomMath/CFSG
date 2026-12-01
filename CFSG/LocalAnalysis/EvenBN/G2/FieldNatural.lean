@@ -71,7 +71,7 @@ theorem actionFixed_top_eq_bot {A : Type*} [CommGroup A] [Finite A] {n : ℕ} (h
       exact hc
     · intro hx
       exact ⟨x, hx, hx j (Subgroup.mem_top j)⟩
-  have : C.Normal := normal_of_isMulCommutative C
+  have : C.Normal := Subgroup.normal_of_isMulCommutative C
   set ρb := CFSG.SL2MinimalFaithful.quotientAction ρ C hmap with hρbdef
   by_cases hρb : ρb = 1
   · apply hρ

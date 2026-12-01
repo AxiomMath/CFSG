@@ -31,7 +31,7 @@ variable {G : Type} [Group G] {L : Subgroup G}
       (QP45.originalSubgroup.mul_mem (QP45.originalSubgroup.mul_mem
         (QP45.originalSubgroup.inv_mem ha) hp) ha)
     refine ⟨y, hy, ?_⟩
-    simp only [MonoidHom.comp_apply, MulEquiv.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass,
+    simp only [MonoidHom.comp_apply, MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_ofClass,
       MulAut.conj_apply, h]
     group
 
@@ -89,7 +89,7 @@ theorem img_inf_centralizer_singleton (l : ↥L) :
     have h := (Subgroup.mem_inf.1 hl').2
     rw [Subgroup.mem_centralizer_singleton_iff] at h
     have h2 : l' * l = l * l' := Subtype.ext h
-    rw [← map_mul, ← map_mul, h2]
+    exact Commute.map ((commute_iff_eq l' l).2 h2) F.ψ
   · rintro ⟨hp, hc⟩
     obtain ⟨l', rfl⟩ := F.ψ_surj hp
     refine ⟨l', Subgroup.mem_inf.2 ⟨l'.2, ?_⟩, rfl⟩

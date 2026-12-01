@@ -144,7 +144,7 @@ theorem rckM3_PSL_equiv (m g : ℕ) (hg : 1 ≤ g) (S : Set (GL (Fin (m + 1)) (G
         ((ρ (Matrix.SpecialLinearGroup.map σ.toRingHom z) :
           Matrix.SpecialLinearGroup (Fin (m + 1)) (GaloisField 2 g)) :
           Matrix (Fin (m + 1)) (Fin (m + 1)) (GaloisField 2 g)) from rfl]
-    rw [hρmat, Matrix.SpecialLinearGroup.map_apply_coe]
+    rw [hρmat, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
   by_cases hsmall : k + 1 = 1 ∨ (k + 1 = 2 ∧ Nat.card K = 2)
   · exfalso
     rcases hsmall with hk1 | ⟨hk2, hK2⟩

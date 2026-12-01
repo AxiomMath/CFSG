@@ -92,7 +92,7 @@ theorem orderOf_hm_neg_one (h2 : (2 : k) ≠ 0) (l : Fin τ.rank) :
   simp only [MinData.Valid.endo_hm, MinData.Valid.endo_one] at h3
   have h4 := congrArg (fun f : Module.End k (Fin D.d →₀ k) => f (Finsupp.single a 1) a) h3
   simp only [D.hDiag_single, ha, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul,
-    Module.End.one_apply] at h4
+    one_apply_eq_self] at h4
   apply h2
   have : ((-1 : kˣ) ^ (1 : ℤ) : kˣ) = -1 := by simp
   rw [this, Units.val_neg, Units.val_one] at h4

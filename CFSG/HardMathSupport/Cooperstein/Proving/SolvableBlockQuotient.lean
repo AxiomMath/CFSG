@@ -86,7 +86,7 @@ theorem pCore_three_quot_eq_bot_of_R_form {G : Type} [Group G] [Finite G] {Y Q :
     intro y hy r hr
     obtain ⟨t, ht, rfl⟩ := Subgroup.mem_map.mp hr
     exact Subgroup.mem_map.mpr ⟨(⟨y, hy⟩ : ↥Y) * t * (⟨y, hy⟩ : ↥Y)⁻¹,
-      Normal.conj_mem inferInstance t ht ⟨y, hy⟩, by simp⟩
+      Normal.conj_mem t ht ⟨y, hy⟩, by simp⟩
   have hrel : Q.relIndex R = (Q.subgroupOf Y).relIndex T := by
     have e1 : (Q.subgroupOf Y).map Y.subtype = Q := by
       rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hQY]
@@ -137,7 +137,7 @@ theorem pCoreOf_subgroupOf_normal {G : Type} [Group G] {X Y : Subgroup G} (hYX :
   rw [pCoreOf_eq_map] at hh ⊢
   obtain ⟨r, hr, rfl⟩ := Subgroup.mem_map.mp hh
   exact Subgroup.mem_map.mpr ⟨(⟨k, hYX hk⟩ : ↥X) * r * (⟨k, hYX hk⟩ : ↥X)⁻¹,
-    Normal.conj_mem inferInstance r hr _, by simp⟩
+    Normal.conj_mem r hr _, by simp⟩
 
 theorem pCoreOf_le_of_isSylowTwoOf {G : Type} [Group G] [Finite G] {X Y S : Subgroup G}
     (hYX : Y ≤ X) (hQY : CFSG.Open.pCoreOf 2 X ≤ Y)

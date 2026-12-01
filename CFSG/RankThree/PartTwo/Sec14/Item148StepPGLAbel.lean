@@ -182,7 +182,7 @@ theorem kf148PGLAbel : KF148PGLAbel := by
     have hmap : ψ g ∈ (commutator Γ ⊔ Subgroup.zpowers x).map ψ := ⟨g, hg, rfl⟩
     have hc : (commutator Γ).map ψ = ⊥ := by
       rw [Subgroup.map_eq_bot_iff]
-      exact Abelianization.commutator_subset_ker ψ
+      exact Group.Abelianization.commutator_le_ker ψ
     rwa [Subgroup.map_sup, MonoidHom.map_zpowers, hc, bot_sup_eq] at hmap
   have hx3 : ψ x ^ 3 = 1 := by
     rw [hψ, MonoidHom.coe_comp, Function.comp_apply, Prod.ext_iff]

@@ -315,7 +315,7 @@ theorem ggLargeDep_perm_path {m n : ℕ} (hm : 2 ≤ m) (hn : n = m + 2) (τ : F
         rw [show τ ⟨i.val, by omega⟩ = τ ⟨k, hklt⟩ from congrArg τ (Fin.ext hival),
           hτk', hb', hx']
     exact ⟨u', hu'inj, hupath'⟩
-  have hmdata : P m hm := Nat.le_induction (P := P) hbase hstep m hm
+  have hmdata : P m hm := Nat.le_induction (motive := P) hbase hstep m hm
   obtain ⟨u, huinj, hupath⟩ := hmdata le_rfl
   have hcard : (Finset.univ.image u).card < (Finset.univ : Finset (Fin (m+2))).card := by
     rw [Finset.card_image_of_injective _ huinj]

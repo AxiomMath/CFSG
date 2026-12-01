@@ -136,8 +136,7 @@ theorem centralizerTwoPartLe_of_native {T : Type} {M : Type*} [Group T] [Group M
   have hle : R'.map φ ≤ R ⊓ centralizer ({φ b} : Set M) := by
     rintro _ ⟨r, hr, rfl⟩
     refine ⟨hPR (hφP r), Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    have := Subgroup.mem_centralizer_singleton_iff.mp (hRC hr)
-    rw [← map_mul, ← map_mul, this]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hRC hr)).map φ
   have h := hb (φ b) (hφP b) hord (R'.map φ) (hR'.map φ) hle
   rwa [Subgroup.card_map_of_injective hφ] at h
 
@@ -155,8 +154,7 @@ theorem planeRBoundMove_of_native_abel {T : Type} {M : Type*} [Group T] [Group M
   have hle : R'.map φ ≤ R ⊓ centralizer ({φ b} : Set M) := by
     rintro _ ⟨r, hr, rfl⟩
     refine ⟨hPR (hφP r), Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    have := Subgroup.mem_centralizer_singleton_iff.mp (hRC hr)
-    rw [← map_mul, ← map_mul, this]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hRC hr)).map φ
   have hnorm : ∀ r ∈ R'.map φ, φ f * r * (φ f)⁻¹ ∈ R'.map φ := by
     rintro _ ⟨r, hr, rfl⟩
     exact ⟨f * r * f⁻¹, hfR' r hr, by simp [map_mul, map_inv]⟩

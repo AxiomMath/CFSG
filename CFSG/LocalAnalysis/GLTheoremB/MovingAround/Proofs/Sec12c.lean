@@ -281,8 +281,9 @@ theorem lemma128_of_inputs (h121 : Prop121_corStatement) : Lemma128Statement := 
       have hFC : F ≤ M ⊓ Subgroup.centralizer ({x} : Set G) := by
         intro f hf
         refine ⟨hFM hf, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-        have := congrArg Subtype.val (hFel.1.is_comm.comm (⟨f, hf⟩ : F) ⟨x, hxF⟩)
-        simpa using this
+        have hfx : (f : G) * x = x * f :=
+          congrArg Subtype.val (hFel.1.is_comm.comm (⟨f, hf⟩ : F) ⟨x, hxF⟩)
+        exact (commute_iff_eq _ _).2 hfx
       have h4 := CFSG.SectionRank.le_pRank (by norm_num) hFC hFel hFc
       omega
     have h9 := nine_le_card_inf_centralizer hFel hFc hxN hx3'
@@ -328,8 +329,9 @@ theorem lemma128_of_inputs (h121 : Prop121_corStatement) : Lemma128Statement := 
       have hXC : X ≤ M ⊓ Subgroup.centralizer ({x} : Set G) := by
         intro y hy
         refine ⟨hXM hy, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-        have := congrArg Subtype.val (hXel.1.is_comm.comm (⟨y, hy⟩ : X) ⟨x, hxX⟩)
-        simpa using this
+        have hyx : (y : G) * x = x * y :=
+          congrArg Subtype.val (hXel.1.is_comm.comm (⟨y, hy⟩ : X) ⟨x, hxX⟩)
+        exact (commute_iff_eq _ _).2 hyx
       have hXle := card_le_of_rank_le_three hXC hXel hcaseB
       exact (Subgroup.eq_of_le_of_card_ge hAX (by rw [hAs27]; norm_num; omega)).symm
     have hAsStar : IsSCstar 3 M As := ⟨hAsSC, by omega⟩

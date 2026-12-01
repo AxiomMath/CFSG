@@ -267,7 +267,7 @@ theorem exists_ker_of_inv [Finite G] {W H : Subgroup G}
   · show ((χ.ker.map H.subtype).comap H.subtype).Normal
     rw [comap_map_eq_self_of_injective H.subtype_injective]
     infer_instance
-  · have hc := Abelianization.commutator_subset_ker χ
+  · have hc := Group.Abelianization.commutator_le_ker χ
     calc ⁅H, H⁆ = (commutator H).map H.subtype := by
           rw [_root_.commutator_def, map_commutator, ← MonoidHom.range_eq_map, range_subtype]
       _ ≤ χ.ker.map H.subtype := map_mono hc

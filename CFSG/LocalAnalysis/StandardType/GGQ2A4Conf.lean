@@ -140,14 +140,14 @@ theorem word_κ (w : List (Fin 4)) (n : Fin 4 → ZMod 3) :
   induction w with
   | nil => simp [ggA4WordAct]
   | cons i w ih =>
-      rw [List.map_cons, List.prod_cons, LinearEquiv.mul_apply, ih, s_κ]
+      rw [List.map_cons, List.prod_cons, mul_apply_eq_comp, ih, s_κ]
       rfl
 
 theorem word_ker (w : List (Fin 4)) {v : V} (hv : ∀ k, K.α k v = 0) : (w.map K.s).prod v = v := by
   induction w with
   | nil => simp
   | cons i w ih =>
-      rw [List.map_cons, List.prod_cons, LinearEquiv.mul_apply, ih, s_apply, hv i, zero_smul,
+      rw [List.map_cons, List.prod_cons, mul_apply_eq_comp, ih, s_apply, hv i, zero_smul,
         sub_zero]
 
 @[expose] noncomputable def rootFun (γ : Fin 10) : Dual (ZMod 3) V :=

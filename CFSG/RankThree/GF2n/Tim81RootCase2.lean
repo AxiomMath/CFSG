@@ -435,6 +435,7 @@ theorem rootStep1Case2_of_not_le_M {g : G} (hgM : ¬ conjSubgroup g B ≤ M) :
         exact haA
       · rw [H.case2_conj_a C, H.normalizer_conj_eq]
         refine H.centralizer_le_conj haA ha1 (Subgroup.mem_centralizer_singleton_iff.mpr ?_)
+        show (a * ⁅a, y⁆) * a = a * (a * ⁅a, y⁆)
         rw [mul_assoc, ← H.case2_comm_ab C, ← mul_assoc]
     have e : ⁅a, y⁆ = a⁻¹ * (y * a * y⁻¹) := by
       rw [H.case2_conj_a C]

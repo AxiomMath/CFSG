@@ -274,7 +274,7 @@ theorem colMat_map (A : Array ℕ) (C : List ℕ) :
     colMat (C.map (bmulVec 6 6 A)) = toMat 6 6 A * colMat C := by
   ext i j
   change toVec 6 ((C.map (bmulVec 6 6 A)).getD j 0) i = _
-  rw [getD_map_zero (bmulVec_zero A), toVec_bmulVec, mul_apply]
+  rw [getD_map_zero (bmulVec_zero A), toVec_bmulVec, Matrix.mul_apply]
   rfl
 
 theorem colAt_colsOfRows (M : ℕ) {j : ℕ} (hj : j < 6) : colAt (colsOfRows M) j = bvecK M (2 ^ j) := by
@@ -302,7 +302,7 @@ theorem dick_of_dickK {M : ℕ} (h : dickK (colsOfRows M) = 0) : dickC (colsOf (
 theorem dick_vec (L : List ℕ) (j : Fin 6) :
     toVec 6 (L.getD j 0 ^^^ 2 ^ (j : ℕ)) = (mulVecLin (colMat L) - 1) (Pi.single j 1) := by
   rw [dtoVec_xor, dtoVec_two_pow, LinearMap.sub_apply, mulVecLin_apply, colMat_mulVec_single,
-    Module.End.one_apply, sub_eq_add_d]
+    one_apply_eq_self, sub_eq_add_d]
 
 theorem dick_span {L : List ℕ} (hL : ∀ j < 6, L.getD j 0 < 64) {x : ℕ} (hx : x < 64) :
     InSp (fun a => ∃ j < 6, a = L.getD j 0 ^^^ 2 ^ j) x ↔
@@ -381,7 +381,7 @@ theorem dickC_eq {L : List ℕ} (hL : ∀ j < 6, L.getD j 0 < 64) (g : Vd ≃ₗ
   have hW : LinearMap.range (mulVecLin (colMat L) - 1) = commSpace g := by
     ext v
     rw [mem_commSpace, LinearMap.mem_range]
-    simp only [LinearMap.sub_apply, mulVecLin_apply, Module.End.one_apply, hg]
+    simp only [LinearMap.sub_apply, mulVecLin_apply, one_apply_eq_self, hg]
   have hc : c = finrank (ZMod 2) (commSpace g) := by
     apply Nat.pow_right_injective (le_refl 2)
     change 2 ^ c = 2 ^ _

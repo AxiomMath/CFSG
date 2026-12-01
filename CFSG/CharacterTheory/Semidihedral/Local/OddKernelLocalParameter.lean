@@ -205,7 +205,7 @@ theorem actual_odd_kernel_preserves_local_parameter_and_regularity
     · exact ⟨2 * m ^ 2 + m, by push_cast; ring⟩
     · exact ⟨2 * m ^ 2 + 3 * m + 1, by push_cast; ring⟩
   have hlodd : Odd (Module.finrank ℂ (basis.representation l).vector) := by
-    rw [hldeg, ← Int.odd_coe_nat, hdegbar]
+    rw [hldeg, ← Int.odd_natCast, hdegbar]
     exact hodd
   have hl2 : l = χ₂ := huniqG l hlB hlodd (by rw [hldeg]; exact hdegbar)
   refine ⟨χ₂, barχ₂, hχ₂, hbarχ₂, ?_, hdegG⟩

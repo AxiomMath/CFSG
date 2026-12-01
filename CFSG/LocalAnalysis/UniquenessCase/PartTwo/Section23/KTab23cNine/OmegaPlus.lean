@@ -64,7 +64,7 @@ private lemma eq_one_of_mem_hinf_plusFlagStab_vecStab {K : Type} [Field K] [Fini
   have hconjfix : (e * u * e⁻¹)
       (Pi.single (Sum.inl (0 : Fin 3)) (1 : K) : Fin 3 ⊕ Fin 3 → K) =
       Pi.single (Sum.inl (0 : Fin 3)) (1 : K) := by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, heinv, hufix, hefix]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, heinv, hufix, hefix]
   have hcorootfix : torusElt 3 K ![c, c⁻¹, 1]
       (Pi.single (Sum.inl (0 : Fin 3)) (1 : K) : Fin 3 ⊕ Fin 3 → K) =
       Pi.single (Sum.inl (0 : Fin 3)) (1 : K) := by

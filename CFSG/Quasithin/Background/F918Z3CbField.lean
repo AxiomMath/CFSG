@@ -66,8 +66,8 @@ theorem card_fixed_le [Finite K] {a : ℕ} (ha : 1 ≤ a) :
   have := Fintype.ofFinite K
   set p : Polynomial K := Polynomial.X ^ 2 ^ a - Polynomial.X with hp
   have hdeg : p.natDegree = 2 ^ a :=
-    FiniteField.X_pow_card_pow_sub_X_natDegree_eq K (by omega) (by norm_num)
-  have hne : p ≠ 0 := FiniteField.X_pow_card_pow_sub_X_ne_zero K (by omega) (by norm_num)
+    Polynomial.natDegree_X_pow_sub_X (Nat.one_lt_pow (by omega) (by norm_num))
+  have hne : p ≠ 0 := Polynomial.X_pow_sub_X_ne_zero (Nat.one_lt_pow (by omega) (by norm_num))
   have hsub : (Finset.univ.filter fun x : K => sg K a x = x).val ⊆ p.roots := by
     intro x hx
     have hx' : sg K a x = x := (Finset.mem_filter.mp hx).2

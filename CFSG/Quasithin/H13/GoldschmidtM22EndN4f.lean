@@ -70,7 +70,7 @@ theorem centralizer_V0_le_normalizer_V (h6110 : Stmt6_1_10) (h6211 : Stmt6_2_11)
   have hm : mQuot V (V ⊓ CHU T L V) = 1 := by
     unfold mQuot
     rw [relIndex_V_CHU h h6211]
-    simp
+    norm_num [Nat.padicValNat_def]
   rw [hm] at hle
   have := hr.trans hle
   norm_num at this

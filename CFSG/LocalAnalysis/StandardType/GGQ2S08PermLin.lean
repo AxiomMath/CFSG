@@ -59,7 +59,7 @@ theorem permN_mul (σ τ : Equiv.Perm (Fin n)) :
   apply LinearEquiv.ext
   intro v
   funext i
-  rw [LinearEquiv.mul_apply, permN_apply, permN_apply, permN_apply]
+  rw [mul_apply_eq_comp, permN_apply, permN_apply, permN_apply]
   have h : (σ * τ).symm i = τ.symm (σ.symm i) := by
     rw [Equiv.symm_apply_eq]
     simp [Equiv.Perm.mul_apply]

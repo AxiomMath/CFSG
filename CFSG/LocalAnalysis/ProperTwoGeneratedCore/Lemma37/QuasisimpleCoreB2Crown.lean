@@ -48,7 +48,7 @@ theorem PartC.false_of_caseB2_of_normalized (h : Setting J Q B) {T R P : Subgrou
   have hXW : (x : J ⧸ Subgroup.center J) ∉ W := fun h' => hxT ((hmemW x).mp h')
   have hXX : (x : J ⧸ Subgroup.center J) * x ∈
       W ⊓ Subgroup.centralizer {(x : J ⧸ Subgroup.center J)} := by
-    refine Subgroup.mem_inf.mpr ⟨?_, Subgroup.mem_centralizer_singleton_iff.mpr (by group)⟩
+    refine Subgroup.mem_inf.mpr ⟨?_, Subgroup.mem_centralizer_singleton_iff.mpr (by simp)⟩
     rw [← QuotientGroup.mk_mul]
     exact (hmemW _).mpr hxx
   obtain ⟨p₀, hp₀, hp₀eq⟩ :=

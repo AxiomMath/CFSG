@@ -60,7 +60,7 @@ theorem GGSecFiveBPermOmKFrame.comp_normPerm {G : Type} [Group G] {p n m f : ℕ
   obtain ⟨T, hT, hbT⟩ := hact b
   refine ⟨(normPerm E hm τ)⁻¹ * T * normPerm E hm τ, fun v => ?_, fun s => ?_⟩
   · rw [← map_inv]
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, normPerm_apply, hT]
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp, normPerm_apply, hT]
     refine Prod.ext rfl (funext fun i => ?_)
     simp [hτ]
   · simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]

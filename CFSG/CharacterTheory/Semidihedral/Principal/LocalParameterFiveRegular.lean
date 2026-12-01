@@ -75,21 +75,33 @@ theorem simple_local_parameter_five_is_regular_with_exact_order
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have ha : 0 < a₀ := Nat.card_pos
   have hb : 0 < b₀ := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  have hv126 : padicValNat 5 126000 = 3 := by
-    rw [show (126000 : ℕ) = 5 ^ 3 * 1008 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
-  have hv240 : padicValNat 5 240 = 1 := by
-    rw [show (240 : ℕ) = 5 ^ 1 * 48 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
-  have hv12 : padicValNat 5 12 = 0 := padicValNat.eq_zero_of_not_dvd (by norm_num)
+  have hv126 : multiplicity 5 126000 = 3 := by
+    rw [show (126000 : ℕ) = 5 ^ 3 * 1008 by norm_num,
+      multiplicity_base_pow_mul (by norm_num) (by norm_num),
+      multiplicity_eq_zero_of_not_dvd (by norm_num), zero_add]
+  have hv240 : multiplicity 5 240 = 1 := by
+    rw [show (240 : ℕ) = 5 ^ 1 * 48 by norm_num,
+      multiplicity_base_pow_mul (by norm_num) (by norm_num),
+      multiplicity_eq_zero_of_not_dvd (by norm_num), zero_add]
+  have hv12 : multiplicity 5 12 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
   have hvG : padicValNat 5 (Nat.card G) = 3 + padicValNat 5 a₀ + 3 * padicValNat 5 b₀ := by
-    rw [hGc, padicValNat.mul (by positivity) (by positivity),
-      padicValNat.mul (by norm_num) ha.ne', padicValNat.pow, hv126]
+    have hm : multiplicity 5 (Nat.card G) =
+        3 + multiplicity 5 a₀ + 3 * multiplicity 5 b₀ := by
+      rw [hGc, Nat.multiplicity_mul (by positivity) (by positivity),
+        Nat.multiplicity_mul (by norm_num) ha.ne', Nat.multiplicity_pow, hv126]
+    simpa only [Nat.padicValNat_def] using hm
   have hvC : padicValNat 5 (Nat.card (C t)) = 1 + padicValNat 5 a₀ + padicValNat 5 b₀ := by
-    rw [hCt, padicValNat.mul (by positivity) hb.ne', padicValNat.mul (by norm_num) ha.ne', hv240]
+    have hm : multiplicity 5 (Nat.card (C t)) =
+        1 + multiplicity 5 a₀ + multiplicity 5 b₀ := by
+      rw [hCt, Nat.multiplicity_mul (by positivity) hb.ne',
+        Nat.multiplicity_mul (by norm_num) ha.ne', hv240]
+    simpa only [Nat.padicValNat_def] using hm
   have hvD : padicValNat 5 (Nat.card ↥(C t ⊓ Subgroup.centralizer {(fS (s n) : G)})) =
       padicValNat 5 a₀ := by
-    rw [hDt, padicValNat.mul (by norm_num) ha.ne', hv12, zero_add]
+    have hm : multiplicity 5 (Nat.card ↥(C t ⊓ Subgroup.centralizer {(fS (s n) : G)})) =
+        multiplicity 5 a₀ := by
+      rw [hDt, Nat.multiplicity_mul (by norm_num) ha.ne', hv12, zero_add]
+    simpa only [Nat.padicValNat_def] using hm
   refine ⟨hn4, hCt, hDt, hGc, hCi, hvG, ?_⟩
   rw [hvG, hvC, hvD]
   push_cast

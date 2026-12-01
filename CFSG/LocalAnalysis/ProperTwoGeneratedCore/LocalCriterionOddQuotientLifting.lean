@@ -139,6 +139,7 @@ theorem involution_centralizer_image (f : G →* Q)
     refine ⟨g * n, Subgroup.mem_centralizer_singleton_iff.mpr ?_, ?_⟩
     · have h := congrArg (fun a : G => (g * n) * a) hfix
       simp only [rightConjugateElem, ← mul_assoc, mul_inv_cancel, one_mul] at h
+      show (g * n) * z = z * (g * n)
       simpa only [mul_assoc] using h.symm
     · rw [map_mul, show f n = 1 from hn, mul_one, hg]
 

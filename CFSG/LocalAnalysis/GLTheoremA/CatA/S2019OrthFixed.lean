@@ -27,7 +27,7 @@ theorem eichler_sub_one_pow_three {u w : W} (hu : Q u = 0) (hw : polar Q u w = 0
   set N : W →ₗ[K] W := ((eichler Q u w : W ≃ₗ[K] W) : W →ₗ[K] W) - 1 with hN
   have hNx : ∀ y, N y = polar Q y u • w - (polar Q y w + Q w * polar Q y u) • u := by
     intro y
-    rw [hN, LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe, eichler_apply hu hw]
+    rw [hN, LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, eichler_apply hu hw]
     abel
   have huu : polar Q u u = 0 := polar_self_eq_zero hu
   have hwu : polar Q w u = 0 := by rw [polar_comm]; exact hw
@@ -38,7 +38,7 @@ theorem eichler_sub_one_pow_three {u w : W} (hu : Q u = 0) (hw : polar Q u w = 0
     simp only [polar_sub_left, polar_smul_left_eq, huu, hwu, hw]
     module
   ext y
-  rw [pow_three, Module.End.mul_apply, Module.End.mul_apply, hNN y, map_smul, hNu, smul_zero,
+  rw [pow_three, mul_apply_eq_comp, mul_apply_eq_comp, hNN y, map_smul, hNu, smul_zero,
     LinearMap.zero_apply]
 
 theorem eichler_mul_apply_ne (h2 : (2 : K) ≠ 0) (P : HypPair Q) {w : W} (hw : w ∈ P.perp)
@@ -61,9 +61,9 @@ theorem eichler_mul_apply_ne (h2 : (2 : K) ≠ 0) (P : HypPair Q) {w : W} (hw : 
     simp
   have h1 : (eichler Q P.e w * eichler Q P.f w) P.e =
       P.e + (w - (2 * Q w) • P.e) - Q w • (P.f + w - Q w • P.e) := by
-    rw [LinearEquiv.mul_apply, hE'e, map_sub, map_add, map_smul, hEe, hEw, hEf]
+    rw [mul_apply_eq_comp, hE'e, map_sub, map_add, map_smul, hEe, hEw, hEf]
   have h1' : (eichler Q P.f w * eichler Q P.e w) P.e = P.e + w - Q w • P.f := by
-    rw [LinearEquiv.mul_apply, hEe, hE'e]
+    rw [mul_apply_eq_comp, hEe, hE'e]
   rw [h1, h1']
   constructor
   · intro h
@@ -112,10 +112,10 @@ private theorem sub_one_pow_three_of_left (ψ : W ≃ₗ[K] Matrix (Fin 2) (Fin 
     (hM : (M - 1) * (M - 1) = 0) : ((u : W →ₗ[K] W) - 1) ^ 3 = 0 := by
   have h1 : ∀ w, ((u : W →ₗ[K] W) - 1) w = ψ.symm ((M - 1) * ψ w) := by
     intro w
-    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply, hu, sub_mul, one_mul,
+    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, hu, sub_mul, one_mul,
       map_sub, LinearEquiv.symm_apply_apply]
   ext w
-  simp only [pow_three, Module.End.mul_apply, h1, LinearEquiv.apply_symm_apply,
+  simp only [pow_three, mul_apply_eq_comp, h1, LinearEquiv.apply_symm_apply,
     LinearMap.zero_apply]
   rw [← mul_assoc, hM, zero_mul, map_zero]
 
@@ -124,10 +124,10 @@ private theorem sub_one_pow_three_of_right (ψ : W ≃ₗ[K] Matrix (Fin 2) (Fin
     (hM : (M - 1) * (M - 1) = 0) : ((u : W →ₗ[K] W) - 1) ^ 3 = 0 := by
   have h1 : ∀ w, ((u : W →ₗ[K] W) - 1) w = ψ.symm (ψ w * (M - 1)) := by
     intro w
-    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply, hu, mul_sub, mul_one,
+    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, hu, mul_sub, mul_one,
       map_sub, LinearEquiv.symm_apply_apply]
   ext w
-  simp only [pow_three, Module.End.mul_apply, h1, LinearEquiv.apply_symm_apply,
+  simp only [pow_three, mul_apply_eq_comp, h1, LinearEquiv.apply_symm_apply,
     LinearMap.zero_apply]
   rw [mul_assoc, hM, mul_zero, map_zero]
 
@@ -190,7 +190,7 @@ theorem cubicPair_split_factors (h2 : (2 : K) ≠ 0) (ψ : W ≃ₗ[K] Matrix (F
         (∀ w, a w = ψ.symm (X * ψ w)) → (∀ w, b w = ψ.symm (Y * ψ w)) →
           (a * b) (ψ.symm 1) = ψ.symm (X * Y) := by
       intro a b X Y ha hb
-      rw [LinearEquiv.mul_apply, hb, ha, LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply,
+      rw [mul_apply_eq_comp, hb, ha, LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply,
         mul_one]
     refine ⟨u, ⟨_, ⟨_, ⟨A, rfl⟩, rfl⟩, rfl⟩, u', ⟨_, ⟨_, ⟨A', rfl⟩, rfl⟩, rfl⟩,
       sub_one_pow_three_of_left ψ hua hN, ψ.symm 1, ?_, ?_⟩
@@ -215,7 +215,7 @@ theorem cubicPair_split_factors (h2 : (2 : K) ≠ 0) (ψ : W ≃ₗ[K] Matrix (F
         (∀ w, a w = ψ.symm (ψ w * X)) → (∀ w, b w = ψ.symm (ψ w * Y)) →
           (a * b) (ψ.symm 1) = ψ.symm (Y * X) := by
       intro a b X Y ha hb
-      rw [LinearEquiv.mul_apply, hb, ha, LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply,
+      rw [mul_apply_eq_comp, hb, ha, LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply,
         one_mul]
     refine ⟨u, ⟨_, ⟨_, ⟨A⁻¹, rfl⟩, rfl⟩, rfl⟩, u', ⟨_, ⟨_, ⟨A'⁻¹, rfl⟩, rfl⟩, rfl⟩,
       sub_one_pow_three_of_right ψ hua hN, ψ.symm 1, ?_, ?_⟩
@@ -371,7 +371,7 @@ theorem cubicPair_of_fixedFactor (hx : OddOrderIsometry Q p x)
           ((fixedBlockEquiv hx).toMonoidHom k) : fixedSpace x ≃ₗ[K] fixedSpace x) :
             fixedSpace x →ₗ[K] fixedSpace x) - 1) w : fixedSpace x) : V) := by
     intro k w
-    rw [LinearMap.sub_apply, LinearMap.sub_apply, Module.End.one_apply, Module.End.one_apply,
+    rw [LinearMap.sub_apply, LinearMap.sub_apply, one_apply_eq_self, one_apply_eq_self,
       LinearEquiv.coe_coe, LinearEquiv.coe_coe, Submodule.coe_sub, hact]
   have hmul : ∀ (k k' : ↥(supportedBlock Q x (X - 1))) (w : fixedSpace x),
       ((k : V ≃ₗ[K] V) * (k' : V ≃ₗ[K] V)) (w : V) =
@@ -381,7 +381,7 @@ theorem cubicPair_of_fixedFactor (hx : OddOrderIsometry Q p x)
               ((fixedBlockEquiv hx).toMonoidHom k') :
                 fixedSpace x ≃ₗ[K] fixedSpace x) w : fixedSpace x) : V) := by
     intro k k' w
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← hact k' w, ← hact k]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, ← hact k' w, ← hact k]
   refine ⟨g, hg, g', hg', ?_, (m : V), ?_, ?_⟩
   ·
     obtain ⟨hc, -⟩ := hx.fixed_others
@@ -389,17 +389,17 @@ theorem cubicPair_of_fixedFactor (hx : OddOrderIsometry Q p x)
     obtain ⟨w, hw, r, hr, rfl⟩ := exists_add_of_isCompl hc v
     have hgr : (g : V ≃ₗ[K] V) r = r := (mem_supportedBlock.mp g.2).2 r hr
     have hr0 : (((g : V ≃ₗ[K] V) : V →ₗ[K] V) - 1) r = 0 := by
-      rw [LinearMap.sub_apply, LinearEquiv.coe_coe, hgr, Module.End.one_apply, sub_self]
+      rw [LinearMap.sub_apply, LinearEquiv.coe_coe, hgr, one_apply_eq_self, sub_self]
     have hw0 : (((((g : V ≃ₗ[K] V) : V →ₗ[K] V) - 1) ^ 3 : V →ₗ[K] V) w) = 0 := by
       have h1 := congrArg (fun f => (f ⟨w, hw⟩ : V)) hcube
-      simp only [pow_three, Module.End.mul_apply, LinearMap.zero_apply,
+      simp only [pow_three, mul_apply_eq_comp, LinearMap.zero_apply,
         Submodule.coe_zero] at h1
-      rw [pow_three, Module.End.mul_apply, Module.End.mul_apply]
+      rw [pow_three, mul_apply_eq_comp, mul_apply_eq_comp]
       change (((g : V ≃ₗ[K] V) : V →ₗ[K] V) - 1) ((((g : V ≃ₗ[K] V) : V →ₗ[K] V) - 1)
         ((((g : V ≃ₗ[K] V) : V →ₗ[K] V) - 1) ((⟨w, hw⟩ : fixedSpace x) : V))) = 0
       rw [hNW, hNW, hNW]
       exact h1
-    rw [map_add, hw0, pow_three, Module.End.mul_apply, Module.End.mul_apply, hr0, map_zero,
+    rw [map_add, hw0, pow_three, mul_apply_eq_comp, mul_apply_eq_comp, hr0, map_zero,
       map_zero, zero_add, LinearMap.zero_apply]
   · intro h
     apply hne1

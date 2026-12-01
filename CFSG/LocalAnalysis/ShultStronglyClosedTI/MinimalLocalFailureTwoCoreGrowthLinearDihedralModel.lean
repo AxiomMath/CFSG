@@ -24,7 +24,7 @@ theorem cyclic_two_frobenius_dihedral
   have hKge : 3 ≤ Nat.card K := by
     obtain ⟨n, hn⟩ := hodd
     omega
-  obtain ⟨r, hr⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top K).mp inferInstance
+  obtain ⟨r, hr⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq K).mp inferInstance
   have hrK : r ∈ K := hr ▸ Subgroup.mem_zpowers r
   have htG : orderOf (t : G) = 2 := by
     rw [Subgroup.orderOf_coe, ht]

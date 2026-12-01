@@ -29,7 +29,7 @@ theorem isometry_of_similitude_of_orderOf_eq_prime_pow {p : ℕ} [Fact p.Prime] 
         intro u v
         have hstep : B ((f ^ (m + 1)) u) ((f ^ (m + 1)) v) =
             B ((f ^ m) (f u)) ((f ^ m) (f v)) := by
-          rw [pow_succ, Module.End.mul_apply, Module.End.mul_apply]
+          rw [pow_succ, mul_apply_eq_comp, mul_apply_eq_comp]
         rw [hstep, ih (f u) (f v), hc u v, pow_succ]
         ring
   have hfix : f ^ (p ^ k) = 1 := by
@@ -40,7 +40,7 @@ theorem isometry_of_similitude_of_orderOf_eq_prime_pow {p : ℕ} [Fact p.Prime] 
     apply hB
     refine BilinForm.ext fun u v => ?_
     have h := hfpow (p ^ k) u v
-    rw [hfix, Module.End.one_apply] at h
+    rw [hfix, one_apply_eq_self] at h
     have hzero : (c ^ (p ^ k) - 1) * B u v = 0 := by
       rw [sub_mul, one_mul]
       exact sub_eq_zero.mpr h.symm
@@ -79,7 +79,7 @@ theorem planeTransvection_apply {K : Type*} [Field K] {W : Type*} [AddCommGroup 
     (a b : K) (x : W) :
     ((planeTransvection B hB e₁ e₂ a b : Module.End K W) x) =
       x + (a * B e₁ x) • e₁ + (b * B e₂ x) • e₂ := by
-  rw [planeTransvection, Units.val_mul, Module.End.mul_apply, symplecticTransvection_apply,
+  rw [planeTransvection, Units.val_mul, mul_apply_eq_comp, symplecticTransvection_apply,
     symplecticTransvection_apply]
   have hBx1 : B (x + ((-b) * B x e₂) • e₂) e₁ = B x e₁ := by
     rw [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, h21, smul_zero, add_zero]
@@ -93,7 +93,7 @@ theorem planeTransvection_mul {K : Type*} [Field K] {W : Type*} [AddCommGroup W]
     planeTransvection B hB e₁ e₂ a b * planeTransvection B hB e₁ e₂ a' b' =
       planeTransvection B hB e₁ e₂ (a + a') (b + b') := by
   refine Units.ext (LinearMap.ext fun x => ?_)
-  rw [Units.val_mul, Module.End.mul_apply, planeTransvection_apply h11 h12 h21 h22,
+  rw [Units.val_mul, mul_apply_eq_comp, planeTransvection_apply h11 h12 h21 h22,
     planeTransvection_apply h11 h12 h21 h22, planeTransvection_apply h11 h12 h21 h22]
   simp only [map_add, map_smul, h11, h12, h21, h22]
   module
@@ -163,7 +163,7 @@ theorem planeTransvection_eq_one {K : Type*} [Field K] {W : Type*} [AddCommGroup
     have hact := congrArg (fun g : (Module.End K W)ˣ =>
       (g : Module.End K W) x) h
     rw [planeTransvection_apply h11 h12 h21 h22 a b x] at hact
-    simp only [Units.val_one, Module.End.one_apply] at hact
+    simp only [Units.val_one, one_apply_eq_self] at hact
     have hsum : (a * B e₁ x) • e₁ + (b * B e₂ x) • e₂ = 0 := by
       have h' : x + ((a * B e₁ x) • e₁ + (b * B e₂ x) • e₂) = x + 0 := by
         calc x + ((a * B e₁ x) • e₁ + (b * B e₂ x) • e₂)

@@ -51,7 +51,7 @@ theorem exists_hermRep_mem_commSub_upperSylow (X : ↥(hermA l F)) :
     ∃ g : SL(2, F), hermRep l hF g X ∈ commSub (hermRep l hF) upperSylow := by
   by_cases hd0 : (X : Matrix (Fin 2) (Fin 2) F) 1 1 = 0
   · refine ⟨1, ?_⟩
-    rw [map_one, Module.End.one_apply, commSub_upperSylow]
+    rw [map_one, one_apply_eq_self, commSub_upperSylow]
     exact hd0
   · set a : F := (X : Matrix (Fin 2) (Fin 2) F) 0 0
     set b : F := (X : Matrix (Fin 2) (Fin 2) F) 0 1

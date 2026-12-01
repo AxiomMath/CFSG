@@ -118,7 +118,7 @@ theorem wcgapsc_graph_cases [Finite F] [CharP F 2] (hF : Nat.card F = 4)
     (∃ b : F, b ≠ 0 ∧ ∀ x, L x = b * x ^ 2) := by
   classical
   let : Fintype F := Fintype.ofFinite F
-  obtain ⟨ω, hω⟩ := TauCeti.exists_sq_add_self_add_one_eq_zero_of_card_eq_four hF
+  obtain ⟨ω, hω⟩ := TauCeti.exists_sq_add_self_add_one_eq_zero_of_natCard_eq_four hF
   set u := L 1 with hu
   set v := L ω with hv
   have hu_ne : u ≠ 0 := by

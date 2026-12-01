@@ -63,7 +63,7 @@ private theorem ct_alr_refl_conj_of_pres
     apply le_antisymm
     ·
       have hgen : Subgroup.closure (Set.range M.simple) = ⊤ :=
-        M.toCoxeterSystem.subgroup_closure_range_simple
+        M.toCoxeterSystem.subgroupClosure_range_simple
       let C : Subgroup ↥A :=
         (Subgroup.closure {a : MulAut ↥Bs | a ∈ A ∧ GGIsReflection 3 a}).comap A.subtype
       have hfac : Subgroup.comap (f : M.Group →* ↥A) C = ⊤ := by

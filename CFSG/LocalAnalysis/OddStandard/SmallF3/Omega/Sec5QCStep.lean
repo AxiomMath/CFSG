@@ -73,7 +73,7 @@ theorem sec5qc_step {φ : ↥L →* omegaGroup hQ} (hoc : OddCentralCover φ)
   have hgP : f g ∈ P := by
     have hodd : Odd (orderOf (f g)) := Odd.of_dvd_nat hg (orderOf_map_dvd f g)
     have hc : f g ∈ Subgroup.centralizer ({t} : Set (OGroup Q)) := by
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       simpa [f, zL, t, map_mul] using congrArg f hgz
     exact D.odd_mem hc hodd
   have hg'P : f' g ∈ P := by
@@ -83,7 +83,7 @@ theorem sec5qc_step {φ : ↥L →* omegaGroup hQ} (hoc : OddCentralCover φ)
     have hodd : Odd (orderOf (f (ψ g))) :=
       Odd.of_dvd_nat hoddψ (orderOf_map_dvd f (ψ g))
     have hc : f (ψ g) ∈ Subgroup.centralizer ({t} : Set (OGroup Q)) := by
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       have hxz' : x * z = z * x := Subgroup.mem_centralizer_singleton_iff.mp hxz
       have hgz' : (g : G) * z = z * (g : G) := by
         simpa using congrArg Subtype.val hgz

@@ -28,7 +28,7 @@ open CFSG.KC.StdOdd.Orbit CFSG.KC.StdOdd.Chain CFSG.KS.StdOdd.Orbit CFSG.KS.StdO
   pairsP fun a c => (maskOf ((brRow a >>> (8 * c)) % 256)).testBit k
 
 theorem brMask_eq (a c : ℕ) (hc : c < 78) : brMask a c = maskOf ((brRow a >>> (8 * c)) % 256) := by
-  rw [brMask, code]
+  rw [brMask, CFSG.Monster.B.Classical.E6Adjoint.code]
   congr 1
   apply Nat.eq_of_testBit_eq
   intro j

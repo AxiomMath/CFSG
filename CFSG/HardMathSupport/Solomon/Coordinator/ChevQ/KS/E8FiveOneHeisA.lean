@@ -42,7 +42,7 @@ theorem g1_pow4_smul_wbA (i : Fin 5) :
 theorem g2_smul_sigmaA (i j : Fin 5) :
     e8FiveG2 • sigmaRootE8A4 e8VA i j = sigmaRootE8A4 e8VA i j := by
   rw [sigmaRootE8A4, wbE8A4, wbE8A4, smul_sub, e8VA_smul, e8VA_smul, ← Matrix.mulVec_sub,
-    g2_eq, wordProd_smul_eq_wordMat_mulVec]
+    g2_eq, wordProd_smul_eq_wordMat_mulVec, wordProd_smul_eq_wordMat_mulVec]
   revert i j
   decide +kernel
 

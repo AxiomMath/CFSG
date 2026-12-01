@@ -42,7 +42,7 @@ private theorem ggQ2tbd_cent_eq {G : Type} [Group G] [Finite G] {p : ℕ} [Fact 
         group
       · simp
       · intro a c ha hc iha ihc
-        rw [map_mul, LinearEquiv.mul_apply, ihc, iha]
+        rw [map_mul, mul_apply_eq_comp, ihc, iha]
       · intro a ha iha
         rw [map_inv]
         change (ggLin (p := p) M.model a).symm (M.model (Additive.ofMul b)) =

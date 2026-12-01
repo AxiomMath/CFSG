@@ -215,7 +215,7 @@ theorem card_eq_two_mul {M : Type*} [Group M] {H G : Subgroup M} (hHG : H ≤ G)
 theorem rk_eq_of_card {W : Type*} [Group W] {r : ℕ} (h : Nat.card W = 2 ^ r) : rk W = r := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   unfold rk
-  rw [h, padicValNat.prime_pow]
+  rw [h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem rkIdx_eq_of_card {G : Type*} [Group G] {H : Subgroup G} {k m : ℕ}
     (hH : Nat.card H = 2 ^ k) (hG : Nat.card G = 2 ^ m) : rkIdx H = m - k := by
@@ -234,7 +234,7 @@ theorem rkIdx_eq_of_card {G : Type*} [Group G] {H : Subgroup G} {k m : ℕ}
     rw [h2] at h
     exact Nat.eq_of_mul_eq_mul_left (by positivity) h
   unfold rkIdx
-  rw [hidx, padicValNat.prime_pow]
+  rw [hidx, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 end CFSG.Quasithin.H13.H11P
 

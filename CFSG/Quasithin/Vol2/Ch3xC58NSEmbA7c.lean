@@ -105,7 +105,8 @@ theorem eq_of_normalized_of_equiv {Γ : Type*} [Group Γ] [Finite Γ] {L A B D :
     have e : ↥((K.subgroupOf L).map φ) ≃* alternatingGroup (Fin 5) :=
       ((Subgroup.equivMapOfInjective _ φ hφi).symm.trans
         (Subgroup.subgroupOfEquivOfLe hK)).trans eK
-    exact (MulEquiv.isSimpleGroup_congr e).2 inferInstance
+    exact (MulEquiv.isSimpleGroup_congr e).2
+      (alternatingGroup.isSimpleGroup (α := Fin 5) (by simp))
   have hDcard : Nat.card D = 8 := by
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hD.2.1
     have hmul := Subgroup.card_mul_index (D.subgroupOf L)

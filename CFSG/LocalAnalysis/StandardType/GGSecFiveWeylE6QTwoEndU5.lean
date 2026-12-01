@@ -28,7 +28,6 @@ private theorem e6QTwoU5_weyl_A4
     (hL : GGInnerDiagOnLabel (fun _ lab => lab.tag = .twA ∧ lab.rank = 4 ∧ lab.n = 1) 3 Bs L) :
     GGWeylOfType 3 (CoxeterMatrix.A 4) (ggAutomizer L Bs) := by
   classical
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   let P : ∀ (_r _m N : ℕ), Matrix (Fin N) (Fin N) ℤ → CoxeterMatrix (Fin N) → Prop :=
     fun _ _ N _ M => ∃ e : Fin 4 ≃ Fin N, M = (CoxeterMatrix.A 4).reindex e
   have hL' : GGInnerDiagOnLabel (fun p lab => ∃ (r m N : ℕ)
@@ -79,7 +78,7 @@ private theorem e6QTwoU5_card_Bs
     exact Nat.mul_le_mul_left _ hF
   exact le_antisymm (hle.trans hmul) hge
 
-private theorem e6QTwoU5_cartan_A4 [Fact (Nat.Prime 3)]
+private theorem e6QTwoU5_cartan_A4
     (hNT : GGNoTransvection 3 Bs)
     (hA4 : GGWeylOfType 3 (CoxeterMatrix.A 4) (ggAutomizer L Bs))
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
@@ -116,7 +115,6 @@ private theorem e6QTwoU5_exists_e6W
       A₀ ≤ ggAutomizer ⊤ Bs ∧ A₀.map (ggLin (p := 3) ι) = W ∧
       576 ≤ Nat.card (MulAction.stabilizer W (ι (Additive.ofMul (⟨x, hxB⟩ : ↥Bs)))) := by
   classical
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Finite V := Nat.finite_of_card_ne_zero (by rw [hVcard]; norm_num)
   obtain ⟨A₀, -, hA₀le, hWeylA₀, hcardA₀, -⟩ := GGSecFiveE6QTwoCfg.exists_join hC
   have hA₀ind : ∀ ψ ∈ A₀, ψ ∈ ggInduced ⊤ Bs :=
@@ -145,7 +143,7 @@ private theorem e6QTwoU5_exists_e6W
   exact ⟨A₀, E6QTwo.e6Weyl hα6, hA₀le, hmapA, by simpa [vx] using hstabc⟩
 
 omit [Finite G] in
-private theorem e6QTwoU5_map_A1 [Fact (Nat.Prime 3)]
+private theorem e6QTwoU5_map_A1
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] (ι : Additive ↥Bs ≃+ V)
     (A₀ : Subgroup (MulAut ↥Bs)) (W : Subgroup (V ≃ₗ[ZMod 3] V))
     (hmapA : A₀.map (ggLin (p := 3) ι) = W) (hxB : x ∈ Bs) :
@@ -189,7 +187,7 @@ private theorem e6QTwoU5_map_A1 [Fact (Nat.Prime 3)]
     rwa [hψeq] at hmemA₁
   exact le_antisymm hle hge
 
-private theorem e6QTwoU5_stab_lower [Fact (Nat.Prime 3)]
+private theorem e6QTwoU5_stab_lower
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] (ι : Additive ↥Bs ≃+ V)
     (A₀ : Subgroup (MulAut ↥Bs)) (W : Subgroup (V ≃ₗ[ZMod 3] V))
     (hxB : x ∈ Bs)
@@ -262,7 +260,7 @@ private theorem e6QTwoU5_vx_ne_zero {V : Type} [AddCommGroup V]
   exact hx1 (by simpa using congrArg Subtype.val h2)
 
 omit [Finite G] in
-private theorem e6QTwoU5_alpha_vx [Fact (Nat.Prime 3)]
+private theorem e6QTwoU5_alpha_vx
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] (ι : Additive ↥Bs ≃+ V)
     (e4 : (CoxeterMatrix.A 4).Group ≃* ↥(ggAutomizer L Bs))
     (h4 : Fin 4 → V) (α4 : Fin 4 → Module.Dual (ZMod 3) V)
@@ -453,7 +451,7 @@ private theorem e6QTwoU5_span
   exact Submodule.eq_top_of_finrank_eq (by omega)
 
 omit [Finite G] in
-private theorem e6QTwoU5_scalar_on_stab [Fact (Nat.Prime 3)]
+private theorem e6QTwoU5_scalar_on_stab
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] (ι : Additive ↥Bs ≃+ V)
     (St : Subgroup (MulAut ↥Bs)) (f : ↥St →* MulAut ↥(ggAutomizer L Bs))
     (e4 : (CoxeterMatrix.A 4).Group ≃* ↥(ggAutomizer L Bs))
@@ -476,12 +474,12 @@ private theorem e6QTwoU5_scalar_on_stab [Fact (Nat.Prime 3)]
     intro i w
     have hc := hkerC φ hφ _ (e4 ((CoxeterMatrix.A 4).simple i)).property
     have h := congrArg (fun φ' => ggLin (p := 3) ι φ' w) hc
-    simp only [map_mul, LinearEquiv.mul_apply] at h
+    simp only [map_mul, mul_apply_eq_comp] at h
     exact h.symm
   exact e6QTwoU5_scalar h4 α4 hα4 r hr hP4 hC i
 
 omit [Finite G] in
-private theorem e6QTwoU5_ker_card [Fact (Nat.Prime 3)]
+private theorem e6QTwoU5_ker_card
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] (ι : Additive ↥Bs ≃+ V)
     (St : Subgroup (MulAut ↥Bs)) (f : ↥St →* MulAut ↥(ggAutomizer L Bs))
     (h4 : Fin 4 → V) (α4 : Fin 4 → Module.Dual (ZMod 3) V) (vx : V)
@@ -511,7 +509,7 @@ private theorem e6QTwoU5_ker_card [Fact (Nat.Prime 3)]
   calc Nat.card ↥f.ker ≤ Nat.card (ZMod 3) := Nat.card_le_card_of_injective _ hinj
     _ = 3 := by rw [Nat.card_eq_fintype_card, ZMod.card]
 
-private theorem e6QTwoU5_stab_upper [Fact (Nat.Prime 3)]
+private theorem e6QTwoU5_stab_upper
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] (ι : Additive ↥Bs ≃+ V)
     (hAut : Nat.card (MulAut ↥(ggAutomizer L Bs)) ≤ 120)
     (hxB : x ∈ Bs) (St : Subgroup (MulAut ↥Bs))
@@ -561,7 +559,6 @@ theorem GGSecFiveE6QTwoCfg.false_of_twA4
     e6QTwo_config_facts hC
   have hcfg : GGConfig 3 B Bs x L D J := hRest.1
   have h5 : (5 : ZMod 3) ≠ 0 := by decide
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hA4 := e6QTwoU5_weyl_A4 hW hLift hcfg hBs hstar hL
   have hcard5 := e6QTwoU5_card_Bs hC hTBF hA4 horderx
   obtain ⟨V, hVadd, hVmod, ⟨ι⟩⟩ := exists_ggLinData (p := 3) hBs

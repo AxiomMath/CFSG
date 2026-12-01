@@ -97,18 +97,18 @@ theorem false_of_cube_scalar (h2 : (2 : K) = 0) (hK : ∀ x : K, x ≠ 0 → x ^
     simp only [E, Module.End.mem_eigenspace_iff, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
       one_smul] at hv ⊢
     have := congrArg (fun g : Module.End K (Fin 6 → K) => g v) hfab
-    simp only [Module.End.mul_apply, LinearMap.smul_apply] at this
+    simp only [mul_apply_eq_comp, LinearMap.smul_apply] at this
     rw [this, hv]
   have hb1 : ∀ v ∈ E 1, fb v ∈ E 2 := fun v hv => by
     simp only [E, Module.End.mem_eigenspace_iff, Fin.val_one, Fin.val_two, pow_one] at hv ⊢
     have := congrArg (fun g : Module.End K (Fin 6 → K) => g v) hfab
-    simp only [Module.End.mul_apply, LinearMap.smul_apply] at this
+    simp only [mul_apply_eq_comp, LinearMap.smul_apply] at this
     rw [this, hv, map_smul, smul_smul, pow_two]
   have hb2 : ∀ v ∈ E 2, fb v ∈ E 0 := fun v hv => by
     simp only [E, Module.End.mem_eigenspace_iff, Fin.val_zero, Fin.val_two, pow_zero,
       one_smul] at hv ⊢
     have := congrArg (fun g : Module.End K (Fin 6 → K) => g v) hfab
-    simp only [Module.End.mul_apply, LinearMap.smul_apply] at this
+    simp only [mul_apply_eq_comp, LinearMap.smul_apply] at this
     rw [this, hv, map_smul, smul_smul, ← pow_succ', hc3, one_smul]
   have hn01 : Module.finrank K (E 0) ≤ Module.finrank K (E 1) :=
     LinearMap.finrank_le_finrank_of_injective (f := fb.restrict hb0)
@@ -123,14 +123,14 @@ theorem false_of_cube_scalar (h2 : (2 : K) = 0) (hK : ∀ x : K, x ≠ 0 → x ^
   have hr0 : ∀ v ∈ E 0, fr v ∈ E 0 := fun v hv => by
     simp only [E, Module.End.mem_eigenspace_iff, Fin.val_zero, pow_zero, one_smul] at hv ⊢
     have := congrArg (fun g : Module.End K (Fin 6 → K) => g v) hfra
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [← this, hv]
   set ρ : Module.End K (E 0) := fr.restrict hr0 with hρ
   have hρ3 : ρ ^ 3 = d • (1 : Module.End K (E 0)) := by
     refine LinearMap.ext fun x => Subtype.ext ?_
     have := congrArg (fun g : Module.End K (Fin 6 → K) => g (x : Fin 6 → K)) hfr3
-    simp only [pow_succ, pow_zero, one_mul, Module.End.mul_apply, LinearMap.smul_apply,
-      Module.End.one_apply, hρ, LinearMap.coe_restrict_apply, Submodule.coe_smul] at this ⊢
+    simp only [pow_succ, pow_zero, one_mul, mul_apply_eq_comp, LinearMap.smul_apply,
+      one_apply_eq_self, hρ, LinearMap.coe_restrict_apply, Submodule.coe_smul] at this ⊢
     exact this
   have hdet : (LinearMap.det ρ) ^ 3 = d ^ 2 := by
     have h1 := congrArg LinearMap.det hρ3

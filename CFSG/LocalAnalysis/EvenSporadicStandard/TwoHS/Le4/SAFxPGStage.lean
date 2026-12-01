@@ -351,8 +351,8 @@ theorem card_centralizer_map {X Y : Type*} [Group X] [Group Y] (φ : X ≃* Y) (
   refine (Nat.card_congr (Equiv.ofBijective
     (fun z : centralizer ({x} : Set X) =>
       (⟨φ z.1, ?_⟩ : centralizer ({φ x} : Set Y))) ⟨?_, ?_⟩)).symm
-  · have := mem_centralizer_singleton_iff.1 z.2
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, this]
+  · have hz : Commute (↑z) x := mem_centralizer_singleton_iff.1 z.2
+    exact mem_centralizer_singleton_iff.2 (hz.map φ)
   · intro a b hab
     exact Subtype.ext (φ.injective (congrArg Subtype.val hab))
   · rintro ⟨y, hy⟩

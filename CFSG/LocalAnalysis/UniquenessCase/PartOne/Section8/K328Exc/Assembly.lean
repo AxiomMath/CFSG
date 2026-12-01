@@ -93,9 +93,7 @@ theorem card_dvd_of_le_centralizer_reeF4Eight
   have hle : Y.map φ.toMonoidHom ≤ Subgroup.centralizer {φ z} := by
     rintro _ ⟨y, hyY, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have := Subgroup.mem_centralizer_singleton_iff.1 (hY hyY)
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, this]
+    exact (Subgroup.mem_centralizer_singleton_iff.1 (hY hyY)).map φ
   have := Subgroup.card_dvd_of_le hle
   rw [Subgroup.card_map_of_injective φ.injective, hC] at this
   simpa using this

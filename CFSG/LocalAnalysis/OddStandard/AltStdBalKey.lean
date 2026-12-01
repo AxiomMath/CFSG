@@ -79,7 +79,10 @@ theorem sq_eq_one_of_commute_sq (h : Setting G L n) {l x : G} (hl : l ∈ L) (hl
   have hcσ : (e ⟨x, hx⟩ : alternatingGroup (Fin n)) ∈
       centralizer ({(e ⟨l, hl⟩ : alternatingGroup (Fin n))} :
         Set (alternatingGroup (Fin n))) := by
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff]
+    show (e ⟨x, hx⟩ : alternatingGroup (Fin n)) * e ⟨l, hl⟩ =
+      e ⟨l, hl⟩ * (e ⟨x, hx⟩ : alternatingGroup (Fin n))
+    rw [← map_mul, ← map_mul]
     exact congrArg e (Subtype.ext hxl)
   have hcsq : ∀ d' ∈ centralizer ({(e ⟨l, hl⟩ : alternatingGroup (Fin n))} :
       Set (alternatingGroup (Fin n))),

@@ -87,7 +87,7 @@ theorem uhat_rels {E : Type*} [Group E] (f : Fin 3 → E)
     rw [lift_mk_append', lift_mk_lift3, hT1]
     simp [FreeGroup.lift_mk]
 
-theorem card_plain_le_uhat [Finite (PG 3 uhatWords)] :
+theorem card_plain_le_uhat (hfin : Finite (PG 3 uhatWords)) :
     Finite (PG 2 plainWords) ∧ Nat.card (PG 2 plainWords) ≤ Nat.card (PG 3 uhatWords) := by
   set S := {r : FreeGroup (Fin 2) | r ∈ plainWords.map FreeGroup.mk}
   have hone : ∀ w ∈ plainWords, FreeGroup.lift (PresentedGroup.of (rels := S))
@@ -116,7 +116,7 @@ theorem card_plain_le_uhat [Finite (PG 3 uhatWords)] :
     rintro _ ⟨i, rfl⟩
     exact Subgroup.subset_closure ⟨i.castSucc, by rw [congrFun hf i]⟩
 
-theorem card_eps_le_uhat [Finite (PG 3 uhatWords)] (e : Fin 2 → Bool) (he : ∃ i, e i = true) :
+theorem card_eps_le_uhat (hfin : Finite (PG 3 uhatWords)) (e : Fin 2 → Bool) (he : ∃ i, e i = true) :
     Finite (PG (2 + 1) (epsRels U T e)) ∧
       Nat.card (PG (2 + 1) (epsRels U T e)) ≤ Nat.card (PG 3 uhatWords) := by
   classical

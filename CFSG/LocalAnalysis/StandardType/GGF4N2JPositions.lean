@@ -132,7 +132,9 @@ private lemma subgroupOf_inf_centralizer_eq_centralizer
     have hfixa : a * k * a⁻¹ = k := by
       rw [ha k, hact]
     have hcomm : k * a = a * k := (mul_inv_eq_iff_eq_mul.mp hfixa).symm
-    simpa [Subgroup.mem_centralizer_singleton_iff] using hcomm
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    change k * a = a * k
+    exact hcomm
   · intro hk
     have hcomm : k * a = a * k :=
       Subgroup.mem_centralizer_singleton_iff.mp hk
@@ -1837,7 +1839,7 @@ theorem torusBlockEquiv_conj_mul
       torusBlockEquiv.conj f * torusBlockEquiv.conj g := by
   apply LinearMap.ext
   intro v
-  simp [LinearEquiv.conj_apply, Module.End.mul_apply]
+  simp [LinearEquiv.conj_apply]
 
 theorem torusBlockEquiv_conj_sl6End_product
     (A₁ A₂ A₃ : SL2F4) :
@@ -2977,7 +2979,7 @@ private theorem gEnd_fixes_lastCoord (g : SL6F4) (A0 : SL2F4) (hAord : orderOf A
         rw [LinearMap.sub_apply, map_sub, LinearMap.sub_apply]
         congr 1
         have h := congrArg (fun f : Module.End F4 (Fin 6 → F4) => f w) hgcomm.eq
-        simpa [Module.End.mul_apply] using h
+        simpa [mul_apply_eq_comp] using h
     _ = (T - 1) w := by
         have h := hkill
         rw [map_sub] at h
@@ -3000,7 +3002,7 @@ private theorem gEnd_preserves_firstCoord (g : SL6F4) (A0 : SL2F4) (hAord : orde
     exact sub_eq_zero.mp h'
   have hgvfix : T (sl6End F4 g v) = sl6End F4 g v := by
     have hc := congrArg (fun f : Module.End F4 (Fin 6 → F4) => f v) hgcomm.eq
-    rw [Module.End.mul_apply, Module.End.mul_apply, hvfix] at hc
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hvfix] at hc
     exact hc.symm
   rw [← primaryComponent_eq_firstCoord A0 hAord hA1]
   rw [mem_primaryComponent]
@@ -4040,8 +4042,10 @@ theorem ggF4N2K_D_inf_K_eq_coordT45_map
       have hyNV : Subgroup.zpowers y ≤
           Subgroup.normalizer (Subgroup.zpowers v : Set G) :=
         hyCV.trans (Subgroup.centralizer_le_normalizer _)
+      have hyNV' := Subgroup.coe_mul_of_left_le_normalizer_right
+        (Subgroup.zpowers y) (Subgroup.zpowers v) hyNV
       rw [hDspan, inf_comm,
-        ← Subgroup.inf_sup_assoc_of_le hyNV hVK, inf_comm K (Subgroup.zpowers y),
+        ← Subgroup.inf_sup_assoc_of_le hyNV' hVK, inf_comm K (Subgroup.zpowers y),
         hYbot, bot_sup_eq]
   have hcT : c ∈ coordinateTorus :=
     Subgroup.mem_sup_right (Subgroup.mem_sup_right (Subgroup.mem_zpowers c))
@@ -5050,6 +5054,7 @@ public theorem actual_neighbour_inner_centralizer_packet
     refine ⟨u, ⟨u.property, ?_⟩, hu_not_central⟩
     change (u : G) ∈ Subgroup.centralizer ({x} : Set G)
     rw [Subgroup.mem_centralizer_singleton_iff]
+    change (u : G) * x = x * (u : G)
     have h : x * (u : G) * x⁻¹ = (u : G) := by
       simpa using hU u
     have hcomm := congrArg (fun z : G => z * x) h

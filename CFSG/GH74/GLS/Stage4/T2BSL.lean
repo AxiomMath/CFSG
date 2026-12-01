@@ -20,7 +20,8 @@ variable {F : Type} [Field F]
 theorem mem_t2SlCent {g : GL (Fin 2) F} {M : SL2 F} :
     M ∈ t2SlCent g ↔ (M : Matrix (Fin 2) (Fin 2) F) * (g : Matrix (Fin 2) (Fin 2) F) =
       (g : Matrix (Fin 2) (Fin 2) F) * (M : Matrix (Fin 2) (Fin 2) F) := by
-  rw [t2SlCent, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, Units.ext_iff]
+  rw [t2SlCent, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+    Units.ext_iff]
   rfl
 
 theorem t2SlCent_cyclic [Finite F] (hodd : Odd (Nat.card F)) (h3 : 3 < Nat.card F) (ε : ℤ)

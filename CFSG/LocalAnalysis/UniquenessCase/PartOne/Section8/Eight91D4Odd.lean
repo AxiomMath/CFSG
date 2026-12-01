@@ -352,21 +352,21 @@ theorem derInf8_eq_of_perfect {F N : Subgroup Y} (hNF : N ≤ F) (hN : ⁅N, N�
       rw [Subgroup.map_subgroupOf_eq_of_le hNF, hN]
     have := congrArg (Subgroup.comap F.subtype) h1
     simpa [Subgroup.comap_map_eq_self_of_injective (Subgroup.subtype_injective F)] using this
-  have h1 : derivedSeries ↥F 1 ≤ N' := by
-    rw [derivedSeries_succ, derivedSeries_zero]
+  have h1 : Subgroup.derivedSeries ↥F 1 ≤ N' := by
+    rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero]
     rw [Subgroup.commutator_le]
     intro a ha b hb
     rw [Subgroup.mem_subgroupOf]
     exact hc a a.2 b b.2
-  have hN'_le_derived : ∀ n, N' ≤ derivedSeries ↥F n := by
+  have hN'_le_derived : ∀ n, N' ≤ Subgroup.derivedSeries ↥F n := by
     intro n
     induction n with
     | zero => exact le_top
     | succ k ih =>
-      rw [derivedSeries_succ]
+      rw [Subgroup.derivedSeries_succ]
       calc N' = ⁅N', N'⁆ := hN'_perf.symm
-        _ ≤ ⁅derivedSeries ↥F k, derivedSeries ↥F k⁆ := Subgroup.commutator_mono ih ih
-  have hD_eq_N' : (⨅ n, derivedSeries ↥F n) = N' := by
+        _ ≤ ⁅Subgroup.derivedSeries ↥F k, Subgroup.derivedSeries ↥F k⁆ := Subgroup.commutator_mono ih ih
+  have hD_eq_N' : (⨅ n, Subgroup.derivedSeries ↥F n) = N' := by
     apply le_antisymm
     · exact (iInf_le _ 1).trans h1
     · exact le_iInf hN'_le_derived
@@ -376,8 +376,8 @@ theorem derInf8_eq_of_perfect {F N : Subgroup Y} (hNF : N ≤ F) (hN : ⁅N, N�
 
 theorem nonempty_derInf8_mulEquiv {Y₀ : Type} [Group Y₀] {F : Subgroup Y} {P : Subgroup Y₀}
     (e : ↥F ≃* ↥P) : Nonempty (↥(DerInf8 F) ≃* ↥(DerInf8 P)) := by
-  let D_F : Subgroup ↥F := ⨅ n, derivedSeries ↥F n
-  let D_P : Subgroup ↥P := ⨅ n, derivedSeries ↥P n
+  let D_F : Subgroup ↥F := ⨅ n, Subgroup.derivedSeries ↥F n
+  let D_P : Subgroup ↥P := ⨅ n, Subgroup.derivedSeries ↥P n
   have hmap : D_F.map e.toMonoidHom = D_P := by
     apply le_antisymm
     · rw [Subgroup.map_le_iff_le_comap]
@@ -387,24 +387,24 @@ theorem nonempty_derInf8_mulEquiv {Y₀ : Type} [Group Y₀] {F : Subgroup Y} {P
       intro n
       have hxD : x ∈ D_F := hx
       rw [Subgroup.mem_iInf] at hxD
-      have hx_map : e.toMonoidHom x ∈ (derivedSeries ↥F n).map e.toMonoidHom :=
+      have hx_map : e.toMonoidHom x ∈ (Subgroup.derivedSeries ↥F n).map e.toMonoidHom :=
         Subgroup.mem_map_of_mem e.toMonoidHom (hxD n)
-      rwa [map_derivedSeries_eq e.surjective n] at hx_map
+      rwa [Subgroup.map_derivedSeries_eq e.surjective n] at hx_map
     · intro y hy
       rw [Subgroup.mem_map]
       refine ⟨e.symm y, ?_, by simp⟩
       rw [Subgroup.mem_iInf]
       intro n
-      have hy_n : y ∈ derivedSeries ↥P n := by
+      have hy_n : y ∈ Subgroup.derivedSeries ↥P n := by
         have hy' := hy
         rw [Subgroup.mem_iInf] at hy'
         exact hy' n
-      have hmap_n : (derivedSeries ↥F n).map e.toMonoidHom = derivedSeries ↥P n :=
-        map_derivedSeries_eq e.surjective n
-      have h_eq : (derivedSeries ↥P n).comap e.toMonoidHom = derivedSeries ↥F n := by
+      have hmap_n : (Subgroup.derivedSeries ↥F n).map e.toMonoidHom = Subgroup.derivedSeries ↥P n :=
+        Subgroup.map_derivedSeries_eq e.surjective n
+      have h_eq : (Subgroup.derivedSeries ↥P n).comap e.toMonoidHom = Subgroup.derivedSeries ↥F n := by
         rw [← hmap_n]
         exact Subgroup.comap_map_eq_self_of_injective (f := e.toMonoidHom) e.injective
-          (derivedSeries ↥F n)
+          (Subgroup.derivedSeries ↥F n)
       rw [← h_eq]
       rw [Subgroup.mem_comap]
       simpa using hy_n
@@ -419,7 +419,7 @@ theorem nonempty_derInf8_mulEquiv {Y₀ : Type} [Group Y₀] {F : Subgroup Y} {P
 
 theorem commutator_derInf8_self [Finite Y] (F : Subgroup Y) :
     ⁅DerInf8 F, DerInf8 F⁆ = DerInf8 F := by
-  have hperf : Group.IsPerfect ↥((⨅ n : ℕ, derivedSeries ↥F n) : Subgroup ↥F) :=
+  have hperf : Group.IsPerfect ↥((⨅ n : ℕ, Subgroup.derivedSeries ↥F n) : Subgroup ↥F) :=
     CFSG.perfect_residual_characterization.2.2.1
   have := hperf
   have h : Group.IsPerfect ↥(DerInf8 F) := by

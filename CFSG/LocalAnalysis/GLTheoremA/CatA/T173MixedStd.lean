@@ -159,7 +159,7 @@ private theorem le_primaryComponent_pair_aux3 (hM : IsMixedFrame Q p U ρ i j A)
       hM.frame.apply_of_perp j u (mem_polarPerp_iff.2 fun y hy =>
         hM.frame.perp j i (Ne.symm hM.ne) y hy u hu)
     have hthis : ((ρ i * ρ j : ↥(orthDerived Q)) : V ≃ₗ[F] V) u = u := by rw [h1]; rfl
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hju] at hthis
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, hju] at hthis
     exact hu0 (hM.frame.eq_zero_of_apply_eq i u hu hthis)
   have hord_d : orderOf d = p := orderOf_eq_prime hd.2.2.1 hd.2.1
   have hdvd : orderOf (ρ i * ρ j) ∣ p := hord_d ▸ orderOf_dvd_of_mem_zpowers hπmem
@@ -181,7 +181,7 @@ private theorem le_primaryComponent_pair_aux4 (hM : IsMixedFrame Q p U ρ i j A)
     ∀ m, m ≠ i → m ≠ j → ∀ v ∈ U m, (d : V ≃ₗ[F] V) v = v := by
   intro m hmi hmj v hv
   have hπv : ((ρ i * ρ j : ↥(orthDerived Q)) : V ≃ₗ[F] V) v = v := by
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply]
+    rw [Subgroup.coe_mul, mul_apply_eq_comp]
     have hvi : v ∈ polarPerp Q (U i) := mem_polarPerp_iff.2 fun y hy =>
       hM.frame.perp i m (fun h => hmi h.symm) y hy v hv
     have hvj : v ∈ polarPerp Q (U j) := mem_polarPerp_iff.2 fun y hy =>
@@ -348,7 +348,7 @@ private theorem fixedSpace_pair_aux1 (hM : IsMixedFrame Q p U ρ i j A) (hp : p.
       hM.frame.apply_of_perp j u (mem_polarPerp_iff.2 fun y hy =>
         hM.frame.perp j i (Ne.symm hM.ne) y hy u hu)
     have hthis : ((ρ i * ρ j : ↥(orthDerived Q)) : V ≃ₗ[F] V) u = u := by rw [h1]; rfl
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hju] at hthis
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, hju] at hthis
     exact hu0 (hM.frame.eq_zero_of_apply_eq i u hu hthis)
   exact orderOf_eq_prime hp1 hne
 
@@ -378,7 +378,7 @@ private theorem fixedSpace_pair_aux2 (hM : IsMixedFrame Q p U ρ i j A)
     hM.frame.perp i j hM.ne y hy ((ρ j : V ≃ₗ[F] V) x₂) (hM.frame.maps_to j x₂ hx₂)
   have hπ : (ρ i : V ≃ₗ[F] V) x₁ + (ρ j : V ≃ₗ[F] V) x₂ = x₁ + x₂ := by
     have h := hufix
-    rw [map_add, Subgroup.coe_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [map_add, Subgroup.coe_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       hM.frame.apply_of_perp j x₁ hx₁perp,
       hM.frame.apply_of_perp i ((ρ j : V ≃ₗ[F] V) x₂) hρjx₂perp] at h
     exact h

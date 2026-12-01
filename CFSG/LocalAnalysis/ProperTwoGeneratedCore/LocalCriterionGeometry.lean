@@ -86,6 +86,7 @@ theorem right_conjugates_eq_iff {z a b : G} :
   constructor
   · intro h
     apply Subgroup.mem_centralizer_singleton_iff.mpr
+    rw [Commute, SemiconjBy, mul_assoc]
     have h' := congrArg (fun x : G => a * x * b⁻¹) h
     simpa only [mul_assoc, mul_inv_cancel_left, inv_mul_cancel_left,
       mul_inv_cancel, mul_one] using h'.symm

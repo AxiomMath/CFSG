@@ -66,10 +66,10 @@ def invariantLinearRestriction
     (invariant_linear_submodule_map action subspace invariant actor)
   map_one' := by
     ext vector
-    simp only [LinearEquiv.ofSubmodules_apply, map_one, LinearEquiv.coe_one, id_eq]
+    simp only [LinearEquiv.ofSubmodules_apply, map_one, FunLike.coe_one_eq_id, id_eq]
   map_mul' first second := by
     ext vector
-    simp only [LinearEquiv.ofSubmodules_apply, map_mul, LinearEquiv.mul_apply]
+    simp only [LinearEquiv.ofSubmodules_apply, map_mul, mul_apply_eq_comp]
 
 theorem invariant_linear_restriction_apply
     (action : ActorType →* (VectorType ≃ₗ[FieldType] VectorType))

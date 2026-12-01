@@ -56,7 +56,7 @@ theorem mem_centralizer_symm_apply {H H' : Type*} [Group H] [Group H'] (e : H �
     {x : H'} (hx : x ∈ centralizer ({e s} : Set H')) : e.symm x ∈ centralizer ({s} : Set H) := by
   rw [mem_centralizer_singleton_iff] at hx ⊢
   apply e.injective
-  simpa using hx
+  simpa using hx.eq
 
 theorem conj_symm_apply {H H' : Type*} [Group H] [Group H'] (e : H ≃* H') {x y z : H'}
     (h : y * x * y⁻¹ = z) : e.symm y * e.symm x * (e.symm y)⁻¹ = e.symm z := by

@@ -170,7 +170,7 @@ theorem false_of_mem_conj (hA : FooteTheoremA) {z₀ : G} (hz : ZData J z₀) (h
   obtain ⟨C, hCdef⟩ : ∃ C : Subgroup G, C = X ⊓ Subgroup.centralizer ({z} : Set G) := ⟨_, rfl⟩
   have hCmem : ∀ a, a ∈ C ↔ a ∈ X ∧ a * z = z * a := by
     intro a
-    rw [hCdef, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+    rw [hCdef, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hKC' : ∀ k ∈ δ.range, k ∈ Subgroup.normalizer (C : Set G) := by
     have key := le_normalizer_of_forall (H := C) (K := δ.range) (fun k hk a ha => ?_)
     · exact fun k hk => key hk

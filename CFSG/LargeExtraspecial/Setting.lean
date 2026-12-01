@@ -93,12 +93,12 @@ theorem mem_center_Q_iff {x : S.Q} : x ∈ center S.Q ↔ x = 1 ∨ x = S.zQ := 
     · exact one_mem _
     · exact S.zQ_mem_center
 
-instance instModuleQt : Module (ZMod 2) (Additive (Abelianization S.Q)) :=
+instance instModuleQt : Module (ZMod 2) (Additive (Group.Abelianization S.Q)) :=
   CFSG.GroupTheory.extraspecialQuotientModule S.extraspecial
 
-abbrev Qt : Type _ := Additive (Abelianization S.Q)
+abbrev Qt : Type _ := Additive (Group.Abelianization S.Q)
 
-@[expose] def toQt (x : S.Q) : S.Qt := Additive.ofMul (Abelianization.of x)
+@[expose] def toQt (x : S.Q) : S.Qt := Additive.ofMul (Group.Abelianization.of x)
 
 theorem toQt_mul (x y : S.Q) : S.toQt (x * y) = S.toQt x + S.toQt y := by
   simp [toQt]
@@ -122,7 +122,7 @@ variable [Finite G]
 noncomputable abbrev q : QuadraticForm (ZMod 2) S.Qt := extraspecialQuadForm S.extraspecial
 
 theorem q_toQt_eq_zero_iff (x : S.Q) : S.q (S.toQt x) = 0 ↔ x ^ 2 = 1 := by
-  change extraspecialQuadForm S.extraspecial (Additive.ofMul (Abelianization.of x)) = 0 ↔ _
+  change extraspecialQuadForm S.extraspecial (Additive.ofMul (Group.Abelianization.of x)) = 0 ↔ _
   rw [extraspecialQuadForm_apply]
   split_ifs with h
   · exact ⟨fun _ => h, fun _ => rfl⟩

@@ -101,7 +101,7 @@ theorem exists_centralized_two_group {ψ : G →* (V ≃ₗ[ZMod 2] V)} (hB : B.
     have h1 : B (ψ d x) v = B x v := by
       have := hiso d x v
       rwa [hId v hv] at this
-    simp only [LinearEquiv.mul_apply, transvec_apply, map_add, map_smul, hId v hv, h1]
+    simp only [mul_apply_eq_comp, transvec_apply, map_add, map_smul, hId v hv, h1]
   have hconj : ∀ b ∈ Bb, ∀ g ∈ S, b * g * b⁻¹ ∈ S := by
     rintro b hb g ⟨v, hv, hv0, hg⟩
     refine ⟨ψ b v, hIb b hb v hv, fun h => hv0 ((ψ b).map_eq_zero_iff.mp h), ?_⟩

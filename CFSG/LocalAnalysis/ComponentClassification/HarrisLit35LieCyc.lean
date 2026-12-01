@@ -175,7 +175,7 @@ theorem odd_exceptionalOrders_psl_two {p f : ℕ} (hp2 : p ≠ 2) :
   have h : Odd (exceptionalOrders .PSL 2 p f).1 ∧ Odd (exceptionalOrders .PSL 2 p f).2 := by
     unfold exceptionalOrders
     split <;> simp_all
-    all_goals decide
+    decide
   exact h.1.mul h.2
 
 theorem not_four_dvd_card_center (hGA : TBLit.GriessMultipliersAllModels) {X : Type} [Group X]

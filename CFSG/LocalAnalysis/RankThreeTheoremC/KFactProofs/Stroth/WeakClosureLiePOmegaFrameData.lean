@@ -120,8 +120,9 @@ theorem omegaFrameData_aniso_even (hp1 : Odd p) (hpK : ¬ p ∣ Fintype.card K) 
     refine isPlusType_iff_even hp1 hpK hf hQS hr1 hSdim
       ((isomEquivOrthogonal _ hSF).toMonoidHom.comp (piTorus S₀ ρ r))
       ((isomEquivOrthogonal _ hSF).injective.comp (piTorus_injective S₀ hρ r)) ?_
-    have hv : padicValNat p r.factorial = 0 :=
-      padicValNat.eq_zero_of_not_dvd fun h => by
+    have hv : padicValNat p r.factorial = 0 := by
+      rw [Nat.padicValNat_def]
+      exact multiplicity_eq_zero_of_not_dvd fun h => by
         have := (Nat.Prime.dvd_factorial hp.out).1 h
         omega
     rw [hv, add_zero, Nat.card_pi, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
@@ -182,7 +183,7 @@ theorem osylowData_odd (hp1 : Odd p) (hpK : ¬ p ∣ Fintype.card K) (h2 : ringC
       (r = 2 → ¬ (p : ℤ) ∣ (Fintype.card K : ℤ) ^ 2 - 1) := by
   refine ⟨(if Even (weirE p K) then 2 * n else n) / weirE p K, ⟨?_, ?_, ?_⟩,
     fun hr2 => not_dvd_sq_sub_one_of_rank_two hn hr2⟩
-  · rw [odd_dim_params hp1 hpK h2 hdim hQ, Nat.factorization_def _ hp.out]
+  · rw [odd_dim_params hp1 hpK h2 hdim hQ, Nat.factorization_def _ hp.out, Nat.padicValNat_def]
   · intro hr1 hrp
     by_cases hev : Even (weirE p K)
     · obtain ⟨f, hf⟩ := hev
@@ -213,7 +214,7 @@ theorem osylowData_even (hp1 : Odd p) (hpK : ¬ p ∣ Fintype.card K) {n : ℕ} 
   obtain ⟨k, hk3, hkn, hcard, hts, hta⟩ := even_dim_params hp1 hpK hn hdim hQ hε
   refine ⟨(if Even (weirE p K) then 2 * k else k) / weirE p K, ⟨?_, ?_, ?_⟩,
     fun hr2 => not_dvd_sq_sub_one_of_rank_two hk3 hr2⟩
-  · rw [hcard, Nat.factorization_def _ hp.out]
+  · rw [hcard, Nat.factorization_def _ hp.out, Nat.padicValNat_def]
   · intro hr1 hrp
     by_cases hev : Even (weirE p K)
     · obtain ⟨f, hf⟩ := hev

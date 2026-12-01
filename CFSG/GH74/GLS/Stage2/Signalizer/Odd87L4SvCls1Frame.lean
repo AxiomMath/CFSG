@@ -40,10 +40,10 @@ theorem exists_frame_cls1 (h2 : (2 : F) ≠ 0) {B : GL (Fin 4) F} (hB : B * B = 
   rw [Module.finrank_fin_fun, hr] at hsum
   have hr' : Module.finrank F (LinearMap.ker (toLin' B.val + 1)) = 2 := by omega
   have hTp : ∀ v ∈ LinearMap.ker (toLin' B.val - 1), toLin' B.val v = (1 : F) • v := fun v hv => by
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
     rw [one_smul, hv]
   have hTm : ∀ v ∈ LinearMap.ker (toLin' B.val + 1), toLin' B.val v = (-1 : F) • v := fun v hv => by
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply,
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self,
       add_eq_zero_iff_eq_neg] at hv
     rw [neg_one_smul, hv]
   have hdetT := det_eq_of_isCompl_smul hc hTp hTm

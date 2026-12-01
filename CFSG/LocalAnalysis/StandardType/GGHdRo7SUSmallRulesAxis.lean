@@ -25,7 +25,7 @@ private lemma hdRo7SmAxis_case_perm {m : ℕ} {r : SMGL m} {u w : SMV m}
   have hσ2 : ∀ i, σ (σ i) = i := by
     intro i
     have h1 : r (r (b i)) = b i := by
-      rw [← LinearEquiv.mul_apply, hdRo7SmAxis_refl_involution hr]
+      rw [← mul_apply_eq_comp, hdRo7SmAxis_refl_involution hr]
       rfl
     have h2 : r (r (b i)) = b (σ (σ i)) := by
       rw [hσb i, hσb (σ i)]
@@ -234,7 +234,7 @@ private lemma hdRo7SmAxis_case_neg_false {m : ℕ} (hm : m = 7 ∨ m = 8)
   have hσ2 : ∀ i, σ (σ i) = i := by
     intro i
     have h1 : r (r (b i)) = b i := by
-      rw [← LinearEquiv.mul_apply, hdRo7SmAxis_refl_involution hr]; rfl
+      rw [← mul_apply_eq_comp, hdRo7SmAxis_refl_involution hr]; rfl
     have h2 : r (r (b i)) = b (σ (σ i)) := by
       rw [hσb i, map_add, map_neg, map_smul, hσb (σ i), hx]
       module
@@ -257,13 +257,13 @@ private lemma hdRo7SmAxis_case_neg_false {m : ℕ} (hm : m = 7 ∨ m = 8)
     have hv1_span : v1 ∈ Submodule.span (ZMod 3) {u} := by
       apply hdRo7SmAxis_neg_one_mem_span hr
       have h1 : r (r (b a)) = b a := by
-        rw [← LinearEquiv.mul_apply, hdRo7SmAxis_refl_involution hr]; rfl
+        rw [← mul_apply_eq_comp, hdRo7SmAxis_refl_involution hr]; rfl
       rw [show v1 = r (b a) - b a from rfl, map_sub, h1]
       abel
     have hv2_span : v2 ∈ Submodule.span (ZMod 3) {u} := by
       apply hdRo7SmAxis_neg_one_mem_span hr
       have h1 : r (r (b c')) = b c' := by
-        rw [← LinearEquiv.mul_apply, hdRo7SmAxis_refl_involution hr]; rfl
+        rw [← mul_apply_eq_comp, hdRo7SmAxis_refl_involution hr]; rfl
       rw [show v2 = r (b c') - b c' from rfl, map_sub, h1]
       abel
     have hv1a : v1 a = -1 + c := by

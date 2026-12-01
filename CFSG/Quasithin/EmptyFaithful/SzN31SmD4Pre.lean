@@ -52,8 +52,8 @@ theorem mem_fixedSpace_zpowers_iff {h : V ≃ₗ[ZMod 2] V} {v : V} :
     intro n
     induction n using Int.induction_on with
     | zero => simp
-    | succ i ih => rw [zpow_add_one, LinearEquiv.mul_apply, hv, ih]
-    | pred i ih => rw [zpow_sub_one, LinearEquiv.mul_apply, hinv, ih]
+    | succ i ih => rw [zpow_add_one, mul_apply_eq_comp, hv, ih]
+    | pred i ih => rw [zpow_sub_one, mul_apply_eq_comp, hinv, ih]
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
   exact key n
 

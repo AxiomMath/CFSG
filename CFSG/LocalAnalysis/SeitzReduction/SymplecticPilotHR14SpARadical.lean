@@ -91,7 +91,7 @@ theorem mat_spARadElt (hB : SpAOff j B) (hC : Cᵀ = C) :
 
 theorem spARadElt_mem_centralizer (hB : SpAOff j B) (hC : Cᵀ = C) :
     spARadElt hB hC ∈ centralizer ({spARep n j} : Set (StatedSp n K)) := by
-  rw [mem_centralizer_singleton_iff, commute_spARep_iff, mat_spARadElt, spANil,
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, commute_spARep_iff, mat_spARadElt, spANil,
     fromBlocks_multiply, fromBlocks_multiply]
   simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add]
   rw [Matrix.add_mul, Matrix.one_mul, hB.mul_spARepMat, add_zero, Matrix.mul_sub, Matrix.mul_one,

@@ -202,13 +202,13 @@ theorem blockRadAbs_of_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
         have h1 := Subgroup.mem_centralizer_singleton_iff.1 hxc
         refine Subgroup.mem_centralizer_singleton_iff.2 ?_
         apply e.injective
-        simpa using h1
+        simpa using h1.eq
       · rintro ⟨n, hn, rfl⟩
         obtain ⟨hn1, hn2⟩ := Subgroup.mem_inf.1 hn
         refine ⟨⟨n, hn1, rfl⟩, ?_⟩
         have h1 := Subgroup.mem_centralizer_singleton_iff.1 hn2
         refine Subgroup.mem_centralizer_singleton_iff.2 ?_
-        simpa using congrArg e h1
+        simpa using h1.map e
     rw [heq, Subgroup.relIndex_map_map_of_injective _ _ hf]
     exact hg16
 

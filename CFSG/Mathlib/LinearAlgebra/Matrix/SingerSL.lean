@@ -58,7 +58,7 @@ theorem exists_singer_sl [Finite K] {ℓ : ℕ} [Fact ℓ.Prime] [CharP K ℓ] (
         Algebra.lmul K E ((y : E) ^ Nat.card K) * φ.toLinearMap := by
       apply LinearMap.ext
       intro x
-      simp only [φ, Module.End.mul_apply, AlgEquiv.toLinearMap_apply, Algebra.coe_lmul_eq_mul,
+      simp only [φ, mul_apply_eq_comp, AlgEquiv.toLinearMap_apply, Algebra.coe_lmul_eq_mul,
         FiniteField.Extension.frob_apply]
       change ((y : E) * x) ^ Nat.card K = (y : E) ^ Nat.card K * x ^ Nat.card K
       exact mul_pow _ _ _

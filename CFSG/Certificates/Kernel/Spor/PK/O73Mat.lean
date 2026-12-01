@@ -287,9 +287,9 @@ theorem q3K_eq (v : List Nat) : q3K v = (q3 (vecOf v)).val := by
   ring
 
 private theorem code_eq_sum (v : Idx → ZMod 3) :
-    code v = ∑ a ∈ Finset.range 7, 3 ^ a * (v (idxOf a)).val := by
+    LieType.Multipliers.O73.code v = ∑ a ∈ Finset.range 7, 3 ^ a * (v (idxOf a)).val := by
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, idxOf_0, idxOf_1, idxOf_2, idxOf_3,
-    idxOf_4, idxOf_5, idxOf_6, code]
+    idxOf_4, idxOf_5, idxOf_6, LieType.Multipliers.O73.code]
   ring
 
 private theorem dec_idxOf (x : Nat) {k : Nat} (hk : k < 7) :
@@ -303,7 +303,7 @@ private theorem mulVec_idxOf (A : Matrix Idx Idx (ZMod 3)) (v : Idx → ZMod 3) 
   rfl
 
 theorem appM7_mEnc (A : Matrix Idx Idx (ZMod 3)) {x : Nat} (_hx : x < 2187) :
-    appM7 (mEnc A) x = code (A *ᵥ dec x) := by
+    appM7 (mEnc A) x = LieType.Multipliers.O73.code (A *ᵥ dec x) := by
   unfold appM7
   rw [natRec_sum, code_eq_sum]
   apply Finset.sum_congr rfl
@@ -363,7 +363,7 @@ theorem q3_mulVec {A : Matrix Idx Idx (ZMod 3)} (hA : Aᵀ * gram * A = gram) (v
     _ = 2 * (2 * q3 v) := by rw [q3_polar]
     _ = q3 v := h22 _
 
-theorem code_lt (v : Idx → ZMod 3) : code v < 2187 := by
+theorem code_lt (v : Idx → ZMod 3) : LieType.Multipliers.O73.code v < 2187 := by
   have h0 := ZMod.val_lt (v (.inl 0))
   have h1 := ZMod.val_lt (v (.inl 1))
   have h2 := ZMod.val_lt (v (.inl 2))
@@ -371,11 +371,11 @@ theorem code_lt (v : Idx → ZMod 3) : code v < 2187 := by
   have h4 := ZMod.val_lt (v (.inr (.inl 1)))
   have h5 := ZMod.val_lt (v (.inr (.inl 2)))
   have h6 := ZMod.val_lt (v (.inr (.inr ())))
-  unfold code
+  unfold LieType.Multipliers.O73.code
   omega
 
 private theorem code_div_mod (v : Idx → ZMod 3) {a : Nat} (ha : a < 7) :
-    code v / 3 ^ a % 3 = (v (idxOf a)).val := by
+    LieType.Multipliers.O73.code v / 3 ^ a % 3 = (v (idxOf a)).val := by
   have h0 := ZMod.val_lt (v (.inl 0))
   have h1 := ZMod.val_lt (v (.inl 1))
   have h2 := ZMod.val_lt (v (.inl 2))
@@ -383,7 +383,7 @@ private theorem code_div_mod (v : Idx → ZMod 3) {a : Nat} (ha : a < 7) :
   have h4 := ZMod.val_lt (v (.inr (.inl 1)))
   have h5 := ZMod.val_lt (v (.inr (.inl 2)))
   have h6 := ZMod.val_lt (v (.inr (.inr ())))
-  unfold code
+  unfold LieType.Multipliers.O73.code
   interval_cases a
   · rw [idxOf_0]; omega
   · rw [idxOf_1]; omega
@@ -393,12 +393,12 @@ private theorem code_div_mod (v : Idx → ZMod 3) {a : Nat} (ha : a < 7) :
   · rw [idxOf_5]; omega
   · rw [idxOf_6]; omega
 
-theorem dec_code (v : Idx → ZMod 3) : dec (code v) = v := by
+theorem dec_code (v : Idx → ZMod 3) : dec (LieType.Multipliers.O73.code v) = v := by
   funext i
   unfold dec
   rw [code_div_mod v (idx_lt i), idxOf_idx, ZMod.natCast_zmod_val]
 
-theorem code_dec {x : Nat} (hx : x < 2187) : code (dec x) = x := by
+theorem code_dec {x : Nat} (hx : x < 2187) : LieType.Multipliers.O73.code (dec x) = x := by
   rw [code_eq_sum]
   have e : ∀ a < 7, (dec x (idxOf a)).val = x / 3 ^ a % 3 := by
     intro a ha

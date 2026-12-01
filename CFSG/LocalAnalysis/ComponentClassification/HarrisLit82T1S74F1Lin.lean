@@ -98,7 +98,7 @@ theorem commute_La_of_maps {V : Type*} [AddCommGroup V] [Module K V] {Q : Quadra
     (hspan : ∀ X, g (F.incl X) = F.incl (F.coords (g (F.incl X)))) :
     g * F.La (-1) = F.La (-1) * g := by
   refine LinearEquiv.ext fun x => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, Frame.La_neg_one_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, Frame.La_neg_one_apply,
     Frame.La_neg_one_apply, map_sub, map_smul]
   have hr : F.coords (x - F.incl (F.coords x)) = 0 := by rw [map_sub, F.coords_incl, sub_self]
   have hx : g x = g (F.incl (F.coords x)) + g (x - F.incl (F.coords x)) := by
@@ -255,7 +255,7 @@ theorem mem_orthogonalGroup : h ∈ TauCeti.QuadraticMap.orthogonalGroup (quadOd
 
 theorem ell_map (v : Fin 3 ⊕ Fin 3 ⊕ Unit → K) :
     quadOdd 3 K (ellThree h v) = quadOdd 3 K v := by
-  rw [ellThree, LinearEquiv.mul_apply, map_of_mem (inv_mem
+  rw [ellThree, mul_apply_eq_comp, map_of_mem (inv_mem
     (eichler_mem_orthogonalGroup (quadOdd 3 K) _ _)), hh.map]
 
 theorem ell_mem_orthogonalGroup :
@@ -263,11 +263,11 @@ theorem ell_mem_orthogonalGroup :
   TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr hh.ell_map
 
 theorem ell_eTwo : ellThree h (oddVec 3 K 2 true) = lamThree h • oddVec 3 K 2 true := by
-  rw [ellThree, LinearEquiv.mul_apply, apply_eTwo_eq_smul hh.two hh.comm,
+  rw [ellThree, mul_apply_eq_comp, apply_eTwo_eq_smul hh.two hh.comm,
     eichler_inv polar_eTwo_yThree, eichler_apply_smul_self]
 
 theorem ell_fTwo : ellThree h (oddVec 3 K 2 false) = lamThree h • oddVec 3 K 2 false := by
-  rw [ellThree, LinearEquiv.mul_apply, ← eichler_yThree_apply hh.lam
+  rw [ellThree, mul_apply_eq_comp, ← eichler_yThree_apply hh.lam
     (by rw [hh.map, quadOdd_fTwo])]
   exact LinearEquiv.symm_apply_apply _ _
 

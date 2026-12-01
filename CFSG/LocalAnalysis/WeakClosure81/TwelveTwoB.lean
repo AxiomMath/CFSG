@@ -114,7 +114,7 @@ theorem card_add_one_le_card_of_free (ρ : G →* LGL 2 V) {T : Subgroup G}
       have := congrArg (fun w : {y : ↥Y // y ≠ 0} => ((w.1 : ↥Y) : V)) hxx'
       simpa [f] using this
     have hfix : ρ ((x : G)⁻¹ * (x' : G)) y₀ = y₀ := by
-      rw [map_mul, map_inv, LinearEquiv.mul_apply, ← hρ]
+      rw [map_mul, map_inv, mul_apply_eq_comp, ← hρ]
       exact (ρ (x : G)).symm_apply_apply y₀
     have hmem : (x : G)⁻¹ * (x' : G) ∈ T := T.mul_mem (T.inv_mem x.2) x'.2
     by_contra hne
@@ -160,7 +160,7 @@ theorem regularOnNonzero_of_card (ρ : G →* LGL 2 V) {T : Subgroup G}
       have := congrArg (fun w : {y : ↥Z // y ≠ 0} => ((w.1 : ↥Z) : V)) hxx'
       simpa [f] using this
     have hfix : ρ ((x : G)⁻¹ * (x' : G)) z = z := by
-      rw [map_mul, map_inv, LinearEquiv.mul_apply, ← hρ]
+      rw [map_mul, map_inv, mul_apply_eq_comp, ← hρ]
       exact (ρ (x : G)).symm_apply_apply z
     have hmem : (x : G)⁻¹ * (x' : G) ∈ T := T.mul_mem (T.inv_mem x.2) x'.2
     by_contra hne
@@ -233,9 +233,9 @@ theorem map_mem_commSpace_map (ρ : G →* LGL 2 V) {T : Subgroup G} {W : Submod
       have hgen : ρ (x * x₀ * x⁻¹) (ρ x u) - ρ x u ∈ commSpace (T.map ρ) W :=
         sub_mem_commSpace (K := T.map ρ) (U := W) (Subgroup.mem_map_of_mem ρ hkx) hux
       have h1 : ρ x (ρ x₀ u) = ρ (x * x₀) u := by
-        rw [← LinearEquiv.mul_apply, ← map_mul]
+        rw [← mul_apply_eq_comp, ← map_mul]
       have h2 : ρ (x * x₀ * x⁻¹) (ρ x u) = ρ (x * x₀) u := by
-        rw [← LinearEquiv.mul_apply, ← map_mul]
+        rw [← mul_apply_eq_comp, ← map_mul]
         rw [show (x * x₀ * x⁻¹) * x = x * x₀ by group]
       have heq : ρ x (ρ x₀ u - u) = ρ (x * x₀ * x⁻¹) (ρ x u) - ρ x u := by
         rw [map_sub, h1, h2]

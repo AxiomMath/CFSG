@@ -143,9 +143,9 @@ private lemma odd_dvd_24_dvd_three {n : ℕ} (hn : Odd n) (h : n ∣ 24) :
   have hnpos : 0 < n := Nat.pos_of_dvd_of_pos h (by norm_num)
   have hle : n ≤ 24 := Nat.le_of_dvd (by norm_num : 0 < 24) h
   interval_cases n
-  all_goals try norm_num at hn
-  all_goals try norm_num at h
-  all_goals try norm_num
+  all_goals norm_num at hn
+  all_goals norm_num at h
+  all_goals norm_num
 
 /-- An odd-order subgroup of `A₇` centralizing an involution has order at most
 `3`. -/

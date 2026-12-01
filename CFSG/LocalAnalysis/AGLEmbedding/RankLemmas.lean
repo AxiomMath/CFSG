@@ -73,7 +73,7 @@ theorem card_le_card_inf_centralizer_pow (hp : p.Prime) {A : Subgroup G} (hA : I
       group
   have hg : g ^ p = 1 := by
     refine LinearMap.ext fun x => ?_
-    rw [Module.End.pow_apply, Module.End.one_apply]
+    rw [pow_apply_eq_iterate, one_apply_eq_self]
     apply Additive.toMul.injective
     apply Subtype.ext
     rw [hiter, hvp, one_mul, inv_one, mul_one]
@@ -94,7 +94,7 @@ theorem card_le_card_inf_centralizer_pow (hp : p.Prime) {A : Subgroup G} (hA : I
     refine Nat.card_le_card_of_injective
       (fun x => ⟨((Additive.toMul x.1 : A) : G), (Additive.toMul x.1).2, ?_⟩) ?_
     · have hx := x.2
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hx
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hx
       have h1 := congrArg (fun y => ((Additive.toMul y : A) : G)) hx
       change v * ((Additive.toMul x.1 : A) : G) * v⁻¹ = _ at h1
       refine Subgroup.mem_centralizer_iff.mpr ?_

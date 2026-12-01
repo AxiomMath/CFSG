@@ -65,7 +65,7 @@ theorem false_of_pair (hFL : FactsL2) (hn : 2 ≤ n) {VH K W : Subgroup G}
     obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp h2
     have h3 : E3.mQuot ⁅conjSubgroup W g, VH⁆ ⊥ = m := by
       unfold E3.mQuot
-      rw [Subgroup.relIndex_bot_left, hm, padicValNat.prime_pow]
+      rw [Subgroup.relIndex_bot_left, hm, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     rw [hm, ← h3, hcm']
     ring_nf
   have horth := hFL.orth (IntMod VH hVHel) IntMod.sq_eq_one (autI hVHel K)

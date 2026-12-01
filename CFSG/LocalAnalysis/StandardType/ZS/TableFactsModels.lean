@@ -85,12 +85,12 @@ private lemma tfmd_h3BlockMat_orth (hp : p ≠ 2) {α : ZMod p} (hα : α ^ 2 = 
   have hα3 : α ^ 3 = 2 * α + 1 := by linear_combination (α + 1) * hα
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [h3BlockMat, Matrix.transpose_apply, Matrix.mul_apply, Matrix.diagonal_apply,
+    simp [h3BlockMat, Matrix.mul_apply, Matrix.diagonal_apply,
       Matrix.of_apply, Fin.sum_univ_three, smul_eq_mul] <;>
     field_simp [h2] <;>
     first
       | (ring_nf; done)
-      | (ring_nf; try simp only [hα3, hα]; ring_nf)
+      | (ring_nf; simp only [hα3, hα]; ring_nf)
 
 private lemma tfmd_h4BlockMat_orth (hp : p ≠ 2) {α : ZMod p} (hα : α ^ 2 = α + 1) :
     (h4BlockMat α).transpose * Matrix.diagonal ![1 + α, 1 + α, 1, 1 + α] * h4BlockMat α =
@@ -99,12 +99,12 @@ private lemma tfmd_h4BlockMat_orth (hp : p ≠ 2) {α : ZMod p} (hα : α ^ 2 = 
   have hα3 : α ^ 3 = 2 * α + 1 := by linear_combination (α + 1) * hα
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [h4BlockMat, Matrix.transpose_apply, Matrix.mul_apply, Matrix.diagonal_apply,
+    simp [h4BlockMat, Matrix.mul_apply, Matrix.diagonal_apply,
       Matrix.of_apply, Fin.sum_univ_four, smul_eq_mul] <;>
     field_simp [h2] <;>
     first
       | (ring_nf; done)
-      | (ring_nf; try simp only [hα3, hα]; ring_nf)
+      | (ring_nf; simp only [hα3, hα]; ring_nf)
 
 private lemma tfmd_weylF4Mats_orth (hp : p ≠ 2) :
     ∀ M ∈ (weylF4Mats : Set (Matrix (Fin 4) (Fin 4) (ZMod p))),
@@ -125,8 +125,8 @@ private lemma tfmd_weylF4Mats_orth (hp : p ≠ 2) :
       simp [pijMat, Matrix.transpose_apply, Matrix.mul_apply, Fin.sum_univ_four]
   · ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [halfOnesMat, Matrix.transpose_apply, Matrix.mul_apply, Matrix.sub_apply,
-        Matrix.one_apply, Matrix.of_apply, Fin.sum_univ_four, smul_eq_mul] <;>
+      simp [halfOnesMat, Matrix.mul_apply, Matrix.sub_apply,
+        Matrix.one_apply, Matrix.of_apply, Fin.sum_univ_four, smul_eq_mul, Function.swap] <;>
       field_simp [h2] <;>
       ring_nf
 

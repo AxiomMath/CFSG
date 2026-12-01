@@ -202,13 +202,14 @@ theorem exists_twoB_d0 : ∃ t₁ : NativeSporadic.B, BabyInv 1 t₁ ∧ ∃ D�
     MonoidHom.mem_range.2 ⟨Multiplicative.ofAdd (Pi.single 0 1), ?_⟩, ?_⟩
   ·
     rintro _ ⟨a, rfl⟩
-    have e0 := congrArg BThreeFi23.phiB
-      (Subgroup.mem_centralizer_singleton_iff.1 (PureBFi.vHom_mem a (k := 0) (by norm_num)))
-    have e1 := congrArg BThreeFi23.phiB
-      (Subgroup.mem_centralizer_singleton_iff.1 (PureBFi.vHom_mem a (k := 1) (by norm_num)))
-    rw [map_mul, map_mul] at e0 e1
-    rw [Subgroup.mem_centralizer_singleton_iff, MonoidHom.comp_apply, ← mul_assoc, e0,
-      mul_assoc, e1, ← mul_assoc]
+    have e0 : Commute (BThreeFi23.phiB (PureBFi.vHom a)) (BThreeFi23.phiB (kleinD 0)) :=
+      (Subgroup.mem_centralizer_singleton_iff.1
+        (PureBFi.vHom_mem a (k := 0) (by norm_num))).map BThreeFi23.phiB
+    have e1 : Commute (BThreeFi23.phiB (PureBFi.vHom a)) (BThreeFi23.phiB (kleinD 1)) :=
+      (Subgroup.mem_centralizer_singleton_iff.1
+        (PureBFi.vHom_mem a (k := 1) (by norm_num))).map BThreeFi23.phiB
+    rw [Subgroup.mem_centralizer_singleton_iff, MonoidHom.comp_apply]
+    exact e0.mul_right e1
   · rintro _ ⟨a, rfl⟩
     have ha : a ^ 3 = 1 := by
       apply Multiplicative.toAdd.injective

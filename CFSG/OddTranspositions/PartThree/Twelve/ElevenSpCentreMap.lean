@@ -95,7 +95,7 @@ private theorem spTransvection_one_eq_one_iff {a : Fin k ⊕ Fin k → F} :
     obtain ⟨z, hz⟩ := CFSG.OddTranspositions.PartThree.exists_spForm_ne_zero ha
     have h1 := congrArg (fun g : StatedSp k F => spEnd g z) h
     change spEnd (spTransvection a 1) z = spEnd (1 : StatedSp k F) z at h1
-    rw [spEnd_spTransvection, spEnd_one, Module.End.one_apply] at h1
+    rw [spEnd_spTransvection, spEnd_one, one_apply_eq_self] at h1
     have h2 : (spForm k F z a) • a = 0 := by
       have h3 : z + (spForm k F z a) • a = z + 0 := by simpa using h1
       exact add_left_cancel h3
@@ -121,7 +121,7 @@ private theorem spEnd_spTransvection_mul_apply (u v x : Fin k ⊕ Fin k → F) :
     spEnd (spTransvection u 1 * spTransvection v 1) x =
       x + (spForm k F x v) • v +
         (spForm k F x u + spForm k F x v * spForm k F v u) • u := by
-  rw [spEnd_mul, Module.End.mul_apply, spEnd_spTransvection, spEnd_spTransvection]
+  rw [spEnd_mul, mul_apply_eq_comp, spEnd_spTransvection, spEnd_spTransvection]
   simp only [one_mul, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul]
 
 private theorem mem_span_of_spTransvection_mul_eq_of_linearIndependent [CharP F 2]

@@ -19,8 +19,8 @@ theorem pow_sub_smul_one_apply {f : Module.End F V} {w : V} {c : F} (hw : f w = 
   induction k with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ', Module.End.mul_apply, ih]
-    simp only [LinearMap.sub_apply, map_smul, hw, LinearMap.smul_apply, Module.End.one_apply]
+    rw [pow_succ', mul_apply_eq_comp, ih]
+    simp only [LinearMap.sub_apply, map_smul, hw, LinearMap.smul_apply, one_apply_eq_self]
     rw [← sub_smul, smul_smul, pow_succ]
 
 theorem mem_maxGenEigenspace_of_mul_self (h2 : (2 : F) ≠ 0) {f : Module.End F V} (hf : f * f = 1)

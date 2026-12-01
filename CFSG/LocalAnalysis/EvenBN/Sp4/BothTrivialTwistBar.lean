@@ -43,7 +43,7 @@ theorem preBar_conj [Nb.Normal] {g n : G} (hg : g ∈ normalizer (X : Set G))
     rw [← map_inv, ← map_mul, ← map_mul]
     rfl
   rw [e]
-  exact Subgroup.Normal.conj_mem inferInstance _ ((mem_preBar hn').mp hn) _
+  exact Subgroup.Normal.conj_mem _ ((mem_preBar hn').mp hn) _
 
 noncomputable def preBarEquiv (X : Subgroup G) (Nb : Subgroup (BarM X)) :
     ↥(Nb.comap (barMap X)) ≃* ↥(preBar X Nb) :=

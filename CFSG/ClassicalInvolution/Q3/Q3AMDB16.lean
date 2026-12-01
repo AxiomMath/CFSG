@@ -88,7 +88,7 @@ theorem exists_lift_fixed (hodd : Odd (Nat.card 𝒩)) {e z a : Γ} (hee : e * e
   have hzaz : z * a * z⁻¹ = a := by rw [hza]; group
   have hza'z : z * a' * z⁻¹ = a' := by rw [hza']; group
   have hnc : ∀ n ∈ 𝒩, ∀ g : Γ, g * n * g⁻¹ ∈ 𝒩 := fun n hn g =>
-    Subgroup.Normal.conj_mem inferInstance n hn g
+    Subgroup.Normal.conj_mem n hn g
   have hex : e * (a * a') * e⁻¹ = a' * a := by
     calc e * (a * a') * e⁻¹ = (e * a * e⁻¹) * (e * a' * e⁻¹) := by group
       _ = a' * a := by rw [← ha', hea']

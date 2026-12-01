@@ -44,7 +44,7 @@ theorem sigmaFacts_of_fixed_perfect_model
       rw [Subgroup.mem_comap] at hx
       have hcomm' : ((e.symm x : ↥L) : G) * b = b * ((e.symm x : ↥L) : G) := by
         have h := Subgroup.mem_centralizer_singleton_iff.mp hx.2
-        simpa [j] using h
+        simpa [j] using h.eq
       have hfix : σ (e.symm x) = e.symm x := by
         apply Subtype.ext
         rw [MulAut.conjNormal_apply]

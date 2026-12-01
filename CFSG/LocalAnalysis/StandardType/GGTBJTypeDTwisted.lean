@@ -339,7 +339,7 @@ theorem ggTBJTypeD_sideDatum_twistedPerm {G : Type} [Group G] [Finite G] {p m : 
   have hτi : ∀ i : Fin b, τ (last i) = (eS i : Fin m) := by
     intro i
     have hh := congrArg (fun e : Fin b ↪ Fin m => e i) hτ
-    simpa only [Function.Embedding.smul_apply, Equiv.Perm.smul_def, enumerated,
+    simpa only [smul_apply, Equiv.Perm.smul_def, enumerated,
       Function.Embedding.trans_apply, Equiv.coe_toEmbedding, Function.Embedding.coe_subtype,
       last] using hh
   have hTl_eq : Tl = Finset.univ.image last := by

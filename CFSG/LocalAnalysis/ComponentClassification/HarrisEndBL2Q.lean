@@ -188,7 +188,7 @@ theorem card_qTilde_le_four (hc : L2Ctx hs W)
         _ = β * t := by rw [h]
   have h := L415.card_le_of_fiber (A := qTilde β W) (K := centralizer ({t} : Set X))
     (fun y => y * t * y⁻¹) (fun a _ a' _ haa => by
-      rw [mem_centralizer_singleton_iff]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq]
       have h1 : a⁻¹ * a' * t = a⁻¹ * (a' * t * a'⁻¹) * a' := by group
       have h2 : t * (a⁻¹ * a') = a⁻¹ * (a * t * a⁻¹) * a' := by group
       rw [h2, h1, haa]) ({t, β * t} : Finset X) key

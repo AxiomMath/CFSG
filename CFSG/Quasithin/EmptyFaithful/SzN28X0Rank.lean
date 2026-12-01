@@ -172,7 +172,7 @@ theorem eq_t_of_finrank_ker [Finite V] {e₀ f₀ : V} (he : e₀ ∈ I) (hf : f
   by_cases hc1 : Module.finrank (ZMod 2) N₁ = 1
   · refine c.eq_t_of_cyc he hf hf0 hB0 ht hy ?_ ⟨j₀, hj₀, h2⟩
     intro i hi
-    obtain ⟨a, ha⟩ := (finrank_eq_one_iff_of_nonzero' (⟨e₀, he1⟩ : N₁)
+    obtain ⟨a, ha⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨e₀, he1⟩ : N₁)
       (fun h => he0 (congrArg Subtype.val h))).1 hc1 ⟨T i, Submodule.mem_map_of_mem hi⟩
     refine ⟨a, ?_⟩
     have h3 : a • e₀ = T i := congrArg Subtype.val ha
@@ -185,7 +185,7 @@ theorem eq_t_of_finrank_ker [Finite V] {e₀ f₀ : V} (he : e₀ ∈ I) (hf : f
       abel
     refine c.swap.eq_t_of_cyc hf he he0 hB0' ht' hy ?_ ⟨i₀, hi₀, h1⟩
     intro j hj
-    obtain ⟨a, ha⟩ := (finrank_eq_one_iff_of_nonzero' (⟨f₀, hf1⟩ : N₁')
+    obtain ⟨a, ha⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨f₀, hf1⟩ : N₁')
       (fun h => hf0 (congrArg Subtype.val h))).1 hc2 ⟨T j, Submodule.mem_map_of_mem hj⟩
     refine ⟨a, ?_⟩
     have h3 : a • f₀ = T j := congrArg Subtype.val ha

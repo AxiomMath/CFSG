@@ -173,7 +173,8 @@ theorem jcoreOm_dichotomy {n p : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2
     ext y
     obtain ⟨z, rfl⟩ := hσsurj y
     rw [Subgroup.mem_map_iff_mem hσinj, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hσinj.eq_iff]
+      Subgroup.mem_centralizer_singleton_iff, Commute, Commute, SemiconjBy, SemiconjBy,
+      ← map_mul, ← map_mul, hσinj.eq_iff]
   have hJ' : CFSG.Open.IsComponentOf (J.map (ρ.comp σ'))
       (centralizerImage (quadPlus n F) (σ' u).1) := by
     have h := CFSG.CGT.Foote82.isComponentOf_map_of_injective (ρ.comp σ') hθinj

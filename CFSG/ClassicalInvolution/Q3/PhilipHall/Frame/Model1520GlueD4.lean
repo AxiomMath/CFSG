@@ -82,7 +82,7 @@ theorem inducedBySemilinear_d4_of_fixed
       rw [show (g : (Fin 4 ⊕ Fin 4 → 𝔽₃) ≃ₗ[𝔽₃] _) w = spinAction Q₄ x w from by rw [hg]]
       symm
       rw [← glLin_spinMatrix Q₄ (α' x), hmat x, ← glLin_spinMatrix Q₄ x, hF, hF]
-      simp only [map_mul, LinearEquiv.mul_apply, glLin_apply]
+      simp only [map_mul, mul_apply_eq_comp, glLin_apply]
       have h1 : ∀ u : Fin 4 ⊕ Fin 4 → 𝔽₃,
           ((A⁻¹ : GL (Fin 4 ⊕ Fin 4) 𝔽₃) : Matrix (Fin 4 ⊕ Fin 4) (Fin 4 ⊕ Fin 4) 𝔽₃).mulVec
             ((A : Matrix (Fin 4 ⊕ Fin 4) (Fin 4 ⊕ Fin 4) 𝔽₃).mulVec u) = u := fun u => by
@@ -99,8 +99,12 @@ theorem inducedBySemilinear_d4_of_fixed
     rw [h1, ← hα' x]
     rfl
 
+instance instFiniteSpinGroupQuadPlusFour : Finite (spinGroup Q₄) :=
+  ModelFacts.finite_spinGroup_of_ker _ coe_ker_spinMatrix_quadPlus
+
+
 theorem model1520_of_spinCtx3_d4 {𝓕 : Set (Subgroup (spinGroup Q₄))} (ctx : SpinCtx3 Q₄ 𝓕)
-    [Finite (spinGroup Q₄)] (hperf : Group.IsPerfect (spinGroup Q₄))
+    (hperf : Group.IsPerfect (spinGroup Q₄))
     (hOD : orthDerived Q₄ = elementaryGroup Q₄)
     {G : Type} [Group G] [Finite G] {X : Subgroup G} (ψ : spinGroup Q₄ →* ↥X)
     (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ Subgroup.center (spinGroup Q₄))

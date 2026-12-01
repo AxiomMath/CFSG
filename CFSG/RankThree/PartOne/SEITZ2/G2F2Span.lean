@@ -218,13 +218,13 @@ theorem nOp_eq (ox : Bool) (i : Fin (Tag.rank .G2)) (w : RootModule .G2 K) :
   cases ox
   · have h := congrArg (fun f => f w) (yOp_eq_sum_yCoeff (τ := .G2) (R := K) i (1 : K))
     simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, one_pow, one_smul,
-      yCoeff_zero, LinearMap.add_apply, Module.End.one_apply] at h
+      yCoeff_zero, LinearMap.add_apply, one_apply_eq_self] at h
     simp only [nOp, Bool.false_eq_true, ite_false, LinearMap.add_apply]
     rw [h]
     abel
   · have h := congrArg (fun f => f w) (xOp_eq_sum_xCoeff (τ := .G2) (R := K) i (1 : K))
     simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, one_pow, one_smul,
-      xCoeff_zero, LinearMap.add_apply, Module.End.one_apply] at h
+      xCoeff_zero, LinearMap.add_apply, one_apply_eq_self] at h
     simp only [nOp, ite_true, LinearMap.add_apply]
     rw [h]
     abel

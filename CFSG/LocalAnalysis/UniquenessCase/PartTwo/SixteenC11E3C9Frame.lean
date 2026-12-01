@@ -217,33 +217,38 @@ theorem s1611e3_c9_seven_count {A : Type} [Group A] [Finite A] {F : Subgroup A} 
   have hFv7 : padicValNat 7 (Nat.card ↥F) = 3 := by
     rw [hFcard,
       show (7 * 168 * 168 : ℕ) = 7 ^ 3 * (2 ^ 6 * 3 ^ 2) by norm_num,
-      padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 7 ∣ 2 ^ 6 * 3 ^ 2)]
+      Nat.padicValNat_def, Nat.multiplicity_mul (by norm_num) (by norm_num),
+      Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 7 ∣ 2 ^ 6 * 3 ^ 2)]
   have hAv7 : padicValNat 7 (Nat.card A) = 3 := by
+    rw [Nat.padicValNat_def]
     refine le_antisymm ?_ ?_
-    · have hM : padicValNat 7 (6 * (2 * 336 ^ 2)) = 2 := by
+    · have hM : multiplicity 7 (6 * (2 * 336 ^ 2)) = 2 := by
         rw [show 6 * (2 * 336 ^ 2) = 7 ^ 2 * (2 ^ 10 * 3 ^ 3) by norm_num,
-          padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-          padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 7 ∣ 2 ^ 10 * 3 ^ 3)]
-      have hle : padicValNat 7 (Nat.card φ.range) ≤ padicValNat 7 (6 * (2 * 336 ^ 2)) :=
-        (padicValNat_dvd_iff_le (p := 7) (a := 6 * (2 * 336 ^ 2))
-          (n := padicValNat 7 (Nat.card φ.range)) (by norm_num)).mp
-          (pow_padicValNat_dvd.trans hrange_dvd)
+          Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+          multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 7 ∣ 2 ^ 10 * 3 ^ 3)]
+      have hle : multiplicity 7 (Nat.card φ.range) ≤ multiplicity 7 (6 * (2 * 336 ^ 2)) :=
+        (multiplicity_dvd_iff_le (p := 7) (a := 6 * (2 * 336 ^ 2))
+          (n := multiplicity 7 (Nat.card φ.range)) (by norm_num)).mp
+          ((pow_multiplicity_dvd 7 (Nat.card φ.range)).trans hrange_dvd)
       rw [hM] at hle
-      rw [hcard, padicValNat.mul hNne (by norm_num : (7 : ℕ) ≠ 0), padicValNat_self]
+      rw [hcard, Nat.multiplicity_mul hNne (by norm_num : (7 : ℕ) ≠ 0),
+        Nat.Prime.multiplicity_self]
       omega
     · have h7dvd : 7 ^ 3 ∣ Nat.card A := by
         have h7F : 7 ^ 3 ∣ Nat.card ↥F := by rw [hFcard]; norm_num
         exact h7F.trans (Subgroup.card_subgroup_dvd_card F)
-      exact (padicValNat_dvd_iff_le (p := 7) (a := Nat.card A) (n := 3) hAne).mp h7dvd
+      exact (multiplicity_dvd_iff_le (p := 7) (a := Nat.card A) (n := 3) hAne).mp h7dvd
   have hquotv7 : padicValNat 7 (Nat.card (A ⧸ F)) = 0 := by
-    have hmul := padicValNat.mul (p := 7) (a := Nat.card (A ⧸ F)) (b := Nat.card ↥F)
+    rw [Nat.padicValNat_def]
+    have hmul := Nat.multiplicity_mul (p := 7) (a := Nat.card (A ⧸ F)) (b := Nat.card ↥F)
       (Nat.card_pos (α := A ⧸ F)).ne' hFne
     rw [← Subgroup.card_eq_card_quotient_mul_card_subgroup F] at hmul
-    rw [hAv7, hFv7] at hmul
+    rw [Nat.padicValNat_def] at hAv7 hFv7
     omega
   have h7notdvd : ¬ 7 ∣ Nat.card (A ⧸ F) := by
-    rcases padicValNat.eq_zero_iff.mp hquotv7 with h | h | h
+    rw [Nat.padicValNat_def] at hquotv7
+    rcases Nat.multiplicity_eq_zero_iff.mp hquotv7 with h | h | h
     · exact absurd h (by norm_num)
     · exact absurd h (Nat.card_pos (α := A ⧸ F)).ne'
     · exact h

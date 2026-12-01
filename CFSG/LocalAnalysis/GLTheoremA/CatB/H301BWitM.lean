@@ -48,12 +48,11 @@ private theorem exists_three_six_Co1 :
   rw [Subgroup.card_map_of_injective e.injective,
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv, card_E]
 
-private theorem exists_five_three_Co1
-    [Finite CFSG.Blueprint.NativeSporadic.Co1] :
+private theorem exists_five_three_Co1 :
     ∃ Q : Subgroup CFSG.Blueprint.NativeSporadic.Co1, IsElemAbelian 5 Q ∧ Nat.card Q = 5 ^ 3 := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have : Finite (CFSG.Blueprint.NativeSporadic.Carrier .Co1) :=
-    ‹Finite CFSG.Blueprint.NativeSporadic.Co1›
+    inferInstanceAs (Finite CFSG.Blueprint.NativeSporadic.Co1)
   have h3 := CFSG.AGLEmbeddingD2.three_le_pRank_Co1_five
   obtain ⟨E₀, -, hE₀, hc₀⟩ := CFSG.SectionRank.exists_pRank (p := 5) (by norm_num)
     (⊤ : Subgroup (CFSG.Blueprint.NativeSporadic.Carrier .Co1))

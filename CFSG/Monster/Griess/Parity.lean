@@ -30,7 +30,7 @@ theorem xB_ne_one : xB ≠ 1 := by
   intro h
   have h1 := congrArg (fun f : SpaceB ≃ₗ[ℚ] SpaceB =>
     (f ((0, 0, Matrix.of fun _ _ => (1 : ℚ)) : SpaceB)).2.2 (0, 0) 0) h
-  simp only [xB_apply, LinearEquiv.coe_one, id_eq, Matrix.neg_apply, Matrix.of_apply] at h1
+  simp only [xB_apply, FunLike.coe_one_eq_id, id_eq, Matrix.neg_apply, Matrix.of_apply] at h1
   norm_num at h1
 
 theorem bform_xB (u v : SpaceB) : bform (xB u) (xB v) = bform u v := by

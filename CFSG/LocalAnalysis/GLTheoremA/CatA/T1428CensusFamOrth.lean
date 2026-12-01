@@ -15,7 +15,8 @@ private theorem fixSubgroup_conj_eq_centralizer {X : Type} [Group X] (a : X) :
     fixSubgroup (MulAut.conj a) = Subgroup.centralizer ({a} : Set X) := by
   ext g
   rw [CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup,
-    Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply, mul_inv_eq_iff_eq_mul, eq_comm]
+    Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, MulAut.conj_apply,
+    mul_inv_eq_iff_eq_mul, eq_comm]
 
 
 private theorem orth_census_of_model {S : Type} [Group S] {K : Type} [Field K] [Finite K] [CharP K 2]

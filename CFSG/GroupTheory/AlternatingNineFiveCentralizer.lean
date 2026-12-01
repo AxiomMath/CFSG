@@ -16,6 +16,8 @@ open scoped commutatorElement
 
 private abbrev A9 : Type := alternatingGroup (Fin 9)
 
+private instance factPrimeFive : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
+
 private def x : A9 := ⟨c[0, 1, 2, 3, 4], by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩
 
 private def a : A9 := ⟨c[5, 6, 7], by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩
@@ -32,9 +34,8 @@ private theorem x_pow_five : x ^ 5 = 1 := Subtype.ext (by decide)
 
 private theorem x_ne_one : x ≠ 1 := by decide
 
-private theorem x_orderOf : orderOf x = 5 := by
-  have : Fact (Nat.Prime 5) := ⟨by decide⟩
-  exact orderOf_eq_prime x_pow_five x_ne_one
+private theorem x_orderOf : orderOf x = 5 :=
+  orderOf_eq_prime x_pow_five x_ne_one
 
 private theorem a_comm_x : a * x = x * a := Subtype.ext (by decide)
 
@@ -68,17 +69,17 @@ private theorem card_alternatingNine_factorization :
     exact hnot ((hpprime.pow_dvd_iff_le_factorization (by rw [hcard]; decide)).mpr h2)
   omega
 
-private noncomputable def pbar [Fact (Nat.Prime 5)] : Sylow 5 A9 :=
+private noncomputable def pbar : Sylow 5 A9 :=
   Sylow.ofCard (Subgroup.zpowers x) (by
     rw [Nat.card_zpowers, x_orderOf, card_alternatingNine_factorization]
     decide)
 
-private theorem coe_pbar [Fact (Nat.Prime 5)] :
+private theorem coe_pbar :
     (pbar : Subgroup A9) = Subgroup.zpowers x := by
   rw [pbar, Sylow.coe_ofCard]
 
 private lemma exists_sylow_map_eq {X : Type} [Group X] [Finite X]
-    [Fact (Nat.Prime 5)] (φ : X →* alternatingGroup (Fin 9))
+    (φ : X →* alternatingGroup (Fin 9))
     (hφ : Function.Surjective φ) :
     ∃ S : Sylow 5 X, (S : Subgroup X) ≠ ⊥ ∧
       ((S : Subgroup X).map φ = (pbar : Subgroup A9)) := by
@@ -100,7 +101,6 @@ private lemma exists_sylow_map_eq {X : Type} [Group X] [Finite X]
   exact ⟨S, hSne, hImage⟩
 
 private lemma exists_central_order_five {X : Type} [Group X] [Finite X]
-    [Fact (Nat.Prime 5)]
     (hX : ∀ s : X, orderOf s = 5 →
       IsCyclic (Subgroup.centralizer ({s} : Set X)))
     (S : Sylow 5 X) (hSne : (S : Subgroup X) ≠ ⊥) :
@@ -150,7 +150,7 @@ private lemma commutator_mem_centralizer {X : Type} [Group X] [Finite X]
   exact Subgroup.commutator_le.mp hcomm n₁ hn₁ n₂ hn₂
 
 private lemma exists_lift_normalizer_of_commutes {X : Type} [Group X] [Finite X]
-    [Fact (Nat.Prime 5)] (φ : X →* alternatingGroup (Fin 9))
+    (φ : X →* alternatingGroup (Fin 9))
     (hφ : Function.Surjective φ) (S : Sylow 5 X)
     (hImage : ((S : Subgroup X).map φ = (pbar : Subgroup A9)))
     (n : A9) (hn : n * x = x * n) :

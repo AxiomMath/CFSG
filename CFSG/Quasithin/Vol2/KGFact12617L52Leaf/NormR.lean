@@ -69,7 +69,7 @@ theorem exists_pGroup_le_normalizer_of_finrank_theta [Finite F] (hF : Nat.card F
     refine ⟨l.comp (ρ r - 1), fun x => ?_⟩
     obtain ⟨c, hc⟩ := hspan (ρ r x - x) (Submodule.subset_span ⟨r, hRU hr, x, rfl⟩)
     have hlc : l (ρ r x - x) = c := by rw [← hc, map_smul, hl, smul_eq_mul, mul_one]
-    simp only [LinearMap.comp_apply, LinearMap.sub_apply, Module.End.one_apply]
+    simp only [LinearMap.comp_apply, LinearMap.sub_apply, one_apply_eq_self]
     rw [hlc, hc]
     abel
   have hAB : F ∙ v₁ ≤ tvFix ρ R v₁ := by

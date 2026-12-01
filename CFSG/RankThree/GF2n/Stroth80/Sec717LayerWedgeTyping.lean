@@ -79,7 +79,7 @@ theorem Ctx.sec717_typing_T (hZcard : Sec7ZCardStatement) (hZc : Sec7CentreMpSta
       ext i j
       have h2 := congrArg (fun B : Matrix.SpecialLinearGroup (Fin 4) (GaloisField 2 m) =>
         (B : Matrix (Fin 4) (Fin 4) (GaloisField 2 m)) i j) h1
-      simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+      simp only [Matrix.SpecialLinearGroup.map_apply_coe, 
         Matrix.map_apply, Matrix.SpecialLinearGroup.coe_one] at h2
       have h3 := congrArg σ h2
       rw [hσf] at h3

@@ -51,7 +51,7 @@ theorem automorphism_solvable_of_smallMultiplicity (M : Type*) [Group M] [Finite
     [Group.IsSolvable M] (hsmall : SmallMultiplicity (Nat.card M)) :
     Group.IsSolvable (MulAut M) := by
   induction hcard : Nat.card M using Nat.strong_induction_on generalizing M with
-  | h cardinal hinduction =>
+  | ind cardinal hinduction =>
     cases subsingleton_or_nontrivial M with
     | inl htrivial =>
       let : Subsingleton M := htrivial

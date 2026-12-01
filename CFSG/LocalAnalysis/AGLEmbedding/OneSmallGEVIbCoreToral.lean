@@ -39,7 +39,9 @@ theorem false_of_le_rPart_of_elem (hc : D1IbCore p P M H R Rbar K z) (hB : D1IbB
   have hzbL : zb ∈ barM M L := (mem_rPart hRM hc.elt.1).mp (hR hc.elt.1)
   have hEC : E ≤ Subgroup.centralizer ({zb} : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
     rintro _ ⟨r, hr, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show mkM r * zb = zb * mkM r
+    rw [← map_mul, ← map_mul]
     exact congrArg mkM (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp
       (hc.le_centralizer (hE₃R (Subgroup.mem_subgroupOf.mp hr)))))
   have hEP : E ≤ PL := fun e he => hc.zbar_fixed_le L e (hEL he) (by

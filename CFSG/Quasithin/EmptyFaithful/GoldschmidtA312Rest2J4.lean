@@ -10,6 +10,7 @@ namespace CFSG.Quasithin.A38c17
 
 theorem a312ResidualRest2_of_j4
     (hO : J4Fam.J4OvergroupLocal) (hR : J4Fam.J4M2Residual) : A312ResidualRest2 :=
-  ⟨A312U3.su3OddIrr_A38c17_holds, J4Fam.famJ4_of_binders hO hR⟩
+  ⟨A312U3.su3OddIrr_A38c17_holds,
+    J4Fam.famJ4_of_binders CFSG.QuasithinUnique.Ch1.SporLat.M24.m24Lat_of_cert hO hR⟩
 
 end CFSG.Quasithin.A38c17

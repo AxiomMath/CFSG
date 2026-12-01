@@ -63,7 +63,7 @@ theorem w183b2_quadratic_operator {k : Type} [Field k] {G : Type} [Group G] {Q :
     (ρ d - 1) * (ρ d' - 1) = 0 := by
   ext q
   have hq := h.quad d hd d' hd' q
-  simp only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+  simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
     LinearMap.zero_apply]
   rw [hq, sub_self]
 
@@ -132,7 +132,7 @@ theorem w183b2_fixes_of_disjoint_image {k : Type} [Field k] {G : Type} [Group G]
     ∀ u ∈ U, ρ f u = u := by
   intro u hu
   have hq := congrArg (fun F : Module.End k Q => F u) (w183b2_quadratic_operator h hd hf)
-  simp only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+  simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
     LinearMap.zero_apply] at hq
   have hfd : ρ f u - u ∈ U := U.sub_mem (hfU u hu) hu
   have hfix : ρ d (ρ f u - u) = ρ f u - u := sub_eq_zero.mp hq

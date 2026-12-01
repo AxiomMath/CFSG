@@ -74,7 +74,7 @@ theorem rkIdx_fixV_zpowers_eq_disp [Finite I] [Fact (∀ s : I, s * s = 1)] (t :
   have hpos : 0 < Nat.card (fixV (Subgroup.zpowers t)) := Nat.card_pos
   have hidx : (fixV (Subgroup.zpowers t)).index = 2 ^ disp t :=
     Nat.eq_of_mul_eq_mul_left hpos (h2.trans h1)
-  rw [rkIdx, hidx, padicValNat.prime_pow]
+  rw [rkIdx, hidx, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem two_mul_le_disp_of_naturalSU4 [Finite I] [Fact (∀ s : I, s * s = 1)]
     {L : Subgroup (MulAut I)} {e : ℕ} (hirr : IsIrrOn L ⊤ ⊥) (h : NaturalSU4 e L)
@@ -137,7 +137,7 @@ theorem two_mul_le_disp_of_naturalSU4 [Finite I] [Fact (∀ s : I, s * s = 1)]
   let s : Additive I ≃ₗ[ZMod 2] Additive I := binaryLin t
   have hs : ∀ w, s (s w) = w := fun w => by
     show binaryLin t (binaryLin t w) = w
-    rw [← LinearEquiv.mul_apply, ← map_mul, ht, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, ht, map_one]
     rfl
   have hN : ∀ l : ↥L, ∃ l' : ↥L, ∀ w, s (ρ l (s w)) = ρ l' w := by
     intro l
@@ -148,7 +148,7 @@ theorem two_mul_le_disp_of_naturalSU4 [Finite I] [Fact (∀ s : I, s * s = 1)]
     refine ⟨⟨_, hmem⟩, fun w => ?_⟩
     show binaryLin t (binaryLin (l : MulAut I) (binaryLin t w)) =
       binaryLin (t * (l : MulAut I) * t) w
-    rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
   have : Module.Finite (ZMod 2) (Additive I) := Module.Finite.of_finite
   have hcardW : Nat.card (Additive I) = 2 ^ (8 * e) := by
     rw [Nat.card_congr β.toEquiv, Nat.card_fun, Nat.card_fin, hF, ← pow_mul, ← pow_mul]
@@ -168,7 +168,7 @@ theorem two_mul_le_disp_of_naturalSU4 [Finite I] [Fact (∀ s : I, s * s = 1)]
     have hRμ : ∀ c, ∀ r ∈ R, μ c r ∈ R := by
       rintro c _ ⟨x, rfl⟩
       refine ⟨μ c x, ?_⟩
-      simp only [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe, map_sub, hcomm']
+      simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, map_sub, hcomm']
     let N : Submodule F (Fin 4 → F) :=
       { carrier := β '' R
         add_mem' := by
@@ -218,7 +218,7 @@ theorem two_mul_le_disp_of_naturalSU4 [Finite I] [Fact (∀ s : I, s * s = 1)]
     have hfix : Nat.card {w : Additive I // s w = w} =
         Nat.card (LinearMap.ker ((s : Additive I →ₗ[ZMod 2] Additive I) - 1)) :=
       Nat.card_congr (Equiv.subtypeEquivRight fun v => by
-        rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+        rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
         rfl)
     rw [hfix, natCard_eq_two_pow_finrank', hcardW, ← pow_mul] at hsq
     have hker := Nat.pow_right_injective le_rfl hsq

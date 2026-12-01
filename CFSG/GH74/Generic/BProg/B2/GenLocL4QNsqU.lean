@@ -53,7 +53,7 @@ theorem Ab_mul_Ub (c m p s0 s1 : F) (hc : c ≠ 0) (hm : m ≠ 0) (hn : s0 ^ 2 -
     Ab c m p s0 s1 * Ub c m s0 s1 = Uc c (2 * s0) (2 * s1) * Ab c m p s0 s1 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Ab, Ub, G1, Uc, Matrix.mul_apply, Fin.sum_univ_four]
-  all_goals (try field_simp)
+  all_goals field_simp
   all_goals first | ring1 | linear_combination p * hn | linear_combination (-p) * hn
 
 theorem exists_two_sq_sq [Finite F] (hF : ringChar F ≠ 2) (hF4 : Nat.card F % 4 = 3) :
@@ -120,7 +120,7 @@ theorem Wb_mul_Uc (c m w0 w1 s t : F) (hm : m ≠ 0) (hw : w0 ^ 2 - c * w1 ^ 2 =
         (((w0 ^ 2 + c * w1 ^ 2) * t - 2 * w0 * w1 * s) / m ^ 2) * Wb c m w0 w1 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Wb, G1, Uc, Lc, Matrix.mul_apply, Fin.sum_univ_four]
-  all_goals (try field_simp)
+  all_goals field_simp
   all_goals first
     | linear_combination (-(w0 * s - c * w1 * t)) * hw
     | linear_combination (-(c * (w0 * t - w1 * s))) * hw

@@ -24,7 +24,7 @@ theorem perm5_normal_eq_bot_cv (N : Subgroup (Equiv.Perm (Fin 5))) [N.Normal]
   have hinv : τ⁻¹ = τ := inv_eq_of_mul_eq_one_right htt
   have hcomm : ∀ σ : Equiv.Perm (Fin 5), σ * τ = τ * σ := by
     intro σ
-    have hc : σ * τ * σ⁻¹ ∈ N := Subgroup.Normal.conj_mem inferInstance τ htN σ
+    have hc : σ * τ * σ⁻¹ ∈ N := (inferInstance : N.Normal).conj_mem τ htN σ
     have hsg : Equiv.Perm.sign (σ * τ * σ⁻¹) = Equiv.Perm.sign τ := by
       rw [map_mul, map_mul, map_inv, mul_comm (Equiv.Perm.sign σ) (Equiv.Perm.sign τ),
         mul_inv_cancel_right]

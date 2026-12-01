@@ -608,10 +608,10 @@ end Contract
 
 private theorem card_weylGroup_E8_eq :
     Nat.card (WeylGroup .E8) = 696729600 := by
-  have : Fintype (WeylGroup .E8) := Fintype.ofFinite _
   have h := CFSG.RankThree.Chevalley.sum_length_E8_eq 1
   simp at h
-  rw [Nat.card_eq_fintype_card, h]
+  rw [Nat.card_eq_fintype_card]
+  exact h
 
 
 end E8Weyl

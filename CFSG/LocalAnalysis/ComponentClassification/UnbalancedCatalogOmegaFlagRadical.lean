@@ -37,7 +37,7 @@ variable {K : Type} [Field K] {d : ℕ}
     rintro g h ⟨g1, g2, g3⟩ ⟨h1, h2, h3⟩
     have hmul : ∀ x, matrixLinearEquiv (g * h).val x =
         matrixLinearEquiv g.val (matrixLinearEquiv h.val x) := fun x => by
-      rw [Subgroup.coe_mul, matrixLinearEquiv_mul, LinearEquiv.mul_apply]
+      rw [Subgroup.coe_mul, matrixLinearEquiv_mul, mul_apply_eq_comp]
     have hsplit : ∀ x, matrixLinearEquiv (g * h).val x - x =
         (matrixLinearEquiv g.val (matrixLinearEquiv h.val x) - matrixLinearEquiv h.val x) +
           (matrixLinearEquiv h.val x - x) := fun x => by
@@ -54,7 +54,7 @@ variable {K : Type} [Field K] {d : ℕ}
   inv_mem' := by
     rintro g ⟨g1, g2, g3⟩
     have hinv : ∀ x, matrixLinearEquiv g.val (matrixLinearEquiv g⁻¹.val x) = x := fun x => by
-      rw [← LinearEquiv.mul_apply, ← matrixLinearEquiv_mul, ← Subgroup.coe_mul,
+      rw [← mul_apply_eq_comp, ← matrixLinearEquiv_mul, ← Subgroup.coe_mul,
         mul_inv_cancel, Subgroup.coe_one]
       exact Matrix.one_mulVec x
     have hsub : ∀ x, matrixLinearEquiv g⁻¹.val x - x =
@@ -123,8 +123,8 @@ theorem pow_four_eq_one_of_mem [CharP K 2] (hW : ∀ x ∈ W, ∀ y ∈ W, polar
   intro v
   rw [Subgroup.coe_pow, map_pow, Subgroup.coe_one, map_one]
   change ((matrixLinearEquiv g.val) ^ 4) v = v
-  rw [pow_succ, pow_succ, pow_succ, pow_one, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-    LinearEquiv.mul_apply]
+  rw [pow_succ, pow_succ, pow_succ, pow_one, mul_apply_eq_comp, mul_apply_eq_comp,
+    mul_apply_eq_comp]
   exact h4 v
 
 theorem eichler_mem_flagRadical (hE : ⁅TauCeti.QuadraticMap.orthogonalGroup Q,

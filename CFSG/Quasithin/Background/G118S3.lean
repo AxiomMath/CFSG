@@ -80,7 +80,7 @@ theorem g118_exists_inverting [Finite G] (hG : Nat.card G = 6) {y : G} (hy2 : y 
     have := Subgroup.card_mul_index Z
     rw [hZcard, hG] at this
     omega
-  have : Z.Normal := Subgroup.normal_of_index_eq_two hZidx
+  have hZnormal : Z.Normal := Subgroup.normal_of_index_eq_two hZidx
   have hyZ : y ∉ Z := by
     intro h
     have h2 : orderOf y ∣ 3 := by
@@ -90,7 +90,7 @@ theorem g118_exists_inverting [Finite G] (hG : Nat.card G = 6) {y : G} (hy2 : y 
     rw [hy2'] at h2
     omega
   have hconj : y * c * y⁻¹ ∈ Z :=
-    Subgroup.Normal.conj_mem inferInstance c (Subgroup.mem_zpowers c) y
+    hZnormal.conj_mem c (Subgroup.mem_zpowers c) y
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hconj
   have hc3' : c ^ (3 : ℤ) = 1 := by exact_mod_cast hc3
   have hmod : c ^ k = c ^ (k % 3) := zpow_eq_zpow_emod k hc3'

@@ -217,7 +217,7 @@ theorem Hyp79.exists_hyperbolic_quadModel (H : Hyp79 M V Q) {g : G} (hgV : conjS
       rw [e]
       obtain ⟨h3, h4⟩ := hτE _ h1
       refine ⟨h3, ?_⟩
-      rw [h4, h2, pow_succ', Module.End.mul_apply]
+      rw [h4, h2, pow_succ', mul_apply_eq_comp]
       rfl
   have hτpow : ∀ e : M₀.E,
       (τE.toLinearMap ^ (Nat.card (GaloisField 2 n) - 1)) e = e := by

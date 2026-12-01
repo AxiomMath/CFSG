@@ -1283,7 +1283,7 @@ theorem r890_step5 : Step5_890 := by
   have hL_normJ : L ≤ Subgroup.normalizer (J : Set G) := hLY.trans hc.normal_J
   have hpCore_le_J : CFSG.Open.pCoreOf 2 J ≤ J := CFSG.openPCoreOf_le 2 J
   have hYcyc : IsCyclic ↥Y := isCyclic_of_prime_card (p := 3) hc.card_Y
-  obtain ⟨y₀, hy₀⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top Y).mp hYcyc
+  obtain ⟨y₀, hy₀⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq Y).mp hYcyc
   have hy₀ord : orderOf y₀ = 3 := by
     rw [← Nat.card_zpowers, hy₀, hc.card_Y]
   have hpCore2 : IsPGroup 2 (CFSG.Open.pCoreOf 2 J) :=
@@ -1415,18 +1415,18 @@ private theorem r90s7h_fixed_zpowers
     { carrier := {z | ρ z v = v}
       one_mem' := by
         show ρ 1 v = v
-        rw [map_one, Module.End.one_apply]
+        rw [map_one, one_apply_eq_self]
       mul_mem' := fun {a b} ha hb => by
         have ha' : ρ a v = v := ha
         have hb' : ρ b v = v := hb
         show ρ (a * b) v = v
-        rw [map_mul, Module.End.mul_apply, hb', ha']
+        rw [map_mul, mul_apply_eq_comp, hb', ha']
       inv_mem' := fun {a} ha => by
         have ha' : ρ a v = v := ha
         show ρ a⁻¹ v = v
         have h : (ρ a⁻¹ * ρ a) v = v := by
-          rw [← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
-        rwa [Module.End.mul_apply, ha'] at h }
+          rw [← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
+        rwa [mul_apply_eq_comp, ha'] at h }
   intro z hz
   exact Subgroup.zpowers_le.mpr (show x ∈ K from hx) hz
 

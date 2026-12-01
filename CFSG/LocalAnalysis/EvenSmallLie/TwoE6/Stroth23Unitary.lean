@@ -48,8 +48,8 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] (b : Module.Basis (Fin
 theorem endOf_rowsPow_apply (R : Array ℕ) {x : V} (hx : endOf b R x = x) (n : ℕ) :
     endOf b (rowsPow R n) x = x := by
   induction n with
-  | zero => rw [rowsPow, endOf_idRows, Module.End.one_apply]
-  | succ n ih => rw [rowsPow, endOf_rowsMul, Module.End.mul_apply, ih, hx]
+  | zero => rw [rowsPow, endOf_idRows, one_apply_eq_self]
+  | succ n ih => rw [rowsPow, endOf_rowsMul, mul_apply_eq_comp, ih, hx]
 
 theorem endOf_rowsGeom_apply (R : Array ℕ) {x : V} (hx : endOf b R x = x) (n : ℕ) :
     endOf b (rowsGeom R n) x = n • x := by

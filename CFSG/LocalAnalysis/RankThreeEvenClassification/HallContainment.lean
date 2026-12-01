@@ -15,7 +15,7 @@ theorem hall_containment_of_solvable {G : Type u} [Group G] [Finite G] [Group.Is
     ∃ hall : Subgroup G, HallFor primes hall ∧ subgroup ≤ hall := by
   classical
   induction hsize : Nat.card G using Nat.strong_induction_on generalizing G with
-  | h size ih =>
+  | ind size ih =>
     by_cases htrivial : Subsingleton G
     · have : Subsingleton G := htrivial
       have htop : subgroup = ⊤ := Subsingleton.elim _ _

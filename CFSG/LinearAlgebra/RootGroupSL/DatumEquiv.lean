@@ -75,7 +75,7 @@ theorem datumElt_add (ι : E →ₗ[k] V) (π : V →ₗ[k] E) (h : ∀ t, π (�
     datumElt ι π h (s + t) = datumElt ι π h s * datumElt ι π h t := by
   apply SpecialLinearGroup.ext
   intro v
-  simp only [SpecialLinearGroup.coe_mul, LinearEquiv.mul_apply]
+  simp only [SpecialLinearGroup.coe_mul, mul_apply_eq_comp]
   rw [datumElt_apply, datumElt_apply, datumElt_apply]
   rw [show π (v + ι (t * π v)) = π v by rw [map_add, h (t * π v), add_zero]]
   rw [add_mul, map_add]
@@ -167,7 +167,7 @@ theorem datumRoot_ne_bot (ι : E →ₗ[k] V) (π : V →ₗ[k] E) (h : ∀ t, �
       rw [h1]
       rfl
     rw [datumElt_apply] at happ
-    simp only [one_mul, LinearEquiv.coe_one, id_eq] at happ
+    simp only [one_mul, FunLike.coe_one_eq_id, id_eq] at happ
     apply hιπ
     have h0 : v + ι (π v) = v + 0 := by simpa using happ
     exact add_left_cancel h0

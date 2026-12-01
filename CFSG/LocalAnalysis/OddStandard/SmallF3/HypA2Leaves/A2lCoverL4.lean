@@ -12,7 +12,6 @@ open scoped MatrixGroups
 
 noncomputable def a2lNineBaseEquiv {F : Type} [Field F] [Fintype F] (hF : Fintype.card F = 3) :
     nineBase ≃+* F :=
-  haveI := Fintype.ofFinite nineBase
   haveI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   haveI : CharP F 3 := charP_of_card_eq_prime hF
   (ZMod.ringEquiv (n := 3) nineBase fintype_card_nineBase).symm.trans

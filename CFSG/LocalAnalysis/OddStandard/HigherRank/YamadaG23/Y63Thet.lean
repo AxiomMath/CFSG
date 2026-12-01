@@ -9,7 +9,7 @@ namespace CFSG.OddStandard.HigherRank.YamadaG23
 
 open Y63Chk
 
-theorem y63_theta {D : Data} [Group Y63TG] (hmul : ∀ x y : Y63TG, (x * y).val = D.mt x.val y.val)
+theorem y63_theta {D : Data} (inst : Group Y63TG) (hmul : ∀ x y : Y63TG, (x * y).val = D.mt x.val y.val)
     (h1 : (1 : Y63TG).val = 0) {G : Type} [Group G] [Finite G] {P Q : Subgroup G} {t : G}
     (φ : ↥P ≃* Y63TG) (hPQ : P ≤ Q) (hcard : Nat.card ↥Q = 2 * Nat.card ↥P) (ht : t ∈ Q)
     (htP : t ∉ P) (ht2 : t ^ 2 = 1) {k : ℕ} (hτlt : ∀ x < 512, D.tau k x < 512)

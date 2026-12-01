@@ -19,7 +19,7 @@ theorem commutator_mem_center {g x : P}
   rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq] at h
   have e : g * x * g⁻¹ * x⁻¹ = ((g * x) * ((g * x)⁻¹ * (x * g)) * (g * x)⁻¹)⁻¹ := by group
   rw [e]
-  exact (Subgroup.center P).inv_mem (Subgroup.Normal.conj_mem inferInstance _ h _)
+  exact (Subgroup.center P).inv_mem (Subgroup.Normal.conj_mem (H := Subgroup.center P) _ h _)
 
 @[expose] def commHom (x : P) (D : Subgroup P)
     (hD : ∀ g ∈ D, g * x * g⁻¹ * x⁻¹ ∈ Subgroup.center P) : D →* Subgroup.center P where

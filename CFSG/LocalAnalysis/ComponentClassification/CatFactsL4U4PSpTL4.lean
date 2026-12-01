@@ -560,7 +560,8 @@ theorem innerPSpAt_t_L4 (hF : Fintype.card F % 4 = 3) {p f : ℕ} (hp : p.Prime)
   set φ := (proj 4 F).comp (bdHom P) with hφ
   have hSC : φ.range ≤ centralizer {proj 4 F X} := by
     rintro _ ⟨x, rfl⟩
-    rw [mem_centralizer_singleton_iff, hφ, MonoidHom.comp_apply, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, hφ, MonoidHom.comp_apply, ← map_mul,
+      ← map_mul]
     congr 1
     exact Subtype.ext (bdHom_comm P hXP x)
   have hNS := centralizerCore516_le_t hF P X hXP

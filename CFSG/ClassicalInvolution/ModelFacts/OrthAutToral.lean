@@ -447,8 +447,8 @@ theorem exists_sl2_diag (h2 : (2 : F) ≠ 0) {h : Matrix (Fin 2) (Fin 2) F} {c�
         ext i j
         fin_cases i <;> fin_cases j
         all_goals simp [Matrix.mul_apply, Fin.sum_univ_two]
-        all_goals field_simp
-        all_goals ring
+        field_simp
+        ring
     ·
       have hκ : (-(2 * b * c₀)) ≠ 0 := neg_ne_zero.mpr (mul_ne_zero (mul_ne_zero h2 hb) hc₀)
       have hbc : a * a + b * c = c₀ * c₀ := e1

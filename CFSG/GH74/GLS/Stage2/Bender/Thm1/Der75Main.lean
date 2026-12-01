@@ -27,9 +27,11 @@ theorem mem_of_conj_of_commute (h72 : Lemma7_2) (h73 : Lemma7_3) (hC : Ctx6 G z 
     have hz' : z = g⁻¹ * z' * g := by rw [← hg]; group
     refine hC.cen_le ?_
     rw [Subgroup.mem_centralizer_singleton_iff, hz']
-    have e1 : g⁻¹ * z' * g * (g⁻¹ * w * g⁻¹⁻¹) = g⁻¹ * (z' * w) * g := by group
-    have e2 : g⁻¹ * w * g⁻¹⁻¹ * (g⁻¹ * z' * g) = g⁻¹ * (w * z') * g := by group
-    rw [e1, e2, hwz]
+    show Commute (g⁻¹ * w * g⁻¹⁻¹) (g⁻¹ * z' * g)
+    have e1 : g⁻¹ * w * g⁻¹⁻¹ * (g⁻¹ * z' * g) = g⁻¹ * (w * z') * g := by group
+    have e2 : g⁻¹ * (z' * w) * g = g⁻¹ * (w * z') * g := by rw [hwz]
+    have e3 : g⁻¹ * (z' * w) * g = g⁻¹ * z' * g * (g⁻¹ * w * g⁻¹⁻¹) := by group
+    exact e1.trans (e2.symm.trans e3)
   have hgM : g⁻¹ ∈ M := h73 G z k S M p hC V hV.four hCv g⁻¹ hVle
   exact (Subgroup.inv_mem_iff M).mp hgM
 

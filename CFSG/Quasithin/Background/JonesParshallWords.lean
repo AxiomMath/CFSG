@@ -131,7 +131,7 @@ theorem closure_eq_top_of_transvection {n : ℕ}
     ext i j
     change diagonal D i j = (1 : Matrix (Fin n) (Fin n) (ZMod 2)) i j
     rw [show D = fun _ => 1 from funext hDi, diagonal_one]
-  rw [hM, hD1, mul_one]
+  rw [hM, show SpecialLinearGroup.mk (diagonal D) hD = 1 from hD1, mul_one]
   refine Subgroup.mul_mem _ (Subgroup.list_prod_mem _ fun x hx => ?_)
     (Subgroup.list_prod_mem _ fun x hx => ?_)
   · obtain ⟨t, -, rfl⟩ := List.mem_map.mp hx

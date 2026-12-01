@@ -56,7 +56,7 @@ theorem coe_cSL_mul_diagSL_mul_inv_mul_inv (x y e : F) (hxy : x ^ 3 + y ^ 3 = 1)
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [gMat, Matrix.mul_apply, Fin.sum_univ_three] <;>
-    field_simp [he] <;> try ring_nf; try simp
+    field_simp [he] <;> ring_nf <;> tauto
 
 def dSL (e : F) (h : e * e * (e⁻¹) ^ 2 = 1) : SpecialLinearGroup (Fin 3) F :=
   diagSL e e ((e⁻¹) ^ 2) h
@@ -85,7 +85,7 @@ theorem uMat_mul_gMat_sub (x y e : F) (he : e ≠ 0) :
   fin_cases i <;> fin_cases j <;>
     simp [uMat, gMat, tMat, alpha, beta, Matrix.adjugate_fin_three_of,
       Matrix.sub_apply, Matrix.smul_apply] <;>
-    field_simp [he] <;> try ring_nf
+    field_simp [he] <;> ring_nf
 
 theorem uSL_mul_g_eq (x y e : F) (hxy : x ^ 3 + y ^ 3 = 1)
     (hd : e * e * (e⁻¹) ^ 2 = 1) (ht : e * (e⁻¹) ^ 2 * e = 1) (he : e ≠ 0) :

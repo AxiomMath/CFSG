@@ -140,6 +140,7 @@ private theorem pce6_inf_range_eq_map_centralizer {X G : Type*} [Group X] [Group
     have haC' : a * x = x * a := Subgroup.mem_centralizer_singleton_iff.mp haC
     refine ⟨?_, ?_⟩
     · refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
+      show φ a * t = t * φ a
       rw [← hx, ← map_mul, ← map_mul, haC']
     · rw [← hY]
       exact MonoidHom.mem_range.mpr ⟨a, rfl⟩

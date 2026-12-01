@@ -63,7 +63,7 @@ theorem mul_average_right (g : G) :
 -/
 private theorem averageMap_invariant (ρ : Representation k G V) (v : V) :
     averageMap ρ v ∈ invariants ρ := fun g => by
-  rw [averageMap, ← asAlgebraHom_single_one, ← Module.End.mul_apply,
+  rw [averageMap, ← asAlgebraHom_single_one, ← mul_apply_eq_comp,
     ← map_mul (asAlgebraHom ρ), mul_average_left]
 
 /--

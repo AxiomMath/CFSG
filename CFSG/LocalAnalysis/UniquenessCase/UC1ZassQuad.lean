@@ -51,7 +51,7 @@ theorem mem_of_quad_relations {A B D : Module.End k M} (hk : (2 : k) ≠ 0) (hD 
     (hWB : ∀ w ∈ W, B w ∈ W) {w : M} (hw : w ∈ W) : D w ∈ W := by
   have h := congrArg (fun T : Module.End k M => T w) (quad_two_mul hD hAD hA hB hBD)
   have h' : D w + D w = B (A w + B w) + (A w + B w) := by
-    simpa [Module.End.mul_apply, add_mul, add_comm] using h.symm
+    simpa [mul_apply_eq_comp, add_mul, add_comm] using h.symm
   have hmem : D w + D w ∈ W := by
     rw [h']
     exact W.add_mem (hWB _ (W.add_mem (hWA w hw) (hWB w hw))) (W.add_mem (hWA w hw) (hWB w hw))

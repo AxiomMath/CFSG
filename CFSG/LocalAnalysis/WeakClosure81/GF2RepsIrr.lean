@@ -142,7 +142,7 @@ theorem quadTrivial_of_commutator_eq_top {X : Subgroup (MulAut W)} (hX : commuta
                   ← mul_assoc] }
   have hker : ∀ x : ↥X, f x = 1 := by
     intro x
-    refine MonoidHom.mem_ker.mp (Abelianization.commutator_subset_ker f ?_)
+    refine MonoidHom.mem_ker.mp (Group.Abelianization.commutator_le_ker f ?_)
     rw [hX]
     exact Subgroup.mem_top x
   have h1 : f ⟨x, hx⟩ = 1 := hker ⟨x, hx⟩

@@ -38,7 +38,10 @@ theorem natCard_GL_cast (K : Type*) [Field K] [Fintype K] (n : ℕ) :
 
 theorem padicValInt_natCast_pow_sub_one (p : ℕ) {q : ℕ} (hq : 1 ≤ q) (k : ℕ) :
     padicValInt p ((q : ℤ) ^ k - 1) = padicValNat p (q ^ k - 1) := by
-  rw [← padicValInt.of_nat, Nat.cast_sub (Nat.one_le_pow _ _ hq), Nat.cast_pow, Nat.cast_one]
+  have h : ((q : ℤ) ^ k - 1).natAbs = q ^ k - 1 := by
+    rw [← Nat.cast_pow, ← Nat.cast_one, ← Nat.cast_sub (Nat.one_le_pow _ _ hq),
+      Int.natAbs_natCast]
+  rw [padicValInt, h, Nat.padicValNat_def]
 
 theorem factorization_card_GL {p : ℕ} [hp : Fact p.Prime] (hp1 : Odd p) (K : Type*) [Field K]
     [Fintype K] (hpK : ¬ p ∣ Fintype.card K) (n : ℕ) :
@@ -114,7 +117,7 @@ theorem sylow_GL {p : ℕ} [hp : Fact p.Prime] (hp1 : Odd p) (K : Type) [Field K
     exact ordMod_pos (c := (Fintype.card K : ℤ)) (by exact_mod_cast hpK)
   obtain ⟨φ, hφ⟩ := exists_injective_sigmaModel_GL K (p := p) he
     (a := padicValNat p (Fintype.card K ^ orderOf (Fintype.card K : ZMod p) - 1))
-    (by rw [Nat.card_eq_fintype_card]; exact pow_padicValNat_dvd) n
+    (by rw [Nat.card_eq_fintype_card, Nat.padicValNat_def]; exact pow_multiplicity_dvd _ _) n
   exact nonempty_sylow_mulEquiv_sigmaModel φ hφ (factorization_card_GL hp1 K hpK n) P
 
 end CFSG.GroupTheory.WeirSylow

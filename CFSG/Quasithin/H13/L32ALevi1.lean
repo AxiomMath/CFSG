@@ -99,7 +99,7 @@ theorem toM_idN : toM idN = 1 := by
 theorem toM_perm16 (x : ℕ) : toM (perm16 x) = ((toM x)ᵀ).submatrix Fin.revPerm Fin.revPerm := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [toM, perm16, Nat.testBit_bit_succ, Fin.rev]
+    simp [toM, perm16, Nat.testBit_bit_succ, Fin.rev, Function.swap_def]
 
 theorem toM_eq_zero_iff (a : ℕ) (i j : Fin 4) :
     toM a i j = 0 ↔ a.testBit (4 * (i : ℕ) + j) = false := by

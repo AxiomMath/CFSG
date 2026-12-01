@@ -79,7 +79,7 @@ theorem IsFrame.exists_mem_apply_eq_smul {U L : Submodule (ZMod p) V} (hF : IsFr
     exact hw (Submodule.mem_span_singleton.mpr ⟨c⁻¹ * s, by
       rw [mul_smul, ← hc, smul_smul, inv_mul_cancel₀ hc0, one_smul]⟩)
   obtain ⟨t₂, ht₂, h₂⟩ := hF.exists_mem_apply_eq_of_notMem_span H hwU (U.smul_mem s hu) hw0 hsw
-  exact ⟨t₂ * t₁, H.mul_mem ht₂ ht₁, by rw [LinearEquiv.mul_apply, h₁, h₂]⟩
+  exact ⟨t₂ * t₁, H.mul_mem ht₂ ht₁, by rw [mul_apply_eq_comp, h₁, h₂]⟩
 
 private theorem pow_apply_of_transvection {c : V ≃ₗ[ZMod p] V} {x : V}
     {f : Module.Dual (ZMod p) V} (hfx : f x = 0) (hc : ∀ z, c z = z + f z • x) (n : ℕ)
@@ -87,7 +87,7 @@ private theorem pow_apply_of_transvection {c : V ≃ₗ[ZMod p] V} {x : V}
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ', LinearEquiv.mul_apply, ih, hc (z + ((n : ZMod p) * f z) • x)]
+    rw [pow_succ', mul_apply_eq_comp, ih, hc (z + ((n : ZMod p) * f z) • x)]
     simp only [map_add, map_smul, hfx, smul_eq_mul]
     push_cast
     module
@@ -111,7 +111,7 @@ theorem transvection_mem_commutator {B : LinearMap.BilinForm (ZMod p) V} (hB : B
   have hc : ∀ z, (⁅g, t⁆ : V ≃ₗ[ZMod p] V) z = z + (((s ^ 2 - 1) * t₀) * B z x) • x := by
     intro z
     rw [commutatorElement_def]
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     have hw : B (t⁻¹ z) x = B z x := by
       rw [htinv z]
       simp only [LinearMap.map_sub₂, LinearMap.map_smul₂, hxx, smul_eq_mul, mul_zero, sub_zero]
@@ -187,7 +187,7 @@ theorem sp_branch [Module.Finite (ZMod p) V] (hp5 : 5 ≤ p)
       simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
         hxx x₀]
       linear_combination (-(t₀ * B z x₀)) * hneg
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, h₁, h₂]
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, h₁, h₂]
     · have := hg (g⁻¹ x) (g⁻¹ y)
       rw [show g (g⁻¹ x) = x from LinearEquiv.apply_symm_apply g x,
         show g (g⁻¹ y) = y from LinearEquiv.apply_symm_apply g y] at this

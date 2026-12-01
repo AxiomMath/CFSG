@@ -78,7 +78,7 @@ theorem solvable_normal_hall_complement_conjugacy {F : Type u} [Group F] [Finite
   have hc : ∀ a b : H, c (a * b) = c a * (a • c b) := by
     intro a b
     have hmem : (a : F) * nn b * (a : F)⁻¹ * nn a ∈ N :=
-      N.mul_mem (Subgroup.Normal.conj_mem inferInstance _ (hnn b) _) (hnn a)
+      N.mul_mem ((inferInstance : N.Normal).conj_mem _ (hnn b) _) (hnn a)
     have hk : ((a : F) * nn b * (a : F)⁻¹ * nn a)⁻¹ * ((a * b : H) : F) ∈ K := by
       have : ((a : F) * nn b * (a : F)⁻¹ * nn a)⁻¹ * ((a * b : H) : F) =
           ((nn a)⁻¹ * a) * ((nn b)⁻¹ * b) := by

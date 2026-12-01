@@ -29,7 +29,7 @@ theorem symplTransv_apply (w : V) (μ : F) (v : V) :
 theorem symplTransv_mul (w : V) (μ ν : F) :
     symplTransv B halt w μ * symplTransv B halt w ν = symplTransv B halt w (μ + ν) := by
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply, symplTransv_apply, symplTransv_apply, symplTransv_apply,
+  rw [mul_apply_eq_comp, symplTransv_apply, symplTransv_apply, symplTransv_apply,
     LinearMap.map_add₂, LinearMap.map_smul₂, halt w, smul_eq_mul, mul_zero, add_zero]
   module
 
@@ -91,11 +91,11 @@ variable {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V]
 @[expose] def vecStab (B : LinearMap.BilinForm F V) (u : V) : Subgroup (V ≃ₗ[F] V) where
   carrier := {g | g ∈ spGroup B ∧ g u = u}
   mul_mem' := fun {g h} hg hh =>
-    ⟨(spGroup B).mul_mem hg.1 hh.1, by rw [LinearEquiv.mul_apply, hh.2, hg.2]⟩
+    ⟨(spGroup B).mul_mem hg.1 hh.1, by rw [mul_apply_eq_comp, hh.2, hg.2]⟩
   one_mem' := ⟨(spGroup B).one_mem, rfl⟩
   inv_mem' := fun {g} hg => ⟨(spGroup B).inv_mem hg.1, by
     have h : (g⁻¹ * g) u = u := by rw [inv_mul_cancel]; rfl
-    rwa [LinearEquiv.mul_apply, hg.2] at h⟩
+    rwa [mul_apply_eq_comp, hg.2] at h⟩
 
 theorem mem_vecStab {B : LinearMap.BilinForm F V} {u : V} {g : V ≃ₗ[F] V} :
     g ∈ vecStab B u ↔ g ∈ spGroup B ∧ g u = u :=

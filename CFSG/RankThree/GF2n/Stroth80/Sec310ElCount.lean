@@ -118,7 +118,7 @@ theorem elation_dual_data {K : Type} [Field K] [Finite K] {U : Type} [AddCommGro
       refine LinearMap.ext fun u => ?_
       have h4 : θ g u = u := by
         rw [h1]
-        try rfl
+        rfl
       rw [hFd, LinearMap.zero_apply]
       refine (huniq g u 0 ?_).symm
       rw [h4, zero_smul, add_zero]

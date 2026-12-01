@@ -85,10 +85,10 @@ private theorem centralizer_y_model :
       intro y hy
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
       rcases hy with rfl | rfl
-      · exact Subgroup.mem_centralizer_singleton_iff.mpr (by decide +kernel)
-      · exact Subgroup.mem_centralizer_singleton_iff.mpr (by decide +kernel)
+      · exact Subgroup.mem_centralizer_singleton_iff.mpr (by rw [commute_iff_eq]; decide +kernel)
+      · exact Subgroup.mem_centralizer_singleton_iff.mpr (by rw [commute_iff_eq]; decide +kernel)
     · rw [Subgroup.zpowers_le]
-      exact Subgroup.mem_centralizer_singleton_iff.mpr (by decide +kernel)
+      exact Subgroup.mem_centralizer_singleton_iff.mpr (by rw [commute_iff_eq]; decide +kernel)
 
 private theorem centralizer_x2_model :
     Subgroup.centralizer ({M12Mod.mx₂ ^ 2} : Set M12Mod) =
@@ -114,10 +114,10 @@ private theorem centralizer_x2_model :
       intro y hy
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
       rcases hy with rfl | rfl
-      · exact Subgroup.mem_centralizer_singleton_iff.mpr (by decide +kernel)
-      · exact Subgroup.mem_centralizer_singleton_iff.mpr (by decide +kernel)
+      · exact Subgroup.mem_centralizer_singleton_iff.mpr (by rw [commute_iff_eq]; decide +kernel)
+      · exact Subgroup.mem_centralizer_singleton_iff.mpr (by rw [commute_iff_eq]; decide +kernel)
     · rw [Subgroup.zpowers_le]
-      exact Subgroup.mem_centralizer_singleton_iff.mpr (by decide +kernel)
+      exact Subgroup.mem_centralizer_singleton_iff.mpr (by rw [commute_iff_eq]; decide +kernel)
 
 private theorem centralizer_four_model :
     Subgroup.centralizer ((fourGrp M12Mod.mx₁ M12Mod.mx₂ : Subgroup M12Mod) : Set M12Mod) =
@@ -217,6 +217,7 @@ private lemma comap_centralizer_singleton (φ : M12Mod →* G) (hφ : Function.I
     rw [map_mul, map_mul]
     exact h
   · intro h
+    rw [commute_iff_eq] at h ⊢
     rw [← map_mul, ← map_mul, h]
 
 private lemma centralizer_range_inf (φ : M12Mod →* G) (hφ : Function.Injective φ)

@@ -116,7 +116,7 @@ theorem exists_eigen_orth [FiniteDimensional K V] (h2 : (2 : K) ≠ 0)
     ∃ y, Q y ≠ 0 ∧ (g y = y ∨ g y = -y) ∧ ∀ i, polar Q y (x i) = 0 := by
   obtain ⟨-, y, hy, hyx⟩ := exists_orth_of_lt_finrank h2 hnd hx (by rwa [Fintype.card_fin])
   have hgg : ∀ v, g (g v) = v := fun v => by
-    rw [← LinearEquiv.mul_apply, hg2]
+    rw [← mul_apply_eq_comp, hg2]
     rfl
   have hgx : ∀ i, polar Q (g y) (x i) = 0 := fun i => by
     have hxi : x i = g (g (x i)) := (hgg (x i)).symm

@@ -51,7 +51,7 @@ theorem NatQuot.exists_of_section {G : Type} [Group G] {V : Type} [AddCommGroup 
       have hEq : ρ l (ρ m x - x) = (ρ (l * m) x - x) - (ρ l x - x) := by
         rw [map_sub]
         have hmul : ρ l (ρ m x) = ρ (l * m) x := by
-          rw [← Module.End.mul_apply, ← map_mul]
+          rw [← mul_apply_eq_comp, ← map_mul]
         rw [hmul]
         abel
       rw [hEq]
@@ -72,11 +72,11 @@ theorem NatQuot.exists_of_section {G : Type} [Group G] {V : Type} [AddCommGroup 
         rw [map_sub]
         congr 1
         have h1 : ρ a (ρ m x) = ρ (a * m) x := by
-          rw [← Module.End.mul_apply, ← map_mul]
+          rw [← mul_apply_eq_comp, ← map_mul]
         have h2 : ρ (a * m) x = ρ (a * m * a⁻¹) (ρ a x) := by
           have hconj : (a * m * a⁻¹) * a = a * m := by group
           calc ρ (a * m) x = ρ ((a * m * a⁻¹) * a) x := by rw [hconj]
-            _ = ρ (a * m * a⁻¹) (ρ a x) := by rw [map_mul, Module.End.mul_apply]
+            _ = ρ (a * m * a⁻¹) (ρ a x) := by rw [map_mul, mul_apply_eq_comp]
         rw [h1, h2]
       rw [hEq]
       exact hgen
@@ -110,13 +110,13 @@ theorem NatQuot.exists_of_section {G : Type} [Group G] {V : Type} [AddCommGroup 
             rw [map_sub]
             have hmul : ρ (a : G) (ρ (b : G) (x : V)) =
                 ρ ((a * b : ↥L) : G) (x : V) := by
-              rw [← Module.End.mul_apply, ← map_mul]
+              rw [← mul_apply_eq_comp, ← map_mul]
               rfl
             rw [hmul]
             abel
           rw [← hEq]
           exact hgen }
-    have hkerφ := Abelianization.commutator_subset_ker φ
+    have hkerφ := Group.Abelianization.commutator_le_ker φ
     rw [hperf] at hkerφ
     have hφ1 : φ l = 1 := hkerφ (Subgroup.mem_top l)
     have h0 : (Submodule.Quotient.mk (ρ (l : G) (x : V) - (x : V)) : V ⧸ J) = 0 :=

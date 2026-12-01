@@ -71,8 +71,8 @@ theorem asc03Hyp_conj [Finite G] (hyp : Asc03Hyp G z) (c : G) : Asc03Hyp G (c * 
       have h192 : Nat.factorization 192 3 = 1 := by
         rw [Nat.factorization_def _ Nat.prime_three]
         have h : (192 : ℕ) = 3 * 2 ^ 6 := by norm_num
-        rw [h, padicValNat.mul (by norm_num) (by norm_num), padicValNat.self (by norm_num),
-          padicValNat.eq_zero_of_not_dvd (by norm_num)]
+        rw [h, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_self (by norm_num),
+          multiplicity_eq_zero_of_not_dvd (by norm_num)]
       rw [h192] at h
       simpa using h
     have hPeq : zpowers x = (P : Subgroup ↥(ascH z)) :=

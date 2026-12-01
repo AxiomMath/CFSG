@@ -19,7 +19,7 @@ def linFixKer (E e : Module.End 𝕜 V) : Submodule 𝕜 V :=
 theorem mem_linFixKer {E e : Module.End 𝕜 V} {v : V} :
     v ∈ linFixKer E e ↔ E v = 0 ∧ e v = (3 : 𝕜) • v := by
   rw [linFixKer, Submodule.mem_inf, LinearMap.mem_ker, LinearMap.mem_ker, LinearMap.sub_apply,
-    LinearMap.smul_apply, Module.End.one_apply, sub_eq_zero]
+    LinearMap.smul_apply, one_apply_eq_self, sub_eq_zero]
 
 theorem linFixKer_le_ker (h3 : (3 : 𝕜) ≠ 0) {E e e' : Module.End 𝕜 V} (h : e' * e = E) :
     linFixKer E e ≤ LinearMap.ker e' := by
@@ -27,7 +27,7 @@ theorem linFixKer_le_ker (h3 : (3 : 𝕜) ≠ 0) {E e e' : Module.End 𝕜 V} (h
   rw [mem_linFixKer] at hw
   rw [LinearMap.mem_ker]
   have h3w : (3 : 𝕜) • e' w = 0 := by
-    rw [← map_smul, ← hw.2, ← Module.End.mul_apply, h, hw.1]
+    rw [← map_smul, ← hw.2, ← mul_apply_eq_comp, h, hw.1]
   exact (smul_eq_zero.mp h3w).resolve_left h3
 
 theorem ker_inf_linFixKer (h3 : (3 : 𝕜) ≠ 0) (E e : Module.End 𝕜 V) :
@@ -70,8 +70,8 @@ theorem linFixKer_mapsTo {E e e' H : Module.End 𝕜 V} (hE : H * E = E * H)
     (he : H * e = e' * H) {v : V} (hv : v ∈ linFixKer E e) : H v ∈ linFixKer E e' := by
   rw [mem_linFixKer] at hv ⊢
   constructor
-  · rw [← Module.End.mul_apply, ← hE, Module.End.mul_apply, hv.1, map_zero]
-  · rw [← Module.End.mul_apply, ← he, Module.End.mul_apply, hv.2, map_smul]
+  · rw [← mul_apply_eq_comp, ← hE, mul_apply_eq_comp, hv.1, map_zero]
+  · rw [← mul_apply_eq_comp, ← he, mul_apply_eq_comp, hv.2, map_smul]
 
 theorem linFixKer_finrank_le [FiniteDimensional 𝕜 V] {E e e' H : Module.End 𝕜 V}
     (hH : Function.Injective H) (hE : H * E = E * H) (he : H * e = e' * H) :
@@ -84,8 +84,8 @@ theorem apply_mem_linFixKer {E e : Module.End 𝕜 V} (hEe : E * e = e * E) (hee
     {v : V} (hv : E v = 0) : e v ∈ linFixKer E e := by
   rw [mem_linFixKer]
   constructor
-  · rw [← Module.End.mul_apply, hEe, Module.End.mul_apply, hv, map_zero]
-  · rw [← Module.End.mul_apply, hee, Module.End.mul_apply, Module.End.ofNat_apply,
+  · rw [← mul_apply_eq_comp, hEe, mul_apply_eq_comp, hv, map_zero]
+  · rw [← mul_apply_eq_comp, hee, mul_apply_eq_comp, Module.End.ofNat_apply,
       ofNat_smul_eq_nsmul (R := 𝕜)]
 
 theorem linFixKer_finrank_ne_one (h3 : (3 : 𝕜) ≠ 0) {E e R T : Module.End 𝕜 V}
@@ -103,7 +103,7 @@ theorem linFixKer_finrank_ne_one (h3 : (3 : 𝕜) ≠ 0) {E e R T : Module.End �
   have hmem := mem_linFixKer.mp u.2
   have key : μ * ν = ν * (μ * μ) := by
     have h := LinearMap.congr_fun hTR u
-    simp only [Module.End.mul_apply, pow_two, hRu, hTu, map_smul, smul_smul] at h
+    simp only [mul_apply_eq_comp, pow_two, hRu, hTu, map_smul, smul_smul] at h
     exact smul_left_injective 𝕜 hu0' h
   have hν0 : ν ≠ 0 := by
     rintro rfl
@@ -113,19 +113,19 @@ theorem linFixKer_finrank_ne_one (h3 : (3 : 𝕜) ≠ 0) {E e R T : Module.End �
     rintro rfl
     rw [zero_smul] at hRu
     apply hu0'
-    calc (u : V) = (R ^ 3) u := by rw [hR, Module.End.one_apply]
-      _ = 0 := by rw [pow_succ, Module.End.mul_apply, hRu, map_zero]
+    calc (u : V) = (R ^ 3) u := by rw [hR, one_apply_eq_self]
+      _ = 0 := by rw [pow_succ, mul_apply_eq_comp, hRu, map_zero]
   have hμ1 : μ = 1 := by
     have h1 : ν * μ = ν * (μ * μ) := by rw [← key, mul_comm]
     exact mul_left_cancel₀ hμ0 ((mul_left_cancel₀ hν0 h1).symm.trans (mul_one μ).symm)
   have hRu1 : R u = u := by rw [hRu, hμ1, one_smul]
   have h3u : (1 + R + R ^ 2 : Module.End 𝕜 V) u = (3 : 𝕜) • (u : V) := by
-    rw [LinearMap.add_apply, LinearMap.add_apply, Module.End.one_apply, pow_two,
-      Module.End.mul_apply, hRu1, hRu1]
+    rw [LinearMap.add_apply, LinearMap.add_apply, one_apply_eq_self, pow_two,
+      mul_apply_eq_comp, hRu1, hRu1]
     module
   have h9 : ((3 : 𝕜) * 3) • (u : V) = 0 := by
     calc ((3 : 𝕜) * 3) • (u : V) = E u := by
-          rw [LinearMap.congr_fun hE, Module.End.mul_apply, h3u, map_smul, hmem.2, smul_smul]
+          rw [LinearMap.congr_fun hE, mul_apply_eq_comp, h3u, map_smul, hmem.2, smul_smul]
       _ = 0 := hmem.1
   exact hu0' ((smul_eq_zero.mp h9).resolve_left (mul_ne_zero h3 h3))
 
@@ -222,7 +222,7 @@ theorem lin_ringHom_eq_one_of_finrank_lt_eight [FiniteDimensional 𝕜 V] {A : T
     intro x hx
     ext v
     obtain ⟨w, rfl⟩ := hsurj v
-    rw [← Module.End.mul_apply, m hx, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, m hx, one_apply_eq_self]
   exact ⟨fix ipE, fix irE⟩
 
 open scoped IsMulCommutative in
@@ -263,7 +263,7 @@ theorem rho_eq_one_of_finrank_lt_eight {𝕜 V G : Type*} [Field 𝕜] [AddCommG
     rw [← map_mul, ← map_mul, ← hbc, inv_mul_cancel_right]
   have inj : ∀ h : G, Function.Injective (ρ h) := fun h =>
     Function.LeftInverse.injective (g := ρ h⁻¹) fun v => by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   refine lin_eq_one_of_finrank_lt_eight h3 (H₁ := ρ h₁) (H₂ := ρ h₂) ?_ ?_ ?_ (inj h₁) (inj h₂)
     ?_ ?_ ?_ ?_ hdim
   · rw [← map_pow, hb₁, map_one]

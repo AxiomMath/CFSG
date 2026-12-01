@@ -724,7 +724,7 @@ theorem hyperGen_of_nonab_two (h : UnitaryFieldData ℓ f K) (hp : p.Prime) (hp2
   have hYr_lin : Matrix.toLin' Ym * Matrix.toLin' rm = Matrix.toLin' rm * Matrix.toLin' Ym := by
     apply LinearMap.ext
     intro v
-    rw [Module.End.mul_apply, Module.End.mul_apply, Matrix.toLin'_apply, Matrix.toLin'_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, Matrix.toLin'_apply, Matrix.toLin'_apply,
       Matrix.toLin'_apply, Matrix.toLin'_apply, mulVec_mulVec, mulVec_mulVec, coe_comm hrY]
   set J : Fin p × Fin p → Submodule K (Fin n → K) := fun ij =>
     W ij.1 ⊓ Module.End.eigenspace (Matrix.toLin' rm) (ρ * ζ ^ (ij.2 : ℕ)) with hJ

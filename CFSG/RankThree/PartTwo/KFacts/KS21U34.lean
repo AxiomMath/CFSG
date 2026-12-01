@@ -437,8 +437,8 @@ theorem card_Y : Nat.card Y = 62400 := by
 
 theorem factorization_card_Y : (Nat.card Y).factorization 3 = 1 := by
   rw [card_Y, Nat.factorization_def _ Nat.prime_three,
-    show (62400 : ℕ) = 3 * 20800 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-    padicValNat_self, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    show (62400 : ℕ) = 3 * 20800 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),
+    Nat.Prime.multiplicity_self, multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem exists_eq_map_conj (T : Subgroup Y) (hT : Nat.card T = 3) :
     ∃ g : Y, T = (Subgroup.zpowers t0).map (MulAut.conj g).toMonoidHom := by

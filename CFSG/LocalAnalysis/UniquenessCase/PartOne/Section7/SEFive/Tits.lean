@@ -35,7 +35,8 @@ theorem FixedFreeFive.of_torusLocal {L : Type*} [Group L] [Finite L] {R : Subgro
     norm_num at hcard
   have hRcomm : ∀ a ∈ R, ∀ b ∈ R, a * b = b * a := by
     intro a ha b hb
-    exact congrArg Subtype.val ((IsPGroup.isMulCommutative_of_card_eq_prime_sq hcard).is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
+    exact congrArg Subtype.val
+      ((IsPGroup.isMulCommutative_of_card_eq_prime_sq hcard).is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hord5 : ∀ s ∈ R, s ≠ 1 → orderOf s = 5 := by
     intro s hs hs1
     have h5 : orderOf s ∣ 5 := orderOf_dvd_iff_pow_eq_one.2 (hexp s hs)

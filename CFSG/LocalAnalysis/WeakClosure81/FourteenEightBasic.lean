@@ -371,7 +371,7 @@ theorem isFixedPointFreeTorus_bot (h2 : (UOf M V g).relIndex V = 2) :
     IsFixedPointFreeTorus M V g ⊥ := by
   constructor
   · refine ⟨bot_le, ?_, inferInstance, ?_⟩
-    · rw [Subgroup.card_bot, E3.mQuot, h2, padicValNat_self]
+    · rw [Subgroup.card_bot, E3.mQuot, h2, Nat.padicValNat_def, Nat.Prime.multiplicity_self]
       norm_num
     · intro v hv hvU w hw hwU
       refine ⟨1, Subgroup.mem_bot.2 rfl, ?_⟩

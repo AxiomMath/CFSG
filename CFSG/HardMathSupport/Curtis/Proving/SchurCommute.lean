@@ -23,7 +23,7 @@ theorem commute_of_mem_centralizer_of_irreducible
       intro t ht v hv
       rw [LinearMap.mem_ker] at hv ⊢
       have h := congrArg (fun φ : Module.End F V => φ v) (hxT t ht)
-      simp only [Module.End.mul_apply] at h
+      simp only [mul_apply_eq_comp] at h
       rw [hv, map_zero] at h
       exact h.symm
     rcases hirr (LinearMap.ker x) hinv with h | h
@@ -52,7 +52,7 @@ theorem commute_of_mem_centralizer_of_irreducible
         intro v
         apply inj a a.2 ha
         have h := congrArg (fun φ : Module.End F V => φ v) hab'
-        simpa [Module.End.mul_apply] using h⟩
+        simpa [mul_apply_eq_comp] using h⟩
   have : IsDomain (Subring.centralizer T) := NoZeroDivisors.to_isDomain _
   have hfield : IsField (Subring.centralizer T) := Finite.isDomain_to_isField _
   let _ : Field (Subring.centralizer T) := hfield.toField

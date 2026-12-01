@@ -28,7 +28,7 @@ theorem apply_eq_self_of_mem_ker_inf {u u' : U} {φ ψ : Dual (ZMod p) U}
     (hv : v ∈ LinearMap.ker φ ⊓ LinearMap.ker ψ) : (t' * t) v = v := by
   have hφv : φ v = 0 := LinearMap.mem_ker.mp hv.1
   have hψv : ψ v = 0 := LinearMap.mem_ker.mp hv.2
-  rw [LinearEquiv.mul_apply, ht v, hφv, zero_smul, sub_zero, ht' v, hψv, zero_smul, sub_zero]
+  rw [mul_apply_eq_comp, ht v, hφv, zero_smul, sub_zero, ht' v, hψv, zero_smul, sub_zero]
 
 theorem finrank_ker_inf_ge {u u' : U} {φ ψ : Dual (ZMod p) U} (hφ : φ u = 2)
     (hψ : ψ u' = 2) (h2 : (2 : ZMod p) ≠ 0) :
@@ -49,7 +49,7 @@ theorem apply_sub_apply_mem_span {u u' : U} {φ ψ : Dual (ZMod p) U}
     (ht' : ∀ v, t' v = v - ψ v • u') (v : U) :
     (t' * t) v - v ∈ Submodule.span (ZMod p) ({u, u'} : Set U) := by
   have hsub : (t' * t) v - v = -((φ v) • u) - (ψ (t v)) • u' := by
-    rw [LinearEquiv.mul_apply, ht' (t v), ht v]
+    rw [mul_apply_eq_comp, ht' (t v), ht v]
     abel
   rw [hsub]
   have hu : u ∈ Submodule.span (ZMod p) ({u, u'} : Set U) :=
@@ -86,7 +86,7 @@ private theorem zsc_zeta_ne_zero {t t' h : U ≃ₗ[ZMod p] U} {u : U} {φ : Dua
       rw [h0, zero_smul] at hc
       exact hc
     exact h.map_eq_zero_iff.mp hv
-  rw [LinearEquiv.mul_apply, wSlpmC_of_refl_a hφ t ht] at hgu
+  rw [mul_apply_eq_comp, wSlpmC_of_refl_a hφ t ht] at hgu
   have hz : t' u = 0 := by simpa using hgu
   exact hu0 (t'.injective (by rw [hz, map_zero]))
 

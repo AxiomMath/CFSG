@@ -149,7 +149,9 @@ private theorem rk_eq_add_one {A B : Subgroup (MulAut V)} (hBA : B < A)
   have h2 : B.relIndex A = 2 := by omega
   rw [h2] at hmul
   unfold rk
-  rw [← hmul, padicValNat.mul two_ne_zero Nat.card_pos.ne', padicValNat_self]
+  rw [← hmul, Nat.padicValNat_def,
+    Nat.multiplicity_mul two_ne_zero Nat.card_pos.ne', Nat.Prime.multiplicity_self,
+    Nat.padicValNat_def]
   omega
 
 end Ranks

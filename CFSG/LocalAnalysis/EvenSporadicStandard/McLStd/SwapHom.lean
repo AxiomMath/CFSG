@@ -81,7 +81,7 @@ theorem exists_hom_of_swappedPair {L : Subgroup G} {t u : G} (ht2 : orderOf t = 
     have hbL : (b : G) ∈ L := (show (b : G) ∈ centralizer ({u} : Set G) ⊓ L from hb).2
     have h1 : (b : G) * t = t * (b : G) := mem_centralizer_singleton_iff.1 (hLt hbL)
     have h2 : b * t' = t' * b := Subtype.ext h1
-    rw [← map_mul, ← map_mul, h2]
+    rw [commute_iff_eq, ← map_mul, ← map_mul, h2]
   have hC' : centralizer ({π t'} : Set (↥H ⧸ O)) ≤
       zpowers (π t') ⊔ ((centralizer ({u} : Set G) ⊓ L).subgroupOf H).map π := by
     rw [← OddKernelInvolutions.image_centralizer π hsurj hker t' ht'ord]

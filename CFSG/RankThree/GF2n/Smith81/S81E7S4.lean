@@ -71,7 +71,7 @@ theorem exists_idx0_pr_neg_one {β : Fin (Tag.rank .E7) → ℤ} (hβ : β ∈ P
 omit [Finite K] [CharP K 2] in
 private theorem unit_inv_apply_apply {u : (Module.End K (V K))ˣ} (x : V K) :
     ((u⁻¹ : (Module.End K (V K))ˣ) : Module.End K (V K)) ((u : Module.End K (V K)) x) = x := by
-  rw [← Module.End.mul_apply, Units.inv_mul, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self]
 
 omit [Finite K] [CharP K 2] in
 private theorem unit_apply_eq_zero {u : (Module.End K (V K))ˣ} {x : V K}
@@ -114,12 +114,12 @@ theorem exists_hwVec_range {u' : (Module.End K (V K))ˣ} (hu' : u' ∈ UL K)
           Module.End K (V K)) ((u' : Module.End K (V K)) (Finsupp.single μ (1 : K))) =
         (u' : Module.End K (V K)) (((e7Data_valid.xu K β c : (Module.End K (V K))ˣ) :
           Module.End K (V K)) (Finsupp.single μ (1 : K))) := by
-      rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply, unit_inv_apply_apply]
-    rw [LinearMap.sub_apply, Module.End.one_apply, hconj, ← map_sub,
+      rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, unit_inv_apply_apply]
+    rw [LinearMap.sub_apply, one_apply_eq_self, hconj, ← map_sub,
       xu_sub_one_apply_single hβ hpr c, map_smul]
   · obtain ⟨g₀, hg₀, hg₀w⟩ := weight_vec_mem_orbit (K := K) (shift β μ)
     refine ⟨u' * g₀, mul_mem huE hg₀, c, hc, ?_⟩
-    rw [Units.val_mul, Module.End.mul_apply, hg₀w]
+    rw [Units.val_mul, mul_apply_eq_comp, hg₀w]
 
 theorem rootPoint_of_commuting_rootElt (hq : 4 ≤ Nat.card K) {v t : (Module.End K (V K))ˣ}
     (hvJ : v ∈ Jgrp K) (hord : orderOf v = Nat.card K - 1 ∨ orderOf v = Nat.card K + 1)

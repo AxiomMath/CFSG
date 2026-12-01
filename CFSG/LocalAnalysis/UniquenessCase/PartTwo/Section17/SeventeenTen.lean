@@ -457,7 +457,7 @@ theorem r17_10_of_dMinDeg_le_mBar {D : Data G} {V₀ V L : Subgroup G} (h : Hyp1
   have e : ↥Y ⧸ Subgroup.center ↥Y ≃* BarInf L := e2.symm.trans e1.symm
   have hmle : E3.mParam Y ≤ d := by
     calc E3.mParam Y ≤ rk (Vec d) := E3.mParam_le_rk Y
-      _ = d := by rw [rk, H9Coord.card_vec, padicValNat.prime_pow]
+      _ = d := by rw [rk, H9Coord.card_vec, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hWexp : ∀ w : Vec d, w ^ 2 = 1 := by
     intro w
     rw [pow_two]

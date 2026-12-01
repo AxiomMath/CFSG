@@ -5118,7 +5118,7 @@ private theorem ii1Hering31_top
   have hP : ∀ n, P n := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
         intro Y _ _ hcard htwoY hrankY
         have hsmall : ∀ {Z : Type u} [Group Z] [Finite Z],
             Nat.card Z < Nat.card Y →

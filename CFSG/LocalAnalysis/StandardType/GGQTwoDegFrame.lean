@@ -269,7 +269,7 @@ theorem qTwoDegFrame_path {Bs : Subgroup G} (hBs : IsElemAbelian 3 Bs)
               (Subgroup.closure (Set.range (CoxeterMatrix.simple (M := CoxeterMatrix.A n)))) := by
               rw [show Subgroup.closure
                 (Set.range (CoxeterMatrix.simple (M := CoxeterMatrix.A n))) =
-                ⊤ from (CoxeterMatrix.A n).toCoxeterSystem.subgroup_closure_range_simple]
+                ⊤ from (CoxeterMatrix.A n).toCoxeterSystem.subgroupClosure_range_simple]
         _ = Subgroup.closure ((AL.subtype.comp eL.toMonoidHom) ''
               Set.range (CoxeterMatrix.simple (M := CoxeterMatrix.A n))) :=
               MonoidHom.map_closure _ _

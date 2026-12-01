@@ -41,7 +41,8 @@ private theorem one_le_padicValNat_pow_sub_eps_l7z {p f : ℕ} (hp2 : 2 ≤ p ^ 
   have hne : ((p : ℤ) ^ f - eps) ≠ 0 := by
     have hpz : (2 : ℤ) ≤ (p : ℤ) ^ f := by exact_mod_cast hp2
     rcases heps with rfl | rfl <;> omega
-  refine one_le_padicValNat_of_dvd (Int.natAbs_ne_zero.mpr hne) ?_
+  rw [Nat.padicValNat_def]
+  refine one_le_multiplicity_of_dvd (p := 3) (Int.natAbs_ne_zero.mpr hne) ?_
   exact (Int.natCast_dvd (m := 3)).mp hdvd
 
 private theorem mem_ker_pow_map_l7z {A C : Type*} [CommGroup A] [Group C]

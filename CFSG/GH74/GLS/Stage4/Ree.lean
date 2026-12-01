@@ -114,7 +114,7 @@ theorem not_ree_branch {G : Type} [Group G] [Finite G]
   have hzc : ∀ x : ↥(centralizer ({z} : Set G)), x * zElt z = zElt z * x := fun x => by
     apply Subtype.ext
     have := mem_centralizer_singleton_iff.1 x.2
-    simpa [zElt] using this
+    simpa [zElt] using this.eq
   have hAc : ∀ a ∈ zpowers (zElt z), ∀ x : ↥(centralizer ({z} : Set G)), a * x = x * a := by
     intro a ha x
     obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 ha

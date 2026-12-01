@@ -212,13 +212,6 @@ theorem a6Row_of_model (hB : LieOrderBridge) {s : TauCeti.SporadicName} {Q : Typ
     ext g
     rw [CFSG.LocalAnalysis.GLTheoremA.AltDown.mem_fixSubgroup_conj,
       Subgroup.mem_centralizer_singleton_iff]
-    constructor
-    · intro h
-      first
-        | exact h.eq
-    · intro h
-      first
-        | exact h
   rw [heq] at hJ
   have hk : orderOf (φ x) = 3 := by rw [MulEquiv.orderOf_eq, hxo]
   have := a6Free_of_mulEquiv φ.symm (h _ hk)

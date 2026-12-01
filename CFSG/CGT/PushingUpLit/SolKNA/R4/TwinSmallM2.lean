@@ -24,10 +24,12 @@ theorem map_centralizer_mulEquiv {T P : Type} [Group T] [Group P] (e : T ≃* P)
   constructor
   · rintro ⟨y, hy, rfl⟩
     have := congrArg e.symm hy
+    rw [commute_iff_eq]
     simpa using this
   · intro hx
     refine ⟨e x, ?_, by simp⟩
     have := congrArg e hx
+    rw [commute_iff_eq]
     simpa using this
 
 theorem map_centralizer_subtype {Y : Type} [Group Y] (T : Subgroup Y) (z : ↥T) :

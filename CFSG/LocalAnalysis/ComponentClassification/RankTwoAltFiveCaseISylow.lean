@@ -439,7 +439,7 @@ theorem nonempty_sup_equiv : Nonempty ((R ⊔ zpowers u : Subgroup G) ≃* Dihed
     have huo : orderOf u = 4 :=
       orderOf_eq_prime_pow (p := 2) (n := 1) (by rwa [pow_one, sq]) hu4
     set F := R ⊓ centralizer ({u} : Set G) with hF
-    have hu2F : u ^ 2 ∈ F := mem_inf.mpr ⟨hu2R, mem_centralizer_singleton_iff.mpr (by group)⟩
+    have hu2F : u ^ 2 ∈ F := mem_inf.mpr ⟨hu2R, mem_centralizer_singleton_iff.mpr (Commute.pow_self u 2)⟩
     have hu2r : u ^ 2 * r = r * u ^ 2 := c.R_comm hu2R hr
     have hur' : u * r' * u⁻¹ = r := by
       have h : u * r' * u⁻¹ = u ^ 2 * r * (u ^ 2)⁻¹ := by

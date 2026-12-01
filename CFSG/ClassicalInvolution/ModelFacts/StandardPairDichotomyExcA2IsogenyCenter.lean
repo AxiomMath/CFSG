@@ -67,7 +67,7 @@ theorem charHom_toWeight_single_eq_zero {z : hV.minGroup k}
   have hc := congrArg (hV.endo k) ((Subgroup.mem_center_iff.1 hz) (hV.xm k (Pi.single i 1) 1))
   rw [MinData.Valid.endo_mul, MinData.Valid.endo_mul, hu, MinData.Valid.endo_xm] at hc
   have h1 := congrArg (fun f : Module.End k (Fin D.d →₀ k) => f (Finsupp.single a 1) b) hc
-  simp only [Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply, one_smul, hab,
+  simp only [mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self, one_smul, hab,
     map_add, map_smul, diagOp_single, Finsupp.add_apply, Finsupp.smul_apply,
     Finsupp.single_eq_same, smul_eq_mul] at h1
   have hε0 : ε ≠ 0 := by rcases hε with rfl | rfl <;> simp

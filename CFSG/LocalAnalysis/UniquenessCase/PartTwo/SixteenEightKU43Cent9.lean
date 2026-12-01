@@ -250,8 +250,8 @@ theorem u43Cent9 : U43Cent9Statement := by
   refine ⟨2, ?_⟩
   have hy : e (y : S) ∈ Subgroup.centralizer ({e g} : Set (projSU 4 3 1)) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have := Subgroup.mem_centralizer_singleton_iff.mp y.2
-    rw [← map_mul, ← map_mul, this]
+    have hthis := Subgroup.mem_centralizer_singleton_iff.mp y.2
+    exact hthis.map e
   have h9 := pow_nine_of_mem_centralizer_projSU (e g) (by rw [MulEquiv.orderOf_eq]; exact hg) _ hy
   apply Subtype.ext
   rw [Subgroup.coe_pow, OneMemClass.coe_one, show 3 ^ 2 = 9 by norm_num]

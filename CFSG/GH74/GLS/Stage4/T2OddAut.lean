@@ -32,7 +32,7 @@ theorem t2OA_modEq_one_of_pow_odd {s N j : ℕ} (hN : Odd N) (h : j ^ N ≡ 1 [M
 theorem t2C_oddAut_of_cyc2 {M : Type} [Group M] [Finite M] (hM : IsPGroup 2 M) (A : Subgroup M)
     (hAc : IsCyclic ↥A) (hAidx : A.index = 2) (hbig : ∀ x : M, x ∉ A → orderOf x < Nat.card ↥A)
     (θ : MulAut M) (hθ : Odd (orderOf θ)) : θ = 1 := by
-  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top A).mp hAc
+  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq A).mp hAc
   have hcard : Nat.card ↥A = orderOf g := by rw [← hg, Nat.card_zpowers]
   have hfin : IsOfFinOrder g := isOfFinOrder_of_finite g
   have hpow : ∀ a ∈ A, ∃ k : ℕ, g ^ k = a := by

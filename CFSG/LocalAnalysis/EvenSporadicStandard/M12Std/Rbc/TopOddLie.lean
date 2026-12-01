@@ -107,7 +107,7 @@ theorem oddLie_top_outcome
         (ComponentClassification.HarrisLit.T1.harris82Theorem1KProper_of_ci hCI)
         ComponentClassification.HarrisLit.harris82SporadicRow
     exact Or.inr (Or.inl (oddLieType_of_isMTypeSchur_of_simpleKProperOdd hH hS
-      (Nat.not_odd_iff_even.1 hnodd) hp hp2 hM))
+      hnodd hp hp2 hM))
   have hc := centerClause_of_not_isMTypeSchur hS hlie hcase
   by_cases hsmall : CFSG.Yardstones.M0362f3a873a3.SmallF3LieQuotient (↥X ⧸ center ↥X)
   · exact (hF3 (charThreeLie_of_smallF3LieQuotient hsmall)).elim

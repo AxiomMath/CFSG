@@ -480,7 +480,7 @@ omit [Finite K] [CharP K 2] in
 theorem orth_smulOfUnit_comm {ι : Type} (u : Kˣ) (X : (ι → K) ≃ₗ[K] (ι → K)) :
     LinearEquiv.smulOfUnit u * X = X * LinearEquiv.smulOfUnit u :=
   LinearEquiv.ext fun v => by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     show (u : K) • X v = X ((u : K) • v)
     rw [map_smul]
 
@@ -567,7 +567,7 @@ theorem orth_exists_omega_semiConj (hx : OddOrderIsometry Q p x) (hn : 3 ≤ n)
   have hΛO : Λ ∈ TauCeti.QuadraticMap.orthogonalGroup (quadPlus n K) := by
     rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
     intro v
-    rw [hΛ, LinearEquiv.mul_apply]
+    rw [hΛ, mul_apply_eq_comp]
     show quadPlus n K ((u : K) • L v) = quadPlus n K v
     rw [QuadraticMap.map_smul, hL, quadPlus_orthLinearPart ψ g hΦW hΦW' hμ, smul_eq_mul, hu,
       Units.val_inv_eq_inv_val, Units.val_mk0, ← hl]

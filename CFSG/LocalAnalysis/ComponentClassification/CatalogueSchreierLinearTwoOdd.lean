@@ -80,7 +80,7 @@ theorem odd_semilinearToOuter_ker
 theorem odd_outer_secondDerived_eq_bot
     (K : Type u) [Field K] [Finite K]
     (hodd : Odd (Nat.card K)) (hcard : 3 < Nat.card K) :
-    derivedSeries (Outer (PSL2 K)) 2 = ⊥ :=
+    Subgroup.derivedSeries (Outer (PSL2 K)) 2 = ⊥ :=
   secondDerived_eq_bot_of_surjective
     (odd_outerEquivSemilinearQuotient K (oddPrimePower_of_odd_card K hodd) hcard).toMonoidHom
     (odd_outerEquivSemilinearQuotient K (oddPrimePower_of_odd_card K hodd) hcard).surjective
@@ -96,7 +96,7 @@ theorem odd_outer_secondDerived_eq_bot_of_equiv
     {G : Type v} [Group G]
     (K : Type u) [Field K] [Finite K]
     (hodd : Odd (Nat.card K)) (hcard : 3 < Nat.card K)
-    (e : G ≃* PSL2 K) : derivedSeries (Outer G) 2 = ⊥ :=
+    (e : G ≃* PSL2 K) : Subgroup.derivedSeries (Outer G) 2 = ⊥ :=
   secondDerived_eq_bot_of_surjective (equivalence e).symm.toMonoidHom
     (equivalence e).symm.surjective (odd_outer_secondDerived_eq_bot K hodd hcard)
 

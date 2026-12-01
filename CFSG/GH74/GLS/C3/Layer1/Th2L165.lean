@@ -575,7 +575,7 @@ theorem exists_fourSub_of_normal_component {M N K I L R : Subgroup G}
   have hzCMK : z ∈ CMK M K := hSleCMK hzS
   have hzCent : S1 ≤ centralizer ({z} : Set G) := by
     intro g hg
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have h := (Subgroup.mem_center_iff.1 hzCenter) (⟨g, hg⟩ : ↥S1)
     have h' := congrArg (fun u : ↥S1 => (u : G)) h
     simpa [z] using h'
@@ -1165,7 +1165,7 @@ theorem commonComponent_mem_of_isPCompIn {M N J L : Subgroup G} {g : G} [IsSimpl
       have hCuM : centralizer ({u} : Set G) ≤ M := hpreM u hu hu2
       intro z hz
       have hz' : g⁻¹ * z * g ∈ centralizer ({u} : Set G) := by
-        rw [Subgroup.mem_centralizer_singleton_iff] at hz ⊢
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hz ⊢
         have hzu : z * (g * u * g⁻¹) = (g * u * g⁻¹) * z := by
           simpa [hut'] using hz
         calc

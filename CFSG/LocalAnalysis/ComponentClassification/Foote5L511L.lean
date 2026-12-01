@@ -51,11 +51,14 @@ theorem exists_commutator_test {D : Subgroup G} (hD : IsPGroup 2 D) (h16 : 16 �
       · exact Or.inr (Or.inr (Or.inl (Subtype.ext h1)))
       · exact Or.inl (Subtype.ext h1)
     · rintro (h1 | h1 | h1 | h1)
-      · rw [h1, mul_assoc, ← hbc.eq, ← mul_assoc]
       · rw [h1]
+        exact Commute.mul_left (Commute.refl b) hbc.symm
       · rw [h1]
-        exact hbc.eq.symm
-      · rw [h1, one_mul, mul_one]
+        exact Commute.refl b
+      · rw [h1]
+        exact hbc.symm
+      · rw [h1]
+        exact Commute.one_left b
   have hbo : orderOf b = 2 := orderOf_eq_prime (by rw [sq]; exact hb2) hb1
   have hmax := GH74.GLS.C3.Layer1.Thm1.isMaximalClassTwoGroup_of_card_centralizer hD hbo
     (by rw [hCV, hV4])

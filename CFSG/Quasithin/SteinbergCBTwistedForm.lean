@@ -98,7 +98,7 @@ theorem twistEnd_mul (hinv : ∀ x, σ (σ x) = x) (g h : Matrix (Fin 2) (Fin 2)
   apply LinearMap.ext
   intro X
   apply Subtype.ext
-  rw [Module.End.mul_apply, twistEnd_apply, twistEnd_apply, twistEnd_apply, Matrix.map_mul,
+  rw [mul_apply_eq_comp, twistEnd_apply, twistEnd_apply, twistEnd_apply, Matrix.map_mul,
     transpose_mul]
   simp only [Matrix.mul_assoc]
 

@@ -96,7 +96,7 @@ private theorem s16c11_v1_commSub_commSub {A : Subgroup (MulAut W)} (hperf : ⁅
           rw [e1, s16c11_v1_comm_ident]
           exact E.inv_mem hgen }
     have hker : Ψ.ker = ⊤ := by
-      have := Abelianization.commutator_subset_ker Ψ
+      have := Group.Abelianization.commutator_le_ker Ψ
       rw [Group.IsPerfect.commutator_eq_top] at this
       exact top_le_iff.mp this
     have h1 : Ψ ⟨x, hx⟩ = 1 := by

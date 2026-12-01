@@ -91,8 +91,7 @@ private theorem gkB_card_centralizer_map_equiv {G : Type*} [Group G] {α : G} {E
     rw [hf]
     exact (congrArg ψ (Subtype.ext rfl)).trans (MulEquiv.apply_symm_apply ψ h.1)
 
-theorem bSevenCentAbelian_native
-    [Finite NativeSporadic.B] :
+theorem bSevenCentAbelian_native :
     BSevenCentAbelian NativeSporadic.B := by
   intro E hE h49 a ha b hb
   obtain hbot | ⟨e, heE, he_ne⟩ := Subgroup.bot_or_exists_ne_one E
@@ -165,8 +164,12 @@ theorem bSevenCentAbelian_native
     (⟨a, ha⟩ : ↥(Subgroup.centralizer (E : Set NativeSporadic.B))) ⟨b, hb⟩
   simpa using congrArg Subtype.val hcomm
 
-theorem ggSporK_bSevenCentAbelian_B
-    [Finite (TauCeti.CFSGIndex.sporadic .B).Group] :
+/-- The carrier `TauCeti.CFSGIndex.sporadic .B` is the presented Baby Monster, which is finite;
+recorded as a global instance so that it need not be assumed locally. -/
+instance ggSporKB7b_finiteSporadicB : Finite (TauCeti.CFSGIndex.sporadic .B).Group :=
+  CFSG.Sporadic.Bridge.B.finite_card_le.1
+
+theorem ggSporK_bSevenCentAbelian_B :
     BSevenCentAbelian (TauCeti.CFSGIndex.sporadic .B).Group := by
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.B.nonempty_mulEquiv
   let e' : NativeSporadic.B ≃* (TauCeti.CFSGIndex.sporadic .B).Group :=

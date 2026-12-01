@@ -138,11 +138,11 @@ theorem secRep_quadratic {a b : R}
   refine LinearMap.ext fun w => ?_
   obtain ⟨x, rfl⟩ := secMk_surjective E A w
   have h1 : (secRep E A b - 1) (secMk E A x) = secMk E A (secConj E b x * x⁻¹) := by
-    rw [LinearMap.sub_apply, Module.End.one_apply, secRep_sub_secMk]
+    rw [LinearMap.sub_apply, one_apply_eq_self, secRep_sub_secMk]
   rw [LinearMap.comp_apply, h1]
   have h2 : (secRep E A a - 1) (secMk E A (secConj E b x * x⁻¹)) =
       secMk E A (secConj E a (secConj E b x * x⁻¹) * (secConj E b x * x⁻¹)⁻¹) := by
-    rw [LinearMap.sub_apply, Module.End.one_apply, secRep_sub_secMk]
+    rw [LinearMap.sub_apply, one_apply_eq_self, secRep_sub_secMk]
   rw [h2]
   refine (secMk_eq_zero_iff E A _).mpr ?_
   simpa only [coe_secConj, Subgroup.coe_mul, Subgroup.coe_inv] using h (x : R) x.2

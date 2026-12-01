@@ -372,7 +372,7 @@ theorem concA_caseL_lu {n : ℕ} (hn : 5 ≤ n) {K : Type} [Field K] [Finite K] 
   have hz2 : glEquiv.symm (invol (glRep Aε) hp hA hpK I) ^ 2 = 1 := by
     apply glEquiv.injective
     refine LinearEquiv.ext fun v => ?_
-    rw [map_pow, map_one, pow_two, LinearEquiv.mul_apply, glEquiv_involGL, invol_invol]
+    rw [map_pow, map_one, pow_two, mul_apply_eq_comp, glEquiv_involGL, invol_invol]
     rfl
   have hε : (1 : K) ≠ -1 := fun h => h2 (by linear_combination h)
   set Sc : Subgroup ↥Aε := (scalarOnGL (wtU Aε I)).comap Aε.subtype with hScdef
@@ -411,7 +411,7 @@ theorem concA_caseL_lu {n : ℕ} (hn : 5 ≤ n) {K : Type} [Field K] [Finite K] 
     have h := preserves_of_comm_supported (glRep Aε) hp hA hpK hyI hyO
       (glEquiv g : (Fin n → K) →ₗ[K] (Fin n → K)) fun v => by
         simp only [glRep_apply_eq_glEquiv, LinearEquiv.coe_coe]
-        rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← map_mul, ← map_mul, hgy]
+        rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, hgy]
     exact ⟨fun u hu => h.1 u hu, fun w hw => h.2 w hw⟩
   have hfieldU : ∀ (A : GL (Fin n) K) (σ : K ≃+* K),
       (∀ x : ↥B₁, ModelGen.semiConj A σ (θ x) * (θ x)⁻¹ ∈ StatedScalars (Fin n) K) →
@@ -501,6 +501,7 @@ theorem concA_caseL_lu {n : ℕ} (hn : 5 ≤ n) {K : Type} [Field K] [Finite K] 
     rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, hx']
     constructor
     · intro h
+      rw [Commute, SemiconjBy] at h ⊢
       rw [← mul_assoc, h, mul_assoc, ← hZc a₁ ha₁ g, mul_assoc]
     · intro h
       apply mul_right_cancel (b := (a₁ : GL (Fin n) K))

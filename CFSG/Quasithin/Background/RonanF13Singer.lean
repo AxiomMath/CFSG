@@ -94,7 +94,7 @@ theorem singer_frobenius [Nontrivial V] (hV2 : ∀ v : V, v * v = 1)
       have hw' : e.1 (Additive.ofMul w) = 0 := hw
       show e.1 (Additive.ofMul (ρ d w)) = 0
       have h1 : Additive.ofMul (ρ d w) = ρE d (Additive.ofMul w) := rfl
-      rw [h1, ← Module.End.mul_apply, hcomm e d, Module.End.mul_apply, hw', map_zero]
+      rw [h1, ← mul_apply_eq_comp, hcomm e d, mul_apply_eq_comp, hw', map_zero]
     rcases hirr W hWinv with h | h
     · have hv' : Additive.toMul v ∈ W := by
         show e.1 (Additive.ofMul (Additive.toMul v)) = 0

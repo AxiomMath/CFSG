@@ -151,7 +151,8 @@ theorem centralizer_ker_eq_ker_of_e16_sym5 (hπ : Function.Surjective π)
   have hNnormal : N.Normal := hCnormal.map π hπ
   have hAnormal : (N.subgroupOf (alternatingGroup (Fin 5))).Normal :=
     hNnormal.subgroupOf (alternatingGroup (Fin 5))
-  have hsimple : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have hsimple : IsSimpleGroup (alternatingGroup (Fin 5)) :=
+    alternatingGroup.isSimpleGroup (by simp)
   rcases @IsSimpleGroup.eq_bot_or_eq_top_of_normal (alternatingGroup (Fin 5)) _
       hsimple (N.subgroupOf (alternatingGroup (Fin 5))) hAnormal with hbot | htop
   · have hdisj : Disjoint N (alternatingGroup (Fin 5)) :=
@@ -238,6 +239,7 @@ theorem eq_one_of_conj_eq_of_e16_sym5 (hπ : Function.Surjective π)
   by_contra hx1
   have hmemC : h ∈ centralizer ({x} : Set B) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
+    change h * x = x * h
     have hh' := congrArg (fun z => z * h) hc
     simpa [mul_assoc] using hh'
   have h3dvd : orderOf h ∣ 128 := by

@@ -12,63 +12,64 @@ open CFSG.Sporadic.Ly CFSG.Sporadic.Ly.Native CFSG.Sporadic.LySchreier.Native
 open CFSG.Sporadic.He.Native Matrix
 open CFSG.Sporadic.Th (allIn_eq_true)
 
-theorem repM_asArr [LySeed]
-    (j : ℕ) : RepM (pairAt asArr j).1 (aStar j) ∧
-    RepM (pairAt asArr j).2 (aStar j)⁻¹ := by
+theorem repM_asArr (hseed : LySeed)
+    (j : ℕ) : RepM hseed (pairAt asArr j).1 (aStar hseed j) ∧
+    RepM hseed (pairAt asArr j).2 (aStar hseed j)⁻¹ := by
   have hstart : ∀ j < (#[(matA, matA), (matB, powM 5 111 matB 4)] : Array (Mat × Mat)).size,
-      RepM (pairAt #[(matA, matA), (matB, powM 5 111 matB 4)] j).1 ([a, b].getD j 1) := by
+      RepM hseed (pairAt #[(matA, matA), (matB, powM 5 111 matB 4)] j).1
+        ([a hseed, b hseed].getD j 1) := by
     intro j hj
     have hj2 : j < 2 := by simpa using hj
     interval_cases j
-    · exact repM_matA
-    · exact repM_matB
-  exact repM_extendM _ _ [a, b] rfl hstart sevenFacts.inv j
+    · exact repM_matA hseed
+    · exact repM_matB hseed
+  exact repM_extendM hseed _ _ [a hseed, b hseed] rfl hstart sevenFacts.inv j
 
-theorem aStarList_length [LySeed] : aStarList.length = 7 := by
+theorem aStarList_length (hseed : LySeed) : (aStarList hseed).length = 7 := by
   rw [aStarList, extendByWords_length]; simp
 
-theorem aStar_of_ge [LySeed] {j : ℕ} (hj : 7 ≤ j) : aStar j = 1 := by
-  rw [aStar, List.getD_eq_getElem?_getD, List.getElem?_eq_none (by rw [aStarList_length]; omega),
-    Option.getD_none]
+theorem aStar_of_ge (hseed : LySeed) {j : ℕ} (hj : 7 ≤ j) : aStar hseed j = 1 := by
+  rw [aStar, List.getD_eq_getElem?_getD,
+    List.getElem?_eq_none (by rw [aStarList_length hseed]; omega), Option.getD_none]
 
-theorem aStar_mem_lyH [LySeed] {j : ℕ} (h2 : 2 ≤ j) : aStar j ∈ lyH := by
+theorem aStar_mem_lyH (hseed : LySeed) {j : ℕ} (h2 : 2 ≤ j) : aStar hseed j ∈ lyH hseed := by
   by_cases h7 : j ≤ 6
   · exact Subgroup.subset_closure ⟨j, ⟨h2, h7⟩, rfl⟩
-  · rw [aStar_of_ge (by omega)]; exact lyH.one_mem
+  · rw [aStar_of_ge hseed (by omega)]; exact (lyH hseed).one_mem
 
 theorem aStar_fix
-    [LySeed]
+    (hseed : LySeed)
     {j : ℕ} (h2 : 2 ≤ j) (h7 : j < 7) :
-    aStar j • CFSG.Sporadic.Ly.Omega.opE = CFSG.Sporadic.Ly.Omega.opE := by
+    aStar hseed j • CFSG.Sporadic.Ly.Omega.opE = CFSG.Sporadic.Ly.Omega.opE := by
   have hk := (sevenFacts.gens j h2 h7).1
   have e := keyT_actKey (pairAt asArr j).1 bpRoot_canon.1 hk
-  rw [(repM_asArr j).1] at e
+  rw [(repM_asArr hseed j).1] at e
   ext1
-  change mat (aStar j) * lyE * mat (aStar j)⁻¹ = lyE
+  change mat hseed (aStar hseed j) * lyE * mat hseed (aStar hseed j)⁻¹ = lyE
   have hE : lyE = keyT bpRootKey * lyF := by rw [keyT_bpRoot]; rfl
-  rw [hE, conj_tensor, ← e]
+  rw [hE, conj_tensor hseed, ← e]
 
 theorem aStar_mem_stabU
-    [LySeed] {j : ℕ} (h2 : 2 ≤ j) (h7 : j < 7) : aStar j ∈ stabU :=
-  mem_stabU_of_stabOK (repM_asArr j).1 (sevenFacts.gens j h2 h7).2
+    (hseed : LySeed) {j : ℕ} (h2 : 2 ≤ j) (h7 : j < 7) : aStar hseed j ∈ stabU hseed :=
+  mem_stabU_of_stabOK hseed (repM_asArr hseed j).1 (sevenFacts.gens j h2 h7).2
 
 theorem lyH_le_stabU
-    [LySeed] : lyH ≤ stabU := by
+    (hseed : LySeed) : lyH hseed ≤ stabU hseed := by
   rw [lyH, Subgroup.closure_le]
   rintro _ ⟨j, ⟨h2, h6⟩, rfl⟩
-  exact aStar_mem_stabU h2 (by omega)
+  exact aStar_mem_stabU hseed h2 (by omega)
 
-def dagJ [LySeed] (k : ℕ) : J :=
-  if hDag[k]!.1 = 0 then aStar (hDag[k]!.2.1 + 2)
-  else if hDag[k]!.1 = 1 then (if hDag[k]!.2.1 < k then (dagJ hDag[k]!.2.1)⁻¹ else 1)
-  else if hDag[k]!.2.1 < k ∧ hDag[k]!.2.2 < k then dagJ hDag[k]!.2.1 * dagJ hDag[k]!.2.2
+def dagJ (hseed : LySeed) (k : ℕ) : J hseed :=
+  if hDag[k]!.1 = 0 then aStar hseed (hDag[k]!.2.1 + 2)
+  else if hDag[k]!.1 = 1 then (if hDag[k]!.2.1 < k then (dagJ hseed hDag[k]!.2.1)⁻¹ else 1)
+  else if hDag[k]!.2.1 < k ∧ hDag[k]!.2.2 < k then dagJ hseed hDag[k]!.2.1 * dagJ hseed hDag[k]!.2.2
   else 1
 termination_by k
 decreasing_by all_goals omega
 
-theorem mat7_genArr [LySeed]
-    (j : ℕ) : mat7 (genArr j) = restr7 (aStar (j + 2)) :=
-  mat7_restrArr (repM_asArr (j + 2)).1
+theorem mat7_genArr (hseed : LySeed)
+    (j : ℕ) : mat7 (genArr j) = restr7 hseed (aStar hseed (j + 2)) :=
+  mat7_restrArr hseed (repM_asArr hseed (j + 2)).1
 
 theorem dag_local (k : ℕ) (hk : k < hDag.size) :
     valsArr[k]! = (if hDag[k]!.1 = 0 then genArr hDag[k]!.2.1
@@ -95,26 +96,27 @@ theorem getD_valsArr
     Array.getElem?_eq_getElem (by rw [sevenFacts.valsSize]; exact hi), Option.getD_some]
 
 theorem mat7_valsArr
-
-    [LySeed] : ∀ k < hDag.size, mat7 valsArr[k]! = restr7 (dagJ k) ∧ dagJ k ∈ lyH := by
+    (hseed : LySeed) :
+    ∀ k < hDag.size, mat7 valsArr[k]! = restr7 hseed (dagJ hseed k) ∧
+      dagJ hseed k ∈ lyH hseed := by
   intro k
   induction k using Nat.strong_induction_on with
   | _ k ih =>
     intro hk
     rw [dag_local k hk, dagJ]
     split_ifs with h0 h1 hlt hlt2
-    · exact ⟨mat7_genArr _, aStar_mem_lyH (by omega)⟩
+    · exact ⟨mat7_genArr hseed _, aStar_mem_lyH hseed (by omega)⟩
     ·
       obtain ⟨hm, hH⟩ := ih _ hlt (by omega)
       have hinv := dag_inv k hk h1
       rw [dag_local k hk, ite_eq_right h0, ite_eq_left h1, getD_valsArr (by omega)] at hinv
       rw [getD_valsArr (by omega)]
-      refine ⟨?_, lyH.inv_mem hH⟩
+      refine ⟨?_, (lyH hseed).inv_mem hH⟩
       have e := congrArg mat7 hinv
       rw [mat7_mul7, mat7_id7, hm] at e
-      have hS := lyH_le_stabU hH
-      have : restr7 (dagJ hDag[k]!.2.1)⁻¹ = (restr7 (dagJ hDag[k]!.2.1))⁻¹ :=
-        rho7_inv ⟨_, hS⟩
+      have hS := lyH_le_stabU hseed hH
+      have : restr7 hseed (dagJ hseed hDag[k]!.2.1)⁻¹ =
+          (restr7 hseed (dagJ hseed hDag[k]!.2.1))⁻¹ := rho7_inv hseed ⟨_, hS⟩
       rw [this]
       exact (Matrix.inv_eq_right_inv e).symm
     · exfalso
@@ -125,38 +127,39 @@ theorem mat7_valsArr
       obtain ⟨hm1, hH1⟩ := ih _ hlt2.1 (by omega)
       obtain ⟨hm2, hH2⟩ := ih _ hlt2.2 (by omega)
       rw [getD_valsArr (by omega), getD_valsArr (by omega), mat7_mul7, hm1, hm2]
-      refine ⟨?_, lyH.mul_mem hH1 hH2⟩
-      exact (rho7.map_mul ⟨_, lyH_le_stabU hH1⟩ ⟨_, lyH_le_stabU hH2⟩).symm
+      refine ⟨?_, (lyH hseed).mul_mem hH1 hH2⟩
+      exact ((rho7 hseed).map_mul ⟨_, lyH_le_stabU hseed hH1⟩ ⟨_, lyH_le_stabU hseed hH2⟩).symm
     · exfalso
       rcases sevenFacts.dagOrder k hk with h | h
       · exact h0 h
       · exact hlt2 ⟨h.1, h.2.resolve_left h1⟩
 
 def lyH'
-    [LySeed] : Subgroup stabU := lyH.subgroupOf stabU
+    (hseed : LySeed) : Subgroup (stabU hseed) := (lyH hseed).subgroupOf (stabU hseed)
 
 def lyK
-    [LySeed] : Subgroup (Equiv.Perm (Fin 7 → ZMod 5)) := lyH'.map rhoP
+    (hseed : LySeed) : Subgroup (Equiv.Perm (Fin 7 → ZMod 5)) := (lyH' hseed).map (rhoP hseed)
 
 theorem rhoP_mem_lyK
-    [LySeed] {h : J} (hH : h ∈ lyH) : rhoP ⟨h, lyH_le_stabU hH⟩ ∈ lyK :=
-  ⟨⟨h, lyH_le_stabU hH⟩, Subgroup.mem_subgroupOf.2 hH, rfl⟩
+    (hseed : LySeed) {h : J hseed} (hH : h ∈ lyH hseed) :
+    rhoP hseed ⟨h, lyH_le_stabU hseed hH⟩ ∈ lyK hseed :=
+  ⟨⟨h, lyH_le_stabU hseed hH⟩, Subgroup.mem_subgroupOf.2 hH, rfl⟩
 
-theorem rhoP_apply_restr [LySeed]
-    {h : J} (hS : h ∈ stabU) (v : Fin 7 → ZMod 5) :
-    rhoP ⟨h, hS⟩ v = restr7 h *ᵥ v := rfl
+theorem rhoP_apply_restr (hseed : LySeed)
+    {h : J hseed} (hS : h ∈ stabU hseed) (v : Fin 7 → ZMod 5) :
+    rhoP hseed ⟨h, hS⟩ v = restr7 hseed h *ᵥ v := rfl
 
 theorem mat7_lvArr
-    [LySeed] {i : ℕ} {R : Array ℕ} (hR : R ∈ lvArr i) :
-    ∃ h ∈ lyH, mat7 R = restr7 h := by
+    (hseed : LySeed) {i : ℕ} {R : Array ℕ} (hR : R ∈ lvArr i) :
+    ∃ h ∈ lyH hseed, mat7 R = restr7 hseed h := by
   rw [lvArr, List.mem_toArray, List.mem_map] at hR
   obtain ⟨m, -, rfl⟩ := hR
   by_cases hm : m < hDag.size
   · rw [getD_valsArr hm]
-    exact ⟨dagJ m, (mat7_valsArr m hm).2, (mat7_valsArr m hm).1⟩
-  · refine ⟨1, lyH.one_mem, ?_⟩
+    exact ⟨dagJ hseed m, (mat7_valsArr hseed m hm).2, (mat7_valsArr hseed m hm).1⟩
+  · refine ⟨1, (lyH hseed).one_mem, ?_⟩
     rw [Array.getD_eq_getD_getElem?, Array.getElem?_eq_none (by
-      rw [sevenFacts.valsSize]; omega), Option.getD_none, mat7_id7, restr7_one]
+      rw [sevenFacts.valsSize]; omega), Option.getD_none, mat7_id7, restr7_one hseed]
 
 theorem vecTree_parts {root : Array ℕ} {gens : Array (Array ℕ)}
     {T : Array (Array ℕ) × Array ℕ × Array ℕ} (h : vecTreeOK root gens T = true) :
@@ -181,10 +184,10 @@ theorem vecTree_parts {root : Array ℕ} {gens : Array (Array ℕ)}
     rw [← e1, ← e2, he]
 
 theorem level_witness
-    [LySeed] (i : ℕ) (hfix : ∀ R ∈ lvArr i, ∀ l < i,
+    (hseed : LySeed) (i : ℕ) (hfix : ∀ R ∈ lvArr i, ∀ l < i,
       mat7 R *ᵥ toVec7 (stdVec l) = toVec7 (stdVec l))
     (htree : vecTreeOK (stdVec i) (lvArr i) (vecBFS (stdVec i) (lvArr i)) = true) :
-    ∀ k < (vecBFS (stdVec i) (lvArr i)).1.size, ∃ g ∈ lyK,
+    ∀ k < (vecBFS (stdVec i) (lvArr i)).1.size, ∃ g ∈ lyK hseed,
       (∀ l < i, g (toVec7 (stdVec l)) = toVec7 (stdVec l)) ∧
       g (toVec7 (stdVec i)) = toVec7 ((vecBFS (stdVec i) (lvArr i)).1[k]!) := by
   obtain ⟨h0, -, hstep, -⟩ := vecTree_parts htree
@@ -194,17 +197,17 @@ theorem level_witness
   | _ k ih =>
     intro hk
     rcases Nat.eq_zero_or_pos k with rfl | hpos
-    · exact ⟨1, lyK.one_mem, fun l _ => rfl, by rw [h0]; rfl⟩
+    · exact ⟨1, (lyK hseed).one_mem, fun l _ => rfl, by rw [h0]; rfl⟩
     · obtain ⟨hp, hl, he⟩ := hstep k hpos hk
       obtain ⟨g, hg, hgfix, hgv⟩ := ih _ hp (by omega)
       have hR : (lvArr i)[T.2.2[k]!]! ∈ lvArr i := by
         rw [getElem!_pos (lvArr i) T.2.2[k]! hl]; exact Array.getElem_mem hl
-      obtain ⟨h, hH, hhR⟩ := mat7_lvArr hR
-      refine ⟨rhoP ⟨h, lyH_le_stabU hH⟩ * g, lyK.mul_mem (rhoP_mem_lyK hH) hg,
-        fun l hli => ?_, ?_⟩
-      · rw [Equiv.Perm.mul_apply, hgfix l hli, rhoP_apply_restr, ← hhR]
+      obtain ⟨h, hH, hhR⟩ := mat7_lvArr hseed hR
+      refine ⟨rhoP hseed ⟨h, lyH_le_stabU hseed hH⟩ * g,
+        (lyK hseed).mul_mem (rhoP_mem_lyK hseed hH) hg, fun l hli => ?_, ?_⟩
+      · rw [Equiv.Perm.mul_apply, hgfix l hli, rhoP_apply_restr hseed, ← hhR]
         exact hfix _ hR l hli
-      · rw [Equiv.Perm.mul_apply, hgv, rhoP_apply_restr, ← hhR, ← toVec7_mv7, he]
+      · rw [Equiv.Perm.mul_apply, hgv, rhoP_apply_restr hseed, ← hhR, ← toVec7_mv7, he]
 
 theorem levelFix_parts (i : ℕ) (h : levelFixOK (lvArr i) i = true) :
     ∀ R ∈ lvArr i, ∀ l < i, mat7 R *ᵥ toVec7 (stdVec l) = toVec7 (stdVec l) := by
@@ -230,7 +233,7 @@ theorem card_level (i : ℕ) (htree : vecTreeOK (stdVec i) (lvArr i) (vecBFS (st
     exact hred _ (Array.getElem_mem hk')
 
 theorem card_image_ge
-    [LySeed] : 5859000000 ≤ Nat.card lyK := by
+    (hseed : LySeed) : 5859000000 ≤ Nat.card (lyK hseed) := by
   have hfix : ∀ i < 3, ∀ R ∈ lvArr i, ∀ l < i,
       mat7 R *ᵥ toVec7 (stdVec l) = toVec7 (stdVec l) := by
     intro i hi
@@ -244,12 +247,12 @@ theorem card_image_ge
     · exact sevenFacts.tree0
     · exact sevenFacts.tree1
     · exact sevenFacts.tree2
-  have h := prod_card_le_card_of_witnesses lyK (fun i => toVec7 (stdVec i)) 3
+  have h := prod_card_le_card_of_witnesses (lyK hseed) (fun i => toVec7 (stdVec i)) 3
     (fun i => (Finset.range (vecBFS (stdVec i) (lvArr i)).1.size).image
       fun k => toVec7 ((vecBFS (stdVec i) (lvArr i)).1[k]!))
     (fun i hi y hy => by
       obtain ⟨k, hk, rfl⟩ := Finset.mem_image.1 hy
-      obtain ⟨g, hg, hgfix, hgv⟩ := level_witness i (hfix i hi) (htree i hi) k
+      obtain ⟨g, hg, hgfix, hgv⟩ := level_witness hseed i (hfix i hi) (htree i hi) k
         (Finset.mem_range.1 hk)
       exact ⟨g, hg, hgfix, hgv⟩)
   rw [Finset.prod_range_succ, Finset.prod_range_succ, Finset.prod_range_succ,
@@ -260,12 +263,13 @@ theorem card_image_ge
   exact h
 
 theorem repM_vArr
-    [LySeed] : RepM vArr lyv := repM_evalWordM repM_seedM repM_seedMInv _
+    (hseed : LySeed) : RepM hseed vArr (lyv hseed) :=
+  repM_evalWordM hseed (repM_seedM hseed) (repM_seedMInv hseed) _
 
 theorem repM_tArr
-    [LySeed] : RepM tArr lyt := by
-  have hvi := repM_vArr.inv_of_check sevenFacts.vInv
-  exact (hvi.mul repM_matA).mul repM_vArr
+    (hseed : LySeed) : RepM hseed tArr (lyt hseed) := by
+  have hvi := RepM.inv_of_check hseed (repM_vArr hseed) sevenFacts.vInv
+  exact RepM.mul hseed (RepM.mul hseed hvi (repM_matA hseed)) (repM_vArr hseed)
 
 theorem conjTree_parts :
     conjTree.1[0]! = restrArr tArr ∧ (∀ X ∈ conjTree.1, X.size = 49 ∧ ∀ x ∈ X, x < 5) ∧
@@ -299,58 +303,64 @@ theorem hGenPairs_get {j : ℕ} (hj : j < 5) :
   simp [hGenPairs, genArr]
 
 theorem mat7_hGenPair
-    [LySeed] {j : ℕ} (hj : j < 5) :
-    mat7 (hGenPairs asArr)[j]!.1 = restr7 (aStar (j + 2)) ∧
-    mat7 (hGenPairs asArr)[j]!.2 = restr7 (aStar (j + 2))⁻¹ := by
-  have hS := aStar_mem_stabU (j := j + 2) (by omega) (by omega)
+    (hseed : LySeed) {j : ℕ} (hj : j < 5) :
+    mat7 (hGenPairs asArr)[j]!.1 = restr7 hseed (aStar hseed (j + 2)) ∧
+    mat7 (hGenPairs asArr)[j]!.2 = restr7 hseed (aStar hseed (j + 2))⁻¹ := by
+  have hS := aStar_mem_stabU hseed (j := j + 2) (by omega) (by omega)
   have hinv := sevenFacts.hpInv (hGenPairs asArr)[j]! (by
     rw [getElem!_pos (hGenPairs asArr) j (by rw [hGenPairs_size]; exact hj)]
     exact Array.getElem_mem _)
   rw [hGenPairs_get hj] at hinv ⊢
-  refine ⟨mat7_genArr j, ?_⟩
+  refine ⟨mat7_genArr hseed j, ?_⟩
   have e := congrArg mat7 hinv
-  rw [mat7_mul7, mat7_id7, mat7_genArr] at e
-  rw [show restr7 (aStar (j + 2))⁻¹ = (restr7 (aStar (j + 2)))⁻¹ from rho7_inv ⟨_, hS⟩]
+  rw [mat7_mul7, mat7_id7, mat7_genArr hseed] at e
+  rw [show restr7 hseed (aStar hseed (j + 2))⁻¹ = (restr7 hseed (aStar hseed (j + 2)))⁻¹ from
+    rho7_inv hseed ⟨_, hS⟩]
   exact (Matrix.inv_eq_right_inv e).symm
 
 theorem conj_witness
-    [LySeed] (ht : lyt ∈ stabU) : ∀ k < conjTree.1.size, ∃ h ∈ lyH,
-    mat7 (conjTree.1[k]!) = restr7 (h * lyt * h⁻¹) := by
+    (hseed : LySeed) (ht : lyt hseed ∈ stabU hseed) :
+    ∀ k < conjTree.1.size, ∃ h ∈ lyH hseed,
+      mat7 (conjTree.1[k]!) = restr7 hseed (h * lyt hseed * h⁻¹) := by
   obtain ⟨h0, -, hstep, -⟩ := conjTree_parts
   intro k
   induction k using Nat.strong_induction_on with
   | _ k ih =>
     intro hk
     rcases Nat.eq_zero_or_pos k with rfl | hpos
-    · refine ⟨1, lyH.one_mem, ?_⟩
-      rw [h0, mat7_restrArr repM_tArr]
+    · refine ⟨1, (lyH hseed).one_mem, ?_⟩
+      rw [h0, mat7_restrArr hseed (repM_tArr hseed)]
       simp
     · obtain ⟨hp, hl, he⟩ := hstep k hpos hk
       rw [hGenPairs_size] at hl
       obtain ⟨h, hH, hhm⟩ := ih _ hp (by omega)
-      obtain ⟨m1, m2⟩ := mat7_hGenPair hl
-      refine ⟨aStar (conjTree.2.2[k]! + 2) * h, lyH.mul_mem (aStar_mem_lyH (by omega)) hH, ?_⟩
+      obtain ⟨m1, m2⟩ := mat7_hGenPair hseed hl
+      refine ⟨aStar hseed (conjTree.2.2[k]! + 2) * h,
+        (lyH hseed).mul_mem (aStar_mem_lyH hseed (by omega)) hH, ?_⟩
       rw [← he, mat7_mul7, mat7_mul7, m1, m2, hhm]
-      have hS1 := aStar_mem_stabU (j := conjTree.2.2[k]! + 2) (by omega) (by omega)
-      have hS2 : h * lyt * h⁻¹ ∈ stabU :=
-        stabU.mul_mem (stabU.mul_mem (lyH_le_stabU hH) ht) (stabU.inv_mem (lyH_le_stabU hH))
-      have e1 := rho7.map_mul ⟨_, hS1⟩ ⟨_, hS2⟩
-      have e2 := rho7.map_mul (⟨_, hS1⟩ * ⟨_, hS2⟩) ⟨_, stabU.inv_mem hS1⟩
-      simp only [rho7_apply] at e1 e2
+      have hS1 := aStar_mem_stabU hseed (j := conjTree.2.2[k]! + 2) (by omega) (by omega)
+      have hS2 : h * lyt hseed * h⁻¹ ∈ stabU hseed :=
+        (stabU hseed).mul_mem ((stabU hseed).mul_mem (lyH_le_stabU hseed hH) ht)
+          ((stabU hseed).inv_mem (lyH_le_stabU hseed hH))
+      have e1 := (rho7 hseed).map_mul ⟨_, hS1⟩ ⟨_, hS2⟩
+      have e2 := (rho7 hseed).map_mul (⟨_, hS1⟩ * ⟨_, hS2⟩) ⟨_, (stabU hseed).inv_mem hS1⟩
+      simp only [rho7_apply hseed] at e1 e2
       rw [← e1, ← e2]
-      refine congrArg restr7 ?_
+      refine congrArg (restr7 hseed) ?_
       simp only [Subgroup.coe_mul]
       group
 
 theorem card_conj_class_ge
-    [LySeed] (ht : lyt ∈ lyH) :
-    406875 ≤ Nat.card (MulAction.orbit (ConjAct lyH) (⟨lyt, ht⟩ : lyH)) := by
+    (hseed : LySeed) (ht : lyt hseed ∈ lyH hseed) :
+    406875 ≤ Nat.card
+      (MulAction.orbit (ConjAct (lyH hseed)) (⟨lyt hseed, ht⟩ : lyH hseed)) := by
   obtain ⟨-, hred, -, hidx⟩ := conjTree_parts
-  have hw := conj_witness (lyH_le_stabU ht)
+  have hw := conj_witness hseed (lyH_le_stabU hseed ht)
   choose! hk hkH hkm using hw
-  let φ : Fin 406875 → MulAction.orbit (ConjAct lyH) (⟨lyt, ht⟩ : lyH) := fun k =>
-    ⟨⟨hk k * lyt * (hk k)⁻¹, lyH.mul_mem (lyH.mul_mem (hkH k (by
-        have := sevenFacts.conjSize; omega)) ht) (lyH.inv_mem (hkH k (by
+  let φ : Fin 406875 →
+      MulAction.orbit (ConjAct (lyH hseed)) (⟨lyt hseed, ht⟩ : lyH hseed) := fun k =>
+    ⟨⟨hk k * lyt hseed * (hk k)⁻¹, (lyH hseed).mul_mem ((lyH hseed).mul_mem (hkH k (by
+        have := sevenFacts.conjSize; omega)) ht) ((lyH hseed).inv_mem (hkH k (by
         have := sevenFacts.conjSize; omega)))⟩,
       ⟨ConjAct.toConjAct ⟨hk k, hkH k (by have := sevenFacts.conjSize; omega)⟩, by
         apply Subtype.ext
@@ -359,7 +369,8 @@ theorem card_conj_class_ge
     intro k k' h
     have hk1 : k.val < conjTree.1.size := by have := sevenFacts.conjSize; omega
     have hk2 : k'.val < conjTree.1.size := by have := sevenFacts.conjSize; omega
-    have e := congrArg (fun x => restr7 ((x : lyH) : J)) (congrArg Subtype.val h)
+    have e := congrArg (fun x => restr7 hseed ((x : lyH hseed) : J hseed))
+      (congrArg Subtype.val h)
     simp only [φ] at e
     rw [← hkm k hk1, ← hkm k' hk2] at e
     apply Fin.ext

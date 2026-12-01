@@ -26,7 +26,7 @@ theorem innAutDerived_le_orthD_of_matrixProjectiveImage_eq_top {K : Type} [Field
 
 theorem mem_inner_of_mem_innAutDerived_of_pow_eq_one {K : Type} [Field K] [Finite K]
     {d : ℕ} (Q : QuadraticForm K (Fin d → K)) (hQ : ∃ v, Q v ≠ 0)
-    (hab : ∃ k : ℕ, Nat.card (Abelianization (matrixIsometries Q)) = 2 ^ k)
+    (hab : ∃ k : ℕ, Nat.card (Group.Abelianization (matrixIsometries Q)) = 2 ^ k)
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (htop : matrixProjectiveImage Q = ⊤)
     {β : MulAut (matrixProjectiveDerived Q)}
     (hβ : β ∈ innAutDerived (matrixProjectiveDerived Q)) (hβp : β ^ p = 1) :

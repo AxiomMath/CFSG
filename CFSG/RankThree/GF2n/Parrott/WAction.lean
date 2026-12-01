@@ -29,7 +29,7 @@ theorem conjVLinearMap_mul (x y : ↥(H z)) :
   let : CommGroup (QuotientV.V z) := commGroupV h
   let : Module (ZMod 2) (Additive (QuotientV.V z)) := moduleV h
   ext v
-  simp [conjVLinearMap_apply, map_mul, MulAut.mul_apply, Module.End.mul_apply]
+  simp [conjVLinearMap_apply, map_mul, MulAut.mul_apply]
 
 omit hN in
 omit [Finite G] in
@@ -117,7 +117,7 @@ theorem Wact_mul (u v : ↥(O3H D)) :
   apply LinearMap.ext
   intro w
   apply Subtype.ext
-  rw [Module.End.mul_apply, Wact_apply, Wact_apply]
+  rw [mul_apply_eq_comp, Wact_apply, Wact_apply]
   rw [show (↑(u * v) : ↥(H z)) = (u : ↥(H z)) * (v : ↥(H z)) from rfl,
     conjVLinearMap_mul]
   rfl
@@ -184,7 +184,7 @@ theorem WsubModule_eq_range_add_one :
     rw [Wsub_eq_range (z := z) (D := D) h] at hv
     obtain ⟨u, hu⟩ := hv
     refine ⟨Additive.ofMul u, ?_⟩
-    rw [LinearMap.add_apply, Module.End.one_apply, conjVLinearMap_apply, ← ofMul_mul]
+    rw [LinearMap.add_apply, one_apply_eq_self, conjVLinearMap_apply, ← ofMul_mul]
     calc Additive.ofMul (((conjV h) (sigma1Nine (z := z) D)) u * u)
         = Additive.ofMul (u * ((conjV h) (sigma1Nine (z := z) D)) u) := by rw [mul_comm]
       _ = Additive.ofMul ((VComplementHom h (sigma1Nine (z := z) D)) u) := rfl
@@ -192,7 +192,7 @@ theorem WsubModule_eq_range_add_one :
       _ = v := rfl
   · rintro ⟨u, rfl⟩
     rw [Wsub_eq_range (z := z) (D := D) h]
-    rw [LinearMap.add_apply, Module.End.one_apply, conjVLinearMap_apply]
+    rw [LinearMap.add_apply, one_apply_eq_self, conjVLinearMap_apply]
     refine ⟨Additive.toMul u, ?_⟩
     change (VComplementHom h (sigma1Nine (z := z) D)) (Additive.toMul u) =
       ((conjV h) (sigma1Nine (z := z) D)) u * Additive.toMul u
@@ -229,7 +229,7 @@ theorem rhoO3H_omega_apply (u : Additive (QuotientV.V z)) :
           rfl
       _ = u := by
           have h := LinearMap.congr_fun hC3 u
-          rwa [Module.End.one_apply] at h
+          rwa [one_apply_eq_self] at h
   have h2' : ∀ x y : Additive (QuotientV.V z), (x + y) + (y + x) = 0 := by
     intro x y
     rw [show (x + y) + (y + x) = (x + x) + (y + y) by abel]
@@ -281,8 +281,8 @@ theorem rhoO3H_omega :
   apply LinearMap.ext
   intro w
   apply Subtype.ext
-  rw [LinearMap.add_apply, LinearMap.add_apply, Module.End.mul_apply,
-    Module.End.one_apply, rhoO3H_apply]
+  rw [LinearMap.add_apply, LinearMap.add_apply, mul_apply_eq_comp,
+    one_apply_eq_self, rhoO3H_apply]
   change ((Wact (z := z) (D := D) h c
         (Wact (z := z) (D := D) h c w) : WsubModule (z := z) (D := D) h) :
       Additive (QuotientV.V z)) +
@@ -312,7 +312,7 @@ theorem fixW_eq_map_ker (x : ↥(O3H D)) :
   constructor
   · rintro ⟨hvfix, hvW⟩
     refine ⟨⟨v, hvW⟩, ?_, rfl⟩
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     apply Subtype.ext
     rw [rhoO3H_apply, Wact_apply, conjVLinearMap_apply]
     rw [mem_fixSubmodule_iff, mem_autFixedSubgroup] at hvfix
@@ -322,7 +322,7 @@ theorem fixW_eq_map_ker (x : ↥(O3H D)) :
     have hfix : (w : Additive (QuotientV.V z)) ∈ fixSubmodule h (x : ↥(H z)) := by
       rw [mem_fixSubmodule_iff, mem_autFixedSubgroup]
       have h := hw
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h
       have h' := congrArg Subtype.val h
       rw [rhoO3H_apply, Wact_apply, conjVLinearMap_apply] at h'
       exact congrArg Additive.toMul h'

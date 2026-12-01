@@ -106,7 +106,7 @@ theorem liftSub_props [Yh.Normal] (hD : HessData Yh Bh xh bh ch) (hK : Sec4.PiFi
   set m₀ : ProjGenLinGroup (Fin 3) K :=
     ((e ⟨ch, hD.cY⟩ : projImage (Sec4.slPi π 3 (p ^ f) K)) : ProjGenLinGroup (Fin 3) K) with hm₀
   have hconj : ∀ x : P, ∀ g ∈ Yh, x * g * x⁻¹ ∈ Yh := fun x g hg =>
-    Subgroup.Normal.conj_mem inferInstance g hg x
+    Subgroup.Normal.conj_mem g hg x
   have hxBh : xh ∈ Bh := by
     rw [hD.gen]
     exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_zpowers xh))

@@ -265,7 +265,7 @@ theorem actual_central_odd_kernel_is_inverted_and_fixed_layer_torus_splits {G : 
     rw [← originalSlInH_commute_originalU_iff F a' A hfix X]
     constructor
     · rintro ⟨-, hc⟩
-      have h := Subgroup.mem_centralizer_singleton_iff.mp hc
+      have h := (Subgroup.mem_centralizer_singleton_iff.mp hc).eq
       rw [← hu, ← map_mul, ← map_mul] at h
       exact Psi.injective h
     · intro hX
@@ -274,7 +274,7 @@ theorem actual_central_odd_kernel_is_inverted_and_fixed_layer_torus_splits {G : 
         rw [hT₀eq]
         exact ⟨_, ⟨X, rfl⟩, rfl⟩
       · apply Subgroup.mem_centralizer_singleton_iff.mpr
-        rw [← hu, ← map_mul, ← map_mul, hX]
+        rw [commute_iff_eq, ← hu, ← map_mul, ← map_mul, hX]
   have hCTmem : ∀ c ∈ CT, ∃ X ∈ Torus F a', Psi (originalSlInH F a' A hfix X) = c := by
     intro c hc
     have hcT : c ∈ T₀ := hc.1
@@ -297,7 +297,8 @@ theorem actual_central_odd_kernel_is_inverted_and_fixed_layer_torus_splits {G : 
     intro x
     refine ⟨hνJ ⟨x, x.2.1⟩, ?_⟩
     apply Subgroup.mem_centralizer_singleton_iff.mpr
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp x.2.2]
+    rw [commute_iff_eq, ← map_mul, ← map_mul,
+      (Subgroup.mem_centralizer_singleton_iff.mp x.2.2).eq]
   let νC : CJ →* CT := ((nu t).comp CJ.subtype).codRestrict CT hνCJ
   have hνCinj : Function.Injective νC := by
     rw [injective_iff_map_eq_one]

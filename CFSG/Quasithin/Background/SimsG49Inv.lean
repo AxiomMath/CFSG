@@ -56,7 +56,7 @@ theorem conj_symplTransv {g : V ≃ₗ[F] V} (hg : g ∈ spGroup B) (w : V) (μ 
     have h := hg (g⁻¹ v) w
     rw [mul_inv_apply] at h
     exact h.symm
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, symplTransv_apply, symplTransv_apply, map_add,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, symplTransv_apply, symplTransv_apply, map_add,
     map_smul, mul_inv_apply, h1]
 
 variable (b : Module.Basis (Fin 4) F V)
@@ -145,7 +145,7 @@ theorem exists_symplTransv_basis [CharP F 2] (hb : IsSympBasis B b) (G₀ : Subg
   ·
     intro h
     have h1 := congrArg (fun φ : V ≃ₗ[F] V => φ (b 0)) h
-    simp only [LinearEquiv.mul_apply, symplTransv_apply, map_add, hB 0 2 (by decide), hB' 0 3 (by decide), hB 0 1 (by decide), hB 3 1 (by decide),
+    simp only [mul_apply_eq_comp, symplTransv_apply, map_add, hB 0 2 (by decide), hB' 0 3 (by decide), hB 0 1 (by decide), hB 3 1 (by decide),
       hB 0 0 (by decide), hB' 3 0 (by decide), mul_zero, mul_one, zero_smul, one_smul, add_zero] at h1
     have h2 : b 0 + b 3 + b 0 = b 0 + b 3 := by rw [add_assoc]; exact h1
     exact b.ne_zero 0 (add_eq_left.mp h2)

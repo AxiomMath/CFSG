@@ -248,7 +248,7 @@ theorem j3_perm_no_involution
     refine j3_perm_aux hg hx hy hx3 hy3 hxy hx1 hrx hry ?_
     intro X Y hX hY hXY hX1
     refine mem_zpowers_of_sylow_three ?_ hX hY hXY hX1
-    rw [hcard, Nat.factorization_def _ Nat.prime_three]
+    rw [hcard]
     decide +kernel
   ·
     rw [hrep] at hrx hry hcard
@@ -266,7 +266,7 @@ theorem j3_perm_no_involution
     intro X Y hX hY hXY hX1
     refine mem_zpowers_of_sylow_nine (c := (⟨c, hcC⟩ : ↥(j3P ⊓ Subgroup.centralizer
       ({tp 6156 (j3CentTbl 21)} : Set (Equiv.Perm (Fin 6156)))))) ?_ ?_ hX hY hXY hX1
-    · rw [hcard, Nat.factorization_def _ Nat.prime_three]
+    · rw [hcard]
       decide +kernel
     · rw [← Subgroup.orderOf_coe]
       exact hcord

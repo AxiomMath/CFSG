@@ -14,9 +14,8 @@ theorem nonempty_equiv_fi22
     {K : Type} [Group K] (hs : IsSimpleGroup K) (hK : IsFi22 K) :
     Nonempty (K ≃* NativeSporadic.Fi22) := by
   obtain ⟨e⟩ := hK
-  have := hs
-  have : IsSimpleGroup TauCeti.SporadicName.Fi22.Group := e.symm.isSimpleGroup
-  obtain ⟨β⟩ := CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_Fi22
+  obtain ⟨β⟩ :=
+    CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_Fi22 (e.symm.isSimpleGroup)
   exact ⟨e.trans β⟩
 
 theorem card_of_isFi22 {K : Type}

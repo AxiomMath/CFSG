@@ -47,7 +47,7 @@ theorem ggFork_not_two_two (hp2 : p ≠ 2) (hNT : GGNoTransvection p Bs) (ι : A
     (ne_zero_of_apply_eq_two hp2 (hF.self b)).2 ?_ ?_
   · rw [map_sub, hv, hF.self b, sub_self]
   · intro v
-    rw [map_mul, LinearEquiv.mul_apply, hlina, hlin b, heq, map_sub, map_smul, hF.self b,
+    rw [map_mul, mul_apply_eq_comp, hlina, hlin b, heq, map_sub, map_smul, hF.self b,
       smul_eq_mul]
     module
 

@@ -134,7 +134,7 @@ theorem deleted_odd_equivariant_section {Ω : Type*} [Fintype Ω] [DecidableEq �
     have h1 : ρ a (ρ b e₀ - e₀) = ρ b e₀ - e₀ := hfix a _ hb
     rw [map_sub] at h1
     have h2 : ρ (a * b) e₀ = ρ a (ρ b e₀) := by
-      rw [map_mul, Module.End.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
     rw [h2]
     calc ρ a (ρ b e₀) - e₀ = (ρ a (ρ b e₀) - ρ a e₀) + (ρ a e₀ - e₀) := by abel
       _ = (ρ b e₀ - e₀) + (ρ a e₀ - e₀) := by rw [h1]
@@ -145,7 +145,7 @@ theorem deleted_odd_equivariant_section {Ω : Type*} [Fintype Ω] [DecidableEq �
     { toFun := fun h => Multiplicative.ofAdd (ρ h.1 e₀ - e₀)
       map_one' := by
         show Multiplicative.ofAdd (ρ (1 : ↥(alternatingGroup Ω)) e₀ - e₀) = 1
-        rw [map_one, Module.End.one_apply, sub_self, ofAdd_zero]
+        rw [map_one, one_apply_eq_self, sub_self, ofAdd_zero]
       map_mul' := fun h h' => by
         show Multiplicative.ofAdd (ρ (h.1 * h'.1) e₀ - e₀) =
           Multiplicative.ofAdd (ρ h.1 e₀ - e₀) * Multiplicative.ofAdd (ρ h'.1 e₀ - e₀)
@@ -162,7 +162,7 @@ theorem deleted_odd_equivariant_section {Ω : Type*} [Fintype Ω] [DecidableEq �
       rw [MulAction.mem_stabilizer_iff, mul_smul, hab, inv_smul_smul]
     have h1 : ρ (b⁻¹ * a) e₀ = e₀ := hstab ⟨b⁻¹ * a, hk⟩
     calc ρ a e₀ = ρ (b * (b⁻¹ * a)) e₀ := by rw [mul_inv_cancel_left]
-      _ = ρ b (ρ (b⁻¹ * a) e₀) := by rw [map_mul, Module.End.mul_apply]
+      _ = ρ b (ρ (b⁻¹ * a) e₀) := by rw [map_mul, mul_apply_eq_comp]
       _ = ρ b e₀ := by rw [h1]
   obtain ⟨ℓ, hℓdef⟩ : ∃ ℓ : Ω → E, ∀ ω, ℓ ω = ρ (g ω) e₀ :=
     ⟨fun ω => ρ (g ω) e₀, fun ω => rfl⟩
@@ -170,7 +170,7 @@ theorem deleted_odd_equivariant_section {Ω : Type*} [Fintype Ω] [DecidableEq �
     rw [hℓdef, hdiff, hg ω]
   have hℓS : ∀ (s : ↥(alternatingGroup Ω)) (ω : Ω), ρ s (ℓ ω) = ℓ (s • ω) := by
     intro s ω
-    rw [hℓdef, hℓdef, ← Module.End.mul_apply, ← map_mul]
+    rw [hℓdef, hℓdef, ← mul_apply_eq_comp, ← map_mul]
     apply hρ_eq
     rw [mul_smul, hg ω, hg (s • ω)]
   obtain ⟨σ, hσ_apply⟩ : ∃ σ : ↥(evenWeight Ω) →ₗ[ZMod 2] E,

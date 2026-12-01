@@ -57,7 +57,7 @@ private theorem c2slomqmw2_shortTorusHom_mul_inv {n : ℕ} {K : Type} [Field K] 
           spinAction (quadMinus n K b c)
             (shortTorusElt n hirrQ j (fieldCoord (t : ShortField b c)))) (minusVec n m r) := by
     intro m r
-    rw [LinearEquiv.mul_apply, spinAction_shortTorusElt_minusVec n hirrQ i ha,
+    rw [mul_apply_eq_comp, spinAction_shortTorusElt_minusVec n hirrQ i ha,
       spinAction_shortTorusElt_minusVec n hirrQ j ha, map_smul,
       ← minusFrame_vec, HypFrame.spinAction_longTorus_vec, minusFrame_vec, smul_smul]
     cases r <;> by_cases hmi : m = i <;> by_cases hmj : m = j
@@ -71,7 +71,7 @@ private theorem c2slomqmw2_shortTorusHom_mul_inv {n : ℕ} {K : Type} [Field K] 
           spinAction (quadMinus n K b c)
             (shortTorusElt n hirrQ j (fieldCoord (t : ShortField b c)))) (planeVec n p) := by
     intro p
-    rw [LinearEquiv.mul_apply, spinAction_shortTorusElt_planeVec n hirrQ i ha,
+    rw [mul_apply_eq_comp, spinAction_shortTorusElt_planeVec n hirrQ i ha,
       spinAction_shortTorusElt_planeVec n hirrQ j ha, spinAction_longTorus_planeVec]
   apply LinearEquiv.toLinearMap_injective
   refine LinearMap.pi_ext fun x a => ?_

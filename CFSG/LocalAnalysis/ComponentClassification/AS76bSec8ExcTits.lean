@@ -46,14 +46,14 @@ theorem map_cD_eq {a : G} (ha : a ∈ A) :
   constructor
   · rintro ⟨_, ⟨w, hw, rfl⟩, rfl⟩
     refine mem_inf.2 ⟨(φ.symm w).2, mem_centralizer_singleton_iff.2 ?_⟩
-    have h1 := mem_centralizer_singleton_iff.1 hw
+    have h1 := (mem_centralizer_singleton_iff.1 hw).eq
     have h2 := congrArg (fun v => ((φ.symm v : ↥A) : G)) h1
-    simpa using h2
+    simpa [commute_iff_eq] using h2
   · rintro hy
     obtain ⟨hyA, hyc⟩ := mem_inf.1 hy
     refine ⟨⟨y, hyA⟩, ⟨φ ⟨y, hyA⟩, mem_centralizer_singleton_iff.2 ?_, by simp⟩, rfl⟩
-    rw [← map_mul, ← map_mul]
-    exact congrArg φ (Subtype.ext (mem_centralizer_singleton_iff.1 hyc))
+    rw [commute_iff_eq, ← map_mul, ← map_mul]
+    exact congrArg φ (Subtype.ext ((mem_centralizer_singleton_iff.1 hyc).eq))
 
 noncomputable def centralizerEquiv {a : G} (ha : a ∈ A) :
     ↥(A ⊓ centralizer {a}) ≃* ↥(cD (φ ⟨a, ha⟩)) :=

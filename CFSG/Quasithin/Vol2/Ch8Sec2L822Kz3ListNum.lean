@@ -217,7 +217,7 @@ theorem oddCore_le_center_kz3 {X : Type} [Group X] [Finite X]
       rw [commutatorElement_mul_central_left_kz3 hz, commutatorElement_mul_central_right_kz3 hz']
       rw [commutatorElement_def]
       have h1 : y * y' * y⁻¹ ∈ CFSG.oddCore X :=
-        Subgroup.Normal.conj_mem inferInstance y' hy' y
+        (CFSG.oddCore_normal X).conj_mem y' hy' y
       exact (CFSG.oddCore X).mul_mem h1 ((CFSG.oddCore X).inv_mem hy')
     have hOtop : CFSG.oddCore X = ⊤ := by
       rw [eq_top_iff, ← hc]

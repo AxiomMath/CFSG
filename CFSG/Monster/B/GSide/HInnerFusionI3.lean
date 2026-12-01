@@ -188,10 +188,9 @@ theorem natCard_inf_centralizer_mul_ncard {G : Type*} [Group G] [Finite G] (K : 
       constructor
       · rintro ⟨y, hy, rfl⟩
         refine ⟨y.2, ?_⟩
-        have := congrArg Subtype.val hy
-        simpa [hr] using this
+        exact (commute_iff_eq _ _).mpr (by simpa [hr] using congrArg Subtype.val hy.eq)
       · rintro ⟨hu, h⟩
-        exact ⟨⟨u, hu⟩, Subtype.ext (by simpa [hr] using h), rfl⟩
+        exact ⟨⟨u, hu⟩, (commute_iff_eq _ _).mpr (Subtype.ext (by simpa [hr] using h.eq)), rfl⟩
     rw [← e, Subgroup.card_map_of_injective K.subtype_injective]
   rw [hcent, horb, Nat.card_congr ConjAct.toConjAct.symm.toEquiv] at h1
   exact h1
@@ -206,7 +205,7 @@ theorem natCard_centralizer_conj {G : Type*} [Group G] (g u : G) :
       MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     constructor
     · rintro ⟨x, hx, rfl⟩
-      rw [conj_mul_conj', conj_mul_conj', hx]
+      exact (Commute.conj_iff g).mpr hx
     · intro h
       refine ⟨g⁻¹ * z * g, ?_, by group⟩
       calc g⁻¹ * z * g * u = g⁻¹ * (z * (g * u * g⁻¹)) * g := by group
@@ -451,8 +450,8 @@ theorem not_two_dvd_index_q7 :
   obtain ⟨g, hg⟩ := isConj_iff.1 hzx
   rw [← natCard_inf_centralizer_conj g, hg, hT'card] at hd
   have htJ : g * qS 7 * g⁻¹ ∈ Jbar.op := by
-    rw [← centralizer_xs_eq, Subgroup.mem_centralizer_singleton_iff, ← hg, conj_mul_conj',
-      conj_mul_conj', hzmem.2 _ h7P]
+    rw [← centralizer_xs_eq, Subgroup.mem_centralizer_singleton_iff, ← hg]
+    exact (commute_iff_eq _ _).mpr (by rw [conj_mul_conj', conj_mul_conj', hzmem.2 _ h7P])
   have ht2 : g * qS 7 * g⁻¹ * (g * qS 7 * g⁻¹) = 1 := by
     rw [conj_mul_conj', qS_seven_mul_self]
     group
@@ -1098,7 +1097,7 @@ theorem inner_involution_centralizer_two_pow_of
     2 ^ 27 ∣ Nat.card (Subgroup.centralizer ({u} : Set (vStab cv0))) := by
   obtain ⟨g, hg⟩ := exists_conj_into_P1 hu2
   rw [← natCard_centralizer_conj g]
-  refine two_pow_dvd_of_mem_P1 h2C hg (Subgroup.Normal.conj_mem inferInstance u hu g) ?_ ?_
+  refine two_pow_dvd_of_mem_P1 h2C hg ((inferInstance : (commutator (vStab cv0)).Normal).conj_mem u hu g) ?_ ?_
   · rw [conj_mul_conj', hu2]
     group
   · intro h

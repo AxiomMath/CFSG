@@ -122,7 +122,7 @@ theorem conj_mem_fixer_of_mapsTo (S : Setting z E F) {β y k : Hbar z}
     rw [rhoLin, rhoLin, rhoLin, rhoLin, map_mul, map_mul, map_inv,
       Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv]
   rw [hconj]
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [hk _ (hyi w hw)]
   have hinv : rhoLin S y⁻¹ = (rhoLin S y)⁻¹ := by
     rw [rhoLin, rhoLin, map_inv, Subgroup.coe_inv]
@@ -137,7 +137,7 @@ theorem conj_mem_fixer_of_mapsTo (S : Setting z E F) {β y k : Hbar z}
     simp [rhoLin]
   mul_mem' := by
     intro x y hx hy w hw
-    rw [rhoLin_mul, LinearEquiv.mul_apply, hy w hw, hx w hw]
+    rw [rhoLin_mul, mul_apply_eq_comp, hy w hw, hx w hw]
   inv_mem' := by
     intro x hx w hw
     rw [rhoLin_inv]

@@ -127,7 +127,7 @@ private theorem spGL_value_eq_one {K : Type} [Field K] [Finite K] [CharP K 2] {n
   have hl' : ρ l y₀ - y₀ ∈ augSub ρ (spCurtisDatum n K).L := sub_mem_augSub ρ hl y₀
   calc f (ρ (l * h * u) y₀) = f (ρ l (χ h • y₀)) := by
         rw [show l * h * u = l * (h * u) by group, map_mul, map_mul,
-          Module.End.mul_apply, Module.End.mul_apply, hu', hh']
+          mul_apply_eq_comp, mul_apply_eq_comp, hu', hh']
     _ = f (χ h • ρ l y₀) := by rw [map_smul]
     _ = χ h * f (ρ l y₀) := by rw [map_smul, smul_eq_mul]
     _ = χ h * f y₀ := by

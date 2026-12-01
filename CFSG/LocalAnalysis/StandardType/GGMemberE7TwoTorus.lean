@@ -88,25 +88,24 @@ theorem exists_e7Two_frame_of_marking {G : Type} [Group G] [Finite G]
     obtain ⟨⟨⟨htag, hdvd⟩, hn⟩, hN, hBsI⟩ := hP
     dsimp only at htag hdvd hn
     cases htag
-    all_goals
-      subst n
-      have hp3 : p = 3 := (Nat.prime_dvd_prime_iff_eq hpp Nat.prime_three).mp
-        (by simpa using hdvd)
-      dsimp only [LargeEvenRawDatumLegacy, LargeEvenRecipeChevalley] at hraw
-      obtain ⟨K, iK, iFin, hK, hQ⟩ := hraw
-      obtain ⟨-, -, θ, hP⟩ := hQ
-      obtain ⟨-, hN, hBsI⟩ := hP
-      let := iK
-      let := iFin
-      have hK2 : Nat.card K = 2 := by simpa using hK
-      have hchar : CharP K 2 := charP_two_of_card (m := 1) (by simpa using hK)
-      let := hchar
-      have hI : ∀ (b : G) (hb : b ∈ Bs),
-          ggLAut X θ ⟨b, hN hb⟩ ∈ TableBExc.RecipeID .E7 K :=
-        fun b hb => ggLAut_mem_of_induces X θ hN hBsI hb
-      obtain ⟨e, -, E, hE, hcard, c, hc, hmodel, h6⟩ :=
-        e7Two_frame_of_recipe_marking (hp3 ▸ hcfg) (hp3 ▸ hX) hK2 hperf θ hN hI
-      exact ⟨hp3, hN, K, iK, iFin, hchar, hK2, e, E, c, hE, hcard, hc, hmodel, h6⟩
+  subst n
+  have hp3 : p = 3 := (Nat.prime_dvd_prime_iff_eq hpp Nat.prime_three).mp
+    (by simpa using hdvd)
+  dsimp only [LargeEvenRawDatumLegacy, LargeEvenRecipeChevalley] at hraw
+  obtain ⟨K, iK, iFin, hK, hQ⟩ := hraw
+  obtain ⟨-, -, θ, hP⟩ := hQ
+  obtain ⟨-, hN, hBsI⟩ := hP
+  let := iK
+  let := iFin
+  have hK2 : Nat.card K = 2 := by simpa using hK
+  have hchar : CharP K 2 := charP_two_of_card (m := 1) (by simpa using hK)
+  let := hchar
+  have hI : ∀ (b : G) (hb : b ∈ Bs),
+      ggLAut X θ ⟨b, hN hb⟩ ∈ TableBExc.RecipeID .E7 K :=
+    fun b hb => ggLAut_mem_of_induces X θ hN hBsI hb
+  obtain ⟨e, -, E, hE, hcard, c, hc, hmodel, h6⟩ :=
+    e7Two_frame_of_recipe_marking (hp3 ▸ hcfg) (hp3 ▸ hX) hK2 hperf θ hN hI
+  exact ⟨hp3, hN, K, iK, iFin, hchar, hK2, e, E, c, hE, hcard, hc, hmodel, h6⟩
 
 theorem exists_e7Two_frame_of_member_marking {G : Type} [Group G] [Finite G]
     {p : ℕ} {B Bs L D J X : Subgroup G} {x : G} {𝒦 : Finset (Subgroup G)}

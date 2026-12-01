@@ -145,7 +145,7 @@ theorem burnsideF4m_U5_pCore {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subg
         exact (hst y).1 ((hmemP2 y).2 hx)
       · intro hx
         have hxG : x ∈ Gp := by
-          have := Subgroup.Normal.conj_mem (inferInstance : Gp.Normal) _ hx.1 e⁻¹
+          have := Subgroup.Normal.conj_mem _ hx.1 e⁻¹
           simpa [mul_assoc] using this
         have hxr : x ∈ φ.range := hrange ▸ hxG
         obtain ⟨y, rfl⟩ := hxr

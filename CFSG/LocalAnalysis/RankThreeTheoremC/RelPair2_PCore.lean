@@ -50,7 +50,7 @@ theorem exists_centralizer_mul_mem_of_commute_map {Y : Type*} [Group Y] [Finite 
     intro a x hx
     change ((ambientSubgroupActionHom (zpowers z) R hzz a x : R) : Y) ∈ K
     rw [ambientSubgroupActionHom_apply_coe]
-    exact Normal.conj_mem (inferInstance : K.Normal) _ hx _
+    exact (inferInstance : K.Normal).conj_mem _ hx _
   have hcop : p.Coprime (Nat.card (K.subgroupOf R)) := by
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (hR2.to_subgroup (K.subgroupOf R))
     rw [hn]

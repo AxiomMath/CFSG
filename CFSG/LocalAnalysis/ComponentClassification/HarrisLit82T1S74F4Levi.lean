@@ -78,16 +78,16 @@ theorem rhoJ_slL_apply :
     simp
 
 theorem leviRest_apply_eZero : leviRest hℓ (oddVec 3 K 0 true) = oddVec 3 K 0 true := by
-  rw [leviRest, LinearEquiv.mul_apply, ← (rhoJ_slL_apply hℓ).1]
+  rw [leviRest, mul_apply_eq_comp, ← (rhoJ_slL_apply hℓ).1]
   exact LinearEquiv.symm_apply_apply _ _
 
 theorem leviRest_apply_eOne : leviRest hℓ (oddVec 3 K 1 true) = oddVec 3 K 1 true := by
-  rw [leviRest, LinearEquiv.mul_apply, ← (rhoJ_slL_apply hℓ).2]
+  rw [leviRest, mul_apply_eq_comp, ← (rhoJ_slL_apply hℓ).2]
   exact LinearEquiv.symm_apply_apply _ _
 
 theorem leviRest_map (v : Fin 3 ⊕ Fin 3 ⊕ Unit → K) :
     quadOdd 3 K (leviRest hℓ v) = quadOdd 3 K v := by
-  rw [leviRest, LinearEquiv.mul_apply,
+  rw [leviRest, mul_apply_eq_comp,
     map_of_mem (inv_mem (rhoJ_mem_orthogonalGroup (slL hℓ))), hℓ.1]
 
 theorem leviRest_commute_La :
@@ -101,7 +101,7 @@ theorem leviRest_apply_of_fix (h2 : (2 : K) ≠ 0) {μ : K}
   have hfix : ∀ w, (frame01 K).La (-1) w = w → (rhoJ (slL hℓ))⁻¹ w = w := fun w hw =>
     (LinearEquiv.symm_apply_eq _).mpr (rhoJ_apply_of_fix h2 _ hw).symm
   have hμv : (frame01 K).La (-1) (μ • v) = μ • v := by rw [map_smul, hv]
-  rw [leviRest, LinearEquiv.mul_apply, hμ v hv, hfix _ hμv]
+  rw [leviRest, mul_apply_eq_comp, hμ v hv, hfix _ hμv]
 
 end Rest
 

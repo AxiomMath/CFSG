@@ -42,7 +42,7 @@ theorem M1_inf_cen_eq (p : ↥P1h) :
   · rintro ⟨q, ⟨-, hq⟩, rfl⟩
     refine ⟨toG1_mem c q, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
     have h1 : q * p = p * q := Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 hq)
-    rw [← map_mul, ← map_mul, h1]
+    rw [commute_iff_eq, ← map_mul, ← map_mul, h1]
 
 theorem card_M1_inf_cen (p : ↥P1h) :
     Nat.card ↥(M₁ ⊓ cenOf (c.iso.toG1 p)) =

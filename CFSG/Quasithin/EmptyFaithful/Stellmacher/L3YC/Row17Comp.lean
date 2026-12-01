@@ -44,10 +44,10 @@ theorem mem_cComp_of_modO2_simple {Γ : Type} [Group Γ] [Finite Γ] {B X : Subg
           rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
           exact h
         have : IsPGroup 2 ↥P' := hNp.to_le hle
-        exact @IsNilpotent.to_isSolvable _ _ this.isNilpotent
+        exact @Group.IsNilpotent.to_isSolvable _ _ this.isNilpotent
       · exfalso
         have : Group.IsPerfect ↥B := Subgroup.isPerfect_iff.mpr hperf
-        have hsolvN : Group.IsSolvable ↥N := @IsNilpotent.to_isSolvable _ _ hNp.isNilpotent
+        have hsolvN : Group.IsSolvable ↥N := @Group.IsNilpotent.to_isSolvable _ _ hNp.isNilpotent
         let φ : ↥N →* (↥B ⧸ P') := (QuotientGroup.mk' P').comp N.subtype
         have hφ : Function.Surjective φ := by
           intro y

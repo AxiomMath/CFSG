@@ -5,8 +5,6 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEPf7Norm
 
 public section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
 
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
@@ -23,14 +21,22 @@ variable [PrintedQuotOdd] [PrintedQuotCent]
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {K : Subgroup G} {S : Sylow 2 G}
   {R W H Y : Subgroup G}
 
+omit [PrintedQuotOdd] [PrintedQuotCent] in
 theorem MinCexQ8.le_H_of_mem_dstarComp (c : MinCexQ8 Ω K S R W H) {J : Subgroup G}
     (hJ : J ∈ dstarComp Ω K) : J ≤ H := by
   obtain ⟨h, hhH, rfl⟩ := c.hyp.trans J hJ
+  have hK : K ≤ H := by
+    obtain ⟨z, hz, hcz⟩ := c.exists_centralizer_le
+    intro k hk
+    exact hcz (by
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact (hz.commute_of_mem hk).symm)
   intro x hx
   rw [mem_conjSub_iff] at hx
-  have := H.mul_mem (H.mul_mem hhH (c.le_H hx)) (H.inv_mem hhH)
+  have := H.mul_mem (H.mul_mem hhH (hK hx)) (H.inv_mem hhH)
   simpa [mul_assoc] using this
 
+omit [PrintedQuotOdd] [PrintedQuotCent] in
 theorem MinCexQ8.trans_restrict (c : MinCexQ8 Ω K S R W H) (hKY : K ≤ Y)
     (hall : ∀ J ∈ restrictFamily Ω Y, ∃ y : ↥Y, conjSub y (K.subgroupOf Y) = J) :
     ∀ J ∈ dstarComp (restrictFamily Ω Y) (K.subgroupOf Y),
@@ -55,11 +61,13 @@ theorem MinCexQ8.trans_restrict (c : MinCexQ8 Ω K S R W H) (hKY : K ≤ Y)
 @[expose] def restrictGood (Ω : Set (Subgroup G)) (Y K : Subgroup G) (L : Subgroup ↥Y) : Prop :=
   ∃ J ∈ Ω, J ≤ Y ∧ L = J.subgroupOf Y ∧ J ∈ dstarComp Ω K
 
+omit [PrintedQuotOdd] [PrintedQuotCent] in
 theorem restrictGood_step {K : Subgroup G} {L L' : Subgroup ↥Y}
     (hL' : L' ∈ restrictFamily Ω Y) (hgood : restrictGood Ω Y K L)
     (hadj : dstarAdj (restrictFamily Ω Y) L L') : restrictGood Ω Y K L' :=
   CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE.restrictGood_step hL' hgood hadj
 
+omit [PrintedQuotOdd] [PrintedQuotCent] in
 theorem MinCexQ8.restrictGood_le_H (c : MinCexQ8 Ω K S R W H) {L : Subgroup ↥Y}
     (hgood : restrictGood Ω Y K L) : L.map Y.subtype ≤ H := by
   obtain ⟨J, hJ, hJY, rfl, hJK⟩ := hgood

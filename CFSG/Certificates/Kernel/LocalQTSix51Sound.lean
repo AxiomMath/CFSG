@@ -287,8 +287,8 @@ theorem conjIn_iff (G : List P6) (n : ℕ) (τ γ : P6) :
 
 include hrank in
 theorem s4051k (G0 Ga Gb R : List P6) {n0 na nb m k0 ka kb : ℕ} {C0 Ca Cb CR : List ℕ}
-    (h0 : G0.map code = C0) (ha : Ga.map code = Ca) (hb : Gb.map code = Cb)
-    (hr : R.map code = CR) (hk : c4051 C0 Ca Cb CR n0 na nb m k0 ka kb = true) :
+    (h0 : G0.map CFSG.KC.LQT.S.code = C0) (ha : Ga.map CFSG.KC.LQT.S.code = Ca) (hb : Gb.map CFSG.KC.LQT.S.code = Cb)
+    (hr : R.map CFSG.KC.LQT.S.code = CR) (hk : c4051 C0 Ca Cb CR n0 na nb m k0 ka kb = true) :
     let L0 := iterL (G0.map R6.enc) n0
     let La := iterL (Ga.map R6.enc) na
     let Lb := iterL (Gb.map R6.enc) nb

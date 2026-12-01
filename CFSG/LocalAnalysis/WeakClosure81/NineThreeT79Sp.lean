@@ -30,7 +30,7 @@ private theorem nine3_commute_condition {y : ↥(StatedSp k F)} {a : Fin k ⊕ F
       spForm k F z a • spEnd y a = spForm k F (spEnd y z) a • a := by
   intro z
   have h1 := congrArg (fun g : ↥(StatedSp k F) => spEnd g z) h
-  rw [spEnd_mul, spEnd_mul, Module.End.mul_apply, Module.End.mul_apply, spEnd_spTransvection,
+  rw [spEnd_mul, spEnd_mul, mul_apply_eq_comp, mul_apply_eq_comp, spEnd_spTransvection,
     spEnd_spTransvection, map_add, map_smul] at h1
   have h2 : (c * spForm k F z a) • spEnd y a =
       (c * spForm k F (spEnd y z) a) • a := add_left_cancel h1
@@ -63,9 +63,9 @@ private theorem nine3_spForm_eq_zero_of_commute {p q : Fin k ⊕ Fin k → F} {l
 private theorem nine3_spEnd_injective (g : ↥(StatedSp k F)) : Function.Injective (spEnd g) := by
   intro x y hxy
   have hx : spEnd g⁻¹ (spEnd g x) = x := by
-    rw [← Module.End.mul_apply, ← spEnd_mul, inv_mul_cancel, spEnd_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one, one_apply_eq_self]
   have hy : spEnd g⁻¹ (spEnd g y) = y := by
-    rw [← Module.End.mul_apply, ← spEnd_mul, inv_mul_cancel, spEnd_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one, one_apply_eq_self]
   rw [hxy] at hx
   exact hx.symm.trans hy
 

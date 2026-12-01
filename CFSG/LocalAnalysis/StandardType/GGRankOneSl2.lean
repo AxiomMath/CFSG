@@ -88,7 +88,7 @@ theorem exists_sq_conj_of_conj_upper {τ : Matrix.SpecialLinearGroup (Fin 2) k}
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [coe_sl2Diag, coe_sl2Upper, Units.val_mk0]
-    all_goals field_simp
+    field_simp
   rw [hA, Units.val_mk0 ha]
   have hcomm : sl2Upper (a⁻¹ * b) * sl2Upper c = sl2Upper c * sl2Upper (a⁻¹ * b) := by
     rw [sl2Upper_mul_sl2Upper, sl2Upper_mul_sl2Upper, add_comm]

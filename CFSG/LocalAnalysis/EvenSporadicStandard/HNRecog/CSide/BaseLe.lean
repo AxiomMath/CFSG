@@ -18,7 +18,7 @@ variable {C : Type} [Group C] {Q : Subgroup C} [Q.Normal]
 theorem WeakHyp.le_commutator [Finite C] (hC : WeakHyp C Q) : Q ≤ commutator C := by
   have hE : IsExtraspecialPGroup 2 Q := hC.plus.isExtraspecialPGroup
   have : Finite Q := hC.plus.finite
-  let : Module (ZMod 2) (Additive (Abelianization Q)) :=
+  let : Module (ZMod 2) (Additive (Group.Abelianization Q)) :=
     CFSG.GroupTheory.extraspecialQuotientModule hE
   let W : Subgroup C := Q ⊓ commutator C
   have hZW : centerOf Q ≤ W := by

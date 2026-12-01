@@ -92,7 +92,7 @@ private lemma ggQ2s08k1_orbit_all {V : Type} [AddCommGroup V] [Module (ZMod 3) V
     rw [map_smul, Module.Basis.repr_self]
   have hycoord : ∀ l, b.repr y l = if l ∈ O then b.repr xv l else 0 := by
     intro l
-    rw [hyrepr, _root_.Finsupp.finsetSum_apply]
+    rw [hyrepr, Finsupp.finsetSum_apply]
     have hterm : ∀ k ∈ O, (b.repr xv k • (Finsupp.single k 1 : Fin N →₀ ZMod 3)) l
         = (if l = k then b.repr xv l else 0) := by
       intro k hk

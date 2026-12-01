@@ -48,7 +48,8 @@ private theorem exists_odd_mem_inf_generalizedFitting {K : Type*} [Group K] [Fin
     (h2 : CFSG.pCore 2 K = ⊥) {N : Subgroup K} [N.Normal] (hN : N ≠ ⊥) :
     ∃ x ∈ N ⊓ CFSG.generalizedFitting K, x ≠ 1 ∧ Odd (orderOf x) := by
   by_contra hcon
-  push Not at hcon
+  have hcon' : ∀ x ∈ (N ⊓ CFSG.generalizedFitting K : Subgroup K), x ≠ 1 → ¬ Odd (orderOf x) :=
+    fun x hx hx1 hxo => hcon ⟨x, hx, hx1, hxo⟩
   have hFn : (CFSG.generalizedFitting K).Normal :=
     (CFSG.LocalCores.generalized_fitting_characteristic (G := K)).2
   have hD2 : IsPGroup 2 (N ⊓ CFSG.generalizedFitting K : Subgroup K) := by
@@ -56,7 +57,7 @@ private theorem exists_odd_mem_inf_generalizedFitting {K : Type*} [Group K] [Fin
     obtain ⟨k, hk⟩ := exists_odd_orderOf_pow_two_pow (x : K)
     refine ⟨k, ?_⟩
     by_contra hne
-    exact hcon _ ((N ⊓ CFSG.generalizedFitting K).pow_mem x.2 _)
+    exact hcon' _ ((N ⊓ CFSG.generalizedFitting K).pow_mem x.2 _)
       (fun h1 => hne (Subtype.ext h1)) hk
   have hDbot : N ⊓ CFSG.generalizedFitting K = ⊥ := by
     have hle : N ⊓ CFSG.generalizedFitting K ≤ CFSG.pCore 2 K := le_sSup ⟨inferInstance, hD2⟩

@@ -447,7 +447,7 @@ theorem isPComponent_Jstar0 : conjugate (c.s.h.secJ0 c.s.y) c.s.t ≤
             c.s.t * (x * (c.s.t⁻¹ * c.s.h.a * c.s.t)) * c.s.t⁻¹ := by group
           _ = c.s.t * ((c.s.t⁻¹ * c.s.h.a * c.s.t) * x) * c.s.t⁻¹ := by rw [h]
           _ = c.s.h.a * (c.s.t * x * c.s.t⁻¹) := by group
-    rw [e1]
+    rw [commute_iff_eq, commute_iff_eq, e1]
     constructor
     · intro h
       calc x * c.Z.z = x * (c.Z.z * c.b) * c.b := by

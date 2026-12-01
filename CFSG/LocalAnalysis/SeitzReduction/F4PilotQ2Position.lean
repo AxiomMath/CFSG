@@ -293,7 +293,8 @@ open RootOps
 theorem centralizer_singleton_mulAut {G : Type*} [Group G] (α : MulAut G) (z : G) :
     centralizer ({α z} : Set G) = (centralizer ({z} : Set G)).map α.toMonoidHom := by
   ext x
-  rw [mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
+  rw [mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
+    commute_iff_eq, commute_iff_eq]
   constructor
   · intro hx
     have := congrArg α.symm hx

@@ -66,7 +66,7 @@ theorem U12_mul (c c' : K) : U12 h c * U12 h c' = U12 h (c + c') := by
 theorem U21_mul (c c' : K) : U21 h c * U21 h c' = U21 h (c + c') := by
   ext i j
   fin_cases i <;> fin_cases j <;> hblocks_norm
-  all_goals ring
+  ring
 
 theorem U12_zero : U12 h (0 : K) = 1 := by
   ext i j

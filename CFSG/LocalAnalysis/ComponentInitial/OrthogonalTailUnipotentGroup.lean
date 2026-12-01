@@ -59,7 +59,7 @@ theorem dMap_mul_uMap_zero (D : GL (Fin r) K) (h : A ≃ₗ[K] A) (C : Matrix (F
 theorem dMap_mul_dMap (D D' : GL (Fin r) K) (h h' : A ≃ₗ[K] A) :
     dMap D h * dMap D' h' = dMap (D * D') (h * h') := by
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply, dMap_apply, dMap_apply, dMap_apply]
+  rw [mul_apply_eq_comp, dMap_apply, dMap_apply, dMap_apply]
   refine Prod.ext ?_ rfl
   change Sum.elim _ _ = Sum.elim _ _
   simp only [Sum.elim_comp_inl, Sum.elim_comp_inr, mulVec_mulVec, _root_.mul_inv_rev,
@@ -85,7 +85,7 @@ theorem uMap_mul_uMap (L L' : Fin r → A) (C C' : Matrix (Fin r) (Fin r) K) :
     uMap qA L C * uMap qA L' C' = uMap qA (L + L') (mulParam qA L L' C C') := by
   refine LinearEquiv.ext fun v => Prod.ext (funext fun c => ?_) ?_
   · rcases c with i | i
-    · rw [LinearEquiv.mul_apply, uMap_apply, uMap_apply, uMap_apply, uLin_apply_inl,
+    · rw [mul_apply_eq_comp, uMap_apply, uMap_apply, uMap_apply, uLin_apply_inl,
         uLin_apply_inl, uLin_apply_inl]
       have hy : (uLin qA L' C' v).1 ∘ Sum.inr = v.1 ∘ Sum.inr := rfl
       rw [hy, uLin_apply_snd, mulParam]
@@ -93,7 +93,7 @@ theorem uMap_mul_uMap (L L' : Fin r → A) (C C' : Matrix (Fin r) (Fin r) K) :
         crossMat_mulVec, polar_add_right, Pi.add_apply, polar_add_left, Function.comp_apply]
       ring
     · rfl
-  · rw [LinearEquiv.mul_apply, uMap_apply, uMap_apply, uMap_apply, uLin_apply_snd, uLin_apply_snd,
+  · rw [mul_apply_eq_comp, uMap_apply, uMap_apply, uMap_apply, uLin_apply_snd, uLin_apply_snd,
       uLin_apply_snd]
     simp only [uLin_apply_inr, Pi.add_apply, smul_add, Finset.sum_add_distrib]
     abel
@@ -126,7 +126,7 @@ theorem mulParam_alternating (L L' : Fin r → A) {C C' : Matrix (Fin r) (Fin r)
         ring
   refine ⟨?_, fun i => by rw [hent, ite_eq_left rfl, hd, hd']; ring⟩
   ext i j
-  rw [transpose_apply, neg_apply, hent, hent, hCij i j, hCij' i j]
+  rw [transpose_apply, Matrix.neg_apply _ i j, hent, hent, hCij i j, hCij' i j]
   by_cases hij : i = j
   · subst hij
     simp only [ite_true]
@@ -211,7 +211,7 @@ theorem dMap_conj_uMap (D : GL (Fin r) K) (L : Fin r → A) (C : Matrix (Fin r) 
     rw [← polar_map_of_mem hh x (h.symm a), LinearEquiv.apply_symm_apply]
   rw [dMap_inv]
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, dMap_apply, dMap_apply, uMap_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, dMap_apply, dMap_apply, uMap_apply,
     uMap_apply]
   set w := ((Sum.elim (((D⁻¹ : GL (Fin r) K) : Matrix (Fin r) (Fin r) K) *ᵥ (v.1 ∘ Sum.inl))
     ((((D⁻¹)⁻¹ : GL (Fin r) K) : Matrix (Fin r) (Fin r) K)ᵀ *ᵥ (v.1 ∘ Sum.inr)),

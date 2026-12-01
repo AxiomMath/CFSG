@@ -15,19 +15,19 @@ theorem mul_unipU_zero_apply (M : Matrix (Fin 3) (Fin 3) k) (x z : k) (i j : Fin
     (M * (unipU k x 0 z : Matrix (Fin 3) (Fin 3) k)) i j =
       M i j + (if j = 1 then x * M i 0 else 0) + (if j = 2 then z * M i 0 else 0) := by
   rw [coe_unipU]
-  fin_cases i <;> fin_cases j <;> (simp [Matrix.mul_apply, Fin.sum_univ_three]; try ring)
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three] <;> ring
 
 theorem unipU_zero_mul_apply (M : Matrix (Fin 3) (Fin 3) k) (x z : k) (i j : Fin 3) :
     ((unipU k x 0 z : Matrix (Fin 3) (Fin 3) k) * M) i j =
       M i j + if i = 0 then x * M 1 j + z * M 2 j else 0 := by
   rw [coe_unipU]
-  fin_cases i <;> fin_cases j <;> (simp [Matrix.mul_apply, Fin.sum_univ_three]; try ring)
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three] <;> ring
 
 theorem mul_unipU_one_apply' (M : Matrix (Fin 3) (Fin 3) k) (y z : k) (i j : Fin 3) :
     (M * (unipU k 0 y z : Matrix (Fin 3) (Fin 3) k)) i j =
       M i j + if j = 2 then z * M i 0 + y * M i 1 else 0 := by
   rw [coe_unipU]
-  fin_cases i <;> fin_cases j <;> (simp [Matrix.mul_apply, Fin.sum_univ_three]; try ring)
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three] <;> ring
 
 theorem unipU_one_mul_apply' (M : Matrix (Fin 3) (Fin 3) k) (y z : k) (i j : Fin 3) :
     ((unipU k 0 y z : Matrix (Fin 3) (Fin 3) k) * M) i j =

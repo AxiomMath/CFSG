@@ -273,7 +273,7 @@ theorem isSolvable_normalizer_sl2 {n : ℕ} (hF : Nat.card F = 2 ^ n)
         centralizer ({u} : Set (Matrix.SpecialLinearGroup (Fin 2) F)) :=
       fun s hs => mem_centralizer_singleton_iff.mpr (hScomm s hs u huS)
     have heq := S.maximal_isPGroup.eq_of_ge hC2 hSC
-    rw [← mem_centralizer_singleton_iff, heq]
+    rw [← heq, mem_centralizer_singleton_iff, commute_iff_eq]
   have hNV : normalizer (V : Set (Matrix.SpecialLinearGroup (Fin 2) F)) ≤
       normalizer ((S : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)) :
         Set (Matrix.SpecialLinearGroup (Fin 2) F)) := by

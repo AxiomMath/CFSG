@@ -530,8 +530,10 @@ theorem rank_radical_mul [Finite G] [Finite K] [CharP K 2]
       exact inf_le_inf_right _ (pull_le φ A)
     have h := two_mul_card_le_two_pow_rank_sup hA2' hAc'
       (fun x hx => hc x hx _ y.2) hy2 hinf
-    rw [← hTy, card_pull, hAcard, ← pow_succ'] at h
-    exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h
+    rw [card_pull, hAcard, ← pow_succ'] at h
+    calc 3 * n + 1 ≤ Group.rank ↥(pull φ A ⊔ zpowers (y : G)) :=
+          (Nat.pow_le_pow_iff_right (by norm_num)).mp h
+      _ = Group.rank ↥(pull φ A ⊔ TG) := Subgroup.rank_congr (congrArg (fun H => pull φ A ⊔ H) hTy.symm)
 
 theorem rankThompson_eq [Finite G] [Finite K] [CharP K 2]
     (hS : Setup L K n φ TG t) {R : Subgroup G} (hRC : R ≤ centralizer ({t} : Set G))
@@ -655,13 +657,13 @@ theorem commutator_mem_L [Finite G] (hS : Setup L K n φ TG t) {x y : G} (hx : x
 
 theorem derivedSeries_two_le [Finite G] [Finite K] [CharP K 2]
     (hS : Setup L K n φ TG t) {x : centralizer ({t} : Set G)}
-    (hx : x ∈ derivedSeries (centralizer ({t} : Set G)) 2) : (x : G) ∈ L := by
+    (hx : x ∈ Subgroup.derivedSeries (centralizer ({t} : Set G)) 2) : (x : G) ∈ L := by
   set C := centralizer ({t} : Set G) with hC
   obtain ⟨-, hcyc, -, -⟩ :=
     even_symplectic_four_outer_involution_rank_and_perfect_residual hS.two_le hS.card_K
   set ρ := subAct φ hS.cent_le with hρ
-  have h1 : derivedSeries C 1 ≤ (L ⊔ TG).subgroupOf C := by
-    rw [derivedSeries_succ, derivedSeries_zero, commutator_le]
+  have h1 : Subgroup.derivedSeries C 1 ≤ (L ⊔ TG).subgroupOf C := by
+    rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero, commutator_le]
     intro a _ b _
     rw [mem_subgroupOf]
     have hinn : ρ ⁅a, b⁆ ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner (antiSp K) := by
@@ -681,8 +683,8 @@ theorem derivedSeries_two_le [Finite G] [Finite K] [CharP K 2]
         ((φ.symm c : L) : G) * (((φ.symm c : L) : G)⁻¹ * ((⁅a, b⁆ : C) : G)) := by group
     rw [e]
     exact mul_mem (mem_sup_left (φ.symm c).2) (mem_sup_right hT)
-  have h2 : derivedSeries C 2 ≤ L.subgroupOf C := by
-    rw [derivedSeries_succ, commutator_le]
+  have h2 : Subgroup.derivedSeries C 2 ≤ L.subgroupOf C := by
+    rw [Subgroup.derivedSeries_succ, commutator_le]
     intro a ha b hb
     rw [mem_subgroupOf]
     exact hS.commutator_mem_L (mem_subgroupOf.mp (h1 ha)) (mem_subgroupOf.mp (h1 hb))
@@ -743,7 +745,7 @@ theorem exists_conj_mem_tL [Finite G] [Finite K] [CharP K 2]
     set kX : antiSp K := ((k₀ : fixedSubgroup (ρ x)) : antiSp K) with hkX
     have hkX2 : orderOf kX = 2 := by rw [hkX, orderOf_coe, orderOf_coe, hk₀]
     have hkfix : ρ x kX = kX := (k₀ : fixedSubgroup (ρ x)).2
-    have hkDS : (k₀ : fixedSubgroup (ρ x)) ∈ derivedSeries (fixedSubgroup (ρ x)) 2 :=
+    have hkDS : (k₀ : fixedSubgroup (ρ x)) ∈ Subgroup.derivedSeries (fixedSubgroup (ρ x)) 2 :=
       (mem_iInf.mp k₀.2) 2
     set k : G := ((φ.symm kX : L) : G) with hk
     have hkL : k ∈ L := (φ.symm kX).2
@@ -766,8 +768,8 @@ theorem exists_conj_mem_tL [Finite G] [Finite K] [CharP K 2]
         _ = t * (g * ((φ.symm y : L) : G) * g⁻¹) := by rw [hu]; group
     set ψ := ((MulAut.conj g).toMonoidHom.comp (L.subtype.comp
       (φ.symm.toMonoidHom.comp (fixedSubgroup (ρ x)).subtype))).codRestrict C hψmem with hψ
-    have hψk : ψ (k₀ : fixedSubgroup (ρ x)) ∈ derivedSeries C 2 :=
-      map_derivedSeries_le_derivedSeries ψ 2 ⟨_, hkDS, rfl⟩
+    have hψk : ψ (k₀ : fixedSubgroup (ρ x)) ∈ Subgroup.derivedSeries C 2 :=
+      Subgroup.map_derivedSeries_le_derivedSeries ψ 2 ⟨_, hkDS, rfl⟩
     have hgk : g * k * g⁻¹ ∈ L := hS.derivedSeries_two_le hψk
     set y : C := ⟨k, hS.L_le hkL⟩ with hy
     have hkk : k * k = 1 := by

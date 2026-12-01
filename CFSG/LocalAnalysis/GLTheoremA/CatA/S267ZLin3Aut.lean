@@ -48,7 +48,7 @@ theorem eq_one_of_mul_inv_mem_center {G : Type*} [Group G] (hG : commutator G = 
           _ = γ x * (x⁻¹ * (γ y * y⁻¹)) := by rw [hy x⁻¹]
           _ = γ x * x⁻¹ * (γ y * y⁻¹) := by group }
   ext x
-  have hx : x ∈ f.ker := Abelianization.commutator_subset_ker f (hG ▸ Subgroup.mem_top x)
+  have hx : x ∈ f.ker := Group.Abelianization.commutator_le_ker f (hG ▸ Subgroup.mem_top x)
   have h1 : γ x * x⁻¹ = 1 := congrArg Subtype.val (MonoidHom.mem_ker.mp hx)
   rw [MulAut.one_apply]
   exact mul_inv_eq_one.mp h1

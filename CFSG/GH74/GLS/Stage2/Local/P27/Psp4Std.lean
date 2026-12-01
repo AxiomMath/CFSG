@@ -27,7 +27,7 @@ theorem conj_le_of_gens {r s : G} {H : Subgroup G} (g : G) (hr : g * r * g⁻¹ 
 theorem mem_Tc_iff (S : Subgroup G) (t a₀ : G) (M : ℕ) {g : G} :
     g ∈ Tc S t a₀ M ↔ g ∈ S ∧ g * xx t a₀ M * g⁻¹ = xx t a₀ M := by
   unfold Tc
-  rw [mem_inf, mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
+  rw [mem_inf, mem_centralizer_singleton_iff, commute_iff_eq, mul_inv_eq_iff_eq_mul]
 
 theorem D1_le_HH (t a₀ b₀ : G) : D1 a₀ (t * a₀ * t⁻¹) t ≤ HH t a₀ b₀ :=
   le_sup_of_le_left le_sup_left

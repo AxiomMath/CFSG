@@ -128,12 +128,12 @@ private theorem frobTensor_dElt_apply_zero (J : Finset ℕ) (z : Fˣ)
   map_one' := by
     ext m x
     change frobTensor F E J 1 m x = m x
-    rw [map_one, Module.End.one_apply]
+    rw [map_one, one_apply_eq_self]
   map_mul' := by
     intro g h
     ext m x
     change frobTensor F E J (g * h) m x = frobTensor F E J g (frobTensor F E J h m) x
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
 
 omit [Fintype F] [CharP F 2] in
 theorem frobTensor_cocycle_one_eq_zero (J : Finset ℕ)
@@ -155,13 +155,13 @@ private theorem exists_torus_coboundary (J : Finset ℕ)
       map_one' := by
         ext m x
         change frobTensor F E J (dElt 1) m x = m x
-        rw [torus_diag_one, map_one, Module.End.one_apply]
+        rw [torus_diag_one, map_one, one_apply_eq_self]
       map_mul' := by
         intro z w
         ext m x
         change frobTensor F E J (dElt (z * w)) m x =
           frobTensor F E J (dElt z) (frobTensor F E J (dElt w) m) x
-        rw [← torus_diag_mul, map_mul, Module.End.mul_apply] }
+        rw [← torus_diag_mul, map_mul, mul_apply_eq_comp] }
   have hf : f ∈ Z1A μ := by
     intro z w
     change c (dElt (z * w)) = c (dElt z) + frobTensor F E J (dElt z) (c (dElt w))
@@ -214,7 +214,7 @@ theorem exists_torus_equivariant (J : Finset ℕ) (c : SL(2, F) → (J → Fin 2
     have hδ : frobTensor F E J (g * h) v - v =
         (frobTensor F E J g v - v) +
           frobTensor F E J g (frobTensor F E J h v - v) := by
-      rw [map_mul, Module.End.mul_apply, map_sub]
+      rw [map_mul, mul_apply_eq_comp, map_sub]
       abel
     change c (g * h) - (frobTensor F E J (g * h) v - v) =
       (c g - (frobTensor F E J g v - v)) +

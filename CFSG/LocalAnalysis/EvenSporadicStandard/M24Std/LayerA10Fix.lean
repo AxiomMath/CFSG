@@ -24,7 +24,7 @@ theorem exists_mulAut_of_normal {Y T : Type*} [Group Y] [Group T] {E : Subgroup 
   · have hfix : ∀ g : T, MulAut.congr e (MulAut.conjNormal t) g = g ↔
         ((e.symm g : E) : Y) ∈ centralizer ({t} : Set Y) := by
       intro g
-      rw [mem_centralizer_singleton_iff]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq]
       change e (MulAut.conjNormal t (e.symm g)) = g ↔ _
       rw [← MulEquiv.eq_symm_apply, ← Subtype.coe_inj, MulAut.conjNormal_apply,
         mul_inv_eq_iff_eq_mul, eq_comm]

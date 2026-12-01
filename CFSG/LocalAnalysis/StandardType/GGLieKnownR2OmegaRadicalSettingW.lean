@@ -94,13 +94,13 @@ private theorem setW_irreducible_of_map {K V : Type} [Field K] [AddCommGroup V] 
       rw [← hset, Submodule.mem_map] at hv
       obtain ⟨w, hw, rfl⟩ := hv
       have h1 : A⁻¹ ((A : V →ₗ[K] V) w) = w := LinearEquiv.symm_apply_apply A w
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, h1, hgfix w hw]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, h1, hgfix w hw]
       rfl
     have hxA : (A : V →ₗ[K] V) x ∈ X := hx
     have hres := hXinv _ hconj hfix _ hxA
     have heq : (A * g * A⁻¹) ((A : V →ₗ[K] V) x) = (A : V →ₗ[K] V) (g x) := by
       have h1 : A⁻¹ ((A : V →ₗ[K] V) x) = x := LinearEquiv.symm_apply_apply A x
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, h1]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, h1]
       rfl
     rw [heq] at hres
     exact hres

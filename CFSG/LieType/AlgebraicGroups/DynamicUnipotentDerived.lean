@@ -59,25 +59,23 @@ theorem evalPoint_constPolyPoint
   rw [h, AlgHom.mapValue_id, MonoidHom.id_apply]
 
 theorem point_comp_toLaurent (t : kˣ) :
-    (MultiplicativeGroup.point (R := k) t).comp
+    (TauCeti.laurentEval (R := k) t).comp
         (Polynomial.toLaurentAlg.restrictScalars k) =
       (Polynomial.aeval (t : k)).restrictScalars k := by
   apply Polynomial.algHom_ext
-  simp [MultiplicativeGroup.point, AlgHom.coe_restrictScalars']
+  simp [Polynomial.toLaurent_X, AlgHom.coe_restrictScalars']
 
 theorem map_genericUnit_point (t : kˣ) :
-    Units.map (MultiplicativeGroup.point (R := k) t).toMonoidHom
-        (MultiplicativeGroup.genericUnit k) = t := by
+    Units.map (TauCeti.laurentEval (R := k) t).toMonoidHom
+        (LaurentPolynomial.genericUnit k) = t := by
   apply Units.ext
-  rw [Units.coe_map, MultiplicativeGroup.genericUnit_val]
-  change (MultiplicativeGroup.point (R := k) t) (LaurentPolynomial.T 1) = (t : k)
-  rw [MultiplicativeGroup.point_T]
-  simp
+  rw [Units.coe_map, LaurentPolynomial.genericUnit_val]
+  exact TauCeti.laurentEval_T_one t
 
 theorem mapValue_point_ofPolyPoint
     (M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k) (t : kˣ)
     (F : WithConv (M →ₐ[k] Polynomial k)) :
-    AlgHom.mapValue (MultiplicativeGroup.point (R := k) t) (ofPolyPoint k F) =
+    AlgHom.mapValue (TauCeti.laurentEval (R := k) t) (ofPolyPoint k F) =
       evalPoint M (t : k) F := by
   rw [ofPolyPoint_apply, AlgHom.mapValue_apply, WithConv.ofConv_toConv, ← AlgHom.comp_assoc,
     ← AlgHom.mapValue_apply, point_comp_toLaurent, evalPoint]
@@ -85,9 +83,9 @@ theorem mapValue_point_ofPolyPoint
 theorem mapValue_point_conjugate
     (M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k)
     (l : M →ₐc[k] LaurentPolynomial k) (t : kˣ) (g : WithConv (M →ₐ[k] k)) :
-    AlgHom.mapValue (MultiplicativeGroup.point (R := k) t) (conjugate k l g) =
+    AlgHom.mapValue (TauCeti.laurentEval (R := k) t) (conjugate k l g) =
       pointsHom k l t * g * (pointsHom k l t)⁻¹ := by
-  have h : (MultiplicativeGroup.point (R := k) t).comp
+  have h : (TauCeti.laurentEval (R := k) t).comp
       (IsScalarTower.toAlgHom k k (LaurentPolynomial k)) = AlgHom.id k k := by
     apply AlgHom.ext
     intro a
@@ -168,7 +166,7 @@ theorem exists_derivedCoordinateMap_point_of_forall
     (M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k) {g : WithConv (M →ₐ[k] k)}
     (hg : ∀ x ∈ TauCeti.CommHopfAlgCat.derivedDefiningIdeal (R := k) M.obj, g.ofConv x = 0) :
     ∃ d : TauCeti.HopfAlgebra.points (R := k) (H := derivedCoordinate M) (CommAlgCat.of k k),
-      TauCeti.AlgHom.mapDomain (derivedCoordinateMap M) d = g := by
+      BialgHom.mapDomain (derivedCoordinateMap M) d = g := by
   let I := TauCeti.CommHopfAlgCat.derivedDefiningIdeal (R := k) M
   have hI : ∀ a : M, a ∈ I.toIdeal → g.ofConv a = 0 :=
     fun a ha => hg a (TauCeti.HopfIdeal.mem_toIdeal.mp ha)
@@ -176,9 +174,9 @@ theorem exists_derivedCoordinateMap_point_of_forall
   refine ⟨toConv f, ?_⟩
   apply WithConv.ofConv_injective
   ext x
-  rw [TauCeti.AlgHom.mapDomain_apply_apply]
+  rw [BialgHom.mapDomain_apply_apply]
   have hcomp := Ideal.Quotient.liftₐ_comp I.toIdeal g.ofConv hI
-  rw [TauCeti.CommHopfAlgCat.mkQuotient_apply]
+  rw [CommHopfAlgCat.mkQuotient_apply]
   exact AlgHom.congr_fun hcomp x
 
 theorem exists_derivedCoordinateMap_point_of_mem_unipotent
@@ -186,7 +184,7 @@ theorem exists_derivedCoordinateMap_point_of_mem_unipotent
     (l : M →ₐc[k] LaurentPolynomial k) {g : WithConv (M →ₐ[k] k)}
     (hg : g ∈ TauCeti.Cocharacter.unipotent k l) :
     ∃ d : TauCeti.HopfAlgebra.points (R := k) (H := derivedCoordinate M) (CommAlgCat.of k k),
-      TauCeti.AlgHom.mapDomain (derivedCoordinateMap M) d = g :=
+      BialgHom.mapDomain (derivedCoordinateMap M) d = g :=
   exists_derivedCoordinateMap_point_of_forall M
     (forall_derivedDefiningIdeal_apply_eq_zero_of_mem_unipotent M l hg)
 

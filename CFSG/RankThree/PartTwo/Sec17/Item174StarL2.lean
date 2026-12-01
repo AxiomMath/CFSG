@@ -345,7 +345,7 @@ theorem starCore_psl2 (hF : Nat.card F = p ^ f) (hp3 : p ≠ 3) :
       interval_cases hq : Nat.card F <;> first | rfl | norm_num at h16
     ·
       left
-      have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+      have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
       rw [eq_bot_of_isSimpleGroup e.isSimpleGroup hDI hD hID ht htI]
       exact Subgroup.commutator_bot_left _
     ·

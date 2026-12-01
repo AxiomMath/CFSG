@@ -29,10 +29,10 @@ variable {K : Type} [Field K] {d : ℕ} (N : (Fin d → K) →ₗ[K] (Fin d → 
     intro g hg x
     have h1 := hg (g⁻¹ x)
     have h2 : g (g⁻¹ x) = x := by
-      rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+      rw [← mul_apply_eq_comp, mul_inv_cancel]
       rfl
     have h3 : g⁻¹ (g (N (g⁻¹ x))) = N (g⁻¹ x) := by
-      rw [← LinearEquiv.mul_apply, inv_mul_cancel]
+      rw [← mul_apply_eq_comp, inv_mul_cancel]
       rfl
     rw [h2] at h1
     rw [← h3, h1]
@@ -53,7 +53,7 @@ theorem mem_nilCommutant {g : (Fin d → K) ≃ₗ[K] (Fin d → K)} : g ∈ nil
     apply Submodule.linearMap_qext
     apply LinearMap.ext
     intro z
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, Submodule.mkQ_apply, Module.End.mul_apply,
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, Submodule.mkQ_apply, mul_apply_eq_comp,
       kerQuotMap_mk', kerQuotMap_mk', kerQuotMap_mk']
     rfl
 

@@ -552,7 +552,7 @@ theorem perfect_eq_bot_cent_x (hF3 : Nat.card F = 3) {c : G} (hcJ : c ∈ symJ3 
   have hcomm : ∀ g ∈ Q', g * s = s * g := by
     intro g hg
     have hg' : D4.ι g ∈ Q := hg
-    have h1 := Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 (hQ hg')).2
+    have h1 := (Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 (hQ hg')).2).eq
     rw [← hsc, ← map_mul, ← map_mul] at h1
     exact D4.ι_injective h1
   have hle := perfect_le_pair_lin h2 (a := 0) (b := 1) (c := 2) (d := 3) (by decide) (by decide)

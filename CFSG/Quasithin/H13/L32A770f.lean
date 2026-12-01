@@ -107,11 +107,11 @@ theorem exists_sym70 (h : Hyp147 G T L V) (hMod : StmtL32NModule)
   have hγ1 : mIdx (F8.Uγ V (hz T V) (g : G)) (F8.Dγ V (fsuV1 T V) (hz T V) (g : G)) = 1 := by
     unfold mIdx
     rw [N.relIndex_Dγ h hF h2]
-    simp
+    simp [Nat.padicValNat_def]
   have hH1 : mIdx (conjClosure V (hz T V)) (F8.DH V (fsuV1 T V) (hz T V) (g : G)) = 1 := by
     unfold mIdx
     rw [N.relIndex_DH h hF h2]
-    simp
+    simp [Nat.padicValNat_def]
   have hUγ'' : conjClosure V (hz T V) = conjSub (y₀ : G) (F8.Uγ V (hz T V) (g : G)) := hUγ.symm
   have N' : Not1471 T L V (hz T V) δ δ' k₂ h₀ :=
     { setup := sk

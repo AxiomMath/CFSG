@@ -18,7 +18,7 @@ variable {F : Type} [Field F] [Finite F]
 theorem irreducible_X_sq_sub_C_neg_one (hq : Nat.card F % 4 = 3) :
     Irreducible (X ^ 2 - C (-1 : F)) := by
   have : Fintype F := Fintype.ofFinite F
-  apply X_pow_sub_C_irreducible_of_prime Nat.prime_two
+  apply irreducible_X_pow_sub_C_of_prime Nat.prime_two
   intro b hb
   have hsq : IsSquare (-1 : F) := ⟨b, by rw [← hb, sq]⟩
   rw [FiniteField.isSquare_neg_one_iff, ← Nat.card_eq_fintype_card] at hsq
@@ -33,7 +33,7 @@ theorem exists_nonsplit_element (hq : Nat.card F % 4 = 3) {m : ℕ}
   have : Fact (Irreducible f) := ⟨hfdef ▸ irreducible_X_sq_sub_C_neg_one hq⟩
   let K := AdjoinRoot f
   have hf : f ≠ 0 := hfdef ▸ X_pow_sub_C_ne_zero two_pos _
-  have hdeg : f.natDegree = 2 := hfdef ▸ natDegree_X_pow_sub_C
+  have hdeg : f.natDegree = 2 := hfdef ▸ natDegree_X_pow_sub_C (-1)
   let b : Module.Basis (Fin 2) F K := (AdjoinRoot.powerBasis hf).basis.reindex (finCongr hdeg)
   have hb : ∀ i : Fin 2, b i = AdjoinRoot.root f ^ (i : ℕ) := by
     intro i

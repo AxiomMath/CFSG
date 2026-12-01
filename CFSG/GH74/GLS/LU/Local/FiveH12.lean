@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma41aL3
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -21,7 +22,7 @@ theorem center_specialLinear_three_zmod_five_eq_bot : Subgroup.center SL(3, ZMod
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_one, ← hrA, map_one]
 
-theorem statedScalars_three_zmod_five_subgroupOf_eq_bot [Fact (Nat.Prime 5)] :
+theorem statedScalars_three_zmod_five_subgroupOf_eq_bot :
     (StatedScalars (Fin 3) (ZMod 5)).subgroupOf (StatedSL 3 (ZMod 5)) = ⊥ := by
   rw [← map_center_eq_statedScalars, center_specialLinear_three_zmod_five_eq_bot, Subgroup.map_bot]
 

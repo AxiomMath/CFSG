@@ -51,11 +51,11 @@ theorem padicValNat_two_card_statedProj {K : Type} [Field K] [Finite K] {a f : �
     apply hO
     rw [Nat.eq_zero_of_not_pos h0]
     exact dvd_zero 2
-  have hv := congrArg (padicValNat 2) h
-  rw [padicValNat.mul hpos.ne' hgpos.ne', padicValNat.mul (by positivity) hOpos.ne',
-    padicValNat.eq_zero_of_not_dvd hg, padicValNat.eq_zero_of_not_dvd hO, ← pow_mul,
-    padicValNat.prime_pow] at hv
-  simpa using hv
+  have hv := congrArg (multiplicity 2) h
+  rw [Nat.multiplicity_mul hpos.ne' hgpos.ne', Nat.multiplicity_mul (by positivity) hOpos.ne',
+    multiplicity_eq_zero_of_not_dvd hg, multiplicity_eq_zero_of_not_dvd hO, ← pow_mul,
+    Nat.multiplicity_prime_pow] at hv
+  simpa [Nat.padicValNat_def] using hv
 
 theorem exists_primitive_prime_dvd_card_statedProj {K : Type} [Field K] [Finite K] {a f : ℕ}
     (ha : 2 ≤ a) (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) (h6 : f * a ≠ 6) :

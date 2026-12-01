@@ -514,9 +514,10 @@ private theorem psi_false (hS : SchreierFor Blueprint.Catalog) (hQ : CFQPUJ6Thre
       mem_centralizer_singleton_iff.mp (mem_inf.mp (hJEle (mem_subgroupOf.mp hj))).1
     have hjb : Commute (j : X) c.b :=
       mem_centralizer_singleton_iff.mp (hJEb (mem_subgroupOf.mp hj))
-    have h1 : j * ⟨c.s.h.a * c.b, hLM c.ab_mem_Lay⟩ = ⟨c.s.h.a * c.b, hLM c.ab_mem_Lay⟩ * j :=
+    have h1 : Commute j (⟨c.s.h.a * c.b, hLM c.ab_mem_Lay⟩ : ↥M) :=
       Subtype.ext (hja.mul_right hjb)
-    rw [mem_centralizer_singleton_iff, hℓdef, ← map_mul, ← map_mul, h1]
+    rw [mem_centralizer_singleton_iff, hℓdef]
+    exact h1.map π
   have hTperf : Group.IsPerfect ↥T := by
     have := A10T.isPerfect_of_isPComponent hJEle hJEpc
     have : Group.IsPerfect ↥(JE.subgroupOf M) := Group.IsPerfect.ofSurjective

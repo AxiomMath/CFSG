@@ -41,9 +41,9 @@ theorem slMat_diag_eq_one_of_mem_hinf [Finite K] {t : ↥(StatedSL k K)}
     (ht : t ∈ Hinf (slQAlpha k K)) (j : Fin k) (hj : 2 ≤ (j : ℕ)) : slMat t j j = 1 := by
   let χ : ↥(slQAlpha k K) →* Kˣ := levi_char_B02 j hj
   have hker : CFSG.perfectResidual ↥(slQAlpha k K) ≤ χ.ker := by
-    refine le_trans (iInf_le (fun n : ℕ => derivedSeries ↥(slQAlpha k K) n) 1) ?_
-    rw [derivedSeries_one]
-    exact Abelianization.commutator_subset_ker χ
+    refine le_trans (iInf_le (fun n : ℕ => Subgroup.derivedSeries ↥(slQAlpha k K) n) 1) ?_
+    rw [Subgroup.derivedSeries_one]
+    exact Group.Abelianization.commutator_le_ker χ
   unfold Hinf CFSG.inSubgroup at ht
   obtain ⟨m, hm, rfl⟩ := Subgroup.mem_map.1 ht
   have hvm : (χ m : K) = 1 := by

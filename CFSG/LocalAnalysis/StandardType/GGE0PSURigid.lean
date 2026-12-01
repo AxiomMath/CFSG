@@ -1073,7 +1073,7 @@ private lemma mem_centralizer_of_fiber_constant {F : Type} [Field F] [Finite F] 
     rw [hval] at hh
     have hc := hh.conj R⁻¹
     convert hc using 1
-    all_goals group
+    group
   have hbcent := mem_centralizer_of_lift_commutes ψ (hlift b) hconj
   rwa [hJ'ψ] at hbcent
 

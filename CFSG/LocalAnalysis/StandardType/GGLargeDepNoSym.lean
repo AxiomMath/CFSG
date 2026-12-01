@@ -119,7 +119,7 @@ theorem ggLargeDep_noSym {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
             exact hv (r i) ⟨i, rfl⟩
           · simp
           · intro a b ha hb iha ihb
-            rw [LinearEquiv.mul_apply, ihb, iha]
+            rw [mul_apply_eq_comp, ihb, iha]
           · intro a ha iha
             apply a.injective
             exact (LinearEquiv.apply_symm_apply a v).trans iha.symm

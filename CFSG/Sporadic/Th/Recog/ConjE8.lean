@@ -127,7 +127,7 @@ private theorem card_centralizer_phi (C : ThCore G)
       refine Subgroup.mem_inf.mpr ⟨(C.ψ a).2, ?_⟩
       rw [Subgroup.mem_centralizer_singleton_iff]
       rw [phi_apply C a] at *
-      simpa only [map_mul, Subgroup.coe_mul] using
+      simpa only [map_mul, Subgroup.coe_mul, Commute, SemiconjBy] using
         congrArg (fun t : ↥Max3.M => (C.ψ t : G))
           (Subgroup.mem_centralizer_singleton_iff.mp ha)
     · intro hy
@@ -143,7 +143,7 @@ private theorem card_centralizer_phi (C : ThCore G)
       rw [Subgroup.mem_centralizer_singleton_iff] at hx
       apply C.ψ.injective
       apply Subtype.ext
-      simpa only [map_mul, Subgroup.coe_mul] using hx
+      simpa only [map_mul, Subgroup.coe_mul, Commute, SemiconjBy] using hx
   calc
     Nat.card ↥K = Nat.card (K.map (phi C)) :=
       (Subgroup.card_map_of_injective (K := K) (phi_injective C)).symm
@@ -574,7 +574,7 @@ theorem exists_conj_le_Q
     have hcGe : phi C c ∈ Subgroup.centralizer ({e} : Set G) := by
       rw [Subgroup.mem_centralizer_singleton_iff]
       rw [phi_apply C c]
-      simpa [e, map_mul] using
+      simpa [e, map_mul, Commute, SemiconjBy] using
         congrArg (fun t : ↥Max3.M => (C.ψ t : G)) hc
     have hcCg : phi C c ∈ Subgroup.centralizer ({C.z} : Set G) ⊓
         Subgroup.centralizer ({e} : Set G) :=
@@ -807,14 +807,14 @@ theorem exists_conj_le_Q
       refine Subgroup.mem_inf.mpr ⟨(C.ψ m₁).2, ?_⟩
       rw [Subgroup.mem_centralizer_singleton_iff]
       rw [phi_apply C m₁]
-      simpa [e, map_mul] using
+      simpa [e, map_mul, Commute, SemiconjBy] using
         congrArg (fun t : ↥Max3.M => (C.ψ t : G)) hm1e
     have hm2Cg : phi C m₂ ∈ Subgroup.centralizer ({C.z} : Set G) ⊓
         Subgroup.centralizer ({e} : Set G) := by
       refine Subgroup.mem_inf.mpr ⟨(C.ψ m₂).2, ?_⟩
       rw [Subgroup.mem_centralizer_singleton_iff]
       rw [phi_apply C m₂]
-      simpa [e, map_mul] using
+      simpa [e, map_mul, Commute, SemiconjBy] using
         congrArg (fun t : ↥Max3.M => (C.ψ t : G)) hm2e
     have hm1two' : ∃ t : ℕ, (phi C m₁) ^ 2 ^ t = 1 :=
       ⟨t1, by rw [← map_pow, hm1two, map_one]⟩

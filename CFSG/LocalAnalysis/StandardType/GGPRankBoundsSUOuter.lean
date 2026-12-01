@@ -13,7 +13,7 @@ open Matrix CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.LieType.BorelTits
 
 section Frob
 
-variable {K : Type} [Field K] [Finite K] [Fact (Nat.Prime 2)] [CharP K 2]
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
 @[expose] noncomputable def frobGL : GL (Fin 5) K →* GL (Fin 5) K :=
   Matrix.GeneralLinearGroup.map (unitaryInvolution K 2 1 : K →+* K)
@@ -70,7 +70,7 @@ theorem coe_frobSU (hK : Nat.card K = (2 ^ 1) ^ 2) (A : StatedSU 5 (2 ^ 1) K) :
     ((frobSU hK A : StatedSU 5 (2 ^ 1) K) : GL (Fin 5) K) = frobGL (A : GL (Fin 5) K) :=
   rfl
 
-omit [Fact (Nat.Prime 2)] [CharP K 2] in
+omit [CharP K 2] in
 theorem exists_omega_card_four (hK : Nat.card K = (2 ^ 1) ^ 2) :
     ∃ ω : K, ω ^ 3 = 1 ∧ ω ^ 2 ≠ ω := by
   classical
@@ -147,9 +147,9 @@ end Frob
 
 section Outer
 
-variable {K : Type} [Field K] [Finite K] [Fact (Nat.Prime 2)] [CharP K 2]
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-omit [Fact (Nat.Prime 2)] [CharP K 2] [Finite K] in
+omit [CharP K 2] [Finite K] in
 theorem eq_of_ne_one_of_card_two {Q : Type*} [Group Q] (h : Nat.card Q = 2) {x y : Q}
     (hx : x ≠ 1) (hy : y ≠ 1) : x = y := by
   obtain ⟨z, -, hz⟩ := (Nat.card_eq_two_iff' (1 : Q)).mp h

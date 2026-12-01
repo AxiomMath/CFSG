@@ -160,8 +160,7 @@ theorem slLongE_dSL (r : (fixedField σ)ˣ) :
       dSL (Units.map (fixedField σ).subtype.toMonoidHom r) :=
     Subtype.ext (by
       ext p q
-      simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-        Matrix.map_apply]
+      simp only [Matrix.SpecialLinearGroup.map_apply_coe]
       fin_cases p <;> fin_cases q <;> simp [dSL, Units.val_inv_eq_inv_val])
   have h : (restrictEquiv (rootOperatorFamily d4) cartan_two_zero).symm
       (dSL (Units.map (fixedField σ).subtype.toMonoidHom r)) =

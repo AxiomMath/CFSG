@@ -151,7 +151,8 @@ theorem AdmZ.conj {M : Type*} [Group M] {z : M} {F : Subgroup M} {c : M}
     AdmZ z (F.map (MulAut.conj c).toMonoidHom) := by
   have hcz : (MulAut.conj c) z = z := by
     rw [mem_centralizer_singleton_iff] at hc
-    simp [MulAut.conj_apply, hc]
+    have hc' : c * z * c⁻¹ = z := by rw [hc.eq]; simp
+    simpa [MulAut.conj_apply] using hc'
   have := AdmZ.map (MulAut.conj c) h
   rwa [hcz] at this
 
@@ -232,7 +233,9 @@ theorem uniq_internal_of_std (hstd : HSStdQ T₀ z₀)
   · rw [mem_centralizer_singleton_iff] at hc ⊢
     have := congrArg σ'.symm hc
     rw [map_mul, map_mul, ← hz] at this
-    simpa using this
+    simp only [MulEquiv.symm_apply_apply] at this
+    rw [commute_iff_eq]
+    exact this
   · apply Subgroup.map_injective (f := σ'.toMonoidHom) σ'.injective
     rw [map_conj_equiv]
     exact hceq

@@ -142,7 +142,7 @@ theorem exists_coord (hB : D321Base M Mp T L V t) (h3 : D321Three Mp L) :
   · rw [hΨ, hΨ, smul_mul']
     have hc : ∀ j, (fun i => (slm γ * X) i j) = slm γ *ᵥ (fun i => X i j) := fun j => by
       ext i
-      simp [mul_apply, mulVec, dotProduct]
+      simp [Matrix.mul_apply, mulVec, dotProduct]
     rw [hc 0, hc 1, hψe 0, hψe 1]
     rfl
   · apply le_antisymm

@@ -201,7 +201,7 @@ private theorem w183_l34_dual_fix_iff {Γ Q : Type} [Group Γ] [AddCommGroup Q]
     have hx := DFunLike.congr_fun h (ρ g x)
     simp only [LinearMap.dualMap_apply] at hx
     have h1 : (ρ g⁻¹) (ρ g x) = x := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     rw [h1] at hx
     exact hx.symm
   · intro h
@@ -210,7 +210,7 @@ private theorem w183_l34_dual_fix_iff {Γ Q : Type} [Group Γ] [AddCommGroup Q]
     have hx := DFunLike.congr_fun h (ρ g⁻¹ x)
     simp only [LinearMap.dualMap_apply] at hx
     have h1 : (ρ g) (ρ g⁻¹ x) = x := by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     rw [h1] at hx
     exact hx.symm
 

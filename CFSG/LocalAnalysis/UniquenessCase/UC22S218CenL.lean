@@ -102,7 +102,7 @@ theorem uc22s218_conj_mul_inv_mem_of_rhoK_eq_one {L : Subgroup G} (K : Subgroup 
   have h2 : (Subgroup.normalizerMonoidHom L m l)⁻¹ * l ∈ K := QuotientGroup.eq.1 h1
   have h3 : Subgroup.normalizerMonoidHom L m l * l⁻¹ ∈ K := by
     have h4 := K.inv_mem h2
-    have h5 := Subgroup.Normal.conj_mem inferInstance _ h4 l
+    have h5 := Subgroup.Normal.conj_mem (H := K) _ h4 l
     simpa using h5
   refine ⟨_, h3, ?_⟩
   simp

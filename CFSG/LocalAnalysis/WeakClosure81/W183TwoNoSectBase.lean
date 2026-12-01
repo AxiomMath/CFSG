@@ -98,7 +98,7 @@ theorem of_commute (hO : LieOrderFormulasInput) {Y : Type} [Group Y] [Finite Y]
 
 theorem of_commutator (hO : LieOrderFormulasInput) {Y : Type} [Group Y] [Finite Y]
     (h : NoPsp45Factor ↥(commutator Y)) : NoPsp45Factor Y :=
-  of_normal (commutator Y) h (of_commute hO fun a b => mul_comm (G := Abelianization Y) a b)
+  of_normal (commutator Y) h (of_commute hO fun a b => mul_comm (G := Group.Abelianization Y) a b)
 
 theorem of_index_two (hO : LieOrderFormulasInput) {Y : Type} [Group Y] [Finite Y]
     (A : Subgroup Y) (hidx : A.index = 2) (hA : NoPsp45Factor ↥A) : NoPsp45Factor Y := by

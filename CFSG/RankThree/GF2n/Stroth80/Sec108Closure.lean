@@ -529,8 +529,7 @@ theorem Sec108Data.exists_sylow_stronglyClosed (D : Sec108Data hc t Y)
   have hxH : x ∈ bar M Q (H0 M Z) := by
     have haH : a ∈ bar M Q (H0 M Z) :=
       HS6.bar_mono ((smith_1_12 D.sit).1 : Y ≤ H0 M Z) ha
-    have : (bar M Q (H0 M Z)).Normal := hc.normal_bar_H0
-    have hconj := Subgroup.Normal.conj_mem inferInstance a haH g⁻¹
+    have hconj := hc.normal_bar_H0.conj_mem a haH g⁻¹
     simpa [hx] using hconj
   have hxN : x ∈ Subgroup.normalizer (bar M Q Y : Set (Mbar M Q)) := hN (hSN hxS)
   obtain ⟨d, hdH, hdY, hdx⟩ := D.exists_lift_H0_normalizer_root hxH hxN

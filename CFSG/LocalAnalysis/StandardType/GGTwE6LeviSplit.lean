@@ -109,7 +109,7 @@ theorem exists_conj_mem_parabolic_sup_torus (K : Type) [Field K] [Finite K] (σ 
     have hs_symm : ∀ v, s.symm v =
         ((t₀⁻¹ : ModGL (TwTag K σ hσ) K) : Module.End K (RootModule (TwTag K σ hσ) K)) v := by
       intro v
-      rw [LinearEquiv.symm_apply_eq, hs_apply, ← Module.End.mul_apply, ← Units.val_mul,
+      rw [LinearEquiv.symm_apply_eq, hs_apply, ← mul_apply_eq_comp, ← Units.val_mul,
         mul_inv_cancel, Units.val_one, Module.End.one_eq_id, LinearMap.id_apply]
     have hs_eq : ∀ g : ModGL (TwTag K σ hσ) K, semilinearConjUnit s g = t₀ * g * t₀⁻¹ := by
       intro g
@@ -117,7 +117,7 @@ theorem exists_conj_mem_parabolic_sup_torus (K : Type) [Field K] [Finite K] (σ 
       apply LinearMap.ext
       intro v
       rw [coe_semilinearConjUnit, semilinearConj_apply, hs_symm, hs_apply, Units.val_mul,
-        Units.val_mul, Module.End.mul_apply, Module.End.mul_apply]
+        Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp]
     have hsC : ∀ g : ModGL (TwTag K σ hσ) K,
         semilinearConjUnit s g ∈
             (RootWeightDatum.fixed TwistTag.E6 σ hσ : RootWeightDatum K).group ↔
@@ -205,7 +205,7 @@ theorem levi_sup_torus_preserves {K : Type} [Field K] (σ : K ≃+* K)
     · exact Or.inr (inv_mem hy)
   | one => simpa using hx
   | mul y z _ _ hy hz =>
-    rw [Units.val_mul, Module.End.mul_apply]
+    rw [Units.val_mul, mul_apply_eq_comp]
     exact hy (hz hx)
 
 theorem graphFixedParabolicRadical_inf_levi_sup_torus (K : Type) [Field K] (σ : K ≃+* K)
@@ -233,7 +233,7 @@ theorem graphFixedParabolicRadical_inf_levi_sup_torus (K : Type) [Field K] (σ :
         parabolicFiltration TwistTag.E6.tag K (TwistTag.E6.orbitUnion J) (d + 1) :=
     Submodule.mem_inf.2 ⟨Submodule.sub_mem _ h1 hbV, h2⟩
   rw [parabolicGraded_inf_filtration_succ, Submodule.mem_bot, sub_eq_zero] at h3
-  rw [h3, Units.val_one, Module.End.one_apply]
+  rw [h3, Units.val_one, one_apply_eq_self]
 
 theorem exists_conj_le_levi_sup_torus (K : Type) [Field K] [Finite K] [CharP K 2] (σ : K ≃+* K)
     (J : Set (Fin TwistTag.E6.foldedTag.rank)) {A : Subgroup (ModGL TwistTag.E6.tag K)}
@@ -348,8 +348,8 @@ theorem baseChangeGL_commute_leviCochar {K L : Type} [Field K] [Field L] (ι : K
           (Subgroup.mem_inf.1 hg).1)
     · obtain ⟨b, -, rfl⟩ := (mem_twistedE6DiagGL_iff K σ).1 hg
       refine Subgroup.mem_comap.2 (Subgroup.mem_centralizer_singleton_iff.2 ?_)
-      rw [leviCochar_apply, baseChangeGL_rootDiagUnit, ← rootDiagUnit_mul, ← rootDiagUnit_mul,
-        mul_comm]
+      rw [commute_iff_eq, leviCochar_apply, baseChangeGL_rootDiagUnit, ← rootDiagUnit_mul,
+        ← rootDiagUnit_mul, mul_comm]
   exact Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_comap.1 (hle hm))
 
 theorem twistHom_leviCochar {L : Type} [Field L] (Fr : L →+* L) {q : ℕ}

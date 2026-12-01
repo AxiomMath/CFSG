@@ -187,13 +187,13 @@ private theorem stdN_three : stdN 3 = single 0 5 1 + single 1 4 1 + single 2 3 1
 private theorem nMat_dMat_two :
     nMat (dMat 2 : Matrix (Fin 3) (Fin 3) F) = 1 + single 0 3 1 + single 1 4 1 := by
   ext a b
-  fin_cases a <;> fin_cases b <;> simp [nMat, dMat, reindex_apply, one_apply]
+  fin_cases a <;> fin_cases b <;> simp [nMat, dMat, reindex_apply]
 
 private theorem nMat_dMat_three :
     nMat (dMat 3 : Matrix (Fin 3) (Fin 3) F) =
       1 + single 0 3 1 + single 1 4 1 + single 2 5 1 := by
   ext a b
-  fin_cases a <;> fin_cases b <;> simp [nMat, dMat, reindex_apply, one_apply]
+  fin_cases a <;> fin_cases b <;> simp [nMat, dMat, reindex_apply]
 
 private theorem toF_normalForm (φ : F4 ≃+* F) {k : ℕ} (hk : k = 1 ∨ k = 2 ∨ k = 3) :
     toF φ (1 + stdN k) = nMat (dMat k) := by

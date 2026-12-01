@@ -460,18 +460,18 @@ theorem eq_one_of_mem_center_of_twoGen {G : Type} [Group G] [Finite G] {p : ℕ}
     (hc : c ∈ Subgroup.center G) {e : ℕ} (hce : c ^ (p ^ e) = 1) : c = 1 := by
   classical
   have : Fact p.Prime := ⟨hp⟩
-  have hker : ((Abelianization.of : ↥(P : Subgroup G) →* Abelianization ↥(P : Subgroup G)).transfer).ker =
+  have hker : ((Group.Abelianization.of : ↥(P : Subgroup G) →* Group.Abelianization ↥(P : Subgroup G)).transfer).ker =
       ⊤ := by
     refine hgen _ fun g hg => ?_
     obtain ⟨k, hk⟩ := hg
     rw [MonoidHom.mem_ker]
-    set V := (Abelianization.of : ↥(P : Subgroup G) →* Abelianization ↥(P : Subgroup G)).transfer
+    set V := (Group.Abelianization.of : ↥(P : Subgroup G) →* Group.Abelianization ↥(P : Subgroup G)).transfer
     have h2 : V g ^ (2 ^ k) = 1 := by rw [← map_pow, hk, map_one]
     obtain ⟨h, hh⟩ := QuotientGroup.mk_surjective (V g)
     obtain ⟨n, hn⟩ := P.isPGroup h
     have hpn : V g ^ (p ^ n) = 1 := by
       rw [← hh]
-      change (Abelianization.of h) ^ (p ^ n) = 1
+      change (Group.Abelianization.of h) ^ (p ^ n) = 1
       rw [← map_pow, hn, map_one]
     have hcop : Nat.Coprime (2 ^ k) (p ^ n) :=
       Nat.Coprime.pow k n ((Nat.coprime_primes Nat.prime_two hp).2 (Ne.symm hp2))
@@ -481,11 +481,11 @@ theorem eq_one_of_mem_center_of_twoGen {G : Type} [Group G] [Finite G] {p : ℕ}
     intro k g₀ _
     rw [Subgroup.mem_center_iff.mp (pow_mem hc k) g₀⁻¹, inv_mul_cancel_right]
   have h1 := MonoidHom.transfer_eq_pow
-    (Abelianization.of : ↥(P : Subgroup G) →* Abelianization ↥(P : Subgroup G)) c key
-  have h2 : c ∈ ((Abelianization.of : ↥(P : Subgroup G) →* Abelianization ↥(P : Subgroup G)).transfer).ker := by
+    (Group.Abelianization.of : ↥(P : Subgroup G) →* Group.Abelianization ↥(P : Subgroup G)) c key
+  have h2 : c ∈ ((Group.Abelianization.of : ↥(P : Subgroup G) →* Group.Abelianization ↥(P : Subgroup G)).transfer).ker := by
     rw [hker]
     exact Subgroup.mem_top c
-  rw [MonoidHom.mem_ker, h1, ← MonoidHom.mem_ker, Abelianization.ker_of] at h2
+  rw [MonoidHom.mem_ker, h1, ← MonoidHom.mem_ker, Group.Abelianization.ker_of] at h2
   have hcomm : commutator ↥(P : Subgroup G) = ⊥ := by
     rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
     intro x _

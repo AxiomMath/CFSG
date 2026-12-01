@@ -365,7 +365,7 @@ private theorem r888s_step_generator
     rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hZc]
   have hYp : IsPGroup 3 Y := IsPGroup.of_card (n := 1) (by rw [hYc]; norm_num)
   have hYcyc : IsCyclic Y := isCyclic_of_card_dvd_prime (p := 3) (by rw [hYc])
-  obtain ⟨y, hyY⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top Y).mp hYcyc
+  obtain ⟨y, hyY⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq Y).mp hYcyc
   have hyYmem : y ∈ Y := hyY ▸ Subgroup.mem_zpowers y
   have hyP : y ∈ P := hY hyYmem
   obtain ⟨hPle, hCQ, hQC⟩ := r888s_step_P_decomp ctx

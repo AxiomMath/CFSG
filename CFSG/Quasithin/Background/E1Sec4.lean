@@ -130,7 +130,7 @@ theorem ten_four {T X Y K : Subgroup G} [X.Normal] [Y.Normal] (hT : IsSylowIn 2 
       obtain ⟨k, rfl⟩ := hφ q
       have hka : (k : G) * a' * (k : G)⁻¹ ∈ K ⊓ X :=
         ⟨K.mul_mem (K.mul_mem k.2 ha'.1) (K.inv_mem k.2),
-          Subgroup.Normal.conj_mem inferInstance a' ha'.2 k⟩
+          (inferInstance : X.Normal).conj_mem a' ha'.2 k⟩
       refine ⟨⟨π ((k : G) * a' * (k : G)⁻¹), Subgroup.mem_map_of_mem π hka⟩, ?_⟩
       apply Subtype.ext
       simp [ι, φ, map_mul, map_inv]

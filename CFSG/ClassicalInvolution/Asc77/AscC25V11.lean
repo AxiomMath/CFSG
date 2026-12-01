@@ -51,6 +51,7 @@ theorem false_of_mix_fusion (h : T7F2.Hyp25T p f Ω K K' W S R R' z t u₁ u₂ 
   set C : Subgroup G := Subgroup.centralizer ({z} : Set G) with hC
   have hmemC : ∀ g : G, g ∈ C ↔ g * z = z * g := fun g => by
     rw [hC, Subgroup.mem_centralizer_singleton_iff]
+    exact Iff.rfl
   have ht'z : t' * z = z * t' := t'_comm_z h
   have ht'C : t' ∈ C := (hmemC t').mpr ht'z
   have hSC : (S : Subgroup G) ≤ C := fun s hs => (hmemC s).mpr (h.hyp.hzS s hs)

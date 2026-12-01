@@ -246,7 +246,7 @@ theorem relIndex_cent_two {u g : G} (hn : ∀ s ∈ S, s * u * s⁻¹ = u ∨ s 
     (S ⊓ centralizer ({u} : Set G)).relIndex S = 2 := by
   have hT : ∀ x ∈ S, x ∈ S ⊓ centralizer ({u} : Set G) ↔ x * u * x⁻¹ = u := by
     intro x hx
-    rw [Subgroup.mem_inf, mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
+    rw [Subgroup.mem_inf, mem_centralizer_singleton_iff, commute_iff_eq, mul_inv_eq_iff_eq_mul]
     simp only [hx, true_and]
   have hzconj : ∀ x ∈ S, x * z * x⁻¹ = z := by
     intro x hx

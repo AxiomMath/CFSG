@@ -47,9 +47,11 @@ theorem card_of_isSylowTwoOf_top {X : Type} [Group X] [Finite X] {S₀ : Subgrou
     rw [h, mul_zero] at hidx
     exact (Nat.mul_ne_zero (pow_ne_zero a two_ne_zero) hm0) hidx.symm
   have h1 := congrArg (padicValNat 2) hidx
-  rw [padicValNat.mul (pow_ne_zero b two_ne_zero) hi0, padicValNat.mul (pow_ne_zero a two_ne_zero)
-    hm0, padicValNat.prime_pow, padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hodd,
-    padicValNat.eq_zero_of_not_dvd hm] at h1
+  simp only [Nat.padicValNat_def] at h1
+  rw [Nat.multiplicity_mul (pow_ne_zero b two_ne_zero) hi0,
+    Nat.multiplicity_mul (pow_ne_zero a two_ne_zero) hm0, Nat.multiplicity_prime_pow,
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hodd,
+    multiplicity_eq_zero_of_not_dvd hm] at h1
   rw [hb]
   simpa using h1
 

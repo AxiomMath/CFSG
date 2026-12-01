@@ -27,7 +27,7 @@ private theorem ggK1CCe_charP_two {K : Type} [Field K] [Finite K] {nf : ℕ}
   exact charP_of_card_eq_prime_pow (p := 2) (f := nf) (by rw [Fintype.card_eq_nat_card, hK])
 
 private theorem ggK1CCe_proj_injective {K : Type} [Field K] [Finite K] (r : ℕ)
-    [NeZero r] [Fact (Nat.Prime 2)] (hchar : CharP K 2) :
+    [NeZero r] (hchar : CharP K 2) :
     Function.Injective (proj r K) := by
   have : CharP K 2 := hchar
   exact (CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.proj_bijective_of_charTwo
@@ -88,7 +88,7 @@ private theorem ggK1CCe_scalarUnit_central {E M : Type} [Field E] [AddCommGroup 
   apply Units.ext
   ext v
   simp only [Units.val_mul, ggK1CCe_scalarUnit, Algebra.algebraMap_eq_smul_one',
-    LinearMap.smul_apply, Module.End.mul_apply, Module.End.one_apply, map_smul]
+    LinearMap.smul_apply, mul_apply_eq_comp, one_apply_eq_self, map_smul]
 
 private theorem ggK1CCe_scalarUnit_mem_unitary {E M : Type} [Field E] [AddCommGroup M]
     [Module E M] {σ : E →+* E} {B : M →ₛₗ[σ] M →ₗ[E] E}
@@ -98,7 +98,7 @@ private theorem ggK1CCe_scalarUnit_mem_unitary {E M : Type} [Field E] [AddCommGr
   rw [CFSG.LocalAnalysis.ComponentInitial.mem_sesqUnitaryGroup]
   intro v w
   simp only [ggK1CCe_scalarUnit, Algebra.algebraMap_eq_smul_one', LinearMap.smul_apply,
-    Module.End.one_apply]
+    one_apply_eq_self]
   rw [map_smulₛₗ, map_smulₛₗ]
   simp only [RingHom.id_apply, smul_eq_mul]
   rw [show σ (c:E) = (c:E)⁻¹ from eq_inv_of_mul_eq_one_left hc]

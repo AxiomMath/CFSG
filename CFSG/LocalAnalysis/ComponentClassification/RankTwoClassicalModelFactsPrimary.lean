@@ -188,8 +188,8 @@ theorem mem_perfectCore_of_transvection [CharP K 2] (hk : 2 ≤ k) (h4 : 4 ≤ N
     (by
       rintro _ ⟨c, hc, rfl⟩
       refine mem_inf.2 ⟨by rw [statedSL_eq_range_toGL]; exact ⟨c, rfl⟩, ?_⟩
-      rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-        mem_centralizer_singleton_iff.1 hc])
+      rw [mem_centralizer_singleton_iff]
+      exact (mem_centralizer_singleton_iff.1 hc).map SpecialLinearGroup.toGL)
     (stdT_mem_perfectCore hk h4)
   have h₁ := map_mem_perfectCore_of_le (MulAut.conj P⁻¹).toMonoidHom
     (K := StatedSL (2 + k) K ⊓ centralizer ({M} : Set (GL (Fin (2 + k)) K))) (by

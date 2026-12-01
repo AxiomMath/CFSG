@@ -96,7 +96,7 @@ theorem comap_eq_alternatingGroup {X : Type} [Group X] {N : Subgroup X}
       rw [commutator_def]
       exact Subgroup.commutator_mono le_top le_top hσ
     rw [Equiv.Perm.mem_alternatingGroup]
-    exact Abelianization.commutator_subset_ker Equiv.Perm.sign h1
+    exact Group.Abelianization.commutator_le_ker Equiv.Perm.sign h1
   refine Subgroup.eq_of_le_of_card_ge hle ?_
   have hA : Nat.card ↥A = 60 := by rw [← h60, ← hmap, Subgroup.card_map_of_injective hφ]
   rw [hA]

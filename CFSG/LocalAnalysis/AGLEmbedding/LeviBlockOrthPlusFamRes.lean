@@ -44,7 +44,7 @@ theorem smul_submodule_eq_of_mapsTo {V : Type} [AddCommGroup V] [Module K V] {h 
   · rintro _ ⟨x, hx, rfl⟩
     exact h1 x hx
   · change h (h⁻¹ x) = x
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+    rw [← mul_apply_eq_comp, mul_inv_cancel]
     rfl
 
 theorem plusResAut_smul_flag_two {D : Finset ℕ} (hD : ∀ d ∈ D, d ≤ r) {t : ℕ}

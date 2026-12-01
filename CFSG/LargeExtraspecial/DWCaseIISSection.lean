@@ -116,7 +116,7 @@ theorem exists_invariant_section (hq : q.polarBilin.Nondegenerate) (hU : ∀ u �
   have hδapp : ∀ g x, ((δ g x : U) : E) = ρE g (σ ((r g).symm x)) - σ x := fun g x => rfl
   have hsymm : ∀ g h (x : U), (r (g * h)).symm x = (r h).symm ((r g).symm x) := by
     intro g h x
-    rw [LinearEquiv.symm_apply_eq, map_mul, LinearEquiv.mul_apply, LinearEquiv.apply_symm_apply,
+    rw [LinearEquiv.symm_apply_eq, map_mul, mul_apply_eq_comp, LinearEquiv.apply_symm_apply,
       LinearEquiv.apply_symm_apply]
   have H : IsSpCocycle ω r δ :=
     { isometry := hrω
@@ -130,7 +130,7 @@ theorem exists_invariant_section (hq : q.polarBilin.Nondegenerate) (hU : ∀ u �
       cocycle := fun g h => by
         ext x
         rw [LinearMap.add_apply, Submodule.coe_add, hδapp, conjE_apply, hr, hδapp, hδapp,
-          hsymm, map_mul, LinearEquiv.mul_apply, map_sub]
+          hsymm, map_mul, mul_apply_eq_comp, map_sub]
         abel
       ker := fun g hg => by
         ext x

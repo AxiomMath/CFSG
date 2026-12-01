@@ -63,8 +63,8 @@ theorem five_point_stabilizer_card_cases_transfer
     hcase | hcase | hcase | hcase | hcase | hcase |
     hcase | hcase | hcase | hcase | hcase | hcase |
     hcase | hcase | hcase | hcase | hcase
-  all_goals try norm_num [hcase] at heven
-  all_goals try norm_num [hcase] at hneFive
+  all_goals norm_num [hcase] at heven
+  all_goals norm_num [hcase] at hneFive
   all_goals norm_num [hcase]
 
 end FiveTransitive.Degree25

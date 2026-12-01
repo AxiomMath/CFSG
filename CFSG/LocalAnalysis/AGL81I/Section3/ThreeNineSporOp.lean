@@ -431,7 +431,7 @@ private lemma exists_central_elem_of_normal_pGroup (h : SporOvergroupData L p d 
     intro q hq
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hcenter := Subgroup.mem_center_iff.mp hzCenter ⟨q, hq⟩
-    simpa [z] using congrArg (Q : Subgroup L).subtype hcenter
+    exact congrArg (Q : Subgroup L).subtype hcenter
   have hdvd : p ^ (Nat.card L).factorization p ∣ Nat.card (Subgroup.centralizer ({z} : Set L)) := by
     have hcardQ : Nat.card (Q : Subgroup L) = p ^ (Nat.card L).factorization p :=
       Sylow.card_eq_multiplicity Q

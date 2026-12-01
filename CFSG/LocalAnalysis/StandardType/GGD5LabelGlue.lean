@@ -328,7 +328,7 @@ private theorem lup10cg_card_closure :
           lup10cg_E k ∈ Submonoid.closure (Set.range lup10cg_s) := by
         intro n
         induction n using Nat.strong_induction_on with
-        | h n ih =>
+        | ind n ih =>
           intro k hk
           rcases Nat.eq_zero_or_pos n with h0 | hpos
           · have hk0 : k = 0 := Fin.ext (by omega)
@@ -398,7 +398,7 @@ theorem lup10c_card_automizer {G : Type} [Group G] {Bs : Subgroup G} {x y : G}
   have hFmul : ∀ ψ ψ' : MulAut ↥Bs, F (ψ * ψ') = F ψ * F ψ' := by
     intro ψ ψ'
     ext v
-    simp [F, LinearEquiv.mul_apply]
+    simp [F, mul_apply_eq_comp]
   let matHom : MulAut ↥Bs →* Matrix (Fin 5) (Fin 5) (ZMod 3) :=
     { toFun := fun ψ => LinearMap.toMatrix' (F ψ)
       map_one' := by rw [hF1, LinearMap.toMatrix'_one]

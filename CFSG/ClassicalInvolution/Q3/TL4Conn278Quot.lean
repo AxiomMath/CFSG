@@ -179,7 +179,7 @@ theorem TypeRFam.quot_omega4 (h : TypeRFam r Λ) (hN : Odd (Nat.card N)) :
       padicValNat 2 (Nat.card ↥(K ⊓ J)) ≤ 1 ∧
         (padicValNat 2 (Nat.card ↥(K ⊓ J)) = 1 → ⁅K, J⁆ ≤ oddCoreOf K ⊓ oddCoreOf J) := by
   rintro _ ⟨L, hL, rfl⟩ _ ⟨M, hM, rfl⟩ hne
-  try dsimp only at *
+  dsimp only at *
   obtain ⟨ν, hν, hdvd⟩ := exists_conj_pow_dvd_inf hN L M
   set M' : Subgroup G := conjSub ν M with hM'def
   have hM' : M' ∈ Λ := h.hyp.conjInvariant ν M hM
@@ -192,7 +192,8 @@ theorem TypeRFam.quot_omega4 (h : TypeRFam r Λ) (hN : Odd (Nat.card N)) :
   have hle : (Nat.card ↥(L.map (QuotientGroup.mk' N) ⊓ M.map (QuotientGroup.mk' N))).factorization
       2 ≤ (Nat.card ↥(L ⊓ M')).factorization 2 :=
     (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hpos).mp hdvd
-  rw [Nat.factorization_def _ Nat.prime_two, Nat.factorization_def _ Nat.prime_two] at hle
+  rw [Nat.factorization_def _ Nat.prime_two, Nat.factorization_def _ Nat.prime_two,
+    ← Nat.padicValNat_def, ← Nat.padicValNat_def] at hle
   refine ⟨hle.trans h1, fun hv => ?_⟩
   have hv' : padicValNat 2 (Nat.card ↥(L ⊓ M')) = 1 := le_antisymm h1 (hv ▸ hle)
   have hc := h2 hv'
@@ -205,12 +206,12 @@ theorem TypeRFam.quotFamily (h : TypeRFam r Λ) (hN : Odd (Nat.card N)) :
   hyp :=
     { conjInvariant := by
         rintro gb _ ⟨L, hL, rfl⟩
-        try dsimp only at *
+        dsimp only at *
         obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective N gb
         exact ⟨conjSub g L, h.hyp.conjInvariant g L hL, AscQuot.map_conjSub _ g L⟩
       omega1 := by
         rintro _ ⟨L, hL, rfl⟩
-        try dsimp only at *
+        dsimp only at *
         obtain ⟨⟨z, hz⟩, P, hP, hPnc⟩ := h.hyp.omega1 L hL
         refine ⟨⟨_, isUniqueInvolution_map_mk_of_odd (odd_natCard_inf hN L) hz⟩,
           P.map (QuotientGroup.mk' N), isSylow2In_map_mk hN hP, fun hc => hPnc ?_⟩
@@ -218,7 +219,7 @@ theorem TypeRFam.quotFamily (h : TypeRFam r Λ) (hN : Odd (Nat.card N)) :
         exact ⟨⟨fun a b => e.injective (by rw [map_mul, map_mul]; exact hc.is_comm.comm _ _)⟩⟩
       omega2 := by
         rintro _ ⟨L, hL, rfl⟩
-        try dsimp only at *
+        dsimp only at *
         left
         apply le_antisymm
         · rw [Subgroup.closure_le]
@@ -232,7 +233,7 @@ theorem TypeRFam.quotFamily (h : TypeRFam r Λ) (hN : Odd (Nat.card N)) :
           exact hx2.map _
       omega3 := by
         rintro _ ⟨K, hK, rfl⟩ _ ⟨J, hJ, rfl⟩ Pb Qb hPb hQb
-        try dsimp only at *
+        dsimp only at *
         obtain ⟨P, hP, -⟩ := IsSylow2In.exists_ge (P := K) (IsPGroup.of_bot (p := 2)) bot_le
         obtain ⟨Q, hQ, -⟩ := IsSylow2In.exists_ge (P := J) (IsPGroup.of_bot (p := 2)) bot_le
         rw [← natCard_sylow_map_eq hN hP hPb, ← natCard_sylow_map_eq hN hQ hQb]
@@ -240,7 +241,7 @@ theorem TypeRFam.quotFamily (h : TypeRFam r Λ) (hN : Odd (Nat.card N)) :
       omega4 := h.quot_omega4 hN
       omega5 := by
         rintro _ ⟨L, hL, rfl⟩ _ ⟨M, hM, rfl⟩ - zb hzb vb hvb - hv2 hvz
-        try dsimp only at *
+        dsimp only at *
         obtain ⟨z, hz⟩ := Sec6Gen.exists_uniqueInvolution h.hyp hL
         have hzz : QuotientGroup.mk' N z = zb :=
           (isUniqueInvolution_map_mk_of_odd (odd_natCard_inf hN L) hz).eq hzb
@@ -250,7 +251,7 @@ theorem TypeRFam.quotFamily (h : TypeRFam r Λ) (hN : Odd (Nat.card N)) :
   cls :=
     { subnormal := by
         rintro _ ⟨L, hL, rfl⟩
-        try dsimp only at *
+        dsimp only at *
         obtain ⟨z, hz⟩ := Sec6Gen.exists_uniqueInvolution h.hyp hL
         have hz' := isUniqueInvolution_map_mk_of_odd (odd_natCard_inf hN L) hz
         refine ⟨QuotientGroup.mk' N z, hz'.mem,
@@ -259,7 +260,8 @@ theorem TypeRFam.quotFamily (h : TypeRFam r Λ) (hN : Odd (Nat.card N)) :
             Subgroup.centralizer ({QuotientGroup.mk' N z} : Set (G ⧸ N)) := by
           rintro _ ⟨x, hx, rfl⟩
           have hxz := Subgroup.mem_centralizer_singleton_iff.mp (h.le_centralizer hL hz hx)
-          rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, hxz, map_mul]
+          rw [Subgroup.mem_centralizer_singleton_iff]
+          exact hxz.map _
         have hn : ((L.map (QuotientGroup.mk' N)).subgroupOf
             (Subgroup.centralizer ({QuotientGroup.mk' N z} : Set (G ⧸ N)))).Normal := by
           rw [Subgroup.normal_subgroupOf_iff_le_normalizer hle]
@@ -269,7 +271,7 @@ theorem TypeRFam.quotFamily (h : TypeRFam r Λ) (hN : Odd (Nat.card N)) :
         exact IsSubnormal.step hle hn (IsSubnormal.refl _)
       commOdd := by
         rintro _ ⟨L, hL, rfl⟩ u a b hu hu2 huu ha hb hau hbu
-        try dsimp only at *
+        dsimp only at *
         obtain ⟨P, hP, -⟩ := IsSylow2In.exists_ge (P := L) (IsPGroup.of_bot (p := 2)) bot_le
         obtain ⟨e⟩ := h.quat L hL P hP
         have : NeZero (2 ^ (r - 2)) := ⟨pow_ne_zero _ (by norm_num)⟩
@@ -277,11 +279,11 @@ theorem TypeRFam.quotFamily (h : TypeRFam r Λ) (hN : Odd (Nat.card N)) :
           ((sylowMapEquiv hN hP).symm.trans e) hu hu2 huu ha hb hau hbu }
   twoGroup := by
     rintro _ ⟨L, hL, rfl⟩
-    try dsimp only at *
+    dsimp only at *
     exact twoGroup_map hN (h.twoGroup L hL)
   quat := by
     rintro _ ⟨L, hL, rfl⟩ Pb' hPb'
-    try dsimp only at *
+    dsimp only at *
     obtain ⟨P, hP, -⟩ := IsSylow2In.exists_ge (P := L) (IsPGroup.of_bot (p := 2)) bot_le
     obtain ⟨e⟩ := h.quat L hL P hP
     obtain ⟨gb, -, hconj⟩ := Thompson.exists_conj_of_isSylow2In (isSylow2In_map_mk hN hP) hPb'
@@ -290,7 +292,7 @@ theorem TypeRFam.quotFamily (h : TypeRFam r Λ) (hN : Odd (Nat.card N)) :
       (MulAut.conj gb).injective).symm.trans (sylowMapEquiv hN hP).symm).trans e⟩
   tight := by
     rintro _ ⟨L, hL, rfl⟩ wb hwb gb hgb
-    try dsimp only at *
+    dsimp only at *
     obtain ⟨z, hz⟩ := Sec6Gen.exists_uniqueInvolution h.hyp hL
     have hzz : QuotientGroup.mk' N z = wb :=
       (isUniqueInvolution_map_mk_of_odd (odd_natCard_inf hN L) hz).eq hwb
@@ -299,7 +301,7 @@ theorem TypeRFam.quotFamily (h : TypeRFam r Λ) (hN : Odd (Nat.card N)) :
     exact h.mk_mem_normalizer hN hL hz hgb
   noTwins := by
     rintro _ ⟨L, hL, rfl⟩ _ ⟨⟨M, hM, rfl⟩, wb, hwbL, hwbM⟩
-    try dsimp only at *
+    dsimp only at *
     obtain ⟨z, hz⟩ := Sec6Gen.exists_uniqueInvolution h.hyp hL
     obtain ⟨y, hy⟩ := Sec6Gen.exists_uniqueInvolution h.hyp hM
     have e1 : QuotientGroup.mk' N z = wb :=

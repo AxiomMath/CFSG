@@ -49,7 +49,7 @@ theorem bform_inX_inX (x y : SpaceX) : bform (inX x) (inX y) = x ⬝ᵥ y := by
 theorem eq_zero_of_trace_mul_self {M : Matrix (Fin 24) (Fin 24) ℚ} (hM : Mᵀ = M)
     (h : trace (M * M) = 0) : M = 0 := by
   have hs : trace (M * M) = ∑ i, ∑ j, M i j ^ 2 := by
-    simp only [trace, diag, mul_apply, sq]
+    simp only [trace, diag, Matrix.mul_apply, sq]
     refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
     rw [← transpose_apply M i j, hM]
   rw [hs] at h

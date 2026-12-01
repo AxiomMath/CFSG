@@ -283,7 +283,7 @@ section Main
 theorem mem_centralizer_J {x t : CFSG.Sporadic.Th.J} :
     x ∈ Subgroup.centralizer ({t} : Set CFSG.Sporadic.Th.J) ↔
       (x : GL (Fin 248) (ZMod 2)) * t = t * x := by
-  rw [Subgroup.mem_centralizer_singleton_iff, Subtype.ext_iff, Subgroup.coe_mul,
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, Subtype.ext_iff, Subgroup.coe_mul,
     Subgroup.coe_mul]
 
 theorem isConj_J {x y c : CFSG.Sporadic.Th.J}

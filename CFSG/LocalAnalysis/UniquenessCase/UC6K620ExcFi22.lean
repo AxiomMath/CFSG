@@ -157,8 +157,8 @@ theorem not_isStronglyPEmbedded_three_of_fi22 {X : Type} [Group X] [Finite X]
   have hPcard : Nat.card P = 3 ^ 9 := by
     have h1 : Nat.card S = 3 ^ (Nat.card X).factorization 3 := S.card_eq_multiplicity
     have h2 : (Nat.card X).factorization 3 = 9 := by
-      rw [Nat.factorization_def _ Nat.prime_three, hX, padicValNat.mul (by norm_num) (by norm_num),
-        padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+      rw [Nat.factorization_def _ Nat.prime_three, hX, Nat.multiplicity_mul (by norm_num) (by norm_num),
+        Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
     rw [h2] at h1
     rw [← hSP]
     exact h1

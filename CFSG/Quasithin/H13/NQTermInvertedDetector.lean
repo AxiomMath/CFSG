@@ -195,7 +195,7 @@ theorem rank_two_exponent_prime_action_has_inverted_cyclic_detector {p : ℕ} (h
       have ht1 : t ≠ 1 := by
         rintro h
         obtain ⟨v, hv⟩ := hne
-        rw [h, map_one, map_one, Module.End.one_apply] at hv
+        rw [h, map_one, map_one, one_apply_eq_self] at hv
         exact hv rfl
       have htord : orderOf t = p :=
         orderOf_eq_prime (hexp t) ht1
@@ -260,7 +260,7 @@ theorem rank_two_exponent_prime_action_has_inverted_cyclic_detector {p : ℕ} (h
         exact hFx (mem_top u) a
       exact hle hg
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply] at hgK
-    exact hv (by rw [hgK, Module.End.one_apply])
+    exact hv (by rw [hgK, one_apply_eq_self])
   ·
     intro hcyc h3
     have : IsCyclic P := hcyc

@@ -39,7 +39,7 @@ private theorem exists_mem_sup_apply_eq {e f h : N} (he : Q e = 0) (hf : Q f = 0
   ⟨(eichler Q f h)⁻¹ * eichler Q e h,
     Subgroup.mul_mem _ (Subgroup.inv_mem _ (Subgroup.mem_sup_right (eichler_mem_rootGroup hfh)))
       (Subgroup.mem_sup_left (eichler_mem_rootGroup heh)),
-    by rw [LinearEquiv.mul_apply, eichler_apply_swap he hf hef heh hfh hh,
+    by rw [mul_apply_eq_comp, eichler_apply_swap he hf hef heh hfh hh,
       LinearEquiv.inv_apply_apply']⟩
 
 private theorem orbit_of_polar_f {e f h x : N} (he : Q e = 0) (hf : Q f = 0)
@@ -50,7 +50,7 @@ private theorem orbit_of_polar_f {e f h x : N} (he : Q e = 0) (hf : Q f = 0)
   obtain ⟨w, μ, hw, hμ, hwx⟩ := exists_eichler_apply_eq_smul hf he hfe hx hxf
   obtain ⟨g₀, hg₀, hg₀f⟩ := exists_mem_sup_apply_eq he hf hef heh hfh hh
   exact ⟨eichler Q f w * g₀, Subgroup.mul_mem _ (Subgroup.mem_sup_right
-    (eichler_mem_rootGroup hw)) hg₀, μ, hμ, by rw [LinearEquiv.mul_apply, hg₀f, hwx]⟩
+    (eichler_mem_rootGroup hw)) hg₀, μ, hμ, by rw [mul_apply_eq_comp, hg₀f, hwx]⟩
 
 private theorem orbit_of_perp (hnd : ∀ x : N, (∀ y, polar Q x y = 0) → x = 0)
     {e f h x : N} (he : Q e = 0) (hf : Q f = 0)
@@ -84,7 +84,7 @@ private theorem orbit_of_perp (hnd : ∀ x : N, (∀ y, polar Q x y = 0) → x =
   obtain ⟨g, hg, μ, hμ, hgf⟩ := orbit_of_polar_f he hf hef heh hfh hh hQx₁ hx₁f
   refine ⟨(eichler Q e w)⁻¹ * g, Subgroup.mul_mem _ (Subgroup.inv_mem _
     (Subgroup.mem_sup_left (eichler_mem_rootGroup hew))) hg, μ, hμ, ?_⟩
-  rw [LinearEquiv.mul_apply, hgf, map_smul, LinearEquiv.inv_apply_apply']
+  rw [mul_apply_eq_comp, hgf, map_smul, LinearEquiv.inv_apply_apply']
 
 private theorem exists_mem_sup_apply_eq_smul (hnd : ∀ x : N, (∀ y, polar Q x y = 0) → x = 0)
     {e f h x : N} (he : Q e = 0) (hf : Q f = 0)

@@ -168,23 +168,23 @@ theorem exists_eichler_pair_order91 {K V : Type*} [Field K] [Finite K] [CharP K 
     ring
   have hcube : m * m * m = algebraMap K (Module.End K V) t * m := by
     refine LinearMap.ext fun z => ?_
-    rw [Module.End.mul_apply, Module.End.mul_apply, Module.End.mul_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp,
       Module.algebraMap_end_apply]
     rw [hm (m (m z)), hmu (m z), hmu' (m z), hma (m z), hma z, hmu z, hmu' z, hm z, hτ, ← hκcp]
     linear_combination (norm := module) (κ ^ 2 * c * polar Q z a * p ^ 2) • h2V a
   have hxx : X₀ * X₀ = 1 := by
     refine LinearMap.ext fun z => ?_
     show x (x z) = z
-    rw [← LinearEquiv.mul_apply, hxdef, eichler_mul hκa hκa, h2V, eichler_zero_right]
+    rw [← mul_apply_eq_comp, hxdef, eichler_mul hκa hκa, h2V, eichler_zero_right]
     rfl
   have hyy : Y₀ * Y₀ = 1 := by
     refine LinearMap.ext fun z => ?_
     show y (y z) = z
-    rw [← LinearEquiv.mul_apply, hydef, eichler_mul ha ha, h2V, eichler_zero_right]
+    rw [← mul_apply_eq_comp, hydef, eichler_mul ha ha, h2V, eichler_zero_right]
     rfl
   have h2E : (2 : Module.End K V) = 0 := by
     refine LinearMap.ext fun z => ?_
-    rw [← one_add_one_eq_two, LinearMap.add_apply, Module.End.one_apply, h2V,
+    rw [← one_add_one_eq_two, LinearMap.add_apply, one_apply_eq_self, h2V,
       LinearMap.zero_apply]
   have hring := mul_sub_one_mul_eq_zero91 h2E hxx hyy (fun z => Algebra.commutes t z) hcube
   have hG : (X₀ * Y₀) ^ r = 1 := by
@@ -194,7 +194,7 @@ theorem exists_eichler_pair_order91 {K V : Type*} [Field K] [Finite K] [CharP K 
     exact sub_eq_zero.1 this
   have hfun : ⇑(x * y) = ⇑(X₀ * Y₀) := rfl
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.coe_pow, hfun, ← Module.End.coe_pow, hG]
+  rw [FunLike.coe_pow_eq_iterate, hfun, ← FunLike.coe_pow_eq_iterate, hG]
   rfl
 
 end HS9

@@ -107,7 +107,7 @@ theorem xA_comm_xAB [CharP F 2] (a b : F) : xA a * xAB b = xAB b * xA a := by
   rcases i with i | i <;> rcases j with j | j <;> fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fintype.sum_sum_type, single_apply, Matrix.one_apply,
       CharTwo.neg_eq]
-  all_goals ring
+  ring
 
 theorem spMat_prod (x c₀ c₁ c₂ : F) :
     spMat (xA x * xC c₀ * xAB c₁ * xB c₂) = blockMat (unitri x) !![c₀, c₁; c₁, c₂] := by

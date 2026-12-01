@@ -62,8 +62,8 @@ theorem map_centralizer_singleton_eq {N : Subgroup X} [N.Normal] (hN : Odd (Nat.
       Subgroup.centralizer {QuotientGroup.mk' N f} := by
   apply le_antisymm
   · rintro _ ⟨c, hc, rfl⟩
-    apply Subgroup.mem_centralizer_singleton_iff.mpr
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hc]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+      (Subgroup.mem_centralizer_singleton_iff.mp hc).eq]
   · intro q hq
     obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective N q
     obtain ⟨y', hy', hπ⟩ := exists_mem_centralizer_mk_eq hN hf

@@ -98,11 +98,11 @@ variable (B) in
 @[expose] def isoGL : Subgroup (GL (Fin d) K) where
   carrier := {g | ∀ v w, B (glin g v) (glin g w) = B v w}
   mul_mem' {g h} hg hh v w := by
-    rw [glin_mul, Module.End.mul_apply, Module.End.mul_apply, hg, hh]
+    rw [glin_mul, mul_apply_eq_comp, mul_apply_eq_comp, hg, hh]
   one_mem' v w := by rw [glin_one]; rfl
   inv_mem' {g} hg v w := by
     rw [← hg (glin g⁻¹ v) (glin g⁻¹ w)]
-    simp only [← Module.End.mul_apply, ← glin_mul, mul_inv_cancel, glin_one, Module.End.one_apply]
+    simp only [← mul_apply_eq_comp, ← glin_mul, mul_inv_cancel, glin_one, one_apply_eq_self]
 
 omit [Finite K] [CharP K 2] in
 theorem mem_isoGL {g : GL (Fin d) K} : g ∈ isoGL B ↔ ∀ v w, B (glin g v) (glin g w) = B v w :=

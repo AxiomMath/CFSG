@@ -1272,7 +1272,8 @@ omit [Finite G] in
 private theorem sup_inf_sup_eq_left_of_direct {A B C : Subgroup G}
     (hCnorm : C ≤ Subgroup.normalizer (A : Set G))
     (hdir : C ⊓ (A ⊔ B) = ⊥) : (A ⊔ C) ⊓ (A ⊔ B) = A := by
-  have h := Subgroup.inf_sup_assoc_of_le (H := C) (K := A ⊔ B) (N := A) hCnorm
+  have h := Subgroup.inf_sup_assoc_of_le (H := C) (K := A ⊔ B) (N := A)
+    (Subgroup.coe_mul_of_left_le_normalizer_right C A hCnorm)
     (le_sup_left : A ≤ A ⊔ B)
   have hdir' : (A ⊔ B) ⊓ C = ⊥ := by rw [inf_comm]; exact hdir
   rw [hdir', bot_sup_eq, sup_comm C A] at h

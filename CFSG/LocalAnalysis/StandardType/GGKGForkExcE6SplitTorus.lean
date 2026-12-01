@@ -120,7 +120,8 @@ theorem exists_pgroup_le_splitTorus
     have := Finite.one_lt_card (α := K)
     omega
   have hpa_dvd : p ^ a ∣ Nat.card K - 1 := by
-    rw [ha]; exact pow_padicValNat_dvd
+    rw [ha, Nat.padicValNat_def]
+    exact pow_multiplicity_dvd p (Nat.card K - 1)
   have hpa_ne : p ^ a ≠ 0 := pow_ne_zero _ hp.ne_zero
   have : NeZero (p ^ a) := ⟨hpa_ne⟩
   let V := rootsOfUnity (p ^ a) K

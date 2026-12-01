@@ -54,7 +54,7 @@ theorem finrank_fixModVSub_le (hCE : CentralExtInput.{u}) (X : Hyp10 S g t) :
         ((((S.ρ k)⁻¹ * l * S.ρ k : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w - w) =
         (l : S.Qt ≃ₗ[ZMod 2] S.Qt) (((S.ρ k : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w) -
           ((S.ρ k : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w := by
-      simp only [map_sub, Subgroup.coe_mul, LinearEquiv.mul_apply, apply_inv_apply_O]
+      simp only [map_sub, Subgroup.coe_mul, mul_apply_eq_comp, apply_inv_apply_O]
     rw [e] at h1
     exact h1
   have hinf : fixModVSub S g t (S.Lbar g) ⊓ fixModVSub S g t (S.Lbar ((k : G) * g)) ≤
@@ -150,7 +150,7 @@ theorem fix_Wt_of_fix (hCE : CentralExtInput.{u}) (X : Hyp10 S g t) {k : S.M}
       (mem_fixSpace.mpr ?_)
     have hyl : (y : S.Qt ≃ₗ[ZMod 2] S.Qt) ((l : S.Qt ≃ₗ[ZMod 2] S.Qt) q) =
         (l : S.Qt ≃ₗ[ZMod 2] S.Qt) ((y : S.Qt ≃ₗ[ZMod 2] S.Qt) q) := by
-      rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← Subgroup.coe_mul,
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← Subgroup.coe_mul,
         ← Subgroup.coe_mul, hyL l hl]
     rw [map_sub, hyl, hyP q hq]
   intro w hw

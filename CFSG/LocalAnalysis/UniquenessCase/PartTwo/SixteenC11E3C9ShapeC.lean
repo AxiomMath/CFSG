@@ -105,7 +105,8 @@ theorem s1611e3_shape_of_normal_solvable_quotient {P : Type} [Group P] [Finite P
     rcases hN'cases with hbot | hL1 | h1L | htop
     · exfalso
       have : Subsingleton ↥N' := by rw [hbot]; infer_instance
-      have : Subsingleton (↥N' ⧸ fN.ker) := inferInstance
+      have : Subsingleton (↥N' ⧸ fN.ker) :=
+        inferInstanceAs (Subsingleton (Quotient (QuotientGroup.leftRel fN.ker)))
       have : Subsingleton ↥Xbar := hXbarQuot.symm.injective.subsingleton
       exact hXbarnc (IsMulCommutative.of_comm (fun a b => Subsingleton.elim _ _))
     · left

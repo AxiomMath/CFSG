@@ -43,8 +43,8 @@ theorem pairRoots_subset (hdiv : D.divisible = ∅) {i j : Fin D.rank}
         exacts [hsi, hsj]
       refine ⟨fun h => ?_, hsk γ⟩
       have := hsk _ h
-      rwa [← Module.End.mul_apply, reflection_mul_self (D.isFiniteType.apply_self k),
-        Module.End.one_apply] at this
+      rwa [← mul_apply_eq_comp, reflection_mul_self (D.isFiniteType.apply_self k),
+        one_apply_eq_self] at this
     have hS : (Pi.single m' 1 : Fin D.rank → ℤ) ∈ S := by
       rcases hm' with rfl | rfl
       exacts [hi, hj]

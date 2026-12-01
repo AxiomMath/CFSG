@@ -42,8 +42,8 @@ theorem false_of_centralizer_component_quotient
   have hKmem : ∀ l ∈ Lx, (QuotientGroup.mk l : X ⧸ N) ∈ K := fun l hl => ⟨l, hl, rfl⟩
   have hLC : ∀ l ∈ Lx, (QuotientGroup.mk l : X ⧸ N) ∈ C := by
     intro l hl
-    rw [hC, Subgroup.mem_centralizer_singleton_iff, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
-      hLu l hl]
+    rw [hC, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← QuotientGroup.mk_mul,
+      ← QuotientGroup.mk_mul, hLu l hl]
   have hKC : K ≤ C := by
     rintro _ ⟨l, hl, rfl⟩
     exact hLC l hl

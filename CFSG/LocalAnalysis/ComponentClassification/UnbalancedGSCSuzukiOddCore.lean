@@ -185,12 +185,12 @@ theorem catalog_suzuki_almost_simple_odd_core_vanishing {X : Type} [Group X] [Fi
       (centralizer ({e z'} : Set (suzukiGroup a K))).map e.symm.toMonoidHom := by
     ext x
     rw [mem_subgroupOf, mem_centralizer_singleton_iff, mem_map_equiv, MulEquiv.symm_symm,
-      mem_centralizer_singleton_iff, ← map_mul, ← map_mul, e.injective.eq_iff]
+      mem_centralizer_singleton_iff]
     constructor
     · intro h
-      exact Subtype.ext h
+      exact (show Commute x z' from Subtype.ext h.eq).map e
     · intro h
-      exact congrArg Subtype.val h
+      exact (h.of_map e.injective).map (Subgroup.subtype F)
   let S' : Sylow 2 F := S.mapSurjective (f := e.symm.toMonoidHom) e.symm.surjective
   have hS' : (S' : Subgroup F) = (centralizer ({z} : Set X)).subgroupOf F := by
     change (S : Subgroup (suzukiGroup a K)).map e.symm.toMonoidHom = _

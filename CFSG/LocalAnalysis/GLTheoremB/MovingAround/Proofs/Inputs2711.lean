@@ -125,6 +125,7 @@ theorem exists_glaPComponent_of_ne_bot {Y : Subgroup X} (h : GLAPLayer p Y ≠ �
   push Not at hne
   exact h (sSup_eq_bot.2 fun J hJ => absurd hJ (hne J))
 
+omit [Finite X] in
 theorem glaPLayer_ne_bot_of_glaPComponent {Y J : Subgroup X} (hJ : GLAPComponent p Y J) :
     GLAPLayer p Y ≠ ⊥ := by
   intro h

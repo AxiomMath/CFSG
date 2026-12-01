@@ -158,7 +158,7 @@ theorem Std20.w_modular (d : Std20 p f K K' J S R R' W V z t) (c7 : Concl20_7 S 
   have hcyc : IsCyclic ↥(K ⊓ W) := by
     obtain ⟨-, -, -, hc, -⟩ := hKWU
     exact hc
-  obtain ⟨u, hu⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top (K ⊓ W)).mp hcyc
+  obtain ⟨u, hu⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq (K ⊓ W)).mp hcyc
   have hcR : Nat.card R = 2 * Nat.card ↥(K ⊓ W) :=
     Sec7.natCard_eq_two_mul_of_mem_USet d.branch.odd d.hyp hKWU d.late_mem_K d.hR
   have hcRu : Nat.card R = 2 * Nat.card (Subgroup.zpowers u) := by rw [hu]; exact hcR

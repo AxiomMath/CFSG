@@ -94,7 +94,9 @@ theorem pCore_two_eq_pPrimeCore_three_of_isL34Type
     have := hsub
     have hcard1 : Nat.card ((K ⧸ CFSG.pPrimeCore 3 K) ⧸
         Subgroup.center (K ⧸ CFSG.pPrimeCore 3 K)) = 1 :=
-      Nat.card_eq_one_iff_unique.mpr ⟨inferInstance, ⟨1⟩⟩
+      Nat.card_eq_one_iff_unique.mpr
+        ⟨Quotient.instSubsingletonQuotient (QuotientGroup.leftRel
+          (Subgroup.center (K ⧸ CFSG.pPrimeCore 3 K))), ⟨1⟩⟩
     have h20160 : Nat.card ((K ⧸ CFSG.pPrimeCore 3 K) ⧸
         Subgroup.center (K ⧸ CFSG.pPrimeCore 3 K)) = 20160 := by
       rw [Nat.card_congr e.toEquiv, CFSG.PGLModel.card_projSL_three_four]

@@ -39,7 +39,7 @@ theorem j3TwoN_dist : allDistinctN 6156 13 (twoProdsN 6156 13 (twoTablesN 6156 1
 theorem j3TwoN_ok : twoOKN 6156 13 gs [1] [2] [1, 6, 8] [6, 3, 8] [4] [-8, -8] = true := by
   unfold twoOKN
   rw [j3TwoN_gs, j3TwoN_ts, j3TwoN_rels, j3TwoN_ne, j3TwoN_len, j3TwoN_dist]
-  all_goals rfl
+  rfl
 
 theorem j3CenN_ok : centralOKN 6156 13 gs [1] = true := by
   quickRfl

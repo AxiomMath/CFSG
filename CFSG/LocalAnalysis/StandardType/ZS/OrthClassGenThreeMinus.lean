@@ -211,14 +211,14 @@ private lemma ocg_refl1_f {Q : QuadraticForm (ZMod p) U} (D : OcgData Q) :
 open CFSG.ClassicalGroups.Orthogonal QuadraticMap in
 private lemma ocg_rho_e {Q : QuadraticForm (ZMod p) U} (D : OcgData Q) :
     ocgRho D D.P.e = ocgMu D • D.P.e := by
-  rw [ocgRho, LinearEquiv.mul_apply, ocg_refl2_e, map_smul, ocg_refl1_f, smul_smul]
+  rw [ocgRho, mul_apply_eq_comp, ocg_refl2_e, map_smul, ocg_refl1_f, smul_smul]
   congr 1
   field_simp [D.hc, D.hlam, D.hx0, ocg_mu_ne_zero D]
 
 open CFSG.ClassicalGroups.Orthogonal QuadraticMap in
 private lemma ocg_rho_f {Q : QuadraticForm (ZMod p) U} (D : OcgData Q) :
     ocgRho D D.P.f = (ocgMu D)⁻¹ • D.P.f := by
-  rw [ocgRho, LinearEquiv.mul_apply, ocg_refl2_f, map_smul, ocg_refl1_e, smul_smul]
+  rw [ocgRho, mul_apply_eq_comp, ocg_refl2_f, map_smul, ocg_refl1_e, smul_smul]
   congr 1
   field_simp [D.hc, D.hlam, D.hx0, ocg_mu_ne_zero D]
 
@@ -232,7 +232,7 @@ private lemma ocg_rho_x {Q : QuadraticForm (ZMod p) U} (D : OcgData Q) :
   have h2 : polar Q (ocgA1 D) D.x = 0 := by
     rw [ocgA1]
     simp only [polar_add_left, polar_smul_left_eq, hx.1, hx.2, mul_zero, add_zero]
-  rw [ocgRho, LinearEquiv.mul_apply, reflect_apply_of_polar_eq_zero h1,
+  rw [ocgRho, mul_apply_eq_comp, reflect_apply_of_polar_eq_zero h1,
     reflect_apply_of_polar_eq_zero h2]
 
 open CFSG.ClassicalGroups.Orthogonal QuadraticMap in
@@ -245,7 +245,7 @@ private lemma ocg_rho_perp {Q : QuadraticForm (ZMod p) U} (D : OcgData Q) {w : U
   have h2 : polar Q (ocgA1 D) w = 0 := by
     rw [ocgA1]
     simp only [polar_add_left, polar_smul_left_eq, hw'.1, hw'.2, mul_zero, add_zero]
-  rw [ocgRho, LinearEquiv.mul_apply, reflect_apply_of_polar_eq_zero h1,
+  rw [ocgRho, mul_apply_eq_comp, reflect_apply_of_polar_eq_zero h1,
     reflect_apply_of_polar_eq_zero h2]
 
 open CFSG.ClassicalGroups.Orthogonal QuadraticMap in
@@ -314,7 +314,7 @@ private lemma ocg_polar_refl3 {Q : QuadraticForm (ZMod p) U} (D : OcgData Q) (z 
     polar Q D.x (reflect Q (ocgA3 D) z) = polar Q (reflect Q (ocgA3 D) D.x) z := by
   have hO := reflect_mem_orthogonalGroup Q (ocgA3 D)
   have h33 : reflect Q (ocgA3 D) (reflect Q (ocgA3 D) z) = z := by
-    rw [← LinearEquiv.mul_apply, reflect_mul_self]
+    rw [← mul_apply_eq_comp, reflect_mul_self]
     rfl
   have h := polar_map_of_mem hO D.x (reflect Q (ocgA3 D) z)
   rw [h33] at h
@@ -338,7 +338,7 @@ private lemma ocg_g_f {Q : QuadraticForm (ZMod p) U} (D : OcgData Q) :
     ocgG D D.P.f = ((1 - ocgMu D) / D.c) • D.P.e := by
   have hmu : 1 - ocgMu D ≠ 0 := sub_ne_zero.mpr (Ne.symm (ocg_mu_ne_one D))
   have hQ3 : Q (ocgA3 D) = D.c := ocg_Q_a3 D
-  rw [ocgG, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [ocgG, mul_apply_eq_comp, mul_apply_eq_comp,
     reflect_apply (by rw [hQ3]; exact D.hc), ocg_a3_rho_refl3_f, hQ3, ocg_rho_refl3_f, ocgA3]
   match_scalars <;> field_simp [hmu, D.hc, D.hlam, D.hx0, ocg_mu_ne_zero D] <;> ring
 
@@ -359,7 +359,7 @@ private lemma ocg_u_e {Q : QuadraticForm (ZMod p) U} (D : OcgData Q) :
     ocgU D D.P.e = D.P.e := by
   rw [ocgU]
   have hmu : 1 - ocgMu D ≠ 0 := sub_ne_zero.mpr (Ne.symm (ocg_mu_ne_one D))
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [ocg_g_inv_e]
   simp only [map_smul]
   rw [ocg_rho_f]
@@ -429,7 +429,7 @@ private lemma ocg_a3_rho_refl3_e {Q : QuadraticForm (ZMod p) U} (D : OcgData Q) 
 open CFSG.ClassicalGroups.Orthogonal QuadraticMap in
 private lemma ocg_B_x_ge {Q : QuadraticForm (ZMod p) U} (D : OcgData Q) :
     polar Q D.x (ocgG D D.P.e) = 2 * ocgGamma D * Q D.x * (ocgMu D + 1) / ocgMu D := by
-  rw [ocgG, LinearEquiv.mul_apply, LinearEquiv.mul_apply, ocg_polar_refl3, ocg_refl3_x_val,
+  rw [ocgG, mul_apply_eq_comp, mul_apply_eq_comp, ocg_polar_refl3, ocg_refl3_x_val,
     sub_eq_add_neg, polar_add_left, polar_neg_left, polar_smul_left_eq, ocg_x_rho_refl3_e,
     ocg_a3_rho_refl3_e]
   have hmu : 1 - ocgMu D ≠ 0 := sub_ne_zero.mpr (Ne.symm (ocg_mu_ne_one D))
@@ -463,10 +463,10 @@ private lemma ocg_u_ne_one {Q : QuadraticForm (ZMod p) U} (D : OcgData Q) :
     exact h
   have hL : polar Q D.x ((ocgG D * ocgRho D) D.P.e) =
       ocgMu D * polar Q D.x (ocgG D D.P.e) := by
-    rw [LinearEquiv.mul_apply, ocg_rho_e, map_smul, polar_smul_right_eq]
+    rw [mul_apply_eq_comp, ocg_rho_e, map_smul, polar_smul_right_eq]
   have h2 : polar Q D.x (((ocgRho D).symm * ocgG D) D.P.e) =
       polar Q D.x (ocgG D D.P.e) := by
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     have h := polar_map_of_mem (ocg_rho_isom D) D.x ((ocgRho D).symm (ocgG D D.P.e))
     rw [LinearEquiv.apply_symm_apply, ocg_rho_x] at h
     exact h.symm
@@ -507,7 +507,7 @@ private lemma ocg_u_sub {Q : QuadraticForm (ZMod p) U} (D : OcgData Q) {y : U}
   set w : U := D.P.proj ((ocgG D).symm y) with hw
   have hwperp : w ∈ D.P.perp := D.P.proj_mem_perp _
   have huy : ocgU D y = (s * ((1 - ocgMu D) / D.c)) • D.P.e + ocgRho D (ocgG D w) := by
-    rw [ocgU, LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hdec]
+    rw [ocgU, mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp, hdec]
     simp only [map_add, map_smul]
     rw [ocg_rho_f, ocg_rho_perp D hwperp]
     simp only [map_smul]
@@ -605,10 +605,11 @@ private lemma ocg_five_two_ne_zero : (2 : ZMod 5) ≠ 0 := by decide +kernel
 
 private lemma ocg_sixteen : (2 : ZMod 5) ^ 2 * 4 = 1 := by decide +kernel
 
+local instance ocgFactPrimeFive : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
+
 open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.OmSeven in
 open CFSG.ClassicalGroups.Orthogonal QuadraticMap in
 private lemma ocg_order_aniso_four {V : Type} [AddCommGroup V] [Module (ZMod 5) V]
-    [Fact (Nat.Prime 5)]
     {Q : QuadraticForm (ZMod 5) V} {c : ZMod 5} {a b : V} (ha : Q a = c) (hb : Q b = c)
     (hc : c ≠ 0) {α : ZMod 5} (hB : polar Q a b = 2 * c * α) (h4 : α ^ 2 = 4) :
     orderOf (reflect Q a * reflect Q b) ≤ 3 := by

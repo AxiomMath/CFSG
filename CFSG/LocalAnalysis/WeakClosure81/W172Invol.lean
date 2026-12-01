@@ -163,13 +163,13 @@ theorem w172_comm_or_odd (h : W172InvSys L D Vd) {e f : LGL 2 W} (he : e ∈ D) 
     have hz_fix_e : ∀ v ∈ Vd e, ((e * f) ^ k) v = v := by
       intro v hv
       have h3 : (e * (e * (e * f) ^ k)) v = v := by
-        rw [LinearEquiv.mul_apply, hq_fixes_e v hv, h.fix e he v hv]
+        rw [mul_apply_eq_comp, hq_fixes_e v hv, h.fix e he v hv]
       rwa [show e * (e * (e * f) ^ k) = (e * f) ^ k by
         rw [← mul_assoc, h.sq e he, one_mul]] at h3
     have hz_fix_f : ∀ v ∈ Vd f, ((e * f) ^ k) v = v := by
       intro v hv
       have h3 : (f * (f * (e * f) ^ k)) v = v := by
-        rw [LinearEquiv.mul_apply, hr_fixes_f v hv, h.fix f hf v hv]
+        rw [mul_apply_eq_comp, hr_fixes_f v hv, h.fix f hf v hv]
       rwa [show f * (f * (e * f) ^ k) = (e * f) ^ k by
         rw [← mul_assoc, h.sq f hf, one_mul]] at h3
     have hfixVf : ∀ w ∈ Vd f, e w = w := by
@@ -179,7 +179,7 @@ theorem w172_comm_or_odd (h : W172InvSys L D Vd) {e f : LGL 2 W} (he : e ∈ D) 
           rw [show e * (e * (e * f) ^ k) = (e * f) ^ k by
             rw [← mul_assoc, h.sq e he, one_mul]]
           exact hz_fix_f w hw
-        rwa [LinearEquiv.mul_apply] at h3
+        rwa [mul_apply_eq_comp] at h3
       have h2 : e ((e * (e * f) ^ k) w - w) = (e * (e * f) ^ k) w - w :=
         he_fixes_q _ (h.comm_le (e * (e * f) ^ k) hq w)
       have hms : e (w - (e * (e * f) ^ k) w) = e w - e ((e * (e * f) ^ k) w) :=

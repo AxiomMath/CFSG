@@ -296,8 +296,8 @@ theorem profile4_t220 (hs : 1 ≤ s) :
   all_goals simp only [t220_uv_eq, t220_t_eq, t220_u_eq, t220_ρ_eq]
   · refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
     first
-    | (apply odd_of_cast_two; simp [Type220.uvM, Type220.uvA, Type220.tM, Type220.ρM,
-        ofCols_apply, hi, hF]; try decide)
+    | (apply odd_of_cast_two; simp +decide [Type220.uvM, Type220.uvA, Type220.tM, Type220.ρM,
+        ofCols_apply, hi, hF])
     | (apply even_of_cast_two; simp [Type220.uvM, Type220.uvA, Type220.tM, Type220.ρM,
         ofCols_apply, hi, hF]; decide)
   · refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>

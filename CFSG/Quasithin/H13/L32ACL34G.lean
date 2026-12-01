@@ -16,7 +16,7 @@ variable {k : Type} [Field k]
 theorem map_apply (σ : k ≃+* k) (g : SpecialLinearGroup (Fin 3) k) (i j : Fin 3) :
     ((SpecialLinearGroup.map σ.toRingHom g : SpecialLinearGroup (Fin 3) k) :
       Matrix (Fin 3) (Fin 3) k) i j = σ ((g : Matrix (Fin 3) (Fin 3) k) i j) := by
-  rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   rfl
 
 theorem map_mem_upperTriangular (σ : k ≃+* k) {g : SpecialLinearGroup (Fin 3) k}

@@ -117,13 +117,13 @@ private theorem false_of_aniso_plane (hQ : (polarBilin Q).Nondegenerate)
     exact P.sub_mem hz (P.smul_mem _ hyP)
   have hPres : ∀ u ∈ P, k u ∈ P := by
     intro u hu
-    rw [hkdef, LinearEquiv.mul_apply]
+    rw [hkdef, mul_apply_eq_comp]
     exact hxPres _ (hyPres u hu)
   have hPperp : ∀ w ∈ polarPerp Q P, k w = w := by
     intro w hw
     have hx0 : polar Q x w = 0 := mem_polarPerp_iff.1 hw x hxP
     have hy0 : polar Q y w = 0 := mem_polarPerp_iff.1 hw y hyP
-    rw [hkdef, LinearEquiv.mul_apply, reflect_apply_of_polar_eq_zero hy0,
+    rw [hkdef, mul_apply_eq_comp, reflect_apply_of_polar_eq_zero hy0,
       reflect_apply_of_polar_eq_zero hx0]
   have hcomm : ∀ b ∈ E, k * (b : V ≃ₗ[F] V) = (b : V ≃ₗ[F] V) * k := by
     intro b hb
@@ -223,7 +223,7 @@ theorem exists_planeFrame_of_selfCentralizing (hQ : (QuadraticMap.polarBilin Q).
     have hbu : (b : V ≃ₗ[F] V) u ∈ U j := hU.maps_to b hb j u hu
     have hbw : (b : V ≃ₗ[F] V) w ∈ polarPerp Q (U j) :=
       apply_mem_polarPerp (Bb := E) (fun c hc y hy => hU.maps_to c hc j y hy) hb hw
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, map_add, map_add, map_add,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, map_add, map_add, map_add,
       hrfun_apply j ⟨u, hu⟩, hrfun_apply j ⟨(b : V ≃ₗ[F] V) u, hbu⟩,
       hrfun_fix j hw, hrfun_fix j hbw]
     have hcommg : (g j : V ≃ₗ[F] V) * (b : V ≃ₗ[F] V) =
@@ -233,7 +233,7 @@ theorem exists_planeFrame_of_selfCentralizing (hQ : (QuadraticMap.polarBilin Q).
     have hgu : (g j : V ≃ₗ[F] V) ((b : V ≃ₗ[F] V) u) =
         (b : V ≃ₗ[F] V) ((g j : V ≃ₗ[F] V) u) := by
       have := congrFun (congrArg (fun z : V ≃ₗ[F] V => (z : V → V)) hcommg) u
-      simpa [LinearEquiv.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     rw [hgu, map_add]
   have hrjE : ∀ j, rj j ∈ E := by
     intro j

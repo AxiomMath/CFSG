@@ -218,7 +218,7 @@ theorem nonempty_centralizer_mulEquiv_statedSU {K : Type} [Field K] [Finite K] {
       rw [hAL]
       apply Subtype.ext
       ext i j
-      simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+      simp only [Matrix.SpecialLinearGroup.map_apply_coe, 
         Matrix.map_apply]
       exact congrFun (congrArg DFunLike.coe hσK) _
     have h1 := congrArg (Matrix.SpecialLinearGroup.map (σ : L →+* L)) hQt

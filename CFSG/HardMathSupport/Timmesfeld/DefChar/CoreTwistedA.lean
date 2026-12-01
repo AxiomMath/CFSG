@@ -1505,7 +1505,7 @@ theorem gLAPPrimeCoreOf_eq_bot_of_framework' (hZ : Subgroup.center G = ⊥) {p :
   have hmemX : ∀ q, q * g = g * q → (MulAut.conj q : MulAut G) ∈ X := by
     intro q hq
     refine ⟨hH ⟨q, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    rw [hx, ← map_mul, ← map_mul, hq]
+    rw [hx, Commute, SemiconjBy, ← map_mul, ← map_mul, hq]
   have hcop : ∀ d ∈ GLAPPrimeCoreOf p X, (orderOf d).Coprime p := fun d hd =>
     CFSG.HardMathSupport.Timmesfeld.Proving.orderOf_coprime_of_mem_GLAPPrimeCoreOf hp hd
   have stageA : ∀ s : G, (MulAut.conj s : MulAut G) ∈ GLAPPrimeCoreOf p X →
@@ -1516,7 +1516,7 @@ theorem gLAPPrimeCoreOf_eq_bot_of_framework' (hZ : Subgroup.center G = ⊥) {p :
       rw [← hy]; exact y.2
     have hsg : s * g = g * s := by
       have h := (Subgroup.mem_centralizer_singleton_iff.1 hsX.2)
-      rw [hx, ← map_mul, ← map_mul] at h
+      rw [hx, Commute, SemiconjBy, ← map_mul, ← map_mul] at h
       exact hinj h
     have hfix : ∀ q ∈ Gen, s * q = q * s := by
       intro q hq

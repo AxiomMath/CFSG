@@ -58,11 +58,9 @@ theorem untwistedBridgeEven_G2 :
     (ValidLieTypeIndex.fixedField ⟨_, hv⟩) hperf (ValidLieTypeIndex.Closure ⟨_, hv⟩) _ hFr
   let ψ : (UnimodularExceptionalIndex.g2 q hq3).AmbientGroup ≃*
       ↥(adjointGroup .G2 (ValidLieTypeIndex.Closure ⟨_, hv⟩)) := geckGroupEquiv_G2_two q hv hp2
-  have hψ : (ψ : (UnimodularExceptionalIndex.g2 q hq3).AmbientGroup →*
-      ↥(adjointGroup .G2 (ValidLieTypeIndex.Closure ⟨_, hv⟩))).comp
+  have hψ : ψ.toMonoidHom.comp
       (UnimodularExceptionalIndex.g2 q hq3).steinberg =
-        F.toMonoidHom.comp (ψ : (UnimodularExceptionalIndex.g2 q hq3).AmbientGroup →*
-          ↥(adjointGroup .G2 (ValidLieTypeIndex.Closure ⟨_, hv⟩))) := by
+        F.toMonoidHom.comp ψ.toMonoidHom := by
     refine MonoidHom.ext fun g => Subtype.ext ?_
     change (geckGroupEquiv_G2_two q hv hp2 (UnimodularExceptionalIndex.steinberg _ g) :
         ModGL .G2 (ValidLieTypeIndex.Closure ⟨_, hv⟩)) =

@@ -37,11 +37,11 @@ omit [Finite G] in
 theorem eq_bot_of_isPerfect_of_isSolvable' {H : Type*} [Group H] {J : Subgroup H}
     (hJp : Group.IsPerfect J) (hJs : Group.IsSolvable J) : J = ⊥ := by
   obtain ⟨n, hn⟩ := hJs.solvable
-  have hd : ∀ k, derivedSeries J k = ⊤ := by
+  have hd : ∀ k, Subgroup.derivedSeries J k = ⊤ := by
     intro k
     induction k with
     | zero => rfl
-    | succ k ih => rw [derivedSeries_succ, ih, ← commutator_def, hJp.commutator_eq_top]
+    | succ k ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hJp.commutator_eq_top]
   rw [hd n] at hn
   rw [eq_bot_iff]
   intro j hj

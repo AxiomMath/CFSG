@@ -67,7 +67,7 @@ theorem exists_conj_of_cover (hperf : Group.IsPerfect X)
               rw [hc ((α b)⁻¹)]
           _ = ((α a)⁻¹ * (g * a * g⁻¹)) * ((α b)⁻¹ * (g * b * g⁻¹)) := by
               rw [mul_assoc _ ((α b)⁻¹)] }
-  have hker : commutator X ≤ lam.ker := Abelianization.commutator_subset_ker lam
+  have hker : commutator X ≤ lam.ker := Group.Abelianization.commutator_le_ker lam
   have htop : commutator X = ⊤ := Group.isPerfect_def.1 hperf
   refine ⟨g, MulEquiv.ext fun k => ?_⟩
   have hk : k ∈ lam.ker := hker (htop ▸ Subgroup.mem_top k)

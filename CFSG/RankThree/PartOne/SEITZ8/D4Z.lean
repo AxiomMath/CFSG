@@ -137,7 +137,7 @@ theorem xOp_Z {z : RootModule d4 K} (hz : z ∈ Zsub K) (i : Fin d4.rank) (c : K
     xOp d4 K i c z = z := by
   rw [xOp_eq_sum_xCoeff]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, LinearMap.add_apply,
-    LinearMap.smul_apply, xCoeff_zero, Module.End.one_apply, pow_zero, one_smul]
+    LinearMap.smul_apply, xCoeff_zero, one_apply_eq_self, pow_zero, one_smul]
   rw [xCoeff_Z hz i (by norm_num : 1 ≤ 1), xCoeff_Z hz i (by norm_num : 1 ≤ 2),
     xCoeff_Z hz i (by norm_num : 1 ≤ 3)]
   simp
@@ -146,7 +146,7 @@ theorem yOp_Z {z : RootModule d4 K} (hz : z ∈ Zsub K) (i : Fin d4.rank) (c : K
     yOp d4 K i c z = z := by
   rw [yOp_eq_sum_yCoeff]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, LinearMap.add_apply,
-    LinearMap.smul_apply, yCoeff_zero, Module.End.one_apply, pow_zero, one_smul]
+    LinearMap.smul_apply, yCoeff_zero, one_apply_eq_self, pow_zero, one_smul]
   rw [yCoeff_Z hz i (by norm_num : 1 ≤ 1), yCoeff_Z hz i (by norm_num : 1 ≤ 2),
     yCoeff_Z hz i (by norm_num : 1 ≤ 3)]
   simp
@@ -164,13 +164,13 @@ theorem adjointGroup_fix_Z (g : adjointGroup d4 K) {z : RootModule d4 K} (hz : z
       exact yOp_Z hz i c
   | one => rfl
   | mul x y _ _ hx hy =>
-    rw [Units.val_mul, Module.End.mul_apply, hy, hx]
+    rw [Units.val_mul, mul_apply_eq_comp, hy, hx]
   | inv x _ hx =>
     calc ((x⁻¹ : ModGL d4 K) : Module.End K (RootModule d4 K)) z
         = ((x⁻¹ : ModGL d4 K) : Module.End K (RootModule d4 K))
             ((x : Module.End K (RootModule d4 K)) z) := by rw [hx]
       _ = z := by
-        rw [← Module.End.mul_apply, Units.inv_mul]
+        rw [← mul_apply_eq_comp, Units.inv_mul]
         rfl
 
 end ZFix

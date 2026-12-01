@@ -46,6 +46,8 @@ theorem two_le_of_isoLThreePi {Q : Type} [Group Q] (hq : CFSG.IsQuasisimple Q) {
     by_cases hnt : Nontrivial Q
     · exact Group.IsPerfect.not_isSolvable Q inferInstance
     · rw [not_nontrivial_iff_subsingleton] at hnt
+      have : Subsingleton (Q ⧸ Subgroup.center Q) :=
+        Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (Subgroup.center Q))
       exact hab (Subsingleton.elim _ _)
 
 theorem diamondCharR_of_kf (hY4 : Y4LThreePiNHJR) (h152 : Item152R) (h153 : Item153MainR)

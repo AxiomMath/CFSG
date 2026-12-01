@@ -323,10 +323,10 @@ theorem not_centralizes_prod_mixed3 (cx : Q3TC.TCtx3 .POmegaMinus m Ω N x) (hm 
     (Frame.mem_perp_iff_fix F₁ h2).mp ((Frame.mem_perp_iff_forall_incl F₁).mpr fun Y =>
       hv _ ⟨Y, rfl⟩)
   have hge : g e = -e := by
-    rw [hg, LinearEquiv.mul_apply, hperpB e heB]
+    rw [hg, mul_apply_eq_comp, hperpB e heB]
     exact (Frame.mem_span_iff_inv F₁ h2).mp heA
   have hga : g a = a := by
-    rw [hg, LinearEquiv.mul_apply, hperpB a haB, hperpA a haA]
+    rw [hg, mul_apply_eq_comp, hperpB a haB, hperpA a haA]
   have hnegF : negSpace (F.La (-1)) = F.span := negSpace_La_neg_one h2 F
   exact eigen_contradiction h2 hiL hgO hg2 (fun l hl => hcommg l (by rw [← hF]; exact hl))
     (hnegF ▸ he) (hnegF ▸ ha) he0 ha0 hge hga

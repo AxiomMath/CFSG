@@ -18,7 +18,7 @@ open CFSG.SeitzReduction.EPilot (pinnedElt)
 
 theorem rep_mul_apply (a b : ↥(adjointGroup .E7 (ZMod 2))) (v : Fin e7Data.d →₀ ZMod 2) :
     e7Rep56 (ZMod 2) (a * b) v = e7Rep56 (ZMod 2) a (e7Rep56 (ZMod 2) b v) := by
-  rw [map_mul, Module.End.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
 
 theorem rep_one_apply (v : Fin e7Data.d →₀ ZMod 2) : e7Rep56 (ZMod 2) 1 v = v := by
   rw [map_one]

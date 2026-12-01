@@ -130,12 +130,12 @@ class Sp4Data : Type where
 
 export Sp4Data (ov5K ov9K specK)
 
-theorem exists_node_eq_5 [Sp4Data] {Δ : Subgroup (GL (Fin 4) (ZMod 2))}
+theorem exists_node_eq_5 (hSp : Sp4Data) {Δ : Subgroup (GL (Fin 4) (ZMod 2))}
     (hΔ : Δ ≤ sympFour) (hP : InD Δ x5C) :
     ∃ s ∈ ov5K, (∀ x ∈ s.els, InD Δ x) ∧ ∀ g ∈ Δ, colsOf4 (g : Mat4) ∈ s.els :=
   Sp4Data.node5 hΔ hP
 
-theorem exists_node_eq_9 [Sp4Data] {Δ : Subgroup (GL (Fin 4) (ZMod 2))}
+theorem exists_node_eq_9 (hSp : Sp4Data) {Δ : Subgroup (GL (Fin 4) (ZMod 2))}
     (hΔ : Δ ≤ sympFour) (hP : InD Δ a9C) (hP' : InD Δ b9C) :
     ∃ s ∈ ov9K, (∀ x ∈ s.els, InD Δ x) ∧ ∀ g ∈ Δ, colsOf4 (g : Mat4) ∈ s.els :=
   Sp4Data.node9 hΔ hP hP'

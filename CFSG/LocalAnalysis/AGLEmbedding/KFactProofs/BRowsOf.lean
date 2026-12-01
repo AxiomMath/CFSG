@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SporadicBetaOf
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SporCaseThreeGen
 public import CFSG.RankThree.OddKernel.SporadicKernelRestrictionB
 public import CFSG.RankThree.PartOne.SPOR.OuterB
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -27,12 +28,15 @@ theorem card_B_pos : 2 < Nat.card NativeSporadic.B := by
   rw [CFSG.RankThree.OddKernel.card_B_eq]
   norm_num
 
-theorem three_le_pRank_B_three [Finite (NativeSporadic.Carrier .B)] :
+local instance finite_carrier_B_rows : Finite (NativeSporadic.Carrier .B) :=
+  Nat.finite_of_card_ne_zero (by rw [card_B_carrier]; norm_num)
+
+theorem three_le_pRank_B_three :
     3 ≤ Open.pRank 3 (⊤ : Subgroup (NativeSporadic.Carrier .B)) :=
   three_le_pRank_B card_B_pos
 
 theorem sporadicCaseThreeData_B_of
-    (h5 : ∀ [Finite NativeSporadic.B] [Fact (Nat.Prime 5)],
+    (h5 : ∀ [Finite NativeSporadic.B],
       SporCaseThreePrimeData NativeSporadic.B 5) :
     SporadicCaseThreeData (NativeSporadic.Carrier .B) := by
   refine sporadicCaseThreeData_of_card (X := NativeSporadic.Carrier .B) card_B_carrier

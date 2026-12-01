@@ -4,9 +4,6 @@ public import CFSG.LieType.Steinberg.CentralExt.TwistedE6TwoCoverAction
 public import CFSG.RankThree.PerfectCover.HopfCoverAutSylow
 public import CFSG.Sporadic.Schreier.J4SSylowBase
 
-set_option linter.style.haveILetI false
-set_option linter.unusedSectionVars false
-
 public section
 
 open CFSG.RankThree.PerfectCover
@@ -17,6 +14,8 @@ open CFSG.LieType.Steinberg.CentralExt.TwistedE6TwoCover
 open CFSG.LieType.Chevalley.C2E6Std
 open CFSG.Monster.B.TwoA.Amalgam
 open CFSG.EvenSmallLie.TwoE6
+
+instance instIsPerfectStdGroup : Group.IsPerfect ↥stdGroup := isPerfect_stdGroup
 
 abbrev Eprime : Type := ↥(commutator Eam)
 
@@ -56,10 +55,10 @@ theorem KE_le_hopfMultiplier : KE ≤ hopfMultiplier ↥stdGroup := by
   exact h
 
 theorem card_KE : Nat.card KE = 6 := by
-  letI : Finite stdGroup := finite_stdGroup
-  letI : Group.IsPerfect stdGroup := isPerfect_stdGroup
-  letI : Group.IsPerfect Eprime := derived_Eam_facts.1
-  letI : Finite Eprime := derived_Eam_facts.2.1
+  let : Finite stdGroup := finite_stdGroup
+  let : Group.IsPerfect stdGroup := isPerfect_stdGroup
+  let : Group.IsPerfect Eprime := derived_Eam_facts.1
+  let : Finite Eprime := derived_Eam_facts.2.1
   have hM : Nat.card (hopfMultiplier ↥stdGroup) = 12 := card_hopfMultiplier
   have hq : Nat.card qE.ker = 2 := by
     rw [show qE = quotCover epsE from rfl, ker_quotCover]
@@ -80,7 +79,6 @@ theorem card_KE : Nat.card KE = 6 := by
 
 section KernelInvariance
 
-variable [Finite ↥stdGroup] [Group.IsPerfect ↥stdGroup]
 variable (δ : MulAut ↥stdGroup) (hδ3 : δ ^ 3 = 1)
   (P : Sylow 2 (hopfMultiplier ↥stdGroup))
   (Q3 : Sylow 3 (hopfMultiplier ↥stdGroup))
@@ -94,10 +92,10 @@ noncomputable abbrev PH : Subgroup (HopfCover ↥stdGroup) :=
     (hopfMultiplier ↥stdGroup).subtype
 
 theorem card_Q3 : Nat.card (Q3 : Subgroup (hopfMultiplier ↥stdGroup)) = 3 := by
-  letI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  letI : Finite stdGroup := finite_stdGroup
-  letI : Group.IsPerfect stdGroup := isPerfect_stdGroup
-  letI : Finite (HopfCover ↥stdGroup) :=
+  let : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  let : Finite stdGroup := finite_stdGroup
+  let : Group.IsPerfect stdGroup := isPerfect_stdGroup
+  let : Finite (HopfCover ↥stdGroup) :=
     CFSG.Alternating.Multipliers.finite_hopfCover
   have h3fac : (Nat.factorization 12) 3 = 1 := by
     rw [show 12 = 3 * 4 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num)]
@@ -107,11 +105,11 @@ theorem card_Q3 : Nat.card (Q3 : Subgroup (hopfMultiplier ↥stdGroup)) = 3 := b
 
 theorem Q3H_le_KE : Q3H Q3 ≤ KE := by
   classical
-  letI : Finite stdGroup := finite_stdGroup
-  letI : Group.IsPerfect stdGroup := isPerfect_stdGroup
-  letI : Finite (HopfCover ↥stdGroup) :=
+  let : Finite stdGroup := finite_stdGroup
+  let : Group.IsPerfect stdGroup := isPerfect_stdGroup
+  let : Finite (HopfCover ↥stdGroup) :=
     CFSG.Alternating.Multipliers.finite_hopfCover
-  letI : IsMulCommutative (hopfMultiplier ↥stdGroup) :=
+  let : IsMulCommutative (hopfMultiplier ↥stdGroup) :=
     ⟨⟨fun a b => Subtype.ext
       (Subgroup.mem_center_iff.1 (hopfMultiplier_le_center b.2) (a : HopfCover ↥stdGroup))⟩⟩
   have hcardK : Nat.card KE = 6 := card_KE
@@ -153,15 +151,15 @@ variable (δ : MulAut ↥stdGroup) (hδ3 : δ ^ 3 = 1)
 theorem aut_mem_Q3H {x : H} (hx : x ∈ Q3H Q3) :
     hopfCoverAut δ x ∈ Q3H Q3 := by
   classical
-  letI : Finite stdGroup := finite_stdGroup
-  letI : Group.IsPerfect stdGroup := isPerfect_stdGroup
-  letI : Finite (HopfCover ↥stdGroup) :=
+  let : Finite stdGroup := finite_stdGroup
+  let : Group.IsPerfect stdGroup := isPerfect_stdGroup
+  let : Finite (HopfCover ↥stdGroup) :=
     CFSG.Alternating.Multipliers.finite_hopfCover
-  letI : IsMulCommutative M :=
+  let : IsMulCommutative M :=
     ⟨⟨fun a b => Subtype.ext
       (Subgroup.mem_center_iff.1 (hopfMultiplier_le_center b.2) (a : H))⟩⟩
-  letI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  letI : Finite (Sylow 3 M) := Sylow.finite_of_finiteIndex Q3
+  let : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  let : Finite (Sylow 3 M) := Sylow.finite_of_finiteIndex Q3
   rcases (Subgroup.mem_map.mp hx) with ⟨m, hm, rfl⟩
   change ((hopfCoverAutOnMultiplier δ m : M) : H) ∈ Q3H Q3
   have hchar : (Q3 : Subgroup M).Characteristic :=
@@ -177,15 +175,15 @@ theorem aut_mem_Q3H {x : H} (hx : x ∈ Q3H Q3) :
 theorem pow_two_mem_Q3H {k : H} (hk : k ∈ KE) :
     (k : H) ^ 2 ∈ Q3H Q3 := by
   classical
-  letI : Finite stdGroup := finite_stdGroup
-  letI : Group.IsPerfect stdGroup := isPerfect_stdGroup
-  letI : Finite (HopfCover ↥stdGroup) :=
+  let : Finite stdGroup := finite_stdGroup
+  let : Group.IsPerfect stdGroup := isPerfect_stdGroup
+  let : Finite (HopfCover ↥stdGroup) :=
     CFSG.Alternating.Multipliers.finite_hopfCover
-  letI : IsMulCommutative M :=
+  let : IsMulCommutative M :=
     ⟨⟨fun a b => Subtype.ext
       (Subgroup.mem_center_iff.1 (hopfMultiplier_le_center b.2) (a : H))⟩⟩
-  letI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  letI : Finite (Sylow 3 M) := Sylow.finite_of_finiteIndex Q3
+  let : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  let : Finite (Sylow 3 M) := Sylow.finite_of_finiteIndex Q3
   let kM : M := ⟨k, KE_le_hopfMultiplier hk⟩
   have hk6 : (k : H) ^ 6 = 1 := by
     have h := pow_card_eq_one' (G := KE) (x := ⟨k, hk⟩)
@@ -212,15 +210,15 @@ theorem pow_two_mem_Q3H {k : H} (hk : k ∈ KE) :
 theorem pow_three_mem_PH {k : H} (hk : k ∈ KE) :
     (k : H) ^ 3 ∈ PH P := by
   classical
-  letI : Finite stdGroup := finite_stdGroup
-  letI : Group.IsPerfect stdGroup := isPerfect_stdGroup
-  letI : Finite (HopfCover ↥stdGroup) :=
+  let : Finite stdGroup := finite_stdGroup
+  let : Group.IsPerfect stdGroup := isPerfect_stdGroup
+  let : Finite (HopfCover ↥stdGroup) :=
     CFSG.Alternating.Multipliers.finite_hopfCover
-  letI : IsMulCommutative M :=
+  let : IsMulCommutative M :=
     ⟨⟨fun a b => Subtype.ext
       (Subgroup.mem_center_iff.1 (hopfMultiplier_le_center b.2) (a : H))⟩⟩
-  letI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  letI : Finite (Sylow 2 M) := Sylow.finite_of_finiteIndex P
+  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  let : Finite (Sylow 2 M) := Sylow.finite_of_finiteIndex P
   let kM : M := ⟨k, KE_le_hopfMultiplier hk⟩
   have hk6 : (k : H) ^ 6 = 1 := by
     have h := pow_card_eq_one' (G := KE) (x := ⟨k, hk⟩)
@@ -339,12 +337,12 @@ theorem alphaE'_mk (hK) (x : HopfCover ↥stdGroup) :
 
 theorem autCover_alphaE' (hK) : autCover epsE (alphaE' δ hK) = δ := by
   classical
-  letI : Finite stdGroup := finite_stdGroup
-  letI : Group.IsPerfect stdGroup := isPerfect_stdGroup
-  letI : Finite (HopfCover ↥stdGroup) :=
+  let : Finite stdGroup := finite_stdGroup
+  let : Group.IsPerfect stdGroup := isPerfect_stdGroup
+  let : Finite (HopfCover ↥stdGroup) :=
     CFSG.Alternating.Multipliers.finite_hopfCover
-  letI : Group.IsPerfect Eprime := derived_Eam_facts.1
-  letI : Finite Eprime := derived_Eam_facts.2.1
+  let : Group.IsPerfect Eprime := derived_Eam_facts.1
+  let : Finite Eprime := derived_Eam_facts.2.1
   apply MulEquiv.ext
   intro t
   obtain ⟨y, rfl⟩ := qE_surjective t
@@ -384,7 +382,7 @@ theorem levi34Diag_comp_levi34Hom
     rw [← hA]
     simp only [slFieldEquivSymm, Matrix.SpecialLinearGroup.map_apply_coe,
       coe_conjSL3, coe_conjSLHom, coe_diagOmegaGLF, coe_diagOmegaGLF_inv,
-      map_mul]
+      RingHom.mapMatrix_apply, Matrix.map_mul]
   have e := DFunLike.congr_fun levi34Diag_comp_isogenyStd A'
   simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, levi34HomK] at e
   rw [hA, hB] at e
@@ -407,8 +405,8 @@ theorem levi34Diag_not_fix_sylow_pointwise
     Aux.KE_invariant levi34Diag P Q3 hfixP
   have hα : autCover epsE (alphaE' levi34Diag hK) = levi34Diag :=
     autCover_alphaE' levi34Diag hK
-  letI : Group.IsPerfect Eprime := derived_Eam_facts.1
-  letI : Finite Eprime := derived_Eam_facts.2.1
+  let : Group.IsPerfect Eprime := derived_Eam_facts.1
+  let : Finite Eprime := derived_Eam_facts.2.1
   have hE2 : Nat.card (Subgroup.center Eprime) = 2 := derived_Eam_facts.2.2.1
   have hδ' : ∀ A : SL(3, GaloisField 2 (2 * 1)),
       levi34Diag (isogenyStd (levi34Hom A)) =
@@ -444,7 +442,6 @@ end Nontriviality
 end KernelInvariance
 
 theorem levi34Diag_hopfMultiplier_fixed_two_eq_one
-    [Finite ↥stdGroup] [Group.IsPerfect ↥stdGroup]
     (P : Sylow 2 (hopfMultiplier ↥stdGroup)) (Q3 : Sylow 3 (hopfMultiplier ↥stdGroup))
     {z : HopfCover ↥stdGroup} (hzM : z ∈ hopfMultiplier ↥stdGroup)
     (hz2 : ∃ k : ℕ, z ^ (2 ^ k) = 1)

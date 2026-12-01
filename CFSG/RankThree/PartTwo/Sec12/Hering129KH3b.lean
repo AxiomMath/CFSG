@@ -185,7 +185,7 @@ theorem hess_to_pgl [Yh.Normal] (hD : HessData Yh Bh xh bh ch) (hK : Sec4.PiFiel
     intro x hx hc
     have h := Hering129KH3.conj_compat e hy hx
     have hconj : bh * x * bh⁻¹ = x := by rw [hc, mul_inv_cancel_right]
-    have he : e ⟨bh * x * bh⁻¹, Subgroup.Normal.conj_mem ‹_› x hx bh⟩ = e ⟨x, hx⟩ :=
+    have he : e ⟨bh * x * bh⁻¹, Subgroup.Normal.conj_mem x hx bh⟩ = e ⟨x, hx⟩ :=
       congrArg e (Subtype.ext hconj)
     rw [he] at h
     exact (eq_mul_inv_iff_mul_eq.mp h).symm

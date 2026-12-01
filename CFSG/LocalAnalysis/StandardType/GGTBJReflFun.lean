@@ -23,7 +23,7 @@ theorem exists_not_commute_reflection_fun {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 
   apply hij
   rw [commute_iff_eq]
   refine LinearEquiv.ext fun w => ?_
-  simp only [LinearEquiv.mul_apply, Module.reflection_apply]
+  simp only [mul_apply_eq_comp, Module.reflection_apply]
   exact hcon i j w
 
 end CFSG.StandardType

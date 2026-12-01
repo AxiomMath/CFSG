@@ -420,7 +420,7 @@ theorem elem_mem_zero (T' : Subgroup (SLE K p 0))
         apply Units.ext
         refine LinearMap.ext fun ⟨⟨x, y⟩, z⟩ => ?_
         simp [elemSL, oneAddSL, oneAddU, dlSL, NB, Bs_repr_ll, Bs_ll, eL, Dl_apply]
-        try exact Subsingleton.elim _ _
+        exact Subsingleton.elim _ _
       rw [this]
       exact hDl _ _
     · have : elemSL K p 0 (Sum.inl (Sum.inl α)) (Sum.inl (Sum.inr β)) hab t =
@@ -452,7 +452,7 @@ theorem elem_mem_zero (T' : Subgroup (SLE K p 0))
         apply Units.ext
         refine LinearMap.ext fun ⟨⟨x, y⟩, z⟩ => ?_
         simp [elemSL, oneAddSL, oneAddU, drSL, NB, Bs_repr_lr, Bs_lr, eL, Dr_apply]
-        try exact Subsingleton.elim _ _
+        exact Subsingleton.elim _ _
       rw [this]
       exact hDr _ _
     · exact c'.elim0

@@ -135,7 +135,7 @@ theorem hl34_main
       rintro _ ⟨x, hx, rfl⟩
       have hx' : x ∈ centralizer ({t} : Set D) := hx
       rw [mem_centralizer_singleton_iff] at hx' ⊢
-      rw [← map_mul, ← map_mul, hx']
+      exact hx'.map (rho H ψ e)
     have := Subgroup.card_dvd_of_le hle
     rwa [Subgroup.card_map_of_injective hinj, hCcard] at this
   have hconj := isConj_r₃_of_dvd hρt hdvd

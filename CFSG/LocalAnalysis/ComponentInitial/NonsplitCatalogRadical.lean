@@ -319,7 +319,7 @@ theorem conjL_diagGL (a : Fin r → Kˣ) (L : Fin r → F) :
     conjL (OrthogonalSplit.diagGL a) (1 : F ≃ₗ[K] F) L = fun j => (a j : K) • L j := by
   funext j
   change (1 : F ≃ₗ[K] F) (∑ i, (diagonal (fun i => (a i : K))) j i • L i) = _
-  rw [LinearEquiv.coe_one, id, Finset.sum_eq_single j (fun i _ hij => by
+  rw [FunLike.coe_one_eq_id, id, Finset.sum_eq_single j (fun i _ hij => by
     rw [diagonal_apply_ne _ (Ne.symm hij), zero_smul]) (by simp), diagonal_apply_eq]
 
 theorem sMat_smul (a : Fin r → Kˣ) (L : Fin r → F) :

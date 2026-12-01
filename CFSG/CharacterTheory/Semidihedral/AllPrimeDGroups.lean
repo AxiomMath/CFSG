@@ -421,30 +421,30 @@ private theorem qdd_le_oddCoreIn_of_isSolvable (hn : 4 ≤ n) (S : Sylow 2 G)
     X ≤ oddCoreIn H := by
   obtain ⟨g, hgH, hgN, hg3, hg1⟩ := qdd_exists_of_three_dvd_automizerIndex_subgroupOf hVH h3
   have hgfree := qdd_fixedPointFree_of_cube V hgN hg3 hg1
-  obtain ⟨k, hk, hk1⟩ : ∃ k, ¬ derivedSeries H k ≤ pPrimeCore 2 H ∧
-      derivedSeries H (k + 1) ≤ pPrimeCore 2 H := by
+  obtain ⟨k, hk, hk1⟩ : ∃ k, ¬ Subgroup.derivedSeries H k ≤ pPrimeCore 2 H ∧
+      Subgroup.derivedSeries H (k + 1) ≤ pPrimeCore 2 H := by
     classical
-    have hex : ∃ m, derivedSeries H m ≤ pPrimeCore 2 H := by
+    have hex : ∃ m, Subgroup.derivedSeries H m ≤ pPrimeCore 2 H := by
       obtain ⟨m, hm⟩ := hsolv.solvable
       exact ⟨m, hm ▸ bot_le⟩
     have hm0 : Nat.find hex ≠ 0 := by
       intro h0
       have h := Nat.find_spec hex
-      rw [h0, derivedSeries_zero] at h
+      rw [h0, Subgroup.derivedSeries_zero] at h
       exact qdd_top_not_le_pPrimeCore hVH h
     refine ⟨Nat.find hex - 1, Nat.find_min hex (by omega), ?_⟩
     rw [Nat.sub_add_cancel (Nat.pos_of_ne_zero hm0)]
     exact Nat.find_spec hex
-  set A : Subgroup G := (derivedSeries H k).map H.subtype with hAdef
+  set A : Subgroup G := (Subgroup.derivedSeries H k).map H.subtype with hAdef
   have hAH : A ≤ H := Subgroup.map_subtype_le _
-  have hAsub : A.subgroupOf H = derivedSeries H k :=
+  have hAsub : A.subgroupOf H = Subgroup.derivedSeries H k :=
     Subgroup.comap_map_eq_self_of_injective H.subtype_injective _
   have hAn : (A.subgroupOf H).Normal := by
     rw [hAsub]
     infer_instance
   have hHA : H ≤ Subgroup.normalizer (A : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hAH).mp hAn
-  have hAeven : 2 ∣ Nat.card (derivedSeries H k) := by
+  have hAeven : 2 ∣ Nat.card (Subgroup.derivedSeries H k) := by
     by_contra hodd
     apply hk
     exact le_sSup ⟨inferInstance, (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr hodd⟩
@@ -453,16 +453,16 @@ private theorem qdd_le_oddCoreIn_of_isSolvable (hn : 4 ≤ n) (S : Sylow 2 G)
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hVH).toEquiv, IsKleinFour.card_four]
       norm_num)
     obtain ⟨Q, hVQ⟩ := hV2.exists_le_sylow
-    have hne : (derivedSeries H k).subgroupOf (Q : Subgroup H) ≠ ⊥ := by
+    have hne : (Subgroup.derivedSeries H k).subgroupOf (Q : Subgroup H) ≠ ⊥ := by
       intro hbot
-      apply not_dvd_relIndex_of_normal Q (derivedSeries H k)
-      have hbot' : (Q : Subgroup H).subgroupOf (derivedSeries H k) = ⊥ := by
+      apply not_dvd_relIndex_of_normal Q (Subgroup.derivedSeries H k)
+      have hbot' : (Q : Subgroup H).subgroupOf (Subgroup.derivedSeries H k) = ⊥ := by
         rw [Subgroup.subgroupOf_eq_bot] at hbot ⊢
         exact hbot.symm
       rw [hbot', Subgroup.index_bot]
       exact hAeven
     have : Group.IsNilpotent (Q : Subgroup H) := Q.isPGroup.isNilpotent
-    have hnorm : ((derivedSeries H k).subgroupOf (Q : Subgroup H)).Normal :=
+    have hnorm : ((Subgroup.derivedSeries H k).subgroupOf (Q : Subgroup H)).Normal :=
       Subgroup.normal_subgroupOf
     obtain ⟨⟨y, hyB, hyZ⟩, hy1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp
       (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
@@ -500,7 +500,7 @@ private theorem qdd_le_oddCoreIn_of_isSolvable (hn : 4 ≤ n) (S : Sylow 2 G)
       exact A.one_mem
   have hcomm : ∀ a ∈ A, ∀ c ∈ A, a * c * a⁻¹ * c⁻¹ ∈ (pPrimeCore 2 A).map A.subtype := by
     have h1 : ⁅A, A⁆ ≤ (pPrimeCore 2 H).map H.subtype := by
-      rw [hAdef, ← Subgroup.map_commutator, ← derivedSeries_succ]
+      rw [hAdef, ← Subgroup.map_commutator, ← Subgroup.derivedSeries_succ]
       exact Subgroup.map_mono hk1
     have hOn : H ≤ Subgroup.normalizer (((pPrimeCore 2 H).map H.subtype : Subgroup G) : Set G) :=
       ABGTheoremB.le_normalizer_map_subtype H (pPrimeCore 2 H)

@@ -63,7 +63,7 @@ theorem exists_threePrime_overgroup {M : Type*} [Group M] [Finite M] {T W A : Su
   have hSn : ∀ k ∈ B, ∀ s ∈ S, k * s * k⁻¹ ∈ S := fun k hk s hs =>
     (mem_set_normalizer_iff.1 (hBN hk) s).1 hs
   have hBn : ∀ k ∈ B, ∀ b ∈ W ⊓ B, k * b * k⁻¹ ∈ W ⊓ B := fun k hk b hb =>
-    ⟨Normal.conj_mem inferInstance b hb.1 k, B.mul_mem (B.mul_mem hk hb.2) (B.inv_mem hk)⟩
+    ⟨Normal.conj_mem b hb.1 k, B.mul_mem (B.mul_mem hk hb.2) (B.inv_mem hk)⟩
   have hSdvd : ¬ 2 ∣ S.relIndex (W ⊓ B) := fun h =>
     hSodd (h.trans (Dvd.intro _ (relIndex_mul_relIndex S (W ⊓ B) W hSB inf_le_left)))
   have h3B : ¬ 3 ∣ (W ⊓ B).relIndex B := by
@@ -127,7 +127,7 @@ theorem exists_threePrime_overgroup {M : Type*} [Group M] [Finite M] {T W A : Su
         simpa using hOn.conj_mem x hx' g⁻¹
       exact ⟨hOT h1, hOW (by rwa [hOe])⟩
   · intro a ha
-    have hgA : g⁻¹ * a * g ∈ A := by simpa using Normal.conj_mem inferInstance a ha g⁻¹
+    have hgA : g⁻¹ * a * g ∈ A := by simpa using Normal.conj_mem a ha g⁻¹
     have hBD : B ≤ D₂ ⊔ W := by
       calc B = (W ⊓ B) ⊔ D₂ := hsup.symm
         _ ≤ D₂ ⊔ W := sup_le (inf_le_left.trans le_sup_right) le_sup_left
@@ -142,6 +142,6 @@ theorem exists_threePrime_overgroup {M : Type*} [Group M] [Finite M] {T W A : Su
         _ = (g * y * g⁻¹) * (g * w * g⁻¹) := by group
     rw [ha']
     exact mul_mem_sup ((hmapmem D₂ _).2 (by simpa [mul_assoc] using hy))
-      (Normal.conj_mem inferInstance w hw g)
+      (Normal.conj_mem w hw g)
 
 end CFSG.LocalAnalysis.RankThreeUC.S15

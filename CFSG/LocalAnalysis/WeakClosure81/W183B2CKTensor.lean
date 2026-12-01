@@ -390,26 +390,26 @@ theorem w183b2_tensor_normalizer [FiniteDimensional k U₁] [FiniteDimensional k
     (S.symm : U₁ ⊗[k] U₂ →ₗ[k] U₁ ⊗[k] U₂) * T
   have hs_mul : (S : Module.End k (U₁ ⊗[k] U₂)) *
       (S.symm : Module.End k (U₁ ⊗[k] U₂)) = 1 := by
-    ext v; simp [Module.End.mul_apply]
+    ext v; simp [mul_apply_eq_comp]
   have hs_mul' : (S.symm : Module.End k (U₁ ⊗[k] U₂)) *
       (S : Module.End k (U₁ ⊗[k] U₂)) = 1 := by
-    ext v; simp [Module.End.mul_apply]
+    ext v; simp [mul_apply_eq_comp]
   have ha_symm : (a.symm : Module.End k U₁) * (a : Module.End k U₁) = 1 := by
-    ext v; simp [Module.End.mul_apply]
+    ext v; simp [mul_apply_eq_comp]
   have hb_symm : (b.symm : Module.End k U₂) * (b : Module.End k U₂) = 1 := by
-    ext v; simp [Module.End.mul_apply]
+    ext v; simp [mul_apply_eq_comp]
   have hconja : ∀ X : Module.End k U₁,
       a.conjAlgEquiv k X = (a : Module.End k U₁) * X * (a.symm : Module.End k U₁) := by
     intro X
     rw [LinearEquiv.conjAlgEquiv_apply]
     ext v
-    simp [Module.End.mul_apply, LinearMap.comp_apply]
+    simp [LinearMap.comp_apply]
   have hconjb : ∀ Y : Module.End k U₂,
       b.conjAlgEquiv k Y = (b : Module.End k U₂) * Y * (b.symm : Module.End k U₂) := by
     intro Y
     rw [LinearEquiv.conjAlgEquiv_apply]
     ext v
-    simp [Module.End.mul_apply, LinearMap.comp_apply]
+    simp [LinearMap.comp_apply]
   have hSA : ∀ X : Module.End k U₁,
       (S : Module.End k (U₁ ⊗[k] U₂)) * TensorProduct.map X LinearMap.id =
         TensorProduct.map (a.conjAlgEquiv k X) LinearMap.id *

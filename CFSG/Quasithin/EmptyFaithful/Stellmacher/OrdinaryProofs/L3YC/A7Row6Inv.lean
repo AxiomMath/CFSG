@@ -183,7 +183,8 @@ theorem row6b_false : ∀ (X : Type) [Group X], CFSG.Quasithin.IsAlt 7 X → ∀
   have hmap : ∀ x ∈ E, g * ψ x * g⁻¹ ∈ E9 := fun x hx => hg (ψ x) (Subgroup.mem_map_of_mem ψ hx)
   have hψn : ∀ x : X, ψ x ∈ alternatingGroup (Fin 7) := fun x => (f x).2
   refine core_perm_of_not_zpowers (g * ψ n * g⁻¹) (g * ψ a * g⁻¹) (g * ψ b * g⁻¹)
-    (Subgroup.Normal.conj_mem inferInstance (ψ n) (hψn n) g) (hmap a ha) (hmap b hb) ?_ ?_ ?_ ?_
+    ((inferInstance : (alternatingGroup (Fin 7)).Normal).conj_mem (ψ n) (hψn n) g)
+    (hmap a ha) (hmap b hb) ?_ ?_ ?_ ?_
   ·
     intro h
     apply ha1

@@ -234,7 +234,7 @@ theorem noIrrFFOffender_E6_of_interfaces
     have hsub : (⨅ a ∈ ((K0.map E.subtype : Subgroup (MulAut W)) : Set (MulAut W)),
         LinearMap.ker (Bf a - 1) : Submodule k (Fin m → k)) = fixSub ρ jL.range := by
       ext v
-      simp only [Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+      simp only [Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
         sub_eq_zero, mem_fixSub]
       constructor
       · intro h g hg

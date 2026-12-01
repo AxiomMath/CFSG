@@ -101,14 +101,15 @@ theorem cyclotomic_four_centralizer_and_D (K : Type) [Field K] [Finite K] [CharP
     · intro hz
       obtain ⟨hzC, hzc⟩ := Subgroup.mem_inf.1 hz
       obtain ⟨z₀, hz₀, rfl⟩ := hzC
-      rw [Subgroup.mem_centralizer_singleton_iff, ← hyι, ← map_mul, ← map_mul] at hzc
+      rw [Subgroup.mem_centralizer_singleton_iff, ← hyι] at hzc
       exact ⟨z₀, Subgroup.mem_inf.2 ⟨hz₀, Subgroup.mem_centralizer_singleton_iff.2
-        (hinj hzc)⟩, rfl⟩
+        (Commute.of_map hinj hzc)⟩, rfl⟩
     · rintro ⟨z₀, hz₀, rfl⟩
       obtain ⟨hz₀C, hz₀c⟩ := Subgroup.mem_inf.1 hz₀
       rw [Subgroup.mem_centralizer_singleton_iff] at hz₀c
       refine Subgroup.mem_inf.2 ⟨⟨z₀, hz₀C, rfl⟩, ?_⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← hyι, ← map_mul, ← map_mul, hz₀c]
+      rw [Subgroup.mem_centralizer_singleton_iff, ← hyι]
+      exact hz₀c.map (baseChangeGL ι)
   refine ⟨?_, ?_⟩
   · rw [hC, Subgroup.coe_map, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hnorm,
       Set.image_mul]

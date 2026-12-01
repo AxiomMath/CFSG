@@ -44,7 +44,7 @@ theorem fieldAut_proj_tauOne (σ : K ≃+* K) :
   rw [fieldAut_proj]
   congr 1
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe]
   change (mOne : Matrix (Fin 3) (Fin 3) K).map σ = mOne
   ext i j
   fin_cases i <;> fin_cases j <;> simp [mOne, map_ofNat]
@@ -54,7 +54,7 @@ theorem fieldAut_proj_tauTwo (σ : K ≃+* K) :
   rw [fieldAut_proj]
   congr 1
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe]
   change (mTwo : Matrix (Fin 3) (Fin 3) K).map σ = mTwo
   ext i j
   fin_cases i <;> fin_cases j <;> simp [mTwo, map_ofNat]

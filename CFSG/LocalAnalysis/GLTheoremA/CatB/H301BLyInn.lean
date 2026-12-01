@@ -8,6 +8,8 @@ namespace CFSG.LocalAnalysis.GLTheoremA.H301B.LyA11
 
 open CFSG.Sporadic.Ly CFSG.Sporadic.LySchreier CFSG.ComponentClassification.OuterAutomorphisms
 
+open Certificates.certificate3085 (lySeed)
+
 theorem mem_inner_of_mem_commutator {S : Type*} [Group S] (h : Nat.card (Outer S) ∣ 2)
     {R : Subgroup (MulAut S)} {c : R} (hc : c ∈ commutator R) : (c : MulAut S) ∈ inner S := by
   have hcomm : ∀ a b : Outer S, a * b = b * a := by
@@ -33,10 +35,11 @@ private theorem exists_conj_hom {A H : Type*} [Group A] [Group H] (f : A →* H)
 section Congr
 
 
-noncomputable def autCongrJ {S : Type*} [Group S] (e : S ≃* J) : MulAut S ≃* MulAut J :=
-  MulAut.congr (G := S) (H := J) (by exact e)
+noncomputable def autCongrJ {S : Type*} [Group S] (e : S ≃* J lySeed) :
+    MulAut S ≃* MulAut (J lySeed) :=
+  MulAut.congr (G := S) (H := J lySeed) (by exact e)
 
-theorem autCongrJ_conj {S : Type*} [Group S] (e : S ≃* J) (s : S) :
+theorem autCongrJ_conj {S : Type*} [Group S] (e : S ≃* J lySeed) (s : S) :
     autCongrJ e (MulAut.conj s) = MulAut.conj (e s) := by
   apply MulEquiv.ext
   intro u
@@ -48,10 +51,12 @@ end Congr
 section Fusion
 
 
-theorem exists_hom_central {S : Type*} [Group S] (e₀ : S ≃* J) (hOut : Nat.card (Outer S) ∣ 2)
+theorem exists_hom_central {S : Type*} [Group S] (e₀ : S ≃* J lySeed)
+    (hOut : Nat.card (Outer S) ∣ 2)
     {R : Subgroup (MulAut S)} {c : R} (hc : c ∈ commutator R)
     (hord : orderOf (c : MulAut S) = 2) :
-    ∃ θ : MulAut S →* MulAut J, Function.Injective θ ∧ θ (c : MulAut S) = MulAut.conj lyz := by
+    ∃ θ : MulAut S →* MulAut (J lySeed), Function.Injective θ ∧
+      θ (c : MulAut S) = MulAut.conj (lyz lySeed) := by
   obtain ⟨s, hs⟩ := mem_inner_of_mem_commutator hOut hc
   have h3 : orderOf (MulAut.conj (e₀ s)) = 2 := by
     rw [← autCongrJ_conj e₀ s, hs, MulEquiv.orderOf_eq, hord]
@@ -64,14 +69,14 @@ theorem exists_hom_central {S : Type*} [Group S] (e₀ : S ≃* J) (hOut : Nat.c
       rw [h, map_one, orderOf_one] at h3
       exact absurd h3 (by norm_num)
   obtain ⟨x, hx⟩ := involution_centralizer_fusion_generator.2 (e₀ s) h2
-  have key : x⁻¹ * e₀ s * x⁻¹⁻¹ = lyz := by
+  have key : x⁻¹ * e₀ s * x⁻¹⁻¹ = lyz lySeed := by
     rw [← hx]
     group
-  obtain ⟨a, ha⟩ : ∃ a : MulAut J, a = MulAut.conj x⁻¹ := ⟨_, rfl⟩
+  obtain ⟨a, ha⟩ : ∃ a : MulAut (J lySeed), a = MulAut.conj x⁻¹ := ⟨_, rfl⟩
   obtain ⟨θ, hθ, hθg⟩ := exists_conj_hom (autCongrJ e₀).toMonoidHom (autCongrJ e₀).injective a
   refine ⟨θ, hθ, ?_⟩
   rw [hθg]
-  change a * autCongrJ e₀ (c : MulAut S) * a⁻¹ = MulAut.conj lyz
+  change a * autCongrJ e₀ (c : MulAut S) * a⁻¹ = MulAut.conj (lyz lySeed)
   rw [← hs, autCongrJ_conj, ha, ← map_inv, ← map_mul, ← map_mul, key]
 
 end Fusion

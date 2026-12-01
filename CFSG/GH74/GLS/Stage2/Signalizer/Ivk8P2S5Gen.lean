@@ -87,9 +87,11 @@ theorem cj_centralizer (b d : G) :
   rw [mem_cj, Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro h
+    rw [commute_iff_eq] at h ⊢
     have := congrArg (fun y => b * y * b⁻¹) h
     simpa [mul_assoc] using this
   · intro h
+    rw [commute_iff_eq] at h ⊢
     have := congrArg (fun y => b⁻¹ * y * b) h
     simpa [mul_assoc] using this
 

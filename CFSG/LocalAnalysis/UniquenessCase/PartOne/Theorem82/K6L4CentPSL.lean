@@ -335,7 +335,7 @@ theorem cent1_card_centralizer_comm (ζ : CubeRoot K) {d : StatedSL 4 K}
     (hd : (d : GL (Fin 4) K) = d₁ ζ) (p : GL (Fin 2) K) (q : StatedSL 2 K) :
     (⟨cent1_diagGL p (q * p⁻¹), cent1_card_centralizer_det ζ p q⟩ : StatedSL 4 K) ∈
       Subgroup.centralizer ({d} : Set (StatedSL 4 K)) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, cent1_statedSL_comm_iff, hd]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, cent1_statedSL_comm_iff, hd]
   exact cent1_diagGL_comm_d₁ ζ p (q * p⁻¹)
 
 noncomputable def cent1_card_centralizerMap (ζ : CubeRoot K) (_h2 : (2 : K) ≠ 0)
@@ -368,7 +368,7 @@ theorem cent1_card_centralizerMap_surjective (ζ : CubeRoot K) (h2 : (2 : K) ≠
   have hcomm : (g : GL (Fin 4) K) * cent1_diagGL (cent1_sGL ζ.ω) (cent1_sGL (ζ.ω)⁻¹) =
       cent1_diagGL (cent1_sGL ζ.ω) (cent1_sGL (ζ.ω)⁻¹) * (g : GL (Fin 4) K) := by
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp hg
-    rw [cent1_statedSL_comm_iff, hd, cent1_d₁_eq_diagGL ζ] at h1
+    rw [commute_iff_eq, cent1_statedSL_comm_iff, hd, cent1_d₁_eq_diagGL ζ] at h1
     exact h1
   have hcomm' : ((g : StatedSL 4 K) : GL (Fin 4) K) * cent1_blk4 (cent1_scalarMat (ζ.ω : K))
       (cent1_scalarMat (((ζ.ω)⁻¹ : Kˣ) : K)) =
@@ -563,14 +563,14 @@ omit [Finite K] in
 theorem cent1_x_mem (ζ : CubeRoot K) {d : StatedSL 4 K}
     (hd : (d : GL (Fin 4) K) = d₁ ζ) :
     cent1_x (K := K) ∈ Subgroup.centralizer ({d} : Set (StatedSL 4 K)) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, cent1_statedSL_comm_iff, hd]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, cent1_statedSL_comm_iff, hd]
   exact cent1_diagGL_comm_d₁ ζ (cent1_t (K := K)) 1
 
 omit [Finite K] in
 theorem cent1_y_mem (ζ : CubeRoot K) {d : StatedSL 4 K}
     (hd : (d : GL (Fin 4) K) = d₁ ζ) :
     cent1_y (K := K) ∈ Subgroup.centralizer ({d} : Set (StatedSL 4 K)) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, cent1_statedSL_comm_iff, hd]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, cent1_statedSL_comm_iff, hd]
   exact cent1_diagGL_comm_d₁ ζ 1 (cent1_t (K := K))
 
 omit [Finite K] in
@@ -837,7 +837,7 @@ omit [Finite K] in
 theorem cent2_card_centralizerElem_comm (ζ : CubeRoot K) {d : StatedSL 4 K}
     (hd : (d : GL (Fin 4) K) = d₂ ζ) (p : Kˣ × GL (Fin 2) K) :
     cent2_card_centralizerElem ζ p ∈ Subgroup.centralizer ({d} : Set (StatedSL 4 K)) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, cent1_statedSL_comm_iff, hd]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, cent1_statedSL_comm_iff, hd]
   apply Units.ext
   simp only [Units.val_mul, Matrix.GeneralLinearGroup.val_mkOfDetNeZero, cent2_d₂_eq_diagonal,
     cent2_card_centralizerElem]
@@ -869,7 +869,7 @@ theorem cent2_card_centralizerMap_surjective (ζ : CubeRoot K) {d : StatedSL 4 K
   have hcomm : ((g : StatedSL 4 K) : GL (Fin 4) K) * Matrix.diagonal (cent2_A ζ) =
       Matrix.diagonal (cent2_A ζ) * ((g : StatedSL 4 K) : GL (Fin 4) K) := by
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp hg
-    rw [cent1_statedSL_comm_iff, hd] at h1
+    rw [commute_iff_eq, cent1_statedSL_comm_iff, hd] at h1
     have h2 := congrArg (fun u : GL (Fin 4) K => (u : Matrix (Fin 4) (Fin 4) K)) h1
     simp only [Units.val_mul] at h2
     rwa [cent2_d₂_eq_diagonal] at h2

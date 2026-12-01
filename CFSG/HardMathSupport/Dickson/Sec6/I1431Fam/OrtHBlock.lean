@@ -30,7 +30,7 @@ theorem t6orth_isSolvable_of_commutator_le {F S : Subgroup G} (hFS : ⁅F, F⁆ 
     | succ n ih => exact Subgroup.commutator_mono ih ih
   obtain ⟨d, hd⟩ := t6orth_dsub_eq_bot_of_solvable hS
   refine ⟨⟨d + 1, ?_⟩⟩
-  have h' : (derivedSeries ↥F (d + 1)).map F.subtype = ⊥ := by
+  have h' : (Subgroup.derivedSeries ↥F (d + 1)).map F.subtype = ⊥ := by
     rw [t6orth_map_subtype_derivedSeries, eq_bot_iff, ← hd]
     exact hle d
   exact Subgroup.map_injective F.subtype_injective (h'.trans (Subgroup.map_bot _).symm)

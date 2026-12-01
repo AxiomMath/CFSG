@@ -229,9 +229,9 @@ theorem card_centralizer_z (hL : LLayer hs π)
     omega
   have hCle : centralizer ({z'} : Set _) ≤ Y := by
     intro e he
-    rw [hY, mem_comap, hYs, mem_comap, mem_centralizer_singleton_iff, Subgroup.coe_subtype,
-      ← Subgroup.coe_mul, ← Subgroup.coe_mul, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.mp he]
+    have hhe : Commute e z' := mem_centralizer_singleton_iff.mp he
+    rw [hY, mem_comap, hYs, mem_comap, mem_centralizer_singleton_iff]
+    exact (hhe.map π).map PSL3Four.S.subtype
   have hY2 : IsPGroup 2 Y := by
     refine IsPGroup.comap_of_ker_isPGroup (IsPGroup.of_card (n := 6) (by rw [hYs64]; norm_num))
       π ?_
@@ -242,7 +242,7 @@ theorem card_centralizer_z (hL : LLayer hs π)
         (layer (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j))) = centralizer {z'} := by
     ext e
     rw [mem_subgroupOf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
-      Subtype.ext_iff, Subgroup.coe_mul, Subgroup.coe_mul]
+      commute_iff_eq, commute_iff_eq, Subtype.ext_iff, Subgroup.coe_mul, Subgroup.coe_mul]
   have hcard : Nat.card ↥(layer (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)) ⊓
       centralizer {(QuotientGroup.mk ⟨z, hzM⟩ : MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j))}) =
       Nat.card ↥(centralizer ({z'} : Set _)) := by

@@ -30,6 +30,6 @@ theorem representation_subgroup_sum_invariants' (ρ : G →* LinearMap.GeneralLi
     rw [Equiv.coe_mulLeft, Subgroup.coe_mul, map_mul, Units.val_mul]
   refine ⟨hinv, ?_⟩
   rintro _ ⟨w, rfl⟩ a ha
-  rw [← Module.End.mul_apply, hinv a ha]
+  rw [← mul_apply_eq_comp, hinv a ha]
 
 end CFSG.GroupTheory.SteinbergBK

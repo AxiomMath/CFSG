@@ -916,7 +916,7 @@ theorem w1369_perfect_trivial_of_simple {Q : Type} [CommGroup Q] [Finite Q]
     CFSG.AGLEmbeddingD2.McLaughlin.eq_one_of_perfect_of_simple ρ σ hsimple' hcomm hΓ ⟨x, hx⟩
   have h := congrArg (fun f : Module.End (ZMod 2) (Additive ↥I) =>
     f (Additive.ofMul (⟨v, hv⟩ : ↥I))) hσ
-  rw [Module.End.one_apply] at h
+  rw [one_apply_eq_self] at h
   rw [show σ ⟨x, hx⟩ (Additive.ofMul (⟨v, hv⟩ : ↥I)) =
       Additive.ofMul ((AX ⟨x, hx⟩) (⟨v, hv⟩ : ↥I)) from
       CFSG.RankThree.FFModules.autRep_apply _ _] at h

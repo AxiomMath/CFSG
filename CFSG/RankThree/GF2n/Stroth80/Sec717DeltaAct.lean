@@ -183,8 +183,8 @@ theorem conjL_mul (D : Sec717LayerData B φ V Nb Rb T) {r s : X} (hr : r ∈ Rb)
   have e : resP D (Rb.inv_mem (Rb.mul_mem hr hs)) w =
       resP D (Rb.inv_mem hs) (resP D (Rb.inv_mem hr) w) := by
     apply Subtype.ext
-    rw [resP_apply, resP_apply, resP_apply, mul_inv_rev, map_mul, LinearEquiv.mul_apply]
-  rw [conjL_apply, conjL_apply, conjL_apply, e, map_mul, LinearEquiv.mul_apply]
+    rw [resP_apply, resP_apply, resP_apply, mul_inv_rev, map_mul, mul_apply_eq_comp]
+  rw [conjL_apply, conjL_apply, conjL_apply, e, map_mul, mul_apply_eq_comp]
 
 omit [FiniteDimensional K E] in
 theorem conjL_one (D : Sec717LayerData B φ V Nb Rb T) (f : ↥(B.orthogonal T) →ₗ[K] E) :
@@ -332,7 +332,7 @@ theorem deltaRep_eq_one_iff (D : Sec717LayerData B φ V Nb Rb T) (hLN : L ≤ Nb
     have haL := hAL ha
     have hgaL := hRL g hg a haL
     have h2 := deltaRep_deltaHom D hLN hRL hΔ ⟨g, hg⟩ ⟨a, haL⟩ ⟨g * a * g⁻¹, hgaL⟩ rfl
-    rw [hall, LinearEquiv.coe_one, id] at h2
+    rw [hall, FunLike.coe_one_eq_id, id] at h2
     refine (hmemA ⟨_, hgaL⟩).mpr ((hmemA' _).mpr ?_)
     rw [h2]
     exact (hmemA' _).mp ((hmemA ⟨a, haL⟩).mp ha)

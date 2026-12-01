@@ -75,7 +75,8 @@ private theorem l05nL4d_nonabelian_of_central_extension
     rw [ha, hb]⟩
   have : Subsingleton J := ⟨fun a b =>
     Subtype.ext (Subsingleton.elim (a : L') (b : L'))⟩
-  have : Subsingleton (J ⧸ Subgroup.center J) := inferInstance
+  have : Subsingleton (J ⧸ Subgroup.center J) :=
+    Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (Subgroup.center J))
   have : Nontrivial (J ⧸ Subgroup.center J) := hJsimple.toNontrivial
   obtain ⟨a, b, hab⟩ := exists_pair_ne (J ⧸ Subgroup.center J)
   exact hab (Subsingleton.elim a b)

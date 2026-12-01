@@ -288,7 +288,6 @@ theorem card_adjointGroup_E6_eq [Finite K] :
     Nat.card (adjointGroup Tag.E6 K) =
       Nat.card (torusGroup Tag.E6 K) * Nat.card K ^ 36 * e6LenSum (Nat.card K) := by
   classical
-  have : Fintype (WeylGroup Tag.E6) := Fintype.ofFinite _
   rw [card_adjointGroup, ncard_posRoots_E6, finsum_eq_sum_of_fintype, sum_length_E6]
   rfl
 

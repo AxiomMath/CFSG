@@ -172,16 +172,16 @@ theorem gamB_sq (a : BI (n + 1)) :
       ((isIntOp_one n).congr (by rw [gen_zeta, zeta_sq])), qdB_zeta, one_smul]
 
 @[expose] noncomputable def posS (S : Finset (Fin (n + 1))) : Fin (dimension n) :=
-  Fintype.equivFin (Finset (Fin (n + 1))) S
+  (signSet n).symm S
 
 theorem signSet_posS (S : Finset (Fin (n + 1))) : signSet n (posS n S) = S :=
-  (Fintype.equivFin (Finset (Fin (n + 1)))).symm_apply_apply S
+  (signSet n).apply_symm_apply S
 
 theorem posS_signSet (s : Fin (dimension n)) : posS n (signSet n s) = s :=
-  (Fintype.equivFin (Finset (Fin (n + 1)))).apply_symm_apply s
+  (signSet n).symm_apply_apply s
 
 theorem posS_injective : Function.Injective (posS n) :=
-  (Fintype.equivFin (Finset (Fin (n + 1)))).injective
+  (signSet n).symm.injective
 
 theorem coe_latticeBasis_posS (S : Finset (Fin (n + 1))) :
     (latticeBasis n (posS n S) : Sp n) = (polarizationBasis n).ExteriorAlgebra S := by
@@ -228,7 +228,7 @@ theorem latticeBasis_single (i : Fin (n + 1)) :
 theorem act_act (c d : Cl n) (x : Sp n) :
     spinAction _ (polarization n) c (spinAction _ (polarization n) d x) =
       spinAction _ (polarization n) (c * d) x := by
-  rw [map_mul, Module.End.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
 
 theorem act_add_eq {c d e : Cl n} (h : c + d = e) (x : Sp n) :
     spinAction _ (polarization n) c x + spinAction _ (polarization n) d x =
@@ -237,7 +237,7 @@ theorem act_add_eq {c d e : Cl n} (h : c + d = e) (x : Sp n) :
 
 theorem act_one (x : Sp n) :
     spinAction (splitOddForm ℚ (n + 1)) (polarization n) (1 : Cl n) x = x := by
-  rw [map_one, Module.End.one_apply]
+  rw [map_one, one_apply_eq_self]
 
 theorem act_zero (x : Sp n) :
     spinAction (splitOddForm ℚ (n + 1)) (polarization n) (0 : Cl n) x = 0 := by

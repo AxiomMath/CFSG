@@ -67,7 +67,7 @@ theorem weaklyClosedIn_subgroupOf_residual {M V Q P H : Subgroup G}
   have hconjG : conjSubgroup (g : G) V ≤ G₀ := by
     intro x hx
     obtain ⟨v, hv, rfl⟩ := hx
-    exact Subgroup.Normal.conj_mem ‹G₀.Normal› v (hV hv) (g : G)
+    exact (‹G₀.Normal›).conj_mem v (hV hv) (g : G)
   have hleP : conjSubgroup (g : G) V ≤ P := by
     have h := Subgroup.map_mono (f := G₀.subtype) hg
     rw [hconj, Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype] at h
@@ -208,11 +208,11 @@ theorem pCore_subgroupOf_residual_eq {M V Q P H : Subgroup G} (hH : TwoEndHyp M 
     constructor
     · rintro ⟨y, ⟨hyM, hyG⟩, rfl⟩
       exact ⟨M.mul_mem (M.mul_mem hm hyM) (M.inv_mem hm),
-        Subgroup.Normal.conj_mem ‹G₀.Normal› y hyG m⟩
+        (‹G₀.Normal›).conj_mem y hyG m⟩
     · intro hx
       refine ⟨m⁻¹ * x * m, ⟨?_, ?_⟩, ?_⟩
       · exact M.mul_mem (M.mul_mem (M.inv_mem hm) hx.1) hm
-      · simpa using Subgroup.Normal.conj_mem ‹G₀.Normal› x hx.2 m⁻¹
+      · simpa using (‹G₀.Normal›).conj_mem x hx.2 m⁻¹
       · show m * (m⁻¹ * x * m) * m⁻¹ = x
         group
   have hMnorm : ((M ⊓ G₀).subgroupOf M).Normal := by

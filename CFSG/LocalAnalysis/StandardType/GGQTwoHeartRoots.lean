@@ -26,7 +26,7 @@ private theorem ggQ2hR_rootsOk_parts (h : Certificates.E6Heart.rootsOk () = true
     Bool.or_eq_true, List.any_eq_true, decide_eq_true_eq] at h
   exact ⟨h.1.1.1.1.1, fun a ha => (h.1.1.1.1.2 a ha).1, h.1.1.2,
     fun i hi => h.1.2 i hi,
-    fun a ha k hk => _root_.List.contains_iff_mem.mp (h.2 a ha k hk)⟩
+    fun a ha k hk => List.contains_iff_mem.mp (h.2 a ha k hk)⟩
 
 private theorem ggQ2hR_getD_eq_getElem {α : Type*} (l : List α) (n : ℕ)
     (h : n < l.length) (d : α) : l.getD n d = l[n] := by
@@ -172,7 +172,7 @@ private theorem ggQ2hR_rootAt_rroot (h : Certificates.E6Heart.rootsOk () = true)
       CFSG.ClassicalInvolution.RouteD.RRoot C (toVec (Certificates.E6Heart.rootAt k)) := by
   intro k
   induction k using Nat.strong_induction_on with
-  | h k ih =>
+  | ind k ih =>
     intro hk
     rcases lt_or_ge k 6 with hk6 | hk6
     · rw [ggQ2hR_rootAt_eq_unitV h k hk6, ggQ2hR_unitV_toVec ⟨k, hk6⟩]

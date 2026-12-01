@@ -71,7 +71,7 @@ theorem mulL_spec {g : List ℕ} (hg : g.length = 12) (h : List ℕ) (x : V12) :
 theorem HasRows.mul {g h : G12} {r s : List ℕ} (hg : HasRows g r) (hh : HasRows h s) :
     HasRows (g * h) (mulL r s) :=
   ⟨by rw [length_mulL]; exact hh.1, fun x => by
-    rw [LinearEquiv.mul_apply, hh.2, hg.2, mulL_spec hg.1]⟩
+    rw [mul_apply_eq_comp, hh.2, hg.2, mulL_spec hg.1]⟩
 
 theorem HasRows.eq {g h : G12} {r : List ℕ} (hg : HasRows g r) (hh : HasRows h r) : g = h :=
   LinearEquiv.ext fun x => (hg.2 x).trans (hh.2 x).symm
@@ -137,7 +137,7 @@ theorem mon_pairVec (c : Fin 6 → ZMod 3) (π : Equiv.Perm (Fin 6)) (ε : ZMod 
     (p : ZMod 2 × ZMod 2) :
     (diagE c * permE π * frobE ^ ε.val) (MonAux.pairVec i p) =
       MonAux.pairVec (π i) (omegaPow (c (π i)) (frIter ε p)) := by
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, frobPow_pairVec, MonAux.permE_pairVec,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, frobPow_pairVec, MonAux.permE_pairVec,
     MonAux.diagE_pairVec]
 
 @[expose] def pairCode (i : Fin 6) (p : ZMod 2 × ZMod 2) : ℕ :=

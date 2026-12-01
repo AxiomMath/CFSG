@@ -89,7 +89,7 @@ theorem smul_eq_self_of_mem_elationGenerators {L : Submodule K (Fin n → K)}
 
 theorem exists_eq_span_of_finrank_eq_one {L : Submodule K (Fin n → K)} (hL : finrank K L = 1) :
     ∃ v : Fin n → K, v ≠ 0 ∧ L = K ∙ v :=
-  ⟨(Projectivization.mk'' L hL).rep, Projectivization.rep_nonzero _, by
+  ⟨(Projectivization.mk'' L hL).rep, Projectivization.rep_ne_zero _, by
     rw [← Projectivization.submodule_eq, Projectivization.submodule_mk'']⟩
 
 theorem elationGenerators_eq_lineStab {L : Submodule K (Fin n → K)} (hL : finrank K L = 1) :
@@ -100,7 +100,7 @@ theorem elationGenerators_eq_lineStab {L : Submodule K (Fin n → K)} (hL : finr
   rw [mem_elationGenerators_iff, SetLike.mem_coe, Matrix.SpecialLinearGroup.mem_lineStab_iff]
   refine ⟨fun h => h.1, fun h => ⟨h, fun w hw => ?_⟩⟩
   obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hw
-  rw [smul_comm, Matrix.SpecialLinearGroup.lineStab_fix_of_span v hv A h]
+  rw [smul_comm, Matrix.SpecialLinearGroup.lineStab_fix_of_span v A h]
 
 theorem elationSubgroup_eq_lineStab {L : Submodule K (Fin n → K)} (hL : finrank K L = 1) :
     elationSubgroup L = Matrix.SpecialLinearGroup.lineStab L := by
@@ -113,7 +113,7 @@ theorem linear_elation_abelian {L : Submodule K (Fin n → K)} (hL : finrank K L
   refine ⟨by rw [elationSubgroup_eq_lineStab hL, elationGenerators_eq_lineStab hL], ?_⟩
   intro a ha b hb
   rw [elationSubgroup_eq_lineStab hL, hLv] at ha hb
-  exact Matrix.SpecialLinearGroup.lineStab_isMulCommutative_of_span' v hv a b ha hb
+  exact Matrix.SpecialLinearGroup.lineStab_isMulCommutative_of_span' v a b ha hb
 
 theorem conj_mem_elationGenerators {L : Submodule K (Fin n → K)}
     {A : SpecialLinearGroup (Fin n) K} (hA : A ∈ elationGenerators L)

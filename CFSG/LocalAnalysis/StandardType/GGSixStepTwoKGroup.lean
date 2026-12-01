@@ -39,7 +39,7 @@ abbrev GGHypQuot (H : Subgroup W) : Type := ↥H ⧸ CFSG.pCore 2 ↥H
         ∀ e ∈ ggHypImage H E, ∃ φ ∈ I,
           LargeEvenInduces θ (fun l l' => (l' : GGHypQuot H) = e⁻¹ * l * e) φ)) ∧
   (commutator ↥(ggHypLayer H) = ⊤ ∨ LargeEvenLayer (⊤ : Subgroup (GGHypQuot H)) = ⊥) ∧
-  (∃ k : ℕ, derivedSeries ↥H k ≤ (ggHypLayer H).subgroupOf H) ∧
+  (∃ k : ℕ, Subgroup.derivedSeries ↥H k ≤ (ggHypLayer H).subgroupOf H) ∧
   (LargeEvenLayer (⊤ : Subgroup (GGHypQuot H)) ≠ ⊥ →
     GGTwoConstrained ↥(ggHypLayer H) ∨
       (CFSG.Assembly.IsQuasisimple ↥(ggHypLayer H) ∧

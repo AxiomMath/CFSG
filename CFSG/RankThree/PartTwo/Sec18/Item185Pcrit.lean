@@ -45,7 +45,7 @@ private theorem finrank_eigenspace_conj (f g h : Module.End K V) (hgh : g * h = 
   have hmap : Module.End.eigenspace (g * f * h) 1 = (Module.End.eigenspace f 1).map g := by
     ext v
     simp only [Submodule.mem_map, Module.End.mem_eigenspace_iff, one_smul,
-      Module.End.mul_apply]
+      mul_apply_eq_comp]
     constructor
     · intro hv
       refine ⟨h v, ?_, e2 v⟩
@@ -61,7 +61,7 @@ private theorem exists_smul_of_finrank_one [FiniteDimensional K V] {L : Submodul
     ∃ a : K, ∀ v ∈ L, g v = a • v := by
   obtain ⟨u, hu⟩ := Module.finrank_pos_iff_exists_ne_zero.mp
     (by omega : 0 < Module.finrank K L)
-  have hspan : ∀ w : L, ∃ c : K, c • u = w := (finrank_eq_one_iff_of_nonzero' u hu).mp hL
+  have hspan : ∀ w : L, ∃ c : K, c • u = w := (finrank_eq_one_iff_of_ne_zero' u hu).mp hL
   have hgu : g (u : V) ∈ L := hg _ u.2
   obtain ⟨a, ha⟩ := hspan ⟨g (u : V), hgu⟩
   refine ⟨a, fun v hv => ?_⟩
@@ -258,7 +258,7 @@ private theorem la_core {K V B : Type} [Field K] [AddCommGroup V] [Module K V]
       ρ e v ∈ Module.End.eigenspace (ρ b) 1 := by
     intro b e v hv
     rw [Module.End.mem_eigenspace_iff, one_smul] at hv ⊢
-    rw [← Module.End.mul_apply, ← map_mul, hcomm b e, map_mul, Module.End.mul_apply, hv]
+    rw [← mul_apply_eq_comp, ← map_mul, hcomm b e, map_mul, mul_apply_eq_comp, hv]
   have hfixpair : ∀ b c : B, b ≠ 1 → c ∉ Subgroup.zpowers b → ∀ e : B, ∀ v : V,
       ρ b v = v → ρ c v = v → ρ e v = v := by
     intro b c hb hc e v hbv hcv
@@ -268,17 +268,17 @@ private theorem la_core {K V B : Type} [Field K] [AddCommGroup V] [Module K V]
           change ρ x v = v at hx
           change ρ y v = v at hy
           show ρ (x * y) v = v
-          rw [map_mul, Module.End.mul_apply, hy, hx]
+          rw [map_mul, mul_apply_eq_comp, hy, hx]
         one_mem' := by
           show ρ 1 v = v
-          rw [map_one, Module.End.one_apply]
+          rw [map_one, one_apply_eq_self]
         inv_mem' := fun {x} hx => by
           change ρ x v = v at hx
           show ρ x⁻¹ v = v
           calc ρ x⁻¹ v = ρ x⁻¹ (ρ x v) := by rw [hx]
             _ = v := by
-              rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-                Module.End.one_apply] }
+              rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+                one_apply_eq_self] }
     have hle : Subgroup.zpowers b ⊔ Subgroup.zpowers c ≤ St :=
       sup_le (Subgroup.zpowers_le.mpr (show b ∈ St from hbv))
         (Subgroup.zpowers_le.mpr (show c ∈ St from hcv))
@@ -295,7 +295,7 @@ private theorem la_core {K V B : Type} [Field K] [AddCommGroup V] [Module K V]
         rw [htop]
         exact Submodule.mem_top
       rw [Module.End.mem_eigenspace_iff, one_smul] at hv
-      rw [Module.End.one_apply]
+      rw [one_apply_eq_self]
       exact hv
   by_cases hzero : f = 0
   · intro b
@@ -309,7 +309,7 @@ private theorem la_core {K V B : Type} [Field K] [AddCommGroup V] [Module K V]
       rw [hV0, Submodule.mem_bot] at hv
       exact hv
     ext v
-    rw [hvz (ρ b v), Module.End.one_apply, hvz v]
+    rw [hvz (ρ b v), one_apply_eq_self, hvz v]
   exfalso
   have hf1 : f = 1 := by omega
   have hd2 : Module.finrank K V = 2 := by omega
@@ -358,9 +358,9 @@ private theorem la_core {K V B : Type} [Field K] [AddCommGroup V] [Module K V]
     obtain ⟨v, hv⟩ : ∃ v : V, v ≠ 0 :=
       Module.finrank_pos_iff_exists_ne_zero.mp (by omega : 0 < Module.finrank K V)
     have h1 : ρ (e ^ 3) v = v := by
-      rw [hexp e, map_one, Module.End.one_apply]
+      rw [hexp e, map_one, one_apply_eq_self]
     have h2 : ρ (e ^ 3) v = (lam e ^ 3) • v := by
-      simp only [pow_three, map_mul, Module.End.mul_apply, hlam, smul_smul]
+      simp only [pow_three, map_mul, mul_apply_eq_comp, hlam, smul_smul]
     have h4 : (lam e ^ 3 - 1) • v = 0 := by
       rw [sub_smul, one_smul, ← h2, h1, sub_self]
     rcases smul_eq_zero.mp h4 with h | h
@@ -386,7 +386,7 @@ private theorem la_core {K V B : Type} [Field K] [AddCommGroup V] [Module K V]
   have htopg : Module.End.eigenspace (ρ (e⁻¹ * e')) 1 = ⊤ := by
     rw [hgone, eq_top_iff]
     intro v _
-    rw [Module.End.mem_eigenspace_iff, Module.End.one_apply, one_smul]
+    rw [Module.End.mem_eigenspace_iff, one_apply_eq_self, one_smul]
   have h := hfb (e⁻¹ * e') hg1
   rw [htopg, finrank_top, hd2, hf1] at h
   omega
@@ -400,7 +400,7 @@ private theorem mem_frattiniKer_of_frattiniLin_eq_one {Y : Type} [Group Y] [Fini
   | H x =>
     have := congrArg (fun f : Module.End (ZMod p) (Additive (D ⧸ frattini D)) =>
       f (Additive.ofMul (x : D ⧸ frattini D))) hy
-    simp only [frattiniLin_apply, Module.End.one_apply] at this
+    simp only [frattiniLin_apply, one_apply_eq_self] at this
     rw [MulAut.one_apply, CriticalAt.frattiniAct, MonoidHom.comp_apply]
     exact (quotientAutomorphism_apply _ _ _).trans (Additive.ofMul.injective this)
 

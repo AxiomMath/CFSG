@@ -41,11 +41,11 @@ theorem map_centralizer_subtype_eq_inf {G : Type*} [Group G] (H : Subgroup G) (x
   · rintro ⟨g, hg, rfl⟩
     refine Subgroup.mem_inf.mpr ⟨g.2, mem_centralizer_singleton_iff.mpr ?_⟩
     have := congrArg Subtype.val (mem_centralizer_singleton_iff.mp hg)
-    simpa using this
+    exact (commute_iff_eq _ _).mpr this
   · intro hg
     obtain ⟨hgH, hgC⟩ := Subgroup.mem_inf.mp hg
     refine ⟨⟨g, hgH⟩, mem_centralizer_singleton_iff.mpr (Subtype.ext ?_), rfl⟩
-    simpa using mem_centralizer_singleton_iff.mp hgC
+    simpa using (mem_centralizer_singleton_iff.mp hgC).eq
 
 theorem even_of_cycleType_replicate {n m : ℕ} (π : Equiv.Perm (Fin n))
     (hc : π.cycleType = Multiset.replicate m 2) (hs : Equiv.Perm.sign π = 1) : m % 2 = 0 := by

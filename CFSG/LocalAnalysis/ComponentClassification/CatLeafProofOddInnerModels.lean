@@ -134,7 +134,7 @@ theorem oddLie_unitary {E W : Type} [Field E] [Finite E] [AddCommGroup W] [Modul
         sigma h hsym hnd hsigma hne hd
       have hadm : StatedLieAdmissible .PSL 2 ℓ e :=
         admissible_PSL hℓ he le_rfl (Or.inr (by omega)) (Or.inr h3)
-      exact oddLie_of_commutator_le hquasi (Abelianization.commutator_subset_ker _)
+      exact oddLie_of_commutator_le hquasi (Group.Abelianization.commutator_le_ker _)
         (oddLieCentralQuotient_of_mulEquiv eSL (oddLie_SL hadm hfix)) hL
   · have hadm : StatedLieAdmissible .PSU (Module.finrank E W) ℓ e :=
       ⟨hℓ, he, hW3, fun h' => by have := (Prod.mk.inj h').2; omega⟩

@@ -53,9 +53,11 @@ theorem getD_ofFn9 (f : Fin 9 → GF64) (t : ℕ) (h : t < 9) :
 
 theorem toMat3_ofMat3 (M : Matrix (Fin 3) (Fin 3) GF64) : toMat3 (ofMat3 M) = M := by
   refine Matrix.ext fun i j => ?_
+  have h1 : (3 * i.val + j.val) / 3 = i.val := by omega
+  have h2 : (3 * i.val + j.val) % 3 = j.val := by omega
   simp only [toMat3, ofMat3, Matrix.of_apply]
   rw [getD_ofFn9 _ _ (by omega)]
-  congr 1 <;> (ext; simp; try omega)
+  simp only [h1, h2]
 
 theorem toMat3_mulArr3 (A B : Array GF64) : toMat3 (mulArr3 A B) = toMat3 A * toMat3 B := by
   refine Matrix.ext fun i j => ?_

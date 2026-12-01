@@ -32,7 +32,7 @@ theorem eq_of_inv_mul_mem_center {G H : Type*} [Group G] [Group H] [Group.IsPerf
             = ((φ₂ b)⁻¹ * ((φ₂ a)⁻¹ * φ₁ a)) * φ₁ b := by group
           _ = (((φ₂ a)⁻¹ * φ₁ a) * (φ₂ b)⁻¹) * φ₁ b := by rw [hca]
           _ = ((φ₂ a)⁻¹ * φ₁ a) * ((φ₂ b)⁻¹ * φ₁ b) := by group }
-  have hker : commutator G ≤ δ.ker := Abelianization.commutator_subset_ker δ
+  have hker : commutator G ≤ δ.ker := Group.Abelianization.commutator_le_ker δ
   rw [Group.IsPerfect.commutator_eq_top] at hker
   have h1 : δ g = 1 := hker (Subgroup.mem_top g)
   have h2 : (φ₂ g)⁻¹ * φ₁ g = 1 := congrArg Subtype.val h1

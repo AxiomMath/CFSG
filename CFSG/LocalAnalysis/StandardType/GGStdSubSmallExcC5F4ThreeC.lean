@@ -61,6 +61,7 @@ theorem isSolvable_centralizer_of_trace_eq_zero {K : Type} [Field K] [Finite K] 
     ext c
     rw [Subgroup.mem_centralizer_singleton_iff, mem_fixSubgroup, MulAut.conj_apply,
       mul_inv_eq_iff_eq_mul, eq_comm]
+    exact commute_iff_eq c x
   refine CFSG.Quasithin.H13.NQCat.isSolvable_of_forall_isPerfect fun Q hQ => ?_
   have hPP := hlayer _ ((Subgroup.map_subtype_le Q).trans hfix.le)
     (by rw [← Subgroup.map_commutator, Subgroup.isPerfect_iff.1 hQ])

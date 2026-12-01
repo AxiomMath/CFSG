@@ -25,12 +25,12 @@ theorem weakCore_eq_top_M_three {K : Type} [Group K] [Finite K]
   weakCore_eq_top_of_normalizerGen
     (CFSG.AGLEmbedding.MonsterThree.liftableNormalizerGen_M e.injective.nontrivial) e hZ T
 
-theorem genData_M_five {T : Type} [Group T] [Finite T] [IsSimpleGroup T] [Fact (Nat.Prime 5)]
+theorem genData_M_five {T : Type} [Group T] [Finite T] [IsSimpleGroup T]
     (e : T ≃* NativeSporadic.Carrier .M) : GenData T 5 :=
   ⟨CFSG.AGLEmbedding.Norton.MON5_7.weakCore_five_of_monster e,
     CFSG.AGLEmbedding.Norton.MON5_7.coverWeakGen_five_of_monster e⟩
 
-theorem genData_M_seven {T : Type} [Group T] [Finite T] [IsSimpleGroup T] [Fact (Nat.Prime 7)]
+theorem genData_M_seven {T : Type} [Group T] [Finite T] [IsSimpleGroup T]
     (e : T ≃* NativeSporadic.Carrier .M) : GenData T 7 := by
   obtain ⟨ε⟩ := CFSG.RankThree.PartOne.SPOR.mulEquiv_Gmat_of_simple e
   have : Finite ↥CFSG.Monster.Generated.Gmat := Finite.of_equiv T ε.toEquiv
@@ -39,7 +39,7 @@ theorem genData_M_seven {T : Type} [Group T] [Finite T] [IsSimpleGroup T] [Fact 
     CFSG.AGLEmbedding.Norton.MON5_7.coverWeakGen_seven_of_monster e⟩
 
 theorem rankData_M_thirteen {T : Type} [Group T] [Finite T] [IsSimpleGroup T]
-    [Fact (Nat.Prime 13)] (e : T ≃* NativeSporadic.Carrier .M) : RankData T 13 := by
+    (e : T ≃* NativeSporadic.Carrier .M) : RankData T 13 := by
   have hcard : Nat.card T = monsterOrder :=
     CFSG.AGLEmbedding.MonsterRows.card_eq_monsterOrder CFSG.Open.Thm.monster_y443_derived_card e
   have hS : ¬ 13 ^ 4 ∣ Nat.card T := by

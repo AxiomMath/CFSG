@@ -30,7 +30,7 @@ private theorem parP_inf_parP2_eq_hypBorel : parP h ⊓ parP2 h = hypBorel h 2 0
 private theorem isSolvable_hypBorel : Group.IsSolvable ↥(hypBorel h 2 0) := by
   have := CFSG.Quasithin.H13.U4Par.finite_hypSU h
   have hU : Group.IsSolvable ↥((hypUnitriangular h 2 0).subgroupOf (hypBorel h 2 0)) :=
-    @IsNilpotent.to_isSolvable _ _ ((isSylowTwoOf_hypUnitriangular h).2.1.of_equiv
+    @Group.IsNilpotent.to_isSolvable _ _ ((isSylowTwoOf_hypUnitriangular h).2.1.of_equiv
       (Subgroup.subgroupOfEquivOfLe (hypUnitriangular_le_hypBorel h)).symm).isNilpotent
   have hK : Group.IsSolvable (Fin 2 → Kˣ) :=
     Group.isSolvable_of_comm fun a b => mul_comm a b

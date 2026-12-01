@@ -192,8 +192,8 @@ theorem NFCtx.card_O2_transport (h : NFCtx G z S ε q L₁ L₂ K₁ K₂) (hKA�
             bar_mem_barOf_iff.2 ⟨x, h.comp.le₁ x.2.1, x.2.1, rfl⟩
           exact h.comp.bar₁ ▸ this
         · refine Subgroup.mem_centralizer_singleton_iff.2 ?_
-          have hxt : (x : G) * t = t * x := Subgroup.mem_centralizer_singleton_iff.1 x.2.2
-          rw [← map_mul, ← map_mul]
+          have hxt : (x : G) * t = t * x := (Subgroup.mem_centralizer_singleton_iff.1 x.2.2).eq
+          rw [commute_iff_eq, ← map_mul, ← map_mul]
           congr 1
           exact Subtype.ext hxt⟩
       map_one' := by apply Subtype.ext; exact (map_one (toBar z) : toBar z 1 = 1)

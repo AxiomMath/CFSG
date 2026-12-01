@@ -47,7 +47,7 @@ theorem ptImg_eq {R : Nat → Nat} (hn : uPts.size = 693)
     (lt_of_le_of_lt ((uPos_le' _).trans hn.le) (by norm_num))] at e
   unfold ptImg fldR
   rw [e, CFSG.KC.U6.Snd.fget_eq, Nat.mul_comm a 10]
-  all_goals norm_num
+  norm_num
 
 theorem bounds_of {C : List (List Nat)} {R : Nat → Nat} (h : chkCTree C R = true) :
     C.length = 693 ∧

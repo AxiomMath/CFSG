@@ -320,7 +320,7 @@ theorem reflGenerated_of_weylOfType {p : ℕ} {Bs : Subgroup G} {ι : Type}
   obtain ⟨f, hf⟩ := h
   apply le_antisymm
   · have hgen : Subgroup.closure (Set.range M.simple) = ⊤ :=
-      M.toCoxeterSystem.subgroup_closure_range_simple
+      M.toCoxeterSystem.subgroupClosure_range_simple
     let C : Subgroup ↥A :=
       (Subgroup.closure {a : MulAut ↥Bs | a ∈ A ∧ GGIsReflection p a}).comap A.subtype
     have hfac : Subgroup.comap (f : M.Group →* ↥A) C = ⊤ := by

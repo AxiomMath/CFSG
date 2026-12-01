@@ -318,6 +318,7 @@ theorem Hyp.exists_conj_mem_B₁ (hd : d.Hyp) (hI : InvolutionsConjIntoV h)
     · rw [hg']
       refine mem_centralizer_singleton_iff.2 ?_
       have hyt : y * d.t = d.t * y := d.L_commute_centralizer y hyL d.t hd.t_mem
+      show (d.t * y) * d.t = d.t * (d.t * y)
       rw [mul_assoc, hyt]
     · rw [hg']
       exact mul_mem (mem_sup_right hd.t_mem) (mem_sup_left hyL)

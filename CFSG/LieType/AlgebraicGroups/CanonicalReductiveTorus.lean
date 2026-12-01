@@ -45,7 +45,7 @@ theorem pow_length_eq_prod_conj_mul_prod_commutatorElement {G : Type*} [Group G]
 omit [IsAlgClosed k] in
 theorem commutatorElement_mem_range_derivedCoordinateMap
     (M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k) (g h : WithConv (M →ₐ[k] k)) :
-    ⁅g, h⁆ ∈ (TauCeti.AlgHom.mapDomain (A := k) (derivedCoordinateMap M)).range := by
+    ⁅g, h⁆ ∈ (BialgHom.mapDomain (A := k) (derivedCoordinateMap M)).range := by
   have hc := TauCeti.CommHopfAlgCat.commutator_mem_derivedPointsSubgroup M.obj
     (CommAlgCat.of k k) g h
   rw [TauCeti.CommHopfAlgCat.mem_quotientPointsSubgroup_iff] at hc
@@ -78,7 +78,7 @@ theorem exists_connectedCenter_cocharacter_lift
   have hmem := (TauCeti.CommHopfAlgCat.mem_centerPointsSubgroup_iff M.obj
     (CommAlgCat.of k k) (TauCeti.Cocharacter.pointsHom k μ t)).2 hcentral
   have h := (TauCeti.CommHopfAlgCat.mem_quotientPointsSubgroup_iff M.obj _ _ _).1 hmem a ha
-  simpa only [TauCeti.Cocharacter.pointsHom_apply, TauCeti.AlgHom.mapDomain_apply_apply] using h
+  simpa only [TauCeti.Cocharacter.pointsHom_apply, BialgHom.mapDomain_apply_apply] using h
 
 theorem pointsHom_mem_connectedCenter_of_commute
     (M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k) [IsReduced M]
@@ -86,14 +86,14 @@ theorem pointsHom_mem_connectedCenter_of_commute
     (hμ : ∀ t : kˣ, ∀ g : WithConv (M →ₐ[k] k),
       Commute (TauCeti.Cocharacter.pointsHom k μ t) g) :
     ∀ t : kˣ, TauCeti.Cocharacter.pointsHom k μ t ∈
-      (TauCeti.AlgHom.mapDomain (A := k) (connectedCenterCoordinateMap M)).range := by
+      (BialgHom.mapDomain (A := k) (connectedCenterCoordinateMap M)).range := by
   obtain ⟨μZ, hμZ⟩ := exists_connectedCenter_cocharacter_lift M μ hμ
   intro t
   refine ⟨TauCeti.Cocharacter.pointsHom k μZ t, ?_⟩
   have h := congrArg (fun ν : M →ₐc[k] LaurentPolynomial k =>
     TauCeti.Cocharacter.pointsHom k ν t) hμZ
   simpa only [TauCeti.Cocharacter.pointsHom_apply,
-    TauCeti.AlgHom.mapDomain_comp, MonoidHom.comp_apply] using h
+    BialgHom.mapDomain_comp, MonoidHom.comp_apply] using h
 
 theorem scalar_action_of_normalizer_fixed_on_simple
     (M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k)
@@ -203,7 +203,7 @@ theorem pointsHom_mem_connectedCenter_of_normalizer_fixed
       ∀ t : kˣ, g * TauCeti.Cocharacter.pointsHom k μ t * g⁻¹ =
         TauCeti.Cocharacter.pointsHom k μ t) :
     ∀ t : kˣ, TauCeti.Cocharacter.pointsHom k μ t ∈
-      (TauCeti.AlgHom.mapDomain (A := k) (connectedCenterCoordinateMap M)).range := by
+      (BialgHom.mapDomain (A := k) (connectedCenterCoordinateMap M)).range := by
   let : Algebra.Smooth k M := hM.smooth
   let : IsReduced M := TauCeti.isReduced_of_smooth k M
   exact pointsHom_mem_connectedCenter_of_commute M μ
@@ -221,7 +221,7 @@ theorem exists_list_normalizer_conjugate_prod_mem_connectedCenter
         (TauCeti.CommHopfAlgCat.quotientPointsSubgroup M.obj I (CommAlgCat.of k k) :
           Set (WithConv (M →ₐ[k] k)))) ∧
       ∀ t : kˣ, (ns.map fun n => n * TauCeti.Cocharacter.pointsHom k μ t * n⁻¹).prod ∈
-        (TauCeti.AlgHom.mapDomain (A := k) (connectedCenterCoordinateMap M)).range := by
+        (BialgHom.mapDomain (A := k) (connectedCenterCoordinateMap M)).range := by
   have htor := ((TauCeti.HopfIdeal.isMaximalTorus_iff k M.obj I).mp hI).1
   obtain ⟨n,π,hπ,hker⟩ := RegularCocharacter.exists_splitCoordinates M I htor
   obtain ⟨ψ₀,hψ₀⟩ := RegularCocharacter.exists_eq_cocharacterOfAddHom π hπ μ
@@ -242,13 +242,13 @@ theorem quotientPointsSubgroup_le_connectedCenter_sup_derived
     (hM : TauCeti.reductiveCommHopfAlgProperty k M)
     (I : TauCeti.HopfIdeal k M) (hI : TauCeti.HopfIdeal.IsMaximalTorus k M.obj I) :
     TauCeti.CommHopfAlgCat.quotientPointsSubgroup M.obj I (CommAlgCat.of k k) ≤
-      (TauCeti.AlgHom.mapDomain (A := k) (connectedCenterCoordinateMap M)).range ⊔
-        (TauCeti.AlgHom.mapDomain (A := k) (derivedCoordinateMap M)).range := by
+      (BialgHom.mapDomain (A := k) (connectedCenterCoordinateMap M)).range ⊔
+        (BialgHom.mapDomain (A := k) (derivedCoordinateMap M)).range := by
   have htorus := ((TauCeti.HopfIdeal.isMaximalTorus_iff k M.obj I).mp hI).1
   obtain ⟨n, π, hπ, hker⟩ := RegularCocharacter.exists_splitCoordinates M I htorus
   let T := TauCeti.CommHopfAlgCat.quotientPointsSubgroup M.obj I (CommAlgCat.of k k)
   have hmemT : ∀ s : WithConv (M →ₐ[k] k),
-      s ∈ T ↔ ∃ σ, TauCeti.AlgHom.mapDomain (A := k) π σ = s :=
+      s ∈ T ↔ ∃ σ, BialgHom.mapDomain (A := k) π σ = s :=
     RegularCocharacter.mem_quotientPointsSubgroup_iff_exists_mapDomain M I π hπ hker
   have hT : ∀ x ∈ T, ∀ y ∈ T, Commute x y := fun x hx y hy =>
     RegularCocharacter.commute_of_mem_range_mapDomain π ((hmemT x).mp hx) ((hmemT y).mp hy)

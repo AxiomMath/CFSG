@@ -103,7 +103,7 @@ private theorem orthTRank_block_scalar {K : Type} [Field K] [Finite K] [CharP K 
       mem_othersSpace_of_apply (Subgroup.inv_mem _ hy_cent) hv
     change ((y : V ≃ₗ[K] V) * (f : V ≃ₗ[K] V) * (y : V ≃ₗ[K] V)⁻¹ *
       (f : V ≃ₗ[K] V)⁻¹) v = v
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp,
       hf_inv_fix, hf_fix _ hy_inv_mem]
     exact LinearEquiv.apply_symm_apply (y : V ≃ₗ[K] V) v
   have hcB : c ∈ supportedBlock Q (x : V ≃ₗ[K] V) h :=
@@ -325,7 +325,7 @@ private theorem orthTRank_fixed_trivial {K : Type} [Field K] [Finite K] [CharP K
   have hgw : g (w : V) ∈ fixedSpace (x : V ≃ₗ[K] V) := mem_fixedSpace_of_apply hgcent hw
   have hyr : (y : V ≃ₗ[K] V) r ∈ othersSpace (x : V ≃ₗ[K] V).toLinearMap (X - 1) :=
     mem_othersSpace_of_apply hycent hr
-  simp only [LinearEquiv.mul_apply, map_add]
+  simp only [mul_apply_eq_comp, map_add]
   rw [h1 ⟨g (w : V), hgw⟩, h1 ⟨w, hw⟩, hgfix _ hr, hgfix _ hyr]
 
 private theorem orthTRank_fixed {K : Type} [Field K] [Finite K] [CharP K 2]

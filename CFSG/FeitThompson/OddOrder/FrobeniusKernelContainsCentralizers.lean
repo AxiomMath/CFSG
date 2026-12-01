@@ -49,7 +49,7 @@ theorem exists_mem_conj_eq_mul_of_inf_centralizer_eq_bot [H.Normal] [Finite H] {
       ?_, ?_⟩
     · have h1 : ConjAct.ofConjAct (x : ConjAct L) ∈ H := (hmem _).1 x.2
       have h2 : e * (ConjAct.ofConjAct (x : ConjAct L))⁻¹ * e⁻¹ ∈ H := by
-        simpa using (Subgroup.Normal.conj_mem ‹H.Normal› _ (H.inv_mem h1) e)
+        simpa using (‹H.Normal›.conj_mem _ (H.inv_mem h1) e)
       simpa [mul_assoc] using H.mul_mem h1 h2
     · change ConjAct.ofConjAct (x : ConjAct L) * e * (ConjAct.ofConjAct (x : ConjAct L))⁻¹ * e⁻¹ * e
         = x • e

@@ -23,15 +23,15 @@ theorem e7_pure_sub [CharP K 2] {r : V K ≃ₗ[K] V K} (hr : IsRt5 r) {p : V K}
   obtain ⟨h, rfl⟩ := mem_EAut_iff_act7.mp hg'EAut
   obtain ⟨u, μ, c₀, hu, hc₀, hline⟩ := e7_lineNF (g := p₁⁻¹ * h) hc
   have hv : act7 p₁⁻¹ (c • act7 h (w0 : V K)) = c₀ • act7 u (Finsupp.single μ 1) := by
-    rw [← hline, map_smul, act7_mul, LinearEquiv.mul_apply]
+    rw [← hline, map_smul, act7_mul, mul_apply_eq_comp]
   have hgact : ∀ z : V K, act7 g z = act7 p₁ (act7 (e7Data_valid.xm K theta a) (act7 p₁⁻¹ z)) := by
     intro z
-    rw [hg, act7_mul, act7_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [hg, act7_mul, act7_mul, mul_apply_eq_comp, mul_apply_eq_comp]
   have hinv : ∀ z : V K, act7 p₁ (act7 p₁⁻¹ z) = z := by
     intro z
     have h1 : act7 (p₁ * p₁⁻¹) z = z := by
       rw [mul_inv_cancel, act7_one]; rfl
-    rw [act7_mul, LinearEquiv.mul_apply] at h1
+    rw [act7_mul, mul_apply_eq_comp] at h1
     exact h1
   have key : ∀ z : V K, act7 g z - z =
       act7 p₁ (act7 (e7Data_valid.xm K theta a) (act7 p₁⁻¹ z) - act7 p₁⁻¹ z) := by
@@ -42,7 +42,7 @@ theorem e7_pure_sub [CharP K 2] {r : V K ≃ₗ[K] V K} (hr : IsRt5 r) {p : V K}
     intro w
     have h2 : act7 (e7Data_valid.xm K theta a * u) w = act7 (u * e7Data_valid.xm K theta a) w := by
       rw [fe3_uni_comm_xm_theta hu a]
-    rw [act7_mul, LinearEquiv.mul_apply, act7_mul, LinearEquiv.mul_apply] at h2
+    rw [act7_mul, mul_apply_eq_comp, act7_mul, mul_apply_eq_comp] at h2
     rw [h2]
   have hxv : ∀ s : V K, act7 (e7Data_valid.xm K theta a) (c₀ • act7 u s) - c₀ • act7 u s =
       c₀ • act7 u (act7 (e7Data_valid.xm K theta a) s - s) := by
@@ -59,7 +59,7 @@ theorem e7_pure_sub [CharP K 2] {r : V K ≃ₗ[K] V K} (hr : IsRt5 r) {p : V K}
     have hY : act7 p₁ (act7 u (Finsupp.single (shift theta μ) 1)) =
         vAut K (((p₁ * u : G7 K) : (Module.End K (V K))ˣ) * g'') (w0 : V K) := by
       rw [← hg''w]
-      simp only [act7, vAut_apply, Units.val_mul, Module.End.mul_apply, Subgroup.coe_mul]
+      simp only [act7, vAut_apply, Units.val_mul, mul_apply_eq_comp, Subgroup.coe_mul]
     have hmem : vAut K (((p₁ * u : G7 K) : (Module.End K (V K))ˣ) * g'') ∈ EAut K :=
       Subgroup.mem_map.mpr ⟨((p₁ * u : G7 K) : (Module.End K (V K))ˣ) * g'',
         mul_mem (p₁ * u : G7 K).2 hg''mem, rfl⟩

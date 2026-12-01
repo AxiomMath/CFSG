@@ -168,18 +168,11 @@ theorem card_modEq_fixed {α : Type*} [Finite α] (σ : Equiv.Perm α) (h5 : σ 
   classical
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have := Fintype.ofFinite α
-  let f : Function.End α := ⇑σ
-  have hpow : ∀ k : ℕ, f ^ k = (⇑(σ ^ k) : Function.End α) := by
-    intro k
-    induction k with
-    | zero => rfl
-    | succ k ih =>
-      rw [pow_succ, ih, pow_succ]
-      rfl
-  have h := Equiv.Perm.card_fixedPoints_modEq (f := f) (p := 5) (n := 1) (by
-    rw [pow_one, hpow, h5]; rfl)
+  have h := Equiv.Perm.card_fixedPoints_modEq (f := (⇑σ : α → α)) (p := 5) (n := 1) (by
+    rw [pow_one, ← Equiv.Perm.coe_pow, h5]; rfl)
   have e : Nat.card α = Fintype.card α := Nat.card_eq_fintype_card
-  have e2 : Nat.card (Function.fixedPoints σ) = Fintype.card ↑(Function.fixedPoints f) := by
+  have e2 : Nat.card (Function.fixedPoints σ) =
+      Fintype.card ↑(Function.fixedPoints (⇑σ : α → α)) := by
     rw [Nat.card_eq_fintype_card]
   rw [e, e2]
   exact h

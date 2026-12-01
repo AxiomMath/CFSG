@@ -37,7 +37,7 @@ theorem exists_trace_one_pair_of_elemAbelian_sl_four
   have hmul : ∀ g h, ρ (g * h) = ρ g * ρ h := by
     intro g h
     ext v
-    simp [ρ, map_mul, Module.End.mul_apply]
+    simp [ρ, map_mul]
   have hone : ρ 1 = 1 := by ext v; simp [ρ]
   have hinj : ∀ g, ρ g = 1 → g = 1 := by
     intro g h
@@ -622,7 +622,7 @@ theorem exists_prime_order_centralizer_elemAbelian_nine_sl_four
   have : Fact p.Prime := ⟨hp⟩
   let ρ : SpecialLinearGroup (Fin 4) K → (Fin 4 → K) →ₗ[K] (Fin 4 → K) :=
     fun g => (SpecialLinearGroup.toLin' g).toLinearMap
-  have hmul : ∀ g h, ρ (g * h) = ρ g * ρ h := by intro g h; ext v; simp [ρ, map_mul, Module.End.mul_apply]
+  have hmul : ∀ g h, ρ (g * h) = ρ g * ρ h := by intro g h; ext v; simp [ρ, map_mul]
   have hone : ρ 1 = 1 := by ext v; simp [ρ]
   have hinj : ∀ g, ρ g = 1 → g = 1 := by
     intro g h
@@ -681,7 +681,7 @@ theorem exists_prime_order_centralizer_elemAbelian_nine_sl_four
     rw [hbs]
     have hAA' : ρ a (ρ a u) = -u - ρ a u := by rw [← sub_eq_zero, ← hAA]; abel
     fin_cases i <;>
-      simp [Module.End.mul_apply, hyu, hyau, hyw, hybw, hAA', hAw, hABw, smul_sub, smul_neg]
+      simp [hyu, hyau, hyw, hybw, hAA', hAw, hABw, smul_sub, smul_neg]
   have hyB : y * b = b * y := by
     apply SpecialLinearGroup.toLin'_injective
     apply LinearEquiv.toLinearMap_injective
@@ -692,7 +692,7 @@ theorem exists_prime_order_centralizer_elemAbelian_nine_sl_four
     rw [hbs]
     have hBB' : ρ b (ρ b w) = -w - ρ b w := by rw [← sub_eq_zero, ← hBB]; abel
     fin_cases i <;>
-      simp [Module.End.mul_apply, hyu, hyau, hyw, hybw, hBB', hBu, hBAu, smul_sub, smul_neg]
+      simp [hyu, hyau, hyw, hybw, hBB', hBu, hBAu, smul_sub, smul_neg]
   have ha1 : a ≠ 1 := by
     intro h
     have hau : ρ a u = u := by rw [h, hone]; rfl
@@ -711,11 +711,11 @@ theorem exists_prime_order_centralizer_elemAbelian_nine_sl_four
         one_mem' := by change ρ 1 w = w; rw [hone]; rfl
         mul_mem' := fun {x y} hx hy => by
           change ρ (x * y) w = w
-          rw [hmul, Module.End.mul_apply, hy, hx]
+          rw [hmul, mul_apply_eq_comp, hy, hx]
         inv_mem' := fun {x} hx => by
           change ρ x⁻¹ w = w
           have h : ρ x⁻¹ (ρ x w) = w := by
-            rw [← Module.End.mul_apply, ← hmul, inv_mul_cancel, hone]; rfl
+            rw [← mul_apply_eq_comp, ← hmul, inv_mul_cancel, hone]; rfl
           rwa [hx] at h }
     have hC : zpowers a ≤ C := zpowers_le.mpr hAw
     have hbw : ρ b w = w := hC hbA
@@ -820,7 +820,7 @@ theorem exists_elemAbelian_plane_centralizer_nine_sl_four_of_dvd_add_one
   have hmul : ∀ g h, ρ (g * h) = ρ g * ρ h := by
     intro g h
     ext v
-    simp [ρ, map_mul, Module.End.mul_apply]
+    simp [ρ, map_mul]
   have hone : ρ 1 = 1 := by ext v; simp [ρ]
   have hinj : ∀ g, ρ g = 1 → g = 1 := by
     intro g h

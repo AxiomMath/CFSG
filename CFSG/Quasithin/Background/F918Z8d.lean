@@ -82,7 +82,8 @@ theorem d321d_rk_fixV_autSec_add [Finite W] {A : Subgroup (MulAut W)} {N D : Sub
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe (commModSub_le N A D)).toEquiv
   rw [h2, h3] at h1
   unfold rk
-  rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', h1]
+  simp only [Nat.padicValNat_def]
+  rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', h1]
 
 theorem d321d_rkIdx_add_rk_commModSub [Finite W] {A : Subgroup (MulAut W)} {N D : Subgroup W}
     (hDN : D ≤ N) (hAN : A ≤ stabSub N) (hAD : A ≤ stabSub D) :
@@ -532,7 +533,8 @@ theorem d321d_final {ML E : Subgroup (MulAut W)} {U Z : Subgroup W} (hE : IsA2 M
   have h1 := card_autSec_mul hEU hEZ
   have hrk : rk ↥(autSec E U Z) + rk ↥(E ⊓ centSec U Z) = rk ↥E := by
     unfold rk
-    rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', h1]
+    simp only [Nat.padicValNat_def]
+    rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', h1]
   have hpos : 0 < rk ↥(autSec E U Z) := hA2.rk_pos
   unfold rAV
   rw [div_le_iff₀ (by exact_mod_cast hpos)]

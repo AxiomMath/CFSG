@@ -45,7 +45,7 @@ theorem Sec4FSetup.actHom_none_iff (h : Sec4FSetup t L S z A B φ)
     rwa [h.pt_none] at this
   constructor
   · intro hnone
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have ht : (m : G) * t * (m : G)⁻¹ = t := by rw [hspec, hnone, h.pt_none]
     rw [← mul_inv_eq_iff_eq_mul]
     exact ht

@@ -290,8 +290,8 @@ theorem enc_frob4 {σ : K ≃+* K} (hσω : σ ω = ω + 1) {a : ℕ} (ha : a < 
     enc ω (frob4 a) = σ (enc ω a) := by
   interval_cases a
   all_goals simp [enc, frob4, hσω, map_add]
-  all_goals ring_nf
-  all_goals simp [CharTwo.two_eq_zero]
+  ring_nf
+  simp [CharTwo.two_eq_zero]
 
 private lemma d4c_sum_enc_four {a b c d : ℕ} (ha : a < 4) (hb : b < 4) (hc : c < 4)
     (hd : d < 4) :
@@ -326,7 +326,7 @@ theorem enc_mul4 {a b : ℕ} (ha : a < 4) (hb : b < 4) :
   interval_cases a <;> interval_cases b <;>
     simp only [enc, mul4] <;>
     ring_nf
-  all_goals try rw [hω']
+  all_goals rw [hω']
   all_goals ring_nf
   all_goals simp [h2, d4c_three_eq_one]
 

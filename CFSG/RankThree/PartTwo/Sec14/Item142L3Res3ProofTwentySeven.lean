@@ -119,7 +119,7 @@ theorem genStdU_of_27 (h27 : p ^ f % 27 = 26)
     ext i j
     rw [CFSG.LieType.SeitzGeneration.homMat_apply]
     fin_cases i <;> fin_cases j <;> simp
-    all_goals field_simp
+    field_simp
   have hH3 : ∃ g ∈ Q, (g : Matrix (Fin 3) (Fin 3) K) = homMat h a (a⁻¹ ^ 2 - a) ![0, 0, 1] := by
     refine ⟨Matrix.GeneralLinearGroup.scalar (Fin 3) au * diagUnits 1 1 x,
       Q.mul_mem (hscal au haq) (hdiag3 x hx), ?_⟩
@@ -127,7 +127,7 @@ theorem genStdU_of_27 (h27 : p ^ f % 27 = 26)
     ext i j
     rw [CFSG.LieType.SeitzGeneration.homMat_apply]
     fin_cases i <;> fin_cases j <;> simp
-    all_goals field_simp
+    field_simp
   have hprim : IsPrimitiveRoot τ 3 := by
     have ho : orderOf τ = 3 := orderOf_eq_prime hτ hτ1
     rw [← ho]

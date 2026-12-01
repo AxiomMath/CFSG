@@ -33,13 +33,13 @@ omit [Finite V] in
 private lemma σ_mul_comm_apply (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (g h : A5 × A5)
     (hgh : g * h = h * g) (v : V) : σ g (σ h v) = σ h (σ g v) := by
   have h1 : σ g * σ h = σ h * σ g := by rw [← map_mul, ← map_mul, hgh]
-  rw [← LinearEquiv.mul_apply, h1, LinearEquiv.mul_apply]
+  rw [← mul_apply_eq_comp, h1, mul_apply_eq_comp]
 
 omit [Finite V] in
 private lemma σ_fixed_conj (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) {g h : A5 × A5} {v : V}
     (hv : σ h v = v) : σ (g * h * g⁻¹) (σ g v) = σ g v := by
   rw [← σ_conj]
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [show (σ g)⁻¹ ((σ g) v) = v from LinearEquiv.symm_apply_apply (σ g) v, hv]
 
 omit [Finite V] in
@@ -117,11 +117,11 @@ theorem exists_eigenData (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (hS : StdHyp 
   have memFp : ∀ w : V, w ∈ Fp ↔ zp w = w := by
     intro w
     show w ∈ LinearMap.ker (zp - 1) ↔ zp w = w
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero, Module.End.one_apply]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero, one_apply_eq_self]
   have memFm : ∀ w : V, w ∈ Fm ↔ zm w = w := by
     intro w
     show w ∈ LinearMap.ker (zm - 1) ↔ zm w = w
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero, Module.End.one_apply]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero, one_apply_eq_self]
   have hvFp : v ∈ Fp := by
     rw [memFp]
     show σ (a₀ ^ (5 - c), a₀) v = v
@@ -151,7 +151,7 @@ theorem exists_eigenData (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (hS : StdHyp 
     rw [memFp] at hw ⊢
     calc zp (α w) = α (zp w) := by
           have h := congrArg (fun f : Module.End (ZMod 2) V => f w) hαzp
-          simpa [Module.End.mul_apply] using h.symm
+          simpa [mul_apply_eq_comp] using h.symm
       _ = α w := by rw [hw]
   have hfixα : ∀ w ∈ Fp, α w = w → w = 0 := by
     intro w _ hw
@@ -272,7 +272,7 @@ theorem exists_eigenData (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (hS : StdHyp 
     have hfix : σ (a₀ ^ (2 * (5 - c)), 1) w = w := by
       rw [← hzpzm]
       show (zpE * zmE⁻¹) w = w
-      rw [LinearEquiv.mul_apply, hzminv]
+      rw [mul_apply_eq_comp, hzminv]
       exact hwp
     exact StdHyp.fixedFree_left_pow hS hndvd w (by simpa using hfix)
   have hsup_dim : finrank (ZMod 2) (Fp ⊔ Fm : Submodule (ZMod 2) V) = 8 := by
@@ -340,7 +340,7 @@ theorem EigenData.beta_eq (hE : EigenData σ c Fp Fm) :
     have h1 : (σ (a₀, 1) ^ (5 - c) * σ (1, a₀)) v = v := by
       rw [← σ_pow_mul σ (5 - c)]
       exact (hE.mem_plus v).mp hv
-    rw [LinearEquiv.mul_apply] at h1
+    rw [mul_apply_eq_comp] at h1
     have h2 : σ (1, a₀) v = (σ (a₀, 1) ^ (5 - c))⁻¹ v := by
       have h := congrArg (fun x => (σ (a₀, 1) ^ (5 - c))⁻¹ x) h1
       rw [show (σ (a₀, 1) ^ (5 - c))⁻¹ ((σ (a₀, 1) ^ (5 - c)) (σ (1, a₀) v)) =
@@ -352,7 +352,7 @@ theorem EigenData.beta_eq (hE : EigenData σ c Fp Fm) :
     have h1 : (σ (a₀, 1) ^ c * σ (1, a₀)) v = v := by
       rw [← σ_pow_mul σ c]
       exact (hE.mem_minus v).mp hv
-    rw [LinearEquiv.mul_apply] at h1
+    rw [mul_apply_eq_comp] at h1
     have h2 : σ (1, a₀) v = (σ (a₀, 1) ^ c)⁻¹ v := by
       have h := congrArg (fun x => (σ (a₀, 1) ^ c)⁻¹ x) h1
       rw [show (σ (a₀, 1) ^ c)⁻¹ ((σ (a₀, 1) ^ c) (σ (1, a₀) v)) = σ (1, a₀) v from

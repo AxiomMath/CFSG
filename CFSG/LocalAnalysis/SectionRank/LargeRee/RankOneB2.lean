@@ -784,7 +784,7 @@ theorem endHom_reeTorus_rootVec
     {β : Fin ReeTag.F4.tag.rank → ℤ} (hβ : IsRoot ReeTag.F4.tag β) :
     endHom K (ReeTag.F4.reeTorus a j u) (rootVec ReeTag.F4.tag K β) =
       ((u ^ reeExp a j β : Kˣ) : K) • rootVec ReeTag.F4.tag K β := by
-  rw [ReeTag.reeTorus, map_mul, Module.End.mul_apply, endHom_torusElement_rootVec _ _ hβ,
+  rw [ReeTag.reeTorus, map_mul, mul_apply_eq_comp, endHom_torusElement_rootVec _ _ hβ,
     map_smul, endHom_torusElement_rootVec _ _ hβ, smul_smul, ← Units.val_mul]
   congr 2
   simp only [reeExp, ReeTag.cartanPair]

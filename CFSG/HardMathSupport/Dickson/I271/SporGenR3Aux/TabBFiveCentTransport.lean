@@ -25,7 +25,7 @@ theorem tabBFiveACard_of_B433
     refine (Nat.card_congr (Equiv.subtypeEquiv θ.toEquiv fun x => ?_)).symm
     rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
     simp only [MulEquiv.toEquiv_eq_coe, EquivLike.coe_coe]
-    rw [← map_mul, ← map_mul, θ.injective.eq_iff]
+    rw [commute_map_iff θ.injective]
   obtain ⟨c, hc, g, h | h⟩ := tabBFive_hconj (θ y) hθ
   · exfalso
     apply TabMFive.not_seven_dvd_card_centralizer_zFive

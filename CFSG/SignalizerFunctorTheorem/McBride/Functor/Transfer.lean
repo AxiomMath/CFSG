@@ -25,7 +25,7 @@ theorem IsFunctor.pullFunctor {H : Type*} [Group H] (ι : H →* G) (hι : Funct
     have h := hθ.le_centralizer (ι a) h1 h2 hx
     rw [Subgroup.mem_centralizer_singleton_iff] at h ⊢
     apply hι
-    simpa only [map_mul] using h
+    simpa only [map_mul, commute_iff_eq] using h
   · obtain ⟨h1, h2⟩ := hmem a ha ha1
     exact (hθ.coprime (ι a) h1 h2).coprime_dvd_right
       (Subgroup.card_comap_dvd_of_injective _ ι hι)
@@ -41,7 +41,7 @@ theorem IsFunctor.pullFunctor {H : Type*} [Group H] (ι : H →* G) (hι : Funct
     have hx2 : x ∈ Subgroup.centralizer {b} := hx.2
     have hxb : ι x ∈ Subgroup.centralizer {ι b} := by
       rw [Subgroup.mem_centralizer_singleton_iff] at hx2 ⊢
-      simpa only [map_mul] using congrArg ι hx2
+      simpa only [map_mul, commute_iff_eq] using congrArg ι hx2
     exact hθ.balance (ι a) h1 h2 (ι b) h3 h4 ⟨hx1, hxb⟩
 
 theorem mem_signalizers_pullFunctor_iff {H : Type*} [Group H] (ι : H →* G)
@@ -71,7 +71,7 @@ theorem mem_signalizers_pullFunctor_iff {H : Type*} [Group H] (ι : H →* G)
     have hxa : x ∈ Subgroup.centralizer {a} := by
       rw [Subgroup.mem_centralizer_singleton_iff] at hy' ⊢
       apply hι
-      simpa only [map_mul] using hy'
+      simpa only [map_mul, commute_iff_eq] using hy'
     exact h a ha ha1 ⟨hx, hxa⟩
   · intro h a ha ha1 x hx
     have ha1' : ι a ≠ 1 := fun h' => ha1 (hι (h'.trans (map_one ι).symm))
@@ -79,7 +79,7 @@ theorem mem_signalizers_pullFunctor_iff {H : Type*} [Group H] (ι : H →* G)
     have hx2 : x ∈ Subgroup.centralizer {a} := hx.2
     have hxa : ι x ∈ Subgroup.centralizer {ι a} := by
       rw [Subgroup.mem_centralizer_singleton_iff] at hx2 ⊢
-      simpa only [map_mul] using congrArg ι hx2
+      simpa only [map_mul, commute_iff_eq] using congrArg ι hx2
     exact h (ι a) (Subgroup.mem_map_of_mem ι ha) ha1' ⟨Subgroup.mem_map_of_mem ι hx1, hxa⟩
 
 theorem isCompleteIn_signalizers_pullFunctor_iff {H : Type*} [Group H] (ι : H →* G)
@@ -154,7 +154,7 @@ theorem IsFunctor.imageFunctor [Finite G] (hp : p.Prime) (hA : IsElemAbelian p A
     rintro _ ⟨t, ht, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     have := Subgroup.mem_centralizer_singleton_iff.mp (hθ.le_centralizer a ha ha1 ht)
-    simpa only [← map_mul] using congrArg f this
+    simpa only [← map_mul, commute_iff_eq] using congrArg f this
   · intro x hx hx1
     obtain ⟨a, ha, ha1, rfl⟩ := key x hx hx1
     rw [imageFunctor_apply hf ha]

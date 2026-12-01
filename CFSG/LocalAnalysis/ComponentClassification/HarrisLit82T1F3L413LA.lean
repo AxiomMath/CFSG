@@ -61,7 +61,7 @@ theorem transport_mul_right (h2 : (2 : K) ≠ 0) (fr : Frame Q) {g : V ≃ₗ[K]
       fr.incl (Y * (B : Matrix (Fin 2) (Fin 2) K)) := fun Y => by
     rw [swap_La_apply_incl, Frame.coe_sigmaSL, sigmaLin_sigmaLin]
   have h := LinearEquiv.congr_fun (hs (Frame.sigmaSL B)) (fr.incl X)
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, e1, ← Frame.incl_transport h2 hi X, e1,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, e1, ← Frame.incl_transport h2 hi X, e1,
     ← Frame.incl_transport h2 hi] at h
   have h' := congrArg fr.coords h
   rwa [Frame.coords_incl, Frame.coords_incl] at h'
@@ -72,7 +72,7 @@ theorem transport_mul_left (h2 : (2 : K) ≠ 0) (fr : Frame Q) {g : V ≃ₗ[K] 
       (A : Matrix (Fin 2) (Fin 2) K) * fr.transport g X := by
   have hi : g * fr.La (-1) = fr.La (-1) * g := hl (-1)
   have h := LinearEquiv.congr_fun (hl A) (fr.incl X)
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, Frame.La_apply_incl,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, Frame.La_apply_incl,
     ← Frame.incl_transport h2 hi X, Frame.La_apply_incl, ← Frame.incl_transport h2 hi] at h
   have h' := congrArg fr.coords h
   rwa [Frame.coords_incl, Frame.coords_incl] at h'
@@ -101,7 +101,7 @@ theorem exists_eq_La_of_commute (h2 : (2 : K) ≠ 0) (fr fr' : Frame Q)
     have h := Frame.transport_mul (F := fr') (g := g * g) (h := g) h2 hi'
     rw [Frame.transport_mul (F := fr') (g := g) (h := g) h2 hi', hg3', Frame.transport_one] at h
     have h1 := LinearMap.congr_fun h 1
-    rw [Module.End.one_apply, Module.End.mul_apply, Module.End.mul_apply, hc1 1, hc1 (1 * c),
+    rw [one_apply_eq_self, mul_apply_eq_comp, mul_apply_eq_comp, hc1 1, hc1 (1 * c),
       hc1 (1 * c * c), one_mul] at h1
     exact h1.symm
   have hc0 : c 0 0 = 1 := by

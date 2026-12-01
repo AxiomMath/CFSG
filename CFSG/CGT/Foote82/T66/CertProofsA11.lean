@@ -61,7 +61,7 @@ theorem pow_sub_mem_range (g : GLV W) (u : W) (n : ℕ) :
   | zero => exact ⟨0, by rw [map_zero, pow_zero]; exact (sub_self u).symm⟩
   | succ n ih =>
     have h : (g ^ (n + 1)) u - u = (g ((g ^ n) u) - (g ^ n) u) + ((g ^ n) u - u) := by
-      rw [pow_succ', LinearEquiv.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       abel
     rw [h]
     exact Submodule.add_mem _ (sub_mem_range g _) ih
@@ -73,7 +73,7 @@ theorem zpow_sub_mem_range (g : GLV W) (u : W) (n : ℤ) :
     exact pow_sub_mem_range g u m
   · have h := pow_sub_mem_range g ((g ^ (-(m : ℤ))) u) m
     have hgu : (g ^ m) ((g ^ (-(m : ℤ))) u) = u := by
-      rw [← LinearEquiv.mul_apply, ← zpow_natCast, ← zpow_add, add_neg_cancel, zpow_zero]
+      rw [← mul_apply_eq_comp, ← zpow_natCast, ← zpow_add, add_neg_cancel, zpow_zero]
       rfl
     rw [hgu] at h
     have h' := Submodule.neg_mem _ h
@@ -98,14 +98,14 @@ theorem range_conj (t g : GLV W) :
   constructor
   · rintro ⟨u, rfl⟩
     refine ⟨g (t⁻¹ u) - t⁻¹ u, ⟨t⁻¹ u, rfl⟩, ?_⟩
-    rw [map_sub, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [map_sub, mul_apply_eq_comp, mul_apply_eq_comp]
     congr 1
-    rw [← LinearEquiv.mul_apply t t⁻¹, mul_inv_cancel]
+    rw [← mul_apply_eq_comp t t⁻¹, mul_inv_cancel]
     rfl
   · rintro ⟨_, ⟨u, rfl⟩, rfl⟩
     refine ⟨t u, ?_⟩
-    rw [map_sub, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-      ← LinearEquiv.mul_apply t⁻¹ t, inv_mul_cancel]
+    rw [map_sub, mul_apply_eq_comp, mul_apply_eq_comp,
+      ← mul_apply_eq_comp t⁻¹ t, inv_mul_cancel]
     rfl
 
 theorem finrank_range_conj [Finite W] (t g : GLV W) :
@@ -144,7 +144,7 @@ theorem false_of_sub_mem [Finite W] (x : GLV W) (U : Submodule (ZMod 2) W)
     induction 10 with
     | zero => exact hu
     | succ k ih =>
-      rw [pow_succ', LinearEquiv.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       exact hxinv _ ih
   let xU : GLV U :=
     { toFun := fun u => ⟨x (u : W), hxinv u u.2⟩
@@ -153,18 +153,18 @@ theorem false_of_sub_mem [Finite W] (x : GLV W) (U : Submodule (ZMod 2) W)
       map_smul' := fun c u => Subtype.ext (map_smul x c (u : W))
       left_inv := fun u => Subtype.ext (by
         show (x ^ 10) (x (u : W)) = u
-        rw [← LinearEquiv.mul_apply, ← pow_succ, h11]
+        rw [← mul_apply_eq_comp, ← pow_succ, h11]
         rfl)
       right_inv := fun u => Subtype.ext (by
         show x ((x ^ 10) (u : W)) = u
-        rw [← LinearEquiv.mul_apply, ← pow_succ', h11]
+        rw [← mul_apply_eq_comp, ← pow_succ', h11]
         rfl) }
   have hpow : ∀ (n : ℕ) (u : U), ((xU ^ n) u : W) = (x ^ n) (u : W) := by
     intro n u
     induction n with
     | zero => rfl
     | succ k ih =>
-      rw [pow_succ', LinearEquiv.mul_apply, pow_succ', LinearEquiv.mul_apply, ← ih]
+      rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_apply_eq_comp, ← ih]
       rfl
   have hxU11 : xU ^ 11 = 1 := by
     refine LinearEquiv.ext fun u => Subtype.ext ?_
@@ -181,7 +181,7 @@ theorem false_of_sub_mem [Finite W] (x : GLV W) (U : Submodule (ZMod 2) W)
     show (x ^ 2) v = v
     have h1 := hfixU _ (hxU v)
     rw [map_sub] at h1
-    rw [pow_two, LinearEquiv.mul_apply]
+    rw [pow_two, mul_apply_eq_comp]
     calc x (x v) = (x (x v) - x v) + x v := by abel
       _ = (x v - v) + x v := by rw [h1]
       _ = (x v + x v) - v := by abel
@@ -218,7 +218,7 @@ theorem false_of_rank_le_three [Finite W] (a₁ a₂ a₃ : GLV W)
     rwa [add_sub_cancel] at this
   refine false_of_sub_mem (a₁ * a₂ * a₃) (R₁ ⊔ R₂ ⊔ R₃) hdim (fun v => ?_) h11 hne
   have hv : (a₁ * a₂ * a₃) v - v = a₁ (a₂ (a₃ v - v)) + a₁ (a₂ v - v) + (a₁ v - v) := by
-    simp only [LinearEquiv.mul_apply, map_sub]
+    simp only [mul_apply_eq_comp, map_sub]
     abel
   rw [hv]
   exact Submodule.add_mem _ (Submodule.add_mem _

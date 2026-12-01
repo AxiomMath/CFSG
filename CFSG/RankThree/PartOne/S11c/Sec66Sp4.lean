@@ -46,7 +46,7 @@ theorem cyc5_card_modEq [Finite V] {g : H} (hg : g ^ 5 = 1) (F : Submodule K V)
     | zero => intro v hv; simpa using hv
     | succ m ih =>
       intro v hv
-      rw [pow_succ, map_mul, Module.End.mul_apply]
+      rw [pow_succ, map_mul, mul_apply_eq_comp]
       exact ih _ (hF v hv)
   have hmem : ∀ x : G, ∃ m : ℕ, g ^ m = (x : H) := fun x =>
     Submonoid.mem_powers_iff _ _ |>.mp ((hfin.mem_powers_iff_mem_zpowers).mpr x.2)
@@ -74,7 +74,7 @@ theorem cyc5_card_modEq [Finite V] {g : H} (hg : g ^ 5 = 1) (F : Submodule K V)
             intro n
             induction n with
             | zero => simp
-            | succ n ih => rw [pow_succ, map_mul, Module.End.mul_apply, hw, ih]
+            | succ n ih => rw [pow_succ, map_mul, mul_apply_eq_comp, hw, ih]
           exact this m⟩
         left_inv := fun y => rfl
         right_inv := fun w => rfl }
@@ -135,7 +135,7 @@ theorem cyc5_false_of_commuting_two_group [Finite V] [CharP K 2] (hK : Nat.card 
       rw [← map_mul, ← map_mul, (hcomm s s.2).symm]
     calc ρ (s : H) (ρ g w) = (ρ (s : H) * ρ g) w := rfl
       _ = (ρ g * ρ (s : H)) w := by rw [hc]
-      _ = ρ g w := by rw [Module.End.mul_apply, hw]
+      _ = ρ g w := by rw [mul_apply_eq_comp, hw]
   rcases cyc5_eq_bot_or_eq_top ρ hK hV hg5 hρg _ hF with h | h
   · apply hv0
     have hv : v ∈ LinearMap.ker (ρ (s : H) - 1) :=

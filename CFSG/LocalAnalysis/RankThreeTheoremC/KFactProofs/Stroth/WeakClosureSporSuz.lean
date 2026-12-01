@@ -10,8 +10,7 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure
 
 open CFSG.Blueprint.NativeSporadic CFSG.Open
 
-theorem wcOn_Suz_three_aux
-    [Finite CFSG.Blueprint.NativeSporadic.Suz] : WCOn 3 CFSG.Blueprint.NativeSporadic.Suz := by
+theorem wcOn_Suz_three_aux : WCOn 3 CFSG.Blueprint.NativeSporadic.Suz := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hN : Nat.card CFSG.Blueprint.NativeSporadic.Suz = 448345497600 :=
     CFSG.Sporadic.Suz.card_Suz
@@ -24,12 +23,18 @@ theorem wcOn_Suz_three_aux
     (by show 3 ^ 7 ≤ 9 * 3 ^ 5; norm_num) Certificates.certificate9594
   exact wcOn_of_sylowModuleData h (by rw [hf]; decide)
 
-theorem wcOn_Suz_three
-    [Finite (Carrier .Suz)] : WCOn 3 (Carrier .Suz) :=
+/-- `Finite (Carrier .Suz)`, obtained from the global instance of `Finite Suz`.  The linter
+`linter.concreteInstances` requires a finiteness assumption on a concrete type to be a global
+instance rather than a hypothesis, so the instance is recorded here and the results below no
+longer assume it. -/
+instance finite_carrier_Suz_wcSporSuz : Finite (Carrier .Suz) :=
+  inferInstanceAs (Finite CFSG.Blueprint.NativeSporadic.Suz)
+
+theorem wcOn_Suz_three : WCOn 3 (Carrier .Suz) :=
   wcOn_Suz_three_aux
 
 theorem wcSporadicAt_Suz_of_five
-    [Finite (Carrier .Suz)] (h5 : WCOn 5 (Carrier .Suz)) : WCSporadicAt .Suz := by
+    (h5 : WCOn 5 (Carrier .Suz)) : WCSporadicAt .Suz := by
   refine wcSporadicAt_of_card .Suz (N := 448345497600) CFSG.Sporadic.Suz.card_Suz ?_
   intro q hq hq2 hdvd
   have hpf : Nat.primeFactors 448345497600 = {2, 3, 5, 7, 11, 13} := by

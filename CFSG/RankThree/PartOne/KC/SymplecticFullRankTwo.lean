@@ -113,7 +113,7 @@ theorem even_symplectic_rank_two_inner_of_fixes_transvections {f : ℕ} (hf : 2 
     simp at this
   obtain ⟨s, hs⟩ := exists_spEnd_eq hv₀ hu
   have hsi : spEnd s⁻¹ u = Pi.single (Sum.inl 0) 1 := by
-    rw [← hs, ← Module.End.mul_apply, ← spEnd_mul, inv_mul_cancel, spEnd_one]
+    rw [← hs, ← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one]
     rfl
   let β : MulAut (StatedProj (StatedSp 2 K)) :=
     MulAut.conj (proj 2 K s)⁻¹ * α * MulAut.conj (proj 2 K s)

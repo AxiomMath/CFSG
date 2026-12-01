@@ -33,7 +33,7 @@ theorem Hyp1921.card_inf_Q_of (h : Hyp1921 G A M N L)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨e⟩ := h.quotient_iso
   rw [(h.isSylowOf_inf_Q_of hNL hQ).card_eq, Sec20.factorization_three_of_nonempty_quotient e]
-  all_goals norm_num
+  norm_num
 
 theorem Hyp1921.inf_pCoreOf_eq_bot_Q (_h : Hyp1921 G A M N L) {Q : Subgroup G}
     (hQ : IsSylowOf 3 Q N) : (Q ⊓ L : Subgroup G) ⊓ CFSG.Open.pCoreOf 2 L = ⊥ := by

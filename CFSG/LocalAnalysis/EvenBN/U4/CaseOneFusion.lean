@@ -112,7 +112,7 @@ theorem exists_conj_mem_F1_of_mem_F2 (hS : Setting h L η t Q T) {J : Subgroup G
     exact hcF v v.2
   have hImgC : Img ≤ centralizer ({w} : Set G) := by
     rintro _ ⟨v, rfl⟩
-    rw [mem_centralizer_singleton_iff, hc]
+    rw [mem_centralizer_singleton_iff, hc, commute_iff_eq]
     have hcv := hS.F1_mul_self _ (hS.F_le_F1 (hcF v v.2))
     have hcvi : ((v : G) * w * (v : G)⁻¹ * w⁻¹)⁻¹ = (v : G) * w * (v : G)⁻¹ * w⁻¹ :=
       inv_eq_of_mul_eq_one_right hcv

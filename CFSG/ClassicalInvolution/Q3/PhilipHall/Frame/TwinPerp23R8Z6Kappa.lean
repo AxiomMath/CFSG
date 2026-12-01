@@ -372,7 +372,7 @@ theorem i1_action {n : ℕ} {R : Subgroup Y} {S : Sylow 2 R} {t e : Y}
         rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
         apply Θ.injective
         rw [map_mul, map_mul]
-        simpa using hy
+        simpa using hy.eq
       · rintro ⟨y', hy', rfl⟩
         have hy'' := SetLike.mem_coe.mp hy'
         rw [Subgroup.mem_centralizer_singleton_iff] at hy'' ⊢

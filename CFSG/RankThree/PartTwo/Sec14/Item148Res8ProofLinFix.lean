@@ -178,7 +178,7 @@ theorem exists_map_eq_smul (F₀ : Subfield K) {n : ℕ} (hn : 2 ≤ n)
     rw [hsM, hsiM, ← Matrix.map_mul, hhi, Matrix.map_one σ (map_zero σ) (map_one σ)]
   have hmap : ((SpecialLinearGroup.map σ.toRingHom h : SpecialLinearGroup (Fin 3) K) :
       Matrix (Fin 3) (Fin 3) K) = sM := by
-    rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    rw [SpecialLinearGroup.map_apply_coe]
     rfl
   set X := hiM * sM with hX
   have hcomm : Pairwise fun i j : Fin 3 => Commute (single i j (1 : K)) X := by

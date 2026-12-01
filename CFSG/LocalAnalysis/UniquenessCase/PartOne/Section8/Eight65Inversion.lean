@@ -684,7 +684,7 @@ theorem u33_Psub_inverts :
       ∀ z ∈ Psub ⊓ Subgroup.centralizer (Psub : Set (Equiv.Perm (Fin 28))),
         t * z * t⁻¹ = z⁻¹ := by
   refine ⟨u33t, ?_, u33_t_mem_P, u33_t_inverts_center⟩
-  exact orderOf_eq_of_pow_and_pow_div_prime (x := u33t) (n := 8) (by norm_num) u33_t_pow8
+  exact orderOf_eq_of_pow_and_pow_div_prime (x := u33t) (n := 8) u33_t_pow8
     (by intro p hp hpdvd
         have hp2 : p = 2 := by
           have hpdvd' : p ∣ 2 ^ 3 := by

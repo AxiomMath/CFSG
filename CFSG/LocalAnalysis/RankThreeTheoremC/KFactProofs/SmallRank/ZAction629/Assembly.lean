@@ -247,7 +247,8 @@ theorem fiveCard_normalizer_inf {i s : K} (hiN : i ∈ normalizer (F : Set K)) (
   have hA := hiN a
   have hC := fiveCard_comm_conj (a := a) his
   simp only [SetLike.mem_coe, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff] at hA ⊢
-  rw [hA, hC]
+  rw [hA]
+  exact and_congr_right fun _ => hC.symm
 
 theorem fiveCard_fData_inf (hF : FData f F) {s : K}
     (h1 : 1 < Nat.card ↥(F ⊓ centralizer ({s} : Set K))) :

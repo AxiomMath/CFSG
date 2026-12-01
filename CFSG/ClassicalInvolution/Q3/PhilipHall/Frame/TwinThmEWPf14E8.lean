@@ -5,8 +5,6 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscExitO2E8
 
 public section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
 
 namespace TwinThmEW
@@ -16,6 +14,7 @@ section Pf14E8
 
 variable [PrintedQuotOdd] [PrintedQuotCent] [PrintedHull]
 
+omit [PrintedQuotOdd] [PrintedQuotCent] [PrintedHull] in
 theorem e8ExitQ8_proved : E8ExitQ8 :=
   fun _ _ _ _ F ⟨_, hE⟩ => TwinDisc.ExitO2.fam_dstarConnected_of_e8 F hE
 

@@ -21,7 +21,7 @@ theorem actP_eq_conj {x : G} (hx : x ∈ N) : actP e x = MulAut.conj (e ⟨x, hx
   congr 1
 
 theorem actP_apply' (g : G) {w : G} (hw : w ∈ N) :
-    actP e g (e ⟨w, hw⟩) = e ⟨g * w * g⁻¹, Subgroup.Normal.conj_mem inferInstance w hw g⟩ := by
+    actP e g (e ⟨w, hw⟩) = e ⟨g * w * g⁻¹, Subgroup.Normal.conj_mem w hw g⟩ := by
   rw [actP_apply]
   congr 1
 

@@ -21,7 +21,7 @@ theorem pow_mem_of_inv {y : GL (Fin d) K} {W : Submodule K (Fin d → K)}
   | zero => intro w hw; rw [pow_zero, glin_one]; exact hw
   | succ k ih =>
     intro w hw
-    rw [pow_succ, glin_mul, Module.End.mul_apply]
+    rw [pow_succ, glin_mul, mul_apply_eq_comp]
     exact ih _ (hWy w hw)
 
 omit [Finite K] in
@@ -39,7 +39,7 @@ theorem mod_eq_of_eqOn (hA : GenMax B Γ p A)
   have hfix : ∀ u ∈ U, glin (y ^ (a + (p - 1) * b)) u = u := by
     intro u hu
     have hu' : glin (y ^ ((p - 1) * b)) u ∈ U := pow_mem_of_inv hUy _ u hu
-    rw [pow_add, glin_mul, Module.End.mul_apply, hab _ hu', ← Module.End.mul_apply, ← glin_mul,
+    rw [pow_add, glin_mul, mul_apply_eq_comp, hab _ hu', ← mul_apply_eq_comp, ← glin_mul,
       ← pow_add, hpb, pow_mul, hA.pow y hy, one_pow, glin_one]
     rfl
   have hdvd : p ∣ a + (p - 1) * b := by
@@ -129,8 +129,8 @@ theorem card_eq_pow_of_terminal (hA : GenMax B Γ p A)
       intro u hu
       have hyk : glin ((y : GL (Fin d) K) ^ k) u ∈ grng (y : GL (Fin d) K) :=
         pow_mem_of_inv (hinv y) k u hu
-      rw [pow_succ', glin_mul, Module.End.mul_apply, ih u hu, hbon y _ hyk,
-        ← Module.End.mul_apply, ← glin_mul, ← pow_succ']
+      rw [pow_succ', glin_mul, mul_apply_eq_comp, ih u hu, hbon y _ hyk,
+        ← mul_apply_eq_comp, ← glin_mul, ← pow_succ']
   have hsub : ∀ y y' : S, y ≠ y' → ∀ u ∈ grng (y' : GL (Fin d) K),
       u ∈ (grng (y : GL (Fin d) K)).orthogonalBilin B := by
     intro y y' hyy' u hu
@@ -152,7 +152,7 @@ theorem card_eq_pow_of_terminal (hA : GenMax B Γ p A)
         GL (Fin d) K) u = u := hrest u hu
     simp only [hΦ]
     rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ y), Subgroup.coe_mul, glin_mul,
-      Module.End.mul_apply, hrest', SubgroupClass.coe_pow, hbpow y _ u hu]
+      mul_apply_eq_comp, hrest', SubgroupClass.coe_pow, hbpow y _ u hu]
   have hinj : Function.Injective Φ := by
     intro s s' hss'
     funext y
@@ -180,10 +180,10 @@ theorem card_eq_pow_of_terminal (hA : GenMax B Γ p A)
       refine iSup₂_le fun z hz => ?_
       intro u hu
       have h1 : glin g⁻¹ (glin g u) = u := by
-        rw [← Module.End.mul_apply, ← glin_mul, inv_mul_cancel, glin_one]
+        rw [← mul_apply_eq_comp, ← glin_mul, inv_mul_cancel, glin_one]
         rfl
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, glin_mul, Module.End.mul_apply,
-        ← hag ⟨z, hz⟩ u hu, h1, Module.End.one_apply, sub_self]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, glin_mul, mul_apply_eq_comp,
+        ← hag ⟨z, hz⟩ u hu, h1, one_apply_eq_self, sub_self]
     have hc1 : g⁻¹ * (c : GL (Fin d) K) = 1 :=
       hterm _ (A.mul_mem (A.inv_mem hgA) c.2) fun v hv => sub_eq_zero.mp (hle hv)
     exact inv_mul_eq_one.mp hc1

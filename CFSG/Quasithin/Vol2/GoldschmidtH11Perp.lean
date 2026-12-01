@@ -39,7 +39,7 @@ theorem card_perp_single_le {w : F} (hw : w ≠ 0) :
       (fun c => (⟨c.1 / c₀, hmem c.1 c.2⟩ : ((Kf a : Subfield F) : Set F))) ?_
     intro c c' hcc
     have := congrArg Subtype.val hcc
-    exact Subtype.ext ((div_left_inj' hc₀0).mp this)
+    exact Subtype.ext ((div_left_inj₀ hc₀0).mp this)
   · push Not at hP
     have hsub : perp a {w} ⊆ {0} := fun c hc => hP c hc
     calc Nat.card (perp a {w}) ≤ Nat.card ({0} : Set F) :=
@@ -56,7 +56,7 @@ theorem card_mul_card_perp_le (ha : 0 < a) (hF : Nat.card F = 2 ^ (2 * a)) (T : 
         (fun d => (⟨d.1 / w, div_mem_Kf a hw (hcase d.1 d.2)⟩ :
           ((Kf a : Subfield F) : Set F))) ?_
       intro d d' hdd
-      exact Subtype.ext ((div_left_inj' hw).mp (congrArg Subtype.val hdd))
+      exact Subtype.ext ((div_left_inj₀ hw).mp (congrArg Subtype.val hdd))
     have hsub : perp a T ⊆ perp a {w} := by
       intro c hc d hd
       rw [Set.mem_singleton_iff.mp hd]

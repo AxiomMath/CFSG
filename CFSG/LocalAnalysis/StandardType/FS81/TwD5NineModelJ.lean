@@ -134,8 +134,8 @@ theorem commute_reflect_iff_of_restrict {V : Type} [AddCommGroup V] [Module (ZMo
       apply Subtype.ext
       have h := congrArg (fun e : V ≃ₗ[ZMod 2] V => e (w : V)) hgr
       have h' : g (reflect Q u (w : V)) = reflect Q u (g (w : V)) := by
-        simpa only [LinearEquiv.mul_apply] using h
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+        simpa only [mul_apply_eq_comp] using h
+      rw [mul_apply_eq_comp, mul_apply_eq_comp]
       calc ((gW (reflect (Q.restrict W) ⟨u, hu⟩ w) : W) : V)
           = g ((reflect (Q.restrict W) ⟨u, hu⟩ w : W) : V) := hgW _
         _ = g (reflect Q u (w : V)) := by rw [hres w]
@@ -147,18 +147,18 @@ theorem commute_reflect_iff_of_restrict {V : Type} [AddCommGroup V] [Module (ZMo
       apply LinearMap.ext_on_codisjoint hUW.codisjoint
       · intro v hv
         change (g * reflect Q u) v = (reflect Q u * g) v
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+        rw [mul_apply_eq_comp, mul_apply_eq_comp,
           hfixU v hv, hgU v hv, hfixU v hv]
       · intro w hw
         change (g * reflect Q u) w = (reflect Q u * g) w
         have hcommW := congrArg (fun e : W ≃ₗ[ZMod 2] W => e ⟨w, hw⟩) hWgr
         have h := congrArg (fun z : W => (z : V)) hcommW
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h
+        rw [mul_apply_eq_comp, mul_apply_eq_comp] at h
         rw [hgW (reflect (Q.restrict W) ⟨u, hu⟩ ⟨w, hw⟩),
           hres ⟨w, hw⟩,
           hres (gW ⟨w, hw⟩),
           hgW ⟨w, hw⟩] at h
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp, mul_apply_eq_comp]
         exact h
 
 end CFSG.StandardType.FrameRoute.FS81

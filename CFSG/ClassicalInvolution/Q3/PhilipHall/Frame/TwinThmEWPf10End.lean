@@ -4,8 +4,6 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWPf9Sev2
 
 public section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
 
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
@@ -17,7 +15,7 @@ open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE
 
 section End
 
-variable [PrintedQuotOdd] [PrintedQuotCent] [PrintedHull]
+variable (hOdd : PrintedQuotOdd) (hCent : PrintedQuotCent) (hHull : PrintedHull)
 
 @[expose] def E178BenderQ8 : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (Ω : Set (Subgroup G)) (K : Subgroup G) (S : Sylow 2 G)
@@ -56,8 +54,12 @@ theorem e18_endQ8C_of (h : E178BenderQ8) : E18_endQ8C := by
   subst hFeq
   exact h G Ω K S R W H c z hz hSyl hFs hFnab hFc hB hSE
 
+include hOdd hCent hHull in
 theorem minCexFalseQ8_of_steps_C (h6 : E18_6Q8) (h8 : E18_8zQ8) (h9 : E18_9Q8)
     (hend : E18_endQ8C) : MinCexFalseQ8 := by
+  have := hOdd
+  have := hCent
+  have := hHull
   intro G _ _ Ω K S R W H c
   obtain ⟨K', ⟨-, z, hz1, -⟩, -⟩ := c.stand.twin
   obtain ⟨S', W', c', hSyl⟩ := c.exists_config_sylow_centralizer hz1

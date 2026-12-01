@@ -18,14 +18,14 @@ theorem isSolvable_of_perfect_eq_bot [Finite X] (h : ∀ Q : Subgroup X, ⁅Q, Q
     Group.IsSolvable X := by
   classical
   obtain ⟨_, ⟨m, rfl⟩, hmin⟩ := WellFounded.has_min (wellFounded_lt (α := Subgroup X))
-    (Set.range (derivedSeries X)) ⟨derivedSeries X 0, 0, rfl⟩
-  have hperf : ⁅derivedSeries X m, derivedSeries X m⁆ = derivedSeries X m := by
-    have hle : derivedSeries X (m + 1) ≤ derivedSeries X m := by
-      rw [derivedSeries_succ]
+    (Set.range (Subgroup.derivedSeries X)) ⟨Subgroup.derivedSeries X 0, 0, rfl⟩
+  have hperf : ⁅Subgroup.derivedSeries X m, Subgroup.derivedSeries X m⁆ = Subgroup.derivedSeries X m := by
+    have hle : Subgroup.derivedSeries X (m + 1) ≤ Subgroup.derivedSeries X m := by
+      rw [Subgroup.derivedSeries_succ]
       exact Subgroup.commutator_le_self _
     rcases lt_or_eq_of_le hle with hlt | heq
     · exact absurd hlt (hmin _ ⟨m + 1, rfl⟩)
-    · rw [← derivedSeries_succ]
+    · rw [← Subgroup.derivedSeries_succ]
       exact heq
   exact (Group.isSolvable_def X).2 ⟨m, h _ hperf⟩
 
@@ -42,7 +42,7 @@ theorem apply_eq_of_perfect_of_mem_center (α : MulAut X) {W : Subgroup X} (hW :
             = (b : X)⁻¹ * ((a : X)⁻¹ * α a) * α b := by group
           _ = (a : X)⁻¹ * α a * (b : X)⁻¹ * α b := by rw [hc]
           _ = (a : X)⁻¹ * α a * ((b : X)⁻¹ * α b) := by group }
-  have hker : commutator ↥W ≤ ψ.ker := Abelianization.commutator_subset_ker ψ
+  have hker : commutator ↥W ≤ ψ.ker := Group.Abelianization.commutator_le_ker ψ
   have hmem : w ∈ (commutator ↥W).map W.subtype := by
     rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
       Subgroup.range_subtype, hW]

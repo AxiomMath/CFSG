@@ -387,7 +387,7 @@ theorem naturalThree_trivialLineExtension_perfect
       simpa using h
     rw [hρlin] at h2
     have h3 : ρE b⁻¹ (ρE b x) = x := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     rw [h3] at h2
     exact h2.symm
   have hspan := CFSG.HardMathSupport.Cooperstein.Proving.span_eq_top_of_no_invariant ρlin hno

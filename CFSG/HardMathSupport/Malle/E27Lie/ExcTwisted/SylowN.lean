@@ -21,7 +21,6 @@ theorem card_graphFixedRootGroup_E6 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤
     Nat.card (graphFixedRootGroup TwistTag.E6 K σ) = ordTwistedE6 (ℓ ^ f) := by
   have hsurj : Function.Surjective σ := Finite.surjective_of_injective σ.injective
   have hq := card_orbitField (t := TwistTag.E6) hℓ hf hK hσ
-  have : Fintype (WeylGroup TwistTag.E6.tag) := Fintype.ofFinite _
   have hC := card_graphFixedRootGroup hsurj hq
   rw [sum_length_relWeylTwist_E6, ncard_posRoots_twistedE6] at hC
   have hT := card_compatTorus_mul (t := TwistTag.E6) (K := K) σ
@@ -57,20 +56,27 @@ theorem padicValNat_three_ordTwistedE6 {q : ℕ} (hq : 1 < q) (hq3 : q % 3 = 1) 
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 (by omega)
   have hnz : ∀ n, n ≠ 0 → q ^ n - 1 ≠ 0 := fun n hn =>
     (Nat.sub_pos_of_lt (Nat.one_lt_pow hn hq)).ne'
-  have hplus : ∀ n, padicValNat 3 (q ^ n + 1) = 0 := fun n =>
-    padicValNat.eq_zero_of_not_dvd (by
+  have hpow : ∀ n, n ≠ 0 →
+      multiplicity 3 (q ^ n - 1) = multiplicity 3 (q - 1) + multiplicity 3 n :=
+    fun n hn => by simpa [Nat.padicValNat_def] using padicValNat_three_pow_sub_one hq h3 hn
+  have hplus : ∀ n, multiplicity 3 (q ^ n + 1) = 0 := fun n =>
+    multiplicity_eq_zero_of_not_dvd (by
       have : q ^ n % 3 = 1 := by rw [Nat.pow_mod, hq3]; simp
       omega)
   have hne : ∀ n, q ^ n + 1 ≠ 0 := fun n => Nat.succ_ne_zero _
   have hmin : q - 1 ≠ 0 := by omega
-  have e12 : padicValNat 3 12 = 1 := by
-    rw [show (12 : ℕ) = 3 * 4 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat_self, padicValNat.eq_zero_of_not_dvd (by norm_num)]
-  have e6 : padicValNat 3 6 = 1 := by
-    rw [show (6 : ℕ) = 3 * 2 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat_self, padicValNat.eq_zero_of_not_dvd (by norm_num)]
-  have e8 : padicValNat 3 8 = 0 := padicValNat.eq_zero_of_not_dvd (by norm_num)
-  have e2 : padicValNat 3 2 = 0 := padicValNat.eq_zero_of_not_dvd (by norm_num)
+  have e12 : multiplicity 3 12 = 1 := by
+    rw [show (12 : ℕ) = 3 * 4 by norm_num,
+      Nat.multiplicity_mul (p := 3) (by norm_num) (by norm_num),
+      Nat.Prime.multiplicity_self (p := 3),
+      multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 4)]
+  have e6 : multiplicity 3 6 = 1 := by
+    rw [show (6 : ℕ) = 3 * 2 by norm_num,
+      Nat.multiplicity_mul (p := 3) (by norm_num) (by norm_num),
+      Nat.Prime.multiplicity_self (p := 3),
+      multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2)]
+  have e8 : multiplicity 3 8 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 8)
+  have e2 : multiplicity 3 2 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2)
   have hnq : ¬ 3 ∣ q := by omega
   have hq0 : q ≠ 0 := by omega
   have h12 := hnz 12 (by norm_num)
@@ -81,19 +87,18 @@ theorem padicValNat_three_ordTwistedE6 {q : ℕ} (hq : 1 < q) (hq3 : q % 3 = 1) 
   have h5 := hne 5
   have h36 : q ^ 36 ≠ 0 := pow_ne_zero _ hq0
   unfold ordTwistedE6
+  simp only [Nat.padicValNat_def]
   rw [hgcd, Nat.div_one]
   have A1 := mul_ne_zero h36 h12
   have A2 := mul_ne_zero A1 h9
   have A3 := mul_ne_zero A2 h8
   have A4 := mul_ne_zero A3 h6
   have A5 := mul_ne_zero A4 h5
-  rw [padicValNat.mul A5 h2', padicValNat.mul A4 h5, padicValNat.mul A3 h6,
-    padicValNat.mul A2 h8, padicValNat.mul A1 h9, padicValNat.mul h36 h12,
-    padicValNat.pow q 36, padicValNat.eq_zero_of_not_dvd hnq, hplus, hplus,
-    padicValNat_three_pow_sub_one hq h3 (by norm_num),
-    padicValNat_three_pow_sub_one hq h3 (by norm_num),
-    padicValNat_three_pow_sub_one hq h3 (by norm_num),
-    padicValNat_three_pow_sub_one hq h3 (by norm_num),
+  rw [Nat.multiplicity_mul (p := 3) A5 h2', Nat.multiplicity_mul (p := 3) A4 h5,
+    Nat.multiplicity_mul (p := 3) A3 h6, Nat.multiplicity_mul (p := 3) A2 h8,
+    Nat.multiplicity_mul (p := 3) A1 h9, Nat.multiplicity_mul (p := 3) h36 h12,
+    Nat.multiplicity_pow (p := 3) q 36, multiplicity_eq_zero_of_not_dvd hnq, hplus, hplus,
+    hpow 12 (by norm_num), hpow 8 (by norm_num), hpow 6 (by norm_num), hpow 2 (by norm_num),
     e12, e6, e8, e2]
   omega
 
@@ -112,27 +117,35 @@ theorem exists_sylow_three_le_graphFixedRootMonomial_E6 {ℓ f : ℕ} (hℓ : �
   have h3 : 3 ∣ q - 1 := by omega
   have hgcd : Nat.gcd 3 (q + 1) = 1 :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 (by omega)
+  have hpow : ∀ n, n ≠ 0 →
+      multiplicity 3 (q ^ n - 1) = multiplicity 3 (q - 1) + multiplicity 3 n :=
+    fun n hn => by simpa [Nat.padicValNat_def] using padicValNat_three_pow_sub_one hq h3 hn
+  have hord : multiplicity 3 (ordTwistedE6 q) = 4 * multiplicity 3 (q - 1) + 2 := by
+    simpa [Nat.padicValNat_def] using padicValNat_three_ordTwistedE6 hq hq3
   refine exists_sylow_three_le_of_factorization_eq _ ?_
   rw [Nat.factorization_def _ Nat.prime_three, Nat.factorization_def _ Nat.prime_three,
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe
       (graphFixedRootMonomial_le TwistTag.E6 K σ)).toEquiv,
     card_graphFixedRootMonomial_E6, card_graphFixedRootGroup_E6 hℓ hf hK σ hσ,
-    padicValNat_three_ordTwistedE6 hq hq3]
+    hord]
   have hT := CFSG.RankThree.Classical2.natCard_compatTorus_E6_mul hℓ hf hK hσ
   rw [← graphFixedRootTorus_eq_compatTorus hsurj, hgcd, mul_one] at hT
   rw [← hqdef] at hT
   rw [hT]
-  have hv2 : padicValNat 3 (q ^ 2 - 1) = padicValNat 3 (q - 1) := by
-    rw [padicValNat_three_pow_sub_one hq h3 (by norm_num),
-      padicValNat.eq_zero_of_not_dvd (show ¬ 3 ∣ 2 by norm_num), add_zero]
+  have hv2 : multiplicity 3 (q ^ 2 - 1) = multiplicity 3 (q - 1) := by
+    rw [hpow 2 (by norm_num),
+      multiplicity_eq_zero_of_not_dvd (show ¬ 3 ∣ 2 by norm_num), add_zero]
   have hz2 : q ^ 2 - 1 ≠ 0 := (Nat.sub_pos_of_lt (Nat.one_lt_pow (by norm_num) hq)).ne'
   have hz1 : q - 1 ≠ 0 := by omega
-  have e1152 : padicValNat 3 1152 = 2 := by
-    rw [show (1152 : ℕ) = 3 ^ 2 * 128 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
-  rw [padicValNat.mul (mul_ne_zero (pow_ne_zero 2 hz2) (pow_ne_zero 2 hz1)) (by norm_num), e1152,
-    padicValNat.mul (pow_ne_zero 2 hz2) (pow_ne_zero 2 hz1),
-    padicValNat.pow (q ^ 2 - 1) 2, padicValNat.pow (q - 1) 2, hv2]
+  have e1152 : multiplicity 3 1152 = 2 := by
+    rw [show (1152 : ℕ) = 3 ^ 2 * 128 by norm_num,
+      Nat.multiplicity_mul (p := 3) (by norm_num) (by norm_num),
+      Nat.multiplicity_prime_pow (p := 3),
+      multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 128)]
+  rw [Nat.multiplicity_mul (p := 3) (mul_ne_zero (pow_ne_zero 2 hz2) (pow_ne_zero 2 hz1))
+      (by norm_num), e1152,
+    Nat.multiplicity_mul (p := 3) (pow_ne_zero 2 hz2) (pow_ne_zero 2 hz1),
+    Nat.multiplicity_pow (p := 3) (q ^ 2 - 1) 2, Nat.multiplicity_pow (p := 3) (q - 1) 2, hv2]
   omega
 
 end Twisted

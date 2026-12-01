@@ -39,7 +39,7 @@ theorem q_ρ_apply (m : S.M) (v : S.Qt) : S.q ((S.ρ m : S.Qt ≃ₗ[ZMod 2] S.Q
 
 theorem ρ_inv_apply_apply (m : S.M) (v : S.Qt) :
     (S.ρ m⁻¹ : S.Qt ≃ₗ[ZMod 2] S.Qt) ((S.ρ m : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = v := by
-  rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, ← map_mul, inv_mul_cancel, map_one]
+  rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, ← map_mul, inv_mul_cancel, map_one]
   rfl
 
 theorem IsMbarInvariant.perp {W : Submodule (ZMod 2) S.Qt} (hW : IsMbarInvariant S W) :
@@ -48,7 +48,7 @@ theorem IsMbarInvariant.perp {W : Submodule (ZMod 2) S.Qt} (hW : IsMbarInvariant
   rw [mem_perp] at hv ⊢
   intro w hw
   have h := hv _ (hW m⁻¹ w hw)
-  rwa [← polar_ρ_apply m, ← LinearEquiv.mul_apply, ← Subgroup.coe_mul, ← map_mul,
+  rwa [← polar_ρ_apply m, ← mul_apply_eq_comp, ← Subgroup.coe_mul, ← map_mul,
     mul_inv_cancel, map_one] at h
 
 theorem IsMbarInvariant.inf {W U : Submodule (ZMod 2) S.Qt} (hW : IsMbarInvariant S W)

@@ -67,7 +67,7 @@ theorem finrank_map_sub_one_sup_of_coords {W₁ W₂ : Submodule K E} (hdisj : D
       Submodule.map (T - 1) W ≤ W := by
     intro W hW
     rintro _ ⟨w, hw, rfl⟩
-    simp only [LinearMap.sub_apply, Module.End.one_apply]
+    simp only [LinearMap.sub_apply, one_apply_eq_self]
     exact W.sub_mem (hW w hw) hw
   have h1 := finrank_map_sub_one_of_coords e₁ T hT₁ t he₁
   have h2 := finrank_map_sub_one_of_coords e₂ T hT₂ t he₂

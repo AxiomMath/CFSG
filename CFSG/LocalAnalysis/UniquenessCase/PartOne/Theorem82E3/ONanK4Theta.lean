@@ -116,6 +116,7 @@ private lemma comap_solvableCore_normalized_by_centralizer
     · change MulAut.conj c ∈ Subgroup.centralizer ({σ} : Set (MulAut Y))
       rw [Subgroup.mem_centralizer_singleton_iff]
       rw [hσ]
+      change MulAut.conj c * MulAut.conj y = MulAut.conj y * MulAut.conj c
       simpa only [map_mul] using congrArg (MulAut.conj : Y →* MulAut Y) hcy
   have hrN : MulAut.conj r ∈ N := Subgroup.mem_comap.mp hr
   have hmem : MulAut.conj c * MulAut.conj r * (MulAut.conj c)⁻¹ ∈ N :=
@@ -274,6 +275,7 @@ private lemma fixed_centralizer_of_central_automorphism
       rw [Subgroup.mem_centralizer_singleton_iff]
       have hgy : g * y = y * g := Subgroup.mem_centralizer_singleton_iff.mp hg
       rw [hσ]
+      change MulAut.conj g * MulAut.conj y = MulAut.conj y * MulAut.conj g
       simpa only [map_mul] using congrArg (MulAut.conj : Y →* MulAut Y) hgy
   have hcomm : τ * MulAut.conj g = MulAut.conj g * τ := by
     have hcτ := hτcentral (MulAut.conj g) hc
@@ -528,6 +530,7 @@ private lemma commutator_image_is_A6
     rintro a ⟨j, hj, rfl⟩
     have hcomm := Subgroup.mem_centralizer_singleton_iff.mp (hJle hj)
     rw [Subgroup.mem_centralizer_singleton_iff]
+    change π j * y = y * π j
     simpa only [map_mul, hπŷ] using congrArg π hcomm
   exact ⟨A, hAcard, hAltA, hAleC⟩
 

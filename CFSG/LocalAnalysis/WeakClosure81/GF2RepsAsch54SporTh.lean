@@ -93,13 +93,14 @@ theorem two_le_pRank_altEight : 2 ≤ CFSG.Open.pRank 3 altEight := by
 open CFSG.Sporadic.Th CFSG.Sporadic.Th.Max3
 
 
-noncomputable def kap : ↥M →* alternatingGroup (Fin 9) := kappa.toMonoidHom.comp AltQuot.proj
+noncomputable def kap : ↥M →* alternatingGroup (Fin 9) :=
+  kappa.toMonoidHom.comp (AltQuot.proj instNormalQSubgroupOfM)
 
 theorem kap_surjective : Function.Surjective kap :=
-  kappa.surjective.comp AltQuot.proj_surjective
+  kappa.surjective.comp (AltQuot.proj_surjective instNormalQSubgroupOfM)
 
 theorem kap_eq_one_iff {m : ↥M} : kap m = 1 ↔ (m : J) ∈ Q := by
-  rw [← AltQuot.proj_eq_one_iff]
+  rw [← AltQuot.proj_eq_one_iff instNormalQSubgroupOfM]
   exact kappa.map_eq_one_iff
 
 noncomputable def xM : Subgroup ↥M := altEight.comap kap

@@ -45,7 +45,7 @@ private theorem r4o_M_injective {G : Type} [Group G] {Bs : Subgroup G} {V : Type
     (LinearMap.toMatrix bs bs).injective hmat
   exact ggLin_injective ι (LinearEquiv.toLinearMap_injective hlin)
 
-private noncomputable def r4o_basis {G : Type} [Group G] [Fact (Nat.Prime 3)]
+private noncomputable def r4o_basis {G : Type} [Group G]
     {Bs : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {Λ : Type} [Fintype Λ]
     [DecidableEq Λ] {ι : Additive ↥Bs ≃+ V} {C : Matrix Λ Λ ℤ} {c : Λ}
     {φ' : Option Λ → MulAut ↥Bs} {h' : Option Λ → V} {α' : Option Λ → Module.Dual (ZMod 3) V}
@@ -54,7 +54,7 @@ private noncomputable def r4o_basis {G : Type} [Group G] [Fact (Nat.Prime 3)]
     Module.Basis (Fin 5) (ZMod 3) V :=
   (Module.Basis.mk hD.indep hspan.ge).reindex ee.symm
 
-private theorem r4o_basis_apply {G : Type} [Group G] [Fact (Nat.Prime 3)] {Bs : Subgroup G}
+private theorem r4o_basis_apply {G : Type} [Group G] {Bs : Subgroup G}
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     {ι : Additive ↥Bs ≃+ V} {C : Matrix Λ Λ ℤ} {c : Λ} {φ' : Option Λ → MulAut ↥Bs}
     {h' : Option Λ → V} {α' : Option Λ → Module.Dual (ZMod 3) V}
@@ -63,7 +63,7 @@ private theorem r4o_basis_apply {G : Type} [Group G] [Fact (Nat.Prime 3)] {Bs : 
     r4o_basis hD hspan ee i = h' (ee i) := by
   rw [r4o_basis, Module.Basis.reindex_apply, Equiv.symm_symm, Module.Basis.mk_apply]
 
-private theorem r4o_matrix_entry {G : Type} [Group G] [Fact (Nat.Prime 3)] {Bs : Subgroup G}
+private theorem r4o_matrix_entry {G : Type} [Group G] {Bs : Subgroup G}
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     {ι : Additive ↥Bs ≃+ V} {C : Matrix Λ Λ ℤ} {c : Λ} {φ' : Option Λ → MulAut ↥Bs}
     {h' : Option Λ → V} {α' : Option Λ → Module.Dual (ZMod 3) V}
@@ -98,7 +98,7 @@ private theorem r4o_matrix_entry {G : Type} [Group G] [Fact (Nat.Prime 3)] {Bs :
       · subst hij; simp [hik]
       · rw [Finsupp.single_eq_of_ne hij]; simp [hik, hij]
 
-private theorem r4o_assemble {G : Type} [Group G] [Fact (Nat.Prime 3)] {Bs : Subgroup G}
+private theorem r4o_assemble {G : Type} [Group G] {Bs : Subgroup G}
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     {ι : Additive ↥Bs ≃+ V} {C : Matrix Λ Λ ℤ} {c : Λ} {φ' : Option Λ → MulAut ↥Bs}
     {h' : Option Λ → V} {α' : Option Λ → Module.Dual (ZMod 3) V}
@@ -266,7 +266,7 @@ private theorem r4o_assemble {G : Type} [Group G] [Fact (Nat.Prime 3)] {Bs : Sub
   · refine ⟨ρ2, hmem2, ?_, s, hsz, hdvd2⟩
     exact (ggLin_fix_iff (p := 3) ι ρ2 ⟨z, hzB⟩).mpr (hfixvec2 (Or.inr h))
 
-private theorem r4o_root_coord {G : Type} [Group G] [Fact (Nat.Prime 3)] {Bs : Subgroup G}
+private theorem r4o_root_coord {G : Type} [Group G] {Bs : Subgroup G}
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     {ι : Additive ↥Bs ≃+ V} {C : Matrix Λ Λ ℤ} {c : Λ} {φ' : Option Λ → MulAut ↥Bs}
     {h' : Option Λ → V} {α' : Option Λ → Module.Dual (ZMod 3) V}

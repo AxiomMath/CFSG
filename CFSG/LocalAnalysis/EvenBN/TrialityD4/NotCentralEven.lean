@@ -454,7 +454,7 @@ theorem exists_normalizer_conj_eq_mul_x₄ (h : Setup G L f t) (d : TrialityD4Da
       _ = t * d.x₄ 1 * x := by group
   have htt : ∀ x : G, t * (t * x) = x := fun x => by rw [← mul_assoc, h.t_mul_t, one_mul]
   have htcent : t ∈ centralizer ({a * t * a⁻¹} : Set G) := by
-    rw [ha, mem_centralizer_singleton_iff, mul_assoc t (d.x₄ 1 : G) t, hx₄t]
+    rw [ha, mem_centralizer_singleton_iff, commute_iff_eq, mul_assoc t (d.x₄ 1 : G) t, hx₄t]
   have hXty : Xt ≤ centralizer ({a * t * a⁻¹} : Set G) := by
     refine sup_le ?_ (zpowers_le.2 htcent)
     rintro _ ⟨x, hx, rfl⟩

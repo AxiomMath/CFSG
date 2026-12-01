@@ -65,8 +65,7 @@ theorem ne_one_of_E7_centralizer_of_twistedE6_join {p : ℕ} {B Bs : Subgroup G}
   have hcent : Subgroup.centralizer ({y} : Set (e7Data_valid.minGroup K)) = ⊤ := by
     rw [hy]
     ext z
-    simp only [Subgroup.mem_centralizer_singleton_iff, mul_one, one_mul, Subgroup.mem_top,
-      ]
+    simp only [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_top, Commute.one_right]
   rw [hcent] at hM
   have htop := ExcNonsplit.eq_top_of_isComponentOf_top
     (CFSG.LieType.CurtisTits.isQuasisimple_e7 K) hM

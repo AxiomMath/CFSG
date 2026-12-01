@@ -107,7 +107,7 @@ theorem card_rootRadical_inf_centralizer (hQ : (polarBilin Q).Nondegenerate)
     congr 1
     have hc := congrArg (fun z : orthDerived Q => (z : (Fin d → K) ≃ₗ[K] (Fin d → K)) v)
       (mem_centralizer_iff.mp hx g hg)
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, hv g hg] at hc
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp, hv g hg] at hc
     exact hc
   set A := (rootRadical Q hi.hypPair hj.hypPair).subgroupOf (orthDerived Q) ⊓
     centralizer (B : Set (orthDerived Q)) with hA

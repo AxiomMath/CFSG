@@ -616,7 +616,7 @@ theorem list228_of_l52 (h : Config228 Y E y N Kb m) (eY : Y ≃* projSL 5 (Galoi
   exact Or.inr (Or.inr ⟨hm2, Or.inr (statedClassicalModel_psl_of_mulEquiv_projSL (by norm_num)
     le_rfl (by omega) eY)⟩)
 
-theorem list228_of_psp45 [Fact (Nat.Prime 5)] (h : Config228 Y E y N Kb m)
+theorem list228_of_psp45 (h : Config228 Y E y N Kb m)
     (eY : Y ≃* projSp 2 (GaloisField 5 1)) : List228 Y m := by
   have hK : Nat.card (GaloisField 5 1) = 5 := by rw [GaloisField.card 5 1 (by norm_num)]; norm_num
   have e' : Y ≃* StatedProj (StatedSp 2 (GaloisField 5 1)) :=

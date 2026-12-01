@@ -61,12 +61,12 @@ theorem kFactTenFourteenTwoA5GammaRest_of_uThreeJFour
       have : Group.IsPerfect J :=
         (CFSG.LocalAnalysis.EvenBN.Common.isPerfect_subgroup_iff_commutator_eq J).mpr hJp
       obtain ⟨n, hn⟩ := (inferInstance : Group.IsSolvable J).solvable
-      have htop : ∀ k, derivedSeries J k = ⊤ := by
+      have htop : ∀ k, Subgroup.derivedSeries J k = ⊤ := by
         intro k
         induction k with
         | zero => rfl
         | succ k ih =>
-          rw [derivedSeries_succ, ih]
+          rw [Subgroup.derivedSeries_succ, ih]
           exact (inferInstance : Group.IsPerfect J).commutator_eq_top
       rw [htop n] at hn
       rw [eq_bot_iff]

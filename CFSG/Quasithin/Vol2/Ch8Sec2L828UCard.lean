@@ -49,11 +49,11 @@ theorem ob5_card_quot {W : Type} [CommGroup W] {B U : Subgroup W} (hUB : U ≤ B
 
 theorem ob5_card_U_sixteen {U : Type} [Group U] [Finite U] (hU : IsPGroup 2 U) (hrk : rk U = 4) :
     Nat.card U = 16 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
   obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 2) (G := U)).mp hU
   have hrk' : rk U = n := by
     unfold rk
-    rw [hn, padicValNat.prime_pow]
+    rw [hn, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rw [hrk'] at hrk
   subst hrk
   rw [hn]

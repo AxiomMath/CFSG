@@ -16,7 +16,7 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {β : LinearMap.BilinF
 
 theorem isSimpleGroup_isometryGroup [FiniteDimensional (ZMod 2) V] (hβ : β.IsAlt)
     (hnd : β.Nondegenerate) (h6 : 6 ≤ finrank (ZMod 2) V) :
-    IsSimpleGroup (TauCeti.BilinForm.isometryGroup β) := by
+    IsSimpleGroup (LinearMap.BilinForm.isometryGroup β) := by
   obtain ⟨k, hk⟩ := LinearMap.BilinForm.IsAlt.even_finrank hβ hnd
   exact CFSG.Fischer.Classification.Recognition.SymO.isSimpleGroup_isometryGroup β hβ hnd
     (k := k) (by omega) (by omega)
@@ -26,7 +26,7 @@ theorem spTransvection_mul_comm (hβ : β.IsAlt) {u w : V} (huw : β u w = 0) :
       spTransvection β hβ w * spTransvection β hβ u := by
   have hwu : β w u = 0 := by rw [isAlt_symm hβ, huw]
   ext v
-  simp only [LinearEquiv.mul_apply, spTransvection_apply, map_add, map_smul, huw, hwu]
+  simp only [mul_apply_eq_comp, spTransvection_apply, map_add, map_smul, huw, hwu]
   match_scalars <;> ring
 
 section Dihedral
@@ -40,7 +40,7 @@ theorem spTransvection_triple_apply (v : V) :
   have hba : β b a = 1 := by rw [isAlt_symm hβ, hab]
   have hza : β z a = 0 := by rw [isAlt_symm hβ, haz]
   have hzb : β z b = 0 := by rw [isAlt_symm hβ, hbz]
-  simp only [LinearEquiv.mul_apply, spTransvection_apply, map_add, map_smul,
+  simp only [mul_apply_eq_comp, spTransvection_apply, map_add, map_smul,
     hβ.self_eq_zero, hba, hza, hzb]
   match_scalars <;> ring_nf
 
@@ -50,7 +50,7 @@ theorem spTransvection_triple_sq_apply (v : V) :
   have hba : β b a = 1 := by rw [isAlt_symm hβ, hab]
   have hza : β z a = 0 := by rw [isAlt_symm hβ, haz]
   have hzb : β z b = 0 := by rw [isAlt_symm hβ, hbz]
-  rw [sq, LinearEquiv.mul_apply, spTransvection_triple_apply hβ hab haz hbz,
+  rw [sq, mul_apply_eq_comp, spTransvection_triple_apply hβ hab haz hbz,
     spTransvection_triple_apply hβ hab haz hbz]
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, hβ.self_eq_zero, hab,
     hba, haz, hza, hbz, hzb, smul_eq_mul]
@@ -60,7 +60,7 @@ end Dihedral
 
 theorem nonabelianSylowTwo_isometryGroup [FiniteDimensional (ZMod 2) V] (hβ : β.IsAlt)
     (hnd : β.Nondegenerate) (h4 : 4 ≤ finrank (ZMod 2) V) :
-    S5.NonabelianSylowTwo (TauCeti.BilinForm.isometryGroup β) := by
+    S5.NonabelianSylowTwo (LinearMap.BilinForm.isometryGroup β) := by
   have : Finite V := Module.finite_of_finite (ZMod 2)
   have : Finite (V ≃ₗ[ZMod 2] V) := Finite.of_injective (fun e : V ≃ₗ[ZMod 2] V => (e : V → V))
     fun e₁ e₂ h => LinearEquiv.ext (congrFun h)
@@ -111,7 +111,7 @@ theorem nonabelianSylowTwo_isometryGroup [FiniteDimensional (ZMod 2) V] (hβ : �
     hxx hyy (k := 2) ?_ ?_
   · rw [show (2 : ℕ) ^ 2 = 2 * 2 by norm_num, pow_mul]
     ext v
-    rw [sq ((x * y) ^ 2), LinearEquiv.mul_apply, hsq, hsq]
+    rw [sq ((x * y) ^ 2), mul_apply_eq_comp, hsq, hsq]
     simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, hβ.self_eq_zero,
       haz, smul_eq_mul]
     have hza : β z a = 0 := by rw [isAlt_symm hβ, haz]

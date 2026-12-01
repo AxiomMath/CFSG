@@ -74,7 +74,7 @@ theorem card_le_of_distinct_conjugates {P : Subgroup Γ} [Finite P] (ν : Γ) (L
     ext g
     simp only [MulAction.mem_stabilizer_iff, Subgroup.mem_subgroupOf, mem_centralizer_singleton_iff]
     change (conjAction P).smul g ν = ν ↔ _
-    rw [conjAction_smul, mul_inv_eq_iff_eq_mul]
+    rw [conjAction_smul, mul_inv_eq_iff_eq_mul, commute_iff_eq]
   rw [hstab] at h1
   have hLsub : (L.toFinset : Set Γ) ⊆ MulAction.orbit P ν := by
     intro y hy

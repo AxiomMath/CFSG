@@ -117,7 +117,9 @@ theorem centralizer_zeta5 :
     rw [Subgroup.mem_centralizer_singleton_iff]
     rw [MonoidHom.mem_range] at hX
     obtain ⟨g, rfl⟩ := hX
-    rw [zeta5_eq, ← map_mul, ← map_mul]
+    rw [zeta5_eq]
+    change (resGL 3 g) * (resGL 3 omegaScalar) = (resGL 3 omegaScalar) * (resGL 3 g)
+    rw [← map_mul, ← map_mul]
     congr 1
     apply Units.ext
     change (g : Matrix (Fin 3) (Fin 3) F4) * (Matrix.scalar (Fin 3) f4Omega) =

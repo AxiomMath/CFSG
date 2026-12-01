@@ -377,7 +377,7 @@ theorem transvection_not_mem_statedOmega [CharP K 2] (ha : quadPlus 5 K a = 1)
       ← neg_smul, CharTwo.neg_eq]
   rw [hrefl, ← Subgroup.map_subtype_commutator] at hmem
   obtain ⟨g, hg, hga⟩ := Subgroup.mem_map.mp hmem
-  have hker := Abelianization.commutator_subset_ker
+  have hker := Group.Abelianization.commutator_le_ker
     (CFSG.RankThree.OrthogonalInvolutions.dicksonHom (quadPlus 5 K) hQ) hg
   rw [MonoidHom.mem_ker, CFSG.RankThree.OrthogonalInvolutions.dicksonHom_apply] at hker
   have hg' : (g : (Fin 5 ⊕ Fin 5 → K) ≃ₗ[K] (Fin 5 ⊕ Fin 5 → K)) =

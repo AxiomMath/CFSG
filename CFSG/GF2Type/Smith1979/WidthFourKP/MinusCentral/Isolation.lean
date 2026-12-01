@@ -64,7 +64,7 @@ theorem isolated_w4 {x : S.O} (hx : x ∈ S.Mbar)
   have hcomp : ((E : S.Qt →ₗ[ZMod 2] S.Qt) - 1).comp ((E₁ : S.Qt →ₗ[ZMod 2] S.Qt) - 1) =
       ((E₁ : S.Qt →ₗ[ZMod 2] S.Qt) - 1).comp ((E : S.Qt →ₗ[ZMod 2] S.Qt) - 1) := by
     refine LinearMap.ext fun v => ?_
-    simp only [LinearMap.comp_apply, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [LinearMap.comp_apply, LinearMap.sub_apply, one_apply_eq_self,
       LinearEquiv.coe_coe, map_sub, hEE]
     abel
   have hmap : (commSpace E₁).map ((E : S.Qt →ₗ[ZMod 2] S.Qt) - 1) =
@@ -77,7 +77,7 @@ theorem isolated_w4 {x : S.O} (hx : x ∈ S.Mbar)
     rw [← hcV] at hv ⊢
     obtain ⟨w, rfl⟩ := mem_commSpace.mp hv
     refine mem_commSpace.mpr ⟨E₁ w - w, ?_⟩
-    simp only [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe, map_sub, hEE']
+    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, map_sub, hEE']
   have hrk := S2.finrank_map_sub_one_add E (commSpace E₁)
   rw [hmap, hfW, hWV, inf_comm] at hrk
   have hd₁ : finrank (ZMod 2) (commSpace E₁) = finrank (ZMod 2) (Vt S g t) := by

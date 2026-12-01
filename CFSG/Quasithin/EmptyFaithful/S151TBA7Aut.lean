@@ -32,7 +32,7 @@ theorem exists_conj_of_ker_eq {K : Type*} [Group K] (a : K →* alternatingGroup
     have hx : x ∈ commutator (alternatingGroup (Fin 7)) := by
       rw [commutator_alternatingGroup_eq_top (by simp)]
       exact Subgroup.mem_top x
-    exact Abelianization.commutator_subset_ker (Equiv.Perm.sign.comp θ) hx
+    exact Group.Abelianization.commutator_le_ker (Equiv.Perm.sign.comp θ) hx
   let θ' : alternatingGroup (Fin 7) →* alternatingGroup (Fin 7) :=
     θ.codRestrict (alternatingGroup (Fin 7)) (fun x => by
       rw [mem_alternatingGroup]

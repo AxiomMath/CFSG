@@ -47,7 +47,7 @@ theorem exists_conj_zT_of_conj (hn : 3 ≤ n) {ι : L4Model n →* G} (hS : IsSy
   refine ⟨k, hkl, fun c hc => ?_⟩
   have hcl : ι c ∈ (ι.range ⊓ centralizer {ι l} : Subgroup G) := by
     refine Subgroup.mem_inf.2 ⟨⟨c, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 hc]
+    exact (Subgroup.mem_centralizer_singleton_iff.1 hc).map ι
   obtain ⟨⟨d, hd⟩, -⟩ := Subgroup.mem_inf.1 (hk _ hcl)
   exact ⟨d, hd⟩
 

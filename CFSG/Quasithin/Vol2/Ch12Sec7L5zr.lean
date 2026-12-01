@@ -23,7 +23,7 @@ theorem exists_invariant_compl (T : Subgroup S.M) (hT : ¬ 2 ∣ T.index)
   let ρ : S.M → (S.Qt →ₗ[ZMod 2] S.Qt) :=
     fun m => ((S.ρ m : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt).toLinearMap
   have hρmul : ∀ a b : S.M, ∀ v, ρ (a * b) v = ρ a (ρ b v) := fun a b v => by
-    simp only [ρ, map_mul, Subgroup.coe_mul, LinearEquiv.coe_toLinearMap, LinearEquiv.mul_apply]
+    simp only [ρ, map_mul, Subgroup.coe_mul, LinearEquiv.coe_toLinearMap, mul_apply_eq_comp]
   have hρone : ∀ v, ρ 1 v = v := fun v => by
     simp only [ρ, map_one, OneMemClass.coe_one, LinearEquiv.coe_toLinearMap]
     rfl

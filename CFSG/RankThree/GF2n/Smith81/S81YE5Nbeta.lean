@@ -51,7 +51,7 @@ theorem act7_nBeta_single [CharP K 2] {β : Fin (Tag.rank .E7) → ℤ} (hβ : I
       add_comm (Finsupp.single ν 1) (Finsupp.single (shift β ν) 1), add_assoc,
       v7_add_self_eq_zero, add_zero]
   unfold nBeta
-  rw [act7_mul, act7_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hX, hD]
+  rw [act7_mul, act7_mul, mul_apply_eq_comp, mul_apply_eq_comp, hX, hD]
 
 private theorem theta_perp_aux : ∀ k : Fin 126,
     (Tag.rootCertificate .E7).root k node1 = 0 →
@@ -108,7 +108,7 @@ theorem exists_levi_move [CharP K 2] {μ γ : Fin e7Data.d} (hμ : pr μ theta =
     · have hc₁ : Commute (nBeta K β₁) (e7Data_valid.xm K theta a) := nBeta_comm_theta hβ₁P a
       have hc₂ : Commute (nBeta K β₂) (e7Data_valid.xm K theta a) := nBeta_comm_theta hβ₂P a
       exact hc₂.mul_left hc₁
-    · rw [act7_mul, LinearEquiv.mul_apply,
+    · rw [act7_mul, mul_apply_eq_comp,
         act7_nBeta_single (K := K) (perp_iff.1 hβ₁P).1 hμβ₁, hν,
         act7_nBeta_single (K := K) (perp_iff.1 hβ₂P).1 hνβ₂, hshift]
 

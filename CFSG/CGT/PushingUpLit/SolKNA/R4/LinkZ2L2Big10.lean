@@ -133,8 +133,9 @@ theorem z2BigModelPiCyc_holds (r : ℕ) : Z2BigModelPiCyc r := by
     rintro rfl
     simp only [pow_zero] at hF h4
     omega
-  have he1 : 1 ≤ padicValNat 2 f :=
-    one_le_padicValNat_of_dvd hf0 (even_iff_two_dvd.mp hL.even)
+  have he1 : 1 ≤ padicValNat 2 f := by
+    rw [Nat.padicValNat_def]
+    exact one_le_multiplicity_of_dvd hf0 (even_iff_two_dvd.mp hL.even)
   obtain ⟨K, hKord⟩ := (IsPGroup.iff_orderOf.mp hH) ⟨g, hgH⟩
   rw [Subgroup.orderOf_mk] at hKord
   have hordg : orderOf g = 2 ^ K := hKord

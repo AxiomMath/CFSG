@@ -15,7 +15,10 @@ open scoped MatrixGroups
 
 variable {X : Type} [Group X] [Finite X] {L S : Subgroup X}
 
-theorem nonempty_mulEquiv_projectiveSL_of_L3_5 {G : Type*} [Group G] [Fact (Nat.Prime 5)]
+local instance factPrimeFiveL35 : Fact (Nat.Prime 5) :=
+  ⟨Nat.prime_five⟩
+
+theorem nonempty_mulEquiv_projectiveSL_of_L3_5 {G : Type*} [Group G]
     (hL : Nonempty (G ≃* SL(3, GaloisField 5 1)) ∨
       Nonempty (G ≃* CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 5 1))) :
     Nonempty (G ≃* projectiveSL 3 (GaloisField 5 1)) := by
@@ -24,7 +27,7 @@ theorem nonempty_mulEquiv_projectiveSL_of_L3_5 {G : Type*} [Group G] [Fact (Nat.
       ⟨proj_injective_five, proj_surjective 3 _⟩)⟩
   · exact ⟨hL.some.trans (CFSG.RankThree.PartTwo.KFacts.L34.projSLEquivProjectiveSL 3 _)⟩
 
-theorem noSmall1411_of_L3_5 [Fact (Nat.Prime 5)] (h : Hyp1411 X L S)
+theorem noSmall1411_of_L3_5 (h : Hyp1411 X L S)
     (hL : Nonempty (L.map (QuotientGroup.mk' (CFSG.pPrimeCore 3 X)) ≃*
       projectiveSL 3 (GaloisField 5 1))) :
     NoSmall1411 X L S := by
@@ -43,7 +46,7 @@ theorem noSmall1411_of_L3_5 [Fact (Nat.Prime 5)] (h : Hyp1411 X L S)
   exact excl1411_L3_5 _ (by rw [MulEquiv.orderOf_eq]; exact hα)
 
 theorem asc82Item1411_L3_5 (X : Type) [Group X] [Finite X] (L S : Subgroup X)
-    [Fact (Nat.Prime 5)] (h : Hyp1411 X L S)
+    (h : Hyp1411 X L S)
     (hL : Nonempty (L.map (QuotientGroup.mk' (CFSG.pPrimeCore 3 X)) ≃*
       CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 5 1)))
     (hS : IsCyclic ↥(S.map (QuotientGroup.mk' (CFSG.pPrimeCore 3 X)))) :
@@ -53,7 +56,7 @@ theorem asc82Item1411_L3_5 (X : Type) [Group X] [Finite X] (L S : Subgroup X)
     (noSmall1411_of_L3_5 h (nonempty_mulEquiv_projectiveSL_of_L3_5 (Or.inr hL)))
 
 theorem asc82Item1411_L3_5_pRank (X : Type) [Group X] [Finite X] (L S : Subgroup X)
-    [Fact (Nat.Prime 5)] (h : Hyp1411 X L S)
+    (h : Hyp1411 X L S)
     (hL : Nonempty (L.map (QuotientGroup.mk' (CFSG.pPrimeCore 3 X)) ≃*
         SL(3, GaloisField 5 1)) ∨
       Nonempty (L.map (QuotientGroup.mk' (CFSG.pPrimeCore 3 X)) ≃*

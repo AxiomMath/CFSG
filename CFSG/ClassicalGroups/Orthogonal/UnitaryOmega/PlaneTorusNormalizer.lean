@@ -75,7 +75,7 @@ private theorem normPlaneTorus_coe_apply_inv {m : ℕ} (u : normOmega E m)
       (1 : (((F × F) × (Fin m → K)) ≃ₗ[F] ((F × F) × (Fin m → K)))) := by
     rw [← Subgroup.coe_mul, mul_inv_cancel, Subgroup.coe_one]
   calc u.1 (((u⁻¹ : normOmega E m)).1 z) = (u.1 * ((u⁻¹ : normOmega E m)).1) z :=
-        (LinearEquiv.mul_apply _ _ _).symm
+        (mul_apply_eq_comp _ _ _).symm
     _ = (1 : (((F × F) × (Fin m → K)) ≃ₗ[F] ((F × F) × (Fin m → K)))) z := by rw [h]
     _ = z := rfl
 
@@ -98,10 +98,10 @@ private theorem normPlaneTorus_conj_apply {m p : ℕ} (hm : 2 ≤ m) (hpq : p �
       _ = (normPlaneTorus E hm hpq χ t' : normOmega E m).1 * u.1 := by rw [hcoe]
   calc u.1 ((normPlaneTorus E hm hpq χ t : normOmega E m).1 v)
       = (u.1 * (normPlaneTorus E hm hpq χ t : normOmega E m).1) v :=
-        (LinearEquiv.mul_apply _ _ _).symm
+        (mul_apply_eq_comp _ _ _).symm
     _ = ((normPlaneTorus E hm hpq χ t' : normOmega E m).1 * u.1) v := by rw [hmul]
     _ = (normPlaneTorus E hm hpq χ t' : normOmega E m).1 (u.1 v) :=
-        LinearEquiv.mul_apply _ _ _
+        mul_apply_eq_comp _ _ _
 
 private theorem normPlaneTorus_sub_apply {m p : ℕ} (hm : 2 ≤ m) (hpq : p ∣ 2 ^ f + 1)
     (χ : Multiplicative (ZMod p) →* Kˣ) (s : Fin m → Multiplicative (ZMod p))
@@ -938,7 +938,7 @@ theorem normPlaneTorus_normalizes_of_fixes_anchor
   apply LinearEquiv.ext
   intro v
   rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv,
-    LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    mul_apply_eq_comp, mul_apply_eq_comp]
   have hg_inv : ((hypExt h : V ≃ₗ[F] V)⁻¹) = hypExt h⁻¹ := by
     change ((LinearEquiv.refl F (F × F)).prodCongr h).symm =
       (LinearEquiv.refl F (F × F)).prodCongr h.symm

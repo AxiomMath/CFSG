@@ -63,8 +63,11 @@ theorem fixed_card_data
     change ((rho g) ^ 7) x = x
     rw [← map_pow,hg7,map_one]
     rfl
+  have ha7 : a^[7] = id := by
+    change a ^ 7 = (1 : Function.End F)
+    exact ha
   have hmL := Equiv.Perm.card_fixedPoints_modEq (f := a) (p := 7) (n := 1)
-    (by simpa only [pow_one] using ha)
+    (by simpa only [pow_one] using ha7)
   change Fintype.card F % 7 = Fintype.card (Function.fixedPoints (rho g)) % 7 at hmL
   rw [← Nat.card_eq_fintype_card,← Nat.card_eq_fintype_card,hFc] at hmL
   let b : Function.End X := g.val.val.toFun
@@ -73,8 +76,11 @@ theorem fixed_card_data
     change (g ^ 7).val.val x = x
     rw [hg7]
     rfl
+  have hb7' : b^[7] = id := by
+    change b ^ 7 = (1 : Function.End X)
+    exact hb7
   have hmG := Equiv.Perm.card_fixedPoints_modEq (f := b) (p := 7) (n := 1)
-    (by simpa only [pow_one] using hb7)
+    (by simpa only [pow_one] using hb7')
   change Fintype.card X % 7 = Fintype.card (Function.fixedPoints g.val.val) % 7 at hmG
   rw [hcard,← Nat.card_eq_fintype_card] at hmG
   let B := {x : X // x ∉ fixedPoints Q X ∧ g.val • x = x}

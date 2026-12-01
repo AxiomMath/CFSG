@@ -167,7 +167,7 @@ theorem sPrime_conj_θ :
       fun w => by
         change (D.Φ _).symm w = _
         rw [LinearEquiv.symm_apply_eq, hθ, h3]
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hinv]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hinv]
     change Two.sE (D.Φ _ (Two.sE.symm v)) = _
     rw [hθ, hsθ, LinearEquiv.apply_symm_apply]
   ·
@@ -175,7 +175,7 @@ theorem sPrime_conj_θ :
       fun w => by
         change (D.Φ _).symm w = _
         rw [LinearEquiv.symm_apply_eq, hθ, h3]
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hinv]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hinv]
     change Two.sE (D.Φ _ (Two.sE.symm v)) = _
     rw [hθ, hsθ, hsθ, LinearEquiv.apply_symm_apply, h3]
 

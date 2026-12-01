@@ -58,7 +58,7 @@ theorem centralizer_eq_map {ψ : StatedSp n F →* G} (hψ : Function.Injective 
   · rintro ⟨⟨y, rfl⟩, hy⟩
     exact ⟨y, frameConj_injective hψ A₀ (by rw [map_mul, map_mul, hy]), rfl⟩
   · rintro ⟨y, hy, rfl⟩
-    exact ⟨⟨y, rfl⟩, by rw [← map_mul, ← map_mul, hy]⟩
+    exact ⟨⟨y, rfl⟩, Commute.map hy (frameConj ψ A₀)⟩
 
 theorem wtPres_of_mem_zeroBlock {β : Fin n → ZMod p} {M : StatedSp n F}
     (hM : M ∈ suppGroup (planeSet (spClass β 0))) : WtPres β (mat n F M) := by

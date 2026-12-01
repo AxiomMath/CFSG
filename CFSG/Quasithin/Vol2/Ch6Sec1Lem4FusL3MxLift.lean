@@ -83,7 +83,7 @@ theorem leviOfL3_range_eq (hcen : ψ.ker ≤ Subgroup.center S) (h3 : ∀ z ∈ 
       refine Subgroup.mem_inf.mpr ⟨MonoidHom.mem_range.mpr ⟨t, rfl⟩, ?_⟩
       refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
       have ht' := Subgroup.mem_centralizer_singleton_iff.mp ht
-      rw [← map_mul, ← map_mul, ht']
+      exact ht'.map ψ
   rw [leviOfL3, hC, Subgroup.map_commutator]
 
 end Lift

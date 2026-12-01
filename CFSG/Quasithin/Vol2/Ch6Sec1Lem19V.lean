@@ -231,6 +231,7 @@ theorem smallFacts_perm_five : SmallFacts (Equiv.Perm (Fin 5)) where
     (Equiv.Perm.mem_alternatingGroup.mpr (sign_eq_one_of_odd hx))
   simple N hN hNn := by
     rw [threePartTop_five] at hN hNn ⊢
+    have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     have : (N.subgroupOf (alternatingGroup (Fin 5))).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hN).mpr hNn
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.subgroupOf (alternatingGroup (Fin 5))) with

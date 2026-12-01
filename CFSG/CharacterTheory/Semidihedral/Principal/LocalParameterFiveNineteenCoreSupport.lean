@@ -1124,15 +1124,18 @@ theorem local_parameter_five_nineteen_trivial_core_of_family {G : Type} [Group G
     rw [show Nat.factorial 4 = 24 by rfl] at this
     norm_num at this
   have h68400 : padicValNat 5 68400 = 2 := by
-    rw [show (68400 : ℕ) = 5 ^ 2 * 2736 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    rw [Nat.padicValNat_def, show (68400 : ℕ) = 5 ^ 2 * 2736 by norm_num,
+      Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd (by norm_num)]
   have hval : (Nat.card G).factorization 5 =
       2 + padicValNat 5 a₀ + 3 * padicValNat 5 b₀ := by
-    rw [Nat.factorization_def _ (by norm_num), hG68400,
-      padicValNat.mul (by positivity) (by positivity), padicValNat.mul (by norm_num) ha.ne',
-      padicValNat.pow, h68400]
+    have h2 : multiplicity 5 68400 = 2 := by rw [← Nat.padicValNat_def]; exact h68400
+    rw [Nat.padicValNat_def, Nat.padicValNat_def, Nat.factorization_def _ (by norm_num),
+      hG68400, Nat.multiplicity_mul (by positivity) (by positivity),
+      Nat.multiplicity_mul (by norm_num) ha.ne', Nat.multiplicity_pow, h2]
   have h5b : ¬ 5 ∣ b₀ := fun h => by
-    have := one_le_padicValNat_of_dvd hb.ne' h
+    have h1 : 1 ≤ multiplicity 5 b₀ := one_le_multiplicity_of_dvd hb.ne' h
+    rw [← Nat.padicValNat_def] at h1
     omega
   have hab : a₀ * b₀ = Nat.card (N t) := Subgroup.card_mul_index CN
   have hprimes : ∀ p : ℕ, p.Prime → p ∣ Nat.card (N t) → p = 3 ∨ p = 7 := by

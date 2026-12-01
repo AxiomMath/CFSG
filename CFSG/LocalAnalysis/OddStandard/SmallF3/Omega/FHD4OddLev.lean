@@ -38,7 +38,7 @@ theorem fh_embSL_sq {F : Type} [Field F] {A : SL(4, F)}
     simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add]
     rw [hinv, ← Matrix.transpose_mul, Matrix.neg_mul, Matrix.mul_neg, neg_neg, hBB,
       Matrix.transpose_neg, Matrix.transpose_one, ← fromBlocks_one, fromBlocks_neg, neg_zero]
-  rw [Levi.embSL_apply, ← LinearEquiv.mul_apply, ← map_mul, glLin_apply, Units.val_mul, hM,
+  rw [Levi.embSL_apply, ← mul_apply_eq_comp, ← map_mul, glLin_apply, Units.val_mul, hM,
     Matrix.neg_mulVec, Matrix.one_mulVec]
 
 theorem fh_mem_elementary_of_perfect {G : Type} [Group G] (hG : Group.IsPerfect G)
@@ -87,7 +87,7 @@ theorem fh_smul_of_conj {a c θ : V₈ ≃ₗ[𝔽₃] V₈} {β : MulAut (D4P �
     group
   have hE2 := fh_embSL_sq (F := 𝔽₃) (A := fhLevT * fhLevL * fhLevT) fhLevW_sq
   rw [hy]
-  simp only [LinearEquiv.mul_apply, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply, hE2,
+  simp only [mul_apply_eq_comp, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply, hE2,
     map_neg, LinearEquiv.apply_symm_apply]
 
 end CFSG.OddStandard.SmallF3.Omega

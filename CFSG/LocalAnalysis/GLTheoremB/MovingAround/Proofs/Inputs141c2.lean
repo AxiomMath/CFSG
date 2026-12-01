@@ -262,11 +262,11 @@ theorem false_of_glaPComponent_of_isSolvable {G : Type} [Group G] [Finite G] {C 
     obtain ⟨y, hy, hyx⟩ := hx
     rwa [Subtype.ext hyx] at hy
   obtain ⟨m, hm⟩ := (‹Group.IsSolvable ↥J›).solvable
-  have htop : ∀ i, derivedSeries ↥J i = ⊤ := by
+  have htop : ∀ i, Subgroup.derivedSeries ↥J i = ⊤ := by
     intro i
     induction i with
     | zero => rfl
-    | succ i ih => rw [derivedSeries_succ, ih, ← commutator_def, hperf]
+    | succ i ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hperf]
   have hJbot : J = ⊥ := by
     have h1 := htop m
     rw [hm] at h1

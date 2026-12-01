@@ -39,7 +39,7 @@ theorem isPerfect_quotY (D : FlagData p q r) {F : YGroup p q r}
     have h := fam_pair hrel hlt hc
     have h3 : pairExp p q r (parentY p q c) c = 3 := by simp [pairExp, he]
     rwa [h3] at h
-  let ab : Q →* Abelianization Q := Abelianization.of
+  let ab : Q →* Group.Abelianization Q := Group.Abelianization.of
   have hconj : ∀ c, 0 < c → c < ngen p q r → ab (g c) = ab (g (parentY p q c)) := by
     intro c hc0 hc
     have hb := braid_of_cube (hinv _) (hinv _) (hedge c hc0 hc)
@@ -60,7 +60,7 @@ theorem isPerfect_quotY (D : FlagData p q r) {F : YGroup p q r}
         rw [hconj c hpos hc]
         exact ih _ hlt (by omega)
   have h0 : 0 < ngen p q r := by unfold ngen; omega
-  set a : Abelianization Q := ab (g 0) with ha
+  set a : Group.Abelianization Q := ab (g 0) with ha
   have ha2 : a * a = 1 := by rw [ha, ← map_mul, hinv 0, map_one]
   have hFw : ab (evalWord g D.Fw) = a ^ D.Fw.length := by
     have : ∀ w : List ℕ, (∀ c ∈ w, c < ngen p q r) → ab (evalWord g w) = a ^ w.length := by
@@ -85,7 +85,7 @@ theorem isPerfect_quotY (D : FlagData p q r) {F : YGroup p q r}
   have hgens : ∀ c < ngen p q r, g c ∈ commutator Q := by
     intro c hc
     have : ab (g c) = 1 := by rw [hall c hc]; exact ha1
-    rw [← Abelianization.ker_of]
+    rw [← Group.Abelianization.ker_of]
     exact this
   rw [Group.isPerfect_def, eq_top_iff]
   have hgen : Subgroup.closure (g '' Set.Iio (ngen p q r)) = ⊤ := by

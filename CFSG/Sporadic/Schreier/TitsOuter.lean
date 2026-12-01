@@ -90,7 +90,7 @@ theorem AT_Tits_derived_group_Schreier :
   obtain ⟨-, -, hsolv, hpgrp⟩ := tits_Sylow_local_Schreier_criterion P _ hH' _ hKS' _ hN' _ hJp
     hJS' hJH' hJn' hCJ' hCK' hgen
   have hS2 : IsPGroup 2 (P : Subgroup titsD) := P.isPGroup
-  have e : Abelianization (P : Subgroup titsD) ≃*
+  have e : Group.Abelianization (P : Subgroup titsD) ≃*
       Multiplicative (ZMod (2 ^ 2)) × Multiplicative (ZMod 2) :=
     (((MulEquiv.subgroupCongr hP).trans
       (Subgroup.subgroupOfEquivOfLe titsS_le_titsD)).abelianizationCongr).trans

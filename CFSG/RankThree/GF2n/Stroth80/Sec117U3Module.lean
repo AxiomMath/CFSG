@@ -35,7 +35,7 @@ theorem Ctx.act_mem_range_of_mem_centralizer [(Q.subgroupOf M).Normal]
   refine ⟨φ ⟨g, XbarPre_le_H0 hc hg⟩ u, ?_⟩
   have h1 := act_comm_of_mk_comm (m₁ := ⟨g, XbarPre_le_H0 hc hg⟩)
     (m₂ := ⟨i, hc.LB_le_H0 hi⟩) hφker hcomm u
-  simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply, map_sub, h1]
+  simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, map_sub, h1]
 
 theorem Ctx.finrank_range_act_le_three (hc : Ctx M Q Z B) {K : Type} [Field K]
     [Finite K] {γ : G → K} {M₀ : Tim79.QuadModel Q Z K γ} (hD : GlobalModelData M Q Z γ M₀)

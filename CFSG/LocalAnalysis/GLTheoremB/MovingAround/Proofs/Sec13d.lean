@@ -75,7 +75,7 @@ theorem conj_mem_derivedInf {H : Subgroup G} {b : G}
   rw [derivedInf, Subgroup.mem_iInf] at hx ⊢
   intro n
   obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.1 (hx n)
-  refine Subgroup.mem_map.2 ⟨σ y, map_derivedSeries_le_derivedSeries σ n
+  refine Subgroup.mem_map.2 ⟨σ y, Subgroup.map_derivedSeries_le_derivedSeries σ n
     (Subgroup.mem_map_of_mem σ hy), ?_⟩
   rw [← hyx]
   exact hσ y

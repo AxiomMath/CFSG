@@ -139,7 +139,7 @@ theorem graphField_proj_eq_of_isometry {F : Type} [Field F] {n : ℕ} (Φ : GL (
     apply Subtype.ext
     rw [coe_slConjugation]
     rw [show (Φ⁻¹ : GL (Fin n) F)⁻¹ = Φ from inv_inv Φ]
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+    rw [Matrix.SpecialLinearGroup.map_apply_coe,
       Matrix.SpecialLinearGroup.coe_transpose, Matrix.SpecialLinearGroup.coe_inv,
       GeneralLinearGroup.coe_inv]
     rw [← hxadj]

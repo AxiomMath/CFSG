@@ -33,13 +33,14 @@ theorem exists_conj_into_d8Tor_su_prime [NeZero n] [Finite K] [Fact p.Prime] [Ch
   have hSg : Nat.card Sg = r ^ (Nat.card Kˣ).factorization r := Sylow.card_eq_multiplicity S
   have hKu : Nat.card Kˣ = q ^ 2 - 1 := by rw [Nat.card_units, hKq]
   have hva : (Nat.card Kˣ).factorization r = padicValNat r (q - 1) := by
-    rw [hKu, Nat.factorization_def _ hr, padicValNat_sq_sub_one hr hr2 hq2 hdvd]
+    rw [hKu, Nat.factorization_def _ hr, ← Nat.padicValNat_def,
+      padicValNat_sq_sub_one hr hr2 hq2 hdvd]
   have hfix : ∀ s : Sg, σ ((s : Kˣ) : K) = (s : Kˣ) := by
     intro s
     have h1 : s ^ Nat.card Sg = 1 := pow_card_eq_one'
     have h2 : Nat.card Sg ∣ q - 1 := by
-      rw [hSg, hva]
-      exact pow_padicValNat_dvd
+      rw [hSg, hva, Nat.padicValNat_def]
+      exact pow_multiplicity_dvd ..
     have h3 : s ^ (q - 1) = 1 := by
       obtain ⟨k, hk⟩ := h2
       rw [hk, pow_mul, h1, one_pow]

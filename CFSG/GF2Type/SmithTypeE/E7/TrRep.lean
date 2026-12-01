@@ -210,12 +210,12 @@ theorem prod_tvEquiv_decode :
       ((L.map tvEquiv).prod) (decode32 x) =
         decode32 (applyCols (L.foldr (fun k acc => tr7Comp (tvCols k) acc) tr7IdCols) x)
   | [], _, x => by
-    simp only [List.map_nil, List.prod_nil, List.foldr_nil, LinearEquiv.coe_one, id_eq]
+    simp only [List.map_nil, List.prod_nil, List.foldr_nil, FunLike.coe_one_eq_id, id_eq]
     rw [decode32_applyCols size_tr7IdCols, colsLin_tr7IdCols]
     rfl
   | k :: L, h, x => by
     have hk : k < 365211 := h k (List.mem_cons_self ..)
-    simp only [List.map_cons, List.prod_cons, List.foldr_cons, LinearEquiv.mul_apply]
+    simp only [List.map_cons, List.prod_cons, List.foldr_cons, mul_apply_eq_comp]
     rw [prod_tvEquiv_decode L (fun k' hk' => h k' (List.mem_cons_of_mem _ hk')) x,
       tvEquiv_decode hk, decode32_applyCols_comp _ _ (size_tvCols k) (size_foldr_cols L)]
 

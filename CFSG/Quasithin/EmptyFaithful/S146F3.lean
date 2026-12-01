@@ -17,10 +17,10 @@ noncomputable def slMulEquivOfRingEquiv {K K' : Type} [Field K] [Field K'] (ε :
   MonoidHom.toMulEquiv (SpecialLinearGroup.map ε.toRingHom) (SpecialLinearGroup.map ε.symm.toRingHom)
     (MonoidHom.ext fun A => Subtype.ext (by
       ext i j
-      simp [SpecialLinearGroup.map_apply_coe]))
+      simp))
     (MonoidHom.ext fun A => Subtype.ext (by
       ext i j
-      simp [SpecialLinearGroup.map_apply_coe]))
+      simp))
 
 noncomputable def slEquivProjectiveSL_two {K : Type} [Field K] (hK : ∀ c : Kˣ, c = 1) (n : ℕ) :
     SpecialLinearGroup (Fin n) K ≃* projectiveSL n K := by

@@ -34,8 +34,8 @@ theorem map_conjSL_ringHom' {L L' : Type} [Field L] [Field L'] (f : L →+* L')
       conjSL (Matrix.GeneralLinearGroup.map f P) (Matrix.SpecialLinearGroup.map f B) := by
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.map_apply_coe, CFSG.RankThree.Classical.coe_conjSL,
-    CFSG.RankThree.Classical.coe_conjSL, Matrix.SpecialLinearGroup.map_apply_coe, ← map_inv,
-    map_mul, map_mul]
+    CFSG.RankThree.Classical.coe_conjSL, Matrix.SpecialLinearGroup.map_apply_coe,
+    ← Matrix.GeneralLinearGroup.map_inv, Matrix.map_mul, Matrix.map_mul]
   rfl
 
 omit [Algebra K L] in

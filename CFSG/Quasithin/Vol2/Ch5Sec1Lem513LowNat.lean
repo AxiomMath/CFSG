@@ -306,7 +306,7 @@ theorem nat_sum_of_nat_nat {K A : Subgroup (MulAut V)} {I : Subgroup V} {n : ℕ
     rwa [Subgroup.card_top, hIc] at this
   have hrkV : rk V = 4 * n := by
     unfold rk
-    rw [hVc, ← pow_mul, ← pow_add, padicValNat.prime_pow]
+    rw [hVc, ← pow_mul, ← pow_add, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     ring
   have hCA : (2 ^ n) ^ 2 ≤ Nat.card (fixV A) := by
     have h1 := rk_add_rkIdx (fixV A)

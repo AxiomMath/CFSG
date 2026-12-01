@@ -165,7 +165,7 @@ theorem unipSub_ne_bot {m : ℕ} (hm : 1 ≤ m) : unipSub (compIndicator K (J01 
     refine ⟨?_, ?_⟩
     · ext a b
       rw [mul_compIndicator_apply, compIndicator_apply, CFSG.LinearGroups.coe_transvection,
-        Matrix.add_apply, one_apply, single_apply]
+        Matrix.add_apply, Matrix.one_apply, single_apply]
       by_cases hb : b ∈ J01 m
       · have hab : ¬ (a ∉ J01 m ∧ a = b) := fun h => h.1 (h.2 ▸ hb)
         rw [ite_eq_left hb, ite_eq_right hab]
@@ -177,8 +177,8 @@ theorem unipSub_ne_bot {m : ℕ} (hm : 1 ≤ m) : unipSub (compIndicator K (J01 
         · simp [hab, Ne.symm hbi]
     · ext a b
       rw [Matrix.sub_mul, Matrix.one_mul, Matrix.sub_apply, compIndicator_mul_apply,
-        Matrix.sub_apply, one_apply, compIndicator_apply, CFSG.LinearGroups.coe_transvection,
-        Matrix.add_apply, one_apply, single_apply]
+        Matrix.sub_apply, Matrix.one_apply, compIndicator_apply, CFSG.LinearGroups.coe_transvection,
+        Matrix.add_apply, Matrix.one_apply, single_apply]
       by_cases ha : a ∈ J01 m
       · have ha0 : a ≠ 0 := fun h => h0J (h ▸ ha)
         simp [ha, Ne.symm ha0]

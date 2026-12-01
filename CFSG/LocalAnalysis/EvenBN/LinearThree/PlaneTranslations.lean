@@ -47,7 +47,7 @@ theorem smul_e₁_mem (a : k) : a • ![(1 : k), 0] ∈ axisLine k := by
 
 theorem rootSL_smul (a : k) (v : Fin 2 → k) : rootSL a • v = ![v 0 + a * v 1, v 1] := by
   refine vec_ext ?_ ?_ <;>
-    simp [rootSL, Matrix.SpecialLinearGroup.coe_mk, HSMul.hSMul, SMul.smul, Matrix.mulVec,
+    simp [rootSL, HSMul.hSMul, SMul.smul, Matrix.mulVec,
       dotProduct, Fin.sum_univ_two]
 
 theorem rootSL_add (a b : k) : rootSL (a + b) = rootSL a * rootSL b := by

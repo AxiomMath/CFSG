@@ -19,7 +19,7 @@ private theorem apply_eq_neg_of_mem_movedSpace {x : U ≃ₗ[ZMod p] U} (hx : x 
   rw [map_sub]
   have h1 : x (x u) = u := by
     have := congrArg (fun e : U ≃ₗ[ZMod p] U => e u) hx
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   rw [h1]
   abel
 
@@ -90,7 +90,7 @@ private theorem subquotHom_eq_iff {F : Subgroup (U ≃ₗ[ZMod p] U)} {W VF : Su
     have hfix : g ((g⁻¹ * f) v - v) = (g⁻¹ * f) v - v :=
       (mem_centralizerSpace.mp (hWleVc (hmem v hv))) g hg
     have hcalc : g ((g⁻¹ * f) v - v) = f v - g v := by
-      simp [LinearEquiv.mul_apply]
+      simp [mul_apply_eq_comp]
     have heq : f v - g v = (g⁻¹ * f) v - v := hcalc.symm.trans hfix
     rw [heq]
     exact hmem v hv
@@ -107,7 +107,7 @@ private theorem subquotHom_eq_iff {F : Subgroup (U ≃ₗ[ZMod p] U)} {W VF : Su
       have := hWinv g⁻¹ (F.inv_mem hg) (f v - g v) hWmem
       have heq : (↑(gF⁻¹ * fF) : U ≃ₗ[ZMod p] U) v - v = g⁻¹ (f v - g v) := by
         rw [show (↑(gF⁻¹ * fF) : U ≃ₗ[ZMod p] U) = g⁻¹ * f from rfl]
-        simp [LinearEquiv.mul_apply]
+        simp [mul_apply_eq_comp]
       rwa [heq]
     have : subquotHom F W VF h₁ h₂ fF = subquotHom F W VF h₁ h₂ gF := by
       nth_rewrite 1 [show fF = gF * (gF⁻¹ * fF) by group]
@@ -178,7 +178,7 @@ private theorem commutatorSpace_closure_le_span {ι : Type} (s : Finset ι) (y :
   | one => intro v; simp
   | mul a b ha hb iha ihb =>
       intro v
-      rw [LinearEquiv.mul_apply,
+      rw [mul_apply_eq_comp,
         show a (b v) - v = (a (b v) - b v) + (b v - v) by abel]
       exact Submodule.add_mem _ (iha (b v)) (ihb v)
   | inv a ha iha =>
@@ -450,7 +450,7 @@ private theorem subquotHom_injective_on {l : ℕ} {F H : Subgroup (U ≃ₗ[ZMod
     have heq : ((a : U ≃ₗ[ZMod p] U)⁻¹ * (b : U ≃ₗ[ZMod p] U)) v - v =
         (a : U ≃ₗ[ZMod p] U)⁻¹
           ((b : U ≃ₗ[ZMod p] U) v - (a : U ≃ₗ[ZMod p] U) v) := by
-      simp [LinearEquiv.mul_apply]
+      simp [mul_apply_eq_comp]
     rw [heq]; exact hmem
   exact Subtype.ext (inv_mul_eq_one.mp h1)
 

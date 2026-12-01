@@ -152,7 +152,7 @@ theorem card_centralizer_seven_le_B
     · have hg : (g : NativeSporadic.B) * xSeven = xSeven * g :=
         (mem_centralizer_singleton_iff (G := NativeSporadic.B)).1 g.2
       refine (mem_centralizer_singleton_iff (G := ↥CFSG.Monster.B.TwoA.Amalgam.Eam)).2 ?_
-      rw [hydef, ← map_mul, ← map_mul]
+      rw [Commute, SemiconjBy, hydef, ← map_mul, ← map_mul]
       exact congrArg ψ (Subtype.ext (by simpa using hg))
     · have hh : h * y = y * h :=
         (mem_centralizer_singleton_iff (G := ↥CFSG.Monster.B.TwoA.Amalgam.Eam)).1 h.2
@@ -163,7 +163,7 @@ theorem card_centralizer_seven_le_B
         rw [map_mul, map_mul, MulEquiv.apply_symm_apply, ← hydef]
         exact hh
       have e' := congrArg Subtype.val e
-      simpa only [Subgroup.coe_mul] using e'
+      simpa only [Subgroup.coe_mul, Commute, SemiconjBy] using e'
   rw [hcard]
   have h := card_centralizer_le_of_cover hidx hZY hZ2 φ card_centralizer_seven_le_Rgrp hy
   omega

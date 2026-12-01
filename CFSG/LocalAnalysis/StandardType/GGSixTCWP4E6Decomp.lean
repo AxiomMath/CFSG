@@ -96,7 +96,7 @@ theorem pair_decomp_of_frame {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     intro x k
     rw [← hform x (m k)]
     simp only [Matrix.mulVec, dotProduct, hCp, hmp]
-    try rfl
+    rfl
   have hMv : ∀ i k : Fin 6, Matrix.mulVec Mp (Matrix.mulVec Cp (mp k)) i =
       ((iform (m i) (m k) : ℤ) : ZMod p) := by
     intro i k
@@ -189,7 +189,7 @@ theorem pair_decomp_of_frame {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
           t * Matrix.mulVec Mp (Matrix.mulVec Cp (mp 5)) i) := by
     intro i
     simp only [Matrix.mulVec_sub, Matrix.mulVec_add, Matrix.mulVec_smul]
-    try rfl
+    rfl
   have hMw0 : Matrix.mulVec Mp (vp - Matrix.mulVec Cp (s • mp 4 + t • mp 5)) = 0 := by
     funext i
     have hi := key i

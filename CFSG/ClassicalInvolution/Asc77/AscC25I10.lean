@@ -53,7 +53,7 @@ theorem false_of_omega5 (h11 : C25_11 p f) (h : T7F2.Hyp25T p f Ω K K' W S R R'
   let _ : CommGroup (GaloisField p f ≃+* GaloisField p f) := ringAutCommGroup _
   set C : Subgroup G := Subgroup.centralizer ({z} : Set G) with hC
   have hmemC : ∀ g : G, g ∈ C ↔ g * z = z * g := fun g => by
-    rw [hC, Subgroup.mem_centralizer_singleton_iff]
+    rw [hC, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have ht₀C : t₀ ∈ C := (hmemC t₀).mpr hsw.comm
   set N : Subgroup G := C ⊓ Subgroup.normalizer (K : Set G) with hN'
   have hconjN : ∀ m ∈ N, t₀ * m * t₀ ∈ N := by

@@ -175,7 +175,8 @@ theorem triples_three [Finite G] {r₁ r₂ x : G}
   have hyH : y ∈ Subgroup.centralizer ({a} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.2 hay.symm
   have hYH : X ^ 10 ∈ Subgroup.centralizer ({a} : Set G) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hX6, ← pow_add, ← pow_add]
+    rw [Subgroup.mem_centralizer_singleton_iff, ← hX6]
+    exact ((Commute.refl X).pow_left 10).pow_right 6
   obtain ⟨g, hg⟩ := exists_conj_comm (G := Subgroup.centralizer ({a} : Set G)) Nat.prime_three
     (by rw [hH]; norm_num) (x := ⟨y, hyH⟩) (y := ⟨X ^ 10, hYH⟩)
     (by rw [Subgroup.orderOf_mk, hy3]) (by rw [Subgroup.orderOf_mk, hY3])

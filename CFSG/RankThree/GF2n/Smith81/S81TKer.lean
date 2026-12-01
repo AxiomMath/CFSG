@@ -38,9 +38,9 @@ theorem Pσ_rootOp_of_ne {β : Rt} (hβ : IsRoot .E7 β) {ε : ℤ} (hε : ε �
   rw [Pσ_apply, rootOp_apply hβ]
   by_cases h1 : pr b β = ε
   · rw [ite_eq_left h1, ite_eq_right (fun h2 => hε (h1.symm.trans h2))]
-    try rfl
+    rfl
   · rw [ite_eq_right h1]
-    try rfl
+    rfl
 
 theorem Pσ_one_rootOp {β : Rt} (hβ : IsRoot .E7 β) (v : V K) :
     Pσ K β 1 (e7Data.rootOp K β v) = e7Data.rootOp K β v := by
@@ -58,9 +58,9 @@ theorem rootOp_Pσ_of_ne {β : Rt} (hβ : IsRoot .E7 β) {ε : ℤ} (hε : ε �
   · rw [ite_eq_left h1, Pσ_apply]
     have h2 : pr (shift (-β) b) β = -1 := pr_shift_neg hβ h1
     rw [ite_eq_right (fun h3 => hε (h3.symm.trans h2))]
-    try rfl
+    rfl
   · rw [ite_eq_right h1]
-    try rfl
+    rfl
 
 theorem rootOp_Pσ_neg_one {β : Rt} (hβ : IsRoot .E7 β) (v : V K) :
     e7Data.rootOp K β (Pσ K β (-1) v) = e7Data.rootOp K β v := by
@@ -106,8 +106,8 @@ theorem ipR_neg_left (α β : Rt) : ipR (-α) β = - ipR α β := by
 omit [CharP K 2] in
 theorem NOp_cons_apply (β : Rt) (S : List Rt) (v : V K) :
     NOp K (β :: S) v = NOp K S v + e7Data.rootOp K β (tOp K S v) := by
-  rw [NOp_eq, NOp_eq, tOp_cons, LinearMap.sub_apply, LinearMap.sub_apply, Module.End.mul_apply,
-    LinearMap.add_apply, Module.End.one_apply, Module.End.one_apply]
+  rw [NOp_eq, NOp_eq, tOp_cons, LinearMap.sub_apply, LinearMap.sub_apply, mul_apply_eq_comp,
+    LinearMap.add_apply, one_apply_eq_self, one_apply_eq_self]
   abel
 
 theorem pr_shift_neg_orth {γ β : Rt} (hγ : IsRoot .E7 γ) (hortho : ipR γ β = 0)
@@ -155,7 +155,7 @@ theorem ker_NOp_le_aux : ∀ (S : List Rt), SOrth S → ∀ c : V K, NOp K S c =
     have hT2 : ∀ v : V K, tOp K S (tOp K S v) = v := tOp_tOp_apply (K := K) hS'
     have hcl : tOp K S c + e7Data.rootOp K β (tOp K S c) = c := by
       have h := hc
-      rw [NOp_cons_apply, NOp_eq, LinearMap.sub_apply, Module.End.one_apply] at h
+      rw [NOp_cons_apply, NOp_eq, LinearMap.sub_apply, one_apply_eq_self] at h
       have h' : tOp K S c + e7Data.rootOp K β (tOp K S c) - c = 0 := by
         rw [← h]; abel
       exact sub_eq_zero.1 h'
@@ -186,13 +186,13 @@ theorem ker_NOp_le_aux : ∀ (S : List Rt), SOrth S → ∀ c : V K, NOp K S c =
         rw [h3, sub_eq_add_neg, neg_eq_self_V]
       rw [hw₁, e, map_add, rootOp_neg_rootOp hβ, Pσ_idem]
     have hN1 : NOp K (β :: S) w₁ = Pσ K β 1 c + Pσ K β (-1) c := by
-      rw [NOp_cons_apply, NOp_eq, LinearMap.sub_apply, Module.End.one_apply, hT2', hT1, hw₁']
+      rw [NOp_cons_apply, NOp_eq, LinearMap.sub_apply, one_apply_eq_self, hT2', hT1, hw₁']
       have e : e7Data.rootOp K (-β) (Pσ K β 1 c) -
           (e7Data.rootOp K (-β) (Pσ K β 1 c) + Pσ K β (-1) c) + Pσ K β 1 c =
           Pσ K β 1 c + (-Pσ K β (-1) c) := by abel
       rw [e, neg_eq_self_V]
     have hN0 : NOp K S (Pσ K β 0 c) = 0 := by
-      rw [NOp_eq, LinearMap.sub_apply, Module.End.one_apply, h0, sub_self]
+      rw [NOp_eq, LinearMap.sub_apply, one_apply_eq_self, h0, sub_self]
     obtain ⟨w₂, u', hu', hc0⟩ := ih hS' (Pσ K β 0 c) hN0
     have hc0' : Pσ K β 0 c = NOp K S (Pσ K β 0 w₂) + Pσ K β 0 u' := by
       have := congrArg (Pσ K β 0) hc0
@@ -228,13 +228,13 @@ variable {K : Type} [Field K] [CharP K 2]
 theorem tOp_apply_of_no_top {S : List Rt} (hS : ∀ β ∈ S, IsRoot .E7 β) (v : V K)
     (ν : Fin e7Data.d) (h : ∀ β ∈ S, pr ν β ≠ 1) : (tOp K S v) ν = v ν := by
   induction S with
-  | nil => rw [tOp_nil, Module.End.one_apply]
+  | nil => rw [tOp_nil, one_apply_eq_self]
   | cons β S ih =>
     have hβ : IsRoot .E7 β := hS β (List.mem_cons_self ..)
     have hS' : ∀ γ ∈ S, IsRoot .E7 γ := fun γ hγ => hS γ (List.mem_cons_of_mem _ hγ)
     have hνβ : pr ν β ≠ 1 := h β (List.mem_cons_self ..)
     have h' : ∀ γ ∈ S, pr ν γ ≠ 1 := fun γ hγ => h γ (List.mem_cons_of_mem _ hγ)
-    rw [tOp_cons, Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply, Finsupp.add_apply,
+    rw [tOp_cons, mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self, Finsupp.add_apply,
       rootOp_apply hβ, ite_eq_right hνβ, add_zero]
     exact ih hS' h'
 
@@ -249,7 +249,7 @@ theorem tOp_apply_of_one_top {S : List Rt} (hS : SOrth S) (v : V K) (ν : Fin e7
     have hβS : β ∉ S := by
       obtain ⟨-, hnd, -⟩ := hS
       exact (List.nodup_cons.1 hnd).1
-    rw [tOp_cons, Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply, Finsupp.add_apply,
+    rw [tOp_cons, mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self, Finsupp.add_apply,
       rootOp_apply hβ]
     rcases List.mem_cons.1 hi with hiβ | hiS
     · rw [hiβ] at h1 ⊢
@@ -312,7 +312,7 @@ private theorem aux_range_tOp {i : Rt} {ν : Fin e7Data.d} (hi : IsRoot .E7 i) (
   | nil =>
     intro _ _ _ _
     refine ⟨fun h => by simp at h, fun _ => ?_⟩
-    rw [tOp_nil, Module.End.one_apply]
+    rw [tOp_nil, one_apply_eq_self]
   | cons β S ih =>
     intro hnd hroot horth hpr
     have hβ : IsRoot .E7 β := hroot β (List.mem_cons_self ..)
@@ -325,18 +325,18 @@ private theorem aux_range_tOp {i : Rt} {ν : Fin e7Data.d} (hi : IsRoot .E7 i) (
     by_cases hβi : β = i
     · have hSi : i ∉ S := fun h => hβS (by rw [hβi]; exact h)
       refine ⟨fun _ => ?_, fun h => absurd (List.mem_cons.2 (Or.inl hβi.symm)) h⟩
-      rw [tOp_cons, Module.End.mul_apply, ih2 hSi, hβi, LinearMap.add_apply, Module.End.one_apply,
+      rw [tOp_cons, mul_apply_eq_comp, ih2 hSi, hβi, LinearMap.add_apply, one_apply_eq_self,
         aux_range_rootOp_top (K := K) hi h1]
     · have hiβ : ipR i β = 0 := horth β (List.mem_cons_self ..) hβi
       have hE1 := aux_range_rootOp_kill (K := K) hi h1 hβ hiβ hν
       have hE2 := aux_range_rootOp_nu (K := K) hβ hν
       refine ⟨fun h => ?_, fun h => ?_⟩
       · have hiS : i ∈ S := (List.mem_cons.1 h).resolve_left (fun e => hβi e.symm)
-        rw [tOp_cons, Module.End.mul_apply, ih1 hiS, LinearMap.add_apply, Module.End.one_apply,
+        rw [tOp_cons, mul_apply_eq_comp, ih1 hiS, LinearMap.add_apply, one_apply_eq_self,
           map_add, hE1, hE2]
         simp only [add_zero]
       · have hiS : i ∉ S := fun hS' => h (List.mem_cons_of_mem _ hS')
-        rw [tOp_cons, Module.End.mul_apply, ih2 hiS, LinearMap.add_apply, Module.End.one_apply, hE1]
+        rw [tOp_cons, mul_apply_eq_comp, ih2 hiS, LinearMap.add_apply, one_apply_eq_self, hE1]
         simp only [add_zero]
 
 theorem tOp_single_bottom {S : List Rt} (hS : SOrth S) {i : Rt} (hi : i ∈ S) (ν : Fin e7Data.d)

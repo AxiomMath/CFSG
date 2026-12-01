@@ -268,7 +268,7 @@ theorem slT_pow_three (h3 : (3 : K) = 0) : slT K ^ 3 = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [slT, pow_succ, Matrix.mul_apply, Fin.sum_univ_two]
-  all_goals linear_combination h3
+  linear_combination h3
 
 theorem slT'_pow_three (h3 : (3 : K) = 0) : slT' K ^ 3 = 1 := by
   apply Subtype.ext
@@ -276,7 +276,7 @@ theorem slT'_pow_three (h3 : (3 : K) = 0) : slT' K ^ 3 = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [slT', pow_succ, Matrix.mul_apply, Fin.sum_univ_two]
-  all_goals linear_combination h3
+  linear_combination h3
 
 theorem coe_slT : ((slT K : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) = !![1, 1; 0, 1] := rfl
 

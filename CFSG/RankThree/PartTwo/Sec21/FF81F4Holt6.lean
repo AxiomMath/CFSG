@@ -272,7 +272,7 @@ theorem holt6_step7 (hB4 : IsElemAb 3 4 B) (hBY : B ≤ Y) (hNBY : Nor B ≤ Y)
   have hQcard : Nat.card Q = 3 ^ 6 := card_eq_of_isSylowOf hQ hYc (by norm_num)
   have h := Q'.card_eq_multiplicity
   rw [hQ', hQcard] at h
-  rw [← Nat.factorization_def _ Nat.prime_three]
+  rw [Nat.padicValNat_def, Nat.multiplicity_eq_factorization Nat.prime_three]
   exact (Nat.pow_right_injective (by norm_num : 2 ≤ 3) h).symm
 
 end Steps

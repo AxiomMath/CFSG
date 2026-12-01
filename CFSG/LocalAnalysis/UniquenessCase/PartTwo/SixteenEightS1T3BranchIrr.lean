@@ -81,6 +81,7 @@ private theorem s16t3_natShapeGood_map {L : Subgroup (MulAut W)} {U Z : Subgroup
     intro I Z' hI
     exact s16t3_realizes_map_of_mem_normalizer hg hI
 
+omit [Finite W] in
 theorem ThreeNat.natShapeGood_of_mem_irrSet (h : ThreeNat A L T)
     (hE : T3EngineBranch L ⊤ (fixV L) 3) {I : Subgroup W} (hI : I ∈ irrSet L) :
     NatShapeGood L I (I ⊓ fixV L) := by

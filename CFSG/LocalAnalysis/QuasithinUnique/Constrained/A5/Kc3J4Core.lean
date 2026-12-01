@@ -98,18 +98,18 @@ theorem invRadical_of_equiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (h 
     rw [Subgroup.mem_centralizer_singleton_iff]
     have := Subgroup.mem_centralizer_singleton_iff.1 (hNc hn)
     have h2 := (hcent _ _).1 this
-    simpa using h2
+    exact (commute_iff_eq _ _).2 (by simpa using h2)
   · rintro q hq _ ⟨n, hn, rfl⟩
     have hq' : e.symm q ∈ Subgroup.centralizer ({e.symm y} : Set X) := by
       rw [Subgroup.mem_centralizer_singleton_iff] at hq ⊢
-      have := (hcent (e.symm q) (e.symm y)).2 (by simpa using hq)
+      have := (hcent (e.symm q) (e.symm y)).2 (by simpa using hq.eq)
       exact this
     refine ⟨_, hKN _ hq' n hn, ?_⟩
     simp
   · intro q hq hqe
     have hq' : e.symm q ∈ Subgroup.centralizer ({e.symm y} : Set X) := by
       rw [Subgroup.mem_centralizer_singleton_iff] at hq ⊢
-      have := (hcent (e.symm q) (e.symm y)).2 (by simpa using hq)
+      have := (hcent (e.symm q) (e.symm y)).2 (by simpa using hq.eq)
       exact this
     have := hself _ hq' (fun n hn => by
       have := hqe (e n) ⟨n, hn, rfl⟩
@@ -119,7 +119,7 @@ theorem invRadical_of_equiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (h 
   · intro g hg hg5
     have hg' : e.symm g ∈ Subgroup.centralizer ({e.symm y} : Set X) := by
       rw [Subgroup.mem_centralizer_singleton_iff] at hg ⊢
-      have := (hcent (e.symm g) (e.symm y)).2 (by simpa using hg)
+      have := (hcent (e.symm g) (e.symm y)).2 (by simpa using hg.eq)
       exact this
     have hg5' : orderOf (e.symm g) = 5 := by rw [e.symm.orderOf_eq]; exact hg5
     have key := hnum _ hg' hg5'
@@ -131,14 +131,14 @@ theorem invRadical_of_equiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (h 
       · rintro ⟨⟨n, hn, rfl⟩, hxc⟩
         refine ⟨n, Subgroup.mem_inf.2 ⟨hn, ?_⟩, rfl⟩
         have h1 := Subgroup.mem_centralizer_singleton_iff.1 hxc
-        have := (hcent n (e.symm g)).2 (by simpa using h1)
+        have := (hcent n (e.symm g)).2 (by simpa using h1.eq)
         exact Subgroup.mem_centralizer_singleton_iff.2 this
       · rintro ⟨n, hn, rfl⟩
         obtain ⟨hn1, hn2⟩ := Subgroup.mem_inf.1 hn
         refine ⟨⟨n, hn1, rfl⟩, ?_⟩
-        have := (hcent n (e.symm g)).1 (Subgroup.mem_centralizer_singleton_iff.1 hn2)
+        have := (hcent n (e.symm g)).1 (Subgroup.mem_centralizer_singleton_iff.1 hn2).eq
         refine Subgroup.mem_centralizer_singleton_iff.2 ?_
-        simpa using this
+        exact (commute_iff_eq _ _).2 (by simpa using this)
     rw [heq, Subgroup.relIndex_map_map_of_injective _ _ hf]
     exact key
 

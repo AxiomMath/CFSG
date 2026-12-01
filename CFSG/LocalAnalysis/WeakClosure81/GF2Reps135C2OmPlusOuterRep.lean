@@ -20,9 +20,9 @@ variable {F : Type} [Field F] [Finite F] [CharP F 2]
 private noncomputable def w135c2_omfPORep_repEquiv {k G V : Type*} [Field k] [Group G]
     [AddCommGroup V] [Module k V] (ρ : Representation k G V) (g : G) : V ≃ₗ[k] V :=
   have hleft : Function.LeftInverse (ρ g⁻¹) (ρ g) := fun v => by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have hright : Function.RightInverse (ρ g⁻¹) (ρ g) := fun v => by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   LinearEquiv.ofBijective (ρ g) ⟨hleft.injective, hright.surjective⟩
 
 private theorem w135c2_omfPORep_repEquiv_apply {k G V : Type*} [Field k] [Group G]
@@ -34,7 +34,7 @@ private theorem w135c2_omfPORep_repEquiv_symm_apply {k G V : Type*} [Field k] [G
     (w135c2_omfPORep_repEquiv ρ g).symm v = ρ g⁻¹ v := by
   rw [LinearEquiv.symm_apply_eq]
   change v = ρ g (ρ g⁻¹ v)
-  rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
 
 private theorem w135c2_omfPORep_finrank_range_conj {k V : Type*} [Field k] [AddCommGroup V]
     [Module k V] (L : V ≃ₗ[k] V) (T : V →ₗ[k] V) :

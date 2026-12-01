@@ -156,7 +156,7 @@ theorem detw_kuFix (h : KuHyp G T M H P z) {w0 : Fin 2 → h.mNat.data.K} (hw0 :
     intro e
     apply hw0
     exact congrArg Subtype.val e
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' _ hnz).mp hfin ⟨x, hx⟩
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' _ hnz).mp hfin ⟨x, hx⟩
   have hcx : x = c • w0 := congrArg Subtype.val hc.symm
   rw [hcx, detw_smul, detw_self, mul_zero]
 
@@ -299,7 +299,7 @@ theorem conj_y_eq_smul (h : KuHyp G T M H P z) {w0 : Fin 2 → h.mNat.data.K} (h
         Subtype.ext (by show (g : G) * y = y * (y⁻¹ * (g : G) * y); group)
       rw [← h.mNat.data.conj_mul, ← h.mNat.data.conj_mul, hm]
     rw [e1, hfix ⟨y⁻¹ * (g : G) * y, h.kuR_normalizer hk⟩ hk]
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' _ hnz).mp hfin ⟨_, hu⟩
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' _ hnz).mp hfin ⟨_, hu⟩
   exact ⟨c, congrArg Subtype.val hc.symm⟩
 
 theorem a_ne_one (h : KuHyp G T M H P z) {w0 : Fin 2 → h.mNat.data.K} (hw0 : w0 ≠ 0)

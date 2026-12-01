@@ -123,12 +123,10 @@ theorem l43_hw : ∀ u ∈ projUnitriangular 4 (ZMod 3), orderOf u = 3 →
 theorem l43_listRow_PSL43 : ListRow PSL43 :=
   listRow_of_sylow_center 6 (projUnitriangular 4 (ZMod 3)) l43_card_Q l43_not_dvd_PSL43 l43_hw
 
-theorem l43_listRow_proj [Finite (projSL 4 (GaloisField 3 1))] :
-    ListRow (projSL 4 (GaloisField 3 1)) :=
+theorem l43_listRow_proj : ListRow (projSL 4 (GaloisField 3 1)) :=
   ListRow.of_mulEquiv projSLEquivPSL43.symm l43_listRow_PSL43
 
-theorem l43_outerRow_proj [Finite (projSL 4 (GaloisField 3 1))] :
-    OuterRow (projSL 4 (GaloisField 3 1)) :=
+theorem l43_outerRow_proj : OuterRow (projSL 4 (GaloisField 3 1)) :=
   OuterRow.of_mulEquiv projSLEquivPSL43.symm
     (outerRow_of_not_three_dvd_outer not_three_dvd_card_outer_PSL43)
 

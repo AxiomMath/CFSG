@@ -80,7 +80,7 @@ theorem lift_involution (hQ : Q.polarBilin.Nondegenerate) [Nontrivial V] {T : or
         ∀ v, (T : V ≃ₗ[K] V) ((T : V ≃ₗ[K] V) v) = -v) := by
   refine ⟨fun c hc => ?_, ?_⟩
   · have hTv : ∀ v, (T : V ≃ₗ[K] V) v = c • v := fun v => by
-      rw [← LinearEquiv.coe_toLinearMap, hc, LinearMap.smul_apply, Module.End.one_apply]
+      rw [← LinearEquiv.coe_toLinearMap, hc, LinearMap.smul_apply, one_apply_eq_self]
     obtain ⟨v, hv⟩ := exists_ne_zero_of_nondegenerate hQ
     have h1 : Q ((T : V ≃ₗ[K] V) v) = Q v := TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp T.2 v
     rw [hTv, QuadraticMap.map_smul, smul_eq_mul] at h1

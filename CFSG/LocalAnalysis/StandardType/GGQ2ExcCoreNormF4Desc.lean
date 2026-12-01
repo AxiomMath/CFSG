@@ -95,7 +95,8 @@ theorem NegLangTwo.isAlgebraic (hS : NegLangTwo S) [Algebra (ZMod 2) L] :
   obtain ⟨n, hn, hx⟩ := hS.2.1 x
   rw [hS.1] at hx
   refine ⟨Polynomial.X ^ 2 ^ n - Polynomial.X,
-    FiniteField.X_pow_card_pow_sub_X_ne_zero (ZMod 2) hn.ne' one_lt_two, ?_⟩
+    Polynomial.X_pow_sub_X_ne_zero (R := ZMod 2) (n := 2 ^ n)
+      (Nat.one_lt_pow hn.ne' one_lt_two), ?_⟩
   simp [hx]
 
 end Neg

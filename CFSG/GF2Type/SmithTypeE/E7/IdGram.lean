@@ -51,8 +51,8 @@ theorem normalizer_K0 {n : TD6} (hn : K0.map (MulAut.conj n).toMonoidHom = K0) :
       rw [MulAction.mem_stabilizer_iff.mp hs] at h3
       exact h3
     have e : k * n = n * (n⁻¹ * k * n) := by group
-    rw [h1, ← LinearEquiv.mul_apply (rhoMod k) (rhoMod n) (wtV 0),
-      ← map_mul, e, map_mul, LinearEquiv.mul_apply, h2]
+    rw [h1, ← mul_apply_eq_comp (rhoMod k) (rhoMod n) (wtV 0),
+      ← map_mul, e, map_mul, mul_apply_eq_comp, h2]
   rcases fixed_of_K0 hfix with h0 | h1
   · exact absurd h0 (wtV_ne_zero (n • (0 : Fin 75735)).2)
   · exact Fin.ext (wtV_injective (n • (0 : Fin 75735)).2 (by norm_num) h1)

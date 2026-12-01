@@ -81,7 +81,7 @@ theorem card_centralizer_inf_normal {H : Type*} [Group H] (N : Subgroup H) {G : 
           have h2 : (⟨q.1, (Subgroup.mem_inf.1 q.2).2⟩ : N) * x =
               x * ⟨q.1, (Subgroup.mem_inf.1 q.2).2⟩ := Subtype.ext h1
           have h3 := congrArg (fun z : N => (e z : G)) h2
-          simpa using h3⟩⟩
+          exact (commute_iff_eq _ _).2 (by simpa using h3)⟩⟩
       invFun := fun g => ⟨((e.symm ⟨g.1, (Subgroup.mem_inf.1 g.2).1⟩ : N) : H),
         Subgroup.mem_inf.2 ⟨by
           rw [Subgroup.mem_centralizer_singleton_iff]
@@ -89,7 +89,7 @@ theorem card_centralizer_inf_normal {H : Type*} [Group H] (N : Subgroup H) {G : 
           have h2 : e ((e.symm ⟨g.1, (Subgroup.mem_inf.1 g.2).1⟩) * x) =
               e (x * (e.symm ⟨g.1, (Subgroup.mem_inf.1 g.2).1⟩)) := by
             apply Subtype.ext
-            simpa using h1
+            simpa using h1.eq
           have h3 := e.injective h2
           exact congrArg Subtype.val h3, (e.symm ⟨g.1, (Subgroup.mem_inf.1 g.2).1⟩).2⟩⟩
       left_inv := fun q => by

@@ -37,7 +37,7 @@ theorem exists_hyp_of_sq (hp2 : p ≠ 2) {W : GL (Fin 4) K}
   have hAv : ∀ v, unitaryOp Asq v = M *ᵥ v := fun v => rfl
   have hl2 : l ^ 2 = l₀ ^ 2 := by
     have e1 := congrArg (fun T : Module.End K (Fin 4 → K) => T (Pi.single 0 1)) hAA
-    simp only [Module.End.mul_apply, LinearMap.smul_apply, Module.End.one_apply, hAv,
+    simp only [mul_apply_eq_comp, LinearMap.smul_apply, one_apply_eq_self, hAv,
       Matrix.mulVec_mulVec, hWW, Matrix.smul_mulVec, Matrix.one_mulVec] at e1
     have e2 := congrFun e1 0
     simpa using e2.symm

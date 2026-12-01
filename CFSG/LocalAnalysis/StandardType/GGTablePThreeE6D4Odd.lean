@@ -57,7 +57,7 @@ private theorem eq_of_ggLabelIso_of_dFourTag {labJ lab : LargeEvenLabel}
 
 private theorem even_iff_three_dvd_two_pow_sub_one (n : ℕ) : 3 ∣ 2 ^ n - 1 ↔ Even n := by
   induction n using Nat.strong_induction_on with
-  | h k ih =>
+  | ind k ih =>
     rcases k with _ | _ | m
     · norm_num
     · norm_num

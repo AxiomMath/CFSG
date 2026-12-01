@@ -47,7 +47,7 @@ theorem exists_sl2_le_of_orbit {Y : Subgroup (projectiveSL 3 k)} (hY : pa1 k ≤
     apply Subtype.ext
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_uu, coe_uu, hg]
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three, hw2]; (try ring)
+    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three, hw2]; ring
   have hψw : (![1, 0, -(w 0) / (w 2)] : Fin 3 → k) ⬝ᵥ w = 0 := by
     have h2 : -(w 0) / (w 2) * w 2 = -(w 0) := div_mul_cancel₀ (-(w 0)) hw2
     simp [dotProduct, Fin.sum_univ_three, h2]

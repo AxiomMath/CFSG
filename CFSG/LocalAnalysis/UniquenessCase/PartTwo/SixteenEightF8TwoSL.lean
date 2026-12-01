@@ -22,7 +22,7 @@ private theorem s16g_det_pairMat {ι : Type*} [Fintype ι] [DecidableEq ι] {a b
     else (if y = a then g 1 0 else if y = b then g 1 1 - 1 else 0)
   have hUV : pairMat a b g = U * V + 1 := by
     ext x y
-    rw [Matrix.add_apply, mul_apply, Fin.sum_univ_two]
+    rw [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_two]
     by_cases hxa : x = a
     · rw [hxa]
       by_cases hya : y = a
@@ -40,7 +40,7 @@ private theorem s16g_det_pairMat {ι : Type*} [Fintype ι] [DecidableEq ι] {a b
     · simp [U, V, pairMat, hxa, hxb]
   have hVU : g = V * U + 1 := by
     ext i j
-    rw [Matrix.add_apply, mul_apply,
+    rw [Matrix.add_apply, Matrix.mul_apply,
       Fintype.sum_eq_add a b hab (fun z hz => by simp [U, hz.1, hz.2])]
     fin_cases i <;> fin_cases j <;> simp [U, V, hab, Ne.symm hab, sub_add_cancel]
   rw [hUV, det_mul_add_one_comm U V, ← hVU]

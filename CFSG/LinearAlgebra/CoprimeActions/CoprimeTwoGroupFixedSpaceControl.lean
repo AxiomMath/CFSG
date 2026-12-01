@@ -32,7 +32,7 @@ theorem fixes {H : Type*} [Group H] [Finite H]
     have h1 : u⁻¹ * k * u⁻¹⁻¹ ∈ K := hconj u⁻¹ (inv_mem hu) k hk
     rw [inv_inv] at h1
     have : σ k (σ u w) = σ u (σ (u⁻¹ * k * u) w) := by
-      rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
       congr 1
       group
     rw [this, hw _ h1]
@@ -46,7 +46,7 @@ theorem fixes {H : Type*} [Group H] [Finite H]
       rw [hWdef, mem_fix] at hw
       exact hw _ hk0
     have hid : u * b = b * (u * (u⁻¹ * b⁻¹ * u * b)) := by group
-    rw [hid, map_mul, Module.End.mul_apply, map_mul, Module.End.mul_apply, hk0']
+    rw [hid, map_mul, mul_apply_eq_comp, map_mul, mul_apply_eq_comp, hk0']
   set M : Submodule (ZMod 2) V :=
     Submodule.span (ZMod 2) {x | ∃ b ∈ B, ∃ w ∈ W, x = σ b w - w} with hMdef
   have hgen : ∀ b ∈ B, ∀ w ∈ W, σ b w - w ∈ M := fun b hb w hw =>
@@ -58,7 +58,7 @@ theorem fixes {H : Type*} [Group H] [Finite H]
       refine Submodule.span_le.mpr ?_
       rintro _ ⟨b, hb, w, hw, rfl⟩
       show σ u (σ b w - w) ∈ M
-      rw [map_sub, ← Module.End.mul_apply, ← map_mul, hub u hu b hb w hw]
+      rw [map_sub, ← mul_apply_eq_comp, ← map_mul, hub u hu b hb w hw]
       exact hgen b hb (σ u w) (hWinv u hu w hw)
     exact hle hx
   let P : V →ₗ[ZMod 2] V := ∑ c : B, (σ (c : H) : V →ₗ[ZMod 2] V)
@@ -73,7 +73,7 @@ theorem fixes {H : Type*} [Group H] [Finite H]
     simp only [map_sub, Finset.sum_sub_distrib]
     rw [sub_eq_zero]
     refine Fintype.sum_equiv (Equiv.mulRight (⟨b, hb⟩ : B)) _ _ (fun c => ?_)
-    simp [map_mul, Module.End.mul_apply]
+    simp [map_mul]
   have hodd : ((Nat.card B : ℕ) : ZMod 2) = 1 := by
     obtain ⟨k, hk⟩ := hB
     have h2 : (2 : ZMod 2) = 0 := rfl

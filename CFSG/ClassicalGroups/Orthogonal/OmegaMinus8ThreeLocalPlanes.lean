@@ -187,7 +187,7 @@ theorem conj_rotLE_eq_or_eq_inv (h3 : (3 : K) ≠ 0) {g : (K × K) ≃ₗ[K] (K 
   have h := rotLE_sq_add (g⁻¹ p)
   have h2 := congrArg g h
   rw [map_zero, map_add, map_add, LinearEquiv.apply_inv_apply'] at h2
-  simpa [LinearEquiv.mul_apply] using h2
+  simpa [mul_apply_eq_comp] using h2
 
 theorem commute_rotLE_of_odd_orderOf (h3 : (3 : K) ≠ 0) {g : (K × K) ≃ₗ[K] (K × K)}
     (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup (rotForm K)) (hodd : Odd (orderOf g)) :

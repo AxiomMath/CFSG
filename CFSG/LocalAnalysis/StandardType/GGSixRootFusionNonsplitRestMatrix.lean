@@ -130,7 +130,7 @@ theorem nsMat_eq_one_of_isEmpty {e s r : ℕ} (ε : Fin n ≃ (Fin e × Fin s) �
   · exact i.elim0
   · rcases hy : ε y with ⟨b, j⟩ | v
     · exact j.elim0
-    · rw [SLNS.nsCore, fromBlocks_apply₂₂, one_apply, one_apply]
+    · rw [SLNS.nsCore, fromBlocks_apply₂₂, Matrix.one_apply, Matrix.one_apply]
       congr 1
       apply propext
       constructor

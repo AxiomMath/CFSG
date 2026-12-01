@@ -97,25 +97,24 @@ theorem GGConfig.exists_e8Two_model_of_marking {G : Type} [Group G] [Finite G]
     obtain ⟨⟨⟨htag, hdvd⟩, hn⟩, hN, hBsI⟩ := hP
     dsimp only at htag hdvd hn
     cases htag
-    all_goals
-      subst n
-      have hp3 : p = 3 := (Nat.prime_dvd_prime_iff_eq hpp Nat.prime_three).mp
-        (by simpa using hdvd)
-      dsimp only [LargeEvenRawDatumLegacy, LargeEvenRecipeChevalley] at hraw
-      obtain ⟨K, iK, iFin, hK, hQ⟩ := hraw
-      obtain ⟨-, -, θ, hP⟩ := hQ
-      obtain ⟨-, hN, hBsI⟩ := hP
-      let := iK
-      let := iFin
-      have hK2 : Nat.card K = 2 := by simpa using hK
-      have hchar : CharP K 2 := charP_two_of_card (m := 1) (by simpa using hK)
-      let := hchar
-      have hI : ∀ (b : G) (hb : b ∈ Bs),
-          ggLAut L θ ⟨b, hN hb⟩ ∈ TableBExc.RecipeID .E8 K :=
-        fun b hb => ggLAut_mem_of_induces L θ hN hBsI hb
-      obtain ⟨hZ, e, he, E, hE, h8, hmodel⟩ :=
-        e8Two_model_of_recipe_marking (hp3 ▸ hcfg) hK2 hperf θ hN hI
-      exact ⟨hp3, hZ, hN, K, iK, iFin, hchar, hK2, θ, e, E, he, hE, h8, hmodel⟩
+  subst n
+  have hp3 : p = 3 := (Nat.prime_dvd_prime_iff_eq hpp Nat.prime_three).mp
+    (by simpa using hdvd)
+  dsimp only [LargeEvenRawDatumLegacy, LargeEvenRecipeChevalley] at hraw
+  obtain ⟨K, iK, iFin, hK, hQ⟩ := hraw
+  obtain ⟨-, -, θ, hP⟩ := hQ
+  obtain ⟨-, hN, hBsI⟩ := hP
+  let := iK
+  let := iFin
+  have hK2 : Nat.card K = 2 := by simpa using hK
+  have hchar : CharP K 2 := charP_two_of_card (m := 1) (by simpa using hK)
+  let := hchar
+  have hI : ∀ (b : G) (hb : b ∈ Bs),
+      ggLAut L θ ⟨b, hN hb⟩ ∈ TableBExc.RecipeID .E8 K :=
+    fun b hb => ggLAut_mem_of_induces L θ hN hBsI hb
+  obtain ⟨hZ, e, he, E, hE, h8, hmodel⟩ :=
+    e8Two_model_of_recipe_marking (hp3 ▸ hcfg) hK2 hperf θ hN hI
+  exact ⟨hp3, hZ, hN, K, iK, iFin, hchar, hK2, θ, e, E, he, hE, h8, hmodel⟩
 
 private theorem eq_bot_of_isPGroup_two_of_e8Two_model {G : Type} [Group G] [Finite G]
     {Bs L P : Subgroup G} (hN : Bs ≤ Subgroup.normalizer (L : Set G))

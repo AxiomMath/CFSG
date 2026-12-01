@@ -52,7 +52,7 @@ theorem odd_linear_two_involution_fixed_normal_even_SL2_square_five {D : Type} [
         apply Subtype.ext
         rw [coordinateConjugation_apply_coe, ← h]
         group
-    rw [← hy]
+    rw [commute_iff_eq, ← hy]
     constructor
     · rintro ⟨x, hx, rfl⟩
       change ψ (α (ψ.symm (ψ x))) = ψ x

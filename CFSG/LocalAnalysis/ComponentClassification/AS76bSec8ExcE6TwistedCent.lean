@@ -673,8 +673,7 @@ theorem mem_thetaRankOneGroup_of_mem_twistedFixedGroup
       Matrix (Fin 2) (Fin 2) K) i j ∈ Set.range (algebraMap k K) := by
     intro i j
     have e := congrArg (fun M : SL2 K => (M : Matrix (Fin 2) (Fin 2) K) i j) hB
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-      Matrix.map_apply] at e
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe] at e
     refine mem_range_algebraMap_of_pow_card_eq ?_
     rw [hk, ← hσ]
     simpa using e

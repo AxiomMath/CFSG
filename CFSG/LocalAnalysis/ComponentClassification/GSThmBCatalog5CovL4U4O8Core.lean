@@ -151,7 +151,7 @@ theorem orth_core_minus8 {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (h
     rw [← hc, hσ1, map_one, MulAut.one_apply]
   have hsquare : ∀ x, Aₗ (Aₗ x) = (c : K) • x := by
     intro x
-    rw [← LinearEquiv.mul_apply, hAₗ, ← matrixLinearEquiv_mul, hAA]
+    rw [← mul_apply_eq_comp, hAₗ, ← matrixLinearEquiv_mul, hAA]
     exact LocalAnalysis.ComponentInitial.OddOrthogonal.matrixLinearEquiv_scalar c x
   set μ := multiplier Q g with hμdef
   have hQA : ∀ v, Q (Aₗ v) = (μ : K) * Q v := by

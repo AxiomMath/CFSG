@@ -20,11 +20,11 @@ theorem not_isSolvable_of_perfect {M : Type*} [Group M] {S P : Subgroup M} (hPS 
     apply Subgroup.map_injective P.subtype_injective
     rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype,
       hP]
-  have hds : ∀ n, derivedSeries ↥P n = ⊤ := by
+  have hds : ∀ n, Subgroup.derivedSeries ↥P n = ⊤ := by
     intro n
     induction n with
     | zero => rfl
-    | succ n ih => rw [derivedSeries_succ, ih, ← commutator_def, htop]
+    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, htop]
   obtain ⟨n, hn⟩ := (Group.isSolvable_def (G := ↥P)).mp hsolv
   rw [hds n] at hn
   apply hP1

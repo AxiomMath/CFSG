@@ -104,7 +104,7 @@ theorem mem_C0 {a : ZMod 9} {φ : K ≃+* K} {g : SU4} :
     g ∈ C0 a φ ↔ g * tau4 (.ofAdd fun _ => a) = tau4 (.ofAdd fun _ => a) * g ∧
       fieldSU4 φ g = g := by
   unfold C0
-  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, mem_fixSub]
+  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, mem_fixSub, commute_iff_eq]
 
 theorem w4_mem_C0 (a : ZMod 9) (φ : K ≃+* K) : w4 ∈ C0 a φ :=
   mem_C0.2 ⟨tau4_const_central a w4 w4_mem_P₀, Row49.fieldSU4_w4 φ⟩

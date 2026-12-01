@@ -189,7 +189,7 @@ private theorem exists_restrict_action (ρ : X →* (V ≃ₗ[K] V)) (U : Submod
     · intro u hu
       refine ⟨ρ g⁻¹ u, hU g⁻¹ u hu, ?_⟩
       change ρ g (ρ g⁻¹ u) = u
-      rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
       rfl
   refine ⟨{ toFun := fun g => LinearEquiv.ofSubmodules (ρ g) U U (hmap g)
             map_one' := ?_
@@ -232,7 +232,7 @@ theorem eq_bot_or_eq_top_of_pow_dvd_card [IsSimpleGroup X]
   obtain ⟨U, ⟨hU0, hUW, hUinv⟩, hmin⟩ := IsArtinian.set_has_minimal
     {U : Submodule K V | U ≠ ⊥ ∧ U ≤ W ∧ ∀ g, ∀ u ∈ U, ρ g u ∈ U} ⟨W, hW0, le_rfl, hW⟩
   have hρinv : ∀ g (v : V), ρ g (ρ g⁻¹ v) = v := fun g v => by
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     rfl
   set Up : Submodule K V := LinearMap.BilinForm.orthogonal (polarBilin Qf) U with hUp
   have hUp_inv : ∀ g, ∀ x ∈ Up, ρ g x ∈ Up := by

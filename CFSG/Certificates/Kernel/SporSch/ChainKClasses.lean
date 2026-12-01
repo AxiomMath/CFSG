@@ -187,7 +187,7 @@ theorem labSet_eq {l : Nat} (hl : l < c) :
     · rintro ⟨⟨j, hj, rfl⟩, hc⟩
       exact ⟨j, hj, decide_eq_true hc, rfl⟩
     · rintro ⟨j, hj, hc, rfl⟩
-      exact ⟨⟨j, hj, rfl⟩, of_decide_eq_true hc⟩
+      exact ⟨⟨j, hj, rfl⟩, (of_decide_eq_true hc : elemP n w LR TR k j * x = x * elemP n w LR TR k j)⟩
   have hcard := CFSG.Sporadic.SmallOddCore.ncard_conjClass_mul_card G x
   rw [hcent, card_group hQ hn hbs, ← hr4] at hcard
   have hZ : 0 < ZC l := by

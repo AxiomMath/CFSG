@@ -92,7 +92,7 @@ theorem spinAction_shortWeylElt_wVec (i : Fin (n - 1)) {a : Fin 2 → K} (ha : a
     spinAction (quadMinus n K b c) (shortWeylElt n hirr i a) (wVec n i l p m) =
       wVec n i (-(planeNorm b c a) * m) (planeRefl b c a p) (-(planeNorm b c a)⁻¹ * l) := by
   have hN := planeNorm_ne_zero hirr ha
-  rw [shortWeylElt, map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [shortWeylElt, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
     spinAction_shortPosHom_wVec, spinAction_shortNegHom_wVec, spinAction_shortPosHom_wVec,
     wVec_eq_iff]
   simp only [polarPlane_add_left, polarPlane_smul_left, polarPlane_smul_right, planeNorm_smul,
@@ -109,13 +109,13 @@ theorem spinAction_shortWeylElt_wVec (i : Fin (n - 1)) {a : Fin 2 → K} (ha : a
 
 theorem spinAction_shortWeylElt_eVec_of_ne {i j : Fin (n - 1)} (hij : j ≠ i) (a : Fin 2 → K) :
     spinAction (quadMinus n K b c) (shortWeylElt n hirr i a) (eVec n j) = eVec n j := by
-  rw [shortWeylElt, map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [shortWeylElt, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
     spinAction_shortPosHom_eVec, spinAction_shortNegHom_eVec_of_ne n hirr hij,
     spinAction_shortPosHom_eVec]
 
 theorem spinAction_shortWeylElt_fVec_of_ne {i j : Fin (n - 1)} (hij : j ≠ i) (a : Fin 2 → K) :
     spinAction (quadMinus n K b c) (shortWeylElt n hirr i a) (fVec n j) = fVec n j := by
-  rw [shortWeylElt, map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [shortWeylElt, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
     spinAction_shortPosHom_fVec_of_ne n hirr hij, spinAction_shortNegHom_fVec,
     spinAction_shortPosHom_fVec_of_ne n hirr hij]
 
@@ -157,7 +157,7 @@ theorem spinAction_shortTorusElt_wVec (i : Fin (n - 1)) {a : Fin 2 → K} (ha : 
     spinAction (quadMinus n K b c) (shortTorusElt n hirr i a) (wVec n i l p m) =
       wVec n i (planeNorm b c a * l) (planeRefl b c a (planeRefl b c planeOne p))
         ((planeNorm b c a)⁻¹ * m) := by
-  rw [shortTorusElt, map_mul, LinearEquiv.mul_apply, spinAction_shortWeyl_inv_wVec,
+  rw [shortTorusElt, map_mul, mul_apply_eq_comp, spinAction_shortWeyl_inv_wVec,
     spinAction_shortWeylElt_wVec n hirr i ha, wVec_eq_iff]
   exact ⟨by ring, rfl, by ring⟩
 
@@ -238,14 +238,14 @@ theorem spinAction_shortWeyl_inv_planeVec (i : Fin (n - 1)) (p : Fin 2 → K) :
 
 theorem spinAction_shortTorusElt_eVec_of_ne {i j : Fin (n - 1)} (hij : j ≠ i) (a : Fin 2 → K) :
     spinAction (quadMinus n K b c) (shortTorusElt n hirr i a) (eVec n j) = eVec n j := by
-  rw [shortTorusElt, map_mul, LinearEquiv.mul_apply,
+  rw [shortTorusElt, map_mul, mul_apply_eq_comp,
     spinAction_inv_apply_of_apply _ (shortWeyl n hirr i)
       (spinAction_shortWeylElt_eVec_of_ne n hirr hij planeOne),
     spinAction_shortWeylElt_eVec_of_ne n hirr hij]
 
 theorem spinAction_shortTorusElt_fVec_of_ne {i j : Fin (n - 1)} (hij : j ≠ i) (a : Fin 2 → K) :
     spinAction (quadMinus n K b c) (shortTorusElt n hirr i a) (fVec n j) = fVec n j := by
-  rw [shortTorusElt, map_mul, LinearEquiv.mul_apply,
+  rw [shortTorusElt, map_mul, mul_apply_eq_comp,
     spinAction_inv_apply_of_apply _ (shortWeyl n hirr i)
       (spinAction_shortWeylElt_fVec_of_ne n hirr hij planeOne),
     spinAction_shortWeylElt_fVec_of_ne n hirr hij]
@@ -387,7 +387,7 @@ theorem shortPos_eq_one_of_mem_normalizer (i : Fin (n - 1)) {u : spinGroup (quad
     (shortNegHom n hirr i (.ofAdd planeOne))).mp ⟨_, rfl⟩
   have hf := congrArg (fun g => spinAction (quadMinus n K b c) g (fVec n i)) hq
   rw [← ofAdd_toAdd q, spinAction_shortNegHom_fVec, ← map_inv, ← ofAdd_neg, map_mul, map_mul,
-    LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← wVec_fVec, spinAction_shortPosHom_wVec,
+    mul_apply_eq_comp, mul_apply_eq_comp, ← wVec_fVec, spinAction_shortPosHom_wVec,
     spinAction_shortNegHom_wVec, spinAction_shortPosHom_wVec, wVec_eq_iff] at hf
   obtain ⟨-, hw, hm⟩ := hf
   have h0 := congrFun hw 0

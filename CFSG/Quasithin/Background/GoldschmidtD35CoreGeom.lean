@@ -19,15 +19,15 @@ theorem lineAction_mk (g : V ≃ₗ[F] V) {v : V} (hv : v ≠ 0) :
 theorem exists_smul_rep {g : V ≃ₗ[F] V} {p q : ℙ F V} (h : lineAction F V g p = q) :
     ∃ c : F, c ≠ 0 ∧ g p.rep = c • q.rep := by
   have h1 : lineAction F V g p = Projectivization.mk F (g p.rep)
-      ((LinearEquiv.map_ne_zero_iff g).2 p.rep_nonzero) := by
+      ((LinearEquiv.map_ne_zero_iff g).2 p.rep_ne_zero) := by
     conv_lhs => rw [← Projectivization.mk_rep p]
-    exact lineAction_mk g p.rep_nonzero
+    exact lineAction_mk g p.rep_ne_zero
   rw [h1] at h
-  obtain ⟨a, ha⟩ := (Projectivization.mk_eq_mk_iff' F _ _ _ q.rep_nonzero).1
+  obtain ⟨a, ha⟩ := (Projectivization.mk_eq_mk_iff' F _ _ _ q.rep_ne_zero).1
     (h.trans (Projectivization.mk_rep q).symm)
   refine ⟨a, fun h0 => ?_, ha.symm⟩
   rw [h0, zero_smul] at ha
-  exact (LinearEquiv.map_ne_zero_iff g).2 p.rep_nonzero ha.symm
+  exact (LinearEquiv.map_ne_zero_iff g).2 p.rep_ne_zero ha.symm
 
 theorem IsSixOrbit.exists_mem_embedding (hO : IsSixOrbit L pt) {n : ℕ} (hn : n ≤ 4)
     (u v : Fin n ↪ Fin 6) : ∃ g ∈ L, ∀ i, lineAction F V g (pt (u i)) = pt (v i) := by
@@ -40,7 +40,7 @@ theorem IsSixOrbit.exists_mem_embedding (hO : IsSixOrbit L pt) {n : ℕ} (hn : n
   refine ⟨g, hg, fun i => ?_⟩
   rw [hgσ]
   have := congrArg (fun f : Fin n ↪ Fin 6 => f i) hσ
-  simp only [Function.Embedding.smul_apply] at this
+  simp only [smul_apply] at this
   rw [← this]
   rfl
 
@@ -117,7 +117,7 @@ theorem IsSixOrbit.linearIndependent_three [FiniteDimensional F V] (hV : Module.
   rcases hirr W₀ hinv with h | h
   · have : (pt 0).rep ∈ W₀ := Submodule.subset_span ⟨0, rfl⟩
     rw [h, Submodule.mem_bot] at this
-    exact (pt 0).rep_nonzero this
+    exact (pt 0).rep_ne_zero this
   · have h2 : W₂ = ⊤ := top_le_iff.1 (h ▸ hle₂)
     have h3 : Module.finrank F W₂ ≤ 2 :=
       (finrank_span_finset_le_card _).trans Finset.card_le_two

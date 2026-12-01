@@ -535,10 +535,10 @@ theorem pow_index_mem_comm (hperf : commutator Y = ⊤) (H : Subgroup Y) {z : Y}
   have key : ∀ (k : ℕ) (g₀ : Y), g₀⁻¹ * z ^ k * g₀ ∈ H → g₀⁻¹ * z ^ k * g₀ = z ^ k := by
     intro k g₀ _
     rw [Subgroup.mem_center_iff.mp (Subgroup.pow_mem _ hz k) g₀⁻¹, inv_mul_cancel_right]
-  have h1 := MonoidHom.transfer_eq_pow (Abelianization.of : H →* Abelianization H) z key
-  have h2 : z ∈ (Abelianization.of : H →* Abelianization H).transfer.ker :=
-    Abelianization.commutator_subset_ker _ (by rw [hperf]; exact Subgroup.mem_top z)
-  rw [MonoidHom.mem_ker, h1, ← MonoidHom.mem_ker, Abelianization.ker_of] at h2
+  have h1 := MonoidHom.transfer_eq_pow (Group.Abelianization.of : H →* Group.Abelianization H) z key
+  have h2 : z ∈ (Group.Abelianization.of : H →* Group.Abelianization H).transfer.ker :=
+    Group.Abelianization.commutator_le_ker _ (by rw [hperf]; exact Subgroup.mem_top z)
+  rw [MonoidHom.mem_ker, h1, ← MonoidHom.mem_ker, Group.Abelianization.ker_of] at h2
   have h3 := Subgroup.mem_map_of_mem H.subtype h2
   rwa [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
     Subgroup.range_subtype] at h3

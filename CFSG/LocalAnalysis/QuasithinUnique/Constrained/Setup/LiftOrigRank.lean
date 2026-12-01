@@ -57,7 +57,7 @@ theorem sl2_map_castHom_injective {F : Type*} [Field F] [CharP F 2] :
   intro g h hgh
   refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
   have := congrArg (fun x : Matrix.SpecialLinearGroup (Fin 2) F => x i j) hgh
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe,
     Matrix.map_apply] at this
   exact (ZMod.castHom (dvd_refl 2) F).injective this
 

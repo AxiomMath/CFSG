@@ -45,7 +45,7 @@ theorem relC_of_commuteB {k l : Nat} (hk : k < 1953) (hl : l < 1953)
   apply linearEquiv_ext_single
   intro m
   have h' := (List.all_eq_true.mp h) m.val (List.mem_range.mpr m.2)
-  simp only [LinearEquiv.mul_apply, tvEquiv_single hk, tvEquiv_single hl, tvEquiv_decode hk,
+  simp only [mul_apply_eq_comp, tvEquiv_single hk, tvEquiv_single hl, tvEquiv_decode hk,
     tvEquiv_decode hl]
   exact congrArg decode (beq_iff_eq.mp h')
 
@@ -54,7 +54,7 @@ theorem relB_of_braidB {k l : Nat} (hk : k < 1953) (hl : l < 1953)
   apply linearEquiv_ext_single
   intro m
   have h' := (List.all_eq_true.mp h) m.val (List.mem_range.mpr m.2)
-  simp only [LinearEquiv.mul_apply, tvEquiv_single hk, tvEquiv_single hl, tvEquiv_decode hk,
+  simp only [mul_apply_eq_comp, tvEquiv_single hk, tvEquiv_single hl, tvEquiv_decode hk,
     tvEquiv_decode hl]
   exact congrArg decode (beq_iff_eq.mp h')
 
@@ -63,7 +63,7 @@ theorem relD_of_dihB {k l : Nat} (hk : k < 1953) (hl : l < 1953)
   apply linearEquiv_ext_single
   intro m
   have h' := (List.all_eq_true.mp h) m.val (List.mem_range.mpr m.2)
-  simp only [LinearEquiv.mul_apply, tvEquiv_single hk, tvEquiv_single hl, tvEquiv_decode hk,
+  simp only [mul_apply_eq_comp, tvEquiv_single hk, tvEquiv_single hl, tvEquiv_decode hk,
     tvEquiv_decode hl]
   exact congrArg decode (beq_iff_eq.mp h')
 

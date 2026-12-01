@@ -140,7 +140,7 @@ theorem eq_bot_or_eq_top_of_reflect_mul_reflect (hQ : (polarBilin Q).Nondegenera
     intro x hx a ha hxa
     obtain ⟨b, hb, hxb⟩ := exists_map_eq_one_polar_eq_zero hQ (by omega) x
     have h := hW a b ha hb x hx
-    rw [LinearEquiv.mul_apply, reflect_apply_of_map_eq_one hb, hxb, zero_smul, add_zero,
+    rw [mul_apply_eq_comp, reflect_apply_of_map_eq_one hb, hxb, zero_smul, add_zero,
       reflect_apply_of_map_eq_one ha, hxa, one_smul] at h
     have := W.sub_mem h hx
     rwa [add_sub_cancel_left] at this
@@ -431,12 +431,12 @@ theorem exists_eq_commutator_conj :
     decide
 
 theorem mem_derivedSeries_of_eq_commutator_conj {Γ : Type*} [Group Γ] {x α β : Γ}
-    (h : ⁅α⁻¹ * x * α, β⁻¹ * x * β⁆ = x) (n : ℕ) : x ∈ derivedSeries Γ n := by
+    (h : ⁅α⁻¹ * x * α, β⁻¹ * x * β⁆ = x) (n : ℕ) : x ∈ Subgroup.derivedSeries Γ n := by
   induction n with
   | zero => exact Subgroup.mem_top x
   | succ n ih =>
-    rw [derivedSeries_succ, ← h]
-    have hN := derivedSeries_normal Γ n
+    rw [Subgroup.derivedSeries_succ, ← h]
+    have hN := Subgroup.derivedSeries_normal Γ n
     refine Subgroup.commutator_mem_commutator ?_ ?_
     · simpa using hN.conj_mem x ih α⁻¹
     · simpa using hN.conj_mem x ih β⁻¹
@@ -444,13 +444,13 @@ theorem mem_derivedSeries_of_eq_commutator_conj {Γ : Type*} [Group Γ] {x α β
 theorem exists_mem_derivedSeries_ne_one {M : Type*} [Group M]
     (ρ : M →* ((Fin 6 → ZMod 2) ≃ₗ[ZMod 2] (Fin 6 → ZMod 2)))
     (hρ : ρ.range = Open.timmesfeldOmega qMinus) (n : ℕ) :
-    ∃ k ∈ derivedSeries M n, ρ k ≠ 1 := by
+    ∃ k ∈ Subgroup.derivedSeries M n, ρ k ≠ 1 := by
   obtain ⟨x, hx, hx1, α, hα, β, hβ, h⟩ := exists_eq_commutator_conj
   rw [← hρ] at hx hα hβ
   have h' : ⁅(⟨α, hα⟩ : ρ.range)⁻¹ * ⟨x, hx⟩ * ⟨α, hα⟩,
       (⟨β, hβ⟩ : ρ.range)⁻¹ * ⟨x, hx⟩ * ⟨β, hβ⟩⁆ = ⟨x, hx⟩ := Subtype.ext h
   have hmem := mem_derivedSeries_of_eq_commutator_conj h' n
-  rw [← map_derivedSeries_eq ρ.rangeRestrict_surjective] at hmem
+  rw [← Subgroup.map_derivedSeries_eq ρ.rangeRestrict_surjective] at hmem
   obtain ⟨k, hk, hkx⟩ := hmem
   refine ⟨k, hk, fun h1 => hx1 ?_⟩
   have := congrArg Subtype.val hkx

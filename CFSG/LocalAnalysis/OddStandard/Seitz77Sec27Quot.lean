@@ -173,7 +173,7 @@ theorem centralizer_map_of_odd [Finite G] (M : Subgroup G) [M.Normal] (hM : Odd 
         (QuotientGroup.eq_one_iff r).mpr hrM, inv_one, one_mul]
   · rintro ⟨y, hy, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    rw [QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hy]
+    exact hy.map (QuotientGroup.mk' M)
 end
 
 section QuotB

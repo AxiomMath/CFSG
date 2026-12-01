@@ -80,12 +80,8 @@ theorem false_of_isAlternating_of_dvd_eleven {G : Type} [Group G] {n c : ℕ}
   rw [← htc]
   refine (Nat.card_congr ?_).symm
   refine Equiv.subtypeEquiv e.toEquiv fun x => ?_
-  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    exact by simpa using congrArg e h
-  · intro h
-    exact e.injective (by simpa using h)
+  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq]
+  exact ⟨fun h => by simpa using congrArg (⇑e) h, fun h => e.injective (by simpa using h)⟩
 
 theorem sporadic_inner_row_of_isCompIn_of_table
     (htab : CFSG.ComponentClassification.CatFC.SporadicCompOrder)

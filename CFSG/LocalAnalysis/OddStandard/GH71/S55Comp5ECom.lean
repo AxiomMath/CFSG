@@ -75,7 +75,8 @@ theorem no_two_p_of_odd_centralizer [Finite G] {p : ℕ} (hp : p.Prime)
   have ht : orderOf (w ^ p) = 2 := by
     rw [orderOf_pow_of_dvd hp.ne_zero (hw ▸ dvd_mul_left p 2), hw, Nat.mul_div_cancel _ hp.pos]
   have hmem : w ^ p ∈ centralizer ({w ^ 2} : Set G) := by
-    rw [mem_centralizer_singleton_iff, ← pow_add, ← pow_add, add_comm]
+    rw [mem_centralizer_singleton_iff]
+    exact Commute.pow_pow_self w p 2
   have h2 := Subgroup.orderOf_dvd_natCard _ hmem
   rw [ht] at h2
   exact (Nat.not_even_iff_odd.2 (h _ hx)) (even_iff_two_dvd.2 h2)

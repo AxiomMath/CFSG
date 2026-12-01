@@ -76,7 +76,7 @@ theorem exists_inv_compl (E : Subgroup (V ≃ₗ[ZMod 2] V)) [Fintype E]
     show (g : V ≃ₗ[ZMod 2] V) (π (((g⁻¹ : E) : V ≃ₗ[ZMod 2] V) (h v))) =
       (h : V ≃ₗ[ZMod 2] V) (((k : V ≃ₗ[ZMod 2] V)) (π (((k⁻¹ : E) : V ≃ₗ[ZMod 2] V) v)))
     rw [hkv, hkinv]
-    simp only [LinearEquiv.mul_apply, LinearEquiv.coe_inv, LinearEquiv.apply_symm_apply]
+    simp only [mul_apply_eq_comp, LinearEquiv.coe_inv, LinearEquiv.apply_symm_apply]
     rfl
   let Y : Submodule (ZMod 2) V := LinearMap.ker P
   have hY : Inv2 E Y := by

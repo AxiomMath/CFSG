@@ -41,7 +41,7 @@ theorem FrontData0.ofMulEquiv {K K' : Type} [Group K] [Group K'] (e : K ≃* K')
   · intro g hg
     obtain ⟨j, hj, rfl⟩ := hg
     have := D.le_centralizer hj
-    rw [Subgroup.mem_centralizer_singleton_iff] at this ⊢
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at this ⊢
     simpa [map_mul] using congrArg e this
   · exact (goodSub_map e.toMonoidHom D.good).mono (ThreeModel.of_mulEquiv e)
 

@@ -15,6 +15,8 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
+open scoped Pointwise
+
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 section Span
@@ -35,13 +37,13 @@ theorem ggLin_sub_mem_span_of_mem_closure {V : Type} [AddCommGroup V] [Module (Z
   · intro v
     simp
   · intro a b _ _ iha ihb v
-    rw [map_mul, LinearEquiv.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
     have h1 := Submodule.add_mem _ (iha (ggLin (p := p) ι b v)) (ihb v)
     rwa [sub_add_sub_cancel] at h1
   · intro a _ iha v
     have h1 := iha (ggLin (p := p) ι a⁻¹ v)
     have h2 : ggLin (p := p) ι a (ggLin (p := p) ι a⁻¹ v) = v := by
-      rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
       rfl
     rw [h2] at h1
     rw [← neg_sub]

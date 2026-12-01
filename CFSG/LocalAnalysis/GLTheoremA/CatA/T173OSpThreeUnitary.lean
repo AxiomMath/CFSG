@@ -65,7 +65,7 @@ private theorem pow_two_not_mem_fixed [CharP F 2] (hF : Nat.card F = 2)
   obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
   have hfix := spEnd_eq_self_on_quad_of_mem_fixed hF hd3 hd1 hd2F v hv
   have hdd : spEnd d (spEnd d v) = v := by
-    rwa [pow_two, spEnd_mul, Module.End.mul_apply] at hfix
+    rwa [pow_two, spEnd_mul, mul_apply_eq_comp] at hfix
   have hdv : spEnd d v = v := by
     have h3 := spEnd_cube_apply hd3 v
     rw [hdd] at h3
@@ -296,8 +296,8 @@ private theorem exists_r_fixes_of_not_vanishes [CharP F 2] (hF : Nat.card F = 2)
           have hz : spEnd a r = 0 := by rw [← hc, h, zero_smul]
           exact hr0 (by
             have := congrArg (spEnd a⁻¹) hz
-            rwa [← Module.End.mul_apply, ← spEnd_mul, inv_mul_cancel, spEnd_one,
-              Module.End.one_apply, map_zero] at this)
+            rwa [← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one,
+              one_apply_eq_self, map_zero] at this)
         · exact h
       rw [hc0, one_smul] at hc
       exact hc.symm
@@ -358,7 +358,7 @@ private theorem exists_y_hyperbolic [CharP F 2] (hF : Nat.card F = 2)
         (spForm ℓ F r r + spForm ℓ F r v) • v :=
       spEnd_commutator_transvection hvr r
     have hself : spForm ℓ F r r = 0 := spForm_isAlt.self_eq_zero r
-    rw [h1, spEnd_one, Module.End.one_apply, hself, zero_smul, add_zero, hvr,
+    rw [h1, spEnd_one, one_apply_eq_self, hself, zero_smul, add_zero, hvr,
       zero_add, one_smul] at hyr
     have hv0 : v = 0 := by
       have h' : r + v = r + 0 := by simpa using hyr.symm

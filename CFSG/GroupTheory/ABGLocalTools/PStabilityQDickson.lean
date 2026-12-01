@@ -617,6 +617,8 @@ theorem dickson_core
     · omega
   · exact (false_of_perm_four hK hθ e).elim
   ·
+    have : IsSimpleGroup (alternatingGroup (Fin 5)) :=
+      alternatingGroup.isSimpleGroup (by simp [Nat.card_eq_fintype_card])
     have : IsSimpleGroup H := isSimpleGroup_of_mulEquiv e
     have h60 : Nat.card H = 60 := by
       rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup]

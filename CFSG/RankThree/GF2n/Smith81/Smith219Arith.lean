@@ -43,7 +43,8 @@ theorem four_mul_add_one_lt_three_mul_two_pow {v : ℕ} (hv : 1 ≤ v) : 4 * v +
 
 theorem four_mul_padicValNat_two_add_one_lt {f : ℕ} (hf : 0 < f) :
     4 * padicValNat 2 f + 1 < 3 * f := by
-  have hle : 2 ^ padicValNat 2 f ≤ f := Nat.le_of_dvd hf pow_padicValNat_dvd
+  have hle : 2 ^ padicValNat 2 f ≤ f :=
+    Nat.le_of_dvd hf (by rw [Nat.padicValNat_def]; exact pow_multiplicity_dvd 2 f)
   rcases Nat.eq_zero_or_pos (padicValNat 2 f) with h0 | hpos
   · rw [h0]; omega
   · have := four_mul_add_one_lt_three_mul_two_pow hpos

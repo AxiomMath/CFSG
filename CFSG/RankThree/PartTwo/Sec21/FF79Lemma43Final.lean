@@ -186,7 +186,7 @@ theorem Op_conj_mem {p : ℕ} {H : Subgroup G} {g z : G} (hg : g ∈ H) (hz : z 
   obtain ⟨z', hz', rfl⟩ := Subgroup.mem_map.mp hz
   refine Subgroup.mem_map.mpr ⟨⟨g, hg⟩ * z' * ⟨g, hg⟩⁻¹, ?_, by simp⟩
   have : (pCore p ↥H).Normal := CFSG.pCore_normal
-  exact Subgroup.Normal.conj_mem inferInstance z' hz' ⟨g, hg⟩
+  exact Subgroup.Normal.conj_mem z' hz' ⟨g, hg⟩
 
 omit [Finite G] in
 theorem Op_le (p : ℕ) (H : Subgroup G) : Op p H ≤ H := Subgroup.map_subtype_le _

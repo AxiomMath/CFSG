@@ -22,7 +22,7 @@ theorem chain_swap_zero {n : ℕ} (ρ : Equiv.Perm (Fin (n + 1)) →* Equiv.Perm
     ∀ k, 1 ≤ k → k ≤ n →
       ρ (Equiv.swap (finTrunc n 0) (finTrunc n k)) = Equiv.swap (w 0) (w k) := by
   intro k hk1
-  refine Nat.le_induction (m := 1) (P := fun k _ => k ≤ n →
+  refine Nat.le_induction (m := 1) (motive := fun k _ => k ≤ n →
       ρ (Equiv.swap (finTrunc n 0) (finTrunc n k)) = Equiv.swap (w 0) (w k)) ?_ ?_ k hk1
   · intro _
     simpa using hs 0 (by omega)

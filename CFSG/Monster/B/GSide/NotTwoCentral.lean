@@ -172,7 +172,7 @@ theorem map_centralizer_singleton (hf : Function.Injective f) (b : M) :
   constructor
   · rintro ⟨x, hx, rfl⟩
     refine ⟨⟨x, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 hx]
+    exact (Subgroup.mem_centralizer_singleton_iff.1 hx).map f
   · rintro ⟨⟨x, rfl⟩, hy⟩
     refine ⟨x, Subgroup.mem_centralizer_singleton_iff.2 (hf ?_), rfl⟩
     rw [map_mul, map_mul]
@@ -405,8 +405,8 @@ theorem map_sq_eq_one_gen {M N : Type*} [Group M] [Group N] (f : M →* N) {b : 
 theorem map_le_centralizer_gen {M N : Type*} [Group M] [Group N] (f : M →* N) {X : Subgroup M}
     {b : M} (hX : X ≤ Subgroup.centralizer {b}) : X.map f ≤ Subgroup.centralizer {f b} := by
   rintro _ ⟨x, hx, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-    Subgroup.mem_centralizer_singleton_iff.1 (hX hx)]
+  exact Subgroup.mem_centralizer_singleton_iff.2
+    ((Subgroup.mem_centralizer_singleton_iff.1 (hX hx)).map f)
 
 theorem map_mul_gen {M N : Type*} [Group M] [Group N] (f : M →* N) {c : M} {d : N}
     (hc : f c = d) (u : M) : f (c * u) = d * f u := by

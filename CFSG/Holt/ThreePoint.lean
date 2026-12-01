@@ -36,7 +36,7 @@ theorem isMultiplyPretransitive_three_iff :
   · intro _ α β γ α' β' γ' h₁ h₂ h₃ h₁' h₂' h₃'
     obtain ⟨g, hg⟩ := exists_smul_eq X (embFinThree h₁ h₂ h₃) (embFinThree h₁' h₂' h₃')
     have e : ∀ i, g • embFinThree h₁ h₂ h₃ i = embFinThree h₁' h₂' h₃' i := fun i => by
-      rw [← Function.Embedding.smul_apply, hg]
+      rw [← smul_apply, hg]
     exact ⟨g, e 0, e 1, e 2⟩
   · intro h
     refine ⟨fun a b => ?_⟩
@@ -46,7 +46,7 @@ theorem isMultiplyPretransitive_three_iff :
       (hne b).2.2
     refine ⟨g, ?_⟩
     ext i
-    rw [Function.Embedding.smul_apply]
+    rw [smul_apply]
     fin_cases i
     exacts [h0, h1, h2]
 

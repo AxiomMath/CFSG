@@ -532,7 +532,8 @@ theorem stmt5_2_3S_of_open_correctedW_slicesPlus
   have hL39 : CFSG.Quasithin.H13.FactU3Cover := CFSG.Quasithin.H13.factU3Cover_holds
   have hL44 : CFSG.Quasithin.H13.FactType513Three :=
     CFSG.Quasithin.H13.NQCat.T3.factType513Three_of_j4
-      CFSG.Quasithin.H13.KGT3J4.factType513ThreeJ4_holds
+      (CFSG.Quasithin.H13.KGT3J4.factType513ThreeJ4_holds
+        CFSG.QuasithinUnique.Ch1.SporLat.M24.m24Lat_of_cert)
   have hL46 : CFSG.Quasithin.H13.FactA7Gen := CFSG.Quasithin.H13.factA7Gen_holds
   have hL56 : CFSG.Quasithin.Lemma128Four := CFSG.Quasithin.Ch1Four.lemma128Four_of hL31
   have hL60 : CFSG.Quasithin.H13.AutA7Fact := CFSG.Quasithin.H13.KGAutA7.autA7Fact_holds

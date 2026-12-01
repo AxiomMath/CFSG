@@ -171,9 +171,9 @@ theorem exists_orderOf_eq_four_orthogonal [CharP k 2] [FiniteDimensional k V]
     have h1 := LinearMap.congr_fun hg₁' (g₂ x)
     have h2' := LinearMap.congr_fun hg₂' x
     simp only [LinearEquiv.coe_coe] at h1 h2'
-    rw [LinearEquiv.mul_apply, h1, h2']
+    rw [mul_apply_eq_comp, h1, h2']
   have hg2 : ∀ x, (g ^ 2) x = orthElementaryMap Q (P 0).e (P 2).f x := fun x => by
-    rw [pow_two, LinearEquiv.mul_apply, hg, hg, elementary_comp_sq h12 h13 h23]
+    rw [pow_two, mul_apply_eq_comp, hg, hg, elementary_comp_sq h12 h13 h23]
   have hR : ∀ x, orthElementaryMap Q (P 0).e (P 2).f (orthElementaryMap Q (P 0).e (P 2).f x) = x :=
     fun x => by
       have h2 : (2 : k) = 0 := CharTwo.two_eq_zero
@@ -183,7 +183,7 @@ theorem exists_orderOf_eq_four_orthogonal [CharP k 2] [FiniteDimensional k V]
       rw [h', ← two_smul k (P 2).f, h2, zero_smul, (orthogonal_elementary_addition Q (P 0).Q_e
         h13.ef h13.ef).1, LinearMap.id_apply]
   have hg4 : g ^ 4 = 1 := LinearEquiv.ext fun x => by
-    rw [show 4 = 2 + 2 by norm_num, pow_add, LinearEquiv.mul_apply, hg2, hg2, hR]
+    rw [show 4 = 2 + 2 by norm_num, pow_add, mul_apply_eq_comp, hg2, hg2, hR]
     rfl
   have hg2' : g ^ 2 ≠ 1 := by
     intro h

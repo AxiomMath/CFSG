@@ -44,7 +44,7 @@ theorem conj_mem_range_linearSubfieldInclusion (σ : F ≃+* F) {x t : projectiv
   refine mem_range_linearSubfieldInclusion.2 ⟨g * s * g⁻¹, fun i j => (hk _).2 ?_, ?_⟩
   · have := congrArg (fun m : SpecialLinearGroup (Fin n) F => (m : Matrix (Fin n) (Fin n) F) i j)
       key
-    rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply] at this
+    rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply] at this
     exact this
   · rw [map_mul, map_mul, map_inv]
 

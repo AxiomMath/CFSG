@@ -110,7 +110,8 @@ theorem not_isPGroup_Cs : ¬ IsPGroup 2 Cs := by
 
 theorem Cs_eq : Cs = Subgroup.centralizer ({u0} : Set S3) := by
   ext x
-  rw [mem_Cs, Subgroup.mem_centralizer_singleton_iff, ← rn_inj.eq_iff, rn_mul, rn_mul, rn_u0]
+  rw [mem_Cs, Subgroup.mem_centralizer_singleton_iff,
+    show Commute x u0 ↔ x * u0 = u0 * x from Iff.rfl, ← rn_inj.eq_iff, rn_mul, rn_mul, rn_u0]
 
 theorem not_isPGroup_cent_u0 : ¬ IsPGroup 2 ↥(Subgroup.centralizer ({u0} : Set S3)) := by
   rw [← Cs_eq]

@@ -20,7 +20,7 @@ theorem isUniTri_one : IsUniTri (1 : Matrix (Fin n) (Fin n) (ZMod 2)) :=
 theorem IsUniTri.mul {A B : Matrix (Fin n) (Fin n) (ZMod 2)} (hA : IsUniTri A)
     (hB : IsUniTri B) : IsUniTri (A * B) := by
   refine ⟨hA.1.mul hB.1, fun i => ?_⟩
-  rw [mul_apply, Finset.sum_eq_single i, hA.2 i, hB.2 i, mul_one]
+  rw [Matrix.mul_apply, Finset.sum_eq_single i, hA.2 i, hB.2 i, mul_one]
   · intro k _ hk
     rcases lt_or_gt_of_ne hk with h | h
     · rw [hA.1 h, zero_mul]

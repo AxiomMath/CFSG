@@ -105,7 +105,7 @@ private def kerSectionSubgroup (F : Subgroup (U ≃ₗ[ZMod p] U)) :
     have h1 : t (s v) - s v ∈ centralizerSpace F := ht (s v) hsv
     have h2 : s v - v ∈ centralizerSpace F := hs v hv
     have hsum : (t * s) v - v = (t (s v) - s v) + (s v - v) := by
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       abel
     rw [hsum]
     exact (centralizerSpace F).add_mem h1 h2
@@ -154,7 +154,7 @@ private theorem commutator_le_kerSection {H₁ : Subgroup (U ≃ₗ[ZMod p] U)} 
       have := Submodule.mem_map_of_mem (f := (g : U →ₗ[ZMod p] U)) ht'
       rwa [hmap] at this
     have heq : (g * t * g⁻¹) v - v = g (t (g⁻¹ v) - g⁻¹ v) := by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, map_sub,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, map_sub,
         show g (g⁻¹ v) = v from LinearEquiv.apply_symm_apply g v]
     rw [heq]
     exact hgw
@@ -182,7 +182,7 @@ private theorem movedSpace_le_sup_span_of_codim_one {s : U ≃ₗ[ZMod p] U}
     rw [hx]
     exact Submodule.mem_sup_right (by
       have hval : ((s : U →ₗ[ZMod p] U) - 1) u = s u - u := by
-        rw [LinearMap.sub_apply, Module.End.one_apply]
+        rw [LinearMap.sub_apply, one_apply_eq_self]
         rfl
       rw [hval]
       exact Submodule.subset_span (Set.mem_singleton _))

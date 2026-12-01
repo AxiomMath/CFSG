@@ -236,7 +236,7 @@ theorem exists_faithful_two_group {A L : Subgroup G} {c : G} (h : Sec15R G A c L
   have hchar := h.toTheoremFourHyp.charTwoType M ⟨U, hU1, hU2, rfl⟩
   have hQeq : CFSG.Assembly.pCoreOf 2 M = Q := by
     unfold CFSG.Assembly.pCoreOf
-    try with_reducible rfl
+    rfl
   rw [hQeq] at hchar
   refine ⟨Q, hQ2, hAQ, fun b hbA hbC => ?_⟩
   have hbQ : b ∈ Q := hchar ⟨hAU hbA, hbC⟩

@@ -60,7 +60,7 @@ theorem exists_cube_containing_plane {C : Type*} [Group C] [Finite C] {p : ℕ} 
   have hH : Nat.card (E'.subgroupOf Ω) = p ^ 2 := by
     rw [← hE'c]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE'Ω).toEquiv
-  obtain ⟨K, hK, hHK⟩ := Sylow.exists_subgroup_card_pow_prime_le p hdvd (E'.subgroupOf Ω) hH
+  obtain ⟨K, hK, hHK⟩ := Sylow.exists_subgroup_card_pow_prime_ge p hdvd (E'.subgroupOf Ω) hH
     (by norm_num : 2 ≤ 3)
   have hKcomm : ∀ x ∈ K.map Ω.subtype, ∀ y ∈ K.map Ω.subtype, x * y = y * x := by
     rintro _ ⟨a, -, rfl⟩ _ ⟨b, -, rfl⟩

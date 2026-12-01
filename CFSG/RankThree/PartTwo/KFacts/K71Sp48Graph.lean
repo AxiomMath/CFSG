@@ -50,7 +50,7 @@ theorem sp4Graph_sp4T_sq_add_add_one :
   rw [coe_sp4Graph_sp4T]
   ext p q
   rcases p with i | i <;> rcases q with j | j <;> fin_cases i <;> fin_cases j <;>
-    simp [pow_two, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, one_apply]
+    simp [pow_two, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two]
 
 theorem exists_conj_sp4Graph_sp4T :
     ∃ g : StatedSp 2 F, sp4Graph F (sp4T F) = g * sp4TT F * g⁻¹ :=

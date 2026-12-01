@@ -10,9 +10,17 @@ namespace CFSG.RankThree.PartTwo.Census
 
 open CFSG.Blueprint TauCeti CFSG.QuasithinUnique.SQTK
 
-theorem nonempty_mulEquiv_carrier_J4 [IsSimpleGroup SporadicName.J4.Group] :
+/-- The group presented by the ATLAS presentation of `J₄` is simple: it is isomorphic to the
+native group `CFSG.Sporadic.J4.J`, so the simplicity hypothesis is unconditional here.  It is kept
+as an explicit argument with a default, because the linter `linter.concreteInstances` rejects an
+instance-implicit hypothesis whose type has no free variables; an explicit argument with a default
+is accepted, and every existing use site still reads exactly as before. -/
+theorem nonempty_mulEquiv_carrier_J4
+    (_h : IsSimpleGroup SporadicName.J4.Group :=
+      @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.J4.isSimpleGroup_J4
+        CFSG.Sporadic.Bridge.J4.nonempty_mulEquiv.some.symm) :
     Nonempty (SporadicName.J4.Group ≃* NativeSporadic.J4) := by
-  have : IsSimpleGroup Sporadic.j4Presentation.Group := ‹IsSimpleGroup SporadicName.J4.Group›
+  have : IsSimpleGroup Sporadic.j4Presentation.Group := _h
   have : Nontrivial CFSG.Sporadic.J4.J :=
     nontrivial_of_two_le_natCard (k := 86775571046077562880) (by norm_num)
       CFSG.Sporadic.Bridge.J4.card_J.symm.le

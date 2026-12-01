@@ -66,7 +66,8 @@ theorem map_centralizerPerfectCore_zpowers_of_central (π : M →* M')
     intro m hm
     rw [hC, centralizer_zpowers_twoLin, mem_centralizer_singleton_iff] at hm
     change π m ∈ centralizer ((zpowers (π y) : Subgroup M') : Set M')
-    rw [centralizer_zpowers_twoLin, mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hm]
+    rw [centralizer_zpowers_twoLin, mem_centralizer_singleton_iff]
+    exact hm.map π
   have hmap : C'.map π = centralizer ((zpowers (π y) : Subgroup M') : Set M') :=
     map_comap_eq_self_of_surjective hπ _
   have hcomm : ⁅C', C'⁆ ≤ C := by

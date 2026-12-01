@@ -216,8 +216,8 @@ theorem smuQuad_mem_primaryFactors (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ N
         w * minpoly K (spEnd (spPlaneTorus m ζ f₀))) = 1 := by
     rw [huw]; simp
   have h1 := congrArg (fun T => T (Pi.single (Sum.inl i) (1 : K) : Fin m ⊕ Fin m → K)) hone
-  simp only [map_add, map_mul, minpoly.aeval, LinearMap.add_apply, Module.End.mul_apply, h0e,
-    map_zero, mul_zero, zero_add, Module.End.one_apply] at h1
+  simp only [map_add, map_mul, minpoly.aeval, LinearMap.add_apply, mul_apply_eq_comp, h0e,
+    map_zero, mul_zero, zero_add, one_apply_eq_self] at h1
   have h2 := congrFun h1 (Sum.inl i)
   simp at h2
 
@@ -233,11 +233,11 @@ theorem suppOff_of_mem_primaryComponent (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p 
   obtain ⟨u, w, huw⟩ := isCoprime_of_mem_primaryFactors hb hmem hbne
   have hv0 : aeval (spEnd (spPlaneTorus m ζ f₀)) b v = 0 := mem_primaryComponent.mp hv
   have hub : aeval (spEnd (spPlaneTorus m ζ f₀)) (u * b) v = 0 := by
-    rw [map_mul, Module.End.mul_apply, hv0, map_zero]
+    rw [map_mul, mul_apply_eq_comp, hv0, map_zero]
   have h1 : aeval (spEnd (spPlaneTorus m ζ f₀))
       (u * b + w * smuQuad ((ζ c : Matrix (Fin 2) (Fin 2) K).trace)) v = v := by
     rw [huw]; simp
-  rw [map_add, LinearMap.add_apply, hub, zero_add, mul_comm, map_mul, Module.End.mul_apply] at h1
+  rw [map_add, LinearMap.add_apply, hub, zero_add, mul_comm, map_mul, mul_apply_eq_comp] at h1
   rw [← h1]
   exact aeval_smuQuad_suppOff (ζ := ζ) hS _
 

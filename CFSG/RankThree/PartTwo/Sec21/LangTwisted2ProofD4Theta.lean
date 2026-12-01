@@ -126,7 +126,7 @@ theorem xk_secTh0 [CharP L 2] (μ : L) (hμ : μ ^ 2 + μ + 1 = 0) (t : L) (a b 
       Matrix.single a b 1 * Matrix.transvection 0 1 (-t)) := by
   have h2 : (2 : L) = 0 := CharP.cast_eq_zero L 2
   fin_cases a <;> fin_cases b <;>
-  · simp only [xkEnd, secTh0, Module.End.mul_apply, map_add, map_smul, Matrix.cons_val_zero,
+  · simp only [xkEnd, secTh0, mul_apply_eq_comp, map_add, map_smul, Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons,
       Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
       x0_0001, x0_000m, x0_0011, x0_00m0, x0_00mm, x0_0100, x0_0110, x0_0111, x0_0m00, x0_0mm0,
@@ -140,8 +140,7 @@ theorem xk_secTh0 [CharP L 2] (μ : L) (hμ : μ ^ 2 + μ + 1 = 0) (t : L) (a b 
       Matrix.mul_apply, Matrix.transvection, Matrix.add_apply, Matrix.one_apply,
       Matrix.single_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons]
-    simp
-    all_goals (match_scalars <;> grind)
+    match_scalars <;> grind
 
 set_option maxHeartbeats 4000000 in
 theorem xk_secTh1 [CharP L 2] (μ : L) (hμ : μ ^ 2 + μ + 1 = 0) (t : L) (a b : Fin 3) :
@@ -149,7 +148,7 @@ theorem xk_secTh1 [CharP L 2] (μ : L) (hμ : μ ^ 2 + μ + 1 = 0) (t : L) (a b 
       Matrix.single a b 1 * Matrix.transvection 1 2 (-t)) := by
   have h2 : (2 : L) = 0 := CharP.cast_eq_zero L 2
   fin_cases a <;> fin_cases b <;>
-  · simp only [xkEnd, secTh1, Module.End.mul_apply, map_add, map_smul, Matrix.cons_val_zero,
+  · simp only [xkEnd, secTh1, mul_apply_eq_comp, map_add, map_smul, Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons,
       Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
       x0_0001, x0_000m, x0_0011, x0_00m0, x0_00mm, x0_0100, x0_0110, x0_0111, x0_0m00, x0_0mm0,
@@ -163,8 +162,7 @@ theorem xk_secTh1 [CharP L 2] (μ : L) (hμ : μ ^ 2 + μ + 1 = 0) (t : L) (a b 
       Matrix.mul_apply, Matrix.transvection, Matrix.add_apply, Matrix.one_apply,
       Matrix.single_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons]
-    simp
-    all_goals (match_scalars <;> grind)
+    match_scalars <;> grind
 
 set_option maxHeartbeats 4000000 in
 theorem xk_secTh2 [CharP L 2] (μ : L) (hμ : μ ^ 2 + μ + 1 = 0) (t : L) (a b : Fin 3) :
@@ -172,7 +170,7 @@ theorem xk_secTh2 [CharP L 2] (μ : L) (hμ : μ ^ 2 + μ + 1 = 0) (t : L) (a b 
       Matrix.single a b 1 * Matrix.transvection 0 2 (-t)) := by
   have h2 : (2 : L) = 0 := CharP.cast_eq_zero L 2
   fin_cases a <;> fin_cases b <;>
-  · simp only [xkEnd, secTh2, Module.End.mul_apply, map_add, map_smul, Matrix.cons_val_zero,
+  · simp only [xkEnd, secTh2, mul_apply_eq_comp, map_add, map_smul, Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons,
       Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
       x0_0001, x0_000m, x0_0011, x0_00m0, x0_00mm, x0_0100, x0_0110, x0_0111, x0_0m00, x0_0mm0,
@@ -186,8 +184,7 @@ theorem xk_secTh2 [CharP L 2] (μ : L) (hμ : μ ^ 2 + μ + 1 = 0) (t : L) (a b 
       Matrix.mul_apply, Matrix.transvection, Matrix.add_apply, Matrix.one_apply,
       Matrix.single_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons]
-    simp
-    all_goals (match_scalars <;> grind)
+    match_scalars <;> grind
 
 set_option maxHeartbeats 4000000 in
 theorem yk_secTh0 [CharP L 2] (μ : L) (hμ : μ ^ 2 + μ + 1 = 0) (t : L) (a b : Fin 3) :
@@ -195,7 +192,7 @@ theorem yk_secTh0 [CharP L 2] (μ : L) (hμ : μ ^ 2 + μ + 1 = 0) (t : L) (a b 
       Matrix.single a b 1 * Matrix.transvection 1 0 (-t)) := by
   have h2 : (2 : L) = 0 := CharP.cast_eq_zero L 2
   fin_cases a <;> fin_cases b <;>
-  · simp only [ykEnd, secTh0, Module.End.mul_apply, map_add, map_smul, Matrix.cons_val_zero,
+  · simp only [ykEnd, secTh0, mul_apply_eq_comp, map_add, map_smul, Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons,
       Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
       y0_0001, y0_000m, y0_0010, y0_0011, y0_00mm, y0_0100, y0_0110, y0_0111, y0_0m00, y0_0mm0,
@@ -209,8 +206,7 @@ theorem yk_secTh0 [CharP L 2] (μ : L) (hμ : μ ^ 2 + μ + 1 = 0) (t : L) (a b 
       Matrix.mul_apply, Matrix.transvection, Matrix.add_apply, Matrix.one_apply,
       Matrix.single_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons]
-    simp
-    all_goals (match_scalars <;> grind)
+    match_scalars <;> grind
 
 set_option maxHeartbeats 4000000 in
 theorem yk_secTh1 [CharP L 2] (μ : L) (hμ : μ ^ 2 + μ + 1 = 0) (t : L) (a b : Fin 3) :
@@ -218,7 +214,7 @@ theorem yk_secTh1 [CharP L 2] (μ : L) (hμ : μ ^ 2 + μ + 1 = 0) (t : L) (a b 
       Matrix.single a b 1 * Matrix.transvection 2 1 (-t)) := by
   have h2 : (2 : L) = 0 := CharP.cast_eq_zero L 2
   fin_cases a <;> fin_cases b <;>
-  · simp only [ykEnd, secTh1, Module.End.mul_apply, map_add, map_smul, Matrix.cons_val_zero,
+  · simp only [ykEnd, secTh1, mul_apply_eq_comp, map_add, map_smul, Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons,
       Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
       y0_0001, y0_000m, y0_0010, y0_0011, y0_00mm, y0_0100, y0_0110, y0_0111, y0_0m00, y0_0mm0,
@@ -232,8 +228,7 @@ theorem yk_secTh1 [CharP L 2] (μ : L) (hμ : μ ^ 2 + μ + 1 = 0) (t : L) (a b 
       Matrix.mul_apply, Matrix.transvection, Matrix.add_apply, Matrix.one_apply,
       Matrix.single_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons]
-    simp
-    all_goals (match_scalars <;> grind)
+    match_scalars <;> grind
 
 set_option maxHeartbeats 4000000 in
 theorem yk_secTh2 [CharP L 2] (μ : L) (hμ : μ ^ 2 + μ + 1 = 0) (t : L) (a b : Fin 3) :
@@ -241,7 +236,7 @@ theorem yk_secTh2 [CharP L 2] (μ : L) (hμ : μ ^ 2 + μ + 1 = 0) (t : L) (a b 
       Matrix.single a b 1 * Matrix.transvection 2 0 (-t)) := by
   have h2 : (2 : L) = 0 := CharP.cast_eq_zero L 2
   fin_cases a <;> fin_cases b <;>
-  · simp only [ykEnd, secTh2, Module.End.mul_apply, map_add, map_smul, Matrix.cons_val_zero,
+  · simp only [ykEnd, secTh2, mul_apply_eq_comp, map_add, map_smul, Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons,
       Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
       y0_0001, y0_000m, y0_0010, y0_0011, y0_00mm, y0_0100, y0_0110, y0_0111, y0_0m00, y0_0mm0,
@@ -255,28 +250,27 @@ theorem yk_secTh2 [CharP L 2] (μ : L) (hμ : μ ^ 2 + μ + 1 = 0) (t : L) (a b 
       Matrix.mul_apply, Matrix.transvection, Matrix.add_apply, Matrix.one_apply,
       Matrix.single_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons]
-    simp
-    all_goals (match_scalars <;> grind)
+    match_scalars <;> grind
 
 theorem nE_secTh1 [CharP L 2] (μ : L) (a b : Fin 3) :
     nE 2 (secTh1 μ a b) = secTh0 μ a b := by
   have h2 : (2 : L) = 0 := CharP.cast_eq_zero L 2
   rw [← one_smul L (secTh0 μ a b)]
   fin_cases a <;> fin_cases b <;>
-  · simp only [nE, secTh1, secTh0, smul_add, Module.End.mul_apply, map_add, map_smul,
+  · simp only [nE, secTh1, secTh0, smul_add, mul_apply_eq_comp, map_add, map_smul,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
       Matrix.tail_cons, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
       n2_0001, n2_000m, n2_0011, n2_00mm, n2_0100, n2_0110, n2_0111, n2_0m00, n2_0mm0, n2_0mmm,
       n2_1000, n2_1010, n2_1011, n2_1110, n2_h0, n2_h1, n2_h2, n2_h3, n2_m000, n2_m0m0, n2_m0mm,
       n2_mmm0]
-    all_goals (match_scalars <;> grind)
+    match_scalars <;> grind
 
 theorem nE_secTh2 [CharP L 2] (μ : L) (a b : Fin 3) :
     nE 0 (nE 1 (nE 3 (nE 2 (secTh2 μ a b)))) = secTh0 μ a b := by
   have h2 : (2 : L) = 0 := CharP.cast_eq_zero L 2
   rw [← one_smul L (secTh0 μ a b)]
   fin_cases a <;> fin_cases b <;>
-  · simp only [nE, secTh2, secTh0, smul_add, Module.End.mul_apply, map_add, map_smul,
+  · simp only [nE, secTh2, secTh0, smul_add, mul_apply_eq_comp, map_add, map_smul,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
       Matrix.tail_cons, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
       n0_0001, n0_000m, n0_0010, n0_0011, n0_00m0, n0_00mm, n0_0100, n0_0110, n0_0m00, n0_0mm0,
@@ -288,6 +282,6 @@ theorem nE_secTh2 [CharP L 2] (μ : L) (a b : Fin 3) :
       n2_m0m0, n2_m0mm, n2_mmm0, n3_0001, n3_000m, n3_0011, n3_00mm, n3_0100, n3_0110, n3_0111,
       n3_0m00, n3_0mm0, n3_0mmm, n3_1000, n3_1010, n3_1011, n3_1110, n3_h0, n3_h1, n3_h2, n3_h3,
       n3_m000, n3_m0m0, n3_m0mm, n3_mmm0]
-    all_goals (match_scalars <;> grind)
+    match_scalars <;> grind
 
 end CFSG.RankThree.PartTwo.Sec8.LangTwisted2Proof

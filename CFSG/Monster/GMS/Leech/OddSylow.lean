@@ -84,10 +84,10 @@ theorem sylow_center_of_odd_type
   have hsy : (s : G) ∈ Subgroup.centralizer ({y} : Set G) := (Subgroup.mem_inf.1 s.2).2
   have hψs : L.φ ⟨(s : G), hsC⟩ = 1 := by
     refine hfaith _ (Subgroup.mem_inf.2 ⟨?_, ?_⟩) ?_
-    · rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    · rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, ← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 hst)
-    · rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    · rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, ← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 hsy)
     · intro v hv

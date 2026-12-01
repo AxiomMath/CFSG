@@ -131,7 +131,8 @@ theorem tiData_of_cfg (L : Lem) (cfg : GCfg M V Q P H Φ ψ a T)
       av_comm := hVcomm _ haV _ hv₀
       ti := hc.ti
       M_norm := fun g => by rw [← hc.normalizer_eq]
-      M_cent := fun g => by rw [← hcentM, Subgroup.mem_centralizer_singleton_iff]
+      M_cent := fun g => by
+        rw [← hcentM, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       cent_v := fun g hg => by
         have h13 := (L.h13 G M V Q P H cfg.hyp hZ cfg.iw v₀ hv₀ hv₀W).1
         have : g ∈ Subgroup.centralizer ({v₀} : Set G) := by

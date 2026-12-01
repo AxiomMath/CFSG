@@ -46,10 +46,10 @@ theorem perfectResidual_map_eq {D Γ : Type*} [Group D] [Group Γ] (ψ : D →* 
     (hD2 : ⁅⁅ψ.range, ψ.range⁆, ⁅ψ.range, ψ.range⁆⁆ ≤ P) :
     (CFSG.perfectResidual D).map ψ = P := by
   apply le_antisymm
-  · refine le_trans (Subgroup.map_mono (?_ : CFSG.perfectResidual D ≤ derivedSeries D 2)) ?_
+  · refine le_trans (Subgroup.map_mono (?_ : CFSG.perfectResidual D ≤ Subgroup.derivedSeries D 2)) ?_
     · exact iInf_le _ 2
-    · have h2 : (derivedSeries D 2).map ψ = ⁅⁅ψ.range, ψ.range⁆, ⁅ψ.range, ψ.range⁆⁆ := by
-        rw [derivedSeries_succ, derivedSeries_succ, derivedSeries_zero, Subgroup.map_commutator,
+    · have h2 : (Subgroup.derivedSeries D 2).map ψ = ⁅⁅ψ.range, ψ.range⁆, ⁅ψ.range, ψ.range⁆⁆ := by
+        rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero, Subgroup.map_commutator,
           Subgroup.map_commutator, ← MonoidHom.range_eq_map]
       rw [h2]
       exact hD2
@@ -63,14 +63,14 @@ theorem perfectResidual_map_eq {D Γ : Type*} [Group D] [Group Γ] (ψ : D →* 
     have hPDperf : ⁅PD, PD⁆ = PD := by
       apply Subgroup.map_injective hψ
       rw [Subgroup.map_commutator, hmapPD, hPp]
-    have hle : ∀ n, PD ≤ derivedSeries D n := by
+    have hle : ∀ n, PD ≤ Subgroup.derivedSeries D n := by
       intro n
       induction n with
       | zero => exact le_top
       | succ n ih =>
-        rw [derivedSeries_succ]
+        rw [Subgroup.derivedSeries_succ]
         calc PD = ⁅PD, PD⁆ := hPDperf.symm
-          _ ≤ ⁅derivedSeries D n, derivedSeries D n⁆ := Subgroup.commutator_mono ih ih
+          _ ≤ ⁅Subgroup.derivedSeries D n, Subgroup.derivedSeries D n⁆ := Subgroup.commutator_mono ih ih
     have hdPD : d ∈ PD := hp
     have hdr : d ∈ CFSG.perfectResidual D := by
       rw [CFSG.perfectResidual, Subgroup.mem_iInf]

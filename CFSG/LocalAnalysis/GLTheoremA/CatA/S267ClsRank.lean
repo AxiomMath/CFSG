@@ -79,7 +79,8 @@ theorem card_transfer_le (hp : p.Prime) (hSn : S.Normal) (hcore : GLAPPrimeCore 
     refine sup_le (sup_le (fun b hb => Subgroup.mem_centralizer_singleton_iff.2
       (hB₀S b hb _ hzS)) ?_) ?_
     · rintro _ ⟨e, he, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, (hzE e he).symm]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact (map_mul φ e z).symm.trans ((congrArg φ (hzE e he)).trans (map_mul φ z e))
     · rw [Subgroup.zpowers_le]
       exact Subgroup.mem_centralizer_singleton_iff.2 hb'z
   refine card_le_card_of_involution hp hrank h2 hz1 (by rw [← map_pow, hz2, map_one]) fun e he => ?_

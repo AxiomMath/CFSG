@@ -97,8 +97,7 @@ theorem sl3_map_injective {R S : Type} [CommRing R] [CommRing S] {f : R →+* S}
   ext i j
   have h1 := congrArg (fun C : Matrix.SpecialLinearGroup (Fin 3) S =>
     (C : Matrix (Fin 3) (Fin 3) S) i j) h
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-    Matrix.map_apply] at h1
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe] at h1
   exact hf h1
 
 @[expose] def sl3x0 : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2) :=

@@ -198,7 +198,10 @@ theorem exists_centralizer_element_not_mem_commutator
       apply Units.ext
       simp [hw]
     rw [hwunit, map_one]
-    ext <;> norm_num
+    refine Prod.ext ?_ ?_
+    · show (-1 : Kˣ) * (-1 : Kˣ) = 1
+      norm_num
+    · exact mul_one _
   have hσ : TauCeti.squareClassHom (unitOfInvertible (Q v)) ≠ 1 := by
     intro h
     have h1 : unitOfInvertible (Q v) ∈ (TauCeti.squareClassHom (K := K)).ker := h
@@ -213,10 +216,10 @@ theorem exists_centralizer_element_not_mem_commutator
     IsMulCommutative.of_comm (fun a b => by
       ext <;> simp [mul_comm, add_comm])
   have hker : c ∈ (CFSG.ClassicalInvolution.detSpinorNorm hQ).ker :=
-    Abelianization.commutator_subset_ker (CFSG.ClassicalInvolution.detSpinorNorm hQ) hcD
+    Group.Abelianization.commutator_le_ker (CFSG.ClassicalInvolution.detSpinorNorm hQ) hcD
   have hc1 : CFSG.ClassicalInvolution.detSpinorNorm hQ c = 1 := MonoidHom.mem_ker.mp hker
   rw [hdetc] at hc1
-  exact hσ (by simpa using congrArg Prod.snd hc1)
+  exact hσ (congrArg Prod.snd hc1)
 
 theorem exists_commutator_conjugator_same_t
     (F : FrameData Q) (hodd : Odd (Nat.card K))

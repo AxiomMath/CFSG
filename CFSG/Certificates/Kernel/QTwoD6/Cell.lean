@@ -15,7 +15,7 @@ theorem W6_fixes_e0' {w : V7 ≃ₗ[ZMod 3] V7} (hw : w ∈ W6) : w e0 = e0 := b
       mul_mem' := by
         intro a b ha hb
         change (a * b) e0 = e0
-        rw [LinearEquiv.mul_apply, hb, ha]
+        rw [mul_apply_eq_comp, hb, ha]
       inv_mem' := by
         intro a ha
         change a⁻¹ e0 = e0
@@ -43,7 +43,7 @@ theorem exists_refl_moving_e0' {Aℓ : Subgroup (V7 ≃ₗ[ZMod 3] V7)}
       mul_mem' := by
         intro a b ha hb
         change (a * b) e0 = e0
-        rw [LinearEquiv.mul_apply, hb, ha]
+        rw [mul_apply_eq_comp, hb, ha]
       inv_mem' := by
         intro a ha
         change a⁻¹ e0 = e0
@@ -103,7 +103,7 @@ theorem linearCell_of_checks (hσ : sigInvK = true)
   have hg : g ∈ A := A.mul_mem (A.inv_mem (hW6 hw)) hφA
   have hgcor : ∀ i, g (hvec i) = c • hvec (π i) := by
     intro i
-    simp only [g, LinearEquiv.mul_apply, hφc i, map_smul]
+    simp only [g, mul_apply_eq_comp, hφc i, map_smul]
     simp
   obtain ⟨lam, hlam⟩ := Submodule.mem_span_singleton.mp hφ0
   have hge0 : g e0 = lam • e0 := by
@@ -114,7 +114,7 @@ theorem linearCell_of_checks (hσ : sigInvK = true)
     refine ⟨ψ * w⁻¹, (W6 ⊔ Aℓ).mul_mem hψ ((le_sup_left : W6 ≤ W6 ⊔ Aℓ) (W6.inv_mem hw)),
       fun v hv => ?_⟩
     have h1 : (ψ * w⁻¹) (φ v) = ψ (g v) := by
-      simp only [LinearEquiv.mul_apply, g]
+      simp only [mul_apply_eq_comp, g]
     rw [h1]
     exact hψD v hv
   rcases hπ with rfl | rfl

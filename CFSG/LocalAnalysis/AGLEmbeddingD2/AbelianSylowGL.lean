@@ -40,10 +40,11 @@ theorem padicValNat_pow_mul_sub_one {q r d i : ℕ} [hr : Fact r.Prime] (hodd : 
     (h0 : ¬ r ∣ q) (hd1 : 1 ≤ d) (hd : r ∣ q ^ d - 1) (hi0 : 0 < i) (hir : i < r) :
     padicValNat r (q ^ (d * i) - 1) = padicValNat r (q ^ d - 1) := by
   have hqd : 1 < q ^ d := Nat.one_lt_pow (by omega) hq
-  have h := padicValNat.pow_sub_pow (p := r) hodd (x := q ^ d) (y := 1) hqd (by simpa using hd)
-    (fun h => h0 (hr.out.dvd_of_dvd_pow h)) hi0.ne'
-  rwa [← pow_mul, one_pow, padicValNat.eq_zero_of_not_dvd (Nat.not_dvd_of_pos_of_lt hi0 hir),
+  have h := Nat.multiplicity_pow_sub_pow (p := r) hodd (x := q ^ d) (y := 1) hqd
+    (by simpa using hd) (fun h => h0 (hr.out.dvd_of_dvd_pow h)) hi0.ne'
+  rw [← pow_mul, one_pow, multiplicity_eq_zero_of_not_dvd (Nat.not_dvd_of_pos_of_lt hi0 hir),
     add_zero] at h
+  simpa [Nat.padicValNat_def] using h
 
 theorem padicValNat_pow_sub_one_eq {q r d j : ℕ} [hr : Fact r.Prime] (hodd : Odd r) (hq : 1 < q)
     (h0 : ¬ r ∣ q) (hd1 : 1 ≤ d) (hd : r ∣ q ^ d - 1)
@@ -56,7 +57,8 @@ theorem padicValNat_pow_sub_one_eq {q r d j : ℕ} [hr : Fact r.Prime] (hodd : O
       refine Nat.lt_of_mul_lt_mul_right (a := d) ?_
       rwa [mul_comm i d]
     exact padicValNat_pow_mul_sub_one hodd hq h0 hd1 hd hi0 hir
-  · exact padicValNat.eq_zero_of_not_dvd fun h' =>
+  · rw [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd fun h' =>
       h ((dvd_pow_sub_one_iff (by omega) hd1 hd hmin j).1 h')
 
 theorem sum_range_ite_dvd (V d m : ℕ) :
@@ -70,8 +72,11 @@ theorem sum_range_ite_dvd (V d m : ℕ) :
 theorem padicValNat_finset_prod {ι : Type*} {r : ℕ} [hr : Fact r.Prime] (s : Finset ι)
     (f : ι → ℕ) (hf : ∀ i ∈ s, f i ≠ 0) :
     padicValNat r (∏ i ∈ s, f i) = ∑ i ∈ s, padicValNat r (f i) := by
-  rw [← Nat.factorization_def _ hr.out, Nat.factorization_prod_apply hf]
-  exact Finset.sum_congr rfl fun i _ => Nat.factorization_def _ hr.out
+  have h1 : padicValNat r (∏ i ∈ s, f i) = (∏ i ∈ s, f i).factorization r :=
+    Nat.padicValNat_def.trans (Nat.factorization_def _ hr.out).symm
+  rw [h1, Nat.factorization_prod_apply hf]
+  exact Finset.sum_congr rfl fun i _ =>
+    (Nat.factorization_def _ hr.out).trans Nat.padicValNat_def.symm
 
 theorem padicValNat_card_GL {k : Type*} [Field k] [Fintype k] {r : ℕ} [hr : Fact r.Prime]
     (hodd : Odd r) {m d : ℕ} (h0 : ¬ r ∣ Fintype.card k) (hd1 : 1 ≤ d)
@@ -87,8 +92,9 @@ theorem padicValNat_card_GL {k : Type*} [Field k] [Fintype k] {r : ℕ} [hr : Fa
     have hi : (i : ℕ) ≤ m := i.2.le
     have hne : q ^ (m - (i : ℕ)) - 1 ≠ 0 :=
       (Nat.sub_pos_of_lt (Nat.one_lt_pow (by omega) hq)).ne'
-    rw [pow_sub_pow_eq hi, padicValNat.mul (by positivity) hne,
-      padicValNat.eq_zero_of_not_dvd (fun h => h0 (hr.out.dvd_of_dvd_pow h)), zero_add]
+    simp only [Nat.padicValNat_def]
+    rw [pow_sub_pow_eq hi, Nat.multiplicity_mul (by positivity) hne,
+      multiplicity_eq_zero_of_not_dvd (fun h => h0 (hr.out.dvd_of_dvd_pow h)), zero_add]
   rw [Matrix.card_GL_field, padicValNat_finset_prod _ _ hnz,
     Finset.sum_congr rfl fun i _ => hterm i,
     Fin.sum_univ_eq_sum_range (fun i => padicValNat r (q ^ (m - i) - 1)) m]
@@ -138,9 +144,10 @@ theorem isMulCommutative_of_isPGroup_GL {k : Type*} [Field k] [Fintype k] {r : �
   have hval := padicValNat_card_GL hodd h0 hd1 hd hmin hm
   have hindex : ¬ r ∣ S.index := by
     have hine : S.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-    rw [← Subgroup.card_mul_index S, padicValNat.mul Nat.card_pos.ne' hine, hScard,
-      padicValNat.pow] at hval
-    rw [dvd_iff_padicValNat_ne_zero hine]
+    simp only [Nat.padicValNat_def] at hval
+    rw [← Subgroup.card_mul_index S, Nat.multiplicity_mul Nat.card_pos.ne' hine, hScard,
+      Nat.multiplicity_pow] at hval
+    rw [dvd_iff_multiplicity_ne_zero hine]
     omega
   exact isMulCommutative_of_isPGroup_of_not_dvd_index S hindex hP
 

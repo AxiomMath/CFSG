@@ -437,7 +437,7 @@ theorem exists_levi_shift [Finite K] (h2K : (2 : K) ≠ 0) (h3 : Nat.card K ≠ 
     rw [mul_zero] at hi
     exact one_ne_zero (neg_eq_zero.1 hi.symm)
   have hAB : ∀ v, spEnd (a * b) v = spEnd a (spEnd b v) := fun v => by
-    rw [spEnd_mul, Module.End.mul_apply]
+    rw [spEnd_mul, mul_apply_eq_comp]
   have hCC : ∀ v, spEnd (a * b) (spEnd (a * b) v) = -v := fun v => by
     rw [hAB, hAB, hBA, map_neg, hAA, hBB, neg_neg]
   set S : Module.End K (Fin 2 ⊕ Fin 2 → K) := α • ρ + β • (ρ * J) with hSdef
@@ -531,7 +531,7 @@ theorem exists_levi_shift [Finite K] (h2K : (2 : K) ≠ 0) (h3 : Nat.card K ≠ 
         neg_neg, ← hPB z]
     have hCG : spEnd (a * b) (G z) = (-l) • P (spEnd b z) + l • S (P z) := by
       rw [hAB, hBG, map_add, ← hPA, hBz, map_smul, ← hSA, ← hPA, hz, map_smul, map_smul]
-    rw [spEnd_mul, Module.End.mul_apply, hk, hg, hK, hCG, hGz]
+    rw [spEnd_mul, mul_apply_eq_comp, hk, hg, hK, hCG, hGz]
     simp only [map_add, map_smul, hSS]
     module
   refine ⟨k * g, (cGen E).mul_mem hkH hgH, ?_, ?_, ?_⟩
@@ -572,7 +572,7 @@ end Shift
 
 theorem spEnd_inv_apply (g : StatedSp 2 K) (w : Fin 2 ⊕ Fin 2 → K) :
     spEnd g⁻¹ (spEnd g w) = w := by
-  rw [← Module.End.mul_apply, ← spEnd_mul, inv_mul_cancel, spEnd_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one, one_apply_eq_self]
 
 section Siegel
 
@@ -592,7 +592,7 @@ theorem siegel_of_shift (h2K : (2 : K) ≠ 0) {g : StatedSp 2 K}
     rwa [map_neg, hAA, neg_neg] at this
   have hu : ∀ z, spEnd (g⁻¹ * a⁻¹ * g * a) z = spEnd g⁻¹ (-spEnd a (spEnd g (spEnd a z))) := by
     intro z
-    simp only [spEnd_mul, Module.End.mul_apply, hainv]
+    simp only [spEnd_mul, mul_apply_eq_comp, hainv]
   have hL2 : ∀ z, spEnd a z = -i • z → ∃ m, spEnd a m = i • m ∧
       spEnd g m = (2 : K)⁻¹ • (spEnd g z - i • spEnd a (spEnd g z)) ∧
       spEnd (g⁻¹ * a⁻¹ * g * a) z = z - (2 : K) • m := by
@@ -710,7 +710,7 @@ theorem second_difference (h2K : (2 : K) ≠ 0) {e₁ e₂ : Fin 2 ⊕ Fin 2 →
   have hXapp : ∀ s z, spEnd (X s) z =
       z + (s * spForm 2 K z (spEnd a c)) • spEnd a c + (s * spForm 2 K z c) • c := by
     intro s z
-    simp only [hX, spEnd_mul, Module.End.mul_apply, spEnd_spTransvection, map_add, map_smul,
+    simp only [hX, spEnd_mul, mul_apply_eq_comp, spEnd_spTransvection, map_add, map_smul,
       hcc]
     module
   have hcc' : spForm 2 K c (spEnd a c) = 0 := by rw [hsw, hcc, neg_zero]
@@ -791,7 +791,7 @@ theorem second_difference (h2K : (2 : K) ≠ 0) {e₁ e₂ : Fin 2 ⊕ Fin 2 →
     apply spLin_injective
     refine Units.ext (LinearMap.ext fun z => ?_)
     change spEnd (X t * u * X (-t) * (X (-t) * u * X t) * u⁻¹ * u⁻¹) z = spEnd _ z
-    simp only [spEnd_mul, Module.End.mul_apply]
+    simp only [spEnd_mul, mul_apply_eq_comp]
     have hw1 : spEnd u⁻¹ (spEnd u⁻¹ z) = z - (2 : K) • φ z := by
       rw [huinv, huinv, map_sub, hφφ]
       module
@@ -817,7 +817,7 @@ theorem pair_apply_eig (h2K : (2 : K) ≠ 0) (hi : i * i = -1) {e f w : Fin 2 �
   have hself : ∀ x : Fin 2 ⊕ Fin 2 → K, spForm 2 K x x = 0 := spForm_isAlt.self_eq_zero
   have hfe : spForm 2 K f e = 0 := by rw [hsw, hef, neg_zero]
   have hwe : spForm 2 K w e = 0 := form_eig_eq_zero h2K hi hw he
-  rw [spEnd_mul, Module.End.mul_apply, spEnd_spTransvection, spEnd_spTransvection, map_add, he,
+  rw [spEnd_mul, mul_apply_eq_comp, spEnd_spTransvection, spEnd_spTransvection, map_add, he,
     hf]
   simp only [map_add, map_smul, map_neg, LinearMap.add_apply, LinearMap.smul_apply,
     LinearMap.neg_apply, smul_eq_mul, hself, hef, hfe, hwe, neg_smul]
@@ -925,12 +925,12 @@ theorem cGen_eq_top_of_quat_one [Finite K] (h2K : (2 : K) ≠ 0) (h3 : Nat.card 
     (hbb : spEnd b * spEnd b = -1) (hc : spEnd a * spEnd b = -(spEnd b * spEnd a)) :
     cGen E = ⊤ := by
   have hAA : ∀ v, spEnd a (spEnd a v) = -v := fun v => by
-    rw [← Module.End.mul_apply, haa, LinearMap.neg_apply, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, haa, LinearMap.neg_apply, one_apply_eq_self]
   have hBB : ∀ v, spEnd b (spEnd b v) = -v := fun v => by
-    rw [← Module.End.mul_apply, hbb, LinearMap.neg_apply, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hbb, LinearMap.neg_apply, one_apply_eq_self]
   have hBA : ∀ v, spEnd b (spEnd a v) = -(spEnd a (spEnd b v)) := fun v => by
-    rw [← Module.End.mul_apply, show spEnd b * spEnd a = -(spEnd a * spEnd b) by rw [hc, neg_neg],
-      LinearMap.neg_apply, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, show spEnd b * spEnd a = -(spEnd a * spEnd b) by rw [hc, neg_neg],
+      LinearMap.neg_apply, mul_apply_eq_comp]
   obtain ⟨i, hi'⟩ := hK
   have hi : i * i = -1 := hi'.symm
   have hfq : ∀ {x : Fin 2 ⊕ Fin 2 → K}, x ≠ 0 → spEnd a x = i • x →

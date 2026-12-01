@@ -151,12 +151,12 @@ theorem eq_of_isComponent_of_alt6 (hcent : OddKernelCentralization) (hcat : Cata
       ψ p c₀ = e₀.symm (sixHom p.1) := by
     intro p
     simp [ψ, f₀, f₁, MonoidHom.noncommCoprod_apply]
-    exact Pi.mulSingle_eq_of_ne hc _
+    exact fun h => absurd h hc
   have hev₁ : ∀ p : Multiplicative (Fin 2 → ZMod 3) × Multiplicative (Fin 2 → ZMod 3),
       ψ p c₁ = e₁.symm (sixHom p.2) := by
     intro p
     simp [ψ, f₀, f₁, MonoidHom.noncommCoprod_apply]
-    exact Pi.mulSingle_eq_of_ne hc.symm _
+    exact fun h => absurd h hc.symm
   have hψ : Function.Injective ψ := by
     intro p q hpq
     have h0 := congrFun hpq c₀

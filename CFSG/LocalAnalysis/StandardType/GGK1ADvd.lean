@@ -124,7 +124,7 @@ theorem prime_dvd_card_statedProj_statedSL {E : Type} [Field E] [Finite E] {a p 
   exact (dvd_mul_of_dvd_right hdvd _).trans (hcard ▸ hdiv)
 
 private noncomputable def blockSUToProj (E : Type) [Field E] [Finite E] (f a : ℕ)
-    [Fact (Nat.Prime 2)] [CharP E 2] (hE : Nat.card E = (2 ^ f) ^ 2) (ha : 2 ≤ a) :
+    [CharP E 2] (hE : Nat.card E = (2 ^ f) ^ 2) (ha : 2 ≤ a) :
     Su E 2 f 2 →* StatedProj (StatedSU a (2 ^ f) E) :=
   (QuotientGroup.mk' ((StatedScalars (Fin a) E).subgroupOf (StatedSU a (2 ^ f) E))).comp
     ((MulEquiv.subgroupCongr
@@ -132,7 +132,7 @@ private noncomputable def blockSUToProj (E : Type) [Field E] [Finite E] (f a : �
       (blockEmb E 2 f a 2 0 (by omega)))
 
 private lemma blockSUToProj_injective (E : Type) [Field E] [Finite E] (f a : ℕ)
-    [Fact (Nat.Prime 2)] [CharP E 2] (hE : Nat.card E = (2 ^ f) ^ 2) (ha : 2 ≤ a) :
+    [CharP E 2] (hE : Nat.card E = (2 ^ f) ^ 2) (ha : 2 ≤ a) :
     Function.Injective (blockSUToProj E f a hE ha) := by
   refine (injective_iff_map_eq_one (blockSUToProj E f a hE ha)).mpr ?_
   intro X hX
@@ -180,7 +180,7 @@ private lemma blockSUToProj_injective (E : Type) [Field E] [Finite E] (f a : ℕ
   simp
 
 theorem prime_dvd_card_statedProj_statedSU {E : Type} [Field E] [Finite E]
-    {f a p : ℕ} [Fact (Nat.Prime 2)] [CharP E 2]
+    {f a p : ℕ} [CharP E 2]
     (_hp : p.Prime) (_hp2 : p ≠ 2) (ha : 2 ≤ a)
     (hE : Nat.card E = (2 ^ f) ^ 2) (hdvd : p ∣ (2 ^ f) ^ 2 - 1) :
     p ∣ Nat.card (StatedProj (StatedSU a (2 ^ f) E)) := by
@@ -301,7 +301,7 @@ private lemma dvd_card_quotient_center_of_heldSL
   exact hdiv
 
 private lemma dvd_card_quotient_center_heldSU_two
-    {E : Type} [Field E] [Finite E] {nf dd p : ℕ} [Fact (Nat.Prime 2)] [CharP E 2]
+    {E : Type} [Field E] [Finite E] {nf dd p : ℕ} [CharP E 2]
     (τ' : E ≃+* E) (hτ' : ∀ x, τ' (τ' x) = x)
     (hp : p.Prime) (hp2 : p ≠ 2)
     (hEcard2 : Nat.card E = (2 ^ (nf * dd)) ^ 2)
@@ -326,7 +326,7 @@ private lemma dvd_card_quotient_center_heldSU_two
   rwa [Nat.card_congr e2.toEquiv]
 
 private lemma dvd_card_quotient_center_heldSU_ge_three
-    {E : Type} [Field E] [Finite E] {nf dd a p : ℕ} [Fact (Nat.Prime 2)] [CharP E 2]
+    {E : Type} [Field E] [Finite E] {nf dd a p : ℕ} [CharP E 2]
     (τ' : E ≃+* E) (hτ' : ∀ x, τ' (τ' x) = x)
     (hp : p.Prime) (hp2 : p ≠ 2) (ha3 : 3 ≤ a)
     (hEcard2 : Nat.card E = (2 ^ (nf * dd)) ^ 2)
@@ -343,7 +343,7 @@ private lemma dvd_card_quotient_center_heldSU_ge_three
 
 private lemma false_of_solvable_heldSU_three_two
     {J : Type} [Group J] (hsimple : IsSimpleGroup (J ⧸ Subgroup.center J))
-    {E : Type} [Field E] [Finite E] [Fact (Nat.Prime 2)] [CharP E 2]
+    {E : Type} [Field E] [Finite E] [CharP E 2]
     (τ' : E ≃+* E) (hτ' : ∀ x, τ' (τ' x) = x)
     (hτ'2 : ∀ x, τ' x = x ^ 2) (hE4 : Nat.card E = 4)
     (hquot : Nonempty (J ⧸ Subgroup.center J ≃*
@@ -360,7 +360,7 @@ private lemma false_of_solvable_heldSU_three_two
     (J := J) hsol
 
 private lemma dvd_card_quotient_center_of_heldSU
-    {E : Type} [Field E] [Finite E] {nf dd a p : ℕ} [Fact (Nat.Prime 2)]
+    {E : Type} [Field E] [Finite E] {nf dd a p : ℕ}
     (τ' : E ≃+* E) (hτ' : ∀ x, τ' (τ' x) = x)
     (hp : p.Prime) (hp2 : p ≠ 2) (ha : 2 ≤ a)
     (hEcard2 : Nat.card E = (2 ^ (nf * dd)) ^ 2)
@@ -390,7 +390,7 @@ private lemma dvd_card_quotient_center_of_heldSU
     · exact dvd_card_quotient_center_heldSU_ge_three τ' hτ' hp hp2 ha3 hEcard2 hτ'm hdvdE' h32
 
 private lemma dvd_card_quotient_center_of_heldSU_alt
-    {E : Type} [Field E] [Finite E] {nf dd a p : ℕ} [Fact (Nat.Prime 2)]
+    {E : Type} [Field E] [Finite E] {nf dd a p : ℕ}
     (τ' : E ≃+* E) (hτ' : ∀ x, τ' (τ' x) = x)
     (hp : p.Prime) (hp2 : p ≠ 2) (ha : 2 ≤ a)
     (hEcard : Nat.card E = ((2 ^ nf) ^ dd) ^ 2)
@@ -448,7 +448,7 @@ private lemma dvd_card_quotient_center_of_heldSL_unitary_alt
   exact hdiv
 
 private lemma unitary_component_setup {p nf N : ℕ} {K : Type} [Field K] [Finite K]
-    [Fact (Nat.Prime 2)] [CharP K 2]
+    [CharP K 2]
     (hp : p.Prime) (hp2 : p ≠ 2)
     (τ : K ≃+* K) (hτ : ∀ x, τ (τ x) = x) (hτQ : ∀ x, τ x = x ^ (2 ^ nf))
     {xhat : ↥(LargeEvenSUGroup (Fin N) K (2 ^ nf))} (hxp : xhat ^ p = 1)

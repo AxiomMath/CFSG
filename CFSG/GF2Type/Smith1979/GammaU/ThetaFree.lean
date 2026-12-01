@@ -28,7 +28,7 @@ theorem thetaU_mem_p2 : thetaU ∈ p2 i := by
 
 theorem theta_comm : ∀ u ∈ p2 i, u * thetaU = thetaU * u := fun u hu =>
   LinearEquiv.ext fun v => by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, thetaU_apply, thetaU_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, thetaU_apply, thetaU_apply,
       (sylow_facts hi).theta_comm u hu v]
 
 end

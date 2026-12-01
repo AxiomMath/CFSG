@@ -208,7 +208,7 @@ private theorem ggQ2nd_finrank_le_card_add_one {p : ℕ} [Fact p.Prime] (D : GGQ
       rw [GGQ2WDatum.simpleRefl, Module.reflection_apply, hv0 i, zero_smul, sub_zero]
     · rfl
     · intro g h _ _ hg hh
-      rw [LinearEquiv.mul_apply, hh, hg]
+      rw [mul_apply_eq_comp, hh, hg]
     · intro g _ hg
       have h1 : g.symm (g v) = v := g.symm_apply_apply v
       rw [hg] at h1
@@ -375,7 +375,7 @@ theorem ggQ2_gammaNbr_of_datumPM (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInpu
        N.model (Additive.ofMul (⟨y, hyBs⟩ : ↥Bs))} := by
     intro v hv
     have hTv : (T * w * T⁻¹) (T v) = T (w v) := by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp]
       congr 2
       exact T.symm_apply_apply v
     change (T * w * T⁻¹) (T v) ∈ _
@@ -401,7 +401,7 @@ theorem ggQ2_gammaNbr_of_datumPM (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInpu
       have heq : N.model (Additive.ofMul ((ψ * φ) b)) =
           (T * w * T⁻¹) (ggLin (p := 3) N.model φ (N.model (Additive.ofMul b))) := by
         rw [← ggLin_apply_ofMul (p := 3) N.model (ψ * φ) b, map_mul,
-          LinearEquiv.mul_apply, hψw]
+          mul_apply_eq_comp, hψw]
       rw [heq]
       exact hstab _ hbspan
     rw [hnb.2.1]

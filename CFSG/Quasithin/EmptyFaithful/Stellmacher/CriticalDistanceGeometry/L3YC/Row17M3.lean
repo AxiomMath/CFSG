@@ -82,7 +82,7 @@ theorem isSylowTwoOf_P0_M3 (hP0M : P0 ≤ M3) : IsSylowTwoOf P0 M3 := by
 
 local notation "eM3" => E16.eNHom hv0 M3_le_eNorm
 
-theorem m3_structure [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] {B : Subgroup J} (hperf : ⁅B, B⁆ = B)
+theorem m3_structure {B : Subgroup J} (hperf : ⁅B, B⁆ = B)
     (hN : P0 ≤ Subgroup.normalizer (B : Set J)) (hBM : B ⊔ P0 ≤ M3)
     (hq : IsPSL 3 2 1 (↥B ⧸ CFSG.pCore 2 ↥B)) :
     B = KL ∧ (CFSG.pCore 2 ↥B).map B.subtype = Qg ∧ Nat.card (CFSG.pCore 2 ↥B) = 2 ^ 15 := by

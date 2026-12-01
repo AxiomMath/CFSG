@@ -20,7 +20,7 @@ theorem psu_det_eq_one_of_commutator_eq_top {K V : Type*} [Field K] [AddCommGrou
     (ι : Q →* LinearMap.GeneralLinearGroup K V) (x : Q) :
     LinearMap.det ((ι x : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) = 1 := by
   let δ : Q →* Kˣ := (Units.map (LinearMap.det : (V →ₗ[K] V) →* K)).comp ι
-  have h1 : commutator Q ≤ δ.ker := Abelianization.commutator_subset_ker δ
+  have h1 : commutator Q ≤ δ.ker := Group.Abelianization.commutator_le_ker δ
   rw [hQ] at h1
   have hx : x ∈ δ.ker := h1 (Subgroup.mem_top x)
   rw [MonoidHom.mem_ker] at hx

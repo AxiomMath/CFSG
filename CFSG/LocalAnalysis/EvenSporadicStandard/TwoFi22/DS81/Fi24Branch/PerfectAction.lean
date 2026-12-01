@@ -96,7 +96,7 @@ theorem perfect_centralizes_of_centralizes_commutators {Yb W : Subgroup B} (hY :
               * ((b : B) * w * (b : B)⁻¹ * w⁻¹) := hW' }
   have htop : (⊤ : Subgroup ↥Yb) ≤ f.ker := by
     rw [← Group.IsPerfect.commutator_eq_top (G := ↥Yb)]
-    exact Abelianization.commutator_subset_ker f
+    exact Group.Abelianization.commutator_le_ker f
   have hker : f.ker = ⊤ := eq_top_iff.mpr htop
   have hf1 : f ⟨y, hy⟩ = 1 := by
     have : ⟨y, hy⟩ ∈ f.ker := by rw [hker]; trivial
@@ -208,8 +208,10 @@ theorem not_centralizes_of_lattice {Yb Rb Ob Vb : Subgroup B} (hOR : Ob ≤ Rb)
     have h := Subgroup.card_subtype Ob (Vb.subgroupOf Ob)
     rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hVO, hVcard] at h
     simpa using h.symm
-  obtain ⟨K, hKcard, hVK⟩ := Sylow.exists_subgroup_card_pow_prime_le (G := ↥Ob) 2
-    (n := 1) (m := 5) hdvd (Vb.subgroupOf Ob) hVsub_card (by norm_num)
+  obtain ⟨K, hKcard, hVK⟩ :=
+    Sylow.exists_subgroup_card_pow_prime_le_le (G := ↥Ob) Nat.prime_two
+      (n := 5) (H := Vb.subgroupOf Ob) (L := ⊤) (by rw [hVsub_card]; norm_num)
+      (by rw [Subgroup.card_top]; exact hdvd) le_top
   let U : Subgroup B := K.map Ob.subtype
   have hUcard : Nat.card ↥U = 2 ^ 5 := by
     dsimp [U]
@@ -220,7 +222,7 @@ theorem not_centralizes_of_lattice {Yb Rb Ob Vb : Subgroup B} (hOR : Ob ≤ Rb)
     intro v hv
     dsimp [U]
     exact Subgroup.mem_map_of_mem (K := K) Ob.subtype
-      (hVK (show (⟨v, hVO hv⟩ : ↥Ob) ∈ Vb.subgroupOf Ob from by
+      (hVK.1 (show (⟨v, hVO hv⟩ : ↥Ob) ∈ Vb.subgroupOf Ob from by
         rw [Subgroup.mem_subgroupOf]; exact hv))
   have hUn : ∀ y ∈ Yb, ∀ u ∈ U, y * u * y⁻¹ ∈ U := by
     intro y hy u hu

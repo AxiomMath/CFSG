@@ -28,7 +28,7 @@ variable {A : Type*} [Group A]
       group
     change ⁅a * b, α⁆ ∈ N
     rw [e]
-    exact N.mul_mem (Subgroup.Normal.conj_mem ‹N.Normal› _ hb a) ha
+    exact N.mul_mem (‹N.Normal›.conj_mem _ hb a) ha
   one_mem' := by
     change ⁅(1 : A), α⁆ ∈ N
     simp
@@ -38,7 +38,7 @@ variable {A : Type*} [Group A]
       group
     change ⁅a⁻¹, α⁆ ∈ N
     rw [e]
-    have := Subgroup.Normal.conj_mem ‹N.Normal› _ (N.inv_mem ha) a⁻¹
+    have := ‹N.Normal›.conj_mem _ (N.inv_mem ha) a⁻¹
     simpa using this
 
 end CommSubgroup
@@ -50,7 +50,7 @@ variable {A : Type*} [Group A] {X : Type*} [MulAction A X]
 theorem smul_orbit_of_normal {N : Subgroup A} [N.Normal] {F : X} (hN : ∀ n ∈ N, n • F = F)
     {n : A} (hn : n ∈ N) (a : A) : n • (a • F) = a • F := by
   have h1 : (a⁻¹ * n * a) • F = F := hN _ (by
-    simpa using Subgroup.Normal.conj_mem ‹N.Normal› n hn a⁻¹)
+    simpa using ‹N.Normal›.conj_mem n hn a⁻¹)
   calc n • (a • F) = a • ((a⁻¹ * n * a) • F) := by
         rw [smul_smul, smul_smul]
         simp [mul_assoc]
@@ -134,7 +134,7 @@ theorem commutator_mem_of_three_point_orbit (N : Subgroup A) [N.Normal] {F y z :
       simp only [commutatorElement_def]
       group
     rw [e] at h3
-    have h4 := Subgroup.Normal.conj_mem ‹N.Normal› _ h3 a
+    have h4 := ‹N.Normal›.conj_mem _ h3 a
     have e2 : a * (a⁻¹ * ⁅γ, α⁆ * a) * a⁻¹ = ⁅γ, α⁆ := by group
     rwa [e2] at h4
   set S := commModSubgroup N α with hS
@@ -236,7 +236,7 @@ theorem commutator_mem_of_relIndex_le_two [Finite A] (N D : Subgroup A) [N.Norma
   have hmem : ∀ x : A, ∀ hx : x ∈ D, ((QuotientGroup.mk ⟨x, hx⟩ : D ⧸ N') = 1 ↔ x ∈ N) := by
     intro x hx
     rw [QuotientGroup.eq_one_iff, hN', Subgroup.mem_subgroupOf]
-  have hconj : ∀ x ∈ N, e * x * e⁻¹ ∈ N := fun x hx => Subgroup.Normal.conj_mem ‹N.Normal› x hx e
+  have hconj : ∀ x ∈ N, e * x * e⁻¹ ∈ N := fun x hx => ‹N.Normal›.conj_mem x hx e
   by_cases hx : (QuotientGroup.mk ⟨d, hd⟩ : D ⧸ N') = 1
   · have hdN : d ∈ N := (hmem d hd).1 hx
     have h1 : e * d * e⁻¹ * d⁻¹ ∈ N := N.mul_mem (hconj d hdN) (N.inv_mem hdN)
@@ -246,7 +246,7 @@ theorem commutator_mem_of_relIndex_le_two [Finite A] (N D : Subgroup A) [N.Norma
       apply hx
       rw [hmem _ hed] at h
       rw [hmem d hd]
-      have := Subgroup.Normal.conj_mem ‹N.Normal› _ h e⁻¹
+      have := ‹N.Normal›.conj_mem _ h e⁻¹
       simpa [mul_assoc] using this
     have hxx : (QuotientGroup.mk ⟨e * d * e⁻¹, hed⟩ : D ⧸ N') = QuotientGroup.mk ⟨d, hd⟩ := by
       by_contra hne
@@ -260,7 +260,7 @@ theorem commutator_mem_of_relIndex_le_two [Finite A] (N D : Subgroup A) [N.Norma
     have h5 := (QuotientGroup.eq.1 hxx.symm)
     rw [hN', Subgroup.mem_subgroupOf] at h5
     have h6 : d⁻¹ * (e * d * e⁻¹) ∈ N := by simpa using h5
-    have h7 := Subgroup.Normal.conj_mem ‹N.Normal› _ h6 d
+    have h7 := ‹N.Normal›.conj_mem _ h6 d
     have e1 : d * (d⁻¹ * (e * d * e⁻¹)) * d⁻¹ = e * d * e⁻¹ * d⁻¹ := by group
     rw [e1] at h7
     exact h7

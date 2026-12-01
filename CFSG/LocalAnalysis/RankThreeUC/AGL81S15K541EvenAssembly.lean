@@ -44,7 +44,7 @@ theorem exists_nontriv_factor {Ls : Subgroup (X ⧸ gnC T)} {P P' : Subgroup X}
   obtain ⟨w, rfl⟩ := exists_elt hV (hP'V hx)
   have hw : w ∈ (subrepOf hV Ls P' hP').toSubmodule := hx
   have h1 := LinearMap.congr_fun (hall ⟨QuotientGroup.mk y, hy⟩) (Submodule.Quotient.mk ⟨w, hw⟩)
-  rw [factorRep_mk, Module.End.one_apply, Submodule.Quotient.eq] at h1
+  rw [factorRep_mk, one_apply_eq_self, Submodule.Quotient.eq] at h1
   have h3 : elt hV (gnRep hV (QuotientGroup.mk y) w - w) ∈ P := h1
   rw [elt_sub, elt_gnRep] at h3
   have e : ⁅elt hV w, y⁆ = (y * elt hV w * y⁻¹ * (elt hV w)⁻¹)⁻¹ := by

@@ -125,10 +125,8 @@ private lemma map_conjSLn_of_ringHom {K Ω : Type} [Field K] [Field Ω] (φ : K 
       CFSG.RankThree.Classical2.conjSLn (Matrix.GeneralLinearGroup.map φ M)
         ((Matrix.SpecialLinearGroup.map φ) X) := by
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, CFSG.RankThree.Classical2.coe_conjSLn,
-    CFSG.RankThree.Classical2.coe_conjSLn, Matrix.SpecialLinearGroup.map_apply_coe,
-    RingHom.mapMatrix_apply, RingHom.mapMatrix_apply, Matrix.map_mul, Matrix.map_mul,
-    ← Matrix.GeneralLinearGroup.map_inv]
+  simp only [CFSG.RankThree.Classical2.coe_conjSLn, Matrix.SpecialLinearGroup.map_apply_coe,
+    Matrix.map_mul]
   rfl
 
 private lemma conjSLn_eq_smul_of_forall_range_conj (hν : 3 ≤ ν)
@@ -512,7 +510,7 @@ theorem exists_conjSLn_of_mem_torus_split {τ : Tag} {L : Type} [Field L] [IsAlg
         apply Subtype.ext
         apply Subtype.ext
         exact hu_mul X Y }
-  have hle : commutator SL(ν, ↥K) ≤ Uc.ker := Abelianization.commutator_subset_ker Uc
+  have hle : commutator SL(ν, ↥K) ≤ Uc.ker := Group.Abelianization.commutator_le_ker Uc
   rw [hperf] at hle
   have hu_eq_one : ∀ X, u X = 1 := by
     intro X

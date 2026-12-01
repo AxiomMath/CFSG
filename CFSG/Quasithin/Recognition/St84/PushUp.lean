@@ -23,7 +23,7 @@ open CFSG.QuasithinUnique.Setup.Campbell CFSG.Quasithin.F53Push
 theorem odd_order_mem_of_normal_ne_bot_alt5 {N : Subgroup ↥(alternatingGroup (Fin 5))}
     (hN : N.Normal) (hne : N ≠ ⊥) {x : ↥(alternatingGroup (Fin 5))} (_hx : Odd (orderOf x)) :
     x ∈ N := by
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   rcases Subgroup.Normal.eq_bot_or_eq_top N with h | h
   · exact absurd h hne
   · rw [h]; exact Subgroup.mem_top x

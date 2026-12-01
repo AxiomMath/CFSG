@@ -82,7 +82,7 @@ theorem exists_centralizer_eq_sup_of_ON {X : Type} [Group X] (ψ : X ≃* GM) {u
       simp only [mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
       constructor
       · rintro ⟨x, hx, rfl⟩
-        rw [← map_mul, ← map_mul, hx]
+        exact hx.map ψ.toMonoidHom
       · intro hy
         refine ⟨ψ.symm y, ?_, by simp⟩
         apply ψ.injective

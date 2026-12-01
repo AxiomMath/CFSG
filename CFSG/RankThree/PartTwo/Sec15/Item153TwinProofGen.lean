@@ -62,15 +62,17 @@ theorem le_sup_of_data156
       rintro _ ⟨s, hs, rfl⟩
       have hs' := hS3d hs
       rw [Subgroup.mem_centralizer_singleton_iff] at hs' ⊢
-      rw [hz, ← map_mul, ← map_mul, hs']
+      rw [hz]
+      exact hs'.map ρ
   have hD'z : (D'.subgroupOf L).map ρ ≤ Subgroup.centralizer ({z} : Set (↥L ⧸ θ)) := by
     rintro _ ⟨y, hy, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have hyd : (y : G) * d = d * y :=
-      Subgroup.mem_centralizer_singleton_iff.mp (hD'd (Subgroup.mem_subgroupOf.mp hy))
-    rw [hz, ← map_mul, ← map_mul]
-    congr 1
-    exact Subtype.ext hyd
+    rw [hz]
+    refine Commute.map ?_ ρ
+    show (y : ↥L) * ⟨d, hdL⟩ = ⟨d, hdL⟩ * y
+    apply Subtype.ext
+    simpa using (Subgroup.mem_centralizer_singleton_iff.mp
+      (hD'd (Subgroup.mem_subgroupOf.mp hy))).eq
   obtain ⟨F₀, hF₀D, hF₀p, hF₀60, hF₀z⟩ := exists_sixty_of_cover hXq htype hJ
     (isPGroup_theta_of_j2 h hJ) hD'X hD'L hD'top hD'p hz1 hzc hD'z
   have htop := ks152J2Gen_holds (↥L ⧸ θ) hJ z hz1 hzc _ F₀ hQ2 hQ64 hF₀z hF₀p hF₀60

@@ -124,9 +124,9 @@ theorem glaPLayer_inf_centGL_ne_bot_toBilin' [Finite K] (hodd : Odd (Nat.card K)
       ring))
   have hB₀ : ∀ y y' : U₀, ((B₀ y y' : K₀) : K) =
       (c : K) * Matrix.toBilin' J ((y : U) : ι → K) ((y' : U) : ι → K) := fun y y' => rfl
-  have hG : isomU₀ U (Matrix.toBilin' J) U₀ = TauCeti.BilinForm.isometryGroup B₀ := by
+  have hG : isomU₀ U (Matrix.toBilin' J) U₀ = LinearMap.BilinForm.isometryGroup B₀ := by
     ext g
-    rw [mem_isomU₀, TauCeti.BilinForm.mem_isometryGroup_iff]
+    rw [mem_isomU₀, LinearMap.BilinForm.mem_isometryGroup_iff]
     refine ⟨fun h y y' => Subtype.ext ?_, fun h y y' => ?_⟩
     · rw [hB₀, hB₀, h]
     · have h1 := congrArg Subtype.val (h y y')

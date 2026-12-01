@@ -11,12 +11,12 @@ open Word
 open scoped commutatorElement
 
 theorem abel_gen_eq_one : ∀ i : Fin 5,
-    Abelianization.of (PresentedGroup.of i : Pres .O1a) = 1 := by
-  set f : Fin 5 → Abelianization (Pres .O1a) := fun i => Abelianization.of (PresentedGroup.of i)
+    Group.Abelianization.of (PresentedGroup.of i : Pres .O1a) = 1 := by
+  set f : Fin 5 → Group.Abelianization (Pres .O1a) := fun i => Group.Abelianization.of (PresentedGroup.of i)
   have hrel : ∀ x ∈ relVals .O1a (f 0) (f 1) (f 2) (f 3) (f 4), x = 1 := by
     rw [← forall_ev_rels_iff]
     intro w hw
-    have h1 := congrArg Abelianization.of (ev_of_mem hw)
+    have h1 := congrArg Group.Abelianization.of (ev_of_mem hw)
     rw [map_ev, map_one] at h1
     exact h1
   simp only [relVals, p1Vals, hVals, ctVals, extraVal, List.cons_append, List.nil_append,
@@ -54,7 +54,7 @@ theorem abel_gen_eq_one : ∀ i : Fin 5,
   · exact hs
   · exact hu
 
-theorem abel_eq_one (x : Pres .O1a) : Abelianization.of x = 1 := by
+theorem abel_eq_one (x : Pres .O1a) : Group.Abelianization.of x = 1 := by
   induction x using PresentedGroup.induction_on with
   | H z =>
     induction z using FreeGroup.induction_on with
@@ -66,7 +66,7 @@ theorem abel_eq_one (x : Pres .O1a) : Abelianization.of x = 1 := by
     | mul x y hx hy => rw [map_mul, map_mul, hx, hy, one_mul]
 
 theorem pres_perfect : commutator (Pres .O1a) = ⊤ := by
-  rw [← Abelianization.ker_of, eq_top_iff]
+  rw [← Group.Abelianization.ker_of, eq_top_iff]
   intro x _
   rw [MonoidHom.mem_ker]
   exact abel_eq_one x

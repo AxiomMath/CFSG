@@ -36,7 +36,7 @@ theorem isIntegral_trace_mul_of_commute [FiniteDimensional ℂ V] {E P : Module.
   have hcompl : IsCompl (LinearMap.range P) (LinearMap.ker P) :=
     LinearMap.IsIdempotentElem.isCompl hP
   have hcomm : ∀ v : V, E (P v) = P (E v) := fun v => by
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, hEP.eq]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, hEP.eq]
   have hPid : ∀ v ∈ LinearMap.range P, P v = v := by
     rintro v ⟨w, rfl⟩
     calc P (P w) = (P * P) w := rfl
@@ -46,18 +46,18 @@ theorem isIntegral_trace_mul_of_commute [FiniteDimensional ℂ V] {E P : Module.
     exact ⟨E w, (hcomm w).symm⟩
   have hEPW : ∀ v ∈ LinearMap.range P, (E * P) v ∈ LinearMap.range P := by
     intro v hv
-    rw [Module.End.mul_apply, hPid v hv]
+    rw [mul_apply_eq_comp, hPid v hv]
     exact hEW v hv
   have hEPK : ∀ v ∈ LinearMap.ker P, (E * P) v ∈ LinearMap.ker P := by
     intro v hv
-    rw [Module.End.mul_apply, LinearMap.mem_ker.1 hv, map_zero]
+    rw [mul_apply_eq_comp, LinearMap.mem_ker.1 hv, map_zero]
     exact Submodule.zero_mem _
   rw [trace_eq_add_of_isCompl hcompl (E * P) hEPW hEPK]
   have hzero : (E * P).restrict hEPK = 0 := by
     ext v
     simp [LinearMap.restrict_apply, LinearMap.mem_ker.1 v.2]
   have hrestr : (E * P).restrict hEPW = E.restrict hEW :=
-    restrict_congr hEPW hEW fun v hv => by rw [Module.End.mul_apply, hPid v hv]
+    restrict_congr hEPW hEW fun v hv => by rw [mul_apply_eq_comp, hPid v hv]
   rw [hzero, hrestr, map_zero, add_zero]
   refine isIntegral_trace_of_isOfFinOrder (isOfFinOrder_iff_pow_eq_one.2 ⟨m, hm, ?_⟩)
   rw [Module.End.pow_restrict m hEW]

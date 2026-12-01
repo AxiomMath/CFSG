@@ -427,7 +427,7 @@ theorem pmat_mul_apply (σ : Equiv.Perm (Fin 3)) (M : Matrix (Fin 3) (Fin 3) F) 
 omit [Fact p.Prime] [Finite F] [CharP F p] in
 theorem pmatT_mul_apply (σ : Equiv.Perm (Fin 3)) (M : Matrix (Fin 3) (Fin 3) F) (a b : Fin 3) :
     ((pmat σ : Matrix (Fin 3) (Fin 3) F)ᵀ * M) a b = M (σ a) b := by
-  simp [pmat, Matrix.mul_apply, Matrix.transpose_apply]
+  simp [pmat, Matrix.mul_apply]
 
 omit [Fact p.Prime] [Finite F] [CharP F p] in
 theorem pmatT_mul_pmat (σ : Equiv.Perm (Fin 3)) :

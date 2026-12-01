@@ -174,8 +174,9 @@ theorem comm_le_oddCore_of_isSylow2In (h62 : Sec6Gen.L6_2Gen) (hΩ : HypOmegaGen
       rwa [hord] at this
     have hval : padicValNat 2 (Nat.card ↥(K ⊓ J)) = 1 := by
       have h1 := (hΩ.omega4 K hK J hJ hKJ).1
-      have h2 : 1 ≤ padicValNat 2 (Nat.card ↥(K ⊓ J)) :=
-        one_le_padicValNat_of_dvd Nat.card_pos.ne' hdvd
+      have h2 : 1 ≤ padicValNat 2 (Nat.card ↥(K ⊓ J)) := by
+        rw [Nat.padicValNat_def]
+        exact one_le_multiplicity_of_dvd Nat.card_pos.ne' hdvd
       omega
     have hcomm := (hΩ.omega4 K hK J hJ hKJ).2 hval
     calc ⁅V, K⁆ ≤ ⁅J, K⁆ := Subgroup.commutator_mono hV.1 le_rfl

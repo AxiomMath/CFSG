@@ -89,7 +89,7 @@ theorem e6RestrictEnd_mul
     (hB : ∀ v ∈ e6GraphFixedModule K, B v ∈ e6GraphFixedModule K) :
     e6RestrictEnd K (A * B) = e6RestrictEnd K A * e6RestrictEnd K B := by
   refine LinearMap.ext fun w => ?_
-  simp only [e6RestrictEnd, LinearMap.comp_apply, Module.End.mul_apply]
+  simp only [e6RestrictEnd, LinearMap.comp_apply, mul_apply_eq_comp]
   rw [f4ToE6Module_e6ToF4Module (hB _ (f4ToE6Module_mem K w))]
 
 variable {K} in
@@ -97,7 +97,7 @@ theorem apply_mem_e6GraphFixedModule_of_commute {A : Module.End K (RootModule Ta
     (hA : e6DiagramEnd K * A = A * e6DiagramEnd K) {v : RootModule Tag.E6 K}
     (hv : v ∈ e6GraphFixedModule K) : A v ∈ e6GraphFixedModule K := by
   rw [mem_e6GraphFixedModule] at hv ⊢
-  rw [← Module.End.mul_apply, hA, Module.End.mul_apply, hv]
+  rw [← mul_apply_eq_comp, hA, mul_apply_eq_comp, hv]
 
 @[expose] def e6EndHom : ModGL TwistTag.E6.tag K →* Module.End K (RootModule Tag.E6 K) :=
   Units.coeHom _

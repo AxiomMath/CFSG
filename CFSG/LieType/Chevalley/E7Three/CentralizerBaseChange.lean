@@ -29,7 +29,7 @@ theorem baseChangeGL_comp_a5Frame (f : K →+* L) :
     rw [Matrix.SpecialLinearGroup.map_apply_coe, blockSL2, coe_blockSL, blockSL2, coe_blockSL,
       Matrix.SpecialLinearGroup.map_apply_coe]
     ext a b
-    simp only [RingHom.mapMatrix_apply, Matrix.map_apply,
+    simp only [Matrix.map_apply,
       CFSG.ClassicalInvolution.Phan.blockMat_apply]
     split_ifs with h
     · rfl

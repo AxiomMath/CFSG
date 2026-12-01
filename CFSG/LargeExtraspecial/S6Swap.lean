@@ -43,7 +43,7 @@ theorem exists_mem_apply_eq_one (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     have h1 : e (e' b - b) = (e' b - b) + β (e' b - b) (e b - b) • a :=
       spPointRadical_apply_of_orthogonal hab (hEU he) hd'
     have h2 : (e * e') b = e b + (e' b - b) + β (e' b - b) (e b - b) • a := by
-      rw [LinearEquiv.mul_apply, show e' b = b + (e' b - b) by abel, map_add, h1]
+      rw [mul_apply_eq_comp, show e' b = b + (e' b - b) by abel, map_add, h1]
       abel_nf
     have h3' := h0 _ (mul_mem he he')
     rw [h2] at h3'

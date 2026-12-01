@@ -129,7 +129,7 @@ theorem alphaNine_U43 :
       have hc' : e.symm c ∈ Subgroup.centralizer ({b} : Set (CFSG.Assembly.RankThreeEven.projSU 4 3 1)) := by
         rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
         apply e.injective
-        simpa using hc
+        simpa using hc.eq
       have := hall _ hc'
       show e (τ (e.symm c)) = c
       rw [this]

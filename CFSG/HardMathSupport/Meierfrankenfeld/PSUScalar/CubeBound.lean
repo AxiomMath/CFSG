@@ -23,7 +23,7 @@ theorem bMat_sub_one_mul_sub_one_of_card_le_one {n : ℕ} {τ : Type*} [Fintype 
   refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
   have hv := congrArg (bModelEquivOfCardLeOne (k := k) ε hε)
     (LinearMap.congr_fun hgh ((bModelEquivOfCardLeOne (k := k) ε hε).symm v))
-  simp only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply, map_sub,
+  simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self, map_sub,
     bModelEquivOfCardLeOne_bRep, LinearEquiv.apply_symm_apply, LinearMap.zero_apply,
     map_zero] at hv
   rw [Matrix.toLin'_apply, map_zero, LinearMap.zero_apply]

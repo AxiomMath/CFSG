@@ -99,7 +99,7 @@ private theorem ggQ2tnBig_sub_mem_coSpan {G : Type} [Group G] {Bs L : Subgroup G
   · intro v
     simp
   · intro a b _ _ ha hb v
-    rw [map_mul, LinearEquiv.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
     have h : ggLin (p := 3) M.model a (ggLin (p := 3) M.model b v) - v =
         (ggLin (p := 3) M.model a (ggLin (p := 3) M.model b v) -
           ggLin (p := 3) M.model b v) + (ggLin (p := 3) M.model b v - v) := by abel
@@ -186,7 +186,7 @@ theorem ggQ2_heartA_stab {G : Type} [Group G] [Finite G] {Bs X : Subgroup G} {u 
     exact M.coSpan.add_mem hhM h1
   have hcomp : ggLin (p := 3) M.model (ψ * w₀) (w₁⁻¹ h) =
       ggLin (p := 3) M.model ψ h := by
-    rw [map_mul, LinearEquiv.mul_apply, hw₁inv,
+    rw [map_mul, mul_apply_eq_comp, hw₁inv,
       show ggLin (p := 3) M.model w₀⁻¹ = (ggLin (p := 3) M.model w₀)⁻¹ from
         map_inv (ggLin (p := 3) M.model) w₀]
     change (ggLin (p := 3) M.model) ψ

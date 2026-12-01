@@ -180,7 +180,7 @@ theorem F4_native_long_and_short_A2_faithful_SL3_all_characteristics
     rw [f4A2Equiv_apply, f4A2Equiv_apply]
     have e' : (⟨baseChangeGL σ (g : ModGL Tag.F4 K), baseChangeGL_mem_subsystemGroup σ g.2⟩ :
         subsystemGroup Tag.F4 L {κ.i, κ.j}) = baseChangeQ σ {κ.i, κ.j} g := rfl
-    rw [e', e, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    rw [e', e, Matrix.SpecialLinearGroup.map_apply_coe]
   · have hconj := hr.conj hh ha hb
     obtain ⟨ha0, -, -⟩ := conj_xUnit_of_apply_single hh ha
     obtain ⟨hb0, -, -⟩ := conj_xUnit_of_apply_single hh hb

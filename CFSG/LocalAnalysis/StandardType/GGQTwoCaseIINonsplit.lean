@@ -93,7 +93,7 @@ private theorem ggQ2xCN_conj_reflection {V : Type} [AddCommGroup V] [Module (ZMo
         simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
         exact h)
   ext w
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, Module.reflection_apply (a.symm w) h,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, Module.reflection_apply (a.symm w) h,
     Module.reflection_apply w]
   simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, map_sub, map_smul,
     LinearEquiv.apply_symm_apply]
@@ -101,7 +101,7 @@ private theorem ggQ2xCN_conj_reflection {V : Type} [AddCommGroup V] [Module (ZMo
 private theorem ggQ2xCN_mul_refl_coroot (D : GGQ2Lin 3) (b : D.ι)
     (hab : D.cartan D.a b = -1) (hba : D.cartan b D.a = -1) :
     (D.simpleRefl b * D.simpleRefl D.a) (D.coroot b) = D.coroot D.a := by
-  rw [LinearEquiv.mul_apply, ggQ2xCN_simpleRefl_apply, ggQ2xCN_simpleRefl_apply,
+  rw [mul_apply_eq_comp, ggQ2xCN_simpleRefl_apply, ggQ2xCN_simpleRefl_apply,
     map_sub, map_smul]
   simp only [D.root_coroot_self, D.pairing, smul_eq_mul]
   rw [hab, hba]
@@ -113,7 +113,7 @@ private theorem ggQ2xCN_rootb_inv (D : GGQ2Lin 3) (b : D.ι)
   have hg : (D.simpleRefl b * D.simpleRefl D.a)⁻¹ =
       D.simpleRefl D.a * D.simpleRefl b := by
     rw [mul_inv_rev, ggQ2xCN_simpleRefl_symm, ggQ2xCN_simpleRefl_symm]
-  rw [hg, LinearEquiv.mul_apply, ggQ2xCN_simpleRefl_apply, ggQ2xCN_simpleRefl_apply]
+  rw [hg, mul_apply_eq_comp, ggQ2xCN_simpleRefl_apply, ggQ2xCN_simpleRefl_apply]
   simp only [map_sub, map_smul, D.root_coroot_self, D.pairing]
   rw [hab, hba]
   ring
@@ -173,11 +173,11 @@ private theorem ggQ2xCN_parab_stable (D : GGQ2Lin 3)
       · intro w hw
         obtain ⟨w1, hw1, h1⟩ := hPy.1 w hw
         obtain ⟨w2, hw2, h2⟩ := hPx.1 w1 hw1
-        exact ⟨w2, hw2, by rw [LinearEquiv.mul_apply, h1, h2]⟩
+        exact ⟨w2, hw2, by rw [mul_apply_eq_comp, h1, h2]⟩
       · intro w hw
         obtain ⟨w1, hw1, h1⟩ := hPx.2 w hw
         obtain ⟨w2, hw2, h2⟩ := hPy.2 w1 hw1
-        exact ⟨w2, hw2, by rw [mul_inv_rev, LinearEquiv.mul_apply, h1, h2]⟩
+        exact ⟨w2, hw2, by rw [mul_inv_rev, mul_apply_eq_comp, h1, h2]⟩
     · intro x hx hPx
       refine ⟨hPx.2, ?_⟩
       intro w hw
@@ -995,7 +995,7 @@ private theorem ggQ2xCN_nonsplit_of_data (D : GGQ2Lin 3) (hII : D.CaseII)
       rw [ggQ2xCN_simpleRefl_apply, hv k, zero_smul, sub_zero]
     · rfl
     · intro x y _ _ hx' hy'
-      rw [LinearEquiv.mul_apply, hy', hx']
+      rw [mul_apply_eq_comp, hy', hx']
     · intro x _ hx'
       apply x.injective
       rw [hx']

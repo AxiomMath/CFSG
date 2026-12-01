@@ -67,7 +67,7 @@ theorem centralizer_singleton_eq_comap (e : L ≃* M) (s : L) :
     MulEquiv.coe_toMonoidHom]
   constructor
   · intro h
-    rw [← map_mul, ← map_mul, h]
+    exact h.map e
   · intro h
     exact e.injective (by rw [map_mul, map_mul, h])
 

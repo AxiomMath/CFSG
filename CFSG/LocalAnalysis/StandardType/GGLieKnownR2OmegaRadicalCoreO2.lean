@@ -180,7 +180,7 @@ theorem siegelO2_le_orthSiegelCore {K V : Type} [Field K] [AddCommGroup V] [Modu
     intro y hy
     have hsy : spinAction Q s⁻¹ y ∈ Y := hSY s⁻¹ (S.inv_mem hs) y hy
     have hss : spinAction Q s (spinAction Q s⁻¹ y) = y := by
-      rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
       simp
     have key : polar Q y (spinAction Q s x) = polar Q (spinAction Q s⁻¹ y) x := by
       have h1 := polar_spinAction (Q := Q) s (spinAction Q s⁻¹ y) x
@@ -448,7 +448,7 @@ theorem orthSiegelCore_centralizer_levi_le_siegelRoot {K V : Type} [Field K] [Ad
       have h1 : orthSiegelLevi Q P P' (spinAction Q y w) =
           spinAction Q y (orthSiegelLevi Q P P' w) := by
         have := congrArg (fun f : V ≃ₗ[K] V => f w) hcomm_action
-        simpa only [LinearEquiv.mul_apply, hh] using this
+        simpa only [mul_apply_eq_comp, hh] using this
       rw [orthSiegelLevi_fixes_W hOrth hw] at h1
       have hw_decomp : spinAction Q y w = w + (spinAction Q y w - w) := by abel
       rw [hw_decomp, map_add, orthSiegelLevi_fixes_W hOrth hw] at h1

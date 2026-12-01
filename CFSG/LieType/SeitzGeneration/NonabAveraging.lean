@@ -73,7 +73,7 @@ theorem pow_apply_mem {S : Submodule F M} {A : Module.End F M} (hA : ∀ x ∈ S
     {x : M} (hx : x ∈ S) : (A ^ n) x ∈ S := by
   induction n with
   | zero => simpa using hx
-  | succ n ih => rw [pow_succ', Module.End.mul_apply]; exact hA _ ih
+  | succ n ih => rw [pow_succ', mul_apply_eq_comp]; exact hA _ ih
 
 theorem geom_sum_apply_mem {S : Submodule F M} {A : Module.End F M} (hA : ∀ x ∈ S, A x ∈ S)
     (n : ℕ) {x : M} (hx : x ∈ S) : (∑ i ∈ range n, A ^ i) x ∈ S := by
@@ -92,16 +92,16 @@ theorem exists_decomp_lines [Fact p.Prime] (hpF : (p : F) ≠ 0) {A B : Module.E
   refine ⟨fun j => (p : F)⁻¹ • ((∑ i ∈ range p, (A * B ^ j.val) ^ i) m),
     (p : F)⁻¹ • (NB m) - (p : F)⁻¹ • ((NA * NB) m), ?_, ?_, ?_, ?_⟩
   · intro j
-    rw [map_smul, ← Module.End.mul_apply, mul_geom_sum_pow_eq_self (hg j)]
+    rw [map_smul, ← mul_apply_eq_comp, mul_geom_sum_pow_eq_self (hg j)]
   · have h1 : B * NB = NB := mul_geom_sum_pow_eq_self hB
     have h2 : B * (NA * NB) = NA * NB := by
       have hc : Commute B NA := Commute.sum_right _ _ _ fun i _ => (hAB.symm.pow_right i)
       rw [← mul_assoc, hc.eq, mul_assoc, h1]
-    rw [map_sub, map_smul, map_smul, ← Module.End.mul_apply, h1, ← Module.End.mul_apply, h2]
+    rw [map_sub, map_smul, map_smul, ← mul_apply_eq_comp, h1, ← mul_apply_eq_comp, h2]
   · have hid := sum_lines_eq (p := p) hAB hB
     rw [← hNA, ← hNB] at hid
     have hm := congrArg (fun T : Module.End F M => T m) hid
-    simp only [LinearMap.add_apply, LinearMap.sum_apply, Module.End.natCast_apply] at hm
+    simp only [LinearMap.add_apply, LinearMap.sum_apply, natCast_apply_eq_smul] at hm
     have key : (∑ x : ZMod p, ∑ d ∈ range p, ((A * B ^ x.val) ^ d) m) + (NB m - (NA * NB) m) =
         (p : F) • m := by
       rw [Nat.cast_smul_eq_nsmul]
@@ -113,11 +113,11 @@ theorem exists_decomp_lines [Fact p.Prime] (hpF : (p : F) ≠ 0) {A B : Module.E
     rw [← Finset.smul_sum, ← smul_sub, ← smul_add, key, inv_smul_smul₀ hpF]
   · intro S hAS hBS hm
     refine ⟨fun j => S.smul_mem _ (geom_sum_apply_mem (fun x hx => ?_) p hm), ?_⟩
-    · rw [Module.End.mul_apply]
+    · rw [mul_apply_eq_comp]
       exact hAS _ (pow_apply_mem hBS _ hx)
     · have h1 : NB m ∈ S := geom_sum_apply_mem hBS p hm
       have h2 : (NA * NB) m ∈ S := by
-        rw [Module.End.mul_apply]
+        rw [mul_apply_eq_comp]
         exact geom_sum_apply_mem hAS p h1
       exact S.sub_mem (S.smul_mem _ h1) (S.smul_mem _ h2)
 

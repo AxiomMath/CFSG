@@ -177,10 +177,12 @@ theorem threeSideLR (hOdd : OddCenterLie) (hF : ∀ t, TagFixedFacts t)
     intro g hg hgo
     obtain ⟨hgJu, hgd⟩ := Subgroup.mem_inf.mp hg
     obtain ⟨hgJ, hgu⟩ := Subgroup.mem_inf.mp hgJu
-    have hgd' : g * d = d * g := Subgroup.mem_centralizer_singleton_iff.mp hgd
+    have hgd' : g * d = d * g := (Subgroup.mem_centralizer_singleton_iff.mp hgd).eq
     set gJ : ↥J := ⟨g, hgJ⟩ with hgJdef
     have hgC : π gJ ∈ Subgroup.centralizer ({π dJ} : Set (↥J ⧸ Subgroup.center ↥J)) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      show π gJ * π dJ = π dJ * π gJ
+      rw [← map_mul, ← map_mul]
       exact congrArg π (Subtype.ext hgd')
     have hgα : α (π gJ) = π gJ := hfixπ g hgJ hgu
     obtain ⟨k, hk⟩ := hgo

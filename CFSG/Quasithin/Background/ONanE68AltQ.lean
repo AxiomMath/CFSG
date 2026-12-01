@@ -52,7 +52,7 @@ theorem pCoreOf_eq_of_hom {K E : Subgroup G} (hs : IsSimpleGroup S) (hn : ¬ IsP
   refine le_antisymm ?_ (le_pCoreOf_of_normal hEK hEn hE2)
   calc pCoreOf 2 K = (CFSG.pCore 2 ↥K).map K.subtype := by
         unfold pCoreOf
-        try with_reducible rfl
+        with_reducible rfl
     _ ≤ (E.subgroupOf K).map K.subtype :=
         Subgroup.map_mono (by rw [← hker]; exact pCore_le_ker hs hn α hα)
     _ = E := Subgroup.map_subgroupOf_eq_of_le hEK

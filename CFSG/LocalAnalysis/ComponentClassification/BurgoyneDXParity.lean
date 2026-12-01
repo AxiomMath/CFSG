@@ -1,7 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneDXSpin
-public import TauCeti.LinearAlgebra.CliffordAlgebra.VolumeElement
+public import TauCeti.LinearAlgebra.CliffordAlgebra.VolumeElement.Basic
 
 public noncomputable section
 
@@ -298,9 +298,9 @@ theorem mul_self_eq_negOne8_iff (hp2 : p ≠ 2) (x : Sp8 F) (hx : spinM F (x * x
     intro v
     have hk : x * x ∈ (spinM F).ker := hx
     rcases (mem_ker_spinM_iff F _).1 hk with h | h
-    · rw [← LinearEquiv.mul_apply, ← map_mul, h, map_one]
+    · rw [← mul_apply_eq_comp, ← map_mul, h, map_one]
       rfl
-    · rw [← LinearEquiv.mul_apply, ← map_mul, h]
+    · rw [← mul_apply_eq_comp, ← map_mul, h]
       have hneg : negOne8 F ∈ (spinMatrix (quadPlus 4 F)).ker :=
         CFSG.LieType.Steinberg.CentralExt.SpinPlusClosed.negOne_mem_ker (by norm_num)
       have hm1 := congrArg

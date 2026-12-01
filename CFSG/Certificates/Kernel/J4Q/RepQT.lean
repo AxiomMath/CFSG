@@ -647,7 +647,7 @@ theorem foldl_sel {mats invs : Array (Array V2)}
 theorem bitB_eq (m j : Nat) : bitB m j = m.testBit j := by
   change Nat.beq ((m >>> j) &&& 1) 1 = _
   rw [Nat.testBit, Nat.and_one_is_mod]
-  rcases Nat.mod_two_eq_zero_or_one (m >>> j) with h | h <;> (simp [h]; try rfl)
+  rcases Nat.mod_two_eq_zero_or_one (m >>> j) with h | h <;> simp [h, Nat.beq]
 
 theorem enc_selRows {c rm one pad t0 t1 t2 t3 t4 t5 t6 : Nat}
     (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) (T : Nat → Array V2) (m : Nat) :

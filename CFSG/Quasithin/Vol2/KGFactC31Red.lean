@@ -119,11 +119,11 @@ theorem le_centralizer_of_le_centerOf [Finite A] (hR : IsPGroup 2 R)
 theorem subsingleton_of_perfect_solvable {Q : Type*} [Group Q] (hp : commutator Q = ⊤)
     (hs : Group.IsSolvable Q) : Subsingleton Q := by
   obtain ⟨n, hn⟩ := hs.solvable
-  have h : ∀ k, derivedSeries Q k = ⊤ := by
+  have h : ∀ k, Subgroup.derivedSeries Q k = ⊤ := by
     intro k
     induction k with
     | zero => rfl
-    | succ k ih => rw [derivedSeries_succ, ih, ← commutator_def, hp]
+    | succ k ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hp]
   rw [h n] at hn
   exact ⟨fun a b => by
     have ha : a ∈ (⊥ : Subgroup Q) := hn ▸ Subgroup.mem_top a

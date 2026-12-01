@@ -128,7 +128,7 @@ private theorem k891ybarqs_Y_ne_top {G : Type} [Group G] [Finite G] (D : Data G)
 private theorem k891ybarqs_perfectResidual_map_equiv {X Y : Type} [Group X] [Group Y]
     (e : X ≃* Y) : (CFSG.perfectResidual X).map e.toMonoidHom = CFSG.perfectResidual Y := by
   rw [CFSG.perfectResidual, CFSG.perfectResidual, Subgroup.map_iInf _ e.injective]
-  exact iInf_congr fun n => map_derivedSeries_eq e.surjective n
+  exact iInf_congr fun n => Subgroup.map_derivedSeries_eq e.surjective n
 
 private theorem k891ybarqs_derInf8_map_subtype {G : Type} [Group G] [Finite G]
     (H : Subgroup G) (P : Subgroup ↥H) :
@@ -150,11 +150,11 @@ private theorem k891ybarqs_derInf8_map_subtype {G : Type} [Group G] [Finite G]
     _ = (DerInf8 P).map H.subtype := rfl
 
 private theorem k891ybarqs_derivedSeries_eq_top {X : Type} [Group X] (hX : Group.IsPerfect X)
-    (n : ℕ) : derivedSeries X n = ⊤ := by
+    (n : ℕ) : Subgroup.derivedSeries X n = ⊤ := by
   induction n with
-  | zero => exact derivedSeries_zero X
+  | zero => exact Subgroup.derivedSeries_zero X
   | succ n ih =>
-      rw [derivedSeries_succ, ih]
+      rw [Subgroup.derivedSeries_succ, ih]
       exact hX.commutator_eq_top
 
 private theorem k891ybarqs_Y_map_mk_eq {G : Type} [Group G] [Finite G] (L S : Subgroup G)
@@ -183,7 +183,7 @@ private theorem k891ybarqs_Y_map_mk_eq {G : Type} [Group G] [Finite G] (L S : Su
     rfl
   have hperf : (CFSG.perfectResidual ↥P).map g = ⊤ := by
     obtain ⟨N, hN, -⟩ := CFSG.exists_perfectResidual_eq_derivedSeries (G := ↥P)
-    rw [hN, map_derivedSeries_eq hg N]
+    rw [hN, Subgroup.map_derivedSeries_eq hg N]
     exact k891ybarqs_derivedSeries_eq_top ⟨hYs.1⟩ N
   calc ((R891Y H Z Ys).subgroupOf H).map (QuotientGroup.mk' Ker)
       = (DerInf8 P).map (QuotientGroup.mk' Ker) := by rw [hY1, hsub]

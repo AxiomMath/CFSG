@@ -117,7 +117,7 @@ theorem pairLayer_conj_le {y : G} (D : LayerData y S) {a b c d : Fin 4} {z0 : �
     have hgyC : Commute g y := hgy
     have h1C : Commute a' y := h1
     have := (Commute.mul_left hgyC h1C).mul_left hgyC.inv_left
-    simpa [MulAut.conj_apply] using this.eq
+    simpa [MulAut.conj_apply] using this
   have hrange := D.le_range_ι hA'perf hA'y
   set P : Subgroup ↥S := A'.comap D.ι with hP
   have hmapP : P.map D.ι = A' := by
@@ -342,11 +342,11 @@ theorem layerPair_isPCompIn (ops : BlockOps F S) (hpf : PairFacts ops)
   have hBV : (ops.blk a b).map D.ι ≤ centralizer ({y} : Set G) ⊓ centralizer ({D.ι z0} : Set G) := by
     rintro _ ⟨s, hs, rfl⟩
     refine Subgroup.mem_inf.2 ⟨D.ι_mem_cent s, ?_⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hcomm s hs z0 hz0]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hcomm s hs z0 hz0]
   have hJV : (ops.blk c d).map D.ι ≤ centralizer ({y} : Set G) ⊓ centralizer ({D.ι z0} : Set G) := by
     rintro _ ⟨s, hs, rfl⟩
     refine Subgroup.mem_inf.2 ⟨D.ι_mem_cent s, ?_⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hcent s hs]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hcent s hs]
   have hnorm := layerPair_normal ops hpf hblkq D hab hac had hbc hbd hcd hz0 hz0sq hz01 hcent
   refine ⟨isPCompIn_of_normal_block hBV (fun g hg u hu => ?_) hBq,
     isPCompIn_of_normal_block hJV (fun g hg u hu => ?_) hJq⟩

@@ -1979,7 +1979,7 @@ theorem exists_basis_succ_eq_of_isInternal {k V : Type*} [Field k] [AddCommGroup
     induction n with
     | zero => simpa using hv₀
     | succ n ih =>
-      rw [pow_succ', LinearEquiv.mul_apply, Nat.cast_succ, ← hLb]
+      rw [pow_succ', mul_apply_eq_comp, Nat.cast_succ, ← hLb]
       exact ⟨_, ih, rfl⟩
   set w : ZMod q → V := fun i => (b ^ i.val) v₀ with hw
   have hwmem : ∀ i, w i ∈ L i := fun i => by
@@ -1997,7 +1997,7 @@ theorem exists_basis_succ_eq_of_isInternal {k V : Type*} [Field k] [AddCommGroup
     fun i => by rw [Module.Basis.mk_apply]; exact hwmem i⟩
   rw [Module.Basis.mk_apply, Module.Basis.mk_apply, hw]
   simp only
-  rw [← LinearEquiv.mul_apply, ← pow_succ', pow_eq_pow_mod (i + 1).val hbq,
+  rw [← mul_apply_eq_comp, ← pow_succ', pow_eq_pow_mod (i + 1).val hbq,
     pow_eq_pow_mod (i.val + 1) hbq, ZMod.val_add, ZMod.val_one_eq_one_mod, Nat.mod_mod,
     Nat.add_mod i.val, Nat.mod_mod, ← Nat.add_mod]
 

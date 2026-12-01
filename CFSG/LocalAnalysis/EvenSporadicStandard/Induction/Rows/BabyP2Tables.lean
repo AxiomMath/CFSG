@@ -71,7 +71,7 @@ theorem ovg_orderOf_babyOrbit {r s : B} {k : Fin 4} (hs : BabyOrbit k r s) :
   · exact hs
   · exact hs.1
 
-theorem babyOvergroups_of_tables [Finite B] (hT3 : BabyTableIII) (hT4 : BabyTableIV)
+theorem babyOvergroups_of_tables (hT3 : BabyTableIII) (hT4 : BabyTableIV)
     (hsimple : IsSimpleGroup B) {r : B} (hr2 : orderOf r = 2) {K X : Subgroup B} (hKX : K ≤ X)
     (hKr : K ≤ centralizer ({r} : Set B)) (hK : Nat.card K = 2 * ordTwistedE6 2) :
     X ≤ centralizer ({r} : Set B) ∨ X = ⊤ := by

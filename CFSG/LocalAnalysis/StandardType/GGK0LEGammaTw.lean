@@ -85,7 +85,7 @@ theorem langGamma_conj_eq_map_twistedE6RootGroup
   have : IsAlgClosure K L := ⟨inferInstance, ⟨fun x => by
     obtain ⟨k, hk, hx⟩ := hAlg x
     refine ⟨Polynomial.X ^ (S.D.q ^ k) - Polynomial.X,
-      FiniteField.X_pow_card_sub_X_ne_zero _ (Nat.one_lt_pow hk.ne' hq1), ?_⟩
+      Polynomial.X_pow_sub_X_ne_zero (Nat.one_lt_pow hk.ne' hq1), ?_⟩
     simp [hx]⟩⟩
   have hFr' : ∀ c, Fr c = c ^ (r ^ e) := fun c => by rw [hFr, hq]
   have hΓ := Γ_eq_map_twistedE6RootGroup hr he hKcard hσ hFr' S.D hΦ

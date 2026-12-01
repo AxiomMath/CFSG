@@ -85,7 +85,7 @@ theorem hermitianCongruence_mul (A B : GL (Fin 2) (extension delta)) :
   apply LinearEquiv.ext
   intro X
   apply Subtype.ext
-  simp only [LinearEquiv.mul_apply, hermitianCongruence_val, Units.val_mul,
+  simp only [mul_apply_eq_comp, hermitianCongruence_val, Units.val_mul,
     Matrix.conjTranspose_mul, Matrix.mul_assoc]
 
 theorem hermitianCongruence_form (h2 : (2 : K) ≠ 0)

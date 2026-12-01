@@ -168,7 +168,7 @@ theorem r1e_count_abstract {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     rw [mem_eigenspace_neg_one_iff'] at hv ⊢
     have hc : B (A v) = A (B v) := by
       have h := LinearMap.congr_fun hAB v
-      rw [Module.End.mul_apply, Module.End.mul_apply] at h
+      rw [mul_apply_eq_comp, mul_apply_eq_comp] at h
       exact h.symm
     rw [hc, hv, map_neg]
   have hsplit := finrank_split h2 hA (Module.End.eigenspace B (-1 : K)) hWA
@@ -179,7 +179,7 @@ theorem r1e_count_abstract {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     intro v hv
     obtain ⟨hvB, hvA⟩ := hv
     rw [SetLike.mem_coe, mem_eigenspace_neg_one_iff'] at hvB hvA
-    rw [mem_eigenspace_one_iff', Module.End.mul_apply, hvB, map_neg, hvA, neg_neg]
+    rw [mem_eigenspace_one_iff', mul_apply_eq_comp, hvB, map_neg, hvA, neg_neg]
   have hminus : Module.finrank K ↥(Module.End.eigenspace B (-1 : K) ⊓
       Module.End.eigenspace A (-1 : K)) ≤ 2 :=
     le_trans (Submodule.finrank_mono hsub) hAB1

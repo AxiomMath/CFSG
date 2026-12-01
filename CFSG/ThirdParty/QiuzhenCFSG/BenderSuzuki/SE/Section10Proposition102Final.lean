@@ -27,6 +27,13 @@ open scoped Pointwise
 
 universe u
 
+/-- `CFSG.derivedSubgroup` is an abbrev for the deprecated `derivedSeries G 1`, whose head no longer
+matches Mathlib's `Subgroup.derivedSeries` instances; record the characteristic (hence normal) instance
+locally. Public so it is usable in public theorem statements. -/
+public local instance instDerivedSubgroupCharacteristic_bs102final (G : Type u) [Group G] :
+    (derivedSubgroup G).Characteristic :=
+  Subgroup.derivedSeries_characteristic G 1
+
 public structure Proposition102Conclusion
     {X : Type u} [Group X] [Finite X]
     (M W D E : Subgroup X) (t : X)

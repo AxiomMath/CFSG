@@ -102,7 +102,7 @@ theorem largeEvenLabelAll_E7_two_torW :
   simpa [hE, hM] using h
 
 theorem exists_ggQ2LDatum_of_twA6Label
-    [Fact (Nat.Prime 3)] (hRig : GGLabelRigidInput) {G : Type} [Group G] [Finite G]
+    (hRig : GGLabelRigidInput) {G : Type} [Group G] [Finite G]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} (hcfg : GGConfig 3 B Bs x L D J)
     {X : Subgroup G} {u : G} (hu1 : u ≠ 1)
     (hBX : Bs ⊓ Subgroup.centralizer (X : Set G) = Subgroup.zpowers u)

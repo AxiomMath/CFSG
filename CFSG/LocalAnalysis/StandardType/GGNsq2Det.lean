@@ -48,7 +48,7 @@ theorem ggNSDet_eq_of_induces (h : GGNSLocalHyp p B Bs K f n ψ) (hdv : 2 ^ f + 
   have hdz : Matrix.GeneralLinearGroup.det (g₁⁻¹ * g₂) = 1 := by
     apply Units.ext
     rw [Matrix.GeneralLinearGroup.val_det_apply, hc, hdet2, hcn]
-    all_goals simp
+    simp
   rw [map_mul, map_inv, inv_mul_eq_one] at hdz
   exact hdz
 

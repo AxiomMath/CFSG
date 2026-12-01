@@ -33,7 +33,7 @@ theorem tcent_map_centralizer (ψ : X ≃* Y) (r : X) :
   simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨x, hx, rfl⟩
-    rw [← map_mul, ← map_mul, hx]
+    exact hx.map ψ
   · intro hy
     refine ⟨ψ.symm y, ?_, ψ.apply_symm_apply y⟩
     apply ψ.injective

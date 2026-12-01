@@ -97,7 +97,7 @@ private theorem fixProj_apply_of_fixed (ρ : Representation (ZMod 2) H V) (F : S
 private theorem fixProj_apply_mem (ρ : Representation (ZMod 2) H V) (F : Subgroup H)
     [Fintype F] {f : H} (hf : f ∈ F) (v : V) : ρ f (fixProj ρ F v) = fixProj ρ F v := by
   have h := congrArg (fun T : Module.End (ZMod 2) V => T v) (fixProj_mul_of_mem ρ F hf)
-  simpa only [Module.End.mul_apply] using h
+  simpa only [mul_apply_eq_comp] using h
 
 private theorem fixProj_mul_comm (ρ : Representation (ZMod 2) H V) (F : Subgroup H)
     [Fintype F] {g : H} (hg : ∀ f ∈ F, g * f * g⁻¹ ∈ F) :
@@ -114,7 +114,7 @@ private theorem fixProj_mul_comm (ρ : Representation (ZMod 2) H V) (F : Subgrou
 private theorem fixProj_apply_comm (ρ : Representation (ZMod 2) H V) (F : Subgroup H)
     [Fintype F] {g : H} (hg : ∀ f ∈ F, g * f * g⁻¹ ∈ F) {w : V}
     (hw : fixProj ρ F w = 0) : fixProj ρ F (ρ g w) = 0 := by
-  rw [← Module.End.mul_apply, fixProj_mul_comm ρ F hg, Module.End.mul_apply, hw, map_zero]
+  rw [← mul_apply_eq_comp, fixProj_mul_comm ρ F hg, mul_apply_eq_comp, hw, map_zero]
 
 private noncomputable def restrictRep (ρ : Representation (ZMod 2) H V) (M : Subgroup H)
     (W : Submodule (ZMod 2) V) (hW : ∀ m ∈ M, ∀ w ∈ W, ρ m w ∈ W) :
@@ -194,9 +194,9 @@ theorem three_le_finrank_invariants {H : Type*} [Group H] [Finite H]
     show ρ (a : H) = ρ 1
     rw [map_one]
     ext v
-    rw [Module.End.one_apply]
+    rw [one_apply_eq_self]
     have hPP : fixProj ρ F (fixProj ρ F v) = fixProj ρ F v := by
-      rw [← Module.End.mul_apply, fixProj_mul_self ρ F hodd]
+      rw [← mul_apply_eq_comp, fixProj_mul_self ρ F hodd]
     have hv : v - fixProj ρ F v ∈ LinearMap.ker (fixProj ρ F) := by
       rw [LinearMap.mem_ker, map_sub, hPP, sub_self]
     have h1 : ρ (a : H) (fixProj ρ F v) = fixProj ρ F v := fixProj_apply_mem ρ F a.2 v

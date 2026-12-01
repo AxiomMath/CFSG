@@ -142,7 +142,7 @@ theorem sylow_three_noncomm_of_perfect_of_center {X : Type} [Group X] [Finite X]
   have hVone : ∀ g : X, MonoidHom.transfer (MonoidHom.id (S : Subgroup X)) g = 1 := by
     intro g
     have h1 : commutator X ≤ (MonoidHom.transfer (MonoidHom.id (S : Subgroup X))).ker :=
-      Abelianization.commutator_subset_ker _
+      Group.Abelianization.commutator_le_ker _
     rw [Group.isPerfect_def.mp hperf] at h1
     exact h1 (Subgroup.mem_top g)
   have hkey : ∀ (k : ℕ) (g₀ : X), g₀⁻¹ * (z : X) ^ k * g₀ ∈ (S : Subgroup X) →

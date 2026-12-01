@@ -63,8 +63,7 @@ theorem centralizer_mk_eq_map_centralizer {E : Subgroup X} [E.Normal] (hE : ∀ 
       (QuotientGroup.eq_one_iff e).mpr he, inv_one, mul_one]
   · rintro _ ⟨x, hx, rfl⟩
     rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hx
-    rw [mem_centralizer_singleton_iff, QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul, hx,
-      QuotientGroup.mk_mul]
+    exact mem_centralizer_singleton_iff.mpr (hx.map (QuotientGroup.mk' E))
 
 theorem mem_of_commutator_mem {E : Subgroup X} (hE : ∀ e ∈ E, e ^ 2 = 1) {z : X}
     (hz : z ^ 2 = 1) (hA : ∀ a ∈ E, z * a = a * z → ∃ e ∈ E, e⁻¹ * z⁻¹ * e * z = a)

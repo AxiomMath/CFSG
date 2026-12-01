@@ -127,9 +127,9 @@ theorem ggReflClosed_of_faithful {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGro
   have hinj' : Function.Injective ρ' :=
     ggCartanFaithful_of_isFiniteType (hα := hα') (hP := hpair') hp hFT hC hind'
   have hrange' : ρ'.range = W' := by
-    rw [MonoidHom.range_eq_map, ← M.toCoxeterSystem.subgroup_closure_range_simple,
+    rw [MonoidHom.range_eq_map, ← M.toCoxeterSystem.subgroupClosure_range_simple,
       MonoidHom.map_closure, ← Set.range_comp]
-    congr 1
+    rw [show ⇑ρ' ∘ M.toCoxeterSystem.simple = s' from funext fun i => hρ'simple i]
   let g : M.Group ≃* W' := (MonoidHom.ofInjective hinj').trans (MulEquiv.subgroupCongr hrange')
   have hg_apply : ∀ t, ((g t : W') : (Λ → ZMod p) ≃ₗ[ZMod p] (Λ → ZMod p)) = ρ' t := by
     intro t
@@ -149,7 +149,7 @@ theorem ggReflClosed_of_faithful {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGro
     | one => intro v'; simp
     | mul_simple_left w i ih =>
       intro v'
-      rw [map_mul, LinearEquiv.mul_apply, map_mul, LinearEquiv.mul_apply]
+      rw [map_mul, mul_apply_eq_comp, map_mul, mul_apply_eq_comp]
       rw [CoxeterMatrix.toCoxeterSystem_simple]
       rw [hρ'simple, hρsimple i, hπs i ((ρ' w) v'), ih v']
   let Cmod : Matrix Λ Λ (ZMod p) := C.map (Int.castRingHom (ZMod p))
@@ -175,7 +175,7 @@ theorem ggReflClosed_of_faithful {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGro
     induction t using M.toCoxeterSystem.simple_induction_left with
     | one => simp
     | mul_simple_left w i ih =>
-      rw [map_mul, LinearEquiv.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
       rw [CoxeterMatrix.toCoxeterSystem_simple]
       rw [ih, hfixsimple v' hv' i]
   intro r hr hr2 hr1 hform
@@ -220,7 +220,7 @@ theorem ggReflClosed_of_faithful {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGro
     intro x
     have h := congrArg (fun e : (Λ → ZMod p) ≃ₗ[ZMod p] (Λ → ZMod p) => e x)
       (show ρ' t * ρ' t = 1 by rw [← map_mul, ht2, map_one])
-    simpa [Tl, LinearEquiv.mul_apply] using h
+    simpa [Tl, mul_apply_eq_comp] using h
   have hπ_Tl : ∀ y, π (Tl y) = r (π y) := by
     intro y
     change π (ρ' t y) = r (π y)

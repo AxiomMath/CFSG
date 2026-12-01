@@ -32,7 +32,7 @@ theorem exists_matrixUnits_of_sq_eq_zero {K V : Type*} [Field K] [AddCommGroup V
       intro j j'
       apply b.ext
       intro k
-      rw [Module.End.mul_apply, Module.End.mul_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp]
       rcases k with i | k
       · rw [hb1, bE_basis, bE_basis, ite_eq_right (by simp), ite_eq_right (by simp), map_zero]
       · rw [hb2, map_zero, bE_basis]
@@ -60,7 +60,7 @@ theorem exists_matrixUnits_of_sq_eq_zero {K V : Type*} [Field K] [AddCommGroup V
       intro i i' hii'
       apply b.ext
       intro k
-      rw [Module.End.mul_apply, Module.End.mul_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp]
       rcases k with j | j | j
       · rw [hb1, LinearMap.add_apply, LinearMap.add_apply, bE_basis, bE_basis, bE_basis,
           bE_basis]
@@ -207,7 +207,7 @@ theorem exists_sl_symm_order_three [Finite K] [CharP K 2] (hn : 3 ≤ n)
     refine transpose_mul_mul_eq_of_forall fun v w => ?_
     rw [hYv, hYv, hY]
     change F.β (((1 + tv F u) * (1 + tv F u')) v) (((1 + tv F u) * (1 + tv F u')) w) = F.β v w
-    rw [Module.End.mul_apply, Module.End.mul_apply, tv_isometry F hσ hsymm huu,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, tv_isometry F hσ hsymm huu,
       tv_isometry F hσ hsymm hu'u']
 
 end Symm

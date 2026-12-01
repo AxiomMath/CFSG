@@ -397,7 +397,7 @@ theorem tor_lemmaA {p d : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2] (hp :
         X ((T : Module.End F (Fin d → F)) v) := by
       intro v
       have := congrArg (fun e : (Fin d → F) ≃ₗ[F] (Fin d → F) => e v) hXT
-      simpa [LinearEquiv.mul_apply] using this.symm
+      simpa [mul_apply_eq_comp] using this.symm
     have hXinvT : T * X.symm = X.symm * T := by
       have h1 : X.symm * T * X = T := by
         rw [mul_assoc, ← hXT, ← mul_assoc,
@@ -408,7 +408,7 @@ theorem tor_lemmaA {p d : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2] (hp :
         X.symm ((T : Module.End F (Fin d → F)) v) := by
       intro v
       have := congrArg (fun e : (Fin d → F) ≃ₗ[F] (Fin d → F) => e v) hXinvT
-      simpa [LinearEquiv.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     constructor
     · intro v hv
       change v ∈ Module.End.eigenspace (T : Module.End F (Fin d → F)) 1 at hv
@@ -660,7 +660,7 @@ theorem tor_lemmaA {p d : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2] (hp :
         have h3 : Y ((S ^ j) v) = (S ^ j) (Y v) := by
           have hcomm : Commute Y (S ^ j) := (show Commute Y S from hYS).pow_right j
           have := congrArg (fun e : (Fin d → F) ≃ₗ[F] (Fin d → F) => e v) hcomm.eq
-          simpa [LinearEquiv.mul_apply] using this
+          simpa [mul_apply_eq_comp] using this
         rw [h3] at h2
         have h4 : (S ^ j) (Y v) = (S ^ j) ((a : F) • v) := by rw [h2, map_smul]
         exact (S ^ j).injective h4

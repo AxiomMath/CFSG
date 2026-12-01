@@ -22,14 +22,14 @@ theorem pCore_eq_bot [Finite G] (ρ : G →* (V ≃ₗ[ZMod p] V)) (hρ : Functi
         ρ g w ∈ CFSG.GroupTheory.AutomorphismAction.CommutingPGroup.fixedSubmodule σ := by
       intro g w hw x
       have hx : g⁻¹ * (x : G) * g ∈ N := by
-        have := Subgroup.Normal.conj_mem ‹N.Normal› (x : G) x.2 g⁻¹
+        have := Subgroup.Normal.conj_mem (H := N) (x : G) x.2 g⁻¹
         simpa using this
       have h1 := hw ⟨_, hx⟩
       simp only [σ, MonoidHom.comp_apply, Subgroup.coe_subtype, map_mul] at h1 ⊢
       have h2 := congrArg (ρ g) h1
-      simp only [LinearEquiv.mul_apply] at h2 ⊢
+      simp only [mul_apply_eq_comp] at h2 ⊢
       have : ρ g (ρ g⁻¹ (ρ (x : G) (ρ g w))) = ρ (x : G) (ρ g w) := by
-        rw [← LinearEquiv.mul_apply, ← map_mul]; simp
+        rw [← mul_apply_eq_comp, ← map_mul]; simp
       rw [this] at h2
       exact h2
     have htop : CFSG.GroupTheory.AutomorphismAction.CommutingPGroup.fixedSubmodule σ = ⊤ := by

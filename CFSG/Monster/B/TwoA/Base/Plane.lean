@@ -44,7 +44,7 @@ theorem T2_ne_one :
   intro h
   have := congrArg (fun u : (Module.End (ZMod 2) Uplane)ˣ =>
     (((u : Module.End (ZMod 2) Uplane) ⟨wFr, wFr_mem_Uplane⟩ : Uplane) : Wv v0)) h
-  simp only [coe_resU_inv_apply, Units.val_one, Module.End.one_apply] at this
+  simp only [coe_resU_inv_apply, Units.val_one, one_apply_eq_self] at this
   change wAct v0 alpha23K wFr = wFr at this
   rw [alpha23K_wFr] at this
   exact sW_ne_zero (by simpa using this)

@@ -32,7 +32,7 @@ theorem enumGrp_sound {gs : List (Array ℕ)} (hgs : GensOK gs) :
     obtain ⟨hgok, -, h1, h2⟩ := hgs g hg
     refine ⟨okRows_mulR hok hgok, U * eqvOf g (invR g) h1 h2, mul_mem hU (gen_mem hgs hg),
       fun v => ?_⟩
-    rw [LinearEquiv.mul_apply, eqvOf_apply, hUx, linOfRows_mulR]
+    rw [mul_apply_eq_comp, eqvOf_apply, hUx, linOfRows_mulR]
   · simp only [List.mem_singleton, forall_eq]
     exact ⟨idR_ok, 1, one_mem _, fun v => (linOfRows_idR v).symm⟩
 
@@ -54,7 +54,7 @@ theorem complete {gs X : List (Array ℕ)} (hid : idR ∈ X) (hc : closedCheck g
   · exact ⟨idR, hid, fun v => (linOfRows_idR v).symm⟩
   · rintro u - s ⟨g, hg, hs⟩ ⟨x, hx, hux⟩
     exact ⟨mulR x g, mem_of_closedCheck hc hx hg, fun v => by
-      rw [LinearEquiv.mul_apply, hs, hux, linOfRows_mulR]⟩
+      rw [mul_apply_eq_comp, hs, hux, linOfRows_mulR]⟩
 
 @[expose] noncomputable def rowsOf (u : V12 ≃ₗ[ZMod 2] V12) : Array ℕ :=
   ((List.range 12).map fun j => codeOf (u (vecOf (2 ^ j)))).toArray

@@ -80,7 +80,7 @@ theorem mul_self_eq_one_of_mem_scalars {ν : V ≃ₗ[K] V}
     have h3 : (c ^ 2 - 1) * Q a = 0 := by rw [sub_mul, h1, one_mul, sub_self]
     exact sub_eq_zero.mp ((mul_eq_zero.mp h3).resolve_right ha)
   refine LinearEquiv.ext fun x => ?_
-  rw [LinearEquiv.mul_apply, hc, hc, smul_smul, ← pow_two, hc2, one_smul]
+  rw [mul_apply_eq_comp, hc, hc, smul_smul, ← pow_two, hc2, one_smul]
   rfl
 
 theorem mul_self_eq_one_of_commute_eichler (h2 : (2 : K) ≠ 0)

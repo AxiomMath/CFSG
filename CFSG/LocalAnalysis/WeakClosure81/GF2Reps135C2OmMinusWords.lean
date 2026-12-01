@@ -96,10 +96,10 @@ theorem spinAction_o8mWordElt {w : List â„•} (hw : o8mEvenWord w = true) (x : â„
         rw [quadMinus_o8mVec, quadMinus_o8mVec, ite_eq_left hu, ite_eq_left hv, one_mul]
       rw [o8mWordElt.eq_1]
       simp only [o8mWordBit, List.foldr_cons]
-      rw [map_mul, LinearEquiv.mul_apply, ih hw']
+      rw [map_mul, mul_apply_eq_comp, ih hw']
       rw [o8mPairElt, dite_eq_left hnorm,
         CFSG.ComponentClassification.GSThmB.Cent516.spinAction_pairElt hnorm,
-        LinearEquiv.mul_apply, reflect_o8mVec hv, reflect_o8mVec hu]
+        mul_apply_eq_comp, reflect_o8mVec hv, reflect_o8mVec hu]
       rfl
   | case2 t ht =>
       cases t with

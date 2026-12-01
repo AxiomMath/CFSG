@@ -75,7 +75,7 @@ theorem normal_pPrime_of_cycSylow {D : Type*} [Group D] [Finite D] {p : ℕ} (hp
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem'
   apply hxN
   rw [← hk]
-  exact zpow_mem (by simpa [mul_assoc] using Subgroup.Normal.conj_mem inferInstance y hyN g⁻¹) k
+  exact zpow_mem (by simpa [mul_assoc] using Subgroup.Normal.conj_mem y hyN g⁻¹) k
 
 theorem cyc_of_sylow_dvd {K : Type*} [Group K] [Finite K] {p : ℕ} (hp : p.Prime)
     {Dh : Subgroup K} (hcyc : ∀ A ≤ Dh, IsPGroup p A → IsCyclic A)

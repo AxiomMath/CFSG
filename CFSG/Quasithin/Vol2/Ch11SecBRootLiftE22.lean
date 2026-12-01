@@ -61,7 +61,7 @@ theorem star_facts {H T M K A : Subgroup G} {F : Type} [Field F] [Finite F] [Cha
   have h1 : A₁ = ((A.subgroupOf K).map (QuotientGroup.mk' (CFSG.pCore 2 ↥K))).map
       e₀.toMonoidHom := by
     rw [Subgroup.map_map]
-    try rfl
+    rfl
   have h2 : (A₁.map φ).map (E2.star M H K).subtype =
       (A.subgroupOf H).map (QuotientGroup.mk' ((kerIn M H).subgroupOf H)) := by
     ext x
@@ -73,7 +73,7 @@ theorem star_facts {H T M K A : Subgroup G} {F : Type} [Field F] [Finite F] [Cha
       refine ⟨φ ((⟨h, hhK⟩ : ↥K) : ↥K ⧸ CFSG.Open.pCore 2 ↥K),
         ⟨_, ⟨⟨h, hhK⟩, hh, rfl⟩, rfl⟩, ?_⟩
       rw [Subgroup.coe_subtype, hφk]
-      try rfl
+      rfl
   rw [← h2, Subgroup.card_map_of_injective (Subgroup.subtype_injective _),
     Subgroup.card_map_of_injective hφi, h1, Subgroup.card_map_of_injective e₀.injective]
 

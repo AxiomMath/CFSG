@@ -21,7 +21,7 @@ theorem ofAdd_one_mul_ofAdd_one :
 
 section Linear
 
-variable {C : Type*} [Group C] [Fact (Nat.Prime 2)] [CFSG.IsElementaryAbelian 2 C]
+variable {C : Type*} [Group C] [CFSG.IsElementaryAbelian 2 C]
 
 @[expose] def linAut (α : MulAut C) : Additive C ≃ₗ[ZMod 2] Additive C :=
   { (MulEquiv.toAdditive α : Additive C ≃+ Additive C) with
@@ -53,7 +53,7 @@ end Linear
 section Model
 
 variable {F : Type*} [Group F] {C : Type*} [Group C] [Finite C]
-  [Fact (Nat.Prime 2)] [CFSG.IsElementaryAbelian 2 C]
+  [CFSG.IsElementaryAbelian 2 C]
 
 @[expose] def subOf (A : Subgroup C) : Submodule (ZMod 2) (Additive C) where
   carrier := {w | Additive.toMul w ∈ A}
@@ -105,7 +105,7 @@ theorem exists_model_of_two_factor (hC : Nat.card C = 2 ^ 12) (κ : F →* MulAu
   have hθQ : ∀ q : Q, θ q ∈ D := fun q => hQD ▸ mem_map_of_mem θ q.2
   have hσσ : ∀ w, σ (σ w) = w := fun w => by
     change ρF a (ρF a w) = w
-    rw [← Module.End.mul_apply, ← map_mul, ha, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, ha, map_one, one_apply_eq_self]
   have hconj : ∀ k : K, a * ((η.symm k : Q) : F) * a⁻¹ = ((η.symm k.swap : Q) : F) := by
     intro k
     set q := η.symm k with hq
@@ -121,7 +121,7 @@ theorem exists_model_of_two_factor (hC : Nat.card C = 2 ^ 12) (κ : F →* MulAu
     exact congrArg Subtype.val h2
   have hσρ : ∀ k w, σ (ρ k w) = ρ k.swap (σ w) := fun k w => by
     change ρF a (ρF ((η.symm k : Q) : F) w) = ρF ((η.symm k.swap : Q) : F) (ρF a w)
-    rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul, ← hconj k]
+    rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul, ← hconj k]
     congr 2
     group
   set Asub := subOf A with hAsub
@@ -195,7 +195,7 @@ theorem exists_model_of_two_factor (hC : Nat.card C = 2 ^ 12) (κ : F →* MulAu
     have hcomm : ∀ (k : K) (x : Sym3 × Sym3), τr (repK12 k x) = repK12 k (τr x) := by
       intro k x
       rw [hτr, hτr, ← hΦρ, Φ.symm_apply_eq, ← hΦρ, Φ.apply_symm_apply, hρapply, hρapply,
-        ← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul,
+        ← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul,
         hRQ _ (hQcomap (η.symm k)) r hr]
     intro w
     obtain ⟨x, rfl⟩ := Φ.surjective w
@@ -216,7 +216,7 @@ theorem exists_model_of_two_factor (hC : Nat.card C = 2 ^ 12) (κ : F →* MulAu
   have hinner : ∀ (r : F) (hr : r ∈ R) (q : Q) (x : Sym3 × Sym3),
       ρF (r * q) (Φ x) = Φ (rep12 (Ω (θ (r * q))) x) := by
     intro r hr q x
-    rw [map_mul, map_mul, Module.End.mul_apply, map_mul, hΩR r hr, one_mul, hΩQ, rep12_inl,
+    rw [map_mul, map_mul, mul_apply_eq_comp, map_mul, hΩR r hr, one_mul, hΩQ, rep12_inl,
       hRtriv r hr, show (q : F) = ((η.symm (η q) : Q) : F) by rw [MulEquiv.symm_apply_apply],
       ← hρapply, hΦρ]
   intro f x
@@ -232,7 +232,7 @@ theorem exists_model_of_two_factor (hC : Nat.card C = 2 ^ 12) (κ : F →* MulAu
     obtain ⟨r, hr, q, hrq⟩ := hRQmul (f * a) hf
     have hfeq : f = r * q * a := by
       rw [← hrq, mul_assoc, ha, mul_one]
-    rw [hfeq, map_mul, Module.End.mul_apply, show θ (r * q * a) = θ (r * q) * θ a from
+    rw [hfeq, map_mul, mul_apply_eq_comp, show θ (r * q * a) = θ (r * q) * θ a from
       map_mul θ _ _, map_mul Ω]
     change ρF (r * q) (σ (Φ x)) = Φ (rep12 (Ω (θ (r * q)) * Ω (θ a)) x)
     rw [hΦσ, hinner r hr q, hΩa, rep12_mul_apply, rep12_sE_apply]

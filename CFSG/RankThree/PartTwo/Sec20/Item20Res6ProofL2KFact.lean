@@ -169,7 +169,8 @@ theorem kFactL2PerfectSelfNormalizing_holds :
     have : Group.IsSolvable (Equiv.Perm (Fin 4)) := Equiv.Perm.isSolvable (by simp)
     exact hNns (Group.isSolvable_of_surjective (f := hs4.symm.toMonoidHom)
       (MulEquiv.surjective _))
-  · exact key (ha5.isSimpleGroup)
+  · have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
+    exact key ha5.isSimpleGroup
   · exfalso
     exact hNns (Res6.isSolvable_of_semidirect hN₀n hN₀e.toIsMulCommutative hCc hN₀C)
   · obtain ⟨hpsl⟩ := hpslne

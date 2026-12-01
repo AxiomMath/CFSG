@@ -20,7 +20,8 @@ theorem thetaCent_gl52
   have h3 : τ ^ 3 = 1 := hτ ▸ pow_orderOf_eq_one τ
   rcases CFSG.Literature.GL52.order_three_centralizer hτ with
     ⟨-, K, hK, -, hsup, ⟨e⟩⟩ | ⟨-, K, hK, -, hsup, -, ⟨e⟩⟩
-  · have : IsSimpleGroup K := e.isSimpleGroup
+  · have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
+    have : IsSimpleGroup K := e.isSimpleGroup
     refine aschbacherSolvableCore_eq_bot_of_simple_complement h3 hK hsup ?_
     obtain ⟨a, b, hab⟩ : ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a := by decide
     refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩

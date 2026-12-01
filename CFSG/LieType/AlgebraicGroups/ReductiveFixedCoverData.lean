@@ -19,35 +19,36 @@ theorem exists_identityComponent_mkQuotient_lift (F P : TauCeti.FiniteTypeCommHo
       TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient F
           (TauCeti.HopfAlgebra.identityComponentHopfIdeal (k := k) (H := F)) ≫ ψ = φ := by
   let := hP
-  refine ⟨TauCeti.FiniteTypeCommHopfAlgCat.liftQuotient _ φ
-      (TauCeti.CommHopfAlgCat.identityComponentHopfIdeal_toIdeal_le_ker_of_connected φ.hom), ?_⟩
-  exact TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient_comp_liftQuotient _ _ _
+  refine ⟨ObjectProperty.homMk (TauCeti.CommHopfAlgCat.liftQuotient _ φ.hom
+      (TauCeti.CommHopfAlgCat.identityComponentHopfIdeal_toIdeal_le_ker_of_connected
+        φ.hom)), ?_⟩
+  exact ObjectProperty.hom_ext _ (CommHopfAlgCat.mkQuotient_comp_liftQuotient _ _ _)
 
 omit [IsAlgClosed k] in
 theorem surjective_toBialgHom_mkQuotient (H : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k)
     (I : TauCeti.HopfIdeal k H) :
     Function.Surjective (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
       (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H I)) := by
-  have h := TauCeti.CommHopfAlgCat.mkQuotient_surjective H.obj I
+  have h := CommHopfAlgCat.mkQuotient_surjective H.obj I
   simpa [TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom,
     TauCeti.FiniteTypeCommHopfAlgCat.forget₂_commHopfAlgCat_map_mkQuotient] using h
 
 omit [IsAlgClosed k] in
 theorem injective_mapDomain_of_surjective {H K : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k}
     (f : H →ₐc[k] K) (hf : Function.Surjective f) :
-    Function.Injective (TauCeti.AlgHom.mapDomain (A := k) f) :=
+    Function.Injective (BialgHom.mapDomain (A := k) f) :=
   CommHopfAlgCat.Hom.mapPointsFunctor_app_injective_of_surjective
     (_root_.CommHopfAlgCat.ofHom f) hf (CommAlgCat.of k k)
 
 omit [IsAlgClosed k] in
 theorem finite_ker_mapDomain_of_isCentralIsogeny {M X : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k}
     (f : M.obj ⟶ X.obj) (hf : TauCeti.CommHopfAlgCat.IsCentralIsogeny f) :
-    ((TauCeti.AlgHom.mapDomain (A := k) f.hom).ker : Set (WithConv (X →ₐ[k] k))).Finite := by
+    ((BialgHom.mapDomain (A := k) f.hom).ker : Set (WithConv (X →ₐ[k] k))).Finite := by
   let I := TauCeti.CommHopfAlgCat.kernelHopfIdeal f
   have hker := TauCeti.CommHopfAlgCat.quotientPointsSubgroup_kernelHopfIdeal_eq_ker_mapPointsFunctor
     f (CommAlgCat.of k k)
   change TauCeti.CommHopfAlgCat.quotientPointsSubgroup X.obj I (CommAlgCat.of k k) =
-    (TauCeti.AlgHom.mapDomain (A := k) f.hom).ker at hker
+    (BialgHom.mapDomain (A := k) f.hom).ker at hker
   rw [← hker]
   have : Module.Finite k (X.obj ⧸ I.toIdeal) :=
     TauCeti.CommHopfAlgCat.moduleFinite_quotient_kernelHopfIdeal hf.isIsogeny.finite
@@ -74,78 +75,78 @@ theorem exists_mapDomain_fixedCoordinateMap_eq_pow_three
     (hisog : TauCeti.CommHopfAlgCat.IsCentralIsogeny f)
     (y : WithConv (fixedCoordinate M σM →ₐ[k] k)) :
     ∃ z : WithConv (fixedCoordinate X σX →ₐ[k] k),
-      TauCeti.AlgHom.mapDomain (fixedCoordinateMap M X σM σX f hf).hom.hom z = y ^ 3 := by
+      BialgHom.mapDomain (fixedCoordinateMap M X σM σX f hf).hom.hom z = y ^ 3 := by
   let A := CommAlgCat.of k k
   let q := (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient M (fixedHopfIdeal M σM)).hom.hom
   let q' := (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient X (fixedHopfIdeal X σX)).hom.hom
   let α : MulAut (TauCeti.HopfAlgebra.points (R := k) (H := X) A) :=
-    { toFun := TauCeti.AlgHom.mapDomain σX
-      invFun := TauCeti.AlgHom.mapDomain (σX.comp σX)
+    { toFun := BialgHom.mapDomain σX
+      invFun := BialgHom.mapDomain (σX.comp σX)
       map_mul' := map_mul _
       left_inv := fun x => by
-        rw [← MonoidHom.comp_apply, ← TauCeti.AlgHom.mapDomain_comp, ← BialgHom.comp_assoc,
-          hX, TauCeti.AlgHom.mapDomain_id, MonoidHom.id_apply]
+        rw [← MonoidHom.comp_apply, ← BialgHom.mapDomain_comp, ← BialgHom.comp_assoc,
+          hX, BialgHom.mapDomain_id, MonoidHom.id_apply]
       right_inv := fun x => by
-        rw [← MonoidHom.comp_apply, ← TauCeti.AlgHom.mapDomain_comp, hX,
-          TauCeti.AlgHom.mapDomain_id, MonoidHom.id_apply] }
+        rw [← MonoidHom.comp_apply, ← BialgHom.mapDomain_comp, hX,
+          BialgHom.mapDomain_id, MonoidHom.id_apply] }
   let β : MulAut (TauCeti.HopfAlgebra.points (R := k) (H := M) A) :=
-    { toFun := TauCeti.AlgHom.mapDomain σM
-      invFun := TauCeti.AlgHom.mapDomain (σM.comp σM)
+    { toFun := BialgHom.mapDomain σM
+      invFun := BialgHom.mapDomain (σM.comp σM)
       map_mul' := map_mul _
       left_inv := fun x => by
-        rw [← MonoidHom.comp_apply, ← TauCeti.AlgHom.mapDomain_comp, ← BialgHom.comp_assoc,
-          hM, TauCeti.AlgHom.mapDomain_id, MonoidHom.id_apply]
+        rw [← MonoidHom.comp_apply, ← BialgHom.mapDomain_comp, ← BialgHom.comp_assoc,
+          hM, BialgHom.mapDomain_id, MonoidHom.id_apply]
       right_inv := fun x => by
-        rw [← MonoidHom.comp_apply, ← TauCeti.AlgHom.mapDomain_comp, hM,
-          TauCeti.AlgHom.mapDomain_id, MonoidHom.id_apply] }
+        rw [← MonoidHom.comp_apply, ← BialgHom.mapDomain_comp, hM,
+          BialgHom.mapDomain_id, MonoidHom.id_apply] }
   have hα : α ^ 3 = 1 := by
     apply MulEquiv.ext
     intro x
-    change TauCeti.AlgHom.mapDomain σX (TauCeti.AlgHom.mapDomain σX
-      (TauCeti.AlgHom.mapDomain σX x)) = x
-    rw [← MonoidHom.comp_apply, ← TauCeti.AlgHom.mapDomain_comp,
-      ← MonoidHom.comp_apply, ← TauCeti.AlgHom.mapDomain_comp, ← BialgHom.comp_assoc, hX,
-      TauCeti.AlgHom.mapDomain_id, MonoidHom.id_apply]
+    change BialgHom.mapDomain σX (BialgHom.mapDomain σX
+      (BialgHom.mapDomain σX x)) = x
+    rw [← MonoidHom.comp_apply, ← BialgHom.mapDomain_comp,
+      ← MonoidHom.comp_apply, ← BialgHom.mapDomain_comp, ← BialgHom.comp_assoc, hX,
+      BialgHom.mapDomain_id, MonoidHom.id_apply]
   have hβ : β ^ 3 = 1 := by
     apply MulEquiv.ext
     intro x
-    change TauCeti.AlgHom.mapDomain σM (TauCeti.AlgHom.mapDomain σM
-      (TauCeti.AlgHom.mapDomain σM x)) = x
-    rw [← MonoidHom.comp_apply, ← TauCeti.AlgHom.mapDomain_comp,
-      ← MonoidHom.comp_apply, ← TauCeti.AlgHom.mapDomain_comp, ← BialgHom.comp_assoc, hM,
-      TauCeti.AlgHom.mapDomain_id, MonoidHom.id_apply]
-  let φ := TauCeti.AlgHom.mapDomain (A := k) f.hom
+    change BialgHom.mapDomain σM (BialgHom.mapDomain σM
+      (BialgHom.mapDomain σM x)) = x
+    rw [← MonoidHom.comp_apply, ← BialgHom.mapDomain_comp,
+      ← MonoidHom.comp_apply, ← BialgHom.mapDomain_comp, ← BialgHom.comp_assoc, hM,
+      BialgHom.mapDomain_id, MonoidHom.id_apply]
+  let φ := BialgHom.mapDomain (A := k) f.hom
   have hφ : φ.comp α.toMonoidHom = β.toMonoidHom.comp φ := by
-    change (TauCeti.AlgHom.mapDomain f.hom).comp (TauCeti.AlgHom.mapDomain σX) =
-      (TauCeti.AlgHom.mapDomain σM).comp (TauCeti.AlgHom.mapDomain f.hom)
-    rw [← TauCeti.AlgHom.mapDomain_comp, ← TauCeti.AlgHom.mapDomain_comp, hf]
+    change (BialgHom.mapDomain f.hom).comp (BialgHom.mapDomain σX) =
+      (BialgHom.mapDomain σM).comp (BialgHom.mapDomain f.hom)
+    rw [← BialgHom.mapDomain_comp, ← BialgHom.mapDomain_comp, hf]
   have hcentral : φ.ker ≤
       Subgroup.center (TauCeti.HopfAlgebra.points (R := k) (H := X) A) := by
     have hk := TauCeti.CommHopfAlgCat.quotientPointsSubgroup_kernelHopfIdeal_eq_ker_mapPointsFunctor
       f A
     change TauCeti.CommHopfAlgCat.quotientPointsSubgroup X.obj
         (TauCeti.CommHopfAlgCat.kernelHopfIdeal f) A =
-      (TauCeti.AlgHom.mapDomain (A := k) f.hom).ker at hk
+      (BialgHom.mapDomain (A := k) f.hom).ker at hk
     rw [← hk]
     exact (TauCeti.CommHopfAlgCat.quotientPointsSubgroup_le_center X.obj
       (TauCeti.CommHopfAlgCat.kernelHopfIdeal f) hisog.isCentral_kernelHopfIdeal
       A).trans TauCeti.HopfAlgebra.center_le_center
   have hsurj : Function.Surjective φ := hisog.isIsogeny.mapPointsFunctor_app_surjective k
-  have hy : β (TauCeti.AlgHom.mapDomain q y) = TauCeti.AlgHom.mapDomain q y :=
+  have hy : β (BialgHom.mapDomain q y) = BialgHom.mapDomain q y :=
     fixedCoordinate_point_fixed M σM y
   obtain ⟨z', hz'fix, hz'⟩ := CFSG.FixedCentralDefect.exists_fixed_lift_cube φ α β hsurj
     hα hcentral hφ hy
-  have hzrange : z' ∈ (TauCeti.AlgHom.mapDomain q').range := by
+  have hzrange : z' ∈ (BialgHom.mapDomain q').range := by
     rw [fixedCoordinate_points_range]
     exact hz'fix
   obtain ⟨z, hz⟩ := hzrange
   refine ⟨z, ?_⟩
   apply TauCeti.CommHopfAlgCat.quotientPointsHom_injective M.obj (fixedHopfIdeal M σM) A
-  change TauCeti.AlgHom.mapDomain q
-      (TauCeti.AlgHom.mapDomain (fixedCoordinateMap M X σM σX f hf).hom.hom z) =
-    TauCeti.AlgHom.mapDomain q (y ^ 3)
-  rw [← MonoidHom.comp_apply, ← TauCeti.AlgHom.mapDomain_comp,
-    fixedCoordinateMap_comp, TauCeti.AlgHom.mapDomain_comp, MonoidHom.comp_apply,
+  change BialgHom.mapDomain q
+      (BialgHom.mapDomain (fixedCoordinateMap M X σM σX f hf).hom.hom z) =
+    BialgHom.mapDomain q (y ^ 3)
+  rw [← MonoidHom.comp_apply, ← BialgHom.mapDomain_comp,
+    fixedCoordinateMap_comp, BialgHom.mapDomain_comp, MonoidHom.comp_apply,
     hz, hz', map_pow]
 
 namespace EquivariantReductiveCoverThree
@@ -208,15 +209,16 @@ noncomputable def fixedSourceFixedMap {M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u
   let : Algebra.FiniteType k (TauCeti.FiniteTypeCommHopfAlgCat.identityComponent
       (fixedCoordinate D.torus D.torusAut) ⊗[k] fixedCoordinate D.semisimple.obj D.semisimpleAut) :=
     TauCeti.FiniteTypeCommHopfAlgCat.tensorProduct_finiteType (R := k) _ _
-  exact TauCeti.FiniteTypeCommHopfAlgCat.liftQuotient
-    (fixedHopfIdeal (TauCeti.FiniteTypeCommHopfAlgCat.tensorProduct D.torus D.semisimple.obj)
-      (Bialgebra.TensorProduct.map D.torusAut D.semisimpleAut))
-    (TauCeti.FiniteTypeCommHopfAlgCat.ofHom D.fixedSourceMap)
-    (by
-      change (TauCeti.HopfIdeal.equalizer (Bialgebra.TensorProduct.map D.torusAut D.semisimpleAut)
-          (BialgHom.id k _)).toIdeal ≤ RingHom.ker D.fixedSourceMap.toAlgHom.toRingHom
-      exact (TauCeti.HopfIdeal.equalizer_le_ker_iff D.fixedSourceMap.toAlgHom.toRingHom).2
-        fun x => congrArg (fun f => f x) D.fixedSourceMap_comp_productAut)
+  exact ObjectProperty.homMk
+    (TauCeti.CommHopfAlgCat.liftQuotient
+      (fixedHopfIdeal (TauCeti.FiniteTypeCommHopfAlgCat.tensorProduct D.torus D.semisimple.obj)
+        (Bialgebra.TensorProduct.map D.torusAut D.semisimpleAut))
+      (TauCeti.FiniteTypeCommHopfAlgCat.ofHom D.fixedSourceMap).hom
+      (by
+        change (TauCeti.HopfIdeal.equalizer (Bialgebra.TensorProduct.map D.torusAut D.semisimpleAut)
+            (BialgHom.id k _)).toIdeal ≤ RingHom.ker D.fixedSourceMap.toAlgHom.toRingHom
+        exact (TauCeti.HopfIdeal.equalizer_le_ker_iff D.fixedSourceMap.toAlgHom.toRingHom).2
+          fun x => congrArg (fun f => f x) D.fixedSourceMap_comp_productAut))
 
 theorem fixedSourceFixedMap_comp_mkQuotient {M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k}
     {σM : M →ₐc[k] M} (D : EquivariantReductiveCoverThree M σM) :
@@ -233,7 +235,7 @@ theorem fixedSourceFixedMap_comp_mkQuotient {M : TauCeti.FiniteTypeCommHopfAlgCa
       (fixedCoordinate D.torus D.torusAut) ⊗[k] fixedCoordinate D.semisimple.obj D.semisimpleAut) :=
     TauCeti.FiniteTypeCommHopfAlgCat.tensorProduct_finiteType (R := k) _ _
   exact congrArg TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
-    (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient_comp_liftQuotient _ _ _)
+    (ObjectProperty.hom_ext _ (CommHopfAlgCat.mkQuotient_comp_liftQuotient _ _ _))
 
 theorem exists_normFactor {M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k} {σM : M →ₐc[k] M}
     (D : EquivariantReductiveCoverThree M σM) [Coalgebra.IsCocomm k D.torus.obj] :
@@ -241,21 +243,22 @@ theorem exists_normFactor {M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k} {σM : 
         (fixedCoordinate D.torus D.torusAut) →ₐc[k] D.torus,
       ν.comp D.torusToFixedIdentity = normThreeBialgHom D.torus D.torusAut := by
   let ν₀ : fixedCoordinate D.torus D.torusAut ⟶ D.torus :=
-    TauCeti.FiniteTypeCommHopfAlgCat.liftQuotient (fixedHopfIdeal D.torus D.torusAut)
-      (TauCeti.FiniteTypeCommHopfAlgCat.ofHom (normThreeBialgHom D.torus D.torusAut))
-      (by
-        change (TauCeti.HopfIdeal.equalizer D.torusAut (BialgHom.id k D.torus)).toIdeal ≤
-          RingHom.ker (normThreeBialgHom D.torus D.torusAut).toAlgHom.toRingHom
-        exact (TauCeti.HopfIdeal.equalizer_le_ker_iff
-          (normThreeBialgHom D.torus D.torusAut).toAlgHom.toRingHom).2
-          fun x => congrArg (fun f => f x)
-            (normThreeBialgHom_comp D.torus D.torusAut D.torusAut_cube))
+    ObjectProperty.homMk
+      (TauCeti.CommHopfAlgCat.liftQuotient (fixedHopfIdeal D.torus D.torusAut)
+        (TauCeti.FiniteTypeCommHopfAlgCat.ofHom (normThreeBialgHom D.torus D.torusAut)).hom
+        (by
+          change (TauCeti.HopfIdeal.equalizer D.torusAut (BialgHom.id k D.torus)).toIdeal ≤
+            RingHom.ker (normThreeBialgHom D.torus D.torusAut).toAlgHom.toRingHom
+          exact (TauCeti.HopfIdeal.equalizer_le_ker_iff
+            (normThreeBialgHom D.torus D.torusAut).toAlgHom.toRingHom).2
+            fun x => congrArg (fun f => f x)
+              (normThreeBialgHom_comp D.torus D.torusAut D.torusAut_cube)))
   have hν₀ : (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom ν₀).comp
       (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
         (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient D.torus (fixedHopfIdeal D.torus D.torusAut))) =
       normThreeBialgHom D.torus D.torusAut :=
     congrArg TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
-      (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient_comp_liftQuotient _ _ _)
+      (ObjectProperty.hom_ext _ (CommHopfAlgCat.mkQuotient_comp_liftQuotient _ _ _))
   have hT : ConnectedSpace (PrimeSpectrum D.torus) :=
     (TauCeti.geometricallyConnectedCommHopfAlgProperty_iff_connectedSpace k _).1
       (TauCeti.torusCommHopfAlgProperty.geometricallyConnected k D.torus D.isTorus)
@@ -272,14 +275,14 @@ theorem exists_identityComponent_coordinate
     (hS : ConnectedSpace (PrimeSpectrum (fixedCoordinate D.semisimple.obj D.semisimpleAut))) :
     ∃ ψ : TauCeti.FiniteTypeCommHopfAlgCat.identityComponent (fixedCoordinate M σM) ⟶
         D.fixedSource,
-      ((TauCeti.AlgHom.mapDomain (A := k) (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom ψ)).ker :
+      ((BialgHom.mapDomain (A := k) (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom ψ)).ker :
           Set (WithConv (D.fixedSource →ₐ[k] k))).Finite ∧
       (∀ z : WithConv (D.fixedSource →ₐ[k] k),
-        TauCeti.AlgHom.mapDomain (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom ψ) z = 1 →
+        BialgHom.mapDomain (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom ψ) z = 1 →
         ∀ y : WithConv (D.fixedSource →ₐ[k] k), z * y = y * z) ∧
       (∀ n : WithConv (TauCeti.FiniteTypeCommHopfAlgCat.identityComponent
           (fixedCoordinate M σM) →ₐ[k] k), ∃ x : WithConv (D.fixedSource →ₐ[k] k),
-        TauCeti.AlgHom.mapDomain (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom ψ) x = n ^ 9) := by
+        BialgHom.mapDomain (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom ψ) x = n ^ 9) := by
   classical
   let X := TauCeti.FiniteTypeCommHopfAlgCat.tensorProduct D.torus D.semisimple.obj
   let σX := Bialgebra.TensorProduct.map D.torusAut D.semisimpleAut
@@ -313,16 +316,19 @@ theorem exists_identityComponent_coordinate
           (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient M (fixedHopfIdeal M σM)).hom.hom) = _
     rw [fixedCoordinateMap_comp, ← BialgHom.comp_assoc]
     exact congrArg (fun f => f.comp D.cover.hom) D.fixedSourceFixedMap_comp_mkQuotient
+  have hmapDomain_comp : ∀ {A B C : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k}
+      (f : A →ₐc[k] B) (g : B →ₐc[k] C) (y : WithConv (C →ₐ[k] k)),
+      BialgHom.mapDomain f (BialgHom.mapDomain g y) = BialgHom.mapDomain (g.comp f) y :=
+    fun f g y => by rw [← MonoidHom.comp_apply, ← BialgHom.mapDomain_comp]
   have hpts : ∀ x : WithConv (D.fixedSource →ₐ[k] k),
-      TauCeti.AlgHom.mapDomain qM (TauCeti.AlgHom.mapDomain rM (TauCeti.AlgHom.mapDomain ψ' x)) =
-        TauCeti.AlgHom.mapDomain D.cover.hom (TauCeti.AlgHom.mapDomain D.fixedSourceMap x) := by
+      BialgHom.mapDomain qM (BialgHom.mapDomain rM (BialgHom.mapDomain ψ' x)) =
+        BialgHom.mapDomain D.cover.hom (BialgHom.mapDomain D.fixedSourceMap x) := by
     intro x
-    change TauCeti.AlgHom.mapDomain ((ψ'.comp rM).comp qM) x =
-      TauCeti.AlgHom.mapDomain (D.fixedSourceMap.comp D.cover.hom) x
-    rw [hkey]
-  have hrM : Function.Injective (TauCeti.AlgHom.mapDomain (A := k) rM) :=
+    rw [hmapDomain_comp qM rM, hmapDomain_comp (rM.comp qM) ψ',
+      hmapDomain_comp D.cover.hom D.fixedSourceMap, ← hkey, BialgHom.comp_assoc]
+  have hrM : Function.Injective (BialgHom.mapDomain (A := k) rM) :=
     injective_mapDomain_of_surjective rM (surjective_toBialgHom_mkQuotient _ _)
-  have hqM : Function.Injective (TauCeti.AlgHom.mapDomain (A := k) qM) :=
+  have hqM : Function.Injective (BialgHom.mapDomain (A := k) qM) :=
     injective_mapDomain_of_surjective qM (surjective_toBialgHom_mkQuotient _ _)
   have hsurjSrc : Function.Surjective D.fixedSourceMap := by
     have ht : Function.Surjective D.torusToFixedIdentity :=
@@ -334,22 +340,22 @@ theorem exists_identityComponent_coordinate
       (show Function.Surjective D.torusToFixedIdentity.toLinearMap from ht)
       (show Function.Surjective
         (FixedProduct.fixedQuotientMapS D.semisimple.obj D.semisimpleAut).toLinearMap from hs)
-  have hSrcInj : Function.Injective (TauCeti.AlgHom.mapDomain (A := k) D.fixedSourceMap) :=
+  have hSrcInj : Function.Injective (BialgHom.mapDomain (A := k) D.fixedSourceMap) :=
     injective_mapDomain_of_surjective D.fixedSourceMap hsurjSrc
   have hKfin := finite_ker_mapDomain_of_isCentralIsogeny D.cover D.isCentralIsogeny
-  have hKcen : (TauCeti.AlgHom.mapDomain (A := k) D.cover.hom).ker ≤
+  have hKcen : (BialgHom.mapDomain (A := k) D.cover.hom).ker ≤
       Subgroup.center (TauCeti.HopfAlgebra.points (R := k) (H := X.obj) (CommAlgCat.of k k)) := by
     have hker := TauCeti.CommHopfAlgCat.quotientPointsSubgroup_kernelHopfIdeal_eq_ker_mapPointsFunctor
       D.cover (CommAlgCat.of k k)
     change TauCeti.CommHopfAlgCat.quotientPointsSubgroup X.obj
         (TauCeti.CommHopfAlgCat.kernelHopfIdeal D.cover) (CommAlgCat.of k k) =
-      (TauCeti.AlgHom.mapDomain (A := k) D.cover.hom).ker at hker
+      (BialgHom.mapDomain (A := k) D.cover.hom).ker at hker
     rw [← hker]
     exact (TauCeti.CommHopfAlgCat.quotientPointsSubgroup_le_center X.obj
       (TauCeti.CommHopfAlgCat.kernelHopfIdeal D.cover) D.isCentralIsogeny.isCentral_kernelHopfIdeal
       (CommAlgCat.of k k)).trans TauCeti.HopfAlgebra.center_le_center
-  have hkerC : ∀ x : WithConv (D.fixedSource →ₐ[k] k), TauCeti.AlgHom.mapDomain ψ' x = 1 →
-      TauCeti.AlgHom.mapDomain D.cover.hom (TauCeti.AlgHom.mapDomain D.fixedSourceMap x) = 1 := by
+  have hkerC : ∀ x : WithConv (D.fixedSource →ₐ[k] k), BialgHom.mapDomain ψ' x = 1 →
+      BialgHom.mapDomain D.cover.hom (BialgHom.mapDomain D.fixedSourceMap x) = 1 := by
     intro x hx
     rw [← hpts, hx, map_one, map_one]
   refine ⟨ψ, ?_, ?_, ?_⟩
@@ -363,7 +369,7 @@ theorem exists_identityComponent_coordinate
   · intro n
     let _ : Coalgebra.IsCocomm k D.torus.obj :=
       TauCeti.torusCommHopfAlgProperty.isCocomm k D.torus D.isTorus
-    let y := TauCeti.AlgHom.mapDomain rM n
+    let y := BialgHom.mapDomain rM n
     obtain ⟨z, hz⟩ := exists_mapDomain_fixedCoordinateMap_eq_pow_three M X σM σX hM
       D.productAut_cube D.cover D.equivariant D.isCentralIsogeny y
     obtain ⟨w, hw⟩ := FixedProduct.exists_mapDomain_productFixedCoordinateMap_eq_pow_three
@@ -408,13 +414,11 @@ theorem exists_identityComponent_coordinate
           FixedProduct.productTensorMap D.torus D.semisimple.obj D.torusAut D.semisimpleAut a from
         congrArg (fun f => f a) hN2src]
       exact h2.symm
-    refine ⟨TauCeti.AlgHom.mapDomain N2 w, hrM ?_⟩
-    change TauCeti.AlgHom.mapDomain (ψ'.comp rM) (TauCeti.AlgHom.mapDomain N2 w) =
-      TauCeti.AlgHom.mapDomain rM (n ^ 9)
-    rw [hψ', map_pow]
-    change TauCeti.AlgHom.mapDomain φ1.hom.hom
-        (TauCeti.AlgHom.mapDomain
-          (N2.comp (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom D.fixedSourceFixedMap)) w) = y ^ 9
+    refine ⟨BialgHom.mapDomain N2 w, hrM ?_⟩
+    rw [hmapDomain_comp rM ψ', map_pow, hψ']
+    rw [← hmapDomain_comp φ1.hom.hom
+      (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom D.fixedSourceFixedMap) (BialgHom.mapDomain N2 w)]
+    rw [hmapDomain_comp (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom D.fixedSourceFixedMap) N2 w]
     rw [hN2, hw, map_pow, hz, ← pow_mul]
 
 end EquivariantReductiveCoverThree

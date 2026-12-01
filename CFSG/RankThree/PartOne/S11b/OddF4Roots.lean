@@ -184,7 +184,7 @@ theorem oddF4SixTorus_ne_one (h2 : (2 : K) ≠ 0) : oddF4SixTorus K ≠ 1 := by
     congrArg Units.val h1
   let b : Label Tag.F4 := Sum.inr ⟨Pi.single oddF4SixIdx 1, isRoot_single Tag.F4 oddF4SixIdx⟩
   have h4 := congrArg (fun f : Module.End K (RootModule Tag.F4 K) => f (Finsupp.single b 1)) h3
-  simp only [Module.End.one_apply] at h4
+  simp only [one_apply_eq_self] at h4
   rw [rootDiag_single] at h4
   have h5 := congrArg (fun x : RootModule Tag.F4 K => x b) h4
   simp only [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h5

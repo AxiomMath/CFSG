@@ -386,7 +386,7 @@ theorem weakClosure_normal_centralizer_factorization
       a * (g * r) = (g * r) * ((g * r)⁻¹ * a * (g * r)) := by group
       _ = (g * r) * a := by rw [heq]
   refine ⟨g * r⁻¹ * g⁻¹,
-    Subgroup.Normal.conj_mem inferInstance r⁻¹ (R.inv_mem hr) g,
+    Subgroup.Normal.conj_mem r⁻¹ (R.inv_mem hr) g,
     g * r, hcentral, ?_⟩
   group
 

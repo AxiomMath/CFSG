@@ -53,10 +53,10 @@ private theorem toral_lead_off_plane {g : V n ≃ₗ[ZMod 2] V n} {i : Fin n}
       g (Pi.single (Sum.inr i) (1 : ZMod 2)) k = 0 := by
   have h1 := congrArg (fun a : V n ≃ₗ[ZMod 2] V n =>
     a (Pi.single (Sum.inl i) (1 : ZMod 2))) hc.eq
-  simp only [LinearEquiv.mul_apply, lead_rot_single_inl] at h1
+  simp only [mul_apply_eq_comp, lead_rot_single_inl] at h1
   have h2 := congrArg (fun a : V n ≃ₗ[ZMod 2] V n =>
     a (Pi.single (Sum.inr i) (1 : ZMod 2))) hc.eq
-  simp only [LinearEquiv.mul_apply, lead_rot_single_inr, map_add] at h2
+  simp only [mul_apply_eq_comp, lead_rot_single_inr, map_add] at h2
   have h1k := congrFun h1 k
   have h2k := congrFun h2 k
   rw [rot_apply_of_ne i _ hk] at h1k
@@ -119,25 +119,25 @@ private theorem toral_lead_exists_pow_rot {g : V n ≃ₗ[ZMod 2] V n} {i : Fin 
     · refine ⟨2, by omega, ?_⟩
       funext k
       rcases k with j | j <;> by_cases h : j = i
-      · subst j; simp [H.1, pow_two, LinearEquiv.mul_apply, rot_apply_inl, rot_apply_inr]
+      · subst j; simp [H.1, pow_two, rot_apply_inl, rot_apply_inr]
       · have hgk := (toral_lead_off_plane hc (k := Sum.inl j) (by simpa [planeOf] using h)).1
-        simp only [pow_two, LinearEquiv.mul_apply]
+        simp only [pow_two, mul_apply_eq_comp]
         repeat rw [rot_apply_of_ne i _ (k := Sum.inl j) (by simpa [planeOf] using h)]
         simp [hgk, h]
-      · subst j; simp [H.2, pow_two, LinearEquiv.mul_apply, rot_apply_inl, rot_apply_inr]
+      · subst j; simp [H.2, pow_two, rot_apply_inl, rot_apply_inr]
       · have hgk := (toral_lead_off_plane hc (k := Sum.inr j) (by simpa [planeOf] using h)).1
-        simp only [pow_two, LinearEquiv.mul_apply]
+        simp only [pow_two, mul_apply_eq_comp]
         repeat rw [rot_apply_of_ne i _ (k := Sum.inr j) (by simpa [planeOf] using h)]
         simp [hgk]
   obtain ⟨m, hm, he⟩ := hex
   refine ⟨m, hm, he, ?_⟩
   have h1 := congrArg (fun a : V n ≃ₗ[ZMod 2] V n =>
     a (Pi.single (Sum.inl i) (1 : ZMod 2))) hc.eq
-  simp only [LinearEquiv.mul_apply, lead_rot_single_inl] at h1
+  simp only [mul_apply_eq_comp, lead_rot_single_inl] at h1
   rw [h1, he]
   have hp := congrArg (fun a : V n ≃ₗ[ZMod 2] V n =>
     a (Pi.single (Sum.inl i) (1 : ZMod 2))) ((Commute.refl (rot n i)).pow_right m).eq
-  simpa only [LinearEquiv.mul_apply, lead_rot_single_inl] using hp
+  simpa only [mul_apply_eq_comp, lead_rot_single_inl] using hp
 
 private theorem lead_single_mem_complement {S : Finset (Fin n)} {k : Fin n ⊕ Fin n}
     (hk : planeOf k ∉ S) : Pi.single k (1 : ZMod 2) ∈ planeSpan n Sᶜ := by
@@ -165,7 +165,7 @@ theorem mem_torus_of_fix_compl_of_commute {S : Finset (Fin n)} {g : V n ≃ₗ[Z
         intro k hk
         apply (rot n i ^ m).injective
         have hcancel : (rot n i ^ m) (g' (Pi.single k (1 : ZMod 2))) =
-            g (Pi.single k 1) := by simp [g', LinearEquiv.mul_apply]
+            g (Pi.single k 1) := by simp [g']
         rw [hcancel]
         by_cases hki : planeOf k = i
         · rcases k with j | j
@@ -248,7 +248,7 @@ private theorem crefl_mul_crefl_mem_supp {S : Finset (Fin n)} {i j : Fin n}
   constructor
   · exact prod_crefl_mem_Om (Sum.inl i) (Sum.inl j)
   · intro v hv
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     have hfix_j : crefl n (Sum.inl j) v = v := by
       apply crefl_inl_apply_of_eq_zero
       exact (mem_planeSpan.mp hv) (Sum.inr j) (by simp [planeOf, Finset.mem_compl, hj])
@@ -273,13 +273,13 @@ private theorem commute_rot_of_mem_torus {S : Finset (Fin n)}
 private theorem rot_sq_apply_single_inl (i : Fin n) :
     (rot n i ^ 2) (Pi.single (Sum.inl i) (1 : ZMod 2)) =
       Pi.single (Sum.inl i) 1 + Pi.single (Sum.inr i) 1 := by
-  rw [pow_two, LinearEquiv.mul_apply, lead_rot_single_inl, lead_rot_single_inr]
+  rw [pow_two, mul_apply_eq_comp, lead_rot_single_inl, lead_rot_single_inr]
 
 private lemma crefl_mul_apply_single_inl {i j : Fin n} :
     (crefl n (Sum.inl i) * crefl n (Sum.inl j))
         (Pi.single (Sum.inl i) (1 : ZMod 2)) =
       Pi.single (Sum.inl i) (1 : ZMod 2) := by
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   have hfix : crefl n (Sum.inl j) (Pi.single (Sum.inl i) (1 : ZMod 2)) =
       Pi.single (Sum.inl i) (1 : ZMod 2) := by
     apply crefl_inl_apply_of_eq_zero
@@ -290,7 +290,7 @@ private lemma crefl_mul_apply_single_inr {i j : Fin n} (hij : i ≠ j) :
     (crefl n (Sum.inl i) * crefl n (Sum.inl j))
         (Pi.single (Sum.inr i) (1 : ZMod 2)) =
       Pi.single (Sum.inr i) (1 : ZMod 2) + Pi.single (Sum.inl i) (1 : ZMod 2) := by
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   have hfix : crefl n (Sum.inl j) (Pi.single (Sum.inr i) (1 : ZMod 2)) =
       Pi.single (Sum.inr i) (1 : ZMod 2) := by
     apply crefl_inl_apply_of_eq_zero
@@ -319,7 +319,7 @@ private theorem fix_single_inl_inr_of_mem_torus_of_commute
         (crefl n (Sum.inl i) * crefl n (Sum.inl j)) (t x) := by
     intro x
     have h := congrArg (fun f : V n ≃ₗ[ZMod 2] V n => f x) hct.eq
-    simpa only [LinearEquiv.mul_apply] using h
+    simpa only [mul_apply_eq_comp] using h
   have hmain : (rot n i ^ m) (Pi.single (Sum.inl i) (1 : ZMod 2)) =
       (crefl n (Sum.inl i) * crefl n (Sum.inl j))
         ((rot n i ^ m) (Pi.single (Sum.inl i) (1 : ZMod 2))) := by
@@ -406,7 +406,7 @@ theorem fix_single_of_two_of_commute_rot {g : V n ≃ₗ[ZMod 2] V n} {i : Fin n
   obtain ⟨h, hh⟩ : ∃ h : V n ≃ₗ[ZMod 2] V n, h = (rot n i ^ m)⁻¹ * g := ⟨_, rfl⟩
   have hgh : g = rot n i ^ m * h := by rw [hh, mul_inv_cancel_left]
   have hfix : h (Pi.single (Sum.inl i) (1 : ZMod 2)) = Pi.single (Sum.inl i) 1 := by
-    rw [hh, LinearEquiv.mul_apply, he1, ← LinearEquiv.mul_apply, inv_mul_cancel]
+    rw [hh, mul_apply_eq_comp, he1, ← mul_apply_eq_comp, inv_mul_cancel]
     rfl
   have hcomm : Commute (rot n i ^ m) h := by
     rw [hh]
@@ -416,14 +416,14 @@ theorem fix_single_of_two_of_commute_rot {g : V n ≃ₗ[ZMod 2] V n} {i : Fin n
     intro N
     induction N with
     | zero => simp
-    | succ N ih => rw [pow_succ, LinearEquiv.mul_apply, hfix, ih]
+    | succ N ih => rw [pow_succ, mul_apply_eq_comp, hfix, ih]
   have hrot : (rot n i ^ (m * 2 ^ k)) (Pi.single (Sum.inl i) (1 : ZMod 2)) =
       Pi.single (Sum.inl i) 1 := by
     have h1 : g ^ (2 ^ k) = rot n i ^ (m * 2 ^ k) * h ^ (2 ^ k) := by
       rw [hgh, hcomm.mul_pow, pow_mul]
     have h2 := congrArg (fun f : V n ≃ₗ[ZMod 2] V n => f (Pi.single (Sum.inl i) (1 : ZMod 2)))
       h1
-    simp only [hg, LinearEquiv.coe_one, id_eq, LinearEquiv.mul_apply, hpowfix] at h2
+    simp only [hg, FunLike.coe_one_eq_id, id_eq, mul_apply_eq_comp, hpowfix] at h2
     exact h2.symm
   have h3 : 3 ∣ m * 2 ^ k := three_dvd_of_rot_pow_fix hrot
   have hm0 : m = 0 := by

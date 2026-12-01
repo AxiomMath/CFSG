@@ -109,7 +109,7 @@ theorem ggHasLabel_D41_of_isD42 {X : Type} [Group X]
     clear hraw
     rcases lab with ⟨tag, rank, n⟩
     cases tag <;> simp_all [markTag, markRank, markDeg]
-    all_goals split_ifs at htag hrank
+    split_ifs at htag hrank
   subst hlab
   exact hraw
 

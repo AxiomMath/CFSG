@@ -82,7 +82,8 @@ theorem symOutcome_of_alt {X : Type} [Group X] [Finite X] {t : X} {A W : Subgrou
       refine ⟨?_, mem_centralizer_singleton_iff.2 ?_⟩
       · rw [show ι y = _ from hιW ⟨y, hy.1⟩]
         exact (eW ⟨y, hy.1⟩).2
-      · rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hy.2]
+      · show ι y * τ = τ * ι y
+        rw [← map_mul, ← map_mul, (mem_centralizer_singleton_iff.1 hy.2).eq]
     · rintro ⟨hx, hxc⟩
       obtain ⟨w, hw⟩ := lookup_exists_of_mem_alt eW ι hιW hx
       refine ⟨w, ⟨w.2, mem_centralizer_singleton_iff.2 ?_⟩, hw⟩

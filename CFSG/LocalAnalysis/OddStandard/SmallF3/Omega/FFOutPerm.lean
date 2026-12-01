@@ -12,7 +12,7 @@ namespace CFSG.OddStandard.SmallF3.Omega
 theorem ffOut_symmDiff_card_mod {α : Type} [DecidableEq α] (A B : Finset α) :
     (symmDiff A B).card % 2 = (A.card + B.card) % 2 := by
   have h1 : (symmDiff A B).card = (A \ B).card + (B \ A).card := by
-    rw [symmDiff_def, Finset.sup_eq_union]
+    rw [symmDiff_def]
     exact Finset.card_union_of_disjoint disjoint_sdiff_sdiff
   have h2 := Finset.card_sdiff_add_card_inter A B
   have h3 := Finset.card_sdiff_add_card_inter B A

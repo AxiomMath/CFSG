@@ -122,12 +122,12 @@ theorem isSolvable_centralizer_of_commutator {Q : Type*} [Group Q] {g : Q} (hg :
     exact congrArg Subtype.val this
   let f : C₁ →* C :=
     ((commutator Q).subtype.comp C₁.subtype).codRestrict C fun x => hmem x
-  let φ : C →* Abelianization Q := Abelianization.of.comp C.subtype
-  have : Group.IsSolvable (Abelianization Q) := inferInstance
+  let φ : C →* Group.Abelianization Q := Group.Abelianization.of.comp C.subtype
+  have : Group.IsSolvable (Group.Abelianization Q) := inferInstance
   refine Group.isSolvable_of_ker_le_range f φ ?_
   intro x hx
   have hxD : (x : Q) ∈ commutator Q := by
-    rw [← Abelianization.ker_of]
+    rw [← Group.Abelianization.ker_of]
     exact hx
   have hxC₁ : (⟨(x : Q), hxD⟩ : commutator Q) ∈ C₁ := by
     rw [hC₁, Subgroup.mem_centralizer_singleton_iff]

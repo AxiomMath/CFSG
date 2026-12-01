@@ -52,9 +52,10 @@ theorem ly_invol_oddCore : LyInvolOddCore := by
   intro X _ _ hX w hw
   obtain ⟨e0⟩ := hX
   have e1 : X ≃* NativeSporadic.Ly := e0
-  have e2 : L128.GrpEquiv X CFSG.Sporadic.Ly.J := e1.trans CFSG.Sporadic.Ly.lyEquivJ
+  have e2 : L128.GrpEquiv X (CFSG.Sporadic.Ly.J Certificates.certificate3085.lySeed) :=
+    e1.trans (CFSG.Sporadic.Ly.lyEquivJ Certificates.certificate3085.lySeed)
   obtain ⟨hCK, hq, hzc, hcard⟩ := ClassicalInvolution.LyProof.K_facts
-  obtain ⟨E⟩ := L128.centralizer_equiv_of_all_conj (X := X) (Y := ↥CFSG.Sporadic.Ly.J) e2
+  obtain ⟨E⟩ := L128.centralizer_equiv_of_all_conj (X := X) e2
     ClassicalInvolution.LyProof.zJ ClassicalInvolution.LyProof.KJ hCK L128.all_involutions_conj hw
   have E' : L128.GrpEquiv ↥(centralizer ({w} : Set X)) ↥ClassicalInvolution.LyProof.KJ := E
   have h4 : 4 ∣ Nat.card ↥ClassicalInvolution.LyProof.KJ := by

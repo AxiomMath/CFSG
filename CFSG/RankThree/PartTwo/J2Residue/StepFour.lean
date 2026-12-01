@@ -9,6 +9,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Lemmas
 import CFSG.GroupTheory.PGroup.CardCoprime
 import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Radical
 import TauCeti.GroupTheory.Commutator
+import TauCeti.Algebra.Group.Subgroup.Pointwise
 import TauCeti.GroupTheory.SemidirectProduct
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 
@@ -80,10 +81,10 @@ theorem isPGroup_closure_pair_of_orderOf_eq_three {b d : G}
   rintro ⟨x, hxB⟩
   have hxmem : x ∈ Subgroup.zpowers b ⊔ Subgroup.zpowers d := by
     rw [← hB_eq]; exact hxB
-  obtain ⟨y, hy, z, hz, hyz⟩ := (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left hnorm).mp hxmem
+  obtain ⟨y, hy, z, hz, hyz⟩ := (Subgroup.mem_sup_of_right_le_normalizer_left hnorm).mp hxmem
   obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  have hx : x = b ^ m * d ^ n := hyz
+  have hx : x = b ^ m * d ^ n := hyz.symm
   apply Subtype.ext
   change (x : G) ^ (3 : ℕ) = 1
   rw [hx]
@@ -118,10 +119,10 @@ private theorem closure_pair_eq_closure_of_mem_of_notMem_zpowers {b d e : G}
     hcent.trans (Subgroup.centralizer_le_normalizer _)
   have hmem : e ∈ Subgroup.zpowers b ⊔ Subgroup.zpowers d := by
     rw [← hB_eq]; exact he
-  obtain ⟨x, hx, y, hy, hxy⟩ := (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left hnorm).mp hmem
+  obtain ⟨x, hx, y, hy, hxy⟩ := (Subgroup.mem_sup_of_right_le_normalizer_left hnorm).mp hmem
   obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have heq : b ^ m * d ^ n = e := hxy.symm
+  have heq : b ^ m * d ^ n = e := hxy
   have hb3 : b ^ (3 : ℕ) = 1 := by rw [← hb]; exact pow_orderOf_eq_one b
   have hb3z : b ^ (3 : ℤ) = 1 := by simpa using hb3
   have h3m : ¬ (3 : ℤ) ∣ m := by
@@ -456,7 +457,7 @@ theorem exists_commutator_not_mem_of_alpha {L LB Θ : Subgroup G} {b d e : G}
     hF₂r.of_equiv (Subgroup.subgroupOfEquivOfLe hch.1.le).symm
   have hF₂solv : Group.IsSolvable (F₂.subgroupOf F₁) := by
     have : Group.IsNilpotent (F₂.subgroupOf F₁) := hF₂rSub.isNilpotent
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   have hcop : Nat.Coprime (Nat.card B) (Nat.card (F₂.subgroupOf F₁)) := by
     have hcop' : Nat.Coprime (Nat.card B) (Nat.card F₂) :=
       IsPGroup.coprime_card_of_ne 3 r (by omega) B F₂ hB3 hF₂r

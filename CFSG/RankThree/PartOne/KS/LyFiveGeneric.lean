@@ -292,8 +292,8 @@ theorem fiveCoreAt'_map {T' : Type*} [Group T'] (e : T ≃* T') {w : T} (h : Fiv
   obtain ⟨Q, hQC, hQn, hQp, hQc⟩ := h
   refine ⟨Q.map e.toMonoidHom, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨q, hq, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp (hQC hq)]
+    exact Subgroup.mem_centralizer_singleton_iff.mpr
+      ((Subgroup.mem_centralizer_singleton_iff.mp (hQC hq)).map e)
   · rintro g' hg' _ ⟨q, hq, rfl⟩
     have hg : e.symm g' ∈ centralizer ({w} : Set T) := by
       rw [Subgroup.mem_centralizer_singleton_iff] at hg' ⊢

@@ -157,7 +157,7 @@ theorem card_le_two_pow_fifteen {G : Type*} [Group G] [Finite G] (R S : Subgroup
     refine ⟨(hmemC x).2 ?_, hx.1⟩
     have hu := hSy x hx.2
     have hv : x * y * x⁻¹ * y⁻¹ ∈ R := by
-      have : y * x⁻¹ * y⁻¹ ∈ R := Subgroup.Normal.conj_mem inferInstance _ (R.inv_mem hx.1) y
+      have : y * x⁻¹ * y⁻¹ ∈ R := Subgroup.Normal.conj_mem _ (R.inv_mem hx.1) y
       have h2 := R.mul_mem hx.1 this
       simpa [mul_assoc] using h2
     have hw : x * y * x⁻¹ * y⁻¹ ∈ Subgroup.zpowers y :=

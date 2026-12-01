@@ -705,9 +705,10 @@ theorem pow_mul_eq_pow_mul_coprime {p α β u v : ℕ} (hp : p.Prime) (hu : ¬ p
   have hp0 : p ^ α ≠ 0 := pow_ne_zero _ hp.ne_zero
   have hp1 : p ^ β ≠ 0 := pow_ne_zero _ hp.ne_zero
   have h1 := congrArg (padicValNat p) h
-  rw [padicValNat.mul hp0 hu0, padicValNat.mul hp1 hv0, padicValNat.prime_pow,
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hu,
-    padicValNat.eq_zero_of_not_dvd hv] at h1
+  rw [Nat.padicValNat_def, Nat.padicValNat_def, Nat.multiplicity_mul hp0 hu0,
+    Nat.multiplicity_mul hp1 hv0, Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd hu, multiplicity_eq_zero_of_not_dvd hv,
+    add_zero, add_zero] at h1
   have hαβ : α = β := by simpa using h1
   subst hαβ
   exact ⟨rfl, Nat.eq_of_mul_eq_mul_left (pow_pos hp.pos _) h⟩

@@ -265,7 +265,7 @@ theorem exists_invariant_of_plane_sl_prime {p : ℕ} (hp : p.Prime) (hn : 1 ≤ 
     simp [W, LinearMap.mem_ker, sub_eq_zero]
   have hWE : ∀ x ∈ E, ∀ w ∈ W, (x : Matrix (Fin n) (Fin n) F).mulVec w ∈ W := fun x hx w hw => by
     rw [← hρ, hmemW] at *
-    rw [← Module.End.mul_apply, ← hmul, hcomm z hzE x hx, hmul, Module.End.mul_apply, hw]
+    rw [← mul_apply_eq_comp, ← hmul, hcomm z hzE x hx, hmul, mul_apply_eq_comp, hw]
   have hW0 : W ≠ ⊥ := fun h => hw0 (by
     have : w ∈ W := (hmemW w).2 hzw
     rw [h] at this

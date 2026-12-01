@@ -118,12 +118,12 @@ theorem WeylMove.trans {R : Subgroup ↥(adjointGroup τ K)} {β γ δ : Fin τ.
   obtain ⟨r₂, hr₂, ε₂, hε₂, hv₂, hz₂⟩ := h₂ hγ hδ
   refine ⟨r₂ * r₁, R.mul_mem hr₂ hr₁, ε₂ * ε₁, ?_, ?_, ?_⟩
   · rcases hε₁ with rfl | rfl <;> rcases hε₂ with rfl | rfl <;> simp
-  · rw [map_mul, Module.End.mul_apply, hv₁, map_smul, hv₂, smul_smul]
+  · rw [map_mul, mul_apply_eq_comp, hv₁, map_smul, hv₂, smul_smul]
     congr 1
     push_cast
     ring
   · intro z
-    rw [map_mul, Module.End.mul_apply, hz₂, hz₁]
+    rw [map_mul, mul_apply_eq_comp, hz₂, hz₁]
     push_cast
     ring
 
@@ -134,7 +134,7 @@ theorem WeylMove.symm {R : Subgroup ↥(adjointGroup τ K)} {β γ : Fin τ.rank
   have hεε : (ε : K) * ε = 1 := by rcases hε with rfl | rfl <;> simp
   refine ⟨r⁻¹, R.inv_mem hr, ε, hε, ?_, ?_⟩
   · have h1 : endHom K r⁻¹ (endHom K r (rootVec τ K β)) = rootVec τ K β := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     rw [hv, map_smul] at h1
     calc endHom K r⁻¹ (rootVec τ K γ) = ((ε : K) * ε) • endHom K r⁻¹ (rootVec τ K γ) := by
           rw [hεε, one_smul]
@@ -142,7 +142,7 @@ theorem WeylMove.symm {R : Subgroup ↥(adjointGroup τ K)} {β γ : Fin τ.rank
       _ = (ε : K) • rootVec τ K β := by rw [h1]
   · intro z
     have h2 := hz (endHom K r⁻¹ z)
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply] at h2
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self] at h2
     calc (endHom K r⁻¹ z) (rootLabel hβ) = ((ε : K) * ε) * (endHom K r⁻¹ z) (rootLabel hβ) := by
           rw [hεε, one_mul]
       _ = (ε : K) * ((ε : K) * (endHom K r⁻¹ z) (rootLabel hβ)) := by ring
@@ -587,9 +587,9 @@ theorem vanishSub_invariant (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8 ∨ τ = .
     { carrier := {g | (∀ z ∈ Z, endHom K g z ∈ Z) ∧ (∀ z ∈ Z, endHom K g⁻¹ z ∈ Z)}
       one_mem' := ⟨fun z hz => by simpa using hz, fun z hz => by simpa using hz⟩
       mul_mem' := fun {g₁ g₂} h1 h2 => ⟨fun z hz => by
-          rw [map_mul, Module.End.mul_apply]
+          rw [map_mul, mul_apply_eq_comp]
           exact h1.1 _ (h2.1 z hz), fun z hz => by
-          rw [mul_inv_rev, map_mul, Module.End.mul_apply]
+          rw [mul_inv_rev, map_mul, mul_apply_eq_comp]
           exact h2.2 _ (h1.2 z hz)⟩
       inv_mem' := fun {g} h => ⟨h.2, fun z hz => by simpa using h.1 z hz⟩ }
   have hinvgen : ∀ (i : Fin τ.rank) (c : K), xPar (rootOperatorFamily τ) (Pi.single i 1) c ∈ Stab ∧
@@ -608,7 +608,7 @@ theorem vanishSub_invariant (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8 ∨ τ = .
         have hxR : xPar (rootOperatorFamily τ) γ c₀ ∈ R := hrat γ hγ c₀ hc₀
         have hRinv : endHom K (xPar (rootOperatorFamily τ) γ c₀) z ∈ Z := by
           intro r hr
-          rw [← Module.End.mul_apply, ← map_mul]
+          rw [← mul_apply_eq_comp, ← map_mul]
           exact mem_vanishSub.1 hz (r * xPar (rootOperatorFamily τ) γ c₀) (R.mul_mem hr hxR)
         rw [hX c₀] at hRinv
         simpa [add_assoc] using hRinv
@@ -698,7 +698,7 @@ theorem xPar_neg_coord_formula {θ : Fin τ.rank → ℤ} (hθ : IsRoot τ θ) :
           _ = c := by rw [hεε, one_mul]
       have hinv : endHom K w⁻¹ (rootVec τ K (-(reflect τ i v))) = (ε₂ : K) • rootVec τ K (-v) := by
         have h1 : endHom K w⁻¹ (endHom K w (rootVec τ K (-v))) = rootVec τ K (-v) := by
-          rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+          rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
         rw [hv₂, map_smul, CFSG.LieType.Steinberg.Adjoint.reflect_neg] at h1
         calc endHom K w⁻¹ (rootVec τ K (-(reflect τ i v)))
             = ((ε₂ : K) * ε₂) • endHom K w⁻¹ (rootVec τ K (-(reflect τ i v))) := by
@@ -709,7 +709,7 @@ theorem xPar_neg_coord_formula {θ : Fin τ.rank → ℤ} (hθ : IsRoot τ θ) :
       have hmain : endHom K (w * xPar (rootOperatorFamily τ) v ((ε : K) * c) * w⁻¹)
           (rootVec τ K (-(reflect τ i v))) = (ε₂ : K) • endHom K w
             (endHom K (xPar (rootOperatorFamily τ) v ((ε : K) * c)) (rootVec τ K (-v))) := by
-        rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, hinv, map_smul, map_smul]
+        rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hinv, map_smul, map_smul]
       rw [← hx, hmain, Finsupp.smul_apply, hz₁, hform ((ε : K) * c), smul_eq_mul]
       push_cast
       linear_combination ((ε₂ : K) * ε₁ * u * c ^ 2) * hεε
@@ -736,14 +736,14 @@ theorem eq_one_of_sub_mem_vanishSub (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8 �
       mul_mem' := fun {y₁ y₂} h1 h2 v => by
         have e : endHom K (y₁ * y₂) v - v =
             endHom K y₁ (endHom K y₂ v - v) + (endHom K y₁ v - v) := by
-          rw [map_mul, Module.End.mul_apply, map_sub]
+          rw [map_mul, mul_apply_eq_comp, map_sub]
           abel
         rw [e]
         exact Z.add_mem (hinv y₁ _ (h2 v)) (h1 v)
       inv_mem' := fun {y} h v => by
         have e : endHom K y⁻¹ v - v = -(endHom K y (endHom K y⁻¹ v) - endHom K y⁻¹ v) := by
           have : endHom K y (endHom K y⁻¹ v) = v := by
-            rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+            rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
           rw [this]
           abel
         rw [e]
@@ -751,8 +751,8 @@ theorem eq_one_of_sub_mem_vanishSub (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8 �
   have hNn : N.Normal := ⟨fun y hy h v => by
     have e : endHom K (h * y * h⁻¹) v - v = endHom K h (endHom K y (endHom K h⁻¹ v) - endHom K h⁻¹ v) := by
       have : endHom K h (endHom K h⁻¹ v) = v := by
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
-      rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, map_sub, this]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
+      rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, map_sub, this]
     rw [e]
     exact hinv h _ (hy _)⟩
   have := isSimpleGroup_adjointGroup_of_type (K := K) hτ
@@ -829,9 +829,10 @@ theorem mem_subfieldGroup_of_entries (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8 �
     have h1 := hent r hr r' hr'
     unfold entry at h1
     rw [hv]
-    simp only [LinearMap.sub_apply, map_sub, Finsupp.sub_apply, ← Module.End.mul_apply, ← map_mul] at h1 ⊢
+    simp only [LinearMap.sub_apply, map_sub, Finsupp.sub_apply] at h1 ⊢
     rw [sub_eq_zero]
-    simpa [mul_assoc, Module.End.mul_apply] using h1
+    simp only [← mul_apply_eq_comp, ← map_mul, mul_assoc] at h1 ⊢
+    exact h1
   have hspan := span_orbit_eq_top hτ h3 hrat hθ
   have hle : Submodule.span K {x | ∃ r ∈ R, x = endHom K r (rootVec τ K θ)} ≤
       Z.comap (endHom K g₂ - endHom K g) := by
@@ -844,9 +845,9 @@ theorem mem_subfieldGroup_of_entries (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8 �
     intro v
     have h1 := hDV (endHom K g⁻¹ v)
     have e1 : endHom K g (endHom K g⁻¹ v) = v := by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     rw [LinearMap.sub_apply, e1] at h1
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
     exact h1
   have h1 := eq_one_of_sub_mem_vanishSub hτ h3 hrat hθ (g₂ * g⁻¹) hx
   have h2 : g₂ = g := mul_inv_eq_one.1 h1

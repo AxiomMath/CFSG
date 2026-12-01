@@ -26,7 +26,7 @@ theorem zmod_two_add_self (x : W) : x + x = 0 := by
 theorem eq_of_sq_sub_one_eq_zero {φ : Module.End (ZMod 2) W} (h3 : φ * φ * φ = 1) {x : W}
     (h : (φ - 1) ((φ - 1) x) = 0) : φ x = x := by
   have h0 : φ (φ x) - φ x - (φ x - x) = 0 := by
-    simpa only [LinearMap.sub_apply, Module.End.one_apply, map_sub] using h
+    simpa only [LinearMap.sub_apply, one_apply_eq_self, map_sub] using h
   have e : φ (φ x) - φ x - (φ x - x) = φ (φ x) + x - (φ x + φ x) := by abel
   rw [e, zmod_two_add_self, sub_zero] at h0
   have h1 : φ (φ x) = x := by
@@ -34,7 +34,7 @@ theorem eq_of_sq_sub_one_eq_zero {φ : Module.End (ZMod 2) W} (h3 : φ * φ * φ
     rw [h2]
     exact neg_eq_of_add_eq_zero_right (zmod_two_add_self x)
   have h4 : (φ * φ * φ) x = x := by rw [h3]; rfl
-  have h5 : φ (φ (φ x)) = x := by simpa [Module.End.mul_apply] using h4
+  have h5 : φ (φ (φ x)) = x := by simpa [mul_apply_eq_comp] using h4
   rw [h1] at h5
   exact h5
 
@@ -118,14 +118,14 @@ theorem secTrivial_of_commutator {ρ : Representation (ZMod 2) G W} {L B : Subgr
     (hBtriv : ∀ b ∈ B, ∀ y ∈ U, ρ b y - y ∈ X) :
     ∀ l ∈ L, ∀ y ∈ U, ρ l y - y ∈ X := by
   have hcancel : ∀ (a : G) (y : W), ρ a⁻¹ (ρ a y) = y := fun a y => by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
     rfl
   let S₀ : Subgroup G :=
     { carrier := {k | k ∈ L ⊔ B ∧ ∀ y ∈ U, ρ k y - y ∈ X}
       mul_mem' := fun {a b} ha hb => by
         refine ⟨(L ⊔ B).mul_mem ha.1 hb.1, fun y hy => ?_⟩
         have e : ρ (a * b) y - y = ρ a (ρ b y - y) + (ρ a y - y) := by
-          simp only [map_mul, Module.End.mul_apply, map_sub]
+          simp only [map_mul, mul_apply_eq_comp, map_sub]
           abel
         rw [e]
         exact X.add_mem (hX a ha.1 _ (hb.2 y hy)) (ha.2 y hy)
@@ -144,7 +144,7 @@ theorem secTrivial_of_commutator {ρ : Representation (ZMod 2) G W} {L B : Subgr
       have e1 : ρ h (ρ h⁻¹ y) = y := by
         have := hcancel h⁻¹ y
         rwa [inv_inv] at this
-      simp only [map_mul, Module.End.mul_apply, map_sub]
+      simp only [map_mul, mul_apply_eq_comp, map_sub]
       rw [e1]
     rw [e]
     exact hX h hh _ (hk.2 _ (hU h⁻¹ ((L ⊔ B).inv_mem hh) y hy))
@@ -205,7 +205,7 @@ theorem exists_q3a6_section [Finite G] [Finite W] (ρ : Representation (ZMod 2) 
       apply Subtype.ext
       apply hρ
       ext v
-      rw [Subgroup.coe_one, map_one, Module.End.one_apply]
+      rw [Subgroup.coe_one, map_one, one_apply_eq_self]
       exact (h k.2).2 v Submodule.mem_top
     rw [h1 a, h1 b]
   obtain ⟨B, hBA, hUinv, hLU, hBU, hbest, hquad, hmove, -⟩ :=
@@ -224,7 +224,7 @@ theorem exists_q3a6_section [Finite G] [Finite W] (ρ : Representation (ZMod 2) 
     apply hne
     have h1 : ⁅k, b⁆ ∈ ⁅L, B⁆ := Subgroup.commutator_mem_commutator hk hb
     rw [hbot, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
-    rw [← Module.End.mul_apply, ← map_mul, ← h1, map_mul, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, ← h1, map_mul, mul_apply_eq_comp]
   have hUU : commOn ρ L (commOn ρ L ⊤) = commOn ρ L ⊤ := commOn_commOn_eq hA2 hAN hLA
   have hcen := ms24_comm ρ hBN hLB hUU hquad
   have hbudU := two_pow_secCod_le hbest hcen
@@ -247,9 +247,9 @@ theorem exists_q3a6_section [Finite G] [Finite W] (ρ : Representation (ZMod 2) 
     apply hρ
     ext w
     have h0 : (ρ g - 1) ((ρ g - 1) w) = 0 := by
-      simp only [LinearMap.sub_apply, Module.End.one_apply]
+      simp only [LinearMap.sub_apply, one_apply_eq_self]
       rw [hcon _ (hmemU w), sub_self]
-    rw [map_one, Module.End.one_apply]
+    rw [map_one, one_apply_eq_self]
     exact eq_of_sq_sub_one_eq_zero hρg3 h0
   set U1 : Submodule (ZMod 2) W := U.map (ρ g - 1) with hU1
   have hU1ne : U1 ≠ ⊥ := by
@@ -258,7 +258,7 @@ theorem exists_q3a6_section [Finite G] [Finite W] (ρ : Representation (ZMod 2) 
     have : (ρ g - 1) u ∈ U1 := Submodule.mem_map_of_mem hu
     rw [h, Submodule.mem_bot] at this
     apply hne
-    simpa only [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] using this
+    simpa only [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] using this
   have hU1U : U1 ≤ U := by
     rintro _ ⟨u, hu, rfl⟩
     exact U.sub_mem (hUg u hu) hu
@@ -267,7 +267,7 @@ theorem exists_q3a6_section [Finite G] [Finite W] (ρ : Representation (ZMod 2) 
     intro h hh v hv
     obtain ⟨u, hu, rfl⟩ := hv
     have e : ρ h (ρ g u - u) = ρ (h * g * h⁻¹) (ρ h u) - ρ h u := by
-      simp only [map_mul, Module.End.mul_apply, map_sub]
+      simp only [map_mul, mul_apply_eq_comp, map_sub]
       rw [rep_inv_apply_apply ρ h]
     obtain ⟨w, hw, hwe⟩ := exists_center_of_conj (hLBN hh) hz0
     have hUh : ρ h u ∈ U := hUinv h hh u hu
@@ -282,16 +282,16 @@ theorem exists_q3a6_section [Finite G] [Finite W] (ρ : Representation (ZMod 2) 
       refine ⟨ρ g (ρ h u) + ρ h u, U.add_mem (hUg _ hUh) hUh, ?_⟩
       have e2 : ((z0 ^ 2 : ↥L) : G) = g * g := by rw [pow_two]; rfl
       rw [e2]
-      simp only [LinearMap.sub_apply, Module.End.one_apply, map_add, map_mul,
-        Module.End.mul_apply]
+      simp only [LinearMap.sub_apply, one_apply_eq_self, map_add, map_mul,
+        mul_apply_eq_comp]
       abel
   have hU1fix : ∀ v ∈ U1, ρ g v = v → v = 0 := by
     rintro _ ⟨u, hu, rfl⟩ hfix
     have h0 : (ρ g - 1) ((ρ g - 1) u) = 0 := by
-      simp only [LinearMap.sub_apply, Module.End.one_apply] at hfix ⊢
+      simp only [LinearMap.sub_apply, one_apply_eq_self] at hfix ⊢
       rw [hfix, sub_self]
     have := eq_of_sq_sub_one_eq_zero hρg3 h0
-    simp only [LinearMap.sub_apply, Module.End.one_apply, this, sub_self]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, this, sub_self]
   obtain ⟨X, hXU1, hXmin⟩ := exists_isMinSec_bot ρ (L ⊔ B) hU1ne hU1inv
   have hXU : X ≤ U := hXU1.trans hU1U
   have hXne : X ≠ ⊥ := ne_of_gt hXmin.2.2.1
@@ -344,7 +344,7 @@ theorem q3a6_finrank_of_section [Finite G] [Finite W] (ρ : Representation (ZMod
       exact hXne (eq_bot_iff.2 fun x hx => (Submodule.mem_bot _).2 (hcon x hx))
     have h2 := congrArg (fun u : (Module.End (ZMod 2) Q)ˣ =>
       (u : Module.End (ZMod 2) Q) (Submodule.Quotient.mk ⟨x, hx⟩)) h1
-    simp only [hσL, MonoidHom.comp_apply, Units.val_one, Module.End.one_apply] at h2
+    simp only [hσL, MonoidHom.comp_apply, Units.val_one, one_apply_eq_self] at h2
     rw [hσu_apply, hσ, secRep_mk, Submodule.Quotient.eq] at h2
     have h3 : ρ g x - x = 0 := by
       have h4 := h2
@@ -451,7 +451,7 @@ theorem q3a6_finrank_of_section [Finite G] [Finite W] (ρ : Representation (ZMod
       refine LinearMap.ext fun q => ?_
       induction q using Submodule.Quotient.induction_on with
       | H z =>
-        rw [Units.val_one, Module.End.one_apply, hσB, MonoidHom.comp_apply, hσu_apply, hσ,
+        rw [Units.val_one, one_apply_eq_self, hσB, MonoidHom.comp_apply, hσu_apply, hσ,
           secRep_mk]
         congr 1
         apply Subtype.ext

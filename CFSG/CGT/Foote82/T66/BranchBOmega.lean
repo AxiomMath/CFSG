@@ -93,7 +93,7 @@ theorem dimComm_eq (g : GL (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)) :
         Module.End (ZMod 2) (Fin 2 ⊕ Fin 2 ⊕ Fin 2 → ZMod 2)) - 1) := by
     refine LinearMap.ext fun x => ?_
     rw [Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec, LinearMap.sub_apply,
-      Module.End.one_apply, LinearEquiv.coe_coe,
+      one_apply_eq_self, LinearEquiv.coe_coe,
       CFSG.ClassicalGroups.Orthogonal.toLinEquiv_apply]
   show Module.finrank (ZMod 2) ↥(LinearMap.range (Matrix.mulVecLin
     ((g : Matrix (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)) - 1))) = _

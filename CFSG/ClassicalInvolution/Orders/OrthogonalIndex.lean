@@ -127,7 +127,8 @@ theorem detSpinorNorm_apply (hQ : Q.Nondegenerate) (g : TauCeti.QuadraticMap.ort
 theorem detSpinorNorm_reflectionOrthogonal (hQ : Q.Nondegenerate) (v : V) [Invertible (Q v)] :
     detSpinorNorm hQ (TauCeti.QuadraticMap.reflectionOrthogonal Q v) =
       (-1, squareClassHom (unitOfInvertible (Q v))) := by
-  simp [detSpinorNorm, orthogonalSpinorNorm_reflectionOrthogonal]
+  rw [detSpinorNorm_apply, QuadraticMap.orthogonalDet_reflectionOrthogonal,
+    orthogonalSpinorNorm_reflectionOrthogonal]
 
 
 theorem orthogonalGroup_index_four (hQ : (polarBilin Q).Nondegenerate) {P₁ P₂ P₃ : HypPair Q}
@@ -169,6 +170,8 @@ theorem orthogonalGroup_index_four (hQ : (polarBilin Q).Nondegenerate) {P₁ P�
   have hvν : Q vν = ν := map_hypPair_add_smul P₁ ν
   have inv1 : Invertible (Q v₁) := invertibleOfNonzero (by rw [hv₁]; exact one_ne_zero)
   have invν : Invertible (Q vν) := invertibleOfNonzero (by rw [hvν]; exact hν0)
+  set σν : Multiplicative (SquareClassGroup K) := squareClassHom (unitOfInvertible (Q vν))
+    with hσνdef
   set s₁ : O := TauCeti.QuadraticMap.reflectionOrthogonal Q v₁ with hs₁def
   set sν : O := TauCeti.QuadraticMap.reflectionOrthogonal Q vν with hsνdef
   have hs₁ : s₁ * s₁ = 1 := TauCeti.QuadraticMap.reflectionOrthogonal_mul_self Q v₁
@@ -228,13 +231,16 @@ theorem orthogonalGroup_index_four (hQ : (polarBilin Q).Nondegenerate) {P₁ P�
   have hu₁ : unitOfInvertible (Q v₁) = 1 := Units.ext (by simp [hv₁])
   have hΦs₁ : Φ s₁ = (-1, 1) := by
     rw [hs₁def, hΦ, detSpinorNorm_reflectionOrthogonal, hu₁, map_one]
-  have hσν : squareClassHom (unitOfInvertible (Q vν)) ≠ 1 := by
+    rfl
+  have hσν : σν ≠ 1 := by
+    rw [hσνdef]
     intro h
     have h1 : unitOfInvertible (Q vν) ∈ (squareClassHom (K := K)).ker := h
-    rw [ker_squareClassHom, Subgroup.mem_square, ← isSquare_units_val_iff] at h1
+    rw [ker_squareClassHom, Subgroup.mem_square, ← Units.isSquare_coe_iff] at h1
     exact hν (by simpa [hvν] using h1)
-  have hΦsν : Φ sν = (-1, squareClassHom (unitOfInvertible (Q vν))) := by
-    rw [hsνdef, hΦ, detSpinorNorm_reflectionOrthogonal]
+  have hΦsν : Φ sν = (-1, σν) := by
+    rw [hsνdef, hΦ, detSpinorNorm_reflectionOrthogonal, ← hσνdef]
+    rfl
   have hneg : (-1 : Kˣ) ≠ 1 := by
     intro h
     apply h2
@@ -242,10 +248,10 @@ theorem orthogonalGroup_index_four (hQ : (polarBilin Q).Nondegenerate) {P₁ P�
     simp only [Units.val_neg, Units.val_one] at this
     linear_combination -this
   have hΨa : Ψ a = (-1, 1) := by rw [ha, hΨ, hΦs₁]
-  have hΨb : Ψ b = (-1, squareClassHom (unitOfInvertible (Q vν))) := by rw [hb, hΨ, hΦsν]
-  have hΨab : Ψ (a * b) = (1, squareClassHom (unitOfInvertible (Q vν))) := by
+  have hΨb : Ψ b = (-1, σν) := by rw [hb, hΨ, hΦsν]
+  have hΨab : Ψ (a * b) = (1, σν) := by
     rw [map_mul, hΨa, hΨb]
-    ext
+    refine Prod.ext ?_ ?_
     · simp
     · simp
   have hΨinj : Function.Injective Ψ := by

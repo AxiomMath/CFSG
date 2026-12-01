@@ -377,7 +377,7 @@ private theorem equivariantBasis_pow_apply
   | zero => simp
   | succ n ih =>
       intro i
-      rw [pow_succ', pow_succ', LinearEquiv.mul_apply, Equiv.Perm.mul_apply,
+      rw [pow_succ', pow_succ', mul_apply_eq_comp, Equiv.Perm.mul_apply,
         ih i, hT]
 
 /-- A permutation induced by a linear equivalence on a basis satisfies every

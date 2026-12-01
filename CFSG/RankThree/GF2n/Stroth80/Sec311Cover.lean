@@ -129,7 +129,7 @@ theorem commutator_eq_top_of_root [Finite R] (N N₀ L : Subgroup R) [N₀.Norma
       congr 1
       group
     rw [hy']
-    exact (Subgroup.Normal.conj_mem inferInstance _ (hAcomm ⟨_, hl, rfl⟩) _)
+    exact (inferInstance : (commutator (R ⧸ N₀)).Normal).conj_mem _ (hAcomm ⟨_, hl, rfl⟩) _
   · exact (QuotientGroup.mk_one N₀ : (QuotientGroup.mk 1 : R ⧸ N₀) = 1) ▸ Subgroup.one_mem _
   · intro a b ha hb
     rw [QuotientGroup.mk_mul]

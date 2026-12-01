@@ -179,7 +179,7 @@ private theorem eq_zero_of_fixed_of_planePowers {p k : ℕ}
       | zero => intro x hx; simpa using hx
       | succ n ih =>
           intro x hx
-          rw [pow_succ, LinearEquiv.mul_apply]
+          rw [pow_succ, mul_apply_eq_comp]
           exact ih _ (hF.maps_to c x hx)
     have hdU : ∀ x ∈ U c, (d : V ≃ₗ[F] V) x ∈ U c := by
       intro x hx

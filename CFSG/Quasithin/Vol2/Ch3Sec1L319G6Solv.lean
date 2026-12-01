@@ -71,7 +71,8 @@ theorem symBlk_natBlock_false {M₀ H : Subgroup (MulAut V)} {m e : ℕ} (hS : S
   have hf : ∀ x, f x = 1 := by
     intro x
     have hr : Group.IsPerfect ↥f.range := Group.IsPerfect.range f
-    have hs : Subsingleton ↥f.range := inferInstance
+    have hs : Subsingleton ↥f.range :=
+      Group.IsPerfect.subsingleton_of_isMulCommutative (G := ↥f.range) (hG := hr)
     have h1 : (⟨f x, ⟨x, rfl⟩⟩ : ↥f.range) = 1 := Subsingleton.elim _ _
     exact congrArg Subtype.val h1
   have h0 : 0 < m := by omega

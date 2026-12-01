@@ -130,12 +130,11 @@ theorem exists_root : ∃ k ∈ escapingSylowImage S z,
 
 theorem exists_involution_mem_sylow : ∃ x ∈ J, orderOf x = 2 ∧ x ≠ escapingBar z ∧
     x ∈ escapingSylowImage S z := by
-  have := hs.normal
   obtain ⟨x, hxJ, hx, hne⟩ := hs.involution
   obtain ⟨g, hg⟩ := exists_conj_mem_sylow_of_pow (sylowBarSylow hs.central) (n := 1)
     (x := x) (by rw [pow_one]; have h := pow_orderOf_eq_one x; rwa [hx] at h)
   rw [coe_sylowBarSylow, sylowBar_range] at hg
-  refine ⟨g * x * g⁻¹, Subgroup.Normal.conj_mem inferInstance x hxJ g, ?_, fun h => hne ?_, hg⟩
+  refine ⟨g * x * g⁻¹, Subgroup.Normal.conj_mem (H := J) (self := hs.normal) x hxJ g, ?_, fun h => hne ?_, hg⟩
   · simpa only [MulAut.conj_apply] using ((MulAut.conj g).orderOf_eq x).trans hx
   · rw [show x = g⁻¹ * (g * x * g⁻¹) * g by group, h, (hs.quotientData.commute_bar g⁻¹).eq,
       mul_assoc, inv_mul_cancel, mul_one]

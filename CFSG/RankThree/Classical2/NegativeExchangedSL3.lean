@@ -117,8 +117,7 @@ theorem negFrobSL_negFrobSL_eq_self_iff (X : SL(n, Ω)) :
     apply Subtype.ext
     rw [coe_negFrobSL_negFrobSL]
     ext i j
-    rw [Matrix.map_apply, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-      Matrix.map_apply]
+    rw [Matrix.map_apply, Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
     exact mem_frobSqFixedField.mp (A i j).2
 
 theorem natCard_frobSqFixedField [IsAlgClosure k Ω] :
@@ -514,7 +513,7 @@ theorem map_subtype_mem_center_iff (A : SL(n, frobSqFixedField k Ω)) :
     obtain ⟨c, hc, hcA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp h
     refine Matrix.SpecialLinearGroup.mem_center_iff.mpr ⟨(c : Ω), ?_, ?_⟩
     · rw [← SubmonoidClass.coe_pow, hc, OneMemClass.coe_one]
-    · rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, ← hcA, scalar_map]
+    · rw [Matrix.SpecialLinearGroup.map_apply_coe, ← hcA, scalar_map]
       rfl
 
 theorem layerMap_eq_one_iff (hn : 1 ≤ n) (A : SL(n, frobSqFixedField k Ω)) :

@@ -698,7 +698,9 @@ theorem isUpsilonComponent_of_le {B K : Subgroup G} {x : G}
     have := hsimple.toNontrivial
     by_contra h
     rw [not_nontrivial_iff_subsingleton] at h
-    have : Subsingleton (↥Kb ⧸ Subgroup.center ↥Kb) := inferInstance
+    have : Subsingleton (↥Kb ⧸ Subgroup.center ↥Kb) :=
+      show Subsingleton (Quotient (QuotientGroup.leftRel (Subgroup.center ↥Kb))) from
+        inferInstance
     exact not_subsingleton _ ‹_›
   obtain ⟨a, ha⟩ := exists_ne (1 : ↥Kb)
   have h2 : (a : ↥X ⧸ GLAPPrimeCore 3 ↥X) ∈ (⊥ : Subgroup (↥X ⧸ GLAPPrimeCore 3 ↥X)) := by

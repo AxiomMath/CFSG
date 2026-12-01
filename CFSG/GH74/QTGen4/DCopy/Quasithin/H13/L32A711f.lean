@@ -148,10 +148,10 @@ theorem false_C3_F4 (hidx : ¬ T.relIndex H ∣ 9)
       rw [Subgroup.mem_centralizer_singleton_iff]
       have hqx : (q : G) * x = x * q :=
         Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_subgroupOf.mp hq).2
-      simp only [MulEquiv.coe_toMonoidHom]
-      rw [← map_mul, ← map_mul]
-      congr 1
-      exact Subtype.ext hqx
+      have hc : Commute q ⟨(x : G), hxE⟩ := by
+        show q * ⟨(x : G), hxE⟩ = ⟨(x : G), hxE⟩ * q
+        exact Subtype.ext hqx
+      simpa only [MulEquiv.coe_toMonoidHom] using hc.map φ.toMonoidHom
     have h2 := Sp5.card_le_two_of_le_centralizer hord hP'2 hP'C
     rw [hP', Subgroup.card_map_of_injective (f := φ.toMonoidHom) φ.injective,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPE).toEquiv] at h2

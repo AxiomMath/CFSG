@@ -183,7 +183,7 @@ private def fixedEmbeddingEquiv (k : ℕ) (g : G) :
        inj' := fun _ _ h => e.injective (Subtype.ext h) }, by
       apply Function.Embedding.ext
       intro i
-      rw [Function.Embedding.smul_apply]
+      rw [smul_apply]
       exact (e i).2⟩
   left_inv _ := rfl
   right_inv _ := rfl

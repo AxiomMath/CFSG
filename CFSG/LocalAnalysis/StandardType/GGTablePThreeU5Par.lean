@@ -19,9 +19,9 @@ private lemma eigenspace_eq_bot_of_cube_ne_one {K : Type} [Field K] {V : Type} [
   rw [Module.End.mem_eigenspace_iff] at hv
   have h3 : D (D (D v)) = v := by
     have h := congrArg (fun f : Module.End K V => f v) hD
-    simp only [Module.End.one_apply] at h
+    simp only [one_apply_eq_self] at h
     rw [show D ^ 3 = D * D * D by rw [pow_succ, pow_succ, pow_one],
-      Module.End.mul_apply, Module.End.mul_apply] at h
+      mul_apply_eq_comp, mul_apply_eq_comp] at h
     exact h
   simp only [hv, map_smul, smul_smul] at h3
   have hm : μ * μ * μ = μ ^ 3 := by ring
@@ -380,7 +380,7 @@ theorem u5_par_impossible {K : Type} [Field K] [Finite K] [CharP K 2] {q : ℕ}
     rw [Module.End.genEigenspace_one]
     ext x
     simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply,
-      Module.End.one_apply, sub_eq_zero, Module.End.mem_eigenspace_iff]
+      one_apply_eq_self, sub_eq_zero, Module.End.mem_eigenspace_iff]
   have hsup_gen : ⨆ μ : K, (D.genEigenspace μ) 1 = ⊤ := by
     apply top_le_iff.mp
     rw [← hsup]
@@ -455,7 +455,7 @@ theorem u5_par_impossible {K : Type} [Field K] [Finite K] [CharP K 2] {q : ℕ}
         intro a b
         ext x
         simp only [Subgroup.coe_mul, Units.val_mul, Matrix.toLin'_mul, LinearMap.comp_apply,
-          Module.End.mul_apply] }
+          mul_apply_eq_comp] }
   have hρiso : ∀ a : A, ∀ u v : Fin 5 → K, F.β (ρ a u) (ρ a v) = F.β u v := by
     intro a u v
     have := CFSG.LieType.BorelTits.statedSU_preserves hKf (hA a.2) u v
@@ -478,7 +478,7 @@ theorem u5_par_impossible {K : Type} [Field K] [Finite K] [CharP K 2] {q : ℕ}
     intro h0
     have hz : ρ a e = 0 := by rw [hc, h0, zero_smul]
     have hx : ρ a⁻¹ (ρ a e) = e := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     rw [hz, map_zero] at hx
     exact he0 hx.symm
   have hρD : ∀ a : A, ρ a * D = D * ρ a := by
@@ -493,9 +493,9 @@ theorem u5_par_impossible {K : Type} [Field K] [Finite K] [CharP K 2] {q : ℕ}
     intro a x hx
     have hx' : D x = α • x := Module.End.mem_eigenspace_iff.mp hx
     have h : D (ρ a x) = α • (ρ a x) := by
-      calc D (ρ a x) = (D * ρ a) x := (Module.End.mul_apply D (ρ a) x).symm
+      calc D (ρ a x) = (D * ρ a) x := (mul_apply_eq_comp D (ρ a) x).symm
         _ = (ρ a * D) x := by rw [← hρD a]
-        _ = ρ a (D x) := Module.End.mul_apply (ρ a) D x
+        _ = ρ a (D x) := mul_apply_eq_comp (ρ a) D x
         _ = ρ a (α • x) := by rw [hx']
         _ = α • (ρ a x) := map_smul (ρ a) α x
     exact Module.End.mem_eigenspace_iff.mpr h
@@ -514,7 +514,7 @@ theorem u5_par_impossible {K : Type} [Field K] [Finite K] [CharP K 2] {q : ℕ}
   let rEα : A →* Module.End K Eα :=
     { toFun := fun a => (ρ a).restrict (hρEα a)
       map_one' := by ext x; simp
-      map_mul' := by intro a b; ext x; simp [map_mul, Module.End.mul_apply] }
+      map_mul' := by intro a b; ext x; simp [map_mul] }
   have heE : e ∈ E := by
     refine Submodule.mem_inf.mpr ⟨heEα, ?_⟩
     rw [F.mem_perp_span_singleton]
@@ -723,10 +723,10 @@ theorem u5_par_impossible {K : Type} [Field K] [Finite K] [CharP K 2] {q : ℕ}
       have h1 : ((ρ a) ^ 3) e = c₀ ^ 3 • e := by
         rw [show (ρ a : Module.End K (Fin 5 → K)) ^ 3 = ρ a * ρ a * ρ a by
           rw [pow_succ, pow_two]]
-        simp only [Module.End.mul_apply, hc₀e, map_smul, smul_smul]
+        simp only [mul_apply_eq_comp, hc₀e, map_smul, smul_smul]
         rw [show c₀ * (c₀ * c₀) = c₀ ^ 3 by ring]
       have h2 : (ρ (a ^ 3)) e = c₀ ^ 3 • e := by rw [map_pow]; exact h1
-      rw [ha3, map_one, Module.End.one_apply] at h2
+      rw [ha3, map_one, one_apply_eq_self] at h2
       have : (c₀ ^ 3 - 1) • e = 0 := by rw [sub_smul, one_smul, h2.symm, sub_self]
       rcases smul_eq_zero.mp this with h | h
       · exact sub_eq_zero.mp h

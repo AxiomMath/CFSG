@@ -109,7 +109,7 @@ theorem commute_of_fixW_of_fix (h₁₂ : P₁.Orth P₂) {g h : V ≃ₗ[K] V}
     · rw [← h4, polar_map_of_mem hhO, w4]
   refine LinearEquiv.ext fun x => ?_
   have hx := inW_sub_uPart h₁₂ x
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, eq_sub_uPart_add (P₁ := P₁) (P₂ := P₂) x,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, eq_sub_uPart_add (P₁ := P₁) (P₂ := P₂) x,
     map_add, map_add, hu, hgW _ (hW _ hx), map_add, map_add, hgW _ hx, hgu]
 
 end Decomp
@@ -208,10 +208,10 @@ theorem apply_eq_self_of_sq_of_pow {g : V ≃ₗ[K] V} {v : V} (hsq : g (g v) = 
     induction k with
     | zero => simp
     | succ k ih =>
-      rw [show 2 * (k + 1) = 2 * k + 2 by ring, pow_add, LinearEquiv.mul_apply, _root_.sq,
-        LinearEquiv.mul_apply, hsq, ih]
+      rw [show 2 * (k + 1) = 2 * k + 2 by ring, pow_add, mul_apply_eq_comp, _root_.sq,
+        mul_apply_eq_comp, hsq, ih]
   have h := LinearEquiv.congr_fun hgm v
-  rw [pow_succ', LinearEquiv.mul_apply, hk] at h
+  rw [pow_succ', mul_apply_eq_comp, hk] at h
   exact h
 
 end Plane
@@ -437,7 +437,7 @@ theorem apply_mem_spanU₄_of_commute [CharP K 2] (h₁₂ : P₁.Orth P₂) {g 
     s v ∈ spanU₄ P₁ P₂ := by
   obtain ⟨u, -, rfl⟩ := exists_mem_spanU₄_sub_eq h₁₂ hgL hgW hm hgm hg1 hv
   have h := LinearEquiv.congr_fun hsg u
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h
+  rw [mul_apply_eq_comp, mul_apply_eq_comp] at h
   rw [map_sub, h]
   exact sub_mem_spanU₄ h₁₂ hgL hgW (s u)
 
@@ -447,7 +447,7 @@ theorem inW_apply_of_commute [CharP K 2] (h₁₂ : P₁.Orth P₂) {g s : V ≃
     InW P₁ P₂ (s w) := by
   refine inW_of_apply_eq_self h₁₂ hgL hgW hm hgm hg1 ?_
   have h := LinearEquiv.congr_fun hsg w
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hgW w hw] at h
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hgW w hw] at h
   exact h.symm
 
 end Range
@@ -463,7 +463,7 @@ theorem commute_conds_of_commute (h₁₂ : P₁.Orth P₂) {g k : V ≃ₗ[K] V
     c * y = b * z ∧ z * (a - d) = c * (x - u) ∧ b * (x - u) = y * (a - d) := by
   have e1 := LinearEquiv.congr_fun hkg P₁.e
   have e2 := LinearEquiv.congr_fun hkg P₂.e
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at e1 e2
+  rw [mul_apply_eq_comp, mul_apply_eq_comp] at e1 e2
   have L1 : k (g P₁.e) = (a * x + c * y) • P₁.e + (a * z + c * u) • P₂.e := by
     rw [g1, map_add, map_smul, map_smul, k1, k2]; module
   have R1 : g (k P₁.e) = (x * a + z * b) • P₁.e + (x * c + z * d) • P₂.e := by
@@ -548,7 +548,7 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticFor
 variable (K) in
 @[expose] def fixPtSub (T : Set V) : Subgroup (V ≃ₗ[K] V) where
   carrier := {g | ∀ v ∈ T, g v = v}
-  mul_mem' {g h} hg hh v hv := by rw [LinearEquiv.mul_apply, hh v hv, hg v hv]
+  mul_mem' {g h} hg hh v hv := by rw [mul_apply_eq_comp, hh v hv, hg v hv]
   one_mem' _ _ := rfl
   inv_mem' {g} hg v hv := by
     conv_lhs => rw [← hg v hv]
@@ -568,7 +568,7 @@ theorem commutatorElement_apply_eq_of_sub_mem {N : Submodule K V} {A B : V ≃�
   have hAi' : A⁻¹ v = v - (A v - v) := by
     apply A.injective
     rw [LinearEquiv.apply_inv_apply', map_sub, hA _ hAv]; abel
-  calc (A * B * A⁻¹ * B⁻¹) v = A (B (A⁻¹ (B⁻¹ v))) := by simp only [LinearEquiv.mul_apply]
+  calc (A * B * A⁻¹ * B⁻¹) v = A (B (A⁻¹ (B⁻¹ v))) := by simp only [mul_apply_eq_comp]
     _ = A (B (A⁻¹ (v - (B v - v)))) := by rw [hBi']
     _ = A (B (v - (A v - v) - (B v - v))) := by rw [map_sub, hAi _ hBv, hAi']
     _ = A (v - (A v - v)) := by
@@ -605,7 +605,7 @@ theorem fix_e_of_perfect (h₁₂ : P₁.Orth P₂) {g : V ≃ₗ[K] V}
     · exact ⟨_, _, k1⟩
     · exact ⟨_, _, k2⟩
   obtain ⟨x, w, hxw⟩ := hv'
-  rw [commutatorElement_def, LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [commutatorElement_def, mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp,
     hxw, hcomm _ hr' _ (inv_mem hr), ← hxw, LinearEquiv.apply_inv_apply',
     LinearEquiv.apply_inv_apply']
 
@@ -717,7 +717,7 @@ theorem commute_of_model [CharP K 2] (h₁₂ : P₁.Orth P₂) {g : V ≃ₗ[K]
     have hn' := mem_fixPtSub.mp hn
     have hsi : s'⁻¹ * g = g * s'⁻¹ := hsg _ (inv_mem hs')
     have hw' : InW P₁ P₂ (s'⁻¹ w) := inW_apply_of_commute h₁₂ hgL hgW hm hgm hg1 hsi hw
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [hn' _ hw', LinearEquiv.apply_inv_apply']
   have hns := nonscalar_of_ne_one h₁₂ hgL hgW hg1
   have hRe := fix_e_of_perfect h₁₂ hgc hns hRz hRg hRperf

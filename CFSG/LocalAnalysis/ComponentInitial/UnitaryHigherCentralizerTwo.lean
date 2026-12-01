@@ -24,13 +24,13 @@ variable {k : Type*} [Field k] {W V' : Type*} [AddCommGroup W] [Module k W] [Add
       val_inv := LinearMap.ext fun w => by
         change Ψ.symm ((x : V' →ₗ[k] V') (Ψ (Ψ.symm
           (((x⁻¹ : LinearMap.GeneralLinearGroup k V') : V' →ₗ[k] V') (Ψ w))))) = w
-        rw [LinearEquiv.apply_symm_apply, ← Module.End.mul_apply, ← Units.val_mul,
-          mul_inv_cancel, Units.val_one, Module.End.one_apply, LinearEquiv.symm_apply_apply]
+        rw [LinearEquiv.apply_symm_apply, ← mul_apply_eq_comp, ← Units.val_mul,
+          mul_inv_cancel, Units.val_one, one_apply_eq_self, LinearEquiv.symm_apply_apply]
       inv_val := LinearMap.ext fun w => by
         change Ψ.symm (((x⁻¹ : LinearMap.GeneralLinearGroup k V') : V' →ₗ[k] V') (Ψ (Ψ.symm
           ((x : V' →ₗ[k] V') (Ψ w))))) = w
-        rw [LinearEquiv.apply_symm_apply, ← Module.End.mul_apply, ← Units.val_mul,
-          inv_mul_cancel, Units.val_one, Module.End.one_apply, LinearEquiv.symm_apply_apply] }
+        rw [LinearEquiv.apply_symm_apply, ← mul_apply_eq_comp, ← Units.val_mul,
+          inv_mul_cancel, Units.val_one, one_apply_eq_self, LinearEquiv.symm_apply_apply] }
   map_one' := Units.ext (LinearMap.ext fun w => Ψ.symm_apply_apply w)
   map_mul' x y := Units.ext (LinearMap.ext fun w => by
     change Ψ.symm ((x : V' →ₗ[k] V') ((y : V' →ₗ[k] V') (Ψ w))) =

@@ -54,7 +54,7 @@ theorem lemma_6_8 (h3 : AschbacherTheorem3.Theorem3Statement) (hin : SectionSixI
     have hstar : ∀ y ∈ A, y ∉ Subgroup.normalizer (rightConjugate A d.g : Set G) →
         d.T ⊓ rightConjugate d.T y = ⊥ := fun y hy hyL =>
       two_subgroup_of_odd_eq_bot _ _ (hT2.to_le inf_le_left)
-        (Nat.not_even_iff_odd.mp (hno y hy hyL)) le_rfl
+        (hno y hy hyL) le_rfl
     have hidx : ∀ Q : Subgroup G,
         Q ≤ A ⊓ Subgroup.normalizer (rightConjugate A d.g : Set G) →
         IsPGroup 2 Q → Nat.card Q ≤ Nat.card d.T := fun Q hQ hQ2 => by

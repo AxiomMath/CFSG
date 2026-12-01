@@ -91,13 +91,13 @@ theorem m2_mul_single_eq (A : Matrix (Fin 2) (Fin 2) K) (b l : Fin 2) :
     A * Matrix.single b l (1 : K) = ∑ c, Matrix.single c l (A c b) := by
   ext i k
   fin_cases i <;> fin_cases k <;> fin_cases b <;> fin_cases l <;>
-    simp [Matrix.mul_apply, Matrix.single_apply, Fin.sum_univ_two]
+    simp [Matrix.mul_apply, Matrix.single_apply]
 
 theorem endBlk_mul_rho (A : Matrix.SpecialLinearGroup (Fin 2) K)
     (m : Module.End K (Matrix (Fin 2) (Fin 2) K)) (j l : Fin 2) :
     endBlk (m * rhoLin (A, 1)) j l = endBlk m j l * (A : Matrix (Fin 2) (Fin 2) K) := by
   ext a b
-  rw [endBlk_apply, Module.End.mul_apply, rhoLin_fst_apply, m2_mul_single_eq, map_sum,
+  rw [endBlk_apply, mul_apply_eq_comp, rhoLin_fst_apply, m2_mul_single_eq, map_sum,
     Fin.sum_univ_two, endM2_map_single_eq m 0 l ((A : Matrix (Fin 2) (Fin 2) K) 0 b),
     endM2_map_single_eq m 1 l ((A : Matrix (Fin 2) (Fin 2) K) 1 b)]
   simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply,
@@ -392,7 +392,7 @@ theorem cocycle_coboundary (hKF10 : H1TensorStatement) [Finite K] [CharP K 2]
     intro A A'
     have h := congrArg (fun f => f (1 : Matrix (Fin 2) (Fin 2) K)) (hc₁ (A, 1) (A', 1))
     simp only [Prod.mk_mul_mk, mul_one] at h
-    simpa [hN, Module.End.mul_apply, rhoLin_fst_apply] using h
+    simpa [hN, mul_apply_eq_comp, rhoLin_fst_apply] using h
   obtain ⟨m₁, hm₁⟩ := kf10_specialLinear hKF10 hK N hNc
   refine ⟨m₀ + lmulM2 m₁, fun g => ?_⟩
   obtain ⟨A, B⟩ := g

@@ -194,7 +194,7 @@ private theorem IsMaxArc.odd_false_of_l2
     have hR2 := commutator_Zv_zero_Zv_neg_le_Qv_neg_two t hfr (b := (b₁ : ℤ)) (by omega) hZ0 hZb
     have hR := commutator_commutator_Zv_zero_Zv_neg_eq_bot t hfr (b := (b₁ : ℤ)) (by omega)
       hZ0 hR2 hZL hC0
-    exact false_of_five_le_b t hfr (b := (b₁ : ℤ)) (by omega) ((Int.odd_coe_nat b₁).mpr hb₁)
+    exact false_of_five_le_b t hfr (b := (b₁ : ℤ)) (by omega) ((Int.odd_natCast b₁).mpr hb₁)
       hZ0 hmax hZL hcard.ge hR
 
 theorem IsMaxArc.commutator_le_inf_of_odd

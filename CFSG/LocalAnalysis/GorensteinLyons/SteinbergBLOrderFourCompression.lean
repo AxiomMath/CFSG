@@ -32,7 +32,7 @@ theorem finrank_ker_pow_succ [FiniteDimensional (ZMod 2) V] (N : V →ₗ[ZMod 2
   set f : K →ₗ[ZMod 2] V := (N ^ i).domRestrict K
   have hle : ker (N ^ i) ≤ K := fun v hv => by
     rw [LinearMap.mem_ker] at hv ⊢
-    rw [pow_succ', Module.End.mul_apply, hv, map_zero]
+    rw [pow_succ', mul_apply_eq_comp, hv, map_zero]
   have hker : finrank (ZMod 2) (ker f) = finrank (ZMod 2) (ker (N ^ i)) := by
     rw [LinearMap.ker_domRestrict]
     exact (Submodule.comapSubtypeEquivOfLe hle).finrank_eq
@@ -43,11 +43,11 @@ theorem finrank_ker_pow_succ [FiniteDimensional (ZMod 2) V] (N : V →ₗ[ZMod 2
     · rintro ⟨v, rfl⟩
       refine ⟨⟨v, rfl⟩, ?_⟩
       have hv := v.2
-      rw [LinearMap.mem_ker, pow_succ', Module.End.mul_apply] at hv
+      rw [LinearMap.mem_ker, pow_succ', mul_apply_eq_comp] at hv
       exact hv
     · rintro ⟨⟨v, rfl⟩, hv⟩
       refine ⟨⟨v, ?_⟩, rfl⟩
-      rw [LinearMap.mem_ker, pow_succ', Module.End.mul_apply]
+      rw [LinearMap.mem_ker, pow_succ', mul_apply_eq_comp]
       exact hv
   have h := LinearMap.finrank_range_add_finrank_ker f
   rw [hker, hrange] at h
@@ -78,8 +78,8 @@ theorem apply_eq_add_nilp (g : V ≃ₗ[ZMod 2] V) (v : V) : g v = v + nilp g v 
 
 theorem nilp_sq (g : V ≃ₗ[ZMod 2] V) : nilp g ^ 2 = nilp (g ^ 2) := by
   ext v
-  rw [pow_two, Module.End.mul_apply, nilp_apply, nilp_apply, nilp_apply, map_sub, pow_two,
-    LinearEquiv.mul_apply, sub_eq_add_of_zmod_two, sub_eq_add_of_zmod_two,
+  rw [pow_two, mul_apply_eq_comp, nilp_apply, nilp_apply, nilp_apply, map_sub, pow_two,
+    mul_apply_eq_comp, sub_eq_add_of_zmod_two, sub_eq_add_of_zmod_two,
     sub_eq_add_of_zmod_two, sub_eq_add_of_zmod_two, add_assoc, ← add_assoc (g v) (g v),
     add_self_eq_zero_of_zmod_two', zero_add]
 
@@ -172,7 +172,7 @@ theorem restrict_nondegenerate_of_gram {B : BilinForm (ZMod 2) V} (hB : B.IsAlt)
 
 theorem symplectic_order_four_almost_fixed_square_compression [FiniteDimensional (ZMod 2) V]
     {B : BilinForm (ZMod 2) V} (hB : B.IsAlt) (hnd : B.Nondegenerate)
-    {H : Subgroup (V ≃ₗ[ZMod 2] V)} (hH : H ≤ TauCeti.BilinForm.isometryGroup B)
+    {H : Subgroup (V ≃ₗ[ZMod 2] V)} (hH : H ≤ LinearMap.BilinForm.isometryGroup B)
     {c : V ≃ₗ[ZMod 2] V} (hcH : c ∈ H) (hc4 : orderOf c = 4) {U : Submodule (ZMod 2) V}
     (hU : ∀ h ∈ H, ∀ u ∈ U, h u = u) (_hUc : U ≤ fixSub (c ^ 2))
     (hdim : finrank (ZMod 2) (fixSub (c ^ 2)) ≤ finrank (ZMod 2) U + 1) :
@@ -183,16 +183,16 @@ theorem symplectic_order_four_almost_fixed_square_compression [FiniteDimensional
         Submodule.span (ZMod 2) (Set.range e) = L ∧ c (e 0) = e 0 ∧ c (e 1) = e 1 + e 0 ∧
         c (e 2) = e 2 + e 1 ∧ c (e 3) = e 3 + e 2) ∧
       (∀ h ∈ H, ∀ x ∈ B.orthogonal L, h x = x) ∧ (∀ h ∈ H, ∀ x ∈ L, h x ∈ L) ∧
-      ∃ ρ : H →* TauCeti.BilinForm.isometryGroup (B.restrict L),
+      ∃ ρ : H →* LinearMap.BilinForm.isometryGroup (B.restrict L),
         Function.Injective ρ ∧
         (∀ (h : H) (x : L), (((ρ h : L ≃ₗ[ZMod 2] L) x : L) : V) = (h : V ≃ₗ[ZMod 2] V) x) ∧
-        Nonempty (TauCeti.BilinForm.isometryGroup (B.restrict L) ≃* StatedSp 2 (ZMod 2)) ∧
-        Nat.card (TauCeti.BilinForm.isometryGroup (B.restrict L)) = 720 ∧
+        Nonempty (LinearMap.BilinForm.isometryGroup (B.restrict L) ≃* StatedSp 2 (ZMod 2)) ∧
+        Nat.card (LinearMap.BilinForm.isometryGroup (B.restrict L)) = 720 ∧
         Nat.card H ∣ 720 ∧ (IsPGroup 2 H → Nat.card H ∣ 16) := by
   classical
   set N := nilp c with hN
   have hc : ∀ x y, B (c x) (c y) = B x y :=
-    TauCeti.BilinForm.mem_isometryGroup_iff.1 (hH hcH)
+    LinearMap.BilinForm.mem_isometryGroup_iff.1 (hH hcH)
   have hc4' : c ^ 4 = 1 := by rw [← hc4]; exact pow_orderOf_eq_one c
   have hN4 : ∀ v, N (N (N (N v))) = 0 := by
     intro v
@@ -201,13 +201,13 @@ theorem symplectic_order_four_almost_fixed_square_compression [FiniteDimensional
       ext v
       simp
     have := LinearMap.congr_fun h v
-    simpa [pow_succ, Module.End.mul_apply] using this
+    simpa [pow_succ, mul_apply_eq_comp] using this
   have hN2 : ∃ x, N (N x) ≠ 0 := by
     by_contra hcon
     push Not at hcon
     have hsq : c ^ 2 = 1 := LinearEquiv.ext fun v => by
       have h := hcon v
-      rw [← Module.End.mul_apply, ← pow_two, nilp_sq, nilp_apply, sub_eq_zero] at h
+      rw [← mul_apply_eq_comp, ← pow_two, nilp_sq, nilp_apply, sub_eq_zero] at h
       exact h
     have := orderOf_dvd_of_pow_eq_one hsq
     rw [hc4] at this
@@ -230,7 +230,7 @@ theorem symplectic_order_four_almost_fixed_square_compression [FiniteDimensional
     have : ker (N ^ 4) = ⊤ := by
       ext v
       simp only [LinearMap.mem_ker, Submodule.mem_top, iff_true]
-      simpa [pow_succ, Module.End.mul_apply] using hN4 v
+      simpa [pow_succ, mul_apply_eq_comp] using hN4 v
     rw [this, finrank_top]
   have hrank := LinearMap.finrank_range_add_finrank_ker N
   have hUN : U ≤ ker N := fun u hu => mem_fixSub.2 (hU c hcH u hu)
@@ -260,7 +260,7 @@ theorem symplectic_order_four_almost_fixed_square_compression [FiniteDimensional
       have : ker (N ^ 3) = ⊤ := by
         ext v
         simp only [LinearMap.mem_ker, Submodule.mem_top, iff_true]
-        simpa [pow_succ, Module.End.mul_apply] using hcon v
+        simpa [pow_succ, mul_apply_eq_comp] using hcon v
       rw [this, finrank_top]
     have hrank2 : finrank (ZMod 2) (range N) ≤ 2 := by omega
     obtain ⟨x, hx⟩ := hN2
@@ -383,7 +383,7 @@ theorem symplectic_order_four_almost_fixed_square_compression [FiniteDimensional
     LinearMap.BilinForm.isCompl_orthogonal_of_restrict_nondegenerate hB.isRefl hnd'
   have hc4v : ∀ v, c (c (c (c v))) = v := fun v => by
     have := LinearEquiv.congr_fun hc4' v
-    simpa [pow_succ, LinearEquiv.mul_apply] using this
+    simpa [pow_succ, mul_apply_eq_comp] using this
   have hcperp : ∀ v ∈ B.orthogonal L, c v ∈ B.orthogonal L := by
     intro v hv
     rw [LinearMap.BilinForm.mem_orthogonal_iff] at hv ⊢
@@ -404,7 +404,7 @@ theorem symplectic_order_four_almost_fixed_square_compression [FiniteDimensional
     hU h hh v (hUeq ▸ (hNperp v hv : v ∈ ker N))
   have hpres : ∀ h ∈ H, ∀ v ∈ L, h v ∈ L := by
     intro h hh v hv
-    have hiso := TauCeti.BilinForm.mem_isometryGroup_iff.1 (hH hh)
+    have hiso := LinearMap.BilinForm.mem_isometryGroup_iff.1 (hH hh)
     rw [← LinearMap.BilinForm.orthogonal_orthogonal hnd hB.isRefl L,
       LinearMap.BilinForm.mem_orthogonal_iff]
     intro w hw
@@ -415,10 +415,10 @@ theorem symplectic_order_four_almost_fixed_square_compression [FiniteDimensional
     le_antisymm (Submodule.map_le_iff_le_comap.2 fun v hv => hpres h h.2 v hv)
       fun v hv => ⟨((h⁻¹ : H) : V ≃ₗ[ZMod 2] V) v, hpres _ (inv_mem h.2) v hv,
         (h : V ≃ₗ[ZMod 2] V).apply_symm_apply v⟩
-  let ρ : H →* TauCeti.BilinForm.isometryGroup (B.restrict L) :=
+  let ρ : H →* LinearMap.BilinForm.isometryGroup (B.restrict L) :=
     { toFun := fun h => ⟨(h : V ≃ₗ[ZMod 2] V).ofSubmodules L L (hmap h),
-        TauCeti.BilinForm.mem_isometryGroup_iff.2 fun u w =>
-          TauCeti.BilinForm.mem_isometryGroup_iff.1 (hH h.2) u w⟩
+        LinearMap.BilinForm.mem_isometryGroup_iff.2 fun u w =>
+          LinearMap.BilinForm.mem_isometryGroup_iff.1 (hH h.2) u w⟩
       map_one' := Subtype.ext (LinearEquiv.ext fun _ => Subtype.ext rfl)
       map_mul' := fun _ _ => Subtype.ext (LinearEquiv.ext fun _ => Subtype.ext rfl) }
   have hρ : ∀ (h : H) (v : L), (((ρ h : L ≃ₗ[ZMod 2] L) v : L) : V) =
@@ -427,7 +427,7 @@ theorem symplectic_order_four_almost_fixed_square_compression [FiniteDimensional
     rw [injective_iff_map_eq_one]
     intro h h1
     have hL1 : ∀ v ∈ L, (h : V ≃ₗ[ZMod 2] V) v = v := fun v hv => by
-      have := congrArg (fun φ : TauCeti.BilinForm.isometryGroup (B.restrict L) =>
+      have := congrArg (fun φ : LinearMap.BilinForm.isometryGroup (B.restrict L) =>
         (((φ : L ≃ₗ[ZMod 2] L) ⟨v, hv⟩ : L) : V)) h1
       simpa [hρ] using this
     refine Subtype.ext (LinearEquiv.ext fun v => ?_)
@@ -436,10 +436,10 @@ theorem symplectic_order_four_almost_fixed_square_compression [FiniteDimensional
     rw [map_add, hL1 l hl, hfixperp h h.2 w hw]
     rfl
   have hLV : finrank (ZMod 2) L = 2 * 2 := hLdim
-  have hcardSp : Nat.card (TauCeti.BilinForm.isometryGroup (B.restrict L)) = 720 := by
+  have hcardSp : Nat.card (LinearMap.BilinForm.isometryGroup (B.restrict L)) = 720 := by
     rw [card_isometryGroup 2 (B.restrict L) halt hnd' hLV, Nat.card_zmod]
     decide
-  have hiso : Nonempty (TauCeti.BilinForm.isometryGroup (B.restrict L) ≃* StatedSp 2 (ZMod 2)) := by
+  have hiso : Nonempty (LinearMap.BilinForm.isometryGroup (B.restrict L) ≃* StatedSp 2 (ZMod 2)) := by
     obtain ⟨bL, hbL, -⟩ := exists_completeIsotropicFlag halt hnd' hLV (W := ⊥)
       (fun u hu w _ => by rw [(Submodule.mem_bot _).1 hu, LinearMap.BilinForm.zero_left])
     have hmat : LinearMap.BilinForm.toMatrix bL (B.restrict L) =
@@ -454,8 +454,8 @@ theorem symplectic_order_four_almost_fixed_square_compression [FiniteDimensional
         (φ.toLinearEquiv.symm u)]
       exact congrArg₂ (fun a b => CFSG.LocalAnalysis.ComponentInitial.pairedSympForm (ZMod 2) 2 a b)
         (φ.toLinearEquiv.apply_symm_apply u) (φ.toLinearEquiv.apply_symm_apply w)
-    exact ⟨(TauCeti.BilinForm.isometryGroupCongr (B.restrict L) φ.toLinearEquiv).trans
-      ((MulEquiv.subgroupCongr (congrArg TauCeti.BilinForm.isometryGroup hcong)).trans
+    exact ⟨(LinearMap.BilinForm.isometryGroupCongr (B.restrict L) φ.toLinearEquiv).trans
+      ((MulEquiv.subgroupCongr (congrArg LinearMap.BilinForm.isometryGroup hcong)).trans
         CFSG.ComponentClassification.CatalogueBSymplecticB.statedSpIsometryEquiv.symm)⟩
   have hcardH : Nat.card H ∣ 720 := hcardSp ▸ Subgroup.card_dvd_of_injective ρ hρinj
   have hfinV : Finite V := Module.finite_of_finite (ZMod 2)

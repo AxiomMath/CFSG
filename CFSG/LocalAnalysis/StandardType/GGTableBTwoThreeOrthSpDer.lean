@@ -51,7 +51,7 @@ theorem le_center_of_normal_of_card_le_two {G : Type*} [Group G] {C : Subgroup G
   have hc1 : c ≠ 1 := by
     rintro rfl
     simp at hne
-  have hgc : g * c * g⁻¹ ∈ C := Subgroup.Normal.conj_mem inferInstance c hc g
+  have hgc : g * c * g⁻¹ ∈ C := Subgroup.Normal.conj_mem c hc g
   have hgc1 : g * c * g⁻¹ ≠ 1 := by
     intro h
     apply hc1

@@ -110,7 +110,7 @@ theorem exists_elemAbelian_eight_of_mem_normal {t : D} (ht : orderOf t = 2)
     set κ' : K := eK.symm g with hκ'
     refine ⟨κ' * ⟨m, hm⟩ * κ'⁻¹, ?_, ?_⟩
     · show ((κ' : D) * m * (κ' : D)⁻¹) ∈ S
-      exact Normal.conj_mem inferInstance m hmS _
+      exact (inferInstance : S.Normal).conj_mem m hmS _
     · show eK (κ' * ⟨m, hm⟩ * κ'⁻¹) = g * eK ⟨m, hm⟩ * g⁻¹
       rw [map_mul, map_mul, map_inv, hκ', MulEquiv.apply_symm_apply]⟩
   have hkN : eK ⟨k, hk⟩ ∈ N := ⟨⟨k, hk⟩, hkS, rfl⟩

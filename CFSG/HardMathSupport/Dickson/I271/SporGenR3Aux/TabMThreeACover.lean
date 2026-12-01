@@ -256,14 +256,15 @@ theorem isQuasisimple_of_cover {D J : Type*} [Group D] [Group J] (hD : commutato
 @[expose] def centralizerConjEquiv {G : Type*} [Group G] (c k : G) :
     ↥(Subgroup.centralizer ({k} : Set G)) ≃* ↥(Subgroup.centralizer ({c * k * c⁻¹} : Set G)) where
   toFun x := ⟨c * x * c⁻¹, by
-    have hx := Subgroup.mem_centralizer_singleton_iff.1 x.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    have hx : (x : G) * k = k * (x : G) := Subgroup.mem_centralizer_singleton_iff.1 x.2
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have e1 : c * (x : G) * c⁻¹ * (c * k * c⁻¹) = c * ((x : G) * k) * c⁻¹ := by group
     have e2 : c * k * c⁻¹ * (c * (x : G) * c⁻¹) = c * (k * (x : G)) * c⁻¹ := by group
     rw [e1, e2, hx]⟩
   invFun y := ⟨c⁻¹ * y * c, by
-    have hy := Subgroup.mem_centralizer_singleton_iff.1 y.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    have hy : (y : G) * (c * k * c⁻¹) = (c * k * c⁻¹) * (y : G) :=
+      Subgroup.mem_centralizer_singleton_iff.1 y.2
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have e1 : c⁻¹ * (y : G) * c * k = c⁻¹ * ((y : G) * (c * k * c⁻¹)) * c := by group
     have e2 : k * (c⁻¹ * (y : G) * c) = c⁻¹ * ((c * k * c⁻¹) * (y : G)) * c := by group
     rw [e1, e2, hy]⟩

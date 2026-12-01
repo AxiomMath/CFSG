@@ -31,9 +31,9 @@ theorem burnsideF429_U4_q2_sq {q : hypSU h 2 0} (hq : q ∈ radQ2 h) : q * q = 1
   apply hypSU_ext h
   rw [coe_mul_hypSU]
   ext i j
-  rw [mul_apply, sum_ix]
+  rw [Matrix.mul_apply, sum_ix]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-    simp [a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, one_apply, CharTwo.add_self_eq_zero]
+    simp [a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, CharTwo.add_self_eq_zero]
 
 theorem burnsideF429_U4_q2_herm {q : hypSU h 2 0} (hq : q ∈ radQ2 h) :
     h.bar (((q : GL Ix K) : Matrix Ix Ix K) ie1 if1) = ((q : GL Ix K) : Matrix Ix Ix K) ie1 if1 ∧
@@ -55,7 +55,7 @@ theorem burnsideF429_q2_eq {q : hypSU h 2 0} (hq : q ∈ radQ2 h) :
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12⟩ := hq
   ext i j
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-    simp [burnsideF429_q2Mat_apply, one_apply, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12,
+    simp [burnsideF429_q2Mat_apply, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12,
       h21]
 
 theorem burnsideF429_q2_ext {q q' : hypSU h 2 0} (hq : q ∈ radQ2 h) (hq' : q' ∈ radQ2 h)
@@ -106,8 +106,8 @@ theorem burnsideF429_U4_conj_q2 (g : hypSU h 2 0) {q : hypSU h 2 0} (hq : q ∈ 
       1 + ((g : GL Ix K) : Matrix Ix Ix K) * N *
         (((g⁻¹ : hypSU h 2 0) : GL Ix K) : Matrix Ix Ix K) := by
     rw [coe_mul_hypSU, coe_mul_hypSU, hq', Matrix.mul_add, Matrix.mul_one, Matrix.add_mul, hgg]
-  rw [e, Matrix.add_apply, one_apply_ne hab, zero_add, mul_apply, sum_ix]
-  simp only [mul_apply, sum_ix, hN, Matrix.add_apply, Matrix.single_apply, inv_apply h g]
+  rw [e, Matrix.add_apply, one_apply_ne hab, zero_add, Matrix.mul_apply, sum_ix]
+  simp only [Matrix.mul_apply, sum_ix, hN, Matrix.add_apply, Matrix.single_apply, inv_apply h g]
   rcases ix_cases b with rfl | rfl | rfl | rfl <;>
     simp [ie1, ie2, if1, if2, hypPartner] <;> ring
 
@@ -223,7 +223,7 @@ theorem burnsideF429_U4_U_entries {u : hypSU h 2 0} (hu : u ∈ hypUnitriangular
     obtain ⟨h1, -, -, -, -⟩ := burnsideF429_U4_U_entries h u.2
     obtain ⟨-, h2', -, h3', h4'⟩ := burnsideF429_U4_U_entries h u'.2
     show Multiplicative.ofAdd ((((u * u' : hypSU h 2 0) : GL Ix K) : Matrix Ix Ix K) ie1 ie2) = _
-    rw [coe_mul_hypSU, mul_apply, sum_ix, h1, h2', h3', h4', ← ofAdd_add]
+    rw [coe_mul_hypSU, Matrix.mul_apply, sum_ix, h1, h2', h3', h4', ← ofAdd_add]
     congr 1
     ring
 
@@ -345,7 +345,7 @@ theorem burnsideF429_U4_card_elemAb_le [Finite K] {B : Subgroup (hypSU h 2 0)}
       · intro x y hxy
         have e : Multiplicative.toAdd (x : Multiplicative K) / aa b₀ =
             Multiplicative.toAdd (y : Multiplicative K) / aa b₀ := congrArg Subtype.val hxy
-        exact Subtype.ext (Multiplicative.toAdd.injective ((div_left_inj' ha₀).mp e))
+        exact Subtype.ext (Multiplicative.toAdd.injective ((div_left_inj₀ ha₀).mp e))
     have hker : Nat.card ψB.ker ≤ (2 ^ m) ^ 2 := by
       let S : Set (K × K) := {p | (aa b₀ / h.bar (aa b₀)) * barEquiv h p.1 = p.1 ∧
         1 * barEquiv h p.2 + 0 = p.2}

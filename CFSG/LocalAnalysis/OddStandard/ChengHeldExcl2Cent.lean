@@ -83,14 +83,14 @@ theorem mem_mul_center_of_comm_pi {a : G} (ha : a ∈ A)
       simp only [Subgroup.coe_mul]
       calc (s : G) * K.c.pi = ((s : G) * K.c.pi * (s : G)⁻¹) * s := by group
         _ = K.c.pi * w * s := by rw [h1]
-    rw [mem_centralizer_singleton_iff, QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul,
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul,
       ← QuotientGroup.mk_mul, e, QuotientGroup.mk_mul, QuotientGroup.mk_mul,
       (QuotientGroup.eq_one_iff _).2 hwZ, mul_one]
     exact (QuotientGroup.mk_mul (N := center ↥A) p s).symm
   have hap : (⟨a, ha⟩ : ↥A) * p = p * ⟨a, ha⟩ := Subtype.ext hc
   have haC : (QuotientGroup.mk (⟨a, ha⟩ : ↥A) : ↥A ⧸ center ↥A) ∈
       centralizer {(QuotientGroup.mk p : ↥A ⧸ center ↥A)} := by
-    rw [mem_centralizer_singleton_iff, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hap]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hap]
   rw [(P.mapSurjective (QuotientGroup.mk'_surjective (center ↥A))).maximal_isPGroup.eq_of_ge
     hCp hle,
     Sylow.coe_mapSurjective, hP] at haC

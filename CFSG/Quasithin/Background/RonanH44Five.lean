@@ -61,7 +61,7 @@ theorem part5 (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   have : Finite (MulAut (HMod n K)) := MulEquiv.finite_left
   have hV : rk (HMod n K) = 9 * n := by
     unfold rk
-    rw [card_HMod hn hK, padicValNat.prime_pow]
+    rw [card_HMod hn hK, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hfixrk : rk ↥(fixV A) = 4 * n := by
     have := rk_add_rkIdx (fixV A)
     omega

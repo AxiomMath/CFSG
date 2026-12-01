@@ -144,7 +144,7 @@ theorem inf_cenOn_commOn_eq_bot_of_pCore_eq_bot (hρ : Function.Injective ρ)
     have h1 : ρ k (ρ k v - v) = ρ k v - v := k.2.2.2 _ (sub_mem_commOn k.2.1 Submodule.mem_top)
     rw [map_sub, sub_eq_iff_eq_add] at h1
     rw [pow_one, Subgroup.coe_pow, pow_two, glRep_mul_apply, h1, Subgroup.coe_one, map_one,
-      Module.End.one_apply, ZModModule.sub_eq_add, add_right_comm, ZModModule.add_self, zero_add]
+      one_apply_eq_self, ZModModule.sub_eq_add, add_right_comm, ZModModule.add_self, zero_add]
   have hle : N ⊓ cenOn ρ ⊤ (commOn ρ N ⊤) ≤ CFSG.pCore 2 G :=
     le_sSup (s := {M : Subgroup G | M.Normal ∧ IsPGroup 2 M}) ⟨hnorm, hp⟩
   rw [hO] at hle

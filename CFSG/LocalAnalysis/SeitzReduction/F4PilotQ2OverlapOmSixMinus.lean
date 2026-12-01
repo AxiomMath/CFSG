@@ -25,7 +25,8 @@ theorem card_centralizer_omEquiv {G H : Type*} [Group G] [Group H] (ψ : G ≃* 
     ext y
     obtain ⟨y, rfl⟩ := ψ.surjective y
     rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, mem_centralizer_singleton_iff,
-      mem_centralizer_singleton_iff, ← map_mul, ← map_mul, ψ.injective.eq_iff]
+      mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq, ← map_mul, ← map_mul,
+      ψ.injective.eq_iff]
   rw [← e, Subgroup.card_map_of_injective ψ.injective]
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K] [Finite K] [CharP K 2]

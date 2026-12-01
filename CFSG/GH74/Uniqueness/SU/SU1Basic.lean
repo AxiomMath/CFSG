@@ -189,6 +189,7 @@ theorem relIndex_centralizer_le (hp : p.Prime) {P U : Subgroup G} (hP : IsPGroup
     constructor
     · intro h
       have := congrArg (fun t => t * (g : G)) h
+      rw [commute_iff_eq]
       simpa [mul_assoc] using this
     · intro h
       rw [h]

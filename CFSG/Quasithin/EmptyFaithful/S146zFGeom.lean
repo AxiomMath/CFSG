@@ -144,7 +144,8 @@ theorem input14624Geom_of (hNo : NoFaithfulFFInput) (h21 : Stage14621) (h22 : St
     rw [hD] at hposr
     unfold mIdx at hposr
     rw [Subgroup.relIndex_self] at hposr
-    simp at hposr
+    rw [Nat.padicValNat_def, multiplicity_one_right] at hposr
+    exact absurd hposr (Nat.lt_irrefl 0)
   have hUγH := hF98.Uγ_le_H sk
   have hnt : ¬ F8.Uγ (VZ T M) (mcOf T) (k : G) ≤ pCoreOf 2 (mcOf T) := fun h => by
     have : F8.Dγ (VZ T M) (quasithinOmegaOneCenter T) (mcOf T) (k : G) =

@@ -762,7 +762,7 @@ private theorem exists_conjClass_mem_normalizer_closure_inter
       exact hdfj
     have hconj_sub :
         gF * dF * gF⁻¹ ∈ (f j).subgroupOf (f (j + 1)) :=
-      Subgroup.Normal.conj_mem (hnormal j) dF hd_sub gF
+      Subgroup.Normal.conj_mem (self := hnormal j) dF hd_sub gF
     have hgdgA : g * d * g⁻¹ ∈ (A : Subgroup G) :=
       A.mul_mem (A.mul_mem hgA hdA) (A.inv_mem hgA)
     have hconj_fj : (⟨g * d * g⁻¹, hgdgA⟩ : A) ∈ f j := by
@@ -824,7 +824,7 @@ public theorem gorenstein_3_8_2_conjugacy_class_le_pCore
   suffices hx_core : x ∈ pCore p G by
     intro z hz
     rcases hz with ⟨g, rfl⟩
-    exact Subgroup.Normal.conj_mem (inferInstance : (pCore p G).Normal) x hx_core g
+    exact Subgroup.Normal.conj_mem (self := (inferInstance : (pCore p G).Normal)) x hx_core g
   let Pmain :
       ∀ {G : Type uG}, [Group G] → [Finite G] →
         ∀ {x : G}, IsPElement (p := p) x →
@@ -1285,7 +1285,7 @@ private theorem gorenstein_3_8_1_false_of_faithful_irreducible
               calc
                 ρ g⁻¹ v = ρ g⁻¹ (ρ g v) := by rw [hg v hv]
                 _ = v := by
-                  simp [← Module.End.mul_apply, ← map_mul]
+                  simp [← mul_apply_eq_comp, ← map_mul]
           }
           have hclosure_le_K : Subgroup.closure ({x, y} : Set H) ≤ K := by
             refine (Subgroup.closure_le (K := K)).2 ?_

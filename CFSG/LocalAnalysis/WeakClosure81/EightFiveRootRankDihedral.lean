@@ -59,7 +59,7 @@ private theorem orderOf_dvd_natCard_sub_one_of_free [Finite F] {y z : LGL 2 F}
         simp [act])
       mul_smul := fun p q v => Subtype.ext (by
         change (act (p * q) v : F) = (act p (act q v) : F)
-        simp [act, Subgroup.coe_mul, LinearEquiv.mul_apply]) }
+        simp [act, Subgroup.coe_mul]) }
   have hdvd := CFSG.CGT.Timmesfeld75.irr_card_dvd_sub_one (P := ↥(Subgroup.zpowers y))
     (X := W) (0 : W) (fun p => Subtype.ext (by
       change (act p 0 : F) = (0 : F)
@@ -109,7 +109,7 @@ private theorem eq_zero_of_pow_apply_eq_self_of_pow_nine {y : LGL 2 F} (hy : y ^
     · have hfix6 : (y ^ 6) w = w := by simpa using hfix
       have hfixz : (y ^ 3) w = w := by
         calc (y ^ 3) w = (y ^ 3) ((y ^ 6) w) := by rw [hfix6]
-          _ = ((y ^ 3) * (y ^ 6)) w := (LinearEquiv.mul_apply (y ^ 3) (y ^ 6) w).symm
+          _ = ((y ^ 3) * (y ^ 6)) w := (mul_apply_eq_comp (y ^ 3) (y ^ 6) w).symm
           _ = (y ^ 9) w := by rw [← pow_add]
           _ = w := by rw [hy]; rfl
       exact eq_zero_of_mem_range_sub_of_fixed hzodd hw hfixz

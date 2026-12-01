@@ -49,7 +49,7 @@ private lemma involution_trace_data
     change ((2 : ℂ)⁻¹ • (1 + T)) (((2 : ℂ)⁻¹ • (1 + T)) v) =
       ((2 : ℂ)⁻¹ • (1 + T)) v
     simp only [LinearMap.smul_apply, LinearMap.add_apply,
-      Module.End.one_apply]
+      one_apply_eq_self]
     have hTv := LinearMap.congr_fun hT v
     change T (T v) = v at hTv
     rw [map_smul, map_add, hTv]
@@ -81,12 +81,12 @@ private lemma involution_trace_data
     have hv := LinearMap.congr_fun hPzero v
     change ((2 : ℂ)⁻¹ • (1 + rho s)) v = 0 at hv
     simp only [LinearMap.smul_apply, LinearMap.add_apply,
-      Module.End.one_apply] at hv
+      one_apply_eq_self] at hv
     have hv' := congrArg (fun x : V => (2 : ℂ) • x) hv
     simp only [smul_smul] at hv'
     norm_num at hv'
     change rho s v = ((-1 : ℂ) • (1 : Module.End ℂ V)) v
-    simp only [LinearMap.smul_apply, Module.End.one_apply]
+    simp only [LinearMap.smul_apply, one_apply_eq_self]
     simpa using (eq_neg_of_add_eq_zero_right hv')
   · intro hr
     have hrange : LinearMap.range P = ⊤ := by
@@ -100,7 +100,7 @@ private lemma involution_trace_data
     have hv := LinearMap.congr_fun hPone v
     change ((2 : ℂ)⁻¹ • (1 + rho s)) v = v at hv
     simp only [LinearMap.smul_apply, LinearMap.add_apply,
-      Module.End.one_apply] at hv
+      one_apply_eq_self] at hv
     have hv' := congrArg (fun x : V => (2 : ℂ) • x) hv
     simp only [smul_smul] at hv'
     norm_num at hv'

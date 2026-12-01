@@ -296,7 +296,7 @@ private theorem exists_mul_centralizer_of_commute (D : Data G) {q : ℕ} (hq : q
   have hRnorm : R ≤ Subgroup.normalizer (N' : Set ↥D.M) := Subgroup.zpowers_le.mpr
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hN'X).mp hN'norm hz₁X)
   have hN'2 : IsPGroup 2 N' := (CFSG.pCore_isPGroup (p := 2) (G := ↥D.M)).to_le inf_le_left
-  have hsolv : Group.IsSolvable ↥N' := @IsNilpotent.to_isSolvable ↥N' _ hN'2.isNilpotent
+  have hsolv : Group.IsSolvable ↥N' := @Group.IsNilpotent.to_isSolvable ↥N' _ hN'2.isNilpotent
   have hcop : Nat.Coprime (Nat.card ↥N') (Nat.card ↥R) := by
     obtain ⟨m, hm⟩ := hN'2.exists_card_eq
     rw [hm, Nat.card_zpowers, orderOf_eq_prime hz₁q hz₁ne]

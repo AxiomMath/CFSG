@@ -39,7 +39,7 @@ theorem subgroup_card_classification
     refine ⟨g, ?_⟩
     intro i
     have hi := congrArg (fun e : Fin 5 ↪ X => e i) hg
-    simpa [Function.Embedding.smul_apply] using hi
+    simpa [smul_apply] using hi
   have hcases :
       Fintype.card X ≤ 11 ∨
       Fintype.card X = 12 ∨ Fintype.card X = 13 ∨

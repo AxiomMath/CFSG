@@ -90,7 +90,7 @@ theorem centD8_quotient (R : Subgroup Y) [R.Normal] (hRc : R ≤ center Y)
     · rintro _ ⟨x, hx', rfl⟩
       rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hx'
       rw [mem_centralizer_singleton_iff]
-      rw [QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hx']
+      exact hx'.map (QuotientGroup.mk' R)
   have hSR : S ⊓ R = ⊥ := by
     rw [eq_bot_iff]
     intro s ⟨hsS, hsR⟩

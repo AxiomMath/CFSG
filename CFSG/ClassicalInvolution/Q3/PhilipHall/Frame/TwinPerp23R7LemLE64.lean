@@ -18,7 +18,7 @@ theorem commutator_eq_top_of_perfect {G : Type} [Group G] {H : Subgroup G} (h : 
 
 theorem not_hasS3Quot_of_perfect {E : Type} [Group E] (h : commutator E = ⊤) : ¬ HasS3Quot E := by
   rintro ⟨π, hπ⟩
-  have hk := Abelianization.commutator_subset_ker (Equiv.Perm.sign.comp π)
+  have hk := Group.Abelianization.commutator_le_ker (Equiv.Perm.sign.comp π)
   rw [h] at hk
   obtain ⟨x, hx⟩ := hπ (Equiv.swap (0 : Fin 3) 1)
   have h2 := hk (Subgroup.mem_top x)

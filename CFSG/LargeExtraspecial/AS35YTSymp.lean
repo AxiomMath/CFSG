@@ -90,11 +90,11 @@ theorem card_lbar_le_sp_YT (hst : S.Asc512Standing) :
     exact hj
   refine ⟨j, hdim, ?_⟩
   have hmem : ∀ l : S.LbarAsc, actL_YS hst l ∈
-      TauCeti.BilinForm.isometryGroup (AS35YS.bQuo S.q (commU_YS S)) := fun l =>
-    TauCeti.BilinForm.mem_isometryGroup_iff.mpr fun v w => bQuo_act0_YS hst _ v w
+      LinearMap.BilinForm.isometryGroup (AS35YS.bQuo S.q (commU_YS S)) := fun l =>
+    LinearMap.BilinForm.mem_isometryGroup_iff.mpr fun v w => bQuo_act0_YS hst _ v w
   have h1 := Nat.card_le_card_of_injective
     (fun l : S.LbarAsc => (⟨actL_YS hst l, hmem l⟩ :
-      TauCeti.BilinForm.isometryGroup (AS35YS.bQuo S.q (commU_YS S))))
+      LinearMap.BilinForm.isometryGroup (AS35YS.bQuo S.q (commU_YS S))))
     fun a b hab => actL_YS_injective hst (congrArg Subtype.val hab)
   rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_isometryGroup j
     (AS35YS.bQuo S.q (commU_YS S)) AS35YS.bQuo_isAlt AS35YS.bQuo_nondegenerate hdim,

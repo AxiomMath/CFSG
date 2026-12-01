@@ -90,7 +90,7 @@ theorem isScalarTower_f4Module (C : W →ₗ[ZMod 2] W) (hC : C * C + C + 1 = 0)
   change CFSG.Fischer.Classification.O2Mod.f4End C (C_apply_sq C hC)
       (algebraMap (ZMod 2) F4 r * s) v =
     r • (CFSG.Fischer.Classification.O2Mod.f4End C (C_apply_sq C hC) s v)
-  rw [map_mul, Module.End.mul_apply, f4End_algebraMap C hC]
+  rw [map_mul, mul_apply_eq_comp, f4End_algebraMap C hC]
   rw [Algebra.algebraMap_eq_smul_one]
   simp
 

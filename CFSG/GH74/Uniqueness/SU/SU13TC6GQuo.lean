@@ -14,11 +14,11 @@ open scoped commutatorElement
 variable {G : Type} [Group G]
 
 open Classical in
-noncomputable def alphaAb (Y : Subgroup G) (x : G) : Abelianization ↥Y :=
-  if h : x ∈ Y then Abelianization.of ⟨x, h⟩ else 1
+noncomputable def alphaAb (Y : Subgroup G) (x : G) : Group.Abelianization ↥Y :=
+  if h : x ∈ Y then Group.Abelianization.of ⟨x, h⟩ else 1
 
 theorem alphaAb_of_mem {Y : Subgroup G} {x : G} (h : x ∈ Y) :
-    alphaAb Y x = Abelianization.of ⟨x, h⟩ := by
+    alphaAb Y x = Group.Abelianization.of ⟨x, h⟩ := by
   simp [alphaAb, h]
 
 theorem alphaAb_mul {Y : Subgroup G} {x y : G} (hx : x ∈ Y) (hy : y ∈ Y) :
@@ -88,7 +88,7 @@ theorem prod_tz_tz (h : KleinAct Y t z) : (t * z) * (t * z) = 1 := by
 
 end KleinAct
 
-noncomputable def normAb (Y : Subgroup G) (t z y : G) : Abelianization ↥Y :=
+noncomputable def normAb (Y : Subgroup G) (t z y : G) : Group.Abelianization ↥Y :=
   alphaAb Y y * alphaAb Y (t * y * t⁻¹) * alphaAb Y (z * y * z⁻¹) *
     alphaAb Y ((t * z) * y * (t * z)⁻¹)
 
@@ -292,7 +292,7 @@ theorem mem_commutator_of_mem_commutator_centralizes {Y V : Subgroup G} {t z : G
     exact orderOf_eq_one_iff.mp this
   rw [alphaAb_of_mem hsY] at hαs
   have hcomm : (⟨s, hsY⟩ : Y) ∈ _root_.commutator ↥Y := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     exact hαs
   rw [_root_.commutator_def] at hcomm
   have hmap : ((⁅(⊤ : Subgroup ↥Y), (⊤ : Subgroup ↥Y)⁆ : Subgroup ↥Y)).map Y.subtype = ⁅Y, Y⁆ := by

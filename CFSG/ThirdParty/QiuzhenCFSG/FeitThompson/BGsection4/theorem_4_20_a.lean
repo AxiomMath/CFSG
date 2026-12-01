@@ -58,6 +58,7 @@ private theorem CFSG.derivedSubgroup_isNilpotent_of_groupRank_le_two
     Group.IsNilpotent (derivedSubgroup G) := by
   classical
   let D : Subgroup G := derivedSubgroup G
+  have hDnorm : D.Normal := Subgroup.derivedSeries_normal G 1
   have hD_le_fittingOfD : D ≤ fittingSubgroupOf (G := G) D := by
     have hD_le_iInf :
         D ≤ ⨅ cf : ChiefFactor G, centralizerOfChiefFactor (G := G) D cf := by
@@ -100,6 +101,7 @@ public theorem CFSG.theorem_4_20_a {G : Type*} [Group G] [Finite G]
   rcases hrank with hG | hF
   · exact derivedSubgroup_isNilpotent_of_groupRank_le_two (G := G) hsolv hodd hG
   · let D : Subgroup G := derivedSubgroup G
+    have hDnorm : D.Normal := Subgroup.derivedSeries_normal G 1
     let F : Subgroup G := fittingSubgroup G
     have hD_le_fittingOfD : D ≤ fittingSubgroupOf (G := G) D := by
       let S : Set (Subgroup D) := centralizerOfChiefFactorIn (G := G) D ''

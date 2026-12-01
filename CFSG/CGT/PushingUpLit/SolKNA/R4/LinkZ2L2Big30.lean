@@ -39,8 +39,9 @@ theorem exists_frobenius_two_power [Fact p.Prime] (hF : Nat.card F = p ^ f) (hp2
     intro h
     exact (Nat.not_even_iff_odd.mpr hf₀odd) (even_iff_two_dvd.mpr h)
   have hpval : padicValNat 2 f = e := by
-    rw [hfe, padicValNat.mul (pow_ne_zero _ (by norm_num : (2 : ℕ) ≠ 0)) hf₀ne,
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd h2f₀]
+    rw [hfe, Nat.padicValNat_def,
+      Nat.multiplicity_mul (pow_ne_zero _ (by norm_num : (2 : ℕ) ≠ 0)) hf₀ne,
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd h2f₀]
     omega
   have hsodd : Odd (p ^ f₀) := ((Fact.out : p.Prime).odd_of_ne_two hp2).pow
   let ψ : F ≃+* F := RingEquiv.ofBijective (iterateFrobenius F p f₀)

@@ -10,7 +10,7 @@ open CFSG.Open CFSG.Quasithin.A1b CFSG.Quasithin.Vol2.Ch11.SecB
 
 @[expose] def SolvSimpSolv (Y : Type) [Group Y] : Prop :=
   ∃ M N : Subgroup Y, M.Normal ∧ N.Normal ∧ N ≤ M ∧ Group.IsSolvable ↥N ∧
-    (∃ k : ℕ, derivedSeries Y k ≤ M) ∧
+    (∃ k : ℕ, Subgroup.derivedSeries Y k ≤ M) ∧
     ∀ N' : Subgroup Y, N ≤ N' → N' ≤ M → (N'.subgroupOf M).Normal → N' = N ∨ N' = M
 
 theorem solvable_of_le_solvable {Y : Type} [Group Y] {X N : Subgroup Y} (hXN : X ≤ N)
@@ -19,12 +19,12 @@ theorem solvable_of_le_solvable {Y : Type} [Group Y] {X N : Subgroup Y} (hXN : X
     (Subgroup.inclusion_injective hXN)
 
 theorem solvable_of_inf_eq_bot {Y : Type} [Group Y] {X M : Subgroup Y} {k : ℕ}
-    (hk : derivedSeries Y k ≤ M) (hXM : X ⊓ M = ⊥) : Group.IsSolvable ↥X := by
+    (hk : Subgroup.derivedSeries Y k ≤ M) (hXM : X ⊓ M = ⊥) : Group.IsSolvable ↥X := by
   refine ⟨⟨k, ?_⟩⟩
   rw [eq_bot_iff]
   intro x hx
-  have h1 : (x : Y) ∈ derivedSeries Y k := by
-    have := map_derivedSeries_le_derivedSeries X.subtype k
+  have h1 : (x : Y) ∈ Subgroup.derivedSeries Y k := by
+    have := Subgroup.map_derivedSeries_le_derivedSeries X.subtype k
     exact this ⟨x, hx, rfl⟩
   have h2 : (x : Y) ∈ X ⊓ M := ⟨x.2, hk h1⟩
   rw [hXM, Subgroup.mem_bot] at h2
@@ -155,7 +155,7 @@ theorem SolvSimpSolv.quotient {Y : Type} [Group Y] (N₁ : Subgroup Y) [N₁.Nor
     Subgroup.map_mono hNM, ?_, ⟨k, ?_⟩, ?_⟩
   · exact Group.isSolvable_of_surjective (f := π.subgroupMap N)
       (MonoidHom.subgroupMap_surjective π N)
-  · rw [← map_derivedSeries_eq hπs k]
+  · rw [← Subgroup.map_derivedSeries_eq hπs k]
     exact Subgroup.map_mono hk
   · intro N'' hN''1 hN''2 hnorm
     set Ñ : Subgroup Y := (N''.comap π) ⊓ M with hÑ
@@ -176,10 +176,10 @@ theorem SolvSimpSolv.quotient {Y : Type} [Group Y] (N₁ : Subgroup Y) [N₁.Nor
     · right; rw [← hmap, h1]
 
 theorem exists_derivedSeries_le_of_solvable {Y : Type} [Group Y] (M : Subgroup Y) [M.Normal]
-    [Group.IsSolvable (Y ⧸ M)] : ∃ k : ℕ, derivedSeries Y k ≤ M := by
+    [Group.IsSolvable (Y ⧸ M)] : ∃ k : ℕ, Subgroup.derivedSeries Y k ≤ M := by
   obtain ⟨k, hk⟩ := (inferInstance : Group.IsSolvable (Y ⧸ M)).solvable
   refine ⟨k, ?_⟩
-  have h1 := map_derivedSeries_eq (QuotientGroup.mk'_surjective M) k
+  have h1 := Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective M) k
   rw [hk, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h1
   exact h1
 
@@ -375,14 +375,14 @@ theorem inE_of_e111Hyp_QC {Q : GrpPred} {C : (G : Type) → [Group G] → Prop} 
 
 theorem solvSimpSolv_of_hom {Y Z : Type} [Group Y] [Group Z] (f : Y →* Z)
     (hker : Group.IsSolvable ↥f.ker) (Ks : Subgroup Z) [Ks.Normal] (hKs : IsSimpleGroup ↥Ks)
-    (hKsf : Ks ≤ f.range) (hZ : ∃ k : ℕ, derivedSeries Z k ≤ Ks) : SolvSimpSolv Y := by
+    (hKsf : Ks ≤ f.range) (hZ : ∃ k : ℕ, Subgroup.derivedSeries Z k ≤ Ks) : SolvSimpSolv Y := by
   obtain ⟨k, hk⟩ := hZ
   refine ⟨Ks.comap f, f.ker, inferInstance, inferInstance, ?_, hker, ⟨k, ?_⟩, ?_⟩
   · intro y hy
     rw [Subgroup.mem_comap, MonoidHom.mem_ker.mp hy]
     exact Ks.one_mem
   · intro y hy
-    exact hk (map_derivedSeries_le_derivedSeries f k ⟨y, hy, rfl⟩)
+    exact hk (Subgroup.map_derivedSeries_le_derivedSeries f k ⟨y, hy, rfl⟩)
   · intro N' hN'1 hN'2 hnorm
     set M₀ : Subgroup Y := Ks.comap f with hM₀
     set N'' : Subgroup Z := N'.map f with hN''

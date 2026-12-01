@@ -87,9 +87,9 @@ theorem eight_le_finrank_of_q8_inverts
         rw [← map_mul, ← map_mul, hgroup]
       calc
         ρEnd (e : G) (ρEnd (q : G) v)
-            = (ρEnd (e : G) * ρEnd (q : G)) v := (Module.End.mul_apply _ _ _).symm
+            = (ρEnd (e : G) * ρEnd (q : G)) v := (mul_apply_eq_comp _ _ _).symm
         _ = (ρEnd (q : G) * ρEnd x) v := by rw [hmul]
-        _ = ρEnd (q : G) (ρEnd x v) := Module.End.mul_apply _ _ _
+        _ = ρEnd (q : G) (ρEnd x v) := mul_apply_eq_comp _ _ _
         _ = ρEnd (q : G) (χ ⟨x, hx⟩ • v) := by rw [hχeig ⟨x, hx⟩]
         _ = χ ⟨x, hx⟩ • ρEnd (q : G) v := by rw [map_smul]
   let w : ↥Q → {χ : E → F // IsWeight ρEnd E χ} :=

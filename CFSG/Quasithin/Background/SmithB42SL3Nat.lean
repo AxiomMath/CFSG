@@ -222,15 +222,15 @@ theorem case2_of_natural (hV : ∀ v : V, v ^ 2 = 1) (hHyp : B4Hyp G L)
         have h1 := rk_add_rkIdx (fixV B₀)
         have hrkV : rk V = 3 * n := by
           unfold rk
-          rw [hVcard, hK, ← pow_mul, padicValNat.prime_pow]
+          rw [hVcard, hK, ← pow_mul, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
           ring
         have hrkF : rk ↥(fixV B₀) = 2 * n := by
           unfold rk
-          rw [hfixB₀, hK, ← pow_mul, padicValNat.prime_pow]
+          rw [hfixB₀, hK, ← pow_mul, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
           ring
         have hrkB : rk ↥B₀ = 2 * n := by
           unfold rk
-          rw [hcardB₀, hK, ← pow_mul, padicValNat.prime_pow]
+          rw [hcardB₀, hK, ← pow_mul, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
           ring
         unfold rAV
         rw [hrkB, show rkIdx (fixV B₀) = n by omega]

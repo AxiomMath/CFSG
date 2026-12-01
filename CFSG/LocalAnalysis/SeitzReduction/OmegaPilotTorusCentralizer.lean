@@ -54,7 +54,7 @@ theorem apply_of_commute_torusLin [CharP K 2] (hab : a ≠ b) {c₀ : Kˣ} (hc�
       ∀ p : ι → K, p a = 0 → p b = 0 → g p a = 0 ∧ g p b = 0 := by
   have hcomm : ∀ x, torusLin a b c₀ (g x) = g (torusLin a b c₀ x) := fun x => by
     have := LinearEquiv.congr_fun hg x
-    simp only [LinearEquiv.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     exact this.symm
   refine ⟨?_, ?_, fun p hpa hpb => ?_⟩
   · have hw : torusLin a b c₀ (g (Pi.single a 1)) = (c₀ : K) • g (Pi.single a 1) := by
@@ -111,10 +111,10 @@ theorem IsHypCoord.exists_torusLin_inv_mul_mem_stabSub [CharP K 2] (h : IsHypCoo
   have hαβ : α' * β' = 1 := by simpa using hpol
   have hα0 : α' ≠ 0 := left_ne_zero_of_mul_eq_one hαβ
   refine ⟨Units.mk0 α' hα0, ?_, ?_⟩
-  · rw [← map_inv, LinearEquiv.mul_apply, hga, map_smul, torusLin_single_left h.ne, smul_smul]
+  · rw [← map_inv, mul_apply_eq_comp, hga, map_smul, torusLin_single_left h.ne, smul_smul]
     have : α' * ((Units.mk0 α' hα0)⁻¹ : Kˣ) = 1 := by simp [hα0]
     rw [this, one_smul]
-  · rw [← map_inv, LinearEquiv.mul_apply, hgb, map_smul, torusLin_single_right h.ne, smul_smul,
+  · rw [← map_inv, mul_apply_eq_comp, hgb, map_smul, torusLin_single_right h.ne, smul_smul,
       inv_inv]
     have : β' * ((Units.mk0 α' hα0 : Kˣ) : K) = 1 := by
       rw [Units.val_mk0, mul_comm]
@@ -135,7 +135,7 @@ theorem IsHypCoord.commute_torusLin_of_mem_stabSub (h : IsHypCoord Q a b)
     {g : (ι → K) ≃ₗ[K] (ι → K)} (hgO : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q)
     (hg : g ∈ stabSub a b) (c : Kˣ) : g * torusLin a b c = torusLin a b c * g := by
   ext v
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   have hpa := perpPart_apply_left h.ne v
   have hpb := perpPart_apply_right h.ne v
   obtain ⟨hgpa, hgpb⟩ := h.apply_mem_perp_of_mem_stabSub hgO hg hpa hpb
@@ -170,7 +170,7 @@ theorem commutator_mem_stabSub_of_commute [CharP K 2] (hab : a ≠ b) {c₀ : K�
           _ = (μh * μh') • x := by rw [hμh', map_smul, hμh, smul_smul, mul_comm]
       have h2 : (1 - μh * μh') • x = 0 := by rw [sub_smul, one_smul, ← h1, sub_self]
       exact (sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right hx)).symm
-    simp only [LinearEquiv.mul_apply, hμh', map_smul, hμg', hμh, hμg, smul_smul]
+    simp only [mul_apply_eq_comp, hμh', map_smul, hμg', hμh, hμg, smul_smul]
     convert one_smul K x using 2
     linear_combination (μh * μh') * hg1 + hh1
   refine ⟨key _ (by simp) fun f hf => ⟨_, (apply_of_commute_torusLin hab hc₀ hf).1⟩,

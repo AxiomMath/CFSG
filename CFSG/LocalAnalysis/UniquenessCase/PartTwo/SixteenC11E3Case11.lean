@@ -30,7 +30,7 @@ theorem s1611e3_normalizer_le_of_case11 (D : Data G) (h1217 : R1217 D) (h61 : UC
   have hT' : S16n9bTwo Mb A g := hT
   have hAcyc : IsCyclic ↥A := h11.1.1
   have hAcard : Nat.card ↥A = 7 := h11.1.2
-  obtain ⟨a, ha⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top A).mp hAcyc
+  obtain ⟨a, ha⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq A).mp hAcyc
   have haorder : orderOf a = 7 := by
     rw [← Nat.card_zpowers, ha]
     exact hAcard

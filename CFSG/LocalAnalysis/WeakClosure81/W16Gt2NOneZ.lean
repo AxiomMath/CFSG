@@ -305,7 +305,7 @@ theorem eq_zero_of_apply_eq (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fifteen G
     rw [show (v₁ : G) * e * (v₁ : G)⁻¹ = e by rw [hcomm]; group]
   have ht'w : t' w = w := by
     show (y * t) w = w
-    rw [LinearEquiv.mul_apply, htw, hyw]
+    rw [mul_apply_eq_comp, htw, hyw]
   have hVjH : conjSubgroup V (j : G) ≤ H :=
     (conjSubgroup_le_conjClosure_of_mem hjH (le_rfl : V ≤ V)).trans hKH
   have hfix_pair : ∀ v : ↥H, (v : G) ∈ conjSubgroup V (j : G) → Mo.ρ v w = w := by

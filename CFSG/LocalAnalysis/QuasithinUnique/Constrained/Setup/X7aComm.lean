@@ -133,7 +133,7 @@ theorem graph_base : CatalogueBGraphForm.slGraphAut 3 F (g0 : SL(3, F)) * (g0 : 
   have h2 := one_add_one_F (F := F)
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [t0, t0Mat, g0InvMat, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_three, h2]
+    simp [t0, t0Mat, g0InvMat, Matrix.mul_apply, Fin.sum_univ_three, h2]
 
 theorem graphField_base (σ : F ≃+* F) :
     (CatalogueBHigherLinearField.slFieldAut (Fin 3) F σ * CatalogueBGraphForm.slGraphAut 3 F)
@@ -283,7 +283,7 @@ theorem Intertwines.mul {ρ : Representation (ZMod 2) SL(3, F) U} {b : U ≃ₗ[
     {x y x' y' : SL(3, F)} (h : Intertwines ρ b x y) (h' : Intertwines ρ b x' y') :
     Intertwines ρ b (x * x') (y * y') := by
   intro u
-  rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, h, h']
+  rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, h, h']
 
 theorem Intertwines.inv {ρ : Representation (ZMod 2) SL(3, F) U} {b : U ≃ₗ[ZMod 2] U}
     {x y : SL(3, F)} (h : Intertwines ρ b x y) : Intertwines ρ b x⁻¹ y⁻¹ := by
@@ -291,9 +291,9 @@ theorem Intertwines.inv {ρ : Representation (ZMod 2) SL(3, F) U} {b : U ≃ₗ[
   have h1 : b u = ρ y (b (ρ x⁻¹ u)) := by
     rw [← h]
     congr 1
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     rfl
-  rw [h1, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+  rw [h1, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
   rfl
 
 end Intertw
@@ -326,7 +326,7 @@ theorem intertwines_psi (ρ : Representation (ZMod 2) SL(3, F) U)
     { carrier := {x | Intertwines ρ b x (ψ x)}
       one_mem' := by
         intro u
-        simp only [map_one, Module.End.one_apply]
+        simp only [map_one, one_apply_eq_self]
       mul_mem' := fun {x y} hx hy => by
         have := Intertwines.mul hx hy
         rwa [← map_mul] at this
@@ -373,7 +373,7 @@ theorem finrank_range_mul_sub_one_le (X Y : U →ₗ[ZMod 2] U) :
   have hle : LinearMap.range (X * Y - 1) ≤ LinearMap.range (X - 1) ⊔ LinearMap.range (Y - 1) := by
     rintro _ ⟨u, rfl⟩
     refine Submodule.mem_sup.mpr ⟨(X - 1) (Y u), ⟨Y u, rfl⟩, Y u - u, ⟨u, rfl⟩, ?_⟩
-    simp [Module.End.mul_apply]
+    simp [mul_apply_eq_comp]
   exact (Submodule.finrank_mono hle).trans (Submodule.finrank_add_le_finrank_add_finrank _ _)
 
 omit [CharP F 2] [Finite F] [Finite U] in
@@ -412,7 +412,7 @@ theorem commutator_rank_bound (ρ : Representation (ZMod 2) SL(3, F) U)
   have hint := intertwines_psi ρ α ψ hψ b hb
   have hcomm : ∀ u, b (ρ g (b.symm (ρ g⁻¹ u))) = ρ t u := by
     intro u
-    rw [hint g, LinearEquiv.apply_symm_apply, ← hgt, map_mul, Module.End.mul_apply]
+    rw [hint g, LinearEquiv.apply_symm_apply, ← hgt, map_mul, mul_apply_eq_comp]
   refine ⟨hint, hcomm, ?_⟩
   let Y : U →ₗ[ZMod 2] U := ρ g * b.symm.toLinearMap * ρ g⁻¹
   have hXY : ρ t = b.toLinearMap * Y := by
@@ -423,8 +423,8 @@ theorem commutator_rank_bound (ρ : Representation (ZMod 2) SL(3, F) U)
       (repEquiv ρ g).symm.toLinearMap := by
     refine LinearMap.ext fun u => ?_
     have h1 : ρ g (ρ g⁻¹ u) = u := by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one]; rfl
-    simp [Y, repEquiv, Module.End.mul_apply, h1]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]; rfl
+    simp [Y, repEquiv, h1]
   calc Module.finrank (ZMod 2) (LinearMap.range (ρ t - 1))
       = Module.finrank (ZMod 2) (LinearMap.range (b.toLinearMap * Y - 1)) := by rw [hXY]
     _ ≤ Module.finrank (ZMod 2) (LinearMap.range (b.toLinearMap - 1)) +

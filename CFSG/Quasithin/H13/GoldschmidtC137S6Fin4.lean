@@ -43,7 +43,7 @@ theorem fixV_A6 : fixV ((alternatingGroup (Fin 6)).map (Mod.act 6 Mod.ut0)) = ‚ä
 theorem rkIdx_A6 : rkIdx (fixV ((alternatingGroup (Fin 6)).map (Mod.act 6 Mod.ut0))) = 4 := by
   unfold rkIdx
   rw [fixV_A6, Subgroup.index_bot, card_V6, show (16 : ‚Ñï) = 2 ^ 4 by norm_num,
-    padicValNat.prime_pow]
+    Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 @[expose] def cptP : Gp 6 := Equiv.swap 2 4 * Equiv.swap 2 5
 

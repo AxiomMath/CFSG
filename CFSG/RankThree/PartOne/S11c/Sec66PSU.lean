@@ -108,7 +108,7 @@ theorem lieModel_fixRes_fieldHom {n p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {σ 
   have hsolv : Group.IsSolvable (↥(fixSub β) ⧸ N.subgroupOf (fixSub β)) := by
     have : (N.subgroupOf (fixSub β)).Normal := hNnormal
     have : CommGroup (↥(fixSub β) ⧸ commutator ↥(fixSub β)) :=
-      inferInstanceAs (CommGroup (Abelianization ↥(fixSub β)))
+      inferInstanceAs (CommGroup (Group.Abelianization ↥(fixSub β)))
     have : Group.IsSolvable (↥(fixSub β) ⧸ commutator ↥(fixSub β)) := inferInstance
     exact Group.isSolvable_of_surjective
       (f := (QuotientGroup.quotientMulEquivOfEq hNsub.symm).toMonoidHom)

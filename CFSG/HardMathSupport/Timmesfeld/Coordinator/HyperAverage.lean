@@ -142,7 +142,7 @@ theorem eq_sum_avgOp_hyper_apply (hp : p.Prime) (hexp : ∀ g : Γ, g ^ p = 1) (
       ((Fintype.card (Hyper p Γ) : K) - 1) • avgOp ρ ⊤ v := by
   have h := LinearMap.congr_fun (sum_avgOp_hyper hp hexp hpK ρ) v
   rw [LinearMap.sum_apply] at h
-  rw [h, LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply, add_sub_cancel_right]
+  rw [h, LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply, add_sub_cancel_right]
 
 end Identity
 

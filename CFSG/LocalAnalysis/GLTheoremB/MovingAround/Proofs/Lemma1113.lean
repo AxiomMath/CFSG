@@ -166,7 +166,7 @@ theorem layer_transfer (X : Subgroup G) (f : X →* T)
     simp
   rw [hbar_bot] at hcompLX
   obtain ⟨-, hs⟩ := hcompLX.2.2
-  exact not_nontrivial _ hs.toNontrivial
+  exact (QuotientGroup.nontrivial_iff.mp hs.toNontrivial) Subgroup.center_eq_top
 
 end Transfer
 

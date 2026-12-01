@@ -109,12 +109,12 @@ theorem zj_normal_le_pPrimeP {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.P
     refine Subgroup.mem_map.mpr ⟨⁅k, n⁆, ?_, ?_⟩
     · refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
       · rw [commutatorElement_def]
-        exact N.mul_mem (Subgroup.Normal.conj_mem inferInstance n hn k) (N.inv_mem hn)
+        exact N.mul_mem ((inferInstance : N.Normal).conj_mem n hn k) (N.inv_mem hn)
       · have h : ⁅k, n⁆ = k * (n * k⁻¹ * n⁻¹) := by
           rw [commutatorElement_def]
           group
         rw [h]
-        exact K.mul_mem hk (Subgroup.Normal.conj_mem inferInstance k⁻¹ (K.inv_mem hk) n)
+        exact K.mul_mem hk ((inferInstance : K.Normal).conj_mem k⁻¹ (K.inv_mem hk) n)
     · simp [commutatorElement_def]
   have hQ2 : ∀ g : X ⧸ O, ∃ j : ℕ, g ^ (2 ^ j) ∈ K.map (QuotientGroup.mk' O) := by
     intro g

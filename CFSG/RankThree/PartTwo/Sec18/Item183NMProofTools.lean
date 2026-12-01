@@ -38,7 +38,7 @@ theorem commute_of_commutator_commute {X : Type*} [Group X] {P : Subgroup X} (hP
           _ = (x * l * x⁻¹) * ((l : X)⁻¹ * (x * m * x⁻¹ * (m : X)⁻¹)) := by rw [h1]
           _ = x * l * x⁻¹ * (l : X)⁻¹ * (x * m * x⁻¹ * (m : X)⁻¹) := by group }
   have : Group.IsPerfect P := (Subgroup.isPerfect_iff).mpr hP
-  have hker : commutator P ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hker : commutator P ≤ f.ker := Group.Abelianization.commutator_le_ker f
   have h1 : f ⟨l, hl⟩ = 1 := by
     have hmem : (⟨l, hl⟩ : P) ∈ commutator P := by
       rw [Group.IsPerfect.commutator_eq_top]

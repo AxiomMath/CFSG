@@ -358,10 +358,10 @@ theorem two_le_factorization_two_pow_add_one {n p : ℕ} (hp : p.Prime) (hp2 : p
   have hx : ¬ p ∣ 2 ^ k := fun hd =>
     hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hd))
   have hodd : Odd p := hp.odd_of_ne_two hp2
-  have h := padicValNat.pow_add_pow hodd (x := 2 ^ k) (y := 1) hk hx hodd
+  have h := Nat.multiplicity_pow_add_pow hodd (x := 2 ^ k) (y := 1) hk hx hodd
   rw [one_pow, ← pow_mul, mul_comm k p] at h
-  rw [Nat.factorization_def _ hp, h, padicValNat_self]
-  have := one_le_padicValNat_of_dvd (by positivity) hk
+  rw [Nat.factorization_def _ hp, h, Nat.Prime.multiplicity_self]
+  have := one_le_multiplicity_of_dvd (by positivity) hk
   omega
 
 section Family

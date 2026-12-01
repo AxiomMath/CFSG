@@ -39,7 +39,7 @@ theorem tcScalar_of_blockDegree_eq_one {ι F : Type} [Fintype ι] [DecidableEq �
   have heW : e ∈ W := ⟨1, A.one_mem, by simp⟩
   have haW : a * e ∈ W := ⟨a, ha, rfl⟩
   have hne' : (⟨e, heW⟩ : W) ≠ 0 := fun h => hne (congrArg Subtype.val h)
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' ⟨e, heW⟩ hne').mp hd ⟨a * e, haW⟩
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' ⟨e, heW⟩ hne').mp hd ⟨a * e, haW⟩
   exact ⟨c, (congrArg Subtype.val hc).symm⟩
 
 theorem glBlockCentralizer_eq_PSUYsd_of_scalar {S : Set (GL (Fin n) (PSUF g))}

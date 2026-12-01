@@ -392,7 +392,7 @@ theorem LiftHyp.pair_shape [Finite L] [Finite W] (hA : LiftHyp ρ A Z) (l : L)
   · have hn : E3.mQuot (a1L ρ Z A) (a1L ρ Z A ⊓ Subgroup.normalizer
         ((CFSG.Quasithin.conjSubgroup (a1L ρ Z A) (SemidirectProduct.inr l⁻¹) :
           Subgroup (VGL ρ)) : Set (VGL ρ))) = k := by
-      rw [E3.mQuot, hrel, hk, padicValNat.prime_pow]
+      rw [E3.mQuot, hrel, hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     rw [hk, hn]
   · rcases hPY with ⟨n', hL2, hn'⟩ | ⟨n', hSz, hn'⟩ | ⟨m, hm, hD, hn1⟩
     · left

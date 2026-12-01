@@ -263,7 +263,8 @@ theorem ker_comp_conj_le_center {K : Type} [Group K] (ψ : K →* X)
     (ψ.comp (MulAut.conj P₀).toMonoidHom).ker ≤ Subgroup.center K := by
   intro y hy
   have h1 : P₀ * y * P₀⁻¹ ∈ Subgroup.center K := hker hy
-  have h3 := Subgroup.Normal.conj_mem (inferInstance : (Subgroup.center K).Normal) _ h1 P₀⁻¹
+  have h3 : P₀⁻¹ * (P₀ * y * P₀⁻¹) * P₀⁻¹⁻¹ ∈ Subgroup.center K :=
+    (inferInstance : (Subgroup.center K).Normal).conj_mem _ h1 P₀⁻¹
   have e1 : P₀⁻¹ * (P₀ * y * P₀⁻¹) * P₀⁻¹⁻¹ = y := by group
   rwa [e1] at h3
 

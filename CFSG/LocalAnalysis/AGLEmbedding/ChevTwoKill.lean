@@ -32,7 +32,7 @@ theorem false_of_le_of_three_le_pRank (h : ReducedNongeneration p X R X₀) {K :
     push Not at hall
     exact h.ne_top (eq_top_iff.mpr fun x _ => hall x)
   have hKx : K ≤ X₀ ⊓ GLBConj x X₀ := by
-    refine le_inf hK fun k hk => ⟨x * k * x⁻¹, hK (Subgroup.Normal.conj_mem ‹_› k hk x), ?_⟩
+    refine le_inf hK fun k hk => ⟨x * k * x⁻¹, hK (Subgroup.Normal.conj_mem k hk x), ?_⟩
     simp [mul_assoc]
   have h2 := (PreuniquenessRankFour.Helpers.pRank_mono p h.prime hKx).trans
     (h.pRank_inf_conj_le x hx)

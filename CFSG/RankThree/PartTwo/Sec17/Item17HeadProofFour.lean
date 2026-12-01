@@ -86,7 +86,9 @@ theorem map_inf_centralizer_le {V : Subgroup Q} (σ : MulAut Q) (hσV : ∀ v �
   refine ⟨hσV y hyV, ?_⟩
   have hyx' : y * x = x * y := Subgroup.mem_centralizer_singleton_iff.mp hyx
   show σ y ∈ Subgroup.centralizer ({σ x} : Set Q)
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hyx']
+  rw [Subgroup.mem_centralizer_singleton_iff]
+  show σ y * σ x = σ x * σ y
+  rw [← map_mul, ← map_mul, hyx']
 
 theorem card_inf_centralizer_map {V : Subgroup Q} (σ : MulAut Q) (hσV : ∀ v ∈ V, σ v ∈ V)
     (x : Q) : Nat.card (V ⊓ Subgroup.centralizer ({σ x} : Set Q) : Subgroup Q) =

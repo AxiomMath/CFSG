@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.He2CaseA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.HeOuterParabolicsProof
 public import CFSG.Quasithin.Background.HZ82Base
+public import TauCeti.Algebra.Group.Subgroup.Pointwise
 public import TauCeti.GroupTheory.SemidirectProduct
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFifteenOuterPGL
 
@@ -34,7 +35,7 @@ theorem he_Y3_inf_Y7 {J : Type} [Group J] [Finite J] (hl : HeLat J) :
     have hi3 : 3 ∈ heIncl[j]! := (hl.le_iff hj (by norm_num)).mp (hjeq ▸ inf_le_left)
     have hi7 : 7 ∈ heIncl[j]! := (hl.le_iff hj (by norm_num)).mp (hjeq ▸ inf_le_right)
     have key : ∀ j < 11, j ∈ heIncl[8]! → 3 ∈ heIncl[j]! → 7 ∈ heIncl[j]! → j = 8 := by
-      decide
+      set_option synthInstance.maxSize 1024 in decide
     rw [hjeq, key j hj hj8 hi3 hi7]
   · exfalso
     have h3top : hl.Y 3 = ⊤ := top_le_iff.mp (htop ▸ inf_le_left)
@@ -56,7 +57,7 @@ theorem he_Y4_inf_Y7 {J : Type} [Group J] [Finite J] (hl : HeLat J) :
     have hi4 : 4 ∈ heIncl[j]! := (hl.le_iff hj (by norm_num)).mp (hjeq ▸ inf_le_left)
     have hi7 : 7 ∈ heIncl[j]! := (hl.le_iff hj (by norm_num)).mp (hjeq ▸ inf_le_right)
     have key : ∀ j < 11, j ∈ heIncl[10]! → 4 ∈ heIncl[j]! → 7 ∈ heIncl[j]! → j = 10 := by
-      decide
+      set_option synthInstance.maxSize 1024 in decide
     rw [hjeq, key j hj hj10 hi4 hi7]
   · exfalso
     have h4top : hl.Y 4 = ⊤ := top_le_iff.mp (htop ▸ inf_le_left)
@@ -177,7 +178,7 @@ theorem he2_caseB_seven
       rw [sup_comm, hcardTsup]
     have hsin : s ∈ CFSG.Open.pCoreOf 2 N ⊔ (S ⊓ K) := by rwa [hONsupT]
     obtain ⟨x, hxON, u, huT, hxu⟩ :=
-      (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left
+      (Subgroup.mem_sup_of_right_le_normalizer_left
         (H := CFSG.Open.pCoreOf 2 N) (K := S ⊓ K) hTN).mp hsin
     have huK : u ∈ K := huT.2
     have huSimage : e ⟨u, huK⟩ ∈ hl.S := by
@@ -192,7 +193,7 @@ theorem he2_caseB_seven
       rw [huinv]
       exact Subgroup.mem_normalizer_iff_map_conj_eq.mp
         (Subgroup.le_normalizer (hl.S_le_Y j (hl.S.inv_mem huSimage)))
-    have hx_eq : x = s * u⁻¹ := by rw [hxu]; group
+    have hx_eq : x = s * u⁻¹ := by rw [← hxu, mul_assoc, mul_inv_cancel, mul_one]
     have hUleP7 : ((hl.Y 3 ⊓ hl.Y 7).map e.symm.toMonoidHom).map K.subtype ≤ P7 :=
       pull_mono e inf_le_right
     have hONnormU : CFSG.Open.pCoreOf 2 N ≤ Subgroup.normalizer

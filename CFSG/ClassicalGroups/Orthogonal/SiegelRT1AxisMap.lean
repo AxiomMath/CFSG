@@ -49,7 +49,7 @@ theorem axisMap_smul {a : N} (ha : a ≠ 0) {u : V} {σ : K ≃+* K} {F : N →+
     (smul_ne_zero hc ha)
   have e : c • g.app a = (g * h).app a := by
     rw [Gsp.app_mul, hh, Gsp.map_smul]
-  rw [e, hF, hF, map_mul, LinearEquiv.mul_apply, hFa, hσ h c hh, map_smul]
+  rw [e, hF, hF, map_mul, mul_apply_eq_comp, hFa, hσ h c hh, map_smul]
 
 variable (hII : ∀ a c : N, LinearIndependent K ![a, c] → BN a c = 0 →
   axis hBN ρ a 1 ⊓ axis hBN ρ c 1 = ⊥)
@@ -73,7 +73,7 @@ theorem exists_equivariantMap {a : N} (ha : a ≠ 0) {u : V} (hu : u ∈ rootSpa
     have hfix : (g'⁻¹ * g).app a = a := by rw [Gsp.app_mul, ← hg', Gsp.app_inv_app]
     have h2 : ρ (g'⁻¹ * g) u = u := apply_eq_of_app_eq_of_mem_rootSpace hs hII hfix hu
     calc ρ g' u = ρ g' (ρ (g'⁻¹ * g) u) := by rw [h2]
-      _ = ρ g u := by rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel_left]
+      _ = ρ g u := by rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
   refine ⟨F, hF0, ?_, ?_⟩
   · simpa [Gsp.app_one] using key 1
   · intro g x
@@ -142,7 +142,7 @@ theorem exists_twisted_basis {a : N} (ha : a ≠ 0) :
     have hfix : (h'⁻¹ * h).app a = a := by rw [Gsp.app_mul, hh, Gsp.app_inv_app]
     have h2 := apply_eq_of_app_eq_of_mem_rootSpace hs hII hfix hu
     calc ρ h u = ρ h' (ρ (h'⁻¹ * h) u) := by
-          rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel_left]
+          rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
       _ = ρ h' u := by rw [h2]
   let f₀ : K → Module.End K (rootSpace hBN ρ a) := fun ν =>
     if hν : ν = 0 then 0 else
@@ -185,8 +185,8 @@ theorem exists_twisted_basis {a : N} (ha : a ≠ 0) :
     have hhh : (h * h').app a = (ν * ν') • a := by
       rw [Gsp.app_mul, hh', Gsp.map_smul, hh, smul_smul, mul_comm]
     refine LinearMap.ext fun u => Subtype.ext ?_
-    rw [hf_apply (ν * ν') (mul_ne_zero hν hν') (h * h') hhh u, Module.End.mul_apply,
-      hf_apply ν hν h hh (f₀ ν' u), hf_apply ν' hν' h' hh' u, map_mul, LinearEquiv.mul_apply]
+    rw [hf_apply (ν * ν') (mul_ne_zero hν hν') (h * h') hhh u, mul_apply_eq_comp,
+      hf_apply ν hν h hh (f₀ ν' u), hf_apply ν' hν' h' hh' u, map_mul, mul_apply_eq_comp]
   have hone : f₀ 1 = 1 := by
     refine LinearMap.ext fun u => Subtype.ext ?_
     rw [hf_apply 1 one_ne_zero 1 (by rw [Gsp.app_one, one_smul]) u]

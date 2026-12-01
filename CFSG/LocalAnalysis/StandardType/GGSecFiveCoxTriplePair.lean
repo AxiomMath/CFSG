@@ -145,7 +145,7 @@ private theorem ct_pr_pow_sub_mem_span {V : Type*} [AddCommGroup V] [Module ℤ 
   | succ k ih =>
     have h : (F ^ (k + 1)) v - v = F ((F ^ k) v - v) + (F v - v) := by
       rw [pow_succ']
-      simp only [Module.End.mul_apply, map_sub]
+      simp only [mul_apply_eq_comp, map_sub]
       abel
     rw [h]
     exact S.add_mem (hmaps _ ih) (hsub v)
@@ -197,13 +197,13 @@ private theorem ct_pr_weylAction_pow_orthogonal
       weylAction hC ((t⁻¹) ^ k) s = s := by
     intro s hs
     have h1 : weylAction hC ((t⁻¹) ^ k) (weylAction hC (t ^ k) s) = s := by
-      rw [← weylAction_mul_apply, inv_pow, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← weylAction_mul_apply, inv_pow, inv_mul_cancel, map_one, one_apply_eq_self]
     rw [hfix s hs] at h1
     exact h1
   have hTk_inv_smul : ∀ x : I → ℤ,
       weylAction hC (t ^ k) (weylAction hC ((t⁻¹) ^ k) x) = x := by
     intro x
-    rw [← weylAction_mul_apply, inv_pow, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← weylAction_mul_apply, inv_pow, mul_inv_cancel, map_one, one_apply_eq_self]
   have h2 : form hC (toRat (weylAction hC (t ^ k) v)) (toRat s) =
       form hC (toRat v) (toRat (weylAction hC ((t⁻¹) ^ k) s)) := by
     have h3 := form_weylAction hC (t ^ k) v (weylAction hC ((t⁻¹) ^ k) s)
@@ -512,18 +512,18 @@ private theorem ct_pr_order_two
   have hfixρ : weylAction hC (t ^ 2) ρ = ρ := by
     rw [map_pow]
     show ((weylAction hC t) ^ 2) ρ = ρ
-    rw [pow_two, Module.End.mul_apply, hT2ρ']
+    rw [pow_two, mul_apply_eq_comp, hT2ρ']
   have hfixσ : weylAction hC (t ^ 2) σ = σ := by
     rw [map_pow]
     show ((weylAction hC t) ^ 2) σ = σ
-    rw [pow_two, Module.End.mul_apply, hT2σ']
+    rw [pow_two, mul_apply_eq_comp, hT2σ']
   have h1 : weylAction hC (t ^ 2) = 1 :=
     ct_pr_weylAction_pow_eq_one_of_fixes_span hC t ρ σ 2 hspan hfixρ hfixσ
   have ht2 : t ^ 2 = 1 := hcyc 2 h1
   have htne : t ≠ 1 := by
     intro h1t
     have hρeq : weylAction hC t ρ = ρ := by
-      rw [h1t, map_one, Module.End.one_apply]
+      rw [h1t, map_one, one_apply_eq_self]
     rw [hTmρ, hab, hb0] at hρeq
     have hx : -toRat ρ = toRat ρ := by simpa using congrArg toRat hρeq
     have hzero : toRat ρ = 0 := by
@@ -569,13 +569,13 @@ private theorem ct_pr_order_three
     show ((weylAction hC t) ^ 3) ρ = ρ
     rw [show ((weylAction hC t) ^ 3) = (weylAction hC t) * (weylAction hC t) *
         (weylAction hC t) by rw [pow_succ, pow_two],
-      Module.End.mul_apply, Module.End.mul_apply, hT3ρ]
+      mul_apply_eq_comp, mul_apply_eq_comp, hT3ρ]
   have hfixσ : weylAction hC (t ^ 3) σ = σ := by
     rw [map_pow]
     show ((weylAction hC t) ^ 3) σ = σ
     rw [show ((weylAction hC t) ^ 3) = (weylAction hC t) * (weylAction hC t) *
         (weylAction hC t) by rw [pow_succ, pow_two],
-      Module.End.mul_apply, Module.End.mul_apply, hT3σ]
+      mul_apply_eq_comp, mul_apply_eq_comp, hT3σ]
   have h1 : weylAction hC (t ^ 3) = 1 :=
     ct_pr_weylAction_pow_eq_one_of_fixes_span hC t ρ σ 3 hspan hfixρ hfixσ
   have ht3 : t ^ 3 = 1 := hcyc 3 h1
@@ -583,7 +583,7 @@ private theorem ct_pr_order_three
   have htne : t ≠ 1 := by
     intro h1t
     have hρeq : weylAction hC t ρ = ρ := by
-      rw [h1t, map_one, Module.End.one_apply]
+      rw [h1t, map_one, one_apply_eq_self]
     rw [hTmρ, hab] at hρeq
     simp only [sub_self, zero_smul, zero_sub] at hρeq
     have hx : (-(b : ℚ)) • toRat σ = toRat ρ := by
@@ -611,21 +611,21 @@ private theorem ct_pr_order_four
   have hT2σ' : weylAction hC t (weylAction hC t σ) = -σ := by
     rw [hT2σ, hab]; module
   have hpow2ρ : ((weylAction hC t) ^ 2) ρ = -ρ := by
-    rw [pow_two, Module.End.mul_apply]; exact hT2ρ'
+    rw [pow_two, mul_apply_eq_comp]; exact hT2ρ'
   have hpow2σ : ((weylAction hC t) ^ 2) σ = -σ := by
-    rw [pow_two, Module.End.mul_apply]; exact hT2σ'
+    rw [pow_two, mul_apply_eq_comp]; exact hT2σ'
   have hfixρ : weylAction hC (t ^ 4) ρ = ρ := by
     rw [map_pow]
     show ((weylAction hC t) ^ 4) ρ = ρ
     rw [show ((weylAction hC t) ^ 4) = (weylAction hC t) ^ 2 * (weylAction hC t) ^ 2 by
       rw [show (4 : ℕ) = 2 + 2 by norm_num, pow_add],
-      Module.End.mul_apply, hpow2ρ, map_neg, hpow2ρ, neg_neg]
+      mul_apply_eq_comp, hpow2ρ, map_neg, hpow2ρ, neg_neg]
   have hfixσ : weylAction hC (t ^ 4) σ = σ := by
     rw [map_pow]
     show ((weylAction hC t) ^ 4) σ = σ
     rw [show ((weylAction hC t) ^ 4) = (weylAction hC t) ^ 2 * (weylAction hC t) ^ 2 by
       rw [show (4 : ℕ) = 2 + 2 by norm_num, pow_add],
-      Module.End.mul_apply, hpow2σ, map_neg, hpow2σ, neg_neg]
+      mul_apply_eq_comp, hpow2σ, map_neg, hpow2σ, neg_neg]
   have h1 : weylAction hC (t ^ 4) = 1 :=
     ct_pr_weylAction_pow_eq_one_of_fixes_span hC t ρ σ 4 hspan hfixρ hfixσ
   have ht4 : t ^ 4 = 1 := hcyc 4 h1
@@ -633,14 +633,14 @@ private theorem ct_pr_order_four
     intro h2t
     have hw : ((weylAction hC t) ^ 2) = 1 := by rw [← map_pow, h2t, map_one]
     have hρeq : ((weylAction hC t) ^ 2) ρ = ρ := by
-      rw [hw, Module.End.one_apply]
+      rw [hw, one_apply_eq_self]
     rw [hpow2ρ] at hρeq
     have hx : -toRat ρ = toRat ρ := by simpa using congrArg toRat hρeq
     have hzero : toRat ρ = 0 := by
       ext k
       exact CharZero.neg_eq_self_iff.mp (congrFun hx k)
     exact hρ0 hzero
-  refine orderOf_eq_of_pow_and_pow_div_prime (n := 4) (by norm_num) ht4 ?_
+  refine orderOf_eq_of_pow_and_pow_div_prime (n := 4) ht4 ?_
   intro p hp hpd
   have hpd2 : p ∣ 2 := by
     rw [show (4 : ℕ) = 2 ^ 2 by norm_num] at hpd
@@ -681,28 +681,28 @@ private theorem ct_pr_pow_six_of_pairing_three
     simp only [smul_sub, smul_smul, hab]
     module
   have hpow2ρ : ((weylAction hC t) ^ 2) ρ = ρ - b • σ := by
-    rw [pow_two, Module.End.mul_apply]; exact hT2ρ'
+    rw [pow_two, mul_apply_eq_comp]; exact hT2ρ'
   have hpow3ρ : ((weylAction hC t) ^ 3) ρ = -ρ := by
     rw [show ((weylAction hC t) ^ 3) =
         (weylAction hC t) * (weylAction hC t) * (weylAction hC t) by
       rw [pow_succ, pow_two],
-      Module.End.mul_apply, Module.End.mul_apply]
+      mul_apply_eq_comp, mul_apply_eq_comp]
     exact hT3ρ'
   have hpow3σ : ((weylAction hC t) ^ 3) σ = -σ := by
     rw [show ((weylAction hC t) ^ 3) =
         (weylAction hC t) * (weylAction hC t) * (weylAction hC t) by
       rw [pow_succ, pow_two],
-      Module.End.mul_apply, Module.End.mul_apply]
+      mul_apply_eq_comp, mul_apply_eq_comp]
     exact hT3σ'
   have hfixρ : weylAction hC (t ^ 6) ρ = ρ := by
     rw [map_pow]
     show ((weylAction hC t) ^ 6) ρ = ρ
-    rw [show (6 : ℕ) = 3 + 3 by norm_num, pow_add, Module.End.mul_apply,
+    rw [show (6 : ℕ) = 3 + 3 by norm_num, pow_add, mul_apply_eq_comp,
       hpow3ρ, map_neg, hpow3ρ, neg_neg]
   have hfixσ : weylAction hC (t ^ 6) σ = σ := by
     rw [map_pow]
     show ((weylAction hC t) ^ 6) σ = σ
-    rw [show (6 : ℕ) = 3 + 3 by norm_num, pow_add, Module.End.mul_apply,
+    rw [show (6 : ℕ) = 3 + 3 by norm_num, pow_add, mul_apply_eq_comp,
       hpow3σ, map_neg, hpow3σ, neg_neg]
   have h1 : weylAction hC (t ^ 6) = 1 :=
     ct_pr_weylAction_pow_eq_one_of_fixes_span hC t ρ σ 6 hspan hfixρ hfixσ
@@ -724,7 +724,7 @@ private theorem ct_pr_order_six_of_pairing_three
     intro h3t
     have hw : ((weylAction hC t) ^ 3) = 1 := by rw [← map_pow, h3t, map_one]
     have hρeq : ((weylAction hC t) ^ 3) ρ = ρ := by
-      rw [hw, Module.End.one_apply]
+      rw [hw, one_apply_eq_self]
     rw [hpow3ρ] at hρeq
     have hx : -toRat ρ = toRat ρ := by simpa using congrArg toRat hρeq
     have hzero : toRat ρ = 0 := by
@@ -735,7 +735,7 @@ private theorem ct_pr_order_six_of_pairing_three
     intro h2t
     have hw : ((weylAction hC t) ^ 2) = 1 := by rw [← map_pow, h2t, map_one]
     have hρeq : ((weylAction hC t) ^ 2) ρ = ρ := by
-      rw [hw, Module.End.one_apply]
+      rw [hw, one_apply_eq_self]
     rw [hpow2ρ] at hρeq
     have hx : toRat ρ - (b : ℚ) • toRat σ = toRat ρ := by
       simpa only [map_sub, map_zsmul, ← Int.cast_smul_eq_zsmul ℚ] using congrArg toRat hρeq
@@ -747,7 +747,7 @@ private theorem ct_pr_order_six_of_pairing_three
       · exact h
       · exact (hσ0 h).elim
     exact hb0 (by exact_mod_cast hbq)
-  refine orderOf_eq_of_pow_and_pow_div_prime (n := 6) (by norm_num) ht6 ?_
+  refine orderOf_eq_of_pow_and_pow_div_prime (n := 6) ht6 ?_
   intro p hp hpd
   have hpd23 : p ∣ 2 * 3 := by norm_num at hpd ⊢; exact hpd
   rcases (Nat.Prime.dvd_mul hp).mp hpd23 with hpd2 | hpd3

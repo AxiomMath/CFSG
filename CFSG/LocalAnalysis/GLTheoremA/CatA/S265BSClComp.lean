@@ -70,7 +70,7 @@ theorem glaPLayer_inf_ne_bot_of_specialBlock (hF : Nat.card F = 2)
   have hWe : ∀ w ∈ fixedSpace a, e w ∈ fixedSpace a := fun w hw => by
     rw [mem_fixedSpace] at hw ⊢
     have h := LinearEquiv.congr_fun hae w
-    simp only [LinearEquiv.mul_apply, hw] at h
+    simp only [mul_apply_eq_comp, hw] at h
     exact h
   have hJe : ∀ j ∈ specialBlock Q a (cyc3 F), j * e = e * j := fun j hj => by
     have hjW := fixes_fixedSpace_of_mem_supportedBlock_cyc3
@@ -81,7 +81,7 @@ theorem glaPLayer_inf_ne_bot_of_specialBlock (hF : Nat.card F = 2)
       LinearMap.ext fun v => LinearEquiv.congr_fun hja v
     ext v
     obtain ⟨w, hw, r, hr, rfl⟩ := exists_add_of_isCompl hcompl v
-    simp only [LinearEquiv.mul_apply, map_add]
+    simp only [mul_apply_eq_comp, map_add]
     rw [he r hr, hjW w hw, hjW (e w) (hWe w hw), he (j r) (apply_mem_primaryComponent hcomm hr)]
   refine glaPLayer_ne_bot_of_normal (J := specialBlock Q a (cyc3 F)) (fun j hj => ?_)
     (fun g hg f hf => ?_) (orth2_isQuasisimple_specialBlock_selfDual hx (by decide) hh

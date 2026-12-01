@@ -89,7 +89,7 @@ theorem conj_plane {A : Type} [CommGroup A] [Finite A] (hA3 : ∀ a : A, a ^ 3 =
     exact Submodule.mem_map_of_mem (f := (b : V12 →ₗ[ZMod 2] V12)) h1
   rw [hplane (p i) ((g⁻¹ * b * g) x)]
   have h3 : g ((g⁻¹ * b * g) x) = b (g x) := by
-    simp [LinearEquiv.mul_apply]
+    simp [mul_apply_eq_comp]
   rw [h3]
   exact h2
 
@@ -105,7 +105,7 @@ theorem theta0e_pow_plane (n : ℕ) {i : Fin 6} {x : V12} (hx : x ∈ plane i) :
   induction n generalizing x with
   | zero => simpa using hx
   | succ n ih =>
-    rw [pow_succ, LinearEquiv.mul_apply]
+    rw [pow_succ, mul_apply_eq_comp]
     exact ih (theta0_mem_plane hx)
 
 theorem theta0e_zpow_plane (m : ℤ) {i : Fin 6} {x : V12} (hx : x ∈ plane i) :
@@ -128,7 +128,7 @@ theorem pow_plane {m : G12} {p : Equiv.Perm (Fin 6)}
   | zero => intro i x hx; simpa using hx
   | succ n ih =>
     intro i x hx
-    rw [pow_succ m n, LinearEquiv.mul_apply, pow_succ p n, Equiv.Perm.mul_apply]
+    rw [pow_succ m n, mul_apply_eq_comp, pow_succ p n, Equiv.Perm.mul_apply]
     exact ih _ _ (hm i x hx)
 
 end FrameData

@@ -31,6 +31,6 @@ open scoped commutatorElement
 abbrev Zstar {G : Type} [Group G] [Finite G] (X : Subgroup G) : Subgroup G := X ⊓ centralizerSection X (pPrimeCoreOf 2 X)
 
 @[expose] noncomputable def perfectCoreOf {G : Type} [Group G] [Finite G] (X : Subgroup G) : Subgroup G :=
-  (⨅ n : ℕ, derivedSeries ↥X n).map X.subtype
+  (⨅ n : ℕ, Subgroup.derivedSeries ↥X n).map X.subtype
 
 end CFSG.GH74.Generic.BProg.B3

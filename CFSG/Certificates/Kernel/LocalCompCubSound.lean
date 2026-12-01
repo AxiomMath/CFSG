@@ -175,7 +175,7 @@ private theorem rowsMatrix_ops2_pow (d : Nat) (M : Array Nat) (e : Nat) :
     rowsMatrix d ((ops2 d).pow M e) = rowsMatrix d M ^ e := by
   revert M
   induction e using Nat.strong_induction_on with
-  | h e ih =>
+  | ind e ih =>
     intro M
     unfold Ops.pow
     by_cases h0 : e = 0
@@ -252,7 +252,7 @@ private theorem ops2_pow_wf (d : Nat) : ∀ (M : Array Nat) (e : Nat),
   intro M e
   revert M
   induction e using Nat.strong_induction_on with
-  | h e ih =>
+  | ind e ih =>
     intro M hMsize hMb
     unfold Ops.pow
     by_cases h0 : e = 0

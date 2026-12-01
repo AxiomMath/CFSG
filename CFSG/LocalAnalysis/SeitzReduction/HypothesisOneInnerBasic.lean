@@ -183,7 +183,9 @@ theorem noNormalZ4OrZ2xZ4_inf_centralizer_conj {C : Type*} [Group C] {t : C}
     NoNormalZ4OrZ2xZ4 ↥(H ⊓ centralizer ({MulAut.conj t} : Set (MulAut C))) := by
   have hmem : ∀ c : C, c * t = t * c →
       MulAut.conj c ∈ H ⊓ centralizer ({MulAut.conj t} : Set (MulAut C)) := fun c hc =>
-    mem_inf.2 ⟨hH ⟨c, rfl⟩, mem_centralizer_singleton_iff.2 (by rw [← map_mul, ← map_mul, hc])⟩
+    mem_inf.2 ⟨hH ⟨c, rfl⟩, mem_centralizer_singleton_iff.2 (by
+      show MulAut.conj c * MulAut.conj t = MulAut.conj t * MulAut.conj c
+      rw [← map_mul, ← map_mul, hc])⟩
   refine noNormalZ4OrZ2xZ4_of_forall_commute
     (S := {x | ∃ c : C, c * t = t * c ∧ Odd (orderOf c) ∧ (x : MulAut C) = MulAut.conj c}) ?_ ?_
   · rintro x ⟨c, -, hc, hx⟩

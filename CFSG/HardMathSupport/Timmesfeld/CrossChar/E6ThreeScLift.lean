@@ -54,12 +54,12 @@ theorem minEndBC_mapRange (A : Module.End k (Fin d →₀ k)) (v : Fin d →₀ 
 theorem minEndBC_mul (A B : Module.End k (Fin d →₀ k)) :
     minEndBC ι (A * B) = minEndBC ι A * minEndBC ι B :=
   minEnd_ext fun b => by
-    rw [Module.End.mul_apply, minEndBC_single, minEndBC_single, minEndBC_mapRange,
-      Module.End.mul_apply]
+    rw [mul_apply_eq_comp, minEndBC_single, minEndBC_single, minEndBC_mapRange,
+      mul_apply_eq_comp]
 
 theorem minEndBC_one : minEndBC ι (1 : Module.End k (Fin d →₀ k)) = 1 :=
   minEnd_ext fun b => by
-    rw [minEndBC_single, Module.End.one_apply, Module.End.one_apply]
+    rw [minEndBC_single, one_apply_eq_self, one_apply_eq_self]
     simp
 
 theorem minEndBC_add (A B : Module.End k (Fin d →₀ k)) :

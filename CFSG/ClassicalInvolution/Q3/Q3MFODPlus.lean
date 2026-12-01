@@ -82,7 +82,7 @@ end Generic
 
 section Plus4
 
-theorem oddCoreIn_fixed_of_pres_plus4 [Finite (spinGroup Q₄)]
+theorem oddCoreIn_fixed_of_pres_plus4
     (hZ2 : IsPGroup 2 (Subgroup.center (spinGroup Q₄))) {R' : Subgroup (spinGroup Q₄)}
     (hR' : R' ∈ fundamentalSubgroups .POmegaPlus (plusDatum 4 𝔽₃ (by norm_num)))
     (α' : MulAut (spinGroup Q₄)) (hα'2 : α' * α' = 1) (hpres : Pres α')
@@ -123,7 +123,7 @@ theorem oddCoreIn_fixed_of_pres_plus4 [Finite (spinGroup Q₄)]
     hαa hα'2 hLa
     (fun haa hμ' hg' => oddCoreIn_fixed_conjES_of_sim_involution hF3 hSL hSLZ hQ hEq haa hg')
 
-theorem oddCoreIn_fixed_of_lift_plus4 [Finite (spinGroup Q₄)]
+theorem oddCoreIn_fixed_of_lift_plus4
     (hZ2 : IsPGroup 2 (Subgroup.center (spinGroup Q₄))) {R : Subgroup (spinGroup Q₄)}
     (hR : R ∈ fundamentalSubgroups .POmegaPlus (plusDatum 4 𝔽₃ (by norm_num)))
     (α : MulAut (spinGroup Q₄)) (hα2 : α * α = 1) (hαR : ∀ r ∈ R, α r = r) :
@@ -140,7 +140,7 @@ theorem oddCoreIn_fixed_of_lift_plus4 [Finite (spinGroup Q₄)]
   exact oddCoreIn_fixed_of_conj_transfer σ α
     (oddCoreIn_fixed_of_pres_plus4 hZ2 (hσ R hR) (σ * α * σ⁻¹) hα'2 hpres hfix)
 
-theorem exists_lift_plus4 [Finite (spinGroup Q₄)]
+theorem exists_lift_plus4
     (ρ : MulAut (spinGroup Q₄ ⧸ Subgroup.center (spinGroup Q₄))) :
     ∃ α : MulAut (spinGroup Q₄), ∀ x, (QuotientGroup.mk (α x) :
       spinGroup Q₄ ⧸ Subgroup.center (spinGroup Q₄)) = ρ (QuotientGroup.mk x) := by
@@ -159,7 +159,7 @@ theorem exists_lift_plus4 [Finite (spinGroup Q₄)]
     (QuotientGroup.mk' (Subgroup.center (spinGroup Q₄))) (QuotientGroup.mk'_surjective _) hψk hC ρ
   exact ⟨α, hα⟩
 
-theorem fixes_of_lift_plus4 [Finite (spinGroup Q₄)] {R : Subgroup (spinGroup Q₄)}
+theorem fixes_of_lift_plus4 {R : Subgroup (spinGroup Q₄)}
     (hR : R ∈ fundamentalSubgroups .POmegaPlus (plusDatum 4 𝔽₃ (by norm_num)))
     (α : MulAut (spinGroup Q₄)) (ρ : MulAut (spinGroup Q₄ ⧸ Subgroup.center (spinGroup Q₄)))
     (hα : ∀ x, (QuotientGroup.mk (α x) : spinGroup Q₄ ⧸ Subgroup.center (spinGroup Q₄)) =
@@ -180,7 +180,7 @@ theorem fixes_of_lift_plus4 [Finite (spinGroup Q₄)] {R : Subgroup (spinGroup Q
   exact Q3TY.eq_of_fixed_of_pow3 (QuotientGroup.mk' (Subgroup.center (spinGroup Q₄))) hψk
     (fun z hz => hZ3 z (hψk hz)) α ρ hα ((Q3TY.centralQuot3_plus (m := 4) le_rfl).pow3 R hR) hρR
 
-theorem fixedOddFree_aux_plus4 [Finite (spinGroup Q₄)]
+theorem fixedOddFree_aux_plus4
     (hZ2 : IsPGroup 2 (Subgroup.center (spinGroup Q₄)))
     (ρ : MulAut (spinGroup Q₄ ⧸ Subgroup.center (spinGroup Q₄))) (hρ2 : ρ * ρ = 1)
     (hfix : ∃ R ∈ fundamentalSubgroups .POmegaPlus (plusDatum 4 𝔽₃ (by norm_num)),

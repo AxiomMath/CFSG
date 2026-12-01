@@ -49,7 +49,7 @@ theorem normal_twoGroup_eq_bot (hO : Odd (Nat.card O)) {z : Y} (hz : z * z = 1) 
     · rintro _ ⟨p, rfl⟩
       rw [hρ, mem_centralizer_singleton_iff]
       have := mem_centralizer_singleton_iff.1 p.2
-      rw [hζdef, ← map_mul, ← map_mul, this]
+      exact Commute.map (mem_centralizer_singleton_iff.1 p.2) (QuotientGroup.mk' O)
     · intro ω hω
       obtain ⟨p, hp, rfl⟩ := hcop hω
       exact ⟨⟨p, hp⟩, hρ ⟨p, hp⟩⟩
@@ -126,7 +126,7 @@ theorem normal_twoGroup_eq_bot (hO : Odd (Nat.card O)) {z : Y} (hz : z * z = 1) 
       rw [hV, Subgroup.map_sup]
       refine sup_le_sup ?_ ?_
       · rintro _ ⟨m, hm, rfl⟩
-        refine mem_inf.2 ⟨Normal.conj_mem inferInstance m (mem_inf.1 hm).1 ω,
+        refine mem_inf.2 ⟨(inferInstance : W.Normal).conj_mem m (mem_inf.1 hm).1 ω,
           mul_mem (mul_mem hωC (mem_inf.1 hm).2) (inv_mem hωC)⟩
       · rw [MonoidHom.map_zpowers, zpowers_le]
         have : (MulAut.conj ω).toMonoidHom ζ = ζ := by

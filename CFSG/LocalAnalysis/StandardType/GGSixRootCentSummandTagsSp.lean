@@ -144,8 +144,8 @@ theorem range_inf_centralizer_of_injective {ψ : U →* G} (hψ : Function.Injec
     exact ⟨B, mem_centralizer_singleton_iff.mpr (hψ (by rw [map_mul, map_mul, hB'])), rfl⟩
   · rintro _ ⟨B, hB, rfl⟩
     refine mem_inf.mpr ⟨⟨B, rfl⟩, ?_⟩
-    have hB' : B * y = y * B := mem_centralizer_singleton_iff.mp hB
-    rw [mem_centralizer_singleton_iff, ← map_mul, hB', map_mul]
+    have hBc : Commute B y := mem_centralizer_singleton_iff.mp hB
+    exact mem_centralizer_singleton_iff.mpr (hBc.map ψ)
 
 theorem derivedAt_congr {p : ℕ} {G₀ : Subgroup G} {r r' : G}
     (h : G₀ ⊓ centralizer {r} = G₀ ⊓ centralizer {r'}) :

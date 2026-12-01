@@ -88,7 +88,7 @@ theorem exists_irreducible_ker_ne_bot [FiniteDimensional K V] {ℓ : ℕ} (hℓ 
       apply hni
       intro v w hvw
       rw [aeval_C, Algebra.algebraMap_eq_smul_one] at hvw
-      simp only [LinearMap.smul_apply, Module.End.one_apply] at hvw
+      simp only [LinearMap.smul_apply, one_apply_eq_self] at hvw
       exact smul_right_injective V hc.ne_zero hvw
     | mul a i ha hi ih =>
       intro _ hni
@@ -133,8 +133,8 @@ variable {K : Type*} [Field K] [Finite K] {W : Type*} [AddCommGroup W] [Module K
 theorem pow_apply_of_apply_eq_smul {L M : Type*} [CommRing L] [AddCommGroup M] [Module L M]
     {f : Module.End L M} {v : M} {μ : L} (h : f v = μ • v) (n : ℕ) : (f ^ n) v = μ ^ n • v := by
   induction n with
-  | zero => rw [pow_zero, pow_zero, one_smul, Module.End.one_apply]
-  | succ n ih => rw [pow_succ', Module.End.mul_apply, ih, map_smul, h, smul_smul, pow_succ]
+  | zero => rw [pow_zero, pow_zero, one_smul, one_apply_eq_self]
+  | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, map_smul, h, smul_smul, pow_succ]
 
 theorem exists_rank_of_aeval_eq_zero {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓK : (ℓ : K) ≠ 0)
     {e₁ : Module.End K W} {g : K[X]} (hg : Irreducible g) (hgd : g ∣ cyclotomic ℓ K)
@@ -183,8 +183,8 @@ theorem exists_rank_of_aeval_eq_zero {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓK : (�
     { toFun := x
       map_add' := x.map_add
       map_smul' := fun l v => by
-        rw [hsmul, hsmul, RingHom.id_apply, ← Module.End.mul_apply, (hcommφ x hx l).eq,
-          Module.End.mul_apply] }
+        rw [hsmul, hsmul, RingHom.id_apply, ← mul_apply_eq_comp, (hcommφ x hx l).eq,
+          mul_apply_eq_comp] }
   have htoL : ∀ x hx (v : W), toL x hx v = x v := fun _ _ _ => rfl
   have : Finite (Module.End K W) := Module.finite_of_finite K
   refine ⟨finrank (AdjoinRoot g) W, hdim, fun T hTc hTe hTp => ?_, ?_⟩
@@ -193,16 +193,16 @@ theorem exists_rank_of_aeval_eq_zero {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓK : (�
     have hfc : ∀ i j, Commute (fT i) (fT j) := fun i j =>
       LinearMap.ext fun v => LinearMap.congr_fun (hTc i.1 i.2 j.1 j.2).eq v
     have hfp : ∀ i, fT i ^ ℓ = 1 := fun i => LinearMap.ext fun v => by
-      rw [Module.End.pow_apply, Module.End.one_apply]
+      rw [pow_apply_eq_iterate, one_apply_eq_self]
       have h1 := LinearMap.congr_fun (hTp i.1 i.2) v
-      rw [Module.End.pow_apply, Module.End.one_apply] at h1
+      rw [pow_apply_eq_iterate, one_apply_eq_self] at h1
       exact h1
     obtain ⟨b, μ, hb⟩ :=
       CFSG.RankThree.PartOne.exists_basis_common_eigenvectors_of_pow_eq_one hζ fT hfc hfp
     have hμp : ∀ i k, μ i k ^ ℓ = 1 := by
       intro i k
       have h1 := pow_apply_of_apply_eq_smul (hb i k) ℓ
-      rw [hfp i, Module.End.one_apply] at h1
+      rw [hfp i, one_apply_eq_self] at h1
       have h2 : (μ i k ^ ℓ - 1) • b k = 0 := by rw [sub_smul, ← h1, one_smul, sub_self]
       exact sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right (b.ne_zero k))
     let Ψ : T → (Fin (finrank (AdjoinRoot g) W) → (nthRootsFinset ℓ (1 : AdjoinRoot g))) :=
@@ -232,12 +232,12 @@ theorem exists_rank_of_aeval_eq_zero {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓK : (�
       simp only [M, ← map_mul, Matrix.diagonal_mul_diagonal, Pi.mul_apply, Subgroup.coe_mul,
         Units.val_mul]
     have hDmul : ∀ c c', D c * D c' = D (c * c') := fun c c' => LinearMap.ext fun v => by
-      rw [Module.End.mul_apply, hDapp, hDapp, hDapp, ← Module.End.mul_apply, hMmul]
+      rw [mul_apply_eq_comp, hDapp, hDapp, hDapp, ← mul_apply_eq_comp, hMmul]
     have hD1 : D 1 = 1 := LinearMap.ext fun v => by
       have hM1 : M 1 = 1 := by
         simp only [M, Pi.one_apply, OneMemClass.coe_one, Units.val_one, Matrix.diagonal_one,
           map_one]
-      rw [hDapp, hM1, Module.End.one_apply, Module.End.one_apply]
+      rw [hDapp, hM1, one_apply_eq_self, one_apply_eq_self]
     have hDpow : ∀ c (n : ℕ), D c ^ n = D (c ^ n) := by
       intro c n
       induction n with
@@ -261,7 +261,7 @@ theorem exists_rank_of_aeval_eq_zero {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓK : (�
       rw [hDmul, hDmul, mul_comm]
     · rintro _ ⟨c, rfl⟩
       refine LinearMap.ext fun v => ?_
-      rw [Module.End.mul_apply, Module.End.mul_apply, ← hφroot, ← hsmul, ← hsmul, hDapp,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, ← hφroot, ← hsmul, ← hsmul, hDapp,
         hDapp, map_smul]
     · rintro _ ⟨c, rfl⟩
       rw [hDpow, hcp, hD1]
@@ -312,7 +312,7 @@ theorem exists_ne_one_of_le_finrank {ℓ : ℕ} (hℓ : ℓ.Prime)
   · have hm1 : m = 1 := (ι.conjAlgEquiv K).injective (by rw [h1, map_one])
     have h2 := congrArg (fun f : Module.End K _ => (f (1, 0)).1) hm1
     simp only [m, LinearMap.prodMap_apply, LinearMap.mulLeft_apply, mul_one,
-      Module.End.one_apply] at h2
+      one_apply_eq_self] at h2
     exact hζ.ne_one hℓ.one_lt h2
 
 end Rank

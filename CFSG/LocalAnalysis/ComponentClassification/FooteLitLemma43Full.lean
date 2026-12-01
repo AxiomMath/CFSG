@@ -37,9 +37,10 @@ theorem isSolvable_inf_centralizer_of_type (hSolv : FooteL2InvolutionSolvable)
   have hC : Group.IsSolvable ↥(centralizer ({π v'} : Set S)) := hSolv S htype (π v') hvbar
   let f : ↥(K ⊓ centralizer ({v} : Set G)) →* ↥(centralizer ({π v'} : Set S)) :=
     { toFun := fun x => ⟨π ⟨x, (mem_inf.mp x.2).1⟩, by
-        rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-        congr 1
-        exact Subtype.ext (mem_centralizer_singleton_iff.mp (mem_inf.mp x.2).2)⟩
+        rw [mem_centralizer_singleton_iff]
+        have hcx : Commute (⟨(x : G), (mem_inf.mp x.2).1⟩ : ↥K) v' := Subtype.ext
+          (mem_centralizer_singleton_iff.mp (mem_inf.mp x.2).2)
+        exact Commute.map hcx π⟩
       map_one' := Subtype.ext (show π 1 = 1 from map_one π)
       map_mul' := fun x y => Subtype.ext (by
         show π ⟨x * y, _⟩ = π ⟨x, _⟩ * π ⟨y, _⟩

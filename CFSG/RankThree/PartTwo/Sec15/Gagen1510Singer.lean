@@ -382,8 +382,9 @@ private lemma sY'_le_sH' {L : Subgroup G} {c e : G} (he : e ∈ sC c)
   have hcomm : sIota L hLc l * ⟨e, he⟩ = ⟨e, he⟩ * sIota L hLc l := by
     apply Subtype.ext
     exact Subgroup.mem_centralizer_singleton_iff.mp hle
-  have := congrArg (sPi c) hcomm
-  simpa only [map_mul] using this
+  have hthis := congrArg (sPi c) hcomm
+  rw [map_mul, map_mul] at hthis
+  exact hthis
 
 omit [Finite G] in
 private lemma sF_surj {c e : G} (he : e ∈ sC c) : Function.Surjective (sF c e he) := by

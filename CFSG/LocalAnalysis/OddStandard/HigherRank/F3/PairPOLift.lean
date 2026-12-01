@@ -77,6 +77,7 @@ theorem HasPOmegaMember.lift (hC2 : POmegaPlusCentreExpTwo) {L Q : Type} [Group 
       rw [Subgroup.mem_centralizer_singleton_iff] at hx
       rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
       rw [← hπu]
+      show π x * π u' = π u' * π x
       simpa using congrArg π hx
     have h := hchain.inf_of_le hcentle
     rwa [inf_eq_left.mpr hJcent] at h

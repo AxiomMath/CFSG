@@ -155,7 +155,9 @@ theorem crGroup_le :
 
 theorem card_G₀ : Nat.card G₀ = 44352000 := card_hs100P
 
-theorem card_image_conj_mul_le [Fintype G₀] {x : G₀} {K : Subgroup G₀}
+noncomputable local instance : Fintype G₀ := Fintype.ofFinite G₀
+
+theorem card_image_conj_mul_le {x : G₀} {K : Subgroup G₀}
     (hK : K ≤ Subgroup.centralizer ({x} : Set G₀)) :
     (Finset.univ.image fun c : G₀ => c * x * c⁻¹).card * Nat.card K ≤ Nat.card G₀ := by
   classical
@@ -188,7 +190,7 @@ theorem card_image_conj_mul_le [Fintype G₀] {x : G₀} {K : Subgroup G₀}
         exact Finset.mem_image_of_mem f (Finset.mem_univ c)
     _ = Nat.card G₀ := by rw [Finset.card_univ, Nat.card_eq_fintype_card]
 
-theorem exists_finset_of_conj_list [Fintype G₀] {x : G₀} {L : List Table}
+theorem exists_finset_of_conj_list {x : G₀} {L : List Table}
     {Lg : List (Equiv.Perm (Fin 100))}
     (hL : List.Forall₂ (Rep 100) L Lg) (hnd : Lg.Nodup)
     (hconj : ∀ g ∈ Lg, ∃ c : G₀, g = ((c * x * c⁻¹ : G₀) : Equiv.Perm (Fin 100))) :

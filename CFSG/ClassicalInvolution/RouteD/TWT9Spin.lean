@@ -90,7 +90,7 @@ theorem no_scalar_between_frames (h2 : (2 : K) ≠ 0) (hdim : 8 < Module.finrank
   have hbv : ∀ v, fr₂.La B v = c • fr₀.La (-1) v := fun v => by
     calc fr₂.La B v = (fr₀.La (-1) * ((fr₀.La (-1))⁻¹ * fr₂.La B)) v := by
           rw [mul_inv_cancel_left]
-      _ = fr₀.La (-1) (c • v) := by rw [LinearEquiv.mul_apply, hc v]
+      _ = fr₀.La (-1) (c • v) := by rw [mul_apply_eq_comp, hc v]
       _ = c • fr₀.La (-1) v := map_smul _ _ _
   have hne : fr₀.perp ⊓ fr₂.perp ≠ ⊥ := by
     intro h

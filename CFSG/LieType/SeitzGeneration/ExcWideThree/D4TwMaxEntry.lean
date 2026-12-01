@@ -39,13 +39,13 @@ theorem gInv_of_gamma {σ : K ≃+* K} (hσ3 : ∀ c : K, σ (σ (σ c)) = c)
   let S : Subgroup (adjointGroup Tag.D4 K) :=
     { carrier := {x | ∀ v ∈ U, endHom K x v ∈ U ∧ endHom K x⁻¹ v ∈ U}
       one_mem' := fun v hv => by
-        simp only [inv_one, map_one, Module.End.one_apply]
+        simp only [inv_one, map_one, one_apply_eq_self]
         exact ⟨hv, hv⟩
       mul_mem' := fun {x y} hx hy v hv => by
         refine ⟨?_, ?_⟩
-        · rw [map_mul, Module.End.mul_apply]
+        · rw [map_mul, mul_apply_eq_comp]
           exact (hx _ (hy v hv).1).1
-        · rw [mul_inv_rev, map_mul, Module.End.mul_apply]
+        · rw [mul_inv_rev, map_mul, mul_apply_eq_comp]
           exact (hy _ (hx v hv).2).2
       inv_mem' := fun {x} hx v hv => ⟨(hx v hv).2, by rw [inv_inv]; exact (hx v hv).1⟩ }
   have hΓS : ∀ x ∈ fixedSubgroup (d4Twist 1 σ), x ∈ S := fun x hx v hv =>
@@ -59,7 +59,7 @@ theorem gInv_of_gamma {σ : K ≃+* K} (hσ3 : ∀ c : K, σ (σ (σ c)) = c)
     erw [hX c₀] at h1
     have e : ((1 + c₀ • X₁ + c₀ ^ 2 • X₂ : Module.End K (RootModule Tag.D4 K))) z =
         z + c₀ • X₁ z + c₀ ^ 2 • X₂ z := by
-      simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply]
+      simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self]
     rw [← e]
     exact h1
   have hpY : ∀ c : K, ∀ v ∈ U, v + c • Y₁ v + c ^ 2 • Y₂ v ∈ U := by
@@ -69,7 +69,7 @@ theorem gInv_of_gamma {σ : K ≃+* K} (hσ3 : ∀ c : K, σ (σ (σ c)) = c)
     erw [hY c₀] at h1
     have e : ((1 + c₀ • Y₁ + c₀ ^ 2 • Y₂ : Module.End K (RootModule Tag.D4 K))) z =
         z + c₀ • Y₁ z + c₀ ^ 2 • Y₂ z := by
-      simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply]
+      simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self]
     rw [← e]
     exact h1
   have hE : ∀ c : K, xPar (rootOperatorFamily Tag.D4) (Pi.single (nd 2) 1) c ∈ S ∧
@@ -81,13 +81,13 @@ theorem gInv_of_gamma {σ : K ≃+* K} (hσ3 : ∀ c : K, σ (σ (σ c)) = c)
       · erw [hX c]
         have e : ((1 + c • X₁ + c ^ 2 • X₂ : Module.End K (RootModule Tag.D4 K))) v =
             v + c • X₁ v + c ^ 2 • X₂ v := by
-          simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply]
+          simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self]
         rw [e]
         exact hpX c v hv
       · erw [xPar_neg, hX (-c)]
         have e : ((1 + (-c) • X₁ + (-c) ^ 2 • X₂ : Module.End K (RootModule Tag.D4 K))) v =
             v + (-c) • X₁ v + (-c) ^ 2 • X₂ v := by
-          simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply]
+          simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self]
         rw [e]
         exact hpX (-c) v hv
     · intro v hv
@@ -95,13 +95,13 @@ theorem gInv_of_gamma {σ : K ≃+* K} (hσ3 : ∀ c : K, σ (σ (σ c)) = c)
       · erw [hY c]
         have e : ((1 + c • Y₁ + c ^ 2 • Y₂ : Module.End K (RootModule Tag.D4 K))) v =
             v + c • Y₁ v + c ^ 2 • Y₂ v := by
-          simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply]
+          simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self]
         rw [e]
         exact hpY c v hv
       · erw [xPar_neg, hY (-c)]
         have e : ((1 + (-c) • Y₁ + (-c) ^ 2 • Y₂ : Module.End K (RootModule Tag.D4 K))) v =
             v + (-c) • Y₁ v + (-c) ^ 2 • Y₂ v := by
-          simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply]
+          simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self]
         rw [e]
         exact hpY (-c) v hv
   have hT : ∀ s : K, xPar (rootOperatorFamily Tag.D4) (Pi.single (nd 0) 1) s *
@@ -157,7 +157,7 @@ theorem d4Pinv_single_fixed {b : Label TwistTag.D4.tag}
       (diagramMap TwistTag.D4 K : Module.End K (RootModule TwistTag.D4.tag K)) = 1 := by
     rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
   conv_lhs => rw [← d4P_single_fixed (K := K) hb]
-  rw [← Module.End.mul_apply, hinv, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, hinv, one_apply_eq_self]
 
 theorem endHom_d4Twist_apply (σ : K ≃+* K) (y : adjointGroup Tag.D4 K) (v : RootModule Tag.D4 K) :
     endHom K (d4Twist 1 σ y) v =
@@ -222,20 +222,20 @@ theorem mem_fixedSubgroup_of_entries_twD4 {σ : K ≃+* K} [Finite K]
   have hZΓ : ∀ r ∈ (fixedSubgroup (d4Twist 1 σ)), ∀ z ∈ Z, endHom K r z ∈ Z := by
     intro r hr z hz
     refine mem_vanishSub.2 (fun r' hr' => ?_)
-    rw [← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul]
     exact mem_vanishSub.1 hz (r' * r) ((fixedSubgroup (d4Twist 1 σ)).mul_mem hr' hr)
   have hZG : ∀ x : adjointGroup Tag.D4 K, ∀ z ∈ Z, endHom K x z ∈ Z :=
     fun x z hz => gInv_of_gamma hσ3 hσ1 hk3 hZΓ x z hz
   have hZtop : ∀ z ∈ Z, ∀ x : adjointGroup Tag.D4 K, (endHom K x z) (negLabel hθ.1) = 0 := by
     intro z hz x
     have h1 := mem_vanishSub.1 (hZG x z hz) 1 (fixedSubgroup (d4Twist 1 σ)).one_mem
-    rwa [map_one, Module.End.one_apply] at h1
+    rwa [map_one, one_apply_eq_self] at h1
   have hWΓ : ∀ r ∈ (fixedSubgroup (d4Twist 1 σ)), ∀ w ∈ W, endHom K r w ∈ W := by
     intro r hr w hw
     refine Submodule.span_induction (p := fun w _ => endHom K r w ∈ W) ?_ ?_ ?_ ?_ hw
     · rintro _ ⟨r', hr', rfl⟩
       exact Submodule.subset_span ⟨r * r', (fixedSubgroup (d4Twist 1 σ)).mul_mem hr hr', by
-        rw [map_mul, Module.End.mul_apply]⟩
+        rw [map_mul, mul_apply_eq_comp]⟩
     · simp
     · intro x y _ _ hx hy
       rw [map_add]
@@ -245,7 +245,7 @@ theorem mem_fixedSubgroup_of_entries_twD4 {σ : K ≃+* K} [Finite K]
       exact W.smul_mem a hx
   have hvW : rootVec Tag.D4 K (d4Root 22) ∈ W :=
     Submodule.subset_span
-      ⟨1, (fixedSubgroup (d4Twist 1 σ)).one_mem, by rw [map_one, Module.End.one_apply]⟩
+      ⟨1, (fixedSubgroup (d4Twist 1 σ)).one_mem, by rw [map_one, one_apply_eq_self]⟩
   have hWG : ∀ x : adjointGroup Tag.D4 K, ∀ w ∈ W, endHom K x w ∈ W :=
     fun x w hw => gInv_of_gamma hσ3 hσ1 hk3 hWΓ x w hw
   have hWtop : W = ⊤ := by
@@ -263,7 +263,7 @@ theorem mem_fixedSubgroup_of_entries_twD4 {σ : K ≃+* K} [Finite K]
       (endHom K r (endHom K x (endHom K r' (rootVec Tag.D4 K (d4Root 22))))) (negLabel hθ.1) =
         entry (r * x * r') (negLabel hθ.1) (rootLabel hθ.1) := by
     intro r _ r' _ x
-    rw [hvθ', entry, ← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul,
+    rw [hvθ', entry, ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul,
       mul_assoc]
   have hD0 : ∀ r' ∈ (fixedSubgroup (d4Twist 1 σ)), ∀ r ∈ (fixedSubgroup (d4Twist 1 σ)),
       entry (r * d4Twist 1 σ g * r') (negLabel hθ.1) (rootLabel hθ.1) =
@@ -291,10 +291,10 @@ theorem mem_fixedSubgroup_of_entries_twD4 {σ : K ≃+* K} [Finite K]
   have hx : ∀ v, endHom K (d4Twist 1 σ g * g⁻¹) v - v ∈ Z := by
     intro v
     have hgv : endHom K g (endHom K g⁻¹ v) = v := by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     have e : endHom K (d4Twist 1 σ g * g⁻¹) v - v =
         (endHom K (d4Twist 1 σ g) - endHom K g) (endHom K g⁻¹ v) := by
-      rw [map_mul, Module.End.mul_apply, LinearMap.sub_apply, hgv]
+      rw [map_mul, mul_apply_eq_comp, LinearMap.sub_apply, hgv]
     rw [e]
     exact hDW _
   have hx1 : d4Twist 1 σ g * g⁻¹ = 1 :=

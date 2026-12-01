@@ -32,7 +32,7 @@ theorem le_of_perfect_of_card_eq_two_mul [Finite G] {J L M : Subgroup G} (hLM : 
   have hcardQ : Nat.card (M ⧸ L') = 2 := by rw [← Subgroup.index_eq_card]; exact hidx
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : IsCyclic (M ⧸ L') := isCyclic_of_prime_card hcardQ
-  have hker := Abelianization.commutator_subset_ker (QuotientGroup.mk' L')
+  have hker := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' L')
   rw [QuotientGroup.ker_mk'] at hker
   have hMM : ⁅M, M⁆ ≤ L := by
     have e : ⁅M, M⁆ = (commutator M).map M.subtype := by

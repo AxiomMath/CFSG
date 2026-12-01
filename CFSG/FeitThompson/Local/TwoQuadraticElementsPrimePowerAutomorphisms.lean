@@ -50,7 +50,7 @@ def autRep (p : ℕ) {A P : Type*} [Group A] [CommGroup P] [Module (ZMod p) (Add
 
 theorem autRep_sub_one_apply (ρ : A →* MulAut P) (a : A) (w : Additive P) :
     (autRep p ρ a - 1) w = Additive.ofMul (ρ a (Additive.toMul w) * (Additive.toMul w)⁻¹) := by
-  rw [LinearMap.sub_apply, autRep_apply, Module.End.one_apply, ← div_eq_mul_inv, ofMul_div]
+  rw [LinearMap.sub_apply, autRep_apply, one_apply_eq_self, ← div_eq_mul_inv, ofMul_div]
   rfl
 
 theorem ker_autRep_asGroupHom (ρ : A →* MulAut P) :
@@ -69,13 +69,13 @@ theorem ker_autRep_asGroupHom (ρ : A →* MulAut P) :
     refine Units.ext ?_
     rw [Representation.asGroupHom_apply, Units.val_one]
     refine LinearMap.ext fun w => ?_
-    rw [autRep_apply, h, Module.End.one_apply]
+    rw [autRep_apply, h, one_apply_eq_self (F := Module.End (ZMod p) (Additive P))]
     simp
 
 theorem sq_eq_zero_of_actsQuadratically {ρ : A →* MulAut P} {a : A} (h : ActsQuadratically ρ a) :
     (autRep p ρ a - 1) * (autRep p ρ a - 1) = 0 := by
   refine LinearMap.ext fun w => ?_
-  rw [Module.End.mul_apply, autRep_sub_one_apply, autRep_sub_one_apply, LinearMap.zero_apply]
+  rw [mul_apply_eq_comp, autRep_sub_one_apply, autRep_sub_one_apply, LinearMap.zero_apply]
   set v := Additive.toMul w with hv
   have hu : ρ a (v⁻¹ * ρ a v) = v⁻¹ * ρ a v := actsQuadratically_iff_forall.1 h v
   have hcomm : ρ a v * v⁻¹ = v⁻¹ * ρ a v := mul_comm _ _

@@ -144,9 +144,9 @@ theorem m11_isMultiplyPretransitive_four :
     exact ⟨h, h.2, rfl⟩
   refine ⟨⟨_, hmem⟩, Function.Embedding.ext fun i => ?_⟩
   have hi := congrArg (fun e : Fin 4 ↪ Fin 11 => e i) hh
-  simp only [Function.Embedding.smul_apply, Function.Embedding.trans_apply,
+  simp only [smul_apply, Function.Embedding.trans_apply,
     Equiv.toEmbedding_apply, Subgroup.smul_def, Perm.smul_def] at hi
-  rw [Function.Embedding.smul_apply, Subgroup.mk_smul, Perm.smul_def, Perm.mul_apply,
+  rw [smul_apply, Subgroup.mk_smul, Perm.smul_def, Perm.mul_apply,
     Perm.mul_apply, Perm.inv_def, hi, Equiv.apply_symm_apply]
 
 theorem m11_isMultiplyPretransitive_three :

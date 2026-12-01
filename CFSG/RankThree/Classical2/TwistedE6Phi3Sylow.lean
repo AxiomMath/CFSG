@@ -157,6 +157,7 @@ theorem phi3_sylow_layer {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f)
     have h2 : (Nat.card Cs).factorization p = (Nat.card R).factorization p :=
       Nat.pow_right_injective hp.two_le h1
     rw [h2, hRcard, hT₀val, Nat.factorization_def _ hp, Nat.factorization_def _ hp,
+      ← Nat.padicValNat_def, ← Nat.padicValNat_def,
       padicValNat_phi3_torus_order hp hp3 hpq, padicValNat_twistedE6_order hp hp3 hpq hq1]
   obtain ⟨S₀⟩ := (inferInstance : Nonempty (Sylow p Ts))
   set S₁ : Subgroup Cs := ((S₀ : Subgroup Ts).map Ts.subtype).subgroupOf Cs with hS₁

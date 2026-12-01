@@ -234,7 +234,7 @@ theorem false_of_centralizes_outer [Finite G] {P : Subgroup G}
   have hcardC : Nat.card ↥(L ⊓ centralizer ({v} : Set G)) = 7920 := by
     rw [← hfix]
     exact Nat.card_congr (Equiv.subtypeEquivRight fun x => by
-      simp [mem_inf, mem_centralizer_singleton_iff])
+      simp [mem_inf, mem_centralizer_singleton_iff, commute_iff_eq])
   have hdvd : Nat.card Q ∣ 7920 := hcardC ▸ Subgroup.card_dvd_of_le hQc
   have hk4 : 2 ^ k ≤ 16 := by
     rw [hk] at hdvd

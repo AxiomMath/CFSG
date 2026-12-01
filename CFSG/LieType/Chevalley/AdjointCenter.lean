@@ -85,7 +85,7 @@ theorem eq_one_of_mem_H_of_commute_xOp
   rw [← e₂] at h₂
   have key := congrArg (fun f : Module.End K (RootModule τ K) =>
     f (rootVec τ K (-Pi.single i 1))) hc
-  simp only [Module.End.mul_apply] at key
+  simp only [mul_apply_eq_comp] at key
   rw [xOp_rootVec_neg_single', h₂, map_smul, xOp_rootVec_neg_single', map_add, map_add,
     map_smul, map_smul, apply_hVec_of_mem_H hh i, h₁, h₂, one_smul, one_pow, one_smul] at key
   have hne : (-simpleRoot τ i : Root τ) ≠ simpleRoot τ i := fun h => by
@@ -126,7 +126,7 @@ theorem center_adjointGroup_eq_bot :
     rw [hμ, h1, one_smul]
   refine Subtype.ext (Units.ext (Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_))
   simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, Subgroup.coe_one, Units.val_one,
-    Module.End.one_apply]
+    one_apply_eq_self]
   rcases b with i | α
   · rw [← hVec_eq_single]
     exact apply_hVec_of_mem_H hzH i

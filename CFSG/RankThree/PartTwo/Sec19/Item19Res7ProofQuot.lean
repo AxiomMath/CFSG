@@ -139,10 +139,10 @@ theorem image_le_inf_centralizer (hLK : L ≤ K) {c : G}
   rintro _ ⟨x, hx, rfl⟩
   refine ⟨⟨x, Subgroup.mem_subgroupOf.mpr (hLK (Subgroup.mem_subgroupOf.mp hx)), rfl⟩,
     Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-  rw [← map_mul, ← map_mul]
+  rw [commute_iff_eq, ← map_mul, ← map_mul]
   congr 1
   apply Subtype.ext
-  exact Subgroup.mem_centralizer_singleton_iff.mp (hLc (Subgroup.mem_subgroupOf.mp hx))
+  exact (Subgroup.mem_centralizer_singleton_iff.mp (hLc (Subgroup.mem_subgroupOf.mp hx))).eq
 
 theorem isSubnormal_image (hAp : IsPGroup 3 A) (hAK : A ≤ Subgroup.normalizer (K : Set G))
     (hLK : L ≤ K) {c : G} (hLc : L ≤ Subgroup.centralizer ({c} : Set G)) (hcA : c ∈ A)

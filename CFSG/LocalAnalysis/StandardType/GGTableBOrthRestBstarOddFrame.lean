@@ -128,7 +128,7 @@ theorem fix_all_of_fix [FiniteDimensional K V] {p : ℕ} (hK1 : ∀ c : K, c ^ p
   have hspan := mem_span_of_finrank_two hW hvW (hrW v hvW) (indep_of_ne hrp hK1 (hfpf v hvW hv0))
   have hsr : s (r v) = r v := by
     have := LinearEquiv.congr_fun hrs v
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hsv] at this
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hsv] at this
     exact this
   intro u hu
   obtain ⟨a, b, rfl⟩ := hspan u hu
@@ -143,7 +143,7 @@ theorem act_of_pow {s : V ≃ₗ[K] V} {τ : K} {S : Submodule K V}
   | succ k ih =>
     obtain ⟨α, β, h⟩ := ih
     refine ⟨β, α + β * τ, fun v hv => ?_⟩
-    rw [pow_succ', LinearEquiv.mul_apply, h v hv, map_add, map_smul, map_smul, hsq v hv]
+    rw [pow_succ', mul_apply_eq_comp, h v hv, map_add, map_smul, map_smul, hsq v hv]
     module
 
 end General

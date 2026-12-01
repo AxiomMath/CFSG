@@ -57,14 +57,14 @@ theorem le_oddClosure_of_perfect {C Q : Subgroup X} (hQC : Q ≤ C) (hQ : commut
     infer_instance
   obtain ⟨m, hm⟩ := hsolv.solvable
   let φ : Q →* C ⧸ T' := (QuotientGroup.mk' T').comp (Subgroup.inclusion hQC)
-  have hK : ∀ j : ℕ, derivedSeries Q j = ⊤ := by
+  have hK : ∀ j : ℕ, Subgroup.derivedSeries ↥Q j = ⊤ := by
     intro j
     induction j with
     | zero => rfl
-    | succ j ih => rw [derivedSeries_succ, ih, ← _root_.commutator_def, hQ]
+    | succ j ih => rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def, hQ]
   intro q hq
-  have hmem : φ ⟨q, hq⟩ ∈ derivedSeries (C ⧸ T') m := by
-    apply map_derivedSeries_le_derivedSeries φ m
+  have hmem : φ ⟨q, hq⟩ ∈ Subgroup.derivedSeries (C ⧸ T') m := by
+    apply Subgroup.map_derivedSeries_le_derivedSeries φ m
     exact ⟨⟨q, hq⟩, by rw [hK m]; exact mem_top _, rfl⟩
   rw [hm, mem_bot] at hmem
   have h1 : (Subgroup.inclusion hQC ⟨q, hq⟩ : C) ∈ T' := (QuotientGroup.eq_one_iff _).mp hmem
@@ -148,7 +148,9 @@ theorem commute_of_isComponentOf {Q : Subgroup X}
       refine ⟨?_, hcomm', hsimple⟩
       by_contra hnt
       rw [not_nontrivial_iff_subsingleton] at hnt
-      have : Subsingleton (Q ⧸ center Q) := inferInstance
+      have : Subsingleton (Q ⧸ center Q) := by
+        show Subsingleton (Quotient (QuotientGroup.leftRel (Subgroup.center ↥Q)))
+        infer_instance
       exact hsimple.toNontrivial.exists_pair_ne.elim fun a h => h.elim fun b hab =>
         hab (Subsingleton.elim a b)
   have hQE : Q ≤ GorensteinWalter.componentLayerOf C := le_sSup hQGW
@@ -180,13 +182,13 @@ theorem commute_of_isComponentOf {Q : Subgroup X}
               rw [hc]
           _ = (r * a * r⁻¹ * (a : X)⁻¹) * (r * b * r⁻¹ * (b : X)⁻¹) := by group }
   obtain ⟨m, hm⟩ := hNsolv.solvable
-  have hK : ∀ j : ℕ, derivedSeries Q j = ⊤ := by
+  have hK : ∀ j : ℕ, Subgroup.derivedSeries ↥Q j = ⊤ := by
     intro j
     induction j with
     | zero => rfl
-    | succ j ih => rw [derivedSeries_succ, ih, ← _root_.commutator_def, hQ.2.2.1]
-  have hmem : φ ⟨q, hq⟩ ∈ derivedSeries N m := by
-    apply map_derivedSeries_le_derivedSeries φ m
+    | succ j ih => rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def, hQ.2.2.1]
+  have hmem : φ ⟨q, hq⟩ ∈ Subgroup.derivedSeries ↥N m := by
+    apply Subgroup.map_derivedSeries_le_derivedSeries φ m
     exact ⟨⟨q, hq⟩, by rw [hK m]; exact mem_top _, rfl⟩
   rw [hm, mem_bot] at hmem
   have h1 : r * q * r⁻¹ * q⁻¹ = 1 := congrArg Subtype.val hmem

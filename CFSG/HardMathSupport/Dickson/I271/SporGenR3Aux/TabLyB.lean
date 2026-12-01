@@ -245,7 +245,7 @@ theorem tabLy_solvable_cent (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) {R
     have hle : (R.subgroupOf (centralizer ({(x₁ : G)} : Set G))).map (projQ (x₁ : G)) ≤
         centralizer ({ū} : Set (CentQuot (x₁ : G))) := by
       rintro _ ⟨r, hr, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, hū, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff, hū, commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
       apply Subtype.ext
       have := Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 u.2).2

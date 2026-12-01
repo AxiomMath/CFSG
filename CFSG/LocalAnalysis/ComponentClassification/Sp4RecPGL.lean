@@ -157,8 +157,8 @@ theorem isPComponent_map_of_normal (φ : M →* Y) (hφ : Function.Injective φ)
   have hLR : L.map φ ≤ φ.range := map_le_range φ L
   have hLC : L.map φ ≤ centralizer ({φ x} : Set Y) := by
     rintro _ ⟨m, hm, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.mp (hL hm)]
+    rw [mem_centralizer_singleton_iff]
+    exact Commute.map (mem_centralizer_singleton_iff.mp (hL hm)) φ
   refine ⟨hLC, isPComponent_subgroupOf_extend hLC hLR ?_⟩
   have h1 : (L.map φ).subgroupOf φ.range = L.map e.toMonoidHom := by
     ext ⟨y, hy⟩
@@ -171,7 +171,8 @@ theorem isPComponent_map_of_normal (φ : M →* Y) (hφ : Function.Injective φ)
   have h2 : (centralizer ({φ x} : Set Y)).subgroupOf φ.range =
       centralizer ({e x} : Set φ.range) := by
     ext z
-    rw [mem_subgroupOf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
+    rw [mem_subgroupOf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
+      commute_iff_eq, commute_iff_eq]
     constructor
     · intro h
       exact Subtype.ext (by simpa [hex] using h)

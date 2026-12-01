@@ -40,8 +40,8 @@ private lemma mem_levi_of_commute {m : ℕ} (hm : 3 ≤ m)
     (hy : g * ty (K := K) hm = ty (K := K) hm * g) :
     proj (m + 1) K g ∈ levi (K := K) hm := by
   refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
-  · rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, h0]
-  · rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hy]
+  · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, h0]
+  · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hy]
 
 variable {n : ℕ} [NeZero n] [CharP K 2]
 

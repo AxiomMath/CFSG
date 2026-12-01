@@ -344,7 +344,7 @@ theorem ggLieSU3Fixed_torus_selfDual {K : Type} [Field K] [Finite K] [CharP K 2]
               (primaryComponent y.toLinearMap j)) * Γ) (b k)
           = (centralizerGL y j xc : Module.End (AdjoinRoot j)
               (primaryComponent y.toLinearMap j)) ((twoDiag i₀ i₁ ν k : AdjoinRoot j) • b k) := by
-            rw [Module.End.mul_apply, hγapp k]
+            rw [mul_apply_eq_comp, hγapp k]
         _ = (twoDiag i₀ i₁ ν k : AdjoinRoot j) •
               ((centralizerGL y j xc : BlockGL y j) : Module.End (AdjoinRoot j)
                 (primaryComponent y.toLinearMap j)) (b k) := by rw [map_smul]
@@ -358,7 +358,7 @@ theorem ggLieSU3Fixed_torus_selfDual {K : Type} [Field K] [Finite K] [CharP K 2]
         _ = Γ (((centralizerGL y j xc : BlockGL y j) : Module.End (AdjoinRoot j)
                 (primaryComponent y.toLinearMap j)) (b k)) := by rw [hdiag ⟨x, hx⟩ k]
         _ = (Γ * ((centralizerGL y j xc : BlockGL y j) : Module.End (AdjoinRoot j)
-                (primaryComponent y.toLinearMap j))) (b k) := by rw [Module.End.mul_apply]
+                (primaryComponent y.toLinearMap j))) (b k) := by rw [mul_apply_eq_comp]
     have hconj_eq : blockGL Q y j ⟨x * t.1 * x⁻¹, hconj⟩ = γ := by
       rw [hconjGL, hcxcomm, mul_assoc, mul_inv_cancel, mul_one]
     have ht_eq : t = ⟨x * t.1 * x⁻¹, hconj⟩ :=

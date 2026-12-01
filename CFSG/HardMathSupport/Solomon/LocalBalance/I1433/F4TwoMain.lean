@@ -87,7 +87,7 @@ theorem false_of_orth_root {C : Type} [Group C] {x : C} {J : Subgroup C}
   have hPX : J.map ι ≤ toralCentralizer Tag.F4 L a := by
     rintro _ ⟨y, hy, rfl⟩
     refine Subgroup.mem_inf.2 ⟨hΓ (hrange ▸ ⟨y, rfl⟩), ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hx, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, ← hx, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subgroup.mem_centralizer_singleton_iff.1 (hJ hy)
   have hperfmap : ⁅J.map ι, J.map ι⁆ = J.map ι := by
@@ -386,7 +386,7 @@ theorem false_of_a2a2 {C : Type} [Group C] [Finite C] {x g y : C} {J : Subgroup 
     have hPmap : J.map ι ≤ S.Γ ⊓ Subgroup.centralizer {rootDiagUnit Tag.F4 a} := by
       rintro _ ⟨y', hy, rfl⟩
       refine Subgroup.mem_inf.2 ⟨hrange ▸ ⟨y', rfl⟩, ?_⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← hx, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff, ← hx, commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
       exact Subgroup.mem_centralizer_singleton_iff.1 (hJX hy)
     have hperfmap : ⁅J.map ι, J.map ι⁆ = J.map ι := by

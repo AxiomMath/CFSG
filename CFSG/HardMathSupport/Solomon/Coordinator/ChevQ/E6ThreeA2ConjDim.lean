@@ -10,8 +10,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LocalAnalysis.Componen
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open scoped TensorProduct
 
-set_option linter.unusedSectionVars false
-
 section Fixed
 
 variable {τ : Tag} {K : Type} [Field K]
@@ -41,7 +39,7 @@ theorem ker_rootDiag_sub_one (a : Fin τ.rank → Kˣ) :
   · intro h b hb
     have h1 := congrArg (fun w : RootModule τ K => w b) h
     simp only [LinearMap.sub_apply, Finsupp.coe_sub, Pi.sub_apply, rootDiag_coord,
-      Module.End.one_apply, Finsupp.coe_zero, Pi.zero_apply] at h1
+      one_apply_eq_self, Finsupp.coe_zero, Pi.zero_apply] at h1
     have hv : v b ≠ 0 := Finsupp.mem_support_iff.1 hb
     have h2 : (((rootChar a (labelWt τ b) : Kˣ) : K) - 1) * v b = 0 := by
       rw [sub_mul, one_mul]
@@ -52,7 +50,7 @@ theorem ker_rootDiag_sub_one (a : Fin τ.rank → Kˣ) :
   · intro h
     ext b
     simp only [LinearMap.sub_apply, Finsupp.coe_sub, Pi.sub_apply, rootDiag_coord,
-      Module.End.one_apply, Finsupp.coe_zero, Pi.zero_apply]
+      one_apply_eq_self, Finsupp.coe_zero, Pi.zero_apply]
     by_cases hb : v b = 0
     · rw [hb, mul_zero, sub_zero]
     · have : rootChar a (labelWt τ b) = 1 := h (Finsupp.mem_support_iff.2 hb)
@@ -127,10 +125,11 @@ omit [Field L] [Algebra K L] in
 theorem baseChangeEnd_one_aux {L : Type} [Field L] (f : K →+* L) :
     baseChangeEnd f (1 : Module.End K (RootModule τ K)) = 1 := by
   refine end_ext_single fun b => ?_
-  rw [baseChangeEnd_single, Module.End.one_apply, Module.End.one_apply]
+  rw [baseChangeEnd_single, one_apply_eq_self, one_apply_eq_self]
   ext c
   simp [Finsupp.single_apply]
 
+omit [Algebra K L] in
 theorem baseChangeEnd_sub_aux (f : K →+* L) (A B : Module.End K (RootModule τ K)) :
     baseChangeEnd f (A - B) = baseChangeEnd f A - baseChangeEnd f B := by
   refine end_ext_single fun b => ?_
@@ -139,6 +138,7 @@ theorem baseChangeEnd_sub_aux (f : K →+* L) (A B : Module.End K (RootModule τ
   ext c
   simp
 
+omit [Algebra K L] in
 theorem baseChangeEnd_mapRange_aux (f : K →+* L) (A : Module.End K (RootModule τ K))
     (v : RootModule τ K) :
     baseChangeEnd f A (Finsupp.mapRange f f.map_zero v) =

@@ -156,12 +156,12 @@ theorem mem_matrixProjectiveImage_plus_four {ℓ f : ℕ} (hK : Nat.card K = ℓ
       reflect (coordinateQuadPlus 4 K) (stdU K) * reflect (coordinateQuadPlus 4 K) (stdV K) := by
     apply linearEquiv_ext_vecIncl k
     intro w
-    rw [inclHom_val, matrixLinearEquiv_apply, mulVec_vecIncl, LinearEquiv.mul_apply,
+    rw [inclHom_val, matrixLinearEquiv_apply, mulVec_vecIncl, mul_apply_eq_comp,
       ← vecIncl_stdU k, ← vecIncl_stdV k, reflect_vecIncl k hext hv₀ w,
       reflect_vecIncl k hext hu₀]
     congr 1
     have := congrArg (fun F => F w) hĝ₀
-    simpa [KCOrthogonalAut.matrixLinearIso_apply, LinearEquiv.mul_apply] using this.symm
+    simpa [KCOrthogonalAut.matrixLinearIso_apply, mul_apply_eq_comp] using this.symm
   have hfix : β (matrixProjectiveProjection (coordinateQuadPlus 4 K) (inclHom k hext ĝ₀)) =
       matrixProjectiveProjection (coordinateQuadPlus 4 K) (inclHom k hext ĝ₀) :=
     hβ _ ⟨matrixProjectiveProjection (coordinateQuadPlus 4 k) ĝ₀, rfl⟩

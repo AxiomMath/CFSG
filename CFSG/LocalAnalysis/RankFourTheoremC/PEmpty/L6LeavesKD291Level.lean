@@ -213,7 +213,7 @@ theorem three_le_pRank_of_witness {p : ℕ} [hp : Fact p.Prime] (P : Sylow p G) 
         intro a ha
         rw [Subgroup.mem_centralizer_singleton_iff]
         have := hA.1.is_comm.comm ⟨a, ha⟩ ⟨y', hyA⟩
-        simpa using (congrArg Subtype.val this)
+        simpa [Commute, SemiconjBy] using (congrArg Subtype.val this)
       have hAp : IsPGroup p A := fun z => ⟨1, by ext; simpa using hA.2 z z.2⟩
       obtain ⟨r, hr⟩ := hAp.exists_card_eq
       have h3r : 3 ≤ r := by

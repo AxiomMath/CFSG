@@ -438,7 +438,8 @@ theorem betaBaseO_le_C0 (F : FrameData Q) (D : Subgroup (O2 K)) :
   rintro x ⟨b, hb, rfl⟩
   obtain ⟨p, hp, rfl⟩ := Subgroup.mem_map.mp hb
   rw [Subgroup.mem_centralizer_singleton_iff]
-  simpa [betaSOHom] using betaO_commute_tO F p.1 p.2
+  show Commute (F.betaO p.1 p.2) F.tO
+  exact betaO_commute_tO F p.1 p.2
 
 omit [Finite K] in
 omit [FiniteDimensional K V] in

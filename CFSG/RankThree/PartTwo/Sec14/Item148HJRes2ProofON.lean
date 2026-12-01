@@ -69,7 +69,6 @@ theorem not_mem_of_isPerfect_of_isTripleCover
   rintro _ ⟨k, hk, rfl⟩
   have hk' := mem_centralizer_singleton_iff.mp (hKg hk)
   rw [mem_centralizer_singleton_iff]
-  simp only [MulEquiv.coe_toMonoidHom]
-  rw [← map_mul, ← map_mul, hk']
+  simpa only [MulEquiv.coe_toMonoidHom] using hk'.map ψ.toMonoidHom
 
 end CFSG.RankThree.PartTwo.Sec14.HJRes2

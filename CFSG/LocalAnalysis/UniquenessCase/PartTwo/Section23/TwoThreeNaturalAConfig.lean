@@ -30,11 +30,11 @@ private theorem eq_bot_of_perfect_of_isPGroup_two {H : Type*} [Group H] [Finite 
   have htop : _root_.commutator B = ⊤ := by
     apply Subgroup.map_injective B.subtype_injective
     rw [Subgroup.map_subtype_commutator, hB, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have hder : ∀ n, derivedSeries B n = ⊤ := by
+  have hder : ∀ n, Subgroup.derivedSeries B n = ⊤ := by
     intro n
     induction n with
     | zero => rfl
-    | succ n ih => rw [derivedSeries_succ, ih, ← _root_.commutator_def, htop]
+    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def, htop]
   obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := B)
   rw [hder] at hn
   rw [eq_bot_iff]
@@ -322,11 +322,11 @@ private theorem eq_bot_of_perfect_of_isSolvable {H : Type*} [Group H] {B : Subgr
   have htop : _root_.commutator B = ⊤ := by
     apply Subgroup.map_injective B.subtype_injective
     rw [Subgroup.map_subtype_commutator, hB, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have hder : ∀ n, derivedSeries B n = ⊤ := by
+  have hder : ∀ n, Subgroup.derivedSeries B n = ⊤ := by
     intro n
     induction n with
     | zero => rfl
-    | succ n ih => rw [derivedSeries_succ, ih, ← _root_.commutator_def, htop]
+    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def, htop]
   obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := B)
   rw [hder] at hn
   rw [eq_bot_iff]

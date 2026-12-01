@@ -43,7 +43,7 @@ theorem radL3_injective : Function.Injective (radL3 K) := by
 
 theorem radL3_mul (v w : Fin 2 → K) : radL3 K v * radL3 K w = 0 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [radL3, mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp [radL3]
 
 theorem two_mul_le_pRank_projSL_three [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p] {k : ℕ}
     (hk : Nat.card K = p ^ k) : 2 * k ≤ CFSG.pRank p (projSL 3 K) := by

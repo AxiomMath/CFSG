@@ -107,8 +107,8 @@ theorem four_le_finrank_of_fixedPointFree {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 
     | zero => intro u; rfl
     | succ n ih =>
       intro u
-      rw [pow_succ', LinearEquiv.mul_apply, coe_restrictEquiv, ih, pow_succ',
-        LinearEquiv.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp, coe_restrictEquiv, ih, pow_succ',
+        mul_apply_eq_comp]
   have hgNp : gN ^ p = 1 := LinearEquiv.ext fun u => Subtype.ext (by
     rw [hpowN, hgp]
     rfl)

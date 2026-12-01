@@ -28,7 +28,7 @@ theorem gen3_model (hodd : IsOddPrimePower (Nat.card F)) {R' : Subgroup (PGammaL
   obtain ⟨s₀, hs₀, hcl₀⟩ := DihGen.exists_closure_eq_of_equiv e V hVP
   have := isCyclic_ringAut F
   obtain ⟨τ₀, hτ₀⟩ :=
-    (Subgroup.isCyclic_iff_exists_zpowers_eq_top (R'.map (fieldProj F))).mp inferInstance
+    (Subgroup.isCyclic_iff_exists_zpowers_eq (R'.map (fieldProj F))).mp inferInstance
   obtain ⟨g, hgR, hgτ⟩ : τ₀ ∈ R'.map (fieldProj F) := hτ₀ ▸ mem_zpowers τ₀
   refine ⟨insert g (s₀.image (inlL F)), (Finset.card_insert_le _ _).trans
     (by have := Finset.card_image_le (s := s₀) (f := inlL F); omega), ?_⟩

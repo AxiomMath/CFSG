@@ -70,16 +70,17 @@ theorem rhoZ_Xsub_eq_one (S : Setting z E F) {a : G} {w : ℕ} (h : Sec3Hyp S a 
   have hns : ¬ IsSymplecticType (threeResidualClass d₀) := fun hs =>
     not_isSymplecticType_DU (m := 4) (by norm_num) (by
       have := hs.image (φ₀ : ↥(threeResidualQuot d₀) →* U2 4)
-      rwa [_root_.MonoidHom.coe_ofClass, hφ₀] at this)
+      rwa [MonoidHom.coe_ofClass, hφ₀] at this)
   have hstep := derivedSeries_two_le_ker_rhoW S h h217 h3 hd₀R hd₀1 hns
   have hcW : commutator ↥(threeResidualQuot d₀) = ⊤ := commutator_eq_top_of_mulEquiv_U2_four φ₀
-  have hW2 : derivedSeries ↥(threeResidualQuot d₀) 2 = ⊤ := by
-    rw [derivedSeries_succ, derivedSeries_succ, derivedSeries_zero, ← commutator_def, hcW,
+  have hW2 : Subgroup.derivedSeries ↥(threeResidualQuot d₀) 2 = ⊤ := by
+    rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero,
+      ← commutator_def, hcW,
       ← commutator_def, hcW]
-  have hmap : (derivedSeries ↥(threeResidualJoin d₀) 2).map (residualProj d₀) = ⊤ := by
-    rw [map_derivedSeries_eq (residualProj_surjective d₀), hW2]
+  have hmap : (Subgroup.derivedSeries ↥(threeResidualJoin d₀) 2).map (residualProj d₀) = ⊤ := by
+    rw [Subgroup.map_derivedSeries_eq (residualProj_surjective d₀), hW2]
   have hmem : residualProj d₀ (residualSelf d₀) ∈
-      (derivedSeries ↥(threeResidualJoin d₀) 2).map (residualProj d₀) := by
+      (Subgroup.derivedSeries ↥(threeResidualJoin d₀) 2).map (residualProj d₀) := by
     rw [hmap]
     exact Subgroup.mem_top _
   obtain ⟨y, hy, hyd⟩ := Subgroup.mem_map.mp hmem
@@ -231,11 +232,11 @@ theorem rhoLin_eq_self_of_finrank_le_five (S : Setting z E F) {a : G} {w : ℕ}
         ((rhoLin S (x : Hbar z)⁻¹ : _ →ₗ[ZMod 2] _).restrict (hU _ (inv_mem x.2)))
         (LinearMap.ext fun u => Subtype.ext <| by
           show rhoLin S x (rhoLin S (x : Hbar z)⁻¹ u) = u
-          rw [← LinearEquiv.mul_apply, ← rhoLin_mul, mul_inv_cancel, h1]
+          rw [← mul_apply_eq_comp, ← rhoLin_mul, mul_inv_cancel, h1]
           rfl)
         (LinearMap.ext fun u => Subtype.ext <| by
           show rhoLin S (x : Hbar z)⁻¹ (rhoLin S x u) = u
-          rw [← LinearEquiv.mul_apply, ← rhoLin_mul, inv_mul_cancel, h1]
+          rw [← mul_apply_eq_comp, ← rhoLin_mul, inv_mul_cancel, h1]
           rfl)
       map_one' := LinearEquiv.ext fun u => Subtype.ext <| by
         show rhoLin S 1 u = u
@@ -243,7 +244,7 @@ theorem rhoLin_eq_self_of_finrank_le_five (S : Setting z E F) {a : G} {w : ℕ}
         rfl
       map_mul' := fun x y => LinearEquiv.ext fun u => Subtype.ext <| by
         show rhoLin S ((x : Hbar z) * y) u = rhoLin S x (rhoLin S y u)
-        rw [rhoLin_mul, LinearEquiv.mul_apply] }
+        rw [rhoLin_mul, mul_apply_eq_comp] }
   intro x hx u hu
   have hπ := CFSG.GroupTheory.eq_one_of_finrank_le_five π hd hperf φ.isSimpleGroup h81 ⟨x, hx⟩
   exact congrArg (fun f : ↥U ≃ₗ[ZMod 2] ↥U => ((f ⟨u, hu⟩ : ↥U) : Additive (QbarOf S))) hπ

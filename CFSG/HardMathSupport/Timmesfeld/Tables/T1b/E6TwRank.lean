@@ -7,8 +7,6 @@ public import CFSG.LocalAnalysis.StandardType.GGInnerDiagMarkingE6TwTorus
 
 public section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.HardMathSupport.Timmesfeld.Tables.T1b
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
@@ -25,7 +23,7 @@ theorem rootDiagUnit_eq_one_iff {τ : Tag} {K : Type} [Field K] (b : Fin τ.rank
   have hv := congrArg (fun g : ModGL τ K => (g : Module.End K (RootModule τ K))
     (rootVec τ K (Pi.single i 1))) h
   change rootDiag b (rootVec τ K _) = (1 : Module.End K (RootModule τ K)) (rootVec τ K _) at hv
-  rw [rootDiag_rootVec _ (isRoot_single τ i), Module.End.one_apply] at hv
+  rw [rootDiag_rootVec _ (isRoot_single τ i), one_apply_eq_self] at hv
   have hne : rootVec τ K (Pi.single i 1 : Fin τ.rank → ℤ) ≠ 0 := by
     rw [CFSG.LieType.Chevalley.rootVec_eq_single (isRoot_single τ i)]
     exact Finsupp.single_ne_zero.2 one_ne_zero
@@ -126,6 +124,7 @@ theorem exists_orderOf_units {d : ℕ} (hd : d ∣ Nat.card K - 1) : ∃ x : Kˣ
   rw [← Nat.card_units, ← hord] at hd
   exact ⟨g ^ (orderOf g / d), orderOf_pow_orderOf_div (orderOf_pos g).ne' hd⟩
 
+omit [Finite K] in
 theorem units_map_eq_inv {q : ℕ} (hσ : ∀ c, σ c = c ^ q) {x : Kˣ} (hx : x ^ (q + 1) = 1) :
     Units.map (σ : K →* K) x = x⁻¹ := by
   have h1 : Units.map (σ : K →* K) x = x ^ q :=
@@ -137,6 +136,7 @@ variable {r : ℕ} [Fact r.Prime] [CharP K r]
 
 @[expose] noncomputable def primeIncl : ZMod r →+* K := ZMod.castHom (dvd_refl r) K
 
+omit [Finite K] in
 theorem sigma_primeIncl (x : ZMod r) : σ (primeIncl x) = primeIncl x := by
   rw [← ZMod.natCast_zmod_val x, map_natCast, map_natCast]
 

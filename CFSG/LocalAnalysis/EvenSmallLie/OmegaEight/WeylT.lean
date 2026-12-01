@@ -309,8 +309,8 @@ theorem exists_rep_of_mem_tSub {x : Equiv.Perm (Fin 240)} (hx : x ∈ tSub) :
 theorem factorization_card_wE8 : (Nat.card wE8).factorization 2 = 14 := by
   rw [card_wE8, Nat.factorization_def _ Nat.prime_two,
     show (696729600 : ℕ) = 2 ^ 14 * 42525 by norm_num,
-    padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 @[expose] def tSylow : Sylow 2 wE8 :=
   Sylow.ofCard (tSub.subgroupOf wE8) (by

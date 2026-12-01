@@ -36,8 +36,7 @@ theorem nonempty_mulEquiv_of_comap_eq_conjSL {L F G : Type*} [Field L] [Field F]
     ext i j
     have h1 := congrArg (fun X : Matrix.SpecialLinearGroup (Fin 2) L =>
       (X : Matrix (Fin 2) (Fin 2) L) i j) h
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-      Matrix.map_apply] at h1
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply] at h1
     exact (algebraMap F L).injective h1
   have hPinj : Function.Injective (conjSL P) := fun A B h => by
     have h1 := congrArg (conjSL P⁻¹) h

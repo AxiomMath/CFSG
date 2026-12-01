@@ -284,14 +284,14 @@ theorem rigid_form_core (Φ : ReflForm F V) (hσΦ : ∀ c, Φ.σ (Φ.σ c) = c)
         (R - algebraMap F (Module.End F V) l)
           ((R - algebraMap F (Module.End F V) l) ((R - algebraMap F (Module.End F V) l)
             ((R - algebraMap F (Module.End F V) l) v))) := by
-      simp [pow_succ, Module.End.mul_apply]
+      simp [pow_succ]
     rw [this, hN3]
     simp
   have hRpow : ∀ k v, (R ^ k) v = (r ^ k) v := by
     intro k
     induction k with
     | zero => intro v; simp
-    | succ k ih => intro v; rw [pow_succ', pow_succ', Module.End.mul_apply, Equiv.Perm.mul_apply, ih]; rfl
+    | succ k ih => intro v; rw [pow_succ', pow_succ', mul_apply_eq_comp, Equiv.Perm.mul_apply, ih]; rfl
   have hRm : R ^ m = 1 := by
     ext v
     rw [hRpow, hrm]

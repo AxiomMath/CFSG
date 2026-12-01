@@ -39,9 +39,9 @@ theorem card_inf_centralizer_map {G W : Type*} [Group G] [Group W] {ψ : W →* 
     simp only [mem_map, mem_inf, mem_centralizer_singleton_iff]
     constructor
     · rintro ⟨x, ⟨hxA, hxa⟩, rfl⟩
-      exact ⟨⟨x, hxA, rfl⟩, by rw [← map_mul, ← map_mul, hxa]⟩
+      exact ⟨⟨x, hxA, rfl⟩, hxa.map ψ⟩
     · rintro ⟨⟨x, hxA, rfl⟩, hxa⟩
-      exact ⟨x, ⟨hxA, hψ (by rw [map_mul, map_mul, hxa])⟩, rfl⟩
+      exact ⟨x, ⟨hxA, hxa.of_map hψ⟩, rfl⟩
   rw [← h, card_map_of_injective hψ]
 
 namespace Child8Weyl

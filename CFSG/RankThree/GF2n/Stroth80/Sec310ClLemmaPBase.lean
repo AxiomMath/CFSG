@@ -133,7 +133,7 @@ theorem conj_pointRad_om (halt : F.IsAlt) {e f : V} (hef : F e f = 1) {h g : V �
     rw [hsplit, map_add, map_smul, hgz, hFgz, hgf]
   have hhz : h z = f - s • h f := by rw [hz, map_sub, map_smul, hu1]
   have hkf : (h * g * h⁻¹) f = h (g u) := by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← hu]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, ← hu]
   rw [hkf, hgu]
   simp only [map_add, map_smul, hhz, hhe, hhw]
   linear_combination (norm := module) two_mul_smul_zero (ν * s) e
@@ -160,7 +160,7 @@ theorem coord_unique (halt : F.IsAlt) {e f : V} (hef : F e f = 1) {J : Subgroup 
   obtain ⟨t, htQ, htf, htv⟩ := exists_transv_e halt hef (a + a')
   have hk : g * g' = t := by
     refine pointRad_ext halt hef ((pointRadSubgroup F e).mul_mem hgQ hgQ') htQ ?_
-    rw [LinearEquiv.mul_apply, hg'f, map_add, map_add, map_smul, hgw, hge, hgf, htf]
+    rw [mul_apply_eq_comp, hg'f, map_add, map_add, map_smul, hgw, hge, hgf, htf]
     linear_combination (norm := module) two_smul_zero' (K := K) w
   have hTr : HasTransv F J e (a + a') :=
     ⟨g * g', J.mul_mem hgJ hgJ', fun v => by rw [hk, htv]⟩
@@ -197,13 +197,13 @@ theorem exists_diag_of_perp (halt : F.IsAlt) {J : Subgroup (V ≃ₗ[K] V)}
     intro a ha
     have haa : a * a⁻¹ = 1 := mul_inv_cancel₀ ha
     have hai : a⁻¹ * a = 1 := inv_mul_cancel₀ ha
-    simp only [LinearEquiv.mul_apply, map_add, map_smul, hXc, hXp, hYc, hYp, smul_add,
+    simp only [mul_apply_eq_comp, map_add, map_smul, hXc, hXp, hYc, hYp, smul_add,
       smul_smul, haa, hai, one_smul]
     linear_combination (norm := module) two_smul_zero' (K := K) c + two_smul_zero' (K := K) (a • p)
   have hNp : ∀ a : K, a ≠ 0 → (X a * Y a⁻¹ * X a) p = a⁻¹ • c := by
     intro a ha
     have hai : a⁻¹ * a = 1 := inv_mul_cancel₀ ha
-    simp only [LinearEquiv.mul_apply, map_add, map_smul, hXc, hXp, hYp, smul_add,
+    simp only [mul_apply_eq_comp, map_add, map_smul, hXc, hXp, hYp, smul_add,
       smul_smul, hai, one_smul]
     linear_combination (norm := module) two_smul_zero' (K := K) p
   have hN1p : (X 1 * Y 1⁻¹ * X 1) p = c := by rw [hNp 1 one_ne_zero, inv_one, one_smul]
@@ -211,8 +211,8 @@ theorem exists_diag_of_perp (halt : F.IsAlt) {J : Subgroup (V ≃ₗ[K] V)}
   refine ⟨(X s * Y s⁻¹ * X s) * (X 1 * Y 1⁻¹ * X 1), ?_, ?_, ?_⟩
   · exact J.mul_mem (J.mul_mem (J.mul_mem (hXJ s) (hYJ _)) (hXJ s))
       (J.mul_mem (J.mul_mem (hXJ 1) (hYJ _)) (hXJ 1))
-  · rw [LinearEquiv.mul_apply, hN1p, hNc s hs]
-  · rw [LinearEquiv.mul_apply, hN1c, hNp s hs]
+  · rw [mul_apply_eq_comp, hN1p, hNc s hs]
+  · rw [mul_apply_eq_comp, hN1c, hNp s hs]
 
 omit [Finite K] [FiniteDimensional K V] in
 theorem zero_of_perp_point (_hnd : F.Nondegenerate) (halt : F.IsAlt) (hq : 4 ≤ Nat.card K)

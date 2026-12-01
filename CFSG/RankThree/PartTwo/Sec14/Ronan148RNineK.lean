@@ -60,8 +60,8 @@ theorem eq_of_diagGL_mem_scalars {x : Fin 3 → Kˣ}
 
 @[expose] def swapGL : GL (Fin 3) K :=
   ⟨!![1, 0, 0; 0, 0, 1; 0, 1, 0], !![1, 0, 0; 0, 0, 1; 0, 1, 0],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]⟩
+    by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three],
+    by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]⟩
 
 theorem coe_swapGL :
     ((swapGL : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = !![1, 0, 0; 0, 0, 1; 0, 1, 0] :=
@@ -70,7 +70,7 @@ theorem coe_swapGL :
 theorem swapGL_mul_self : (swapGL : GL (Fin 3) K) * swapGL = 1 := by
   apply Units.ext
   rw [Units.val_mul, coe_swapGL, Units.val_one]
-  ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
+  ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
 
 theorem swapGL_not_mem_scalars :
     (swapGL : GL (Fin 3) K) ∉ CFSG.Assembly.LowTwoRank.StatedScalars (Fin 3) K := by
@@ -82,7 +82,7 @@ theorem diagGL_mul_swapGL (a c : Kˣ) :
     diagGL ![a, c, c] * swapGL = swapGL * diagGL ![a, c, c] := by
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, coe_diagGL, coe_swapGL]
-  ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, diagonal]
+  ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, diagonal]
 
 theorem glAut_diagGL (σ : K ≃+* K) {x : Fin 3 → Kˣ} (hx : ∀ i, σ (x i : K) = x i) :
     glAut σ (diagGL x) = diagGL x := by
@@ -115,7 +115,7 @@ theorem diagGL_mem_unitaryIsom3 {x : Fin 3 → Kˣ} (hn : ∀ i, h.norm (x i : K
 
 theorem swapGL_mem_unitaryIsom3 : (swapGL : GL (Fin 3) K) ∈ unitaryIsom3 h := by
   rw [mem_unitaryIsom3, coe_swapGL]
-  ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
+  ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
 
 theorem exists_omega (h9 : 2 ^ f % 9 = 8) :
     ∃ ω : Kˣ, ω ^ 3 = 1 ∧ ω ≠ 1 ∧ h.norm (ω : K) = 1 ∧

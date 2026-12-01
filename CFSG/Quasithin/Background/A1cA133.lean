@@ -130,9 +130,9 @@ theorem two_lt_pRank_of_inverting_element (hp2 : p ≠ 2) {P : Subgroup L} [P.No
   have hZconj : ∀ (g z : L), z ∈ Z → g * z * g⁻¹ ∈ Z := by
     intro g z hz
     rw [mem_centerOf_iff] at hz ⊢
-    refine ⟨Subgroup.Normal.conj_mem ‹P.Normal› z hz.1 g, fun y hy => ?_⟩
+    refine ⟨Subgroup.Normal.conj_mem z hz.1 g, fun y hy => ?_⟩
     have hy' : g⁻¹ * y * g ∈ P := by
-      have := Subgroup.Normal.conj_mem ‹P.Normal› y hy g⁻¹
+      have := Subgroup.Normal.conj_mem' ‹P.Normal› y hy g
       simpa using this
     calc y * (g * z * g⁻¹) = g * ((g⁻¹ * y * g) * z) * g⁻¹ := by group
       _ = g * (z * (g⁻¹ * y * g)) * g⁻¹ := by rw [hz.2 _ hy']

@@ -58,7 +58,7 @@ theorem mQuot_le_one_of_card_le {D D₁ : Subgroup G} (hle : D₁ ≤ D)
     exact Nat.le_of_mul_le_mul_right h3 Nat.card_pos
   have h0 : 0 < D₁.relIndex D := Nat.pos_of_ne_zero (E3.relIndex_ne_zero' D D₁)
   unfold E3.mQuot
-  interval_cases (D₁.relIndex D) <;> simp
+  interval_cases (D₁.relIndex D) <;> simp [Nat.padicValNat_def]
 
 omit [Finite G] in
 theorem centralizer_bot_eq_top : Subgroup.centralizer ((⊥ : Subgroup G) : Set G) = ⊤ :=

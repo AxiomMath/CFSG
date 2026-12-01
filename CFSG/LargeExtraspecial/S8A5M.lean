@@ -61,7 +61,7 @@ theorem finrank_sup_inf_fixSpace {V V₁ : Submodule (ZMod 2) E} {w : E ≃ₗ[Z
 omit [FiniteDimensional (ZMod 2) E] in
 theorem apply_sub_eq_of_commute {l w : E ≃ₗ[ZMod 2] E} (hlw : l * w = w * l) (v : E) :
     l (w v - v) = w (l v) - l v := by
-  rw [map_sub, ← LinearEquiv.mul_apply, hlw, LinearEquiv.mul_apply]
+  rw [map_sub, ← mul_apply_eq_comp, hlw, mul_apply_eq_comp]
 
 theorem rank_lemma_A5 {V Y C : Submodule (ZMod 2) E} {a : E} {L : Set (E ≃ₗ[ZMod 2] E)}
     {w : E ≃ₗ[ZMod 2] E} (hVC : V ≤ C) (hCY : C ≤ Y)
@@ -127,7 +127,7 @@ theorem rank_lemma_A5 {V Y C : Submodule (ZMod 2) E} {a : E} {L : Set (E ≃ₗ[
       by_contra hyC
       have hk : ∀ l ∈ L, l y - y ∈ C ⊓ fixSpace w := fun l hl => by
         refine ⟨hLY l hl y hy, mem_fixSpace.mpr ?_⟩
-        rw [map_sub, ← LinearEquiv.mul_apply, ← hwL l hl, LinearEquiv.mul_apply, hwy]
+        rw [map_sub, ← mul_apply_eq_comp, ← hwL l hl, mul_apply_eq_comp, hwy]
       have hk₁V : l₁ y - y ∉ V := fun h => hyC (hF₁ y hy h)
       have hk₂V : l₂ y - y ∉ V := fun h => hyC (hF₂ y hy h)
       have hk₃V : (l₁ * l₂) y - y ∉ V := fun h => hyC (hF₁₂ y hy h)
@@ -136,7 +136,7 @@ theorem rank_lemma_A5 {V Y C : Submodule (ZMod 2) E} {a : E} {L : Set (E ≃ₗ[
       apply hk₃V
       have e : (l₁ * l₂) y - y = (l₁ (l₂ y - y) - (l₂ y - y)) + ((l₁ y - y) - (l₂ y - y)) +
           ((l₂ y - y) + (l₂ y - y)) := by
-        rw [LinearEquiv.mul_apply, map_sub]
+        rw [mul_apply_eq_comp, map_sub]
         abel
       rw [e, vec_add_self, add_zero]
       exact V.add_mem h3 h12

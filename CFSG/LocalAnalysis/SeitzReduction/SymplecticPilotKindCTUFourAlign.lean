@@ -185,7 +185,7 @@ theorem exists_ctuParamAgree_of_siegelFieldParam
       exact ctuaBarAut_ctufSiegel T
     have e3 := S.eq_of_Φ_eq (ctuf_notMem_compl_singleton l) hTl hσT ((e1.symm.trans h2).trans e2)
     have e4 := congrArg (fun A : SL(N, F) => (A : Matrix (Fin N) (Fin N) F) p p') e3
-    simp only [hTdef, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+    simp only [hTdef, Matrix.SpecialLinearGroup.map_apply_coe, 
       Matrix.map_apply, SpecialLinearGroup.transvection_coe, Matrix.add_apply,
       single_apply_same, Matrix.one_apply_ne hpp', zero_add] at e4
     exact hc e4.symm

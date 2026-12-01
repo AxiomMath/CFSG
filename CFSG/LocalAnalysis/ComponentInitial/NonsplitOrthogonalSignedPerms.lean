@@ -43,7 +43,7 @@ variable (r) in
     rw [sperm_apply, map_one, tailTwist_one]
     rfl
   map_mul' τ τ' := LinearEquiv.ext fun v => by
-    rw [LinearEquiv.mul_apply, sperm_apply, sperm_apply, sperm_apply, map_mul, tailTwist_mul]
+    rw [mul_apply_eq_comp, sperm_apply, sperm_apply, sperm_apply, map_mul, tailTwist_mul]
     rfl
 
 theorem spermHom_apply (τ : Equiv.Perm (Fin r ⊕ Fin r)) : spermHom T r τ = sperm T τ :=
@@ -175,7 +175,7 @@ theorem psi_injective : Function.Injective (psi (K := K) F r) := by
       simp
     · simp [hl]
   simp only [psi_apply, Sum.elim_inl, Function.comp_def, hs, Matrix.mulVec_single_one,
-    LinearEquiv.coe_one, id_eq] at h
+    FunLike.coe_one_eq_id, id_eq] at h
   have h' : A.1 k j = (Pi.single (Sum.inl j) (1 : K) : Fin r ⊕ Fin r → K) (Sum.inl k) := h
   change A.1 k j = (1 : Matrix (Fin r) (Fin r) K) k j
   rw [h']

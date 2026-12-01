@@ -308,14 +308,14 @@ theorem coe_resEnd
 theorem resEnd_mul
     (k k' : NU) : resEnd (k * k') = resEnd k * resEnd k' := by
   refine LinearMap.ext fun x => Subtype.ext ?_
-  rw [coe_resEnd, Module.End.mul_apply, coe_resEnd, coe_resEnd, Subgroup.coe_mul, mul_inv_rev,
-    wAct_mul, Module.End.mul_apply]
+  rw [coe_resEnd, mul_apply_eq_comp, coe_resEnd, coe_resEnd, Subgroup.coe_mul, mul_inv_rev,
+    wAct_mul, mul_apply_eq_comp]
 
 theorem resEnd_one :
     resEnd 1 = 1 := by
   refine LinearMap.ext fun x => Subtype.ext ?_
-  rw [coe_resEnd, Module.End.one_apply, OneMemClass.coe_one, inv_one, wAct_one,
-    Module.End.one_apply]
+  rw [coe_resEnd, one_apply_eq_self, OneMemClass.coe_one, inv_one, wAct_one,
+    one_apply_eq_self]
 
 def resEndHom :
     NU →* Module.End (ZMod 2) Uplane where
@@ -389,7 +389,7 @@ theorem T1_ne_one :
   intro h
   have := congrArg (fun u : (Module.End (ZMod 2) Uplane)ˣ =>
     (((u : Module.End (ZMod 2) Uplane) ⟨sW, sW_mem_Uplane⟩ : Uplane) : Wv v0)) h
-  simp only [coe_resU_inv_apply, Units.val_one, Module.End.one_apply] at this
+  simp only [coe_resU_inv_apply, Units.val_one, one_apply_eq_self] at this
   change wAct v0 sgnK sW = sW at this
   rw [sgnK_sW] at this
   exact wFr_ne_zero (by simpa using this)
@@ -400,7 +400,7 @@ theorem T1_sq :
   intro x hx
   rw [Subgroup.coe_mul, Subgroup.coe_inv, ← mul_inv_rev, inv_inv]
   change wAct v0 (sgnK * sgnK) x = x
-  rw [wAct_mul, Module.End.mul_apply]
+  rw [wAct_mul, mul_apply_eq_comp]
   rcases (mem_Uplane_iff x).1 hx with rfl | rfl | rfl | rfl
   · rw [map_zero, map_zero]
   · rw [sgnK_wFr, sgnK_wFr]

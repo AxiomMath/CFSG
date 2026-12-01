@@ -76,7 +76,7 @@ theorem centre_transport {X M : Type} [Group X] [Group M] (ι : X →* M)
   obtain ⟨hzr, hzc⟩ := mem_inf.1 hz
   obtain ⟨z₀, rfl⟩ := MonoidHom.mem_range.1 hzr
   have hzc' : ι z₀ * ι (a₀ * t * a₀⁻¹) = ι (a₀ * t * a₀⁻¹) * ι z₀ := by
-    have := mem_centralizer_singleton_iff.1 hzc
+    have := (mem_centralizer_singleton_iff.1 hzc).eq
     simpa only [map_mul, map_inv] using this
   have hzc'' : z₀ * (a₀ * t * a₀⁻¹) = (a₀ * t * a₀⁻¹) * z₀ := by
     apply hι
@@ -99,7 +99,7 @@ theorem centre_transport {X M : Type} [Group X] [Group M] (ι : X →* M)
         calc a₀ * l * a₀⁻¹ * (a₀ * t * a₀⁻¹) = a₀ * (l * t) * a₀⁻¹ := by group
           _ = a₀ * (t * l) * a₀⁻¹ := by rw [hlt]
           _ = a₀ * t * a₀⁻¹ * (a₀ * l * a₀⁻¹) := by group
-      simpa only [map_mul, map_inv] using this
+      exact (commute_iff_eq _ _).2 (by simpa only [map_mul, map_inv] using this)
     have h1 := hcomm _ hmem
     have h2 : z₀ * (a₀ * l * a₀⁻¹) = (a₀ * l * a₀⁻¹) * z₀ := by
       apply hι

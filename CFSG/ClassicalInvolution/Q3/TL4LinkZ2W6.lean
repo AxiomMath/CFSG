@@ -28,7 +28,8 @@ private theorem eq_of_isSylow2In_le {Q : Type} [Group Q] [Finite Q] {Φ : Set (S
   have hdvd : 2 ^ 3 ∣ Nat.card ↥(M ⊓ M') := by
     rw [show 2 ^ 3 = 8 by norm_num, ← hT8]
     exact Subgroup.card_dvd_of_le (le_inf hT.1 hTM')
-  have := (padicValNat_dvd_iff_le Nat.card_pos.ne').mp hdvd
+  have hval := (multiplicity_dvd_iff_le Nat.card_pos.ne').mp hdvd
+  rw [← Nat.padicValNat_def] at hval
   omega
 
 private theorem not_sixteen_dvd_natCard {Q : Type} [Group Q] [Finite Q] {Φ : Set (Subgroup Q)}

@@ -406,7 +406,7 @@ theorem fusP42_holds : FusP42 := by
     exact mem_centralizer_of_fix c fun i hi => (omAct_eq_iff c _ _ _).1 (hg' i hi)
   · rw [omAct_eq_iff, mem_subgroupOf, mem_inf, hcz, mem_centralizer_singleton_iff,
       mul_inv_eq_iff_eq_mul]
-    simp only [g'.2, true_and]
+    simp only [g'.2, true_and, commute_iff_eq]
   · rw [omAct_eq_iff, vElt_false, bG_zero, mul_one, mul_inv_cancel]
   · obtain ⟨⟨k, b⟩, hω⟩ : ∃ ω : Om, omAct c g' (0, true) = ω := ⟨_, rfl⟩
     rw [hω]

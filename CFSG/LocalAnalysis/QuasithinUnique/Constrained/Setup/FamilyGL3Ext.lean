@@ -192,7 +192,7 @@ theorem modIso_of_gens {E E' : Type*} [AddCommMonoid E] [Module (ZMod 2) E] [Add
   rcases exists_eq_sIncl_mul h with h1 | h1
   · rw [h1]
     exact hS _ x
-  · rw [h1, map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hS, hT]
+  · rw [h1, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hS, hT]
 
 theorem isInvRep_of_gens {E : Type*} [AddCommMonoid E] [Module (ZMod 2) E]
     {ρ : H32 →* (E ≃ₗ[ZMod 2] E)} {N : Submodule (ZMod 2) E}
@@ -202,7 +202,7 @@ theorem isInvRep_of_gens {E : Type*} [AddCommMonoid E] [Module (ZMod 2) E]
   rcases exists_eq_sIncl_mul h with h1 | h1
   · rw [h1]
     exact hS _ x hx
-  · rw [h1, map_mul, LinearEquiv.mul_apply]
+  · rw [h1, map_mul, mul_apply_eq_comp]
     exact hS _ _ (hT x hx)
 
 @[expose] def lowerGL : GL32 :=

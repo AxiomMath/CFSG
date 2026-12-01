@@ -161,7 +161,7 @@ theorem map_range_le_centralizer {i : ℕ} (hi : i + 2 ≤ 3) :
     (WeakCT.blockSL K 3 2 i hi).range.map (proj 3 K) ≤
       Subgroup.centralizer ({proj 3 K (WeakCT.blockSL K 3 2 i hi (-1))} : Set _) := by
   rintro _ ⟨_, ⟨A, rfl⟩, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, ← map_mul, ← map_mul,
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, ← map_mul, ← map_mul,
     mul_neg_one_comm]
 
 theorem sup_centralizer_blocks :

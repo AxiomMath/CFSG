@@ -63,10 +63,10 @@ theorem s12_finrank_fix_le_two {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
       rcases hsplit _ hρ with h | h
       · exact hu2 _ h
       · have e1 := hu2 _ h
-        rw [Subgroup.coe_mul, LinearEquiv.mul_apply] at e1
+        rw [Subgroup.coe_mul, mul_apply_eq_comp] at e1
         have hx' : ∀ v, (x : S.Qt ≃ₗ[ZMod 2] S.Qt) ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = v := by
           intro v
-          rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, hxx]
+          rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, hxx]
           rfl
         have := congrArg (x : S.Qt ≃ₗ[ZMod 2] S.Qt) e1
         rw [hx', hxu] at this

@@ -105,7 +105,7 @@ theorem psl2FieldAut_weylPSL (σ : F ≃+* F) : psl2FieldAut F σ (weylPSL F) = 
   rw [psl2FieldAut_apply, weylPSL, psl2RingEquiv_mk]
   congr 1
   ext i j
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   fin_cases i <;> fin_cases j <;> simp [weylSL]
 
 theorem orderOf_weylPSL (_h2 : (2 : F) ≠ 0) : orderOf (weylPSL F) = 2 := by

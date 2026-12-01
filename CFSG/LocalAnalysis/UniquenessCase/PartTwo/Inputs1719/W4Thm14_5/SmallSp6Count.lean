@@ -27,7 +27,7 @@ theorem card_le_finrank_range_sub_one [IsSimpleGroup N] (ρ : Representation k G
     intro χ w
     simp only [hE, Submodule.mem_iInf, Module.End.mem_eigenspace_iff]
   have hρmul : ∀ g g' w, ρ (g * g') w = ρ g (ρ g' w) := fun g g' w => by
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
   have hstab : ∀ χ g w, w ∈ E χ → ρ (ι g) w ∈ E χ := by
     intro χ g w hw
     rw [hmemE] at hw ⊢
@@ -39,19 +39,19 @@ theorem card_le_finrank_range_sub_one [IsSimpleGroup N] (ρ : Representation k G
     push Not at hcon
     let H : Subgroup N :=
       { carrier := {g | ∀ w ∈ E (b j), ρ (ι g) w = w}
-        one_mem' := fun w _ => by rw [map_one, map_one, Module.End.one_apply]
+        one_mem' := fun w _ => by rw [map_one, map_one, one_apply_eq_self]
         mul_mem' := fun {g g'} hg hg' w hw => by
           rw [map_mul, hρmul, hg' w hw, hg w hw]
         inv_mem' := fun {g} hg w hw => by
           have h1 := hg _ (hstab (b j) g⁻¹ w hw)
-          rw [← hρmul, ← map_mul, mul_inv_cancel, map_one, map_one, Module.End.one_apply] at h1
+          rw [← hρmul, ← map_mul, mul_inv_cancel, map_one, map_one, one_apply_eq_self] at h1
           exact h1.symm }
     have hHn : H.Normal := ⟨fun g hg h w hw => by
       have h1 : ρ (ι h⁻¹) w ∈ E (b j) := hstab _ _ _ hw
       change ρ (ι (h * g * h⁻¹)) w = w
-      simp only [map_mul, Module.End.mul_apply]
-      rw [hg _ h1, ← Module.End.mul_apply, ← map_mul, ← map_mul, mul_inv_cancel, map_one, map_one,
-        Module.End.one_apply]⟩
+      simp only [map_mul, mul_apply_eq_comp]
+      rw [hg _ h1, ← mul_apply_eq_comp, ← map_mul, ← map_mul, mul_inv_cancel, map_one, map_one,
+        one_apply_eq_self]⟩
     have hzH : z ∈ H := fun w hw => sub_eq_zero.mp (hcon w hw)
     have := hHn
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal H with h | h
@@ -65,7 +65,7 @@ theorem card_le_finrank_range_sub_one [IsSimpleGroup N] (ρ : Representation k G
     iSupIndep.linearIndependent _ hind
       (fun j => Submodule.sub_mem _ (hstab _ _ _ (hwE j)) (hwE j)) hw
   have hli' : LinearIndependent k (fun j => (⟨ρ (ι z) (w j) - w j, w j, by
-      rw [LinearMap.sub_apply, Module.End.one_apply]⟩ : LinearMap.range (ρ (ι z) - 1))) :=
+      rw [LinearMap.sub_apply, one_apply_eq_self]⟩ : LinearMap.range (ρ (ι z) - 1))) :=
     LinearIndependent.of_comp (LinearMap.range (ρ (ι z) - 1)).subtype hli
   simpa using hli'.fintype_card_le_finrank
 

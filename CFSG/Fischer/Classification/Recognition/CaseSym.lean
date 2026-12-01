@@ -28,7 +28,7 @@ theorem card_compl (hab : a ≠ b) : Nat.card {x : Fin n // x ≠ a ∧ x ≠ b}
 
 theorem altCompl_le_centralizer : altCompl a b ≤ Subgroup.centralizer {swap a b} := by
   rintro _ ⟨σ, -, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, mul_swap_eq_swap_mul,
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, mul_swap_eq_swap_mul,
     ofSubtype_apply_of_not_mem σ fun h => h.1 rfl, ofSubtype_apply_of_not_mem σ fun h => h.2 rfl]
 
 theorem apply_of_mem_centralizer (hab : a ≠ b) {g : Perm (Fin n)}

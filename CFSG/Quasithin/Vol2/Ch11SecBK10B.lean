@@ -48,7 +48,7 @@ theorem eq_one_of_quotAut_center [Group.IsPerfect L] {α : MulAut L}
         calc (x * y)⁻¹ * (α x * α y) = y⁻¹ * (x⁻¹ * α x) * α y := by group
           _ = (x⁻¹ * α x) * y⁻¹ * α y := by rw [h1]
           _ = x⁻¹ * α x * (y⁻¹ * α y) := by group) }
-  have hker : commutator L ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hker : commutator L ≤ f.ker := Group.Abelianization.commutator_le_ker f
   rw [Group.IsPerfect.commutator_eq_top] at hker
   ext x
   have hx := hker (Subgroup.mem_top x)

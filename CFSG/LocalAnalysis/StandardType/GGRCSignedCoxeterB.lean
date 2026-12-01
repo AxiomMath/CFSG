@@ -78,7 +78,7 @@ private lemma l05nK42b_S_mul_self
     l05nK42b_S b i * l05nK42b_S b i = 1 := by
   apply l05nK42b_ext_basis (b := b)
   intro k
-  rw [LinearEquiv.mul_apply, l05nK42b_S_apply, map_smul, l05nK42b_S_apply, smul_smul]
+  rw [mul_apply_eq_comp, l05nK42b_S_apply, map_smul, l05nK42b_S_apply, smul_smul]
   by_cases h : k = i <;> simp [h]
 
 private lemma l05nK42b_Tp_mul_self
@@ -87,7 +87,7 @@ private lemma l05nK42b_Tp_mul_self
     l05nK42b_Tp b i j * l05nK42b_Tp b i j = 1 := by
   apply l05nK42b_ext_basis (b := b)
   intro k
-  rw [LinearEquiv.mul_apply, l05nK42b_Tp_apply, l05nK42b_Tp_apply, Equiv.swap_apply_self]
+  rw [mul_apply_eq_comp, l05nK42b_Tp_apply, l05nK42b_Tp_apply, Equiv.swap_apply_self]
   simp
 
 private noncomputable def l05nK42b_permHom
@@ -104,7 +104,7 @@ private noncomputable def l05nK42b_permHom
     intro σ τ
     apply l05nK42b_ext_basis (b := b)
     intro k
-    rw [LinearEquiv.mul_apply, l05nK42b_permMap_apply, l05nK42b_permMap_apply,
+    rw [mul_apply_eq_comp, l05nK42b_permMap_apply, l05nK42b_permMap_apply,
       l05nK42b_permMap_apply, Equiv.Perm.mul_apply]
 
 private lemma l05nK42b_permHom_apply
@@ -367,7 +367,7 @@ private lemma l05nK42b_perm_sign_apply
     {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) (s : Equiv.Perm (Fin n)) (j k : Fin n) :
     (l05nK42b_permHom b s * l05nK42b_S b j) (b k) =
       (if k = j then -1 else 1 : ZMod p) • b (s k) := by
-  rw [LinearEquiv.mul_apply, l05nK42b_S_apply, map_smul, l05nK42b_permHom_apply]
+  rw [mul_apply_eq_comp, l05nK42b_S_apply, map_smul, l05nK42b_permHom_apply]
 
 private lemma l05nK42b_sign_swap {p : ℕ} [Fact p.Prime] {n : ℕ} (x y k : Fin n) :
     (if Equiv.swap x y k = y then -1 else 1 : ZMod p) =
@@ -387,7 +387,7 @@ private lemma l05nK42b_S_comm
     l05nK42b_S b i * l05nK42b_S b j = l05nK42b_S b j * l05nK42b_S b i := by
   apply l05nK42b_ext_basis (b := b)
   intro k
-  simp only [LinearEquiv.mul_apply, l05nK42b_S_apply, map_smul, smul_smul]
+  simp only [mul_apply_eq_comp, l05nK42b_S_apply, map_smul, smul_smul]
   rw [mul_comm]
 
 private lemma l05nK42b_swap_mul_self {n : ℕ} (x y : Fin n) :
@@ -406,7 +406,7 @@ private lemma l05nK42b_perm_sign_sq
     rwa [Equiv.Perm.mul_apply, Equiv.Perm.one_apply] at this
   apply l05nK42b_ext_basis (b := b)
   intro k
-  rw [pow_two, LinearEquiv.mul_apply, l05nK42b_perm_sign_apply, map_smul,
+  rw [pow_two, mul_apply_eq_comp, l05nK42b_perm_sign_apply, map_smul,
     l05nK42b_perm_sign_apply, hss k]
   by_cases hk : k = j
   · rw [hk]
@@ -428,8 +428,8 @@ private lemma l05nK42b_perm_sign_four_aux
       l05nK42b_S b x * l05nK42b_S b y := by
   apply l05nK42b_ext_basis (b := b)
   intro k
-  rw [pow_two, LinearEquiv.mul_apply, l05nK42b_perm_sign_apply, map_smul,
-    l05nK42b_perm_sign_apply, Equiv.swap_apply_self, LinearEquiv.mul_apply, l05nK42b_S_apply,
+  rw [pow_two, mul_apply_eq_comp, l05nK42b_perm_sign_apply, map_smul,
+    l05nK42b_perm_sign_apply, Equiv.swap_apply_self, mul_apply_eq_comp, l05nK42b_S_apply,
     map_smul, l05nK42b_S_apply, l05nK42b_sign_swap]
 
 private lemma l05nK42b_perm_sign_four
@@ -639,7 +639,7 @@ private lemma l05nK42b_F_range_le
     (hA : ∀ a : V ≃ₗ[ZMod p] V, a ∈ A ↔ ∃ (σ : Equiv.Perm (Fin n)) (c : Fin n → ZMod p),
       (∀ i, c i = 1 ∨ c i = -1) ∧ ∀ i, a (b i) = c i • b (σ i)) :
     (l05nK42b_F hp2 hn b).range ≤ A := by
-  rw [MonoidHom.range_eq_map, ← CoxeterSystem.subgroup_closure_range_simple,
+  rw [MonoidHom.range_eq_map, ← CoxeterSystem.subgroupClosure_range_simple,
     MonoidHom.map_closure]
   rw [Subgroup.closure_le]
   rintro x ⟨y, ⟨i, rfl⟩, rfl⟩
@@ -722,7 +722,7 @@ private lemma l05nK42b_perm_S_conj
   rw [hinv]
   apply l05nK42b_ext_basis (b := b)
   intro k
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, l05nK42b_permHom_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, l05nK42b_permHom_apply,
     l05nK42b_S_apply, map_smul, l05nK42b_permHom_apply, Equiv.swap_apply_self,
     l05nK42b_S_apply, l05nK42b_sign_swap]
 
@@ -752,7 +752,7 @@ private lemma l05nK42b_list_prod_S_apply
   induction l with
   | nil => simp
   | cons i l ih =>
-    simp only [List.map_cons, List.prod_cons, LinearEquiv.mul_apply, ih, map_smul,
+    simp only [List.map_cons, List.prod_cons, mul_apply_eq_comp, ih, map_smul,
       l05nK42b_S_apply, smul_smul]
     rw [mul_comm]
 
@@ -807,7 +807,7 @@ private lemma l05nK42b_A_le_closure
   have hdecomp : a = l05nK42b_permHom b σ * (l.map (l05nK42b_S b)).prod := by
     apply l05nK42b_ext_basis (b := b)
     intro k
-    rw [LinearEquiv.mul_apply, l05nK42b_list_prod_S_apply, map_smul, l05nK42b_permHom_apply,
+    rw [mul_apply_eq_comp, l05nK42b_list_prod_S_apply, map_smul, l05nK42b_permHom_apply,
       ha' k, l05nK42b_list_prod_sign l hnd k]
     congr 1
     by_cases hkl : k ∈ l
@@ -835,7 +835,7 @@ private lemma l05nK42b_F_range
     · rintro ⟨i, rfl⟩
       exact ⟨(CoxeterMatrix.B n).toCoxeterSystem.simple i, ⟨i, rfl⟩,
         by rw [CoxeterMatrix.toCoxeterSystem_simple, l05nK42b_F_simple]⟩
-  rw [MonoidHom.range_eq_map, ← CoxeterSystem.subgroup_closure_range_simple,
+  rw [MonoidHom.range_eq_map, ← CoxeterSystem.subgroupClosure_range_simple,
     MonoidHom.map_closure, hset]
 
 private lemma l05nK42b_F'_surjective
@@ -884,7 +884,7 @@ private lemma l05nK42b_signedElem_apply
     {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) (σ : Equiv.Perm (Fin n)) (e : Fin n → Bool)
     (i : Fin n) :
     l05nK42b_signedElem b σ e (b i) = (if e i then -1 else 1 : ZMod p) • b (σ i) := by
-  rw [l05nK42b_signedElem, LinearEquiv.mul_apply, l05nK42b_diagMap_apply, map_smul,
+  rw [l05nK42b_signedElem, mul_apply_eq_comp, l05nK42b_diagMap_apply, map_smul,
     l05nK42b_permHom_apply]
   congr 1
   by_cases he : e i <;> simp [he]
@@ -1054,7 +1054,7 @@ private noncomputable def l05nB1_A (p k : ℕ) [Fact p.Prime] :
       · right; ring
       · left; ring
     · intro i
-      rw [LinearEquiv.mul_apply, ha' i, map_smul, ha (σ' i), ← mul_smul, Equiv.Perm.mul_apply]
+      rw [mul_apply_eq_comp, ha' i, map_smul, ha (σ' i), ← mul_smul, Equiv.Perm.mul_apply]
   one_mem' := by
     refine ⟨1, fun _ => 1, fun _ => Or.inl rfl, fun i => ?_⟩
     simp
@@ -1106,7 +1106,7 @@ private noncomputable def l05nB1_conj (p k : ℕ) :
           (f.toEquiv.trans (l05nB1_coordEquiv p k))
           ((l05nB1_coordEquiv p k).symm.trans
             (g.toEquiv.trans (l05nB1_coordEquiv p k)) w)
-    simp [Equiv.trans_apply, LinearEquiv.mul_apply]
+    simp [Equiv.trans_apply]
 
 private lemma l05nB1_conj_apply (p k : ℕ)
     (f : (Fin k → ZMod p) ≃ₗ[ZMod p] (Fin k → ZMod p)) (v : Fin k → ZMod p) :

@@ -231,7 +231,7 @@ private theorem not_mem_of_moves {H : Subgroup (U ≃ₗ[ZMod p] U)} {c : U ≃�
     have h1 : (c : U →ₗ[ZMod p] U) ((h : U ≃ₗ[ZMod p] U) u) =
         (h : U ≃ₗ[ZMod p] U) ((c : U →ₗ[ZMod p] U) u) := by
       have := congrArg (fun e : U ≃ₗ[ZMod p] U => e u) hcomm.eq
-      simpa [LinearEquiv.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     rw [map_sub, h1]
     exact Submodule.subset_span ⟨h, hh, (c : U →ₗ[ZMod p] U) u, rfl⟩
   exact hvne (hmap (Submodule.mem_map_of_mem (f := (c : U →ₗ[ZMod p] U)) hv))
@@ -242,12 +242,12 @@ private theorem conj_moves_of_fixes {W V0 : Submodule (ZMod p) U} {a b : U ≃�
     (∃ w ∈ W, (a * b * a) w ∉ W) ∧ ∃ v ∈ V0, (a * b * a) v ∉ V0 := by
   have hback : ∀ x : U, a (a x) = x := fun x => by
     have := congrArg (fun e : U ≃ₗ[ZMod p] U => e x) haa
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   refine ⟨?_, ?_⟩
   · obtain ⟨w, hw, hwne⟩ := hbW
     refine ⟨w, hw, ?_⟩
     have hval : (a * b * a) w = a (b w) := by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hafixW w hw]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hafixW w hw]
     rw [hval]
     intro hmem
     have hfix := hafixW (a (b w)) hmem
@@ -256,7 +256,7 @@ private theorem conj_moves_of_fixes {W V0 : Submodule (ZMod p) U} {a b : U ≃�
   · obtain ⟨v, hv, hvne⟩ := hbV
     refine ⟨a v, haV0 v hv, ?_⟩
     have hval : (a * b * a) (a v) = a (b v) := by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hback v]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hback v]
     rw [hval]
     intro hmem
     exact hvne (hback (b v) ▸ haV0 (a (b v)) hmem)
@@ -469,7 +469,7 @@ private theorem enlargement_aux (hp : p ≠ 2) [Module.Finite (ZMod p) U]
             SplitSupport K (Module.finrank (ZMod p) U - 1)) := by
   intro N
   induction N using Nat.strong_induction_on with
-  | h N ih =>
+  | ind N ih =>
     intro H l hN hln hHG hH hHs hd
     by_cases hle : Module.finrank (ZMod p) U - 2 ≤ l
     · refine ⟨H, le_rfl, hHG, hH, ?_⟩

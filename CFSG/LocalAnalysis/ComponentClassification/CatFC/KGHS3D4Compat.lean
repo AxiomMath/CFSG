@@ -29,12 +29,12 @@ theorem rho_apply (s M : Matrix (Fin 8) (Fin 8) K) : rho K s M = s * M * sᵀ :=
 theorem rho_mul (s t : Matrix (Fin 8) (Fin 8) K) : rho K (s * t) = rho K s * rho K t := by
   apply LinearMap.ext
   intro M
-  simp only [Module.End.mul_apply, rho_apply, Matrix.transpose_mul, Matrix.mul_assoc]
+  simp only [mul_apply_eq_comp, rho_apply, Matrix.transpose_mul, Matrix.mul_assoc]
 
 theorem rho_one : rho K 1 = 1 := by
   apply LinearMap.ext
   intro M
-  simp only [Module.End.one_apply, rho_apply, Matrix.transpose_one, Matrix.one_mul,
+  simp only [one_apply_eq_self, rho_apply, Matrix.transpose_one, Matrix.one_mul,
     Matrix.mul_one]
 
 theorem rho_one_add_smul (X M : Matrix (Fin 8) (Fin 8) K) (c : K) :

@@ -281,8 +281,9 @@ theorem noL2Normal228_of_threeFive {Y S : Type} [Group Y] [Group S] [Finite Y] (
     Subgroup.mem_centralizer_singleton_iff.mpr (hcomm k hk).symm
   have hCYmap : CY.map f ≤ Subgroup.centralizer ({x} : Set S) := by
     rintro _ ⟨g, hg, rfl⟩
-    have hg' : g * y = y * g := Subgroup.mem_centralizer_singleton_iff.mp hg
-    rw [Subgroup.mem_centralizer_singleton_iff, hxdef, ← map_mul, ← map_mul, hg']
+    have hg' : Commute g y := Subgroup.mem_centralizer_singleton_iff.mp hg
+    rw [Subgroup.mem_centralizer_singleton_iff, hxdef]
+    exact hg'.map f
   have hCYcard : Nat.card CY = Nat.card (Subgroup.center Y) * Nat.card (CY.map f) := by
     have hZC : f.ker ≤ CY := fun z hz => by
       rw [hker] at hz

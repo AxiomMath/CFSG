@@ -188,7 +188,8 @@ theorem exists_conj_mem_of_le_sup {U H W : Subgroup G}
     change U ⊓ (W ⊓ Z) = ⊥
     rw [← inf_assoc, hUW, bot_inf_eq]
   have hW2s : U ⊔ W2 = Z := by
-    have h := Subgroup.inf_sup_assoc_of_le (H := W) (K := Z) (N := U) hW hUZ
+    have h := Subgroup.inf_sup_assoc_of_le (H := W) (K := Z) (N := U)
+      (Subgroup.coe_mul_of_left_le_normalizer_right W U hW) hUZ
     have hZle : Z ≤ W ⊔ U := by
       rw [sup_comm W U]
       exact sup_le le_sup_left hHle

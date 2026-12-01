@@ -54,7 +54,7 @@ theorem SpRealizes.congr {w : (coxeterMatrix (isFiniteType_cartanC m)).Group}
     (hs : s = s') : SpRealizes m w π' s' := hπ ▸ hs ▸ h
 
 theorem spRealizes_one : SpRealizes m 1 1 1 := fun γ => by
-  rw [map_one, Module.End.one_apply]
+  rw [map_one, one_apply_eq_self]
   funext b
   change toStd m γ b = 1 * toStd m γ b
   rw [one_mul]

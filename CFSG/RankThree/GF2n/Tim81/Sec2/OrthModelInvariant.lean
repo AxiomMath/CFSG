@@ -352,8 +352,8 @@ private theorem m1b_map_fixedSub_conj (hF : Fintype.card F = 2 ^ (2 * l)) {x : S
   have hcomp : (hermRep l hF x⁻¹).comp (hermRep l hF x) = LinearMap.id := by
     apply LinearMap.ext
     intro v
-    rw [LinearMap.comp_apply, LinearMap.id_apply, ← Module.End.mul_apply, ← map_mul,
-      inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [LinearMap.comp_apply, LinearMap.id_apply, ← mul_apply_eq_comp, ← map_mul,
+      inv_mul_cancel, map_one, one_apply_eq_self]
   calc Submodule.map (hermRep l hF x⁻¹)
         (fixedSub (hermRep l hF) (upperSylow.map (MulAut.conj x).toMonoidHom))
       = Submodule.map (hermRep l hF x⁻¹)
@@ -507,7 +507,7 @@ private theorem m3c_transported_invariant
     rw [hermRep_apply]; exact hβ n u
   have hkey : hermRep l hF n' (hermRep l hF x⁻¹ (β u)) =
       hermRep l hF x⁻¹ (β (ρ n u)) := by
-    rw [hβu, ← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, hmul]
+    rw [hβu, ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, hmul]
   rw [hkey]
   exact Submodule.mem_map_of_mem (Submodule.mem_map_of_mem (hU n hn u hu))
 
@@ -532,8 +532,8 @@ private theorem m3c_transported_lt
       (fixedSub_fieldAut_mem (hF := hF) (j := j) hβ A _).mpr (by simpa using h1)
     have h3 : β.symm (hermRep l hF x w) ∈ U := hleA h2
     have hw' : hermRep l hF x⁻¹ (β (β.symm (hermRep l hF x w))) = w := by
-      rw [β.apply_symm_apply, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel,
-        map_one, Module.End.one_apply]
+      rw [β.apply_symm_apply, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel,
+        map_one, one_apply_eq_self]
     rw [← hw']
     exact Submodule.mem_map_of_mem (Submodule.mem_map_of_mem h3)
   have hnot : hermRep l hF x⁻¹ (β u) ∉ fixedSub (hermRep l hF) upperSylow := by
@@ -544,8 +544,8 @@ private theorem m3c_transported_lt
       exact Submodule.mem_map_of_mem hmem
     have h3 : β u ∈ fixedSub (hermRep l hF) (A.map (fieldAut F j)) := by
       have h4 := h2
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one,
-        Module.End.one_apply] at h4
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+        one_apply_eq_self] at h4
       exact h4
     exact huC ((fixedSub_fieldAut_mem (hF := hF) (j := j) hβ A u).mpr h3)
   exact IsConcreteLE.lt_iff_le_and_exists.2

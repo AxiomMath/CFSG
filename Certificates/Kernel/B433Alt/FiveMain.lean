@@ -186,7 +186,8 @@ theorem card_centralizer_dFive
   have hcomap : (Subgroup.centralizer {psi dFive}).comap psi = Stab := by
     ext e
     rw [hStab, Subgroup.mem_comap, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.mem_centralizer_singleton_iff, comm_iff_ker psi, comm_iff_ker rho432F, hker]
+      Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq, comm_iff_ker psi,
+      comm_iff_ker rho432F, hker]
   have hψ := index_mul_card_map_of_ker_le psi Stab (by rw [hker]; exact hkerρ)
   rw [hpsiF, ← hcomap, Subgroup.map_comap_eq, inf_comm, hcomap] at hψ
   have hCH : Nat.card ((Subgroup.centralizer {psi dFive}).subgroupOf psi.range) =
@@ -358,7 +359,7 @@ theorem card_centralizer_dFive
       exact hp.one_lt.ne hx
   have hψe7 : orderOf (psi e7) = 7 := horder e7 7 (by norm_num) he7
   have he7mem : psi e7 ∈ Subgroup.centralizer {psi dFive} := by
-    rw [Subgroup.mem_centralizer_singleton_iff, comm_iff_ker]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, comm_iff_ker]
     exact ker_rho432F_le_ker_psi ((comm_iff_ker rho432F e7 dFive).1 he7c)
   have h7 : 7 ∣ Nat.card (Subgroup.centralizer {psi dFive}) := by
     have hd := orderOf_dvd_natCard (⟨psi e7, he7mem⟩ : Subgroup.centralizer {psi dFive})

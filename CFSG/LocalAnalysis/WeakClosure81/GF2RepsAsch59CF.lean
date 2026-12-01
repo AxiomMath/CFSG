@@ -96,7 +96,7 @@ theorem isCompositionFactor_comm_or_pRank_two_le_two {X : Type} [Group X] [Finit
   rcases isCompositionFactor_of_normal φ.ker hL with h1 | h2
   · left
     have hnil : Group.IsNilpotent ↥φ.ker := hker.isNilpotent
-    have hsolv : Group.IsSolvable ↥φ.ker := IsNilpotent.to_isSolvable
+    have hsolv : Group.IsSolvable ↥φ.ker := Group.IsNilpotent.to_isSolvable
     exact CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p20a_abelian_of_compositionFactor
       inferInstance h1
   · right

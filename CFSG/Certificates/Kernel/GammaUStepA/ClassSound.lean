@@ -111,7 +111,7 @@ theorem rowsIn_iff (hKr : ∀ v, K v = linOfRows k0 v)
     intro j hj v
     dsimp only [U]
     split_ifs
-    · rw [LinearEquiv.mul_apply, hCr j hj, hKr, linOfRows_mulR]
+    · rw [mul_apply_eq_comp, hCr j hj, hKr, linOfRows_mulR]
     · exact hCr j hj v
   have hUU : ∀ j < 5, U j * U j = 1 := by
     intro j hj
@@ -162,15 +162,15 @@ theorem rowsIn_iff (hKr : ∀ v, K v = linOfRows k0 v)
         intro g hg h hh x
         obtain ⟨a, ha, hag⟩ := hgR g hg
         obtain ⟨b, hb, hbh⟩ := hgR h hh
-        rw [← hag, ← hbh, ← hag, ← hbh, ← LinearEquiv.mul_apply, (hUc a ha b hb).eq,
-          LinearEquiv.mul_apply]
+        rw [← hag, ← hbh, ← hag, ← hbh, ← mul_apply_eq_comp, (hUc a ha b hb).eq,
+          mul_apply_eq_comp]
       have hinv : ∀ x, linOfRows (if c.testBit j then mulR k0 cBasis[j]! else cBasis[j]!)
           (linOfRows (if c.testBit j then mulR k0 cBasis[j]! else cBasis[j]!) x) = x := by
         intro x
-        rw [← hUr j hj, ← hUr j hj, ← LinearEquiv.mul_apply, hUU j hj]
+        rw [← hUr j hj, ← hUr j hj, ← mul_apply_eq_comp, hUU j hj]
         rfl
       obtain ⟨r, hr, hrx⟩ := rowsIn_gen hcR hgm hinv [idR] ⇑y hy
-      exact ⟨r, hr, fun x => by rw [hs, LinearEquiv.mul_apply, hUr j hj]; exact hrx x⟩
+      exact ⟨r, hr, fun x => by rw [hs, mul_apply_eq_comp, hUr j hj]; exact hrx x⟩
 
 end Gens
 

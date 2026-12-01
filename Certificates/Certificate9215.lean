@@ -2,7 +2,7 @@ module
 
 public import CFSG.Sporadic.Bridge.M24SurjInputs
 import Certificates.Kernel.Sporadic.MathieuRels
-public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Mathieu.TwentyFour
+public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Mathieu.TwentyFour.Presentation
 
 public section
 

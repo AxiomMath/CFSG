@@ -57,7 +57,7 @@ theorem perfect_le_of_le_sup_solvable {P N Y : Subgroup G} (hP : ⁅P, P⁆ = P)
   let ψ : ↥P →* ↥(N ⊔ Y) ⧸ N.subgroupOf (N ⊔ Y) :=
     (QuotientGroup.mk' _).comp (Subgroup.inclusion hPNY)
   obtain ⟨k, hk⟩ := hsolv
-  have h := map_derivedSeries_le_derivedSeries ψ k
+  have h := Subgroup.map_derivedSeries_le_derivedSeries ψ k
   rw [Group.IsPerfect.derivedSeries_eq_top, hk] at h
   intro x hx
   have h1 : ψ ⟨x, hx⟩ = 1 := by

@@ -366,7 +366,7 @@ theorem exists_goodBlock {n : ℕ} {K : Type} [Field K] [Finite K] {x : Module.E
     rw [h3']
     calc (minpoly K x).natDegree ≤ (Polynomial.X ^ 3 - Polynomial.C c : K[X]).natDegree :=
           Polynomial.natDegree_le_of_dvd (minpoly.dvd K x hc) hne
-      _ = 3 := Polynomial.natDegree_X_pow_sub_C
+      _ = 3 := Polynomial.natDegree_X_pow_sub_C c
   rcases hK with hK4 | hn5
   ·
     have hT0 : T.card = 0 := by
@@ -559,7 +559,7 @@ theorem not_isPSolvable_fixSubgroup_fieldAut {n : ℕ} {K : Type} [Field K] [Fin
     ext i j
     have := congrArg (fun u : Matrix.SpecialLinearGroup (Fin n) K =>
       (u : Matrix (Fin n) (Fin n) K) i j) hgh
-    simp only [hι, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+    simp only [hι, Matrix.SpecialLinearGroup.map_apply_coe, 
       Matrix.map_apply] at this
     exact hcinj this
   have hQ : CFSG.IsQuasisimple (Matrix.SpecialLinearGroup (Fin n) (ZMod (ringChar K))) :=
@@ -571,7 +571,7 @@ theorem not_isPSolvable_fixSubgroup_fieldAut {n : ℕ} {K : Type} [Field K] [Fin
     congr 1
     apply Subtype.ext
     ext i j
-    simp only [hι, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+    simp only [hι, Matrix.SpecialLinearGroup.map_apply_coe, 
       Matrix.map_apply]
     exact RingHom.congr_fun (Subsingleton.elim (σ.toRingHom.comp c) c) _
   intro hs

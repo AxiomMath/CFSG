@@ -205,18 +205,19 @@ theorem sec7Hyp_centralizer_of_choiceX {G : Type} [Group G] [Finite G] {D : Data
 private theorem k1471s5_exists_perfect {A B : Type} [Group A] [Finite A] [Group B]
     [Group.IsPerfect B] {ρ : A →* B} (hρ : Function.Surjective ρ) :
     ∃ P : Subgroup A, ⁅P, P⁆ = P ∧ P.map ρ = ⊤ := by
-  have hstab : ∃ n, derivedSeries A (n + 1) = derivedSeries A n := by
-    obtain ⟨x, y, hxy, h⟩ := Finite.exists_ne_map_eq_of_infinite (fun n : ℕ => derivedSeries A n)
+  have hstab : ∃ n, Subgroup.derivedSeries A (n + 1) = Subgroup.derivedSeries A n := by
+    obtain ⟨x, y, hxy, h⟩ := Finite.exists_ne_map_eq_of_infinite
+      (fun n : ℕ => Subgroup.derivedSeries A n)
     rcases Nat.lt_or_gt_of_ne hxy with hlt | hlt
-    · exact ⟨x, le_antisymm (derivedSeries_antitone A (Nat.le_succ x))
-        (h.le.trans (derivedSeries_antitone A hlt))⟩
-    · exact ⟨y, le_antisymm (derivedSeries_antitone A (Nat.le_succ y))
-        (h.symm.le.trans (derivedSeries_antitone A hlt))⟩
+    · exact ⟨x, le_antisymm (Subgroup.derivedSeries_antitone A (Nat.le_succ x))
+        (h.le.trans (Subgroup.derivedSeries_antitone A hlt))⟩
+    · exact ⟨y, le_antisymm (Subgroup.derivedSeries_antitone A (Nat.le_succ y))
+        (h.symm.le.trans (Subgroup.derivedSeries_antitone A hlt))⟩
   obtain ⟨n, hn⟩ := hstab
-  refine ⟨derivedSeries A n, ?_, ?_⟩
-  · rw [← derivedSeries_succ]
+  refine ⟨Subgroup.derivedSeries A n, ?_, ?_⟩
+  · rw [← Subgroup.derivedSeries_succ]
     exact hn
-  · rw [map_derivedSeries_eq hρ, Group.IsPerfect.derivedSeries_eq_top]
+  · rw [Subgroup.map_derivedSeries_eq hρ, Group.IsPerfect.derivedSeries_eq_top]
 
 private theorem k1471s5_card_dvd {A B : Type} [Group A] [Group B] (ρ : A →* B) (S : Subgroup A)
     (hS : S.map ρ = ⊤) : Nat.card B ∣ Nat.card S :=

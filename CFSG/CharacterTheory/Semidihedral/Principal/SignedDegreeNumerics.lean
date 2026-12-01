@@ -67,11 +67,12 @@ theorem not_two_part_dvd_half {q : ℕ} {c : ℤ} (hq : 1 < q) (hc : 2 * c = (q 
   intro hM
   have hq2 : 1 < q ^ 2 := Nat.one_lt_pow two_ne_zero hq
   have hne : q ^ 2 - 1 ≠ 0 := by omega
-  apply pow_succ_padicValNat_not_dvd (p := 2) hne
+  apply pow_succ_multiplicity_not_dvd (p := 2) hne
   rw [← Int.natCast_dvd_natCast, Nat.cast_sub hq2.le, pow_succ, Nat.cast_mul]
   push_cast
   rw [show (q : ℤ) ^ 2 - 1 = (c - 1) * 2 by linarith]
-  exact mul_dvd_mul (by exact_mod_cast hM) (dvd_refl _)
+  exact mul_dvd_mul
+    (by simpa only [Nat.padicValNat_def, Nat.cast_pow, Nat.cast_ofNat] using hM) (dvd_refl _)
 
 theorem signed_degree_product_two_part_congruence_distinct (q : ℕ) (a b c ε₁ ε₂ ε₃ : ℤ)
     (hq : 1 < q) (_hqodd : Odd q) (ha : 1 < a) (hb : 1 < b) (hc : 1 < c)
@@ -127,6 +128,7 @@ theorem padicValNat_order_formula {p : ℕ} [Fact p.Prime] {c d g : ℕ} {A B C 
     padicValRat.div (mul_ne_zero hA' hB') (pow_ne_zero 2 hC'), padicValRat.div hE' hQ',
     padicValRat.mul hA' hB', padicValRat.pow, padicValRat.pow, padicValRat.pow] at hv
   simp only [padicValRat.of_nat, padicValRat.of_int, Nat.cast_ofNat] at hv
+  simp only [Nat.padicValNat_def] at hv ⊢
   linarith
 
 theorem pow_three_mul_dvd_of_valuation {p a : ℕ} [Fact p.Prime] {f δ C : ℤ} (ha : 1 ≤ a)
@@ -167,7 +169,7 @@ theorem principal_order_valuation_forces_cubic_degree {p a q : ℕ} (hp : p.Prim
   have : Fact p.Prime := ⟨hp⟩
   have hqpow : (q : ℤ) = (p : ℤ) ^ a := by rw [hq]; push_cast; rfl
   have hq0 : (q : ℤ) ≠ 0 := by rw [hqpow]; exact pow_ne_zero _ (by exact_mod_cast hp.ne_zero)
-  have hvq : padicValInt p (q : ℤ) = a := by rw [padicValInt.of_nat, hq, padicValNat.prime_pow]
+  have hvq : padicValInt p (q : ℤ) = a := by rw [padicValInt.of_nat, hq, Nat.multiplicity_prime_pow]
   have hpq : (p : ℤ) ∣ (q : ℤ) := by rw [hqpow]; exact dvd_pow_self _ (by omega)
   have hvE : ∀ u : ℤ, (u = 1 ∨ u = -1) → padicValInt p ((q : ℤ) + u) = 0 := fun u hu =>
     padicValInt.eq_zero_of_not_dvd fun h => not_prime_dvd_sign hp hu ((dvd_add_right hpq).mp h)

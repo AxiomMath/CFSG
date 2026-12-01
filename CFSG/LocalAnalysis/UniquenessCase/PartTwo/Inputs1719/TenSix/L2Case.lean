@@ -151,7 +151,7 @@ private theorem le_of_mem_aSet_card {Y : Subgroup (MulAut W)} {k n : ℕ}
     {A : Subgroup (MulAut W)} (hA : A ∈ E3.aSet k Y) (hAn : Nat.card A = 2 ^ n) : k ≤ n := by
   have h := E3.le_mQuot_bot_of_mem_aSet hA
   have h2 : E3.mQuot A ⊥ = n := by
-    rw [E3.mQuot, Subgroup.relIndex_bot_left, hAn, padicValNat.prime_pow]
+    rw [E3.mQuot, Subgroup.relIndex_bot_left, hAn, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   omega
 
 private theorem le_three_of_card_pow {K : Type} [Group K] {F : Type} [Field F] [Finite F]
@@ -229,7 +229,7 @@ private theorem false_of_le_pCoreOf_gammaRk_one {Y : Subgroup (MulAut W)} {K : T
     omega
   have hinnΓ' : innAut K ≤ TenSix.gammaRk 1 Abar ψ.range := hinnΓ
   have hm : E3.mQuot A ⊥ = k := by
-    rw [E3.mQuot, Subgroup.relIndex_bot_left, hAn, padicValNat.prime_pow, hkn]
+    rw [E3.mQuot, Subgroup.relIndex_bot_left, hAn, Nat.padicValNat_def, Nat.multiplicity_prime_pow, hkn]
   have htr := le_pCoreOf_map_gammaRk_inf_centralizer ψ hodd hW hk hA hAn
     (bot_le : (⊥ : Subgroup (MulAut W)) ≤ A) hm
   have hm1 : n + 1 - k = 1 := by omega
@@ -415,7 +415,7 @@ private theorem false_of_card_eight {Y L : Subgroup (MulAut W)} {K : Type} [Grou
     have hrel2 : (Subgroup.zpowers (x : MulAut W)).relIndex A = 4 := by omega
     rw [E3.mQuot, hrel2]
     have h42 : (4 : ℕ) = 2 ^ 2 := by norm_num
-    rw [h42, padicValNat.prime_pow]
+    rw [h42, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have htr := le_pCoreOf_map_gammaRk_inf_centralizer ψ hodd hW (by norm_num : 0 < 2) hA hAn
     hBA hm
   have hexp : 3 + 1 - 2 = 2 := by norm_num

@@ -3,6 +3,7 @@ module
 public import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Quotient.Kernel.Basic
 public import TauCeti.Algebra.AlgebraicGroup.Connected.AlgebraicallyClosed
 public import TauCeti.Algebra.AlgebraicGroup.Smooth.AlgebraicallyClosed
+public import TauCeti.RingTheory.Spectrum.Prime.Topology
 
 public noncomputable section
 
@@ -38,15 +39,15 @@ theorem splitKernelProjection_comp_p
   have hj' : j.toAlgHom.comp p.toAlgHom = AlgHom.id k T := by
     simpa only [BialgHom.comp_toAlgHom, BialgHom.id_toAlgHom] using
       congrArg BialgHom.toAlgHom hj
-  have hmaps : TauCeti.AlgHom.mapDomain p (toConv (AlgHom.id k B)) =
-      TauCeti.AlgHom.mapDomain p (toConv ((p.comp j).toAlgHom)) := by
-    rw [TauCeti.AlgHom.mapDomain_apply, TauCeti.AlgHom.mapDomain_apply]
+  have hmaps : BialgHom.mapDomain p (toConv (AlgHom.id k B)) =
+      BialgHom.mapDomain p (toConv ((p.comp j).toAlgHom)) := by
+    rw [BialgHom.mapDomain_apply, BialgHom.mapDomain_apply]
     simp only [AlgHom.id_comp, BialgHom.comp_toAlgHom,
       AlgHom.comp_assoc, hj', AlgHom.comp_id]
-  have h : TauCeti.AlgHom.mapDomain p
+  have h : BialgHom.mapDomain p
       (toConv (AlgHom.id k B) * (toConv ((p.comp j).toAlgHom))⁻¹) = 1 := by
     rw [map_mul, map_inv, hmaps, mul_inv_cancel]
-  simpa only [splitKernelProjection, TauCeti.AlgHom.mapDomain_apply, toConv_ofConv,
+  simpa only [splitKernelProjection, BialgHom.mapDomain_apply, toConv_ofConv,
     AlgHom.convOne_def, WithConv.ofConv_toConv] using congrArg WithConv.ofConv h
 
 theorem splitKernelIdeal_toIdeal_le_ker_splitKernelProjection
@@ -119,7 +120,7 @@ theorem exists_splitKernelQuotient_retraction
       _ = y := by simpa using hy
   have hqmap : q = splitKernelQuotientMap p := by
     ext x
-    exact TauCeti.CommHopfAlgCat.mkQuotient_apply B.obj I x
+    exact CommHopfAlgCat.mkQuotient_apply B.obj I x
   refine ⟨r, hqr_inj, ?_, ?_⟩
   · rw [← hqmap]
     exact hrq
@@ -138,7 +139,7 @@ theorem splitKernelQuotient_connectedSpace
     [ConnectedSpace (PrimeSpectrum B)] :
     ConnectedSpace (PrimeSpectrum (splitKernelQuotient p)) := by
   obtain ⟨r, hr, -⟩ := exists_splitKernelQuotient_retraction p j hj
-  exact TauCeti.connectedSpace_primeSpectrum_of_injective r.toRingHom hr
+  exact RingHom.connectedSpace_primeSpectrum_of_injective r.toRingHom hr
 
 section IsAlgClosed
 

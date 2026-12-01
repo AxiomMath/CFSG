@@ -12,8 +12,6 @@ namespace CFSG.RankThree.PartOne.K133
 open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.BorelTits
   CFSG.Assembly.LowTwoRank
 
-set_option linter.unusedSectionVars false
-
 theorem torusElt_neg_one_ne_one_G2 (K : Type) [Field K] (h2 : (2 : K) ≠ 0) (i : Fin Tag.G2.rank) :
     torusElt .G2 K i (-1) ≠ 1 := by
   intro h
@@ -26,7 +24,7 @@ theorem torusElt_neg_one_ne_one_G2 (K : Type) [Field K] (h2 : (2 : K) ≠ 0) (i 
   have hs : ∑ j, Tag.cartan .G2 i j * (Pi.single k 1 : Fin Tag.G2.rank → ℤ) j = Tag.cartan .G2 i k := by
     simp [Pi.single_apply]
   simp only [torusElt_rootVec i (-1) (isRoot_single _ k), hs, Units.val_one,
-    Module.End.one_apply] at hv
+    one_apply_eq_self] at hv
   rw [rootVec_eq_single_of_isRoot (isRoot_single _ k)] at hv
   have hv' := congrArg (fun v : RootModule .G2 K => v (Sum.inr ⟨_, isRoot_single _ k⟩)) hv
   simp only [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at hv'

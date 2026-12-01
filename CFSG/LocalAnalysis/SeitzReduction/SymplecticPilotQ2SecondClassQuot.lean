@@ -148,8 +148,8 @@ theorem false_of_nsPartnerShapeQuot (hset : SeitzSetting G L) {m : ℕ} (hK : Na
   have hFle : fixedSubgroup θs ≤ centralizer ({xb0} : Set (G₀ ⧸ center G₀)) := by
     rw [hfix]
     rintro _ ⟨c, hc, rfl⟩
-    rw [mem_centralizer_singleton_iff, hxb0, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.1 hc]
+    rw [mem_centralizer_singleton_iff, hxb0]
+    exact (mem_centralizer_singleton_iff.1 hc).map ρ
   have hFperf : ⁅fixedSubgroup θs, fixedSubgroup θs⁆ = fixedSubgroup θs := by
     rw [hfix, ← Subgroup.map_commutator, commutator_centralizer_siegDiag_two hK hm p]
   have hFcard : Nat.card (fixedSubgroup θs) =
@@ -668,13 +668,13 @@ theorem false_of_nsPartnerShapeQuot (hset : SeitzSetting G L) {m : ℕ} (hK : Na
         calc (q : G) * x₀ = g⁻¹ * (g * (q : G) * g⁻¹ * (g * x₀ * g⁻¹)) * g := by group
           _ = g⁻¹ * (g * x₀ * g⁻¹ * (g * (q : G) * g⁻¹)) * g := this
           _ = x₀ * q := by group
-      rw [mem_centralizer_singleton_iff, ← hx₀π, ← map_mul, ← map_mul]
-      exact congrArg _ (Subtype.ext h2)
+      rw [mem_centralizer_singleton_iff, ← hx₀π]
+      exact (show Commute q x₀ from Subtype.ext h2).map (QuotientGroup.mk' (center G₀))
     apply not_complSp_le_centralizer_siegDiag (K := K) hkp
     intro y hy
     have h1 := mem_centralizer_singleton_iff.1 (hQbx ⟨_, ⟨y, hy, rfl⟩, rfl⟩)
-    rw [hxb0, ← map_mul, ← map_mul] at h1
-    have h2 := hρ h1
+    rw [hxb0] at h1
+    have h2 := (h1.of_map hρ).eq
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at h2
     have hc'z : c' * siegDiag K p 1 = siegDiag K p 1 * c' := mem_centralizer_singleton_iff.1 hc'C
     have hz1 : c' * siegDiag K p 1 * c'⁻¹ = siegDiag K p 1 := by rw [hc'z]; group

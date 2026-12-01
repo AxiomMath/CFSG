@@ -148,7 +148,7 @@ theorem Cover217.exists_u {A E U : Subgroup G} {c : G} {L : Subgroup G} (h : Cov
   · intro hc
     apply huC
     rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
-    exact Subtype.ext (by simpa using hc)
+    exact Subtype.ext (by simpa using hc.eq)
   · rw [Subgroup.orderOf_coe]; exact hu8
   · exact h.c_comm u u.2
   · rw [hI₂]

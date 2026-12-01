@@ -120,10 +120,10 @@ theorem klein_exists {n : ℕ} (hn : n = 7 ∨ n = 11) {σ : Perm (Fin n)} (hσ 
   obtain ⟨v₂, hv₂⟩ : ∃ v : Perm (Fin n), v = g * u₂ * g⁻¹ := ⟨_, rfl⟩
   have hv₁A : v₁ ∈ alternatingGroup (Fin n) := by
     rw [hv₁]
-    exact Subgroup.Normal.conj_mem inferInstance _ hu₁A g
+    exact Subgroup.Normal.conj_mem _ hu₁A g
   have hv₂A : v₂ ∈ alternatingGroup (Fin n) := by
     rw [hv₂]
-    exact Subgroup.Normal.conj_mem inferInstance _ hu₂A g
+    exact Subgroup.Normal.conj_mem _ hu₂A g
   have e1 : v₁ * v₁ = 1 := by
     have : v₁ * v₁ = g * (u₁ * u₁) * g⁻¹ := by rw [hv₁]; group
     rw [this, h11]

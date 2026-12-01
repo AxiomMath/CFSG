@@ -130,7 +130,7 @@ theorem mulAut_eq_one_of_normalizes_conj (hperf : commutator X = ⊤)
         calc α g * α h * (h⁻¹ * g⁻¹) = α g * ((α h * h⁻¹) * g⁻¹) := by group
           _ = α g * (g⁻¹ * (α h * h⁻¹)) := by rw [← hcomm]
           _ = (α g * g⁻¹) * (α h * h⁻¹) := by group }
-  have hker : commutator X ≤ c.ker := Abelianization.commutator_subset_ker c
+  have hker : commutator X ≤ c.ker := Group.Abelianization.commutator_le_ker c
   rw [hperf] at hker
   ext g
   have h1 : c g = 1 := hker (Subgroup.mem_top g)

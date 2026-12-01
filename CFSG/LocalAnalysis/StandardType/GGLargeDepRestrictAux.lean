@@ -150,7 +150,7 @@ lemma l04fD2_disp {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
       have h1 := ih₁ (g₂ v)
       have h2 := ih₂ v
       have heq : g₁ (g₂ v) - v = (g₁ (g₂ v) - g₂ v) + (g₂ v - v) := by abel
-      rw [LinearEquiv.mul_apply, heq]
+      rw [mul_apply_eq_comp, heq]
       exact (ggFixLineT r s).add_mem h1 h2
   | inv g hg ih =>
       intro v

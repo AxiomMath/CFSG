@@ -131,7 +131,7 @@ theorem std4_MB1 : s828CommSub (img11 trQ) (maskSub 11 mb4L9) ⊔ UT = maskSub 1
     exact h.trans (sup_le_sup_right
       (congrArg (fun Y => s828CommSub Y (maskSub 11 mb4L9)) img11_trQ_closure_r4s).ge _)
 
-theorem le_card_of_ktRho_r4s [Finite (MulAut W11)] (K : Subgroup (MulAut W11))
+theorem le_card_of_ktRho_r4s (K : Subgroup (MulAut W11))
     (hK : ∀ i < 6, ktRho i ∈ K) : 64 ≤ Nat.card ↥K := by
   have hgen : ∀ g : ℕ, ktRho (g % 6) ∈ K ∧ ActsBy (ktRho (g % 6)) (ktCols (g % 6)) := fun g =>
     ⟨hK _ (Nat.mod_lt _ (by norm_num)), actsBy_ktRho (Nat.mod_lt _ (by norm_num))⟩

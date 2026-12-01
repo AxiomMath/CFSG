@@ -11,7 +11,6 @@ open CFSG.Open TauCeti CFSG.AGLEmbedding CFSG.Blueprint.Chevalley CFSG.LieType.C
   CFSG.HardMathSupport.Lang.AnisoE6 CFSG.LieType.SeitzGeneration
   CFSG.LieType.SeitzGeneration.ExcHigh CFSG.LieType.SeitzGeneration.ExcHighThree
 
-set_option linter.unusedSectionVars false
 
 section Scope
 
@@ -64,7 +63,7 @@ theorem not_p1ThreeLieList_F4 {q : PrimePower} (hv : (LieTypeIndex.F4 q).Valid)
   · cases hq'
   · unfold IsP1ChevTwoIndex at hch
     rcases hch with ⟨-, q', hp, he, h⟩ | ⟨-, q', -, -, h⟩ | ⟨h5, -⟩
-    · rcases h with h | h | h | h | h | h | h | h <;> (try cases h)
+    · rcases h with h | h | h | h | h | h | h | h <;> cases h
       exact h1 ⟨hp, he⟩
     · rcases h with h | h | h | h <;> cases h
     · omega

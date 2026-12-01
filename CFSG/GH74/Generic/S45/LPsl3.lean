@@ -72,7 +72,7 @@ theorem g0SL_transpose_mul : (g0SL F).transpose * g0SL F = 1 := by
 theorem map_g0SL (σ : F ≃+* F) : Matrix.SpecialLinearGroup.map σ.toRingHom (g0SL F) = g0SL F := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    simp [Matrix.SpecialLinearGroup.map_apply_coe]
 
 theorem graphAut_g0SL : (g0SL F)⁻¹.transpose = g0SL F := by
   have h : (g0SL F)⁻¹ = (g0SL F).transpose := inv_eq_of_mul_eq_one_left g0SL_transpose_mul

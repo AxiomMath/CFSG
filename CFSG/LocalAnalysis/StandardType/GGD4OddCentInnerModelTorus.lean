@@ -365,7 +365,7 @@ private theorem le_card_centT [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn
       simp only [h01, h00] at e0 e1
       have hDD : l ^ 2 + l + 1 = m ^ 2 + m + 1 := by
         rwa [one_div, one_div, inv_inj] at e1
-      rw [hDD, div_left_inj' (hD m)] at e0
+      rw [hDD, div_left_inj₀ (hD m)] at e0
       exact congrArg some (by linear_combination hDD - e0)
   have := Nat.card_le_card_of_injective g hg
   rwa [Finite.card_option, hK] at this

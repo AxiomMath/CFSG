@@ -200,7 +200,7 @@ theorem exists_slSub_mulVec_eq_smul_single {e : Fin n → K} (he : ∀ i, e i �
     have h3 : (k.subtype ∘ e') = e := funext fun _ => rfl
     rw [h3] at h2
     simp only [Pi.smul_apply, smul_eq_mul, Units.smul_def] at h2 ⊢
-    rw [RingHom.mapMatrix_apply, ← h2, map_mul]
+    rw [← h2, map_mul]
     by_cases hi : i = i₀ <;> simp [w, hi]
 
 variable {H : Subgroup (SpecialLinearGroup (Fin n) K)}

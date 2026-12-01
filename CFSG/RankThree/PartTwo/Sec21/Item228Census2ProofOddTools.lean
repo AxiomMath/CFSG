@@ -44,6 +44,7 @@ theorem noL2Normal228_of_noL2Config {S : Type} [Group S] [Finite S]
   have hDC : D ≤ C := Subgroup.map_subtype_le _
   have hmemC : ∀ g : S, g ∈ C ↔ g * y = y * g := fun g => by
     rw [hCdef, Subgroup.mem_centralizer_singleton_iff]
+    exact commute_iff_eq g y
   have hNC : N ≤ C := fun k hk => (hmemC k).mpr (hcomm k hk).symm
   have hNs : IsSimpleGroup N := by
     rcases hU with rfl | hU

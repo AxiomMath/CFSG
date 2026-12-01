@@ -42,7 +42,7 @@ theorem commutator_eq_bot_of_comm {H : Type*} [Group H] {N : Subgroup H}
   exact commutatorElement_eq_one_iff_mul_comm.2 (congrArg Subtype.val h)
 
 theorem derivedSeries_two_eq_bot_of_normal {H : Type*} [Group H] (N : Subgroup H) [N.Normal]
-    (hN : IsMulCommutative N) (hQ : IsMulCommutative (H ⧸ N)) : derivedSeries H 2 = ⊥ := by
+    (hN : IsMulCommutative N) (hQ : IsMulCommutative (H ⧸ N)) : Subgroup.derivedSeries H 2 = ⊥ := by
   have hle : commutator H ≤ N := by
     refine Subgroup.commutator_le.2 fun a _ b _ => ?_
     have h := hQ.is_comm.comm (QuotientGroup.mk a) (QuotientGroup.mk b)
@@ -54,7 +54,7 @@ theorem derivedSeries_two_eq_bot_of_normal {H : Type*} [Group H] (N : Subgroup H
   exact Subgroup.commutator_mono hle hle
 
 theorem derivedSeries_two_alternatingGroup_four :
-    derivedSeries (alternatingGroup (Fin 4)) 2 = ⊥ := by
+    Subgroup.derivedSeries (alternatingGroup (Fin 4)) 2 = ⊥ := by
   have hmul : ∀ a b : alternatingGroup (Fin 4), a * a = 1 → b * b = 1 → a * b * (a * b) = 1 := by
     decide +kernel
   have hinv : ∀ a : alternatingGroup (Fin 4), a * a = 1 → a⁻¹ * a⁻¹ = 1 := by decide +kernel
@@ -70,11 +70,12 @@ theorem derivedSeries_two_alternatingGroup_four :
     ⟨⟨fun a b => Subtype.ext (hcomm a b a.2 b.2)⟩⟩
   have hle : commutator (alternatingGroup (Fin 4)) ≤ V :=
     Subgroup.commutator_le.2 fun a _ b _ => hcom a b
-  rw [derivedSeries_succ, derivedSeries_one, eq_bot_iff, ← commutator_eq_bot_of_comm hV]
+  rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_one, eq_bot_iff,
+    ← commutator_eq_bot_of_comm hV]
   exact Subgroup.commutator_mono hle hle
 
 theorem derivedSeries_two_eq_bot_of_card_dvd_twelve {H : Type*} [Group H] [Finite H]
-    (h : Nat.card H ∣ 12) : derivedSeries H 2 = ⊥ := by
+    (h : Nat.card H ∣ 12) : Subgroup.derivedSeries H 2 = ⊥ := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hdiv : Nat.card H ∈ Nat.divisors 12 := by simpa using h
@@ -83,11 +84,11 @@ theorem derivedSeries_two_eq_bot_of_card_dvd_twelve {H : Type*} [Group H] [Finit
     have h12 : Nat.divisors 12 = {1, 2, 3, 4, 6, 12} := by decide
     rw [h12] at hdiv
     simpa using hdiv
-  have hcommCase : IsMulCommutative H → derivedSeries H 2 = ⊥ := by
+  have hcommCase : IsMulCommutative H → Subgroup.derivedSeries H 2 = ⊥ := by
     intro hcm
     rw [eq_bot_iff, ← commutator_eq_bot_of_isMulCommutative (H := H)]
-    exact (derivedSeries_antitone (G := H) (by norm_num : 1 ≤ 2))
-  have hsyl : Nat.card H = 6 ∨ Nat.card H = 12 → derivedSeries H 2 = ⊥ := by
+    exact (Subgroup.derivedSeries_antitone (G := H) (by norm_num : 1 ≤ 2))
+  have hsyl : Nat.card H = 6 ∨ Nat.card H = 12 → Subgroup.derivedSeries H 2 = ⊥ := by
     intro hH
     obtain ⟨P⟩ := (inferInstance : Nonempty (Sylow 3 H))
     have hfac : (Nat.card H).factorization 3 = 1 := by
@@ -151,11 +152,12 @@ theorem derivedSeries_two_eq_bot_of_card_dvd_twelve {H : Type*} [Group H] [Finit
       exact isMulCommutative_of_card_dvd_four hq
     · obtain ⟨e⟩ := CFSG.Glauberman.Dickson.huppert_II_8_17_b_order_twelve_four_sylow_three
         hH12 hn
-      have h1 := map_derivedSeries_le_derivedSeries e.toMonoidHom 2
+      have h1 := Subgroup.map_derivedSeries_le_derivedSeries e.toMonoidHom 2
       rw [derivedSeries_two_alternatingGroup_four, le_bot_iff] at h1
       rw [eq_bot_iff]
       intro x hx
-      have hx' : e.toMonoidHom x ∈ (derivedSeries H 2).map e.toMonoidHom := ⟨x, hx, rfl⟩
+      have hx' : e.toMonoidHom x ∈ (Subgroup.derivedSeries H 2).map e.toMonoidHom :=
+        ⟨x, hx, rfl⟩
       rw [h1, Subgroup.mem_bot] at hx'
       rw [Subgroup.mem_bot]
       exact e.injective (by simpa using hx')

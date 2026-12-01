@@ -267,7 +267,8 @@ theorem isComponentOf_map_centralizer {U : Type} [Group U] (Θ : U ≃* U) {g : 
       Subgroup.centralizer {Θ g} := by
     ext y
     rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.mem_centralizer_singleton_iff, ← Θ.injective.eq_iff, map_mul, map_mul,
+      Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq,
+      ← Θ.injective.eq_iff, map_mul, map_mul,
       MulEquiv.apply_symm_apply]
   rw [hC] at h
   exact CFSG.Assembly.isComponentOf_iff_open.mpr h
@@ -316,6 +317,7 @@ theorem not_isComponentOf_centralizer_zFrame {K : Type} [Field K] [Finite K] [Ch
   have : Nontrivial ↥M := by
     by_contra hnt
     rw [not_nontrivial_iff_subsingleton] at hnt
+    have : Subsingleton (↥M ⧸ Subgroup.center ↥M) := Quotient.instSubsingletonQuotient _
     exact hsimp.toNontrivial.exists_pair_ne.elim fun a ha => ha.elim fun b hb =>
       hb (Subsingleton.elim a b)
   exact Group.IsPerfect.not_isSolvable ↥M hMsolv
@@ -529,7 +531,7 @@ theorem ggSecFiveQTwoFieldTwoSelectedAt_F4 :
   have hcomap : (Subgroup.centralizer ({x} : Set G)).comap ψ = Subgroup.centralizer {g} := by
     ext u
     rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.mem_centralizer_singleton_iff, hcomm]
+      Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq, hcomm]
   rw [hcomap] at hM
   have hx3 : x ^ 3 = 1 := by
     have hsstar := hC.1.2.2.2.2.2.2.1

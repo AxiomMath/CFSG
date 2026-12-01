@@ -204,7 +204,7 @@ theorem l73_imageMod_alt {B : Subgroup G} {x : G} {L : Subgroup G} {y : G} {J : 
   have hk : Nat.card ↥ρ.ker ≤ 8 := Nat.le_of_dvd (by norm_num) hk8
   generalize hkdef : Nat.card ↥ρ.ker = k at hcardrel hk8 hk
   interval_cases k
-  all_goals try (norm_num at hk8)
+  all_goals norm_num at hk8
   ·
     have hbot : ρ.ker = ⊥ := Subgroup.card_eq_one.1 hkdef
     have hinj : Function.Injective ρ := (MonoidHom.ker_eq_bot_iff ρ).1 hbot
@@ -583,7 +583,8 @@ theorem layer_cent_three_cycle {Q : Type} [Group Q] [Finite Q] (e : Q ≃* ↥(a
       show e z ∈ Subgroup.centralizer ({e q} : Set ↥(alternatingGroup (Fin 8)))
       rw [Subgroup.mem_centralizer_singleton_iff]
       have := congrArg e hz'
-      simpa using this
+      rw [map_mul, map_mul] at this
+      exact this
   rw [hC] at h1
   have := AltDown.nontrivial_of_glaPComponent hp h1
   intro hbot

@@ -50,7 +50,7 @@ def rhoU : Kstab v0 →* LinearMap.GeneralLinearGroup (ZMod 2) U :=
         exact wAct_apply_inv k w)⟩)
     fun k k' => Units.ext (LinearMap.ext fun w => Subtype.ext (by
       change wAct v0 (k * k')⁻¹ w = wAct v0 k⁻¹ (wAct v0 k'⁻¹ w)
-      rw [mul_inv_rev, wAct_mul, Module.End.mul_apply]))
+      rw [mul_inv_rev, wAct_mul, mul_apply_eq_comp]))
 
 def restrictQ (k : Kstab v0) : Module.End (ZMod 2) (Wv v0 ⧸ U) :=
   U.mapQ U (wAct v0 k) fun w hw => hU k w hw
@@ -75,7 +75,7 @@ def rhoQ : Kstab v0 →* LinearMap.GeneralLinearGroup (ZMod 2) (Wv v0 ⧸ U) :=
       | H w =>
         change Submodule.Quotient.mk (wAct v0 (k * k')⁻¹ w) =
           Submodule.Quotient.mk (wAct v0 k⁻¹ (wAct v0 k'⁻¹ w))
-        rw [mul_inv_rev, wAct_mul, Module.End.mul_apply])
+        rw [mul_inv_rev, wAct_mul, mul_apply_eq_comp])
 
 end Invariant
 

@@ -54,7 +54,7 @@ theorem pow_sub_one_apply_eq_zero (g : Module.End K V) (F : ℕ → Submodule K 
     simp [hv]
   | succ i ih =>
     intro v hv
-    rw [pow_succ, Module.End.mul_apply]
+    rw [pow_succ, mul_apply_eq_comp]
     exact ih _ (htriv i v hv)
 
 theorem pow_two_pow_eq_one_of_trivial_graded [CharP K 2] (g : Module.End K V)
@@ -72,7 +72,7 @@ theorem pow_two_pow_eq_one_of_trivial_graded [CharP K 2] (g : Module.End K V)
       have h2 : ∀ w, ((g - 1) ^ N) w = 0 := fun w =>
         pow_sub_one_apply_eq_zero g F hF0 htriv N w (hN ▸ trivial)
       obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le hk
-      rw [hd, pow_add, Module.End.mul_apply, h2]
+      rw [hd, pow_add, mul_apply_eq_comp, h2]
       simp
     rw [hsub] at hzero
     exact sub_eq_zero.mp hzero

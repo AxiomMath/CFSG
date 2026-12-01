@@ -776,6 +776,7 @@ theorem uc22s2112r34q35_orderOf_dvd_three_of_shape_of_odd {X : Type} [Group X] [
       _ = (cP : X) * (p : X) := by rw [hcP]; group
   have hcC : x * zX * x⁻¹ ∈ C := by
     rw [Subgroup.mem_centralizer_singleton_iff]
+    show (x * zX * x⁻¹) * zX = zX * (x * zX * x⁻¹)
     simpa [cP] using
       (Subgroup.mem_center_iff.mp hcZ (⟨zX, zP.2⟩ : ↥(P : Subgroup X))).symm
   let c : ↥C := ⟨x * zX * x⁻¹, hcC⟩

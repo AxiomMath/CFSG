@@ -41,7 +41,7 @@ theorem center_quotient_center_eq_bot_of_isPerfect {D : Type*} [Group D]
           _ = x * a * x⁻¹ * a⁻¹ * (x * b * x⁻¹ * b⁻¹) := by
             rw [hb, mul_inv_cancel_right] }
   have hker : commutator D ⊔ Subgroup.center D ≤ f.ker := by
-    refine sup_le (Abelianization.commutator_subset_ker f) fun z hz => ?_
+    refine sup_le (Group.Abelianization.commutator_le_ker f) fun z hz => ?_
     rw [MonoidHom.mem_ker]
     ext
     change x * z * x⁻¹ * z⁻¹ = 1

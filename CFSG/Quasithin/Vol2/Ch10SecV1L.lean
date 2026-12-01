@@ -58,8 +58,8 @@ theorem conj_mem_gl [Finite A] [IsCyclic X] {Y : Subgroup (A ≃ₗ[ZMod 2] A)}
       apply M.conjHom_injective
       rw [M.conjHom_eq_scalarHom hx'c, map_mul, map_mul, M.conjHom_eq_scalarHom hc]
       refine LinearEquiv.ext fun z => ?_
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, scalarHom_apply, hc', scalarHom_apply,
-        ← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, scalarHom_apply, hc', scalarHom_apply,
+        ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
       rfl
     rw [e]
     exact hx'

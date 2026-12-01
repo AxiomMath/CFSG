@@ -585,6 +585,7 @@ theorem conj_eq_of_mem_H [Finite G] (hHS : H ≤ normalizer (S : Set G)) {h c : 
     rw [Subgroup.index_map_eq K C.surj hSK]
     exact hidx
   have htop : K.map C.φ = ⊤ := by
+    have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     have hcore := Subgroup.index_normalCore_dvd_factorial_index (K.map C.φ)
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (K.map C.φ).normalCore with h | h
     · rw [h, Subgroup.index_bot, card_alternatingGroup_five] at hcore

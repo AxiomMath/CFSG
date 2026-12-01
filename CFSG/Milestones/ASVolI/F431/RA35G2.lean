@@ -159,10 +159,10 @@ theorem burnsideF4r_G2_nonfused (hyp : HypF_4_31 .G2 f Gp M₁ M₂ β ε z) (hf
       rw [hφz]
       apply le_antisymm
       · rintro _ ⟨p, rfl⟩
-        rw [Subgroup.mem_centralizer_singleton_iff, ← hφz, ← map_mul, ← map_mul]
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hφz, ← map_mul, ← map_mul]
         congr 1
         apply Subtype.ext
-        exact (Subgroup.mem_centralizer_singleton_iff.mp (hcent p.2))
+        exact (Subgroup.mem_centralizer_singleton_iff.mp (hcent p.2)).eq
       · intro y hy
         have hyM := hyp.hb hy
         rw [burnsideF4d_MiOne_eq, subImg_self] at hyM

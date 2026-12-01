@@ -250,7 +250,7 @@ theorem normal_of_component_gen4 (hS : Gen4 S) {B : Subgroup S} (hBc : IsCompone
     have h1 : h⁻¹ * c * h = q8 (QuaternionGroup.a 2) := by
       rw [← hgc]
       simp [q8', MulAut.conj_apply]
-      try group
+      group
     have h2 : h⁻¹ * c * h = c := by
       have := Subgroup.mem_center_iff.1 hcc h⁻¹
       calc h⁻¹ * c * h = c * h⁻¹ * h := by rw [this]

@@ -69,6 +69,7 @@ theorem card_timg_inf_centralizer {T : Subgroup Mb} (hT : T ≤ M1) (hinj : Func
       refine ⟨mem_timg.mpr ⟨v, hvT, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
       have hvw : (v : Mb) * (w : Mb) = (w : Mb) * (v : Mb) :=
         Subgroup.mem_centralizer_singleton_iff.mp hvc
+      show b1 v * b1 w = b1 w * b1 v
       rw [← map_mul, ← map_mul]
       exact congrArg b1 (Subtype.ext hvw)
   rw [h1, Subgroup.card_map_of_injective hinj]

@@ -168,7 +168,7 @@ theorem core_A (hc : SmithOrthCfg M Q Z B) (C : OrthCtx M Q Z B) (hs : Sit M Q Z
           simp only [OrthCaseI.orthTensor_one_apply]
           have h1 := LinearEquiv.congr_fun hcm p.1
           have h2 := LinearEquiv.congr_fun hcm p.2
-          simp only [LinearEquiv.mul_apply] at h1 h2
+          simp only [mul_apply_eq_comp] at h1 h2
           rw [h1, h2]) p hp
       simpa [OrthCaseI.orthTensor_one_apply] using this)
   intro r hr

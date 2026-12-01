@@ -24,10 +24,12 @@ theorem two_pow_mul_odd_eq {k m s : ℕ} (hs : ¬ 2 ∣ s) (h : 2 ^ k * s = 2 ^ 
     k = m ∧ s = 9 := by
   have hk : k = m := by
     have h1 := congrArg (padicValNat 2) h
-    rw [padicValNat.mul (by positivity) (by rintro rfl; simp at hs),
-      padicValNat.mul (by positivity) (by norm_num), padicValNat.prime_pow,
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hs,
-      padicValNat.eq_zero_of_not_dvd (by norm_num)] at h1
+    simp only [Nat.padicValNat_def] at h1
+    rw [Nat.multiplicity_mul (a := 2 ^ k) (b := s) (by positivity) (by rintro rfl; simp at hs),
+      Nat.multiplicity_mul (a := 2 ^ m) (b := 9) (by positivity) (by norm_num),
+      Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd hs,
+      multiplicity_eq_zero_of_not_dvd (by norm_num)] at h1
     simpa using h1
   subst hk
   refine ⟨rfl, ?_⟩

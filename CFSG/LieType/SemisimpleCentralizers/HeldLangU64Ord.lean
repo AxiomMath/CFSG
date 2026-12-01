@@ -44,6 +44,7 @@ theorem odd_card_subgroupOf_scalars {K : Type} [Field K] [Finite K] {q d : ℕ} 
 theorem padicValNat_card_statedSU {K : Type} [Field K] [Finite K] {a d : ℕ} (ha : 1 ≤ a) (hd : 1 ≤ d)
     (hK : Nat.card K = (2 ^ a) ^ 2) :
     padicValNat 2 (Nat.card (StatedSU d (2 ^ a) K)) = a * (d * (d - 1) / 2) := by
+  rw [Nat.padicValNat_def]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hdata : UnitaryFieldData 2 a K := ⟨Nat.prime_two, ha, by rw [hK, ← pow_mul, Nat.mul_comm]⟩
   have h := card_statedSU_int hdata hd
@@ -76,7 +77,7 @@ theorem padicValNat_card_statedSU {K : Type} [Field K] [Finite K] {a d : ℕ} (h
   obtain ⟨m, hm⟩ : ∃ m : ℕ, (m : ℤ) = P := ⟨P.toNat, Int.toNat_of_nonneg hPpos.le⟩
   have hmodd : Odd m := by
     have : Odd (m : ℤ) := hm ▸ hPodd
-    exact (Int.odd_coe_nat m).1 this
+    exact (Int.odd_natCast m).1 this
   have hcard : Nat.card (StatedSU d (2 ^ a) K) = (2 ^ a) ^ N * m := by
     have : (Nat.card (StatedSU d (2 ^ a) K) : ℤ) = (((2 ^ a) ^ N * m : ℕ) : ℤ) := by
       rw [h, ← hm]
@@ -86,14 +87,15 @@ theorem padicValNat_card_statedSU {K : Type} [Field K] [Finite K] {a d : ℕ} (h
   have hm0 : m ≠ 0 := by
     rintro rfl
     simp at hmodd
-  have hv : padicValNat 2 m = 0 :=
-    padicValNat.eq_zero_of_not_dvd (by simpa [even_iff_two_dvd] using hmodd.not_two_dvd_nat)
-  rw [hcard, padicValNat.mul (pow_ne_zero _ (pow_ne_zero _ (by norm_num))) hm0, ← pow_mul,
-    padicValNat.prime_pow, hv, add_zero]
+  have hv : multiplicity 2 m = 0 :=
+    multiplicity_eq_zero_of_not_dvd (by simpa [even_iff_two_dvd] using hmodd.not_two_dvd_nat)
+  rw [hcard, Nat.multiplicity_mul (pow_ne_zero _ (pow_ne_zero _ (by norm_num))) hm0, ← pow_mul,
+    Nat.multiplicity_prime_pow, hv, add_zero]
 
 theorem padicValNat_card_psu {K : Type} [Field K] [Finite K] {a d : ℕ} (ha : 1 ≤ a) (hd : 1 ≤ d)
     (hK : Nat.card K = (2 ^ a) ^ 2) :
     padicValNat 2 (Nat.card (StatedProj (StatedSU d (2 ^ a) K))) = a * (d * (d - 1) / 2) := by
+  rw [Nat.padicValNat_def]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup
     ((StatedScalars (Fin d) K).subgroupOf (StatedSU d (2 ^ a) K))
@@ -101,10 +103,11 @@ theorem padicValNat_card_psu {K : Type} [Field K] [Finite K] {a d : ℕ} (ha : 1
     (Even.pow_of_ne_zero (by norm_num) (by omega)) (pow_ne_zero _ (by norm_num)) (StatedSU d (2 ^ a) K)
   have hpos1 : 0 < Nat.card (StatedProj (StatedSU d (2 ^ a) K)) := Nat.card_pos
   have hpos2 : 0 < Nat.card ((StatedScalars (Fin d) K).subgroupOf (StatedSU d (2 ^ a) K)) := Nat.card_pos
-  have hv : padicValNat 2 (Nat.card ((StatedScalars (Fin d) K).subgroupOf (StatedSU d (2 ^ a) K))) = 0 :=
-    padicValNat.eq_zero_of_not_dvd (by simpa [even_iff_two_dvd] using hodd.not_two_dvd_nat)
+  have hv : multiplicity 2 (Nat.card ((StatedScalars (Fin d) K).subgroupOf (StatedSU d (2 ^ a) K))) = 0 :=
+    multiplicity_eq_zero_of_not_dvd (by simpa [even_iff_two_dvd] using hodd.not_two_dvd_nat)
   have := padicValNat_card_statedSU ha hd hK
-  rw [h1, padicValNat.mul hpos1.ne' hpos2.ne', hv, add_zero] at this
+  rw [Nat.padicValNat_def] at this
+  rw [h1, Nat.multiplicity_mul hpos1.ne' hpos2.ne', hv, add_zero] at this
   exact this
 
 theorem eq_of_mul_eq_twenty {a d : ℕ} (hd : 5 ≤ d) (ha : 1 ≤ a) (h : a * (d * (d - 1) / 2) = 20) :

@@ -81,28 +81,28 @@ theorem exists_isWreathTransposition_of_mulEquiv_l2Wreath [Finite X] {E : Set X}
   exact this.symm
 
 theorem derivedSeries_one_ne_two_of_mulEquiv_l2Wreath {f m : ℕ} (hm : m = 3 ∨ m = 4)
-    (e : X ≃* L2Wreath f m) : derivedSeries X 1 ≠ derivedSeries X 2 := by
+    (e : X ≃* L2Wreath f m) : Subgroup.derivedSeries X 1 ≠ Subgroup.derivedSeries X 2 := by
   intro h
   have hπs : Function.Surjective
       ((SemidirectProduct.rightHom : L2Wreath f m →* Equiv.Perm (Fin m)).comp e.toMonoidHom) :=
     SemidirectProduct.rightHom_surjective.comp e.surjective
-  have h12 : derivedSeries (Equiv.Perm (Fin m)) 1 = derivedSeries (Equiv.Perm (Fin m)) 2 := by
-    rw [← map_derivedSeries_eq hπs 1, ← map_derivedSeries_eq hπs 2, h]
+  have h12 : Subgroup.derivedSeries (Equiv.Perm (Fin m)) 1 = Subgroup.derivedSeries (Equiv.Perm (Fin m)) 2 := by
+    rw [← Subgroup.map_derivedSeries_eq hπs 1, ← Subgroup.map_derivedSeries_eq hπs 2, h]
   have hsolv : Group.IsSolvable (Equiv.Perm (Fin m)) :=
     Equiv.Perm.isSolvable (by simp; omega)
-  have hstab : ∀ n, derivedSeries (Equiv.Perm (Fin m)) (n + 1) =
-      derivedSeries (Equiv.Perm (Fin m)) 1 := by
+  have hstab : ∀ n, Subgroup.derivedSeries (Equiv.Perm (Fin m)) (n + 1) =
+      Subgroup.derivedSeries (Equiv.Perm (Fin m)) 1 := by
     intro n
     induction n with
     | zero => rfl
-    | succ n ih => rw [derivedSeries_succ, ih, ← derivedSeries_succ]; exact h12.symm
+    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, ← Subgroup.derivedSeries_succ]; exact h12.symm
   obtain ⟨n, hn⟩ := hsolv.solvable
-  have hbot : derivedSeries (Equiv.Perm (Fin m)) 1 = ⊥ := by
+  have hbot : Subgroup.derivedSeries (Equiv.Perm (Fin m)) 1 = ⊥ := by
     rw [← hstab n]
-    exact le_bot_iff.mp ((derivedSeries_antitone _ (Nat.le_succ n)).trans hn.le)
+    exact le_bot_iff.mp ((Subgroup.derivedSeries_antitone _ (Nat.le_succ n)).trans hn.le)
   have hcomm : ∀ a b : Equiv.Perm (Fin m), a * b = b * a := by
     intro a b
-    have h1 : ⁅a, b⁆ ∈ derivedSeries (Equiv.Perm (Fin m)) 1 :=
+    have h1 : ⁅a, b⁆ ∈ Subgroup.derivedSeries (Equiv.Perm (Fin m)) 1 :=
       Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
     rw [hbot, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
     exact h1

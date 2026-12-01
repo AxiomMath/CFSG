@@ -337,7 +337,7 @@ theorem normalizer_support_card_of_commuting_involution
     ⟨qPerm,
       Subgroup.mem_centralizer_singleton_iff.mpr
         (by
-          simpa only [g, qPerm] using hcomm.eq)⟩
+          simpa only [g, qPerm] using hcomm)⟩
   let τ :=
     Equiv.Perm.OnCycleFactors.toPermHom g qC
   let u : Equiv.Perm (Function.fixedPoints g) :=

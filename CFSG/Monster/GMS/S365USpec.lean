@@ -47,18 +47,18 @@ theorem exists_fixed_type4
     rw [hXdef, this]
     decide
   have hinv : ∀ (g : Co1), g * g = 1 → ∀ x, co1Act g (co1Act g x) = x := fun g hg x => by
-    calc co1Act g (co1Act g x) = (co1Act g * co1Act g) x := (Module.End.mul_apply _ _ _).symm
+    calc co1Act g (co1Act g x) = (co1Act g * co1Act g) x := (mul_apply_eq_comp _ _ _).symm
       _ = co1Act (g * g) x := by rw [map_mul]
-      _ = x := by rw [hg, map_one, Module.End.one_apply]
+      _ = x := by rw [hg, map_one, one_apply_eq_self]
   have hmemX : ∀ (g : Co1) x, x ∈ X → co1Act g x ∈ X := fun g x hx =>
     (hXmem _).2 (Leech.co1Act_mem_co1Orbit ((hXmem x).1 hx) g)
   have h1 := odd_card_fixed X (co1Act r) (hmemX r) (hinv r hr) hXcard
   set X₁ := X.filter fun x => co1Act r x = x with hX₁
   have hcomm : ∀ x, co1Act s (co1Act r x) = co1Act r (co1Act s x) := fun x => by
-    calc co1Act s (co1Act r x) = (co1Act s * co1Act r) x := (Module.End.mul_apply _ _ _).symm
+    calc co1Act s (co1Act r x) = (co1Act s * co1Act r) x := (mul_apply_eq_comp _ _ _).symm
       _ = co1Act (s * r) x := by rw [map_mul]
       _ = co1Act (r * s) x := by rw [hrs]
-      _ = co1Act r (co1Act s x) := by rw [map_mul, Module.End.mul_apply]
+      _ = co1Act r (co1Act s x) := by rw [map_mul, mul_apply_eq_comp]
   have hX₁s : ∀ x ∈ X₁, co1Act s x ∈ X₁ := by
     intro x hx
     obtain ⟨hxX, hxr⟩ := Finset.mem_filter.1 hx
@@ -82,10 +82,10 @@ theorem UP.conj {a b : Co1} (g : Co1) (h : UP a b) : UP (g * a * g⁻¹) (g * b 
   have key : ∀ (c : Co1) (p : Fin 24 → ZMod 2),
       co1Act (g * c * g⁻¹) (co1Act g p) = co1Act g (co1Act c p) := fun c p => by
     calc co1Act (g * c * g⁻¹) (co1Act g p) = (co1Act (g * c * g⁻¹) * co1Act g) p :=
-          (Module.End.mul_apply _ _ _).symm
+          (mul_apply_eq_comp _ _ _).symm
       _ = co1Act (g * c * g⁻¹ * g) p := by rw [← map_mul]
       _ = co1Act (g * c) p := by rw [show g * c * g⁻¹ * g = g * c by group]
-      _ = co1Act g (co1Act c p) := by rw [map_mul, Module.End.mul_apply]
+      _ = co1Act g (co1Act c p) := by rw [map_mul, mul_apply_eq_comp]
   have hprod : g * a * g⁻¹ * (g * b * g⁻¹) = g * (a * b) * g⁻¹ := by group
   refine ⟨co1Act g v, Leech.co1Act_mem_co1Orbit hv g, ⟨co1Act g p₁, ?_⟩, ⟨co1Act g p₂, ?_⟩,
     ⟨co1Act g p₃, ?_⟩⟩
@@ -138,9 +138,9 @@ theorem co1FourU :
     refine MulAction.mem_stabilizer_iff.2 ?_
     show co1Act (y⁻¹ * u * y) omega0 = omega0
     have h1 : co1Act (y⁻¹ * u * y) omega0 = co1Act y⁻¹ (co1Act u (co1Act y omega0)) := by
-      simp only [map_mul, Module.End.mul_apply]
+      simp only [map_mul, mul_apply_eq_comp]
     rw [h1, hy, hu, ← hy]
-    simp only [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    simp only [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have hconj : ∀ u : Co1, IsCo1TwoA u → IsConj rho3 (y⁻¹ * u * y) := by
     intro u hu
     have h1 : IsConj rho3 u :=

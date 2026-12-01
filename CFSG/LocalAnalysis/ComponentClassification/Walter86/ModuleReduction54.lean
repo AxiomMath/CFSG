@@ -93,7 +93,7 @@ theorem exists_irreducible_chiefFactor_of_commutator_ne_bot {U Y : Subgroup X} [
       map_one' := LinearMap.ext fun v => Additive.toMul.injective (by
         rw [hf, map_one]; rfl)
       map_mul' := fun g h => LinearMap.ext fun v => Additive.toMul.injective (by
-        rw [hf, Module.End.mul_apply, hf, hf, map_mul]; rfl) }
+        rw [hf, mul_apply_eq_comp, hf, hf, map_mul]; rfl) }
   have hρ : ∀ (g : X) (v : Additive W), ρ g v = Additive.ofMul (θ g (Additive.toMul v)) :=
     fun _ _ => rfl
   have hθ : ∀ (g : X) (w : W), ((θ g w : W) : X ⧸ R) = π g * w * (π g)⁻¹ := fun _ _ => rfl

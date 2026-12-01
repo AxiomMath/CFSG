@@ -78,10 +78,10 @@ theorem wedgeRep_wordSL' {l : List ℕ} (hl : ∀ t ∈ l, t < 25) (c : ℕ)
   induction l with
   | nil =>
     change wedgeRep 1 (decodeV c) = decodeV c
-    rw [map_one, Module.End.one_apply]
+    rw [map_one, one_apply_eq_self]
   | cons t l ih =>
     have h1 : wordSL' (t :: l) = trSL' t * wordSL' l := by simp [wordSL']
-    rw [h1, map_mul, Module.End.mul_apply, ih (fun s hs => hl s (List.mem_cons_of_mem _ hs)),
+    rw [h1, map_mul, mul_apply_eq_comp, ih (fun s hs => hl s (List.mem_cons_of_mem _ hs)),
       wedgeRep_trSL' (hl t List.mem_cons_self)]
     rfl
 
@@ -131,8 +131,8 @@ theorem exists_wedgeRep_eq {w w' : Fin 10 → ZMod 2} (hw : w ≠ 0)
     calc wedgeRep g⁻¹ w = wedgeRep g⁻¹ (wedgeRep g (decodeV (l52BaseC (clsV w)))) := by
           rw [hg]
       _ = decodeV (l52BaseC (clsV w)) := by
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
-  exact ⟨g' * g⁻¹, by rw [map_mul, Module.End.mul_apply, key, h, hg']⟩
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
+  exact ⟨g' * g⁻¹, by rw [map_mul, mul_apply_eq_comp, key, h, hg']⟩
 
 theorem ncard_clsV (b : Bool) :
     ({w | w ≠ 0 ∧ clsV w = b} : Set (Fin 10 → ZMod 2)).ncard = if b then 155 else 868 := by

@@ -36,10 +36,10 @@ theorem card_centralizer_equiv {X Γ : Type} [Group X] [Group Γ] (e : X ≃* Γ
     constructor
     · intro h
       have := congrArg e h
-      simpa using this
+      simpa [commute_iff_eq] using this
     · intro h
       apply e.injective
-      simpa using h
+      simpa [commute_iff_eq] using h
   rw [← h, Subgroup.card_map_of_injective e.injective]
 
 theorem comm_of_isSylowTwoOf_of_mulEquiv {X Γ : Type} [Group X] [Finite X] [Group Γ]

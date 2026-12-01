@@ -122,7 +122,7 @@ theorem mem_centralizer_of_quotientCenterConjHom_eq_one {X : Subgroup G} (hX : �
   have hmem : (⟨g, hg⟩ : X) ∈ commutator X := by
     rw [Group.IsPerfect.commutator_eq_top]
     exact mem_top _
-  have h1 : φ ⟨g, hg⟩ = 1 := Abelianization.commutator_subset_ker φ hmem
+  have h1 : φ ⟨g, hg⟩ = 1 := Group.Abelianization.commutator_le_ker φ hmem
   have h2 : X.normalizerMonoidHom x ⟨g, hg⟩ = ⟨g, hg⟩ := by
     have : X.normalizerMonoidHom x ⟨g, hg⟩ * (⟨g, hg⟩ : X)⁻¹ = 1 := congrArg Subtype.val h1
     exact mul_inv_eq_one.1 this

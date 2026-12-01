@@ -49,12 +49,11 @@ theorem map_centralizer_singleton {T : Type} [Group T] (e : S ≃* T) (x : S) :
   constructor
   · rintro ⟨z, hz, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hz
-    simpa using congrArg e hz
+    simpa using hz.map e
   · intro hy
     refine ⟨e.symm y, ?_, by simp⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    apply e.injective
-    simpa using hy
+    simpa using hy.map e.symm
 
 theorem Excl295At.of_equiv {T : Type} [Group T] [Finite T] (e : S ≃* T) {x : S}
     (h : Excl295At (e x)) : Excl295At x := by

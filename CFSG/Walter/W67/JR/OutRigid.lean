@@ -39,7 +39,7 @@ theorem mem_K_of_apply_J
   have hβH : ∀ y ∈ H, β y ∈ H := by
     intro y hy
     rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    rw [← hβ, ← map_mul, ← map_mul, hy]
+    simpa only [hβ] using hy.map β
   set M := h.K.map β.toMonoidHom with hM
   have hMH : M ≤ H := by
     rintro _ ⟨y, hy, rfl⟩

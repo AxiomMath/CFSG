@@ -41,7 +41,8 @@ theorem flagAt_pCoreOf_le {U X ι F : Type} [Group U] [Group X] [Finite X] [Fint
     intro m hm
     rw [Subgroup.mem_comap]
     rw [Subgroup.mem_centralizer_singleton_iff] at hm ⊢
-    rw [← hr'eq, ← map_mul, ← map_mul, hm]
+    rw [← hr'eq]
+    exact hm.map φ
   have hcore_le : pCoreOf 2 M ≤ Subgroup.centralizer ({r'} : Set U) := by
     intro s hs
     have hsM : s ∈ M := GGRootNorm.pCoreOf_le M hs

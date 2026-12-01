@@ -377,9 +377,8 @@ theorem symplecticPoints_surjective (h2 : (2 : K) = 0) (hsq : ∀ c : K, ∃ u :
     rw [MulEquiv.coe_toMonoidHom, gl_ext_iff, coe_symplecticPoints_rootSubgroupPoints n h2
       (bmB_zeta_an _) rfl (rootIntMatrix_inr_last n), Frame.sympMat_rootUnit_zeta_an,
       coe_mulEquivGLSymplectic_negativeLong, hu, hneg]
-  have htop : H = ⊤ := TauCeti.GLSymplecticFin.eq_top_of_root_subgroups H fun root c =>
-    TauCeti.GLSymplecticFin.RootSubgroupIndex.hom_apply_mem_of_adjacent_of_long H (Fin.last n)
-      hadj hpos hneg' root c
+  have htop : H = ⊤ :=
+    TauCeti.GLSymplecticFin.eq_top_of_adjacent_of_long H (Fin.last n) hadj hpos hneg'
   intro y
   have hy : e.symm y ∈ H := htop ▸ Subgroup.mem_top _
   obtain ⟨g, hg⟩ := hy

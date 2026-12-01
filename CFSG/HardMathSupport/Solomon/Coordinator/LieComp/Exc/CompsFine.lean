@@ -90,9 +90,9 @@ theorem le_perfectResidual_of_perfect {C : Type} [Group C] {P : Subgroup C} (hP 
   induction n with
   | zero => exact le_top
   | succ n ih =>
-    rw [derivedSeries_succ]
+    rw [Subgroup.derivedSeries_succ]
     calc P = ⁅P, P⁆ := hP.symm
-      _ ≤ ⁅derivedSeries C n, derivedSeries C n⁆ := Subgroup.commutator_mono ih ih
+      _ ≤ ⁅Subgroup.derivedSeries C n, Subgroup.derivedSeries C n⁆ := Subgroup.commutator_mono ih ih
 
 theorem compsWith_of_perfectResidual {P : (X : Type) → [Group X] → Prop} {C : Type} [Group C]
     [Finite C] (hq : CFSG.IsQuasisimple ↥(CFSG.perfectResidual C))

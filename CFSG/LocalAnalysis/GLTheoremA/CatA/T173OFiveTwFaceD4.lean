@@ -277,7 +277,7 @@ private theorem d4Witness_centralizes_parabolicLevi {F : Type} [Field F] (ω : F
   · intro t ht
     rw [Subgroup.mem_centralizer_singleton_iff]
     obtain ⟨b', rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup ht
-    rw [d4Witness, ← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
+    rw [commute_iff_eq, d4Witness, ← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
   · rw [subsystemGroup_eq_rootSpan]
     refine rootSpan_le_centralizer (a := d4TorusParam ω) ?_
     intro α hα

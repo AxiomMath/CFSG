@@ -98,7 +98,7 @@ theorem index_commutator (h : ElevenTwoHyp hC) : (commutator G).index = 2 := by
         rw [Nat.card_coe_set_eq]
         exact ElevenTwoFrame.ncard_inter h hF
       have hpv : padicValNat 2 (4 : ℕ) = 2 := by
-        rw [show (4 : ℕ) = 2 ^ 2 by norm_num, padicValNat.prime_pow]
+        rw [show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
       have h := card_modEq_two_part_width hC.setup.isClass hC.setup.oddT S
       rw [hwidth, hpv] at h
       norm_num at h

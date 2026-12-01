@@ -99,7 +99,7 @@ theorem gen_props (hD : Width.Z4Data z 2 Z A) (hz : orderOf z = 2) (hF2 : IsPGro
 
 theorem exists_gen (hD : Width.Z4Data z 2 Z A) (hz : orderOf z = 2) (hF2 : IsPGroup 2 (Fz z))
     {v : G} (h : IsConj z v) : ∃ y : G, ZF v = zpowers y := by
-  obtain ⟨y, hy⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top _).mp
+  obtain ⟨y, hy⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq _).mp
     (ZF_props hD hz hF2 h).1
   exact ⟨y, hy.symm⟩
 

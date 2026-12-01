@@ -96,7 +96,7 @@ theorem card_fix_le_of_uuH [Fintype F] (ha : 1 ≤ a) (hF : Fintype.card F = 2 ^
       · rw [map_div₀, div_eq_div_iff hσs₀ hs₀0]
         linear_combination -(hind s.1 s.2 s₀ hs₀)
       · have e : s.1 / s₀ = s'.1 / s₀ := congrArg Subtype.val h
-        exact Subtype.ext ((div_left_inj' hs₀0).mp e)
+        exact Subtype.ext ((div_left_inj₀ hs₀0).mp e)
     have hC : Nat.card (fixV B) ≤ (2 ^ a) ^ 2 := by
       rw [← hK, sq, ← Nat.card_prod]
       have hmem : ∀ v ∈ fixV B, sig a (s₀ * sig a (hm v 0 1)) = s₀ * sig a (hm v 0 1) := by

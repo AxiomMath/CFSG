@@ -60,7 +60,7 @@ theorem eq_Lz_of_card_autThetaQuot_eq_nine
     rw [IsPGroup.iff_card]
     exact ⟨n, (Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv).trans hn⟩
   have hQsolv : Group.IsSolvable ↥((L ⊓ CFSG.Open.pCoreOf 2 c.L).subgroupOf L) :=
-    @IsNilpotent.to_isSolvable _ _ hQ2'.isNilpotent
+    @Group.IsNilpotent.to_isSolvable _ _ hQ2'.isNilpotent
   have hQ3 : ¬ 3 ∣ Nat.card ↥((L ⊓ CFSG.Open.pCoreOf 2 c.L).subgroupOf L) := by
     obtain ⟨n, hn⟩ := hQ2'.exists_card_eq
     intro h
@@ -224,7 +224,7 @@ theorem aschbacherSolvableCore_Lz
       exact ⟨n, (Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv).trans hn⟩
     have hsolv : Group.IsSolvable
         ↥(((Lz c x) ⊓ CFSG.Open.pCoreOf 2 c.L).subgroupOf (Lz c x)) :=
-      @IsNilpotent.to_isSolvable _ _ h2.isNilpotent
+      @Group.IsNilpotent.to_isSolvable _ _ h2.isNilpotent
     have h3 : ¬ 3 ∣ Nat.card
         ↥(((Lz c x) ⊓ CFSG.Open.pCoreOf 2 c.L).subgroupOf (Lz c x)) := by
       obtain ⟨n, hn⟩ := h2.exists_card_eq

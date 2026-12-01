@@ -59,24 +59,24 @@ theorem orbitVec_mem {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits) (j : 
   exact h
 
 theorem orbitVec_zero {O : Set (Fin τ.rank → ℤ)} : D.orbitVec O 0 = orbitRoot O :=
-  thetaPowVec_eq (by rw [pow_zero, Module.End.one_apply])
+  thetaPowVec_eq (by rw [pow_zero, one_apply_eq_self])
 
 theorem theta_orbitVec {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits) (j : ℕ) :
     D.θ (toReal (D.orbitVec O j)) = toReal (D.orbitVec O (j + 1)) := by
-  rw [D.toReal_orbitVec hO, D.toReal_orbitVec hO, pow_succ', Module.End.mul_apply]
+  rw [D.toReal_orbitVec hO, D.toReal_orbitVec hO, pow_succ', mul_apply_eq_comp]
 
 theorem toReal_orbitRoot_mem_periodicPts {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits) :
     toReal (orbitRoot O) ∈ Function.periodicPts D.θ := by
   obtain ⟨n, hn, hper⟩ := D.exists_pow_eq_on_kernelRoots
   refine Function.mem_periodicPts.2 ⟨n, hn, ?_⟩
   have h := hper _ (D.orbitRoot_mem_kernelRoots hO)
-  rw [Module.End.pow_apply] at h
+  rw [pow_apply_eq_iterate] at h
   exact h
 
 theorem orbitVec_eq_iff {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits) {i j : ℕ} :
     D.orbitVec O i = D.orbitVec O j ↔
       D.θ^[i] (toReal (orbitRoot O)) = D.θ^[j] (toReal (orbitRoot O)) := by
-  rw [← Module.End.pow_apply, ← Module.End.pow_apply, ← D.toReal_orbitVec hO,
+  rw [← pow_apply_eq_iterate, ← pow_apply_eq_iterate, ← D.toReal_orbitVec hO,
     ← D.toReal_orbitVec hO]
   exact ⟨fun h => by rw [h], fun h => toReal_injective h⟩
 
@@ -99,8 +99,8 @@ theorem orbitCard_eq_minimalPeriod {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D
       refine ⟨m % P, Finset.mem_coe.2 (Finset.mem_range.2 (Nat.mod_lt _
         (Function.minimalPeriod_pos_of_mem_periodicPts
           (D.toReal_orbitRoot_mem_periodicPts hO)))), toReal_injective ?_⟩
-      rw [D.toReal_orbitVec hO, Module.End.pow_apply, Function.iterate_mod_minimalPeriod_eq,
-        ← Module.End.pow_apply, hm]
+      rw [D.toReal_orbitVec hO, pow_apply_eq_iterate, Function.iterate_mod_minimalPeriod_eq,
+        ← pow_apply_eq_iterate, hm]
     · rintro ⟨j, -, rfl⟩
       exact D.orbitVec_mem hO j
   rw [orbitCard, hOeq, Set.ncard_coe_finset, Finset.card_image_of_injOn hinj, Finset.card_range]
@@ -125,8 +125,8 @@ theorem exists_orbitVec_eq {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits)
     (D.toReal_orbitRoot_mem_periodicPts hO)
   refine ⟨m % orbitCard O, by rw [D.orbitCard_eq_minimalPeriod hO]; exact Nat.mod_lt _ hpos,
     toReal_injective ?_⟩
-  rw [D.toReal_orbitVec hO, Module.End.pow_apply, D.orbitCard_eq_minimalPeriod hO,
-    Function.iterate_mod_minimalPeriod_eq, ← Module.End.pow_apply, hm]
+  rw [D.toReal_orbitVec hO, pow_apply_eq_iterate, D.orbitCard_eq_minimalPeriod hO,
+    Function.iterate_mod_minimalPeriod_eq, ← pow_apply_eq_iterate, hm]
 
 theorem orbitVec_mem_unionSimpleRoots {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits) (j : ℕ) :
     D.orbitVec O j ∈ unionSimpleRoots D.χ Set.univ :=
@@ -244,7 +244,7 @@ theorem map_frobenius_map_frobenius (j : ℕ) (B : SL2 k) :
         (Matrix.SpecialLinearGroup.map (iterateFrobenius k p₀ (D.e * j)) B) =
       Matrix.SpecialLinearGroup.map (iterateFrobenius k p₀ (D.e * (j + 1))) B := by
   ext i i'
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe]
   rw [mul_add, mul_one, add_comm, iterateFrobenius_add]
   rfl
 
@@ -263,14 +263,13 @@ theorem map_frobenius_orbitCard (O : Set (Fin τ.rank → ℤ)) (A : SL2 (D.orbi
         (Matrix.SpecialLinearGroup.map (D.orbitField O).subtype A) =
       Matrix.SpecialLinearGroup.map (D.orbitField O).subtype A := by
   ext i i'
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
-    iterateFrobenius_def]
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe]
   exact mem_frobeniusFixedField.1 ((A : Matrix (Fin 2) (Fin 2) (D.orbitField O)) i i').2
 
 theorem map_frobenius_zero (B : SL2 k) :
     Matrix.SpecialLinearGroup.map (iterateFrobenius k p₀ (D.e * 0)) B = B := by
   ext i i'
-  simp [Matrix.SpecialLinearGroup.map_apply_coe]
+  simp
 
 theorem orbitFactor_orbitCard {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits)
     (A : SL2 (D.orbitField O)) : D.orbitFactor O (orbitCard O) A = D.orbitFactor O 0 A := by
@@ -336,8 +335,7 @@ theorem map_subtype_injective (O : Set (Fin τ.rank → ℤ)) :
   intro A A' h
   ext i j
   have := congrArg (fun M : SL2 k => (M : Matrix (Fin 2) (Fin 2) k) i j) h
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-    Matrix.map_apply] at this
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe] at this
   exact this
 
 theorem eq_one_or_neg_one_of_orbitMap_eq_one {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits)

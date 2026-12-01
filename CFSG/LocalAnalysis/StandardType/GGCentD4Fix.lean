@@ -253,8 +253,7 @@ private noncomputable def d4f_restrict_fixed_equiv
       have hxM : x.1 ∈ M := (Subgroup.mem_subgroupOf).1 hx
       have hxR : x.1 ∈ R := (Subgroup.mem_inf.1 hxM).1
       have hxC : x.1 ∈ Subgroup.centralizer ({n} : Set X) := (Subgroup.mem_inf.1 hxM).2
-      have hxn : x.1 * n = n * x.1 := by
-        simpa using (Subgroup.mem_centralizer_singleton_iff.1 hxC)
+      have hxn : x.1 * n = n * x.1 := (Subgroup.mem_centralizer_singleton_iff.1 hxC).eq
       have hconj : n * x.1 * n⁻¹ = x.1 := by
         rw [← hxn]
         group

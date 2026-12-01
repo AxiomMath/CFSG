@@ -135,11 +135,11 @@ theorem centralizerResidual_sup_eq_range [Finite G] (K : Subgroup G) {t : G} (ht
     obtain ⟨n, hn, hn1⟩ := (perfect_residual_characterization (G := ↥C)).1
     intro x hx
     obtain ⟨y, hy, rfl⟩ := hx
-    have hy1 : y ∈ derivedSeries ↥C 1 := by
+    have hy1 : y ∈ Subgroup.derivedSeries ↥C 1 := by
       rw [hn] at hy
-      have := derivedSeries_antitone ↥C (show 1 ≤ n + 1 by omega)
+      have := Subgroup.derivedSeries_antitone ↥C (show 1 ≤ n + 1 by omega)
       exact this (hn1 ▸ hy)
-    rw [derivedSeries_one, _root_.commutator_def] at hy1
+    rw [Subgroup.derivedSeries_one, _root_.commutator_def] at hy1
     have hmap : (⁅(⊤ : Subgroup ↥C), (⊤ : Subgroup ↥C)⁆ : Subgroup ↥C).map C.subtype ≤
         ⁅C, C⁆ := by
       rw [map_commutator, ← MonoidHom.range_eq_map, range_subtype]

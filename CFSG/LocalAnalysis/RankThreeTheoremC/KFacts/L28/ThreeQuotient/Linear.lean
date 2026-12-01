@@ -143,7 +143,9 @@ theorem false_of_linearOrUnitary (K : Subgroup X) [K.Normal]
   ·
     have hn0 : n ≠ 0 := by
       rintro rfl
-      have : Subsingleton (StatedProj (StatedSL 0 F)) := inferInstance
+      have : Subsingleton (StatedProj (StatedSL 0 F)) :=
+        Quotient.instSubsingletonQuotient
+          (QuotientGroup.leftRel ((StatedScalars (Fin 0) F).subgroupOf (StatedSL 0 F)))
       exact od_false_of_zero_dim hnab e
     by_cases hn3 : n = 3
     · subst hn3
@@ -166,7 +168,9 @@ theorem false_of_linearOrUnitary (K : Subgroup X) [K.Normal]
   ·
     have hn0 : n ≠ 0 := by
       rintro rfl
-      have : Subsingleton (StatedProj (StatedSU 0 q F)) := inferInstance
+      have : Subsingleton (StatedProj (StatedSU 0 q F)) :=
+        Quotient.instSubsingletonQuotient
+          (QuotientGroup.leftRel ((StatedScalars (Fin 0) F).subgroupOf (StatedSU 0 q F)))
       exact od_false_of_zero_dim hnab e
     obtain ⟨r, m, hr, hchar, -, hFr⟩ := CFSG.LocalAnalysis.RankFourTheoremC.exists_char_pow_card F
     have : Fact r.Prime := ⟨hr⟩

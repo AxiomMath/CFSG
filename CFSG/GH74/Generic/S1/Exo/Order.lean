@@ -203,13 +203,13 @@ theorem exotic_cmp (hExact : S1LiftExactProp)
         have := (Commute.mul_left hgc hac).mul_left hgc.inv_left
         show (MulAut.conj g).toMonoidHom a ∈ centralizer ({x} : Set G)
         rw [mem_centralizer_singleton_iff]
-        simpa [MulAut.conj_apply] using this.eq
+        simpa [MulAut.conj_apply] using this
       · have hat : Commute a t := mem_centralizer_singleton_iff.1 h1.2
         have hgt : Commute g t := mem_centralizer_singleton_iff.1 hg.2
         have := (Commute.mul_left hgt hat).mul_left hgt.inv_left
         show (MulAut.conj g).toMonoidHom a ∈ centralizer ({t} : Set G)
         rw [mem_centralizer_singleton_iff]
-        simpa [MulAut.conj_apply] using this.eq
+        simpa [MulAut.conj_apply] using this
     have : g * u' * g⁻¹ ∈ A := ⟨u', hu', by simp [MulAut.conj_apply]⟩
     exact hperfV A hAV hAperf this
   have hcomp : GLS.IsPCompIn 2 V Ωh := isPCompIn_of_normal_block hΩV hnorm hΩquasi

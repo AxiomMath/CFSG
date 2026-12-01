@@ -26,7 +26,7 @@ private theorem twE6Two_map_centralizer_equiv {G H : Type*} [Group G] [Group H] 
   constructor
   · intro h
     have := congrArg e h
-    simpa only [map_mul, MulEquiv.apply_symm_apply] using this
+    simpa only [map_mul, MulEquiv.apply_symm_apply, Commute, SemiconjBy] using this
   · intro h
     apply e.injective
     simp only [map_mul, MulEquiv.apply_symm_apply]
@@ -58,7 +58,7 @@ theorem innerOneBalanceThree_of_toral_aut {K : Type*} [Group K] [Finite K]
       intro y hy
       rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
       apply φ.injective
-      simpa only [map_mul, MulAut.mul_apply, MulAut.apply_inv_self] using hy
+      simpa only [map_mul, MulAut.mul_apply, MulAut.apply_inv_self] using hy.eq
     have hfix' : ∀ y ∈ Subgroup.centralizer ({φ t} : Set K), (φ * α * φ⁻¹) y = y := by
       intro y hy
       simp only [MulAut.mul_apply]

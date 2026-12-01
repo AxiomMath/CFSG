@@ -10,13 +10,13 @@ namespace CFSG.RankThree.PartTwo.Sec21.Item224Res6Proof
 open Matrix CFSG.LieType.BorelTits CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 
-variable {f : ℕ} {K : Type} [Field K] [Finite K] [Fact (Nat.Prime 2)] [CharP K 2]
+variable {f : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
 variable (h : UnitaryFieldData 2 f K) {n : ℕ}
 
 abbrev uZ (h : UnitaryFieldData 2 f K) (n : ℕ) : Subgroup (uS h n) :=
   normOneScalars h (uS h n) n
 
-omit [Finite K] [Fact (Nat.Prime 2)] [CharP K 2] in
+omit [Finite K] [CharP K 2] in
 theorem uZ_le_center : uZ h n ≤ Subgroup.center (uS h n) := by
   rintro z ⟨c, -, -, hz⟩
   rw [Subgroup.mem_center_iff]
@@ -25,7 +25,7 @@ theorem uZ_le_center : uZ h n ≤ Subgroup.center (uS h n) := by
   rw [Subgroup.coe_mul, Subgroup.coe_mul, hz]
   exact (commute_scalar c (g : GL (Fin n) K)).eq
 
-omit [Finite K] [Fact (Nat.Prime 2)] [CharP K 2] in
+omit [Finite K] [CharP K 2] in
 theorem uZ_pow {z : uS h n} (hz : z ∈ uZ h n) : z ^ (2 ^ f + 1) = 1 := by
   obtain ⟨c, hcN, -, hzc⟩ := hz
   have hc : (c : K) ^ (2 ^ f + 1) = 1 := by
@@ -37,7 +37,7 @@ theorem uZ_pow {z : uS h n} (hz : z ∈ uZ h n) : z ^ (2 ^ f + 1) = 1 := by
   have : c ^ (2 ^ f + 1) = 1 := Units.ext (by rw [Units.val_pow_eq_pow_val, hc, Units.val_one])
   rw [this, map_one]
 
-omit [Finite K] [Fact (Nat.Prime 2)] [CharP K 2] in
+omit [Finite K] [CharP K 2] in
 theorem coprime_two_pow_add_one (hf : Even f) (hf1 : 1 ≤ f) :
     Nat.Coprime (2 ^ f + 1) 2 ∧ Nat.Coprime (2 ^ f + 1) 3 := by
   constructor
@@ -51,7 +51,7 @@ theorem coprime_two_pow_add_one (hf : Even f) (hf1 : 1 ≤ f) :
       norm_num
     omega
 
-omit [Finite K] [Fact (Nat.Prime 2)] [CharP K 2] in
+omit [Finite K] [CharP K 2] in
 theorem coprime_card_uZ [Finite (uS h n)] (hf : Even f) :
     Nat.Coprime (Nat.card (uZ h n)) 2 ∧ Nat.Coprime (Nat.card (uZ h n)) 3 := by
   have hcop := coprime_two_pow_add_one hf h.one_le
@@ -68,7 +68,7 @@ theorem coprime_card_uZ [Finite (uS h n)] (hf : Even f) :
     exact (Nat.Prime.coprime_iff_not_dvd hr).mp (Nat.coprime_comm.mp hcr) hdvd'
   exact ⟨key 2 Nat.prime_two hcop.1, key 3 Nat.prime_three hcop.2⟩
 
-omit [Finite K] [Fact (Nat.Prime 2)] [CharP K 2] in
+omit [Finite K] [CharP K 2] in
 theorem pow_apply_of_fixed {φ : K ≃+* K} {c : K} (hc : φ c = c) (k : ℕ) : (φ ^ k) c = c := by
   induction k with
   | zero => rfl
@@ -143,7 +143,7 @@ theorem eq_one_of_fixed_of_norm {φ : K ≃+* K} {a : ℕ} (hφ : orderOf φ = 2
     linear_combination hc2 + (1 - c) * h2
   exact sub_eq_zero.mp (eq_zero_of_pow_eq_zero h3)
 
-omit [Fact (Nat.Prime 2)] [CharP K 2] in
+omit [CharP K 2] in
 include h in
 theorem exists_primitive_cube_root (hf : Even f) :
     ∃ ζ : K, IsPrimitiveRoot ζ 3 ∧ ζ ^ 2 ^ f = ζ := by

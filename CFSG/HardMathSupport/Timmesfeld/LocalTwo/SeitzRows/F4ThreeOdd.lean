@@ -57,10 +57,10 @@ theorem p_dvd_card_SL3 {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prime) 
   have hpos : 0 < padicValNat p (Fintype.card K ^ 3 - 1) := by
     have hne : Fintype.card K ^ 3 - 1 ≠ 0 :=
       Nat.sub_ne_zero_of_lt (one_lt_pow₀ (by omega) (by omega))
-    exact (one_le_padicValNat_of_dvd hne hdvd3)
-  rw [← hval] at hpos
-  have hne : Nat.card SL(3, K) ≠ 0 := Nat.card_pos.ne'
-  exact dvd_of_one_le_padicValNat hpos
+    rw [Nat.padicValNat_def]
+    exact one_le_multiplicity_of_dvd hne hdvd3
+  rw [← hval, Nat.padicValNat_def] at hpos
+  exact dvd_of_one_le_multiplicity hpos
 
 theorem dvd_card_SU3_of_dvd {p q : ℕ} (hpd : p ∣ q ^ 2 - q + 1) :
     p ∣ q ^ 3 * (q ^ 2 - 1) * (q ^ 3 + 1) := by

@@ -44,7 +44,7 @@ theorem card_pow_eq_one_mul_le [Finite G] {p : ℕ} [hp : Fact p.Prime] {P₁ : 
     | zero => intro m; simp
     | succ k ih =>
       intro m
-      rw [pow_succ', Module.End.mul_apply, hιT, ih]
+      rw [pow_succ', mul_apply_eq_comp, hιT, ih]
       group
   have hstep : ∀ (n : ℕ) (m : M),
       (x * ι m) ^ n = ι ((∑ i ∈ range n, T ^ (i + 1)) m) * x ^ n := by
@@ -56,7 +56,7 @@ theorem card_pow_eq_one_mul_le [Finite G] {p : ℕ} [hp : Fact p.Prime] {P₁ : 
       group
   have hTp : T ^ p = 1 := by
     refine LinearMap.ext fun m => hιinj ?_
-    rw [hιTpow, hxp, Module.End.one_apply]
+    rw [hιTpow, hxp, one_apply_eq_self]
     group
   set N := ∑ i ∈ range p, T ^ i with hNdef
   have hshift : ∑ i ∈ range p, T ^ (i + 1) = N := by
@@ -86,7 +86,7 @@ theorem card_pow_eq_one_mul_le [Finite G] {p : ℕ} [hp : Fact p.Prime] {P₁ : 
     refine Subgroup.mem_inf.mpr ⟨(Additive.toMul m).2, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h1 : (T - 1) m = 0 := hm
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h1
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h1
     have h3 := congrArg ι h1
     rw [hιT] at h3
     calc ι m * x = (x * ι m * x⁻¹) * x := by rw [h3]

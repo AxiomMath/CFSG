@@ -186,7 +186,7 @@ lemma coindBasisVector_val_out
       (⟨q.out * q.out⁻¹, by
         simp only [mul_inv_cancel, I.one_mem]⟩ : I) = 1 := by ext; simp
   rw [hsub]
-  simp only [map_one, Module.End.one_apply]
+  simp only [map_one, one_apply_eq_self]
 
 @[simp]
 lemma coindBasisVector_val_eq_zero_of_ne

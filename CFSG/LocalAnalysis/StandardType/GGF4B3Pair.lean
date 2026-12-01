@@ -70,7 +70,7 @@ theorem closure_range_simple_of_equiv {X : Type} [Group X] {κ : Type} {M : Coxe
     rw [← hw']
     have hmem : w ∈ Subgroup.closure (Set.range M.simple) := by
       rw [← CoxeterMatrix.toCoxeterSystem_simple M,
-        M.toCoxeterSystem.subgroup_closure_range_simple]
+        M.toCoxeterSystem.subgroupClosure_range_simple]
       exact Subgroup.mem_top _
     refine Subgroup.closure_induction (k := Set.range M.simple)
       (p := fun w _ => ((f w : ↥T) : X) ∈

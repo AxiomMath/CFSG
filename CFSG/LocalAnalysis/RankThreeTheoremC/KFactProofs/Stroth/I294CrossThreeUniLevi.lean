@@ -140,7 +140,7 @@ theorem eigen_cube (hSp : S ^ 3 = 1) {y : Fin n → K} {a : K} (hy : S y = a •
     ring
   have h1 : S (S (S y)) = y := by
     have := congrArg (fun T : (Fin n → K) →ₗ[K] (Fin n → K) => T y) hSp
-    simpa [pow_succ, Module.End.mul_apply] using this
+    simpa [pow_succ, mul_apply_eq_comp] using this
   rw [h1] at h3
   have h4 : (a ^ 3 - 1) • y = 0 := by rw [sub_smul, ← h3, one_smul, sub_self]
   exact sub_eq_zero.mp ((smul_eq_zero.mp h4).resolve_right hy0)
@@ -161,7 +161,7 @@ theorem levi_comm (h : HypPairs σ S u w) (hσinv : ∀ c, σ (σ c) = c) (hSp :
     rwa [map_mul, hσinv, map_one] at this
   have hS3 : ∀ y, S (S (S y)) = y := fun y => by
     have := congrArg (fun T : (Fin n → K) →ₗ[K] (Fin n → K) => T y) hSp
-    simpa [pow_succ, Module.End.mul_apply] using this
+    simpa [pow_succ, mul_apply_eq_comp] using this
   have hS2 : ∀ y z, herm σ y (S z) = herm σ (S (S y)) z := fun y z => by
     have := hS (S (S y)) (S (S (S z)))
     rw [hS3 z, hS3 y] at this

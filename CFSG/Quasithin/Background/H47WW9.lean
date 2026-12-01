@@ -17,7 +17,7 @@ theorem card_W9 : Nat.card W9 = 2 ^ 9 := card_of_coords (MaskCoords.std 9)
 
 theorem rk_W9 : rk W9 = 9 := by
   unfold rk
-  rw [card_W9, padicValNat.prime_pow]
+  rw [card_W9, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem sq_eq_one_W9 (v : W9) : v ^ 2 = 1 := by
   rw [sq]

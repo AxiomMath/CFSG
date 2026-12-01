@@ -41,7 +41,7 @@ private theorem commute_of_mem_fittingSubgroup_of_mem_bar_H0 [(Q.subgroupOf M).N
   have hA0 := fittingSubgroup_inf_bar_H0_eq_bot h44 hc hw hn hno hgen
   have hfF : f * h * f⁻¹ * h⁻¹ ∈ fittingSubgroup (Mbar M Q) := by
     have := (fittingSubgroup (Mbar M Q)).mul_mem hf
-      (Subgroup.Normal.conj_mem inferInstance f⁻¹ ((fittingSubgroup (Mbar M Q)).inv_mem hf) h)
+      (Subgroup.Normal.conj_mem f⁻¹ ((fittingSubgroup (Mbar M Q)).inv_mem hf) h)
     simpa [mul_assoc] using this
   have hH1 : f * h * f⁻¹ * h⁻¹ ∈ bar M Q (H0 M Z) :=
     (bar M Q (H0 M Z)).mul_mem (hHn.conj_mem h hh f) ((bar M Q (H0 M Z)).inv_mem hh)

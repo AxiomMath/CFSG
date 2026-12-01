@@ -202,7 +202,7 @@ theorem qq_xpow (x : G) (k : ℤ) : qq x (x ^ k) = 1 :=
 omit [Finite G] in
 theorem mem_cen_mul {a c g : G} (ha : g ∈ Cen a) (hc : g ∈ Cen c) : g ∈ Cen (a * c) := by
   rw [Subgroup.mem_centralizer_singleton_iff] at ha hc ⊢
-  rw [← mul_assoc, ha, mul_assoc, hc, mul_assoc]
+  exact ha.mul_right hc
 
 omit [Finite G] in
 theorem lift_conj' {x g v w : G} (hg : g ∈ Cen x) (hv : v ∈ Cen x) (hw : w ∈ Cen x)

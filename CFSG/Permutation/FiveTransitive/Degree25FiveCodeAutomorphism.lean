@@ -131,14 +131,14 @@ theorem fourFive_subgroup_weight_preserving_mulAut_order_ne_five
   have hlinPow : linAut ^ 5 = 1 := by
     apply LinearEquiv.ext
     intro w
-    rw [LinearEquiv.coe_one]
+    rw [FunLike.coe_one_eq_id]
     simp only [id_eq]
     let v : Additive A := eAW.symm w
     have happ : (a ^ 5) v.toMul = v.toMul := by
       rw [haPow]
       rfl
     simp only [pow_succ, pow_zero, one_mul,
-      LinearEquiv.mul_apply]
+      mul_apply_eq_comp]
     change
       eAW
           (Additive.ofMul

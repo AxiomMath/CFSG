@@ -46,14 +46,14 @@ theorem kgLangTorusDatumCont_of_comm {p : ℕ} {R : Type} [Group R] {I F : Set (
       exact hx
     exact (QuotientGroup.eq_one_iff x).1 hx1
   have hcomm_le : commutator (HopfCover R) ≤ Subgroup.center (HopfCover R) :=
-    (Abelianization.commutator_subset_ker ψ).trans hker
+    (Group.Abelianization.commutator_le_ker ψ).trans hker
   have hcenter : (⊤ : Subgroup (HopfCover R)) ≤ Subgroup.center (HopfCover R) := by
     rw [← hcomm]; exact hcomm_le
   have : IsMulCommutative (HopfCover R) :=
     isMulCommutative_iff.mpr fun a b =>
       (Subgroup.mem_center_iff.mp (hcenter trivial) b).symm
   have hbot : commutator (HopfCover R) = ⊥ :=
-    le_bot_iff.mp (Abelianization.commutator_subset_ker (MonoidHom.id (HopfCover R)))
+    le_bot_iff.mp (Group.Abelianization.commutator_le_ker (MonoidHom.id (HopfCover R)))
   have htopbot : (⊤ : Subgroup (HopfCover R)) = ⊥ := by rw [← hcomm]; exact hbot
   have : Subsingleton (HopfCover R) := by
     refine ⟨fun a b => ?_⟩

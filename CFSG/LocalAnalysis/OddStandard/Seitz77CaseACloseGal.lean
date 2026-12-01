@@ -122,7 +122,7 @@ theorem card_fix_semilinear_le (hF : Nat.card F = 16) (τ : RingAut F) (hτ : τ
           _ = (l * τ b.1) * τ b₀ := by ring
           _ = b.1 * τ b₀ := by rw [b.2]
       refine ⟨fun b => ⟨b.1 / b₀, hmem b⟩, fun b₁ b₂ hb => ?_⟩
-      exact Subtype.ext ((div_left_inj' hb₀).1 (congrArg Subtype.val hb))
+      exact Subtype.ext ((div_left_inj₀ hb₀).1 (congrArg Subtype.val hb))
     · have h0 : ∀ b : {b : F // l * τ b = b}, b.1 = 0 := fun b =>
         by_contra fun hne => h ⟨b.1, hne, b.2⟩
       exact ⟨fun _ => 1, fun b₁ b₂ _ => Subtype.ext ((h0 b₁).trans (h0 b₂).symm)⟩

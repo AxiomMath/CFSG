@@ -159,8 +159,8 @@ end Perfect
 section Native
 
 
-theorem V4_le_perfectCore' [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] {B : Subgroup G24} (hBA : B ≤ perfectCore (B ⊔ m24CtxE.S))
-    (hY : B ⊔ m24CtxE.S = Z4) : V4 ≤ perfectCore Z4 := by
+theorem V4_le_perfectCore' (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) {B : Subgroup G24} (hBA : B ≤ perfectCore (B ⊔ (m24CtxE hM24Lat).S))
+    (hY : B ⊔ (m24CtxE hM24Lat).S = Z4) : V4 ≤ perfectCore Z4 := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, hV, hc1, hc2, hs1, hs2, hz⟩ := V4_check
   obtain ⟨c₁, hc₁T, hc₁⟩ := exists_comm_of_enum (gens := wordG m24Sg V4w)
     (by rw [V4g_tab]; exact V4_check.1) (tab_u4) hc1 hs1
@@ -172,23 +172,23 @@ theorem V4_le_perfectCore' [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] {B : Su
     apply eq_of_tab_eq (n := 24)
     rw [tab_mul, tab_mul, tab_mul, hc₁T, hc₂T, tab_z0]
     exact hz
-  have := le_perfectCore_of_commutators_z' m24_S_isPGroup hBA (hY ▸ V4_le_Z4) (hY ▸ u4_mem)
+  have := le_perfectCore_of_commutators_z' (m24_S_isPGroup hM24Lat) hBA (hY ▸ V4_le_Z4) (hY ▸ u4_mem)
     (m := 7) (by norm_num) u4_pow hc₁ hc₂ hcc
     (comm_z_of_enum (gens := wordG m24Sg V4w) enumV4 tab_u4 tab_z0 hV)
   rwa [hY] at this
 
-theorem Z4_perfect' [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] {B : Subgroup G24} (hBA : B ≤ perfectCore (B ⊔ m24CtxE.S))
-    (hY : B ⊔ m24CtxE.S = Z4) : perfectCore Z4 = Z4 :=
-  perfectCore_eq_self_of_le_ker rho4 rho4_range_perfect (V4_le_perfectCore' hBA hY)
-    (le_of_eq rho4_ker.2)
+theorem Z4_perfect' (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) {B : Subgroup G24} (hBA : B ≤ perfectCore (B ⊔ (m24CtxE hM24Lat).S))
+    (hY : B ⊔ (m24CtxE hM24Lat).S = Z4) : perfectCore Z4 = Z4 :=
+  perfectCore_eq_self_of_le_ker rho4 (rho4_range_perfect hM24Lat) (V4_le_perfectCore' hM24Lat hBA hY)
+    (le_of_eq (rho4_ker hM24Lat).2)
 
-theorem card_sup_S [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] {B : Subgroup G24} (hN : m24CtxE.S ≤ Subgroup.normalizer (B : Set G24))
-    (hcard : Nat.card B = 10752) : Nat.card ↥(B ⊔ m24CtxE.S) = 21504 := by
-  obtain ⟨t, ht⟩ := card_sup_eq_two_pow m24_S_isPGroup hN
+theorem card_sup_S (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) {B : Subgroup G24} (hN : (m24CtxE hM24Lat).S ≤ Subgroup.normalizer (B : Set G24))
+    (hcard : Nat.card B = 10752) : Nat.card ↥(B ⊔ (m24CtxE hM24Lat).S) = 21504 := by
+  obtain ⟨t, ht⟩ := card_sup_eq_two_pow (m24_S_isPGroup hM24Lat) hN
   rw [hcard] at ht
-  have h1 : Nat.card m24CtxE.S ∣ Nat.card ↥(B ⊔ m24CtxE.S) := Subgroup.card_dvd_of_le le_sup_right
-  have h2 : Nat.card ↥(B ⊔ m24CtxE.S) ∣ Nat.card G24 := Subgroup.card_subgroup_dvd_card _
-  have hS : Nat.card m24CtxE.S = 2 ^ 10 := m24CtxE.S_card
+  have h1 : Nat.card (m24CtxE hM24Lat).S ∣ Nat.card ↥(B ⊔ (m24CtxE hM24Lat).S) := Subgroup.card_dvd_of_le le_sup_right
+  have h2 : Nat.card ↥(B ⊔ (m24CtxE hM24Lat).S) ∣ Nat.card G24 := Subgroup.card_subgroup_dvd_card _
+  have hS : Nat.card (m24CtxE hM24Lat).S = 2 ^ 10 := (m24CtxE hM24Lat).S_card
   rw [hS] at h1
   rw [m24_card] at h2
   rw [ht] at h1 h2
@@ -208,11 +208,11 @@ theorem card_sup_S [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] {B : Subgroup G
     have h4 := Nat.dvd_of_mul_dvd_mul_left (by norm_num) this
     omega
 
-theorem member_of_card_21504 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] {j : ℕ} (hj : j < 13) (h : memIdx[j]! = 21) :
-    m24CtxE.Y j = Z4 ∨ m24CtxE.Y j = Z6 := by
+theorem member_of_card_21504 (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) {j : ℕ} (hj : j < 13) (h : memIdx[j]! = 21) :
+    (m24CtxE hM24Lat).Y j = Z4 ∨ (m24CtxE hM24Lat).Y j = Z6 := by
   have hj46 : j = 4 ∨ j = 6 := idx_21 j hj h
-  obtain ⟨-, a, ha, hZa⟩ := Z4_eq
-  obtain ⟨-, b, hb, hZb⟩ := Z6_eq
+  obtain ⟨-, a, ha, hZa⟩ := Z4_eq hM24Lat
+  obtain ⟨-, b, hb, hZb⟩ := Z6_eq hM24Lat
   have hab : a ≠ b := fun h => Z4_ne_Z6 (hZa.trans (h ▸ hZb.symm))
   rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> rcases hj46 with rfl | rfl <;>
     first
@@ -220,33 +220,33 @@ theorem member_of_card_21504 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] {j : 
       | with_reducible exact Or.inl hZa.symm
       | with_reducible exact Or.inr hZb.symm
 
-theorem sup_S_eq_Z6 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] {B : Subgroup G24} (hperf : ⁅B, B⁆ = B)
-    (hN : m24CtxE.S ≤ Subgroup.normalizer (B : Set G24)) (hcard : Nat.card B = 10752) :
-    B ⊔ m24CtxE.S = Z6 := by
-  have hZc := card_sup_S hN hcard
-  have hSZ : m24CtxE.S ≤ B ⊔ m24CtxE.S := le_sup_right
-  have hne : B ⊔ m24CtxE.S ≠ ⊤ := by
+theorem sup_S_eq_Z6 (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) {B : Subgroup G24} (hperf : ⁅B, B⁆ = B)
+    (hN : (m24CtxE hM24Lat).S ≤ Subgroup.normalizer (B : Set G24)) (hcard : Nat.card B = 10752) :
+    B ⊔ (m24CtxE hM24Lat).S = Z6 := by
+  have hZc := card_sup_S hM24Lat hN hcard
+  have hSZ : (m24CtxE hM24Lat).S ≤ B ⊔ (m24CtxE hM24Lat).S := le_sup_right
+  have hne : B ⊔ (m24CtxE hM24Lat).S ≠ ⊤ := by
     intro h
     rw [h, Subgroup.card_top, m24_card] at hZc
     omega
-  obtain ⟨j, hj, hZj, hc⟩ := overgroup_member hSZ hne
+  obtain ⟨j, hj, hZj, hc⟩ := overgroup_member hM24Lat hSZ hne
   have hidx : memIdx[j]! = 21 := by
     rw [hZc] at hc
     omega
-  rcases member_of_card_21504 hj hidx with h4 | h6
+  rcases member_of_card_21504 hM24Lat hj hidx with h4 | h6
   · exfalso
-    have hY : B ⊔ m24CtxE.S = Z4 := hZj.trans h4
-    have hBA : B ≤ perfectCore (B ⊔ m24CtxE.S) := le_perfectCore_of_perfect le_sup_left hperf
-    have hp := Z4_perfect' hBA hY
+    have hY : B ⊔ (m24CtxE hM24Lat).S = Z4 := hZj.trans h4
+    have hBA : B ≤ perfectCore (B ⊔ (m24CtxE hM24Lat).S) := le_perfectCore_of_perfect le_sup_left hperf
+    have hp := Z4_perfect' hM24Lat hBA hY
     have hZZ : ⁅Z4, Z4⁆ = Z4 := by
       have := perfectCore_perfect Z4
       rwa [hp] at this
-    have hc2 : Nat.card ↥(B ⊔ m24CtxE.S) = Nat.card B * 2 := by rw [hZc, hcard]
-    have hle : ⁅B ⊔ m24CtxE.S, B ⊔ m24CtxE.S⁆ ≤ B := commutator_sup_le_of_card_two hN hc2
+    have hc2 : Nat.card ↥(B ⊔ (m24CtxE hM24Lat).S) = Nat.card B * 2 := by rw [hZc, hcard]
+    have hle : ⁅B ⊔ (m24CtxE hM24Lat).S, B ⊔ (m24CtxE hM24Lat).S⁆ ≤ B := commutator_sup_le_of_card_two hN hc2
     rw [hY, hZZ] at hle
     have := Subgroup.card_le_of_le (hY ▸ hle : Z4 ≤ B)
     rw [hcard] at this
-    have h4c := (Z4_eq).1
+    have h4c := (Z4_eq hM24Lat).1
     omega
   · exact hZj.trans h6
 

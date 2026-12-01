@@ -64,8 +64,8 @@ theorem fh_simFamO_one_neg_one : FHSimFamO 1 (-1) := by
   have hcomm : a * θ = θ * Levi.embSL 𝔽₃ 4 fhLevY := by
     refine ab'.basis.ext' fun i => ?_
     rcases i with k | k
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hθb, ← ab.inr_eq, ← ab'.inr_eq, hθb]
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hθb, ab.inr_eq, ha2', ab'.inr_eq, hy2,
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, hθb, ← ab.inr_eq, ← ab'.inr_eq, hθb]
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, hθb, ab.inr_eq, ha2', ab'.inr_eq, hy2,
         map_neg, hθb]
   have hac : a = θ * Levi.embSL 𝔽₃ 4 fhLevY * θ⁻¹ :=
     calc a = a * θ * θ⁻¹ := by group

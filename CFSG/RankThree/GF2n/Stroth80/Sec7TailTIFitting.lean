@@ -42,7 +42,7 @@ theorem pCore_normalizer_eq {Y : Type*} [Group Y] [Finite Y] {V N : Subgroup Y}
       refine TIConfig.mem_normalizer_of_conj_mem ?_
       rintro z ⟨w, hw, rfl⟩
       refine Subgroup.mem_map.mpr ⟨(⟨k, hkK⟩ : ↥K) * w * (⟨k, hkK⟩ : ↥K)⁻¹, ?_, rfl⟩
-      exact Subgroup.Normal.conj_mem (CFSG.pCore_normal (p := 2) (G := ↥K)) w hw ⟨k, hkK⟩
+      exact (CFSG.pCore_normal (p := 2) (G := ↥K)).conj_mem w hw ⟨k, hkK⟩
     have hPp : IsPGroup 2 P := IsPGroup.map (CFSG.pCore_isPGroup (p := 2) (G := ↥K)) K.subtype
     have hPN : P ≤ N :=
       h.pcore_le P (fun y hy => mem_NormIn.2 ⟨Subgroup.mem_top y, hPK hy⟩) hPnorm hPp

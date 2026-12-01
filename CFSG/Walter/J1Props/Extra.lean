@@ -111,6 +111,7 @@ theorem centralizer_sylow_eq
   rw [hCP]
   have hPA : (P : Subgroup walterJ1) ≤ A := by
     rw [hg, Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff]
+    exact Commute.refl x
   set N := Subgroup.normalizer ((A : Subgroup walterJ1) : Set walterJ1)
   have hk := jankoHyp.card_normalizer_eq hx1 hx30 hto htx
   have hmod := jankoHyp.dvd_index_sub_one hx1 hx30 hto htx

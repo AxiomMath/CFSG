@@ -143,7 +143,7 @@ theorem a6CentHe_holds :
     have hxv := Subgroup.mem_centralizer_singleton_iff.1 (hHv hx)
     refine Subgroup.mem_centralizer_singleton_iff.2 ?_
     have := congrArg (fun z : X => ((φ z : heP) : Equiv.Perm (Fin 8330))) hxv
-    simpa using this
+    simpa [Commute, SemiconjBy] using this
   · rw [hcard₁]
     exact (by norm_num : 5 ∣ 45).trans h45
   · rw [hcard₁]

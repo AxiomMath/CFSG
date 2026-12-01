@@ -136,10 +136,10 @@ theorem bender_core [Finite X] {p : ℕ} [hpF : Fact p.Prime] (hp2 : p ≠ 2) {P
     P = ⊥ := by
   classical
   have hp : p.Prime := hpF.out
-  have hV : ∀ v : Abelianization P, v ^ p = 1 := by
+  have hV : ∀ v : Group.Abelianization P, v ^ p = 1 := by
     intro v
     refine QuotientGroup.induction_on v fun y => ?_
-    change (Abelianization.of y) ^ p = 1
+    change (Group.Abelianization.of y) ^ p = 1
     rw [← map_pow, show y ^ p = 1 from Subtype.ext (by simpa using hexp y y.2), map_one]
   have : Fintype (abImage P S) := Fintype.ofFinite _
   have hT : Nat.Coprime p (Nat.card (abImage P S)) := by
@@ -159,7 +159,7 @@ theorem bender_core [Finite X] {p : ℕ} [hpF : Fact p.Prime] (hp2 : p ≠ 2) {P
     rw [SetLike.mem_coe, Subgroup.mem_subgroupOf] at hg
     refine ⟨b * g * b⁻¹, Subgroup.mem_subgroupOf.mpr ?_, by rw [map_mul, map_mul, map_inv]⟩
     exact (Subgroup.mem_normalizer_iff.mp hb g).mp hg
-  have hβT : β ∈ Subgroup.normalizer (abImage P S : Set (MulAut (Abelianization P))) := by
+  have hβT : β ∈ Subgroup.normalizer (abImage P S : Set (MulAut (Group.Abelianization P))) := by
     rw [Subgroup.mem_normalizer_iff]
     intro t
     refine ⟨hconjT a' haS t, fun ht => ?_⟩
@@ -198,8 +198,8 @@ theorem bender_core [Finite X] {p : ℕ} [hpF : Fact p.Prime] (hp2 : p ≠ 2) {P
     rw [map_mul, MonoidHom.mem_ker.mp hk', mul_one] at h1
     exact h1
   have hprod : ∀ x (hx : x ∈ P) (k : ℕ), ∃ hk : (x * a) ^ k * (a ^ k)⁻¹ ∈ P,
-      Abelianization.of (⟨(x * a) ^ k * (a ^ k)⁻¹, hk⟩ : P) =
-        ∏ i ∈ Finset.range k, (β ^ i) (Abelianization.of ⟨x, hx⟩) := by
+      Group.Abelianization.of (⟨(x * a) ^ k * (a ^ k)⁻¹, hk⟩ : P) =
+        ∏ i ∈ Finset.range k, (β ^ i) (Group.Abelianization.of ⟨x, hx⟩) := by
     intro x hx k
     induction k with
     | zero =>
@@ -219,20 +219,20 @@ theorem bender_core [Finite X] {p : ℕ} [hpF : Fact p.Prime] (hp2 : p ≠ 2) {P
         group
       refine ⟨heq ▸ P.mul_mem hk hak, ?_⟩
       rw [Finset.prod_range_succ, ← hkeq]
-      have h2 : (β ^ k) (Abelianization.of ⟨x, hx⟩) =
-          Abelianization.of ⟨a ^ k * x * (a ^ k)⁻¹, hak⟩ := by
+      have h2 : (β ^ k) (Group.Abelianization.of ⟨x, hx⟩) =
+          Group.Abelianization.of ⟨a ^ k * x * (a ^ k)⁻¹, hak⟩ := by
         rw [hβ, ← map_pow, abConj_of]
         rfl
       rw [h2, ← map_mul]
       congr 1
       exact Subtype.ext heq
-  have hNβ : ∀ v : Abelianization P, ∏ i ∈ Finset.range p, (β ^ i) v = 1 := by
+  have hNβ : ∀ v : Group.Abelianization P, ∏ i ∈ Finset.range p, (β ^ i) v = 1 := by
     intro v
     refine QuotientGroup.induction_on v fun y => ?_
-    change ∏ i ∈ Finset.range p, (β ^ i) (Abelianization.of y) = 1
+    change ∏ i ∈ Finset.range p, (β ^ i) (Group.Abelianization.of y) = 1
     obtain ⟨hk, hkeq⟩ := hprod y y.2 p
-    have hkeq' : Abelianization.of (⟨((y : X) * a) ^ p * (a ^ p)⁻¹, hk⟩ : P) =
-        ∏ i ∈ Finset.range p, (β ^ i) (Abelianization.of y) := hkeq
+    have hkeq' : Group.Abelianization.of (⟨((y : X) * a) ^ p * (a ^ p)⁻¹, hk⟩ : P) =
+        ∏ i ∈ Finset.range p, (β ^ i) (Group.Abelianization.of y) := hkeq
     rw [← hkeq']
     obtain ⟨hnP, z, hz, hnz⟩ := norm_trick hp2 hp hcl ha hap y.2
     have hn : (⟨((y : X) * a) ^ p * (a ^ p)⁻¹, hk⟩ : P) = ⟨((y : X) * a) ^ p, hnP⟩ :=
@@ -242,7 +242,7 @@ theorem bender_core [Finite X] {p : ℕ} [hpF : Fact p.Prime] (hp2 : p ≠ 2) {P
       rw [commutatorElement_def]
       exact P.mul_mem (P.mul_mem (P.mul_mem hg hh) (P.inv_mem hg)) (P.inv_mem hh)) hz
     have hnzP : ((y : X) * a) ^ p * z ∈ P := P.mul_mem hnP hzP
-    have hfix : Abelianization.of (⟨((y : X) * a) ^ p * z, hnzP⟩ : P) = 1 := by
+    have hfix : Group.Abelianization.of (⟨((y : X) * a) ^ p * z, hnzP⟩ : P) = 1 := by
       apply eq_one_of_forall_abImage_fixed hSP hPS hT (hV _)
       rintro _ ⟨g, hg, rfl⟩
       rw [abConj_of]
@@ -252,7 +252,7 @@ theorem bender_core [Finite X] {p : ℕ} [hpF : Fact p.Prime] (hp2 : p ≠ 2) {P
       rw [SetLike.mem_coe, Subgroup.mem_subgroupOf] at hg
       have hc := Subgroup.mem_centralizer_iff.mp (hCP ⟨hnzP, hnz⟩) g hg
       rw [hc, mul_inv_cancel_right]
-    have hz1 : Abelianization.of (⟨z, hzP⟩ : P) = 1 := of_eq_one_of_mem_commutator P hz hzP
+    have hz1 : Group.Abelianization.of (⟨z, hzP⟩ : P) = 1 := of_eq_one_of_mem_commutator P hz hzP
     have hsplit : (⟨((y : X) * a) ^ p * z, hnzP⟩ : P) = ⟨((y : X) * a) ^ p, hnP⟩ * ⟨z, hzP⟩ :=
       rfl
     rw [hsplit, map_mul, hz1, mul_one] at hfix
@@ -265,7 +265,7 @@ theorem bender_core [Finite X] {p : ℕ} [hpF : Fact p.Prime] (hp2 : p ≠ 2) {P
   have htop : commutator P = ⊤ := by
     rw [eq_top_iff]
     intro y _
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     exact hall _
   exact (Group.IsSolvable.commutator_lt_top_of_nontrivial (G := P)).ne htop
 

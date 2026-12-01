@@ -50,7 +50,7 @@ theorem ggWTEven_reflSet_eq {p : ℕ} {L' : Type} [Group L'] {A : Subgroup (MulA
         · intro i _; rfl
       rw [hre, hcprod, mul_one]
     · intro i
-      rw [LinearEquiv.mul_apply, ha', map_smul, ha, Equiv.Perm.mul_apply, smul_smul]
+      rw [mul_apply_eq_comp, ha', map_smul, ha, Equiv.Perm.mul_apply, smul_smul]
   inv_mem' := by
     rintro a ⟨σ, c, hc, hcprod, ha⟩
     refine ⟨σ.symm, fun j => c (σ.symm j), ?_, ?_, ?_⟩

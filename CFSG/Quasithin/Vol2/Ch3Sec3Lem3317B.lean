@@ -73,7 +73,8 @@ theorem card_fixV_le_two (hW2 : ∀ w : W, w * w = 1)
     Nat.card (fixV (Subgroup.zpowers c)) ≤ 2 := by
   have hrkW : rk W = 4 := by
     rw [rk, hW]
-    exact padicValNat.prime_pow 4
+    simp only [Nat.padicValNat_def]
+    exact Nat.multiplicity_prime_pow 4
   have hc1 : c ≠ 1 := fun h => hc2 (by rw [h, one_pow])
   set φ := commHom c with hφ
   have hR : commV (Subgroup.zpowers c) = φ.range := by

@@ -241,8 +241,8 @@ theorem exists_mem_radGen_apply_eq_orth (hq : q.polarBilin.Nondegenerate)
   have hg₂G : g₂ ∈ radGen q F := radGen_sup_span_pair_le hg₂
   by_cases hcc : c = c'
   · refine ⟨g₂ * g₁, mul_mem hg₂G hg₁, ?_, ?_⟩
-    · rw [LinearEquiv.mul_apply, hg₁p, hg₂p']
-    · rw [LinearEquiv.mul_apply, ← hx, hg₂x, hcc, sub_add_cancel]
+    · rw [mul_apply_eq_comp, hg₁p, hg₂p']
+    · rw [mul_apply_eq_comp, ← hx, hg₂x, hcc, sub_add_cancel]
   · have hc1 : c' = c + 1 := by
       rcases zmod2_eq_zero_or_eq_one c with h | h <;>
         rcases zmod2_eq_zero_or_eq_one c' with h' | h'
@@ -261,9 +261,9 @@ theorem exists_mem_radGen_apply_eq_orth (hq : q.polarBilin.Nondegenerate)
       exact (mem_perp_sup_span_pair.mp hs'K).2.1
     refine ⟨eichler q p' u * g₂ * g₁, mul_mem (mul_mem (radFix_le_radGen hp'F hp'0 hp' hg₃)
       hg₂G) hg₁, ?_, ?_⟩
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hg₁p, hg₂p',
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, hg₁p, hg₂p',
         CFSG.ClassicalGroups.Orthogonal.eichler_apply_self]
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← hx, hg₂x, map_add, map_smul,
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, ← hx, hg₂x, map_add, map_smul,
         CFSG.ClassicalGroups.Orthogonal.eichler_apply_self, eichler_apply_zmod2 hp' hp'u,
         hs'p', polar_comm, hus', zero_smul, add_zero, mul_zero, add_zero, one_smul, hc1,
         add_smul, one_smul]

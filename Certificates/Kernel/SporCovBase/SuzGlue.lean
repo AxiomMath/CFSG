@@ -52,10 +52,10 @@ theorem model : Model letP E (wE (fP a b)) ∧
 theorem factorization_five : (448345497600 : ℕ).factorization 5 = 2 := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   rw [Nat.factorization_def _ Nat.prime_five]
-  have h : padicValNat 5 17933819904 = 0 := padicValNat.eq_zero_of_not_dvd (by norm_num)
+  have h : multiplicity 5 17933819904 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
   rw [show (448345497600 : ℕ) = 5 * (5 * 17933819904) by norm_num,
-    padicValNat_base_mul (by norm_num) (by norm_num),
-    padicValNat_base_mul (by norm_num) (by norm_num), h]
+    multiplicity_base_mul (by norm_num) (by norm_num),
+    multiplicity_base_mul (by norm_num) (by norm_num), h]
 
 theorem sporKRestCover_five_J : SporKRestCover 5 ↥J := by
   obtain ⟨hM, hc⟩ := model

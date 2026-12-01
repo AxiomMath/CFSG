@@ -497,7 +497,7 @@ theorem eq_of_normal_of_le {p : ℕ} {P T B : Subgroup G} {e : ℕ}
     refine LinearMap.ext fun v => ?_
     have hv : v ∈ ⨆ E : ↥(Delta p Z ρ), fixedSubmodule ρ (E : Subgroup G) := by
       rw [hint.submodule_iSup_eq_top]; trivial
-    rw [Module.End.one_apply]
+    rw [one_apply_eq_self]
     refine Submodule.iSup_induction _ (motive := fun v => ρ w v = v) hv ?_ ?_ ?_
     · intro E u hu
       exact (QuadraticSetConjugationTransport.mem_fixedSubmodule_iff ρ _ u).1 hu w (hWE E.1 E.2 hw)

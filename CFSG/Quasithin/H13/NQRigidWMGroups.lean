@@ -86,7 +86,7 @@ theorem centralizer_eq_one_of_isSimpleGroup {X : Type*} [Group X] [IsSimpleGroup
     refine ⟨fun c hc x => ?_⟩
     rw [mem_centralizer_iff] at hc ⊢
     intro n hn
-    have hn' : x⁻¹ * n * x⁻¹⁻¹ ∈ N := Subgroup.Normal.conj_mem inferInstance n hn x⁻¹
+    have hn' : x⁻¹ * n * x⁻¹⁻¹ ∈ N := Subgroup.Normal.conj_mem n hn x⁻¹
     have h1 := hc _ hn'
     calc n * (x * c * x⁻¹) = x * ((x⁻¹ * n * x⁻¹⁻¹) * c) * x⁻¹ := by group
       _ = x * (c * (x⁻¹ * n * x⁻¹⁻¹)) * x⁻¹ := by rw [h1]
@@ -139,14 +139,14 @@ theorem centralizer_perm_five_eq_bot {N : Subgroup (Equiv.Perm (Fin 5))} [N.Norm
     refine ⟨fun c hc x => ?_⟩
     rw [hCdef, mem_centralizer_iff] at hc ⊢
     intro n hn
-    have hn' : x⁻¹ * n * x⁻¹⁻¹ ∈ N := Subgroup.Normal.conj_mem inferInstance n hn x⁻¹
+    have hn' : x⁻¹ * n * x⁻¹⁻¹ ∈ N := Subgroup.Normal.conj_mem n hn x⁻¹
     have h1 := hc _ hn'
     calc n * (x * c * x⁻¹) = x * ((x⁻¹ * n * x⁻¹⁻¹) * c) * x⁻¹ := by group
       _ = x * (c * (x⁻¹ * n * x⁻¹⁻¹)) * x⁻¹ := by rw [h1]
       _ = x * c * x⁻¹ * n := by group
   have hNA : alternatingGroup (Fin 5) ≤ N := by
-    have hn : ((N.subgroupOf (alternatingGroup (Fin 5)))).Normal :=
-      Subgroup.Normal.subgroupOf inferInstance _
+    have h5 : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
+      alternatingGroup.isSimpleGroup (by simp)
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.subgroupOf (alternatingGroup (Fin 5)))
       with h | h
     · exfalso

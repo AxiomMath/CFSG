@@ -232,7 +232,7 @@ theorem range_eq_top_of_swap (D : AltNatData G Lt hLG m) {b : MulAut S} (hb : b 
   · exact hsub (Equiv.Perm.mem_alternatingGroup.mpr h)
   · have hσt : σ * Equiv.swap a c ∈ alternatingGroup (Fin m) := by
       rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, h, Equiv.Perm.sign_swap hac]
-      all_goals rfl
+      rfl
     have h2 := mul_mem (hsub hσt) hT
     rwa [mul_assoc, Equiv.swap_mul_self, mul_one] at h2
 

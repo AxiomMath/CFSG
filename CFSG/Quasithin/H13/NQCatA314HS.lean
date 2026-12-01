@@ -30,27 +30,27 @@ open CFSG.Sporadic.HS.Native (hsData)
 
 theorem hs_centralizer :
     ∃ z₀ : J hsData, orderOf z₀ = 2 ∧
-      z₀ ∈ hsCtx.S ⊓ Subgroup.centralizer (hsCtx.S : Set (J hsData)) ∧
-      Subgroup.centralizer ({z₀} : Set (J hsData)) = hsCtx.Y 1 := by
+      z₀ ∈ (hsCtx hsLat_of_cert).S ⊓ Subgroup.centralizer ((hsCtx hsLat_of_cert).S : Set (J hsData)) ∧
+      Subgroup.centralizer ({z₀} : Set (J hsData)) = (hsCtx hsLat_of_cert).Y 1 := by
   obtain ⟨z₀, hz2, hZ, hzT⟩ := hsCtx_centre
   have : FaithfulSMul (J hsData) (Fin hsData.n) :=
     faithfulSMul_of_base (base_lt hs_facts) (base_property hs_facts)
   obtain ⟨-, hw⟩ := Certificates.certificate4214
   obtain ⟨hnc, hR⟩ := hw z₀ hzT
-  have hL : hsCtx.D.Om.map (fun o => o.lbl.size) = #[1, 15, 21, 3, 3] := hs_Om_map
-  have hZ' : hsCtx.S ⊓ Subgroup.centralizer (hsCtx.S : Set (J hsData)) = Subgroup.zpowers z₀ :=
+  have hL : (hsCtx hsLat_of_cert).D.Om.map (fun o => o.lbl.size) = #[1, 15, 21, 3, 3] := hs_Om_map hsLat_of_cert
+  have hZ' : (hsCtx hsLat_of_cert).S ⊓ Subgroup.centralizer ((hsCtx hsLat_of_cert).S : Set (J hsData)) = Subgroup.zpowers z₀ :=
     hZ
-  have hmax : ∀ j < (#[1, 15, 21, 3, 3] : Array ℕ).size, hsCtx.Y 1 ≤ hsCtx.Y j → j = 1 := by
+  have hmax : ∀ j < (#[1, 15, 21, 3, 3] : Array ℕ).size, (hsCtx hsLat_of_cert).Y 1 ≤ (hsCtx hsLat_of_cert).Y j → j = 1 := by
     intro j hj hle
     have h1 := Subgroup.card_dvd_of_le hle
-    rw [lat_card hsCtx hL 1 (by decide), lat_card hsCtx hL j hj] at h1
-    have hk : hsCtx.k = 9 := rfl
+    rw [lat_card (hsCtx hsLat_of_cert) hL 1 (by decide), lat_card (hsCtx hsLat_of_cert) hL j hj] at h1
+    have hk : (hsCtx hsLat_of_cert).k = 9 := rfl
     rw [hk] at h1
     have hj5 : j < 5 := hj
     revert h1
     interval_cases j <;> decide
   refine ⟨z₀, hz2, hZ' ▸ Subgroup.mem_zpowers z₀, ?_⟩
-  exact centralizer_eq_member hsCtx hL hZ' hnc (q := 1) (by decide) hmax hR (by decide)
+  exact centralizer_eq_member (hsCtx hsLat_of_cert) hL hZ' hnc (q := 1) (by decide) hmax hR (by decide)
 
 theorem desc_hs
     (G : Type) [Group G] [Finite G]
@@ -91,22 +91,22 @@ theorem desc_hs
       rcases hm with rfl | rfl | rfl | rfl | rfl
       all_goals first | rfl | exact absurd hd (by decide)
   obtain ⟨z₀, hz02, hz0Z, hC⟩ := hs_centralizer
-  have hL : hsCtx.D.Om.map (fun o => o.lbl.size) = #[1, 15, 21, 3, 3] := hs_Om_map
-  have hN : hsCtx.D.O.lbl.size = 86625 := hs_O_size
-  have hY1 : Nat.card (hsCtx.Y 1) = 7680 := by
-    rw [lat_card hsCtx hL 1 (by decide)]
+  have hL : (hsCtx hsLat_of_cert).D.Om.map (fun o => o.lbl.size) = #[1, 15, 21, 3, 3] := hs_Om_map hsLat_of_cert
+  have hN : (hsCtx hsLat_of_cert).D.O.lbl.size = 86625 := hs_O_size hsLat_of_cert
+  have hY1 : Nat.card ((hsCtx hsLat_of_cert).Y 1) = 7680 := by
+    rw [lat_card (hsCtx hsLat_of_cert) hL 1 (by decide)]
     rfl
-  have huniq : ∀ Zs : Subgroup (J hsData), hsCtx.S ≤ Zs →
+  have huniq : ∀ Zs : Subgroup (J hsData), (hsCtx hsLat_of_cert).S ≤ Zs →
       Nat.card Zs = Nat.card (Subgroup.centralizer ({z₀} : Set (J hsData))) →
         Zs = Subgroup.centralizer ({z₀} : Set (J hsData)) := by
     intro Zs hS hc
     rw [hC] at hc ⊢
-    exact eq_member_of_card hsCtx hL (q := 1) (by decide) (by decide) (by rw [hN]; decide) hS hc
+    exact eq_member_of_card (hsCtx hsLat_of_cert) hL (q := 1) (by decide) (by decide) (by rw [hN]; decide) hS hc
   have hXL : Nat.card ↥((B ⊔ T).subgroupOf L) =
       Nat.card (Subgroup.centralizer ({z₀} : Set (J hsData))) := by
     rw [card_sup_subgroupOf hBL hTL, hXc, hC, hY1]
   obtain ⟨z', hz'T, hz'c, hz'o, hXeq⟩ := @exists_eq_centralizer_of_unique (J hsData) ↥L
-    (Subgroup.toGroup _) _ _ _ (eL.trans (seedEquiv hs_facts.toBaseFacts)) hsCtx.S hs_S_sylow z₀
+    (Subgroup.toGroup _) _ _ _ (eL.trans (seedEquiv hs_facts.toBaseFacts)) (hsCtx hsLat_of_cert).S (hs_S_sylow hsLat_of_cert) z₀
     hz0Z huniq (T.subgroupOf L) ((B ⊔ T).subgroupOf L) (isSylowTwoOf_top_subgroupOf hT) hXT hXL
   set z : G := (z' : G) with hzdef
   have hCX : L ⊓ Subgroup.centralizer ({z} : Set G) = B ⊔ T := by

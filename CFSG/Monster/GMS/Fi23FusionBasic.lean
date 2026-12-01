@@ -61,7 +61,9 @@ theorem isConj_twoB_mul_of_commute
   have hxx := mul_self_eq_one_of_isConj_a h hx
   have htt : t * t = 1 := mul_self_eq_one_of_orderOf (h.orderOf_of_isConj ht)
   have hbtC : b * t ∈ Subgroup.centralizer ({b} : Set G) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, mul_assoc, ← htb]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show b * t * b = b * (b * t)
+    rw [mul_assoc, htb]
   have hsq : (b * t) * (b * t) = 1 := by
     calc (b * t) * (b * t) = b * (t * b) * t := by group
       _ = b * (b * t) * t := by rw [htb]

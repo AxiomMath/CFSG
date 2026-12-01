@@ -229,8 +229,9 @@ theorem preHom_ker (hφ : IsBarMap (kSub V H E) (pCoreOf 2 (kSub V H E)) φ)
 omit [Finite Y] in
 theorem isNilpotent_of_comm_central {P : Subgroup Y}
     (hPnil : ∀ x ∈ P, ∀ y ∈ P, x * y * x⁻¹ * y⁻¹ ∈ center Y) : Group.IsNilpotent ↥P := by
-  apply Subgroup.isNilpotent_of_ker_le_center (Abelianization.of : ↥P →* Abelianization ↥P)
-  rw [Abelianization.ker_of, commutator_eq_closure, closure_le]
+  apply Subgroup.isNilpotent_of_ker_le_center
+    (Group.Abelianization.of : ↥P →* Group.Abelianization ↥P)
+  rw [Group.Abelianization.ker_of, commutator_eq_closure, closure_le]
   rintro _ ⟨a, b, rfl⟩
   rw [SetLike.mem_coe, mem_center_iff]
   intro g

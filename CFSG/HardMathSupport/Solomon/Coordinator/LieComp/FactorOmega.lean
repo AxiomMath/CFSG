@@ -461,7 +461,7 @@ private theorem comm_of_finrank_le_one (hd : Module.finrank K V ≤ 1) (f g : V 
     rw [map_smul g, ← hb, map_smul f, map_smul f, ← ha, smul_smul, smul_smul]
   have h2 : g (f (c • v)) = (c * a * b) • v := by
     rw [map_smul f, ← ha, map_smul g, map_smul g, ← hb, smul_smul, smul_smul]
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, h1, h2]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, h1, h2]
   congr 1
   ring
 

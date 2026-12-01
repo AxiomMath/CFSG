@@ -91,7 +91,7 @@ theorem trivial_of_trivial_factors (hG : Group.IsPerfect G) {V : Type} [AddCommG
         refine LinearMap.ext fun v => ?_
         have h1 : ρ g (ρ h v - v) = ρ h v - v := hfix g _ (hmem h v)
         show (ρ g - 1) ((ρ h - 1) v) = 0
-        simp only [LinearMap.sub_apply, Module.End.one_apply] at h1 ⊢
+        simp only [LinearMap.sub_apply, one_apply_eq_self] at h1 ⊢
         rw [h1, sub_self]
       have hmul : ∀ g h : G, ρ (g * h) - 1 = (ρ g - 1) + (ρ h - 1) := fun g h => by
         have e : ρ g * ρ h - 1 - ((ρ g - 1) + (ρ h - 1)) = (ρ g - 1) * (ρ h - 1) := by
@@ -700,7 +700,7 @@ theorem binary_diagram_stable_modules_have_large_inner_involution_ranks
   let E : Representation.Equiv π (π.comp α) := Representation.Equiv.mk u (fun g => by
     refine LinearMap.ext fun v => ?_
     show π h⁻¹ (b (π g v)) = π (α g) (π h⁻¹ (b v))
-    rw [hb' g v, ← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+    rw [hb' g v, ← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
     congr 2
     group)
   obtain ⟨U, U', hU⟩ := CFSG.QuasithinUnique.Setup.X7.MatIso.exists_of_equiv

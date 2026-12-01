@@ -137,7 +137,7 @@ theorem scalar_sq_one {V : Type} [AddCommGroup V] [Module K V] {Q : QuadraticFor
   rw [hc v₀, QuadraticMap.map_smul, hv₀, smul_eq_mul, mul_one] at h1
   apply LinearEquiv.ext
   intro v
-  rw [pow_two, LinearEquiv.mul_apply, hc v, map_smul, hc v, smul_smul, h1, one_smul]
+  rw [pow_two, mul_apply_eq_comp, hc v, map_smul, hc v, smul_smul, h1, one_smul]
   rfl
 
 end Model

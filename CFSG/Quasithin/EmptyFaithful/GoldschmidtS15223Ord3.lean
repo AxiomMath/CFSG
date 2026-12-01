@@ -73,7 +73,7 @@ theorem isPGroup_quotient_of_map_eq_top_ord3 {Y : Subgroup G} {A : Type} [Group 
   refine ⟨m, ?_⟩
   have hmk : (QuotientGroup.mk y : ↥Y ⧸ N) = QuotientGroup.mk (x⁻¹ * y) := by
     rw [QuotientGroup.eq]
-    simpa [mul_assoc] using Subgroup.Normal.conj_mem inferInstance _ (N.inv_mem hx) y⁻¹
+    simpa [mul_assoc] using Subgroup.Normal.conj_mem (H := N) _ (N.inv_mem hx) y⁻¹
   rw [hmk, ← QuotientGroup.mk_pow, hm']
   rfl
 

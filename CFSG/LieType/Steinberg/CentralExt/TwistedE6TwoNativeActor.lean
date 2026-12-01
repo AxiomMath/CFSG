@@ -47,17 +47,13 @@ public import Certificates.Certificate17951
 
 public section
 
-set_option linter.style.haveILetI false
-set_option linter.unusedSectionVars false
-
 open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.StandardType CFSG.StandardType.TwE6KG7 CFSG.LieType.Chevalley CFSG.LieType.Chevalley.C2E6Std CFSG.LieType.Chevalley.C2E6Overlap CFSG.StandardType.GGQ2Frame.ExcPlacement
 open CFSG.EvenSmallLie.TwoE6 CFSG.HardMathSupport.Timmesfeld.CrossChar CFSG.RankThree.PerfectCover
 open CFSG.LieType.Steinberg.CentralExt.TwistedE6TwoCover
 
 namespace CFSG.LieType.Steinberg.CentralExt.TwistedE6TwoCover
 
-variable
-  [Finite ↥stdGroup] [Group.IsPerfect ↥stdGroup]
+attribute [local instance] finite_stdGroup isPerfect_stdGroup
 
 @[expose] noncomputable def barEquivStd : K ≃+* K :=
   RingEquiv.ofBijective barHom barHom_bijective
@@ -82,7 +78,7 @@ theorem exists_std_transport_of_card_four
       ∀ φ, φ ∈ (RecipeExcLang.twConj L σ).range ↔
         MulAut.congr e φ ∈ (RecipeExcLang.twConj K barEquivStd).range := by
   classical
-  letI : Fintype L := Fintype.ofFinite L
+  let : Fintype L := Fintype.ofFinite L
   let τ : L ≃+* K := FiniteField.ringEquivOfCardEq (by
     rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hL4, natCard_K])
   have hbar : ∀ c : K, barEquivStd c = c ^ 2 := by
@@ -105,10 +101,10 @@ theorem exists_inner_mul_levi_pow_of_std_outer
       φ = MulAut.conj g * levi34Diag ∨
         φ = MulAut.conj g * levi34Diag ^ 2 := by
   classical
-  haveI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   let I : Subgroup (MulAut ↥stdGroup) :=
     CFSG.ComponentClassification.OuterAutomorphisms.inner ↥stdGroup
-  haveI : I.Normal := CFSG.ComponentClassification.OuterAutomorphisms.innerNormal ↥stdGroup
+  have : I.Normal := CFSG.ComponentClassification.OuterAutomorphisms.innerNormal ↥stdGroup
   let D : Subgroup (MulAut ↥stdGroup) :=
     (compatDiagAutHom TwistTag.E6 K barHom).range
   let J : Subgroup (MulAut ↥stdGroup) := I ⊔ D

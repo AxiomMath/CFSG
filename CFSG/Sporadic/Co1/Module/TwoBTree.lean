@@ -103,7 +103,7 @@ theorem gtOK_sound {G : Array (Array ℕ)} {T : GTree} (h : gtOK G T = true)
   · apply matHom_injective
     rw [(hx 0 hpos).2, hroot, rowsMatrix_idRows, map_one]
 
-theorem gtOK_closure_eq [Finite NativeSporadic.Co1] {G : Array (Array ℕ)} {T : GTree}
+theorem gtOK_closure_eq {G : Array (Array ℕ)} {T : GTree}
     (h : gtOK G T = true) (gg : ℕ → NativeSporadic.Co1)
     (hg : ∀ l < G.size, matHom (gg l) = rowsMatrix 24 G[l]!) :
     ∃ f : ℕ → NativeSporadic.Co1,
@@ -132,7 +132,7 @@ theorem gtOK_closure_eq [Finite NativeSporadic.Co1] {G : Array (Array ℕ)} {T :
   · rintro ⟨i, hi, rfl⟩
     exact (hf1 i hi).1
 
-theorem gtOK_card [Finite NativeSporadic.Co1] {G : Array (Array ℕ)} {T : GTree}
+theorem gtOK_card {G : Array (Array ℕ)} {T : GTree}
     (h : gtOK G T = true) (gg : ℕ → NativeSporadic.Co1)
     (hg : ∀ l < G.size, matHom (gg l) = rowsMatrix 24 G[l]!) :
     Nat.card ↥(Subgroup.closure (gg '' {l | l < G.size})) = T.pts.size := by
@@ -147,7 +147,7 @@ theorem validRows_conjRows {X Y Z : Array ℕ} (hX : validRows X = true) (hY : v
     (hZ : validRows Z = true) : validRows (conjRows X Y Z) = true :=
   validRows_mulRows (validRows_mulRows hX hZ) hY
 
-theorem gtInter_card_le [Finite NativeSporadic.Co1] {G : Array (Array ℕ)} {T : GTree}
+theorem gtInter_card_le {G : Array (Array ℕ)} {T : GTree}
     (h : gtOK G T = true) (gg : ℕ → NativeSporadic.Co1)
     (hg : ∀ l < G.size, matHom (gg l) = rowsMatrix 24 G[l]!) {g : NativeSporadic.Co1}
     {rg rgi : Array ℕ} (hrg : validRows rg = true) (hrgi : validRows rgi = true)

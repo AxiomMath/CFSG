@@ -347,7 +347,7 @@ theorem caseOne_odd (c : Conf46 G T S Q H g) (htop : G ⊔ T = ⊤) (hO : CFSG.o
       rw [← Subgroup.comap_normalizer_eq_of_surjective _ (QuotientGroup.mk'_surjective P)]
       apply Subgroup.le_normalizer
       show π u ∈ Subgroup.centralizer {π e}
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, ← map_mul, ← map_mul]
       exact congrArg π (congrArg Subtype.val
         (c.isMulCommutative.is_comm.comm ⟨u, huT⟩ ⟨e, heT⟩))
     by_cases hlt : Ge < G

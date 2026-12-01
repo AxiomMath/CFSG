@@ -298,7 +298,7 @@ theorem Std139.component_commutes_X (S : Std139 G X D s Y n) {K : Subgroup (MulA
   let φ : ↥K →* MulAut ↥(X.subgroupOf G) :=
     (MulAut.conjNormal (H := X.subgroupOf G)).comp (Subgroup.inclusion hK.1)
   have hφker : φ.ker = ⊤ := by
-    have h := Abelianization.commutator_subset_ker φ
+    have h := Group.Abelianization.commutator_le_ker φ
     rw [hK.2.2.1] at h
     exact top_le_iff.mp h
   intro k hk x hx

@@ -19,7 +19,7 @@ theorem algebraicClosure_isAlgebraic_zmod (r : ℕ) [Fact r.Prime] (k : Type) [F
   have hpow : y ^ Fintype.card E = y :=
     congrArg Subtype.val (FiniteField.pow_card (⟨y, hy⟩ : E))
   refine ⟨Polynomial.X ^ Fintype.card E - Polynomial.X,
-    FiniteField.X_pow_card_sub_X_ne_zero (ZMod r) Fintype.one_lt_card, ?_⟩
+    Polynomial.X_pow_sub_X_ne_zero (R := ZMod r) Fintype.one_lt_card, ?_⟩
   rw [map_sub, map_pow, Polynomial.aeval_X, hpow, sub_self]
 
 end CFSG.LieType.Chevalley

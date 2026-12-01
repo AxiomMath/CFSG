@@ -366,9 +366,9 @@ theorem lemma41_of_lift [Finite X] (h : Standing t L p f) {S : Subgroup X}
       have hρx : h.rho ⟨x, hxH⟩ ∈ (S.subgroupOf (centralizer ({t} : Set X))).map h.rho ⊓
           centralizer {v ^ m} := by
         refine ⟨⟨⟨x, hxH⟩, hxS, rfl⟩, mem_centralizer_singleton_iff.mpr ?_⟩
-        rw [← hρu, ← map_mul, ← map_mul]
+        rw [commute_iff_eq, ← hρu, ← map_mul, ← map_mul]
         congr 1
-        exact Subtype.ext (mem_centralizer_singleton_iff.mp hxc)
+        exact Subtype.ext (mem_centralizer_singleton_iff.mp hxc).eq
       rw [hCv0, ← hTmap] at hρx
       obtain ⟨⟨y, hyH⟩, hyT, hyx⟩ := hρx
       change y ∈ zpowers t ⊔ (S ⊓ L) ⊔ zpowers w at hyT

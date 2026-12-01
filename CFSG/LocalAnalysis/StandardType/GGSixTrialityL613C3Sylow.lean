@@ -157,10 +157,10 @@ theorem sig3_eq_three_iff (k : Fin 4) : sig3 k = 3 ↔ k = 3 := by
 theorem pThree_le_centralizer (ω : Kˣ) : pThree H ≤ Subgroup.centralizer {zStd ω} := by
   refine sup_le ?_ (Subgroup.zpowers_le.mpr ?_)
   · rintro _ ⟨c, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, torusHom_apply, zStd, ← dgHom_apply,
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, torusHom_apply, zStd, ← dgHom_apply,
       ← dgHom_apply, ← map_mul, ← map_mul]
     exact congrArg dgHom (mul_comm _ _)
-  · rw [Subgroup.mem_centralizer_singleton_iff, zStd, wg_mul_dg]
+  · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, zStd, wg_mul_dg]
     congr 2
     funext k
     simp only [sig3_eq_three_iff]

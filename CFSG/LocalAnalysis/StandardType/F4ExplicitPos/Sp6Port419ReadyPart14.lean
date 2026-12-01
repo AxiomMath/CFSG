@@ -48,7 +48,7 @@ theorem map_le_centralizer_singleton_of_fixed
     have := hH hw
     rwa [Subgroup.mem_centralizer_singleton_iff] at this
   have h := congrArg F hcomm
-  simpa only [map_mul, hy] using h
+  simpa only [map_mul, hy, Commute, SemiconjBy] using h
 
 theorem rootSpan_ratOrbit_le_centralizer_of_fixed
     {τ : Tag} {L : Type} [Field L]
@@ -116,7 +116,7 @@ theorem rootSpan_rationalRoots_le_centralizer_of_fixed
     rootSpan τ L (rationalRoots S.ρ χ i) ≤
       Subgroup.centralizer ({y} : Set (ModGL τ L)) :=
   rootSpan_ratOrbit_le_centralizer_of_fixed S.D S.ρ S.frob
-    (fun _γ hγ => isRoot_of_mem_componentRoots hγ) hyF hiC
+    (fun _ hγ => isRoot_of_mem_componentRoots hγ) hyF hiC
 
 theorem mem_centralizer_of_mem_centralizer_rootSpan
     {τ : Tag} {L : Type} [Field L]

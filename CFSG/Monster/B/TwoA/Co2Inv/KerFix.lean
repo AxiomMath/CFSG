@@ -133,19 +133,19 @@ theorem qK_fix_Zsp
     change qElt e l t = QuotientGroup.mk (gO (affC e l)) * QuotientGroup.mk (PO (transP t))
     rw [qElt, QuotientGroup.mk_mul]
   refine wAct_eq_of_zVec _ (fun s => ?_) hz
-  rw [hsplit, wAct_mul, Module.End.mul_apply, sign_fix_zVec he hl s, perm_fix_zVec ht s]
+  rw [hsplit, wAct_mul, mul_apply_eq_comp, sign_fix_zVec he hl s, perm_fix_zVec ht s]
 
 theorem resZ_eq_one_iff
     (k : Cr) :
     resZ k = 1 ↔ ∀ z ∈ Zsp, wAct v0 (k : Kstab v0)⁻¹ z = z := by
   constructor
   · intro h z hz
-    have := congrArg (fun φ : TauCeti.BilinForm.isometryGroup bZ =>
+    have := congrArg (fun φ : LinearMap.BilinForm.isometryGroup bZ =>
       (((φ : Zsp ≃ₗ[ZMod 2] Zsp) ⟨z, hz⟩ : Zsp) : Wv v0)) h
-    simpa only [coe_resZ_apply, OneMemClass.coe_one, LinearEquiv.coe_one, id] using this
+    simpa only [coe_resZ_apply, OneMemClass.coe_one, FunLike.coe_one_eq_id, id] using this
   · intro h
     refine Subtype.ext (LinearEquiv.ext fun x => Subtype.ext ?_)
-    simpa only [coe_resZ_apply, OneMemClass.coe_one, LinearEquiv.coe_one, id] using h x x.2
+    simpa only [coe_resZ_apply, OneMemClass.coe_one, FunLike.coe_one_eq_id, id] using h x x.2
 
 theorem resZ_eq_one_of_fix
     (k : Cr) (h : ∀ z ∈ Zsp, wAct v0 (k : Kstab v0) z = z) :

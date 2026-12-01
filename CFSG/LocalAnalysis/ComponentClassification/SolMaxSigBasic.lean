@@ -30,12 +30,10 @@ theorem map_centralizer_singleton_aut (φ : MulAut X) (b : X) :
   simp only [mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨g, hg, rfl⟩
-    rw [← map_mul, ← map_mul, hg]
+    exact hg.map φ.toMonoidHom
   · intro hh
     refine ⟨φ.symm h, ?_, by simp⟩
-    apply φ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hh
+    simpa using hh.map φ.symm.toMonoidHom
 
 theorem map_centralizer_aut (φ : MulAut X) (E : Subgroup X) :
     (centralizer (E : Set X)).map φ.toMonoidHom =

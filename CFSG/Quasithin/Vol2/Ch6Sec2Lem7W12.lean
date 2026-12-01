@@ -125,8 +125,8 @@ theorem res627QL24_of
     have hrel := Subgroup.relIndex_mul_card (Subgroup.zpowers a) As
     rw [inf_eq_left.mpr hle, hAs4, hza] at hrel
     have hri : (Subgroup.zpowers a).relIndex As = 2 := by omega
-    rw [mQuot, hri]
-    simp
+    rw [mQuot, hri, Nat.padicValNat_def, Nat.Prime.multiplicity_self]
+    norm_num
   have hHV : ¬ H ≤ Subgroup.normalizer (V : Set G) := fun hle => a18 (a20.trans hle)
   have hres : ∀ K K' : Subgroup G, K ∈ cComp H → K' ∈ cComp H → 3 ∣ Nat.card K →
       3 ∣ Nat.card K' → K = K' := fun K K' hK₁ hK₂ h₁ h₂ =>

@@ -204,8 +204,8 @@ theorem exists_ggDer_famStabilizerSubgroup_le_reflection [Finite K] {p : ℕ} (h
   refine ⟨k, ?_⟩
   rw [LayerCores.ggDer_eq_map_derivedSeries]
   rintro _ ⟨x, hx, rfl⟩
-  have hx' : QuotientGroup.mk' N x ∈ derivedSeries (H ⧸ N) k := by
-    rw [← map_derivedSeries_eq (QuotientGroup.mk'_surjective N) k]
+  have hx' : QuotientGroup.mk' N x ∈ Subgroup.derivedSeries (H ⧸ N) k := by
+    rw [← Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective N) k]
     exact Subgroup.mem_map_of_mem _ hx
   rw [hk, Subgroup.mem_bot] at hx'
   exact (QuotientGroup.eq_one_iff x).1 hx'

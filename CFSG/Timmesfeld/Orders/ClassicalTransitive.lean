@@ -58,7 +58,7 @@ theorem exists_mem_orthogonalGroup_apply_eq (hQ : (polarBilin Q).Nondegenerate)
   · obtain ⟨z, hz, hxz, hzy⟩ := exists_singular_polar_ne_zero hQ h2 hx hy hx0 hy0 hxy
     refine ⟨reflect Q (z + y) * reflect Q (x + z),
       mul_mem (reflect_mem_orthogonalGroup Q _) (reflect_mem_orthogonalGroup Q _), ?_⟩
-    rw [LinearEquiv.mul_apply, reflect_add_apply h2 (hx.trans hz.symm) hxz,
+    rw [mul_apply_eq_comp, reflect_add_apply h2 (hx.trans hz.symm) hxz,
       reflect_add_apply h2 (hz.trans hy.symm) hzy]
   · exact ⟨reflect Q (x + y), reflect_mem_orthogonalGroup Q _,
       reflect_add_apply h2 (hx.trans hy.symm) hxy⟩
@@ -72,8 +72,8 @@ theorem exists_mem_orthogonalGroup_apply_pair (hQ : (polarBilin Q).Nondegenerate
   have hpol : polar Q P'.e (g P.f) = 1 := by rw [← hge, polar_map_of_mem hg, P.polar_ef]
   refine ⟨eichler Q P'.e ((1 : K)⁻¹ • (P'.f - g P.f)) * g,
     mul_mem (eichler_mem_orthogonalGroup Q _ _) hg, ?_, ?_⟩
-  · rw [LinearEquiv.mul_apply, hge, eichler_apply_self]
-  · rw [LinearEquiv.mul_apply,
+  · rw [mul_apply_eq_comp, hge, eichler_apply_self]
+  · rw [mul_apply_eq_comp,
       eichler_apply_eq_of_polar_eq P'.Q_e hQf hpol P'.polar_ef one_ne_zero]
 
 end CFSG.Timmesfeld.ClassicalOrders

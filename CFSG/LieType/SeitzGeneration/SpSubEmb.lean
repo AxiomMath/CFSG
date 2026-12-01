@@ -24,9 +24,9 @@ theorem spLin_spLinEquiv_symm (h : sesqUnitaryGroup (spForm r K)) :
   carrier := {a | ∀ u ∈ U, spEnd a u ∈ U ∧ spEnd a⁻¹ u ∈ U}
   mul_mem' := fun {a b} ha hb u hu => by
     refine ⟨?_, ?_⟩
-    · rw [spEnd_mul, Module.End.mul_apply]
+    · rw [spEnd_mul, mul_apply_eq_comp]
       exact (ha _ (hb u hu).1).1
-    · rw [mul_inv_rev, spEnd_mul, Module.End.mul_apply]
+    · rw [mul_inv_rev, spEnd_mul, mul_apply_eq_comp]
       exact (hb _ (ha u hu).2).2
   one_mem' := fun u hu => by simpa [spEnd_one] using hu
   inv_mem' := fun {a} ha u hu => by simpa using (ha u hu).symm
@@ -110,7 +110,7 @@ theorem extEquiv_isometry (g : StatedSp m K) (v v' : Fin r ⊕ Fin r → K) :
     · obtain ⟨x, rfl⟩ : ∃ x, (e.φ x : Fin r ⊕ Fin r → K) = u :=
         ⟨e.φ.symm ⟨u, hu⟩, by simp⟩
       change e.extEquiv 1 (e.φ x) = e.φ x
-      rw [e.extEquiv_of_mem, spEnd_one, Module.End.one_apply]
+      rw [e.extEquiv_of_mem, spEnd_one, one_apply_eq_self]
     · exact e.extEquiv_of_mem_W 1 hw
   map_mul' g h := by
     apply Subtype.ext
@@ -120,7 +120,7 @@ theorem extEquiv_isometry (g : StatedSp m K) (v v' : Fin r ⊕ Fin r → K) :
         ⟨e.φ.symm ⟨u, hu⟩, by simp⟩
       change e.extEquiv (g * h) (e.φ x) = e.extEquiv g (e.extEquiv h (e.φ x))
       rw [e.extEquiv_of_mem, e.extEquiv_of_mem, e.extEquiv_of_mem, spEnd_mul,
-        Module.End.mul_apply]
+        mul_apply_eq_comp]
     · change e.extEquiv (g * h) w = e.extEquiv g (e.extEquiv h w)
       rw [e.extEquiv_of_mem_W _ hw, e.extEquiv_of_mem_W _ hw, e.extEquiv_of_mem_W _ hw]
 
@@ -164,12 +164,12 @@ theorem ext_spTransvection (x : Fin m ⊕ Fin m → K) (t : K) :
       ext u
       simp only [LinearMap.coe_comp, Function.comp_apply, LinearMap.coe_restrict_apply,
         LinearMap.id_coe, id_eq]
-      rw [← Module.End.mul_apply, ← spEnd_mul, mul_inv_cancel, spEnd_one, Module.End.one_apply])
+      rw [← mul_apply_eq_comp, ← spEnd_mul, mul_inv_cancel, spEnd_one, one_apply_eq_self])
     (by
       ext u
       simp only [LinearMap.coe_comp, Function.comp_apply, LinearMap.coe_restrict_apply,
         LinearMap.id_coe, id_eq]
-      rw [← Module.End.mul_apply, ← spEnd_mul, inv_mul_cancel, spEnd_one, Module.End.one_apply])
+      rw [← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one, one_apply_eq_self])
 
 theorem restrictEquiv_apply (a : spStab e.U) (u : e.U) :
     (e.restrictEquiv a u : Fin r ⊕ Fin r → K) = spEnd (a : StatedSp r K) u := rfl
@@ -226,8 +226,8 @@ theorem spEnd_mem_W (a : spStab e.U) {w : Fin r ⊕ Fin r → K} (hw : w ∈ e.W
     spEnd (a : StatedSp r K) w ∈ e.W := by
   intro u hu
   have h := spEnd_isometry (a : StatedSp r K) (spEnd (a : StatedSp r K)⁻¹ u) w
-  rw [← Module.End.mul_apply, ← spEnd_mul, mul_inv_cancel, spEnd_one,
-    Module.End.one_apply] at h
+  rw [← mul_apply_eq_comp, ← spEnd_mul, mul_inv_cancel, spEnd_one,
+    one_apply_eq_self] at h
   rw [h]
   exact hw _ (a.2 u hu).2
 
@@ -237,10 +237,10 @@ theorem commute_ext (a : spStab e.U) {g : StatedSp m K} (h : e.res a * g = g * e
   refine e.linearMap_ext (fun u hu => ?_) (fun w hw => ?_)
   · obtain ⟨x, rfl⟩ : ∃ x, (e.φ x : Fin r ⊕ Fin r → K) = u :=
       ⟨e.φ.symm ⟨u, hu⟩, by simp⟩
-    rw [Module.End.mul_apply, Module.End.mul_apply, e.spEnd_ext_of_mem, ← e.φ_spEnd_res,
-      ← e.φ_spEnd_res, e.spEnd_ext_of_mem, ← Module.End.mul_apply, ← Module.End.mul_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, e.spEnd_ext_of_mem, ← e.φ_spEnd_res,
+      ← e.φ_spEnd_res, e.spEnd_ext_of_mem, ← mul_apply_eq_comp, ← mul_apply_eq_comp,
       ← spEnd_mul, ← spEnd_mul, h]
-  · rw [Module.End.mul_apply, Module.End.mul_apply, e.spEnd_ext_of_mem_orth _ hw,
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, e.spEnd_ext_of_mem_orth _ hw,
       e.spEnd_ext_of_mem_orth _ (e.spEnd_mem_W a hw)]
 
 theorem res_eq_one_iff (a : spStab e.U) :
@@ -249,13 +249,13 @@ theorem res_eq_one_iff (a : spStab e.U) :
   · intro h u hu
     obtain ⟨x, rfl⟩ : ∃ x, (e.φ x : Fin r ⊕ Fin r → K) = u :=
       ⟨e.φ.symm ⟨u, hu⟩, by simp⟩
-    rw [← e.φ_spEnd_res, h, spEnd_one, Module.End.one_apply]
+    rw [← e.φ_spEnd_res, h, spEnd_one, one_apply_eq_self]
   · intro h
     rw [ext_eq_iff, spEnd_one]
     refine LinearMap.ext fun x => ?_
     apply e.φ.injective
     apply Subtype.ext
-    rw [e.φ_spEnd_res, h _ (e.φ x).2, Module.End.one_apply]
+    rw [e.φ_spEnd_res, h _ (e.φ x).2, one_apply_eq_self]
 
 end SpSubEmb
 

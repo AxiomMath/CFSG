@@ -558,7 +558,7 @@ theorem ggSixTCDstarPOmegaMinus_of_leaves
       have hgc := (Subgroup.mem_inf.mp hg).1
       rw [Subgroup.mem_centralizer_singleton_iff] at hgc ⊢
       apply hj
-      simpa only [map_mul] using hgc
+      simpa only [map_mul] using hgc.eq
     exact ⟨hle, IsSubnormal.step hle hnorm
       (IsSubnormal.refl (Subgroup.centralizer ({ℓ d} : Set ↥(spinGroup Q)))), hQtb⟩
   have hmap : (Subgroup.centralizer ({ℓ d} : Set ↥(spinGroup Q))).map ψ =

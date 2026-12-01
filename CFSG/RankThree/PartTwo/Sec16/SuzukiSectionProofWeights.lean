@@ -104,7 +104,7 @@ theorem map_mem_wsp {g : GL (Fin 3) K} (hg : g ∈ Subgroup.normalizer (M : Set 
       rw [pow_succ, mul_assoc, hstep, ← mul_assoc, ih, mul_assoc, ← pow_succ]
   have h1 := congrArg (fun f : Module.End (AlgebraicClosure K) (Fin 3 → AlgebraicClosure K) =>
     f v) (hpow k)
-  simp only [Module.End.mul_apply] at h1
+  simp only [mul_apply_eq_comp] at h1
   change ((endL (m : GL (Fin 3) K) - χ (conjInv hg m) • 1) ^ k) (endL g v) = 0
   rw [h1, hk, map_zero]
 
@@ -120,7 +120,7 @@ theorem wsp_comp_ne_bot {g : GL (Fin 3) K} (hg : g ∈ Subgroup.normalizer (M : 
   have hinj : Function.Injective (endL g) := by
     intro x y hxy
     have := congrArg (endL g⁻¹) hxy
-    rwa [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+    rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
       at this
   exact hinj (h1.trans (map_zero _).symm)
 
@@ -133,7 +133,7 @@ theorem weight_pow {n : ℕ} (hn : (n : K) ≠ 0) (hMn : ∀ m ∈ M, m ^ n = 1)
     induction j with
     | zero => simp
     | succ j ih =>
-      rw [pow_succ', Module.End.mul_apply, ih, map_smul, apply_of_mem_wsp hn hMn m hv, smul_smul,
+      rw [pow_succ', mul_apply_eq_comp, ih, map_smul, apply_of_mem_wsp hn hMn m hv, smul_smul,
         pow_succ]
   rw [Subgroup.coe_pow, map_pow, h2 k] at h1
   exact (smul_left_injective _ hv0 h1).symm
@@ -288,7 +288,7 @@ theorem false_of_order_five [Finite K] {y g : GL (Fin 3) K} (hy5 : y ^ 5 = 1) (h
     · have h1 := apply_of_mem_wsp hn hMn ⟨y, hyM⟩ hx
       have h2 : χ ⟨y, hyM⟩ = 1 := hall ⟨χ, hχ⟩
       rw [h2, one_smul] at h1
-      rw [Module.End.one_apply]
+      rw [one_apply_eq_self]
       exact h1
   let act : Wt M → Wt M := fun χ => ⟨χ.1 ∘ conjInv hgM, wsp_comp_ne_bot hgM χ.2⟩
   have hact : ∀ χ : Wt M, (act χ).1 ⟨y, hyM⟩ = χ.1 ⟨y, hyM⟩ ^ 3 := by
@@ -303,7 +303,7 @@ theorem false_of_order_five [Finite K] {y g : GL (Fin 3) K} (hy5 : y ^ 5 = 1) (h
     rw [h1]
     obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot χ₀.2
     have h2 := apply_of_mem_wsp hn hMn (1 : M) hv
-    rw [OneMemClass.coe_one, map_one, Module.End.one_apply] at h2
+    rw [OneMemClass.coe_one, map_one, one_apply_eq_self] at h2
     have h3 : (1 : AlgebraicClosure K) • v = χ₀.1 1 • v := by rw [one_smul]; exact h2
     exact (smul_left_injective _ hv0 h3).symm
   let w : Fin 4 → Wt M := fun i => act^[i] χ₀

@@ -398,7 +398,7 @@ theorem sep
   have hend : (((g : adjointGroup ReeTag.F4.tag K) : ModGL ReeTag.F4.tag K) :
       Module.End K (RootModule ReeTag.F4.tag K)) = 1 := by
     refine ext_posVec fun p hp => ?_
-    rw [Module.End.one_apply]
+    rw [one_apply_eq_self]
     exact hbasis p (by rwa [dim_F4] at hp)
   exact Subtype.ext (Subtype.ext (Units.ext hend))
 

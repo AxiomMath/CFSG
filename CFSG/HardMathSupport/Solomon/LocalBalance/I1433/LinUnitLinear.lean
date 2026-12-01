@@ -84,7 +84,7 @@ theorem commutator_acts_trivially_of_scalars {A Ba Bb : GL (Fin n) k} {h : k[X]}
   have e1 : ((glA A : LinearMap.GeneralLinearGroup k (Fin n → k)) : Module.End k (Fin n → k)) v =
       Ma (Mb (u : Fin n → k)) := by
     conv_lhs => rw [hcomm]
-    simp only [glA_mul, Units.val_mul, Module.End.mul_apply, hu]
+    simp only [glA_mul, Units.val_mul, mul_apply_eq_comp, hu]
     rfl
   have hMaMb : ∀ w : primaryComponent (glA A : Module.End k (Fin n → k)) h,
       Ma (Mb (w : Fin n → k)) = Mb (Ma (w : Fin n → k)) := by
@@ -217,7 +217,7 @@ theorem linear_matrix_core (h3 : (3 : k) ≠ 0) {A Ba Bb : GL (Fin n) k}
           Module.End k (Fin n → k)) ((c' : k) • v) := by
       conv_lhs => rw [hAeq]
       rw [glA_mul]
-      simp only [Units.val_mul, Module.End.mul_apply]
+      simp only [Units.val_mul, mul_apply_eq_comp]
       congr 1
       ext i
       simp [glA, Matrix.GeneralLinearGroup.scalar]

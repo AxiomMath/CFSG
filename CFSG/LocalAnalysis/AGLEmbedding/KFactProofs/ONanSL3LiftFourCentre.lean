@@ -44,7 +44,7 @@ theorem conj_eq_of_comm_mem {K Z : Subgroup X} [K.Normal] (hK : commutator K = �
           _ = (x * (κ : X) * x⁻¹) * ((κ : X)⁻¹ * (x * (κ' : X) * x⁻¹ * (κ' : X)⁻¹)) := by
             rw [mul_assoc _ _ ((κ : X)⁻¹), h1]
           _ = (x * (κ : X) * x⁻¹ * (κ : X)⁻¹) * (x * (κ' : X) * x⁻¹ * (κ' : X)⁻¹) := by group }
-  have hker : commutator K ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : commutator K ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   intro κ hκ
   have hk : (⟨κ, hκ⟩ : K) ∈ commutator K := by rw [hK]; exact Subgroup.mem_top _
   have h := congrArg (fun y : Subgroup.center K => ((y : K) : X)) (MonoidHom.mem_ker.1 (hker hk))

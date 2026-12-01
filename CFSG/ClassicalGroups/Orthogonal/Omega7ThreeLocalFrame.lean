@@ -118,7 +118,7 @@ theorem exists_mem_orthogonalGroup_apply_eq_of_map_eq {V : Type*} [AddCommGroup 
         rw [polar_add_left, polar_self_eq_two_mul, polar_comm Q w u, hQs]
       rw [this, div_self hs, one_smul]
       abel
-    rw [LinearEquiv.mul_apply, h1, map_neg, reflect_apply hw, polar_self_eq_two_mul,
+    rw [mul_apply_eq_comp, h1, map_neg, reflect_apply hw, polar_self_eq_two_mul,
       mul_div_assoc, div_self hw, mul_one]
     module
   · refine ⟨reflect Q (u - w), reflect_mem_orthogonalGroup Q _, ?_⟩
@@ -171,7 +171,7 @@ theorem Frame.mem_Omega7_conj_of_reflect_pair [Finite K] (F : Frame K) {m : GL I
     obtain ⟨y, rfl⟩ : ∃ y, F.lin y = x := ⟨F.lin.symm x, F.lin.apply_symm_apply x⟩
     have h1 : ((F.P⁻¹ : GL Idx K) : Matrix Idx Idx K) *ᵥ ((F.P : Matrix Idx Idx K) *ᵥ y) = y := by
       rw [Matrix.mulVec_mulVec, hPP, Matrix.one_mulVec]
-    rw [LinearEquiv.mul_apply, F.reflect_lin hw, F.reflect_lin hu, ← hm, toLinEquiv_apply,
+    rw [mul_apply_eq_comp, F.reflect_lin hw, F.reflect_lin hu, ← hm, toLinEquiv_apply,
       F.lin_apply, Units.val_mul, Units.val_mul, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
       h1]
     rfl

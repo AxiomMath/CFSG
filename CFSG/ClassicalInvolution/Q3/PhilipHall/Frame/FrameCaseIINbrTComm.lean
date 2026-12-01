@@ -43,7 +43,9 @@ theorem le_trivialOnQuot_of_mutual_normalizer {G : Type} [Group G] [Finite G]
       padicValNat 2 (Nat.card ↥(M ⊓ L)) = 1 by omega) with h0 | h1
   ·
     have hodd : Odd (Nat.card ↥(M ⊓ L)) := by
-      rcases padicValNat.eq_zero_iff.mp h0 with h | h | h
+      have h0' : multiplicity 2 (Nat.card ↥(M ⊓ L)) = 0 :=
+        by simpa [Nat.padicValNat_def] using h0
+      rcases Nat.multiplicity_eq_zero_iff.mp h0' with h | h | h
       · exact absurd h (by norm_num)
       · exact absurd h (Nat.card_pos.ne')
       · exact Nat.odd_iff.mpr (by omega)

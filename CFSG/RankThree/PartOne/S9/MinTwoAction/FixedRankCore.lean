@@ -481,7 +481,7 @@ theorem fixedRank_core (hq2 : q ≠ 2) (hq5 : q ≠ 5) (hPq : IsPGroup q P)
     have hmkc : (c : P ⧸ frattini P) = ((y : P ⧸ frattini P))⁻¹ * ((y : P ⧸ frattini P))⁻¹ := by
       have h := congrArg (fun f : Module.End (ZMod q) (Additive (P ⧸ frattini P)) =>
         f (Additive.ofMul (y : P ⧸ frattini P))) hzV
-      simp only [frattiniRep_apply, LinearMap.neg_apply, Module.End.one_apply] at h
+      simp only [frattiniRep_apply, LinearMap.neg_apply, one_apply_eq_self] at h
       have h' : ((ρ (inl z) y : P) : P ⧸ frattini P) = ((y : P ⧸ frattini P))⁻¹ :=
         congrArg Additive.toMul h
       rw [hc, QuotientGroup.mk_mul, QuotientGroup.mk_inv, h']

@@ -139,7 +139,7 @@ theorem stmt6_1_11 (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10) : Stmt6_1_11 := by
         exact Subgroup.relIndex_dvd_card _ _
       obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
       unfold mQuot at hm
-      rw [hj, padicValNat.prime_pow] at hm
+      rw [hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hm
       rw [hj, hm]
     have := card_mul_relIndex_of_le (inf_le_left : A ⊓ Subgroup.centralizer (V : Set G) ≤ A)
     rw [hrel, hAcard] at this
@@ -167,7 +167,7 @@ theorem stmt6_1_11 (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10) : Stmt6_1_11 := by
         exact Subgroup.relIndex_dvd_card _ _
       obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
       unfold mQuot at hm
-      rw [hj, padicValNat.prime_pow] at hm
+      rw [hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hm
       rw [hj, hm]
     have := card_mul_relIndex_of_le (inf_le_left : B ⊓ Subgroup.centralizer (V : Set G) ≤ B)
     rw [hrel, hBcard] at this

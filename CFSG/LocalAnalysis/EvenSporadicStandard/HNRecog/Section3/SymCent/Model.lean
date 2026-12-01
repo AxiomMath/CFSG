@@ -218,10 +218,10 @@ theorem symModel_mem_derived_iff (u : Z 2 × Sym 6) :
   constructor
   · intro hu
     refine ⟨?_, ?_⟩
-    · have h := Abelianization.commutator_subset_ker (MonoidHom.fst (Z 2) (Sym 6)) hu
+    · have h := Group.Abelianization.commutator_le_ker (MonoidHom.fst (Z 2) (Sym 6)) hu
       rw [MonoidHom.mem_ker] at h
       simpa using h
-    · have h := Abelianization.commutator_subset_ker
+    · have h := Group.Abelianization.commutator_le_ker
         ((Equiv.Perm.sign : Sym 6 →* ℤˣ).comp (MonoidHom.snd (Z 2) (Sym 6))) hu
       simpa [MonoidHom.mem_ker] using h
   · rintro ⟨h1, h2⟩

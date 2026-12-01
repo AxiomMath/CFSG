@@ -143,7 +143,7 @@ theorem blockGL_ne_scalar_of_ne_one (hm : 1 ≤ m) {X : GL (Fin k) K} (hX : X �
   ext i j
   have := congrFun (congrFun h (finSumFinEquiv (Sum.inl i))) (finSumFinEquiv (Sum.inl j))
   rw [blockGL_apply_inl, scalar_apply_finSumFinEquiv] at this
-  rw [this, Units.val_one, one_apply, ← h0]
+  rw [this, Units.val_one, Matrix.one_apply, ← h0]
   simp
 
 theorem blockGL_mul_diagonal_comm (X : GL (Fin k) K) {d : Fin (k + m) → K}

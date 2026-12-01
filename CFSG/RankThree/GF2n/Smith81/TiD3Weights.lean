@@ -139,7 +139,7 @@ theorem fixed_in_line [CharP F 2] {R : Subgroup SL(2, F)} (hR2 : IsPGroup 2 R)
   obtain ⟨mh, hmh⟩ := D.surj h
   set f : M₀.E := φS mh⁻¹ e with hfdef
   have hef : e = φS mh f := by
-    rw [hfdef, ← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [hfdef, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     rfl
   obtain ⟨c, hfc⟩ := D.fix_U (f := f) fun a => by
     obtain ⟨ma, hma⟩ := D.surj (D2.uSL a)
@@ -148,9 +148,9 @@ theorem fixed_in_line [CharP F 2] {R : Subgroup SL(2, F)} (hR2 : IsPGroup 2 R)
     have h2 : φS (mh * ma * mh⁻¹) e = e := he _ (by rw [h1]; exact hR a)
     have h3 : φS ma f = f := by
       have h4 : φS (mh⁻¹ * (mh * ma * mh⁻¹)) e = f := by
-        rw [map_mul, LinearEquiv.mul_apply, h2]
+        rw [map_mul, mul_apply_eq_comp, h2]
       rw [show mh⁻¹ * (mh * ma * mh⁻¹) = ma * mh⁻¹ by group, map_mul,
-        LinearEquiv.mul_apply] at h4
+        mul_apply_eq_comp] at h4
       exact h4
     exact ⟨ma, hma, h3⟩
   refine ⟨c, ?_⟩
@@ -473,8 +473,8 @@ theorem exists_B_ne_zero [CharP F 2] {t : ↥S} (ht1 : D.p t ≠ 1) (ht2 : D.p t
     have : D.p (t * mg) = D.p (mg * mu) := by
       rw [map_mul, map_mul, hmg, hmu, hga]
       group
-    rw [← LinearEquiv.mul_apply, ← map_mul, D.φS_eq_of_p_eq this, map_mul,
-      LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, D.φS_eq_of_p_eq this, map_mul,
+      mul_apply_eq_comp]
   rw [h1, hBinv]
   intro h0
   have hw2 : ((D.p mu : SL(2, F)) : Mat2 F) *ᵥ (Pi.single 1 1) = ![a, 1] := by

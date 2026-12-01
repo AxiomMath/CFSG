@@ -65,7 +65,7 @@ theorem ggWeylInRHom_roots {ν : GGWeyl D →* U} (hU2 : GGRootsGenerate D) (ψ 
 theorem ggOrbit_roots : GGOrbit D (ggRootsFamily D) := by
   intro J hJ
   refine ⟨1, (), fun γ hγ => ?_⟩
-  rw [map_one, Module.End.one_apply]
+  rw [map_one, one_apply_eq_self]
   simpa [ggRootsFamily] using hγ.1
 
 theorem injective_comp_of_rigid {ν : GGWeyl D →* U} (hν : GGWeylLift D ν)

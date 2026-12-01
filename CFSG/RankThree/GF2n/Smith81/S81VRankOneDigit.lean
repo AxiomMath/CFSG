@@ -51,7 +51,7 @@ theorem Exp.X_digit (X : D.Exp f) {B' : Finset (Fin f)}
       if Disjoint B (B'.erase r) then X.E (B ∪ B'.erase r) (D.s v₀) else 0 := by
     intro B
     have h1 := congrArg (fun F : V →ₗ[K] V => F (D.s v₀)) (X.hprod B (B'.erase r))
-    simp only [Module.End.mul_apply] at h1
+    simp only [mul_apply_eq_comp] at h1
     rw [h1]
     split_ifs <;> simp
   have hXz : D.X t (X.E (B'.erase r) (D.s v₀)) = ∑ B : Finset (Fin f),
@@ -120,7 +120,7 @@ theorem Exp.beta_digit [FiniteDimensional K V] (X : D.Exp f) (h : D.Setup v₀ k
     Finset.disjoint_left.1 hd (Finset.mem_of_mem_erase hx) hx
   have hprodz : X.E B' (X.E (B'.erase r) (D.s v₀)) = 0 := by
     have h1 := congrArg (fun F : V →ₗ[K] V => F (D.s v₀)) (X.hprod B' (B'.erase r))
-    simp only [Module.End.mul_apply] at h1
+    simp only [mul_apply_eq_comp] at h1
     rw [h1, ite_eq_right hdisj, LinearMap.zero_apply]
   have hzero : β (X.E B' (D.s v₀)) (X.E (B'.erase r) (D.s v₀)) = 0 := by
     rw [X.beta_adjoint hβρ B' (D.s v₀) (X.E (B'.erase r) (D.s v₀)), hprodz, map_zero]
@@ -128,7 +128,7 @@ theorem Exp.beta_digit [FiniteDimensional K V] (X : D.Exp f) (h : D.Setup v₀ k
     intro h0
     have h1 := congrArg Subtype.val h0
     exact hv'0 h1
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' _ hne0).1 h.fix1 ⟨v, hv⟩
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' _ hne0).1 h.fix1 ⟨v, hv⟩
   have hcv : c • X.E B' (D.s v₀) = v := by
     have h1 := congrArg Subtype.val hc
     exact h1
@@ -169,7 +169,7 @@ theorem V1_stable {β : V →ₗ[K] V →ₗ[K] K} (hβa : ∀ g u w, β (D.a g 
       simp [mul_assoc]
     have h1 : D.ρ n (D.a g w) = D.a g (D.ρ (D.Ad g⁻¹ n) w) := by
       have h2 := congrArg (fun F : V ≃ₗ[K] V => F w) key
-      simpa only [LinearEquiv.mul_apply] using h2
+      simpa only [mul_apply_eq_comp] using h2
     have h2 : D.ρ n (D.a g w) - D.a g w = D.a g (D.ρ (D.Ad g⁻¹ n) w - w) := by
       rw [h1, map_sub]
     rw [h2]

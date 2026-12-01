@@ -1,7 +1,8 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.SelfDualCharacteristicTwoParity
-public import Mathlib.Algebra.Module.Lattice
+public import Mathlib.Algebra.Module.Lattice.Basic
+public import Mathlib.Algebra.Module.Lattice.Full
 public import Mathlib.RingTheory.AdicCompletion.Functoriality
 public import Mathlib.Tactic.ENatToNat
 
@@ -36,7 +37,7 @@ variable {R K G V : Type*} [CommRing R] [Field K] [Algebra R K] [Group G]
     intro x
     induction x using Submodule.Quotient.induction_on with
     | H x =>
-      simp only [Module.End.mul_apply, LinearMap.reduceModIdeal_apply]
+      simp only [mul_apply_eq_comp, LinearMap.reduceModIdeal_apply]
       congr 1
       ext
       simp only [map_mul]
@@ -494,14 +495,18 @@ variable {R K V : Type*} [CommRing R] [Field K] [Algebra R K] [IsFractionRing R 
 noncomputable def latticeBasis {L : Submodule R V} [Module.Finite R L]
     (hsp : Submodule.span K (L : Set V) = ⊤) {ι : Type*} (e : Module.Basis ι R L) :
     Module.Basis ι K V :=
-  have : Submodule.IsLattice K L := ⟨Module.Finite.iff_fg.mp inferInstance, hsp⟩
-  e.extendOfIsLattice K
+  have : Submodule.IsFullLattice K L :=
+    { (Submodule.IsLattice.of_fg K (Module.Finite.iff_fg.mp inferInstance)) with
+      span_eq_top := hsp }
+  e.extendOfIsFullLattice K
 
 theorem latticeBasis_apply {L : Submodule R V} [Module.Finite R L]
     (hsp : Submodule.span K (L : Set V) = ⊤) {ι : Type*} (e : Module.Basis ι R L) (i : ι) :
     latticeBasis hsp e i = (e i : V) := by
-  have : Submodule.IsLattice K L := ⟨Module.Finite.iff_fg.mp inferInstance, hsp⟩
-  exact e.extendOfIsLattice_apply K i
+  have : Submodule.IsFullLattice K L :=
+    { (Submodule.IsLattice.of_fg K (Module.Finite.iff_fg.mp inferInstance)) with
+      span_eq_top := hsp }
+  exact e.extendOfIsFullLattice_apply K i
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 

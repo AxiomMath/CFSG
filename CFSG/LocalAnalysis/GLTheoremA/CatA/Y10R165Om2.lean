@@ -87,7 +87,7 @@ theorem ker_inf_le_fixedSpace_blockEnd_mul (hp : p.Prime) (hpF : (p : F) ≠ 0)
         (blockEnd A hp hpF hA t ht D * blockEnd A hp hpF hA t ht E) := by
   intro v hv
   rw [Submodule.mem_inf] at hv
-  rw [CFSG.RankThree.PartOne.KCOrthogonal.mem_fixedSpace, LinearEquiv.mul_apply]
+  rw [CFSG.RankThree.PartOne.KCOrthogonal.mem_fixedSpace, mul_apply_eq_comp]
   have h1 : blockEnd A hp hpF hA t ht D v = v :=
     blockEnd_apply_of_ker A hp hpF hA t ht D (LinearMap.mem_ker.mpr hv.1)
   have h2 : blockEnd A hp hpF hA t ht E v = v :=

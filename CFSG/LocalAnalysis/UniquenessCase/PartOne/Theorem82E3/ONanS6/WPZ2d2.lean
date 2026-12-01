@@ -170,7 +170,7 @@ theorem exists_E27_through (c : Ctx82E3 D)
     · exact absurd (orderOf_eq_one_iff.mp h) he1
     · exact h
   have heC : e ∈ C :=
-    ⟨he, Subgroup.mem_centralizer_singleton_iff.mpr (by group)⟩
+    ⟨he, Subgroup.mem_centralizer_singleton_iff.mpr (Commute.refl e)⟩
   have hZleC : Z ≤ C := by
     intro z hz
     refine ⟨hZleQ hz, ?_⟩

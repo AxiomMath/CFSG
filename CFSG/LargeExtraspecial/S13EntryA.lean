@@ -54,7 +54,7 @@ theorem fixFree_of (hirr : ¬ S.IsReducible) : FixFree S P := by
     rw [inv_inv] at hk'
     have e := hu _ hk'
     have e' := congrArg ((S.ρ m : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) e
-    simpa [Subgroup.coe_mul, LinearEquiv.mul_apply, apply_inv_apply_O] using e'
+    simpa [Subgroup.coe_mul, mul_apply_eq_comp, apply_inv_apply_O] using e'
   by_contra hv0
   have hUne : U ≠ ⊥ := fun h => hv0 ((Submodule.mem_bot (ZMod 2)).mp (h ▸ hv))
   by_cases hUt : U = ⊤

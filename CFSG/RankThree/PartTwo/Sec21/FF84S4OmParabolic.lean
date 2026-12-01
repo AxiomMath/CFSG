@@ -151,6 +151,7 @@ theorem card_Op_le {t y : F6} (ht : qMinus t = 0) (h0 : t ≠ 0) (hy : qMinus y 
     rw [add_assoc, add_self_F6, add_zero]; exact hy
   obtain ⟨e⟩ := Om_pair hs ht hst h0
   set K : Subgroup OmG := stabilizer OmG (y + t) ⊓ stabilizer OmG t with hK
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup ↥K := e.isSimpleGroup
   have hKS : K ≤ stabilizer OmG t := inf_le_right
   have hM : ((Op 2 (stabilizer OmG t)).subgroupOf K).Normal := by

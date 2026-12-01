@@ -44,7 +44,7 @@ theorem no_J_univ {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n)
       | mem x hx =>
         obtain ⟨⟨i, t⟩, rfl⟩ := hx
         exact ⟨torusElt_mem_adjointGroup i t, hy1 i t⟩
-      | one => exact ⟨one_mem _, by show ρ 1 y = y; rw [map_one, Module.End.one_apply]⟩
+      | one => exact ⟨one_mem _, by show ρ 1 y = y; rw [map_one, one_apply_eq_self]⟩
       | mul a b _ _ ha hb =>
         obtain ⟨ha1, ha2⟩ := ha
         obtain ⟨hb1, hb2⟩ := hb
@@ -57,7 +57,7 @@ theorem no_J_univ {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n)
         have : (⟨a⁻¹, inv_mem ha1⟩ : adjointGroup .E8 K) = (⟨a, ha1⟩ : adjointGroup .E8 K)⁻¹ := rfl
         rw [this]
         have h2 : ρ (⟨a, ha1⟩ : adjointGroup .E8 K)⁻¹ (ρ ⟨a, ha1⟩ y) = y := by
-          rw [act_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+          rw [act_mul, inv_mul_cancel, map_one, one_apply_eq_self]
         rwa [ha2] at h2
     obtain ⟨hg, hρg⟩ := key _ hh'
     exact hρg
@@ -104,7 +104,7 @@ theorem no_J_univ {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n)
     rw [hβ]
     simp [hρ0def]
   have h1 : xC .E8 K n8 1 = 1 :=
-    hinj (by ext v; rw [hid, map_one, Module.End.one_apply])
+    hinj (by ext v; rw [hid, map_one, one_apply_eq_self])
   exact xC_ne_one n8 1 h1
 
 theorem typeBound_of_minDeg {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n) (hmin : E8MinDeg K) :

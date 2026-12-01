@@ -138,7 +138,7 @@ theorem conjTwo_eq_mul_reflections (h0 : Invertible (hermForm 4 (Pi.single (0 : 
   apply LinearEquiv.ext
   intro x
   funext i
-  rw [coe_conjTwo, Subgroup.coe_mul, LinearEquiv.mul_apply,
+  rw [coe_conjTwo, Subgroup.coe_mul, mul_apply_eq_comp,
     TauCeti.QuadraticMap.coe_reflectionOrthogonal, TauCeti.QuadraticMap.coe_reflectionOrthogonal,
     reflection_single_omega 0, reflection_single_omega 1]
   fin_cases i

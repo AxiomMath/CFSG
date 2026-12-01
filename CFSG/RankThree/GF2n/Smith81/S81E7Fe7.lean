@@ -44,12 +44,12 @@ theorem orbit_actWord [CharP K 2] (ω : List ℕ) : ∀ a : Fin e7Data.d,
         Finsupp.single (e7Data_valid.sRefl (letter i) a) 1 := by
       refine ⟨((e7Data_valid.nm K (letter i) : e7Data_valid.minGroup K) :
         (Module.End K (V K))ˣ) * g, mul_mem (e7Data_valid.nm K (letter i)).2 hg, ?_⟩
-      rw [Units.val_mul, Module.End.mul_apply, hga, hnm]
+      rw [Units.val_mul, mul_apply_eq_comp, hga, hnm]
     obtain ⟨b, hb, hgb⟩ := ih _ hstep
     have hfold : actWord (i :: ω) (a : ℕ) =
         actWord ω ((e7Data_valid.sRefl (letter i) a : Fin e7Data.d) : ℕ) := by
       rw [e7Data_valid.sRefl_val]
-      try rfl
+      rfl
     exact ⟨b, hb.trans hfold.symm, hgb⟩
 
 theorem weight_vec_mem_orbit [CharP K 2] (ν : Fin e7Data.d) :
@@ -75,7 +75,7 @@ theorem IsHWLine.map [CharP K 2] {ℓ : Submodule K (V K)} (hℓ : IsHWLine K �
     IsHWLine K (ℓ.map (g : Module.End K (V K))) := by
   obtain ⟨g₁, hg₁, rfl⟩ := hℓ
   refine ⟨g * g₁, mul_mem hg hg₁, ?_⟩
-  rw [Submodule.map_span, Set.image_singleton, Units.val_mul, Module.End.mul_apply]
+  rw [Submodule.map_span, Set.image_singleton, Units.val_mul, mul_apply_eq_comp]
 
 theorem UL_le_Lam : UL K ≤ Lam K := by
   rw [UL, Subgroup.closure_le]
@@ -103,11 +103,11 @@ theorem Lam_transitive_hwLines [CharP K 2] {ℓ ℓ' : Submodule K (V K)} (hℓ 
   refine ⟨l₂ * m * l₁⁻¹, mul_mem (mul_mem hl₂ hm) (inv_mem hl₁), ?_⟩
   have hinv : ((l₁⁻¹ : (Module.End K (V K))ˣ) : Module.End K (V K))
       ((l₁ : Module.End K (V K)) (Finsupp.single μ₁ 1)) = Finsupp.single μ₁ 1 := by
-    rw [← Module.End.mul_apply, Units.inv_mul, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self]
   have key : ((l₂ * m * l₁⁻¹ : (Module.End K (V K))ˣ) : Module.End K (V K))
       ((l₁ : Module.End K (V K)) (Finsupp.single μ₁ 1)) =
       (l₂ : Module.End K (V K)) (Finsupp.single μ₂ 1) := by
-    rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply, hinv, hm_eq]
+    rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, hinv, hm_eq]
   rw [Submodule.map_span, Set.image_singleton, key]
 
 theorem single_mem_V0 {a : Fin e7Data.d} (ha : a ∈ idx0) :

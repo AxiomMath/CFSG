@@ -55,7 +55,7 @@ private theorem mapsTo_ker_of_comm (k q : Module.End F V) (h : k * q = q * k) :
     ∀ v ∈ LinearMap.ker q, k v ∈ LinearMap.ker q := by
   intro v hv
   rw [LinearMap.mem_ker] at hv ⊢
-  rw [← Module.End.mul_apply, ← h, Module.End.mul_apply, hv, map_zero]
+  rw [← mul_apply_eq_comp, ← h, mul_apply_eq_comp, hv, map_zero]
 
 omit [FiniteDimensional F V] in
 theorem eq_neg_one_of_involution_of_no_invariant_line (_hV : Module.finrank F V = 2)
@@ -302,12 +302,12 @@ private theorem split_ker_inf_eq_bot {p : ℕ} [Fact p.Prime] {W : Type} [AddCom
   have hu' : ((x : (Module.End (ZMod p) W)ˣ) : Module.End (ZMod p) W) u = u := by
     have h := congrArg (fun e : (Module.End (ZMod p) U₁)ˣ =>
       (e : Module.End (ZMod p) U₁) ⟨u, hu⟩) hx.1
-    simp only [Units.val_one, Module.End.one_apply] at h
+    simp only [Units.val_one, one_apply_eq_self] at h
     exact (coe_invariantRestrict_apply H U₁ hH₁ x ⟨u, hu⟩).symm.trans (congrArg Subtype.val h)
   have hv' : ((x : (Module.End (ZMod p) W)ˣ) : Module.End (ZMod p) W) v = v := by
     have h := congrArg (fun e : (Module.End (ZMod p) U₂)ˣ =>
       (e : Module.End (ZMod p) U₂) ⟨v, hv⟩) hx.2
-    simp only [Units.val_one, Module.End.one_apply] at h
+    simp only [Units.val_one, one_apply_eq_self] at h
     exact (coe_invariantRestrict_apply H U₂ hH₂ x ⟨v, hv⟩).symm.trans (congrArg Subtype.val h)
   rw [map_add, hu', hv']
   simp
@@ -484,7 +484,7 @@ private theorem neg_one_mem_of_restrict {W : Type} [AddCommGroup W] [Module (ZMo
       Module.End (ZMod p) W) = -1 := by
     apply LinearMap.ext_on_codisjoint hUT.codisjoint
     · intro u hu
-      rw [Subgroup.coe_mul, Units.val_mul, Module.End.mul_apply]
+      rw [Subgroup.coe_mul, Units.val_mul, mul_apply_eq_comp]
       have h₂ : ((n₂ : (Module.End (ZMod p) W)ˣ) : Module.End (ZMod p) W) u = u :=
         apply_eq_self_of_mem_ker hHU hn₂ hu
       have h₁ : ((n₁ : (Module.End (ZMod p) W)ˣ) : Module.End (ZMod p) W) u = -u := by
@@ -495,7 +495,7 @@ private theorem neg_one_mem_of_restrict {W : Type} [AddCommGroup W] [Module (ZMo
       rw [h₂, h₁]
       simp
     · intro v hv
-      rw [Subgroup.coe_mul, Units.val_mul, Module.End.mul_apply]
+      rw [Subgroup.coe_mul, Units.val_mul, mul_apply_eq_comp]
       have h₁ : ((n₁ : (Module.End (ZMod p) W)ˣ) : Module.End (ZMod p) W) v = v :=
         apply_eq_self_of_mem_ker hHT hn₁ hv
       have h₂ : ((n₂ : (Module.End (ZMod p) W)ˣ) : Module.End (ZMod p) W) v = -v := by
@@ -586,12 +586,12 @@ private theorem fixes_sup_span {W : Type} [AddCommGroup W] [Module (ZMod p) W]
   have hle : (ZMod p ∙ v₁) ⊔ (ZMod p ∙ v₂) ≤ LinearMap.ker (g - 1) := by
     refine sup_le ?_ ?_
     · rw [Submodule.span_singleton_le_iff_mem, LinearMap.mem_ker, LinearMap.sub_apply,
-        Module.End.one_apply, h₁, sub_self]
+        one_apply_eq_self, h₁, sub_self]
     · rw [Submodule.span_singleton_le_iff_mem, LinearMap.mem_ker, LinearMap.sub_apply,
-        Module.End.one_apply, h₂, sub_self]
+        one_apply_eq_self, h₂, sub_self]
   intro u hu
   have h := hle hu
-  rwa [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h
+  rwa [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h
 
 private theorem hasIsotropicPlaneGroup_of_elements {W : Type} [AddCommGroup W]
     [Module (ZMod p) W] [Module.Finite (ZMod p) W]
@@ -641,15 +641,15 @@ private theorem hasIsotropicPlaneGroup_of_elements {W : Type} [AddCommGroup W]
     fixes_sup_span (hfix₂₁ v₁ hv₁) hfix₂
   let Fix : Subgroup (Module.End (ZMod p) W)ˣ :=
     { carrier := {g | ∀ u ∈ π, (g : Module.End (ZMod p) W) u = u}
-      one_mem' := fun u _ => Module.End.one_apply u
+      one_mem' := fun u _ => one_apply_eq_self u
       mul_mem' := fun {g h} hg hh u hu => by
-        rw [Units.val_mul, Module.End.mul_apply, hh u hu, hg u hu]
+        rw [Units.val_mul, mul_apply_eq_comp, hh u hu, hg u hu]
       inv_mem' := fun {g} hg u hu => by
         have h1 : (g⁻¹ * g : (Module.End (ZMod p) W)ˣ) = 1 := inv_mul_cancel g
         have h2 : ((g⁻¹ : (Module.End (ZMod p) W)ˣ) : Module.End (ZMod p) W)
             ((g : Module.End (ZMod p) W) u) = u := by
-          rw [← Module.End.mul_apply, ← Units.val_mul, h1, Units.val_one,
-            Module.End.one_apply]
+          rw [← mul_apply_eq_comp, ← Units.val_mul, h1, Units.val_one,
+            one_apply_eq_self]
         rwa [hg u hu] at h2 }
   have hEfix : E ≤ Fix :=
     sup_le (Subgroup.zpowers_le.mpr hfix₁') (Subgroup.zpowers_le.mpr hfix₂')

@@ -84,7 +84,7 @@ theorem thetaQuotMulAut_eq_one_iff {L : Subgroup G} {y : G}
     set m := L.normalizerMonoidHom ⟨y, hy⟩ ⟨l, hl⟩ with hm
     have hm' : (m : G) = y * l * y⁻¹ := Sec4.normalizerMonoidHom_apply_coe hy _
     have h3 : m * (⟨l, hl⟩ : ↥L)⁻¹ ∈ aschbacherSolvableCore 3 ↥L := by
-      have h4 := Subgroup.Normal.conj_mem this _ h2 (⟨l, hl⟩ : ↥L)
+      have h4 := this.conj_mem (m⁻¹ * ⟨l, hl⟩) h2 (⟨l, hl⟩ : ↥L)
       have h5 := (aschbacherSolvableCore 3 ↥L).inv_mem h4
       have heq : ((⟨l, hl⟩ : ↥L) * (m⁻¹ * ⟨l, hl⟩) * (⟨l, hl⟩ : ↥L)⁻¹)⁻¹ =
           m * (⟨l, hl⟩ : ↥L)⁻¹ := by group
@@ -101,7 +101,7 @@ theorem thetaQuotMulAut_eq_one_iff {L : Subgroup G} {y : G}
       have hm' : (m : G) = y * l * y⁻¹ := Sec4.normalizerMonoidHom_apply_coe hy _
       have htm : t = m * l⁻¹ := Subtype.ext (by simpa [hm'] using hte)
       rw [htm] at ht
-      have h4 := Subgroup.Normal.conj_mem this _ ((aschbacherSolvableCore 3 ↥L).inv_mem ht) l⁻¹
+      have h4 := this.conj_mem ((m * l⁻¹)⁻¹) ((aschbacherSolvableCore 3 ↥L).inv_mem ht) l⁻¹
       have heq : l⁻¹ * (m * l⁻¹)⁻¹ * l⁻¹⁻¹ = m⁻¹ * l := by group
       rwa [heq] at h4
 

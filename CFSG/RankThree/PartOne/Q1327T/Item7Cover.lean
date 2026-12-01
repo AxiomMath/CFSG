@@ -57,7 +57,7 @@ theorem centralizer_map_eq [Finite M] {p : ℕ} (hp : p.Prime) (π : M →* Q)
   · rintro ⟨g, hg, rfl⟩
     have hg' : g ∈ Subgroup.centralizer ({ct} : Set M) := hg
     rw [Subgroup.mem_centralizer_singleton_iff] at hg' ⊢
-    rw [← map_mul, ← map_mul, hg']
+    exact hg'.map π
 
 theorem false_of_commutative_centralizer [Finite M] {p : ℕ} (hp : p.Prime) (π : M →* Q)
     (hπ : Function.Surjective π) (hker : π.ker ≤ Subgroup.center M) (hpk : ¬ p ∣ Nat.card π.ker)

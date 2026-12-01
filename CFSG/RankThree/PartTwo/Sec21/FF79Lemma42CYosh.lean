@@ -103,7 +103,7 @@ private lemma not_mem_commutator_sup_oResidual {K : Type} [Group K] [Finite K] (
   set n0 : N := ⟨x, Subgroup.le_normalizer x.2⟩ with hn0
   obtain ⟨φ, hφ⟩ := exists_hom_normalizer P ψ hψ x hx
   have hker : commutator N ⊔ CFSG.GH74.GLS.oResidual 3 N ≤ φ.ker :=
-    sup_le (Abelianization.commutator_subset_ker _)
+    sup_le (Group.Abelianization.commutator_le_ker _)
       (CFSG.RankThree.Transfer.oResidual_le_ker_of_isPGroup _ isPGroup_zmod3)
   have h1 : (CFSG.RankThree.Transfer.abelianPQuotientMap 3 N)
       ((n0 : N) : N ⧸ (commutator N ⊔ CFSG.GH74.GLS.oResidual 3 N)) = 1 := by

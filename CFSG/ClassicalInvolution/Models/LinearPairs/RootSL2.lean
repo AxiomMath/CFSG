@@ -343,7 +343,7 @@ theorem isClassicalSL2_rootSL2 (h2 : (2 : K) ≠ 0) (hn : 2 ≤ n) :
     exact CFSG.Semidihedral.OddFieldSL2.minusIdentity_orderOf K h2
   le_centralizer := by
     rintro _ ⟨A, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, rootInv, ← map_mul, ← map_mul, mul_neg, mul_one,
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, rootInv, ← map_mul, ← map_mul, mul_neg, mul_one,
       neg_mul, one_mul]
   centralizer_le_normalizer := by
     intro c hc

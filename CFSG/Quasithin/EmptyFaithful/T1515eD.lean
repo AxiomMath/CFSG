@@ -25,7 +25,7 @@ theorem a318Exclusion_of_isSporadic1515e {s : TauCeti.SporadicName} {N : ℕ}
   · rwa [CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num) e]
   · rw [Nat.card_congr e.toEquiv, hN]
 
-theorem two_le_pRank_M11_1515e [Finite NativeSporadic.M11] :
+theorem two_le_pRank_M11_1515e :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup NativeSporadic.M11) := by
   set x := mathieuWord m11GenA m11GenB m11WordX.toList
   set y := mathieuWord m11GenA m11GenB m11WordY.toList
@@ -46,7 +46,7 @@ theorem two_le_pRank_M11_1515e [Finite NativeSporadic.M11] :
   · rw [← Nat.mod_add_div n 3, pow_add, pow_mul, hx, one_pow, mul_one, h2] at h
     exact hyx2 h.symm
 
-theorem two_le_pRank_M22_1515e [Finite NativeSporadic.M22] :
+theorem two_le_pRank_M22_1515e :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup NativeSporadic.M22) := by
   set x := mathieuWord m22GenA m22GenB m22WordX.toList
   set y := mathieuWord m22GenA m22GenB m22WordY.toList
@@ -67,7 +67,7 @@ theorem two_le_pRank_M22_1515e [Finite NativeSporadic.M22] :
   · rw [← Nat.mod_add_div n 3, pow_add, pow_mul, hx, one_pow, mul_one, h2] at h
     exact hyx2 h.symm
 
-theorem two_le_pRank_M23_1515e [Finite NativeSporadic.M23] :
+theorem two_le_pRank_M23_1515e :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup NativeSporadic.M23) := by
   set x := mathieuWord m23GenA m23GenB m23WordX.toList
   set y := mathieuWord m23GenA m23GenB m23WordY.toList
@@ -88,25 +88,25 @@ theorem two_le_pRank_M23_1515e [Finite NativeSporadic.M23] :
   · rw [← Nat.mod_add_div n 3, pow_add, pow_mul, hx, one_pow, mul_one, h2] at h
     exact hyx2 h.symm
 
-theorem two_le_pRank_M12_1515e [Finite NativeSporadic.M12] :
+theorem two_le_pRank_M12_1515e :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup NativeSporadic.M12) := by
   obtain ⟨x, y, -, -, -, hxy, -, -, hcard, -⟩ := M12_sylow3_cubic_witness
   have := Fact.mk Nat.prime_three
   exact two_le_pRank_of_cubic (by norm_num) hxy hcard
 
-theorem two_le_pRank_M24_1515e [Finite NativeSporadic.M24] :
+theorem two_le_pRank_M24_1515e :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup NativeSporadic.M24) := by
   obtain ⟨x, y, -, -, -, hxy, -, -, hcard, -⟩ := M24_sylow3_cubic_witness
   have := Fact.mk Nat.prime_three
   exact two_le_pRank_of_cubic (by norm_num) hxy hcard
 
-theorem two_le_pRank_J2_1515e [Finite NativeSporadic.J2] :
+theorem two_le_pRank_J2_1515e :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup NativeSporadic.J2) := by
   obtain ⟨x, y, -, -, -, hxy, -, -, hcard, -⟩ := J2_sylow3_cubic_witness
   have := Fact.mk Nat.prime_three
   exact two_le_pRank_of_cubic (by norm_num) hxy hcard
 
-theorem two_le_pRank_He_1515e [Finite NativeSporadic.He] :
+theorem two_le_pRank_He_1515e :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup NativeSporadic.He) := by
   obtain ⟨x, y, -, -, -, hxy, -, -, hcard, -⟩ := He_sylow3_cubic_witness
   have := Fact.mk Nat.prime_three

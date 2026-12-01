@@ -322,7 +322,7 @@ theorem r890_lemma5d3 : Lemma5d3_890 := by
     have hc2 : o * l * o⁻¹ * l⁻¹ ∈ O := by
       have : o * l * o⁻¹ * l⁻¹ = o * (l * o⁻¹ * l⁻¹) := by group
       rw [this]
-      exact O.mul_mem ho (Subgroup.Normal.conj_mem inferInstance o⁻¹ (O.inv_mem ho) l)
+      exact O.mul_mem ho (Subgroup.Normal.conj_mem o⁻¹ (O.inv_mem ho) l)
     have hcen := hcenter
       (Subgroup.mem_subgroupOf.mpr hc2 : (⟨o * l * o⁻¹ * l⁻¹, hc1⟩ : D) ∈ O.subgroupOf D)
     rw [Subgroup.mem_centralizer_iff]
@@ -370,8 +370,8 @@ private theorem r90e1_three_fix {F V : Type*} [Field F] [AddCommGroup V] [Module
       rw [LinearMap.mem_ker, LinearMap.sub_apply, map_smul, map_add, hbx]
       simp [add_comm]
     have h3 : c • (u - b u) ∈ LinearMap.ker (a * b - 1) := by
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.mul_apply, map_smul, map_sub, hbx,
-        map_smul, map_sub, hau, hbu, Module.End.one_apply]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, mul_apply_eq_comp, map_smul, map_sub, hbx,
+        map_smul, map_sub, hau, hbu, one_apply_eq_self]
       simp only [smul_sub, smul_neg]
       abel
     have e1 : c • (u + b u) + c • (u - b u) = u := by
@@ -739,7 +739,7 @@ private theorem r90e1_fix_lift {G : Type} [Group G] [Finite G] {p : ℕ} [hp : F
   have hfixw : ((CFSG.ABGLocalTools.chiefConj hKX ⟨t, htK⟩ w : ↥X) : ↥X ⧸ Y') =
       (w : ↥X ⧸ Y') := by
     have h1 := LinearMap.mem_ker.mp hv
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero,
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero,
       CFSG.ABGLocalTools.chiefRep_apply_mk] at h1
     exact congrArg Additive.toMul h1
   set q : ↥X ⧸ Y' := (w : ↥X ⧸ Y') with hq

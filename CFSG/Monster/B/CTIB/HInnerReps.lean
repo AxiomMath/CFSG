@@ -196,21 +196,23 @@ theorem map_centralizer_labelS_xs :
   ext d
   constructor
   · rintro ⟨u, ⟨h1, h2⟩, rfl⟩
-    have h1' := Subgroup.mem_centralizer_singleton_iff.1 h1
-    have h2' := Subgroup.mem_centralizer_singleton_iff.1 h2
+    have h1' : u * labelS = labelS * u := Subgroup.mem_centralizer_singleton_iff.1 h1
+    have h2' : u * xs = xs * u := Subgroup.mem_centralizer_singleton_iff.1 h2
     rw [commute_iff_sEquiv, hl] at h1'
     rw [commute_iff_sEquiv, hx] at h2'
-    refine ⟨?_, Subgroup.mem_centralizer_singleton_iff.2 h1'⟩
+    refine ⟨?_, Subgroup.mem_centralizer_singleton_iff.2 ((commute_iff_eq _ _).2 h1')⟩
     rw [← centralizer_xhat]
-    exact Subgroup.mem_centralizer_singleton_iff.2 h2'
+    exact Subgroup.mem_centralizer_singleton_iff.2 ((commute_iff_eq _ _).2 h2')
   · rintro ⟨hJ, hc⟩
     have hJ' : d ∈ Jhat := hJ
     have hc' := Subgroup.mem_centralizer_singleton_iff.1 hc
     refine ⟨sEquiv.symm ⟨d, Jhat_le_Shat hJ'⟩, ⟨?_, ?_⟩, ?_⟩
     · refine Subgroup.mem_centralizer_singleton_iff.2 ?_
+      rw [commute_iff_eq]
       rw [commute_iff_sEquiv, hl, MulEquiv.apply_symm_apply]
       exact hc'
     · refine Subgroup.mem_centralizer_singleton_iff.2 ?_
+      rw [commute_iff_eq]
       rw [commute_iff_sEquiv, hx, MulEquiv.apply_symm_apply]
       rw [← centralizer_xhat] at hJ'
       exact Subgroup.mem_centralizer_singleton_iff.1 hJ'
@@ -235,11 +237,12 @@ theorem map_conj_centralizer_xs
   constructor
   · rintro ⟨s, ⟨h1, h2⟩, rfl⟩
     refine ⟨(conj_comm_iff g s a).2 h1, ?_⟩
-    rw [← hx, conj_comm_iff]
+    rw [commute_iff_eq, ← hx, conj_comm_iff]
     exact h2
   · rintro ⟨h1, h2⟩
     have hz : z = g⁻¹ * (g * z * g⁻¹) * g := by group
     rw [hz] at h1 h2
+    rw [commute_iff_eq] at h2
     rw [← hx, conj_comm_iff] at h2
     exact ⟨g * z * g⁻¹, ⟨(conj_comm_iff g _ a).1 h1, h2⟩, hz.symm⟩
 

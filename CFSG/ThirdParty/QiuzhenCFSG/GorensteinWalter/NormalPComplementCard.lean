@@ -31,9 +31,9 @@ public theorem normalPComplement_card_eq_divMaxPow
   rw [ha] at hcard
   rw [hcard, Nat.divMaxPow_base_pow_mul hp.ne_zero]
   have hndiv : ¬ p ∣ Nat.card N := hp.coprime_iff_not_dvd.mp hNcop
-  have hv : padicValNat p (Nat.card N) = 0 :=
-    padicValNat.eq_zero_of_not_dvd hndiv
-  have hdecomp := Nat.pow_padicValNat_mul_divMaxPow p (Nat.card N)
+  have hv : multiplicity p (Nat.card N) = 0 :=
+    multiplicity_eq_zero_of_not_dvd hndiv
+  have hdecomp := Nat.pow_multiplicity_mul_divMaxPow p (Nat.card N)
   rw [hv] at hdecomp
   simpa using hdecomp.symm
 

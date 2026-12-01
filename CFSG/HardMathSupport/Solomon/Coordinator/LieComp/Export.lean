@@ -27,7 +27,7 @@ theorem mem_center_of_commutator_mem_center {H : Type*} [Group H]
             = x * y * x⁻¹ * ((x * z * x⁻¹ * z⁻¹) * y⁻¹) := by group
           _ = x * y * x⁻¹ * (y⁻¹ * (x * z * x⁻¹ * z⁻¹)) := by rw [← hb]
           _ = (x * y * x⁻¹ * y⁻¹) * (x * z * x⁻¹ * z⁻¹) := by group }
-  have hle : commutator H ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hle : commutator H ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   rw [hH] at hle
   rw [Subgroup.mem_center_iff]
   intro y

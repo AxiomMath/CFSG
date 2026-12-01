@@ -14,7 +14,7 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Uni
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 open CFSG.RankThree.PartTwo.Sec21.Item224Res5Proof CFSG.RankThree.PartTwo.Sec21.Item224KFactsProof
 
-variable {f : ℕ} {K : Type} [Field K] [Finite K] [Fact (Nat.Prime 2)] [CharP K 2]
+variable {f : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
 variable (h : UnitaryFieldData 2 f K) {n : ℕ}
 
 theorem oddFixedBorelTits_uP (hf : Even f) (hn : n = 4 ∨ n = 5)
@@ -196,7 +196,7 @@ theorem oddFixedBorelTits_uP (hf : Even f) (hn : n = 4 ∨ n = 5)
           natRep (uS h n) e (∑ x : E₀, natRep (uS h n) (x : uS h n) v) from by
         rw [map_sum]
         refine Finset.sum_congr rfl fun x _ => ?_
-        rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul,
+        rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul,
           hE₀c x x.2 e he], hv, map_zero]
     have hQadd : ∀ x y, ψ x = x → ψ y = y →
         (uF h n).β (x + y) (x + y) = (uF h n).β x x + (uF h n).β y y := by

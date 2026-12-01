@@ -21,7 +21,7 @@ open CFSG.Assembly CFSG.ClassicalInvolution.Phan CFSG.LieType.Universal.Unitary
   CFSG.RankThree.PartOne.S15K Matrix
 
 private theorem ggNSLie_ker_proj_comp_le_center {K : Type} [Field K] [Finite K]
-    [Fact (Nat.Prime 2)] [CharP K 2] {m : ℕ} {lab : LargeEvenLabel}
+    [CharP K 2] {m : ℕ} {lab : LargeEvenLabel}
     (hSU : LargeEvenSUGroup (Fin m) K (2 ^ lab.n) = SUid (unitaryInvolution K 2 lab.n) m) :
     ((LargeEvenProjMk (LargeEvenSUGroup (Fin m) K (2 ^ lab.n))).comp
         (MulEquiv.subgroupCongr hSU.symm).toMonoidHom).ker ≤
@@ -44,7 +44,7 @@ private theorem ggNSLie_ker_proj_comp_le_center {K : Type} [Field K] [Finite K]
   exact h3 (e y)
 
 private theorem ggNSLie_ker_comp_le_center {G : Type} [Group G] {X : Subgroup G}
-    {K : Type} [Field K] [Finite K] [Fact (Nat.Prime 2)] [CharP K 2]
+    {K : Type} [Field K] [Finite K] [CharP K 2]
     {m : ℕ} {lab : LargeEvenLabel}
     (hSU : LargeEvenSUGroup (Fin m) K (2 ^ lab.n) = SUid (unitaryInvolution K 2 lab.n) m)
     (α : ↥(LargeEvenSUGroup (Fin m) K (2 ^ lab.n)) →* ↥X)
@@ -62,7 +62,7 @@ private theorem ggNSLie_ker_comp_le_center {G : Type} [Group G] {X : Subgroup G}
   rw [← hαη ((MulEquiv.subgroupCongr hSU.symm) x), hx', map_one]
 
 private theorem ggNSLie_conj_SUid_exists {K : Type} [Field K] [Finite K]
-    [Fact (Nat.Prime 2)] [CharP K 2] {m f : ℕ}
+    [CharP K 2] {m f : ℕ}
     (hK : Nat.card K = (2 ^ f) ^ 2) {g : GL (Fin m) K}
     (hgu : ggIsUnitaryMat (p := 2) (f := f) g) :
     ∃ c : Su K 2 f m →* Su K 2 f m,
@@ -79,7 +79,7 @@ private theorem ggNSLie_conj_SUid_exists {K : Type} [Field K] [Finite K]
 
 private theorem ggNSLie_acts_of_lift {G : Type} [Group G] {Bs X : Subgroup G}
     {K : Type} [Field K] [Finite K] {m : ℕ} {lab : LargeEvenLabel}
-    [Fact (Nat.Prime 2)] [CharP K 2]
+    [CharP K 2]
     (hK : Nat.card K = (2 ^ lab.n) ^ 2) (h4m : 4 ≤ m)
     (θ : ↥X ⧸ Subgroup.center ↥X ≃*
       LargeEvenProj (LargeEvenSUGroup (Fin m) K (2 ^ lab.n)))

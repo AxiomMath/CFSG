@@ -30,7 +30,7 @@ theorem perfect_eq_of_mul_sq_sub_one_eq {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b
 
 theorem perfect_card_le_one {G : Type*} [Group G] [Finite G] [Group.IsPerfect G]
     [IsMulCommutative G] : Nat.card G ≤ 1 :=
-  Finite.card_le_one_iff_subsingleton.mpr inferInstance
+  Finite.card_le_one_iff_subsingleton.mpr Group.IsPerfect.subsingleton_of_isMulCommutative
 
 theorem perfect_isMulCommutative_of_sup_eq_top {G : Type*} [Group G] [Group.IsPerfect G]
     {N C : Subgroup G} [N.Normal] [IsMulCommutative N] [IsMulCommutative C]

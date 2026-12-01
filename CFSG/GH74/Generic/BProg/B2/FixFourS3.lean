@@ -654,9 +654,8 @@ theorem frameStab_le_stabV [Finite F] : frameStab 3 F ≤ stabV F := by
     congr 1
     apply Subtype.ext
     ext i j
-    rw [Matrix.SpecialLinearGroup.map_apply_coe]
-    simp only [RingHom.mapMatrix_apply, Matrix.map_apply, RingEquiv.toRingHom_eq_coe,
-      RingHom.coe_coe]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
+    simp only [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
     by_cases hij : i = j
     · subst hij
       rcases Vhat_entry hs i with h | h <;> rw [h] <;> simp

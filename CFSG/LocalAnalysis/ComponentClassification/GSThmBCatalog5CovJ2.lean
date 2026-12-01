@@ -358,7 +358,7 @@ theorem twist_inner
   · exfalso
     have hc : centralizer ({x₀} : Set NativeSporadic.J2) = ⊤ := by
       rw [hx1]
-      exact eq_top_iff.mpr fun z _ => mem_centralizer_singleton_iff.mpr (by group)
+      exact eq_top_iff.mpr fun z _ => mem_centralizer_singleton_iff.mpr (Commute.one_right z)
     rw [hc] at hM
     exact false_of_top hM hMt
   have hxo : orderOf x₀ = 2 := orderOf_eq_prime (by rw [sq]; exact hx2) hx1

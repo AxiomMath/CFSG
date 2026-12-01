@@ -366,7 +366,8 @@ theorem map_inf_centralizer (f : Y →* Y') (hf : Function.Injective f) (H : Sub
   apply le_antisymm
   · rintro _ ⟨x, ⟨hxH, hxC⟩, rfl⟩
     refine ⟨⟨x, hxH, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 hxC]
+    show f x * f δ = f δ * f x
+    rw [← map_mul, ← map_mul, (Subgroup.mem_centralizer_singleton_iff.1 hxC).eq]
   · rintro _ ⟨⟨x, hxH, rfl⟩, hxC⟩
     refine ⟨x, ⟨hxH, Subgroup.mem_centralizer_singleton_iff.2 (hf ?_)⟩, rfl⟩
     rw [map_mul, map_mul]
@@ -561,6 +562,7 @@ theorem pCoreOf_ne_bot_of_four {M : Type*} [Group M] [Finite M] (ψ : ↥(altern
     have htL : (t : Perm α) ∈ L :=
       Subgroup.mem_subgroupOf.1 (CFSG.LieType.BorelTits.pCoreOf_le 2 L' ht)
     have hc := AltFacts3.comm_of_mem_altOn htL
+    show ψ t * ψ ⟨σ, hσ⟩ = ψ ⟨σ, hσ⟩ * ψ t
     rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext hc
@@ -969,6 +971,7 @@ theorem pCoreOf_ne_bot_of_two {M : Type} [Group M] [Finite M] (ψ : Perm α →*
   have hVle : V ≤ ψ.range ⊓ Subgroup.centralizer ({ψ σ} : Set M) := by
     rw [hV, Subgroup.zpowers_le]
     refine ⟨⟨t, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
+    show ψ t * ψ σ = ψ σ * ψ t
     rw [← map_mul, ← map_mul, htσ]
   have hnorm : ψ.range ⊓ Subgroup.centralizer ({ψ σ} : Set M) ≤ Subgroup.normalizer (V : Set M) := by
     rintro _ ⟨⟨g, rfl⟩, hgC⟩
@@ -1248,7 +1251,7 @@ theorem not_balanced_alt6_five : ¬ IsLocallyOTwoBalancedWrtP 5 1 ↥(alternatin
     rw [hCR, Subgroup.card_map_of_injective hΦi, Nat.card_eq_fintype_card, Fintype.card_subtype]
     have h1 : (Finset.univ.filter (fun g : Perm (Fin 6) => g ∈ Subgroup.centralizer ({x} : Set (Perm (Fin 6))))) =
         Finset.univ.filter (fun g : Perm (Fin 6) => g * x = x * g) := by
-      ext g; simp [Subgroup.mem_centralizer_singleton_iff]
+      ext g; simp [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     rw [h1, hx]
     decide +kernel
   have hRc : Nat.card ↥Φ.range = 720 := by

@@ -850,7 +850,7 @@ theorem levi_copies_finrank [Module.Finite k V] {ρ : Representation k (adjointG
       have h : (leviProductRep hcomm (ρ := ρ)) p (ρ (nWC τ K (u i)) y) =
           ρ (nWC τ K (u i)) ((leviProductRep hcomm (ρ := ρ)) p y) := by
         have := congrArg (fun T => T y) hop
-        simpa only [Module.End.mul_apply] using this
+        simpa only [mul_apply_eq_comp] using this
       rw [hy1] at h
       exact h
     · have hconj := levi_conj_swap_eq (hw := hw) hcomm h1 h2 p
@@ -862,7 +862,7 @@ theorem levi_copies_finrank [Module.Finite k V] {ρ : Representation k (adjointG
       have h : (leviProductRep hcomm (ρ := ρ)) p (ρ (nWC τ K (u i)) y) =
           ρ (nWC τ K (u i)) ((leviProductRep hcomm (ρ := ρ)) (p.2, p.1) y) := by
         have := congrArg (fun T => T y) hop
-        simpa only [Module.End.mul_apply] using this
+        simpa only [mul_apply_eq_comp] using this
       rw [hy1] at h
       exact h
   have hFst : ∀ i, ∀ h : SL(2, K) × SL(2, K), ∀ w ∈ Fix i, σ' h w ∈ Fix i := by
@@ -873,7 +873,7 @@ theorem levi_copies_finrank [Module.Finite k V] {ρ : Representation k (adjointG
       have hstep : σ' h (ρ (nWC τ K (u i)) z) =
           ρ (nWC τ K (u i)) ((leviProductRep hcomm (ρ := ρ)) h z) := by
         have := congrArg (fun T => T z) hop
-        simpa only [Module.End.mul_apply] using this
+        simpa only [mul_apply_eq_comp] using this
       rw [hstep]
       refine Submodule.mem_map_of_mem ?_
       have hz' : z ∈ orbitSpan σ' y := by rwa [hN_orbit] at hzN
@@ -884,7 +884,7 @@ theorem levi_copies_finrank [Module.Finite k V] {ρ : Representation k (adjointG
       have hstep : σ' h (ρ (nWC τ K (u i)) z) =
           ρ (nWC τ K (u i)) ((leviProductRep hcomm (ρ := ρ)) (h.2, h.1) z) := by
         have := congrArg (fun T => T z) hop
-        simpa only [Module.End.mul_apply] using this
+        simpa only [mul_apply_eq_comp] using this
       rw [hstep]
       refine Submodule.mem_map_of_mem ?_
       have hz' : z ∈ orbitSpan σ' y := by rwa [hN_orbit] at hzN
@@ -902,7 +902,7 @@ theorem levi_copies_finrank [Module.Finite k V] {ρ : Representation k (adjointG
       · have hconj := levi_conj_id_eq (hw := hw) hcomm h1 h2 p
         have hop := levi_op_mul (ρ := ρ) hcomm (u := u i) hconj
         have h := congrArg (fun T => T f0) hop
-        rw [Module.End.mul_apply, Module.End.mul_apply] at h
+        rw [mul_apply_eq_comp, mul_apply_eq_comp] at h
         have hfixp := hfP p hp
         rw [hfixp] at h
         exact (repEquiv ρ (nWC τ K (u i))).injective h.symm
@@ -910,7 +910,7 @@ theorem levi_copies_finrank [Module.Finite k V] {ρ : Representation k (adjointG
         have hop := levi_op_mul (ρ := ρ) hcomm (u := u i) (q := p) hconj
         have hp' : (p.2, p.1) ∈ P := Subgroup.mem_prod.mpr ⟨hp2, hp1⟩
         have h := congrArg (fun T => T f0) hop
-        rw [Module.End.mul_apply, Module.End.mul_apply] at h
+        rw [mul_apply_eq_comp, mul_apply_eq_comp] at h
         have hfixp := hfP (p.2, p.1) hp'
         rw [hfixp] at h
         exact (repEquiv ρ (nWC τ K (u i))).injective h.symm

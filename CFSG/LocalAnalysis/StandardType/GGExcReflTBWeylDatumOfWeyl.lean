@@ -65,7 +65,7 @@ theorem ggExcReflTBWeylDatum_of_weylOfType {p : ℕ} [Fact p.Prime] (hp2 : p ≠
   have hAL : ggAutomizer L Bs = Subgroup.closure (Set.range φ) := by
     have hc : Subgroup.closure (Set.range φ) = ggAutomizer L Bs := by
       rw [← hmap, ← MonoidHom.map_closure, hsimple_range,
-        (M.toCoxeterSystem).subgroup_closure_range_simple, Subgroup.map_top, hfr]
+        (M.toCoxeterSystem).subgroupClosure_range_simple, Subgroup.map_top, hfr]
     exact hc.symm
   have hfin : Finite V := Finite.of_equiv (Additive ↥Bs) ιV.toEquiv
   have hmodfin : Module.Finite (ZMod p) V := Module.Finite.of_finite

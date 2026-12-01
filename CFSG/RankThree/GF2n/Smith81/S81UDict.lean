@@ -102,7 +102,7 @@ theorem eq_top_of_rho_frame_cubeBasis_mem (Sf : GL (Fin 6) F) (X : Submodule F (
   intro η _
   have hη : rho F Sf (rho F Sf⁻¹ η) = η := by
     have h1 := A5Cube.rho_mul_apply Sf Sf⁻¹ η
-    rw [mul_inv_cancel, A5Cube.rho_one, Module.End.one_apply] at h1
+    rw [mul_inv_cancel, A5Cube.rho_one, one_apply_eq_self] at h1
     exact h1.symm
   have hζ : rho F Sf⁻¹ η =
       ∑ I : Set.powersetCard (Fin 6) 3, coord F (rho F Sf⁻¹ η) I • cubeBasis F I :=
@@ -222,7 +222,7 @@ theorem covC_of_F (hσ : IsUnitaryInvolution σ) (t : SUid σ 6)
   obtain ⟨η₀, hη₀⟩ := LinearMap.mem_range.mp hy
   have hy' : y = rho F (t : GL (Fin 6) F) η₀ - η₀ := by
     rw [← hη₀]
-    simp [LinearMap.sub_apply, Module.End.one_apply]
+    simp [LinearMap.sub_apply]
   have hPi : projW σ τ y + projW σ τ z = (c : Cube F) := by
     rw [← projW_add, hyz, projW_of_mem hτ (mem_Wform_iff.mp c.2)]
   obtain ⟨r, hr⟩ : ∃ r : Wform σ, (r : Cube F) = projW σ τ y :=
@@ -255,7 +255,7 @@ theorem P3_of_F (hσ : IsUnitaryInvolution σ) (t : SUid σ 6) (U : Set (SUid σ
     obtain ⟨η, hη⟩ := LinearMap.mem_range.mp (h1 u hu (c : Cube F) ((mem_Cw_iff t c).mp hc))
     refine ⟨η, ?_⟩
     rw [Submodule.coe_sub, Wact_apply, ← hη]
-    simp [LinearMap.sub_apply, Module.End.one_apply]
+    simp [LinearMap.sub_apply]
   · intro c hc hfix
     have hfix' : ∀ u ∈ U, rho F (u : GL (Fin 6) F) (c : Cube F) = (c : Cube F) := by
       intro u hu
@@ -267,6 +267,6 @@ theorem P3_of_F (hσ : IsUnitaryInvolution σ) (t : SUid σ 6) (U : Set (SUid σ
     obtain ⟨η, hη⟩ := LinearMap.mem_range.mp (h2 (c : Cube F) ((mem_Cw_iff t c).mp hc) hfix')
     refine ⟨η, ?_⟩
     rw [← hη]
-    simp [LinearMap.sub_apply, Module.End.one_apply]
+    simp [LinearMap.sub_apply]
 
 end CFSG.RankThree.GF2n.Smith81.U6Cube

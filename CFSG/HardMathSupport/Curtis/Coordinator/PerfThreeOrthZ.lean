@@ -106,7 +106,7 @@ theorem mem_comSub {z : V ≃ₗ[K] V} {v : V} : v ∈ comSub z ↔ z (z v) + z 
 
 theorem isCompl_fixSub_comSub {z : V ≃ₗ[K] V} (hz : z ^ 3 = 1) : IsCompl (fixSub z) (comSub z) := by
   have hz3 : ∀ v, z (z (z v)) = v := fun v => by
-    have : (z ^ 3) v = z (z (z v)) := by simp [pow_succ, LinearEquiv.mul_apply]
+    have : (z ^ 3) v = z (z (z v)) := by simp [pow_succ]
     rw [← this, hz]
     rfl
   have hadd : ∀ x : V, x + x = 0 := add_self_eq_zero'' (K := K)
@@ -200,7 +200,7 @@ variable {K V : Type} [Field K] [CharP K 2] [Finite K] [AddCommGroup V] [Module 
 
 omit [CharP K 2] [Finite K] [FiniteDimensional K V] in
 theorem pow_three_apply {z : V ≃ₗ[K] V} (hz : z ^ 3 = 1) (v : V) : z (z (z v)) = v := by
-  have : (z ^ 3) v = z (z (z v)) := by simp [pow_succ, LinearEquiv.mul_apply]
+  have : (z ^ 3) v = z (z (z v)) := by simp [pow_succ]
   rw [← this, hz]
   rfl
 

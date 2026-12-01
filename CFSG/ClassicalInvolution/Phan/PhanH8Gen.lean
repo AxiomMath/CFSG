@@ -450,7 +450,7 @@ theorem exists_mem_apply_eq_vOne (h2' : (2 : F) ≠ 0) (hn1 : ¬ IsSquare (-1 : 
   obtain ⟨g, hg⟩ := exists_theta_apply D hQ5 (quad5_u1 h2') hu'0 (mk5_u1_ne_zero h2')
   refine ⟨spinAction (quadOdd 3 F) (D.θ g) * eichler (quadOdd 3 F) (kappa b) w,
     M.mul_mem (hM.theta g) ht, ?_⟩
-  rw [LinearEquiv.mul_apply, htx, hg, kappa_u1 h2']
+  rw [mul_apply_eq_comp, htx, hg, kappa_u1 h2']
 
 theorem elementaryGroup_le (h2' : (2 : F) ≠ 0) (hn1 : ¬ IsSquare (-1 : F)) :
     elementaryGroup (quadOdd 3 F) ≤ M := by

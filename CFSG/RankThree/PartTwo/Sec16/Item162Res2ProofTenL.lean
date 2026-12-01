@@ -56,7 +56,7 @@ theorem card_le_of_perfect_of_isThreeCycle {x : Perm (Fin 10)} (hx : x.IsThreeCy
       calc h * y * h⁻¹ * (h * x * h⁻¹) = h * (y * x) * h⁻¹ := by group
         _ = h * (x * y) * h⁻¹ := by rw [hyx]
         _ = h * x * h⁻¹ * (h * y * h⁻¹) := by group
-    · exact (Subgroup.Normal.conj_mem inferInstance y (hH hy).2 h)
+    · exact (Subgroup.Normal.conj_mem (H := alternatingGroup (Fin 10)) y (hH hy).2 h)
   have hle := le_eSeven_of_perfect hconj (by rw [← Subgroup.map_commutator, hHp])
   have h1 := Subgroup.card_le_of_le hle
   rwa [card_map_embedSeven, Subgroup.card_map_of_injective (MulAut.conj h).injective] at h1
@@ -567,7 +567,7 @@ theorem le_sup_of_ten {A : Subgroup G} {c c' : G} {L L' Y : Subgroup G} (h : Sec
       calc g * z * g⁻¹ * (g * π y * g⁻¹) = g * (z * π y) * g⁻¹ := by group
         _ = g * (π y * z) * g⁻¹ := by rw [hzc]
         _ = g * π y * g⁻¹ * (g * z * g⁻¹) := by group
-    · exact Subgroup.Normal.conj_mem inferInstance z hz'.2 g
+    · exact Subgroup.Normal.conj_mem (H := alternatingGroup (Fin 10)) z hz'.2 g
   have hΔ : Y = delta A (lB A) Y := hY.prop.1.2.2.1
   refine hΔ.le.trans (sSup_le fun Q hQ => ?_)
   obtain ⟨hQQ, hQY⟩ := hQ

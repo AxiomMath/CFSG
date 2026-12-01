@@ -204,9 +204,9 @@ theorem false_of_card_three_sixty {G : Type*} [Group G] [Finite G] [IsSimpleGrou
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hS : Nat.card (S : Subgroup G) = 8 := by
     rw [Sylow.card_eq_multiplicity, hG, Nat.factorization_def _ Nat.prime_two]
-    have : padicValNat 2 360 = 3 := by
-      rw [show (360 : ℕ) = 2 ^ 3 * 45 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-        padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    have : multiplicity 2 360 = 3 := by
+      rw [show (360 : ℕ) = 2 ^ 3 * 45 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),
+        Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
     rw [this]
     norm_num
   have h72 : 72 ∣ Nat.card P := by

@@ -20,7 +20,7 @@ variable {K₀ : Type} [Group K₀] [Finite K₀] {V : Type*} [AddCommGroup V] [
   [FiniteDimensional (ZMod 2) V] {β : LinearMap.BilinForm (ZMod 2) V}
 
 theorem bender_dichotomy (hβ : β.IsAlt) (φ : K₀ →* (V ≃ₗ[ZMod 2] V))
-    (hφ : ∀ k, φ k ∈ TauCeti.BilinForm.isometryGroup β) {T₀ : Subgroup K₀} (v : V)
+    (hφ : ∀ k, φ k ∈ LinearMap.BilinForm.isometryGroup β) {T₀ : Subgroup K₀} (v : V)
     (hpt : ∀ k k' : K₀, conjSubgroup k T₀ = conjSubgroup k' T₀ ↔ φ k v = φ k' v)
     (h2 : ConjTwoTransitive K₀ T₀) :
     (∀ k, β v (φ k v) = 0) ∨
@@ -45,8 +45,8 @@ theorem bender_dichotomy (hβ : β.IsAlt) (φ : K₀ →* (V ≃ₗ[ZMod 2] V))
     have e1 := (hpt _ _).mp hk1
     have e2 := (hpt _ _).mp hk2
     rw [mul_one] at e1
-    rw [← e1, ← e2, map_mul, LinearEquiv.mul_apply,
-      TauCeti.BilinForm.mem_isometryGroup_iff.mp (hφ k)]
+    rw [← e1, ← e2, map_mul, mul_apply_eq_comp,
+      LinearMap.BilinForm.mem_isometryGroup_iff.mp (hφ k)]
     exact hk₀1
   have : Fintype K₀ := Fintype.ofFinite K₀
   set P : Finset V := Finset.univ.image fun k : K₀ => φ k v

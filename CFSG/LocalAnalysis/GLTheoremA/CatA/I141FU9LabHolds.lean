@@ -73,9 +73,13 @@ private theorem unitary_label_of_markTag {lab : GLALabel}
   obtain ⟨h1, h2, h3⟩ := hP
   cases t
   case twA => rfl
-  case D | twD =>
+  case D =>
     simp only [CFSG.StandardType.markTag, CFSG.StandardType.markRank] at h1 h2
-    split_ifs at h1 h2; try first | omega
+    split_ifs at h1 h2
+  case twD =>
+    simp only [CFSG.StandardType.markTag, CFSG.StandardType.markRank] at h1 h2
+    split_ifs at h1 h2
+    omega
   all_goals simp [CFSG.StandardType.markTag, CFSG.StandardType.markRank,
     CFSG.StandardType.markChar] at h1 h2 h3 ⊢
 

@@ -245,7 +245,7 @@ theorem finrank_eq_one_of_commutator_trivial (data : FiniteComplexRepresentation
         obtain ⟨c, hc⟩ := hscalar g
         obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hw
         rw [hc]
-        simp only [LinearMap.smul_apply, Module.End.one_apply, smul_smul]
+        simp only [LinearMap.smul_apply, one_apply_eq_self, smul_smul]
         exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self v) }
   have hW : W ≠ ⊥ := by
     intro hbot

@@ -763,7 +763,7 @@ theorem exists_perfect_le_centralizer_fourChar_three1412 (h : Hyp1411 X L S)
     map_comap_centralizer1412
   have hA₀Y : A₀ ≤ Y := by
     intro e he
-    rw [mem_comap, mem_centralizer_singleton_iff, hb, ← map_mul, ← map_mul,
+    rw [mem_comap, mem_centralizer_singleton_iff, hb, commute_iff_eq, ← map_mul, ← map_mul,
       hA₀.2.1.1 e he a haA]
   have hPSY : P ≤ SY := le_inf hPS hPY
   have hA₀SY : A₀ ≤ SY := le_inf hA₀.1 hA₀Y

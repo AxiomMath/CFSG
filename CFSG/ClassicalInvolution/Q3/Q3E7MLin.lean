@@ -84,7 +84,7 @@ theorem xOp_eq_poly (h2 : (2 : R) ≠ 0) (i : Fin τ.rank) (c : R) :
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
   simp only [LinearMap.comp_apply, Finsupp.lsingle_apply]
   obtain ⟨a, a', ha⟩ := xOp_basis_poly hτ (R := R) i b
-  simp only [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.sub_apply, Module.End.one_apply,
+  simp only [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.sub_apply, one_apply_eq_self,
     ha c, ha 1, ha (-1)]
   match_scalars <;> field_simp <;> ring
 
@@ -95,7 +95,7 @@ theorem yOp_eq_poly (h2 : (2 : R) ≠ 0) (i : Fin τ.rank) (c : R) :
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
   simp only [LinearMap.comp_apply, Finsupp.lsingle_apply]
   obtain ⟨a, a', ha⟩ := yOp_basis_poly hτ (R := R) i b
-  simp only [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.sub_apply, Module.End.one_apply,
+  simp only [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.sub_apply, one_apply_eq_self,
     ha c, ha 1, ha (-1)]
   match_scalars <;> field_simp <;> ring
 

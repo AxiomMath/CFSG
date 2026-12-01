@@ -50,8 +50,10 @@ theorem card_centralizer_XB :
 theorem threeFiveData228_j3P :
     ThreeFiveData228 ↥j3P := by
   have h1080 : (1080 : ℕ).factorization 5 = 1 := by
-    rw [Nat.factorization_def _ (by norm_num : Nat.Prime 5)]
-    decide +kernel
+    rw [show (1080 : ℕ) = 5 * 216 by norm_num,
+      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.Prime.factorization Nat.prime_five, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
+    simp
   refine threeFiveData228_of_alt6' (a := 1080) h1080 ?_
   intro x k hx hk hxk
   have hxo : orderOf (x : Equiv.Perm (Fin 6156)) = 3 := by rw [Subgroup.orderOf_coe]; exact hx

@@ -81,7 +81,9 @@ theorem not_J1 [Y.Normal]
   have hWab : w₂ * w₁ = w₁ * w₂ := hWc w₁ hw₁W w₂ (hSH (hWS hw₂W))
   have hct : ∀ x, x * w₁ = w₁ * x → c x ∈ Subgroup.centralizer ({J.t} : Set walterJ1) := by
     intro x hx
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hcw₁, ← map_mul, ← map_mul, hx]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show c x * J.t = J.t * c x
+    rw [← hcw₁, ← map_mul, ← map_mul, hx]
   have hch₀3 : orderOf (c h₀) = 3 := by rw [MulEquiv.orderOf_eq, hh₀]
   have hch₀F : c h₀ ∈ J.F :=
     J.mem_F_of_odd (hct h₀ (hh₀w w₁ hw₁W)) (by rw [hch₀3]; decide)

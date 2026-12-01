@@ -250,7 +250,7 @@ theorem blockMap_mul (W : Type) [AddCommGroup W] [Module K W] (M N : Matrix (Fin
     blockMap W (M * N) = blockMap W M * blockMap W N := by
   refine LinearMap.ext fun p => ?_
   obtain ⟨v, w⟩ := p
-  rw [Module.End.mul_apply, blockMap_apply, blockMap_apply, blockMap_apply]
+  rw [mul_apply_eq_comp, blockMap_apply, blockMap_apply, blockMap_apply]
   refine Prod.ext ?_ ?_
   · simp only [Matrix.mul_apply, Fin.sum_univ_two, smul_add, smul_smul, add_smul]
     abel
@@ -273,7 +273,7 @@ theorem blockMap_one (W : Type) [AddCommGroup W] [Module K W] :
   map_mul' M N := by
     rw [blockMap_mul V]
     ext e
-    simp [Module.End.mul_apply]
+    simp [mul_apply_eq_comp]
 
 omit [CharP K 2] in
 theorem φMhom_Θ (M : Matrix (Fin 2) (Fin 2) K) (v w : V) :

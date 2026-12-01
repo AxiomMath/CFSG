@@ -22,11 +22,11 @@ theorem wta_eq : CFSG.KD.LyOm.WTA = (List.replicate 4 [2, 2, 3, 3, 3, 1, 2, 2, 1
 theorem wtb_eq : CFSG.KD.LyOm.WTB = (List.replicate 2 [0, 2, 3, 3, 2, 3, 3, 2, 2, 1]).flatten := by
   decide +kernel
 
-theorem lyTA_eq [LySeed] : lyTA = wordJ CFSG.KD.LyOm.WTA := by
+theorem lyTA_eq (hseed : LySeed) : lyTA hseed = wordJ hseed CFSG.KD.LyOm.WTA := by
   rw [wta_eq]
   rfl
 
-theorem lyTB_eq [LySeed] : lyTB = wordJ CFSG.KD.LyOm.WTB := by
+theorem lyTB_eq (hseed : LySeed) : lyTB hseed = wordJ hseed CFSG.KD.LyOm.WTB := by
   rw [wtb_eq]
   rfl
 
@@ -48,8 +48,8 @@ theorem cls_of_sClass {X : ℕ} (hX : LCanon 11 7 7 X) :
   · split_ifs at h with h0 h1 h2 h3 <;> first | omega
 
 theorem class_facts
-    [LySeed] :
-    cls 0 (restr7 lyt) ∧ cls 1 (restr7 lyYB) ∧ cls 2 (restr7 lyTA) ∧ cls 3 (restr7 lyTB) := by
+    (hseed : LySeed) :
+    cls 0 (restr7 hseed (lyt hseed)) ∧ cls 1 (restr7 hseed (lyYB hseed)) ∧ cls 2 (restr7 hseed (lyTA hseed)) ∧ cls 3 (restr7 hseed (lyTB hseed)) := by
   have hc := CFSG.KD.LyOm.clsC
   have eG : CFSG.KD.LyOm.GR = CFSG.KD.LyY.GR := rfl
   generalize hR : CFSG.KD.LyOm.RTl = Rv at hc
@@ -68,14 +68,14 @@ theorem class_facts
   obtain ⟨hR2, -⟩ := bAnd_true hrt
   subst hR'
   have cRT : LCanon 11 7 7 CFSG.KD.LyOm.RTl := sVld_sound hSC hR1
-  have eRT : smM CFSG.KD.LyOm.RTl = restr7 lyt := by
+  have eRT : smM CFSG.KD.LyOm.RTl = restr7 hseed (lyt hseed) := by
     rw [smM_eq_mat7 (ra := LySv.RT) (recAnd (p := fun t => Nat.beq (CFSG.KC.LyOm.sEnt
       CFSG.KD.LyOm.RTl (Nat.div t 7) (Nat.mod t 7)) (LySv.RT[t]!)) 49 hR2), ← LySvF.rt_eq,
       ← LySvF.v_eq, ← LyBSF.b4_eq]
-    exact mat7_restrArr repM_tArr
-  obtain ⟨cY, eY⟩ := restr7_wordJ wyb_lt
-  obtain ⟨cA, eA⟩ := restr7_wordJ wta_lt
-  obtain ⟨cB, eB⟩ := restr7_wordJ wtb_lt
+    exact mat7_restrArr hseed (repM_tArr hseed)
+  obtain ⟨cY, eY⟩ := restr7_wordJ hseed wyb_lt
+  obtain ⟨cA, eA⟩ := restr7_wordJ hseed wta_lt
+  obtain ⟨cB, eB⟩ := restr7_wordJ hseed wtb_lt
   rw [← eG] at cY eY cA eA cB eB
   rw [hY] at cY eY
   rw [hA] at cA eA
@@ -84,11 +84,11 @@ theorem class_facts
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [← eRT]
     exact (cls_of_sClass cRT).1 (beq_eq c0)
-  · rw [lyYB_eq, ← eY]
+  · rw [lyYB_eq hseed, ← eY]
     exact (cls_of_sClass cY).2.1 (by rw [beq_eq c1]; rfl)
-  · rw [lyTA_eq, ← eA]
+  · rw [lyTA_eq hseed, ← eA]
     exact (cls_of_sClass cA).2.2.1 (by rw [beq_eq c2]; rfl)
-  · rw [lyTB_eq, ← eB]
+  · rw [lyTB_eq hseed, ← eB]
     exact (cls_of_sClass cB).2.2.2 (by rw [beq_eq c3]; rfl)
 
 open Classical in
@@ -109,45 +109,45 @@ theorem card_fix_finset {G X : Type*} [Group G] [MulAction G X] (g : G) (p : X) 
       right_inv := fun _ => rfl }
   rw [Nat.card_congr e, Nat.card_coe_set_eq, Set.ncard_coe_finset]
 
-theorem orbit_stab [LySeed] {X : Type*} [MulAction lyH X] (p : X) :
-    Nat.card (orbit lyH p) * Nat.card (stabilizer lyH p) = Nat.card lyH := by
+theorem orbit_stab (hseed : LySeed) {X : Type*} [MulAction (lyH hseed) X] (p : X) :
+    Nat.card (orbit (lyH hseed) p) * Nat.card (stabilizer (lyH hseed) p) = Nat.card (lyH hseed) := by
   rw [Nat.card_coe_set_eq, ← MulAction.index_stabilizer, mul_comm, Subgroup.card_mul_index]
 
-theorem fix_bound [LySeed] {p : LyOperator} {t : lyH} {s cnt k b : ℕ}
-    (hs : Nat.card (stabilizer lyH p) = s) (hs0 : 0 < s)
-    (hcnt : Nat.card {h : lyH // h ∈ stabilizer lyH p ∧ IsConj t h} ≤ cnt)
-    (hc : Nat.card (Subgroup.centralizer ({t} : Set lyH)) ≤ k) (hk : k * cnt ≤ b * s) :
-    Nat.card {y : orbit lyH p // t • y = y} ≤ b := by
+theorem fix_bound (hseed : LySeed) {p : LyOperator} {t : lyH hseed} {s cnt k b : ℕ}
+    (hs : Nat.card (stabilizer (lyH hseed) p) = s) (hs0 : 0 < s)
+    (hcnt : Nat.card {h : lyH hseed // h ∈ stabilizer (lyH hseed) p ∧ IsConj t h} ≤ cnt)
+    (hc : Nat.card (Subgroup.centralizer ({t} : Set (lyH hseed))) ≤ k) (hk : k * cnt ≤ b * s) :
+    Nat.card {y : orbit (lyH hseed) p // t • y = y} ≤ b := by
   have e := card_fix_orbit p t
   rw [hs] at e
-  have : Nat.card {y : orbit lyH p // t • y = y} * s ≤ b * s := by
+  have : Nat.card {y : orbit (lyH hseed) p // t • y = y} * s ≤ b * s := by
     rw [e]
     exact (Nat.mul_le_mul hc hcnt).trans hk
   exact Nat.le_of_mul_le_mul_right this hs0
 
 theorem conj_count_le
-    [LySeed] {p : LyOperator} {K : Subgroup lyH}
-    (hK : stabilizer lyH p ≤ K) (k : ℕ) {t : lyH} (ht : cls k (restr7 (t : J))) :
-    Nat.card {h : lyH // h ∈ stabilizer lyH p ∧ IsConj t h} ≤
-      Nat.card {h : lyH // h ∈ K ∧ cls k (restr7 (h : J))} :=
-  Nat.card_le_card_of_injective (fun h => ⟨h.1, hK h.2.1, cls_of_isConj k h.2.2 ht⟩)
+    (hseed : LySeed) {p : LyOperator} {K : Subgroup (lyH hseed)}
+    (hK : stabilizer (lyH hseed) p ≤ K) (k : ℕ) {t : lyH hseed} (ht : cls k (restr7 hseed (t : J hseed))) :
+    Nat.card {h : lyH hseed // h ∈ stabilizer (lyH hseed) p ∧ IsConj t h} ≤
+      Nat.card {h : lyH hseed // h ∈ K ∧ cls k (restr7 hseed (h : J hseed))} :=
+  Nat.card_le_card_of_injective (fun h => ⟨h.1, hK h.2.1, cls_of_isConj hseed k h.2.2 ht⟩)
     fun a b e => by
       injection e with e'
       exact Subtype.ext e'
 
 theorem stab_le_pair
-    [LySeed] (p : LyOperator) :
-    stabilizer lyH p ≤ stabilizer lyH (pairOp p) := by
+    (hseed : LySeed) (p : LyOperator) :
+    stabilizer (lyH hseed) p ≤ stabilizer (lyH hseed) (pairOp p) := by
   intro h hh
   rw [mem_stabilizer_iff] at hh ⊢
-  rw [← pairOp_smulH, hh]
+  rw [← pairOp_smulH hseed, hh]
 
 theorem px_facts
-    [LySeed] :
-    (LCanon 12 111 111 CFSG.KD.LyOm.PTT ∧ Tm * bigM CFSG.KD.LyOm.PTT * TIm = (mat lyt)ᵀ) ∧
-    (LCanon 12 111 111 CFSG.KD.LyOm.PYB ∧ Tm * bigM CFSG.KD.LyOm.PYB * TIm = (mat lyYB)ᵀ) ∧
-    (LCanon 12 111 111 CFSG.KD.LyOm.PTA ∧ Tm * bigM CFSG.KD.LyOm.PTA * TIm = (mat lyTA)ᵀ) ∧
-    (LCanon 12 111 111 CFSG.KD.LyOm.PTB ∧ Tm * bigM CFSG.KD.LyOm.PTB * TIm = (mat lyTB)ᵀ) := by
+    (hseed : LySeed) :
+    (LCanon 12 111 111 CFSG.KD.LyOm.PTT ∧ Tm * bigM CFSG.KD.LyOm.PTT * TIm = (mat hseed (lyt hseed))ᵀ) ∧
+    (LCanon 12 111 111 CFSG.KD.LyOm.PYB ∧ Tm * bigM CFSG.KD.LyOm.PYB * TIm = (mat hseed (lyYB hseed))ᵀ) ∧
+    (LCanon 12 111 111 CFSG.KD.LyOm.PTA ∧ Tm * bigM CFSG.KD.LyOm.PTA * TIm = (mat hseed (lyTA hseed))ᵀ) ∧
+    (LCanon 12 111 111 CFSG.KD.LyOm.PTB ∧ Tm * bigM CFSG.KD.LyOm.PTB * TIm = (mat hseed (lyTB hseed))ᵀ) := by
   have hp := CFSG.KD.LyOm.clsP
   generalize hA : CFSG.KD.LyOm.PTA = A at hp
   generalize hB : CFSG.KD.LyOm.PTB = B at hp
@@ -162,7 +162,7 @@ theorem px_facts
   generalize hTt : CFSG.KD.LyOm.TTt = Tt at ht
   obtain ⟨t1, t2⟩ := bAnd_true ht
   subst hT hTt
-  obtain ⟨cTT, eTT⟩ := tt_mat
+  obtain ⟨cTT, eTT⟩ := tt_mat hseed
   obtain ⟨cTt, eTt⟩ := fTr_sound cTT
   rw [← beq_eq t2] at cTt eTt
   have cPT := vld_mem (X := CFSG.KD.LyOm.PTT) (by memL)
@@ -175,12 +175,12 @@ theorem px_facts
     rw [← m1.2, beq_eq t1, m2.2]
   refine ⟨⟨cPT, ?_⟩, ?_, ?_, ?_⟩
   · rw [hTP, Matrix.mul_assoc, t_facts.1, Matrix.mul_one, eTt, eTT]
-  · rw [← hY, eY, lyYB_eq]
-    exact pw_facts _ wyb_lt
-  · rw [← hA, eA, lyTA_eq]
-    exact pw_facts _ wta_lt
-  · rw [← hB, eB, lyTB_eq]
-    exact pw_facts _ wtb_lt
+  · rw [← hY, eY, lyYB_eq hseed]
+    exact pw_facts hseed _ wyb_lt
+  · rw [← hA, eA, lyTA_eq hseed]
+    exact pw_facts hseed _ wta_lt
+  · rw [← hB, eB, lyTB_eq hseed]
+    exact pw_facts hseed _ wtb_lt
 
 theorem o1_sum {XM : ℕ → ℕ} {T : ℕ → ℕ} {s : ℕ}
     (hall : ∀ g < 1, ∀ r < 306, Nat.beq (cFix CFSG.KD.LyO1.BC CFSG.KD.LyO1.KX CFSG.KD.LyO1.PT XM

@@ -224,11 +224,11 @@ theorem card_le_card_of_genMax (hnd : Q.polarBilin.Nondegenerate)
     obtain ⟨u, hu, hu0⟩ :=
       Submodule.exists_mem_ne_zero_of_ne_bot (grng_ne_bot (hSA.ne_one _ (hyAS j₀)))
     have h1 := hbon u hu
-    rw [hb, glin_one, Module.End.one_apply] at h1
+    rw [hb, glin_one, one_apply_eq_self] at h1
     exact hu0 (eq_zero_of_mem_grng hA hy₀A hu h1.symm)
   set z : GL (Fin d) K := G⁻¹ * b * G with hz
   have hzlin : ∀ v, glin z v = glin G⁻¹ (glin b (glin G v)) := fun v => by
-    rw [hz, glin_mul, glin_mul, Module.End.mul_apply, Module.End.mul_apply]
+    rw [hz, glin_mul, glin_mul, mul_apply_eq_comp, mul_apply_eq_comp]
   have hbiso : b ∈ matrixIsometries Q := matrixDerived_le_isometries Q (hA.le hbA)
   have hziso : z ∈ matrixIsometries Q :=
     (matrixIsometries Q).mul_mem ((matrixIsometries Q).mul_mem
@@ -263,11 +263,11 @@ theorem card_le_card_of_genMax (hnd : Q.polarBilin.Nondegenerate)
     obtain ⟨j, rfl⟩ : ∃ j, yE j = y := ⟨SE.equivFin ⟨y, hy⟩, by simp [hyE]⟩
     rw [← (hFE j).span_eq (hmE j) (hdimE j), Submodule.span_le]
     rintro _ ⟨x, rfl⟩
-    simp only [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
       hfixE j x, sub_self]
   have hzX : ∀ v ∈ genPieceSpan SE, glin z v = v := fun v hv => by
     have h1 := hle hv
-    rwa [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h1
+    rwa [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h1
   have hXE : ∀ c ∈ E, ∀ v ∈ genPieceSpan SE, glin c v ∈ genPieceSpan SE := by
     intro c hc v hv
     have hle' : genPieceSpan SE ≤ (genPieceSpan SE).comap (glin c) := by
@@ -288,7 +288,7 @@ theorem card_le_card_of_genMax (hnd : Q.polarBilin.Nondegenerate)
       rw [← hzX n hn, polB_glin_of_mem_isometries hziso]
       exact (Submodule.mem_orthogonalBilin.mp hw) n hn
     have hczw : glin c (glin z w) = glin z w := triv_orth_genPieceSpan hE hSE htE hc _ hzw
-    simp only [Module.End.mul_apply, map_add]
+    simp only [mul_apply_eq_comp, map_add]
     rw [hcw, hzX _ (hXE c hc x hx), hzX x hx, hczw]
   exact hz1 (htE z (hE.max z hzΓ hzp hcomm) hzX)
 

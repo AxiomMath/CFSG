@@ -23,7 +23,7 @@ theorem symplecticTransvection_comm (hB : B.IsAlt) {a b : V} (hab : B a b = 0) (
       symplecticTransvection B hB b d * symplecticTransvection B hB a c := by
   have hba : B b a = 0 := by rw [← hB.neg_eq a b, hab, neg_zero]
   refine gl_ext'' fun x => ?_
-  simp only [Units.val_mul, Module.End.mul_apply, symplecticTransvection_apply, map_add,
+  simp only [Units.val_mul, mul_apply_eq_comp, symplecticTransvection_apply, map_add,
     map_smul, hab, hba, mul_zero,
     zero_smul, add_zero]
   module
@@ -37,7 +37,7 @@ theorem siegel_smul_eq_mul (h2 : (2 : K) = 0) (hB : B.IsAlt) {e w : V} (hew : B 
   have h2w : (2 : K) • w = 0 := by rw [h2, zero_smul]
   refine gl_ext'' fun x => ?_
   rw [siegel_apply hB hcw]
-  simp only [Units.val_mul, Module.End.mul_apply, symplecticTransvection_apply, map_add,
+  simp only [Units.val_mul, mul_apply_eq_comp, symplecticTransvection_apply, map_add,
     map_smul, smul_eq_mul, hwe,
     hB.self_eq_zero, mul_zero, zero_smul, add_zero]
   linear_combination (norm := module) (-(c * B x w)) • h2w
@@ -313,7 +313,7 @@ theorem exists_card_le_three_closure_eq
   have hbS : b ∈ bilinIsometryGroup B := symplecticTransvection_mem_bilinIsometryGroup hB y 1
   have hgmS : a * b ∈ bilinIsometryGroup B := mul_mem haS hbS
   have hgmz : ((a * b : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) z = lam • z := by
-    rw [Units.val_mul, Module.End.mul_apply, ha, hb, symplecticTransvection_apply,
+    rw [Units.val_mul, mul_apply_eq_comp, ha, hb, symplecticTransvection_apply,
       symplecticTransvection_apply]
     simp only [hy, hz, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
       hB.self_eq_zero, hef, hfe]
@@ -326,7 +326,7 @@ theorem exists_card_le_three_closure_eq
     induction k with
     | zero => simp
     | succ k ih =>
-      rw [pow_succ', Units.val_mul, Module.End.mul_apply, ih, map_smul, hgmz, smul_smul,
+      rw [pow_succ', Units.val_mul, mul_apply_eq_comp, ih, map_smul, hgmz, smul_smul,
         pow_succ]
   set H : Subgroup (LinearMap.GeneralLinearGroup K V) :=
     Subgroup.closure

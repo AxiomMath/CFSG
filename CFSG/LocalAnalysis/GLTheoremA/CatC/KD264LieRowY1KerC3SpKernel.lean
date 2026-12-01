@@ -72,7 +72,7 @@ def repP {K : Type} [Field K] (P : Subgroup (StatedSp 3 K)) :
 theorem repP_faithful {K : Type} [Field K] (P : Subgroup (StatedSp 3 K)) :
     ∀ g : P, (∀ v : (Fin 3 ⊕ Fin 3) → K, repP P g v = v) → g = 1 := by
   intro g hg
-  have h1 : repP P g = 1 := LinearMap.ext fun v => by rw [Module.End.one_apply]; exact hg v
+  have h1 : repP P g = 1 := LinearMap.ext fun v => by rw [one_apply_eq_self]; exact hg v
   have h2 : Matrix.toLin' (g.1.1 : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) K) =
       Matrix.toLin' 1 := by
     rw [Matrix.toLin'_one]
@@ -243,7 +243,7 @@ theorem fix_of_mem_F {K : Type} [Field K] {P : Subgroup (StatedSp 3 K)} [Fintype
   · rintro w ⟨x, rfl⟩
     have := congrArg (fun f : Module.End K ((Fin 3 ⊕ Fin 3) → K) => f x)
       (left_mul_av (ρ := repP P) (D := F) hg)
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
 
 theorem kerConcl_sp3 (K : Type) [Field K] [Finite K] (h3 : (3 : K) ≠ 0) (h4 : 4 ≤ Nat.card K)
     (E : Subgroup (StatedProj (StatedSp 3 K))) (hE : IsElemAbelian 3 E) (hc : Nat.card E = 27) :

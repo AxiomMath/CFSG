@@ -120,7 +120,7 @@ theorem le_centralizer_of_le_centralizer_fix [Finite X] {P L : Subgroup X}
     rwa [hA1, Subgroup.mem_bot] at this
   have h1 := congrArg (fun e : Additive U => ((Additive.toMul e : U) : X))
     (LinearEquiv.congr_fun hl1 (Additive.ofMul ⟨u, hu⟩))
-  simp only [hρ, toMul_ofMul, LinearEquiv.coe_one, id_eq] at h1
+  simp only [hρ, toMul_ofMul, FunLike.coe_one_eq_id, id_eq] at h1
   calc u * l = l * u * l⁻¹ * l := by rw [h1]
     _ = l * u := by group
 

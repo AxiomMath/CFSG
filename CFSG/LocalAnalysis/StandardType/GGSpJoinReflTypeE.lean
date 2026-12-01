@@ -137,7 +137,7 @@ theorem exists_torus_intertwiner {τ : Tag} (hsymm : ∀ i j, τ.cartan i j = τ
           ↑(e (simple τ i * (coxeterSystem τ).wordProd ω)) := by
         rw [map_mul e]
         rfl
-      rw [← LinearEquiv.mul_apply, ← map_mul, harg]
+      rw [← mul_apply_eq_comp, ← map_mul, harg]
   refine ⟨Ψ, hΨ_single, hW, ?_⟩
   intro a ha w
   have hfix : ∀ i, TableBExc.torusAct τ p (simple τ i) a = a := by
@@ -177,7 +177,7 @@ theorem ggLin_sub_mem_span_of_simple {τ : Tag} {A : Subgroup (MulAut ↥Bs)} (e
       have he : ((e (simple τ i * w) : ↥A) : MulAut ↥Bs)
           = ((e (simple τ i) : ↥A) : MulAut ↥Bs) * ((e w : ↥A) : MulAut ↥Bs) := by
         simp
-      rw [he, map_mul, LinearEquiv.mul_apply]
+      rw [he, map_mul, mul_apply_eq_comp]
       have h1 : ggLin (p := p) ιV ((e (simple τ i) : ↥A) : MulAut ↥Bs)
           (ggLin (p := p) ιV ((e w : ↥A) : MulAut ↥Bs) v)
           - ggLin (p := p) ιV ((e w : ↥A) : MulAut ↥Bs) v ∈ S := hTs i _

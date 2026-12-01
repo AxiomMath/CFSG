@@ -108,9 +108,9 @@ theorem large_Ree_fixed_group_center_trivial
   have hchar : ∀ α : Fin F4.tag.rank → ℤ, (∏ j, l j ^ α j : Kˣ) = 1 := fun α => by
     simp [hl1]
   refine Subtype.ext (Units.ext (end_ext_of_hVec_rootVec (fun j => ?_) fun α hα => ?_))
-  · rw [Subgroup.coe_one, Units.val_one, Module.End.one_apply]
+  · rw [Subgroup.coe_one, Units.val_one, one_apply_eq_self]
     exact ((triangular_borel_structure.{0, 0} F4.tag K).2.1 _ hzT).1 j
-  · rw [Subgroup.coe_one, Units.val_one, Module.End.one_apply, (hl α hα).1, hchar, Units.val_one,
+  · rw [Subgroup.coe_one, Units.val_one, one_apply_eq_self, (hl α hα).1, hchar, Units.val_one,
       one_smul]
 
 end ReeTag

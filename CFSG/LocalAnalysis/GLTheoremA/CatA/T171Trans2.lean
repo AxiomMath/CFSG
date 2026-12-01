@@ -166,7 +166,7 @@ theorem le_centralizer_singleton_subgroupOf {A : Subgroup G} {x : G} (_hAX : A �
   rw [Subgroup.mem_centralizer_singleton_iff]
   have hb' := Subgroup.mem_centralizer_singleton_iff.1 (h (Subgroup.mem_subgroupOf.1 hb))
   apply Subtype.ext
-  simpa only [Subgroup.coe_mul] using hb'
+  simpa only [Subgroup.coe_mul] using hb'.eq
 
 omit [Finite G] in
 theorem extremalType_subgroupOf_iff {p : ℕ} {L : Subgroup G} (hLX : L ≤ X) :

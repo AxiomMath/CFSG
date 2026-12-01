@@ -23,7 +23,7 @@ theorem IsMonomialIn.mul {ι : Type} {f : Module.Basis ι (ZMod p) U} {g h : U �
   obtain ⟨j, y, hy⟩ := hh i
   obtain ⟨k, x, hx⟩ := hg j
   refine ⟨k, y * x, ?_⟩
-  rw [LinearEquiv.mul_apply, hy, map_smul, hx, smul_smul]
+  rw [mul_apply_eq_comp, hy, map_smul, hx, smul_smul]
 
 theorem IsMonomialIn.inv {ι : Type} [Finite ι] {f : Module.Basis ι (ZMod p) U}
     {g : U ≃ₗ[ZMod p] U} (hg : IsMonomialIn f g) : IsMonomialIn f g⁻¹ := by

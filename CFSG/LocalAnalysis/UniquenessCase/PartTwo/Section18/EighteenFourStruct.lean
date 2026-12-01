@@ -98,7 +98,7 @@ private theorem components_of_Q {D : Data G} {V₀ V L : Subgroup G}
       exact Prod.ext (hx1.trans hy1.symm) (Prod.ext h2 (hxz.trans hyz.symm))
     have hf_surj : Function.Surjective f := by
       intro a
-      exact ⟨⟨(1, a, 1), by simp [F₂bar, π₁, πZ]⟩, rfl⟩
+      exact ⟨⟨(1, a, 1), by simp [F₂bar, π₁, πZ, Subgroup.mem_prod]⟩, rfl⟩
     exact MulEquiv.ofBijective f ⟨hf_inj, hf_surj⟩
   have hF₁q : CFSG.Open.IsQuasisimple ↥F₁ := by
     have eF : ↥F₁ ≃* ↥F₁bar :=
@@ -118,7 +118,7 @@ private theorem components_of_Q {D : Data G} {V₀ V L : Subgroup G}
     obtain ⟨x, hx⟩ := exists_ne (1 : A5)
     have hmem : (x, 1, 1) ∈ F₁bar := by simp [F₁bar, π₂, πZ]
     rw [hbar] at hmem
-    simp [F₂bar, π₁, πZ] at hmem
+    simp [F₂bar, π₁, πZ, Subgroup.mem_prod] at hmem
     exact hx hmem
   have hcomm : ∀ a ∈ F₁, ∀ b ∈ F₂, a * b = b * a := by
     intro a ha b hb
@@ -209,7 +209,8 @@ private theorem components_of_Q {D : Data G} {V₀ V L : Subgroup G}
             MonoidHom.mem_ker] at hx
           subst hx
           have h1 : (a, 1, 1) ∈ F₁bar := by simp [F₁bar, π₂, πZ]
-          have h2 : (1, b, 1) ∈ F₂bar := by simp [F₂bar, π₁, πZ]
+          have h2 : (1, b, 1) ∈ F₂bar := by
+            simp [F₂bar, π₁, πZ, Subgroup.mem_prod]
           have hmem : (a, 1, 1) * (1, b, 1) ∈ F₁bar ⊔ F₂bar :=
             Subgroup.mul_mem_sup h1 h2
           simpa using hmem

@@ -181,7 +181,7 @@ theorem r2_abelian_normal_card (N : Subgroup R2S4) [N.Normal]
   have hS : S.card = 8 := by decide
   have hsub : ∀ x : ↥N, (x : R2S4) ∈ S := fun x => by
     refine Finset.mem_filter.2 ⟨Finset.mem_univ _, fun g => ?_⟩
-    exact hN _ x.2 _ (Subgroup.Normal.conj_mem inferInstance _ x.2 _)
+    exact hN _ x.2 _ (Subgroup.Normal.conj_mem _ x.2 _)
   calc Nat.card ↥N ≤ Nat.card ↥S :=
         Nat.card_le_card_of_injective (fun x => ⟨x, hsub x⟩) fun a b h =>
           Subtype.ext (congrArg (fun z : ↥S => (z : R2S4)) h)

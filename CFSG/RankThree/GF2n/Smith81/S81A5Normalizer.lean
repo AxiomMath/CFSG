@@ -22,7 +22,7 @@ private theorem n1_sub_one_ne_zero {a b : Fin 6} (hab : a.val + 1 = b.val ∨ b.
   have hR : rho K (transvGL K a b hne 1) = 1 := sub_eq_zero.mp h
   have hc : b ∈ I.val ∧ a ∉ I.val := ⟨hb, ha⟩
   have key := rho_transvGL_cubeBasis (K := K) hab hne (1 : K) I
-  rw [hR, Module.End.one_apply, dite_eq_left hc, one_smul] at key
+  rw [hR, one_apply_eq_self, dite_eq_left hc, one_smul] at key
   have h1 : cubeBasis K I + 0 = cubeBasis K I + cubeBasis K (replSet I a b hb ha) := by
     rw [add_zero]
     exact key
@@ -32,7 +32,7 @@ theorem rho_transvGL_eq {a b : Fin 6} (hab : a.val + 1 = b.val ∨ b.val + 1 = a
     rho K (transvGL K a b hne t) = 1 + t • (rho K (transvGL K a b hne 1) - 1) := by
   refine (cubeBasis K).ext fun I => ?_
   rw [rho_transvGL_cubeBasis hab hne t I, LinearMap.add_apply, LinearMap.smul_apply,
-    LinearMap.sub_apply, Module.End.one_apply, rho_transvGL_cubeBasis hab hne (1 : K) I]
+    LinearMap.sub_apply, one_apply_eq_self, rho_transvGL_cubeBasis hab hne (1 : K) I]
   split_ifs with h
   · rw [one_smul, add_sub_cancel_left]
   · rw [sub_self, smul_zero, add_zero]
@@ -101,10 +101,10 @@ theorem sigma_eq_one_of_twist {T : Cube K ≃ₗ[K] Cube K} {σ : K ≃+* K} {A 
     calc T (ξ + t • (rho K (transvGL K a b hne 1) - 1) ξ)
         = T (rho K (transvGL K a b hne t) ξ) := by
           rw [rho_transvGL_eq hab hne t, LinearMap.add_apply, LinearMap.smul_apply,
-            Module.End.one_apply]
+            one_apply_eq_self]
       _ = rho K (A * transvGL K a' b' hne' (σ t) * A⁻¹) (T ξ) := h t ξ
       _ = T ξ + σ t • (rho K A * (rho K (transvGL K a' b' hne' 1) - 1) * rho K (A⁻¹)) (T ξ) := by
-          rw [hconj t, LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply]
+          rw [hconj t, LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply]
   have hfix := eq_of_twist_smul (V := Cube K) (σ := ⇑σ) (map_one σ) T
     (rho K (transvGL K a b hne 1) - 1)
     (rho K A * (rho K (transvGL K a' b' hne' 1) - 1) * rho K (A⁻¹)) hY hform

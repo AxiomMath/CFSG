@@ -196,7 +196,7 @@ theorem sq_eq_one_of_fixes
   have h2 : glLin k (glLin k w) = glLin k w - w + glLin k w := by
     rw [← h1]
     abel
-  rw [map_mul, LinearEquiv.mul_apply, h2,
+  rw [map_mul, mul_apply_eq_comp, h2,
     show glLin k w - w + glLin k w = glLin k w + glLin k w - w by abel, W6_add_self, zero_sub,
     neg_eq_of_add_eq_zero_left (W6_add_self w), map_one]
   rfl
@@ -708,7 +708,7 @@ theorem irred :
     · rw [h] at hinv
       intro w hw
       have := hinv _ (hinv w hw)
-      rwa [← LinearEquiv.mul_apply, ← map_mul, xGL_pow_four] at this
+      rwa [← mul_apply_eq_comp, ← map_mul, xGL_pow_four] at this
   have hX := pullSub_subSpace (Φ := S.Φ) hWV
   have hP1 : V1sub ≤ subSpace S.Φ W := pullSub_le_iff.1 (by rw [hX]; exact h1)
   have hP3 : subSpace S.Φ W ≤ V3sub := pullSub_le_iff.1 (by rw [hX]; exact h3)

@@ -147,7 +147,7 @@ theorem Sec.isNaturalSection_of_dih5 {I P Z J : Subgroup Γ} (hS : Sec I P Z J)
       have hω1 : ∀ v, π (DihedralGroup.r 1) v + π (DihedralGroup.r (-1)) v = v := by
         intro v
         have h := congrFun hψω v
-        rw [h0, Module.End.one_apply, hωapp] at h
+        rw [h0, one_apply_eq_self, hωapp] at h
         exact h.symm
       have hT : ∀ (a b : ZMod 5) v, π (DihedralGroup.r a) (π (DihedralGroup.r b) v) =
           π (DihedralGroup.r (a + b)) v := fun a b v => by rw [hπmul, DihedralGroup.r_mul_r]

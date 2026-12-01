@@ -58,8 +58,7 @@ theorem layer_transfer (ht : t ∈ Bs) {J₀ : Subgroup G} (hJ₀ : J₀ ≤ Bs)
       obtain ⟨hyL, hyC⟩ := hy
       refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_map.mpr ⟨⟨x, hJ₀ hx⟩, hyL, rfl⟩, ?_⟩
       rw [Subgroup.mem_centralizer_singleton_iff] at hyC ⊢
-      have h := congrArg Subtype.val hyC
-      simpa using h
+      exact Subtype.ext_iff.mp hyC
   refine ⟨hpart1, ?_⟩
   rcases hdisj with hL | ⟨K₀, hK₀, hsup, hcomm, hint⟩
   · left

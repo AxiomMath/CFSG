@@ -193,7 +193,7 @@ theorem mem_commSub {A : Type*} [Group A] (N : Subgroup A) [N.Normal] (u x : A) 
 theorem commutator_fieldPair_mem_inner [Finite K] (h2 : ringChar K ≠ 2)
     (hnd : (QuadraticMap.polarBilin (coordinateQuadPlus 4 K)).Nondegenerate)
     (hQ : ∃ v, coordinateQuadPlus 4 K v ≠ 0)
-    (hab : Nat.card (Abelianization (matrixIsometries (coordinateQuadPlus 4 K))) ≤ 4)
+    (hab : Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadPlus 4 K))) ≤ 4)
     (σ : K ≃+* K) {d : MulAut P} (hd : d ∈ (linearConjugationHom (coordinateQuadPlus 4 K)).range) :
     ⁅κ (fieldPair K σ), d⁆ ∈ inner P := by
   set u := κ (fieldPair K σ) with hu
@@ -214,7 +214,7 @@ theorem commutator_fieldPair_mem_inner [Finite K] (h2 : ringChar K ≠ 2)
     refine CFSG.RankThree.PartOne.KLC.commutator_mem_of_relIndex_le_two _ _ ?_
       (relIndex_inner_specialRange_le_two _ hab hneg) hmem ?_
     · rw [inner_eq_map_commutator]
-      exact Subgroup.map_mono (Abelianization.commutator_subset_ker (isometryDet _))
+      exact Subgroup.map_mono (Group.Abelianization.commutator_le_ker (isometryDet _))
     · obtain ⟨t, ht, hts⟩ := (specialPairs_normal (coordinateQuadPlus 4 K)).conj_mem
         (matrixIsometryInclusion _ s) ⟨s, hs, rfl⟩ (fieldPair K σ)
       refine ⟨t, ht, ?_⟩
@@ -244,7 +244,7 @@ theorem commutator_fieldPair_mem_inner [Finite K] (h2 : ringChar K ≠ 2)
       change R8 K (dil K μ⁻¹) * glFieldAut (Fin (2 * 4)) K 1 g.val.val.left = _
       rw [map_one]
       rfl
-    rw [hl, matrixLinearEquiv_mul, LinearEquiv.mul_apply, coordinateQuadPlus_R8 (quadPlus_dil μ⁻¹),
+    rw [hl, matrixLinearEquiv_mul, mul_apply_eq_comp, coordinateQuadPlus_R8 (quadPlus_dil μ⁻¹),
       multiplierHom_spec _ hQ, ← hμ, ← mul_assoc, ← Units.val_mul, inv_mul_cancel, Units.val_one,
       one_mul]
   have hright : (dilPair K μ⁻¹ * g.val).val.right = 1 := by
@@ -265,7 +265,7 @@ theorem commutator_fieldPair_mem_inner [Finite K] (h2 : ringChar K ≠ 2)
 theorem relIndex_inner_linearRange_le_eight [Finite K] (h2 : ringChar K ≠ 2)
     (hnd : (QuadraticMap.polarBilin (coordinateQuadPlus 4 K)).Nondegenerate)
     (hQ : ∃ v, coordinateQuadPlus 4 K v ≠ 0)
-    (hab : Nat.card (Abelianization (matrixIsometries (coordinateQuadPlus 4 K))) ≤ 4) :
+    (hab : Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadPlus 4 K))) ≤ 4) :
     (inner P).relIndex (linearConjugationHom (coordinateQuadPlus 4 K)).range ≤ 8 := by
   have hneg : ∃ A : matrixIsometries (coordinateQuadPlus 4 K), isometryDet _ A ≠ 1 :=
     ⟨swapIso K, by
@@ -274,7 +274,7 @@ theorem relIndex_inner_linearRange_le_eight [Finite K] (h2 : ringChar K ≠ 2)
   have h1 : inner P ≤ (specialIsometries (coordinateQuadPlus 4 K)).map
       (isometryConjugationHom _) := by
     rw [inner_eq_map_commutator]
-    exact Subgroup.map_mono (Abelianization.commutator_subset_ker (isometryDet _))
+    exact Subgroup.map_mono (Group.Abelianization.commutator_le_ker (isometryDet _))
   have h2' : (specialIsometries (coordinateQuadPlus 4 K)).map (isometryConjugationHom _) ≤
       (isometryConjugationHom (coordinateQuadPlus 4 K)).range := Subgroup.map_le_range _ _
   have h3 := isometryConjugationHom_range_le (coordinateQuadPlus 4 K)

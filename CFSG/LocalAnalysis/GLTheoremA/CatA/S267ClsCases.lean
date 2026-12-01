@@ -32,12 +32,12 @@ theorem projI_eq_zero_iff (I : Finset (Hyperplane A p)) (v : V) :
     have h1 : projI ρ I (ρ.asAlgebraHom (eps K A p (some H)) v) =
         ρ.asAlgebraHom (eps K A p (some H)) v :=
       projI_apply_of_mem ρ hp hA hpK hH ⟨v, rfl⟩
-    rw [← h1, ← Module.End.mul_apply, show projI ρ I * ρ.asAlgebraHom (eps K A p (some H)) =
+    rw [← h1, ← mul_apply_eq_comp, show projI ρ I * ρ.asAlgebraHom (eps K A p (some H)) =
       ρ.asAlgebraHom (eps K A p (some H)) * projI ρ I from LinearMap.ext fun w =>
         (projI_comm_of_preserves ρ hp hA hpK I
           (ρ.asAlgebraHom (eps K A p (some H))).toAddMonoidHom
           (fun i u hu => ?_) w)]
-    · rw [Module.End.mul_apply, h, map_zero]
+    · rw [mul_apply_eq_comp, h, map_zero]
     · rcases eq_or_ne i (some H) with rfl | hne
       · exact ⟨u, rfl⟩
       · have := eps_apply_of_mem_ne ρ hp hA hpK hne.symm hu
@@ -67,7 +67,7 @@ theorem preserves_of_comm_supported [FiniteDimensional K V] {I : Finset (Hyperpl
         (fun c w => map_smul (ρ x) c w)
         (fun a w => by
           show ρ x (ρ a w) = ρ a (ρ x w)
-          rw [← Module.End.mul_apply, ← map_mul, mul_comm, map_mul, Module.End.mul_apply])
+          rw [← mul_apply_eq_comp, ← map_mul, mul_comm, map_mul, mul_apply_eq_comp])
         i hu) v
     exact this
   refine ⟨fun u hu => ?_, fun w hw => ?_⟩
@@ -83,7 +83,7 @@ theorem preserves_of_comm_supported [FiniteDimensional K V] {I : Finset (Hyperpl
       rintro ⟨w, hw⟩ h0
       have h1 : ρ x w = w := by
         have := congrArg Subtype.val h0
-        simp only [T, _root_.LinearMap.coe_restrict_apply, LinearMap.sub_apply, Module.End.one_apply,
+        simp only [T, _root_.LinearMap.coe_restrict_apply, LinearMap.sub_apply, one_apply_eq_self,
           ZeroMemClass.coe_zero] at this
         exact sub_eq_zero.mp this
       have h2 : projI ρ I w = 0 := (hfix w).mp h1
@@ -93,7 +93,7 @@ theorem preserves_of_comm_supported [FiniteDimensional K V] {I : Finset (Hyperpl
     obtain ⟨⟨w', hw'⟩, hTw'⟩ := (LinearMap.injective_iff_surjective.mp hTinj) ⟨w, hw⟩
     have hww' : w = ρ x w' - w' := by
       have := congrArg Subtype.val hTw'
-      simp only [T, _root_.LinearMap.coe_restrict_apply, LinearMap.sub_apply, Module.End.one_apply] at this
+      simp only [T, _root_.LinearMap.coe_restrict_apply, LinearMap.sub_apply, one_apply_eq_self] at this
       exact this.symm
     rw [hww', map_sub, hg]
     have hsub : ∀ v, ρ x v - v ∈ W := by
@@ -194,7 +194,7 @@ theorem concA_of_weights (hp : p.Prime) [hSn : S.Normal] (hB : IsElemAbelian p B
       (fun c v => map_smul (ρ a) c v)
       (fun a' v => by
         show ρ a (ρ a' v) = ρ a' (ρ a v)
-        rw [← Module.End.mul_apply, ← map_mul, mul_comm, map_mul, Module.End.mul_apply]) i hv
+        rw [← mul_apply_eq_comp, ← map_mul, mul_comm, map_mul, mul_apply_eq_comp]) i hv
   have hUW : IsCompl U W := isCompl_ker_range_projI ρ hp hA hpK I
   have hpres : ∀ f : (ι → K) →+ (ι → K), (∀ i, ∀ v ∈ weightFamily (p := p) ρ i,
       f v ∈ weightFamily (p := p) ρ i) →
@@ -358,7 +358,7 @@ theorem concA_of_weights (hp : p.Prime) [hSn : S.Normal] (hB : IsElemAbelian p B
     have hcomm : ∀ v, (glEquiv g : (ι → K) →ₗ[K] (ι → K)) (ρ xI v) = ρ xI (glEquiv g v) := by
       intro v
       simp only [hρdef, glRep_apply_eq_glEquiv, LinearEquiv.coe_coe]
-      rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← map_mul, ← map_mul, hgx]
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, hgx]
     exact preserves_of_comm_supported ρ hp hA hpK hxI hxI' _ hcomm
   set z : GL ι K := glEquiv.symm (invol ρ hp hA hpK I) with hzdef
   have hgz : glEquiv z = invol ρ hp hA hpK I := MulEquiv.apply_symm_apply _ _

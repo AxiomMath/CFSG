@@ -170,7 +170,7 @@ theorem shortTorusHom_mul_inv {i j : Fin 3} (hij : i ≠ j)
           spinAction (quadMinus 4 K b c)
             (shortTorusElt 4 hirrQ j (fieldCoord (t : ShortField b c)))) (minusVec 4 m r) := by
     intro m r
-    rw [LinearEquiv.mul_apply, spinAction_shortTorusElt_minusVec 4 hirrQ i ha,
+    rw [mul_apply_eq_comp, spinAction_shortTorusElt_minusVec 4 hirrQ i ha,
       spinAction_shortTorusElt_minusVec 4 hirrQ j ha, map_smul,
       ← minusFrame_vec, HypFrame.spinAction_longTorus_vec, minusFrame_vec, smul_smul]
     cases r <;> by_cases hmi : m = i <;> by_cases hmj : m = j
@@ -184,7 +184,7 @@ theorem shortTorusHom_mul_inv {i j : Fin 3} (hij : i ≠ j)
           spinAction (quadMinus 4 K b c)
             (shortTorusElt 4 hirrQ j (fieldCoord (t : ShortField b c)))) (planeVec 4 p) := by
     intro p
-    rw [LinearEquiv.mul_apply, spinAction_shortTorusElt_planeVec 4 hirrQ i ha,
+    rw [mul_apply_eq_comp, spinAction_shortTorusElt_planeVec 4 hirrQ i ha,
       spinAction_shortTorusElt_planeVec 4 hirrQ j ha, spinAction_longTorus_planeVec]
   apply LinearEquiv.toLinearMap_injective
   refine LinearMap.pi_ext fun x a => ?_

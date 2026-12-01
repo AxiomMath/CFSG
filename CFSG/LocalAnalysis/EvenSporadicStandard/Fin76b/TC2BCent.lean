@@ -64,7 +64,7 @@ theorem B_centralizes_S_gen (hW : WFacts L t E) (hzL : ∀ a ∈ L, a * z = z * 
     intro g hg
     exact hle hg
   have := hNnormal
-  have hQperf : ∀ k, derivedSeries (↥MB ⧸ M.subgroupOf MB) k = ⊤ := by
+  have hQperf : ∀ k, Subgroup.derivedSeries (↥MB ⧸ M.subgroupOf MB) k = ⊤ := by
     obtain ⟨e⟩ := hB
     let φ : alternatingGroup (Fin 5) →* ↥MB ⧸ M.subgroupOf MB :=
       ((QuotientGroup.mk' (M.subgroupOf MB)).comp (Subgroup.inclusion hBleMB)).comp

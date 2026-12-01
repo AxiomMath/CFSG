@@ -28,7 +28,7 @@ private def fixerW (W : Submodule K M₀.E) : Subgroup (M₀.E ≃ₗ[K] M₀.E)
   mul_mem' := fun {x y} hx hy => by
     show ∀ w ∈ W, (x * y) w = w
     intro w hw
-    rw [LinearEquiv.mul_apply, hy w hw, hx w hw]
+    rw [mul_apply_eq_comp, hy w hw, hx w hw]
   inv_mem' := fun {x} hx => by
     show ∀ w ∈ W, (x⁻¹) w = w
     intro w hw
@@ -273,11 +273,11 @@ private theorem mul_mem_Lzero_of_not_mem [(Q.subgroupOf M).Normal]
       simpa using (hc'.isElemAbelian_bar_LB).2 (a : Mbar M Q) a.2
     rw [← liftF_mul hφker haE haE, ← pow_two, ha2, liftF_one hφker]
   change liftF φ ((c : Mbar M Q) * (a : Mbar M Q)) w = w
-  rw [liftF_mul hφker hcE haE, LinearEquiv.mul_apply]
+  rw [liftF_mul hφker hcE haE, mul_apply_eq_comp]
   calc liftF φ (c : Mbar M Q) (liftF φ (a : Mbar M Q) w)
       = liftF φ (a : Mbar M Q) (liftF φ (a : Mbar M Q) w) :=
           (hac _ (liftF_stabilizes_W_of_mem_HH hφker hWst haH hw)).symm
-    _ = w := by rw [← LinearEquiv.mul_apply, hsq]; rfl
+    _ = w := by rw [← mul_apply_eq_comp, hsq]; rfl
 
 omit [Finite K] in
 private theorem index_Lzero_dvd_two [(Q.subgroupOf M).Normal]

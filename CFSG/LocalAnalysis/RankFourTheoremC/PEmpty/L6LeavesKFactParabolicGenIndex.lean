@@ -28,7 +28,7 @@ theorem exists_mul_eq_of_isPGroup_quotient (W : Sylow 2 G) {Δ : Subgroup G} [Δ
   have h1 : w⁻¹ * g ∈ Δ := by
     have := (QuotientGroup.eq (a := w) (b := g)).mp hwg
     exact this
-  have := Normal.conj_mem ‹Δ.Normal› _ h1 w
+  have := (inferInstance : Δ.Normal).conj_mem _ h1 w
   simpa [mul_assoc] using this
 
 theorem iSup_inf_eq_of_family {ι : Type} (F : ParFam G ι) {Δ : Subgroup G} [Δ.Normal]

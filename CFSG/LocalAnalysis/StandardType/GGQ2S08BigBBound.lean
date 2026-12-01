@@ -42,9 +42,9 @@ private lemma ggQ2s08tbb_exp (m : ℕ) (hm : 1 ≤ m) :
 
 private theorem ggQ2s08tbb_count {n : ℕ} (hn : 11 ≤ n) :
     8 * (3 ^ n * (4 * (2 ^ n * n.factorial))) < 3 ^ ((n - 1) * (n - 2) / 2) := by
-  refine Nat.le_induction (m := 11)
-    (P := fun n _ => 8 * (3 ^ n * (4 * (2 ^ n * n.factorial))) <
-      3 ^ ((n - 1) * (n - 2) / 2)) ?base ?step n hn
+  refine Nat.le_induction (motive := fun n _ =>
+    8 * (3 ^ n * (4 * (2 ^ n * n.factorial))) < 3 ^ ((n - 1) * (n - 2) / 2))
+    ?base ?step n hn
   · norm_num [Nat.factorial]
   · intro m hm ih
     have hident : 8 * (3 ^ (m + 1) * (4 * (2 ^ (m + 1) * (m + 1).factorial)))

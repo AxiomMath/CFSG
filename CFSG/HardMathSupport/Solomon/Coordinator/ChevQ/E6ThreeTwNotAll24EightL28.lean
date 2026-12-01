@@ -33,11 +33,9 @@ theorem map_centralizer_singleton {T : Type} [Group T] (e : S ≃* T) (t : S) :
     Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro h
-    have h' := congrArg e h
-    simpa [map_mul] using h'
+    simpa using h.map e
   · intro h
-    apply e.injective
-    simpa [map_mul] using h
+    simpa using h.map e.symm
 
 omit [Finite S] in
 theorem centralizer_three_l2Eight {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2 ^ 3)
@@ -105,7 +103,8 @@ theorem exists_pow_four_or_seven_of_plane {F : Type} [Field F] [Finite F]
   have hS : Nat.card S = 504 := card_l2Eight hF e
   have hQ9 : Nat.card (Q : Subgroup S) = 9 := card_sylow_three_of_card_504 hS Q
   have hQcomm : ∀ a b : (Q : Subgroup S), a * b = b * a :=
-    (IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3) (by rw [hQ9]; norm_num)).is_comm.comm
+    (IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3)
+      (by rw [hQ9]; norm_num)).is_comm.comm
   obtain ⟨t₀, ht₀⟩ := exists_prime_orderOf_dvd_card' (G := (Q : Subgroup S)) 3
     (by rw [hQ9]; norm_num)
   set t : S := (t₀ : S) with htdef

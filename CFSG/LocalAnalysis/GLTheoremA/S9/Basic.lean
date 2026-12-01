@@ -679,12 +679,12 @@ theorem le_of_isSubnormal_commutator_eq {J X I S : Subgroup G} (hJX : IsSubnorma
 private theorem basic_subsingleton_of_perfect_solvable {Q : Type} [Group Q]
     (hQ : commutator Q = ⊤) [hs : Group.IsSolvable Q] : Subsingleton Q := by
   obtain ⟨n, hn⟩ := (Group.isSolvable_def Q).1 hs
-  have key : ∀ k : ℕ, derivedSeries Q k = ⊤ := by
+  have key : ∀ k : ℕ, Subgroup.derivedSeries Q k = ⊤ := by
     intro k
     induction k with
-    | zero => exact derivedSeries_zero Q
+    | zero => exact Subgroup.derivedSeries_zero Q
     | succ k ih =>
-      rw [derivedSeries_succ, ih]
+      rw [Subgroup.derivedSeries_succ, ih]
       exact hQ
   have h1 : (⊤ : Subgroup Q) = ⊥ := by rw [← key n, hn]
   have hall : ∀ x : Q, x = 1 := by

@@ -114,7 +114,7 @@ theorem exists_injective_isom_statedSp (S : FormSpace K K) (hS : IsSymplecticSpa
     (Pi.basisFun K (Fin n ⊕ Fin n))
   have hmem : ∀ g : (stdSympSpace K n).isom, M g.1 ∈ StatedSp n K := fun g => by
     rw [← CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.map_isometryGroup_eq_statedSp]
-    exact Subgroup.mem_map_of_mem _ (TauCeti.BilinForm.mem_isometryGroup_iff.2 g.2)
+    exact Subgroup.mem_map_of_mem _ (LinearMap.BilinForm.mem_isometryGroup_iff.2 g.2)
   let ψ₀ : (stdSympSpace K n).isom →* StatedSp n K :=
     { toFun := fun g => ⟨M g.1, hmem g⟩
       map_one' := Subtype.ext (map_one M)
@@ -330,7 +330,7 @@ theorem exists_injective_sigmaModel_Sp {p : ℕ} [hp : Fact p.Prime] (K : Type) 
     rw [FiniteField.natCard_extension, Nat.card_eq_fintype_card]
   have hLdim : finrank K L = e := FiniteField.finrank_extension K _ e
   obtain ⟨ζ, hζ⟩ := exists_units_orderOf_eq (L := L) (d := p ^ a)
-    (by rw [hLcard]; exact pow_padicValNat_dvd)
+    (by rw [hLcard, hadef, Nat.padicValNat_def]; exact pow_multiplicity_dvd p (q ^ e - 1))
   obtain ⟨lam, hlam⟩ := exists_ne_zero_dual (K := K) L
   by_cases hev : Even e
   ·
@@ -355,8 +355,8 @@ theorem exists_injective_sigmaModel_Sp {p : ℕ} [hp : Fact p.Prime] (K : Type) 
         zify [h1, h2]
         rw [hfe, pow_mul']
         ring
-      rw [hfac]
-      exact pow_padicValNat_dvd
+      rw [hfac, hadef, Nat.padicValNat_def]
+      exact pow_multiplicity_dvd p (q ^ e - 1)
     let σ : L ≃ₐ[K] L := FiniteField.frobeniusAlgEquivOfAlgebraic K L ^ f
     have hσσ : ∀ x, σ (σ x) = x := frob_pow_frob_pow (by rw [hLdim, hfe])
     have hζσ : (ζ : L) * σ ζ = 1 := by

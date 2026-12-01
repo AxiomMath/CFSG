@@ -46,12 +46,12 @@ open Matrix
   mul_mem' := by
     intro e f he hf v
     show monsterLeechNorm ((e * f) v) = monsterLeechNorm v
-    rw [LinearEquiv.mul_apply, he, hf]
+    rw [mul_apply_eq_comp, he, hf]
   one_mem' := fun _ => rfl
   inv_mem' := by
     intro e he v
     have h := he (e⁻¹ v)
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel] at h
+    rw [← mul_apply_eq_comp, mul_inv_cancel] at h
     exact h.symm
 
 abbrev MonsterCo1 : Type := monsterCo0 ⧸ Subgroup.center monsterCo0

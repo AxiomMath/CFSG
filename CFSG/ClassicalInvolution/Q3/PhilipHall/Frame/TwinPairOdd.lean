@@ -48,15 +48,18 @@ theorem oddCoreIn_inf_centralizer_eq_bot {u t : G} (htu : t ∈ Subgroup.central
     rintro _ ⟨d, hd, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hdt : (d : G) * t = t * d :=
-      Subgroup.mem_centralizer_singleton_iff.mp
-        (Subgroup.mem_inf.mp (hDX (Subgroup.mem_subgroupOf.mp hd))).2
+      Commute.eq (Subgroup.mem_centralizer_singleton_iff.mp
+        (Subgroup.mem_inf.mp (hDX (Subgroup.mem_subgroupOf.mp hd))).2)
     have e : d * ⟨t, htu⟩ = ⟨t, htu⟩ * d := Subtype.ext hdt
+    change (oddQuotMk u) d * (oddQuotMk u) ⟨t, htu⟩ =
+      (oddQuotMk u) ⟨t, htu⟩ * (oddQuotMk u) d
     rw [← map_mul, e, map_mul]
   have hnorm : ∀ c ∈ Subgroup.centralizer ({oddQuotMk u ⟨t, htu⟩} : Set (OddQuot u)),
       ∀ m ∈ S, c * m * c⁻¹ ∈ S := by
     intro c hc m hm
     obtain ⟨x, hxt, rfl⟩ :=
-      TL4.exists_lift_of_commute htu ht2 (Subgroup.mem_centralizer_singleton_iff.mp hc)
+      TL4.exists_lift_of_commute htu ht2
+        (Commute.eq (Subgroup.mem_centralizer_singleton_iff.mp hc))
     obtain ⟨d, hd, rfl⟩ := hm
     have hxX : (x : G) ∈ X :=
       Subgroup.mem_inf.mpr ⟨x.2, Subgroup.mem_centralizer_singleton_iff.mpr hxt⟩

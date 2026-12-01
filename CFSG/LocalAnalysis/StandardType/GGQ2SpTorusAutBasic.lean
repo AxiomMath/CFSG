@@ -21,7 +21,7 @@ theorem mul_mem_torusAut {X : Subgroup ↥(StatedSp m K)}
   obtain ⟨y, hy, hyφ⟩ := hφ
   obtain ⟨z, hz, hzψ⟩ := hψ
   refine ⟨y * z, X.mul_mem hy hz, fun u => ?_⟩
-  rw [LinearEquiv.mul_apply, ← hyφ, ← hzψ]
+  rw [mul_apply_eq_comp, ← hyφ, ← hzψ]
   group
 
 theorem inv_mem_torusAut {X : Subgroup ↥(StatedSp m K)}
@@ -30,7 +30,7 @@ theorem inv_mem_torusAut {X : Subgroup ↥(StatedSp m K)}
   obtain ⟨y, hy, hyφ⟩ := hφ
   refine ⟨y⁻¹, X.inv_mem hy, fun u => ?_⟩
   have h := hyφ (φ⁻¹ u)
-  have hu : φ (φ⁻¹ u) = u := by rw [← LinearEquiv.mul_apply, mul_inv_cancel]; rfl
+  have hu : φ (φ⁻¹ u) = u := by rw [← mul_apply_eq_comp, mul_inv_cancel]; rfl
   rw [hu] at h
   rw [← h]
   group

@@ -162,9 +162,9 @@ theorem s16c1_omega0_irr {z : V₀} (hz : z ≠ 0)
         have h1 : g₀⁻¹ z = vec 1 := by
           rw [← hg₀z]
           simp
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, h1, hg1, hg₀z]
+        rw [mul_apply_eq_comp, mul_apply_eq_comp, h1, hg1, hg₀z]
       have hcon := hS (g₀ * g * g₀⁻¹) hkΩ hkz (g₀ s) hs'
-      simpa [LinearEquiv.mul_apply] using hcon
+      simpa [mul_apply_eq_comp] using hcon
     obtain h1 | h1 | h1 | h1 := s16c1_omega0_irr_z0 S' hS'
     · left; omega
     · right; left; omega

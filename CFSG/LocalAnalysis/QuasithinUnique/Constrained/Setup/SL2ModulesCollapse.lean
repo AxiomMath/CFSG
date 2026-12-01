@@ -134,12 +134,12 @@ theorem semilinear_collapse
     refine ⟨ε lam u, ?_⟩
     have h1' : a₀.val (ε lam u) = ε (τ lam) u := by
       have := congrArg (fun f : Module.End k₀ W => f u) (hdata.comm lam)
-      simp only [Module.End.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       rw [this, hu]
     rw [h1']
     have h2' : ε (τ lam) u + ε lam u = u := by
       have := congrArg (fun x : K => ε x u) hlam
-      simp only [map_add, LinearMap.add_apply, map_one, Module.End.one_apply] at this
+      simp only [map_add, LinearMap.add_apply, map_one, one_apply_eq_self] at this
       exact this
     rw [sub_eq_add_neg, neg_eq_self_W k₀]
     exact h2'
@@ -156,17 +156,17 @@ theorem semilinear_collapse
     intro v
     show b.val v = v
     have hw₁ : a₀.val (a₀.val v + v) = a₀.val v + v := by
-      rw [map_add, ← Module.End.mul_apply, h1, Module.End.one_apply, add_comm]
+      rw [map_add, ← mul_apply_eq_comp, h1, one_apply_eq_self, add_comm]
     have hu₁ : a₀.val (ε (τ x₀) v + ε x₀ (a₀.val v)) = ε (τ x₀) v + ε x₀ (a₀.val v) := by
       have hc1 : a₀.val (ε (τ x₀) v) = ε x₀ (a₀.val v) := by
         have := congrArg (fun f : Module.End k₀ W => f v) (hdata.comm (τ x₀))
-        simp only [Module.End.mul_apply] at this
+        simp only [mul_apply_eq_comp] at this
         rw [this, hdata.tau_tau]
       have hc2 : a₀.val (ε x₀ (a₀.val v)) = ε (τ x₀) v := by
         have := congrArg (fun f : Module.End k₀ W => f (a₀.val v)) (hdata.comm x₀)
-        simp only [Module.End.mul_apply] at this
+        simp only [mul_apply_eq_comp] at this
         have h3 : a₀.val (a₀.val v) = v := by
-          rw [← Module.End.mul_apply, h1, Module.End.one_apply]
+          rw [← mul_apply_eq_comp, h1, one_apply_eq_self]
         rw [this, h3]
       rw [map_add, hc1, hc2, add_comm]
     have hz : ε x₀ (a₀.val v) + ε x₀ (a₀.val v) = 0 := add_self_eq_zero_of_charTwo k₀ _
@@ -176,18 +176,18 @@ theorem semilinear_collapse
     have hb1 : b.val (ε μ v) = ε μ v := by
       rw [hkey, map_add, hfix b hb _ hu₁]
       have := congrArg (fun f : Module.End k₀ W => f (a₀.val v + v)) (hbl x₀)
-      simp only [Module.End.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       rw [this, hfix b hb _ hw₁]
     have hb2 : b.val (ε μ v) = ε μ (b.val v) := by
       have := congrArg (fun f : Module.End k₀ W => f v) (hbl μ)
-      simpa only [Module.End.mul_apply] using this
+      simpa only [mul_apply_eq_comp] using this
     have hb3 : ε μ (b.val v) = ε μ v := hb2 ▸ hb1
     have hinv : ε μ⁻¹ * ε μ = 1 := by rw [← map_mul, inv_mul_cancel₀ hμ0, map_one]
-    calc b.val v = (ε μ⁻¹ * ε μ) (b.val v) := by rw [hinv, Module.End.one_apply]
+    calc b.val v = (ε μ⁻¹ * ε μ) (b.val v) := by rw [hinv, one_apply_eq_self]
       _ = ε μ⁻¹ (ε μ (b.val v)) := rfl
       _ = ε μ⁻¹ (ε μ v) := by rw [hb3]
       _ = (ε μ⁻¹ * ε μ) v := rfl
-      _ = v := by rw [hinv, Module.End.one_apply]
+      _ = v := by rw [hinv, one_apply_eq_self]
   obtain ⟨n, hK2⟩ : ∃ n : ℕ, Nat.card K = 2 ^ n := by
     have : Fintype K := Fintype.ofFinite K
     obtain ⟨m, -, hm⟩ := FiniteField.card K 2
@@ -247,8 +247,8 @@ theorem semilinear_collapse
     rintro _ ⟨w, rfl⟩
     rw [hker]
     show a₀.val ((a₀.val - 1) w) = (a₀.val - 1) w
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
-    rw [← Module.End.mul_apply, h1, Module.End.one_apply, ← neg_sub, neg_eq_self_W k₀]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
+    rw [← mul_apply_eq_comp, h1, one_apply_eq_self, ← neg_sub, neg_eq_self_W k₀]
   have hker_le : f.ker ≤ f.range := by
     intro u hu
     obtain ⟨w, hw⟩ := hR u ((hker u).mp hu)
@@ -363,7 +363,7 @@ theorem normalizes_endRing {L : Subgroup (Module.End k W)ˣ} (a : (Module.End k 
     have h3 : a.val ((a⁻¹ * g.1 * a).val (epsHom _ δ (a⁻¹.val v))) =
         g.1.val (a.val (epsHom _ δ (a⁻¹.val v))) := by
       exact congrArg (fun u : (Module.End k W)ˣ => u.val (epsHom _ δ (a⁻¹.val v))) e2
-    simp only [Module.End.mul_apply, repOfSubgroup_apply]
+    simp only [mul_apply_eq_comp, repOfSubgroup_apply]
     rw [h1, h2, h3]
   obtain ⟨y, hy⟩ := (mem_endRing_iff (repOfSubgroup L)
     (a.val * epsHom _ δ * (a⁻¹).val)).mpr hz
@@ -380,7 +380,7 @@ theorem two_le_finrank_of_perfect [Finite W] [Nontrivial W] (L : Subgroup (Modul
   have h1 : Module.finrank (EndRing (repOfSubgroup L)) W = 1 := by omega
   obtain ⟨v, hv⟩ := exists_ne (0 : W)
   have hspan : ∀ w : W, ∃ c : EndRing (repOfSubgroup L), c • v = w :=
-    (finrank_eq_one_iff_of_nonzero' v hv).mp h1
+    (finrank_eq_one_iff_of_ne_zero' v hv).mp h1
   have hscalar : ∀ g : ↥L, ∃ c : EndRing (repOfSubgroup L), ∀ w, g.1.val w = c • w := by
     intro g
     obtain ⟨c, hc⟩ := hspan (g.1.val v)

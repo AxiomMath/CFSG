@@ -91,7 +91,7 @@ theorem item611FieldL2KField_holdsFix (h45 : Sec4.Item4_5)
       have hcu : ∀ p : K, (p : G) ∈ P → ψK (p : K ⧸ aschbacherSolvableCore 3 K) ∈
           Subgroup.centralizer ({ψK u} : Set (PSL2 F)) := by
         intro p hp
-        rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
         congr 1
         have h1 := hγP p hp
         rw [← hu', MulAut.conj_apply] at h1

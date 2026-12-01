@@ -65,7 +65,7 @@ theorem exists_rational_unitary_pair_of_isom [Finite K] {σ : K ≃+* K} (hp : p
   have hfixM : ∀ i, linOf A₀ ((e i : LinearMap.ker (linOf A₀ - 1)) : Fin n → fixSubfield σ) =
       ((e i : LinearMap.ker (linOf A₀ - 1)) : Fin n → fixSubfield σ) := fun i => by
     have := LinearMap.mem_ker.mp (e i).2
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at this
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at this
     exact this
   have hn11 : idForm h₀ n w₁ w₁ = 1 := by rw [hw₁, hn i0 i0]; simp
   have hn22 : idForm h₀ n w₂ w₂ = 1 := by rw [hw₂, hn i1 i1]; simp
@@ -108,7 +108,7 @@ theorem exists_rational_unitary_pair_of_isom [Finite K] {σ : K ≃+* K} (hp : p
   have hfixv : ∀ w : Fin n → fixSubfield σ, linOf A₀ w = w →
       embVec (fixSubfield σ) w ∈ LinearMap.ker (linOf (subfieldGL (fixSubfield σ) n A₀) - 1) := by
     intro w hw
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, linOf_subfieldGL, hw,
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, linOf_subfieldGL, hw,
       sub_self]
   have hσv : ∀ w : Fin n → fixSubfield σ, σ ∘ embVec (fixSubfield σ) w = embVec (fixSubfield σ) w :=
     fun w => funext fun i => (w i).2

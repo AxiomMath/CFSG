@@ -84,7 +84,7 @@ theorem mult_le_one_of_no_root {P : unit5 h} {c : Kˣ}
     (hb : ¬ ∃ b : K, b ^ 5 = c) (a : primaryFactors (endP (P : GL (Fin 5) K))) :
     primaryMultiplicity (endP (P : GL (Fin 5) K)) (a : K[X]) ≤ 1 := by
   have hirr : Irreducible (X ^ 5 - C (c : K)) :=
-    X_pow_sub_C_irreducible_of_prime Nat.prime_five (fun b hb' => hb ⟨b, hb'⟩)
+    irreducible_X_pow_sub_C_of_prime Nat.prime_five (fun b hb' => hb ⟨b, hb'⟩)
   have hmin : minpoly K (endP (P : GL (Fin 5) K)) = X ^ 5 - C (c : K) :=
     (minpoly.eq_of_irreducible_of_monic hirr (aeval_endP_eq_zero hP5)
       (monic_X_pow_sub_C _ (by norm_num))).symm

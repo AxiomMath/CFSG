@@ -34,7 +34,7 @@ private theorem tbjOmBlkZ_commute_of_isCompl {U R : Submodule K V} (hc : IsCompl
     (hbU : ∀ u ∈ U, b u ∈ U) (hbR : ∀ s ∈ R, b s = s) : a * b = b * a := by
   refine LinearEquiv.ext fun v => ?_
   obtain ⟨u, hu, s, hs, rfl⟩ := exists_add_of_isCompl hc v
-  simp only [LinearEquiv.mul_apply, map_add, hbR s hs, haU u hu, haU _ (hbU u hu),
+  simp only [mul_apply_eq_comp, map_add, hbR s hs, haU u hu, haU _ (hbU u hu),
     hbR _ (haR s hs)]
 
 omit [Finite K] [CharP K 2] in
@@ -289,7 +289,7 @@ theorem TBJOmData.isPlusType_piece_iff_dvd_card_sub_one [Fact p.Prime] (hp2 : p 
       | zero => intro u; simp
       | succ n ih =>
         intro u
-        rw [pow_succ, LinearEquiv.mul_apply, ih (g u), hgcoe]
+        rw [pow_succ, mul_apply_eq_comp, ih (g u), hgcoe]
         rfl
     apply LinearEquiv.ext
     intro u
@@ -414,7 +414,7 @@ theorem TBJOmData.blockZ_comm [Fact p.Prime] (hp2 : p ≠ 2) (Δ : TBJOmData Q p
   have hjc : j ∈ Subgroup.centralizer ({Δ.τ f₀} : Set (V ≃ₗ[K] V)) :=
     (Subgroup.mem_inf.mp hjM).2
   have hτc : Δ.τ f ∈ Subgroup.centralizer ({Δ.τ f₀} : Set (V ≃ₗ[K] V)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, mul_comm]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, mul_comm]
   exact tbjOmBlkZ_commute_of_isCompl hx.fixed_others.1
     (fun u hu => tbjOmBlkZ_tau_apply_of_mem_fixedSpace Δ hf hu)
     (fun s hs => mem_othersSpace_of_apply hτc hs) (fun u hu => mem_fixedSpace_of_apply hjc hu)

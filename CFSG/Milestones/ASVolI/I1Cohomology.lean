@@ -726,10 +726,10 @@ theorem burnsideI16h_sig_fixed {n : ℕ} (hK : Fintype.card K = 2 ^ n) (hn : 1 �
     have h := Polynomial.card_le_degree_of_subset_roots
       (p := (Polynomial.X ^ 2 ^ n - Polynomial.X : Polynomial F)) (Z := S) (by
         intro y hy
-        rw [Polynomial.mem_roots (FiniteField.X_pow_card_sub_X_ne_zero F hq1)]
+        rw [Polynomial.mem_roots (Polynomial.X_pow_sub_X_ne_zero (R := F) hq1)]
         have hy' := (Finset.mem_filter.1 hy).2
         simp [Polynomial.IsRoot, hy'])
-    rwa [FiniteField.X_pow_card_sub_X_natDegree_eq F hq1] at h
+    rwa [Polynomial.natDegree_X_pow_sub_X (R := F) hq1] at h
   have hTS' : T = S := Finset.eq_of_subset_of_card_le hTS (by omega)
   have hxS : x ∈ S := Finset.mem_filter.2 ⟨Finset.mem_univ _, by rwa [sig_apply] at hx⟩
   rw [← hTS'] at hxS

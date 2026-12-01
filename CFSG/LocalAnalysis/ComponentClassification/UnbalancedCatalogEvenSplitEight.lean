@@ -121,7 +121,7 @@ theorem even_split_eight_linear_involution_centralizer_count_witness {K : Type*}
     refine ⟨eichler (quadPlus 4 K) (u + v) u, hgE, hgg, hg1, ?_, ?_⟩
     ·
       refine LinearEquiv.ext fun x => ?_
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hgx, hgx, map_add, map_add, map_smul,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hgx, hgx, map_add, map_add, map_smul,
         map_smul, hfixN u huN, hfixN v hvN]
       rw [← polar_map_of_mem hT x u, ← polar_map_of_mem hT x v, hfixN u huN, hfixN v hvN]
     · rw [hp, hm]

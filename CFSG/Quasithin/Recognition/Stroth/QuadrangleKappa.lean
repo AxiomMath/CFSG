@@ -174,7 +174,7 @@ theorem exists_rootGroup_map [Fintype V] [DecidableRel Γ.Adj] [Fintype W] [Deci
 
 section Kappa
 
-variable {k : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2] [Fact (Nat.Prime 2)]
+variable {k : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2]
   (hF : Nat.card F = (2 ^ k) ^ 2) (ζ : traceZero (unitaryInvolution F 2 k))
   [Fact ((ζ : F) ≠ 0)]
   [Fintype V] [DecidableRel Γ.Adj]
@@ -271,7 +271,7 @@ end Kappa
 
 section BasePath
 
-variable {k : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2] [Fact (Nat.Prime 2)]
+variable {k : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2]
   (hF : Nat.card F = (2 ^ k) ^ 2) (ζ : traceZero (unitaryInvolution F 2 k))
   [Fact ((ζ : F) ≠ 0)]
 
@@ -356,7 +356,7 @@ end BasePath
 
 section Range
 
-variable {k : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2] [Fact (Nat.Prime 2)]
+variable {k : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2]
   (hF : Nat.card F = (2 ^ k) ^ 2) (ζ : traceZero (unitaryInvolution F 2 k))
   [Fact ((ζ : F) ≠ 0)]
   [Fintype V] [DecidableRel Γ.Adj]
@@ -403,7 +403,7 @@ end Range
 
 section Surj
 
-variable {k : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2] [Fact (Nat.Prime 2)]
+variable {k : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2]
   (hF : Nat.card F = (2 ^ k) ^ 2) (ζ : traceZero (unitaryInvolution F 2 k))
   [Fact ((ζ : F) ≠ 0)]
   [Fintype V] [DecidableRel Γ.Adj]

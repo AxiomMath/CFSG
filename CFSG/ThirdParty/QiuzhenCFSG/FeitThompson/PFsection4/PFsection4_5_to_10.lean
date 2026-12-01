@@ -338,7 +338,7 @@ private theorem not_mem_conjugateSet_wMinusW2_of_mem_K_pf45
   have haK : a ∈ K := by
     have hkconj' : Section2.conjBy x a ∈ K := by
       simp [hx]
-    have := Subgroup.Normal.conj_mem hKnorm (Section2.conjBy x a) hkconj' x⁻¹
+    have := hKnorm.conj_mem (Section2.conjBy x a) hkconj' x⁻¹
     simpa [Section2.conjBy, mul_assoc] using this
   have haW2 : a ∈ W2 :=
     mem_W2_of_mem_K_and_mem_W_of_hypothesis_4_2_pf45 h42 haK ha.1
@@ -2977,7 +2977,7 @@ private noncomputable def normalSubgroupConjMulEquiv_pf45
     (K : Subgroup L) [K.Normal] (g : L) : K ≃* K where
   toFun x :=
     ⟨g * (x : L) * g⁻¹,
-      Subgroup.Normal.conj_mem (inferInstance : K.Normal) (x : L) x.2 g⟩
+      (inferInstance : K.Normal).conj_mem (x : L) x.2 g⟩
   invFun x :=
     ⟨g⁻¹ * (x : L) * g, by
       simpa using
@@ -3106,7 +3106,7 @@ private theorem classFunctionConjLinearEquiv_toConjClassFunction_conjugateOnNorm
   change
     X ((normalSubgroupConjMulEquiv_pf45 K g) x) =
       X ⟨g * (x : L) * g⁻¹,
-        Subgroup.Normal.conj_mem (inferInstance : K.Normal) (x : L) x.2 g⟩
+        (inferInstance : K.Normal).conj_mem (x : L) x.2 g⟩
   rfl
 
 private theorem classFunctionConjLinearEquiv_isIrreducibleCharacter_pf45

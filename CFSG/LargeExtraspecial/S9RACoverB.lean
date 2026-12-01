@@ -18,17 +18,17 @@ open LinearMap (BilinForm)
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {f : BilinForm (ZMod 2) V}
 variable [FiniteDimensional (ZMod 2) V]
 variable {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] [FiniteDimensional (ZMod 2) M]
-variable (ρ : TauCeti.BilinForm.isometryGroup f →* (M ≃ₗ[ZMod 2] M))
+variable (ρ : LinearMap.BilinForm.isometryGroup f →* (M ≃ₗ[ZMod 2] M))
 
 theorem exists_cover_of_finrank_two (hf : f.IsAlt) (hnd : f.Nondegenerate)
     (hdim : finrank (ZMod 2) V = 4) {p p₁ : V} (hpp₁ : f p p₁ = 1)
     (hD : SpRadDecomp ρ ⊥ ⊤ p p₁) {U : Submodule (ZMod 2) M}
     (hUfix : U ≤ fixOf ρ (spPointRadical f p : Set (V ≃ₗ[ZMod 2] V)))
     (hU2 : finrank (ZMod 2) U = 2)
-    (hUinv : ∀ e : TauCeti.BilinForm.isometryGroup f, (e : V ≃ₗ[ZMod 2] V) p = p →
+    (hUinv : ∀ e : LinearMap.BilinForm.isometryGroup f, (e : V ≃ₗ[ZMod 2] V) p = p →
       ∀ u ∈ U, ρ e u ∈ U) :
     ∃ Z : Submodule (ZMod 2) M, U ≤ Z ∧ (∀ e, ∀ z ∈ Z, ρ e z ∈ Z) ∧
-      ∀ z ∈ Z, ∃ e : TauCeti.BilinForm.isometryGroup f, z ∈ U.map (ρ e : M →ₗ[ZMod 2] M) := by
+      ∀ z ∈ Z, ∃ e : LinearMap.BilinForm.isometryGroup f, z ∈ U.map (ρ e : M →ₗ[ZMod 2] M) := by
   have hbot : (⊥ : Submodule (ZMod 2) V) ⊓ spPerp f ⊥ = ⊥ := bot_inf_eq _
   have hperp : ∀ c : V, c ∈ spPerp f ⊥ := fun c => by rw [spPerp_bot]; exact Submodule.mem_top
   have hdim' : finrank (ZMod 2) (spPerp f (⊥ : Submodule (ZMod 2) V)) = 2 * 2 := by
@@ -40,12 +40,12 @@ theorem exists_cover_of_finrank_two (hf : f.IsAlt) (hnd : f.Nondegenerate)
   have hg' := exists_mem_spRadGen_apply_eq hf hnd hbot (hperp p) (hperp p₁) hp0 hp₁0
   obtain ⟨g₀, hg₀, hg₀p⟩ := hg'
   have hg₀S := spRadGen_le_spFix (⊥ : Submodule (ZMod 2) V) hg₀
-  set g : TauCeti.BilinForm.isometryGroup f := ⟨g₀, hg₀S.1⟩ with hgdef
+  set g : LinearMap.BilinForm.isometryGroup f := ⟨g₀, hg₀S.1⟩ with hgdef
   set Z := U ⊔ U.map (ρ g : M →ₗ[ZMod 2] M) with hZdef
   have hUW : U ≤ ⊤ ⊓ fixOf ρ (spRadFix f ⊥ p : Set (V ≃ₗ[ZMod 2] V)) := by
     rw [spRadFix_bot]
     exact le_inf le_top hUfix
-  have hZinv : ∀ e : TauCeti.BilinForm.isometryGroup f, ∀ z ∈ Z, ρ e z ∈ Z := fun e =>
+  have hZinv : ∀ e : LinearMap.BilinForm.isometryGroup f, ∀ z ∈ Z, ρ e z ∈ Z := fun e =>
     sp_timmesfeld_2_1_c ρ hf hnd hbot hdim' hN (hperp p) (hperp p₁) hpp₁ hD hUW
       (fun e' _ he' u hu => hUinv e' he' u hu) g hg₀S.2 hg₀p e (by rw [fixGroup_bot]; trivial)
   refine ⟨Z, le_sup_left, hZinv, ?_⟩
@@ -74,7 +74,7 @@ theorem exists_cover_of_finrank_two (hf : f.IsAlt) (hnd : f.Nondegenerate)
     refine Submodule.eq_of_le_of_finrank_eq (le_inf le_sup_left ?_) ?_
     · rw [spRadFix_bot]; exact hUfix
     · omega
-  have hDc : ∀ c : V, c ≠ 0 → ∃ e : TauCeti.BilinForm.isometryGroup f,
+  have hDc : ∀ c : V, c ≠ 0 → ∃ e : LinearMap.BilinForm.isometryGroup f,
       Z ⊓ fixOf ρ (spRadFix f ⊥ c : Set (V ≃ₗ[ZMod 2] V)) = U.map (ρ e : M →ₗ[ZMod 2] M) := by
     intro c hc
     have he' := exists_mem_spRadGen_apply_eq hf hnd hbot (hperp p) (hperp c) hp0 hc

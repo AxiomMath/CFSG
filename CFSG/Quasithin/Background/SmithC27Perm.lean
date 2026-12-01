@@ -324,8 +324,8 @@ theorem centralizer_swap {a b : α} (hab : a ≠ b) :
   ext g
   rw [Subgroup.mem_centralizer_singleton_iff, MulAction.mem_stabilizer_iff, Set.smul_set_insert,
     Set.smul_set_singleton, Perm.smul_def, Perm.smul_def]
-  have hconj : g * swap a b = swap a b * g ↔ swap (g a) (g b) = swap a b := by
-    rw [swap_apply_apply]
+  have hconj : Commute g (swap a b) ↔ swap (g a) (g b) = swap a b := by
+    rw [commute_iff_eq, swap_apply_apply]
     constructor
     · intro h
       rw [h, mul_inv_cancel_right]
@@ -468,7 +468,8 @@ theorem card_stabilizer_coe_finset (s : Finset α) :
 
 theorem mem_alt_inf_centralizer_iff {z g : Perm α} :
     g ∈ alternatingGroup α ⊓ Subgroup.centralizer {z} ↔ sign g = 1 ∧ g * z = z * g := by
-  rw [Subgroup.mem_inf, Perm.mem_alternatingGroup, Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_inf, Perm.mem_alternatingGroup, Subgroup.mem_centralizer_singleton_iff,
+    commute_iff_eq]
 
 theorem mem_alt_inf_stabilizer_iff {s : Finset α} {g : Perm α} :
     g ∈ alternatingGroup α ⊓ MulAction.stabilizer (Perm α) (s : Set α) ↔
@@ -580,7 +581,7 @@ theorem card_centralizer_z2_seven : Nat.card (Subgroup.centralizer {z2 7}) = 48 
 
 theorem card_kJ_stdT2_five : Nat.card (kJ (stdT2 5)) = 4 := by
   have h := two_mul_card_inf_alternatingGroup (H := Subgroup.centralizer {z2 5})
-    (g := swap 0 1) (Subgroup.mem_centralizer_singleton_iff.mpr (by decide))
+    (g := swap 0 1) (Subgroup.mem_centralizer_singleton_iff.mpr ((commute_iff_eq _ _).mpr (by decide)))
     (Perm.sign_swap (by decide))
   rw [card_centralizer_z2_five] at h
   rw [kJ_stdT2_five]
@@ -588,7 +589,7 @@ theorem card_kJ_stdT2_five : Nat.card (kJ (stdT2 5)) = 4 := by
 
 theorem card_kJ_stdT2_seven : Nat.card (kJ (stdT2 7)) = 24 := by
   have h := two_mul_card_inf_alternatingGroup (H := Subgroup.centralizer {z2 7})
-    (g := swap 0 1) (Subgroup.mem_centralizer_singleton_iff.mpr (by decide))
+    (g := swap 0 1) (Subgroup.mem_centralizer_singleton_iff.mpr ((commute_iff_eq _ _).mpr (by decide)))
     (Perm.sign_swap (by decide))
   rw [card_centralizer_z2_seven] at h
   rw [kJ_stdT2_seven]
@@ -871,7 +872,7 @@ theorem card_centralizer_z3 : Nat.card (Subgroup.centralizer {z3 7}) = 48 := by
 
 theorem card_kJ_stdT3 : Nat.card (kJ (stdT3 7)) = 24 := by
   have h := two_mul_card_inf_alternatingGroup (H := Subgroup.centralizer {z3 7})
-    (g := swap 0 1) (Subgroup.mem_centralizer_singleton_iff.mpr (by decide))
+    (g := swap 0 1) (Subgroup.mem_centralizer_singleton_iff.mpr ((commute_iff_eq _ _).mpr (by decide)))
     (Perm.sign_swap (by decide))
   rw [card_centralizer_z3] at h
   rw [kJ_stdT3]

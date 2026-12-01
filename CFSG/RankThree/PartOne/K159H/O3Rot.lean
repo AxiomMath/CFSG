@@ -30,7 +30,7 @@ theorem ext_frame_tail {f g : ((Fin r ⊕ Fin r → K) × A) ≃ₗ[K] ((Fin r �
   mul_mem' := by
     rintro g k ⟨hg, hgf⟩ ⟨hk, hkf⟩
     refine ⟨mul_mem hg hk, fun j => ?_⟩
-    rw [LinearEquiv.mul_apply, hkf, hgf]
+    rw [mul_apply_eq_comp, hkf, hgf]
   one_mem' := ⟨one_mem _, fun j => rfl⟩
   inv_mem' := by
     rintro g ⟨hg, hgf⟩
@@ -157,8 +157,8 @@ theorem torH_comm_Rot (d : Fin r → Kˣ) {g : ((Fin r ⊕ Fin r → K) × A) �
     (hg : g ∈ Rot qA r) : torH K A r d * g = g * torH K A r d := by
   have hgO := Om_le_orth hg.1
   refine ext_frame_tail (fun j => ?_) (fun a => ?_)
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hg.2, torH_hypVec, map_smul, hg.2]
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, torH_snd_zero]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, hg.2, torH_hypVec, map_smul, hg.2]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, torH_snd_zero]
     refine torH_eq_of_fst_zero d (funext fun j => ?_)
     rw [rot_coord hgO hg.2]
 

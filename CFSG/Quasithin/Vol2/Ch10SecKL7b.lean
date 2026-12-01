@@ -126,7 +126,7 @@ theorem index_fixM (γ : SL32) : (fixM γ).index = 2 ^ cdM γ := by
     have := Subgroup.index_dvd_card (fixM γ)
     rwa [card_M3] at this
   obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hd
-  rw [cdM, hm, padicValNat.prime_pow]
+  rw [cdM, hm, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem card_fixM_mul (γ : SL32) : Nat.card (fixM γ) * 2 ^ cdM γ = 8 := by
   rw [← index_fixM, Subgroup.card_mul_index, card_M3]

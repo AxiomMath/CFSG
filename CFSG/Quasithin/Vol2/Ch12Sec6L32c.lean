@@ -42,12 +42,12 @@ theorem card_inf_eq_64 {Q : Type*} [Group Q] [Finite Q] {P N : Subgroup Q} [N.No
 
 theorem eq_bot_of_perfect {Q : Type*} [Group Q] [Group.IsSolvable Q] {X : Subgroup Q}
     (h : ⁅X, X⁆ = X) : X = ⊥ := by
-  have key : ∀ n, X ≤ derivedSeries Q n := by
+  have key : ∀ n, X ≤ Subgroup.derivedSeries Q n := by
     intro n
     induction n with
     | zero => exact le_top
     | succ n ih =>
-      rw [derivedSeries_succ, ← h]
+      rw [Subgroup.derivedSeries_succ, ← h]
       exact Subgroup.commutator_mono ih ih
   obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := Q)
   exact le_bot_iff.1 (hn ▸ key n)

@@ -403,10 +403,10 @@ theorem letC_flip (c : Nat) : letC (flipC c) = flipG (letC c) := by
     rcases Nat.mod_two_eq_zero_or_one c with h | h
     · have h3 : (c + 1 - 2 * (c % 2)) % 2 = 1 := by omega
       rw [h3, h]
-      all_goals rfl
+      rfl
     · have h3 : (c + 1 - 2 * (c % 2)) % 2 = 0 := by omega
       rw [h3, h]
-      all_goals rfl
+      rfl
 
 theorem wordMat_invC (hs : LayoutSound Q Mt mul vld ONE) (hroot : rootsOK RB vld 1 (L + 1) = true)
     (hinv : invsOK RB mul vld L ONE = true) {w : List Nat} (hw : ∀ c ∈ w, c < 2 * L) :

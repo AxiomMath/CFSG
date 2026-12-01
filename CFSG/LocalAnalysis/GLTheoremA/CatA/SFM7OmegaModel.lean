@@ -61,17 +61,17 @@ theorem exists_ne_zero_fixed_of_alternatingGroup {V : Type} [AddCommGroup V] [Mo
         (LinearMap.ext fun x => by
           apply Subtype.ext
           change (ρ a) ((ρ a⁻¹) (x : V)) = (x : V)
-          rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+          rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
           rfl)
         (LinearMap.ext fun x => by
           apply Subtype.ext
           change (ρ a⁻¹) ((ρ a) (x : V)) = (x : V)
-          rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+          rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
           rfl))
       (fun a b => LinearEquiv.ext fun x => by
         apply Subtype.ext
         change (ρ (a * b)) (x : V) = (ρ a) ((ρ b) (x : V))
-        rw [map_mul, LinearEquiv.mul_apply])
+        rw [map_mul, mul_apply_eq_comp])
   have hρU_apply : ∀ (a : alternatingGroup (Fin 7)) (u : U),
       (((ρU a) u : U) : V) = ρ a u.1 := by
     intro a u

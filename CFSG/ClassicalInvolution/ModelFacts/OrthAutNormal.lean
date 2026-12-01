@@ -381,7 +381,7 @@ theorem conjTwist_eq_of_sigma_eq {X : Type*} [Group X]
   have h1 : α (k * x * k⁻¹) * (k * x' * k⁻¹)⁻¹ ∈ Subgroup.center (spinGroup Q) :=
     hker (by rw [MonoidHom.mem_ker, map_mul, map_inv, hαθ, h, mul_inv_cancel])
   have h2 : conjTwist α k x * x'⁻¹ ∈ Subgroup.center (spinGroup Q) := by
-    have h3 := Subgroup.Normal.conj_mem (inferInstance : (Subgroup.center (spinGroup Q)).Normal)
+    have h3 := (inferInstance : (Subgroup.center (spinGroup Q)).Normal).conj_mem
       _ h1 k⁻¹
     have e : conjTwist α k x * x'⁻¹ =
         k⁻¹ * (α (k * x * k⁻¹) * (k * x' * k⁻¹)⁻¹) * k⁻¹⁻¹ := by

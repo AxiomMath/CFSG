@@ -233,12 +233,14 @@ theorem false_of_m12
   have hHp : Group.IsPerfect ((J.subgroupOf K).map f) := Group.IsPerfect.map f
   have hHw : (J.subgroupOf K).map f ≤ Subgroup.centralizer ({f ⟨c, hcK⟩} : Set _) := by
     rintro _ ⟨u, hu, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    change f u * f ⟨c, hcK⟩ = f ⟨c, hcK⟩ * f u
+    rw [← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     have huL : (u : G) ∈ L :=
       ((Subgroup.map_subtype_le _ : J ≤ L ⊓ _) (Subgroup.mem_subgroupOf.mp hu)).1
-    exact Subgroup.mem_centralizer_singleton_iff.mp (hLc huL)
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hLc huL)).eq
   have hH := eq_bot_of_isPerfect_le_centralizer hw1 P' hwP hPw hHp hHw
   have hmem : f ⟨c, hcK⟩ ∈ (J.subgroupOf K).map f :=
     Subgroup.mem_map_of_mem f (Subgroup.mem_subgroupOf.mpr hcJ)

@@ -179,7 +179,7 @@ theorem IsMaxArc.even_and_eq {a f : ℕ}
   have hεsub : ε - w = -((b₁ : ℤ) + 1) := by
     dsimp [w]
     ring
-  have hb1_int : Odd (b₁ : ℤ) := (Int.odd_coe_nat b₁).mpr hb₁
+  have hb1_int : Odd (b₁ : ℤ) := (Int.odd_natCast b₁).mpr hb₁
   have hb1_even : Even ((b₁ : ℤ) + 1) :=
     Int.even_add_one.mpr (Int.not_even_iff_odd.mpr hb1_int)
   have hw_even : Even (w - ε) := by

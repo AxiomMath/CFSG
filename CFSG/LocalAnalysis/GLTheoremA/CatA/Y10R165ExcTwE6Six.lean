@@ -34,7 +34,7 @@ theorem tw6SixZx_mulVec (p q : ℕ) (hq : (q : ZMod p) ^ 2 - (q : ZMod p) + 1 = 
     change (((e6T3Matrix6.map (Int.cast : ℤ → ZMod p)).transpose).mulVec (tw6SixZx p q)) _
       = (-(q : ZMod p)) * tw6SixZx p q _ <;>
     simp [Matrix.mulVec, dotProduct, Fin.sum_univ_six, e6T3Matrix6, tw6SixZx] <;>
-    try ring
+    ring_nf
   exact one_eq_sub_sq hq
 
 theorem tw6SixZy_mulVec (p q : ℕ) (hq : (q : ZMod p) ^ 2 - (q : ZMod p) + 1 = 0) :
@@ -49,7 +49,7 @@ theorem tw6SixZy_mulVec (p q : ℕ) (hq : (q : ZMod p) ^ 2 - (q : ZMod p) + 1 = 
     change (((e6T3Matrix6.map (Int.cast : ℤ → ZMod p)).transpose).mulVec (tw6SixZy p q)) _
       = (-(q : ZMod p)) * tw6SixZy p q _ <;>
     simp [Matrix.mulVec, dotProduct, Fin.sum_univ_six, e6T3Matrix6, tw6SixZy] <;>
-    try ring
+    ring_nf
   exact one_eq_sub_sq hq
 
 private def tw6SixNorm (α : Fin Tag.E6.rank → ℤ) : ℤ :=

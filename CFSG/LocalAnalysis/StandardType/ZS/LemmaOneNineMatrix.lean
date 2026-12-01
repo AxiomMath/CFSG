@@ -49,7 +49,7 @@ private theorem matrix_pow_plane (τ b : ZMod p) (k : ℕ) :
     ext i j
     fin_cases i <;> fin_cases j
     all_goals simp [Matrix.mul_apply, Fin.sum_univ_two]
-    all_goals ring
+    ring
 
 private theorem pow_eq_one_of_scalar_plane (τ b : ZMod p) {k : ℕ}
     (hc : ∃ c : ZMod p,
@@ -106,7 +106,7 @@ private theorem matrix_pow_plane_lower (τ b' : ZMod p) (k : ℕ) :
     ext i j
     fin_cases i <;> fin_cases j
     all_goals simp [Matrix.mul_apply, Fin.sum_univ_two]
-    all_goals ring
+    ring
 
 private theorem pow_eq_one_of_scalar_plane_lower (τ b' : ZMod p) {k : ℕ}
     (hc : ∃ c : ZMod p,

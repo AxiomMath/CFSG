@@ -100,8 +100,12 @@ theorem node1213Max_of_inputs : Node1213Max := by
       rw [Equivariance.mem_conjBy, Subgroup.mem_inf, Subgroup.mem_inf]
       have hCb : a⁻¹ * x * a ∈ Subgroup.centralizer ({b} : Set G) ↔
           x ∈ Subgroup.centralizer ({b} : Set G) := by
-        rw [Subgroup.mem_centralizer_singleton_iff, Sec12Fus.conj_comm_iff, hab,
-          ← Subgroup.mem_centralizer_singleton_iff]
+        rw [Subgroup.mem_centralizer_singleton_iff]
+        show (a⁻¹ * x * a) * b = b * (a⁻¹ * x * a) ↔
+          x ∈ Subgroup.centralizer ({b} : Set G)
+        rw [Sec12Fus.conj_comm_iff, hab]
+        show Commute x b ↔ x ∈ Subgroup.centralizer ({b} : Set G)
+        rw [← Subgroup.mem_centralizer_singleton_iff]
       have hLn : a⁻¹ * x * a ∈ L ↔ x ∈ L := by
         constructor
         · intro h1

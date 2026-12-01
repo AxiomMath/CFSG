@@ -88,7 +88,7 @@ theorem conjCocycle_mul_mem_of_perfect {G : Type*} [Group G]
     IsMulCommutative.of_comm (fun a b => Subtype.ext (hDc a.1 a.2 b.1 b.2))
   have hdtriv : ∀ l : ↥L, d l = 1 := fun l => by
     have hmemker : l ∈ φ.ker :=
-      Abelianization.commutator_subset_ker φ
+      Group.Abelianization.commutator_le_ker φ
         (Group.IsPerfect.mem_commutator (G := ↥L) (g := l))
     have h : φ l = 1 := MonoidHom.mem_ker.1 hmemker
     simpa [φ] using congrArg Subtype.val h

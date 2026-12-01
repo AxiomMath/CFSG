@@ -47,7 +47,7 @@ theorem card_map_subgroupOf_eq_two_pow_mQuot (h : Hyp64 n M V₀ V g)
   have hrel : (UOf M V g).relIndex V = 2 ^ k := by rw [← hcard, hk]
   have hmq : E3.mQuot V (UOf M V g) = k := by
     change padicValNat 2 ((UOf M V g).relIndex V) = k
-    rw [hrel, padicValNat.prime_pow]
+    rw [hrel, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rw [hcard, hmq, hrel]
 
 theorem card_eq_and_odd_of_torusData (h : Hyp64 n M V₀ V g)

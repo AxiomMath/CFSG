@@ -48,7 +48,7 @@ theorem LmodN_le_normalizer_FhatV (haQ : g * S.z * g⁻¹ ∈ S.QG) {t : S.O} (h
 
 theorem map_conj_spPointRadical {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     {β : LinearMap.BilinForm (ZMod 2) V} (hβ : β.IsAlt) {x : V ≃ₗ[ZMod 2] V}
-    (hx : x ∈ TauCeti.BilinForm.isometryGroup β) (a : V) :
+    (hx : x ∈ LinearMap.BilinForm.isometryGroup β) (a : V) :
     (spPointRadical β a).map (MulAut.conj x).toMonoidHom = spPointRadical β (x a) := by
   apply le_antisymm
   · rintro _ ⟨u, hu, rfl⟩
@@ -94,7 +94,7 @@ theorem false_of_spCase_of_beta_ne_zero (hNo : NoA2 S g) (hSp : SpCase H C ht ht
   have hU : ∀ {f : S.O} (hf : f ∈ F), spPointRadical β (orbV H.conj_mem ht (hFR hf)) ≤
       Fh ⊔ LmodN S g t := by
     intro f hf
-    have hxI : resV H.conj_mem t ⟨f, hFR hf⟩ ∈ TauCeti.BilinForm.isometryGroup β :=
+    have hxI : resV H.conj_mem t ⟨f, hFR hf⟩ ∈ LinearMap.BilinForm.isometryGroup β :=
       RmodN_le_isometryGroup H C ht ht1 hVQ ⟨f, hFR hf, fun v => coe_resV_apply H.conj_mem _ v⟩
     rw [orbV, ← map_conj_spPointRadical hβ hxI, ← hE]
     rintro _ ⟨u, hu, rfl⟩
@@ -107,7 +107,7 @@ theorem false_of_spCase_of_beta_ne_zero (hNo : NoA2 S g) (hSp : SpCase H C ht ht
     (by rw [S2.spPerp_bot, finrank_top, hk]; ring) (by rw [S2.spPerp_bot]; trivial)
     (by rw [S2.spPerp_bot]; trivial) hβ1
   rw [S2.spFix_bot, S2.spRadFix_bot, S2.spRadFix_bot] at hSpgen
-  have hSpFE : TauCeti.BilinForm.isometryGroup β ≤ Fh ⊔ LmodN S g t := by
+  have hSpFE : LinearMap.BilinForm.isometryGroup β ≤ Fh ⊔ LmodN S g t := by
     rw [hSpgen, closure_le]
     rintro u (hu | hu)
     · exact hU hf₁ hu
@@ -117,7 +117,7 @@ theorem false_of_spCase_of_beta_ne_zero (hNo : NoA2 S g) (hSp : SpCase H C ht ht
   obtain ⟨x, hax, -, hdx⟩ := exists_dual_triple hβ hnd (b := aV ht) (c := aV ht) (e := d)
     (by rwa [Set.pair_eq_singleton])
   set τ := spTransvection β hβ d with hτdef
-  have hτI : τ ∈ TauCeti.BilinForm.isometryGroup β := spTransvection_mem_isometryGroup hβ d
+  have hτI : τ ∈ LinearMap.BilinForm.isometryGroup β := spTransvection_mem_isometryGroup hβ d
   have hτa : τ (aV ht) = aV ht := by
     rw [hτdef, spTransvection_apply, had, zero_smul, add_zero]
   have hτN : τ ∈ normalizer (spPointRadical β (aV ht) : Set (Vt S g t ≃ₗ[ZMod 2] Vt S g t)) :=

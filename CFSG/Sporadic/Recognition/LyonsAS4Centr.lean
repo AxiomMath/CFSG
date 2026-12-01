@@ -147,14 +147,14 @@ theorem range_toQuot (D : LyData G t ρ) (hx3 : x ^ 3 = 1) (hx : ρ x = x1p) :
   ext q
   constructor
   · rintro ⟨l, rfl⟩
-    rw [mem_centralizer_singleton_iff, toQuot_apply, tQuot, ← QuotientGroup.mk_mul,
-      ← QuotientGroup.mk_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, toQuot_apply, tQuot,
+      ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
     congr 1
     exact Subtype.ext (mem_centralizer_singleton_iff.1 (l : ↥(centralizer ({t} : Set G))).2)
   · intro hq
     obtain ⟨m, rfl⟩ := QuotientGroup.mk_surjective q
-    rw [mem_centralizer_singleton_iff, tQuot, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
-      QuotientGroup.eq] at hq
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, tQuot, ← QuotientGroup.mk_mul,
+      ← QuotientGroup.mk_mul, QuotientGroup.eq] at hq
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hq
     have hkG : (x : G) ^ k = ((m : G) * t)⁻¹ * (t * (m : G)) := by
       have := congrArg Subtype.val hk

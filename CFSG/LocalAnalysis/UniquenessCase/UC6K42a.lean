@@ -42,7 +42,7 @@ theorem σ_comm_nrmG_uc6 (σ : E →* Module.End k V) (g : E) (v : V) :
     nrmG σ (σ g v) = σ g (nrmG σ v) := by
   have h1 := congrArg (fun f : Module.End k V => f v) (nrmG_mul_σ_uc6 σ g)
   have h2 := congrArg (fun f : Module.End k V => f v) (σ_mul_nrmG_uc6 σ g)
-  simp only [Module.End.mul_apply] at h1 h2
+  simp only [mul_apply_eq_comp] at h1 h2
   rw [h1, h2]
 
 theorem T_comm_nrmG_uc6 (σ : E →* Module.End k V) (T : Module.End k V) (α : MulAut E)
@@ -122,7 +122,7 @@ theorem exists_fixed_vector_gen_uc6 (σ : E →* Module.End k V) (hE : (Fintype.
     | zero => intro v hv; simpa using hv
     | succ i ih =>
       intro v hv
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       exact hWT _ (ih v hv)
   have hNDW : ∀ v ∈ W, ND v ∈ W := by
     intro v hv
@@ -145,7 +145,7 @@ theorem exists_fixed_vector_gen_uc6 (σ : E →* Module.End k V) (hE : (Fintype.
   have hid := congrArg (fun f : Module.End k V => f w)
     (frobenius_identity_gen_uc6 σ T α r hr hTα hfix)
   rw [← hND] at hid
-  simp only [LinearMap.sum_apply, Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply,
+  simp only [LinearMap.sum_apply, mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self,
     LinearMap.sub_apply] at hid
   have hzero : nrmG σ (ND w - w) = 0 := hW0 _ (W.sub_mem (hNDW w hwW) hwW)
   rw [hzero, add_zero] at hid
@@ -160,7 +160,7 @@ theorem exists_fixed_vector_gen_uc6 (σ : E →* Module.End k V) (hE : (Fintype.
     rw [h0, map_zero]
   simp only [hall, Finset.sum_const_zero] at hid
   have h5 : (Fintype.card E : Module.End k V) w = (Fintype.card E : k) • w := by
-    simp only [Module.End.natCast_apply]
+    simp only [natCast_apply_eq_smul]
     exact (Nat.cast_smul_eq_nsmul k _ w).symm
   rw [h5] at hid
   exact hw0 ((smul_eq_zero.1 hid.symm).resolve_left hE)
@@ -179,13 +179,13 @@ theorem mem_fixV_zpowers_uc6 (ρ : Representation (ZMod p) G V) (x : G) (v : V) 
   clear ha
   induction n using Int.induction_on with
   | zero => simp
-  | succ i ih => rw [zpow_add_one, map_mul, Module.End.mul_apply, hx, ih]
+  | succ i ih => rw [zpow_add_one, map_mul, mul_apply_eq_comp, hx, ih]
   | pred i ih =>
     have hinv : ρ x⁻¹ v = v := by
       have := congrArg (ρ x⁻¹) hx
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one] at this
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one] at this
       simpa using this.symm
-    rw [zpow_sub_one, map_mul, Module.End.mul_apply, hinv, ih]
+    rw [zpow_sub_one, map_mul, mul_apply_eq_comp, hinv, ih]
 
 theorem abelian_false_uc6 [Fact p.Prime] (ρ : Representation (ZMod p) G V)
     (hρ : Function.Injective ρ) {q r : ℕ} (hq : q.Prime) (hpq : q ≠ p) (hr : r.Prime)
@@ -254,7 +254,7 @@ theorem abelian_false_uc6 [Fact p.Prime] (ρ : Representation (ZMod p) G V)
     have hNN : ∀ w, nrmG σ (nrmG σ w) = (Fintype.card ↥Q : ZMod p) • nrmG σ w := by
       intro w
       have := congrArg (fun f : Module.End (ZMod p) V => f w) (nrmG_mul_nrmG_uc6 σ)
-      simp only [Module.End.mul_apply, Module.End.natCast_apply] at this
+      simp only [mul_apply_eq_comp, natCast_apply_eq_smul] at this
       rw [this, Nat.cast_smul_eq_nsmul]
     obtain ⟨c, hc⟩ : ∃ c : ZMod p, c * (Fintype.card ↥Q : ZMod p) = 1 :=
       ⟨(Fintype.card ↥Q : ZMod p)⁻¹, inv_mul_cancel₀ hE⟩

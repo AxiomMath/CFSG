@@ -176,7 +176,7 @@ private theorem commute_iff_comm_eq_one {Q : Type} [Group Q] (a b : Q) :
   commutatorElement_eq_one_iff_commute.symm
 
 omit [Finite G] in
-private theorem commute_mk_iff {H : Subgroup G} [Fact (Nat.Prime 2)] (x y : H) :
+private theorem commute_mk_iff {H : Subgroup G} (x y : H) :
     Commute (QuotientGroup.mk' (CFSG.pCore 2 H) x) (QuotientGroup.mk' (CFSG.pCore 2 H) y) ↔
       (x : G) * (y : G) * (x : G)⁻¹ * (y : G)⁻¹ ∈ CFSG.Open.pCoreOf 2 H := by
   have hcomm : x * y * x⁻¹ * y⁻¹ ∈ CFSG.pCore 2 H ↔

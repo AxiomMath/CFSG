@@ -27,7 +27,7 @@ theorem card_zpowers_y : Nat.card (zpowers y) = 2 := by
   rw [Nat.card_zpowers, h.y_order]
 
 theorem mem_zpowers_y {g : G} : g ∈ zpowers y ↔ g = 1 ∨ g = y :=
-  mem_zpowers_iff_of_sq_eq_one h.y_sq
+  ZTwoAux.mem_zpowers_iff_of_sq_eq_one h.y_sq
 
 theorem card_sup_zpowers_y {A : Subgroup G} (hAS : A ≤ S) (hy : y ∉ A) :
     Nat.card ↥(A ⊔ zpowers y) = 2 * Nat.card A := by

@@ -113,7 +113,7 @@ theorem aLike_conj {t u : H} (g : H) : ALike t (g * u * g⁻¹) ↔ ALike t u :=
   have key : ∀ v : H, ALike t v ↔ Like ⊤ t v := by
     intro v
     unfold ALike Like aInv aOrd4 nInv nOrd4
-    simp only [top_inf_eq, mem_top, true_and, mem_centralizer_singleton_iff]
+    simp only [top_inf_eq, mem_top, true_and, mem_centralizer_singleton_iff, commute_iff_eq]
     constructor
     · rintro ⟨h1, h2, h3, h4⟩
       refine ⟨h1, ?_, ?_, ?_⟩

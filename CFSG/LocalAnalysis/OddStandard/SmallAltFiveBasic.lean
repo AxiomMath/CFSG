@@ -68,7 +68,7 @@ theorem hom_eq_one_of_factorization [Group.IsPerfect G] {H N : Subgroup G} [N.No
   let Ψ : G →* A := (f.liftOfSurjective hf ⟨ψ, hker⟩).comp (QuotientGroup.mk' N)
   ext h
   have h1 : Ψ h = 1 :=
-    Abelianization.commutator_subset_ker Ψ Group.IsPerfect.mem_commutator
+    Group.Abelianization.commutator_le_ker Ψ Group.IsPerfect.mem_commutator
   rw [MonoidHom.one_apply, ← h1]
   exact (MonoidHom.liftOfRightInverse_comp_apply f (Function.surjInv hf)
     (Function.rightInverse_surjInv hf) ⟨ψ, hker⟩ h).symm

@@ -133,7 +133,8 @@ theorem classBDichotomy_of_model {G : Type} [Group G] [Finite G] {Y : Subgroup G
         refine ⟨⟨n, rfl⟩, ?_⟩
         show ι n ∈ Subgroup.centralizer ({w'} : Set M)
         rw [Subgroup.mem_centralizer_singleton_iff] at hn' ⊢
-        rw [hw'eq, ← map_mul, ← map_mul, hn']
+        rw [hw'eq]
+        exact hn'.map ι
     have hperf : Group.IsPerfect ↥(N.map ι) :=
       (LocalCores.isQuasisimple_of_mulEquiv (N.equivMapOfInjective ι hι) hq).1
     have hwN : w' ∈ N.map ι := ⟨y₀, Subgroup.mem_centralizer_singleton_iff.mpr rfl, hw'eq.symm⟩

@@ -128,7 +128,7 @@ theorem IsFullDiag.mem_unitary (h : UnitaryFieldData ℓ f K) {k : ℕ} (hq : �
   change ((d : Matrix (Fin n) (Fin n) K).map h.bar)ᵀ * oneGram K n * d = oneGram K n
   rw [oneGram, Units.val_one, Matrix.mul_one]
   ext i j
-  rw [mul_diag_apply (hD.diag d hd), transpose_apply, map_apply, one_apply]
+  rw [mul_diag_apply (hD.diag d hd), transpose_apply, map_apply, Matrix.one_apply]
   split_ifs with hij
   · subst hij
     have h3 := hD.entry_cube hd i

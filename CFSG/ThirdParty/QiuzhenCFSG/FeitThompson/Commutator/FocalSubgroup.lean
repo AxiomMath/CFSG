@@ -134,7 +134,7 @@ noncomputable def CFSG.transferHom [Finite G] [Fact p.Prime] :
 theorem CFSG.derivedSubgroup_le_ker_transferHom [Finite G] [Fact p.Prime] :
     derivedSubgroup G ≤ (transferHom p S).ker := by
   set_option maxHeartbeats 800000 in
-  exact Abelianization.commutator_subset_ker (transferHom p S)
+  exact Group.Abelianization.commutator_le_ker (transferHom p S)
 
 /-- The transfer of an element `s ∈ S` equals `π (s ^ index)`. -/
 theorem CFSG.transferHom_eq_focalQuotientProj_pow_index [Finite G] [Fact p.Prime]
@@ -267,22 +267,22 @@ public theorem CFSG.sylow_inf_derivedSubgroup_eq_focalSubgroup {G : Type*} [Grou
     intro z hz
     rcases hz with ⟨x, hx, y, hy, hxy, rfl⟩
     have h_gen : x⁻¹ * y ∈ derivedSubgroup G := by
-      have h_abel : Abelianization.of (x⁻¹ * y) = 1 := by
+      have h_abel : Group.Abelianization.of (x⁻¹ * y) = 1 := by
         rcases hxy with ⟨c, hc⟩
-        have hc' := congr_arg Abelianization.of hc
+        have hc' := congr_arg Group.Abelianization.of hc
         simp [map_mul] at hc'
         -- hc' : of c * of x * (of c)⁻¹ = of y
         -- Since Abelianization G is abelian, we can rearrange
-        have hxy' : Abelianization.of x = Abelianization.of y := by
+        have hxy' : Group.Abelianization.of x = Group.Abelianization.of y := by
           simpa [mul_comm, mul_left_comm, mul_assoc] using hc'
         calc
-          Abelianization.of (x⁻¹ * y) = (Abelianization.of x)⁻¹ * Abelianization.of y := by simp
-          _ = (Abelianization.of x)⁻¹ * Abelianization.of x := by rw [hxy']
+          Group.Abelianization.of (x⁻¹ * y) = (Group.Abelianization.of x)⁻¹ * Group.Abelianization.of y := by simp
+          _ = (Group.Abelianization.of x)⁻¹ * Group.Abelianization.of x := by rw [hxy']
           _ = 1 := by simp
-      have h_mem : x⁻¹ * y ∈ (Abelianization.of : G →* Abelianization G).ker := by
+      have h_mem : x⁻¹ * y ∈ (Group.Abelianization.of : G →* Group.Abelianization G).ker := by
         rw [MonoidHom.mem_ker]
         exact h_abel
-      rw [Abelianization.ker_of] at h_mem
+      rw [Group.Abelianization.ker_of] at h_mem
       exact h_mem
     exact h_gen
   have h_left : ((S : Subgroup G) ⊓ derivedSubgroup G) ≤ F := by

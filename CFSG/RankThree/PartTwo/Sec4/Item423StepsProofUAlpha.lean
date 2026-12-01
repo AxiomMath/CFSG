@@ -436,7 +436,7 @@ theorem le_sup_of_inner {A B U L : Subgroup G} {a : G}
     exact Subgroup.map_subtype_le _
   have hVC : V ≤ Subgroup.centralizer ({π ⟨y, hyL⟩} : Set (L ⧸ aschbacherSolvableCore 3 L)) := by
     rintro _ ⟨u, hu, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     exact (Subgroup.mem_centralizer_iff.mp (hUB (Subgroup.mem_subgroupOf.mp hu)) y hyB).symm

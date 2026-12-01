@@ -31,7 +31,7 @@ private theorem comm_of_comm_central (hperf : commutator X = ⊤) {u : X}
         _ = (h * u * h⁻¹ * u⁻¹) * (g * u * g⁻¹ * u⁻¹) := by group
         _ = (g * u * g⁻¹ * u⁻¹) * (h * u * h⁻¹ * u⁻¹) := e2.symm)
   have hker : f.ker = ⊤ := by
-    have := Abelianization.commutator_subset_ker f
+    have := Group.Abelianization.commutator_le_ker f
     rw [hperf] at this
     exact top_le_iff.mp this
   have h1 : g ∈ f.ker := by rw [hker]; exact Subgroup.mem_top g

@@ -147,7 +147,8 @@ theorem Xm_symp : (Xm : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F)ᵀ * fromB
   ext i j
   rcases i with i | i <;> rcases j with j | j <;> fin_cases i <;> fin_cases j <;>
     simp [Xm, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, h2, h2',
-      Matrix.transpose_apply, Matrix.fromBlocks]
+      Matrix.transpose_apply, Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂,
+      Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂]
 
 theorem Ym_symp : (Ym : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F)ᵀ * fromBlocks 0 1 (-1) 0 * Ym =
     fromBlocks 0 1 (-1) 0 := by
@@ -156,7 +157,8 @@ theorem Ym_symp : (Ym : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F)ᵀ * fromB
   ext i j
   rcases i with i | i <;> rcases j with j | j <;> fin_cases i <;> fin_cases j <;>
     simp [Ym, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, h2, h2',
-      Matrix.transpose_apply, Matrix.fromBlocks]
+      Matrix.transpose_apply, Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂,
+      Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂]
 
 @[expose] def xg : StatedSp 2 F :=
   ⟨⟨Xm, Xm * Xm, by rw [← Matrix.mul_assoc]; exact Xm_cube, Xm_cube⟩,

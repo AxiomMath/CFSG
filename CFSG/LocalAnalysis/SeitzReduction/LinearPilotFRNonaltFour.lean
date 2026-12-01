@@ -27,7 +27,7 @@ theorem levi0_row {i : Fin n} {A : SpecialLinearGroup (Fin n) K} (hA : A ∈ lev
       _ = Pi.single i 1 := by rw [mulVec_mulVec, hA.1, one_mulVec]
   have h := congrFun hT j
   rw [mulVec_single_one, col_apply, transpose_apply] at h
-  rw [h, Pi.single_apply, one_apply]
+  rw [h, Pi.single_apply, Matrix.one_apply]
   simp only [eq_comm]
 
 theorem proj_injOn_levi0 {i : Fin n} {A B : SpecialLinearGroup (Fin n) K} (hA : A ∈ levi0 i)
@@ -59,7 +59,7 @@ theorem map_mem_levi0 {i : Fin n} (σ : K ≃+* K) {A : SpecialLinearGroup (Fin 
   · change ((A : Matrix (Fin n) (Fin n) K).map σ)ᵀ * (A : Matrix (Fin n) (Fin n) K).map σ = 1
     rw [← transpose_map, ← Matrix.map_mul, hA.1]
     ext a b
-    rw [Matrix.map_apply, one_apply]
+    rw [Matrix.map_apply, Matrix.one_apply]
     split_ifs <;> simp
   · change (A : Matrix (Fin n) (Fin n) K).map σ *ᵥ Pi.single i 1 = Pi.single i 1
     rw [mulVec_single_one]
@@ -248,7 +248,7 @@ theorem kappa0_injective : Function.Injective (kappa0 K) := by
   ext j k
   have h := congrFun (hall k) j
   rw [mulVec_single_one, col_apply] at h
-  rw [h, Pi.single_apply, one_apply]
+  rw [h, Pi.single_apply, Matrix.one_apply]
 
 theorem kappa0_map (σ : K ≃+* K) (A : levi0 (K := K) (0 : Fin 4)) :
     kappa0 K ⟨SpecialLinearGroup.map σ.toRingHom A, map_mem_levi0 σ A.2⟩ =

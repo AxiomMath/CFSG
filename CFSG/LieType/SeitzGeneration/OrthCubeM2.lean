@@ -154,7 +154,7 @@ theorem exists_stable_cube_m2 (hQ : (polarBilin Q).Nondegenerate)
       fun v => by rw [h]; rfl
     have hv' : ∀ v : V, (g₁ ^ a) ((g₂ ^ b) ((g₃ ^ c) v)) = v := fun v => by
       have := hv v
-      simp only [Subgroup.coe_mul, Subgroup.coe_pow, LinearEquiv.mul_apply] at this
+      simp only [Subgroup.coe_mul, Subgroup.coe_pow, mul_apply_eq_comp] at this
       exact this
     have e2 := hv' (B₂.ι 1)
     rw [a3', a2', a1, mul_one] at e2
@@ -210,7 +210,7 @@ theorem exists_stable_cube_m2 (hQ : (polarBilin Q).Nondegenerate)
     obtain ⟨b, -, hjb, -⟩ := exists_nat_pow_of_pow_eq_one hp.pos hG₂p j
     obtain ⟨d, -, hkd, -⟩ := exists_nat_pow_of_pow_eq_one hp.pos hG₃p k
     rw [hia, hjb, hkd]
-    simp only [Subgroup.coe_mul, Subgroup.coe_pow, LinearEquiv.mul_apply]
+    simp only [Subgroup.coe_mul, Subgroup.coe_pow, mul_apply_eq_comp]
     change (g₁ ^ a) ((g₂ ^ b) ((g₃ ^ d) (B₂.ι X))) ∈ colZero.map B₂.ι
     rw [a3', a2', a1]
     exact Submodule.mem_map_of_mem (mul_mem_colZero _ hX)

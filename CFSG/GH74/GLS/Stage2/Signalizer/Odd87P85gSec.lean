@@ -88,16 +88,15 @@ theorem section_sylCfg
       · rintro ⟨y, hy, rfl⟩
         refine ⟨y.2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
         have := congrArg Subtype.val (mem_fixSub.mp hy)
-        rw [hαK] at this
-        have h3 : t * (y : Sec H₀ H₁) * t⁻¹ * t = (y : Sec H₀ H₁) * t := by rw [this]
-        simpa [mul_assoc] using h3.symm
+        rw [hαK, mul_inv_eq_iff_eq_mul] at this
+        exact this.symm
       · rintro ⟨hxK, hxc⟩
         refine ⟨⟨x, hxK⟩, ?_, rfl⟩
         rw [SetLike.mem_coe, mem_fixSub]
         apply Subtype.ext
         rw [hαK]
         have := Subgroup.mem_centralizer_singleton_iff.mp hxc
-        simp [mul_assoc, ← this]
+        exact this.symm.mul_inv_cancel
     rw [← card_isL2_four hL2, ← hmap]
     exact (Subgroup.card_map_of_injective K.subtype_injective).symm
   obtain ⟨P, E, F, hcfg⟩ := exists_sylCfg_of_graph ψ αK h2 h60

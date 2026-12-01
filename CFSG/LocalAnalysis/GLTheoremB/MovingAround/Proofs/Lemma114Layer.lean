@@ -64,7 +64,7 @@ theorem mem_of_pow_eq_one_of_mem_sup {p : ℕ} [hp : Fact p.Prime] {L Z : Subgro
     (hZ : ∀ z ∈ Z, ¬ p ∣ orderOf z) {x : Y} (hx : x ∈ L ⊔ Z) {k : ℕ}
     (hk : x ^ (p ^ k) = 1) : x ∈ L := by
   obtain ⟨l, hl, z, hz, rfl⟩ := (Subgroup.mem_sup_of_normal_left (s := L) (t := Z)).1 hx
-  have hb : ∀ y ∈ L, z * y * z⁻¹ ∈ L := fun y hy => Subgroup.Normal.conj_mem ‹L.Normal› y hy z
+  have hb : ∀ y ∈ L, z * y * z⁻¹ ∈ L := fun y hy => ‹L.Normal›.conj_mem y hy z
   obtain ⟨l', hl', he⟩ := exists_mul_pow_eq hb hl (p ^ k)
   have hzp : z ^ (p ^ k) ∈ L := by
     have h1 : l' * z ^ (p ^ k) = 1 := by rw [← he, hk]

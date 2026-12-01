@@ -50,7 +50,7 @@ theorem exists_halving_block {R : Subgroup (Perm Ω)} (hR : IsPGroup 2 R)
     have := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).mp hle
     omega
   obtain ⟨K, hKcard, hHK⟩ :=
-    Sylow.exists_subgroup_card_pow_prime_le (G := ↥R) 2 (by
+    Sylow.exists_subgroup_card_pow_prime_ge (G := ↥R) 2 (by
       rw [hk]; exact pow_dvd_pow 2 (Nat.sub_le k 1)) H hj hjk
   have h2k : 2 ^ (k - 1) * 2 = 2 ^ k := by
     rw [← pow_succ, show k - 1 + 1 = k by omega]

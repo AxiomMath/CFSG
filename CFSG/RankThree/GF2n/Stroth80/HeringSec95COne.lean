@@ -448,7 +448,7 @@ theorem sec95One_core (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : ℕ} {t 
         intro x y hx hy e
         have e1 : α (x * y) e - e = (α x (α y e) - α y e) + (α y e - e) := by
           rw [map_mul]
-          simp only [LinearEquiv.mul_apply]
+          simp only [mul_apply_eq_comp]
           abel
         rw [e1]
         exact (Tot ⊓ FS).add_mem (hx (α y e)) (hy e)

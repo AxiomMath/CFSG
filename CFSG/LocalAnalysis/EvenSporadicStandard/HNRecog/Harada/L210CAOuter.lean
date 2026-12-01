@@ -38,14 +38,15 @@ theorem L210_card_centralizer_le_of_coset {A : Subgroup X} (hA : IsElemAbelian 2
       refine ⟨hyA, ?_⟩
       rw [Subgroup.mem_centralizer_singleton_iff] at hyi ⊢
       have key : (i * v⁻¹) * (y * v) = (i * v⁻¹) * (v * y) := by
-        rw [← h1 hyA, hyi, h2 hyA]
+        rw [← h1 hyA, hyi.eq, h2 hyA]
       exact mul_left_cancel key
     · intro y hy
       rw [Subgroup.mem_inf] at hy ⊢
       obtain ⟨hyA, hyv⟩ := hy
       refine ⟨hyA, ?_⟩
       rw [Subgroup.mem_centralizer_singleton_iff] at hyv ⊢
-      rw [h1 hyA, h2 hyA, hyv]
+      refine (commute_iff_eq y i).mpr ?_
+      rw [h1 hyA, h2 hyA, hyv.eq]
   rw [hset]
   exact hCv
 

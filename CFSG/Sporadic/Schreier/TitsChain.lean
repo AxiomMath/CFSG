@@ -75,7 +75,7 @@ theorem strong_eq_strongOf {D : List (List ℤ)} (hk : k ≤ S.size) (hP : allPe
   have hF := chainCheckFacts h
   intro j
   induction j using Nat.strong_induction_on with
-  | h j ih =>
+  | ind j ih =>
     intro hj
     by_cases hjk : j < k
     · rw [strongOf_of_lt hjk]

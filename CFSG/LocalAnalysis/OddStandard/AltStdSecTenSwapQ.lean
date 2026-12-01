@@ -113,11 +113,11 @@ theorem center_sup_zpowers {G : Type*} [Group G] [Finite G] [DecidableEq G] {H :
   rcases hH_center h hh hh_central with h1 | hz
   · subst h1
     fin_cases i
-    · left; simpa only [Fin.val_zero, pow_zero, mul_one] using hq_eq
+    · left; simpa only [pow_zero, mul_one] using hq_eq
     · right; left; simpa only [Fin.val_one, pow_one, one_mul] using hq_eq
   · subst hz
     fin_cases i
-    · right; right; left; simpa only [Fin.val_zero, pow_zero, mul_one] using hq_eq
+    · right; right; left; simpa only [pow_zero, mul_one] using hq_eq
     · right; right; right
       simp only [pow_one] at hq_eq
       rw [hq_eq, hza]
@@ -137,6 +137,7 @@ theorem exists_sylow_eight :
   have hρC : ρ₄' ∈ C := by
     dsimp only [C]
     rw [mem_centralizer_singleton_iff]
+    exact Commute.refl _
   have hHpg : IsPGroup 2 ((zpowers ρ₄').subgroupOf C) := by
     apply IsPGroup.comap_subtype
     refine IsPGroup.of_card (n := 1) ?_

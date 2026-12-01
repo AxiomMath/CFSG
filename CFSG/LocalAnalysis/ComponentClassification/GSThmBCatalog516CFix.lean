@@ -201,13 +201,13 @@ theorem reflect_klein {e₀ e₁ e₂ : V} (h₀ : Q e₀ ≠ 0) (h₁ : Q e₁ 
         reflect Q e₂ * reflect Q e₁ := by
       rw [c02, mul_assoc, ← mul_assoc (reflect Q e₀) (reflect Q e₀), s0, one_mul]
     rw [e1, e2, c12]
-  · rw [LinearEquiv.mul_apply, n1, map_neg, f01]
-  · rw [LinearEquiv.mul_apply, f12, f02]
-  · rw [LinearEquiv.mul_apply, n2, map_neg, f02]
-  · rw [LinearEquiv.mul_apply, f21, f01]
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply, f21, f01, n1,
+  · rw [mul_apply_eq_comp, n1, map_neg, f01]
+  · rw [mul_apply_eq_comp, f12, f02]
+  · rw [mul_apply_eq_comp, n2, map_neg, f02]
+  · rw [mul_apply_eq_comp, f21, f01]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp, f21, f01, n1,
       map_neg, f01]
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply, f20, n0, map_neg,
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp, f20, n0, map_neg,
       map_neg, f10, n0, neg_neg]
 
 end Reflections

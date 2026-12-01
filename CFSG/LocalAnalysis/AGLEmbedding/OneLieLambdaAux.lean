@@ -21,7 +21,7 @@ theorem mem_of_conj_eq_inv_of_mem_sup (hp : p.Prime) (hp2 : p ≠ 2) {T C : Subg
   rw [← SetLike.mem_coe, Subgroup.mul_normal] at hx hy
   obtain ⟨t, ht, c, hc, rfl⟩ := hx
   obtain ⟨s, hs, d, hd, rfl⟩ := hy
-  have hc' : d * c * d⁻¹ ∈ C := Subgroup.Normal.conj_mem inferInstance c hc d
+  have hc' : d * c * d⁻¹ ∈ C := (inferInstance : C.Normal).conj_mem c hc d
   have h1 : s * d * (t * c) * (s * d)⁻¹ = s * t * s⁻¹ * (d * c * d⁻¹) := by
     have e1 : d * t = t * d := (hcomm t ht d hd).symm
     have e2 : s * (d * c * d⁻¹) = d * c * d⁻¹ * s := hcomm s hs _ hc'

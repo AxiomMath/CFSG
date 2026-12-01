@@ -20,16 +20,16 @@ theorem eq_of_commute_eichM {Z : Matrix (HypIndex 1 ε) (HypIndex 1 ε) K}
     have := congrFun (congrFun h1 i) hF
     rcases i with i | k | i
     · exact absurd (by rw [Fin.eq_zero i]) hi
-    all_goals simpa [eichM, mul_apply, Fintype.sum_sum_type, Fin.eq_zero] using this
+    all_goals simpa [eichM, Matrix.mul_apply, Fintype.sum_sum_type, Fin.eq_zero] using this
   have hrf : ∀ j, j ≠ hF → Z hF j = 0 := fun j hj => by
     have := congrFun (congrFun h1 hE) j
     rcases j with j | l | j
-    · simpa [eichM, mul_apply, Fintype.sum_sum_type, Fin.eq_zero, eq_comm] using this
-    · simpa [eichM, mul_apply, Fintype.sum_sum_type, Fin.eq_zero, eq_comm] using this
+    · simpa [eichM, Matrix.mul_apply, Fintype.sum_sum_type, Fin.eq_zero, eq_comm] using this
+    · simpa [eichM, Matrix.mul_apply, Fintype.sum_sum_type, Fin.eq_zero, eq_comm] using this
     · exact absurd (by rw [Fin.eq_zero j]) hj
   have hμ : Z hE hE = Z hF hF := by
     have := congrFun (congrFun h1 hE) hF
-    simp [eichM, mul_apply, Fintype.sum_sum_type, Fin.eq_zero] at this
+    simp [eichM, Matrix.mul_apply, Fintype.sum_sum_type, Fin.eq_zero] at this
     linear_combination this
   have hk : ∀ (k : Fin ε) (t : K), t * Z hE (.inr (.inl k)) = h.bar t * Z (.inr (.inl k)) hF ∧
       (t = 1 → (∀ l, Z (.inr (.inl l)) (.inr (.inl k)) = if l = k then Z hF hF else 0) ∧
@@ -39,27 +39,27 @@ theorem eq_of_commute_eichM {Z : Matrix (HypIndex 1 ε) (HypIndex 1 ε) K}
     have hX := hZ _ _ hc
     refine ⟨?_, fun ht => ⟨fun l => ?_, fun l => ?_⟩⟩
     · have := congrFun (congrFun hX hE) hF
-      simp [eichM, mul_apply, Fintype.sum_sum_type, Fin.eq_zero, Pi.single_apply, apply_ite,
+      simp [eichM, Matrix.mul_apply, Fintype.sum_sum_type, Fin.eq_zero, Pi.single_apply, apply_ite,
         ite_mul, Finset.sum_ite_eq'] at this
       linear_combination this - c * hμ
     · subst ht
       have := congrFun (congrFun hX (.inr (.inl l))) hF
       by_cases hlk : l = k
       · subst hlk
-        simp [eichM, mul_apply, Fintype.sum_sum_type, Fin.eq_zero, Pi.single_apply, apply_ite,
+        simp [eichM, Matrix.mul_apply, Fintype.sum_sum_type, Fin.eq_zero, Pi.single_apply, apply_ite,
           ite_mul, Finset.sum_ite_eq', hce] at this ⊢
         linear_combination this
-      · simp [eichM, mul_apply, Fintype.sum_sum_type, Fin.eq_zero, Pi.single_apply, apply_ite,
+      · simp [eichM, Matrix.mul_apply, Fintype.sum_sum_type, Fin.eq_zero, Pi.single_apply, apply_ite,
           ite_mul, Finset.sum_ite_eq', hce, hlk] at this ⊢
         exact this
     · subst ht
       have := congrFun (congrFun hX hE) (.inr (.inl l))
       by_cases hlk : l = k
       · subst hlk
-        simp [eichM, mul_apply, Fintype.sum_sum_type, Fin.eq_zero, Pi.single_apply, apply_ite,
+        simp [eichM, Matrix.mul_apply, Fintype.sum_sum_type, Fin.eq_zero, Pi.single_apply, apply_ite,
           ite_mul, Finset.sum_ite_eq', hrf] at this ⊢
         linear_combination -this
-      · simp [eichM, mul_apply, Fintype.sum_sum_type, Fin.eq_zero, Pi.single_apply, apply_ite,
+      · simp [eichM, Matrix.mul_apply, Fintype.sum_sum_type, Fin.eq_zero, Pi.single_apply, apply_ite,
           ite_mul, Finset.sum_ite_eq', hrf, hlk] at this ⊢
         exact this
   obtain ⟨θ, hθ⟩ := h.exists_bar_ne

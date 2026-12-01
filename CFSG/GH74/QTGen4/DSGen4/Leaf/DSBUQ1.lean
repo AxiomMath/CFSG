@@ -63,12 +63,15 @@ theorem dsOmega1_centerOf_le {G : Type} [Group G] (Q : Subgroup G) :
 
 end DSBUQ1
 
-theorem leafDSBUQ1 [DSLeaf LeafDSBUQQ] [DSLeaf LeafDSBA5Vertex] [DSLeaf LeafDSBS3Vertex] [DSLeaf LeafZiStructure] [DSLeaf LeafZiChief] [DSLeaf LeafM3] [DSLeaf LeafFrattiniChief] [DSLeaf LeafSylowS] : LeafDSBUQ1 := by
+theorem leafDSBUQ1 (hDSBUQQ : DSLeaf LeafDSBUQQ) (hDSBA5Vertex : DSLeaf LeafDSBA5Vertex)
+    (hDSBS3Vertex : DSLeaf LeafDSBS3Vertex) (hZiStructure : DSLeaf LeafZiStructure)
+    (hZiChief : DSLeaf LeafZiChief) (hLeafM3 : DSLeaf LeafM3)
+    (hFrattiniChief : DSLeaf LeafFrattiniChief) (hSylowS : DSLeaf LeafSylowS) : LeafDSBUQ1 := by
   intro G _ _ L1 L2 S h cU
   have hZS : ZSetting L1 L2 S := ⟨h.hyp, DSBHyp.bnorm h⟩
   have hA : A5Par L1 (L1 ⊔ bigB L1 L2 S) := A5Par.of_hyp111R Finite4.gen4 h.hyp h.ns1
-  have hQS : pCoreOf 2 (L1 ⊔ bigB L1 L2 S) ≤ S := (sylow_s h.hyp).2.2
-  obtain ⟨hS1, -, hQL1⟩ := dsba5_vertex h
+  have hQS : pCoreOf 2 (L1 ⊔ bigB L1 L2 S) ≤ S := (sylow_s hSylowS h.hyp).2.2
+  obtain ⟨hS1, -, hQL1⟩ := dsba5_vertex hDSBA5Vertex h
   have hSL1 : S ⊓ L1 = S := by
     have h2 : dsQ L1 L2 S ≤ S ⊓ L1 := le_inf hQS hQL1
     have h1 := hS1
@@ -77,14 +80,14 @@ theorem leafDSBUQ1 [DSLeaf LeafDSBUQQ] [DSLeaf LeafDSBA5Vertex] [DSLeaf LeafDSBS
   have hSL : S ≤ L1 := by
     calc S = S ⊓ L1 := hSL1.symm
       _ ≤ L1 := inf_le_right
-  have hchief := frattini_chief hA
-  obtain ⟨hZA, hZeq, hZc, -⟩ := zi_chief hZS hA.quot cU
+  have hchief := frattini_chief hFrattiniChief hA
+  obtain ⟨hZA, hZeq, hZc, -⟩ := zi_chief hZiChief hZS hA.quot cU
   have hZQ : dsZi L1 S ≤ dsQ L1 L2 S :=
-    (zi_structure hZS).2.2.1.trans (DSBUQ1.dsOmega1_centerOf_le _)
+    (zi_structure hZiStructure hZS).2.2.1.trans (DSBUQ1.dsOmega1_centerOf_le _)
   have hEA : IsElemAbelian 2 (dsZi L1 S) := by
     rw [hZeq]
-    exact (zi_structure hZS).2.2.2.1
-  obtain ⟨-, hR2, hZnot⟩ := dsbuqq h cU
+    exact (zi_structure hZiStructure hZS).2.2.2.1
+  obtain ⟨-, hR2, hZnot⟩ := dsbuqq hDSBUQQ h cU
   have hΦR : dsFrattini (dsQ L1 L2 S) ≤ dsQ L1 L2 S ⊓ dsQ L2 L1 S :=
     DSBUQ1.dsFrattini_le_of_relIndex_two hR2
   have hQQ : dsQ L1 L2 S = dsZi L1 S := by
@@ -112,7 +115,7 @@ theorem leafDSBUQ1 [DSLeaf LeafDSBUQQ] [DSLeaf LeafDSBA5Vertex] [DSLeaf LeafDSBS
     rw [hinf, hR2, hQcard] at h
     omega
   have hT : IsSylowTwoOf (S ⊓ L1) L1 := h.hyp.hyp.h1.sylow
-  have hM3 := m3 hZA hT
+  have hM3 := m3 hLeafM3 hZA hT
   have hNN : ¬ NatSec L1 ⊥ (dsZi L1 S) := by
     intro hN
     have hRE : dsQ L1 L2 S ⊓ dsQ L2 L1 S ≤ dsZi L1 S := by
@@ -171,7 +174,7 @@ theorem leafDSBUQ1 [DSLeaf LeafDSBUQQ] [DSLeaf LeafDSBA5Vertex] [DSLeaf LeafDSBS
     intro x hx
     rw [hpcQ] at hx ⊢
     exact hP ⟨Subgroup.mem_sup_left hx.1, hx.2⟩
-  have hdsQ2 := (dsbs3_vertex h).2.2.2
+  have hdsQ2 := (dsbs3_vertex hDSBS3Vertex h).2.2.2
   refine ⟨hpcQ, hQQ, hCT, ?_, ?_, ?_, ?_, hZ2⟩
   · rw [hpcQ, hQQ]
     exact hEA

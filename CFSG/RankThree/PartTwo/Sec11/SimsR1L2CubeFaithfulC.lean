@@ -53,14 +53,14 @@ theorem card_squares_le_finrank [Finite F] {K W : Type} [Field K] [IsAlgClosed K
     refine ⟨σ (uu a) w, ?_⟩
     have h := ((hcomm 1 a).sub_left (Commute.one_left _)).eq
     have h' := LinearMap.congr_fun h w
-    rw [Module.End.mul_apply, Module.End.mul_apply] at h'
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at h'
     exact h'
   obtain ⟨v, hvU, hv0, χ, hv⟩ := LSSolvableProof.exists_common_eigenvector_of_isAlgClosed
     (fun a : F => σ (uu a)) hcomm U hUinv hU0
   have hχ1 : χ 1 ≠ 1 := by
     intro h
     have hker : v ∈ LinearMap.ker (b₁ - 1) := by
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       have := hv 1
       rw [h, one_smul] at this
       exact this
@@ -80,7 +80,7 @@ theorem card_squares_le_finrank [Finite F] {K W : Type} [Field K] [IsAlgClosed K
       σ (uu b) (w μ) = χ ((μ.1 : F) * b) • w μ := by
     intro μ b
     change σ (uu b) (σ (hh (y μ)⁻¹) v) = _
-    rw [← Module.End.mul_apply, ← map_mul, uu_mul_hh_inv, map_mul, Module.End.mul_apply, hv,
+    rw [← mul_apply_eq_comp, ← map_mul, uu_mul_hh_inv, map_mul, mul_apply_eq_comp, hv,
       map_smul]
     have hμ : (μ.1 : F) = (y μ : F) ^ 2 := by
       rw [hy μ, Units.val_mul, sq]

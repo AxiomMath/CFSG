@@ -2,7 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3FifteenOne
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3FourteenCorr
-import TauCeti.GroupTheory.SemidirectProduct
+import TauCeti.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -52,7 +52,7 @@ theorem s16c167_relIndex_dvd_two_of_sq_mem {H : Subgroup G} {t : G}
   have hle : zpowers t ≤ normalizer (H : Set G) := by
     rw [Subgroup.zpowers_le]
     exact hn
-  obtain ⟨x, hx, s, hs, rfl⟩ := (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left hle).1 hb
+  obtain ⟨x, hx, s, hs, rfl⟩ := (Subgroup.mem_sup_of_right_le_normalizer_left hle).1 hb
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hs
   have h2 : t ^ (2 : ℤ) ∈ H := by simpa using hsq
   rcases Int.even_or_odd' n with ⟨m, rfl | rfl⟩

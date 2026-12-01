@@ -42,7 +42,7 @@ theorem resU_mul' {f : L[X]} [Fact (∀ x ∈ Vf s b F f, aeval s f *ᵥ x = 0)]
   apply LinearMap.ext
   intro y
   apply Subtype.ext
-  simp only [Units.val_mul, Module.End.mul_apply, coe_resU]
+  simp only [Units.val_mul, mul_apply_eq_comp, coe_resU]
 
 end Uniqueness
 
@@ -84,8 +84,8 @@ theorem natUnit_eq_of_partner (H : PrimaryHyp τ s m F a b) (f : ↥(Fset s b F)
     intro q hq
     obtain ⟨p, hpq⟩ : ∃ p : Vf s b F (piI H f).1, u.val p = ⟨q, hq⟩ :=
       ⟨u⁻¹.val ⟨q, hq⟩, by
-        rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-          Module.End.one_apply]⟩
+        rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+          one_apply_eq_self]⟩
     have key : hfm τ q ((g.val : Vend L n) (y : Fin n → L) -
         ((natUnit H (piI H f) f (adjM_piI H f) u).val y : Fin n → L)) =
           hfm τ ((u.val p : Vf s b F (piI H f).1) : Fin n → L) ((g.val : Vend L n) (y : Fin n → L) -

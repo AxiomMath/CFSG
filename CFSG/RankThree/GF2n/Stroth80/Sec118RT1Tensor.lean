@@ -79,7 +79,7 @@ theorem Ctx.exists_tensor_of_mem_H0 [CharP K 2] (hc : Ctx M Q Z B)
       show l * ((s : ↥(H0 M Z)) : G) = (l * ((s : ↥(H0 M Z)) : G) * l⁻¹) * l
       group
     have := congrArg (fun u : ↥(H0 M Z) => φ u y) hmul
-    simp only [map_mul, LinearEquiv.mul_apply] at this
+    simp only [map_mul, mul_apply_eq_comp] at this
     exact this
 
 end CFSG.RankThree.GF2n.Stroth80

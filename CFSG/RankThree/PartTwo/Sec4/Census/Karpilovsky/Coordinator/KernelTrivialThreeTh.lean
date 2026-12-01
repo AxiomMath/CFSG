@@ -18,7 +18,8 @@ theorem kernelTrivialAt_three_Th :
       thULocal3.n.factorization 3 := by
     rw [hcard]
     change (Nat.factorization 90745943887872000) 3 ≤ (Nat.factorization 236196) 3
-    rw [Nat.factorization_def _ Nat.prime_three, Nat.factorization_def _ Nat.prime_three]
+    rw [Nat.factorization_def _ Nat.prime_three, Nat.factorization_def _ Nat.prime_three,
+      ← Nat.padicValNat_def, ← Nat.padicValNat_def]
     decide +kernel
   obtain ⟨⟨g, hR, hpow, hn⟩, hfin, hle⟩ := Certificates.certificate291390
   have : Finite (NativeSporadic.Carrier .Th) := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)

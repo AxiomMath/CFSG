@@ -110,14 +110,14 @@ theorem leafSemidihedral_holds : Asc76LeafSemidihedral := by
     rw [hcard] at hval
     have hndvd : ¬ p ∣ 2 ^ n := fun hd =>
       hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hd))
-    rw [padicValNat.eq_zero_of_not_dvd hndvd] at hval
+    rw [Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd hndvd] at hval
     omega
   · have hval := (CFSG.Semidihedral.Principal.degree_three_model_characteristic_valuation_regularity
       .PSU (Or.inr rfl) p f hp (hp.odd_of_ne_two hp2) hf hU).2.2.1 z hz
     rw [hcard] at hval
     have hndvd : ¬ p ∣ 2 ^ n := fun hd =>
       hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hd))
-    rw [padicValNat.eq_zero_of_not_dvd hndvd] at hval
+    rw [Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd hndvd] at hval
     omega
   · have hc : Nat.card (Subgroup.centralizer ({z} : Set G)) = 48 :=
       (CFSG.Semidihedral.ProperSubgroupRegularity.stated_m11_involution_centralizer_card_and_core

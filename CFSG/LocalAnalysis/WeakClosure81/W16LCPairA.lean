@@ -185,7 +185,7 @@ theorem w16l_rho_conj_sub_mem (hA : LiftHyp ρ A Z) (l : L) {a : L} (ha : a ∈ 
   have h1 : ρ (MulAut.conj l a) z - z =
       ρ l (ρ a (ρ l⁻¹ z) - ρ l⁻¹ z) := by
     rw [MulAut.conj_apply, map_mul, map_mul, map_inv]
-    simp only [LinearEquiv.mul_apply, map_sub]
+    simp only [mul_apply_eq_comp, map_sub]
     simp
   rw [h1]
   exact Submodule.mem_map_of_mem (hA.comm_le a ha (ρ l⁻¹ z))

@@ -155,7 +155,7 @@ theorem s16kEndF2Rank10_holds :
         ext v
         have hcomm := (Subgroup.mem_centralizer_iff.mp hγ) h hh
         have h1 := congrArg (fun g' : Additive Q ≃ₗ[ZMod 2] Additive Q => g' v) hcomm
-        simpa [LinearEquiv.mul_apply] using h1
+        simpa [mul_apply_eq_comp] using h1
       let T : ↥(endCommutant L') := ⟨(γ : Additive Q →ₗ[ZMod 2] Additive Q), hmem⟩
       have hTne : T ≠ 0 := by
         intro h0

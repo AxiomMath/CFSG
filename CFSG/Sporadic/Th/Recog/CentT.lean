@@ -79,7 +79,7 @@ theorem ThCore.orderOf_z (C : ThCore G) : orderOf C.z = 2 := by
 
 theorem ThCore.psi_z (C : ThCore G) : (C.ψ zM : G) = C.z := by
   have hzH : C.z ∈ Subgroup.centralizer ({C.z} : Set G) :=
-    Subgroup.mem_centralizer_singleton_iff.mpr (by group)
+    Subgroup.mem_centralizer_singleton_iff.mpr (Commute.refl C.z)
   let u : ↥Max3.M := C.ψ.symm ⟨C.z, hzH⟩
   have hψu : C.ψ u = ⟨C.z, hzH⟩ := C.ψ.apply_symm_apply _
   have hzcentralH : (⟨C.z, hzH⟩ : ↥(Subgroup.centralizer ({C.z} : Set G))) ∈
@@ -345,7 +345,7 @@ theorem ThCore.exists_sylow_eq (C : ThCore G) {tM : ↥Max3.M}
     have hnc : NormalizerCondition ↥S := Group.normalizerCondition_of_isNilpotent (G := ↥S)
     have hPSlt : PS < ⊤ := lt_of_le_of_ne le_top hPSne
     have hgrowth : PS < Subgroup.normalizer (PS : Set ↥S) := hnc PS hPSlt
-    obtain ⟨x, hxN, hxnot⟩ := _root_.IsConcreteLE.exists_of_lt hgrowth
+    obtain ⟨x, hxN, hxnot⟩ := IsConcreteLE.exists_of_lt hgrowth
     let nx : G := (((x : ↥S) : ↥CT) : G)
     have hxCTN : ((x : ↥S) : ↥CT) ∈
         Subgroup.normalizer ((P.subgroupOf CT) : Set ↥CT) := by
@@ -979,6 +979,8 @@ theorem ThCore.nonempty_centralizer_zbar_mulEquiv (C : ThCore G) {tM : ↥Max3.M
     have hxz : (C.ψ x : G) * C.z = C.z * (C.ψ x : G) :=
       Subgroup.mem_centralizer_singleton_iff.mp (C.ψ x).2
     refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
+    change π ⟨(C.ψ x : G), hCT x⟩ * π (C.zC tM) =
+      π (C.zC tM) * π ⟨(C.ψ x : G), hCT x⟩
     rw [← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext

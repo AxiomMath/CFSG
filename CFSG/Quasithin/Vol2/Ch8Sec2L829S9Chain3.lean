@@ -102,7 +102,7 @@ theorem s9c3_map_one {E : Type} [Field E] {d : â„•} {A B : Submodule E (Fin d â†
   intro q
   induction q using Submodule.Quotient.induction_on with
   | H y =>
-    rw [Module.End.one_apply, s9c3_map_mk]
+    rw [one_apply_eq_self, s9c3_map_mk]
     congr 1
     exact Subtype.ext (Matrix.one_mulVec _)
 
@@ -112,7 +112,7 @@ theorem s9c3_map_mul {E : Type} [Field E] {d : â„•} {A B : Submodule E (Fin d â†
   intro q
   induction q using Submodule.Quotient.induction_on with
   | H y =>
-    rw [Module.End.mul_apply, s9c3_map_mk, s9c3_map_mk, s9c3_map_mk]
+    rw [mul_apply_eq_comp, s9c3_map_mk, s9c3_map_mk, s9c3_map_mk]
     congr 1
     exact Subtype.ext (Matrix.mulVec_mulVec (y : Fin d â†’ E) (M : Matrix (Fin d) (Fin d) E)
       (N : Matrix (Fin d) (Fin d) E)).symm

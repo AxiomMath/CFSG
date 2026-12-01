@@ -43,9 +43,9 @@ private theorem pCore_range_eq_bot_of_irreducible_aux {V : Type*} [AddCommGroup 
         (⟨ρ g', g', rfl⟩ : ρ.range)⁻¹
       simpa using this
     have h := hw _ hconj
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply] at h
+    simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp] at h
     have h' := congrArg (ρ g') h
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel] at h'
+    rw [← mul_apply_eq_comp, mul_inv_cancel] at h'
     exact h'
   have hWne : W ≠ ⊥ := by
     have hmod := IsPGroup.card_modEq_card_fixedPoints

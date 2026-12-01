@@ -60,7 +60,7 @@ theorem ggF4H5Pos_A3_transport {G : Type} [Group G] {p : ℕ} {Bs : Subgroup G}
       exact Subtype.ext rfl
   have hgenA : Subgroup.closure
       (Set.range (fun j : Fin 3 => (CoxeterMatrix.A 3).simple j)) = ⊤ :=
-    (CoxeterMatrix.A 3).toCoxeterSystem.subgroup_closure_range_simple
+    (CoxeterMatrix.A 3).toCoxeterSystem.subgroupClosure_range_simple
   have ha_range : Set.range a =
       fA '' Set.range (fun j : Fin 3 => (CoxeterMatrix.A 3).simple j) := by
     ext w

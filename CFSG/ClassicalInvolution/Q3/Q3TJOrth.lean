@@ -34,7 +34,7 @@ theorem card_outer_reindex_dvd_two_pow {K : Type} [Field K] [Finite K] (hK : Nat
       (ringEquiv_eq_refl_of_card_three hK a).trans (ringEquiv_eq_refl_of_card_three hK b).symm⟩
     exact Nat.card_eq_one_iff_unique.mpr ⟨inferInstance, ⟨RingEquiv.refl K⟩⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨m, hm⟩ : ∃ m, Nat.card (Abelianization (matrixIsometries (reindexQuadraticForm e Q₀))) =
+  obtain ⟨m, hm⟩ : ∃ m, Nat.card (Group.Abelianization (matrixIsometries (reindexQuadraticForm e Q₀))) =
       2 ^ m := by
     have := hab.1
     exact IsPGroup.iff_card.mp ((CFSG.IsElementaryAbelian.isPGroup 2 _).of_equiv

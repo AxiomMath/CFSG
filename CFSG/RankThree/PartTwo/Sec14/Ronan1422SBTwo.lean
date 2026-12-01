@@ -400,7 +400,7 @@ theorem isPGroup_two_of_A6_ext
   have hUV : ∀ v ∈ V, ∀ u ∈ U, v * u * v⁻¹ ∈ U := by
     intro v hv u hu
     obtain ⟨y, hy, rfl⟩ := hUdec u hu
-    exact hUmem _ (Subgroup.Normal.conj_mem inferInstance y hy (⟨v, hv⟩ : V))
+    exact hUmem _ ((inferInstance : (CFSG.pCore 2 V).Normal).conj_mem y hy (⟨v, hv⟩ : V))
   have hKUn : K ≤ Subgroup.normalizer (U : Set G) :=
     le_normalizer_of_conj_mem_1422S fun g hg u hu => hKU g hg u hu
   have hdecN : ∀ n ∈ K ⊔ U, ∃ k ∈ K, ∃ u ∈ U, k * u = n := by

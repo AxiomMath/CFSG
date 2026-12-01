@@ -325,7 +325,7 @@ theorem end_N1P
     obtain ⟨m, hm⟩ := hs
     have h : (Submodule.Quotient.mk (psiN m) : Unitary.W20) = Submodule.Quotient.mk (psiN n) :=
       (transW_thetaV ψ n m hm).symm.trans (((LinearMap.congr_fun h1 _).trans
-        (Module.End.one_apply _)).trans (thetaV_apply n))
+        (one_apply_eq_self _)).trans (thetaV_apply n))
     calc ψ (n : N1P ⧸ Subgroup.center N1P) = (m : N1P ⧸ Subgroup.center N1P) := hm.symm
       _ = n := (mk_eq_of_mk_psiN_eq h).symm
       _ = MonoidHom.id _ (n : N1P ⧸ Subgroup.center N1P) := (MonoidHom.id_apply _ _).symm

@@ -331,7 +331,7 @@ theorem k43gen_unfaithful (ρ : Representation (ZMod p) Γ V) (hp : 2 < p)
   obtain ⟨hfixD, hT', -, hN', hC'⟩ :=
     FaithfulQuotient.image_data (ρ := ρ) (P := T) (D := D) hT hDT hDTc hfix (by
       obtain ⟨t, ht, w, hw, hne⟩ := hWt
-      exact ⟨t, ht, fun h1 => hne (by rw [h1, Module.End.one_apply])⟩)
+      exact ⟨t, ht, fun h1 => hne (by rw [h1, one_apply_eq_self])⟩)
   have hWinv' : ∀ g ∈ FaithfulQuotient.image ρ H T ⊔ FaithfulQuotient.image ρ H D,
       ∀ w ∈ W, FaithfulQuotient.rep ρ H g w ∈ W :=
     FaithfulQuotient.image_invariant_of_sup (ρ := ρ) (H := H) hTH hDH hWinv

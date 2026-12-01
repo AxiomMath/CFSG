@@ -82,7 +82,8 @@ variable {H : Type} [Group H] {L₁ L₂ : Subgroup H} {u : H}
 theorem mem_stab_iff {e : H} : e ∈ stab L₁ L₂ u ↔
     e * u = u * e ∧ e ∈ normalizer (L₁ : Set H) ∧ e ∈ normalizer (L₂ : Set H) := by
   unfold stab
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, and_assoc]
+  rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, and_assoc,
+    commute_iff_eq]
 
 theorem mem_normalizer_of_conj_mem {g : H} {L : Subgroup H} (h1 : ∀ x ∈ L, g * x * g⁻¹ ∈ L)
     (h2 : ∀ x ∈ L, g⁻¹ * x * g ∈ L) : g ∈ normalizer (L : Set H) := by

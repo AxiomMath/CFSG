@@ -79,7 +79,7 @@ end Matrices
 theorem pairMat_map (f : K →+* K) {ι : Type} [DecidableEq ι] (a b : ι)
     (X : Matrix (Fin 2) (Fin 2) K) : (pairMat a b X).map f = pairMat a b (X.map f) := by
   ext x y
-  simp only [pairMat, Matrix.map_apply, Matrix.of_apply, one_apply]
+  simp only [pairMat, Matrix.map_apply, Matrix.of_apply, Matrix.one_apply]
   split_ifs <;> simp
 
 theorem pairMat_unip {ι : Type} [Fintype ι] [DecidableEq ι] {a b : ι} (hab : a ≠ b)
@@ -93,7 +93,7 @@ theorem pairMat_unip {ι : Type} [Fintype ι] [DecidableEq ι] {a b : ι} (hab :
     · by_cases hyb : y = b
       · subst hyb
         simp [pairMat, hya, Ne.symm hya]
-      · simp [pairMat, hya, hyb, Ne.symm hya, Ne.symm hyb, one_apply]
+      · simp [pairMat, hya, hyb, Ne.symm hya, Ne.symm hyb]
   · by_cases hxb : x = b
     · subst hxb
       by_cases hya : y = a
@@ -102,8 +102,8 @@ theorem pairMat_unip {ι : Type} [Fintype ι] [DecidableEq ι] {a b : ι} (hab :
       · by_cases hyb : y = x
         · subst hyb
           simp [pairMat, hxa, Ne.symm hxa]
-        · simp [pairMat, hxa, hya, hyb, Ne.symm hxa, Ne.symm hyb, Ne.symm hya, one_apply]
-    · simp [pairMat, hxa, hxb, Ne.symm hxa, Ne.symm hxb, one_apply]
+        · simp [pairMat, hxa, hya, hyb, Ne.symm hxa, Ne.symm hyb, Ne.symm hya]
+    · simp [pairMat, hxa, hxb, Ne.symm hxa, Ne.symm hxb]
 
 theorem pairMat_upper {ι : Type} [Fintype ι] [DecidableEq ι] {a b : ι} (hab : a ≠ b) (c : K) :
     pairMat a b !![1, c; 0, 1] = 1 + c • single a b 1 := by

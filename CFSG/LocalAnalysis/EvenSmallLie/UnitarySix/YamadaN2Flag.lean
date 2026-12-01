@@ -22,7 +22,7 @@ open Matrix CFSG.EvenSmallLie.UnitarySix.YamadaPar
 
 theorem fixV1_mul_rowV1 {Y Δ : Mat18} (hY : FixV1 Y) (hΔ : RowV1 Δ) : Y * Δ = Δ := by
   ext r c
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   rw [Finset.sum_eq_single r]
   · by_cases hr : clsN r = 0
     · rw [hY r r hr, one_apply_eq, one_mul]
@@ -35,7 +35,7 @@ theorem fixV1_mul_rowV1 {Y Δ : Mat18} (hY : FixV1 Y) (hΔ : RowV1 Δ) : Y * Δ 
 
 theorem colNV1_mul_rowV1 {Δ Δ' : Mat18} (hΔ : ColNV1 Δ) (hΔ' : RowV1 Δ') : Δ * Δ' = 0 := by
   ext r c
-  rw [mul_apply, Matrix.zero_apply]
+  rw [Matrix.mul_apply, Matrix.zero_apply]
   refine Finset.sum_eq_zero fun k _ => ?_
   by_cases hk : clsN k = 0
   · rw [hΔ r k hk, zero_mul]
@@ -43,12 +43,12 @@ theorem colNV1_mul_rowV1 {Δ Δ' : Mat18} (hΔ : ColNV1 Δ) (hΔ' : RowV1 Δ') :
 
 theorem rowV1_mul {Δ : Mat18} (hΔ : RowV1 Δ) (M : Mat18) : RowV1 (Δ * M) := by
   intro r c hr
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   exact Finset.sum_eq_zero fun k _ => by rw [hΔ r k hr, zero_mul]
 
 theorem presV1_mul_rowV1 {T Δ : Mat18} (hT : PresV1 T) (hΔ : RowV1 Δ) : RowV1 (T * Δ) := by
   intro r c hr
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   refine Finset.sum_eq_zero fun k _ => ?_
   by_cases hk : clsN k = 0
   · rw [hT r k hk hr, zero_mul]
@@ -56,7 +56,7 @@ theorem presV1_mul_rowV1 {T Δ : Mat18} (hT : PresV1 T) (hΔ : RowV1 Δ) : RowV1
 
 theorem flagM_mul_flagM {φ ψ : Mat18} (hφ : FlagM φ) (hψ : FlagM ψ) (r c : Fin 18)
     (h : ¬ (clsN r = 0 ∧ clsN c = 2)) : (φ * ψ) r c = 0 := by
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   refine Finset.sum_eq_zero fun k _ => ?_
   by_cases h1 : (clsN r ≤ 1 ∧ clsN k = 2) ∨ (clsN r = 0 ∧ clsN k = 1)
   · by_cases h2 : (clsN k ≤ 1 ∧ clsN c = 2) ∨ (clsN k = 0 ∧ clsN c = 1)
@@ -182,7 +182,7 @@ theorem blk1M_mul_flag {φ ψ : Mat18} (hφ : FlagM φ) (hψ : FlagM ψ) :
 theorem blk1M_tri_conj {V φ : Mat18} (hV : ∀ r c : Fin 18, clsN c < clsN r → V r c = 0)
     (hφ : FlagM φ) : blk1M (V * φ * V) = sub0M V * blk1M φ * sub1M V := by
   ext i j
-  simp only [blk1M, sub0M, sub1M, Matrix.of_apply, mul_apply]
+  simp only [blk1M, sub0M, sub1M, Matrix.of_apply, Matrix.mul_apply]
   have hin : ∀ l : Fin 18, (∑ k, V (w0pF i) k * φ k l) =
       ∑ k', V (w0pF i) (w0pF k') * φ (w0pF k') l := fun l => by
     refine sum_fin18 (fun k => V (w0pF i) k * φ k l) w0pF w0pF_injective fun k hk => ?_

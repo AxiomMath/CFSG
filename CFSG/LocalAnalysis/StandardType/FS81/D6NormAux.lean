@@ -95,7 +95,7 @@ theorem Frame.exists_rot_pair (F : Frame Q 3 A r)
     exact hy0 (τ.injective (by rw [hτy, h, map_zero]))
   have h3x : τ (τ (τ x)) = x := by
     have h := congrArg (fun e : V ≃ₗ[ZMod 2] V => e x) hτ3
-    simpa [pow_succ, pow_two, LinearEquiv.mul_apply] using h
+    simpa [pow_succ, pow_two, mul_apply_eq_comp] using h
   have hτz : τ z = x := by
     rw [hz, ← hτx]
     exact h3x

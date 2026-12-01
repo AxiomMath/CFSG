@@ -39,7 +39,7 @@ theorem sub_pairVec_orbit {ρ : Equiv.Perm (Fin m) → (Fin m → ZMod 2) →ₗ
   obtain ⟨hb3, h12, h13, h23⟩ := orbit_three hb hx
   constructor
   · funext p
-    rw [LinearMap.sub_apply, Module.End.one_apply, perm_pairVec hρ, Pi.sub_apply]
+    rw [LinearMap.sub_apply, one_apply_eq_self, perm_pairVec hρ, Pi.sub_apply]
     simp only [pairVec_apply]
     by_cases h1 : p = x
     · subst h1
@@ -56,7 +56,7 @@ theorem sub_pairVec_orbit {ρ : Equiv.Perm (Fin m) → (Fin m → ZMod 2) →ₗ
     · simp only [h1, h2, h3, ite_false]
       simp
   · funext p
-    rw [LinearMap.sub_apply, Module.End.one_apply, perm_pairVec hρ, Pi.sub_apply, hb3]
+    rw [LinearMap.sub_apply, one_apply_eq_self, perm_pairVec hρ, Pi.sub_apply, hb3]
     simp only [pairVec_apply]
     by_cases h1 : p = x
     · subst h1

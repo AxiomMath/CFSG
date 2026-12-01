@@ -20,9 +20,9 @@ theorem AschbacherHyp.map_mem_of_mem (hC : AschbacherHyp C Q) (hC' : AschbacherH
     ((α l : ↥(commutator C')) : C') ∈ Q' := by
   have : Finite Q := hC.plus.finite
   have : Finite Q' := hC'.plus.finite
-  let : Module (ZMod 2) (Additive (Abelianization Q)) :=
+  let : Module (ZMod 2) (Additive (Group.Abelianization Q)) :=
     CFSG.GroupTheory.extraspecialQuotientModule hC.plus.isExtraspecialPGroup
-  let : Module (ZMod 2) (Additive (Abelianization Q')) :=
+  let : Module (ZMod 2) (Additive (Group.Abelianization Q')) :=
     CFSG.GroupTheory.extraspecialQuotientModule hC'.plus.isExtraspecialPGroup
   obtain ⟨θ, -, hθsurj, hθker, -, -, -⟩ := hC.exists_hom
   obtain ⟨θ', -, hθ'surj, hθ'ker, -, -, -⟩ := hC'.exists_hom

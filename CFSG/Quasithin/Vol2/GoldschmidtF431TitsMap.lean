@@ -46,11 +46,11 @@ theorem map_centralizer_singleton (a : Mb) :
   constructor
   · intro hx
     refine ⟨θ.symm x, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hx ⊢
     apply θ.injective
     simpa using hx
   · rintro ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hy ⊢
     simpa using congrArg θ hy
 
 theorem F431LieI.map (D : F431LieI T M1 M2 z t) :

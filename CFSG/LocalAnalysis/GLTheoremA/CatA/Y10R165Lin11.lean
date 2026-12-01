@@ -89,7 +89,7 @@ theorem blockEnd_notMem_zpowers (A : Subgroup (V ≃ₗ[F] V)) [Fintype A] (hp :
     induction k with
     | zero => simp
     | succ k ih =>
-      rw [pow_succ', LinearEquiv.mul_apply, ih, hfixD]
+      rw [pow_succ', mul_apply_eq_comp, ih, hfixD]
   have hzpow : ((HypBlocks.blockEnd A hp hpF hA t ht D) ^ j) v = v := by
     rw [zpow_eq_zpow_emod j (show (HypBlocks.blockEnd A hp hpF hA t ht D) ^ ((p : ℤ)) = 1 by
       rw [zpow_natCast]

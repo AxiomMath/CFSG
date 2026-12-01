@@ -144,7 +144,7 @@ theorem outerCentConcl_of_field [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p] 
         rw [map_inv, MulAut.inv_apply, MulEquiv.symm_apply_apply]
       rw [e]
       apply Subtype.ext
-      rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+      rw [Matrix.SpecialLinearGroup.map_apply_coe]
       ext i j
       exact CFSG.GH74.GLS.IVK.fixedField_apply σ (A₀ i j)
   have hTfix : ∀ t ∈ T, ∀ A ∈ f₀.range, t (iota A) = iota A := by

@@ -26,9 +26,10 @@ theorem sl2_centralizes_five_three {A : Type} [Group A] [Finite A] {F : Type} [F
     rw [Nat.card_zmod, Nat.card_congr (Additive.toMul : Additive (↥X ⧸ frattini ↥X) ≃ _)] at hcard
     have hdvd : 3 ^ Module.finrank (ZMod 3) (Additive (↥X ⧸ frattini ↥X)) ∣ Nat.card X :=
       hcard ▸ Subgroup.card_quotient_dvd_card (frattini ↥X)
-    have h2 := (padicValNat_dvd_iff_le Nat.card_pos.ne').1 hdvd
+    have h2 := (multiplicity_dvd_iff_le (p := 3) Nat.card_pos.ne').1 hdvd
     have hdim : Module.finrank (ZMod 3) (Additive (↥X ⧸ frattini ↥X)) = 2 := by
       rw [hF] at h1
+      rw [Nat.padicValNat_def] at hle
       omega
     obtain ⟨c, hc⟩ := hU
     exact hc (rep_unip_trivial_of_card_five hF hdim _ c)

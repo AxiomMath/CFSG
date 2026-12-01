@@ -27,7 +27,7 @@ theorem map_commSpace_resLE {W : Submodule (ZMod 2) V} {g : V ≃ₗ[ZMod 2] V}
     (commSpace (resLE W h)).map W.subtype = W.map ((g : V →ₗ[ZMod 2] V) - 1) := by
   ext v
   simp only [Submodule.mem_map, mem_commSpace, LinearMap.sub_apply, LinearEquiv.coe_coe,
-    Module.End.one_apply, Submodule.subtype_apply]
+    one_apply_eq_self, Submodule.subtype_apply]
   constructor
   · rintro ⟨_, ⟨w, rfl⟩, rfl⟩
     exact ⟨w, w.2, by rw [Submodule.coe_sub, coe_resLE]⟩
@@ -173,9 +173,9 @@ theorem card_omega_W'_le :
     rfl
   map_mul' a b := by
     refine LinearEquiv.ext fun w => Subtype.ext ?_
-    rw [coe_resLE, LinearEquiv.mul_apply, coe_resLE, coe_resLE,
+    rw [coe_resLE, mul_apply_eq_comp, coe_resLE, coe_resLE,
       show (⟨((a * b : B₀) : G), H.B₀_le_N (a * b).2⟩ : H.xsub.N) =
-        ⟨a, H.B₀_le_N a.2⟩ * ⟨b, H.B₀_le_N b.2⟩ from rfl, map_mul, LinearEquiv.mul_apply]
+        ⟨a, H.B₀_le_N a.2⟩ * ⟨b, H.B₀_le_N b.2⟩ from rfl, map_mul, mul_apply_eq_comp]
 
 theorem coe_resB₀_apply (b : B₀) (w : H.xsub.clSub Q) :
     ((H.resB₀ b w : H.xsub.clSub Q) : H.xsub.Qt) = H.ρG ⟨b, H.B₀_le_N b.2⟩ w := rfl
@@ -220,7 +220,7 @@ theorem resB₀_mem_omega (b : B₀) :
       ((H.ρG ⟨b, H.B₀_le_N b.2⟩ : H.xsub.Qt →ₗ[ZMod 2] H.xsub.Qt) - 1) = ⊥ := by
     refine eq_bot_iff.mpr ?_
     rintro _ ⟨w, hw, rfl⟩
-    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply, H.ρB₀_W₀ b.2 hw,
+    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, H.ρB₀_W₀ b.2 hw,
       sub_self]
     exact Submodule.zero_mem _
   rw [h0, finrank_bot, zero_add] at hsplit
@@ -357,7 +357,7 @@ theorem finrank_W₀_tau : finrank (ZMod 2) ((H.xsub.clSub Q₀).map
   have hτ1 : (⟨τ, H.tau_mem_N hτ⟩ : H.xsub.N) * ⟨τ, H.tau_mem_N hτ⟩ = 1 := Subtype.ext hτ.sq
   have hsq : resLE _ hst * resLE _ hst = 1 := by
     refine LinearEquiv.ext fun w => Subtype.ext ?_
-    rw [LinearEquiv.mul_apply, coe_resLE, coe_resLE, ← LinearEquiv.mul_apply, ← map_mul, hτ1,
+    rw [mul_apply_eq_comp, coe_resLE, coe_resLE, ← mul_apply_eq_comp, ← map_mul, hτ1,
       map_one]
     rfl
   have hne : resLE _ hst ≠ 1 := by
@@ -378,8 +378,8 @@ theorem finrank_W₀_tau : finrank (ZMod 2) ((H.xsub.clSub Q₀).map
               (H.ρG ⟨τ, H.tau_mem_N hτ⟩)⁻¹) * H.ρG ⟨τ, H.tau_mem_N hτ⟩ := by group
         _ = H.ρG ⟨τ, H.tau_mem_N hτ⟩ := by rw [H.ρτ_conj_ρx hτ]; group
     have h2 := LinearEquiv.congr_fun e (H.xsub.cl a)
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hfix _ hxw, hfix _ hw] at h2
-    rw [pow_two, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hfix _ hxw, hfix _ hw] at h2
+    rw [pow_two, mul_apply_eq_comp]
     exact h2
   have h1 := one_le_finrank_commSpace hne
   have h2 := two_mul_finrank_commSpace_le hsq

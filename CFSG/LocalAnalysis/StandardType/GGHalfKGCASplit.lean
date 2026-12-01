@@ -47,7 +47,7 @@ private lemma ggKGCASplit_hK3
     ∀ x : V, (k : V →ₗ[GGKGCF] V) ((k : V →ₗ[GGKGCF] V) ((k : V →ₗ[GGKGCF] V) x)) = x := by
   intro x
   have h := congrArg (fun e : V ≃ₗ[GGKGCF] V => (e : V → V)) hk3
-  have h' : (⇑k)^[3] = id := by simpa [LinearEquiv.coe_pow, LinearEquiv.coe_one] using h
+  have h' : (⇑k)^[3] = id := by simpa [FunLike.coe_pow_eq_iterate, FunLike.coe_one_eq_id] using h
   simpa using congrFun h' x
 
 theorem ggKGCASplit_isCompl
@@ -87,7 +87,7 @@ theorem ggKGCASplit_stable
       g ((k : V →ₗ[GGKGCF] V) x) := by
     intro x
     have h := congrArg (fun e : V ≃ₗ[GGKGCF] V => e x) hgk
-    simpa [LinearEquiv.mul_apply] using h.symm
+    simpa [mul_apply_eq_comp] using h.symm
   constructor
   · intro w hw
     rw [ggKGCASplit_fix_iff] at hw ⊢
@@ -145,7 +145,7 @@ private lemma ggKGCASplit_comm
     (g : V →ₗ[GGKGCF] V) ((k : V →ₗ[GGKGCF] V) x) =
       (k : V →ₗ[GGKGCF] V) ((g : V →ₗ[GGKGCF] V) x) := by
   have h := congrArg (fun e : V ≃ₗ[GGKGCF] V => e x) hgk
-  simpa [LinearEquiv.mul_apply] using h
+  simpa [mul_apply_eq_comp] using h
 
 private theorem ggKGCASplit_gen_aux :
     ∀ (n : ℕ) (W : Type) [AddCommGroup W] [Module GGKGCF W] [FiniteDimensional GGKGCF W],
@@ -156,7 +156,7 @@ private theorem ggKGCASplit_gen_aux :
             Submodule.span GGKGCF (Set.range v ∪ Set.range fun i => φ (v i)) = ⊤ := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro W _ _ _ hdim φ hφ
     by_cases hnt : Nontrivial W
     · obtain ⟨v, hv⟩ := exists_ne (0 : W)

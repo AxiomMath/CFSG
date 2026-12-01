@@ -134,7 +134,7 @@ theorem centralizer_image :
     refine ⟨⟨A, rfl⟩, ?_⟩
     have hA' := Subgroup.mem_centralizer_singleton_iff.mp hA
     refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-    rw [← map_mul, ← map_mul, hA']
+    exact hA'.map (primeFormConjHom h (idGram K n))
 
 end LiftData
 

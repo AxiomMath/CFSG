@@ -17,7 +17,7 @@ variable {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V]
 theorem card_fix_conj (g x : V ≃ₗ[K] V) :
     Nat.card {v : V // (g * x * g⁻¹) v = v} = Nat.card {v : V // x v = v} := by
   refine Nat.card_congr (Equiv.subtypeEquiv g.symm.toEquiv fun v => ?_)
-  simp only [LinearEquiv.mul_apply, LinearEquiv.coe_toEquiv]
+  simp only [mul_apply_eq_comp, LinearEquiv.coe_toEquiv]
   constructor
   · intro h
     have h1 := congrArg g.symm h

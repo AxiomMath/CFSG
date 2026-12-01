@@ -17,7 +17,7 @@ theorem card_centralizer_eq_cardCent (x : A5S5) : Nat.card ↥(centralizer ({x} 
   classical
   rw [cardCent, ← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
   exact Nat.card_congr (Equiv.subtypeEquivRight fun g => by
-    rw [mem_centralizer_singleton_iff])
+    rw [mem_centralizer_singleton_iff, commute_iff_eq])
 
 theorem false_of_dConfig (hH2 : Harada39Two) {D : Type} [Group D]
     [Finite D] (hD : CFSG.SectionRank.IsKGroupCat D) (c : DConfig D) : False := by

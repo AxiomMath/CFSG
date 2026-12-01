@@ -147,7 +147,7 @@ theorem projHom_doubleFlip_mem_normalizer_anisoTorusOf {a a' e f : Fin d}
   · linear_combination hN + (p * s + s ^ 2) * h2
   · change ((doubleFlip (K := K) a a' e f * (x : (Fin d → K) ≃ₗ[K] (Fin d → K)) *
       (doubleFlip (K := K) a a' e f)⁻¹ : (Fin d → K) ≃ₗ[K] (Fin d → K)) v) = _
-    rw [doubleFlip_inv hd, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hg,
+    rw [doubleFlip_inv hd, mul_apply_eq_comp, mul_apply_eq_comp, hg,
       doubleFlip_anisoRotLin hd hne]
   · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul, map_inv]
 
@@ -223,7 +223,7 @@ theorem anisoPerpEquiv_conj_doubleFlip (hn : 4 ≤ n) {b c : K}
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, hw, doubleFlip_inv hd]
   ext v z
   rw [anisoPerpEquiv_apply hn hirr x' _ hy' hx'y v z, hcoe]
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [swapLin_apply, anisoPerpEquiv_apply hn hirr x y hy hxy, doubleFlip_extend_aniso,
     doubleFlip_apply, swap_swap_anisoPerpCoord]
 

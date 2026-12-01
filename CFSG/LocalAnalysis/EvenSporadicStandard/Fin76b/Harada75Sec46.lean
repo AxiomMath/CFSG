@@ -85,9 +85,9 @@ theorem sec46_normalizes {S : Type} [Group S] [Finite S] {A E : Subgroup S} [E.N
     obtain ⟨y, hy, rfl⟩ := (hBmem _).mp hx
     rcases hdecA y hy with hyZ | ⟨z, hz, rfl⟩
     · exact Subgroup.mem_sup_right
-        (Subgroup.Normal.conj_mem ‹E.Normal› y (Subgroup.mem_inf.mp hyZ).2 g)
+        (Subgroup.Normal.conj_mem y (Subgroup.mem_inf.mp hyZ).2 g)
     · have hzE : g * z * g⁻¹ ∈ E :=
-        Subgroup.Normal.conj_mem ‹E.Normal› z (Subgroup.mem_inf.mp hz).2 g
+        Subgroup.Normal.conj_mem z (Subgroup.mem_inf.mp hz).2 g
       have hx' : g * (a * z) * g⁻¹ = a * ((a⁻¹ * (g * a * g⁻¹)) * (g * z * g⁻¹)) := by
         group
       rw [hx']
@@ -118,7 +118,7 @@ theorem sec46_normalizes {S : Type} [Group S] [Finite S] {A E : Subgroup S} [E.N
       intro x hx
       have hxB : g * x * g⁻¹ ∈ B := (hBmem _).mpr ⟨x, hx, rfl⟩
       rw [hBE] at hxB
-      have h3 := Subgroup.Normal.conj_mem ‹E.Normal› _ hxB g⁻¹
+      have h3 := Subgroup.Normal.conj_mem _ hxB g⁻¹
       have h4 : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
       rwa [h4] at h3
     rw [inf_eq_left.mpr hAE, hA8] at hAE4

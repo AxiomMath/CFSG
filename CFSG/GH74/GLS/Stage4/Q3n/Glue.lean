@@ -246,21 +246,22 @@ theorem two_pow_dvd_two :
   rw [h]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hk0 : S.k ≠ 0 := S.k_odd.pos.ne'
-  have hkv : padicValNat 2 S.k = 0 := padicValNat.eq_zero_of_not_dvd (by
+  have hkv : multiplicity 2 S.k = 0 := multiplicity_eq_zero_of_not_dvd (by
     have := Nat.odd_iff.1 S.k_odd; omega)
-  have h4 : padicValNat 2 (4 * S.k ^ 2) = 2 := by
-    rw [padicValNat.mul (by norm_num) (pow_ne_zero 2 hk0), padicValNat.pow S.k 2, hkv]
-    have : padicValNat 2 4 = 2 := by
-      have := padicValNat.prime_pow (p := 2) 2
+  have h4 : multiplicity 2 (4 * S.k ^ 2) = 2 := by
+    rw [Nat.multiplicity_mul (by norm_num) (pow_ne_zero 2 hk0), Nat.multiplicity_pow (p := 2) S.k 2,
+      hkv]
+    have : multiplicity 2 4 = 2 := by
+      have := Nat.multiplicity_prime_pow (p := 2) 2
       simpa using this
     omega
   have hm0 : m ≠ 0 := by omega
-  rw [Nat.factorization_def _ Nat.prime_two, padicValNat.mul hm0 (by positivity), h4]
-  have hm : padicValNat 2 m ≤ 1 := by
+  rw [Nat.factorization_def _ Nat.prime_two, Nat.multiplicity_mul hm0 (by positivity), h4]
+  have hm : multiplicity 2 m ≤ 1 := by
     interval_cases m
     · simp
     · simp
-  calc 2 ^ (padicValNat 2 m + 2 - 2) ∣ 2 ^ 1 := pow_dvd_pow 2 (by omega)
+  calc 2 ^ (multiplicity 2 m + 2 - 2) ∣ 2 ^ 1 := pow_dvd_pow 2 (by omega)
     _ = 2 := by norm_num
 
 theorem K_subgroupOf_normal :

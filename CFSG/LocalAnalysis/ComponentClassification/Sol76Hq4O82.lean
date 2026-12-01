@@ -146,7 +146,7 @@ theorem centralFour_O82
         constructor
         · rintro ⟨g, hg, rfl⟩
           refine ⟨hιmem g, mem_centralizer_singleton_iff.mpr ?_⟩
-          rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.mp hg]
+          exact (mem_centralizer_singleton_iff.mp hg).map ι
         · rintro ⟨⟨w, rfl⟩, hy'⟩
           have hy := mem_centralizer_singleton_iff.mp hy'
           refine ⟨θ.symm w, mem_centralizer_singleton_iff.mpr ?_, ?_⟩

@@ -117,7 +117,7 @@ theorem det_hermTransvection (B : V →ₛₗ[σ] V →ₗ[K] K) {a : V} (ha : B
 
 theorem generalLinearGroup_apply_inv_apply (g : LinearMap.GeneralLinearGroup K V) (x : V) :
     (g : V →ₗ[K] V) (((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) x) = x := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_apply_eq_self]
 
 theorem conj_hermTransvection {B : V →ₛₗ[σ] V →ₗ[K] K} {g : LinearMap.GeneralLinearGroup K V}
     (hg : g ∈ sesqUnitaryGroup B) (a : V) (c : K) :

@@ -514,7 +514,7 @@ theorem pGroup_axb_lemma
         otherAction otherElement element = element := by
     intro cardinal
     induction cardinal using Nat.strong_induction_on with
-    | h cardinal inductionHypothesis =>
+    | _ cardinal inductionHypothesis =>
       intro ValueGroup groupInstance finiteInstance hcardinal actorAction otherAction
         hgroup hgroupCoprime hactionsCommute hfixedCentralized
       let : MulDistribMulAction Actor ValueGroup :=

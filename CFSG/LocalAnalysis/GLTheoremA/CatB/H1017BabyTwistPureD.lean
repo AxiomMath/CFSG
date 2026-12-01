@@ -75,7 +75,7 @@ theorem babyNoPureFourAt_two
   have hE3 : ∀ e : D, e ^ 3 = 1 := fun e => Subtype.ext (by simpa using hD.2 e e.2)
   let ρ : D →* Module.End (ZMod 2) V8 :=
     LinearEquiv.automorphismGroup.toLinearMapMonoidHom.comp
-      ((TauCeti.BilinForm.isometryGroup b0).subtype.comp (rhoXSp.comp φ))
+      ((LinearMap.BilinForm.isometryGroup b0).subtype.comp (rhoXSp.comp φ))
   have hρ' : ∀ e : D, ∀ v, ρ e v = (rhoXSp (φ e) : V8 ≃ₗ[ZMod 2] V8) v := fun _ _ => rfl
   have hcardker : Nat.card rhoXSp.ker = 2 ^ 25 := by
     rw [ker_rhoXSp, Nat.card_congr (subgroupOfEquivOfLe Lgrp_le_Xgrp).toEquiv, natCard_Lgrp]
@@ -94,13 +94,13 @@ theorem babyNoPureFourAt_two
     refine Subtype.ext ?_
     simpa using h6
   have hiso : ∀ (e : D) (u v : V8), b0 (ρ e u) (ρ e v) = b0 u v := fun e u v =>
-    TauCeti.BilinForm.mem_isometryGroup_iff.1 (rhoXSp (φ e)).2 u v
+    LinearMap.BilinForm.mem_isometryGroup_iff.1 (rhoXSp (φ e)).2 u v
   have := hD.1
   obtain ⟨a, ha, T, hT, hT7, hTc⟩ :=
     letI : CommGroup D := { (inferInstance : Group D) with mul_comm := fun a b => mul_comm' a b }
     PureD.exists_commute_isometry_orderOf_seven (V := V8) (E := D) b0 hE3 nondegenerate_b0
       b0_isAlt ρ hρ hiso hDcard
-  obtain ⟨y, hy⟩ := rhoXSp_surjective (⟨T, hT⟩ : TauCeti.BilinForm.isometryGroup b0)
+  obtain ⟨y, hy⟩ := rhoXSp_surjective (⟨T, hT⟩ : LinearMap.BilinForm.isometryGroup b0)
   have hTc' : ∀ v, T ((rhoXSp (φ a) : V8 ≃ₗ[ZMod 2] V8) v) =
       (rhoXSp (φ a) : V8 ≃ₗ[ZMod 2] V8) (T v) := hTc
   have hk : rhoXSp y * rhoXSp (φ a) = rhoXSp (φ a) * rhoXSp y := by
@@ -129,8 +129,9 @@ theorem babyNoPureFourAt_two
     rw [MulEquiv.apply_symm_apply, MulAut.conj_apply, ← hc]
     group
   have hmem : κ (y * n) ∈ centralizer ({phiB (t3 1)} : Set NativeSporadic.B) := by
-    rw [mem_centralizer_singleton_iff (G := NativeSporadic.B), ← hκa, ← map_mul, ← map_mul,
-      hcomm]
+    rw [mem_centralizer_singleton_iff (G := NativeSporadic.B), ← hκa]
+    change κ (y * n) * κ (φ a) = κ (φ a) * κ (y * n)
+    rw [← map_mul, ← map_mul, hcomm]
   have hdvd := Subgroup.orderOf_dvd_natCard _ hmem
   rw [orderOf_injective κ hκ] at hdvd
   exact CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenLocal.bThreeB_seven_free

@@ -210,7 +210,7 @@ theorem chiAt_eq_one_of_perfect {g : GM} {T : Subgroup GM} [Group.IsPerfect T]
   set ψ : T →* (ZMod 7)ˣ := (chiAt g).comp (Subgroup.inclusion hT)
   have hker : ψ.ker = ⊤ := by
     rw [eq_top_iff, ← (Group.isPerfect_def (G := T)).1 inferInstance]
-    exact Abelianization.commutator_subset_ker ψ
+    exact Group.Abelianization.commutator_le_ker ψ
   have : (⟨t, ht⟩ : T) ∈ ψ.ker := by rw [hker]; trivial
   exact this
 

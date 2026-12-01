@@ -78,7 +78,7 @@ theorem exists_normal_commutative_image_nonscalar {field vector actors : Type*} 
       ∃ actor : normal, ¬ scalarImage representation actor.val := by
   obtain ⟨bound, derived_bot⟩ := (Group.isSolvable_def actors).mp inferInstance
   have descend : ∀ distance depth, depth + distance = bound →
-      (∀ actor ∈ derivedSeries actors depth, scalarImage representation actor) ∨
+      (∀ actor ∈ Subgroup.derivedSeries actors depth, scalarImage representation actor) ∨
       ∃ normal : Subgroup actors, normal.Normal ∧
         (∀ first second : normal, Commute (representation first.val) (representation second.val)) ∧
         ∃ actor : normal, ¬ scalarImage representation actor.val := by
@@ -95,19 +95,19 @@ theorem exists_normal_commutative_image_nonscalar {field vector actors : Type*} 
     | succ distance induction_hypothesis =>
         intro depth equation
         rcases induction_hypothesis (depth + 1) (by omega) with next_scalar | result
-        · by_cases all_scalar : ∀ actor ∈ derivedSeries actors depth, scalarImage representation actor
+        · by_cases all_scalar : ∀ actor ∈ Subgroup.derivedSeries actors depth, scalarImage representation actor
           · exact Or.inl all_scalar
           · right
             push Not at all_scalar
             obtain ⟨actor, membership, not_scalar⟩ := all_scalar
-            refine ⟨derivedSeries actors depth, inferInstance, ?_, ⟨⟨actor, membership⟩, not_scalar⟩⟩
+            refine ⟨Subgroup.derivedSeries actors depth, Subgroup.derivedSeries_normal (G := actors) depth, ?_, ⟨⟨actor, membership⟩, not_scalar⟩⟩
             apply subgroup_image_commutative_of_scalar_derived representation dimension odd_order
-            rwa [← derivedSeries_succ]
+            rwa [← Subgroup.derivedSeries_succ]
         · exact Or.inr result
   rcases descend bound 0 (by omega) with all_scalar | result
   · obtain ⟨actor, not_scalar⟩ := nonscalar
     apply False.elim
-    exact not_scalar (all_scalar actor (derivedSeries_zero actors ▸ Subgroup.mem_top actor))
+    exact not_scalar (all_scalar actor (Subgroup.derivedSeries_zero actors ▸ Subgroup.mem_top actor))
   · exact result
 
 end CFSG.OrderReductions.TwoDimensionalScalars

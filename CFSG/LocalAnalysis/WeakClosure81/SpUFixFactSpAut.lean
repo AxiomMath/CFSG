@@ -17,8 +17,8 @@ variable {k : ℕ} {F : Type} [Field F]
 private theorem spUFix_spEnd_injective (g : StatedSp k F) : Function.Injective (spEnd g) := by
   intro x y h
   have h1 := congrArg (spEnd g⁻¹) h
-  rwa [← Module.End.mul_apply, ← Module.End.mul_apply, ← spEnd_mul, inv_mul_cancel, spEnd_one,
-    Module.End.one_apply, Module.End.one_apply] at h1
+  rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one,
+    one_apply_eq_self, one_apply_eq_self] at h1
 
 private theorem spUFix_semilinear_of_normalForm {α : MulAut ↥(StatedSp k F)} {s : StatedSp k F}
     {σ : F ≃+* F}

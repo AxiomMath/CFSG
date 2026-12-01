@@ -25,8 +25,8 @@ section Layer
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {K K' K₃ K₄ : Subgroup G} {z u₁ u₂ u₃ : G}
 
-theorem layer1_neg [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.OddCoreLayerNeg3] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.C22G.PsuLayerApi3] [IsSimpleGroup G]
+theorem layer1_neg (hodd : Q3T8.Asc77.OddCoreLayerNeg3)
+    (hpsu : Q3T8.Asc77.C22G.PsuLayerApi3) [IsSimpleGroup G]
     (h22 : Q3T8.Asc77.Hyp22 Ω K K' K₃ z u₁ u₂ u₃)
     (hα : alphaOf (Subgroup.closure ({u₁ * u₂, z} : Set G)) = ⊥)
     (hL : Q3T8.Asc77.LayerOrthType Ω (u₁ * u₂) 6 false) (hK₄ : K₄ ∈ twinSet Ω K) (h41 : K₄ ≠ K)
@@ -69,7 +69,7 @@ theorem layer1_neg [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.OddCoreLayerNeg3
     exact Q3T8.Asc77.ExactLayer.exactCore_le_exactLayer hK₃t this
   
   have hOc : classicalInvolutionOddCore ↥(Q3T8.Asc77.ExactLayer.exactLayer Ω u) = ⊥ := by
-    refine Q3T8.Asc77.C22N.oddCore_layer_eq_bot_neg h22 hu1 hα hL hzY hzK₃.sq ?_
+    refine Q3T8.Asc77.C22N.oddCore_layer_eq_bot_neg hodd h22 hu1 hα hL hzY hzK₃.sq ?_
     intro hall
     have h1 := hall y hF.hy
     apply hF.htz
@@ -144,16 +144,16 @@ theorem layer1_neg [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.OddCoreLayerNeg3
     exact (Subgroup.mem_centralizer_singleton_iff.mp
         (Q3T8.Asc77.ExactLayer.exactLayer_le_centralizer Ω u hy'')).symm
   have htab : b * b' * u = b * b' * u := rfl
-  obtain ⟨h1, h2⟩ := (Fact.out : Q3T8.Asc77.C22G.PsuLayerApi3).pair P hRK hRJ hKR hKR' hJR hzK₃ htJ
+  obtain ⟨h1, h2⟩ := hpsu.pair P hRK hRJ hKR hKR' hJR hzK₃ htJ
     hbK₃ hb'K₄ hF.hbz cK₃K₄ he hec htab hKJ hKJc
-  obtain ⟨h1', -⟩ := (Fact.out : Q3T8.Asc77.C22G.PsuLayerApi3).pair P hRK hRJ' hKR hKR' hJ'R hzK₃
+  obtain ⟨h1', -⟩ := hpsu.pair P hRK hRJ' hKR hKR' hJ'R hzK₃
       htJ'
     hbK₃ hb'K₄ hF.hbz cK₃K₄ he hec htab hKJ' hKJc'
   have hK₄le : K₄ ≤ Q3T8.Asc77.ExactLayer.exactLayer Ω u := (Q3T8.Asc77.T7Z.exactLayer_eq_omegaGen
       Ω u) ▸ hle hK₄Φ
   refine ⟨hex, h2, hK₄le, ?_⟩
   obtain ⟨W₁, hW₁⟩ := h1'
-  have hgen := (Fact.out : Q3T8.Asc77.C22G.PsuLayerApi3).sup P hRJ' hKR hJR hJ'R
+  have hgen := hpsu.sup P hRJ' hKR hJR hJ'R
     ⟨W₁, Generic.unitaryBlockStandardPair_symm hW₁⟩ h1 (cK₃K₄.conjSub y)
   rw [Q3T8.Asc77.T7Z.exactLayer_eq_omegaGen Ω u]
   exact hgen.symm
@@ -180,10 +180,9 @@ section Layer
 variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
   {Ω : Set (Subgroup G)} {K K' K₃ K₄ : Subgroup G} {z u₁ u₂ u₃ : G}
 
-theorem layer2_neg [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.OddCoreLayerNeg3] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.C22G.PsuLayerApi3] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u]
+theorem layer2_neg (hodd : Q3T8.Asc77.OddCoreLayerNeg3)
+    (hpsu : Q3T8.Asc77.C22G.PsuLayerApi3) (hz51 : Q3T8.Asc77.Hyp22Hyp51z)
+    (hu51 : Q3T8.Asc77.Hyp22Hyp51u)
     (h22 : Q3T8.Asc77.Hyp22 Ω K K' K₃ z u₁ u₂ u₃)
     (hex : ExactMembers Ω) (hπ : piSign 3 1 = false)
     (hα : alphaOf (Subgroup.closure ({u₁ * u₂, z} : Set G)) = ⊥) (hK₄ : K₄ ∈ twinSet Ω K)
@@ -362,7 +361,7 @@ theorem layer2_neg [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.OddCoreLayerNeg3
       (fun x hx w hw => (cKK₃ w (hR₁.1 hw) x (hF.hR.1 hx)).symm)
       (fun x hx w hw => (cKK₄ w (hR₁.1 hw) x (hF.hR'.1 hx)).symm) hF.hbR hF.hb'R' hu₁R hF.hb4
       hF.hb'4 hs.hu₁.2
-  have hαeq := Q3T8.Asc77.S22.alpha_eq_of_datum (Q3T8.Asc77.S22.c22_2S) hs hD'
+  have hαeq := Q3T8.Asc77.S22.alpha_eq_of_datum (Q3T8.Asc77.S22.c22_2S hz51 hu51) hs hD'
       (Q3T8.Asc77.S22.Big.of_four hs hK₄ h41 h42 h43)
   have hα' : alphaOf (Subgroup.closure ({b * b', z} : Set G)) = ⊥ := hαeq.symm.trans hα
   
@@ -377,7 +376,7 @@ theorem layer2_neg [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.OddCoreLayerNeg3
   have hK2 : Nat.card (GaloisField 3 2) = (3) ^ 2 :=
     CFSG.LieType.Universal.card_galoisField_two_mul 3 1 hf1
   have hOc' : classicalInvolutionOddCore ↥(Q3T8.Asc77.ExactLayer.exactLayer Ω (b * b')) = ⊥ := by
-    refine Q3T8.Asc77.C22N.oddCore_layer_eq_bot_neg h22 hbb1 hα' hL2 hzY' hzK₃.sq ?_
+    refine Q3T8.Asc77.C22N.oddCore_layer_eq_bot_neg hodd h22 hbb1 hα' hL2 hzY' hzK₃.sq ?_
     intro hall
     obtain ⟨W, hW⟩ := hP1
     have h1 : z = 1 := Q3T8.Asc77.C22G.UnitaryBlockStandardPair.eq_one_of_centralizes3 hW hzK₃.mem
@@ -413,15 +412,15 @@ theorem layer2_neg [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.OddCoreLayerNeg3
       hJΩ htJ
     hF.htz
   obtain ⟨hK'J, hK'Jc⟩ := Q3T8.Asc77.C22P.not_commutes_of_involution_S hs hs.hK' hJΩ htJ hF.htz
-  obtain ⟨h1, h2⟩ := (Fact.out : Q3T8.Asc77.C22G.PsuLayerApi3).pair P hRK hRJ hKR hK'R hJR hz htJ
+  obtain ⟨h1, h2⟩ := hpsu.pair P hRK hRJ hKR hK'R hJR hz htJ
       hu₁K
     hu₂K' hu₁Ω cKK' he hec htab hKJ hKJc
-  obtain ⟨h1', h2'⟩ := (Fact.out : Q3T8.Asc77.C22G.PsuLayerApi3).pair P hRK' hRJ hK'R hKR hJR hzK'
+  obtain ⟨h1', h2'⟩ := hpsu.pair P hRK' hRJ hK'R hKR hJR hzK'
       htJ
     hu₂K' hu₁K hu₂Ω cKK'.symm he hec htab' hK'J hK'Jc
   refine ⟨h2, h2', hJ'Y, ?_, hOc'⟩
   obtain ⟨W₁, hW₁⟩ := h1
-  have hgen := (Fact.out : Q3T8.Asc77.C22G.PsuLayerApi3).sup P hRK' hJR hKR hK'R h1'
+  have hgen := hpsu.sup P hRK' hJR hKR hK'R h1'
     ⟨W₁, Generic.unitaryBlockStandardPair_symm hW₁⟩ cKK'
   rw [Q3T8.Asc77.T7Z.exactLayer_eq_omegaGen Ω (b * b')]
   exact hgen.symm
@@ -449,19 +448,20 @@ section Chain
 variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
   {Ω : Set (Subgroup G)} {K K' K₃ : Subgroup G} {z u₁ u₂ u₃ : G}
 
-theorem alpha_eq_bot_neg [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.C22G.PsuLayerApi3] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u] [Fact Q3T7E.ThmEWithSylow3] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3] (hq3 : 3 % 4 = 3) (hs :
+theorem alpha_eq_bot_neg (hpsu : Q3T8.Asc77.C22G.PsuLayerApi3)
+    (hz51 : Q3T8.Asc77.Hyp22Hyp51z) (hu51 : Q3T8.Asc77.Hyp22Hyp51u)
+    (hE : Q3T7E.ThmEWithSylow3)
+    (hm11 : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3)
+    (hq3 : 3 % 4 = 3) (hs :
     Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u₃)
     (hW : ∀ W ∈ WSet Ω, MuIsoWylD4 Ω W)
     (hG : (⨆ M ∈ twinSet Ω K, M) ⊔ rLayer Ω (u₁ * u₂) = ⊤) :
     alphaOf (Subgroup.closure ({u₁ * u₂, z} : Set G)) = ⊥ := by
   obtain ⟨K₄, hK₄, h41, h42, h43, -⟩ := Q3T8.Asc77.C22P.fourTwins_S hs hW
   have hbig : S22.Big Ω K := Q3T8.Asc77.S22.Big.of_four hs hK₄ h41 h42 h43
-  have h2 := Q3T8.Asc77.S22.c22_2S G Ω K K' K₃ z u₁ u₂ u₃ hs hbig
-  have hCz := Q3T8.Asc77.S22.centralizer_le_normalizer_alpha (Q3T8.Asc77.S22.c22_2S) hs hbig
-  have hY := Q3T8.Asc77.C22G.normY_of_hyp22Setting_psu hq3 hs
+  have h2 := Q3T8.Asc77.S22.c22_2S hz51 hu51 G Ω K K' K₃ z u₁ u₂ u₃ hs hbig
+  have hCz := Q3T8.Asc77.S22.centralizer_le_normalizer_alpha (Q3T8.Asc77.S22.c22_2S hz51 hu51) hs hbig
+  have hY := Q3T8.Asc77.C22G.normY_of_hyp22Setting_psu ⟨hpsu⟩ hz51 hu51 hE ⟨hm11⟩ hq3 hs
   have hle : (⨆ M ∈ twinSet Ω K, M) ⊔ rLayer Ω (u₁ * u₂) ≤
       Subgroup.normalizer (alphaOf (Subgroup.closure ({u₁ * u₂, z} : Set G)) : Set G) := by
     refine sup_le (iSup₂_le fun M hM m hm => ?_) hY
@@ -471,10 +471,9 @@ theorem alpha_eq_bot_neg [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.C22G.PsuLa
   rw [hG] at hle
   exact T7B.eq_bot_of_normalizer_eq_top h2.1 (top_le_iff.mp hle) (T7B.two_dvd_natCard hs.hz)
 
-theorem chain_of_alpha_neg [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.OddCoreLayerNeg3] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.C22G.PsuLayerApi3] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u] (hq3 : 3 % 4 = 3)
+theorem chain_of_alpha_neg (hodd : Q3T8.Asc77.OddCoreLayerNeg3)
+    (hpsu : Q3T8.Asc77.C22G.PsuLayerApi3) (hz51 : Q3T8.Asc77.Hyp22Hyp51z)
+    (hu51 : Q3T8.Asc77.Hyp22Hyp51u) (hq3 : 3 % 4 = 3)
     (h22 : Q3T8.Asc77.Hyp22 Ω K K' K₃ z u₁ u₂ u₃) (hW : ∀ W ∈ WSet Ω, MuIsoWylD4 Ω W)
     (hL : Q3T8.Asc77.LayerOrthType Ω (u₁ * u₂) 6 (piSign 3 1))
     (hG : (⨆ M ∈ twinSet Ω K, M) ⊔ rLayer Ω (u₁ * u₂) = ⊤)
@@ -491,8 +490,8 @@ theorem chain_of_alpha_neg [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.OddCoreL
   have hΩ : Q3T7M.HM Ω := hs.stand.modU
   obtain ⟨K₄, hK₄, h41, h42, h43, hV⟩ := Q3T8.Asc77.C22P.fourTwins_S hs hW
   obtain ⟨R, R', b, b', y, hFd⟩ := (Q3T8.Asc77.C22P.frame_at hs hK₄ h41 h42 h43 hW).exists_data
-  obtain ⟨hex, hP1, hK₄le, hgen1⟩ := Q3T8.Asc77.C22N.layer1_neg h22 hα hL hK₄ h41 h42 h43 hFd
-  obtain ⟨hPK, hPK', hJ'le, hgen2, hOcY⟩ := Q3T8.Asc77.C22N.layer2_neg h22 hex hπ hα hK₄ h41 h42 h43
+  obtain ⟨hex, hP1, hK₄le, hgen1⟩ := Q3T8.Asc77.C22N.layer1_neg hodd hpsu h22 hα hL hK₄ h41 h42 h43 hFd
+  obtain ⟨hPK, hPK', hJ'le, hgen2, hOcY⟩ := Q3T8.Asc77.C22N.layer2_neg hodd hpsu hz51 hu51 h22 hex hπ hα hK₄ h41 h42 h43
       hV hFd hP1
   have hKΩ : K ∈ Ω := hs.stand.mem
   have hz : IsUniqueInvolution K z := hs.hz
@@ -569,15 +568,15 @@ open CFSG.ClassicalInvolution.Asc77
 set_option linter.unusedSectionVars false
 section Final
 
-theorem R31.c22_phanChainNeg_proved [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.C22G.PsuLayerApi3]
-    [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u] [Fact Q3T7E.ThmEWithSylow3] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.OddCoreLayerNeg3] : Q3T8.Asc77.R31.C22_phanChainNeg := by
+theorem R31.c22_phanChainNeg_proved (hpsu : Q3T8.Asc77.C22G.PsuLayerApi3)
+    (hz51 : Q3T8.Asc77.Hyp22Hyp51z) (hu51 : Q3T8.Asc77.Hyp22Hyp51u)
+    (hE : Q3T7E.ThmEWithSylow3)
+    (hm11 : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3)
+    (hodd : Q3T8.Asc77.OddCoreLayerNeg3) : Q3T8.Asc77.R31.C22_phanChainNeg := by
   intro hq3 G _ _ _ Ω K K' K₃ z u₁ u₂ u₃ h22 hW hLG
   have hs := h22.setting
-  exact Q3T8.Asc77.C22N.chain_of_alpha_neg hq3 h22 hW hLG.1 hLG.2
-    (Q3T8.Asc77.C22N.alpha_eq_bot_neg hq3 hs hW hLG.2)
+  exact Q3T8.Asc77.C22N.chain_of_alpha_neg hodd hpsu hz51 hu51 hq3 h22 hW hLG.1 hLG.2
+    (Q3T8.Asc77.C22N.alpha_eq_bot_neg hpsu hz51 hu51 hE hm11 hq3 hs hW hLG.2)
 end Final
 end Asc77
 

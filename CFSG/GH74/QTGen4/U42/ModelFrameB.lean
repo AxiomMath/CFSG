@@ -142,6 +142,8 @@ theorem sign_permOf_eq_one
     rw [hMcard, card_alt5] at h
     omega
   have := Subgroup.normal_of_index_eq_two hMi
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
+    alternatingGroup.isSimpleGroup (by simp)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal M with h | h
   · have h1 : Nat.card M = 1 := by rw [h, Subgroup.card_bot]
     omega

@@ -44,7 +44,7 @@ theorem R_card_eq_three_of_aSeven_model
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hrC : r ∈ Subgroup.centralizer ({d.t} : Set G) := by
       simpa only [d.centralizer, t] using d.R_le hr
-    simpa using congrArg e (Subgroup.mem_centralizer_singleton_iff.mp hrC)
+    simpa [Commute, SemiconjBy] using congrArg e (Subgroup.mem_centralizer_singleton_iff.mp hrC)
   have hle : Nat.card d.R ≤ 3 := by
     rw [← hcard]
     exact aSeven_odd_subgroup_centralizing_involution_card_le_three hodd ht hcentral

@@ -53,12 +53,12 @@ theorem m23InvCent_centralizer_card
         right_inv := fun y => Subtype.ext (e'.apply_symm_apply y) }
     · have hx := Subgroup.mem_centralizer_singleton_iff.mp x.2
       rw [Subgroup.mem_centralizer_singleton_iff]
-      rw [← map_mul, ← map_mul, hx]
+      exact Commute.map hx e'
     · have hy := Subgroup.mem_centralizer_singleton_iff.mp y.2
       rw [Subgroup.mem_centralizer_singleton_iff]
-      apply e'.injective
-      rw [map_mul, map_mul, e'.apply_symm_apply]
-      exact hy
+      have hvu : e'.symm v = u := by simp [v]
+      rw [← hvu]
+      exact Commute.map hy e'.symm
   have h2 : Nat.card (Subgroup.centralizer ({v} : Set NativeSporadic.M23)) =
       Nat.card (centralizerIn NativeSporadic.M23 (v : Equiv.Perm (Fin 23))) := by
     rw [← map_centralizer_subtype, Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
@@ -121,12 +121,12 @@ theorem m24InvCent_centralizer_card
         right_inv := fun y => Subtype.ext (e'.apply_symm_apply y) }
     · have hx := Subgroup.mem_centralizer_singleton_iff.mp x.2
       rw [Subgroup.mem_centralizer_singleton_iff]
-      rw [← map_mul, ← map_mul, hx]
+      exact Commute.map hx e'
     · have hy := Subgroup.mem_centralizer_singleton_iff.mp y.2
       rw [Subgroup.mem_centralizer_singleton_iff]
-      apply e'.injective
-      rw [map_mul, map_mul, e'.apply_symm_apply]
-      exact hy
+      have hvu : e'.symm v = u := by simp [v]
+      rw [← hvu]
+      exact Commute.map hy e'.symm
   have h2 : Nat.card (Subgroup.centralizer ({v} : Set NativeSporadic.M24)) =
       Nat.card (centralizerIn NativeSporadic.M24 (v : Equiv.Perm (Fin 24))) := by
     rw [← map_centralizer_subtype, Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]

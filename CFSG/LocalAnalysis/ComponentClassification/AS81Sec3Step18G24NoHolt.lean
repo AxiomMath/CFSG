@@ -225,7 +225,7 @@ theorem false_of_co1TwoC_g24
   have hsL : s ∈ L := hAL (hA₁A hsA₁)
   have hφs : φ ⟨s, le_normalizer hsL⟩ ∈
       centralizer ({φ ⟨r, le_normalizer hrL⟩} : Set Co₁) := by
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (hrA s (hA₁A hsA₁))
   have hord : orderOf (φ ⟨s, le_normalizer hsL⟩) = 7 := by

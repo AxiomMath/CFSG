@@ -39,7 +39,7 @@ private theorem apply_eq_neg_of_mem_movedSpace {t : U ≃ₗ[K] U} (ht : t * t =
   rw [map_sub]
   have htt : t (t v) = v := by
     have h := congrArg (fun e : U ≃ₗ[K] U => e v) ht
-    simpa [LinearEquiv.mul_apply] using h
+    simpa using h
   rw [htt]
   abel
 
@@ -89,7 +89,7 @@ private theorem map_commutatorSpace_le_of_mem_normalizer {H : Subgroup (U ≃ₗ
   have hkey : (g : U →ₗ[K] U) (h v - v) = (g * h * g⁻¹) (g v) - g v := by
     rw [map_sub]
     congr 1
-    simp [LinearEquiv.mul_apply]
+    simp
   rw [hkey]
   exact Submodule.subset_span ⟨g * h * g⁻¹, hmem, g v, rfl⟩
 
@@ -102,7 +102,7 @@ private theorem map_centralizerSpace_le_of_mem_normalizer {H : Subgroup (U ≃�
   have hg' : g⁻¹ ∈ Subgroup.normalizer (H : Set (U ≃ₗ[K] U)) :=
     (Subgroup.normalizer (H : Set (U ≃ₗ[K] U))).inv_mem hg
   have hmem : g⁻¹ * h * g ∈ H := (Subgroup.mem_set_normalizer_iff.mp hg' h).mp hh
-  calc h (g v) = g ((g⁻¹ * h * g) v) := by simp [LinearEquiv.mul_apply]
+  calc h (g v) = g ((g⁻¹ * h * g) v) := by simp
     _ = g v := by rw [hv' _ hmem]
 
 private theorem centralizerSpace_closure_eq_iInf {ι : Type*} (x : ι → U ≃ₗ[K] U) :
@@ -122,7 +122,7 @@ private theorem centralizerSpace_closure_eq_iInf {ι : Type*} (x : ι → U ≃�
       obtain ⟨i, rfl⟩ := hy
       exact hx i
     | one => rfl
-    | mul y z hy hz ihy ihz => rw [LinearEquiv.mul_apply, ihz, ihy]
+    | mul y z hy hz ihy ihz => rw [mul_apply_eq_comp, ihz, ihy]
     | inv y hy ihy =>
       calc y⁻¹ v = y⁻¹ (y v) := by rw [ihy]
         _ = v := by
@@ -376,7 +376,7 @@ private theorem commutatorSpace_le_of_forall_movedSpace_le {H : Subgroup (U ≃�
       intro v
       have h1 := iha (b v)
       have h2 := ihb v
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       rw [show a (b v) - v = (a (b v) - b v) + (b v - v) by abel]
       exact W.add_mem h1 h2
     | inv a ha iha =>

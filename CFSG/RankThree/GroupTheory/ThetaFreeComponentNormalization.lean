@@ -272,9 +272,7 @@ theorem q9h_not_mem_center (ω : F) (hω : ω ^ 2 = -1) (h3 : (3 : F) = 0) :
   rw [Matrix.SpecialLinearGroup.mem_center_iff]
   rintro ⟨r, -, hr⟩
   have h := congrArg (fun M : Matrix (Fin 2) (Fin 2) F => M 0 1) hr
-  simp only [q9h, Matrix.scalar_apply, Matrix.diagonal_apply_ne _ (by decide : (0 : Fin 2) ≠ 1),
-    Matrix.SpecialLinearGroup.coe_mk, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one] at h
+  simp [q9h] at h
   have hω1 : ω = 1 := by linear_combination -h
   rw [hω1] at hω
   have h2 : (2 : F) = 0 := by linear_combination hω

@@ -257,8 +257,8 @@ theorem dvd_of_irreducible_of_aeval_eq_zero {f : D →ₗ[K] D} {h q : K[X]}
   obtain ⟨u, v, huv⟩ := hcop
   have h := congrArg (fun r : K[X] => aeval f r d) huv
   simp only [map_add, map_mul, aeval_one] at h
-  rw [LinearMap.add_apply, Module.End.mul_apply, Module.End.mul_apply, hh_d, hq_d,
-    map_zero, map_zero, add_zero, Module.End.one_apply] at h
+  rw [LinearMap.add_apply, mul_apply_eq_comp, mul_apply_eq_comp, hh_d, hq_d,
+    map_zero, map_zero, add_zero, one_apply_eq_self] at h
   exact hd h.symm
 
 omit [Finite K] [CharP K 2] [FiniteDimensional K D] in
@@ -344,8 +344,8 @@ theorem natDegree_eq_two_of_irreducible_aeval_ne_one
   let q : K[X] := C (1 : K) * X ^ 2 + C (-alpha) * X + C (-beta)
   have hq_d : aeval f q d = 0 := by
     simp only [q, map_add, map_mul, aeval_C, aeval_X, Algebra.algebraMap_eq_smul_one,
-      one_smul, pow_two, Module.End.mul_apply, LinearMap.add_apply,
-      LinearMap.smul_apply, Module.End.one_apply]
+      one_smul, pow_two, mul_apply_eq_comp, LinearMap.add_apply,
+      LinearMap.smul_apply, one_apply_eq_self]
     rw [hf2_eq]
     module
   have hdvd_q : h ∣ q := dvd_of_irreducible_of_aeval_eq_zero hh hd hd0 hq_d

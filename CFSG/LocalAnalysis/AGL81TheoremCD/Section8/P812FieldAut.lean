@@ -194,7 +194,7 @@ private theorem exists_generator_not_commuting {X : Type*} [Group X]
     {P : Subgroup X} (hPcyc : IsCyclic ↥P) {a x : X} (hxP : x ∈ P)
     (hneq : a * x ≠ x * a) :
     ∃ y : X, Subgroup.zpowers y = P ∧ a * y ≠ y * a := by
-  obtain ⟨y, hzy⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top P).mp hPcyc
+  obtain ⟨y, hzy⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq P).mp hPcyc
   refine ⟨y, hzy, ?_⟩
   intro hay
   apply hneq

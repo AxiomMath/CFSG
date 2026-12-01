@@ -152,7 +152,7 @@ theorem overgroup_row (hns : ¬ Group.IsSolvable G24) {Sb Y : Subgroup G24} (hS 
     (hY : Sb ≤ Y) (hYs : Group.IsSolvable ↥Y) : ∃ m ∈ m24Mems, Nat.card ↥Y = m.order := by
   have : Finite G24 := (CFSG.Sporadic.Mathieu.fam_m24_simplicity).1
   have hX : Nonempty (G24 ≃* NativeSporadic.Carrier .M24) := ⟨MulEquiv.refl _⟩
-  rcases m24_overgroups hX hS hY with htop | ⟨m, hm, hord, -, -⟩
+  rcases m24_overgroups CFSG.QuasithinUnique.Ch1.SporLat.M24.m24Lat_of_cert hX hS hY with htop | ⟨m, hm, hord, -, -⟩
   · exfalso
     apply hns
     rw [htop] at hYs

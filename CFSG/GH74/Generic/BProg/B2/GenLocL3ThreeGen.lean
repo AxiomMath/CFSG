@@ -79,7 +79,7 @@ theorem wMat_sandwich {p q : Fin 3} (hpq : p ≠ q) (u : Fin 3 → K3) (h : u p 
   all_goals
     ext a b
     fin_cases a <;> fin_cases b <;>
-      simp [wMat, Matrix.mul_apply, Matrix.diagonal_apply, Matrix.transpose_apply] <;>
+      simp [wMat, Matrix.mul_apply, Matrix.diagonal_apply] <;>
         first | exact h | exact h.symm
 
 theorem fixed_mono (u : Fin 3 → K3ˣ) {p q : Fin 3} (hpq : p ≠ q) (h : (u p : K3) = u q) :

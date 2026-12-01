@@ -17,7 +17,8 @@ theorem rkIdx_of_cards {W : Type} [CommGroup W] [Finite W] (U : Subgroup W) {a b
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h := rk_add_rkIdx U
   unfold rk at h
-  rw [hW, hU, padicValNat.prime_pow, padicValNat.prime_pow] at h
+  rw [hW, hU] at h
+  simp only [Nat.padicValNat_def, Nat.multiplicity_prime_pow] at h
   omega
 
 theorem pCoreOf_map_injective {G G' : Type*} [Group G] [Group G'] (f : G →* G')

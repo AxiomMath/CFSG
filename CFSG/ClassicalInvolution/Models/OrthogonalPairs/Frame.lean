@@ -131,7 +131,7 @@ theorem embLin_one : F.embLin 1 = 1 := by
 theorem embLin_mul (S T : Module.End K (Matrix (Fin 2) (Fin 2) K)) :
     F.embLin (S * T) = F.embLin S * F.embLin T := by
   ext x
-  simp only [embLin_apply, Module.End.mul_apply, map_add, coords_incl, map_sub]
+  simp only [embLin_apply, mul_apply_eq_comp, map_add, coords_incl, map_sub]
   abel
 
 theorem embLin_apply_eq (T : Module.End K (Matrix (Fin 2) (Fin 2) K)) (x : V) :
@@ -348,8 +348,8 @@ theorem La_comm_La_swap (A B : SL(2, K)) : F.La A * F.swap.La B = F.swap.La B * 
   refine LinearEquiv.ext fun x => ?_
   have h2 : ∀ y, F.La A y = F.embLin (LinearMap.mulLeft K (A : Matrix (Fin 2) (Fin 2) K)) y :=
     fun y => rfl
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, La_swap_apply, h2, La_swap_apply, h2,
-    ← Module.End.mul_apply, ← Module.End.mul_apply, ← embLin_mul, ← embLin_mul]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, La_swap_apply, h2, La_swap_apply, h2,
+    ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← embLin_mul, ← embLin_mul]
   congr 2
   ext X : 1
   simp [Matrix.mul_assoc]
@@ -444,7 +444,7 @@ theorem map_coords (F : Frame Q) {g : V ≃ₗ[K] V} (hg : g ∈ TauCeti.Quadrat
 theorem map_La (F : Frame Q) {g : V ≃ₗ[K] V} (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q)
     (A : SL(2, K)) : (F.map hg).La A = g * F.La A * g⁻¹ := by
   refine LinearEquiv.ext fun x => ?_
-  rw [La_apply, map_coords, map_incl, LinearEquiv.mul_apply, LinearEquiv.mul_apply, La_apply,
+  rw [La_apply, map_coords, map_incl, mul_apply_eq_comp, mul_apply_eq_comp, La_apply,
     map_add]
   simp
 

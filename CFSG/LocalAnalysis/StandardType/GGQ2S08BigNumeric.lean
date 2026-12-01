@@ -49,7 +49,7 @@ private lemma ggQ2s08_tri (m : ℕ) : m + m * (m - 1) / 2 = (m + 1) * m / 2 := b
 theorem ggQ2s08_count_irr {N : ℕ} (hN : 10 ≤ N) :
     8 * (3 ^ N * (4 * (2 ^ (N - 1) * (N - 1).factorial))) < 3 ^ (N * (N - 1) / 2) := by
   refine Nat.le_induction (m := 10)
-    (P := fun N _ => 8 * (3 ^ N * (4 * (2 ^ (N - 1) * (N - 1).factorial))) <
+    (motive := fun N _ => 8 * (3 ^ N * (4 * (2 ^ (N - 1) * (N - 1).factorial))) <
       3 ^ (N * (N - 1) / 2)) ?base ?step N hN
   · norm_num [Nat.factorial]
   · intro m hm ih
@@ -80,7 +80,7 @@ theorem ggQ2s08_count_irr {N : ℕ} (hN : 10 ≤ N) :
 theorem ggQ2s08_count_red {r : ℕ} (hr : 9 ≤ r) :
     8 * (2 * 3 ^ r * (4 * (2 ^ r * r.factorial))) < 3 ^ (r * (r - 1) / 2) := by
   refine Nat.le_induction (m := 9)
-    (P := fun r _ => 8 * (2 * 3 ^ r * (4 * (2 ^ r * r.factorial))) <
+    (motive := fun r _ => 8 * (2 * 3 ^ r * (4 * (2 ^ r * r.factorial))) <
       3 ^ (r * (r - 1) / 2)) ?base ?step r hr
   · norm_num [Nat.factorial]
   · intro m hm ih

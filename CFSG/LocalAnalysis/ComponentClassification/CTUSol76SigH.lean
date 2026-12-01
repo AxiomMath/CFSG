@@ -20,7 +20,7 @@ theorem map_centralizer_singleton (φ : G ≃* G) (b : G) :
   simp only [mem_map, MulEquiv.coe_toMonoidHom, mem_centralizer_singleton_iff]
   constructor
   · rintro ⟨y, hy, rfl⟩
-    rw [← map_mul, hy, map_mul]
+    exact hy.map φ
   · intro hx
     refine ⟨φ.symm x, ?_, by simp⟩
     apply φ.injective

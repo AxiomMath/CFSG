@@ -56,21 +56,21 @@ theorem nonempty_singerModel [Finite A] {X : Subgroup (A ≃ₗ[ZMod 2] A)} [IsC
     refine ⟨Ideal.Quotient.mk _ (Polynomial.X ^ n), ?_⟩
     rw [hψ, Ideal.kerLiftAlg_mk, hφ, Polynomial.aeval_X_pow]
     ext v
-    rw [Module.End.pow_apply, ← hxn]
-    simp only [hℓ₀, LinearEquiv.coe_coe, LinearEquiv.coe_pow]
+    rw [pow_apply_eq_iterate, ← hxn]
+    simp only [hℓ₀, LinearEquiv.coe_coe, FunLike.coe_pow_eq_iterate]
   have hcomm : ∀ q, ∀ x ∈ X, ∀ v, ψ q (x v) = x (ψ q v) := by
     intro q x hx v
     obtain ⟨qx, hqx⟩ := hψX x hx
     have e : ψ q * ψ qx = ψ qx * ψ q := by rw [← map_mul, ← map_mul, mul_comm]
     have h2 := LinearMap.congr_fun e v
-    rwa [Module.End.mul_apply, Module.End.mul_apply, hqx, LinearEquiv.coe_coe] at h2
+    rwa [mul_apply_eq_comp, mul_apply_eq_comp, hqx, LinearEquiv.coe_coe] at h2
   have hinj : ∀ q, ψ q ≠ 0 → Function.Injective (ψ q) := fun q hq =>
     injective_of_comm hreg (hcomm q) hq
   have hψne : ∀ q, q ≠ 0 → ψ q ≠ 0 := fun q hq h => hq (hψinj (by rw [h, map_zero]))
   have hne10 : (1 : Polynomial (ZMod 2) ⧸ RingHom.ker φ) ≠ 0 := by
     intro h
     have h1 := LinearMap.congr_fun (congrArg ψ h) v₀
-    rw [map_one, map_zero, Module.End.one_apply, LinearMap.zero_apply] at h1
+    rw [map_one, map_zero, one_apply_eq_self, LinearMap.zero_apply] at h1
     exact hv₀ h1
   have : Nontrivial (Polynomial (ZMod 2) ⧸ RingHom.ker φ) := ⟨⟨1, 0, hne10⟩⟩
   have : NoZeroDivisors (Polynomial (ZMod 2) ⧸ RingHom.ker φ) :=
@@ -79,7 +79,7 @@ theorem nonempty_singerModel [Finite A] {X : Subgroup (A ≃ₗ[ZMod 2] A)} [IsC
         ext v
         apply hinj a (hψne a ha)
         have := LinearMap.congr_fun (congrArg ψ hab) v
-        rwa [map_mul, map_zero, Module.End.mul_apply, LinearMap.zero_apply, ← map_zero (ψ a)]
+        rwa [map_mul, map_zero, mul_apply_eq_comp, LinearMap.zero_apply, ← map_zero (ψ a)]
           at this
       exact hψinj (by rw [hb, map_zero])⟩
   have : IsDomain (Polynomial (ZMod 2) ⧸ RingHom.ker φ) := NoZeroDivisors.to_isDomain _
@@ -110,7 +110,7 @@ theorem nonempty_singerModel [Finite A] {X : Subgroup (A ≃ₗ[ZMod 2] A)} [IsC
   have hΦ : ∀ q, Φ q = ψ q v₀ := fun q => rfl
   have key : ∀ x ∈ X, ∀ q, ψ q = (x : Module.End (ZMod 2) A) → ∀ e, x (Φ e) = Φ (q * e) := by
     intro x _ q hq e
-    rw [hΦ, hΦ, map_mul, Module.End.mul_apply, hq, LinearEquiv.coe_coe]
+    rw [hΦ, hΦ, map_mul, mul_apply_eq_comp, hq, LinearEquiv.coe_coe]
   refine ⟨⟨_, Φ, fun c => ?_, fun x hx => ?_⟩⟩
   · have hc : Φ c ≠ 0 := fun h => c.ne_zero (hev_inj (by rw [map_zero]; exact h))
     obtain ⟨x, hx, hxv⟩ := hreg v₀ (Φ c) hv₀ hc

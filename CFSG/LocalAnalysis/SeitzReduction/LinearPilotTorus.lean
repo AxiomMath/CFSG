@@ -89,7 +89,7 @@ theorem blockDiag_mul {J : Finset (Fin n)} {M N : Matrix (Fin n) (Fin n) K}
     (hM : ∀ i j, (i ∈ J ↔ j ∉ J) → M i j = 0) (hN : ∀ i j, (i ∈ J ↔ j ∉ J) → N i j = 0) :
     ∀ i j, (i ∈ J ↔ j ∉ J) → (M * N) i j = 0 := by
   intro i j hij
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   refine Finset.sum_eq_zero fun k _ => ?_
   by_cases hk : k ∈ J
   · by_cases hi : i ∈ J
@@ -104,7 +104,7 @@ theorem submatrix_mul_of_rows {r : ℕ} {e : Fin r → Fin n} (he : Function.Inj
     (hM : ∀ i ∈ J, ∀ k ∉ J, M i k = 0) (N : Matrix (Fin n) (Fin n) K) :
     (M * N).submatrix e e = M.submatrix e e * N.submatrix e e := by
   ext i j
-  simp only [submatrix_apply, mul_apply]
+  simp only [submatrix_apply, Matrix.mul_apply]
   refine (Fintype.sum_of_injective e he _ _ (fun k hk => ?_) fun k => rfl).symm
   rw [hM (e i) ((hJ _).2 ⟨i, rfl⟩) k fun h => hk ((hJ k).1 h), zero_mul]
 
@@ -119,7 +119,7 @@ theorem det_submatrix_of_agrees_one {r : ℕ} {e : Fin r → Fin n} (he : Functi
   have h1 : M.toSquareBlockProp (fun s => s ∉ Set.range e) = 1 := by
     ext ⟨a, ha⟩ ⟨b, hb⟩
     rw [toSquareBlockProp, Matrix.toBlock_apply, hM a b (Or.inl fun h => ha ((hJ a).1 h)),
-      one_apply, one_apply]
+      Matrix.one_apply, Matrix.one_apply]
     simp only [Subtype.mk.injEq]
   rw [h1, det_one, mul_one]
   convert det_submatrix_equiv_self (Equiv.ofInjective e he)
@@ -197,7 +197,7 @@ theorem pair_injective (hab : a ≠ b) : Function.Injective ![a, b] := by
 theorem mul_apply_eq_of_row (hab : a ≠ b) {M : Matrix (Fin n) (Fin n) K} {i : Fin n}
     (hM : ∀ k ∉ ({a, b} : Finset (Fin n)), M i k = 0) (N : Matrix (Fin n) (Fin n) K) (j : Fin n) :
     (M * N) i j = M i a * N a j + M i b * N b j := by
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   exact Fintype.sum_eq_add a b hab fun k hk => by
     rw [hM k (by simp [hk.1, hk.2]), zero_mul]
 
@@ -266,10 +266,10 @@ theorem eq_zero_of_mulVec_eq_self (hab : a ≠ b)
       · rw [hib, hjb, one_apply_eq]
         linear_combination (x b b) * htr + hd - h2
     · have hcol : ∀ k, x k j = (1 : Matrix (Fin n) (Fin n) K) k j := fun k => hx k j (Or.inr hj)
-      rw [mul_apply, Finset.sum_congr rfl fun k _ => by rw [hcol k], ← mul_apply, Matrix.mul_one,
+      rw [Matrix.mul_apply, Finset.sum_congr rfl fun k _ => by rw [hcol k], ← Matrix.mul_apply, Matrix.mul_one,
         hx i j (Or.inr hj)]
   · have hrow : ∀ k, x i k = (1 : Matrix (Fin n) (Fin n) K) i k := fun k => hx i k (Or.inl hi)
-    rw [mul_apply, Finset.sum_congr rfl fun k _ => by rw [hrow k], ← mul_apply, Matrix.one_mul,
+    rw [Matrix.mul_apply, Finset.sum_congr rfl fun k _ => by rw [hrow k], ← Matrix.mul_apply, Matrix.one_mul,
       hx i j (Or.inl hi)]
 
 omit [CharP K 2] in
@@ -291,9 +291,9 @@ theorem blockDiag_of_mul_eq_mul (hab : a ≠ b)
       ext k
       have h1 := congrFun (congrFun hA k) j
       have hcol : (A * x) k j = A k j := by
-        rw [mul_apply, Finset.sum_congr rfl fun l _ => by rw [hx l j (Or.inr hj)], ← mul_apply,
+        rw [Matrix.mul_apply, Finset.sum_congr rfl fun l _ => by rw [hx l j (Or.inr hj)], ← Matrix.mul_apply,
           Matrix.mul_one]
-      rw [hcol, mul_apply] at h1
+      rw [hcol, Matrix.mul_apply] at h1
       simp only [mulVec, dotProduct]
       exact h1.symm
     obtain ⟨ha, hb⟩ := eq_zero_of_mulVec_eq_self hab hx hdet hsq hv
@@ -313,9 +313,9 @@ theorem blockDiag_of_mul_eq_mul (hab : a ≠ b)
       ext k
       have h1 := congrFun (congrFun hA i) k
       have hrow : (x * A) i k = A i k := by
-        rw [mul_apply, Finset.sum_congr rfl fun l _ => by rw [hx i l (Or.inl hi)], ← mul_apply,
+        rw [Matrix.mul_apply, Finset.sum_congr rfl fun l _ => by rw [hx i l (Or.inl hi)], ← Matrix.mul_apply,
           Matrix.one_mul]
-      rw [hrow, mul_apply] at h1
+      rw [hrow, Matrix.mul_apply] at h1
       simp only [mulVec, dotProduct, transpose_apply]
       rw [← h1]
       exact Finset.sum_congr rfl fun l _ => mul_comm _ _
@@ -661,7 +661,7 @@ theorem commutator_mem_of_mem_centralizer_lev (hn : 3 ≤ n) {a : Fin n} {c : K�
   ext i j
   fin_cases i
   fin_cases j
-  simp only [mul_apply, Fin.sum_univ_one, submatrix_apply]
+  simp only [Matrix.mul_apply, Fin.sum_univ_one, submatrix_apply]
   exact mul_comm _ _
 
 end LeviCommutator

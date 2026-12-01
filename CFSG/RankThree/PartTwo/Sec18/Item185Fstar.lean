@@ -59,7 +59,7 @@ private theorem centralizes_pCore_three {Y : Type} [Group Y] [Finite Y] {Bs P' :
   rw [IsPGroup.toSylow_coe] at hle
   have hxP : x ∈ P' := hle hx
   have hc1 : b * x * b⁻¹ * x⁻¹ ∈ CFSG.pCore 3 Y :=
-    mul_mem (Subgroup.Normal.conj_mem inferInstance x hx b) (inv_mem hx)
+    mul_mem (Subgroup.Normal.conj_mem x hx b) (inv_mem hx)
   have hc2 : b * x * b⁻¹ * x⁻¹ ∈ Bs := by
     have e : b * x * b⁻¹ * x⁻¹ = b * (x * b⁻¹ * x⁻¹) := by group
     rw [e]
@@ -105,11 +105,11 @@ private theorem normal_centralizer_inf_generalizedFitting {Y : Type} [Group Y] :
     CFSG.ComponentClassification.AS76b.generalizedFitting_normal
   refine ⟨fun z hz g => ?_⟩
   obtain ⟨hzC, hzF⟩ := Subgroup.mem_inf.mp hz
-  refine Subgroup.mem_inf.mpr ⟨?_, Subgroup.Normal.conj_mem inferInstance z hzF g⟩
+  refine Subgroup.mem_inf.mpr ⟨?_, Subgroup.Normal.conj_mem z hzF g⟩
   rw [Subgroup.mem_centralizer_iff]
   intro f hf
   have hconj : g⁻¹ * f * g ∈ CFSG.generalizedFitting Y := by
-    simpa using Subgroup.Normal.conj_mem inferInstance f hf g⁻¹
+    simpa using Subgroup.Normal.conj_mem f hf g⁻¹
   have hcomm := Subgroup.mem_centralizer_iff.mp hzC (g⁻¹ * f * g) hconj
   calc f * (g * z * g⁻¹) = g * ((g⁻¹ * f * g) * z) * g⁻¹ := by group
     _ = g * (z * (g⁻¹ * f * g)) * g⁻¹ := by rw [hcomm]

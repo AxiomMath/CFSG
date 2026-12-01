@@ -28,7 +28,7 @@ theorem conjEquiv_apply_T (T : V ≃ₗ[ZMod 2] V') (f : V ≃ₗ[ZMod 2] V) (v 
 theorem conjEquiv_mul (T : V ≃ₗ[ZMod 2] V') (f g : V ≃ₗ[ZMod 2] V) :
     conjEquiv T (f * g) = conjEquiv T f * conjEquiv T g := by
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply, conjEquiv_apply, conjEquiv_apply, conjEquiv_apply,
+  rw [mul_apply_eq_comp, conjEquiv_apply, conjEquiv_apply, conjEquiv_apply,
     T.symm_apply_apply]
   rfl
 

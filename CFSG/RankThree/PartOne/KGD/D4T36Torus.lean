@@ -203,7 +203,7 @@ theorem d4T36d_cast {ε : ℤ} (hε : ε = 1 ∨ ε = -1) {q : ℕ} (hq : 1 ≤ 
 
 theorem d4T36d_odd {ε : ℤ} (hε : ε = 1 ∨ ε = -1) {q : ℕ} (hq : 1 ≤ q) : Odd (d4T36d ε q) := by
   have h := d4T36d_cast hε hq
-  rw [← Int.odd_coe_nat, h]
+  rw [← Int.odd_natCast, h]
   rcases hε with rfl | rfl
   · have := (Int.even_mul_succ_self (q : ℤ)).add_one
     convert this using 1

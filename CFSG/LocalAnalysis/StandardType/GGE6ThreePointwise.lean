@@ -115,7 +115,7 @@ theorem mem_connectedCentre_of_commute_kernelSpan
     apply sup_le
     · rw [Subgroup.closure_le]
       rintro _ ⟨b', rfl⟩
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, hb,
+      rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, hb, commute_iff_eq,
         ← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm b' b]
     · intro x hx
       exact Subgroup.mem_centralizer_singleton_iff.mpr (hcomm x hx).symm.eq

@@ -309,7 +309,7 @@ theorem LocSpec.Pi_B : S.Pi * S.B = S.B := by
   unfold LocSpec.Pi
   rw [Matrix.add_mul, Matrix.mul_assoc, S.pm_B, Matrix.mul_one, Matrix.vecMulVec_mul, S.zeta_B]
   ext x y
-  simp [Matrix.vecMulVec_apply]
+  simp
 
 theorem LocSpec.Pik_B : S.Pik k * S.Bk k = S.Bk k := by
   have := congrArg (fun M => M.map (f2 k)) S.Pi_B

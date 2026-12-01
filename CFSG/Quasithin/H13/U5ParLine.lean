@@ -173,7 +173,7 @@ theorem perfectCore_u5LnStab (hf : 2 ≤ f) :
     rw [hY, u5LnStab_eq_sup h]
     exact sup_le Subgroup.le_normalizer (by simpa [hH] using hIleNH)
   have hsolv : Group.IsSolvable ↥(Isub h) :=
-    _root_.Group.isSolvable_of_comm fun a b => Subtype.ext (hypTorus_comm h a.2 b.2)
+    Group.isSolvable_of_comm fun a b => Subtype.ext (hypTorus_comm h a.2 b.2)
   apply le_antisymm
   · refine perfectCore_le_of_sup_solvable (A := H) (B := Isub h) (Y := Y) hHY hHn ?_ hsolv
     show Y = H ⊔ Isub h
@@ -202,7 +202,7 @@ theorem Ssub_sup_N₁sub_inf_hypScalars :
   have hc1 : c = 1 := eq_one_of_mul_self_eq_one_char_two CharTwo.two_eq_zero hc2
   apply mat_injective
   ext a b
-  rw [hcm, hc1, mat_one, one_apply]
+  rw [hcm, hc1, mat_one, Matrix.one_apply]
 
 theorem perfectCore_u5LnP (hf : 2 ≤ f) :
     perfectCore (u5LnP h) = (Ssub h ⊔ N₁sub h).map (hypProj h 2 1) := by

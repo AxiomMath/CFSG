@@ -38,7 +38,7 @@ theorem hom_eq_of_mk_eq (hG : commutator G = ⊤) (f₁ f₂ : G →* K)
               rw [map_mul, map_mul]; group
           _ = (f₁ a)⁻¹ * f₂ a * ((f₁ b)⁻¹ * f₂ b) := by
               rw [hza]; group }
-  have hle : commutator G ≤ δ.ker := Abelianization.commutator_subset_ker δ
+  have hle : commutator G ≤ δ.ker := Group.Abelianization.commutator_le_ker δ
   rw [hG] at hle
   ext g
   have h1 : δ g = 1 := hle (Subgroup.mem_top g)
@@ -145,7 +145,7 @@ theorem map_slConjugation (σ : F ≃+* F) (M : GL (Fin n) F) (B : SpecialLinear
   apply Subtype.ext
   rw [SpecialLinearGroup.map_apply_coe, slConjugation_matrix, slConjugation_matrix,
     SpecialLinearGroup.map_apply_coe, ← map_inv, QuasiHigh3.coe_GLmap, QuasiHigh3.coe_GLmap,
-    RingHom.mapMatrix_apply, RingHom.mapMatrix_apply, Matrix.map_mul, Matrix.map_mul]
+    Matrix.map_mul, Matrix.map_mul]
   rfl
 
 theorem map_eq_of_mem_slSub (σ : F ≃+* F) {B : SpecialLinearGroup (Fin n) F}
@@ -153,7 +153,7 @@ theorem map_eq_of_mem_slSub (σ : F ≃+* F) {B : SpecialLinearGroup (Fin n) F}
     SpecialLinearGroup.map σ.toRingHom B = B := by
   apply Subtype.ext
   ext i j
-  rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   exact (mem_slSub.1 hB) i j
 
 variable {K : Type} [Group K] [Finite K]

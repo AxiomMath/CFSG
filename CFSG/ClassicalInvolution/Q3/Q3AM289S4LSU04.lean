@@ -80,8 +80,7 @@ theorem s4Frame_su4 (ψ : Su F9 3 1 4 →* X) (hs : Function.Surjective ψ)
       intro w
       rintro _ ⟨g, hg, rfl⟩
       have hg' := Subgroup.mem_centralizer_singleton_iff.mp hg
-      refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-      rw [← map_mul, ← map_mul, hg']
+      exact Subgroup.mem_centralizer_singleton_iff.mpr (hg'.map ψ)
     rw [eq_top_iff]
     calc (⊤ : Subgroup X) = (⊤ : Subgroup (Su F9 3 1 4)).map ψ :=
           (Subgroup.map_top_of_surjective ψ hs).symm

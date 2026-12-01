@@ -140,7 +140,7 @@ theorem mem_A₂sub_iff {g : hypSU h 2 1} : g ∈ A₂sub h ↔ IsFlagUni ιe₁
     refine ⟨fun c b hc hb => ?_, d4, d1⟩
     rcases c with i | k | j <;> rcases b with i' | k' | j' <;> (try fin_cases i) <;>
       (try fin_cases i') <;> (try fin_cases k) <;> (try fin_cases k') <;> (try fin_cases j) <;>
-      (try fin_cases j') <;> simp_all [one_apply]
+      (try fin_cases j') <;> simp_all
   · rintro ⟨h1, h2, h3⟩
     have hlow : ∀ a b : HypIndex 2 1, fullPos b < fullPos a → mat g a b = 0 := by
       intro a b hab
@@ -174,13 +174,13 @@ theorem mat_eq_of_mem_ZPsub {z : hypSU h 2 1} (hz : z ∈ ZPsub h) :
   ext a b
   rcases a with i | k | j <;> rcases b with i' | k' | j' <;> (try fin_cases i) <;>
     (try fin_cases i') <;> (try fin_cases k) <;> (try fin_cases k') <;> (try fin_cases j) <;>
-    (try fin_cases j') <;> simp_all [one_apply]
+    (try fin_cases j') <;> simp_all
 
 theorem map_one_add_single (σ : K ≃+* K) {c : K} (hc : σ c = c) :
     (1 + Matrix.single ιe₁ ιf₁ c : Matrix (HypIndex 2 1) (HypIndex 2 1) K).map σ =
       1 + Matrix.single ιe₁ ιf₁ c := by
   ext a b
-  simp only [Matrix.map_apply, Matrix.add_apply, one_apply, Matrix.single_apply]
+  simp only [Matrix.map_apply, Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
   split_ifs <;> simp [hc]
 
 theorem lmat_col_e₁ {x : Gam h} (hz : act h x (z₁SU h) ∈ ZPsub h) (a : HypIndex 2 1)
@@ -266,7 +266,7 @@ theorem patSub_sI₂_le_N₂sub : patSub h sI₂ isPattern_sI₂ ≤ N₂sub h :
   obtain ⟨⟨d1, d2, d3, d4, d5⟩, ⟨l1, l2, l3, l4, l5, l6, l7, l8, l9, l10⟩⟩ := U_entries hgU
   refine mem_N₂sub.2 ⟨fun a => ?_, fun a => ?_⟩ <;>
     rcases a with i | k | j <;> (try fin_cases i) <;> (try fin_cases k) <;> (try fin_cases j) <;>
-    simp_all [one_apply]
+    simp_all [Matrix.one_apply]
 
 theorem patSub_sI₆_le_N₂sub : patSub h sI₆ isPattern_sI₆ ≤ N₂sub h := by
   intro g hg
@@ -274,7 +274,7 @@ theorem patSub_sI₆_le_N₂sub : patSub h sI₆ isPattern_sI₆ ≤ N₂sub h :
   obtain ⟨⟨d1, d2, d3, d4, d5⟩, ⟨l1, l2, l3, l4, l5, l6, l7, l8, l9, l10⟩⟩ := U_entries hgU
   refine mem_N₂sub.2 ⟨fun a => ?_, fun a => ?_⟩ <;>
     rcases a with i | k | j <;> (try fin_cases i) <;> (try fin_cases k) <;> (try fin_cases j) <;>
-    simp_all [one_apply]
+    simp_all [Matrix.one_apply]
 
 theorem N₂sub_comm_ZPsub {n z : hypSU h 2 1} (hn : n ∈ N₂sub h) (hz : z ∈ ZPsub h) :
     n * z = z * n := by
@@ -329,7 +329,7 @@ theorem map_one_add_single' (σ : K ≃+* K) (c : K) :
     (1 + Matrix.single ιe₁ ιf₁ c : Matrix (HypIndex 2 1) (HypIndex 2 1) K).map σ =
       1 + Matrix.single ιe₁ ιf₁ (σ c) := by
   ext a b
-  simp only [Matrix.map_apply, Matrix.add_apply, one_apply, Matrix.single_apply]
+  simp only [Matrix.map_apply, Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
   split_ifs <;> simp
 
 theorem act_ZPsub_entry {x : Gam h} {z : hypSU h 2 1} (hz : z ∈ ZPsub h)

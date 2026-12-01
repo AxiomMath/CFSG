@@ -51,7 +51,7 @@ theorem le_or_eq_top_of_normal [Group.IsPerfect L] {Y : Subgroup L} [Y.Normal]
       rw [QuotientGroup.eq]
       have e : (n⁻¹ * g)⁻¹ * g = g⁻¹ * n * g⁻¹⁻¹ := by group
       rw [e]
-      exact Normal.conj_mem inferInstance n hn g⁻¹
+      exact Normal.conj_mem n hn g⁻¹
     have := hYs
     exact Group.isSolvable_of_surjective hsurj
 

@@ -55,7 +55,6 @@ private theorem r4f_pow_three_le_card_inf {G : Type} [Group G] [Finite G]
     {Bs J : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {Λ : Type} [Fintype Λ]
     [DecidableEq Λ] {ι : Additive ↥Bs ≃+ V} {X : Matrix (Option Λ) (Option Λ) ℤ}
     {φ' : Option Λ → MulAut ↥Bs} {h' : Option Λ → V} {α' : Option Λ → Module.Dual (ZMod 3) V}
-    [Fact (Nat.Prime 3)]
     (hD : GGExtDatum ι X φ' h' α') (hcard : Fintype.card Λ = 4) {b : Λ}
     (hNJ : Bs ≤ Subgroup.normalizer (J : Set G))
     (hJ : ∀ j : Λ, j ≠ b → φ' (some j) ∈ ggAutomizer J Bs) :
@@ -201,7 +200,7 @@ private theorem r4f_mem_center_of_mem_center_quotient {Q : Type} [Group Q]
   exact hgz
 
 private theorem r4f_OmegaOneCenter_eq_bot {G : Type} [Group G] [Finite G]
-    {J : Subgroup G} [Fact (Nat.Prime 3)]
+    {J : Subgroup G}
     (hJ : 3 ∣ Nat.card ↥J) (hqs : CFSG.Assembly.IsQuasisimple J)
     (hZ2 : ∀ g ∈ Subgroup.center ↥J, ∃ k : ℕ, orderOf g = 2 ^ k) :
     ggOmegaOneCenter 3 J = ⊥ := by

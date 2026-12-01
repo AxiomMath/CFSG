@@ -295,7 +295,7 @@ theorem overgroup_l3bUT (h : UnitaryFieldData 2 (3 * n) K)
     rw [coe_suField, coe_glAut]
     have e1 : ((SpecialLinearGroup.map σ.toRingHom (suToSL h g) : SpecialLinearGroup (Fin 3) K) :
         Matrix (Fin 3) (Fin 3) K) = ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).map σ := by
-      rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, coe_suToSL]
+      rw [SpecialLinearGroup.map_apply_coe, coe_suToSL]
       rfl
     rw [← e1, hζ, coe_suToSL]
     show ζ • ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =

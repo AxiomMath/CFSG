@@ -163,7 +163,7 @@ theorem climb0_ne {PAR LAB F : ℕ → ℕ} {f k : ℕ} (x : ℕ) (hk : k ≠ 0)
     strictN (tb F (Nat.add 52 (Nat.xor (LAB k) 1)) x) fun y => climb0 PAR LAB F f p y) x
     (Nat.beq k 0) = _
   rw [nRec_eq, ite_eq_right (by rw [Nat.beq_eq]; exact hk), sN_eq, sN_eq]
-  all_goals rfl
+  rfl
 
 theorem pos_spec {x : ℕ} (h : posK G POS0 PTS0 PAR0 LAB0 x = true) :
     (POS0 x < 31671 ∧ PTS0 (POS0 x) = x) ∧ rootK PAR0 20 x = true ∧
@@ -281,7 +281,7 @@ theorem cnt5_card (v a b c e : ℕ) :
   unfold cnt5K
   rw [card_step _ _ h4, card_step _ _ h3, card_step _ _ h2, card_step _ _ h1,
     Finset.card_singleton]
-  all_goals rfl
+  rfl
 
 theorem exists_four {Q : Subgroup CFSG.Sporadic.Fi23.J} {k : ℕ} (S : Finset ℕ) (hS : 4 ≤ S.card)
     (h : ∀ s ∈ S, ∃ y ∈ Q, idx 31671 y k = s) :

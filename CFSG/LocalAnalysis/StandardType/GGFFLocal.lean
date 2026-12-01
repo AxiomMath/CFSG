@@ -48,7 +48,7 @@ theorem mem_nor_of_conj_mem [Finite G] {B : Subgroup G} {n : G}
   obtain ⟨y, hy, hyx⟩ := hx
   have : y = x := by
     have := hyx
-    simp only [MulEquiv.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass, MulAut.conj_apply] at this
+    simp only [MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_ofClass, MulAut.conj_apply] at this
     exact mul_left_cancel (mul_right_cancel this)
   exact this ▸ hy
 
@@ -87,7 +87,7 @@ theorem mem_conjBy {g x : G} {H : Subgroup G} : x ∈ conjBy g H ↔ g⁻¹ * x 
     rwa [e]
   · intro hx
     refine ⟨_, hx, ?_⟩
-    simp only [MulEquiv.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass, MulAut.conj_apply]
+    simp only [MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_ofClass, MulAut.conj_apply]
     group
 
 theorem card_le_three_of_cyclic {P : Subgroup G} [IsCyclic P]
@@ -434,6 +434,7 @@ theorem fusion (h : SettingCore b K z) {g β : G} (hβ : β ∈ Bt b z) (hg : g 
   have hEab : CFSG.Assembly.IsElemAbelian 3 E := h.isElemAbelian_Bt.map _
   have hbE : b ∈ E := mem_conjBy.mpr (by rw [inv_inv, hg]; exact hβ)
   have hEC : E ≤ Cen b := fun x hx => Subgroup.mem_centralizer_singleton_iff.mpr (by
+    rw [commute_iff_eq]
     simpa using congrArg Subtype.val (hEab.1.is_comm.comm ⟨x, hx⟩ ⟨b, hbE⟩))
   have hcard : Nat.card E = 81 := by
     rw [Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective, h.card_Bt]

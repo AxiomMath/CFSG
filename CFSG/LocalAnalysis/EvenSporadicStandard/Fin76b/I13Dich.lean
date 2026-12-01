@@ -45,7 +45,7 @@ theorem dichotomy_S5 (H : Subgroup (Perm (Fin 5) × Perm (Fin 5)))
     simpa [Prod.mk_mul_mk, Prod.inv_mk] using this
   have hnormA : ∀ g ∈ A, ∀ a : Perm (Fin 5), a * g * a⁻¹ ∈ A := by
     intro g hg a
-    exact Subgroup.Normal.conj_mem (inferInstance : (alternatingGroup (Fin 5)).Normal) g hg a
+    exact (inferInstance : (alternatingGroup (Fin 5)).Normal).conj_mem g hg a
   have hnormal : ((N ⊓ A).subgroupOf A).Normal := by
     refine ⟨fun k hk g => ?_⟩
     rw [mem_subgroupOf] at hk ⊢

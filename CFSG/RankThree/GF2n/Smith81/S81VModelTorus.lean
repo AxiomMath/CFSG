@@ -38,7 +38,7 @@ theorem dmat_conj_single (c : F) :
   rw [hc]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_three, dmat, Matrix.diagonal_apply, Matrix.single_apply]
+    simp [Matrix.mul_apply, dmat, Matrix.diagonal_apply, Matrix.single_apply]
 
 variable (hσ : ∀ c, σ (σ c) = c) (hf : Frame σ a b) (e₀ : K ≃+* Fσ σ)
 

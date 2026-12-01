@@ -90,7 +90,7 @@ theorem isImprimitiveOnV_or_injective [FiniteDimensional K W] (G₀ : Subgroup (
         have h1 := hw _ (he_one m)
         refine ⟨w, ?_⟩
         simp only [Subalgebra.coe_sub, Subalgebra.coe_one, LinearMap.sub_apply,
-          Module.End.one_apply, sub_eq_zero] at h1
+          one_apply_eq_self, sub_eq_zero] at h1
         exact h1.symm
     have hA0 : ∀ m, A m ≠ ⊥ := by
       intro m h
@@ -111,7 +111,7 @@ theorem isImprimitiveOnV_or_injective [FiniteDimensional K W] (G₀ : Subgroup (
       have h0 : ((e i : E) : Module.End K W) x = 0 := hker hx2
       have h1 := (hA i x).mp hx1 _ (he_one i)
       simp only [Subalgebra.coe_sub, Subalgebra.coe_one, LinearMap.sub_apply,
-        Module.End.one_apply, h0, sub_zero] at h1
+        one_apply_eq_self, h0, sub_zero] at h1
       exact h1
     have hsup : (⨆ m, A m) = ⊤ := by
       refine eq_top_iff.mpr fun x _ => ?_
@@ -307,7 +307,7 @@ theorem false_of_abelian_odd_normal (hdim : 2 < Module.finrank K W)
         conv_lhs => rw [← hdy]
         exact d.symm_apply_apply y
       have hcy : c' y = c y := by
-        rw [hc', LinearEquiv.mul_apply, LinearEquiv.mul_apply, hdy']
+        rw [hc', mul_apply_eq_comp, mul_apply_eq_comp, hdy']
         exact hdw
       have hθy : ((c : Module.End K W) - c') y = ((c : Module.End K W) - c') 0 := by
         simp [hcy]

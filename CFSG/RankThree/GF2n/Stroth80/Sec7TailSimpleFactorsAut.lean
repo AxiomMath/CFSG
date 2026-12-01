@@ -278,11 +278,13 @@ theorem solvable_pi_of_fintype {ι : Type} [Fintype ι] {G : ι → Type} [∀ i
   intro x hx
   rw [Subgroup.mem_bot]
   funext i
-  have h1 : x i ∈ derivedSeries (G i) ((Finset.univ : Finset ι).sup n) :=
-    map_derivedSeries_le_derivedSeries (Pi.evalMonoidHom G i) ((Finset.univ : Finset ι).sup n)
+  have h1 : x i ∈ Subgroup.derivedSeries (G i) ((Finset.univ : Finset ι).sup n) :=
+    Subgroup.map_derivedSeries_le_derivedSeries (Pi.evalMonoidHom G i)
+      ((Finset.univ : Finset ι).sup n)
       (Subgroup.mem_map.mpr ⟨x, hx, rfl⟩)
-  have h2 : derivedSeries (G i) ((Finset.univ : Finset ι).sup n) ≤ derivedSeries (G i) (n i) :=
-    derivedSeries_antitone (G i) (Finset.le_sup (f := n) (Finset.mem_univ i))
+  have h2 : Subgroup.derivedSeries (G i) ((Finset.univ : Finset ι).sup n) ≤
+      Subgroup.derivedSeries (G i) (n i) :=
+    Subgroup.derivedSeries_antitone (G i) (Finset.le_sup (f := n) (Finset.mem_univ i))
   rw [hn i] at h2
   exact Subgroup.mem_bot.mp (h2 h1)
 
@@ -414,7 +416,7 @@ theorem eq_bot_of_normalTwoComplement {Y : Type} [Group Y] [Finite Y] (Gs : Subg
     exact hOodd
   have hconjX : ∀ g : ↥Gs, conjSubgroup g M ≤ X := by
     intro g y hy
-    have h1 := Subgroup.Normal.conj_mem ‹X.Normal› _ (hMX (mem_conjSubgroup.mp hy)) g
+    have h1 := Subgroup.Normal.conj_mem (H := X) _ (hMX (mem_conjSubgroup.mp hy)) g
     rwa [show g * (g⁻¹ * y * g) * g⁻¹ = y by group] at h1
   have hconj : ∀ g : ↥Gs, conjSubgroup g M ≤ M := by
     intro g y hy
@@ -711,12 +713,12 @@ theorem simpleFactors_of_beta
     ⟨?_, fun i => hleS i.1, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_⟩
   ·
     intro y g hg
-    exact Subgroup.Normal.conj_mem ‹Gs.Normal› g hg y
+    exact Subgroup.Normal.conj_mem (H := Gs) g hg y
   ·
     intro i g hg x hx
     obtain ⟨x', hx', rfl⟩ := Subgroup.mem_map.mp hx
     refine Subgroup.mem_map.mpr ⟨⟨g, hg⟩ * x' * (⟨g, hg⟩ : ↥Gs)⁻¹,
-      Subgroup.Normal.conj_mem (hXn i.1) x' hx' ⟨g, hg⟩, ?_⟩
+      Subgroup.Normal.conj_mem (H := X i.1) x' hx' ⟨g, hg⟩, ?_⟩
     simp
   ·
     intro i j hij x hx y hy

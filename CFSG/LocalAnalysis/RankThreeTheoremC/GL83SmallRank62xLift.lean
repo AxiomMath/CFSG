@@ -102,7 +102,7 @@ private theorem lift62x_pow_index_eq_one {K : Type} [Group K] [Finite K] (hK : c
     rw [mul_assoc, ← h, inv_mul_cancel_left]
   have h1 := MonoidHom.transfer_eq_pow (MonoidHom.id Q) z key
   have h2 : MonoidHom.transfer (MonoidHom.id Q) z = 1 := by
-    have hker := Abelianization.commutator_subset_ker (MonoidHom.transfer (MonoidHom.id Q))
+    have hker := Group.Abelianization.commutator_le_ker (MonoidHom.transfer (MonoidHom.id Q))
     rw [hK] at hker
     exact MonoidHom.mem_ker.mp (hker (Subgroup.mem_top z))
   rw [h2] at h1

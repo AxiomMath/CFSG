@@ -25,8 +25,8 @@ theorem tvMat_symp (v : Fin 2 ⊕ Fin 2 → F) (c : F) :
   ext i j
   rcases i with i | i <;> rcases j with j | j <;> fin_cases i <;> fin_cases j <;>
     simp [tvMat, gram, Matrix.mul_apply, Matrix.vecMulVec, Matrix.vecMul, dotProduct,
-      Fintype.sum_sum_type, Matrix.fromBlocks, Matrix.transpose_apply, Matrix.one_apply,
-      Matrix.sub_apply, Fin.sum_univ_two]
+      Fintype.sum_sum_type, Matrix.fromBlocks, Matrix.one_apply,
+      Matrix.sub_apply, Fin.sum_univ_two, Function.swap_def]
   all_goals ring
 
 @[expose] noncomputable def tv (v : Fin 2 ⊕ Fin 2 → F) (c : F) : StatedSp 2 F :=
@@ -248,7 +248,7 @@ theorem insig_e0 [Finite F] (h2 : (2 : F) ≠ 0) : InSig (Mprime h2) (vec !![1, 
   convert h using 2
   ext i j
   fin_cases i <;> fin_cases j <;> simp
-  all_goals norm_num
+  norm_num
 
 
 theorem insig_e1 [Finite F] (h2 : (2 : F) ≠ 0) : InSig (Mprime h2) (vec !![0, 1; 0, 0]) := by
@@ -257,7 +257,7 @@ theorem insig_e1 [Finite F] (h2 : (2 : F) ≠ 0) : InSig (Mprime h2) (vec !![0, 
   convert h using 2
   ext i j
   fin_cases i <;> fin_cases j <;> simp
-  all_goals norm_num
+  norm_num
 
 theorem insig_f0 [Finite F] (h2 : (2 : F) ≠ 0) : InSig (Mprime h2) (vec !![0, 0; 1, 0]) := by
   have h := insig_add h2 (u := !![-1, 0; -1, -1]) (v := !![1, 0; 2, 1])
@@ -265,7 +265,7 @@ theorem insig_f0 [Finite F] (h2 : (2 : F) ≠ 0) : InSig (Mprime h2) (vec !![0, 
   convert h using 2
   ext i j
   fin_cases i <;> fin_cases j <;> simp
-  all_goals norm_num
+  norm_num
 
 theorem insig_f1 [Finite F] (h2 : (2 : F) ≠ 0) : InSig (Mprime h2) (vec !![0, 0; 0, 1]) := by
   have h := insig_add h2 (u := !![0, -1; -1, -1]) (v := !![0, 1; 1, 2])
@@ -273,7 +273,7 @@ theorem insig_f1 [Finite F] (h2 : (2 : F) ≠ 0) : InSig (Mprime h2) (vec !![0, 
   convert h using 2
   ext i j
   fin_cases i <;> fin_cases j <;> simp
-  all_goals norm_num
+  norm_num
 
 theorem insig_I [Finite F] (h2 : (2 : F) ≠ 0) : InSig (Mprime h2) (vec !![1, 0; 0, 1]) :=
   insig_of_det h2 (by simp [Matrix.det_fin_two_of])

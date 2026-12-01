@@ -67,14 +67,14 @@ theorem le_scalar_of_solvable {G : Subgroup GL33} (hsol : Group.IsSolvable G)
       ∀ x ∈ N, ∃ c : ZMod 3, (x : Matrix (Fin 3) (Fin 3) (ZMod 3)) = Matrix.scalar (Fin 3) c) :
     ∀ x ∈ G, x = 1 ∨ x = -1 := by
   obtain ⟨m, hm⟩ := (Group.isSolvable_def G).1 hsol
-  have hstep : ∀ k, (∀ x ∈ (derivedSeries G (k + 1)).map G.subtype, x = 1 ∨ x = -1) →
-      ∀ x ∈ (derivedSeries G k).map G.subtype, x = 1 ∨ x = -1 := by
+  have hstep : ∀ k, (∀ x ∈ (Subgroup.derivedSeries G (k + 1)).map G.subtype, x = 1 ∨ x = -1) →
+      ∀ x ∈ (Subgroup.derivedSeries G k).map G.subtype, x = 1 ∨ x = -1 := by
     intro k hk
-    have hcomm : ∀ a ∈ (derivedSeries G k).map G.subtype,
-        ∀ b ∈ (derivedSeries G k).map G.subtype, a * b = b * a := by
+    have hcomm : ∀ a ∈ (Subgroup.derivedSeries G k).map G.subtype,
+        ∀ b ∈ (Subgroup.derivedSeries G k).map G.subtype, a * b = b * a := by
       intro a ha b hb
-      have hmem : a * b * a⁻¹ * b⁻¹ ∈ (derivedSeries G (k + 1)).map G.subtype := by
-        rw [derivedSeries_succ, Subgroup.map_commutator]
+      have hmem : a * b * a⁻¹ * b⁻¹ ∈ (Subgroup.derivedSeries G (k + 1)).map G.subtype := by
+        rw [Subgroup.derivedSeries_succ, Subgroup.map_commutator]
         exact Subgroup.commutator_mem_commutator ha hb
       rcases hk _ hmem with h | h
       · calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
@@ -83,15 +83,15 @@ theorem le_scalar_of_solvable {G : Subgroup GL33} (hsol : Group.IsSolvable G)
         have h1 := det_commutator a b
         rw [h, det_neg_one_GL] at h1
         exact absurd h1 (by decide)
-    have hnorm : ∀ g ∈ G, ∀ x ∈ (derivedSeries G k).map G.subtype,
-        g * x * g⁻¹ ∈ (derivedSeries G k).map G.subtype := by
+    have hnorm : ∀ g ∈ G, ∀ x ∈ (Subgroup.derivedSeries G k).map G.subtype,
+        g * x * g⁻¹ ∈ (Subgroup.derivedSeries G k).map G.subtype := by
       intro g hg x hx
       obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.1 hx
-      exact Subgroup.mem_map.2 ⟨_, (derivedSeries_normal G k).conj_mem y hy ⟨g, hg⟩, by simp⟩
+      exact Subgroup.mem_map.2 ⟨_, (Subgroup.derivedSeries_normal G k).conj_mem y hy ⟨g, hg⟩, by simp⟩
     intro x hx
     obtain ⟨c, hc⟩ := hab _ (Subgroup.map_subtype_le _) hnorm hcomm x hx
     exact eq_one_or_neg_one_of_scalar hc
-  have hD : ∀ j, ∀ x ∈ (derivedSeries G (m - j)).map G.subtype, x = 1 ∨ x = -1 := by
+  have hD : ∀ j, ∀ x ∈ (Subgroup.derivedSeries G (m - j)).map G.subtype, x = 1 ∨ x = -1 := by
     intro j
     induction j with
     | zero =>
@@ -108,7 +108,7 @@ theorem le_scalar_of_solvable {G : Subgroup GL33} (hsol : Group.IsSolvable G)
         exact ih
   intro x hx
   have h0 := hD m x
-  rw [Nat.sub_self, derivedSeries_zero] at h0
+  rw [Nat.sub_self, Subgroup.derivedSeries_zero] at h0
   exact h0 (Subgroup.mem_map.2 ⟨⟨x, hx⟩, Subgroup.mem_top _, rfl⟩)
 
 theorem isSolvable_of_not_dvd {G : Subgroup GL33} (h13 : ¬ 13 ∣ Nat.card G) :

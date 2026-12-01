@@ -89,10 +89,10 @@ theorem mem_Cgen_of_fix_of_apply_eq {σ c : SpaceB ≃ₗ[ℚ] SpaceB} (hσ : σ
   have hc' : c⁻¹ ∈ Cgen := Cgen.inv_mem hc
   have hJ : c⁻¹ * σ ∈ Jstar := by
     refine mem_Jstar_of_fix_of_fix (Gmat.mul_mem (Cgen_le_Gmat hc') hσ) ?_ ?_
-    · rw [LinearEquiv.mul_apply, h₁]
+    · rw [mul_apply_eq_comp, h₁]
       exact fix_aStar_of_mem_Cgen hc'
-    · rw [LinearEquiv.mul_apply, h₂]
-      exact (LinearEquiv.mul_apply c⁻¹ c aStarMinus).symm.trans (by rw [inv_mul_cancel]; rfl)
+    · rw [mul_apply_eq_comp, h₂]
+      exact (mul_apply_eq_comp c⁻¹ c aStarMinus).symm.trans (by rw [inv_mul_cancel]; rfl)
   have e : σ = c * (c⁻¹ * σ) := by group
   rw [e]
   exact Cgen.mul_mem hc (Jstar_le_Cgen hJ)

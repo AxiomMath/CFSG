@@ -23,7 +23,7 @@ variable {K : Type} [Field K]
 
 theorem yMat₂_mul_yMat₂ (X X' : Matrix (Fin 2) (Fin 2) K) : yMat₂ X * yMat₂ X' = 0 := by
   ext ib jb
-  simp only [mul_apply, yMat₂, of_apply, Matrix.zero_apply]
+  simp only [Matrix.mul_apply, yMat₂, Matrix.of_apply, Matrix.zero_apply]
   refine Finset.sum_eq_zero fun kc _ => ?_
   by_cases h : kc.2 = 1
   · have : ¬ (kc.2 = 0 ∧ jb.2 = 1) := fun h' => by rw [h] at h'; exact absurd h'.1 (by decide)
@@ -37,7 +37,7 @@ theorem yMat₂_zero : yMat₂ (0 : Matrix (Fin 2) (Fin 2) K) = 0 := by
 
 theorem yMat₂_add (X X' : Matrix (Fin 2) (Fin 2) K) : yMat₂ (X + X') = yMat₂ X + yMat₂ X' := by
   ext ib jb
-  simp only [yMat₂, of_apply, Matrix.add_apply]
+  simp only [yMat₂, Matrix.of_apply, Matrix.add_apply]
   split_ifs <;> simp
 
 theorem one_add_yMat₂_mul (X X' : Matrix (Fin 2) (Fin 2) K) :
@@ -69,11 +69,12 @@ theorem bdMat_mul_yMat₂ (A B B' X : Matrix (Fin 2) (Fin 2) K) (hB' : B' * B = 
   set X' := A * X * B' with hX'
   have key : A * X = X' * B := by rw [hX', mul_assoc (A * X), hB', mul_one]
   ext ⟨i, b⟩ ⟨j, b'⟩
-  simp only [mul_apply, Fintype.sum_prod_type, bdMat, blockDiagonal_apply, yMat₂, of_apply]
+  simp only [Matrix.mul_apply, Fintype.sum_prod_type, bdMat, blockDiagonal_apply,
+    yMat₂, Matrix.of_apply]
   by_cases h : b = 0 ∧ b' = 1
   · obtain ⟨rfl, rfl⟩ := h
     have := congrFun (congrFun key i) j
-    simp only [mul_apply] at this
+    simp only [Matrix.mul_apply] at this
     simpa [ite_mul, mul_ite, Finset.sum_ite_eq, Finset.sum_ite_eq'] using this
   · have h1 : ∀ k c, (if b = c then (![A, B] b) i k else 0) *
         (if c = 0 ∧ b' = 1 then X k j else 0) = 0 := by
@@ -241,7 +242,7 @@ theorem two_le_localRank_PSL_four [Finite K] {p : ℕ} (hp : p.Prime)
         (1 + yMat₂ (1 : Matrix (Fin 2) (Fin 2) K) : Matrix I4 I4 K) ((0, 0) : I4) ((0, 1) : I4) := by
       rw [hc]
       rfl
-    simp [yMat₂, scalar_apply, Matrix.one_apply] at h2
+    simp [yMat₂, Matrix.scalar_apply, Matrix.one_apply] at h2
   have hEP : ψ.range ≤ Subgroup.normalizer ((uHom₂ K).range : Set (SpecialLinearGroup I4 K)) := by
     refine le_normalizer_of_conj_mem ?_
     rintro _ ⟨⟨a, b⟩, rfl⟩ _ ⟨X, rfl⟩

@@ -39,20 +39,20 @@ theorem secEnd_mk (g : G) (u : U) :
     refine LinearMap.ext fun x => ?_
     induction x using Submodule.Quotient.induction_on with
     | H u =>
-      rw [secEnd_mk, Module.End.one_apply]
+      rw [secEnd_mk, one_apply_eq_self]
       congr 1
       apply Subtype.ext
       show (ρ 1) (u : W) = u
-      rw [map_one, Module.End.one_apply]
+      rw [map_one, one_apply_eq_self]
   map_mul' g h := by
     refine LinearMap.ext fun x => ?_
     induction x using Submodule.Quotient.induction_on with
     | H u =>
-      rw [Module.End.mul_apply, secEnd_mk, secEnd_mk, secEnd_mk]
+      rw [mul_apply_eq_comp, secEnd_mk, secEnd_mk, secEnd_mk]
       congr 1
       apply Subtype.ext
       show (ρ (g * h)) (u : W) = (ρ g) ((ρ h) u)
-      rw [map_mul, Module.End.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
 
 theorem secRep_apply_mk (g : G) (u : U) :
     secRep ρ hU' hU g (Submodule.Quotient.mk u) = Submodule.Quotient.mk ⟨ρ g u, hU g u u.2⟩ :=
@@ -63,13 +63,13 @@ theorem secRep_eq_one_iff (g : G) : secRep ρ hU' hU g = 1 ↔ g ∈ secKer ρ U
   constructor
   · intro h u hu
     have h1 := LinearMap.congr_fun h (Submodule.Quotient.mk ⟨u, hu⟩)
-    rw [secRep_apply_mk, Module.End.one_apply, Submodule.Quotient.eq] at h1
+    rw [secRep_apply_mk, one_apply_eq_self, Submodule.Quotient.eq] at h1
     exact h1
   · intro h
     refine LinearMap.ext fun x => ?_
     induction x using Submodule.Quotient.induction_on with
     | H u =>
-      rw [secRep_apply_mk, Module.End.one_apply, Submodule.Quotient.eq]
+      rw [secRep_apply_mk, one_apply_eq_self, Submodule.Quotient.eq]
       exact h u u.2
 
 theorem secRep_injective [IsSimpleGroup G] (hnt : ¬ TrivialOn ρ U' U) :

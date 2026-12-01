@@ -65,7 +65,9 @@ theorem trialityWeyl_pow_smul_d4Lat (e : ℕ) (β : Fin Tag.D4.rank → ℤ) :
     (coxeterSystem Tag.E6).wordProd d4TrialityWord ^ e • d4Lat β =
       d4Lat (permLattice (d4RhoPerm ^ e) β) := by
   induction e generalizing β with
-  | zero => rfl
+  | zero =>
+    rw [pow_zero, one_smul, pow_zero]
+    congr 1
   | succ e ih =>
     rw [pow_succ', mul_smul, ih, trialityWeyl_smul_d4Lat]
     rfl

@@ -483,7 +483,8 @@ theorem card_sig (hP : Nat.card ↥P1408 = 177408000) :
   have hs := (sig_facts hP).1
   have a := card_cntR hP (H := rK ⊓ centralizer ({elC (nm 60)} : Set (Equiv.Perm (Fin 1408))))
     (F := fun r => commC (cdOf RR r) (nm 60)) (Q := fun x => x * elC (nm 60) = elC (nm 60) * x)
-    (fun x => by rw [mem_inf, mem_centralizer_singleton_iff]) (fun r hr => commQ hP hs hr)
+    (fun x => by rw [mem_inf, mem_centralizer_singleton_iff, commute_iff_eq])
+    (fun r hr => commQ hP hs hr)
   have b := card_cntR hP
     (H := dK ⊓ rK ⊓ centralizer ({elC (nm 60)} : Set (Equiv.Perm (Fin 1408))))
     (F := fun r => bAnd(inD r, commC (cdOf RR r) (nm 60)))

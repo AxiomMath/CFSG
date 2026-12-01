@@ -31,10 +31,11 @@ private theorem dsub_anti (H : Subgroup G) : Antitone (dsub H) :=
 private theorem dsub_le_self (H : Subgroup G) (n : ℕ) : dsub H n ≤ H := dsub_anti H (Nat.zero_le n)
 
 private theorem map_subtype_derivedSeries (H : Subgroup G) (n : ℕ) :
-    (derivedSeries ↥H n).map H.subtype = dsub H n := by
+    (Subgroup.derivedSeries ↥H n).map H.subtype = dsub H n := by
   induction n with
-  | zero => rw [derivedSeries_zero, dsub, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  | succ n ih => rw [derivedSeries_succ, dsub, Subgroup.map_commutator, ih]
+  | zero => rw [Subgroup.derivedSeries_zero, dsub, ← MonoidHom.range_eq_map,
+      Subgroup.range_subtype]
+  | succ n ih => rw [Subgroup.derivedSeries_succ, dsub, Subgroup.map_commutator, ih]
 
 private theorem dsub_iSup {ι : Type*} (A : ι → Subgroup G)
     (hc : ∀ i j, i ≠ j → ∀ a ∈ A i, ∀ b ∈ A j, Commute a b) (n : ℕ) :
@@ -63,7 +64,8 @@ private theorem isSolvable_quotient_of_orbit_family {ι : Type*} [Finite ι] (A 
   choose k hk using hk
   cases nonempty_fintype ι
   refine ⟨⟨Finset.univ.sup k + 1, ?_⟩⟩
-  rw [← map_derivedSeries_eq (QuotientGroup.mk'_surjective (N.subgroupOf (⨆ i, A i))),
+  rw [← Subgroup.map_derivedSeries_eq
+      (QuotientGroup.mk'_surjective (N.subgroupOf (⨆ i, A i))),
     Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk', Subgroup.subgroupOf,
     ← Subgroup.map_le_iff_le_comap, map_subtype_derivedSeries, dsub_iSup A hc]
   refine iSup_le fun i => ?_

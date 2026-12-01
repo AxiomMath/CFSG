@@ -58,7 +58,8 @@ theorem AhatModel.autOf_eq_iff {c : X} (hc : c ∈ normalizer (A : Set X)) (k : 
 
 theorem AhatModel.mem_fixSub_iff {c : X} (hc : c ∈ normalizer (A : Set X)) (k : M.K) :
     k ∈ AhatData.fixSub (M.autOf c hc) ↔ M.emb hA k ∈ centralizer ({c} : Set X) := by
-  rw [AhatData.mem_fixSub, M.autOf_eq_iff hA hc, Subgroup.mem_centralizer_singleton_iff]
+  rw [AhatData.mem_fixSub, M.autOf_eq_iff hA hc, Subgroup.mem_centralizer_singleton_iff,
+    commute_iff_eq]
 
 theorem AhatModel.perm_emb (hn : 8 ≤ n) (k : M.K) :
     M.perm (M.emb hA k) (Subgroup.le_normalizer (M.emb_mem hA k)) = M.C.ρ k := by

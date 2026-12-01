@@ -101,7 +101,7 @@ theorem exists_solid_of_forall_fixed (hK : Nat.card K = 2) (hV : finrank K V = 8
     rw [hU, Submodule.map_span_le]
     rintro _ ⟨k, rfl⟩
     change φ ((φ ^ (k : ℕ)) v) ∈ U
-    rw [← LinearEquiv.mul_apply, ← pow_succ']
+    rw [← mul_apply_eq_comp, ← pow_succ']
     have hk := k.isLt
     rcases Nat.lt_or_ge ((k : ℕ) + 1) 4 with hk' | hk'
     · exact hmem _ hk'
@@ -109,7 +109,7 @@ theorem exists_solid_of_forall_fixed (hK : Nat.card K = 2) (hV : finrank K V = 8
       exact pow_four_apply_mem_span hφ5 hC v
   have hφU : ∀ x ∈ U, φ x ∈ U := fun x hx => hle (Submodule.mem_map_of_mem hx)
   have e : (φ ^ 3) ((φ ^ 2) v) = v := by
-    rw [← LinearEquiv.mul_apply, ← pow_add, show 3 + 2 = 5 from rfl, hφ5]
+    rw [← mul_apply_eq_comp, ← pow_add, show 3 + 2 = 5 from rfl, hφ5]
     rfl
   have hpolar : ∀ k : ℕ, k < 4 → polar Q v ((φ ^ k) v) = 0 := by
     intro k hk
@@ -123,7 +123,7 @@ theorem exists_solid_of_forall_fixed (hK : Nat.card K = 2) (hV : finrank K V = 8
   have hpair : ∀ i j : ℕ, i ≤ j → j < 4 → polar Q ((φ ^ i) v) ((φ ^ j) v) = 0 := by
     intro i j hij hj
     obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hij
-    rw [pow_add, LinearEquiv.mul_apply, polar_pow_apply hφQ]
+    rw [pow_add, mul_apply_eq_comp, polar_pow_apply hφQ]
     exact hpolar d (by omega)
   have hUQ : ∀ x ∈ U, Q x = 0 := by
     refine forall_mem_span_eq_zero ?_ ?_

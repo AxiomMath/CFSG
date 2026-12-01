@@ -132,6 +132,7 @@ theorem exists_mem_mul_of_isNaturalSection [Finite G] {A V Z L₀ : Subgroup G} 
       MulEquiv.map_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
   have hkle : φ.ker ≤ CFSG.pCore 2 ↥L₀ := by
     have hn : (φ.ker.map q).Normal := Subgroup.Normal.map inferInstance q hqs
+    have _instSimple : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     rcases hn.eq_bot_or_eq_top with h0 | h1
     · rw [← hqk]
       intro k hk

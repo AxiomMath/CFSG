@@ -168,7 +168,7 @@ theorem qtwoDL1_orthBlock [Finite K] [CharP K 2] (_hK4 : Nat.card K = 4)
     have hzS : z ∈ S := by
       intro x
       have h := congrArg (fun e : (Fin n → K) ≃ₗ[F] (Fin n → K) => e x) hcomm1
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hdz x, hdz (g x)] at h
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hdz x, hdz (g x)] at h
       exact h
     have hspan_le : Submodule.span F ({1, z} : Set K) ≤ S := by
       rw [Submodule.span_le]
@@ -230,7 +230,7 @@ theorem qtwoDL1_orthBlock [Finite K] [CharP K 2] (_hK4 : Nat.card K = 4)
   have hproj (l : Fin n) (hl : l ∉ J) (x : Fin n → K) :
       g (Pi.single l (x l)) = Pi.single l ((g x) l) := by
     have hx := congrArg (fun e : (Fin n → K) ≃ₗ[F] (Fin n → K) => e x) (hcommD l hl)
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hDapply l x, hDapply l (g x),
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hDapply l x, hDapply l (g x),
       map_add, hKlin (z - 1) (Pi.single l (x l))] at hx
     have hcancel : (z - 1) • g (Pi.single l (x l)) =
         (z - 1) • Pi.single l ((g x) l) := by
@@ -281,7 +281,7 @@ theorem qtwoDL1_orthBlock [Finite K] [CharP K 2] (_hK4 : Nat.card K = 4)
       induction t with
       | zero => simp
       | succ t ih =>
-        rw [pow_succ', LinearEquiv.mul_apply, ih, hsingle l hl (μ l ^ t), pow_succ]
+        rw [pow_succ', mul_apply_eq_comp, ih, hsingle l hl (μ l ^ t), pow_succ]
     have hfix : (Pi.single l (μ l ^ (2 ^ m)) : Fin n → K) =
         (Pi.single l (1 : K) : Fin n → K) := by
       have h := congrArg (fun e : (Fin n → K) ≃ₗ[F] (Fin n → K) =>
@@ -338,12 +338,12 @@ theorem qtwoDL1_orthBlock [Finite K] [CharP K 2] (_hK4 : Nat.card K = 4)
     | succ t ih =>
       intro v
       have hg : g ^ (t + 1) = g ^ t * g := pow_succ g t
-      rw [hg, LinearEquiv.mul_apply, pow_succ, ← Matrix.mulVec_mulVec, ih, hA_apply]
+      rw [hg, mul_apply_eq_comp, pow_succ, ← Matrix.mulVec_mulVec, ih, hA_apply]
   have hApow : A ^ (2 ^ m) = 1 := by
     ext i j
     have h := hApow_mulVec (2 ^ m) (Pi.single j 1)
     rw [hm] at h
-    simp only [LinearEquiv.coe_one, id_eq] at h
+    simp only [FunLike.coe_one_eq_id, id_eq] at h
     have h2 := congrFun h i
     rw [Matrix.mulVec_single_one, Matrix.col_apply] at h2
     simpa [Pi.single_apply, Matrix.one_apply] using h2

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.Stroth23Field
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.Stroth23Unitary
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.Stroth23Levi
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -323,7 +324,7 @@ theorem factorization_natCard_CX
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 
 theorem eq_sylow_of_le
-    [Fact (Nat.Prime 11)] {Q : Subgroup CX} (hQ : IsPGroup 11 Q)
+ {Q : Subgroup CX} (hQ : IsPGroup 11 Q)
     (hQ1 : Q ≠ ⊥) (P : Sylow 11 CX) (h : Q ≤ P) : Q = P := by
   obtain ⟨n, hn⟩ := hQ.exists_card_eq
   have hn0 : n ≠ 0 := by

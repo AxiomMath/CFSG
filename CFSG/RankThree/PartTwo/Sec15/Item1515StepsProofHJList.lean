@@ -12,6 +12,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Item1514Steps1515
 public import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofFactor
 public import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofPoints
 public import CFSG.Sporadic.J2
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -197,7 +198,7 @@ theorem not_isLThreeEpsAt_of_card_j2 {X : Type} [Group X] (hX : Nat.card X = 604
     (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) KFacts.KS14.checkSL_j2)
     (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) KFacts.KS14.checkSU_j2) p f
 
-theorem card_projSL_three_seven [Fact (Nat.Prime 7)] :
+theorem card_projSL_three_seven :
     Nat.card (CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 7 1)) = 1876896 := by
   have h := KFacts.KS14.card_projSL_three_mul_gcd (GaloisField 7 1)
   rw [GaloisField.card 7 1 (by norm_num)] at h

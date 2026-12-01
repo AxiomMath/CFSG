@@ -198,7 +198,7 @@ theorem commute_of_trivial_action {Y : Type} [Group Y] (J : Subgroup Y) [J.Norma
     (fun k hk => by
       have : ⁅k, q⁆ = k * (q * k⁻¹ * q⁻¹) := by simp only [commutatorElement_def]; group
       rw [this]
-      exact J.mul_mem hk (Subgroup.Normal.conj_mem inferInstance _ (J.inv_mem hk) q)) hz
+      exact J.mul_mem hk (Subgroup.Normal.conj_mem (self := inferInstance) _ (J.inv_mem hk) q)) hz
 
 theorem two_dvd_card_of_isQuasisimple {J : Type} [Group J] [Finite J] (hq : IsQuasisimple J) :
     2 ∣ Nat.card J := by

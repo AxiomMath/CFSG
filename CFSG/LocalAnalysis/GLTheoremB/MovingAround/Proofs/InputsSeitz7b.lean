@@ -834,7 +834,7 @@ theorem hyperInvOut_sp [Finite F] [CharP F 2] (hF : Nat.card F = 2 ^ 3) (hn : 2 
     intro hin
     apply hαout
     rw [hH]
-    exact Subgroup.Normal.conj_mem inferInstance _ hin γ
+    exact Subgroup.Normal.conj_mem _ hin γ
   obtain ⟨E', hE'D', hE'c, t, ht1, ht2, htE'⟩ :=
     exists_fixInv_of_fieldAut_mem (by omega) hconj hσ hσout hD'el hσD'
       (card_le_three_mul_inner_sp hF hn D' hD'el)
@@ -1334,7 +1334,7 @@ theorem hyperInvOut_unitaryEight {ℓ f : ℕ} (h : UnitaryFieldData ℓ f L) (h
       rw [← hM]
       group
     rw [this]
-    exact Subgroup.Normal.conj_mem inferInstance _ hin γ
+    exact Subgroup.Normal.conj_mem _ hin γ
   obtain ⟨E', hE'D', hE'c, t, ht1, ht2, htE'⟩ :=
     exists_fixInv_of_fieldHom_mem h hn hg hconj hσord hσout hD'el hσD'
       (card_le_three_mul_innU_eight h rfl rfl hn hn3 D' hD'el)

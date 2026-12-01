@@ -165,10 +165,10 @@ private theorem qtwoFarY_mem_conj {Bs : Subgroup G} {A : Subgroup (MulAut ↥Bs)
     have hDinv : (dPerm 6 τ)⁻¹ (Pi.single l 1) = Pi.single (τ.symm l) 1 := by
       have h := hD (τ.symm l)
       rw [Equiv.apply_symm_apply] at h
-      rw [← h, ← LinearEquiv.mul_apply, inv_mul_cancel]
+      rw [← h, ← mul_apply_eq_comp, inv_mul_cancel]
       rfl
     have hl' : τ.symm l ∉ S := fun h => hl (Finset.mem_map_equiv.mpr h)
-    rw [map_mul, map_mul, map_inv, hτ, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hDinv,
+    rw [map_mul, map_mul, map_inv, hτ, mul_apply_eq_comp, mul_apply_eq_comp, hDinv,
       hfix _ hl', hD, Equiv.apply_symm_apply]
 
 private theorem qtwo_conj_mul_ne {H : Type} [Group H] (c : H) {r r' : H} (h : r * r' ≠ r' * r) :
@@ -337,7 +337,7 @@ private theorem qtwoFarSix_dTau_mul_ne (ε ε' : Bool) {a b d : Fin 6} (hab : a 
     (hbd : b ≠ d) : dTau 6 ε a b * dTau 6 ε' d b ≠ dTau 6 ε' d b * dTau 6 ε a b := by
   intro h
   have h1 := congrArg (fun f : DVec 6 ≃ₗ[ZMod 3] DVec 6 => f (dBasis 6 b) d) h
-  simp only [LinearEquiv.mul_apply, dTau_apply_right 6 _ hab, dTau_apply_right 6 _ hbd.symm,
+  simp only [mul_apply_eq_comp, dTau_apply_right 6 _ hab, dTau_apply_right 6 _ hbd.symm,
     map_smul, dTau_apply_of_ne 6 _ had.symm hbd.symm, dTau_apply_of_ne 6 _ had hab] at h1
   cases ε <;> cases ε' <;> simp [had] at h1
 

@@ -138,8 +138,8 @@ theorem isSubnormal_map_centralizer {K : Subgroup G} [K.Normal]
   have hDI : D ≤ I ⊓ C := by
     rintro _ ⟨c, hc, rfl⟩
     refine mem_inf.mpr ⟨mem_map_of_mem ρ (mem_inf.mp hc).1, ?_⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.mp (mem_inf.mp hc).2]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (mem_inf.mp hc).2).map ρ
   have hIC : I ⊓ C ≤ C := inf_le_right
   have h1 : ((N.map ρ).subgroupOf D).IsSubnormal := by
     let g : ↥(K ⊓ centralizer ({δ} : Set G)) →* D := ρ.subgroupMap _

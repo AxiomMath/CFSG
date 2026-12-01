@@ -52,6 +52,7 @@ theorem rck_cent96At_false_of_le {X : Type} [Group X] [Finite X] {J T : Subgroup
       have := hTr (t : X) (Subgroup.mem_subgroupOf.1 ht)
       simp only [Subgroup.coe_mul, hrJ]
       exact this.symm
+    show π t * π rJ = π rJ * π t
     rw [← map_mul, ← map_mul, htr]
   have hdvd := Subgroup.card_dvd_of_le hle
   rw [hT'', hcard] at hdvd

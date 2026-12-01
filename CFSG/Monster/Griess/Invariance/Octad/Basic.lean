@@ -122,7 +122,7 @@ theorem T_sum_sum_sum {ι κ μ : Type*} [Fintype ι] [Fintype κ] [Fintype μ] 
 
 theorem tauB_tauB_tauB (x : SpaceB) : tauB (tauB (tauB x)) = x := by
   have h := congrArg (fun e : SpaceB ≃ₗ[ℚ] SpaceB => e x) tauB_pow_three
-  simp only [LinearEquiv.coe_pow] at h
+  simp only [FunLike.coe_pow_eq_iterate] at h
   exact h
 
 theorem tauB_tauB (x : SpaceB) : tauB (tauB x) = tauB.symm x := by

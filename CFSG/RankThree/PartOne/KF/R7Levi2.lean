@@ -28,7 +28,7 @@ theorem blk4_gram [CharP K 2] (X : Matrix (Fin 2) (Fin 2) K) (hX : X.det = 1) :
   ext i j
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   fin_cases i <;> fin_cases j <;>
-    simp [blk4, antidiag, Matrix.mul_apply, Fin.sum_univ_four, Matrix.transpose_apply, Fin.rev]
+    simp [blk4, antidiag, Matrix.mul_apply, Fin.sum_univ_four, Fin.rev]
   all_goals first
     | linear_combination (X 0 0 * X 1 0) * h2
     | linear_combination hX + (X 0 1 * X 1 0) * h2
@@ -328,7 +328,7 @@ theorem torus7_conj_rootU7' {p : ℕ} {g : ↥(spRev K)} (hg : g ∈ torus7 p K)
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [blk4, tr2, Matrix.transvection, dvec4, Matrix.mul_diagonal, Matrix.diagonal_mul]
-    all_goals field_simp
+    field_simp
   have : g * spBlock' (tr2 c) * g⁻¹ = spBlock' (tr2 ((a : K) * c * ((b⁻¹ : Kˣ) : K))) := by
     rw [h, mul_inv_cancel_right]
   rw [this]

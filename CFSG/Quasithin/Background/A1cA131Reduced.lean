@@ -61,8 +61,8 @@ theorem mem_normalizer_of_normal {P : Subgroup G} [P.Normal] (t : G) :
     t ∈ Subgroup.normalizer (P : Set G) := by
   rw [Subgroup.mem_normalizer_iff]
   intro x
-  exact ⟨fun hx => Subgroup.Normal.conj_mem ‹P.Normal› x hx t, fun hx => by
-    have := Subgroup.Normal.conj_mem ‹P.Normal› _ hx t⁻¹
+  exact ⟨fun hx => Subgroup.Normal.conj_mem x hx t, fun hx => by
+    have := Subgroup.Normal.conj_mem _ hx t⁻¹
     simpa [mul_assoc] using this⟩
 
 theorem not_mem_of_orderOf_eq_two [Fact p.Prime] {P : Subgroup G} (hP : IsPGroup p P) (hp2 : p ≠ 2) {t : G}
@@ -154,7 +154,7 @@ theorem isCyclic_centralizer_of_involution [Fact p.Prime] (hp2 : p ≠ 2)
     rwa [conjAut_apply_coe'] at this
   set u : G := (z : G)⁻¹ * (t * z * t⁻¹) with hu
   have huP : u ∈ P := P.mul_mem (P.inv_mem z.2)
-    (Subgroup.Normal.conj_mem ‹P.Normal› _ z.2 t)
+    (Subgroup.Normal.conj_mem _ z.2 t)
   have hu1 : u ≠ 1 := by
     intro h
     apply hz2

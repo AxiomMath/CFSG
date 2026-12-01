@@ -551,7 +551,7 @@ theorem s1715six_hyp154 {D : Data G} (h1217 : R1217 D) {V L : Subgroup G}
       omega
     have hdelta : delta15 D.M ⊥ V hV L = 0 := by
       rw [delta15, hV1, bot_inf_eq]
-      simp [mSub, rk]
+      simp [mSub, rk, Nat.padicValNat_def]
     have hcomp := barSub_mem_compBar_of_ne_bot h hL hLb
     have hqC : CFSG.IsQuasisimple ↥(barSub ⊥ V hV L) :=
       CFSG.Quasithin.A3.isQuasisimple_iff_open.mpr hcomp.2.2

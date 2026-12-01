@@ -18,7 +18,7 @@ private theorem commutator_span_invariant (G₀ : Subgroup (V ≃ₗ[F] V)) (g�
     obtain ⟨g, hg, v, rfl⟩ := hx
     apply Submodule.subset_span
     refine ⟨g₀ * g * g₀⁻¹, conj_mem_transvGen hg₀ hg, g₀ v, ?_⟩
-    simp only [map_sub, LinearEquiv.mul_apply, inv_mul_apply]
+    simp only [map_sub, mul_apply_eq_comp, inv_mul_apply]
   | zero => simp
   | add x y _ _ hx hy => rw [map_add]; exact Submodule.add_mem _ hx hy
   | smul c x _ hx => rw [map_smul]; exact Submodule.smul_mem _ c hx
@@ -47,7 +47,7 @@ theorem transvGen_irred_of_transitive (G₀ : Subgroup (V ≃ₗ[F] V)) (hirr : 
       | one => exact fun u _ => rfl
       | mul x y hx hy ihx ihy =>
         intro u hu
-        rw [LinearEquiv.mul_apply, ihy u hu, ihx u hu]
+        rw [mul_apply_eq_comp, ihy u hu, ihx u hu]
       | inv x hx ihx =>
         intro u hu
         have h1 := ihx u hu
@@ -58,7 +58,7 @@ theorem transvGen_irred_of_transitive (G₀ : Subgroup (V ≃ₗ[F] V)) (hirr : 
       intro g hg c hc k hk
       have := hc (g⁻¹ * k * g⁻¹⁻¹) (conj_mem_transvGen (G₀.inv_mem hg) hk)
       rw [inv_inv] at this
-      simp only [LinearEquiv.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       calc k (g c) = g (g⁻¹ (k (g c))) := (mul_inv_apply g _).symm
         _ = g c := by rw [this]
     rcases hirr C hCinv with hbot | htop
@@ -84,7 +84,7 @@ theorem transvGen_irred_of_transitive (G₀ : Subgroup (V ≃ₗ[F] V)) (hirr : 
         apply hau
         have := congrArg Subtype.val h0
         simpa [sub_eq_zero] using this
-      have hall := (finrank_eq_one_iff_of_nonzero' _ hx0).mp hrank
+      have hall := (finrank_eq_one_iff_of_ne_zero' _ hx0).mp hrank
       intro y hy
       obtain ⟨c, hc⟩ := hall ⟨y, hy⟩
       have hcy : c • (a u - u) = y := congrArg Subtype.val hc
@@ -95,7 +95,7 @@ theorem transvGen_irred_of_transitive (G₀ : Subgroup (V ≃ₗ[F] V)) (hirr : 
     have hw : a (g⁻¹ v) - g⁻¹ v ∈ commSpace a := ⟨g⁻¹ v, by simp⟩
     have hgU := hU g hg _ (hVa hw)
     simp only [map_sub, mul_inv_apply] at hgU
-    simpa [LinearEquiv.mul_apply] using hgU
+    simpa [mul_apply_eq_comp] using hgU
   have hGU : ∀ g ∈ transvGen G₀, ∀ v, g v - v ∈ U := by
     intro g hg
     induction hg using Subgroup.closure_induction with
@@ -106,7 +106,7 @@ theorem transvGen_irred_of_transitive (G₀ : Subgroup (V ≃ₗ[F] V)) (hirr : 
       have h1 := ihx (y v)
       have h2 := ihy v
       have : (x * y) v - v = (x (y v) - y v) + (y v - v) := by
-        rw [LinearEquiv.mul_apply]; abel
+        rw [mul_apply_eq_comp]; abel
       rw [this]
       exact U.add_mem h1 h2
     | inv x hx ihx =>

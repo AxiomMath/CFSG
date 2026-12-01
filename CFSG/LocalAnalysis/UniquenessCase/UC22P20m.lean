@@ -248,7 +248,7 @@ theorem uc22p20m_l0Parabolic_of_sandwich (D : Data G)
     refine uc22p20e_le_normalizer_of_conj fun y hy x hx => ?_
     obtain ⟨a, ha, rfl⟩ := hy
     obtain ⟨k, hk, rfl⟩ := hx
-    refine ⟨a * k * a⁻¹, ?_, by simp only [map_mul, map_inv]; try rfl⟩
+    refine ⟨a * k * a⁻¹, ?_, by simp only [map_mul, map_inv]; rfl⟩
     have haT : (a : G) ∈ D.T := (Subgroup.mem_subgroupOf.1 ha).1
     have hkK : (k : G) ∈ K := Subgroup.mem_subgroupOf.1 hk
     exact Subgroup.mem_subgroupOf.2 ((Subgroup.mem_normalizer_iff.1 (hKT haT) (k : G)).1 hkK)

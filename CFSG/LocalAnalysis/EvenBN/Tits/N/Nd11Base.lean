@@ -317,6 +317,7 @@ theorem P_eq_zpowers_mul (h49 : d.Thm49Statement) (hd : d.Hyp) {S : Subgroup G} 
 theorem mem_K0_iff {x : G} : x ∈ K0 d z₀ ↔ (x ∈ d.s56Q2 ∧ x ∈ d.s56P) ∧ x * z₀ = z₀ * x := by
   unfold K0
   rw [mem_inf, mem_inf, mem_centralizer_singleton_iff]
+  exact Iff.rfl
 
 
 theorem card_P (h10 : Node10 d z₀) : Nat.card d.s56P = 2 ^ 11 := by

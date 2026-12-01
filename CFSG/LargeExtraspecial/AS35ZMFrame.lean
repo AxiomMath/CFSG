@@ -128,7 +128,7 @@ theorem eq_one_of_linear_ZM {k : ℕ} (hk : S.width = k + 2) {u : S.O} (hu : u �
     intro v
     have h1 : S.rhoL htM (J v) = J (S.rhoL htM v) := hJD _ (S.ρ_mem_DbarAsc ht htM) v
     have h2 : ∀ w, S.rhoL hrM (J w) = J (S.rhoL hrM w) := hJD _ (S.ρ_mem_DbarAsc hr hrM)
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, h1, h2]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, h1, h2]
   have hJcs : ∀ {f : S.O}, f ∈ S.DbarAsc → ∀ x ∈ commSpace (f : S.Qt ≃ₗ[ZMod 2] S.Qt),
       J x ∈ commSpace (f : S.Qt ≃ₗ[ZMod 2] S.Qt) := fun hf x hx =>
     AS35ZM.commSpace_mem_of_commute (fun v => (hJD _ hf v).symm) hx

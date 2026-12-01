@@ -44,7 +44,10 @@ theorem not_T₂_le_centralizer (h : Ctx71 G z S U u) (hB : AlternatingBalanceDa
     refine le_trans ?_ (hB2' _ _ _ hfr X hX3 hXS zb hzbU hzbc)
     refine le_pPrimeCoreOf_of_odd ?_ ?_ ?_
     · rintro _ ⟨w, hw, rfl⟩
-      rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [mem_centralizer_singleton_iff]
+      change QuotientGroup.mk' (pPrimeCore 2 ↥(Cen u)) w * zb =
+        zb * QuotientGroup.mk' (pPrimeCore 2 ↥(Cen u)) w
+      rw [← map_mul, ← map_mul]
       congr 1
       apply Subtype.ext
       exact mem_centralizer_singleton_iff.mp

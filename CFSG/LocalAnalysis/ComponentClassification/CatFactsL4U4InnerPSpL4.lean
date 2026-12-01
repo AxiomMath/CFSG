@@ -75,8 +75,8 @@ theorem innerPSp_L4 (h : Hyp52 H) (hrow : h.Row516) (hin : h.a ∈ h.K ⊔ coreA
   set J' := (imJB h).map e₀.toMonoidHom with hJ'
   have hJk : J' ≤ centralizer {LinearFlag.proj 4 F k₀} := by
     rintro _ ⟨y, hy, rfl⟩
-    rw [mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom, ← he₀, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.mp (hJC hy)]
+    rw [mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom, ← he₀]
+    exact (mem_centralizer_singleton_iff.mp (hJC hy)).map e₀.toMonoidHom
   have hJp' : ⁅J', J'⁆ = J' := by rw [hJ', ← map_commutator, hJp]
   have hcardJ' : Nat.card J' = Nat.card (imJB h) := card_map_of_injective e₀.injective
   have hcard' : Nat.card F ^ 2 * ((Nat.card F ^ 2) ^ 2 - 1) ≤ 2 * Nat.card J' := by

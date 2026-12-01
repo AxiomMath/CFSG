@@ -20,7 +20,7 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 theorem apply_apply_apply_of_pow_three {g : V ≃ₗ[K] V} (hg3 : g ^ 3 = 1) (v : V) :
     g (g (g v)) = v := by
   have h := congrArg (fun f : V ≃ₗ[K] V => f v) hg3
-  simpa [pow_succ, LinearEquiv.mul_apply] using h
+  simpa [pow_succ, mul_apply_eq_comp] using h
 
 theorem exists_goodPair_of_fixed [Finite K] (hK : Odd (Nat.card K)) (h3 : (3 : K) ≠ 0)
     [FiniteDimensional K V] {Q : QuadraticForm K V} (hQ : (polarBilin Q).Nondegenerate)

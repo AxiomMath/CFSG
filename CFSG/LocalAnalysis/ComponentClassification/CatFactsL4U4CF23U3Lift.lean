@@ -215,7 +215,7 @@ theorem u3_inner_false [Finite K] (hp2 : p ≠ 2)
       calc unitaryOp T⁻¹ v = unitaryOp T⁻¹ (unitaryOp T
           (Matrix.toLin' (↑A⁻¹ : Matrix (Fin 3) (Fin 3) K) v)) := by rw [h1]
         _ = Matrix.toLin' (↑A⁻¹ : Matrix (Fin 3) (Fin 3) K) v := by
-          rw [← Module.End.mul_apply, hinvT, Module.End.one_apply]
+          rw [← mul_apply_eq_comp, hinvT, one_apply_eq_self]
     rw [hTi, hTdef, unitaryOp_toSesqU3, unitaryOp_toSesqUnitary3, Matrix.toLin'_apply,
       Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hψA,
       Matrix.mul_assoc]

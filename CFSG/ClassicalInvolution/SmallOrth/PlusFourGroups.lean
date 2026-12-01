@@ -64,7 +64,7 @@ theorem thetaL_thetaR_comm (A B : SL(2, K)) :
     thetaL h hdim A * thetaR h hdim B = thetaR h hdim B * thetaL h hdim A := by
   refine LinearEquiv.ext fun x => ?_
   obtain ⟨m, rfl⟩ := coord_surjective h hdim x
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, thetaR_apply, thetaL_apply, thetaL_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, thetaR_apply, thetaL_apply, thetaL_apply,
     thetaR_apply, Matrix.mul_assoc]
 
 theorem thetaL_injective : Function.Injective (thetaL h hdim) := by
@@ -145,8 +145,8 @@ theorem thetaR_transvection_one_zero (c : K) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two,
-      Matrix.SpecialLinearGroup.transvection_coe, pol, Matrix.mul_apply, Fin.sum_univ_two]
-  all_goals ring
+      Matrix.SpecialLinearGroup.transvection_coe, pol, Matrix.mul_apply, Fin.sum_univ_two];
+    ring
 
 end Theta
 

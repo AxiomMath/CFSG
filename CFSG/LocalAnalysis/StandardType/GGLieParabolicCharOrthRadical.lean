@@ -34,7 +34,7 @@ private theorem perp_mem_iff {Q : QuadraticForm K V} {W : Submodule K V} {y : V}
     rintro g g' ⟨hg1, hg2⟩ ⟨hg'1, hg'2⟩
     refine ⟨?_, ?_⟩
     · intro w hw
-      rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hg'1 w hw, hg1 w hw]
+      rw [Subgroup.coe_mul, mul_apply_eq_comp, hg'1 w hw, hg1 w hw]
     · intro y hy
       have h1 : (g' : V ≃ₗ[K] V) y - y ∈ W := hg'2 y hy
       have h2 : (g : V ≃ₗ[K] V) y - y ∈ W := hg2 y hy
@@ -44,7 +44,7 @@ private theorem perp_mem_iff {Q : QuadraticForm K V} {W : Submodule K V} {y : V}
           (g : V ≃ₗ[K] V) ((g' : V ≃ₗ[K] V) y - y) + ((g : V ≃ₗ[K] V) y - y) := by
         rw [map_sub]
         abel
-      rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hsub]
+      rw [Subgroup.coe_mul, mul_apply_eq_comp, hsub]
       exact W.add_mem (by rw [h3]; exact h1) h2
   inv_mem' := by
     rintro g ⟨hg1, hg2⟩
@@ -128,14 +128,14 @@ theorem orthRadical_normal (Q : QuadraticForm K V) (W : Submodule K V) :
   intro h k hh hk
   refine ⟨?_, ?_⟩
   · intro w hw
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply,
-      LinearEquiv.mul_apply]
+    rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp,
+      mul_apply_eq_comp]
     have hkw : ((k : V ≃ₗ[K] V)⁻¹) w ∈ W := inv_map_mem_of_stabE hk hw
     rw [hh.1 _ hkw]
     exact LinearEquiv.apply_inv_apply' (k : V ≃ₗ[K] V) w
   · intro y hy
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply,
-      LinearEquiv.mul_apply]
+    rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp,
+      mul_apply_eq_comp]
     have hky : ((k : V ≃ₗ[K] V)⁻¹) y ∈ perp Q W :=
       perp_map_mem (g := k⁻¹) (Subgroup.inv_mem _ hk) hy
     have hh2 : (h : V ≃ₗ[K] V) (((k : V ≃ₗ[K] V)⁻¹) y) - ((k : V ≃ₗ[K] V)⁻¹) y ∈ W :=
@@ -151,19 +151,19 @@ private theorem end_pow_apply_eq_iterate (S : Module.End K V) (n : ℕ) (v : V) 
     (S ^ n) v = S^[n] v := by
   induction n generalizing v with
   | zero => simp
-  | succ n ih => rw [pow_succ, Module.End.mul_apply, ih, Function.iterate_succ_apply]
+  | succ n ih => rw [pow_succ, mul_apply_eq_comp, ih, Function.iterate_succ_apply]
 
 private theorem smul_pow_apply (c : K) (T : Module.End K V) (n : ℕ) (v : V) :
     ((c • T) ^ n) v = c ^ n • (T ^ n) v := by
   induction n generalizing v with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ, Module.End.mul_apply, LinearMap.smul_apply, ih, map_smul, smul_smul,
-      pow_succ, pow_succ, Module.End.mul_apply]
+    rw [pow_succ, mul_apply_eq_comp, LinearMap.smul_apply, ih, map_smul, smul_smul,
+      pow_succ, pow_succ, mul_apply_eq_comp]
 
 private theorem cast_prime_end (p : ℕ) [CharP K p] : (p : Module.End K V) = 0 := by
   ext v
-  rw [Module.End.natCast_apply, LinearMap.zero_apply, ← Nat.cast_smul_eq_nsmul K p v,
+  rw [natCast_apply_eq_smul, LinearMap.zero_apply, ← Nat.cast_smul_eq_nsmul K p v,
     CharP.cast_eq_zero K p, zero_smul]
 
 private theorem end_pow_prime_sq_eq_one_of_cube_zero (p : ℕ) [Fact p.Prime] [CharP K p]
@@ -188,7 +188,7 @@ private theorem linearEquiv_pow_eq_one_of_end {T : V ≃ₗ[K] V} {n : ℕ}
     rfl
   have h2 : ((T : Module.End K V) ^ n) v = ((T : Module.End K V))^[n] v :=
     end_pow_apply_eq_iterate _ _ _
-  rw [LinearEquiv.pow_apply]
+  rw [pow_apply_eq_iterate]
   change (T : Module.End K V)^[n] v = v
   rw [← h2]
   exact h1
@@ -202,7 +202,7 @@ private theorem end_cube_zero_of_structure {Q : QuadraticForm K V} {W : Submodul
   let N : Module.End K V := (T : Module.End K V) - 1
   have hN : ∀ v, N v = T v - v := by
     intro v
-    rw [LinearMap.sub_apply, Module.End.one_apply]
+    rw [LinearMap.sub_apply, one_apply_eq_self]
     rfl
   have hNperp : ∀ v, N v ∈ perp Q W := by
     intro v
@@ -219,7 +219,7 @@ private theorem end_cube_zero_of_structure {Q : QuadraticForm K V} {W : Submodul
   apply LinearMap.ext
   intro v
   have h3 : (N ^ 3) v = N (N (N v)) := by
-    simp only [pow_succ, pow_zero, Module.End.mul_apply, Module.End.one_apply]
+    simp only [pow_succ, pow_zero, mul_apply_eq_comp, one_apply_eq_self]
   rw [h3]
   exact hNW0 _ (hNW _ (hNperp v))
 
@@ -250,7 +250,7 @@ private theorem end_cube_zero_of_structure_end {Q : QuadraticForm K V} {W : Subm
   let N : Module.End K V := T - 1
   have hN : ∀ v, N v = T v - v := by
     intro v
-    rw [LinearMap.sub_apply, Module.End.one_apply]
+    rw [LinearMap.sub_apply, one_apply_eq_self]
   have hNperp : ∀ v, N v ∈ perp Q W := by
     intro v
     rw [hN]
@@ -266,7 +266,7 @@ private theorem end_cube_zero_of_structure_end {Q : QuadraticForm K V} {W : Subm
   apply LinearMap.ext
   intro v
   have h3 : (N ^ 3) v = N (N (N v)) := by
-    simp only [pow_succ, pow_zero, Module.End.mul_apply, Module.End.one_apply]
+    simp only [pow_succ, pow_zero, mul_apply_eq_comp, one_apply_eq_self]
   rw [h3]
   exact hNW0 _ (hNW _ (hNperp v))
 
@@ -351,8 +351,8 @@ private theorem eichler_conj_eq {Q : QuadraticForm K V} {W : Submodule K V}
       _ = w₀ := LinearEquiv.inv_apply_apply' _ _
   have hfix0 : ((s * u * s⁻¹ * u⁻¹ : elementaryGroup Q) : V ≃ₗ[K] V) w₀ = w₀ := by
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv,
-      Subgroup.coe_inv, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-      LinearEquiv.mul_apply, hu_inv_w₀]
+      Subgroup.coe_inv, mul_apply_eq_comp, mul_apply_eq_comp,
+      mul_apply_eq_comp, hu_inv_w₀]
     have hsw : ((s : V ≃ₗ[K] V)⁻¹) w₀ ∈ W := inv_map_mem_of_stabE hs hw₀
     rw [hu.1 _ hsw]
     exact LinearEquiv.apply_inv_apply' (s : V ≃ₗ[K] V) w₀
@@ -700,7 +700,7 @@ theorem exists_scalar_mul_mem_orthRadical (p : ℕ) [Fact p.Prime] [CharP K p] (
     have h3 : ((μ⁻¹) ^ (p ^ 2)) •
         ((((s : V ≃ₗ[K] V) : Module.End K V) ^ (p ^ 2)) v) = v := by
       have h := congrArg (fun f : Module.End K V => f v) hend
-      rw [hS'pow, LinearMap.smul_apply, Module.End.one_apply] at h
+      rw [hS'pow, LinearMap.smul_apply, one_apply_eq_self] at h
       exact h
     have h4 : (((s : V ≃ₗ[K] V) : Module.End K V) ^ (p ^ 2)) v = μ ^ (p ^ 2) • v := by
       have h5 : μ ^ (p ^ 2) * (μ⁻¹) ^ (p ^ 2) = 1 := by
@@ -717,7 +717,7 @@ theorem exists_scalar_mul_mem_orthRadical (p : ℕ) [Fact p.Prime] [CharP K p] (
         (((s : V ≃ₗ[K] V) : Module.End K V) ^ (p ^ 2)) v := by
       rw [end_pow_apply_eq_iterate]
       rfl
-    rw [Subgroup.coe_pow, LinearEquiv.pow_apply, hiter, h4, hμpow]
+    rw [Subgroup.coe_pow, pow_apply_eq_iterate, hiter, h4, hμpow]
   have hz_apply' : ∀ v, ((s : V ≃ₗ[K] V) ^ (p ^ 2)) v = μ • v := by
     intro v
     rw [← Subgroup.coe_pow]
@@ -734,13 +734,13 @@ theorem exists_scalar_mul_mem_orthRadical (p : ℕ) [Fact p.Prime] [CharP K p] (
     (s ^ (p ^ 2))⁻¹ * s, ?_, ?_⟩
   · refine ⟨?_, ?_⟩
     · intro w hw
-      rw [Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply, hz_inv, hμw w hw,
+      rw [Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp, hz_inv, hμw w hw,
         smul_smul, inv_mul_cancel₀ hμne, one_smul]
     · intro y hy
       have hmemK : (s : V ≃ₗ[K] V) y - μ • y ∈ W := hmemK_of y hy
       have hEq : μ⁻¹ • (s : V ≃ₗ[K] V) y - y = μ⁻¹ • ((s : V ≃ₗ[K] V) y - μ • y) := by
         rw [smul_sub, smul_smul, inv_mul_cancel₀ hμne, one_smul]
-      rw [Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply, hz_inv, hEq]
+      rw [Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp, hz_inv, hEq]
       exact W.smul_mem _ hmemK
   · group
 

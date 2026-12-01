@@ -153,7 +153,7 @@ theorem exists_order_three_fixedFree {E : Type*} [Group E] [Finite E] {p : ℕ} 
   have hf1 : ∀ y : Additive E, f y = y := by
     intro y
     have h4 := LinearMap.congr_fun h3 y
-    simp only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
       LinearMap.zero_apply, Module.End.ofNat_apply] at h4
     have h5 : ((3 : ℕ) : ZMod p) • (f y - y) = 0 := by
       rw [Nat.cast_smul_eq_nsmul]

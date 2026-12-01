@@ -292,8 +292,7 @@ theorem fixedWeyl_mem_rationalComponent_of_a3
     exact CFSG.LieType.Chevalley.rootSpan_mono hsub (rootSL2_mem_rootSpan_pair hδ WSL)
   have hWfix : Matrix.SpecialLinearGroup.map Fr WSL = WSL := by
     ext i j
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
-      coe_WSL]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply, coe_WSL]
     fin_cases i <;> fin_cases j <;> simp [Fr]
   have hgstep : S.D.step (rootSL2 Tag.E6 L δ WSL) = rootSL2 Tag.E6 L δ WSL := by
     rw [CFSG.StandardType.LangRat.step_rootSL2_of_rho_neg S hδ hρδ Fr hFr WSL, hWfix,

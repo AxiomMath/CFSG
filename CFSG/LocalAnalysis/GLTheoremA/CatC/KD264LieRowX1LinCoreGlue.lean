@@ -25,7 +25,7 @@ variable {U Uc : Submodule (ZMod 2) V} (hc : IsCompl U Uc)
 
 theorem TA_mul (A B : GL (Fin 2) F4) (u : U) : TA φ (A * B) u = TA φ A (TA φ B u) := by
   simp only [TA, LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply, map_mul,
-    LinearEquiv.mul_apply]
+    mul_apply_eq_comp]
 
 theorem TA_one (u : U) : TA φ 1 u = u := by
   have h1 : actZ (1 : GL (Fin 2) F4) = 1 := map_one actZ
@@ -56,7 +56,7 @@ theorem glueA_mul (A B : GL (Fin 2) F4) :
   apply LinearEquiv.ext
   intro x
   obtain ⟨u, u', rfl⟩ := exists_decomp_glue hc x
-  simp only [LinearEquiv.mul_apply, map_add, glueA_apply_left, glueA_apply_right, TA_mul]
+  simp only [mul_apply_eq_comp, map_add, glueA_apply_left, glueA_apply_right, TA_mul]
 
 @[expose] noncomputable def glueHom : GL (Fin 2) F4 →* (V ≃ₗ[ZMod 2] V) :=
   MonoidHom.mk' (glueA hc φ) (fun A B => glueA_mul hc φ A B)

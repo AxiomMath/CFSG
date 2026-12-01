@@ -103,7 +103,9 @@ theorem sylow_le_commutator {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     (S : Sylow p L) : (S : Subgroup L) ≤ ⁅(S : Subgroup L), (S : Subgroup L)⁆ := by
   have hfocal := CFSG.sylow_inf_derivedSubgroup_eq_focalSubgroup p S
   have hder : CFSG.derivedSubgroup L = ⊤ := by
-    rw [CFSG.derivedSubgroup, derivedSeries_one]; exact hperf
+    change Subgroup.derivedSeries L 1 = ⊤
+    rw [Subgroup.derivedSeries_one]
+    exact hperf
   rw [hder, inf_top_eq] at hfocal
   refine hfocal.le.trans ((Subgroup.closure_le _).mpr ?_)
   rintro _ ⟨x, hx, y, hy, hxy, rfl⟩

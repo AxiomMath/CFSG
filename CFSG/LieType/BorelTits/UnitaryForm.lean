@@ -304,9 +304,9 @@ theorem exists_unitaryInvolution_ne (hK : Nat.card K = (p ^ f) ^ 2) :
   have hP := Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero
     (Polynomial.X ^ p ^ f - Polynomial.X : Polynomial K) (f := id) Function.injective_id
     (fun a => by simp [← unitaryInvolution_apply, h a])
-    (by rw [FiniteField.X_pow_card_sub_X_natDegree_eq K hq, ← Nat.card_eq_fintype_card, hK]
+    (by rw [Polynomial.natDegree_X_pow_sub_X hq, ← Nat.card_eq_fintype_card, hK]
         nlinarith)
-  have hdeg := FiniteField.X_pow_card_sub_X_natDegree_eq K hq
+  have hdeg := Polynomial.natDegree_X_pow_sub_X (R := K) hq
   rw [hP, Polynomial.natDegree_zero] at hdeg
   omega
 

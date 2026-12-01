@@ -41,7 +41,7 @@ private theorem l6w3_prod_sq_apply {p : ℕ} [Fact p.Prime] {T : Type} [AddCommG
   intro v
   set u : T := (s * r) v with hu
   have hu_eq : u = v - φ v • x - (ψ v - φ v * ψ x) • y := by
-    rw [hu, LinearEquiv.mul_apply, hr, hs, map_sub, map_smul]
+    rw [hu, mul_apply_eq_comp, hr, hs, map_sub, map_smul]
     rfl
   have hφu : φ u = -φ v := by
     rw [hu_eq]
@@ -52,9 +52,9 @@ private theorem l6w3_prod_sq_apply {p : ℕ} [Fact p.Prime] {T : Type} [AddCommG
     simp only [map_sub, map_smul, hψy, smul_eq_mul]
     ring
   have hsu : (s * r) u = u - φ u • x - (ψ u - φ u • ψ x) • y := by
-    rw [LinearEquiv.mul_apply, hr, hs, map_sub, map_smul]
+    rw [mul_apply_eq_comp, hr, hs, map_sub, map_smul]
   have h2 : ((s * r) ^ 2) v = (s * r) u := by
-    rw [pow_two, LinearEquiv.mul_apply, hu]
+    rw [pow_two, mul_apply_eq_comp, hu]
   rw [h2, hsu, hφu, hψu, hu_eq]
   module
 
@@ -114,7 +114,7 @@ private theorem l6w3_comm_pairing {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {T : 
   have hE : ∀ v, (ψ v * φ y) • x = (φ v * ψ x) • y := by
     intro v
     have hv : (s * t) v = (t * s) v := congrArg (fun e : T ≃ₗ[ZMod p] T => e v) hcomm
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at hv
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at hv
     have h0 : s (t v) - t (s v) = 0 := sub_eq_zero.mpr hv
     rw [hdiff v] at h0
     exact sub_eq_zero.mp h0
@@ -134,13 +134,13 @@ private theorem l6w3_one_sided_pow {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {T :
   have hkey : ∀ v, ((s * r) ^ 2) v = v - (ψ x * φ v) • y :=
     l6w3_prod_sq_apply r s x y φ ψ hr hs hφx hψy hφy
   have hsry : (s * r) y = -y := by
-    rw [LinearEquiv.mul_apply, hr, hφy, zero_smul, sub_zero, hs, hψy]
+    rw [mul_apply_eq_comp, hr, hφy, zero_smul, sub_zero, hs, hψy]
     module
   constructor
   · intro h3
     have h1 : ((s * r) ^ 3) y = y := by rw [h3]; rfl
     have h2 : ((s * r) ^ 3) y = -y := by
-      rw [pow_succ, LinearEquiv.mul_apply, hsry, hkey, map_neg, hφy]
+      rw [pow_succ, mul_apply_eq_comp, hsry, hkey, map_neg, hφy]
       simp
     rw [h2] at h1
     have h3' : (2 : ZMod p) • y = 0 := by
@@ -156,7 +156,7 @@ private theorem l6w3_one_sided_pow {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {T :
       rw [map_smul, hφx, smul_eq_mul, inv_mul_cancel₀ h2ne]
     have h4v : ((s * r) ^ 4) ((2⁻¹ : ZMod p) • x) = (2⁻¹ : ZMod p) • x := by rw [h4]; rfl
     have hpow : (s * r) ^ 4 = ((s * r) ^ 2) * ((s * r) ^ 2) := by rw [← pow_add]
-    rw [hpow, LinearEquiv.mul_apply, hkey, hkey] at h4v
+    rw [hpow, mul_apply_eq_comp, hkey, hkey] at h4v
     simp only [map_sub, map_smul, hφy, hφv0, smul_eq_mul, mul_zero, sub_zero, mul_one] at h4v
     have h5 : ψ x • y + ψ x • y = 0 := by
       have h6 := h4v
@@ -242,7 +242,7 @@ theorem ggFLW_pairing_edge {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {T : Type} [
         rw [hdiff, hAB.1, hAB.2, mul_zero, mul_zero, zero_smul, zero_smul, sub_zero]
       exact sub_eq_zero.mp h0
     ext v
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     exact hpoint v
   have hcomm_AB : s * t = t * s → β i (c j) = 0 ∧ β j (c i) = 0 :=
     l6w3_comm_pairing hp2 (c i) (c j) (β i) (β j) hs ht hαh hβk hst_ne

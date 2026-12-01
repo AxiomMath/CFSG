@@ -154,7 +154,7 @@ private theorem k328r2c_perfect {G : Type} [Group G] {X : Subgroup G} (hX : ⁅X
   have hle : ⁅X, X⁆ ≤ (δ.toHomUnits.ker).map X.subtype := by
     rw [Subgroup.commutator_le]
     intro a ha b hb
-    exact ⟨⁅(⟨a, ha⟩ : X), (⟨b, hb⟩ : X)⁆, Abelianization.commutator_subset_ker δ.toHomUnits
+    exact ⟨⁅(⟨a, ha⟩ : X), (⟨b, hb⟩ : X)⁆, Group.Abelianization.commutator_le_ker δ.toHomUnits
       (Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)), rfl⟩
   rw [hX] at hle
   obtain ⟨y, hy, hyz⟩ := hle hz

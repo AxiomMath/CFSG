@@ -84,7 +84,7 @@ theorem lemma_3_13 (𝔖 : Sec3Setting G) (hpf : HasProductFusion 𝔖.S₁ 𝔖
         ∀ t ∈ T, orderOf t = 2 → g * t * g⁻¹ ∈ SA) →
       IsCyclic A → A ≠ ⊥ → False := by
     intro A B SA SB hDA hAsa hBsb hcomm hAB hSAB hsup h12 hcyc hne
-    obtain ⟨a, hagen⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top A).mp hcyc
+    obtain ⟨a, hagen⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq A).mp hcyc
     have haA : a ∈ A := by rw [← hagen]; exact Subgroup.mem_zpowers a
     have hA2 : IsPGroup 2 A := hDA.isPGroup.to_le hAsa
     obtain ⟨n, hn⟩ := hA2.exists_card_eq

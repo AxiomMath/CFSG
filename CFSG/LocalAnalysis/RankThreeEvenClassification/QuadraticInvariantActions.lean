@@ -18,7 +18,7 @@ theorem quadratic_linear_subspace_action {actor : Type w} {field : Type u} {spac
   intro vector
   apply Subtype.ext
   have heq := DFunLike.congr_fun hquadratic (vector : space)
-  rw [pow_two, Module.End.mul_apply] at heq ⊢
+  rw [pow_two, mul_apply_eq_comp] at heq ⊢
   simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearMap.zero_apply] at heq ⊢
   change action member (action member (vector : space) - (vector : space)) -
     (action member (vector : space) - (vector : space)) = 0
@@ -34,7 +34,7 @@ theorem quadratic_linear_quotient_action {actor : Type w} {field : Type u} {spac
   intro vector
   obtain ⟨preimage, rfl⟩ := subspace.mkQ_surjective vector
   have heq := congrArg subspace.mkQ (DFunLike.congr_fun hquadratic preimage)
-  rw [pow_two, Module.End.mul_apply] at heq ⊢
+  rw [pow_two, mul_apply_eq_comp] at heq ⊢
   simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearMap.zero_apply] at heq ⊢
   change linearQuotientAction action subspace hinvariant member
     (linearQuotientAction action subspace hinvariant member (subspace.mkQ preimage) - subspace.mkQ preimage) -

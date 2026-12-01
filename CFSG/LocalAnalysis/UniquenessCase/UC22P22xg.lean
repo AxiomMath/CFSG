@@ -136,11 +136,11 @@ theorem NatDec.exists_act_ne (D : Data G) {Umod : Type} [AddCommGroup Umod] [Mod
   let stabI : Subgroup (MBar D.M D.U) :=
     { carrier := {a | ∀ y ∈ natIi ρ (mbarImage D.M D.U (proofN D)) (Nb i), ρ a y = y}
       mul_mem' := fun {a b} ha hb y hy => by
-        rw [map_mul, Module.End.mul_apply, hb y hy, ha y hy]
+        rw [map_mul, mul_apply_eq_comp, hb y hy, ha y hy]
       one_mem' := fun y _ => by simp
       inv_mem' := fun {a} ha y hy => by
         conv_lhs => rw [← ha y hy]
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] }
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] }
   set R : Subgroup G :=
     (stabI.comap (QuotientGroup.mk' (kerAct D.M D.U).normalCore)).map D.M.subtype with hRdef
   have hTR : jOf D.T ≤ R := fun x hx => by
@@ -160,8 +160,8 @@ theorem NatDec.exists_act_ne (D : Data G) {Umod : Type} [AddCommGroup Umod] [Mod
       d.inv_Ii (Subgroup.inv_mem _ hnb) i y hy
     have hz' : ρ (QuotientGroup.mk' (kerAct D.M D.U).normalCore z) (ρ nb⁻¹ y) = ρ nb⁻¹ y :=
       hz _ hy'
-    rw [map_mul, map_mul, map_inv, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply,
-      hz', ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [map_mul, map_mul, map_inv, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+      hz', ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     rfl
   have hNR := jOf_M_le_of_normalized D hTR hR
   apply d.ne_bot i

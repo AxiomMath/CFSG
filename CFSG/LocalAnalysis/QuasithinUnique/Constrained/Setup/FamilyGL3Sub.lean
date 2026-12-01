@@ -22,7 +22,7 @@ theorem IsInvRep.map_eq {ρ : G →* (E ≃ₗ[ZMod 2] E)} {D : Submodule (ZMod 
     exact hD g y hy
   · refine ⟨ρ g⁻¹ x, hD g⁻¹ x hx, ?_⟩
     change ρ g (ρ g⁻¹ x) = x
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     rfl
 
 @[expose] noncomputable def subRep (ρ : G →* (E ≃ₗ[ZMod 2] E)) (D : Submodule (ZMod 2) E)
@@ -32,7 +32,7 @@ theorem IsInvRep.map_eq {ρ : G →* (E ≃ₗ[ZMod 2] E)} {D : Submodule (ZMod 
     simp only [LinearEquiv.ofSubmodules_apply, map_one]
     rfl)
   map_mul' g h := LinearEquiv.ext fun x => Subtype.ext (by
-    simp only [LinearEquiv.ofSubmodules_apply, map_mul, LinearEquiv.mul_apply])
+    simp only [LinearEquiv.ofSubmodules_apply, map_mul, mul_apply_eq_comp])
 
 theorem subRep_apply (ρ : G →* (E ≃ₗ[ZMod 2] E)) (D : Submodule (ZMod 2) E) (hD : IsInvRep ρ D)
     (g : G) (x : D) : ((subRep ρ D hD g x : D) : E) = ρ g x := rfl
@@ -46,7 +46,7 @@ theorem subRep_apply (ρ : G →* (E ≃ₗ[ZMod 2] E)) (D : Submodule (ZMod 2) 
     simp
   map_mul' g h := LinearEquiv.ext fun x => by
     obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective D x
-    simp only [Submodule.Quotient.equiv_apply, Submodule.mapQ_apply, LinearEquiv.mul_apply]
+    simp only [Submodule.Quotient.equiv_apply, Submodule.mapQ_apply, mul_apply_eq_comp]
     simp
 
 theorem quotRep_mk (ρ : G →* (E ≃ₗ[ZMod 2] E)) (D : Submodule (ZMod 2) E) (hD : IsInvRep ρ D)

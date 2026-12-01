@@ -361,17 +361,17 @@ theorem pow_eq_one_of_fix (T : RealStr σ m) (hσ : IsUnitaryInvolution σ)
     | zero => intro c; simp
     | succ n ih =>
       intro c
-      rw [pow_succ, Module.End.mul_apply, hyι, ih, Matrix.mulVec_mulVec, ← pow_succ]
+      rw [pow_succ, mul_apply_eq_comp, hyι, ih, Matrix.mulVec_mulVec, ← pow_succ]
   have hpowfix : ∀ (n : ℕ), ∀ w ∈ perp σ P, (y ^ n) w = w := by
     intro n
     induction n with
     | zero => intro w _; simp
-    | succ n ih => intro w hw; rw [pow_succ, Module.End.mul_apply, hfix w hw, ih w hw]
+    | succ n ih => intro w hw; rw [pow_succ, mul_apply_eq_comp, hfix w hw, ih w hw]
   refine LinearMap.ext fun w => ?_
   have hw : w ∈ P ⊔ perp σ P := by rw [hsplit]; trivial
   obtain ⟨u, hu, w', hw', rfl⟩ := Submodule.mem_sup.mp hw
   obtain ⟨c0, c1, rfl⟩ := Submodule.mem_span_pair.mp hu
   have hc : c0 • a + c1 • b = ι ![c0, c1] := by simp [ι]
-  rw [map_add, hc, hpowι, hYpow, hpowfix _ w' hw', Matrix.one_mulVec, Module.End.one_apply]
+  rw [map_add, hc, hpowι, hYpow, hpowfix _ w' hw', Matrix.one_mulVec, one_apply_eq_self]
 
 end Fix

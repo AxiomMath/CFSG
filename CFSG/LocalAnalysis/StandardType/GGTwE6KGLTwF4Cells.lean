@@ -52,7 +52,7 @@ private theorem ggFix_conj_eq_centralizer_twF4Cell {G : Type*} [Group G] (x : G)
     ggFix (MulAut.conj x) = Subgroup.centralizer {x} := by
   ext h
   rw [mem_ggFix, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff,
-    mul_inv_eq_iff_eq_mul, eq_comm]
+    mul_inv_eq_iff_eq_mul, eq_comm, commute_iff_eq]
 
 private theorem map_centralizer_twF4Cell {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
     (x : G) : (Subgroup.centralizer {x}).map e.toMonoidHom = Subgroup.centralizer {e x} := by
@@ -61,8 +61,10 @@ private theorem map_centralizer_twF4Cell {G G' : Type*} [Group G] [Group G'] (e 
     Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro h
+    rw [commute_iff_eq] at h ⊢
     simpa using congrArg e h
   · intro h
+    rw [commute_iff_eq] at h ⊢
     apply e.injective
     simpa using h
 

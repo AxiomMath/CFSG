@@ -72,11 +72,10 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Timmesfeld.Exceptional
 
 theorem card_relWeylTwist_D4 : Nat.card (relWeylTwist TwistTag.D4) = 12 := by
   classical
-  have : Fintype (WeylGroup TwistTag.D4.tag) := Fintype.ofFinite _
   have h := sum_length_relWeylTwist_D4 1
   simp only [one_pow, Finset.sum_const, smul_eq_mul, mul_one, geomSum, Finset.card_range] at h
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-  convert h using 1
+  exact h
 
 theorem d4_monomial_le_root {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (K : Type) [Field K]
     [Finite K] (hK : Nat.card K = (p ^ f) ^ 3) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (p ^ f)) :

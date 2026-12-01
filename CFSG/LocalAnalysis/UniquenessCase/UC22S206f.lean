@@ -81,7 +81,7 @@ theorem uc22s206f_descent [FiniteDimensional F V] {X Y : Module.End F V} (hX3 : 
     | zero => intro u hu; simpa using hu
     | succ k ih =>
       intro u hu
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       exact hYU _ (ih u hu)
   have hNU : ∀ u ∈ U, (∑ i ∈ Finset.range 7, Y ^ i) u = 0 := by
     rintro _ ⟨v, rfl⟩
@@ -90,20 +90,20 @@ theorem uc22s206f_descent [FiniteDimensional F V] {X Y : Module.End F V} (hX3 : 
   have hWX : ∀ w ∈ W, X w = w := by
     intro w hw
     have h := (Submodule.mem_inf.mp hw).2
-    rwa [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h
+    rwa [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h
   have hWU : ∀ w ∈ W, w ∈ U := fun w hw => (Submodule.mem_inf.mp hw).1
   have hmemW : ∀ w ∈ U, X w = w → w ∈ W := by
     intro w hwU hwX
     refine Submodule.mem_inf.mpr ⟨hwU, ?_⟩
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, hwX, sub_self]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, hwX, sub_self]
   have hXT : X * (1 + X + X ^ 2) = 1 + X + X ^ 2 := by
     have h : X * (1 + X + X ^ 2) = X ^ 3 + X + X ^ 2 := by noncomm_ring
     rw [h, hX3]
   have hT : ∀ u ∈ U, (1 + X + X ^ 2 : Module.End F V) u ∈ W := by
     intro u hu
     refine hmemW _ ?_ ?_
-    · rw [LinearMap.add_apply, LinearMap.add_apply, Module.End.one_apply, sq,
-        Module.End.mul_apply]
+    · rw [LinearMap.add_apply, LinearMap.add_apply, one_apply_eq_self, sq,
+        mul_apply_eq_comp]
       exact U.add_mem (U.add_mem hu (hXU u hu)) (hXU _ (hXU u hu))
     · show (X * (1 + X + X ^ 2) : Module.End F V) u = _
       rw [hXT]
@@ -120,7 +120,7 @@ theorem uc22s206f_descent [FiniteDimensional F V] {X Y : Module.End F V} (hX3 : 
       exact U.add_mem (U.add_mem (hYU _ (hWU w hw)) (hYkU 2 _ (hWU w hw)))
         (hYkU 4 _ (hWU w hw))
     · show (X * (Y + Y ^ 2 + Y ^ 4)) w = _
-      rw [hXη, Module.End.mul_apply, hWX w hw]
+      rw [hXη, mul_apply_eq_comp, hWX w hw]
   have hWS : ∀ w ∈ W, w ∈ S := fun w hw => Submodule.mem_sup_left (Submodule.mem_sup_left hw)
   have hYWS : ∀ w ∈ W, Y w ∈ S := fun w hw =>
     Submodule.mem_sup_left (Submodule.mem_sup_right (Submodule.mem_map_of_mem hw))
@@ -129,20 +129,20 @@ theorem uc22s206f_descent [FiniteDimensional F V] {X Y : Module.End F V} (hX3 : 
   have hY3WS : ∀ w ∈ W, (Y ^ 3) w ∈ S := by
     intro w hw
     rw [uc22s206f_cube Y, LinearMap.sub_apply, hNU w (hWU w hw), sub_zero, LinearMap.add_apply,
-      LinearMap.add_apply, Module.End.mul_apply, Module.End.mul_apply, Module.End.one_apply]
+      LinearMap.add_apply, mul_apply_eq_comp, mul_apply_eq_comp, one_apply_eq_self]
     refine S.add_mem (S.add_mem (hWS w hw) (hYWS _ ?_)) (hY2WS _ (hηW w hw))
-    rw [LinearMap.add_apply, Module.End.one_apply]
+    rw [LinearMap.add_apply, one_apply_eq_self]
     exact W.add_mem hw (hηW w hw)
   have hSY : ∀ s ∈ S, Y s ∈ S := by
     have hle : S ≤ S.comap Y := by
       refine sup_le (sup_le (fun w hw => hYWS w hw) ?_) ?_
       · rintro _ ⟨w, hw, rfl⟩
         show Y (Y w) ∈ S
-        rw [← Module.End.mul_apply, ← sq]
+        rw [← mul_apply_eq_comp, ← sq]
         exact hY2WS w hw
       · rintro _ ⟨w, hw, rfl⟩
         show Y ((Y ^ 2) w) ∈ S
-        rw [← Module.End.mul_apply, ← pow_succ']
+        rw [← mul_apply_eq_comp, ← pow_succ']
         exact hY3WS w hw
     exact fun s hs => hle hs
   have hSYk : ∀ k : ℕ, ∀ s ∈ S, (Y ^ k) s ∈ S := by
@@ -151,21 +151,21 @@ theorem uc22s206f_descent [FiniteDimensional F V] {X Y : Module.End F V} (hX3 : 
     | zero => intro s hs; simpa using hs
     | succ k ih =>
       intro s hs
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       exact hSY _ (ih s hs)
   have hUS : U ≤ S := by
     intro u hu
     have hX2u : (X ^ 2) u ∈ U := by
-      rw [sq, Module.End.mul_apply]
+      rw [sq, mul_apply_eq_comp]
       exact hXU _ (hXU u hu)
     have hsum : (∑ i ∈ Finset.range 7, Y ^ (7 - i) * (1 + X + X ^ 2) * Y ^ i :
         Module.End F V) u ∈ S := by
       rw [LinearMap.sum_apply]
       refine S.sum_mem fun i _ => ?_
-      rw [Module.End.mul_apply, Module.End.mul_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp]
       exact hSYk _ _ (hWS _ (hT _ (hYkU i u hu)))
     rw [uc22s206f_average hY7 hXY, LinearMap.add_apply, LinearMap.add_apply,
-      Module.End.mul_apply, Module.End.mul_apply, hNU _ (hXU u hu), hNU _ hX2u, add_zero,
+      mul_apply_eq_comp, mul_apply_eq_comp, hNU _ (hXU u hu), hNU _ hX2u, add_zero,
       add_zero, Module.End.ofNat_apply, ← ofNat_smul_eq_nsmul F] at hsum
     exact (S.smul_mem_iff h7).mp hsum
   have hWk : Module.finrank F W ≤ Module.finrank F (LinearMap.ker (X - 1)) :=

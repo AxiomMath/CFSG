@@ -41,11 +41,11 @@ private theorem zan_refl_commute (hn : 3 ≤ Module.finrank (ZMod p) U)
   have htinv : t⁻¹ v = v := by
     simpa only [htv, LinearEquiv.coe_inv] using t.symm_apply_apply v
   have hbv : t (b v) = b v := by
-    simpa only [LinearEquiv.mul_apply, LinearEquiv.coe_inv,
+    simpa only [mul_apply_eq_comp, LinearEquiv.coe_inv,
       LinearEquiv.apply_symm_apply] using congrArg b hcv
   have hgv : g v = v := by
     dsimp only [g]
-    simpa only [LinearEquiv.mul_apply, LinearEquiv.coe_inv, htinv, hbv] using
+    simpa only [mul_apply_eq_comp, LinearEquiv.coe_inv, htinv, hbv] using
       b.symm_apply_apply v
   have hmem : (g : Module.End (ZMod p) U) - 1 ∈
       Algebra.adjoin (ZMod p)

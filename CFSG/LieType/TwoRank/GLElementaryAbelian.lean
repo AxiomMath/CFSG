@@ -35,7 +35,7 @@ private lemma apply_eq_zero_of_mem_maxGenEigenspace_zero
     simpa using (Module.End.mem_maxGenEigenspace S 0 v).mp hv
   cases k with
   | zero =>
-    simp only [pow_zero, Module.End.one_apply] at hk
+    simp only [pow_zero, one_apply_eq_self] at hk
     rw [hk, map_zero]
   | succ j =>
     rw [pow_succ_eq_pow_smul_self_of_mul_self_eq_smul_self S hS j] at hk
@@ -58,11 +58,11 @@ private lemma maxGenEigenspace_le_eigenspace_of_mul_self_eq_one
   have hTT : ∀ w : V, T (T w) = w := by
     intro w
     have h := congrArg (fun A : Module.End F V => A w) hT
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hS : (T - μ • 1) * (T - μ • 1) = (-(2 * μ)) • (T - μ • 1) := by
     ext w
-    simp only [Module.End.mul_apply, LinearMap.sub_apply, LinearMap.smul_apply,
-      Module.End.one_apply, map_sub, map_smul, smul_sub, smul_smul]
+    simp only [mul_apply_eq_comp, LinearMap.sub_apply, LinearMap.smul_apply,
+      one_apply_eq_self, map_sub, map_smul, smul_sub, smul_smul]
     rw [hTT w, hμ']
     have hscalar : (-(2 * μ) : F) * μ = -2 := by
       rw [neg_mul, mul_assoc, hμ', mul_one]
@@ -73,7 +73,7 @@ private lemma maxGenEigenspace_le_eigenspace_of_mul_self_eq_one
     exact hv
   have hzero : (T - μ • 1) v = 0 :=
     apply_eq_zero_of_mem_maxGenEigenspace_zero (T - μ • 1) hc hS hv'
-  simpa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] using hzero
+  simpa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] using hzero
 
 private lemma sq_eq_one_of_maxGenEigenspace_ne_bot
     {T : Module.End F V} (hT : T * T = 1) {μ : F}
@@ -96,16 +96,16 @@ private lemma sq_eq_one_of_maxGenEigenspace_ne_bot
       | zero => exact Or.inl (by simpa using hk)
       | succ k =>
         rw [pow_succ'] at hk
-        simp only [Module.End.mul_apply] at hk
+        simp only [mul_apply_eq_comp] at hk
         by_cases hk' : ((T - μ • 1) ^ k) v = 0
         · exact ih k (Nat.lt_succ_self k) hk'
         · exact Or.inr ⟨((T - μ • 1) ^ k) v, hk', hk⟩
   obtain ⟨w, hw0, hSw⟩ := hker_ex
   have hTw : T w = μ • w := by
-    simpa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] using hSw
+    simpa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] using hSw
   have hTTw : T (T w) = w := by
     have h := congrArg (fun A : Module.End F V => A w) hT
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hcoef : μ * μ - 1 = 0 := by
     have hww : (μ * μ) • w = w := by
       calc (μ * μ) • w = μ • (μ • w) := (smul_smul μ μ w).symm
@@ -126,7 +126,7 @@ private lemma iSup_maxGenEigenspace_eq_top_of_mul_self_eq_one
   intro v _
   have hTT : T (T v) = v := by
     have h := congrArg (fun A : Module.End F V => A v) hT
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have h1 : v + T v ∈ T.eigenspace 1 := by
     rw [Module.End.mem_eigenspace_iff]
     rw [map_add, hTT, one_smul]

@@ -24,10 +24,10 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {G : Type*} [Group G]
       invFun := fun u => ⟨ρ g⁻¹ u, hU g⁻¹ u u.2⟩
       left_inv := fun u => Subtype.ext (by
         show (ρ g⁻¹) ((ρ g) (u : V)) = (u : V)
-        rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl)
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl)
       right_inv := fun u => Subtype.ext (by
         show (ρ g) ((ρ g⁻¹) (u : V)) = (u : V)
-        rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]; rfl) }
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]; rfl) }
   map_one' := by
     ext u
     show ρ 1 u = u

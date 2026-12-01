@@ -68,7 +68,7 @@ theorem oddUni_long (c : K) :
   ext a b
   rcases a with i | k | i <;> rcases b with j | l | j
   all_goals simp [oddUni, Matrix.one_apply, Matrix.single_apply]
-  all_goals fin_cases i <;> fin_cases j <;> simp
+  fin_cases i <;> fin_cases j <;> simp
 
 theorem act_eq_of_long_aux (x : Gam hK) (hx : x.1.right = 1) {α : K}
     (h1 : ∀ r : HypIndex 2 1, r ≠ Sum.inl 0 → lmat x r (Sum.inl 0) = 0)

@@ -54,12 +54,12 @@ private theorem eq_zero_of_apply_eq_symm (hx : OddOrderIsometry Q p x) (hp : Odd
     induction k with
     | zero => simp
     | succ k ih =>
-      rw [show 2 * (k + 1) = 2 + 2 * k by ring, pow_add, LinearEquiv.mul_apply, ih, pow_two,
-        LinearEquiv.mul_apply, h2]
+      rw [show 2 * (k + 1) = 2 + 2 * k by ring, pow_add, mul_apply_eq_comp, ih, pow_two,
+        mul_apply_eq_comp, h2]
   obtain ⟨k, rfl⟩ := hp
   have h1 : x v = v := by
     have hp1 : (x ^ (2 * k + 1)) v = v := by rw [hx.pow_eq_one]; rfl
-    rw [pow_succ', LinearEquiv.mul_apply, h2k] at hp1
+    rw [pow_succ', mul_apply_eq_comp, h2k] at hp1
     exact hp1
   exact Submodule.disjoint_def.mp hx.fixed_others.1.disjoint v (mem_fixedSpace.mpr h1) hv
 

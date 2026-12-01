@@ -24,7 +24,7 @@ theorem Gsp.app_one (v : V) : (1 : Gsp B).app v = v := rfl
 theorem Gsp.app_inv_app (g : Gsp B) (v : V) : g⁻¹.app (g.app v) = v := by
   show ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V)
     (((g : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) v) = v
-  rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_apply_eq_self]
 
 theorem Gsp.app_app_inv (g : Gsp B) (v : V) : g.app (g⁻¹.app v) = v := by
   have := Gsp.app_inv_app g⁻¹ v

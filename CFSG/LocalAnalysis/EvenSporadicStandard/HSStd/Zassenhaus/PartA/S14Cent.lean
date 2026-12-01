@@ -164,7 +164,8 @@ theorem centralizer_xbar_eq (hA : AutFacts ↥c.L₁) :
     have : g = ⟨z0, c.Zc_le_Jc hz0⟩ * ⟨c.Phi0 p, c.Phi0_mem_J p⟩ := Subtype.ext hge
     rw [this, map_mul, (c.mkY_eq_one_iff ⟨z0, c.Zc_le_Jc hz0⟩).2 hz0, one_mul]
   · rintro ⟨p, hp⟩
-    rw [mem_centralizer_singleton_iff, ← hp, Phi1_apply, xbar, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hp, Phi1_apply, xbar,
+      ← map_mul, ← map_mul]
     congr 1
     have hR : c.Phi0 p ∈ c.Rc := by
       rw [c.Rc_eq]

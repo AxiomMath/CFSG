@@ -61,9 +61,9 @@ theorem apply_mem_radSing {Q : QuadraticForm (ZMod 2) V} {T : Subgroup (V ≃ₗ
     rw [mem_fixSub]
     intro h hh
     have hx' : (g⁻¹ * h * g) x = x := (mem_fixSub.mp hxW) _ (hconj' h hh)
-    calc h (g x) = (h * g) x := by rw [LinearEquiv.mul_apply]
+    calc h (g x) = (h * g) x := by rw [mul_apply_eq_comp]
       _ = (g * (g⁻¹ * h * g)) x := by rw [show h * g = g * (g⁻¹ * h * g) by group]
-      _ = g ((g⁻¹ * h * g) x) := by rw [LinearEquiv.mul_apply]
+      _ = g ((g⁻¹ * h * g) x) := by rw [mul_apply_eq_comp]
       _ = g x := by rw [hx']
   have hP : g x ∈ perpSub Q (fixSub T) := by
     rw [mem_perpSub]
@@ -72,10 +72,10 @@ theorem apply_mem_radSing {Q : QuadraticForm (ZMod 2) V} {T : Subgroup (V ≃ₗ
       rw [mem_fixSub]
       intro h hh
       have hy' : (g * h * g⁻¹) y = y := (mem_fixSub.mp hy) _ (hconj h hh)
-      calc h (g⁻¹ y) = (h * g⁻¹) y := by rw [LinearEquiv.mul_apply]
+      calc h (g⁻¹ y) = (h * g⁻¹) y := by rw [mul_apply_eq_comp]
         _ = (g⁻¹ * (g * h * g⁻¹)) y := by
           rw [show h * g⁻¹ = g⁻¹ * (g * h * g⁻¹) by group]
-        _ = g⁻¹ ((g * h * g⁻¹) y) := by rw [LinearEquiv.mul_apply]
+        _ = g⁻¹ ((g * h * g⁻¹) y) := by rw [mul_apply_eq_comp]
         _ = g⁻¹ y := by rw [hy']
     have hzero : polar Q x (g⁻¹ y) = 0 := (mem_perpSub.mp hxP) _ hgy
     calc polar Q (g x) y = polar Q (g x) (g (g⁻¹ y)) := by simp
@@ -183,7 +183,7 @@ theorem radSing_ne_bot (Q : QuadraticForm (ZMod 2) V)
       map_mul' := by
         intro s t
         ext x
-        simp [LinearEquiv.mul_apply, Subgroup.coe_mul] }
+        simp [Subgroup.coe_mul] }
   let : MulAction T Wp := MulAction.compHom Wp actW
   have hWp_even : 2 ∣ Nat.card Wp := by
     have : FiniteDimensional (ZMod 2) Wp := Module.Finite.of_finite
@@ -365,7 +365,7 @@ theorem radSing_ne_bot (Q : QuadraticForm (ZMod 2) V)
         map_mul' := by
           intro s t
           ext y
-          simp [LinearEquiv.mul_apply, Subgroup.coe_mul] }
+          simp [Subgroup.coe_mul] }
     let : MulAction T Y := MulAction.compHom Y actY
     let zY : Y := ⟨0, by simp⟩
     obtain ⟨y, hyfix, hyne0⟩ := h2.exists_fixed_point_of_prime_dvd_card_of_fixed_point

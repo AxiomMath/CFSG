@@ -115,7 +115,7 @@ public theorem hktAbelianPResidual_ne_top_of_hasNormalPComplement_of_dvd_card
   let : Nontrivial (G ⧸ N) := hquot_nontriv
   have hcomm_ne_top : commutator (G ⧸ N) ≠ (⊤ : Subgroup (G ⧸ N)) := by
     have : Group.IsNilpotent (G ⧸ N) := IsPGroup.isNilpotent (p := q) hquotp
-    have : Group.IsSolvable (G ⧸ N) := IsNilpotent.to_isSolvable
+    have : Group.IsSolvable (G ⧸ N) := Group.IsNilpotent.to_isSolvable
     exact (Group.IsSolvable.commutator_lt_top_of_nontrivial (G := G ⧸ N)).ne
   let φ : G →* ((G ⧸ N) ⧸ commutator (G ⧸ N)) :=
     (QuotientGroup.mk' (commutator (G ⧸ N))).comp (QuotientGroup.mk' N)
@@ -148,7 +148,7 @@ public theorem hktAbelianPResidual_ne_top_of_hasNormalPComplement_of_dvd_card
       have : IsMulCommutative ((G ⧸ N) ⧸ commutator (G ⧸ N)) :=
         (Subgroup.Normal.quotient_commutative_iff_commutator_le
           (N := commutator (G ⧸ N))).mpr le_rfl
-      exact Abelianization.commutator_subset_ker (f := φ)
+      exact Group.Abelianization.commutator_le_ker (f := φ)
     have hquot_ker_p : IsPGroup q (G ⧸ φ.ker) := by
       let e : G ⧸ φ.ker ≃* φ.range := QuotientGroup.quotientKerEquivRange φ
       have hrange_p : IsPGroup q φ.range := by

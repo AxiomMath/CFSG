@@ -226,7 +226,7 @@ theorem isPGroup_secImg_core (hL : TightLargeHypR r n Y R S t) :
       ⊤ := by
     refine eq_top_iff.mpr fun g _ => ?_
     obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective _ g
-    rw [hzt, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [hzt, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp (layerY_le_centralizer g.2))
   rw [htop] at hsub

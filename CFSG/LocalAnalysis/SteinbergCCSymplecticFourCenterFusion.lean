@@ -24,24 +24,24 @@ theorem blockMat_mul_blockInvMat {s : K} (hs : s ≠ 0) (t : K) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [blockMat, blockInvMat, Matrix.mul_apply, Fin.sum_univ_four, hs]
-  all_goals field_simp
-  all_goals ring
+  field_simp
+  ring
 
 theorem blockInvMat_mul_blockMat {s : K} (hs : s ≠ 0) (t : K) :
     blockInvMat s t * blockMat s t = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [blockMat, blockInvMat, Matrix.mul_apply, Fin.sum_univ_four, hs]
-  all_goals field_simp
-  all_goals ring
+  field_simp
+  ring
 
 theorem blockMat_mem {s : K} (hs : s ≠ 0) (t : K) :
     (blockMat s t)ᵀ * minorJ K * blockMat s t = minorJ K := by
   ext k l
   rw [transpose_mul_minorJ_mul_apply, minorJ_apply]
   fin_cases k <;> fin_cases l <;> simp [blockMat, hs]
-  all_goals field_simp
-  all_goals ring
+  field_simp
+  ring
 
 theorem blockMat_conj [CharP K 2] {s : K} (hs : s ≠ 0) (t b : K) :
     blockMat s t * uMat 0 b (t ^ 2) (s ^ 2) * blockInvMat s t =

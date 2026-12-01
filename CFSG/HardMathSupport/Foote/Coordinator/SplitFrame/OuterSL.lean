@@ -58,16 +58,16 @@ theorem descendAut_conj (g : SL(n, K)) :
 
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag in
 theorem derivedSeries_mulAut_SL_le [Finite K] (hn : 3 ≤ n) :
-    derivedSeries (MulAut SL(n, K)) 3 ≤ (MulAut.conj : SL(n, K) →* MulAut SL(n, K)).range := by
+    Subgroup.derivedSeries (MulAut SL(n, K)) 3 ≤ (MulAut.conj : SL(n, K) →* MulAut SL(n, K)).range := by
   intro φ hφ
-  have h1 : descendAut n K φ ∈ derivedSeries (MulAut (projectiveSL n K)) 3 :=
-    map_derivedSeries_le_derivedSeries (descendAut n K) 3 ⟨φ, hφ, rfl⟩
+  have h1 : descendAut n K φ ∈ Subgroup.derivedSeries (MulAut (projectiveSL n K)) 3 :=
+    Subgroup.map_derivedSeries_le_derivedSeries (descendAut n K) 3 ⟨φ, hφ, rfl⟩
   have htop := (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.automorphism_generation
     (K := K) hn).1
   have hR := (standard_outer_quotients (n := n) (K := K)).2.2.2.2.2.2.2.2.2
-  have h3 : derivedSeries (MulAut (projectiveSL n K)) 3 ≤
+  have h3 : Subgroup.derivedSeries (MulAut (projectiveSL n K)) 3 ≤
       (MulAut.conj : projectiveSL n K →* MulAut (projectiveSL n K)).range := by
-    simp only [derivedSeries_succ, derivedSeries_zero]
+    simp only [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero]
     rw [← htop]
     exact hR
   obtain ⟨p, hp⟩ := h3 h1
@@ -77,7 +77,7 @@ theorem derivedSeries_mulAut_SL_le [Finite K] (hn : 3 ≤ n) :
 theorem isSolvable_out_SL [Finite K] (hn : 3 ≤ n) :
     Group.IsSolvable (MulAut SL(n, K) ⧸ (MulAut.conj : SL(n, K) →* MulAut SL(n, K)).range) := by
   refine ⟨⟨3, ?_⟩⟩
-  rw [← map_derivedSeries_eq (QuotientGroup.mk'_surjective _), eq_bot_iff]
+  rw [← Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective _), eq_bot_iff]
   rintro _ ⟨φ, hφ, rfl⟩
   rw [mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
   exact derivedSeries_mulAut_SL_le hn hφ

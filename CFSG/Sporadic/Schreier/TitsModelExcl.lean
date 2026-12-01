@@ -27,10 +27,10 @@ theorem map_centralizer_of_injective {G H : Type*} [Group G] [Group H] (f : G �
     Subgroup.mem_centralizer_singleton_iff]
   constructor
   · rintro ⟨u, hu, rfl⟩
-    exact ⟨⟨u, rfl⟩, by rw [← map_mul, ← map_mul, hu]⟩
+    exact ⟨⟨u, rfl⟩, hu.map f⟩
   · rintro ⟨⟨u, rfl⟩, hu⟩
     refine ⟨u, hf ?_, rfl⟩
-    rw [map_mul, map_mul, hu]
+    rw [map_mul, map_mul, hu.eq]
 
 theorem CTUC_Tits_model_almost_simple_full_involution_centralizer_exclusion
     (X : Type) [Group X]

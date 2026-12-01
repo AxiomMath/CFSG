@@ -112,7 +112,7 @@ private def frameVGEquiv : (Fin 4 → ZMod 3) ≃ₗ[ZMod 3] frameVG where
   right_inv t := by
     refine Subtype.ext ?_
     funext k
-    fin_cases k <;> simp [frameVG] <;> (try exact t.2.2); (try exact t.2.1)
+    fin_cases k <;> simp [frameVG, t.2.1, t.2.2]
   map_add' u v := by
     refine Subtype.ext ?_
     funext k

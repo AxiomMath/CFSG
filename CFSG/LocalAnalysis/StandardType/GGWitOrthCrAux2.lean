@@ -30,7 +30,7 @@ theorem owCr_T_apply {K : Type*} [Field K] {U : Type*} [AddCommGroup U] [Module 
     (owCr_orthRefl Q a ha * owCr_orthRefl Q (a + u) ha') v
       = v + (polarBilin Q v u / Q a) • a
         - ((polarBilin Q v a + polarBilin Q v u) / Q a) • u := by
-  rw [LinearEquiv.mul_apply, owCr_orthRefl_apply, owCr_orthRefl_apply,
+  rw [mul_apply_eq_comp, owCr_orthRefl_apply, owCr_orthRefl_apply,
     owCr_Q_add_eq Q a u hu hau]
   have hcoef : ∀ x y : K,
       (Q a)⁻¹ * (x - (Q a)⁻¹ * (x + y) * (Q a + Q a + 0)) = (Q a)⁻¹ * (-x - 2 * y) := by
@@ -59,7 +59,7 @@ theorem owCr_N_cube {K : Type*} [Field K] {U : Type*} [AddCommGroup U] [Module K
     owCr_N Q a u ha ^ 3 = 0 := by
   have hau' : polar Q a u = 0 := by rw [polar_comm, ← polarBilin_apply_apply, hau]
   ext v
-  simp only [pow_succ, pow_zero, Module.End.mul_apply, Module.End.one_apply, owCr_N_apply,
+  simp only [pow_succ, pow_zero, mul_apply_eq_comp, one_apply_eq_self, owCr_N_apply,
     map_sub, map_smul, polarBilin_apply_apply, polar_self,
     polar_comm, hu, hau, hau',
     two_smul, smul_zero, LinearMap.zero_apply]

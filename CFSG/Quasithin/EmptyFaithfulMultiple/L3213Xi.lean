@@ -41,11 +41,11 @@ theorem conj_mem_sectionCentralizer {X K : Subgroup G} {n g : G}
 
 theorem le_of_le_sup_commutator {N X : Subgroup G} (hn : X ≤ Subgroup.normalizer (N : Set G))
     (hsolv : Group.IsSolvable X) (h : X ≤ N ⊔ ⁅X, X⁆) : X ≤ N := by
-  let D : ℕ → Subgroup G := fun k => (derivedSeries X k).map X.subtype
+  let D : ℕ → Subgroup G := fun k => (Subgroup.derivedSeries X k).map X.subtype
   have hD0 : D 0 = X := by
-    simp only [D, derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+    simp only [D, Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
   have hDs : ∀ k, D (k + 1) = ⁅D k, D k⁆ := fun k => by
-    simp only [D, derivedSeries_succ, Subgroup.map_commutator]
+    simp only [D, Subgroup.derivedSeries_succ, Subgroup.map_commutator]
   have hDX : ∀ k, D k ≤ X := fun k => Subgroup.map_subtype_le _
   have key : ∀ k, X ≤ N ⊔ D k := by
     intro k

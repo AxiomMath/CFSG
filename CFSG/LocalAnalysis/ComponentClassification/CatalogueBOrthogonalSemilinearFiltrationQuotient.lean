@@ -42,7 +42,7 @@ theorem linear_commutator_le_isometry (Q : QuadraticForm K (Fin d → K))
   have h : commutator (linearSimilarityPairs Q) ≤
       (matrixIsometryPairs Q).subgroupOf (linearSimilarityPairs Q) := by
     rw [← multiplierHom_kernel Q hQ]
-    exact Abelianization.commutator_subset_ker (multiplierHom Q hQ)
+    exact Group.Abelianization.commutator_le_ker (multiplierHom Q hQ)
   have hm := Subgroup.map_mono (f := (linearSimilarityPairs Q).subtype) h
   simpa only [commutator, Subgroup.map_commutator, Subgroup.map_top,
     Subgroup.range_subtype,
@@ -51,7 +51,7 @@ theorem linear_commutator_le_isometry (Q : QuadraticForm K (Fin d → K))
 theorem similarity_commutator_le_linear [Finite K] (Q : QuadraticForm K (Fin d → K)) :
     commutator (similarityPairs Q) ≤ linearSimilarityPairs Q := by
   let : IsCyclic (fieldProjection Q).range := fieldProjection_range_cyclic Q
-  have h := Abelianization.commutator_subset_ker (fieldProjection Q).rangeRestrict
+  have h := Group.Abelianization.commutator_le_ker (fieldProjection Q).rangeRestrict
   rwa [MonoidHom.ker_rangeRestrict] at h
 
 abbrev SimilarityIsometryQuotient (Q : QuadraticForm K (Fin d → K)) :=
@@ -59,15 +59,15 @@ abbrev SimilarityIsometryQuotient (Q : QuadraticForm K (Fin d → K)) :=
 
 theorem similarity_secondDerived_le_isometry [Finite K]
     (Q : QuadraticForm K (Fin d → K)) (hQ : ∃ v, Q v ≠ 0) :
-    derivedSeries (similarityPairs Q) 2 ≤ matrixIsometryPairs Q := by
+    Subgroup.derivedSeries (similarityPairs Q) 2 ≤ matrixIsometryPairs Q := by
   change ⁅commutator (similarityPairs Q), commutator (similarityPairs Q)⁆ ≤ _
   exact (Subgroup.commutator_mono (similarity_commutator_le_linear Q)
     (similarity_commutator_le_linear Q)).trans (linear_commutator_le_isometry Q hQ)
 
 theorem similarityIsometryQuotient_secondDerived [Finite K]
     (Q : QuadraticForm K (Fin d → K)) (hQ : ∃ v, Q v ≠ 0) :
-    derivedSeries (SimilarityIsometryQuotient Q) 2 = ⊥ := by
-  rw [← map_derivedSeries_eq (QuotientGroup.mk'_surjective (matrixIsometryPairs Q))]
+    Subgroup.derivedSeries (SimilarityIsometryQuotient Q) 2 = ⊥ := by
+  rw [← Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective (matrixIsometryPairs Q))]
   apply (Subgroup.map_eq_bot_iff _).mpr
   rw [QuotientGroup.ker_mk']
   exact similarity_secondDerived_le_isometry Q hQ
@@ -83,7 +83,7 @@ theorem quadratic_semilinear_multiplier_filtration [Finite K]
     IsCyclic (fieldProjection Q).range ∧
     IsCyclic (similarityPairs Q ⧸ linearSimilarityPairs Q) ∧
     IsMulCommutative (LinearIsometryQuotient Q) ∧
-    derivedSeries (SimilarityIsometryQuotient Q) 2 = ⊥ := by
+    Subgroup.derivedSeries (SimilarityIsometryQuotient Q) 2 = ⊥ := by
   have _hd := hd
   exact ⟨inferInstance, inferInstance, inferInstance, rfl,
     multiplierHom_kernel Q (exists_nonzero_value Q hQ), fieldProjection_range_cyclic Q,

@@ -138,7 +138,7 @@ theorem A6Frame.exists_mem_X (F : A6Frame N X x) {π : ↥N →* alternatingGrou
   have hx3 := F.orderOf_pi hk
   let f : X → ↥(centralizer ({π ⟨x, F.x_mem_N⟩} : Set (alternatingGroup (Fin 6)))) :=
     fun b => ⟨π ⟨b, F.X_mem_N b.2⟩, by
-      rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext (F.X_comm b.2)⟩
   have hinj : Function.Injective f := by
@@ -163,7 +163,7 @@ theorem A6Frame.exp_three (F : A6Frame N X x) {b : G} (hb : b ∈ X) : b ^ 3 = 1
   obtain ⟨π, hs, hk⟩ := F.exists_pi
   have hπb : π ⟨b, F.X_mem_N hb⟩ ∈
       centralizer ({π ⟨x, F.x_mem_N⟩} : Set (alternatingGroup (Fin 6))) := by
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (F.X_comm hb)
   have h3 := pow_three_of_mem_centralizer (F.orderOf_pi hk) _ hπb
@@ -267,12 +267,12 @@ theorem A6Frame.outer_of_not_fix (F : A6Frame N X x) {g : G}
     rw [← hcon x F.x_mem_N, hgx]
     group
   have hπl : π ⟨l, hl⟩ ∈ centralizer ({π ⟨x, F.x_mem_N⟩} : Set (alternatingGroup (Fin 6))) := by
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (mul_inv_eq_iff_eq_mul.1 hlx)
   have hπb : π ⟨b, F.X_mem_N hb⟩ ∈
       centralizer ({π ⟨x, F.x_mem_N⟩} : Set (alternatingGroup (Fin 6))) := by
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (F.X_comm hb)
   have hcomm := centralizer_commute_of_orderOf_eq_three (F.orderOf_pi hk) _ hπl _ hπb

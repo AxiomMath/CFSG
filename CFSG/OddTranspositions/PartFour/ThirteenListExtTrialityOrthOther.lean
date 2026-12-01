@@ -23,29 +23,29 @@ theorem extTrialityOrthOther_holds : ExtTrialityOrthOther := by
   · have : CharP F 2 := CFSG.SeitzReduction.F4Pilot.charP_two_of_natCard_eq_two_pow hF
     rcases (by omega : k = 2 ∨ k = 3 ∨ 5 ≤ k) with rfl | rfl | hk5
     · have hs := h.isSimpleGroup_derivedSeries_one (e₂.symm.trans e₁)
-      refine false_of_simple_normal_orthogonalPlus_two (N := derivedSeries _ 1) (fun a b => ?_)
+      refine false_of_simple_normal_orthogonalPlus_two (N := Subgroup.derivedSeries _ 1) (fun a b => ?_)
         hs ?_
-      · rw [derivedSeries_one, ← commutatorElement_def]
+      · rw [Subgroup.derivedSeries_one, ← commutatorElement_def]
         exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
       · by_contra hcon
         push Not at hcon
         exact h.not_isMulCommutative_derivedSeries_one (e₂.symm.trans e₁) ⟨⟨hcon⟩⟩
     · exact h.not_comm_outer (outer_comm_of_mulEquiv_commutator_orthogonalPlus_three h.simple hncM
         hF ((h.derivedEquiv (e₂.symm.trans e₁)).symm.trans
-          (MulEquiv.subgroupCongr (derivedSeries_one _))))
+          (MulEquiv.subgroupCongr (Subgroup.derivedSeries_one _))))
     · exact key ((h.derivedEquiv (e₂.symm.trans e₁)).symm.trans
-        (MulEquiv.subgroupCongr (derivedSeries_one _)))
+        (MulEquiv.subgroupCongr (Subgroup.derivedSeries_one _)))
         (outer_comm_commutator_orthogonalPlus_of_five_le hk5)
   · have : CharP F 2 := CFSG.SeitzReduction.F4Pilot.charP_two_of_natCard_eq_two_pow hF
     rcases (by omega : k = 1 ∨ k = 2 ∨ 3 ≤ k) with rfl | rfl | hk3
     · exact key ((h.derivedEquiv (e₂.symm.trans e₁)).symm.trans
-        (MulEquiv.subgroupCongr (derivedSeries_one _)))
+        (MulEquiv.subgroupCongr (Subgroup.derivedSeries_one _)))
         (outer_comm_commutator_orthogonalMinus_one hirr)
     · exact h.not_comm_outer (outer_comm_of_mulEquiv_commutator_orthogonalMinus_two h.simple hncM
         hirr hF ((h.derivedEquiv (e₂.symm.trans e₁)).symm.trans
-          (MulEquiv.subgroupCongr (derivedSeries_one _))))
+          (MulEquiv.subgroupCongr (Subgroup.derivedSeries_one _))))
     · exact key ((h.derivedEquiv (e₂.symm.trans e₁)).symm.trans
-        (MulEquiv.subgroupCongr (derivedSeries_one _)))
+        (MulEquiv.subgroupCongr (Subgroup.derivedSeries_one _)))
         (outer_comm_commutator_orthogonalMinus_of_three_le hk3 hirr hF)
 
 end CFSG.OddTranspositions.PartFour

@@ -195,7 +195,7 @@ theorem apply_Y2_of_factors {a n b c : V12 ≃ₗ[ZMod 2] V12} (ha : ∀ v ∈ Y
     ∀ v ∈ Y2, (a * n * b * c) v = (n * c) v := by
   intro v hv
   have hcv := mapsY2_flip2 hc hv
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [hb _ hcv, ha _ (mapsY2_node2 hn hcv)]
 
 theorem sigOf_of_normalizes {Z : Subgroup (V12 ≃ₗ[ZMod 2] V12)} {g n c : V12 ≃ₗ[ZMod 2] V12}
@@ -206,7 +206,7 @@ theorem sigOf_of_normalizes {Z : Subgroup (V12 ≃ₗ[ZMod 2] V12)} {g n c : V12
   refine Submodule.mem_inf.mpr ⟨?_, ?_⟩
   · rw [← hgv v hvY]
     exact apply_mem_subCommSpace hg hvZ
-  · rw [LinearEquiv.mul_apply]
+  · rw [mul_apply_eq_comp]
     exact mapsY2_node2 hn (mapsY2_flip2 hc hvY)
 
 theorem polar_eq_zero_of_le_sup {A A₁ A₂ B B₁ B₂ : Submodule (ZMod 2) V12}

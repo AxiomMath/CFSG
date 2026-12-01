@@ -470,8 +470,7 @@ theorem eq_top_of_fixedSub_le_of_slShort_mem {K : Type} [Field K] [Finite K] (σ
         Matrix.SpecialLinearGroup.map (algebraMap F K) M' := by
       refine Subtype.ext ?_
       ext i j
-      simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-        Matrix.map_apply]
+      simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
       exact (M' i j).2
     exact slShort_mem_FixedSub σ hσ3 _ hfix
   have hjmem : j ∈ N.comap (slShort σ.toRingHom hσ3) := hsl
@@ -538,8 +537,7 @@ theorem exists_conj_not_mem_sl2Range {K : Type} [Field K] (σ : K ≃+* K)
         y.1.map (algebraMap (fixedField σ.toRingHom) K) := by
       have hcoe' := hcoe.symm
       simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_inv,
-        hginv, hM, Matrix.SpecialLinearGroup.map_apply_coe,
-        RingHom.mapMatrix_apply] at hcoe'
+        hginv, hM, Matrix.SpecialLinearGroup.map_apply_coe] at hcoe'
       exact hcoe'
     have h2SL : g * Matrix.SpecialLinearGroup.map
         (algebraMap (fixedField σ.toRingHom) K) M =
@@ -554,8 +552,8 @@ theorem exists_conj_not_mem_sl2Range {K : Type} [Field K] (σ : K ≃+* K)
       rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul] at hij
       rw [Matrix.SpecialLinearGroup.map_apply_coe,
         Matrix.SpecialLinearGroup.map_apply_coe] at hij
-      simp only [RingHom.mapMatrix_apply] at hij
-      simpa [Matrix.map_apply, Matrix.mul_apply, hM] using hij
+      simp only [hM] at hij
+      exact hij
     exact h2
   obtain ⟨y, hy, hgy⟩ := CFSG.HardMathSupport.Seitz.TrialityOdd.Proving.mem_SL2_of_normalizes_SL2
     h3 (g : Matrix (Fin 2) (Fin 2) K) g.2 hnorm
@@ -563,7 +561,7 @@ theorem exists_conj_not_mem_sl2Range {K : Type} [Field K] (σ : K ≃+* K)
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.map_apply_coe, hgy]
   ext i j
-  simp only [RingHom.mapMatrix_apply, Matrix.map_apply]
+  simp only [Matrix.map_apply]
   exact (y i j).2
 
 section Full

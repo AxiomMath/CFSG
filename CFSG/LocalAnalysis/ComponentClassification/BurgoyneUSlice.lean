@@ -91,7 +91,7 @@ theorem uPairSign_eq_neg_one (h2 : (2 : K) ≠ 0) {a b : Fin n} (hab : a ≠ b) 
     exact h2 (by linear_combination -e1)
   · rw [← hre, eq_neg_of_add_eq_zero_left h1]
     ext i j
-    by_cases hij : i = j <;> simp [hij, one_apply]
+    by_cases hij : i = j <;> simp [hij]
 
 theorem commute_of_centralize (hp2 : p ≠ 2) (hq5 : 5 ≤ p ^ f) (hn : 1 ≤ n)
     (hinj : Function.Injective (MulAut.conj : StatedProj (StatedSU n (p ^ f) K) →*

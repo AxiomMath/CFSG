@@ -77,23 +77,25 @@ theorem ne_one_of_tab {g : Γ} {t : List ℕ} (ht : tab 24 g = t) (h : t ≠ Lis
 theorem ne_of_tab {g h : Γ} {t u : List ℕ} (ht : tab 24 g = t) (hu : tab 24 h = u) (hne : t ≠ u) :
     g ≠ h := fun e => hne (by rw [← ht, ← hu, e])
 
-theorem exists_sg (i : ℕ) (hi : i < 4) : ∃ s ∈ m24Ctx.sg, tab 24 s = sTabsK.getD i [] := by
+theorem exists_sg (i : ℕ) (hi : i < 4) :
+    ∃ s ∈ (m24Ctx m24Lat_of_cert).sg, tab 24 s = sTabsK.getD i [] := by
   have hmem : sTabsK.getD i [] ∈ sTabsK := by
     interval_cases i <;> decide
-  have hs : sTabsK = m24Ctx.sg.map (tab 24) := by
+  have hs : sTabsK = (m24Ctx m24Lat_of_cert).sg.map (tab 24) := by
     rw [← sTabs_eq]
-    have h1 : genTabs 24 m24Ctx.sg = m24STabs := by
-      rw [m24Ctx.hsg, m24_D_sTabs]
+    have h1 : genTabs 24 (m24Ctx m24Lat_of_cert).sg = m24STabs := by
+      rw [(m24Ctx m24Lat_of_cert).hsg, m24_D_sTabs]
       rfl
     rw [← h1, genTabs, List.map_map]
     rfl
-  have key : ∀ t ∈ sTabsK, ∃ s ∈ m24Ctx.sg, tab 24 s = t := by
+  have key : ∀ t ∈ sTabsK, ∃ s ∈ (m24Ctx m24Lat_of_cert).sg, tab 24 s = t := by
     rw [hs]
     intro t ht
     exact List.mem_map.mp ht
   exact key _ hmem
 
-theorem gens_eq {j : ℕ} {w : List ℕ} (h : m24LatK.mw[j]! = [w]) : m24Ctx.gens j = [elt w] := by
+theorem gens_eq {j : ℕ} {w : List ℕ} (h : m24LatK.mw[j]! = [w]) :
+    (m24Ctx m24Lat_of_cert).gens j = [elt w] := by
   change (m24LatK.mw[j]!).map (wordElt m24a m24b) = _
   rw [h]
   rfl
@@ -103,37 +105,41 @@ theorem words : m24LatK.mw[5]! = [w5] ∧ m24LatK.mw[11]! = [w11] := by
   simp only [fi24WordsOK, Bool.and_eq_true, beq_iff_eq] at h
   exact h
 
-theorem elt_mem_Y {j : ℕ} {w : List ℕ} (h : m24LatK.mw[j]! = [w]) : elt w ∈ m24Ctx.Y j :=
-  m24Ctx.gens_mem_Y _ (by rw [gens_eq h]; exact List.mem_singleton_self _)
+theorem elt_mem_Y {j : ℕ} {w : List ℕ} (h : m24LatK.mw[j]! = [w]) :
+    elt w ∈ (m24Ctx m24Lat_of_cert).Y j :=
+  (m24Ctx m24Lat_of_cert).gens_mem_Y _ (by rw [gens_eq h]; exact List.mem_singleton_self _)
 
-theorem sg_mem_Y {s : Γ} (hs : s ∈ m24Ctx.sg) (j : ℕ) : s ∈ m24Ctx.Y j :=
-  m24Ctx.S_le_Y j (m24Ctx.sg_mem_S s hs)
+theorem sg_mem_Y {s : Γ} (hs : s ∈ (m24Ctx m24Lat_of_cert).sg) (j : ℕ) :
+    s ∈ (m24Ctx m24Lat_of_cert).Y j :=
+  (m24Ctx m24Lat_of_cert).S_le_Y j ((m24Ctx m24Lat_of_cert).sg_mem_S s hs)
 
 theorem normalizer_S :
-    Subgroup.normalizer (m24Ctx.S : Set Γ) = m24Ctx.S := by
-  have hU := m24_S_sylow
+    Subgroup.normalizer ((m24Ctx m24Lat_of_cert).S : Set Γ) = (m24Ctx m24Lat_of_cert).S := by
+  have hU := m24_S_sylow m24Lat_of_cert
   refine CFSG.EvenSporadicStandard.M24Std.normalizer_eq_of_sylow
     (⟨MulEquiv.refl _⟩ : CFSG.Blueprint.NativeSporadic.IsSporadic Γ .M24) hU.2.1 ?_
   have h := hU.2.2
-  have e : (m24Ctx.S.subgroupOf ⊤).index = m24Ctx.S.index := Subgroup.relIndex_top_right _
+  have e : ((m24Ctx m24Lat_of_cert).S.subgroupOf ⊤).index =
+      (m24Ctx m24Lat_of_cert).S.index := Subgroup.relIndex_top_right _
   rwa [e] at h
 
 theorem map_eq
-    {P : Subgroup Γ} (hSP : m24Ctx.S ≤ P) (α : MulAut Γ)
-    (hα : m24Ctx.S.map α.toMonoidHom = m24Ctx.S) : P.map α.toMonoidHom = P := by
+    {P : Subgroup Γ} (hSP : (m24Ctx m24Lat_of_cert).S ≤ P) (α : MulAut Γ)
+    (hα : (m24Ctx m24Lat_of_cert).S.map α.toMonoidHom = (m24Ctx m24Lat_of_cert).S) :
+    P.map α.toMonoidHom = P := by
   obtain ⟨d, hd⟩ : ∃ d : Γ, ∀ y, α y = d * y * d⁻¹ := CFSG.Quasithin.H13.Ch4.m24_all_inner α
   have hαeq : α = MulAut.conj d := MulEquiv.ext fun x => by rw [hd x, MulAut.conj_apply]
   rw [hαeq] at hα ⊢
-  have hdN : d ∈ Subgroup.normalizer (m24Ctx.S : Set Γ) :=
+  have hdN : d ∈ Subgroup.normalizer ((m24Ctx m24Lat_of_cert).S : Set Γ) :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mpr hα
   rw [normalizer_S] at hdN
   exact Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer (hSP hdN))
 
 theorem card_Y {j : ℕ} (hj : j < 13) (m : ℕ)
     (hm : (#[1, 315, 63, 135, 21, 9, 21, 3, 3, 3, 9, 3, 9] : Array ℕ)[j]! = m) :
-    Nat.card (m24Ctx.Y j) = m * Nat.card m24Ctx.S := by
-  have hk : m24Ctx.k = 10 := rfl
-  rw [m24_member_card j hj, m24Ctx.S_card, hk, hm]
+    Nat.card ((m24Ctx m24Lat_of_cert).Y j) = m * Nat.card (m24Ctx m24Lat_of_cert).S := by
+  have hk : (m24Ctx m24Lat_of_cert).k = 10 := rfl
+  rw [m24_member_card m24Lat_of_cert j hj, (m24Ctx m24Lat_of_cert).S_card, hk, hm]
   norm_num
 
 theorem indexNine :
@@ -150,8 +156,8 @@ theorem indexNine :
     rfl
   have hvY := elt_mem_Y hw5
   have hsY := sg_mem_Y hs 5
-  have hxY : x ∈ m24Ctx.Y 5 := mul_mem hvY hvY
-  have hyY : y ∈ m24Ctx.Y 5 := mul_mem hsY (mul_mem hvY (mul_mem hsY hvY))
+  have hxY : x ∈ (m24Ctx m24Lat_of_cert).Y 5 := mul_mem hvY hvY
+  have hyY : y ∈ (m24Ctx m24Lat_of_cert).Y 5 := mul_mem hsY (mul_mem hvY (mul_mem hsY hvY))
   clear_value x y
   have h := fi24NineOK_ok
   simp only [fi24NineOK, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true', beq_eq_false_iff_ne]
@@ -178,8 +184,9 @@ theorem indexNine :
     · rw [zpow_two] at hn
       exact hyx2' hn.symm
   have hcomm' : ⁅x, y⁆ = 1 := by rw [commutatorElement_eq_one_iff_mul_comm]; exact hcomm
-  refine ⟨m24Ctx.S, m24Ctx.Y 5, Subgroup.closure {x, y}, m24_S_sylow, m24Ctx.S_le_Y 5,
-    card_Y (by norm_num) 9 rfl, map_eq (m24Ctx.S_le_Y 5), ?_,
+  refine ⟨(m24Ctx m24Lat_of_cert).S, (m24Ctx m24Lat_of_cert).Y 5, Subgroup.closure {x, y},
+    m24_S_sylow m24Lat_of_cert, (m24Ctx m24Lat_of_cert).S_le_Y 5,
+    card_Y (by norm_num) 9 rfl, map_eq ((m24Ctx m24Lat_of_cert).S_le_Y 5), ?_,
     CFSG.RankThree.Asc83Table.card_closure_pair_eq_nine hx3' hy3' hcomm hx1' hnz,
     fun q hq => ?_⟩
   · rw [Subgroup.closure_le]
@@ -199,7 +206,7 @@ theorem indexThree :
   set a := s * v
   have haT : tab 24 a = aT := by rw [tab_mul, hv, hsT]; rfl
   have hgT : tab 24 s = gT := hsT
-  have haY : a ∈ m24Ctx.Y 11 := mul_mem (sg_mem_Y hs 11) (elt_mem_Y hw11)
+  have haY : a ∈ (m24Ctx m24Lat_of_cert).Y 11 := mul_mem (sg_mem_Y hs 11) (elt_mem_Y hw11)
   clear_value a
   have h := fi24ThreeOK_ok
   simp only [fi24ThreeOK, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true', beq_eq_false_iff_ne]
@@ -213,8 +220,10 @@ theorem indexThree :
     refine (eq_inv_of_mul_eq_one_left ?_)
     rw [← pow_three']
     exact ha3'
-  exact ⟨m24Ctx.S, m24Ctx.Y 11, a, s, m24_S_sylow, m24Ctx.S_le_Y 11, card_Y (by norm_num) 3 rfl,
-    map_eq (m24Ctx.S_le_Y 11), haY, ne_one_of_tab haT ha1, ha3', hinv⟩
+  exact ⟨(m24Ctx m24Lat_of_cert).S, (m24Ctx m24Lat_of_cert).Y 11, a, s,
+    m24_S_sylow m24Lat_of_cert, (m24Ctx m24Lat_of_cert).S_le_Y 11,
+    card_Y (by norm_num) 3 rfl,
+    map_eq ((m24Ctx m24Lat_of_cert).S_le_Y 11), haY, ne_one_of_tab haT ha1, ha3', hinv⟩
 
 end CFSG.KD.Fi24Pkg
 

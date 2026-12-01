@@ -255,7 +255,8 @@ theorem f3_core_uni (hp4 : p % 4 = 1) (hF : Nat.card F = p ^ 2) {U : Subgroup (P
       fin_cases i <;> fin_cases j <;>
         simp [RingEquiv.mapMatrix_apply, hτ, hap, inv_pow, Units.val_inv_eq_inv_val,
           zero_pow (Fact.out : p.Prime).ne_zero]
-      all_goals (rw [← pow_mul, mul_comm 2 p, pow_mul, hap]; simp)
+      rw [← pow_mul, mul_comm 2 p, pow_mul, hap]
+      simp
     have hM : ((α' X : Phan.Su F p 1 3) : GL (Fin 3) F).1 = matU x1 := by
       rw [hform X, hXm, hD, hx1, matU_blkU_scU hF a⁻¹ ha']
       rw [comm_diag3 h02 h12 h20 h21, mul_assoc, Units.mul_inv, mul_one]

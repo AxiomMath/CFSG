@@ -88,7 +88,7 @@ theorem lBalancePLayer_centralizer_le_of_le
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   intro A'
   induction hn : Nat.card A - Nat.card A' using Nat.strong_induction_on generalizing A' with
-  | h n ih =>
+  | ind n ih =>
   intro hA'A hA'
   by_cases heq : A' = A
   · rw [heq]

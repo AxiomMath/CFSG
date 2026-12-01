@@ -16,21 +16,21 @@ variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]
 private theorem eq_of_mem_ker_sub_one {u : Module.End K V} {v : V}
     (hv : v ∈ LinearMap.ker (u - 1)) : u v = v := by
   have h := LinearMap.mem_ker.1 hv
-  rwa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h
+  rwa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h
 
 private theorem neg_eq_of_mem_ker_add_one {u : Module.End K V} {v : V}
     (hv : v ∈ LinearMap.ker (u + 1)) : u v = -v := by
   have h := LinearMap.mem_ker.1 hv
-  rwa [LinearMap.add_apply, Module.End.one_apply, add_eq_zero_iff_eq_neg] at h
+  rwa [LinearMap.add_apply, one_apply_eq_self, add_eq_zero_iff_eq_neg] at h
 
 private theorem mem_ker_sub_one_of_eq {u : Module.End K V} {v : V} (hv : u v = v) :
     v ∈ LinearMap.ker (u - 1) := by
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   exact hv
 
 private theorem mem_ker_add_one_of_eq {u : Module.End K V} {v : V} (hv : u v = -v) :
     v ∈ LinearMap.ker (u + 1) := by
-  rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, add_eq_zero_iff_eq_neg]
+  rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, add_eq_zero_iff_eq_neg]
   exact hv
 
 private theorem mapsTo_ker_sub_one {u q : Module.End K V} (h : u * q = q * u) :
@@ -38,7 +38,7 @@ private theorem mapsTo_ker_sub_one {u q : Module.End K V} (h : u * q = q * u) :
   intro v hv
   refine mem_ker_sub_one_of_eq ?_
   have hv' : q v = v := eq_of_mem_ker_sub_one hv
-  rw [← Module.End.mul_apply, ← h, Module.End.mul_apply, hv']
+  rw [← mul_apply_eq_comp, ← h, mul_apply_eq_comp, hv']
 
 private theorem finrank_eq_add_finrank_inf_ker_add_one [FiniteDimensional K V]
     (h2 : (2 : K) ≠ 0) {P : Submodule K V} {t : Module.End K V} (ht : t * t = 1)
@@ -47,7 +47,7 @@ private theorem finrank_eq_add_finrank_inf_ker_add_one [FiniteDimensional K V]
       finrank K ↥(P ⊓ LinearMap.ker (t + 1)) := by
   have htv : ∀ v : V, t (t v) = v := by
     intro v
-    rw [← Module.End.mul_apply, ht, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ht, one_apply_eq_self]
   have htwo : ∀ v : V, (2 : K) • v = v + v := fun v => two_smul K v
   have hsup : P ⊓ LinearMap.ker (t - 1) ⊔ P ⊓ LinearMap.ker (t + 1) = P := by
     refine le_antisymm (sup_le inf_le_left inf_le_left) ?_
@@ -90,13 +90,13 @@ private theorem finrank_eq_add_finrank_inf_ker_sq_add [FiniteDimensional K V]
   have hev : ∀ v : V, e v = β (β v) + β v + v := by
     intro v
     have h : (β ^ 2 + β + 1 : Module.End K V) v = β (β v) + β v + v := by
-      rw [LinearMap.add_apply, LinearMap.add_apply, Module.End.one_apply, pow_two,
-        Module.End.mul_apply]
+      rw [LinearMap.add_apply, LinearMap.add_apply, one_apply_eq_self, pow_two,
+        mul_apply_eq_comp]
     exact h
   have hβ3v : ∀ v : V, β (β (β v)) = v := by
     intro v
     have h := congrArg (fun f : Module.End K V => f v) hβ
-    simpa [pow_succ, pow_two, Module.End.mul_apply] using h
+    simpa [pow_succ, pow_two, mul_apply_eq_comp] using h
   have hthree : ∀ v : V, (3 : K) • v = v + v + v := by
     intro v
     rw [show (3 : K) = 1 + 1 + 1 by norm_num, add_smul, add_smul, one_smul]
@@ -150,17 +150,17 @@ private theorem finrank_ker_sub_one_le_of_mul_cube [FiniteDimensional K V] (h2 :
     finrank K (LinearMap.ker (x - 1)) ≤ finrank K (LinearMap.ker (s - 1)) := by
   have hxs' : ∀ v : V, x (s v) = t (x v) := fun v => by
     have h := congrArg (fun f : Module.End K V => f v) hxs
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hxt' : ∀ v : V, x (t v) = s (t (x v)) := fun v => by
     have h := congrArg (fun f : Module.End K V => f v) hxt
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have key1 : ∀ v : V, v ∈ LinearMap.ker (x - 1) → (1 + s) v = 0 → v = 0 := by
     intro v hv h0
     have hx : x v = v := eq_of_mem_ker_sub_one hv
     have hs1 : s v = -v := by
       have h : s v + v = 0 := by
         rw [add_comm]
-        simpa [LinearMap.add_apply, Module.End.one_apply] using h0
+        simpa [LinearMap.add_apply, one_apply_eq_self] using h0
       exact eq_neg_of_add_eq_zero_left h
     have htv' : t v = -v := by
       have h := hxs' v
@@ -190,9 +190,9 @@ private theorem finrank_ker_sub_one_le_of_mul_cube [FiniteDimensional K V] (h2 :
     rintro _ ⟨v, rfl⟩
     refine mem_ker_sub_one_of_eq ?_
     show s ((1 + s) (v : V)) = (1 + s) (v : V)
-    rw [LinearMap.add_apply, Module.End.one_apply, map_add,
-      show s (s (v : V)) = (v : V) from by rw [← Module.End.mul_apply, hs,
-        Module.End.one_apply]]
+    rw [LinearMap.add_apply, one_apply_eq_self, map_add,
+      show s (s (v : V)) = (v : V) from by rw [← mul_apply_eq_comp, hs,
+        one_apply_eq_self]]
     abel
   omega
 
@@ -202,10 +202,10 @@ private theorem injective_add_mul_sq (h2 : (2 : K) ≠ 0) {s t x : Module.End K 
       (1 + x + x * x) v = 0 → v = 0 := by
   have hxs' : ∀ v : V, x (s v) = t (x v) := fun v => by
     have h := congrArg (fun f : Module.End K V => f v) hxs
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hxt' : ∀ v : V, x (t v) = s (t (x v)) := fun v => by
     have h := congrArg (fun f : Module.End K V => f v) hxt
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   intro v hv h0
   obtain ⟨hP1, hP2⟩ := Submodule.mem_inf.1 hv
   have hsv : s v = v := eq_of_mem_ker_sub_one hP1
@@ -226,15 +226,15 @@ private theorem injective_add_mul_sq (h2 : (2 : K) ≠ 0) {s t x : Module.End K 
     exact h'.symm
   have hstep1 : (1 - t : Module.End K V) ((1 + x + x * x) v) =
       (2 : K) • v + (2 : K) • (x (x v)) := by
-    simp only [LinearMap.sub_apply, LinearMap.add_apply, Module.End.one_apply, map_add,
-      Module.End.mul_apply, htv1, htv', htx2]
+    simp only [LinearMap.sub_apply, LinearMap.add_apply, one_apply_eq_self, map_add,
+      mul_apply_eq_comp, htv1, htv', htx2]
     module
   have hstep2 : (1 + s : Module.End K V) ((2 : K) • v + (2 : K) • (x (x v))) =
       (4 : K) • v := by
-    simp only [LinearMap.add_apply, Module.End.one_apply, map_add, map_smul, hsv, hsx2]
+    simp only [LinearMap.add_apply, one_apply_eq_self, map_add, map_smul, hsv, hsx2]
     module
   have hπ : ((1 + s : Module.End K V) * (1 - t)) ((1 + x + x * x) v) = (4 : K) • v := by
-    rw [Module.End.mul_apply, hstep1, hstep2]
+    rw [mul_apply_eq_comp, hstep1, hstep2]
   rw [h0, map_zero] at hπ
   have h4 : (4 : K) ≠ 0 := by
     rw [show (4 : K) = 2 * 2 by norm_num]
@@ -250,7 +250,7 @@ private theorem finrank_inf_ker_add_one_le_of_mul_cube [FiniteDimensional K V]
   have hx3v : ∀ w : V, x (x (x w)) = w := by
     intro w
     have h := congrArg (fun f : Module.End K V => f w) hx3
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   let U : Submodule K V := LinearMap.ker (s - 1) ⊓ LinearMap.ker (t + 1)
   let φ : ↥U →ₗ[K] V := (1 + x + x * x).comp U.subtype
   have hinjφ : Function.Injective φ := by
@@ -266,7 +266,7 @@ private theorem finrank_inf_ker_add_one_le_of_mul_cube [FiniteDimensional K V]
     rintro _ ⟨v, rfl⟩
     refine mem_ker_sub_one_of_eq ?_
     show x ((1 + x + x * x) (v : V)) = (1 + x + x * x) (v : V)
-    simp only [LinearMap.add_apply, Module.End.one_apply, map_add, Module.End.mul_apply]
+    simp only [LinearMap.add_apply, one_apply_eq_self, map_add, mul_apply_eq_comp]
     rw [hx3v]
     abel
   have hUle : finrank K ↥U ≤ finrank K (LinearMap.ker (x - 1)) := by
@@ -288,16 +288,16 @@ theorem finrank_ker_sub_one_le_add_finrank_inf_of_mul_cube [FiniteDimensional K 
   exact ⟨by omega, hcx⟩
 
 private theorem sq_apply {β : Module.End K V} (v : V) : (β ^ 2) v = β (β v) := by
-  rw [pow_two, Module.End.mul_apply]
+  rw [pow_two, mul_apply_eq_comp]
 
 private theorem cube_apply {β : Module.End K V} (hβ : β ^ 3 = 1) (v : V) :
     β (β (β v)) = v := by
   have h := congrArg (fun f : Module.End K V => f v) hβ
-  simpa [pow_succ, pow_two, Module.End.mul_apply] using h
+  simpa [pow_succ, pow_two, mul_apply_eq_comp] using h
 
 private theorem norm_apply {β : Module.End K V} (v : V) :
     (β ^ 2 + β + 1 : Module.End K V) v = β (β v) + β v + v := by
-  rw [LinearMap.add_apply, LinearMap.add_apply, Module.End.one_apply, sq_apply]
+  rw [LinearMap.add_apply, LinearMap.add_apply, one_apply_eq_self, sq_apply]
 
 private theorem mapsTo_sub_sq {β : Module.End K V} (hβ : β ^ 3 = 1) {U : Submodule K V}
     (hβU : ∀ v ∈ U, β v ∈ U) :
@@ -348,13 +348,13 @@ private theorem sub_sq_neg {β s : Module.End K V} (hβ : β ^ 3 = 1) (hsβ : s 
       (∀ v : V, s v = -v → s ((β - β ^ 2) v) = (β - β ^ 2) v) := by
   have hsβv : ∀ w : V, s (β w) = (β ^ 2) (s w) := fun w => by
     have h := congrArg (fun f : Module.End K V => f w) hsβ
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hsβ2v : ∀ w : V, s ((β ^ 2) w) = β (s w) := by
     intro w
     rw [sq_apply]
     calc s (β (β w)) = (β ^ 2) (s (β w)) := hsβv (β w)
       _ = (β ^ 2) ((β ^ 2) (s w)) := by rw [hsβv w]
-      _ = (β ^ 4) (s w) := by rw [← Module.End.mul_apply, ← pow_add]
+      _ = (β ^ 4) (s w) := by rw [← mul_apply_eq_comp, ← pow_add]
       _ = β (s w) := by rw [show (4 : ℕ) = 3 + 1 by norm_num, pow_succ, hβ, one_mul]
   constructor
   · intro v hv
@@ -402,13 +402,13 @@ private theorem mapsTo_inf_ker_sq_add {β s : Module.End K V} (hβ : β ^ 3 = 1)
       s v ∈ U ⊓ LinearMap.ker (β ^ 2 + β + 1) := by
   have hsβv : ∀ w : V, s (β w) = (β ^ 2) (s w) := fun w => by
     have h := congrArg (fun f : Module.End K V => f w) hsβ
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hsβ2v : ∀ w : V, s ((β ^ 2) w) = β (s w) := by
     intro w
     rw [sq_apply]
     calc s (β (β w)) = (β ^ 2) (s (β w)) := hsβv (β w)
       _ = (β ^ 2) ((β ^ 2) (s w)) := by rw [hsβv w]
-      _ = (β ^ 4) (s w) := by rw [← Module.End.mul_apply, ← pow_add]
+      _ = (β ^ 4) (s w) := by rw [← mul_apply_eq_comp, ← pow_add]
       _ = β (s w) := by rw [show (4 : ℕ) = 3 + 1 by norm_num, pow_succ, hβ, one_mul]
   intro v hv
   obtain ⟨hvU, hvk⟩ := Submodule.mem_inf.1 hv
@@ -471,15 +471,15 @@ theorem finrank_ker_sub_one_conj {Γ : Type*} [Group Γ] {W : Type*} [AddCommGro
     · rintro ⟨v, hv, rfl⟩
       refine mem_ker_sub_one_of_eq ?_
       have hv' : ρ a v = v := eq_of_mem_ker_sub_one hv
-      rw [Module.End.mul_apply, Module.End.mul_apply, Representation.inv_self_apply, hv']
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, Representation.inv_self_apply, hv']
     · intro hw
       have hw' : (ρ g * ρ a * ρ g⁻¹) w = w := eq_of_mem_ker_sub_one hw
       have hmem : ρ g⁻¹ w ∈ LinearMap.ker (ρ a - 1) := by
         refine mem_ker_sub_one_of_eq ?_
         apply (ρ.apply_bijective g).1
-        rw [Module.End.mul_apply, Module.End.mul_apply] at hw'
+        rw [mul_apply_eq_comp, mul_apply_eq_comp] at hw'
         calc ρ g (ρ a (ρ g⁻¹ w)) = (ρ g * ρ a * ρ g⁻¹) w := by
-              rw [Module.End.mul_apply, Module.End.mul_apply]
+              rw [mul_apply_eq_comp, mul_apply_eq_comp]
           _ = w := hw'
           _ = ρ g (ρ g⁻¹ w) := (Representation.self_inv_apply ρ g w).symm
       exact ⟨ρ g⁻¹ w, hmem, Representation.self_inv_apply ρ g w⟩
@@ -849,20 +849,20 @@ private theorem even_sub_line_sum_t1 {K : Type*} [Field K] (h2 : (2 : K) ≠ 0)
     have hv' : ρ x3 v = v := eq_of_mem_ker_sub_one hv
     have hc : ρ x3 * ρ b9 = ρ b9 * ρ x3 := by
       simpa [map_mul] using congrArg ρ x3_b9_comm
-    calc ρ x3 (ρ b9 v) = (ρ x3 * ρ b9) v := by rw [Module.End.mul_apply]
+    calc ρ x3 (ρ b9 v) = (ρ x3 * ρ b9) v := by rw [mul_apply_eq_comp]
       _ = (ρ b9 * ρ x3) v := by rw [hc]
-      _ = ρ b9 (ρ x3 v) := by rw [Module.End.mul_apply]
+      _ = ρ b9 (ρ x3 v) := by rw [mul_apply_eq_comp]
       _ = ρ b9 v := by rw [hv']
   have hsU : ∀ v ∈ LinearMap.ker (ρ x3 - 1), ρ s9 v ∈ LinearMap.ker (ρ x3 - 1) := by
     intro v hv
     refine mem_ker_sub_one_of_eq ?_
     have hv' : ρ x3 v = v := eq_of_mem_ker_sub_one hv
-    have hv2 : (ρ x3 ^ 2) v = v := by rw [pow_two, Module.End.mul_apply, hv', hv']
+    have hv2 : (ρ x3 ^ 2) v = v := by rw [pow_two, mul_apply_eq_comp, hv', hv']
     have hc : ρ x3 * ρ s9 = ρ s9 * ρ x3 ^ 2 := by
       simpa [map_mul, map_pow] using congrArg ρ x3_s9
-    calc ρ x3 (ρ s9 v) = (ρ x3 * ρ s9) v := by rw [Module.End.mul_apply]
+    calc ρ x3 (ρ s9 v) = (ρ x3 * ρ s9) v := by rw [mul_apply_eq_comp]
       _ = (ρ s9 * ρ x3 ^ 2) v := by rw [hc]
-      _ = ρ s9 ((ρ x3 ^ 2) v) := by rw [Module.End.mul_apply]
+      _ = ρ s9 ((ρ x3 ^ 2) v) := by rw [mul_apply_eq_comp]
       _ = ρ s9 v := by rw [hv2]
   exact even_finrank_sub_finrank_inf_ker_sub_one (K := K) (V := W) h2 h3
     (by simpa [map_mul, pow_three'] using congrArg ρ b9_cube)
@@ -885,9 +885,9 @@ private theorem even_sub_line_sum_t1u1 {K : Type*} [Field K] (h2 : (2 : K) ≠ 0
         simpa [map_mul] using congrArg ρ x3_b9_comm
       calc (ρ x3 * ρ b9) * ρ b9 = (ρ b9 * ρ x3) * ρ b9 := by rw [hc]
         _ = ρ b9 * (ρ x3 * ρ b9) := by rw [mul_assoc]
-    calc ρ (x3 * b9) (ρ b9 v) = (ρ (x3 * b9) * ρ b9) v := by rw [Module.End.mul_apply]
+    calc ρ (x3 * b9) (ρ b9 v) = (ρ (x3 * b9) * ρ b9) v := by rw [mul_apply_eq_comp]
       _ = (ρ b9 * ρ (x3 * b9)) v := by rw [hcomm]
-      _ = ρ b9 (ρ (x3 * b9) v) := by rw [Module.End.mul_apply]
+      _ = ρ b9 (ρ (x3 * b9) v) := by rw [mul_apply_eq_comp]
       _ = ρ b9 v := by rw [hv']
   have hsU : ∀ v ∈ LinearMap.ker (ρ (x3 * b9) - 1),
       ρ s9 v ∈ LinearMap.ker (ρ (x3 * b9) - 1) := by
@@ -895,12 +895,12 @@ private theorem even_sub_line_sum_t1u1 {K : Type*} [Field K] (h2 : (2 : K) ≠ 0
     refine mem_ker_sub_one_of_eq ?_
     have hv' : ρ (x3 * b9) v = v := eq_of_mem_ker_sub_one hv
     have hv2 : (ρ (x3 * b9) ^ 2) v = v := by
-      rw [pow_two, Module.End.mul_apply, hv', hv']
+      rw [pow_two, mul_apply_eq_comp, hv', hv']
     have hc : ρ (x3 * b9) * ρ s9 = ρ s9 * ρ (x3 * b9) ^ 2 := by
       simpa [map_mul, map_pow] using congrArg ρ x3b9_s9
-    calc ρ (x3 * b9) (ρ s9 v) = (ρ (x3 * b9) * ρ s9) v := by rw [Module.End.mul_apply]
+    calc ρ (x3 * b9) (ρ s9 v) = (ρ (x3 * b9) * ρ s9) v := by rw [mul_apply_eq_comp]
       _ = (ρ s9 * ρ (x3 * b9) ^ 2) v := by rw [hc]
-      _ = ρ s9 ((ρ (x3 * b9) ^ 2) v) := by rw [Module.End.mul_apply]
+      _ = ρ s9 ((ρ (x3 * b9) ^ 2) v) := by rw [mul_apply_eq_comp]
       _ = ρ s9 v := by rw [hv2]
   exact even_finrank_sub_finrank_inf_ker_sub_one (K := K) (V := W) h2 h3
     (by simpa [map_mul, pow_three'] using congrArg ρ b9_cube)
@@ -925,13 +925,13 @@ private theorem inf_ker_x3b9 {K : Type*} [Field K] {W : Type*} [AddCommGroup W] 
     have h1' : ρ (x3 * b9) w = w := eq_of_mem_ker_sub_one h1
     have h2'' : ρ b9 w = w := eq_of_mem_ker_sub_one h2'
     refine Submodule.mem_inf.2 ⟨mem_ker_sub_one_of_eq ?_, h2'⟩
-    rw [map_mul, Module.End.mul_apply, h2''] at h1'
+    rw [map_mul, mul_apply_eq_comp, h2''] at h1'
     exact h1'
   · rintro ⟨h1, h2'⟩
     refine Submodule.mem_inf.2 ⟨mem_ker_sub_one_of_eq ?_, h2'⟩
     have h1' : ρ x3 w = w := eq_of_mem_ker_sub_one h1
     have h2'' : ρ b9 w = w := eq_of_mem_ker_sub_one h2'
-    rw [map_mul, Module.End.mul_apply, h2'', h1']
+    rw [map_mul, mul_apply_eq_comp, h2'', h1']
 
 private theorem three_le_finrank_ker_sub_one_t1 {K : Type*} [Field K] (h2 : (2 : K) ≠ 0)
     (h3 : (3 : K) ≠ 0) {W : Type*} [AddCommGroup W] [Module K W] [FiniteDimensional K W]

@@ -118,15 +118,15 @@ theorem eigenspace_conj (g w : LinearMap.GeneralLinearGroup K V) (c : K) :
       (Module.End.eigenspace (w : Module.End K V) c).map (g : V →ₗ[K] V) := by
   have hgg : ∀ x : V, (g : V →ₗ[K] V) (((g⁻¹ : LinearMap.GeneralLinearGroup K V) :
       V →ₗ[K] V) x) = x := fun x => by
-    rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      one_apply_eq_self]
   have hgg' : ∀ x : V, ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V)
       ((g : V →ₗ[K] V) x) = x := fun x => by
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self]
   ext x
   simp only [Module.End.mem_eigenspace_iff, Submodule.mem_map, Units.val_mul,
-    Module.End.mul_apply]
+    mul_apply_eq_comp]
   constructor
   · intro hx
     refine ⟨((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) x, ?_, hgg x⟩
@@ -172,13 +172,13 @@ variable (g h : LinearMap.GeneralLinearGroup K V)
 
 theorem apply_inv_apply (x : V) :
     (g : V →ₗ[K] V) (((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) x) = x := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-    Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+    one_apply_eq_self]
 
 theorem inv_apply_apply (x : V) :
     ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) ((g : V →ₗ[K] V) x) = x := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+    one_apply_eq_self]
 
 theorem map_mul_eq (L : Submodule K V) :
     L.map ((g * h : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) =
@@ -581,7 +581,7 @@ theorem odd_solvable_unitary_homology_forces_orthogonal_monomial_action
           ℓ.map ((k₁⁻¹ * k₂ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) :=
         Submodule.mem_map_of_mem hy
       have h' := h x hx _ hy'
-      rw [← hiso k₁ hk₁, Units.val_mul, Module.End.mul_apply, apply_inv_apply] at h'
+      rw [← hiso k₁ hk₁, Units.val_mul, mul_apply_eq_comp, apply_inv_apply] at h'
       exact h'
   obtain ⟨g, hgH, hgℓ⟩ : ∃ g ∈ H, ℓ.map (g : V →ₗ[K] V) ≠ ℓ := by
     by_contra! h
@@ -738,7 +738,7 @@ theorem odd_solvable_unitary_homology_forces_orthogonal_monomial_action
     have h21' := apply_eq_zero_swap hK hB h12'
     have hg1 := hunit g hgH
     have hg2 := hunit _ hgg
-    simp only [Units.val_one, Module.End.one_apply, Units.val_mul, Module.End.mul_apply]
+    simp only [Units.val_one, one_apply_eq_self, Units.val_mul, mul_apply_eq_comp]
       at h01 h02' h12' h10' h20' h21' hg2
     intro i j
     fin_cases i <;> fin_cases j <;> simp [ev, h01, h02', h12', h10', h20', h21', hg1, hg2, hc₀]
@@ -768,7 +768,7 @@ theorem odd_solvable_unitary_homology_forces_orthogonal_monomial_action
   have htiso := mem_sesqUnitaryGroup.1 (sesqSpecialUnitaryGroup_le B htS)
   have htsq : t * t = 1 := by rw [← sq, ← ht2, pow_orderOf_eq_one]
   have htt : ∀ x, (t : V →ₗ[K] V) ((t : V →ₗ[K] V) x) = x := fun x => by
-    rw [← Module.End.mul_apply, ← Units.val_mul, htsq, Units.val_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, htsq, Units.val_one, one_apply_eq_self]
   have hscal1 : ∀ x : V, x ≠ 0 → ∀ c : K, (t : V →ₗ[K] V) x = c • x → c = 1 := by
     intro x hx c hc
     have h := htt x
@@ -784,7 +784,7 @@ theorem odd_solvable_unitary_homology_forces_orthogonal_monomial_action
     intro x hx
     obtain ⟨v, hv, rfl⟩ := Submodule.mem_map.1 hx
     rw [hℓdef, Module.End.mem_eigenspace_iff] at hv ⊢
-    rw [← Module.End.mul_apply, ← Units.val_mul, ← htw, Units.val_mul, Module.End.mul_apply, hv,
+    rw [← mul_apply_eq_comp, ← Units.val_mul, ← htw, Units.val_mul, mul_apply_eq_comp, hv,
       map_smul]
   have htH : ∀ h ∈ H, t * h * t⁻¹ ∈ H := fun h hh => (mem_normalizer_iff.1 htN h).1 hh
   have htmap : ∀ h ∈ H, (ℓ.map (h : V →ₗ[K] V)).map (t : V →ₗ[K] V) =
@@ -821,7 +821,7 @@ theorem odd_solvable_unitary_homology_forces_orthogonal_monomial_action
           exact Submodule.mem_map_of_mem (heL i)
         rw [hspan i] at hm
         obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 hm
-        rw [Units.val_one, Module.End.one_apply, ← hc, hscal1 (e i) (he0 i) c hc.symm, one_smul]
+        rw [Units.val_one, one_apply_eq_self, ← hc, hscal1 (e i) (he0 i) c hc.symm, one_smul]
       rw [ht1, orderOf_one] at ht2
       exact absurd ht2 (by norm_num)
     · exact h

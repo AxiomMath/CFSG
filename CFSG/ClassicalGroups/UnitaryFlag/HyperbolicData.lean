@@ -229,7 +229,7 @@ theorem mem_hypBorel_of_blockTriangular (h : UnitaryFieldData p f K) {g : hypSU 
 theorem mul_apply_self_of_blockTriangular {ι : Type} [Fintype ι] {b : ι → ℕ}
     (hb : Function.Injective b) {M N : Matrix ι ι K} (hM : M.BlockTriangular b)
     (hN : N.BlockTriangular b) (a : ι) : (M * N) a a = M a a * N a a := by
-  rw [mul_apply, Finset.sum_eq_single a]
+  rw [Matrix.mul_apply, Finset.sum_eq_single a]
   · intro c _ hca
     rcases lt_or_gt_of_ne (fun h' => hca (hb h')) with h' | h'
     · rw [hM h', zero_mul]

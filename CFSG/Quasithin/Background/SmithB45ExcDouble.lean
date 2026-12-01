@@ -90,9 +90,9 @@ theorem two_pow_le_card_of_extraspecial_inv {S : Type*} [Group S] {p : ℕ} [hp 
   have hrel : tM * zM * tM⁻¹ = zM ^ (p - 1) := by
     have h1 : tM * zM = zM ^ (p - 1) * tM := by
       ext v
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, restrictEquiv_apply, restrictEquiv_apply,
-        restrictEquiv_pow_apply, restrictEquiv_apply, ← LinearEquiv.mul_apply,
-        ← LinearEquiv.mul_apply, hTZl]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, restrictEquiv_apply, restrictEquiv_apply,
+        restrictEquiv_pow_apply, restrictEquiv_apply, ← mul_apply_eq_comp,
+        ← mul_apply_eq_comp, hTZl]
     rw [h1, mul_inv_cancel_right]
   have hdvd2 := orderOf_dvd_finrank_range_sub1 hp2 hzMp hrel
   have hord : orderOf (((p - 1 : ℕ) : ZMod p)) = 2 := by

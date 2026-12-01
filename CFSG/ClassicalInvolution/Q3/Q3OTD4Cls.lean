@@ -77,7 +77,8 @@ theorem involutionOddCore_innerHom_plus4 (ψ : spinGroup Q₄ →* H)
       (z := f x) (K := R.map f)
       (by
         rintro _ ⟨r, hr, rfl⟩
-        rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hxc r hr])
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+          hxc r hr])
       ⟨x, hx, rfl⟩ (g := g) (by rw [hg]) α hα hcent
     exact ⟨y, hy.symm⟩
   have hinnL : AutOddFreeInnerOn ↥L (fun s => (QuotientGroup.mk s : ↥L ⧸ Subgroup.center ↥L) =

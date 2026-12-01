@@ -465,8 +465,8 @@ theorem rank_contra {a : MulAut W} (ha : a ∈ A) (ha1 : a ≠ 1) (hA : ∀ b �
     rw [hAeq, Nat.card_zpowers, orderOf_eq_prime ha2 ha1]
   have hrkA : rk ↥A = 1 := by
     unfold rk
-    rw [hcardA]
-    simp
+    rw [hcardA, Nat.padicValNat_def]
+    norm_num
   have h1 := card_commV_mul_card_fixV h.hexp a
   have hfix : fixV A = fixV (Subgroup.zpowers a) := by rw [hAeq]
   have hr3 : 3 ≤ rkIdx (fixV (Subgroup.zpowers a)) := by

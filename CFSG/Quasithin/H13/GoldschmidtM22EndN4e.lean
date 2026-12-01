@@ -94,7 +94,7 @@ theorem centralizer_inf_CHU_le_centralizer_V (h6110 : Stmt6_1_10) (h6211 : Stmt6
   have hm : mQuot V (V ⊓ CHU T L V) = 1 := by
     unfold mQuot
     rw [relIndex_V_CHU h h6211]
-    simp
+    norm_num [Nat.padicValNat_def]
   obtain ⟨-, h2⟩ := e3_6 hV (A := V ⊓ CHU T L V) (B := V ⊓ CHU T L V) le_rfl inf_le_left
     (by rw [hm, hs]; norm_num) hE
   intro x hx

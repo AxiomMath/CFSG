@@ -360,7 +360,7 @@ theorem planeNoComp_projectiveSL (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime) (hp2 : 
   have hUinv : ∀ a ∈ S1, ∀ u ∈ U, (glA a : Module.End K (Fin n → K)) u ∈ U := by
     intro a ha u hu
     rw [hU, LinearMap.mem_ker] at hu ⊢
-    rw [← Module.End.mul_apply, ← (hπcomm a ha).eq, Module.End.mul_apply, hu, map_zero]
+    rw [← mul_apply_eq_comp, ← (hπcomm a ha).eq, mul_apply_eq_comp, hu, map_zero]
   let : CommGroup ↥S1 :=
     { (inferInstance : Group ↥S1) with mul_comm := fun a b => Subtype.ext (hcomm a a.2 b b.2) }
   let ρU : Representation K ↥S1 ↥U :=
@@ -374,7 +374,7 @@ theorem planeNoComp_projectiveSL (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime) (hp2 : 
       map_mul' := fun a b => by
         refine LinearMap.ext fun u => Subtype.ext ?_
         rw [_root_.LinearMap.coe_restrict_apply, glA_apply_eq_mulVec, Subgroup.coe_mul, Units.val_mul,
-          ← Matrix.mulVec_mulVec, Module.End.mul_apply, _root_.LinearMap.coe_restrict_apply,
+          ← Matrix.mulVec_mulVec, mul_apply_eq_comp, _root_.LinearMap.coe_restrict_apply,
           LinearMap.coe_restrict_apply, glA_apply_eq_mulVec, glA_apply_eq_mulVec] }
   have hUne : U ≠ ⊥ := by
     intro hbot

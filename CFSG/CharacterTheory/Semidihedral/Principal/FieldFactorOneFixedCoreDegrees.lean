@@ -183,8 +183,9 @@ theorem actual_field_factor_one_fixed_core_defect_four_degrees_coprime
   have hSn : Nat.card (S : Subgroup G) = 2 ^ n := by
     rw [← Nat.card_congr fS.toEquiv, CFSG.Semidihedral.card n (by omega)]
   have h2n : 2 ^ n ∣ Nat.card (C t) := hSn ▸ Subgroup.card_dvd_of_le hSC
-  have hv : n ≤ padicValNat 2 (Nat.card (C t)) :=
-    (padicValNat_dvd_iff_le Nat.card_pos.ne').mp h2n
+  have hv : n ≤ padicValNat 2 (Nat.card (C t)) := by
+    rw [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le Nat.card_pos.ne').mp h2n
   have h4 : 4 ∣ Module.finrank ℂ (basis.representation χ).vector :=
     (pow_dvd_pow 2 (show 2 ≤ padicValNat 2 (Nat.card (C t)) - 2 by omega)).trans hχdvd
   exact hdeg _ ⟨(basis.representation χ).vector, inferInstance, inferInstance, inferInstance,

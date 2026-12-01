@@ -133,11 +133,11 @@ theorem finrank_ker_sub_one_le_four [CharP K 2] {g : quasithinZorn K ≃ₗ[K] q
   set B := LinearMap.ker (G - 1) with hBdef
   set M := LinearMap.ker (G ^ 2 + G + 1) with hMdef
   have hgB : ∀ x, x ∈ B ↔ g x = x := fun x => by
-    rw [hBdef, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [hBdef, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     rfl
   have hgM : ∀ x, x ∈ M ↔ g (g x) + g x + x = 0 := fun x => by
-    rw [hMdef, LinearMap.mem_ker, LinearMap.add_apply, LinearMap.add_apply, Module.End.one_apply,
-      pow_two, Module.End.mul_apply]
+    rw [hMdef, LinearMap.mem_ker, LinearMap.add_apply, LinearMap.add_apply, one_apply_eq_self,
+      pow_two, mul_apply_eq_comp]
     rfl
   have hmem : ∀ x : quasithinZorn K, ∃ b ∈ B, ∃ m ∈ M, b + m = x := fun x =>
     Submodule.mem_sup.mp (hc.sup_eq_top ▸ Submodule.mem_top)

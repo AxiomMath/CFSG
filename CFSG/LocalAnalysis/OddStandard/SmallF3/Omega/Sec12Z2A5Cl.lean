@@ -50,7 +50,7 @@ theorem sec128_closure_typeK {G : Type} [Group G] [Finite G] (V : Subgroup G)
     sec128_comm_eq_of_perfect Xy (sec128_commutator_top_of_mulEquiv eXy sec128_A5_perfect)
   have hXne : Xy ≠ ⊥ := by
     intro hbot
-    have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+    have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     obtain ⟨x, hx⟩ := exists_ne (1 : ↥(alternatingGroup (Fin 5)))
     have hy := (Subgroup.eq_bot_iff_forall Xy).mp hbot _ (eXy.symm x).2
     have h1 : eXy.symm x = 1 := Subtype.ext hy

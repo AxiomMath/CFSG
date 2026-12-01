@@ -49,6 +49,7 @@ private theorem isShapeGroup_of_isPSL_two_five {X : Type} [Group X]
   have h60 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
     rw [Nat.card_eq_fintype_card, card_alternatingGroup]
     simp [Nat.factorial]
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   obtain ⟨e4⟩ := CFSG.Walter.Suzuki.nonempty_mulEquiv_psl24 (X := alternatingGroup (Fin 5)) h60
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact isShapeGroup_of_mulEquiv_psl_two (K := GaloisField 2 2) le_rfl

@@ -50,8 +50,7 @@ private theorem normalClosure_eq_top_of_eq_map {G : Type} [Group G] {H K : Subgr
     refine Subgroup.mem_comap.mpr ?_
     show (y : G) ∈ M
     rw [show (y : G) = (c : G) * (tH : G) * (c : G)⁻¹ from (congrArg Subtype.val hc).symm, hh']
-    exact Subgroup.mem_map.mpr ⟨_, Subgroup.Normal.conj_mem
-      (Subgroup.normalClosure_normal (s := ({tH} : Set ↥H))) tH
+    exact Subgroup.mem_map.mpr ⟨_, (Subgroup.normalClosure_normal (s := ({tH} : Set ↥H))).conj_mem tH
       (Subgroup.subset_normalClosure (s := ({tH} : Set ↥H)) rfl) ⟨h, hh⟩, rfl⟩
   have hHM : H ≤ M := by
     rw [hH]

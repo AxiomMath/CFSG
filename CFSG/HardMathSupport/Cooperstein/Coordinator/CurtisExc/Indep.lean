@@ -78,7 +78,7 @@ theorem linearIndependent_translates [Fact p.Prime] [CharP k p] (hρ : IsSimpleR
     intro j
     by_cases hji : j = i
     · subst hji
-      rw [inv_mul_cancel, map_one, Module.End.one_apply, hfy]
+      rw [inv_mul_cancel, map_one, one_apply_eq_self, hfy]
       simp
     · simp only [hji, ite_false]
       obtain ⟨h, hh, e⟩ := nW_inv_mul D (w i) (w j)

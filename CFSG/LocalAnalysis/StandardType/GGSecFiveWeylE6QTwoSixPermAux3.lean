@@ -25,11 +25,13 @@ theorem card_inf_sup_mul_card_inf
   have hQnorm : Q ≤ Subgroup.normalizer (L : Set G) :=
     inf_le_left.trans (sup_le Subgroup.le_normalizer hBL)
   have hmod1 : (C ⊓ (L ⊔ B)) ⊔ L = Q := by
-    have h := Subgroup.inf_sup_assoc_of_le (H := C) (K := L ⊔ B) (N := L) hCL le_sup_left
+    have h := Subgroup.inf_sup_assoc_of_le (H := C) (K := L ⊔ B) (N := L)
+      (Subgroup.coe_mul_of_left_le_normalizer_right C L hCL) le_sup_left
     rw [inf_comm (L ⊔ B) C, sup_comm C L] at h
     exact h
   have hmod2 : (B ⊓ (L ⊔ C)) ⊔ L = Q := by
-    have h := Subgroup.inf_sup_assoc_of_le (H := B) (K := L ⊔ C) (N := L) hBL le_sup_left
+    have h := Subgroup.inf_sup_assoc_of_le (H := B) (K := L ⊔ C) (N := L)
+      (Subgroup.coe_mul_of_left_le_normalizer_right B L hBL) le_sup_left
     rw [inf_comm (L ⊔ C) B, sup_comm B L] at h
     exact h.trans (inf_comm (L ⊔ C) (L ⊔ B))
   have hinf1 : (C ⊓ (L ⊔ B)) ⊓ L = C ⊓ L := by

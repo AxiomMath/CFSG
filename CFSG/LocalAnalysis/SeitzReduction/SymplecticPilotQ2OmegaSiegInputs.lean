@@ -90,7 +90,7 @@ theorem map_centralizer_conjEmbed (e : L ≃* StatedSp N K) {c : G} (hc : c ∈ 
   constructor
   · rintro ⟨y, hy, rfl⟩
     refine ⟨conjEmbed_mem e hc y, mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hy]
+    exact (mem_centralizer_singleton_iff.1 hy).map (conjEmbed e c)
   · rintro ⟨hl, hlm⟩
     set l' : G := c * l * c⁻¹ with hl'
     have hl'L : l' ∈ L := L.mul_mem (L.mul_mem hc hl) (L.inv_mem hc)

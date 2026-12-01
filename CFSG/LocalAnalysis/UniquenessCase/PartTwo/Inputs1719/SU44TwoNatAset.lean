@@ -132,7 +132,7 @@ theorem eight_le_rkIdx_of_normalForm_su4
     · obtain ⟨c, hBc⟩ := hB
       have hc : c ≠ 0 := by
         rintro rfl
-        have hzero : (B : Matrix (Fin 2) (Fin 2) K) = 0 := by simp at hBc
+        have hzero : (B : Matrix (Fin 2) (Fin 2) K) = 0 := by simp [hBc]
         have hone : ((B⁻¹ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) *
             (B : Matrix (Fin 2) (Fin 2) K) = 1 := by
           rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
@@ -233,7 +233,7 @@ theorem eight_le_mParam_natNorm_diag_su4
       rw [H.card_stdMod, hK4, ← pow_mul]
       norm_num
     unfold rk
-    rw [hcard, padicValNat.prime_pow]
+    rw [hcard, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     norm_num
 
 theorem aSet_seven_eq_empty_natNorm_diag_su4
@@ -356,10 +356,10 @@ theorem aSet_seven_eq_empty_natNorm_diag_su4
         (H.isElemAbelian2_iff.mp hAel) hAc
     have h7 : 7 ≤ E3.mQuot A ⊥ := E3.le_mQuot_bot_of_mem_aSet hA
     have h128 : 128 ≤ Nat.card A := by
-      have hp : 7 ≤ padicValNat 2 (Nat.card A) := by
-        simpa [E3.mQuot, Subgroup.relIndex_bot_left] using h7
+      have hp : 7 ≤ multiplicity 2 (Nat.card A) := by
+        simpa [Nat.padicValNat_def, E3.mQuot, Subgroup.relIndex_bot_left] using h7
       have hdvd : 2 ^ 7 ∣ Nat.card A := by
-        rw [Nat.pow_dvd_iff_le_padicValNat (by norm_num) (Nat.card_pos.ne')]
+        rw [Nat.pow_dvd_iff_le_multiplicity (by norm_num) (Nat.card_pos.ne')]
         exact hp
       have hle := Nat.le_of_dvd Nat.card_pos hdvd
       norm_num at hle ⊢

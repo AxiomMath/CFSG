@@ -103,7 +103,7 @@ public theorem oddCentralCover_eq_bot_of_cyclic_sylow_at_center_primes
         rw [hperfect]
         trivial
       have hxker : x ∈ tr.ker :=
-        Abelianization.commutator_subset_ker tr hxcomm
+        Group.Abelianization.commutator_le_ker tr hxcomm
       exact hxker
     have hkey : ∀ (k : ℕ) (g₀ : E),
         g₀⁻¹ * zE ^ k * g₀ ∈ (S : Subgroup E) →

@@ -100,7 +100,7 @@ theorem ggF4Small_a4_abstract {ι : Type} {M : CoxeterMatrix ι} (i₀ i₁ : ι
         (MulAction.stabilizer (MulAut ↥Bs) z').comap
           ((A₀).subtype.comp e.toMonoidHom)
       have hT : (⊤ : Subgroup M.Group) ≤ T := by
-        rw [← M.toCoxeterSystem.subgroup_closure_range_simple, Subgroup.closure_le]
+        rw [← M.toCoxeterSystem.subgroupClosure_range_simple, Subgroup.closure_le]
         rintro _ ⟨i, rfl⟩
         simp only [CoxeterMatrix.toCoxeterSystem_simple]
         rw [SetLike.mem_coe, Subgroup.mem_comap, MulAction.mem_stabilizer_iff]

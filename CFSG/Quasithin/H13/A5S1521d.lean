@@ -120,7 +120,7 @@ theorem bhat_sq : bhat (P := P) * bhat = 1 := by
 theorem Lhat_le_centralizer : Q.Lhat ≤ Subgroup.centralizer {bhat (P := P)} := by
   intro α hα
   obtain ⟨l, hl, rfl⟩ := Q.mem_Lhat.mp hα
-  rw [Subgroup.mem_centralizer_singleton_iff, bhat, ← map_mul, ← map_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, bhat, ← map_mul, ← map_mul]
   congr 1
   exact Subtype.ext (Q.comm l hl)
 
@@ -571,7 +571,7 @@ theorem rank_eq_two [Finite W] (hLK : Q.L ≤ P.K) {U1 U2 : Subgroup W}
     rw [← hker, Subgroup.index_ker, ← Q.card_D]
     exact (Nat.card_congr (Equiv.ofBijective f hf)).symm
   unfold rkIdx
-  rw [hidx, show (4 : ℕ) = 2 ^ 2 by norm_num, padicValNat.prime_pow]
+  rw [hidx, show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 end HypL1
 

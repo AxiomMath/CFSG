@@ -40,8 +40,7 @@ theorem centralizer_map_mulEquiv {C' : Type*} [Group C'] (α : C ≃* C') (z : C
   · rintro ⟨w, hw, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hw
     rw [Subgroup.mem_centralizer_singleton_iff]
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, hw]
+    exact hw.map α.toMonoidHom
 
 theorem CentTwoGen.map {C' : Type*} [Group C'] {z : C} (h : CentTwoGen z) (α : C ≃* C') :
     CentTwoGen (α z) := by

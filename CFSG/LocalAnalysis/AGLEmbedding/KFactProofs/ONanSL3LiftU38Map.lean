@@ -19,7 +19,7 @@ theorem mem_subfield_of_pow_four {K : Type} [Field K] (K₀ : Subfield K)
     rw [← Nat.card_eq_fintype_card, hK₀] at h
     exact congrArg Subtype.val h
   have hP0 : (Polynomial.X ^ 4 - Polynomial.X : K[X]) ≠ 0 :=
-    FiniteField.X_pow_card_sub_X_ne_zero K (by norm_num)
+    Polynomial.X_pow_sub_X_ne_zero (by norm_num)
   have hroots : {t : K | t ^ 4 = t} ⊆
       ((Polynomial.X ^ 4 - Polynomial.X : K[X]).roots.toFinset : Set K) := fun y hy => by
     simp [Polynomial.mem_roots hP0, sub_eq_zero.2 (show y ^ 4 = y from hy)]
@@ -32,7 +32,7 @@ theorem mem_subfield_of_pow_four {K : Type} [Field K] (K₀ : Subfield K)
       _ ≤ Multiset.card (Polynomial.X ^ 4 - Polynomial.X : K[X]).roots :=
           Multiset.toFinset_card_le _
       _ ≤ (Polynomial.X ^ 4 - Polynomial.X : K[X]).natDegree := Polynomial.card_roots' _
-      _ = 4 := FiniteField.X_pow_card_sub_X_natDegree_eq K (by norm_num)
+      _ = 4 := Polynomial.natDegree_X_pow_sub_X (by norm_num)
   have heq : (K₀ : Set K) = {t | t ^ 4 = t} := by
     refine Set.eq_of_subset_of_ncard_le hsub ?_ hfinR
     rw [← Nat.card_coe_set_eq]

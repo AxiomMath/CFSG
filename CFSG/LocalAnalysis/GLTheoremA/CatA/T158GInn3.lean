@@ -45,12 +45,12 @@ open CFSG.StandardType (markTag markRank markChar markDeg)
 theorem t158g_eq_bot_of_perfect_of_solvable {H : Type*} [Group H] [Group.IsSolvable H] (P : Subgroup H)
     (hP : ⁅P, P⁆ = P) : P = ⊥ := by
   obtain ⟨n, hn⟩ := (Group.isSolvable_def H).1 inferInstance
-  have key : ∀ k : ℕ, P ≤ derivedSeries H k := by
+  have key : ∀ k : ℕ, P ≤ Subgroup.derivedSeries H k := by
     intro k
     induction k with
     | zero => exact le_top
     | succ k ih =>
-      rw [derivedSeries_succ, ← hP]
+      rw [Subgroup.derivedSeries_succ, ← hP]
       exact Subgroup.commutator_mono ih ih
   exact le_bot_iff.1 (hn ▸ key n)
 
@@ -215,9 +215,13 @@ theorem t158g_twA_of_markTag {lab : LargeEvenLabel}
   obtain ⟨h1, h2, h3⟩ := hP
   cases t
   case twA => rfl
-  case D | twD =>
+  case D =>
     simp only [markTag, markRank] at h1 h2
-    split_ifs at h1 h2; try first | omega
+    split_ifs at h1 h2
+  case twD =>
+    simp only [markTag, markRank] at h1 h2
+    split_ifs at h1 h2
+    omega
   all_goals simp [markTag, markRank, markChar] at h1 h2 h3 ⊢
 
 theorem t158g_A2_of_markTag {lab : LargeEvenLabel}

@@ -64,7 +64,7 @@ theorem pPrimeCore_eq_bot_of_rho {G : Type*} [Group G] [Finite G] {n : ℕ} (ρ 
         have h2 := N.mul_mem hx this
         have h3 : x * (b * x⁻¹ * b⁻¹) = x * b * x⁻¹ * b⁻¹ := by group
         rwa [h3] at h2
-      · exact B.mul_mem (Subgroup.Normal.conj_mem ‹B.Normal› b hb x) (B.inv_mem hb)
+      · exact B.mul_mem (Subgroup.Normal.conj_mem b hb x) (B.inv_mem hb)
     rw [hNB, Subgroup.mem_bot] at h1
     calc x * b = x * b * x⁻¹ * b⁻¹ * b * x := by group
       _ = b * x := by rw [h1]; group

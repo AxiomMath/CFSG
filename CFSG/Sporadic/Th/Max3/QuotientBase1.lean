@@ -27,38 +27,40 @@ namespace AltQuot
 
 abbrev MQ : Type := ↥M ⧸ Q.subgroupOf M
 
-noncomputable def proj [(CFSG.Sporadic.Th.Max3.Q.subgroupOf CFSG.Sporadic.Th.Max3.M).Normal] :
+noncomputable def proj (hQ : (Q.subgroupOf M).Normal) :
     ↥M →* MQ := QuotientGroup.mk' (Q.subgroupOf M)
 
-theorem proj_surjective [(CFSG.Sporadic.Th.Max3.Q.subgroupOf CFSG.Sporadic.Th.Max3.M).Normal] :
-    Function.Surjective proj := QuotientGroup.mk'_surjective _
+theorem proj_surjective (hQ : (Q.subgroupOf M).Normal) :
+    Function.Surjective (proj hQ) := QuotientGroup.mk'_surjective _
 
-theorem proj_eq_one_iff [(CFSG.Sporadic.Th.Max3.Q.subgroupOf CFSG.Sporadic.Th.Max3.M).Normal]
-    {g : ↥M} : proj g = 1 ↔ (g : J) ∈ Q := QuotientGroup.eq_one_iff g
+theorem proj_eq_one_iff (hQ : (Q.subgroupOf M).Normal)
+    {g : ↥M} : proj hQ g = 1 ↔ (g : J) ∈ Q := QuotientGroup.eq_one_iff g
 
-theorem proj_eq_proj_iff [(CFSG.Sporadic.Th.Max3.Q.subgroupOf CFSG.Sporadic.Th.Max3.M).Normal]
-    {g h : ↥M} : proj g = proj h ↔ (g : J)⁻¹ * h ∈ Q := QuotientGroup.eq
+theorem proj_eq_proj_iff (hQ : (Q.subgroupOf M).Normal)
+    {g h : ↥M} : proj hQ g = proj hQ h ↔ (g : J)⁻¹ * h ∈ Q := QuotientGroup.eq
 
-theorem proj_mem_of_generators [(CFSG.Sporadic.Th.Max3.Q.subgroupOf CFSG.Sporadic.Th.Max3.M).Normal]
-    {H : Subgroup MQ} (hx : proj ⟨x, x_mem_M⟩ ∈ H)
-    (hy : proj ⟨y, y_mem_M⟩ ∈ H) (g : J) (hg : g ∈ M) : proj ⟨g, hg⟩ ∈ H := by
+theorem proj_mem_of_generators (hQ : (Q.subgroupOf M).Normal)
+    {H : Subgroup MQ} (hx : proj hQ ⟨x, x_mem_M⟩ ∈ H)
+    (hy : proj hQ ⟨y, y_mem_M⟩ ∈ H) (g : J) (hg : g ∈ M) :
+    proj hQ ⟨g, hg⟩ ∈ H := by
   induction hg using Subgroup.closure_induction with
   | mem g hg =>
     rcases hg with rfl | rfl
     · exact hx
     · exact hy
   | one =>
-    have e : proj ⟨1, M.one_mem⟩ = 1 := map_one proj
+    have e : proj hQ ⟨1, M.one_mem⟩ = 1 := map_one (proj hQ)
     rw [e]
     exact H.one_mem
   | mul g h hg hh ihg ihh =>
-    have e : proj ⟨g * h, M.mul_mem hg hh⟩ = proj ⟨g, hg⟩ * proj ⟨h, hh⟩ := by
+    have e : proj hQ ⟨g * h, M.mul_mem hg hh⟩ =
+        proj hQ ⟨g, hg⟩ * proj hQ ⟨h, hh⟩ := by
       rw [← map_mul]
       rfl
     rw [e]
     exact H.mul_mem ihg ihh
   | inv g hg ih =>
-    have e : proj ⟨g⁻¹, M.inv_mem hg⟩ = (proj ⟨g, hg⟩)⁻¹ := by
+    have e : proj hQ ⟨g⁻¹, M.inv_mem hg⟩ = (proj hQ ⟨g, hg⟩)⁻¹ := by
       rw [← map_inv]
       rfl
     rw [e]

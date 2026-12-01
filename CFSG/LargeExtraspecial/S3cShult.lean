@@ -28,7 +28,7 @@ theorem apply_eq_of_commute_of_isTypeC {x m : V ≃ₗ[ZMod 2] V} (hx : IsTypeC 
   have hma : m a ∈ commSpace x := by
     obtain ⟨v, rfl⟩ := mem_commSpace.mp ha
     refine mem_commSpace.mpr ⟨m v, ?_⟩
-    rw [map_sub, ← LinearEquiv.mul_apply, ← hxm, LinearEquiv.mul_apply]
+    rw [map_sub, ← mul_apply_eq_comp, ← hxm, mul_apply_eq_comp]
   have hm0 : m a ≠ 0 := fun h => ha0 (by simpa using congrArg m.symm h)
   have hmq : q (m a) = 0 := by
     rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp hm a, haq]
@@ -51,7 +51,7 @@ omit [FiniteDimensional (ZMod 2) V] in
 theorem conj_mem_pointRadical {m t : V ≃ₗ[ZMod 2] V} (hm : m ∈ orthogonalGroup q) {a : V}
     (ht : t ∈ pointRadical q a) : m * t * m⁻¹ ∈ pointRadical q (m a) :=
   mem_pointRadical_of_intertwine m (TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp hm)
-    (fun v => by simp [LinearEquiv.mul_apply]) ht
+    (fun v => by simp [mul_apply_eq_comp]) ht
 
 end Generic
 

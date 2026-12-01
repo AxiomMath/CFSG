@@ -72,7 +72,7 @@ theorem JOmega_le_centralizer_xOmega (hF : 4 ≤ Nat.card F) (s : Fˣ) :
       Subgroup.centralizer ({OmegaSiegel.xOmega (F := F) s} :
         Set (StatedOmega (StatedQuadPlus 4 F))) := by
   intro x hx
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   rw [OmegaSiegel.JOmega_eq, Subgroup.mem_map] at hx
   obtain ⟨A, hA, rfl⟩ := hx
   rw [OmegaSiegel.SLGL] at hA

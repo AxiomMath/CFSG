@@ -108,7 +108,7 @@ theorem four_le_finrank_of_inner {V : Type*} [AddCommGroup V] [Module (ZMod 2) V
     intro v
     rw [hyp, map_mul, map_mul, map_inv]
     simp only [LinearMap.sub_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, map_sub,
-      LinearEquiv.mul_apply, Module.End.one_apply, LinearEquiv.apply_symm_apply]
+      mul_apply_eq_comp, one_apply_eq_self, LinearEquiv.apply_symm_apply]
     rfl
   have hrk : finrank (ZMod 2) (LinearMap.range ((ρ y : V →ₗ[ZMod 2] V) - 1)) =
       finrank (ZMod 2) (LinearMap.range ((ρ (wordProd w) : V →ₗ[ZMod 2] V) - 1)) := by

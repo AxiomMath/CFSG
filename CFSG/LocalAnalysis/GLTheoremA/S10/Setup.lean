@@ -463,7 +463,7 @@ theorem not_isGStar_of_td42 (hperf : TD42PerfAt G) {B₀ : Subgroup G} {x : G} {
   obtain ⟨-, -, hq⟩ := hcomp
   obtain ⟨-, hsimple⟩ := hq
   have hnt := hsimple.toNontrivial
-  exact (not_subsingleton_iff_nontrivial.mpr hnt) inferInstance
+  exact (not_subsingleton_iff_nontrivial.mpr hnt) (Quotient.instSubsingletonQuotient _)
 
 theorem star_replace_level (hc : S10Ctx G 3) (hin : SetupInputs G 3) {B B' : Subgroup G} {x : G} {L : Subgroup G} {b' : G}
     (hstar : IsSStarMax 3 B x L) (htd : IsTD4 3 L) (hS : IsSTriple 3 B' x L)

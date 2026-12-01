@@ -90,8 +90,8 @@ theorem pointRadOn_le_centralizer_xab {c i j : Fin n} (hij : i ≠ j) (hic : i �
     {S : Finset (Fin n)} (hiS : i ∉ S) (a : K) :
     pointRadOn c S ≤ centralizer ({xab hij a} : Set (LinearFlag.projectiveSL n K)) := by
   rintro _ ⟨_, ⟨r, hr, rfl⟩, rfl⟩
-  rw [mem_centralizer_singleton_iff, xab_mul_proj_pointRadElem hij hic hjc, hr i hiS, mul_zero,
-    Pi.single_zero, sub_zero]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, xab_mul_proj_pointRadElem hij hic hjc, hr i hiS,
+    mul_zero, Pi.single_zero, sub_zero]
 
 theorem xab_commutator_mem_pointRadOn {c i j : Fin n} (hij : i ≠ j) (hic : i ≠ c)
     (hjc : j ≠ c) (a : K) {v : LinearFlag.projectiveSL n K} (hv : v ∈ pointRadical (K := K) c) :

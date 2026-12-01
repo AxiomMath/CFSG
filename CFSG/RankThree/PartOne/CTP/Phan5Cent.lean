@@ -65,7 +65,7 @@ theorem commute_of_perfect_central (U : Subgroup S) [Group.IsPerfect U] (g : S)
           _ = (g * u * g⁻¹ * (u : S)⁻¹) * (g * v * g⁻¹ * (v : S)⁻¹) := by rw [hu] }
   have hker : φ.ker = ⊤ := by
     rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := U)]
-    exact Abelianization.commutator_subset_ker φ
+    exact Group.Abelianization.commutator_le_ker φ
   intro u hu
   have h1 : φ ⟨u, hu⟩ = 1 := by
     have : (⟨u, hu⟩ : U) ∈ φ.ker := by rw [hker]; exact Subgroup.mem_top _

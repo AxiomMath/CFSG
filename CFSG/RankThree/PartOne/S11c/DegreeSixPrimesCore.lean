@@ -96,13 +96,13 @@ variable {k : Type*} [Field k] {V : Type*} [AddCommGroup V] [Module k V]
 
 theorem add_apply_mem_eigenspace_one {z : Module.End k V} (hz : z * z = 1) (v : V) :
     v + z v ∈ Module.End.eigenspace z 1 := by
-  rw [Module.End.mem_eigenspace_iff, one_smul, map_add, ← Module.End.mul_apply, hz,
-    Module.End.one_apply, add_comm]
+  rw [Module.End.mem_eigenspace_iff, one_smul, map_add, ← mul_apply_eq_comp, hz,
+    one_apply_eq_self, add_comm]
 
 theorem sub_apply_mem_eigenspace_neg_one {z : Module.End k V} (hz : z * z = 1) (v : V) :
     v - z v ∈ Module.End.eigenspace z (-1) := by
-  rw [Module.End.mem_eigenspace_iff, neg_one_smul, map_sub, ← Module.End.mul_apply, hz,
-    Module.End.one_apply, neg_sub]
+  rw [Module.End.mem_eigenspace_iff, neg_one_smul, map_sub, ← mul_apply_eq_comp, hz,
+    one_apply_eq_self, neg_sub]
 
 theorem eigenspace_ne_top_of_ne {z : Module.End k V} {ε μ : k} (hεμ : ε ≠ μ)
     (h : Module.End.eigenspace z μ ≠ ⊥) : Module.End.eigenspace z ε ≠ ⊤ := by
@@ -134,14 +134,14 @@ theorem eq_one_or_eq_neg_one_of_eigenspace_eq_bot {z : Module.End k V} (hz : z *
     intro v
     have hv := add_apply_mem_eigenspace_one hz v
     rw [h, Submodule.mem_bot] at hv
-    rw [LinearMap.neg_apply, Module.End.one_apply]
+    rw [LinearMap.neg_apply, one_apply_eq_self]
     exact eq_neg_of_add_eq_zero_right hv
   · left
     apply LinearMap.ext
     intro v
     have hv := sub_apply_mem_eigenspace_neg_one hz v
     rw [h, Submodule.mem_bot] at hv
-    rw [Module.End.one_apply]
+    rw [one_apply_eq_self]
     exact (sub_eq_zero.mp hv).symm
 
 end Eigen
@@ -294,7 +294,7 @@ theorem commuteStmt_of_lt {k : Type u} [Field k] (h2 : (2 : k) ≠ 0) {p : ℕ} 
         intro ε g hg w hw
         have hgz := Subgroup.mem_centralizer_singleton_iff.mp hg
         rw [Module.End.mem_eigenspace_iff] at hw ⊢
-        rw [← Module.End.mul_apply, ← Units.val_mul, ← hgz, Units.val_mul, Module.End.mul_apply, hw,
+        rw [← mul_apply_eq_comp, ← Units.val_mul, ← hgz, Units.val_mul, mul_apply_eq_comp, hw,
           map_smul]
       have hRC : R ≤ C := fun r hr =>
         Subgroup.mem_centralizer_singleton_iff.mpr (hcomm z hzc r hr)

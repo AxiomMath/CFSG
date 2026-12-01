@@ -72,8 +72,9 @@ private theorem false_of_fixed_counts
     change ((rho g) ^ 3) x = x
     rw [← map_pow,← hg,pow_orderOf_eq_one,map_one]
     rfl
+  have ha' : (a^[3] : F → F) = id := ha
   have hmF := Equiv.Perm.card_fixedPoints_modEq (f := a) (p := 3) (n := 1)
-    (by simpa only [pow_one] using ha)
+    (by simpa only [pow_one] using ha')
   change Fintype.card F % 3 = Fintype.card (Function.fixedPoints (rho g)) % 3 at hmF
   rw [← Nat.card_eq_fintype_card,← Nat.card_eq_fintype_card,hFc] at hmF
   let b : Function.End X := g.val.val.toFun
@@ -82,8 +83,9 @@ private theorem false_of_fixed_counts
     change ((g ^ 3).val.val) x = x
     rw [← hg,pow_orderOf_eq_one]
     rfl
+  have hb' : (b^[3] : X → X) = id := hb
   have hmX := Equiv.Perm.card_fixedPoints_modEq (f := b) (p := 3) (n := 1)
-    (by simpa only [pow_one] using hb)
+    (by simpa only [pow_one] using hb')
   change Fintype.card X % 3 = Fintype.card (Function.fixedPoints g.val.val) % 3 at hmX
   rw [hX,← Nat.card_eq_fintype_card] at hmX
   omega

@@ -115,9 +115,9 @@ theorem map_mem_fixSub {S : Subgroup (V ≃ₗ[K] V)} {n : V ≃ₗ[K] V}
     (hn : ∀ s ∈ S, n⁻¹ * s * n ∈ S) {v : V} (hv : v ∈ fixSub S) : n v ∈ fixSub S := by
   intro s hs
   have h1 := hv _ (hn s hs)
-  simp only [LinearEquiv.mul_apply] at h1
+  simp only [mul_apply_eq_comp] at h1
   have h2 := congrArg n h1
-  rw [← LinearEquiv.mul_apply n n⁻¹, mul_inv_cancel] at h2
+  rw [← mul_apply_eq_comp n n⁻¹, mul_inv_cancel] at h2
   exact h2
 
 omit [Finite K] [CharP K 2] [FiniteDimensional K V] in
@@ -126,7 +126,7 @@ theorem map_mem_perp {n : V ≃ₗ[K] V} (hnQ : ∀ v, Q (n v) = Q v) {W : Submo
   rw [mem_perp] at hv ⊢
   intro w hw
   have h1 := hv _ (hW w hw)
-  rw [← polar_map hnQ, ← LinearEquiv.mul_apply n n⁻¹, mul_inv_cancel] at h1
+  rw [← polar_map hnQ, ← mul_apply_eq_comp n n⁻¹, mul_inv_cancel] at h1
   exact h1
 
 theorem rad_fixSub_ne_bot {S : Subgroup (V ≃ₗ[K] V)}
@@ -181,8 +181,8 @@ theorem map_mem_lev2 {S : Subgroup (V ≃ₗ[K] V)} {y : V} {n : V ≃ₗ[K] V}
   · obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp (hv.2 _ (hn s hs))
     refine Submodule.mem_span_singleton.mpr ⟨a, ?_⟩
     have h1 := congrArg n ha
-    simp only [LinearEquiv.mul_apply, map_smul, map_sub, hny] at h1
-    rw [← LinearEquiv.mul_apply n n⁻¹, mul_inv_cancel] at h1
+    simp only [mul_apply_eq_comp, map_smul, map_sub, hny] at h1
+    rw [← mul_apply_eq_comp n n⁻¹, mul_inv_cancel] at h1
     exact h1
 
 theorem exists_lev2 (hQ : (polarBilin Q).Nondegenerate) {S : Subgroup (V ≃ₗ[K] V)}

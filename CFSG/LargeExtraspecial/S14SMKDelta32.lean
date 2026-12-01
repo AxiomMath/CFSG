@@ -132,7 +132,7 @@ theorem sq_eq_one_of_mem_L0 (hxM : g * S.z * g⁻¹ ∈ S.M) (hxQ : g * S.z * g�
     obtain ⟨u, hu, huQ, rfl⟩ := S.mem_clSub_iff.mp hv
     have hc := commutator_mem_Dl S hk ⟨huQ, hu.2⟩
     have e : ((K : S.Qt →ₗ[ZMod 2] S.Qt) - 1) (S.cl u) = S.cl (k * u * k⁻¹ * u⁻¹) := by
-      rw [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply, hK,
+      rw [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, hK,
         S.ρ_cl ⟨k, hk.2⟩ huQ]
       rw [S.cl_mul (S.conj_mem_QG hk.2 huQ) (S.QG.inv_mem huQ), S.cl_inv huQ,
         sub_eq_add_vec (ZMod 2)]

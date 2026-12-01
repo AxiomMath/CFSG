@@ -495,7 +495,7 @@ private noncomputable def vSyl : Sylow 2 PSp43 :=
     rw [this]
     norm_num)
 
-private theorem sylowFourJoined_PSp43 [Finite PSp43] : SylowFourJoined PSp43 :=
+private theorem sylowFourJoined_PSp43 : SylowFourJoined PSp43 :=
   sylowFourJoined_of_normal_elemAbelian vSyl (A := aSub) vSub_le_normalizer
     (fun a ha => aSub_sq ha) (by rw [card_aSub]; norm_num)
 
@@ -512,7 +512,6 @@ theorem sylowFourJoined_of_lieModel_PSp_three {X : Type} [Group X] [Finite X]
       (CFSG.Adapters.RankTwoModelTransports.glCongr φ)
       (CFSG.ClassicalInvolution.Upgrade.glCongr_statedSp φ 2)
       (CFSG.Adapters.RankTwoModelTransports.glCongr_statedScalars φ)
-  have : Finite PSp43 := Finite.of_equiv X (e.trans e₁).toEquiv
   exact SylowFourJoined.of_mulEquiv (e.trans e₁).symm sylowFourJoined_PSp43
 
 end Three

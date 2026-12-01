@@ -118,8 +118,8 @@ private theorem res1_comm_map {A : Subgroup G} {c : G} {L : Subgroup G}
     have heC : e ∈ C := hAC (Subgroup.mem_inf.mp he).1
     refine ⟨⟨e, heC⟩, ?_, rfl⟩
     obtain ⟨w, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pPrimeCore 3 ↥C) z
-    rw [SetLike.mem_coe, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, ← map_mul,
-      ← map_mul, hcentral e he heC w]
+    rw [SetLike.mem_coe, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff,
+      commute_iff_eq, ← map_mul, ← map_mul, hcentral e he heC w]
   have hcS : c ∈ S := by
     obtain ⟨c', hc'Y, hc'⟩ := hcY
     refine ⟨c', ?_, hc'⟩

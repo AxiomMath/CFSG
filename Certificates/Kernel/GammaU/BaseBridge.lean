@@ -80,7 +80,7 @@ theorem le_eq {c : Nat} (hc : c < 32) {T : GL} {Le : Subgroup GL}
     obtain ⟨x, hx, hxg⟩ := rowsSet_gen hr hgr
     refine ⟨x, hx, fun y => ?_⟩
     rw [← hxg]
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, LinearEquiv.mul_apply,
+    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, mul_apply_eq_comp,
       inv_apply_apply]
 
 theorem θA_eq : CFSG.KD.GUC0.θA = thetaU :=

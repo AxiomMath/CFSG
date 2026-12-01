@@ -15,7 +15,7 @@ theorem exists_HSL_normalization_of_map_eq_mul_HSL_WSL
       Matrix.SpecialLinearGroup.map Fr (P * HSL u) = (P * HSL u) * WSL := by
   have hPP : Matrix.SpecialLinearGroup.map Fr (Matrix.SpecialLinearGroup.map Fr P) = P := by
     ext i j
-    simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+    simp [Matrix.SpecialLinearGroup.map_apply_coe, 
       Matrix.map_apply, hFr]
   have he := congrArg (Matrix.SpecialLinearGroup.map Fr) hP
   rw [hPP, map_mul, hP, mul_assoc] at he
@@ -65,7 +65,7 @@ theorem exists_HSL_normalization_of_map_eq_mul_HSL_WSL
   have hD : Matrix.SpecialLinearGroup.map Fr (HSL u) = HSL u := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+      simp [Matrix.SpecialLinearGroup.map_apply_coe, 
         Matrix.map_apply, coe_HSL, Units.val_inv_eq_inv_val, map_inv₀, hFu]
   have hratio : (HSL c * WSL) * HSL u = HSL u * WSL := by
     rw [← hu]

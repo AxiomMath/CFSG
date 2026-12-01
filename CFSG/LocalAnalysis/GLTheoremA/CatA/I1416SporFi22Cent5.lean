@@ -52,7 +52,8 @@ theorem card_centralizer_five_of_equiv {H : Type} [Group H] (e : H ≃* ↥fi22P
   have hmap : (Subgroup.centralizer ({y} : Set H)).map e.toMonoidHom =
       Subgroup.centralizer ({e y} : Set ↥fi22P) := by
     ext z
-    simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
+    simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy,
+      MulEquiv.coe_toMonoidHom]
     constructor
     · rintro ⟨u, hu, rfl⟩
       rw [← map_mul, hu, map_mul]

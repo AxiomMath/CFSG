@@ -22,8 +22,8 @@ omit [FiniteDimensional (ZMod 2) X] in
 theorem transvection_mul_self {φ : Module.Dual (ZMod 2) X} {c : X} (h : φ c = 0) :
     LinearEquiv.transvection h * LinearEquiv.transvection h = 1 := by
   refine LinearEquiv.ext fun x => ?_
-  simp only [LinearEquiv.mul_apply, LinearEquiv.transvection.apply, map_add, map_smul, h,
-    zero_smul, add_zero, LinearEquiv.coe_one, id_eq]
+  simp only [mul_apply_eq_comp, LinearEquiv.transvection.apply, map_add, map_smul, h,
+    zero_smul, add_zero, FunLike.coe_one_eq_id, id_eq]
   rw [add_assoc, ← smul_add, vec_add_self, smul_zero, add_zero]
 
 omit [FiniteDimensional (ZMod 2) X] in
@@ -38,7 +38,7 @@ theorem commutator_transvection {φ ψ : Module.Dual (ZMod 2) X} {u w : X} (hφu
       LinearEquiv.transvection hψu := by
   rw [commutatorElement_def, transvection_inv hφu, transvection_inv hψw]
   refine LinearEquiv.ext fun x => ?_
-  simp only [LinearEquiv.mul_apply, LinearEquiv.transvection.apply, map_add, map_smul, hφu, hψw,
+  simp only [mul_apply_eq_comp, LinearEquiv.transvection.apply, map_add, map_smul, hφu, hψw,
     hψu, hφw, zero_smul, add_zero]
   simp only [one_smul, smul_add]
   have h1 := vec_add_self (φ x • u)

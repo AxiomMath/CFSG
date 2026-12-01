@@ -17,7 +17,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem hom_eq_one_of_le_one {A : Type*} [Group A] (hA : commutator A = ⊤) {p n : ℕ}
     [Fact p.Prime] (hn : n ≤ 1) (ρ : A →* GL (Fin n) (ZMod p)) : ρ = 1 := by
   ext a : 1
-  have h1 := Abelianization.commutator_subset_ker ((Matrix.GeneralLinearGroup.det).comp ρ)
+  have h1 := Group.Abelianization.commutator_le_ker ((Matrix.GeneralLinearGroup.det).comp ρ)
     (hA ▸ Subgroup.mem_top a : a ∈ commutator A)
   rw [MonoidHom.mem_ker, MonoidHom.comp_apply] at h1
   have hd : ((ρ a : GL (Fin n) (ZMod p)) : Matrix (Fin n) (Fin n) (ZMod p)).det = 1 := by

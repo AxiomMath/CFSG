@@ -287,7 +287,7 @@ theorem hom_trivial_of_perfect (f : E →* Multiplicative (ZMod 2)) (hf : D.P �
     rw [h3, h2]
   have h4 : commutator E ⊔ D.p.ker = ⊤ := by
     rw [← Subgroup.comap_map_eq, h1, Subgroup.comap_top]
-  have h5 : commutator E ≤ f.ker := Abelianization.commutator_subset_ker f
+  have h5 : commutator E ≤ f.ker := Group.Abelianization.commutator_le_ker f
   have h6 : (⊤ : Subgroup E) ≤ f.ker := by
     rw [← h4]
     exact sup_le h5 (D.ker_p ▸ hf)
@@ -632,8 +632,8 @@ theorem exists_zeta : ∃ ζ : E, (ζ = D.zh ∨ ζ = D.zh * D.n) ∧
     apply hnd
     refine LinearMap.ext fun w => ?_
     obtain ⟨w', rfl⟩ : ∃ w', D.ρ γ w' = w :=
-      ⟨D.ρ γ⁻¹ w, by rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one,
-        Module.End.one_apply]⟩
+      ⟨D.ρ γ⁻¹ w, by rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+        one_apply_eq_self]⟩
     rw [hψ, hinv2, ← hψ, hinvβ]
   rcases D.end_ ψ hψγ with h | h
   · refine ⟨D.zh, Or.inl rfl, fun x y => ?_⟩
@@ -789,11 +789,11 @@ theorem sq_mem (x : D.P) : (x : E) * x = 1 ∨ (x : E) * x = Z.ζ := by
   exact (Z.nu_zero _ (hK x)).1 h1
 
 
-theorem exists_of_ab (v : Additive (Abelianization D.P)) :
-    ∃ x : D.P, Additive.ofMul (Abelianization.of x) = v := by
+theorem exists_of_ab (v : Additive (Group.Abelianization D.P)) :
+    ∃ x : D.P, Additive.ofMul (Group.Abelianization.of x) = v := by
   obtain ⟨q, hq⟩ := QuotientGroup.mk_surjective v.toMul
   refine ⟨q, ?_⟩
-  change Additive.ofMul (QuotientGroup.mk q : Abelianization D.P) = v
+  change Additive.ofMul (QuotientGroup.mk q : Group.Abelianization D.P) = v
   rw [hq]
   rfl
 
@@ -858,7 +858,7 @@ theorem n_not_mem_commutator : (⟨D.n, D.n_mem⟩ : D.P) ∉ commutator D.P := 
 include Z in
 theorem exists_additive_n : ∃ l : D.P → ZMod 2, (∀ x y, l (x * y) = l x + l y) ∧
     l ⟨D.n, D.n_mem⟩ = 1 := by
-  have hsq : ∀ v : Additive (Abelianization D.P), 2 • v = 0 := by
+  have hsq : ∀ v : Additive (Group.Abelianization D.P), 2 • v = 0 := by
     intro v
     obtain ⟨x, rfl⟩ := exists_of_ab v
     rw [two_nsmul, ← ofMul_mul, ← map_mul]
@@ -868,26 +868,26 @@ theorem exists_additive_n : ∃ l : D.P → ZMod 2, (∀ x y, l (x * y) = l x + 
         exact Subgroup.one_mem _
       · rw [h]
         exact Z.zeta_mem_commutator
-    rw [← Abelianization.ker_of] at hx
+    rw [← Group.Abelianization.ker_of] at hx
     rw [MonoidHom.mem_ker.1 hx]
     rfl
-  let _ : Module (ZMod 2) (Additive (Abelianization D.P)) := AddCommGroup.zmodModule hsq
-  have hnn : Additive.ofMul (Abelianization.of (⟨D.n, D.n_mem⟩ : D.P)) ≠ 0 := by
+  let _ : Module (ZMod 2) (Additive (Group.Abelianization D.P)) := AddCommGroup.zmodModule hsq
+  have hnn : Additive.ofMul (Group.Abelianization.of (⟨D.n, D.n_mem⟩ : D.P)) ≠ 0 := by
     intro h
     apply Z.n_not_mem_commutator
-    rw [← Abelianization.ker_of]
+    rw [← Group.Abelianization.ker_of]
     exact h
-  obtain ⟨f, hf⟩ : ∃ f : Module.Dual (ZMod 2) (Additive (Abelianization D.P)),
-      f (Additive.ofMul (Abelianization.of (⟨D.n, D.n_mem⟩ : D.P))) ≠ 0 := by
+  obtain ⟨f, hf⟩ : ∃ f : Module.Dual (ZMod 2) (Additive (Group.Abelianization D.P)),
+      f (Additive.ofMul (Group.Abelianization.of (⟨D.n, D.n_mem⟩ : D.P))) ≠ 0 := by
     by_contra h
     apply hnn
     refine (Module.forall_dual_apply_eq_zero_iff (ZMod 2) _).1 fun f => ?_
     by_contra hf
     exact h ⟨f, hf⟩
-  refine ⟨fun x => f (Additive.ofMul (Abelianization.of x)), fun x y => ?_, ?_⟩
+  refine ⟨fun x => f (Additive.ofMul (Group.Abelianization.of x)), fun x y => ?_, ?_⟩
   · simp only [map_mul, ofMul_mul, map_add]
   · rcases (by decide : ∀ t : ZMod 2, t = 0 ∨ t = 1)
-      (f (Additive.ofMul (Abelianization.of (⟨D.n, D.n_mem⟩ : D.P)))) with h | h
+      (f (Additive.ofMul (Group.Abelianization.of (⟨D.n, D.n_mem⟩ : D.P)))) with h | h
     · exact absurd h hf
     · exact h
 
@@ -956,7 +956,7 @@ theorem exists_invariant_additive : ∃ lam : D.P → ZMod 2, (∀ x y, lam (x *
     refine LinearMap.ext fun v => ?_
     have h2 := hcoc c' (c'⁻¹ * c) v
     rw [mul_inv_cancel_left, hFP _ hq, LinearMap.zero_apply, add_zero, hp1, map_one,
-      Module.End.one_apply] at h2
+      one_apply_eq_self] at h2
     exact h2
   have hcocb : ∀ γ δ v, Fb (γ * δ) v = Fb γ (D.ρ δ v) + Fb δ v := by
     intro γ δ v

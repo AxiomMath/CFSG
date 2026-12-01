@@ -205,7 +205,7 @@ theorem mem_liftSub_cent (hS : CentASetting m Y L R b t φ) {x : G} :
     refine ⟨hx, ?_⟩
     change φ ⟨x, hx⟩ ∈
       Subgroup.centralizer ({jGL 1 m} : Set (GL (BlkIdx 1 m) (ZMod 2)))
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hS.φ_t, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hS.φ_t, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext hxt
 

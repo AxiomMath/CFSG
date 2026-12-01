@@ -131,7 +131,8 @@ theorem sup_fixSubgroup_eq_top (hK : ShapeL33 K) {α β : MulAut K} (hα2 : α ^
     have hek : (M.e k : Equiv.Perm (Fin 26)) ∈ L33.QP.originalSubgroup := hP ▸ (M.e k).2
     have hfix48 : Nat.card (fixSubgroup (MulAut.conj k)) = 48 := by
       rw [hfix, card_eq_card_inf_centralizer M (M.e k : Equiv.Perm (Fin 26)) _ (fun x => by
-        rw [mem_centralizer_singleton_iff, ← Subgroup.coe_mul, ← Subgroup.coe_mul,
+        rw [mem_centralizer_singleton_iff, commute_iff_eq, ← Subgroup.coe_mul,
+          ← Subgroup.coe_mul,
           ← map_mul, ← map_mul, Subtype.ext_iff.symm.trans M.e.injective.eq_iff]), hPcard]
       refine hsound.1 _ hek ?_ ?_
       · rw [← Subgroup.coe_pow, ← map_pow, hk2, map_one, Subgroup.coe_one]

@@ -165,7 +165,7 @@ theorem quaternion_dihedral_extraspecial_involution_generation :
   have hcomm : commutator QD32 = Subgroup.zpowers qd32Z := by
     apply le_antisymm
     · rw [← qd32Coord_ker]
-      exact Abelianization.commutator_subset_ker qd32Coord
+      exact Group.Abelianization.commutator_le_ker qd32Coord
     · rw [Subgroup.zpowers_le, ← commutatorElement_qd32I_qd32J, commutator_def]
       exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
   have hfrat : frattini QD32 = Subgroup.zpowers qd32Z := by

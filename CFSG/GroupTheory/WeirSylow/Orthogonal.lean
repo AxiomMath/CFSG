@@ -34,11 +34,13 @@ theorem dvd_pow_sub_one_iff_weirE (j : ℕ) :
     (p : ℤ) ∣ (Fintype.card K : ℤ) ^ j - 1 ↔ weirE p K ∣ j := by
   rw [dvd_pow_sub_one_iff, ordMod_natCast]
 
-theorem pow_weirA_dvd : p ^ weirA p K ∣ Fintype.card K ^ weirE p K - 1 :=
-  pow_padicValNat_dvd
+theorem pow_weirA_dvd : p ^ weirA p K ∣ Fintype.card K ^ weirE p K - 1 := by
+  rw [weirA, Nat.padicValNat_def]
+  exact pow_multiplicity_dvd _ _
 
 theorem one_le_weirA [Nontrivial K] (hpK : ¬ p ∣ Fintype.card K) : 1 ≤ weirA p K := by
-  refine one_le_padicValNat_of_dvd ?_ ?_
+  rw [weirA, Nat.padicValNat_def]
+  refine one_le_multiplicity_of_dvd ?_ ?_
   · have := Nat.one_lt_pow (weirE_pos hpK).ne' (Fintype.one_lt_card (α := K))
     omega
   · have h := (dvd_pow_sub_one_iff_weirE (p := p) (K := K) (weirE p K)).2 dvd_rfl
@@ -82,10 +84,9 @@ theorem dvd_pow_mul_sub_neg_one_pow [Nontrivial K] (hpK : ¬ p ∣ Fintype.card 
 
 theorem padicValNat_factorial_pred_lt {a m : ℕ} (ha : 1 ≤ a) (hm : 1 ≤ m) :
     a * (m - 1) + padicValNat p (m - 1).factorial < a * m + padicValNat p m.factorial := by
-  have h := Nat.mul_factorial_pred (n := m) (by omega)
-  rw [← h, padicValNat.mul (by omega) (Nat.factorial_ne_zero _)]
   obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
-  simp only [Nat.add_sub_cancel]
+  rw [Nat.add_sub_cancel, Nat.factorial_succ, Nat.padicValNat_def, Nat.padicValNat_def,
+    Nat.multiplicity_mul (by omega) (Nat.factorial_ne_zero _)]
   have : a * (m' + 1) = a * m' + a := by ring
   omega
 

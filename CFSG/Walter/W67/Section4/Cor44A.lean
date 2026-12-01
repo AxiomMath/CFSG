@@ -88,7 +88,7 @@ theorem coprime_decomp {A E : Subgroup G} (hab : ∀ x ∈ A, ∀ y ∈ A, x * y
   have hCE : ∀ x : G, x ∈ Subgroup.centralizer (E : Set G) ↔ x * e = e * x := by
     intro x
     rw [hE, Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure,
-      Subgroup.mem_centralizer_singleton_iff]
+      Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hker : δ.ker.map A.subtype = A ⊓ Subgroup.centralizer (E : Set G) := by
     ext x
     constructor

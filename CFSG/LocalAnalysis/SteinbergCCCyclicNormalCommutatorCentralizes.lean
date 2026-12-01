@@ -21,7 +21,7 @@ variable {E : Type*} [Group E] {X : Subgroup E}
 theorem exists_zpow_of_isCyclic [X.Normal] (hX : IsCyclic X) (e : E) :
     ∃ a : ℤ, ∀ y ∈ X, e * y * e⁻¹ = y ^ a := by
   obtain ⟨g, hg⟩ := hX.exists_zpow_surjective
-  have hge : e * (g : E) * e⁻¹ ∈ X := Subgroup.Normal.conj_mem inferInstance _ g.2 e
+  have hge : e * (g : E) * e⁻¹ ∈ X := Subgroup.Normal.conj_mem (H := X) (g : E) g.2 e
   obtain ⟨a, ha⟩ := hg ⟨_, hge⟩
   have ha' : (g : E) ^ a = e * (g : E) * e⁻¹ := by
     have := congrArg Subtype.val ha

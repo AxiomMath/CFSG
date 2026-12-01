@@ -269,7 +269,7 @@ theorem qcomm_ginv {K : Subgroup Γ} [K.Normal] {Y : Subgroup A} (hY : GInv ρ Y
         rw [← MulAut.mul_apply, ← map_mul, e, map_mul]; rfl
       rw [e1, map_mul, map_inv]
     rw [this]
-    exact mul_inv_mem_qcomm (Subgroup.Normal.conj_mem ‹K.Normal› q hq g) (hY g y hy)
+    exact mul_inv_mem_qcomm (Subgroup.Normal.conj_mem (H := K) q hq g) (hY g y hy)
   | one => simp
   | mul x y _ _ hx hy => rw [map_mul]; exact Subgroup.mul_mem _ hx hy
   | inv x _ hx => rw [map_inv]; exact Subgroup.inv_mem _ hx
@@ -619,6 +619,7 @@ theorem exists_odd_ne_one (φ : Γ →* alternatingGroup (Fin 5)) (hφ : Functio
 theorem oddNC_map_top (φ : Γ →* alternatingGroup (Fin 5)) (hφ : Function.Surjective φ) :
     (oddNC Γ).map φ = ⊤ := by
   have : (oddNC Γ).Normal := Subgroup.normalClosure_normal
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : ((oddNC Γ).map φ).Normal := Subgroup.Normal.map inferInstance φ hφ
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((oddNC Γ).map φ) with h | h
   · exfalso

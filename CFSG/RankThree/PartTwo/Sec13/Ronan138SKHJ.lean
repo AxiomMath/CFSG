@@ -106,10 +106,10 @@ theorem isSolvable_inf_centralizer_of_hyp138 {A L E : Subgroup G} {c : G}
   set g₀ : ↥M →* ↥L ⧸ θ := π'.comp (Subgroup.inclusion (inf_le_left : M ≤ L)) with hg₀
   have hg₀C : ∀ m : ↥M, g₀ m ∈ Cbar := by
     intro m
-    rw [hCbar, Subgroup.mem_centralizer_singleton_iff, hg₀, MonoidHom.comp_apply, ← map_mul,
-      ← map_mul]
+    rw [hCbar, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hg₀,
+      MonoidHom.comp_apply, ← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp m.2).2)
+    exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp m.2).2).eq
   set g : ↥M →* ↥Cbar := g₀.codRestrict Cbar hg₀C with hg
   have hker : Group.IsSolvable ↥g.ker := by
     have hθs := (Sec6.theta_solvable_and_not_dvd L).1

@@ -103,7 +103,7 @@ theorem injective_of_mem_K {g : S →ₗ[ZMod 2] S} (hg : Irr g) {a : Module.End
     intro w hw
     rw [LinearMap.mem_ker] at hw ⊢
     have := congrArg (fun T => T w) hcomm
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [this, hw, map_zero]
   rcases hg.2 _ hinv with h | h
   · exact LinearMap.ker_eq_bot.1 h
@@ -173,7 +173,7 @@ theorem mem_K_of_commute {g : S →ₗ[ZMod 2] S} (hg : Irr g) {u : Module.End (
     have hcomm : (c : Module.End (ZMod 2) S) * (a : Module.End (ZMod 2) S) =
         (a : Module.End (ZMod 2) S) * (c : Module.End (ZMod 2) S) := K_commute g c.2 a.2
     have h2 := congrArg (fun T => T s₀) hcomm
-    simp only [Module.End.mul_apply] at h2
+    simp only [mul_apply_eq_comp] at h2
     rw [hev a, h1, ← hcu]
     exact h2.symm
   rw [this]
@@ -190,13 +190,13 @@ theorem exists_inverse_in_K {g : S →ₗ[ZMod 2] S} (hg : Irr g) {a : Module.En
       have := hinj.iterate n
       intro x y hxy
       apply this
-      simpa [Module.End.pow_apply] using hxy
+      simpa [pow_apply_eq_iterate] using hxy
     have h1 : a ^ (m - n) = 1 := by
       ext v
       apply hpowinj
       have h2 : a ^ m = a ^ n * a ^ (m - n) := by rw [← pow_add]; congr 1; omega
       have h3 := congrArg (fun T => T v) (h.trans h2)
-      simp only [Module.End.mul_apply] at h3
+      simp only [mul_apply_eq_comp] at h3
       simpa using h3.symm
     refine ⟨a ^ (m - n - 1), pow_mem ha _, ?_⟩
     rw [← pow_succ', show m - n - 1 + 1 = m - n by omega, h1]

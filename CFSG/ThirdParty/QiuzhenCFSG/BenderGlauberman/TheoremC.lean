@@ -2535,7 +2535,7 @@ private theorem theoremC_a5_centralizer_card_involution :
   rw [Nat.card_eq_fintype_card]
   rw [Fintype.card_subtype]
   simpa [theoremC_a5CentralizerCard,
-    Subgroup.mem_centralizer_singleton_iff] using
+    Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy] using
       theoremC_a5_centralizer_finset_card_involution x hx.1 hx.2
 
 /-- A group equivalence with `A₅` transports `H = C_G(t)` to an involution
@@ -2562,12 +2562,12 @@ private theorem theoremC_H_card_eq_four_of_mulEquiv_a5 (c : Hyp11 G) [Hyp11KData
       rw [Subgroup.mem_centralizer_singleton_iff] at hyc ⊢
       have hxy : x = e y := by simpa using hyeq.symm
       rw [hxy]
-      simpa using congrArg e hyc
+      simpa [Commute, SemiconjBy] using congrArg e hyc
     · intro hx
       rw [Subgroup.mem_centralizer_singleton_iff] at hx
       have hxe : e.symm x ∈ Subgroup.centralizer ({c.t} : Set G) := by
         rw [Subgroup.mem_centralizer_singleton_iff]
-        simpa using congrArg e.symm hx
+        simpa [Commute, SemiconjBy] using congrArg e.symm hx
       have hyH : e.symm x ∈ c.H := by
         simpa [c.H_eq_centralizer] using hxe
       apply Subgroup.mem_map.mpr

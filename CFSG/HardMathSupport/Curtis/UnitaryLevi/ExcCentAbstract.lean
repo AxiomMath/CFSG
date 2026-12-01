@@ -156,8 +156,8 @@ theorem card_centralizer_conj {G : Type*} [Group G] (g s : G) :
   have e : ∀ a : G, a ∈ Subgroup.centralizer ({s} : Set G) ↔
       (MulAut.conj g) a ∈ Subgroup.centralizer ({(MulAut.conj g) s} : Set G) := by
     intro a
-    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
-      ← map_mul, ← map_mul, (MulAut.conj g).injective.eq_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+    exact (commute_map_iff (f := MulAut.conj g) (MulAut.conj g).injective).symm
   have := Nat.card_congr (Equiv.subtypeEquiv (MulAut.conj g).toEquiv e)
   simpa [MulAut.conj_apply] using this.symm
 

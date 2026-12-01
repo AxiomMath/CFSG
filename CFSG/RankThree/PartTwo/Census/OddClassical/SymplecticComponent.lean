@@ -105,7 +105,7 @@ theorem exists_planePair_of_comm (h2 : (2 : K) ≠ 0) {g : StatedSp 2 K}
   have hd : planePair (-1 : Matrix (Fin 2) (Fin 2) K) 1 =
       diagonal (Sum.elim ![-1, 1] ![-1, 1]) := by
     rw [planePair, ← fromBlocks_diagonal]
-    congr 1 <;> try rw [← diagonal_zero]
+    congr 1 <;> rw [← diagonal_zero]
     all_goals congr 1; ext i; fin_cases i <;> simp
   rw [hd] at hM
   have hz : ∀ a b, (Sum.elim ![-1, 1] ![-1, 1] a : K) ≠ Sum.elim ![-1, 1] ![-1, 1] b →

@@ -219,24 +219,24 @@ open CFSG.Sporadic.SmallF2
 open CFSG.Sporadic.HS.Native (hsData)
 
 theorem hs_Y1_unique
-    {Z : Subgroup (J hsData)} (hUZ : hsCtx.S ≤ Z)
-    (hZ : Nat.card Z = Nat.card (hsCtx.Y 1)) : Z = hsCtx.Y 1 := by
-  obtain ⟨j, hj, rfl⟩ := hs_complete Z hUZ
-  have hY1card : Nat.card (hsCtx.Y 1) = 7680 := by
-    rw [hs_member_card 1 (by norm_num)]
+    {Z : Subgroup (J hsData)} (hUZ : (hsCtx hsLat_of_cert).S ≤ Z)
+    (hZ : Nat.card Z = Nat.card ((hsCtx hsLat_of_cert).Y 1)) : Z = (hsCtx hsLat_of_cert).Y 1 := by
+  obtain ⟨j, hj, rfl⟩ := hs_complete hsLat_of_cert Z hUZ
+  have hY1card : Nat.card ((hsCtx hsLat_of_cert).Y 1) = 7680 := by
+    rw [hs_member_card hsLat_of_cert 1 (by norm_num)]
     rfl
   rw [hY1card] at hZ
   by_cases hj5 : j < 5
   · simp only [memberOrTop, ite_eq_left hj5] at hZ ⊢
     interval_cases j
-    · rw [hs_member_card 0 (by norm_num)] at hZ
+    · rw [hs_member_card hsLat_of_cert 0 (by norm_num)] at hZ
       norm_num at hZ
     · rfl
-    · rw [hs_member_card 2 (by norm_num)] at hZ
+    · rw [hs_member_card hsLat_of_cert 2 (by norm_num)] at hZ
       norm_num at hZ
-    · rw [hs_member_card 3 (by norm_num)] at hZ
+    · rw [hs_member_card hsLat_of_cert 3 (by norm_num)] at hZ
       norm_num at hZ
-    · rw [hs_member_card 4 (by norm_num)] at hZ
+    · rw [hs_member_card hsLat_of_cert 4 (by norm_num)] at hZ
       norm_num at hZ
   · exfalso
     have hj5' : j = 5 := by omega
@@ -246,22 +246,22 @@ theorem hs_Y1_unique
     norm_num at hZ
 
 theorem hs_Y3_unique
-    {Z : Subgroup (J hsData)} (hUZ : hsCtx.S ≤ Z)
-    (hZ : Nat.card Z = Nat.card (hsCtx.Y 3)) (hZnot : ¬ Z ≤ hsCtx.Y 1) :
-    Z = hsCtx.Y 3 := by
-  obtain ⟨j, hj, rfl⟩ := hs_complete Z hUZ
-  have hY3card : Nat.card (hsCtx.Y 3) = 1536 := by
-    rw [hs_member_card 3 (by norm_num)]
+    {Z : Subgroup (J hsData)} (hUZ : (hsCtx hsLat_of_cert).S ≤ Z)
+    (hZ : Nat.card Z = Nat.card ((hsCtx hsLat_of_cert).Y 3)) (hZnot : ¬ Z ≤ (hsCtx hsLat_of_cert).Y 1) :
+    Z = (hsCtx hsLat_of_cert).Y 3 := by
+  obtain ⟨j, hj, rfl⟩ := hs_complete hsLat_of_cert Z hUZ
+  have hY3card : Nat.card ((hsCtx hsLat_of_cert).Y 3) = 1536 := by
+    rw [hs_member_card hsLat_of_cert 3 (by norm_num)]
     rfl
   rw [hY3card] at hZ
   by_cases hj5 : j < 5
   · simp only [memberOrTop, ite_eq_left hj5] at hZ hZnot ⊢
     interval_cases j
-    · rw [hs_member_card 0 (by norm_num)] at hZ
+    · rw [hs_member_card hsLat_of_cert 0 (by norm_num)] at hZ
       norm_num at hZ
-    · rw [hs_member_card 1 (by norm_num)] at hZ
+    · rw [hs_member_card hsLat_of_cert 1 (by norm_num)] at hZ
       norm_num at hZ
-    · rw [hs_member_card 2 (by norm_num)] at hZ
+    · rw [hs_member_card hsLat_of_cert 2 (by norm_num)] at hZ
       norm_num at hZ
     · rfl
     · exact absurd ((hs_Y_le_iff (by norm_num) (by norm_num)).mpr (by decide)) hZnot
@@ -274,23 +274,23 @@ theorem hs_Y3_unique
 
 theorem hs_Y1_invariant
     {α : MulAut ↥(J hsData)}
-    (hα : hsCtx.S.map (α : ↥(J hsData) →* ↥(J hsData)) = hsCtx.S) :
-    (hsCtx.Y 1).map (α : ↥(J hsData) →* ↥(J hsData)) = hsCtx.Y 1 :=
-  map_eq_of_unique_card (hsCtx.S_le_Y 1) (fun _Z hZ hc => hs_Y1_unique hZ hc) α hα
+    (hα : (hsCtx hsLat_of_cert).S.map (α : ↥(J hsData) →* ↥(J hsData)) = (hsCtx hsLat_of_cert).S) :
+    ((hsCtx hsLat_of_cert).Y 1).map (α : ↥(J hsData) →* ↥(J hsData)) = (hsCtx hsLat_of_cert).Y 1 :=
+  map_eq_of_unique_card ((hsCtx hsLat_of_cert).S_le_Y 1) (fun _Z hZ hc => hs_Y1_unique hZ hc) α hα
 
 theorem hs_Y3_invariant
     {α : MulAut ↥(J hsData)}
-    (hα : hsCtx.S.map (α : ↥(J hsData) →* ↥(J hsData)) = hsCtx.S) :
-    (hsCtx.Y 3).map (α : ↥(J hsData) →* ↥(J hsData)) = hsCtx.Y 3 := by
+    (hα : (hsCtx hsLat_of_cert).S.map (α : ↥(J hsData) →* ↥(J hsData)) = (hsCtx hsLat_of_cert).S) :
+    ((hsCtx hsLat_of_cert).Y 3).map (α : ↥(J hsData) →* ↥(J hsData)) = (hsCtx hsLat_of_cert).Y 3 := by
   have hY1 := hs_Y1_invariant hα
   refine hs_Y3_unique ?_ (Subgroup.card_map_of_injective α.injective) ?_
   · rw [← hα]
-    exact Subgroup.map_mono (hsCtx.S_le_Y 3)
+    exact Subgroup.map_mono ((hsCtx hsLat_of_cert).S_le_Y 3)
   · intro hle
-    have hY1symm : (hsCtx.Y 1).map (α.symm : ↥(J hsData) →* ↥(J hsData)) = hsCtx.Y 1 := by
+    have hY1symm : ((hsCtx hsLat_of_cert).Y 1).map (α.symm : ↥(J hsData) →* ↥(J hsData)) = (hsCtx hsLat_of_cert).Y 1 := by
       have h := congrArg (fun Z => Z.map (α.symm : ↥(J hsData) →* ↥(J hsData))) hY1
       simpa [Subgroup.map_map] using h.symm
-    have h3le : hsCtx.Y 3 ≤ hsCtx.Y 1 := by
+    have h3le : (hsCtx hsLat_of_cert).Y 3 ≤ (hsCtx hsLat_of_cert).Y 1 := by
       have h := Subgroup.map_mono (f := (α.symm : ↥(J hsData) →* ↥(J hsData))) hle
       rw [hY1symm] at h
       simpa [Subgroup.map_map] using h
@@ -298,22 +298,22 @@ theorem hs_Y3_invariant
       (by rw [hs_Y_le_iff (by norm_num) (by norm_num)]; decide)
 
 theorem hs_Y4_unique
-    {Z : Subgroup (J hsData)} (hUZ : hsCtx.S ≤ Z)
-    (hZ : Nat.card Z = Nat.card (hsCtx.Y 4)) (hZle : Z ≤ hsCtx.Y 1) :
-    Z = hsCtx.Y 4 := by
-  obtain ⟨j, hj, rfl⟩ := hs_complete Z hUZ
-  have hY4card : Nat.card (hsCtx.Y 4) = 1536 := by
-    rw [hs_member_card 4 (by norm_num)]
+    {Z : Subgroup (J hsData)} (hUZ : (hsCtx hsLat_of_cert).S ≤ Z)
+    (hZ : Nat.card Z = Nat.card ((hsCtx hsLat_of_cert).Y 4)) (hZle : Z ≤ (hsCtx hsLat_of_cert).Y 1) :
+    Z = (hsCtx hsLat_of_cert).Y 4 := by
+  obtain ⟨j, hj, rfl⟩ := hs_complete hsLat_of_cert Z hUZ
+  have hY4card : Nat.card ((hsCtx hsLat_of_cert).Y 4) = 1536 := by
+    rw [hs_member_card hsLat_of_cert 4 (by norm_num)]
     rfl
   rw [hY4card] at hZ
   by_cases hj5 : j < 5
   · simp only [memberOrTop, ite_eq_left hj5] at hZ hZle ⊢
     interval_cases j
-    · rw [hs_member_card 0 (by norm_num)] at hZ
+    · rw [hs_member_card hsLat_of_cert 0 (by norm_num)] at hZ
       norm_num at hZ
-    · rw [hs_member_card 1 (by norm_num)] at hZ
+    · rw [hs_member_card hsLat_of_cert 1 (by norm_num)] at hZ
       norm_num at hZ
-    · rw [hs_member_card 2 (by norm_num)] at hZ
+    · rw [hs_member_card hsLat_of_cert 2 (by norm_num)] at hZ
       norm_num at hZ
     · exact absurd hZle (by rw [hs_Y_le_iff (by norm_num) (by norm_num)]; decide)
     · rfl
@@ -326,27 +326,27 @@ theorem hs_Y4_unique
 
 theorem hs_Y4_invariant
     {α : MulAut ↥(J hsData)}
-    (hα : hsCtx.S.map (α : ↥(J hsData) →* ↥(J hsData)) = hsCtx.S) :
-    (hsCtx.Y 4).map (α : ↥(J hsData) →* ↥(J hsData)) = hsCtx.Y 4 := by
+    (hα : (hsCtx hsLat_of_cert).S.map (α : ↥(J hsData) →* ↥(J hsData)) = (hsCtx hsLat_of_cert).S) :
+    ((hsCtx hsLat_of_cert).Y 4).map (α : ↥(J hsData) →* ↥(J hsData)) = (hsCtx hsLat_of_cert).Y 4 := by
   have hY1 := hs_Y1_invariant hα
   refine hs_Y4_unique ?_ (Subgroup.card_map_of_injective α.injective) ?_
   · rw [← hα]
-    exact Subgroup.map_mono (hsCtx.S_le_Y 4)
-  · calc (hsCtx.Y 4).map (α : ↥(J hsData) →* ↥(J hsData))
-        ≤ (hsCtx.Y 1).map (α : ↥(J hsData) →* ↥(J hsData)) :=
+    exact Subgroup.map_mono ((hsCtx hsLat_of_cert).S_le_Y 4)
+  · calc ((hsCtx hsLat_of_cert).Y 4).map (α : ↥(J hsData) →* ↥(J hsData))
+        ≤ ((hsCtx hsLat_of_cert).Y 1).map (α : ↥(J hsData) →* ↥(J hsData)) :=
           Subgroup.map_mono ((hs_Y_le_iff (by norm_num) (by norm_num)).mpr (by decide))
-      _ = hsCtx.Y 1 := hY1
+      _ = (hsCtx hsLat_of_cert).Y 1 := hY1
 
 theorem hs_Y1_not_solvable :
-    ¬ Group.IsSolvable ↥(hsCtx.Y 1) := by
+    ¬ Group.IsSolvable ↥((hsCtx hsLat_of_cert).Y 1) := by
   intro hsol
-  have hUcard : Nat.card (hsCtx.S) = 512 := hs_card_S
-  have hY1card : Nat.card (hsCtx.Y 1) = 7680 := by
-    rw [hs_member_card 1 (by norm_num)]
+  have hUcard : Nat.card ((hsCtx hsLat_of_cert).S) = 512 := hs_card_S hsLat_of_cert
+  have hY1card : Nat.card ((hsCtx hsLat_of_cert).Y 1) = 7680 := by
+    rw [hs_member_card hsLat_of_cert 1 (by norm_num)]
     rfl
   obtain ⟨H, hUH, hHY1, k, hcard, hk2, hk5, hprime⟩ :=
-    CFSG.Quasithin.ModH.M23Excl.exists_hall_overgroup (S := hsCtx.S) (Z := hsCtx.Y 1)
-      hsCtx.S_isPGroup (hsCtx.S_le_Y 1) hsol 5 (by norm_num)
+    CFSG.Quasithin.ModH.M23Excl.exists_hall_overgroup (S := (hsCtx hsLat_of_cert).S) (Z := (hsCtx hsLat_of_cert).Y 1)
+      (hsCtx hsLat_of_cert).S_isPGroup ((hsCtx hsLat_of_cert).S_le_Y 1) hsol 5 (by norm_num)
   have hdvd : 512 ∣ Nat.card H := by
     have h := Subgroup.card_dvd_of_le hUH
     rwa [hUcard] at h
@@ -388,20 +388,20 @@ theorem hs_Y1_not_solvable :
   have hHcard : Nat.card H = 2560 := by
     rw [hm, hm5]
 
-  obtain ⟨j, hj, hHj⟩ := hs_complete H hUH
+  obtain ⟨j, hj, hHj⟩ := hs_complete hsLat_of_cert H hUH
   by_cases hj5 : j < 5
   · simp only [memberOrTop, ite_eq_left hj5] at hHj
     rw [hHj] at hHcard
     interval_cases j
-    · rw [hs_member_card 0 (by norm_num)] at hHcard
+    · rw [hs_member_card hsLat_of_cert 0 (by norm_num)] at hHcard
       norm_num at hHcard
-    · rw [hs_member_card 1 (by norm_num)] at hHcard
+    · rw [hs_member_card hsLat_of_cert 1 (by norm_num)] at hHcard
       norm_num at hHcard
-    · rw [hs_member_card 2 (by norm_num)] at hHcard
+    · rw [hs_member_card hsLat_of_cert 2 (by norm_num)] at hHcard
       norm_num at hHcard
-    · rw [hs_member_card 3 (by norm_num)] at hHcard
+    · rw [hs_member_card hsLat_of_cert 3 (by norm_num)] at hHcard
       norm_num at hHcard
-    · rw [hs_member_card 4 (by norm_num)] at hHcard
+    · rw [hs_member_card hsLat_of_cert 4 (by norm_num)] at hHcard
       norm_num at hHcard
   · exfalso
     have hj5' : j = 5 := by omega
@@ -461,7 +461,7 @@ theorem hs_bar2_inFSq_two
   have hN1core_map : (CFSG.pCore 2 ↥N1).map N1.subtype = N1 ⊓ CFSG.Open.pCoreOf 2 H1 := by
     rw [← hN1core]
     unfold CFSG.Open.pCoreOf
-    try with_reducible rfl
+    with_reducible rfl
   have hfNker_eq : fN.ker = CFSG.pCore 2 ↥N1 := by
     apply Subgroup.map_injective N1.subtype_injective
     rw [hfNker_map, hN1core_map]
@@ -553,24 +553,24 @@ theorem k_HSRuParabolics_HS
   have hSKt : CFSG.QuasithinUnique.IsSylowTwoOf ((S ⊓ K).subgroupOf K) ⊤ :=
     CFSG.GroupTheory.PermSylowTwo.isSylowTwoOf_subgroupOf_top hSK
   obtain ⟨e', he'⟩ := CFSG.Quasithin.Stellmacher.L3YC.Row18.exists_equiv_sylow
-    hs_S_sylow e hSKt
-  have hUcard : Nat.card ↥hsCtx.S = 512 := hs_card_S
+    (hs_S_sylow hsLat_of_cert) e hSKt
+  have hUcard : Nat.card ↥(hsCtx hsLat_of_cert).S = 512 := hs_card_S hsLat_of_cert
   have hSKcard : Nat.card ↥(S ⊓ K) = 512 := by
-    have h1 : Nat.card ↥((S ⊓ K).subgroupOf K) = Nat.card ↥hsCtx.S := by
+    have h1 : Nat.card ↥((S ⊓ K).subgroupOf K) = Nat.card ↥(hsCtx hsLat_of_cert).S := by
       rw [← he', Subgroup.card_map_of_injective e'.injective]
     have h2 : Nat.card ↥((S ⊓ K).subgroupOf K) = Nat.card ↥(S ⊓ K) :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv
     rw [h2, hUcard] at h1
     exact h1
   obtain ⟨N1, hN1⟩ : ∃ N1 : Subgroup Y,
-      N1 = ((hsCtx.Y 1).map e'.symm.toMonoidHom).map K.subtype := ⟨_, rfl⟩
-  set N3 : Subgroup Y := ((hsCtx.Y 3).map e'.symm.toMonoidHom).map K.subtype with hN3
-  set N4 : Subgroup Y := ((hsCtx.Y 4).map e'.symm.toMonoidHom).map K.subtype with hN4
-  obtain ⟨eY1⟩ : Nonempty (↥(hsCtx.Y 1) ≃* ↥N1) := by
+      N1 = (((hsCtx hsLat_of_cert).Y 1).map e'.symm.toMonoidHom).map K.subtype := ⟨_, rfl⟩
+  set N3 : Subgroup Y := (((hsCtx hsLat_of_cert).Y 3).map e'.symm.toMonoidHom).map K.subtype with hN3
+  set N4 : Subgroup Y := (((hsCtx hsLat_of_cert).Y 4).map e'.symm.toMonoidHom).map K.subtype with hN4
+  obtain ⟨eY1⟩ : Nonempty (↥((hsCtx hsLat_of_cert).Y 1) ≃* ↥N1) := by
     refine ⟨? _⟩
     rw [hN1]
-    exact ((hsCtx.Y 1).equivMapOfInjective e'.symm.toMonoidHom e'.symm.injective).trans
-      (((hsCtx.Y 1).map e'.symm.toMonoidHom).equivMapOfInjective K.subtype
+    exact (((hsCtx hsLat_of_cert).Y 1).equivMapOfInjective e'.symm.toMonoidHom e'.symm.injective).trans
+      ((((hsCtx hsLat_of_cert).Y 1).map e'.symm.toMonoidHom).equivMapOfInjective K.subtype
         K.subtype_injective)
   set H1 : Subgroup Y := S ⊔ N1 with hH1
   set H2in : Subgroup Y := S ⊔ N4 with hH2in
@@ -583,14 +583,14 @@ theorem k_HSRuParabolics_HS
   have hSleH1 : S ≤ H1 := le_sup_left
   have hSleH2in : S ≤ H2in := le_sup_left
   have hα1 : ∀ t ∈ S,
-      hsCtx.S.map (autK e' t : ↥(J hsData) →* ↥(J hsData)) = hsCtx.S := by
+      (hsCtx hsLat_of_cert).S.map (autK e' t : ↥(J hsData) →* ↥(J hsData)) = (hsCtx hsLat_of_cert).S := by
     intro t ht
     have h := map_autK_of_mem_normalizer' (e := e') (t := t) inf_le_right
       (SporB.le_normalizer_inf hKN ht)
     rw [he'] at h
     exact h
   have hα3 : ∀ t ∈ S,
-      hsCtx.S.map (autK e' t : ↥(J hsData) →* ↥(J hsData)) = hsCtx.S := hα1
+      (hsCtx hsLat_of_cert).S.map (autK e' t : ↥(J hsData) →* ↥(J hsData)) = (hsCtx hsLat_of_cert).S := hα1
   have hS_N1norm : S ≤ Subgroup.normalizer (N1 : Set Y) := by
     rw [hN1]
     intro t ht
@@ -604,25 +604,25 @@ theorem k_HSRuParabolics_HS
   have hN1card : Nat.card N1 = 7680 := by
     rw [hN1, Subgroup.card_map_of_injective K.subtype_injective,
       Subgroup.card_map_of_injective e'.symm.injective]
-    rw [hs_member_card 1 (by norm_num)]
+    rw [hs_member_card hsLat_of_cert 1 (by norm_num)]
     rfl
   have hN3card : Nat.card N3 = 1536 := by
     rw [hN3, Subgroup.card_map_of_injective K.subtype_injective,
       Subgroup.card_map_of_injective e'.symm.injective]
-    rw [hs_member_card 3 (by norm_num)]
+    rw [hs_member_card hsLat_of_cert 3 (by norm_num)]
     rfl
   have hN4card : Nat.card N4 = 1536 := by
     rw [hN4, Subgroup.card_map_of_injective K.subtype_injective,
       Subgroup.card_map_of_injective e'.symm.injective]
-    rw [hs_member_card 4 (by norm_num)]
+    rw [hs_member_card hsLat_of_cert 4 (by norm_num)]
     rfl
   have hSKleN1 : S ⊓ K ≤ N1 := by
     rw [hN1]
-    exact (le_pull_iff e' inf_le_right).mpr (he' ▸ hsCtx.S_le_Y 1)
+    exact (le_pull_iff e' inf_le_right).mpr (he' ▸ (hsCtx hsLat_of_cert).S_le_Y 1)
   have hSKleN3 : S ⊓ K ≤ N3 :=
-    (le_pull_iff e' inf_le_right).mpr (he' ▸ hsCtx.S_le_Y 3)
+    (le_pull_iff e' inf_le_right).mpr (he' ▸ (hsCtx hsLat_of_cert).S_le_Y 3)
   have hSKleN4 : S ⊓ K ≤ N4 :=
-    (le_pull_iff e' inf_le_right).mpr (he' ▸ hsCtx.S_le_Y 4)
+    (le_pull_iff e' inf_le_right).mpr (he' ▸ (hsCtx hsLat_of_cert).S_le_Y 4)
   have hSinfN1 : S ⊓ N1 = S ⊓ K :=
     le_antisymm (inf_le_inf_left _ hN1leK) (le_inf inf_le_left hSKleN1)
   have hSinfN3 : S ⊓ N3 = S ⊓ K :=
@@ -664,33 +664,33 @@ theorem k_HSRuParabolics_HS
     have hN1solv : Group.IsSolvable ↥N1 :=
       Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hN1leH1)
         (Subgroup.inclusion_injective hN1leH1)
-    have hY1solv : Group.IsSolvable ↥(hsCtx.Y 1) :=
+    have hY1solv : Group.IsSolvable ↥((hsCtx hsLat_of_cert).Y 1) :=
       Group.isSolvable_of_isSolvable_injective
-        (f := (eY1 : ↥(hsCtx.Y 1) →* ↥N1)) eY1.injective
+        (f := (eY1 : ↥((hsCtx hsLat_of_cert).Y 1) →* ↥N1)) eY1.injective
     exact hs_Y1_not_solvable hY1solv
   have hN1core : CFSG.Open.pCoreOf 2 N1 = N1 ⊓ CFSG.Open.pCoreOf 2 H1 := by
     refine le_antisymm (le_inf (Subgroup.map_subtype_le _) ?_) ?_
     · exact CFSG.GroupTheory.pCoreOf_le_pCoreOf_of_le_normalizer 2 hN1leH1 hH1norm
     · exact CFSG.GroupTheory.inf_pCoreOf_le_pCoreOf 2 hN1leH1
-  have hpcoreY1 : Nat.card (CFSG.pCore 2 ↥(hsCtx.Y 1)) = 64 := by
+  have hpcoreY1 : Nat.card (CFSG.pCore 2 ↥((hsCtx hsLat_of_cert).Y 1)) = 64 := by
     simpa using CFSG.Quasithin.A312Hs.hs_row_one.1
-  have hN1quot : Nat.card ↥N1 = 120 * Nat.card (CFSG.pCore 2 ↥(hsCtx.Y 1)) := by
+  have hN1quot : Nat.card ↥N1 = 120 * Nat.card (CFSG.pCore 2 ↥((hsCtx hsLat_of_cert).Y 1)) := by
     rw [hN1card, hpcoreY1]
   have hH1F : CFSG.LocalAnalysis.WeakClosure81.InFSq 2 H1 :=
-    hs_bar2_inFSq_two ↥(hsCtx.Y 1) hS hN1leH1 hH2inleH1 hH1card
+    hs_bar2_inFSq_two ↥((hsCtx hsLat_of_cert).Y 1) hS hN1leH1 hH2inleH1 hH1card
       hH2incard eY1 hN1quot hN1core hH1ns
   have hSH2 : S ≤ H2 := le_sup_left
   have hH2F : CFSG.LocalAnalysis.WeakClosure81.InFSq 2 H2 :=
     hs_H2_inFSq_two hKN hidx hS hSH2 hH2card
-  have hYgen : hsCtx.Y 1 ⊔ hsCtx.Y 3 = ⊤ := by
-    have hU : hsCtx.S ≤ hsCtx.Y 1 ⊔ hsCtx.Y 3 :=
-      (hsCtx.S_le_Y 1).trans le_sup_left
-    obtain ⟨j, hj, hEq⟩ := hs_complete (hsCtx.Y 1 ⊔ hsCtx.Y 3) hU
+  have hYgen : (hsCtx hsLat_of_cert).Y 1 ⊔ (hsCtx hsLat_of_cert).Y 3 = ⊤ := by
+    have hU : (hsCtx hsLat_of_cert).S ≤ (hsCtx hsLat_of_cert).Y 1 ⊔ (hsCtx hsLat_of_cert).Y 3 :=
+      ((hsCtx hsLat_of_cert).S_le_Y 1).trans le_sup_left
+    obtain ⟨j, hj, hEq⟩ := hs_complete hsLat_of_cert ((hsCtx hsLat_of_cert).Y 1 ⊔ (hsCtx hsLat_of_cert).Y 3) hU
     by_cases hj5 : j < 5
-    · have h1 : hsCtx.Y 1 ≤ memberOrTop 5 hsCtx.Y j := by
+    · have h1 : (hsCtx hsLat_of_cert).Y 1 ≤ memberOrTop 5 (hsCtx hsLat_of_cert).Y j := by
         rw [← hEq]
         exact le_sup_left
-      have h3 : hsCtx.Y 3 ≤ memberOrTop 5 hsCtx.Y j := by
+      have h3 : (hsCtx hsLat_of_cert).Y 3 ≤ memberOrTop 5 (hsCtx hsLat_of_cert).Y j := by
         rw [← hEq]
         exact le_sup_right
       simp only [memberOrTop, ite_eq_left hj5] at h1 h3

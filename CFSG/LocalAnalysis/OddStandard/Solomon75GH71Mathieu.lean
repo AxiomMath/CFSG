@@ -14,7 +14,7 @@ theorem natCard_centralizer_singleton_mulEquiv {G M : Type*} [Group G] [Group M]
     Nat.card (centralizer ({t} : Set G)) = Nat.card (centralizer ({e t} : Set M)) := by
   have h : (centralizer ({t} : Set G)).map e.toMonoidHom = centralizer ({e t} : Set M) := by
     ext y
-    simp only [mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
+    simp only [mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom, Commute, SemiconjBy]
     constructor
     · rintro ⟨z, hz, rfl⟩
       rw [← map_mul, ← map_mul, hz]

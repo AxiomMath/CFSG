@@ -55,7 +55,7 @@ theorem le_normalizer_map_subtype' {A : Type*} [Group A] (X : Subgroup A) (K : S
     [K.Normal] : X ≤ Subgroup.normalizer ((K.map X.subtype : Subgroup A) : Set A) := by
   have key : ∀ g ∈ X, ∀ n ∈ K.map X.subtype, g * n * g⁻¹ ∈ K.map X.subtype := by
     rintro g hg _ ⟨k, hk, rfl⟩
-    exact ⟨⟨g, hg⟩ * k * ⟨g, hg⟩⁻¹, Subgroup.Normal.conj_mem inferInstance k hk ⟨g, hg⟩, rfl⟩
+    exact ⟨⟨g, hg⟩ * k * ⟨g, hg⟩⁻¹, Subgroup.Normal.conj_mem k hk ⟨g, hg⟩, rfl⟩
   intro g hg
   rw [Subgroup.mem_normalizer_iff]
   intro h

@@ -115,7 +115,8 @@ theorem closure_fixUnion_eq_top_minus (hT : TwoLineGen) (hN : OuterToralForm) {�
         · calc MulAut.conj x * ((MulAut.conj t)⁻¹ * β)
               = (MulAut.conj t)⁻¹ * (MulAut.conj x * β) := by rw [← mul_assoc, h1, mul_assoc]
             _ = (MulAut.conj t)⁻¹ * β * MulAut.conj x := by rw [← hβcx, mul_assoc]
-        · rw [← mul_assoc, h2, mul_assoc]
+        · show a * ((MulAut.conj t)⁻¹ * a) = ((MulAut.conj t)⁻¹ * a) * a
+          rw [← mul_assoc, h2, mul_assoc]
       exact fun α hα => Subgroup.mem_centralizer_singleton_iff.1 (hle hα)
   ·
     set H := Subgroup.closure (fixUnion E) with hH

@@ -54,37 +54,38 @@ theorem factorization_card_Ly_five :
 
 section Inst
 
+open Certificates.certificate3085 (lySeed)
 
 abbrev φLy : GL (Fin 111) (ZMod 5) →* Matrix (Fin 111) (Fin 111) (ZMod 5) := Units.coeHom _
 
 theorem φLy_injective : Function.Injective φLy := Units.val_injective
 
-theorem φ_gA : φLy gA = mA := rfl
+theorem φ_gA : φLy (gA lySeed) = mA := rfl
 
-theorem φ_gB : φLy gB = mB := rfl
+theorem φ_gB : φLy (gB lySeed) = mB := rfl
 
-theorem gA_mul_self : gA * gA = 1 := Units.ext (by
+theorem gA_mul_self : gA lySeed * gA lySeed = 1 := Units.ext (by
   show mA * mA = 1
-  exact mA_sq)
+  exact mA_sq lySeed)
 
-theorem gA_inv : gA⁻¹ = gA := inv_eq_of_mul_eq_one_right gA_mul_self
+theorem gA_inv : (gA lySeed)⁻¹ = gA lySeed := inv_eq_of_mul_eq_one_right gA_mul_self
 
-theorem gB_pow : gB ^ 5 = 1 := Units.ext (by
+theorem gB_pow : (gB lySeed) ^ 5 = 1 := Units.ext (by
   rw [Units.val_pow_eq_pow_val]
-  exact mB_pow)
+  exact mB_pow lySeed)
 
-theorem gB_inv : gB⁻¹ = gB ^ 4 := inv_eq_of_mul_eq_one_right (by
+theorem gB_inv : (gB lySeed)⁻¹ = (gB lySeed) ^ 4 := inv_eq_of_mul_eq_one_right (by
   rw [← pow_succ']
   exact gB_pow)
 
-theorem rep_gA : Rep (specP 5 111) φLy gA
+theorem rep_gA : Rep (specP 5 111) φLy (gA lySeed)
     ((opsP 5 111).decode NativeSporadic.LySeed1, (opsP 5 111).decode NativeSporadic.LySeed1) := by
   have hw := (specP 5 111).decode_wf NativeSporadic.LySeed1
   refine rep_of hw hw ?_ ?_
   · rw [(specP 5 111).toMat_decode, φ_gA]
   · rw [(specP 5 111).toMat_decode, gA_inv, φ_gA]
 
-theorem rep_gB : Rep (specP 5 111) φLy gB
+theorem rep_gB : Rep (specP 5 111) φLy (gB lySeed)
     ((opsP 5 111).decode NativeSporadic.LySeed2,
       (opsP 5 111).pow ((opsP 5 111).decode NativeSporadic.LySeed2) 4) := by
   have hw := (specP 5 111).decode_wf NativeSporadic.LySeed2
@@ -93,12 +94,12 @@ theorem rep_gB : Rep (specP 5 111) φLy gB
   · rw [((specP 5 111).pow_spec hw 4).2, (specP 5 111).toMat_decode, gB_inv, map_pow, φ_gB]
 
 @[expose] noncomputable def Rg : ℕ → GL (Fin 111) (ZMod 5) :=
-  runProg (initRegs gA gB) lyData.prog
+  runProg (initRegs (gA lySeed) (gB lySeed)) lyData.prog
 
-theorem Rg_mem (r : ℕ) : Rg r ∈ J := by
-  have hgA : gA ∈ J := Subgroup.subset_closure (Set.mem_insert _ _)
-  have hgB : gB ∈ J := Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
-  exact runProg_mem J lyData.prog (initRegs_mem J hgA hgB) r
+theorem Rg_mem (r : ℕ) : Rg r ∈ J lySeed := by
+  have hgA : gA lySeed ∈ J lySeed := Subgroup.subset_closure (Set.mem_insert _ _)
+  have hgB : gB lySeed ∈ J lySeed := Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
+  exact runProg_mem (J lySeed) lyData.prog (initRegs_mem (J lySeed) hgA hgB) r
 
 theorem lyScal_regsRep (h : lyScalCheck = true) :
     RegsRep (specP 5 111) φLy lyData.nreg Rg lyRegs := by
@@ -121,11 +122,12 @@ theorem lyKernelTrivial :
     ∀ (E : Type) [Group E] [Finite E] [Group.IsPerfect E] (π : E →* NativeSporadic.Ly),
       Function.Surjective π → π.ker ≤ Subgroup.center E → IsPGroup 5 π.ker → π.ker = ⊥ := by
   intro E _ _ _ π hπ hC hpg
-  let e : NativeSporadic.Ly ≃* J := lyEquivJ
-  let ι : NativeSporadic.Ly →* GL (Fin 111) (ZMod 5) := J.subtype.comp (e : NativeSporadic.Ly →* J)
+  let e : NativeSporadic.Ly ≃* J lySeed := lyEquivJ lySeed
+  let ι : NativeSporadic.Ly →* GL (Fin 111) (ZMod 5) :=
+    (J lySeed).subtype.comp (e : NativeSporadic.Ly →* J lySeed)
   have hι : Function.Injective ι := Subtype.val_injective.comp e.injective
   have hιe : ∀ r, ι (e.symm ⟨Rg r, Rg_mem r⟩) = Rg r := fun r => by
-    show ((e (e.symm ⟨Rg r, Rg_mem r⟩) : J) : GL (Fin 111) (ZMod 5)) = Rg r
+    show ((e (e.symm ⟨Rg r, Rg_mem r⟩) : J lySeed) : GL (Fin 111) (ZMod 5)) = Rg r
     rw [MulEquiv.apply_symm_apply]
   have hrel : ScalRel (fun j => e.symm ⟨Rg (lyData.iQ j), Rg_mem _⟩)
       (e.symm ⟨Rg lyData.iZ, Rg_mem _⟩) (e.symm ⟨Rg lyData.iS, Rg_mem _⟩)

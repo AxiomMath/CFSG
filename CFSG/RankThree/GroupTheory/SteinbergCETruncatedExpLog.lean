@@ -61,11 +61,13 @@ variable {K : Type*} [Field K]
 
 theorem coeff_expPoly (d n : ℕ) :
     (expPoly K d).coeff n = if n < d then ((n.factorial : K)⁻¹) else 0 := by
-  simp [expPoly, coeff_monomial]
+  simp [expPoly, AddMonoidAlgebra.coeff_sum, coeff_monomial, Finsupp.single_apply,
+    Finset.mem_range, eq_comm]
 
 theorem coeff_logPoly (d n : ℕ) :
     (logPoly K d).coeff n = if 1 ≤ n ∧ n < d then (-1 : K) ^ (n + 1) * (n : K)⁻¹ else 0 := by
-  simp [logPoly, coeff_monomial]
+  simp [logPoly, AddMonoidAlgebra.coeff_sum, coeff_monomial, Finsupp.single_apply,
+    Finset.mem_Ico, eq_comm, and_comm]
 
 theorem expPoly_coeff_zero {d : ℕ} (hd : 1 ≤ d) : (expPoly K d).coeff 0 = 1 := by
   rw [coeff_expPoly]
@@ -153,7 +155,8 @@ theorem X_pow_dvd_logPoly_comp_expPoly {d : ℕ} (hd : 1 ≤ d)
       ← coeff_zero_eq_eval_zero, expPoly_coeff_zero hd, sub_self, ← coeff_zero_eq_eval_zero,
       logPoly_coeff_zero, sub_zero]
   obtain ⟨Q, hQ⟩ : X ∣ expPoly K d - 1 := by
-    rw [X_dvd_iff, coeff_sub, coeff_one_zero, expPoly_coeff_zero hd, sub_self]
+    rw [X_dvd_iff, coeff_sub, AddMonoidAlgebra.coeff_one_zero, expPoly_coeff_zero hd,
+      sub_self]
   have hLY : expPoly K d * (derivative (logPoly K d)).comp (expPoly K d - 1) =
       1 - (-(expPoly K d - 1)) ^ (d - 1) := by
     have h := congrArg (fun P => P.comp (expPoly K d - 1)) (one_add_X_mul_derivative_logPoly hK)
@@ -258,7 +261,8 @@ theorem truncExp_neg_mul_truncExp (hd : 1 ≤ d) (hK : ∀ n : ℕ, 0 < n → n 
 theorem truncExp_sub_one_pow (hd : 1 ≤ d) {N : Matrix (Fin d) (Fin d) K} (hN : N ^ d = 0) :
     (truncExp d N - 1) ^ d = 0 := by
   obtain ⟨Q, hQ⟩ : X ∣ expPoly K d - 1 := by
-    rw [X_dvd_iff, coeff_sub, coeff_one_zero, expPoly_coeff_zero hd, sub_self]
+    rw [X_dvd_iff, coeff_sub, AddMonoidAlgebra.coeff_one_zero, expPoly_coeff_zero hd,
+      sub_self]
   rw [← aeval_expPoly, ← map_one (aeval (R := K) N), ← map_sub, ← map_pow, hQ, mul_pow, map_mul,
     map_pow,
     aeval_X, hN, zero_mul]

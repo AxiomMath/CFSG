@@ -205,7 +205,7 @@ theorem restrictFix_mul_self {g : V ≃ₗ[F] V} (hgg : g * g = 1) (hg : g ∈ s
     restrictFix hg * restrictFix hg = 1 := by
   refine LinearEquiv.ext fun w => Subtype.ext ?_
   change g (g w) = w
-  rw [← LinearEquiv.mul_apply, hgg]
+  rw [← mul_apply_eq_comp, hgg]
   rfl
 
 end Descent

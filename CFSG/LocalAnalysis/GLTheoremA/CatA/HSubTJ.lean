@@ -62,7 +62,7 @@ theorem le_center_of_normal_ne_top {G : Type} [Group G] (hq : IsQuasisimple G) (
           _ = n * m * n⁻¹ * m⁻¹ := by group
       rw [key]
       have hc : m * n⁻¹ * m⁻¹ ∈ N := by
-        have := Subgroup.Normal.conj_mem inferInstance n⁻¹ (N.inv_mem hn) m
+        have := (inferInstance : N.Normal).conj_mem n⁻¹ (N.inv_mem hn) m
         exact this
       have : n * m * n⁻¹ * m⁻¹ = n * (m * n⁻¹ * m⁻¹) := by group
       rw [this]

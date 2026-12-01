@@ -233,7 +233,7 @@ theorem semilinear_apply_up3 {A : GL (Fin 3) F}
   have hMc : (M : Matrix (Fin 3) (Fin 3) F) = upMat (σ x) (σ y) (σ z) := by
     rw [hM, SpecialLinearGroup.map_apply_coe, up3_coe]
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [upMat, RingHom.mapMatrix_apply]
+    fin_cases i <;> fin_cases j <;> simp [upMat]
   have hMu : M ∈ LinearFlag.unitriangular 3 F := by
     rw [mem_unitriangular, hMc]
     refine ⟨fun i j hij => ?_, fun i => ?_⟩

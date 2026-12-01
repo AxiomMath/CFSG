@@ -46,7 +46,7 @@ theorem apply_comm_of_perfect {G : Subgroup (V ≃ₗ[K] V)} (hG : ⁅G, G⁆ = 
     have hai := hinv a ha c hc hac
     have hbi := hinv b hb d hd hbd
     show τ (⁅a, b⁆ v) = ⁅a, b⁆ (τ v)
-    simp only [commutatorElement_def, LinearEquiv.mul_apply]
+    simp only [commutatorElement_def, mul_apply_eq_comp]
     rw [hac, hbd, hai, hbi]
     simp only [map_smul, smul_smul]
     rw [show c * (d * (c⁻¹ * d⁻¹)) = 1 by field_simp, one_smul]
@@ -461,14 +461,14 @@ theorem exists_eq_conj_of_similitude (hQ : (polarBilin Q).Nondegenerate) (hK : r
     | zero => intro v _; rfl
     | succ n ih =>
       intro v hv
-      rw [pow_succ', LinearEquiv.mul_apply, ih v hv, hAW v hv]
+      rw [pow_succ', mul_apply_eq_comp, ih v hv, hAW v hv]
   have hARn : ∀ n : ℕ, ∀ r ∈ R, (A ^ n) r ∈ R := by
     intro n
     induction n with
     | zero => intro r hr; exact hr
     | succ n ih =>
       intro r hr
-      rw [pow_succ', LinearEquiv.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       exact hAR _ (ih r hr)
   have hpowind : ∀ n : ℕ, ∀ g : ↥(orthDerived Q), ∃ g' : ↥(orthDerived Q),
       (∀ v, (g' : V ≃ₗ[K] V) ((A ^ n) v) = (A ^ n) ((g : V ≃ₗ[K] V) v)) ∧
@@ -481,7 +481,7 @@ theorem exists_eq_conj_of_similitude (hQ : (polarBilin Q).Nondegenerate) (hK : r
       obtain ⟨g₁, hg₁, hα₁⟩ := ih g
       obtain ⟨g₂, hg₂, hα₂⟩ := hindA g₁
       refine ⟨g₂, fun v => ?_, ?_⟩
-      · rw [pow_succ', LinearEquiv.mul_apply, LinearEquiv.mul_apply, hg₂, hg₁]
+      · rw [pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, hg₂, hg₁]
       · rw [pow_succ', MulAut.mul_apply, hα₁, hα₂]
   have hAp : A ^ p = 1 := by
     have hcomm : ∀ g ∈ orthDerived Q, ∀ v, (A ^ p) (g v) = g ((A ^ p) v) := by
@@ -541,7 +541,7 @@ theorem exists_eq_conj_of_similitude (hQ : (polarBilin Q).Nondegenerate) (hK : r
     | zero => intro r; rfl
     | succ n ih =>
       intro r
-      rw [pow_succ', LinearEquiv.mul_apply, coe_restrictEquiv, ih, pow_succ', LinearEquiv.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp, coe_restrictEquiv, ih, pow_succ', mul_apply_eq_comp]
   have hARp : AR ^ p = 1 := LinearEquiv.ext fun r => Subtype.ext (by
     rw [hrestrict_pow, hAp]; rfl)
   have hxRp : xR ^ p = 1 := LinearEquiv.ext fun r => Subtype.ext (by
@@ -556,7 +556,7 @@ theorem exists_eq_conj_of_similitude (hQ : (polarBilin Q).Nondegenerate) (hK : r
   have hAx : A * x = x * A := by
     refine LinearEquiv.ext fun v => ?_
     obtain ⟨w', hw', r, hr, rfl⟩ := exists_add_of_isCompl hcompl v
-    simp only [LinearEquiv.mul_apply, map_add]
+    simp only [mul_apply_eq_comp, map_add]
     rw [mem_fixedSpace.mp hw', hAW w' hw', mem_fixedSpace.mp hw']
     congr 1
     have := congrArg (fun f : R ≃ₗ[K] R => ((f ⟨r, hr⟩ : R) : V)) hcommR
@@ -599,7 +599,7 @@ theorem exists_eq_conj_of_similitude (hQ : (polarBilin Q).Nondegenerate) (hK : r
       | one => exact fun v _ => rfl
       | mul a b ha hb iha ihb =>
         intro v hv
-        rw [LinearEquiv.mul_apply, ihb v hv, iha v hv]
+        rw [mul_apply_eq_comp, ihb v hv, iha v hv]
       | inv a ha iha =>
         intro v hv
         rw [LinearEquiv.coe_inv, LinearEquiv.symm_apply_eq]

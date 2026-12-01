@@ -24,7 +24,7 @@ private theorem det_pairMat {a b : ι} (hab : a ≠ b) (g : Matrix (Fin 2) (Fin 
     else (if y = a then g 1 0 else if y = b then g 1 1 - 1 else 0)
   have hUV : pairMat a b g = U * V + 1 := by
     ext x y
-    rw [Matrix.add_apply, mul_apply, Fin.sum_univ_two]
+    rw [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_two]
     by_cases hxa : x = a
     · rw [hxa]
       by_cases hya : y = a
@@ -42,7 +42,7 @@ private theorem det_pairMat {a b : ι} (hab : a ≠ b) (g : Matrix (Fin 2) (Fin 
     · simp [U, V, pairMat, hxa, hxb]
   have hVU : g = V * U + 1 := by
     ext i j
-    rw [Matrix.add_apply, mul_apply,
+    rw [Matrix.add_apply, Matrix.mul_apply,
       Fintype.sum_eq_add a b hab (fun z hz => by simp [U, hz.1, hz.2])]
     fin_cases i <;> fin_cases j <;> simp [U, V, hab, Ne.symm hab, sub_add_cancel]
   rw [hUV, det_mul_add_one_comm U V, ← hVU]
@@ -118,7 +118,7 @@ private theorem X_mul_self_mul_self : (X : SpecialLinearGroup (Fin 2) K) * X * X
   refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
     Matrix.SpecialLinearGroup.coe_one]
-  fin_cases i <;> fin_cases j <;> simp [X, mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> simp [X]
 
 private theorem X_ne_one : (X : SpecialLinearGroup (Fin 2) K) ≠ 1 := by
   intro h
@@ -147,7 +147,7 @@ private def Usl (b : K) : SpecialLinearGroup (Fin 2) K :=
 private theorem Usl_mul (p q : K) : Usl p * Usl q = Usl (p + q) := by
   refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
   rw [Matrix.SpecialLinearGroup.coe_mul]
-  fin_cases i <;> fin_cases j <;> simp [Usl, mul_apply, Fin.sum_univ_two, add_comm]
+  fin_cases i <;> fin_cases j <;> simp [Usl, add_comm]
 
 private def hU : Multiplicative K →* SpecialLinearGroup (Fin 2) K where
   toFun b := Usl b.toAdd
@@ -177,7 +177,7 @@ private theorem commute_hU_hS (b : Multiplicative K) (ε : ℤˣ) : Commute (hU 
   show hU b * hS ε = hS ε * hU b
   refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_hU, coe_hS]
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two, mul_comm]
+  fin_cases i <;> fin_cases j <;> simp [mul_comm]
 
 private def hUS : Multiplicative K × ℤˣ →* SpecialLinearGroup (Fin 2) K :=
   hU.noncommCoprod hS commute_hU_hS
@@ -187,7 +187,7 @@ private theorem coe_hUS (b : Multiplicative K) (ε : ℤˣ) :
       !![(((ε : ℤ) : K)), b.toAdd * (((ε : ℤ) : K)); 0, (((ε : ℤ) : K))] := by
   rw [hUS, MonoidHom.noncommCoprod_apply, Matrix.SpecialLinearGroup.coe_mul, coe_hU, coe_hS]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> simp
 
 end SL2
 

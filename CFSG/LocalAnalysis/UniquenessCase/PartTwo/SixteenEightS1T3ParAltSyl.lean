@@ -365,9 +365,10 @@ private theorem s16t3_alt_sum_digits (k r : ℕ) (hr : r < 4) :
 
 private theorem s16t3_alt_padic (k r : ℕ) (hr : r < 4) :
     padicValNat 2 ((4 * k + r)!) = 3 * k + padicValNat 2 (r !) + padicValNat 2 (k !) := by
-  have hmain := sub_one_mul_padicValNat_factorial (p := 2) (4 * k + r)
-  have hk := sub_one_mul_padicValNat_factorial (p := 2) k
-  have hr' := sub_one_mul_padicValNat_factorial (p := 2) r
+  simp only [Nat.padicValNat_def]
+  have hmain := Nat.Prime.sub_one_mul_multiplicity_factorial (p := 2) (n := 4 * k + r) Nat.prime_two
+  have hk := Nat.Prime.sub_one_mul_multiplicity_factorial (p := 2) (n := k) Nat.prime_two
+  have hr' := Nat.Prime.sub_one_mul_multiplicity_factorial (p := 2) (n := r) Nat.prime_two
   simp only [Nat.reduceSub, one_mul] at hmain hk hr'
   rw [hmain, hk, hr', s16t3_alt_sum_digits k r hr]
   have hk_le : (Nat.digits 2 k).sum ≤ k := Nat.digit_sum_le 2 k
@@ -382,13 +383,16 @@ private theorem s16t3_alt_padic_n (n : ℕ) :
 
 private theorem s16t3_alt_padicValNat_24 : padicValNat 2 24 = 3 := by
   have h : (24 : ℕ) = 2 ^ 3 * 3 := by norm_num
-  rw [h, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ (2 : ℕ) ∣ 3)]
+  rw [h]
+  simp only [Nat.padicValNat_def]
+  rw [Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ (2 : ℕ) ∣ 3)]
 
 private theorem s16t3_alt_padicValNat_le_of_dvd {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0)
     (h : a ∣ b) : padicValNat 2 a ≤ padicValNat 2 b := by
-  have h1 : 2 ^ padicValNat 2 a ∣ a := (padicValNat_dvd_iff_le (p := 2) ha).mpr le_rfl
-  exact (padicValNat_dvd_iff_le (p := 2) hb).mp (h1.trans h)
+  simp only [Nat.padicValNat_def]
+  have h1 : 2 ^ multiplicity 2 a ∣ a := (multiplicity_dvd_iff_le (p := 2) ha).mpr le_rfl
+  exact (multiplicity_dvd_iff_le (p := 2) hb).mp (h1.trans h)
 
 theorem s16t3_alt_sylow_normalizing (n : ℕ) :
     ∃ Y : Subgroup (Equiv.Perm (Fin n)), CFSG.ABGLocalTools.IsSylowOf 2 Y ⊤ ∧
@@ -403,9 +407,11 @@ theorem s16t3_alt_sylow_normalizing (n : ℕ) :
   have hcardN1 : Nat.card ↥N1 = 24 ^ (n / 4) * (n % 4)! * (n / 4)! := s16t3_alt_N1_card n
   have h24 : padicValNat 2 (24 ^ (n / 4) * (n % 4)! * (n / 4)!)
       = 3 * (n / 4) + padicValNat 2 ((n % 4)!) + padicValNat 2 ((n / 4)!) := by
-    rw [padicValNat.mul (by positivity) (by positivity),
-      padicValNat.mul (by positivity) (by positivity), padicValNat.pow,
-      s16t3_alt_padicValNat_24]
+    simp only [Nat.padicValNat_def]
+    rw [Nat.multiplicity_mul (by positivity) (by positivity),
+      Nat.multiplicity_mul (by positivity) (by positivity), Nat.multiplicity_pow,
+      show multiplicity 2 24 = 3 from by
+        simpa only [Nat.padicValNat_def] using s16t3_alt_padicValNat_24]
     ring
   have hN1eq : padicValNat 2 (Nat.card ↥N1)
       = padicValNat 2 (Nat.card (Equiv.Perm (Fin n))) := by
@@ -435,7 +441,7 @@ theorem s16t3_alt_sylow_normalizing (n : ℕ) :
     congr 1
     rw [Nat.factorization_def (Nat.card ↥M) Nat.prime_two,
       Nat.factorization_def (Nat.card ↥(⊤ : Subgroup (Equiv.Perm (Fin n)))) Nat.prime_two]
-    exact hkey
+    simpa only [Nat.padicValNat_def] using hkey
   · show Q.map M.subtype ≤ M
     exact Subgroup.map_subtype_le (H := M) Q
 

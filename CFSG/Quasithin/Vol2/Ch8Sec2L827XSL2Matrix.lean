@@ -60,7 +60,7 @@ theorem center_map_eq_pm {F K : Type*} [Field F] [Field K] (σ : F →+* K)
   have hent : ∀ i j, Matrix.scalar (Fin 2) r i j = σ (M i j) := by
     intro i j
     rw [hr]
-    simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    simp [Matrix.SpecialLinearGroup.map_apply_coe]
   have hr01 : Matrix.scalar (Fin 2) r 0 1 = 0 := by simp [Matrix.scalar_apply]
   have hr10 : Matrix.scalar (Fin 2) r 1 0 = 0 := by simp [Matrix.scalar_apply]
   have hr00 : Matrix.scalar (Fin 2) r 0 0 = r := by simp [Matrix.scalar_apply]

@@ -33,7 +33,7 @@ theorem e6SP_natDegree (δ : ℤ) : (e6SP δ).natDegree = 3 := by
   compute_degree!
 
 theorem e6SP_coeff_zero (δ : ℤ) : (e6SP δ).coeff 0 = -δ := by
-  simp [e6SP, Polynomial.coeff_sub, Polynomial.coeff_add, Polynomial.coeff_X_pow]
+  simp [e6SP, Polynomial.coeff_X_pow]
 
 theorem e6SP_eval (δ q : ℤ) : (e6SP δ).eval q = q ^ 3 - δ * q ^ 2 + q - δ := by
   simp [e6SP]

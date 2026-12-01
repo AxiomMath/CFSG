@@ -137,8 +137,8 @@ private theorem pair_eq_commutator (h2 : (2 : K) ≠ 0) {e e' : Fin d → K} (he
     ring
   have hstep : glEquiv ⁅reflGL Q e hQe0, reflGL Q f hf⁆ v =
       v₃ - ((Q e)⁻¹ * polar Q e v₃) • e := by
-    rw [commutatorElement_def, map_mul, map_mul, map_mul, map_inv, map_inv, LinearEquiv.mul_apply,
-      LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [commutatorElement_def, map_mul, map_mul, map_mul, map_inv, map_inv, mul_apply_eq_comp,
+      mul_apply_eq_comp, mul_apply_eq_comp]
     have hinv : ∀ (g : Fin d → K) (hg : Q g ≠ 0), (glEquiv (reflGL Q g hg))⁻¹ =
         glEquiv (reflGL Q g hg) := fun g hg => by
       let := invertibleOfNonzero hg
@@ -190,7 +190,7 @@ private theorem reflProdGL_union {s t : Finset ι} (hst : Disjoint s t) :
   apply glEquiv.injective
   rw [map_mul]
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply, glEquiv_reflProdGL_apply, glEquiv_reflProdGL_apply,
+  rw [mul_apply_eq_comp, glEquiv_reflProdGL_apply, glEquiv_reflProdGL_apply,
     glEquiv_reflProdGL_apply, ← LinearMap.comp_apply, orthReflProd_comp horth hst]
 
 include he horth in

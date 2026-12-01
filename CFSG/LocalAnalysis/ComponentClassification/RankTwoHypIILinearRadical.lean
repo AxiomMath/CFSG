@@ -308,7 +308,7 @@ theorem commutator_mem {E : Subgroup (MulAut (projectiveSL n K))} (hδ : dualAut
       Matrix.one_mul, Matrix.mul_smul, Matrix.smul_mul, mul_vecMulVec, vecMulVec_mul, hg1,
       ← mulVec_transpose, hg2]
   have hgC : conjAut n K g ∈ centralizer {conjAut n K g₀} := by
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hcomm]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hcomm]
   have hN := hC ⟨hgX, hgC⟩
   have h1 : conjAut n K g * dualAut n K * (conjAut n K g)⁻¹ ∈ E :=
     (mem_normalizer_iff.mp hN _).mp hδ

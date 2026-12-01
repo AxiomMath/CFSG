@@ -145,7 +145,7 @@ theorem mem_Halpha_and_commute_of_pow_mem {ζ : Set G}
   · exact fun d hd => commute_of_mem_of_mem_DalphaStar hzζ hd
 
 theorem exists_mem_blockClass_of_pow_mem (hC : HypothesisC D)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} (ht : IsTriangle D x w y) {n : ℕ} (hn : Odd n)
     (hord : orderOf (x * y * w) = 2 * n) (hz : (x * y * w) ^ n ∈ D) :
     ∃ β ∈ blockClass hC.alpha, x ∈ β ∧ y ∈ β ∧ w ∈ β ∧ (x * y * w) ^ n ∈ β := by

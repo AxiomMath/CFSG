@@ -63,7 +63,7 @@ theorem map (h : SPHyp A B r x) (β : MulAut S) :
     obtain ⟨q, hq, rfl⟩ := h.twin
     refine ⟨β q, ?_, conjSub_map β.toMonoidHom q A⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hq ⊢
-    rw [← map_mul, ← map_mul, hq]
+    exact hq.map (β : MulAut S)
   ne := fun h1 => h.ne (Subgroup.map_injective β.injective h1)
   sq := by
     have h1 : β * x * β⁻¹ * (β * x * β⁻¹) = β * (x * x) * β⁻¹ := by group

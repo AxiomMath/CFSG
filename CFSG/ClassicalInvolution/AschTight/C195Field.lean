@@ -74,6 +74,7 @@ variable {p f : ℕ} [Fact p.Prime]
 
 theorem eight_le_two_pow_padicValNat (hp : p ≠ 2) (hf : Even f) (hf0 : f ≠ 0) :
     8 ≤ 2 ^ padicValNat 2 (p ^ f - 1) := by
+  rw [Nat.padicValNat_def]
   obtain ⟨k, rfl⟩ := hf
   have hpodd : Odd p := (Fact.out : p.Prime).odd_of_ne_two hp
   obtain ⟨m, hm⟩ : Odd (p ^ k) := hpodd.pow
@@ -88,9 +89,9 @@ theorem eight_le_two_pow_padicValNat (hp : p ≠ 2) (hf : Even f) (hf0 : f ≠ 0
         _ = p ^ 1 := (pow_one p).symm
         _ ≤ p ^ (k + k) := Nat.pow_le_pow_right (Fact.out : p.Prime).pos (by omega)
     omega
-  have h3 := (padicValNat_dvd_iff_le hpos).mp h8
+  have h3 := (multiplicity_dvd_iff_le hpos).mp h8
   calc 8 = 2 ^ 3 := by norm_num
-    _ ≤ 2 ^ padicValNat 2 (p ^ (k + k) - 1) := Nat.pow_le_pow_right (by norm_num) h3
+    _ ≤ 2 ^ multiplicity 2 (p ^ (k + k) - 1) := Nat.pow_le_pow_right (by norm_num) h3
 
 theorem exists_units_orderOf_two_pow (hf0 : f ≠ 0) :
     ∃ μ : (GaloisField p f)ˣ, orderOf μ = 2 ^ padicValNat 2 (p ^ f - 1) := by
@@ -105,7 +106,9 @@ theorem exists_units_orderOf_two_pow (hf0 : f ≠ 0) :
   obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := (GaloisField p f)ˣ)
   have hgord : orderOf g = p ^ f - 1 := by
     rw [orderOf_eq_card_of_forall_mem_zpowers hg, hcardU]
-  have hM : 2 ^ padicValNat 2 (p ^ f - 1) ∣ p ^ f - 1 := pow_padicValNat_dvd
+  have hM : 2 ^ padicValNat 2 (p ^ f - 1) ∣ p ^ f - 1 := by
+    rw [Nat.padicValNat_def]
+    exact pow_multiplicity_dvd 2 (p ^ f - 1)
   have hdvd : (p ^ f - 1) / 2 ^ padicValNat 2 (p ^ f - 1) ∣ orderOf g := by
     rw [hgord]
     exact Nat.div_dvd_of_dvd hM

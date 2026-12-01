@@ -36,8 +36,8 @@ theorem factorization_card_alt_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
   have hlog : Nat.log p (2 * p) < 2 := by
     rw [Nat.log_lt_iff_lt_pow hp.one_lt (by omega)]
     nlinarith
-  rw [Nat.factorization_def _ hp, padicValNat.div_of_dvd h2, padicValNat_factorial hlog]
-  have h0 : padicValNat p 2 = 0 := padicValNat.eq_zero_of_not_dvd (by
+  rw [Nat.factorization_def _ hp, Nat.multiplicity_div_of_dvd h2, multiplicity_factorial hlog]
+  have h0 : multiplicity p 2 = 0 := multiplicity_eq_zero_of_not_dvd (by
     intro h
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h))
   simp only [h0, Nat.sub_zero, pow_one, Finset.sum_Ico_succ_top (Nat.le_refl 1), Finset.Ico_self,

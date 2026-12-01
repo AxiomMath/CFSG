@@ -73,11 +73,11 @@ private lemma qd6a_W6_sub_mem (g : V7 ≃ₗ[ZMod 3] V7) (hg : g ∈ W6) :
     · intro x y _ _ ihx ihy
       constructor
       · intro v hv
-        rw [LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp]
         exact ihx.1 _ (ihy.1 _ hv)
       · intro v
         have h : (x * y) v - v = x (y v - v) + (x v - v) := by
-          rw [LinearEquiv.mul_apply, map_sub]; abel
+          rw [mul_apply_eq_comp, map_sub]; abel
         rw [h]
         exact Submodule.add_mem _ (ihx.1 _ (ihy.2 v)) (ihx.2 v)
     · intro x _ ihx
@@ -149,7 +149,7 @@ private lemma qd6a_orb_eq_of_mem {v v' : V7} (h : v' ∈ qd6a_orb v) :
   obtain ⟨g, hg, rfl⟩ := h
   ext u; constructor
   · rintro ⟨h', hh', rfl⟩
-    exact ⟨h' * g, W6.mul_mem hh' hg, by rw [LinearEquiv.mul_apply]⟩
+    exact ⟨h' * g, W6.mul_mem hh' hg, by rw [mul_apply_eq_comp]⟩
   · rintro ⟨h', hh', rfl⟩
     exact ⟨h' * g⁻¹, W6.mul_mem hh' (W6.inv_mem hg), by simp⟩
 
@@ -171,7 +171,7 @@ private def qd6a_stabAxis : Subgroup (V7 ≃ₗ[ZMod 3] V7) where
     intro g h hg hh
     simp only [Set.mem_ofPred_eq] at hg hh ⊢
     have hcoe : (⇑(g * h) : V7 → V7) = ⇑g ∘ ⇑h :=
-      funext (fun x => LinearEquiv.mul_apply g h x)
+      funext (fun x => mul_apply_eq_comp g h x)
     calc (g * h) '' (qd6a_axisF : Set V7) = (⇑g ∘ ⇑h) '' (qd6a_axisF : Set V7) := by
           rw [hcoe]
       _ = g '' (h '' (qd6a_axisF : Set V7)) := (Set.image_image g h _).symm

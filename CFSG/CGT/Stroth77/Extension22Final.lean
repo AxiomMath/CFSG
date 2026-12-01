@@ -588,12 +588,12 @@ theorem ec_bT' (D : StrothTypeData B (StrothTypeIndex.t100 m)) (hBC : B ≤ C)
     (t1 := (α : ℤ) - ((θ : ℤ) - (δ : ℤ))) (t2 := 0) ?_ ?_ ?_
   · rw [t100k_zero]
     obtain ⟨s, rfl⟩ : ∃ s, m = s + 1 := ⟨m - 1, (Nat.sub_add_cancel hm).symm⟩
-    try simp only [Nat.add_sub_cancel]
+    simp only [Nat.add_sub_cancel]
     rw [pow_succ]
     ring
   · rw [t100k_one]
     obtain ⟨s, rfl⟩ : ∃ s, m = s + 1 := ⟨m - 1, (Nat.sub_add_cancel hm).symm⟩
-    try simp only [Nat.add_sub_cancel]
+    simp only [Nat.add_sub_cancel]
     rw [pow_succ]
     ring
   · rw [t100k_two, hq]
@@ -615,7 +615,7 @@ theorem ec_bR' (D : StrothTypeData B (StrothTypeIndex.t100 m)) (hBC : B ≤ C)
     (t1 := (δ : ℤ)) (t2 := (θ : ℤ)) ?_ ?_ ?_
   · rw [t100k_zero]
     obtain ⟨s, rfl⟩ : ∃ s, m = s + 1 := ⟨m - 1, (Nat.sub_add_cancel hm).symm⟩
-    try simp only [Nat.add_sub_cancel]
+    simp only [Nat.add_sub_cancel]
     rw [pow_succ]
     ring
   · rw [t100k_one, hη]
@@ -655,17 +655,17 @@ theorem ec_bUV' (D : StrothTypeData B (StrothTypeIndex.t100 m)) (hBC : B ≤ C)
     (t2 := 3 * (θ : ℤ) - (α : ℤ)) ?_ ?_ ?_
   · rw [t100k_zero, hη]
     obtain ⟨s, rfl⟩ : ∃ s, m = s + 1 := ⟨m - 1, (Nat.sub_add_cancel hm).symm⟩
-    try simp only [Nat.add_sub_cancel]
+    simp only [Nat.add_sub_cancel]
     rw [pow_succ]
     ring
   · rw [t100k_one, hq, hη]
     obtain ⟨s, rfl⟩ : ∃ s, m = s + 1 := ⟨m - 1, (Nat.sub_add_cancel hm).symm⟩
-    try simp only [Nat.add_sub_cancel]
+    simp only [Nat.add_sub_cancel]
     rw [pow_succ]
     ring
   · rw [t100k_two, hη]
     obtain ⟨s, rfl⟩ : ∃ s, m = s + 1 := ⟨m - 1, (Nat.sub_add_cancel hm).symm⟩
-    try simp only [Nat.add_sub_cancel]
+    simp only [Nat.add_sub_cancel]
     rw [pow_succ]
     ring
 
@@ -957,7 +957,7 @@ theorem hasStrothType_t300_or_t310_of_noInvolutionsCentralizing
         rw [show (Type310.action (m + 1) (by omega)).φuv (gen (Type310.k (m + 1)) 0) =
             (-3 : ℤ) • gen (Type300.k (m + 1)) 0 + ((2 : ℤ) * 2 ^ (m - 1) - 1) • gen (Type300.k (m + 1)) 1 + (-1 : ℤ) • gen (Type300.k (m + 1)) 2 from by
           rw [Type310.uv_c (m + 1) (by omega)]
-          try rw [show m + 1 - 2 = m - 1 from by omega]
+          rw [show m + 1 - 2 = m - 1 from by omega]
           simp only [Torus.c, Torus.a, Torus.b]
           rfl]
         simp only [Nat.cast_one, one_mul]
@@ -981,7 +981,7 @@ theorem hasStrothType_t300_or_t310_of_noInvolutionsCentralizing
         rw [show (Type310.action (m + 1) (by omega)).φuv (gen (Type310.k (m + 1)) 2) =
             ((-32 : ℤ) * 2 ^ (m - 1) + 4) • gen (Type300.k (m + 1)) 0 + ((-8 : ℤ) * 2 ^ (m - 1) + 2) • gen (Type300.k (m + 1)) 1 + ((-8 : ℤ) * 2 ^ (m - 1) + 1) • gen (Type300.k (m + 1)) 2 from by
           rw [Type310.uv_b (m + 1) (by omega)]
-          try rw [show m + 1 - 2 = m - 1 from by omega]
+          rw [show m + 1 - 2 = m - 1 from by omega]
           simp only [Torus.c, Torus.a, Torus.b]
           rfl]
         refine gens_eq_of_mul (t0 := 8) (t1 := 2) (t2 := 2) ?_ ?_ ?_
@@ -1005,7 +1005,7 @@ theorem hasStrothType_t300_or_t310_of_noInvolutionsCentralizing
         rw [show (Type310.action (m + 1) (by omega)).φt (gen (Type310.k (m + 1)) 0) =
             (1 : ℤ) • gen (Type300.k (m + 1)) 0 + (1 : ℤ) • gen (Type300.k (m + 1)) 1 + ((2 : ℤ) * 2 ^ (m - 1)) • gen (Type300.k (m + 1)) 2 from by
           rw [Type310.t_c (m + 1) (by omega)]
-          try rw [show m + 1 - 2 = m - 1 from by omega]
+          rw [show m + 1 - 2 = m - 1 from by omega]
           simp only [Torus.c, Torus.a, Torus.b]
           rfl]
         simp only [Nat.cast_one, one_mul]
@@ -1040,7 +1040,7 @@ theorem hasStrothType_t300_or_t310_of_noInvolutionsCentralizing
         rw [show (Type310.action (m + 1) (by omega)).φu (gen (Type310.k (m + 1)) 0) =
             ((2 : ℤ) * 2 ^ (m - 1) + 1) • gen (Type300.k (m + 1)) 0 + (0 : ℤ) • gen (Type300.k (m + 1)) 1 + (0 : ℤ) • gen (Type300.k (m + 1)) 2 from by
           rw [Type310.u_c (m + 1) (by omega)]
-          try rw [show m + 1 - 2 = m - 1 from by omega]
+          rw [show m + 1 - 2 = m - 1 from by omega]
           simp only [Torus.c, Torus.a, Torus.b]
           rfl]
         simp only [Nat.cast_one, one_mul, zero_smul]

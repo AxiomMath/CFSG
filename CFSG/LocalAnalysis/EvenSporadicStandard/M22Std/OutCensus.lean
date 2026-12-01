@@ -40,7 +40,7 @@ theorem card_centralizer_singleton_congr {X Y : Type} [Group X] [Group Y] (Ψ : 
   Nat.card_congr
     { toFun := fun c => ⟨Ψ c.1, by
         have := mem_centralizer_singleton_iff.1 c.2
-        exact mem_centralizer_singleton_iff.2 (by rw [← map_mul, ← map_mul, this])⟩
+        exact mem_centralizer_singleton_iff.2 (this.map Ψ)⟩
       invFun := fun c => ⟨Ψ.symm c.1, by
         have := mem_centralizer_singleton_iff.1 c.2
         refine mem_centralizer_singleton_iff.2 (Ψ.injective ?_)

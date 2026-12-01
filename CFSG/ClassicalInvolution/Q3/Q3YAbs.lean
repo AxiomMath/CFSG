@@ -177,7 +177,8 @@ theorem exists_noncomm_of_isQuasisimple {M : Type} [Group M] (hq : CFSG.Open.IsQ
     have hb : b ∈ commutator M := hperf ▸ Subgroup.mem_top b
     rw [hcomm, Subgroup.mem_bot] at ha hb
     rw [ha, hb]
-  have h1 : Subsingleton (M ⧸ Subgroup.center M) := inferInstance
+  have h1 : Subsingleton (M ⧸ Subgroup.center M) :=
+    Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (Subgroup.center M))
   obtain ⟨x, y, hxy⟩ := (IsSimpleGroup.toNontrivial (G := M ⧸ Subgroup.center M)).exists_pair_ne
   exact hxy (Subsingleton.elim x y)
 

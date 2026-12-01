@@ -45,7 +45,7 @@ theorem heAutR_pow_five_ne_one :
     heAutR ^ 5 ≠ 1 := heAutR_pow_ne heOuterArith_check.2.2.2.1
 
 theorem orderOf_heAutR : orderOf heAutR = 10 := by
-  refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) heAutR_pow_ten fun p hp hpd => ?_
+  refine orderOf_eq_of_pow_and_pow_div_prime heAutR_pow_ten fun p hp hpd => ?_
   have hp' : p = 2 ∨ p = 5 := by
     have h := (Nat.Prime.dvd_mul hp).1 (show p ∣ 2 * 5 from hpd)
     rcases h with h | h

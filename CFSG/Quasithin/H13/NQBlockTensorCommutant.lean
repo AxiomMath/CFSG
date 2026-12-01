@@ -63,7 +63,7 @@ theorem exists_eq_lTensor_of_commute (b : Basis (Fin 3) k U) (φ : Module.End k 
     intro i j hij
     have hsq : E i j * E i j = 0 := by
       ext x
-      rw [Module.End.mul_apply, hEapp i j x, map_smul, hEapp, hc,
+      rw [mul_apply_eq_comp, hEapp i j x, map_smul, hEapp, hc,
         Finsupp.single_eq_of_ne' hij, zero_smul, smul_zero, LinearMap.zero_apply]
     let g : (Module.End k U)ˣ :=
       ⟨1 + E i j, 1 - E i j,
@@ -77,7 +77,7 @@ theorem exists_eq_lTensor_of_commute (b : Basis (Fin 3) k U) (φ : Module.End k 
   have hE00 : E 0 0 ∈ C := by
     have e : E 0 0 = E 0 1 * E 1 0 := by
       ext x
-      rw [Module.End.mul_apply, hEapp 1 0 x, map_smul, hEapp 0 1, hc,
+      rw [mul_apply_eq_comp, hEapp 1 0 x, map_smul, hEapp 0 1, hc,
         Finsupp.single_eq_same, one_smul, hEapp]
     rw [e]
     exact hmul _ _ (hEoff 0 1 (by decide)) (hEoff 1 0 (by decide))

@@ -83,13 +83,13 @@ theorem planeCoeff_mul (h₁₂ : P₁.Orth P₂) {g h : V ≃ₗ[K] V}
       planeCoeff P₁ P₂ g 0 1 * planeCoeff P₁ P₂ h 1 0) • P₁.e +
       (planeCoeff P₁ P₂ g 1 0 * planeCoeff P₁ P₂ h 0 0 +
         planeCoeff P₁ P₂ g 1 1 * planeCoeff P₁ P₂ h 1 0) • P₂.e := by
-    rw [LinearEquiv.mul_apply, k1, map_add, map_smul, map_smul, g1, g2]
+    rw [mul_apply_eq_comp, k1, map_add, map_smul, map_smul, g1, g2]
     module
   have e2 : (g * h) P₂.e = (planeCoeff P₁ P₂ g 0 0 * planeCoeff P₁ P₂ h 0 1 +
       planeCoeff P₁ P₂ g 0 1 * planeCoeff P₁ P₂ h 1 1) • P₁.e +
       (planeCoeff P₁ P₂ g 1 0 * planeCoeff P₁ P₂ h 0 1 +
         planeCoeff P₁ P₂ g 1 1 * planeCoeff P₁ P₂ h 1 1) • P₂.e := by
-    rw [LinearEquiv.mul_apply, k2, map_add, map_smul, map_smul, g1, g2]
+    rw [mul_apply_eq_comp, k2, map_add, map_smul, map_smul, g1, g2]
     module
   ext i j
   fin_cases i <;> fin_cases j <;>

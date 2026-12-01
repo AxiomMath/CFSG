@@ -58,7 +58,7 @@ theorem coxeterMatrix_foldedTag_rev
     (a b : Fin TwistTag.E6.foldedTag.rank) :
     (coxeterMatrix (isFiniteType_cartan TwistTag.E6.foldedTag)).M (Fin.rev a) (Fin.rev b) =
       (coxeterMatrix (isFiniteType_cartan TwistTag.E6.foldedTag)).M a b := by
-  simp only [coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply, cartan_foldedTag_rev]
+  simp only [coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply, cartan_foldedTag_rev]
 
 theorem isLiftable_simple_rev :
     (coxeterMatrix (isFiniteType_cartan TwistTag.E6.foldedTag)).IsLiftable
@@ -137,7 +137,7 @@ theorem coxeterMatrix_reindex_eq :
       CoxeterMatrix.F₄ := by
   ext i j
   rw [CoxeterMatrix.reindex_apply, Equiv.symm_symm]
-  simp only [coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply,
+  simp only [coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply,
     RootWalk.coxeterOrder_eq_braidLength]
   fin_cases i <;> fin_cases j <;> decide
 

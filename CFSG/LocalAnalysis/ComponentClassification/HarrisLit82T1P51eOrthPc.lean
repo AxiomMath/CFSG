@@ -245,7 +245,10 @@ theorem pc_comp_eq (hK : ringChar K ≠ 2) {ℓ e : ℕ} (hℓ : ℓ.Prime) (hKc
   have hNC : N ≤ centralizer ({projH _ A} : Set _) := by
     rintro _ ⟨g, hg, rfl⟩
     replace hg : (g : GL (Fin (2 * n)) K) ∈ ⁅Z, Z⁆ := hg
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff]
+    change (projH (matrixDerived (oQ R))) g * (projH (matrixDerived (oQ R))) A =
+      (projH (matrixDerived (oQ R))) A * (projH (matrixDerived (oQ R))) g
+    rw [← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     have hgZ : (g : GL (Fin (2 * n)) K) ∈ Z := commutator_le_self _ hg

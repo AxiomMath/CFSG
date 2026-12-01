@@ -37,12 +37,12 @@ theorem exists_plane_fix (hF : Nat.card F = 2) (hr : 1 ≤ r) {A1 : Subgroup (St
     { smul := fun g x => Multiplicative.ofAdd (spRep A1 g (Multiplicative.toAdd x))
       one_smul := fun x => by
         show Multiplicative.ofAdd (spRep A1 1 (Multiplicative.toAdd x)) = x
-        rw [map_one, Module.End.one_apply, ofAdd_toAdd]
+        rw [map_one, one_apply_eq_self, ofAdd_toAdd]
       mul_smul := fun g h x => by
         show Multiplicative.ofAdd (spRep A1 (g * h) (Multiplicative.toAdd x)) =
           Multiplicative.ofAdd (spRep A1 g (Multiplicative.toAdd
             (Multiplicative.ofAdd (spRep A1 h (Multiplicative.toAdd x)))))
-        rw [map_mul, Module.End.mul_apply, toAdd_ofAdd]
+        rw [map_mul, mul_apply_eq_comp, toAdd_ofAdd]
       smul_mul := fun g x y => by
         show Multiplicative.ofAdd (spRep A1 g (Multiplicative.toAdd (x * y))) =
           Multiplicative.ofAdd (spRep A1 g (Multiplicative.toAdd x)) *

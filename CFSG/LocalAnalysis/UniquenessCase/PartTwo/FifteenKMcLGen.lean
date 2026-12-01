@@ -38,7 +38,7 @@ theorem s15k_mcl_card_commSub {W : Type} [CommGroup W] {J : Subgroup (MulAut W)}
       one_mem' := by
         intro v
         change (1 : D.V →ₗ[ZMod 2] D.V) v + v ∈ C
-        rw [Module.End.one_apply, zmod2_add_self]
+        rw [one_apply_eq_self, zmod2_add_self]
         exact C.zero_mem
       mul_mem' := by
         intro a b ha hb v
@@ -69,7 +69,7 @@ theorem s15k_mcl_card_commSub {W : Type} [CommGroup W] {J : Subgroup (MulAut W)}
         have hau : (a : D.V →ₗ[ZMod 2] D.V)
             (((a⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) D.V) :
               D.V →ₗ[ZMod 2] D.V) v) = v := by
-          rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel]
+          rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel]
           rfl
         rw [hau] at h1
         rw [add_comm]
@@ -196,8 +196,9 @@ theorem s15k_mcl_isF2Transvection {W : Type} [CommGroup W] {J : Subgroup (MulAut
       rw [Submodule.mem_bot, ← hu]
       change ((LinearMap.id : D.V →ₗ[ZMod 2] D.V) +
         (1 : D.V →ₗ[ZMod 2] D.V)) u = 0
-      rw [LinearMap.add_apply, LinearMap.id_apply, Module.End.one_apply, zmod2_add_self]
-    rw [hbot, Nat.card_unique, padicValNat_one_right] at h2
+      rw [LinearMap.add_apply, LinearMap.id_apply, one_apply_eq_self, zmod2_add_self]
+    rw [hbot, Nat.card_unique] at h2
+    rw [Nat.padicValNat_def, multiplicity_one_right] at h2
     exact absurd h2 (by norm_num)
   · have hcard := s15k_mcl_card_commSub D j
     have h2 : padicValNat 2 (Nat.card ↥(commutatorSpace (D.ρ j))) = 1 := by
@@ -206,7 +207,7 @@ theorem s15k_mcl_isF2Transvection {W : Type} [CommGroup W] {J : Subgroup (MulAut
     have hpow : Nat.card ↥(commutatorSpace (D.ρ j)) =
         2 ^ Module.finrank (ZMod 2) ↥(commutatorSpace (D.ρ j)) := by
       rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
-    rw [hpow, padicValNat.prime_pow] at h2
+    rw [hpow, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at h2
     exact h2
 
 theorem s15k_mcl_gen {W : Type} [CommGroup W] {J : Subgroup (MulAut W)} {R : Subgroup W}

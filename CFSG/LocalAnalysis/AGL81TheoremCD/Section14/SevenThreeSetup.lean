@@ -75,7 +75,7 @@ theorem exists_perfect_onto_a9_le_component {X : Type} [Group X] [Finite X]
     have h := CFSG.centralizer_generalizedFitting_le X
     rwa [hFstar] at h
   obtain ⟨n, hn⟩ := h711 X hKX L hLcomp hLnorm
-  have hderiv : derivedSeries X n ≤ L := by
+  have hderiv : Subgroup.derivedSeries X n ≤ L := by
     rw [sup_eq_left.mpr hCL] at hn
     exact hn
   let eHs : ↥Hs ⧸ CFSG.pCore 2 ↥Hs ≃* Equiv.Perm (Fin 9) := hHsQuot.some
@@ -98,7 +98,7 @@ theorem exists_perfect_onto_a9_le_component {X : Type} [Group X] [Finite X]
     rw [← Subgroup.map_commutator]
     exact congrArg (Subgroup.map Hs.subtype) (Subgroup.isPerfect_iff.mp
       (CFSG.RankThreeCoreUniqueness.Helpers.finite_perfectResidual_isPerfect (G := ↥Hs)))
-  have hJle : J ≤ derivedSeries X n :=
+  have hJle : J ≤ Subgroup.derivedSeries X n :=
     CFSG.LieType.HighestRoot.le_derivedSeries_of_isPerfect
       (Subgroup.isPerfect_iff.mpr hJperf) n
   have hJleL : J ≤ L := hJle.trans hderiv

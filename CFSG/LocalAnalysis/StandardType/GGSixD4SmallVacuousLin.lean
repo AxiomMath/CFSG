@@ -27,7 +27,7 @@ theorem gen_pow_mapsTo (F : Frame Q p A r) (i j : Fin r) (k : ℕ) {u : V} (hu :
   induction k with
   | zero => simpa using hu
   | succ k ih =>
-    rw [pow_succ', LinearEquiv.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
     exact F.mapsTo _ j _ ih
 
 theorem gen_triv (F : Frame Q p A r) {i j : Fin r} (hji : j ≠ i) {u : V} (hu : u ∈ F.U j) :
@@ -38,7 +38,7 @@ theorem gen_pow_triv (F : Frame Q p A r) {i j : Fin r} (hji : j ≠ i) (k : ℕ)
     (hu : u ∈ F.U j) : (gen F i ^ k) u = u := by
   induction k with
   | zero => simp
-  | succ k ih => rw [pow_succ', LinearEquiv.mul_apply, ih, gen_triv F hji hu]
+  | succ k ih => rw [pow_succ', mul_apply_eq_comp, ih, gen_triv F hji hu]
 
 theorem gen_pow_p (F : Frame Q p A r) (i : Fin r) : gen F i ^ p = 1 := F.pow_p _
 
@@ -75,7 +75,7 @@ theorem pr_mem_of_mem (F : Frame Q p A r) (i : Fin r) {W : Submodule K V}
 theorem gen_nrm (F : Frame Q p A r) (i : Fin r) (v : V) : gen F i (nrm F i v) = nrm F i v := by
   rw [nrm_apply, map_sum]
   have h1 : ∀ k : ℕ, gen F i ((gen F i ^ k) v) = (gen F i ^ (k + 1)) v := fun k => by
-    rw [pow_succ', LinearEquiv.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
   simp only [h1]
   have h2 := Finset.sum_range_succ' (fun k => (gen F i ^ k) v) p
   rw [Finset.sum_range_succ, gen_pow_p, pow_zero] at h2
@@ -209,10 +209,10 @@ theorem exists_eq_smul_add [Finite K] [Fact p.Prime] (hpK : ¬ p ∣ Nat.card K 
         induction k with
         | zero => simp
         | succ k ih =>
-          rw [pow_succ', LinearEquiv.mul_apply, ih, map_smul, hgl, smul_smul, pow_succ]
+          rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hgl, smul_smul, pow_succ]
       have hlp : l ^ p = 1 := by
         have h1 := hpow p
-        rw [gen_pow_p, LinearEquiv.coe_one, id] at h1
+        rw [gen_pow_p, FunLike.coe_one_eq_id, id] at h1
         have h3 : (l ^ p - 1) • v = 0 := by rw [sub_smul, one_smul, ← h1, sub_self]
         exact sub_eq_zero.mp ((smul_eq_zero.mp h3).resolve_right hv0)
       have hl1 : l ≠ 1 := by
@@ -339,8 +339,8 @@ theorem eq_bot_of_frame [Finite K] [CharP K 2] [FiniteDimensional K V] (hV : fin
     rw [hmemW] at hv ⊢
     intro t ht
     have e : a * (a⁻¹ * t * a) = t * a := by group
-    rw [show t (a v) = (a * (a⁻¹ * t * a)) v by rw [e, LinearEquiv.mul_apply],
-      LinearEquiv.mul_apply, hv _ (hAT a ha t ht)]
+    rw [show t (a v) = (a * (a⁻¹ * t * a)) v by rw [e, mul_apply_eq_comp],
+      mul_apply_eq_comp, hv _ (hAT a ha t ht)]
   have hdich : ∀ i, F.U i ≤ W ∨ ∀ v ∈ W, pr F i v = 0 := fun i =>
     le_or_pr_eq_zero hpK hpo F hsup (h2 i) hWA
   set X : Submodule K V := ⨅ (i : Fin r) (_ : F.U i ≤ W), LinearMap.ker (pr F i) with hXdef
@@ -375,7 +375,7 @@ theorem eq_bot_of_frame [Finite K] [CharP K 2] [FiniteDimensional K V] (hV : fin
         map_mul' := by
           intro a b
           refine LinearMap.ext fun u => Subtype.ext ?_
-          simp [Module.End.mul_apply] }
+          simp [mul_apply_eq_comp] }
     obtain ⟨v, hv0, hvfix⟩ := CFSG.LieType.BorelTits.exists_fixed_ne_zero ρX 2 ⊤
       (hT.to_subgroup ⊤)
     apply hv0
@@ -400,7 +400,7 @@ theorem eq_bot_of_frame [Finite K] [CharP K 2] [FiniteDimensional K V] (hV : fin
   have hv : v ∈ W := by
     rw [eq_sum_pr hpo F hsup v]
     exact Submodule.sum_mem _ fun i _ => hS i (pr_mem hpo F hsup i v)
-  rw [(hmemW v).mp hv t ht, LinearEquiv.coe_one, id]
+  rw [(hmemW v).mp hv t ht, FunLike.coe_one_eq_id, id]
 
 end D4Vac
 

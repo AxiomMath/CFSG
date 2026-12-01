@@ -382,13 +382,13 @@ theorem actStar_injective :
       exact htriv u hu
     have hσ' : ∀ u ∈ fixedL, sqV u = gEnd n⁻¹ u := fun u hu => by
       have := congrArg (gEnd n⁻¹) (hσ u hu)
-      rwa [← Module.End.mul_apply, ← Units.val_mul, ← Subgroup.coe_mul, inv_mul_cancel,
-        Subgroup.coe_one, Units.val_one, Module.End.one_apply] at this
+      rwa [← mul_apply_eq_comp, ← Units.val_mul, ← Subgroup.coe_mul, inv_mul_cancel,
+        Subgroup.coe_one, Units.val_one, one_apply_eq_self] at this
     have hn : n⁻¹ = n := by
       have hsq : n⁻¹ * n⁻¹ = 1 := eq_of_forall_mem_fixedL fun u hu => by
         have h1 := hσ' (sqV u) (sqV_mem_fixedL hu)
         rw [sqV_sqV, hσ' u hu] at h1
-        rw [gEnd_mul, Module.End.mul_apply, ← h1, gEnd_one_apply]
+        rw [gEnd_mul, mul_apply_eq_comp, ← h1, gEnd_one_apply]
       have := mul_eq_one_iff_eq_inv.1 hsq
       rwa [inv_inv] at this
     have hβ : ∀ x : stdGroup, betaG x = n⁻¹ * x * n := fun x =>

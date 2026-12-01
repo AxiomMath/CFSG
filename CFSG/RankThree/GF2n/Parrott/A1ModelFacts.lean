@@ -240,11 +240,7 @@ private theorem comap_centralizer (x : P45Q) :
   ext c
   rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff,
     Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    exact ιQ_injective (by rw [map_mul, map_mul]; exact h)
-  · intro h
-    rw [← map_mul, h, map_mul]
+  exact ⟨fun h => Commute.of_map ιQ_injective h, fun h => h.map ιQ⟩
 
 private theorem two_mul_card_centralizer {x : P45Q} {w : A45} (hw : w ∉ Pp)
     (hwx : w * ιQ x = ιQ x * w) :

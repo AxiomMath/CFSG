@@ -99,17 +99,17 @@ private theorem sp6_natMap_weyl (φ : K →+* k) (i : Fin 3) :
         Pi.single (Sum.inl (0 : Fin 3)) 1 := by
   fin_cases i
   · rw [weylRep_eq_short (by decide)]
-    simp only [map_mul, Module.End.mul_apply, sp_natMap_elt, E, Matrix.sub_mulVec,
+    simp only [map_mul, mul_apply_eq_comp, sp_natMap_elt, E, Matrix.sub_mulVec,
       Matrix.single_mulVec_eq, Pi.single_apply, map_one, CharTwo.neg_eq, one_smul]
     ext a
     rcases a with j | j <;> fin_cases j <;> simp [Pi.add_apply, CharTwo.add_self_eq_zero]
   · rw [weylRep_eq_short (by decide)]
-    simp [map_mul, Module.End.mul_apply, sp_natMap_elt, E, Matrix.sub_mulVec,
+    simp [map_mul, sp_natMap_elt, E, Matrix.sub_mulVec,
       Matrix.single_mulVec_eq]
     ext a
     rcases a with j | j <;> fin_cases j <;> simp [Matrix.col_apply]
   · rw [weylRep_eq_long (by decide)]
-    simp [map_mul, Module.End.mul_apply, sp_natMap_elt, E, Matrix.single_mulVec_eq]
+    simp [map_mul, sp_natMap_elt, E, Matrix.single_mulVec_eq]
     ext a
     rcases a with j | j <;> fin_cases j <;> simp [Matrix.col_apply]
 
@@ -126,7 +126,7 @@ private theorem sp6_natMap_hecke (hK : 4 ≤ Fintype.card K) (φ : K →+* k) (i
     obtain ⟨c, hc⟩ := (mem_X_iff i).mp x.2
     exact ⟨c, Subtype.ext hc.symm⟩
   rw [← hbij.sum_comp]
-  simp only [map_mul, Module.End.mul_apply]
+  simp only [map_mul, mul_apply_eq_comp]
   change (∑ c : K, matRep (matMap φ (mat 3 K)) (elt (simpleIdx i) c)
     (matRep (matMap φ (mat 3 K)) (weylRep 3 K i)
       (Pi.single (Sum.inl (0 : Fin 3)) (1 : k)))) = 0

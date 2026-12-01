@@ -81,7 +81,8 @@ theorem not_modNine_of_inner {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec1
     by_contra hev
     have hEC' : E ≤ Subgroup.centralizer ({a} : Set G) := fun y hy =>
       Subgroup.mem_centralizer_singleton_iff.mpr
-        (by simpa using congrArg Subtype.val (hEe.1.is_comm.comm ⟨y, hy⟩ ⟨a, haE⟩))
+        ((commute_iff_eq y a).mpr
+          (by simpa using congrArg Subtype.val (hEe.1.is_comm.comm ⟨y, hy⟩ ⟨a, haE⟩)))
     have hE𝓔 : E ∈ partTwoE G := Sec16.mem_partTwoE_of_thetaCen hEe hE27 hEC' hev
     have hreach : E ∈ reachE A := ⟨hE𝓔, Relation.ReflTransGen.single
       ⟨h.toSec13Data.mem_partTwoE, hE𝓔,

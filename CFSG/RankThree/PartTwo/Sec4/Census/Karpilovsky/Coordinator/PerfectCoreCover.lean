@@ -67,16 +67,16 @@ theorem exists_perfect_normal_map_eq_top {F X : Type*} [Group F] [Finite F] [Gro
     [Group.IsPerfect X] (θ : F →* X) (hθ : Function.Surjective θ) :
     ∃ E : Subgroup F, E.Normal ∧ Group.IsPerfect E ∧ E.map θ = ⊤ := by
   classical
-  obtain ⟨m, n, hmn, hEq⟩ : ∃ m n : ℕ, m < n ∧ derivedSeries F m = derivedSeries F n := by
-    obtain ⟨m, n, hne, h⟩ := Finite.exists_ne_map_eq_of_infinite (fun k : ℕ => derivedSeries F k)
+  obtain ⟨m, n, hmn, hEq⟩ : ∃ m n : ℕ, m < n ∧ Subgroup.derivedSeries F m = Subgroup.derivedSeries F n := by
+    obtain ⟨m, n, hne, h⟩ := Finite.exists_ne_map_eq_of_infinite (fun k : ℕ => Subgroup.derivedSeries F k)
     rcases lt_or_gt_of_ne hne with h' | h'
     · exact ⟨m, n, h', h⟩
     · exact ⟨n, m, h', h.symm⟩
-  refine ⟨derivedSeries F m, derivedSeries_normal F m, ?_, ?_⟩
-  · rw [Subgroup.isPerfect_iff, ← derivedSeries_succ]
-    exact le_antisymm (derivedSeries_antitone F m.le_succ)
-      (hEq.le.trans (derivedSeries_antitone F hmn))
-  · rw [map_derivedSeries_eq hθ m]
+  refine ⟨Subgroup.derivedSeries F m, Subgroup.derivedSeries_normal F m, ?_, ?_⟩
+  · rw [Subgroup.isPerfect_iff, ← Subgroup.derivedSeries_succ]
+    exact le_antisymm (Subgroup.derivedSeries_antitone F m.le_succ)
+      (hEq.le.trans (Subgroup.derivedSeries_antitone F hmn))
+  · rw [Subgroup.map_derivedSeries_eq hθ m]
     exact Group.IsPerfect.derivedSeries_eq_top X m
 
 theorem mem_of_pow_eq_one_of_coprime_index {G : Type*} [Group G] (H : Subgroup G) [H.Normal]
@@ -115,7 +115,7 @@ theorem commute_of_normal_zpowers_of_isPerfect {P : Type*} [Group P] [Group.IsPe
     (IsCyclic.mulAutMulEquiv (zpowers u)).toMonoidHom.comp
       (MulAut.conjNormal (H := zpowers u))
   have hker : ρ.ker = ⊤ := by
-    have h := Abelianization.commutator_subset_ker ρ
+    have h := Group.Abelianization.commutator_le_ker ρ
     rwa [Group.IsPerfect.commutator_eq_top, top_le_iff] at h
   have h1 : ρ k = 1 := MonoidHom.mem_ker.1 (hker ▸ Subgroup.mem_top _)
   have h2 : (MulAut.conjNormal (H := zpowers u) k) = 1 :=

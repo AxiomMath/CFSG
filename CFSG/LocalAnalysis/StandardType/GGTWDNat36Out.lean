@@ -509,7 +509,7 @@ private lemma l05nDB_foldl_pt (p N : ℕ) [Fact p.Prime] (gs : List GGDepANPair)
               (accV.getD e.1 [])]).getD accW.length [] =
               ggTWDRefVec p (gs.getD e.2 ([], [])) (accV.getD e.1 []) := by
             rw [hlen]; exact l05nDB_getD_concat accV _ []
-          rw [hvget, Module.End.mul_apply, hpt e.1 he1]
+          rw [hvget, mul_apply_eq_comp, hpt e.1 he1]
           exact (l05nDB_refVec_toZ (hgl e.2 he2).1 (hgl e.2 he2).2 hparentV).symm
       have hbnd' : ∀ s < l.length, (l.getD s (0, 0)).1 <
           (l05nDB_stepW p N gs accW e).length + s := by

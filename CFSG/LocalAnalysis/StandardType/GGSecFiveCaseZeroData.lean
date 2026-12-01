@@ -28,7 +28,7 @@ variable {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {𝒦 : Fins
 private theorem closure_range_simple_coe_eq_top {ι : Type} {M : CoxeterMatrix ι}
     {E : Type} [Group E] {A : Subgroup E} (e : M.Group ≃* ↥A) :
     Subgroup.closure (Set.range fun i => ((e (M.simple i) : ↥A) : E)) = A := by
-  have hgen := (M.toCoxeterSystem).subgroup_closure_range_simple
+  have hgen := (M.toCoxeterSystem).subgroupClosure_range_simple
   have himg : Subgroup.map e.toMonoidHom
       (Subgroup.closure (Set.range M.toCoxeterSystem.simple)) =
       Subgroup.closure (Set.range fun i => e (M.simple i)) := by

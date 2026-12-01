@@ -39,10 +39,10 @@ theorem centralizer_map_mulEquiv (e : G ≃* G') (t : G) :
   constructor
   · intro h
     apply e.injective
-    simp [h]
+    simpa using h.eq
   · intro h
     apply e.symm.injective
-    simp [h]
+    simpa using h.eq
 
 theorem isUniqueInvolution_map_mulEquiv (e : G ≃* G') {K : Subgroup G} {t : G}
     (h : IsUniqueInvolution K t) : IsUniqueInvolution (K.map e.toMonoidHom) (e t) where

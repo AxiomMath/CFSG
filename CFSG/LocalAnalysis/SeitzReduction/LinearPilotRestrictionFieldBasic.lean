@@ -77,7 +77,7 @@ theorem apply_eq_zero_of_level_two {B B' : Matrix (Fin n) (Fin n) K} (hBB' : B' 
       (B * (single i j 1 : Matrix (Fin n) (Fin n) K) * B') * B := by
     rw [Matrix.mul_assoc _ B', hBB', Matrix.mul_one]
   have h2 := congrFun (congrFun h1 a) j
-  rw [mul_single_apply_same, mul_one, mul_apply] at h2
+  rw [Matrix.mul_single_apply_same, mul_one, Matrix.mul_apply] at h2
   rw [h2]
   refine Finset.sum_eq_zero fun l _ => ?_
   rw [hB i j (by omega) a l (by rw [ha]; exact P.level_le_two l), zero_mul]
@@ -91,7 +91,7 @@ theorem apply_eq_zero_of_level_zero {B B' : Matrix (Fin n) (Fin n) K} (hBB' : B 
       B * (B' * (single j i 1 : Matrix (Fin n) (Fin n) K) * B) := by
     rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hBB', Matrix.one_mul]
   have h2 := congrFun (congrFun h1 j) a
-  rw [single_mul_apply_same, one_mul, mul_apply] at h2
+  rw [Matrix.single_mul_apply_same, one_mul, Matrix.mul_apply] at h2
   rw [h2]
   refine Finset.sum_eq_zero fun l _ => ?_
   rw [hB' j i (by omega) l a (by rw [ha]; exact Nat.zero_le _), mul_zero]

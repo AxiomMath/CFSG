@@ -521,7 +521,9 @@ theorem centMembers_ne_pair_of_tight (c : Sit16 Ω K K' W z u e g) (h : EndHyp �
     · rw [h1] at hxt
       exact hxt.eq hJ'u
   have htC : u * e ∈ Subgroup.centralizer ({u} : Set G) :=
-    Subgroup.mem_centralizer_singleton_iff.mpr (by rw [mul_assoc, hcomm_eu])
+    Subgroup.mem_centralizer_singleton_iff.mpr (by
+      show (u * e) * u = u * (u * e)
+      rw [mul_assoc, hcomm_eu])
   have htZ : u * e ∈ zStarOf (Subgroup.centralizer ({u} : Set G)) := by
     refine Subgroup.mem_map.mpr ⟨⟨u * e, htC⟩, ?_, rfl⟩
     rw [Subgroup.mem_comap, Subgroup.mem_center_iff]

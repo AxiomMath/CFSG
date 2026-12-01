@@ -165,7 +165,7 @@ private theorem toMulAut_eq_one_of_isPerfect_of_isCyclic {K Q : Type*} [Group K]
   let φ : K →* MulAut Q := MulDistribMulAction.toMulAut K Q
   have hker : (⊤ : Subgroup K) ≤ φ.ker := by
     rw [← hK.commutator_eq_top]
-    exact Abelianization.commutator_subset_ker φ
+    exact Group.Abelianization.commutator_le_ker φ
   ext a x
   exact congrArg (fun f : MulAut Q => f x)
     (MonoidHom.mem_ker.mp (hker (Subgroup.mem_top a)))

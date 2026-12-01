@@ -37,7 +37,7 @@ theorem faithful_unit_exponent_card_le {actor : Type u} {field : Type v}
       Nat.card_le_card_of_injective injection hinjection
     _ = (polynomial.rootSet field).ncard := Nat.card_coe_set_eq _
     _ ≤ polynomial.natDegree := polynomial.ncard_rootSet_le field
-    _ = exponent := Polynomial.natDegree_X_pow_sub_C
+    _ = exponent := Polynomial.natDegree_X_pow_sub_C (n := exponent) 1
 
 theorem projective_pointwise_pair_exponent_card_le {field : Type u} {space : Type v}
     [Field field] [AddCommGroup space] [Module field space] [FiniteDimensional field space]

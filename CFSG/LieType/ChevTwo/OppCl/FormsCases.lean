@@ -59,7 +59,7 @@ theorem caseG_raise (hp2 : p ≠ 2) (C : RaiseCtx Φ Sing TS ρ p Rh X m M W') (
   obtain ⟨w, hw, hρw⟩ := hG
   have hN : ∀ k, ∀ v ∈ X (min (k + 1) m), (ρ x - 1) v ∈ X (min k m) := by
     intro k v hv
-    simp only [LinearMap.sub_apply, Module.End.one_apply]
+    simp only [LinearMap.sub_apply, one_apply_eq_self]
     by_cases hk : k < m
     · rw [min_eq_left (by omega : k + 1 ≤ m)] at hv
       rw [min_eq_left hk.le]

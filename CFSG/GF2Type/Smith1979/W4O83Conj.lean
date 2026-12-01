@@ -220,11 +220,11 @@ theorem Omega83Pre.exists_apply_prL (C : Omega83Pre S) {u w : S.Qt}
       fun v hv => C.th_mem_plane hv, h.symm⟩
   · refine ⟨C.theta k ^ 2, pow_mem (C.theta_mem_Mbar k) 2, fun j hj v hv => ?_,
       fun v hv => ?_, ?_⟩
-    · simp only [pow_two, Subgroup.coe_mul, LinearEquiv.mul_apply]
+    · simp only [pow_two, Subgroup.coe_mul, mul_apply_eq_comp]
       rw [C.apply_theta_of_ne k j hj.symm v hv, C.apply_theta_of_ne k j hj.symm v hv]
-    · simp only [pow_two, Subgroup.coe_mul, LinearEquiv.mul_apply]
+    · simp only [pow_two, Subgroup.coe_mul, mul_apply_eq_comp]
       exact C.th_mem_plane (C.th_mem_plane hv)
-    · simp only [pow_two, Subgroup.coe_mul, LinearEquiv.mul_apply]
+    · simp only [pow_two, Subgroup.coe_mul, mul_apply_eq_comp]
       exact h.symm
 
 theorem Omega83Pre.exists_apply_eq (C : Omega83Pre S) {u w : S.Qt}
@@ -235,7 +235,7 @@ theorem Omega83Pre.exists_apply_eq (C : Omega83Pre S) {u w : S.Qt}
       ((y 0 * y 1 * y 2 * y 3 : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v =
         (y k : S.Qt ≃ₗ[ZMod 2] S.Qt) v := by
     intro k v hv
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply]
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp]
     fin_cases k
     · rw [hyfix 3 0 (by decide) v hv, hyfix 2 0 (by decide) v hv, hyfix 1 0 (by decide) v hv]
       rfl

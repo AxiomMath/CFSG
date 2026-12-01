@@ -19,8 +19,8 @@ theorem isCompl_ker_of_sq {V : Type*} [AddCommGroup V] [Module F V] (h2 : (2 : F
   constructor
   · rw [Submodule.disjoint_def]
     intro v hv hw
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply] at hw
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self] at hw
     rw [hv] at hw
     have : (2 : F) • v = 0 := by rw [two_smul]; exact hw
     exact (smul_eq_zero.1 this).resolve_left h2
@@ -30,9 +30,9 @@ theorem isCompl_ker_of_sq {V : Type*} [AddCommGroup V] [Module F V] (h2 : (2 : F
       rw [← smul_add, add_add_sub_cancel, ← two_smul F v, smul_smul, inv_mul_cancel₀ h2, one_smul]
     rw [hv]
     refine Submodule.add_mem_sup ?_ ?_
-    · rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, map_smul, map_add, hT,
+    · rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, map_smul, map_add, hT,
         add_comm (T v), sub_self]
-    · rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, map_smul, map_sub, hT,
+    · rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, map_smul, map_sub, hT,
         ← smul_add, sub_add_sub_cancel', sub_self, smul_zero]
 
 theorem exists_frame_t2_L4 (h2 : (2 : F) ≠ 0) {X : Matrix (Fin 4) (Fin 4) F} (hXX : X * X = 1)
@@ -49,10 +49,10 @@ theorem exists_frame_t2_L4 (h2 : (2 : F) ≠ 0) {X : Matrix (Fin 4) (Fin 4) F} (
   obtain ⟨Vm, hVm⟩ : ∃ V : Submodule F (Fin 4 → F), V = LinearMap.ker (T + 1) := ⟨_, rfl⟩
   rw [← hVp, ← hVm] at hc
   have hTp : ∀ v ∈ Vp, T v = (1 : F) • v := fun v hv => by
-    rw [hVp, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+    rw [hVp, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
     rw [one_smul, hv]
   have hTm : ∀ v ∈ Vm, T v = (-1 : F) • v := fun v hv => by
-    rw [hVm, LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply,
+    rw [hVm, LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self,
       add_eq_zero_iff_eq_neg] at hv
     rw [neg_one_smul, hv]
   have hdetT := det_eq_of_isCompl_smul hc hTp hTm

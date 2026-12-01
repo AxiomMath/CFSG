@@ -95,7 +95,7 @@ theorem oTwoUpper_centralizer_map (hφs : Function.Surjective φ)
     rintro g ⟨hgC, hodd⟩
     refine mem_oTwoUpper_of_odd ?_ (hodd.of_dvd_nat (orderOf_map_dvd φ g))
     rw [Subgroup.mem_centralizer_singleton_iff] at hgC ⊢
-    rw [← map_mul, hgC, map_mul]
+    exact hgC.map φ
 
 theorem pCoreOf_map_eq [Finite Y] [Finite Q] (hker2 : IsPGroup 2 φ.ker) (B : Subgroup Y) :
     pCoreOf 2 (B.map φ) = (pCoreOf 2 B).map φ := by

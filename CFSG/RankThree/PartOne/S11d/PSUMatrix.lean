@@ -292,9 +292,9 @@ theorem two_le_finrank_fix [Finite K] (hodd : Odd p) {A Y : GL (Fin n) K} (hAp :
     intro v hv
     rw [LinearMap.mem_ker] at hv ⊢
     have := congrArg (fun f : Module.End K (Fin n → K) => f v) hcommY
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     have hv' : linOf A v = v := sub_eq_zero.mp hv
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, ← this, hv']
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, ← this, hv']
   have hV1 : ∀ v ∈ LinearMap.ker (linOf A - 1), linOf Y v = v := by
     obtain ⟨v₀, hv₀⟩ := finrank_le_one_iff.mp (Nat.lt_succ_iff.mp hlt)
     obtain ⟨c₀, hc₀⟩ := hv₀ ⟨linOf Y (v₀ : Fin n → K), hV _ v₀.2⟩
@@ -308,7 +308,7 @@ theorem two_le_finrank_fix [Finite K] (hodd : Odd p) {A Y : GL (Fin n) K} (hAp :
     · have h1 : linOf Y (linOf Y (v₀ : Fin n → K)) = (v₀ : Fin n → K) := by
         have := congrArg (fun f : Module.End K (Fin n → K) => f (v₀ : Fin n → K))
           (show linOf Y * linOf Y = 1 by rw [← linOf_mul, ← sq, hY2, linOf_one])
-        simpa [Module.End.mul_apply] using this
+        simpa [mul_apply_eq_comp] using this
       rw [hc₀', map_smul, hc₀'] at h1
       have h2 : (c₀ * c₀ - 1) • (v₀ : Fin n → K) = 0 := by
         rw [sub_smul, mul_smul, one_smul, h1, sub_self]

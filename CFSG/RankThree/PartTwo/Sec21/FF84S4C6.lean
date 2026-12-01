@@ -157,7 +157,7 @@ theorem ext6_surj {h : P8} (h6 : h 6 = 6) (h7 : h 7 = 7) : ∃ σ : Perm (Fin 6)
     have e2 : (fin6e.symm.permCongr sp) (fin6e.symm ⟨x, hx⟩) = fin6e.symm (sp ⟨x, hx⟩) := by
       simp [Equiv.permCongr_apply]
     rw [e1, e2, Equiv.apply_symm_apply]
-    try rfl
+    rfl
   · have hx' : x = 6 ∨ x = 7 := by
       have : x.val = 6 ∨ x.val = 7 := by have := x.isLt; omega
       rcases this with e | e

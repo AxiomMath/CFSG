@@ -20,13 +20,13 @@ open CFSG.LocalAnalysis.RankThreeUC.S15.K89SProof
 
 variable {X : Type} [Group X] [Finite X]
 
-private theorem le_of_not_dvd_index [Fact (Nat.Prime 3)] {K : Subgroup X} [K.Normal]
+private theorem le_of_not_dvd_index {K : Subgroup X} [K.Normal]
     (P : Sylow 3 X) (h : ¬ 3 ∣ K.index) : (P : Subgroup X) ≤ K := by
   rw [Subgroup.index_eq_card] at h
   exact CFSG.RankThree.PartOne.CTP.le_of_isPGroup_of_not_dvd_card_quotient
     P.isPGroup h
 
-private theorem eq_one_of_le_of_elemAbelian [Fact (Nat.Prime 3)] {K : Subgroup X} [K.Normal]
+private theorem eq_one_of_le_of_elemAbelian {K : Subgroup X} [K.Normal]
     [IsSimpleGroup ↥K] (hKnab : ∃ a b : ↥K, a * b ≠ b * a) (P : Sylow 3 X)
     (hPK : (P : Subgroup X) ≤ K) (hEA : CFSG.Open.IsElemAbelian 3 (P ⊓ K)) {x : X}
     (hxP : x ∈ (P : Subgroup X))

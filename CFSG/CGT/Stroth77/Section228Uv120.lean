@@ -382,7 +382,7 @@ theorem t120_u_fixes_ab_half {m : ℕ} {i F G : ℤ} (hd : Type120.Data m i F G)
     rw [show Type120.uM F = uMat ![-1, 0, 0] (-4 * F) from rfl, uMat_mulVec]
     funext j
     fin_cases j <;> simp
-    all_goals ring
+    ring
   rw [hvec, Torus.ofInt_eq_ofInt_iff]
   intro j
   fin_cases j

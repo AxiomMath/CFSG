@@ -209,7 +209,8 @@ theorem d_mem_ng : (c.d : G) ∈ c.Ng := by
 
 theorem mem_cg_iff {g : G} : g ∈ c.Cg ↔ g * c.s * g⁻¹ = c.s := by
   unfold Cg
-  rw [Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+  exact mul_inv_eq_iff_eq_mul.symm
 
 theorem mem_ng_of_mem_cg {g : G} (hg : g ∈ c.Cg) : g ∈ c.Ng := c.cg_le_ng hg
 
@@ -589,8 +590,8 @@ theorem centralizer_piK_of_sq {w : ↥c.Ng} (hw : w ^ 2 = 1) :
     calc m.1 * w = (w * m.1 * w⁻¹) * w := by rw [h3]
       _ = w * m.1 := by group
   · rintro ⟨m, hm, rfl⟩
-    have := Subgroup.mem_centralizer_singleton_iff.mp hm
-    rw [← map_mul, ← map_mul, this]
+    have hmm := Subgroup.mem_centralizer_singleton_iff.mp hm
+    exact hmm.map c.piK
 
 theorem centralizer_uK :
     centralizer ({c.uK} : Set c.Kq) = (centralizer ({c.zN} : Set ↥c.Ng)).map c.piK :=

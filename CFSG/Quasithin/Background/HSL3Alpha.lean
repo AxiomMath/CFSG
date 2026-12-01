@@ -33,7 +33,7 @@ theorem card_eq_two_pow_sub_rkIdx {V : Type*} [Group V] [Finite V] {m : ℕ}
     exact Nat.eq_of_mul_eq_mul_left (by positivity) h1
   have h4 : rkIdx U = m - j := by
     unfold rkIdx
-    rw [h2, padicValNat.prime_pow]
+    rw [h2, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rw [hUj, h4]
   congr 1
   omega

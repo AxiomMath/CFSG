@@ -29,14 +29,14 @@ theorem torus_identityComponent_fixedCoordinate_three
         (H := fixedCoordinate T σ))
   have hq : Function.Surjective (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom q) := by
     rw [show TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom q =
-      (TauCeti.CommHopfAlgCat.mkQuotient T.obj (fixedHopfIdeal T σ)).hom from rfl]
-    exact TauCeti.CommHopfAlgCat.mkQuotient_surjective T.obj (fixedHopfIdeal T σ)
+      (CommHopfAlgCat.mkQuotient T.obj (fixedHopfIdeal T σ)).hom from rfl]
+    exact CommHopfAlgCat.mkQuotient_surjective T.obj (fixedHopfIdeal T σ)
   have hr : Function.Surjective (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom r) := by
     rw [show TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom r =
-      (TauCeti.CommHopfAlgCat.mkQuotient (fixedCoordinate T σ).obj
+      (CommHopfAlgCat.mkQuotient (fixedCoordinate T σ).obj
         (TauCeti.HopfAlgebra.identityComponentHopfIdeal (k := k)
           (H := fixedCoordinate T σ))).hom from rfl]
-    exact TauCeti.CommHopfAlgCat.mkQuotient_surjective _ _
+    exact CommHopfAlgCat.mkQuotient_surjective _ _
   have hqr : Function.Surjective
       (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom (q ≫ r)) := by
     rw [TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom_comp]

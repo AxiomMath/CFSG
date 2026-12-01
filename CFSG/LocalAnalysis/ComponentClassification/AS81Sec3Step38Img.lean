@@ -241,7 +241,7 @@ theorem ρx_sq_W₀ : ∃ a ∈ Q₀, (H.ρG ⟨x, H.x_mem_N⟩ ^ 2) (H.xsub.cl 
   apply hne
   have e : H.ρG ⟨x, H.x_mem_N⟩ = H.ρG ⟨x, H.x_mem_N⟩ ^ 2 * H.ρG ⟨x, H.x_mem_N⟩ ^ 2 := by
     rw [← pow_add, show 2 + 2 = 3 + 1 by rfl, pow_succ, H.ρx_pow_three, one_mul]
-  rw [e, LinearEquiv.mul_apply, h a ha, h a ha]
+  rw [e, mul_apply_eq_comp, h a ha, h a ha]
 
 theorem orderOf_ρx : orderOf (H.ρG ⟨x, H.x_mem_N⟩) = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -526,7 +526,7 @@ theorem ρB₀_le_omega : H.ρB₀ ≤ omegaGroup H.xsub.q H.xsub.q_nondegenerat
     (dicksonHom H.xsub.q H.xsub.q_nondegenerate).comp
       (H.xsub.ρ.comp (Subgroup.inclusion H.B₀_le_N))
   have hk : b ∈ f.ker := by
-    have h1 := Abelianization.commutator_subset_ker f
+    have h1 := Group.Abelianization.commutator_le_ker f
     rw [H.B₀_perf] at h1
     exact h1 (mem_top b)
   have hk' : H.xsub.ρ (Subgroup.inclusion H.B₀_le_N b) ∈

@@ -22,7 +22,9 @@ theorem involutionProductLaw_of_conj
   have hcent : ∀ y, y ∈ Subgroup.centralizer {z} → ψ y ∈ Subgroup.centralizer {x} := by
     intro y hy
     rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    rw [← hψz, ← map_mul, ← map_mul, hy]
+    rw [← hψz]
+    show ψ y * ψ z = ψ z * ψ y
+    rw [← map_mul, ← map_mul, hy.eq]
   obtain ⟨h1, h2⟩ := hlawx (ψ u) (ψ v) (by rw [MulEquiv.orderOf_eq]; exact hu)
     (by rw [MulEquiv.orderOf_eq]; exact hv) (hcent u huz) (hcent v hvz)
     (fun h => huv (ψ.injective h)) (fun h => hu' (ψ.injective (h.trans hψz.symm)))
@@ -47,12 +49,16 @@ theorem ncard_involutions_centralizer_of_conj
     · rintro ⟨y', ⟨hy'c, hy'o⟩, rfl⟩
       refine ⟨?_, by rw [MulEquiv.orderOf_eq]; exact hy'o⟩
       rw [Subgroup.mem_centralizer_singleton_iff] at hy'c ⊢
-      rw [← hφx, ← map_mul, ← map_mul, hy'c]
+      rw [← hφx]
+      show φ y' * φ x = φ x * φ y'
+      rw [← map_mul, ← map_mul, hy'c.eq]
     · rintro ⟨hyc, hyo⟩
       refine ⟨φ.symm y, ⟨?_, by rw [MulEquiv.orderOf_eq]; exact hyo⟩, φ.apply_symm_apply y⟩
       rw [Subgroup.mem_centralizer_singleton_iff] at hyc ⊢
       have hxz : x = φ.symm z := by rw [← hφx, MulEquiv.symm_apply_apply]
-      rw [hxz, ← map_mul, ← map_mul, hyc]
+      rw [hxz]
+      show φ.symm y * φ.symm z = φ.symm z * φ.symm y
+      rw [← map_mul, ← map_mul, hyc.eq]
   rw [← himage, Set.ncard_image_of_injective _ φ.injective, h7]
 
 theorem local_product_law [Finite K] {s t w : K} (hst : s * t = t * s) (hs : orderOf s = 4)
@@ -189,7 +195,7 @@ theorem local_product_law [Finite K] {s t w : K} (hst : s * t = t * s) (hs : ord
     rw [mul_left_inj, hzpow]
   set T := {g : K | g ∈ Subgroup.centralizer {x} ∧ orderOf g = 2} with hT
   have hmemT : ∀ g, g ∈ T ↔ g * x = x * g ∧ orderOf g = 2 := fun g => by
-    simp only [hT, Set.mem_ofPred_eq, Subgroup.mem_centralizer_singleton_iff]
+    rw [hT, Set.mem_ofPred_eq, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   set E : Finset K := ({x, s ^ 2, t ^ 2} : Finset K) ∪
     (Finset.range 4).image (fun j : ℕ => d j) with hE
   have hEsub : (E : Set K) ⊆ T := by

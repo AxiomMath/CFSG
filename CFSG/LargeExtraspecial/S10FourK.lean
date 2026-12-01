@@ -32,7 +32,7 @@ theorem beta_conj_sub (X : Hyp10 S g t) (m : S.M) (u : Vt S g t) (w : S.Qt)
         (((S.ρ m * t * (S.ρ m)⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w - w) := by
     rw [map_sub]
     congr 1
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply]
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp]
     rw [inv_apply_apply_O]
   rw [beta_apply X.H X.C X.ht X.ht1 X.hVQ _ _ hy,
     ← TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup (S.ρ m).2, apply_inv_apply_O]

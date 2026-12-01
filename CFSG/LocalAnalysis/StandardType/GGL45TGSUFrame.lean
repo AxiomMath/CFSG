@@ -95,8 +95,8 @@ theorem exists_unitary_frame [Finite K] (h : UnitaryFieldData 2 n K) {p : ℕ} (
     have hP := Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero
       (Polynomial.X ^ Q - Polynomial.X : Polynomial K) (f := id) Function.injective_id
       (fun a => by simp [hroot a])
-      (by rw [FiniteField.X_pow_card_sub_X_natDegree_eq K hQ1]; exact hlt)
-    have hdeg := FiniteField.X_pow_card_sub_X_natDegree_eq K hQ1
+      (by rw [Polynomial.natDegree_X_pow_sub_X (R := K) hQ1]; exact hlt)
+    have hdeg := Polynomial.natDegree_X_pow_sub_X (R := K) hQ1
     rw [hP, Polynomial.natDegree_zero] at hdeg
     omega
   have hord : orderOf τ = p := orderOf_eq_prime hτp hτ1

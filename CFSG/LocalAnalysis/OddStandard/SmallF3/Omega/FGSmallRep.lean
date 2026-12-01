@@ -43,7 +43,7 @@ theorem fg_pointwise_of_card {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
         simp [LinearEquiv.ofSubmodules_apply]
       map_mul' := fun g h => by
         ext x
-        simp [LinearEquiv.ofSubmodules_apply, LinearEquiv.mul_apply] }
+        simp [LinearEquiv.ofSubmodules_apply] }
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal φ.ker with hker | hker
   · exfalso
     have hf : Function.Injective φ := (MonoidHom.ker_eq_bot_iff φ).mp hker

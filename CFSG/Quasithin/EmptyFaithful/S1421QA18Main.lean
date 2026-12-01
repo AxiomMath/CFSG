@@ -95,8 +95,8 @@ theorem le_K1_of_order (st : Setting1427 T M H K1) (hS : S1421.sOf T K1 = T)
     have h1 := IsSylowTwoOf.card_eq st.notation_.sylow
     rw [h1, twoPart, hK1card, Nat.factorization_def _ Nat.prime_two,
       show (258048 : ℕ) = 2 ^ 12 * 63 by norm_num,
-      padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd (by norm_num)]
+      Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd (by norm_num)]
   have heq : T ⊓ K1 = T := Subgroup.eq_of_le_of_card_ge inf_le_left (by
     rw [hn, hsyl]; exact Nat.pow_le_pow_right (by norm_num) hn12)
   exact inf_eq_left.mp heq

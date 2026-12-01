@@ -33,10 +33,10 @@ theorem t6orth_dsub_anti (H : Subgroup G) : Antitone (t6orth_dsub H) :=
   antitone_nat_of_succ_le (t6orth_dsub_succ_le H)
 
 theorem t6orth_map_subtype_derivedSeries (H : Subgroup G) (n : ℕ) :
-    (derivedSeries ↥H n).map H.subtype = t6orth_dsub H n := by
+    (Subgroup.derivedSeries ↥H n).map H.subtype = t6orth_dsub H n := by
   induction n with
-  | zero => rw [derivedSeries_zero, t6orth_dsub, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  | succ n ih => rw [derivedSeries_succ, t6orth_dsub, Subgroup.map_commutator, ih]
+  | zero => rw [Subgroup.derivedSeries_zero, t6orth_dsub, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+  | succ n ih => rw [Subgroup.derivedSeries_succ, t6orth_dsub, Subgroup.map_commutator, ih]
 
 theorem t6orth_dsub_iSup {ι : Type} (F : ι → Subgroup G)
     (hc : ∀ i j, i ≠ j → ∀ x ∈ F i, ∀ y ∈ F j, Commute x y) (n : ℕ) :
@@ -58,7 +58,7 @@ theorem t6orth_dsub_eq_bot_of_solvable {H : Subgroup G} (hH : Group.IsSolvable �
 theorem t6orth_derived_le_join {ι : Type} [Finite ι] (F : ι → Subgroup G)
     (hc : ∀ i j, i ≠ j → ∀ x ∈ F i, ∀ y ∈ F j, Commute x y) (P : ι → Subgroup G)
     (htame : ∀ i, Group.IsSolvable ↥(F i) ∨ ⁅F i, F i⁆ ≤ P i) :
-    ∃ k : ℕ, ∀ g ∈ derivedSeries ↥(⨆ i, F i) k, (g : G) ∈ ⨆ i, P i := by
+    ∃ k : ℕ, ∀ g ∈ Subgroup.derivedSeries ↥(⨆ i, F i) k, (g : G) ∈ ⨆ i, P i := by
   classical
   have hd : ∀ i, ∃ d : ℕ, t6orth_dsub (F i) d ≤ P i := by
     intro i
@@ -137,7 +137,7 @@ theorem t6orth_blocks_data {G : Type} [Group G] [Finite G] (Ω : Subgroup G) (q 
       (∀ i, N i ≤ Subgroup.centralizer ({a} : Set ↥Ω)) ∧
       (∀ i, ((N i).subgroupOf (Subgroup.centralizer ({a} : Set ↥Ω))).IsSubnormal) ∧
       (∀ i, CFSG.IsQuasisimple (N i)) ∧
-      (∃ k : ℕ, ∀ g ∈ derivedSeries ↥(Subgroup.centralizer ({a} : Set ↥Ω)) k,
+      (∃ k : ℕ, ∀ g ∈ Subgroup.derivedSeries ↥(Subgroup.centralizer ({a} : Set ↥Ω)) k,
         (g : ↥Ω) ∈ ⨆ i, N i) ∧
       (∀ i, IsTypeL2 q (N i) → ∀ b ∈ Subgroup.centralizer ({a} : Set ↥Ω), b ^ 3 = 1 →
         ∃ s ∈ N i, ∀ m ∈ N i, b * m * b⁻¹ = s * m * s⁻¹) := by
@@ -190,8 +190,8 @@ theorem t6orth_blocks_data {G : Type} [Group G] [Finite G] (Ω : Subgroup G) (q 
       { toFun := fun x => ⟨((x : ↥Ω) : G), (hjoin x).1 x.2⟩
         map_one' := rfl
         map_mul' := fun _ _ => rfl }
-    have hmapd : ιM g ∈ derivedSeries ↥(⨆ i, F i) k :=
-      map_derivedSeries_le_derivedSeries ιM k ⟨g, hg, rfl⟩
+    have hmapd : ιM g ∈ Subgroup.derivedSeries ↥(⨆ i, F i) k :=
+      Subgroup.map_derivedSeries_le_derivedSeries ιM k ⟨g, hg, rfl⟩
     have h1 : (((g : ↥C) : ↥Ω) : G) ∈ ⨆ k : κ, L' k := hle (hk _ hmapd)
     have h3 : ((g : ↥C) : ↥Ω) ∈ (⨆ k : κ, L' k).subgroupOf Ω := h1
     rw [subgroupOf_iSup_eq L' hLΩ] at h3

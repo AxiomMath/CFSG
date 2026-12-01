@@ -396,7 +396,7 @@ theorem genStmt_of_mulEquiv {X Y : Type} [Group X] [Group Y] [Finite X] (e : X �
     obtain ⟨a₀, ha₀, rfl⟩ := Subgroup.mem_map.mp ha
     have hy' : e.symm y ∈ Subgroup.centralizer ({a₀} : Set X) := by
       rw [Subgroup.mem_centralizer_singleton_iff]
-      have := Subgroup.mem_centralizer_singleton_iff.mp hy
+      have := (Subgroup.mem_centralizer_singleton_iff.mp hy).eq
       apply e.injective
       simpa using this
     have ha01 : a₀ ≠ 1 := fun h1 => ha1 (by simp [h1])

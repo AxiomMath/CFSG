@@ -42,7 +42,7 @@ theorem eMR_add (a0 a1 a2 b0 b1 b2 : R) :
   simp only [eMR, eichR, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_three,
     Finset.univ_unique, Finset.sum_singleton, Matrix.of_apply]
   rcases i with (i | i | i) <;> rcases j with (j | j | j) <;>
-    (try fin_cases i) <;> (try fin_cases j) <;>
+    fin_cases i <;> fin_cases j <;>
     simp [vecR, qfR, gvR] <;> ring
 
 end Generic

@@ -154,7 +154,7 @@ theorem conj_ne_pow_of_mem_rootPair {L : Type} [Field L] [IsAlgClosed L] [CharP 
   have hmk : ∀ v, m ((rootDiag a) v) = ((rootDiag a) ^ k) (m v) := by
     intro v
     have h1 := congrArg (fun g : ModGL .E6 L => (g : Module.End L (RootModule .E6 L)) v) hcomm
-    simp only [Units.val_mul, Units.val_pow_eq_pow_val, Module.End.mul_apply] at h1
+    simp only [Units.val_mul, Units.val_pow_eq_pow_val, mul_apply_eq_comp] at h1
     exact h1
   have hμk := finrank_ker_sub_smul_le_of_conj_pow (rootDiag a) m k hmk (μ : L)
   have hβ' : β ∈ rootFinset .E6 := mem_rootFinset.2 hβ

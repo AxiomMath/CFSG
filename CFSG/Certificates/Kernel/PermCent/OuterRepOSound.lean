@@ -55,11 +55,11 @@ theorem sylSqO_of_pass {LA LS gs : List (CV n)} {inP : CV n → Bool}
     rw [closure_le]
     intro σ hσ
     obtain ⟨g, hg, rfl⟩ := List.mem_map.1 hσ
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff, ev_sq, ev_comm_iff]
+    rw [SetLike.mem_coe, mem_centralizer_singleton_iff, commute_iff_eq, ev_sq, ev_comm_iff]
     exact (hq g hg).symm
   intro q hq'
   have := hcl (hgen hq')
-  rwa [mem_centralizer_singleton_iff] at this
+  rwa [mem_centralizer_singleton_iff, commute_iff_eq] at this
 
 theorem conj4K_of_check {LS refs ks : List (CV n)} (hLS' : ∀ x ∈ S, ∃ y ∈ LS, ev y = x)
     (hLS : ∀ y ∈ LS, ev y ∈ S) (hrefs : ∀ c ∈ refs, ev c ∈ P) (hks : ∀ k ∈ ks, ev k ∈ P)

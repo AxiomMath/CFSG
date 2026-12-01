@@ -101,7 +101,7 @@ theorem eq_one_of_mem_sprad_of_mem_spScalars {W : Submodule K (Fin r ⊕ Fin r �
     · exact absurd h hw0
   apply natRep_injective (StatedSp r K)
   refine LinearMap.ext fun u => ?_
-  rw [hmul, hc1, one_smul, map_one, Module.End.one_apply]
+  rw [hmul, hc1, one_smul, map_one, one_apply_eq_self]
 
 theorem map_le_normalizer_map {G G' : Type*} [Group G] [Group G'] (π : G →* G')
     {Q R : Subgroup G} (hQ : Q ≤ Subgroup.normalizer (R : Set G)) :
@@ -193,7 +193,7 @@ theorem two_dvd_card_statedProj [Finite K] [CharP K 2] {e : Fin r ⊕ Fin r → 
       (by rw [← SymplecticHigher.ker_proj]; exact hproj)
     obtain ⟨v, hv⟩ := exists_β_eq_one (F := spForm r K) he
     have h1 := ht v
-    rw [ht1, map_one, Module.End.one_apply, hv, one_smul] at h1
+    rw [ht1, map_one, one_apply_eq_self, hv, one_smul] at h1
     exact he (by simpa using h1)
   rcases hR.card_eq_or_dvd with h | h
   · exact absurd (Subgroup.eq_bot_of_card_eq _ h) hne

@@ -36,7 +36,8 @@ theorem exists_hom_solvable_ker {n k : ℕ} {t σ : Perm (Fin n)} (ht : t * t = 
       Fintype.card Ξ * 2 = k ∧ Group.IsSolvable Θ.ker := by
   classical
   obtain ⟨r, hr⟩ := hk2
-  have hσt : σ ∈ centralizer {t} := mem_centralizer_singleton_iff.2 (by rw [← hσ, mul_assoc])
+  have hσt : σ ∈ centralizer {t} :=
+    mem_centralizer_singleton_iff.2 (by rw [← hσ]; exact (Commute.refl σ).mul_right (Commute.refl σ))
   set π : Perm ↥t.cycleFactorsFinset := toPermHom t ⟨σ, hσt⟩ with hπ
   have hππ : π * π = 1 := by
     rw [hπ, ← map_mul]

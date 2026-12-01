@@ -80,12 +80,12 @@ theorem le_centralizer_of_perfect_of_card_le_four [Finite G] {X Z : Subgroup G}
   set H := X'.map ρ with hHdef
   have hH : ⁅H, H⁆ = H := by rw [hHdef, ← Subgroup.map_commutator, hX']
   obtain ⟨n, hn⟩ := (Equiv.Perm.isSolvable (α := Z) hZ).solvable
-  have hle : ∀ k, H ≤ derivedSeries (Equiv.Perm Z) k := by
+  have hle : ∀ k, H ≤ Subgroup.derivedSeries (Equiv.Perm Z) k := by
     intro k
     induction k with
     | zero => exact le_top
     | succ k ih =>
-      rw [derivedSeries_succ, ← hH]
+      rw [Subgroup.derivedSeries_succ, ← hH]
       exact Subgroup.commutator_mono ih ih
   have hbot : H = ⊥ := eq_bot_iff.2 (hn ▸ hle n)
   intro x hx

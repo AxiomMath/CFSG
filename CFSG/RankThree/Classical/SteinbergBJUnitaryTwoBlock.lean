@@ -165,8 +165,8 @@ theorem mem_center_sesqSpecialUnitaryGroup_iff [FiniteDimensional K V]
             ((a : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) = 1
           rw [hac]
           ext x
-          simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.id_apply, smul_smul,
-            Module.End.one_apply]
+          simp only [mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.id_apply, smul_smul,
+            one_apply_eq_self]
           rw [← sq, hc, one_smul]
         rw [inv_eq_of_mul_eq_one_right haa]
         exact hac }

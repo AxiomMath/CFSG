@@ -68,7 +68,7 @@ theorem u4_split_false (hp : p ≠ 2)
   have hmemC : ∀ x : StatedProj (StatedSU 4 (p ^ f) K), ιU h x ∈ C ↔
       x * QuotientGroup.mk T' = QuotientGroup.mk T' * x := by
     intro x
-    rw [hC, mem_centralizer_singleton_iff, ← hιt, ← map_mul, ← map_mul]
+    rw [hC, mem_centralizer_singleton_iff, commute_iff_eq, ← hιt, ← map_mul, ← map_mul]
     exact (ιU_injective h).eq_iff
   have hXC : X'.map (ιU h) ≤ C := by
     rintro _ ⟨x, hx, rfl⟩
@@ -138,7 +138,7 @@ theorem u4_split_false (hp : p ≠ 2)
   obtain ⟨a, haA, ha0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hA0
   have hTa := hfix T hTQ a haA
   have h1 := LinearMap.congr_fun hTT a
-  rw [Module.End.mul_apply, hTa, hTa, LinearMap.neg_apply, Module.End.one_apply] at h1
+  rw [mul_apply_eq_comp, hTa, hTa, LinearMap.neg_apply, one_apply_eq_self] at h1
   apply ha0
   have h3 : (2 : K) • a = 0 := by
     rw [two_smul]

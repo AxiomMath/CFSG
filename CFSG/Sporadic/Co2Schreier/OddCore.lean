@@ -162,8 +162,8 @@ theorem CTUC_Co2_all_involution_centralizers_odd_core_free
 @[expose] def centralizerMap {G H : Type*} [Group G] [Group H] (e : G ≃* H) (x : G) :
     Subgroup.centralizer ({x} : Set G) ≃* Subgroup.centralizer ({e x} : Set H) where
   toFun g := ⟨e g, by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.1 g.2]⟩
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.1 g.2).map e⟩
   invFun g := ⟨e.symm g, by
     rw [Subgroup.mem_centralizer_singleton_iff]
     apply e.injective

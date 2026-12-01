@@ -77,7 +77,7 @@ theorem perfectInLayer_of_isSimpleGroup_commutator (β : MulAut S)
     exact perfectInLayer_of_normal_quasisimple hJC hJq hsol
   · push Not at hnc
     refine perfectInLayer_of_isSolvable_fixSubgroup β ⟨2, ?_⟩
-    rw [derivedSeries_succ, derivedSeries_one, Subgroup.commutator_eq_bot_iff_le_centralizer]
+    rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_one, Subgroup.commutator_eq_bot_iff_le_centralizer]
     intro x hx
     rw [Subgroup.mem_centralizer_iff]
     intro y hy

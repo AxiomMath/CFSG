@@ -92,7 +92,7 @@ theorem le_of_aSet_two {n : ℕ} (hK : Nat.card K = 2 ^ n) (hf : KGNat.IsCoord L
     unfold E3.mQuot
     by_cases hall : ∀ a ∈ A, IsSemiF f (RingHom.id K) a
     · rw [Subgroup.relIndex_eq_one.mpr fun a ha => (hmem₀ a).mpr ⟨ha, hall a ha⟩,
-        padicValNat_one_right]
+        Nat.padicValNat_def, multiplicity_one_right]
       norm_num
     · push Not at hall
       obtain ⟨a₁, ha₁, hna₁⟩ := hall
@@ -108,7 +108,7 @@ theorem le_of_aSet_two {n : ℕ} (hK : Nat.card K = 2 ^ n) (hf : KGNat.IsCoord L
           rwa [e, RingHom.id_comp] at h3
         · exact Or.inl ⟨⟨A.mul_mem b.2 ha₁, isSemiF_id_mul hK hf hx₀ (hsemi _ b.2).choose_spec
             (hsemi _ ha₁).choose_spec (ha2 _ b.2) (ha2 _ ha₁) hb hna₁⟩, fun h => hb h.2⟩
-      rw [h2, padicValNat_self]
+      rw [h2, Nat.padicValNat_def, Nat.Prime.multiplicity_self]
       norm_num
   have hfix0 := hAfix A₀ (fun a ha => ((hmem₀ a).mp ha).1) hidx
   have hA₀H : A₀ ≤ H := fun a ha => hlin a ((hmem₀ a).mp ha).1 ((hmem₀ a).mp ha).2

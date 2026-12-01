@@ -133,7 +133,7 @@ theorem ggResMultiNodeRestThreeCensusInput_of_settled (h : GGResMultiNodeRestThr
 section RelativeF4ActualSide
 
 
-theorem ggRelativeF4_actual_side_card_and_rank [Fact (Nat.Prime 3)]
+theorem ggRelativeF4_actual_side_card_and_rank
     {G : Type} [Group G] [Finite G]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K X : Subgroup G}
     {S : ℕ → LargeEvenLabel → Prop}
@@ -216,7 +216,6 @@ section Settled
 theorem GGResHyp.not_lineJDatum_A3_of_e6_K
     {G : Type} [Group G] [Finite G]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
-    [Fact (Nat.Prime 3)]
     (hH : GGResHyp 3 B Bs x L D J y K)
     (hLine : GGResLineJDatum 3 Bs J .A3)
     (hK : GGInnerDiagOnLabel
@@ -338,7 +337,6 @@ theorem GGResHyp.not_lineJDatum_A3_of_e6_K
 theorem GGResHyp.not_exactThree_of_splitE6_K
     {G : Type} [Group G] [Finite G]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
-    [Fact (Nat.Prime 3)]
     (hH : GGResHyp 3 B Bs x L D J y K)
     (hK : GGInnerDiagOnLabel
       (fun _ lab => lab.tag = .E6 ∧ 3 ∣ 2 ^ lab.n - 1) 3 Bs K)
@@ -357,7 +355,6 @@ theorem GGResHyp.not_exactThree_of_splitE6_K
 theorem GGResHyp.not_exactThree_of_twE6_qplus_K
     {G : Type} [Group G] [Finite G]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
-    [Fact (Nat.Prime 3)]
     (hH : GGResHyp 3 B Bs x L D J y K)
     (hK : GGInnerDiagOnLabel
       (fun _ lab => lab.tag = .twE6 ∧ 3 ∣ 2 ^ lab.n + 1) 3 Bs K)
@@ -398,7 +395,7 @@ private abbrev ggRelativeF4KFacts : LargeEvenRawCont :=
     Subgroup.center R = ⊥ ∧ GGCenterPrime 3 R ∧ GGOutdiagPrime 3 R I ∧
       KGA.GGF4AutOrderAt 3 R ∧ GGTorusLift 3 4 R ∧ GGTorusReflGenW 3 4 R I
 
-theorem GGResHyp.false_of_automizer_J_eq_zpowers_of_twoLocalRank [Fact (Nat.Prime 3)]
+theorem GGResHyp.false_of_automizer_J_eq_zpowers_of_twoLocalRank
     {G : Type} [Group G] [Finite G]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
     (hH : GGResHyp 3 B Bs x L D J y K) (hm : 5 ≤ LargeEvenTwoLocalRank 3 G)
@@ -434,7 +431,7 @@ theorem GGResHyp.false_of_automizer_J_eq_zpowers_of_twoLocalRank [Fact (Nat.Prim
     hH.isCyclic_of_le_J_of_oneRefl hτ hAJ hSmapP hSmapJ
   exact hSJnc ((Subgroup.equivMapOfInjective SJ J.subtype J.subtype_injective).isCyclic.mpr hcyc)
 
-private theorem ggRelativeF4_exactThree_side_false [Fact (Nat.Prime 3)]
+private theorem ggRelativeF4_exactThree_side_false
     {G : Type} [Group G] [Finite G]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K X Y : Subgroup G}
     {S : ℕ → LargeEvenLabel → Prop}
@@ -481,7 +478,7 @@ private theorem ggRelativeF4_exactThree_side_false [Fact (Nat.Prime 3)]
   · exact (hAJne hbot).elim
   exact hH.false_of_automizer_J_eq_zpowers_of_twoLocalRank hm hτ hAJ
 
-theorem GGResHyp.not_exactThree_of_twE6_qminus_K [Fact (Nat.Prime 3)]
+theorem GGResHyp.not_exactThree_of_twE6_qminus_K
     {G : Type} [Group G] [Finite G]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
     (hH : GGResHyp 3 B Bs x L D J y K)
@@ -491,7 +488,7 @@ theorem GGResHyp.not_exactThree_of_twE6_qminus_K [Fact (Nat.Prime 3)]
   ggRelativeF4_exactThree_side_false hH (Or.inr rfl) hK
     (fun _lab hlab hs => largeEvenLabelAll_facts_reflGenW_twE6Dvd hlab hs) hD
 
-theorem GGResHyp.not_exactThree_of_splitE6_qplus_K [Fact (Nat.Prime 3)]
+theorem GGResHyp.not_exactThree_of_splitE6_qplus_K
     {G : Type} [Group G] [Finite G]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
     (hH : GGResHyp 3 B Bs x L D J y K)
@@ -501,7 +498,7 @@ theorem GGResHyp.not_exactThree_of_splitE6_qplus_K [Fact (Nat.Prime 3)]
   ggRelativeF4_exactThree_side_false hH (Or.inr rfl) hK
     (fun _lab hlab hs => largeEvenLabelAll_facts_reflGenW_E6Plus hlab hs) hD
 
-theorem GGResHyp.not_exactThree_of_splitE6_qplus_L [Fact (Nat.Prime 3)]
+theorem GGResHyp.not_exactThree_of_splitE6_qplus_L
     {G : Type} [Group G] [Finite G]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
     (hH : GGResHyp 3 B Bs x L D J y K)
@@ -511,7 +508,7 @@ theorem GGResHyp.not_exactThree_of_splitE6_qplus_L [Fact (Nat.Prime 3)]
   ggRelativeF4_exactThree_side_false hH (Or.inl rfl) hL
     (fun _lab hlab hs => largeEvenLabelAll_facts_reflGenW_E6Plus hlab hs) hD
 
-theorem GGResHyp.card_automizer_L_and_twoLocalRank_of_splitE6_qplus [Fact (Nat.Prime 3)]
+theorem GGResHyp.card_automizer_L_and_twoLocalRank_of_splitE6_qplus
     {G : Type} [Group G] [Finite G]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
     (hH : GGResHyp 3 B Bs x L D J y K)
@@ -521,7 +518,7 @@ theorem GGResHyp.card_automizer_L_and_twoLocalRank_of_splitE6_qplus [Fact (Nat.P
   ggRelativeF4_actual_side_card_and_rank hH (Or.inl rfl) hL
     (fun _lab hlab hs => largeEvenLabelAll_facts_reflGenW_E6Plus hlab hs)
 
-theorem GGResHyp.not_exactThree_of_twE6_qminus_L [Fact (Nat.Prime 3)]
+theorem GGResHyp.not_exactThree_of_twE6_qminus_L
     {G : Type} [Group G] [Finite G]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
     (hH : GGResHyp 3 B Bs x L D J y K)
@@ -534,7 +531,6 @@ theorem GGResHyp.not_exactThree_of_twE6_qminus_L [Fact (Nat.Prime 3)]
 theorem GGResHyp.not_exactThree_of_splitE6_L
     {G : Type} [Group G] [Finite G]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
-    [Fact (Nat.Prime 3)]
     (hH : GGResHyp 3 B Bs x L D J y K)
     (hL : GGInnerDiagOnLabel
       (fun _ lab => lab.tag = .E6 ∧ 3 ∣ 2 ^ lab.n - 1) 3 Bs L)
@@ -548,7 +544,6 @@ theorem GGResHyp.not_exactThree_of_splitE6_L
 theorem GGResHyp.not_exactThree_of_twE6_qplus_L
     {G : Type} [Group G] [Finite G]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
-    [Fact (Nat.Prime 3)]
     (hH : GGResHyp 3 B Bs x L D J y K)
     (hL : GGInnerDiagOnLabel
       (fun _ lab => lab.tag = .twE6 ∧ 3 ∣ 2 ^ lab.n + 1) 3 Bs L)

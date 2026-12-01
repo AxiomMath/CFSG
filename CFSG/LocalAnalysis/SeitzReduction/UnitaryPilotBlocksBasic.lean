@@ -93,7 +93,7 @@ theorem blockMatrix_map (I : Finset (Fin n)) (φ : K →+* K) (A : Matrix I I K)
   rw [Matrix.map_apply, blockMatrix_apply, blockMatrix_apply]
   split_ifs with hij
   · rfl
-  · rw [one_apply]
+  · rw [Matrix.one_apply]
     split_ifs <;> simp
 
 theorem blockMatrix_transpose (I : Finset (Fin n)) (A : Matrix I I K) :

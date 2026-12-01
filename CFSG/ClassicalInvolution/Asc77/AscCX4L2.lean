@@ -33,7 +33,7 @@ theorem gMatM_symp (h2 : (2 : F) ≠ 0) {m n : F} (hm : m ≠ 0) (hn : n ≠ 0) 
       !![0, m, 0, 0; -m, 0, 0, 0; 0, 0, 0, n; 0, 0, -n, 0] := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [gMatM, Matrix.mul_apply, Fin.sum_univ_four, Matrix.transpose_apply] <;>
+    simp [gMatM, Matrix.mul_apply, Fin.sum_univ_four] <;>
     field_simp <;> ring
 
 theorem gMatM_mul_z (h2 : (2 : F) ≠ 0) {m n : F} (hm : m ≠ 0) (hn : n ≠ 0) :

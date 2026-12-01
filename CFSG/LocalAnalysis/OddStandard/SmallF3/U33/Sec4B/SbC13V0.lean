@@ -262,6 +262,7 @@ theorem orbitGrp_sigma (hY : CFSG.Open.IsElemAbelian 2 Y) (hρ3 : rho ^ 3 = 1)
       refine Subgroup.mem_inf.mpr ⟨Subgroup.subset_closure (by simp), ?_⟩
       rw [Subgroup.mem_centralizer_singleton_iff]
       have h := congrArg (fun z => z * σ) hσv
+      rw [commute_iff_eq]
       simpa [mul_assoc] using h.symm
 
 omit [Finite G] in

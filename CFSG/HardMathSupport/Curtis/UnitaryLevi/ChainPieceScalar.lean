@@ -21,7 +21,7 @@ theorem sub_smul_mem_of_quotGL_eq {F F' : Submodule K V} {e : stabPair F F'} {c 
   intro v hv
   have h1 := congrArg (fun T : Module.End K (PieceQ F F') =>
     T (Submodule.Quotient.mk (⟨v, hv⟩ : ↥F'))) hc
-  simp only [coe_quotGL, quotEnd_mk, LinearMap.smul_apply, Module.End.one_apply] at h1
+  simp only [coe_quotGL, quotEnd_mk, LinearMap.smul_apply, one_apply_eq_self] at h1
   rw [← Submodule.Quotient.mk_smul, Submodule.Quotient.eq] at h1
   simpa [Submodule.mem_comap] using h1
 
@@ -63,7 +63,7 @@ theorem trivial_on_piece_of_scalar {F F' : Submodule K V}
   have h3 : φ ⟨d, hd⟩ = 1 := congrArg Subtype.val h2
   have h4 := congrArg (fun g : LinearMap.GeneralLinearGroup K (PieceQ F F') =>
     (g : Module.End K (PieceQ F F')) (Submodule.Quotient.mk (⟨v, hv⟩ : ↥F'))) h3
-  simp only [Units.val_one, Module.End.one_apply] at h4
+  simp only [Units.val_one, one_apply_eq_self] at h4
   change quotEnd F F' ⟨d, hΔ hd⟩ (Submodule.Quotient.mk ⟨v, hv⟩) = _ at h4
   rw [quotEnd_mk, Submodule.Quotient.eq] at h4
   simpa [Submodule.mem_comap] using h4

@@ -28,7 +28,7 @@ private lemma orthExtend_comm_of_comm {K V : Type*} [Field K] [AddCommGroup V] [
   apply LinearMap.ext
   intro x
   obtain ⟨u, w, hx, -⟩ := Submodule.existsUnique_add_of_isCompl hUW x
-  rw [Module.End.mul_apply, Module.End.mul_apply, ← hx]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ← hx]
   have hcomm : (g : U →ₗ[K] U) * rU = rU * (g : U →ₗ[K] U) := by
     have := congrArg (Matrix.toLin bU bU) hmat
     simpa only [Matrix.toLin_toMatrix] using this
@@ -145,13 +145,13 @@ theorem exists_card_eq_sixtyFour_commute_of_finrank_range_eq_one (hF : ∀ a : F
     intro w
     apply Subtype.ext
     have hcoe : ∀ x : W, ((NW x : W) : ι → F) = NV (x : ι → F) := fun x => rfl
-    rw [Module.End.mul_apply, hcoe (NW w), hcoe w]
+    rw [mul_apply_eq_comp, hcoe (NW w), hcoe w]
     have := congrArg (fun f : (ι → F) →ₗ[F] (ι → F) => f (w : ι → F)) hNV2
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hle : LinearMap.range NW ≤ LinearMap.ker NW := by
     rintro y ⟨x, rfl⟩
     have := congrArg (fun f : W →ₗ[F] W => f x) hNW2
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hrange : Module.finrank F (LinearMap.range NW) = 1 := by
     have hmap : (LinearMap.range NW).map W.subtype = LinearMap.range (NV.domRestrict W) := by
       ext y

@@ -48,7 +48,8 @@ theorem s16c1610_directData_of_calOStar (D : Data G) {V₀ V : Subgroup G} (h : 
     have hB0 : Nat.card (barSub V₀ V hV (BOf D.M V g)) ≠ 0 := Nat.card_pos.ne'
     have hU0 : (imgTil V₀ V hV (UOf D.M V g)).index ≠ 0 := Subgroup.index_ne_zero_of_finite
     unfold rk rkIdx
-    rw [hfix, ← padicValNat.mul hB0 hU0, hcard]
+    simp only [Nat.padicValNat_def]
+    rw [hfix, ← Nat.multiplicity_mul hB0 hU0, hcard]
 
 end Certified
 

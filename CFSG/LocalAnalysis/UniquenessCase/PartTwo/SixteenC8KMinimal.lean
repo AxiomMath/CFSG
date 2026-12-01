@@ -170,13 +170,16 @@ theorem c8_minimal (D : Data G) {V₀ V L : Subgroup G} {hV : IsElemAbelian 2 V}
       (le_sup_left.trans le_sup_left : C ≤ K₁), hK₁notM, hcharK₁⟩
   have hS₁inf : S₁ ≤ K₁ ⊓ D.M := le_inf hS₁K₁ hS₁M
   have hcardS₁ : Nat.card ↥S₁ = 2 ^ padicValNat 2 (Nat.card ↥(K ⊓ D.M)) := by
-    rw [hS₁.card_eq, Nat.factorization_def _ Nat.prime_two]
+    rw [hS₁.card_eq, Nat.factorization_def _ Nat.prime_two, ← Nat.padicValNat_def]
   have hpad : padicValNat 2 (Nat.card ↥(K ⊓ D.M)) ≤
       padicValNat 2 (Nat.card ↥(K₁ ⊓ D.M)) := by
-    refine (padicValNat_dvd_iff_le (p := 2) (a := Nat.card ↥(K₁ ⊓ D.M))
-      (n := padicValNat 2 (Nat.card ↥(K ⊓ D.M))) Nat.card_pos.ne').1 ?_
-    rw [← hcardS₁]
-    exact Subgroup.card_dvd_of_le hS₁inf
+    have h1 : padicValNat 2 (Nat.card ↥(K ⊓ D.M)) ≤
+        multiplicity 2 (Nat.card ↥(K₁ ⊓ D.M)) := by
+      refine (multiplicity_dvd_iff_le (p := 2) (a := Nat.card ↥(K₁ ⊓ D.M))
+        (n := padicValNat 2 (Nat.card ↥(K ⊓ D.M))) Nat.card_pos.ne').1 ?_
+      rw [← hcardS₁]
+      exact Subgroup.card_dvd_of_le hS₁inf
+    rwa [← Nat.padicValNat_def] at h1
   have heq : padicValNat 2 (Nat.card ↥(K₁ ⊓ D.M)) = padicValNat 2 (Nat.card ↥(K ⊓ D.M)) :=
     le_antisymm (hU.max K₁ hSp6K₁) hpad
   have hK₁eq : K₁ = K := hU.min K₁ hSp6K₁ heq hK₁K

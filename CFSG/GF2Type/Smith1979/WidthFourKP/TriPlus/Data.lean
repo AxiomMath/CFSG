@@ -59,7 +59,7 @@ theorem nonempty_triData {S : Setting G} (hw : S.width = 4) (hirr : ¬ S.IsReduc
     let A : S.Qt ≃ₗ[ZMod 2] S.Qt := (x : S.O)
     let B : S.Qt ≃ₗ[ZMod 2] S.Qt := (y : S.O)
     have hC : ((x * y * x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) = A * B * A⁻¹ := rfl
-    rw [hC, LinearEquiv.mul_apply, LinearEquiv.mul_apply] at hv
+    rw [hC, mul_apply_eq_comp, mul_apply_eq_comp] at hv
     have hv' : B (A⁻¹ v) = A⁻¹ v := by
       simpa using congrArg A.symm hv
     exact A⁻¹.injective (by simpa using hy _ hv')

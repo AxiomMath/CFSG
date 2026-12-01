@@ -78,6 +78,7 @@ private theorem perfect_hom_eq_one {G M : Type*} [Group G] [CommMonoid M]
       rw [Subgroup.coe_mul, Subgroup.coe_mul]
       exact mul_comm (a : Mˣ) (b : Mˣ))⟩⟩
   have : Group.IsPerfect ↥f'.range := Group.IsPerfect.range (f := f')
+  have : Subsingleton ↥f'.range := Group.IsPerfect.subsingleton_of_isMulCommutative
   have h1 : (⟨f' g, ⟨g, rfl⟩⟩ : f'.range) = ⟨1, ⟨1, map_one f'⟩⟩ := Subsingleton.elim _ _
   have h2 : f' g = 1 := congrArg Subtype.val h1
   change (f' g : M) = 1
@@ -170,7 +171,7 @@ private theorem exists_natural_three_fixed_line_aux
     have hunit : ρ (z⁻¹) * Z = 1 := by
       change ρ (z⁻¹) * ρ z = 1
       rw [← map_mul, inv_mul_cancel, map_one]
-    calc x = (1 : Module.End F4 (Fin 4 → F4)) x := (Module.End.one_apply x).symm
+    calc x = (1 : Module.End F4 (Fin 4 → F4)) x := (one_apply_eq_self x).symm
       _ = (ρ (z⁻¹) * Z) x := by rw [hunit]
       _ = ρ (z⁻¹) (Z x) := rfl
       _ = ρ (z⁻¹) 0 := by rw [hx]
@@ -223,7 +224,7 @@ private theorem exists_natural_three_fixed_line_aux
       map_one' := by
         apply LinearMap.ext
         intro x
-        simp [Module.End.one_apply, LinearMap.restrict_apply, map_one]
+        simp [LinearMap.restrict_apply, map_one]
       map_mul' := by
         intro s t
         apply LinearMap.ext
@@ -235,7 +236,7 @@ private theorem exists_natural_three_fixed_line_aux
   have hfix : ∀ (i : Fin 3) (s : SpecialLinearGroup (Fin 3) F4) (x : Fin 4 → F4),
       x ∈ N i → ρi i s = 1 → ρ s x = x := by
     intro i s x hx hs
-    have h2 : (ρi i s) ⟨x, hx⟩ = ⟨x, hx⟩ := by rw [hs, Module.End.one_apply]
+    have h2 : (ρi i s) ⟨x, hx⟩ = ⟨x, hx⟩ := by rw [hs, one_apply_eq_self]
     exact congrArg Subtype.val h2
   let D : Fin 3 → ℕ := fun i => Module.finrank F4 (N i)
   have hsum : D 0 + D 1 + D 2 = 4 := by

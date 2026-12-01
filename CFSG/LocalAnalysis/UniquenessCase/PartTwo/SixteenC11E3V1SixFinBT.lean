@@ -64,8 +64,7 @@ private theorem s1611e3_sixDest_mul (c d : s1611e3_SixCode) {j : Nat} (_hj : j <
       have hdl : (σ2 ⟨j, hj6⟩).val < 6 := (σ2 ⟨j, hj6⟩).isLt
       rw [s1611e3_sixDest_low (⟨σ1, τ1, false⟩ : s1611e3_SixCode) hdl]
       simp only [Bool.false_eq_true, ite_false, Nat.zero_add]
-      all_goals
-        try simp only [Equiv.Perm.mul_apply]
+      simp only [Equiv.Perm.mul_apply]
     · rw [s1611e3_sixDest_low (⟨τ1 * σ2, σ1 * τ2, true⟩ : s1611e3_SixCode) hj6,
           s1611e3_sixDest_low (⟨σ2, τ2, true⟩ : s1611e3_SixCode) hj6]
       simp only [ite_true]
@@ -73,22 +72,20 @@ private theorem s1611e3_sixDest_mul (c d : s1611e3_SixCode) {j : Nat} (_hj : j <
       have hdge : ¬ (6 + (σ2 ⟨j, hj6⟩).val < 6) := by omega
       rw [s1611e3_sixDest_high (⟨σ1, τ1, false⟩ : s1611e3_SixCode) hdge]
       simp only [Bool.false_eq_true, ite_false]
-      all_goals
-        try simp only [Equiv.Perm.mul_apply]
-        try rw [Nat.add_right_inj]
-        try apply congrArg Fin.val
-        try congr 1
-        try apply Fin.ext
-        try simp only
-        try omega
+      simp only [Equiv.Perm.mul_apply]
+      rw [Nat.add_right_inj]
+      apply congrArg Fin.val
+      congr 1
+      apply Fin.ext
+      simp only
+      omega
     · rw [s1611e3_sixDest_low (⟨σ1 * σ2, τ1 * τ2, true⟩ : s1611e3_SixCode) hj6,
           s1611e3_sixDest_low (⟨σ2, τ2, false⟩ : s1611e3_SixCode) hj6]
       simp only [Bool.false_eq_true, ite_true, ite_false, Nat.zero_add]
       have hdl : (σ2 ⟨j, hj6⟩).val < 6 := (σ2 ⟨j, hj6⟩).isLt
       rw [s1611e3_sixDest_low (⟨σ1, τ1, true⟩ : s1611e3_SixCode) hdl]
       simp only [ite_true]
-      all_goals
-        try simp only [Equiv.Perm.mul_apply]
+      simp only [Equiv.Perm.mul_apply]
     · rw [s1611e3_sixDest_low (⟨τ1 * σ2, σ1 * τ2, false⟩ : s1611e3_SixCode) hj6,
           s1611e3_sixDest_low (⟨σ2, τ2, true⟩ : s1611e3_SixCode) hj6]
       simp only [Bool.false_eq_true, ite_true, ite_false]
@@ -96,13 +93,12 @@ private theorem s1611e3_sixDest_mul (c d : s1611e3_SixCode) {j : Nat} (_hj : j <
       have hdge : ¬ (6 + (σ2 ⟨j, hj6⟩).val < 6) := by omega
       rw [s1611e3_sixDest_high (⟨σ1, τ1, true⟩ : s1611e3_SixCode) hdge]
       simp only [ite_true, Nat.zero_add]
-      all_goals
-        try simp only [Equiv.Perm.mul_apply]
-        try apply congrArg Fin.val
-        try congr 1
-        try apply Fin.ext
-        try simp only
-        try omega
+      simp only [Equiv.Perm.mul_apply]
+      apply congrArg Fin.val
+      congr 1
+      apply Fin.ext
+      simp only
+      omega
   · cases ε1 <;> cases ε2 <;>
       simp only [s1611e3_sixCodeMul, Bool.false_eq_true, ite_true, ite_false]
     · rw [s1611e3_sixDest_high (⟨σ1 * σ2, τ1 * τ2, false⟩ : s1611e3_SixCode) hj6,
@@ -113,14 +109,13 @@ private theorem s1611e3_sixDest_mul (c d : s1611e3_SixCode) {j : Nat} (_hj : j <
       have hdge : ¬ (6 + (τ2 ⟨j % 6, Nat.mod_lt j (by norm_num)⟩).val < 6) := by omega
       rw [s1611e3_sixDest_high (⟨σ1, τ1, false⟩ : s1611e3_SixCode) hdge]
       simp only [Bool.false_eq_true, ite_false]
-      all_goals
-        try simp only [Equiv.Perm.mul_apply]
-        try rw [Nat.add_right_inj]
-        try apply congrArg Fin.val
-        try congr 1
-        try apply Fin.ext
-        try simp only
-        try omega
+      simp only [Equiv.Perm.mul_apply]
+      rw [Nat.add_right_inj]
+      apply congrArg Fin.val
+      congr 1
+      apply Fin.ext
+      simp only
+      omega
     · rw [s1611e3_sixDest_high (⟨τ1 * σ2, σ1 * τ2, true⟩ : s1611e3_SixCode) hj6,
           s1611e3_sixDest_high (⟨σ2, τ2, true⟩ : s1611e3_SixCode) hj6]
       simp only [ite_true, Nat.zero_add]
@@ -128,8 +123,7 @@ private theorem s1611e3_sixDest_mul (c d : s1611e3_SixCode) {j : Nat} (_hj : j <
         (τ2 ⟨j % 6, Nat.mod_lt j (by norm_num)⟩).isLt
       rw [s1611e3_sixDest_low (⟨σ1, τ1, false⟩ : s1611e3_SixCode) hdl]
       simp only [Bool.false_eq_true, ite_false, Nat.zero_add]
-      all_goals
-        try simp only [Equiv.Perm.mul_apply]
+      simp only [Equiv.Perm.mul_apply]
     · rw [s1611e3_sixDest_high (⟨σ1 * σ2, τ1 * τ2, true⟩ : s1611e3_SixCode) hj6,
           s1611e3_sixDest_high (⟨σ2, τ2, false⟩ : s1611e3_SixCode) hj6]
       simp only [Bool.false_eq_true, ite_true, ite_false, Nat.zero_add]
@@ -138,13 +132,12 @@ private theorem s1611e3_sixDest_mul (c d : s1611e3_SixCode) {j : Nat} (_hj : j <
       have hdge : ¬ (6 + (τ2 ⟨j % 6, Nat.mod_lt j (by norm_num)⟩).val < 6) := by omega
       rw [s1611e3_sixDest_high (⟨σ1, τ1, true⟩ : s1611e3_SixCode) hdge]
       simp only [ite_true, Nat.zero_add]
-      all_goals
-        try simp only [Equiv.Perm.mul_apply]
-        try apply congrArg Fin.val
-        try congr 1
-        try apply Fin.ext
-        try simp only
-        try omega
+      simp only [Equiv.Perm.mul_apply]
+      apply congrArg Fin.val
+      congr 1
+      apply Fin.ext
+      simp only
+      omega
     · rw [s1611e3_sixDest_high (⟨τ1 * σ2, σ1 * τ2, false⟩ : s1611e3_SixCode) hj6,
           s1611e3_sixDest_high (⟨σ2, τ2, true⟩ : s1611e3_SixCode) hj6]
       simp only [Bool.false_eq_true, ite_true, ite_false, Nat.zero_add]
@@ -152,8 +145,7 @@ private theorem s1611e3_sixDest_mul (c d : s1611e3_SixCode) {j : Nat} (_hj : j <
         (τ2 ⟨j % 6, Nat.mod_lt j (by norm_num)⟩).isLt
       rw [s1611e3_sixDest_low (⟨σ1, τ1, true⟩ : s1611e3_SixCode) hdl]
       simp only [ite_true]
-      all_goals
-        try simp only [Equiv.Perm.mul_apply]
+      simp only [Equiv.Perm.mul_apply]
 
 private theorem s1611e3_eps_eq_of_sixDest (c d : s1611e3_SixCode)
     (h : s1611e3_sixDest c 0 = s1611e3_sixDest d 0) : c.eps = d.eps := by

@@ -25,7 +25,7 @@ omit [FiniteDimensional (ZMod 2) V] in
 theorem spTransvection_mul_self (hβ : β.IsAlt) (a : V) :
     spTransvection β hβ a * spTransvection β hβ a = 1 := by
   ext x
-  rw [LinearEquiv.mul_apply, spTransvection_apply, spTransvection_apply, map_add, map_smul,
+  rw [mul_apply_eq_comp, spTransvection_apply, spTransvection_apply, map_add, map_smul,
     LinearMap.add_apply, LinearMap.smul_apply, hβ.self_eq_zero, smul_zero, add_zero, add_assoc,
     vec_add_self, add_zero]
   rfl
@@ -62,7 +62,7 @@ theorem exists_isometry_apply_eq (hβ : β.IsAlt) (hnd : β.Nondegenerate) {x y 
   have hwx : β w x = 1 := by rw [isAlt_symm hβ, hxw]
   refine ⟨spTransvection β hβ (w + y) * spTransvection β hβ (x + w),
     mul_mem (hmem _) (hmem _), ?_⟩
-  rw [LinearEquiv.mul_apply, spTransvection_add_apply hβ hxw, spTransvection_add_apply hβ
+  rw [mul_apply_eq_comp, spTransvection_add_apply hβ hxw, spTransvection_add_apply hβ
     (by rw [isAlt_symm hβ, hyw])]
 
 variable (β) in
@@ -75,14 +75,14 @@ theorem spTransvection_mul_mem_spDer (hβ : β.IsAlt) {x y : V} (hx : x ≠ 0) (
   subset_closure ⟨x, y, hx, hy, rfl⟩
 
 omit [FiniteDimensional (ZMod 2) V] in
-theorem spDer_le_isometryGroup (hβ : β.IsAlt) : spDer β hβ ≤ TauCeti.BilinForm.isometryGroup β := by
+theorem spDer_le_isometryGroup (hβ : β.IsAlt) : spDer β hβ ≤ LinearMap.BilinForm.isometryGroup β := by
   rw [spDer, closure_le]
   rintro _ ⟨x, y, -, -, rfl⟩
   exact mul_mem (spTransvection_mem_isometryGroup hβ x) (spTransvection_mem_isometryGroup hβ y)
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem conj_mem_spDer (hβ : β.IsAlt) {g u : V ≃ₗ[ZMod 2] V}
-    (hg : g ∈ TauCeti.BilinForm.isometryGroup β) (hu : u ∈ spDer β hβ) :
+    (hg : g ∈ LinearMap.BilinForm.isometryGroup β) (hu : u ∈ spDer β hβ) :
     g * u * g⁻¹ ∈ spDer β hβ := by
   induction hu using closure_induction with
   | mem u hu =>
@@ -102,7 +102,7 @@ theorem conj_mem_spDer (hβ : β.IsAlt) {g u : V ≃ₗ[ZMod 2] V}
     exact inv_mem hu
 
 theorem commutator_isometryGroup_eq (hβ : β.IsAlt) (hnd : β.Nondegenerate) :
-    ⁅TauCeti.BilinForm.isometryGroup β, TauCeti.BilinForm.isometryGroup β⁆ = spDer β hβ := by
+    ⁅LinearMap.BilinForm.isometryGroup β, LinearMap.BilinForm.isometryGroup β⁆ = spDer β hβ := by
   classical
   apply le_antisymm
   · by_cases hV : ∃ a : V, a ≠ 0
@@ -117,9 +117,9 @@ theorem commutator_isometryGroup_eq (hβ : β.IsAlt) (hnd : β.Nondegenerate) :
     obtain ⟨a, ha⟩ := hV
     set τ := spTransvection β hβ a with hτ
     have hττ : τ * τ = 1 := spTransvection_mul_self hβ a
-    have hτI : τ ∈ TauCeti.BilinForm.isometryGroup β := spTransvection_mem_isometryGroup hβ a
+    have hτI : τ ∈ LinearMap.BilinForm.isometryGroup β := spTransvection_mem_isometryGroup hβ a
     let P : Subgroup (V ≃ₗ[ZMod 2] V) :=
-      { carrier := {g | g ∈ TauCeti.BilinForm.isometryGroup β ∧
+      { carrier := {g | g ∈ LinearMap.BilinForm.isometryGroup β ∧
           (g ∈ spDer β hβ ∨ g * τ ∈ spDer β hβ)}
         mul_mem' := by
           rintro g h ⟨hg, hg'⟩ ⟨hh, hh'⟩
@@ -151,7 +151,7 @@ theorem commutator_isometryGroup_eq (hβ : β.IsAlt) (hnd : β.Nondegenerate) :
             have e : g⁻¹ * τ = τ * (g * τ)⁻¹ * τ⁻¹ := by rw [hτi]; group
             rw [e]
             exact h1 }
-    have hSpP : TauCeti.BilinForm.isometryGroup β ≤ P := by
+    have hSpP : LinearMap.BilinForm.isometryGroup β ≤ P := by
       have := eq_isometryGroup_of_spTransvection_mem hβ hnd (X := P) (fun g hg => hg.1)
         (fun x => by
           refine ⟨spTransvection_mem_isometryGroup hβ x, ?_⟩
@@ -165,7 +165,7 @@ theorem commutator_isometryGroup_eq (hβ : β.IsAlt) (hnd : β.Nondegenerate) :
     intro g hg h hh
     obtain ⟨-, hg'⟩ := hSpP hg
     obtain ⟨-, hh'⟩ := hSpP hh
-    have hDn : ∀ x ∈ TauCeti.BilinForm.isometryGroup β, ∀ u ∈ spDer β hβ,
+    have hDn : ∀ x ∈ LinearMap.BilinForm.isometryGroup β, ∀ u ∈ spDer β hβ,
         x * u * x⁻¹ ∈ spDer β hβ := fun x hx u hu => conj_mem_spDer hβ hx hu
     have hτi : τ⁻¹ = τ := inv_eq_of_mul_eq_one_right hττ
     obtain ⟨d₁, hd₁, σ₁, hσ₁, rfl⟩ : ∃ d ∈ spDer β hβ, ∃ σ, (σ = 1 ∨ σ = τ) ∧ g = d * σ := by
@@ -176,7 +176,7 @@ theorem commutator_isometryGroup_eq (hβ : β.IsAlt) (hnd : β.Nondegenerate) :
       rcases hh' with hh' | hh'
       · exact ⟨h, hh', 1, Or.inl rfl, (mul_one h).symm⟩
       · exact ⟨h * τ, hh', τ, Or.inr rfl, by rw [mul_assoc, hττ, mul_one]⟩
-    have hσI : ∀ σ, (σ = 1 ∨ σ = τ) → σ ∈ TauCeti.BilinForm.isometryGroup β := by
+    have hσI : ∀ σ, (σ = 1 ∨ σ = τ) → σ ∈ LinearMap.BilinForm.isometryGroup β := by
       rintro σ (rfl | rfl)
       · exact one_mem _
       · exact hτI
@@ -188,14 +188,14 @@ theorem commutator_isometryGroup_eq (hβ : β.IsAlt) (hnd : β.Nondegenerate) :
       group
     have hσσ : σ₁ * σ₂ * σ₁⁻¹ * σ₂⁻¹ = 1 := by rw [hcomm]; group
     rw [e, hσσ, mul_one]
-    have h121 : σ₁ * σ₂ * σ₁⁻¹ ∈ TauCeti.BilinForm.isometryGroup β :=
+    have h121 : σ₁ * σ₂ * σ₁⁻¹ ∈ LinearMap.BilinForm.isometryGroup β :=
       mul_mem (mul_mem (hσI _ hσ₁) (hσI _ hσ₂)) (inv_mem (hσI _ hσ₁))
     exact mul_mem (mul_mem (mul_mem hd₁ (hDn _ (hσI _ hσ₁) _ hd₂))
       (hDn _ h121 _ (inv_mem hd₁))) (inv_mem hd₂)
   · rw [spDer, closure_le]
     rintro _ ⟨x, y, hx, hy, rfl⟩
     obtain ⟨g, hg, hgx⟩ := exists_isometry_apply_eq hβ hnd hx hy
-    have hgI : g ∈ TauCeti.BilinForm.isometryGroup β := by
+    have hgI : g ∈ LinearMap.BilinForm.isometryGroup β := by
       refine (closure_le _).mpr ?_ hg
       rintro _ ⟨c, rfl⟩
       exact spTransvection_mem_isometryGroup hβ c
@@ -212,9 +212,9 @@ theorem spRho_one_eq_mul (hβ : β.IsAlt) {a d : V} (had : β a d = 0) :
     spRho hβ had 1 = spTransvection β hβ d * spTransvection β hβ (a + d) := by
   have hda : β d a = 0 := by rw [isAlt_symm hβ, had]
   ext x
-  simp only [LinearEquiv.mul_apply, spTransvection_apply, spRho_apply, map_add, map_smul,
+  simp only [mul_apply_eq_comp, spTransvection_apply, spRho_apply, map_add, map_smul,
     had, hβ.self_eq_zero]
-  match_scalars <;> (ring_nf; try reduce_mod_char)
+  match_scalars <;> first | (ring_nf; reduce_mod_char) | ring_nf
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem spRho_zero_zero (hβ : β.IsAlt) (c : V) (h : β c 0 = 0) : spRho hβ h 0 = 1 := by
@@ -242,13 +242,13 @@ theorem exists_ne_zero_perp_pair (hnd : β.Nondegenerate) (h3 : 3 ≤ finrank (Z
 
 theorem eq_commutator_of_transitive_four (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     (h4 : finrank (ZMod 2) V = 4) {X : Subgroup (V ≃ₗ[ZMod 2] V)}
-    (hX : X ≤ TauCeti.BilinForm.isometryGroup β) {a : V} (ha : a ≠ 0)
+    (hX : X ≤ LinearMap.BilinForm.isometryGroup β) {a : V} (ha : a ≠ 0)
     {E : Subgroup (V ≃ₗ[ZMod 2] V)} (hEX : E ≤ X) (hEU : E ≤ spPointRadical β a)
     (hidx : Nat.card (spPointRadical β a) ≤ 2 * Nat.card E) (hτ : spTransvection β hβ a ∉ E)
     (htr : ∀ v : V, v ≠ 0 → ∃ x ∈ X, x a = v)
     (hgen : X ≤ closure {u | ∃ x ∈ X, ∃ e ∈ E, u = x * e * x⁻¹})
     (hno : ∀ d (hd : β a d = 0), d ∉ Submodule.span (ZMod 2) {a} → spRho hβ hd 0 ∉ E) :
-    X = ⁅TauCeti.BilinForm.isometryGroup β, TauCeti.BilinForm.isometryGroup β⁆ := by
+    X = ⁅LinearMap.BilinForm.isometryGroup β, LinearMap.BilinForm.isometryGroup β⁆ := by
   classical
   have : Finite V := Module.finite_of_finite (ZMod 2)
   have : Finite (V ≃ₗ[ZMod 2] V) := finite_linearEquiv_of_finite
@@ -318,7 +318,7 @@ theorem eq_commutator_of_transitive_four (hβ : β.IsAlt) (hnd : β.Nondegenerat
         obtain ⟨e, he, hec⟩ := h
         simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hec
         have hzd : β (z⁻¹ b) (z⁻¹ d) = 0 := by
-          rw [TauCeti.BilinForm.mem_isometryGroup_iff.mp (inv_mem hzI), hbd]
+          rw [LinearMap.BilinForm.mem_isometryGroup_iff.mp (inv_mem hzI), hbd]
         have h1 := conj_spRho hβ hbd 0 (inv_mem hzI) hzd
         have hzb : z⁻¹ b = a := by rw [← hza]; exact z.symm_apply_apply a
         have hzd' : β a (z⁻¹ d) = 0 := by rw [← hzb]; exact hzd

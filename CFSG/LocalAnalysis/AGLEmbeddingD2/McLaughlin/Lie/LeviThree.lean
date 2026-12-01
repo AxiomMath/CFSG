@@ -124,11 +124,11 @@ theorem pres_one : L.Pres (1 : spinGroup (quadPlus 4 F)) :=
 theorem Pres.mul {L : LeviFrame} {g h : spinGroup (quadPlus 4 F)} (hg : L.Pres g)
     (hh : L.Pres h) : L.Pres (g * h) := by
   refine ⟨fun w hw => ?_, fun w hw => ?_, fun s => ?_⟩
-  · rw [map_mul, LinearEquiv.mul_apply]
+  · rw [map_mul, mul_apply_eq_comp]
     exact hg.1 _ (hh.1 w hw)
-  · rw [map_mul, LinearEquiv.mul_apply]
+  · rw [map_mul, mul_apply_eq_comp]
     exact hg.2.1 _ (hh.2.1 w hw)
-  · rw [map_mul, LinearEquiv.mul_apply, hh.2.2, hg.2.2]
+  · rw [map_mul, mul_apply_eq_comp, hh.2.2, hg.2.2]
 
 theorem pres_y {k l : Fin 3} (hkl : k ≠ l) (c : F) : L.Pres (L.y hkl c) := by
   refine ⟨fun w hw => ?_, fun w hw => ?_, fun s => ?_⟩
@@ -154,7 +154,7 @@ theorem y_mem_stab {k l : Fin 3} (hkl : k ≠ l) (c : F) : L.y hkl c ∈ L.stab 
 
 theorem mat_one : L.mat (1 : spinGroup (quadPlus 4 F)) = 1 := by
   ext k l
-  simp only [mat, Matrix.of_apply, map_one, LinearEquiv.coe_one, id_eq, polar_b_b',
+  simp only [mat, Matrix.of_apply, map_one, FunLike.coe_one_eq_id, id_eq, polar_b_b',
     Matrix.one_apply]
   by_cases h : k = l
   · subst h; simp
@@ -165,7 +165,7 @@ theorem mat_mul {g h : spinGroup (quadPlus 4 F)} (hh : L.Pres h) :
   ext k l
   have hw : spinAction (quadPlus 4 F) h (L.b F l) ∈ L.W F :=
     hh.1 _ (Submodule.subset_span ⟨l, rfl⟩)
-  simp only [mat, Matrix.of_apply, Matrix.mul_apply, map_mul, LinearEquiv.mul_apply]
+  simp only [mat, Matrix.of_apply, Matrix.mul_apply, map_mul, mul_apply_eq_comp]
   conv_lhs => rw [L.eq_sum_of_mem_W hw]
   rw [map_sum, ← polarBilin_apply_apply, map_sum, LinearMap.sum_apply]
   refine Finset.sum_congr rfl fun m _ => ?_
@@ -231,7 +231,7 @@ theorem rho_injective (h2 : (2 : F) = 0) : Function.Injective (L.rho F) := by
       · exact hvec i false
     have hx : (Pi.single a x : Fin 4 ⊕ Fin 4 → F) = x • Pi.single a 1 := by
       rw [← Pi.single_smul', smul_eq_mul, mul_one]
-    simp only [LinearEquiv.coe_coe, LinearEquiv.coe_one, id_eq, hx, map_smul, key]
+    simp only [LinearEquiv.coe_coe, FunLike.coe_one_eq_id, id_eq, hx, map_smul, key]
   have := isCentral_cliffordAlgebra_quadPlus F 4
   have hker : (g : spinGroup (quadPlus 4 F)) ∈ (spinAction (quadPlus 4 F)).ker :=
     MonoidHom.mem_ker.mpr hone

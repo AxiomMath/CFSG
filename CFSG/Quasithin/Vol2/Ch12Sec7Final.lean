@@ -75,10 +75,12 @@ theorem centralizer_conj (l z : G) :
   · intro hx
     have h1 : l⁻¹ * x * l * z = l⁻¹ * (x * (l * z * l⁻¹)) * l := by group
     have h2 : z * (l⁻¹ * x * l) = l⁻¹ * ((l * z * l⁻¹) * x) * l := by group
+    rw [commute_iff_eq] at hx ⊢
     rw [h1, h2, hx]
   · intro hx
     have h1 : x * (l * z * l⁻¹) = l * ((l⁻¹ * x * l) * z) * l⁻¹ := by group
     have h2 : l * z * l⁻¹ * x = l * (z * (l⁻¹ * x * l)) * l⁻¹ := by group
+    rw [commute_iff_eq] at hx ⊢
     rw [h1, h2, hx]
 
 theorem relIndex_centralizer_conj [Finite G] {L : Subgroup G} {l : G} (hl : l ∈ L) (z : G) :

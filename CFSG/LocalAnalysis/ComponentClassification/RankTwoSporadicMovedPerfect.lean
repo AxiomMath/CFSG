@@ -471,10 +471,9 @@ theorem yCensus_inner_of_derived {T : Type*} [Group T] [Finite T] {z : T} {C L :
       rw [hC, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
       constructor
       · intro h
-        rw [← hβfix, ← map_mul, ← map_mul, h]
+        simpa [hβfix] using h.map β
       · intro h
-        apply β.injective
-        rw [map_mul, map_mul, hβfix, h]
+        exact Commute.of_map β.injective (by simpa [hβfix] using h)
     have hCmap : C.map β.toMonoidHom = C := by
       ext y
       constructor
@@ -498,11 +497,12 @@ theorem yCensus_inner_of_derived {T : Type*} [Group T] [Finite T] {z : T} {C L :
       have hCX : C.map (MulAut.conj : T →* MulAut T) ≤ X ⊓ centralizer {MulAut.conj z} := by
         rintro _ ⟨c, hc', rfl⟩
         refine ⟨⟨c, rfl⟩, ?_⟩
-        have hc'' : c * z = z * c := by
+        have hc'' : Commute c z := by
           rw [SetLike.mem_coe, hC, mem_centralizer_singleton_iff] at hc'
           exact hc'
         show MulAut.conj c ∈ centralizer {MulAut.conj z}
-        rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hc'']
+        rw [mem_centralizer_singleton_iff]
+        exact hc''.map MulAut.conj
       rw [hPdef, hL, map_commutator]
       exact commutator_mono hCX hCX
     have hPperf : ⁅P, P⁆ = P := by rw [hPdef, ← map_commutator, hperf]

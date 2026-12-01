@@ -144,14 +144,15 @@ theorem endg_nonabelian_of (h : EndgameHyp X A R N H t) (hTI : IsTIOf A)
       CFSG.LargeExtraspecial.S8.commutator_normalClosure_eq_of_isConj_mul
         hsetup.orderOf_eq hsetup.fusion hsimp
     obtain ⟨k, hk⟩ := hder hperfU
-    have hKder : ∀ n : ℕ, Kp ≤ derivedSeries X n := by
+    have hKder : ∀ n : ℕ, Kp ≤ Subgroup.derivedSeries X n := by
       intro n
       induction n with
       | zero => exact le_top
       | succ n ih =>
-        rw [derivedSeries_succ]
+        rw [Subgroup.derivedSeries_succ]
         calc Kp = ⁅Kp, Kp⁆ := hKperf.symm
-          _ ≤ ⁅derivedSeries X n, derivedSeries X n⁆ := Subgroup.commutator_mono ih ih
+          _ ≤ ⁅Subgroup.derivedSeries X n, Subgroup.derivedSeries X n⁆ := by
+            exact Subgroup.commutator_mono ih ih
     set C : Subgroup X := Subgroup.centralizer (U : Set X) with hC
     have hKUC : Kp ≤ U ⊔ C := (hKder k).trans hk
     have hUC : ∀ l ∈ U, ∀ c ∈ C, l * c = c * l := fun l hl c hc =>

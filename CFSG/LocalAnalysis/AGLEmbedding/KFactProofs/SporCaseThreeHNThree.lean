@@ -14,8 +14,11 @@ open CFSG.Blueprint CFSG.SectionRank CFSG.SectionRank.Native CFSG.AGLEmbedding.R
   CFSG.AGLEmbedding.R3.HNThree
 
 
-theorem sporCaseThreePrimeData_HN_three [Finite (NativeSporadic.Carrier .HN)]
-    [Fact (Nat.Prime 3)] : SporCaseThreePrimeData (NativeSporadic.Carrier .HN) 3 :=
+instance finite_carrier_HN_three : Finite (NativeSporadic.Carrier .HN) :=
+  inferInstanceAs (Finite NativeSporadic.HN)
+
+theorem sporCaseThreePrimeData_HN_three :
+    SporCaseThreePrimeData (NativeSporadic.Carrier .HN) 3 :=
   sporCaseThreePrimeData_of_tc_cp (X := NativeSporadic.HN) (by norm_num)
     (tcGenDatum_of_check (specP 5 133) (D := tcSpec) Nat.prime_three
       Certificates.certificate9506.1)

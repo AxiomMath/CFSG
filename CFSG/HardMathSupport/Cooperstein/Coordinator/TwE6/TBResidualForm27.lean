@@ -3,8 +3,6 @@ module
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors.TwE6Rep27
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.TwE6.Interfaces
 
-set_option linter.unusedSectionVars false
-
 public noncomputable section
 
 namespace CFSG.HardMathSupport.Cooperstein.Coordinator.TwE6
@@ -17,11 +15,13 @@ variable {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K] [CharP K 2]
   (hK : Nat.card K = (2 ^ f) ^ 2) (σ : K →+* K) (hσ : ∀ c, σ c = c ^ (2 ^ f))
 
 
+omit [Finite K] [CharP K 2] in
 private theorem form27_minRep_xm_neg (i : Fin TwistTag.E6.tag.rank) (c : K) :
     minRep e6Data_valid K (e6Data_valid.xm K (-Pi.single i 1) c) =
       1 + c • e6Data.rootOp K (-Pi.single i 1) :=
   minRep_xm e6Data_valid _ c
 
+omit [Finite K] [CharP K 2] in
 private theorem form27_rootOp_neg_single_apply (i : Fin TwistTag.E6.tag.rank) (a : Fin e6Data.d) :
     e6Data.rootOp K (-Pi.single i 1) (Finsupp.single a 1) =
       if e6Data.wt a i = 1 then Finsupp.single (e6Data_valid.sRefl i a) 1 else 0 :=
@@ -35,6 +35,7 @@ private theorem form27_sRefl_sRefl (i : Fin TwistTag.E6.tag.rank) (a : Fin e6Dat
     e6Data_valid.sRefl i (e6Data_valid.sRefl i a) = a :=
   e6Data_valid.sRefl_sRefl _ _
 
+omit [Finite K] [CharP K 2] in
 private theorem form27_minRep_vSL_card_one (a : Fin TwistTag.E6.foldedTag.rank)
     (ha : (TwistTag.E6.orbit a).card = 1) (c : orbitField TwistTag.E6 K σ a) :
     minRep e6Data_valid K (minOrbitHom σ a (vSL c)) =
@@ -42,6 +43,7 @@ private theorem form27_minRep_vSL_card_one (a : Fin TwistTag.E6.foldedTag.rank)
   rw [minOrbitHom_vSL, ha]
   simp
 
+omit [Finite K] [CharP K 2] in
 private theorem form27_minRep_vSL_card_two (a : Fin TwistTag.E6.foldedTag.rank)
     (ha : (TwistTag.E6.orbit a).card = 2) (c : orbitField TwistTag.E6 K σ a) :
     minRep e6Data_valid K (minOrbitHom σ a (vSL c)) =
@@ -51,6 +53,7 @@ private theorem form27_minRep_vSL_card_two (a : Fin TwistTag.E6.foldedTag.rank)
   rw [minOrbitHom_vSL, ha]
   simp [List.range_succ, map_mul]
 
+omit [Finite K] [CharP K 2] in
 private theorem form27_vSL_two_apply (a : Fin TwistTag.E6.foldedTag.rank)
     (ha : (TwistTag.E6.orbit a).card = 2) (c : orbitField TwistTag.E6 K σ a)
     (w : Fin e6Data.d →₀ K) :
@@ -59,9 +62,9 @@ private theorem form27_vSL_two_apply (a : Fin TwistTag.E6.foldedTag.rank)
         σ (c : K) • e6Data.rootOp K (-Pi.single (TwistTag.E6.perm (TwistTag.E6.orbitMin a)) 1) w +
         ((c : K) * σ (c : K)) • e6Data.rootOp K (-Pi.single (TwistTag.E6.orbitMin a) 1)
           (e6Data.rootOp K (-Pi.single (TwistTag.E6.perm (TwistTag.E6.orbitMin a)) 1) w) := by
-  rw [form27_minRep_vSL_card_two σ a ha, Module.End.mul_apply, form27_minRep_xm_neg,
+  rw [form27_minRep_vSL_card_two σ a ha, mul_apply_eq_comp, form27_minRep_xm_neg,
     form27_minRep_xm_neg]
-  simp only [LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply, map_add, map_smul,
+  simp only [LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply, map_add, map_smul,
     smul_add, smul_smul, mul_comm (σ (c : K)) (c : K)]
   abel
 
@@ -79,7 +82,7 @@ private theorem form27_rootOp_neg_mem (a : Fin TwistTag.E6.foldedTag.rank)
       exact hi
     have h1 := hw 1
     rw [form27_minRep_vSL_card_one σ a ha, form27_minRep_xm_neg] at h1
-    simp only [LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply] at h1
+    simp only [LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply] at h1
     rw [hi']
     simpa using h1
   · obtain ⟨-, hset⟩ := orbit_two_data a ha

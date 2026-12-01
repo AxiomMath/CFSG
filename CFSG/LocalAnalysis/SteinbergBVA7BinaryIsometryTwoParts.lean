@@ -55,7 +55,7 @@ theorem factorization_card_linearEquiv_two {V : Type*} [AddCommGroup V] [Module 
 theorem factorization_card_isometryGroup_two {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     [FiniteDimensional (ZMod 2) V] {n : ℕ} (hd : finrank (ZMod 2) V = 2 * n)
     (β : LinearMap.BilinForm (ZMod 2) V) (hβ : β.IsAlt) (hnd : β.Nondegenerate) :
-    (Nat.card (TauCeti.BilinForm.isometryGroup β)).factorization 2 = n ^ 2 := by
+    (Nat.card (LinearMap.BilinForm.isometryGroup β)).factorization 2 = n ^ 2 := by
   rw [ComponentInitial.SymplecticFlag.card_isometryGroup n β hβ hnd hd, Nat.card_zmod]
   exact factorization_two_pow_mul_odd (odd_finset_prod _ _ fun j hj =>
     odd_two_pow_sub_one (by have := (Finset.mem_Icc.1 hj).1; omega))
@@ -206,7 +206,7 @@ theorem binary_linear_and_form_isometry_group_two_parts {V : Type*} [AddCommGrou
     [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V] {d : ℕ} (hd : finrank (ZMod 2) V = d) :
     ordProj[2] (Nat.card (V ≃ₗ[ZMod 2] V)) = 2 ^ (d * (d - 1) / 2) ∧
     (∀ n : ℕ, d = 2 * n → ∀ β : LinearMap.BilinForm (ZMod 2) V, β.IsAlt → β.Nondegenerate →
-      ordProj[2] (Nat.card (TauCeti.BilinForm.isometryGroup β)) = 2 ^ (n ^ 2)) ∧
+      ordProj[2] (Nat.card (LinearMap.BilinForm.isometryGroup β)) = 2 ^ (n ^ 2)) ∧
     (∀ n : ℕ, 1 ≤ n → d = 2 * n → ∀ q : QuadraticForm (ZMod 2) V, (polarBilin q).Nondegenerate →
       ordProj[2] (Nat.card (TauCeti.QuadraticMap.orthogonalGroup q)) =
         2 ^ (n * (n - 1) + 1)) := by

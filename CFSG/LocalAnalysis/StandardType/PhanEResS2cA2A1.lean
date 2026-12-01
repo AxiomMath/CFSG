@@ -135,11 +135,9 @@ private theorem pls2a_key_identity {I C : Type} (X : ChamberSystem I C)
     · rw [Matrix.SpecialLinearGroup.coe_GL_coe_matrix, hβ,
         Matrix.SpecialLinearGroup.coe_GL_coe_matrix]
     · rw [Matrix.SpecialLinearGroup.coe_GL_coe_matrix, hβ,
-        Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-        Matrix.SpecialLinearGroup.coe_GL_coe_matrix]
+        Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.coe_GL_coe_matrix]
     · rw [Matrix.SpecialLinearGroup.coe_GL_coe_matrix,
-        Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-        Matrix.SpecialLinearGroup.coe_GL_coe_matrix]
+        Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.coe_GL_coe_matrix]
   have hpsi' : psiA2A1 hK (Θ₀.Φ c) =
       (flagAct (SpecialLinearGroup.toGL (β (SpecialLinearGroup.map (sg K f) A₂))) (stdFlag K 3),
        flagAct (SpecialLinearGroup.toGL (SpecialLinearGroup.map (sg K f) B₁)) (stdFlag K 2)) := by

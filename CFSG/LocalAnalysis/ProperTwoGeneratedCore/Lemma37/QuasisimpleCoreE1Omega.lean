@@ -107,8 +107,10 @@ theorem exists_phiZ
   have hφz : φ (d.wordZ 40) = altRep4A := Subtype.ext (by rw [hφapp, hg4]; rfl)
   have hle : φ.range ≤ Subgroup.centralizer {altRep4A} := by
     rintro _ ⟨s, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hφz, ← map_mul, ← map_mul]
-    exact congrArg φ (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp s.2))
+    rw [Subgroup.mem_centralizer_singleton_iff, ← hφz]
+    change φ s * φ (d.wordZ 40) = φ (d.wordZ 40) * φ s
+    rw [← map_mul, ← map_mul]
+    exact congrArg φ (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp s.2).eq)
   have hrange : φ.range = Subgroup.centralizer {altRep4A} := by
     refine Subgroup.eq_of_le_of_card_ge hle ?_
     rw [card_centralizer_altRep4, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv,

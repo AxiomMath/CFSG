@@ -43,13 +43,12 @@ theorem map_centralizer_singleton_mulAut (σ : MulAut X) (z : X) :
   constructor
   · rintro ⟨w, hw, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hw
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, hw]
+    simpa only [MulEquiv.coe_toMonoidHom] using hw.map σ
   · intro hy
     refine ⟨σ.symm y, ?_, by simp⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     apply σ.injective
-    simpa only [map_mul, MulEquiv.apply_symm_apply] using hy
+    simpa only [map_mul, MulEquiv.apply_symm_apply] using hy.eq
 
 omit [Finite X] in
 theorem isClassicalMember3_mulAut {L : Subgroup X} {z : X} (h : IsClassicalMember3 L z)

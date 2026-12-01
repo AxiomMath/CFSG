@@ -101,7 +101,7 @@ theorem tableZ_exists_diag_nine
     · exact hζne
   let X : SL(3, L) := ⟨Matrix.diagonal v, hdet⟩
   have hXval : (X : Matrix (Fin 3) (Fin 3) L) = Matrix.diagonal v :=
-    Matrix.SpecialLinearGroup.coe_mk (Matrix.diagonal v) hdet
+    Matrix.SpecialLinearGroup.coe_mk hdet
   have hfix : stdUnitary σQ.toRingHom X = X := by
     apply Subtype.ext
     rw [coe_stdUnitary]

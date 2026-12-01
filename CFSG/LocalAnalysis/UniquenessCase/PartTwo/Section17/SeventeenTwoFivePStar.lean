@@ -23,7 +23,7 @@ theorem eq_bot_of_normal_isSolvable_alt5_prod
     (hN : Group.IsSolvable ↥N) : N = ⊥ := by
   classical
   have : Group.IsSolvable ↥N := hN
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hAnot : ¬ Group.IsSolvable (alternatingGroup (Fin 5)) :=
     CFSG.Quasithin.H13.CTK.not_isSolvable_alt5
   let p1 : alternatingGroup (Fin 5) × alternatingGroup (Fin 5) →* alternatingGroup (Fin 5) :=

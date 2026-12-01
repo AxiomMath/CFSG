@@ -222,7 +222,7 @@ theorem centralizer_ZQ : centralizer (ZQ q : Set G) = centralizer {z} := by
   rw [hR.ZQ_eq, zpowers_eq_closure, centralizer_closure]
 
 theorem mem_H0 {g : G} : g ∈ H0 x h q ↔ g ∈ K x h q ∧ g * z = z * g := by
-  rw [H0, mem_inf, hR.centralizer_ZQ, mem_centralizer_singleton_iff]
+  rw [H0, mem_inf, hR.centralizer_ZQ, mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem Q_le_H0 : Q q ≤ H0 x h q := fun _ hg =>
   hR.mem_H0.2 ⟨Q_le_K hg, (hR.commData.commute_of_mem hg (mem_zpowers z))⟩

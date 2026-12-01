@@ -50,8 +50,8 @@ variable (J : V →ₗ[ZMod 2] V)
   map_add' c d := by rw [F4.re_add, F4.im_add, add_smul, add_smul]; abel
   map_mul' c d := by
     ext v
-    simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.mul_apply,
-      Module.End.one_apply, map_add, map_smul, hJ, F4.re_mul, F4.im_mul]
+    simp only [LinearMap.add_apply, LinearMap.smul_apply, mul_apply_eq_comp,
+      one_apply_eq_self, map_add, map_smul, hJ, F4.re_mul, F4.im_mul]
     module
 
 theorem f4End_apply (hJ : ∀ v, J (J v) = J v + v) (c : F4) (v : V) :

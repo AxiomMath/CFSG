@@ -71,14 +71,14 @@ theorem ggQ2s08core_frame_vector {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     have hmC : w * r ∈ GGQ2S08M0 R W r xv := mul_mem hwC hrC
     have hmR : w * r ∈ R := hCR hmC
     have hm_bi : (w * r) (b i₀) = (ε' i₀ * ε'') • b (σ i₀) := by
-      rw [LinearEquiv.mul_apply, hrε i₀, map_smul, hw, smul_smul]
+      rw [mul_apply_eq_comp, hrε i₀, map_smul, hw, smul_smul]
     have hs : ε' i₀ * ε'' ≠ 0 := mul_ne_zero (hε' i₀) hε''
     have hsymm : (w * r).symm (b (σ i₀)) = (ε' i₀ * ε'')⁻¹ • b i₀ := by
       have hb : b (σ i₀) = (ε' i₀ * ε'')⁻¹ • (w * r) (b i₀) := by
         rw [hm_bi, smul_smul, inv_mul_cancel₀ hs, one_smul]
       rw [hb, map_smul, LinearEquiv.symm_apply_apply]
     have ha_bi : ((w * r)⁻¹ * g) (b i₀) = (ε i₀ * (ε' i₀ * ε'')⁻¹) • b i₀ := by
-      rw [LinearEquiv.mul_apply, LinearEquiv.coe_inv, hgε i₀, map_smul, hsymm, smul_smul]
+      rw [mul_apply_eq_comp, LinearEquiv.coe_inv, hgε i₀, map_smul, hsymm, smul_smul]
     have ha_xv : ((w * r)⁻¹ * g) xv = (ε i₀ * (ε' i₀ * ε'')⁻¹) • xv := by
       conv_lhs => rw [hxv]
       rw [map_smul, ha_bi, smul_smul]

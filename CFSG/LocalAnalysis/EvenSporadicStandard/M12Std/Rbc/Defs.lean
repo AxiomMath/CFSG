@@ -152,8 +152,10 @@ theorem eq_top_of_isCompIn_top (hG : IsSimpleGroup G) {M : Subgroup G}
   · exfalso
     have hq := h.isQuasisimple
     subst hbot
+    have hsub : Subsingleton (↥(⊥ : Subgroup G) ⧸ center ↥(⊥ : Subgroup G)) :=
+      Quotient.instSubsingletonQuotient _
     obtain ⟨-, -, a, b, hab⟩ := hq
-    exact hab (Subsingleton.elim _ _)
+    exact hab (@Subsingleton.elim _ hsub _ _)
   · exact htop
 
 theorem InCG.T_eq_bot_last (hG : IsSimpleGroup G) (hna : ∃ a b : G, a * b ≠ b * a)

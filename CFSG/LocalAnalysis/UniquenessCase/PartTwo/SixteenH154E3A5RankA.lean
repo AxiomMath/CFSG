@@ -162,7 +162,7 @@ theorem s16h_e3_card_isAlt_five {X : Type} [Group X] (h : IsAlt X 5) : Nat.card 
 theorem s16h_e3_isSimpleGroup_of_isAlt {X : Type} [Group X] (h : IsAlt X 5) :
     IsSimpleGroup X := by
   obtain ⟨e⟩ := h
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   exact e.isSimpleGroup
 
 omit [Finite W] in

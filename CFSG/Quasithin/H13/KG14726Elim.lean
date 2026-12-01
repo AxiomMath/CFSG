@@ -75,7 +75,7 @@ theorem comap_center_eq_of_perfect [Group.IsPerfect X] (ψ : X →* Y)
               group }
     have hker' : d.ker = ⊤ := by
       rw [eq_top_iff, ← (Group.IsPerfect.commutator_eq_top (G := X))]
-      exact Abelianization.commutator_subset_ker d
+      exact Group.Abelianization.commutator_le_ker d
     rw [mem_center_iff]
     intro y
     have hy : y ∈ d.ker := hker' ▸ mem_top y

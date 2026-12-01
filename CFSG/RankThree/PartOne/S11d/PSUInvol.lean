@@ -24,11 +24,11 @@ theorem exists_isotropic_eigenvector_of_involution {A τ : GL (Fin 3) K}
   set N : Module.End K (Fin 3 → K) := linOf τ - 1 with hN
   have hττ : ∀ v, linOf τ (linOf τ v) = v := fun v => by
     have := congrArg (fun g : GL (Fin 3) K => linOf g v) hτ2
-    simpa [pow_two, linOf_mul, Module.End.mul_apply, linOf_one] using this
+    simpa [pow_two, linOf_mul, mul_apply_eq_comp, linOf_one] using this
   have hNN : ∀ v, N (N v) = 0 := by
     intro v
     have e : N (N v) = (2 : K) • (v - linOf τ v) := by
-      simp only [hN, LinearMap.sub_apply, Module.End.one_apply, map_sub, hττ]
+      simp only [hN, LinearMap.sub_apply, one_apply_eq_self, map_sub, hττ]
       module
     rw [e, h2, zero_smul]
   have hrk_le : LinearMap.range N ≤ LinearMap.ker N := by
@@ -63,8 +63,8 @@ theorem exists_isotropic_eigenvector_of_involution {A τ : GL (Fin 3) K}
   have hAN : ∀ v, linOf A (N v) = N (linOf A v) := by
     intro v
     have := congrArg (fun g : GL (Fin 3) K => linOf g v) hAτ
-    simp only [linOf_mul, Module.End.mul_apply] at this
-    simp only [hN, LinearMap.sub_apply, Module.End.one_apply, map_sub, this]
+    simp only [linOf_mul, mul_apply_eq_comp] at this
+    simp only [hN, LinearMap.sub_apply, one_apply_eq_self, map_sub, this]
   have hAw : linOf A w ∈ Submodule.span K {w} := by
     obtain ⟨v₀, hv₀⟩ := hwR
     rw [← hspan, ← hv₀, hAN]
@@ -75,7 +75,7 @@ theorem exists_isotropic_eigenvector_of_involution {A τ : GL (Fin 3) K}
   have hNw : N w = 0 := by rw [← hv₀]; exact hNN v₀
   have h1 : linOf τ w = w := by
     have := hNw
-    simp only [hN, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at this
+    simp only [hN, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at this
     exact this
   have h3 : linOf τ v₀ = v₀ + w := by
     rw [← hv₀]

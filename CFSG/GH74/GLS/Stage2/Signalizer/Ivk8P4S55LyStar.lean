@@ -37,11 +37,12 @@ theorem ly_central
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hconj : ∀ u v : Y, orderOf u = 2 → orderOf v = 2 → IsConj u v := fun u v hu hv =>
     isConj_of_equiv_of_involutions eT (fun u v hu hv => ly_isConj_of_involutions hu hv) hu hv
-  have e1 : Y ≃* CFSG.Sporadic.Ly.J := eT.trans CFSG.Sporadic.Ly.lyEquivJ
+  have e1 : Y ≃* CFSG.Sporadic.Ly.J Certificates.certificate3085.lySeed :=
+    eT.trans (CFSG.Sporadic.Ly.lyEquivJ Certificates.certificate3085.lySeed)
   have hD := CFSG.Sporadic.Ly.two_weight_rels
   have ha2 := CFSG.Sporadic.Ly.orderOf_a
   obtain ⟨u₁, u₂, u₃, x, y, hu₁, hu₂, hu₃, hx, hy, D⟩ :=
-    @exists_data_of_model Y CFSG.Sporadic.Ly.J _ _ inferInstance e1 hconj 8 hfact _ _ _ _ _ _ ha2 hD
+    @exists_data_of_model Y (CFSG.Sporadic.Ly.J Certificates.certificate3085.lySeed) _ _ inferInstance e1 hconj 8 hfact _ _ _ _ _ _ ha2 hD
       _ hA _ hτA hτ2 hτc
   have hsmall : Nat.card ↥X < p ^ 8 :=
     card_lt_pow_eight hp2 hcardY (fun q hq => ly_not_pow_dvd hq) hX

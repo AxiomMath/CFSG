@@ -42,14 +42,14 @@ theorem resW_mul {W : Submodule K (HypIndex 2 1 → K)} {x y : GL (HypIndex 2 1)
     (hxy : ∀ w ∈ W, ((x * y : GL (HypIndex 2 1) K) : Matrix (HypIndex 2 1) (HypIndex 2 1) K) *ᵥ w ∈ W) :
     resW (x * y) hxy = resW x hx * resW y hy := by
   refine LinearMap.ext fun w => Subtype.ext ?_
-  rw [Module.End.mul_apply, resW_apply, resW_apply, resW_apply, Units.val_mul,
+  rw [mul_apply_eq_comp, resW_apply, resW_apply, resW_apply, Units.val_mul,
     Matrix.mulVec_mulVec]
 
 omit [Finite K] [CharP K 2] in
 theorem resW_one {W : Submodule K (HypIndex 2 1 → K)} (hW : ∀ w ∈ W, (1 : GL (HypIndex 2 1) K) *ᵥ w ∈ W) :
     resW (1 : GL (HypIndex 2 1) K) hW = 1 := by
   refine LinearMap.ext fun w => Subtype.ext ?_
-  rw [resW_apply, Module.End.one_apply, Units.val_one, Matrix.one_mulVec]
+  rw [resW_apply, one_apply_eq_self, Units.val_one, Matrix.one_mulVec]
 
 omit [CharP K 2] in
 theorem card_GL_two_four (hK : Nat.card K = 4) : Nat.card (GL (Fin 2) K) = 180 := by

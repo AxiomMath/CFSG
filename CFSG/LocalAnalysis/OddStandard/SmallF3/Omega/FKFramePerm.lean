@@ -56,7 +56,7 @@ theorem fkPerm_mul {ε : ZMod 3} (fr : PFrame R (Fin 3) (fun _ => ε))
     (σ τ : Equiv.Perm (Fin 3)) :
     fkPerm fr (σ * τ) = fkPerm fr σ * fkPerm fr τ := by
   apply Subtype.ext; apply fr.b.ext'; intro i
-  rw [Subgroup.coe_mul, LinearEquiv.mul_apply, fkPerm_basis, fkPerm_basis, fkPerm_basis]
+  rw [Subgroup.coe_mul, mul_apply_eq_comp, fkPerm_basis, fkPerm_basis, fkPerm_basis]
   rfl
 
 omit [FiniteDimensional (ZMod 3) U] in
@@ -71,7 +71,7 @@ theorem fkPerm_mul_signChange {ε : ZMod 3} (fr : PFrame R (Fin 3) (fun _ => ε)
     fkPerm fr σ * fr.signChange J =
       fr.signChange (J.map σ.toEmbedding) * fkPerm fr σ := by
   apply Subtype.ext; apply fr.b.ext'; intro i
-  rw [Subgroup.coe_mul, Subgroup.coe_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [Subgroup.coe_mul, Subgroup.coe_mul, mul_apply_eq_comp, mul_apply_eq_comp,
     fr.signChange_basis J i]
   by_cases hi : i ∈ J
   · have hmem : σ i ∈ J.map σ.toEmbedding := by rw [Finset.mem_map]; exact ⟨i, hi, rfl⟩

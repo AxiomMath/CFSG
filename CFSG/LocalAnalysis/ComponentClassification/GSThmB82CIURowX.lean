@@ -56,7 +56,8 @@ theorem false_of_even {M : Type} [Group M] [Finite M] (hq : IsQuasisimple M)
   set H := Cb.comap ρ
   have hCH : C ≤ H := fun c hc => by
     show ρ c ∈ Cb
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, mem_centralizer_singleton_iff.mp hc]
+    rw [mem_centralizer_singleton_iff]
+    exact (mem_centralizer_singleton_iff.mp hc).map ρ
   have hCn : (C.subgroupOf H).Normal := by
     constructor
     intro c hc h

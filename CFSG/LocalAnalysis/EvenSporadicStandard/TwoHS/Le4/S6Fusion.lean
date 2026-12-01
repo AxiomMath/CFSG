@@ -296,7 +296,7 @@ theorem centralizer_sq_eq_sup (H : FourHyp G L f) {y : G} (hyf : y * f * y⁻¹ 
     mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 hf2C l hl)
   have hfN : zpowers f ≤ centralizer ({f ^ 2} : Set G) := by
     rw [zpowers_le, mem_centralizer_singleton_iff]
-    group
+    exact Commute.self_pow f 2
   have hMN : L ⊔ zpowers f ≤ centralizer ({f ^ 2} : Set G) := sup_le hLN hfN
   have hKN : (L ⊔ zpowers f) ⊔ zpowers y ≤ centralizer ({f ^ 2} : Set G) :=
     sup_le hMN (zpowers_le.2 hyN)

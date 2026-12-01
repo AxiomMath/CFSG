@@ -79,7 +79,7 @@ private theorem thompson_aux [Finite V] {ρ : Representation (ZMod 2) G V}
     intro g x u
     have h1 : (x : G) * g = g * x := Subgroup.mem_centralizer_iff.1 g.2 x x.2
     simp only [ρ', σ, MonoidHom.comp_apply, Subgroup.coe_subtype, toLE_apply]
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, h1.symm]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, h1.symm]
   have hker : (⟨k, hkC⟩ : C) ∈ CFSG.GroupTheory.AutomorphismAction.CommutingPGroup.fixedKernel ρ' σ := by
     rw [CFSG.GroupTheory.AutomorphismAction.CommutingPGroup.mem_fixedKernel]
     intro u hu
@@ -196,7 +196,7 @@ theorem characteristic_actor_fixes_commutator_fixedSpace_and_centralizes_odd_inv
     have h1 : n⁻¹ * s * n⁻¹⁻¹ ∈ S := conj_mem_commutator hn'.1 hn'.2 hs
     have h2 := hu _ h1
     calc ρ s (ρ n u) = ρ n (ρ (n⁻¹ * s * n⁻¹⁻¹ ) u) := by
-          rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+          rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
           simp [mul_assoc]
       _ = ρ n u := by rw [h2]
   have hcentU : ∀ y ∈ Subgroup.centralizer (S : Set G), ∀ u ∈ fixedSubmodule ρ S,
@@ -205,7 +205,7 @@ theorem characteristic_actor_fixes_commutator_fixedSpace_and_centralizes_odd_inv
     rw [mem_fix] at hu ⊢
     intro s hs
     have h1 : s * y = y * s := Subgroup.mem_centralizer_iff.1 hy s hs
-    rw [← Module.End.mul_apply, ← map_mul, h1, map_mul, Module.End.mul_apply, hu s hs]
+    rw [← mul_apply_eq_comp, ← map_mul, h1, map_mul, mul_apply_eq_comp, hu s hs]
   have fixes_fixedSubmodule : ∀ a ∈ A, ∀ u ∈ fixedSubmodule ρ S, ρ a u = u := by
     set U := fixedSubmodule ρ S with hU
     set W : Submodule (ZMod 2) V :=
@@ -230,8 +230,8 @@ theorem characteristic_actor_fixes_commutator_fixedSpace_and_centralizes_odd_inv
       · rintro _ ⟨a, ha, u, hu, rfl⟩
         have h1 : n * a * n⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.1 hn.2 a).1 ha
         have : ρ n (ρ a u - u) = ρ (n * a * n⁻¹) (ρ n u) - ρ n u := by
-          rw [map_sub, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply,
-            ← Module.End.mul_apply (ρ n⁻¹), ← map_mul, inv_mul_cancel, map_one]
+          rw [map_sub, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+            ← mul_apply_eq_comp (ρ n⁻¹), ← map_mul, inv_mul_cancel, map_one]
           rfl
         rw [this]
         exact Submodule.subset_span ⟨_, h1, _, hUinv n hnn u hu, rfl⟩
@@ -248,7 +248,7 @@ theorem characteristic_actor_fixes_commutator_fixedSpace_and_centralizes_odd_inv
       obtain ⟨s, hs, n, hn, rfl⟩ := this
       have h1 : ρ n w ∈ W := hTn n hn w hw
       have h2 : ρ s (ρ n w) = ρ n w := (mem_fix.1 (hWU h1)) s hs
-      rw [map_mul, Module.End.mul_apply, h2]
+      rw [map_mul, mul_apply_eq_comp, h2]
       exact h1
     have hT2 : IsPGroup 2 T := h51.setting.twoGroup
     obtain ⟨w, hwW, hw0, hwfix⟩ := CFSG.GroupTheory.AutomorphismAction.CommutingPGroup.exists_fixed_of_invariant (p := 2) hT2
@@ -282,9 +282,9 @@ theorem characteristic_actor_fixes_commutator_fixedSpace_and_centralizes_odd_inv
       have h1 : ρ x⁻¹ u ∈ fixedSubmodule ρ S := hcentU _ (hXc (X.inv_mem hx)) u hu
       have h2 : ρ a⁻¹ (ρ x⁻¹ u) = ρ x⁻¹ u := fixes_fixedSubmodule a⁻¹ (A.inv_mem ha) _ h1
       have h3 : ρ x (ρ x⁻¹ u) = u := by
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one]; rfl
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]; rfl
       calc ρ k u = ρ a (ρ x (ρ a⁻¹ (ρ x⁻¹ u))) := by
-            simp [hk, map_mul, Module.End.mul_apply]
+            simp [hk, map_mul]
         _ = u := by rw [h2, h3]; exact fixes_fixedSubmodule a ha u hu
     have := thompson_aux h53.faithful hS2 hkodd hkS hkfix
     have h4 : a * x * a⁻¹ = x := by

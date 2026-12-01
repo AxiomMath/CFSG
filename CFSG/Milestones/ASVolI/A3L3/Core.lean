@@ -1134,12 +1134,12 @@ theorem K_le_Mz : M.K ≤ M.Mz := by
     rw [M.zh_val]
     exact M.K₀_comm hk
   have h1 : k * M.zh = M.zh * k := Subtype.ext h0
-  rw [z, ← map_mul, ← map_mul, h1]
+  rw [commute_iff_eq, z, ← map_mul, ← map_mul, h1]
 
 theorem S_le_Mz : M.S ≤ M.Mz := by
   rintro _ ⟨s, hs, rfl⟩
   refine ⟨⟨s, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-  rw [z, ← map_mul, ← map_mul, M.S₀_comm s hs]
+  rw [commute_iff_eq, z, ← map_mul, ← map_mul, M.S₀_comm s hs]
 
 theorem exists_lift_Mz {m : X} (hm : m ∈ M.Mz) :
     ∃ g : ↥M.Γ, M.c g = m ∧ (g : GL (Fin 3) F) * negDiag3 F = negDiag3 F * g := by
@@ -1227,7 +1227,7 @@ theorem Mz_inf_centralizer : M.Mz ⊓ Subgroup.centralizer (M.K : Set X) = M.D�
       exact this.symm
     refine ⟨⟨⟨d, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩, ?_⟩
     · have hzz : (M.zh : GL (Fin 3) F) * negDiag3 F = negDiag3 F * M.zh := by rw [M.zh_val]
-      rw [z, ← map_mul, ← map_mul, M.D₀_comm hd hzz]
+      rw [commute_iff_eq, z, ← map_mul, ← map_mul, M.D₀_comm hd hzz]
     · show M.c d ∈ Subgroup.centralizer (M.K : Set X)
       rw [Subgroup.mem_centralizer_iff]
       rintro _ ⟨k, hk, rfl⟩

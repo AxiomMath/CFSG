@@ -107,7 +107,9 @@ theorem mem_range_linearSubfieldInclusion {k : Subfield K} {x : projectiveSL n K
     refine ⟨proj n k h, ?_⟩
     rw [linearSubfieldInclusion_proj]
     congr 1
-    exact Subtype.ext (by rw [SpecialLinearGroup.map_apply_coe, hh, hM])
+    exact Subtype.ext (by
+      rw [SpecialLinearGroup.map_apply_coe, hh, ← RingHom.mapMatrix_apply]
+      exact hM)
 
 theorem fieldAut_linearSubfieldInclusion {k : Subfield K} {σ : K ≃+* K}
     (hσ : ∀ c ∈ k, σ c = c) (x : projectiveSL n k) :

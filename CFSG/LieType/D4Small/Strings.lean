@@ -137,10 +137,10 @@ theorem rootOp_card_eq_zero (hK : 4 ≤ Nat.card K)
   · have h2 : a + (2 : ZMod (Nat.card Kˣ)) • castW (Nat.card Kˣ) α ∉ C := by
       exact rootOp_ne_mem hC ha hα (by simpa using h1)
     have hx2 : rootOp D ρ α 2 x = 0 := rootOp_apply_eq_zero hCw hα hx h2
-    rw [← hA2, Module.End.mul_apply, hx2, map_zero]
+    rw [← hA2, mul_apply_eq_comp, hx2, map_zero]
     simp
   · have hx1 : rootOp D ρ α 1 x = 0 := rootOp_apply_eq_zero hCw hα hx (by simpa using h1)
-    rw [← hA1, Module.End.mul_apply, hx1, map_zero]
+    rw [← hA1, mul_apply_eq_comp, hx1, map_zero]
     simp
 
 private theorem one_ne_two_pow_zmod {f l : ℕ} (hl : 2 ^ l < 2 ^ f - 1) (hlpos : 0 < l) :
@@ -279,7 +279,7 @@ private theorem rootOp_sub_pow_apply_eq_zero {l : ℕ}
     have h := rootOp_mul_of_odd (D := D) (ρ := ρ) hα
       (i := (Nat.card Kˣ - 2 ^ l) - 1) (j := 1) hij hodd'
     rwa [show (Nat.card Kˣ - 2 ^ l) - 1 + 1 = Nat.card Kˣ - 2 ^ l by omega] at h
-  rw [← hA, Module.End.mul_apply, h1x, map_zero]
+  rw [← hA, mul_apply_eq_comp, h1x, map_zero]
 
 private theorem rootOp_pred_card_apply_eq_zero (hN3 : 3 ≤ Nat.card Kˣ)
     (hCw : ∀ a, a ∈ C ↔ D.wtSpace ρ a ≠ ⊥)
@@ -300,7 +300,7 @@ private theorem rootOp_pred_card_apply_eq_zero (hN3 : 3 ≤ Nat.card Kˣ)
       (i := Nat.card Kˣ - 3) (j := 2) (by omega) hodd'
     rwa [show Nat.card Kˣ - 3 + 2 = Nat.card Kˣ - 1 by omega] at h
   have h2x : rootOp D ρ α 2 x = 0 := rootOp_apply_eq_zero hCw hα hx h2not
-  rw [← hA, Module.End.mul_apply, h2x, map_zero]
+  rw [← hA, mul_apply_eq_comp, h2x, map_zero]
 
 omit [CharP K 2] in
 private theorem rootOp_apply_eq_zero_of_ne_pm (hCw : ∀ a, a ∈ C ↔ D.wtSpace ρ a ≠ ⊥)
@@ -412,7 +412,7 @@ theorem rho_x_eq_of_eight_le (hK : 8 ≤ Nat.card K)
   refine ext_of_wtSpace hCw ?_
   intro a ha x hx
   rw [rho_x_eq_sum D ρ α hα c, LinearMap.sum_apply]
-  simp only [LinearMap.smul_apply, LinearMap.add_apply, Module.End.one_apply]
+  simp only [LinearMap.smul_apply, LinearMap.add_apply, one_apply_eq_self]
   exact rootOp_sum_eq_of_small_class hK hCw hl hC hα c ha hx
 
 omit [Finite K] [CharP K 2] in
@@ -468,7 +468,7 @@ theorem rho_x_eq_of_card_eq_four (hK : Nat.card K = 4)
   refine ext_of_wtSpace hCw ?_
   intro a ha x hx
   rw [rho_x_eq_sum D ρ α hα c, LinearMap.sum_apply, hN]
-  simp only [LinearMap.smul_apply, LinearMap.add_apply, Module.End.one_apply]
+  simp only [LinearMap.smul_apply, LinearMap.add_apply, one_apply_eq_self]
   rw [Finset.sum_range_succ', Finset.sum_range_succ', Finset.sum_range_succ',
     Finset.sum_range_succ']
   have hf0 : c ^ 0 • rootOp D ρ α 0 x = x := by

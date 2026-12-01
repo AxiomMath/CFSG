@@ -217,7 +217,7 @@ theorem isQuasisimple_isometrySL_alt [Finite K] (hK : ringChar K ≠ 2) (hn : 4 
       hI.1.commutator_eq_top
     have hle : commutator (CatalogueBGraphForm.isometryGroup n K R) ≤
         (GeneralLinearGroup.det.comp (CatalogueBGraphForm.isometryGroup n K R).subtype).ker :=
-      Abelianization.commutator_subset_ker _
+      Group.Abelianization.commutator_le_ker _
     have h1 := hle (hperf ▸ mem_top (⟨G, hG⟩ : CatalogueBGraphForm.isometryGroup n K R))
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, Units.ext_iff,
       GeneralLinearGroup.val_det_apply, Units.val_one] at h1

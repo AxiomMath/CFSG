@@ -27,7 +27,7 @@ lemma indexEquiv_cube (hσ3 : σ ^ 3 = 1) (i : ι) :
 lemma mem_fixedWeylGroup {w : P.weylGroup} :
     w ∈ fixedWeylGroup σ ↔ (w : P.Aut) * σ = σ * w := by
   rw [fixedWeylGroup, Subgroup.mem_comap, Subgroup.coe_subtype,
-    Subgroup.mem_centralizer_singleton_iff]
+    Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 lemma conj_reflection (j : ι) :
     σ * RootPairing.Equiv.reflection P j * σ⁻¹ =
@@ -365,7 +365,7 @@ lemma isPos_and_height_orbitReflection [DecidableEq ι] [P.IsReduced] [Module.Is
   by_cases hk1 : σ.indexEquiv k = k
   · have hO : orbitFinset σ k = {k} := by simp [orbitFinset, hk1]
     rw [orbitReflection_of_eq σ hk1, weylGroupToPerm_ofIdx, hO, Finset.sum_singleton,
-      height_reflectionPerm_of_mem_support P b hk]
+      b.height_reflectionPerm_of_mem_support hk]
     exact ⟨hi.reflectionPerm hk (hne hk), rfl⟩
   have hk1b := hσ k hk
   have hk2b := hσ _ hk1b
@@ -418,8 +418,8 @@ lemma isPos_and_height_orbitReflection [DecidableEq ι] [P.IsReduced] [Module.Is
     rfl
   rw [hπ]
   refine ⟨hp₂.reflectionPerm hk hi₂ne, ?_⟩
-  rw [height_reflectionPerm_of_mem_support P b hk, hi₂, height_reflectionPerm_of_mem_support P b hk1b,
-    hi₁, height_reflectionPerm_of_mem_support P b hk2b, pairingIn_reflectionPerm_left,
+  rw [b.height_reflectionPerm_of_mem_support hk, hi₂, b.height_reflectionPerm_of_mem_support hk1b,
+    hi₁, b.height_reflectionPerm_of_mem_support hk2b, pairingIn_reflectionPerm_left,
     pairingIn_reflectionPerm_left, pairingIn_reflectionPerm_left, o12.2, o02.2, o01.2, hO]
   ring
 

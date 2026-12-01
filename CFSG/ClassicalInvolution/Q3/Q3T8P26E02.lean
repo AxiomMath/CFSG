@@ -7,14 +7,12 @@ import CFSG.ClassicalInvolution.Asc77.AscT8ZC2EngB
 
 public section
 
-set_option linter.unusedSectionVars false
 set_option autoImplicit false
 
 namespace CFSG.ClassicalInvolution.Q3.Q3T8
 
 section
 
-set_option linter.unusedSectionVars false
 namespace Asc77
 open CFSG.ClassicalInvolution.Asc77
 open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
@@ -132,7 +130,6 @@ end
 
 section
 
-set_option linter.unusedSectionVars false
 namespace Asc77
 open CFSG.ClassicalInvolution.Asc77
 open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
@@ -253,7 +250,6 @@ end
 
 section
 
-set_option linter.unusedSectionVars false
 namespace Asc77
 open CFSG.ClassicalInvolution.Asc77
 open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
@@ -265,8 +261,8 @@ open CFSG.ClassicalInvolution.Asc77.T8ZZ
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup G} {z t : G}
 
-variable [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.AlphaFrame3] in
-theorem ncard_commonNbr_le [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t)
+theorem ncard_commonNbr_le (hAF : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.AlphaFrame3)
+    [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t)
     (hdisc : ¬ DConnected Ω) (hμ : MuIsoWylD4 Ω W) (hne : dComp Ω K ≠ dstarComp Ω K)
     (huni : ∀ M ∈ omegaNbr Ω K, ∀ s : G, IsUniqueInvolution M s →
       ¬ DConnected (Q3T7.layerFam3 Ω (z * s)))
@@ -282,7 +278,7 @@ theorem ncard_commonNbr_le [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t)
   have hnc' : ¬ DbarConnected Ω W' := T8X.not_dbarConnected_of_ne hstd hne
   obtain ⟨F'⟩ := T8YY.exists_frameData hstd hμ' hnc'
   have hα' : alphaOf (Subgroup.closure ({s, z} : Set G)) = ⊥ := by
-    rw [(T8U.alphaOf_eq_of_omegaNbr_frame hs.stand hs.noTwins hframe hs.hz hs' hs.ht hM
+    rw [(T8U.alphaOf_eq_of_omegaNbr_frame hAF hs.stand hs.noTwins hframe hs.hz hs' hs.ht hM
       hs.hJ).symm]
     exact hα
   have hsub : omegaNbr Ω K ∩ omegaNbr Ω M ⊆ {(F'.ρ 2).K, (F'.ρ 3).K} := by
@@ -300,8 +296,8 @@ theorem ncard_commonNbr_le [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t)
   refine (Set.ncard_insert_le _ _).trans ?_
   rw [Set.ncard_singleton]
 
-variable [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.AlphaFrame3] in
-theorem commonNbr_frame_eq [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t)
+theorem commonNbr_frame_eq (hAF : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.AlphaFrame3)
+    [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t)
     (hdisc : ¬ DConnected Ω) (hμ : MuIsoWylD4 Ω W) (hne : dComp Ω K ≠ dstarComp Ω K)
     (huni : ∀ M ∈ omegaNbr Ω K, ∀ s : G, IsUniqueInvolution M s →
       ¬ DConnected (Q3T7.layerFam3 Ω (z * s)))
@@ -309,7 +305,7 @@ theorem commonNbr_frame_eq [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t)
     {j : Fin 4} (hj : j ≠ 0) {L : Subgroup G} (hLK : L ∈ omegaNbr Ω K)
     (hLj : L ∈ omegaNbr Ω (F.ρ j).K) : ∃ i : Fin 4, i ≠ 0 ∧ i ≠ j ∧ L = (F.ρ i).K := by
   exact CFSG.ClassicalInvolution.Asc77.T8ZZ.commonNbr_frame_eq_of F hj hLK hLj
-    (fun hM => ncard_commonNbr_le hs hdisc hμ hne huni hα hM)
+    (fun hM => ncard_commonNbr_le hAF hs hdisc hμ hne huni hα hM)
 end T8ZZ
 end Asc77
 

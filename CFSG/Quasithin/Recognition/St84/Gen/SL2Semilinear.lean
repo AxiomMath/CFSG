@@ -249,7 +249,7 @@ theorem exists_ringEquiv_of_map_mul {F : Type*} [Field F] (l a c : F →+ F)
     · intro x y hxy
       apply hl.1
       have h' : l x / l 1 = l y / l 1 := hxy
-      exact (div_left_inj' hl1).mp h'
+      exact (div_left_inj₀ hl1).mp h'
     · intro r
       obtain ⟨x, hx⟩ := hl.2 (r * l 1)
       refine ⟨x, ?_⟩

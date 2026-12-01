@@ -54,7 +54,7 @@ theorem TBJOmData.exists_mem_specialBlock_conj (Δ : TBJOmData Q p A r)
       intro m
       induction m with
       | zero => simp
-      | succ m ih => rw [pow_succ, LinearEquiv.mul_apply, hsupp v h₁ h₂, ih]
+      | succ m ih => rw [pow_succ, mul_apply_eq_comp, hsupp v h₁ h₂, ih]
     exact hfixN N
   have hfix : ∀ v ∈ othersSpace (Δ.τ f₀).toLinearMap h, n v = v :=
     fixes_othersSpace_of_supported hy hh hi hk hsupp'

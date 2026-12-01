@@ -145,7 +145,7 @@ theorem commutatorElement_mem_of_pairOrbit
       simp only [commutatorElement_def]
       group
     rw [← hγ', ← hδ', e]
-    exact Subgroup.Normal.conj_mem inferInstance _ (ih (εγ * s) (εδ * t)) ñ
+    exact (inferInstance : H.Normal).conj_mem _ (ih (εγ * s) (εδ * t)) ñ
 
 end Orbit
 

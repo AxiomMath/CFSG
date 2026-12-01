@@ -299,7 +299,7 @@ theorem uq_inf_centralizer_eq (h : PUHyp M T L)
   have hker : κ.ker = (Subgroup.centralizer ({f} : Set G)).subgroupOf (Uq M T L) := by
     ext u
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff,
-      ← commutatorElement_eq_one_iff_mul_comm, ← coe_commMap hUab hfN u, ← hκ]
+      ← commutatorElement_eq_one_iff_commute, ← coe_commMap hUab hfN u, ← hκ]
     exact ⟨fun hh => by rw [hh]; rfl, fun hh => Subtype.ext hh⟩
   have hrel : (Subgroup.centralizer ({f} : Set G)).relIndex (Uq M T L) = 4 := by
     rw [Subgroup.relIndex, ← hker, Subgroup.index_ker,

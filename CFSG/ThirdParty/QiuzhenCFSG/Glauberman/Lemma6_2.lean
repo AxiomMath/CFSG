@@ -176,7 +176,7 @@ def preserves (D : Lemma62Data p hpodd V H) (W : Submodule (ZMod p) V) : Subgrou
       exact (Units.inv_mul_eq_one (u := D.ρ a) (a := ((D.ρ a) : V →ₗ[ZMod p] V))).mpr rfl
     have hρv : D.lin a⁻¹ v = w.1 := by
       have hev : D.lin a⁻¹ (f w.1) = w.1 := by
-        simpa [f, Module.End.mul_apply] using
+        simpa [f, mul_apply_eq_comp] using
           congrArg (fun e : V →ₗ[ZMod p] V => e w.1) hunit
       calc
         D.lin a⁻¹ v = D.lin a⁻¹ (f w.1) := by rw [hfw]
@@ -228,7 +228,7 @@ lemma imN_le_kerN (hN2 : N ^ 2 = 0) : (N).range ≤ (N).ker := by
   rcases hv with ⟨w, rfl⟩
   rw [LinearMap.mem_ker]
   have hNN : N * N = 0 := N_sq D x hN2
-  simpa [Module.End.mul_apply] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hNN
+  simpa [mul_apply_eq_comp] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hNN
 
 omit [FiniteDimensional (ZMod p) V] in
 lemma kerN_ne_top (hNnz : N ≠ 0) : (N).ker ≠ ⊤ := by
@@ -253,7 +253,7 @@ lemma imM_ne_top (hM2 : M ^ 2 = 0) (hMnz : M ≠ 0) : (M).range ≠ ⊤ := by
   obtain ⟨w, hw⟩ := (LinearMap.range_eq_top.mp h) u
   have hMM : M * M = 0 := M_sq D y hM2
   have hmu : M (M w) = 0 := by
-    simpa [Module.End.mul_apply] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hMM
+    simpa [mul_apply_eq_comp] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hMM
   calc
     M u = M (M w) := by rw [hw]
     _ = 0 := hmu
@@ -308,7 +308,7 @@ lemma y_preserves_kerN_inf_imM (hM2 : M ^ 2 = 0) : y ∈ D.preserves ((N).ker �
     have hMv : M v = 0 := by
       rcases (LinearMap.mem_range.mp hv2) with ⟨w, rfl⟩
       have hMM : M * M = 0 := M_sq D y hM2
-      simpa [Module.End.mul_apply] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hMM
+      simpa [mul_apply_eq_comp] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hMM
     have hD : D.lin y v = v := by
       calc
         D.lin y v = v + M v := lin_y_apply D y v
@@ -322,7 +322,7 @@ lemma y_preserves_kerN_inf_imM (hM2 : M ^ 2 = 0) : y ∈ D.preserves ((N).ker �
     refine ⟨w, ?_⟩
     have hMM : M * M = 0 := M_sq D y hM2
     have h : M (M w) = 0 := by
-      simpa [Module.End.mul_apply] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hMM
+      simpa [mul_apply_eq_comp] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hMM
     rw [h, add_zero]
 
 /-- `ker (x-1) ∩ im (y-1) = 0`. -/
@@ -351,12 +351,12 @@ lemma x_preserves_imN_inf_imM (hN2 : N ^ 2 = 0) : x ∈ D.preserves ((N).range �
     refine ⟨w, ?_⟩
     have hNN : N * N = 0 := N_sq D x hN2
     have h : N (N w) = 0 := by
-      simpa [Module.End.mul_apply] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hNN
+      simpa [mul_apply_eq_comp] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hNN
     rw [h, add_zero]
   · have hNv : N v = 0 := by
       rcases (LinearMap.mem_range.mp hv1) with ⟨w, rfl⟩
       have hNN : N * N = 0 := N_sq D x hN2
-      simpa [Module.End.mul_apply] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hNN
+      simpa [mul_apply_eq_comp] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hNN
     have hD : D.lin x v = v := by
       calc
         D.lin x v = v + N v := lin_x_apply D x v
@@ -373,7 +373,7 @@ lemma y_preserves_imN_inf_imM (hM2 : M ^ 2 = 0) : y ∈ D.preserves ((N).range �
   · have hMv : M v = 0 := by
       rcases (LinearMap.mem_range.mp hv2) with ⟨w, rfl⟩
       have hMM : M * M = 0 := M_sq D y hM2
-      simpa [Module.End.mul_apply] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hMM
+      simpa [mul_apply_eq_comp] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hMM
     have hD : D.lin y v = v := by
       calc
         D.lin y v = v + M v := lin_y_apply D y v
@@ -387,7 +387,7 @@ lemma y_preserves_imN_inf_imM (hM2 : M ^ 2 = 0) : y ∈ D.preserves ((N).range �
     refine ⟨w, ?_⟩
     have hMM : M * M = 0 := M_sq D y hM2
     have h : M (M w) = 0 := by
-      simpa [Module.End.mul_apply] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hMM
+      simpa [mul_apply_eq_comp] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hMM
     rw [h, add_zero]
 
 /-- `im (x-1) ∩ im (y-1) = 0`. -/
@@ -411,7 +411,7 @@ lemma x_preserves_imN_add_imM (hN2 : N ^ 2 = 0) : x ∈ D.preserves ((N).range �
   have hNa : N a = 0 := by
     rcases (LinearMap.mem_range.mp ha) with ⟨w, rfl⟩
     have hNN : N * N = 0 := N_sq D x hN2
-    simpa [Module.End.mul_apply] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hNN
+    simpa [mul_apply_eq_comp] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hNN
   have hNb : N b ∈ (N).range := by
     rw [LinearMap.mem_range]
     exact ⟨b, rfl⟩
@@ -436,7 +436,7 @@ lemma y_preserves_imN_add_imM (hM2 : M ^ 2 = 0) : y ∈ D.preserves ((N).range �
   have hMb : M b = 0 := by
     rcases (LinearMap.mem_range.mp hb) with ⟨w, rfl⟩
     have hMM : M * M = 0 := M_sq D y hM2
-    simpa [Module.End.mul_apply] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hMM
+    simpa [mul_apply_eq_comp] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hMM
   have hMa : M a ∈ (M).range := by
     rw [LinearMap.mem_range]
     exact ⟨a, rfl⟩
@@ -483,7 +483,7 @@ lemma kerM_inf_imN_eq_bot (hcl : Subgroup.closure ({x, y} : Set H) = ⊤)
       have hNv : N v = 0 := by
         rcases (LinearMap.mem_range.mp hv2) with ⟨w, rfl⟩
         have hNN : N * N = 0 := N_sq D x hN2
-        simpa [Module.End.mul_apply] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hNN
+        simpa [mul_apply_eq_comp] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hNN
       have hD : D.lin x v = v := by
         calc
           D.lin x v = v + N v := lin_x_apply D x v
@@ -497,7 +497,7 @@ lemma kerM_inf_imN_eq_bot (hcl : Subgroup.closure ({x, y} : Set H) = ⊤)
       refine ⟨w, ?_⟩
       have hNN : N * N = 0 := N_sq D x hN2
       have h : N (N w) = 0 := by
-        simpa [Module.End.mul_apply] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hNN
+        simpa [mul_apply_eq_comp] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hNN
       rw [h, add_zero]
   have hy : y ∈ D.preserves ((M).ker ⊓ (N).range) := by
     intro v hv
@@ -647,7 +647,7 @@ lemma x_preserves_tildeU (_hcl : Subgroup.closure ({x, y} : Set H) = ⊤)
     calc
       N (u : V) = N (N w) := by rw [hw]
       _ = 0 := by
-        simpa [Module.End.mul_apply] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hNN
+        simpa [mul_apply_eq_comp] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hNN
   -- N b = (S u : V) ∈ U (the first factor)
   have hNb : N b ∈ U.map (N).range.subtype := by
     rcases (Submodule.mem_map.mp hb) with ⟨c, hc, hcb⟩
@@ -699,7 +699,7 @@ lemma y_preserves_tildeU (_hcl : Subgroup.closure ({x, y} : Set H) = ⊤)
       _ = M (((M).range.subtype ((tIso N M hT hrank).toLinearMap u)) : V) := by rw [← hcu]
       _ = (M * M) (((N).range.subtype u) : V) := rfl
       _ = 0 := by
-        simpa [Module.End.mul_apply] using
+        simpa [mul_apply_eq_comp] using
           congrArg (fun e : V →ₗ[ZMod p] V => e ((N).range.subtype u : V)) hMM
   have hD : D.lin y v = a + b + M (a + b) := by
     calc
@@ -1282,7 +1282,7 @@ public theorem lemma6_2_model_of_generators (hpodd : p ≠ 2)
     rcases a.2 with ⟨v, hv⟩
     have h := congrArg (fun f : Module.End (ZMod p) V => f v) hN2
     have hNN : N (N v) = 0 := by
-      simpa [pow_two, Module.End.mul_apply] using h
+      simpa [pow_two, mul_apply_eq_comp] using h
     calc
       N (a : V) = N (N v) := by rw [hv]
       _ = 0 := hNN
@@ -1290,7 +1290,7 @@ public theorem lemma6_2_model_of_generators (hpodd : p ≠ 2)
     rcases b.2 with ⟨v, hv⟩
     have h := congrArg (fun f : Module.End (ZMod p) V => f v) hM2
     have hMM : M (M v) = 0 := by
-      simpa [pow_two, Module.End.mul_apply] using h
+      simpa [pow_two, mul_apply_eq_comp] using h
     calc
       M (b : V) = M (M v) := by rw [hv]
       _ = 0 := hMM
@@ -1310,13 +1310,13 @@ public theorem lemma6_2_model_of_generators (hpodd : p ≠ 2)
     let z := E.symm v
     rw [show v = E z from (E.apply_symm_apply v).symm]
     rcases z with ⟨a, b⟩
-    rw [Module.End.mul_apply, Module.End.mul_apply, hφ, hxcoord, hxcoord, hφ]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hφ, hxcoord, hxcoord, hφ]
     apply congrArg E
     apply Prod.ext
     · simp only [map_add]
       have hcapp := congrArg
         (fun f : Module.End (ZMod p) N.range => f (t.symm b)) (hcomm k).eq
-      simpa [Module.End.mul_apply, hR] using hcapp
+      simpa [mul_apply_eq_comp, hR] using hcapp
     · rfl
   have hyφ (k : K) : Commute (1 + M) (φ k) := by
     rw [commute_iff_eq]
@@ -1325,7 +1325,7 @@ public theorem lemma6_2_model_of_generators (hpodd : p ≠ 2)
     let z := E.symm v
     rw [show v = E z from (E.apply_symm_apply v).symm]
     rcases z with ⟨a, b⟩
-    rw [Module.End.mul_apply, Module.End.mul_apply, hφ, hycoord, hycoord, hφ]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hφ, hycoord, hycoord, hφ]
     apply congrArg E
     apply Prod.ext
     · rfl
@@ -1469,7 +1469,7 @@ public theorem lemma6_2_model_of_generators (hpodd : p ≠ 2)
       congr 1
       have happ := congrArg
         (fun f : Module.End (ZMod p) N.range => f (ψ c w)) hrmap
-      simpa [Module.End.mul_apply] using happ.symm
+      simpa [mul_apply_eq_comp] using happ.symm
     · rfl
   have hymodel (a c : K) :
       coord.toFun (D.lin y (coord.symm.toFun (a, c))) = (a, c + a) := by
@@ -1603,7 +1603,7 @@ public theorem lemma6_2_part_c (hpodd : p ≠ 2) {V : Type*} [AddCommGroup V] [M
       (D.ρ h : V →ₗ[ZMod p] V) (k • v) =
         k • (D.ρ h : V →ₗ[ZMod p] V) v := by
     change D.lin h (φ k v) = φ k (D.lin h v)
-    simpa [Module.End.mul_apply] using
+    simpa [mul_apply_eq_comp] using
       congrArg (fun e : Module.End (ZMod p) V => e v) (hall h k)
   exact Dickson.two_transvections_classification (hpodd := hpodd)
     D.ρ D.faithful K hlinear

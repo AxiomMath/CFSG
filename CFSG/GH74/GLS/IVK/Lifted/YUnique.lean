@@ -42,8 +42,8 @@ end Img2
 noncomputable def slEquivOfRingEquiv {R S : Type} [CommRing R] [CommRing S] (f : R ≃+* S) :
     SpecialLinearGroup (Fin 2) R ≃* SpecialLinearGroup (Fin 2) S :=
   MonoidHom.toMulEquiv (SpecialLinearGroup.map f.toRingHom) (SpecialLinearGroup.map f.symm.toRingHom)
-    (by ext A : 1; apply Subtype.ext; ext i j; simp [Matrix.SpecialLinearGroup.map_apply_coe])
-    (by ext A : 1; apply Subtype.ext; ext i j; simp [Matrix.SpecialLinearGroup.map_apply_coe])
+    (by ext A : 1; apply Subtype.ext; ext i j; simp)
+    (by ext A : 1; apply Subtype.ext; ext i j; simp)
 
 theorem ivk_Y_unique_of_II4 (h44 : II4_44) (hII : II4_4_4_center) : IVK_Y_unique := by
   intro G _ _ z S K₁ K₂ t u q w hC hconcl Gs _ _ z' S' t' w' E₁ E₂ _hmodel hz'2 hZS' hdat hw

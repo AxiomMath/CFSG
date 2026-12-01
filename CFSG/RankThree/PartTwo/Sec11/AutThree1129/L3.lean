@@ -23,12 +23,12 @@ open CFSG.Assembly.RankThreeEven (projImage projSL projSU)
 
 theorem subsingleton_of_perfect_solvable (J : Type) [Group J] [Group.IsPerfect J]
     [Group.IsSolvable J] : Subsingleton J := by
-  have hall : ∀ n, derivedSeries J n = ⊤ := by
+  have hall : ∀ n, Subgroup.derivedSeries J n = ⊤ := by
     intro n
     induction n with
     | zero => rfl
     | succ n ih =>
-      rw [derivedSeries_succ, ih]
+      rw [Subgroup.derivedSeries_succ, ih]
       exact Group.IsPerfect.commutator_eq_top
   obtain ⟨n, hn⟩ := (inferInstance : Group.IsSolvable J).solvable
   have htop : (⊤ : Subgroup J) = ⊥ := (hall n).symm.trans hn
@@ -49,7 +49,7 @@ theorem card_le_27_of_model {π : Bool} {p f : ℕ} {K : Type} [Field K]
     have hd := CFSG.RankThree.PartTwo.Sec15.Proof158Cartan.modNine_of_three_dvd hq hf
     cases π
     · exact hd.resolve_left (fun h1 => by simp only [Sec4.ModThree, Bool.cond_false] at hq; omega)
-    · exact hd.resolve_right (fun h8 => by simp only [Sec4.ModThree, _root_.Bool.cond_true] at hq; omega)
+    · exact hd.resolve_right (fun h8 => by simp only [Sec4.ModThree, Bool.cond_true] at hq; omega)
   have := hK.finite
   have : Finite (Matrix.ProjGenLinGroup (Fin 3) K) :=
     Finite.of_surjective Matrix.ProjGenLinGroup.mk Matrix.ProjGenLinGroup.mk_surjective

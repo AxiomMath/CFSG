@@ -33,9 +33,8 @@ theorem exists_centralizer_mulEquiv (e : X ≃* H) (a : X) (b : H) (h : IsConj (
   have key : ∀ x : X, x ∈ Subgroup.centralizer ({a} : Set X) ↔
       φ x ∈ Subgroup.centralizer ({b} : Set H) := by
     intro x
-    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, ← hφ,
-      ← map_mul, ← map_mul]
-    exact φ.injective.eq_iff.symm
+    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, ← hφ]
+    exact (commute_map_iff (f := φ) φ.injective).symm
   refine ⟨{
     toFun := fun x => ⟨φ x.1, (key x.1).1 x.2⟩
     invFun := fun y => ⟨φ.symm y.1, (key (φ.symm y.1)).2 (by

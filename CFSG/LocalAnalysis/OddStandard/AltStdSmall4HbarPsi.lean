@@ -107,7 +107,7 @@ theorem autOf_apply (f : (Fin 6 → ZMod 2) ≃ₗ[ZMod 2] (Fin 6 → ZMod 2)) (
     rw [linOf_apply, autOf_apply, Equiv.symm_apply_apply, Equiv.symm_apply_apply]
   map_mul' φ ψ := by
     refine LinearEquiv.ext fun x => ?_
-    rw [LinearEquiv.mul_apply, linOf_apply, linOf_apply, linOf_apply, MulAut.mul_apply,
+    rw [mul_apply_eq_comp, linOf_apply, linOf_apply, linOf_apply, MulAut.mul_apply,
       Equiv.apply_symm_apply]
 
 @[expose] noncomputable def psi : MulAut T ≃* GL (Fin 6) (ZMod 2) :=

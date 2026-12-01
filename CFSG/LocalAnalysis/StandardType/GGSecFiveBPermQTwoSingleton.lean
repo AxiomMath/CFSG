@@ -218,13 +218,12 @@ private theorem map_inf_centralizer_zpowers_eq {A G : Type} [Group A] [Group G]
     change u ∈ centralizer ({z} : Set A)
     rw [mem_centralizer_singleton_iff]
     apply hφ
-    simpa only [map_mul] using mem_centralizer_singleton_iff.mp hc
+    simpa only [map_mul] using (mem_centralizer_singleton_iff.mp hc).eq
   · rintro ⟨u, ⟨hu, hc⟩, rfl⟩
     refine ⟨⟨u, hu, rfl⟩, ?_⟩
     change φ u ∈ centralizer ({φ z} : Set G)
     rw [mem_centralizer_singleton_iff]
-    have hcomm : u * z = z * u := mem_centralizer_singleton_iff.mp hc
-    rw [← map_mul, ← map_mul, hcomm]
+    exact (mem_centralizer_singleton_iff.mp hc).map φ
 
 end QTwoSingleton
 

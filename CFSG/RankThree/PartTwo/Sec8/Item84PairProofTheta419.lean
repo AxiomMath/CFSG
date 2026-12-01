@@ -216,7 +216,7 @@ theorem kF89J_of_theta (h419 : Sec4.Item4_19ThetaJ3) (hJ3 : KF89NotJ3) (hcent : 
       have : y = x := Subtype.ext hyx
       rw [← this]
       exact ⟨y, hy, rfl⟩
-    · rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
       apply Subtype.ext
       exact Subgroup.mem_centralizer_singleton_iff.mp (hX hxXC.1)

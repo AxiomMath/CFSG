@@ -387,7 +387,7 @@ theorem exists_odd_relIndex_gen_of_mulAut {G : Type*} [Group G] [Finite G] {L : 
     exact P.not_dvd_index (hdvd.trans (index_dvd_of_le hPB))
   set Φ := zpowers φ ⊓ β.range
   have : IsCyclic Φ := isCyclic_of_le inf_le_left
-  obtain ⟨ψ₀, hψ₀⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top Φ).1 inferInstance
+  obtain ⟨ψ₀, hψ₀⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq Φ).1 inferInstance
   have hψ₀Φ : ψ₀ ∈ Φ := hψ₀ ▸ mem_zpowers ψ₀
   obtain ⟨x₀, hx₀⟩ := MonoidHom.mem_range.1 hψ₀Φ.2
   have hx₀M₀ : (x₀ : G) ∈ M₀ := (hmemM₀ x₀ x₀.2).2 (by

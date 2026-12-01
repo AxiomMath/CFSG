@@ -43,7 +43,7 @@ theorem nonempty_derivedCentralQuotient_mulEquiv_reeGamma
 theorem large_Ree_model_Schreier
     (G : Type) [Group G] (p f : ℕ)
     (h : ReeTitsModel G .twistedF4 p f) :
-    Finite G ∧ derivedSeries (Outer G) 3 = ⊥ ∧ Group.IsSolvable (Outer G) ∧ p = 2 ∧
+    Finite G ∧ Subgroup.derivedSeries (Outer G) 3 = ⊥ ∧ Group.IsSolvable (Outer G) ∧ p = 2 ∧
     (∃ a : ℕ, 1 ≤ a ∧ f = 2 * a + 1) ∧
     ∀ (a : ℕ) (K : Type) [Field K] [Finite K] [CharP K F4.prime], f = 2 * a + 1 →
       Nat.card K = p ^ f →
@@ -75,7 +75,7 @@ theorem large_Ree_model_Schreier
   obtain ⟨E⟩ := hiso a K hfa hK ⟨e⟩
   have hK' : Nat.card K = 2 ^ (2 * a + 1) := by rw [hK, hfa]
   have := finite_modGL (τ := F4.tag) (K := K)
-  have hOut : derivedSeries (Outer G) 3 = ⊥ :=
+  have hOut : Subgroup.derivedSeries (Outer G) 3 = ⊥ :=
     derivedSeries_outer_eq_bot_of_mulEquiv E (large_Ree_fixed_group_Schreier a ha K hK').2.2.2
   exact ⟨Finite.of_equiv _ E.symm.toEquiv, hOut, ⟨⟨3, hOut⟩⟩, rfl, ⟨a, ha, hfa⟩, hiso⟩
 

@@ -220,12 +220,12 @@ theorem eq_one_of_fix_of_quot_fix [CharP K 2] {A : Type*} [Group A] (ρ : A →*
     intro v
     set u := ρ a v - v
     have hu : ρ a u = u := hW u (hq v)
-    rw [pow_two, map_mul, Module.End.mul_apply, show ρ a v = v + u by simp [u]]
+    rw [pow_two, map_mul, mul_apply_eq_comp, show ρ a v = v + u by simp [u]]
     rw [map_add, hu, show ρ a v = v + u by simp [u], add_assoc, ← two_smul K u,
       CharTwo.two_eq_zero, zero_smul, add_zero]
   ext v
   rw [show a = (a ^ 2) ^ 2 by rw [← pow_mul, show 2 * 2 = 3 + 1 by rfl, pow_succ, ha, one_mul],
-    pow_two, map_mul, Module.End.mul_apply, h2, h2, Module.End.one_apply]
+    pow_two, map_mul, mul_apply_eq_comp, h2, h2, one_apply_eq_self]
 
 
 section Bounds
@@ -262,7 +262,7 @@ theorem ker_toGLRep {A : Type*} [Group A] (σ : A →* Module.End K W) :
   · intro h
     refine LinearEquiv.ext fun w => ?_
     change σ a w = w
-    rw [h, Module.End.one_apply]
+    rw [h, one_apply_eq_self]
 
 abbrev rangeCommGroup {A : Type*} [CommGroup A] (τ : A →* (W ≃ₗ[K] W)) :
     CommGroup τ.range :=
@@ -358,7 +358,7 @@ theorem card_le_three_of_fix {A : Type*} [CommGroup A] [Finite A] (hA : ∀ a : 
     intro a ha
     refine hρ ((eq_one_of_fix_of_quot_fix ρ (hA a) (hU a) fun v => ?_).trans (map_one ρ).symm)
     have := congrArg (fun f => f (Submodule.Quotient.mk v)) ha
-    simp only [τ, quotientRep_mk, Module.End.one_apply] at this
+    simp only [τ, quotientRep_mk, one_apply_eq_self] at this
     exact (Submodule.Quotient.eq U).mp this
   refine ⟨fun h2 => ?_, fun h1 a => hker a (eq_one_of_det_eq_one h1 (hτdet a))⟩
   have h := card_le_card_ker_mul_three hA τ hτdet h2
@@ -375,7 +375,7 @@ theorem fix_of_mem_ker_subRep {A : Type*} [Group A] {ρ : A →* Module.End K V}
     (ha : a ∈ (subRep ρ W hW).ker) : ∀ w ∈ W, ρ a w = w := by
   intro w hw
   have := congrArg (fun f : Module.End K W => (f ⟨w, hw⟩ : V)) (MonoidHom.mem_ker.mp ha)
-  simpa only [subRep_apply, Module.End.one_apply] using this
+  simpa only [subRep_apply, one_apply_eq_self] using this
 
 theorem card_le_nine_of_dim_three {A : Type*} [CommGroup A] [Finite A] (hA : ∀ a : A, a ^ 3 = 1)
     (ρ : A →* Module.End K V) (hρ : Function.Injective ρ) (hdet : ∀ a, LinearMap.det (ρ a) = 1)
@@ -442,7 +442,7 @@ theorem card_le_nine_of_isotropic {A : Type*} [CommGroup A] [Finite A] (hA : ∀
       intro b
       simp only [v', map_sum]
       refine Fintype.sum_equiv (Equiv.mulLeft b) _ _ fun c => ?_
-      simp only [Equiv.coe_mulLeft, Subgroup.coe_mul, map_mul, Module.End.mul_apply]
+      simp only [Equiv.coe_mulLeft, Subgroup.coe_mul, map_mul, mul_apply_eq_comp]
     have hcard : (Fintype.card B : K) = 1 := by
       obtain ⟨j, hj⟩ := exists_card_eq_pow_of_exponent
         Nat.prime_three (A := B) fun b => Subtype.ext (hA b)
@@ -526,7 +526,7 @@ theorem card_le_of_central_dim_three {X : Type*} [Group X] [Finite X]
       have hσc : σ c = l • 1 := by
         ext w
         change ρ c w = l • w
-        rw [hl, LinearMap.smul_apply, Module.End.one_apply]
+        rw [hl, LinearMap.smul_apply, one_apply_eq_self]
       have h1 : LinearMap.det (σ c) = 1 := map_commutator_eq_one (LinearMap.det.comp σ) x y
       rwa [hσc, LinearMap.det_smul, map_one, mul_one] at h1
     have hl1 : l = 1 := by

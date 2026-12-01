@@ -42,7 +42,7 @@ private theorem imat_stabilizes_siegelY {ι F : Type} [Fintype ι] [DecidableEq 
         rw [← hn_eq]; exact (hact n).symm
       rw [h1]; exact hyn
     have hcomp : (A' * g * A'⁻¹) (A' v) = A' (g v) := by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp]
       congr 1
       congr 1
       exact imat_symm_apply_apply A' v
@@ -320,7 +320,7 @@ private theorem imat_moves_Yperp_into_siegelY {ι F : Type} [Fintype ι] [Decida
         rw [← map_sub]
         exact hgfix (A' x - x) (hYle_span hx1x)
       have hAgx : A' (g x) = spinAction Q q (g (A' x)) := by
-        rw [← LinearEquiv.mul_apply, h1, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+        rw [← mul_apply_eq_comp, h1, mul_apply_eq_comp, mul_apply_eq_comp]
       have hmem : A' (g x) - g x ∈ siegelY F P.e P'.e := by
         rw [hAgx]
         have h2 : spinAction Q q (g (A' x)) - g x =

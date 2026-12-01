@@ -197,9 +197,11 @@ theorem nonempty_mulEquiv_Mbar_of_card_centralizer (S : Setting G)
   let f : ↥(K ⊓ centralizer ({x} : Set G)) →
       ↥(Subgroup.centralizer ({ι ⟨x, hxK⟩} : Set ↥(adjointGroup .E7 (ZMod 2)))) := fun a =>
     ⟨ι ⟨a, (mem_inf.mp a.2).1⟩, by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      simp only [Commute, SemiconjBy]
+      rw [← map_mul, ← map_mul]
       congr 1
-      exact Subtype.ext (mem_centralizer_singleton_iff.mp (mem_inf.mp a.2).2)⟩
+      exact Subtype.ext (mem_centralizer_singleton_iff.mp (mem_inf.mp a.2).2).eq⟩
   have hf : Function.Injective f := fun a b hab => by
     have h1 := hιinj (congrArg Subtype.val hab)
     exact Subtype.ext (congrArg (fun w : K => (w : G)) h1)

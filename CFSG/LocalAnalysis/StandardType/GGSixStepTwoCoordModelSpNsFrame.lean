@@ -62,7 +62,7 @@ theorem pow_apply_eq {D : Type} [AddCommGroup D] [Module F D] {c : D →ₗ[F] D
     (hcE : ∀ x, cE x = c x) (m : ℕ) (x : D) : (cE ^ m) x = (c ^ m) x := by
   induction m generalizing x with
   | zero => simp
-  | succ m ih => rw [pow_apply_succ, ih, hcE, pow_succ', Module.End.mul_apply]
+  | succ m ih => rw [pow_apply_succ, ih, hcE, pow_succ', mul_apply_eq_comp]
 
 theorem exists_coord_of_block [NeZero p] (hp : p.Prime) {D : Type} [AddCommGroup D] [Module F D]
     [FiniteDimensional F D] [Nontrivial D] {c : D →ₗ[F] D} {cE : D ≃ₗ[F] D}

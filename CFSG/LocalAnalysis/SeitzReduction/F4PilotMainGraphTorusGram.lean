@@ -24,8 +24,8 @@ theorem transpose_gram7 : (gram7 F)ᵀ = gram7 F := by
 
 theorem gram7_mul_self : gram7 F * gram7 F = 1 := by
   ext i j
-  rw [mul_apply, Fin.sum_univ_seven]
-  fin_cases i <;> fin_cases j <;> simp [gram7, one_apply]
+  rw [Matrix.mul_apply, Fin.sum_univ_seven]
+  fin_cases i <;> fin_cases j <;> simp [gram7]
 
 theorem transpose_blockSwapJ_six :
     (CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.blockSwapJ 6 3 : Matrix (Fin 6) (Fin 6) F)ᵀ =
@@ -41,9 +41,9 @@ theorem blockSwapJ_six_mul_self :
     (CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.blockSwapJ 6 3 : Matrix (Fin 6) (Fin 6) F) *
       CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.blockSwapJ 6 3 = 1 := by
   ext i j
-  rw [mul_apply, Fin.sum_univ_six]
+  rw [Matrix.mul_apply, Fin.sum_univ_six]
   fin_cases i <;> fin_cases j <;>
-    simp [CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.blockSwapJ, one_apply]
+    simp [CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.blockSwapJ]
 
 @[expose] def graphGram6 : GL (Fin 6) F :=
   ⟨CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.blockSwapJ 6 3,

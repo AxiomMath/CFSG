@@ -52,6 +52,7 @@ theorem le_of_normal_of_not_le {L N : Subgroup G} (hLp : ⁅L, L⁆ = L)
     (hαk : α.ker = CFSG.pCore 2 ↥L) (hLN : L ≤ Subgroup.normalizer (N : Set G))
     {x : G} (hxN : x ∈ N) (hxL : x ∈ L) (hαx : α ⟨x, hxL⟩ ≠ 1) : L ≤ N := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   set N' := (N ⊓ L).subgroupOf L with hN'
   have hN'n : N'.Normal := ⟨fun n hn g => by
     rw [hN', Subgroup.mem_subgroupOf] at hn ⊢

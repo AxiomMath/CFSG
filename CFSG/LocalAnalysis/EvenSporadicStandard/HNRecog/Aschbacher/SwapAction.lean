@@ -16,18 +16,18 @@ namespace CFSG.EvenSporadicStandard.HNRecog
 open Subgroup CFSG.RankThree.Literature.FSmith
 
 variable {C : Type} [Group C] {Q : Subgroup C} [hQn : Q.Normal]
-  [Module (ZMod 2) (Additive (Abelianization Q))]
+  [Module (ZMod 2) (Additive (Group.Abelianization Q))]
 
 theorem AschbacherHyp.exists_hom_swap [Finite C] (hC : AschbacherHyp C Q) {t : C}
     (ht : IsOuterInvolution Q t) :
     ∃ (θ : ↥(commutator C) →* alternatingGroup (Fin 5) × alternatingGroup (Fin 5))
       (σ : alternatingGroup (Fin 5) × alternatingGroup (Fin 5) →*
-        (Additive (Abelianization Q) ≃ₗ[ZMod 2] Additive (Abelianization Q)))
+        (Additive (Group.Abelianization Q) ≃ₗ[ZMod 2] Additive (Group.Abelianization Q)))
       (s : alternatingGroup (Fin 5) × alternatingGroup (Fin 5) ≃*
         alternatingGroup (Fin 5) × alternatingGroup (Fin 5)),
       Function.Surjective θ ∧ (∀ l : ↥(commutator C), θ l = 1 ↔ (l : C) ∈ Q) ∧
       (∀ l : ↥(commutator C), σ (θ l) = conjLinEquiv hQn (l : C)) ∧ Function.Injective σ ∧
-      (∀ U : Submodule (ZMod 2) (Additive (Abelianization Q)),
+      (∀ U : Submodule (ZMod 2) (Additive (Group.Abelianization Q)),
         (∀ g : alternatingGroup (Fin 5) × alternatingGroup (Fin 5), ∀ u ∈ U, σ g u ∈ U) →
           U = ⊥ ∨ U = ⊤) ∧
       Swap.SwapsFactorsAut s ∧

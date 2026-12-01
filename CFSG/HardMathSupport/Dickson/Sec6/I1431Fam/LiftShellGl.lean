@@ -29,7 +29,7 @@ theorem s1431_false_of_lift_blocks_gl (π : Xs →* T) (_hπ : Function.Surjecti
         (∀ i, N i ≤ fixSubgroup (act g)) ∧
         (∀ i, ∀ x ∈ fixSubgroup (act g), ∀ m ∈ N i, x * m * x⁻¹ ∈ N i) ∧
         (∀ i, CFSG.IsQuasisimple (N i)) ∧
-        (∃ k : ℕ, ∀ x ∈ derivedSeries ↥(fixSubgroup (act g)) k, (x : Xs) ∈ ⨆ i, N i) ∧
+        (∃ k : ℕ, ∀ x ∈ Subgroup.derivedSeries ↥(fixSubgroup (act g)) k, (x : Xs) ∈ ⨆ i, N i) ∧
         (∀ i, IsTypeL2 q (N i) → ∀ h : Gs, actT h ^ 3 = 1 → actT h * actT g = actT g * actT h →
           ∃ s ∈ N i, ∀ m ∈ N i, act h m = s * m * s⁻¹)) : False := by
   classical
@@ -76,7 +76,7 @@ theorem s1431_false_of_lift_blocks_gl (π : Xs →* T) (_hπ : Function.Surjecti
     have hle' : N i ≤ Subgroup.centralizer (N i : Set Xs) := fun x hx =>
       (Subgroup.mem_centralizer_iff).2 fun y hy => (Subgroup.mem_center_iff.mp (hker (hle hx)) y)
     exact not_le_centralizer_of_isQuasisimple (isQuasisimple_open (hNq i)) hle'
-  have hk' : ∃ k : ℕ, ∀ x ∈ derivedSeries ↥X k, (x : T) ∈ ⨆ i, N' i := by
+  have hk' : ∃ k : ℕ, ∀ x ∈ Subgroup.derivedSeries ↥X k, (x : T) ∈ ⨆ i, N' i := by
     obtain ⟨k, hk⟩ := hk
     have hmemX : ∀ x : ↥C, π (x : Xs) ∈ X := by
       intro x
@@ -91,7 +91,7 @@ theorem s1431_false_of_lift_blocks_gl (π : Xs →* T) (_hπ : Function.Surjecti
       obtain ⟨x, hx, hxz⟩ := hz
       exact ⟨⟨x, hx⟩, Subtype.ext hxz⟩
     refine ⟨k, fun x hx => ?_⟩
-    rw [← map_derivedSeries_eq hπ's k] at hx
+    rw [← Subgroup.map_derivedSeries_eq hπ's k] at hx
     obtain ⟨x0, hx0, rfl⟩ := hx
     have hmem := hk x0 hx0
     have h2 : π (x0 : Xs) ∈ (⨆ i, N i).map π := ⟨_, hmem, rfl⟩

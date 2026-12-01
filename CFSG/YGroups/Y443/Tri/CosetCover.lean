@@ -98,7 +98,8 @@ theorem Hbar_eq_centralizer
   ext g
   constructor
   · rintro ⟨h, hh, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, y443C_comm_H hh]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+      y443C_comm_H hh]
   · intro hg
     have h1 : ((g : Gmat) : SpaceB ≃ₗ[ℚ] SpaceB) ∈
         Gmat ⊓ Subgroup.centralizer {((fM y443C : Gmat) : SpaceB ≃ₗ[ℚ] SpaceB)} := by
@@ -226,7 +227,8 @@ theorem y443S_conj_mem_R
     show fM r * fM y443Y = fM y443Y * fM r
     rw [← map_mul, ← map_mul, hry]
   have h2 : fM (y443S * r * y443S) ∈ y443H.map fM := by
-    rw [hmap, Subgroup.mem_centralizer_singleton_iff, ← fM_S_conj' hcx, map_mul, map_mul]
+    rw [hmap, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← fM_S_conj' hcx,
+      map_mul, map_mul]
     simp only [mul_assoc]
     rw [mul_mul_cancel_of_mul_self hSS (fM y443Y * fM y443S),
       mul_mul_cancel_of_mul_self hSS (fM r * fM y443S), hry'.left_comm]

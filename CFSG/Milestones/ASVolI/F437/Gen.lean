@@ -44,7 +44,7 @@ theorem burnsideF437_ne_one {R : Subgroup E} {fb : E} (hR : fb ∉ R) : fb ≠ 1
 theorem burnsideF437_conj_mem {Gp : Subgroup E} [Gp.Normal] {fb : E} :
     ∀ e ∈ Subgroup.centralizer ({fb} : Set E), ∀ d ∈ cenIn Gp fb, e * d * e⁻¹ ∈ cenIn Gp fb := by
   intro e he d hd
-  refine ⟨Subgroup.Normal.conj_mem inferInstance d hd.1 e, ?_⟩
+  refine ⟨Subgroup.Normal.conj_mem (G := E) (H := Gp) d hd.1 e, ?_⟩
   exact Subgroup.mul_mem _ (Subgroup.mul_mem _ he hd.2) (Subgroup.inv_mem _ he)
 
 theorem burnsideF437_zpowers_le {Gp : Subgroup E} {fb : E} :

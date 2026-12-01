@@ -657,7 +657,7 @@ theorem survivor_core (S : KSetting H K Q T κ) {N : List Nat} (hNnd : N.Nodup)
   have hcardR : Nat.card D.rho.range = Sn.elems.length := card_range_eq_of_pkSet hR hSnnd hSn
   have hN128 : N.length = 128 := by
     rw [← hn_def, hNlen, hl2]
-    all_goals norm_num
+    norm_num
   rcases hverd Sn hSnmem with hS0eq | heven | hv
   · exfalso
     rw [hS0eq, hS0len] at hcardR

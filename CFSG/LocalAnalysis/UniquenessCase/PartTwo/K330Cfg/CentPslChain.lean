@@ -101,24 +101,24 @@ theorem psl_chain {F : Type*} [Field F] [Finite F] {V : Type*} [AddCommGroup V] 
   have hWA : ∀ w ∈ A, r w ∈ A := by
     intro w hw
     rw [hA] at hw ⊢
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hw
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hw
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     change x (r w) = r w
     have hxw : x w = w := hw
     have hxr' : x (r w) = r (x w) := by
       have h := congrArg (fun f : V ≃ₗ[F] V => f w) hxr
-      simpa [LinearEquiv.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     rw [hxr', hxw]
   have hWB : ∀ w ∈ B, x w ∈ B := by
     intro w hw
     rw [hB] at hw ⊢
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hw
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hw
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     change r (x w) = x w
     have hrw : r w = w := hw
     have hxr' : x (r w) = r (x w) := by
       have h := congrArg (fun f : V ≃ₗ[F] V => f w) hxr
-      simpa [LinearEquiv.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     rw [← hxr', hrw]
   have hc1 : Nat.card F ^ n ≡ Nat.card F ^ Module.finrank F A [MOD 3] := by
     have h := card_modEq_inf_ker x (show Nat.Prime 3 by decide) hx

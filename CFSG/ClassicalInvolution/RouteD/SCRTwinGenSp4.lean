@@ -49,7 +49,7 @@ theorem g4_symplectic (h3 : (3 : F) = 0) :
   have h2 : (2 : F) = -1 := by linear_combination h3
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [g4, J4, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four]
+    simp [g4, J4, Matrix.mul_apply, Fin.sum_univ_four]
   all_goals first | linear_combination h3 | linear_combination -h3
 
 theorem gMat_symplectic (h3 : (3 : F) = 0) :

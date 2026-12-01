@@ -73,7 +73,9 @@ theorem gl83PElementCentralizerRank_of_tori (hGA : CFSG.Open.GriessAllModelsStat
   rcases hlin with ⟨n, K, _, _, hpn, hpK, ⟨e⟩⟩ | ⟨n, q, K, _, _, hKq, hpn, hpq, ⟨e⟩⟩
   · have hn5 : 5 ≤ n := by
       rcases Nat.eq_zero_or_pos n with rfl | hn0
-      · have : Subsingleton (StatedProj (StatedSL 0 K)) := inferInstance
+      · have : Subsingleton (StatedProj (StatedSL 0 K)) :=
+          Quotient.instSubsingletonQuotient
+            (QuotientGroup.leftRel ((StatedScalars (Fin 0) K).subgroupOf (StatedSL 0 K)))
         exact absurd e.injective.subsingleton (not_subsingleton _)
       · exact hp5.trans (Nat.le_of_dvd hn0 hpn)
     let e' : L ⧸ center L ≃* LinearFlag.projectiveSL n K :=
@@ -89,7 +91,9 @@ theorem gl83PElementCentralizerRank_of_tori (hGA : CFSG.Open.GriessAllModelsStat
       (fun s hs => hTL hp hn5 hpK s hs) hdp
   · have hn5 : 5 ≤ n := by
       rcases Nat.eq_zero_or_pos n with rfl | hn0
-      · have : Subsingleton (StatedProj (StatedSU 0 q K)) := inferInstance
+      · have : Subsingleton (StatedProj (StatedSU 0 q K)) :=
+          Quotient.instSubsingletonQuotient
+            (QuotientGroup.leftRel ((StatedScalars (Fin 0) K).subgroupOf (StatedSU 0 q K)))
         exact absurd e.injective.subsingleton (not_subsingleton _)
       · exact hp5.trans (Nat.le_of_dvd hn0 hpn)
     obtain ⟨r, m, hr, hchar, -, hKr⟩ := exists_char_pow_card K

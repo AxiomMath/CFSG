@@ -136,9 +136,7 @@ theorem a2BlockSplitInput_holds :
     have hg2o : orderOf (gE6 2) = 3 :=
       orderOf_eq_prime (gE6_pow_three 2) (by
         intro h
-        have := (testE6_move 2).1
-        rw [h] at this
-        exact this rfl)
+        exact (testE6_move 2).1 (by rw [h, one_smul]))
     have hcard3 : Nat.card (Subgroup.zpowers (gE6 2)) = 3 := by
       rw [Nat.card_zpowers, hg2o]
     have hle : ψE.range ≤ Subgroup.zpowers (gE6 2) := by

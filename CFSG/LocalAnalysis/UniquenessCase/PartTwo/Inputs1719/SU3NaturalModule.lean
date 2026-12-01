@@ -299,7 +299,7 @@ theorem nontrivial_comm_of_natNorm {K : Type} [Field K] [Finite K] [CharP K 2] {
         congr 1
         ring
       have hrk : 0 < rk (StdMod (Fin 3) K) := by
-        rw [rk, hcardW, padicValNat.prime_pow]
+        rw [rk, hcardW, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
         omega
       intro hzero
       have hpos := rk_fixV_pos_of_isPGroup_two hW2 hP hrk

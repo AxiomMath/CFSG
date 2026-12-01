@@ -166,11 +166,12 @@ theorem padicValNat_two_le_factorial {n k : ℕ} (hk : 2 * k ≤ n) :
   have hc : n.choose (2 * k) ≠ 0 := (Nat.choose_pos hk).ne'
   have h2k : (2 * k).factorial ≠ 0 := Nat.factorial_ne_zero _
   have hnk : (n - 2 * k).factorial ≠ 0 := Nat.factorial_ne_zero _
-  have e : padicValNat 2 n.factorial = padicValNat 2 (n.choose (2 * k)) +
-      padicValNat 2 (2 * k).factorial + padicValNat 2 (n - 2 * k).factorial := by
-    rw [← h, padicValNat.mul (mul_ne_zero hc h2k) hnk, padicValNat.mul hc h2k]
-  have e2 : padicValNat 2 (2 * k).factorial = padicValNat 2 k.factorial + k :=
-    padicValNat_factorial_mul k
+  simp only [Nat.padicValNat_def]
+  have e : multiplicity 2 n.factorial = multiplicity 2 (n.choose (2 * k)) +
+      multiplicity 2 (2 * k).factorial + multiplicity 2 (n - 2 * k).factorial := by
+    rw [← h, Nat.multiplicity_mul (mul_ne_zero hc h2k) hnk, Nat.multiplicity_mul hc h2k]
+  have e2 : multiplicity 2 (2 * k).factorial = multiplicity 2 k.factorial + k :=
+    multiplicity_factorial_mul k
   omega
 
 theorem CoverSetup.Induces.card_fixSub_pos [Finite K] {C : CoverSetup n K} (hn : 8 ≤ n)
@@ -199,11 +200,13 @@ theorem CoverSetup.Induces.not_sylow_le_fixSub [Finite K] {C : CoverSetup n K} (
   have hne : 2 ^ (k - 1) * k.factorial * (n - 2 * k).factorial ≠ 0 :=
     mul_ne_zero (mul_ne_zero (pow_ne_zero _ two_ne_zero) (Nat.factorial_ne_zero _))
       (Nat.factorial_ne_zero _)
-  have h1 := (padicValNat_dvd_iff_le hne).1 hdvd
-  rw [padicValNat.mul (mul_ne_zero (pow_ne_zero _ two_ne_zero) (Nat.factorial_ne_zero _))
-    (Nat.factorial_ne_zero _), padicValNat.mul (pow_ne_zero _ two_ne_zero)
-    (Nat.factorial_ne_zero _), padicValNat.prime_pow] at h1
-  have h2 := padicValNat_two_le_factorial hkn
+  have h1 := (multiplicity_dvd_iff_le hne).1 hdvd
+  rw [Nat.multiplicity_mul (mul_ne_zero (pow_ne_zero _ two_ne_zero) (Nat.factorial_ne_zero _))
+    (Nat.factorial_ne_zero _), Nat.multiplicity_mul (pow_ne_zero _ two_ne_zero)
+    (Nat.factorial_ne_zero _), Nat.multiplicity_prime_pow] at h1
+  have h2 : k + multiplicity 2 k.factorial + multiplicity 2 (n - 2 * k).factorial ≤
+      multiplicity 2 n.factorial := by
+    simpa only [Nat.padicValNat_def] using padicValNat_two_le_factorial hkn
   omega
 
 end AhatData

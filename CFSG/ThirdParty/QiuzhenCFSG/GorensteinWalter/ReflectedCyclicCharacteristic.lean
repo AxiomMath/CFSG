@@ -52,7 +52,7 @@ public theorem reflectedCyclic_characteristic_in_join
   have hHcard : Nat.card H = Nat.card R :=
     Subgroup.card_map_of_injective (K := R) phi.injective
   obtain ⟨z, hzgen⟩ :=
-    (Subgroup.isCyclic_iff_exists_zpowers_eq_top H).mp hHcyc
+    (Subgroup.isCyclic_iff_exists_zpowers_eq H).mp hHcyc
   have hzR : z ∈ R := by
     by_contra hznot
     have hznotT : (z : G) ∉ T := by

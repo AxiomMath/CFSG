@@ -219,7 +219,7 @@ theorem l154_selfDual_model_aux (hsq : Squarefree (minpoly K (x : Module.End K V
       intro w
       apply Subtype.ext
       have h2 := congrArg (fun S : Module.End K V => S (w : V)) hz
-      simp only [LinearMap.smul_apply, Module.End.one_apply] at h2
+      simp only [LinearMap.smul_apply, one_apply_eq_self] at h2
       rw [coe_algebraMap_smul_primaryComponent, ← h2]
       exact (hιapp P (w : V) w.2).symm
     ext i j
@@ -338,7 +338,7 @@ theorem l154_paired_model (H : UnitaryPrimaryData hK.bar B x) (a : primaryFactor
       intro w
       apply Subtype.ext
       have h2 := congrArg (fun S : Module.End K V => S (w : V)) hz
-      simp only [LinearMap.smul_apply, Module.End.one_apply] at h2
+      simp only [LinearMap.smul_apply, one_apply_eq_self] at h2
       rw [coe_algebraMap_smul_primaryComponent, ← h2]
       exact (hιapp P (w : V) w.2).symm
     ext i j

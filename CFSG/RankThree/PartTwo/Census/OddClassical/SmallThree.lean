@@ -199,7 +199,7 @@ theorem isUnitriThree_suThreeYMat (i : F) : IsUnitriThree (suThreeYMat i) := by
   GeneralLinearGroup.mkOfDetNeZero (suThreeYMat i)
     (by rw [(isUnitriThree_suThreeYMat i).det_eq]; exact one_ne_zero)
 
-variable [Finite F] [Fact (Nat.Prime 3)] [CharP F 3]
+variable [Finite F] [CharP F 3]
 
 theorem suThreeX_mem : suThreeX F ∈ SU (unitaryInvolution F 3 1) 3 := by
   have h3 : (3 : F) = 0 := by exact_mod_cast CharP.cast_eq_zero F 3
@@ -208,7 +208,7 @@ theorem suThreeX_mem : suThreeX F ∈ SU (unitaryInvolution F 3 1) 3 := by
   ext a b
   fin_cases a <;> fin_cases b <;>
     simp [conjTr, antidiag, suThreeXMat, Matrix.mul_apply, Fin.sum_univ_three, Fin.rev]
-  all_goals linear_combination h3
+  linear_combination h3
 
 theorem suThreeY_mem {i : F} (hi : i * i = -1) (hσ : unitaryInvolution F 3 1 i = -i) :
     suThreeY i ∈ SU (unitaryInvolution F 3 1) 3 := by
@@ -221,9 +221,9 @@ theorem suThreeY_mem {i : F} (hi : i * i = -1) (hσ : unitaryInvolution F 3 1 i 
   ext a b
   fin_cases a <;> fin_cases b <;>
     simp [conjTr, antidiag, suThreeYMat, Matrix.mul_apply, Fin.sum_univ_three, Fin.rev, hσ']
-  all_goals linear_combination h3 - hi
+  linear_combination h3 - hi
 
-omit [Finite F] [Fact (Nat.Prime 3)] in
+omit [Finite F] in
 theorem suThreeX_mul_ne {i : F} (hi : i * i = -1) :
     suThreeX F * suThreeY i ≠ suThreeY i * suThreeX F := by
   have h2 : (2 : F) ≠ 0 := by

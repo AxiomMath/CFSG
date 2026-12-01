@@ -193,7 +193,7 @@ theorem b_mul (g g' : Γ) {u v : E} (hu : u ∈ Wm) (hv : v ∈ Wm) :
     B u (α (g * g') v - v) = B u (α g v - v) + B u (α g' v - v) := by
   have e : α (g * g') v - v = α g (α g' v - v) + (α g v - v) := by
     rw [map_mul]
-    simp only [LinearEquiv.mul_apply, map_sub]
+    simp only [mul_apply_eq_comp, map_sub]
     abel
   rw [e, map_add, B_act hQ α hiso g u (α g' v - v)]
   have h1 : B (α g⁻¹ u - u) (α g' v - v) = 0 :=

@@ -119,9 +119,12 @@ private lemma hdRo7DSmE8Aux_L_simple (i : Fin 8) :
 
 private lemma hdRo7DSmE8Aux_L_range :
     hdRo7DSmE8Aux_L.range = Subgroup.closure (Set.range hdRo7DSmE8Aux_Phi) := by
-  rw [MonoidHom.range_eq_map, ← CoxeterMatrix.E₈.toCoxeterSystem.subgroup_closure_range_simple,
+  rw [MonoidHom.range_eq_map, ← CoxeterMatrix.E₈.toCoxeterSystem.subgroupClosure_range_simple,
     MonoidHom.map_closure, ← Set.range_comp]
   congr 1
+  ext x
+  simp only [Set.mem_range, Function.comp_apply, CoxeterMatrix.toCoxeterSystem_simple,
+    hdRo7DSmE8Aux_L_simple]
 
 private lemma hdRo7DSmE8Aux_L_inj : Function.Injective hdRo7DSmE8Aux_L := by
   have hFT : TauCeti.IsFiniteType (CartanMatrix.E 8) := by

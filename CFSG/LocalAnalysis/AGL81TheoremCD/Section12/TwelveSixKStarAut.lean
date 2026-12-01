@@ -61,7 +61,7 @@ private theorem center_eq_of_perfect_of_normal_card_three {X : Type} [Group X] [
   let : CommGroup (MulAut N) := IsMulCommutative.instCommGroup
   have hNcenter : N ≤ Subgroup.center X := by
     have hker : _root_.commutator X ≤ (MulAut.conjNormal : X →* MulAut N).ker :=
-      Abelianization.commutator_subset_ker _
+      Group.Abelianization.commutator_le_ker _
     have hkerTop : (MulAut.conjNormal : X →* MulAut N).ker = ⊤ := by
       rw [eq_top_iff, ← hperf]
       exact hker

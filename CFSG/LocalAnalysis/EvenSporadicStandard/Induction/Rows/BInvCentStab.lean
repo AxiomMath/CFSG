@@ -73,7 +73,7 @@ theorem eq_one_of_smul_basis (k : KS) (h : ∀ i < 22, k • vecW (2 ^ i) = vecW
     apply LinearMap.ext
     intro w
     obtain ⟨n, -, rfl⟩ := exists_vecW w
-    rw [vecW_eq_sum n, map_sum, Module.End.one_apply]
+    rw [vecW_eq_sum n, map_sum, one_apply_eq_self]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [map_smul]
     have := h i i.2

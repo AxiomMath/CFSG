@@ -83,7 +83,7 @@ theorem manyThree_tau_eq_neg_one {g : V ≃ₗ[K] V} (hg3 : g ^ 3 = 1) {τ : K} 
     (hrel : g (g u) = τ • g u - u) (hnoroot : ∀ r : K, r ^ 2 - τ * r + 1 ≠ 0) : τ = -1 := by
   have h3 : g (g (g u)) = u := by
     have := congrArg (fun h : V ≃ₗ[K] V => h u) hg3
-    simpa [pow_succ, LinearEquiv.mul_apply] using this
+    simpa [pow_succ, mul_apply_eq_comp] using this
   have h4 : g (g (g u)) = τ • (τ • g u - u) - g u := by
     rw [hrel, map_sub, map_smul, hrel]
   rw [h3] at h4
@@ -100,7 +100,7 @@ theorem manyThree_rel_of_order_three {g : V ≃ₗ[K] V} (hg3 : g ^ 3 = 1) {S : 
   intro u hu
   have h3 : g (g (g u)) = u := by
     have := congrArg (fun h : V ≃ₗ[K] V => h u) hg3
-    simpa [pow_succ, LinearEquiv.mul_apply] using this
+    simpa [pow_succ, mul_apply_eq_comp] using this
   have hw : g (g u) + g u + u ∈ S := S.add_mem (S.add_mem (hst _ (hst u hu)) (hst u hu)) hu
   have h0 : g (g u) + g u + u = 0 :=
     hfix _ hw (by rw [map_add, map_add, h3]; abel)

@@ -156,7 +156,7 @@ theorem noL2At_stdSkew (hK : ringChar K ≠ 2) (hr : 3 ≤ r) :
       fixOf (conjSp r K (stdSkewGsp r K)).toMonoidHom⁆ ≤ (leviSL r K).range := by
     rw [fixOf_conjSp, commutator_le]
     intro g hg h hh
-    have hk := Abelianization.commutator_subset_ker (leviDet h2).toHomUnits
+    have hk := Group.Abelianization.commutator_le_ker (leviDet h2).toHomUnits
       (commutator_mem_commutator (mem_top (⟨g, hg⟩ : spCent r K (stdSkewGsp r K)))
         (mem_top (⟨h, hh⟩ : spCent r K (stdSkewGsp r K))))
     rw [MonoidHom.mem_ker, Units.ext_iff, MonoidHom.coe_toHomUnits, Units.val_one] at hk

@@ -255,7 +255,7 @@ theorem exists_noncentral_of_quotient_centralizer (N : Subgroup X) [N.Normal]
       centralizer ({QuotientGroup.mk' N s} : Set (X ⧸ N)) := by
     rw [Sylow.coe_mapSurjective]
     rintro _ ⟨u, hu, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hcon u hu]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hcon u hu]
   exact hC ((Sylow.pow_dvd_card_of_pow_dvd_card _ hn).trans (card_dvd_of_le hle))
 
 theorem exists_noncentral_of_quotient_coprime (N : Subgroup X) [N.Normal]
@@ -269,7 +269,7 @@ theorem exists_noncentral_of_quotient_coprime (N : Subgroup X) [N.Normal]
   obtain ⟨s, hs, rfl⟩ := mem_map.mp hsb
   obtain ⟨t, ht, rfl⟩ := mem_map.mp htb
   have hdisj : Disjoint (S : Subgroup X) N := by
-    obtain ⟨k, hk⟩ := (S.isPGroup).exists_card_eq
+    obtain ⟨k, hk⟩ := S.isPGroup.exists_card_eq
     refine disjoint_of_coprime_natCard ?_
     rw [hk]
     exact Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 hN)

@@ -19,7 +19,7 @@ open Subgroup Module QuadraticMap CFSG.RankThree.OrthogonalInvolutions CFSG.Open
   one_mem' _ _ := rfl
   inv_mem' {g} hg x y := by
     have h := hg (g⁻¹ x) (g⁻¹ y)
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel, ← LinearEquiv.mul_apply, mul_inv_cancel] at h
+    rw [← mul_apply_eq_comp, mul_inv_cancel, ← mul_apply_eq_comp, mul_inv_cancel] at h
     exact h.symm
 
 namespace Setting

@@ -5,7 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.ZS.DLargeTFDefs
 public import CFSG.LocalAnalysis.StandardType.GGZSNFourFamily
 import CFSG.LocalAnalysis.StandardType.ZS.DLargeTFLift
 import CFSG.LocalAnalysis.StandardType.ZS.NFourRelations
-import TauCeti.GroupTheory.Sylow
+import TauCeti.GroupTheory.Sylow.Basic
 import CFSG.LocalAnalysis.StandardType.ZS.TableFactsWeyl
 import CFSG.LocalAnalysis.StandardType.ZS.TableFactsTransport
 import CFSG.LocalAnalysis.StandardType.ZS.TableFactsOrthGeom
@@ -125,11 +125,11 @@ private lemma ker_le_range_conj {K : Type} [Field K] {V : Type} [AddCommGroup V]
   rw [LinearMap.mem_range]
   have hAg : A (((g⁻¹ : V ≃ₗ[K] V) : V →ₗ[K] V) v) = 0 := by
     have hv' := hv
-    rw [Module.End.mul_apply, Module.End.mul_apply] at hv'
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at hv'
     exact g.injective (by simpa using hv')
   obtain ⟨y, hy⟩ := LinearMap.mem_range.mp (h (LinearMap.mem_ker.mpr hAg))
   refine ⟨g y, ?_⟩
-  simp only [Module.End.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [show ((g⁻¹ : V ≃ₗ[K] V) : V →ₗ[K] V) (g y) = y from by
         simp]
   rw [hy]
@@ -279,7 +279,7 @@ private lemma conj_apply {K : Type} [Field K] {V : Type} [AddCommGroup V] [Modul
     LinearMap.ker ((u : V →ₗ[K] V) - 1) ≤ LinearMap.range ((u : V →ₗ[K] V) - 1) := by
   have hg1 : ((y⁻¹ : V ≃ₗ[K] V) : V →ₗ[K] V) * (y : V →ₗ[K] V) = 1 := by
     ext v
-    rw [Module.End.mul_apply]
+    rw [mul_apply_eq_comp]
     simp
   have hgoal : (u : V →ₗ[K] V) - 1 =
       ((y⁻¹ : V ≃ₗ[K] V) : V →ₗ[K] V) *

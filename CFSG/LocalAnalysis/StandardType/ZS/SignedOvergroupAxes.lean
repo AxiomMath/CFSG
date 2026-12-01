@@ -68,7 +68,7 @@ private theorem diagMap_sign_perm_mul_self (b f : Module.Basis (Fin n) (ZMod p) 
     σ * σ = 1 := by
   refine Equiv.ext fun k => ?_
   have h := congrArg (fun e : U ≃ₗ[ZMod p] U => e (f k)) (diagMap_sign_mul_self (p := p) b i)
-  rw [LinearEquiv.mul_apply, hσ k, map_smul, hσ (σ k), smul_smul] at h
+  rw [mul_apply_eq_comp, hσ k, map_smul, hσ (σ k), smul_smul] at h
   change (c k * c (σ k)) • f (σ (σ k)) = f k at h
   by_contra hne
   have h' := congrArg (fun v => f.coord (σ (σ k)) v) h

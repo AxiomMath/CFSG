@@ -24,10 +24,20 @@ private lemma natCard_gf4 : Nat.card (GaloisField 2 2) = 4 := by
   rw [GaloisField.card 2 2 (by omega)]
   norm_num
 
+private lemma padicValNat_three_mul {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
+    padicValNat 3 (a * b) = padicValNat 3 a + padicValNat 3 b := by
+  simp only [Nat.padicValNat_def]
+  exact Nat.multiplicity_mul ha hb
+
+private lemma padicValNat_three_eq_zero_of_not_dvd {n : ℕ} (h : ¬ 3 ∣ n) :
+    padicValNat 3 n = 0 := by
+  simp only [Nat.padicValNat_def]
+  exact multiplicity_eq_zero_of_not_dvd h
+
 private lemma padicValNat_three_factorial_succ (n : ℕ) :
     padicValNat 3 (n + 1).factorial = padicValNat 3 (n + 1) + padicValNat 3 n.factorial := by
   rw [Nat.factorial_succ]
-  exact padicValNat.mul (Nat.succ_ne_zero n) (Nat.factorial_ne_zero n)
+  exact padicValNat_three_mul (Nat.succ_ne_zero n) (Nat.factorial_ne_zero n)
 
 private lemma padicValNat_three_factorial_mono (n : ℕ) :
     n + padicValNat 3 n.factorial ≤ (n + 1) + padicValNat 3 (n + 1).factorial := by
@@ -46,9 +56,9 @@ private lemma padicValNat_three_factorial_sub_two {k : ℕ} (hk : 2 ≤ k) :
   rw [show m + 2 - 2 = m from by omega]
   have h2 : (m + 2).factorial = (m + 2) * ((m + 1) * m.factorial) := by
     rw [Nat.factorial_succ, Nat.factorial_succ]
-  rw [h2, padicValNat.mul (by omega : m + 2 ≠ 0)
+  rw [h2, padicValNat_three_mul (by omega : m + 2 ≠ 0)
       (by positivity : ((m + 1) * m.factorial) ≠ 0),
-    padicValNat.mul (by omega : m + 1 ≠ 0) (Nat.factorial_ne_zero m)]
+    padicValNat_three_mul (by omega : m + 1 ≠ 0) (Nat.factorial_ne_zero m)]
   omega
 
 private lemma not_three_dvd_two_pow_odd (t : ℕ) : ¬ 3 ∣ 2 ^ (t + t + 1) - 1 := by
@@ -69,10 +79,10 @@ private lemma not_three_dvd_two_pow_odd (t : ℕ) : ¬ 3 ∣ 2 ^ (t + t + 1) - 1
 
 private lemma padicValNat_three_four_pow_sub_one (t : ℕ) :
     padicValNat 3 (4 ^ (t + 1) - 1) = 1 + padicValNat 3 (t + 1) := by
-  have h := padicValNat.pow_sub_pow (p := 3) (hp1 := by decide) (x := 4) (y := 1)
+  have h := Nat.multiplicity_pow_sub_pow (p := 3) (hp1 := by decide) (x := 4) (y := 1)
     (by norm_num : (1 : ℕ) < 4) (by norm_num : (3 : ℕ) ∣ 4 - 1)
     (by norm_num : ¬ (3 : ℕ) ∣ 4) (n := t + 1) (by omega)
-  simpa using h
+  simpa [Nat.padicValNat_def] using h
 
 private lemma padicValNat_three_card_sl_two_step (n : ℕ) (hn : 1 ≤ n) :
     (n + 1) / 2 + padicValNat 3 ((n + 1) / 2).factorial =
@@ -81,7 +91,7 @@ private lemma padicValNat_three_card_sl_two_step (n : ℕ) (hn : 1 ≤ n) :
   · subst ht
     have ht1 : 1 ≤ t := by omega
     have hz : padicValNat 3 (2 ^ (t + t + 1) - 1) = 0 :=
-      padicValNat.eq_zero_of_not_dvd (not_three_dvd_two_pow_odd t)
+      padicValNat_three_eq_zero_of_not_dvd (not_three_dvd_two_pow_odd t)
     have h1 : (t + t + 1) / 2 = t := by omega
     have h2 : (t + t) / 2 = t := by omega
     rw [h1, h2, hz, add_zero]
@@ -144,10 +154,10 @@ private lemma padicValNat_three_card_sl_two {n : ℕ} (hn : 1 ≤ n) :
         have h2 : 1 ≤ 2 ^ (t + 1 + 1) := Nat.one_le_pow _ _ (by norm_num)
         omega
       have hz : padicValNat 3 (2 ^ (t + 1)) = 0 := by
-        refine padicValNat.eq_zero_of_not_dvd fun h => ?_
+        refine padicValNat_three_eq_zero_of_not_dvd fun h => ?_
         have h2 : (3 : ℕ) ∣ 2 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h
         norm_num at h2
-      rw [hcard, padicValNat.mul hc1 hc2, padicValNat.mul h3 h4, hz, zero_add,
+      rw [hcard, padicValNat_three_mul hc1 hc2, padicValNat_three_mul h3 h4, hz, zero_add,
         ih (by omega), padicValNat_three_card_sl_two_step (t + 1) (by omega)]
 
 private lemma padicValNat_three_card_sl_four {n : ℕ} (hn : 1 ≤ n) :
@@ -179,14 +189,14 @@ private lemma padicValNat_three_card_sl_four {n : ℕ} (hn : 1 ≤ n) :
         Nat.card_pos.ne'
       have hc2 : (4 : ℕ) ^ (t + 1) * (4 ^ (t + 1 + 1) - 1) ≠ 0 := by positivity
       have hz : padicValNat 3 ((4 : ℕ) ^ (t + 1)) = 0 := by
-        refine padicValNat.eq_zero_of_not_dvd fun h => ?_
+        refine padicValNat_three_eq_zero_of_not_dvd fun h => ?_
         have h2 : (3 : ℕ) ∣ 4 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h
         norm_num at h2
       have hz4 : padicValNat 3 ((4 : ℕ) ^ (t + 1 + 1) - 1) =
           1 + padicValNat 3 (t + 1 + 1) := by
         have h := padicValNat_three_four_pow_sub_one (t + 1)
         rwa [show t + 1 + 1 = (t + 1) + 1 from rfl] at h
-      rw [hcard, padicValNat.mul hc1 hc2, padicValNat.mul hq hq4, hz, zero_add,
+      rw [hcard, padicValNat_three_mul hc1 hc2, padicValNat_three_mul hq hq4, hz, zero_add,
         ih (by omega), hz4]
       have hfac := padicValNat_three_factorial_succ (t + 1)
       omega
@@ -768,7 +778,7 @@ private lemma card_sl_four_mono {s r : ℕ} (hs : 2 ≤ s) (hsr : s ≤ r) :
     Nat.card (Matrix.SpecialLinearGroup (Fin s) (GaloisField 2 2)) ≤
       Nat.card (Matrix.SpecialLinearGroup (Fin r) (GaloisField 2 2)) := by
   refine Nat.le_induction (m := s)
-    (P := fun r _ => Nat.card (Matrix.SpecialLinearGroup (Fin s) (GaloisField 2 2)) ≤
+    (motive := fun r _ => Nat.card (Matrix.SpecialLinearGroup (Fin s) (GaloisField 2 2)) ≤
       Nat.card (Matrix.SpecialLinearGroup (Fin r) (GaloisField 2 2))) le_rfl ?_ r hsr
   intro t ht ih
   refine ih.trans ?_

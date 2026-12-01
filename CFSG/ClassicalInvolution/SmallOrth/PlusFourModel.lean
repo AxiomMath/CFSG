@@ -133,7 +133,7 @@ theorem rmul_apply (B : SL(2, K)) (m : Matrix (Fin 2) (Fin 2) K) :
     rw [lmul_apply, Matrix.SpecialLinearGroup.coe_one, Matrix.one_mul]
     rfl
   map_mul' A B := LinearEquiv.ext fun m => by
-    rw [LinearEquiv.mul_apply, lmul_apply, lmul_apply, lmul_apply,
+    rw [mul_apply_eq_comp, lmul_apply, lmul_apply, lmul_apply,
       Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_assoc]
 
 @[expose] def rmulHom :
@@ -143,7 +143,7 @@ theorem rmul_apply (B : SL(2, K)) (m : Matrix (Fin 2) (Fin 2) K) :
     rw [rmul_apply, inv_one, Matrix.SpecialLinearGroup.coe_one, Matrix.mul_one]
     rfl
   map_mul' A B := LinearEquiv.ext fun m => by
-    rw [LinearEquiv.mul_apply, rmul_apply, rmul_apply, rmul_apply, mul_inv_rev,
+    rw [mul_apply_eq_comp, rmul_apply, rmul_apply, rmul_apply, mul_inv_rev,
       Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_assoc]
 
 @[expose] def conjHom {W : Type*} [AddCommGroup W] [Module K W]

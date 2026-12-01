@@ -72,7 +72,7 @@ private lemma ct_s1_char3 {V : Type} [AddCommGroup V] [Module (ZMod 3) V] (x : V
       rcases hε₂ i with h2 | h2 <;> rcases hε₁ (π₂ i) with h1 | h1 <;>
         rw [h2, h1] <;> decide
     · intro i
-      calc (g * h) (f i) = g (h (f i)) := LinearEquiv.mul_apply g h (f i)
+      calc (g * h) (f i) = g (h (f i)) := mul_apply_eq_comp g h (f i)
         _ = g (ε₂ i • f (π₂ i)) := by rw [hg₂ i]
         _ = ε₂ i • g (f (π₂ i)) := by rw [map_smul]
         _ = ε₂ i • (ε₁ (π₂ i) • f (π₁ (π₂ i))) := by rw [hg₁ (π₂ i)]
@@ -262,7 +262,7 @@ theorem ggOrthSignChange_isRefl {V : Type} [AddCommGroup V] [Module (ZMod 3) V] 
   have hgg : ggOrthSignChange f i * ggOrthSignChange f i = 1 := by
     apply f.ext'
     intro j
-    rw [LinearEquiv.mul_apply, LinearEquiv.coe_one]
+    rw [mul_apply_eq_comp, FunLike.coe_one_eq_id]
     show ggOrthSignChange f i (ggOrthSignChange f i (f j)) = f j
     by_cases hj : j = i
     · rw [hj, ggOrthSignChange_apply_self, map_neg, ggOrthSignChange_apply_self, neg_neg]

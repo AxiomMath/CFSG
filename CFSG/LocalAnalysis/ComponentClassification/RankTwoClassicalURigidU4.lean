@@ -71,7 +71,7 @@ theorem rigidCore_unitary_four (hf : 2 ≤ f) (hker : θ.ker = center ↥A)
     · rw [ht₁]
       exact (mem_ker_zBlockHom h _).mpr (eich_mem_eichSub h (valid_zero h hc1))
     · funext k
-      simp [avec, hts, one_apply]
+      simp [avec, hts]
   intro x hXx hYN hYC
   have hWxX : rightConjugate (uLeviW θ) x ≤ perfectCore (A ⊓ centralizer ({p} : Set G)) :=
     (Subgroup.map_mono hWX).trans hXx.le

@@ -240,7 +240,7 @@ theorem exists_concl (h : A7Raw) {K : Subgroup (Equiv.Perm (Fin 7))}
       exact isSylowTwoOf_S0 h
   obtain ⟨g, hgK, hSg⟩ := hS0K.exists_conj hS
   have h3 : pAct g (pAct g⁻¹ v) = v := by
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     rfl
   have hv₀ : pAct g⁻¹ v ≠ 0 := fun h0 => hv0 (by rw [← h3, h0, map_zero])
   have hfix : ∀ s ∈ S0 ⊓ alternatingGroup (Fin 7), pAct s (pAct g⁻¹ v) = pAct g⁻¹ v := by

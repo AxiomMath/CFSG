@@ -80,7 +80,7 @@ theorem centralizes_of_pow_three [Finite G] {N : Subgroup G} (hN : Nat.card N = 
   have : Fintype N := Fintype.ofFinite N
   let f : Function.End N := fun n => ⟨a * n * a⁻¹, (mem_normalizer_iff.1 ha n).1 n.2⟩
   have e3 : a * a * a = 1 := by simpa [pow_succ, mul_assoc] using ha3
-  have hf3 : f ^ 3 = 1 := by
+  have hf3 : (f : N → N)^[3] = id := by
     funext n
     apply Subtype.ext
     show a * (a * (a * n * a⁻¹) * a⁻¹) * a⁻¹ = n
@@ -1434,7 +1434,8 @@ theorem centralizer_N₅_ge_A0 (e : FiveEnv c) (A5 : AutA6FiveFact) (H53 : FiveL
     (hf₀ : f₀ ∈ c.L₁) (h5 : orderOf f₀ = 5) (hA : FiveA0 c f₀ A) :
     A ≤ centralizer (c.N₅ f₀ : Set G) := by
   obtain ⟨eA⟩ := hA.iso
-  have : IsSimpleGroup ↥A := eA.isSimpleGroup
+  have : IsSimpleGroup ↥A :=
+    eA.isSimpleGroup_congr.mpr (alternatingGroup.isSimpleGroup (by simp))
   let T : Subgroup ↥A := (centralizer (c.N₅ f₀ : Set G) ⊓ A).subgroupOf A
   have hTn : T.Normal := by
     refine ⟨fun x hx y => ?_⟩
@@ -1630,7 +1631,7 @@ theorem mem_Cw_base_iff (hf₀ : f₀ ∈ c.L₁) (d e : MulAut (alternatingGrou
       e ∈ centralizer ({c.c5 hf₀} : Set (MulAut (alternatingGroup (Fin 6)))) := by
   rw [mem_inf, mem_centralizer_base_iff, mem_centralizer_base_iff, mem_centralizer_singleton_iff,
     mem_centralizer_singleton_iff]
-  simp only [mul_one, one_mul, true_and, and_true]
+  simp only [mul_one, one_mul, true_and, and_true, commute_iff_eq]
 
 theorem swapChar_eq_one_of_mem_Cw (hf₀ : f₀ ∈ c.L₁) (h5 : orderOf f₀ = 5)
     {x : Wr2 (MulAut (alternatingGroup (Fin 6)))} (hx : x ∈ c.Cw hf₀) : swapChar x = 1 := by

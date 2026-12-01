@@ -18,6 +18,6 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMo
 
 theorem mem_sec4FDDt_iff (hQ : Q.Nondegenerate) {t u : OGroup Q} :
     u ∈ Sec4FDDt hQ t ↔ u ∈ omegaGroup hQ ∧ u * t = t * u := by
-  rw [Sec4FDDt, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+  rw [Sec4FDDt, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 end CFSG.OddStandard.SmallF3.Omega

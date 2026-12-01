@@ -37,9 +37,9 @@ theorem dich_of_datum
   have ht : ∃ t ∈ Ixz z x, orderOf t = 2 := ⟨t', hsyl.U_syl.le hsyl.t'_U, hsyl.t'_ord⟩
   have hmain := qdich_of_datum hzx hzz htr.I_le_J hK ht hcfg.q_odd hcfg.q_gt hcfg.I_L2
   have hUc : Nat.card ↥U = 2 ^ padicValNat 2 (Nat.card ↥(Ixz z x)) := by
-    rw [hsyl.U_syl.card_eq, Nat.factorization_def _ Nat.prime_two]
+    rw [hsyl.U_syl.card_eq, Nat.factorization_def _ Nat.prime_two, Nat.padicValNat_def]
   have hWc : Nat.card ↥(T ⊓ Jx x) = 2 ^ padicValNat 2 (Nat.card ↥(Jx x)) := by
-    rw [(P27Br.Jx_sylow hcfg.T_syl).card_eq, Nat.factorization_def _ Nat.prime_two]
+    rw [(P27Br.Jx_sylow hcfg.T_syl).card_eq, Nat.factorization_def _ Nat.prime_two, Nat.padicValNat_def]
   rcases hmain with ⟨hL2, hv⟩ | ⟨hv, hrest⟩
   · left
     refine ⟨hL2, ?_⟩

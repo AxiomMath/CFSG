@@ -111,9 +111,9 @@ theorem false_of_two_kernels_quasi (h : Assumption131 G Γ VA i)
     have hfixDinv : ∀ l ∈ L₁, ∀ u ∈ fixSub D, l u ∈ fixSub D := by
       intro l hl u hu g hg
       have hgl : g * l = l * g := ((Subgroup.mem_centralizer_iff.mp (hDFA hg)) l hl).symm
-      calc g (l u) = (g * l) u := (LinearEquiv.mul_apply g l u).symm
+      calc g (l u) = (g * l) u := (mul_apply_eq_comp g l u).symm
         _ = (l * g) u := by rw [hgl]
-        _ = l (g u) := LinearEquiv.mul_apply l g u
+        _ = l (g u) := mul_apply_eq_comp l g u
         _ = l u := by rw [hu g hg]
     have hfixD_L₁ : fixSub D ≤ fixSub L₁ :=
       w183k3_fixSub_le_of_not_centralizes (L := L₁) (Y := F) hq₁ hYF hncF hfixDinv hfixDF
@@ -128,7 +128,7 @@ theorem false_of_two_kernels_quasi (h : Assumption131 G Γ VA i)
         have hkey : g (l' v - v) - (l' v - v) = l' (g v - v) - (g v - v) := by
           rw [map_sub, map_sub]
           rw [show g (l' v) = l' (g v) from by
-            rw [← LinearEquiv.mul_apply, hgl, LinearEquiv.mul_apply]]
+            rw [← mul_apply_eq_comp, hgl, mul_apply_eq_comp]]
           abel
         exact sub_eq_zero.mp (by rw [hkey, hfixP, sub_self])
       exact hfixD_L₁ hmem l hl

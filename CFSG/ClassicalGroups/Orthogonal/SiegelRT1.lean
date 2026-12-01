@@ -69,13 +69,13 @@ theorem eq_top_of_forall_axis_le {W : Submodule K V}
       one_mem' := fun v => by simp
       mul_mem' := fun {g h} hg hh v => by
         have e : ρ (g * h) v - v = (ρ g (ρ h v) - ρ h v) + (ρ h v - v) := by
-          rw [map_mul, LinearEquiv.mul_apply]
+          rw [map_mul, mul_apply_eq_comp]
           abel
         rw [e]
         exact W.add_mem (hg _) (hh v)
       inv_mem' := fun {g} hg v => by
         have h1 : ρ g (ρ g⁻¹ v) = v := by
-          rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+          rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
           rfl
         have e : ρ g⁻¹ v - v = -(ρ g (ρ g⁻¹ v) - ρ g⁻¹ v) := by
           rw [h1]

@@ -476,8 +476,8 @@ theorem L2InvConcl.map {G G' : Type*} [Group G] [Group G'] (Φ : G ≃* G') {q :
     (h : L2InvConcl q g) : L2InvConcl q (Φ g) := by
   obtain ⟨L, hLC, hperf, hcard, hodd, hcent⟩ := h
   have hC : ∀ x : G, x ∈ centralizer {g} ↔ Φ x ∈ centralizer {Φ g} := fun x => by
-    rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Φ.injective.eq_iff]
+    rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, commute_iff_eq,
+      commute_iff_eq, ← map_mul, ← map_mul, Φ.injective.eq_iff]
   refine ⟨L.map Φ.toMonoidHom, ?_, fun T hT hTp => ?_, ?_, fun N hN hNn hNo => ?_,
     fun hc y hy hyL => ?_⟩
   · rintro _ ⟨l, hl, rfl⟩
@@ -580,7 +580,7 @@ theorem l2InvConcl_inr (h2 : (2 : F) ≠ 0) {q : ℕ} (hq : 5 ≤ q) (hF : Nat.c
   · rintro _ ⟨s, rfl⟩
     rw [mem_centralizer_singleton_iff]
     symm
-    rw [MonoidHom.comp_apply, commute_incl_iff, semilinearAction_inr]
+    rw [commute_iff_eq, MonoidHom.comp_apply, commute_incl_iff, semilinearAction_inr]
     exact psl2Sub_mem_fieldCent hK₀ s
   · exact perfect_centralizer_inr_le hK₀ h90 hσσ (fun x hx => mem_centralizer_singleton_iff.mp
       (hT hx)) hTp

@@ -159,7 +159,7 @@ theorem gam_res_mem_omega (hρΩ : H.ρG.range ≤ omegaGroup H.xsub.q H.xsub.q_
   have hρa : ρn a = a := H.ρG_cl_z₂ hT.hZQ hT.he n.2.1
   set tt := ρn * γ⁻¹ with htt
   have htO : tt ∈ TauCeti.QuadraticMap.orthogonalGroup H.xsub.q := mul_mem hρO (inv_mem hγO)
-  have hta : tt a = a := by rw [htt, LinearEquiv.mul_apply, hγia, hρa]
+  have hta : tt a = a := by rw [htt, mul_apply_eq_comp, hγia, hρa]
   have htrad : tt ∈ pointRadical H.xsub.q a := by
     refine ⟨htO, hta, fun w hw => ?_, fun v => ?_⟩
     · set y := γ⁻¹ w with hy

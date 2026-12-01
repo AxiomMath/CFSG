@@ -435,7 +435,7 @@ theorem sl2_map_WSL (φ : L →+* L) :
     Matrix.SpecialLinearGroup.map φ (WSL : SL2 L) = WSL := by
   apply Subtype.ext
   ext i j
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   fin_cases i <;> fin_cases j <;> simp [WSL]
 
 omit [CharP L 2] in
@@ -444,7 +444,7 @@ theorem sl2_map_uSL (φ : L →+* L) (c : L) :
       CFSG.LieType.Chevalley.uSL (φ c) := by
   apply Subtype.ext
   ext i j
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   fin_cases i <;> fin_cases j <;> simp [CFSG.LieType.Chevalley.uSL]
 
 omit [CharP L 2] in
@@ -453,7 +453,7 @@ theorem sl2_map_vSL (φ : L →+* L) (c : L) :
       CFSG.LieType.Chevalley.vSL (φ c) := by
   apply Subtype.ext
   ext i j
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   fin_cases i <;> fin_cases j <;> simp [CFSG.LieType.Chevalley.vSL]
 
 omit [CharP L 2] in
@@ -554,7 +554,7 @@ theorem sl2_map_WSL' {R S : Type} [Field R] [Field S] (f : R →+* S) :
     Matrix.SpecialLinearGroup.map f (WSL : SL2 R) = WSL := by
   apply Subtype.ext
   ext i j
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   fin_cases i <;> fin_cases j <;> simp [WSL]
 
 @[expose] noncomputable def psiAB (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)

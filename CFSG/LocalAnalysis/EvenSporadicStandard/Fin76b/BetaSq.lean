@@ -36,7 +36,7 @@ theorem BetaFor.transport {L : Subgroup G} {X : Type*} [Group X] [Finite X] (φ 
       exact mem_centralizer_singleton_iff.1 hyc
     · rintro ⟨x, hx, rfl⟩
       refine ⟨hιL x, mem_centralizer_singleton_iff.2 ?_⟩
-      rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hx]
+      exact (mem_centralizer_singleton_iff.1 hx).map ι
   let e : ↥(centralizer ({β} : Set X)) ≃* ↥(L ⊓ centralizer ({ι β} : Set G)) :=
     ((centralizer ({β} : Set X)).equivMapOfInjective ι hι).trans
       (MulEquiv.subgroupCongr hDsub.symm)

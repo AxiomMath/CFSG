@@ -171,7 +171,8 @@ private theorem s16k_two_le_rk_map_closure {V : Type} [CommGroup V] [Finite V]
     rw [hP]
     simpa using h
   have hrkP : rk ↥P = 2 := by
-    rw [rk, hcardP, show (4 : ℕ) = 2 ^ 2 from by norm_num, padicValNat.prime_pow]
+    rw [rk, hcardP, show (4 : ℕ) = 2 ^ 2 from by norm_num, Nat.padicValNat_def,
+      Nat.multiplicity_prime_pow]
   calc 2 = rk ↥P := hrkP.symm
     _ ≤ rk ↥Xb := rk_mono hPle
 
@@ -230,7 +231,7 @@ theorem s16k_tri8_rank_four (_h : S16gRowCtx D V₀ V L hV)
   set X₂ : Subgroup (Vtil V₀ V hV) :=
     Subgroup.closure ({(c₃ : Vtil V₀ V hV), (c₄ : Vtil V₀ V hV)} : Set (Vtil V₀ V hV))
     with hX₂
-  have hZN : Z.Normal := normal_of_isMulCommutative Z
+  have hZN : Z.Normal := Subgroup.normal_of_isMulCommutative Z
   set Xb₁ : Subgroup (Vtil V₀ V hV ⧸ Z) := X₁.map (QuotientGroup.mk' Z) with hXb₁
   set Xb₂ : Subgroup (Vtil V₀ V hV ⧸ Z) := X₂.map (QuotientGroup.mk' Z) with hXb₂
   have hX₁I₁ : X₁ ≤ I₁ := by

@@ -227,7 +227,7 @@ theorem e6_actual_literal_axis_of_finite_test
     apply inv_eq_of_mul_eq_one_right
     apply ggLin_injective (p := 3) ι
     ext v
-    rw [map_mul, LinearEquiv.mul_apply, hF2]
+    rw [map_mul, mul_apply_eq_comp, hF2]
     have hone : ggLin (p := 3) ι (1 : MulAut ↥Bs) = 1 := map_one _
     rw [hone]
     rw [show (1 : V ≃ₗ[ZMod 3] V) = LinearEquiv.refl (ZMod 3) V from rfl]
@@ -240,7 +240,7 @@ theorem e6_actual_literal_axis_of_finite_test
       ggLin (p := 3) ι (F * φL i * F⁻¹) (Hcomb h u)
           = ggLin (p := 3) ι F (ggLin (p := 3) ι (φL i)
               (ggLin (p := 3) ι F⁻¹ (Hcomb h u))) := by
-              simp only [map_mul, LinearEquiv.mul_apply]
+              simp only [map_mul, mul_apply_eq_comp]
       _ = ggLin (p := 3) ι F (ggLin (p := 3) ι (φL i)
               (Hcomb h (refl w u))) := by rw [hFinv, hFrestrict u]
       _ = ggLin (p := 3) ι F (Hcomb h (s i (refl w u))) := by
@@ -397,11 +397,11 @@ theorem e6_AL_preserves_rootVec
       · intro m
         obtain ⟨m₁, hm₁⟩ := hg₂.1 m
         obtain ⟨m₂, hm₂⟩ := hg₁.1 m₁
-        exact ⟨m₂, by rw [map_mul, LinearEquiv.mul_apply, hm₁, hm₂]⟩
+        exact ⟨m₂, by rw [map_mul, mul_apply_eq_comp, hm₁, hm₂]⟩
       · intro m
         obtain ⟨m₁, hm₁⟩ := hg₁.2 m
         obtain ⟨m₂, hm₂⟩ := hg₂.2 m₁
-        exact ⟨m₂, by rw [mul_inv_rev, map_mul, LinearEquiv.mul_apply, hm₁, hm₂]⟩
+        exact ⟨m₂, by rw [mul_inv_rev, map_mul, mul_apply_eq_comp, hm₁, hm₂]⟩
     · intro ψ hψ hg
       exact ⟨hg.2, hg.1⟩
   have hψclosure : ψ ∈ Subgroup.closure (Set.range φL) := by
@@ -579,7 +579,7 @@ theorem e6_actualL_isometry_of_generator_isometry
   · intro u v
     simp
   · intro F H hF hH hFi hHi u v
-    rw [map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hFi, hHi]
+    rw [map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hFi, hHi]
   · intro F hF hi u v
     have hh := hi (ggLin (p := 3) ι F⁻¹ u) (ggLin (p := 3) ι F⁻¹ v)
     have hu : ggLin (p := 3) ι F (ggLin (p := 3) ι F⁻¹ u) = u := by

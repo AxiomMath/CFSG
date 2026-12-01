@@ -156,11 +156,11 @@ theorem frobMap_gen (hblk : ∀ (w : List ℤ) (hw : wordΓ w ∈ hatH),
     set h := Blk.hOf (hword_mem b k) with hh
     rw [frobMap_block ρ ψ hσ _ (fun c' => X h c' c)]
     · rw [show (fun c' => X h c' c) = X h *ᵥ Pi.single c 1 from
-          (Matrix.mulVec_single_one _ _).symm, hψ, ← Module.End.mul_apply, ← map_mul]
+          (Matrix.mulVec_single_one _ _).symm, hψ, ← mul_apply_eq_comp, ← map_mul]
       have e1 : tΓ (sigF b k) * (h : ↥hatM22Γ₀) = genb b * tΓ k := tΓ_mul_hword b k
       have e2 : ((tΓ (sigF b k) * (h : ↥hatM22Γ₀) : ↥hatM22Γ₀)) = tΓ (sigF b k) * h := rfl
       rw [show ρ (tΓ (sigF b k) * (h : ↥hatM22Γ₀)) = ρ (genb b * tΓ k) by rw [e1],
-        map_mul, Module.End.mul_apply]
+        map_mul, mul_apply_eq_comp]
       congr 1
       have := frobMap_block ρ ψ k.isLt (Pi.single (finProdFinEquiv (k, c)) 1)
         (Pi.single c 1) (fun k' c' => by

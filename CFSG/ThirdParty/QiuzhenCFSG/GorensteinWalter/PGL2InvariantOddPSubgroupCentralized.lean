@@ -98,7 +98,7 @@ public theorem pgl2_invariant_oddP_subgroup_centralized
         rw [Subgroup.mem_centralizer_singleton_iff]
         apply eJ.injective
         simpa [cJ, t0] using
-          (Subgroup.mem_centralizer_singleton_iff.mp hc)
+          (Subgroup.mem_centralizer_singleton_iff.mp hc).eq
       have hcAmbient : (cJ : PGL2 K) ∈
           Subgroup.centralizer ({t} : Set (PGL2 K)) := by
         rw [Subgroup.mem_centralizer_singleton_iff]

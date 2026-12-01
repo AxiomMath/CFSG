@@ -31,7 +31,7 @@ theorem det_frob_eq_one (hdeg : Module.finrank K E = 3) :
     · simpa [hmin] using LinearMap.minpoly_dvd_charpoly (frob (K := K) (E := E))
     · rw [LinearMap.charpoly_natDegree, hdeg]
       have hnd : (Polynomial.X ^ 3 - 1 : Polynomial K).natDegree = 3 := by
-        simpa using (Polynomial.natDegree_X_pow_sub_C (n := 3) (r := (1 : K)))
+        simpa using (Polynomial.natDegree_X_pow_sub_C (n := 3) (a := (1 : K)))
       rw [hnd]
   rw [LinearMap.det_eq_sign_charpoly_coeff, hchar, hdeg]
   have hcoeff : (Polynomial.X ^ 3 - 1 : Polynomial K).coeff 0 = -1 := by simp
@@ -195,7 +195,7 @@ theorem zetaEquiv_pow_apply (hζ3 : ζ ^ 3 = 1) (hdeg : Module.finrank K E = 3)
   induction m with
   | zero => simp
   | succ m ih =>
-    rw [pow_succ', LinearEquiv.mul_apply, pow_succ']
+    rw [pow_succ', mul_apply_eq_comp, pow_succ']
     change zetaEquiv (ζ := ζ) hζ3 hdeg
       (((zetaEquiv (ζ := ζ) hζ3 hdeg) ^ m) v) =
         zetaLin (ζ := ζ) (K := K) (E := E)
@@ -261,7 +261,7 @@ theorem frobEquiv_mul_diagEquiv (hdeg : Module.finrank K E = 3) (y : Fin s → E
         frobEquiv (K := K) (E := E) hdeg := by
   apply LinearEquiv.ext
   intro v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp]
   rw [frobEquiv_apply, diagEquiv_apply (K := K) (E := E) (s := s) y hy0 v,
     zetaEquiv_pow_apply, diagEquiv_apply (K := K) (E := E) (s := s) y hy0,
     frobEquiv_apply]
@@ -304,7 +304,7 @@ theorem conjSL_coe (Y : GLV K E s) (g : SLV K E s) :
       Y * (g : GLV K E s) * Y⁻¹ := by
   simp only [conjSL, SpecialLinearGroup.congr_linearEquiv_coe_apply]
   ext v
-  simp [LinearEquiv.mul_apply]
+  simp
 
 @[expose] noncomputable def zSL : SLV K E s :=
   ⟨zetaEquiv (ζ := ζ) (K := K) (E := E) (s := s) hζ3 hdeg, by
@@ -357,7 +357,7 @@ theorem diagEquiv_mul_zetaEquiv :
   apply LinearEquiv.ext
   intro v
   funext i
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   rw [diagEquiv_apply (K := K) (E := E) (s := s) y hy0,
     zetaEquiv_apply (ζ := ζ) (K := K) (E := E) (s := s) hζ3 hdeg,
     zetaEquiv_apply (ζ := ζ) (K := K) (E := E) (s := s) hζ3 hdeg,
@@ -373,7 +373,7 @@ theorem frobEquiv_mul_zetaEquiv (hdeg : Module.finrank K E = 3) :
   apply LinearEquiv.ext
   intro v
   funext i
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   rw [frobEquiv_apply, zetaEquiv_apply, zetaEquiv_apply, frobEquiv_apply]
   by_cases hi : i = 0
   · subst hi

@@ -118,8 +118,8 @@ theorem isPGroup_centralizer_of_sz_one {Q : Type} [Group Q]
     exact S.isPGroup
   intro x
   obtain ⟨k, hk⟩ := hC ⟨ψ x, by
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.mp x.2]⟩
+    rw [mem_centralizer_singleton_iff]
+    exact Commute.map (mem_centralizer_singleton_iff.mp x.2) ψ⟩
   refine ⟨k, Subtype.ext (ψ.injective ?_)⟩
   have := congrArg Subtype.val hk
   simpa using this

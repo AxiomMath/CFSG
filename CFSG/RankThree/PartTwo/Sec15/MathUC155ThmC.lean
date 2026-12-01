@@ -51,7 +51,7 @@ theorem exists_inner_of_conj_eq {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact
     have hcop : Nat.Coprime (p ^ a) (orderOf s) := by
       apply Nat.Coprime.pow_left
       rw [hpp.coprime_iff_not_dvd]
-      rw [hs, TauCeti.orderOf_pFreePart hpp hkfin]
+      rw [hs, TauCeti.orderOf_pFreePart]
       exact Nat.not_dvd_ordCompl hpp hkfin
     have hmod : (p ^ a) ^ (orderOf s).totient ≡ 1 [MOD orderOf s] := Nat.ModEq.pow_totient hcop
     set M := (p ^ a) ^ (orderOf s).totient with hM
@@ -82,7 +82,7 @@ theorem exists_inner_of_conj_eq {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact
     have hzp : IsPGroup p (zpowers θN) := by
       have hord : orderOf θN = orderOf θ := Subgroup.orderOf_mk _ _
       refine IsPGroup.of_card (n := (orderOf k).factorization p) ?_
-      rw [Nat.card_zpowers, hord, hθ, TauCeti.orderOf_pPart hpp hkfin]
+      rw [Nat.card_zpowers, hord, hθ, TauCeti.orderOf_pPart]
     obtain ⟨Q, hQ⟩ := hzp.exists_le_sylow
     have hQS : Q = S := Subsingleton.elim _ _
     rw [hQS] at hQ
@@ -126,7 +126,7 @@ theorem lemma438_shape {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     have h := hy hθ
     rw [mem_centralizer_singleton_iff] at h
     have : θ * (j * θ) = θ * (θ * j) := by
-      simpa [mul_assoc] using h.symm
+      simpa [mul_assoc] using h.symm.eq
     exact (mul_left_cancel this).symm
   have hpow : (θ * j) ^ p = θ ^ p := by rw [hcomm.mul_pow, hj, mul_one]
   have hcent_pow : ∀ n : ℕ, R ≤ centralizer {(θ * j) ^ n} := by
@@ -238,6 +238,7 @@ theorem lemma438_centralizer_le_zpowers {G : Type*} [Group G] [Finite G] {p : �
     rw [e] at h1
     have : Commute s (r * θ ^ (-i) * (θ * j) ^ i * ((θ * j) ^ i)⁻¹) :=
       Commute.mul_right (a := s) h1 (Commute.inv_right (a := s) h2)
+    rw [commute_iff_eq]
     simpa using this.eq
   have hz := hcentral _ hrθ hc
   have hθp : θ ^ p ∈ zpowers (θ * j) := by

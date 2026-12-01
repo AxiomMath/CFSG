@@ -76,12 +76,13 @@ theorem factorization_card_gl (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ Nat.ca
     simp [hp2]
   rw [CFSG.GroupTheory.WeirSylow.factorization_card_GL (hp.odd_of_ne_two hp2) K hpK 4, hord]
   have h2 : padicValNat p ((4 / 2).factorial) = 0 := by
-    apply padicValNat.eq_zero_of_not_dvd
+    rw [Nat.padicValNat_def]
+    apply multiplicity_eq_zero_of_not_dvd
     intro h
     have : p ∣ 2 := by simpa [Nat.factorial] using h
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp this)
   rw [h2, add_zero, Nat.card_units, FiniteField.natCard_extension K 2 2,
-    Nat.factorization_def _ hp, hcard]
+    Nat.padicValNat_def, Nat.factorization_def _ hp, hcard]
   norm_num [mul_comm]
 
 theorem coprime_card_units_four : Nat.Coprime (Nat.card Kˣ) 4 := by

@@ -177,7 +177,7 @@ omit [Finite G] in
 theorem conjSub_bot (g : G) : A1b.conjSub g (⊥ : Subgroup G) = ⊥ :=
   Subgroup.map_bot _
 
-theorem normalTwo_of_BT [Fact (Nat.Prime 2)] (hBT : CFSG.LieType.BorelTits.Holds G 2)
+theorem normalTwo_of_BT (hBT : CFSG.LieType.BorelTits.Holds G 2)
     {U B H A : Subgroup G} (hU : IsSylowIn 2 U ⊤) (hBU : B ≤ Subgroup.normalizer (U : Set G))
     (hHB : H ≤ B)
     (hpos : ∀ c : G, ∃ b ∈ B, ∃ A₁ : Subgroup G,
@@ -253,7 +253,7 @@ theorem normalTwo_of_BT [Fact (Nat.Prime 2)] (hBT : CFSG.LieType.BorelTits.Holds
         exact le_inf hAR h
 
 
-theorem normalTwo_of_BT_bruhat [Fact (Nat.Prime 2)] (hBT : CFSG.LieType.BorelTits.Holds G 2)
+theorem normalTwo_of_BT_bruhat (hBT : CFSG.LieType.BorelTits.Holds G 2)
     {U B H A : Subgroup G} (hU : IsSylowIn 2 U ⊤) (hBU : B ≤ Subgroup.normalizer (U : Set G))
     (hHB : H ≤ B) (hBA : B ≤ Subgroup.normalizer (A : Set G))
     (hbruhat : ∀ g : G, ∃ b₁ ∈ B, ∃ n : G, (∀ h ∈ H, n * h * n⁻¹ ∈ H) ∧

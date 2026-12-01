@@ -244,7 +244,7 @@ theorem mul_eq_of_dual_apply (A : GL (Fin 3) K) (σ : K ≃+* K) {i j : Fin 3} (
     transpose_one, transpose_single]
   congr 2
   ext a b
-  simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.add_apply, single_apply, one_apply]
+  simp only [Matrix.map_apply, Matrix.add_apply, single_apply, Matrix.one_apply]
   split_ifs <;> simp
 
 theorem col_eq_zero_of_dual_mem_projRad_zero (A : GL (Fin 3) K) (σ : K ≃+* K) {j : Fin 3}

@@ -53,7 +53,7 @@ theorem one_le_natCodim_and_mul_le {K : Type} [Field K] [Finite K] [CharP K 2] {
       have hv : v ∈ fixSubGen (glNaturalRep m K) A := by
         rw [htop]
         exact Submodule.mem_top
-      rw [(mem_fixSubGen.mp hv) _ hgA, map_one, Module.End.one_apply]
+      rw [(mem_fixSubGen.mp hv) _ hgA, map_one, one_apply_eq_self]
     have h1 : eS g = 1 := Subtype.ext (glNaturalRep_injective m K hrep)
     exact (map_eq_one_iff eS eS.injective).mp h1
   ·

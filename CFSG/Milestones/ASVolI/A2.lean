@@ -3030,8 +3030,8 @@ private theorem burnsideTA11_H1_of_valuation {T : Type} [Group T] [Finite T] {p 
   have hdvd : p ^ k ∣ Nat.card (Subgroup.centralizer ({t} : Set T)) := by
     rw [← hk]
     exact Subgroup.card_dvd_of_le hVC
-  have := (padicValNat_dvd_iff_le (Nat.card_pos.ne')).mp hdvd
-  rw [hval t ht] at this
+  have := (multiplicity_dvd_iff_le (Nat.card_pos.ne')).mp hdvd
+  rw [← Nat.padicValNat_def, hval t ht] at this
   rw [hk]
   exact Nat.pow_le_pow_right hp.pos this
 
@@ -8188,7 +8188,9 @@ private theorem burnsideTA12_cube_root_of_det_one {K : Type} [Field K] (M : Matr
   push Not at hno
   set P : K[X] := X ^ 3 - C c with hP
   have hPmonic : P.Monic := Polynomial.monic_X_pow_sub_C c (by norm_num)
-  have hPdeg : P.natDegree = 3 := Polynomial.natDegree_X_pow_sub_C
+  have hPdeg : P.natDegree = 3 := by
+    rw [hP]
+    exact Polynomial.natDegree_X_pow_sub_C c
   have hPirr : Irreducible P := by
     rw [hPmonic.irreducible_iff_roots_eq_zero_of_degree_le_three (by omega) (by omega)]
     refine Multiset.eq_zero_of_forall_notMem fun a ha => ?_
@@ -8210,7 +8212,7 @@ private theorem burnsideTA12_cube_root_of_det_one {K : Type} [Field K] (M : Matr
   set pol : K[X] := χ - P with hpol
   have hdeg : pol.natDegree ≤ 2 := by
     have hlt : pol.degree < χ.degree := by
-      refine degree_sub_lt_left ?_ hχmon.ne_zero ?_
+      refine Polynomial.degree_sub_lt_left ?_ hχmon.ne_zero ?_
       · rw [Polynomial.degree_eq_natDegree hχmon.ne_zero,
           Polynomial.degree_eq_natDegree hPmonic.ne_zero, hχdeg, hPdeg]
       · rw [hχmon.leadingCoeff, hPmonic.leadingCoeff]

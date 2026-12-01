@@ -246,7 +246,7 @@ theorem barImage_l34_center_inverted_of_field_action
       change (CFSG.ComponentClassification.CatalogueBHigherLinearField.slFieldEquiv (Fin 3)
         (CFSG.Quasithin.H.SU3.bar 1) g : Matrix (Fin 3) (Fin 3) F) i j = _
       rw [CFSG.ComponentClassification.CatalogueBHigherLinearField.slFieldEquiv_entry,
-        Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+        Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
       rfl
     have hαβpoint : ∀ c : C, (π (e (α c)) : Y) = (π (β (e c)) : Y) := by
       intro c

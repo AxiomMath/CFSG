@@ -135,7 +135,7 @@ theorem range_diagHom_le_centralizer {t : G} (ht : t * t = 1) {W : Subgroup G}
     (hc : ∀ x ∈ W, ∀ y ∈ W.map (MulAut.conj t).toMonoidHom, x * y = y * x) :
     (X10CV.diagHom t hc).range ≤ centralizer ({t} : Set G) := by
   rintro _ ⟨x, rfl⟩
-  rw [mem_centralizer_singleton_iff, X10CV.diagHom_apply]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, X10CV.diagHom_apply]
   have h1 := hc x x.2 (t * x * t⁻¹) (X10CV.conj_mem_map_conj x.2)
   have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
   have e1 : (x : G) * (t * x * t⁻¹) * t = x * t * x := by group

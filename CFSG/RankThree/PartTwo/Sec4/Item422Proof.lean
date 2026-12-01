@@ -99,8 +99,9 @@ theorem map_le_theta_centralizer {W Q : Type*} [Group W] [Group Q] [Finite W] [F
   set P : Subgroup W := (Subgroup.centralizer ({φ b} : Set Q)).comap φ with hP
   have hQ₁mem : ∀ x : W, x ∈ Q₁ ↔ x * b * x⁻¹ * b⁻¹ ∈ C₀ := by
     intro x
-    rw [hQ₁, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, QuotientGroup.mk'_apply,
-      QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq]
+    rw [hQ₁, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy,
+      QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul,
+      ← QuotientGroup.mk_mul, QuotientGroup.eq]
     constructor
     · intro h
       have := C₀.inv_mem (hC₀n.conj_mem _ h (b * x))

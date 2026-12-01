@@ -252,8 +252,8 @@ theorem mem_centralizer_iff_psiHom (hVL : V ≤ L) (hβ : Function.Injective β)
     l ∈ Subgroup.centralizer ({⟨z, hVL z.2⟩} : Set ↥L) ↔
       psiHom hLV α hker s hs β hβeq l ∈ Subgroup.centralizer ({invT0} : Set G52) := by
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
-    ← psiHom_eq_invT0 hLV α hker s hs β hβeq hVL z hz, ← map_mul, ← map_mul]
-  exact (psiHom_injective hLV α hker s hs β hβeq hβ).eq_iff.symm
+    ← psiHom_eq_invT0 hLV α hker s hs β hβeq hVL z hz]
+  exact (commute_map_iff (psiHom_injective hLV α hker s hs β hβeq hβ)).symm
 
 include hs in
 theorem exists_psiHom_eq_of_mem_centralizer (hVL : V ≤ L) (hβ : Function.Surjective β)
@@ -309,9 +309,8 @@ noncomputable def centralizerTransvectionEquiv :
       x ∈ Subgroup.centralizer ({transvection15} : Set _) ↔
         Matrix.SpecialLinearGroup.toGL x ∈ Subgroup.centralizer ({invT0} : Set G52) := by
     intro x
-    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, ← htoGL,
-      ← map_mul, ← map_mul]
-    exact hinj.eq_iff.symm
+    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, ← htoGL]
+    exact (commute_map_iff hinj).symm
   exact MulEquiv.ofBijective
     ((Matrix.SpecialLinearGroup.toGL.comp
         (Subgroup.centralizer ({transvection15} : Set _)).subtype).codRestrict

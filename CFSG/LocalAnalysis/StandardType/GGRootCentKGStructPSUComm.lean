@@ -274,7 +274,7 @@ theorem isSolvable_centralizer_rootU (h : UnitaryFieldData 2 f K) (hf : f = 1) {
   have hRsolv : Group.IsSolvable ↥(radical h (k + 1)) := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have : Group.IsNilpotent ↥(radical h (k + 1)) := IsPGroup.isNilpotent hR2
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   have hLsolv : Group.IsSolvable ↥(suBlock h k) := by
     rcases hk23 with rfl | rfl
     · have : Group.IsSolvable ↥(SU (unitaryInvolution K 2 f) 2) :=

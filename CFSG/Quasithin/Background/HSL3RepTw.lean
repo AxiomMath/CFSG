@@ -29,7 +29,7 @@ variable {E : Type*} [AddCommGroup E] [Module (ZMod 2) E] [Finite E]
 
 omit [Finite E] in
 theorem mem_fixSpace {f : Module.End (ZMod 2) E} {v : E} : v ∈ fixSpace f ↔ f v = v := by
-  rw [fixSpace, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  rw [fixSpace, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
 
 omit [Finite E] in
 theorem card_fix_eq (f : Module.End (ZMod 2) E) :

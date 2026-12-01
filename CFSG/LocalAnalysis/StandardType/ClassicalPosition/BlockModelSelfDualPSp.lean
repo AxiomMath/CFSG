@@ -777,7 +777,7 @@ private lemma bmSDS_source_longRoot
   have hrank : (ggU .PSp m g').D.rank = m := rfl
   obtain ⟨θ, hθ, hmax⟩ :=
     CFSG.StandardType.exists_maxHeight (D := (ggU .PSp m g').D) (by rw [hrank]; omega)
-  exact ⟨θ, 1, θ, hθ, hmax, by rw [map_one, Module.End.one_apply]⟩
+  exact ⟨θ, 1, θ, hθ, hmax, by rw [map_one, one_apply_eq_self]⟩
 
 private lemma bmSDS_conj_one {U : Type} [Group U] :
     (MulAut.conj (1 : U)).toMonoidHom = MonoidHom.id U := by

@@ -299,9 +299,9 @@ public theorem firstCase_cyclic_U_inter_M_eq_P0_sup_B_inter_M_of_a7
     intro y hy
     rw [Subgroup.mem_centralizer_singleton_iff]
     rcases Subgroup.mem_map.mp hy with ⟨y0, hyY0, rfl⟩
-    have hcomm := (Subgroup.mem_centralizer_singleton_iff.mp
-      (hYcentT hyY0))
-    simpa [tQ] using congrArg q hcomm
+    have hcomm : Commute y0 tM :=
+      Subgroup.mem_centralizer_singleton_iff.mp (hYcentT hyY0)
+    simpa [tQ] using hcomm.map q
   have htM_ne_one : tM ≠ 1 := by
     intro htM1
     exact c.t_involution.1 (congrArg Subtype.val htM1)
@@ -339,9 +339,9 @@ public theorem firstCase_cyclic_U_inter_M_eq_P0_sup_B_inter_M_of_a7
     intro y hy
     rw [Subgroup.mem_centralizer_singleton_iff]
     rcases Subgroup.mem_map.mp hy with ⟨yb, hyb, rfl⟩
-    have hcomm := (Subgroup.mem_centralizer_singleton_iff.mp
-      (hYbarCent hyb))
-    simpa [tA] using congrArg eM hcomm
+    have hcomm : Commute yb tQ :=
+      Subgroup.mem_centralizer_singleton_iff.mp (hYbarCent hyb)
+    simpa [tA] using hcomm.map (eM : Q →* alternatingGroup (Fin 7))
   have hYAodd : Odd (Nat.card YA) := by
     have hcard : Nat.card YA = Nat.card Ybar := by
       dsimp [YA]

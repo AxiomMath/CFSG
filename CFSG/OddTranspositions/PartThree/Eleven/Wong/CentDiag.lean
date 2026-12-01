@@ -113,7 +113,7 @@ theorem centralizer_t_inf_centralizer_u [Finite G] :
     rcases D.mem_centralizer_t_iff.mp hgt with ⟨x, y, rfl⟩ | ⟨x, y, rfl⟩
     · exact D.prod_mem_of_commute_u hgu
     · have h : D.i1 x * D.i2 y * D.u = D.u * (D.i1 x * D.i2 y) :=
-        mul_right_cancel (b := D.u) (by simp only [mul_assoc] at hgu ⊢; exact hgu)
+        mul_right_cancel (b := D.u) (by simpa only [mul_assoc] using hgu.eq)
       exact mul_mem (D.prod_mem_of_commute_u h)
         (mem_sup_left (subset_closure (Set.mem_insert_of_mem _ rfl)))
   · refine sup_le ((closure_le _).mpr ?_) ?_

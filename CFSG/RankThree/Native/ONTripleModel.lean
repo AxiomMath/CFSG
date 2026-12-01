@@ -78,7 +78,7 @@ theorem pGen_of (P : GroupPresentation) (i : Fin P.generatorCount) :
 
 theorem pGen_seven : pGen PON 7 = 1 := by
   unfold pGen
-  simp [generatorCount_PON]
+  simp
 
 theorem wordProd_pGen_relator (P : GroupPresentation) {v : List (ℕ × Bool)}
     (hv : v ∈ P.relatorLetters) : wordProd (pGen P) v = 1 := by

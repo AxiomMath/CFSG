@@ -171,8 +171,9 @@ theorem padicValNat_order_cofactor {q N : ℕ} {ε : ℤ} (hq4 : 4 ≤ q) (hε :
     have h := congrArg Int.natAbs hPM
     rw [Int.natAbs_natCast, Int.natAbs_mul, Int.natAbs_pow, Int.natAbs_natCast] at h
     exact h
-  rw [hPnat, padicValNat.mul (p := p) (pow_ne_zero 2 hN0) hK0,
-    padicValNat.pow (p := p) N 2, padicValNat.eq_zero_of_not_dvd (p := p) hKnd, add_zero]
+  rw [hPnat, Nat.padicValNat_def, Nat.multiplicity_mul (pow_ne_zero 2 hN0) hK0,
+    Nat.multiplicity_pow N 2, multiplicity_eq_zero_of_not_dvd hKnd, add_zero,
+    ← Nat.padicValNat_def]
 
 theorem torus_arith (q n N : ℕ) (ε : ℤ) (hn : 2 ≤ n) (hq : q = 2 ^ n)
     (hε : ε = 1 ∨ ε = -1) (hcong : (q : ℤ) ≡ ε [ZMOD 3])

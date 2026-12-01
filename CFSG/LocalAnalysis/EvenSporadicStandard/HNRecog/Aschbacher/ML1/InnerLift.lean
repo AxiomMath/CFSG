@@ -14,16 +14,16 @@ namespace CFSG.EvenSporadicStandard.HNRecog
 open Subgroup CFSG.EvenSporadicStandard.HNRecog.ML1 CFSG.RankThree.Literature.FSmith
 
 variable {C : Type} [Group C] {Q : Subgroup C} [hQn : Q.Normal]
-  [Module (ZMod 2) (Additive (Abelianization Q))]
+  [Module (ZMod 2) (Additive (Group.Abelianization Q))]
 
 theorem AschbacherHyp.exists_mul_mem_sq_eq [Finite C] (hC : AschbacherHyp C Q)
     (θ : ↥(commutator C) →* alternatingGroup (Fin 5) × alternatingGroup (Fin 5))
     (σ : alternatingGroup (Fin 5) × alternatingGroup (Fin 5) →*
-      (Additive (Abelianization Q) ≃ₗ[ZMod 2] Additive (Abelianization Q)))
+      (Additive (Group.Abelianization Q) ≃ₗ[ZMod 2] Additive (Group.Abelianization Q)))
     (hθk : ∀ l : ↥(commutator C), θ l = 1 ↔ (l : C) ∈ Q)
     (hσθ : ∀ l : ↥(commutator C), σ (θ l) = conjLinEquiv hQn (l : C))
     (hσi : Function.Injective σ)
-    (hirr : ∀ U : Submodule (ZMod 2) (Additive (Abelianization Q)),
+    (hirr : ∀ U : Submodule (ZMod 2) (Additive (Group.Abelianization Q)),
       (∀ g : alternatingGroup (Fin 5) × alternatingGroup (Fin 5), ∀ u ∈ U, σ g u ∈ U) →
         U = ⊥ ∨ U = ⊤)
     {z : C} (_hzQ : z ∈ Q)
@@ -33,7 +33,7 @@ theorem AschbacherHyp.exists_mul_mem_sq_eq [Finite C] (hC : AschbacherHyp C Q)
     ∃ q : C, q ∈ Q ∧ ((l : C) * q) ^ 2 = z := by
   classical
   have : Finite Q := hC.plus.finite
-  have : Finite (Additive (Abelianization Q)) := by
+  have : Finite (Additive (Group.Abelianization Q)) := by
     change Finite (Q ⧸ _root_.commutator Q); infer_instance
   have hE : IsExtraspecialPGroup 2 Q := hC.plus.isExtraspecialPGroup
   obtain ⟨a, ha1, ha2, hcases⟩ := hl
@@ -45,8 +45,8 @@ theorem AschbacherHyp.exists_mul_mem_sq_eq [Finite C] (hC : AschbacherHyp C Q)
   have hl2Q : (l : C) ^ 2 ∈ Q := by
     simpa using (hθk (l ^ 2)).1 hθl2
   let l2 : Q := ⟨(l : C) ^ 2, hl2Q⟩
-  set w : Additive (Abelianization Q) := Additive.ofMul (Abelianization.of l2) with hw_def
-  set u : Additive (Abelianization Q) ≃ₗ[ZMod 2] Additive (Abelianization Q) := σ (θ l) with hu_def
+  set w : Additive (Group.Abelianization Q) := Additive.ofMul (Group.Abelianization.of l2) with hw_def
+  set u : Additive (Group.Abelianization Q) ≃ₗ[ZMod 2] Additive (Group.Abelianization Q) := σ (θ l) with hu_def
   have hu : u = conjLinEquiv hQn (l : C) := hu_def.trans (hσθ l)
   have huu : u * u = 1 := by
     have h : u ^ 2 = 1 := by rw [hu_def, ← map_pow, hθlsq, map_one]
@@ -58,10 +58,10 @@ theorem AschbacherHyp.exists_mul_mem_sq_eq [Finite C] (hC : AschbacherHyp C Q)
     group
   have huw : u w = w := by
     rw [hu, hw_def, conjLinEquiv_apply, hconj]
-  have h8 : Module.finrank (ZMod 2) (Additive (Abelianization Q)) = 8 := by
+  have h8 : Module.finrank (ZMod 2) (Additive (Group.Abelianization Q)) = 8 := by
     rw [hC.plus.finrank_quotient]
   have hfix := exists_eq_add_of_fixed_inner σ hσi h8 hirr ha1 ha2
-  obtain ⟨w', hw'⟩ : ∃ w' : Additive (Abelianization Q), w = w' + u w' := by
+  obtain ⟨w', hw'⟩ : ∃ w' : Additive (Group.Abelianization Q), w = w' + u w' := by
     rcases hcases with h | h
     · obtain ⟨w', hw'⟩ := hfix.1 w (by rw [← h]; exact huw)
       exact ⟨w', by rw [← h, ← hu_def] at hw'; exact hw'⟩
@@ -102,17 +102,17 @@ theorem AschbacherHyp.exists_mul_mem_sq_eq [Finite C] (hC : AschbacherHyp C Q)
     rw [conjAut_apply]
     show (l : C)⁻¹ * (q : C) * (l : C) = (l : C)⁻¹ * (q : C) * ((l : C)⁻¹)⁻¹
     group
-  have hc_class : Additive.ofMul (Abelianization.of c) = conjLinEquiv hQn ((l : C)⁻¹) w' := by
+  have hc_class : Additive.ofMul (Group.Abelianization.of c) = conjLinEquiv hQn ((l : C)⁻¹) w' := by
     rw [hc_eq, ← conjLinEquiv_apply hQn ((l : C)⁻¹) q, hq]
-  have hc_class' : Additive.ofMul (Abelianization.of c) = u w' := by
+  have hc_class' : Additive.ofMul (Group.Abelianization.of c) = u w' := by
     rw [hc_class, map_inv (conjLinEquiv hQn) (l : C),
       show conjLinEquiv hQn (l : C) = u from hu.symm, inv_eq_of_mul_eq_one_right huu]
-  have hclass : Additive.ofMul (Abelianization.of (⟨lq ^ 2, hlq2Q⟩ : Q)) =
+  have hclass : Additive.ofMul (Group.Abelianization.of (⟨lq ^ 2, hlq2Q⟩ : Q)) =
       w + (u w' + w') := by
     rw [hsq, ofMul_of_mul, ofMul_of_mul, hc_class', hq, ← hw_def, add_assoc]
-  have hself : ∀ x : Additive (Abelianization Q), x + x = 0 := fun x => by
+  have hself : ∀ x : Additive (Group.Abelianization Q), x + x = 0 := fun x => by
     rw [← two_smul (ZMod 2) x, show (2 : ZMod 2) = 0 from by decide, zero_smul]
-  have hzero : Additive.ofMul (Abelianization.of (⟨lq ^ 2, hlq2Q⟩ : Q)) = 0 := by
+  have hzero : Additive.ofMul (Group.Abelianization.of (⟨lq ^ 2, hlq2Q⟩ : Q)) = 0 := by
     rw [hclass, hw']
     calc (w' + u w') + (u w' + w')
         = (w' + w') + (u w' + u w') := by abel

@@ -179,14 +179,14 @@ private theorem commOn_closure_le {s : Set G} {S : Submodule (ZMod 2) V}
     | mul x y _ _ hx hy =>
       intro v
       have e : ρ (x * y) v - v = (ρ x (ρ y v) - ρ y v) + (ρ y v - v) := by
-        rw [map_mul, Module.End.mul_apply]
+        rw [map_mul, mul_apply_eq_comp]
         abel
       rw [e]
       exact add_mem (hx _) (hy _)
     | inv x _ hx =>
       intro v
       have e : ρ x⁻¹ v - v = -(ρ x (ρ x⁻¹ v) - ρ x⁻¹ v) := by
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
         abel
       rw [e]
       exact neg_mem (hx _)
@@ -216,7 +216,7 @@ theorem commOn_sup_zpowers_le (hN : N.Normal) (hcod : commOn ρ N ⊤ ⊔ fixSub
   have he' : ρ r e - e ∈ fixSub ρ (N ⊔ Subgroup.zpowers r) := by
     rw [fixSub_sup]
     refine ⟨sub_mem (rep_apply_mem_fixSub_of_normal ρ hN r he) he, mem_fixSub_zpowers.2 ?_⟩
-    rw [map_sub, ← glRep_mul_apply, hr, map_one, Module.End.one_apply, ZModModule.sub_eq_add,
+    rw [map_sub, ← glRep_mul_apply, hr, map_one, one_apply_eq_self, ZModModule.sub_eq_add,
       ZModModule.sub_eq_add, add_comm]
   have e' : ρ r (x + e) - (x + e) = (ρ r x - x) + (ρ r e - e) := by
     rw [map_add]

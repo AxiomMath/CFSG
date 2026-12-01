@@ -393,7 +393,7 @@ theorem commutator_reeFixedPosUnipotent
   obtain ⟨-, ρ, σ, -, hσ, -, -, -, hσ1, -, -, -, hcard⟩ := small_Ree_field_power_identities a K hK
   refine le_antisymm ?_ fun x hx => ?_
   · rw [← ker_smallReePi hK]
-    exact Abelianization.commutator_subset_ker _
+    exact Group.Abelianization.commutator_le_ker _
   ·
     have hM : smallReeCommMid hK = ⊤ := by
       obtain ⟨s₀, hs₀⟩ : ∃ s₀ : K, σ s₀ ≠ s₀ := by

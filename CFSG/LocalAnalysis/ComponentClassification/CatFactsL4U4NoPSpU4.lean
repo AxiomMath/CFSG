@@ -79,8 +79,8 @@ theorem noPSp_U4 (h : Hyp52 H) (hrow : h.Row516) (hin : h.a ∈ h.K ⊔ coreActi
       (det_X1 hl)) : StatedProj (StatedSU 4 (p ^ f) K))} := by
     rw [← hXeq, hX]
     rintro _ ⟨y, hy, rfl⟩
-    rw [mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.mp (hJC hy)]
+    rw [mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
+    exact (mem_centralizer_singleton_iff.mp (hJC hy)).map e.toMonoidHom
   have hJp' : ⁅J', J'⁆ = J' := by rw [hJ', ← map_commutator, hJp]
   have hcardJ' : Nat.card J' = Nat.card (imJB h) := card_map_of_injective e.injective
   have hcard' : (p ^ f) ^ 2 * ((p ^ f) ^ 4 - 1) ≤ 2 * Nat.card J' := by

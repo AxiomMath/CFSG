@@ -202,7 +202,7 @@ theorem burnsideK4s_card_mul_two_pow {W : Type*} [Group W] [Finite W] {n : ℕ}
   obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
   have h := Subgroup.card_mul_index U
   rw [hW, hm] at h
-  rw [rkIdx, hm, padicValNat.prime_pow]
+  rw [rkIdx, hm, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   exact h
 
 open CFSG.Quasithin in
@@ -296,7 +296,7 @@ theorem as_K_4_star : K_4_star := by
         refine H.Mathieu.le_mParam_of (b := 3) ?_
           (fun s hs hs2 => H13.A5.factM12Row1321_holds V G L hLG hGN hm s hs hs2)
         unfold rk
-        rw [hcard, padicValNat.prime_pow]
+        rw [hcard, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
         norm_num
       · obtain ⟨K, _, _, Γ₀, hK4, hHat, -, hReal⟩ := id hhat
         obtain ⟨e, -, -⟩ := H.exists_transport_natural hReal hLG hGN
@@ -306,7 +306,7 @@ theorem as_K_4_star : K_4_star := by
         refine H.Mathieu.le_mParam_of (b := 3) ?_
           (fun s hs hs2 => H13.A5.factM22HatRow1321_holds V G L hLG hGN hhat s hs hs2)
         unfold rk
-        rw [hcard, padicValNat.prime_pow]
+        rw [hcard, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
         norm_num
     exact ⟨by exact_mod_cast h3, burnsideK4s_star_of_mParam h3⟩
   · obtain ⟨hJ, hT⟩ := h

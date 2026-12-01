@@ -24,8 +24,8 @@ private lemma w183b2_quad_of_span {F K G W Q : Type*} [Field F] [Field K] [Group
     rw [Submodule.span_le]
     rintro _ ⟨w, rfl⟩
     refine LinearMap.mem_ker.mpr ?_
-    rw [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
-      LinearMap.sub_apply, Module.End.one_apply]
+    rw [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
+      LinearMap.sub_apply, one_apply_eq_self]
     rw [← hψ d' w]
     have hx : ψ (ρ d' w) - ψ w = ψ (ρ d' w - w) := (map_sub ψ _ _).symm
     rw [hx, ← hψ d (ρ d' w - w), h w, sub_self]
@@ -33,8 +33,8 @@ private lemma w183b2_quad_of_span {F K G W Q : Type*} [Field F] [Field K] [Group
   have hq : q ∈ LinearMap.ker ((σ d - 1) * (σ d' - 1)) :=
     hle (by rw [hspan]; exact Submodule.mem_top)
   have h0 := LinearMap.mem_ker.mp hq
-  rw [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
-    LinearMap.sub_apply, Module.End.one_apply] at h0
+  rw [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
+    LinearMap.sub_apply, one_apply_eq_self] at h0
   exact sub_eq_zero.mp h0
 
 private lemma w183b2_mem_asGroupHom_ker_iff {K : Type*} [Field K] {G : Type} [Group G]
@@ -128,9 +128,9 @@ private lemma w183b2_span_diff_isInv {F : Type*} [Field F] {G : Type} [Group G] 
     { carrier := {g | ∀ x ∈ C, ρ g x ∈ C ∧ ρ g⁻¹ x ∈ C}
       mul_mem' := fun {g g'} hg hg' u hu => by
         refine ⟨?_, ?_⟩
-        · rw [map_mul, Module.End.mul_apply]
+        · rw [map_mul, mul_apply_eq_comp]
           exact (hg _ ((hg' u hu).1)).1
-        · rw [mul_inv_rev, map_mul, Module.End.mul_apply]
+        · rw [mul_inv_rev, map_mul, mul_apply_eq_comp]
           exact (hg' _ ((hg u hu).2)).2
       one_mem' := fun u hu => by simpa using hu
       inv_mem' := fun {g} hg u hu => by simpa using (hg u hu).symm }

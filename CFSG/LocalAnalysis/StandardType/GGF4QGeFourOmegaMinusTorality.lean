@@ -122,8 +122,8 @@ theorem mem_ggTorus_of_commute_twShortRoot (hirr : ∀ s : F, s ^ 2 + b * s + c 
               (eichler (quadMinus n F b c) (minusVec n l s) (planeVec n P) v i)) := by
       intro s P v
       simp only [RingEquiv.refl_apply, spinMatrix_mulVec]
-      rw [← spinAction_twShortRoot_eq_eichler n hirr l s P, ← LinearEquiv.mul_apply, ← map_mul,
-        ← hcomm l hl s P, map_mul, LinearEquiv.mul_apply]
+      rw [← spinAction_twShortRoot_eq_eichler n hirr l s P, ← mul_apply_eq_comp, ← map_mul,
+        ← hcomm l hl s P, map_mul, mul_apply_eq_comp]
     obtain ⟨-, ν, -, he, hf, hpl⟩ :=
       KGCentOmMinus.semi_eq_smul_of_commute_eichler_short hirr hF
         (spinMatrix (quadMinus n F b c) t) (RingEquiv.refl F) l hc
@@ -211,24 +211,24 @@ theorem mem_ggTorus_of_commute_twShortRoot (hirr : ∀ s : F, s ^ 2 + b * s + c 
     rw [hc''0, zero_smul, add_zero] at hy
     have ht2 : t * t = 1 := by
       refine hext (t * t) 1 (fun l => ?_) (fun l => ?_) (fun j => ?_)
-      · rw [map_mul, LinearEquiv.mul_apply, map_one, LinearEquiv.coe_one, id]
+      · rw [map_mul, mul_apply_eq_comp, map_one, FunLike.coe_one_eq_id, id]
         by_cases hlk : l = k
         · subst hlk
           rw [hx, map_smul, hy, smul_smul, mul_comm, hPxy, one_smul]
         · rw [(hfix l hlk).1, (hfix l hlk).1]
-      · rw [map_mul, LinearEquiv.mul_apply, map_one, LinearEquiv.coe_one, id]
+      · rw [map_mul, mul_apply_eq_comp, map_one, FunLike.coe_one_eq_id, id]
         by_cases hlk : l = k
         · subst hlk
           rw [hy, map_smul, hx, smul_smul, hPxy, one_smul]
         · rw [(hfix l hlk).2.1, (hfix l hlk).2.1]
-      · rw [map_mul, LinearEquiv.mul_apply, map_one, LinearEquiv.coe_one, id, hplane, hplane]
+      · rw [map_mul, mul_apply_eq_comp, map_one, FunLike.coe_one_eq_id, id, hplane, hplane]
     have ht1 : t = 1 := by
       obtain ⟨m, hm⟩ := hp
       calc t = (t * t) ^ m * t := by rw [ht2, one_pow, one_mul]
         _ = t ^ p := by rw [hm, pow_succ, pow_mul, pow_two]
         _ = 1 := htp
     have h := congrFun hx (.inl k)
-    rw [ht1, map_one, LinearEquiv.coe_one, id] at h
+    rw [ht1, map_one, FunLike.coe_one_eq_id, id] at h
     simp [eVec, fVec] at h
   have hc'0 : c' = 0 := (mul_eq_zero.mp hQx).resolve_left ha
   rw [hc'0, mul_zero, add_zero] at hPxy
@@ -344,7 +344,7 @@ theorem toStdB_shortWordB3 (k : Fin 3) :
   fin_cases k <;>
     simp only [shortWordB3, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, map_mul,
-      Module.End.mul_apply, map_one, Module.End.one_apply, toStdB_weylAction_simple_B3] <;>
+      mul_apply_eq_comp, map_one, one_apply_eq_self, toStdB_weylAction_simple_B3] <;>
     decide
 
 private theorem simple_inv_B3 (i : Fin 3) :
@@ -459,7 +459,7 @@ private theorem weylAction_shortReflB3 :
   obtain ⟨h2, h1, h0⟩ := shortReflB3_eq
   rw [h2, h1, h0]
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> apply toStdB_injective 3 <;>
-    simp only [map_mul, Module.End.mul_apply, toStdB_weylAction_simple_B3, toStdB_neg] <;>
+    simp only [map_mul, mul_apply_eq_comp, toStdB_weylAction_simple_B3, toStdB_neg] <;>
     decide
 
 theorem shortReflB3_ne {k l : Fin 3} (hkl : k ≠ l) : shortReflB3 k ≠ shortReflB3 l := by

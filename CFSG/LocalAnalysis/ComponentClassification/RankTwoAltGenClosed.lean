@@ -102,9 +102,9 @@ theorem ye_le_sup : yeOf Φ h8 ≤ Φ.range ⊔ centralizer (Φ.range : Set G) :
 
 theorem ye_le_centralizer : yeOf Φ h8 ≤ centralizer ({Φ (pi0A h8)} : Set G) := by
   rintro _ ⟨σ, hσ, rfl⟩
-  rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
   congr 1
-  exact Subtype.ext (mem_centralizer_singleton_iff.mp (Y8_le_centralizer hσ))
+  exact Subtype.ext (mem_centralizer_singleton_iff.mp (Y8_le_centralizer hσ)).eq
 
 theorem ye_mul_self {x : G} (hx : x ∈ yeOf Φ h8) : x * x = 1 := by
   obtain ⟨σ, hσ, rfl⟩ := hx
@@ -270,7 +270,7 @@ theorem ye_closed
     (mem_centralizer_iff.mp hc (Φ (pi0A h8)) ⟨_, rfl⟩).symm
   have hβe : β * pi0A h8 = pi0A h8 * β := by
     apply s.injective
-    have h1 := mem_centralizer_singleton_iff.mp hh
+    have h1 := (mem_centralizer_singleton_iff.mp hh).eq
     rw [mul_assoc, hce, ← mul_assoc, ← mul_assoc] at h1
     have h2 := mul_right_cancel h1
     rw [map_mul, map_mul]
@@ -307,7 +307,7 @@ theorem ye_trans {x y : G} (hx : x ∈ yeOf Φ h8) (hy : y ∈ yeOf Φ h8)
   set βA : alternatingGroup (Fin (n + 4)) := ⟨β, mem_alternatingGroup.mpr hβs⟩
   have hβeA : βA * pi0A h8 = pi0A h8 * βA := Subtype.ext hβe
   refine ⟨Φ βA, ?_, ?_, ?_⟩
-  · rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hβeA]
+  · rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hβeA]
   · refine AS76b.mem_normalizer_of_map_conj_le ?_
     rintro _ ⟨_, ⟨τ, hτ, rfl⟩, rfl⟩
     refine ⟨βA * τ * βA⁻¹, conj_mem_Y8 (congrArg Subtype.val hβeA) hτ, ?_⟩
@@ -348,8 +348,8 @@ theorem ye_omega_of {S P : Subgroup G} (hS2 : IsPGroup 2 S)
     rw [SubgroupClass.coe_pow, ← hστ, h3]
     rfl
   · obtain ⟨σ, hσ, rfl⟩ := hP₀ τ hτ
-    rw [mem_centralizer_singleton_iff]
-    have h1 := mem_centralizer_singleton_iff.mp (hSC (hPS hσ))
+    rw [mem_centralizer_singleton_iff, commute_iff_eq]
+    have h1 := (mem_centralizer_singleton_iff.mp (hSC (hPS hσ))).eq
     rw [← map_mul, ← map_mul] at h1
     exact congrArg Subtype.val (s.injective h1)
   · exact hmemP₀ (σ := ⟨τ, mem_alternating_of_mem_Y8 hτ⟩) (hYP ⟨_, hτ, rfl⟩)

@@ -46,7 +46,7 @@ theorem charpoly_eq_pow_sub_one {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {c : F}
   have hodd : Odd p := hp.odd_of_ne_two hp2
   have hdeg : A.charpoly.natDegree = p := by
     simp
-  refine Polynomial.ext fun k => ?_
+  refine AddMonoidAlgebra.ext (Finsupp.ext fun k => ?_)
   rcases lt_trichotomy k p with hk | rfl | hk
   · rcases Nat.eq_zero_or_pos k with rfl | hk0
     · have h1 := Matrix.det_eq_sign_charpoly_coeff A
@@ -58,13 +58,13 @@ theorem charpoly_eq_pow_sub_one {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {c : F}
       have h2 : A.charpoly.coeff k * (c ^ k - 1) = 0 := by linear_combination h1
       have h3 : c ^ k - 1 ≠ 0 := sub_ne_zero.2 (hc.pow_ne_one_of_pos_of_lt hk0.ne' hk)
       rw [(mul_eq_zero.1 h2).resolve_right h3]
-      simp [coeff_sub, coeff_X_pow, coeff_one, hk.ne, hk0.ne']
+      simp [coeff_X_pow, coeff_one, hk.ne, hk0.ne']
   · have h1 := (Matrix.charpoly_monic A).coeff_natDegree
     rw [hdeg] at h1
     rw [h1]
-    simp [coeff_sub, coeff_X_pow, coeff_one, hp.ne_zero]
+    simp [coeff_X_pow, coeff_one, hp.ne_zero]
   · rw [coeff_eq_zero_of_natDegree_lt (by rw [hdeg]; exact hk)]
-    simp [coeff_sub, coeff_X_pow, coeff_one, hk.ne', (hp.pos.trans hk).ne']
+    simp [coeff_X_pow, coeff_one, hk.ne', (hp.pos.trans hk).ne']
 
 theorem pow_eq_one_of_mul_eq_smul_mul {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {c : F}
     (hc : IsPrimitiveRoot c p) {A B B' : Matrix (Fin p) (Fin p) F} (hdet : A.det = 1)

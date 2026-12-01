@@ -39,7 +39,7 @@ theorem ker_fixDefect_eq_iInf (F : Type*) [Field F] (N : I → Matrix (Fin m) (F
   ext x
   rw [mem_ker_fixDefect_iff, Submodule.mem_iInf]
   refine forall_congr' fun i => ?_
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, Matrix.toLin'_apply,
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, Matrix.toLin'_apply,
     sub_eq_zero]
 
 theorem fixDefect_map {K k : Type*} [Field K] [Field k] (ι : K →+* k)

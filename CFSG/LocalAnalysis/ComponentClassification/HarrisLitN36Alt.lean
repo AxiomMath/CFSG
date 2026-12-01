@@ -257,7 +257,7 @@ theorem rowFor_alt : RowFor IsAlt := by
       decide
     · intro x hx
       have hx' := Perm.support_mul_le (swap (f 0) (f 1)) (swap (f 2) (f 3)) hx
-      rw [Finset.sup_eq_union, Finset.mem_union, support_swap (hne 0 1 (by decide)),
+      rw [Finset.mem_union, support_swap (hne 0 1 (by decide)),
         support_swap (hne 2 3 (by decide))] at hx'
       simp only [Finset.mem_insert, Finset.mem_singleton] at hx'
       rcases hx' with (rfl | rfl) | (rfl | rfl) <;> exact hfT _

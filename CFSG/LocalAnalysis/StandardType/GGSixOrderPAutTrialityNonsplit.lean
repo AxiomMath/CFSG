@@ -69,9 +69,9 @@ theorem ggD4NonsplitTwoLocalInput_holds : GGD4NonsplitTwoLocalInput := by
     constructor
     · intro hv t ht
       have h1 := hv ⟨t, ht⟩
-      rwa [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h1
+      rwa [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h1
     · intro hv t
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       exact hv t t.2
   have hWE : ∀ s, ∀ v ∈ W, Frame4.fr ι₁ s v ∈ W := by
     intro s v hv
@@ -82,7 +82,7 @@ theorem ggD4NonsplitTwoLocalInput_holds : GGD4NonsplitTwoLocalInput := by
       have h1 := (Subgroup.mem_normalizer_iff.mp (inv_mem (hET (hEmem s))) t).mp ht
       rwa [inv_inv] at h1
     have h2 : omRep t (omRep e v) = omRep e (omRep (e⁻¹ * t * e) v) := by
-      rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul,
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul,
         show e * (e⁻¹ * t * e) = t * e by group]
     change omRep t (omRep e v) = omRep e v
     rw [h2, hv _ he]
@@ -136,7 +136,7 @@ theorem ggD4NonsplitTwoLocalInput_holds : GGD4NonsplitTwoLocalInput := by
         map_mul' := by
           intro a b
           refine LinearMap.ext fun u => Subtype.ext ?_
-          simp [Module.End.mul_apply] }
+          simp [mul_apply_eq_comp] }
     obtain ⟨v, hv0, hvfix⟩ := CFSG.LieType.BorelTits.exists_fixed_ne_zero ρU 2 ⊤
       (hT.to_subgroup ⊤)
     apply hv0

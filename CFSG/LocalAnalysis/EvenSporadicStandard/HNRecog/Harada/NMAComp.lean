@@ -85,6 +85,7 @@ theorem Fconj_inf_range (h : Setting25 G t z z₁ ι zv R0 F)
     rw [← hnf]
     exact mul_mem (mul_mem hn (h.hD2.F_le_normalizer hf)) (inv_mem hn)
   obtain ⟨e⟩ := Fconj_equiv (n := n) h
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup ↥(Fconj n F) := e.isSimpleGroup
   have hnorm : ((Fconj n F ⊓ ι.range).subgroupOf (Fconj n F)).Normal := by
     have h1 : (Fconj n F ⊓ ι.range).subgroupOf (Fconj n F) =
@@ -132,6 +133,7 @@ theorem Fconj_eichActs_eq_one (h : Setting25 G t z z₁ ι zv R0 F)
     obtain ⟨p, hpOm, hpz, hpacts⟩ := h.exists_acts_of_mem_K hgK
     exact ⟨p u, EichActs.conj hpacts (omegaMinus_le_orthMinus hpOm) hpz hu⟩
   obtain ⟨e⟩ := Fconj_equiv (n := n) h
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup ↥(Fconj n F) := e.isSimpleGroup
   have : S.Normal := hSnorm
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal S with hbot | htop

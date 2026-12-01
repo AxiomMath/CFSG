@@ -22,7 +22,7 @@ private theorem of_fixed_embedding
   have hs (i j : Fin 4) : Equiv.swap (e' i) (e' j) ∈ C := by
     apply Subgroup.mem_centralizer_singleton_iff.mpr
     symm
-    rw [Equiv.mul_swap_eq_swap_mul]
+    rw [commute_iff_eq, Equiv.mul_swap_eq_swap_mul]
     have hi : t (e' i) = e' i := (e i).property
     have hj : t (e' j) = e' j := (e j).property
     rw [hi, hj]

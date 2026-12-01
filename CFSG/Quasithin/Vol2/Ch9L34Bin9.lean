@@ -144,7 +144,7 @@ theorem gamSL_uSL (a b c : F4) : gamSL (uSL a b c) = uSL c (a * c + b) a := by
   rw [grGL_apply, coe_grU, grM, coe_uGL_inv, coe_uGL]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [w0, um, Matrix.mul_apply, Fin.sum_univ_three, Matrix.vecMul, dotProduct]
+    simp [w0, um, Matrix.mul_apply, Fin.sum_univ_three, Matrix.vecHead, Matrix.vecTail]
 
 noncomputable abbrev R9g : SL(3, F4) →* Matrix (Fin 9) (Fin 9) (ZMod 2) := R9.comp gamSL
 

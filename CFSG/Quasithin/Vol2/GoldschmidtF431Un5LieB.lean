@@ -91,7 +91,7 @@ theorem conj_rSU_z₂SU : rSU h * z₂SU h * (rSU h)⁻¹ = z₂SU h := by
 theorem nz_Y : ¬ Subgroup.centralizer ({z5Y h} : Set (hypPSU h 2 1)) ≤ u5LnP h := by
   intro hle
   have hc : hypProj h 2 1 (sSU h) ∈ Subgroup.centralizer ({z5Y h} : Set (hypPSU h 2 1)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, z5Y, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, z5Y, ← map_mul, ← map_mul]
     congr 1
     have e := conj_sSU_z₁SU (h := h)
     rw [mul_inv_eq_iff_eq_mul] at e
@@ -105,7 +105,7 @@ theorem nz_Y : ¬ Subgroup.centralizer ({z5Y h} : Set (hypPSU h 2 1)) ≤ u5LnP 
 theorem nt_Y : ¬ Subgroup.centralizer ({t5Y h} : Set (hypPSU h 2 1)) ≤ u5PtP h := by
   intro hle
   have hc : hypProj h 2 1 (rSU h) ∈ Subgroup.centralizer ({t5Y h} : Set (hypPSU h 2 1)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, t5Y, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, t5Y, ← map_mul, ← map_mul]
     congr 1
     have e := conj_rSU_z₂SU (h := h)
     rw [mul_inv_eq_iff_eq_mul] at e

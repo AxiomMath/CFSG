@@ -285,11 +285,12 @@ theorem false_of_forall_conj_ne (hΩ : HypOmegaGen Ω)
     · exfalso
       have h4 := PhilipHall.Frame.TwinPerp23.F94.orderOf_eq_four_of_sq_q8 (h8 L hL P hP) hnab hw hw2
       obtain ⟨h1, -⟩ := hΩ.omega4 L hL L' hL' hLL'
+      rw [Nat.padicValNat_def] at h1
       have hdvd : 2 ^ 2 ∣ Nat.card ↥(L ⊓ L') := by
         rw [show (2 : ℕ) ^ 2 = 4 by norm_num, ← h4]
         exact Subgroup.orderOf_dvd_natCard _ ⟨hPL hw, hP'L' hw'⟩
       have hne0 : Nat.card ↥(L ⊓ L') ≠ 0 := Nat.card_pos.ne'
-      have := (padicValNat_dvd_iff_le hne0).mp hdvd
+      have := (multiplicity_dvd_iff_le hne0).mp hdvd
       omega
   have hconjP : ∀ y : G, y ∈ T → y * s * y⁻¹ = s → ∀ M : Subgroup G,
       conjSub y (T ⊓ (L ⊔ L') ⊓ M) = T ⊓ (L ⊔ L') ⊓ conjSub y M := by

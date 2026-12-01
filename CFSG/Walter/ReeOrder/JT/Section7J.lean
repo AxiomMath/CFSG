@@ -48,7 +48,8 @@ theorem T₀_le_centralizer_t : c.T₀ ≤ Subgroup.centralizer ({h.t} : Set G) 
   intro x hx
   rw [Subgroup.mem_centralizer_singleton_iff]
   rcases c.mem_T₀.mp hx with rfl | rfl | rfl | rfl
-  · rw [mul_assoc, ← c.commute_t_w.eq, ← mul_assoc]
+  · change (h.t * c.w) * h.t = h.t * (h.t * c.w)
+    rw [mul_assoc, ← c.commute_t_w.eq]
   · rfl
   · exact c.commute_t_w.eq.symm
   · simp

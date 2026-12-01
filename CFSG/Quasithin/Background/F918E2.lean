@@ -271,7 +271,9 @@ private theorem rk_eq_add_one {A B : Subgroup (MulAut V)} (hBA : B < A)
   have h2 : B.relIndex A = 2 := by omega
   rw [h2] at hmul
   unfold rk
-  rw [← hmul, padicValNat.mul two_ne_zero Nat.card_pos.ne', padicValNat_self]
+  rw [← hmul]
+  simp only [Nat.padicValNat_def]
+  rw [Nat.multiplicity_mul two_ne_zero Nat.card_pos.ne', Nat.Prime.multiplicity_self]
   omega
 
 private theorem rk_le_of_relIndex_le_four {A B : Subgroup (MulAut V)} (hBA : B ≤ A)
@@ -283,10 +285,12 @@ private theorem rk_le_of_relIndex_le_four {A B : Subgroup (MulAut V)} (hBA : B �
     rw [h, zero_mul] at hmul
     exact (Nat.card_pos (α := A)).ne' hmul.symm
   unfold rk
-  rw [← hmul, padicValNat.mul h0 Nat.card_pos.ne']
-  have hv : 2 ^ padicValNat 2 (B.relIndex A) ≤ B.relIndex A :=
-    Nat.le_of_dvd (Nat.pos_of_ne_zero h0) pow_padicValNat_dvd
-  have : padicValNat 2 (B.relIndex A) ≤ 2 := by
+  rw [← hmul]
+  simp only [Nat.padicValNat_def]
+  rw [Nat.multiplicity_mul h0 Nat.card_pos.ne']
+  have hv : 2 ^ multiplicity 2 (B.relIndex A) ≤ B.relIndex A :=
+    Nat.le_of_dvd (Nat.pos_of_ne_zero h0) (pow_multiplicity_dvd 2 (B.relIndex A))
+  have : multiplicity 2 (B.relIndex A) ≤ 2 := by
     by_contra hcon
     push Not at hcon
     have := Nat.pow_le_pow_right (show 0 < 2 by norm_num) hcon

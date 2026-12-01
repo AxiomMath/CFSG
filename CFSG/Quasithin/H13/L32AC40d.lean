@@ -39,7 +39,8 @@ theorem four_le_relIndex_map (hW : ∀ w : W, w * w = 1) {L : Subgroup (MulAut W
     induction q using QuotientGroup.induction_on with
     | H z =>
       rw [← QuotientGroup.mk_mul, show z * z = 1 from Subtype.ext (hW z), QuotientGroup.mk_one]
-  have : IsSimpleGroup ↥L := e.isSimpleGroup
+  have : IsSimpleGroup ↥L :=
+    (MulEquiv.isSimpleGroup_congr e).mpr (alternatingGroup.isSimpleGroup (by simp))
   have hσinj : Function.Injective σ := by
     rw [← MonoidHom.ker_eq_bot_iff]
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal σ.ker with h | h

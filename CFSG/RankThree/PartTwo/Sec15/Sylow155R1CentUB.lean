@@ -139,7 +139,7 @@ theorem res1Cent_exists_ub_rep {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p
         intro w
         have h1 := congrArg (fun f => f (Additive.ofMul (QuotientGroup.mk' (frattini D) w)))
           ((hone (inc y)).1 (hcon (inc y) y.2))
-        simp only [Module.End.one_apply] at h1
+        simp only [one_apply_eq_self] at h1
         rw [show Additive.ofMul (QuotientGroup.mk' (frattini D) w) =
           Additive.ofMul ((w : D) : D ⧸ frattini D) from rfl,
           CFSG.RankThree.PartOne.FixedRank36.frattiniRep_apply] at h1

@@ -22,7 +22,7 @@ theorem eq_one_of_mem_center_of_isPerfect {p : ℕ} [Fact p.Prime] {K : Type*} [
       one_mul]
   have ht := MonoidHom.transfer_eq_pow (MonoidHom.id (P : Subgroup K)) z key
   have htriv : MonoidHom.transfer (MonoidHom.id (P : Subgroup K)) z = 1 := by
-    have h1 := Abelianization.commutator_subset_ker
+    have h1 := Group.Abelianization.commutator_le_ker
       (MonoidHom.transfer (MonoidHom.id (P : Subgroup K)))
     rw [Group.IsPerfect.commutator_eq_top] at h1
     exact h1 (Subgroup.mem_top z)

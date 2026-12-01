@@ -405,7 +405,7 @@ private theorem rhoA_flipMul_bflip (ρ : Representation (ZMod 2) X W) (e l : Fin
   rw [hflip]
   show (ρ (l i) * ρ (eprod e a.toAdd) * ρ (l i)) (ρ (l i) v) =
     ρ (l i) (ρ (eprod e a.toAdd) v)
-  simp only [Module.End.mul_apply]
+  simp only [mul_apply_eq_comp]
   have h2 : ρ (l i) (ρ (l i) v) = v := by
     have := congrArg (fun f : Module.End (ZMod 2) W => f v) hsq
     simpa using this
@@ -468,10 +468,10 @@ theorem weightSpace_eq_zero_of_fixed_of_not_mem (ρA : Representation (ZMod 2) A
       exact hcv
     · simp
     · intro x y _ _ hpx hpy
-      rw [map_mul, Module.End.mul_apply, hpy, hpx]
+      rw [map_mul, mul_apply_eq_comp, hpy, hpx]
     · intro x _ hpx
       have hxinv : ρA x (ρA x⁻¹ v) = v := by
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
       have h2 : ρA x⁻¹ * ρA x = 1 := by rw [← map_mul, inv_mul_cancel, map_one]
       calc ρA x⁻¹ v = (ρA x⁻¹ * ρA x) (ρA x⁻¹ v) := by rw [h2]; rfl
         _ = ρA x⁻¹ (ρA x (ρA x⁻¹ v)) := rfl
@@ -483,7 +483,7 @@ theorem weightSpace_eq_zero_of_fixed_of_not_mem (ρA : Representation (ZMod 2) A
   have hzero : ρA.asAlgebraHom (eSub (⊤ : Subgroup A3)) v = 0 :=
     ((mem_weightSpace_iff ρA hA3 H.1 v).mp hv).2
   have hcalc : ρA.asAlgebraHom (eSub (⊤ : Subgroup A3)) v = v := by
-    rw [← hprod, map_mul, Module.End.mul_apply, hK, hH]
+    rw [← hprod, map_mul, mul_apply_eq_comp, hK, hH]
   rw [hcalc] at hzero
   exact hzero
 
@@ -528,7 +528,7 @@ private theorem apply_eq_sum_proj (ρA : Representation (ZMod 2) A3 W) (hA3 : �
     (hbot : fixedSpace ρA ⊤ = ⊥) (v : W) :
     v = ∑ H : Hyperplane A3, proj ρA H v := by
   have h := congrArg (fun f : Module.End (ZMod 2) W => f v) (sum_proj_eq_one ρA hA3 hbot)
-  rw [LinearMap.sum_apply, Module.End.one_apply] at h
+  rw [LinearMap.sum_apply, one_apply_eq_self] at h
   exact h.symm
 
 private theorem proj_apply_eq_zero_of_mem_sup {ρA : Representation (ZMod 2) A3 W}
@@ -551,7 +551,7 @@ private theorem eq_zero_of_forall_proj_eq_zero {ρA : Representation (ZMod 2) A3
 
 private theorem sub_one_sq {T : W →ₗ[ZMod 2] W} (hT : T * T = 1) : (T - 1) * (T - 1) = 0 := by
   ext x
-  simp only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+  simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
     LinearMap.zero_apply]
   rw [map_sub]
   have hTx : T (T x) = x := by
@@ -579,7 +579,7 @@ private theorem inf_ker_ne_bot {T : W →ₗ[ZMod 2] W} (hT : T * T = 1) {P : Su
     have hmem : (T - 1) x ∈ P ⊓ LinearMap.ker (T - 1) := by
       refine ⟨Submodule.sub_mem P (hmap x hx) hx, ?_⟩
       show (T - 1) ((T - 1) x) = 0
-      rw [← Module.End.mul_apply, sub_one_sq hT]
+      rw [← mul_apply_eq_comp, sub_one_sq hT]
       rfl
     rw [hbot] at hmem
     exact hne (by simpa using hmem)
@@ -602,9 +602,9 @@ private theorem exists_fixed_of_invariant (ρ : Representation (ZMod 2) X W) (l 
     refine ⟨hmap 1 x hx.1, ?_⟩
     show (ρ (l 0) - 1) (ρ (l 1) x) = 0
     have hc := congrArg (fun f : Module.End (ZMod 2) W => f x) (hcomm 0 1)
-    simp only [Module.End.mul_apply] at hc
+    simp only [mul_apply_eq_comp] at hc
     calc (ρ (l 0) - 1) (ρ (l 1) x) = ρ (l 1) ((ρ (l 0) - 1) x) := by
-          simp only [LinearMap.sub_apply, Module.End.one_apply, hc, map_sub]
+          simp only [LinearMap.sub_apply, one_apply_eq_self, hc, map_sub]
       _ = 0 := by rw [hx.2, map_zero]
   have h2 : P ⊓ LinearMap.ker (ρ (l 0) - 1) ⊓ LinearMap.ker (ρ (l 1) - 1) ≠ ⊥ :=
     inf_ker_ne_bot (hsq 1) h1 (fun x hx => hinv1 x hx)
@@ -614,15 +614,15 @@ private theorem exists_fixed_of_invariant (ρ : Representation (ZMod 2) X W) (l 
     refine ⟨⟨hmap 2 x hx.1.1, ?_⟩, ?_⟩
     · show (ρ (l 0) - 1) (ρ (l 2) x) = 0
       have hc := congrArg (fun f : Module.End (ZMod 2) W => f x) (hcomm 0 2)
-      simp only [Module.End.mul_apply] at hc
+      simp only [mul_apply_eq_comp] at hc
       calc (ρ (l 0) - 1) (ρ (l 2) x) = ρ (l 2) ((ρ (l 0) - 1) x) := by
-            simp only [LinearMap.sub_apply, Module.End.one_apply, hc, map_sub]
+            simp only [LinearMap.sub_apply, one_apply_eq_self, hc, map_sub]
         _ = 0 := by rw [hx.1.2, map_zero]
     · show (ρ (l 1) - 1) (ρ (l 2) x) = 0
       have hc := congrArg (fun f : Module.End (ZMod 2) W => f x) (hcomm 1 2)
-      simp only [Module.End.mul_apply] at hc
+      simp only [mul_apply_eq_comp] at hc
       calc (ρ (l 1) - 1) (ρ (l 2) x) = ρ (l 2) ((ρ (l 1) - 1) x) := by
-            simp only [LinearMap.sub_apply, Module.End.one_apply, hc, map_sub]
+            simp only [LinearMap.sub_apply, one_apply_eq_self, hc, map_sub]
         _ = 0 := by rw [hx.2, map_zero]
   have h3 : P ⊓ LinearMap.ker (ρ (l 0) - 1) ⊓ LinearMap.ker (ρ (l 1) - 1) ⊓
       LinearMap.ker (ρ (l 2) - 1) ≠ ⊥ :=
@@ -635,13 +635,13 @@ private theorem exists_fixed_of_invariant (ρ : Representation (ZMod 2) X W) (l 
   refine ⟨v, hv.1.1.1, hv0, fun i => ?_⟩
   fin_cases i
   · have h := (LinearMap.mem_ker).mp hv.1.1.2
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h
     exact h
   · have h := (LinearMap.mem_ker).mp hv.1.2
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h
     exact h
   · have h := (LinearMap.mem_ker).mp hv.2
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h
     exact h
 
 private def flipEps (ε : Fin 3 → ZMod 2) (f : Fin 3 → ZMod 3) : Fin 3 → ZMod 3 :=
@@ -1127,7 +1127,7 @@ private theorem apply_eq_sum_proj_Kfun (ρ : Representation (ZMod 2) X W) (e l :
     v = ∑ j : Fin 4, proj (rhoA ρ e he3 hec) (Kfun j) v := by
   have h := congrArg (fun f : Module.End (ZMod 2) W => f v)
     (sum_proj_Kfun_eq_one ρ e l he3 hec hl2 hlc hinv hfix hfaith hCY hCL)
-  rw [LinearMap.sum_apply, Module.End.one_apply] at h
+  rw [LinearMap.sum_apply, one_apply_eq_self] at h
   exact h.symm
 
 private theorem proj_Kfun_eq_of_sum_eq {ρA : Representation (ZMod 2) A3 W}
@@ -1249,7 +1249,7 @@ theorem fpf_e (ρ : Representation (ZMod 2) X W) (e l : Fin 3 → X)
       (Multiplicative.ofAdd (Pi.single i 1)) (Kfun j)
     have hfixw : rhoA ρ e he3 hec (Multiplicative.ofAdd (Pi.single i 1))
         (proj (rhoA ρ e he3 hec) (Kfun j) w) = proj (rhoA ρ e he3 hec) (Kfun j) w := by
-      rw [← Module.End.mul_apply, hcomm, Module.End.mul_apply, hw']
+      rw [← mul_apply_eq_comp, hcomm, mul_apply_eq_comp, hw']
     exact weightSpace_eq_zero_of_fixed_of_not_mem (rhoA ρ e he3 hec) pow_three_eq_one_of_A3
       (by
         rw [show (Kfun j).1 = kerH (Lfun j) from rfl, mem_kerH, toAdd_ofAdd, dot3_single]
@@ -1346,7 +1346,7 @@ theorem eq_zero_of_fix (ρ : Representation (ZMod 2) X W) (e l : Fin 3 → X)
       (Multiplicative.ofAdd c) (Kfun k)
     have hfixc : rhoA ρ e he3 hec (Multiplicative.ofAdd c)
         (proj (rhoA ρ e he3 hec) (Kfun k) a) = proj (rhoA ρ e he3 hec) (Kfun k) a := by
-      rw [← Module.End.mul_apply, hcomm, Module.End.mul_apply, hca]
+      rw [← mul_apply_eq_comp, hcomm, mul_apply_eq_comp, hca]
     exact hcomp k (weightSpace_eq_zero_of_fixed_of_not_mem (rhoA ρ e he3 hec)
       pow_three_eq_one_of_A3 hck (proj_mem _ _ _) hfixc)
   have hmem : Multiplicative.ofAdd c ∈

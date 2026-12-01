@@ -18,7 +18,7 @@ theorem det_eq_one_of_isPerfect {K V Λ : Type*} [Field K] [AddCommGroup V] [Mod
     LinearMap.det (ρ g) = 1 := by
   let φ : Λ →* Kˣ :=
     (Units.map (LinearMap.det : (V →ₗ[K] V) →* K)).comp ρ.asGroupHom
-  have hker : commutator Λ ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : commutator Λ ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   rw [hΛ.commutator_eq_top] at hker
   have hmem : g ∈ φ.ker := hker (Subgroup.mem_top g)
   rw [MonoidHom.mem_ker] at hmem
@@ -34,8 +34,8 @@ theorem isCompl_ker_sub_one_ker_add_one {K V : Type*} [Field K] [AddCommGroup V]
   constructor
   · rw [Submodule.disjoint_def]
     intro v h1 h2'
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h1
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply] at h2'
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h1
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self] at h2'
     rw [h1] at h2'
     have h3 : (2 : K) • v = 0 := by rw [two_smul]; exact h2'
     exact (smul_eq_zero.mp h3).resolve_left h2
@@ -46,9 +46,9 @@ theorem isCompl_ker_sub_one_ker_add_one {K V : Type*} [Field K] [AddCommGroup V]
         smul_smul, inv_mul_cancel₀ h2, one_smul]
     rw [← hsum]
     apply Submodule.add_mem_sup
-    · rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, map_smul, map_add, hTT]
+    · rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, map_smul, map_add, hTT]
       rw [add_comm (T v) v, sub_self]
-    · rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, map_smul, map_sub, hTT]
+    · rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, map_smul, map_sub, hTT]
       rw [← smul_add]
       simp
 
@@ -65,11 +65,11 @@ theorem det_eq_neg_one_pow_finrank_ker_add_one {K V : Type*} [Field K] [AddCommG
     rintro ⟨p, q⟩
     have hp : T (p : V) = p := by
       have := p.2
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at this
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at this
       exact this
     have hq : T (q : V) = -q := by
       have := q.2
-      rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply,
+      rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self,
         add_eq_zero_iff_eq_neg] at this
       exact this
     simp [e, f, Submodule.coe_prodEquivOfIsCompl', hp, hq]
@@ -94,10 +94,10 @@ theorem rho_eq_neg_one_of_commute {ρ : Representation K Γ V} (hρ : ρ.IsIrred
   let U : Subrepresentation ρ :=
     Subrepresentation.mk (LinearMap.ker (ρ z - 1)) (by
       intro g v hv
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv ⊢
-      calc ρ z (ρ g v) = (ρ z * ρ g) v := by rw [Module.End.mul_apply]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv ⊢
+      calc ρ z (ρ g v) = (ρ z * ρ g) v := by rw [mul_apply_eq_comp]
         _ = (ρ g * ρ z) v := by rw [hz g]
-        _ = ρ g (ρ z v) := by rw [Module.End.mul_apply]
+        _ = ρ g (ρ z v) := by rw [mul_apply_eq_comp]
         _ = ρ g v := by rw [hv])
   have hUne : U ≠ ⊤ := by
     intro htop
@@ -105,8 +105,8 @@ theorem rho_eq_neg_one_of_commute {ρ : Representation K Γ V} (hρ : ρ.IsIrred
     ext v
     have hv : v ∈ U := by rw [htop]; exact Submodule.mem_top
     have hv' : v ∈ LinearMap.ker (ρ z - 1) := hv
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv'
-    simpa [Module.End.one_apply] using hv'
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv'
+    simpa [one_apply_eq_self] using hv'
   have hUbot : U = ⊥ := (hρ.eq_bot_or_eq_top U).resolve_right hUne
   have hker : LinearMap.ker (ρ z - 1) = ⊥ := by
     have := congrArg Subrepresentation.toSubmodule hUbot
@@ -121,11 +121,11 @@ theorem rho_eq_neg_one_of_commute {ρ : Representation K Γ V} (hρ : ρ.IsIrred
   have hmem : (ρ z + 1) v ∈ LinearMap.ker (ρ z - 1) := by
     show (ρ z - 1) ((ρ z + 1) v) = 0
     have := congrArg (fun f : Module.End K V => f v) hzero
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   rw [hker] at hmem
   have hv : ρ z v + v = 0 := by
-    simpa [LinearMap.add_apply, Module.End.one_apply] using hmem
-  rw [LinearMap.neg_apply, Module.End.one_apply]
+    simpa [LinearMap.add_apply, one_apply_eq_self] using hmem
+  rw [LinearMap.neg_apply, one_apply_eq_self]
   exact eq_neg_of_add_eq_zero_left hv
 
 theorem rho_mul_rho_add_rho_add_one_eq_zero {ρ : Representation K Γ V} (hρ : ρ.IsIrreducible)
@@ -134,10 +134,10 @@ theorem rho_mul_rho_add_rho_add_one_eq_zero {ρ : Representation K Γ V} (hρ : 
   let U : Subrepresentation ρ :=
     Subrepresentation.mk (LinearMap.ker (ρ σ - 1)) (by
       intro g v hv
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv ⊢
-      calc ρ σ (ρ g v) = (ρ σ * ρ g) v := by rw [Module.End.mul_apply]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv ⊢
+      calc ρ σ (ρ g v) = (ρ σ * ρ g) v := by rw [mul_apply_eq_comp]
         _ = (ρ g * ρ σ) v := by rw [hσ g]
-        _ = ρ g (ρ σ v) := by rw [Module.End.mul_apply]
+        _ = ρ g (ρ σ v) := by rw [mul_apply_eq_comp]
         _ = ρ g v := by rw [hv])
   have hUne : U ≠ ⊤ := by
     intro htop
@@ -145,8 +145,8 @@ theorem rho_mul_rho_add_rho_add_one_eq_zero {ρ : Representation K Γ V} (hρ : 
     ext v
     have hv : v ∈ U := by rw [htop]; exact Submodule.mem_top
     have hv' : v ∈ LinearMap.ker (ρ σ - 1) := hv
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv'
-    simpa [Module.End.one_apply] using hv'
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv'
+    simpa [one_apply_eq_self] using hv'
   have hUbot : U = ⊥ := (hρ.eq_bot_or_eq_top U).resolve_right hUne
   have hker : LinearMap.ker (ρ σ - 1) = ⊥ := by
     have := congrArg Subrepresentation.toSubmodule hUbot
@@ -162,7 +162,7 @@ theorem rho_mul_rho_add_rho_add_one_eq_zero {ρ : Representation K Γ V} (hρ : 
   have hmem : (ρ σ * ρ σ + ρ σ + 1) v ∈ LinearMap.ker (ρ σ - 1) := by
     show (ρ σ - 1) ((ρ σ * ρ σ + ρ σ + 1) v) = 0
     have := congrArg (fun f : Module.End K V => f v) hzero
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   rw [hker] at hmem
   simpa using hmem
 
@@ -205,7 +205,7 @@ theorem even_finrank_of_isPerfect (h2 : (2 : K) ≠ 0) [FiniteDimensional K V]
       rw [hwW]
     rw [hw]
     have h := hz (w : V) w.2
-    simpa [LinearMap.neg_apply, Module.End.one_apply] using h
+    simpa [LinearMap.neg_apply, one_apply_eq_self] using h
   have hpow : (-1 : K) ^ Module.finrank K W = 1 := by
     have hdetneg : LinearMap.det (S.toRepresentation ⟨z, hzΛ⟩) = (-1 : K) ^ Module.finrank K W := by
       rw [hneg]
@@ -256,9 +256,9 @@ private theorem isCompl_ker_sub_scalar_ker_sub_scalar {K W : Type*} [Field K]
   constructor
   · rw [Submodule.disjoint_def]
     intro v hv1 hv2
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply,
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
       sub_eq_zero] at hv1
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply,
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
       sub_eq_zero] at hv2
     have h : (ω - ω ^ 2) • v = 0 := by
       rw [sub_smul, ← hv1, ← hv2, sub_self]
@@ -273,7 +273,7 @@ private theorem isCompl_ker_sub_scalar_ker_sub_scalar {K W : Type*} [Field K]
           ((ω - ω ^ 2)⁻¹ • ((τ - ω ^ 2 • (1 : Module.End K W)) v)) =
           (ω - ω ^ 2)⁻¹ •
             (((τ - ω • (1 : Module.End K W)) * (τ - ω ^ 2 • (1 : Module.End K W))) v) := by
-        rw [map_smul, Module.End.mul_apply]
+        rw [map_smul, mul_apply_eq_comp]
       rw [h, hfac]
       simp
     · rw [LinearMap.mem_ker]
@@ -281,7 +281,7 @@ private theorem isCompl_ker_sub_scalar_ker_sub_scalar {K W : Type*} [Field K]
           ((ω ^ 2 - ω)⁻¹ • ((τ - ω • (1 : Module.End K W)) v)) =
           (ω ^ 2 - ω)⁻¹ •
             (((τ - ω ^ 2 • (1 : Module.End K W)) * (τ - ω • (1 : Module.End K W))) v) := by
-        rw [map_smul, Module.End.mul_apply]
+        rw [map_smul, mul_apply_eq_comp]
       rw [h, hfac']
       simp
     · have hneg : ω ^ 2 - ω = -(ω - ω ^ 2) := by ring
@@ -299,7 +299,7 @@ private theorem isCompl_ker_sub_scalar_ker_sub_scalar {K W : Type*} [Field K]
         _ = (ω - ω ^ 2)⁻¹ • ((ω - ω ^ 2) • v) := by
                 congr 1
                 rw [LinearMap.sub_apply, LinearMap.sub_apply, LinearMap.smul_apply,
-                  LinearMap.smul_apply, Module.End.one_apply]
+                  LinearMap.smul_apply, one_apply_eq_self]
                 module
         _ = v := by
                 rw [smul_smul, inv_mul_cancel₀ hc, one_smul]
@@ -318,7 +318,7 @@ private theorem three_dvd_finrank_eigenspace {K W Λ : Type*} [Field K] [AddComm
     have hcoe : ((S.toRepresentation σ) u : W) = ρ σ (u : W) := by
       exact (Subrepresentation.toRepresentation_apply_coe (ρ' := S) (g := σ) (v := u)
         (w := ⟨ρ σ (u : W), hU σ (u : W) u.2⟩)).mp rfl
-    rw [hcoe, hσ, LinearMap.smul_apply, Module.End.one_apply]
+    rw [hcoe, hσ, LinearMap.smul_apply, one_apply_eq_self]
     simpa using hUτ (u : W) u.2
   have hpow : ω ^ Module.finrank K U = 1 := by
     have h := congrArg LinearMap.det hscalar
@@ -369,30 +369,30 @@ private theorem three_dvd_of_root {K W Λ : Type*} [Field K] [AddCommGroup W]
   have hc : IsCompl U V := isCompl_ker_sub_scalar_ker_sub_scalar hτ hω hωne
   have hUinv : ∀ g : Λ, ∀ u ∈ U, ρ g u ∈ U := by
     intro g u hu
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply,
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
       sub_eq_zero] at hu ⊢
-    calc τ (ρ g u) = (τ * ρ g) u := by rw [Module.End.mul_apply]
+    calc τ (ρ g u) = (τ * ρ g) u := by rw [mul_apply_eq_comp]
       _ = (ρ g * τ) u := by rw [← (hcomm g).eq]
-      _ = ρ g (τ u) := by rw [Module.End.mul_apply]
+      _ = ρ g (τ u) := by rw [mul_apply_eq_comp]
       _ = ρ g (ω • u) := by rw [hu]
       _ = ω • ρ g u := by rw [map_smul]
   have hVinv : ∀ g : Λ, ∀ v ∈ V, ρ g v ∈ V := by
     intro g v hv
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply,
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
       sub_eq_zero] at hv ⊢
-    calc τ (ρ g v) = (τ * ρ g) v := by rw [Module.End.mul_apply]
+    calc τ (ρ g v) = (τ * ρ g) v := by rw [mul_apply_eq_comp]
       _ = (ρ g * τ) v := by rw [← (hcomm g).eq]
-      _ = ρ g (τ v) := by rw [Module.End.mul_apply]
+      _ = ρ g (τ v) := by rw [mul_apply_eq_comp]
       _ = ρ g (ω ^ 2 • v) := by rw [hv]
       _ = ω ^ 2 • ρ g v := by rw [map_smul]
   have hUτ : ∀ u ∈ U, τ u = ω • u := by
     intro u hu
     simpa [U, LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply,
-      Module.End.one_apply, sub_eq_zero] using hu
+      one_apply_eq_self, sub_eq_zero] using hu
   have hVτ : ∀ v ∈ V, τ v = ω ^ 2 • v := by
     intro v hv
     simpa [V, LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply,
-      Module.End.one_apply, sub_eq_zero] using hv
+      one_apply_eq_self, sub_eq_zero] using hv
   have hdU : 3 ∣ Module.finrank K U :=
     three_dvd_finrank_eigenspace hΛ ρ σ τ hσ U hUinv hUτ hω3 hω1
   have hdV : 3 ∣ Module.finrank K V :=
@@ -480,9 +480,9 @@ private theorem three_dvd_of_nonsplit {K W Λ : Type*} [Field K] [AddCommGroup W
         exact Algebra.commute_of_mem_adjoin_singleton_of_commute hmem (hcomm g)
       calc ρ g ((Ideal.Quotient.mk (Ideal.span {p}) q : E) • w)
           = ρ g ((aeval τ q) w) := by rw [hsmul]
-        _ = (ρ g * aeval τ q) w := by rw [Module.End.mul_apply]
+        _ = (ρ g * aeval τ q) w := by rw [mul_apply_eq_comp]
         _ = (aeval τ q * ρ g) w := by rw [hcommq.eq]
-        _ = (aeval τ q) (ρ g w) := by rw [Module.End.mul_apply]
+        _ = (aeval τ q) (ρ g w) := by rw [mul_apply_eq_comp]
         _ = (Ideal.Quotient.mk (Ideal.span {p}) q : E) • ρ g w := by rw [hsmul]
   let ρE : Representation E Λ W :=
     { toFun := fun g =>
@@ -495,16 +495,16 @@ private theorem three_dvd_of_nonsplit {K W Λ : Type*} [Field K] [AddCommGroup W
       map_mul' := by
         intro g h
         ext w
-        simp [Module.End.mul_apply] }
+        simp [mul_apply_eq_comp] }
   have hτE : (ρE σ) ^ 2 + ρE σ + 1 = 0 := by
     ext w
     have h := congrArg (fun f : Module.End K W => f w) hτ
-    simpa [Module.End.mul_apply, pow_two, ρE, hσ] using h
+    simpa [mul_apply_eq_comp, pow_two, ρE, hσ] using h
   have hcommE : ∀ g : Λ, Commute (ρE g) (ρE σ) := by
     intro g
     ext w
     have h := congrArg (fun f : Module.End K W => f w) (hcomm g).eq
-    simpa [Module.End.mul_apply, ρE, hσ] using h
+    simpa [mul_apply_eq_comp, ρE, hσ] using h
   have h3E : (3 : E) ≠ 0 := by
     intro h
     apply h3
@@ -540,7 +540,7 @@ theorem three_dvd_finrank_of_isPerfect (h3 : (3 : K) ≠ 0) [FiniteDimensional K
     ext w
     have h1 := hcoe ⟨σ, hσΛ⟩ w
     have h2 := hcoe ⟨σ, hσΛ⟩ ((S.toRepresentation ⟨σ, hσΛ⟩) w)
-    simpa [τ, Module.End.mul_apply, pow_two, h1, h2] using hσ3 (w : V) w.2
+    simpa [τ, mul_apply_eq_comp, pow_two, h1, h2] using hσ3 (w : V) w.2
   have hcomm : ∀ g : Λ, Commute (S.toRepresentation g) τ := by
     intro g
     ext w
@@ -549,7 +549,7 @@ theorem three_dvd_finrank_of_isPerfect (h3 : (3 : K) ≠ 0) [FiniteDimensional K
     have h3' := hcoe g ((S.toRepresentation ⟨σ, hσΛ⟩) w)
     have h4 := hcoe ⟨σ, hσΛ⟩ ((S.toRepresentation g) w)
     have h := congrArg (fun f : Module.End K V => f (w : V)) (hσ (g : Γ) g.2)
-    simpa [τ, Module.End.mul_apply, h1, h2, h3', h4] using h.symm
+    simpa [τ, mul_apply_eq_comp, h1, h2, h3', h4] using h.symm
   by_cases hsplit : ∃ ω : K, ω ^ 2 + ω + 1 = 0
   · obtain ⟨ω, hω⟩ := hsplit
     exact three_dvd_of_root hΛ S.toRepresentation ⟨σ, hσΛ⟩ τ rfl hτ hcomm h3 hω

@@ -21,7 +21,8 @@ theorem exists_sylow_mem_le_centralizer_map [Finite L] {p : ℕ} [Fact p.Prime] 
   · rw [Sylow.coe_mapSurjective, Subgroup.map_le_iff_le_comap]
     intro s hs
     have h := Subgroup.mem_centralizer_singleton_iff.mp (hSC hs)
-    rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, h]
+    rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
+    exact h.map f
 
 theorem orderOf_map_eq_of_isPGroup_ker {p q : ℕ} [hp : Fact p.Prime] [hq : Fact q.Prime]
     (hpq : p ≠ q) (f : L →* Q) (hker : IsPGroup q f.ker) {d : L} (hd : orderOf d = p) :
@@ -73,7 +74,8 @@ theorem exists_map_conj_zpowers_eq [Finite L] {p : ℕ} [Fact p.Prime]
     rw [hSb, Subgroup.map_le_iff_le_comap]
     intro s hs
     have h := Subgroup.mem_centralizer_singleton_iff.mp (hSaC hs)
-    rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, hc, ← map_mul, ← map_mul, h]
+    rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, hc]
+    exact h.map _
   have hc1 : c ≠ 1 := fun h => ha ((MulAut.conj g).injective (h.trans (map_one _).symm))
   refine ⟨g, ?_⟩
   rw [MonoidHom.map_zpowers, ← hc, zpowers_eq_inf_centralizer_of_card (hZ Sb) hc1 hcSb hSbc,

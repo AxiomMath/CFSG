@@ -85,7 +85,7 @@ theorem ggRootKer_weylLift_conj {K : Type*} [Group K] {D : UniversalRootDatum K}
     ∃ a : kˣ, ∀ c : k,
       ν w * x β c * (ν w)⁻¹ = x (weylAction D.isFiniteType w β) ((a : k) * c) := by
   induction w using (coxeterMatrix D.isFiniteType).toCoxeterSystem.simple_induction_left with
-  | one => exact ⟨1, fun c => by rw [map_one, map_one, Module.End.one_apply, Units.val_one,
+  | one => exact ⟨1, fun c => by rw [map_one, map_one, one_apply_eq_self, Units.val_one,
       one_mul, one_mul, inv_one, mul_one]⟩
   | mul_simple_left w i ih =>
     obtain ⟨a, ha⟩ := ih

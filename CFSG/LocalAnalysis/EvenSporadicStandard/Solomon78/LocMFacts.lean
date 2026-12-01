@@ -16,11 +16,10 @@ variable {X X' : Type} [Group X] [Group X']
 
 @[expose] def centMapEquiv (φ : X ≃* X') (a : X) :
     ↥(centralizer ({a} : Set X)) ≃* ↥(centralizer ({φ a} : Set X')) where
-  toFun x := ⟨φ (x : X), mem_centralizer_singleton_iff.2 (by
-    rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 x.2])⟩
-  invFun y := ⟨φ.symm (y : X'), mem_centralizer_singleton_iff.2 (φ.injective (by
-    have := mem_centralizer_singleton_iff.1 y.2
-    simpa using this))⟩
+  toFun x := ⟨φ (x : X), mem_centralizer_singleton_iff.2
+    ((mem_centralizer_singleton_iff.1 x.2).map φ)⟩
+  invFun y := ⟨φ.symm (y : X'), mem_centralizer_singleton_iff.2
+    (Commute.of_map φ.injective (by simpa using mem_centralizer_singleton_iff.1 y.2))⟩
   left_inv x := Subtype.ext (φ.symm_apply_apply (x : X))
   right_inv y := Subtype.ext (φ.apply_symm_apply (y : X'))
   map_mul' x y := Subtype.ext (map_mul φ (x : X) (y : X))

@@ -13,13 +13,13 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 
 private theorem inv_apply_apply_val (g : LinearMap.GeneralLinearGroup K V) (y : V) :
     ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) ((g : V →ₗ[K] V) y) = y := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+    one_apply_eq_self]
 
 private theorem apply_inv_apply_val (g : LinearMap.GeneralLinearGroup K V) (y : V) :
     (g : V →ₗ[K] V) (((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) y) = y := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-    Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+    one_apply_eq_self]
 
 theorem mem_axisSpace_smul_iff {X : Subgroup (LinearMap.GeneralLinearGroup K V)}
     {g : LinearMap.GeneralLinearGroup K V} (hg : g ∈ X) (v x : V) :
@@ -215,12 +215,12 @@ theorem exists_map_centre [FiniteDimensional K V] {X : Subgroup (LinearMap.Gener
         hwp ((mem_axisSpace_comm hirr hpc hw).mpr hmem)
       obtain ⟨g, hg, hgp⟩ := exists_map_of_notMem_axisSpace hw hpw hwp
       exact hno ⟨g * h, X.mul_mem hg hh, 1,
-        by rw [Units.val_mul, Module.End.mul_apply, hgp, one_smul]⟩
+        by rw [Units.val_mul, mul_apply_eq_comp, hgp, one_smul]⟩
     exact (mem_axisSpace_comm hirr hpc hw).mp hwp
   have hinv : ∀ g ∈ X, ∀ u ∈ {u : V | ∃ h ∈ X, (h : V →ₗ[K] V) v = u},
       (g : V →ₗ[K] V) u ∈ {u : V | ∃ h ∈ X, (h : V →ₗ[K] V) v = u} := by
     rintro g hg u ⟨h, hh, rfl⟩
-    exact ⟨g * h, X.mul_mem hg hh, by rw [Units.val_mul, Module.End.mul_apply]⟩
+    exact ⟨g * h, X.mul_mem hg hh, by rw [Units.val_mul, mul_apply_eq_comp]⟩
   have hv0 : v ∈ {u : V | ∃ h ∈ X, (h : V →ₗ[K] V) v = u} := ⟨1, X.one_mem, by simp⟩
   have htop := span_eq_top_of_irred hirr hinv hv0 hv.1
   have hle : (⊤ : Submodule K V) ≤ axisSpace X w := by

@@ -31,8 +31,9 @@ theorem factorization_two_of_order (hadm : StatedLieAdmissible t n p f) (hp2 : p
     rw [zero_mul, lieOrderNumerator_eq hadm] at hN
     exact mul_ne_zero (pow_ne_zero _ hq.pos.ne') hc hN.symm
   have h := congrArg (padicValNat 2) hN
-  rw [padicValNat.mul hN0 hd, lieOrderNumerator_eq hadm, padicValNat_odd_pow_mul hq _ hc] at h
-  rwa [Nat.factorization_def _ Nat.prime_two]
+  rw [PadicValNatAux.mul hN0 hd, lieOrderNumerator_eq hadm, padicValNat_odd_pow_mul hq _ hc] at h
+  rw [Nat.factorization_def _ Nat.prime_two]
+  simpa only [Nat.padicValNat_def] using h
 
 theorem padicValNat_lieOrderCofactor_psl_four (hq : Odd q) (hq1 : 1 < q) :
     padicValNat 2 (lieOrderCofactor .PSL 4 q) =
@@ -44,7 +45,7 @@ theorem padicValNat_lieOrderCofactor_psl_four (hq : Odd q) (hq1 : 1 < q) :
     simp only [lieOrderCofactor]
     rw [show Finset.Icc 2 4 = {2, 3, 4} from rfl, Finset.prod_insert (by decide),
       Finset.prod_pair (by decide)]
-  rw [hc, padicValNat.mul h2 (mul_ne_zero h3 h4), padicValNat.mul h3 h4,
+  rw [hc, PadicValNatAux.mul h2 (mul_ne_zero h3 h4), PadicValNatAux.mul h3 h4,
     padicValNat_pow_four_sub_one hq hq1, padicValNat_pow_three_sub_one hq hq1,
     padicValNat_sq_sub_one hq hq1]
   omega
@@ -60,7 +61,7 @@ theorem padicValNat_lieOrderCofactor_psu_four (hq : Odd q) (hq1 : 1 < q) :
     rw [show Finset.Icc 2 4 = {2, 3, 4} from rfl, Finset.prod_insert (by decide),
       Finset.prod_pair (by decide)]
     simp [Nat.even_iff]
-  rw [hc, padicValNat.mul h2 (mul_ne_zero h3 h4), padicValNat.mul h3 h4,
+  rw [hc, PadicValNatAux.mul h2 (mul_ne_zero h3 h4), PadicValNatAux.mul h3 h4,
     padicValNat_pow_four_sub_one hq hq1, padicValNat_pow_three_add_one hq,
     padicValNat_sq_sub_one hq hq1]
   omega
@@ -73,7 +74,7 @@ theorem padicValNat_lieOrderCofactor_psp_two (hq : Odd q) (hq1 : 1 < q) :
   have hc : lieOrderCofactor .PSp 2 q = (q ^ 2 - 1) * (q ^ 4 - 1) := by
     simp only [lieOrderCofactor]
     rw [show Finset.Icc 1 2 = {1, 2} from rfl, Finset.prod_pair (by decide)]
-  rw [hc, padicValNat.mul h2 h4, padicValNat_pow_four_sub_one hq hq1,
+  rw [hc, PadicValNatAux.mul h2 h4, padicValNat_pow_four_sub_one hq hq1,
     padicValNat_sq_sub_one hq hq1]
   omega
 
@@ -83,7 +84,7 @@ theorem padicValNat_lieOrderCofactor_g2 (hq : Odd q) (hq1 : 1 < q) :
   have h2 : q ^ 2 - 1 ≠ 0 := pow_sub_one_ne_zero hq1 (by norm_num)
   have h6 : q ^ 6 - 1 ≠ 0 := pow_sub_one_ne_zero hq1 (by norm_num)
   simp only [lieOrderCofactor]
-  rw [padicValNat.mul h6 h2, padicValNat_pow_six_sub_one hq hq1, padicValNat_sq_sub_one hq hq1]
+  rw [PadicValNatAux.mul h6 h2, padicValNat_pow_six_sub_one hq hq1, padicValNat_sq_sub_one hq hq1]
   omega
 
 theorem padicValNat_lieOrderCofactor_trialityD4 (hq : Odd q) (hq1 : 1 < q) :
@@ -93,7 +94,7 @@ theorem padicValNat_lieOrderCofactor_trialityD4 (hq : Odd q) (hq1 : 1 < q) :
   have h6 : q ^ 6 - 1 ≠ 0 := pow_sub_one_ne_zero hq1 (by norm_num)
   have h8 : q ^ 8 + q ^ 4 + 1 ≠ 0 := Nat.succ_ne_zero _
   simp only [lieOrderCofactor]
-  rw [padicValNat.mul (mul_ne_zero h8 h6) h2, padicValNat.mul h8 h6,
+  rw [PadicValNatAux.mul (mul_ne_zero h8 h6) h2, PadicValNatAux.mul h8 h6,
     padicValNat_triality_factor hq, padicValNat_pow_six_sub_one hq hq1,
     padicValNat_sq_sub_one hq hq1]
   omega
@@ -104,7 +105,7 @@ theorem padicValNat_lieOrderCofactor_twistedG2 (hq : Odd q) (hq1 : 1 < q) :
   have h3 : q ^ 3 + 1 ≠ 0 := Nat.succ_ne_zero _
   have h1 : q - 1 ≠ 0 := by omega
   simp only [lieOrderCofactor]
-  rw [padicValNat.mul h3 h1, padicValNat_pow_three_add_one hq]
+  rw [PadicValNatAux.mul h3 h1, padicValNat_pow_three_add_one hq]
   omega
 
 theorem factorization_two_psl_four (hadm : StatedLieAdmissible .PSL 4 p f) (hp2 : p ≠ 2)
@@ -143,9 +144,9 @@ theorem psl_four_mod_sixteen (hadm : StatedLieAdmissible .PSL 4 p f) (hp2 : p �
     rw [ite_eq_right (by omega), hu] at h
     have hw3 : padicValNat 2 (p ^ f + 1) = 3 := by omega
     have h0 : p ^ f + 1 ≠ 0 := Nat.succ_ne_zero _
-    have h8 : 2 ^ 3 ∣ p ^ f + 1 := (padicValNat_dvd_iff_le h0).mpr hw3.ge
+    have h8 : 2 ^ 3 ∣ p ^ f + 1 := (PadicValNatAux.dvd_iff_le (p := 2) h0).mpr hw3.ge
     have h16 : ¬ 2 ^ 4 ∣ p ^ f + 1 := fun hd => by
-      have := (padicValNat_dvd_iff_le h0).mp hd
+      have := (PadicValNatAux.dvd_iff_le (p := 2) h0).mp hd
       omega
     norm_num at h8 h16
     omega
@@ -163,9 +164,9 @@ theorem psu_four_mod_sixteen (hadm : StatedLieAdmissible .PSU 4 p f) (hp2 : p �
     rw [ite_eq_right (by omega), hw] at h
     have hu3 : padicValNat 2 (p ^ f - 1) = 3 := by omega
     have h0 : p ^ f - 1 ≠ 0 := by omega
-    have h8 : 2 ^ 3 ∣ p ^ f - 1 := (padicValNat_dvd_iff_le h0).mpr hu3.ge
+    have h8 : 2 ^ 3 ∣ p ^ f - 1 := (PadicValNatAux.dvd_iff_le (p := 2) h0).mpr hu3.ge
     have h16 : ¬ 2 ^ 4 ∣ p ^ f - 1 := fun hd => by
-      have := (padicValNat_dvd_iff_le h0).mp hd
+      have := (PadicValNatAux.dvd_iff_le (p := 2) h0).mp hd
       omega
     norm_num at h8 h16
     omega
@@ -203,7 +204,8 @@ theorem factorization_two_g2 (hadm : StatedLieAdmissible .G2 n p f) (hp2 : p ≠
   have hq := odd_pow_of_admissible hadm hp2
   have hq1 := one_lt_pow_of_admissible hadm
   have h := factorization_two_of_order hadm hp2 hN
-  rw [show lieOrderDivisor .G2 n (p ^ f) = 1 from rfl, padicValNat_one_right,
+  rw [show lieOrderDivisor .G2 n (p ^ f) = 1 from rfl,
+    PadicValNatAux.eq_zero_of_not_dvd (p := 2) (n := 1) (by norm_num),
     padicValNat_lieOrderCofactor_g2 hq hq1] at h
   omega
 
@@ -214,7 +216,8 @@ theorem factorization_two_trialityD4 (hadm : StatedLieAdmissible .trialityD4 n p
   have hq := odd_pow_of_admissible hadm hp2
   have hq1 := one_lt_pow_of_admissible hadm
   have h := factorization_two_of_order hadm hp2 hN
-  rw [show lieOrderDivisor .trialityD4 n (p ^ f) = 1 from rfl, padicValNat_one_right,
+  rw [show lieOrderDivisor .trialityD4 n (p ^ f) = 1 from rfl,
+    PadicValNatAux.eq_zero_of_not_dvd (p := 2) (n := 1) (by norm_num),
     padicValNat_lieOrderCofactor_trialityD4 hq hq1] at h
   omega
 
@@ -242,7 +245,8 @@ theorem factorization_two_twistedG2 (hadm : StatedLieAdmissible .twistedG2 n p f
   have hq := odd_pow_of_admissible hadm hp2
   have hq1 := one_lt_pow_of_admissible hadm
   have h := factorization_two_of_order hadm hp2 hN
-  rw [show lieOrderDivisor .twistedG2 n (p ^ f) = 1 from rfl, padicValNat_one_right,
+  rw [show lieOrderDivisor .twistedG2 n (p ^ f) = 1 from rfl,
+    PadicValNatAux.eq_zero_of_not_dvd (p := 2) (n := 1) (by norm_num),
     padicValNat_lieOrderCofactor_twistedG2 hq hq1] at h
   obtain ⟨-, -, -, rfl, hf, -⟩ := hadm
   rw [padicValNat_three_pow_sub_one_of_odd hf, padicValNat_three_pow_add_one_of_odd hf] at h
@@ -274,14 +278,14 @@ theorem padicValNat_lieOrderDivisor_le_one (hq : Odd q)
   simp only [Finset.mem_insert, Finset.mem_singleton] at ht
   rcases ht with rfl | rfl | rfl | rfl | rfl
   · show padicValNat 2 1 ≤ 1
-    simp
+    norm_num [Nat.padicValNat_def, multiplicity_one_right]
   · show padicValNat 2 (Nat.gcd 3 (q - 1)) ≤ 1
     rw [padicValNat_gcd_three]
     norm_num
   · show padicValNat 2 (Nat.gcd 2 (q - 1)) ≤ 1
     rw [padicValNat_gcd_two_sub_one hq]
   · show padicValNat 2 1 ≤ 1
-    simp
+    norm_num [Nat.padicValNat_def, multiplicity_one_right]
   · show padicValNat 2 (Nat.gcd 3 (q + 1)) ≤ 1
     rw [padicValNat_gcd_three]
     norm_num
@@ -295,7 +299,7 @@ theorem exceptional_two_part_ge
   have hq1 := one_lt_pow_of_admissible hadm
   have h := factorization_two_of_order hadm hp2 hN
   have h12 : 12 ≤ padicValNat 2 (lieOrderCofactor t n (p ^ f)) :=
-    (padicValNat_dvd_iff_le (p := 2) (n := 12) (lieOrderCofactor_ne_zero hadm)).mp
+    (PadicValNatAux.dvd_iff_le (p := 2) (n := 12) (lieOrderCofactor_ne_zero hadm)).mp
       (two_pow_twelve_dvd_lieOrderCofactor hq hq1 ht)
   have hd := padicValNat_lieOrderDivisor_le_one (n := n) hq ht
   omega

@@ -76,7 +76,7 @@ theorem four_le_card_of_normalizes {D : Subgroup A7}
   have hcard : ∀ P : Subgroup A7, Nat.card P = 8 →
       Nat.card P = 2 ^ (Nat.card A7).factorization 2 := by
     intro P hP
-    rw [hP, card_A7, Nat.factorization_def _ Nat.prime_two]
+    rw [hP, card_A7]
     decide +kernel
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let P₀ : Sylow 2 A7 := Sylow.ofCard D8 (hcard D8 card_D8)

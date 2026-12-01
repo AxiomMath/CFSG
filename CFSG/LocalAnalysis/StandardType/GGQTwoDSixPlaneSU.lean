@@ -185,7 +185,7 @@ theorem sixPlaneK_rot_pow (hω : ω ^ 2 + ω + 1 = 0) (hc : ∀ i, c i = 1 ∨ c
       funext j
       simp
   | succ k ih =>
-      rw [pow_succ', LinearEquiv.mul_apply, sixPlaneK_rot hω hc i, ih]
+      rw [pow_succ', mul_apply_eq_comp, sixPlaneK_rot hω hc i, ih]
       funext j
       beta_reduce
       split_ifs <;> ring

@@ -138,7 +138,7 @@ theorem eq_one_of_pow_five_scalar {x : GL (Fin 5) K} (hdet : (x : Matrix (Fin 5)
     (hb : ¬ ∃ b : K, b ^ 5 = ω) : ω = 1 := by
   set A : Matrix (Fin 5) (Fin 5) K := (x : Matrix (Fin 5) (Fin 5) K) with hA
   have hirr : Irreducible (X ^ 5 - C ω : K[X]) :=
-    X_pow_sub_C_irreducible_of_prime Nat.prime_five (fun b hb' => hb ⟨b, hb'⟩)
+    irreducible_X_pow_sub_C_of_prime Nat.prime_five (fun b hb' => hb ⟨b, hb'⟩)
   have hmon : (X ^ 5 - C ω : K[X]).Monic := monic_X_pow_sub_C _ (by norm_num)
   have hzero : aeval A (X ^ 5 - C ω : K[X]) = 0 := by
     simp only [map_sub, map_pow, aeval_X, aeval_C, hx]
@@ -155,7 +155,7 @@ theorem eq_one_of_pow_five_scalar {x : GL (Fin 5) K} (hdet : (x : Matrix (Fin 5)
   rw [hmin] at hchar
   have h1 := Matrix.det_eq_sign_charpoly_coeff A
   rw [hchar, hdet, Fintype.card_fin] at h1
-  simp [coeff_sub, coeff_X_pow, coeff_C] at h1
+  simp [coeff_X_pow, coeff_C] at h1
   linear_combination -h1
 
 end Pow5

@@ -36,7 +36,8 @@ theorem gl83I66TwoLinUni_of_griess (hGA : CFSG.Open.GriessAllModelsStatement) :
     have hn0 : 0 < n := by
       rcases Nat.eq_zero_or_pos n with rfl | h
       · have := hq.2.1
-        have : Subsingleton (CFSG.Open.StatedProj (CFSG.Open.StatedSL 0 F)) := inferInstance
+        have : Subsingleton (CFSG.Open.StatedProj (CFSG.Open.StatedSL 0 F)) :=
+          Quotient.instSubsingletonQuotient _
         exact absurd e.injective.subsingleton (not_subsingleton _)
       · exact h
     have hn5 : 5 ≤ n := hf5.trans (Nat.le_of_dvd hn0 hfn)
@@ -55,7 +56,8 @@ theorem gl83I66TwoLinUni_of_griess (hGA : CFSG.Open.GriessAllModelsStatement) :
     have hn0 : 0 < n := by
       rcases Nat.eq_zero_or_pos n with rfl | h
       · have := hq.2.1
-        have : Subsingleton (CFSG.Open.StatedProj (CFSG.Open.StatedSU 0 q F)) := inferInstance
+        have : Subsingleton (CFSG.Open.StatedProj (CFSG.Open.StatedSU 0 q F)) :=
+          Quotient.instSubsingletonQuotient _
         exact absurd e.injective.subsingleton (not_subsingleton _)
       · exact h
     have hn5 : 5 ≤ n := hf5.trans (Nat.le_of_dvd hn0 hfn)

@@ -181,13 +181,13 @@ end Dbl
 theorem mem_commutator_of_odd_index {G : Type*} [Group G] [Finite G] {z : G}
     (hz : z ∈ Subgroup.center G) (hzc : z ∈ commutator G) (hz2 : z * z = 1) {H : Subgroup G}
     (hzH : z ∈ H) (hodd : Odd H.index) : z ∈ ⁅H, H⁆ := by
-  let ϕ : ↥H →* Abelianization ↥H := Abelianization.of
+  let ϕ : ↥H →* Group.Abelianization ↥H := Group.Abelianization.of
   have key : ∀ (k : ℕ) (g₀ : G), g₀⁻¹ * z ^ k * g₀ ∈ H → g₀⁻¹ * z ^ k * g₀ = z ^ k :=
     fun k g₀ _ => by
       have hc : z ^ k ∈ Subgroup.center G := Subgroup.pow_mem _ hz k
       rw [Subgroup.mem_center_iff.1 hc g₀⁻¹, mul_assoc, inv_mul_cancel, mul_one]
   have h1 := MonoidHom.transfer_eq_pow ϕ z key
-  have h2 : MonoidHom.transfer ϕ z = 1 := Abelianization.commutator_subset_ker _ hzc
+  have h2 : MonoidHom.transfer ϕ z = 1 := Group.Abelianization.commutator_le_ker _ hzc
   have hzi : z ^ H.index = z := by
     obtain ⟨m, hm⟩ := hodd
     rw [hm, pow_succ, pow_mul, sq, hz2, one_pow, one_mul]
@@ -198,7 +198,7 @@ theorem mem_commutator_of_odd_index {G : Type*} [Group G] [Finite G] {z : G}
     rw [← e]
     exact h1.symm
   have h4 : (⟨z, hzH⟩ : ↥H) ∈ commutator ↥H := by
-    rw [← Abelianization.ker_of]
+    rw [← Group.Abelianization.ker_of]
     exact h3
   have h5 := Subgroup.mem_map_of_mem H.subtype h4
   rwa [Subgroup.map_subtype_commutator] at h5

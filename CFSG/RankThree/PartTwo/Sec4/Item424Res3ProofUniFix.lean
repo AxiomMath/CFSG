@@ -34,8 +34,9 @@ theorem exists_isType424_quotient_of_hom {Y : Type*} [Group Y] (hY : IsQuasisimp
 theorem isSolvable_of_commutator_mem_range {Y Γ : Type*} [Group Y] [Group Γ]
     [Group.IsSolvable Y] (ρ : Y →* Γ) (hcomm : ∀ a b : Γ, a * b * a⁻¹ * b⁻¹ ∈ ρ.range) :
     Group.IsSolvable Γ := by
-  refine Group.isSolvable_of_ker_le_range ρ (Abelianization.of : Γ →* Abelianization Γ) ?_
-  rw [Abelianization.ker_of, commutator_def, Subgroup.commutator_le]
+  refine Group.isSolvable_of_ker_le_range ρ
+    (Group.Abelianization.of : Γ →* Group.Abelianization Γ) ?_
+  rw [Group.Abelianization.ker_of, commutator_def, Subgroup.commutator_le]
   intro a _ b _
   rw [commutatorElement_def]
   exact hcomm a b

@@ -124,7 +124,7 @@ theorem exists_cyclic_vector (hU : Module.finrank K U = 2) {c : Module.End K U}
   change c ((b.repr u) 0 • b 0 + (b.repr u) 1 • b 1) =
     (a • (1 : Module.End K U)) ((b.repr u) 0 • b 0 + (b.repr u) 1 • b 1)
   rw [map_add, map_smul, map_smul, hb0, hb1, ha0, ha1]
-  simp only [LinearMap.smul_apply, Module.End.one_apply, smul_add, smul_smul]
+  simp only [LinearMap.smul_apply, one_apply_eq_self, smul_add, smul_smul]
   simp [mul_comm]
 
 omit [Finite K] [CharP K 2] in
@@ -165,7 +165,7 @@ theorem centralizer_eq_adjoin (hU : Module.finrank K U = 2) {c : Module.End K U}
     have hgc : c * g = g * c := (Subalgebra.mem_centralizer_iff _).1 hg c rfl
     have hgc_apply (w : U) : g (c w) = c (g w) := by
       have h := congrArg (fun f : Module.End K U => f w) hgc
-      simpa [Module.End.mul_apply] using h.symm
+      simpa [mul_apply_eq_comp] using h.symm
     have hpc : c * p = p * c := by
       have hadj_le : Algebra.adjoin K ({c} : Set (Module.End K U)) ≤
           Subalgebra.centralizer K ({c} : Set (Module.End K U)) := by
@@ -187,7 +187,7 @@ theorem centralizer_eq_adjoin (hU : Module.finrank K U = 2) {c : Module.End K U}
       have hg1 : g (b 1) = p (b 1) := by
         rw [hb1, hgc_apply, hgv]
         have h := congrArg (fun f : Module.End K U => f v) hpc
-        simpa [Module.End.mul_apply] using h
+        simpa [mul_apply_eq_comp] using h
       rw [hg0, hg1, map_add, map_smul, map_smul]
     have hg_eq : g = p := LinearMap.ext hgw
     rwa [hg_eq]

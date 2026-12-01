@@ -33,7 +33,7 @@ theorem exists_pow_two_pow_eq_one_of_rank_one_flag [FiniteDimensional K V]
     intro w hw
     have hw' := hΔst d⁻¹ (Δ.inv_mem hd) w hw
     have e : (d : Module.End K V) (((d⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V) w) = w := by
-      rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one]
       rfl
     have := hΔiso d hd (((d⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V) w) v
     rw [e] at this

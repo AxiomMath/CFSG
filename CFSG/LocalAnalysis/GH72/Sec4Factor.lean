@@ -207,11 +207,10 @@ section Setting
 
 variable {G : Type} [Group G] [Finite G] (𝔖 : Sec4Setting G)
 
-theorem S_le_C_z₁z₂ : (𝔖.S : Subgroup G) ≤ C (𝔖.z₁ * 𝔖.z₂) := fun s hs =>
-  mem_centralizer_singleton_iff.mpr (by
-    have h1 := mem_centralizer_singleton_iff.mp (S_le_C_z₁ 𝔖 hs)
-    have h2 := mem_centralizer_singleton_iff.mp (S_le_C_z₂ 𝔖 hs)
-    rw [← mul_assoc, h1, mul_assoc, h2, ← mul_assoc])
+theorem S_le_C_z₁z₂ : (𝔖.S : Subgroup G) ≤ C (𝔖.z₁ * 𝔖.z₂) := fun _s hs =>
+  mem_centralizer_singleton_iff.mpr
+    ((mem_centralizer_singleton_iff.mp (S_le_C_z₁ 𝔖 hs)).mul_right
+      (mem_centralizer_singleton_iff.mp (S_le_C_z₂ 𝔖 hs)))
 
 theorem le_normalizer_M₀ (A : Subgroup G) : 𝔖.M A ≤ normalizer ((𝔖.M₀ A : Subgroup G) : Set G) :=
   (le_inf (le_normalizer_commutator' (le_normalizer_O2 _) (le_normalizer_O2 _))

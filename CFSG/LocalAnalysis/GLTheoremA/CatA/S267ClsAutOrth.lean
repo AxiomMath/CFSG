@@ -14,13 +14,13 @@ open Matrix QuadraticMap CFSG.ComponentClassification.CatalogueBOrthogonalSemili
 variable {K : Type} [Field K] {d : ℕ} (Q : QuadraticForm K (Fin d → K))
 
 theorem mem_matrixDerived_of_pow_eq_one_of_odd
-    (hab : ∃ m : ℕ, Nat.card (Abelianization (matrixIsometries Q)) = 2 ^ m)
+    (hab : ∃ m : ℕ, Nat.card (Group.Abelianization (matrixIsometries Q)) = 2 ^ m)
     {A : GL (Fin d) K} (hA : A ∈ matrixIsometries Q) {n : ℕ} (hn : Odd n) (hAn : A ^ n = 1) :
     A ∈ matrixDerived Q := by
   obtain ⟨m, hm⟩ := hab
-  have hfin : Finite (Abelianization (matrixIsometries Q)) :=
+  have hfin : Finite (Group.Abelianization (matrixIsometries Q)) :=
     Nat.finite_of_card_ne_zero (by rw [hm]; exact (pow_pos two_pos m).ne')
-  set x := Abelianization.of (⟨A, hA⟩ : matrixIsometries Q) with hx
+  set x := Group.Abelianization.of (⟨A, hA⟩ : matrixIsometries Q) with hx
   have hxn : x ^ n = 1 := by
     rw [hx, ← map_pow]
     have : (⟨A, hA⟩ : matrixIsometries Q) ^ n = 1 := Subtype.ext (by
@@ -32,7 +32,7 @@ theorem mem_matrixDerived_of_pow_eq_one_of_odd
   have hcop : Nat.Coprime n (2 ^ m) := Nat.Coprime.pow_right m (Nat.coprime_two_right.2 hn)
   have hx1 : x = 1 := orderOf_eq_one_iff.1 (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
   have hmem : (⟨A, hA⟩ : matrixIsometries Q) ∈ commutator (matrixIsometries Q) := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     exact hx1
   rw [matrixDerived_eq_map_commutator]
   exact ⟨_, hmem, rfl⟩

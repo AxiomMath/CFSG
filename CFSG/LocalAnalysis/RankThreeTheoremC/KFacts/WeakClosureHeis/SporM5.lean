@@ -163,7 +163,7 @@ theorem fivePw_eq_pw : fivePw = _root_.Timmesfeld.PcFive.pw := by decide +kernel
 set_option maxRecDepth 100000 in
 theorem fiveCw_eq_cw : fiveCw = _root_.Timmesfeld.PcFive.cw := by decide +kernel
 
-theorem rSub_Gmat [Finite Gmat] :
+theorem rSub_Gmat :
     ∃ U : Subgroup Gmat, IsPGroup 5 U ∧ (∀ u ∈ U, u ^ 5 = 1) ∧ 5 ^ 5 ≤ Nat.card U := by
   let g : Fin 9 → Gmat := fun i => gw fiveGens[i.val]!
   have hrel : ∀ r ∈ relSet 5 (pwF 9 _root_.Timmesfeld.PcFive.pw) (cwF 9 _root_.Timmesfeld.PcFive.cw),
@@ -178,7 +178,7 @@ theorem rSub_Gmat [Finite Gmat] :
   rw [hcard]
   norm_num
 
-theorem sylowDichotomyAt_Gmat_five [Finite Gmat] :
+theorem sylowDichotomyAt_Gmat_five :
     SylowDichotomyAt Gmat 5 := by
   obtain ⟨U, hU, hexp, hcard⟩ := rSub_Gmat
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
@@ -196,7 +196,6 @@ theorem sdSpor_M5 : SDSporAt .M 5 := by
     CFSG.AGLEmbedding.Norton.OrdinaryProofs.carrier_M_simple
   obtain ⟨e'⟩ := CFSG.RankThree.PartOne.SPOR.mulEquiv_Gmat_of_simple
     (T := NativeSporadic.Carrier .M) (MulEquiv.refl _)
-  have : Finite CFSG.Monster.Generated.Gmat := Finite.of_equiv K (e.trans e').toEquiv
   exact SylowDichotomyAt.of_mulEquiv Nat.prime_five (e.trans e') SporM5.sylowDichotomyAt_Gmat_five
 
 end Certs

@@ -191,11 +191,11 @@ theorem Lp_constraints {g n : ↥(U0 b c)} (hn : Dm n = 1) (h : g * n = n * g) :
   have c0 : ∀ k, conjL (Dm g)⁻¹ 1 (Lp n) 0 k =
       Lp n 0 k + da g * Lp n 1 k + (da g * db g + dc g) * Lp n 2 k := by
     intro k
-    simp only [conjL, LinearEquiv.coe_one, id_eq, Fin.sum_univ_three, Pi.add_apply, Pi.smul_apply,
+    simp only [conjL, FunLike.coe_one_eq_id, id_eq, Fin.sum_univ_three, Pi.add_apply, Pi.smul_apply,
       smul_eq_mul, E00, E01, E02, da, db, dc, one_mul]
   have c1 : ∀ k, conjL (Dm g)⁻¹ 1 (Lp n) 1 k = Lp n 1 k + db g * Lp n 2 k := by
     intro k
-    simp only [conjL, LinearEquiv.coe_one, id_eq, Fin.sum_univ_three, Pi.add_apply, Pi.smul_apply,
+    simp only [conjL, FunLike.coe_one_eq_id, id_eq, Fin.sum_univ_three, Pi.add_apply, Pi.smul_apply,
       smul_eq_mul, E10, E11, E12, db, one_mul, zero_mul, zero_add]
   refine ⟨funext fun k => ?_, funext fun k => ?_⟩
   · have e := congrFun (congrFun hfix 0) k

@@ -106,7 +106,7 @@ theorem fourFive_step {N T : Subgroup Q} [N.Normal] (hT : IsSylowIn 2 T ⊤)
     rw [hρdef, ← QuotientGroup.ker_mk' N, MonoidHom.mem_ker, map_mul, map_inv, hπeq]
     exact mul_inv_cancel _
   have hρ₁ : e⁻¹ * ρ * e ∈ N := by
-    simpa using Subgroup.Normal.conj_mem inferInstance ρ hρ e⁻¹
+    simpa using (inferInstance : N.Normal).conj_mem ρ hρ e⁻¹
   obtain ⟨e₃, he₃, n₃, hn₃, he₃n₃⟩ := by
     have := hN hρ₁
     rwa [Set.mem_mul] at this

@@ -451,7 +451,7 @@ theorem num_aux (r0 rel m N : ℕ) (h1 : r0 * m = 16) (h2 : N = r0 * 16) (h3 : N
   nlinarith
 
 theorem caseC [Finite G] {L1 L2 S : Subgroup G} (h : DSBHyp L1 L2 S)
-    {E Z0 : Subgroup G} [DSLeaf LeafM3] [DSLeaf LeafM4]
+    {E Z0 : Subgroup G} (hM3 : DSLeaf LeafM3) (hM4 : DSLeaf LeafM4)
     (hrk : ∀ R : Subgroup G, IsPGroup 2 R → (dsFrattini R).relIndex R ≤ 16)
     (hrk2 : ∀ R : Subgroup G, IsElemAbelian 2 R → Nat.card R ≤ 16)
     (hSL1 : S ≤ L1) (hsylS : IsSylowTwoOf S L1)
@@ -608,10 +608,10 @@ theorem caseC [Finite G] {L1 L2 S : Subgroup G} (h : DSBHyp L1 L2 S)
         rw [cj_inf, cj_inv_cancel]
       rw [← e1, relIndex_cj]
     exact h1.trans (h2.trans_le hor)
-  obtain ⟨hNatX, hXQ, hYidx⟩ := m4 hA5 hsylS (hXS.trans le_sup_left) hq hnt hfaith bot_le
+  obtain ⟨hNatX, hXQ, hYidx⟩ := m4 hM4 hA5 hsylS (hXS.trans le_sup_left) hq hnt hfaith bot_le
     hYdef hYc hcard
   have hXQS : cj y E ⊔ pCoreOf 2 (L1 ⊔ bigB L1 L2 S) = S := hXQ.trans (sup_eq_left.mpr hQ1S)
-  obtain ⟨-, hrel, hcen, hcap, hlast⟩ := (m3 hA5 hsylS).1 hNatX
+  obtain ⟨-, hrel, hcen, hcap, hlast⟩ := (m3 hM3 hA5 hsylS).1 hNatX
   have hSN : ∀ s ∈ S, s ∈ Subgroup.normalizer (E : Set G) := fun s hs => hP1E (hSP1 hs)
   have hcEE : ⁅E, S⁆ ≤ E := by
     rw [Subgroup.commutator_le]
@@ -919,11 +919,15 @@ theorem caseC [Finite G] {L1 L2 S : Subgroup G} (h : DSBHyp L1 L2 S)
 
 end DSBUQQ
 
-theorem leafDSBUQQ [DSLeaf LeafDSBA5Vertex] [DSLeaf LeafDSBS3Vertex] [DSLeaf LeafZiStructure] [DSLeaf LeafZiChief] [DSLeaf LeafM3] [DSLeaf LeafM4] [DSLeaf LeafM5] [DSLeaf LeafBruhat] [DSLeaf LeafSylowS] [DSLeaf LeafRankBounds] : LeafDSBUQQ := by
+theorem leafDSBUQQ (hDSBA5Vertex : DSLeaf LeafDSBA5Vertex)
+    (hDSBS3Vertex : DSLeaf LeafDSBS3Vertex) (hZiStructure : DSLeaf LeafZiStructure)
+    (hZiChief : DSLeaf LeafZiChief) (hM3 : DSLeaf LeafM3) (hM4 : DSLeaf LeafM4)
+    (hM5 : DSLeaf LeafM5) (hBruhat : DSLeaf LeafBruhat) (hSylowS : DSLeaf LeafSylowS)
+    (hRankBounds : DSLeaf LeafRankBounds) : LeafDSBUQQ := by
   intro G _ _ L1 L2 S h cU
-  have hQ1L1 : pCoreOf 2 (L1 ⊔ bigB L1 L2 S) ≤ L1 := (dsba5_vertex h).2.2
-  have hQ1idx : (pCoreOf 2 (L1 ⊔ bigB L1 L2 S)).relIndex S = 4 := (dsba5_vertex h).2.1
-  have hS1eq : S = (S ⊓ L1) ⊔ pCoreOf 2 (L1 ⊔ bigB L1 L2 S) := (dsba5_vertex h).1
+  have hQ1L1 : pCoreOf 2 (L1 ⊔ bigB L1 L2 S) ≤ L1 := (dsba5_vertex hDSBA5Vertex h).2.2
+  have hQ1idx : (pCoreOf 2 (L1 ⊔ bigB L1 L2 S)).relIndex S = 4 := (dsba5_vertex hDSBA5Vertex h).2.1
+  have hS1eq : S = (S ⊓ L1) ⊔ pCoreOf 2 (L1 ⊔ bigB L1 L2 S) := (dsba5_vertex hDSBA5Vertex h).1
   have hSL1 : S ≤ L1 := by
     rw [hS1eq]
     exact sup_le inf_le_right hQ1L1
@@ -932,15 +936,15 @@ theorem leafDSBUQQ [DSLeaf LeafDSBA5Vertex] [DSLeaf LeafDSBS3Vertex] [DSLeaf Lea
     rw [bigB_comm]
   have hQ2S3 : (pCoreOf 2 (L2 ⊔ bigB L1 L2 S)).relIndex S = 2 := by
     rw [← hQ2def]
-    exact (dsbs3_vertex h).2.1
+    exact (dsbs3_vertex hDSBS3Vertex h).2.1
   have hQ2card : Nat.card (pCoreOf 2 (L2 ⊔ bigB L1 L2 S)) =
       2 * Nat.card (pCoreOf 2 (L1 ⊔ bigB L1 L2 S)) := by
     rw [← hQ2def]
-    exact (dsbs3_vertex h).2.2.2
-  have hsylP1 : IsSylowTwoOf S (L1 ⊔ bigB L1 L2 S) := (sylow_s h.hyp).2.1
-  have hQ1S : pCoreOf 2 (L1 ⊔ bigB L1 L2 S) ≤ S := (sylow_s h.hyp).2.2
+    exact (dsbs3_vertex hDSBS3Vertex h).2.2.2
+  have hsylP1 : IsSylowTwoOf S (L1 ⊔ bigB L1 L2 S) := (sylow_s hSylowS h.hyp).2.1
+  have hQ1S : pCoreOf 2 (L1 ⊔ bigB L1 L2 S) ≤ S := (sylow_s hSylowS h.hyp).2.2
   have hQ2S : pCoreOf 2 (L2 ⊔ bigB L1 L2 S) ≤ S := by
-    have := (sylow_s h.hyp.symm).2.2
+    have := (sylow_s hSylowS h.hyp.symm).2.2
     rwa [bigB_comm L1 L2 S] at this
   have hsylS : IsSylowTwoOf S L1 := by
     refine ⟨hSL1, hsylP1.2.1, fun h2 => hsylP1.2.2 (h2.trans ?_)⟩
@@ -958,8 +962,8 @@ theorem leafDSBUQQ [DSLeaf LeafDSBA5Vertex] [DSLeaf LeafDSBS3Vertex] [DSLeaf Lea
   have hA5par : A5Par L1 (L1 ⊔ bigB L1 L2 S) := A5Par.of_hyp111R Finite4.gen4 h.hyp h.ns1
   have hq1 : IsL2Quot 2 (oTwoQuot ↥L1) := hA5par.quot
   have hZS : ZSetting L1 L2 S := ⟨h.hyp, h.bnorm⟩
-  obtain ⟨hA5, hEΩeq, hZ0eq, hzc⟩ := zi_chief hZS hq1 cU
-  obtain ⟨-, -, -, hΩel, -, -, -⟩ := zi_structure hZS
+  obtain ⟨hA5, hEΩeq, hZ0eq, hzc⟩ := zi_chief hZiChief hZS hq1 cU
+  obtain ⟨-, -, -, hΩel, -, -, -⟩ := zi_structure hZiStructure hZS
   have hΩQ : dsOmega1 (centerOf (dsQ L1 L2 S)) ≤ dsQ L1 L2 S := by
     unfold dsOmega1
     rw [Subgroup.closure_le]
@@ -990,7 +994,7 @@ theorem leafDSBUQQ [DSLeaf LeafDSBA5Vertex] [DSLeaf LeafDSBS3Vertex] [DSLeaf Lea
     rw [← hBorel] at hx
     exact (le_sup_left.trans le_sup_left : borelOf L1 S ≤ bigB L1 L2 S) hx
   have hQab : pCoreOf 2 (L1 ⊔ bigB L1 L2 S) ⊔ pCoreOf 2 (L2 ⊔ bigB L1 L2 S) = S := by
-    have hm5 := (m5 hq1 hsylS).1 (pCoreOf 2 (L1 ⊔ bigB L1 L2 S) ⊔ pCoreOf 2 (L2 ⊔ bigB L1 L2 S))
+    have hm5 := (m5 hM5 hq1 hsylS).1 (pCoreOf 2 (L1 ⊔ bigB L1 L2 S) ⊔ pCoreOf 2 (L2 ⊔ bigB L1 L2 S))
       ((le_of_eq hpc).trans le_sup_left) (sup_le hQ1S hQ2S) hXN
     rcases hm5 with hm5 | hm5
     · exfalso
@@ -1008,7 +1012,7 @@ theorem leafDSBUQQ [DSLeaf LeafDSBA5Vertex] [DSLeaf LeafDSBS3Vertex] [DSLeaf Lea
       (pCoreOf 2 (L1 ⊔ bigB L1 L2 S)) = 2 := by
     rw [DSBUQQ.relIndex_inf_eq_relIndex_sup hQ1NQ2, hQab, hQ2S3]
   have hrkpair : (∀ R : Subgroup G, IsPGroup 2 R → (dsFrattini R).relIndex R ≤ 16) ∧
-      (∀ E : Subgroup G, IsElemAbelian 2 E → Nat.card E ≤ 16) := rank_bounds
+      (∀ E : Subgroup G, IsElemAbelian 2 E → Nat.card E ≤ 16) := rank_bounds hRankBounds
   have hO : pCoreOf 2 L2 ≤ S := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hsub : pCoreOf 2 L2 ≤ L2 ⊔ bigB L1 L2 S :=
@@ -1022,14 +1026,14 @@ theorem leafDSBUQQ [DSLeaf LeafDSBA5Vertex] [DSLeaf LeafDSBS3Vertex] [DSLeaf Lea
     have := F1.inf_bigB_eq_borelOf h.hyp.symm
     rwa [bigB_comm L1 L2 S] at this
   have hd := DSBUQQ.exists_s3_elt h.s3 hO hsylP1.2.1 hlt hBL
-  have hbru := bruhat h.hyp.symm (Or.inr h.s3)
+  have hbru := bruhat hBruhat h.hyp.symm (Or.inr h.s3)
   simp only [bigB_comm L1 L2 S] at hbru
   have hcC : ¬ dsZi L1 S ≤ dsQ L2 L1 S := by
     intro hc
     have hc' : dsZi L1 S ≤ pCoreOf 2 (L2 ⊔ bigB L1 L2 S) := by
       rw [← hQ2def]
       exact hc
-    exact DSBUQQ.caseC h hrkpair.1 hrkpair.2 hSL1 hsylS hQ1S hQ2S hQ1idx hA5 hEel hEQ1 hZ0eq
+    exact DSBUQQ.caseC h hM3 hM4 hrkpair.1 hrkpair.2 hSL1 hsylS hQ1S hQ2S hQ1idx hA5 hEel hEQ1 hZ0eq
       hzc hbru hd hc'
   refine ⟨?_, ?_, hcC⟩
   · rw [hQ2def]

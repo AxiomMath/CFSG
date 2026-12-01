@@ -82,7 +82,7 @@ theorem jOpW_one : jOpW (1 : Matrix (Fin 2) (Fin 2) K) = 1 := by
   intro w
   apply Finsupp.ext
   intro b
-  rw [jOpW_apply, Module.End.one_apply]
+  rw [jOpW_apply, one_apply_eq_self]
   rcases pr_mem isRoot_theta4 (b : Fin e7Data.d) with h | h | h
   · rw [jFunW_of_neg h]
     simp
@@ -95,7 +95,7 @@ theorem jOpW_mul (m m' : Matrix (Fin 2) (Fin 2) K) : jOpW (m * m') = jOpW m * jO
   intro w
   apply Finsupp.ext
   intro b
-  rw [Module.End.mul_apply]
+  rw [mul_apply_eq_comp]
   rcases pr_mem isRoot_theta4 (b : Fin e7Data.d) with h | h | h
   · have e1 : jFunW m' w (shiftW theta4 b) = m' 1 0 * w b + m' 1 1 * w (shiftW theta4 b) := by
       rw [jFunW_of_pos (pr_shiftW_of_neg h), shiftW_neg_shiftW h]

@@ -32,7 +32,7 @@ theorem eq_zero_of_commute_diagonal {d : Fin 3 → K} (hd : Function.Injective d
   by_cases hij : i = j
   · subst hij
     have h := congrFun (congrFun hN i) i
-    rw [mul_apply, Fin.sum_univ_three] at h
+    rw [Matrix.mul_apply, Fin.sum_univ_three] at h
     have hsq : N i i * N i i = 0 := by
       fin_cases i <;> simp [hoff _ _ (by decide : (0 : Fin 3) ≠ 1),
         hoff _ _ (by decide : (0 : Fin 3) ≠ 2), hoff _ _ (by decide : (1 : Fin 3) ≠ 0),

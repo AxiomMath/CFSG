@@ -338,7 +338,7 @@ theorem Pc_eq_p0_sup (hS : Sec7Hyp M V n f) (hD : L2Datum M V A B h)
   have hEsolv : Group.IsSolvable ↥E := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have : Group.IsNilpotent ↥E := IsPGroup.isNilpotent (p := 2) hE2
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   have hcop : Nat.Coprime (Nat.card ↥E) (Nat.card ↥(Subgroup.zpowers h)) := by
     obtain ⟨k, hk⟩ := IsPGroup.exists_card_eq (p := 2) hE2
     rw [hk, Nat.card_zpowers, hD.order, hS.card_V]

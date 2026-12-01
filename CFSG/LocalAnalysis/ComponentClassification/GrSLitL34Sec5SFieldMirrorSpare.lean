@@ -410,7 +410,7 @@ theorem false_of_field_host_spare
   let Qbar : Subgroup X := (Q.subgroupOf M).map π
   have hQbarA : Qbar ≤ A := by
     rintro _ ⟨q, hq, rfl⟩
-    rw [hAdef, Subgroup.mem_centralizer_singleton_iff]
+    rw [hAdef, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hqQ : (q : G) ∈ Q := Subgroup.mem_subgroupOf.mp hq
     have hqv : (q : G) * (vM : G) = (vM : G) * (q : G) :=
       Subgroup.mem_centralizer_singleton_iff.mp (hQvC hqQ)
@@ -434,8 +434,8 @@ theorem false_of_field_host_spare
     refine CFSG.GroupTheory.mem_normalizer_of_conj_mem (fun x hx => ?_)
     have hcG : (c : G) ∈ centralizer ({(vM : G)} : Set G) := by
       have hc' := Subgroup.mem_centralizer_singleton_iff.mp hc
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      simpa using congrArg (fun z : ↥M => (z : G)) hc'
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+      simpa using congrArg (fun z : ↥M => (z : G)) hc'.eq
     have hcN : (c : G) ∈ normalizer (Q : Set G) := hQN_G hcG
     have hxQ : (x : G) ∈ Q := Subgroup.mem_subgroupOf.mp hx
     have hconj : (c : G) * (x : G) * (c : G)⁻¹ ∈ Q :=
@@ -508,14 +508,19 @@ theorem false_of_field_host_spare
       Nat.card (Open.fusionZStar ↥Q) :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup (s := Open.fusionZStar ↥Q)
   have hQpadic : padicValNat 2 (Nat.card ↥Q) = 3 * m := by
-    rw [hQcard, padicValNat.mul (Nat.card_pos.ne') (Nat.card_pos.ne')]
-    rw [padicValNat_card_of_lieModel_psl_three (n := m) (by omega) hQmodel,
-      padicValNat.eq_zero_of_not_dvd hQoddZ.not_two_dvd_nat]
-    omega
+    have hz : multiplicity 2 (Nat.card (Open.fusionZStar ↥Q)) = 0 :=
+      multiplicity_eq_zero_of_not_dvd hQoddZ.not_two_dvd_nat
+    have hmain : multiplicity 2 (Nat.card ↥Q) = 3 * m := by
+      rw [hQcard, Nat.multiplicity_mul (Nat.card_pos.ne') (Nat.card_pos.ne'),
+        hz, add_zero]
+      simpa only [Nat.padicValNat_def] using
+        padicValNat_card_of_lieModel_psl_three (n := m) (by omega) hQmodel
+    rwa [Nat.padicValNat_def]
   have hQ2not : ¬ 2 ^ (3 * m + 1) ∣ Nat.card ↥Q := by
     intro h
-    have hle : 3 * m + 1 ≤ padicValNat 2 (Nat.card ↥Q) :=
-      (padicValNat_dvd_iff_le (p := 2) (a := Nat.card ↥Q)
+    have hle : 3 * m + 1 ≤ padicValNat 2 (Nat.card ↥Q) := by
+      rw [Nat.padicValNat_def]
+      exact (multiplicity_dvd_iff_le (p := 2) (a := Nat.card ↥Q)
         (Nat.card_pos.ne')).mp h
     omega
   have hL2n : 2 ^ (3 * n) ∣ Nat.card ↥L :=

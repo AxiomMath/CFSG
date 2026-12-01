@@ -34,7 +34,7 @@ theorem exists_conj_rootGroup_eq_siegelGroup_POmegaPlus (n : ℕ) (F : Type) [Fi
           siegelGroup (Spin.quadPlus n F) b₁ b₂ := by
   obtain ⟨γ, hγ, hmax⟩ := exists_maxHeight (D := Spin.plusDatum n F hn) (show 0 < n by omega)
   have hlong : GGLongRoot (Spin.plusDatum n F hn) γ :=
-    ⟨1, γ, hγ, hmax, by rw [map_one, Module.End.one_apply]⟩
+    ⟨1, γ, hγ, hmax, by rw [map_one, one_apply_eq_self]⟩
   obtain ⟨i, j, hij, s, t, hst, hX⟩ := Spin.exists_plusRootGroup_eq (K := F) hn hγ
   let Fr : Spin.HypFrame (Spin.quadPlus n F) n := Spin.plusFrame n F hn
   have hX' : Spin.plusRootGroup n F hn γ = (Fr.longRoot hij s t).range := hX

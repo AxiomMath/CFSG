@@ -148,11 +148,11 @@ theorem conjQuot_pow_three (K : Subgroup G) {c : G}
 
 omit [Finite G] in
 theorem derivedSeries_eq_top_of_isPerfect {X : Type*} [Group X] [Group.IsPerfect X] (m : ℕ) :
-    derivedSeries X m = ⊤ := by
+    Subgroup.derivedSeries X m = ⊤ := by
   induction m with
   | zero => rfl
   | succ m ih =>
-    rw [derivedSeries_succ, ih, ← commutator_def, Group.IsPerfect.commutator_eq_top]
+    rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, Group.IsPerfect.commutator_eq_top]
 
 theorem isPerfect_and_two_dvd_of_suzukiModel {H : Type} [Group H]
     {n : ℕ} (hSz : CFSG.Blueprint.SuzukiModel H 2 n) : Group.IsPerfect H ∧ 2 ∣ Nat.card H := by
@@ -239,7 +239,7 @@ theorem two_dvd_of_conjQuot_eq_one {K : Subgroup G} {c : G}
   obtain ⟨hperf, h2⟩ := isPerfect_and_two_dvd_of_suzukiModel hSz
   obtain ⟨m, hm, -⟩ := CFSG.exists_perfectResidual_eq_derivedSeries (G := ↥X)
   have hmap : (perfectResidual ↥X).map f = ⊤ := by
-    rw [hm, map_derivedSeries_eq hfsurj m, derivedSeries_eq_top_of_isPerfect]
+    rw [hm, Subgroup.map_derivedSeries_eq hfsurj m, derivedSeries_eq_top_of_isPerfect]
   have hdvd : Nat.card (↥K ⧸ N) ∣ Nat.card (perfectResidual ↥X) := by
     have := Subgroup.card_map_dvd (H := perfectResidual ↥X) f
     rwa [hmap, Subgroup.card_top] at this

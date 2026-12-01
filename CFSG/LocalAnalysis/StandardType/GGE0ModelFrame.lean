@@ -226,7 +226,7 @@ theorem ggE0At_of_modelData
     rw [← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
-    simpa using Subgroup.mem_centralizer_singleton_iff.mp (hEC hy)
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hEC hy)).eq
   let K : Subgroup G := ggG0 p B x L D J ⊓ Subgroup.centralizer {b}
   have hKN : K ≤ N := fun x hx => Subgroup.le_normalizer (Subgroup.mem_inf.mp hx).1
   have hC₀N : IsComponentOf (C₀.subgroupOf N) (K.subgroupOf N) :=
@@ -248,7 +248,7 @@ theorem ggE0At_of_modelData
         rw [← map_mul, ← map_mul]
         congr 1
         apply Subtype.ext
-        simpa using Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hyK).2
+        exact (Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hyK).2).eq
     · rintro ⟨hφr, hφc⟩
       obtain ⟨c, rfl⟩ := hφr
       let g : ↥(ggG0 p B x L D J) := Θ c

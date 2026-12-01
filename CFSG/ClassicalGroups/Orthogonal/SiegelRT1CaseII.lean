@@ -26,10 +26,10 @@ theorem movedSpace_mul_mul_inv (g s : V ≃ₗ[K] V) :
   rw [mem_movedSpace_iff, Submodule.mem_map]
   constructor
   · rintro ⟨x, rfl⟩
-    exact ⟨s (g⁻¹ x) - g⁻¹ x, mem_movedSpace_iff.mpr ⟨_, rfl⟩, by simp [LinearEquiv.mul_apply]⟩
+    exact ⟨s (g⁻¹ x) - g⁻¹ x, mem_movedSpace_iff.mpr ⟨_, rfl⟩, by simp [mul_apply_eq_comp]⟩
   · rintro ⟨v, hv, rfl⟩
     obtain ⟨y, rfl⟩ := mem_movedSpace_iff.mp hv
-    exact ⟨g y, by simp [LinearEquiv.mul_apply]⟩
+    exact ⟨g y, by simp [mul_apply_eq_comp]⟩
 
 theorem polar_eq_zero_of_mem_iSup_of_pairwise {ι κ : Type*} {A : ι → Submodule K V}
     {B : κ → Submodule K V} (h : ∀ i j, ∀ x ∈ A i, ∀ y ∈ B j, polar Qf x y = 0) {x y : V}
@@ -68,10 +68,10 @@ variable {K : Type} [Field K] {N : Type*} [AddCommGroup N] [Module K N]
   carrier := {g | ∀ w ∈ S, ρ g w = w}
   one_mem' := fun w _ => by simp
   mul_mem' := fun {g h} hg hh w hw => by
-    rw [map_mul, LinearEquiv.mul_apply, hh w hw, hg w hw]
+    rw [map_mul, mul_apply_eq_comp, hh w hw, hg w hw]
   inv_mem' := fun {g} hg w hw => by
     calc ρ g⁻¹ w = ρ g⁻¹ (ρ g w) := by rw [hg w hw]
-      _ = w := by rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl
+      _ = w := by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl
 
 theorem mem_rhoFixSubgroup {S : Submodule K V} {g : Gsp BN} :
     g ∈ rhoFixSubgroup ρ S ↔ ∀ w ∈ S, ρ g w = w := Iff.rfl

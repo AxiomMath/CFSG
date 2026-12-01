@@ -97,7 +97,9 @@ theorem pCoreOf_eq_of_hom {M : Type} [Group M] [Finite M] {Y N : Subgroup M} (hN
       have h := Subgroup.card_mul_index ψ.range
       rw [hrange, h120] at h
       omega
-    have : IsSimpleGroup ↥ψ.range := MulEquiv.isSimpleGroup (MulEquiv.subgroupCongr hrangeEq)
+    have : IsSimpleGroup ↥ψ.range :=
+      (MulEquiv.subgroupCongr hrangeEq).isSimpleGroup_congr.mpr
+        (alternatingGroup.isSimpleGroup (by simp))
     have hPn : ((CFSG.pCore 2 ↥Y).map ψ.rangeRestrict).Normal :=
       Subgroup.Normal.map CFSG.pCore_normal ψ.rangeRestrict (MonoidHom.rangeRestrict_surjective ψ)
     have hPp : IsPGroup 2 ↥((CFSG.pCore 2 ↥Y).map ψ.rangeRestrict) :=
@@ -153,7 +155,7 @@ theorem twoFourData_of_data {M : Type} [Group M] [Finite M] {X Y N : Subgroup M}
       have h := Subgroup.card_ker_mul_card_range χ
       rw [MonoidHom.range_eq_top.mpr hχ, Subgroup.card_top, hE2, hX] at h
       omega
-    have hcomm : _root_.commutator ↥X ≤ χ.ker := Abelianization.commutator_subset_ker χ
+    have hcomm : _root_.commutator ↥X ≤ χ.ker := Group.Abelianization.commutator_le_ker χ
     have hle : Nat.card ↥(derivedOf X) ≤ Nat.card ↥Y := by
       rw [derivedOf, Subgroup.card_map_of_injective X.subtype_injective, hY, ← hker]
       exact Subgroup.card_le_of_le hcomm

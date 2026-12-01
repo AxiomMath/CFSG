@@ -165,7 +165,7 @@ theorem orderOf_dB :
     apply bMat_injective
     rw [map_pow, bMat_dB, map_one]
     exact hd48
-  refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) hdd fun p hp hpd => ?_
+  refine orderOf_eq_of_pow_and_pow_div_prime hdd fun p hp hpd => ?_
   have hp' : p = 2 ∨ p = 3 := by
     have h48 : (48 : ℕ) = 2 ^ 4 * 3 := by norm_num
     rw [h48] at hpd

@@ -32,8 +32,12 @@ theorem not_dvd_sq_SU2 {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) :
     have : 9 ≤ q ^ 2 := by nlinarith
     omega
   have h0 : q * (q ^ 2 - 1) ≠ 0 := Nat.mul_ne_zero (by omega) h2
-  have := le_v2_of_dvd (Nat.mul_ne_zero h0 h0) hd dvd_rfl
-  rw [padicValNat.mul h0 h0, v2_SL2 hq hq3] at this
+  have hv : multiplicity 2 (q * (q ^ 2 - 1)) = multiplicity 2 (q ^ 2 - 1) := by
+    simpa only [Nat.padicValNat_def] using v2_SL2 hq hq3
+  have hle : 2 * multiplicity 2 (q ^ 2 - 1) + 1 ≤
+      multiplicity 2 (q * (q ^ 2 - 1) * (q * (q ^ 2 - 1))) := by
+    simpa only [Nat.padicValNat_def] using le_v2_of_dvd (Nat.mul_ne_zero h0 h0) hd dvd_rfl
+  rw [Nat.multiplicity_mul (p := 2) h0 h0, hv] at hle
   omega
 
 theorem not_dvd_SU3 {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) :
@@ -45,13 +49,28 @@ theorem not_dvd_SU3 {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) :
     omega
   have h3 : q ^ 3 + 1 ≠ 0 := by positivity
   have hq0 : q ^ 3 ≠ 0 := pow_ne_zero 3 (by omega)
-  have := le_v2_of_dvd (Nat.mul_ne_zero hq0 (Nat.mul_ne_zero h2 h3)) hd dvd_rfl
-  rw [padicValNat.mul hq0 (Nat.mul_ne_zero h2 h3), padicValNat.pow, v2_odd hq, mul_zero,
-    zero_add, padicValNat.mul h2 h3, v2_cube_add_one hq] at this
-  have hsplit := v2_sq_sub_one_split hq3
-  have h1 : 1 ≤ padicValNat 2 (q - 1) := by
+  have hvq : multiplicity 2 q = 0 := by
+    simpa only [Nat.padicValNat_def] using v2_odd hq
+  have hv1 : multiplicity 2 (q ^ 3) = 0 := by
+    rw [Nat.multiplicity_pow (p := 2), hvq, mul_zero]
+  have hv3 : multiplicity 2 (q ^ 3 + 1) = multiplicity 2 (q + 1) := by
+    simpa only [Nat.padicValNat_def] using v2_cube_add_one hq
+  have hv : multiplicity 2 (q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1))) =
+      multiplicity 2 (q ^ 2 - 1) + multiplicity 2 (q + 1) := by
+    rw [Nat.multiplicity_mul (p := 2) hq0 (Nat.mul_ne_zero h2 h3),
+      Nat.multiplicity_mul (p := 2) h2 h3, hv1, hv3, zero_add]
+  have hle : 2 * multiplicity 2 (q ^ 2 - 1) ≤
+      multiplicity 2 (q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1))) := by
+    simpa only [Nat.padicValNat_def] using
+      le_v2_of_dvd (Nat.mul_ne_zero hq0 (Nat.mul_ne_zero h2 h3)) hd dvd_rfl
+  rw [hv] at hle
+  have hsplit : multiplicity 2 (q ^ 2 - 1) =
+      multiplicity 2 (q - 1) + multiplicity 2 (q + 1) := by
+    simpa only [Nat.padicValNat_def] using v2_sq_sub_one_split hq3
+  have h1 : 1 ≤ multiplicity 2 (q - 1) := by
     obtain ⟨k, rfl⟩ := hq
-    exact one_le_padicValNat_of_dvd (by omega) ⟨k, by omega⟩
+    exact one_le_multiplicity_of_dvd (by omega) ⟨k, by omega⟩
+  rw [hsplit] at hle
   omega
 
 theorem not_dvd_SL2_sq {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) :
@@ -64,10 +83,20 @@ theorem not_dvd_SL2_sq {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) :
         _ ≤ q ^ 4 := Nat.pow_le_pow_left hq3 4
     omega
   have hq0 : q ^ 2 ≠ 0 := pow_ne_zero 2 (by omega)
-  have := le_v2_of_dvd (Nat.mul_ne_zero hq0 h4) hd dvd_rfl
-  rw [padicValNat.mul hq0 h4, padicValNat.pow, v2_odd hq, mul_zero, zero_add,
-    v2_four hq hq3] at this
-  have := three_le_v2 hq hq3
+  have hvq : multiplicity 2 q = 0 := by
+    simpa only [Nat.padicValNat_def] using v2_odd hq
+  have hv2 : multiplicity 2 (q ^ 2) = 0 := by
+    rw [Nat.multiplicity_pow (p := 2), hvq, mul_zero]
+  have hv4 : multiplicity 2 (q ^ 4 - 1) = multiplicity 2 (q ^ 2 - 1) + 1 := by
+    simpa only [Nat.padicValNat_def] using v2_four hq hq3
+  have hv : multiplicity 2 (q ^ 2 * (q ^ 4 - 1)) = multiplicity 2 (q ^ 2 - 1) + 1 := by
+    rw [Nat.multiplicity_mul (p := 2) hq0 h4, hv2, hv4, zero_add]
+  have hle : 2 * multiplicity 2 (q ^ 2 - 1) ≤
+      multiplicity 2 (q ^ 2 * (q ^ 4 - 1)) := by
+    simpa only [Nat.padicValNat_def] using le_v2_of_dvd (Nat.mul_ne_zero hq0 h4) hd dvd_rfl
+  rw [hv] at hle
+  have hm : 3 ≤ multiplicity 2 (q ^ 2 - 1) := by
+    simpa only [Nat.padicValNat_def] using three_le_v2 hq hq3
   omega
 
 section Card

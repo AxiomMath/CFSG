@@ -115,7 +115,7 @@ private theorem k335v3_lte_sub {q i : ℕ} (hq : 2 ≤ q) (h3 : ¬ 3 ∣ q)
     (q ^ i - 1).factorization 3 = (q - 1).factorization 3 + i.factorization 3 := by
   rw [Nat.factorization_def _ Nat.prime_three, Nat.factorization_def _ Nat.prime_three,
     Nat.factorization_def _ Nat.prime_three]
-  have h := padicValNat.pow_sub_pow (p := 3) (x := q) (y := 1)
+  have h := Nat.multiplicity_pow_sub_pow (p := 3) (x := q) (y := 1)
     (show Odd 3 from ⟨1, by norm_num⟩) (by omega : 1 < q) (by simpa using hdiv) h3 hi
   simpa using h
 
@@ -124,7 +124,7 @@ private theorem k335v3_lte_add {q i : ℕ} (h3 : ¬ 3 ∣ q)
     (q ^ i + 1).factorization 3 = (q + 1).factorization 3 + i.factorization 3 := by
   rw [Nat.factorization_def _ Nat.prime_three, Nat.factorization_def _ Nat.prime_three,
     Nat.factorization_def _ Nat.prime_three]
-  have h := padicValNat.pow_add_pow (p := 3) (x := q) (y := 1)
+  have h := Nat.multiplicity_pow_add_pow (p := 3) (x := q) (y := 1)
     (show Odd 3 from ⟨1, by norm_num⟩) (by simpa using hdiv) h3 hi
   simpa using h
 
@@ -134,7 +134,7 @@ private theorem k335v3_lte_sub_sq {q j : ℕ} (hq : 2 ≤ q) (h3 : ¬ 3 ∣ q)
   rw [Nat.factorization_def _ Nat.prime_three, Nat.factorization_def _ Nat.prime_three,
     Nat.factorization_def _ Nat.prime_three]
   have h3q2 : ¬ 3 ∣ q ^ 2 := fun hd => h3 (Nat.prime_three.dvd_of_dvd_pow hd)
-  have h := padicValNat.pow_sub_pow (p := 3) (x := q ^ 2) (y := 1)
+  have h := Nat.multiplicity_pow_sub_pow (p := 3) (x := q ^ 2) (y := 1)
     (show Odd 3 from ⟨1, by norm_num⟩) (by nlinarith : 1 < q ^ 2) (by simpa using hdiv) h3q2 hj
   simpa using h
 

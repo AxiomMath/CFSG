@@ -178,7 +178,7 @@ theorem sec7Asub_inv {m : G} (hm : m ∈ H0 M Z) (hmL : conjSubgroup m (LB M Q B
     have h4 := LinearMap.congr_fun h1 a
     have h5 := LinearMap.congr_fun h2 a
     rw [h3] at h4
-    rw [Module.End.mul_apply] at h4 h5
+    rw [mul_apply_eq_comp] at h4 h5
     rw [← h4, h5]
   have e : sec7Op hc hS (hc.LB_le_H0 hl) (sec7Op hc hS hm a) - sec7Op hc hS hm a =
       sec7Op hc hS hm (sec7Op hc hS (hc.LB_le_H0 hl') a - a) := by

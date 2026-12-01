@@ -125,9 +125,9 @@ theorem le_commutator_of_threeCycle {G : Type*} [Group G] {H R : Subgroup G} {t 
     (hact : ∃ r ∈ R, x * r * x⁻¹ * r⁻¹ ≠ 1 ∧ x * r * x⁻¹ * r⁻¹ ≠ t) :
     R ≤ ⁅H, H⁆ := by
   classical
-  let ab : ↥H →* Abelianization ↥H := Abelianization.of
+  let ab : ↥H →* Group.Abelianization ↥H := Group.Abelianization.of
   let incl : ↥R →* ↥H := Subgroup.inclusion hRH
-  let ψ : QuaternionGroup 2 →* Abelianization ↥H := (ab.comp incl).comp e.symm.toMonoidHom
+  let ψ : QuaternionGroup 2 →* Group.Abelianization ↥H := (ab.comp incl).comp e.symm.toMonoidHom
   let σ : QuaternionGroup 2 → QuaternionGroup 2 :=
     fun q => e ⟨x * ((e.symm q : ↥R) : G) * x⁻¹, hxR _ (e.symm q).2⟩
   have hσ : ∀ q, ((e.symm (σ q) : ↥R) : G) = x * ((e.symm q : ↥R) : G) * x⁻¹ := by
@@ -188,7 +188,7 @@ theorem le_commutator_of_threeCycle {G : Type*} [Group G] {H R : Subgroup G} {t 
     rw [← this]
     exact hk1
   have hker : (⟨k, hRH hk⟩ : ↥H) ∈ commutator ↥H := by
-    rw [← Abelianization.ker_of]
+    rw [← Group.Abelianization.ker_of]
     exact hk2
   rw [← Subgroup.map_subtype_commutator H]
   exact ⟨_, hker, rfl⟩

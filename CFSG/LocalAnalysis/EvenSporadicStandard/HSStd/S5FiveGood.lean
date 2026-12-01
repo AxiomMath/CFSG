@@ -39,8 +39,11 @@ variable {x : K}
 theorem quot_mem_centralizer (c : ↥(centralizer ({x} : Set K))) :
     QuotientGroup.mk' (CFSG.oddCore K) c.1 ∈
       centralizer ({QuotientGroup.mk' (CFSG.oddCore K) x} : Set (K ⧸ CFSG.oddCore K)) := by
-  rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-  exact congrArg _ (mem_centralizer_singleton_iff.1 c.2)
+  rw [mem_centralizer_singleton_iff]
+  have h : (c : K) * x = x * (c : K) := mem_centralizer_singleton_iff.1 c.2
+  show (QuotientGroup.mk' (CFSG.oddCore K)) c.1 * (QuotientGroup.mk' (CFSG.oddCore K)) x =
+      (QuotientGroup.mk' (CFSG.oddCore K)) x * (QuotientGroup.mk' (CFSG.oddCore K)) c.1
+  rw [← map_mul, h, map_mul]
 
 @[expose] noncomputable def quotHom (x : K) :
     ↥(centralizer ({x} : Set K)) →*

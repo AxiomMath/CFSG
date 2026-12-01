@@ -16,7 +16,7 @@ theorem rawModel_valid (k : ℕ) : ∀ e ∈ Model.rawModel k, KeyValid e.1 := b
   unfold Model.rawModel at he
   split_ifs at he with h0 h22 h66 h1 h1090 h2322 <;>
     simp only [List.mem_cons, List.not_mem_nil, or_false] at he <;>
-    (try rcases he with rfl | rfl) <;>
+    (rcases he with rfl | rfl) <;>
     simp only [KeyValid, Model.Key.A, Model.Key.X, Model.Key.W, Model.minusKey, Model.plusKey,
       Model.oddKey, Model.octKey] <;> intro h <;> omega
 

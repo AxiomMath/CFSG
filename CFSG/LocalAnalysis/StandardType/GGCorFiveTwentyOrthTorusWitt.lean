@@ -341,7 +341,7 @@ theorem exists_sgn_mem_orthDerived [Finite K] (hQ : (polarBilin Q).Nondegenerate
     have hfu := coordTorus_fixSub Φ hcp hfix ha f hu
     have h1 := TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup (hiso f) u v
     rw [hfu] at h1
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, TauCeti.QuadraticMap.reflection_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, TauCeti.QuadraticMap.reflection_apply,
       TauCeti.QuadraticMap.reflection_apply, map_sub, map_smul, hfu, h1]
   by_cases he : Even (finrank K (CFSG.RankThree.OrthogonalInvolutions.commSpace σ))
   · exact ⟨σ, CFSG.RankThree.PartOne.FieldFix.omegaGroup_le_orthDerived hQ hT

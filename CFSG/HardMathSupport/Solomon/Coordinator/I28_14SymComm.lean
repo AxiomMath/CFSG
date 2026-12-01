@@ -24,7 +24,7 @@ theorem i28_14_symModel_fix_center (hm : 3 ≤ m) {i j : Fin m} (hij : i ≠ j)
   have hne : a ≠ 0 := i28_14_symModel_center_ne M hm hij
   have e := congrArg (fun g : LinearMap.GeneralLinearGroup (ZMod 2) H =>
     (g : H →ₗ[ZMod 2] H) x) hc
-  simp only [heq, Units.val_mul, Module.End.mul_apply, tv_apply, map_add, hx,
+  simp only [heq, Units.val_mul, mul_apply_eq_comp, tv_apply, map_add, hx,
     one_smul] at e
   have e' : (c : H →ₗ[ZMod 2] H) a = φ ((c : H →ₗ[ZMod 2] H) x) • a := by
     have := add_left_cancel (a := (c : H →ₗ[ZMod 2] H) x) e
@@ -34,7 +34,7 @@ theorem i28_14_symModel_fix_center (hm : 3 ≤ m) {i j : Fin m} (hij : i ≠ j)
     apply hne
     have := congrArg (fun v => ((c⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) H) :
       H →ₗ[ZMod 2] H) v) h0
-    simpa [← Module.End.mul_apply, ← Units.val_mul] using this
+    simpa [← mul_apply_eq_comp, ← Units.val_mul] using this
   rcases zmod2_eq_zero_or_one (φ ((c : H →ₗ[ZMod 2] H) x)) with h0 | h1
   · exact absurd (by rw [e', h0, zero_smul]) hca
   · rw [e', h1, one_smul]

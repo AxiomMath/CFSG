@@ -426,7 +426,7 @@ theorem ggTBJTypeB_sideDatum_signedSupported {G : Type} [Group G] [Finite G] {p 
   have hτi : ∀ i, τ (first i) = second i := by
     intro i
     have hh := congrArg (fun e : Fin k ↪ Fin m => e i) hτ
-    simpa only [Function.Embedding.smul_apply, Equiv.Perm.smul_def, second,
+    simpa only [smul_apply, Equiv.Perm.smul_def, second,
       Function.Embedding.trans_apply, Equiv.coe_toEmbedding,
       Function.Embedding.coe_subtype] using hh
   have himage : S.image τ = Tl := by

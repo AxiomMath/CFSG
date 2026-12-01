@@ -14,7 +14,7 @@ open CFSG.Open Subgroup
 theorem not_isPerfect_perm_three : ¬ Group.IsPerfect (Equiv.Perm (Fin 3)) := by
   intro h
   have : Group.IsPerfect ℤˣ := Group.IsPerfect.ofSurjective (Equiv.Perm.sign_surjective (Fin 3))
-  have : Subsingleton ℤˣ := inferInstance
+  have : Subsingleton ℤˣ := Group.IsPerfect.subsingleton_of_isMulCommutative
   exact absurd (Subsingleton.elim (1 : ℤˣ) (-1)) (by decide)
 
 theorem false_of_subnormal_symThree_of_isQuasisimple {R : Type} [Group R]

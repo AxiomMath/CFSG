@@ -366,7 +366,7 @@ theorem psl_nonsplit_false {l : K} (hl : ¬ IsSquare l) {m' : ℕ} (hm : 2 ≤ m
       centralizer ({QuotientGroup.mk' (scalars (m' * 2) K) A} : Set _) := by
     rintro _ ⟨g, hg, rfl⟩
     obtain ⟨W, rfl⟩ := hg
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     change blockRep l m' W * (A : Matrix (Fin (m' * 2)) (Fin (m' * 2)) K) =
@@ -431,7 +431,7 @@ theorem psl_propC_false (hK : ringChar K ≠ 2) (hn : 3 ≤ n) {x : projectiveSL
       rw [Units.val_mul] at this
       rw [this]
       ext i j
-      simp [GeneralLinearGroup.scalar, Matrix.smul_apply, one_apply, diagonal_apply]
+      simp [GeneralLinearGroup.scalar, Matrix.smul_apply, Matrix.one_apply, diagonal_apply]
     obtain ⟨H, hH⟩ := exists_quad_normal_form hsq hAm
     have hC' := hC.map (conjAut (m' * 2) K H)
     rw [conjAut_proj] at hC'

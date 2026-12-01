@@ -20,7 +20,7 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] (Q : QuadraticFor
   mul_mem' := by
     rintro g h ⟨c, hc⟩ ⟨d, hd⟩
     exact ⟨c * d, fun v => by
-      rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hd, map_smul, hc, smul_smul, mul_comm]⟩
+      rw [Subgroup.coe_mul, mul_apply_eq_comp, hd, map_smul, hc, smul_smul, mul_comm]⟩
   one_mem' := ⟨1, fun v => by simp⟩
   inv_mem' := by
     rintro g ⟨c, hc⟩

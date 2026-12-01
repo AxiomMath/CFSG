@@ -2,7 +2,7 @@ module
 
 public import CFSG.LinearAlgebra.FixedPointFreeOrderThreeField
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSemilinearCoordinates
-public import TauCeti.GroupTheory.Sylow
+public import TauCeti.GroupTheory.Sylow.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
 
 public section

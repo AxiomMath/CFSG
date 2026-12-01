@@ -22,12 +22,12 @@ variable {F : Type} [Field F]
 private theorem spUFix_spEnd_injective (g : StatedSp 2 F) : Function.Injective (spEnd g) := by
   intro x y h
   have h1 := congrArg (spEnd g⁻¹) h
-  rwa [← Module.End.mul_apply, ← Module.End.mul_apply, ← spEnd_mul, inv_mul_cancel, spEnd_one,
-    Module.End.one_apply, Module.End.one_apply] at h1
+  rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one,
+    one_apply_eq_self, one_apply_eq_self] at h1
 
 private theorem spUFix_spEnd_inv_apply (g : StatedSp 2 F) (y : Fin 2 ⊕ Fin 2 → F) :
     spEnd g⁻¹ (spEnd g y) = y := by
-  rw [← Module.End.mul_apply, ← spEnd_mul, inv_mul_cancel, spEnd_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one, one_apply_eq_self]
 
 private theorem spUFix_smul_single (c : F) (i j : Fin 2 ⊕ Fin 2) :
     c • Matrix.single i j (1 : F) = Matrix.single i j c := by
@@ -66,11 +66,11 @@ private theorem spUFix_tauSp_sub_one (c : F) [CharP F 2] :
     (spEnd (tauSp (spTransvection (Pi.single (Sum.inl (0 : Fin 2)) 1) c)) - 1)
         (Pi.single (Sum.inr (0 : Fin 2)) 1) = c • Pi.single (Sum.inl (1 : Fin 2)) 1 := by
   constructor
-  · rw [LinearMap.sub_apply, Module.End.one_apply, spEnd_apply, ← mat_apply,
+  · rw [LinearMap.sub_apply, one_apply_eq_self, spEnd_apply, ← mat_apply,
       spUFix_mat_tauSp_spTransvection_inl_zero]
     simp only [Matrix.add_mulVec, Matrix.one_mulVec, Matrix.single_mulVec_eq]
     simp
-  · rw [LinearMap.sub_apply, Module.End.one_apply, spEnd_apply, ← mat_apply,
+  · rw [LinearMap.sub_apply, one_apply_eq_self, spEnd_apply, ← mat_apply,
       spUFix_mat_tauSp_spTransvection_inl_zero]
     simp only [Matrix.add_mulVec, Matrix.one_mulVec, Matrix.single_mulVec_eq]
     simp
@@ -79,7 +79,7 @@ private theorem spUFix_spEnd_conj_sub_one_apply (H G0 : StatedSp 2 F) (y : Fin 2
     (spEnd (H * G0 * H⁻¹) - 1) (spEnd H y) = spEnd H ((spEnd G0 - 1) y) := by
   have hmul : spEnd (H * G0 * H⁻¹) = spEnd H * spEnd G0 * spEnd H⁻¹ := by
     rw [spEnd_mul, spEnd_mul]
-  simp only [hmul, LinearMap.sub_apply, Module.End.one_apply, Module.End.mul_apply,
+  simp only [hmul, LinearMap.sub_apply, one_apply_eq_self, mul_apply_eq_comp,
     spUFix_spEnd_inv_apply H y, map_sub]
 
 private theorem spUFix_conj_tauSp_ne [CharP F 2] (H : StatedSp 2 F) {c : F} (hc : c ≠ 0)
@@ -105,12 +105,12 @@ private theorem spUFix_conj_tauSp_ne [CharP F 2] (H : StatedSp 2 F) {c : F} (hc 
   have hu1b : (spEnd (H * tauSp (spTransvection (Pi.single (Sum.inl (0 : Fin 2)) 1) c) * H⁻¹)
         - 1) (spEnd H (Pi.single (Sum.inr (1 : Fin 2)) 1)) =
       (s * spForm 2 F (spEnd H (Pi.single (Sum.inr (1 : Fin 2)) 1)) b) • b := by
-    rw [hEq, LinearMap.sub_apply, Module.End.one_apply, spEnd_spTransvection]
+    rw [hEq, LinearMap.sub_apply, one_apply_eq_self, spEnd_spTransvection]
     simp
   have hu0b : (spEnd (H * tauSp (spTransvection (Pi.single (Sum.inl (0 : Fin 2)) 1) c) * H⁻¹)
         - 1) (spEnd H (Pi.single (Sum.inr (0 : Fin 2)) 1)) =
       (s * spForm 2 F (spEnd H (Pi.single (Sum.inr (0 : Fin 2)) 1)) b) • b := by
-    rw [hEq, LinearMap.sub_apply, Module.End.one_apply, spEnd_spTransvection]
+    rw [hEq, LinearMap.sub_apply, one_apply_eq_self, spEnd_spTransvection]
     simp
   have hLI0 : LinearIndependent F
       (![Pi.single (Sum.inl (0 : Fin 2)) 1, Pi.single (Sum.inl (1 : Fin 2)) 1] :

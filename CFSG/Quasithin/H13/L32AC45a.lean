@@ -81,7 +81,7 @@ theorem isAlt5_of_s5s3 {H K : Subgroup G} (hK : K ∈ cComp H)
   obtain ⟨e⟩ := CFSG.Quasithin.modO2_mulEquiv hK
   have hKbA : (modO2Image H K).map φb.toMonoidHom = A := by
     rw [modO2Image, Subgroup.map_map, hA]
-    try rfl
+    rfl
   let eA : cStar K ≃* ↥A :=
     ((cStarEquiv K).trans e).trans
       ((φb.subgroupMap (modO2Image H K)).trans (MulEquiv.subgroupCongr hKbA))

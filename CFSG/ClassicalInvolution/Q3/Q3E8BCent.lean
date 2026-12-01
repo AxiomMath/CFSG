@@ -23,8 +23,9 @@ theorem le_centralizer_iff_map3 {K X : Type*} [Group K] [Group X] (φ : K →* X
       R.map φ ≤ Subgroup.centralizer ({φ k} : Set X) := by
   constructor
   · rintro h _ ⟨b, hb, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp (h hb)]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show φ b * φ k = φ k * φ b
+    rw [← map_mul, ← map_mul, (Subgroup.mem_centralizer_singleton_iff.mp (h hb)).eq]
   · intro h r hr
     have hc : ∀ a ∈ Subgroup.zpowers k, ∀ l ∈ R, φ a * φ l = φ l * φ a := by
       intro a ha l hl
@@ -45,7 +46,9 @@ theorem le_centralizer_iff_locImg3 {G : Type} [Group G] [Finite G] {Ω : Set (Su
       locImg Ω x L ≤ Subgroup.centralizer ({locMk Ω x y} : Set (locQuot Ω x)) := by
   constructor
   · rintro h _ ⟨b, hb, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show locMk Ω x b * locMk Ω x y = locMk Ω x y * locMk Ω x b
+    rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp (h hb))
   · intro h l hl

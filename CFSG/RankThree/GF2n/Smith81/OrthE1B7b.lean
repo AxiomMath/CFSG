@@ -128,12 +128,12 @@ theorem b7b_of (hB1 : B1Statement) (hB6 : B6Statement) (hT : TripleStatement)
   have : ((LB M Q B).subgroupOf S₁).Normal := Subgroup.normal_of_index_eq_two hidx2
   have hnLB : ∀ l ∈ LB M Q B, s * l * s⁻¹ ∈ LB M Q B := by
     intro l hl
-    have := Subgroup.Normal.conj_mem (inferInstance : ((LB M Q B).subgroupOf S₁).Normal)
+    have := Subgroup.Normal.conj_mem (H := (LB M Q B).subgroupOf S₁)
       ⟨l, hLS hl⟩ (Subgroup.mem_subgroupOf.mpr hl) ⟨s, hsS⟩
     exact Subgroup.mem_subgroupOf.mp this
   have hnLB' : ∀ l ∈ LB M Q B, s⁻¹ * l * s ∈ LB M Q B := by
     intro l hl
-    have := Subgroup.Normal.conj_mem (inferInstance : ((LB M Q B).subgroupOf S₁).Normal)
+    have := Subgroup.Normal.conj_mem (H := (LB M Q B).subgroupOf S₁)
       ⟨l, hLS hl⟩ (Subgroup.mem_subgroupOf.mpr hl) (⟨s, hsS⟩ : ↥S₁)⁻¹
     simpa using Subgroup.mem_subgroupOf.mp this
   have hs2 : s * s ∈ LB M Q B := by

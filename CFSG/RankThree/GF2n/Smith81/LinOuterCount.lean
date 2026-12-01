@@ -76,7 +76,7 @@ theorem factorization_card_of_lieModel_psl {Y : Type} [Group Y] {n f : ℕ} (hn 
     have h := (CFSG.Timmesfeld.card_statedClassicalModel_two
       (hL.statedClassicalModel_of_ne_zero (by omega))).1 rfl
     rwa [show n + 2 - 1 = n + 1 by omega] at h
-  rw [hY, Nat.factorization_def _ Nat.prime_two,
+  rw [hY, Nat.factorization_def _ Nat.prime_two, ← Nat.padicValNat_def,
     CFSG.ClassicalInvolution.RouteD.TWR.padicValNat_ordA (p := 2) (q := 2 ^ f) (f := f)
       (n := n + 1) rfl hf (by omega)]
 

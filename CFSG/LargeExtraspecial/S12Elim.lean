@@ -21,13 +21,13 @@ variable {G : Type u} [Group G] [Finite G] (S : Setting G)
   carrier := {m | (m : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v}
   mul_mem' {x y} hx hy := by
     change ((x * y : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hy, hx]
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, hy, hx]
   one_mem' := rfl
   inv_mem' {x} hx := by
     change ((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v
     have e : (x : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v := hx
     conv_lhs => rw [← e]
-    rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, inv_mul_cancel]
+    rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, inv_mul_cancel]
     rfl
 
 @[expose] def S12FuseCert (g : G) (t : S.O) : Prop :=
@@ -50,7 +50,7 @@ variable {S}
 theorem s12_apply_eq_iff {x y : S.O} {v : S.Qt} :
     (x : S.Qt ≃ₗ[ZMod 2] S.Qt) v = (y : S.Qt ≃ₗ[ZMod 2] S.Qt) v ↔
       ((x⁻¹ * y : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v := by
-  rw [Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply]
+  rw [Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp]
   constructor
   · intro h
     rw [← h]

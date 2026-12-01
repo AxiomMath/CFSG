@@ -2,7 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoForkTransport
 public import CFSG.LocalAnalysis.StandardType.GGWAutModelNorm
-public import TauCeti.LinearAlgebra.RootSystem.DiagramPermutations
+public import TauCeti.LinearAlgebra.RootSystem.DiagramPermutations.Basic
 
 public section
 
@@ -19,7 +19,7 @@ private theorem lr7l2_neg_mem_normalizer {U : Type} [AddCommGroup U] [Module (ZM
       LinearEquiv.neg (ZMod 3) * g = g * LinearEquiv.neg (ZMod 3) := by
     intro g
     refine LinearEquiv.ext fun x => ?_
-    simp only [LinearEquiv.mul_apply, LinearEquiv.neg_apply, map_neg]
+    simp only [mul_apply_eq_comp, LinearEquiv.neg_apply, map_neg]
   rw [Subgroup.mem_normalizer_iff]
   intro n
   constructor
@@ -43,7 +43,7 @@ theorem ggQ2WeylFork_D {n : ℕ} (hn : 5 ≤ n) :
   ·
     have hTw : T = s * w := by
       refine LinearEquiv.ext fun v => ?_
-      rw [hwT v, LinearEquiv.mul_apply]
+      rw [hwT v, mul_apply_eq_comp]
     have hsN : s ∈ Subgroup.normalizer (ggQ2WeylOf h α : Set (U ≃ₗ[ZMod 3] U)) := by
       have hs_eq : s = T * w⁻¹ := by rw [hTw]; group
       rw [hs_eq]
@@ -54,10 +54,10 @@ theorem ggQ2WeylFork_D {n : ℕ} (hn : 5 ≤ n) :
     have hmain : ∀ i, s (w (h i)) =
         (s * w * s⁻¹) (h (Equiv.swap (⟨n - 2, by omega⟩ : Fin n) ⟨n - 1, by omega⟩ i)) :=
       fun i => by
-        calc s (w (h i)) = (s * w) (h i) := by rw [LinearEquiv.mul_apply]
+        calc s (w (h i)) = (s * w) (h i) := by rw [mul_apply_eq_comp]
           _ = ((s * w * s⁻¹) * s) (h i) :=
                 congrArg (fun e : U ≃ₗ[ZMod 3] U => e (h i)) hconj
-          _ = (s * w * s⁻¹) (s (h i)) := by rw [LinearEquiv.mul_apply]
+          _ = (s * w * s⁻¹) (s (h i)) := by rw [mul_apply_eq_comp]
           _ = (s * w * s⁻¹)
                 (h (Equiv.swap (⟨n - 2, by omega⟩ : Fin n) ⟨n - 1, by omega⟩ i)) := by
                 rw [hsh i]
@@ -67,7 +67,7 @@ theorem ggQ2WeylFork_D {n : ℕ} (hn : 5 ≤ n) :
     have hTw : T = LinearEquiv.neg (ZMod 3) * (s * w) := by
       refine LinearEquiv.ext fun v => ?_
       rw [hwT v]
-      simp only [LinearEquiv.mul_apply, LinearEquiv.neg_apply]
+      simp only [mul_apply_eq_comp, LinearEquiv.neg_apply]
     have hneg : LinearEquiv.neg (ZMod 3) ∈
         Subgroup.normalizer (ggQ2WeylOf h α : Set (U ≃ₗ[ZMod 3] U)) :=
       lr7l2_neg_mem_normalizer _
@@ -82,10 +82,10 @@ theorem ggQ2WeylFork_D {n : ℕ} (hn : 5 ≤ n) :
     have hmain : ∀ i, s (w (h i)) =
         (s * w * s⁻¹) (h (Equiv.swap (⟨n - 2, by omega⟩ : Fin n) ⟨n - 1, by omega⟩ i)) :=
       fun i => by
-        calc s (w (h i)) = (s * w) (h i) := by rw [LinearEquiv.mul_apply]
+        calc s (w (h i)) = (s * w) (h i) := by rw [mul_apply_eq_comp]
           _ = ((s * w * s⁻¹) * s) (h i) :=
                 congrArg (fun e : U ≃ₗ[ZMod 3] U => e (h i)) hconj
-          _ = (s * w * s⁻¹) (s (h i)) := by rw [LinearEquiv.mul_apply]
+          _ = (s * w * s⁻¹) (s (h i)) := by rw [mul_apply_eq_comp]
           _ = (s * w * s⁻¹)
                 (h (Equiv.swap (⟨n - 2, by omega⟩ : Fin n) ⟨n - 1, by omega⟩ i)) := by
                 rw [hsh i]

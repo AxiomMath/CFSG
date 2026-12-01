@@ -21,32 +21,33 @@ namespace KuHyp
 variable [Finite G] {T M H P : Subgroup G} {z : G}
 
 theorem coordinates_C4C5
-    [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA] [KuLeaf LeafHInfCentralizerKuA]
-    [KuLeaf LeafEqKuAOfElemAbelian] [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW]
+    (hCard : KuLeaf LeafCardKuA) (hComm : KuLeaf LeafIsMulCommutativeKuA)
+    (hHC : KuLeaf LeafHInfCentralizerKuA) (hEq : KuLeaf LeafEqKuAOfElemAbelian)
+    (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA) (hV2W : KuLeaf LeafKuV2LeKuW)
     (h : KuHyp G T M H P z) :
     ∃ (ω : G → G → ZMod 2) (Φ : SpV → G), A6.CoordHyp (kuA P H) ω Φ ∧ Φ (spE 0) = z ∧
       (∀ v, Φ v ∈ kuW P H ↔ spForm (spE 0) v = 0) ∧
       (∀ v, Φ v ∈ kuV2 T M ↔ InV2m v) := by
-  have hcomm : IsMulCommutative (kuA P H) := h.isMulCommutative_kuA
+  have hcomm : IsMulCommutative (kuA P H) := h.isMulCommutative_kuA hComm
   let : CommGroup (kuA P H) := IsMulCommutative.instCommGroup
   have hsq : ∀ x : kuA P H, x * x = 1 := fun x => by
     apply Subtype.ext
-    have hx2 := h.isElemAbelian_kuA.2 (x : G) x.2
+    have hx2 := (h.isElemAbelian_kuA hCard hComm hEq hTC hV2W).2 (x : G) x.2
     rw [pow_two] at hx2
     exact hx2
   have hωA : A6.IsPolarForm (fun x y : kuA P H => kuPolar P H z (x : G) (y : G)) :=
-    { mul_left := fun x y w => h.kuPolar_mul_left x.2 y.2 w.2
-      mul_right := fun w x y => h.kuPolar_mul x.2 y.2 (w : G)
+    { mul_left := fun x y w => h.kuPolar_mul_left hCard hComm hHC hEq hTC hV2W x.2 y.2 w.2
+      mul_right := fun w x y => h.kuPolar_mul hCard x.2 y.2 (w : G)
       alt := fun x => h.kuPolar_self (x : G) }
   have hnd : ∀ x : kuA P H, (∀ w : kuA P H, kuPolar P H z (x : G) (w : G) = 0) → x = 1 := by
     intro x hx
     by_contra hx1
-    obtain ⟨y, hy, hne⟩ := h.exists_kuPolar_ne_zero_right x.2 (fun e => hx1 (Subtype.ext e))
+    obtain ⟨y, hy, hne⟩ := h.exists_kuPolar_ne_zero_right hCard hComm hHC hEq hTC hV2W x.2 (fun e => hx1 (Subtype.ext e))
     exact hne (hx ⟨y, hy⟩)
   obtain ⟨zA, hzA⟩ : ∃ zA : kuA P H, (zA : G) = z := ⟨⟨z, h.z_mem_kuA⟩, rfl⟩
   obtain ⟨z', hz'V, hz'1, hz'z, -⟩ := h.exists_z'
   obtain ⟨z'A, hz'A⟩ : ∃ z'A : kuA P H, (z'A : G) = z' :=
-    ⟨⟨z', h.kuW_le_kuA (h.kuV2_le_kuW hz'V)⟩, rfl⟩
+    ⟨⟨z', h.kuW_le_kuA (h.kuV2_le_kuW hV2W hz'V)⟩, rfl⟩
   have hzA1 : zA ≠ 1 := by
     intro e
     apply h.z_ne_one
@@ -67,13 +68,13 @@ theorem coordinates_C4C5
     exact e'
   have hzz' : kuPolar P H z (zA : G) (z'A : G) = 0 := by
     rw [hzA, hz'A]
-    exact (h.kuPolar_z_eq_zero_iff z').mpr (h.kuV2_le_kuW hz'V)
+    exact (h.kuPolar_z_eq_zero_iff z').mpr (h.kuV2_le_kuW hV2W hz'V)
   have hW : ∀ x : kuA P H, x ∈ {x : kuA P H | (x : G) ∈ kuW P H} ↔
       kuPolar P H z (zA : G) (x : G) = 0 := by
     intro x
     rw [hzA]
     exact (h.kuPolar_z_eq_zero_iff (x : G)).symm
-  have hzz_mul : z * z = 1 := h.z_mul_z
+  have hzz_mul : z * z = 1 := h.z_mul_z hCard hComm hEq hTC hV2W
   have hzz1 : z * z' ≠ 1 := by
     intro e
     apply hz'z
@@ -131,7 +132,7 @@ theorem coordinates_C4C5
       rcases A6.zmod2_cases a with rfl | rfl <;> rcases A6.zmod2_cases c with rfl | rfl <;>
         simp [A6.zp_zero, A6.zp_one, hzA, hz'A]
   obtain ⟨b, hb0, _hb3, hG, hbij, hWcl, hV2cl⟩ :=
-    A6.coordinates_of_polar hωA hsq hnd h.card_kuA hzA1 hz'A1 hzzA hzz'
+    A6.coordinates_of_polar hωA hsq hnd (h.card_kuA hCard) hzA1 hz'A1 hzzA hzz'
       {x : kuA P H | (x : G) ∈ kuW P H} {x : kuA P H | (x : G) ∈ kuV2 T M} hW hV
   have hmem : ∀ v : SpV, ((A6.coordMap b v : kuA P H) : G) ∈ kuA P H :=
     fun v => (A6.coordMap b v).2
@@ -151,9 +152,9 @@ theorem coordinates_C4C5
       kuPolar P H z (n * x * n⁻¹) (n * y * n⁻¹) = kuPolar P H z x y :=
     fun n hn x _ y _ => kuPolar_conj_conj hn x y
   have hcomm' : ∀ x ∈ kuA P H, ∀ y ∈ kuA P H, x * y = y * x :=
-    fun x hx y hy => h.kuA_comm hx hy
+    fun x hx y hy => h.kuA_comm hComm hx hy
   have hcent : Subgroup.centralizer (kuA P H : Set G) ≤ kuA P H :=
-    h.centralizer_kuA_eq.le
+    (h.centralizer_kuA_eq hComm hHC).le
   have he0 : ((A6.coordMap b (spE 0) : kuA P H) : G) = z := by
     rw [A6.coordMap_spE, hb0, hzA]
   exact ⟨kuPolar P H z, fun v => ((A6.coordMap b v : kuA P H) : G),
@@ -162,13 +163,14 @@ theorem coordinates_C4C5
 
 end KuHyp
 
-theorem leafExistsA6Model
-    [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA] [KuLeaf LeafHInfCentralizerKuA]
-    [KuLeaf LeafEqKuAOfElemAbelian] [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW]
-    : LeafExistsA6Model := by
+theorem leafExistsA6Model (hCard : KuLeaf LeafCardKuA) (hComm : KuLeaf LeafIsMulCommutativeKuA)
+    (hHC : KuLeaf LeafHInfCentralizerKuA) (hEq : KuLeaf LeafEqKuAOfElemAbelian)
+    (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA) (hV2W : KuLeaf LeafKuV2LeKuW) :
+    LeafExistsA6Model := by
   intro G _ _ T M H P z h
-  obtain ⟨ω, Φ, hΦ, he0, hpol, hv2⟩ := h.coordinates_C4C5
-  exact A6.nonempty_kuA6Model h.card_kuN h.card_kuA hΦ he0 hpol hv2
+  obtain ⟨ω, Φ, hΦ, he0, hpol, hv2⟩ := h.coordinates_C4C5 hCard hComm hHC hEq hTC hV2W
+  exact A6.nonempty_kuA6Model (h.card_kuN hCard hComm hHC hEq hTC hV2W)
+    (h.card_kuA hCard) hΦ he0 hpol hv2
 
 
 end CFSG.GH74.QTGen4.Ku

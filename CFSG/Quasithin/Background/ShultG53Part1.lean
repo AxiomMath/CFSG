@@ -14,9 +14,9 @@ variable {X : Type} [Group X] (V : Md X)
   toFun := V.ρ g
   invFun := V.ρ g⁻¹
   left_inv x := by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   right_inv x := by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
 
 theorem weightHom_apply' [Fintype V.carrier] (u : V.carrier → ZMod 2) :
     weightHom V u = ∑ w : V.carrier, u w :=
@@ -36,7 +36,7 @@ theorem permAct_onesFn (g : X) : permAct V g (onesFn V) = onesFn V := by
     constructor
     · intro h
       have := congrArg (V.ρ g) h
-      rwa [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply,
+      rwa [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self,
         map_zero] at this
     · intro h
       rw [h, map_zero]

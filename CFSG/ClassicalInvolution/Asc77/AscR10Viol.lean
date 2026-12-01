@@ -238,11 +238,12 @@ theorem Std20.r_aViol [IsSimpleGroup G] (d : Std20 p f K K' J S R R' W V z t)
       by_contra hne1
       have hK1Ω : conjSub (g : G) K ∈ CoreAssembly.conjClass K := ⟨g, rfl⟩
       have h4 := (d.hyp.omega4 _ hK1Ω J d.late_mem_J hne1).1
+      rw [Nat.padicValNat_def] at h4
       have hdvd : 2 ^ k ∣ Nat.card ↥(conjSub (g : G) K ⊓ J) := by
         have := Subgroup.card_dvd_of_le hUG
         rwa [Nat.card_zpowers, orderOf_pow_of_dvd (by norm_num) h2v, hv₀o, pow_succ,
           Nat.mul_div_cancel _ (by norm_num)] at this
-      have := (padicValNat_dvd_iff_le Nat.card_pos.ne').mp hdvd
+      have := (multiplicity_dvd_iff_le Nat.card_pos.ne').mp hdvd
       omega
     exact d.viol.no_conj (g : G) hg2 hK1
   exact ⟨hstar, hnotnbr, hu₁, hu₂, hnoconj⟩

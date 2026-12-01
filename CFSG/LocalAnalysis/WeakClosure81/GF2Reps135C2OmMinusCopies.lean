@@ -118,7 +118,7 @@ private theorem omMinusRange_apply {G : Type*} [Group G] {k V : Type*} [Field k]
     [AddCommGroup V] [Module k V] (ρ : Representation k G V) {t n x : G}
     (hx : Commute t x) (hn : Commute t n) (y : V) :
     (ρ t - 1) (ρ (x * n) y) = ρ x (ρ n (ρ t y - y)) := by
-  rw [LinearMap.sub_apply, Module.End.one_apply, omMinusRho_commute ρ (hx.mul_right hn) y]
+  rw [LinearMap.sub_apply, one_apply_eq_self, omMinusRho_commute ρ (hx.mul_right hn) y]
   simp only [map_sub, ← act_mul]
 
 theorem card_X_le_finrank_range_sub_one_of_commute {G : Type*} [Group G] [Finite G]

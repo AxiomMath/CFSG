@@ -201,7 +201,9 @@ theorem isSolvable_ggFix_of_subset_inn {R M : Type*} [Group R] [Group M] [Finite
     have hx : r * (x : R) * r⁻¹ = x := by
       have := x.2
       rwa [mem_ggFix, MulAut.conj_apply] at this
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show e (x : R) * e r = e r * e (x : R)
+    rw [← map_mul, ← map_mul]
     congr 1
     calc (x : R) * r = r * x * r⁻¹ * r := by rw [hx]
       _ = r * x := by group

@@ -63,7 +63,7 @@ abbrev Esub (u v : G) : Subgroup G :=
 omit [Finite G] in
 theorem mem_Esub {u v y : G} :
     y ∈ S.Esub u v ↔ y ∈ S.QG ∧ y * u = u * y ∧ y * v = v * y := by
-  simp only [Esub, mem_inf, mem_centralizer_singleton_iff, and_assoc]
+  simp only [Esub, mem_inf, mem_centralizer_singleton_iff, commute_iff_eq, and_assoc]
 
 theorem exists_mul_mem_Esub {u v : G} (hu : u ∈ S.QG) (hv : v ∈ S.QG) (huv : u * v ≠ v * u)
     {q : G} (hq : q ∈ S.QG) :

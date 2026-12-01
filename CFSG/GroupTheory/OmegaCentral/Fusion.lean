@@ -105,7 +105,7 @@ private theorem ocFusionAux_isPGroup_quotient (hp2 : p ≠ 2) (S : Sylow p K)
   refine ⟨(orderOf x).factorization p, ?_⟩
   have haord : orderOf (⟨a, haR⟩ : R) = p ^ (orderOf x).factorization p := by
     rw [Subgroup.orderOf_mk]
-    exact TauCeti.orderOf_pPart Fact.out (orderOf_pos x).ne'
+    exact TauCeti.orderOf_pPart p x
   have hk : (⟨a, haR⟩ : R) ^ p ^ (orderOf x).factorization p = 1 := by
     rw [← haord, pow_orderOf_eq_one]
   rw [hxquot, ← map_pow, hk, map_one]
@@ -239,7 +239,7 @@ theorem sylow_eq_closure_of_omega_central (hp2 : p ≠ 2) (S : Sylow p K)
   have hfocal : (S : Subgroup K) = closure {z : K | ∃ x : K, x ∈ (S : Subgroup K) ∧
       ∃ y : K, y ∈ (S : Subgroup K) ∧ IsConj x y ∧ z = x⁻¹ * y} := by
     have h := CFSG.sylow_inf_derivedSubgroup_eq_focalSubgroup p S
-    rw [CFSG.derivedSubgroup, derivedSeries_one, hperf, inf_top_eq] at h
+    rw [show CFSG.derivedSubgroup K = commutator K from Subgroup.derivedSeries_one K, hperf, inf_top_eq] at h
     exact h
   apply le_antisymm
   · conv_lhs => rw [hfocal]

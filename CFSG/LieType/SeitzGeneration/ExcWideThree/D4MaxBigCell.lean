@@ -167,9 +167,9 @@ private def stabSub {θ : Fin τ.rank → ℤ} (hθ : IsRoot τ θ) : Subgroup �
   mul_mem' := by
     rintro a b ⟨χ₁, a1, b1, c1⟩ ⟨χ₂, a2, b2, c2⟩
     refine ⟨χ₁ * χ₂, ?_, ?_, ?_⟩
-    · rw [map_mul, Module.End.mul_apply, a2, map_smul, a1, smul_smul, Units.val_mul, mul_comm]
+    · rw [map_mul, mul_apply_eq_comp, a2, map_smul, a1, smul_smul, Units.val_mul, mul_comm]
     · intro x
-      rw [map_mul, Module.End.mul_apply, b1, b2, mul_inv, Units.val_mul]
+      rw [map_mul, mul_apply_eq_comp, b1, b2, mul_inv, Units.val_mul]
       ring
     · intro c
       rw [show a * b * xPar (rootOperatorFamily τ) θ c * (a * b)⁻¹ =
@@ -185,7 +185,7 @@ private def stabSub {θ : Fin τ.rank → ℤ} (hθ : IsRoot τ θ) : Subgroup �
     refine ⟨χ⁻¹, ?_, ?_, ?_⟩
     · have h : rootVec τ K θ = (χ : K) • endHom K a⁻¹ (rootVec τ K θ) := by
         have h0 := congrArg (endHom K a⁻¹) a1
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply,
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self,
           map_smul] at h0
         exact h0
       calc endHom K a⁻¹ (rootVec τ K θ)
@@ -194,7 +194,7 @@ private def stabSub {θ : Fin τ.rank → ℤ} (hθ : IsRoot τ θ) : Subgroup �
         _ = ((χ⁻¹ : Kˣ) : K) • rootVec τ K θ := by rw [← h]
     · intro x
       have h := b1 (endHom K a⁻¹ x)
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply] at h
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self] at h
       rw [inv_inv, h, ← mul_assoc, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_mul]
     · intro c
       have h := c1 (((χ⁻¹ : Kˣ) : K) * c)
@@ -290,7 +290,7 @@ theorem wordProd_stab_all {θ : Fin τ.rank → ℤ}
     · rcases hs' with rfl | rfl <;> rcases hε' with rfl | rfl <;> norm_num
     · rw [rootNorm_reflect]
       exact hn
-    · rw [hw, map_mul, Module.End.mul_apply, hv, map_smul, hsv, smul_smul, Int.cast_mul]
+    · rw [hw, map_mul, mul_apply_eq_comp, hv, map_smul, hsv, smul_smul, Int.cast_mul]
     · intro c
       have hc := hsx 1 ((ε' : K) * c)
       simp only [Units.val_one, one_zpow, mul_one] at hc
@@ -322,7 +322,7 @@ theorem bigCell_conj_b_all {θ : Fin τ.rank → ℤ}
     unfold entry
     have hv : (Finsupp.single (rootLabel hθ.1) (1 : K) : RootModule τ K) = rootVec τ K θ :=
       (rootVec_eq_single hθ.1).symm
-    rw [hv, hg, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, hv₂, map_smul, hvw,
+    rw [hv, hg, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hv₂, map_smul, hvw,
       map_smul, map_smul, Finsupp.smul_apply, Finsupp.smul_apply, hz₁]
     simp only [smul_eq_mul]
     ring

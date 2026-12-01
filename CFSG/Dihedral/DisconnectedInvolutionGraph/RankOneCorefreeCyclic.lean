@@ -28,7 +28,7 @@ theorem corefree_cyclic_two_sylow_cyclic (hcore : oddCore G = ⊥)
     have hsup := hcomplement.sup_eq_top
     simpa only [hkerBot, bot_sup_eq] using hsup
   obtain ⟨generator, hgenerates⟩ :=
-    (Subgroup.isCyclic_iff_exists_zpowers_eq_top (sylow : Subgroup G)).mp hcyclic
+    (Subgroup.isCyclic_iff_exists_zpowers_eq (sylow : Subgroup G)).mp hcyclic
   apply isCyclic_iff_exists_zpowers_eq_top.mpr
   exact ⟨generator, hgenerates.trans hsylowTop⟩
 

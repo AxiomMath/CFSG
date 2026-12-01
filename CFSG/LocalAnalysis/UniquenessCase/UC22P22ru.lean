@@ -19,7 +19,7 @@ variable {H : Type} [Group H] {Vmod : Type} [AddCommGroup Vmod] [Module (ZMod 2)
 theorem uc22p22r_ru_comm {L : Subgroup H} {c : H} (hc : c ∈ Subgroup.centralizer (L : Set H)) {l : H}
     (hl : l ∈ L) (x : Vmod) : ρ c (ρ l x) = ρ l (ρ c x) := by
   have h1 : l * c = c * l := Subgroup.mem_centralizer_iff.1 hc l hl
-  rw [← Module.End.mul_apply, ← map_mul, ← h1, map_mul, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, ← h1, map_mul, mul_apply_eq_comp]
 
 theorem uc22p22r_ru_commOn_inv (L : Subgroup H) : CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.IsInvariant ρ L (commOn ρ L ⊤) := by
   intro a ha u hu
@@ -51,10 +51,10 @@ theorem uc22p22r_ru_fixOn_ne_bot [Finite Vmod] {P : Subgroup H} (hP : IsPGroup 2
     { smul := fun g z => ⟨ρ g z, hZ g g.2 z z.2⟩
       one_smul := fun z => Subtype.ext (by
         show ρ ((1 : ↥P) : H) z = z
-        rw [Subgroup.coe_one, map_one, Module.End.one_apply])
+        rw [Subgroup.coe_one, map_one, one_apply_eq_self])
       mul_smul := fun g g' z => Subtype.ext (by
         show ρ ((g * g' : ↥P) : H) z = ρ g (ρ g' z)
-        rw [Subgroup.coe_mul, map_mul, Module.End.mul_apply]) }
+        rw [Subgroup.coe_mul, map_mul, mul_apply_eq_comp]) }
   have hdvd : 2 ∣ Nat.card ↥Z := by
     rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
     exact dvd_pow_self 2 Module.finrank_pos.ne'
@@ -137,13 +137,13 @@ theorem uc22p22r_ru_natL2_fix {L : Subgroup H} {W : Submodule (ZMod 2) Vmod} {n 
     | succ j ih =>
       intro x hx
       obtain ⟨h1, h2⟩ := ih x hx
-      rw [pow_succ', map_mul, Module.End.mul_apply]
+      rw [pow_succ', map_mul, mul_apply_eq_comp]
       refine ⟨?_, hcW _ h2⟩
       rw [hψc _ h2, h1, smul_smul, ← pow_succ']
   have hμ1 : μ ^ (r ^ k) = 1 := by
     obtain ⟨x, hx, hxe⟩ := hsurj ![1, 0]
     have h1 := (hψpow (r ^ k) x hx).1
-    rw [hck, map_one, Module.End.one_apply, hxe] at h1
+    rw [hck, map_one, one_apply_eq_self, hxe] at h1
     have h2 := congrFun h1 0
     simp at h2
     exact h2.symm
@@ -285,11 +285,11 @@ theorem uc22p22r_ru_core [Finite Vmod] {L U : Subgroup H} (hUL : U ≤ L) {p : �
       invFun := mv c⁻¹ hcinv
       left_inv := fun v => Subtype.ext (by
         show ρ c⁻¹ (ρ c v.1) = v.1
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
         rfl)
       right_inv := fun v => Subtype.ext (by
         show ρ c (ρ c⁻¹ v.1) = v.1
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
         rfl) }
   have hform : ∀ (n : ℕ) (v : V₀), ((σ ^ n) v).1 = ρ (c ^ n) v.1 := by
     intro n
@@ -297,7 +297,7 @@ theorem uc22p22r_ru_core [Finite Vmod] {L U : Subgroup H} (hUL : U ≤ L) {p : �
     | zero => intro v; simp
     | succ n ih =>
       intro v
-      rw [pow_succ, Equiv.Perm.mul_apply, ih, pow_succ, map_mul, Module.End.mul_apply]
+      rw [pow_succ, Equiv.Perm.mul_apply, ih, pow_succ, map_mul, mul_apply_eq_comp]
       rfl
   have hσ : σ ^ (p ^ j) = 1 := by
     ext v

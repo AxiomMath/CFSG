@@ -133,14 +133,14 @@ theorem up_mul_up (u u' : V) (hu : zstar hli hspan u = 0) (hu' : zstar hli hspan
     up hli hspan u hu * up hli hspan u' hu' =
       up hli hspan (u + u') (by rw [map_add, hu, hu', add_zero]) := by
   ext x
-  rw [LinearEquiv.mul_apply, up_apply, up_apply, up_apply, map_add, map_smul, hu', smul_zero,
+  rw [mul_apply_eq_comp, up_apply, up_apply, up_apply, map_add, map_smul, hu', smul_zero,
     add_zero, smul_add]
   abel
 
 theorem lo_mul_lo (ψ ψ' : Dual F V) (hψ : ψ z = 0) (hψ' : ψ' z = 0) :
     lo z ψ hψ * lo z ψ' hψ' = lo z (ψ + ψ') (by rw [LinearMap.add_apply, hψ, hψ', add_zero]) := by
   ext x
-  rw [LinearEquiv.mul_apply, lo_apply, lo_apply, lo_apply, map_add, map_smul, hψ, smul_zero,
+  rw [mul_apply_eq_comp, lo_apply, lo_apply, lo_apply, map_add, map_smul, hψ, smul_zero,
     add_zero, LinearMap.add_apply, add_smul]
   abel
 
@@ -148,7 +148,7 @@ theorem conj_up {h : V ≃ₗ[F] V} (hz : ∀ x, zstar hli hspan (h x) = zstar h
     (u : V) (hu : zstar hli hspan u = 0) :
     h * up hli hspan u hu * h⁻¹ = up hli hspan (h u) (by rw [hz, hu]) := by
   ext x
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, up_apply, up_apply, map_add, map_smul]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, up_apply, up_apply, map_add, map_smul]
   change h (h.symm x) + zstar hli hspan (h.symm x) • h u = x + zstar hli hspan x • h u
   rw [LinearEquiv.apply_symm_apply, ← hz (h.symm x), LinearEquiv.apply_symm_apply]
 
@@ -160,7 +160,7 @@ theorem conj_lo {h : V ≃ₗ[F] V} (hz : h z = z) (ψ : Dual F V) (hψ : ψ z =
     h * lo z ψ hψ * h⁻¹ = lo z (ψ.comp (h.symm : V →ₗ[F] V)) (by
       rw [LinearMap.comp_apply, LinearEquiv.coe_coe, symm_apply_of_apply_eq hz, hψ]) := by
   ext x
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, lo_apply, lo_apply, map_add, map_smul, hz]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, lo_apply, lo_apply, map_add, map_smul, hz]
   change h (h.symm x) + ψ (h.symm x) • z = x + ψ (h.symm x) • z
   rw [LinearEquiv.apply_symm_apply]
 
@@ -341,7 +341,7 @@ theorem IsTransvectionWith.conj {τ : V ≃ₗ[F] V} {c : V} {ψ : Dual F V}
     have := congrArg (fun χ : Dual F V => χ (σ x)) h0
     simpa using this
   · simp [ht.2.2.1]
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ht.2.2.2, map_add, map_smul]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, ht.2.2.2, map_add, map_smul]
     change σ (σ.symm x) + ψ (σ.symm x) • σ c = x + ψ (σ.symm x) • σ c
     rw [LinearEquiv.apply_symm_apply]
 
@@ -389,7 +389,7 @@ theorem exists_lo_of_case_a {τ : V ≃ₗ[F] V} {c : V} {ψ : Dual F V} (hτ : 
   refine ⟨a • ψ, hχ, smul_ne_zero ha ht.2.1, ?_⟩
   have heq : τ * (LinearEquiv.transvection hψcU)⁻¹ = lo z (a • ψ) hχ := by
     ext x
-    rw [LinearEquiv.mul_apply, lo_apply]
+    rw [mul_apply_eq_comp, lo_apply]
     change τ ((LinearEquiv.transvection hψcU).symm x) = _
     rw [transvection_symm_apply, ht.2.2.2, map_sub, map_smul, hψcU, smul_eq_mul, mul_zero,
       sub_zero, LinearMap.smul_apply, smul_eq_mul]
@@ -423,7 +423,7 @@ theorem exists_up_of_case_b {τ : V ≃ₗ[F] V} {c : V} {ψ : Dual F V} (hτ : 
   have heq : τ * (LinearEquiv.transvection hψUc)⁻¹ =
       up hli hspan ((b * α) • v + (b * β) • w) (zstar_pair hli hspan _ _) := by
     ext x
-    rw [LinearEquiv.mul_apply, up_apply]
+    rw [mul_apply_eq_comp, up_apply]
     change τ ((LinearEquiv.transvection hψUc).symm x) = _
     rw [transvection_symm_apply, ht.2.2.2, map_sub, map_smul, ht.2.2.1, smul_eq_mul, mul_zero,
       sub_zero]
@@ -475,7 +475,7 @@ theorem exists_up_of_case_c {τ : V ≃ₗ[F] V} {c : V} {ψ : Dual F V} (hτ : 
       (LinearEquiv.transvection hμw₀)⁻¹ =
       up hli hspan ((μ * b * ψU w) • v + (-(μ * b * ψU v)) • w) (zstar_pair hli hspan _ _) := by
     ext x
-    simp only [LinearEquiv.mul_apply, up_apply]
+    simp only [mul_apply_eq_comp, up_apply]
     change LinearEquiv.transvection hw₀ (τ ((LinearEquiv.transvection hw₀).symm
       (τ.symm ((LinearEquiv.transvection hμw₀).symm x)))) = _
     have hτsymm : ∀ y, τ.symm y = y - ψ y • c := ht.inv_apply
@@ -553,7 +553,7 @@ theorem invariant_of_generators {H : Subgroup (V ≃ₗ[ZMod p] V)} {S : Set (V 
   · exact fun t ht x hx => (hW t ht x hx).2
   · exact fun x hx => hx
   · intro a b _ _ ha hb x hx
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     exact ha _ (hb x hx)
 
 noncomputable def slAct (b : Basis (Fin 3) (ZMod p) V) :
@@ -563,7 +563,7 @@ noncomputable def slAct (b : Basis (Fin 3) (ZMod p) V) :
     rw [Matrix.toLinearEquiv_apply, Matrix.SpecialLinearGroup.coe_one, Matrix.toLin_one]
     rfl
   map_mul' A B := LinearEquiv.ext fun x => by
-    rw [LinearEquiv.mul_apply, Matrix.toLinearEquiv_apply, Matrix.toLinearEquiv_apply,
+    rw [mul_apply_eq_comp, Matrix.toLinearEquiv_apply, Matrix.toLinearEquiv_apply,
       Matrix.toLinearEquiv_apply, Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin_mul b b b]
     rfl
 

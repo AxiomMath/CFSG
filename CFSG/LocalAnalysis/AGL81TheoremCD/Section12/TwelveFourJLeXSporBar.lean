@@ -67,7 +67,7 @@ theorem le_sup_and_le_centralizer {Q : Type*} [Group Q] [Finite Q] {Y J J₂ : S
         have h' := congrArg Subtype.val hk
         simpa using h'
       have : Group.IsNilpotent ↥Y := hYp.isNilpotent
-      exact IsNilpotent.to_isSolvable
+      exact Group.IsNilpotent.to_isSolvable
   have hcomm : ∀ t ∈ J₂, ∀ y ∈ Y, y * t = t * y := by
     intro t ht y hy
     have hc : t * y * t⁻¹ * y⁻¹ ∈ Y ⊓ J₂ := by

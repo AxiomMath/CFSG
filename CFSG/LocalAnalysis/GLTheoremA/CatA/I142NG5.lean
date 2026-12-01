@@ -33,7 +33,7 @@ theorem isSubnormal_inf_of_normal {G : Type*} [Group G] (W K : Subgroup G) [K.No
   rw [Subgroup.mem_subgroupOf] at hn ⊢
   obtain ⟨hnW, hnK⟩ := Subgroup.mem_inf.1 hn
   exact Subgroup.mem_inf.2 ⟨W.mul_mem (W.mul_mem g.2 hnW) (W.inv_mem g.2),
-    Subgroup.Normal.conj_mem inferInstance _ hnK _⟩
+    Subgroup.Normal.conj_mem _ hnK _⟩
 
 @[expose] def coordKer {ι : Type*} [DecidableEq ι] (H : ι → Subgroup S) (i : ι) :
     Subgroup (∀ j, ↥(H j)) where

@@ -276,7 +276,7 @@ theorem frame_split_gen {S : Subgroup (GL (Fin 4) F)} {F' : Type} [Field F'] [Fi
   · rintro _ ⟨g, hg, rfl⟩
     refine Subgroup.mem_inf.2 ⟨D.ι_mem_cent g, ?_⟩
     have hgy : g * M.y0 = M.y0 * g := Subgroup.mem_centralizer_singleton_iff.1 (hS0.le₁ hg).1
-    rw [Subgroup.mem_centralizer_singleton_iff, hxc, ← map_mul, ← map_mul, hgy]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hxc, ← map_mul, ← map_mul, hgy]
   · have hS := hS0.map (ιbar D) (ιbar_injective D)
     rw [map_top_ιbar, ← hxb] at hS
     rw [hxc, bar_ι, imgBar_map_ι, imgBar_map_ι]

@@ -65,7 +65,7 @@ private theorem spSupported_eq_bot_kglSpF {x : StatedSp r K}
   rw [map_one]
   change spEnd u = 1
   refine ext_primaryComponent hsq (f := spEnd u) (g := 1) fun k hk v hv => ?_
-  rw [Module.End.one_apply]
+  rw [one_apply_eq_self]
   refine (mem_spSupported.mp hu).2 k hk ?_ v hv
   rw [Set.mem_singleton_iff]
   rintro rfl

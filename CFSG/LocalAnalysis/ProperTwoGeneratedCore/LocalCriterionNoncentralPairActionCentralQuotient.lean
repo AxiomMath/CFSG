@@ -42,7 +42,7 @@ theorem central_quotient_trivial_hom_eq_id [Group.IsPerfect G]
     f = MonoidHom.id G := by
   let d := centralQuotientDiscrepancy R hcentral f hf
   let dc : G →* Subgroup.center G := (Subgroup.inclusion hcentral).comp d
-  have hker : commutator G ≤ dc.ker := Abelianization.commutator_subset_ker dc
+  have hker : commutator G ≤ dc.ker := Group.Abelianization.commutator_le_ker dc
   apply MonoidHom.ext
   intro x
   have hx := MonoidHom.mem_ker.mp (hker (Group.IsPerfect.mem_commutator (g := x)))

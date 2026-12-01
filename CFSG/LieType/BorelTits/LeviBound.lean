@@ -344,7 +344,7 @@ theorem leviHomOne_mem_ker_det [FiniteDimensional K V] (R : Subgroup H) {T : Sub
   have hcomm : commutator T ≤ ((Units.map (LinearMap.det :
       Module.End K (PieceQ ⊥ (isoSeq F ρ R 1)) →* K)).comp
         ((leviHomOne F ρ R).comp (Subgroup.inclusion hT))).ker :=
-    Abelianization.commutator_subset_ker _
+    Group.Abelianization.commutator_le_ker _
   have hx : x.1 ∈ (commutator T).map T.subtype := by
     rw [Subgroup.map_subtype_commutator T]
     exact x.2
@@ -366,7 +366,7 @@ theorem leviHomTwo_mem_ker_det [FiniteDimensional K V] (hρ : IsIsometric F ρ)
   have hcomm : commutator T ≤ ((Units.map (LinearMap.det :
       Module.End K (PieceQ (isoSeq F ρ R 1) (F.perp (isoSeq F ρ R 1))) →* K)).comp
         ((leviHomTwo F ρ hρ R).comp (Subgroup.inclusion hT))).ker :=
-    Abelianization.commutator_subset_ker _
+    Group.Abelianization.commutator_le_ker _
   have hx : x.1 ∈ (commutator T).map T.subtype := by
     rw [Subgroup.map_subtype_commutator T]
     exact x.2

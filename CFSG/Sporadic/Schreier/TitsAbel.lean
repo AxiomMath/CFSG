@@ -362,7 +362,7 @@ theorem titsAbelEquiv_apply
     pow_mod_eq titsXbar_pow_four, pow_mod_eq titsYbar_sq, titsXbar_pow]
 
 @[expose] def titsAbelianizationEquiv :
-    Abelianization titsS ≃* Multiplicative (ZMod 4) × Multiplicative (ZMod 2) :=
+    Group.Abelianization titsS ≃* Multiplicative (ZMod 4) × Multiplicative (ZMod 2) :=
   (QuotientGroup.quotientMulEquivOfEq titsR_eq_commutator.symm).trans titsAbelEquiv.symm
 
 theorem AT_Tits_Sylow_abelianization :
@@ -371,7 +371,7 @@ theorem AT_Tits_Sylow_abelianization :
       ∀ i j : ℕ, e (Multiplicative.ofAdd (i : ZMod 4), Multiplicative.ofAdd (j : ZMod 2)) =
         QuotientGroup.mk ((⟨titsX, titsX_mem_titsS⟩ : titsS) ^ i *
           ⟨titsY, titsY_mem_titsS⟩ ^ j)) ∧
-    Nonempty (Abelianization titsS ≃* Multiplicative (ZMod 4) × Multiplicative (ZMod 2)) :=
+    Nonempty (Group.Abelianization titsS ≃* Multiplicative (ZMod 4) × Multiplicative (ZMod 2)) :=
   ⟨titsR_eq_commutator, ⟨titsAbelEquiv, titsAbelEquiv_apply⟩, ⟨titsAbelianizationEquiv⟩⟩
 
 end CFSG.Sporadic.Schreier.Tits

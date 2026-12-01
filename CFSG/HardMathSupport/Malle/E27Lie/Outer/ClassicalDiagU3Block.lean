@@ -54,7 +54,7 @@ theorem det_eq_of_minpoly_toLin_three (M : Matrix (Fin 3) (Fin 3) F) (c : F)
   have hdet := LinearMap.det_eq_sign_charpoly_coeff (Matrix.toLin' M)
   rw [LinearMap.det_toLin', hch, Module.finrank_fin_fun] at hdet
   rw [hdet]
-  simp [coeff_sub, coeff_X_pow, coeff_C]
+  simp [coeff_X_pow, coeff_C]
   ring
 
 end Det

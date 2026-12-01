@@ -50,13 +50,11 @@ private theorem card_centralizer_equiv {H K : Type*} [Group H] [Group K] (φ : H
   · intro x
     exact ⟨φ x.1, by
       rw [Subgroup.mem_centralizer_singleton_iff]
-      rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp x.2]⟩
+      exact (Subgroup.mem_centralizer_singleton_iff.mp x.2).map φ⟩
   · intro y
     exact ⟨φ.symm y.1, by
       rw [Subgroup.mem_centralizer_singleton_iff]
-      apply φ.injective
-      simp only [map_mul]
-      rw [φ.apply_symm_apply, Subgroup.mem_centralizer_singleton_iff.mp y.2]⟩
+      simpa using (Subgroup.mem_centralizer_singleton_iff.mp y.2).map φ.symm⟩
   · intro x
     apply Subtype.ext
     simp

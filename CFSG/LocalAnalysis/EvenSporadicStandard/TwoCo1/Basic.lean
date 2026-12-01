@@ -64,7 +64,7 @@ theorem map_centralizer_singleton (e : G ≃* G) (a : G) :
   simp only [mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨c, hc, rfl⟩
-    rw [← map_mul, ← map_mul, hc]
+    rw [Commute, SemiconjBy, ← map_mul, ← map_mul, hc]
   · intro hb
     refine ⟨e.symm b, ?_, by simp⟩
     apply e.injective

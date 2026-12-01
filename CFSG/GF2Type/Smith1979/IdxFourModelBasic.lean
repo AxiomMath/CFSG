@@ -18,7 +18,7 @@ theorem rep_mul {N : Subgroup (V12 ≃ₗ[ZMod 2] V12)} {x y : Array ℕ} (hx : 
   obtain ⟨hxo, U, hU, hUx⟩ := hx
   obtain ⟨hyo, V, hV, hVx⟩ := hy
   exact ⟨okRows_mulR hxo hyo, U * V, mul_mem hU hV, fun v => by
-    rw [LinearEquiv.mul_apply, hVx, hUx, linOfRows_mulR]⟩
+    rw [mul_apply_eq_comp, hVx, hUx, linOfRows_mulR]⟩
 
 theorem rep_gen {gs : List (Array ℕ)} (hgs : GensOK gs) {g : Array ℕ} (hg : g ∈ gs) :
     Rep (genGrp gs) g :=
@@ -57,7 +57,7 @@ theorem rowsE_apply (r : Array ℕ) (h : IsInvRows r) (x : V12) : rowsE r h x = 
 theorem rowsE_mul {r s : Array ℕ} (hr : IsInvRows r) (hs : IsInvRows s) (hrs : IsInvRows (mulR r s)) :
     rowsE (mulR r s) hrs = rowsE r hr * rowsE s hs :=
   LinearEquiv.ext fun x => by
-    rw [LinearEquiv.mul_apply, rowsE_apply, rowsE_apply, rowsE_apply, linOfRows_mulR]
+    rw [mul_apply_eq_comp, rowsE_apply, rowsE_apply, rowsE_apply, linOfRows_mulR]
 
 theorem rowsE_eq_of_rows_eq {r s : Array ℕ} (hr : IsInvRows r) (hs : IsInvRows s) (h : r = s) :
     rowsE r hr = rowsE s hs := by
@@ -286,7 +286,7 @@ theorem omegaE_apply (x : V12) : omegaE x = theta0 x := linOfRows_omegaRows x
 theorem rowsE_comm {r s : Array ℕ} (hr : IsInvRows r) (hs : IsInvRows s) (h : mulR r s = mulR s r) :
     rowsE r hr * rowsE s hs = rowsE s hs * rowsE r hr :=
   LinearEquiv.ext fun x => by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, rowsE_apply, rowsE_apply, rowsE_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, rowsE_apply, rowsE_apply, rowsE_apply,
       rowsE_apply, ← linOfRows_mulR, ← linOfRows_mulR, h]
 
 theorem s12e_comm_omegaE : s12e * omegaE = omegaE * s12e :=
@@ -301,7 +301,7 @@ theorem y3R_comm_omegaE : y3R * omegaE = omegaE * y3R :=
 theorem sige_omegaE : sige * omegaE = omegaE * omegaE * sige := by
   have h : mulR sigRows omegaRows = mulR omegaRows (mulR omegaRows sigRows) := by decide +kernel
   refine LinearEquiv.ext fun x => ?_
-  simp only [LinearEquiv.mul_apply, sige, omegaE, rowsE_apply]
+  simp only [mul_apply_eq_comp, sige, omegaE, rowsE_apply]
   rw [← linOfRows_mulR sigRows omegaRows, ← linOfRows_mulR omegaRows sigRows,
     ← linOfRows_mulR omegaRows (mulR omegaRows sigRows), h]
 
@@ -328,7 +328,7 @@ theorem E0_comm_omegaE : ∀ g ∈ E0, g * omegaE = omegaE * g := by
     rintro _ rfl
     refine LinearEquiv.ext fun x => ?_
     have hc : ∀ r ∈ e0Gens, mulR omegaRows r = mulR r omegaRows := by decide +kernel
-    simp only [LinearEquiv.mul_apply, hl, omegaE, rowsE_apply]
+    simp only [mul_apply_eq_comp, hl, omegaE, rowsE_apply]
     rw [← linOfRows_mulR, ← linOfRows_mulR, hc r hr]
   exact fun g hg => (Subgroup.mem_centralizer_iff.1 (h hg) _ rfl).symm
 

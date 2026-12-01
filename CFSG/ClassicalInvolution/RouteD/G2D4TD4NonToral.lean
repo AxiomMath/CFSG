@@ -73,7 +73,7 @@ theorem td4NonToralGenerate_proved : TD4NonToralGenerate p := by
   rw [eq_top_iff, ← h]
   exact le_sup_left
 
-theorem d4ThreeCentralizerFacts_of_oddCore [Fact (Nat.Prime 3)] (hB : TD4ThreeOddCore) :
+theorem d4ThreeCentralizerFacts_of_oddCore (hB : TD4ThreeOddCore) :
     D4ThreeCentralizerFacts :=
   d4ThreeCentralizerFacts_of_nonToral td4NonToralGenerate_proved hB
 

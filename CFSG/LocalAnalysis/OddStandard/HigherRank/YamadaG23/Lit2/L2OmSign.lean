@@ -100,7 +100,7 @@ theorem l2_om_sign_family {K V : Type} [Field K] [AddCommGroup V] [Module K V]
       rw [hg_empty]
       simp
     | insert a s ha ih =>
-      rw [hg_insert a s ha, LinearEquiv.mul_apply]
+      rw [hg_insert a s ha, mul_apply_eq_comp]
       by_cases hka : k = a
       · rw [hka] at ih ⊢
         rw [ih, ite_eq_right ha, l2_reflect_apply_self (hw0 a)]

@@ -94,7 +94,8 @@ theorem phi_mem_inf (hY : IsOddPair a w b x) (L : LeechSystem w) {t : G}
       c ∈ Subgroup.centralizer ({t} : Set G) →
       L.φ ⟨t, htC⟩ ∈ Subgroup.centralizer ({L.φ ⟨c, hc⟩} : Set Co1) := by
     intro c hc hct
-    rw [Subgroup.mem_centralizer_singleton_iff, ← L.phi_mul htC hc, ← L.phi_mul hc htC]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+      ← L.phi_mul htC hc, ← L.phi_mul hc htC]
     congr 1
     exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 hct).symm
   have hbt : b ∈ Subgroup.centralizer ({t} : Set G) := by

@@ -71,8 +71,8 @@ theorem centralizer_normal_map (hZ : Z ≤ center S) (T : S) :
 theorem map_le_centralizer_mk {T : S} {F : Subgroup S} (hFT : F ≤ centralizer ({T} : Set S)) :
     F.map (QuotientGroup.mk' Z) ≤ centralizer ({QuotientGroup.mk' Z T} : Set (S ⧸ Z)) := by
   rintro _ ⟨f, hf, rfl⟩
-  rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-    mem_centralizer_singleton_iff.mp (hFT hf)]
+  exact mem_centralizer_singleton_iff.mpr
+    ((mem_centralizer_singleton_iff.mp (hFT hf)).map (QuotientGroup.mk' Z))
 
 theorem isTwoComponentAt_map_mk [Finite S] (hZ : Z ≤ center S) {T : S}
     (hT : orderOf (QuotientGroup.mk' Z T) = 2) {F : Subgroup S}

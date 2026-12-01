@@ -1150,8 +1150,8 @@ theorem adjointGroup_inf_normalizer_v [Finite K] :
     have hdv : d * pinnedX .G2 K g2v 1 * d⁻¹ = pinnedX .G2 K g2v μ := by
       rw [hd, torus_r_v, Units.val_mk0, mul_one]
     have hc : d⁻¹ * g ∈ adjointGroup .G2 K ⊓ centralizer {pinnedX .G2 K g2v 1} := by
-      refine mem_inf.2 ⟨mul_mem (inv_mem (torusElt_mem_adjointGroup _ _)) hg,
-        mem_centralizer_singleton_iff.2 ?_⟩
+      refine mem_inf.2 ⟨mul_mem (inv_mem (torusElt_mem_adjointGroup _ _)) hg, ?_⟩
+      rw [mem_centralizer_singleton_iff, Commute, SemiconjBy]
       have e : d⁻¹ * g * pinnedX .G2 K g2v 1 = d⁻¹ * (g * pinnedX .G2 K g2v 1 * g⁻¹) * g := by
         group
       rw [e, ← hμ, ← hdv]

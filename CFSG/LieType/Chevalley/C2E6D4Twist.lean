@@ -73,7 +73,7 @@ theorem psiD_conjD
   have key : psiD (conjD g) * swapE4F4 = swapE4F4 * psiD g := by
     refine LinearEquiv.ext fun y => ?_
     obtain ⟨⟨v, hv⟩, rfl⟩ := phiD.surjective y
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← phiD_diagramMap hv, psiD_phiD, psiD_phiD,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, ← phiD_diagramMap hv, psiD_phiD, psiD_phiD,
       ← phiD_diagramMap]
     congr 1
     apply Subtype.ext
@@ -83,9 +83,9 @@ theorem psiD_conjD
           (((g : ModGL Tag.E6 K) : Module.End K (RootModule Tag.E6 K)) v)
     have hinv : ((diagE6GL⁻¹ : ModGL Tag.E6 K) : Module.End K (RootModule Tag.E6 K))
         ((diagE6GL : Module.End K (RootModule Tag.E6 K)) v) = v := by
-      rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-        Module.End.one_apply]
-    rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply, hinv]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+        one_apply_eq_self]
+    rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, hinv]
   rw [← key, mul_inv_cancel_right]
 
 @[expose] def betaD :

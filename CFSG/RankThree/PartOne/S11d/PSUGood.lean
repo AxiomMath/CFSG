@@ -91,7 +91,7 @@ theorem Dq_comm {g : GL (Fin n) K} (hg : g ∈ Dq h S.hodd S.hAp') : g * A = A *
   have hgv₁ : linOf A (linOf g v₁) = linOf g v₁ :=
     sub_eq_zero.mp (LinearMap.mem_ker.mp (Dq_apply_fix h S hg hv₁))
   have hAw : linOf A w ∈ LinearMap.range (linOf A - 1) := range_invariant (linOf A) hw
-  simp only [Module.End.mul_apply, map_add]
+  simp only [mul_apply_eq_comp, map_add]
   rw [hAv₁, hgfix w hw, hgfix _ hAw, hgv₁]
 
 theorem Bq_le_centralizer :

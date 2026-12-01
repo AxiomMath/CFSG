@@ -890,7 +890,9 @@ private theorem CFSG.section15_ambientDerived_le_pPrimeCore_map_of_nilpotent_pCo
     have hcomm_le : _root_.commutator H ≤ L :=
       (Subgroup.Normal.quotient_commutative_iff_commutator_le
         (N := L)).1 hquot_comm
-    simpa [derivedSubgroup, derivedSeries_one, _root_.commutator_def, L] using hcomm_le
+    have hder_eq : derivedSubgroup H = _root_.commutator H :=
+      Subgroup.derivedSeries_one H
+    exact hder_eq.le.trans hcomm_le
   have hmap_le :
       (derivedSubgroup H).map H.subtype ≤ (pPrimeCore p.val H).map H.subtype :=
     Subgroup.map_mono hder_le_L

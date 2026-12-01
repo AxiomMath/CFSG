@@ -286,7 +286,7 @@ theorem titsD_eq_bot_of_five {k : titsD} (hk : orderOf k = 5) {Y : Subgroup (Mul
     (hY5 : Nat.Coprime 5 (Nat.card Y)) : Y = ⊥ := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have hinj := LocalTwoBalance.Cross.TitsAux.conj_injective_titsD
-  obtain ⟨P, hP, hkP⟩ := Sylow.exists_subgroup_card_pow_prime_le 5 (n := 1) (m := 2)
+  obtain ⟨P, hP, hkP⟩ := Sylow.exists_subgroup_card_pow_prime_ge (G := titsD) 5 (n := 1) (m := 2)
     (by rw [CFSG.Sporadic.Schreier.Tits.card_titsD]; norm_num) (Subgroup.zpowers k)
     (by rw [Nat.card_zpowers, hk, pow_one]) (by norm_num)
   have hP25 : Nat.card P = 25 := by rw [hP]; norm_num
@@ -392,9 +392,8 @@ theorem isLocallyBalancedAbs_five_one_titsD : IsLocallyBalancedAbs 5 1 titsD := 
         H ⊓ Subgroup.centralizer ({MulAut.conj k} : Set (MulAut titsD)) := by
       refine Subgroup.mem_inf.2 ⟨hH (MonoidHom.mem_range.2 ⟨q, rfl⟩),
         Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-      have e1 := map_mul (MulAut.conj : titsD →* MulAut titsD) q k
-      have e2 := map_mul (MulAut.conj : titsD →* MulAut titsD) k q
-      rw [← e1, ← e2, hq]
+      show MulAut.conj q * MulAut.conj k = MulAut.conj k * MulAut.conj q
+      rw [← map_mul, ← map_mul, hq]
     exact GLAPPrimeCoreOf_conj_mem _ hqC y hy
 
 

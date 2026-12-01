@@ -28,7 +28,7 @@ theorem eq_one_of_forall_inv_mul_mem_center (hQ : Group.IsPerfect Q) {φ : MulAu
           _ = q⁻¹ * φ q * (r⁻¹ * φ r) := by group) }
   have hker : δ.ker = ⊤ := by
     rw [eq_top_iff, ← hQ.commutator_eq_top]
-    exact Abelianization.commutator_subset_ker δ
+    exact Group.Abelianization.commutator_le_ker δ
   ext q
   have hq : q ∈ δ.ker := hker ▸ mem_top q
   have h1 : q⁻¹ * φ q = 1 := congrArg Subtype.val (MonoidHom.mem_ker.mp hq)

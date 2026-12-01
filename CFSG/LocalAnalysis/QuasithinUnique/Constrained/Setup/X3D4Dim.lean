@@ -22,7 +22,7 @@ theorem fixSub_closure_le {σ : H →* (V' ≃ₗ[k] V')} (S : Set H) {v : V'}
   induction hg using Subgroup.closure_induction with
   | mem x hx => exact hv x hx
   | one => simp
-  | mul x y _ _ hx hy => rw [map_mul, LinearEquiv.mul_apply, hy, hx]
+  | mul x y _ _ hx hy => rw [map_mul, mul_apply_eq_comp, hy, hx]
   | inv x _ hx =>
     have : σ x⁻¹ v = v := by
       have := congrArg (σ x⁻¹) hx
@@ -41,8 +41,8 @@ theorem map_fix_conj [Finite V'] {σ : H →* (V' ≃ₗ[k] V')} (M : Submodule 
     rintro _ ⟨a, ha, rfl⟩
     show σ (l * a * l⁻¹) (σ l u) = σ l u
     have : σ (l * a * l⁻¹) (σ l u) = σ l (σ a u) := by
-      rw [← LinearEquiv.mul_apply, ← map_mul]
-      rw [← LinearEquiv.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul]
       congr 2
       group
     rw [this, hfix a ha]
@@ -50,7 +50,7 @@ theorem map_fix_conj [Finite V'] {σ : H →* (V' ≃ₗ[k] V')} (M : Submodule 
     refine ⟨σ l⁻¹ v, ⟨hM _ v hvM, fun a ha => ?_⟩, ρ_apply_inv σ l v⟩
     have h1 := hvfix (l * a * l⁻¹) ⟨a, ha, rfl⟩
     calc σ a (σ l⁻¹ v) = σ l⁻¹ (σ (l * a * l⁻¹) v) := by
-          rw [← LinearEquiv.mul_apply, ← map_mul, ← LinearEquiv.mul_apply, ← map_mul]
+          rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
           congr 2
           group
       _ = σ l⁻¹ v := by rw [h1]

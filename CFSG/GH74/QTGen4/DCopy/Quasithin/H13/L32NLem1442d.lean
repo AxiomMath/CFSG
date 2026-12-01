@@ -30,7 +30,7 @@ theorem no_pair_F4 {x y : D.V ≃ₗ[ZMod 2] D.V} (hxΓ : x ∈ D.img (l32nH T V
   · obtain ⟨m, n, rfl⟩ := hPe u hu
     exact (D.img _).mul_mem ((D.img _).pow_mem hxΓ m) ((D.img _).pow_mem hyΓ n)
   · obtain ⟨m, n, rfl⟩ := hPe u hu
-    rw [LinearEquiv.mul_apply, pow_fix hyv n, pow_fix hxv m]
+    rw [mul_apply_eq_comp, pow_fix hyv n, pow_fix hxv m]
 
 theorem false_of_concl12_F4
     (h12 : G112Concl12 (D.img (l32nH T V)) (D.img (CFSG.conjugate (l32nW T V V₂) g))) :
@@ -86,12 +86,12 @@ theorem false_of_concl12_F4
   have hxv : x (D.π a) = D.π a := C.g111.X_fixes x hxX
   have hxv' : x⁻¹ (D.π a) = D.π a := by
     conv_lhs => rw [← hxv]
-    rw [← LinearEquiv.mul_apply, inv_mul_cancel]
+    rw [← mul_apply_eq_comp, inv_mul_cancel]
     rfl
   set t' : D.V ≃ₗ[ZMod 2] D.V := x * t * x⁻¹ with ht'
   have ht'L : t' ∈ L'' := ⟨t, htL, rfl⟩
   have ht'v : t' (D.π a) = D.π a := by
-    rw [ht', LinearEquiv.mul_apply, LinearEquiv.mul_apply, hxv', htv, hxv]
+    rw [ht', mul_apply_eq_comp, mul_apply_eq_comp, hxv', htv, hxv]
   have hxΓ := C.X_le_F4 hxX
   have htΓ : t ∈ D.img (l32nH T V) := hLΓ htL
   have ht'Γ : t' ∈ D.img (l32nH T V) :=

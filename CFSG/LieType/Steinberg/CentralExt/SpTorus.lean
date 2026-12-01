@@ -84,12 +84,12 @@ theorem tor_conj_x {γ : Fin n → ℤ} (hγ : γ ∈ roots (isFiniteType_cartan
 
 theorem abs_stdVec_le (r : RootSubgroupIndex n) (a : Fin n) : |stdVec r a| ≤ 2 := by
   cases r <;> simp only [stdVec, Pi.add_apply, Pi.sub_apply, Pi.neg_apply, Pi.smul_apply,
-    Pi.single_apply] <;> (try split_ifs) <;> norm_num
+    Pi.single_apply] <;> split_ifs <;> norm_num
 
 theorem abs_stdVec_add_le (r : RootSubgroupIndex n) {i j : Fin n} (hij : i ≠ j) :
     |stdVec r i| + |stdVec r j| ≤ 2 := by
   cases r <;> simp only [stdVec, Pi.add_apply, Pi.sub_apply, Pi.neg_apply, Pi.smul_apply,
-    Pi.single_apply] <;> (try split_ifs) <;> simp_all
+    Pi.single_apply] <;> split_ifs <;> simp_all
 
 theorem exists_stdVec_ne_zero (r : RootSubgroupIndex n) : ∃ a, stdVec r a ≠ 0 := by
   cases r with

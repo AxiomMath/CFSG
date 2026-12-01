@@ -173,7 +173,9 @@ theorem mem_normalizer_of_eq_sSup {b g : G} {𝒳 : Set (Subgroup G)}
     have hLnt : Nontrivial ↥L := by
       rw [← not_subsingleton_iff_nontrivial] at hnt ⊢
       intro hsub
-      exact hnt inferInstance
+      exact hnt (by
+        change Subsingleton (Quotient (QuotientGroup.leftRel _))
+        infer_instance)
     exact Group.IsPerfect.not_isSolvable ↥L hLs
   have hle : X.map (MulAut.conj g).toMonoidHom ≤ X := by
     rw [Subgroup.map_le_iff_le_comap, hX]

@@ -38,7 +38,7 @@ theorem coordMat_mul_colMat {x : Fin m → Fin n → K} (hx : IsON σ x) :
   ext i j
   have h := hx i j
   rw [herm_def] at h
-  simp only [coordMat, colMat, mul_apply, of_apply, one_apply]
+  simp only [coordMat, colMat]
   exact h
 
 theorem coord_orthoEmb {x : Fin m → Fin n → K} (hx : IsON σ x) (c : Fin m → K) :

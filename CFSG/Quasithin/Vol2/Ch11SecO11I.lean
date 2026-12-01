@@ -146,7 +146,7 @@ theorem m23_card_normalizer {B : Subgroup GM23} (hB : IsL24Sub m23CtxO.S B)
       (by decide) (by decide) (by decide) (by norm_num) (by decide) (by decide) (by decide)
       (by norm_num)).elim
   · rw [hNn, m23_card]
-    all_goals rfl
+    rfl
   · exact (m23_false_of_normal hB h9 (c := 1) (p := 23) (by norm_num) (by norm_num) hNn.symm
       (by decide) (by decide) (by decide) (by norm_num) (by decide) (by decide) (by decide)
       (by norm_num)).elim

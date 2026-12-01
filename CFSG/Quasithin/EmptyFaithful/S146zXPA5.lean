@@ -82,8 +82,11 @@ theorem false_of_card_sixty {p : ℕ} [Fact p.Prime] (hp : p = 5) {Mc T L P : Su
   have hU'card : Nat.card U' = 4 := by
     rw [hU'syl.card_eq, twoPart, Subgroup.card_top, hcard]
     have : Nat.factorization 60 2 = 2 := by
-      rw [Nat.factorization_def 60 Nat.prime_two]
-      decide +kernel
+      rw [show (60 : ℕ) = 2 ^ 2 * 15 by norm_num,
+        Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+        Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization Nat.prime_two,
+        Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
+      rfl
     rw [this]
     norm_num
   have hPLp : IsPGroup p ↥(P ⊓ L) := hPp.to_le inf_le_left

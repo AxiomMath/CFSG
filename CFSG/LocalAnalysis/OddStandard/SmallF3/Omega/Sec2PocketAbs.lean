@@ -22,7 +22,7 @@ theorem orthogonalGroupCongr_piOrth (e : R.IsometryEquiv R') :
   apply LinearEquiv.ext
   intro m
   rw [QuadraticMap.IsometryEquiv.coe_orthogonalGroupCongr_apply, coe_piOrth_apply, map_neg,
-    LinearEquiv.apply_symm_apply, coe_piOrth_apply]
+    QuadraticMap.IsometryEquiv.apply_symm_apply, coe_piOrth_apply]
 
 theorem map_omegaGroup_orthogonalGroupCongr (hR : R.Nondegenerate) (hR' : R'.Nondegenerate)
     (h2 : 2 ≤ Module.finrank (ZMod 3) U) (e : R.IsometryEquiv R') :

@@ -108,7 +108,7 @@ private theorem exists_involution_psl2_of_field_descent
     change ψ y ∈ centralizer ({ψ J.t} : Set (ReeTag.G2.reeGamma F a))
     have hyc : y ∈ centralizer ({J.t} : Set ↥(ReeTag.G2.reeGamma kk b)) := J.le_centralizer hy
     rw [Subgroup.mem_centralizer_singleton_iff] at hyc ⊢
-    rw [← map_mul, ← map_mul, hyc]
+    exact hyc.map ψ
   · exact ⟨(Subgroup.equivMapOfInjective J.F ψ hψ_inj).symm.trans J.iso⟩
 
 private theorem card_fixedSubgroup_reeGamma_seven (a : ℕ) (ha : 1 ≤ a) (F : Type) [Field F]

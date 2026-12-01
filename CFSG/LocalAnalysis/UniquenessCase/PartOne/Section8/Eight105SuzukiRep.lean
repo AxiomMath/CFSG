@@ -201,16 +201,16 @@ theorem exists_isCompl_of_commute [IsAlgClosed L] [FiniteDimensional L V] [Nontr
     have hfv : f v = 0 := by
       have := hv.apply_eq_smul
       simp [hf, this]
-    rw [LinearMap.mem_ker, hn, pow_succ, Module.End.mul_apply, hfv, map_zero]
+    rw [LinearMap.mem_ker, hn, pow_succ, mul_apply_eq_comp, hfv, map_zero]
   · intro h0
     have hnil : IsNilpotent f := ⟨n, LinearMap.range_eq_bot.mp h0⟩
     have hf0 := Module.End.eq_zero_of_isNilpotent_isSemisimple hnil hfss
     exact hzs c (sub_eq_zero.mp hf0)
   · intro k w hw
     rw [LinearMap.mem_ker] at hw ⊢
-    rw [← Module.End.mul_apply, ← (hcomm k).eq, Module.End.mul_apply, hw, map_zero]
+    rw [← mul_apply_eq_comp, ← (hcomm k).eq, mul_apply_eq_comp, hw, map_zero]
   · rintro k _ ⟨u, rfl⟩
-    exact ⟨ρ k u, by rw [← Module.End.mul_apply, ← (hcomm k).eq, Module.End.mul_apply]⟩
+    exact ⟨ρ k u, by rw [← mul_apply_eq_comp, ← (hcomm k).eq, mul_apply_eq_comp]⟩
 
 end Split
 

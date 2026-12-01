@@ -71,6 +71,7 @@ theorem eq_zero_of_bits : ∀ u : Fin 64, u.val.testBit 0 = false → u.val.test
     u.val.testBit 5 = false → u = 0 := by
   decide
 
+set_option synthInstance.maxSize 1000 in
 theorem mem_oval_iff : ∀ k ∈ List.range 6, ∀ a : Fin 64, a.val ∈ hexaOval[k]! → ∀ b : Fin 64,
     b.val ∈ hexaOval[k]! → a ≠ 0 → b ≠ 0 → a ≠ b → ∀ v : Fin 64,
       (v.val ∈ hexaOval[k]! ↔ v = 0 ∨ v = a ∨ v = b ∨ v = xorF a b) := by

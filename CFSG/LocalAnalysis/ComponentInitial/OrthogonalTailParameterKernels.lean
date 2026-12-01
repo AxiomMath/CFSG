@@ -122,7 +122,7 @@ theorem hypEntry_dMap_uMap (i j : Fin r) (D : GL (Fin r) K) (h : A ≃ₗ[K] A) 
 theorem hypEntry_uMap (i j : Fin r) (L : Fin r → A) (C : Matrix (Fin r) (Fin r) K) :
     hypEntry K A i j (uMap qA L C) = if i = j then 1 else 0 := by
   have h : uMap qA L C = dMap 1 1 * uMap qA L C := by rw [dMap_one_one, one_mul]
-  rw [h, hypEntry_dMap_uMap, Units.val_one, one_apply]
+  rw [h, hypEntry_dMap_uMap, Units.val_one, Matrix.one_apply]
 
 theorem hypEntry_prodHom (i j : Fin r) (b : (Fin r ⊕ Fin r → K) ≃ₗ[K] (Fin r ⊕ Fin r → K)) :
     hypEntry K A i j (prodHom A b) = b (Pi.single (.inl j) 1) (.inl i) :=
@@ -389,7 +389,7 @@ variable (r qA) in
     rw [he, he', dMap_uMap_mul_dMap_uMap D D' 1 (one_mem _), tailCoord_dMap_uMap,
       tailCoord_dMap_uMap, tailCoord_dMap_uMap, ← ofAdd_add]
     congr 1
-    simp only [mul_one, inv_one, LinearEquiv.coe_one, id_eq, Pi.add_apply, conjL]
+    simp only [mul_one, inv_one, FunLike.coe_one_eq_id, id_eq, Pi.add_apply, conjL]
     rw [Finset.sum_eq_single i (fun k _ hk => by rw [inv_apply_last hD' h1' hi, ite_eq_right hk,
       zero_smul]) (by simp), inv_apply_last hD' h1' hi]
     simp

@@ -88,7 +88,7 @@ theorem coordinateSemilinearMap_mul (g h : coordinateSemilinearGroup d K)
     matrixLinearEquiv g.left
       (coordinateFieldMap d g.right
         (matrixLinearEquiv h.left (coordinateFieldMap d h.right v)))
-  rw [coordinateFieldMap_matrix, matrixLinearEquiv_mul, LinearEquiv.mul_apply]
+  rw [coordinateFieldMap_matrix, matrixLinearEquiv_mul, mul_apply_eq_comp]
   rfl
 
 theorem coordinateSemilinearMap_one (v : Fin d → K) :

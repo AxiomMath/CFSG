@@ -130,7 +130,7 @@ theorem InFlag.sq_apply {f : Module.End K V} (hf : InFlag Z f) {x : V} (hx : Z x
   have h1 : (f - 1) x ∈ LinearMap.ker Z ⊓ LinearMap.range Z := by
     simpa using f2 x hx
   have := f3 _ h1
-  simp only [LinearMap.sub_apply, Module.End.one_apply] at this ⊢
+  simp only [LinearMap.sub_apply, one_apply_eq_self] at this ⊢
   rw [this, sub_self]
 
 theorem eich_inFlag (hZ : IsSkew (Q := Q) Z) {a b : V} (ha : Z a = 0) (ha' : a ∈ LinearMap.range Z)
@@ -189,12 +189,12 @@ theorem isNilpotent_of_ker {B : Module.End K V} {n : ℕ} (hn : Z ^ n = 0) (hBZ 
         have hc : ∀ k, Z * B ^ k = B ^ k * Z := fun k =>
           ((show Commute B Z from hBZ).symm.pow_right k).eq
         have := congrArg (fun f => f x) (hc (2 * j))
-        simp only [Module.End.mul_apply] at this
+        simp only [mul_apply_eq_comp] at this
         rw [this]; exact h2
       have h4 := hB _ h3
       have : (B ^ (2 * (j + 1))) x = B (B ((B ^ (2 * j)) x)) := by
         rw [show 2 * (j + 1) = 2 + 2 * j by ring, pow_add]
-        simp [pow_two, Module.End.mul_apply]
+        simp [pow_two]
       rw [this]; exact h4
   refine ⟨2 * n, ?_⟩
   ext x
@@ -272,7 +272,7 @@ theorem polar_cay (hZ : IsSkew (Q := Q) Z) (hn : Z ^ n = 0) (t : K) (x y : V) :
   rw [e1, e2, ← hx, ← hy]
   have hs : polar Q (Z u) v = - polar Q u (Z v) := hZ u v
   have hs' : polar Q (Z v) u = - polar Q v (Z u) := hZ v u
-  simp only [LinearMap.add_apply, LinearMap.sub_apply, Module.End.one_apply, LinearMap.smul_apply,
+  simp only [LinearMap.add_apply, LinearMap.sub_apply, one_apply_eq_self, LinearMap.smul_apply,
     polar_add_left, polar_add_right, polar_sub_left, polar_sub_right, polar_smul_left, polar_smul_right,
     smul_eq_mul]
   linear_combination (2 * t) * hs
@@ -389,7 +389,7 @@ theorem isSkew_zOf (h2 : (2 : K) ≠ 0) (hp : Odd p) (hG : G ^ p = 1)
     have h : (zOf p G * (G + 1)) w = (G - 1) w := by rw [zOf_mul_add_one h2 hp hG]
     exact h
   rw [e, e]
-  simp only [LinearMap.add_apply, LinearMap.sub_apply, Module.End.one_apply, polar_add_left,
+  simp only [LinearMap.add_apply, LinearMap.sub_apply, one_apply_eq_self, polar_add_left,
     polar_add_right, polar_sub_left, polar_sub_right, hiso]
   rw [polar_comm Q (G u) v]
   ring
@@ -450,7 +450,7 @@ theorem comm_X (h2 : (2 : K) ≠ 0) {a b : V}
     A (polar Q x a • b - polar Q x b • a) = polar Q (A x) a • b - polar Q (A x) b • a := by
   have e1 := congrArg (fun f => f x) h1
   have e2 := congrArg (fun f => f x) h1'
-  simp only [Module.End.mul_apply] at e1 e2
+  simp only [mul_apply_eq_comp] at e1 e2
   have e3 : A ((2 : K) • (polar Q x a • b - polar Q x b • a)) =
       (2 : K) • (polar Q (A x) a • b - polar Q (A x) b • a) := by
     rw [← eich_sub_neg, ← eich_sub_neg, map_sub, e1, e2]
@@ -462,7 +462,7 @@ theorem comm_P (h2 : (2 : K) ≠ 0) {a b : V}
     (Q b * polar Q x a) • A a = (Q b * polar Q (A x) a) • a := by
   have e1 := congrArg (fun f => f x) h1
   have e2 := congrArg (fun f => f x) h1'
-  simp only [Module.End.mul_apply] at e1 e2
+  simp only [mul_apply_eq_comp] at e1 e2
   have e3 : A ((2 : K) • x - (2 * Q b * polar Q x a) • a) =
       (2 : K) • A x - (2 * Q b * polar Q (A x) a) • a := by
     rw [← eich_add_neg, ← eich_add_neg, map_add, e1, e2]
@@ -496,8 +496,8 @@ theorem exists_vec_pow {Z : Module.End K V} {n : ℕ} (hn : Z ^ n = 0) (k : ℕ)
     by_contra! h
     exact hjn (LinearMap.ext h)
   refine ⟨(Z ^ j) c, ?_, ?_⟩
-  · rw [← Module.End.mul_apply, ← pow_add]; exact hc
-  · rw [← Module.End.mul_apply, ← pow_add, show k + 1 + j = k + j + 1 by ring, hjs]; rfl
+  · rw [← mul_apply_eq_comp, ← pow_add]; exact hc
+  · rw [← mul_apply_eq_comp, ← pow_add, show k + 1 + j = k + j + 1 by ring, hjs]; rfl
 
 theorem exists_W {Z : Module.End K V} {n : ℕ} (hn : Z ^ n = 0) (hZ0 : Z ≠ 0) :
     ∃ a, a ≠ 0 ∧ Z a = 0 ∧ a ∈ LinearMap.range Z := by
@@ -911,7 +911,7 @@ theorem CommWith.add {f g : Module.End K V} (hf : CommWith Φ f) (hg : CommWith 
 
 theorem CommWith.mul {f g : Module.End K V} (hf : CommWith Φ f) (hg : CommWith Φ g) :
     CommWith Φ (f * g) := fun v => by
-  simp only [Module.End.mul_apply]; rw [hf, hg]
+  simp only [mul_apply_eq_comp]; rw [hf, hg]
 
 theorem CommWith.sub {f g : Module.End K V} (hf : CommWith Φ f) (hg : CommWith Φ g) :
     CommWith Φ (f - g) := fun v => by
@@ -949,13 +949,13 @@ theorem phi_smul_pow (hΦ : ∀ c v, Φ (c • v) = σ c • Φ v) {Z : Module.E
   induction i generalizing v with
   | zero => simp
   | succ i ih =>
-    rw [pow_succ, pow_succ (σ t • Z), Module.End.mul_apply, Module.End.mul_apply, ih]
+    rw [pow_succ, pow_succ (σ t • Z), mul_apply_eq_comp, mul_apply_eq_comp, ih]
     simp only [LinearMap.smul_apply, hΦ, hZ v]
 
 theorem phi_cay (hΦ : ∀ c v, Φ (c • v) = σ c • Φ v) {Z : Module.End K V} (hZ : CommWith Φ Z)
     (n : ℕ) (t : K) (v : V) : Φ (cay Z n t v) = cay Z n (σ t) (Φ v) := by
   unfold cay
-  simp only [Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply, map_add,
+  simp only [mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self, map_add,
     LinearMap.smul_apply, hΦ, LinearMap.sum_apply, map_sum]
   refine Finset.sum_congr rfl fun x _ => ?_
   rw [hZ, phi_smul_pow hΦ hZ t x v]
@@ -1068,19 +1068,19 @@ theorem toE_pow (A : GL (Fin d) K) (n : ℕ) : toE (A ^ n) = toE A ^ n := by
   | succ n ih => rw [pow_succ, pow_succ, toE_mul, ih]
 
 theorem mem_matrixDerived_of_pow_eq_one {Q : QuadraticForm K (Fin d → K)} {p k : ℕ} [Fact p.Prime]
-    (hp2 : p ≠ 2) (hab : ∃ m : ℕ, Nat.card (Abelianization (matrixIsometries Q)) = 2 ^ m)
+    (hp2 : p ≠ 2) (hab : ∃ m : ℕ, Nat.card (Group.Abelianization (matrixIsometries Q)) = 2 ^ m)
     {A : GL (Fin d) K} (hA : A ∈ matrixIsometries Q) (hk : A ^ p ^ k = 1) :
     A ∈ matrixDerived Q := by
   obtain ⟨m, hm⟩ := hab
   set a : matrixIsometries Q := ⟨A, hA⟩ with ha
   have hak : a ^ p ^ k = 1 := Subtype.ext (by simpa using hk)
-  have h1 : (Abelianization.of a) ^ p ^ k = 1 := by rw [← map_pow, hak, map_one]
-  have h2 : orderOf (Abelianization.of a) ∣ p ^ k := orderOf_dvd_of_pow_eq_one h1
-  have h3 : orderOf (Abelianization.of a) ∣ 2 ^ m := hm ▸ orderOf_dvd_natCard _
+  have h1 : (Group.Abelianization.of a) ^ p ^ k = 1 := by rw [← map_pow, hak, map_one]
+  have h2 : orderOf (Group.Abelianization.of a) ∣ p ^ k := orderOf_dvd_of_pow_eq_one h1
+  have h3 : orderOf (Group.Abelianization.of a) ∣ 2 ^ m := hm ▸ orderOf_dvd_natCard _
   have hcop : Nat.Coprime (p ^ k) (2 ^ m) :=
     Nat.Coprime.pow _ _ ((Nat.coprime_primes (Fact.out : p.Prime) Nat.prime_two).2 hp2)
-  have h4 : orderOf (Abelianization.of a) = 1 := Nat.eq_one_of_dvd_coprimes hcop h2 h3
-  have h5 : Abelianization.of a = 1 := orderOf_eq_one_iff.1 h4
+  have h4 : orderOf (Group.Abelianization.of a) = 1 := Nat.eq_one_of_dvd_coprimes hcop h2 h3
+  have h5 : Group.Abelianization.of a = 1 := orderOf_eq_one_iff.1 h4
   have h6 : a ∈ commutator (matrixIsometries Q) := (QuotientGroup.eq_one_iff a).1 h5
   rw [matrixDerived_eq_map_commutator]
   exact ⟨a, h6, rfl⟩
@@ -1098,7 +1098,7 @@ theorem isNilpotent_smul_one_iff' [Nontrivial V] {c : K} :
       rw [smul_pow, one_pow]
     rw [h2] at hk
     have h3 := congrArg (fun f => f v) hk
-    simp only [LinearMap.smul_apply, Module.End.one_apply, LinearMap.zero_apply] at h3
+    simp only [LinearMap.smul_apply, one_apply_eq_self, LinearMap.zero_apply] at h3
     have h4 : c ^ k = 0 := (smul_eq_zero.1 h3).resolve_right hv
     exact pow_eq_zero_iff'.1 h4 |>.1
   · rintro rfl
@@ -1157,7 +1157,7 @@ theorem exists_lift {Q : QuadraticForm K (Fin d → K)} (hQ : ∃ v, Q v ≠ 0) 
     have h1 := hiso (s0 ^ p) v
     have : toE (s0 ^ p).val = (c0 : K) • 1 := by rw [hc0, toE_scalar]
     rw [this] at h1
-    simp only [LinearMap.smul_apply, Module.End.one_apply, QuadraticMap.map_smul, smul_eq_mul] at h1
+    simp only [LinearMap.smul_apply, one_apply_eq_self, QuadraticMap.map_smul, smul_eq_mul] at h1
     have h2 : ((c0 : K) * c0 - 1) * Q v = 0 := by linear_combination h1
     exact sub_eq_zero.1 ((mul_eq_zero.1 h2).resolve_right hv)
   have hodd : Odd p := (Fact.out : p.Prime).odd_of_ne_two hp2
@@ -1205,7 +1205,7 @@ theorem gLAPPrimeCoreOf_eq_bot_of_framework_pp (hZ : Subgroup.center G = ⊥) {p
   have hmemX : ∀ q ∈ Gen ∪ T, (MulAut.conj q : MulAut G) ∈ X := by
     intro q hq
     refine ⟨hH ⟨q, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    rw [hx, ← map_mul, ← map_mul, h1 q hq]
+    rw [hx, commute_iff_eq, ← map_mul, ← map_mul, h1 q hq]
   have hcop : ∀ d ∈ GLAPPrimeCoreOf p X, (orderOf d).Coprime p := fun d hd =>
     CFSG.HardMathSupport.Timmesfeld.Proving.orderOf_coprime_of_mem_GLAPPrimeCoreOf hp hd
   have stageA : ∀ s : G, (MulAut.conj s : MulAut G) ∈ GLAPPrimeCoreOf p X →
@@ -1216,7 +1216,7 @@ theorem gLAPPrimeCoreOf_eq_bot_of_framework_pp (hZ : Subgroup.center G = ⊥) {p
       rw [← hy]; exact y.2
     have hsg : s * g = g * s := by
       have h := (Subgroup.mem_centralizer_singleton_iff.1 hsX.2)
-      rw [hx, ← map_mul, ← map_mul] at h
+      rw [hx, commute_iff_eq, ← map_mul, ← map_mul] at h
       exact hinj h
     have hfix : ∀ q ∈ Gen, s * q = q * s := by
       intro q hq
@@ -1280,9 +1280,9 @@ theorem InFlag.inv_of_mul {f f' : Module.End K V} (hf : InFlag Z f) (h1 : f * f'
     (h2 : f' * f = 1) : InFlag Z f' := by
   obtain ⟨f0, f2, f3⟩ := hf
   have happ1 : ∀ y, f (f' y) = y := fun y => by
-    simpa [Module.End.mul_apply] using LinearMap.congr_fun h1 y
+    simpa [mul_apply_eq_comp] using LinearMap.congr_fun h1 y
   have happ2 : ∀ y, f' (f y) = y := fun y => by
-    simpa [Module.End.mul_apply] using LinearMap.congr_fun h2 y
+    simpa [mul_apply_eq_comp] using LinearMap.congr_fun h2 y
   refine ⟨fun x => ?_, fun x hx => ?_, fun x hx => ?_⟩
   · have h : Z x = f (Z (f' x)) := by rw [f0, happ1]
     rw [h, happ2]
@@ -1303,11 +1303,11 @@ theorem InFlag.conj {f t t' : Module.End K V} (hf : InFlag Z f) (htZ : t * Z = Z
     (h1 : t * t' = 1) (h2 : t' * t = 1) : InFlag Z (t * f * t') := by
   obtain ⟨f0, f2, f3⟩ := hf
   have happ1 : ∀ y, t (t' y) = y := fun y => by
-    simpa [Module.End.mul_apply] using LinearMap.congr_fun h1 y
+    simpa [mul_apply_eq_comp] using LinearMap.congr_fun h1 y
   have happ2 : ∀ y, t' (t y) = y := fun y => by
-    simpa [Module.End.mul_apply] using LinearMap.congr_fun h2 y
+    simpa [mul_apply_eq_comp] using LinearMap.congr_fun h2 y
   have htz : ∀ y, t (Z y) = Z (t y) := fun y => by
-    simpa [Module.End.mul_apply] using LinearMap.congr_fun htZ y
+    simpa [mul_apply_eq_comp] using LinearMap.congr_fun htZ y
   have ht'z : ∀ y, t' (Z y) = Z (t' y) := fun y => by
     have h : Z y = t (Z (t' y)) := by rw [htz, happ1]
     rw [h, happ2]
@@ -1350,7 +1350,7 @@ theorem eich_pow_apply {a b : V} (ha : Q a = 0) (hab : polar Q a b = 0) (n : ℕ
   | zero => simp [eich_zero_right]
   | succ n ih =>
     have hn : polar Q a ((n : K) • b) = 0 := by rw [polar_smul_right, hab, smul_zero]
-    rw [pow_succ', Module.End.mul_apply, ih, eich_comp a b ((n : K) • b) ha hab hn]
+    rw [pow_succ', mul_apply_eq_comp, ih, eich_comp a b ((n : K) • b) ha hab hn]
     congr 2
     rw [Nat.cast_succ, add_smul, one_smul, add_comm]
 
@@ -1380,16 +1380,16 @@ theorem polar_toE_of_mem {A : GL (Fin d) K} (hA : A ∈ matrixIsometries Q) (x y
 
 omit [NeZero d] in
 theorem exists_eich_mem (hp2 : p ≠ 2)
-    (hab : ∃ m : ℕ, Nat.card (Abelianization (matrixIsometries Q)) = 2 ^ m) {a b : Fin d → K}
+    (hab : ∃ m : ℕ, Nat.card (Group.Abelianization (matrixIsometries Q)) = 2 ^ m) {a b : Fin d → K}
     (ha : Q a = 0) (hab' : polar Q a b = 0) : ∃ f : matrixDerived Q, toE f.val = eich Q a b := by
   have hba : polar Q a (-b) = 0 := by rw [polar_neg_right, hab', neg_zero]
   have h1 : eich Q a b * eich Q a (-b) = 1 := by
     refine LinearMap.ext fun x => ?_
-    rw [Module.End.mul_apply, eich_comp a b (-b) ha hab' hba x, add_neg_cancel, eich_zero_right]
+    rw [mul_apply_eq_comp, eich_comp a b (-b) ha hab' hba x, add_neg_cancel, eich_zero_right]
     rfl
   have h2 : eich Q a (-b) * eich Q a b = 1 := by
     refine LinearMap.ext fun x => ?_
-    rw [Module.End.mul_apply, eich_comp a (-b) b ha hba hab' x, neg_add_cancel, eich_zero_right]
+    rw [mul_apply_eq_comp, eich_comp a (-b) b ha hba hab' x, neg_add_cancel, eich_zero_right]
     rfl
   set A : GL (Fin d) K := glOfEnd (eich Q a b) (eich Q a (-b)) h1 h2 with hA
   have hAE : toE A = eich Q a b := toE_glOfEnd _ _ h1 h2
@@ -1404,7 +1404,7 @@ theorem exists_eich_mem (hp2 : p ≠ 2)
   exact ⟨⟨A, mem_matrixDerived_of_pow_eq_one hp2 hab hiso hpow⟩, hAE⟩
 
 theorem exists_cay_mem (hp2 : p ≠ 2) (h2 : (2 : K) ≠ 0)
-    (hab : ∃ m : ℕ, Nat.card (Abelianization (matrixIsometries Q)) = 2 ^ m)
+    (hab : ∃ m : ℕ, Nat.card (Group.Abelianization (matrixIsometries Q)) = 2 ^ m)
     {Z : Module.End K (Fin d → K)} (hZ : IsSkew (Q := Q) Z) (hn : Z ^ p = 0) (t : K) :
     ∃ f : matrixDerived Q, toE f.val = cay Z p t := by
   have h1 := cay_neg_mul hn t
@@ -1656,8 +1656,8 @@ theorem semilin_conj_nilpotent {Φ : V ≃+ V} {z Y : Module.End K V} (hz : IsNi
     | zero => intro v; simp
     | succ k ih =>
       intro v
-      rw [pow_succ', Module.End.mul_apply, ih, hY, AddEquiv.symm_apply_apply, pow_succ',
-        Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp, ih, hY, AddEquiv.symm_apply_apply, pow_succ',
+        mul_apply_eq_comp]
   refine ⟨m, LinearMap.ext fun v => ?_⟩
   rw [key, hm]; simp
 
@@ -1688,14 +1688,14 @@ theorem comm_of_fix {gp : similarityPairs Q} {f : matrixDerived Q} {c0 : K}
     intro v
     have e1 : Φ ((c0 • toE f.val - 1) (Φ.symm v)) =
         Φ (c0 • toE f.val (Φ.symm v)) - v := by
-      rw [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, map_sub,
+      rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, map_sub,
         AddEquiv.apply_symm_apply]
     have e2 : Φ (c0 • toE f.val (Φ.symm v)) = c0 • Φ (toE f.val (Φ.symm v)) := by
       have := coordinateSemilinearMap_smul gp.val c0 (toE f.val (Φ.symm v))
       rw [hc0] at this
       exact this
     rw [e1, e2, hrel, hY]
-    simp only [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply]
+    simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self]
     rw [smul_comm]
   have hYn : IsNilpotent Y := semilin_conj_nilpotent hnil hYv
   have h1 : (c1 : K) • (1 + (c0 • toE f.val - 1)) = 1 + Y := by
@@ -1787,7 +1787,7 @@ variable {K : Type} [Field K] {d : ℕ} [NeZero d] {Q : QuadraticForm K (Fin d �
 
 theorem uniq_orth (hnd : (polarBilin Q).Nondegenerate) (hd : 5 ≤ d) (h2 : (2 : K) ≠ 0)
     (hp2 : p ≠ 2)
-    (hab : ∃ m : ℕ, Nat.card (Abelianization (matrixIsometries Q)) = 2 ^ m)
+    (hab : ∃ m : ℕ, Nat.card (Group.Abelianization (matrixIsometries Q)) = 2 ^ m)
     {s0 : matrixDerived Q} {c : K} (hcc : c * c = 1) (hG : gEnd s0 c ^ p = 1)
     (hG1 : gEnd s0 c ≠ 1) {α : MulAut (matrixProjectiveDerived Q)}
     (hα : α ∈ matrixProjectiveImage Q) (hcop : (orderOf α).Coprime p)
@@ -1836,7 +1836,7 @@ theorem uniq_orth (hnd : (polarBilin Q).Nondegenerate) (hd : 5 ≤ d) (h2 : (2 :
   have hAv : ∀ v, A v = Φ v := fun _ => rfl
   have hAZ : A * zEnd p s0 c = zEnd p s0 c * A := by
     refine LinearMap.ext fun v => ?_
-    rw [Module.End.mul_apply, Module.End.mul_apply, hAv, hAv]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hAv, hAv]
     exact hZc v
   set μ : K := (multiplier Q gp : K) with hμdef
   have hμ : μ ≠ 0 := (multiplier Q gp).ne_zero
@@ -1940,7 +1940,7 @@ theorem innerCoreFree_of_orthModel {S : Type} [Group S] [Finite S] (hS : IsSimpl
     (hnab : ∃ a b : S, a * b ≠ b * a) {K : Type} [Field K] {p : ℕ} [Fact p.Prime] [CharP K p]
     (hp2 : p ≠ 2) {d : ℕ} (hd : 5 ≤ d) (Q : QuadraticForm K (Fin d → K))
     (hnd : (polarBilin Q).Nondegenerate) (hQ : ∃ v, Q v ≠ 0)
-    (hab : ∃ m : ℕ, Nat.card (Abelianization (matrixIsometries Q)) = 2 ^ m)
+    (hab : ∃ m : ℕ, Nat.card (Group.Abelianization (matrixIsometries Q)) = 2 ^ m)
     (hE : matrixProjectiveImage Q = ⊤) (e : S ≃* matrixProjectiveDerived Q) :
     ∀ x ∈ innerAut S, orderOf x = p → ∀ H : Subgroup (MulAut S), innerAut S ≤ H →
       GLAPPrimeCoreOf p (H ⊓ Subgroup.centralizer ({x} : Set (MulAut S))) = ⊥ := by

@@ -64,7 +64,7 @@ theorem eq_one_of_pow_eq_one_of_commute (H : S4.Hyp4 S g) {x : S.O} {m : ℕ} (h
     refine ⟨(s : S.Qt ≃ₗ[ZMod 2] S.Qt) w, ?_⟩
     have hc : (s : S.Qt ≃ₗ[ZMod 2] S.Qt) (e w) = e ((s : S.Qt ≃ₗ[ZMod 2] S.Qt) w) := by
       have := congrArg (fun y : S.O => (y : S.Qt ≃ₗ[ZMod 2] S.Qt) w) (hcomm s hs)
-      simpa [he, LinearEquiv.mul_apply] using this
+      simpa [he, mul_apply_eq_comp] using this
     simp [hf, map_sub, hc]
   obtain ⟨w, hw⟩ := S4.cl_a_mem_of_invariant H hUne hinv
   have hfix : e (S.cl (g * S.z * g⁻¹)) = S.cl (g * S.z * g⁻¹) :=

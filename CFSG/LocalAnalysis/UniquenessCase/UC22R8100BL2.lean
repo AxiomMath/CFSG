@@ -58,8 +58,8 @@ theorem uc22r8100b_torus_frame {X : Type} [Group X] [Finite X] {n : ℕ} (h : Is
   have hez : e ((z : Q) : X) = diagSL μ := hx
   have hS : ∀ s ∈ (Q : Subgroup X), e s ∈ torusSL K := by
     intro s hs
-    rw [← centralizer_diagSL hμ, Subgroup.mem_centralizer_singleton_iff, ← hez, ← map_mul,
-      ← map_mul, hz0c s hs]
+    rw [← centralizer_diagSL hμ, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+      ← hez, ← map_mul, ← map_mul, hz0c s hs]
   refine ⟨K, hKf, hKfin, inferInstance, e, hK, ⟨μ, hμ, ⟨_, ((z : Q)).2, hez⟩⟩, ?_, ?_⟩
   · rintro _ ⟨s, hs, rfl⟩
     exact hS s hs

@@ -102,7 +102,7 @@ theorem semi_eq_of_tvSub (hT : (tvSub h).map δ.toMonoidHom = tvSub h) :
   have htT : t ∈ tvSub h := by
     refine ⟨(mem_ker_zBlockHom h _).mpr (eich_mem_eichSub h (valid_zero h hc1)), ?_⟩
     funext k
-    simp [avec, hts, hEdef, one_apply]
+    simp [avec, hts, hEdef]
   have hδt : δ t ∈ tvSub h := by
     rw [← hT]
     exact ⟨t, htT, rfl⟩

@@ -450,8 +450,8 @@ private theorem Tmat_mul_transvection_diag (hC : Levi108 K L R N Y ρ μ T)
     simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.add_apply, Matrix.one_apply,
       Matrix.vecMulVec, e₀, Pi.single_apply, u3, h11, h12, h21, h22,
       hg0, hg2]
-  all_goals try field_simp [hβ]
-  all_goals try ring
+  all_goals field_simp [hβ]
+  all_goals ring
 
 private theorem exists_diag (hC : Levi108 K L R N Y ρ μ T) {k : GG L} (hk : k ∈ Kfrak L R) :
     ∃ (x : ↥(NLY L Y)) (β α : K), mkN L Y x = k ∧

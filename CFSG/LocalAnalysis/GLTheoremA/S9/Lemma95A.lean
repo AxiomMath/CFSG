@@ -750,14 +750,14 @@ private theorem embedEnd_mul {d : ℕ} (hd : d ≤ 2) (L M : (Fin d → F) →�
   have hπx : projCoord hd (embedEnd hd M w) = M (projCoord hd w) := by
     rw [embedEnd_apply, map_add, map_sub, projCoord_embedCoord, projCoord_embedCoord, sub_self,
       add_zero]
-  rw [Module.End.mul_apply, embedEnd_apply, embedEnd_apply, hπx, Module.End.mul_apply]
+  rw [mul_apply_eq_comp, embedEnd_apply, embedEnd_apply, hπx, mul_apply_eq_comp]
   rw [embedEnd_apply]
   abel
 
 private theorem embedEnd_one {d : ℕ} (hd : d ≤ 2) : embedEnd hd (1 : (Fin d → F) →ₗ[F] (Fin d → F)) = 1 := by
   apply LinearMap.ext
   intro w
-  rw [embedEnd_apply, Module.End.one_apply]
+  rw [embedEnd_apply, one_apply_eq_self]
   abel
 
 private theorem embedEnd_injective {d : ℕ} (hd : d ≤ 2) (L : (Fin d → F) →ₗ[F] (Fin d → F))
@@ -766,7 +766,7 @@ private theorem embedEnd_injective {d : ℕ} (hd : d ≤ 2) (L : (Fin d → F) �
   intro v
   have h1 : embedCoord d (L v) = embedCoord d v := by
     have h := LinearMap.congr_fun hL (embedCoord d v)
-    rw [embedEnd_apply, projCoord_embedCoord, Module.End.one_apply, sub_self, add_zero] at h
+    rw [embedEnd_apply, projCoord_embedCoord, one_apply_eq_self, sub_self, add_zero] at h
     exact h
   have h2 := congrArg (projCoord hd) h1
   rw [projCoord_embedCoord, projCoord_embedCoord] at h2

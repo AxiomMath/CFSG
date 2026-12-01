@@ -37,16 +37,13 @@ private lemma ggF4H4Psl64_card_modEq_lm {F W : Type*} [Field F] [Finite F]
   let : Fintype F := Fintype.ofFinite F
   have : Finite W := Module.finite_of_finite F
   let : Fintype W := Fintype.ofFinite W
-  let φ : Function.End W := (f : W → W)
-  have hf' : φ ^ ℓ = 1 := by
-    funext w
-    change (⇑f)^[ℓ] w = id w
-    rw [← Module.End.coe_pow, hf]
+  have hf' : (⇑f)^[ℓ] = id := by
+    rw [← FunLike.coe_pow_eq_iterate, hf]
     rfl
-  have hmod := Equiv.Perm.card_fixedPoints_modEq (α := W) (f := φ)
+  have hmod := Equiv.Perm.card_fixedPoints_modEq (α := W) (f := ⇑f)
     (p := ℓ) (n := 1) (by simpa using hf')
   rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card] at hmod
-  have hfix : Nat.card φ.fixedPoints =
+  have hfix : Nat.card (Function.fixedPoints (⇑f)) =
       Nat.card (LinearMap.ker (f - 1)) :=
     Nat.card_congr (Equiv.subtypeEquivRight fun w => by
       rw [Function.mem_fixedPoints_iff, LinearMap.mem_ker, LinearMap.sub_apply]
@@ -98,10 +95,10 @@ theorem ggF4H4Psl64_invariant_bot_or_top {F V : Type*} [Field F] [Finite F] (hF 
   let aU : U →ₗ[F] U := (a : V →ₗ[F] V).restrict hU
   have haU : aU ^ 13 = 1 := by
     ext x
-    rw [Module.End.coe_pow]
+    rw [FunLike.coe_pow_eq_iterate]
     have hsem : Function.Semiconj (Subtype.val : U → V) aU (a : V → V) := fun x => rfl
     rw [hsem.iterate_right 13 x]
-    rw [← LinearEquiv.coe_pow, ha]
+    rw [← FunLike.coe_pow_eq_iterate, ha]
     rfl
   have hkerU : LinearMap.ker (aU - 1) = ⊥ := by
     rw [Submodule.eq_bot_iff]

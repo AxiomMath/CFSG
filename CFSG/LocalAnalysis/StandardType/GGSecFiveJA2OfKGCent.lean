@@ -42,7 +42,7 @@ theorem ggWeyl_orderOf_conj_mul_conj_eq_three {I : Type} [Fintype I] [DecidableE
   have h := CoxeterSystem.orderOf_simple_mul_simple (coxeterMatrix hA).toCoxeterSystem a b
   rw [CoxeterMatrix.toCoxeterSystem_simple] at h
   rw [h]
-  simp only [coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply]
+  simp only [coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply]
   rw [show A a b * A b a = 1 by rw [hab, hba]; norm_num, TauCeti.coxeterOrder_one]
 
 section Frame

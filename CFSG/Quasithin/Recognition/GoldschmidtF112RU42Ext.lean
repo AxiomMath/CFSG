@@ -264,12 +264,12 @@ theorem y9U42_ext {L1 L2 S : Subgroup G} (hF : F112Hyp L1 L2 S) (h2 : VA5 L2)
     have hzC : z ∈ C :=
       ⟨hz, Subgroup.mem_centralizer_iff.mpr (fun k hk => (hzc k hk).symm)⟩
     exact hCL z hzC (hOPL (hCO hzC))
-  have : DSLeaf LeafFaithfulA5 := ⟨leafFaithfulA5⟩
-  have : DSLeaf LeafShort2OfA5 := ⟨leafShort2OfA5⟩
-  have : DSLeaf LeafM3 := ⟨leafM3⟩
-  have : DSLeaf LeafAlt5OfOrth := ⟨leafAlt5OfOrth⟩
-  refine ⟨?_, ?_, Gold14610.isBlock2_of_short (leafShort2OfA5 h2 hct hE hO16L) le_rfl
-    Subgroup.le_normalizer, leafOmega4MinusOfOrth h2 hct hE hO16L hNat,
+  have hFA5 : DSLeaf LeafFaithfulA5 := ⟨leafFaithfulA5⟩
+  have hShort : DSLeaf LeafShort2OfA5 := ⟨leafShort2OfA5 hFA5⟩
+  have hM3 : DSLeaf LeafM3 := ⟨leafM3⟩
+  have hAlt : DSLeaf LeafAlt5OfOrth := ⟨leafAlt5OfOrth⟩
+  refine ⟨?_, ?_, Gold14610.isBlock2_of_short (leafShort2OfA5 hFA5 h2 hct hE hO16L) le_rfl
+    Subgroup.le_normalizer, leafOmega4MinusOfOrth hFA5 hShort hM3 hAlt h2 hct hE hO16L hNat,
     leafAlt5OfOrth h2 hct hE hO16L hNat⟩
   · intro hz z hz'
     have hz1 : z = 1 := hCP z (hSP hz'.1) fun k hk =>

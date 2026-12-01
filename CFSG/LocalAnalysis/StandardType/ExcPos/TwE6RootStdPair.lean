@@ -179,7 +179,8 @@ theorem exists_longRoot_twE6
   · refine ⟨1, β, hβmem, ?_, ?_⟩
     · intro δ hδ
       exact hmax δ ((mem_roots_twistedE6 n f δ).mp hδ)
-    · rfl
+    · rw [map_one]
+      rfl
 
 theorem twE6_stdPair
     {X : Type} [Group X] {n f p : ℕ} {ψ : (ggU .twistedE6 n f).K →* X}

@@ -36,9 +36,9 @@ theorem mem_leechQ_iff_isConj_mul
 
 theorem co1Act_co1Act_of_mul_self {r : Co1} (h : r * r = 1) (x : Fin 24 → ZMod 2) :
     co1Act r (co1Act r x) = x := by
-  calc co1Act r (co1Act r x) = (co1Act r * co1Act r) x := (Module.End.mul_apply _ _ _).symm
+  calc co1Act r (co1Act r x) = (co1Act r * co1Act r) x := (mul_apply_eq_comp _ _ _).symm
     _ = co1Act (r * r) x := by rw [map_mul]
-    _ = x := by rw [h, map_one, Module.End.one_apply]
+    _ = x := by rw [h, map_one, one_apply_eq_self]
 
 theorem exists_good_lift
     (I : GMSInterfaces d₀ G) (hG : GMSF1Type d₀ a z₀) (hw : IsConj z₀ w)

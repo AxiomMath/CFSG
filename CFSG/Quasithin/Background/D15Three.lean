@@ -63,7 +63,8 @@ theorem qInt_le_two_of {A H V : Subgroup G} (hV : IsElemAbelian 2 V) (hAH : A �
   have h2a : 2 ^ rkIdx (fixV (autOn A V)) ≤ 2 ^ (2 * rk (autOn A V)) := by
     calc 2 ^ rkIdx (fixV (autOn A V)) ≤ (fixV (autOn A V)).index :=
           Nat.le_of_dvd (Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite))
-            pow_padicValNat_dvd
+            (by simpa only [rkIdx, Nat.padicValNat_def] using
+              pow_multiplicity_dvd 2 (fixV (autOn A V)).index)
       _ = (Subgroup.centralizer (A : Set G)).relIndex V := hindex
       _ ≤ ((Subgroup.centralizer (V : Set G)).relIndex A) ^ 2 := hidx
       _ = 2 ^ (2 * rk (autOn A V)) := by rw [← hcard, hb, ← pow_mul, mul_comm]

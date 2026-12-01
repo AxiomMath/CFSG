@@ -52,12 +52,12 @@ theorem solvable_quadratic_plane_common_fixed_vector {field : Type u} {space : T
   have hsecondProjective : linearProjectiveAction field space second point = point := hpoint (projection secondMember)
   have hfirstFixed : first point.rep = point.rep := by
     apply (linear_pElement_fixed_projective_iff_fixed_vector prime hprime first 1
-      (by simpa only [pow_one] using hfirstPower) point.rep point.rep_nonzero).mp
+      (by simpa only [pow_one] using hfirstPower) point.rep point.rep_ne_zero).mp
     simpa only [Projectivization.mk_rep] using hfirstProjective
   have hsecondFixed : second point.rep = point.rep := by
     apply (linear_pElement_fixed_projective_iff_fixed_vector prime hprime second 1
-      (by simpa only [pow_one] using hsecondPower) point.rep point.rep_nonzero).mp
+      (by simpa only [pow_one] using hsecondPower) point.rep point.rep_ne_zero).mp
     simpa only [Projectivization.mk_rep] using hsecondProjective
-  exact ⟨point.rep, point.rep_nonzero, hfirstFixed, hsecondFixed⟩
+  exact ⟨point.rep, point.rep_ne_zero, hfirstFixed, hsecondFixed⟩
 
 end CFSG.RankThreeEvenClassification.Helpers

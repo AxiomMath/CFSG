@@ -25,11 +25,11 @@ variable {ι : Type} [Fintype ι]
     (by
       intro x x' y
       simp only [Pi.add_apply, Finset.sum_add_distrib, add_mul]
-      try ring)
+      ring)
     (by
       intro c x y
       simp only [Pi.smul_apply, smul_eq_mul, mul_assoc, ← Finset.mul_sum]
-      try ring)
+      ring)
     (by
       intro x y y'
       simp only [Pi.add_apply, Finset.sum_add_distrib, mul_add]
@@ -37,7 +37,7 @@ variable {ι : Type} [Fintype ι]
     (by
       intro c x y
       simp only [Pi.smul_apply, smul_eq_mul, mul_left_comm _ c, ← Finset.mul_sum]
-      try ring)
+      ring)
 
 theorem gramForm_apply (x y : ι → ZMod 2) :
     gramForm ι x y = (∑ i, x i) * (∑ i, y i) + ∑ i, x i * y i := rfl

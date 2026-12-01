@@ -215,7 +215,7 @@ private theorem l6m6_claim1 {p : ℕ} {V : Type*} [AddCommGroup V] [Module (ZMod
   | one => intro x; simp
   | mul_simple_left w i ih =>
       intro x
-      rw [map_mul, LinearEquiv.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
       rw [ih x, hρ i, l6m6_alpha_H (p := p) h α hpair (w • x) i,
         ← l6m6_H_single (p := p) h i, ← l6m6_H_sub_smul (p := p) h]
       rw [mul_smul, simple_smul, l6m6_reflect_eq]
@@ -244,7 +244,7 @@ private theorem l6m6_claim2 {p : ℕ} {V : Type*} [AddCommGroup V] [Module (ZMod
   | one => intro x v; simp
   | mul_simple_right w i ih =>
       intro x v
-      rw [map_mul, LinearEquiv.mul_apply, mul_smul]
+      rw [map_mul, mul_apply_eq_comp, mul_smul]
       rw [ih (simple .E8 i • x) (ρ (simple .E8 i) v)]
       exact l6m6_A_simple (p := p) h α hpair ρ hρ i x v
 
@@ -286,11 +286,11 @@ theorem ggMaxRank_weyl_refl_form
   intro v
   rw [hsconj]
   have hstep : ρ (w * simple .E8 i * w⁻¹) v = ρ w (ρ (simple .E8 i) (ρ w⁻¹ v)) := by
-    simp only [map_mul, LinearEquiv.mul_apply]
+    simp only [map_mul, mul_apply_eq_comp]
   rw [hstep, hρ i]
   rw [map_sub, map_smul]
   have hww : ρ w (ρ w⁻¹ v) = v := by
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     simp
   have hA : α i (ρ w⁻¹ v) = l6m6_A p α β v := by
     have h2 := l6m6_claim2 (p := p) h α hpair ρ hρ w⁻¹ β v

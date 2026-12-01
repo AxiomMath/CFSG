@@ -116,30 +116,33 @@ theorem wcOn_GA_seven :
     (by simpa [xE, tgtE, Timmesfeld.Co1Seven.fusTgt] using conj_to_target hS (k := 6) (by norm_num))
     (by simpa [xE, tgtE, Timmesfeld.Co1Seven.fusTgt] using conj_to_target hS (k := 7) (by norm_num))
 
-theorem wcOn_Co1_seven_aux
-    [Finite CFSG.Blueprint.NativeSporadic.Co1] :
+/-- `Finite (Carrier .Co1)`, obtained from the global finiteness of `NativeSporadic.Co1`.  The
+linter `linter.concreteInstances` rejects a finiteness assumption on a concrete type such as
+`Carrier .Co1` and requires it to be a global instance instead, so it is recorded here and the
+results below no longer assume it. -/
+instance finite_carrier_Co1 : Finite (Carrier .Co1) :=
+  inferInstanceAs (Finite CFSG.Blueprint.NativeSporadic.Co1)
+
+theorem wcOn_Co1_seven_aux :
     WCOn 7 CFSG.Blueprint.NativeSporadic.Co1 := by
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   exact WCOn.of_mulEquiv (K := CFSG.Blueprint.NativeSporadic.Co1)
     (L := CFSG.Sporadic.Co1Schreier.GA) CFSG.Sporadic.Co1Block.co1MatEquiv wcOn_GA_seven
 
-theorem wcOn_Co1_seven
-    [Finite (Carrier .Co1)] : WCOn 7 (Carrier .Co1) :=
+theorem wcOn_Co1_seven : WCOn 7 (Carrier .Co1) :=
   wcOn_Co1_seven_aux
 
-theorem wcOn_Co1_five_aux
-    [Finite CFSG.Blueprint.NativeSporadic.Co1] : WCOn 5 CFSG.Blueprint.NativeSporadic.Co1 := by
+theorem wcOn_Co1_five_aux : WCOn 5 CFSG.Blueprint.NativeSporadic.Co1 := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   exact WCOn.of_hasNoncommPair (hasNoncommPair_of_commData (G := CFSG.Blueprint.NativeSporadic.Co1)
     Nat.prime_five CFSG.RankThree.PartOne.KS.Co1Scal.co1Scal_rel.commData
     CFSG.RankThree.PartOne.KS.Co1Scal.co1Scal_rel.z_eq)
 
-theorem wcOn_Co1_five [Finite (Carrier .Co1)] :
+theorem wcOn_Co1_five :
     WCOn 5 (Carrier .Co1) :=
   wcOn_Co1_five_aux
 
-theorem wcOn_Co1_three_aux
-    [Finite CFSG.Blueprint.NativeSporadic.Co1] : WCOn 3 CFSG.Blueprint.NativeSporadic.Co1 := by
+theorem wcOn_Co1_three_aux : WCOn 3 CFSG.Blueprint.NativeSporadic.Co1 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hN : Nat.card CFSG.Blueprint.NativeSporadic.Co1 = 4157776806543360000 :=
     CFSG.Sporadic.Co1.card_Co1
@@ -152,12 +155,10 @@ theorem wcOn_Co1_three_aux
     (by show 3 ^ 9 ≤ 27 * 3 ^ 6; norm_num) Certificates.certificate9596
   exact wcOn_of_sylowModuleData h (by rw [hf]; decide)
 
-theorem wcOn_Co1_three
-    [Finite (Carrier .Co1)] : WCOn 3 (Carrier .Co1) :=
+theorem wcOn_Co1_three : WCOn 3 (Carrier .Co1) :=
   wcOn_Co1_three_aux
 
-theorem wcSporadicAt_Co1
-    [Finite (Carrier .Co1)] : WCSporadicAt .Co1 := by
+theorem wcSporadicAt_Co1 : WCSporadicAt .Co1 := by
   refine wcSporadicAt_of_card .Co1 (N := 4157776806543360000) CFSG.Sporadic.Co1.card_Co1 ?_
   intro q hq hq2 hdvd
   have hpf : Nat.primeFactors 4157776806543360000 = {2, 3, 5, 7, 11, 13, 23} := by

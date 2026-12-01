@@ -21,7 +21,7 @@ theorem map_eq_of_isInv (hW : IsInv ρ W) (γ : Γ) :
   refine le_antisymm (Submodule.map_le_iff_le_comap.mpr fun w hw => hW γ w hw) fun w hw => ?_
   refine ⟨ρ γ⁻¹ w, hW γ⁻¹ w hw, ?_⟩
   change ρ γ (ρ γ⁻¹ w) = w
-  rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
   rfl
 
 variable (ρ W) in
@@ -34,7 +34,7 @@ variable (ρ W) in
     simp
   map_mul' γ δ := by
     ext w
-    simp [LinearEquiv.mul_apply]
+    simp [mul_apply_eq_comp]
 
 theorem resGL_apply (hW : IsInv ρ W) (γ : Γ) (w : W) :
     (((resGL ρ W hW γ : LinearMap.GeneralLinearGroup (ZMod 2) W) : W →ₗ[ZMod 2] W) w : V) =

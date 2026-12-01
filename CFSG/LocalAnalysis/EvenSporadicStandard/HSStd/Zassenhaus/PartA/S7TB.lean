@@ -155,7 +155,7 @@ theorem PA5.s7tb_inf_eq_bot (hb : PAB G L t E W z) (a : PA5 L t E z) :
     (natCard_fusionOddCore_odd' _)
   · intro v hv b hb'
     exact Subtype.ext (a.s7tb_Vsub_comm_Abar hb ((a.s7tb_mem_V hb v).1 hv) hb')
-  · refine sup_le ?_ ?_ <;> rw [zpowers_le] <;> rw [mem_centralizer_singleton_iff]
+  · refine sup_le ?_ ?_ <;> rw [zpowers_le, mem_centralizer_singleton_iff, commute_iff_eq]
     exact Subtype.ext (a.s7_ub_t hb)
   · intro b hb'
     rw [mem_centralizer_singleton_iff]
@@ -167,7 +167,8 @@ theorem PA5.s7tb_inv_comm (hb : PAB G L t E W z) (a : PA5 L t E z) :
     (∀ x ∈ Open.fusionOddCore ↥a.s7_N₁, a.s7_tT hb * x * (a.s7_tT hb)⁻¹ = x⁻¹) ∧
     ∀ x ∈ Open.fusionOddCore ↥a.s7_N₁, ∀ x' ∈ Open.fusionOddCore ↥a.s7_N₁, x * x' = x' * x := by
   refine inv_of_centralizer_eq_bot (O := Open.fusionOddCore ↥a.s7_N₁) (t := a.s7_tT hb)
-    (Subtype.ext hb.t_mul_t) (fun o ho => Normal.conj_mem inferInstance o ho _) ?_
+    (Subtype.ext hb.t_mul_t) (fun o ho =>
+      (inferInstance : (Open.fusionOddCore ↥a.s7_N₁).Normal).conj_mem o ho _) ?_
   intro o ho hc
   have h : o ∈ Open.fusionOddCore ↥a.s7_N₁ ⊓ centralizer ({a.s7_tT hb} : Set ↥a.s7_N₁) :=
     ⟨ho, mem_centralizer_singleton_iff.2 hc.symm⟩

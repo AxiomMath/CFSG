@@ -147,7 +147,7 @@ theorem exists_ringHom_range {p e : ℕ} [Fact p.Prime] (he : 0 < e) :
     rw [← map_pow, ← hcardK, FiniteField.pow_card]
   refine ⟨ι.toRingHom, fun x => ⟨fun hx => ?_, ?_⟩⟩
   · have hp1 : 1 < p ^ e := Nat.one_lt_pow he.ne' (Fact.out : p.Prime).one_lt
-    have hQ0 := FiniteField.X_pow_card_sub_X_ne_zero (GaloisField p (2 * e)) hp1
+    have hQ0 := X_pow_sub_X_ne_zero (R := GaloisField p (2 * e)) hp1
     by_contra hxT
     have hxT' : x ∉ Finset.univ.image ι := by
       intro h
@@ -164,7 +164,7 @@ theorem exists_ringHom_range {p e : ℕ} [Fact p.Prime] (he : 0 < e) :
     have h1 := Polynomial.card_le_degree_of_subset_roots hS
     rw [Finset.card_insert_of_notMem hxT', Finset.card_image_of_injective _
       (show Function.Injective ι from ι.toRingHom.injective),
-      Finset.card_univ, hcardK, FiniteField.X_pow_card_sub_X_natDegree_eq _ hp1] at h1
+      Finset.card_univ, hcardK, natDegree_X_pow_sub_X hp1] at h1
     omega
   · rintro ⟨y, rfl⟩
     exact hmem y

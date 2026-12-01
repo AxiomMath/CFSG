@@ -184,7 +184,7 @@ theorem numerics
     ((B6.isPGroup_of_isElemAbelian h.elem).to_le inf_le_right) (V ⊓ B6.conjSub g⁻¹ V)
   have hrk : rk ↥(autI h.elem (conjSubgroup V g ⊓ pCoreOf 2 I)) = b := by
     unfold rk
-    rw [hcard, hb, padicValNat.prime_pow]
+    rw [hcard, hb, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hPeq : conjSubgroup V g ⊓ pCoreOf 2 I ⊔ V ⊓ pCoreOf 2 I =
       (kerIn (M ⊓ I) I ⊓ V) ⊔ B6.conjSub g⁻¹ (kerIn (M ⊓ I) I ⊓ V) := by
     rw [hp.conjSub_kerIn_inf_eq, hp.kerIn_inf_eq, sup_comm, econj]

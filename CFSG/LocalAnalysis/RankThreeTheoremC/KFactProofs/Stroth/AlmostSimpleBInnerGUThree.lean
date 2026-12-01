@@ -137,7 +137,7 @@ theorem eq_bot_of_normal_isPGroup_two_sesqUnitaryGroup_three_two (_hℓ : ℓ = 
       ∀ k : ↥K, k • (g • x) = g • x := by
     intro g x hx k
     have hkn : g⁻¹ * (k : ↥(sesqUnitaryGroup Hf)) * g ∈ K := by
-      have := Subgroup.Normal.conj_mem ‹K.Normal› (k : ↥(sesqUnitaryGroup Hf)) k.2 g⁻¹
+      have := Subgroup.Normal.conj_mem (k : ↥(sesqUnitaryGroup Hf)) k.2 g⁻¹
       simpa using this
     have h1 : (g⁻¹ * (k : ↥(sesqUnitaryGroup Hf)) * g) • x = x := hx ⟨_, hkn⟩
     calc k • (g • x) = ((k : ↥(sesqUnitaryGroup Hf)) * g) • x :=

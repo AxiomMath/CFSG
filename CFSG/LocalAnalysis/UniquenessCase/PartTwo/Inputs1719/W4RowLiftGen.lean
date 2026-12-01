@@ -89,7 +89,7 @@ theorem le_closure_centralizer_of_lift (ψ : Lift L Y R P) {d e : MulAut W} (hd 
         ψ.toG (⟨u, Subgroup.mem_sup_right hu⟩ * x') := by
       rw [map_mul, map_mul]
       exact hx'
-    simpa using congrArg (fun z : ↥(L ⊔ Y) => (z : MulAut W)) (ψ.eq_of_hom_eq h1)
+    exact congrArg (fun z : ↥(L ⊔ Y) => (z : MulAut W)) (ψ.eq_of_hom_eq h1)
   let S : Set ↥(L ⊔ Y) := {x | (x : MulAut W) ∈
     ((Subgroup.centralizer {d} : Subgroup (MulAut W)) : Set (MulAut W)) ∪
       (Subgroup.centralizer {e} : Subgroup (MulAut W))}

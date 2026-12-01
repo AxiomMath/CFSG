@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Parrott.Section3Commutator
+public import TauCeti.Algebra.Group.Subgroup.Pointwise
 public import TauCeti.GroupTheory.SemidirectProduct
 
 public section
@@ -96,7 +97,7 @@ theorem sup_Fsub_Wsub_sigma1Nine (h : Tim79a.ParrottHyp z) :
     rw [hA]
     exact h
   obtain ⟨b, hb, a, ha, hba⟩ :=
-    (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left
+    (Subgroup.mem_sup_of_right_le_normalizer_left
       (H := P) (K := A) hnorm).mp (show (j : G) ∈ P ⊔ A by rwa [sup_comm])
   change a ∈ (J z) ⊓ Subgroup.centralizer ({(sigma1Nine D : G)} : Set G) at ha
   have haJ : a ∈ J z := ha.1
@@ -104,7 +105,7 @@ theorem sup_Fsub_Wsub_sigma1Nine (h : Tim79a.ParrottHyp z) :
   have hbJ : b ∈ J z := commutator_le_J_sigma1Nine (z := z) D hb
   have hjeq : j = (⟨b, hbJ⟩ : J z) * ⟨a, haJ⟩ := by
     apply Subtype.ext
-    simpa using hba
+    simpa using hba.symm
   rw [hjeq, map_mul]
   rw [← sup_comm]
   apply Subgroup.mul_mem_sup

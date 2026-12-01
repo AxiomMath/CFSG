@@ -62,7 +62,7 @@ theorem top_le_joinH_uni [Finite F] (hr : (orderOf σ).Prime) {β γ : F}
     ext a b
     fin_cases a <;> fin_cases b <;>
       simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.single_apply, Matrix.one_apply]
-    all_goals ring
+    ring
   have e2 : conjGL3 (uniGL β γ)
       (SpecialLinearGroup.transvection (show (2 : Fin 3) ≠ 1 by decide) (1 : F)) =
       SpecialLinearGroup.transvection (show (0 : Fin 3) ≠ 1 by decide) γ *

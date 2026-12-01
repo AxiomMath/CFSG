@@ -411,7 +411,7 @@ theorem exists_coords {X : Type} [Group X] [Finite X] {L : Subgroup X} {t₀ : X
       obtain ⟨y, hy, hyt⟩ := Subgroup.mem_map.mp hcomm
       have hy' : y = ⟨t₀, ht₀C⟩ := Subtype.ext hyt
       rwa [← hy']
-    have hk : χ ⟨t₀, ht₀C⟩ = 1 := Abelianization.commutator_subset_ker χ hmem
+    have hk : χ ⟨t₀, ht₀C⟩ = 1 := Group.Abelianization.commutator_le_ker χ hmem
     have hΨt : Ψ.symm ⟨t₀, ht₀C⟩ = SemidirectProduct.inl (Multiplicative.ofAdd (Pi.single 0 1)) := by
       rw [MulEquiv.symm_apply_eq]
       apply Subtype.ext

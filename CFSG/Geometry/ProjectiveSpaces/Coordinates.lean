@@ -328,7 +328,7 @@ theorem toProj_injective {o : P} (ho : o ∉ H) : Function.Injective (toProj hA 
 theorem toProj_surjective {o : P} (ho : o ∉ H) : Function.Surjective (toProj hA ho) := by
   intro x
   obtain ⟨u, hu, rfl⟩ : ∃ u hu, x = Projectivization.mk (Scalar hA) u hu :=
-    ⟨x.rep, x.rep_nonzero, (Projectivization.mk_rep x).symm⟩
+    ⟨x.rep, x.rep_ne_zero, (Projectivization.mk_rep x).symm⟩
   obtain ⟨c, w⟩ := u
   by_cases hc : c = 0
   · subst hc

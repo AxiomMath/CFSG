@@ -220,14 +220,14 @@ theorem ggResI_o2b_excl (hFix : GGTBFixInput) :
       intro i
       obtain ⟨j, c, hj⟩ := ih i
       obtain ⟨k, c', hk⟩ := (hgen s hs).2 j
-      exact ⟨k, c * c', by rw [map_mul, LinearEquiv.mul_apply, hj, map_smul, hk, smul_smul]⟩
+      exact ⟨k, c * c', by rw [map_mul, mul_apply_eq_comp, hj, map_smul, hk, smul_smul]⟩
     | inv_mul_cancel s hs w _ ih =>
       intro i
       have hsinv : s⁻¹ = s := inv_eq_of_mul_eq_one_right (hgen s hs).1
       obtain ⟨j, c, hj⟩ := ih i
       obtain ⟨k, c', hk⟩ := (hgen s hs).2 j
       exact ⟨k, c * c', by
-        rw [hsinv, map_mul, LinearEquiv.mul_apply, hj, map_smul, hk, smul_smul]⟩
+        rw [hsinv, map_mul, mul_apply_eq_comp, hj, map_smul, hk, smul_smul]⟩
   obtain ⟨j, c, hj⟩ := hpresK _ hcK 0
   have hσ4 : σ 4 = none := rfl
   have h1 := hnot j c

@@ -70,8 +70,11 @@ theorem exists_plane_through {T : Type*} [Group T] {p : ℕ} (hp : p.Prime) {E :
   have hbo : orderOf b = p := orderOf_eq_prime hbp hb
   have hcardz : Nat.card (Subgroup.zpowers b) = p ^ 1 := by
     rw [Nat.card_zpowers, hbo, pow_one]
-  obtain ⟨K₀, hK₀, hbK⟩ := Sylow.exists_subgroup_card_pow_prime_le p (n := 1) (m := 2)
-    (by rw [hEcard]; exact pow_dvd_pow p (by norm_num)) (Subgroup.zpowers b) hcardz (by norm_num)
+  obtain ⟨K₀, hK₀, hbK, -⟩ :=
+    Sylow.exists_subgroup_card_pow_prime_le_le (p := p) (n := 2) hp
+      (H := Subgroup.zpowers b) (L := (⊤ : Subgroup E))
+      (by rw [hcardz]; exact pow_dvd_pow p (by norm_num))
+      (by rw [Subgroup.card_top, hEcard]; exact pow_dvd_pow p (by norm_num)) le_top
   refine ⟨K₀.map aHom, ⟨⟨⟨?_⟩⟩, ?_⟩, ?_, ⟨b, hbK (Subgroup.mem_zpowers b), rfl⟩⟩
   · rintro ⟨_, k, hk, rfl⟩ ⟨_, k', hk', rfl⟩
     exact Subtype.ext (hcomm k k')

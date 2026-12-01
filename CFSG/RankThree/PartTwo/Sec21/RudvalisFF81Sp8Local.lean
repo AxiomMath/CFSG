@@ -601,7 +601,7 @@ private theorem fl1_mem_normalizer : fl1 ∈ Subgroup.normalizer (E0 : Set H8) :
 private theorem E9_le_cen_fl1 {i : ℕ} (hi : i = 0 ∨ i = 2) :
     E9 i 3 ≤ Subgroup.centralizer ({fl1} : Set H8) := by
   refine subS_le fun g hg => ?_
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
   rcases hg with h | h
   · rcases hi with rfl | rfl
@@ -968,11 +968,11 @@ theorem map_cen_eq (hf : Function.Injective f) (a : H) :
   constructor
   · rintro ⟨c, hc, rfl⟩
     refine ⟨⟨c, rfl⟩, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hc ⊢
     rw [← map_mul, hc, map_mul]
   · rintro ⟨⟨c, rfl⟩, hc⟩
     refine ⟨c, ?_, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hc ⊢
     exact hf (by rw [map_mul, hc, map_mul])
 
 theorem map_nor_eq (hf : Function.Injective f) (B : Subgroup H) :
@@ -1106,8 +1106,8 @@ theorem kf_sp8Local' : KF_Sp8Local' := by
     rw [hcen] at hc
     obtain ⟨y, hy⟩ := clause4_H8 (by rw [← hord]; exact h2) (by rw [← hord]; exact h3) hc
     refine ⟨f y, hfY y, ?_⟩
-    rw [hconj, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp hy]
+    rw [hconj, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+      (Subgroup.mem_centralizer_singleton_iff.mp hy).eq]
   ·
     intro x hx h3 K hKY hKeq hKm x₁ h₁ x₂ h₂ h13 hy
     obtain ⟨x', rfl⟩ := hpre x hx
@@ -1151,7 +1151,7 @@ theorem kf_sp8Local' : KF_Sp8Local' := by
       intro c hc
       have hfc : f c ∈ Y ⊓ Cen (f x') := by
         refine Subgroup.mem_inf.mpr ⟨hfY c, ?_⟩
-        rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hc ⊢
         rw [← map_mul, hc, map_mul]
       have hNc := hN hfc
       rw [Subgroup.mem_normalizer_iff] at hNc ⊢

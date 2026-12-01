@@ -230,7 +230,7 @@ theorem wAct_mk (v : L2) (k : Kstab v) (x : vPerpL v) :
     refine LinearMap.ext fun x => ?_
     induction x using Submodule.Quotient.induction_on with
     | H x =>
-      rw [wAct_mk, Module.End.one_apply]
+      rw [wAct_mk, one_apply_eq_self]
       congr 1
       exact Subtype.ext (LinearMap.congr_fun kOp_one (x : L2))
   map_mul' k k' := by
@@ -239,7 +239,7 @@ theorem wAct_mk (v : L2) (k : Kstab v) (x : vPerpL v) :
     refine LinearMap.ext fun x => ?_
     induction x using Submodule.Quotient.induction_on with
     | H x =>
-      rw [Module.End.mul_apply, wAct_mk, wAct_mk, wAct_mk]
+      rw [mul_apply_eq_comp, wAct_mk, wAct_mk, wAct_mk]
       congr 1
       exact Subtype.ext (LinearMap.congr_fun (kOp_mul k k') (x : L2))
 
@@ -360,7 +360,7 @@ theorem htriv_of_KvAct {u : Fin 24 → ℤ} (hu : u ∈ codeLattice C) (g : latt
     push_cast
     rw [← two_mul, show (2 : ZMod 2) = 0 from rfl, zero_mul]
   have h2 := LinearMap.congr_fun (wAct_eq_of_KvAct h1) (Submodule.Quotient.mk ⟨_, hxv⟩)
-  rw [wAct_mk, Module.End.one_apply, Submodule.Quotient.eq] at h2
+  rw [wAct_mk, one_apply_eq_self, Submodule.Quotient.eq] at h2
   change kOp (QuotientGroup.mk g) (Submodule.Quotient.mk x) - Submodule.Quotient.mk x ∈
     vLineL (classOf u) at h2
   rw [kOp_mk, modTwoEnd_mk, classOf_of_mem hu] at h2

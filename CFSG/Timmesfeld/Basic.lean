@@ -176,17 +176,17 @@ theorem commutator_eq_top {D : Set G} (hclass : ∃ d₀ : G, D = {g | IsConj d�
     (hD : IsRootInvolutionSet D) (hgen : Subgroup.closure D = ⊤)
     (hnondeg : ∃ d ∈ D, ∃ e ∈ D, orderOf (d * e) = 4) : commutator G = ⊤ := by
   obtain ⟨d, hd, e, he, h4⟩ := hnondeg
-  have himg : ∀ x ∈ D, Abelianization.of x = Abelianization.of d := by
+  have himg : ∀ x ∈ D, Group.Abelianization.of x = Group.Abelianization.of d := by
     intro x hx
     obtain ⟨c, rfl⟩ := isConj_iff.mp (isConj_of_isClass hclass hd hx)
     rw [map_mul, map_mul, map_inv, mul_inv_cancel_comm]
-  have hone : Abelianization.of d = 1 := by
+  have hone : Group.Abelianization.of d = 1 := by
     have h1 := himg _ (hD.sq_mem hd he h4)
-    have h2 : Abelianization.of d ^ 2 = 1 := by
+    have h2 : Group.Abelianization.of d ^ 2 = 1 := by
       rw [← map_pow, pow_two, hD.mul_self_eq_one hd, map_one]
     rw [map_pow, map_mul, himg e he, ← pow_two, ← pow_mul] at h1
     rw [← h1, pow_mul, h2, one_pow]
-  rw [eq_top_iff, ← hgen, Subgroup.closure_le, ← Abelianization.ker_of]
+  rw [eq_top_iff, ← hgen, Subgroup.closure_le, ← Group.Abelianization.ker_of]
   intro x hx
   rw [SetLike.mem_coe, MonoidHom.mem_ker, himg x hx, hone]
 
@@ -204,7 +204,7 @@ theorem exists_opposite [Finite G] {D : Set G} (hclass : ∃ d₀ : G, D = {g | 
     · have h1 : orderOf (d * e) = 1 := by
         have := orderOf_pos (d * e)
         by_contra h1
-        exact hne e he (by omega) h
+        exact (Nat.not_even_iff_odd.mpr h) (hne e he (by omega))
       rw [orderOf_eq_one_iff.mp h1, one_pow]
   have hmem : d ∈ CFSG.pCore 2 G := by
     rw [CFSG.BaerSuzuki.baer_suzuki_iff]

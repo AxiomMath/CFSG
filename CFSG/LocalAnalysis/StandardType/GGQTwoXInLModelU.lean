@@ -184,7 +184,7 @@ private noncomputable def q3u_permHom (n : ℕ) :
     rfl
   map_mul' σ τ := by
     apply LinearEquiv.ext; intro v; apply Subtype.ext; funext i
-    simp only [q3u_permLE_apply, Equiv.Perm.mul_def, Equiv.symm_trans_apply, LinearEquiv.mul_apply]
+    simp only [q3u_permLE_apply, Equiv.Perm.mul_def, Equiv.symm_trans_apply, mul_apply_eq_comp]
 
 private lemma q3u_permLE_swap_apply (n : ℕ) (a b : Fin (n + 1))
     (v : ↥(GGQTwoXInLAug n)) (i : Fin (n + 1)) :
@@ -315,7 +315,7 @@ private lemma q3u_mem_ggFixedSubmodule_closure {E V : Type*} [Group E] [AddCommG
     induction hφ using Subgroup.closure_induction with
     | mem y hy => exact h y hy
     | one => simp
-    | mul a b _ _ ha hb => rw [map_mul, LinearEquiv.mul_apply, hb, ha]
+    | mul a b _ _ ha hb => rw [map_mul, mul_apply_eq_comp, hb, ha]
     | inv a _ ha =>
         have h2 : (ggLin (p := 3) ι a).symm w = w := by
           have h3 := congrArg (fun x => (ggLin (p := 3) ι a).symm x) ha
@@ -398,7 +398,7 @@ private noncomputable def q3u_fixSub (n : ℕ) (w : ↥(GGQTwoXInLAug n)) :
     intro a b ha hb
     show (q3u_permLE n (a * b)) w = w
     change (q3u_permHom n (a * b)) w = w
-    rw [map_mul, LinearEquiv.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
     change (q3u_permLE n a) ((q3u_permLE n b) w) = w
     rw [show (q3u_permLE n b) w = w from hb, show (q3u_permLE n a) w = w from ha]
   inv_mem' := by

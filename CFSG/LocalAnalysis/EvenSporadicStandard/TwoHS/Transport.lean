@@ -73,8 +73,8 @@ end Map
 @[expose] def centralizerMulEquiv {G J : Type} [Group G] [Group J] (e : G ≃* J) {z : G} {w : J}
     (h : e z = w) : centralizer ({z} : Set G) ≃* centralizer ({w} : Set J) where
   toFun x := ⟨e x.1, by
-    rw [mem_centralizer_singleton_iff, ← h, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.1 x.2]⟩
+    rw [mem_centralizer_singleton_iff, ← h]
+    exact (mem_centralizer_singleton_iff.1 x.2).map e⟩
   invFun y := ⟨e.symm y.1, by
     rw [mem_centralizer_singleton_iff]
     apply e.injective

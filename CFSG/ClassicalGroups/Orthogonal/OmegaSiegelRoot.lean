@@ -48,7 +48,7 @@ theorem commutatorElement_eichler {a b c d : N} (ha : Q a = 0) (hb : Q b = 0) (h
   rw [commutatorElement_def, eichler_inv hab, eichler_inv hcd, neg_eq_vec (K := K) b,
     neg_eq_vec (K := K) d]
   refine LinearEquiv.ext fun x => ?_
-  simp only [LinearEquiv.mul_apply, eichler_apply_of_singular ha hb hab,
+  simp only [mul_apply_eq_comp, eichler_apply_of_singular ha hb hab,
     eichler_apply_of_singular hc hd hcd, eichler_apply_of_singular ha hQβ hβ]
   simp only [polar_add_left, polar_smul_left, polar_smul_right, smul_eq_mul,
     polar_self_eq_zero ha, polar_self_eq_zero hb, polar_self_eq_zero hc, polar_self_eq_zero hd,

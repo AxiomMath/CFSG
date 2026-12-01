@@ -116,8 +116,9 @@ theorem twin_le_trivialOnQuot (hΩ : HypOmegaMod p f Ω) {J J' : Subgroup G} {z 
     have := Subgroup.orderOf_dvd_natCard (J ⊓ J') hmem
     rwa [hz2] at this
   have hpos : Nat.card ↥(J ⊓ J') ≠ 0 := Nat.card_pos.ne'
-  have h1 : 1 ≤ padicValNat 2 (Nat.card ↥(J ⊓ J')) :=
-    (padicValNat_dvd_iff_le (p := 2) hpos).mp (by simpa using hdvd)
+  have h1 : 1 ≤ padicValNat 2 (Nat.card ↥(J ⊓ J')) := by
+    rw [Nat.padicValNat_def]
+    exact one_le_multiplicity_of_dvd hpos hdvd
   have heq : padicValNat 2 (Nat.card ↥(J ⊓ J')) = 1 := le_antisymm h4.1 h1
   exact le_trivialOnQuot_of_commutator_le ((h4.2 heq).trans inf_le_right)
 

@@ -166,9 +166,9 @@ theorem burnsideB49x_vanish_stab {μ : (W ≃ₗ[ZMod 2] W) →* AddMonoid.End M
     exact zmod_two_add_self _
   have hkK : burnsideB49_tv φ (s w₀ + w₀) hu * s ∈ burnsideB49_K φ w₀ := by
     refine ⟨fun x => ?_, ?_⟩
-    · rw [LinearEquiv.mul_apply, burnsideB49_tv_apply, map_add, map_smul, hu, smul_zero,
+    · rw [mul_apply_eq_comp, burnsideB49_tv_apply, map_add, map_smul, hu, smul_zero,
         add_zero, hs']
-    · rw [LinearEquiv.mul_apply, burnsideB49_tv_apply, hs', hw₀, one_smul]
+    · rw [mul_apply_eq_comp, burnsideB49_tv_apply, hs', hw₀, one_smul]
       calc s w₀ + (s w₀ + w₀) = (s w₀ + s w₀) + w₀ := by abel
         _ = w₀ := by rw [two_add_self, zero_add]
   have hsk : s = burnsideB49_tv φ (s w₀ + w₀) hu * (burnsideB49_tv φ (s w₀ + w₀) hu * s) := by

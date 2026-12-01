@@ -30,7 +30,7 @@ noncomputable def linearEigenvalueCharacter
     apply Units.ext
     apply smul_left_injective FieldType nonzero
     have eigen := Classical.choose_spec (invariant 1)
-    simpa only [Units.val_mk0, Units.val_one, map_one, LinearEquiv.coe_one, id_eq, one_smul] using eigen.symm
+    simpa only [Units.val_mk0, Units.val_one, map_one, FunLike.coe_one_eq_id, id_eq, one_smul] using eigen.symm
   map_mul' first second := by
     apply Units.ext
     apply smul_left_injective FieldType nonzero
@@ -41,7 +41,7 @@ noncomputable def linearEigenvalueCharacter
       (Classical.choose (invariant first) * Classical.choose (invariant second)) • vector
     calc
       _ = action (first * second) vector := product_eigen.symm
-      _ = action first (action second vector) := by rw [map_mul, LinearEquiv.mul_apply]
+      _ = action first (action second vector) := by rw [map_mul, mul_apply_eq_comp]
       _ = (Classical.choose (invariant second) * Classical.choose (invariant first)) • vector := by
         conv_lhs => rw [second_eigen, map_smul, first_eigen, smul_smul]
       _ = _ := by rw [mul_comm]

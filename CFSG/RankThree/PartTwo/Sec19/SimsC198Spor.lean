@@ -164,8 +164,8 @@ private theorem noAutDatum_Ru
 private theorem noAutDatum_He
     {S : Type} [Group S] [Finite S] [IsSimpleGroup S] (e : S ≃* Sec4.Spor .He) :
     NoAutDatum S := by
-  have : IsSimpleGroup TauCeti.SporadicName.He.Group := e.symm.isSimpleGroup
   obtain ⟨b⟩ := CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_He
+    (e.symm.isSimpleGroup)
   have e' : S ≃* NativeSporadic.He := e.trans b
   have : Finite NativeSporadic.He := Finite.of_equiv S e'.toEquiv
   refine noAutDatum_of_mulEquiv_card (T := NativeSporadic.He) e'

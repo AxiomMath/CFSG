@@ -130,7 +130,7 @@ theorem ncard_descSet_mul_lt (hind : LinearIndependent ℤ π) {x : (coxeterMatr
       (descSet hA π x).ncard := by
   set cs := (coxeterMatrix hA).toCoxeterSystem
   have hmem : (Pi.single i 1 : I → ℤ) ∈ descSet hA π x :=
-    ⟨⟨1, i, by rw [map_one, Module.End.one_apply]⟩, by
+    ⟨⟨1, i, by rw [map_one, one_apply_eq_self]⟩, by
       intro k; by_cases hk : k = i <;> simp [hk], hi⟩
   have hsub : descSet hA π (x * cs.simple i) ⊆
       (weylAction hA (cs.simple i)) '' (descSet hA π x \ {Pi.single i 1}) := by
@@ -145,12 +145,12 @@ theorem ncard_descSet_mul_lt (hind : LinearIndependent ℤ π) {x : (coxeterMatr
     · intro heq
       rw [Set.mem_singleton_iff] at heq
       have h2 := congrArg (weylAction hA (cs.simple i)) heq
-      rw [← weylAction_mul_apply, cs.simple_mul_simple_self, map_one, Module.End.one_apply,
+      rw [← weylAction_mul_apply, cs.simple_mul_simple_self, map_one, one_apply_eq_self,
         weylAction_simple_single] at h2
       have := hγ i
       rw [h2] at this
       exact absurd this (by simp)
-    · rw [← weylAction_mul_apply, cs.simple_mul_simple_self, map_one, Module.End.one_apply]
+    · rw [← weylAction_mul_apply, cs.simple_mul_simple_self, map_one, one_apply_eq_self]
   calc (descSet hA π (x * cs.simple i)).ncard
       ≤ ((weylAction hA (cs.simple i)) '' (descSet hA π x \ {Pi.single i 1})).ncard :=
         Set.ncard_le_ncard hsub (((descSet_finite hA x).sdiff).image _)

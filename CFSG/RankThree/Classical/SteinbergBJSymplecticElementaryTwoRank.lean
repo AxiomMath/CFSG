@@ -18,7 +18,7 @@ variable {k V : Type*} [Field k] [AddCommGroup V] [Module k V]
 theorem card_le_two_pow_of_symplectic_elementary_two (hk : (2 : k) ≠ 0) [FiniteDimensional k V]
     {n : ℕ} (hV : finrank k V = 2 * n) (B : LinearMap.BilinForm k V) (hB : B.IsAlt)
     (hnd : B.Nondegenerate) (R : Subgroup (V ≃ₗ[k] V))
-    (hRB : R ≤ TauCeti.BilinForm.isometryGroup B) [Finite R] (hR2 : ∀ r ∈ R, r * r = 1) :
+    (hRB : R ≤ LinearMap.BilinForm.isometryGroup B) [Finite R] (hR2 : ∀ r ∈ R, r * r = 1) :
     Nat.card R ≤ 2 ^ n := by
   classical
   have hsq : ∀ r : R, r * r = 1 := fun r => Subtype.ext (hR2 r r.2)
@@ -49,7 +49,7 @@ theorem card_le_two_pow_of_symplectic_elementary_two (hk : (2 : k) ≠ 0) [Finit
     obtain ⟨x, hx⟩ := DFunLike.ne_iff.mp hχψ
     have hva := (mem_signWeightSpace ρ χ v).mp hv (Additive.toMul x)
     have hwa := (mem_signWeightSpace ρ ψ w).mp hw (Additive.toMul x)
-    have hiso := TauCeti.BilinForm.mem_isometryGroup_iff.mp (hRB (Additive.toMul x).2) v w
+    have hiso := LinearMap.BilinForm.mem_isometryGroup_iff.mp (hRB (Additive.toMul x).2) v w
     change B (ρ (Additive.toMul x) v) (ρ (Additive.toMul x) w) = B v w at hiso
     rw [hva, hwa, map_smul, map_smul, LinearMap.smul_apply, smul_eq_mul, smul_eq_mul] at hiso
     have hsum : χ (Additive.ofMul (Additive.toMul x)) + ψ (Additive.ofMul (Additive.toMul x)) =

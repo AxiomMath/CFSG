@@ -16,7 +16,7 @@ variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
 theorem mem_Cen_iff {g x : G} : g ∈ Cen x ↔ g * x * g⁻¹ = x := by
-  rw [Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul, eq_comm]
+  rw [Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul, commute_iff_eq]
 
 omit [Finite G] in
 theorem O3_le (H : Subgroup G) : O3 H ≤ H :=

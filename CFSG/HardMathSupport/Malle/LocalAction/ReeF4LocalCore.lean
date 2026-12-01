@@ -84,7 +84,7 @@ lemma smul_sylow_inf_eq (S : Sylow p Y) (g : Y) :
     have e : g⁻¹ * ((MulAut.conj g).toMonoidHom y) * g = y := by
       simp [MulAut.conj_apply]; group
     refine ⟨by rw [e]; exact h1, ?_⟩
-    simpa [MulAut.conj_apply] using Subgroup.Normal.conj_mem inferInstance y h2 g
+    simpa [MulAut.conj_apply] using Subgroup.Normal.conj_mem y h2 g
 
 omit [Finite Y] [Fact p.Prime] in
 lemma card_smul_sylow_inf (S : Sylow p Y) (g : Y) :
@@ -334,7 +334,7 @@ lemma exists_conj_eq_plane (hshape : CFSG.RankThree.PartOne.K1214.SylowShape 5 2
     · have hrQ : r ∈ (Q : Subgroup Y) := hQ hr
       rw [← hg, mem_smul_sylow] at hrQ
       simpa [MulAut.conj_apply] using hrQ
-    · simpa [MulAut.conj_apply] using Subgroup.Normal.conj_mem inferInstance r (hRK hr) g⁻¹
+    · simpa [MulAut.conj_apply] using Subgroup.Normal.conj_mem r (hRK hr) g⁻¹
   · rintro _ ⟨r, hr, rfl⟩
     rw [← map_pow, hR5 r hr, map_one]
   · rw [Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective, hRc]
@@ -387,7 +387,7 @@ theorem reeF4_core_Y (hshape : CFSG.RankThree.PartOne.K1214.SylowShape 5 2 2 K)
   rw [hT, centerOf_map_conj, hcen]
   refine ⟨?_, isElemAbelian_map' _ hE₀, ?_, ?_, ?_⟩
   · rintro _ ⟨x, hx, rfl⟩
-    simpa [MulAut.conj_apply] using Subgroup.Normal.conj_mem inferInstance x (hE₀K hx) g
+    simpa [MulAut.conj_apply] using Subgroup.Normal.conj_mem x (hE₀K hx) g
   · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hc]
   · rw [centralizer_map_conj, hcent]
   · exact ⟨_, _, _, _, isGL23Data_map (MulAut.conj g).toMonoidHom hGL⟩
@@ -469,8 +469,8 @@ theorem reeF4_local_core
       have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
       rw [Nat.factorization_def _ Nat.prime_five]
       have h25 : (2 ^ (2 * 2 + 1)) ^ 2 + 1 = 5 ^ 2 * 41 := by norm_num
-      rw [h25, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-        padicValNat.eq_zero_of_not_dvd (by norm_num)]
+      rw [h25, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+        multiplicity_eq_zero_of_not_dvd (by norm_num)]
     rwa [hv] at h
   have hshape : CFSG.RankThree.PartOne.K1214.SylowShape 5 2 2 K :=
     CFSG.RankThree.PartOne.K1214.SylowShape.of_mulEquiv eK hshapeΓ

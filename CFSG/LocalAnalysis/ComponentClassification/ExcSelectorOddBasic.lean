@@ -131,8 +131,7 @@ theorem sl2Map_injective {F' : Type} [Field F'] (f : F →+* F') :
   intro A B h
   ext i j
   have := congrArg (fun M : SL2 F' => (M : Matrix (Fin 2) (Fin 2) F') i j) h
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-    Matrix.map_apply] at this
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply] at this
   exact f.injective this
 
 theorem orbitRankOneHom_E6_singleton_injective' (hK : ringChar K ≠ 2) (σ : K →+* K)

@@ -467,7 +467,8 @@ theorem not_injective_quaternion_coordinateD (hF : ringChar F ≠ 2) {n : ℕ} (
   have hcen : ∀ g : QuaternionGroup n,
       f g ∈ Subgroup.centralizer ({f (QuaternionGroup.a n)} : Set (coordinateD F)) := by
     intro g
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, quaternion_a_n_commute]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+      quaternion_a_n_commute]
   have hker : ∀ g : QuaternionGroup n, 2 < orderOf g →
       (⟨f g, hcen g⟩ : Subgroup.centralizer ({f (QuaternionGroup.a n)} : Set (coordinateD F))) ∈
         (projInvolutionSignHom hF _ hz).ker := by

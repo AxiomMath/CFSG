@@ -93,7 +93,7 @@ omit [Finite W] [Finite F] in
 private theorem rank_map_T3J5 (hS : SUid σ 4 = StatedSU 4 (2 ^ n) F) (B : Subgroup (SUid σ 4))
     (hcard : Nat.card ↥B = 2 ^ n) : rk ↥(B.map (fH_T3J5 (ε := ε) hS)) = n := by
   rw [rk, Subgroup.card_map_of_injective (fH_injective_T3J5 (ε := ε) hS), hcard,
-    padicValNat.prime_pow]
+    Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 omit [Finite W] [Finite F] in
 private theorem rank_fixV_T3J5 (hψ : NatCoordsSU4 H n F ε ψ)
@@ -101,7 +101,7 @@ private theorem rank_fixV_T3J5 (hψ : NatCoordsSU4 H n F ε ψ)
     (hH : B.map (fH_T3J5 (ε := ε) hS) ≤ H)
     (hfix : Nat.card ↥(fixSp B) = 2 ^ (6 * n)) :
     rk ↥(fixV (B.map (fH_T3J5 (ε := ε) hS))) = 6 * n := by
-  rw [rk, (transport_T3J5 (ε := ε) hψ hS B hH).2, hfix, padicValNat.prime_pow]
+  rw [rk, (transport_T3J5 (ε := ε) hψ hS B hH).2, hfix, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 omit [Finite F] in
 private theorem ne_top_T3J5 (hF : Nat.card F = (2 ^ n) ^ 2) (hn : 1 ≤ n)

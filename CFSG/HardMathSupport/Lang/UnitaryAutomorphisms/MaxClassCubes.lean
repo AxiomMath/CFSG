@@ -50,7 +50,7 @@ theorem cube_prod_mem {x : G} (hx : x ^ 3 = 1) (w : G) (N : Subgroup G) [N.Norma
     (hN : ⁅cx x w, cx x (cx x w)⁆ ∈ N) :
     cx x w ^ 3 * cx x (cx x w) ^ 3 * cx x (cx x (cx x w)) ∈ N := by
   rw [cube_reorder (cx_cube_identity hx w)]
-  have := Subgroup.Normal.conj_mem ‹N.Normal› _ hN (cx x w ^ 2)
+  have := (inferInstance : N.Normal).conj_mem _ hN (cx x w ^ 2)
   simpa [mul_assoc] using this
 
 theorem mul_pow_three_mem_iff (N : Subgroup G) [N.Normal] {d w : G} (hc : ⁅d, w⁆ ∈ N)

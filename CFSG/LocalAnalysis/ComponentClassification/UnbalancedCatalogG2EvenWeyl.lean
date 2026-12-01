@@ -73,6 +73,7 @@ theorem g2Pair_mem_of_isRoot {v : Fin Tag.G2.rank → ℤ} (hv : IsRoot .G2 v) :
     ((-1, -3), (1, 2)), ((-2, -3), (1, 2)), ((2, 3), (-1, -2)), ((-2, -3), (1, 1)),
     ((1, 3), (-1, -2)), ((-1, -3), (0, 1)), ((1, 0), (-1, -1)), ((-1, 0), (0, -1))]
 
+set_option synthInstance.maxSize 512 in
 theorem g2WeylPairs_check : ∀ p ∈ g2RootPairs, ∀ q ∈ g2RootPairs,
     (p + q ∈ g2RootPairs ∧ p + (q + q) ∈ g2RootPairs ∧ p + (q + q + q) ∈ g2RootPairs) →
       (p, q) ∈ g2WeylPairs := by

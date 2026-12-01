@@ -112,7 +112,7 @@ theorem exists_le_centralizer_mulEquiv_of_conj_eq_mul_E7_of_one_le {G : Type} [G
     rw [hΛeq]
     rintro _ ⟨a, ha, rfl⟩
     refine mem_inf.2 ⟨hφr ▸ ⟨a, rfl⟩, ?_⟩
-    rw [mem_centralizer_singleton_iff, hydef, ← map_mul, ← map_mul, hW₁y a ha]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, hydef, ← map_mul, ← map_mul, hW₁y a ha]
   have hU₀L' : U₀ ≤ φ'₀.range := hφ'₀r ▸ hU₀Λ.trans (hΛL'.trans inf_le_right)
   set W := U₀.comap φ'₀ with hWdef
   have hWcard : Nat.card W = Nat.card (UC : Subgroup (adjointGroup .E7 K)) := by

@@ -212,7 +212,7 @@ private theorem apply_basis_eq_sum
         simp
       _ = ((Matrix.SpecialLinearGroup.toGL (A.map θ) : GL (Fin m) K') :
           Matrix (Fin m) (Fin m) K') k j := by
-        simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+        simp [Matrix.SpecialLinearGroup.map_apply_coe]
   have heq : eφ = ∑ i, A i j • b i := Ψ.injective (hΨφ.trans hsumΨ.symm)
   simpa [eφ, Submodule.coe_sum, Submodule.coe_smul] using congrArg Subtype.val heq
 

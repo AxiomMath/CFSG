@@ -51,7 +51,7 @@ theorem conjSub_eq_top_iff {g : H} {Y : Subgroup H} : conjSub g Y = ⊤ ↔ Y = 
 theorem le_conjSub_of_normal {S Y : Subgroup H} [S.Normal] (hSY : S ≤ Y) (g : H) :
     S ≤ conjSub g Y := fun s hs => by
   refine mem_conjSub_iff.mpr (hSY ?_)
-  simpa [mul_assoc] using Subgroup.Normal.conj_mem ‹S.Normal› s hs g⁻¹
+  simpa [mul_assoc] using Subgroup.Normal.conj_mem' ‹S.Normal› s hs g
 
 end Conj
 

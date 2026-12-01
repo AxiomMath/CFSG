@@ -261,13 +261,13 @@ theorem pull_centralizer {g : ModGL F4.tag h.K} (hg : g ∈ F4.reeGamma h.K h.a)
     refine ⟨h.emb_mem y, mem_centralizer_singleton_iff.2 ?_⟩
     have hyg : y * ⟨g, hg⟩ = ⟨g, hg⟩ * y :=
       Subtype.ext (mem_centralizer_singleton_iff.1 hy)
-    rw [← map_mul, ← map_mul, hyg]
+    rw [commute_iff_eq, ← map_mul, ← map_mul, hyg]
   · rintro ⟨hxL, hxg⟩
     rw [← h.range_emb] at hxL
     obtain ⟨y, rfl⟩ := hxL
     refine h.emb_mem_pull.2 (mem_centralizer_singleton_iff.2 ?_)
     have h1 := mem_centralizer_singleton_iff.1 hxg
-    rw [← map_mul, ← map_mul] at h1
+    rw [commute_iff_eq, ← map_mul, ← map_mul] at h1
     exact congrArg Subtype.val (h.emb_injective h1)
 
 theorem t_ne_one : h.t ≠ 1 := fun h1 => by

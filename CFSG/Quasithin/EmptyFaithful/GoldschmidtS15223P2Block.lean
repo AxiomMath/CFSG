@@ -15,7 +15,7 @@ theorem mem_blockQ_iff_pCore {L : Subgroup G} (l : ↥L) :
     (l : G) ∈ blockQ L ↔ l ∈ CFSG.pCore 2 ↥L := by
   have h : blockQ L = (CFSG.pCore 2 ↥L).map L.subtype := by
     unfold blockQ pCoreOf
-    try with_reducible rfl
+    with_reducible rfl
   rw [h]
   exact Subgroup.mem_map_iff_mem (f := L.subtype) L.subtype_injective
 

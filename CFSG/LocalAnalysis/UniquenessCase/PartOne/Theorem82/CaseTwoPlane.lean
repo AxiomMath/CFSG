@@ -526,7 +526,7 @@ private theorem dvd_card_inf_centralizer_conj {p : ℕ} [Fact p.Prime] {x w s : 
     rw [MonoidHom.map_zpowers]
     congr 1
     rw [hxw]
-    try simp
+    simp
   have hcent : (Subgroup.centralizer ({w} : Set G)).map
       (MulAut.conj s⁻¹).toMonoidHom = Subgroup.centralizer ({x} : Set G) := by
     have hw : Subgroup.centralizer ({w} : Set G) =

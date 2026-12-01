@@ -30,11 +30,11 @@ theorem finrank_ne_finrank_ker_add_one (h3 : (3 : K) ≠ 0) [FiniteDimensional K
   have hgW : ∀ x ∈ N.range, g x ∈ N.range := by
     rintro x ⟨y, rfl⟩
     exact ⟨g y, by
-      simp only [N, LinearMap.sub_apply, Module.End.one_apply, LinearMap.map_sub]⟩
+      simp only [N, LinearMap.sub_apply, one_apply_eq_self, LinearMap.map_sub]⟩
   have hh_apply : ∀ y : V, h (g y) = g (g (h y)) := by
     intro y
     have happ := congrArg (fun f : Module.End K V => f y) hh
-    simpa [Module.End.mul_apply] using happ
+    simpa [mul_apply_eq_comp] using happ
   have hhW : ∀ x ∈ N.range, h x ∈ N.range := by
     rintro x ⟨y, rfl⟩
     refine ⟨(g + 1) (h y), ?_⟩
@@ -43,7 +43,7 @@ theorem finrank_ne_finrank_ker_add_one (h3 : (3 : K) ≠ 0) [FiniteDimensional K
       N ((g + 1) (h y)) = ((g - 1) * (g + 1)) (h y) := rfl
       _ = (g * g - 1) (h y) := by rw [hfac]
       _ = g (g (h y)) - h y := by
-        rw [LinearMap.sub_apply, Module.End.mul_apply, Module.End.one_apply]
+        rw [LinearMap.sub_apply, mul_apply_eq_comp, one_apply_eq_self]
       _ = h (g y) - h y := by rw [← hh_apply y]
       _ = h (g y - y) := (LinearMap.map_sub h (g y) y).symm
       _ = h (N y) := rfl
@@ -72,7 +72,7 @@ theorem finrank_ne_finrank_ker_add_one (h3 : (3 : K) ≠ 0) [FiniteDimensional K
     module
   have hg3w : g (g (g w)) = w := by
     have happ := congrArg (fun f : Module.End K V => f w) hg
-    simpa [Module.End.mul_apply] using happ
+    simpa [mul_apply_eq_comp] using happ
   have ha3 : a ^ 3 = 1 := by
     refine smul_left_injective K hw0 ?_
     change a ^ 3 • w = 1 • w
@@ -113,7 +113,7 @@ theorem finrank_ne_finrank_ker_add_one (h3 : (3 : K) ≠ 0) [FiniteDimensional K
       have := congrArg Subtype.val hc
       simpa using this
     calc
-      (N * N) y = N (N y) := by rw [Module.End.mul_apply]
+      (N * N) y = N (N y) := by rw [mul_apply_eq_comp]
       _ = N (c • w) := by rw [hcV]
       _ = c • N w := by rw [LinearMap.map_smul]
       _ = 0 := by rw [hNw, smul_zero]
@@ -123,12 +123,12 @@ theorem finrank_ne_finrank_ker_add_one (h3 : (3 : K) ≠ 0) [FiniteDimensional K
   have hgN_apply : ∀ y : V, g y = y + N y := by
     intro y
     have happ := congrArg (fun f : Module.End K V => f y) hg_eq
-    simpa [LinearMap.add_apply, Module.End.one_apply] using happ
+    simpa [LinearMap.add_apply, one_apply_eq_self] using happ
   have hgNy : ∀ y : V, g (N y) = N y := by
     intro y
     have hNN : N (N y) = 0 := by
       have happ := congrArg (fun f : Module.End K V => f y) hN2
-      simpa [Module.End.mul_apply] using happ
+      simpa [mul_apply_eq_comp] using happ
     rw [hgN_apply (N y), hNN, add_zero]
   have hg2_apply : ∀ y : V, g (g y) = y + (2 : K) • N y := by
     intro y
@@ -141,7 +141,7 @@ theorem finrank_ne_finrank_ker_add_one (h3 : (3 : K) ≠ 0) [FiniteDimensional K
   have hg3y : ∀ y : V, g (g (g y)) = y := by
     intro y
     have happ := congrArg (fun f : Module.End K V => f y) hg
-    simpa [Module.End.mul_apply] using happ
+    simpa [mul_apply_eq_comp] using happ
   have hNzero_apply : ∀ y : V, N y = 0 := by
     intro y
     have h := hg3_apply y

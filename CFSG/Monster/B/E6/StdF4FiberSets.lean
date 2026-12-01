@@ -142,7 +142,7 @@ theorem mem_conjOrbit_radStar_iff
   · rintro ⟨u, hu, e⟩
     have hc : (u * γ)⁻¹ * γ' ∈ fibCent d := by
       refine Subgroup.mem_inf.2 ⟨mul_mem (inv_mem (mul_mem (radStar_le_parStar hu) hγ)) hγ', ?_⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← mul_inv_eq_iff_eq_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← mul_inv_eq_iff_eq_mul]
       calc (u * γ)⁻¹ * γ' * t * ((u * γ)⁻¹ * γ')⁻¹ =
             (u * γ)⁻¹ * (γ' * t * γ'⁻¹) * (u * γ) := by group
         _ = (u * γ)⁻¹ * (u * (γ * t * γ⁻¹) * u⁻¹) * (u * γ) := by rw [e]

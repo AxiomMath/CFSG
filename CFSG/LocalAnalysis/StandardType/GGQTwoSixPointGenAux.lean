@@ -370,7 +370,7 @@ theorem qTwoSixGen_support012 (a : Fin 18) (ha : a = 10 ∨ a = 11) :
   rcases ha with rfl | rfl <;>
     intro x y hxy <;>
     fin_cases x <;> fin_cases y <;>
-    (simp_all [nativeGen, qTwoSixGen_J012]; try decide)
+    (first | decide | simp_all [qTwoSixGen_J012])
 
 theorem qTwoSixGen_support123 (a : Fin 18) (ha : a = 12 ∨ a = 13) :
     ∀ x y : Fin 6, (x ∉ qTwoSixGen_J123 ∨ y ∉ qTwoSixGen_J123) →
@@ -378,7 +378,7 @@ theorem qTwoSixGen_support123 (a : Fin 18) (ha : a = 12 ∨ a = 13) :
   rcases ha with rfl | rfl <;>
     intro x y hxy <;>
     fin_cases x <;> fin_cases y <;>
-    (simp_all [nativeGen, qTwoSixGen_J123]; try decide)
+    (first | decide | simp_all [qTwoSixGen_J123])
 
 theorem qTwoSixGen_support234 (a : Fin 18) (ha : a = 14 ∨ a = 15) :
     ∀ x y : Fin 6, (x ∉ qTwoSixGen_J234 ∨ y ∉ qTwoSixGen_J234) →
@@ -386,7 +386,7 @@ theorem qTwoSixGen_support234 (a : Fin 18) (ha : a = 14 ∨ a = 15) :
   rcases ha with rfl | rfl <;>
     intro x y hxy <;>
     fin_cases x <;> fin_cases y <;>
-    (simp_all [nativeGen, qTwoSixGen_J234]; try decide)
+    (first | decide | simp_all [qTwoSixGen_J234])
 
 private theorem qTwoSixGen_coe_nativeSu {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.card K = 4) (a : Fin 18) :
     (((nativeSu hK a : Su K 2 1 6) : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) =

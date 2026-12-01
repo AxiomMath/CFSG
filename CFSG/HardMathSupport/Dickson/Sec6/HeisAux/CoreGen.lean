@@ -378,7 +378,7 @@ theorem conjAut_fieldAut_fixes_proj {y : SpecialLinearGroup (Fin 3) K} {g : GL (
   rw [MulAut.mul_apply, fieldAut_proj, conjAut_proj]
   congr 1
   apply Subtype.ext
-  rw [coe_slConjugation, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+  rw [coe_slConjugation, Matrix.SpecialLinearGroup.map_apply_coe]
   show (g : Matrix (Fin 3) (Fin 3) K) * (y : Matrix (Fin 3) (Fin 3) K).map σ *
     ((g⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = y
   rw [h, mul_assoc, ← Units.val_mul, mul_inv_cancel, Units.val_one, mul_one]
@@ -452,7 +452,7 @@ theorem core_gen (hK : Nat.card K = 64) (hσ : orderOf σ = 3) (hω : ω ^ 2 + �
       ext r c
       fin_cases r <;> fin_cases c <;>
         simp [toMat_apply, CM, Matrix.mul_apply, Matrix.diagonal_apply, ev,
-          sigma3 hσ]; try ring
+          sigma3 hσ]; ring
     · exact orderOf_proj_coprime (ydSL_pow_seven σ hN ha7)
   have hjoin := BGL.sl3SubfieldJoin_holds K σ hσ (Matrix.SpecialLinearGroup.toGL (ydSL σ a hN))
     (ydSL_not_rational hK hσ hω hσω ha7 ha1 hN)

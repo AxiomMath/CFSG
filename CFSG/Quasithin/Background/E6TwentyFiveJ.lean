@@ -274,7 +274,7 @@ theorem e625NotTwoBlockNQ_of (h36 : A36ForSQTK) (h37 : Vol2Native.A37ForSQTKCat)
           hO₂Q ⟨_, by exact hl, rfl⟩
         have hxe : x = (l : G) * ((Subgroup.inclusion hLL₂ l)⁻¹ * ⟨x, hx⟩ : ↥L₂).1 := by
           simp
-        rw [Subgroup.mem_centralizer_singleton_iff]
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
         rw [hxe]
         have h1 : (l : G) * u = u * l :=
           (Subgroup.mem_centralizer_iff.1 (hLU l.2) u hc.mem_U).symm

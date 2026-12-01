@@ -38,7 +38,7 @@ theorem linear_prime_power_eigenvector_fixed
     have mapped := congrArg
       (LinearEquiv.automorphismGroup.toLinearMapMonoidHom (R := FieldType) (M := VectorType)) power_one
     simpa only [map_pow, map_one, LinearEquiv.automorphismGroup.toLinearMapMonoidHom_apply] using mapped
-  rw [operator_power, Module.End.one_apply] at vector_power
+  rw [operator_power, one_apply_eq_self] at vector_power
   have scalar_power : scalar ^ (prime ^ exponent) = 1 := by
     apply (smul_left_injective FieldType nonzero)
     simpa only [one_smul] using vector_power.symm
@@ -104,10 +104,10 @@ theorem prime_power_projective_two_fixed_identity [FiniteDimensional FieldType V
     (second_fixed : projectiveLinearAction automorphism second = second) : automorphism = 1 := by
   apply linear_fixed_two_projective_representatives_identity dimension automorphism first second distinct
   · apply (prime_power_projective_fixed_iff_linear_fixed prime prime_prime automorphism exponent
-      power_one first.rep first.rep_nonzero).mp
+      power_one first.rep first.rep_ne_zero).mp
     simpa only [Projectivization.mk_rep] using first_fixed
   · apply (prime_power_projective_fixed_iff_linear_fixed prime prime_prime automorphism exponent
-      power_one second.rep second.rep_nonzero).mp
+      power_one second.rep second.rep_ne_zero).mp
     simpa only [Projectivization.mk_rep] using second_fixed
 
 theorem prime_power_projective_fixed_exists [IsAlgClosed FieldType]

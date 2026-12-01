@@ -210,8 +210,8 @@ theorem four_le_finrank_range_sub_one_of_weight {K : Type} [Field K] [Finite K] 
     intro i h0
     apply hv
     have h1 := congrArg (fun z => ρ (D.nW (w i))⁻¹ z) h0
-    rw [map_zero, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-      Module.End.one_apply] at h1
+    rw [map_zero, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+      one_apply_eq_self] at h1
     exact h1
   have hTv : ∀ i, ρ (D.nW x) (wVec i) ∈ weightSpace (ρ.comp (diagHom n K))
       (spTorusChar ι (spAct π s (spAct (σ i) (t i) e))) :=

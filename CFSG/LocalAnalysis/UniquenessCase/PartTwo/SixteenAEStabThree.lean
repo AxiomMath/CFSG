@@ -128,8 +128,8 @@ theorem s16ae_exists_index_two_fix_ne_of_stab_three {T : Type} [CommGroup T] [Fi
     show padicValNat 2 (B.relIndex A) ≤ 1
     have h12 : B.relIndex A = 1 ∨ B.relIndex A = 2 := by omega
     rcases h12 with h | h
-    · rw [h]; simp
-    · rw [h]; simp
+    · rw [h, Nat.padicValNat_def]; simp
+    · rw [h, Nat.padicValNat_def]; simp
   · intro hfix
     have hy : y ∈ fixV B := fun x hx => mem_centSub.1 hx.2 y hyY
     rw [hfix] at hy

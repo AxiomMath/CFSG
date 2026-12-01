@@ -197,7 +197,7 @@ private theorem commSpace_one_eq_bot : commSpace (1 : V ≃ₗ[K] V) = ⊥ := by
   rw [eq_bot_iff]
   intro y hy
   obtain ⟨x, rfl⟩ := mem_commSpace.mp hy
-  rw [Submodule.mem_bot, LinearEquiv.coe_one, id, sub_self]
+  rw [Submodule.mem_bot, FunLike.coe_one_eq_id, id, sub_self]
 
 theorem IsOrthA2.ne_one {Q : QuadraticForm K V} {t : V ≃ₗ[K] V} (h : IsOrthA2 Q t) : t ≠ 1 := by
   intro h1
@@ -384,7 +384,7 @@ theorem IsOrthA2.exists_apply_sub [FiniteDimensional K V] {Q : QuadraticForm K V
     refine LinearEquiv.ext fun y => ?_
     have := hgen y
     simp only [zero_smul, smul_zero, polar_zero_right, add_zero, sub_eq_zero] at this
-    rw [LinearEquiv.coe_one, id]
+    rw [FunLike.coe_one_eq_id, id]
     exact this
   refine ⟨v, β • w, ?_, ?_, hqv, ?_, ?_, hgen⟩
   · rw [LinearIndependent.pair_iff]
@@ -474,11 +474,11 @@ theorem exists_pair_scalar_of_isOrthA2 (hQ : Q.polarBilin.Nondegenerate) {α β 
   obtain ⟨b1, b2, -, -, -, -, -, hb⟩ := hβ.exists_apply_sub hQ
   refine ⟨polar Q a1 b1 * polar Q a2 b2 + polar Q a1 b2 * polar Q a2 b1, ?_, ?_⟩
   · refine LinearMap.ext fun v => ?_
-    rw [Module.End.mul_apply, Module.End.mul_apply, LinearMap.smul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, LinearMap.smul_apply]
     exact comp_comp_eq_smul (Q := Q) (φ := (α : V →ₗ[K] V) - 1)
       (ψ := (β : V →ₗ[K] V) - 1) (fun v => ha v) (fun v => hb v) v
   · refine LinearMap.ext fun v => ?_
-    rw [Module.End.mul_apply, Module.End.mul_apply, LinearMap.smul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, LinearMap.smul_apply]
     have h := comp_comp_eq_smul (Q := Q) (φ := (β : V →ₗ[K] V) - 1)
       (ψ := (α : V →ₗ[K] V) - 1) (fun v => hb v) (fun v => ha v) v
     rw [polar_comm Q b1 a1, polar_comm Q b2 a2, polar_comm Q b1 a2, polar_comm Q b2 a1,
@@ -544,7 +544,7 @@ theorem isOrthA2_mul_sq_of_scalar_zero (hQ : Q.polarBilin.Nondegenerate) {α β 
     have h := LinearMap.congr_fun (coe_mul_sq_of_scalar_zero hαα hββ h1 h2) v
     rw [LinearEquiv.coe_coe] at h
     rw [h]
-    simp only [LinearMap.add_apply, Module.End.one_apply, Module.End.mul_apply, sub_one_apply]
+    simp only [LinearMap.add_apply, one_apply_eq_self, mul_apply_eq_comp, sub_one_apply]
     abel
   have hle : commSpace ((α * β) ^ 2) ≤ commSpace α ⊔ commSpace β := by
     intro x hx
@@ -558,7 +558,7 @@ theorem isOrthA2_mul_sq_of_scalar_zero (hQ : Q.polarBilin.Nondegenerate) {α β 
       hβ.vanish _ (sub_mem_commSpace β _), zero_add, zero_add,
       ← polar_sub_eq_polar_sub hβO hββ]
     have h := LinearMap.congr_fun h2 v
-    simp only [Module.End.mul_apply, sub_one_apply, LinearMap.zero_apply] at h
+    simp only [mul_apply_eq_comp, sub_one_apply, LinearMap.zero_apply] at h
     rw [h, polar_zero_left]
   have hev := even_finrank_commSpace_of_forall_eq_zero hQ hγO hγγ hzero
   have hpos := one_le_finrank_commSpace hne

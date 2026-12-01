@@ -63,7 +63,7 @@ theorem conj_lin (B r : SL(2, F)) (v : Fin 2 → F) :
     Matrix.SpecialLinearGroup.toLin' B (Matrix.SpecialLinearGroup.toLin' r
       (Matrix.SpecialLinearGroup.toLin' B⁻¹ v))
   rw [map_mul, map_mul, map_inv]
-  exact LinearEquiv.mul_apply _ _ _
+  exact mul_apply_eq_comp _ _ _
 
 omit [CharP F 2] in
 theorem fixedSub_sl2Stab_eq_span {v : Fin 2 → F} (hv : v ≠ 0) :

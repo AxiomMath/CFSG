@@ -38,18 +38,18 @@ section Hyp51u
 variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
   {Ω : Set (Subgroup G)} {K K' K₃ : Subgroup G} {z u₁ u₂ u₃ : G}
 
-theorem hyp51u_of_four [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u] (h :
+theorem hyp51u_of_four (hu : Q3T8.Asc77.Hyp22Hyp51u) (h :
     Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u₃) {K₄ : Subgroup G}
     (_hK₄ : K₄ ∈ twinSet Ω K) (_hK₄K : K₄ ≠ K) (_hK₄K' : K₄ ≠ K') (_hK₄K₃ : K₄ ≠ K₃) :
     ∀ c ∈ Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G), c ≠ 1 → c ≠ z →
       Hyp51At (Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G)) c := by
   intro c hc hc1 hcz
-  exact (Fact.out : Q3T8.Asc77.Hyp22Hyp51u) G Ω K K' K₃ z u₁ u₂ u₃ h c hc hc1 hcz
+  exact hu G Ω K K' K₃ z u₁ u₂ u₃ h c hc hc1 hcz
 end Hyp51u
 section C22
 
-theorem c22_2S [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u] : Q3T8.Asc77.S22.C22_2S := by
+theorem c22_2S (hz : Q3T8.Asc77.Hyp22Hyp51z) (hu : Q3T8.Asc77.Hyp22Hyp51u) :
+    Q3T8.Asc77.S22.C22_2S := by
   intro G _ _ _ Ω K K' K₃ z u₁ u₂ u₃ h hb
   obtain ⟨K₄, hK₄, h1, h2, h3⟩ := hb.fourth K K' K₃
   have hB : Hyp51 (Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G)) := by
@@ -57,8 +57,8 @@ theorem c22_2S [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z] [Fact
         ?_⟩
     by_cases hcz : c = z
     · rw [hcz]
-      exact Q3T8.Asc77.hyp22Hyp51z G Ω K K' K₃ z u₁ u₂ u₃ h
-    · exact Q3T8.Asc77.S22.hyp51u_of_four h hK₄ h1 h2 h3 c hc hc1 hcz
+      exact hz G Ω K K' K₃ z u₁ u₂ u₃ h
+    · exact Q3T8.Asc77.S22.hyp51u_of_four hu h hK₄ h1 h2 h3 c hc hc1 hcz
   exact lemma54_odd_and_eq hB (Q3T8.Asc77.S22.closure_12_le h)
       (Q3T8.Asc77.S22.isElemAbelian2_closure h)
 end C22
@@ -638,8 +638,9 @@ theorem exists_conj_pair
     have hin : a' ∈ K ⊓ K' := ⟨ha'K, ha'⟩
     have hdvd : 4 ∣ Nat.card ↥(K ⊓ K') := ha'4 ▸ Subgroup.orderOf_dvd_natCard (K ⊓ K') hin
     have hpos : Nat.card ↥(K ⊓ K') ≠ 0 := Nat.card_pos.ne'
-    have h2 : 2 ≤ padicValNat 2 (Nat.card ↥(K ⊓ K')) :=
-      (padicValNat_dvd_iff_le (p := 2) hpos).mp (by simpa using hdvd)
+    have h2 : 2 ≤ padicValNat 2 (Nat.card ↥(K ⊓ K')) := by
+      rw [Nat.padicValNat_def]
+      exact (multiplicity_dvd_iff_le (p := 2) hpos).mp (by simpa using hdvd)
     have := (hΩ.omega4 K hK K' hK' hne).1
     omega
   have hs'1 : (k * k') * (a * a') * (k * k')⁻¹ ≠ 1 := by

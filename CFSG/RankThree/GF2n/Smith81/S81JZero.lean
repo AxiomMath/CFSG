@@ -281,7 +281,7 @@ theorem fix_I0_of_X_fix {v₀ : V} (S : Setup0 A v₀)
     rw [SLAct.X] at hX
     rw [hT'def]
     exact hX
-  rw [hu_eq, A.act_mul u' T' hdet' hdetT', Module.End.mul_apply, hT'v1, hinv' _ hv1I1]
+  rw [hu_eq, A.act_mul u' T' hdet' hdetT', mul_apply_eq_comp, hT'v1, hinv' _ hv1I1]
 
 omit [CharP K 2] in
 private theorem zE_exists_s (hq : 4 ≤ Nat.card K) : ∃ s : K, s ≠ 0 ∧ s ≠ 1 := by
@@ -316,7 +316,7 @@ private theorem zE_X_fix [CharP K 2] (v : V) (hq : 4 ≤ Nat.card K)
   have e1 : A.X (s + 1) v = A.X 1 v := hc _ (zE_add_one_ne_zero hs1)
   have e2 : A.X s v = A.X 1 v := hc s hs0
   have e3 : A.X (s + 1) v = A.X s (A.X 1 v) := by
-    rw [A.X_add, Module.End.mul_apply]
+    rw [A.X_add, mul_apply_eq_comp]
   have h1 : A.X 1 v = v :=
     calc A.X 1 v = A.X (s + 1) v := e1.symm
       _ = A.X s (A.X 1 v) := e3
@@ -325,7 +325,7 @@ private theorem zE_X_fix [CharP K 2] (v : V) (hq : 4 ≤ Nat.card K)
   intro t
   by_cases ht : t = 0
   · subst ht
-    rw [A.X_zero, Module.End.one_apply]
+    rw [A.X_zero, one_apply_eq_self]
   · rw [hc t ht, h1]
 
 omit [CharP K 2] in
@@ -471,9 +471,9 @@ private theorem zD_weight_pm {μ : Kˣ →* Kˣ} {w : V}
     rw [det_dg, ← Units.coe_prod, hFprod, Units.val_one]
   have hdetp : ((pm K τ : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K).det = 1 := det_pm τ
   have e1 : A.act (dg d.1) (A.act (pm K τ) w) = A.act (dg d.1 * pm K τ) w := by
-    rw [A.act_mul _ _ hdetd hdetp, Module.End.mul_apply]
+    rw [A.act_mul _ _ hdetd hdetp, mul_apply_eq_comp]
   have hF' : A.act (dg F) w = ((μ (F 0 * (F 3)⁻¹) : Kˣ) : K) • w := hw' ⟨F, hFprod⟩
-  rw [e1, key2, A.act_mul _ _ hdetp hdetF, Module.End.mul_apply, hF', map_smul, hF 0, hF 3]
+  rw [e1, key2, A.act_mul _ _ hdetp hdetF, mul_apply_eq_comp, hF', map_smul, hF 0, hF 3]
 
 theorem caseB_false {v₀ : V} (S : Setup0 A v₀) {μ : Kˣ →* Kˣ} {w : V} (hμ : ∃ c, μ c ≠ 1)
     (hw : w ≠ 0)

@@ -306,7 +306,7 @@ theorem levTwoS4b_reach_closure {G : Type} [Group G] [Finite G] (c : levTwoS4b_C
     exact levTwoS4b_reach_refl c hδ hδ'
   have h := Subgroup.closure_induction_left (s := rRefl c.T.rootFT '' levTwoS4b_Phi c)
     (p := fun x _ => p x)
-    (by intro δ hδ; exact Relation.ReflTransGen.refl)
+    (by intro δ _; rw [map_one]; exact Relation.ReflTransGen.refl)
     (by
       rintro x hx y hy ih δ hδ
       obtain ⟨δ', hδ', rfl⟩ := hx

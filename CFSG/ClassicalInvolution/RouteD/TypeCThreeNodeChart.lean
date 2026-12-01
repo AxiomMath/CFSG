@@ -119,7 +119,7 @@ private theorem range_inf_centralizer_eq_map {H : Type*} [Group H] {G' : Type*} 
   · rintro ⟨y, hy, rfl⟩
     refine ⟨⟨y, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
     have hy' := Subgroup.mem_centralizer_singleton_iff.mp hy
-    rw [← map_mul, ← map_mul, hy']
+    exact Commute.map hy' ψ
 
 theorem LocalFrameI.leviNode_layerSp (S : CSetupW p f 2 Ω K z) (LF : LocalFrameI Fr l)
     {a : (GaloisField p f)ˣ}
@@ -183,9 +183,8 @@ theorem LocalFrameI.not_inf_le_centralizer_levi (S : CSetupW p f 2 Ω K z)
           Set G) := by
     refine ⟨by rw [← LF.layerSp_range S]; exact ⟨_, rfl⟩,
       Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [← map_mul, ← map_mul]
-    exact congrArg _ (Models.SymplecticPairs.commute_shortBlock_planeTorusElt
-      fin_two_zero_ne_one a _).eq
+    exact (Models.SymplecticPairs.commute_shortBlock_planeTorusElt
+      fin_two_zero_ne_one a _).map (LF.layerSp S)
   have hc := Subgroup.mem_centralizer_singleton_iff.mp (h hmem)
   rw [← LF.layerSp_longInv S 0] at hc
   refine Models.SymplecticPairs.not_commute_shortBlock_longInv fin_two_zero_ne_one S.two_ne_zero ?_

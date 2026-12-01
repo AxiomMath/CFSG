@@ -173,7 +173,7 @@ theorem factorsFinrankLe_comp_conj [Module.Finite k V] {H : Type} [Group H]
       intro v
       simp only [MonoidHom.comp_apply, MulAut.conj_apply, MulEquiv.coe_toMonoidHom,
         LinearMap.comp_apply, LinearEquiv.coe_coe, repLinEquiv_apply]
-      rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
       congr 2
       group
   exact factorsFinrankLe_of_equiv β h

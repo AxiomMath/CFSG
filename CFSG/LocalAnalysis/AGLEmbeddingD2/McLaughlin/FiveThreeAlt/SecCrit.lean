@@ -426,7 +426,7 @@ theorem commOn_quot_of_secCrit [Finite G] [Finite W] (ρ : Representation (ZMod 
       apply Subtype.ext
       apply hρ
       ext v
-      rw [Subgroup.coe_one, map_one, Module.End.one_apply]
+      rw [Subgroup.coe_one, map_one, one_apply_eq_self]
       exact (h k.2).2 v Submodule.mem_top
     rw [h1 a, h1 b]
   obtain ⟨B, hBA, hUinv, hLU, hBU, hbest, hquad, hmove, -⟩ :=
@@ -445,7 +445,7 @@ theorem commOn_quot_of_secCrit [Finite G] [Finite W] (ρ : Representation (ZMod 
     apply hne
     have h1 : ⁅k, b⁆ ∈ ⁅L, B⁆ := Subgroup.commutator_mem_commutator hk hb
     rw [hbot, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
-    rw [← Module.End.mul_apply, ← map_mul, ← h1, map_mul, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, ← h1, map_mul, mul_apply_eq_comp]
   have hUU : commOn ρ L (commOn ρ L ⊤) = commOn ρ L ⊤ := commOn_commOn_eq hA2 hAN hLA
   have hcen := ms24_comm ρ hBN hLB hUU hquad
   have hbudU := two_pow_secCod_le hbest hcen

@@ -40,7 +40,7 @@ theorem siegelLin_mul (Qf : QuadraticForm K E) (a b : E)
   have hca : siegelLin Qf a b c a = a := siegelLin_apply_self_left Qf a b ha hab c
   have hcb : siegelLin Qf a b c b = b := siegelLin_apply_self_right Qf a b hb hab c
   ext x
-  rw [Module.End.mul_apply, siegelLin_apply Qf a b c' x]
+  rw [mul_apply_eq_comp, siegelLin_apply Qf a b c' x]
   rw [map_add, map_add, map_smul, map_smul, map_smul, map_smul, hca, hcb]
   rw [siegelLin_apply Qf a b c x, siegelLin_apply Qf a b (c + c') x]
   simp only [smul_smul, add_mul, add_smul]
@@ -78,8 +78,8 @@ theorem siegelLin_isometry (Qf : QuadraticForm K E) (a b : E)
   LinearEquiv.ofInvolutive (siegelLin Qf a b c) fun x => by
     have h := congrArg (fun f : E →ₗ[K] E => f x)
       (siegelLin_mul_self Qf a b ha hb hab c)
-    rw [Module.End.mul_apply] at h
-    simpa only [Module.End.one_apply] using h
+    rw [mul_apply_eq_comp] at h
+    simpa only [one_apply_eq_self] using h
 
 @[simp] theorem siegelEquiv_apply (Qf : QuadraticForm K E) (a b : E)
     (ha : Qf a = 0) (hb : Qf b = 0) (hab : QuadraticMap.polarBilin Qf a b = 0)
@@ -92,14 +92,14 @@ theorem siegelEquiv_mul (Qf : QuadraticForm K E) (a b : E)
     siegelEquiv Qf a b ha hb hab c * siegelEquiv Qf a b ha hb hab c'
       = siegelEquiv Qf a b ha hb hab (c + c') := by
   ext x
-  simp only [LinearEquiv.mul_apply, siegelEquiv_apply]
-  rw [← Module.End.mul_apply, siegelLin_mul Qf a b ha hb hab c c']
+  simp only [mul_apply_eq_comp, siegelEquiv_apply]
+  rw [← mul_apply_eq_comp, siegelLin_mul Qf a b ha hb hab c c']
 
 theorem siegelEquiv_zero (Qf : QuadraticForm K E) (a b : E)
     (ha : Qf a = 0) (hb : Qf b = 0) (hab : QuadraticMap.polarBilin Qf a b = 0) :
     siegelEquiv Qf a b ha hb hab 0 = 1 := by
   ext x
-  simp only [siegelEquiv_apply, siegelLin_zero, LinearMap.id_apply, LinearEquiv.coe_one, id_eq]
+  simp only [siegelEquiv_apply, siegelLin_zero, LinearMap.id_apply, FunLike.coe_one_eq_id, id_eq]
 
 @[simp] theorem siegelEquiv_symm_apply (Qf : QuadraticForm K E) (a b : E)
     (ha : Qf a = 0) (hb : Qf b = 0) (hab : QuadraticMap.polarBilin Qf a b = 0)

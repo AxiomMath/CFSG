@@ -34,7 +34,7 @@ theorem eq_range_sub_one_of_perp {T : M₀.E →ₗ[K] M₀.E} {Vs : Submodule K
   have hle : M₀.B.orthogonal Vs ≤ LinearMap.ker (T - 1) := by
     intro e he
     rw [LinearMap.BilinForm.mem_orthogonal_iff] at he
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     refine h2 e fun v hv => ?_
     have h : M₀.B v e = 0 := he v hv
     rw [Tim79.QuadModel.B_comm, h, neg_zero]
@@ -105,7 +105,7 @@ theorem exists_range_pairing {T : M₀.E ≃ₗ[K] M₀.E} (hTB : ∀ e f, M₀.
     intro x hx z w hzw
     have hfix : T (z - w) = z - w := by
       have h0 : ((T : M₀.E →ₗ[K] M₀.E) - 1) (z - w) = 0 := by rw [map_sub, hzw, sub_self]
-      rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h0
+      rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h0
       exact h0
     have h0 := (Tim79.QuadModel.mem_range_sub_one_iff' hTB x).mp hx _ hfix
     rw [map_sub, sub_eq_zero] at h0
@@ -126,7 +126,7 @@ theorem exists_range_pairing {T : M₀.E ≃ₗ[K] M₀.E} (hTB : ∀ e f, M₀.
     rw [hperp _ (by rw [← hg]; exact hι _) (s (S (ι u'))) (S (s (ι u'))) ?_, hSB]
     rw [hs _ hSU]
     have h0 := hs _ (hι u')
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply] at h0 ⊢
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self] at h0 ⊢
     rw [← hST, ← map_sub, h0]
   · by_contra hcon
     push Not at hcon
@@ -200,12 +200,12 @@ theorem Ctx.Vt_eq_Ut_of_Tt_le_Z (hc : Ctx M Q Z B)
       refine (hφQ ⟨t, htH⟩).mp (LinearEquiv.ext fun e => ?_)
       have h0 : ((τ : M₀.E →ₗ[GaloisField 2 n] M₀.E) - 1) e ∈
           LinearMap.range ((τ : M₀.E →ₗ[GaloisField 2 n] M₀.E) - 1) := ⟨e, rfl⟩
-      rw [hbot, Submodule.mem_bot, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h0
+      rw [hbot, Submodule.mem_bot, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h0
       exact h0
     · obtain ⟨w, rfl⟩ := hv
       have hcomm := hc.hyp.comm_action (hc.Rt_le_M t hl) htM (hc.Rt_comm_mem_Q hl) hS hτπ w
       refine ⟨S w, ?_⟩
-      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply, map_sub]
+      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, map_sub]
       rw [hcomm]
   have hWF : ∀ x ∈ Wt Q V, τ (M₀.π x) = M₀.π x := by
     intro x hx

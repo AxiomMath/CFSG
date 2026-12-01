@@ -40,11 +40,9 @@ theorem u4PlusAt_of_mulEquiv [Finite X] [Finite Y] (e : X ≃* Y) {E : Subgroup 
       Subgroup.mem_centralizer_singleton_iff]
     constructor
     · intro hw
-      have := congrArg e hw
-      simpa using this
+      simpa only [MulEquiv.apply_symm_apply] using hw.map e
     · intro hw
-      apply e.injective
-      simpa using hw
+      simpa only [MulEquiv.symm_apply_apply] using hw.map e.symm
   have hR : (inSubgroup perfectResidual (Subgroup.centralizer ({x} : Set X))).map
       e.toMonoidHom = inSubgroup perfectResidual (Subgroup.centralizer ({e x} : Set Y)) := by
     rw [GroupTheory.SteinbergBY.map_inSubgroup_perfectResidual_of_injective _ e.injective, hC]
@@ -83,8 +81,9 @@ theorem u4PlusAt_of_mulEquiv [Finite X] [Finite Y] (e : X ≃* Y) {E : Subgroup 
         simpa using hw
       have := Subgroup.mem_centralizer_singleton_iff.mp (hle hu)
       rw [Subgroup.mem_centralizer_singleton_iff]
-      have := congrArg e this
-      simpa using this
+      have h : Commute w (e y) := by
+        simpa only [MulEquiv.apply_symm_apply] using this.map e
+      exact h
 
 theorem u4PlusAt_of_subtype {G : Type} [Group G] [Finite G] (S : Subgroup G) {E : Subgroup S}
     {x : S} {q : ℕ} (hxE : x ∈ E) (hx1 : x ≠ 1)
@@ -166,7 +165,7 @@ end Conj
 
 section Model
 
-variable {f : ℕ} {K : Type} [Field K] [Finite K] [Fact (Nat.Prime 2)] [CharP K 2]
+variable {f : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
 variable (h : UnitaryFieldData 2 f K)
 
 theorem exists_u4PlusAt_uS (hf : Odd f) (hf1 : 1 < f) (E : Subgroup (uS h 4))

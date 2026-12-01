@@ -23,14 +23,14 @@ variable {W : Type*} [AddCommMonoid W] [Module (ZMod 2) W]
   carrier := {g | ρ g v = v}
   mul_mem' {g h} hg hh := by
     change ρ (g * h) v = v
-    rw [map_mul, Module.End.mul_apply, show ρ h v = v from hh, show ρ g v = v from hg]
+    rw [map_mul, mul_apply_eq_comp, show ρ h v = v from hh, show ρ g v = v from hg]
   one_mem' := by
     change ρ 1 v = v
-    rw [map_one, Module.End.one_apply]
+    rw [map_one, one_apply_eq_self]
   inv_mem' {g} hg := by
     change ρ g⁻¹ v = v
     conv_lhs => rw [← show ρ g v = v from hg]
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 end Stab
 

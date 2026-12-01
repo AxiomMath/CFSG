@@ -32,9 +32,9 @@ theorem map_centralizer_singleton_subtype {Y : Subgroup G} (z : ↥Y) :
   ext g
   constructor
   · rintro ⟨x, hx, rfl⟩
-    have hx' : x * z = z * x := Subgroup.mem_centralizer_singleton_iff.mp (SetLike.mem_coe.mp hx)
+    have hx' : Commute x z := Subgroup.mem_centralizer_singleton_iff.mp (SetLike.mem_coe.mp hx)
     exact Subgroup.mem_inf.mpr ⟨x.2, Subgroup.mem_centralizer_singleton_iff.mpr
-      (by simpa using congrArg Subtype.val hx')⟩
+      (hx'.map Y.subtype)⟩
   · intro hg
     obtain ⟨hgY, hgz⟩ := Subgroup.mem_inf.mp hg
     rw [Subgroup.mem_centralizer_singleton_iff] at hgz
@@ -156,7 +156,7 @@ theorem oTwoUpper_centralizer_map (hφs : Function.Surjective φ)
     rintro g ⟨hgC, hodd⟩
     refine mem_oTwoUpper_of_odd ?_ (hodd.of_dvd_nat (orderOf_map_dvd φ g))
     rw [Subgroup.mem_centralizer_singleton_iff] at hgC ⊢
-    rw [← map_mul, hgC, map_mul]
+    exact hgC.map φ
 
 theorem mem_normalizer_inf {X : Type} [Group X] {g : X} {B C : Subgroup X}
     (hB : g ∈ Subgroup.normalizer (B : Set X)) (hC : g ∈ Subgroup.normalizer (C : Set X)) :

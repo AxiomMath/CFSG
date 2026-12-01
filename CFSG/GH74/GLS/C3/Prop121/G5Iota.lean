@@ -14,7 +14,7 @@ theorem isSylow_T5
     : ∃ P : Sylow 2 (Fgrp 5), (P : Subgroup (Fgrp 5)).map (Fgrp 5).subtype = T5 := by
   have hcardF : (Nat.card (Fgrp 5)).factorization 2 = 5 := by
     rw [card_Fgrp_eq, Nat.factorization_def _ Nat.prime_two]
-    decide +kernel
+    exact multiplicity_eq_of_dvd_of_not_dvd (k := 5) (by decide) (by decide)
   have hcard : Nat.card (T5.subgroupOf (Fgrp 5)) = 2 ^ (Nat.card (Fgrp 5)).factorization 2 := by
     rw [hcardF, Nat.card_congr (Subgroup.subgroupOfEquivOfLe T5_le_Fgrp).toEquiv, card_T5]
     norm_num

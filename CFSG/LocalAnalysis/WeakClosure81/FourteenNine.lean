@@ -268,10 +268,13 @@ theorem fourteen_nine_one {n : ℕ} {M V₀ V : Subgroup G} {g : G}
       = E3.mQuot V (V ⊓ Subgroup.centralizer (BOf M V g : Set G)) := by
     have hsf := six_four_five h hgen
     unfold E3.mQuot
-    rw [← padicValNat.mul
+    nth_rewrite 1 [Nat.padicValNat_def]
+    nth_rewrite 1 [Nat.padicValNat_def]
+    nth_rewrite 1 [Nat.padicValNat_def]
+    rw [← Nat.multiplicity_mul
       (E3.relIndex_ne_zero' (BOf M V g) (BOf M V g ⊓ F11.CTilde M V₀ V))
       (E3.relIndex_ne_zero' V (UOf M V g))]
-    exact congrArg (padicValNat 2) hsf
+    exact congrArg (fun k => multiplicity 2 k) hsf
   have hchain : mBar M V₀ V hV ≤ rk ↥(barSub V₀ V hV (BOf M V g)) + n := by
     have hh := hm1
     rw [hm2, ← hprod,

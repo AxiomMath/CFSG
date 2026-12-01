@@ -13,8 +13,8 @@ open scoped Nat
 
 theorem two_pow_six_mul_dvd_ordG2 {n : ℕ} (hn : 1 ≤ n) :
     2 ^ (6 * n) ∣ ordG2 (2 ^ n) := by
-  rw [← padicValNat_ordG2 hn]
-  exact pow_padicValNat_dvd
+  rw [← padicValNat_ordG2 hn, Nat.padicValNat_def]
+  exact pow_multiplicity_dvd 2 (ordG2 (2 ^ n))
 
 theorem ordG2_two_pow_lt {n : ℕ} (hn : 1 ≤ n) : ordG2 (2 ^ n) < 2 ^ (14 * n) := by
   have hq2 : 2 ≤ 2 ^ n := by

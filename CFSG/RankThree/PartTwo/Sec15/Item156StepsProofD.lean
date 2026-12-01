@@ -102,10 +102,10 @@ theorem exists_d_of_mem_sectionCentralizer
     have hle : (((X ⊓ L) ⊓ Subgroup.centralizer ({b} : Set G)).subgroupOf L).map π ≤
         Subgroup.centralizer ({π ⟨b, hbL⟩} : Set (↥L ⧸ aschbacherSolvableCore 3 ↥L)) := by
       rintro _ ⟨y, hy, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
       apply Subtype.ext
-      exact Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_subgroupOf.mp hy).2
+      exact (Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_subgroupOf.mp hy).2).eq
     have h5 : 5 ∣ Nat.card (Subgroup.centralizer
         ({π ⟨b, hbL⟩} : Set (↥L ⧸ aschbacherSolvableCore 3 ↥L))) :=
       (hX5.trans hdvd).trans (Subgroup.card_dvd_of_le hle)

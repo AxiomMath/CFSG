@@ -41,7 +41,7 @@ theorem matRep_injective (f : K →+* L) {G : Subgroup (GL (Fin n) K)} {Ã : Sub
     rw [Matrix.toLin'_one]
     refine LinearMap.ext fun v => ?_
     have := LinearMap.congr_fun hb v
-    rw [matRep_apply, Module.End.one_apply] at this
+    rw [matRep_apply, one_apply_eq_self] at this
     rw [Matrix.toLin'_apply, LinearMap.id_apply, this]
   have h2 : ((((e.symm b : Ã) : ↥G) : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = 1 :=
     Matrix.map_injective f.injective (h1.trans (Matrix.map_one _ (map_zero _) (map_one _)).symm)

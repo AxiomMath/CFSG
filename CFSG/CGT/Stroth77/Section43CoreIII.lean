@@ -619,23 +619,23 @@ theorem iii_cls_e (heuv : e⁻¹ * dD.uv * e = (dD.c : G) ^ 2 * dD.a * dD.b * dD
     apply dD.iii_eq_of_nf; iii_nf; nf_coord <;> ring_nf <;> exact dvd_zero _
   · refine ⟨fun hev => absurd hev (Int.not_even_iff_odd.mpr ⟨p0, by ring⟩), fun _ =>
       ⟨dD.ofTorus (Torus.ofInt _ ![p0, p1, p2]), hD _, ?_⟩⟩
-    (try rw [dD.iii_c_ofInt]); apply dD.iii_eq_of_nf; iii_nf
+    rw [dD.iii_c_ofInt]; apply dD.iii_eq_of_nf; iii_nf
     nf_coord <;> ring_nf <;> exact dvd_zero _
   · refine ⟨fun hev => absurd hev (Int.not_even_iff_odd.mpr ⟨p0, by ring⟩), fun _ =>
       ⟨dD.ofTorus (Torus.ofInt _ ![p0, p1, p2]) * (dD.uv * dD.t *
         dD.ofTorus (Torus.ofInt _ ![0, 0, 1])), mul_mem (hD _) (mul_mem (mul_mem hUV hT) (hD _)),
         ?_⟩⟩
-    (try rw [dD.iii_c_ofInt]); apply dD.iii_eq_of_nf; iii_nf
+    rw [dD.iii_c_ofInt]; apply dD.iii_eq_of_nf; iii_nf
     nf_coord <;> ring_nf <;> exact dvd_zero _
   · refine ⟨fun hev => absurd hev (Int.not_even_iff_odd.mpr ⟨p0, by ring⟩), fun _ =>
       ⟨dD.ofTorus (Torus.ofInt _ ![p0, p1, p2]) * (dD.t * dD.ofTorus (Torus.ofInt _ ![0, 1, 0])),
         mul_mem (hD _) (mul_mem hT (hD _)), ?_⟩⟩
-    (try rw [dD.iii_c_ofInt]); apply dD.iii_eq_of_nf; iii_nf
+    rw [dD.iii_c_ofInt]; apply dD.iii_eq_of_nf; iii_nf
     nf_coord <;> ring_nf <;> exact dvd_zero _
   · refine ⟨fun hev => absurd hev (Int.not_even_iff_odd.mpr ⟨p0, by ring⟩), fun _ =>
       ⟨dD.ofTorus (Torus.ofInt _ ![p0, p1, p2]) * (dD.uv * dD.ofTorus (Torus.ofInt _ ![-1, 0, 0])),
         mul_mem (hD _) (mul_mem hUV (hD _)), ?_⟩⟩
-    (try rw [dD.iii_c_ofInt]); apply dD.iii_eq_of_nf; iii_nf
+    rw [dD.iii_c_ofInt]; apply dD.iii_eq_of_nf; iii_nf
     nf_coord <;> ring_nf <;> exact dvd_zero _
 
 end StrothWeakTypeData
@@ -1076,7 +1076,7 @@ theorem t100_iii_hC2c (hm : 1 ≤ m) (heuv : e⁻¹ * dD.uv * e = (dD.c : G) ^ 2
     refine sup_le (sup_le ?_ ?_) ?_
     · intro d hd
       obtain ⟨v, rfl⟩ := dD.exists_ofTorus hd
-      rw [Subgroup.mem_centralizer_singleton_iff, dD.ofTorus_comm]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, dD.ofTorus_comm]
     · rw [Subgroup.closure_le]
       rintro g (rfl | rfl | rfl) <;>
         rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] <;> refine iii_comm_of_conj ?_
@@ -1517,7 +1517,7 @@ theorem t100_iii_hF (hm : 2 ≤ m) :
   rintro g (rfl | rfl | rfl) <;> rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] <;>
     apply dD.iii_eq_of_nf <;>
     rw [dD.iii_c_ofInt, dD.iii_a_ofInt] <;>
-    (try rw [dD.iii_b_ofInt]) <;> s_nf <;> nf_coord <;> (try push_cast) <;> ring_nf <;> dvd_const
+    (try rw [dD.iii_b_ofInt]) <;> s_nf <;> nf_coord <;> push_cast <;> ring_nf <;> dvd_const
 
 end StrothWeakTypeData
 
@@ -1533,7 +1533,7 @@ theorem iii_hM_sq (n : ℕ) (dD : StrothWeakTypeData D (.t100 (n + 2))) :
   rw [dD.iii_c_npow, dD.iii_c_ofInt, dD.iii_a_ofInt]
   apply dD.iii_eq_of_nf
   s_nf
-  nf_coord <;> (try push_cast) <;> ring_nf <;> dvd_const
+  nf_coord <;> push_cast <;> ring_nf <;> dvd_const
 
 theorem t100_iii_hM (hm : 2 ≤ m) (hue : e⁻¹ * dD.u * e = dD.u)
     (hce : e⁻¹ * (dD.c : G) * e = (dD.c : G)⁻¹) (hae : e⁻¹ * (dD.a : G) * e = (dD.a : G)⁻¹)
@@ -1551,7 +1551,7 @@ theorem t100_iii_hM (hm : 2 ≤ m) (hue : e⁻¹ * dD.u * e = dD.u)
     apply dD.iii_eq_of_nf
     simp only [mul_assoc, dD.iii_ofInt_mul, dD.iii_u_mul_ofInt,
       dD.u_mul_u, mul_one, r1, r4']
-    nf_coord <;> (try push_cast) <;> ring_nf <;> dvd_const
+    nf_coord <;> push_cast <;> ring_nf <;> dvd_const
   · rw [Stroth42Core.pow_two_pow_eq_mul_self _ (by omega), Nat.add_sub_cancel, iii_hM_sq n dD,
       dD.iii_ofInt_npow, Ne, ofTorus_eq_one_iff, t100_ofInt_eq_zero_iff]
     rintro ⟨-, h1, -⟩

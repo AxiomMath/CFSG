@@ -20,7 +20,7 @@ theorem e7_spanC [CharP K 2] {r : V K ≃ₗ[K] V K} (hr : IsRt5 r) :
   obtain ⟨p, a, ha, hg⟩ := fe3_isRootEltG_conj_theta hgroot
   have hconj : ∀ v : V K, act7 g v = act7 p (act7 (e7Data_valid.xm K theta a) (act7 p⁻¹ v)) := by
     intro v
-    rw [hg, act7_mul, act7_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [hg, act7_mul, act7_mul, mul_apply_eq_comp, mul_apply_eq_comp]
   have hL : ∀ v : V K, act7 p⁻¹ (act7 p v) = v := by
     intro v
     rw [act7_inv, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply]
@@ -66,7 +66,7 @@ theorem e7_spanC [CharP K 2] {r : V K ≃ₗ[K] V K} (hr : IsRt5 r) :
     refine ⟨vAut K ((p : (Module.End K (V K))ˣ) * g'), ?_, 1, one_ne_zero, ?_⟩
     · exact Subgroup.mem_map.mpr ⟨(p : (Module.End K (V K))ˣ) * g', mul_mem p.2 hg', rfl⟩
     · rw [one_smul, ← hg'w]
-      simp only [act7, vAut_apply, Units.val_mul, Module.End.mul_apply]
+      simp only [act7, vAut_apply, Units.val_mul, mul_apply_eq_comp]
   have hT : ∀ μ : Fin e7Data.d, pr μ theta ≠ -1 →
       act7 p (Finsupp.single μ 1) ∈
         {v : V K | act7 g v = v ∧ (v = 0 ∨ IsPurePt (EAut K) (w0 : V K) v)} :=

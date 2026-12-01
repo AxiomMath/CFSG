@@ -124,8 +124,8 @@ private lemma changeOfBasisInvMatrix_mul_changeOfBasisMatrix [CharP K 2] {ω : K
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_three, h, h', CharTwo.add_self_eq_zero]
-  all_goals try ring_nf
-  all_goals try simp [CharTwo.two_eq_zero]
+  ring_nf
+  simp [CharTwo.two_eq_zero]
 
 private lemma changeOfBasis_mul_inv [CharP K 2] {ω : K} (hω : ω ^ 2 + ω + 1 = 0) :
     changeOfBasis hω * changeOfBasisInv hω = 1 := by
@@ -188,7 +188,7 @@ private lemma map_changeOfBasis_transpose [CharP K 2] {ω : K} (hω : ω ^ 2 + �
     ((SpecialLinearGroup.map σ.toRingHom (changeOfBasis hω) : SpecialLinearGroup (Fin 3) K) :
         Matrix (Fin 3) (Fin 3) K)ᵀ =
       Jmat * (changeOfBasisInv hω : Matrix (Fin 3) (Fin 3) K) := by
-  rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+  rw [SpecialLinearGroup.map_apply_coe]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.transpose_apply, Matrix.map_apply, changeOfBasis, changeOfBasisInv, Jmat,
@@ -199,7 +199,7 @@ private lemma map_changeOfBasisInv_transpose [CharP K 2] {ω : K} (hω : ω ^ 2 
     ((SpecialLinearGroup.map σ.toRingHom (changeOfBasisInv hω) : SpecialLinearGroup (Fin 3) K) :
         Matrix (Fin 3) (Fin 3) K)ᵀ =
       (changeOfBasis hω : Matrix (Fin 3) (Fin 3) K) * Jmat := by
-  rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+  rw [SpecialLinearGroup.map_apply_coe]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.transpose_apply, Matrix.map_apply, changeOfBasis, changeOfBasisInv, Jmat,
@@ -230,20 +230,20 @@ private lemma unitary_transvection02 [CharP K 2] {ω : K} (_hω : ω ^ 2 + ω + 
           SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)ᵀ * Jmat *
       (SpecialLinearGroup.transvection (show (0 : Fin 3) ≠ 2 by decide) (1 : K) :
         Matrix (Fin 3) (Fin 3) K) = Jmat := by
-  rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+  rw [SpecialLinearGroup.map_apply_coe]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.transpose_apply, Matrix.map_apply, Jmat, SpecialLinearGroup.transvection_coe,
       Matrix.mul_apply, Fin.sum_univ_three]
-  all_goals try ring_nf
-  all_goals try simp [CharTwo.two_eq_zero]
+  ring_nf
+  simp [CharTwo.two_eq_zero]
 
 private lemma unitary_J [CharP K 2] {ω : K} (_hω : ω ^ 2 + ω + 1 = 0)
     {σ : K ≃+* K} (_hσω : σ ω = ω ^ 2) :
     ((SpecialLinearGroup.map σ.toRingHom (JSL (K := K)) :
           SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)ᵀ * Jmat *
       (JSL (K := K) : Matrix (Fin 3) (Fin 3) K) = Jmat := by
-  rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+  rw [SpecialLinearGroup.map_apply_coe]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.transpose_apply, Matrix.map_apply, JSL_coe, Jmat,
@@ -254,26 +254,25 @@ private lemma unitary_U1 [CharP K 2] {ω : K} (hω : ω ^ 2 + ω + 1 = 0)
     ((SpecialLinearGroup.map σ.toRingHom (U1 (K := K) (ω := ω)) :
           SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)ᵀ * Jmat *
       (U1 (K := K) (ω := ω) : Matrix (Fin 3) (Fin 3) K) = Jmat := by
-  rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+  rw [SpecialLinearGroup.map_apply_coe]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.transpose_apply, Matrix.map_apply, U1, Jmat, hσω, Matrix.mul_apply, Fin.sum_univ_three]
-  all_goals try ring_nf
-  all_goals try simp [omega_rearrange₁ hω,
-    CharTwo.two_eq_zero, add_comm]
+  all_goals ring_nf
+  all_goals simp [omega_rearrange₁ hω, CharTwo.two_eq_zero, add_comm]
 
 private lemma unitary_U2 [CharP K 2] {ω : K} (hω : ω ^ 2 + ω + 1 = 0)
     {σ : K ≃+* K} (hσω : σ ω = ω ^ 2) :
     ((SpecialLinearGroup.map σ.toRingHom (U2 (K := K) (ω := ω)) :
           SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)ᵀ * Jmat *
       (U2 (K := K) (ω := ω) : Matrix (Fin 3) (Fin 3) K) = Jmat := by
-  rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+  rw [SpecialLinearGroup.map_apply_coe]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.transpose_apply, Matrix.map_apply, U2, Jmat, hσω, map_omega_sq hω hσω,
       Matrix.mul_apply, Fin.sum_univ_three]
-  all_goals try ring_nf
-  all_goals try simp [omega_cube hω, omega_rearrange₂ hω, CharTwo.two_eq_zero, add_comm]
+  all_goals ring_nf
+  all_goals simp [omega_cube hω, omega_rearrange₂ hω, CharTwo.two_eq_zero, add_comm]
 
 private lemma unitary_SL_of_matrix [CharP K 2] {σ : K ≃+* K}
     (X : SpecialLinearGroup (Fin 3) K)
@@ -309,8 +308,7 @@ private lemma sl_map_transpose (σ : K ≃+* K) (A : SpecialLinearGroup (Fin 3) 
       SpecialLinearGroup.map σ.toRingHom A.transpose := by
   apply Matrix.SpecialLinearGroup.ext
   intro i j
-  simp [Matrix.SpecialLinearGroup.coe_transpose, Matrix.SpecialLinearGroup.map_apply_coe,
-    RingHom.mapMatrix_apply]
+  simp [Matrix.SpecialLinearGroup.coe_transpose, Matrix.SpecialLinearGroup.map_apply_coe]
 
 private lemma graphField_image_of_transpose_eq_inv (σ : K ≃+* K)
     (M M' : SpecialLinearGroup (Fin 3) K)
@@ -387,7 +385,7 @@ private lemma map_diagSL [CharP K 2] {σ : K ≃+* K} {lam : K} (hlam : lam ≠ 
       diagSL (K := K) hσlam := by
   apply Matrix.SpecialLinearGroup.ext
   intro i j
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe]
   fin_cases i <;> fin_cases j <;>
     simp [diagSL, Matrix.map_apply]
 

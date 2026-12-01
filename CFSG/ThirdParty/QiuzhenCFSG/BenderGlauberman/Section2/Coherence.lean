@@ -1267,8 +1267,7 @@ private lemma induced_star_eq_on_T (c : Hyp11 G) (h12 : Hyp12 c)
     by_cases hmem : (g : G)⁻¹ * (x : G) * g ∈ c.H0
     · have hh : g⁻¹ * xH * g ∈ c.H0.subgroupOf c.H := hiff.mpr hmem
       simp [ψ, hmem, hh]
-      all_goals
-        try congr 1
+      congr 1
     · have hhnot : ¬ (g⁻¹ * xH * g ∈ c.H0.subgroupOf c.H) := by
         intro h
         exact hmem (hiff.mp h)
@@ -2789,6 +2788,26 @@ private lemma isGeneralizedCharacter_of_isCharacter {G : Type u} [Group G]
   refine ⟨φ, 0, hφ, isCharacter_zero, ?_⟩
   simp
 
+/-- `(m i) * a i = 1` with `m i = ±1` gives the matching sign pair at `i`. -/
+private lemma match_of_signed_product_one {α : Type*} (i : α) (m : α → ℤ) (a : α → ℂ)
+    (hm : m i = 1 ∨ m i = -1) (h : (m i : ℂ) * a i = 1) :
+    ((m i : ℂ) = 1 ∧ a i = 1) ∨ ((m i : ℂ) = -1 ∧ a i = -1) := by
+  rcases hm with hm | hm
+  · left
+    constructor
+    · rw [hm]
+      norm_num
+    · rw [hm] at h
+      norm_num at h
+      exact h
+  · right
+    constructor
+    · rw [hm]
+      norm_num
+    · rw [hm] at h
+      norm_num at h
+      simpa using congrArg Neg.neg h
+
 /-- Two `{0, ±1}`-valued pairings with signed sum `1` have an index with
 matching sign and value: from `m(i₀)·a(i₀) + m(i₁)·a(i₁) = 1` with
 `m, a` taking values in `{0, ±1}`, some `i` has `m i = a i = 1` or
@@ -2800,16 +2819,20 @@ private lemma signed_pair_sum_one {α : Type*} (i₀ i₁ : α) (m : α → ℤ)
     ∃ i, (i = i₀ ∨ i = i₁) ∧
       (((m i : ℂ) = 1 ∧ a i = 1) ∨ ((m i : ℂ) = -1 ∧ a i = -1)) := by
   classical
-  rcases hm₀ with hm₀ | hm₀ <;> rcases hm₁ with hm₁ | hm₁ <;>
-    rcases ha₀ with ha₀ | ha₀ | ha₀ <;> rcases ha₁ with ha₁ | ha₁ | ha₁
-  all_goals
-    try norm_num [hm₀, hm₁, ha₀, ha₁] at h
-    try
-      first
-      | exact ⟨i₀, Or.inl rfl, Or.inl ⟨by rw [hm₀]; norm_num, ha₀⟩⟩
-      | exact ⟨i₀, Or.inl rfl, Or.inr ⟨by rw [hm₀]; norm_num, ha₀⟩⟩
-      | exact ⟨i₁, Or.inr rfl, Or.inl ⟨by rw [hm₁]; norm_num, ha₁⟩⟩
-      | exact ⟨i₁, Or.inr rfl, Or.inr ⟨by rw [hm₁]; norm_num, ha₁⟩⟩
+  have hp₀ : (m i₀ : ℂ) * a i₀ = 1 ∨ (m i₀ : ℂ) * a i₀ = 0 ∨ (m i₀ : ℂ) * a i₀ = -1 := by
+    rcases hm₀ with hm₀ | hm₀ <;> rcases ha₀ with ha₀ | ha₀ | ha₀ <;> norm_num [hm₀, ha₀]
+  have hp₁ : (m i₁ : ℂ) * a i₁ = 1 ∨ (m i₁ : ℂ) * a i₁ = 0 ∨ (m i₁ : ℂ) * a i₁ = -1 := by
+    rcases hm₁ with hm₁ | hm₁ <;> rcases ha₁ with ha₁ | ha₁ | ha₁ <;> norm_num [hm₁, ha₁]
+  by_cases h₀ : (m i₀ : ℂ) * a i₀ = 1
+  · exact ⟨i₀, Or.inl rfl, match_of_signed_product_one i₀ m a hm₀ h₀⟩
+  · by_cases h₁ : (m i₁ : ℂ) * a i₁ = 1
+    · exact ⟨i₁, Or.inr rfl, match_of_signed_product_one i₁ m a hm₁ h₁⟩
+    · rcases hp₀ with hp₀ | hp₀ | hp₀ <;> rcases hp₁ with hp₁ | hp₁ | hp₁ <;>
+        first
+        | exact absurd hp₀ h₀
+        | exact absurd hp₁ h₁
+        | rw [hp₀, hp₁] at h
+          norm_num at h
 
 /-- The common constituent `χ₂₃`: `(δ₂,δ₃)_G = 1` with `|δ₂| = |δ₃| = 2` gives a
 signed irreducible `χ` with `(χ,δ₂) = (χ,δ₃) = 1` (Remark 1.5's input for
@@ -3040,26 +3063,6 @@ private lemma int_sq_sum_mem_three {ι : Type*} [Fintype ι] {m : ι → ℤ}
   · right
     omega
 
-/-- `(m i) * a i = 1` with `m i = ±1` gives the matching sign pair at `i`. -/
-private lemma match_of_signed_product_one {α : Type*} (i : α) (m : α → ℤ) (a : α → ℂ)
-    (hm : m i = 1 ∨ m i = -1) (h : (m i : ℂ) * a i = 1) :
-    ((m i : ℂ) = 1 ∧ a i = 1) ∨ ((m i : ℂ) = -1 ∧ a i = -1) := by
-  rcases hm with hm | hm
-  · left
-    constructor
-    · rw [hm]
-      norm_num
-    · rw [hm] at h
-      norm_num at h
-      exact h
-  · right
-    constructor
-    · rw [hm]
-      norm_num
-    · rw [hm] at h
-      norm_num at h
-      simpa using congrArg Neg.neg h
-
 /-- The three-support analogue of `signed_pair_sum_one` (the `|L| = 4`
 invariant orbit: `|δᵢ*|² = 1 + 2 = 3`): three signed terms `(m i)·a i` with
 `a i ∈ {0, ±1}` summing to `1` give an index with the matching signs
@@ -3087,8 +3090,12 @@ private lemma signed_triple_sum_one {α : Type*} (i₀ i₁ i₂ : α) (m : α �
       · rcases ht₀ with ht₀ | ht₀ | ht₀ <;> rcases ht₁ with ht₁ | ht₁ | ht₁ <;>
           rcases ht₂ with ht₂ | ht₂ | ht₂
         all_goals
-          try norm_num [ht₀, ht₁, ht₂] at h
-          try contradiction
+          first
+          | exfalso; exact absurd ht₀ ht₀₁
+          | exfalso; exact absurd ht₁ ht₁₁
+          | exfalso; exact absurd ht₂ ht₂₁
+          | rw [ht₀, ht₁, ht₂] at h
+            norm_num at h
 
 /-- The common constituent `χ₂₃` for the norm-3 case (the `|L| = 4` invariant
 orbit: `|δᵢ*|² = |θ₁| + |θᵢ| = 1 + 2 = 3`): `(δ₂,δ₃)_G = 1` with

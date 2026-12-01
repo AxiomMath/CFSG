@@ -36,8 +36,9 @@ theorem card_SL_two {F : Type} [Field F] [Finite F] {q : ℕ} (hF : Nat.card F =
 
 theorem padicValNat_two_pow_mul {k m : ℕ} (hm : ¬ 2 ∣ m) : padicValNat 2 (2 ^ k * m) = k := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [padicValNat.mul (by positivity) (by rintro rfl; exact hm (dvd_zero 2)),
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hm, add_zero]
+  rw [Nat.padicValNat_def, Nat.multiplicity_mul (by positivity)
+      (by rintro rfl; exact hm (dvd_zero 2)),
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hm, add_zero]
 
 theorem not_ggSixSeventeenExcluded_SL2 {G : Type} [Group G] {p f : ℕ} {t : StatedLieTag}
     {F : Type} [Field F] [Finite F] [CharP F 2] (hF : Nat.card F = 2 ^ f) (hf : 2 ≤ f)

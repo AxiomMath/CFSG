@@ -198,19 +198,19 @@ theorem t6psuh_mem_iSup_specialBlock_of_blocks (H : UnitaryPrimaryData hK.bar B 
         rw [this, map_mul, map_inv, hbadO c hcb, hbad c hcb, inv_one, mul_one]
       have hinv : ∀ u, ((gO⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V)
           ((gO : Module.End K V) u) = u := fun u => by
-        rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel]
+        rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]
         rfl
       have h' : ∀ c ∈ primaryFactors (x : Module.End K V), c ∉ F →
           ∀ v ∈ primaryComponent (x : Module.End K V) c,
           ((gO⁻¹ * y : LinearMap.GeneralLinearGroup K V) : Module.End K V) v = v := by
         intro c hc hcF v hv
         by_cases hcO : c ∈ O
-        · rw [Units.val_mul, Module.End.mul_apply, ← hgOeq c hc hcO v hv, hinv]
+        · rw [Units.val_mul, mul_apply_eq_comp, ← hgOeq c hc hcO v hv, hinv]
         · have hgo : (gO : Module.End K V) v = v := hgO.2 c hc hcO v hv
           have hcb : c ∉ insert b F := by
             simp only [Finset.mem_insert, not_or]
             exact ⟨fun h => hcO (h ▸ hbO), hcF⟩
-          rw [Units.val_mul, Module.End.mul_apply, h c hc hcb v hv, ← hgo, hinv, hgo]
+          rw [Units.val_mul, mul_apply_eq_comp, h c hc hcb v hv, ← hgo, hinv, hgo]
       have hrest := ih _ hy' hdet' hbad' h'
       have hg_eq : y = gO * (gO⁻¹ * y) := by simp
       rw [hg_eq]
@@ -288,7 +288,7 @@ theorem t6psuh_mem_centralizer_iff (a g : ↥(gramSU h (idGram K n))) :
     g ∈ Subgroup.centralizer ({a} : Set ↥(gramSU h (idGram K n))) ↔
       t6psuh_toLinSU h n g ∈ gl_centralizer (t6psuh_toLinSU h n a) := by
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
-    ← map_mul, ← map_mul]
+    commute_iff_eq, commute_iff_eq, ← map_mul, ← map_mul]
   exact (t6psuh_toLinSU_injective (h := h) (n := n)).eq_iff.symm
 
 theorem t6psuh_toLinSU_mem_unitaryCentralizer (a : ↥(gramSU h (idGram K n)))
@@ -356,7 +356,7 @@ theorem isQuasisimple_psuBlock (hℓ3 : ℓ ≠ 3) (a : ↥(gramSU h (idGram K n
       i.2.1)
 
 theorem t6psuh_derived (hℓ3 : ℓ ≠ 3) (a : ↥(gramSU h (idGram K n))) (ha3 : a ^ 3 = 1) :
-    ∃ k : ℕ, ∀ g ∈ derivedSeries ↥(Subgroup.centralizer ({a} : Set ↥(gramSU h (idGram K n)))) k,
+    ∃ k : ℕ, ∀ g ∈ Subgroup.derivedSeries ↥(Subgroup.centralizer ({a} : Set ↥(gramSU h (idGram K n)))) k,
       (g : ↥(gramSU h (idGram K n))) ∈ ⨆ i : PsuIdx h n a, psuBlock h n a i := by
   classical
   have H := t6psuh_primaryData hℓ3 a ha3

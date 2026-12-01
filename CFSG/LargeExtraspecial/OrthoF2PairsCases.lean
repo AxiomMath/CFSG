@@ -61,7 +61,7 @@ theorem inf_orthogonal_eq_bot_of_scalar_one (hq : q.polarBilin.Nondegenerate)
   obtain ⟨w, rfl⟩ := mem_commSpace.mp haA
   have hfix : β (α w - w) = α w - w := (mem_orthogonal_commSpace_iff hq hβO).mp haB
   have h := LinearMap.congr_fun h1 w
-  simp only [Module.End.mul_apply, sub_one_apply] at h
+  simp only [mul_apply_eq_comp, sub_one_apply] at h
   simp only [hfix, sub_self, map_zero] at h
   rw [Submodule.mem_bot, ← h]
 
@@ -80,7 +80,7 @@ theorem inf_orthogonal_ne_bot_of_scalar_zero [FiniteDimensional (ZMod 2) V]
       refine Submodule.mem_inf.mpr ⟨sub_mem_commSpace α _, ?_⟩
       rw [mem_orthogonal_commSpace_iff hq hβO]
       have h := LinearMap.congr_fun h2 w
-      simp only [Module.End.mul_apply, sub_one_apply, LinearMap.zero_apply] at h
+      simp only [mul_apply_eq_comp, sub_one_apply, LinearMap.zero_apply] at h
       exact sub_eq_zero.mp h
     rw [hbot, Submodule.mem_bot] at hmem
     exact sub_eq_zero.mp hmem
@@ -116,7 +116,7 @@ theorem commute_of_orthogonal [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.
   have h1 := sub_one_apply_sub_one_apply_eq_zero hq hαO horth v
   have h2 := sub_one_apply_sub_one_apply_eq_zero hq hβO horth' v
   rw [map_sub, sub_eq_zero, sub_eq_iff_eq_add] at h1 h2
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, h1, h2]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, h1, h2]
   abel
 
 theorem orthogonal_of_commute_of_inf_eq_bot [FiniteDimensional (ZMod 2) V]
@@ -158,7 +158,7 @@ theorem commSpace_inf_fixSpace_eq_bot_of_pow_three {g : V ≃ₗ[ZMod 2] V} (h3 
     exact hfix
   have hv : g v = v := by
     have h := LinearEquiv.congr_fun h3 v
-    rw [pow_three, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hgg] at h
+    rw [pow_three, mul_apply_eq_comp, mul_apply_eq_comp, hgg] at h
     exact h
   rw [hv, sub_self]
   exact Submodule.zero_mem _
@@ -170,7 +170,7 @@ theorem commSpace_mul_of_inf_eq_bot [FiniteDimensional (ZMod 2) V]
       commSpace (α * β) = commSpace α ⊔ commSpace β := by
   have hfix : fixSpace (α * β) = fixSpace α ⊓ fixSpace β := by
     ext v
-    rw [Submodule.mem_inf, mem_fixSpace, mem_fixSpace, mem_fixSpace, LinearEquiv.mul_apply]
+    rw [Submodule.mem_inf, mem_fixSpace, mem_fixSpace, mem_fixSpace, mul_apply_eq_comp]
     constructor
     · intro h
       have hβv : β v = α v := by
@@ -187,7 +187,7 @@ theorem commSpace_mul_of_inf_eq_bot [FiniteDimensional (ZMod 2) V]
     intro x hx
     obtain ⟨v, rfl⟩ := mem_commSpace.mp hx
     have e : (α * β) v - v = (α (β v) - β v) + (β v - v) := by
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       abel
     rw [e]
     exact Submodule.add_mem_sup (sub_mem_commSpace α _) (sub_mem_commSpace β _)

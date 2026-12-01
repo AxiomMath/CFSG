@@ -16,7 +16,7 @@ variable {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V] {Q : Quad
 section Supp
 
 theorem inv_apply_self (g : V ≃ₗ[K] V) (y : V) : g⁻¹ (g y) = y := by
-  rw [← LinearEquiv.mul_apply, inv_mul_cancel]
+  rw [← mul_apply_eq_comp, inv_mul_cancel]
   rfl
 
 theorem orthogonalBilin_orthogonalBilin [FiniteDimensional K V] (hQ : Q.polarBilin.Nondegenerate)
@@ -52,7 +52,7 @@ theorem commute_of_fix [FiniteDimensional K V] {X : Submodule K V}
     g * h = h * g := by
   ext v
   obtain ⟨x, hx, y, hy, rfl⟩ := SUTB.exists_add_orth hX v
-  simp only [LinearEquiv.mul_apply, map_add, hh x hx, hg y hy, hg _ (hhY y hy),
+  simp only [mul_apply_eq_comp, map_add, hh x hx, hg y hy, hg _ (hhY y hy),
     hh _ (hgX x hx)]
 
 theorem exists_quad_ne_zero_orth [FiniteDimensional K V] (hQ : Q.polarBilin.Nondegenerate)
@@ -135,7 +135,7 @@ theorem exists_conj_commute_block [Finite K] [FiniteDimensional K V] [Finite V] 
         rw [← hspan₁, Submodule.span_le]
         rintro _ ⟨x, rfl⟩
         refine mem_fixSpace.mpr ?_
-        rw [← hgF x, LinearEquiv.mul_apply, LinearEquiv.mul_apply, inv_apply_self,
+        rw [← hgF x, mul_apply_eq_comp, mul_apply_eq_comp, inv_apply_self,
           mem_fixSpace.mp (hfix x)]
       exact fun x hx => mem_fixSpace.mp (hle hx)
     exact (commute_of_fix hU₁ hz₁off hz₁U₁ hvU fun y hy => map_mem_orth_of_fix hvO hvU hy).symm
@@ -152,10 +152,10 @@ theorem exists_conj_commute_block [Finite K] [FiniteDimensional K V] [Finite V] 
       calc g * u * g⁻¹ * (g * u * g⁻¹) = g * (u * u) * g⁻¹ := by group
         _ = 1 := by rw [huu]; group
     have hv1 : ∀ x, v (fvec e₁ f₁ a₁ b₁ x) = fvec e₂ f₂ a₂ b₂ x := fun x => by
-      rw [← (hgF x).1, hvdef, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+      rw [← (hgF x).1, hvdef, mul_apply_eq_comp, mul_apply_eq_comp,
         inv_apply_self, (hgF x).2]
     have hv2 : ∀ x, v (fvec e₂ f₂ a₂ b₂ x) = fvec e₁ f₁ a₁ b₁ x := fun x => by
-      rw [← hv1 x, ← LinearEquiv.mul_apply, hvv, LinearEquiv.coe_one, id]
+      rw [← hv1 x, ← mul_apply_eq_comp, hvv, FunLike.coe_one_eq_id, id]
     have hvU₁ : ∀ x ∈ U₁, v x ∈ U₂ := by
       have hle : U₁ ≤ U₂.comap (v : V →ₗ[K] V) := by
         rw [← hspan₁, Submodule.span_le]
@@ -169,7 +169,7 @@ theorem exists_conj_commute_block [Finite K] [FiniteDimensional K V] [Finite V] 
       intro y hy
       refine mem_orth_iff.mpr fun x hx => ?_
       have h1 := TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hvO x (v y)
-      rw [← LinearEquiv.mul_apply v v y, hvv, LinearEquiv.coe_one, id] at h1
+      rw [← mul_apply_eq_comp v v y, hvv, FunLike.coe_one_eq_id, id] at h1
       rw [← h1]
       exact mem_orth_iff.mp hy _ (hvU₁ x hx)
     have hvinv : v⁻¹ = v := inv_eq_of_mul_eq_one_right hvv
@@ -181,8 +181,8 @@ theorem exists_conj_commute_block [Finite K] [FiniteDimensional K V] [Finite V] 
         _ = 1 := by rw [h1]; group)
     have hcoff : ∀ y ∈ U₂.orthogonalBilin (polarBilin Q), (v * z₁ * v⁻¹) y = y := by
       intro y hy
-      rw [hvinv, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hz₁off _ (hvperp y hy),
-        ← LinearEquiv.mul_apply, hvv, LinearEquiv.coe_one, id]
+      rw [hvinv, mul_apply_eq_comp, mul_apply_eq_comp, hz₁off _ (hvperp y hy),
+        ← mul_apply_eq_comp, hvv, FunLike.coe_one_eq_id, id]
     obtain ⟨h, hh, hhoff, k, hk⟩ := hF3 _ hc hcp hc1 hcoff
     refine ⟨h * g, mul_mem hh hg, k, ?_⟩
     have hhO := hΩO hh

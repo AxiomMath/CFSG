@@ -115,9 +115,9 @@ theorem Dx_facts_ZM {f : S.O} (hf : f ∈ S.DbarAsc) (hfa : f * S.ρ ⟨r, hrM�
     exact le_inf (S.commSpace_le_fixSpace_of_commute_disjoint hfaL.symm hda')
       (S.commSpace_le_fixSpace_of_commute_disjoint hfbL.symm hdb')
   · rw [mem_fixSpace] at hc ⊢
-    rw [LinearEquiv.mul_apply, ← LinearEquiv.mul_apply (S.rhoL htM), ← hfbL,
-      LinearEquiv.mul_apply, ← LinearEquiv.mul_apply (S.rhoL hrM), ← hfaL,
-      LinearEquiv.mul_apply, ← LinearEquiv.mul_apply (S.rhoL hrM), hc]
+    rw [mul_apply_eq_comp, ← mul_apply_eq_comp (S.rhoL htM), ← hfbL,
+      mul_apply_eq_comp, ← mul_apply_eq_comp (S.rhoL hrM), ← hfaL,
+      mul_apply_eq_comp, ← mul_apply_eq_comp (S.rhoL hrM), hc]
 
 include hS hr ht h3 in
 theorem rt_preserve_ZM :
@@ -129,22 +129,22 @@ theorem rt_preserve_ZM :
     (∀ c ∈ fixSpace (S.rhoL hrM * S.rhoL htM), S.rhoL htM c = c) := by
   have ha := (S.rhoL_typeA_ZM hS hr hrM).2.2.1
   have haa : ∀ v, S.rhoL hrM (S.rhoL hrM v) = v := fun v => by
-    rw [← LinearEquiv.mul_apply, ha]; rfl
+    rw [← mul_apply_eq_comp, ha]; rfl
   have hbr := AS35ZM.braid_of_pow_three ha (S.rhoL_typeA_ZM hS ht htM).2.2.1
     (S.rhoL_mul_pow_three_ZM hrM htM h3)
   have hag : ∀ v, (S.rhoL hrM * S.rhoL htM) (S.rhoL hrM v) =
       S.rhoL hrM ((S.rhoL hrM * S.rhoL htM) ((S.rhoL hrM * S.rhoL htM) v)) := by
     intro v
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     have e := congrArg (fun f : S.Qt ≃ₗ[ZMod 2] S.Qt => f v) hbr
-    simp only [LinearEquiv.mul_apply] at e
+    simp only [mul_apply_eq_comp] at e
     rw [e, haa]
   have hC := (S.commSpace_rt_ZM hS hr ht hrM htM h3).2.2.2.2
   have haW : ∀ w ∈ commSpace (S.rhoL hrM * S.rhoL htM), S.rhoL hrM w ∈
       commSpace (S.rhoL hrM * S.rhoL htM) := fun w hw => AS35ZM.a_commSpace_mem haa hag hw
   refine ⟨haW, fun w hw => ?_, fun c hc => ?_, fun c hc => ?_⟩
   · have e : S.rhoL htM w = S.rhoL hrM ((S.rhoL hrM * S.rhoL htM) w) := by
-      rw [LinearEquiv.mul_apply, haa]
+      rw [mul_apply_eq_comp, haa]
     rw [e]
     exact haW _ (AS35ZM.commSpace_apply_mem hw)
   · rw [hC] at hc
@@ -191,7 +191,7 @@ theorem triv_commSpace_ZM {u : S.O} {n : ℕ} (hn : (u : S.Qt ≃ₗ[ZMod 2] S.Q
   have hufL : ∀ v, (u : S.Qt ≃ₗ[ZMod 2] S.Qt) ((f : S.Qt ≃ₗ[ZMod 2] S.Qt) v) =
       (f : S.Qt ≃ₗ[ZMod 2] S.Qt) ((u : S.Qt ≃ₗ[ZMod 2] S.Qt) v) := fun v => by
     have := congrArg (fun w : S.O => (w : S.Qt ≃ₗ[ZMod 2] S.Qt) v) huf
-    simpa only [Subgroup.coe_mul, LinearEquiv.mul_apply] using this
+    simpa only [Subgroup.coe_mul, mul_apply_eq_comp] using this
   refine AS35ZM.point_two_elt hJ hfin.le (fun w hw => ?_) huJ
     (fun w hw => AS35ZM.commSpace_mem_of_commute hufL hw) hn
   exact AS35ZM.commSpace_mem_of_commute (fun v => (hfJ v).symm) hw
@@ -220,7 +220,7 @@ theorem linear_of_mem_ZM {u : S.O} (hu : u ∈ R) :
       (S.rhoL hrM * S.rhoL htM) ((u : S.Qt ≃ₗ[ZMod 2] S.Qt) v) := by
   intro v
   have e := congrArg (fun w : S.O => (w : S.Qt ≃ₗ[ZMod 2] S.Qt) v) (hRx u hu)
-  simp only [Subgroup.coe_mul, LinearEquiv.mul_apply] at e
+  simp only [Subgroup.coe_mul, mul_apply_eq_comp] at e
   rw [← S.rhoL_mul_mem hrM htM]
   exact e
 

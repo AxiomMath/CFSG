@@ -47,35 +47,39 @@ theorem padicValNat_centralizer_add_choose {n k : ℕ} (hk : 2 * k ≤ n) :
   have hne3 : (n - 2 * k).factorial ≠ 0 := Nat.factorial_ne_zero _
   have hne4 : 2 ^ k * k.factorial ≠ 0 :=
     mul_ne_zero (pow_ne_zero _ two_ne_zero) (Nat.factorial_ne_zero _)
-  have h2 : padicValNat 2 n.factorial = padicValNat 2 (n.choose (2 * k)) +
-      padicValNat 2 (2 * k).factorial + padicValNat 2 (n - 2 * k).factorial := by
-    rw [← h1, padicValNat.mul (mul_ne_zero hne1 hne2) hne3, padicValNat.mul hne1 hne2]
-  have h3 : padicValNat 2 (2 * k).factorial = padicValNat 2 k.factorial + k :=
-    padicValNat_factorial_mul k
-  have h4 : padicValNat 2 (2 ^ k * k.factorial) = k + padicValNat 2 k.factorial := by
-    rw [padicValNat.mul (pow_ne_zero _ two_ne_zero) (Nat.factorial_ne_zero _),
-      padicValNat.pow 2 k, padicValNat_self, mul_one]
-  rw [padicValNat.mul hne3 hne4, h4, h2, h3]
+  simp only [Nat.padicValNat_def]
+  have h2 : multiplicity 2 n.factorial = multiplicity 2 (n.choose (2 * k)) +
+      multiplicity 2 (2 * k).factorial + multiplicity 2 (n - 2 * k).factorial := by
+    rw [← h1, Nat.multiplicity_mul (mul_ne_zero hne1 hne2) hne3, Nat.multiplicity_mul hne1 hne2]
+  have h3 : multiplicity 2 (2 * k).factorial = multiplicity 2 k.factorial + k :=
+    multiplicity_factorial_mul (p := 2) k
+  have h4 : multiplicity 2 (2 ^ k * k.factorial) = k + multiplicity 2 k.factorial := by
+    rw [Nat.multiplicity_mul (pow_ne_zero _ two_ne_zero) (Nat.factorial_ne_zero _),
+      Nat.multiplicity_pow 2 k, Nat.Prime.multiplicity_self, mul_one]
+  rw [Nat.multiplicity_mul hne3 hne4, h4, h2, h3]
   omega
 
 theorem padicValNat_choose_le_log (n j : ℕ) : padicValNat 2 (n.choose j) ≤ Nat.log 2 n := by
   have h := @Nat.factorization_choose_le_log 2 n j
-  rwa [Nat.factorization_def _ Nat.prime_two] at h
+  rw [Nat.factorization_def _ Nat.prime_two] at h
+  rwa [Nat.padicValNat_def]
 
 private theorem padicValNat_two_pow_factorial (L : ℕ) :
     padicValNat 2 (2 ^ L).factorial = 2 ^ L - 1 := by
+  rw [Nat.padicValNat_def]
   induction L with
   | zero => simp
   | succ L ih =>
-    have h := padicValNat_factorial_mul (p := 2) (2 ^ L)
+    have h := multiplicity_factorial_mul (p := 2) (2 ^ L)
     have h1 : 1 ≤ 2 ^ L := Nat.one_le_two_pow
     rw [pow_succ', h, ih]
     omega
 
 private theorem padicValNat_factorial_mono {a b : ℕ} (hab : a ≤ b) :
-    padicValNat 2 a.factorial ≤ padicValNat 2 b.factorial :=
-  (padicValNat_dvd_iff_le (Nat.factorial_ne_zero b)).1
-    (pow_padicValNat_dvd.trans (Nat.factorial_dvd_factorial hab))
+    padicValNat 2 a.factorial ≤ padicValNat 2 b.factorial := by
+  rw [Nat.padicValNat_def, Nat.padicValNat_def]
+  exact (multiplicity_dvd_iff_le (p := 2) (Nat.factorial_ne_zero b)).1
+    ((pow_multiplicity_dvd 2 a.factorial).trans (Nat.factorial_dvd_factorial hab))
 
 private theorem two_mul_add_four_le_two_pow {L : ℕ} (hL : 4 ≤ L) : 2 * L + 4 ≤ 2 ^ L := by
   induction L, hL using Nat.le_induction with
@@ -83,7 +87,8 @@ private theorem two_mul_add_four_le_two_pow {L : ℕ} (hL : 4 ≤ L) : 2 * L + 4
   | succ L hL ih => rw [pow_succ]; omega
 
 private theorem padicValNat_two_factorial_twelve : padicValNat 2 (12 : ℕ).factorial = 10 := by
-  rw [padicValNat_factorial (b := 4) (Nat.log_lt_of_lt_pow (by norm_num) (by norm_num))]
+  rw [Nat.padicValNat_def,
+    multiplicity_factorial (b := 4) (Nat.log_lt_of_lt_pow (by norm_num) (by norm_num))]
   decide
 
 theorem two_mul_log_add_three_le_padicValNat_factorial {n : ℕ} (hn : 12 ≤ n) :
@@ -105,8 +110,8 @@ private theorem padicValNat_two_eq_of_eq {a k m : ℕ} (h : a = 2 ^ k * m) (hm :
     padicValNat 2 a = k := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hm0 : m ≠ 0 := by rintro rfl; exact hm (dvd_zero 2)
-  rw [h, padicValNat.mul (by positivity) hm0, padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd hm, add_zero]
+  rw [Nat.padicValNat_def, h, Nat.multiplicity_mul (by positivity) hm0, Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd hm, add_zero]
 
 private theorem seven_le_padicValNat_eleven {k : ℕ} (hk : 2 * k ≤ 11) :
     7 ≤ padicValNat 2 ((11 - 2 * k).factorial * (2 ^ k * k.factorial)) := by

@@ -95,10 +95,12 @@ theorem map_derivedSeriesOf {G' : Type*} [Group G'] (f : G →* G') (H : Subgrou
   | succ n ih => rw [derivedSeriesOf_succ, Subgroup.map_commutator, ih]; rfl
 
 theorem derivedSeriesOf_eq_map_derivedSeries (H : Subgroup G) (n : ℕ) :
-    derivedSeriesOf H n = (derivedSeries H n).map H.subtype := by
+    derivedSeriesOf H n = (Subgroup.derivedSeries H n).map H.subtype := by
   induction n with
-  | zero => rw [derivedSeriesOf_zero, derivedSeries_zero, Subgroup.map_top, Subgroup.range_subtype]
-  | succ n ih => rw [derivedSeriesOf_succ, ih, derivedSeries_succ, Subgroup.map_commutator]
+  | zero => rw [derivedSeriesOf_zero, Subgroup.derivedSeries_zero, Subgroup.map_top,
+      Subgroup.range_subtype]
+  | succ n ih =>
+    rw [derivedSeriesOf_succ, ih, Subgroup.derivedSeries_succ, Subgroup.map_commutator]
 
 theorem le_derivedSeriesOf_of_perfect {K H : Subgroup G} (hKH : K ≤ H) (hK : ⁅K, K⁆ = K)
     (n : ℕ) : K ≤ derivedSeriesOf H n := by
@@ -360,9 +362,9 @@ theorem perfectCore_le_of_sup_solvable {A B Y : Subgroup G} (hAY : A ≤ Y)
   have : Group.IsSolvable ↥B := hB
   have : Group.IsSolvable (↥Y ⧸ A.subgroupOf Y) := Group.isSolvable_of_surjective hf
   obtain ⟨n, hn⟩ := (Group.isSolvable_def _).mp this
-  have h1 : (derivedSeries (↥Y) n).map (QuotientGroup.mk' (A.subgroupOf Y)) = ⊥ := by
-    rw [map_derivedSeries_eq (QuotientGroup.mk'_surjective _) n, hn]
-  have h2 : derivedSeries (↥Y) n ≤ A.subgroupOf Y := by
+  have h1 : (Subgroup.derivedSeries (↥Y) n).map (QuotientGroup.mk' (A.subgroupOf Y)) = ⊥ := by
+    rw [Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective _) n, hn]
+  have h2 : Subgroup.derivedSeries (↥Y) n ≤ A.subgroupOf Y := by
     rw [← QuotientGroup.ker_mk' (A.subgroupOf Y), ← Subgroup.map_eq_bot_iff]
     exact h1
   have h3 := Subgroup.map_mono (f := Y.subtype) h2

@@ -43,13 +43,13 @@ theorem exists_mulEquiv_specialLinear_F4_of_lieModel_four_four {K : Type} [Field
       invFun := Matrix.SpecialLinearGroup.map ι₄.symm.toRingHom
       left_inv := fun M => by
         ext i j
-        simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+        simp [Matrix.SpecialLinearGroup.map_apply_coe]
       right_inv := fun M => by
         ext i j
-        simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+        simp [Matrix.SpecialLinearGroup.map_apply_coe]
       map_mul' := fun M N => map_mul _ M N }
   have hΦSL : ∀ (M : SpecialLinearGroup (Fin 4) F) i j, (ΦSL M) i j = ι₄ (M i j) :=
-    fun M i j => by simp [ΦSL, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    fun M i j => by simp [ΦSL, Matrix.SpecialLinearGroup.map_apply_coe]
   have : CharP F 2 := SeitzQ2.charTwo_of_natCard_eq_two_pow (f := 2) (by rw [hF4]; norm_num)
   let Φ : projectiveSL 4 F ≃* SpecialLinearGroup (Fin 4) F4 :=
     (LinearCover.projectiveSLFourEquivSL F).trans ΦSL

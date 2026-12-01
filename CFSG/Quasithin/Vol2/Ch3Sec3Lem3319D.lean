@@ -147,11 +147,11 @@ noncomputable abbrev wedgeHom (g : SpecialLinearGroup (Fin 5) (ZMod 2)) :
 
 theorem wedgeRep_mul_apply (g h : SpecialLinearGroup (Fin 5) (ZMod 2)) (x : Fin 10 → ZMod 2) :
     wedgeRep (g * h) x = wedgeRep g (wedgeRep h x) := by
-  rw [map_mul, Module.End.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
 
 theorem wedgeRep_one_apply (x : Fin 10 → ZMod 2) :
     wedgeRep (1 : SpecialLinearGroup (Fin 5) (ZMod 2)) x = x := by
-  rw [map_one, Module.End.one_apply]
+  rw [map_one, one_apply_eq_self]
 
 theorem exists_data (h14 : Stmt3_3_14) (hGA : CFSG.Open.GriessAllModelsStatement)
     {T M L D : Subgroup G} (h : Hyp331 G T M L D) [IsMulCommutative ↥(vPlus L T)]

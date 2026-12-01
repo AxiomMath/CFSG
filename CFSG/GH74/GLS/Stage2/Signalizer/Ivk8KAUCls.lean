@@ -123,11 +123,13 @@ theorem kaAll_pu {p f : ℕ} {K : Type} [Field K] [Finite K] (h : UnitaryFieldDa
               exact hcon ⟨hne, hJu⟩
             refine ⟨-1, neg_ne_zero.2 one_ne_zero, ?_⟩
             ext i j
-            simp [signMat, diagonal_apply, one_apply, huniv]
+            simp only [signMat, diagonal_apply, huniv]
+            by_cases h : i = j <;> simp [h]
           · rw [Finset.not_nonempty_iff_eq_empty] at hne
             refine ⟨1, one_ne_zero, ?_⟩
             ext i j
-            simp [signMat, diagonal_apply, one_apply, hne]
+            simp only [signMat, diagonal_apply, hne]
+            by_cases h : i = j <;> simp [h]
         obtain ⟨s, hs, hsJ⟩ := hJs
         have e : l⁻¹ • Am = s • 1 := by
           calc l⁻¹ • Am = (l⁻¹ • Am) * (Hm * (Hm.map h.bar)ᵀ) := by rw [hHH, Matrix.mul_one]

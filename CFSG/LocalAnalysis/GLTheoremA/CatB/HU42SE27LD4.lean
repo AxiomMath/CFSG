@@ -174,7 +174,7 @@ private theorem sum_norm_apply {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
   have h3 : ((1 : Module.End (ZMod 2) V) + 1 + 1) = 1 := by
     have h2 : ((1 : Module.End (ZMod 2) V) + 1) = 0 := by
       ext v
-      simp only [LinearMap.add_apply, Module.End.one_apply]
+      simp only [LinearMap.add_apply, one_apply_eq_self]
       exact ZModModule.add_self v
     rw [h2, zero_add]
   have hop : ((1 + G + G ^ 2) + (1 + U * G + (U * G) ^ 2) +
@@ -186,11 +186,11 @@ private theorem sum_norm_apply {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     rw [h4]
     abel
   have hG : ((1 + U + U ^ 2 : Module.End (ZMod 2) V) * G) x = 0 := by
-    rw [Module.End.mul_apply]
+    rw [mul_apply_eq_comp]
     exact hU2M (G x) hGx
   have hG2 : ((1 + U ^ 2 + U ^ 4 : Module.End (ZMod 2) V) * G ^ 2) x = 0 := by
     rw [hcoef]
-    rw [Module.End.mul_apply]
+    rw [mul_apply_eq_comp]
     exact hU2M (G (G x)) hG2x
   calc
     (((1 + G + G ^ 2) + (1 + U * G + (U * G) ^ 2) +
@@ -200,7 +200,7 @@ private theorem sum_norm_apply {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     _ = (((1 + (1 + U + U ^ 2) * G + (1 + U ^ 2 + U ^ 4) * G ^ 2 :
           Module.End (ZMod 2) V))) x := by rw [h3]
     _ = x := by
-      rw [LinearMap.add_apply, LinearMap.add_apply, Module.End.one_apply, hG, hG2, add_zero,
+      rw [LinearMap.add_apply, LinearMap.add_apply, one_apply_eq_self, hG, hG2, add_zero,
         add_zero]
 
 private theorem plane_lemma {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
@@ -237,7 +237,7 @@ private theorem plane_lemma {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
       simpa [LinearMap.sub_apply, sub_eq_zero] using hxker
     have hgh : (g : V →ₗ[ZMod 2] V) (h x) = h ((g : V →ₗ[ZMod 2] V) x) := by
       have hc := congrArg (fun e : V ≃ₗ[ZMod 2] V => e x) (hcomm g hg h hh)
-      simpa [LinearEquiv.mul_apply] using hc
+      simpa [mul_apply_eq_comp] using hc
     simp [LinearMap.sub_apply, hgh, hgx]
   have hK : ∀ g ∈ G, K g = ⊥ ∨ K g = M' := by
     intro g hg
@@ -292,7 +292,7 @@ private theorem plane_lemma {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     ext y
     change u (u (u y)) = y
     have h := congrArg (fun f : V ≃ₗ[ZMod 2] V => f y) hu3
-    simpa [pow_three, LinearEquiv.mul_apply] using h
+    simpa [pow_three, mul_apply_eq_comp] using h
   have hsum_u : ∀ y ∈ M', ((1 + U + U ^ 2 : Module.End (ZMod 2) V)) y = 0 := by
     intro y hy
     let w := ((1 + U + U ^ 2 : Module.End (ZMod 2) V)) y
@@ -300,10 +300,10 @@ private theorem plane_lemma {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
       have hy1 : U y ∈ M' := hM'inv u huG y hy
       have hy2 : (U ^ 2) y ∈ M' := by
         have h := hM'inv u huG (U y) hy1
-        simpa [U, pow_two, Module.End.mul_apply] using h
+        simpa [U, pow_two, mul_apply_eq_comp] using h
       have h1 : y + U y ∈ M' := M'.add_mem hy hy1
       have h2 : (1 + U + U ^ 2 : Module.End (ZMod 2) V) y ∈ M' := by
-        simpa [LinearMap.add_apply, Module.End.one_apply] using M'.add_mem h1 hy2
+        simpa [LinearMap.add_apply, one_apply_eq_self] using M'.add_mem h1 hy2
       exact h2
     have hwfix : U w = w := by
       have hop : U * (1 + U + U ^ 2) = 1 + U + U ^ 2 := by
@@ -312,7 +312,7 @@ private theorem plane_lemma {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
           _ = 1 + U + U ^ 2 := by abel
       calc U w = U (((1 + U + U ^ 2 : Module.End (ZMod 2) V)) y) := rfl
         _ = (U * (1 + U + U ^ 2 : Module.End (ZMod 2) V)) y := by
-              rw [Module.End.mul_apply]
+              rw [mul_apply_eq_comp]
         _ = ((1 + U + U ^ 2) : Module.End (ZMod 2) V) y := by rw [hop]
         _ = w := rfl
     exact hufree w hwM' (by simpa [U] using hwfix)
@@ -323,10 +323,10 @@ private theorem plane_lemma {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
       have hy1 : Elin y ∈ M' := hM'inv e heG y hy
       have hy2 : (Elin ^ 2) y ∈ M' := by
         have h := hM'inv e heG (Elin y) hy1
-        simpa [Elin, pow_two, Module.End.mul_apply] using h
+        simpa [Elin, pow_two, mul_apply_eq_comp] using h
       have h1 : y + Elin y ∈ M' := M'.add_mem hy hy1
       have h2 : (1 + Elin + Elin ^ 2 : Module.End (ZMod 2) V) y ∈ M' := by
-        simpa [LinearMap.add_apply, Module.End.one_apply] using M'.add_mem h1 hy2
+        simpa [LinearMap.add_apply, one_apply_eq_self] using M'.add_mem h1 hy2
       exact h2
     have hwfix : Elin w = w := by
       have hop : Elin * (1 + Elin + Elin ^ 2) = 1 + Elin + Elin ^ 2 := by
@@ -336,12 +336,12 @@ private theorem plane_lemma {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
                 ext z
                 change e (e (e z)) = z
                 have h := congrArg (fun f : V ≃ₗ[ZMod 2] V => f z) he3
-                simpa [pow_three, LinearEquiv.mul_apply] using h
+                simpa [pow_three, mul_apply_eq_comp] using h
               rw [h]
           _ = 1 + Elin + Elin ^ 2 := by abel
       calc Elin w = Elin (((1 + Elin + Elin ^ 2 : Module.End (ZMod 2) V)) y) := rfl
         _ = (Elin * (1 + Elin + Elin ^ 2 : Module.End (ZMod 2) V)) y := by
-              rw [Module.End.mul_apply]
+              rw [mul_apply_eq_comp]
         _ = ((1 + Elin + Elin ^ 2) : Module.End (ZMod 2) V) y := by rw [hop]
         _ = w := rfl
     exact hefree w hwM' (by simpa [Elin] using hwfix)
@@ -349,7 +349,7 @@ private theorem plane_lemma {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
   have he_sq : e (e x) = x + e x := by
     have h := hsum_e x hxM'
     have h' : (x + e x) + e (e x) = 0 := by
-      simpa [Elin, pow_two, LinearMap.add_apply, Module.End.one_apply, add_assoc] using h
+      simpa [Elin, pow_two, LinearMap.add_apply, one_apply_eq_self, add_assoc] using h
     have hneg : -(x + e x) = x + e x := by
       rw [neg_eq_iff_add_eq_zero]
       exact ZModModule.add_self (x + e x)
@@ -368,7 +368,7 @@ private theorem plane_lemma {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
       ext y
       change u (g y) = g (u y)
       have h := congrArg (fun f : V ≃ₗ[ZMod 2] V => f y) (hucomm g hg)
-      simpa [LinearEquiv.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     have hsum := sum_norm_apply M' U Glin x hGx hG2x hU3 hsum_u hUG
     let P0 := ((1 + Glin + Glin ^ 2 : Module.End (ZMod 2) V)) x
     let P1 := ((1 + U * Glin + (U * Glin) ^ 2 : Module.End (ZMod 2) V)) x
@@ -385,32 +385,32 @@ private theorem plane_lemma {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     have hP0M' : P0 ∈ M' := by
       have h2 : (Glin ^ 2) x ∈ M' := by
         have h := hM'inv g hg (Glin x) hGx
-        simpa [Glin, pow_two, Module.End.mul_apply] using h
+        simpa [Glin, pow_two, mul_apply_eq_comp] using h
       have h := M'.add_mem (M'.add_mem hxM' hGx) h2
-      simpa [P0, LinearMap.add_apply, Module.End.one_apply] using h
+      simpa [P0, LinearMap.add_apply, one_apply_eq_self] using h
     have hP1M' : P1 ∈ M' := by
       have hy : (U * Glin) x ∈ M' := by
-        simpa [U, Glin, Module.End.mul_apply] using hM'inv u huG (Glin x) hGx
+        simpa [U, Glin, mul_apply_eq_comp] using hM'inv u huG (Glin x) hGx
       have h2 : ((U * Glin) ^ 2) x ∈ M' := by
         have hg' : Glin ((U * Glin) x) ∈ M' := hM'inv g hg ((U * Glin) x) hy
         have h := hM'inv u huG (Glin ((U * Glin) x)) hg'
-        simpa [pow_two, Module.End.mul_apply, U, Glin] using h
+        simpa [pow_two, mul_apply_eq_comp, U, Glin] using h
       have h := M'.add_mem (M'.add_mem hxM' hy) h2
-      simpa [P1, LinearMap.add_apply, Module.End.one_apply] using h
+      simpa [P1, LinearMap.add_apply, one_apply_eq_self] using h
     have hP2M' : P2 ∈ M' := by
       have hu2x : (U ^ 2 * Glin) x ∈ M' := by
         have h1 : U (Glin x) ∈ M' := by
-          simpa [U, Glin, Module.End.mul_apply] using hM'inv u huG (Glin x) hGx
+          simpa [U, Glin, mul_apply_eq_comp] using hM'inv u huG (Glin x) hGx
         have h := hM'inv u huG (U (Glin x)) h1
-        simpa [pow_two, Module.End.mul_apply, U, Glin] using h
+        simpa [pow_two, mul_apply_eq_comp, U, Glin] using h
       have h2 : ((U ^ 2 * Glin) ^ 2) x ∈ M' := by
         have hg' : Glin ((U ^ 2 * Glin) x) ∈ M' := hM'inv g hg ((U ^ 2 * Glin) x) hu2x
         have h1 : U (Glin ((U ^ 2 * Glin) x)) ∈ M' := by
-          simpa [U, Glin, Module.End.mul_apply] using hM'inv u huG (Glin ((U ^ 2 * Glin) x)) hg'
+          simpa [U, Glin, mul_apply_eq_comp] using hM'inv u huG (Glin ((U ^ 2 * Glin) x)) hg'
         have h := hM'inv u huG (U (Glin ((U ^ 2 * Glin) x))) h1
-        simpa [pow_two, Module.End.mul_apply, U, Glin] using h
+        simpa [pow_two, mul_apply_eq_comp, U, Glin] using h
       have h := M'.add_mem (M'.add_mem hxM' hu2x) h2
-      simpa [P2, LinearMap.add_apply, Module.End.one_apply] using h
+      simpa [P2, LinearMap.add_apply, one_apply_eq_self] using h
     have fix_all_of_K : ∀ h : V ≃ₗ[ZMod 2] V, h ∈ G → K h = M' → ∀ y ∈ M', h y = y := by
       intro h hh hK y hy
       have hyK : y ∈ K h := by rw [hK]; exact hy
@@ -428,12 +428,12 @@ private theorem plane_lemma {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
                   ext z
                   change g (g (g z)) = z
                   have hz := congrArg (fun f : V ≃ₗ[ZMod 2] V => f z) h
-                  simpa [pow_three, LinearEquiv.mul_apply] using hz
+                  simpa [pow_three, mul_apply_eq_comp] using hz
                 rw [h]
             _ = 1 + Glin + Glin ^ 2 := by abel
         calc Glin P0 = Glin (((1 + Glin + Glin ^ 2 : Module.End (ZMod 2) V)) x) := rfl
           _ = (Glin * (1 + Glin + Glin ^ 2 : Module.End (ZMod 2) V)) x := by
-                rw [Module.End.mul_apply]
+                rw [mul_apply_eq_comp]
           _ = ((1 + Glin + Glin ^ 2) : Module.End (ZMod 2) V) x := by rw [hop]
           _ = P0 := rfl
       have hP0K : P0 ∈ K g := Submodule.mem_inf.mpr ⟨hP0M', by
@@ -453,7 +453,7 @@ private theorem plane_lemma {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
           ext z
           change g (g (g z)) = z
           have hz := congrArg (fun f : V ≃ₗ[ZMod 2] V => f z) h
-          simpa [pow_three, LinearEquiv.mul_apply] using hz
+          simpa [pow_three, mul_apply_eq_comp] using hz
         have hUG3 : (U * Glin) ^ 3 = 1 := by
           rw [Commute.mul_pow (show Commute U Glin from hUG), hU3, hG3, one_mul]
         have hop : (U * Glin) * (1 + U * Glin + (U * Glin) ^ 2) =
@@ -466,7 +466,7 @@ private theorem plane_lemma {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
               Module.End (ZMod 2) V)) x) := rfl
           _ = ((U * Glin) * (1 + U * Glin + (U * Glin) ^ 2 :
                 Module.End (ZMod 2) V)) x := by
-              rw [Module.End.mul_apply]; rfl
+              rw [mul_apply_eq_comp]; rfl
           _ = ((1 + U * Glin + (U * Glin) ^ 2 : Module.End (ZMod 2) V)) x := by rw [hop]
           _ = P1 := rfl
       have hP1K : P1 ∈ K (u * g) := Submodule.mem_inf.mpr ⟨hP1M', by
@@ -478,7 +478,7 @@ private theorem plane_lemma {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
         simpa using hP1K))
       have hu_fix : (u * g) x = x := fix_all_of_K (u * g) (G.mul_mem huG hg) hKu x hxM'
       have h := congrArg e hu_fix
-      simpa [u, LinearEquiv.mul_apply] using h
+      simpa [u, mul_apply_eq_comp] using h
     · right; right
       have hfixP2 : (u ^ 2 * g) P2 = P2 := by
         have hU2G : (U ^ 2 * Glin) = (U ^ 2) * Glin := rfl
@@ -487,7 +487,7 @@ private theorem plane_lemma {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
           ext z
           change g (g (g z)) = z
           have hz := congrArg (fun f : V ≃ₗ[ZMod 2] V => f z) h
-          simpa [pow_three, LinearEquiv.mul_apply] using hz
+          simpa [pow_three, mul_apply_eq_comp] using hz
         have hU2G : Commute (U ^ 2) Glin := (show Commute U Glin from hUG).pow_left 2
         have hU2G3 : (U ^ 2 * Glin) ^ 3 = 1 := by
           rw [Commute.mul_pow hU2G, hG3]
@@ -507,7 +507,7 @@ private theorem plane_lemma {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
               Module.End (ZMod 2) V)) x) := rfl
           _ = ((U ^ 2 * Glin) * (1 + U ^ 2 * Glin + (U ^ 2 * Glin) ^ 2 :
                 Module.End (ZMod 2) V)) x := by
-              rw [Module.End.mul_apply]; rfl
+              rw [mul_apply_eq_comp]; rfl
           _ = ((1 + U ^ 2 * Glin + (U ^ 2 * Glin) ^ 2 : Module.End (ZMod 2) V)) x := by rw [hop]
           _ = P2 := rfl
       have hP2K : P2 ∈ K (u ^ 2 * g) := Submodule.mem_inf.mpr ⟨hP2M', by
@@ -522,7 +522,7 @@ private theorem plane_lemma {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
       have hu_fix : (u ^ 2 * g) x = x := fix_all_of_K (u ^ 2 * g) (G.mul_mem hu2G hg) hKu x hxM'
       have hgx : g x = e (e x) := by
         have h := congrArg (fun y => e (e y)) hu_fix
-        simpa [u, pow_two, LinearEquiv.mul_apply] using h
+        simpa [u, pow_two, mul_apply_eq_comp] using h
       rw [hgx, he_sq]
   exact ⟨x, e, hM'M hxM', hx0, heG, by
     intro h
@@ -755,7 +755,7 @@ theorem invCentOn_Om8_of (hT : OmTSFact) : InvCentOn ↥CFSG.AGLEmbedding.Om8 :=
       have hLey : L e' y = e (L e' x) := by
         change (L e') (e x) = e ((L e') x)
         have h := congrArg (fun f : V8 ≃ₗ[ZMod 2] V8 => f x) hcomm_e
-        simpa [LinearEquiv.mul_apply] using h
+        simpa [mul_apply_eq_comp] using h
       have hconj := eichler_conj (Q := Q) hLeO x y
       rw [hLey] at hconj
       have hcase := hplane (L e') hLeG

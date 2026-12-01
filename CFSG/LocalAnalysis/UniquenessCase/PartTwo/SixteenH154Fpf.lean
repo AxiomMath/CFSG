@@ -144,7 +144,7 @@ theorem s16h_card_le_pow_mul_cent {V : Type} [CommGroup V] [Finite V]
       Nat.card ↥E ≤ q ^ (rk ↥U / ℓ) * Nat.card ↥(E ⊓ centSub U) := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro E U hrn hE hBE hUB hUE hfix
       by_cases hcent : E ≤ centSub U
       · rw [inf_eq_left.mpr hcent]

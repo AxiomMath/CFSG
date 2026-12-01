@@ -263,6 +263,7 @@ theorem gLAPPrimeCoreOf_centralizer_u0_phi0 (hK : Nat.card K = 2) {Z : SL(6, K)}
     intro g
     rw [hD, centralizer_pair_eq_inf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
       Subgroup.mem_centralizer_singleton_iff]
+    simp only [commute_iff_eq]
   have hNL : N ≤ (phi0 K).range := by
     intro x hx
     have hxD := (hmemD x).1 (gLAPPrimeCoreOf_le_self' D hx)

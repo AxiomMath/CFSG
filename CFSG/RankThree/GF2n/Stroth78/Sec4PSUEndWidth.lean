@@ -120,7 +120,7 @@ private theorem card_modEq_card_inf_fixSpace {V : Type*} [AddCommGroup V] [Modul
     funext u
     apply Subtype.ext
     have h5 : (T ^ 5) (u : V) = u := by rw [hT]; rfl
-    rw [LinearEquiv.pow_apply] at h5
+    rw [pow_apply_eq_iterate] at h5
     exact h5
   have hmod := CFSG.GF2Type.Smith1979.Case2.card_fixed_modEq f hf
   rw [← Nat.card_coe_set_eq] at hmod
@@ -152,7 +152,7 @@ private theorem eq_one_of_pow_five_of_commute {V : Type*} [AddCommGroup V] [Modu
   have hcard : ∀ U : Submodule (ZMod 2) V, Nat.card U = 2 ^ finrank (ZMod 2) U := fun U => by
     rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
   have hTAv : ∀ v, T (A v) = A (T v) := fun v => by
-    rw [← LinearEquiv.mul_apply, hTA, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, hTA, mul_apply_eq_comp]
   have hK : finrank (ZMod 2) (fixSpace A) = 4 := by
     have := finrank_commSpace_add_finrank_fixSpace A
     omega

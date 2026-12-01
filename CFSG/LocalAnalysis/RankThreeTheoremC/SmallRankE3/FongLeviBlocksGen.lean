@@ -39,7 +39,7 @@ theorem blocksGen_isSolvable_quotient {M : Type} [Group M] {R Sg N : Subgroup M}
       simpa using hSgN u (Subgroup.mem_subgroupOf.1 hu) v (Subgroup.mem_subgroupOf.1 hv)
     rw [Subgroup.mem_bot, ← map_commutatorElement (QuotientGroup.mk' (N.subgroupOf R)) u v]
     exact (QuotientGroup.eq_one_iff _).2 hmem
-  have h3 : derivedSeries (↥R ⧸ N.subgroupOf R) 2 ≤ ⊥ :=
+  have h3 : Subgroup.derivedSeries (↥R ⧸ N.subgroupOf R) 2 ≤ ⊥ :=
     (Subgroup.commutator_mono h1 h1).trans h2
   exact ⟨⟨2, le_bot_iff.1 h3⟩⟩
 

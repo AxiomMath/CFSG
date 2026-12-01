@@ -51,7 +51,7 @@ theorem five_point_stabilizer_card_cases_without_seven
     hcase | hcase | hcase | hcase | hcase | hcase |
     hcase | hcase | hcase | hcase | hcase | hcase |
     hcase | hcase | hcase | hcase | hcase | hcase
-  all_goals try norm_num [hcase] at hnotSeven
+  all_goals norm_num [hcase] at hnotSeven
   all_goals norm_num [hcase]
 
 end FiveTransitive.Degree25

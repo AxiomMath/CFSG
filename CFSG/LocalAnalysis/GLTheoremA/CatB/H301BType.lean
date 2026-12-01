@@ -136,6 +136,8 @@ theorem rowKS_phiC {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {a : G} {J K : Subgr
     have h60 : Nat.card (alternatingGroup (Fin 5)) ≠ Row.m5.prime := by
       rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
       decide
+    have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
+      alternatingGroup.isSimpleGroup (by simp)
     exact exists_surj_img hp hp2 ha hJ hrk1 hKX e.toMonoidHom e.surjective
       (eq_bot_prod (not_isPGroup_of_card_ne hp h60))
 

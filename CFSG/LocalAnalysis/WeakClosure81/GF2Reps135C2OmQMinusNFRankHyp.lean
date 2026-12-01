@@ -137,7 +137,7 @@ theorem omqnf_finrank_map_hyp {n : ℕ} {K : Type*} [Field K] {b c : K}
     congr 1
     refine congrArg Set.range (funext fun x => ?_)
     simp only [Function.comp_apply, LinearMap.sub_apply, LinearEquiv.coe_coe, h.1 x,
-      Module.End.one_apply]
+      one_apply_eq_self]
   rw [hmap]
   exact omqnf_finrank_span_perm_sub (omqnf_linearIndependent_frame n K) _ hσ
 

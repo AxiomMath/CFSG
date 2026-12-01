@@ -520,7 +520,7 @@ private theorem ggK1As_three_witness {K : Type} [Field K] [Finite K] {V : Type}
       rw [htInv_on ⟨v, hv⟩, htEnd_on (((R0⁻¹ : (Module.End K V0)ˣ) : Module.End K V0) ⟨v, hv⟩)]
       have h1 : (R0 : Module.End K V0) (((R0⁻¹ : (Module.End K V0)ˣ) : Module.End K V0)
           ⟨v, hv⟩) = ⟨v, hv⟩ := by
-        rw [← Module.End.mul_apply, Units.mul_inv]
+        rw [← mul_apply_eq_comp, Units.mul_inv]
         rfl
       exact congrArg Subtype.val h1
     · rw [htInv_off b hb hb0 v hv, htEnd_off b hb hb0 v hv]
@@ -538,7 +538,7 @@ private theorem ggK1As_three_witness {K : Type} [Field K] [Finite K] {V : Type}
         ((R0 : Module.End K V0) ⟨v, hv⟩))) : V) = _
       have h := congrArg (fun u : (Module.End K V0)ˣ =>
         ((u : Module.End K V0) ⟨v, hv⟩ : V0)) hR03
-      simpa [pow_succ, pow_one, Module.End.mul_apply] using congrArg Subtype.val h
+      simpa [pow_succ, pow_one, mul_apply_eq_comp] using congrArg Subtype.val h
     · show tEnd (tEnd (tEnd v)) = v
       rw [htEnd_off b hb hb0 v hv]
       rw [htEnd_off b hb hb0 v hv]
@@ -623,7 +623,7 @@ private theorem ggK1As_three_witness {K : Type} [Field K] [Finite K] {V : Type}
       show (w : Module.End K V) (((w⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V) (v :
           V))
         = (v : V)
-      rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel]
       rfl
     let wU : (Module.End K V0)ˣ := Units.mkOfMulEqOne w0 wi0 hw0_mul
     have hwU_val : (wU : Module.End K V0) = w0 := rfl
@@ -639,7 +639,7 @@ private theorem ggK1As_three_witness {K : Type} [Field K] [Finite K] {V : Type}
         | zero => intro v; simp
         | succ n ih =>
           intro v
-          rw [pow_succ, Module.End.mul_apply, pow_succ, Module.End.mul_apply]
+          rw [pow_succ, mul_apply_eq_comp, pow_succ, mul_apply_eq_comp]
           exact ih (w0 v)
       ext v
       rw [hcoe 3 v]
@@ -660,7 +660,7 @@ private theorem ggK1As_three_witness {K : Type} [Field K] [Finite K] {V : Type}
         ((u : Module.End K V0) ⟨v, hv⟩ : V0)) hcomm0.eq
       have hc' : ((w0 ((R0 : Module.End K V0) ⟨v, hv⟩) : V0) : V) =
           (((R0 : Module.End K V0) (w0 ⟨v, hv⟩) : V0) : V) := by
-        simpa [Module.End.mul_apply, hwU_val] using congrArg Subtype.val hc
+        simpa [mul_apply_eq_comp, hwU_val] using congrArg Subtype.val hc
       have hwv : (w : Module.End K V) v = (w0 ⟨v, hv⟩ : V) := rfl
       rw [hwv, htEnd_on (w0 ⟨v, hv⟩), htEnd_on ⟨v, hv⟩]
       show (((R0 : Module.End K V0) (w0 ⟨v, hv⟩)) : V) =
@@ -732,7 +732,7 @@ private theorem ggK1As_component_trivial_on_V0 {K : Type} [Field K] [Finite K] {
           ext v
           show (j.1 : Module.End K V) (((j.1⁻¹ : LinearMap.GeneralLinearGroup K V) :
             Module.End K V) (v : V)) = (v : V)
-          rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel]
+          rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel]
           rfl)
       map_one' := Units.ext (LinearMap.ext fun v => rfl)
       map_mul' := fun a b => Units.ext (LinearMap.ext fun v => rfl) }
@@ -953,7 +953,7 @@ theorem ggK1A_sigma_two_lin {N : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.
             intro a b ha hb
             show ((a * b : LinearMap.GeneralLinearGroup K (Fin N → K)) :
               Module.End K (Fin N → K)) v = v
-            rw [Units.val_mul, Module.End.mul_apply, hb, ha]
+            rw [Units.val_mul, mul_apply_eq_comp, hb, ha]
           inv_mem' := by
             intro a ha
             show ((a⁻¹ : LinearMap.GeneralLinearGroup K (Fin N → K)) :
@@ -961,7 +961,7 @@ theorem ggK1A_sigma_two_lin {N : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.
             have hh : ((a⁻¹ : LinearMap.GeneralLinearGroup K (Fin N → K)) :
                 Module.End K (Fin N → K)) (((a : LinearMap.GeneralLinearGroup K (Fin N → K)) :
                 Module.End K (Fin N → K)) v) = v := by
-              rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel]
+              rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]
               rfl
             rw [ha] at hh
             exact hh }
@@ -1175,7 +1175,7 @@ private theorem ggK1As_swap_witness
   have hinv : aEnd * aEnd = 1 := by
     apply b.ext
     intro i
-    rw [Module.End.mul_apply, ha_b i, ha_b (σ i), Module.End.one_apply]
+    rw [mul_apply_eq_comp, ha_b i, ha_b (σ i), one_apply_eq_self]
     exact congrArg b (Equiv.swap_apply_self i₀ i₁ i)
   let a₀ : LinearMap.GeneralLinearGroup E W := ⟨aEnd, aEnd, hinv, hinv⟩
   have ha₀_coe : (a₀ : Module.End E W) = aEnd := rfl
@@ -1214,7 +1214,7 @@ private theorem ggK1As_swap_witness
   intro hcomm
   have h := congrArg (fun u : LinearMap.GeneralLinearGroup E W =>
     (u : Module.End E W) (b i₀)) hcomm
-  rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+  rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
     ha₀_coe, ht, map_smul, ha_b, ht] at h
   have hσ0 : σ i₀ = i₁ := by simp [σ]
   rw [hσ0] at h
@@ -1316,9 +1316,9 @@ private theorem ggK1As_uni_orthonormal_diag
         induction n with
         | zero => simp
         | succ n ih =>
-          rw [pow_succ, Module.End.mul_apply, hev, map_smul, ih, smul_smul, pow_succ']
+          rw [pow_succ, mul_apply_eq_comp, hev, map_smul, ih, smul_smul, pow_succ']
       exact h 3
-    rw [hf_pow a, Module.End.one_apply] at hpow
+    rw [hf_pow a, one_apply_eq_self] at hpow
     have hz : ((χ a) ^ 3 - 1) • v = 0 := by rw [sub_smul, one_smul, ← hpow, sub_self]
     rcases smul_eq_zero.mp hz with h | h
     · exact sub_eq_zero.mp h
@@ -1471,13 +1471,13 @@ private theorem ggK1As_diag_unit
   have hmul : tEnd * tInv = 1 := by
     apply b.ext
     intro i
-    rw [Module.End.mul_apply, htInv_b i, map_smul, htEnd_b i, smul_smul,
-      inv_mul_cancel₀ (hθ0 i), one_smul, Module.End.one_apply]
+    rw [mul_apply_eq_comp, htInv_b i, map_smul, htEnd_b i, smul_smul,
+      inv_mul_cancel₀ (hθ0 i), one_smul, one_apply_eq_self]
   have hmul' : tInv * tEnd = 1 := by
     apply b.ext
     intro i
-    rw [Module.End.mul_apply, htEnd_b i, map_smul, htInv_b i, smul_smul,
-      mul_inv_cancel₀ (hθ0 i), one_smul, Module.End.one_apply]
+    rw [mul_apply_eq_comp, htEnd_b i, map_smul, htInv_b i, smul_smul,
+      mul_inv_cancel₀ (hθ0 i), one_smul, one_apply_eq_self]
   let t : LinearMap.GeneralLinearGroup E W := ⟨tEnd, tInv, hmul, hmul'⟩
   have ht_coe : (t : Module.End E W) = tEnd := rfl
   have htb : ∀ i, (t : Module.End E W) (b i) = θ i • b i := by
@@ -1488,13 +1488,13 @@ private theorem ggK1As_diag_unit
     | zero => intro i; simp
     | succ n ih =>
       intro i
-      rw [pow_succ, Module.End.mul_apply, htEnd_b i, map_smul, ih i, smul_smul, pow_succ']
+      rw [pow_succ, mul_apply_eq_comp, htEnd_b i, map_smul, ih i, smul_smul, pow_succ']
   have ht3 : t ^ 3 = 1 := by
     apply Units.ext
     rw [Units.val_pow_eq_pow_val, ht_coe, Units.val_one]
     apply b.ext
     intro i
-    rw [htEnd_pow 3 i, hθ3 i, one_smul, Module.End.one_apply]
+    rw [htEnd_pow 3 i, hθ3 i, one_smul, one_apply_eq_self]
   have hbar : ∀ i, hE.bar (θ i) * θ i = 1 := by
     intro i
     have hb : hE.bar (θ i) = (θ i) ^ 2 := by rw [hE.bar_apply]; norm_num
@@ -1576,7 +1576,7 @@ private theorem ggK1As_uni_three_witness_extra
   apply b.ext
   intro i
   obtain ⟨μ, -, hμ⟩ := hbdiag p hp i
-  rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply, htdiag i,
+  rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, htdiag i,
     map_smul, hμ, map_smul, htdiag i, smul_smul, smul_smul, mul_comm]
 
 private theorem ggK1As_uni_three_witness
@@ -1715,7 +1715,7 @@ private theorem ggK1As_su_map_centralizer {N : ℕ} {K : Type} [Field K]
   · rintro ⟨z, hz, rfl⟩
     have hz' := Subgroup.mem_centralizer_singleton_iff.mp hz
     refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-    rw [← map_mul, ← map_mul, hz']
+    exact hz'.map (LargeEvenProjMk (LargeEvenSUGroup (Fin N) K 2))
   · intro hy
     obtain ⟨z, rfl⟩ := QuotientGroup.mk'_surjective
       ((LargeEvenScalars (Fin N) K).subgroupOf (LargeEvenSUGroup (Fin N) K 2)) y
@@ -1755,7 +1755,7 @@ private noncomputable def ggK1As_restrictHom
         show (g.1 : Module.End E W) ((((g.1)⁻¹ : LinearMap.GeneralLinearGroup E W) : Module.End E
             W) (v : W)) =
           (v : W)
-        rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel]
+        rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel]
         rfl
       inv_val := by
         apply LinearMap.ext
@@ -1764,7 +1764,7 @@ private noncomputable def ggK1As_restrictHom
         show (((g.1)⁻¹ : LinearMap.GeneralLinearGroup E W) : Module.End E W) ((g.1 : Module.End E
             W) (v : W)) =
           (v : W)
-        rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel]
+        rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]
         rfl }
   map_one' := by
     apply Units.ext
@@ -1781,7 +1781,7 @@ private noncomputable def ggK1As_restrictHom
     apply Subtype.ext
     show (a.1 : Module.End E W) ((b.1 : Module.End E W) (v : W)) =
       ((a.1 * b.1 : LinearMap.GeneralLinearGroup E W) : Module.End E W) (v : W)
-    rw [Units.val_mul, Module.End.mul_apply]
+    rw [Units.val_mul, mul_apply_eq_comp]
 
 private noncomputable def ggK1As_restrictForm {E W : Type} [Field E] [AddCommGroup W] [Module E W]
     (hE : UnitaryFieldData 2 1 E) (B : W →ₛₗ[hE.bar] W →ₗ[E] E) (V : Submodule E W) :
@@ -1858,7 +1858,7 @@ private noncomputable def ggK1As_uniS
       have heq : ((a.1 : Module.End E W) * (b.1 : Module.End E W)) w - w =
           (a.1 : Module.End E W) (((b.1 : Module.End E W) - 1) w) +
             ((a.1 : Module.End E W) w - w) := by
-        simp only [Module.End.mul_apply, map_sub, LinearMap.sub_apply, Module.End.one_apply]
+        simp only [mul_apply_eq_comp, map_sub, LinearMap.sub_apply, one_apply_eq_self]
         abel
       rwa [heq]
     · rw [map_mul, Subgroup.coe_mul]
@@ -1876,11 +1876,11 @@ private noncomputable def ggK1As_uniS
           (((a.1 : Module.End E W) - 1) w) ∈ V := V.neg_mem h2
       have hcancel : (((a.1)⁻¹ : LinearMap.GeneralLinearGroup E W) : Module.End E W)
           ((a.1 : Module.End E W) w) = w := by
-        rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel]; rfl
+        rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]; rfl
       have heq : (((a.1)⁻¹ : LinearMap.GeneralLinearGroup E W) : Module.End E W) w - w =
           -(((a.1)⁻¹ : LinearMap.GeneralLinearGroup E W) : Module.End E W)
             (((a.1 : Module.End E W) - 1) w) := by
-        rw [LinearMap.sub_apply, Module.End.one_apply, map_sub, hcancel]
+        rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, hcancel]
         abel
       rwa [heq]
     · rw [map_inv, Subgroup.coe_inv]
@@ -1921,12 +1921,12 @@ private theorem ggK1As_uniS_normal
         hVcomm g.1 g.2 h1
       have hcancel : (g.1 : Module.End E W)
           ((((g.1)⁻¹ : LinearMap.GeneralLinearGroup E W) : Module.End E W) w) = w := by
-        rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel]; rfl
+        rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel]; rfl
       have heq : ((g.1 : Module.End E W) * (n.1 : Module.End E W) *
           ((g.1)⁻¹ : LinearMap.GeneralLinearGroup E W)) w - w =
           (g.1 : Module.End E W) (((n.1 : Module.End E W) - 1)
             ((((g.1)⁻¹ : LinearMap.GeneralLinearGroup E W) : Module.End E W) w)) := by
-        simp only [Module.End.mul_apply, map_sub, LinearMap.sub_apply, Module.End.one_apply,
+        simp only [mul_apply_eq_comp, map_sub, LinearMap.sub_apply, one_apply_eq_self,
           hcancel]
       rwa [heq]
     · have hcoe : ((ggK1As_uniRho hE V H hVcomm hU (g * n * g⁻¹) :
@@ -2010,7 +2010,7 @@ private theorem ggK1As_uniS_injective
   have hπw : π w ∈ V := hπmem w
   have hπker : π (w - π w) = 0 := by
     have h := congrArg (fun f : Module.End E W => f w) hπidem
-    simp only [Module.End.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     rw [map_sub, h, sub_self]
   have hfixπ : (a.1.1 : Module.End E W) (π w) = π w := hfixV _ hπw
   have hfixker : (a.1.1 : Module.End E W) (w - π w) = w - π w := by
@@ -2018,7 +2018,7 @@ private theorem ggK1As_uniS_injective
     have hker : (a.1.1 : Module.End E W) (w - π w) ∈ π.ker := by
       rw [LinearMap.mem_ker]
       have hc := (hπcomm a.1.1 a.1.2).eq
-      rw [← Module.End.mul_apply, ← hc, Module.End.mul_apply, hπker, map_zero]
+      rw [← mul_apply_eq_comp, ← hc, mul_apply_eq_comp, hπker, map_zero]
     have hwk : w - π w ∈ π.ker := LinearMap.mem_ker.mpr hπker
     have hker' : (a.1.1 : Module.End E W) (w - π w) - (w - π w) ∈ π.ker :=
       Submodule.sub_mem _ hker hwk
@@ -2068,28 +2068,28 @@ private theorem ggK1As_uniS_commute
   apply Units.ext
   apply LinearMap.ext
   intro w
-  rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply]
+  rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp]
   have hv : π w ∈ V := hπmem w
   have hu : w - π w ∈ π.ker := by
     rw [LinearMap.mem_ker]
     have h := congrArg (fun f : Module.End E W => f w) hπidem
-    simp only [Module.End.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     rw [map_sub, h, sub_self]
   have haw : (a : Module.End E W) (π w) ∈ V := by
     have hc := (hπcomm a ha).eq
     have h := congrArg (fun f : Module.End E W => f w) hc
-    simp only [Module.End.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     rw [h]
     exact hπmem ((a : Module.End E W) w)
   have haker : ∀ u ∈ π.ker, (a : Module.End E W) u = u := by
     intro u hu'
     have hu'V : (a : Module.End E W) u - u ∈ V := by
       have := hatriv u
-      rwa [LinearMap.sub_apply, Module.End.one_apply] at this
+      rwa [LinearMap.sub_apply, one_apply_eq_self] at this
     have hu'ker : (a : Module.End E W) u ∈ π.ker := by
       rw [LinearMap.mem_ker]
       have hc := (hπcomm a ha).eq
-      rw [← Module.End.mul_apply, ← hc, Module.End.mul_apply, LinearMap.mem_ker.mp hu', map_zero]
+      rw [← mul_apply_eq_comp, ← hc, mul_apply_eq_comp, LinearMap.mem_ker.mp hu', map_zero]
     have hbot : (a : Module.End E W) u - u ∈ (⊥ : Submodule E W) := by
       rw [← ggK1As_compl_bot hπfix]
       exact Submodule.mem_inf.mpr ⟨hu'V, Submodule.sub_mem _ hu'ker hu'⟩
@@ -2097,7 +2097,7 @@ private theorem ggK1As_uniS_commute
   have hjker : (j : Module.End E W) (w - π w) ∈ π.ker := by
     rw [LinearMap.mem_ker]
     have hc := (hπcomm j hj).eq
-    rw [← Module.End.mul_apply, ← hc, Module.End.mul_apply, LinearMap.mem_ker.mp hu, map_zero]
+    rw [← mul_apply_eq_comp, ← hc, mul_apply_eq_comp, LinearMap.mem_ker.mp hu, map_zero]
   have h1 : (a : Module.End E W) ((j : Module.End E W) w) =
       (a : Module.End E W) (π w) + (j : Module.End E W) (w - π w) := by
     have hjw : (j : Module.End E W) w = π w + (j : Module.End E W) (w - π w) := by
@@ -2165,7 +2165,7 @@ private theorem ggK1As_uni_abstract_data
     have hπv : π v = v := hπfix v hv
     have hc := (hHπ g hg).eq
     have hcomm := congrArg (fun f : Module.End E W => f v) hc
-    simp only [Module.End.mul_apply] at hcomm
+    simp only [mul_apply_eq_comp] at hcomm
     rw [hπv] at hcomm
     rw [hcomm]
     exact hπmem ((g : Module.End E W) v)
@@ -2549,14 +2549,14 @@ private theorem ggK1As_uni_hom_data {N : ℕ} {K : Type} [Field K] [Finite K]
   have hπidem : π * π = π := by
     apply LinearMap.ext
     intro w
-    rw [Module.End.mul_apply]
+    rw [mul_apply_eq_comp]
     exact hπfix (π w) (hπmem w)
   have hTV : ∀ v ∈ V, T v = c • v := by
     intro v hv
     have hh := mem_primaryComponent.mp hv
     have hh' : T v - c • v = 0 := by
       simpa only [map_sub, Polynomial.aeval_X, Polynomial.aeval_C, Algebra.algebraMap_eq_smul_one,
-        LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply] using hh
+        LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self] using hh
     exact sub_eq_zero.mp hh'
   have hbar_c : h.bar c = c ^ 2 := by rw [UnitaryFieldData.bar_apply]; norm_num
   have hbar_mul : h.bar c * c = 1 := by
@@ -2616,7 +2616,7 @@ private theorem ggK1As_uni_hom_data {N : ℕ} {K : Type} [Field K] [Finite K]
     intro w
     rw [LinearMap.mem_ker, map_sub]
     have h := congrArg (fun f : Module.End K (Fin N → K) => f w) hπidem
-    simp only [Module.End.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     rw [h, sub_self]
   have horthVL : ∀ v ∈ V, ∀ u ∈ π.ker, B v u = 0 := by
     intro v hv u hu
@@ -2653,7 +2653,7 @@ private theorem ggK1As_uni_hom_data {N : ℕ} {K : Type} [Field K] [Finite K]
     have hgEnd_apply : ∀ w : Fin N → K, gEnd w = ((sEnd (πV w) : V) : Fin N → K) + (w - π w) := by
       intro w
       simp only [gEnd, LinearMap.add_apply, LinearMap.comp_apply, Submodule.coe_subtype,
-        Module.End.one_apply, LinearMap.sub_apply]
+        one_apply_eq_self, LinearMap.sub_apply]
     have hB1 : ∀ w w', B ((sEnd (πV w) : V) : Fin N → K) ((sEnd (πV w') : V) : Fin N → K) =
         B (π w) (π w') := by
       intro w w'
@@ -2725,7 +2725,7 @@ private theorem ggK1As_uni_hom_data {N : ℕ} {K : Type} [Field K] [Finite K]
         apply LinearMap.ext
         intro w
         have he : eExp.symm w = (πV w, ⟨w - π w, hmemker w⟩) := rfl
-        simp only [LinearMap.comp_apply, LinearMap.prodMap_apply, Module.End.one_apply]
+        simp only [LinearMap.comp_apply, LinearMap.prodMap_apply, one_apply_eq_self]
         rw [hgEnd_apply]
         rfl
       rw [hconj, LinearMap.det_conj, LinearMap.det_prodMap, map_one LinearMap.det, mul_one]
@@ -2735,7 +2735,7 @@ private theorem ggK1As_uni_hom_data {N : ℕ} {K : Type} [Field K] [Finite K]
     have hgInv_apply : ∀ w : Fin N → K, gInv w = ((sInv (πV w) : V) : Fin N → K) + (w - π w) := by
       intro w
       simp only [gInv, LinearMap.add_apply, LinearMap.comp_apply, Submodule.coe_subtype,
-        Module.End.one_apply, LinearMap.sub_apply]
+        one_apply_eq_self, LinearMap.sub_apply]
     have hsEnd_sInv : sEnd * sInv = 1 := by
       show (s : Module.End K V) * ((s⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V) = 1
       rw [← Units.val_mul, mul_inv_cancel]; rfl
@@ -2758,7 +2758,7 @@ private theorem ggK1As_uni_hom_data {N : ℕ} {K : Type} [Field K] [Finite K]
     have hmul1 : gEnd * gInv = 1 := by
       apply LinearMap.ext
       intro w
-      rw [Module.End.mul_apply, hgInv_apply]
+      rw [mul_apply_eq_comp, hgInv_apply]
       show gEnd (↑(sInv (πV w)) + (w - π w)) = w
       rw [hgEnd_apply]
       have hx : πV (↑(sInv (πV w)) + (w - π w)) = sInv (πV w) := by
@@ -2771,13 +2771,13 @@ private theorem ggK1As_uni_hom_data {N : ℕ} {K : Type} [Field K] [Finite K]
       rw [hx, hpx]
       have hs1 : sEnd (sInv (πV w)) = πV w := by
         have h := congrArg (fun f : Module.End K V => f (πV w)) hsEnd_sInv
-        simpa only [Module.End.mul_apply, Module.End.one_apply] using h
+        simpa only [mul_apply_eq_comp, one_apply_eq_self] using h
       rw [hs1, show ((πV w : V) : Fin N → K) = π w from rfl]
       abel
     have hmul2 : gInv * gEnd = 1 := by
       apply LinearMap.ext
       intro w
-      rw [Module.End.mul_apply, hgEnd_apply]
+      rw [mul_apply_eq_comp, hgEnd_apply]
       show gInv (↑(sEnd (πV w)) + (w - π w)) = w
       rw [hgInv_apply]
       have hx : πV (↑(sEnd (πV w)) + (w - π w)) = sEnd (πV w) := by
@@ -2790,7 +2790,7 @@ private theorem ggK1As_uni_hom_data {N : ℕ} {K : Type} [Field K] [Finite K]
       rw [hx, hpx]
       have hs2 : sInv (sEnd (πV w)) = πV w := by
         have h := congrArg (fun f : Module.End K V => f (πV w)) hsInv_sEnd
-        simpa only [Module.End.mul_apply, Module.End.one_apply] using h
+        simpa only [mul_apply_eq_comp, one_apply_eq_self] using h
       rw [hs2, show ((πV w : V) : Fin N → K) = π w from rfl]
       abel
     let g : LinearMap.GeneralLinearGroup K (Fin N → K) := ⟨gEnd, gInv, hmul1, hmul2⟩
@@ -2802,10 +2802,10 @@ private theorem ggK1As_uni_hom_data {N : ℕ} {K : Type} [Field K] [Finite K]
         rw [Commute]
         apply LinearMap.ext
         intro w
-        rw [Module.End.mul_apply, Module.End.mul_apply, hgEnd_apply, hgEnd_apply]
+        rw [mul_apply_eq_comp, mul_apply_eq_comp, hgEnd_apply, hgEnd_apply]
         have h2 : π (T w) = T (π w) := by
           have hh := congrArg (fun f : Module.End K (Fin N → K) => f w) hTπ.eq
-          simpa only [Module.End.mul_apply] using hh.symm
+          simpa only [mul_apply_eq_comp] using hh.symm
         have h1 : πV (T w) = c • πV w := by
           apply Subtype.ext
           show π (T w) = ↑(c • πV w)
@@ -2824,7 +2824,7 @@ private theorem ggK1As_uni_hom_data {N : ℕ} {K : Type} [Field K] [Finite K]
           simpa only [hg_coe] using hUni w w'
         · simpa only [hg_coe] using hdetg
     · intro w
-      rw [LinearMap.sub_apply, Module.End.one_apply, hg_coe, hgEnd_apply]
+      rw [LinearMap.sub_apply, one_apply_eq_self, hg_coe, hgEnd_apply]
       have : ((sEnd (πV w) : V) : Fin N → K) + (w - π w) - w =
           ((sEnd (πV w) : V) : Fin N → K) - π w := by abel
       rw [this]

@@ -42,7 +42,7 @@ theorem exists_eq_add_of_four_le_finrank_range (b : V →ₗ[ZMod 2] V) (hb : b 
     rw [mul_add, mul_one, add_mul, one_mul, hb]
     rw [add_assoc, ← add_assoc b b 1, hcharE b, zero_add, hcharE 1]
   have hsq : ∀ v : V, (b + 1) ((b + 1) v) = 0 := fun v => by
-    rw [← Module.End.mul_apply, hsqEnd, LinearMap.zero_apply]
+    rw [← mul_apply_eq_comp, hsqEnd, LinearMap.zero_apply]
   have hrange_le_ker : LinearMap.range (b + 1) ≤ LinearMap.ker (b + 1) := by
     rintro w ⟨v, rfl⟩
     rw [LinearMap.mem_ker]
@@ -57,7 +57,7 @@ theorem exists_eq_add_of_four_le_finrank_range (b : V →ₗ[ZMod 2] V) (hb : b 
   have heq : LinearMap.range (b + 1) = LinearMap.ker (b + 1) :=
     Submodule.eq_of_le_of_finrank_eq hrange_le_ker heq_finrank
   have hxker : x ∈ LinearMap.ker (b + 1) := by
-    rw [LinearMap.mem_ker, LinearMap.add_apply, hx, Module.End.one_apply]
+    rw [LinearMap.mem_ker, LinearMap.add_apply, hx, one_apply_eq_self]
     exact hchar x
   have hxrange : x ∈ LinearMap.range (b + 1) := by
     rw [heq]
@@ -65,6 +65,6 @@ theorem exists_eq_add_of_four_le_finrank_range (b : V →ₗ[ZMod 2] V) (hb : b 
   rw [LinearMap.mem_range] at hxrange
   obtain ⟨y, hy⟩ := hxrange
   refine ⟨y, ?_⟩
-  rw [← hy, LinearMap.add_apply, Module.End.one_apply, add_comm]
+  rw [← hy, LinearMap.add_apply, one_apply_eq_self, add_comm]
 
 end CFSG.EvenSporadicStandard.HNRecog.Free

@@ -197,8 +197,8 @@ theorem realExt_mul
     (f g : Module.End ℤ (Fin τ.rank → ℤ)) :
     realExt (f * g) = realExt f * realExt g := by
   refine LinearMap.ext fun x => (toRootSpace τ).injective ?_
-  rw [Module.End.mul_apply, toRootSpace_realExt, toRootSpace_realExt, toRootSpace_realExt,
-    realExtend_mul, Module.End.mul_apply]
+  rw [mul_apply_eq_comp, toRootSpace_realExt, toRootSpace_realExt, toRootSpace_realExt,
+    realExtend_mul, mul_apply_eq_comp]
 
 theorem realExt_apply
     (f : Module.End ℤ (Fin τ.rank → ℤ)) (x : RootWeightSpace τ) :
@@ -311,11 +311,11 @@ theorem weylIsometry_comm_realExt_perm
   have hWP : RootSystem.weylAction (isFiniteType_cartan t.tag) w * permLatticeLinear t.perm =
       permLatticeLinear t.perm * RootSystem.weylAction (isFiniteType_cartan t.tag) w := by
     refine LinearMap.ext fun v => ?_
-    rw [Module.End.mul_apply, Module.End.mul_apply, permLatticeLinear_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, permLatticeLinear_apply,
       permLatticeLinear_apply]
     exact (mem_relWeylTwist_iff_smul t).1 hw v
-  rw [weylIsometry_eq_realExt, weylIsometry_eq_realExt, ← Module.End.mul_apply, ← realExt_mul,
-    hWP, realExt_mul, Module.End.mul_apply]
+  rw [weylIsometry_eq_realExt, weylIsometry_eq_realExt, ← mul_apply_eq_comp, ← realExt_mul,
+    hWP, realExt_mul, mul_apply_eq_comp]
 
 theorem weylIsometry_mem_twistFixedSpace
     {t : TwistTag} {w : WeylGroup t.tag}

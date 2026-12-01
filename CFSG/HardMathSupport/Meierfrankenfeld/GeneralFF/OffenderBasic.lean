@@ -61,7 +61,7 @@ theorem IsElemAbelianOn.comm_top (h : IsElemAbelianOn ρ A ⊤) {a b : G} (ha : 
     (hb : b ∈ A) (v : V) : ρ a (ρ b v) = ρ b (ρ a v) := by
   have h1 := (h a ha b hb).1 (ρ (b * a) v) Submodule.mem_top
   have e : ρ (a * b * a⁻¹ * b⁻¹) (ρ (b * a) v) = ρ (a * b) v := by
-    rw [← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul]
     congr 2
     group
   rw [e] at h1

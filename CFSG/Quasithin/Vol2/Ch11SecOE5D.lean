@@ -149,7 +149,7 @@ theorem eq_of_commute {g : unitarySU 5 1 F25 3} (ha : g * aU = aU * g) (hw : g *
   have hA := congrArg mat ha
   rw [mat_mul, mat_mul, mat_aU] at hA
   have e01 := congrFun (congrFun hA 0) 1
-  simp only [mul_apply, Fin.sum_univ_three, aMat, of_apply, cons_val', cons_val_zero,
+  simp only [Matrix.mul_apply, Fin.sum_univ_three, aMat, of_apply, cons_val', cons_val_zero,
     cons_val_one, cons_val_two, empty_val', cons_val_fin_one, head_cons, tail_cons, head_fin_const,
     h01, h21, h02] at e01
   have h11 : mat g 1 1 = mat g 0 0 := by
@@ -158,7 +158,7 @@ theorem eq_of_commute {g : unitarySU 5 1 F25 3} (ha : g * aU = aU * g) (hw : g *
   have hmem := (mem_unitarySU_iff hF25).mp g.2
   have hu00 := congrFun (congrFun hmem.2 0) 0
   have hu22 := congrFun (congrFun hmem.2 2) 2
-  simp only [mul_apply, transpose_apply, map_apply, Fin.sum_univ_three, h10, h20, h02, h12,
+  simp only [Matrix.mul_apply, transpose_apply, map_apply, Fin.sum_univ_three, h10, h20, h02, h12,
     one_apply_eq, map_zero, zero_mul, add_zero, zero_add] at hu00 hu22
   rw [UnitaryFieldData.bar_apply] at hu00 hu22
   have hdet := hmem.1

@@ -62,13 +62,13 @@ private lemma s11m_centralizer_map {X Y : Type} [Group X] [Group Y] (e : X ≃* 
   constructor
   · rintro ⟨x, hx, rfl⟩
     exact Subgroup.mem_centralizer_singleton_iff.mpr
-      (by simpa [map_mul] using congrArg e (Subgroup.mem_centralizer_singleton_iff.mp hx))
+      ((Subgroup.mem_centralizer_singleton_iff.mp hx).map e)
   · intro hy
     refine ⟨e.symm y, ?_, by simp⟩
     exact Subgroup.mem_centralizer_singleton_iff.mpr
       (by
         have h := Subgroup.mem_centralizer_singleton_iff.mp hy
-        simpa [map_mul] using congrArg e.symm h)
+        simpa using h.map e.symm)
 
 theorem O4MinusFrame.map {X Y : Type} [Group X] [Group Y] {Θ : Set X} {Θ' : Set Y}
     (e : X ≃* Y) (he : e '' Θ = Θ') {T : Subgroup X} {r : Fin 3 → X}

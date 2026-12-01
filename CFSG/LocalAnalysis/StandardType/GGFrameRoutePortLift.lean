@@ -93,6 +93,7 @@ theorem F08b_transfer {J Q : Type} [Group J] [Group Q] (φ : J →* Q) (hperf : 
     have hcomm : e * t = t * e := by
       have h := hEcent he
       rwa [Subgroup.mem_centralizer_singleton_iff] at h
+    show φ' e * φ' t = φ' t * φ' e
     rw [← map_mul, ← map_mul, hcomm]
 
 end CFSG.StandardType.FrameRoute

@@ -79,7 +79,7 @@ theorem exists_smul_agree_of_conj [Finite K] [CharP K 2] (φ : X →* (E ≃ₗ[
     rw [← h1, mul_inv_cancel_right]
   set x : X := (r₀ : X)⁻¹ * s with hx
   have hxT : ∀ w ∈ T, φ x w ∈ T := fun w hw => by
-    rw [hx, map_mul, LinearEquiv.mul_apply]
+    rw [hx, map_mul, mul_apply_eq_comp]
     exact hRT _ (Rb.inv_mem r₀.2) _ (hsT w hw)
   have hxR : ∀ r ∈ Rb, ∀ w ∈ T, φ x (φ r w) = φ r (φ x w) := by
     intro r hr w hw
@@ -100,14 +100,14 @@ theorem exists_smul_agree_of_conj [Finite K] [CharP K 2] (φ : X →* (E ≃ₗ[
       hη1 _ hη (φ r (φ x w)) (hRT r hr _ (hxT w hw))
     have e2 : x * r * x⁻¹ * r⁻¹ * (r * x) = x * r := by group
     have h3 : φ (x * r * x⁻¹ * r⁻¹) (φ r (φ x w)) = φ x (φ r w) := by
-      rw [← LinearEquiv.mul_apply (φ r), ← map_mul, ← LinearEquiv.mul_apply, ← map_mul, e2,
-        map_mul, LinearEquiv.mul_apply]
+      rw [← mul_apply_eq_comp (φ r), ← map_mul, ← mul_apply_eq_comp, ← map_mul, e2,
+        map_mul, mul_apply_eq_comp]
     rw [hfix] at h3
     exact h3.symm
   obtain ⟨c, hc⟩ := hschur x hxT hxR
   refine ⟨r₀, r₀.2, c, fun w hw => ?_⟩
   have e : s = (r₀ : X) * x := by rw [hx, mul_inv_cancel_left]
-  rw [e, map_mul, LinearEquiv.mul_apply, hc w hw, map_smul]
+  rw [e, map_mul, mul_apply_eq_comp, hc w hw, map_smul]
 
 theorem agree_of_smul_agree_of_isPGroup [CharP K 2] (φ : X →* (E ≃ₗ[K] E))
     (T : Submodule K E) (hT0 : T ≠ ⊥) {Rb : Subgroup X} (hRT : ∀ r ∈ Rb, ∀ w ∈ T, φ r w ∈ T)
@@ -120,8 +120,8 @@ theorem agree_of_smul_agree_of_isPGroup [CharP K 2] (φ : X →* (E ≃ₗ[K] E)
     | zero => intro w _; simp
     | succ k ih =>
       intro w hw
-      rw [pow_succ s, pow_succ r₀, map_mul, map_mul, LinearEquiv.mul_apply,
-        LinearEquiv.mul_apply, h w hw, map_smul, ih _ (hRT r₀ hr₀ w hw), smul_smul, pow_succ' c]
+      rw [pow_succ s, pow_succ r₀, map_mul, map_mul, mul_apply_eq_comp,
+        mul_apply_eq_comp, h w hw, map_smul, ih _ (hRT r₀ hr₀ w hw), smul_smul, pow_succ' c]
   obtain ⟨a, ha⟩ := hs2 ⟨s, Subgroup.mem_zpowers s⟩
   have hsa : s ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
   obtain ⟨w₀, hw₀T, hw₀⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hT0

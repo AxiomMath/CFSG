@@ -81,7 +81,7 @@ theorem commutator_pGammaL2_le_psl (K : Type u) [Field K] [Finite K]
     have := hcomm g'⁻¹ g⁻¹ (L.inv_mem hgL)
     have h2 := J.inv_mem this
     simpa [mul_assoc] using h2
-  have := Abelianization.commutator_subset_ker (QuotientGroup.mk' J)
+  have := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' J)
   rwa [QuotientGroup.ker_mk'] at this
 
 theorem exists_conj_eq_commutator_psl2 (K : Type u) [Field K] [Finite K] {p f : ℕ} [Fact p.Prime]

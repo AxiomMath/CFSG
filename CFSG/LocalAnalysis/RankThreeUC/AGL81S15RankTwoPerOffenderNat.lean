@@ -67,7 +67,7 @@ private lemma natq_rho_comm {G : Type*} [Group G] {V : Type*} [AddCommGroup V] [
     ρ c (ρ l y) = ρ l (ρ c y) := by
   have h : (ρ c : V →ₗ[ZMod 2] V) * ρ l = ρ l * ρ c := by
     rw [← map_mul, hcl, map_mul]
-  simpa only [Module.End.mul_apply] using congrArg (fun f : V →ₗ[ZMod 2] V => f y) h
+  simpa only [mul_apply_eq_comp] using congrArg (fun f : V →ₗ[ZMod 2] V => f y) h
 
 private lemma natq_theta_add {G : Type*} [Group G] {V : Type*} [AddCommGroup V]
     [Module (ZMod 2) V] {ρ : Representation (ZMod 2) G V} {L : Subgroup G} {F : Type*} [Field F]
@@ -85,7 +85,7 @@ private lemma natq_theta_add {G : Type*} [Group G] {V : Type*} [AddCommGroup V]
     simpa using this
   have hcomm' : ρ a (ρ b v - v) = ρ b v - v := hLfixb a a.2
   calc ρ (a * b) v - v
-      = ρ a (ρ b v) - v := by simp only [map_mul, Module.End.mul_apply]
+      = ρ a (ρ b v) - v := by simp only [map_mul, mul_apply_eq_comp]
     _ = ρ a ((ρ b v - v) + v) - v := by rw [sub_add_cancel]
     _ = (ρ a (ρ b v - v) + ρ a v) - v := by rw [map_add]
     _ = ((ρ b v - v) + ρ a v) - v := by rw [hcomm']

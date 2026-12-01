@@ -81,7 +81,7 @@ private theorem nqs_reeGamma {b : ℕ} {k : Type} [Field k] [Finite k]
     refine nqs_congr (ReeTag.reeFixedEquivReeGamma k 0) ?_
     have hT := CFSG.LieType.Simplicity.titsData k hk2
     refine ⟨commutator (reeFixed ReeTag.F4 k 0), inferInstance, hT.isQuasisimple hk2, ?_⟩
-    exact (inferInstance : Group.IsSolvable (Abelianization (reeFixed ReeTag.F4 k 0)))
+    exact (inferInstance : Group.IsSolvable (Group.Abelianization (reeFixed ReeTag.F4 k 0)))
   · have hs : IsSimpleGroup (ReeTag.F4.reeGamma k b) :=
       CFSG.SignalizerFunctorTheorem.CatalogBridge.isSimpleGroup_reeGamma_F4 hb hk
     have hperf : commutator (ReeTag.F4.reeGamma k b) = ⊤ :=

@@ -203,7 +203,9 @@ theorem goodY_stabilizer_point (hn : 7 ≤ n) (hn2 : ∀ m : ℕ, n ≠ 2 ^ m + 
     GoodY (MulAction.stabilizer (Perm (Fin n)) (({p} : Finset (Fin n)) : Set (Fin n))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine goodY_setStab hn h1 (m := padicValNat 2 (n - 1))
-    ⟨pow_padicValNat_dvd, pow_succ_padicValNat_not_dvd (by omega)⟩ (hn2 _) (Or.inl rfl)
+    ⟨by rw [Nat.padicValNat_def]; exact pow_multiplicity_dvd 2 (n - 1),
+      by rw [Nat.padicValNat_def]; exact pow_succ_multiplicity_not_dvd (by omega)⟩ (hn2 _)
+    (Or.inl rfl)
 
 private theorem eq_empty_of_card {D : Set (Fin n)} (h : Nat.card D = 0) : D = ∅ := by
   rcases Nat.card_eq_zero.mp h with h | h

@@ -437,7 +437,7 @@ theorem conj_blockHom_prodHom (p : monoAut r K × TauCeti.QuadraticMap.orthogona
       prodHom A (MulAut.conj (p.1 : (Fin r ⊕ Fin r → K) ≃ₗ[K] _) x) := by
   rw [MulAut.conj_apply, MulAut.conj_apply, ← map_inv (blockHom r qA)]
   refine LinearEquiv.ext fun v => ?_
-  simp only [LinearEquiv.mul_apply, blockHom_apply, prodHom_apply, LinearEquiv.prodCongr_apply,
+  simp only [mul_apply_eq_comp, blockHom_apply, prodHom_apply, LinearEquiv.prodCongr_apply,
     LinearEquiv.refl_apply, Prod.fst_inv, Prod.snd_inv, Subgroup.coe_inv]
   rw [LinearEquiv.apply_inv_apply']
 

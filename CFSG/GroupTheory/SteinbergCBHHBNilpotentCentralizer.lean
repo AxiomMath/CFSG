@@ -247,7 +247,7 @@ theorem shiftOp_pow_apply (r j : ℕ) (c : Fin r → K) (i : Fin r) :
   induction j generalizing i with
   | zero => simp
   | succ j ih =>
-    rw [pow_succ', Module.End.mul_apply, shiftOp_apply]
+    rw [pow_succ', mul_apply_eq_comp, shiftOp_apply]
     by_cases h0 : (i : ℕ) = 0
     · rw [dite_eq_left h0, dite_eq_right (by omega)]
     · rw [dite_eq_right h0, ih]
@@ -345,7 +345,7 @@ theorem finrank_le_finrank_homN_shiftOp_left {r : ℕ} (hr : 0 < r) (N' : Module
     obtain ⟨r', rfl⟩ : ∃ r', r = r' + 1 := ⟨r - 1, by omega⟩
     rw [Fin.sum_univ_succ, map_sum, Fin.sum_univ_castSucc]
     have hlast : N' (c (Fin.last r') • (N' ^ ((Fin.last r' : Fin (r' + 1)) : ℕ)) w) = 0 := by
-      rw [map_smul, ← Module.End.mul_apply, ← pow_succ', Fin.val_last, hN, LinearMap.zero_apply,
+      rw [map_smul, ← mul_apply_eq_comp, ← pow_succ', Fin.val_last, hN, LinearMap.zero_apply,
         smul_zero]
     have h0 : shiftOp (r' + 1) c 0 = 0 := by
       rw [shiftOp_apply, dite_eq_left (by simp)]
@@ -354,7 +354,7 @@ theorem finrank_le_finrank_homN_shiftOp_left {r : ℕ} (hr : 0 < r) (N' : Module
     have hk : shiftOp (r' + 1) c k.succ = c k.castSucc := by
       rw [shiftOp_apply, dite_eq_right (by simp)]
       congr 1
-    rw [hk, map_smul, ← Module.End.mul_apply, ← pow_succ', Fin.val_succ, Fin.val_castSucc]
+    rw [hk, map_smul, ← mul_apply_eq_comp, ← pow_succ', Fin.val_succ, Fin.val_castSucc]
   let B : W' →ₗ[K] homN (shiftOp r) N' :=
     { toFun := fun w => ⟨{ toFun := fun c => ∑ i, c i • (N' ^ (i : ℕ)) w
                            map_add' := fun c d => by simp [add_smul, Finset.sum_add_distrib]
@@ -387,9 +387,9 @@ theorem finrank_le_finrank_homN_shiftOp_right {r : ℕ} (hr : 0 < r) (N' : Modul
         simp only [LinearMap.comp_apply, LinearMap.pi_apply]
         rw [shiftOp_apply]
         by_cases hi : (i : ℕ) = 0
-        · rw [dite_eq_left hi, hi, ← Module.End.mul_apply, ← pow_succ, show r - 1 - 0 + 1 = r by
+        · rw [dite_eq_left hi, hi, ← mul_apply_eq_comp, ← pow_succ, show r - 1 - 0 + 1 = r by
             omega, hN, LinearMap.zero_apply, map_zero]
-        · rw [dite_eq_right hi, LinearMap.pi_apply, LinearMap.comp_apply, ← Module.End.mul_apply,
+        · rw [dite_eq_right hi, LinearMap.pi_apply, LinearMap.comp_apply, ← mul_apply_eq_comp,
             ← pow_succ, show r - 1 - (i : ℕ) + 1 = r - 1 - ((i : ℕ) - 1) by omega]⟩
       map_add' := fun g h => by
         apply Subtype.ext
@@ -439,9 +439,9 @@ theorem exists_equiv_shift_prod (N : Module.End K W) {r : ℕ} (hr : 0 < r) (hN 
     simp only [α, LinearMap.comp_apply, LinearMap.pi_apply]
     rw [shiftOp_apply]
     by_cases hi : (i : ℕ) = 0
-    · rw [dite_eq_left hi, hi, ← Module.End.mul_apply, ← pow_succ, show r - 1 - 0 + 1 = r by
+    · rw [dite_eq_left hi, hi, ← mul_apply_eq_comp, ← pow_succ, show r - 1 - 0 + 1 = r by
         omega, hN, LinearMap.zero_apply, map_zero]
-    · rw [dite_eq_right hi, LinearMap.pi_apply, LinearMap.comp_apply, ← Module.End.mul_apply,
+    · rw [dite_eq_right hi, LinearMap.pi_apply, LinearMap.comp_apply, ← mul_apply_eq_comp,
         ← pow_succ, show r - 1 - (i : ℕ) + 1 = r - 1 - ((i : ℕ) - 1) by omega]
   have hβ : β ∘ₗ shiftOp r = N ∘ₗ β := by
     refine LinearMap.ext fun c => ?_
@@ -449,7 +449,7 @@ theorem exists_equiv_shift_prod (N : Module.End K W) {r : ℕ} (hr : 0 < r) (hN 
     obtain ⟨r', rfl⟩ : ∃ r', r = r' + 1 := ⟨r - 1, by omega⟩
     rw [Fin.sum_univ_succ, map_sum, Fin.sum_univ_castSucc]
     have hlast : N (c (Fin.last r') • (N ^ ((Fin.last r' : Fin (r' + 1)) : ℕ)) w) = 0 := by
-      rw [map_smul, ← Module.End.mul_apply, ← pow_succ', Fin.val_last, hN, LinearMap.zero_apply,
+      rw [map_smul, ← mul_apply_eq_comp, ← pow_succ', Fin.val_last, hN, LinearMap.zero_apply,
         smul_zero]
     have h0 : shiftOp (r' + 1) c 0 = 0 := by
       rw [shiftOp_apply, dite_eq_left (by simp)]
@@ -458,7 +458,7 @@ theorem exists_equiv_shift_prod (N : Module.End K W) {r : ℕ} (hr : 0 < r) (hN 
     have hk : shiftOp (r' + 1) c k.succ = c k.castSucc := by
       rw [shiftOp_apply, dite_eq_right (by simp)]
       congr 1
-    rw [hk, map_smul, ← Module.End.mul_apply, ← pow_succ', Fin.val_succ, Fin.val_castSucc]
+    rw [hk, map_smul, ← mul_apply_eq_comp, ← pow_succ', Fin.val_succ, Fin.val_castSucc]
   have hγ : Function.Injective (α ∘ₗ β) := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
     intro c hc
@@ -480,13 +480,13 @@ theorem exists_equiv_shift_prod (N : Module.End K W) {r : ℕ} (hr : 0 < r) (hN 
     simp only [α, β, LinearMap.comp_apply, LinearMap.pi_apply, LinearMap.coe_mk, AddHom.coe_mk,
       map_sum, map_smul, smul_eq_mul, Pi.zero_apply] at h1
     rw [Finset.sum_eq_single i₀] at h1
-    · rw [← Module.End.mul_apply, ← pow_add, show r - 1 - (i₀ : ℕ) + (i₀ : ℕ) = r - 1 by omega,
+    · rw [← mul_apply_eq_comp, ← pow_add, show r - 1 - (i₀ : ℕ) + (i₀ : ℕ) = r - 1 by omega,
         hf, mul_one] at h1
       exact hi₀ h1
     · intro i _ hi
       rcases lt_or_gt_of_ne (fun h => hi (Fin.ext h)) with hlt | hgt
       · rw [hmin i hlt, zero_mul]
-      · rw [← Module.End.mul_apply, ← pow_add, show r - 1 - (i₀ : ℕ) + (i : ℕ) = r +
+      · rw [← mul_apply_eq_comp, ← pow_add, show r - 1 - (i₀ : ℕ) + (i : ℕ) = r +
           ((i : ℕ) - (i₀ : ℕ) - 1) by omega, pow_add, hN, zero_mul, LinearMap.zero_apply,
           map_zero, mul_zero]
     · intro h

@@ -73,7 +73,7 @@ theorem commute_of_fixesFlag {G : Subgroup (U ≃ₗ[K] U)} (hG : QTwoLin.Transv
     simpa using h.symm
   have hfix : ∀ w ∈ W, c w = w := by
     intro w hw
-    rw [hc, LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [hc, mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp,
       htin w hw, hsinv w hw, htf.2.2 w hw, hsf.2.2 w hw]
   have hquot : ∀ v, c v - v ∈ W := by
     intro v
@@ -109,7 +109,7 @@ theorem pow_eq_one_of_fixesFlag {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {V : Typ
     have h3 : N (N (N v)) = 0 := by
       have h := hk.2.2 (N (N v)) h2
       simpa [N, sub_eq_zero] using h
-    simpa [pow_succ, pow_two, Module.End.mul_apply] using h3
+    simpa [pow_succ, pow_two, mul_apply_eq_comp] using h3
   have hp3 : 3 ≤ p := by
     have h2 : 2 ≤ p := (Fact.out : p.Prime).two_le
     omega

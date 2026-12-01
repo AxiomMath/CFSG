@@ -213,7 +213,7 @@ theorem lyons_unitary_four_normalizer_odd_quotient [IsSimpleGroup G]
       exact hRZ hn
   have hd : (R.subgroupOf N).index = 3 ∨ (R.subgroupOf N).index = 15 := by
     have hle : (R.subgroupOf N).index ≤ 15 := Nat.le_of_dvd (by norm_num) hdvd15
-    interval_cases h : (R.subgroupOf N).index <;> simp_all
+    interval_cases h : (R.subgroupOf N).index <;> omega
   refine ⟨inferInstance, hcycN, hd, fun z hzZ hz1 => ?_⟩
   set C := Subgroup.centralizer ({z} : Set G) with hC
   have hSC : Sg ≤ C := fun s hs =>

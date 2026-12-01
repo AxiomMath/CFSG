@@ -458,7 +458,7 @@ theorem card_le_of_unitary_involutions (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n)
     by_contra hlt
     push Not at hlt
     have hq1 : 1 < 2 ^ n := Nat.one_lt_two_pow (by omega)
-    have hdeg := FiniteField.X_pow_card_sub_X_natDegree_eq K hq1
+    have hdeg := Polynomial.natDegree_X_pow_sub_X (R := K) (n := 2 ^ n) hq1
     have h0 := Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero'
       (Polynomial.X ^ 2 ^ n - Polynomial.X : Polynomial K) (Finset.univ.filter (fun x : K =>
         bar n x = x)) (fun x hx => by

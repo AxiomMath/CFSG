@@ -116,7 +116,7 @@ theorem pu1_centralizer_le_of_normal {W M : Subgroup G}
   have ha2 : orderOf (h⁻¹ * x * h) = 2 := by rw [orderOf_conj_eq]; exact hx2
   have hxx : x * x = 1 := mul_self_eq_one_of_orderOf_eq_two hx2
   have hcent : h⁻¹ * (x * z) * h ∈ centralizer ({h⁻¹ * x * h} : Set G) := by
-    rw [mem_centralizer_singleton_iff]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq]
     have e1 : h⁻¹ * (x * z) * h * (h⁻¹ * x * h) = h⁻¹ * (x * (z * x)) * h := by group
     have e2 : h⁻¹ * x * h * (h⁻¹ * (x * z) * h) = h⁻¹ * (x * (x * z)) * h := by group
     rw [e1, e2, ← hxz]

@@ -68,7 +68,7 @@ theorem exists_sylow_fixes (hp : p.Prime) (hp2 : p ≠ 2) (hF : Nat.card F = p ^
       apply hv
       have h0' : ρ g v = 0 := h0
       have h3 := congrArg (ρ g⁻¹) h0'
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one] at h3
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one] at h3
       simpa using h3
     have horb : Nat.card (MulAction.orbit (SL2 F) v) ≤ Nat.card F ^ 2 - 1 := by
       have hinj : Function.Injective
@@ -131,7 +131,7 @@ theorem card_fixSub_conj (ρ : Representation (ZMod p) (SL2 F) V) {P Q : Subgrou
     have h2 : ρ (g * y * g⁻¹) v = v := hv _ h1
     calc ρ y (ρ g⁻¹ v) = ρ (y * g⁻¹) v := by rw [map_mul]; rfl
       _ = ρ g⁻¹ (ρ (g * y * g⁻¹) v) := by
-        rw [← Module.End.mul_apply, ← map_mul]
+        rw [← mul_apply_eq_comp, ← map_mul]
         congr 2
         group
       _ = ρ g⁻¹ v := by rw [h2]
@@ -141,12 +141,12 @@ theorem card_fixSub_conj (ρ : Representation (ZMod p) (SL2 F) V) {P Q : Subgrou
       left_inv := fun v => by
         apply Subtype.ext
         show ρ g⁻¹ (ρ g v.1) = v.1
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
         rfl
       right_inv := fun v => by
         apply Subtype.ext
         show ρ g (ρ g⁻¹ v.1) = v.1
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
         rfl } |>.symm
 
 end FixSub

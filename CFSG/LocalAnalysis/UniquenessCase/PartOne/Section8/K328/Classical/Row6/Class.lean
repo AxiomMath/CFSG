@@ -177,7 +177,7 @@ private theorem k328r6c_three_dvd_finrank_eigenspace {F : Type} [Field F] [Finty
     rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply]
     have h1 : Z (Xm x v) = Xm x (Z v) := by
       have h := congrArg (fun f : Module.End F (Fin 4 → F) => f v) (hcommZ x)
-      simpa [Module.End.mul_apply] using h.symm
+      simpa [mul_apply_eq_comp] using h.symm
     rw [h1, hW v hv, map_smul]
     simp
   let XlFun : X → Module.End F W := fun x => (Xm x).restrict (hpres x)
@@ -191,7 +191,7 @@ private theorem k328r6c_three_dvd_finrank_eigenspace {F : Type} [Field F] [Finty
     apply LinearMap.ext
     intro v
     apply Subtype.ext
-    simp only [XlFun, Module.End.mul_apply, LinearMap.restrict_apply, hXm_mul x y]
+    simp only [XlFun, mul_apply_eq_comp, LinearMap.restrict_apply, hXm_mul x y]
   let XlHom : X →* Module.End F W :=
     { toFun := XlFun, map_one' := hXl_one, map_mul' := hXl_mul }
   have hunit : ∀ x : X, IsUnit (XlHom x) := by
@@ -209,7 +209,7 @@ private theorem k328r6c_three_dvd_finrank_eigenspace {F : Type} [Field F] [Finty
         intro x y
         ext
         simp only [Units.val_mk0, Units.val_mul, map_mul XlHom x y, map_mul LinearMap.det] }
-  have hker : commutator X ≤ δ.ker := Abelianization.commutator_subset_ker δ
+  have hker : commutator X ≤ δ.ker := Group.Abelianization.commutator_le_ker δ
   have htop : commutator X = ⊤ := by
     have hmap : (commutator X).map X.subtype = X := by
       rw [Subgroup.map_subtype_commutator, hXperf]
@@ -227,7 +227,7 @@ private theorem k328r6c_three_dvd_finrank_eigenspace {F : Type} [Field F] [Finty
     apply LinearMap.ext
     intro v
     apply Subtype.ext
-    simp only [XlHom, XlFun, Xm, LinearMap.smul_apply, Module.End.one_apply]
+    simp only [XlHom, XlFun, Xm, LinearMap.smul_apply, one_apply_eq_self]
     exact hW v v.2
   have hdet : c ^ Module.finrank F W = 1 := by
     have h := congrArg (fun u : Fˣ => (u : F)) hzval
@@ -362,11 +362,11 @@ private theorem k328r6c_norm_one_fixed {F : Type} [Field F] [Fintype F] [Decidab
     rcases Submodule.mem_sup.mp hw with ⟨a, ha, b, hb, rfl⟩
     have ha' : (z : Matrix (Fin 4) (Fin 4) F) *ᵥ a = (1 : F) • a := by
       have hmem : a ∈ LinearMap.ker (Z - 1) := ha
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hmem
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hmem
       simpa [hZdef, Matrix.toLin'_apply] using hmem
     have hb' : (z : Matrix (Fin 4) (Fin 4) F) *ᵥ b = c • b := by
       have hmem : b ∈ LinearMap.ker (Z - c • 1) := hb
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply,
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
         sub_eq_zero] at hmem
       simpa [hZdef, Matrix.toLin'_apply] using hmem
     have hva : herm σ v a = 0 := by
@@ -375,7 +375,7 @@ private theorem k328r6c_norm_one_fixed {F : Type} [Field F] [Fintype F] [Decidab
       rw [herm_smul_right, h0, mul_zero]
     have hv' : (z : Matrix (Fin 4) (Fin 4) F) *ᵥ v = (1 : F) • v := by
       have hmem : v ∈ LinearMap.ker (Z - 1) := hv1
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hmem
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hmem
       simpa [hZdef, Matrix.toLin'_apply] using hmem
     have hvb : herm σ v b = 0 :=
       k328r6c_herm_eq_zero_of_eigen (by rw [map_one, one_mul]; exact hc1) hzSU hv' hb'
@@ -384,7 +384,7 @@ private theorem k328r6c_norm_one_fixed {F : Type} [Field F] [Fintype F] [Decidab
   refine ⟨a • v, ha, ?_⟩
   have hZv : (z : Matrix (Fin 4) (Fin 4) F) *ᵥ v = v := by
     have hmem : v ∈ LinearMap.ker (Z - 1) := hv1
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hmem
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hmem
     simpa [hZdef, Matrix.toLin'_apply] using hmem
   rw [Matrix.mulVec_smul, hZv]
 
@@ -455,7 +455,7 @@ private theorem k328r6c_conj_diag {F : Type} [Field F] [Fintype F] [DecidableEq 
       simpa only [G, Matrix.toLin'_apply] using h
     have hu' : (z : Matrix (Fin 4) (Fin 4) F) *ᵥ u = c • u := by
       have hmem : u ∈ LinearMap.ker (Z - c • 1) := hu
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply,
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
         sub_eq_zero] at hmem
       simpa [hZdef, Matrix.toLin'_apply] using hmem
     have hv' : (z : Matrix (Fin 4) (Fin 4) F) *ᵥ v = (1 : F) • v := by rw [hvfix, one_smul]
@@ -485,21 +485,21 @@ private theorem k328r6c_conj_diag {F : Type} [Field F] [Fintype F] [DecidableEq 
       simp]
   have hZ'e3 :
       Matrix.toLin' (((g * z * g⁻¹ : GL (Fin 4) F)) : Matrix (Fin 4) (Fin 4) F) e3 = e3 := by
-    rw [hZmul, Module.End.mul_apply, Module.End.mul_apply]
+    rw [hZmul, mul_apply_eq_comp, mul_apply_eq_comp]
     have hGinv_e3 : Ginv e3 = v := by
-      rw [← hGv, ← Module.End.mul_apply, hGinvmul, Module.End.one_apply]
+      rw [← hGv, ← mul_apply_eq_comp, hGinvmul, one_apply_eq_self]
     rw [hGinv_e3, hZv, hGv]
   have hZ'ei (i : Fin 4) (hi : i ≠ 3) :
       Matrix.toLin' (((g * z * g⁻¹ : GL (Fin 4) F)) : Matrix (Fin 4) (Fin 4) F)
         (Pi.single i 1) = c • Pi.single i 1 := by
-    rw [hZmul, Module.End.mul_apply, Module.End.mul_apply]
+    rw [hZmul, mul_apply_eq_comp, mul_apply_eq_comp]
     have hei : Pi.single i 1 ∈ Vc.map G := by rw [hGVc_eq]; exact hei_ker i hi
     rcases hei with ⟨w, hw, hwG⟩
     rw [← hwG]
-    rw [show Ginv (G w) = (Ginv * G) w from rfl, hGinvmul, Module.End.one_apply]
+    rw [show Ginv (G w) = (Ginv * G) w from rfl, hGinvmul, one_apply_eq_self]
     have hZw : Z w = c • w := by
       have hmem : w ∈ LinearMap.ker (Z - c • 1) := hw
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply,
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
         sub_eq_zero] at hmem
       exact hmem
     rw [hZw, map_smul, hwG]

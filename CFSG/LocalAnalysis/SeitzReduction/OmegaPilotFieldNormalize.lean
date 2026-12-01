@@ -235,7 +235,7 @@ theorem le_centralizer_of_map_commute {π : E →* M} (hker : π.ker ≤ center 
                 = y * a * (y : E)⁻¹ * a⁻¹ * (x * a * (x : E)⁻¹ * a⁻¹) := by group
               _ = _ := h2.symm }
   have : Group.IsPerfect B := Subgroup.isPerfect_iff.mpr hB
-  have hk : commutator B ≤ δ.ker := Abelianization.commutator_subset_ker δ
+  have hk : commutator B ≤ δ.ker := Group.Abelianization.commutator_le_ker δ
   rw [Group.IsPerfect.commutator_eq_top] at hk
   have hb' : δ ⟨b, hb⟩ = 1 := hk (mem_top _)
   have hb'' : ⁅b, a⁆ = 1 := congrArg Subtype.val hb'

@@ -69,7 +69,7 @@ private theorem sylow_card_eq_one_of_five_fixed_four
   have hle := Nat.card_le_card_of_injective f hf
   rw [hglobal] at hle
   let a : Function.End F := (rho g).toFun
-  have ha : a ^ 5 = 1 := by
+  have ha : a^[5] = id := by
     funext x
     change ((rho g) ^ 5) x = x
     rw [← map_pow,hg5,map_one]

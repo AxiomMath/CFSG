@@ -84,7 +84,7 @@ theorem exists_scalar_filtration_of_family {ι : Type*} (p : ι → WithConv (H 
             c • v ∈ F i from h (Module.finrank k V) V rfl
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro V _ _ _ _ hn
     by_cases hV : Subsingleton V
     · let := hV

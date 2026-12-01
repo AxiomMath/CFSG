@@ -137,7 +137,7 @@ theorem stmtSp48NCentData_of (hSoc : StmtChevTwoSocle) (hKC : KFactSp48NonsolvCe
     have hgC : (g : G) ∈ Subgroup.centralizer ({dd} : Set G) := by
       rw [Subgroup.mem_centralizer_singleton_iff] at hg ⊢
       have := congrArg Subtype.val hg
-      simpa using this
+      exact this
     have hgM : (g : G) ∈ M := hle ⟨hgC, g.2⟩
     exact ⟨g, Subgroup.mem_subgroupOf.mpr ⟨g.2, hgM⟩, rfl⟩
   · intro dd hdd hd1 hd2
@@ -171,7 +171,7 @@ theorem stmtSp48NCentData_of (hSoc : StmtChevTwoSocle) (hKC : KFactSp48NonsolvCe
     have hgC : (g : G) ∈ Subgroup.centralizer ({dd} : Set G) := by
       rw [Subgroup.mem_centralizer_singleton_iff] at hg ⊢
       have := congrArg Subtype.val hg
-      simpa using this
+      exact this
     have hgL : g ∈ L.comap π := by
       rw [Subgroup.mem_comap, hgl]
       exact l.2

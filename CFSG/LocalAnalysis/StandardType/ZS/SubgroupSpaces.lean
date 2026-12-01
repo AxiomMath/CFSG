@@ -38,13 +38,13 @@ theorem commutatorSpace_map_conj {B : Subgroup (U ≃ₗ[K] U)} (g : U ≃ₗ[K]
     obtain ⟨h, hh, hfh⟩ := (Subgroup.mem_map (f := (MulAut.conj g).toMonoidHom)).mp hh'
     refine ⟨h (g⁻¹ v) - g⁻¹ v, ⟨h, hh, ⟨g⁻¹ v, rfl⟩⟩, ?_⟩
     rw [← hfh]
-    simp [LinearEquiv.mul_apply]
+    simp
   · rintro ⟨x, hxS, hxg⟩
     obtain ⟨h, hh, hv⟩ := hxS
     obtain ⟨v, rfl⟩ := hv
     rw [← hxg]
     refine ⟨(MulAut.conj g).toMonoidHom h, Subgroup.mem_map_of_mem _ hh, ⟨g v, ?_⟩⟩
-    simp [LinearEquiv.mul_apply]
+    simp
 
 theorem centralizerSpace_map_conj {B : Subgroup (U ≃ₗ[K] U)} (g : U ≃ₗ[K] U) :
     centralizerSpace (B.map (MulAut.conj g).toMonoidHom) =
@@ -58,13 +58,13 @@ theorem centralizerSpace_map_conj {B : Subgroup (U ≃ₗ[K] U)} (g : U ≃ₗ[K
     have h' : (MulAut.conj g).toMonoidHom h ∈ B.map (MulAut.conj g).toMonoidHom :=
       Subgroup.mem_map_of_mem _ hh
     have hv' := hv ((MulAut.conj g).toMonoidHom h) h'
-    have : g (h u) = g u := by simpa [LinearEquiv.mul_apply] using hv'
+    have : g (h u) = g u := by simpa using hv'
     exact g.injective this
   · rintro ⟨u, hu, rfl⟩
     intro h' hh'
     obtain ⟨h, hh, rfl⟩ := (Subgroup.mem_map (f := (MulAut.conj g).toMonoidHom)).mp hh'
     have hu' : h u = u := (mem_centralizerSpace).mp hu h hh
-    simp [LinearEquiv.mul_apply, hu']
+    simp [hu']
 
 theorem irredOnSection_map_conj {B : Subgroup (U ≃ₗ[K] U)} {W₁ W₂ : Submodule K U}
     (g : U ≃ₗ[K] U) (h : IrredOnSection B W₁ W₂) :
@@ -88,7 +88,7 @@ theorem irredOnSection_map_conj {B : Subgroup (U ≃ₗ[K] U)} {W₁ W₂ : Subm
     intro b hb x hx
     change g (b x) ∈ X
     have hconj : g (b x) = (MulAut.conj g).toMonoidHom b (g x) := by
-      simp [LinearEquiv.mul_apply]
+      simp
     rw [hconj]
     exact hXinv _ (Subgroup.mem_map_of_mem _ hb) _ (Submodule.mem_comap.mp hx)
   rcases h X' hX'₁ hX'₂ hX'inv with hbot | htop

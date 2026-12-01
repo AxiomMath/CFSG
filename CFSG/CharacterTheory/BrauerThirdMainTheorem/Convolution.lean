@@ -154,7 +154,7 @@ theorem centralChar_convolution {G : Type*} [Group G] [Finite G]
   have : Nontrivial space := representation.asModuleEquiv.symm.toEquiv.nontrivial
   obtain ⟨vector, hvector⟩ := exists_ne (0 : space)
   have hvalues := congrArg (fun operator : Module.End ℂ space => operator vector) hoperators
-  simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.id_apply,
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.id_apply,
     smul_smul] at hvalues
   exact (smul_left_inj hvector).mp hvalues
 

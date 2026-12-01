@@ -43,14 +43,14 @@ private theorem even_finrank_of_fpf {F V : Type*} [Field F] [Finite F] [AddCommG
     Even (finrank F S) := by
   have hz3 : ∀ v, z (z (z v)) = v := fun v => by
     have h := LinearEquiv.congr_fun hz v
-    simpa [pow_succ, LinearEquiv.mul_apply] using h
+    simpa [pow_succ, mul_apply_eq_comp] using h
   have hmap : S.map (z : V →ₗ[F] V) = S := by
     refine le_antisymm ?_ fun v hv => ⟨z (z v), hS _ (hS _ hv), hz3 v⟩
     rintro _ ⟨v, hv, rfl⟩
     exact hS v hv
   let zS : S ≃ₗ[F] S := z.ofSubmodules S S hmap
   have hzS : zS ^ 3 = 1 := LinearEquiv.ext fun s => Subtype.ext (by
-    simpa [pow_succ, LinearEquiv.mul_apply, zS] using hz3 s)
+    simpa [pow_succ, mul_apply_eq_comp, zS] using hz3 s)
   let A := Subgroup.zpowers zS
   have hA : ∀ a : A, a ^ 3 = 1 := fun a => by
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 a.2
@@ -93,7 +93,7 @@ private theorem eq_one_of_chain {F V : Type*} [Field F] [AddCommGroup V] [Module
   have hneg : ∀ x : V, -x = x := fun x => by rw [neg_eq_iff_add_eq_zero, h2]
   have hg3 : ∀ v, g (g (g v)) = v := fun v => by
     have h := LinearEquiv.congr_fun hg v
-    simpa [pow_succ, LinearEquiv.mul_apply] using h
+    simpa [pow_succ, mul_apply_eq_comp] using h
   have hfix2 : ∀ a, g (g a) = a → g a = a := fun a ha => by
     have := hg3 a
     rw [ha] at this
@@ -114,7 +114,7 @@ private theorem add_add_eq_zero_of_fpf {F V : Type*} [Field F] [AddCommGroup V] 
     z (z v) + z v + v = 0 := by
   have hz3 : z (z (z v)) = v := by
     have h := LinearEquiv.congr_fun hz v
-    simpa [pow_succ, LinearEquiv.mul_apply] using h
+    simpa [pow_succ, mul_apply_eq_comp] using h
   apply hfix
   rw [map_add, map_add, hz3]
   abel
@@ -303,7 +303,7 @@ theorem eq_bot_of_commute_simple_finrank_ten {F V : Type*} [Field F] [Finite F] 
   have hconj : ∀ p ∈ P, z⁻¹ * p * z ∈ P := fun p hp =>
     (Subgroup.mem_normalizer_iff.1 hPz _).2 (by simpa [mul_assoc] using hp)
   have hpz : ∀ p : V ≃ₗ[F] V, ∀ v, p (z v) = z ((z⁻¹ * p * z) v) := fun p v => by
-    simp [LinearEquiv.mul_apply]
+    simp [mul_apply_eq_comp]
   have hpα : ∀ p ∈ P, ∀ y v, p (α y v) = α y (p v) := fun p hp y v =>
     LinearEquiv.congr_fun (hPα p hp y) v
   have hzαv : ∀ y v, z (α y v) = α y (z v) := fun y v => LinearEquiv.congr_fun (hzα y) v
@@ -395,7 +395,7 @@ theorem eq_bot_of_commute_simple_finrank_ten {F V : Type*} [Field F] [Finite F] 
           rintro _ ⟨⟨y', u⟩, rfl⟩
           change α y (α y' u - u) ∈ B
           have : α y (α y' u - u) = (α (y * y') u - u) - (α y u - u) := by
-            rw [map_sub, map_mul, LinearEquiv.mul_apply]
+            rw [map_sub, map_mul, mul_apply_eq_comp]
             abel
           rw [this]
           exact B.sub_mem (hgen _ _) (hgen _ _))

@@ -26,7 +26,7 @@ theorem red2_eq_id6 {M : Array (Array ℕ)} (h : (toMat4 M).map red4 = 1) : red2
   have h1 : ∀ i j : Fin 6, ((red2 M).getD i 0).testBit j = decide ((i : ℕ) = j) := by
     intro i j
     have := congrFun (congrFun (toMat_red2 M ▸ h) i) j
-    rw [toMat_apply, one_apply] at this
+    rw [toMat_apply, Matrix.one_apply] at this
     by_cases hij : i = j
     · rw [ite_eq_left_iff.2 (fun h' => absurd hij h')] at this
       rw [decide_eq_true (congrArg Fin.val hij)]

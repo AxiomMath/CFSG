@@ -129,16 +129,16 @@ theorem commutator_eq_top_of_odd_center {K : Type*} [Group K] [Finite K] {T : Su
     (hT : IsElemAbelian 2 T) (hK : Subgroup.normalClosure (T : Set K) = ⊤)
     (hZ : Odd (Nat.card (Subgroup.center K))) (hKc : Subgroup.center K ⊔ commutator K = ⊤) :
     commutator K = ⊤ := by
-  have hsq : ∀ k : K, (Abelianization.of k) ^ 2 = 1 := by
+  have hsq : ∀ k : K, (Group.Abelianization.of k) ^ 2 = 1 := by
     intro k
     have hk : k ∈ Subgroup.normalClosure (T : Set K) := by rw [hK]; trivial
-    refine Subgroup.closure_induction (p := fun k _ => (Abelianization.of k) ^ 2 = 1)
+    refine Subgroup.closure_induction (p := fun k _ => (Group.Abelianization.of k) ^ 2 = 1)
       ?_ ?_ ?_ ?_ hk
     · intro x hx
       obtain ⟨a, ha, hconj⟩ := Group.mem_conjugatesOfSet_iff.1 hx
       obtain ⟨c, rfl⟩ := isConj_iff.1 hconj
-      have : Abelianization.of (c * a * c⁻¹) = Abelianization.of a := by
-        rw [map_mul, map_mul, map_inv, mul_comm (Abelianization.of c), mul_assoc, mul_inv_cancel,
+      have : Group.Abelianization.of (c * a * c⁻¹) = Group.Abelianization.of a := by
+        rw [map_mul, map_mul, map_inv, mul_comm (Group.Abelianization.of c), mul_assoc, mul_inv_cancel,
           mul_one]
       rw [this, ← map_pow, hT.2 a ha, map_one]
     · simp
@@ -148,18 +148,18 @@ theorem commutator_eq_top_of_odd_center {K : Type*} [Group K] [Finite K] {T : Su
       rw [map_inv, inv_pow, hx, inv_one]
   rw [eq_top_iff]
   intro k _
-  rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+  rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
   have hk : k ∈ Subgroup.center K ⊔ commutator K := by rw [hKc]; trivial
   obtain ⟨z, hz, c, hc, rfl⟩ := Subgroup.mem_sup_of_normal_left.1 hk
-  have hc1 : Abelianization.of c = 1 := by
-    rw [← MonoidHom.mem_ker, Abelianization.ker_of]; exact hc
+  have hc1 : Group.Abelianization.of c = 1 := by
+    rw [← MonoidHom.mem_ker, Group.Abelianization.ker_of]; exact hc
   rw [map_mul, hc1, mul_one]
-  have h1 : orderOf (Abelianization.of z) ∣ 2 := orderOf_dvd_of_pow_eq_one (hsq z)
-  have h2 : orderOf (Abelianization.of z) ∣ Nat.card (Subgroup.center K) := by
+  have h1 : orderOf (Group.Abelianization.of z) ∣ 2 := orderOf_dvd_of_pow_eq_one (hsq z)
+  have h2 : orderOf (Group.Abelianization.of z) ∣ Nat.card (Subgroup.center K) := by
     have h3 : orderOf z ∣ Nat.card (Subgroup.center K) := by
       have := orderOf_dvd_natCard (⟨z, hz⟩ : Subgroup.center K)
       rwa [Subgroup.orderOf_mk] at this
-    exact (orderOf_map_dvd Abelianization.of z).trans h3
+    exact (orderOf_map_dvd Group.Abelianization.of z).trans h3
   exact orderOf_eq_one_iff.1 (Nat.eq_one_of_dvd_coprimes (Nat.coprime_two_left.2 hZ) h1 h2)
 
 end CFSG.CGT.Timmesfeld75

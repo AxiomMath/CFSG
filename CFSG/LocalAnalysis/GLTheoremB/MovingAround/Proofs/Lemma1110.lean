@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Leaves
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma43One
 public import CFSG.GroupTheory.ElemAbelianClosure
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -96,7 +97,7 @@ theorem l1110_card_innerAut {K : Type} [Group K] [Finite K] (hc : Subgroup.cente
     exact (Subgroup.mem_bot.1 hcen)
   exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
 
-theorem l1110_a0_innerImage [Fact (Nat.Prime 5)] {K A0 : Subgroup G} (hF : Fi22Facts)
+theorem l1110_a0_innerImage {K A0 : Subgroup G} (hF : Fi22Facts)
     (hK : IsFiTwentyTwo (barOf 5 K)) (hA0 : IsElemAbelian 5 A0) (hrk : CFSG.Open.pRank 5 A0 = 2)
     (hN : A0 ≤ Subgroup.normalizer (K : Set G))
     (hfaith : ∀ x ∈ A0, x ∈ centBar 5 ⊤ K → x = 1)

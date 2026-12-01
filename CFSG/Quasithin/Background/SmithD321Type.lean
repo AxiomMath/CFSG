@@ -38,10 +38,11 @@ theorem eq_of_two_pow_mul_eq_of_not_dvd {a b x y : ℕ} (hx : ¬ 2 ∣ x) (hy : 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hx0 : x ≠ 0 := fun h0 => hx (h0 ▸ dvd_zero 2)
   have hy0 : y ≠ 0 := fun h0 => hy (h0 ▸ dvd_zero 2)
-  have h1 := congrArg (padicValNat 2) h
-  rwa [padicValNat.mul (pow_ne_zero _ two_ne_zero) hx0,
-    padicValNat.mul (pow_ne_zero _ two_ne_zero) hy0, padicValNat.prime_pow,
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hx, padicValNat.eq_zero_of_not_dvd hy,
+  have h1 := congrArg (fun n => multiplicity 2 n) h
+  rwa [Nat.multiplicity_mul (p := 2) (pow_ne_zero _ two_ne_zero) hx0,
+    Nat.multiplicity_mul (p := 2) (pow_ne_zero _ two_ne_zero) hy0,
+    Nat.multiplicity_prime_pow (p := 2), Nat.multiplicity_prime_pow (p := 2),
+    multiplicity_eq_zero_of_not_dvd hx, multiplicity_eq_zero_of_not_dvd hy,
     add_zero, add_zero] at h1
 
 theorem isPSL_three_two_of_mulEquiv {X : Type} [Group X] {K : Type} [Field K] [Finite K]

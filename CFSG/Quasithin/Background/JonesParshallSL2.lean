@@ -117,7 +117,7 @@ theorem f0_mem : f0 ∈ Z1A (mu2 (F := F)) := by
     change (G * H) 0 0 * (G * H) 0 1 = G 0 0 * G 0 1 + (G 0 0 ^ 2 * sqrtF (H 0 0 * H 0 1) ^ 2 +
       G 0 1 ^ 2 * sqrtF (H 1 0 * H 1 1) ^ 2)
     rw [sqrtF_sq, sqrtF_sq]
-    simp only [mul_apply, Fin.sum_univ_two]
+    simp only [Matrix.mul_apply, Fin.sum_univ_two]
     linear_combination (G 0 0 * G 0 1) * hdet + (G 0 0 * G 0 1 * H 0 1 * H 1 0) * h2
   · change sqrtF (((g * h : SL2 F) : Matrix (Fin 2) (Fin 2) F) 1 0 *
       ((g * h : SL2 F) : Matrix (Fin 2) (Fin 2) F) 1 1) = sqrtF (G 1 0 * G 1 1) + (G *ᵥ f0 h) 1
@@ -127,7 +127,7 @@ theorem f0_mem : f0 ∈ Z1A (mu2 (F := F)) := by
     change (G * H) 1 0 * (G * H) 1 1 = G 1 0 * G 1 1 + (G 1 0 ^ 2 * sqrtF (H 0 0 * H 0 1) ^ 2 +
       G 1 1 ^ 2 * sqrtF (H 1 0 * H 1 1) ^ 2)
     rw [sqrtF_sq, sqrtF_sq]
-    simp only [mul_apply, Fin.sum_univ_two]
+    simp only [Matrix.mul_apply, Fin.sum_univ_two]
     linear_combination (G 1 0 * G 1 1) * hdet + (G 1 0 * G 1 1 * H 0 1 * H 1 0) * h2
 
 theorem smul_f0_mem (B : F) : B • f0 ∈ Z1A (mu2 (F := F)) := by

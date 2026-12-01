@@ -21,7 +21,8 @@ theorem relIndex_ne_zero_of_finite [Finite G] (H K : Subgroup G) : H.relIndex K 
 theorem mRel_inf_add [Finite G] (H K L : Subgroup G) (hHK : H ≤ K) :
     mRel H (K ⊓ L) + mRel K L = mRel H L := by
   unfold mRel
-  rw [← padicValNat.mul (relIndex_ne_zero_of_finite H (K ⊓ L)) (relIndex_ne_zero_of_finite K L),
+  simp only [Nat.padicValNat_def]
+  rw [← Nat.multiplicity_mul (relIndex_ne_zero_of_finite H (K ⊓ L)) (relIndex_ne_zero_of_finite K L),
     Subgroup.relIndex_inf_mul_relIndex, inf_eq_left.mpr hHK]
 
 theorem relIndex_eq_two_pow [Finite G] {H K : Subgroup G} (hK : IsPGroup 2 K) :
@@ -32,7 +33,7 @@ theorem relIndex_eq_two_pow [Finite G] {H K : Subgroup G} (hK : IsPGroup 2 K) :
     rw [← hn]
     exact Subgroup.relIndex_dvd_card H K
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
-  rw [mRel, hj, padicValNat.prime_pow]
+  rw [mRel, hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem mRel_eq_zero_iff [Finite G] {H K : Subgroup G} (hK : IsPGroup 2 K) :
     mRel H K = 0 ↔ K ≤ H := by
@@ -480,7 +481,8 @@ theorem isQuadratic_of_isMinOff (hV : ∀ v : V, v ^ 2 = 1) {S A : Subgroup (Mul
     by_cases hB : B = ⊥
     · subst hB
       rw [rk_bot, B1.fixV_bot]
-      have : rkIdx (⊤ : Subgroup V) = 0 := by simp [rkIdx]
+      have : rkIdx (⊤ : Subgroup V) = 0 := by
+        rw [rkIdx, Subgroup.index_top, Nat.padicValNat_def, multiplicity_one_right]
       omega
     · have hB2 : IsA2 S B := hA2.mono hBA hB
       have h1 := hratio B hB2

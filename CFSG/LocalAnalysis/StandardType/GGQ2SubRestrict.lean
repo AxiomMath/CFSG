@@ -56,8 +56,8 @@ theorem ggQ2Sub_pm_of_stab (hK : GGReflClassOmegaInput) [Module.Finite (ZMod 3) 
       have hmem : (b⁻¹ * r * b) u ∈ U := hRU (b⁻¹ * r * b) hconj u hu
       refine Submodule.mem_map.mpr ⟨(b⁻¹ * r * b) u, hmem, ?_⟩
       simp only [LinearEquiv.coe_toLinearMap]
-      rw [← LinearEquiv.mul_apply, show b * (b⁻¹ * r * b) = r * b by group,
-        LinearEquiv.mul_apply]
+      rw [← mul_apply_eq_comp, show b * (b⁻¹ * r * b) = r * b by group,
+        mul_apply_eq_comp]
     have hW's : ∀ i, ∀ w ∈ W', α i w • c i ∈ W' := by
       intro i w hw
       have h1 : s i w ∈ W' := hW'stab (s i) (hsR i) w hw
@@ -486,7 +486,7 @@ theorem ggQ2Sub_pm_of_stab (hK : GGReflClassOmegaInput) [Module.Finite (ZMod 3) 
           lam • (g : V ≃ₗ[ZMod 3] V) x := by
         rw [← hlam, map_smul]
       have h2 : (g : V ≃ₗ[ZMod 3] V) (((g : V ≃ₗ[ZMod 3] V)⁻¹ * a) x) = a x := by
-        rw [LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp]
         exact (g : V ≃ₗ[ZMod 3] V).apply_symm_apply (a x)
       rw [← h2, h1]
     refine ⟨(g : V ≃ₗ[ZMod 3] V), hgR, lam, ?_, hmain⟩
@@ -512,7 +512,7 @@ theorem ggQ2Sub_pm_of_stab (hK : GGReflClassOmegaInput) [Module.Finite (ZMod 3) 
           lam • (g : V ≃ₗ[ZMod 3] V) x := by
         rw [← hlam, map_smul]
       have h2 : (g : V ≃ₗ[ZMod 3] V) (((g : V ≃ₗ[ZMod 3] V)⁻¹ * a) x) = a x := by
-        rw [LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp]
         exact (g : V ≃ₗ[ZMod 3] V).apply_symm_apply (a x)
       rw [← h2, h1]
     refine ⟨(g : V ≃ₗ[ZMod 3] V), hgR, lam, ?_, hmain⟩

@@ -26,13 +26,12 @@ theorem centralizer_map_mulEquiv {G G' : Type*} [Group G] [Group G'] (e : G ≃*
   · rintro ⟨w, hw, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hw
     rw [Subgroup.mem_centralizer_singleton_iff]
-    simp only [MulEquiv.coe_toMonoidHom, ← map_mul, hw]
+    exact hw.map e
   · intro hy
     refine ⟨e.symm y, ?_, by simp⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hy
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    apply e.injective
-    simp only [map_mul, MulEquiv.apply_symm_apply, hy]
+    simpa using hy.map e.symm
 
 theorem card_centralizer_conj {G : Type*} [Group G] (c x : G) :
     Nat.card (Subgroup.centralizer ({c * x * c⁻¹} : Set G)) =

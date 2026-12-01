@@ -66,7 +66,7 @@ theorem add_eq_zero_iff_eq_zmod2 {x y : C → ZMod 2} : x + y = 0 ↔ x = y := b
 theorem card_symmDiff_add [DecidableEq C] (A B : Finset C) :
     (A ∆ B).card + 2 * (A ∩ B).card = A.card + B.card := by
   have h₁ : (A ∆ B).card = (A \ B).card + (B \ A).card := by
-    rw [symmDiff_def, Finset.sup_eq_union]
+    rw [symmDiff_def]
     exact Finset.card_union_of_disjoint disjoint_sdiff_sdiff
   have h₂ := Finset.card_sdiff_add_card_inter A B
   have h₃ := Finset.card_sdiff_add_card_inter B A
@@ -188,11 +188,11 @@ theorem mkQ_eq_iff_block (hmin : ∀ x ∈ K, x ≠ 0 → 6 ≤ hammingNorm x) {
     refine ⟨hdisj, x + y, h, ?_, ?_⟩
     · rw [hammingNorm_eq_card_supp, supp_add]
       omega
-    · rw [supp_add, hdisj.symmDiff_eq_sup, Finset.sup_eq_union]
+    · rw [supp_add, hdisj.symmDiff_eq_sup]
   · rintro ⟨hdisj, z, hz, -, hzB⟩
     have : x + y = z := by
       apply supp_injective
-      rw [supp_add, hdisj.symmDiff_eq_sup, Finset.sup_eq_union, hzB]
+      rw [supp_add, hdisj.symmDiff_eq_sup, hzB]
     rw [this]
     exact hz
 

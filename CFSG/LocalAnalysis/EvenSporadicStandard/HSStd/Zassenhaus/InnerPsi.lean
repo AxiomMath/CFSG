@@ -513,7 +513,7 @@ theorem card_centralizer_Z [Finite G] (c : InnerD8Config L t) (hρ : c.rho.range
   have key : ∀ k : ↥c.L₁, (k : G) ∈ centralizer ({c.x} : Set G) ↔
       c.eL₁ k ∈ centralizer ({xb} : Set (alternatingGroup (Fin 6))) := by
     intro k
-    rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, hxb, ← map_mul, ← map_mul,
+    rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq, hxb, ← map_mul, ← map_mul,
       c.eL₁.injective.eq_iff]
     constructor
     · intro h

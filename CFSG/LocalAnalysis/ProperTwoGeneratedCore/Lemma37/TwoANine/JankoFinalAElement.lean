@@ -13,7 +13,7 @@ variable {G : Type} [Group G]
 theorem mem_normalizer_centralizer_of_inv {g u : G} (hg : g * u * g⁻¹ = u⁻¹) :
     g ∈ normalizer (centralizer ({u} : Set G) : Set G) := by
   refine mem_normalizer_iff.mpr fun x => ?_
-  simp only [mem_centralizer_singleton_iff, ← commute_iff_eq]
+  simp only [mem_centralizer_singleton_iff]
   rw [← Commute.inv_right_iff (a := g * x * g⁻¹), ← hg]
   exact ⟨fun hc => by simpa using hc.map (MulAut.conj g),
     fun hc => by simpa [mul_assoc] using hc.map (MulAut.conj g⁻¹)⟩

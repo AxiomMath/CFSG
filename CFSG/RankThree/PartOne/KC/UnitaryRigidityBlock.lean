@@ -136,7 +136,7 @@ theorem torusUnitary_mem_idSpecialBlock (x : gramSU h (idGram K n))
   refine mem_specialBlock_of_degree_one H hμ ha (toLinU_mem T) ?_ ?_ ?_
   · show (_ : Module.End K (Fin n → K)) * _ = _ * _
     refine LinearMap.ext fun v => ?_
-    rw [Module.End.mul_apply, Module.End.mul_apply, hgapply, hgapply, torusMat_mulVec,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hgapply, hgapply, torusMat_mulVec,
       torusMat_mulVec, map_add, map_add, map_smul, map_smul, hx₁, hx₂,
       idForm_apply_of_eigen h hxiso hμ hx₁, idForm_apply_of_eigen h hxiso hμ hx₂]
     module

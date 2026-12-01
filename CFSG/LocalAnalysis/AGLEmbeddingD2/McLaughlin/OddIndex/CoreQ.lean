@@ -10,11 +10,11 @@ public section
 namespace CFSG.AGLEmbeddingD2.McLaughlin.OddIndex
 
 theorem derivedSeries_eq_top_of_perfect {X : Type} [Group X] (h : Group.IsPerfect X) (n : ℕ) :
-    derivedSeries X n = ⊤ := by
+    Subgroup.derivedSeries X n = ⊤ := by
   induction n with
-  | zero => exact derivedSeries_zero X
+  | zero => exact Subgroup.derivedSeries_zero X
   | succ n ih =>
-    rw [derivedSeries_succ, ih]
+    rw [Subgroup.derivedSeries_succ, ih]
     exact h.commutator_eq_top
 
 theorem map_eq_one_of_solvable {Y : Type} [Group Y] (P : Subgroup Y) [P.Normal]
@@ -32,12 +32,12 @@ theorem map_eq_one_of_solvable {Y : Type} [Group Y] (P : Subgroup Y) [P.Normal]
     rw [QuotientGroup.eq]
     simpa using P.inv_mem hp
   obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := Q)
-  have hmap : (derivedSeries T n).map π = ⊤ := by
-    rw [map_derivedSeries_eq hπ, derivedSeries_eq_top_of_perfect hperf]
-  have hmem : π t ∈ (derivedSeries T n).map π := by rw [hmap]; trivial
+  have hmap : (Subgroup.derivedSeries T n).map π = ⊤ := by
+    rw [Subgroup.map_derivedSeries_eq hπ, derivedSeries_eq_top_of_perfect hperf]
+  have hmem : π t ∈ (Subgroup.derivedSeries T n).map π := by rw [hmap]; trivial
   obtain ⟨u, hu, hut⟩ := hmem
   have hψu : ψ u = 1 := by
-    have : ψ u ∈ derivedSeries Q n := map_derivedSeries_le_derivedSeries ψ n ⟨u, hu, rfl⟩
+    have : ψ u ∈ Subgroup.derivedSeries Q n := Subgroup.map_derivedSeries_le_derivedSeries ψ n ⟨u, hu, rfl⟩
     rwa [hn, Subgroup.mem_bot] at this
   have hw : ((u⁻¹ * t : T) : Y) ∈ P := by
     have : π (u⁻¹ * t) = 1 := by rw [map_mul, map_inv, hut, inv_mul_cancel]

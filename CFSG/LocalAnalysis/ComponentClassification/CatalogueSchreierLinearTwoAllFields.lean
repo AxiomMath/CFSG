@@ -102,7 +102,7 @@ theorem semilinearToOuter_ker (K : Type u) [Field K] [Finite K] :
       (semilinearToOuter_surjective K))
 
 theorem outer_secondDerived_eq_bot (K : Type u) [Field K] [Finite K] :
-    derivedSeries (Outer (Matrix.ProjectiveSpecialLinearGroup (Fin 2) K)) 2 = ⊥ :=
+    Subgroup.derivedSeries (Outer (Matrix.ProjectiveSpecialLinearGroup (Fin 2) K)) 2 = ⊥ :=
   secondDerived_eq_bot_of_surjective (outerEquivSemilinearQuotient K).toMonoidHom
     (outerEquivSemilinearQuotient K).surjective (semilinearQuotient_secondDerived_eq_bot K)
 
@@ -112,7 +112,7 @@ theorem outer_solvable (K : Type u) [Field K] [Finite K] :
 
 theorem outer_secondDerived_eq_bot_of_equiv {G : Type v} [Group G]
     (K : Type u) [Field K] [Finite K] (e : G ≃* PSL2 K) :
-    derivedSeries (Outer G) 2 = ⊥ :=
+    Subgroup.derivedSeries (Outer G) 2 = ⊥ :=
   secondDerived_eq_bot_of_surjective (equivalence e).symm.toMonoidHom
     (equivalence e).symm.surjective (outer_secondDerived_eq_bot K)
 

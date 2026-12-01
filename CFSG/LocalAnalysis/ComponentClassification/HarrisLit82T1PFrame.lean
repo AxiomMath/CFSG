@@ -56,7 +56,7 @@ theorem exists_smul_incl_of_commute (h2 : (2 : K) ≠ 0) {g : V ≃ₗ[K] V}
       fr.transport g (X * B) = fr.transport g X * B := by
     intro X B
     have hcomm := LinearEquiv.congr_fun (hR (Frame.sigmaSL B)) (fr.incl X)
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, CFSG.LieType.HighestRoot.swap_La_incl,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, CFSG.LieType.HighestRoot.swap_La_incl,
       ← Frame.incl_transport h2 hg, ← Frame.incl_transport h2 hg,
       CFSG.LieType.HighestRoot.swap_La_incl, Frame.coe_sigmaSL, sigmaLin_sigmaLin] at hcomm
     have h := congrArg fr.coords hcomm
@@ -68,7 +68,7 @@ theorem exists_smul_incl_of_commute (h2 : (2 : K) ≠ 0) {g : V ≃ₗ[K] V}
       (A : Matrix (Fin 2) (Fin 2) K) * fr.transport g 1 := by
     intro A
     have hcomm := LinearEquiv.congr_fun (hL A) (fr.incl 1)
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, Frame.La_apply_incl,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, Frame.La_apply_incl,
       ← Frame.incl_transport h2 hg, ← Frame.incl_transport h2 hg, Frame.La_apply_incl,
       Matrix.mul_one] at hcomm
     have h := congrArg fr.coords hcomm
@@ -172,9 +172,9 @@ theorem eq_smul_or_eq_smul_La_of_commute (h2 : (2 : K) ≠ 0) {σ : K ≃+* K}
   obtain ⟨Fl, hFl⟩ : ∃ Fl : (Fin 3 ⊕ Fin 3 ⊕ Unit → K) ≃ₗ[K] (Fin 3 ⊕ Fin 3 ⊕ Unit → K),
       ∀ v, Fl v = F v := ⟨F.toLinearEquiv fun c v => by rw [hF, hσ], fun v => rfl⟩
   have hL' : ∀ A : SL(2, K), Fl * (frame01 K).La A = (frame01 K).La A * Fl := fun A =>
-    LinearEquiv.ext fun v => by simp only [LinearEquiv.mul_apply, hFl]; exact hL A v
+    LinearEquiv.ext fun v => by simp only [mul_apply_eq_comp, hFl]; exact hL A v
   have hR' : ∀ A : SL(2, K), Fl * (frame01 K).swap.La A = (frame01 K).swap.La A * Fl := fun A =>
-    LinearEquiv.ext fun v => by simp only [LinearEquiv.mul_apply, hFl]; exact hR A v
+    LinearEquiv.ext fun v => by simp only [mul_apply_eq_comp, hFl]; exact hR A v
   obtain ⟨a, ha⟩ := exists_smul_incl_of_commute (frame01 K) h2 hL' hR'
   obtain ⟨l, hl⟩ := exists_smul_perp_of_commute h2 (Fl : _ →ₗ[K] _) fun s c v => by
     simp only [LinearEquiv.coe_coe, hFl]

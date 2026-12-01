@@ -67,14 +67,14 @@ theorem minimal_module_facts [Finite S] (hK : (2 : K) ≠ 0) [FiniteDimensional 
       exact pow_orderOf_eq_one z
     have hρzz : ∀ v : V, ρ z (ρ z v) = v := by
       intro v
-      rw [← Module.End.mul_apply, ← map_mul, hzz, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, hzz, map_one]
       rfl
     set Vm : Submodule K V := Module.End.eigenspace (ρ z) (-1) with hVm
     have hVminv : ∀ s : S, ∀ v ∈ Vm, ρ s v ∈ Vm := by
       intro s v hv
       rw [hVm, Module.End.mem_eigenspace_iff] at hv ⊢
       have h1 : ρ z (ρ s v) = ρ s (ρ z v) := by
-        rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, hzcomm s]
+        rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, hzcomm s]
       rw [h1, hv, map_smul]
     have hVmne : Vm ≠ ⊥ := by
       intro hbot

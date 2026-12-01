@@ -95,7 +95,7 @@ theorem solvableOrComponent_gramSU {n p f : ℕ} {K : Type} [Field K] (h : Unita
     rw [hrange]
     intro x hx
     rw [CatalogueBUnitaryB.mem_unitarySpecial]
-    have h1 := Abelianization.commutator_subset_ker
+    have h1 := Group.Abelianization.commutator_le_ker
       ((Units.map (LinearMap.det : ((Fin n → K) →ₗ[K] (Fin n → K)) →* K)).comp
         (sesqUnitaryGroup B).subtype) hx
     rw [MonoidHom.mem_ker] at h1

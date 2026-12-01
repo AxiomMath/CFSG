@@ -596,7 +596,7 @@ theorem natCard_golay_pair (a b : Fin 24) (hab : a ≠ b) :
 theorem rk_eq_of_natCard {W : Type*} [Group W] (k : ℕ) (h : Nat.card W = 2 ^ k) :
     CFSG.Quasithin.rk W = k := by
   unfold CFSG.Quasithin.rk
-  rw [h, padicValNat.prime_pow]
+  rw [h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem rk_golayC : CFSG.Quasithin.rk ↥golayC = 12 :=
   rk_eq_of_natCard 12 (by rw [natCard_golayC]; norm_num)

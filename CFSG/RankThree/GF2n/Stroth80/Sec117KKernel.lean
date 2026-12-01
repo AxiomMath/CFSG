@@ -113,8 +113,8 @@ theorem Ctx.conj_mem_a2PlaneKernel (hc : Ctx M Q Z B) {a : G} (haH : a ∈ H0 M 
     fun u hu => ?_
   have hu' := xbarAct_mem_range hc hφker hT hginv hu
   have h1 := hc.xbarAct_eq_self_of_mem_a2PlaneKernel hφπ hφker haH hh hu'
-  rw [← xbarAct_apply hc φ hφker, map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-    h1, ← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+  rw [← xbarAct_apply hc φ hφker, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+    h1, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
   rfl
 
 omit [(Q.subgroupOf M).Normal] in
@@ -276,8 +276,9 @@ theorem Ctx.isA2PlaneKernel_mk (hc : Ctx M Q Z B) {a' : ℕ} (ha' : Nat.card Z =
       ((hc.a2PlaneKernel a).map (QuotientGroup.mk' (Subgroup.center ↥(Xbar M Q Z B)))) where
   le_centralizer := by
     rintro _ ⟨c, hcK, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul,
-      ← QuotientGroup.mk_mul, (hc.commute_of_mem_a2PlaneKernel (hc.LB_le_M ha) ht hcK).symm]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+    exact congrArg (QuotientGroup.mk' (Subgroup.center ↥(Xbar M Q Z B)))
+      (hc.commute_of_mem_a2PlaneKernel (hc.LB_le_M ha) ht hcK).symm
   conj_mem c hct := by
     rintro _ ⟨h, hh, rfl⟩
     obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective c

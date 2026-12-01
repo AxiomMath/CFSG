@@ -432,12 +432,12 @@ theorem realExtend_ofLattice (f : Module.End ℤ (Fin τ.rank → ℤ)) (v : Fin
 theorem realExtend_mul (f g : Module.End ℤ (Fin τ.rank → ℤ)) :
     realExtend (f * g) = realExtend f * realExtend g :=
   (basis τ).ext fun k => by
-    rw [basis_apply, Module.End.mul_apply, realExtend_ofLattice, realExtend_ofLattice,
-      realExtend_ofLattice, Module.End.mul_apply]
+    rw [basis_apply, mul_apply_eq_comp, realExtend_ofLattice, realExtend_ofLattice,
+      realExtend_ofLattice, mul_apply_eq_comp]
 
 theorem realExtend_one : realExtend (1 : Module.End ℤ (Fin τ.rank → ℤ)) = 1 :=
   (basis τ).ext fun k => by
-    rw [basis_apply, realExtend_ofLattice, Module.End.one_apply, Module.End.one_apply]
+    rw [basis_apply, realExtend_ofLattice, one_apply_eq_self, one_apply_eq_self]
 
 variable (τ) in
 @[expose] def weylLinear : WeylGroup τ →* Module.End ℝ (RootSpace τ) where
@@ -472,10 +472,10 @@ variable (τ) in
     (inner_weylLinear w)
   map_one' := LinearIsometryEquiv.ext fun x => by
     change weylLinear τ 1 x = x
-    rw [map_one, Module.End.one_apply]
+    rw [map_one, one_apply_eq_self]
   map_mul' w w' := LinearIsometryEquiv.ext fun x => by
     change weylLinear τ (w * w') x = weylLinear τ w (weylLinear τ w' x)
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
 
 theorem weylAct_apply (w : WeylGroup τ) (x : RootSpace τ) : weylAct τ w x = weylLinear τ w x :=
   rfl

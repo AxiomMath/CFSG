@@ -94,13 +94,17 @@ theorem Local27.padicValNat_centralizer_le {N : Type} [Group N] [Finite N] {X : 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hv : padicValNat 2 (Nat.card ↥D) = padicValNat 2 (Nat.card φ.ker) +
       padicValNat 2 (Nat.card φ.range) := by
+    simp only [Nat.padicValNat_def]
     rw [← hmul]
-    exact padicValNat.mul hpos1.ne' hpos2.ne'
+    exact Nat.multiplicity_mul hpos1.ne' hpos2.ne'
   have hk : padicValNat 2 (Nat.card φ.ker) = 1 := by rw [hker]; exact c.cent_two
   have hr : padicValNat 2 (Nat.card φ.range) ≤ 3 := by
     by_contra hlt
     push Not at hlt
-    have h16 : 2 ^ 4 ∣ Nat.card φ.range := (padicValNat_dvd_iff_le hpos2.ne').2 hlt
+    have hlt' : 4 ≤ multiplicity 2 (Nat.card φ.range) := by
+      rw [Nat.padicValNat_def] at hlt
+      omega
+    have h16 : 2 ^ 4 ∣ Nat.card φ.range := (multiplicity_dvd_iff_le hpos2.ne').2 hlt'
     have := h16.trans hrange
     revert this
     norm_num
@@ -232,7 +236,9 @@ theorem false_of_census_index_two {N : Type} [Group N] [Finite N] {X : Subgroup 
   rw [← heq] at h32
   have hpos : 0 < Nat.card ↥(centralizer ({t} : Set N)) := Nat.card_pos
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hv := (padicValNat_dvd_iff_le hpos.ne').1 h32
+  have hv : 5 ≤ padicValNat 2 (Nat.card ↥(centralizer ({t} : Set N))) := by
+    rw [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le hpos.ne').1 h32
   have := c.padicValNat_centralizer_le
   omega
 
@@ -349,15 +355,17 @@ theorem false_of_census_J2 {N : Type} [Group N] [Finite N] {X : Subgroup N} {t :
       rw [card_centralizer_eq_range ρ hρ t, hrP]
     rcases hcens₂ (ρ t) htP ht'2 ht'1 (heq ▸ h5N) with h32' | ⟨u, huP, hu2, hu1, hut, huc⟩
     · rw [← heq] at h32'
-      have := (padicValNat_dvd_iff_le hpos.ne').1 h32'
+      have h5 : 5 ≤ padicValNat 2 (Nat.card ↥(centralizer ({t} : Set N))) := by
+        rw [Nat.padicValNat_def]
+        exact (multiplicity_dvd_iff_le hpos.ne').1 h32'
       omega
     · obtain ⟨n₀, hn₀⟩ : u ∈ ρ.range := hrP ▸ huP
       have hcomm : ∀ d ∈ centralizer ({t} : Set N), d * n₀ = n₀ * d := by
         intro d hd
         have hd' : ρ d ∈ centralizer ({ρ t} : Set G) ⊓ P := by
-          refine Subgroup.mem_inf.2 ⟨?_, hrP ▸ ⟨d, rfl⟩⟩
-          rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-            Subgroup.mem_centralizer_singleton_iff.1 hd]
+          refine Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2 ?_,
+            hrP ▸ ⟨d, rfl⟩⟩
+          exact (Subgroup.mem_centralizer_singleton_iff.1 hd).map ρ
         have h := Subgroup.mem_centralizer_singleton_iff.1 (huc hd')
         apply hρ
         rw [map_mul, map_mul, hn₀]
@@ -381,14 +389,19 @@ theorem false_of_census_J2 {N : Type} [Group N] [Finite N] {X : Subgroup N} {t :
         (Subtype.ext (hcomm t htt))
       have hBpos : 0 < Nat.card ↥(centralizer ({t} : Set N) ⊓ centralizer (X : Set N)) :=
         Nat.card_pos
-      have := (padicValNat_dvd_iff_le hBpos.ne' (p := 2) (n := 2)).1 (by simpa using h4)
+      have hB5 : 2 ≤ padicValNat 2
+          (Nat.card ↥(centralizer ({t} : Set N) ⊓ centralizer (X : Set N))) := by
+        rw [Nat.padicValNat_def]
+        exact (multiplicity_dvd_iff_le hBpos.ne').1 (by simpa using h4)
       have h1 := c.cent_two
       omega
   · have heq : Nat.card ↥(centralizer ({t} : Set N)) =
         Nat.card ↥(centralizer ({ρ t} : Set G) ⊓ R) := by
       rw [card_centralizer_eq_range ρ hρ t, hrR]
     rw [← heq] at h32
-    have := (padicValNat_dvd_iff_le hpos.ne').1 h32
+    have h5 : 5 ≤ padicValNat 2 (Nat.card ↥(centralizer ({t} : Set N))) := by
+      rw [Nat.padicValNat_def]
+      exact (multiplicity_dvd_iff_le hpos.ne').1 h32
     omega
 
 end CFSG.OddStandard.Seitz77

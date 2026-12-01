@@ -84,7 +84,7 @@ theorem get_pack {a b c : ℕ} (ha : a < 2 ^ 729) (hb : b < 2 ^ 729) (k : ℕ) :
     simp only [i0, i1, i2, e, Nat.testBit_or, Nat.testBit_shiftLeft, ha1, ha2, j1, j2, j3,
       d1, d2, d3, d4, d5, d6, hb1, hk, decide_true,
       Bool.true_and, Bool.false_and, Bool.or_false, Bool.false_or]
-    all_goals trivial
+    trivial
   · simp [hk]
 
 def Rep (S : ℕ) (f : ℕ → ℕ) : Prop :=

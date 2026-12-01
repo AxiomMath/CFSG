@@ -67,7 +67,7 @@ theorem fourGroup_secHom (hD : IsA2Class f Y D) {A B : Submodule (ZMod 2) V} (hA
     Subtype.ext (hD.2.2 a ha).2.2.1
   rw [haa, map_one]
 
-variable (hf : f.Nondegenerate) (halt : f.IsAlt) (hY : Y ≤ TauCeti.BilinForm.isometryGroup f)
+variable (hf : f.Nondegenerate) (halt : f.IsAlt) (hY : Y ≤ LinearMap.BilinForm.isometryGroup f)
 include hf halt hY
 
 theorem exists_minimal_factor (hD : IsA2Class f Y D) (hO2 : S12NoNormalTwo Y)

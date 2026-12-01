@@ -27,16 +27,16 @@ abbrev RadCond (Q : QuadraticForm K V) (Y : Submodule K V) (h : V ≃ₗ[K] V) :
   mul_mem' := by
     rintro a b ⟨haH, ha1, ha2, ha3⟩ ⟨hbH, hb1, hb2, hb3⟩
     refine ⟨mul_mem haH hbH, fun y hy => ?_, fun v hv => ?_, fun v => ?_⟩
-    · rw [LinearEquiv.mul_apply, hb1 y hy, ha1 y hy]
+    · rw [mul_apply_eq_comp, hb1 y hy, ha1 y hy]
     · have hbv : b v ∈ perp Q Y := by
         have h1 := (perp Q Y).add_mem (subset_perp hY (hb2 v hv)) hv
         rwa [sub_add_cancel] at h1
       have h1 := Y.add_mem (ha2 (b v) hbv) (hb2 v hv)
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       convert h1 using 1
       abel
     · have h1 := (perp Q Y).add_mem (ha3 (b v)) (hb3 v)
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       convert h1 using 1
       abel
   one_mem' := ⟨one_mem H, fun y _ => rfl, fun v _ => by
@@ -47,10 +47,10 @@ abbrev RadCond (Q : QuadraticForm K V) (Y : Submodule K V) (h : V ≃ₗ[K] V) :
   inv_mem' := by
     rintro a ⟨haH, ha1, ha2, ha3⟩
     have hinv : ∀ v, a (a⁻¹ v) = v := fun v => by
-      rw [← LinearEquiv.mul_apply a a⁻¹, mul_inv_cancel, leq_one_apply]
+      rw [← mul_apply_eq_comp a a⁻¹, mul_inv_cancel, leq_one_apply]
     refine ⟨inv_mem haH, fun y hy => ?_, fun v hv => ?_, fun v => ?_⟩
     · have h1 := congrArg (⇑(a⁻¹)) (ha1 y hy)
-      rw [← LinearEquiv.mul_apply a⁻¹ a, inv_mul_cancel, leq_one_apply] at h1
+      rw [← mul_apply_eq_comp a⁻¹ a, inv_mul_cancel, leq_one_apply] at h1
       exact h1.symm
     · have hu3 := ha3 (a⁻¹ v)
       rw [hinv] at hu3
@@ -85,7 +85,7 @@ theorem radSub_pow_four [CharP K 2] {h : V ≃ₗ[K] V} (hh : h ∈ radSub Q Y h
     rw [map_add, map_add, hhh, hhb, hhb, add_assoc, hc2 b, add_zero]
   show (h ^ 4) v = v
   rw [show h ^ 4 = h * h * (h * h) by rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, _root_.sq]]
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hhh]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp, hhh]
   exact hh4
 
 theorem isPGroup_radSub [CharP K 2] : IsPGroup 2 (radSub Q Y hY H) := fun h =>
@@ -98,20 +98,20 @@ theorem conj_mem_radSub {g : V ≃ₗ[K] V} (hgQ : ∀ v, Q (g v) = Q v) (hgY : 
     (hh : h ∈ radSub Q Y hY H) : g * h * g⁻¹ ∈ radSub Q Y hY H := by
   obtain ⟨hH, h1, h2, h3⟩ := hh
   have hgg : ∀ v, g (g⁻¹ v) = v := fun v => by
-    rw [← LinearEquiv.mul_apply g g⁻¹, mul_inv_cancel, leq_one_apply]
+    rw [← mul_apply_eq_comp g g⁻¹, mul_inv_cancel, leq_one_apply]
   have hgiQ : ∀ v, Q (g⁻¹ v) = Q v := fun v => by rw [← hgQ (g⁻¹ v), hgg]
   have hgP : ∀ v ∈ perp Q Y, g v ∈ perp Q Y := fun v hv => map_mem_perp hgQ hgYi hv
   have hgiP : ∀ v ∈ perp Q Y, g⁻¹ v ∈ perp Q Y := fun v hv =>
     map_mem_perp hgiQ (fun w hw => by rw [inv_inv]; exact hgY w hw) hv
   refine ⟨hgH h hH, fun y hy => ?_, fun v hv => ?_, fun v => ?_⟩
-  · simp only [LinearEquiv.mul_apply]
+  · simp only [mul_apply_eq_comp]
     rw [h1 _ (hgYi y hy), hgg]
   · have e : (g * h * g⁻¹) v - v = g (h (g⁻¹ v) - g⁻¹ v) := by
-      simp only [LinearEquiv.mul_apply, map_sub, hgg]
+      simp only [mul_apply_eq_comp, map_sub, hgg]
     rw [e]
     exact hgY _ (h2 _ (hgiP v hv))
   · have e : (g * h * g⁻¹) v - v = g (h (g⁻¹ v) - g⁻¹ v) := by
-      simp only [LinearEquiv.mul_apply, map_sub, hgg]
+      simp only [mul_apply_eq_comp, map_sub, hgg]
     rw [e]
     exact hgP _ (h3 _)
 

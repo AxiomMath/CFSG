@@ -115,7 +115,7 @@ variable [P.Normal] [V.Normal] [A.Normal]
     (MulAut.conjNormal m : MulAut ↥P).toMonoidHom (fun v hv => by
       rw [Subgroup.mem_subgroupOf] at hv
       rw [Subgroup.mem_comap, Subgroup.mem_subgroupOf]
-      have h := Subgroup.Normal.conj_mem ‹V.Normal› _ hv m
+      have h : m * (v : Mg) * m⁻¹ ∈ V := Subgroup.Normal.conj_mem (v : Mg) hv m
       simpa [MulAut.conjNormal_apply] using h)
 
 theorem cE_mk (m : Mg) (x : ↥P) :

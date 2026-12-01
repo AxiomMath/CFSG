@@ -63,7 +63,7 @@ theorem adTangent_mul (M : Subgroup (WithConv (A →ₐ[k] k))) {g h : WithConv 
     adTangent M (mul_mem hg hh) = adTangent M hg * adTangent M hh := by
   refine LinearMap.ext fun D => Subtype.ext (LinearMap.ext fun q => ?_)
   obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective q
-  simp only [Module.End.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [adTangent_apply, adTangent_apply, adTangent_apply, ← innerCo_comp_innerCo g h]
   rfl
 

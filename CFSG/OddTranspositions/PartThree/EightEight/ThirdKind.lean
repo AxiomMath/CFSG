@@ -60,7 +60,7 @@ theorem isTriangle_DstarH (hC : HypothesisC D) {u w v : G}
     exact ht.2.2.2.2.2.2 ((hcomm _ _).mp h)
 
 theorem orderOf_mul_eq_four_of_not_reach_DalphaStar (h86 : Lemma8_6) (hC : HypothesisC D)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {u w v : G} (hu : u ∈ DalphaStar D hC.alpha)
     (hw : w ∈ DalphaStar D hC.alpha) (hv : v ∈ DalphaStar D hC.alpha)
     (ht : IsTriangle D u w v) (hnot : ¬ Reach (DalphaStar D hC.alpha) u w) :
@@ -77,7 +77,7 @@ theorem orderOf_mul_eq_four_of_not_reach_DalphaStar (h86 : Lemma8_6) (hC : Hypot
 theorem exists_isThirdKind_of_reach (h2 : AschbacherTheoremTwo) (h86 : Lemma8_6)
     (hC : HypothesisC D) (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥)
     (h3 : ¬ ∀ d ∈ D, ∀ e ∈ D, orderOf (d * e) ∈ ({1, 2, 3} : Set ℕ)) (hO4 : ¬ O4PairData G D)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2) :
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2) :
     ∃ x w y : G, IsTriangle D x w y ∧ IsThirdKind x w y ∧ x ∈ DalphaStar D hC.alpha ∧
       w ∈ DalphaStar D hC.alpha ∧ y ∈ DalphaStar D hC.alpha ∧
       Reach (DalphaStar D hC.alpha) x w := by

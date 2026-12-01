@@ -116,7 +116,7 @@ theorem toM_mulL {p d : ℕ} {X Y : List (List ℕ)} (hX : wfM d X = true) (hY :
   ext i j
   have hlenY : Y.length = d := (wfM_iff.mp hY).1
   have hrow := getD_of_wfM hX i.val i.isLt
-  simp only [toM, of_apply, mul_apply]
+  simp only [toM, of_apply, Matrix.mul_apply]
   rw [mulL_getD hX i.isLt j.isLt, ZMod.natCast_mod, dotL_eq_sum d _ _ hrow (by simp [hlenY])]
   push_cast
   rw [← Fin.sum_univ_eq_sum_range
@@ -135,7 +135,7 @@ theorem wfM_mulL {p d : ℕ} {X Y : List (List ℕ)} (hX : wfM d X = true) :
 
 theorem toM_idL (p d : ℕ) : toM p d (idL d) = 1 := by
   ext i j
-  simp only [toM, idL, of_apply, one_apply]
+  simp only [toM, idL, of_apply, Matrix.one_apply]
   rw [getD_map_lt _ [] 0 (by simp), List.getD_eq_getElem (List.range d) 0 (by simp),
     List.getElem_range, getD_map_lt _ 0 0 (by simp), List.getD_eq_getElem (List.range d) 0
     (by simp), List.getElem_range]
@@ -230,7 +230,7 @@ theorem eq_smul_one_of_eigen (M P Q : Matrix (Fin d) (Fin d) K) (hQP : Q * P = 1
     ext i j
     have := congrFun (hlam j) i
     simp only [mulVec, dotProduct, Pi.smul_apply, smul_eq_mul] at this
-    rw [mul_apply, this, mul_diagonal, mul_comm]
+    rw [Matrix.mul_apply, this, mul_diagonal, mul_comm]
   set c := Q *ᵥ w with hcdef
   have hwc : P *ᵥ c = w := by rw [hcdef, mulVec_mulVec, hPQ, one_mulVec]
   have key : diagonal lam *ᵥ c = μ • c := by
@@ -260,7 +260,7 @@ theorem eq_one_of_fix_cols (M P Q : Matrix (Fin d) (Fin d) K) (hQP : Q * P = 1)
     ext i j
     have := congrFun (hcol j) i
     simp only [mulVec, dotProduct] at this
-    rw [mul_apply, this]
+    rw [Matrix.mul_apply, this]
   calc M = M * (P * Q) := by rw [hPQ, mul_one]
     _ = (M * P) * Q := by rw [mul_assoc]
     _ = 1 := by rw [hMP, hPQ]

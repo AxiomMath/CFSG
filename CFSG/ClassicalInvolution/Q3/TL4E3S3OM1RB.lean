@@ -119,7 +119,7 @@ theorem twin_map_of_simple (h : TwinBase3 Φ K K' k k') (f : W →* Q)
     calc f k' = f k * f k * f k' := by rw [h3, one_mul]
       _ = f k := by rw [mul_assoc, h1, mul_one]
   refine ⟨hfk, ⟨c, hc', ?_, by rw [← hc', AscQuot.map_conjSub]⟩, fun he => ?_⟩
-  · rw [Subgroup.mem_centralizer_singleton_iff]
+  · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have e : c * k = k' * c := by rw [← hk']; group
     rw [← map_mul, e, map_mul, hfk]
   · have h1 : conjSub c K = K := by

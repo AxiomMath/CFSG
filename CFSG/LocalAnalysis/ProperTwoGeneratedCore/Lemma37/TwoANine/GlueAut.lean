@@ -77,7 +77,7 @@ theorem mem_centralizer_of_conjPerm_eq_one (hJ : Group.IsPerfect J)
           _ = (a⁻¹ * (MulAut.conjNormal m) a) * b⁻¹ * (MulAut.conjNormal m) b := by rw [hb]
           _ = _ := by group) }
   have hker : δ.ker = ⊤ :=
-    top_unique (hJ.commutator_eq_top ▸ Abelianization.commutator_subset_ker δ)
+    top_unique (hJ.commutator_eq_top ▸ Group.Abelianization.commutator_le_ker δ)
   rw [Subgroup.mem_centralizer_iff]
   intro h hh
   have h1 : δ ⟨h, hh⟩ = 1 := by

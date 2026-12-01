@@ -103,28 +103,28 @@ theorem two_pow_le_of_dvd {u v N : ℕ} (hu0 : 0 < u) (hv0 : 0 < v) (hu : 2 ∣ 
     (huv : u + 2 = v ∨ v + 2 = u) (hdvd : 2 ^ N ∣ u ^ 2 * v) :
     2 ^ (N - 2) ≤ v ∨ 2 ^ (N / 2) ≤ u := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hval := (padicValNat_dvd_iff_le (p := 2) (by positivity : u ^ 2 * v ≠ 0)).mp hdvd
-  rw [padicValNat.mul (by positivity) hv0.ne', padicValNat.pow] at hval
+  have hval := (multiplicity_dvd_iff_le (p := 2) (by positivity : u ^ 2 * v ≠ 0)).mp hdvd
+  rw [Nat.multiplicity_mul (by positivity) hv0.ne', Nat.multiplicity_pow] at hval
   have h4 : ¬ 4 ∣ u ∨ ¬ 4 ∣ v := by
     by_contra h
     push Not at h
     obtain ⟨h1, h2⟩ := h
     rcases huv with h | h <;> omega
   rcases h4 with h4 | h4
-  · have hu1 : padicValNat 2 u ≤ 1 := by
+  · have hu1 : multiplicity 2 u ≤ 1 := by
       by_contra h
       apply h4
-      have h' := (padicValNat_dvd_iff_le (p := 2) (n := 2) hu0.ne').mpr (by omega)
+      have h' := (multiplicity_dvd_iff_le (p := 2) (n := 2) hu0.ne').mpr (by omega)
       simpa using h'
     left
-    exact Nat.le_of_dvd hv0 ((padicValNat_dvd_iff_le (p := 2) hv0.ne').mpr (by omega))
-  · have hv1 : padicValNat 2 v ≤ 1 := by
+    exact Nat.le_of_dvd hv0 ((multiplicity_dvd_iff_le (p := 2) hv0.ne').mpr (by omega))
+  · have hv1 : multiplicity 2 v ≤ 1 := by
       by_contra h
       apply h4
-      have h' := (padicValNat_dvd_iff_le (p := 2) (n := 2) hv0.ne').mpr (by omega)
+      have h' := (multiplicity_dvd_iff_le (p := 2) (n := 2) hv0.ne').mpr (by omega)
       simpa using h'
     right
-    exact Nat.le_of_dvd hu0 ((padicValNat_dvd_iff_le (p := 2) hu0.ne').mpr (by omega))
+    exact Nat.le_of_dvd hu0 ((multiplicity_dvd_iff_le (p := 2) hu0.ne').mpr (by omega))
 
 
 theorem sl3Order_factor' {Q : ℕ} (hQ : 1 ≤ Q) :

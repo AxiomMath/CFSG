@@ -126,7 +126,7 @@ theorem wordElt_rootVec {K : Type*} [Field K] [CharP K 2]
   induction l with
   | nil => simp [wordElt_nil, wordApply]
   | cons a l ih =>
-    rw [wordElt_cons, Units.val_mul, Module.End.mul_apply, ih, wordApply,
+    rw [wordElt_cons, Units.val_mul, mul_apply_eq_comp, ih, wordApply,
       nElt_rootVec a (isRoot_wordApply l hα)]
 
 theorem wordElt_pow_rootVec {K : Type*} [Field K] [CharP K 2]
@@ -136,7 +136,7 @@ theorem wordElt_pow_rootVec {K : Type*} [Field K] [CharP K 2]
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ', Units.val_mul, Module.End.mul_apply, ih,
+    rw [pow_succ', Units.val_mul, mul_apply_eq_comp, ih,
       wordElt_rootVec l (isRoot_iterate l n hα), Function.iterate_succ_apply']
 
 theorem natAbs_cast_charTwo {K : Type*} [Field K] [CharP K 2] (z : ℤ) :
@@ -201,7 +201,7 @@ theorem wordElt_hSpan {K : Type*} [Field K] [CharP K 2]
   induction l generalizing u with
   | nil => simp [wordElt_nil, Wm]
   | cons a l ih =>
-    rw [wordElt_cons, Units.val_mul, Module.End.mul_apply, ih, nElt_hSpan, Wm, map_mul,
+    rw [wordElt_cons, Units.val_mul, mul_apply_eq_comp, ih, nElt_hSpan, Wm, map_mul,
       Matrix.mulVec_mulVec]
 
 theorem wordElt_pow_hSpan {K : Type*} [Field K] [CharP K 2]
@@ -212,13 +212,13 @@ theorem wordElt_pow_hSpan {K : Type*} [Field K] [CharP K 2]
   induction n generalizing u with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ', Units.val_mul, Module.End.mul_apply, ih, wordElt_hSpan, pow_succ', map_mul,
+    rw [pow_succ', Units.val_mul, mul_apply_eq_comp, ih, wordElt_hSpan, pow_succ', map_mul,
       Matrix.mulVec_mulVec]
 
 theorem wordElt_pow_nine {K : Type*} [Field K] [CharP K 2] :
     (wordElt word9 : ModGL Tag.E6 K) ^ 9 = 1 := by
   refine Units.ext (Finsupp.basisSingleOne.ext fun b => ?_)
-  rw [Finsupp.coe_basisSingleOne, Units.val_one, Module.End.one_apply]
+  rw [Finsupp.coe_basisSingleOne, Units.val_one, one_apply_eq_self]
   beta_reduce
   rcases b with j | ⟨α, hα⟩
   · have h1 : (Finsupp.single (Sum.inl j) 1 : RootModule Tag.E6 K) = hSpan (Pi.single j 1) :=
@@ -237,7 +237,7 @@ theorem comm_apply {K : Type*} [Field K] {g h : ModGL Tag.E6 K} (hgh : g * h = h
     (g : Module.End K (RootModule Tag.E6 K)) ((h : Module.End K (RootModule Tag.E6 K)) v) =
       (h : Module.End K (RootModule Tag.E6 K)) ((g : Module.End K (RootModule Tag.E6 K)) v) := by
   have := congrArg (fun x : ModGL Tag.E6 K => (x : Module.End K (RootModule Tag.E6 K)) v) hgh
-  simpa only [Units.val_mul, Module.End.mul_apply] using this
+  simpa only [Units.val_mul, mul_apply_eq_comp] using this
 
 theorem gG_pow_nine {K : Type*} [Field K] [CharP K 2] :
     (gG : ↥(adjointGroup Tag.E6 K)) ^ 9 = 1 :=

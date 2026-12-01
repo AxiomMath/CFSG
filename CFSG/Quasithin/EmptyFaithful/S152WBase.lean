@@ -29,10 +29,9 @@ theorem card_centralizer_equiv {Γ M : Type*} [Group Γ] [Group M] (e : Γ ≃* 
   simp only [Subgroup.mem_centralizer_singleton_iff, MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv]
   constructor
   · intro h
-    rw [← map_mul, ← map_mul, h]
+    exact h.map e
   · intro h
-    apply e.injective
-    rw [map_mul, map_mul, h]
+    exact h.of_map e.injective
 
 theorem AtlasClauses.of_equiv {Γ M : Type} [Group Γ] [Group M] (e : Γ ≃* M) (h : AtlasClauses M) :
     AtlasClauses Γ := by
@@ -137,7 +136,7 @@ theorem card_inf_centralizer_conj {M : Type*} [Group M] {H : Subgroup M} {g : M}
 theorem card_fixed_conj {G : Type*} [Group G] (g : G) :
     Nat.card {x : G // MulAut.conj g x = x} = Nat.card (Subgroup.centralizer ({g} : Set G)) := by
   refine Nat.card_congr (Equiv.subtypeEquivRight fun x => ?_)
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   simp only [MulAut.conj_apply]
   rw [mul_inv_eq_iff_eq_mul, eq_comm]
 

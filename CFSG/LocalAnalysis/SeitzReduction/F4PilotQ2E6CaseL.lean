@@ -227,7 +227,7 @@ theorem exists_yRep_of_le_of_dvd {G : Type} [Group G] [Finite G] {L : Subgroup G
       simp only [mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
       constructor
       · rintro ⟨z, hz, rfl⟩
-        rw [← map_mul, ← map_mul, hz]
+        exact hz.map e
       · intro hy
         exact ⟨e.symm y, e.injective (by rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hy]),
           MulEquiv.apply_symm_apply e y⟩

@@ -88,7 +88,8 @@ theorem mem_invZ12 {g : G} {t y : S.O} :
 
 theorem mem_centZ12 {g : G} {t y : S.O} :
     y ∈ S.centZ12 g t ↔ y ∈ S.Z3Xbar12 g ∧ y * t = t * y := by
-  rw [centZ12, mem_inf, mem_centralizer_singleton_iff]
+  rw [centZ12, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+  exact Iff.rfl
 
 theorem invZ12_le {g : G} {t : S.O} : S.invZ12 g t ≤ S.Z3Xbar12 g := fun _ h => h.1
 
@@ -199,7 +200,7 @@ theorem eq_of_agree_centZ12 {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
   have hK := centZ12_inf_fixSub12_eq_bot haQ hne hn ht htA
   have hmem : c⁻¹ * c' ∈ S.centZ12 g t ⊓ S.fixSub12 (commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt)) := by
     refine ⟨(S.centZ12 g t).mul_mem ((S.centZ12 g t).inv_mem hc) hc', fun w hw => ?_⟩
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, ← h w hw, ← LinearEquiv.mul_apply,
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, ← h w hw, ← mul_apply_eq_comp,
       ← Subgroup.coe_mul, inv_mul_cancel]
     rfl
   rw [hK, mem_bot] at hmem

@@ -106,17 +106,28 @@ theorem cf82Prop29U4Corr : CF82Prop29U4Corr := by
     rw [sq]
     exact hbl
   set m := padicValNat 2 ((p ^ f) - 1) with hmdef
-  have hm1 : 2 ^ m ∣ (p ^ f) - 1 := pow_padicValNat_dvd
-  have hm2 : ¬ 2 ^ (m + 1) ∣ (p ^ f) - 1 := pow_succ_padicValNat_not_dvd (by omega)
-  have hm : 2 ≤ m := (padicValNat_dvd_iff_le (by omega)).mp (by norm_num; omega)
+  have hm1 : 2 ^ m ∣ (p ^ f) - 1 := by
+    rw [hmdef, Nat.padicValNat_def]
+    exact pow_multiplicity_dvd 2 ((p ^ f) - 1)
+  have hm2 : ¬ 2 ^ (m + 1) ∣ (p ^ f) - 1 := by
+    rw [hmdef, Nat.padicValNat_def]
+    exact pow_succ_multiplicity_not_dvd (p := 2) (n := (p ^ f) - 1) (by omega)
+  have hm : 2 ≤ m := by
+    rw [hmdef, Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le (p := 2) (a := (p ^ f) - 1) (by omega)).mp
+      (by norm_num; omega)
   have hv1 : padicValNat 2 ((p ^ f) + 1) = 1 := by
-    rw [← Nat.factorization_def _ Nat.prime_two]
+    rw [Nat.padicValNat_def, ← Nat.factorization_def _ Nat.prime_two]
     exact factorization_two_eq (by omega) (by norm_num; omega) (by norm_num; omega)
   have hv2 : padicValNat 2 ((p ^ f) ^ 2 - 1) = m + 1 := by
     have e2 : (p ^ f) ^ 2 - 1 = ((p ^ f) - 1) * ((p ^ f) + 1) := by
       zify [(by omega : 1 ≤ (p ^ f)), Nat.one_le_pow 2 (p ^ f) (by omega)]
       ring
-    rw [e2, padicValNat.mul (by omega) (by omega), hv1]
+    have hmm : multiplicity 2 ((p ^ f) ^ 2 - 1) = multiplicity 2 ((p ^ f) - 1) + 1 := by
+      rw [e2, Nat.multiplicity_mul (p := 2) (by omega) (by omega),
+        show multiplicity 2 ((p ^ f) + 1) = 1 from by
+          rw [← Nat.padicValNat_def]; exact hv1]
+    rw [Nat.padicValNat_def, hmm, hmdef, Nat.padicValNat_def]
   have hFcard : Nat.card ↥(generalizedFitting H) = Open.ordTwistedA 3 (p ^ f) :=
     GH74.card_of_lieModel_PSU (by norm_num) hp2 hU
   have hvF : padicValNat 2 (Nat.card ↥(generalizedFitting H)) = 2 * m + 3 := by
@@ -125,11 +136,13 @@ theorem cf82Prop29U4Corr : CF82Prop29U4Corr := by
   have hPc : Nat.card (StatedProj (StatedSU 4 (p ^ f) K)) =
       Nat.card ↥(generalizedFitting H) := (Nat.card_congr e.toEquiv).symm
   have hL1 : 2 ^ (2 * m + 3) ∣ Nat.card (StatedProj (StatedSU 4 (p ^ f) K)) := by
-    rw [hPc, ← hvF]
-    exact pow_padicValNat_dvd
+    rw [hPc, ← hvF, Nat.padicValNat_def]
+    exact pow_multiplicity_dvd 2 _
   have hL2 : ¬ 2 ^ (2 * m + 4) ∣ Nat.card (StatedProj (StatedSU 4 (p ^ f) K)) := by
-    rw [hPc, show 2 * m + 4 = padicValNat 2 (Nat.card ↥(generalizedFitting H)) + 1 by omega]
-    exact pow_succ_padicValNat_not_dvd Nat.card_pos.ne'
+    rw [hPc, show 2 * m + 4 = padicValNat 2 (Nat.card ↥(generalizedFitting H)) + 1 by omega,
+      Nat.padicValNat_def]
+    exact pow_succ_multiplicity_not_dvd (p := 2) (n := Nat.card ↥(generalizedFitting H))
+      Nat.card_pos.ne'
   have hJK' : (J₁.subgroupOf (generalizedFitting H)).map e.toMonoidHom = U4M.JU Y := hJK
   have hJcard : Nat.card (U4M.JU Y) = Nat.card J₁ := by
     rw [← hJK', Subgroup.card_map_of_injective e.injective,
@@ -146,12 +159,16 @@ theorem cf82Prop29U4Corr : CF82Prop29U4Corr := by
       rw [← hcard, show m + 3 = (m + 2) + 1 by ring, pow_succ, mul_comm (2 ^ (m + 2))]
       exact Nat.mul_dvd_mul_left 2 hd
     have hv : padicValNat 2 ((p ^ f) ^ 2 * ((p ^ f) ^ 4 - 1)) = m + 2 := by
-      rw [padicValNat.mul (by positivity) h4, padicValNat.pow (p ^ f) 2, P211.v2_odd hqodd,
-        P211.v2_four hqodd hq3', hv2]
+      rw [Nat.padicValNat_def, Nat.multiplicity_mul (p := 2) (by positivity) h4,
+        Nat.multiplicity_pow (p ^ f) 2, ← Nat.padicValNat_def, P211.v2_odd hqodd,
+        ← Nat.padicValNat_def, P211.v2_four hqodd hq3', hv2]
       ring
-    have := pow_succ_padicValNat_not_dvd (p := 2) (n := (p ^ f) ^ 2 * ((p ^ f) ^ 4 - 1))
+    have hvm : multiplicity 2 ((p ^ f) ^ 2 * ((p ^ f) ^ 4 - 1)) = m + 2 := by
+      rw [← Nat.padicValNat_def]
+      exact hv
+    have := pow_succ_multiplicity_not_dvd (p := 2) (n := (p ^ f) ^ 2 * ((p ^ f) ^ 4 - 1))
       (Nat.mul_ne_zero (by positivity) h4)
-    rw [hv] at this
+    rw [hvm] at this
     exact this h'
   have hJp : ⁅J₁, J₁⁆ = J₁ := P211.commutator_eq_of_isPComp hJC hJ
   have hJp' : ⁅U4M.JU Y, U4M.JU Y⁆ = U4M.JU Y := by

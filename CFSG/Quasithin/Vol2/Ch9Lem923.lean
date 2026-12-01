@@ -134,14 +134,14 @@ theorem le_mParam (hH11 : Ch9InH11Plus) : n ≤ mParam (autI S.hV (fsuM T L)) :=
     have hrk : rk ↥(Subgroup.zpowers t) = 1 := by
       unfold rk
       rw [Nat.card_zpowers, ht2]
-      exact padicValNat_self
+      simp [Nat.padicValNat_def]
     rw [hrk] at h
     omega
   · have := S.comm
     have hcard := Vol2.Ch10.SecA.card_fsuV_of_omegaPlus (h := S.row)
     unfold rk
     have : Nat.card (IntMod (fsuV T I) S.hV) = 2 ^ (4 * n) := hcard
-    rw [this, padicValNat.prime_pow]
+    rw [this, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     omega
 
 theorem two_le_rParam (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)

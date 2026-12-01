@@ -37,7 +37,7 @@ theorem iG_facts (hI : IBarFacts S.K S.p iX) :
     S.iG iX * S.iG iX = 1 ∧ S.iG iX ∈ S.Y ∧ S.iG iX * S.t * (S.iG iX)⁻¹ = S.z * S.t ∧
       S.iG iX * S.z = S.z * S.iG iX ∧ S.iG iX ∈ S.L := by
   refine ⟨by rw [← map_mul, hI.mul_self, map_one], ?_, ?_, S.commute_z (S.mem_L iX), S.mem_L iX⟩
-  · rw [mem_centralizer_singleton_iff]
+  · rw [mem_centralizer_singleton_iff, commute_iff_eq]
     rw [← map_mul, ← map_mul, hI.commute_J₁ (qThree S.K) ⟨_, rfl⟩]
   · rw [← map_inv, ← map_mul, ← map_mul, hI.conj_t, map_mul, S.hφz]
 
@@ -141,7 +141,7 @@ theorem not_conj_t (hSy : SylowFacts S.K iX S₀ B) {g : G} (hg : g ∈ S.Y)
   have hBle : BG ≤ S.Y ⊓ centralizer ({S.t} : Set G) := by
     rintro _ ⟨x, hx, rfl⟩
     refine ⟨(hSYH ⟨x, hSy.B_le hx, rfl⟩).1, mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [← map_mul, ← map_mul, hSy.commute_t x hx]
+    rw [commute_iff_eq, ← map_mul, ← map_mul, hSy.commute_t x hx]
   have hB2 : IsPGroup 2 BG := (hSy.isPGroup.to_le hSy.B_le).map S.φ
   obtain ⟨c, hc, hcB⟩ := exists_conj_le_of_sylow hRle hR2 hRi hBle hB2
   have hct : c * S.t = S.t * c := mem_centralizer_singleton_iff.mp (mem_inf.mp hc).2
@@ -274,7 +274,7 @@ theorem not_conj_i (hI : IBarFacts S.K S.p iX) (hSy : SylowFacts S.K iX S₀ B) 
   have hDle : DG ≤ S.Y ⊓ centralizer ({S.iG iX} : Set G) := by
     rintro _ ⟨x, hx, rfl⟩
     refine ⟨(hSYH ⟨x, (hD hx).1, rfl⟩).1, mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.mp (hD hx).2]
+    rw [commute_iff_eq, ← map_mul, ← map_mul, Commute.eq (mem_centralizer_singleton_iff.mp (hD hx).2)]
   have hD2 : IsPGroup 2 DG := (hSy.isPGroup.to_le (hD.trans inf_le_left)).map S.φ
   obtain ⟨c, hc, hcD⟩ := exists_conj_le_of_sylow hRle hR2 hRi hDle hD2
   have hci : c * S.iG iX = S.iG iX * c := mem_centralizer_singleton_iff.mp (mem_inf.mp hc).2

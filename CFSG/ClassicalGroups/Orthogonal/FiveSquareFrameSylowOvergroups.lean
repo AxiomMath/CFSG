@@ -12,6 +12,8 @@ open CFSG.ClassicalGroups.Orthogonal.FiveDimensionalSylow
 open CFSG.ClassicalGroups.Orthogonal.FiveSquareFrameGeneration
 open CFSG.GH74.GLS.IVK.Proofs2.Sp48
 
+open scoped Pointwise
+
 section Generic
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 5) V] [FiniteDimensional (ZMod 5) V]

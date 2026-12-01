@@ -100,11 +100,11 @@ theorem exists_mem_orthDerived_apply_eq_sq_smul {e h : V} (he : Q e = 0) (hh : Q
   have hs : s ∈ TauCeti.QuadraticMap.orthogonalGroup Q := reflect_mem_orthogonalGroup Q _
   have hr : r ∈ TauCeti.QuadraticMap.orthogonalGroup Q := reflect_mem_orthogonalGroup Q _
   have hss : ∀ x, s (s x) = x := fun x => by
-    rw [← LinearEquiv.mul_apply, reflect_mul_self]
+    rw [← mul_apply_eq_comp, reflect_mul_self]
     rfl
   have hcomm : ∀ x, ⁅s * r, s⁆ x = s (r (s (r x))) := fun x => by
     rw [commutatorElement_def, mul_inv_rev, reflect_inv, reflect_inv]
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [hss]
   refine ⟨⁅s * r, s⁆, Subgroup.commutator_mem_commutator (mul_mem hs hr) hs, ?_,
     fun w hw1 hw2 => ?_⟩
@@ -126,20 +126,20 @@ theorem exists_mem_orthDerived_double_sign (h2 : (2 : K) ≠ 0) {u v : V} (hu : 
   have hav : a v = v := reflect_apply_of_polar_eq_zero huv
   have hau : a u = -u := reflect_apply_self hu0
   refine ⟨⁅a, b⁆, Subgroup.commutator_mem_commutator ha hb, ?_, ?_, fun x hx1 hx2 => ?_⟩
-  · rw [commutatorElement_def, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-      LinearEquiv.mul_apply, reflect_inv, reflect_inv]
+  · rw [commutatorElement_def, mul_apply_eq_comp, mul_apply_eq_comp,
+      mul_apply_eq_comp, reflect_inv, reflect_inv]
     change a (b (a (b u))) = -u
     rw [hsu, hav, hsv, hau]
-  · rw [commutatorElement_def, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-      LinearEquiv.mul_apply, reflect_inv, reflect_inv]
+  · rw [commutatorElement_def, mul_apply_eq_comp, mul_apply_eq_comp,
+      mul_apply_eq_comp, reflect_inv, reflect_inv]
     change a (b (a (b v))) = -v
     rw [hsv, hau, map_neg, hsu, map_neg, hav]
   · have hbx : b x = x := by
       refine reflect_apply_of_polar_eq_zero ?_
       rw [polar_sub_left, hx1, hx2, sub_zero]
     have hax : a x = x := reflect_apply_of_polar_eq_zero hx1
-    rw [commutatorElement_def, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-      LinearEquiv.mul_apply, reflect_inv, reflect_inv]
+    rw [commutatorElement_def, mul_apply_eq_comp, mul_apply_eq_comp,
+      mul_apply_eq_comp, reflect_inv, reflect_inv]
     change a (b (a (b x))) = x
     rw [hbx, hax, hbx, hax]
 

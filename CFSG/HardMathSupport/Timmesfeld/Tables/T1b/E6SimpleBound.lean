@@ -551,7 +551,7 @@ omit [Finite K] [CharP K 2] in
 theorem e6MonHom_surjective : Function.Surjective (e6MonHom (K := K)) := by
   have h : Function.Surjective (weylQuotientHom Tag.E6 K) := by
     rw [← MonoidHom.range_eq_top, eq_top_iff,
-      ← (coxeterSystem Tag.E6).subgroup_closure_range_simple, Subgroup.closure_le]
+      ← (coxeterSystem Tag.E6).subgroupClosure_range_simple, Subgroup.closure_le]
     rintro _ ⟨i, rfl⟩
     exact ⟨⟨weylElt Tag.E6 K i 1, weylElt_mem_monomialSubgroup i⟩,
       weylQuotientHom_eq (mapsRootLines_weylElt i)⟩

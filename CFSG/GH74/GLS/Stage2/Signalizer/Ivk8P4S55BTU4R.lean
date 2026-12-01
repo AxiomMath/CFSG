@@ -37,7 +37,7 @@ abbrev jU : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K := fromBlocks 0 1 1 0
 
 theorem rv_hypGram : rv (hypGram 2 0 K) = (jU : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) := by
   ext i j
-  rcases i with i | i <;> rcases j with j | j <;> simp [rv_apply, hypGram_apply, one_apply, eq_comm]
+  rcases i with i | i <;> rcases j with j | j <;> simp [rv_apply, hypGram_apply, Matrix.one_apply, eq_comm]
 
 @[expose] noncomputable def rvGL : GL (HypIndex 2 0) K →* GL (Fin 2 ⊕ Fin 2) K :=
   Units.map (rv : Matrix (HypIndex 2 0) (HypIndex 2 0) K ≃ₐ[K] _).toMonoidHom

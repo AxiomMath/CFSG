@@ -25,7 +25,7 @@ variable {K : Type*} [Field K]
 
 theorem irreducible_X_pow_three_sub_C {c : K} (hc : ∀ d : K, d ^ 3 ≠ c) :
     Irreducible (X ^ 3 - C c : K[X]) := by
-  have hdeg : (X ^ 3 - C c : K[X]).natDegree = 3 := natDegree_X_pow_sub_C
+  have hdeg : (X ^ 3 - C c : K[X]).natDegree = 3 := natDegree_X_pow_sub_C (n := 3) c
   refine Polynomial.irreducible_of_degree_le_three_of_not_isRoot (by rw [hdeg]; simp)
     fun μ hμ => ?_
   rw [IsRoot, eval_sub, eval_pow, eval_X, eval_C, sub_eq_zero] at hμ

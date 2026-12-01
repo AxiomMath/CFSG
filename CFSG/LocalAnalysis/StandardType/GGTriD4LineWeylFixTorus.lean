@@ -325,7 +325,7 @@ private lemma triD4Line_fix_or_torus_R_alpha {n : ℕ} (K : Type) [Field K] [Fin
     have hTR_le : T_R ≤ Subgroup.centralizer {e₁R} := by
       intro y hy
       obtain ⟨t, ht, rfl⟩ := Subgroup.mem_map.mp hy
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       have ht' : t * e₁ = e₁ * t := Subgroup.mem_centralizer_singleton_iff.mp (hT ht)
       have h := congrArg (fun z => (D.Θ.symm z).val) ht'
       rw [map_mul, map_mul] at h

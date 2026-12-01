@@ -94,7 +94,7 @@ theorem zja_map_subtype_le {p : ℕ} (hp : p.Prime) {Y : Type*} [Group Y] {K₀ 
       rw [← hJL] at hl
       obtain ⟨j, hj, rfl⟩ := hl
       obtain ⟨n, hn, rfl⟩ := ha
-      refine ⟨⟨j, hJW hj⟩ * n * ⟨j, hJW hj⟩⁻¹, Normal.conj_mem inferInstance n hn _, ?_⟩
+      refine ⟨⟨j, hJW hj⟩ * n * ⟨j, hJW hj⟩⁻¹, Normal.conj_mem n hn _, ?_⟩
       simp [ρ]
     · exact Nat.Coprime.coprime_dvd_right (Subgroup.card_map_dvd N ρ) hN
   intro x hx

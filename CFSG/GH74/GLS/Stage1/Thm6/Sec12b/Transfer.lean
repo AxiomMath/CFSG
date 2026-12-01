@@ -51,7 +51,7 @@ theorem uniq_inv_coset {G : Type*} [Group G] {S N : Subgroup G}
         have ha' : g₀ ^ a ∈ N := ha
         show g₀ ^ (-a) ∈ N
         rw [zpow_neg]; exact N.inv_mem ha' }
-  obtain ⟨n, hn⟩ := (AddSubgroup.isAddCyclic_iff_exists_zmultiples_eq_top K).mp
+  obtain ⟨n, hn⟩ := (AddSubgroup.isAddCyclic_iff_exists_zmultiples_eq K).mp
     (inferInstance : IsAddCyclic K)
   have hK : ∀ k : ℤ, g₀ ^ k ∈ N ↔ n ∣ k := by
     intro k

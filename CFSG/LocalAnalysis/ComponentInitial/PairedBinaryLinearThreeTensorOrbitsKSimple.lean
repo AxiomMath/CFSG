@@ -32,11 +32,11 @@ variable {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
       map_smul' := fun c φ => LinearMap.comp_smul _ _ _ }
   map_one' := LinearMap.ext fun φ => LinearMap.ext fun x => by
     change τ (1, 1) (φ x) = φ x
-    rw [show ((1, 1) : K) = 1 from rfl, map_one, Module.End.one_apply]
+    rw [show ((1, 1) : K) = 1 from rfl, map_one, one_apply_eq_self]
   map_mul' h h' := LinearMap.ext fun φ => LinearMap.ext fun x => by
     change τ (1, h * h') (φ x) = τ (1, h) (τ (1, h') (φ x))
     rw [show ((1, h * h') : K) = (1, h) * (1, h') by rw [Prod.mk_mul_mk, one_mul], map_mul,
-      Module.End.mul_apply]
+      mul_apply_eq_comp]
 
 theorem homRep_apply (τ : Representation (ZMod 2) K W) (i : Fin 4) (h : S)
     (φ : labelSub i →ₗ[ZMod 2] W) (x : labelSub i) : homRep τ i h φ x = τ (1, h) (φ x) :=
@@ -44,11 +44,11 @@ theorem homRep_apply (τ : Representation (ZMod 2) K W) (i : Fin 4) (h : S)
 
 theorem rep_one_mul (τ : Representation (ZMod 2) K W) (g h : S) (v : W) :
     τ (1, h) (τ (g, 1) v) = τ (g, h) v := by
-  rw [← Module.End.mul_apply, ← map_mul, Prod.mk_mul_mk, one_mul, mul_one]
+  rw [← mul_apply_eq_comp, ← map_mul, Prod.mk_mul_mk, one_mul, mul_one]
 
 theorem rep_mul_one (τ : Representation (ZMod 2) K W) (g h : S) (v : W) :
     τ (g, 1) (τ (1, h) v) = τ (g, h) v := by
-  rw [← Module.End.mul_apply, ← map_mul, Prod.mk_mul_mk, one_mul, mul_one]
+  rw [← mul_apply_eq_comp, ← map_mul, Prod.mk_mul_mk, one_mul, mul_one]
 
 theorem isInv_homSpace (τ : Representation (ZMod 2) K W) (i : Fin 4) :
     IsInv (homRep τ i) (homSpace τ i) := by

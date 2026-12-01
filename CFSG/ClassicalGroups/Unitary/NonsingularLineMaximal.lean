@@ -576,8 +576,10 @@ private theorem centralizer_statedProj_eq_map (h : UnitaryFieldData p f K)
   ext y
   constructor
   · rintro ⟨x, hx, rfl⟩
-    have hx' : x * T = T * x := Subgroup.mem_centralizer_singleton_iff.mp hx
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (by rw [← map_mul, ← map_mul, hx'])
+    have hx' : x * T = T * x :=
+      (commute_iff_eq x T).mp (Subgroup.mem_centralizer_singleton_iff.mp hx)
+    exact Subgroup.mem_centralizer_singleton_iff.mpr
+      ((commute_iff_eq (ρ x) (ρ T)).mpr (by rw [← map_mul, ← map_mul, hx']))
   · intro hy
     obtain ⟨x, rfl⟩ := CFSG.RankThree.CentralCover.statedProjMk_surjective S y
     rw [Subgroup.mem_centralizer_singleton_iff] at hy
@@ -586,8 +588,8 @@ private theorem centralizer_statedProj_eq_map (h : UnitaryFieldData p f K)
       CFSG.GH74.GLS.IVK.Proofs2.Lemma41aL3.commute_of_map_commute ρ
         (CFSG.RankThree.CentralCover.ker_statedProjMk_le_center S)
         (fun z hz => CFSG.GH74.GLS.IVK.Proofs2.Lemma41aU3.ker_pow_three h z hz)
-        hT2 hy
-    exact (Subgroup.mem_centralizer_singleton_iff).mpr (by simpa using hxT)
+        hT2 hy.eq
+    exact (Subgroup.mem_centralizer_singleton_iff).mpr ((commute_iff_eq x T).mpr hxT)
 
 private theorem conj_lineInv_apply (h : UnitaryFieldData p f K) {x n : Fin 3 → K}
     (hx : stdHermForm h 3 x x = 1) (hn : stdHermForm h 3 n n = 1)

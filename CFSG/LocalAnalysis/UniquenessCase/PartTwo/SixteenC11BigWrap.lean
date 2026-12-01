@@ -37,9 +37,9 @@ theorem s16c11_normalizer_le_of_bigAlt (D : Data G) (hin : In10 D) {V₀ V L : S
       rw [s16c11_big_fixV_card hset (hBbL.trans hset.ll₀), hBb16]
       norm_num
     unfold rk
-    rw [hcard]
+    rw [hcard, Nat.padicValNat_def]
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact padicValNat.prime_pow 8
+    exact Nat.multiplicity_prime_pow (p := 2) 8
   rw [hrk8] at h1
   have hpR : CFSG.Open.pRank 2 (Mbar D.M V₀ V hV) ≤ 6 := by
     have := s16c11_big_pRank_le hset.dir hset.ksym hset.sym

@@ -55,7 +55,7 @@ theorem map_rootGroup_eq_conjSub (hF : CompFrame R A A₀ D n H Ψ) (k : Fin D.r
     (D.rootGroup β).map Ψ = conjSub ((D.rootGroup (weylAction D.isFiniteType
       ((coxeterMatrix D.isFiniteType).toCoxeterSystem.simple k) β)).map Ψ) (Ψ (n k)) := by
   rw [map_conjSub_eq, actsAs_n hF.hct k _ (weylAction_mem_roots _ _ hβ), ← weylAction_mul_apply,
-    CoxeterSystem.simple_mul_simple_self, map_one, Module.End.one_apply]
+    CoxeterSystem.simple_mul_simple_self, map_one, one_apply_eq_self]
 
 include hF in
 theorem conjSub_n_eq_of_commuting (k : Fin D.rank) {E : Subgroup G}

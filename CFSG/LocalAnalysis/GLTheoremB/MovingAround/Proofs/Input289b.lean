@@ -292,7 +292,7 @@ theorem tauJ_uSL (hσσ : ∀ x, σ (σ x) = x) (hω : ω ^ 2 + ω + 1 = 0) (hσ
   ext i j
   rw [jM_mul_mul_jM_apply]
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  fin_cases i <;> fin_cases j <;> simp [upM, Matrix.transpose_apply, hσσ, hσω] <;>
+  fin_cases i <;> fin_cases j <;> simp [upM, hσσ, hσω] <;>
     first | linear_combination (-a) * h2 | linear_combination (-(σ a)) * h2 |
       linear_combination (-(σ a * a)) * hω + (σ a * a) * h2 
 
@@ -303,7 +303,7 @@ theorem tauJ_jSL : tauJ σ (proj 3 F jSL) = proj 3 F jSL := by
   rw [coe_tauJ_lift, jSL_inv]
   ext i j
   rw [jM_mul_mul_jM_apply]
-  fin_cases i <;> fin_cases j <;> simp [jSL, jM, Matrix.transpose_apply]
+  fin_cases i <;> fin_cases j <;> simp [jSL, jM]
 
 omit [CharP F 2] in
 theorem xSL_inv_coe (hl : l ^ 7 = 1) :

@@ -257,13 +257,13 @@ theorem RepE.mul [CharP K 2]
     {f g : Module.End K (RootModule Tag.E6 K)} {A B : ℕ} (hf : RepE f A) (hg : RepE g B) :
     RepE (f * g) (mulE A B) := by
   intro k
-  rw [Module.End.mul_apply, hg k, hf.apply, colE_mulE A B k.2]
+  rw [mul_apply_eq_comp, hg k, hf.apply, colE_mulE A B k.2]
 
 theorem repE_one :
     RepE (1 : Module.End K (RootModule Tag.E6 K)) oneE := by
   intro k
   have hk : (k : ℕ) < 78 := k.2
-  rw [Module.End.one_apply, oneE, colE_packE, List.getD_eq_getElem _ _ (by simp),
+  rw [one_apply_eq_self, oneE, colE_packE, List.getD_eq_getElem _ _ (by simp),
     List.getElem_map, List.getElem_range, ← Nat.one_shiftLeft, toVec_mod]
 
 theorem RepE.ext {f g : Module.End K (RootModule Tag.E6 K)}

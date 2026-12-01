@@ -54,7 +54,7 @@ theorem natCard_fixSubfield_eq_of_frobenius {K L : Type} [Field K] [Finite K]
   refine le_antisymm ?_ ?_
   · let P : Polynomial L := Polynomial.X ^ Nat.card K - Polynomial.X
     have hdeg : P.natDegree = Nat.card K :=
-      FiniteField.X_pow_card_sub_X_natDegree_eq L hq
+      Polynomial.natDegree_X_pow_sub_X hq
     have hP0 : P ≠ 0 := Polynomial.ne_zero_of_natDegree_gt (n := 0) (by omega)
     let f : fixSubfield σE → P.roots.toFinset := fun x => ⟨((x : E) : L), by
       rw [Multiset.mem_toFinset, Polynomial.mem_roots hP0]

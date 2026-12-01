@@ -115,8 +115,8 @@ theorem commute_of_nsLinParamAgree_four_odd [CharP K 2] (P : ∀ k : Fin 4, NsLi
         rw [q2Coord_mem_planeCoordsQ2, inPlanes_inl]
         decide) (hvR _) hz
     refine hmemM z hz2 ?_
-    rw [hC, mem_centralizer_singleton_iff, hagree 2 1 z hz2 hz1, hagree 0 1 y hy0 hy1,
-      ← map_mul, ← map_mul]
+    rw [hC, mem_centralizer_singleton_iff, commute_iff_eq, hagree 2 1 z hz2 hz1,
+      hagree 0 1 y hy0 hy1, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (LinearPilot.commute_blockSpecialLinear_of_disjoint
       (hdisj (by decide) (by decide)) hz123 hy).eq
@@ -131,7 +131,8 @@ theorem commute_of_nsLinParamAgree_four_odd [CharP K 2] (P : ∀ k : Fin 4, NsLi
         rw [q2Coord_mem_planeCoordsQ2, inPlanes_inl]
         decide) hz
     refine hmemM z hz2 ?_
-    rw [hC, mem_centralizer_singleton_iff, hagree 2 0 z hz2 hz0, ← map_mul, ← map_mul]
+    rw [hC, mem_centralizer_singleton_iff, commute_iff_eq, hagree 2 0 z hz2 hz0,
+      ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (LinearPilot.commute_blockSpecialLinear_of_disjoint
       (hdisj (by decide) (by decide)) hz023 hy).eq

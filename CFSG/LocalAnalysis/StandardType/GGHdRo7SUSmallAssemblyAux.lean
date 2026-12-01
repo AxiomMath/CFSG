@@ -101,7 +101,7 @@ theorem hdRo7SmAsmAux_permLin_conj_refl {m : ℕ} (σ : Equiv.Perm (Fin m)) {r :
   · rw [hdRo7SmAAux_smDual_apply, hdRo7SmAsmAux_smDot_comp σ.symm b a]
     exact h1
   · intro v
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, h2 ((hdRo7SmAAux_permLin m σ)⁻¹ v)]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, h2 ((hdRo7SmAAux_permLin m σ)⁻¹ v)]
     rw [map_sub, map_smul]
     have hTS : hdRo7SmAAux_permLin m σ ((hdRo7SmAAux_permLin m σ)⁻¹ v) = v :=
       LinearEquiv.apply_symm_apply _ _
@@ -206,7 +206,7 @@ theorem hdRo7SmAsmAux_refl_invol {m : ℕ} {r : SMGL m} {u : SMV m}
     {φ : Module.Dual (ZMod 3) (SMV m)} (h : SMRefl r u φ) : r * r = 1 := by
   apply LinearEquiv.ext
   intro v
-  rw [LinearEquiv.mul_apply, h.2 (r v), h.2 v, map_sub, map_smul, h.1]
+  rw [mul_apply_eq_comp, h.2 (r v), h.2 v, map_sub, map_smul, h.1]
   change v - φ v • u - (φ v - φ v • 2) • u = v
   rw [smul_eq_mul]
   have hscal : (φ v - φ v * 2 : ZMod 3) = -(φ v) := by ring_nf
@@ -253,7 +253,7 @@ theorem hdRo7SmAsmAux_cx7_comm_perm {s : SMGL 7} (h : SMRefl s sm7cx.1 (smDual s
   apply LinearEquiv.ext
   intro v
   ext i
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   rw [hdRo7SmAsmAux_cx7_refl_form h (hdRo7SmAAux_permLin 7 σ v), hdRo7SmAsmAux_cx7_refl_form h v]
   rw [map_add, map_smul, hdRo7SmAsmAux_permLin_sum σ v, hdRo7SmAsmAux_permLin_ones]
 theorem hdRo7SmAsmAux_cx7_not_perm {s : SMGL 7} (h : SMRefl s sm7cx.1 (smDual sm7cx.2)) :
@@ -300,7 +300,7 @@ theorem hdRo7SmAsmAux_cx8_comm_perm {s : SMGL 8} (h : SMRefl s sm8cx.1 (smDual s
   apply LinearEquiv.ext
   intro v
   ext i
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   rw [hdRo7SmAsmAux_cx8_refl_form h (hdRo7SmAAux_permLin 8 σ v), hdRo7SmAsmAux_cx8_refl_form h v]
   rw [map_sub, map_smul, hdRo7SmAsmAux_permLin_sum σ v, hdRo7SmAsmAux_permLin_ones]
 theorem hdRo7SmAsmAux_cx8_not_perm {s : SMGL 8} (h : SMRefl s sm8cx.1 (smDual sm8cx.2)) :

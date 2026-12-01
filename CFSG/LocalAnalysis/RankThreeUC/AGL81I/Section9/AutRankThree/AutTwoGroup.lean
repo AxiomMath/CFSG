@@ -28,6 +28,7 @@ theorem apply_eq_of_mem_center_of_isPerfect (hZ : IsCyclic (Subgroup.center C))
     ext w
     simp only [Subgroup.coe_mul, MulAut.mul_apply, hm, hn]
     rw [← zpow_mul, ← zpow_mul, mul_comm]⟩⟩
+  have : Subsingleton f.range := Group.IsPerfect.subsingleton_of_isMulCommutative
   have h1 : f ⟨σ, hσ⟩ = 1 :=
     congrArg Subtype.val (Subsingleton.elim (⟨f ⟨σ, hσ⟩, ⟨σ, hσ⟩, rfl⟩ : f.range) 1)
   have := congrArg (fun a : MulAut (Subgroup.center C) => ((a ⟨z, hz⟩ : Subgroup.center C) : C)) h1
@@ -246,6 +247,7 @@ theorem eq_bot_of_isPerfect_of_coprime_three {C : Type} [Group C] [Finite C]
     exact QuotientGroup.eq.1 h
   have : IsMulCommutative G := ⟨⟨fun a b => Subtype.ext (mul_comm_of_trivial_on_center_quot
     (hZfix a a.2) (hZfix b b.2) (htriv a a.2) (htriv b b.2))⟩⟩
+  have : Subsingleton G := Group.IsPerfect.subsingleton_of_isMulCommutative
   exact Subgroup.eq_bot_of_subsingleton G
 
 end CFSG.LocalAnalysis.RankThreeUC.AGL81C

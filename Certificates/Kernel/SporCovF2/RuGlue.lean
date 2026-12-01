@@ -14,20 +14,20 @@ open CFSG.Sporadic.Ru.Native (ruData)
 
 theorem factorization_three : (145926144000 : ℕ).factorization 3 = 3 := by
   rw [Nat.factorization_def _ Nat.prime_three]
-  have h : padicValNat 3 5404672000 = 0 := padicValNat.eq_zero_of_not_dvd (by norm_num)
+  have h : multiplicity 3 5404672000 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
   rw [show (145926144000 : ℕ) = 3 * (3 * (3 * 5404672000)) by norm_num,
-    padicValNat_base_mul (by norm_num) (by norm_num),
-    padicValNat_base_mul (by norm_num) (by norm_num),
-    padicValNat_base_mul (by norm_num) (by norm_num), h]
+    multiplicity_base_mul (by norm_num) (by norm_num),
+    multiplicity_base_mul (by norm_num) (by norm_num),
+    multiplicity_base_mul (by norm_num) (by norm_num), h]
 
 theorem factorization_five : (145926144000 : ℕ).factorization 5 = 3 := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   rw [Nat.factorization_def _ Nat.prime_five]
-  have h : padicValNat 5 1167409152 = 0 := padicValNat.eq_zero_of_not_dvd (by norm_num)
+  have h : multiplicity 5 1167409152 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
   rw [show (145926144000 : ℕ) = 5 * (5 * (5 * 1167409152)) by norm_num,
-    padicValNat_base_mul (by norm_num) (by norm_num),
-    padicValNat_base_mul (by norm_num) (by norm_num),
-    padicValNat_base_mul (by norm_num) (by norm_num), h]
+    multiplicity_base_mul (by norm_num) (by norm_num),
+    multiplicity_base_mul (by norm_num) (by norm_num),
+    multiplicity_base_mul (by norm_num) (by norm_num), h]
 
 theorem top_of_seeds {R : List (List ℕ)} (e0 : nthW R 0 = [0]) (e1 : nthW R 1 = [2])
     (T : Subgroup ↥(J ruData)) (h : ∀ k, wE (fF (a ruData) (b ruData)) (nthW R k) ∈ T) : T = ⊤ := by

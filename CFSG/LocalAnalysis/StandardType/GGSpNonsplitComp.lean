@@ -32,7 +32,7 @@ theorem truncExp_mem_spFixedFactor (hCp : C ^ p = 1) {x y' : StatedSp n F} {k k'
   set w := aeval (spEnd x) b v with hw
   have hvw : v = spEnd x w - w := by
     have h1 := congrArg (fun q => aeval (spEnd x) q v) hab
-    simp only [map_add, map_mul, map_one, Module.End.mul_apply, Module.End.one_apply, map_sub,
+    simp only [map_add, map_mul, map_one, mul_apply_eq_comp, one_apply_eq_self, map_sub,
       aeval_X, LinearMap.add_apply, LinearMap.sub_apply] at h1
     rw [mem_primaryComponent.mp hv, map_zero, zero_add] at h1
     exact h1.symm
@@ -177,7 +177,7 @@ theorem ggSpNonsplitCompInput_holds : GGSpNonsplitCompInput := by
     unfold spFixedDim
     rw [blocks.fixed_eq]
     refine four_le_finrank_of_fix he hs hx hk fun v hv => ?_
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, spEnd_apply, sub_eq_zero]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, spEnd_apply, sub_eq_zero]
     exact hv
   have hmem1 := X_sub_one_mem_primaryFactors x (by omega)
   have he1 : 1 ≤ e := by omega

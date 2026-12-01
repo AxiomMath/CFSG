@@ -328,7 +328,7 @@ variable {K E : Type} [Field K] [Finite K] [CharP K 2] [Field E] [Algebra K E] [
   mul_mem' := by
     rintro g h ⟨hgO, hg1, hg2⟩ ⟨hhO, hh1, hh2⟩
     refine ⟨mul_mem hgO hhO, fun v => (hh1 v).trans (hg1 (h v)), fun v hv hv2 => ?_⟩
-    rw [LinearEquiv.mul_apply, hh2 v hv hv2, hg2 v hv hv2]
+    rw [mul_apply_eq_comp, hh2 v hv hv2, hg2 v hv hv2]
   one_mem' := ⟨one_mem _, fun v => Iff.rfl, fun v _ _ => rfl⟩
   inv_mem' := by
     rintro g ⟨hgO, hg1, hg2⟩

@@ -16,7 +16,7 @@ open CFSG CFSG.Assembly
 private lemma range_eq_closure_simple {H : Type} [Group H] {ι' : Type} {M : CoxeterMatrix ι'}
     (F : M.Group →* H) :
     F.range = Subgroup.closure (Set.range fun i => F (M.simple i)) := by
-  rw [MonoidHom.range_eq_map, ← M.toCoxeterSystem.subgroup_closure_range_simple,
+  rw [MonoidHom.range_eq_map, ← M.toCoxeterSystem.subgroupClosure_range_simple,
     MonoidHom.map_closure, ← Set.range_comp]
   congr 1
 

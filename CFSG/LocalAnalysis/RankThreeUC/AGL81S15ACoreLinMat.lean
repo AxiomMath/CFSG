@@ -33,19 +33,20 @@ theorem padicValNat_eq_iff_not_dvd_div {r : ℕ} [hr : Fact r.Prime] {A B : ℕ}
     (hB : 0 < B) (hAB : A ∣ B) : padicValNat r A = padicValNat r B ↔ ¬ r ∣ B / A := by
   obtain ⟨n, rfl⟩ := hAB
   have hn : 0 < n := Nat.pos_of_mul_pos_left hB
-  rw [Nat.mul_div_cancel_left _ hA, padicValNat.mul hA.ne' hn.ne']
+  rw [Nat.mul_div_cancel_left _ hA, Nat.padicValNat_def, Nat.padicValNat_def,
+    Nat.multiplicity_mul hA.ne' hn.ne']
   constructor
   · intro h hrn
-    have : 0 < padicValNat r n := Nat.pos_of_ne_zero fun h0 => by
-      rw [padicValNat.eq_zero_iff] at h0
+    have : 0 < multiplicity r n := Nat.pos_of_ne_zero fun h0 => by
+      rw [Nat.multiplicity_eq_zero_iff] at h0
       rcases h0 with h0 | h0 | h0
       · exact hr.out.one_lt.ne' h0
       · exact hn.ne' h0
       · exact h0 hrn
     omega
   · intro hrn
-    have : padicValNat r n = 0 := by
-      rw [padicValNat.eq_zero_iff]
+    have : multiplicity r n = 0 := by
+      rw [Nat.multiplicity_eq_zero_iff]
       exact Or.inr (Or.inr hrn)
     omega
 
@@ -79,7 +80,8 @@ theorem linMat_ge4 {r m : ℕ} [hr : Fact r.Prime] (hperm : PermBound r m) (hr2 
   have hF1 : 0 < Fintype.card F - 1 := by
     have := Fintype.one_lt_card (α := F)
     omega
-  have ha1 : 1 ≤ padicValNat r (Fintype.card F - 1) := one_le_padicValNat_of_dvd hF1.ne' hrF
+  have ha1 : 1 ≤ padicValNat r (Fintype.card F - 1) := by
+    simpa [Nat.padicValNat_def] using one_le_multiplicity_of_dvd hF1.ne' hrF
   have : Nontrivial (unitsPPart F r) := by
     rw [← Finite.one_lt_card_iff_nontrivial, hacard]
     exact Nat.one_lt_pow (by omega) hr.out.one_lt

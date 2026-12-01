@@ -149,7 +149,7 @@ theorem stdPair_bridge_minus {s : ℕ} (hs : 3 ≤ s) (hp2 : p ≠ 2)
   set Fr := minusHyp (s + 5) (minusCoeffs p f).1 (minusCoeffs p f).2 with hFr
   have hij : (⟨2, by omega⟩ : Fin (s + 5 - 1)) ≠ ⟨s + 1, by omega⟩ := by
     simp [Fin.ext_iff]
-    try omega
+    omega
   set w := Fr.longWeyl hij false true with hw
   have hW2 := CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW
     (x * w * x⁻¹)
@@ -163,7 +163,7 @@ theorem stdPair_bridge_minus {s : ℕ} (hs : 3 ≤ s) (hp2 : p ≠ 2)
       rw [Equiv.swap_apply_right]
     have e2 : (Equiv.swap (⟨2, by omega⟩ : Fin (s + 5 - 1)) ⟨s + 1, by omega⟩
         ⟨s + 2, by omega⟩).val = s + 2 := by
-      rw [Equiv.swap_apply_of_ne_of_ne (by simp [Fin.ext_iff]; try omega)
+      rw [Equiv.swap_apply_of_ne_of_ne (by simp [Fin.ext_iff]; omega)
         (by simp [Fin.ext_iff])]
     rw [rootSL2_congr Fr _ _ _ (by omega) (by omega) (by omega) e1 e2]
     have e3 : longWeylBool (⟨2, by omega⟩ : Fin (s + 5 - 1)) ⟨s + 1, by omega⟩ false true
@@ -172,7 +172,7 @@ theorem stdPair_bridge_minus {s : ℕ} (hs : 3 ≤ s) (hp2 : p ≠ 2)
       rfl
     have e4 : longWeylBool (⟨2, by omega⟩ : Fin (s + 5 - 1)) ⟨s + 1, by omega⟩ false true
         ⟨s + 2, by omega⟩ false = false := by
-      rw [longWeylBool_of_ne false true (by simp [Fin.ext_iff]; try omega)
+      rw [longWeylBool_of_ne false true (by simp [Fin.ext_iff]; omega)
         (by simp [Fin.ext_iff])]
     rw [e3, e4]
   have h2 : (rootSL2 Fr (s + 2) (s + 3) (by omega) (by omega) (by omega) true tM).map
@@ -181,14 +181,14 @@ theorem stdPair_bridge_minus {s : ℕ} (hs : 3 ≤ s) (hp2 : p ≠ 2)
     rw [hw, map_conj_longWeyl_rootSL2 Fr hij false true]
     have e1 : (Equiv.swap (⟨2, by omega⟩ : Fin (s + 5 - 1)) ⟨s + 1, by omega⟩
         ⟨s + 2, by omega⟩).val = s + 2 := by
-      rw [Equiv.swap_apply_of_ne_of_ne (by simp [Fin.ext_iff]; try omega)
+      rw [Equiv.swap_apply_of_ne_of_ne (by simp [Fin.ext_iff]; omega)
         (by simp [Fin.ext_iff])]
     have e2 : (Equiv.swap (⟨2, by omega⟩ : Fin (s + 5 - 1)) ⟨s + 1, by omega⟩
         ⟨s + 3, by omega⟩).val = s + 3 := by
       rw [Equiv.swap_apply_of_ne_of_ne (by simp [Fin.ext_iff])
         (by simp [Fin.ext_iff])]
     rw [rootSL2_congr Fr _ _ _ (by omega) (by omega) (by omega) e1 e2]
-    rw [longWeylBool_of_ne false true (by simp [Fin.ext_iff]; try omega)
+    rw [longWeylBool_of_ne false true (by simp [Fin.ext_iff]; omega)
         (by simp [Fin.ext_iff]),
       longWeylBool_of_ne false true (by simp [Fin.ext_iff])
         (by simp [Fin.ext_iff])]

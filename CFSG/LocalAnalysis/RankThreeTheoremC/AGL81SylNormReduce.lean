@@ -97,7 +97,7 @@ theorem exists_mulAut_of_sylAct {A : Type} [Group A] [Finite A] {P : Subgroup A}
         QuotientGroup.mk' (CFSG.pCore 2 ↥P) ⟨w, hw⟩ :=
       e.injective (by rw [← h3]; exact heq)
     have hpc : (α₀ ⟨w, hw⟩) * (⟨w, hw⟩ : ↥P)⁻¹ ∈ CFSG.pCore 2 ↥P := by
-      have h := Subgroup.Normal.conj_mem (CFSG.pCore_normal (p := 2) (G := ↥P))
+      have h := (CFSG.pCore_normal (p := 2) (G := ↥P)).conj_mem
         ((⟨w, hw⟩ : ↥P)⁻¹ * α₀ ⟨w, hw⟩) ?_ (α₀ ⟨w, hw⟩)
       · simpa [mul_assoc] using h
       · refine QuotientGroup.eq.1 ?_

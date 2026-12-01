@@ -109,7 +109,7 @@ theorem rep_exists {P : Type} [Group P] (φ : P →* (E ≃ₗ[K] E)) (V : Submo
       (∀ n ∈ N, ρ n = 1) := by
   have hfact : ∀ r : P, ∀ n ∈ N, ∀ x ∈ X, r = n * x → ∀ v ∈ V, φ r v = φ x v := by
     intro r n hn x hx hr v hv
-    rw [hr, map_mul, LinearEquiv.mul_apply, hN n hn _ (hX x hx v hv)]
+    rw [hr, map_mul, mul_apply_eq_comp, hN n hn _ (hX x hx v hv)]
   have hex : ∀ r : P, ∃ a : GL ι K, a ∈ Ω ∧ ActsOn (φ r) V c a := by
     intro r
     obtain ⟨n, hn, x, hx, hr⟩ := hdec r
@@ -129,7 +129,7 @@ theorem rep_exists {P : Type} [Group P] (φ : P →* (E ≃ₗ[K] E)) (V : Submo
     obtain ⟨hws, h1⟩ := hρ0 s v
     obtain ⟨hwr, h2⟩ := hρ0 r ⟨φ s v, hws⟩
     have h2' : c ⟨φ r (φ s v), hwr⟩ = (ρ0 r : Matrix ι ι K) *ᵥ c ⟨φ s v, hws⟩ := h2
-    have e : φ (r * s) (v : E) = φ r (φ s v) := by rw [map_mul, LinearEquiv.mul_apply]
+    have e : φ (r * s) (v : E) = φ r (φ s v) := by rw [map_mul, mul_apply_eq_comp]
     have hw' : φ (r * s) (v : E) ∈ V := by rw [e]; exact hwr
     refine ⟨hw', ?_⟩
     calc c ⟨φ (r * s) v, hw'⟩ = c ⟨φ r (φ s v), hwr⟩ := congrArg c (Subtype.ext e)
@@ -178,7 +178,7 @@ theorem line_card {P : Type} [Group P] (φ : P →* (E ≃ₗ[K] E)) (V : Submod
     have hfix : ∀ v ∈ V, φ (y ^ 2) v = v := by
       intro v hv
       have hkk : k + k = 0 := CharTwo.add_self_eq_zero k
-      rw [pow_two, map_mul, LinearEquiv.mul_apply, hk v, map_add, map_smul, hk v, hk (γ v),
+      rw [pow_two, map_mul, mul_apply_eq_comp, hk v, map_add, map_smul, hk v, hk (γ v),
         hγγ v, smul_zero, add_zero]
       have : v + k • γ v + k • γ v = v + (k + k) • γ v := by rw [add_smul]; abel
       rw [this, hkk, zero_smul, add_zero]
@@ -474,7 +474,7 @@ theorem b1_line (hH : E1Hyp M Q Z B t) (AM : ActionModel M Q Z)
   have hconj : ∀ (x : ↥(H0 M Z)) (k : AM.K), (∀ e, AM.φ x e = e + k • β e) →
       ∀ e, AM.φ (gH * x * gH⁻¹) e = e + k • γ e := by
     intro x k hx e
-    rw [map_mul, map_mul, map_inv, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [map_mul, map_mul, map_inv, mul_apply_eq_comp, mul_apply_eq_comp]
     change gφ (AM.φ x (gφ.symm e)) = e + k • γ e
     rw [hx, map_add, map_smul, LinearEquiv.apply_symm_apply]
   have hsurj : ∀ k : AM.K, ∃ y ∈ conjNtR g, ∀ e, phiRt AM hRH y e = e + k • γ e := by
@@ -536,7 +536,7 @@ theorem b1_line (hH : E1Hyp M Q Z B t) (AM : ActionModel M Q Z)
         intro v hv
         have hxv : AM.φ (⟨x, hxH⟩ : ↥(H0 M Z)) v ∈ AM.Vsp hc t := hXV ⟨x, hxH⟩ hx v hv
         have h1 := hfixy v hv
-        rw [hel, map_mul, LinearEquiv.mul_apply, hNfix ⟨n, hnH⟩ hn _ hxv] at h1
+        rw [hel, map_mul, mul_apply_eq_comp, hNfix ⟨n, hnH⟩ hn _ hxv] at h1
         exact h1
       have hxQ : x ∈ Q := hfix ⟨x, hxH⟩ hx hfixx
       have hQN : Q ≤ Nt M (LB M Q B) t := smith23E1_Q_le_Nt hc hH.mem

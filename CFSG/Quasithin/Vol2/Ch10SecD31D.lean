@@ -193,7 +193,7 @@ theorem eq_one_of_normalizes [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
         IsPGroup.to_subgroup (fun w => ⟨1, by simpa using hW w⟩ : IsPGroup 2 W) S
       obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp hp
       unfold rk at hrk
-      rw [hk, padicValNat.prime_pow] at hrk
+      rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hrk
       rw [hk, hrk]
       norm_num
     · have hfix2 := L3.fixS_card_le_two γ hγ1 hinv

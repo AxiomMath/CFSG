@@ -971,7 +971,7 @@ private theorem hermFixed_fix (hK : Nat.card F = (2 ^ 1) ^ 2) (a : F) (c : ZMod 
       hermFixedMat a c := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [coe_qRoot, hermFixedMat, Matrix.mul_apply, Fin.sum_univ_three, Matrix.transpose_apply]
+      simp [coe_qRoot, hermFixedMat, Matrix.mul_apply, Fin.sum_univ_three]
   have hright : hermFixedMat a c *
       (H.SU3.conjM 1 (((qRoot a' b' : SL(3, F)) : Matrix (Fin 3) (Fin 3) F))ᵀ)ᵀ =
         hermFixedMat a c := by

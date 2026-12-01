@@ -222,6 +222,7 @@ theorem simple_of_transitive {K : Subgroup (Perm (Fin 6))} (hKA : K ≤ alternat
     norm_num at h1
   · obtain ⟨e⟩ := CFSG.Glauberman.Dickson.huppert_II_8_25_transitive_degree_six_order_sixty
       (G := K) (Ω := Fin 6) hpre (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]) h60
+    have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     exact ⟨e.isSimpleGroup, h60⟩
 
 theorem simple_of_le_alternatingGroup {K : Subgroup (Perm (Fin 6))}

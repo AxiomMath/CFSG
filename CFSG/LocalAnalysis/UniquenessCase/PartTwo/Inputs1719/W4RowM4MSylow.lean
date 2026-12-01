@@ -17,9 +17,11 @@ private lemma m4_card_centralizer_conj {G : Type*} [Group G] {x y : G} (h : IsCo
   simp only [MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv, MulAut.conj_apply]
   constructor
   · intro hg
+    rw [commute_iff_eq] at hg ⊢
     rw [show c * g * c⁻¹ * (c * x * c⁻¹) = c * (g * x) * c⁻¹ by group, hg]
     group
   · intro hg
+    rw [commute_iff_eq] at hg ⊢
     have : c * (g * x) * c⁻¹ = c * (x * g) * c⁻¹ := by
       rw [show c * (g * x) * c⁻¹ = c * g * c⁻¹ * (c * x * c⁻¹) by group, hg]
       group

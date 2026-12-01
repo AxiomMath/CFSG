@@ -39,7 +39,7 @@ theorem exists_spin_conj_map [Invertible (2 : F)] [FiniteDimensional F V] [Finit
   obtain ⟨x, hx⟩ := exists_spinAction_eq hQnd g' hd hs
   refine ⟨x, g', hx, ?_⟩
   have hg'i : ∀ Y, (g' : V ≃ₗ[F] V) (fr.incl Y) = fr'.incl Y := fun Y => by
-    rw [hg', Subgroup.coe_mul, LinearEquiv.mul_apply, hhfix _ ⟨Y, rfl⟩]
+    rw [hg', Subgroup.coe_mul, mul_apply_eq_comp, hhfix _ ⟨Y, rfl⟩]
     exact hgi Y
   exact Frame.map_eq_of_incl g'.2 hg'i
 

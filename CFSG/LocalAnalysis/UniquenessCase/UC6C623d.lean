@@ -116,7 +116,7 @@ theorem exists_invariant_line_of_isPGroup_two {G : Subgroup (GL (Fin 3) (ZMod 3)
     decide
   obtain ⟨x, hx⟩ : Nonempty (MulAction.fixedPoints G (Projectivization (ZMod 3) (Fin 3 → ZMod 3))) :=
     (Nat.card_pos_iff.1 (Nat.pos_of_ne_zero hne)).1
-  refine ⟨x.rep, x.rep_nonzero, fun g hg => ?_⟩
+  refine ⟨x.rep, x.rep_ne_zero, fun g hg => ?_⟩
   have h1 : (ψ ⟨g, hg⟩) • x = x := hx ⟨g, hg⟩
   rw [Projectivization.generalLinearGroup_smul_def] at h1
   have h3 := h1
@@ -348,7 +348,7 @@ theorem false_of_irreducible_threePrime {G : Subgroup (GL (Fin 3) (ZMod 3))}
   classical
   have hx4 : x ^ 4 = 1 := by rw [← hord]; exact pow_orderOf_eq_one x
   obtain ⟨v₀, hv₀⟩ : ∃ v : ↥Z, v ≠ 0 := Module.finrank_pos_iff_exists_ne_zero.1 (by rw [hZ]; exact Nat.one_pos)
-  have hgen := (finrank_eq_one_iff_of_nonzero' v₀ hv₀).1 hZ
+  have hgen := (finrank_eq_one_iff_of_ne_zero' v₀ hv₀).1 hZ
   have hv₀' : (v₀ : Fin 3 → ZMod 3) ≠ 0 := fun h => hv₀ (Subtype.ext h)
   have hline : ∀ v : Fin 3 → ZMod 3, v ≠ 0 → ∃ g ∈ G, ∀ c : ZMod 3,
       (g : Matrix (Fin 3) (Fin 3) (ZMod 3)) *ᵥ v ≠ c • v := by

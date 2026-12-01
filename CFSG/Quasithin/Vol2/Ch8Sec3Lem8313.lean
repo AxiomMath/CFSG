@@ -81,7 +81,7 @@ theorem card_centralizer_conj (z h : G) :
       refine ⟨h⁻¹ * c * h, ?_, ?_⟩
       · rw [Subgroup.mem_centralizer_singleton_iff]
         have e1 : h⁻¹ * c * h * z = h⁻¹ * (c * (h * z * h⁻¹)) * h := by group
-        rw [e1, hc]
+        rw [commute_iff_eq, e1, hc.eq]
         group
       · simp [MulAut.conj_apply, mul_assoc]
     · rintro ⟨d, hd, rfl⟩

@@ -85,11 +85,11 @@ theorem eq_alternating_of_isComponentOf {L : Subgroup (Equiv.Perm (Fin 5))} (hL 
     rw [← hperf]
     refine le_trans (Subgroup.commutator_mono le_top le_top) ?_
     rw [← _root_.commutator_def]
-    exact Abelianization.commutator_subset_ker Equiv.Perm.sign
+    exact Group.Abelianization.commutator_le_ker Equiv.Perm.sign
   have hsub : CFSG.Open.IsSubnormal L (alternatingGroup (Fin 5)) := by
     have h1 := CFSG.Open.IsSubnormal.inf_of_le hL.2.1 (le_top : alternatingGroup (Fin 5) ≤ ⊤)
     rwa [inf_eq_left.2 hLA] at h1
-  rcases CFSG.Open.IsSubnormal.eq_bot_or_eq_of_isSimpleGroup hsub (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge) with h0 | h0
+  rcases CFSG.Open.IsSubnormal.eq_bot_or_eq_of_isSimpleGroup hsub (alternatingGroup.isSimpleGroup (by simp)) with h0 | h0
   · exfalso
     have : Nontrivial ↥L := CFSG.ComponentClassification.Quasisimple.nontrivial hL.2.2
     exact (Subgroup.nontrivial_iff_ne_bot L).1 inferInstance h0

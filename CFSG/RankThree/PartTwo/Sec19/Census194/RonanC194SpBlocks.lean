@@ -22,12 +22,14 @@ theorem spBlock_mul (A B : Fin n → Matrix (Fin 2) (Fin 2) K) :
     spBlock A * spBlock B = spBlock (fun i => A i * B i) := by
   unfold spBlock
   rw [fromBlocks_multiply]
-  simp only [diagonal_mul_diagonal, diagonal_add, mul_apply, Fin.sum_univ_two]
+  simp only [diagonal_mul_diagonal, diagonal_add]
+  ext a b
+  simp [Matrix.mul_apply, Fin.sum_univ_two]
 
 theorem spBlock_one : spBlock (fun _ : Fin n => (1 : Matrix (Fin 2) (Fin 2) K)) = 1 := by
   unfold spBlock
   rw [← fromBlocks_one]
-  simp [one_apply]
+  simp
 
 theorem spBlock_symp (A : Fin n → Matrix (Fin 2) (Fin 2) K) (hA : ∀ i, (A i).det = 1) :
     (spBlock A)ᵀ * fromBlocks 0 1 (-1) 0 * spBlock A = fromBlocks 0 1 (-1) 0 := by
@@ -73,7 +75,7 @@ variable (K : Type) [Field K] (n : ℕ)
       Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K :=
     { toFun := fun _A => spBlock fun i => (_A i : Matrix (Fin 2) (Fin 2) K)
       map_one' := spBlock_one
-      map_mul' := fun _A _B => (spBlock_mul _ _).symm }
+      map_mul' := fun _ _ => (spBlock_mul _ _).symm }
   (MonoidHom.toHomUnits Φ).codRestrict (StatedSp n K) fun _A =>
     StatedAPI.mem_statedSp_iff.2 (spBlock_symp _ fun i => (_A i).2)
 

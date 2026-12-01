@@ -169,7 +169,7 @@ theorem not_smallType_of_isComponentOf_reeFixed_tits {L : Subgroup (adjointGroup
     rw [hJsub]
     exact Subgroup.commutator_normal ⊤ ⊤
   have hsolv : Group.IsSolvable (reeFixed F4 K 0 ⧸ J.subgroupOf (reeFixed F4 K 0)) := by
-    have : Group.IsSolvable (Abelianization (reeFixed F4 K 0)) := inferInstance
+    have : Group.IsSolvable (Group.Abelianization (reeFixed F4 K 0)) := inferInstance
     exact Group.isSolvable_of_surjective
       (f := (QuotientGroup.quotientMulEquivOfEq hJsub.symm).toMonoidHom)
       (QuotientGroup.quotientMulEquivOfEq hJsub.symm).surjective

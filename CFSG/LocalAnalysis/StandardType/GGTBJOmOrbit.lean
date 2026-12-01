@@ -28,7 +28,7 @@ private lemma omorb_map_pow {M N : Type*} [AddCommGroup M] [Module K M]
   induction n generalizing m with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ', pow_succ', Module.End.mul_apply, Module.End.mul_apply, h, ih]
+    rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, h, ih]
 
 omit [Finite K] [CharP K 2] in
 private lemma omorb_aeval_map_eq {M N : Type*} [AddCommGroup M] [Module K M]
@@ -41,7 +41,7 @@ private lemma omorb_aeval_map_eq {M N : Type*} [AddCommGroup M] [Module K M]
   | monomial n c =>
     rw [aeval_monomial, aeval_monomial, Algebra.algebraMap_eq_smul_one,
       Algebra.algebraMap_eq_smul_one]
-    simp only [LinearMap.smul_apply, Module.End.mul_apply, Module.End.one_apply]
+    simp only [LinearMap.smul_apply, mul_apply_eq_comp, one_apply_eq_self]
     rw [map_smul, omorb_map_pow φ h n m]
 
 omit [Finite K] [CharP K 2] in
@@ -117,7 +117,7 @@ private theorem omorb_block_decomp {D : Type} [AddCommGroup D] [Module K D]
   have hcomm : ∀ e : D, T.toLinearMap (y.toLinearMap e) = y.symm.toLinearMap (T.toLinearMap e) := by
     intro e
     have h1 := congrArg (fun z : D ≃ₗ[K] D => z (T e)) hT
-    simpa [LinearEquiv.mul_apply] using h1
+    simpa [mul_apply_eq_comp] using h1
   have hTrans : ∀ (g : K[X]) (d : D),
       T (aeval y.toLinearMap g d) = aeval y.symm.toLinearMap g (T d) := by
     intro g d

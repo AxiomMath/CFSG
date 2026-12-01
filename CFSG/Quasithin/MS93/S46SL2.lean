@@ -44,7 +44,7 @@ theorem apply_mem_sl2OddFix (h : SL(2, F)) {v : V} (hv : v ∈ sl2OddFix ρ) :
     rw [MulAut.conj_apply, inv_inv] at this
     rwa [this]
   have e : g * h = h * (h⁻¹ * g * h) := by group
-  rw [← Module.End.mul_apply, ← map_mul, e, map_mul, Module.End.mul_apply, hv _ hodd]
+  rw [← mul_apply_eq_comp, ← map_mul, e, map_mul, mul_apply_eq_comp, hv _ hodd]
 
 theorem eq_of_odd_of_fix_sub {g : SL(2, F)} (hg : Odd (orderOf g)) {v : V}
     (hw : ρ g (ρ g v - v) = ρ g v - v) : ρ g v = v := by
@@ -55,7 +55,7 @@ theorem eq_of_odd_of_fix_sub {g : SL(2, F)} (hg : Odd (orderOf g)) {v : V}
     induction k with
     | zero => simp
     | succ k ih =>
-      rw [pow_succ', map_mul, Module.End.mul_apply, ih, map_add, map_nsmul, hw, hv, succ_nsmul]
+      rw [pow_succ', map_mul, mul_apply_eq_comp, ih, map_add, map_nsmul, hw, hv, succ_nsmul]
       abel
   have h2 : ∀ j : ℕ, (2 * j) • w = 0 := by
     intro j
@@ -65,7 +65,7 @@ theorem eq_of_odd_of_fix_sub {g : SL(2, F)} (hg : Odd (orderOf g)) {v : V}
       rw [Nat.mul_succ, add_nsmul, ih, zero_add, two_nsmul, add_self_eq_zero_of_charTwo (ZMod 2)]
   obtain ⟨j, hj⟩ := hg
   have h := hpow (orderOf g)
-  rw [pow_orderOf_eq_one, map_one, Module.End.one_apply, hj, succ_nsmul, h2, zero_add] at h
+  rw [pow_orderOf_eq_one, map_one, one_apply_eq_self, hj, succ_nsmul, h2, zero_add] at h
   have hw0 : w = 0 := by
     have := congrArg (fun u => u - v) h
     simpa using this.symm
@@ -77,8 +77,8 @@ theorem sl2Fix_conj_le_map (x : SL(2, F)) (S : Set SL(2, F)) :
   refine ⟨ρ x⁻¹ v, fun g hg => ?_, ?_⟩
   · have h1 := hv (x * g * x⁻¹) ⟨g, hg, rfl⟩
     have e : g * x⁻¹ = x⁻¹ * (x * g * x⁻¹) := by group
-    rw [← Module.End.mul_apply, ← map_mul, e, map_mul, Module.End.mul_apply, h1]
-  · rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, e, map_mul, mul_apply_eq_comp, h1]
+  · rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
 
 theorem finrank_sl2Fix_conj [Module.Finite (ZMod 2) V] (x : SL(2, F)) (S : Set SL(2, F)) :
     Module.finrank (ZMod 2) (sl2Fix ρ ((fun g => x * g * x⁻¹) '' S)) =
@@ -143,7 +143,7 @@ theorem fix_of_fix_uElt_lElt {v : V} (hu : ∀ t : F, ρ (uElt t) v = v)
     (hl : ∀ t : F, ρ (lElt t) v = v) (g : SL(2, F)) : ρ g v = v := by
   have key : ∀ m : SL(2, F), (m : Matrix (Fin 2) (Fin 2) F) 1 0 ≠ 0 → ρ m v = v := by
     intro m hm
-    rw [sl2_eq_uElt_lElt_uElt m hm, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply,
+    rw [sl2_eq_uElt_lElt_uElt m hm, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       hu, hl, hu]
   by_cases hg : (g : Matrix (Fin 2) (Fin 2) F) 1 0 = 0
   · have h00 : (g : Matrix (Fin 2) (Fin 2) F) 0 0 ≠ 0 := by
@@ -156,7 +156,7 @@ theorem fix_of_fix_uElt_lElt {v : V} (hu : ∀ t : F, ρ (uElt t) v = v)
       simpa [lElt, Matrix.mul_apply, Fin.sum_univ_two, hg] using h00
     have e : g = lElt (-1) * (lElt 1 * g) := by
       rw [← mul_assoc, lElt_neg_one_mul_lElt_one, one_mul]
-    rw [e, map_mul, Module.End.mul_apply, key _ hm, hl]
+    rw [e, map_mul, mul_apply_eq_comp, key _ hm, hl]
   · exact key g hg
 
 end Gen
@@ -237,15 +237,15 @@ theorem natural_of_sl2Fix {n : ℕ} (hF : Fintype.card F = 2 ^ n) (X : Subgroup 
       refine fix_of_fix_uElt_lElt ρ (fun t => ?_) (fun t => ?_)
       · have h1 := hv1 (x * uElt t * x⁻¹) (by rw [hXset]; exact ⟨uElt t, ⟨t, rfl⟩, rfl⟩)
         have e : uElt t * x⁻¹ = x⁻¹ * (x * uElt t * x⁻¹) := by group
-        rw [← Module.End.mul_apply, ← map_mul, e, map_mul, Module.End.mul_apply, h1]
+        rw [← mul_apply_eq_comp, ← map_mul, e, map_mul, mul_apply_eq_comp, h1]
       · have h1 := hv2 (x * lElt t * x⁻¹) ⟨lElt t, ⟨t, rfl⟩, rfl⟩
         have e : lElt t * x⁻¹ = x⁻¹ * (x * lElt t * x⁻¹) := by group
-        rw [← Module.End.mul_apply, ← map_mul, e, map_mul, Module.End.mul_apply, h1]
+        rw [← mul_apply_eq_comp, ← map_mul, e, map_mul, mul_apply_eq_comp, h1]
     refine (mem_sl2OddFix ρ).mpr fun g _ => ?_
     have e : v = ρ x (ρ x⁻¹ v) := by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     have e2 : g * x = x * (x⁻¹ * g * x) := by group
-    rw [e, ← Module.End.mul_apply, ← map_mul, e2, map_mul, Module.End.mul_apply, hv']
+    rw [e, ← mul_apply_eq_comp, ← map_mul, e2, map_mul, mul_apply_eq_comp, hv']
   have hdimC : Module.finrank (ZMod 2) V ≤ n + Module.finrank (ZMod 2) C := by
     have h1 : Nat.card V ≤ 2 ^ (n + Module.finrank (ZMod 2) C) := by
       rw [pow_add, ← hcardF, ← natCard_eq_two_pow]

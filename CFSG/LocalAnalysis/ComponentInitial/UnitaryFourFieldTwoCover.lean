@@ -113,13 +113,13 @@ theorem coe_elt (v : Fin 6 → ZMod 2) :
 theorem inv_matA (v : Fin 6 → ZMod 2) : (matA h ω v)⁻¹ = !![1, -tPar h ω v; 0, 1] := by
   refine inv_eq_right_inv ?_
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [matA, mul_apply]
+  fin_cases i <;> fin_cases j <;> simp [matA, Matrix.mul_apply]
 
 theorem barInvT_matA (v : Fin 6 → ZMod 2) :
     barInvT h (matA h ω v) = !![1, 0; -h.bar (tPar h ω v), 1] := by
   refine (eq_barInvT_of_mul_eq_one ?_).symm
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [matA, mul_apply]
+  fin_cases i <;> fin_cases j <;> simp [matA, Matrix.mul_apply]
 
 theorem elt_eq_mul {u v w : Fin 6 → ZMod 2} (hA : matA h ω w = matA h ω u * matA h ω v)
     (hC : matC h ω w = matC h ω v + !![1, -tPar h ω v; 0, 1] * matC h ω u *
@@ -171,7 +171,7 @@ theorem vec_u4a_mul (X : U4) :
   obtain ⟨hl, hd⟩ := mem_unitriangular.mp X.2
   funext k
   fin_cases k <;>
-    simp [vec, coe_u4a, mA, mul_apply, Fin.sum_univ_four, single_apply, hd, hl 2 1 (by decide),
+    simp [vec, coe_u4a, mA, Matrix.mul_apply, Fin.sum_univ_four, single_apply, hd, hl 2 1 (by decide),
       hl 3 1 (by decide), hl 3 2 (by decide)]
 
 theorem vec_u4b_mul (X : U4) :
@@ -179,7 +179,7 @@ theorem vec_u4b_mul (X : U4) :
   obtain ⟨hl, hd⟩ := mem_unitriangular.mp X.2
   funext k
   fin_cases k <;>
-    simp [vec, coe_u4b, mB, mul_apply, Fin.sum_univ_four, single_apply, hd, hl 2 1 (by decide),
+    simp [vec, coe_u4b, mB, Matrix.mul_apply, Fin.sum_univ_four, single_apply, hd, hl 2 1 (by decide),
       hl 3 1 (by decide), hl 3 2 (by decide)]
 
 theorem vec_u4c_mul (X : U4) :
@@ -187,7 +187,7 @@ theorem vec_u4c_mul (X : U4) :
   obtain ⟨hl, hd⟩ := mem_unitriangular.mp X.2
   funext k
   fin_cases k <;>
-    simp [vec, coe_u4c, mC, mul_apply, Fin.sum_univ_four, single_apply, hd, hl 2 1 (by decide),
+    simp [vec, coe_u4c, mC, Matrix.mul_apply, Fin.sum_univ_four, single_apply, hd, hl 2 1 (by decide),
       hl 3 1 (by decide), hl 3 2 (by decide)]
 
 variable {ω} (hω : ω ^ 2 + ω + 1 = 0)
@@ -197,7 +197,7 @@ theorem elt_u4a_mul (X : U4) : elt h ω (vec (u4a * X)) = elt h ω (vec u4a) * e
   rw [vec_u4a_mul, vec_u4a]
   apply elt_eq_mul
   · ext i j
-    fin_cases i <;> fin_cases j <;> simp [matA, tPar, mul_apply]
+    fin_cases i <;> fin_cases j <;> simp [matA, tPar, Matrix.mul_apply]
     ring
   · ext i j
     fin_cases i <;> fin_cases j <;> simp [matC, cPar, sPar, tPar]
@@ -213,7 +213,7 @@ theorem elt_u4b_mul (X : U4) : elt h ω (vec (u4b * X)) = elt h ω (vec u4b) * e
   rw [vec_u4b_mul, vec_u4b]
   apply elt_eq_mul
   · ext i j
-    fin_cases i <;> fin_cases j <;> simp [matA, tPar, mul_apply]
+    fin_cases i <;> fin_cases j <;> simp [matA, tPar, Matrix.mul_apply]
   · ext i j
     fin_cases i <;> fin_cases j <;> simp [matC, cPar, sPar, tPar, bar_ι]
     · rw [bar_apply_two h ω]
@@ -227,7 +227,7 @@ theorem elt_u4c_mul (X : U4) : elt h ω (vec (u4c * X)) = elt h ω (vec u4c) * e
   rw [vec_u4c_mul, vec_u4c]
   apply elt_eq_mul
   · ext i j
-    fin_cases i <;> fin_cases j <;> simp [matA, tPar, mul_apply]
+    fin_cases i <;> fin_cases j <;> simp [matA, tPar, Matrix.mul_apply]
     ring
   · ext i j
     fin_cases i <;> fin_cases j <;> simp [matC, cPar, sPar, tPar]
@@ -264,7 +264,7 @@ theorem evenMat_one_zero : evenMat h (1 : Matrix (Fin 2) (Fin 2) K) 0 = 1 := by
   ext a b
   rcases a with i | k | i <;> rcases b with j | l | j
   all_goals try exact isEmptyElim ‹Fin 0›
-  all_goals simp [one_apply]
+  all_goals simp [Matrix.one_apply]
 
 theorem elt_zero : elt h ω 0 = 1 := by
   refine Subtype.ext (Subtype.ext (Units.ext ?_))

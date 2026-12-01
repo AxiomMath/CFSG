@@ -42,7 +42,7 @@ theorem noNormalTwo_of_quot {G : Type} {S : Type*} [Group G] [Group S] [Finite G
     exact (mem_normalizer_iff.mp (hN hcG) q).trans (by simp)
   have hNC : N ≤ C := by
     rintro _ ⟨n, hn, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, mem_centralizer_singleton_iff.mp hn]
+    exact mem_centralizer_singleton_iff.mpr ((mem_centralizer_singleton_iff.mp hn).map ψ)
   have hconj : ∀ a : ↥A, ψ a ∈ C → ∀ n ∈ CA, a * n * a⁻¹ ∈ CA := by
     intro a ha n hn
     have hz' : (za⁻¹ * (a * za * a⁻¹)) ∈ center ↥A := by

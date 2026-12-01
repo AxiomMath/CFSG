@@ -70,9 +70,9 @@ theorem point_hull_perfect_of_commuting_involutions (Q : Subgroup G)
   let L := involutionPointHull z
   refine ⟨top_unique ?_⟩
   intro x _
-  rw [← Abelianization.ker_of L]
+  rw [← Group.Abelianization.ker_of L]
   exact point_hull_hom_to_commutative_trivial Q hodd hnormal z w hzQ hwQ hz hw hne hcomm
-    Abelianization.of x
+    Group.Abelianization.of x
 
 theorem point_hull_commutative_factor_subsingleton (Q : Subgroup G)
     (hodd : OddNormalizerOverlaps Q) (hnormal : ¬ Q.Normal)

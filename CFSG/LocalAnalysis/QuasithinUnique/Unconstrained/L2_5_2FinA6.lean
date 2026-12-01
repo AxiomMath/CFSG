@@ -373,7 +373,7 @@ theorem a6InnerFact : A6InnerFact := by
       have h2 : bz * ((ρ p : PS) : P10) = ((ρ p : PS) : P10) * bz := by
         calc bz * ((ρ p : PS) : P10) = (bz * ((ρ p : PS) : P10) * bz⁻¹) * bz := by group
           _ = ((ρ p : PS) : P10) * bz := by rw [← h1]
-      have h3 := congrArg code h2
+      have h3 := congrArg A6Facts.code h2
       rw [code_mul, code_mul, hpd] at h3
       exact h3
     have hS : ∀ s (hs : s ∈ S₀), ∃ bs : P10, ∃ _ : bs ∈ A6Models.autA6,
@@ -414,7 +414,7 @@ theorem a6InnerFact : A6InnerFact := by
             _ = x * ((bs * bz)⁻¹ * (bz * bs)) := by group)
         rwa [inv_mul_eq_one] at h1
       have hcc : Core.cmul (code bs) (code bz) = Core.cmul (code bz) (code bs) := by
-        have := congrArg code hcomm
+        have := congrArg A6Facts.code hcomm
         rwa [code_mul, code_mul] at this
       exact ⟨bs, hbsA, hbs,
         facts6_aut_a (code bz) (code_mem_autL hbzA) hbzpsl hbzD (code bs) (code_mem_autL hbsA) hbsD hcc,

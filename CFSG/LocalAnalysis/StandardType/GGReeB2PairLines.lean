@@ -76,7 +76,7 @@ private lemma invertible {K : Type} [Field K] {Γ : Type} [Group Γ] (k : Type) 
     {w : W} (hw : w ≠ 0) : ρ g w ≠ 0 := by
   intro h
   have h1 : ρ g⁻¹ (ρ g w) = w := by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   rw [h, map_zero] at h1
   exact hw h1.symm
 

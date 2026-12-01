@@ -18,20 +18,20 @@ private theorem factorization_480_two : (480 : ℕ).factorization 2 = 5 := by
 
 theorem exists_largest_perfect (Q : Type*) [Group Q] [Finite Q] :
     ∃ X : Subgroup Q, X.Normal ∧ ⁅X, X⁆ = X ∧ ∀ M : Subgroup Q, ⁅M, M⁆ = M → M ≤ X := by
-  obtain ⟨n, hn⟩ := WellFoundedLT.antitone_chain_condition (derivedSeries_antitone (G := Q))
-  refine ⟨derivedSeries Q n, derivedSeries_normal (G := Q) n, ?_, ?_⟩
+  obtain ⟨n, hn⟩ := WellFoundedLT.antitone_chain_condition (Subgroup.derivedSeries_antitone Q)
+  refine ⟨Subgroup.derivedSeries Q n, Subgroup.derivedSeries_normal Q n, ?_, ?_⟩
   · have h := hn (n + 1) (Nat.le_succ n)
-    rw [derivedSeries_succ] at h
+    rw [Subgroup.derivedSeries_succ] at h
     exact h.symm
   · intro M hM
-    have hMle : ∀ k, M ≤ derivedSeries Q k := by
+    have hMle : ∀ k, M ≤ Subgroup.derivedSeries Q k := by
       intro k
       induction k with
       | zero => exact le_top
       | succ k ih =>
-        rw [derivedSeries_succ]
+        rw [Subgroup.derivedSeries_succ]
         calc M = ⁅M, M⁆ := hM.symm
-          _ ≤ ⁅derivedSeries Q k, derivedSeries Q k⁆ := Subgroup.commutator_mono ih ih
+          _ ≤ ⁅Subgroup.derivedSeries Q k, Subgroup.derivedSeries Q k⁆ := Subgroup.commutator_mono ih ih
     exact hMle n
 
 theorem le_of_isPGroup_of_normal {p : ℕ} [Fact p.Prime] {Q : Type*} [Group Q] [Finite Q]

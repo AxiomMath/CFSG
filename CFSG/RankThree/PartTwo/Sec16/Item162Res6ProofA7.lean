@@ -343,7 +343,7 @@ theorem centralizer_le_inf_of_free {A : Subgroup G} {c : G} {L : Subgroup G}
     have h1 : QuotientGroup.mk' P2 o' = 1 := (QuotientGroup.eq_one_iff o').mpr ho'P
     refine ⟨⟨d, hd⟩, ?_⟩
     rw [hy', map_mul, h1, mul_one]
-    try rfl
+    rfl
   set ψD : ↥D ≃* alternatingGroup (Fin 7) :=
     (MulEquiv.ofBijective ψ ⟨hψinj, hψsurj⟩).trans φ₂ with hψDdef
   have hθ : aschbacherSolvableCore 3 ↥D = ⊥ :=

@@ -127,7 +127,7 @@ private lemma evenVec_mem_of_evec_add (B : AddSubgroup (Fin 5 → ZMod 2))
   have key : ∀ (n : ℕ) (v : Fin 5 → ZMod 2), IsEvenVec v → vecWeight v = n → v ∈ B := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro v hv hw
       by_cases hv0 : v = 0
       · subst hv0

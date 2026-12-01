@@ -71,8 +71,8 @@ theorem pow_apply_mod_three {P : Submodule (ZMod 2) V} {u : V ≃ₗ[ZMod 2] V}
     by_cases hn : n < 3
     · rw [Nat.mod_eq_of_lt hn]
     · obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
-      rw [pow_add, LinearEquiv.mul_apply, show u ^ 3 = u * u * u by rw [pow_three, mul_assoc],
-        LinearEquiv.mul_apply, LinearEquiv.mul_apply, h3 w hw, ih m (by omega) w hw,
+      rw [pow_add, mul_apply_eq_comp, show u ^ 3 = u * u * u by rw [pow_three, mul_assoc],
+        mul_apply_eq_comp, mul_apply_eq_comp, h3 w hw, ih m (by omega) w hw,
         Nat.add_mod_right]
 
 variable (hJ : ∀ v, J (J v) + J v + v = 0)
@@ -190,7 +190,7 @@ theorem point_two_elt [FiniteDimensional (ZMod 2) V] {P : Submodule (ZMod 2) V}
         rw [J_J_J hJ] at this
         exact eq_zero_of_J_eq hJ w this.symm
     · have e := key w hw
-      rw [hm, sq, LinearEquiv.mul_apply] at e
+      rw [hm, sq, mul_apply_eq_comp] at e
       rcases h2 with h2 | h2
       · have : J (J (J w)) = J w := by rw [← h2, ← e]
         rw [J_J_J hJ] at this

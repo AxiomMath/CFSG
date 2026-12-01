@@ -32,7 +32,7 @@ theorem sep {L M : Type*} [Field L] [AddCommGroup M] [Module L M] (N : Submodule
         exact (Polynomial.natDegree_C_mul_X_pow_le _ _).trans
           (Nat.lt_add_one_iff.1 (Finset.mem_range.1 hj))
     have hk' : k < d + 1 := Nat.lt_add_one_iff.2 hk
-    have := congrArg (fun p => Polynomial.coeff p k) hpoly
+    have := congrArg (fun p : Polynomial L => p.coeff k) hpoly
     simpa [Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul_X_pow, hk'] using this
   have := (Module.forall_dual_apply_eq_zero_iff L (N.mkQ (w k))).1 key
   rwa [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero] at this
@@ -244,7 +244,7 @@ theorem exists_two_indep {L : Type} [Field L] (q : ℕ) (hq : 2 ≤ q) (e : L) (
       · have h1 : (Polynomial.C (a₁ ^ (q - 1)) * Polynomial.X : Polynomial L).natDegree ≤ 1 := by
           simpa using Polynomial.natDegree_C_mul_X_pow_le (a₁ ^ (q - 1)) 1
         omega
-  have h1 := congrArg (fun p => Polynomial.coeff p q) hp
+  have h1 := congrArg (fun p : Polynomial L => p.coeff q) hp
   simp only [Polynomial.coeff_sub, Polynomial.coeff_X_pow_self, Polynomial.coeff_C_mul_X,
     Polynomial.coeff_zero] at h1
   rw [ite_eq_right (by omega)] at h1

@@ -40,7 +40,7 @@ private theorem k891a94klc_comp_inclusion_eq_one_of_perfect {G : Type} [Group G]
   have htop : (⊤ : Subgroup ↥K) ≤
       (((QuotientGroup.mk' (CFSG.ComponentClassification.OuterAutomorphisms.inner (Bar2 L))).comp
         ((rhoL L).comp (Subgroup.inclusion hMN))).comp (Subgroup.inclusion hKM)).ker := by
-    have h := Abelianization.commutator_subset_ker
+    have h := Group.Abelianization.commutator_le_ker
       (((QuotientGroup.mk' (CFSG.ComponentClassification.OuterAutomorphisms.inner (Bar2 L))).comp
         ((rhoL L).comp (Subgroup.inclusion hMN))).comp (Subgroup.inclusion hKM))
     simpa using h

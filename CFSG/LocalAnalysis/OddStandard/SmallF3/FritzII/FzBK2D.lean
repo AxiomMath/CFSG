@@ -158,8 +158,9 @@ theorem fzb_tables_cond {G : Type} [Group G] {T₂ P : Subgroup G} (C : FzbCodin
           rw [Subgroup.mem_centralizer_singleton_iff]
           have hconj : t * C.dec x * t⁻¹ = C.dec x := by
             rw [tab_dec C htN hx, htfix]
-          have := congrArg (· * t) hconj
-          simpa [mul_assoc] using this.symm
+          have hcomm : C.dec x * t = t * C.dec x := by
+            simpa [mul_assoc] using (congrArg (· * t) hconj).symm
+          exact hcomm
         have hpE : C.dec x ∈ P ⊓ Subgroup.centralizer ({t} : Set G) :=
           Subgroup.mem_inf.mpr ⟨hpP, hpcent⟩
         have hsdec : s * C.dec x * s⁻¹ = (C.dec x)⁻¹ := hR.s_inv _ hpE

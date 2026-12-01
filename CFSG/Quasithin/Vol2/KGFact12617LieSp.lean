@@ -80,8 +80,8 @@ theorem commutator_sub_mem [Finite V] [CharP K 2] (D : Subgroup H) (hD : IsPGrou
     rw [this, map_mul, map_mul]
     rfl
   have h2 : ρ y (ρ x u) = v := by
-    rw [hu, ← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul,
-      mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [hu, ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul,
+      mul_inv_cancel, map_one, one_apply_eq_self]
   have key : ρ ⁅x, y⁆ v - v =
       (ρ x (ρ y u - u) - (ρ y u - u)) - (ρ y (ρ x u - u) - (ρ x u - u)) := by
     rw [h1]
@@ -202,7 +202,7 @@ theorem false_of_normalizes_sp4 {B W : Subgroup ↥(StatedSp 2 F)}
     rw [hU, mem_fixFlag_succ] at hv
     have h := hv w hw
     rw [fixFlag_zero, Submodule.mem_bot, sub_eq_zero] at h
-    rw [h, Module.End.one_apply]
+    rw [h, one_apply_eq_self]
   have hd0 : finrank F U ≠ 0 := fun h => hUne (Submodule.finrank_eq_zero.1 h)
   have hd4 : finrank F U ≠ 4 := fun h =>
     hUtop (Submodule.eq_top_of_finrank_eq (h.trans finrank_sp4.symm))

@@ -96,9 +96,8 @@ theorem exists_conjSubgroup_ne_of_card_four {P : Subgroup (Equiv.Perm (Fin 5))}
     (Subgroup.normal_subgroupOf_iff_le_normalizer hP).mpr hnorm
   have hcard : Nat.card (P.subgroupOf (alternatingGroup (Fin 5))) = Nat.card P :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hP).toEquiv
-  rcases @IsSimpleGroup.eq_bot_or_eq_top_of_normal (alternatingGroup (Fin 5)) _
-      (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge) (P.subgroupOf (alternatingGroup (Fin 5))) hPn with
-    hb | ht
+  rcases alternatingGroup.normal_subgroup_eq_bot_or_eq_top (α := Fin 5) (by simp)
+      (N := P.subgroupOf (alternatingGroup (Fin 5))) with hb | ht
   · rw [hb, Subgroup.card_bot] at hcard
     omega
   · rw [ht, Subgroup.card_top, CFSG.Quasithin.SteinbergCB.nat_card_alternating_five,

@@ -40,7 +40,7 @@ theorem mapsRootLines_diagramMap_conj
   intro α hα
   obtain ⟨c, hc⟩ := h (permLattice TwistTag.E6.perm α) (hα.permLattice TwistTag.E6.cartan_perm)
   refine ⟨c, ?_⟩
-  rw [diagramMap_E6_inv, Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+  rw [diagramMap_E6_inv, Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
     diagramMap_rootVec _ _ α hα, hc, map_smul,
     diagramMap_rootVec _ _ _ (IsRoot.smul (hα.permLattice TwistTag.E6.cartan_perm) w),
     weylTwist_smul, E6_perm_symm_eq]

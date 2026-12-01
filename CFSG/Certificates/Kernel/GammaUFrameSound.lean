@@ -61,9 +61,9 @@ theorem sjAt_spec {D0 : List Nat} {g gi t t' : Nat} (h : sjAt D0 g gi t t' = tru
     obtain ⟨z, hz, hzy⟩ := this
     refine ⟨z, hz, ?_⟩
     change (U * T) z = T' y
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     change T z = (U⁻¹ * T') y at hzy
-    rw [hzy, LinearEquiv.mul_apply, apply_inv_apply]
+    rw [hzy, mul_apply_eq_comp, apply_inv_apply]
 
 theorem dtOK_spec {TH t : Nat} (hTH : ∀ v, linP TH v = theta0 v) (h : dtOK TH t = true) {T : GL}
     (hT : IsP T t) : T ∈ gammaU ∧ T (vecOf 3072) = vecOf 3072 := by

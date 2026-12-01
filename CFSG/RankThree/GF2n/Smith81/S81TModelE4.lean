@@ -51,7 +51,7 @@ theorem exists_emb_of_supported {v : V K}
 omit [CharP K 2] in
 theorem NOp_emb {S : List Rt} {t : W K ≃ₗ[K] W K} (ht : ∀ w, emb K (t w) = tOp K S (emb K w))
     (w : W K) : NOp K S (emb K w) = emb K (t w - w) := by
-  rw [NOp_eq, LinearMap.sub_apply, Module.End.one_apply, map_sub, ht]
+  rw [NOp_eq, LinearMap.sub_apply, one_apply_eq_self, map_sub, ht]
 
 omit [CharP K 2] in
 theorem Cw_iff_E4 {S : List Rt} {t : W K ≃ₗ[K] W K} (ht : ∀ w, emb K (t w) = tOp K S (emb K w))
@@ -103,7 +103,7 @@ theorem vAut0_xu_comm {S : List Rt} (hS : ∀ β ∈ S, IsRoot .E7 β) {t : W K 
   have e2 : emb K (t ((vAut0 K (xuWUnit hα c)) w)) =
       tOp K S ((e7Data_valid.xu K α c : Module.End K (V K)) (emb K w)) := by
     rw [ht, vAut0_apply, xuWUnit_induces hα c w]
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, e1, e2, h1]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, e1, e2, h1]
 
 end E4
 
@@ -228,7 +228,7 @@ theorem involK12_E4 (hK4 : 4 ≤ Nat.card K) {S : List Rt} (hS : K12Cond okD4 in
         have e2 : emb K (t ((vAut0 K uW) w')) =
             tOp K S ((u : Module.End K (V K)) (emb K w')) := by
           rw [ht, vAut0_apply, huW w']
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, e1, e2, h1]
+        rw [mul_apply_eq_comp, mul_apply_eq_comp, e1, e2, h1]
       have hmem := hstab (vAut0 K aW) ⟨vAut0_mem_EAut0 haL, hcomm haW hac⟩ (vAut0 K bW)
         ⟨vAut0_mem_EAut0 hbL, hcomm hbW hbc⟩ w hwS
       have hind : Induces (aW * bW * aW⁻¹ * bW⁻¹) (a * b * a⁻¹ * b⁻¹) :=

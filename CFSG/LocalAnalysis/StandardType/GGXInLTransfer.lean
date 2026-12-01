@@ -13,14 +13,14 @@ theorem mem_commutator_of_central_of_perfect
     (hzp : IsPGroup p (Subgroup.zpowers z)) : z ∈ ⁅N, N⁆ := by
   classical
   have : N.FiniteIndex := inferInstance
-  let ϕ : N →* Abelianization N := Abelianization.of
-  let V : L →* Abelianization N := MonoidHom.transfer ϕ
+  let ϕ : N →* Group.Abelianization N := Group.Abelianization.of
+  let V : L →* Group.Abelianization N := MonoidHom.transfer ϕ
   have hV : V z = 1 := by
-    have hz1 : (Abelianization.of z : Abelianization L) = 1 := by
-      rw [← MonoidHom.mem_ker, Abelianization.ker_of]
+    have hz1 : (Group.Abelianization.of z : Group.Abelianization L) = 1 := by
+      rw [← MonoidHom.mem_ker, Group.Abelianization.ker_of]
       rw [hperf]
       exact Subgroup.mem_top z
-    have := congrArg (Abelianization.lift V) hz1
+    have := congrArg (Group.Abelianization.lift V) hz1
     simpa using this
   have key : ∀ (k : ℕ) (g₀ : L), g₀⁻¹ * z ^ k * g₀ ∈ N → g₀⁻¹ * z ^ k * g₀ = z ^ k := by
     intro k g₀ _
@@ -29,7 +29,7 @@ theorem mem_commutator_of_central_of_perfect
   have h2 := MonoidHom.transfer_eq_pow ϕ z key
   rw [hV] at h2
   have h3 : (⟨z ^ N.index, Subgroup.pow_mem _ hzN _⟩ : N) ∈ commutator N := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     exact h2.symm
   obtain ⟨k, hk⟩ := hzp.exists_card_eq
   have hk' : orderOf z = p ^ k := by

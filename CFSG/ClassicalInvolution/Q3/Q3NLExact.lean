@@ -353,7 +353,7 @@ theorem lieSystemMod3_exactPair3 (hΩ : InClass3 Ω) (hc2 : IsPGroup 2 (Subgroup
       exact hL
     have hsub : Subsingleton ↥(exactLayer3 Ω c) := by rw [hbot]; infer_instance
     have hq : Subsingleton (↥(exactLayer3 Ω c) ⧸ classicalInvolutionOddCore ↥(exactLayer3 Ω c)) :=
-      inferInstance
+      Quotient.instSubsingletonQuotient _
     exact LieSystem3.of_empty (by rw [hrf]; simp [oddQuotientFamily])
 
 theorem exactLocalLieSystems3_of_cit3Below (hΩ : InClass3 Ω)

@@ -100,14 +100,14 @@ theorem center_eq_bot_of_benderType
       have : Fact p.Prime := ⟨hp⟩
       exact h.isCyclic_sylow_of_odd hi hp2 P
   have hsq : ∀ g : E, g * g ∈ commutator E := by
-    let φ : E →* Abelianization E := (powMonoidHom 2).comp Abelianization.of
-    have hφ : ∀ g, φ g = Abelianization.of (g * g) := fun g => by simp [φ, sq]
+    let φ : E →* Group.Abelianization E := (powMonoidHom 2).comp Group.Abelianization.of
+    have hφ : ∀ g, φ g = Group.Abelianization.of (g * g) := fun g => by simp [φ, sq]
     have hker : Subgroup.closure {x : E | x * x = 1} ≤ φ.ker := by
       refine (Subgroup.closure_le _).mpr fun x hx => ?_
       rw [SetLike.mem_coe, MonoidHom.mem_ker, hφ, show x * x = 1 from hx, map_one]
     intro g
     have h1 : φ g = 1 := MonoidHom.mem_ker.mp (hker (by rw [hgen]; exact Subgroup.mem_top g))
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker, ← hφ]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker, ← hφ]
     exact h1
   rw [eq_bot_iff]
   intro r hr

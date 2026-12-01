@@ -14,7 +14,7 @@ namespace CFSG.RankThree.PartTwo.Sec20
 open Matrix CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open scoped MatrixGroups
 
-variable [Fact (Nat.Prime 5)]
+local instance : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
 
 theorem card_galoisField_five_one : Nat.card (GaloisField 5 1) = 5 := by
   rw [GaloisField.card 5 1 one_ne_zero, pow_one]

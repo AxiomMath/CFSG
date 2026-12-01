@@ -63,12 +63,12 @@ theorem aschTwoAut_of_unitaryModel (hm : 4 ≤ m) (hU : UnitaryAutFacts m)
   have hRcent : R ≤ centralizer {T.zL} := by
     intro y hy
     have h1 := mem_centralizer_singleton_iff.mp (AS35K.Rbar_le_centralizer he hy)
-    rw [hez, MulEquiv.coe_toMonoidHom, ← map_mul, ← map_mul] at h1
+    rw [commute_iff_eq, hez, MulEquiv.coe_toMonoidHom, ← map_mul, ← map_mul] at h1
     exact mem_centralizer_singleton_iff.mpr (ψ.injective h1)
   have hRnorm : ∀ c ∈ centralizer ({T.zL} : Set T.zGen), ∀ y ∈ R, c * y * c⁻¹ ∈ R := by
     intro c hc y hy
     have hc' : ψ c ∈ centralizer {tq e} := by
-      rw [mem_centralizer_singleton_iff] at hc ⊢
+      rw [mem_centralizer_singleton_iff, commute_iff_eq] at hc ⊢
       rw [hez, ← map_mul, ← map_mul, hc]
     have h1 := AS35K.conj_mem_Rbar hm3 he0 he hc' hy
     change ψ (c * y * c⁻¹) ∈ AS35K.Rbar m e

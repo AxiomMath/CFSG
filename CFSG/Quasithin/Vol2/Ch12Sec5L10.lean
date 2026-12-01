@@ -97,7 +97,8 @@ theorem range_phiA {A : Subgroup G} (hA : A ≤ Subgroup.normalizer (V : Set G))
 
 theorem padicValNat_le_three {n : ℕ} (h : n ≤ 8) : padicValNat 2 n ≤ 3 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  calc padicValNat 2 n ≤ Nat.log 2 n := padicValNat_le_nat_log n
+  rw [Nat.padicValNat_def]
+  calc multiplicity 2 n ≤ Nat.log 2 n := multiplicity_le_nat_log n
     _ ≤ Nat.log 2 8 := Nat.log_mono_right h
     _ = 3 := by decide
 
@@ -105,8 +106,8 @@ theorem padicValNat_lt_two {n : ℕ} (h0 : n ≠ 0) (h : n ≤ 2) : padicValNat 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   interval_cases n
   · exact absurd rfl h0
-  · simp
-  · simp
+  · rw [Nat.padicValNat_def]; norm_num
+  · rw [Nat.padicValNat_def]; norm_num
 
 omit [Finite G] in
 theorem centralizer_le_normalizer_conj (hr : 3 < E3.rParam V) {g : G} {U : Subgroup G}

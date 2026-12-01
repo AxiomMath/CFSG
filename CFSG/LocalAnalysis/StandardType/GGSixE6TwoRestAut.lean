@@ -267,7 +267,7 @@ private theorem e6au_gamma_W1 :
 private theorem e6au_commutator_qE_le_z0E :
     ⁅qE, qE⁆ ≤ z0E := by
   obtain ⟨c, hc⟩ := exists_qcoord
-  have hker : ⁅(⊤ : Subgroup ↥qE), ⊤⁆ ≤ c.ker := Abelianization.commutator_subset_ker c
+  have hker : ⁅(⊤ : Subgroup ↥qE), ⊤⁆ ≤ c.ker := Group.Abelianization.commutator_le_ker c
   rw [hc.2.1] at hker
   have hmap := Subgroup.map_mono (f := qE.subtype) hker
   rw [Subgroup.subgroupOf_map_subtype] at hmap

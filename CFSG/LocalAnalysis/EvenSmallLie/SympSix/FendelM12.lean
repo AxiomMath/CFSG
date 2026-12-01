@@ -184,7 +184,8 @@ abbrev FendelHbar : Type := centralizer ({(θ t0 : G)} : Set G) ⧸ zpowers (fen
 @[expose] def fendelToH :
     centralizer ({t0} : Set C0) →* centralizer ({(θ t0 : G)} : Set G) :=
   ((fendelHom θ).comp (centralizer ({t0} : Set C0)).subtype).codRestrict _ fun k => by
-    rw [mem_centralizer_singleton_iff, MonoidHom.comp_apply, fendelHom_apply, fendel_comm_iff]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, MonoidHom.comp_apply, fendelHom_apply,
+      fendel_comm_iff]
     exact mem_centralizer_singleton_iff.1 k.2
 
 theorem fendelToH_coe (k : centralizer ({t0} : Set C0)) :
@@ -197,8 +198,9 @@ theorem fendelToH_comm (k : centralizer ({t0} : Set C0)) :
 @[expose] def fendelPhi :
     centralizer ({t0} : Set C0) →* centralizer ({fendelSbar θ t0} : Set (FendelHbar θ t0)) :=
   ((QuotientGroup.mk' _).comp (fendelToH θ t0)).codRestrict _ fun k => by
-    rw [mem_centralizer_singleton_iff, MonoidHom.comp_apply, QuotientGroup.mk'_apply, fendelSbar,
-      ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, fendelToH_comm]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, MonoidHom.comp_apply,
+      QuotientGroup.mk'_apply, fendelSbar, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
+      fendelToH_comm]
 
 theorem fendelPhi_coe (k : centralizer ({t0} : Set C0)) :
     ((fendelPhi θ t0 k : centralizer ({fendelSbar θ t0} : Set (FendelHbar θ t0))) :
@@ -389,7 +391,7 @@ theorem fendel_sylow_bar (hD : FendelLocalData C0 z a t0) (hθ : (θ z : G) = s)
     Sylow.coe_mapSurjective _ _, ?_, ?_⟩
   · rw [Sylow.coe_mapSurjective]
     rintro _ ⟨p, hp, rfl⟩
-    rw [mem_centralizer_singleton_iff]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq]
     obtain ⟨x, -, hx⟩ := mem_map.1 ((hPm p).1 hp)
     have hc : p * fendelSH θ t0 = fendelSH θ t0 * p := Subtype.ext (by
       rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hx]
@@ -522,7 +524,7 @@ theorem fendel_hbar_simple
     have hnorm : normalizer (Pb : Set (FendelHbar θ t0)) ≤ N := by
       intro g hg
       apply hXN
-      rw [mem_centralizer_singleton_iff]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq]
       have h1 : g * fendelSbar θ t0 * g⁻¹ ∈ (Pb : Subgroup _) :=
         (mem_normalizer_iff.1 hg _).1 hsbP
       have h2 : ∀ w ∈ (Pb : Subgroup (FendelHbar θ t0)),

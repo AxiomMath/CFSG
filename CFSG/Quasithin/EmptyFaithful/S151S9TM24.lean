@@ -18,7 +18,8 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Assembly.LowTwoRank
 open CFSG.Sporadic.Mathieu (m24a m24b)
 
 theorem m24_idx3Model :
-    Idx3Model ↥CFSG.Blueprint.NativeSporadic.M24 m24Ctx.S (m24Ctx.Y 8) :=
+    Idx3Model ↥CFSG.Blueprint.NativeSporadic.M24 (m24Ctx m24Lat_of_cert).S
+      ((m24Ctx m24Lat_of_cert).Y 8) :=
   Certificates.certificate4068.2.2.1
 
 theorem m24_threeD :

@@ -27,7 +27,7 @@ theorem map_mem_scalars (ι : K →+* F) {g : SpecialLinearGroup (Fin n) K}
   refine mem_scalars.mpr ⟨Units.map ι.toMonoidHom c, ?_, ?_⟩
   · rw [← map_pow, hc, map_one]
   · ext i j
-    rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply, hgc]
+    rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply, hgc]
     by_cases hij : i = j
     · simp [scalar_apply, hij]
     · simp [scalar_apply, hij]
@@ -41,7 +41,7 @@ theorem mem_scalars_of_map_mem_scalars (hn : 0 < n) (ι : K →+* F)
       if i = j then (c : F) else 0 := by
     intro i j
     have := congrFun (congrFun hgc i) j
-    rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply] at this
+    rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply] at this
     rw [this, scalar_apply, diagonal_apply]
   set a := (g : Matrix (Fin n) (Fin n) K) i₀ i₀ with ha
   have hιa : ι a = c := by rw [ha, hent, ite_eq_left rfl]
@@ -85,7 +85,7 @@ theorem mem_range_projMap (ι : K →+* F) {x : projectiveSL n F} :
   · rintro ⟨y, rfl⟩
     obtain ⟨h, rfl⟩ := proj_surjective n K y
     refine ⟨SpecialLinearGroup.map ι h, fun i j => ⟨(h : Matrix (Fin n) (Fin n) K) i j, ?_⟩, rfl⟩
-    rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+    rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   · rintro ⟨g, hg, rfl⟩
     choose a ha using hg
     have hmap : ι.mapMatrix (Matrix.of a) = (g : Matrix (Fin n) (Fin n) F) := by
@@ -159,7 +159,7 @@ theorem commutator_fixedSubgroup_fieldAut_le (ι : K →+* F) {σ : F ≃+* F}
   rw [← map_commutatorElement]
   refine (mem_range_projMap ι).mpr ⟨⁅g, h⁆, fun i j => (hfix _).mp ?_, rfl⟩
   have := congrFun (congrFun (congrArg Subtype.val hc) i) j
-  rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply] at this
+  rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply] at this
   exact this
 
 theorem perfectCore_fixedSubgroup_fieldAut [Finite F] (hn : 3 ≤ n) (ι : K →+* F)
@@ -184,7 +184,7 @@ theorem entrywise_slConjugation (ι : K →+* F) (A : GL (Fin n) K)
         (SpecialLinearGroup.map ι g) := by
   ext i j
   rw [SpecialLinearGroup.map_apply_coe, CatalogueBHigherLinearAction.slConjugation_matrix,
-    CatalogueBHigherLinearAction.slConjugation_matrix, ← map_inv, RingHom.mapMatrix_apply,
+    CatalogueBHigherLinearAction.slConjugation_matrix, ← map_inv,
     Matrix.map_mul, Matrix.map_mul, SpecialLinearGroup.map_apply_coe]
   rfl
 
@@ -198,7 +198,7 @@ theorem entrywise_slFieldAut (ι : K →+* F) {ρ : K ≃+* K} {ρ' : F ≃+* F}
     CatalogueBHigherLinearField.slFieldEquiv (Fin n) ρ' (SpecialLinearGroup.map ι g) i j
   rw [CatalogueBHigherLinearField.slFieldEquiv_entry,
     CatalogueBHigherLinearField.slFieldEquiv_entry, SpecialLinearGroup.map_apply_coe,
-    RingHom.mapMatrix_apply, Matrix.map_apply, h]
+    Matrix.map_apply, h]
 
 theorem entrywise_slGraphAut (ι : K →+* F) (g : SpecialLinearGroup (Fin n) K) :
     SpecialLinearGroup.map ι (CatalogueBGraphForm.slGraphAut n K g) =

@@ -199,14 +199,14 @@ theorem map_compSL2_fixQ (c : Kˣ)
         (compSL2 (⟨(c : K) + ((c⁻¹ : Kˣ) : K), hct⟩ : fixQ K ℓ f)) =
       compSL2 ((c : K) + ((c⁻¹ : Kˣ) : K)) := by
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [compSL2]
 
 theorem map_neg_one_fixQ :
     Matrix.SpecialLinearGroup.map (fixQ K ℓ f).subtype (-1) = (-1 : SL2 K) := by
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe]
   ext i j
   fin_cases i <;> fin_cases j <;> simp
 

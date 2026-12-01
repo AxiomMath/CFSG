@@ -97,7 +97,7 @@ theorem fl3_cross_three {A : Type} [Group A] [Finite A] {K : Subgroup A} {F : Ty
     have hc : e (ι0 g) * tInv = tInv * e (ι0 g) := by
       have := blockSub_le_centralizer (blockEmb_mem g)
       rw [Subgroup.mem_centralizer_singleton_iff] at this
-      simpa [ι0] using this
+      simpa [ι0] using this.eq
     have hn := hJ (ι0 g) hc
     rw [Subgroup.mem_normalizer_iff] at hn ⊢
     intro h
@@ -148,7 +148,7 @@ theorem fl3_inner_cross_false {A : Type} [Group A] [Finite A] {K : Subgroup A} {
       refine hJ (e.symm (blockEmb g)) ?_
       have := blockSub_le_centralizer (blockEmb_mem g)
       rw [Subgroup.mem_centralizer_singleton_iff] at this
-      simpa using this
+      simpa using this.eq
     have hι : ι (-1) = ((e.symm tInv : ↥K) : A) := by simp [ι, blockEmb_neg_one]
     have hcomm' : ⁅X, zpowers (ι (-1))⁆ = X := by rw [hι]; exact hcomm
     have hK : Nat.card K = psl3Order (Nat.card F) := by

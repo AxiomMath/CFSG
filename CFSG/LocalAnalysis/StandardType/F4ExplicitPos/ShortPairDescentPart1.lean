@@ -183,7 +183,7 @@ theorem short_support_descent {k Ω : Type} [Field k] [Field Ω] [Algebra k Ω]
     rw [map_zero, ← map_spForm, hu, hv]
     simp only [spForm_smul_left', spForm_smul_right', spForm_add_left, spForm_add_right,
       haa, hbb, hab, hba]
-    try ring
+    ring
   have hAeq : A = (A i j)⁻¹ • (Matrix.vecMulVec u v + Matrix.vecMulVec v u) := by
     rw [← hAid, smul_smul, inv_mul_cancel₀ hAij, one_smul]
   have hN₀eq : N₀ = (A i j)⁻¹ • altNil u v := by

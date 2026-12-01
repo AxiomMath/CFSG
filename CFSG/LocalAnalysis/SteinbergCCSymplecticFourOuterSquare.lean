@@ -19,12 +19,12 @@ theorem map_residual {H H' : Type} [Group H] [Group H'] (e : H ≃* H') :
   simp only [Setup.X7b.residual, Subgroup.mem_map, Subgroup.mem_iInf]
   constructor
   · rintro ⟨y, hy, rfl⟩ k
-    rw [← map_derivedSeries_eq (f := e.toMonoidHom) e.surjective k]
+    rw [← Subgroup.map_derivedSeries_eq (f := e.toMonoidHom) e.surjective k]
     exact ⟨y, hy k, rfl⟩
   · intro hx
     refine ⟨e.symm x, fun k => ?_, by simp⟩
     have := hx k
-    rw [← map_derivedSeries_eq (f := e.toMonoidHom) e.surjective k] at this
+    rw [← Subgroup.map_derivedSeries_eq (f := e.toMonoidHom) e.surjective k] at this
     obtain ⟨y, hy, hyx⟩ := this
     have : y = e.symm x := by rw [← hyx]; simp
     rwa [← this]
@@ -126,11 +126,11 @@ theorem center_square_mem_residual
         ((e.subgroupMap _).trans (MulEquiv.subgroupCongr hcm)).symm
       have hperf : Group.IsPerfect (commutator (fixedSubgroup (minorAut K ^ (2 * 1)))) :=
         Group.IsPerfect.ofSurjective (f := f.toMonoidHom) f.surjective
-      have hstable : derivedSeries (fixedSubgroup (minorAut K ^ (2 * 1))) (1 + 1) =
-          derivedSeries (fixedSubgroup (minorAut K ^ (2 * 1))) 1 := by
-        rw [derivedSeries_succ, derivedSeries_one]
+      have hstable : Subgroup.derivedSeries (fixedSubgroup (minorAut K ^ (2 * 1))) (1 + 1) =
+          Subgroup.derivedSeries (fixedSubgroup (minorAut K ^ (2 * 1))) 1 := by
+        rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_one]
         exact commutator_self_of_perfect _ hperf
-      rw [residual_eq_of_stable hstable, derivedSeries_one, ← hcomm, commutator_def]
+      rw [residual_eq_of_stable hstable, Subgroup.derivedSeries_one, ← hcomm, commutator_def]
       exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
   · have hm : 1 ≤ m := by omega
     have hperf : Group.IsPerfect (fixedSubgroup (minorAut K ^ (2 * m + 1))) := by

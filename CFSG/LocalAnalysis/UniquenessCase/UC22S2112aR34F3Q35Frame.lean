@@ -669,7 +669,7 @@ private theorem forall_incl_eq_of_commute_oddPairFrame {F : Type} [Field F]
       induction k with
       | zero => simp
       | succ k ih =>
-        rw [pow_succ, LinearEquiv.mul_apply, hW, map_smul, ih, smul_smul, ← pow_succ']
+        rw [pow_succ, mul_apply_eq_comp, hW, map_smul, ih, smul_smul, ← pow_succ']
     have h1 : μ ^ (r ^ a) • Fr.incl 1 = 1 • Fr.incl 1 := by
       rw [← hsmul (r ^ a), hpow]
       simp
@@ -849,7 +849,7 @@ private theorem eq_one_of_commute_oddPairFrames_even {F : Type} [Field F] {m r a
     induction k with
     | zero => simp
     | succ k ih =>
-      rw [pow_succ, LinearEquiv.mul_apply, hz_form, map_smul, ih, smul_smul, ← pow_succ']
+      rw [pow_succ, mul_apply_eq_comp, hz_form, map_smul, ih, smul_smul, ← pow_succ']
   have hz : h z = z := by
     have h1 := hsmul (r ^ a)
     rw [hpow, hcpow, ← hz_form] at h1

@@ -10,7 +10,7 @@ theorem rank_one_abelian_two_group_cyclic (G : Type*) [CommGroup G] [Finite G]
     (hpgroup : IsPGroup 2 G) (hrank : NoCommutingDistinctInvolutions G) : IsCyclic G := by
   classical
   induction hcard : Nat.card G using Nat.strong_induction_on generalizing G with
-  | h cardinal hinduction =>
+  | ind cardinal hinduction =>
     cases subsingleton_or_nontrivial G with
     | inl hsubsingleton =>
       let _ := hsubsingleton

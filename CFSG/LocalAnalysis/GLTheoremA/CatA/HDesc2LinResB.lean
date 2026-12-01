@@ -488,8 +488,7 @@ theorem map_slBlk_map_subtype {σ : k ≃+* k} {k₀ : Subfield k} (hσ : ∀ c 
       slBlk (Matrix.SpecialLinearGroup.map k₀.subtype g) := by
   have hσ' : ∀ x : k₀, σ (x : k) = x := fun x => hσ x x.2
   ext i j
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_slBlk, RingHom.mapMatrix_apply,
-    Matrix.map_apply]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_slBlk, Matrix.map_apply]
   fin_cases i <;> fin_cases j <;>
     simp [blkMat, Matrix.SpecialLinearGroup.map_apply_coe, hσ']
 
@@ -513,7 +512,7 @@ theorem exists_slBlk_eq {k₀ : Subfield k} {Z : Matrix.SpecialLinearGroup (Fin 
   have hg₀ : (g₀ : Matrix (Fin 2) (Fin 2) k₀) = gm := rfl
   refine ⟨g₀, ?_⟩
   ext i j
-  rw [coe_slBlk, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, hg₀]
+  rw [coe_slBlk, Matrix.SpecialLinearGroup.map_apply_coe, hg₀]
   fin_cases i <;> fin_cases j <;> simp [blkMat, gm, h02, h12, h20, h21, h22]
 
 theorem glaPLayer_ne_bot_of_diagonal [Finite k] [CharP k 2] {σ : k ≃+* k} {f₀ : ℕ}
@@ -637,7 +636,7 @@ theorem glaPLayer_ne_bot_of_diagonal [Finite k] [CharP k 2] {σ : k ≃+* k} {f�
       intro i j
       have := congrArg (fun A : Matrix.SpecialLinearGroup (Fin 3) k =>
         (A : Matrix (Fin 3) (Fin 3) k) i j) hZσ
-      simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+      simp only [Matrix.SpecialLinearGroup.map_apply_coe, 
         Matrix.map_apply] at this
       exact RingHom.mem_eqLocusField.mpr this
     obtain ⟨g', hg'⟩ := exists_slBlk_eq hZmem (eq_zero_of_diagonal_commute hXZm hd02)

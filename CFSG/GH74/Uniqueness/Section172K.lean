@@ -228,7 +228,7 @@ theorem ZDSetup.exists_not_comm_of_tu
       exact (normalizer _).mul_mem hKt.2.1 (u_mem_normalizer_kGrp c)
   have hWt : W ≤ centralizer ({c.t} : Set X) := by
     intro w hw
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     rcases mem_klein.mp hw with h | h | h | h
     · rw [h, one_mul, mul_one]
     · rw [h]

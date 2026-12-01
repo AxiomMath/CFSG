@@ -91,7 +91,7 @@ theorem mk_eq_of_smul {y T : sesqUnitaryGroup B} {c : E} (hc : h.norm c = 1)
   refine QuotientGroup.eq.2 ⟨c, hc, ?_⟩
   refine LinearMap.ext fun v => ?_
   show unitaryOp (y⁻¹ * T) v = (c • (1 : Module.End E V)) v
-  rw [unitaryOp_mul, Module.End.mul_apply, hTc, map_smul, unitaryOp_inv_apply]
+  rw [unitaryOp_mul, mul_apply_eq_comp, hTc, map_smul, unitaryOp_inv_apply]
   simp
 
 section Sign
@@ -109,7 +109,7 @@ theorem signOp_apply (S : Finset ι) (i : ι) :
 omit [Fintype ι] in
 theorem signOp_mul_self (S : Finset ι) : signOp b S * signOp b S = 1 := by
   refine b.ext fun i => ?_
-  rw [Module.End.mul_apply, signOp_apply, map_smul, signOp_apply, smul_smul, Module.End.one_apply]
+  rw [mul_apply_eq_comp, signOp_apply, map_smul, signOp_apply, smul_smul, one_apply_eq_self]
   split_ifs <;> simp
 
 theorem signOp_isometry (hG : ∀ i j, B (b i) (b j) = if i = j then 1 else 0) (S : Finset ι) :
@@ -150,7 +150,7 @@ theorem permOp_apply (σ : ι → ι) (i : ι) : permOp b σ (b i) = b (σ i) :=
 omit [Fintype ι] [DecidableEq ι] in
 theorem permOp_mul_self {σ : ι → ι} (hσ : ∀ i, σ (σ i) = i) : permOp b σ * permOp b σ = 1 := by
   refine b.ext fun i => ?_
-  rw [Module.End.mul_apply, permOp_apply, permOp_apply, hσ, Module.End.one_apply]
+  rw [mul_apply_eq_comp, permOp_apply, permOp_apply, hσ, one_apply_eq_self]
 
 theorem permOp_isometry (hG : ∀ i j, B (b i) (b j) = if i = j then 1 else 0) {σ : ι → ι}
     (hσ : ∀ i, σ (σ i) = i) : ∀ x y, B (permOp b σ x) (permOp b σ y) = B x y := by
@@ -189,7 +189,7 @@ theorem signU_not_mem_Z (h2 : (2 : E) ≠ 0) {S : Finset ι} {i j : ι} (hi : i 
   have h1 := LinearMap.congr_fun hc' (b i)
   have h2' := LinearMap.congr_fun hc' (b j)
   rw [unitaryOp_signU, signOp_apply] at h1 h2'
-  simp only [hi, hj, ite_true, ite_false, LinearMap.smul_apply, Module.End.one_apply] at h1 h2'
+  simp only [hi, hj, ite_true, ite_false, LinearMap.smul_apply, one_apply_eq_self] at h1 h2'
   have hbi : b i ≠ 0 := b.ne_zero i
   have hbj : b j ≠ 0 := b.ne_zero j
   have h3 : (c + 1) • b i = 0 := by rw [add_smul, one_smul, ← h1]; simp
@@ -414,14 +414,14 @@ theorem AdaptedONB.permOp_anticomm (hAW : finrank E A = finrank E W) {T : V →�
       rw [AdaptedONB.b_inl]; exact hTA _ (Q.ea i).2
     have h2 : T (Q.b hc (Sum.inr (finCongr hAW i))) = -(μ • Q.b hc (Sum.inr (finCongr hAW i))) := by
       rw [AdaptedONB.b_inr]; exact hTW _ (Q.ew _).2
-    simp only [Module.End.mul_apply, LinearMap.neg_apply, permOp_apply, swapIdx, Sum.elim_inl, h1, h2,
+    simp only [mul_apply_eq_comp, LinearMap.neg_apply, permOp_apply, swapIdx, Sum.elim_inl, h1, h2,
       map_smul]
   · have h1 : T (Q.b hc (Sum.inr j)) = -(μ • Q.b hc (Sum.inr j)) := by
       rw [AdaptedONB.b_inr]; exact hTW _ (Q.ew j).2
     have h2 : T (Q.b hc (Sum.inl ((finCongr hAW).symm j))) =
         μ • Q.b hc (Sum.inl ((finCongr hAW).symm j)) := by
       rw [AdaptedONB.b_inl]; exact hTA _ (Q.ea _).2
-    simp only [Module.End.mul_apply, LinearMap.neg_apply, permOp_apply, swapIdx, Sum.elim_inr, h1, h2,
+    simp only [mul_apply_eq_comp, LinearMap.neg_apply, permOp_apply, swapIdx, Sum.elim_inr, h1, h2,
       map_smul, map_neg, neg_neg]
 
 theorem AdaptedONB.comm_signOp {T : V →ₗ[E] V} {μ : E} (hTA : ∀ a ∈ A, T a = μ • a)
@@ -431,11 +431,11 @@ theorem AdaptedONB.comm_signOp {T : V →ₗ[E] V} {μ : E} (hTA : ∀ a ∈ A, 
   rcases α with i | j
   · have h1 : T (Q.b hc (Sum.inl i)) = μ • Q.b hc (Sum.inl i) := by
       rw [AdaptedONB.b_inl]; exact hTA _ (Q.ea i).2
-    simp only [Module.End.mul_apply, signOp_apply, map_smul, h1]
+    simp only [mul_apply_eq_comp, signOp_apply, map_smul, h1]
     rw [smul_comm]
   · have h1 : T (Q.b hc (Sum.inr j)) = -(μ • Q.b hc (Sum.inr j)) := by
       rw [AdaptedONB.b_inr]; exact hTW _ (Q.ew j).2
-    simp only [Module.End.mul_apply, signOp_apply, map_smul, h1, map_neg, smul_neg]
+    simp only [mul_apply_eq_comp, signOp_apply, map_smul, h1, map_neg, smul_neg]
     rw [smul_comm]
 
 theorem AdaptedONB.exists_swap [FiniteDimensional E V]

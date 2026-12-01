@@ -96,7 +96,7 @@ theorem closure_adjacentSet : Subgroup.closure (adjacentSet E) = ⊤ := by
   map_mul' B C := by
     refine LinearMap.ext fun v => ?_
     rw [map_mul]
-    simp only [LinearMap.comp_apply, Module.End.mul_apply, toModel_fromModel h2]
+    simp only [LinearMap.comp_apply, mul_apply_eq_comp, toModel_fromModel h2]
 
 @[expose] def realize
     (h2 : (2 : E) = 0) :

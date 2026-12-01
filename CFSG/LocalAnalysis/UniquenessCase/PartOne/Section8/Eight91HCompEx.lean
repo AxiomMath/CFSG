@@ -265,7 +265,7 @@ private theorem k891hcompex_X_perfect {G : Type} [Group G] [Finite G] (D : Data 
     Group.IsPerfect ↥(R891X L (R891Z L S) n) := by
   have hn1 : n ≠ 1 := by omega
   rw [R891X, ite_eq_right hn1]
-  have hperf : Group.IsPerfect ↥((⨅ k : ℕ, derivedSeries
+  have hperf : Group.IsPerfect ↥((⨅ k : ℕ, Subgroup.derivedSeries
       ↥(L ⊓ Subgroup.centralizer (R891Z L S : Set G)) k) :
         Subgroup ↥(L ⊓ Subgroup.centralizer (R891Z L S : Set G))) :=
     CFSG.perfect_residual_characterization.2.2.1

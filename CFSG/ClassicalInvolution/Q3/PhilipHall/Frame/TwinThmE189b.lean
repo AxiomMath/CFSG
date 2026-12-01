@@ -37,8 +37,8 @@ theorem classicalClause_restrict (hcls : Q3CL.ClassicalClause Ω) (Y : Subgroup 
         ext x
         simp only [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
         constructor
-        · intro h; exact Subtype.ext (by simpa using h)
-        · intro h; simpa using congrArg Subtype.val h
+        · intro h; exact Subtype.ext (by simpa [Commute, SemiconjBy] using h)
+        · intro h; simpa [Commute, SemiconjBy] using congrArg Subtype.val h
       rw [← e]
       exact isSubnormal_subgroupOf_gen hsub Y
   commOdd := by

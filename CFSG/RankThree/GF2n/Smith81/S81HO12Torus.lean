@@ -28,7 +28,7 @@ variable {n : ℕ} {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V]
     show b.equiv (b.unitsSMul (pchar (c * d))) (Equiv.refl _) (b p) =
       (b.equiv (b.unitsSMul (pchar c)) (Equiv.refl _) *
         b.equiv (b.unitsSMul (pchar d)) (Equiv.refl _)) (b p)
-    rw [LinearEquiv.mul_apply, h1 (c * d), h1 d, map_smul, h1 c, smul_smul, pchar_mul,
+    rw [mul_apply_eq_comp, h1 (c * d), h1 d, map_smul, h1 c, smul_smul, pchar_mul,
       Units.val_mul, mul_comm]
 
 @[simp] theorem ptorus_apply_basis (b : Basis (PIdx n) K V) (c : Fin n → Kˣ) (p : PIdx n) :
@@ -110,7 +110,7 @@ private theorem swapV_mem {Q : QuadraticForm K V} {b : Basis (PIdx n) K V}
 private theorem swapV_mul_ptorus (b : Basis (PIdx n) K V) (i : Fin n) (μ : Kˣ) :
     swapV b i * ptorus b (Pi.mulSingle i μ) = ptorus b (Pi.mulSingle i μ⁻¹) * swapV b i := by
   refine b.ext' fun p => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ptorus_apply_basis, map_smul, swapV_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ptorus_apply_basis, map_smul, swapV_apply,
     ptorus_apply_basis]
   congr 1
   rcases p with j | j | j

@@ -147,7 +147,7 @@ theorem exc3_center_fixedGroup (θ : k →+* k) (hθ : ∀ c, θ (θ c) = c)
 
 end Torus
 
-theorem exc3_center_twistedE6 [Fact (Nat.Prime 3)] :
+theorem exc3_center_twistedE6 :
     Subgroup.center (twistedE6Group 3 1) = ⊥ := by
   refine exc3_center_fixedGroup (frobQ 3 1) (frobQ_frobQ 3 1 le_rfl) ?_
   rw [GaloisField.card 3 (2 * 1) (by norm_num)]
@@ -155,7 +155,6 @@ theorem exc3_center_twistedE6 [Fact (Nat.Prime 3)] :
 
 theorem exc3_center_twistedE6_model (hp : Nat.Prime 3) :
     Subgroup.center (modelUniv .twistedE6 0 3 1 hp).K = ⊥ := by
-  have : Fact (Nat.Prime 3) := ⟨hp⟩
   exact exc3_center_twistedE6
 
 end CFSG.ClassicalInvolution.Q3

@@ -72,21 +72,21 @@ theorem rk_add_of_orth {e f : Module.End K V} (he : e * e = e) (hef : e * f = 0)
       have h1 : (e * e) v = e v := by rw [he]
       have h2 : (f * e) v = 0 := by rw [hfe]; rfl
       simp only [LinearMap.add_apply]
-      rw [Module.End.mul_apply] at h1 h2
+      rw [mul_apply_eq_comp] at h1 h2
       rw [h1, h2, add_zero]
     · rintro _ ⟨v, rfl⟩
       refine ⟨f v, ?_⟩
       have h1 : (f * f) v = f v := by rw [hf]
       have h2 : (e * f) v = 0 := by rw [hef]; rfl
       simp only [LinearMap.add_apply]
-      rw [Module.End.mul_apply] at h1 h2
+      rw [mul_apply_eq_comp] at h1 h2
       rw [h1, h2, zero_add]
   have hinf : LinearMap.range e ⊓ LinearMap.range f = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨⟨u, rfl⟩, ⟨w, hw⟩⟩
     have h1 : (e * e) u = e u := by rw [he]
     have h2 : (e * f) w = 0 := by rw [hef]; rfl
-    rw [Module.End.mul_apply] at h1 h2
+    rw [mul_apply_eq_comp] at h1 h2
     rw [Submodule.mem_bot, ← h1, ← hw, h2]
   have h := Submodule.finrank_sup_add_finrank_inf_eq (LinearMap.range e) (LinearMap.range f)
   rw [hinf, finrank_bot, add_zero, ← hsup] at h
@@ -203,7 +203,7 @@ theorem two_eq_zero_end (h2 : (2 : K) = 0) : (2 : Module.End K V) = 0 := by
   ext v
   have h : (2 : Module.End K V) v = (2 : K) • v := by
     rw [show (2 : Module.End K V) = 1 + 1 from one_add_one_eq_two.symm, LinearMap.add_apply,
-      Module.End.one_apply, ← one_add_one_eq_two, add_smul, one_smul]
+      one_apply_eq_self, ← one_add_one_eq_two, add_smul, one_smul]
   rw [h, h2, zero_smul, LinearMap.zero_apply]
 
 omit [FiniteDimensional K V] in
@@ -214,14 +214,14 @@ theorem range_fixProj (h2 : (2 : K) = 0) {g : Module.End K V} (hg : g ^ 3 = 1) :
   constructor
   · rintro ⟨w, rfl⟩
     have e : (g - 1) * fp g = g ^ 3 - 1 := by noncomm_ring
-    rw [← Module.End.mul_apply, e, hg, sub_self, LinearMap.zero_apply]
+    rw [← mul_apply_eq_comp, e, hg, sub_self, LinearMap.zero_apply]
   · intro hv
     have hgv : g v = v := by
-      rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+      rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
       exact hv
     refine ⟨v, ?_⟩
-    have hg2 : (g ^ 2) v = v := by rw [pow_two, Module.End.mul_apply, hgv, hgv]
-    rw [LinearMap.add_apply, LinearMap.add_apply, Module.End.one_apply, hgv, hg2]
+    have hg2 : (g ^ 2) v = v := by rw [pow_two, mul_apply_eq_comp, hgv, hgv]
+    rw [LinearMap.add_apply, LinearMap.add_apply, one_apply_eq_self, hgv, hg2]
     have : v + v = (2 : K) • v := by rw [two_smul]
     rw [this, h2, zero_smul, zero_add]
 

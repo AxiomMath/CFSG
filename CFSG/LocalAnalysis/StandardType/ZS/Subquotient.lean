@@ -88,7 +88,7 @@ private theorem subquotEquiv_sub_one_mk {W₁ W₂ : Submodule (ZMod p) U} {t : 
     ((subquotEquiv W₁ W₂ t h₁ h₂ : Subquot W₁ W₂ →ₗ[ZMod p] Subquot W₁ W₂) - 1)
       (Submodule.Quotient.mk w) =
       Submodule.Quotient.mk ((t.ofSubmodules W₂ W₂ h₂).toLinearMap w - w) := by
-  rw [LinearMap.sub_apply, Module.End.one_apply]
+  rw [LinearMap.sub_apply, one_apply_eq_self]
   change subquotEquiv W₁ W₂ t h₁ h₂ (Submodule.Quotient.mk w) - Submodule.Quotient.mk w = _
   rw [subquotEquiv_mk]
   rfl
@@ -99,12 +99,12 @@ private theorem subquotEquiv_mul_self {W₁ W₂ : Submodule (ZMod p) U} {t : U 
     subquotEquiv W₁ W₂ t h₁ h₂ * subquotEquiv W₁ W₂ t h₁ h₂ = 1 := by
   ext x
   obtain ⟨w, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-  rw [LinearEquiv.mul_apply, subquotEquiv_mk, subquotEquiv_mk]
+  rw [mul_apply_eq_comp, subquotEquiv_mk, subquotEquiv_mk]
   change Submodule.Quotient.mk (t.ofSubmodules W₂ W₂ h₂ (t.ofSubmodules W₂ W₂ h₂ w)) =
     Submodule.Quotient.mk w
   rw [Submodule.Quotient.eq, Submodule.mem_comap]
   have hcoe : (t.ofSubmodules W₂ W₂ h₂ (t.ofSubmodules W₂ W₂ h₂ w) : U) = w := by
-    rw [LinearEquiv.ofSubmodules_apply, LinearEquiv.ofSubmodules_apply, ← LinearEquiv.mul_apply,
+    rw [LinearEquiv.ofSubmodules_apply, LinearEquiv.ofSubmodules_apply, ← mul_apply_eq_comp,
       htt]
     rfl
   have hXw : t.ofSubmodules W₂ W₂ h₂ (t.ofSubmodules W₂ W₂ h₂ w) = w := Subtype.ext hcoe
@@ -163,10 +163,10 @@ private theorem finrank_range_subquotEquiv_sub_one_le {W₁ W₂ : Submodule (ZM
 private theorem apply_eq_neg_of_mem_movedSpace {t : U ≃ₗ[ZMod p] U} (htt : t * t = 1)
     {a : U} (ha : a ∈ HardMathSupport.Kantor79.movedSpace t) : t a = -a := by
   obtain ⟨v, rfl⟩ := ha
-  rw [LinearMap.sub_apply, Module.End.one_apply]
+  rw [LinearMap.sub_apply, one_apply_eq_self]
   have h1 : t ((t : U →ₗ[ZMod p] U) v) = v := by
     have h := congrArg (fun e : U ≃ₗ[ZMod p] U => e v) htt
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   rw [map_sub, h1]
   abel
 
@@ -340,18 +340,18 @@ theorem pow_prime_eq_one_of_subquotHom_eq_one {H : Subgroup (U ≃ₗ[ZMod p] U)
   set N : Module.End (ZMod p) U := (k : U →ₗ[ZMod p] U) - 1 with hN
   have hNmemW₁ : ∀ w ∈ W₁, N w = 0 := by
     intro w hw
-    rw [hN, LinearMap.sub_apply, Module.End.one_apply]
+    rw [hN, LinearMap.sub_apply, one_apply_eq_self]
     have hw' : (k : U →ₗ[ZMod p] U) w = w := by simpa using hW₁ k k.2 w hw
     rw [hw', sub_self]
   have hNmemW₂ : ∀ v, N v ∈ W₂ := by
     intro v
-    rw [hN, LinearMap.sub_apply, Module.End.one_apply]
+    rw [hN, LinearMap.sub_apply, one_apply_eq_self]
     exact hW₂ k k.2 v
   have hN3 : N ^ 3 = 0 := by
     ext v
     have h1 : N v ∈ W₂ := hNmemW₂ v
     have h2 : N (N v) ∈ W₁ := by
-      rw [hN, LinearMap.sub_apply, Module.End.one_apply]
+      rw [hN, LinearMap.sub_apply, one_apply_eq_self]
       exact hkQ1 (N v) h1
     have h3 : N (N (N v)) = 0 := hNmemW₁ (N (N v)) h2
     show N (N (N v)) = 0
@@ -378,7 +378,7 @@ theorem pow_prime_eq_one_of_subquotHom_eq_one {H : Subgroup (U ≃ₗ[ZMod p] U)
   apply LinearEquiv.ext
   intro v
   have := congrArg (fun f : U →ₗ[ZMod p] U => f v) hkp
-  simpa [LinearEquiv.pow_apply, Module.End.pow_apply] using this
+  simpa [pow_apply_eq_iterate, pow_apply_eq_iterate] using this
 
 private theorem movedSpace_comap_map_mkQ_eq_range {s : U ≃ₗ[ZMod p] U}
     (hp : p ≠ 2) (hss : s * s = 1) {W₁ W₂ : Submodule (ZMod p) U}

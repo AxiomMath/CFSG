@@ -40,8 +40,9 @@ theorem s16jp_row_SL2 [Finite W] (hW2 : ∀ w : W, w ^ 2 = 1) {L : Subgroup (Mul
     B513N.card_fixV_le_of_sl2 hW2 L (commSub ⊤ L) hinv hcomm (n := 2) le_rfl hKcard hreal'
   rw [inf_comm] at hcard
   change padicValNat 2 (Nat.card ↥(commSub ⊤ L ⊓ fixV L)) ≤ 2
-  calc padicValNat 2 (Nat.card ↥(commSub ⊤ L ⊓ fixV L))
-      ≤ Nat.log 2 (Nat.card ↥(commSub ⊤ L ⊓ fixV L)) := padicValNat_le_nat_log _
+  rw [Nat.padicValNat_def]
+  calc multiplicity 2 (Nat.card ↥(commSub ⊤ L ⊓ fixV L))
+      ≤ Nat.log 2 (Nat.card ↥(commSub ⊤ L ⊓ fixV L)) := multiplicity_le_nat_log _
     _ ≤ Nat.log 2 (2 ^ 2) := Nat.log_mono_right hcard
     _ = 2 := Nat.log_pow (by norm_num) 2
 

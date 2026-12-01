@@ -108,7 +108,7 @@ theorem spModelSL_mem_blockSpecialLinear {k : Fin n} {x : StatedSp n F}
   intro a b hab
   rw [coe_spModelSL, submatrix_apply, ← mat_apply,
     hx _ _ (fun h => hab.elim (fun ha => ha (mem_spModelPlane.2 h.1))
-      (fun hb => hb (mem_spModelPlane.2 h.2))), one_apply, one_apply]
+      (fun hb => hb (mem_spModelPlane.2 h.2))), Matrix.one_apply, Matrix.one_apply]
   by_cases h : a = b
   · simp [h]
   · simp [h]

@@ -115,6 +115,7 @@ theorem IsTypeH2.centralizer_le_of_orders {G : Type} [Group G] [Finite G] {z : G
   have h60 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
     rw [Nat.card_eq_fintype_card, card_alternatingGroup]
     decide
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hYtop : Y = ⊤ := subgroup_eq_top_of_fifteen_dvd h60 hd15
   have hXtop : ∀ a : OTwoQuot P1, a ∈ X := by
     intro a

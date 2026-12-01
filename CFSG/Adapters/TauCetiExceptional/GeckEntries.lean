@@ -30,7 +30,7 @@ theorem pow_apply_of_apply {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Decida
   | zero =>
     simp [Matrix.one_apply, Finsupp.single_apply, ℓ.injective.eq_iff, eq_comm]
   | succ k ih =>
-    rw [pow_succ', pow_succ', Matrix.mul_apply, Module.End.mul_apply,
+    rw [pow_succ', pow_succ', Matrix.mul_apply, mul_apply_eq_comp,
       eq_sum_single ℓ ((T ^ k) (Finsupp.single (ℓ y) 1)), map_sum, Finsupp.finsetSum_apply]
     refine Finset.sum_congr rfl fun z _ => ?_
     rw [map_smul, Finsupp.smul_apply, smul_eq_mul, ← ih, ← h, mul_comm]

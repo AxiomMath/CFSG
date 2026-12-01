@@ -146,7 +146,7 @@ theorem nqCoreQuotPreimage_facts {H : Subgroup G} {r : ℕ} (hr : r.Prime) (hr2 
   set Y := nqOddPart E with hYdef
   have hQ : (CFSG.pCore 2 ↥H).map H.subtype = pCoreOf 2 H := by
     unfold pCoreOf
-    try with_reducible rfl
+    with_reducible rfl
   have hPE' : CFSG.pCore 2 ↥H ≤ E' := by
     intro x hx
     rw [hE'def, mem_comap]
@@ -220,7 +220,7 @@ theorem exists_escaping_detector {T L M H : Subgroup G} (h : QTNQ T L M) (hTH : 
     (NQCore.isSylowIn_of_quasithin h.sylow hTH)
   have hQ : (CFSG.pCore 2 ↥H).map H.subtype = pCoreOf 2 H := by
     unfold pCoreOf
-    try with_reducible rfl
+    with_reducible rfl
   have hPM : CFSG.pCore 2 ↥H ≤ M.subgroupOf H := fun x hx =>
     mem_subgroupOf.mpr (h.t_le (hPT (hQ ▸ mem_map_of_mem _ hx)))
   have hWc : W.comap π = M.subgroupOf H := by

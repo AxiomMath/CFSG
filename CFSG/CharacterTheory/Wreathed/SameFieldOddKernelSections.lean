@@ -19,7 +19,8 @@ theorem map_mem_squareRootSection (α : M →* X) {y g : M}
       (orderOf_map_dvd α v))
   have hcentralX : α v ∈ Subgroup.centralizer ({α y} : Set X) := by
     rw [Subgroup.mem_centralizer_singleton_iff] at hcentral ⊢
-    simpa only [map_mul] using congrArg α hcentral
+    exact (commute_iff_eq (α v) (α y)).mpr (by
+      simpa only [map_mul] using congrArg α ((commute_iff_eq v y).mp hcentral))
   refine ⟨h, α v, hh, hvX, hcentralX, ?_⟩
   obtain ⟨a, ha⟩ := isConj_iff.mp hconj
   apply isConj_iff.mpr

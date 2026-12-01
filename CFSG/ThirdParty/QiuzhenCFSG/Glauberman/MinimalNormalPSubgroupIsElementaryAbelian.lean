@@ -22,7 +22,7 @@ public theorem minimalNormal_pSubgroup_isElementaryAbelian
   classical
   have hnilpotent : Group.IsNilpotent H := hHp.isNilpotent
   have hsolvable : Group.IsSolvable H :=
-    @IsNilpotent.to_isSolvable H _ hnilpotent
+    @Group.IsNilpotent.to_isSolvable H _ hnilpotent
   obtain ⟨r, hrprime, hHelem⟩ :=
     @minimalNormal_solvable_exists_isElementaryAbelian Q _ _ H _ _ hsolvable
   have hnontrivial : Nontrivial H := (Subgroup.nontrivial_iff_ne_bot H).2 hHne

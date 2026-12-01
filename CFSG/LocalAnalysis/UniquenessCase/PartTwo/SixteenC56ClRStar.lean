@@ -46,7 +46,7 @@ private theorem le_rStarMV_of_forall_rk_imgTil_le (M : Subgroup G) {V : Subgroup
   have hmU : mSub U = rk ↥(imgTil ⊥ V hV U) := by
     have := s15_Infra_mSub_eq_rk_imgTil_add ⊥ V U hV hUV
     rw [hinf] at this
-    simpa [mSub, rk] using this
+    simpa [mSub, rk, Nat.padicValNat_def] using this
   have hq := mSub_eq_mQuot_add V U hV hUV
   have hbU := hb U hUV hUN
   exact_mod_cast (by omega : c ≤ E3.mQuot V U)
@@ -65,7 +65,7 @@ theorem c33_four_le_rStarMV (D : Data G) (h61 : UC6.R6_1 D) (hext : DataExt D) (
     have h0 : mSub (⊥ : Subgroup G) = 0 := rk_bot
     rw [h0] at h1
     have h2 : padicValNat 2 ((2 ^ 2) ^ 4) = 8 := by
-      rw [← pow_mul, padicValNat.prime_pow]
+      rw [← pow_mul, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     omega
   have hW2 : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := fun w => by
     rw [pow_two]

@@ -43,7 +43,7 @@ theorem BlockData.pow_comm_mem [Q.Normal] (hb : BlockData Q X W c) (k : ℕ) :
   | zero => intro q _; simp
   | succ k ih =>
     intro q hq
-    have hq' : c ^ k * q * (c ^ k)⁻¹ ∈ Q := Subgroup.Normal.conj_mem inferInstance q hq _
+    have hq' : c ^ k * q * (c ^ k)⁻¹ ∈ Q := Subgroup.Normal.conj_mem q hq _
     have h1 := ih q hq
     have h2 := hb.comm_mem q⁻¹ (Q.inv_mem hq)
     have h3 := hb.a4.conj_mem h1
@@ -277,7 +277,7 @@ theorem commutator_mem [Finite Γ] [Q.Normal]
         rintro g ⟨hgN, hg⟩
         refine ⟨N.inv_mem hgN, fun q hq => ?_⟩
         have hq' : g⁻¹ * q * g ∈ Q := by
-          simpa using Subgroup.Normal.conj_mem inferInstance q hq g⁻¹
+          simpa using Subgroup.Normal.conj_mem q hq g⁻¹
         have h1 := hg _ hq'
         have e : q⁻¹ * (g⁻¹ * q * g⁻¹⁻¹) =
             ((g⁻¹ * q * g)⁻¹ * (g * (g⁻¹ * q * g) * g⁻¹))⁻¹ := by group
@@ -358,7 +358,7 @@ theorem exists_conj_commute [Finite Γ] [Q.Normal]
     rintro _ ⟨w, hw, rfl⟩
     obtain ⟨w₀, hw₀, hwc⟩ := hconj w hw
     have hx'Q : c' * w₀ * c'⁻¹ ∈ Q :=
-      Subgroup.Normal.conj_mem inferInstance w₀ (hX.le_Q hw₀) c'
+      Subgroup.Normal.conj_mem w₀ (hX.le_Q hw₀) c'
     have hxy : (c' * w₀ * c'⁻¹) * y = y * (c' * w₀ * c'⁻¹) := hX.central _ hx'Q y hyW
     have e : c' * (w * c) * c'⁻¹ =
         (y * ((c' * w₀ * c'⁻¹) * c * (c' * w₀ * c'⁻¹)⁻¹ * c⁻¹)) * c := by
@@ -384,7 +384,7 @@ theorem normalizes_of_commute [Q.Normal] {c' : Γ} (hX : BlockData Q X W c) (hcc
     ∀ w ∈ W, c' * w * c'⁻¹ ∈ W := by
   intro w hw
   obtain ⟨w₀, hw₀, rfl⟩ := hX.a4.exists_mul_conj_inv_eq hw
-  have hyQ : c' * w₀ * c'⁻¹ ∈ Q := Subgroup.Normal.conj_mem inferInstance w₀ (hX.le_Q hw₀) c'
+  have hyQ : c' * w₀ * c'⁻¹ ∈ Q := Subgroup.Normal.conj_mem w₀ (hX.le_Q hw₀) c'
   have hcc' : c' * c * c'⁻¹ = c := by
     calc c' * c * c'⁻¹ = c * c' * c'⁻¹ := by rw [hcc]
       _ = c := by group

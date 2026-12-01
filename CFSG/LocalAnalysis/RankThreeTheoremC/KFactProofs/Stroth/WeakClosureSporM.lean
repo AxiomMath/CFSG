@@ -10,7 +10,13 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure
 
 open CFSG.Blueprint.NativeSporadic CFSG.Open CFSG.RankThree.PartOne.StrongP
 
-theorem wcSporadicAt_M_of_data [Finite (Carrier .M)]
+/-- Finiteness of the `y443Derived` model of the monster, recorded as a global instance
+so that the theorems below need no local finiteness assumption. -/
+instance WeakClosureSporM_finiteCarrierM : Finite (Carrier .M) := by
+  obtain ⟨-, hcard, -⟩ := CFSG.HardMathSupport.Timmesfeld.Coordinator.sporadicBMData_holds
+  exact Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num [monsterOrder])
+
+theorem wcSporadicAt_M_of_data
     (hcard : Nat.card (Carrier .M) = monsterOrder)
     (h3 : HasNoncommPair 3 (Carrier .M)) (h5 : HasNoncommPair 5 (Carrier .M))
     (h7 : HasNoncommPair 7 (Carrier .M)) (h13 : HasNoncommPair 13 (Carrier .M))
@@ -39,7 +45,7 @@ theorem wcSporadicAt_M_of_data [Finite (Carrier .M)]
   all_goals (exfalso; norm_num at hdvd)
 
 theorem wcSporadicAt_M_of_eleven
-    [Finite (Carrier .M)] (h11 : WCOn 11 (Carrier .M)) : WCSporadicAt .M := by
+    (h11 : WCOn 11 (Carrier .M)) : WCSporadicAt .M := by
   obtain ⟨-, hcard, h13⟩ := CFSG.HardMathSupport.Timmesfeld.Coordinator.sporadicBMData_holds
   have : IsSimpleGroup (Carrier .M) :=
     CFSG.AGLEmbedding.Norton.OrdinaryProofs.carrier_M_simple

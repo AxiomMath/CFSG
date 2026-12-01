@@ -48,7 +48,9 @@ theorem exists_lift_linear {K' : Type} [Group K'] [Finite F] {f n : ℕ} [Fact f
     omega
   have hCa : Nat.card (unitsPPart F f) = f ^ padicValNat f (Fintype.card F - 1) :=
     card_unitsPPart F f
-  have ha : 1 ≤ padicValNat f (Fintype.card F - 1) := one_le_padicValNat_of_dvd hF1.ne' hfF'
+  have ha : 1 ≤ padicValNat f (Fintype.card F - 1) := by
+    rw [Nat.padicValNat_def]
+    exact one_le_multiplicity_of_dvd hF1.ne' hfF'
   have hrange : (SpecialLinearGroup.toGL : SpecialLinearGroup (Fin n) F →* GL (Fin n) F).range =
       CFSG.Open.StatedSL n F := (CFSG.Open.StatedAPI.statedSL_eq_range_toGL n F).symm
   have hcF : ¬ f ∣ Fintype.card F := fun h => by

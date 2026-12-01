@@ -36,7 +36,7 @@ theorem exists_zpowers_of_odd_centralizer {X : Type} [Group X] {p f : ℕ} [Fact
   refine ⟨e'.symm c₀, fun x hx hodd => ?_⟩
   have hxc : e' x ∈ Subgroup.centralizer ({e' g} : Set PSL(2, K)) := by
     rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-    rw [← map_mul, ← map_mul, hx]
+    exact hx.map e'
   set z : Subgroup.centralizer ({e' g} : Set PSL(2, K)) := ⟨e' x, hxc⟩ with hz
   have hzodd : Odd (orderOf (d z)) := by
     rw [MulEquiv.orderOf_eq, ← Subgroup.orderOf_coe, hz]

@@ -92,7 +92,7 @@ theorem hyperGen_top_of_aniso [Finite K] (hp : p.Prime) (hp2 : p ≠ 2) (hpK : (
           rw [← hzW]
           exact ⟨w, hw, rfl⟩
         have hgz : g = a * (a⁻¹ * g) := by group
-        rw [hgz, spEnd_mul, Module.End.mul_apply]
+        rw [hgz, spEnd_mul, mul_apply_eq_comp]
         exact hstab a ha _ hzw }
   have htop := S.hyperClosure_eq_top hq
   intro k _

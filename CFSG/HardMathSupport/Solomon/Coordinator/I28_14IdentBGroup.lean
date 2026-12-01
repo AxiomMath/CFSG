@@ -45,7 +45,7 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 namespace CFSG.HardMathSupport.Solomon.Coordinator
 
 @[expose] def i28_14_identB_inf {G : Type} [Group G] (K : Subgroup G) : Subgroup G :=
-  (⨅ n : ℕ, derivedSeries ↥K n).map K.subtype
+  (⨅ n : ℕ, Subgroup.derivedSeries ↥K n).map K.subtype
 
 theorem i28_14_identB_ne_bot {G : Type} [Group G] {K : Subgroup G}
     (h : ∃ a b : ↥K, a * b ≠ b * a) : K ≠ ⊥ := by
@@ -57,21 +57,21 @@ theorem i28_14_identB_ne_bot {G : Type} [Group G] {K : Subgroup G}
   simp
 
 theorem i28_14_identB_derivedSeries_pi {ι : Type} [Finite ι] {G : ι → Type} [∀ i, Group (G i)]
-    (n : ℕ) (h : ∀ i, derivedSeries (G i) n = ⊥) : derivedSeries (∀ i, G i) n = ⊥ := by
+    (n : ℕ) (h : ∀ i, Subgroup.derivedSeries (G i) n = ⊥) : Subgroup.derivedSeries (∀ i, G i) n = ⊥ := by
   rw [eq_bot_iff]
   intro g hg
   rw [Subgroup.mem_bot]
   funext i
-  have h1 := map_derivedSeries_le_derivedSeries (Pi.evalMonoidHom G i) n ⟨g, hg, rfl⟩
+  have h1 := Subgroup.map_derivedSeries_le_derivedSeries (Pi.evalMonoidHom G i) n ⟨g, hg, rfl⟩
   rw [h i, Subgroup.mem_bot] at h1
   exact h1
 
 theorem i28_14_identB_derivedSeries_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (n : ℕ)
-    (h : derivedSeries A n = ⊥) : derivedSeries B n = ⊥ := by
+    (h : Subgroup.derivedSeries A n = ⊥) : Subgroup.derivedSeries B n = ⊥ := by
   rw [eq_bot_iff]
   intro x hx
   rw [Subgroup.mem_bot]
-  have h1 := map_derivedSeries_le_derivedSeries e.symm.toMonoidHom n ⟨x, hx, rfl⟩
+  have h1 := Subgroup.map_derivedSeries_le_derivedSeries e.symm.toMonoidHom n ⟨x, hx, rfl⟩
   rw [h, Subgroup.mem_bot] at h1
   exact e.symm.injective (h1.trans (map_one e.symm).symm)
 
@@ -85,15 +85,15 @@ theorem i28_14_identB_inf_le {G : Type} [Group G] {Wj A : Subgroup G} [Finite Wj
       (Subgroup.inclusion_injective hAW))
   obtain ⟨⟨hsimp, hab⟩, -⟩ := (inputMcLaughlinTypeFacts_holds ↥Wj hW).2 hnsW
   obtain ⟨⟨-, habA⟩, -⟩ := (inputMcLaughlinTypeFacts_holds ↥A hA).2 hns
-  set L : Subgroup ↥Wj := ⨅ n : ℕ, derivedSeries ↥Wj n with hL
-  set LA : Subgroup ↥A := ⨅ n : ℕ, derivedSeries ↥A n with hLA
+  set L : Subgroup ↥Wj := ⨅ n : ℕ, Subgroup.derivedSeries ↥Wj n with hL
+  set LA : Subgroup ↥A := ⨅ n : ℕ, Subgroup.derivedSeries ↥A n with hLA
   set f : ↥A →* ↥Wj := Subgroup.inclusion hAW with hf
   have hLAne : LA ≠ ⊥ := i28_14_identB_ne_bot (K := LA) habA
   have hLAL : LA.map f ≤ L := by
     rintro _ ⟨y, hy, rfl⟩
     rw [hL, Subgroup.mem_iInf]
     intro n
-    exact map_derivedSeries_le_derivedSeries f n ⟨y, (Subgroup.mem_iInf.1 hy) n, rfl⟩
+    exact Subgroup.map_derivedSeries_le_derivedSeries f n ⟨y, (Subgroup.mem_iInf.1 hy) n, rfl⟩
   have hconj : ∀ w : ↥Wj, ∀ x ∈ LA.map f, w * x * w⁻¹ ∈ LA.map f := by
     intro w x hx
     obtain ⟨y, hy, rfl⟩ := hx
@@ -102,15 +102,16 @@ theorem i28_14_identB_inf_le {G : Type} [Group G] {Wj A : Subgroup G} [Finite Wj
     have hφ : φ y ∈ LA := by
       rw [hLA, Subgroup.mem_iInf]
       intro n
-      exact map_derivedSeries_le_derivedSeries φ n ⟨y, (Subgroup.mem_iInf.1 hy) n, rfl⟩
+      exact Subgroup.map_derivedSeries_le_derivedSeries φ n ⟨y, (Subgroup.mem_iInf.1 hy) n, rfl⟩
     exact ⟨φ y, hφ, Subtype.ext rfl⟩
   have hN : ((LA.map f).subgroupOf L).Normal := by
     refine ⟨fun n hn g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     exact hconj g _ hn
   have hLsub : L ≤ LA.map f := by
-    have := hN
-    rcases hsimp.eq_bot_or_eq_top_of_normal ((LA.map f).subgroupOf L) with h | h
+    have hsimpL : IsSimpleGroup ↥L := hsimp
+    have hNL : ((LA.map f).subgroupOf L).Normal := hN
+    rcases hsimpL.eq_bot_or_eq_top_of_normal ((LA.map f).subgroupOf L) with h | h
     · exfalso
       apply hLAne
       rw [eq_bot_iff]

@@ -544,7 +544,7 @@ theorem hermitianWeylGL_mul_torus_mul_weyl (k : Kˣ) :
   fin_cases i <;> fin_cases j <;>
     simp [hermitianWeylGL, hermitianWeylMatrix, hermitianTorusMatrix, Matrix.mul_apply,
       Fin.sum_univ_three, map_inv₀]
-  all_goals ring
+  ring
 
 theorem weyl_mul_torus_mul_weyl (k : Kˣ) :
     weyl J hJ * torus J hJ k * weyl J hJ = torus J hJ (Units.map J.conj.toMonoidHom k)⁻¹ := by
@@ -572,12 +572,12 @@ theorem hermitianWeylGL_mul_unipotent_mul_weyl (z : Coord J) (hb : z.1.2 ≠ 0) 
         hermitianUnipotentMatrix J (weylCoordRight J z)) i j
   fin_cases i <;> fin_cases j <;>
     simp [hermitianWeylMatrix, hermitianUnipotentMatrix, hermitianTorusMatrix, weylCoord,
-      weylCoordRight, Matrix.mul_apply, Fin.sum_univ_three]
-  all_goals field_simp [hb, hconjb]
-  all_goals first
-    | ring1
-    | linear_combination z.2
-    | linear_combination -z.2
+      weylCoordRight, Matrix.mul_apply, Fin.sum_univ_three] <;>
+    field_simp [hb, hconjb] <;>
+    first
+      | ring1
+      | linear_combination z.2
+      | linear_combination -z.2
 
 theorem weyl_mul_root_mul_weyl (z : Coord J) (hz : z ≠ 1) :
     weyl J hJ * root J hJ z * weyl J hJ =

@@ -56,7 +56,7 @@ theorem pow_three_eq_zero_of_commute {K V : Type*} [Field K] [AddCommGroup V] [M
   let : Module (AdjoinRoot f) V := Module.compHom V ψ
   have hsmul : ∀ (l : AdjoinRoot f) (v : V), l • v = ψ l v := fun _ _ => rfl
   have : IsScalarTower K (AdjoinRoot f) V := ⟨fun c l v => by
-    rw [hsmul, hsmul, Algebra.smul_def, map_mul, Module.End.mul_apply, AdjoinRoot.algebraMap_eq,
+    rw [hsmul, hsmul, Algebra.smul_def, map_mul, mul_apply_eq_comp, AdjoinRoot.algebraMap_eq,
       ← AdjoinRoot.mk_C, hψ, aeval_C, Module.algebraMap_end_apply]⟩
   have hL : Module.finrank K (AdjoinRoot f) = 2 := by
     rw [(AdjoinRoot.powerBasis hfirr.ne_zero).finrank, AdjoinRoot.powerBasis_dim, hfdeg]
@@ -83,7 +83,7 @@ theorem pow_three_eq_zero_of_commute {K V : Type*} [Field K] [AddCommGroup V] [M
     | zero => intro v; rfl
     | succ k ih =>
       intro v
-      rw [pow_succ', pow_succ', Module.End.mul_apply, Module.End.mul_apply, ih]
+      rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, ih]
       rfl
   have hNL : IsNilpotent NL := by
     obtain ⟨k, hk⟩ := hN
@@ -97,9 +97,9 @@ theorem restrict_pow_apply {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
   induction k generalizing x with
   | zero => rfl
   | succ k ih =>
-    rw [pow_succ', Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
     show f ((((f.restrict hf) ^ k) x : p) : V) = _
-    rw [ih, pow_succ', Module.End.mul_apply]
+    rw [ih, pow_succ', mul_apply_eq_comp]
 
 theorem quasithinThreeCentTwoExp_holds : QuasithinThreeCentTwoExp := by
   intro K _ _ _ hK3 z hz3 hz1 y hyz hy
@@ -160,7 +160,7 @@ theorem quasithinThreeCentTwoExp_holds : QuasithinThreeCentTwoExp := by
     calc (Z - 1 : Module.End K (quasithinZorn K)) (N x) =
           ((Z - 1) * N : Module.End K (quasithinZorn K)) x := rfl
       _ = (N * (Z - 1) : Module.End K (quasithinZorn K)) x := by rw [e]
-      _ = 0 := by rw [Module.End.mul_apply, hx, map_zero]
+      _ = 0 := by rw [mul_apply_eq_comp, hx, map_zero]
   have hMinv : ∀ x ∈ M, N x ∈ M := fun x hx => by
     rw [hMdef, LinearMap.mem_ker] at hx ⊢
     have e : (Z ^ 2 + Z + 1) * N = N * (Z ^ 2 + Z + 1) :=
@@ -168,7 +168,7 @@ theorem quasithinThreeCentTwoExp_holds : QuasithinThreeCentTwoExp := by
     calc (Z ^ 2 + Z + 1 : Module.End K (quasithinZorn K)) (N x) =
           ((Z ^ 2 + Z + 1) * N : Module.End K (quasithinZorn K)) x := rfl
       _ = (N * (Z ^ 2 + Z + 1) : Module.End K (quasithinZorn K)) x := by rw [e]
-      _ = 0 := by rw [Module.End.mul_apply, hx, map_zero]
+      _ = 0 := by rw [mul_apply_eq_comp, hx, map_zero]
   have hZM : ∀ x ∈ M, Z x ∈ M := fun x hx => by
     rw [hMdef, LinearMap.mem_ker] at hx ⊢
     have e : (Z ^ 2 + Z + 1) * Z = Z * (Z ^ 2 + Z + 1) :=
@@ -176,7 +176,7 @@ theorem quasithinThreeCentTwoExp_holds : QuasithinThreeCentTwoExp := by
     calc (Z ^ 2 + Z + 1 : Module.End K (quasithinZorn K)) (Z x) =
           ((Z ^ 2 + Z + 1) * Z : Module.End K (quasithinZorn K)) x := rfl
       _ = (Z * (Z ^ 2 + Z + 1) : Module.End K (quasithinZorn K)) x := by rw [e]
-      _ = 0 := by rw [Module.End.mul_apply, hx, map_zero]
+      _ = 0 := by rw [mul_apply_eq_comp, hx, map_zero]
   obtain ⟨k, hk⟩ := hy
   have hYk : Y ^ 2 ^ k = 1 := by
     rw [hYdef, ← coe_end_pow, ← Subgroup.coe_pow, hk]
@@ -194,7 +194,7 @@ theorem quasithinThreeCentTwoExp_holds : QuasithinThreeCentTwoExp := by
   have hBne : B ≠ ⊥ := by
     intro hB0
     have h1 : zornOne ∈ B := by
-      rw [hBdef, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      rw [hBdef, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       exact quasithinG2_one z.2
     rw [hB0, Submodule.mem_bot] at h1
     have := congrArg Prod.fst h1
@@ -208,13 +208,13 @@ theorem quasithinThreeCentTwoExp_holds : QuasithinThreeCentTwoExp := by
     refine LinearMap.ext fun x => Subtype.ext ?_
     have hx : (Z ^ 2 + Z + 1 : Module.End K (quasithinZorn K)) x = 0 := LinearMap.mem_ker.mp x.2
     rw [LinearMap.add_apply, LinearMap.add_apply, Submodule.coe_add, Submodule.coe_add,
-      restrict_pow_apply, LinearMap.restrict_apply, Module.End.one_apply, LinearMap.zero_apply,
+      restrict_pow_apply, LinearMap.restrict_apply, one_apply_eq_self, LinearMap.zero_apply,
       Submodule.coe_zero]
-    rw [LinearMap.add_apply, LinearMap.add_apply, Module.End.one_apply] at hx
+    rw [LinearMap.add_apply, LinearMap.add_apply, one_apply_eq_self] at hx
     exact hx
   have hNMZ : Commute (N.restrict hMinv) (Z.restrict hZM) := by
     refine LinearMap.ext fun x => Subtype.ext ?_
-    rw [Module.End.mul_apply, Module.End.mul_apply, LinearMap.restrict_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, LinearMap.restrict_apply,
       LinearMap.restrict_apply, LinearMap.restrict_apply, LinearMap.restrict_apply]
     show N (Z x) = Z (N x)
     exact congrArg (fun φ : Module.End K (quasithinZorn K) => φ x) hNZ.eq
@@ -233,7 +233,7 @@ theorem quasithinThreeCentTwoExp_holds : QuasithinThreeCentTwoExp := by
       have h0 : (N ^ 3) m = 0 := by
         rw [← restrict_pow_apply N hMinv 3 ⟨m, hm⟩, hM3]
         rfl
-      rw [show (4 : ℕ) = 3 + 1 from rfl, pow_succ', Module.End.mul_apply, h0, map_zero]
+      rw [show (4 : ℕ) = 3 + 1 from rfl, pow_succ', mul_apply_eq_comp, h0, map_zero]
     rw [map_add, e1, e2, add_zero, LinearMap.zero_apply]
   have hY4 : Y ^ 4 = 1 := by
     have e := sub_pow_char_pow_of_commute (p := 2) (n := 2) (h := Commute.one_right Y)

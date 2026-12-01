@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Sylow155R1L3OddU35K
 import CFSG.RankThree.PartTwo.Sec15.Item1520StepsProofTools
 public import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 public import CFSG.RankThree.PartTwo.Sec16.Item164Proof
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -15,7 +16,7 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
 
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L : Subgroup G}
 
-theorem eq_one_of_two_elem_of_u35 (h : Sec15R G A c L) [Fact (Nat.Prime 5)]
+theorem eq_one_of_two_elem_of_u35 (h : Sec15R G A c L)
     (φU : ↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* CFSG.Assembly.RankThreeEven.projSU 3 5 1)
     (hsimp : IsSimpleGroup ↥L)
     (hodd : Odd (Nat.card ↥(Subgroup.centralizer ({c} : Set G) ⊓
@@ -64,7 +65,7 @@ theorem eq_one_of_two_elem_of_u35 (h : Sec15R G A c L) [Fact (Nat.Prime 5)]
   exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop (orderOf_dvd_of_pow_eq_one hk)
     (Subgroup.orderOf_dvd_natCard _ hmem))
 
-theorem false_of_u35_of_field (h : Sec15R G A c L) [Fact (Nat.Prime 5)]
+theorem false_of_u35_of_field (h : Sec15R G A c L)
     (φU : ↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* CFSG.Assembly.RankThreeEven.projSU 3 5 1)
     (hsimp : IsSimpleGroup ↥L)
     (hodd : Odd (Nat.card ↥(Subgroup.centralizer ({c} : Set G) ⊓

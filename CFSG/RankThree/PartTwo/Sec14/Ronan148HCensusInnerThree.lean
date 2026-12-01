@@ -98,10 +98,10 @@ theorem OLCfg.exists_innerCfg (hcfg : OLCfg P L Q) (hZL : Subgroup.center L = �
       set x₀ : I := ⟨p₀, hPI hp₀⟩ with hx₀
       refine ⟨φ x₀, ⟨x₀, hp₀, rfl⟩, fun h => hp₀z (hcfg.cent p₀ hp₀ ((hker x₀).mp h)), ?_⟩
       rintro _ ⟨y, hy, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
       apply Subtype.ext
-      exact Subgroup.mem_centralizer_singleton_iff.mp (hQp₀ hy)
+      simpa using (Subgroup.mem_centralizer_singleton_iff.mp (hQp₀ hy)).eq
     ·
       intro hBV
       have hPQ : ∀ x ∈ P, ∀ y ∈ Q, x * y = y * x := by

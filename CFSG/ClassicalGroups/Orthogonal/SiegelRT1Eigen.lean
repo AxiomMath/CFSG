@@ -11,7 +11,7 @@ theorem twisted_pow_apply_of_apply_eq_smul {K A : Type*} [Field K] [AddCommGroup
     (R ^ n) u = c ^ n • u := by
   induction n with
   | zero => simp
-  | succ n ih => rw [pow_succ', Module.End.mul_apply, ih, map_smul, hu, smul_smul, pow_succ]
+  | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hu, smul_smul, pow_succ]
 
 theorem twisted_apply_exists_smul {K A : Type*} [Field K] [AddCommGroup A] [Module K A]
     (f : K →+* Module.End K A) (α : K) (hα : ∀ a : K, a ≠ 0 → ∃ n : ℕ, α ^ n = a)
@@ -29,9 +29,9 @@ theorem twisted_ringEquiv_of_common {K A : Type*} [Field K] [Finite K] [AddCommG
   have huniq : ∀ x y : K, x • u = y • u → x = y := fun x y hxy => smul_left_injective K hu hxy
   let sHom : K →+* K :=
     { toFun := s
-      map_one' := huniq _ _ (by rw [← hs 1, map_one, Module.End.one_apply, one_smul])
+      map_one' := huniq _ _ (by rw [← hs 1, map_one, one_apply_eq_self, one_smul])
       map_mul' := fun a b => huniq _ _ (by
-        rw [← hs (a * b), map_mul, Module.End.mul_apply, hs b, map_smul, hs a, smul_smul,
+        rw [← hs (a * b), map_mul, mul_apply_eq_comp, hs b, map_smul, hs a, smul_smul,
           mul_comm])
       map_zero' := huniq _ _ (by rw [← hs 0, map_zero, LinearMap.zero_apply, zero_smul])
       map_add' := fun a b => huniq _ _ (by

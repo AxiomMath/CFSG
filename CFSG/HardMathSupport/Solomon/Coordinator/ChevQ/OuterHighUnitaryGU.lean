@@ -661,7 +661,7 @@ theorem hyperGen_of_nonpth_gu (h : UnitaryFieldData ℓ f K) (hp : p.Prime) (hp2
     refine iSup_inf_eigenspace_eq_top hp hpK hζ ?_ hν₁ hν₂ (hpowT _ _ hy₁p) (hpowT _ _ hy₂p)
     apply LinearMap.ext
     intro v
-    rw [Module.End.mul_apply, Module.End.mul_apply, Matrix.toLin'_apply, Matrix.toLin'_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, Matrix.toLin'_apply, Matrix.toLin'_apply,
       Matrix.toLin'_apply, Matrix.toLin'_apply, mulVec_mulVec, mulVec_mulVec, coe_comm_gu h hy₁y₂]
   have hmemW : ∀ ij v, v ∈ W ij ↔ y₁m *ᵥ v = (ν₁ * ζ ^ (ij.1 : ℕ)) • v ∧
       y₂m *ᵥ v = (ν₂ * ζ ^ (ij.2 : ℕ)) • v := by

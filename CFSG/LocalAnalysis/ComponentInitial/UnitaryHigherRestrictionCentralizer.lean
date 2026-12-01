@@ -52,8 +52,8 @@ theorem unitary_restriction_symplectic_centralizer_solvable (h : UnitaryFieldDat
         rw [zero_smul] at h1
         have h2 : ((X⁻¹ : LinearMap.GeneralLinearGroup h.fixedField V) :
             V →ₗ[h.fixedField] V) ((X : V →ₗ[h.fixedField] V) v₀) = v₀ := by
-          rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-            Module.End.one_apply]
+          rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+            one_apply_eq_self]
         rw [h1, map_zero] at h2
         exact hv₀ h2.symm
       exact ⟨Units.mk0 a ha0, ha⟩

@@ -120,7 +120,7 @@ theorem exists_root_group_U
   obtain ⟨s, hs⟩ := exists_lift_U d (g * h₀⁻¹)
   have hcomp : e3uWact σ e (g * h₀⁻¹) (e3uWact σ e h₀ (e3uP0 σ e)) =
       e3uWact σ e g (e3uP0 σ e) := by
-    rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel_right]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel_right]
   obtain ⟨g', hg'⟩ := hctx₀.conj
   have hsQ : ∀ y ∈ Q, (s : G) * y * (s : G)⁻¹ ∈ Q := fun y hy =>
     (Subgroup.mem_normalizer_iff.mp (d.le_normalizer s.2) y).mp hy

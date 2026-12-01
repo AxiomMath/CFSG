@@ -276,7 +276,7 @@ lemma T_apply (hcard : Nat.card F = 2) (i : Fin m) (v : Fin m ⊕ Fin m → F) :
       (v + v (Sum.inl i) • e (F := F) i + v (Sum.inr i) • f (F := F) i) := by
   have h2 : (2 : F) = 0 := two_eq_zero hcard
   rw [T_eq hcard]
-  simp only [LinearEquiv.mul_apply, A_apply, B_apply]
+  simp only [mul_apply_eq_comp, A_apply, B_apply]
   ext j
   by_cases hj : j = Sum.inl i <;> by_cases hj2 : j = Sum.inr i <;>
     simp [e, f, Pi.add_apply, Pi.smul_apply, hj, hj2, Sum.inl_ne_inr,
@@ -384,12 +384,12 @@ lemma SL_apply_of_supported (hcard : Nat.card F = 2) {i j : Fin m} (hij : i ≠ 
   have hj : v (Sum.inr j) = 0 := (hv j hij.symm).2
   have hA : A F m i (tauLE F m i j v) = tauLE F m i j v := by
     rw [A_apply, tauLE_coord_inr hcard hij, hj, zero_smul, add_zero]
-  rw [S_eq hcard, LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [S_eq hcard, mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp]
   rw [hA]
   have hττ : tauLE F m i j (tauLE F m i j v) = v := by
     have h := tauLE_sq hcard i j
     have := congrArg (fun e : (Fin m ⊕ Fin m → F) ≃ₗ[F] (Fin m ⊕ Fin m → F) => e v) h
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   rw [hττ]
 
 end GGPlaneA
@@ -575,14 +575,14 @@ theorem eq_one_of_commute_aux (hcard : Nat.card F = 2) (hm : 2 ≤ m)
     apply supported_of_E_eq_zero hcard
     have h := congrArg (fun f : Module.End F (Fin m ⊕ Fin m → F) => f (e (F := F) i))
       (hEcomm i)
-    rw [Module.End.mul_apply, Module.End.mul_apply, E_e hcard i] at h
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, E_e hcard i] at h
     simpa using h.symm
   have hsupp_f (i : Fin m) :
       ggFusionPlaneSupported m i (Ge (f (F := F) i)) := by
     apply supported_of_E_eq_zero hcard
     have h := congrArg (fun L : Module.End F (Fin m ⊕ Fin m → F) => L (f (F := F) i))
       (hEcomm i)
-    rw [Module.End.mul_apply, Module.End.mul_apply, E_f hcard i] at h
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, E_f hcard i] at h
     simpa using h.symm
   have hScomm (i j : Fin m) : Ge * SL F m i j = SL F m i j * Ge := by
     have h := hg (S F m i j) (S_mem hcard i j)
@@ -597,7 +597,7 @@ theorem eq_one_of_commute_aux (hcard : Nat.card F = 2) (hm : 2 ≤ m)
     have h1 : Ge (e (F := F) i) = SL F m i j (Ge (e (F := F) i)) := by
       have h := congrArg (fun f : (Fin m ⊕ Fin m → F) ≃ₗ[F] (Fin m ⊕ Fin m → F) =>
         f (e (F := F) i)) (hScomm i j)
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hSL_e] at h
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hSL_e] at h
       exact h
     have hAfix : A F m i (Ge (e (F := F) i)) = Ge (e (F := F) i) := by
       calc A F m i (Ge (e (F := F) i)) = SL F m i j (Ge (e (F := F) i)) :=
@@ -626,7 +626,7 @@ theorem eq_one_of_commute_aux (hcard : Nat.card F = 2) (hm : 2 ≤ m)
       intro v
       have h := congrArg (fun e : (Fin m ⊕ Fin m → F) ≃ₗ[F] (Fin m ⊕ Fin m → F) => e v)
         (hTcomm i)
-      simpa [LinearEquiv.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     calc Ge (f (F := F) i) = Ge (T F m i (T F m i (e (F := F) i))) := by rw [T_T_e hcard i]
       _ = T F m i (Ge (T F m i (e (F := F) i))) := hTapply _
       _ = T F m i (T F m i (Ge (e (F := F) i))) := by rw [hTapply]

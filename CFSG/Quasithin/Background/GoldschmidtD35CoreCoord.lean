@@ -67,7 +67,7 @@ theorem sq_ratio (hF : Nat.card F = 4) [Finite F] {a₀ a₁ a₂ : F} (h0 : a�
   have ht : a₂ / a₀ = a₁ / a₀ ∨ a₂ / a₀ = (a₁ / a₀) ^ 2 :=
     eq_or_eq_sq hF (div_ne_zero h1 h0) hs1 (div_ne_zero h2 h0) ht1
   rcases ht with h | h
-  · exact absurd ((div_left_inj' h0).1 h).symm h12
+  · exact absurd ((div_left_inj₀ h0).1 h).symm h12
   · field_simp at h ⊢
     exact h
 

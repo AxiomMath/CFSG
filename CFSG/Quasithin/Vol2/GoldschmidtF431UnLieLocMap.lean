@@ -22,7 +22,7 @@ theorem lmap_centralizer (t : C) :
   ext y
   obtain ⟨x, rfl⟩ := ε.surjective y
   rw [lmap_mem_iff, Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
-    ← map_mul, ← map_mul, ε.injective.eq_iff]
+    commute_map_iff ε.injective]
 
 theorem lmap_isSylowTwoOf {X Y : Subgroup C} (h : IsSylowTwoOf X Y) :
     IsSylowTwoOf (X.map ε.toMonoidHom) (Y.map ε.toMonoidHom) := by

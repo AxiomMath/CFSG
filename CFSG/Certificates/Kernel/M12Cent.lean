@@ -111,7 +111,7 @@ theorem card_centralizer_self
   rw [top_inf_eq, card_top, CFSG.Sporadic.Mathieu.card_M12] at hle
   have hge : 54 ≤ Nat.card (centralizer ({g} : Set G12)) := by
     have hmem : ∀ i : Fin 54, wG (C.getD i []) ∈ centralizer ({g} : Set G12) := fun i => by
-      rw [mem_centralizer_singleton_iff, eq_iff_tbl, tblG_mul, tblG_mul, tbl_wG]
+      rw [mem_centralizer_singleton_iff, Commute, SemiconjBy, eq_iff_tbl, tblG_mul, tblG_mul, tbl_wG]
       have hi : (i : ℕ) < C.length := by rw [hC]; exact i.2
       have := List.all_eq_true.1 hCc _ (List.getElem_mem hi)
       rw [beq_iff_eq] at this

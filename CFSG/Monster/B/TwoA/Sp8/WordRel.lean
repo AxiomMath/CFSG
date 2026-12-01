@@ -195,7 +195,7 @@ theorem toC_keyVec_W
       have h := hℓ
       simp only [XLetter.ok] at h
       rw [beq_iff_eq] at h
-      rw [B.rStar_eq, ← pauliQ_mul, ← pauliQ_mul]
+      rw [B.rStar_eq, Commute, SemiconjBy, ← pauliQ_mul, ← pauliQ_mul]
       exact congrArg pauliQ (by simpa only [rStarN] using h)
     change (pcC q : SpaceB ≃ₗ[ℚ] SpaceB) (keyVec (Model.Key.W η c)) = _
     rw [pcC_eq hmem]
@@ -396,7 +396,7 @@ private theorem letter_conj_pcD {ℓ : XLetter} (hℓ : ℓ.ok = true) {y : Mode
       have h := hℓ
       simp only [XLetter.ok] at h
       rw [beq_iff_eq] at h
-      rw [B.rStar_eq, ← pauliQ_mul, ← pauliQ_mul]
+      rw [B.rStar_eq, Commute, SemiconjBy, ← pauliQ_mul, ← pauliQ_mul]
       exact congrArg pauliQ (by simpa only [rStarN] using h)
     have hpJ : thetaEquiv (rhoPair (pauliQ q)) ∈ Jstar :=
       rhoCQ_le_Jstar (mem_rhoCQ.2 ⟨pauliQ q, hq, rfl⟩)

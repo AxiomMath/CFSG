@@ -71,7 +71,7 @@ theorem containsBlock_span_ker {w : V} {h : Dual (ZMod 2) V} (hw : h w = 1) :
     have hx : x = h x • w + (x - h x • w) := by abel
     have hk : x - h x • w ∈ LinearMap.ker h := by
       rw [LinearMap.mem_ker, map_sub, map_smul, hw, smul_eq_mul, mul_one, sub_self]
-    rw [Units.val_one, Module.End.one_apply, hx, map_add, map_smul, hgw, hgC _ hk]
+    rw [Units.val_one, one_apply_eq_self, hx, map_add, map_smul, hgw, hgC _ hk]
   rw [hg1]
   exact one_mem N
 
@@ -118,10 +118,10 @@ theorem enlarge_by {S C : Submodule (ZMod 2) V} (hSC : IsCompl S C) (hL : Contai
       have hy₁ := hμ₁ y hy
       have hy' : y = (y - μ y • c) + μ y • c := by abel
       conv_lhs => rw [hy']
-      rw [Units.val_mul, Module.End.mul_apply, map_add, map_smul, hgC₁ _ hy₁, map_add, map_smul,
+      rw [Units.val_mul, mul_apply_eq_comp, map_add, map_smul, hgC₁ _ hy₁, map_add, map_smul,
         hnc, hnC _ (Submodule.mem_inf.mp hy₁).1 (Submodule.mem_inf.mp hy₁).2, sub_add_cancel]
     have hg' : n * g ∈ N := mem_of_fixes hSC hL hcC hcF hμS hμc (fun x hx => by
-      rw [Units.val_mul, Module.End.mul_apply]
+      rw [Units.val_mul, mul_apply_eq_comp]
       exact hnS _ (hg x hx)) hfix
     have h1 := mul_mem (inv_mem hn) hg'
     rwa [inv_mul_cancel_left] at h1

@@ -61,7 +61,7 @@ theorem exists_scalar_of_fixed_line {G : Type*} [Group G] [Finite G]
     obtain ⟨v, hv⟩ := b.2
     refine ⟨θ.representation g v, ?_⟩
     have h := congrArg (fun T : Module.End ℂ θ.vector => T v) hcomm
-    simp only [Module.End.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     rw [← h, hv]
   obtain ⟨μ, hμ⟩ := hbspan ⟨_, hgb⟩
   have hμ' : θ.representation g (b : θ.vector) = μ • (b : θ.vector) := by
@@ -72,17 +72,17 @@ theorem exists_scalar_of_fixed_line {G : Type*} [Group G] [Finite G]
     refine LinearMap.ext fun v => ?_
     obtain ⟨c, hc⟩ := hbspan ⟨e v, ⟨v, rfl⟩⟩
     have hc' : c • (b : θ.vector) = e v := congrArg Subtype.val hc
-    rw [Module.End.mul_apply, LinearMap.smul_apply, ← hc', map_smul, hμ', smul_comm]
+    rw [mul_apply_eq_comp, LinearMap.smul_apply, ← hc', map_smul, hμ', smul_comm]
   refine ⟨μ, ?_, ?_⟩
   · have hpow : ∀ k : ℕ, θ.representation (g ^ k) (b : θ.vector) = μ ^ k • (b : θ.vector) := by
       intro k
       induction k with
       | zero => simp
       | succ k ih =>
-        rw [pow_succ', map_mul, Module.End.mul_apply, ih, map_smul, hμ', smul_smul,
+        rw [pow_succ', map_mul, mul_apply_eq_comp, ih, map_smul, hμ', smul_smul,
           pow_succ]
     have h := hpow (orderOf g)
-    rw [pow_orderOf_eq_one, map_one, Module.End.one_apply] at h
+    rw [pow_orderOf_eq_one, map_one, one_apply_eq_self] at h
     have h' : (μ ^ orderOf g - 1) • (b : θ.vector) = 0 := by
       rw [sub_smul, one_smul, ← h, sub_self]
     rcases smul_eq_zero.mp h' with h'' | h''
@@ -202,7 +202,7 @@ theorem centralizer_eq_self_of_vanishing_character {G : Type*} [Group G] [Fintyp
       have hV : Nontrivial θ.vector := Module.nontrivial_of_finrank_pos (by rw [hdeg]; exact hp.pos)
       obtain ⟨v, hv⟩ := exists_ne (0 : θ.vector)
       have h2 := congrArg (fun T : Module.End ℂ θ.vector => T v) hρy
-      simp only [Module.End.one_apply, LinearMap.neg_apply] at h2
+      simp only [one_apply_eq_self, LinearMap.neg_apply] at h2
       have h3 : (2 : ℂ) • v = 0 := by rw [two_smul]; nth_rewrite 1 [h2]; rw [neg_add_cancel]
       rcases smul_eq_zero.mp h3 with h4 | h4
       · norm_num at h4

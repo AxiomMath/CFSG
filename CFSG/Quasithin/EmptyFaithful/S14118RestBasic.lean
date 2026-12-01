@@ -17,7 +17,7 @@ theorem card_mulAut_of_card_four {V : Subgroup G} (hV : IsElemAbelian 2 V) (h4 :
   have := @card_mulAut_eq ↥V (commGroupOfElemAbelian hV) _ hsq
   have hrk : @rk ↥V _ = 2 := by
     unfold rk
-    rw [h4, show (4 : ℕ) = 2 ^ 2 by norm_num, padicValNat.prime_pow]
+    rw [h4, show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rw [hrk] at this
   rw [this]
   simp [Fin.prod_univ_two]

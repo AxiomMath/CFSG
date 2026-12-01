@@ -11,8 +11,8 @@ open CFSG.Assembly.RankThreeEven (projSL projSU)
 
 theorem padicValNat_two_pow_mul_odd (m : ℕ) {x : ℕ} (hx : Odd x) :
     padicValNat 2 (2 ^ m * x) = m := by
-  rw [padicValNat.mul (pow_ne_zero _ two_ne_zero) hx.pos.ne', padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd hx.not_two_dvd_nat, add_zero]
+  rw [Nat.padicValNat_def, Nat.multiplicity_mul (pow_ne_zero _ two_ne_zero) hx.pos.ne',
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hx.not_two_dvd_nat, add_zero]
 
 theorem odd_pow_sub_one_of_even {t a : ℕ} (ht : Even t) (ht1 : 1 ≤ t) (ha : 1 ≤ a) :
     Odd (t ^ a - 1) := by
@@ -192,22 +192,28 @@ theorem false_of_sl3_odd {n q : ℕ} (hn : 4 ≤ n) (hev : Even n) (hq : Odd q) 
       2 ^ 3 * (s ^ 2 * ((s + 1) * ((2 * s + 1) ^ 3 * (4 * s ^ 2 + 6 * s + 3)))) := by
     rw [← mul_assoc, H, e2, e3]
     ring
-  have hv := congrArg (padicValNat 2) H'
-  rw [padicValNat_two_pow_mul_odd n (Nat.odd_mul.mpr ⟨odd_two_pow_sq_sub_one n
-      (by omega), odd_gcd_three _⟩),
-    padicValNat.mul (by positivity) (mul_ne_zero (pow_ne_zero 2 hs)
-      (mul_ne_zero (Nat.add_one_ne_zero s) hO.pos.ne')), padicValNat.prime_pow,
-    padicValNat.mul (pow_ne_zero 2 hs) (mul_ne_zero (Nat.add_one_ne_zero s) hO.pos.ne'),
-    padicValNat.pow, padicValNat.mul (Nat.add_one_ne_zero s) hO.pos.ne',
-    padicValNat.eq_zero_of_not_dvd hO.not_two_dvd_nat] at hv
+  have hv := congrArg (multiplicity 2) H'
+  rw [Nat.multiplicity_mul (pow_ne_zero _ two_ne_zero)
+      (mul_ne_zero (pos_of_two_pow_sq_sub_one (by omega)).ne'
+        (Nat.gcd_pos_of_pos_left _ (by omega)).ne'),
+    Nat.multiplicity_prime_pow,
+    Nat.multiplicity_mul (pos_of_two_pow_sq_sub_one (by omega)).ne'
+      (Nat.gcd_pos_of_pos_left _ (by omega)).ne',
+    multiplicity_eq_zero_of_not_dvd (odd_two_pow_sq_sub_one n (by omega)).not_two_dvd_nat,
+    multiplicity_eq_zero_of_not_dvd (odd_gcd_three (2 * s + 1 - 1)).not_two_dvd_nat,
+    Nat.multiplicity_mul (by positivity) (mul_ne_zero (pow_ne_zero 2 hs)
+      (mul_ne_zero (Nat.add_one_ne_zero s) hO.pos.ne')), Nat.multiplicity_prime_pow,
+    Nat.multiplicity_mul (pow_ne_zero 2 hs) (mul_ne_zero (Nat.add_one_ne_zero s) hO.pos.ne'),
+    Nat.multiplicity_pow, Nat.multiplicity_mul (Nat.add_one_ne_zero s) hO.pos.ne',
+    multiplicity_eq_zero_of_not_dvd hO.not_two_dvd_nat] at hv
   rcases Nat.even_or_odd s with ⟨r, hr⟩ | hso
   ·
-    have h0 : padicValNat 2 (s + 1) = 0 := padicValNat.eq_zero_of_not_dvd (by omega)
+    have h0 : multiplicity 2 (s + 1) = 0 := multiplicity_eq_zero_of_not_dvd (by omega)
     omega
-  · have h0 : padicValNat 2 s = 0 := padicValNat.eq_zero_of_not_dvd hso.not_two_dvd_nat
+  · have h0 : multiplicity 2 s = 0 := multiplicity_eq_zero_of_not_dvd hso.not_two_dvd_nat
     have hdv : 2 ^ (n - 3) ∣ s + 1 := by
-      have h := pow_padicValNat_dvd (p := 2) (n := s + 1)
-      rwa [show padicValNat 2 (s + 1) = n - 3 by omega] at h
+      have h := pow_multiplicity_dvd 2 (s + 1)
+      rwa [show multiplicity 2 (s + 1) = n - 3 by omega] at h
     have hle' : 2 ^ (n - 3) ≤ s + 1 := Nat.le_of_dvd (by omega) hdv
     have h1 : (2 ^ (n - 3)) ^ 3 ≤ (2 * s + 1) ^ 3 := Nat.pow_le_pow_left (by omega) 3
     have h2 : 2 ^ (2 * n) ≤ (2 ^ (n - 3)) ^ 3 := by
@@ -238,19 +244,25 @@ theorem false_of_su3_odd {n q : ℕ} (hn : 4 ≤ n) (hev : Even n) (hq : Odd q) 
       2 ^ 3 * (s * ((s + 1) ^ 2 * ((2 * s + 1) ^ 3 * (4 * s ^ 2 + 2 * s + 1)))) := by
     rw [← mul_assoc, H, e2]
     ring
-  have hv := congrArg (padicValNat 2) H'
-  rw [padicValNat_two_pow_mul_odd n (Nat.odd_mul.mpr ⟨odd_two_pow_sq_sub_one n
-      (by omega), odd_gcd_three _⟩),
-    padicValNat.mul (by positivity) (mul_ne_zero hs
-      (mul_ne_zero (pow_ne_zero 2 (Nat.add_one_ne_zero s)) hO.pos.ne')), padicValNat.prime_pow,
-    padicValNat.mul hs (mul_ne_zero (pow_ne_zero 2 (Nat.add_one_ne_zero s)) hO.pos.ne'),
-    padicValNat.mul (pow_ne_zero 2 (Nat.add_one_ne_zero s)) hO.pos.ne', padicValNat.pow,
-    padicValNat.eq_zero_of_not_dvd hO.not_two_dvd_nat] at hv
+  have hv := congrArg (multiplicity 2) H'
+  rw [Nat.multiplicity_mul (pow_ne_zero _ two_ne_zero)
+      (mul_ne_zero (pos_of_two_pow_sq_sub_one (by omega)).ne'
+        (Nat.gcd_pos_of_pos_left _ (by omega)).ne'),
+    Nat.multiplicity_prime_pow,
+    Nat.multiplicity_mul (pos_of_two_pow_sq_sub_one (by omega)).ne'
+      (Nat.gcd_pos_of_pos_left _ (by omega)).ne',
+    multiplicity_eq_zero_of_not_dvd (odd_two_pow_sq_sub_one n (by omega)).not_two_dvd_nat,
+    multiplicity_eq_zero_of_not_dvd (odd_gcd_three (2 * s + 1 + 1)).not_two_dvd_nat,
+    Nat.multiplicity_mul (by positivity) (mul_ne_zero hs
+      (mul_ne_zero (pow_ne_zero 2 (Nat.add_one_ne_zero s)) hO.pos.ne')), Nat.multiplicity_prime_pow,
+    Nat.multiplicity_mul hs (mul_ne_zero (pow_ne_zero 2 (Nat.add_one_ne_zero s)) hO.pos.ne'),
+    Nat.multiplicity_mul (pow_ne_zero 2 (Nat.add_one_ne_zero s)) hO.pos.ne', Nat.multiplicity_pow,
+    multiplicity_eq_zero_of_not_dvd hO.not_two_dvd_nat] at hv
   rcases Nat.even_or_odd s with ⟨r, hr⟩ | hso
-  · have h0 : padicValNat 2 (s + 1) = 0 := padicValNat.eq_zero_of_not_dvd (by omega)
+  · have h0 : multiplicity 2 (s + 1) = 0 := multiplicity_eq_zero_of_not_dvd (by omega)
     have hdv : 2 ^ (n - 3) ∣ s := by
-      have h := pow_padicValNat_dvd (p := 2) (n := s)
-      rwa [show padicValNat 2 s = n - 3 by omega] at h
+      have h := pow_multiplicity_dvd 2 s
+      rwa [show multiplicity 2 s = n - 3 by omega] at h
     have hle' : 2 ^ (n - 3) ≤ s := Nat.le_of_dvd (by omega) hdv
     have h1 : (2 ^ (n - 3)) ^ 3 ≤ (2 * s + 1) ^ 3 := Nat.pow_le_pow_left (by omega) 3
     have h2 : 2 ^ (2 * n) ≤ (2 ^ (n - 3)) ^ 3 := by
@@ -258,7 +270,7 @@ theorem false_of_su3_odd {n q : ℕ} (hn : 4 ≤ n) (hev : Even n) (hq : Odd q) 
       exact Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
   ·
-    have h0 : padicValNat 2 s = 0 := padicValNat.eq_zero_of_not_dvd hso.not_two_dvd_nat
+    have h0 : multiplicity 2 s = 0 := multiplicity_eq_zero_of_not_dvd hso.not_two_dvd_nat
     omega
 
 theorem isEmpty_mulEquiv_projSL_three_of_card_L2 {X : Type*} [Group X] {n : ℕ} (hn : 4 ≤ n)

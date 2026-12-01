@@ -60,6 +60,7 @@ namespace CFSG.Open
 
 @[expose] def ordTits : ℕ := 2 ^ 11 * 3 ^ 3 * 5 ^ 2 * 13
 
+set_option maxHeartbeats 800000 in
 @[expose] def sporadicOrderList : Finset ℕ :=
   { 2 ^ 4 * 3 ^ 2 * 5 * 11, 2 ^ 6 * 3 ^ 3 * 5 * 11, 2 ^ 7 * 3 ^ 2 * 5 * 7 * 11,
     2 ^ 7 * 3 ^ 2 * 5 * 7 * 11 * 23, 2 ^ 10 * 3 ^ 3 * 5 * 7 * 11 * 23, 2 ^ 3 * 3 * 5 * 7 * 11 * 19,

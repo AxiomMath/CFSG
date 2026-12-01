@@ -28,7 +28,7 @@ theorem kU45Out_holds : KU45Out := by
     exact (QuotientGroup.eq_one_iff (N := inner X) α).1 h2
   · have := PartTwo.Inputs1719.isCyclic_outer_of_lieModel_PSU4 hU4
     let _ : CommGroup (Outer X) := IsCyclic.commGroup
-    have hker := Abelianization.commutator_subset_ker (QuotientGroup.mk' (inner X)) hα
+    have hker := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' (inner X)) hα
     rw [QuotientGroup.ker_mk'] at hker
     exact hker
 

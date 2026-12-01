@@ -27,6 +27,7 @@ theorem map_centralizer_singleton_of_apply_eq {α : MulAut G} {x : G} (hx : α x
     refine ⟨α.symm g, ?_, α.apply_symm_apply g⟩
     rw [mem_centralizer_singleton_iff]
     have hx' : α.symm x = x := by rw [MulEquiv.symm_apply_eq, hx]
+    change α.symm g * x = x * α.symm g
     rw [← hx', ← map_mul, hg', map_mul]
 
 theorem inner_of_mulEquiv {K K' : Type*} [Group K] [Group K'] (φ : K ≃* K')

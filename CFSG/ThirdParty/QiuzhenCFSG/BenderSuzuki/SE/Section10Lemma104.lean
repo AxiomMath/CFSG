@@ -281,7 +281,7 @@ public theorem ii1Lemma45NormalComplement
   classical
   intro W E hEW hEsolv h4C
   induction hcard : Nat.card E using Nat.strong_induction_on generalizing W E with
-  | h n ih =>
+  | ind n ih =>
       have hHall := ii1Lemma45_hall W E hEW h4C
       by_cases hEbot : E = ⊥
       · refine ⟨hHall, W, ?_⟩

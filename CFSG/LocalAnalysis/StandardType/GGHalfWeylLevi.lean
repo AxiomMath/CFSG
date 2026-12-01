@@ -149,7 +149,7 @@ theorem eq_map_slOn_of_component {G : Type} [Group G] {m : ℕ} (hm : 3 ≤ m)
   · exfalso
     have : IsSimpleGroup (↥J ⧸ Subgroup.center ↥J) := hJ.2.2.2
     have : Subsingleton (↥J ⧸ Subgroup.center ↥J) := by
-      rw [hbot]; infer_instance
+      rw [hbot]; exact Quotient.instSubsingletonQuotient _
     obtain ⟨a, b, hab⟩ := exists_pair_ne (↥J ⧸ Subgroup.center ↥J)
     exact hab (Subsingleton.elim a b)
   · exact htop

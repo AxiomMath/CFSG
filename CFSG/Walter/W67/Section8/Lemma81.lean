@@ -18,7 +18,7 @@ theorem index_ne_two_of_perfect (hperf : commutator G = ⊤) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : IsCyclic (G ⧸ N) :=
     isCyclic_of_prime_card (p := 2) (by rw [← Subgroup.index_eq_card, h2])
-  have h1 := Abelianization.commutator_subset_ker (QuotientGroup.mk' N)
+  have h1 := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' N)
   rw [QuotientGroup.ker_mk', hperf, top_le_iff] at h1
   rw [h1, Subgroup.index_top] at h2
   omega
@@ -120,7 +120,7 @@ theorem inf_centralizer_eq_map (e : K ≃* PSL(2, GaloisField p f)) {t : G}
     exact hxt
   · rintro ⟨y, hy, rfl⟩
     refine ⟨PSL2Sub.emb_mem e y, ?_⟩
-    rw [← ht', ← map_mul, ← map_mul, hy]
+    simpa only [ht'] using hy.map (psl2Emb e)
 
 theorem mem_oddPart_inf_centralizer (e : K ≃* PSL(2, GaloisField p f)) (hp : Odd p)
     (hf : 0 < f) (hq : p ^ f % 8 = 3) {t : G} (htK : t ∈ K) (ht : orderOf t = 2) {y : G}

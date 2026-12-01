@@ -47,7 +47,7 @@ theorem Hyp52.fus23ConclW_of_fus23Concl {H : Type} [Group H] [Finite H] {h : Hyp
   rw [hg]
   refine mem_inf.mpr ⟨mul_mem (subset_closure (Set.mem_union_right _ rfl))
     (subset_closure (Set.mem_union_left _ hzD)), ?_⟩
-  rw [mem_centralizer_singleton_iff]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq]
   rw [mul_assoc, ← hzS h.x h.x_mem, ← mul_assoc, h.x_comm_a.symm, mul_assoc]
 
 @[expose] def CF23L34Step : Prop :=

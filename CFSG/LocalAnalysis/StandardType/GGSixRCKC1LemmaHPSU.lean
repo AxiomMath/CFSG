@@ -15,7 +15,7 @@ open CFSG.LieType.Universal.Unitary CFSG.LieType.Universal.Unitary.SUExtras
   CFSG.LieType.Steinberg CFSG.LieType.RootSystem CFSG.LieType.BorelTits
 
 private theorem rckHPSU_cent_maxHeight
-    {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ} [Fact (Nat.Prime 2)]
+    {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
     (hF : Nat.card F = (2 ^ f) ^ 2) {n : ℕ} (hn : 2 ≤ n)
     {γ₀ : Fin (n / 2) → ℤ}
     (hγ₀ : γ₀ ∈ (rootDatum hF n).roots)

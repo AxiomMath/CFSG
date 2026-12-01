@@ -96,7 +96,7 @@ theorem s15_Glue_exists_hyperplane {B C : Subgroup G} (hB : IsPGroup 2 B) (hCB :
       Subgroup.comap_map_eq_self_of_injective B.subtype_injective E'
     unfold E3.mQuot Subgroup.relIndex
     rw [hsub, hidx]
-    exact padicValNat_self
+    simp [Nat.padicValNat_def]
 
 theorem s15_Glue_relIndex_inf_normalizer_le (D : Data G) {V₀ V L : Subgroup G}
     (h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 V) {E : Subgroup G} (hE : E ≤ D.M) :
@@ -205,7 +205,7 @@ theorem fifteen_seven_G (D : Data G) {V₀ V L : Subgroup G} (h : Hyp151 D V₀ 
     have h2 := two_le_gamma15 D h hV hL
     have h3 : gamma15 D.M V₀ V hV L = rk ↥Ws := rfl
     rw [h3, hbot] at h2
-    simp [rk] at h2
+    simp [rk, Nat.padicValNat_def] at h2
   have hP : IsPGroup 2 ↥(barSub V₁ V hV B ⊓ stabSub Ws) :=
     (s15_LP_isPGroup_barSub hV hB2).to_le inf_le_left
   have hinv : ∀ x ∈ barSub V₁ V hV B ⊓ stabSub Ws, ∀ u ∈ Ws, x u ∈ Ws :=

@@ -148,7 +148,7 @@ theorem rB_range_le_normalizer (i11 : Input11_3) (it : InputMcLaughlinTypeFacts)
     exact hD.mem_normalizer_of_count hp hp2 (Centerless.of_center_eq_bot hcenter) hinner' hw hB'X
       hB'el hB'card hX
   · obtain ⟨⟨hsimple, hnab⟩, hprimes⟩ := hfacts.2 hsolv
-    set Wc : Subgroup ↥(W 0) := ⨅ n : ℕ, derivedSeries ↥(W 0) n with hWc
+    set Wc : Subgroup ↥(W 0) := ⨅ n : ℕ, Subgroup.derivedSeries ↥(W 0) n with hWc
     set Lt : Subgroup (MulAut P.V) := Wc.map (W 0).subtype with hLt
     have e := Wc.equivMapOfInjective (W 0).subtype (W 0).subtype_injective
     have hsimpleLt : IsSimpleGroup ↥Lt := (MulEquiv.isSimpleGroup_congr e).1 hsimple
@@ -161,7 +161,7 @@ theorem rB_range_le_normalizer (i11 : Input11_3) (it : InputMcLaughlinTypeFacts)
     have hLtW : Lt ≤ W 0 := Subgroup.map_subtype_le _
     have hnormWc : Wc.Normal := by
       rw [hWc]
-      exact Subgroup.normal_iInf_normal fun n => inferInstance
+      exact Subgroup.normal_iInf_normal fun n => Subgroup.derivedSeries_normal ↥(W 0) n
     have hsn : IsSubnormal Lt P.ρ.range := by
       refine hD.isSubnormal_of_normal hLtW ?_
       rw [Subgroup.subgroupOf, hLt, Subgroup.comap_map_eq_self_of_injective

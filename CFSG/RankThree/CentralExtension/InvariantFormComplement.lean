@@ -13,13 +13,13 @@ open scoped commutatorElement IsMulCommutative
 
 variable {U Q : Type*} [Group U] [Group Q] {A : Type*} [Group A]
 
-@[expose] def invariantAltForms (p : ℕ) [Module (ZMod p) (Additive (Abelianization Q))]
+@[expose] def invariantAltForms (p : ℕ) [Module (ZMod p) (Additive (Group.Abelianization Q))]
     (π : U →* Q) (φ : A →* MulAut U) :
-    Submodule (ZMod p) (LinearMap.BilinForm (ZMod p) (Additive (Abelianization Q))) where
+    Submodule (ZMod p) (LinearMap.BilinForm (ZMod p) (Additive (Group.Abelianization Q))) where
   carrier := {β | (∀ v, β v v = 0) ∧ ∀ (a : A) (u u' : U),
-    β (Additive.ofMul (Abelianization.of (π (φ a u))))
-        (Additive.ofMul (Abelianization.of (π (φ a u')))) =
-      β (Additive.ofMul (Abelianization.of (π u))) (Additive.ofMul (Abelianization.of (π u')))}
+    β (Additive.ofMul (Group.Abelianization.of (π (φ a u))))
+        (Additive.ofMul (Group.Abelianization.of (π (φ a u')))) =
+      β (Additive.ofMul (Group.Abelianization.of (π u))) (Additive.ofMul (Group.Abelianization.of (π u')))}
   add_mem' := by
     rintro β β' ⟨hβ, hβi⟩ ⟨hβ', hβ'i⟩
     refine ⟨fun v => ?_, fun a u u' => ?_⟩
@@ -34,13 +34,13 @@ variable {U Q : Type*} [Group U] [Group Q] {A : Type*} [Group A]
     · rw [LinearMap.smul_apply, LinearMap.smul_apply, LinearMap.smul_apply,
         LinearMap.smul_apply, hβi]
 
-theorem mem_invariantAltForms {p : ℕ} [Module (ZMod p) (Additive (Abelianization Q))]
+theorem mem_invariantAltForms {p : ℕ} [Module (ZMod p) (Additive (Group.Abelianization Q))]
     {π : U →* Q} {φ : A →* MulAut U}
-    {β : LinearMap.BilinForm (ZMod p) (Additive (Abelianization Q))} :
+    {β : LinearMap.BilinForm (ZMod p) (Additive (Group.Abelianization Q))} :
     β ∈ invariantAltForms p π φ ↔ (∀ v, β v v = 0) ∧ ∀ (a : A) (u u' : U),
-      β (Additive.ofMul (Abelianization.of (π (φ a u))))
-          (Additive.ofMul (Abelianization.of (π (φ a u')))) =
-        β (Additive.ofMul (Abelianization.of (π u))) (Additive.ofMul (Abelianization.of (π u'))) :=
+      β (Additive.ofMul (Group.Abelianization.of (π (φ a u))))
+          (Additive.ofMul (Group.Abelianization.of (π (φ a u')))) =
+        β (Additive.ofMul (Group.Abelianization.of (π u))) (Additive.ofMul (Group.Abelianization.of (π u'))) :=
   Iff.rfl
 
 theorem exists_smul_eq_of_finrank_eq_one {p : ℕ} [Fact p.Prime] {V : Type*} [AddCommGroup V]
@@ -50,7 +50,7 @@ theorem exists_smul_eq_of_finrank_eq_one {p : ℕ} [Fact p.Prime] {V : Type*} [A
   let _ : AddCommGroup S :=
     Submodule.addCommGroup (R := ZMod p) (M := LinearMap.BilinForm (ZMod p) V) S
   have hne' : (⟨β₀, h₀⟩ : S) ≠ 0 := fun h => hne (congrArg Subtype.val h)
-  obtain ⟨k, hk⟩ := (finrank_eq_one_iff_of_nonzero' (K := ZMod p) _ hne').1 hS ⟨β₁, h₁⟩
+  obtain ⟨k, hk⟩ := (finrank_eq_one_iff_of_ne_zero' (K := ZMod p) _ hne').1 hS ⟨β₁, h₁⟩
   exact ⟨k, congrArg Subtype.val hk⟩
 
 theorem apply_eq_of_trivial_on_center {p : ℕ} [Finite A] (π : U →* Q) (hCp : IsPGroup p π.ker)
@@ -89,17 +89,17 @@ theorem commutatorElement_mul_right_of_central {G : Type*} [Group G]
   rw [commutatorElement_mul_right_eq_mul_conj, mul_assoc ⁅x, y⁆ y,
     mem_center_iff.1 (h x y') y, ← mul_assoc, mul_inv_cancel_right]
 
-theorem exists_commutator_form {p : ℕ} [Module (ZMod p) (Additive (Abelianization Q))]
+theorem exists_commutator_form {p : ℕ} [Module (ZMod p) (Additive (Group.Abelianization Q))]
     (π : U →* Q) (hπ : Function.Surjective π) (hW : (commutator Q).comap π ≤ center U)
     (f : Additive (commutator U) →+ ZMod p) :
-    ∃ β : LinearMap.BilinForm (ZMod p) (Additive (Abelianization Q)), (∀ v, β v v = 0) ∧
-      ∀ x y : U, β (Additive.ofMul (Abelianization.of (π x)))
-          (Additive.ofMul (Abelianization.of (π y))) =
+    ∃ β : LinearMap.BilinForm (ZMod p) (Additive (Group.Abelianization Q)), (∀ v, β v v = 0) ∧
+      ∀ x y : U, β (Additive.ofMul (Group.Abelianization.of (π x)))
+          (Additive.ofMul (Group.Abelianization.of (π y))) =
         f (Additive.ofMul ⟨⁅x, y⁆, commutator_mem_commutator (mem_top x) (mem_top y)⟩) := by
-  set vU : U →* Abelianization Q := Abelianization.of.comp π with hvU
+  set vU : U →* Group.Abelianization Q := Group.Abelianization.of.comp π with hvU
   have hvUsurj : Function.Surjective vU := (QuotientGroup.mk_surjective).comp hπ
   have hker : ∀ w, vU w = 1 → w ∈ center U := fun w hw => hW (by
-    rw [mem_comap, ← Abelianization.ker_of]
+    rw [mem_comap, ← Group.Abelianization.ker_of]
     exact hw)
   have hcent : ∀ x y : U, ⁅x, y⁆ ∈ center U := fun x y => hW (by
     rw [mem_comap, map_commutatorElement]
@@ -132,10 +132,10 @@ theorem exists_commutator_form {p : ℕ} [Module (ZMod p) (Additive (Abelianizat
     rw [← map_add, ← ofMul_mul]
     congr 2
     exact Subtype.ext (commutatorElement_mul_right_of_central hcent x y y')
-  let G : Additive (Abelianization Q) → Additive (Abelianization Q) → ZMod p := fun v w =>
+  let G : Additive (Group.Abelianization Q) → Additive (Group.Abelianization Q) → ZMod p := fun v w =>
     F (s (Additive.toMul v)) (s (Additive.toMul w))
   have hG : ∀ x y : U, G (Additive.ofMul (vU x)) (Additive.ofMul (vU y)) = F x y := hFs
-  have hsurjV : ∀ v : Additive (Abelianization Q), ∃ x : U, Additive.ofMul (vU x) = v :=
+  have hsurjV : ∀ v : Additive (Group.Abelianization Q), ∃ x : U, Additive.ofMul (vU x) = v :=
     fun v => ⟨s (Additive.toMul v), by rw [hvs]; rfl⟩
   have hGl : ∀ v v' w, G (v + v') w = G v w + G v' w := by
     intro v v' w
@@ -149,10 +149,10 @@ theorem exists_commutator_form {p : ℕ} [Module (ZMod p) (Additive (Abelianizat
     obtain ⟨y, rfl⟩ := hsurjV w
     obtain ⟨y', rfl⟩ := hsurjV w'
     rw [← ofMul_mul, ← map_mul, hG, hG, hG, hFr]
-  let β₀ : Additive (Abelianization Q) →+ Additive (Abelianization Q) →+ ZMod p :=
+  let β₀ : Additive (Group.Abelianization Q) →+ Additive (Group.Abelianization Q) →+ ZMod p :=
     AddMonoidHom.mk' (fun v => AddMonoidHom.mk' (G v) (hGr v)) fun v v' =>
       AddMonoidHom.ext fun w => hGl v v' w
-  let β : LinearMap.BilinForm (ZMod p) (Additive (Abelianization Q)) :=
+  let β : LinearMap.BilinForm (ZMod p) (Additive (Group.Abelianization Q)) :=
     AddMonoidHom.toZModLinearMap p
       { toFun := fun v => AddMonoidHom.toZModLinearMap p (β₀ v)
         map_zero' := by ext w; simp
@@ -171,10 +171,10 @@ theorem extraspecial_coprime_invariant_form_central_extension_unique_complement 
     [hp : Fact p.Prime] (hp2 : p ≠ 2) [Finite U] (π : U →* Q) (hπ : Function.Surjective π)
     (hC : π.ker ≤ center U) (hCp : IsPGroup p π.ker) (hQexp : ∀ q : Q, q ^ p = 1)
     (hZQ : center Q = commutator Q) (hZcard : Nat.card (center Q) = p)
-    [Module (ZMod p) (Additive (Abelianization Q))] [Finite A] (hA : (Nat.card A).Coprime p)
+    [Module (ZMod p) (Additive (Group.Abelianization Q))] [Finite A] (hA : (Nat.card A).Coprime p)
     (φ : A →* MulAut U) (hφC : ∀ a, ∀ c ∈ π.ker, φ a c = c)
     (hφZ : ∀ a u, π u ∈ center Q → π (φ a u) = π u) (b : A)
-    (hb : ∀ u : U, Abelianization.of (π (φ b u)) = (Abelianization.of (π u))⁻¹)
+    (hb : ∀ u : U, Group.Abelianization.of (π (φ b u)) = (Group.Abelianization.of (π u))⁻¹)
     (hdim : Module.finrank (ZMod p) (invariantAltForms p π φ) = 1) :
     π.ker ⊓ commutator U = ⊥ ∧
       ∃ D : Subgroup U, ((∀ a, ∀ d ∈ D, φ a d ∈ D) ∧ π.ker ⊔ D = ⊤ ∧ π.ker ⊓ D = ⊥) ∧
@@ -185,8 +185,8 @@ theorem extraspecial_coprime_invariant_form_central_extension_unique_complement 
   classical
   have hr : ∀ u : U, (π u ^ (p - 1))⁻¹ * π (φ b u) ∈ center Q := by
     intro u
-    have hp1 : Abelianization.of (π u) ^ p = 1 := by rw [← map_pow, hQexp, map_one]
-    rw [hZQ, ← Abelianization.ker_of, MonoidHom.mem_ker, map_mul, map_inv, map_pow, hb u,
+    have hp1 : Group.Abelianization.of (π u) ^ p = 1 := by rw [← map_pow, hQexp, map_one]
+    rw [hZQ, ← Group.Abelianization.ker_of, MonoidHom.mem_ker, map_mul, map_inv, map_pow, hb u,
       pow_pred_eq_inv hp1, inv_inv, mul_inv_cancel]
   have hW := comap_center_le_center_of_scalar π hπ hC hQexp hZQ hZcard (φ b) (hφC b) (p - 1)
     hr (natCast_pred_pow_three_ne_one hp2)
@@ -253,9 +253,9 @@ theorem extraspecial_coprime_invariant_form_central_extension_unique_complement 
     obtain ⟨β₀, hβ₀a, hβ₀⟩ := exists_commutator_form π hπ hWQ f₀
     obtain ⟨β₁, hβ₁a, hβ₁⟩ := exists_commutator_form π hπ hWQ f₁.toAddMonoidHom
     have hinvar : ∀ (f : Additive (commutator U) →+ ZMod p)
-        (β : LinearMap.BilinForm (ZMod p) (Additive (Abelianization Q))), (∀ v, β v v = 0) →
-        (∀ x y : U, β (Additive.ofMul (Abelianization.of (π x)))
-          (Additive.ofMul (Abelianization.of (π y))) =
+        (β : LinearMap.BilinForm (ZMod p) (Additive (Group.Abelianization Q))), (∀ v, β v v = 0) →
+        (∀ x y : U, β (Additive.ofMul (Group.Abelianization.of (π x)))
+          (Additive.ofMul (Group.Abelianization.of (π y))) =
           f (Additive.ofMul ⟨⁅x, y⁆, commutator_mem_commutator (mem_top x) (mem_top y)⟩)) →
         β ∈ invariantAltForms p π φ := by
       intro f β hβa hβ

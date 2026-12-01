@@ -115,8 +115,9 @@ theorem excluded
     change (z ^ 11).val.val x = x
     rw [hz11]
     rfl
+  have hb' : b^[11] = id := hb
   have hmg := Equiv.Perm.card_fixedPoints_modEq (f := b) (p := 11) (n := 1)
-    (by simpa only [pow_one] using hb)
+    (by simpa only [pow_one] using hb')
   change Fintype.card X % 11 = Fintype.card (Function.fixedPoints z.val.val) % 11 at hmg
   rw [hcard,← Nat.card_eq_fintype_card] at hmg
   let c : Function.End F := (rho z).toFun
@@ -125,8 +126,9 @@ theorem excluded
     change ((rho z) ^ 11) x = x
     rw [← map_pow,hz11,map_one]
     rfl
+  have hc' : c^[11] = id := hc
   have hml := Equiv.Perm.card_fixedPoints_modEq (f := c) (p := 11) (n := 1)
-    (by simpa only [pow_one] using hc)
+    (by simpa only [pow_one] using hc')
   change Fintype.card F % 11 = Fintype.card (Function.fixedPoints (rho z)) % 11 at hml
   rw [← Nat.card_eq_fintype_card,← Nat.card_eq_fintype_card,hF] at hml
   omega

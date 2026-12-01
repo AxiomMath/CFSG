@@ -17,7 +17,7 @@ theorem le_ker_or_map_eq_alternatingGroup {X : Type*} [Group X] [Finite X] {n : 
     have hc : ⁅W.map ρ, W.map ρ⁆ = W.map ρ := by rw [← Subgroup.map_commutator, hW]
     rw [← hc, hA, alternatingGroup_eq_sign_ker]
     exact (Subgroup.commutator_mono le_top le_top).trans
-      (Abelianization.commutator_subset_ker Equiv.Perm.sign)
+      (Group.Abelianization.commutator_le_ker Equiv.Perm.sign)
   by_cases hn : 5 ≤ n
   · have h5 : 5 ≤ Nat.card (Fin n) := by
       rw [Nat.card_eq_fintype_card, Fintype.card_fin]; exact hn

@@ -22,7 +22,6 @@ theorem index_graphFixedRootTorus_twistedE6 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf
             geomSum 3 1 (ℓ ^ f))) := by
   have hsurj : Function.Surjective σ := Finite.surjective_of_injective σ.injective
   have hq := card_orbitField (t := TwistTag.E6) hℓ hf hK hσ
-  have : Fintype (WeylGroup TwistTag.E6.tag) := Fintype.ofFinite _
   have hC := card_graphFixedRootGroup hsurj hq
   rw [sum_length_relWeylTwist_E6, ncard_posRoots_twistedE6,
     ← graphFixedRootTorus_eq_compatTorus hsurj] at hC

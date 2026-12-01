@@ -59,7 +59,7 @@ theorem mul_finrank_eigenspace_le {q : ℕ} (hq : q.Prime) (A B : Module.End L M
     intro i x y hxy
     have h1 : (B ^ i) (x : M) = (B ^ i) (y : M) := congrArg Subtype.val hxy
     have hBi : Function.Injective (B ^ i) := by
-      rw [Module.End.coe_pow]
+      rw [FunLike.coe_pow_eq_iterate]
       exact hB.iterate i
     exact Subtype.ext (hBi h1)
   have hdim : ∀ i : ℕ, finrank L ↥(A.eigenspace l) ≤ finrank L ↥(A.eigenspace (ζ ^ i * l)) :=

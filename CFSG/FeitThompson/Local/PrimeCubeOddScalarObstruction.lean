@@ -222,7 +222,7 @@ theorem not_isInvariantSubgroup_of_closure_displacement_eq_top
     · rw [← commutator_eq_center_of_card_eq_prime_cube hp hBcard hBnab, commutator_def]
       exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
     · simp [commutatorElement_def]
-  obtain ⟨x, hx⟩ := X.isCyclic_iff_exists_zpowers_eq_top.mp hXcyc
+  obtain ⟨x, hx⟩ := X.isCyclic_iff_exists_zpowers_eq.mp hXcyc
   have hxX : x ∈ X := hx ▸ Subgroup.mem_zpowers x
   have hXab : IsMulCommutative ↥X := IsCyclic.isMulCommutative
   have hTab : IsMulCommutative ↥T := IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := p) hTcard

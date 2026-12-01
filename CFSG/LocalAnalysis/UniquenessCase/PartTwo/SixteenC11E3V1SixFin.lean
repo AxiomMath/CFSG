@@ -19,7 +19,7 @@ private theorem s1611e3_mQuot_lt_two_of_card {G : Type*} [Group G] [Finite G]
     apply Nat.eq_of_mul_eq_mul_right hpos
     rw [h1, hcard]
   unfold E3.mQuot
-  rw [h2, padicValNat_self (p := 2)]
+  rw [h2, Nat.padicValNat_def, Nat.multiplicity_self (by norm_num : 1 < 2)]
   norm_num
 
 theorem s1611e3_six_finite_check {K : Subgroup (SixE6 × SixE6)} (hK : K = ⊥ ∨ K = sixDiag)

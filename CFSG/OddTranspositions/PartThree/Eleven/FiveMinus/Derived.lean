@@ -100,7 +100,7 @@ private theorem fiveMinusDerivedHom_eq_one {z : ↥(commutator ↥R5)}
     rw [hfive, map_one]
   have hdet : Matrix.GeneralLinearGroup.det z.1.1 = 1 := by
     have hker : fiveMinusDetHom z.1 = 1 :=
-      MonoidHom.mem_ker.mp (Abelianization.commutator_subset_ker fiveMinusDetHom z.2)
+      MonoidHom.mem_ker.mp (Group.Abelianization.commutator_le_ker fiveMinusDetHom z.2)
     simpa [fiveMinusDetHom] using hker
   have hT : fiveT * z.1.1 * fiveT⁻¹ = 1 := by
     have h := hmap
@@ -203,7 +203,7 @@ private theorem commutator_va_vb_ne_one :
     ext i
     fin_cases i <;>
       simp [fiveForm, va, vb, Pi.single_apply, Fin.sum_univ_four, Pi.sub_apply, Pi.smul_apply]
-    all_goals try rw [show ((1 : ZMod 5) + 1)⁻¹ = 3 from
+    all_goals rw [show ((1 : ZMod 5) + 1)⁻¹ = 3 from
       ZMod.inv_eq_of_mul_eq_one 5 ((1 : ZMod 5) + 1) 3 (by decide)]
     all_goals decide
   have hright : (fiveReflOf 4 true vb * fiveReflOf 4 true va :
@@ -212,7 +212,7 @@ private theorem commutator_va_vb_ne_one :
     ext i
     fin_cases i <;>
       simp [fiveForm, va, vb, Pi.single_apply, Fin.sum_univ_four, Pi.sub_apply, Pi.smul_apply]
-    all_goals try rw [show ((1 : ZMod 5) + 1)⁻¹ = 3 from
+    all_goals rw [show ((1 : ZMod 5) + 1)⁻¹ = 3 from
       ZMod.inv_eq_of_mul_eq_one 5 ((1 : ZMod 5) + 1) 3 (by decide)]
     all_goals decide
   have h0 : (fiveReflOf 4 true va * fiveReflOf 4 true vb :

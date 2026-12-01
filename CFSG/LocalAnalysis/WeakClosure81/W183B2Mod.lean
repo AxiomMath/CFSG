@@ -48,7 +48,7 @@ private theorem w183b2_commSpace_commSpace_of_perfect {L : Subgroup (LGL 2 V)}
       exact hU _ (g1⁻¹ * g2⁻¹).2 u hu
     have hv' : u = (g2 : LGL 2 V) ((g1 : LGL 2 V) w) := by
       rw [hw]
-      simp [LinearEquiv.mul_apply, Subgroup.coe_mul]
+      simp [Subgroup.coe_mul]
     have hc : (g1 : LGL 2 V) ((g2 : LGL 2 V) w) - u =
         ((g1 : LGL 2 V) ((g2 : LGL 2 V) w - w) - ((g2 : LGL 2 V) w - w))
           - ((g2 : LGL 2 V) ((g1 : LGL 2 V) w - w) - ((g1 : LGL 2 V) w - w)) := by
@@ -59,7 +59,7 @@ private theorem w183b2_commSpace_commSpace_of_perfect {L : Subgroup (LGL 2 V)}
     have hρc : (((g1 * g2 * g1⁻¹ * g2⁻¹ : ↥L)) : LGL 2 V) u =
         (g1 : LGL 2 V) ((g2 : LGL 2 V) w) := by
       rw [hw]
-      simp [LinearEquiv.mul_apply, mul_assoc, Subgroup.coe_mul]
+      simp [mul_assoc, Subgroup.coe_mul]
     rw [hρc, hc]
     exact (commSpace L M).sub_mem
       (sub_mem_commSpace g1.2 (sub_mem_commSpace g2.2 hwU))
@@ -164,7 +164,7 @@ theorem w183b2_commSpace_commSpace_eq_bot_of_perfect {L₁ L₂ D : Subgroup (LG
         have hab : a * b = b * a := hcomm a ha b hb
         have hco : a (b w) = b (a w) := by
           have := congrArg (fun e : V ≃ₗ[ZMod 2] V => e w) hab
-          simpa [LinearEquiv.mul_apply] using this
+          simpa [mul_apply_eq_comp] using this
         have he : b (a w - w) - (a w - w) = a (b w - w) - (b w - w) := by
           simp only [map_sub]
           rw [hco]

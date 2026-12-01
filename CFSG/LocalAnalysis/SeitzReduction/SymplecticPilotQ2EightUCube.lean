@@ -40,12 +40,12 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     ∀ v, (u : Module.End K V) v - v ∈ W}
   mul_mem' {u u'} hu hu' := by
     refine ⟨fun w hw => hu.1 _ (hu'.1 w hw), fun w hw => ?_, fun v => ?_⟩
-    · rw [mul_inv_rev, Units.val_mul, Module.End.mul_apply]
+    · rw [mul_inv_rev, Units.val_mul, mul_apply_eq_comp]
       exact hu'.2.1 _ (hu.2.1 w hw)
     · have h : ((u * u' : (Module.End K V)ˣ) : Module.End K V) v - v =
           (u : Module.End K V) ((u' : Module.End K V) v - v) +
             ((u : Module.End K V) v - v) := by
-        rw [Units.val_mul, Module.End.mul_apply, map_sub]
+        rw [Units.val_mul, mul_apply_eq_comp, map_sub]
         abel
       rw [h]
       exact W.add_mem (hu.1 _ (hu'.2.2 v)) (hu.2.2 v)
@@ -55,8 +55,8 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     have h : ((u⁻¹ : (Module.End K V)ˣ) : Module.End K V) v - v =
         -((u⁻¹ : (Module.End K V)ˣ) : Module.End K V)
           ((u : Module.End K V) v - v) := by
-      rw [map_sub, ← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-        Module.End.one_apply]
+      rw [map_sub, ← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+        one_apply_eq_self]
       abel
     rw [h]
     exact W.neg_mem (hu.2.1 _ (hu.2.2 v))
@@ -69,13 +69,13 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
       val_inv := LinearMap.ext fun w => Subtype.ext (by
         change ((u : (Module.End K V)ˣ) : Module.End K V)
           (((u⁻¹ : (Module.End K V)ˣ) : Module.End K V) w) = w
-        rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-          Module.End.one_apply])
+        rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+          one_apply_eq_self])
       inv_val := LinearMap.ext fun w => Subtype.ext (by
         change ((u⁻¹ : (Module.End K V)ˣ) : Module.End K V)
           (((u : (Module.End K V)ˣ) : Module.End K V) w) = w
-        rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-          Module.End.one_apply]) }
+        rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+          one_apply_eq_self]) }
   map_one' := Units.ext (LinearMap.ext fun w => Subtype.ext rfl)
   map_mul' u u' := Units.ext (LinearMap.ext fun w => Subtype.ext rfl)
 
@@ -95,7 +95,7 @@ theorem mem_commSpaceStab {W : Submodule K V} {u : (Module.End K V)ˣ} (hu3 : u 
     rwa [add_sub_cancel] at h
   have hinv : u⁻¹ = u ^ 2 := inv_eq_of_mul_eq_one_right (by rw [← pow_succ', hu3])
   refine ⟨hmapW, fun w hw => ?_, hsub⟩
-  rw [hinv, Units.val_pow_eq_pow_val, pow_two, Module.End.mul_apply]
+  rw [hinv, Units.val_pow_eq_pow_val, pow_two, mul_apply_eq_comp]
   exact hmapW _ (hmapW w hw)
 
 theorem commute_of_cubeRel_of_finrank_le (hK : Nat.card K = 2) {f g : (Module.End K V)ˣ}
@@ -197,7 +197,7 @@ theorem range_spLin_nsElt_sub_one_le (k : Fin n) :
   have hsupp : IsSupp (coords k) M := isSupp_longBlock k zThreeSL
   set u : Fin n ⊕ Fin n → K := M.mulVec v - v with hu
   have hval : ((spLin n K (nsElt k)).val - 1) v = u := by
-    rw [LinearMap.sub_apply, spLin_apply, Module.End.one_apply]
+    rw [LinearMap.sub_apply, spLin_apply, one_apply_eq_self]
   rw [hval]
   have hzero : ∀ j, j ≠ Sum.inl k → j ≠ Sum.inr k → u j = 0 := by
     intro j hj1 hj2
@@ -231,10 +231,10 @@ theorem finrank_range_spLin_conj_nsElt_sub_one_le (h : StatedSp n K) (k : Fin n)
     rintro _ ⟨v, rfl⟩
     refine ⟨(X - 1) ((spLin n K h⁻¹).val v), ⟨_, rfl⟩, ?_⟩
     have hHi : H ((spLin n K h⁻¹).val v) = v := by
-      rw [hH, ← Module.End.mul_apply, ← Units.val_mul, ← map_mul, mul_inv_cancel, map_one,
-        Units.val_one, Module.End.one_apply]
-    simp only [map_mul, Units.val_mul, LinearMap.sub_apply, Module.End.mul_apply,
-      Module.End.one_apply, map_sub, ← hH, ← hX, hHi]
+      rw [hH, ← mul_apply_eq_comp, ← Units.val_mul, ← map_mul, mul_inv_cancel, map_one,
+        Units.val_one, one_apply_eq_self]
+    simp only [map_mul, Units.val_mul, LinearMap.sub_apply, mul_apply_eq_comp,
+      one_apply_eq_self, map_sub, ← hH, ← hX, hHi]
   calc finrank K _ ≤ finrank K ((LinearMap.range (X - 1)).map H) := Submodule.finrank_mono hrange
     _ ≤ finrank K (LinearMap.range (X - 1)) := Submodule.finrank_map_le _ _
     _ ≤ finrank K (span K (Set.range ![(Pi.single (Sum.inl k) (1 : K) : Fin n ⊕ Fin n → K),

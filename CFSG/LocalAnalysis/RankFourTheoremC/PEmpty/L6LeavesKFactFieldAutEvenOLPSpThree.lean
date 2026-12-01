@@ -21,7 +21,8 @@ theorem four_le_padicValNat_numerator_PSp_three :
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h : lieOrderNumerator .PSp 3 (2 ^ 1) = 2 ^ 9 * (3 * 15 * 63) := by decide
   have hne : lieOrderNumerator .PSp 3 (2 ^ 1) ≠ 0 := by rw [h]; norm_num
-  exact (padicValNat_dvd_iff_le hne).mp (by rw [h]; norm_num)
+  rw [Nat.padicValNat_def]
+  exact (multiplicity_dvd_iff_le hne).mp (by rw [h]; norm_num)
 
 end OLThreeAdic
 
@@ -47,7 +48,8 @@ theorem twoLocalWhen_PSp_three : TwoLocalWhen .PSp (fun n f₀ => n = 3 ∧ f₀
     hfin (by rw [hFcard, hfp]) hp6 e R hR2 hR1
   have hd : lieOrderDivisor .PSp 3 (2 ^ 1) = 1 := by decide
   have h4 := OLThreeAdic.four_le_padicValNat_numerator_PSp_three
-  rw [hd, padicValNat_one_right]
+  have h1 : padicValNat 3 1 = 0 := by rw [Nat.padicValNat_def, multiplicity_one_right]
+  rw [hd, h1]
   omega
 
 theorem overgroupLocalWhen_PSp_three (hOver : CFSG.Quasithin.AsLieTwoOvergroups) :

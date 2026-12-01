@@ -86,8 +86,9 @@ theorem eq_one_or_eq_of_involution_of_quotient (E : Subgroup G) [E.Normal] (e : 
   have hφC : ∀ x : Subgroup.centralizer ({c} : Set G),
       φ x ∈ Subgroup.centralizer ({e (QuotientGroup.mk c)} : Set Q) := by
     intro x
-    have hx := Subgroup.mem_centralizer_singleton_iff.1 x.2
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hφ, ← map_mul, ← map_mul, hx]
+    have hx : Commute (x : G) c := Subgroup.mem_centralizer_singleton_iff.1 x.2
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    simpa only [hφ] using hx.map φ
   let π : Subgroup.centralizer ({c} : Set G) →*
       Subgroup.centralizer ({e (QuotientGroup.mk c)} : Set Q) :=
     ((φ.comp (Subgroup.centralizer ({c} : Set G)).subtype).codRestrict _ hφC)

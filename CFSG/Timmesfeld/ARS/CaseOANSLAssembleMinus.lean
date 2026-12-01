@@ -100,7 +100,7 @@ theorem map_tv_ringHom {F F' : Type} [Field F] [Field F'] (f : F →+* F') {N : 
     rw [SpecialLinearGroup.map_apply_coe, SpecialLinearGroup.transvection_coe,
       SpecialLinearGroup.transvection_coe]
     ext a b
-    simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.add_apply, Matrix.one_apply,
+    simp only [Matrix.map_apply, Matrix.add_apply, Matrix.one_apply,
       Matrix.single_apply]
     split_ifs <;> simp
 

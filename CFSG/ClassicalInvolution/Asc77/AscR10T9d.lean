@@ -243,7 +243,9 @@ theorem Std20.t9_aViol [IsSimpleGroup G] (d : Std20 3 2 K K' J S R R' W V z t)
         have := Subgroup.card_dvd_of_le hUG
         rwa [Nat.card_zpowers, orderOf_pow_of_dvd (by norm_num) h2v, hv₀o, pow_succ,
           Nat.mul_div_cancel _ (by norm_num)] at this
-      have := (padicValNat_dvd_iff_le Nat.card_pos.ne').mp hdvd
+      have hk_le : k ≤ multiplicity 2 (Nat.card ↥(conjSub (g : G) K ⊓ J)) :=
+        (multiplicity_dvd_iff_le Nat.card_pos.ne').mp hdvd
+      rw [Nat.padicValNat_def] at h4
       omega
     exact d.viol.no_conj (g : G) hg2 hK1
   exact ⟨hstar, hnotnbr, hu₁, hu₂, hnoconj⟩

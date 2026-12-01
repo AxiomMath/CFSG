@@ -101,9 +101,9 @@ theorem scalar_of_commute_Dfix (hB : B.IsSymm) (hBl : B.SeparatingLeft)
     intro v hv
     rw [LinearMap.mem_ker] at hv ⊢
     have := congrArg (fun f : V →ₗ[K] V => f v) hcomm
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     have hv' : A v = v := sub_eq_zero.mp hv
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, ← this, hv']
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, ← this, hv']
   obtain ⟨c, hc⟩ := KCUnitary.exists_smul_of_commute_special_unitary h
     (fixSpace_isSymm hB) (fixSpace_sep hBl hAB hp hA) hm hq ((g : V →ₗ[K] V).restrict hgV)
     (fun δ hδ => by
@@ -112,7 +112,7 @@ theorem scalar_of_commute_Dfix (hB : B.IsSymm) (hBl : B.SeparatingLeft)
       have hc1 := hDc _ hmem
       refine LinearMap.ext fun x => Subtype.ext ?_
       have h1 := congrArg (fun f : V →ₗ[K] V => f (x : V)) (Units.ext_iff.mp hc1.eq)
-      simp only [Units.val_mul, Module.End.mul_apply] at h1
+      simp only [Units.val_mul, mul_apply_eq_comp] at h1
       rw [extGL_apply_left (isCompl_ker_range hp hA) δ x.2,
         extGL_apply_left (isCompl_ker_range hp hA) δ (hgV (x : V) x.2)] at h1
       exact h1)
@@ -130,12 +130,12 @@ theorem commute_of_scalar (hp : Odd p) (hA : A ^ p = 1)
     intro v hv
     rw [LinearMap.mem_ker] at hv ⊢
     have := congrArg (fun f : V →ₗ[K] V => f v) hg'
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     have hv' : A v = v := sub_eq_zero.mp hv
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, ← this, hv']
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, ← this, hv']
   refine Units.ext (LinearMap.ext fun v => ?_)
   obtain ⟨v₁, hv₁, w, hw, rfl⟩ := exists_fix_add_range hp hA v
-  simp only [Units.val_mul, Module.End.mul_apply, map_add]
+  simp only [Units.val_mul, mul_apply_eq_comp, map_add]
   rw [hc _ (hg'V _ hv₁), hc _ hv₁, map_smul]
   congr 1
   exact commute_on_range hcyc hg hg' w hw

@@ -26,7 +26,7 @@ theorem ob5_K_linear [Module (GaloisField 2 4) M] (R : K →* AddMonoid.End M)
       rw [← ob5L_mul, ← ob5L_mul, hcomm κ]
     have hc' := ob5_f16Hom_commute (ob5L σ) hσL (ob5L (R κ)) hc a
     have := congrArg (fun T : Module.End (ZMod 2) M => T m) hc'
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [hF, hF]
     simp only [ob5L_apply] at this
     exact this

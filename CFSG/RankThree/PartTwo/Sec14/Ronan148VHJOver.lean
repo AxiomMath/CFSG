@@ -28,7 +28,7 @@ theorem le_normalizer_or_eq_top_of_mulEquiv {X X' : Type*} [Group X] [Group X'] 
     refine ⟨ψ.symm x, hM ?_, by simp⟩
     rw [mem_centralizer_singleton_iff] at hx ⊢
     apply ψ.injective
-    simpa using hx
+    simpa using hx.eq
   rcases h _ hCM with hN | htop
   · left
     have hmap : (zpowers z).map ψ.toMonoidHom = zpowers z' := by

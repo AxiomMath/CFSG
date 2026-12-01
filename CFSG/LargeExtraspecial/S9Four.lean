@@ -57,7 +57,7 @@ theorem finrank_commSpace_ge {τ : S.O} (hτ : τ ∈ Rbar S g t) :
     have e : (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) ((t : S.Qt ≃ₗ[ZMod 2] S.Qt) v) =
         (t : S.Qt ≃ₗ[ZMod 2] S.Qt) ((τ : S.Qt ≃ₗ[ZMod 2] S.Qt) v) := by
       rw [← coe_mul_apply, ← coe_mul_apply, hτt]
-    simp only [hφ, hψ, LinearMap.comp_apply, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [hφ, hψ, LinearMap.comp_apply, LinearMap.sub_apply, one_apply_eq_self,
       LinearEquiv.coe_coe, map_sub, e]
     abel_nf
   have h1 : (LinearMap.range φ).map ψ = (Vt S g t).map φ := by

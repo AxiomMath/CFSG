@@ -1080,7 +1080,7 @@ private theorem zs4h_centre_sq (h : FourThreeData f lam a₁ a₂ a₃ a₄ K F)
   have hv : v ∈ HardMathSupport.Kantor79.commutatorSpace F ⊔ centralizerSpace F := by
     rw [h.splitSupport_F.1.sup_eq_top]; exact Submodule.mem_top
   obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.mp hv
-  simp [LinearEquiv.mul_apply, map_add, hz a ha, hz' b hb]
+  simp [map_add, hz a ha, hz' b hb]
 
 omit [Module.Finite (ZMod p) U] in
 private lemma zs4h_repr_apply (f : Module.Basis (Fin 4) (ZMod p) U) (x : U ≃ₗ[ZMod p] U) (v : U)
@@ -1230,7 +1230,7 @@ private theorem zs4h_false_of_Z22_neg (h : FourThreeData f lam a₁ a₂ a₃ a�
     intro k hk w hw
     rw [hmem]
     refine zs4h_ev_ker h hz' hZ ?_
-    rw [← LinearEquiv.mul_apply, hzc k hk, LinearEquiv.mul_apply, hzW w hw, map_neg]
+    rw [← mul_apply_eq_comp, hzc k hk, mul_apply_eq_comp, hzW w hw, map_neg]
   have hinv := zs4h_K_invariant h
     (fun w hw => (hmem _).mpr (by
       rw [zs4h_repr3_pij (by decide) (by decide) h.toMatrix_a₁]; exact (hmem w).mp hw))

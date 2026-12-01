@@ -90,14 +90,14 @@ theorem InvData.restrict2_nondeg (h : InvData B τ) : (B.restrict (eig2 τ)).Non
 omit [FiniteDimensional F V] in
 theorem gl_apply_inv_apply' (g : LinearMap.GeneralLinearGroup F V) (x : V) :
     (g : V →ₗ[F] V) (((g⁻¹ : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) x) = x := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_apply_eq_self]
 
 omit [FiniteDimensional F V] in
 theorem conj_transvection (hB : B.IsAlt) {g : LinearMap.GeneralLinearGroup F V}
     (hg : g ∈ bilinIsometryGroup B) (a : V) (c : F) :
     g * symplecticTransvection B hB a c * g⁻¹ = symplecticTransvection B hB ((g : V →ₗ[F] V) a) c := by
   refine Units.ext (LinearMap.ext fun x => ?_)
-  rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+  rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
     symplecticTransvection_apply, symplecticTransvection_apply, map_add, map_smul,
     gl_apply_inv_apply']
   have hB' : B (((g⁻¹ : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) x) a = B x ((g : V →ₗ[F] V) a) := by
@@ -111,7 +111,7 @@ theorem InvData.transvection_comm (h : InvData B τ) {a : V} (ha : a ∈ eig1 τ
     ((symplecticTransvection B h.alt a c : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) * τ =
       τ * ((symplecticTransvection B h.alt a c : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) := by
   refine LinearMap.ext fun x => ?_
-  rw [Module.End.mul_apply, Module.End.mul_apply, symplecticTransvection_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, symplecticTransvection_apply,
     symplecticTransvection_apply, map_add, map_smul]
   rcases ha with ha | ha
   · have h1 : B (τ x) a = B x a := by
@@ -142,13 +142,13 @@ theorem transSub_fix (hB : B.IsAlt) {W W' : Submodule F V} (horth : ∀ x ∈ W,
     rw [← hB.neg_eq, horth v hv y hy, neg_zero]
   · intro y _; rfl
   · intro g₁ g₂ _ _ h1 h2 y hy
-    rw [Units.val_mul, Module.End.mul_apply, h2 y hy, h1 y hy]
+    rw [Units.val_mul, mul_apply_eq_comp, h2 y hy, h1 y hy]
   · intro g _ h1 y hy
     have := h1 y hy
     calc ((g⁻¹ : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) y
         = ((g⁻¹ : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) ((g : V →ₗ[F] V) y) := by rw [this]
       _ = y := by
-        rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_apply_eq_self]
 
 omit [FiniteDimensional F V] in
 theorem exists_common_nonorth {W : Submodule F V} [FiniteDimensional F V] (hB : B.IsAlt)
@@ -171,7 +171,7 @@ theorem transSub_move (hB : B.IsAlt) {W : Submodule F V} (hW : (B.restrict W).No
       symplecticTransvection B hB (w - a) (B a w)⁻¹, ?_, ?_⟩
     · refine mul_mem (Subgroup.subset_closure ⟨a' - w, sub_mem ha' hw, _, rfl⟩)
         (Subgroup.subset_closure ⟨w - a, sub_mem hw ha, _, rfl⟩)
-    · rw [Units.val_mul, Module.End.mul_apply, symplecticTransvection_sub_apply_self hB hw1,
+    · rw [Units.val_mul, mul_apply_eq_comp, symplecticTransvection_sub_apply_self hB hw1,
         symplecticTransvection_sub_apply_self hB hwa']
   · exact ⟨symplecticTransvection B hB (a' - a) (B a a')⁻¹,
       Subgroup.subset_closure ⟨a' - a, sub_mem ha' ha, _, rfl⟩,
@@ -214,7 +214,7 @@ theorem InvData.comm_of_map_eig1_le (h : InvData B τ) {g : LinearMap.GeneralLin
     exact hy₂
   refine LinearMap.ext fun x => ?_
   obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := h.decomp x
-  simp only [Module.End.mul_apply, map_add, mem_eig1.1 hx₁, mem_eig2.1 hx₂, map_neg,
+  simp only [mul_apply_eq_comp, map_add, mem_eig1.1 hx₁, mem_eig2.1 hx₂, map_neg,
     mem_eig1.1 (h1 x₁ hx₁), mem_eig2.1 (h2 x₂ hx₂)]
 
 
@@ -245,7 +245,7 @@ theorem InvData.anticomm_of_map_eig1_le_eig2 (h : InvData B τ) {g : LinearMap.G
     exact hy₁
   refine LinearMap.ext fun x => ?_
   obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := h.decomp x
-  simp only [Module.End.mul_apply, map_add, mem_eig1.1 hx₁, mem_eig2.1 hx₂, map_neg,
+  simp only [mul_apply_eq_comp, map_add, mem_eig1.1 hx₁, mem_eig2.1 hx₂, map_neg,
     mem_eig2.1 (h1 x₁ hx₁), mem_eig1.1 (h2 x₂ hx₂), LinearMap.neg_apply, neg_neg]
 
 
@@ -320,7 +320,7 @@ theorem InvData.dichotomy (h : InvData B τ) (M : Subgroup (LinearMap.GeneralLin
     have hlM : l₂ * l₁ ∈ M := mul_mem (hL2 hl₂) (hL1 hl₁)
     have hlw : ((l₂ * l₁ : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) ((g : V →ₗ[F] V) a) =
         w₁' + w₂' := by
-      rw [hw, Units.val_mul, Module.End.mul_apply, map_add, hl₁a, hl₁fix, map_add, hl₂fix, hl₂a]
+      rw [hw, Units.val_mul, mul_apply_eq_comp, map_add, hl₁a, hl₁fix, map_add, hl₂fix, hl₂a]
     have hconj := conj_transvection h.alt (hMG hlM) ((g : V →ₗ[F] V) a) c
     rw [hlw] at hconj
     rw [← hconj]
@@ -364,14 +364,14 @@ theorem InvData.not_commPm_transvection [FiniteDimensional F V] (h : InvData B �
     rw [symplecticTransvection_apply, map_add, hxa₂, add_zero]
   rcases hcomm with hc1 | hc2
   · have h1 := congrArg (fun f : Module.End F V => f x) hc1
-    simp only [Module.End.mul_apply, mem_eig1.1 hx] at h1
+    simp only [mul_apply_eq_comp, mem_eig1.1 hx] at h1
     rw [hT, map_add, map_smul, hτ, mem_eig1.1 hx] at h1
     have h2 : (2 * b) • a₂ = 0 := by
       have e : (2 * b) • a₂ = (x + b • (a₁ + a₂)) - (x + b • (a₁ - a₂)) := by module
       rw [e, h1, sub_self]
     exact h₂ ((smul_eq_zero.1 h2).resolve_left (mul_ne_zero h.two_ne_zero hb0))
   · have h1 := congrArg (fun f : Module.End F V => f x) hc2
-    simp only [Module.End.mul_apply, mem_eig1.1 hx, LinearMap.neg_apply] at h1
+    simp only [mul_apply_eq_comp, mem_eig1.1 hx, LinearMap.neg_apply] at h1
     rw [hT, map_add, map_smul, hτ, mem_eig1.1 hx] at h1
     have h2 : (2 : F) • (x + b • a₁) = 0 := by
       have e : (2 : F) • (x + b • a₁) = (x + b • (a₁ + a₂)) + (x + b • (a₁ - a₂)) := by module

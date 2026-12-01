@@ -19,7 +19,7 @@ theorem glin_pow_fix {z : GL (Fin d) K} {W : Set (Fin d → K)} (h : ∀ v ∈ W
   intro k
   induction k with
   | zero => intro v _; rw [pow_zero, glin_one]; rfl
-  | succ k ih => intro v hv; rw [pow_succ, glin_mul, Module.End.mul_apply, h v hv, ih v hv]
+  | succ k ih => intro v hv; rw [pow_succ, glin_mul, mul_apply_eq_comp, h v hv, ih v hv]
 
 variable [Finite K] [CharP K 2] {Q : QuadraticForm K (Fin d → K)}
 
@@ -98,12 +98,12 @@ theorem exists_conj_witness_of_model {G : Type} [Group G] [Finite G]
   have hz₁1 : z₁ ≠ 1 := by
     intro h1
     have h2 := hz₁on x₁ hx₁
-    rw [h1, glin_one, Module.End.one_apply] at h2
+    rw [h1, glin_one, one_apply_eq_self] at h2
     exact hx₁0 (eq_zero_of_mem_grng hA hy₁ hx₁ h2.symm)
   have hz₂1 : z₂ ≠ 1 := by
     intro h1
     have h2 := hz₂on x₂ hx₂
-    rw [h1, glin_one, Module.End.one_apply] at h2
+    rw [h1, glin_one, one_apply_eq_self] at h2
     exact hx₂0 (eq_zero_of_mem_grng hA hy₂ hx₂ h2.symm)
   have hU₁₂ : ∀ x ∈ grng y₁, x ∈ (grng y₂).orthogonalBilin (polB Q) := fun x hx =>
     Submodule.mem_orthogonalBilin.mpr fun y hy => by
@@ -166,7 +166,7 @@ theorem exists_conj_witness_of_model {G : Type} [Group G] [Finite G]
       rw [OneMemClass.coe_one, map_one]
     have haoff : ∀ v ∈ (grng y₁ ⊔ grng y₂).orthogonalBilin (polarBilin Q), ι a v = v := by
       intro v hv
-      rw [hιapp, ha, glin_mul, Module.End.mul_apply, hz₂koff k v (hperp₂ v hv),
+      rw [hιapp, ha, glin_mul, mul_apply_eq_comp, hz₂koff k v (hperp₂ v hv),
         hz₁off v (hperp₁ v hv)]
     obtain ⟨L, hLΩ, hLq, hLa, hLn, hLc⟩ := exists_component_block (K := K) hnd hp hp2
       (hιΩ _ hk) hap haoff hdimU
@@ -193,7 +193,7 @@ theorem exists_conj_witness_of_model {G : Type} [Group G] [Finite G]
         simp only [ha, OneMemClass.coe_one] at h3
         rw [h3, glin_one]
         rfl
-      rw [glin_mul, Module.End.mul_apply, hz₂koff k x₁ (hU₁₂ x₁ hx₁), hz₁on x₁ hx₁] at h2
+      rw [glin_mul, mul_apply_eq_comp, hz₂koff k x₁ (hU₁₂ x₁ hx₁), hz₁on x₁ hx₁] at h2
       exact hx₁0 (eq_zero_of_mem_grng hA hy₁ hx₁ h2)
     ·
       apply hψinj
@@ -223,12 +223,12 @@ theorem exists_conj_witness_of_model {G : Type} [Group G] [Finite G]
       rw [← pow_eq_pow_mod i hz₁p, ← pow_eq_pow_mod j hz₂p]
       apply glin_injective
       refine eq_of_eqOn_sup (Q := Q) hU (fun x hx => ?_) (fun x hx => ?_) (fun y hy => ?_)
-      · rw [glin_mul, Module.End.mul_apply, hz₂koff j x (hU₁₂ x hx), hi x hx]
+      · rw [glin_mul, mul_apply_eq_comp, hz₂koff j x (hU₁₂ x hx), hi x hx]
       · have hx' : glin (z₂ ^ j) x ∈ grng y₂ := by
           rw [glin_pow_of_eqOn hUy₂ hz₂on j x hx]
           exact pow_mem_of_inv hUy₂ j x hx
-        rw [glin_mul, Module.End.mul_apply, hz₁koff i _ (hU₂₁ _ hx'), hj x hx]
-      · rw [glin_mul, Module.End.mul_apply, hz₂koff j y (hperp₂ y hy), hz₁koff i y (hperp₁ y hy),
+        rw [glin_mul, mul_apply_eq_comp, hz₁koff i _ (hU₂₁ _ hx'), hj x hx]
+      · rw [glin_mul, mul_apply_eq_comp, hz₂koff j y (hperp₂ y hy), hz₁koff i y (hperp₁ y hy),
           ← hιapp, hcoff y hy]
   obtain ⟨g, hg, k, hgk⟩ := exists_conj_commute_block (V := Fin d → K) hc₀ hnd hT hm1 hd
     (U₁ := grng y₁) (U₂ := grng y₂) hU₁ hU₂ hU12 hF₁ hF₂ hmem₁ hmem₂ (hdimS y₁ hy₁S)

@@ -37,7 +37,7 @@ theorem Z2SetR.exists_Ry_data (hs : Z2SetR r n R S t J u R₀ T₀ P) (hr : 4 �
     rw [Subgroup.mem_centralizer_singleton_iff]
     have : IsCyclic ↥V := hcyc
     have hcomm := (IsCyclic.commGroup (α := ↥V)).mul_comm (⟨v, hv⟩ : ↥V) (⟨y, hyV⟩ : ↥V)
-    simpa using congrArg Subtype.val hcomm
+    exact congrArg Subtype.val hcomm
   obtain ⟨Ry, hRy, hVRy, hE⟩ :=
     hs.exists_sylow_E_invariant hyA hL hyL hVA hVy hVL
   have hJ'L : J' = L :=

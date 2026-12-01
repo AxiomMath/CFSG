@@ -23,7 +23,7 @@ variable {Γ : Type*} [Group Γ] {V : Type*} [AddCommGroup V] [Module (ZMod 2) V
 
 theorem apply_piE (v : F3Vec) (x : V) : ρ (ι v) (piE ρ ι x) = piE ρ ι x := by
   have h := LinearMap.congr_fun (θ_mul_sumE (rhoChar ρ ι) v) x
-  rw [Module.End.mul_apply, rhoChar_apply] at h
+  rw [mul_apply_eq_comp, rhoChar_apply] at h
   exact h
 
 theorem exists_blocks [FiniteDimensional (ZMod 2) V] (hV : finrank (ZMod 2) V = 8)

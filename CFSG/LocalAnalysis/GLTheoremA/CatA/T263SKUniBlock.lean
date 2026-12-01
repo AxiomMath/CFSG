@@ -27,7 +27,7 @@ theorem inv_apply_of_scalar_on {W : Submodule K V} {g : LinearMap.GeneralLinearG
       = ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V)
           ((g : Module.End K V) (((l⁻¹ : Kˣ) : K) • v)) := by rw [h1]
     _ = ((l⁻¹ : Kˣ) : K) • v := by
-      rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]
       rfl
 
 theorem scalar_on_of_pow {W : Submodule K V} {B : LinearMap.GeneralLinearGroup K V} {p N : ℕ}
@@ -42,7 +42,7 @@ theorem scalar_on_of_pow {W : Submodule K V} {B : LinearMap.GeneralLinearGroup K
     | zero => intro v; simp
     | succ m ih =>
       intro v
-      rw [mul_add_one, pow_add, Units.val_mul, Module.End.mul_apply, hBp v, map_smul, ih v, smul_smul,
+      rw [mul_add_one, pow_add, Units.val_mul, mul_apply_eq_comp, hBp v, map_smul, ih v, smul_smul,
         pow_succ, Units.val_mul, mul_comm (c₁ : K)]
   have hNj : ∀ j : ℕ, ∀ v ∈ W, ((B ^ (N * j) : LinearMap.GeneralLinearGroup K V) : Module.End K V) v = v := by
     intro j
@@ -50,14 +50,14 @@ theorem scalar_on_of_pow {W : Submodule K V} {B : LinearMap.GeneralLinearGroup K
     | zero => intro v _; simp
     | succ j ih =>
       intro v hv
-      rw [mul_add_one, pow_add, Units.val_mul, Module.End.mul_apply, hBN v hv, ih v hv]
+      rw [mul_add_one, pow_add, Units.val_mul, mul_apply_eq_comp, hBN v hv, ih v hv]
   rcases Nat.lt_or_ge 1 N with hN | hN
   · obtain ⟨m, -, hm⟩ := Nat.exists_mul_mod_eq_one_of_coprime hpN hN
     obtain ⟨j, hj⟩ : ∃ j, p * m = N * j + 1 :=
       ⟨p * m / N, by have := Nat.div_add_mod (p * m) N; omega⟩
     refine ⟨c₁ ^ m, fun v hv => ?_⟩
     have h1 := hpow m v
-    rw [hj, pow_succ', Units.val_mul, Module.End.mul_apply, hNj j v hv] at h1
+    rw [hj, pow_succ', Units.val_mul, mul_apply_eq_comp, hNj j v hv] at h1
     exact h1
   · interval_cases N
     · have hp1 : p = 1 := by simpa using hpN
@@ -101,12 +101,12 @@ theorem fix_of_scalar_on_block (h2 : (2 : K) = 0) {x : LinearMap.GeneralLinearGr
       apply_mem_primaryComponent (mem_gl_centralizer.mp (inv_mem hgc)) hv
     have e1 := inv_apply_of_scalar_on hB hw
     have e2 : (g : Module.End K V) (((g⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V) v) = v := by
-      rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel]
       rfl
     have e3 : (B : Module.End K V) (((l⁻¹ : Kˣ) : K) • v) = v := by
       rw [map_smul, hB v hv, smul_smul, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_smul]
     rw [hzt]
-    simp only [Units.val_mul, Module.End.mul_apply]
+    simp only [Units.val_mul, mul_apply_eq_comp]
     rw [hs v, map_smul, map_smul, map_smul, map_smul, e1, map_smul, e2, e3]
   intro v hv
   exact SD.Lin.eq_of_smul_of_two_pow h2 ha hzt2 (c := algebraMap K (AdjoinRoot a) μ)
@@ -344,7 +344,7 @@ theorem dvd_card_specialBlock_of_not_dvd (hd : 3 ≤ d) {p : ℕ} (hp : p.Prime)
     | zero => intro b _ _ w _; rfl
     | succ j ih =>
       intro b hb hbO w hw
-      rw [pow_succ, pow_succ, Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+      rw [pow_succ, pow_succ, Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
         hgBβ b hb hbO w hw, ih b hb hbO _ (apply_mem_primaryComponent hβx hw)]
   have hc₁N : c₁ ^ Nat.card (AdjoinRoot (a : K[X]))ˣ = 1 := by
     apply Units.map_injective (f := (algebraMap K (AdjoinRoot (a : K[X])) : K →* AdjoinRoot (a : K[X])))
@@ -361,7 +361,7 @@ theorem dvd_card_specialBlock_of_not_dvd (hd : 3 ≤ d) {p : ℕ} (hp : p.Prime)
     refine eq_one_of_forall_apply_eq H.squarefree fun b hb w hw => ?_
     by_cases hbO : b ∈ ({(a : K[X]), dualPoly h.bar (a : K[X])} : Set K[X])
     · rw [← pow_mul, mul_comm, hpow _ b hb hbO w hw, pow_mul, hβp, ← map_pow, ← map_pow, hc₁N, map_one,
-        map_one, Units.val_one, Module.End.one_apply]
+        map_one, Units.val_one, one_apply_eq_self]
     · exact (pow_mem (pow_mem hgB _) p).2 b hb hbO w hw
   have hf1 : gB ^ Nat.card (AdjoinRoot (a : K[X]))ˣ ≠ 1 := by
     intro h1
@@ -369,7 +369,7 @@ theorem dvd_card_specialBlock_of_not_dvd (hd : 3 ≤ d) {p : ℕ} (hp : p.Prime)
         (((Matrix.GeneralLinearGroup.toLin (B : GL (Fin d) K)) ^ Nat.card (AdjoinRoot (a : K[X]))ˣ :
           LinearMap.GeneralLinearGroup K (Fin d → K)) : Module.End K (Fin d → K)) w = w := by
       intro w hw
-      rw [← hpow _ (a : K[X]) a.2 (Or.inl rfl) w hw, h1, Units.val_one, Module.End.one_apply]
+      rw [← hpow _ (a : K[X]) a.2 (Or.inl rfl) w hw, h1, Units.val_one, one_apply_eq_self]
     have hcop : Nat.Coprime p (Nat.card (AdjoinRoot (a : K[X]))ˣ) := by
       rw [Nat.card_units]
       exact (Nat.Prime.coprime_iff_not_dvd hp).2 hpq
@@ -466,8 +466,8 @@ theorem exists_decomp_uni (H : UnitaryPrimaryData h.bar (idForm h d) 𝒜) (hq :
     have hv' : ((w⁻¹ : LinearMap.GeneralLinearGroup K (Fin d → K)) : Module.End K (Fin d → K)) v ∈
         primaryComponent 𝒳 b :=
       apply_mem_primaryComponent (mem_gl_centralizer.mp (inv_mem hwc)) hv
-    rw [map_mul, map_inv, hw₁, Units.val_mul, Module.End.mul_apply, ← hwy b hb hbO' _ hv',
-      ← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel]
+    rw [map_mul, map_inv, hw₁, Units.val_mul, mul_apply_eq_comp, ← hwy b hb hbO' _ hv',
+      ← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel]
     rfl
   intro f hf
   have hfO : toLinSU h d f ∈

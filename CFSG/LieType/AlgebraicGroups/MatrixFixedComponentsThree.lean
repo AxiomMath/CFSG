@@ -25,7 +25,7 @@ theorem matrixFixedCoordinatePointMap_data (M : Subgroup (ModGL τ k))
         (CommAlgCat.of k k),
         MatrixComponents.coordinatePointsMulEquiv (M ⊓ Subgroup.centralizer {a})
           (isPointClosed_inf hM (isPointClosed_centralizer {a}))
-          (TauCeti.AlgHom.mapDomain θ x) = matrixFixedPointsHom M hM a ha x := by
+          (BialgHom.mapDomain θ x) = matrixFixedPointsHom M hM a ha x := by
   let F := fixedCoordinate (MatrixComponents.coordinateHopf M) (matrixInnerCoordinate M a ha)
   let N := M ⊓ Subgroup.centralizer {a}
   let e := modGLPoint τ k
@@ -45,7 +45,7 @@ theorem matrixFixedCoordinatePointMap_data (M : Subgroup (ModGL τ k))
     change (e (matrixFixedPointsHom M hM a ha (toConv z) : ModGL τ k)).ofConv = _
     dsimp only [e]
     rw [matrixFixedPointsHom_apply, MatrixComponents.coordinatePointsMulEquiv_coe,
-      MulEquiv.apply_symm_apply, ofConv_toConv]
+      MulEquiv.apply_symm_apply, ofConv_toConv, BialgHom.mapDomain_apply]
     rfl
   have hkill : ∀ b ∈ I, fB b = 0 := by
     intro b hb
@@ -60,6 +60,7 @@ theorem matrixFixedCoordinatePointMap_data (M : Subgroup (ModGL τ k))
   apply WithConv.ofConv_injective
   apply AlgHom.ext
   intro b
+  simp only [AlgHom.comp_apply, BialgHom.mapDomain_apply_apply]
   change x.ofConv (θ (Ideal.Quotient.mk I b)) = x.ofConv (fB b)
   rw [bialgHomQuotientLift_mk]
 

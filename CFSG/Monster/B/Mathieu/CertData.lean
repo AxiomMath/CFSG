@@ -7,6 +7,8 @@ public import CFSG.Monster.B.Mathieu.CertText3
 public import CFSG.Monster.B.Mathieu.CertText4
 public import CFSG.Monster.B.Mathieu.CertText5
 public import CFSG.Certificates.NativeValidSchreier
+public import Lean.Data.Json.FromToJson.Basic
+public import Lean.Data.Json.Parser
 
 public section
 

@@ -67,7 +67,7 @@ theorem commutator_oddCoreIn_eq_bot_of_inf {G : Type} [Group G] [Finite G] {I : 
           ((Subgroup.centralizer ({a} : Set G)).mul_mem hnC hxC)
           ((Subgroup.centralizer ({a} : Set G)).inv_mem hnC))
         ((Subgroup.centralizer ({a} : Set G)).inv_mem hxC)
-    · have h4 : n * x * n⁻¹ ∈ I := Subgroup.Normal.conj_mem inferInstance x hxI n
+    · have h4 : n * x * n⁻¹ ∈ I := Subgroup.Normal.conj_mem x hxI n
       have : ⁅n, x⁆ = n * x * n⁻¹ * x⁻¹ := commutatorElement_def n x
       rw [this]
       exact I.mul_mem h4 (I.inv_mem hxI)

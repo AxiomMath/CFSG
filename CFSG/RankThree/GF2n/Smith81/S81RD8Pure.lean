@@ -25,14 +25,14 @@ theorem pure_range_support {x : GL (Fin 6) K} {a f : Fin 6 → K}
     have h1 : (rho K σ - 1) (ιMulti K 3 s) = 0 := by
       rw [← hη]
       exact LinearMap.congr_fun (rho_kill_centre hσ hx hθa) η
-    rwa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h1
+    rwa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h1
   have hfixa : ∀ (σ : GL (Fin 6) K) (w : Fin 6 → K),
       (σ : Matrix (Fin 6) (Fin 6) K) = 1 + vecMulVec w f → rho K σ (ιMulti K 3 s) = ιMulti K 3 s := by
     intro σ w hσ
     have h1 : (rho K σ - 1) (ιMulti K 3 s) = 0 := by
       rw [← hη]
       exact LinearMap.congr_fun (rho_kill_axis hσ hx hfa) η
-    rwa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h1
+    rwa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h1
   refine ⟨?_, ?_⟩
   ·
     by_contra hnot

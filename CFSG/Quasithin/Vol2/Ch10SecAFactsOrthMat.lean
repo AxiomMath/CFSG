@@ -46,7 +46,7 @@ theorem exists_add_frobPow_ne_zero [Finite F] [CharP F 2] {a : ℕ} (ha : 1 ≤ 
     rw [add_eq_zero_iff_eq_neg, CharTwo.neg_eq] at h1
     exact h1.symm
   have h1 : 1 < 2 ^ a := Nat.one_lt_two_pow (by omega)
-  have hdeg := FiniteField.X_pow_card_sub_X_natDegree_eq F h1
+  have hdeg := Polynomial.natDegree_X_pow_sub_X (R := F) h1
   have hne : (Polynomial.X ^ 2 ^ a - Polynomial.X : Polynomial F) ≠ 0 := by
     intro h0
     rw [h0, Polynomial.natDegree_zero] at hdeg

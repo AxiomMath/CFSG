@@ -114,7 +114,7 @@ theorem ker_eq_of_perfect (P : Subgroup K) [P.Normal] (hP : IsPGroup 2 P)
       obtain ⟨k, rfl⟩ := hγ
       obtain ⟨p, hp, rfl⟩ := Subgroup.mem_map.1 hn
       refine Subgroup.mem_map.2 ⟨k * p * k⁻¹, ?_, ?_⟩
-      · exact Subgroup.Normal.conj_mem inferInstance p hp k
+      · exact Subgroup.Normal.conj_mem p hp k
       · simp [map_mul, map_inv]
     exact hno2 (P.map ρ) hsub hnorm hcardN'
   exact le_antisymm hNle (Subgroup.relIndex_eq_one.1 hr1)

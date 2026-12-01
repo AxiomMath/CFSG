@@ -21,7 +21,7 @@ theorem Sec108Data.phi_comm_of_comm_mem (AM : Smith81.Smith23E1.ActionModel M Q 
   have h1 : AM.φ ⁅m, m'⁆ = 1 := (AM.φ_ker ⁅m, m'⁆).mpr h
   rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm] at h1
   have h2 := congrArg (fun g : AM.M₀.E ≃ₗ[AM.K] AM.M₀.E => g e) h1
-  simpa only [LinearEquiv.mul_apply] using h2
+  simpa only [mul_apply_eq_comp] using h2
 
 theorem Sec108Data.nu_phi (D : Sec108Data hc t Y) (AM : Smith81.Smith23E1.ActionModel M Q Z)
     {m : ↥(H0 M Z)}

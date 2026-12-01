@@ -181,7 +181,8 @@ theorem natCard_centralizer_quotient_le {C : Type*} [Group C] [Finite C] {N : Su
   have hNH : N ≤ Hh := fun n hn => by
     rw [hHh, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
     have : q n = 1 := (QuotientGroup.eq_one_iff n).2 hn
-    rw [this, one_mul, mul_one]
+    rw [this]
+    exact Commute.one_left _
   have hcard1 : Nat.card Hh = Nat.card (Subgroup.centralizer {(x : C ⧸ N)}) * Nat.card N := by
     have hsurj : Function.Surjective ((q.comp Hh.subtype).codRestrict
         (Subgroup.centralizer {(x : C ⧸ N)}) (fun h => Subgroup.mem_comap.1 h.2)) := by

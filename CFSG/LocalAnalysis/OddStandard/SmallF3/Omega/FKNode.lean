@@ -17,14 +17,14 @@ private lemma fk_map_upperSL2 {R S : Type*} [Field R] [Field S] (f : R →+* S) 
     Matrix.SpecialLinearGroup.map f (upperSL2 c) = upperSL2 (f c) := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+    simp [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
 
 private lemma fk_map_ringEquiv_symm_map {R S : Type*} [CommRing R] [CommRing S]
     (e : R ≃+* S) (x : SL(2, R)) :
     Matrix.SpecialLinearGroup.map e.symm.toRingHom
       (Matrix.SpecialLinearGroup.map e.toRingHom x) = x := by
   ext i j
-  simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  simp [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
 
 private lemma fk_upperSL2_one_ne_one : (upperSL2 (1 : GaloisField 3 1)) ≠ 1 := by
   intro h

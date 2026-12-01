@@ -22,7 +22,7 @@ private theorem exists_fixed_ne_zero {K E P : Type*} [Field K] [Finite K] [CharP
         simp
       mul_smul := fun g h u => by
         show ρ (g * h) u = ρ g (ρ h u)
-        simp [LinearEquiv.mul_apply] }
+        simp [mul_apply_eq_comp] }
   have h0 : (0 : E) ∈ MulAction.fixedPoints P E := fun g => map_zero (ρ g)
   have hdvd : 2 ∣ Nat.card E := by
     have hord : addOrderOf e = 2 := by
@@ -94,7 +94,7 @@ theorem mem_normalizer_LB_of_isPGroup [CharP K 2] (hg : GlobalModelData M Q Z γ
     have h1 : T t * T s' = T s' * T (s'⁻¹ * t * s') := by
       rw [← map_mul, ← map_mul, show s' * (s'⁻¹ * t * s') = t * s' by group]
     have h2 := congrArg (fun f : M₀.E ≃ₗ[K] M₀.E => f v) h1
-    simp only [LinearEquiv.mul_apply] at h2
+    simp only [mul_apply_eq_comp] at h2
     rw [h2, hv _ hconj]
   rw [hctx.mem_normalizer_LB_iff hCQt hsM]
   refine Subgroup.mem_normalizer_fintype fun a ha => ?_

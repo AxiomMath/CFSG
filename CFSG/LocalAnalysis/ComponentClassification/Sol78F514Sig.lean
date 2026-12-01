@@ -296,7 +296,8 @@ theorem t_mem_normalizer_sigW : t ∈ normalizer (sigW t f : Set Y) := by
   have htf : t * f = f * t := hfc t htR
   refine mem_normalizer_sup (mem_normalizer_sup ?_ ?_) ?_ <;>
     refine mem_normalizer_oddCoreOfCentralizer (mem_centralizer_singleton_iff.mpr ?_)
-  · rw [← mul_assoc, ht, one_mul, htf, mul_assoc, ht, mul_one]
+  · show t * (t * f) = (t * f) * t
+    rw [← mul_assoc, ht, one_mul, htf, mul_assoc, ht, mul_one]
   · rfl
   · exact htf
 

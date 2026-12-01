@@ -42,8 +42,9 @@ theorem twE6D5Core_of_lang
   refine ⟨Z.comap ι, R.comap ι, ?_, ?_, ?_, ?_⟩
   · rw [Subgroup.comap_sup_eq_of_le_range ι hZι hRι, ← hZR]
     ext c
-    have key : (c : ModGL TwistTag.E6.tag K) * t = t * c ↔
+    have key : Commute (c : ModGL TwistTag.E6.tag K) t ↔
         ι c * rootDiagUnit Tag.E6 a = rootDiagUnit Tag.E6 a * ι c := by
+      rw [commute_iff_eq]
       have e : twistedE6InndiagConj K σ ⟨t, ht⟩ c = c ↔ (c : ModGL TwistTag.E6.tag K) * t = t * c :=
         by
           rw [Subtype.ext_iff]

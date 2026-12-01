@@ -34,7 +34,7 @@ private theorem exists_gl_scalar_of_conjAut_eq_one {K : Type} [Field K] [Finite 
 private theorem isDiag_mul_apply_eq {K : Type} [Field K] {n : ℕ} {B : Matrix (Fin n) (Fin n) K}
     (hB : B.IsDiag) (M : Matrix (Fin n) (Fin n) K) (x y : Fin n) :
     (B * M) x y = B x x * M x y := by
-  rw [mul_apply, Finset.sum_eq_single x]
+  rw [Matrix.mul_apply, Finset.sum_eq_single x]
   · intro z _ hz
     rw [hB hz.symm, zero_mul]
   · intro h
@@ -43,7 +43,7 @@ private theorem isDiag_mul_apply_eq {K : Type} [Field K] {n : ℕ} {B : Matrix (
 private theorem mul_isDiag_apply_eq {K : Type} [Field K] {n : ℕ} {B : Matrix (Fin n) (Fin n) K}
     (hB : B.IsDiag) (M : Matrix (Fin n) (Fin n) K) (x y : Fin n) :
     (M * B) x y = M x y * B y y := by
-  rw [mul_apply, Finset.sum_eq_single y]
+  rw [Matrix.mul_apply, Finset.sum_eq_single y]
   · intro z _ hz
     rw [hB hz, mul_zero]
   · intro h

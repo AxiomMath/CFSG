@@ -137,7 +137,7 @@ theorem eq_mulMatrix_of_commute {s : E} (hs : s ∉ Set.range (algebraMap F E))
     have h' := (LinearMap.toMatrix basis basis).injective hP
     intro x
     have := LinearMap.congr_fun h' x
-    simpa [Module.End.mul_apply, Algebra.coe_lmul_eq_mul, LinearMap.mul_apply'] using this
+    simpa [mul_apply_eq_comp, Algebra.coe_lmul_eq_mul, LinearMap.mul_apply'] using this
   refine ⟨L 1, ?_⟩
   rw [hPL, mulMatrix, Algebra.leftMulMatrix_apply]
   congr 1

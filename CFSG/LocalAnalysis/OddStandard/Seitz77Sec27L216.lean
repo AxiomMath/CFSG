@@ -22,7 +22,7 @@ theorem card_centralizer_model {N : Type} [Group N] {K : Subgroup N} [K.Normal] 
   have key : ∀ k : ↥K, ((k : N) ∈ centralizer ({t} : Set N)) ↔
       (((M.e k : M.P) : G) ∈ centralizer ({τ} : Set G)) := by
     intro k
-    rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
+    rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq]
     have h1 : (k : N) * t = t * (k : N) ↔ φ k = k := by
       rw [← Subtype.coe_inj, hφ, MulAut.conjNormal_apply, mul_inv_eq_iff_eq_mul]
       exact eq_comm

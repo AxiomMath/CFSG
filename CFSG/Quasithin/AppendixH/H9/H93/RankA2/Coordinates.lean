@@ -87,7 +87,7 @@ theorem rk_eq_of_card_eq_two_pow {G : Type*} [Group G] (S : Subgroup G) (n : ℕ
     (h : Nat.card S = 2 ^ n) : CFSG.Quasithin.rk ↥S = n := by
   unfold CFSG.Quasithin.rk
   rw [h]
-  exact padicValNat.prime_pow n
+  simp [Nat.padicValNat_def]
 
 end A2Coords
 

@@ -127,8 +127,8 @@ private theorem centralizer_SL_isCyclic_card [Finite F] (h2 : (2 : F) ≠ 0) (g 
     · intro h
       have h' : P * (P⁻¹ * Matrix.SpecialLinearGroup.toGL X * P * (P⁻¹ * g * P)) * P⁻¹ =
           P * (P⁻¹ * g * P * (P⁻¹ * Matrix.SpecialLinearGroup.toGL X * P)) * P⁻¹ := by rw [h]
-      simpa only [mul_assoc, mul_inv_cancel, inv_mul_cancel_left, mul_inv_cancel_left,
-        mul_one] using h'
+      simpa only [commute_iff_eq, mul_assoc, mul_inv_cancel, inv_mul_cancel_left,
+        mul_inv_cancel_left, mul_one] using h'
     · intro h
       calc P⁻¹ * Matrix.SpecialLinearGroup.toGL X * P * (P⁻¹ * g * P)
           = P⁻¹ * (Matrix.SpecialLinearGroup.toGL X * g) * P := by group
@@ -177,7 +177,7 @@ private theorem eq_of_comp_eq_of_perfect_II42 {Y E Q : Type*} [Group Y] [Group E
     have hx : x ∈ commutator Y := by
       rw [Group.IsPerfect.commutator_eq_top]
       trivial
-    exact Abelianization.commutator_subset_ker γ hx
+    exact Group.Abelianization.commutator_le_ker γ hx
   ext x
   have := congrArg Subtype.val (hγ x)
   simp only [γ, MonoidHom.coe_mk, OneHom.coe_mk, OneMemClass.coe_one] at this

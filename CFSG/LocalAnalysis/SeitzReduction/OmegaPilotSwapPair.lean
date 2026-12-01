@@ -79,7 +79,7 @@ theorem factorization_three_four_pow_pow_sub_one {g m : ℕ} (hg : 1 ≤ g) (hm 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h1 : 1 < 4 ^ g := Nat.one_lt_pow (by omega) (by norm_num)
   have hdvd : 3 ∣ 4 ^ g - 1 := three_dvd_four_pow_sub_one g
-  have h := padicValNat.pow_sub_pow (p := 3) (by decide) h1 hdvd (not_three_dvd_four_pow g) hm
+  have h := Nat.multiplicity_pow_sub_pow (p := 3) (by decide) h1 hdvd (not_three_dvd_four_pow g) hm
   rw [one_pow] at h
   rw [Nat.factorization_def _ Nat.prime_three, Nat.factorization_def _ Nat.prime_three,
     Nat.factorization_def _ Nat.prime_three, h]

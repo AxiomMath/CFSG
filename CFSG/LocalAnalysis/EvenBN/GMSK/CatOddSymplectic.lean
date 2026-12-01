@@ -640,13 +640,13 @@ theorem paired_small_four_false (hB : B.IsAlt) {c : F} (hc : c ^ 2 = -1) (T : V 
     · apply hnonscalar a⁻¹
       refine LinearMap.ext fun v => ?_
       have h1 : a • T v = v := congrArg (fun z : isometryGroup B => (z : V ≃ₗ[F] V) v) h
-      rw [LinearEquiv.coe_toLinearMap, LinearMap.smul_apply, Module.End.one_apply]
+      rw [LinearEquiv.coe_toLinearMap, LinearMap.smul_apply, one_apply_eq_self]
       calc T v = a⁻¹ • (a • T v) := by rw [smul_smul, inv_mul_cancel₀ ha0, one_smul]
         _ = a⁻¹ • v := by rw [h1]
     · apply hnonscalar (-a⁻¹)
       refine LinearMap.ext fun v => ?_
       have h1 : a • T v = -v := congrArg (fun z : isometryGroup B => (z : V ≃ₗ[F] V) v) h
-      rw [LinearEquiv.coe_toLinearMap, LinearMap.smul_apply, Module.End.one_apply]
+      rw [LinearEquiv.coe_toLinearMap, LinearMap.smul_apply, one_apply_eq_self]
       calc T v = a⁻¹ • (a • T v) := by rw [smul_smul, inv_mul_cancel₀ ha0, one_smul]
         _ = (-a⁻¹) • v := by rw [h1, smul_neg, neg_smul]
   ·

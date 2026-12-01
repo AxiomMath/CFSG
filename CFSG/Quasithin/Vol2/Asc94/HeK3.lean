@@ -28,6 +28,8 @@ theorem heCaseIIK_of_geometry {d : L34E16Cert}
     have h1 := card_rankTwoQuot_of_typeL34 hL
     have h2 : Nat.card (rankTwoQuot A) = 1 := by
       subst h
+      have : Subsingleton (rankTwoQuot (⊥ : Subgroup G)) :=
+        Quotient.instSubsingletonQuotient _
       exact Nat.card_of_subsingleton (1 : rankTwoQuot (⊥ : Subgroup G))
     omega
   have hRC : R ≤ centralizer (A : Set G) := hRsyl.le

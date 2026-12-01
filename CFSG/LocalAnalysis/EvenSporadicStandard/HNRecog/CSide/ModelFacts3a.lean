@@ -31,12 +31,12 @@ theorem b0_conj_sigma0 (g : A5 × A5) : b0 * sigma0 g * b0⁻¹ = sigma0 (sigmaT
   have hb0 : b0 * b0 = 1 := by
     apply LinearEquiv.ext
     intro M
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     exact b0Fun_b0Fun M
   have hbinv : b0⁻¹ = b0 := inv_eq_of_mul_eq_one_right hb0
   apply LinearEquiv.ext
   intro v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hbinv]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hbinv]
   change b0Fun (actFun (iota g.1, iota g.2) (b0Fun v)) =
     sigma0 (sigmaThetaEquiv g) v
   rw [b0Fun_actFun, b0Fun_b0Fun]
@@ -61,7 +61,7 @@ theorem cSideFreeSwap_b0 (h : cSideModelProp) : cSideFreeSwap q0 sigma0 b0 := by
     rw [← neg_one_smul (ZMod 2) M, show (-1 : ZMod 2) = 1 by decide, one_smul]
   have hfix : ∀ M : V0, M ∈ LinearMap.ker ((b0 : V0 →ₗ[ZMod 2] V0) + 1) ↔ b0Fun M = M := by
     intro M
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply]
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self]
     constructor
     · intro hM
       have h2 : b0Fun M = -M := (add_eq_zero_iff_eq_neg).mp hM
@@ -99,7 +99,7 @@ theorem cSideFreeSwap_b0 (h : cSideModelProp) : cSideFreeSwap q0 sigma0 b0 := by
   refine ⟨?_, ?_, swapsFactors_b0, hfree⟩
   · apply LinearEquiv.ext
     intro M
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     exact b0Fun_b0Fun M
   · intro M
     exact hK6a.1 M

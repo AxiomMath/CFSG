@@ -26,14 +26,14 @@ theorem eq_one_of_isCoverType_univ
   have hy : y ≠ 0 := ht.2.1
   have hχ_one : χ 1 = 1 := by
     have e := ht.2.2.1 1 (one_mem _)
-    rw [map_one, Module.End.one_apply] at e
+    rw [map_one, one_apply_eq_self] at e
     exact (smul_left_injective k hy (e.symm.trans (one_smul k y).symm) : χ 1 = 1)
   have hχ_mul : ∀ {h h' : SpecialLinearGroup (Fin (n + 1)) F},
       h ∈ (curtisDatum n F p).H → h' ∈ (curtisDatum n F p).H →
       χ (h * h') = χ h * χ h' := by
     intro h h' hh hh'
     have e := ht.2.2.1 (h * h') (mul_mem hh hh')
-    rw [map_mul, Module.End.mul_apply, ht.2.2.1 h' hh', map_smul, ht.2.2.1 h hh,
+    rw [map_mul, mul_apply_eq_comp, ht.2.2.1 h' hh', map_smul, ht.2.2.1 h hh,
       smul_smul, mul_comm] at e
     exact (smul_left_injective k hy e).symm
   have hgen : ∀ (s : Fin n) (u : Fˣ), χ (hdiag n F s u) = 1 := by

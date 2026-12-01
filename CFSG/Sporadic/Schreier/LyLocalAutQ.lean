@@ -12,6 +12,7 @@ namespace CFSG.Sporadic.LySchreier
 
 open CFSG.Sporadic.Ly CFSG.Sporadic.Ly.Native CFSG.Sporadic.LySchreier.Native
 open CFSG.Sporadic.He.Native CFSG.LocalAnalysis.ComponentInitial CFSG.Sporadic.SchreierLemmas
+open Certificates.certificate3085 (lySeed)
 
 abbrev C223 : Type := Multiplicative (ZMod 2) × Multiplicative (ZMod 2) × Multiplicative (ZMod 3)
 
@@ -154,21 +155,21 @@ theorem localFacts : LocalFacts := by
   · exact beq_iff_eq.1 ((Array.all_eq_true'.1 h5) q hq)
   · exact beq_iff_eq.1 ((List.all_eq_true.1 h10) e he)
 
-@[expose] def lyh : J := evalWord cStar qThreeWord
+@[expose] def lyh : J lySeed := evalWord (cStar lySeed) qThreeWord
 
-theorem lyh_eq : lyh = (cStar 11)⁻¹ := by
+theorem lyh_eq : lyh = (cStar lySeed 11)⁻¹ := by
   simp [lyh, evalWord, letterVal, qThreeWord]
 
 theorem repM_lyh :
-    RepM (pairAt csArr 11).2 lyh := by
-  rw [lyh_eq]; exact (repM_csArr 11).2
+    RepM lySeed (pairAt csArr 11).2 lyh := by
+  rw [lyh_eq]; exact (repM_csArr lySeed 11).2
 
 theorem lyh_cube :
     lyh ^ 3 = 1 := by
-  have h := repM_lyh.mul (repM_lyh.mul repM_lyh)
+  have h := repM_lyh.mul lySeed (repM_lyh.mul lySeed repM_lyh)
   rw [localFacts.hCube] at h
   rw [pow_three]
-  exact h.unique repM_id
+  exact h.unique lySeed (repM_id lySeed)
 
 theorem lyh_ne_one :
     lyh ≠ 1 := by
@@ -181,16 +182,16 @@ theorem orderOf_lyh :
   orderOf_eq_prime lyh_cube lyh_ne_one
 
 theorem lyh_comm
-    {q : ℕ} (hq : q ∈ qList) : lyh * (sE q : J) = (sE q : J) * lyh := by
+    {q : ℕ} (hq : q ∈ qList) : lyh * (sE q : J lySeed) = (sE q : J lySeed) * lyh := by
   have hql := tableFacts.qLt q hq
   have h := localFacts.hComm q (Array.mem_toList_iff.1 hq)
-  have h1 := repM_lyh.mul (repM_sTree q hql).1
-  have h2 := (repM_sTree q hql).1.mul repM_lyh
+  have h1 := repM_lyh.mul lySeed (repM_sTree lySeed q hql).1
+  have h2 := (repM_sTree lySeed q hql).1.mul lySeed repM_lyh
   rw [h] at h1
   rw [sE_val hql]
-  exact h1.unique h2
+  exact h1.unique lySeed h2
 
-abbrev lyCQ : Subgroup J := Subgroup.centralizer (lyQ : Set J)
+abbrev lyCQ : Subgroup (J lySeed) := Subgroup.centralizer (lyQ lySeed : Set (J lySeed))
 
 theorem lyh_mem_lyCQ :
     lyh ∈ lyCQ := by
@@ -200,7 +201,7 @@ theorem lyh_mem_lyCQ :
   exact (lyh_comm hq).symm
 
 theorem sE_mem_lyCQ
-    {q : ℕ} (hq : q ∈ zqList) : (sE q : J) ∈ lyCQ := by
+    {q : ℕ} (hq : q ∈ zqList) : (sE q : J lySeed) ∈ lyCQ := by
   have hqQ := (tableFacts.zq q hq).1
   have hc := (mem_center_lyQ hqQ (mem_lyQ.2 ⟨q, hqQ, rfl⟩)).2 hq
   rw [Subgroup.mem_centralizer_iff]
@@ -210,15 +211,15 @@ theorem sE_mem_lyCQ
   exact h
 
 theorem lyz_mem_lyQ :
-    lyz ∈ lyQ := by
+    lyz lySeed ∈ lyQ lySeed := by
   rw [← sE_six]
   exact mem_lyQ.2 ⟨6, (tableFacts.zq 6 (by decide)).1, rfl⟩
 
 theorem centralizer_lyQ_le :
-    lyCQ ≤ lyC := by
+    lyCQ ≤ lyC lySeed := by
   intro x hx
   rw [full_involution_centralizer.1, Subgroup.mem_centralizer_singleton_iff]
-  exact (Subgroup.mem_centralizer_iff.1 hx lyz lyz_mem_lyQ).symm
+  exact (Subgroup.mem_centralizer_iff.1 hx (lyz lySeed) lyz_mem_lyQ).symm
 
 @[expose] def imgCQ :
     lyCQ →* Equiv.Perm (Fin 11) :=
@@ -232,19 +233,19 @@ theorem qImg_eq : ∀ j : Fin 4, ∀ x : Fin 11,
   decide +kernel
 
 theorem imgC_sylowGen'
-    (k : Fin 6) : imgC ⟨sylowGen k, sylowGen_mem_lyC k⟩ = uImg k := by
+    (k : Fin 6) : imgC ⟨sylowGen lySeed k, sylowGen_mem_lyC k⟩ = uImg k := by
   by_cases hk : k.val < 5
   · rw [uImg, ite_eq_left hk, ← imgC_sylowGen hk]
   · rw [uImg, ite_eq_right hk]
-    have : (⟨sylowGen k, sylowGen_mem_lyC k⟩ : lyC) = zC := by
+    have : (⟨sylowGen lySeed k, sylowGen_mem_lyC k⟩ : lyC lySeed) = zC := by
       apply Subtype.ext
       simp only [sylowGen, ite_eq_right hk]
       rfl
     rw [this, imgC_zC]
 
 @[expose] def sylowGenC
-    (k : ℕ) : lyC :=
-  if h : k < 6 then ⟨sylowGen ⟨k, h⟩, sylowGen_mem_lyC _⟩ else 1
+    (k : ℕ) : lyC lySeed :=
+  if h : k < 6 then ⟨sylowGen lySeed ⟨k, h⟩, sylowGen_mem_lyC _⟩ else 1
 
 theorem imgC_sylowGenC
     (k : ℕ) : imgC (sylowGenC k) = uImg k := by
@@ -262,44 +263,44 @@ theorem qWord_letters : ∀ j : Fin 4, ∀ l ∈ (qWords[j.val]!).2, 0 < l ∧ l
 
 theorem qWord_entries : ∀ j : Fin 4, (qWords[j.val]!).1 ∈ qList := by decide
 
-theorem repM_wordFrom' {g gi : ℕ → Mat} {gJ : ℕ → J} (w : List ℤ)
-    (hw : ∀ l ∈ w, RepM (letterM g gi l) (letterVal gJ l)) {X : Mat} {x : J} (hX : RepM X x) :
-    RepM (wordFromM g gi X w) (x * evalWord gJ w) := by
+theorem repM_wordFrom' {g gi : ℕ → Mat} {gJ : ℕ → J lySeed} (w : List ℤ)
+    (hw : ∀ l ∈ w, RepM lySeed (letterM g gi l) (letterVal gJ l)) {X : Mat} {x : J lySeed} (hX : RepM lySeed X x) :
+    RepM lySeed (wordFromM g gi X w) (x * evalWord gJ w) := by
   induction w generalizing X x with
   | nil => simpa [wordFromM, evalWord] using hX
   | cons l w ih =>
     have e : wordFromM g gi X (l :: w) = wordFromM g gi (mulM 5 111 X (letterM g gi l)) w := by
       simp only [wordFromM, List.foldl_cons]
     rw [e, evalWord_cons, ← mul_assoc]
-    exact ih (fun l' hl' => hw l' (List.mem_cons_of_mem _ hl')) (hX.mul (hw l List.mem_cons_self))
+    exact ih (fun l' hl' => hw l' (List.mem_cons_of_mem _ hl')) (hX.mul lySeed (hw l List.mem_cons_self))
 
 theorem sTree_qWord
     (j : Fin 4) :
-    sTree (qWords[j.val]!).1 = ((evalWord sylowGenC (qWords[j.val]!).2 : lyC) : J) := by
+    sTree lySeed (qWords[j.val]!).1 = ((evalWord sylowGenC (qWords[j.val]!).2 : lyC lySeed) : J lySeed) := by
   have hmem : qWords[j.val]! ∈ qWords := by
     rw [getElem!_pos qWords j.val (by
       have := j.isLt; simp only [qWords, List.length_cons, List.length_nil]; omega)]
     exact List.getElem_mem _
   have hq := localFacts.qw _ hmem
   have hl := qWord_entries j
-  have hrep : RepM (evalWordM (fun k => syGenArr[k]!) (fun k => syGenArr[k]!) (qWords[j.val]!).2)
-      (evalWord (fun k => ((sylowGenC k : lyC) : J)) (qWords[j.val]!).2) := by
+  have hrep : RepM lySeed (evalWordM (fun k => syGenArr[k]!) (fun k => syGenArr[k]!) (qWords[j.val]!).2)
+      (evalWord (fun k => ((sylowGenC k : lyC lySeed) : J lySeed)) (qWords[j.val]!).2) := by
     have := repM_wordFrom' (g := fun k => syGenArr[k]!) (gi := fun k => syGenArr[k]!)
-      (gJ := fun k => ((sylowGenC k : lyC) : J)) (qWords[j.val]!).2 (fun l hl' => by
+      (gJ := fun k => ((sylowGenC k : lyC lySeed) : J lySeed)) (qWords[j.val]!).2 (fun l hl' => by
         obtain ⟨h0, h6⟩ := qWord_letters j l hl'
         have hk : l.toNat - 1 < 6 := by omega
         have e1 : letterM (fun k => syGenArr[k]!) (fun k => syGenArr[k]!) l =
             syGenArr[l.toNat - 1]! := by
           simp only [letterM, ite_eq_left h0]
-        have e2 : letterVal (fun k => ((sylowGenC k : lyC) : J)) l =
-            sylowGen ⟨l.toNat - 1, hk⟩ := by
+        have e2 : letterVal (fun k => ((sylowGenC k : lyC lySeed) : J lySeed)) l =
+            sylowGen lySeed ⟨l.toNat - 1, hk⟩ := by
           simp only [letterVal, ite_eq_left h0, sylowGenC, dite_eq_left hk]
         rw [e1, e2]
-        exact repM_syGen ⟨l.toNat - 1, hk⟩) repM_id
+        exact repM_syGen lySeed ⟨l.toNat - 1, hk⟩) (repM_id lySeed)
     rwa [one_mul] at this
   rw [hq] at hrep
-  rw [(repM_sTree _ (tableFacts.qLt _ hl)).1.unique hrep]
-  exact (map_evalWord lyC.subtype sylowGenC _).symm
+  rw [(repM_sTree lySeed _ (tableFacts.qLt _ hl)).1.unique lySeed hrep]
+  exact (map_evalWord (lyC lySeed).subtype sylowGenC _).symm
 
 @[expose] def natInv (m : ℕ) (y : Fin 11) : Fin 11 :=
   ((List.finRange 11).find? fun x => arrFun (qNaturalCentralizer[m]!) x = y).getD 0
@@ -320,8 +321,8 @@ theorem sign_natPerm : ∀ m : Fin 12, m.val ∉ [1, 4, 6, 8, 9, 11] →
   decide
 
 theorem imgC_mem_alternating
-    (g : lyC) : imgC g ∈ alternatingGroup (Fin 11) :=
-  (lyCoverEquiv (g : lyC ⧸ zGroup)).2
+    (g : lyC lySeed) : imgC g ∈ alternatingGroup (Fin 11) :=
+  (lyCoverEquiv (g : lyC lySeed ⧸ zGroup)).2
 
 theorem imgCQ_mem
     (x : lyCQ) : ∃ m : Fin 12, m.val ∈ [1, 4, 6, 8, 9, 11] ∧ imgCQ x = natPerm m := by
@@ -329,7 +330,7 @@ theorem imgCQ_mem
       arrFun (qImgArr[j.val]!) (imgCQ x y) := by
     intro j y
     have hl := qWord_entries j
-    have hQ : sTree (qWords[j.val]!).1 ∈ lyQ := by
+    have hQ : sTree lySeed (qWords[j.val]!).1 ∈ lyQ lySeed := by
       rw [← sE_val (tableFacts.qLt _ hl)]
       exact mem_lyQ.2 ⟨_, hl, rfl⟩
     have hJ := Subgroup.mem_centralizer_iff.1 x.2 _ hQ
@@ -337,7 +338,7 @@ theorem imgCQ_mem
     have hC : Subgroup.inclusion centralizer_lyQ_le x * evalWord sylowGenC (qWords[j.val]!).2 =
         evalWord sylowGenC (qWords[j.val]!).2 * Subgroup.inclusion centralizer_lyQ_le x :=
       Subtype.ext hJ.symm
-    have h := congrArg (fun g : lyC => imgC g (y)) hC
+    have h := congrArg (fun g : lyC lySeed => imgC g (y)) hC
     simp only [map_mul, Equiv.Perm.mul_apply, imgC_evalWord_u] at h
     rw [qImg_eq j, qImg_eq j] at h
     exact h
@@ -381,7 +382,7 @@ theorem card_lyCQ_le :
     Nat.card lyCQ ≤ 12 := by
   classical
   have hker : Nat.card imgCQ.ker ≤ 2 := by
-    have hk : ∀ k : imgCQ.ker, ((k : lyCQ) : J) ∈ ({1, lyz} : Finset J) := by
+    have hk : ∀ k : imgCQ.ker, ((k : lyCQ) : J lySeed) ∈ ({1, lyz lySeed} : Finset (J lySeed)) := by
       intro k
       have h1 : imgC (Subgroup.inclusion centralizer_lyQ_le (k : lyCQ)) = 1 :=
         MonoidHom.mem_ker.1 k.2
@@ -392,12 +393,12 @@ theorem card_lyCQ_le :
       · have := congrArg Subtype.val h
         simp only [Finset.mem_insert, Finset.mem_singleton]
         right; exact this
-    calc Nat.card imgCQ.ker ≤ Nat.card ({1, lyz} : Finset J) :=
-          Nat.card_le_card_of_injective (fun k => ⟨((k : lyCQ) : J), hk k⟩)
+    calc Nat.card imgCQ.ker ≤ Nat.card ({1, lyz lySeed} : Finset (J lySeed)) :=
+          Nat.card_le_card_of_injective (fun k => ⟨((k : lyCQ) : J lySeed), hk k⟩)
             (fun a b h => by
               have h' := congrArg Subtype.val h
               exact Subtype.ext (Subtype.ext h'))
-      _ = ({1, lyz} : Finset J).card := Nat.card_eq_finsetCard _
+      _ = ({1, lyz lySeed} : Finset (J lySeed)).card := Nat.card_eq_finsetCard _
       _ ≤ 2 := Finset.card_le_two
   have hrange : Nat.card imgCQ.range ≤ 6 := by
     have hsub : ∀ σ : imgCQ.range, (σ : Equiv.Perm (Fin 11)) ∈
@@ -423,113 +424,113 @@ theorem card_lyCQ_le :
     _ = 12 := by norm_num
 
 theorem lyf_eq :
-    lyf = (sE fIndex : J) := by
+    lyf lySeed = (sE fIndex : J lySeed) := by
   rw [lyf, sylowElt_eq (tableFacts.qLt _ tableFacts.fMem),
     sE_val (tableFacts.qLt _ tableFacts.fMem)]
 
 theorem sE_ne
-    {i j : ℕ} (hi : i < 256) (hj : j < 256) (h : i ≠ j) : (sE i : J) ≠ sE j :=
+    {i j : ℕ} (hi : i < 256) (hj : j < 256) (h : i ≠ j) : (sE i : J lySeed) ≠ sE j :=
   fun e => h (sE_inj hi hj (Subtype.ext e))
 
 theorem lyz_ne_one :
-    lyz ≠ 1 := by
-  rw [← sE_six, ← show ((sE 0 : lyS) : J) = 1 by rw [sE_zero]; rfl]
+    lyz lySeed ≠ 1 := by
+  rw [← sE_six, ← show ((sE 0 : lyS lySeed) : J lySeed) = 1 by rw [sE_zero]; rfl]
   exact sE_ne (by norm_num) (by norm_num) (by norm_num)
 
 theorem lyf_ne_one :
-    lyf ≠ 1 := by
-  rw [lyf_eq, ← show ((sE 0 : lyS) : J) = 1 by rw [sE_zero]; rfl]
+    lyf lySeed ≠ 1 := by
+  rw [lyf_eq, ← show ((sE 0 : lyS lySeed) : J lySeed) = 1 by rw [sE_zero]; rfl]
   exact sE_ne (by decide) (by norm_num) (by decide)
 
 theorem lyz_ne_lyf :
-    lyz ≠ lyf := by
+    lyz lySeed ≠ lyf lySeed := by
   rw [← sE_six, lyf_eq]
   exact sE_ne (by norm_num) (by decide) (by decide)
 
 theorem lyf_sq' :
-    lyf ^ 2 = 1 := by
+    lyf lySeed ^ 2 = 1 := by
   rw [lyf_eq, pow_two, ← Subgroup.coe_mul, sE_mul (tableFacts.qLt _ tableFacts.fMem)
     (tableFacts.qLt _ tableFacts.fMem), (tableFacts.zq fIndex (by decide)).2, sE_zero]
   rfl
 
 theorem orderOf_lyf :
-    orderOf lyf = 2 := orderOf_eq_prime lyf_sq' lyf_ne_one
+    orderOf (lyf lySeed) = 2 := orderOf_eq_prime lyf_sq' lyf_ne_one
 
-theorem orderOf_lyz : orderOf lyz = 2 := orderOf_a
+theorem orderOf_lyz : orderOf (lyz lySeed) = 2 := orderOf_a
 
 theorem lyz_mem_lyCQ :
-    lyz ∈ lyCQ := by
+    lyz lySeed ∈ lyCQ := by
   rw [← sE_six]; exact sE_mem_lyCQ (by decide)
 
 theorem lyf_mem_lyCQ :
-    lyf ∈ lyCQ := by
+    lyf lySeed ∈ lyCQ := by
   rw [lyf_eq]; exact sE_mem_lyCQ (by decide)
 
 theorem lyf_mem_lyQ :
-    lyf ∈ lyQ := by
+    lyf lySeed ∈ lyQ lySeed := by
   rw [lyf_eq]; exact mem_lyQ.2 ⟨_, tableFacts.fMem, rfl⟩
 
 theorem commute_z_f :
-    Commute lyz lyf :=
-  (Subgroup.mem_centralizer_iff.1 lyz_mem_lyCQ lyf lyf_mem_lyQ).symm
+    Commute (lyz lySeed) (lyf lySeed) :=
+  (Subgroup.mem_centralizer_iff.1 lyz_mem_lyCQ (lyf lySeed) lyf_mem_lyQ).symm
 
 theorem commute_z_h :
-    Commute lyz lyh :=
-  Subgroup.mem_centralizer_iff.1 lyh_mem_lyCQ lyz lyz_mem_lyQ
+    Commute (lyz lySeed) lyh :=
+  Subgroup.mem_centralizer_iff.1 lyh_mem_lyCQ (lyz lySeed) lyz_mem_lyQ
 
 theorem commute_f_h :
-    Commute lyf lyh :=
-  Subgroup.mem_centralizer_iff.1 lyh_mem_lyCQ lyf lyf_mem_lyQ
+    Commute (lyf lySeed) lyh :=
+  Subgroup.mem_centralizer_iff.1 lyh_mem_lyCQ (lyf lySeed) lyf_mem_lyQ
 
 theorem commute_cyc_zf
     (a b : Multiplicative (ZMod 2)) :
-    Commute (cycHom 2 lyz orderOf_lyz a) (cycHom 2 lyf orderOf_lyf b) :=
-  commute_of_mem_zpowers (G := J) commute_z_f (cycHom_mem 2 lyz orderOf_lyz a)
-    (cycHom_mem 2 lyf orderOf_lyf b)
+    Commute (cycHom 2 (lyz lySeed) orderOf_lyz a) (cycHom 2 (lyf lySeed) orderOf_lyf b) :=
+  commute_of_mem_zpowers (G := J lySeed) commute_z_f (cycHom_mem 2 (lyz lySeed) orderOf_lyz a)
+    (cycHom_mem 2 (lyf lySeed) orderOf_lyf b)
 
 theorem commute_cyc_zh
     (a : Multiplicative (ZMod 2)) (c : Multiplicative (ZMod 3)) :
-    Commute (cycHom 2 lyz orderOf_lyz a) (cycHom 3 lyh orderOf_lyh c) :=
-  commute_of_mem_zpowers (G := J) commute_z_h (cycHom_mem 2 lyz orderOf_lyz a)
+    Commute (cycHom 2 (lyz lySeed) orderOf_lyz a) (cycHom 3 lyh orderOf_lyh c) :=
+  commute_of_mem_zpowers (G := J lySeed) commute_z_h (cycHom_mem 2 (lyz lySeed) orderOf_lyz a)
     (cycHom_mem 3 lyh orderOf_lyh c)
 
 theorem commute_cyc_fh
     (b : Multiplicative (ZMod 2)) (c : Multiplicative (ZMod 3)) :
-    Commute (cycHom 2 lyf orderOf_lyf b) (cycHom 3 lyh orderOf_lyh c) :=
-  commute_of_mem_zpowers (G := J) commute_f_h (cycHom_mem 2 lyf orderOf_lyf b)
+    Commute (cycHom 2 (lyf lySeed) orderOf_lyf b) (cycHom 3 lyh orderOf_lyh c) :=
+  commute_of_mem_zpowers (G := J lySeed) commute_f_h (cycHom_mem 2 (lyf lySeed) orderOf_lyf b)
     (cycHom_mem 3 lyh orderOf_lyh c)
 
 @[expose] def fhHom :
-    Multiplicative (ZMod 2) × Multiplicative (ZMod 3) →* J :=
-  MonoidHom.noncommCoprod (M := Multiplicative (ZMod 2)) (N := Multiplicative (ZMod 3)) (P := J)
-    (cycHom 2 lyf orderOf_lyf) (cycHom 3 lyh orderOf_lyh) commute_cyc_fh
+    Multiplicative (ZMod 2) × Multiplicative (ZMod 3) →* J lySeed :=
+  MonoidHom.noncommCoprod (M := Multiplicative (ZMod 2)) (N := Multiplicative (ZMod 3)) (P := J lySeed)
+    (cycHom 2 (lyf lySeed) orderOf_lyf) (cycHom 3 lyh orderOf_lyh) commute_cyc_fh
 
 theorem fhHom_apply
     (bc : Multiplicative (ZMod 2) × Multiplicative (ZMod 3)) :
-    fhHom bc = cycHom 2 lyf orderOf_lyf bc.1 * cycHom 3 lyh orderOf_lyh bc.2 := by
+    fhHom bc = cycHom 2 (lyf lySeed) orderOf_lyf bc.1 * cycHom 3 lyh orderOf_lyh bc.2 := by
   rw [fhHom, MonoidHom.noncommCoprod_apply]
 
 theorem commute_cyc_z_fh
     (a : Multiplicative (ZMod 2))
     (bc : Multiplicative (ZMod 2) × Multiplicative (ZMod 3)) :
-    Commute (cycHom 2 lyz orderOf_lyz a) (fhHom bc) := by
+    Commute (cycHom 2 (lyz lySeed) orderOf_lyz a) (fhHom bc) := by
   rw [fhHom_apply]
   exact (commute_cyc_zf a bc.1).mul_right (commute_cyc_zh a bc.2)
 
 @[expose] def c223Hom :
-    C223 →* J :=
+    C223 →* J lySeed :=
   MonoidHom.noncommCoprod (M := Multiplicative (ZMod 2))
-    (N := Multiplicative (ZMod 2) × Multiplicative (ZMod 3)) (P := J)
-    (cycHom 2 lyz orderOf_lyz) fhHom commute_cyc_z_fh
+    (N := Multiplicative (ZMod 2) × Multiplicative (ZMod 3)) (P := J lySeed)
+    (cycHom 2 (lyz lySeed) orderOf_lyz) fhHom commute_cyc_z_fh
 
 theorem c223Hom_apply
     (x : C223) : c223Hom x =
-    cycHom 2 lyz orderOf_lyz x.1 *
-      (cycHom 2 lyf orderOf_lyf x.2.1 * cycHom 3 lyh orderOf_lyh x.2.2) := by
+    cycHom 2 (lyz lySeed) orderOf_lyz x.1 *
+      (cycHom 2 (lyf lySeed) orderOf_lyf x.2.1 * cycHom 3 lyh orderOf_lyh x.2.2) := by
   rw [c223Hom, MonoidHom.noncommCoprod_apply, fhHom_apply]
 
 theorem zpowers_le_lyCQ
-    {g : J} (hg : g ∈ lyCQ) : Subgroup.zpowers g ≤ lyCQ :=
+    {g : J lySeed} (hg : g ∈ lyCQ) : Subgroup.zpowers g ≤ lyCQ :=
   (Subgroup.zpowers_le).2 hg
 
 theorem c223Hom_mem
@@ -539,24 +540,24 @@ theorem c223Hom_mem
     (lyCQ.mul_mem (zpowers_le_lyCQ lyf_mem_lyCQ (cycHom_mem _ _ _ _))
       (zpowers_le_lyCQ lyh_mem_lyCQ (cycHom_mem _ _ _ _)))
 
-theorem lyz_mul_self : lyz * lyz = 1 := by
+theorem lyz_mul_self : lyz lySeed * lyz lySeed = 1 := by
   rw [← pow_two, ← orderOf_lyz, pow_orderOf_eq_one]
 
 theorem lyf_mul_self :
-    lyf * lyf = 1 := by
+    lyf lySeed * lyf lySeed = 1 := by
   rw [← pow_two]; exact lyf_sq'
 
 theorem uv_mul_self
-    {u v : J} (hu : u = 1 ∨ u = lyz) (hv : v = 1 ∨ v = lyf) :
+    {u v : J lySeed} (hu : u = 1 ∨ u = lyz lySeed) (hv : v = 1 ∨ v = lyf lySeed) :
     u * v * (u * v) = 1 := by
-  have hzf : lyz * lyf = lyf * lyz := commute_z_f
+  have hzf : lyz lySeed * lyf lySeed = lyf lySeed * lyz lySeed := commute_z_f
   rcases hu with rfl | rfl <;> rcases hv with rfl | rfl
   · rw [one_mul, one_mul]
   · rw [one_mul, lyf_mul_self]
   · rw [mul_one, lyz_mul_self]
-  · calc lyz * lyf * (lyz * lyf) = lyz * (lyf * lyz) * lyf := by group
-      _ = lyz * (lyz * lyf) * lyf := by rw [hzf]
-      _ = (lyz * lyz) * (lyf * lyf) := by group
+  · calc lyz lySeed * lyf lySeed * (lyz lySeed * lyf lySeed) = lyz lySeed * (lyf lySeed * lyz lySeed) * lyf lySeed := by group
+      _ = lyz lySeed * (lyz lySeed * lyf lySeed) * lyf lySeed := by rw [hzf]
+      _ = (lyz lySeed * lyz lySeed) * (lyf lySeed * lyf lySeed) := by group
       _ = 1 := by rw [lyz_mul_self, lyf_mul_self, one_mul]
 
 theorem c223Hom_injective :
@@ -565,12 +566,12 @@ theorem c223Hom_injective :
   rintro ⟨a, b, c⟩ hx
   rw [c223Hom_apply] at hx
   simp only at hx
-  have hu := mem_zpowers_of_orderOf_two (G := J) orderOf_lyz (cycHom_mem 2 lyz orderOf_lyz a)
-  have hv := mem_zpowers_of_orderOf_two (G := J) orderOf_lyf (cycHom_mem 2 lyf orderOf_lyf b)
+  have hu := mem_zpowers_of_orderOf_two (G := J lySeed) orderOf_lyz (cycHom_mem 2 (lyz lySeed) orderOf_lyz a)
+  have hv := mem_zpowers_of_orderOf_two (G := J lySeed) orderOf_lyf (cycHom_mem 2 (lyf lySeed) orderOf_lyf b)
   have hw3 : cycHom 3 lyh orderOf_lyh c ^ 3 = 1 :=
-    pow_eq_one_of_mem_zpowers (G := J) lyh_cube (cycHom_mem 3 lyh orderOf_lyh c)
+    pow_eq_one_of_mem_zpowers (G := J lySeed) lyh_cube (cycHom_mem 3 lyh orderOf_lyh c)
   have hwe : cycHom 3 lyh orderOf_lyh c =
-      (cycHom 2 lyz orderOf_lyz a * cycHom 2 lyf orderOf_lyf b)⁻¹ :=
+      (cycHom 2 (lyz lySeed) orderOf_lyz a * cycHom 2 (lyf lySeed) orderOf_lyf b)⁻¹ :=
     eq_inv_of_mul_eq_one_right (by rw [mul_assoc]; exact hx)
   have hww : cycHom 3 lyh orderOf_lyh c * cycHom 3 lyh orderOf_lyh c = 1 := by
     rw [hwe, ← mul_inv_rev, uv_mul_self hu hv, inv_one]
@@ -578,26 +579,26 @@ theorem c223Hom_injective :
     calc cycHom 3 lyh orderOf_lyh c = cycHom 3 lyh orderOf_lyh c ^ 3 *
           (cycHom 3 lyh orderOf_lyh c * cycHom 3 lyh orderOf_lyh c)⁻¹ := by group
       _ = 1 := by rw [hw3, hww, inv_one, one_mul]
-  have huv1 : cycHom 2 lyz orderOf_lyz a * cycHom 2 lyf orderOf_lyf b = 1 := by
+  have huv1 : cycHom 2 (lyz lySeed) orderOf_lyz a * cycHom 2 (lyf lySeed) orderOf_lyf b = 1 := by
     rw [hw1, mul_one] at hx; exact hx
-  have key : cycHom 2 lyz orderOf_lyz a = 1 ∧ cycHom 2 lyf orderOf_lyf b = 1 := by
+  have key : cycHom 2 (lyz lySeed) orderOf_lyz a = 1 ∧ cycHom 2 (lyf lySeed) orderOf_lyf b = 1 := by
     rcases hu with h1 | h1 <;> rcases hv with h2 | h2 <;> rw [h1, h2] at huv1
     · exact ⟨h1, h2⟩
     · rw [one_mul] at huv1; exact absurd huv1 lyf_ne_one
     · rw [mul_one] at huv1; exact absurd huv1 lyz_ne_one
     · exfalso
       apply lyz_ne_lyf
-      have : lyf = lyz := by rw [← one_mul lyf, ← lyz_mul_self, mul_assoc, huv1, mul_one]
+      have : lyf lySeed = lyz lySeed := by rw [← one_mul (lyf lySeed), ← lyz_mul_self, mul_assoc, huv1, mul_one]
       exact this.symm
-  have ha : a = 1 := cycHom_injective 2 lyz orderOf_lyz (key.1.trans (map_one _).symm)
-  have hb : b = 1 := cycHom_injective 2 lyf orderOf_lyf (key.2.trans (map_one _).symm)
+  have ha : a = 1 := cycHom_injective 2 (lyz lySeed) orderOf_lyz (key.1.trans (map_one _).symm)
+  have hb : b = 1 := cycHom_injective 2 (lyf lySeed) orderOf_lyf (key.2.trans (map_one _).symm)
   have hc : c = 1 := cycHom_injective 3 lyh orderOf_lyh (hw1.trans (map_one _).symm)
   rw [ha, hb, hc]
   rfl
 
 @[expose] def c223HomCQ :
     C223 →* lyCQ :=
-  MonoidHom.codRestrict (M := C223) (N := J) c223Hom lyCQ c223Hom_mem
+  MonoidHom.codRestrict (M := C223) (N := J lySeed) c223Hom lyCQ c223Hom_mem
 
 theorem c223HomCQ_bijective :
     Function.Bijective c223HomCQ :=
@@ -630,14 +631,14 @@ theorem isSolvable_mulAut_lyCQ :
   exact isSolvable_mulAut_of_mulEquiv (G := lyCQ) (H := C223) e isSolvable_mulAut_C223
 
 theorem lyCQ_le_lyN :
-    lyCQ ≤ lyN := Subgroup.centralizer_le_normalizer _
+    lyCQ ≤ lyN lySeed := Subgroup.centralizer_le_normalizer _
 
-theorem lyQ_le_lyN : lyQ ≤ lyN := Subgroup.le_normalizer
+theorem lyQ_le_lyN : lyQ lySeed ≤ lyN lySeed := Subgroup.le_normalizer
 
 abbrev lyCQN :
-    Subgroup lyN := Subgroup.centralizer ((lyQ.subgroupOf lyN : Subgroup lyN) : Set lyN)
+    Subgroup (lyN lySeed) := Subgroup.centralizer (((lyQ lySeed).subgroupOf (lyN lySeed) : Subgroup (lyN lySeed)) : Set (lyN lySeed))
 
-theorem coe_mem_lyCQ (x : lyCQN) : ((x : lyN) : J) ∈ lyCQ := by
+theorem coe_mem_lyCQ (x : lyCQN) : ((x : lyN lySeed) : J lySeed) ∈ lyCQ := by
   rw [Subgroup.mem_centralizer_iff]
   intro q hq
   have h := Subgroup.mem_centralizer_iff.1 x.2 ⟨q, lyQ_le_lyN hq⟩ (by
@@ -647,7 +648,7 @@ theorem coe_mem_lyCQ (x : lyCQN) : ((x : lyN) : J) ∈ lyCQ := by
   exact h'
 
 @[expose] def centralizerHom : lyCQN →* lyCQ :=
-  MonoidHom.codRestrict (M := lyCQN) (N := J) (lyN.subtype.comp lyCQN.subtype) lyCQ coe_mem_lyCQ
+  MonoidHom.codRestrict (M := lyCQN) (N := J lySeed) ((lyN lySeed).subtype.comp lyCQN.subtype) lyCQ coe_mem_lyCQ
 
 theorem centralizerHom_bijective :
     Function.Bijective centralizerHom := by
@@ -666,11 +667,11 @@ theorem centralizerHom_bijective :
   MulEquiv.ofBijective (M := lyCQN) (N := lyCQ) centralizerHom centralizerHom_bijective
 
 instance lyQ_normal_lyN :
-    (lyQ.subgroupOf lyN).Normal := Subgroup.normal_in_normalizer
+    ((lyQ lySeed).subgroupOf (lyN lySeed)).Normal := Subgroup.normal_in_normalizer
 
 theorem isSolvable_fixes_Q :
 
-    Group.IsSolvable (pointwiseFixingAut (lyQ.subgroupOf lyN)) := by
+    Group.IsSolvable (pointwiseFixingAut ((lyQ lySeed).subgroupOf (lyN lySeed))) := by
   have hT : Group.IsSolvable lyCQN :=
     isSolvable_of_mulEquiv (G := lyCQN) (H := lyCQ) centralizerEquiv isSolvable_lyCQ
   have hAT : Group.IsSolvable (MulAut lyCQN) :=
@@ -680,10 +681,10 @@ theorem isSolvable_fixes_Q :
   exact hsolv
 
 theorem local_automorphism_bounds :
-    IsPGroup 2 (pointwiseFixingAut (lyS.subgroupOf lyC)) ∧
-    Nonempty (Subgroup.centralizer (lyQ : Set J) ≃*
+    IsPGroup 2 (pointwiseFixingAut ((lyS lySeed).subgroupOf (lyC lySeed))) ∧
+    Nonempty (Subgroup.centralizer (lyQ lySeed : Set (J lySeed)) ≃*
       Multiplicative (ZMod 2) × Multiplicative (ZMod 2) × Multiplicative (ZMod 3)) ∧
-    Group.IsSolvable (pointwiseFixingAut (lyQ.subgroupOf lyN)) :=
+    Group.IsSolvable (pointwiseFixingAut ((lyQ lySeed).subgroupOf (lyN lySeed))) :=
   ⟨isPGroup_fixes_S, exists_mulEquiv_lyCQ, isSolvable_fixes_Q⟩
 
 end CFSG.Sporadic.LySchreier

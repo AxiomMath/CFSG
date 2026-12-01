@@ -17,11 +17,9 @@ theorem map_centralizer_singleton (e : X ≃* X) (x : X) :
   rw [Subgroup.mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
   constructor
   · intro h
-    have := congrArg e h
-    simpa using this
+    simpa using h.map e
   · intro h
-    have := congrArg e.symm h
-    simpa using this
+    simpa using h.map e.symm
 
 theorem qOf_map (e : X ≃* X) (x : X) : (qOf x).map e.toMonoidHom = qOf (e x) := by
   have hC := map_centralizer_singleton e x
@@ -82,7 +80,7 @@ theorem iso_dist_eq {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W} (φ : 
   by_cases h : G.Reachable u v
   · refine le_antisymm (hom_dist_le φ.toHom h) ?_
     have h' : H.Reachable (φ u) (φ v) := SimpleGraph.Iso.reachable_iff.2 h
-    simpa using hom_dist_le φ.symm.toHom h'
+    simp
   · have h' : ¬ H.Reachable (φ u) (φ v) := fun h' => h (SimpleGraph.Iso.reachable_iff.1 h')
     rw [SimpleGraph.dist_eq_zero_of_not_reachable h, SimpleGraph.dist_eq_zero_of_not_reachable h']
 

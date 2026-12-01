@@ -73,7 +73,7 @@ private theorem j2A_fixV_zpowers_eq {W : Type} [CommGroup W] [Finite W]
     rw [inf_eq_left.2 hle, hcardzx, hAcard] at h
     omega
   have hmq : E3.mQuot A (Subgroup.zpowers x) = 3 := by
-    rw [E3.mQuot, hrel, show (8 : ℕ) = 2 ^ 3 from rfl, padicValNat.prime_pow]
+    rw [E3.mQuot, hrel, show (8 : ℕ) = 2 ^ 3 from rfl, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   exact hA.2.2.2 (Subgroup.zpowers x) hle (by rw [hmq]; norm_num)
 
 private theorem j2A_e16_image_pair

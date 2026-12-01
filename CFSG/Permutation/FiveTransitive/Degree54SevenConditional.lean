@@ -66,8 +66,8 @@ private theorem sylow_card_eq_one_of_five_fixed_four
     exact Subtype.ext (Subtype.ext hh)
   have hle := Nat.card_le_card_of_injective f hf
   rw [hglobal] at hle
-  let a : Function.End F := (rho g).toFun
-  have ha : a ^ 5 = 1 := by
+  let a : F → F := (rho g).toFun
+  have ha : a^[5] = id := by
     funext x
     change ((rho g) ^ 5) x = x
     rw [← map_pow,hg5,map_one]
@@ -101,8 +101,8 @@ theorem not_dvd_ambient_of_five_fixed_four
   let _ : Fact (Nat.Prime 7) := ⟨by decide⟩
   intro hd
   obtain ⟨g,hg⟩ := exists_prime_orderOf_dvd_card' (G := P) 7 hd
-  let a : Function.End X := g.val.toFun
-  have ha : a ^ 7 = 1 := by
+  let a : X → X := g.val.toFun
+  have ha : a^[7] = id := by
     funext x
     change (g ^ 7).val x = x
     rw [← hg,pow_orderOf_eq_one]

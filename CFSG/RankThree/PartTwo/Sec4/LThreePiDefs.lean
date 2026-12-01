@@ -161,11 +161,11 @@ theorem pow_succ_eq_one_of_modThree {q : ℕ} (hq : ModThree false q) {τ : K} (
     by
       have h : τ * τ ^ 2 = 1 := by rw [← pow_succ']; exact hτ
       have h' : τ ^ 2 * τ = 1 := by rw [← pow_succ]; exact hτ
-      ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, h, h'],
+      ext i j; fin_cases i <;> fin_cases j <;> simp [h, h'],
     by
       have h : τ * τ ^ 2 = 1 := by rw [← pow_succ']; exact hτ
       have h' : τ ^ 2 * τ = 1 := by rw [← pow_succ]; exact hτ
-      ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, h, h']⟩
+      ext i j; fin_cases i <;> fin_cases j <;> simp [h, h']⟩
 
 theorem coe_diagTau {τ : K} (hτ : τ ^ 3 = 1) :
     ((diagTau hτ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = !![τ, 0, 0; 0, τ ^ 2, 0; 0, 0, 1] :=
@@ -173,8 +173,8 @@ theorem coe_diagTau {τ : K} (hτ : τ ^ 3 = 1) :
 
 @[expose] def cycThree : GL (Fin 3) K :=
   ⟨!![0, 0, 1; 1, 0, 0; 0, 1, 0], !![0, 1, 0; 0, 0, 1; 1, 0, 0],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]⟩
+    by ext i j; fin_cases i <;> fin_cases j <;> simp,
+    by ext i j; fin_cases i <;> fin_cases j <;> simp⟩
 
 theorem coe_cycThree :
     ((cycThree : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = !![0, 0, 1; 1, 0, 0; 0, 1, 0] :=
@@ -199,7 +199,7 @@ theorem diagTau_mem_slPi {π : Bool} (hπ : π = false → UnitaryFieldData p f 
       rw [← mul_pow, h1, one_pow]
     rw [coe_diagTau]
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [mul_apply, Fin.sum_univ_three, transpose_apply, h1, h2]
+      simp [Matrix.mul_apply, Fin.sum_univ_three, transpose_apply, h1, h2]
   · rw [mem_slPi_true]
     exact hdet
 
@@ -213,7 +213,7 @@ theorem cycThree_mem_slPi {π : Bool} (hπ : π = false → UnitaryFieldData p f
     rw [mem_slPi_false h]
     refine ⟨hdet, ?_⟩
     rw [coe_cycThree]
-    ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, transpose_apply]
+    ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three, transpose_apply]
   · rw [mem_slPi_true]
     exact hdet
 
@@ -255,7 +255,7 @@ theorem eq_smul_one_of_commute {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1)
   have e21 := e 2 1
   have c02 := c 0 2
   have c10 := c 1 0
-  simp [mul_apply, Fin.sum_univ_three] at e01 e02 e10 e12 e20 e21 c02 c10
+  simp [Matrix.mul_apply, Fin.sum_univ_three] at e01 e02 e10 e12 e20 e21 c02 c10
   have m01 : M 0 1 = 0 := aux (Ne.symm hττ2) e01
   have m02 : M 0 2 = 0 := aux (Ne.symm hτ1) (by rw [mul_one]; exact e02)
   have m10 : M 1 0 = 0 := aux hττ2 e10
@@ -338,11 +338,11 @@ theorem zPi_eq {π : Bool} (hπ : π = false → UnitaryFieldData p f K)
 theorem mem_centMod_iff_scalar {n : ℕ} {L : Subgroup (GL (Fin n) K)} {y l : GL (Fin n) K} :
     l ∈ centMod L y ↔ l ∈ L ∧ ∃ z ∈ StatedScalars (Fin n) K, l * y * l⁻¹ = z * y := by
   have e : ∀ a b : GL (Fin n) K,
-      QuotientGroup.mk' (StatedScalars (Fin n) K) a * QuotientGroup.mk' _ b =
-        QuotientGroup.mk' _ b * QuotientGroup.mk' _ a ↔
+      Commute (QuotientGroup.mk' (StatedScalars (Fin n) K) a)
+        (QuotientGroup.mk' (StatedScalars (Fin n) K) b) ↔
       a * b * a⁻¹ * b⁻¹ ∈ StatedScalars (Fin n) K := fun a b => by
-    rw [← commutatorElement_eq_one_iff_mul_comm, ← map_commutatorElement, QuotientGroup.mk'_apply,
-      QuotientGroup.eq_one_iff, commutatorElement_def]
+    rw [commute_iff_eq, ← commutatorElement_eq_one_iff_mul_comm, ← map_commutatorElement,
+      QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, commutatorElement_def]
   rw [centMod, Subgroup.mem_inf, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
   refine and_congr_right fun _ => ?_
   rw [show (QuotientGroup.mk y : GL (Fin n) K ⧸ StatedScalars (Fin n) K) =

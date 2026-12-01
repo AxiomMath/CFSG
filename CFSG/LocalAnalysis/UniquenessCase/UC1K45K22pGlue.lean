@@ -88,7 +88,7 @@ theorem exists_zpowers_card_three_conjNormal (H : Subgroup G) [H.Normal] (hD : N
     ∃ d : G, Subgroup.zpowers d = D ∧ d ^ 3 = 1 ∧
       (MulAut.conjNormal d : MulAut ↥H) ^ 3 = 1 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨d, hd⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top D).mp
+  obtain ⟨d, hd⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq D).mp
     (isCyclic_of_prime_card (p := 3) hD)
   have hd3 : d ^ 3 = 1 := by
     have horder : orderOf d = 3 := by rw [← Nat.card_zpowers d, hd, hD]

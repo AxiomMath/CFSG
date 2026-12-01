@@ -35,10 +35,10 @@ theorem eichler_pair_pow_three [CharP K 2] {x₁ y₁ x₂ y₂ : V} (hx₁ : Q 
   obtain ⟨b, hb⟩ : ∃ b : Module.End K V, b = (eichler Q x₂ y₂ : Module.End K V) - 1 :=
     ⟨_, rfl⟩
   have haz : ∀ z, a z = polar Q z x₁ • y₁ - polar Q z y₁ • x₁ := fun z => by
-    rw [ha, LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply,
+    rw [ha, LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self,
       eichler_sub_apply hx₁ hy₁ h11]
   have hbz : ∀ z, b z = polar Q z x₂ • y₂ - polar Q z y₂ • x₂ := fun z => by
-    rw [hb, LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply,
+    rw [hb, LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self,
       eichler_sub_apply hx₂ hy₂ h22]
   have hadd : ∀ f : Module.End K V, f + f = 0 := fun f => by
     ext z
@@ -46,11 +46,11 @@ theorem eichler_pair_pow_three [CharP K 2] {x₁ y₁ x₂ y₂ : V} (hx₁ : Q 
       LinearMap.zero_apply]
   have haa : a * a = 0 := by
     ext z
-    simp only [Module.End.mul_apply, haz, polar_sub_left, polar_smul_left, smul_eq_mul, e₁, e₃,
+    simp only [mul_apply_eq_comp, haz, polar_sub_left, polar_smul_left, smul_eq_mul, e₁, e₃,
       e₅, h11, mul_zero, sub_zero, zero_smul, LinearMap.zero_apply]
   have hbb : b * b = 0 := by
     ext z
-    simp only [Module.End.mul_apply, hbz, polar_sub_left, polar_smul_left, smul_eq_mul, e₂, e₄,
+    simp only [mul_apply_eq_comp, hbz, polar_sub_left, polar_smul_left, smul_eq_mul, e₂, e₄,
       e₆, h22, mul_zero, sub_zero, zero_smul, LinearMap.zero_apply]
   have hba : ∀ z, b (a z) = polar Q z x₁ • y₂ + polar Q z y₁ • x₂ := fun z => by
     rw [haz, hbz]
@@ -62,12 +62,12 @@ theorem eichler_pair_pow_three [CharP K 2] {x₁ y₁ x₂ y₂ : V} (hx₁ : Q 
     module
   have haba : a * b * a = a := by
     ext z
-    rw [Module.End.mul_apply, Module.End.mul_apply, hba, haz, haz]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hba, haz, haz]
     simp only [polar_add_left, polar_smul_left, smul_eq_mul, e₉, e₇, e₈, h21]
     module
   have hbab : b * a * b = b := by
     ext z
-    rw [Module.End.mul_apply, Module.End.mul_apply, hab, hbz, hbz]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hab, hbz, hbz]
     simp only [polar_add_left, polar_smul_left, smul_eq_mul, e₁₀, hxx, hyy, h12]
     module
   have hE₁ : (eichler Q x₁ y₁ : Module.End K V) = 1 + a := by rw [ha, add_sub_cancel]

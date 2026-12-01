@@ -43,7 +43,7 @@ theorem centralizerImage_eq (hQ : (polarBilin Q).Nondegenerate) [Nontrivial V]
   constructor
   · rintro ⟨g, hg, rfl⟩
     refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hg]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp hg).map (piOrth Q)
   · intro ht
     obtain ⟨g, rfl⟩ := piOrth_surjective t
     refine ⟨g, Subgroup.mem_centralizer_singleton_iff.mpr (piOrth_injective hQ ?_), rfl⟩

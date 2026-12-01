@@ -279,8 +279,8 @@ private theorem commute_inv_k_center (h : Tim79a.ParrottHyp z)
     exact hσρ.inv_left.mul_left hxσρ'
   have hcent : (kH : G) ∈ centralizer ({((_ρH : ↥(H z)) : G)} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr (by
-      have h := congrArg (fun z : ↥(H z) => (z : G)) hkcommρ.eq
-      simpa using h)
+      rw [commute_iff_eq]
+      exact congrArg (fun z : ↥(H z) => (z : G)) hkcommρ.eq)
   have hinf : (kH : G) ∈ J z ⊓ centralizer
       ({((sigma1Nine (z := z) D * σ₂ : ↥(H z)) : G)} : Set G) :=
     Subgroup.mem_inf.mpr ⟨hkJ, by simpa [_ρH] using hcent⟩

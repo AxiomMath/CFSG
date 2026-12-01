@@ -470,7 +470,7 @@ theorem socle_or_swap (hcore : pPrimeCore 2 X = ⊥) {x : X} (hx2 : orderOf x = 
     exact h
   have hKE : K ≤ CFSG.layer X :=
     CFSG.GH74.E2.component_le_layer_of_balance hcore hx1 (M := centralizer ({x} : Set X))
-      (fun m => by rw [mem_centralizer_singleton_iff]) hKc.1 hKc.2
+      (fun m => by rw [mem_centralizer_singleton_iff, commute_iff_eq]) hKc.1 hKc.2
   obtain ⟨J, hKJ, hJ, hmin⟩ := exists_min_subnormal K
   have hne : K ≠ J := fun h => hKns (h ▸ hJ)
   have hno : ∀ b : X, orderOf b = 2 → ¬ J ≤ centralizer ({b} : Set X) :=

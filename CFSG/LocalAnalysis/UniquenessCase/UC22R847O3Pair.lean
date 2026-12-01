@@ -74,7 +74,7 @@ theorem exists_invPair_fixed_psl2FieldAut (F : Type) [Field F] [CharP F 2] :
     rw [CFSG.GorensteinWalter.psl2FieldAut_apply, CFSG.GorensteinWalter.psl2RingEquiv_mk]
     congr 1
     refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
     exact hx i j
   have hcsc : sl2OrderThree * s₀ * sl2OrderThree = s₀ := by
     refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_

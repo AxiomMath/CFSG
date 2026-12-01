@@ -53,7 +53,7 @@ theorem trace_torusElt_mul_of_isUpperUnitriangular (i : Fin τ.rank) (c : Lˣ)
       ∑ b : Label τ, torusEigen i c b := by
   rw [trace_rootModule_eq_sum]
   refine Finset.sum_congr rfl fun b _ => ?_
-  rw [Module.End.mul_apply, torusElt_apply_apply, hx.1 b, mul_one]
+  rw [mul_apply_eq_comp, torusElt_apply_apply, hx.1 b, mul_one]
 
 theorem sum_torusEigen (i : Fin τ.rank) (c : Lˣ) :
     ∑ b : Label τ, torusEigen i c b =

@@ -5541,7 +5541,7 @@ public theorem glauberman_correspondence {S U : Type u} [Group S] [Group U]
       Nat.card S' = n → IsPGroup 2 S' → Nat.Coprime 2 (Nat.card U') →
         ∃ e : {α : IrrBG19 U' // FixedIrr S' U' α} ≃ IrrBG19 (↥(fixedSubgroup S' U')),
           ∀ α b, CongruentModTwo (α.1.1 (b : U')) ((e α).1 b)
-  exact Nat.strong_induction_on (p := motive) (n := Nat.card S) (by
+  exact Nat.strong_induction_on (motive := motive) (n := Nat.card S) (by
   intro n ih S' U' _ _ _ _ _ hcard hS2 hU2'
   by_cases hn : n = 1
   · have hS1 : Nat.card S' = 1 := by rw [hcard, hn]

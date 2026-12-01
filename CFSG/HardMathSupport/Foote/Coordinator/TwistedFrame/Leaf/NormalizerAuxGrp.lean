@@ -85,14 +85,14 @@ variable {K : Type*} [Field K] [Finite K] {n : ℕ}
 theorem isSolvable_out_projectiveSL (hn : 3 ≤ n) :
     Group.IsSolvable (Outer (projectiveSL n K)) := by
   refine ⟨⟨3, ?_⟩⟩
-  rw [← map_derivedSeries_eq (QuotientGroup.mk'_surjective _), eq_bot_iff]
+  rw [← Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective _), eq_bot_iff]
   rintro _ ⟨φ, hφ, rfl⟩
   rw [mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
   have htop := (automorphism_generation (K := K) hn).1
   have hR := (standard_outer_quotients (n := n) (K := K)).2.2.2.2.2.2.2.2.2
-  have h3 : derivedSeries (MulAut (projectiveSL n K)) 3 ≤
+  have h3 : Subgroup.derivedSeries (MulAut (projectiveSL n K)) 3 ≤
       (MulAut.conj : projectiveSL n K →* MulAut (projectiveSL n K)).range := by
-    simp only [derivedSeries_succ, derivedSeries_zero]
+    simp only [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero]
     rw [← htop]
     exact hR
   exact h3 hφ

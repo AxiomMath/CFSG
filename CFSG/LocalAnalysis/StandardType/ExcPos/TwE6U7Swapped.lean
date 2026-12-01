@@ -56,14 +56,14 @@ private theorem lk0xu7e_kernelRoots_joint_subset
     rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
     have h := rootDiagUnit_conj_pinnedX (P.coord x) hγroot 1
     rw [hxchar, Units.val_one, one_mul] at h
-    have h' := mul_inv_eq_iff_eq_mul.1 h
-    simpa only [ΘD, MonoidHom.comp_apply, hcoord ⟨x, hxD⟩] using h'
+    rw [hcoord ⟨x, hxD⟩]
+    exact mul_inv_eq_iff_eq_mul.1 h
   have hdQ : (⟨P.d, hdD⟩ : ↥D) ∈ Q := by
     rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
     have h := rootDiagUnit_conj_pinnedX (P.coord P.d) hγroot 1
     rw [hdchar, Units.val_one, one_mul] at h
-    have h' := mul_inv_eq_iff_eq_mul.1 h
-    simpa only [ΘD, MonoidHom.comp_apply, hcoord ⟨P.d, hdD⟩] using h'
+    rw [hcoord ⟨P.d, hdD⟩]
+    exact mul_inv_eq_iff_eq_mul.1 h
   have hsub : ({x, P.d} : Set X) ⊆ (Q.map D.subtype : Subgroup X) := by
     intro y hy
     rw [Set.mem_insert_iff, Set.mem_singleton_iff] at hy

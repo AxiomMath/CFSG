@@ -78,7 +78,7 @@ variable (G) in
 
 variable (G) in
 @[expose] def perfectResidual : Subgroup G :=
-  ⨅ n : ℕ, derivedSeries G n
+  ⨅ n : ℕ, Subgroup.derivedSeries G n
 
 @[expose] noncomputable def pRank (p : ℕ) (H : Type*) [Group H] : ℕ :=
   sSup {r : ℕ | ∃ A : Subgroup H, IsElementaryAbelian p A ∧ Nat.card A = p ^ r}

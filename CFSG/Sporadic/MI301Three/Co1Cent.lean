@@ -50,12 +50,12 @@ private theorem nonempty_centralizer_co1MatEquiv (x : CFSG.Blueprint.NativeSpora
       ↥(Subgroup.centralizer ({co1MatEquiv x} : Set ↥GA))) :=
   ⟨{ toFun := fun c => ⟨co1MatEquiv c, by
         have h := Subgroup.mem_centralizer_singleton_iff.1 c.2
-        rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, h]⟩
+        rw [Subgroup.mem_centralizer_singleton_iff]
+        exact h.map co1MatEquiv⟩
      invFun := fun c => ⟨co1MatEquiv.symm c, by
         have h := Subgroup.mem_centralizer_singleton_iff.1 c.2
         rw [Subgroup.mem_centralizer_singleton_iff]
-        apply co1MatEquiv.injective
-        rw [map_mul, map_mul, MulEquiv.apply_symm_apply, h]⟩
+        simpa using h.map co1MatEquiv.symm⟩
      left_inv := fun c => Subtype.ext (co1MatEquiv.symm_apply_apply _)
      right_inv := fun c => Subtype.ext (co1MatEquiv.apply_symm_apply _)
      map_mul' := fun a b => Subtype.ext (map_mul co1MatEquiv a.1 b.1) }⟩

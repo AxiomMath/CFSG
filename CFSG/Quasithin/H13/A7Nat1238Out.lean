@@ -92,7 +92,7 @@ theorem exists_sq_eq_conj_of_A5 {R : Type*} [Group R] (hperf : Group.IsPerfect R
     with hz
   have hz1 : ∀ x, z x = 1 := by
     intro x
-    have hker := Abelianization.commutator_subset_ker z
+    have hker := Group.Abelianization.commutator_le_ker z
     rw [Group.isPerfect_def.1 hperf] at hker
     exact (MonoidHom.mem_ker).1 (hker (mem_top x))
   intro x

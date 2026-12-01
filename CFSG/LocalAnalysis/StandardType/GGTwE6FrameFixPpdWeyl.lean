@@ -191,14 +191,14 @@ private theorem case_generic
   classical
   have hsi : simple .E6 i ∈ kernelWeylGroup (triChar b) := by
     refine Subgroup.subset_closure ⟨1, i, ?_, by simp⟩
-    rw [mem_kernelRoots_triChar]
+    rw [one_smul, mem_kernelRoots_triChar]
     refine ⟨IsRoot.basis i, ?_⟩
     have h := triPairing_zsmul_single b (1 : ℤ) i
     rw [one_smul, Int.cast_one, mul_one] at h
     simpa using h.trans hi
   have hsj : simple .E6 j ∈ kernelWeylGroup (triChar b) := by
     refine Subgroup.subset_closure ⟨1, j, ?_, by simp⟩
-    rw [mem_kernelRoots_triChar]
+    rw [one_smul, mem_kernelRoots_triChar]
     refine ⟨IsRoot.basis j, ?_⟩
     have h := triPairing_zsmul_single b (1 : ℤ) j
     rw [one_smul, Int.cast_one, mul_one] at h

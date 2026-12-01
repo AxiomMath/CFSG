@@ -50,7 +50,7 @@ theorem pow_mem_of_dvd_20160 {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : p ^
       have := h25.trans h
       norm_num at this
     interval_cases n
-    all_goals norm_num
+    norm_num
   · have hp7 : p = 7 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_seven).1 h7
     subst hp7
     have hn1 : n ≤ 1 := by
@@ -59,7 +59,7 @@ theorem pow_mem_of_dvd_20160 {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : p ^
       have := h49.trans h
       norm_num at this
     interval_cases n
-    all_goals norm_num
+    norm_num
 
 theorem le_center_of_card_mem {Q : Type} [Group Q] [Finite Q] (hA : ActsTriviallyStmt)
     (hperf : commutator Q = ⊤) (hcard : Nat.card Q ∣ 20160) (M : Subgroup Q) [M.Normal]

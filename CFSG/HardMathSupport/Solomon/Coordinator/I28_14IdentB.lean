@@ -69,7 +69,7 @@ theorem i285_not_two_blocks
     have hrange : φ.range = W j := Subgroup.noncommPiCoprod_range.trans hiSup.symm
     have hequiv : ∀ R'' : S.identBI W j, Nonempty (↥(S.H R) ≃* ↥(S.H R''.1)) := fun R'' =>
       S.identB_equiv hR R''.2.1
-    have hds : ∀ R'' : S.identBI W j, derivedSeries ↥(S.H R''.1) n = ⊥ := fun R'' => by
+    have hds : ∀ R'' : S.identBI W j, Subgroup.derivedSeries ↥(S.H R''.1) n = ⊥ := fun R'' => by
       obtain ⟨e⟩ := hequiv R''
       exact i28_14_identB_derivedSeries_equiv e n hn
     have hpi : Group.IsSolvable (∀ R'' : S.identBI W j, ↥(S.H R''.1)) :=

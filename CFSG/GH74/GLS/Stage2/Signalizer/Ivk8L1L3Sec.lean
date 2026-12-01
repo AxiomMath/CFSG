@@ -26,16 +26,12 @@ theorem isSection_centralizer_singleton_of_mulEquiv {G H Z : Type} [Group G] [Gr
     ((e.toMonoidHom.comp (Subgroup.centralizer ({t} : Set G)).subtype).codRestrict
       (Subgroup.centralizer ({e t} : Set H)) ?_) ?_ h
   · rintro ⟨x, hx⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx
-    show e x ∈ Subgroup.centralizer ({e t} : Set H)
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hx]
+    simp only [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
+    exact hx.map e
   · intro y
-    refine ⟨⟨e.symm y, ?_⟩, Subtype.ext (by simp)⟩
     have hy := Subgroup.mem_centralizer_singleton_iff.1 y.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hy
+    refine ⟨⟨e.symm y, ?_⟩, Subtype.ext (by simp)⟩
+    simpa only [Subgroup.mem_centralizer_singleton_iff, MulEquiv.symm_apply_apply] using hy.map e.symm
 
 private theorem two_ne_zero_of_odd_card' {F : Type} [Field F] [Finite F]
     (hF : Odd (Nat.card F)) : (2 : F) ≠ 0 := by

@@ -164,7 +164,7 @@ theorem exists_unitary_frame63 [Finite K] {h : UnitaryFieldData 2 n K}
       | zero => intro v; simp
       | succ k ih =>
         intro v
-        rw [pow_succ, Module.End.mul_apply, ih, pow_succ, ← mulVec_mulVec]
+        rw [pow_succ, mul_apply_eq_comp, ih, pow_succ, ← mulVec_mulVec]
         simp [hf]
     have hf3 : f ^ 3 = (l : K) • (1 : Module.End K R) := by
       refine LinearMap.ext fun v => Subtype.ext ?_

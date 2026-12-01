@@ -38,7 +38,7 @@ private theorem kOfAct_perfect :
   let X : Subgroup (StatedSU (2 * 2 + ε) (2 ^ f) K) :=
     ⊤ ⊓ centralizer ((zpowers b : Subgroup (StatedSU (2 * 2 + ε) (2 ^ f) K)) :
       Set (StatedSU (2 * 2 + ε) (2 ^ f) K))
-  let P : Subgroup ↥X := ⨅ n : ℕ, derivedSeries ↥X n
+  let P : Subgroup ↥X := ⨅ n : ℕ, Subgroup.derivedSeries ↥X n
   have hP : Group.IsPerfect ↥P := CFSG.perfect_residual_characterization.2.2.1
   change Group.IsPerfect ↥(P.map X.subtype)
   exact @Group.IsPerfect.map _ _ _ _ _ X.subtype hP

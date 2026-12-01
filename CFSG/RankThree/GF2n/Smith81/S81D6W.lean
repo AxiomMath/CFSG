@@ -49,7 +49,7 @@ theorem exists_emb_eq {v : V K} (hv : v ∈ V0 K) : ∃ w : W K, emb K w = v := 
 
 theorem Induces.mul {g g' : (Module.End K (W K))ˣ} {l l' : (Module.End K (V K))ˣ}
     (h : Induces g l) (h' : Induces g' l') : Induces (g * g') (l * l') := fun w => by
-  simp only [Units.val_mul, Module.End.mul_apply]
+  simp only [Units.val_mul, mul_apply_eq_comp]
   rw [h, h']
 
 theorem induces_one : Induces (1 : (Module.End K (W K))ˣ) 1 := fun w => by simp
@@ -58,10 +58,10 @@ theorem Induces.inv {g : (Module.End K (W K))ˣ} {l : (Module.End K (V K))ˣ} (h
     Induces g⁻¹ l⁻¹ := fun w => by
   have h1 := h (((g⁻¹ : (Module.End K (W K))ˣ) : Module.End K (W K)) w)
   have h2 : (g : Module.End K (W K)) (((g⁻¹ : (Module.End K (W K))ˣ) : Module.End K (W K)) w) = w := by
-    simp [← Module.End.mul_apply, ← Units.val_mul]
+    simp [← mul_apply_eq_comp, ← Units.val_mul]
   rw [h2] at h1
   rw [h1]
-  simp [← Module.End.mul_apply, ← Units.val_mul]
+  simp [← mul_apply_eq_comp, ← Units.val_mul]
 
 theorem Induces.unique {g g' : (Module.End K (W K))ˣ} {l : (Module.End K (V K))ˣ}
     (h : Induces g l) (h' : Induces g' l) : g = g' := by

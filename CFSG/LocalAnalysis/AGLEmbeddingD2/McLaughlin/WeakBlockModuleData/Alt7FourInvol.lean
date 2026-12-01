@@ -28,7 +28,7 @@ theorem nilMap_sq (ρ : Representation (ZMod 2) G Q) {g : G} (hg : g ^ 2 = 1) (v
     nilMap ρ g (nilMap ρ g v) = 0 := by
   have h2 : ρ g (ρ g v) = v := by
     have := congrArg (fun x => ρ x v) hg
-    simpa [pow_two, map_mul, Module.End.mul_apply] using this
+    simpa [pow_two, map_mul, mul_apply_eq_comp] using this
   simp only [nilMap_apply, map_sub, h2]
   have a := two_smul_zmod2 v
   have b := two_smul_zmod2 (ρ g v)

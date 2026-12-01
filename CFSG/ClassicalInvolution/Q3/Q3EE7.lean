@@ -30,7 +30,7 @@ theorem adjoint_derivedSeries_two_eq_bot_of_conj (hK2 : ringChar K ≠ 2) (h5 : 
     (hgb : ((g * w * g⁻¹ : ↥(adjointGroup τ K)) : ModGL τ K) = rootDiagUnit τ b)
     {N : Subgroup ↥(adjointGroup τ K)}
     (hNs : IsSubnormal N (Subgroup.centralizer ({w} : Set ↥(adjointGroup τ K))))
-    (hsolv : Group.IsSolvable N) (hodd : IsOddGenerated N) : derivedSeries ↥N 2 = ⊥ := by
+    (hsolv : Group.IsSolvable N) (hodd : IsOddGenerated N) : Subgroup.derivedSeries ↥N 2 = ⊥ := by
   have : Finite (ModGL τ K) := finite_modGL
   set w' : ↥(adjointGroup τ K) := g * w * g⁻¹ with hw'
   let f : ↥(adjointGroup τ K) →* ModGL τ K :=
@@ -69,7 +69,7 @@ theorem e7_adjoint_derived (hp2 : p ≠ 2) (hf1 : 1 ≤ f) (h5 : 5 ≤ p ^ f)
     {z : ↥(adjointGroup .E7 (GaloisField p f))} (hz2 : z * z = 1)
     {N : Subgroup ↥(adjointGroup .E7 (GaloisField p f))}
     (hNs : IsSubnormal N (Subgroup.centralizer ({z} : Set ↥(adjointGroup .E7 (GaloisField p f)))))
-    (hsolv : Group.IsSolvable N) (hNodd : IsOddGenerated N) : derivedSeries ↥N 2 = ⊥ := by
+    (hsolv : Group.IsSolvable N) (hNodd : IsOddGenerated N) : Subgroup.derivedSeries ↥N 2 = ⊥ := by
   classical
   have hcardK : Nat.card (GaloisField p f) = p ^ f := GaloisField.card p f (by omega)
   have hKodd : Odd (Nat.card (GaloisField p f)) := by

@@ -39,10 +39,10 @@ theorem exists_conj_of_unit_plane_actions
   let c : TauCeti.QuadraticMap.orthogonalGroup Q := g * s * g⁻¹
   have hc_coe : (c : V ≃ₗ[K] V) = k * (s : V ≃ₗ[K] V) * k⁻¹ := rfl
   have hcu' : (c : V ≃ₗ[K] V) u' = -u' := by
-    rw [hc_coe, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [hc_coe, mul_apply_eq_comp, mul_apply_eq_comp,
       show k⁻¹ u' = u by rw [← hku, LinearEquiv.inv_apply_apply'], hsu, map_neg, hku]
   have hcv' : (c : V ≃ₗ[K] V) v' = -v' := by
-    rw [hc_coe, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [hc_coe, mul_apply_eq_comp, mul_apply_eq_comp,
       show k⁻¹ v' = v by rw [← hkv, LinearEquiv.inv_apply_apply'], hsv, map_neg, hkv]
   have hcvu : polar Q v' u' = 0 := by
     rw [polar_comm]
@@ -60,7 +60,7 @@ theorem exists_conj_of_unit_plane_actions
       rw [hkv, LinearEquiv.apply_inv_apply'] at h
       rw [← h]
       exact hx'
-    rw [hc_coe, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [hc_coe, mul_apply_eq_comp, mul_apply_eq_comp,
       hsfix (k⁻¹ x) (by simpa only [QuadraticMap.polarBilin_apply_apply] using h1)
         (by simpa only [QuadraticMap.polarBilin_apply_apply] using h2),
       LinearEquiv.apply_inv_apply']

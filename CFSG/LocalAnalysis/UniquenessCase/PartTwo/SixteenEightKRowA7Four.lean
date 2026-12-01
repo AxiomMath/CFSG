@@ -37,8 +37,8 @@ theorem s16k_false_of_a7four (h : S16gRowCtx D V₀ V L hV)
       Nat.card_fin]
   have hmq : E3.mQuot (commSub ⊤ (lBar V₀ V hV L))
       (commSub ⊤ (lBar V₀ V hV L) ⊓ fixV (lBar V₀ V hV L)) = 4 := by
-    rw [E3.mQuot, Subgroup.relIndex, Subgroup.index_eq_card, hsec]
-    exact padicValNat.prime_pow 4
+    rw [E3.mQuot, Subgroup.relIndex, Subgroup.index_eq_card, hsec, Nat.padicValNat_def]
+    exact Nat.multiplicity_prime_pow 4
   obtain ⟨Q, hQc, hQf, L', N, hexp, hcard, -, -, hnorm, hrank, -⟩ :=
     s16k_exists_quot_data h
   let := hQc

@@ -621,9 +621,10 @@ theorem map_conj_inf_centralizer (g a b : Sbp) :
     MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
   constructor
   · rintro ⟨u, ⟨h1, h2⟩, rfl⟩
+    rw [commute_iff_eq] at h1 h2
     refine ⟨?_, ?_⟩
-    · rw [conj_mul_conj', conj_mul_conj', h1]
-    · rw [conj_mul_conj', conj_mul_conj', h2]
+    · rw [commute_iff_eq, conj_mul_conj', conj_mul_conj', h1]
+    · rw [commute_iff_eq, conj_mul_conj', conj_mul_conj', h2]
   · rintro ⟨h1, h2⟩
     refine ⟨g⁻¹ * z * g, ⟨?_, ?_⟩, by group⟩
     · calc g⁻¹ * z * g * a = g⁻¹ * (z * (g * a * g⁻¹)) * g := by group
@@ -693,6 +694,7 @@ theorem natCard_centralizer_rs6_xs :
       · rintro ⟨y, hy, rfl⟩
         refine ⟨?_, ?_⟩
         · have := congrArg Subtype.val hy
+          rw [commute_iff_eq]
           simpa [hr] using this
         · have hy2 : (y : Sbp) ∈ Subgroup.centralizer ({xs} : Set Sbp) := by
             rw [centralizer_xs_eq]
@@ -702,7 +704,9 @@ theorem natCard_centralizer_rs6_xs :
         have hu : u ∈ J := by
           rw [hJ, ← centralizer_xs_eq]
           exact Subgroup.mem_centralizer_singleton_iff.2 h2
-        exact ⟨⟨u, hu⟩, Subtype.ext (by simpa [hr] using h1), rfl⟩
+        refine ⟨⟨u, hu⟩, Subtype.ext ?_, rfl⟩
+        rw [commute_iff_eq] at h1
+        simpa [hr] using h1
     rw [← e, Subgroup.card_map_of_injective J.subtype_injective]
   rw [hcent, horb, ncard_jClass_rs_six (i := 6) (n := 64) (m := 64) (ρ := 1860) (b := 1)
       (by decide),
@@ -809,6 +813,7 @@ theorem natCard_centralizer_vStab
     constructor
     · rintro ⟨z, hz, rfl⟩
       refine ⟨commute_labelS_of_mem z, ?_⟩
+      rw [commute_iff_eq] at hz ⊢
       rw [← map_mul, ← map_mul, ← Subgroup.coe_mul, ← Subgroup.coe_mul, hz]
     · rintro ⟨h1, h2⟩
       refine ⟨⟨sEquiv u, (commute_labelS_iff_mem u).1 h1⟩, Subtype.ext ?_, ?_⟩
@@ -838,7 +843,7 @@ theorem not_mem_dH_of_square
   intro hy
   obtain ⟨y', -, -, θ, -, hθy, -, -⟩ := exists_swap_cV0 ψ hψ hy hne
   have hsC : s ∈ Subgroup.centralizer ({y} : Set (vStab cv0)) :=
-    Subgroup.mem_centralizer_singleton_iff.2 (by rw [← hs, mul_assoc])
+    Subgroup.mem_centralizer_singleton_iff.2 (by rw [commute_iff_eq, ← hs, mul_assoc])
   have ht : (⟨s, hsC⟩ : Subgroup.centralizer ({y} : Set (vStab cv0))) * ⟨s, hsC⟩ =
       ⟨y, mem_centralizer_singleton_self y⟩ := Subtype.ext hs
   have h2 := congrArg (fun z => ((θ z : Subgroup.centralizer ({y'} : Set (vStab cv0))) :

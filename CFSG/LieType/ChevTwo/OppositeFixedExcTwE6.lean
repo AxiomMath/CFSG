@@ -487,7 +487,7 @@ theorem exists_conj_into_levi_diagFix [Finite K] [CharP K 2] (σ₀ : RingAut K)
     obtain ⟨m, hm, d, ⟨b, hb, rfl⟩, hxmd⟩ := mem_leviGD.1 hxM
     have hx1 : x = 1 := eq_one_of_mem_parabolicRadical_of_preservesT (Subgroup.mem_inf.1 hxQ).1
       fun d' x' hx' => by
-        rw [hxmd, Units.val_mul, Module.End.mul_apply, coe_rootDiagUnitT]
+        rw [hxmd, Units.val_mul, mul_apply_eq_comp, coe_rootDiagUnitT]
         exact parabolicLevi_preserves (Subgroup.mem_inf.1 hm).1 d' (rootDiag_mem_gradedT b hx')
     rw [hx1]
     exact one_mem _

@@ -97,7 +97,7 @@ omit [CharP K 2] [FiniteDimensional K V] [Fintype V] in
 theorem pow_apply_of_fixed {g : V ≃ₗ[K] V} {v : V} (h : g v = v) (n : ℕ) : (g ^ n) v = v := by
   induction n with
   | zero => rfl
-  | succ n ih => rw [pow_succ, LinearEquiv.mul_apply, h, ih]
+  | succ n ih => rw [pow_succ, mul_apply_eq_comp, h, ih]
 
 omit [CharP K 2] [FiniteDimensional K V] [Fintype V] in
 theorem fix_of_coprime {g : V ≃ₗ[K] V} {v : V} {a b : ℕ} (hgb : g ^ b = 1)
@@ -119,7 +119,7 @@ theorem fixed_mul_eq {x y : V ≃ₗ[K] V} (hxy : x * y = y * x) {q : ℕ} (hq :
   simp only [Submodule.mem_inf, CFSG.RankThree.PartOne.LIT.mem_fixedSpace]
   constructor
   · rintro ⟨h1, h2⟩
-    rw [LinearEquiv.mul_apply, h2, h1]
+    rw [mul_apply_eq_comp, h2, h1]
   · intro h
     have hxyc : Commute x y := hxy
     have hpow := pow_apply_of_fixed h
@@ -156,7 +156,7 @@ theorem no_commuting_prime [Finite K] (hcard : Nat.card K = 2) (Q : QuadraticFor
   have hxQ : ∀ v, Q (x v) = Q v := TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp hxO
   have hyQ : ∀ v, Q (y v) = Q v := TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp hyO
   have hcomm : ∀ v, x (y v) = y (x v) := fun v => by
-    rw [← LinearEquiv.mul_apply, hxy, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, hxy, mul_apply_eq_comp]
   set U := CFSG.RankThree.PartOne.LIT.fixedSpace x with hU
   set F := CFSG.RankThree.PartOne.LIT.fixedSpace y with hF
   have hUinv : ∀ v ∈ U, y v ∈ U := fun v hv => by

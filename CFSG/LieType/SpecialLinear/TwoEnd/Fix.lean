@@ -109,10 +109,10 @@ theorem twoEndFix_stable {k V : Type*} [Field k] [AddCommGroup V] [Module k V]
     have h := embedMid_conj_mem_twoEndRadical (m := m) (F := F) (h := h⁻¹) hs
     simpa using h
   calc ρ s (ρ (embedMid m F h) w)
-      = ρ (s * embedMid m F h) w := by rw [map_mul, Module.End.mul_apply]
+      = ρ (s * embedMid m F h) w := by rw [map_mul, mul_apply_eq_comp]
     _ = ρ (embedMid m F h * ((embedMid m F h)⁻¹ * s * embedMid m F h)) w := by group
     _ = ρ (embedMid m F h) (ρ ((embedMid m F h)⁻¹ * s * embedMid m F h) w) := by
-        rw [map_mul, Module.End.mul_apply]
+        rw [map_mul, mul_apply_eq_comp]
     _ = ρ (embedMid m F h) w := by rw [hw _ hnorm]
 
 @[expose] noncomputable def twoEndRestrict {k V : Type*} [Field k] [AddCommGroup V]

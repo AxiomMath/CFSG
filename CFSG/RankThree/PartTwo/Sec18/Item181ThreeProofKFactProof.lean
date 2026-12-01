@@ -340,7 +340,7 @@ theorem forall_eq_one_of_mem_ker {Y : Type*} [Group Y] {L : Subgroup Y} [L.Norma
     rw [h₁, h₂, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
       (Subgroup.mem_center_iff.mp hz₁ z₂)]⟩⟩
   have hle : commutator L ≤ K := by
-    have := Abelianization.commutator_subset_ker (QuotientGroup.mk' K)
+    have := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' K)
     rwa [QuotientGroup.ker_mk'] at this
   intro l hl
   have hlK : (⟨l, hl⟩ : L) ∈ K := hle (hL ▸ Subgroup.mem_top _)
@@ -467,7 +467,7 @@ theorem core_bound {k : Type} [Field k] (hk : Nat.card k = 4) (hO : CFSG.pCore 2
     have hxL : x ∈ L := by
       have e : x = (y : Y) * (t * (y : Y)⁻¹ * t⁻¹) := by rw [hxdef, htinv]; group
       rw [e]
-      exact L.mul_mem y.2 (Subgroup.Normal.conj_mem inferInstance _ (L.inv_mem y.2) t)
+      exact L.mul_mem y.2 ((inferInstance : L.Normal).conj_mem _ (L.inv_mem y.2) t)
     have hαx : α x = MulAut.conj (h * proj 3 k y7 * h⁻¹) := by
       rw [hxdef, map_mul, map_mul, map_mul, map_inv, hαl y, hy, hαtβ, hconj, hconj, ← h7]
       group
@@ -825,12 +825,12 @@ end Setups
 
 theorem le_perfectResidual_of_commutator_eq {Y : Type*} [Group Y] {L : Subgroup Y}
     (h : ⁅L, L⁆ = L) : L ≤ perfectResidual Y := by
-  have key : ∀ n : ℕ, L ≤ derivedSeries Y n := by
+  have key : ∀ n : ℕ, L ≤ Subgroup.derivedSeries Y n := by
     intro n
     induction n with
     | zero => exact le_top
     | succ n ih =>
-      rw [derivedSeries_succ, ← h]
+      rw [Subgroup.derivedSeries_succ, ← h]
       exact Subgroup.commutator_mono ih ih
   rw [CFSG.perfectResidual]
   exact le_iInf key

@@ -13,7 +13,7 @@ open CFSG.RankThree.PartOne.ReflF
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 private theorem hdRo7A3ReduceVAux_move_le_iff {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    [Fact (Nat.Prime 3)] {M : Submodule (ZMod 3) V} (a : V ≃ₗ[ZMod 3] V) :
+    {M : Submodule (ZMod 3) V} (a : V ≃ₗ[ZMod 3] V) :
     ggLinMove a ≤ M ↔ ∀ v, a v - v ∈ M := by
   rw [ggLinMove]
   constructor
@@ -97,7 +97,7 @@ private theorem hdRo7A3ReduceVAux_psi_ik {m : ℕ} {i j k : Fin m}
   norm_num
 
 private theorem hdRo7A3ReduceVAux_transp {m : ℕ} {V : Type} [AddCommGroup V]
-    [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {θ : (Fin m → ZMod 3) →ₗ[ZMod 3] V} {z : V}
+    [Module (ZMod 3) V] {θ : (Fin m → ZMod 3) →ₗ[ZMod 3] V} {z : V}
     {H : Subgroup (V ≃ₗ[ZMod 3] V)} (hfr : A3Frame 3 m θ z) (hpm : 3 ∣ m) (hm : 3 ≤ m)
     (hPH : ∀ a, A3P 3 m θ z a → a ∈ H) {i j : Fin m} (hij : i ≠ j) :
     ∃ (t : V ≃ₗ[ZMod 3] V) (ψ : Module.Dual (ZMod 3) V),
@@ -116,7 +116,7 @@ private theorem hdRo7A3ReduceVAux_transp {m : ℕ} {V : Type} [AddCommGroup V]
     ⟨hne, hpair, htv⟩, htz, hψ, hψz⟩
 
 private theorem hdRo7A3ReduceVAux_aug_le_of_diff_mem {m : ℕ} {V : Type} [AddCommGroup V]
-    [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {θ : (Fin m → ZMod 3) →ₗ[ZMod 3] V} {z : V}
+    [Module (ZMod 3) V] {θ : (Fin m → ZMod 3) →ₗ[ZMod 3] V} {z : V}
     {H : Subgroup (V ≃ₗ[ZMod 3] V)} (hfr : A3Frame 3 m θ z) (hpm : 3 ∣ m) (hm : 3 ≤ m)
     (hPH : ∀ a, A3P 3 m θ z a → a ∈ H)
     {W : Submodule (ZMod 3) V} (hW : ∀ a, A3P 3 m θ z a → ∀ w ∈ W, a w ∈ W)
@@ -177,7 +177,7 @@ private theorem hdRo7A3ReduceVAux_aug_le_of_diff_mem {m : ℕ} {V : Type} [AddCo
   · exact hall k i hk
 
 private theorem hdRo7A3ReduceVAux_aug_le_of_mem {m : ℕ} {V : Type} [AddCommGroup V]
-    [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {θ : (Fin m → ZMod 3) →ₗ[ZMod 3] V} {z : V}
+    [Module (ZMod 3) V] {θ : (Fin m → ZMod 3) →ₗ[ZMod 3] V} {z : V}
     {H : Subgroup (V ≃ₗ[ZMod 3] V)} (hfr : A3Frame 3 m θ z) (hpm : 3 ∣ m) (hm : 3 ≤ m)
     (hM1 : θ (fun _ => 1) = 0) (hPH : ∀ a, A3P 3 m θ z a → a ∈ H)
     {W : Submodule (ZMod 3) V} (hW : ∀ a, A3P 3 m θ z a → ∀ w ∈ W, a w ∈ W)
@@ -266,7 +266,7 @@ private theorem hdRo7A3ReduceVAux_eq_of_le_sup {m : ℕ} {V : Type} [AddCommGrou
     exact hzX hzX'
 
 private theorem hdRo7A3ReduceVAux_move_le_of_gen {V : Type} [AddCommGroup V]
-    [Module (ZMod 3) V] [Fact (Nat.Prime 3)] [Module.Finite (ZMod 3) V]
+    [Module (ZMod 3) V] [Module.Finite (ZMod 3) V]
     {M : Submodule (ZMod 3) V} {H : Subgroup (V ≃ₗ[ZMod 3] V)} {S : Set (V ≃ₗ[ZMod 3] V)}
     (hHS : H = Subgroup.closure S) (hS : ∀ s ∈ S, ggLinMove s ≤ M) :
     ∀ a ∈ H, ggLinMove a ≤ M := by
@@ -277,7 +277,7 @@ private theorem hdRo7A3ReduceVAux_move_le_of_gen {V : Type} [AddCommGroup V]
       mul_mem' := by
         intro x y hx hy v
         have hxy : (x * y) v - v = (x (y v) - y v) + (y v - v) := by
-          rw [LinearEquiv.mul_apply]; abel
+          rw [mul_apply_eq_comp]; abel
         rw [hxy]
         exact Submodule.add_mem _ (hx (y v)) (hy v)
       inv_mem' := by
@@ -316,7 +316,7 @@ private theorem hdRo7A3ReduceVAux_move_le_of_gen {V : Type} [AddCommGroup V]
   exact (hdRo7A3ReduceVAux_move_le_iff a).mpr (hHK ha)
 
 private theorem hdRo7A3ReduceVAux_axis_data {m : ℕ} {V : Type} [AddCommGroup V]
-    [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {θ : (Fin m → ZMod 3) →ₗ[ZMod 3] V} {z : V}
+    [Module (ZMod 3) V] {θ : (Fin m → ZMod 3) →ₗ[ZMod 3] V} {z : V}
     {H A : Subgroup (V ≃ₗ[ZMod 3] V)} (hfr : A3Frame 3 m θ z) (hpm : 3 ∣ m) (hm : 3 ≤ m)
     (hHA : H ≤ A) (hPH : ∀ a, A3P 3 m θ z a → a ∈ H)
     (hNoT : ∀ a ∈ A, ¬ C2Transv (p := 3) a) (hM1 : θ (fun _ => 1) = 0)
@@ -399,7 +399,7 @@ private theorem hdRo7A3ReduceVAux_phi_kills {m : ℕ} {V : Type} [AddCommGroup V
   exact Submodule.smul_mem _ _ hsw
 
 private theorem hdRo7A3ReduceVAux_not_preserves_M {m : ℕ} {V : Type} [AddCommGroup V]
-    [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {θ : (Fin m → ZMod 3) →ₗ[ZMod 3] V} {z : V}
+    [Module (ZMod 3) V] {θ : (Fin m → ZMod 3) →ₗ[ZMod 3] V} {z : V}
     {H A : Subgroup (V ≃ₗ[ZMod 3] V)} (hD : A3LinData 3 m V θ z H A)
     (hM1 : θ (fun _ => 1) = 0)
     (hspan : ∃ r ∈ H, GGLinRefl r ∧ ¬ ggLinMove r ≤ (a3Aug 3 m).map θ) :
@@ -552,7 +552,7 @@ private theorem hdRo7A3ReduceVAux_perm_preserves {m : ℕ} {V : Type} [AddCommGr
   exact hdRo7A3ReduceVAux_mem_map (a3Aug_perm hu σ.symm)
 
 private theorem hdRo7A3ReduceVAux_axis_of_neg {m : ℕ} {V : Type} [AddCommGroup V]
-    [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {θ : (Fin m → ZMod 3) →ₗ[ZMod 3] V} {z : V}
+    [Module (ZMod 3) V] {θ : (Fin m → ZMod 3) →ₗ[ZMod 3] V} {z : V}
     {H A : Subgroup (V ≃ₗ[ZMod 3] V)} (hfr : A3Frame 3 m θ z) (hpm : 3 ∣ m) (hm : 3 ≤ m)
     (hHA : H ≤ A) (hPH : ∀ a, A3P 3 m θ z a → a ∈ H)
     (hNoT : ∀ a ∈ A, ¬ C2Transv (p := 3) a) (hz0 : z ≠ 0)
@@ -618,7 +618,7 @@ private theorem hdRo7A3ReduceVAux_two_smul_ne_zero {V : Type} [AddCommGroup V]
   · exact hv h'
 
 private theorem hdRo7A3ReduceVAux_transp_ne_one {m : ℕ} {V : Type} [AddCommGroup V]
-    [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {θ : (Fin m → ZMod 3) →ₗ[ZMod 3] V}
+    [Module (ZMod 3) V] {θ : (Fin m → ZMod 3) →ₗ[ZMod 3] V}
     {i j : Fin m} {t : V ≃ₗ[ZMod 3] V} {ψ : Module.Dual (ZMod 3) V}
     (hrd : ReflData t (θ (Pi.single i 1 - Pi.single j 1)) ψ)
     (hxne : θ (Pi.single i 1 - Pi.single j 1) ≠ 0) : t ≠ 1 := by
@@ -655,7 +655,7 @@ private theorem hdRo7A3ReduceVAux_closure_singleton {G : Type} [Group G] {a : G}
     · right; exact hinv
 
 private theorem hdRo7A3ReduceVAux_not_preserves_z {m : ℕ} {V : Type} [AddCommGroup V]
-    [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {θ : (Fin m → ZMod 3) →ₗ[ZMod 3] V} {z : V}
+    [Module (ZMod 3) V] {θ : (Fin m → ZMod 3) →ₗ[ZMod 3] V} {z : V}
     {H A : Subgroup (V ≃ₗ[ZMod 3] V)} (hD : A3LinData 3 m V θ z H A)
     (hN : A3NormalizerLeaf) (hRF : A3ReflFixLeaf)
     (hmove : ∃ a ∈ H, a z ≠ z) :
@@ -675,7 +675,7 @@ private theorem hdRo7A3ReduceVAux_not_preserves_z {m : ℕ} {V : Type} [AddCommG
       hzinv s hsH _ (Submodule.subset_span (Set.mem_singleton z))
     obtain ⟨c, hc⟩ := (Submodule.mem_span_singleton).mp hmem
     have hs2 : s (s z) = z := by
-      rw [← LinearEquiv.mul_apply, hrd.mul_self]; rfl
+      rw [← mul_apply_eq_comp, hrd.mul_self]; rfl
     have hcc : c * c = 1 := by
       have h3 : s (s z) = (c * c) • z := by
         rw [show s z = c • z from hc.symm, map_smul, show s z = c • z from hc.symm,
@@ -837,7 +837,7 @@ private theorem hdRo7A3ReduceVAux_root_indep {m : ℕ} {V : Type} [AddCommGroup 
   exact hai
 
 private theorem hdRo7A3ReduceVAux_root_eigen {m : ℕ} {V : Type} [AddCommGroup V]
-    [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {θ : (Fin m → ZMod 3) →ₗ[ZMod 3] V} {z : V}
+    [Module (ZMod 3) V] {θ : (Fin m → ZMod 3) →ₗ[ZMod 3] V} {z : V}
     {H : Subgroup (V ≃ₗ[ZMod 3] V)} (hfr : A3Frame 3 m θ z) (hpm : 3 ∣ m) (hm : 3 ≤ m)
     (hPH : ∀ a, A3P 3 m θ z a → a ∈ H) {T : V →ₗ[ZMod 3] V}
     (hT : ∀ a ∈ H, T ∘ₗ (a : V →ₗ[ZMod 3] V) = (a : V →ₗ[ZMod 3] V) ∘ₗ T)
@@ -876,7 +876,7 @@ private theorem hdRo7A3ReduceVAux_root_eigen {m : ℕ} {V : Type} [AddCommGroup 
           θ (Pi.single i 1 - Pi.single j 1) := by rw [smul_smul]
 
 private theorem hdRo7A3ReduceVAux_commutant {m : ℕ} {V : Type} [AddCommGroup V]
-    [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {θ : (Fin m → ZMod 3) →ₗ[ZMod 3] V} {z : V}
+    [Module (ZMod 3) V] {θ : (Fin m → ZMod 3) →ₗ[ZMod 3] V} {z : V}
     {H A : Subgroup (V ≃ₗ[ZMod 3] V)} (hD : A3LinData 3 m V θ z H A)
     (hM1 : θ (fun _ => 1) = 0)
     (hirr : ∀ W : Submodule (ZMod 3) V, (∀ a ∈ H, ∀ w ∈ W, a w ∈ W) → W = ⊥ ∨ W = ⊤)
@@ -1049,7 +1049,7 @@ private theorem hdRo7A3ReduceVAux_two_mul_le_pow {m : ℕ} (hm : 4 ≤ m) : 2 * 
       omega
 
 private theorem hdRo7A3ReduceVAux_irred {m : ℕ} {V : Type} [AddCommGroup V]
-    [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {θ : (Fin m → ZMod 3) →ₗ[ZMod 3] V} {z : V}
+    [Module (ZMod 3) V] {θ : (Fin m → ZMod 3) →ₗ[ZMod 3] V} {z : V}
     {H A : Subgroup (V ≃ₗ[ZMod 3] V)} (hD : A3LinData 3 m V θ z H A)
     (hN : A3NormalizerLeaf) (hRF : A3ReflFixLeaf) (hM1 : θ (fun _ => 1) = 0)
     (hspan : ∃ r ∈ H, GGLinRefl r ∧ ¬ ggLinMove r ≤ (a3Aug 3 m).map θ)
@@ -1090,7 +1090,7 @@ private theorem hdRo7A3ReduceVAux_irred {m : ℕ} {V : Type} [AddCommGroup V]
         exact hW a ha w hw
 
 private theorem hdRo7A3ReduceVAux_card_le {m : ℕ} {V : Type} [AddCommGroup V]
-    [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {θ : (Fin m → ZMod 3) →ₗ[ZMod 3] V} {z : V}
+    [Module (ZMod 3) V] {θ : (Fin m → ZMod 3) →ₗ[ZMod 3] V} {z : V}
     {H A : Subgroup (V ≃ₗ[ZMod 3] V)} (hD : A3LinData 3 m V θ z H A)
     (hSC : A3StabCardLeaf) (hN : A3NormalizerLeaf) :
     Nat.card H ≤ 6 ^ (m - 1) * (m - 1).factorial := by
@@ -1141,7 +1141,7 @@ private theorem hdRo7A3ReduceVAux_card_le {m : ℕ} {V : Type} [AddCommGroup V]
     _ = 6 ^ (m - 1) * (m - 1).factorial := by norm_num
 
 private theorem hdRo7A3ReduceVAux_closure_refl {m : ℕ} {V : Type} [AddCommGroup V]
-    [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {θ : (Fin m → ZMod 3) →ₗ[ZMod 3] V} {z : V}
+    [Module (ZMod 3) V] {θ : (Fin m → ZMod 3) →ₗ[ZMod 3] V} {z : V}
     {H A : Subgroup (V ≃ₗ[ZMod 3] V)} (hD : A3LinData 3 m V θ z H A) :
     H = Subgroup.closure {r : V ≃ₗ[ZMod 3] V | r ∈ H ∧ GGLinRefl r} := by
   obtain ⟨S, hS, hHS, hconn⟩ := hD.hgen

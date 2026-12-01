@@ -34,7 +34,7 @@ theorem _root_.CFSG.Sporadic.FischerOddCore.HardFacts.conj {r r' c : R} (h : Har
           _ = c⁻¹ * r' * c * (c⁻¹ * ↑x * c) := by group⟩
       map_one' := Subtype.ext (by simp)
       map_mul' := fun x y => Subtype.ext (by simp only [Subgroup.coe_mul]; group) }
-  refine ⟨m, f W, map_derivedSeries_le_derivedSeries f 4 ⟨W, hW, rfl⟩, ?_⟩
+  refine ⟨m, f W, Subgroup.map_derivedSeries_le_derivedSeries f 4 ⟨W, hW, rfl⟩, ?_⟩
   rw [card_fixed_pts2] at hcnt ⊢
   rw [← hcnt]
   refine Nat.card_congr (Equiv.subtypeEquiv (MulAction.toPerm c) fun k => ?_)

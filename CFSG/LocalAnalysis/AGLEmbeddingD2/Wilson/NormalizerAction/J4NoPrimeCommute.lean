@@ -53,7 +53,7 @@ theorem not_commute_qz_of_prime
     rw [h1]
     have h2 : LinearMap.ker (Matrix.vecMulLinear (φ qz) - 1) = rowFix (φ qz) := by
       ext w
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero,
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero,
         Matrix.vecMulLinear_apply, mem_rowFix]
     rw [h2]
     exact finrank_rowFix_qz

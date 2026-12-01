@@ -74,13 +74,13 @@ theorem le_map_of_model {f : G} {A Q X R : Subgroup G} {X₀ R₀ J : Subgroup P
     constructor
     · rintro ⟨hgC, hgN⟩
       refine ⟨f₂.symm ⟨g, hgN⟩, ?_, hFsurj g hgN⟩
-      have hc : g * f = f * g := mem_centralizer_singleton_iff.1 hgC
+      have hc : g * f = f * g := (mem_centralizer_singleton_iff.1 hgC).eq
       rw [← hFsurj g hgN, ← hFz, ← map_mul, ← map_mul] at hc
       exact (hM1 _ (f₂.symm ⟨g, hgN⟩).2).1 (congrArg Subtype.val (hFinj hc))
     · rintro ⟨m, hm, rfl⟩
       refine ⟨mem_centralizer_singleton_iff.2 ?_, hFN m⟩
       have e : m * z = z * m := Subtype.ext ((hM1 _ m.2).2 hm)
-      rw [← hFz, ← map_mul, e, map_mul]
+      rw [commute_iff_eq, ← hFz, ← map_mul, ← map_mul, e]
   have hH1eq : H₁ = (ruM12.subgroupOf ruM2).map F := by
     ext g
     rw [hH1]

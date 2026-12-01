@@ -103,7 +103,7 @@ theorem eq_one_or_transvection (D : Std H C ht ht1 hVQ)
   · left
     intro v hv
     have := congrArg (fun f : Vt S g t ≃ₗ[ZMod 2] Vt S g t => ((f ⟨v, hv⟩ : Vt S g t) : S.Qt)) h1
-    simpa only [hφ, coe_resCV_apply, LinearEquiv.coe_one, id_eq] using this
+    simpa only [hφ, coe_resCV_apply, FunLike.coe_one_eq_id, id_eq] using this
   · right
     have hO := resCV_mem_orthogonalGroup H ht D.hsing hfus ⟨τ, hτC⟩
     have hsq : φ * φ = 1 := by

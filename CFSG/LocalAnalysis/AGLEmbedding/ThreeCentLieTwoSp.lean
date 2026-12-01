@@ -209,7 +209,8 @@ theorem threeAutFixedTwoThree_of_model_psp_two {X : Type} [Group X] {n : ℕ}
     have ha1 : a ≠ 1 := by
       rintro rfl
       have h1 := hfree ⊤ (fun z _ => by
-        rw [Subgroup.mem_centralizer_singleton_iff, mul_one, one_mul])
+        rw [Subgroup.mem_centralizer_singleton_iff]
+        exact Commute.one_right z)
         Group.IsPerfect.commutator_eq_top
       exact (top_ne_bot (α := Subgroup (StatedProj (StatedSp n K)))) h1
     exact eq_one_of_mem_centralizer_psp_two hK2 (by omega) ha3 ha1 hfree hy hp hp5 hyp

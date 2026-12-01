@@ -149,19 +149,19 @@ theorem uc22s2112r34_exists_spin_swap_toFrame {K V : Type} [Field K] [AddCommGro
   have hge1 : g (F₀.vec i s) = F₀.vec i s := by
     dsimp only [g, x]
     rw [CFSG.ComponentClassification.GSThmB.Cent516.spinAction_pairElt hab,
-      LinearEquiv.mul_apply, hb_e1, ha_e1]
+      mul_apply_eq_comp, hb_e1, ha_e1]
   have hgf1 : g (F₀.vec i (!s)) = F₀.vec i (!s) := by
     dsimp only [g, x]
     rw [CFSG.ComponentClassification.GSThmB.Cent516.spinAction_pairElt hab,
-      LinearEquiv.mul_apply, hb_f1, ha_f1]
+      mul_apply_eq_comp, hb_f1, ha_f1]
   have hge2 : g (F₀.vec j t) = F₀.vec j (!t) := by
     dsimp only [g, x]
     rw [CFSG.ComponentClassification.GSThmB.Cent516.spinAction_pairElt hab,
-      LinearEquiv.mul_apply, hb_e2, ha_e2]
+      mul_apply_eq_comp, hb_e2, ha_e2]
   have hgf2 : g (F₀.vec j (!t)) = F₀.vec j t := by
     dsimp only [g, x]
     rw [CFSG.ComponentClassification.GSThmB.Cent516.spinAction_pairElt hab,
-      LinearEquiv.mul_apply, hb_f2, ha_f2]
+      mul_apply_eq_comp, hb_f2, ha_f2]
   have hA : (F₀.toFrame hij s t).map hg = (F₀.toFrame hij s t).swap :=
     CFSG.ClassicalInvolution.ModelFacts.Frame.ext_vec hge1 hgf1 hge2 hgf2
   have hA' : (F₀.toFrame hij s t).swap.map hg = F₀.toFrame hij s t :=

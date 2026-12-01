@@ -212,8 +212,8 @@ theorem eleven_ten_hyp102 {M V Q U L X : Subgroup G}
   have hrk : rk (commSub ⊤ (autI hV X)) = n := by
     have h1 := rk_add_rkIdx (fixV (autI hV X))
     have h2 : rk (fixV (autI hV X)) + rk (commSub ⊤ (autI hV X)) = rk (IntMod V hV) := by
-      unfold rk
-      rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', hprod]
+      simp only [rk, Nat.padicValNat_def]
+      rw [← Nat.multiplicity_mul (p := 2) Nat.card_pos.ne' Nat.card_pos.ne', hprod]
     omega
   have hcardc : Nat.card (commSub ⊤ (autI hV X)) = 2 ^ n := by
     rw [card_eq_two_pow hW, hrk]

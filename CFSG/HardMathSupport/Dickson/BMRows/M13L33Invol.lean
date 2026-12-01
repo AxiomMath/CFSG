@@ -207,9 +207,10 @@ theorem exists_involution_cent_ge {K : Type} [Group K]
   have hcomm : ∀ i : Fin centPerms.length,
       ε.symm ⟨centPerms.get i, hmem i⟩ ∈ Subgroup.centralizer ({ε.symm ua} : Set K) := by
     intro i
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-    congr 1
-    exact Subtype.ext (centPerms_comm _ (List.get_mem centPerms i))
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    have h : Commute (⟨centPerms.get i, hmem i⟩ : ↥QP13.originalSubgroup) ua :=
+      Subtype.ext (centPerms_comm _ (List.get_mem centPerms i))
+    exact h.map ε.symm
   refine ⟨ε.symm ua, ?_, ?_, ?_⟩
   · rw [← map_mul]
     have : ua * ua = 1 := Subtype.ext pa_sq

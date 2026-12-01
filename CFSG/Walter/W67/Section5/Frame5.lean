@@ -231,7 +231,7 @@ theorem fieldAut_mem_torus (σ : F ≃+* F) {y : PSL(2, F)} (hy : y ∈ torus F)
   congr 1
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    simp [Matrix.SpecialLinearGroup.map_apply_coe]
 
 end PSL2
 
@@ -301,7 +301,9 @@ theorem Frame5.nonempty
     rw [eq_bot_iff]
     intro z hz
     obtain ⟨⟨u, hu, rfl⟩, hzc⟩ := Subgroup.mem_inf.mp hz
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul] at hzc
+    rw [Subgroup.mem_centralizer_singleton_iff] at hzc
+    change ι u * ι t = ι t * ι u at hzc
+    rw [← map_mul, ← map_mul] at hzc
     have hut : u ∈ unip F ⊓ Subgroup.centralizer ({t} : Set PSL(2, F)) :=
       ⟨hu, Subgroup.mem_centralizer_singleton_iff.mpr (hι hzc)⟩
     rw [h0, Subgroup.mem_bot] at hut

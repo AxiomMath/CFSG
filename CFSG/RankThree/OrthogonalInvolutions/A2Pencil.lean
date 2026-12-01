@@ -24,11 +24,11 @@ private theorem sub_one_mul_sub_one_apply_mem_inf {α β : V ≃ₗ[K] V} (hc : 
   constructor
   · have h : (((β : V →ₗ[K] V) - 1) * ((α : V →ₗ[K] V) - 1)) v =
         ((α : V →ₗ[K] V) - 1) (((β : V →ₗ[K] V) - 1) v) := by
-      rw [← Module.End.mul_apply]
+      rw [← mul_apply_eq_comp]
       exact congrArg (fun T : V →ₗ[K] V => T v) hcomm.symm
     rw [h]
     exact sub_mem_commSpace α _
-  · rw [Module.End.mul_apply]
+  · rw [mul_apply_eq_comp]
     exact sub_mem_commSpace β _
 
 private theorem polar_sub_one_apply_sub_one_apply_eq_zero [CharP K 2] {Q : QuadraticForm K V}
@@ -50,7 +50,7 @@ private theorem polar_sub_one_apply_sub_one_apply_eq_zero [CharP K 2] {Q : Quadr
   rw [map_add_eq, TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup hα.mem,
     hβ.vanish _ hψv, hα.vanish _ hφv, zero_add, zero_add,
     polar_apply_eq_polar_apply hα.mem hα.mul_self, hfix, polar_comm Q] at h0
-  simpa only [LinearMap.sub_apply, End.one_apply] using h0
+  simpa only [LinearMap.sub_apply, one_apply_eq_self] using h0
 
 private theorem polar_sub_one_mul_sub_one_apply {Q : QuadraticForm K V}
     {α β : V ≃ₗ[K] V} (hα : IsOrthA2 Q α) (hβ : IsOrthA2 Q β) (hc : Commute α β)
@@ -256,9 +256,9 @@ private theorem polar_eq_zero_of_mem_commSpace_of_mem_commSpace_of_mul_eq_zero
     {u w : V} (hu : u ∈ commSpace α) (hw : w ∈ commSpace β) : polar Q u w = 0 := by
   obtain ⟨x, hx⟩ := mem_commSpace.mp hu
   have hx' : ((α : V →ₗ[K] V) - 1) x = u := by
-    simpa only [LinearMap.sub_apply, End.one_apply, LinearEquiv.coe_coe] using hx
+    simpa only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe] using hx
   have h : ((β : V →ₗ[K] V) - 1) (((α : V →ₗ[K] V) - 1) x) = 0 := by
-    rw [← Module.End.mul_apply]
+    rw [← mul_apply_eq_comp]
     exact LinearMap.congr_fun hT x
   have hfix : ((α : V →ₗ[K] V) - 1) x ∈ fixSpace β := by
     rw [fixSpace, LinearMap.mem_ker]

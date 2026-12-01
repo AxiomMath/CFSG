@@ -93,9 +93,9 @@ theorem no_subgroup_fourteen (hV : finrank (ZMod 2) V = 3) (Y : Subgroup (V ≃�
     have := Subgroup.card_mul_index (Subgroup.zpowers x₀)
     rw [Nat.card_zpowers, hx₀, hY] at this
     omega
-  have : (Subgroup.zpowers x₀).Normal := Subgroup.normal_of_index_eq_two hidx
+  have hN : (Subgroup.zpowers x₀).Normal := Subgroup.normal_of_index_eq_two hidx
   have hconj : t₀ * x₀ * t₀⁻¹ ∈ Subgroup.zpowers x₀ :=
-    Subgroup.Normal.conj_mem inferInstance x₀ (Subgroup.mem_zpowers x₀) t₀
+    hN.conj_mem x₀ (Subgroup.mem_zpowers x₀) t₀
   obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.1 hconj
   have hj' : x ^ j = t * x * t⁻¹ := by
     have := congrArg (fun g : Y => (g : V ≃ₗ[ZMod 2] V)) hj

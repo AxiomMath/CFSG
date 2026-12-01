@@ -306,7 +306,7 @@ theorem pCoreOf_img_eq_bot {T Z : Subgroup G} (hT : IsSylowIn 2 T J)
     have hreg : x (a (M.ι z)) = a (M.ι z) := by
       have h3 : a * M.ρ u = x * a := by rw [hu]; group
       have h4 := congrArg (fun f : LGL 2 M.W => f (M.ι z)) h3
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hzfix] at h4
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hzfix] at h4
       exact h4.symm
     rw [← M.ρ_ι ⟨y, hyJ⟩ z hzE]
     exact hreg

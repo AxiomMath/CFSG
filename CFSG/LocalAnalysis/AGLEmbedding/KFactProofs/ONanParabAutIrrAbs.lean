@@ -29,8 +29,8 @@ theorem noIrrAction [Finite G] {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
   obtain ⟨a, ha, b, hb, hgen2⟩ := R1
   have hyI : y ∈ Subgroup.normalizer (I : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
-    exact fun x => ⟨fun hx => Subgroup.Normal.conj_mem inferInstance x hx y,
-      fun hx => by simpa [mul_assoc] using Subgroup.Normal.conj_mem inferInstance _ hx y⁻¹⟩
+    exact fun x => ⟨fun hx => Subgroup.Normal.conj_mem x hx y,
+      fun hx => by simpa [mul_assoc] using Subgroup.Normal.conj_mem _ hx y⁻¹⟩
   have hUI : U ≤ I := le_of_two_generated hU hZ hirr hrank hyU hyI ha hb hgen2
   have hUJ' : U ≤ J := fun u hu => hself u (hUI hu) (hUJ hu)
   have hpow : ∀ u ∈ U, ∃ k : ℕ, y * u * y⁻¹ * (u ^ k) ⁻¹ ∈ twoCore J := by

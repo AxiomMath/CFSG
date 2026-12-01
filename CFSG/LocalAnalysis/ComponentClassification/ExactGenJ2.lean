@@ -53,7 +53,7 @@ theorem exactCore_J2 (S : Type) [Group S] [Finite S]
     ExactFin.factorization_two_le_one Nat.card_pos hout
   have hk : 1 + ((ExactFin.j2FC ()).ctx.chP.order 315).factorization 2 ≤
       ((ExactFin.j2FC ()).ctx.chN.order 315).factorization 2 := by
-    rw [hordP, hordN, Nat.factorization_def _ Nat.prime_two, Nat.factorization_def _ Nat.prime_two]
+    rw [hordP, hordN]
     decide +kernel
   exact ExactFin.coreStmt_of_model 315 (ExactFin.j2FC ()) hok e'
     (ExactFin.commutator_eq_top_of_simple_card hnp) hout2 hk

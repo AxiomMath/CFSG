@@ -25,16 +25,14 @@ private theorem map_centralizer_singleton {G H : Type*} [Group G] [Group H]
     have hy' : y ∈ Subgroup.centralizer ({x} : Set G) := hy
     rw [Subgroup.mem_centralizer_singleton_iff] at hy'
     rw [Subgroup.mem_centralizer_singleton_iff]
-    rw [← map_mul, ← map_mul, hy']
+    exact hy'.map β
   · rintro ⟨⟨y, rfl⟩, hz⟩
     refine ⟨y, ?_, rfl⟩
     have hz' : β y ∈ Subgroup.centralizer ({β x} : Set H) := hz
     rw [Subgroup.mem_centralizer_singleton_iff] at hz'
     change y ∈ Subgroup.centralizer ({x} : Set G)
     rw [Subgroup.mem_centralizer_singleton_iff]
-    apply hβ
-    rw [map_mul, map_mul]
-    exact hz'
+    exact hz'.of_map hβ
 
 private noncomputable def corootTupleHom {L : Type} [Field L]
     (α : Fin Tag.E6.rank → ℤ) :
@@ -268,7 +266,6 @@ theorem exists_fullOrder_of_component
         g₀ * frameDiag (τ := TwistTag.E6.tag) ζ hζ' (Multiplicative.toAdd t) * g₀⁻¹ := by
       rw [hβapply (ι₀ t)]
       exact hbase' (Multiplicative.toAdd t)
-    rw [map_mul, map_mul, hyβ, hzβ]
     have hcT : c ∈ torusGroup TwistTag.E6.tag L := by
       change CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootDiagUnit Tag.E6
         (CFSG.SeitzReduction.E6Pilot.corootTuple α s₀) ∈ torusGroup Tag.E6 L
@@ -278,6 +275,7 @@ theorem exists_fullOrder_of_component
       CFSG.LieType.Chevalley.rootDiagUnit_mem_torusGroup
         (TableBExc.E6Three.zetaVec ζ hζ' (frameCoord TwistTag.E6.tag p (Multiplicative.toAdd t)))
     have hcomm := CFSG.RankThree.PartOne.KE.torusGroup_comm hcT hfT
+    rw [map_mul, map_mul, hyβ, hzβ]
     calc g₀ * c * g₀⁻¹ *
           (g₀ * frameDiag (τ := TwistTag.E6.tag) ζ hζ' (Multiplicative.toAdd t) * g₀⁻¹)
         = g₀ * (c * frameDiag (τ := TwistTag.E6.tag) ζ hζ' (Multiplicative.toAdd t)) * g₀⁻¹ :=

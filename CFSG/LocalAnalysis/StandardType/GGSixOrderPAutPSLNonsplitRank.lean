@@ -19,7 +19,7 @@ theorem coe_aeval_restrict_apply {e : Module.End K V} {p : Submodule K V}
   | add P Q hP hQ => rw [map_add, map_add, LinearMap.add_apply, LinearMap.add_apply,
       Submodule.coe_add, hP, hQ]
   | monomial n c =>
-    rw [aeval_monomial, aeval_monomial, Module.End.mul_apply, Module.End.mul_apply,
+    rw [aeval_monomial, aeval_monomial, mul_apply_eq_comp, mul_apply_eq_comp,
       Module.algebraMap_end_apply, Module.algebraMap_end_apply, Submodule.coe_smul,
       Module.End.pow_restrict, LinearMap.coe_restrict_apply]
 
@@ -27,7 +27,7 @@ theorem mapsTo_ker_aeval {e x : Module.End K V} (h : Commute e x) (P : K[X]) :
     ∀ v ∈ LinearMap.ker (aeval e P), x v ∈ LinearMap.ker (aeval e P) := by
   intro v hv
   rw [LinearMap.mem_ker] at hv ⊢
-  rw [← Module.End.mul_apply, (commute_aeval h P).eq, Module.End.mul_apply, hv, map_zero]
+  rw [← mul_apply_eq_comp, (commute_aeval h P).eq, mul_apply_eq_comp, hv, map_zero]
 
 theorem eq_of_restrict_eq {p q : Submodule K V} (hpq : IsCompl p q) {x y : Module.End K V}
     (hp : ∀ v ∈ p, x v = y v) (hq : ∀ v ∈ q, x v = y v) : x = y := by
@@ -43,8 +43,8 @@ theorem restrict_commute' {p : Submodule K V} {x y : Module.End K V} (h : Commut
 theorem restrict_pow_eq_one {p : Submodule K V} {x : Module.End K V} {ℓ : ℕ} (h : x ^ ℓ = 1)
     (hx : ∀ v ∈ p, x v ∈ p) : x.restrict hx ^ ℓ = 1 := by
   refine LinearMap.ext fun w => Subtype.ext ?_
-  rw [Module.End.pow_restrict, LinearMap.coe_restrict_apply, h, Module.End.one_apply,
-    Module.End.one_apply]
+  rw [Module.End.pow_restrict, LinearMap.coe_restrict_apply, h, one_apply_eq_self,
+    one_apply_eq_self]
 
 variable [Finite K] [FiniteDimensional K V]
 
@@ -153,7 +153,7 @@ theorem exists_card_ge_pow_ordQ {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓK : (ℓ : K
       rw [this]
       exact hT₁e t ht
     · have : A₁ = 1 := LinearMap.ext fun w => Subtype.ext (by
-        rw [LinearMap.coe_restrict_apply, hAe, Module.End.one_apply, Module.End.one_apply])
+        rw [LinearMap.coe_restrict_apply, hAe, one_apply_eq_self, one_apply_eq_self])
       rw [this]
       exact Commute.one_right t
   have hfr := Submodule.finrank_add_eq_of_isCompl hcompl

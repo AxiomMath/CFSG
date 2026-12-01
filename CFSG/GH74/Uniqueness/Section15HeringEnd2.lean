@@ -68,7 +68,7 @@ theorem thompson_omega {S : Subgroup G} (huniq : AtMostOneCentralInvolution S)
     v = 1 ∨ v = z ∨ v = u ∨ v = u * z := by
   set Q := S ⊓ centralizer ({u} : Set G) with hQ
   have hmemQ : ∀ q, q ∈ Q ↔ q ∈ S ∧ q * u = u * q := fun q => by
-    rw [hQ, mem_inf, mem_centralizer_singleton_iff]
+    rw [hQ, mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
   have hzz : z * z = 1 := by rw [← pow_two, ← hz2, pow_orderOf_eq_one]
   have huu : u * u = 1 := by rw [← pow_two, hu2]
   have hvv : v * v = 1 := by rw [← pow_two, hv2]

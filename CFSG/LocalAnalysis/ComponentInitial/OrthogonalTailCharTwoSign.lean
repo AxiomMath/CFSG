@@ -23,7 +23,7 @@ theorem sign_eq_neg_one_of_involution {α : Type*} [Fintype α] [DecidableEq α]
 
 theorem hom_eq_one_of_isPerfect {G : Type*} [Group G] [Group.IsPerfect G] (f : G →* ℤˣ)
     (g : G) : f g = 1 :=
-  MonoidHom.mem_ker.1 (Abelianization.commutator_subset_ker f Group.IsPerfect.mem_commutator)
+  MonoidHom.mem_ker.1 (Group.Abelianization.commutator_le_ker f Group.IsPerfect.mem_commutator)
 
 section Perm
 

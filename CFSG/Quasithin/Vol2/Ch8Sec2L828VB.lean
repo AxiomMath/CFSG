@@ -99,14 +99,14 @@ private theorem sylow822VB_core {G : Type} [Group G] [Finite G]
   rcases hcase with ⟨hk1, m, hm, hm1, ⟨e⟩⟩ | hpsl | hsz
   · have hcard : Nat.card (CFSG.Quasithin.E2.star M J (T ⊓ J)) = 2 :=
       sylow822VB_card_two_of_dihedral hm hm1 e hTsyl
-    rw [sylow822VB_card_sylowCenter_of_card_two hcard, hk1]
-    exact padicValNat_self
+    rw [sylow822VB_card_sylowCenter_of_card_two hcard, hk1, Nat.padicValNat_def]
+    exact Nat.Prime.multiplicity_self
   · have hcen := CFSG.Quasithin.R3c9.card_sylowCenter_of_isPSL hpsl P
     rw [hPcoe] at hcen
-    rw [hcen, padicValNat.prime_pow]
+    rw [hcen, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   · obtain ⟨-, -, -, -, hcen, -, -⟩ := CFSG.Quasithin.SBc2.exists_data hsz P
     rw [hPcoe] at hcen
-    rw [hcen, padicValNat.prime_pow]
+    rw [hcen, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem sylow822VB_828_holds :
     Sylow822VB_828 := by

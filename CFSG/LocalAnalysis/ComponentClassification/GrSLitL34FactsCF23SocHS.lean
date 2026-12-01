@@ -68,7 +68,7 @@ theorem not_statedClassicalModel_commutator_outerC :
   have hx : orderOf (b ^ 3) = 2 :=
     orderOf_eq_prime (by rw [← pow_mul]; exact hb6) hb3
   have hy : b ^ 2 ∈ centralizer ({b ^ 3} : Set ↥(commutator ↥outerC)) :=
-    mem_centralizer_singleton_iff.mpr (by rw [← pow_add, ← pow_add])
+    mem_centralizer_singleton_iff.mpr (by rw [commute_iff_eq, ← pow_add, ← pow_add])
   have hy3 : orderOf (⟨b ^ 2, hy⟩ : centralizer ({b ^ 3} : Set ↥(commutator ↥outerC))) = 3 := by
     rw [← Subgroup.orderOf_coe]
     exact orderOf_eq_prime (by rw [← pow_mul]; exact hb6) hb2

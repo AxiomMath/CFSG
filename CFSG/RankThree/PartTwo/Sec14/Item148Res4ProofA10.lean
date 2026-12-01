@@ -80,7 +80,7 @@ theorem centralizer_le_zpowers_sup_of_a10 {X : Type*} [Group X] [Finite X]
     rintro _ ⟨c, hc, rfl⟩
     have hc' : c ∈ Subgroup.centralizer ({x} : Set X) := hc
     rw [Subgroup.mem_centralizer_singleton_iff] at hc' ⊢
-    rw [hσ, ← map_mul, ← map_mul, hc']
+    exact hc'.map ι
   have hCalt : C.map ι ≤ alternatingGroup (Fin 10) := by
     rintro _ ⟨c, -, rfl⟩
     exact (φ c).2

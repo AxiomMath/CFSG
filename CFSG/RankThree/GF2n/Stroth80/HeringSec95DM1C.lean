@@ -75,7 +75,7 @@ theorem exists_pre_of_mem_img_comm {S' : Subgroup G} (hS'Q : S' ≤ Q) {a : G} (
       have hπy : M₀.π y ∈ M₀.img S' := M₀.pi_mem_img hy hyQ
       rcases hTk k with h1 | h1
       · rw [h1]
-        simp only [LinearEquiv.coe_one, id_eq, map_neg]
+        simp only [FunLike.coe_one_eq_id, id_eq, map_neg]
         have : M₀.π y + -M₀.π y = 0 := add_neg_cancel _
         rw [this]
         exact R.zero_mem

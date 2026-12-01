@@ -89,7 +89,7 @@ theorem linear_pElement_fixed_projective_iff_fixed_vector {field : Type u} {spac
       induction power with
       | zero => simp
       | succ power ih =>
-        rw [pow_succ', LinearEquiv.mul_apply, ih, map_smul, heigenvector, smul_smul, ← pow_succ]
+        rw [pow_succ', mul_apply_eq_comp, ih, map_smul, heigenvector, smul_smul, ← pow_succ]
     have heq := hiterate (prime ^ exponent)
     rw [hpower] at heq
     change member = scalar ^ (prime ^ exponent) • member at heq

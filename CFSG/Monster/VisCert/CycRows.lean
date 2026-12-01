@@ -132,7 +132,7 @@ theorem modTwoEnd_cycWordElt : ∀ (w : List ℕ), (∀ g ∈ w, g < 14) → ∀
     have hg : g < 14 := hw g List.mem_cons_self
     have e : cycWordElt (g :: w) = cycGen ⟨g, hg⟩ * cycWordElt w := by
       simp [cycWordElt, cycGenN, hg]
-    rw [e, modTwoEnd_mul, Module.End.mul_apply, modTwoEnd_cycGen_dec, actWord,
+    rw [e, modTwoEnd_mul, mul_apply_eq_comp, modTwoEnd_cycGen_dec, actWord,
       modTwoEnd_cycWordElt w (fun g' hg' => hw g' (List.mem_cons_of_mem _ hg'))]
 
 end CFSG.Monster.VisCert

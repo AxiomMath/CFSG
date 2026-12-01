@@ -111,7 +111,7 @@ theorem stroth_11_4_of_line [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {n : �
     rw [hct, e2, htbF] at e1
     refine ⟨liftF φ c v, ?_⟩
     have e3 := congrArg (fun f : M₀.E ≃ₗ[GaloisField 2 q] M₀.E => f v) e1
-    simp only [LinearEquiv.mul_apply] at e3
+    simp only [mul_apply_eq_comp] at e3
     simp [LinearMap.sub_apply, e3]
   have hstabX : ∀ y : ↥X₁, ∀ w ∈ W, ρ y w ∈ W := fun y w hw =>
     hstab (y : Mbar M Q) (Subgroup.mem_inf.mp y.2).2

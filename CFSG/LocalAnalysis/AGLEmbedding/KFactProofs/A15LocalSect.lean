@@ -88,6 +88,7 @@ theorem card_ne_thirty (H : Subgroup (alternatingGroup (Fin 5))) : Nat.card H �
     rw [h, card_alternatingGroup_fin_five] at this
     omega
   have : H.Normal := Subgroup.normal_of_index_eq_two hindex
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   rcases Subgroup.Normal.eq_bot_or_eq_top H with h' | h'
   · rw [h', Subgroup.card_bot] at h
     omega
@@ -127,6 +128,7 @@ theorem sectionsOrder60_alternatingGroup_fin_five : SectionsOrder60 (alternating
   intro V X _ _ ι hι hX hna ψ hψ
   by_cases hsurj : Function.Surjective ι
   · let e : V ≃* alternatingGroup (Fin 5) := MulEquiv.ofBijective ι ⟨hι, hsurj⟩
+    have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     have : IsSimpleGroup V := e.isSimpleGroup
     rcases Subgroup.Normal.eq_bot_or_eq_top ψ.ker with h | h
     · have hinj : Function.Injective ψ := (MonoidHom.ker_eq_bot_iff ψ).1 h

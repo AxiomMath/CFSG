@@ -75,7 +75,7 @@ theorem localGroup_le_centralizer (t : TauCeti.QuadraticMap.orthogonalGroup Q) :
   exact Subgroup.mem_centralizer_singleton_iff.mpr hf.2.2
 
 noncomputable def rhoL : LocalGroup (reflClass Q) t →*
-    TauCeti.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y)) :=
+    LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y)) :=
   (rho hnd hv hyv t ht).comp (Subgroup.inclusion (localGroup_le_centralizer t))
 
 theorem rhoL_apply (l : LocalGroup (reflClass Q) t) (w : perp Q v y) :
@@ -115,7 +115,7 @@ theorem rhoL_surjective : Function.Surjective (rhoL hnd hv hyv t ht) := by
   have hσ := CFSG.LargeExtraspecial.S2.sp_le_closure_spTransvection hB hndW σ.2
   have hle : Subgroup.closure (Set.range (spTransvection _ hB)) ≤
       (rhoL hnd hv hyv t ht).range.map
-        (TauCeti.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y))).subtype := by
+        (LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y))).subtype := by
     rw [Subgroup.closure_le]
     rintro _ ⟨w, rfl⟩
     by_cases hw0 : w = 0
@@ -170,7 +170,7 @@ theorem ker_rhoL_eq_center :
   · intro z hz
     rw [MonoidHom.mem_ker]
     have hcen : rhoL hnd hv hyv t ht z ∈
-        Subgroup.center (TauCeti.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y))) := by
+        Subgroup.center (LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y))) := by
       rw [Subgroup.mem_center_iff]
       intro σ
       obtain ⟨l, rfl⟩ := rhoL_surjective hnd hv hyv t ht σ
@@ -179,7 +179,7 @@ theorem ker_rhoL_eq_center :
     exact Subgroup.mem_bot.mp hcen
 
 noncomputable def localQuotientEquiv : LocalQuotient (reflClass Q) t ≃*
-    TauCeti.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y)) :=
+    LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y)) :=
   (QuotientGroup.quotientMulEquivOfEq (ker_rhoL_eq_center hnd hv hyv t ht).symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective _ (rhoL_surjective hnd hv hyv t ht))
 

@@ -79,7 +79,7 @@ theorem NFrame.permOrth_mul (fr : NFrame Q ι c) (σ τ : Equiv.Perm ι) :
   apply Subtype.ext
   apply fr.b.ext'
   intro i
-  rw [Submonoid.coe_mul, LinearEquiv.mul_apply, fr.permOrth_basis (σ * τ) i,
+  rw [Submonoid.coe_mul, mul_apply_eq_comp, fr.permOrth_basis (σ * τ) i,
     fr.permOrth_basis τ i, fr.permOrth_basis σ (τ i)]
   rfl
 
@@ -97,7 +97,7 @@ theorem NFrame.permOrth_mul_signChange (fr : NFrame Q ι c) (σ : Equiv.Perm ι)
   apply Subtype.ext
   apply fr.b.ext'
   intro i
-  rw [Submonoid.coe_mul, Submonoid.coe_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [Submonoid.coe_mul, Submonoid.coe_mul, mul_apply_eq_comp, mul_apply_eq_comp,
     fr.signChange_basis J i]
   by_cases hi : i ∈ J
   · have hmem : σ i ∈ J.map σ.toEmbedding := by

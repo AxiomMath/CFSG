@@ -86,7 +86,7 @@ theorem four_dvd_card_centralizer_of_perfect {Q : Type} [Group Q] [Finite Q]
     rw [hx] at h
     exact even_iff_two_dvd.mpr h
   obtain ⟨-, -, -, hidx⟩ := LinearGroups.cyclic_sylow_index_two heven T hcyc
-  have hker := Abelianization.commutator_subset_ker
+  have hker := Group.Abelianization.commutator_le_ker
     (Equiv.Perm.sign.comp (MulAction.toPermHom Q Q))
   rw [Group.IsPerfect.commutator_eq_top, top_le_iff] at hker
   rw [hker, index_top] at hidx

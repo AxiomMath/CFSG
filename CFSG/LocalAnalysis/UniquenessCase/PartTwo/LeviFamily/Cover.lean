@@ -750,7 +750,7 @@ private theorem bar2_ker_le_commutator {ρ : Q →* S} (hZ : ρ.ker ≤ center Q
     (hquot : IsPGroup 2 (↥T ⧸ N.subgroupOf T))
     {f : Bar2 N →* Bar2 Nbar}
     (hker : f.ker ≤ ((ρ.ker ⊓ N).subgroupOf N).map (QuotientGroup.mk' (CFSG.pCore 2 ↥N)))
-    (hodd : Odd (Nat.card (Abelianization (Bar2 N)))) :
+    (hodd : Odd (Nat.card (Group.Abelianization (Bar2 N)))) :
     f.ker ≤ commutator (Bar2 N) := by
   intro y hy
   obtain ⟨x, hx, hxy⟩ := Subgroup.mem_map.mp (hker hy)
@@ -764,15 +764,15 @@ private theorem bar2_ker_le_commutator {ρ : Q →* S} (hZ : ρ.ker ≤ center Q
     apply Subtype.ext
     change (g : Q) * (x : Q) = (x : Q) * (g : Q)
     exact Subgroup.mem_center_iff.mp (hZ hxker) (g : Q)
-  let φ : ↥(N.subgroupOf T) →* Abelianization (Bar2 N) :=
-    (Abelianization.of.comp (QuotientGroup.mk' (CFSG.pCore 2 ↥N))).comp e.toMonoidHom
+  let φ : ↥(N.subgroupOf T) →* Group.Abelianization (Bar2 N) :=
+    (Group.Abelianization.of.comp (QuotientGroup.mk' (CFSG.pCore 2 ↥N))).comp e.toMonoidHom
   have hφ : φ zT = 1 := transfer_apply_eq_one_of_odd hgen hquot hodd φ hzcenter
   have hx' : e zT = x := Subtype.ext (Subgroup.subgroupOfEquivOfLe_apply_coe hNT zT)
-  have h1 : Abelianization.of (QuotientGroup.mk' (CFSG.pCore 2 ↥N) x) = 1 := by
+  have h1 : Group.Abelianization.of (QuotientGroup.mk' (CFSG.pCore 2 ↥N) x) = 1 := by
     simpa [φ, hx'] using hφ
   have h2 : QuotientGroup.mk' (CFSG.pCore 2 ↥N) x ∈ commutator (Bar2 N) := by
     have := MonoidHom.mem_ker.mpr h1
-    rwa [Abelianization.ker_of (Bar2 N)] at this
+    rwa [Group.Abelianization.ker_of (Bar2 N)] at this
   rwa [← hxy]
 
 private theorem bar2_lift_isQuasisimple {ρ : Q →* S} (hρ : Function.Surjective ρ)
@@ -852,7 +852,7 @@ private theorem bar2_lift_block_quasi {ρ : Q →* S} {T N : Subgroup Q} {Nbar :
     (hKodd : Odd (Nat.card f.ker))
     (hquasi : CFSG.Open.IsQuasisimple (Bar2 Nbar)) :
     CFSG.Open.IsQuasisimple (Bar2 N) := by
-  have hoddA : Odd (Nat.card (Abelianization (Bar2 N))) :=
+  have hoddA : Odd (Nat.card (Group.Abelianization (Bar2 N))) :=
     odd_card_quotient_commutator_of_central_odd f hsurj hkerC hquasi.1 hKodd
   have hcomm : f.ker ≤ commutator (Bar2 N) :=
     bar2_ker_le_commutator hZ hNT hgen hquot hker hoddA
@@ -877,10 +877,10 @@ private theorem bar2_lift_block_cyclic {ρ : Q →* S} {T N : Subgroup Q} {Nbar 
     (e3 : Bar2 Nbar ≃* Multiplicative (ZMod 3)) :
     Nonempty (Bar2 N ≃* Multiplicative (ZMod 3)) := by
   have hcyc : IsCyclic (Bar2 Nbar) := (MulEquiv.isCyclic e3).mpr inferInstance
-  have hcommutative : ∀ a b : Bar2 N, a * b = b * a :=
-    (MonoidHom.isMulCommutative_of_isCyclic_of_ker_le_center f hkerC).is_comm.comm
+  have hcommutative : IsMulCommutative (Bar2 N) :=
+    f.isMulCommutative_of_isCyclic_of_ker_le_center hkerC
   have hcommbot : commutator (Bar2 N) = ⊥ :=
-    (commutator_eq_bot_iff (Bar2 N)).mpr ⟨Std.Commutative.mk hcommutative⟩
+    (commutator_eq_bot_iff (Bar2 N)).mpr hcommutative
   have hcardNbar : Nat.card (Bar2 Nbar) = 3 := by
     simpa using Nat.card_congr e3.toEquiv
   have hcardN : Nat.card (Bar2 N) = Nat.card f.ker * 3 := by
@@ -889,11 +889,11 @@ private theorem bar2_lift_block_cyclic {ρ : Q →* S} {T N : Subgroup Q} {Nbar 
     rw [hcardN]
     exact hKodd.mul (by norm_num)
   have hsurj_of : Function.Surjective
-      (Abelianization.of : Bar2 N →* Abelianization (Bar2 N)) := by
+      (Group.Abelianization.of : Bar2 N →* Group.Abelianization (Bar2 N)) := by
     intro x
     obtain ⟨y, hy⟩ := QuotientGroup.mk'_surjective (commutator (Bar2 N)) x
     exact ⟨y, hy⟩
-  have hoddA : Odd (Nat.card (Abelianization (Bar2 N))) :=
+  have hoddA : Odd (Nat.card (Group.Abelianization (Bar2 N))) :=
     hoddN.of_dvd_nat (Subgroup.card_dvd_of_surjective hsurj_of)
   have hcomm : f.ker ≤ commutator (Bar2 N) :=
     bar2_ker_le_commutator hZ hNT hgen hquot hker hoddA

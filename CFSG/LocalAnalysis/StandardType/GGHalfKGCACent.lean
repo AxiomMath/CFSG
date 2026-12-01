@@ -32,7 +32,7 @@ private lemma ggKGCACent_mapsTo_T {V : Type} [AddCommGroup V] [Module GGKGCF V]
     intro a ha
     have hcomm : a * g = g * a := Subgroup.mem_centralizer_iff.mp hg a ha
     have h := congrArg (fun e : V ≃ₗ[GGKGCF] V => e t) hcomm
-    simp only [LinearEquiv.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     rw [hTfix a ha t ht] at h
     exact h
   obtain ⟨w, hw, t', ht', hwt⟩ := ggKGCACent_mem_sup hc (g t)
@@ -99,7 +99,7 @@ private lemma ggKGCACent_mapsTo_W {V : Type} [AddCommGroup V] [Module GGKGCF V]
     have hga : g (a (w'W : V)) = a (g (w'W : V)) := by
       have h := congrArg (fun e : V ≃ₗ[GGKGCF] V => e (w'W : V))
         (Subgroup.mem_centralizer_iff.mp hg a haJ)
-      simp only [LinearEquiv.mul_apply] at h
+      simp only [mul_apply_eq_comp] at h
       exact h.symm
     have hgw : g w = a u - u := by
       calc g w = g (a (w'W : V) - (w'W : V)) := by rw [haw']
@@ -137,7 +137,7 @@ private lemma ggKGCACent_fixes_W {V : Type} [AddCommGroup V] [Module GGKGCF V]
     have hcomm_apply : g (a ((x : W) : V)) = a (g ((x : W) : V)) := by
       have hh := congrArg (fun e : V ≃ₗ[GGKGCF] V => e ((x : W) : V))
         (Subgroup.mem_centralizer_iff.mp hg a haJ)
-      simp only [LinearEquiv.mul_apply] at hh
+      simp only [mul_apply_eq_comp] at hh
       exact hh.symm
     rw [← ha x, hcomm_apply, ← hgW_val x, ha (gW x)]
   have hgW1 : gW = 1 := ggKGCANat_center gW hcenter

@@ -863,9 +863,9 @@ private theorem lroot_mem_levi (h : UnitaryFieldData 2 f K) {m : ℕ} (hm : 1 �
     exact lroot_comm_y0Mat (K := K) (m := m) hi hiS
   constructor
   · exact (Subgroup.mem_centralizer_singleton_iff).mpr (by
-      rw [← map_mul, ← map_mul, hxR])
+      rw [commute_iff_eq, ← map_mul, ← map_mul, hxR])
   · exact (Subgroup.mem_centralizer_singleton_iff).mpr (by
-      rw [← map_mul, ← map_mul, hxY])
+      rw [commute_iff_eq, ← map_mul, ← map_mul, hxY])
 
 private theorem T_comm_single_middle (h : UnitaryFieldData 2 f K) {m : ℕ} (hm : 3 ≤ m)
     {hi₀ : (0 : Fin (m + 1)) ≠ Fin.rev (0 : Fin (m + 1))}
@@ -1151,9 +1151,9 @@ private theorem diagSU_mem_levi (h : UnitaryFieldData 2 f K) {m : ℕ} (hm : 1 �
     exact diagonal_comm_y0Mat (K := K) (m := m) h0last
   constructor
   · exact (Subgroup.mem_centralizer_singleton_iff).mpr (by
-      rw [← map_mul, ← map_mul, hDR])
+      rw [commute_iff_eq, ← map_mul, ← map_mul, hDR])
   · exact (Subgroup.mem_centralizer_singleton_iff).mpr (by
-      rw [← map_mul, ← map_mul, hDY])
+      rw [commute_iff_eq, ← map_mul, ← map_mul, hDY])
 
 private theorem fieldAut_diagSU (h : UnitaryFieldData 2 f K) {φ : K ≃+* K}
     {n : ℕ} {t : Fin n → K}

@@ -67,9 +67,9 @@ theorem Setting146.two_pow_eleven_lt_card (S : Setting146 G T M) {H : Subgroup G
         (K := conjClosure (VZ T M) H)
       rw [h0, zero_mul] at this
       exact Nat.card_pos.ne this
-    unfold mIdx at hr
+    rw [mIdx, Nat.padicValNat_def] at hr
     have hdvd : 2 ^ 4 ∣ (Subgroup.centralizer (Q : Set G)).relIndex (conjClosure (VZ T M) H) :=
-      (padicValNat_dvd_iff_le hne).mpr hr
+      (multiplicity_dvd_iff_le hne).mpr hr
     exact Nat.le_of_dvd (Nat.pos_of_ne_zero hne) hdvd
   have hQ9 : 2 ^ 9 ≤ Nat.card Q := by
     refine le_trans ?_ hcard

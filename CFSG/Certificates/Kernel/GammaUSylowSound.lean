@@ -312,7 +312,7 @@ theorem sylowFacts_of (hC : ChainHyp SP SI T O PS B TL WD TR R k 2 n) (hO : O.pr
       rw [hC.tl0, List.mem_range] at hg
       exact hgen g hg U hUg
     | one => intro v; rfl
-    | mul U V _ _ hU hV => intro v; rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hV, hU]
+    | mul U V _ _ hU hV => intro v; rw [mul_apply_eq_comp, mul_apply_eq_comp, hV, hU]
     | inv U _ hU =>
       intro v
       have := hU (U⁻¹ v)

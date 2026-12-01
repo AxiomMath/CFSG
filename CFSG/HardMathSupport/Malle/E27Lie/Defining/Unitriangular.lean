@@ -179,8 +179,8 @@ theorem card_unitriangular_inf_centralizer_le_card_proj [Finite K]
       ↥(projUnitriangular n K ⊓ Subgroup.centralizer ({proj n K A} : Set _)) := fun g =>
     ⟨proj n K g, ⟨g, g.2.1, rfl⟩, by
       show proj n K g ∈ Subgroup.centralizer ({proj n K A} : Set _)
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-        Subgroup.mem_centralizer_singleton_iff.mp g.2.2]⟩
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact (Subgroup.mem_centralizer_singleton_iff.mp g.2.2).map (proj n K)⟩
   refine Nat.card_le_card_of_injective f fun g g' h => ?_
   have h1 : proj n K g = proj n K g' := congrArg Subtype.val h
   exact Subtype.ext (proj_injOn_unitriangular n g.2.1 g'.2.1 h1)

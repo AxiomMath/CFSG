@@ -160,7 +160,7 @@ private lemma frob_conj {K M V U : Type} [Field K] [Finite K] [Field M] [Finite 
   intro v
   obtain ⟨⟨d, w⟩, rfl⟩ := Φ.surjective v
   rw [Subgroup.coe_mul, Subgroup.coe_mul, Units.val_mul, Units.val_mul]
-  rw [Module.End.mul_apply, Module.End.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   simp only [coe_rho, coe_rhoGL, LinearEquiv.coe_coe]
   rw [coe_frobUnit_apply, coe_frobUnit_apply]
   simp only [frobEquivV_apply, rhoEquiv_apply]

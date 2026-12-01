@@ -48,13 +48,15 @@ theorem l34_arith {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) (hq 
     ¬ p ^ (2 * f) ∣ 20160 ∧ padicValNat 2 (p ^ (2 * f) - 1) ≤ 4 ∧ padicValNat 2 f ≤ 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h5 : ∀ n : ℕ, n ≠ 0 → ¬ 2 ^ 5 ∣ n → padicValNat 2 n ≤ 4 := fun n hn h => by
+    rw [Nat.padicValNat_def]
     by_contra hlt
-    exact h ((padicValNat_dvd_iff_le hn).mpr (by omega))
+    exact h ((Nat.pow_dvd_iff_le_multiplicity (show (2 : ℕ) ≠ 1 by norm_num) hn).mpr
+      (by omega))
   rcases pf_cases hp hp2 hf hq hdvd with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   · refine ⟨by norm_num, h5 _ (by norm_num) (by norm_num), ?_⟩
-    rw [padicValNat_self]
-  · exact ⟨by norm_num, h5 _ (by norm_num) (by norm_num), by simp⟩
-  · exact ⟨by norm_num, h5 _ (by norm_num) (by norm_num), by simp⟩
+    rw [Nat.padicValNat_def, Nat.multiplicity_self (by norm_num : 1 < 2)]
+  · exact ⟨by norm_num, h5 _ (by norm_num) (by norm_num), by simp [Nat.padicValNat_def]⟩
+  · exact ⟨by norm_num, h5 _ (by norm_num) (by norm_num), by simp [Nat.padicValNat_def]⟩
 
 theorem card_of_lieModel_L34 {Y : Type} [Group Y] (h : Blueprint.LieModel Y .PSL 3 2 2) :
     Nat.card Y = 20160 :=
@@ -62,9 +64,9 @@ theorem card_of_lieModel_L34 {Y : Type} [Group Y] (h : Blueprint.LieModel Y .PSL
 
 theorem padicValNat_two_20160 : padicValNat 2 20160 = 6 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [show (20160 : ℕ) = 2 ^ 6 * 315 by norm_num,
-    padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 315)]
+  rw [Nat.padicValNat_def, show (20160 : ℕ) = 2 ^ 6 * 315 by norm_num,
+    Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ (2 : ℕ) ∣ 315)]
 
 variable {G : Type} [Group G] [Finite G]
 

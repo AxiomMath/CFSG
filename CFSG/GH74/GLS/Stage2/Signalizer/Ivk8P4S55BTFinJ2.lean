@@ -20,7 +20,7 @@ theorem map_centralizer {G H : Type*} [Group G] [Group H] {f : G →* H}
   simp only [mem_map, mem_inf, mem_centralizer_singleton_iff]
   constructor
   · rintro ⟨a, ha, rfl⟩
-    exact ⟨(hR _).2 ⟨a, rfl⟩, by rw [← map_mul, ← map_mul, ha]⟩
+    exact ⟨(hR _).2 ⟨a, rfl⟩, ha.map f⟩
   · rintro ⟨hz, hzx⟩
     obtain ⟨a, rfl⟩ := (hR z).1 hz
     exact ⟨a, hf (by rw [map_mul, map_mul]; exact hzx), rfl⟩

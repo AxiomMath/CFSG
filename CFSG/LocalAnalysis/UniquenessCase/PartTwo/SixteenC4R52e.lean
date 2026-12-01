@@ -53,7 +53,7 @@ theorem s16c4_r52_parity (D : Data G) (h61 : UC6.R6_1 D) (h22 : R1622 D)
     show padicValNat 2 (Nat.card ↥(fixV (barSub V₀ V hV Z'))) = 2 * d
     have h4 : (4 : ℕ) ^ d = 2 ^ (2 * d) := by
       rw [show (4 : ℕ) = 2 ^ 2 by norm_num, pow_mul]
-    rw [hd, h4, padicValNat.prime_pow]
+    rw [hd, h4, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hmV : mSub (V ⊓ centralizer (Z' : Set G)) =
       mSub V₀ + rk ↥(fixV (barSub V₀ V hV Z')) := by
     rw [hpre]

@@ -114,12 +114,12 @@ theorem IsBlock.lowerBlock_mul {A B : Matrix (Fin 3) (Fin 3) K} (hA : IsBlock A)
   obtain ⟨hB01, hB02, -, -⟩ := hB
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [lowerBlock, mul_apply, Fin.sum_univ_three, Fin.sum_univ_two, hA10, hA20, hB01, hB02]
+    simp [lowerBlock, Matrix.mul_apply, Fin.sum_univ_three, Fin.sum_univ_two, hA10, hA20, hB01, hB02]
 
 theorem IsBlock.mul_zero_zero {A B : Matrix (Fin 3) (Fin 3) K} (hA : IsBlock A) :
     (A * B) 0 0 = A 0 0 * B 0 0 := by
   obtain ⟨hA01, hA02, -, -⟩ := hA
-  simp [mul_apply, Fin.sum_univ_three, hA01, hA02]
+  simp [Matrix.mul_apply, Fin.sum_univ_three, hA01, hA02]
 
 theorem lowerBlock_one : lowerBlock (1 : Matrix (Fin 3) (Fin 3) K) = 1 := by
   ext i j
@@ -149,7 +149,7 @@ theorem mem_centralizer_of_isBlock (e : Kˣ) {m : GL (Fin 3) K}
   simp only [Units.val_mul, coe_diagE]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [mul_apply, Fin.sum_univ_three, h01, h02, h10, h20, mul_comm]
+    simp [h01, h02, h10, h20, mul_comm]
 
 theorem zero_zero_ne_zero_of_isBlock {m : GL (Fin 3) K}
     (hm : IsBlock (m : Matrix (Fin 3) (Fin 3) K)) :

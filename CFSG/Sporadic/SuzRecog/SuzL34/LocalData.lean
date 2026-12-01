@@ -292,7 +292,7 @@ theorem pull_centralizer_singleton {x} (hx : x ∈ invE 1) :
         exact D.coe_σ_elt x hx
       rw [h3]
       exact Subtype.ext hgX'
-    simpa using congrArg Subtype.val hcomm
+    exact congrArg Subtype.val hcomm
   · rintro ⟨hgCent, hgz⟩
     have hgM : g ∈ centralizer ({z} : Set G) := hgz
     refine ⟨hgM, ?_⟩
@@ -312,7 +312,7 @@ theorem pull_centralizer_singleton {x} (hx : x ∈ invE 1) :
       apply Subtype.ext
       exact D.coe_σ_elt x hx
     rw [h3] at h2
-    simpa using congrArg Subtype.val h2
+    exact congrArg Subtype.val h2
 
 private theorem coe_σ_conj (a b : ↥(centralizer ({z} : Set G))) :
     ((D.σ (a * b * a⁻¹) : ↥(invE 1)) : Equiv.Perm (Fin 1782)) =

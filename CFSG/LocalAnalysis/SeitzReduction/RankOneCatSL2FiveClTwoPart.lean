@@ -216,7 +216,7 @@ theorem negOrthogonal_not_mem_orthogonalDerived {k W : Type} [Field k] [AddCommG
     [Module k W] [FiniteDimensional k W] (h2 : (2 : k) ≠ 0) (Q : QuadraticForm k W)
     (hodd : Odd (finrank k W)) : QuadraticMap.negOrthogonal Q ∉ orthogonalDerived Q := by
   intro h
-  have hk := Abelianization.commutator_subset_ker (QuadraticMap.orthogonalDet Q) h
+  have hk := Group.Abelianization.commutator_le_ker (QuadraticMap.orthogonalDet Q) h
   rw [MonoidHom.mem_ker, QuadraticMap.orthogonalDet_apply, QuadraticMap.coe_negOrthogonal,
     det_neg_one_eq, hodd.neg_one_pow] at hk
   have h1 := congrArg Units.val hk

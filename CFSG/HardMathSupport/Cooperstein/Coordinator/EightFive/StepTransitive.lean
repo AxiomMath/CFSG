@@ -223,7 +223,8 @@ theorem step_transitive (hV : ∀ v : V, v ^ 2 = 1) (hψ : Function.Injective ψ
   have hBM : B ≤ transM ψ ι (ψ a) := fun b hb => by
     have hbH := (hBA.trans hA.1) hb
     refine (coe_mem_preSub (x := ⟨b, hbH⟩)).2 ⟨Subgroup.mem_centralizer_singleton_iff.2 ?_, ?_⟩
-    · rw [← map_mul, ← map_mul]
+    · show ψ ⟨b, hbH⟩ * ψ a = ψ a * ψ ⟨b, hbH⟩
+      rw [← map_mul, ← map_mul]
       exact congrArg ψ (Subtype.ext (hcomm _ (hBA hb) _ haA))
     · intro y
       rw [hιΓ, hιΓ]

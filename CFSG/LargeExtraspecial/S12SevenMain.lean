@@ -51,7 +51,7 @@ theorem s12_fixed_eq_zero_or {H : Subgroup S.O} (hN : S.Mbar ≤ normalizer (H :
     have e2 : y * S.ρ m = S.ρ m * ((S.ρ m)⁻¹ * y * (S.ρ m)⁻¹⁻¹) := by group
     change (y : S.Qt ≃ₗ[ZMod 2] S.Qt) ((S.ρ m : S.Qt ≃ₗ[ZMod 2] S.Qt) v) =
       (S.ρ m : S.Qt ≃ₗ[ZMod 2] S.Qt) v
-    rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, e2, Subgroup.coe_mul, LinearEquiv.mul_apply,
+    rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, e2, Subgroup.coe_mul, mul_apply_eq_comp,
       e]
 
 variable {S}
@@ -121,8 +121,8 @@ theorem s12_conj_mem_zpowers {i j d : S.O} (hij : i * j = j * i) (hi3 : i ^ 3 = 
     obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hfix
     have hdv : ((d * i * d⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) ((d : S.Qt ≃ₗ[ZMod 2] S.Qt) v) =
         (d : S.Qt ≃ₗ[ZMod 2] S.Qt) v := by
-      rw [hdinv, Subgroup.coe_mul, Subgroup.coe_mul, LinearEquiv.mul_apply,
-        LinearEquiv.mul_apply, ← LinearEquiv.mul_apply (d : S.Qt ≃ₗ[ZMod 2] S.Qt)
+      rw [hdinv, Subgroup.coe_mul, Subgroup.coe_mul, mul_apply_eq_comp,
+        mul_apply_eq_comp, ← mul_apply_eq_comp (d : S.Qt ≃ₗ[ZMod 2] S.Qt)
           (d : S.Qt ≃ₗ[ZMod 2] S.Qt), hd.2.2.1,
         show (1 : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v from rfl, mem_fixSpace.mp hv]
     have hmem : (d : S.Qt ≃ₗ[ZMod 2] S.Qt) v ∈
@@ -278,7 +278,7 @@ theorem timmesfeld_12_7 (hRI : RootInvolutionComponentsInput.{u}) {g : G}
       rw [Submodule.mem_bot]
       refine hF v fun y hy => ?_
       obtain ⟨p, -, r, -, rfl⟩ := hZform y hy
-      rw [Subgroup.coe_mul, Subgroup.coe_pow, Subgroup.coe_pow, LinearEquiv.mul_apply,
+      rw [Subgroup.coe_mul, Subgroup.coe_pow, Subgroup.coe_pow, mul_apply_eq_comp,
         s12_mem_fixSpace_pow (mem_fixSpace.mp hvi), s12_mem_fixSpace_pow (mem_fixSpace.mp hvj)]
     have hij' : (i : S.Qt ≃ₗ[ZMod 2] S.Qt) * j = j * i := by
       rw [← Subgroup.coe_mul, ← Subgroup.coe_mul, hij]

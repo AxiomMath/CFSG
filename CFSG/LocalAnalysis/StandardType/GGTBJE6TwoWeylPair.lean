@@ -120,8 +120,7 @@ theorem pairWeyl_mem_rationalComponent
     (fun _ _ => rfl) hKperf
   have hWfix : Matrix.SpecialLinearGroup.map Fr WSL = WSL := by
     ext i j
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
-      coe_WSL]
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply, coe_WSL]
     fin_cases i <;> fin_cases j <;> simp
   have hWX : (WSL : SL(2, L)) ∈ X := by
     change F' WSL = WSL

@@ -14,7 +14,7 @@ private theorem heisCnt_scalarAut_comm {F V : Type} [Field F] [AddCommGroup V] [
     (s : V ≃ₗ[F] V) (hs : s ∈ scalarAut F V) (a : V ≃ₗ[F] V) : s * a = a * s := by
   obtain ⟨c, hc⟩ := mem_scalarAut_iff.mp hs
   ext v
-  simp only [LinearEquiv.mul_apply, hc v, map_smul, hc (a v)]
+  simp only [mul_apply_eq_comp, hc v, map_smul, hc (a v)]
 
 private theorem heisCnt_scalarAut_conj {F V : Type} [Field F] [AddCommGroup V] [Module F V]
     (s a : V ≃ₗ[F] V) (hs : s ∈ scalarAut F V) : a * s * a⁻¹ = s := by
@@ -27,7 +27,7 @@ private theorem heisCnt_pow_apply {F V : Type} [Field F] [AddCommGroup V] [Modul
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ, LinearEquiv.mul_apply, hc, map_smul, ih, smul_smul, pow_succ, mul_comm]
+    rw [pow_succ, mul_apply_eq_comp, hc, map_smul, ih, smul_smul, pow_succ, mul_comm]
 
 private noncomputable def heisCnt_commHom {F V G : Type} [Field F] [AddCommGroup V] [Module F V]
     [Group G] (φ : G →* (V ≃ₗ[F] V))

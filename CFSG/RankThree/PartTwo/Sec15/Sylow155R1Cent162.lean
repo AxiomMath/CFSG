@@ -320,6 +320,7 @@ theorem centralizer_le (hbot : Item145BotS14) (h1444 : Item1444 A (lB A))
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨j, hj⟩)
     have h1 : ((g ^ m : ↥(res1J A X Y M z)) : G) = x := congrArg Subtype.val hm
     have h2 : ((g ^ k : ↥(res1J A X Y M z)) : G) = j := congrArg Subtype.val hk
+    show x * j = j * x
     rw [← h1, ← h2, ← Subgroup.coe_mul, ← Subgroup.coe_mul, ← zpow_add, ← zpow_add, add_comm]
   have hctx : Ctx155 A X K Y M'' T :=
     ⟨τ.ctx.isY, τ.ctx.res, τ.ctx.mem_k, τ.ctx.le_k, τ.ctx.hyp, τ.ctx.norm_k,

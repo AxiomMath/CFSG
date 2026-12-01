@@ -24,7 +24,8 @@ theorem not_index27_J
         show (27 : ℕ) = 3 ^ 3 by norm_num])
   have hHj : ¬ Y ≤ Hj := by
     intro hYH
-    rcases KGT3J4.card_of_le_Hj hPY hYH with h | ⟨j, hj, hc⟩
+    rcases KGT3J4.card_of_le_Hj (CFSG.QuasithinUnique.Ch1.SporLat.M24.m24Lat_of_cert)
+      hPY hYH with h | ⟨j, hj, hc⟩
     · rw [h, card_Hj hF] at hY
       norm_num at hY
     · rw [hY] at hc

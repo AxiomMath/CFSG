@@ -167,7 +167,7 @@ abbrev twoStab (x y : ConjVert a) : Subgroup G :=
 
 theorem mem_twoStab {x y : ConjVert a} {t : G} :
     t ∈ twoStab x y ↔ t * (x : G) = x * t ∧ t * (y : G) = y * t := by
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]
 
 theorem exists_push_three {x y a₁ b₁ : ConjVert a} (hxa : (twoAGraph a).Adj x a₁)
     (hab : (twoAGraph a).Adj a₁ b₁) (hby : (twoAGraph a).Adj b₁ y)

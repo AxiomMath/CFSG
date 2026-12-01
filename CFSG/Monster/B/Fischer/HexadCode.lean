@@ -276,10 +276,10 @@ theorem fixed_of_gens
     · exact ha
     · exact hb
   | one => rw [map_one]; rfl
-  | mul x y _ _ hx hy => rw [map_mul, Module.End.mul_apply, hy, hx]
+  | mul x y _ _ hx hy => rw [map_mul, mul_apply_eq_comp, hy, hx]
   | inv x _ hx =>
     conv_lhs => rw [← hx]
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
     rfl
 
 theorem mkQ_v₀_ne_zero : E₀.mkQ v₀ ≠ 0 := by
@@ -394,8 +394,8 @@ theorem eq_K₀
       rw [zero_smul, add_zero] at hxy
       apply huE
       have := E₀_invariant g⁻¹ (hxy ▸ hx)
-      rwa [Submodule.mem_comap, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel,
-        map_one, Module.End.one_apply] at this
+      rwa [Submodule.mem_comap, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel,
+        map_one, one_apply_eq_self] at this
     · rw [one_smul] at hxy
       rw [rhoE_mkQ, Submodule.mkQ_apply, Submodule.mkQ_apply, Submodule.Quotient.eq, ← hxy,
         add_sub_cancel_right]

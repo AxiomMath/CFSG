@@ -61,7 +61,7 @@ theorem kleinDickson_rho (g : SpecialLinearGroup (Fin 4) K) :
     have hx : x ∈ commutator (SpecialLinearGroup (Fin 4) K) := by
       rw [hperf.commutator_eq_top]
       exact Subgroup.mem_top x
-    exact Abelianization.commutator_subset_ker f hx
+    exact Group.Abelianization.commutator_le_ker f hx
   exact hf g
 
 private def swapZero : Equiv.Perm (Fin 3 ⊕ Fin 3) :=

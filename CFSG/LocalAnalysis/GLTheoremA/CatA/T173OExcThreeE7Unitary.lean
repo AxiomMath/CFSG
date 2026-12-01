@@ -125,7 +125,7 @@ theorem eichler_mem_specialBlock_of_mem_primaryComponent
     induction k with
     | zero => simp
     | succ k ih =>
-      rw [pow_succ', LinearEquiv.mul_apply, ih, map_smul, hc, smul_smul, pow_succ]
+      rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hc, smul_smul, pow_succ]
   have hcp : c ^ p = 1 := by
     have h1 : (x ^ p) u = c ^ p • u := hiter p
     rw [hx.pow_eq_one] at h1
@@ -211,7 +211,7 @@ private theorem exists_twoGroup_centralized_of_fullSupport
       congrArg (fun z : ↥(orthDerived Q) => (z : V ≃ₗ[F] V))
         (T173M.mul_comm_of_mem_torus hF (hF.mem k) hd)
     have h2 : (e k : V ≃ₗ[F] V) ((d : V ≃ₗ[F] V) u) = (d : V ≃ₗ[F] V) u := by
-      rw [← LinearEquiv.mul_apply, hcd, LinearEquiv.mul_apply, h1]
+      rw [← mul_apply_eq_comp, hcd, mul_apply_eq_comp, h1]
     have h3 : (e k : V ≃ₗ[F] V) * eichler Q u ((d : V ≃ₗ[F] V) u) * (e k : V ≃ₗ[F] V)⁻¹
         = eichler Q u ((d : V ≃ₗ[F] V) u) := by
       rw [eichler_conj (orthDerived_le_orthogonalGroup (e k).2) u ((d : V ≃ₗ[F] V) u), h1, h2]

@@ -66,7 +66,7 @@ theorem exists_linearEquiv_of_fixed
     (fun y hy => Mj_one ▸ hstab 1 (by norm_num) y hy)
   have hφ0 : phiL ρ v (ev 0) = v := by
     rw [phiL_ev, show repP ((0 : Fin 4725) : ℕ) = 1 from Subtype.ext rep_zero, inv_one, map_one,
-      Module.End.one_apply]
+      one_apply_eq_self]
   have hinj : Function.Injective ((phiL ρ v).comp sec) := by
     rcases hirr12 with h | h
     · exact LinearMap.ker_eq_bot.1 h

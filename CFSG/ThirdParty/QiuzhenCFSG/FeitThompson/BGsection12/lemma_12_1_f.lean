@@ -85,8 +85,8 @@ public theorem CFSG.lemma_12_1_f
     section12_sylow_cyclic_of_primeRank_le_one hpodd hprank P
   have hPcenter_bot : (P : Subgroup E) ⊓ Subgroup.center E = ⊥ :=
     section12_sylow_inf_center_eq_bot_of_le_commutator P hPcyc (by
-      change (P : Subgroup E) ≤ derivedSeries E 1 at hP_le_der
-      rw [derivedSeries_one] at hP_le_der
+      change (P : Subgroup E) ≤ Subgroup.derivedSeries E 1 at hP_le_der
+      rw [Subgroup.derivedSeries_one] at hP_le_der
       exact hP_le_der)
   have hQmap_le_center : Qmap ≤ Subgroup.center E := by
     intro x hx

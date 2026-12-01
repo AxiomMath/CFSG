@@ -29,7 +29,7 @@ variable {n : ℕ} (H : Subgroup (GL (Fin n) (ZMod 2)))
   map_mul' g h := by
     refine LinearMap.ext fun w => ?_
     simp only [Matrix.vecMulLinear_apply, _root_.mul_inv_rev, Subgroup.coe_mul, Units.val_mul,
-      Module.End.mul_apply, Matrix.vecMul_vecMul]
+      mul_apply_eq_comp, Matrix.vecMul_vecMul]
 
 theorem rowRepGen_apply (g : H) (w : Fin n → ZMod 2) :
     rowRepGen H g w = w ᵥ* (((g⁻¹ : H) : GL (Fin n) (ZMod 2)) :

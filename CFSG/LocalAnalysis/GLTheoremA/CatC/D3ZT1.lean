@@ -91,11 +91,11 @@ theorem klein_card [Finite L] (t₁ t₂ : L →ₗ[ZMod 3] L) (h₁ : ∀ x, t�
   have hs2 := card_split t₁ h₁ (fixSp t₂) (fun x hx => by
     rw [mem_fixSp] at hx ⊢; rw [← hc, hx])
   have hs3 := card_split t₁ h₁ (fixSp (t₁ * t₂)) (fun x hx => by
-    rw [mem_fixSp, Module.End.mul_apply] at hx
-    rw [mem_fixSp, Module.End.mul_apply, ← hc, hx])
+    rw [mem_fixSp, mul_apply_eq_comp] at hx
+    rw [mem_fixSp, mul_apply_eq_comp, ← hc, hx])
   have e1 : (fixSp (t₁ * t₂) ⊓ fixSp t₁ : Submodule (ZMod 3) L) = fixSp t₂ ⊓ fixSp t₁ := by
     ext x
-    simp only [Submodule.mem_inf, mem_fixSp, Module.End.mul_apply]
+    simp only [Submodule.mem_inf, mem_fixSp, mul_apply_eq_comp]
     constructor
     · rintro ⟨h, h'⟩
       refine ⟨?_, h'⟩
@@ -105,7 +105,7 @@ theorem klein_card [Finite L] (t₁ t₂ : L →ₗ[ZMod 3] L) (h₁ : ∀ x, t�
     · rintro ⟨h, h'⟩; exact ⟨by rw [h, h'], h'⟩
   have e2 : (fixSp (t₁ * t₂) ⊓ negSp t₁ : Submodule (ZMod 3) L) = negSp t₂ ⊓ negSp t₁ := by
     ext x
-    simp only [Submodule.mem_inf, mem_fixSp, mem_negSp, Module.End.mul_apply]
+    simp only [Submodule.mem_inf, mem_fixSp, mem_negSp, mul_apply_eq_comp]
     constructor
     · rintro ⟨h, h'⟩
       refine ⟨?_, h'⟩

@@ -85,7 +85,7 @@ theorem normalHallOdd_complement_of_sylow {G : Type*} [Group G] [Finite G] (S : 
     change ((ι y : C) : C ⧸ R) = (c : C ⧸ R) at h
     exact QuotientGroup.eq.mp h
   refine ⟨ι y * ((ι y)⁻¹ * c) * (ι y)⁻¹, ?_, y, by group⟩
-  exact Subgroup.Normal.conj_mem inferInstance _ hv (ι y)
+  exact Subgroup.Normal.conj_mem _ hv (ι y)
 
 theorem mem_centralInvolutionSection_subgroup_iff {G : Type*} [Group G] {H : Subgroup G}
     (τ x : H) :

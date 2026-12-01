@@ -104,14 +104,14 @@ theorem commutator_mem_of_three_point_orbit_gen (N : Subgroup A) [N.Normal] {F y
         have := conj_pow (a := a⁻¹) (b := α) (i := p ^ k)
         simpa using this
       rw [e]
-      have := Subgroup.Normal.conj_mem ‹N.Normal› _ hα a⁻¹
+      have := Subgroup.Normal.conj_mem _ hα a⁻¹
       simpa using this
     have h3 := hE _ _ h1 h2 ⟨k, h2'⟩
     have e : ⁅a⁻¹ * γ * a, a⁻¹ * α * a⁆ = a⁻¹ * ⁅γ, α⁆ * a := by
       simp only [commutatorElement_def]
       group
     rw [e] at h3
-    have h4 := Subgroup.Normal.conj_mem ‹N.Normal› _ h3 a
+    have h4 := Subgroup.Normal.conj_mem _ h3 a
     have e2 : a * (a⁻¹ * ⁅γ, α⁆ * a) * a⁻¹ = ⁅γ, α⁆ := by group
     rwa [e2] at h4
   set S := commModSubgroup N α with hS

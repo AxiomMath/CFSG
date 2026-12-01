@@ -179,7 +179,7 @@ theorem bound_of_cross (hq : QuasisimpleTwoPartInput)
         rwa [centralizer_zpowers_eq] at this
       have hxu : x * u = u * x := comm_of_isKleinFour hF x hx u huF
       rw [mem_centralizer_singleton_iff] at hxu' ⊢
-      rw [← mul_assoc, hxu, mul_assoc, hxu', ← mul_assoc]
+      exact (show Commute x u from hxu).mul_right hxu'
     exact conjClosure_le_of_isKleinFour hq hR1 hG hN hK hK' hKK' hwQ hw2 hF hFK' hFw
 
 theorem le_coreActionKernel_of_cross {K' K₃ : Subgroup G} (hK : K ∈ kStarComponents N)

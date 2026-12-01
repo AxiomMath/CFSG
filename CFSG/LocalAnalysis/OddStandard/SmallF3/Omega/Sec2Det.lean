@@ -53,7 +53,7 @@ theorem orthogonalDet_eq_one_of_mul_self_eq_piOrth
     exact aux_p_apply_apply hb v
   have hBB : B * B = (-1 : ZMod 3) • (1 : Module.End (ZMod 3) V) := by
     ext v
-    rw [Module.End.mul_apply, LinearMap.smul_apply, Module.End.one_apply]
+    rw [mul_apply_eq_comp, LinearMap.smul_apply, one_apply_eq_self]
     rw [show (-1 : ZMod 3) • v = -v from neg_one_smul (R := ZMod 3) v]
     exact hBBv v
   have hB1 : (B + 1) * (B + 1) = -B := by

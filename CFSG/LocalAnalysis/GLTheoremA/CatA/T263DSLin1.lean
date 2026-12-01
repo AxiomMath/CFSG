@@ -208,7 +208,9 @@ theorem t263_psl2_no_odd_comm_invol {T : Type} [Group T] (hT : catalogIs T t263G
   have hto : orderOf (e' t) = 2 := by rw [MulEquiv.orderOf_eq]; exact ht
   have hcent := CFSG.Walter.psl2_centralizer_isPGroup_of_charTwo (K := E) hto
   have hmem : e' s ∈ Subgroup.centralizer ({e' t} : Set PSL(2, E)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hts]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show e' s * e' t = e' t * e' s
+    rw [← map_mul, ← map_mul, hts]
   obtain ⟨k, hk⟩ := hcent ⟨e' s, hmem⟩
   have hdvd : orderOf (e' s) ∣ 2 ^ k := by
     have h1 : orderOf (⟨e' s, hmem⟩ : Subgroup.centralizer ({e' t} : Set PSL(2, E))) ∣ 2 ^ k :=

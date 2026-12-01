@@ -106,8 +106,7 @@ theorem e7Five_block_cyclic (δ : ℤ) (hδ : δ = 1 ∨ δ = -1) {L : Type} [Fi
           Algebra.algebraMap_eq_smul_one, sub_self]
       rw [h0, Matrix.zero_mulVec]
       exact Submodule.zero_mem _)
-    Fr hFr hℓ hℓq (by rcases hδ with rfl | rfl <;> simp [Polynomial.coeff_sub,
-      Polynomial.coeff_X_pow]) hne
+    Fr hFr hℓ hℓq (by rcases hδ with rfl | rfl <;> simp [Polynomial.coeff_X_pow]) hne
   rw [e7FiveCols_image_lt_two] at h
   refine ⟨h.1, ?_⟩
   rw [h.2]

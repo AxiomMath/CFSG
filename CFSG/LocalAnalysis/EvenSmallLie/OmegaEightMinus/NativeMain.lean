@@ -58,6 +58,7 @@ theorem autEquiv_mem_of_dGroup (M : Subgroup (MulAut omegaT))
   change autEquiv d' ∈ _
   refine Subgroup.mem_inf.2 ⟨hd'M, ?_⟩
   rw [Subgroup.mem_centralizer_singleton_iff] at hd2 ⊢
+  show autEquiv d' * autEquiv x' = autEquiv x' * autEquiv d'
   rw [← map_mul, ← map_mul]
   exact congrArg autEquiv (Subtype.ext hd2)
 

@@ -193,7 +193,7 @@ theorem gamLin_apply (v : Vm 3 F) : D.gamLin v = D.gam v := rfl
 theorem gam_sq (v : Vm 3 F) :
     D.gamLin v * D.gamLin v = algebraMap F (Module.End F (Fin 4 → K)) (quadMinus 3 F b c v) := by
   refine LinearMap.ext fun x => ?_
-  rw [Module.End.mul_apply, gamLin_apply, gam_gam, Xmat_mul_Hs, Module.algebraMap_end_apply]
+  rw [mul_apply_eq_comp, gamLin_apply, gam_gam, Xmat_mul_Hs, Module.algebraMap_end_apply]
   funext j
   simp [Matrix.mulVec, dotProduct, Matrix.one_apply]
 
@@ -230,7 +230,7 @@ theorem Psi_even (s : CliffordAlgebra (quadMinus 3 F b c))
     have h2 : (⟨ι (quadMinus 3 F b c) m₁ * ι (quadMinus 3 F b c) m₂ * y, _⟩ :
         CliffordAlgebra.even (quadMinus 3 F b c)) =
         (CliffordAlgebra.even.ι (quadMinus 3 F b c)).bilin m₁ m₂ * ⟨y, hy⟩ := Subtype.ext rfl
-    rw [h2, map_mul, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, ih,
+    rw [h2, map_mul, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, ih,
       Psi_ι, Psi_ι, gam_gam, PhiAlg_ι, Matrix.mulVec_mulVec]
 
 theorem Psi_spin (s : spinGroup (quadMinus 3 F b c)) (x : Fin 4 → K) :

@@ -87,10 +87,11 @@ class HSLat : Prop where
   spec : HSLatSpec
 
 @[expose] noncomputable def hsCtx
-    [HSLat] : LatCtx (J hsData) hsData.n (List ℕ) :=
+    (hHSLat : HSLat) : LatCtx (J hsData) hsData.n (List ℕ) :=
   LatCtx.ofFacts ptLab (PtValid hsData.n) ptLab_lawful hsDelta hs_delta_valid (a hsData)
     (b hsData) hsTa hsTb hs_ta hs_tb (closure_ab hsData) hsLatK hsSg 9 hs_sGens.1
-    hs_sGens.2 86625 (by rw [hs_card, mul_comm]) HSLat.spec.1 HSLat.spec.2.1 HSLat.spec.2.2.1
+    hs_sGens.2 86625 (by rw [hs_card, mul_comm]) hHSLat.spec.1 hHSLat.spec.2.1
+    hHSLat.spec.2.2.1
 
 end CFSG.QuasithinUnique.Ch1.SporLat.HS
 
@@ -104,22 +105,26 @@ open Matrix
 
 section Elts
 
-variable [HSLat]
+@[expose] noncomputable def hsE1 (hHSLat : HSLat) : List (J hsData) :=
+  (hsCtx hHSLat).sg ++ (hsCtx hHSLat).gens 1
 
-@[expose] noncomputable def hsE1 : List (J hsData) := hsCtx.sg ++ hsCtx.gens 1
+@[expose] noncomputable def hsZ4Elt (hHSLat : HSLat) : J hsData :=
+  evalElt (hsE1 hHSLat).toArray hsZ4Word
 
-@[expose] noncomputable def hsZ4Elt : J hsData := evalElt hsE1.toArray hsZ4Word
+@[expose] noncomputable def hsEElts (hHSLat : HSLat) : List (J hsData) :=
+  hsEWords.map (evalElt (hsE1 hHSLat).toArray)
 
-@[expose] noncomputable def hsEElts : List (J hsData) := hsEWords.map (evalElt hsE1.toArray)
+@[expose] noncomputable def hsE2 (hHSLat : HSLat) : List (J hsData) :=
+  (hsCtx hHSLat).sg ++ (hsCtx hHSLat).gens 2
 
-@[expose] noncomputable def hsE2 : List (J hsData) := hsCtx.sg ++ hsCtx.gens 2
+@[expose] noncomputable def hsLetter (hHSLat : HSLat) (l : ℕ) : J hsData :=
+  (hsE2 hHSLat).toArray.getD l 1
 
-@[expose] noncomputable def hsLetter (l : ℕ) : J hsData := hsE2.toArray.getD l 1
+@[expose] noncomputable def hsV (hHSLat : HSLat) (i : Fin 3) : J hsData :=
+  evalElt (hsE2 hHSLat).toArray (hsVWords.getD i [])
 
-@[expose] noncomputable def hsV (i : Fin 3) : J hsData :=
-  evalElt hsE2.toArray (hsVWords.getD i [])
-
-@[expose] noncomputable def hsWElts : List (J hsData) := hsWWords.map (evalElt hsE2.toArray)
+@[expose] noncomputable def hsWElts (hHSLat : HSLat) : List (J hsData) :=
+  hsWWords.map (evalElt (hsE2 hHSLat).toArray)
 
 end Elts
 
@@ -134,30 +139,35 @@ section Facts
 
 
 @[expose] def HSQuot1Fact : Prop :=
-  ∀ [HSLat], ∀ (N : Subgroup ↥(hsCtx.Y 1)) [N.Normal], IsPGroup 2 (↥(hsCtx.Y 1) ⧸ N) →
-    Nat.card (↥(hsCtx.Y 1) ⧸ N) ≤ 2
+  ∀ [hHSLat : HSLat], ∀ (N : Subgroup ↥((hsCtx hHSLat).Y 1)) [N.Normal],
+    IsPGroup 2 (↥((hsCtx hHSLat).Y 1) ⧸ N) → Nat.card (↥((hsCtx hHSLat).Y 1) ⧸ N) ≤ 2
 
 @[expose] def HSInclFact : Prop :=
-  ∀ [HSLat], ∀ j < 5, ∀ jj < 5,
-    (hsCtx.Y j ≤ hsCtx.Y jj ↔ jj ∈ CFSG.Quasithin.A312Hs.hsIncl[j]!)
+  ∀ [hHSLat : HSLat], ∀ j < 5, ∀ jj < 5,
+    ((hsCtx hHSLat).Y j ≤ (hsCtx hHSLat).Y jj ↔ jj ∈ CFSG.Quasithin.A312Hs.hsIncl[j]!)
 
 @[expose] def HSStructFact : Prop :=
-  ∀ [HSLat], CFSG.Quasithin.IsZ4StarExtra2 ↥(CFSG.pCore 2 ↥(hsCtx.Y 1)) ∧
-    CFSG.Quasithin.IsZ4Cubed ↥(CFSG.pCore 2 ↥(hsCtx.Y 2)) ∧
-    ∀ (N : Subgroup ↥(hsCtx.Y 2)) [N.Normal], IsPGroup 2 (↥(hsCtx.Y 2) ⧸ N) →
-      Nat.card (↥(hsCtx.Y 2) ⧸ N) ≤ 1
+  ∀ [hHSLat : HSLat], CFSG.Quasithin.IsZ4StarExtra2 ↥(CFSG.pCore 2 ↥((hsCtx hHSLat).Y 1)) ∧
+    CFSG.Quasithin.IsZ4Cubed ↥(CFSG.pCore 2 ↥((hsCtx hHSLat).Y 2)) ∧
+    ∀ (N : Subgroup ↥((hsCtx hHSLat).Y 2)) [N.Normal], IsPGroup 2 (↥((hsCtx hHSLat).Y 2) ⧸ N) →
+      Nat.card (↥((hsCtx hHSLat).Y 2) ⧸ N) ≤ 1
 
 @[expose] def HSA1Fact : Prop :=
-  ∀ [HSLat], CFSG.Quasithin.IsZ4StarExtra2 ↥(Subgroup.closure {x | x ∈ hsZ4Elt :: hsEElts}) ∧
-    Nat.card (Subgroup.closure {x | x ∈ hsZ4Elt :: hsEElts}) = 64 ∧
-    CFSG.Open.pCoreOf 2 (hsCtx.Y 1) = Subgroup.closure {x | x ∈ hsZ4Elt :: hsEElts}
+  ∀ [hHSLat : HSLat],
+    CFSG.Quasithin.IsZ4StarExtra2
+        ↥(Subgroup.closure {x | x ∈ hsZ4Elt hHSLat :: hsEElts hHSLat}) ∧
+      Nat.card (Subgroup.closure {x | x ∈ hsZ4Elt hHSLat :: hsEElts hHSLat}) = 64 ∧
+      CFSG.Open.pCoreOf 2 ((hsCtx hHSLat).Y 1) =
+        Subgroup.closure {x | x ∈ hsZ4Elt hHSLat :: hsEElts hHSLat}
 
 @[expose] def HSA2Fact : Prop :=
-  ∀ [HSLat], hsE2.length = 4 ∧ E8Basis hsV ∧
-    (∀ l < 4, ∀ i : Fin 3, hsLetter l * hsV i * (hsLetter l)⁻¹ = e8Elt hsV fun r => hsMat l r i) ∧
-    CFSG.Quasithin.IsZ4Cubed ↥(Subgroup.closure {x | x ∈ hsWElts}) ∧
-    Nat.card (Subgroup.closure {x | x ∈ hsWElts}) = 64 ∧
-    CFSG.Open.pCoreOf 2 (hsCtx.Y 2) = Subgroup.closure {x | x ∈ hsWElts}
+  ∀ [hHSLat : HSLat], (hsE2 hHSLat).length = 4 ∧ E8Basis (hsV hHSLat) ∧
+    (∀ l < 4, ∀ i : Fin 3,
+      hsLetter hHSLat l * hsV hHSLat i * (hsLetter hHSLat l)⁻¹ =
+        e8Elt (hsV hHSLat) fun r => hsMat l r i) ∧
+    CFSG.Quasithin.IsZ4Cubed ↥(Subgroup.closure {x | x ∈ hsWElts hHSLat}) ∧
+    Nat.card (Subgroup.closure {x | x ∈ hsWElts hHSLat}) = 64 ∧
+    CFSG.Open.pCoreOf 2 ((hsCtx hHSLat).Y 2) = Subgroup.closure {x | x ∈ hsWElts hHSLat}
 
 end Facts
 

@@ -181,7 +181,7 @@ theorem thetaM_eq_bot (h : A5Cfg P q M F) : thetaM M = ⊥ := by
     rw [← map_pow, show u' ^ 2 = 1 from Subtype.ext (by simpa using hu2), map_one]
   have hle : Ψ.range ≤ Subgroup.centralizer ({Ψ u'} : Set _) := by
     rintro _ ⟨m, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (hcomm m m.2 u huθ)
   have h64 : Nat.card Ψ.range ∣ 2 ^ 6 := by

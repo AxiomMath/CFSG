@@ -72,7 +72,7 @@ theorem rank_tauMat_sub_one [CharP F 2] :
     rw [Matrix.sub_mulVec, tauMat_mulVec, Matrix.one_mulVec]
     funext x
     rcases x with i | i <;> fin_cases i <;>
-      (simp [hu, tauPerm, Equiv.swap_apply_def, CharTwo.sub_eq_add]; try ring)
+      (simp [hu, tauPerm, Equiv.swap_apply_def, CharTwo.sub_eq_add, add_comm])
   have hu0 : u ≠ 0 := by
     intro h
     have := congrFun h (Sum.inl 1)

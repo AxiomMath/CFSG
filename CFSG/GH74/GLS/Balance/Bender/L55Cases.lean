@@ -78,12 +78,12 @@ theorem l55_case_pgroup {p : ℕ} [Fact p.Prime] (h52ii : BenderL52ii p) (h52iv 
 
 theorem l55_normal_inf_centralizer {G : Type*} [Group G] (N : Subgroup G) [N.Normal] :
     (N ⊓ centralizer (N : Set G)).Normal := by
-  refine ⟨fun z hz g => ⟨Subgroup.Normal.conj_mem inferInstance z hz.1 g, ?_⟩⟩
+  refine ⟨fun z hz g => ⟨Subgroup.Normal.conj_mem z hz.1 g, ?_⟩⟩
   show g * z * g⁻¹ ∈ centralizer (N : Set G)
   rw [mem_centralizer_iff]
   intro n hn
   have hn' : g⁻¹ * n * g ∈ N := by
-    simpa using Subgroup.Normal.conj_mem inferInstance n hn g⁻¹
+    simpa using Subgroup.Normal.conj_mem n hn g⁻¹
   have h1 := mem_centralizer_iff.mp hz.2 _ hn'
   calc n * (g * z * g⁻¹) = g * ((g⁻¹ * n * g) * z) * g⁻¹ := by group
     _ = g * (z * (g⁻¹ * n * g)) * g⁻¹ := by rw [h1]

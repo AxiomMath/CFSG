@@ -59,27 +59,27 @@ theorem exists_perfect_cover {Y : Type} [Group Y] [Finite Y] (O : Subgroup Y) [O
     show QuotientGroup.mk' O y ∈ L
     rw [QuotientGroup.mk'_apply, hy]
     exact l.2
-  have hDtop : ∀ n, (derivedSeries P n).map q₀ = ⊤ := by
+  have hDtop : ∀ n, (Subgroup.derivedSeries P n).map q₀ = ⊤ := by
     intro n
-    rw [map_derivedSeries_eq hq₀ n]
+    rw [Subgroup.map_derivedSeries_eq hq₀ n]
     induction n with
     | zero => rfl
-    | succ n ih => rw [derivedSeries_succ, ih]; exact hL
+    | succ n ih => rw [Subgroup.derivedSeries_succ, ih]; exact hL
   obtain ⟨N, hN⟩ := (wellFounded_lt (α := ℕ)).has_min
-    (Set.range fun n => Nat.card (derivedSeries P n)) ⟨_, ⟨0, rfl⟩⟩
+    (Set.range fun n => Nat.card (Subgroup.derivedSeries P n)) ⟨_, ⟨0, rfl⟩⟩
   obtain ⟨⟨n₀, rfl⟩, hmin⟩ := hN
-  set D : Subgroup P := derivedSeries P n₀ with hD
-  have hle : derivedSeries P (n₀ + 1) ≤ D := by
-    rw [derivedSeries_succ, Subgroup.commutator_le]
+  set D : Subgroup P := Subgroup.derivedSeries P n₀ with hD
+  have hle : Subgroup.derivedSeries P (n₀ + 1) ≤ D := by
+    rw [Subgroup.derivedSeries_succ, Subgroup.commutator_le]
     intro a ha b hb
     rw [commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-  have hge : Nat.card D ≤ Nat.card (derivedSeries P (n₀ + 1)) := by
+  have hge : Nat.card D ≤ Nat.card (Subgroup.derivedSeries P (n₀ + 1)) := by
     by_contra hlt
     exact hmin _ ⟨n₀ + 1, rfl⟩ (not_le.1 hlt)
-  have hstab : derivedSeries P (n₀ + 1) = D := Subgroup.eq_of_le_of_card_ge hle hge
+  have hstab : Subgroup.derivedSeries P (n₀ + 1) = D := Subgroup.eq_of_le_of_card_ge hle hge
   have hDD : ⁅D, D⁆ = D := by
-    rw [← derivedSeries_succ]
+    rw [← Subgroup.derivedSeries_succ]
     exact hstab
   let U : Subgroup Y := D.map P.subtype
   have hUP : U ≤ P := by
@@ -90,7 +90,7 @@ theorem exists_perfect_cover {Y : Type} [Group Y] [Finite Y] (O : Subgroup Y) [O
     obtain ⟨p, hp, rfl⟩ := hu
     have hmap : D.map (MulAut.conjNormal (H := P) y).toMonoidHom = D := by
       rw [hD]
-      exact map_derivedSeries_eq (MulAut.conjNormal (H := P) y).surjective n₀
+      exact Subgroup.map_derivedSeries_eq (MulAut.conjNormal (H := P) y).surjective n₀
     have hmem : MulAut.conjNormal (H := P) y p ∈ D := by
       rw [← hmap]
       exact mem_map_of_mem _ hp

@@ -43,23 +43,23 @@ theorem pow_apply_mem {W : Submodule K V} (hW : ∀ x ∈ W, t x ∈ W) (n : ℕ
     (t ^ n) x ∈ W := by
   induction n with
   | zero => simpa using hx
-  | succ n ih => rw [pow_succ', Module.End.mul_apply]; exact hW _ ih
+  | succ n ih => rw [pow_succ', mul_apply_eq_comp]; exact hW _ ih
 
 theorem projC_apply_mem_of_inv {W : Submodule K V} (hW : ∀ x ∈ W, t x ∈ W) {x : V} (hx : x ∈ W) :
     projC t x ∈ W := by
-  simp only [projC, LinearMap.add_apply, Module.End.one_apply]
+  simp only [projC, LinearMap.add_apply, one_apply_eq_self]
   have h := fun n => pow_apply_mem hW n hx
   exact add_mem (add_mem (add_mem (add_mem (add_mem (add_mem hx (hW _ hx)) (h 2)) (h 3)) (h 4))
     (h 5)) (h 6)
 
 theorem projU₁_apply_mem_of_inv {W : Submodule K V} (hW : ∀ x ∈ W, t x ∈ W) {x : V}
     (hx : x ∈ W) : projU₁ t x ∈ W := by
-  simp only [projU₁, LinearMap.add_apply, Module.End.one_apply]
+  simp only [projU₁, LinearMap.add_apply, one_apply_eq_self]
   exact add_mem (add_mem (add_mem hx (hW _ hx)) (pow_apply_mem hW 2 hx)) (pow_apply_mem hW 4 hx)
 
 theorem projU₂_apply_mem_of_inv {W : Submodule K V} (hW : ∀ x ∈ W, t x ∈ W) {x : V}
     (hx : x ∈ W) : projU₂ t x ∈ W := by
-  simp only [projU₂, LinearMap.add_apply, Module.End.one_apply]
+  simp only [projU₂, LinearMap.add_apply, one_apply_eq_self]
   exact add_mem (add_mem (add_mem hx (pow_apply_mem hW 3 hx)) (pow_apply_mem hW 5 hx))
     (pow_apply_mem hW 6 hx)
 
@@ -82,7 +82,7 @@ theorem map_spU₁ (h7 : t ^ 7 = 1) : (spU₁ t).map t = spU₁ t := by
     exact apply_mem_spU₁ hx
   · intro x hx
     refine ⟨(t ^ 6) x, pow_apply_mem (fun _ hy => apply_mem_spU₁ hy) 6 hx, ?_⟩
-    rw [← Module.End.mul_apply, ← pow_succ', h7, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← pow_succ', h7, one_apply_eq_self]
 
 theorem map_spU₂ (h7 : t ^ 7 = 1) : (spU₂ t).map t = spU₂ t := by
   apply le_antisymm
@@ -90,7 +90,7 @@ theorem map_spU₂ (h7 : t ^ 7 = 1) : (spU₂ t).map t = spU₂ t := by
     exact apply_mem_spU₂ hx
   · intro x hx
     refine ⟨(t ^ 6) x, pow_apply_mem (fun _ hy => apply_mem_spU₂ hy) 6 hx, ?_⟩
-    rw [← Module.End.mul_apply, ← pow_succ', h7, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← pow_succ', h7, one_apply_eq_self]
 
 theorem map_span_of_mem_fixC {w : V} (hw : w ∈ fixC t) :
     (Submodule.span K {w}).map t = Submodule.span K {w} := by
@@ -132,8 +132,8 @@ theorem eq_span_of_fixed_point {W : Submodule K V} (h1 : finrank K W = 1)
     rcases eq_zero_or_eq_one_of_card hK c with rfl | rfl
     · exfalso
       apply hx0
-      have : (t ^ 7) x = x := by rw [h7, Module.End.one_apply]
-      rw [← this, pow_succ, Module.End.mul_apply, ← hc, zero_smul, map_zero]
+      have : (t ^ 7) x = x := by rw [h7, one_apply_eq_self]
+      rw [← this, pow_succ, mul_apply_eq_comp, ← hc, zero_smul, map_zero]
     · rw [← hc, one_smul]
   refine eq_span_of_le_fixC hK h7 ht hQt hB hV F ?_ h1 hs
   rw [hWx, Submodule.span_le, Set.singleton_subset_iff]

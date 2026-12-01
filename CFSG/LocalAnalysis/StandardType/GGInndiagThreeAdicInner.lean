@@ -77,9 +77,11 @@ theorem mem_sup_zpowers_of_threeAdic [Finite G] {J : Subgroup G} {x y : G}
   have hG0 : Nat.card G ≠ 0 := Nat.card_pos.ne'
   have hQ0 : Nat.card (↥J ⧸ Subgroup.center ↥J) ≠ 0 :=
     (Nat.pos_of_dvd_of_pos (Subgroup.card_quotient_dvd_card _) Nat.card_pos).ne'
-  have hle := (padicValNat_dvd_iff_le hG0).mp ((pow_padicValNat_dvd (p := 3)).trans h9)
-  rw [padicValNat.mul (by norm_num) (by positivity), padicValNat.mul (by norm_num) hQ0,
-    padicValNat.self (by norm_num)] at hle
+  have hle : multiplicity 3 (3 * (3 * Nat.card (↥J ⧸ Subgroup.center ↥J))) ≤ multiplicity 3 (Nat.card G) :=
+    (multiplicity_dvd_iff_le hG0).mp ((pow_multiplicity_dvd 3 (3 * (3 * Nat.card (↥J ⧸ Subgroup.center ↥J)))).trans h9)
+  rw [Nat.multiplicity_mul (by norm_num) (by positivity), Nat.multiplicity_mul (by norm_num) hQ0,
+    Nat.multiplicity_self (by norm_num)] at hle
+  simp only [Nat.padicValNat_def] at hle hv
   omega
 
 theorem mem_sup_centralizer_of_threeAdic [Finite G] {J : Subgroup G} {x y : G}

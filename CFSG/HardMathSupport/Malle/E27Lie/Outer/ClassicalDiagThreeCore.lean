@@ -60,7 +60,7 @@ theorem scalar_of_commute_irreducible [FiniteDimensional F V] (hV : finrank F V 
     by_contra hne
     apply hv
     have h1 : φ e⁻¹ (φ e v) = v := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel₀ hne, map_one]; rfl
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel₀ hne, map_one]; rfl
     rw [← h1]
     have : φ e v = 0 := he
     rw [this, map_zero]
@@ -76,7 +76,7 @@ theorem scalar_of_commute_irreducible [FiniteDimensional F V] (hV : finrank F V 
       exact (congrArg (fun m => m v) this)
     rw [h1, ← he]
     show φ e' (φ e v) = φ e (φ e' v)
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, mul_comm]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, mul_comm]
   subst hge
   have he3 : e ^ 3 = algebraMap F E a := by
     apply hφinj
@@ -112,7 +112,7 @@ theorem scalar_of_commute_irreducible [FiniteDimensional F V] (hV : finrank F V 
     have hdet' := LinearMap.det_eq_sign_charpoly_coeff (φ e)
     rw [hdet, hch, hV] at hdet'
     have ha : a = 1 := by
-      simp [coeff_sub, coeff_X_pow, coeff_C] at hdet'
+      simp [coeff_X_pow, coeff_C] at hdet'
       linear_combination (-1 : F) * hdet'
     subst ha
     have hirr' : Irreducible (X ^ 3 - C (1 : F) : F[X]) := by

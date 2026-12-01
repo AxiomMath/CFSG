@@ -60,7 +60,7 @@ theorem tableVII_cover_sylow (hC : TableVIICover Y w π) (S : Sylow 2 Y) :
       rw [Subgroup.mem_map] at hy
       obtain ⟨s, hs, rfl⟩ := hy
       rw [Subgroup.mem_centralizer_singleton_iff]
-      rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_iff.mp hxZ.2 s hs]
+      exact Commute.map (Subgroup.mem_centralizer_iff.mp hxZ.2 s hs) π
     have hdvd12 : Nat.card ((S : Subgroup Y).map π) ∣ 12 := by
       have h := Subgroup.card_dvd_of_le hmap_le
       rwa [hcardC] at h

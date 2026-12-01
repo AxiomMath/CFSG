@@ -21,7 +21,7 @@ theorem commutator_le_of_index_eq_two {G : Type*} [Group G] {H : Subgroup G} (hH
   have hcard : Nat.card (G ⧸ H) = 2 := by rw [← Subgroup.index_eq_card]; exact hH
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcyc : IsCyclic (G ⧸ H) := isCyclic_of_prime_card hcard
-  have hker := Abelianization.commutator_subset_ker (QuotientGroup.mk' H)
+  have hker := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' H)
   rwa [QuotientGroup.ker_mk'] at hker
 
 end OrdL2

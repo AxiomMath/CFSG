@@ -37,7 +37,7 @@ theorem fix_of_two_step {X : Type*} [Group X] (σ : X →* MulAut V) {L : Subgro
   have : IsMulCommutative (↥U₂ →* ↥U₁) := ⟨⟨mul_comm⟩⟩
   have hker : D.ker = ⊤ := by
     rw [eq_top_iff, ← hperf.commutator_eq_top]
-    exact Abelianization.commutator_subset_ker D
+    exact Group.Abelianization.commutator_le_ker D
   intro l hl v hv
   have h3 : D ⟨l, hl⟩ = 1 := MonoidHom.mem_ker.mp (hker ▸ Subgroup.mem_top _)
   have h4 := congrArg Subtype.val (DFunLike.congr_fun h3 ⟨v, hv⟩)

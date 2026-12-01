@@ -74,7 +74,7 @@ theorem map_pPrimeCoreOf_le_involutionOddCore {x y : G} (hy : orderOf y = 2)
   have hWC : W ≤ centralizer ({v} : Set (CentralizerBar x)) := by
     rw [hW]
     rintro _ ⟨d, hd, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hda : (d : G) * y = y * d := hDy d (Subgroup.mem_subgroupOf.mp hd)
     rw [hvdef, ← map_mul, ← map_mul]
     congr 1

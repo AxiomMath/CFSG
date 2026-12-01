@@ -69,7 +69,7 @@ private theorem rk_eq_of_card_pairVec {n : ℕ} (H : Subgroup (PairN n))
     obtain ⟨a, b, rfl⟩ := pairVec_surj w
     exact h a b
   unfold rk
-  rw [hcard, Nat.card_eq_fintype_card, hc, padicValNat.prime_pow]
+  rw [hcard, Nat.card_eq_fintype_card, hc, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 private theorem rho_fix_iff {ρ : Multiplicative (Fin 4 → ZMod 2) →* MulAut (PairN 4)}
     (hρa : ∀ ε a b : Fin 4 → ZMod 2,

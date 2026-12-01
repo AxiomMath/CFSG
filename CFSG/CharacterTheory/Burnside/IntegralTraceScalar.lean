@@ -28,7 +28,7 @@ theorem Module.End.eq_smul_one_of_pow_eq_one_of_isIntegral_trace_div_finrank
         (Polynomial.isRoot_of_mem_roots hz)
     obtain ⟨v, hv⟩ := heig.exists_hasEigenvector
     have hvpow := hv.pow_apply n
-    rw [hpow, Module.End.one_apply] at hvpow
+    rw [hpow, one_apply_eq_self] at hvpow
     have hzsmul : (z ^ n - 1) • v = 0 := by
       rw [sub_smul, one_smul, ← hvpow, sub_self]
     rcases smul_eq_zero.mp hzsmul with hz | hvzero

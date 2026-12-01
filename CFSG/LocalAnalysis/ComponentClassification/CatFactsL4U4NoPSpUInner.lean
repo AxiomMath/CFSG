@@ -187,8 +187,8 @@ theorem false_of_inner_fixed (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1) {A : GL (Fin 4
   have hA'op : ∀ v, unitaryOp A' v = (A : Matrix (Fin 4) (Fin 4) K) *ᵥ v := toSesqGU_apply h A hAu
   have hAA' : unitaryOp A' * unitaryOp A' = c • 1 := by
     refine LinearMap.ext fun v => ?_
-    rw [Module.End.mul_apply, hA'op, hA'op, Matrix.mulVec_mulVec, hc, LinearMap.smul_apply,
-      Module.End.one_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
+    rw [mul_apply_eq_comp, hA'op, hA'op, Matrix.mulVec_mulVec, hc, LinearMap.smul_apply,
+      one_apply_eq_self, Matrix.smul_mulVec, Matrix.one_mulVec]
   have hcN : h.norm c = 1 := by
     have e : uStar h ((A : Matrix (Fin 4) (Fin 4) K) * (A : Matrix (Fin 4) (Fin 4) K)) *
         ((A : Matrix (Fin 4) (Fin 4) K) * (A : Matrix (Fin 4) (Fin 4) K)) = 1 := by
@@ -218,7 +218,7 @@ theorem false_of_inner_fixed (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1) {A : GL (Fin 4
         apply Matrix.toLin'.injective
         refine LinearMap.ext fun v => ?_
         have := congrArg (fun T : Module.End K (Fin 4 → K) => T v) hAd
-        simp only [LinearMap.smul_apply, Module.End.one_apply] at this
+        simp only [LinearMap.smul_apply, one_apply_eq_self] at this
         rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
         exact this
       apply hα1
@@ -370,12 +370,12 @@ theorem false_of_inner_fixed (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1) {A : GL (Fin 4
         (-l) ^ Module.finrank K (eigenMinus l (unitaryOp A')) by rw [hdP, hdM]]
       refine det_eq_of_isCompl_smul hcompl (fun v hv => ?_) (fun v hv => ?_)
       · have hv' : (invSMulOp l (unitaryOp A') - 1) v = 0 := hv
-        rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, invSMulOp,
+        rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, invSMulOp,
           LinearMap.smul_apply] at hv'
         conv_rhs => rw [← hv']
         rw [smul_smul, mul_inv_cancel₀ hl0, one_smul]
       · have hv' : (invSMulOp l (unitaryOp A') + 1) v = 0 := hv
-        rw [LinearMap.add_apply, Module.End.one_apply, add_eq_zero_iff_eq_neg, invSMulOp,
+        rw [LinearMap.add_apply, one_apply_eq_self, add_eq_zero_iff_eq_neg, invSMulOp,
           LinearMap.smul_apply] at hv'
         have : unitaryOp A' v = l • (l⁻¹ • unitaryOp A' v) := by
           rw [smul_smul, mul_inv_cancel₀ hl0, one_smul]

@@ -76,7 +76,7 @@ theorem chi_mul_cover {ρ : Representation k ↥(TwistedE6.fixedGroup K σ) V} {
     mul_mem hh hh'
   have h1 := ht.2.2.1 _ hmul
   have h2 : ρ (h * h') y = (χ h * χ h') • y := by
-    rw [map_mul, Module.End.mul_apply, ht.2.2.1 _ hh', map_smul, ht.2.2.1 _ hh, smul_smul, mul_comm]
+    rw [map_mul, mul_apply_eq_comp, ht.2.2.1 _ hh', map_smul, ht.2.2.1 _ hh, smul_smul, mul_comm]
   exact smul_left_injective k ht.2.1 (h1.symm.trans h2)
 
 include hf hK hσ in
@@ -85,7 +85,7 @@ theorem chi_one_cover {ρ : Representation k ↥(TwistedE6.fixedGroup K σ) V} {
     (ht : IsCoverType (twistedE6CoverRankOne hf hK σ hσ) ρ y χ J) : χ 1 = 1 := by
   apply smul_left_injective k ht.2.1
   show χ 1 • y = (1 : k) • y
-  rw [← ht.2.2.1 1 (one_mem _), map_one, Module.End.one_apply, one_smul]
+  rw [← ht.2.2.1 1 (one_mem _), map_one, one_apply_eq_self, one_smul]
 
 include hf hK hσ in
 theorem chi_list_prod_cover {ρ : Representation k ↥(TwistedE6.fixedGroup K σ) V} {y : V}

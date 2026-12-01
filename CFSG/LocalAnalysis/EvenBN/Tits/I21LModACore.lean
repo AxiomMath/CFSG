@@ -479,7 +479,7 @@ theorem modA_perm (B : A6Base J a) (Tw : A6Twist J a T)
     intro U hU g hg _ ⟨u, hu, hv⟩
     refine ⟨(n⁻¹ * g * n) u, hU _ (hn g hg) u hu, ?_⟩
     rw [← hv]
-    simp [LinearEquiv.mul_apply]
+    simp [mul_apply_eq_comp]
   have hne : M ≠ M.map (T : V →ₗ[ZMod 2] V) := by
     intro h
     have h1 := modA_inf_eq_bot B Tw hM sM

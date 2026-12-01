@@ -104,7 +104,7 @@ theorem finite_setOf_entrywiseFrobGL_eq {n : ℕ} (hn : 1 ≤ n) :
   classical
   set P : Polynomial k := Polynomial.X ^ (p ^ n) - Polynomial.X with hPdef
   have hq : 1 < p ^ n := Nat.one_lt_pow (by omega) (Fact.out : p.Prime).one_lt
-  have hP : P ≠ 0 := FiniteField.X_pow_card_sub_X_ne_zero k hq
+  have hP : P ≠ 0 := Polynomial.X_pow_sub_X_ne_zero (R := k) hq
   let φ : ModGL τ k → Label τ → Label τ → k := fun g b l =>
     ((g : Module.End k (RootModule τ k)) (Finsupp.single b 1)) l
   have hφ : Function.Injective φ := fun g g' h =>

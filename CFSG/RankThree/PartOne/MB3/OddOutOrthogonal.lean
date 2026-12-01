@@ -27,7 +27,7 @@ theorem linearConjugationHom_range_eq_orthD :
     exact ⟨g, rfl⟩
 
 theorem orthD_relIndex_inner_not_dvd [Finite K] (hQ : ∃ v, Q v ≠ 0)
-    (hab : Nat.card (Abelianization (matrixIsometries Q)) ≤ 4) {p : ℕ} (hp : p.Prime)
+    (hab : Nat.card (Group.Abelianization (matrixIsometries Q)) ≤ 4) {p : ℕ} (hp : p.Prime)
     (hp5 : 5 ≤ p) :
     ¬ p ∣ (CFSG.ComponentClassification.OuterAutomorphisms.inner
       (matrixProjectiveDerived Q)).relIndex (orthD Q) := by
@@ -39,7 +39,7 @@ theorem orthD_relIndex_inner_not_dvd [Finite K] (hQ : ∃ v, Q v ≠ 0)
     isometryConjugationHom_range_le Q
   rw [← linearConjugationHom_range_eq_orthD, ← Subgroup.relIndex_mul_relIndex _ _ _ h1 h2]
   intro hdvd
-  have : Finite (Abelianization (matrixIsometries Q)) := inferInstance
+  have : Finite (Group.Abelianization (matrixIsometries Q)) := inferInstance
   rcases (Nat.Prime.dvd_mul hp).mp hdvd with h | h
   · have h3 := h.trans (relIndex_inner_dvd Q)
     have h4 := Nat.le_of_dvd Nat.card_pos h3
@@ -52,7 +52,7 @@ theorem orthD_relIndex_inner_not_dvd [Finite K] (hQ : ∃ v, Q v ≠ 0)
     omega
 
 theorem orthD_D2_of_bound [Finite K] (hQ : ∃ v, Q v ≠ 0)
-    (hab : Nat.card (Abelianization (matrixIsometries Q)) ≤ 4) {p : ℕ} (hp : p.Prime)
+    (hab : Nat.card (Group.Abelianization (matrixIsometries Q)) ≤ 4) {p : ℕ} (hp : p.Prime)
     (hp5 : 5 ≤ p) {δ : MulAut (matrixProjectiveDerived Q)} (hδ : δ ∈ orthD Q) {k : ℕ}
     (hk : δ ^ (p ^ k) ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner
       (matrixProjectiveDerived Q)) :
@@ -76,7 +76,7 @@ theorem orthD_D2_of_bound [Finite K] (hQ : ∃ v, Q v ≠ 0)
   exact Subgroup.mem_subgroupOf.mp hmem
 
 theorem outPNice_of_image_top_gen [Finite K] (hQ : ∃ v, Q v ≠ 0)
-    (hab : Nat.card (Abelianization (matrixIsometries Q)) ≤ 4) {p : ℕ} (hp : p.Prime)
+    (hab : Nat.card (Group.Abelianization (matrixIsometries Q)) ≤ 4) {p : ℕ} (hp : p.Prime)
     (hp5 : 5 ≤ p) (htop : matrixProjectiveImage Q = ⊤) :
     OutPNice p (matrixProjectiveDerived Q) := by
   obtain ⟨g₀, hg₀⟩ := exists_gen Q
@@ -97,7 +97,7 @@ theorem outPNice_of_image_top_gen [Finite K] (hQ : ∃ v, Q v ≠ 0)
       exact ⟨k, (mem_orthD_iff Q _).mpr ⟨⟨g₀ ^ k * h, hk⟩, by rw [map_mul, map_zpow]⟩⟩)
 
 theorem outPChain_of_image_index_le_three_gen [Finite K] (hQ : ∃ v, Q v ≠ 0)
-    (hab : Nat.card (Abelianization (matrixIsometries Q)) ≤ 4) {p : ℕ} (hp : p.Prime)
+    (hab : Nat.card (Group.Abelianization (matrixIsometries Q)) ≤ 4) {p : ℕ} (hp : p.Prime)
     (hp5 : 5 ≤ p) (hidx : (matrixProjectiveImage Q).index ≤ 3) :
     OutPChain p (matrixProjectiveDerived Q) := by
   have hp3 : 3 < p := by omega

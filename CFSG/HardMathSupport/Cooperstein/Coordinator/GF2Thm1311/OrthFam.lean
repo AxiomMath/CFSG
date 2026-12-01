@@ -20,7 +20,7 @@ theorem kleinBigInv_POmegaPlus_ge_five {X : Type} [Group X] {n m : ℕ} (hn : 5 
   obtain ⟨-, hnd, hT, -⟩ := coordinate_model_witness_plus h K hK e
   have hab := orthogonal_model_isometry_abelianization_order_bound X .POmegaPlus
     (.inr (.inl rfl)) n 2 m h K hK (quadPlus n K) (coe_quadPlus n K) e
-  have hab' : Nat.card (Abelianization (matrixIsometries (coordinateQuadPlus n K))) ≤ 2 := by
+  have hab' : Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadPlus n K))) ≤ 2 := by
     rw [show coordinateQuadPlus n K = reindexQuadraticForm (plusIndexEquiv n) (quadPlus n K)
       from rfl, card_abelianization_matrixIsometries_reindex]
     exact hab.2.2 rfl
@@ -45,7 +45,7 @@ theorem kleinBigInv_POmegaMinus {X : Type} [Group X] {n m : ℕ} (hm : m ≠ 2 �
   have hab := orthogonal_model_isometry_abelianization_order_bound X .POmegaMinus
     (.inr (.inr rfl)) n 2 m h K hK b c hirr (quadMinus n K b c) (coe_quadMinus n K b c) e
   have hab' :
-      Nat.card (Abelianization (matrixIsometries (coordinateQuadMinus n K hn1 b c))) ≤ 2 := by
+      Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadMinus n K hn1 b c))) ≤ 2 := by
     rw [show coordinateQuadMinus n K hn1 b c =
       reindexQuadraticForm (minusIndexEquiv n hn1) (quadMinus n K b c) from rfl,
       card_abelianization_matrixIsometries_reindex]

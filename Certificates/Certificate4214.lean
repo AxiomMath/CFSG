@@ -23,7 +23,7 @@ theorem certificate4214 :
     ∀ (z₀ : J hsData),
       (tab hsData.n z₀).toArray = hsSLP[164]! →
         (¬ ∀ g : J hsData, g * z₀ = z₀ * g) ∧
-          RWit CFSG.QuasithinUnique.Ch1.SporLat.HS.hsCtx z₀ 5 15 :=
+          RWit (CFSG.QuasithinUnique.Ch1.SporLat.HS.hsCtx CFSG.QuasithinUnique.Ch1.SporLat.HS.hsLat_of_cert) z₀ 5 15 :=
   ⟨CFSG.KD.E68S4214.j2_ok, fun z₀ hzT => CFSG.KD.E68S4214.hs_wit z₀ hzT⟩
 
 end Certificates

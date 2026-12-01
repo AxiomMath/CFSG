@@ -34,8 +34,8 @@ theorem isCyclic_centralizer_PSL2 {K : Type} [Field K] [Finite K] {p : ℕ} (hp 
     (coordinateD K ⊓ Subgroup.centralizer {f y}) fun g => ⟨coordinateG_le_D K
       (coordinatePSLAction_range_eq_G K ▸ ⟨g, rfl⟩), ?_⟩)) ?_
   · change f (g : PSL(2, K)) ∈ Subgroup.centralizer {f y}
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.1 g.2]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.1 g.2).map f
   · intro g g' h
     exact Subtype.ext (hfinj (congrArg Subtype.val h))
 
@@ -103,9 +103,10 @@ theorem exists_smallRee_involution_centralizer_factor (hK : Nat.card K = 3 ^ (2 
         change e.symm ⟨_, _⟩ = e.symm ⟨_, _⟩ * e.symm ⟨_, _⟩
         rw [← map_mul]
         rfl) } ?_
-  · rw [Subgroup.mem_centralizer_singleton_iff, hy', ← map_mul, ← map_mul]
-    congr 1
-    exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 l.2.2)
+  · rw [Subgroup.mem_centralizer_singleton_iff, hy']
+    have h2 : Commute (⟨(l : ModGL ReeTag.G2.tag K), l.2.1⟩ : ↥ψ.range) ⟨y, hy⟩ :=
+      Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 l.2).2).eq
+    exact h2.map e.symm
   · intro l l' h
     have h1 : e.symm ⟨l, l.2.1⟩ = e.symm ⟨l', l'.2.1⟩ := congrArg Subtype.val h
     have h2 := e.symm.injective h1
@@ -521,8 +522,8 @@ theorem smallRee_commutator_le_pPrimeCore (ha : 1 ≤ a) (hK : Nat.card K = 3 ^ 
       rw [Subgroup.coe_subtype, ← Subgroup.coe_pow, hT₀sq u hu, OneMemClass.coe_one]
     · rw [Subgroup.card_map_of_injective (ReeTag.G2.reeGamma K a).subtype_injective, hT₀8]
     · rintro _ ⟨u, hu, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.coe_subtype, ← Subgroup.coe_mul,
-        ← Subgroup.coe_mul, hT₀x u hu]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact (show Commute u x₀ from hT₀x u hu).map (ReeTag.G2.reeGamma K a).subtype
   let ψ : A →* MulAut S := S.normalizerMonoidHom.comp (Subgroup.inclusion hAN)
   let _ : MulDistribMulAction A S := MulDistribMulAction.compHom S ψ
   have hψ : ∀ (c : A) (h : S), ((c • h : S) : B) = c * h * (c : B)⁻¹ := fun c h => rfl
@@ -630,8 +631,8 @@ theorem small_Ree_plane_local_core_product_odd (a : ℕ) (ha : 1 ≤ a) (K : Typ
           apply hinj
           rw [map_mul, map_mul, hg₀, ← hbg]
           exact h1
-        rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.coe_subtype, ← Subgroup.coe_mul,
-          ← Subgroup.coe_mul, h2]
+        rw [Subgroup.mem_centralizer_singleton_iff]
+        exact (show Commute g g₀ from h2).map (ReeTag.G2.reeGamma K a).subtype
       exact smallRee_false_of_plane_le_centralizer_involution hK hp hp3 g₀.2
         (by rw [Subgroup.orderOf_coe, hg₀ord]) E hEΓ hEel hEcard hEz
   have hAN : ∀ t ∈ A, A ≤ Subgroup.normalizer ((inSubgroup (aschbacherSolvableCore p)

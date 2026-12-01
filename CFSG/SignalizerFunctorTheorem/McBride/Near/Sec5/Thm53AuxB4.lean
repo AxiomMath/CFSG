@@ -52,8 +52,8 @@ theorem isSolvableSection_of_le {X K M₁ M₂ : Subgroup G} (hsec : IsSolvableS
     (hM₁ : M₁ ≤ X) (hKM₂ : K ≤ M₂) : IsSolvableSection M₁ M₂ := by
   obtain ⟨n, hn⟩ := hsec
   refine ⟨n, fun x hx => ?_⟩
-  have h1 : (Subgroup.inclusion hM₁) x ∈ derivedSeries ↥X n :=
-    map_derivedSeries_le_derivedSeries (Subgroup.inclusion hM₁) n ⟨x, hx, rfl⟩
+  have h1 : (Subgroup.inclusion hM₁) x ∈ Subgroup.derivedSeries ↥X n :=
+    Subgroup.map_derivedSeries_le_derivedSeries (Subgroup.inclusion hM₁) n ⟨x, hx, rfl⟩
   have h2 := hn h1
   exact hKM₂ h2
 

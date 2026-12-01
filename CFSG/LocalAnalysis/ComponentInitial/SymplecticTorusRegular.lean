@@ -81,7 +81,7 @@ theorem centralizer_torusHom_eq_torus_sp4 {t : Fin 2 → Kˣ}
     rw [mem_centralizer_singleton_iff] at hy
     exact mem_torus_of_commute_torusHom_sp4 hinj hy
   · rintro _ ⟨s, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, mul_comm]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, mul_comm]
 
 theorem exists_regular_torus_sp4 [Finite K] [CharP K 2] {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
     (hr3 : r ≠ 3) (hrd : r ∣ Nat.card K - 1) :

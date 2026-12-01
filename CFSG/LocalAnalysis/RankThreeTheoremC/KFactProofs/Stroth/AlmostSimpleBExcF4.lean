@@ -30,8 +30,6 @@ theorem chainFactors_f4ChainA2A1 : chainFactors f4ChainA2A1 = [(2, 1), (3, 1), (
 
 theorem chainFactors_f4ChainB3 : chainFactors f4ChainB3 = [(4, 1), (2, 3), (3, 1), (2, 1)] := rfl
 
-variable [Fintype (WeylGroup .F4)]
-
 theorem parabolicSum_F4_univ_eq (q : ℕ) :
     parabolicSum .F4 Set.univ q = (f4Full.map fun f => geomSum f.1 f.2 q).prod := by
   rw [parabolicSum_univ, sum_length_F4]
@@ -65,7 +63,6 @@ theorem noSylowNormalizesTwo_F4 {K : Type} [Field K] [Finite K] [CharP K 2] {p :
     (he : orderOf ((Nat.card K : ℕ) : ZMod p) = e) (h346 : e = 3 ∨ e = 4 ∨ e = 6) :
     NoSylowNormalizesTwo p (adjointGroup Tag.F4 K) := by
   classical
-  have : Fintype (WeylGroup .F4) := Fintype.ofFinite _
   have he3 : 3 ≤ e := by omega
   have hB : 12 < p * e := by
     have := Nat.mul_le_mul hp5 he3

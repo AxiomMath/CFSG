@@ -185,7 +185,8 @@ theorem involution_data_of_doubleCover {p n k : ℕ} (hp : p.Prime) (hp2 : p ≠
     have hle : (φ.comp (F.subgroupOf C).subtype).range ≤
         Subgroup.centralizer ({ū} : Set (Equiv.Perm (Fin n))) := by
       rintro _ ⟨x, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, hū, MonoidHom.comp_apply, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hū, MonoidHom.comp_apply,
+        ← map_mul, ← map_mul]
       congr 1
       apply Subtype.ext
       show ((x : ↥C) : K) * u = u * ((x : ↥C) : K)

@@ -44,37 +44,37 @@ variable {a b c d ζ : Module.End K V} (h : QDRel a b c d ζ)
 include h
 
 theorem aa' (v : V) : a (a v) = ζ v := by
-  rw [← Module.End.mul_apply, h.aa]
+  rw [← mul_apply_eq_comp, h.aa]
 
 theorem bb' (v : V) : b (b v) = ζ v := by
-  rw [← Module.End.mul_apply, h.bb]
+  rw [← mul_apply_eq_comp, h.bb]
 
 theorem cc' (v : V) : c (c v) = ζ v := by
-  rw [← Module.End.mul_apply, h.cc]
+  rw [← mul_apply_eq_comp, h.cc]
 
 theorem dd' (v : V) : d (d v) = v := by
-  rw [← Module.End.mul_apply, h.dd, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, h.dd, one_apply_eq_self]
 
 theorem zz' (v : V) : ζ (ζ v) = v := by
-  rw [← Module.End.mul_apply, h.zz, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, h.zz, one_apply_eq_self]
 
 theorem ba' (v : V) : b (a v) = ζ (a (b v)) := by
-  rw [← Module.End.mul_apply, h.ba, Module.End.mul_apply, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, h.ba, mul_apply_eq_comp, mul_apply_eq_comp]
 
 theorem ab' (v : V) : a (b v) = ζ (b (a v)) := by
   rw [h.ba', h.zz']
 
 theorem dc' (v : V) : d (c v) = ζ (c (d v)) := by
-  rw [← Module.End.mul_apply, h.dc, Module.End.mul_apply, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, h.dc, mul_apply_eq_comp, mul_apply_eq_comp]
 
 theorem ac' (v : V) : a (c v) = c (a v) := by
-  rw [← Module.End.mul_apply, h.ac, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, h.ac, mul_apply_eq_comp]
 
 theorem ad' (v : V) : a (d v) = d (a v) := by
-  rw [← Module.End.mul_apply, h.ad, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, h.ad, mul_apply_eq_comp]
 
 theorem bd' (v : V) : b (d v) = d (b v) := by
-  rw [← Module.End.mul_apply, h.bd, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, h.bd, mul_apply_eq_comp]
 
 theorem za (v : V) : ζ (a v) = a (ζ v) := by
   rw [← h.aa' (a v), h.aa' v]
@@ -249,13 +249,13 @@ theorem commutant_scalar (h2 : (2 : K) ≠ 0) (hV : finrank K V = 4) (G : Module
   have hspan : Submodule.span K (Set.range ![u, a u, c u, a (c u)]) = ⊤ :=
     LinearIndependent.span_eq_top_of_card_eq_finrank' hli (by simp [hV])
   have hGa' : ∀ v, G (a v) = a (G v) := fun v => by
-    rw [← Module.End.mul_apply, hGa, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, hGa, mul_apply_eq_comp]
   have hGb' : ∀ v, G (b v) = b (G v) := fun v => by
-    rw [← Module.End.mul_apply, hGb, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, hGb, mul_apply_eq_comp]
   have hGc' : ∀ v, G (c v) = c (G v) := fun v => by
-    rw [← Module.End.mul_apply, hGc, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, hGc, mul_apply_eq_comp]
   have hGd' : ∀ v, d (G v) = G (d v) := fun v => by
-    rw [← Module.End.mul_apply, ← hGd, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, ← hGd, mul_apply_eq_comp]
   have hζall : ∀ v, ζ v = -v := by
     intro v
     have hv : v ∈ Submodule.span K (Set.range ![u, a u, c u, a (c u)]) := by

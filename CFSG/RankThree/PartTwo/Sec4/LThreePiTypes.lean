@@ -336,7 +336,7 @@ theorem cycThree_conj_diagUnits (a b c : Kˣ) :
   rw [Units.val_mul, Units.val_mul, show ((cycThree⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
     !![0, 1, 0; 0, 0, 1; 1, 0, 0] from rfl, coe_cycThree, coe_diagUnits_eq, coe_diagUnits_eq]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp
 
 theorem cycThree_inv_conj_diagUnits (a b c : Kˣ) :
     cycThree⁻¹ * diagUnits a b c * cycThree = diagUnits b c a := by

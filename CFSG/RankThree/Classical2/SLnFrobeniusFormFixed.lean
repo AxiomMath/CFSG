@@ -109,7 +109,7 @@ theorem eqLocus_conjSLn_frobenius_split (hℓ : ℓ.Prime) (hf : 1 ≤ f) (hk : 
   set Hs : SL(n, Ω) := ⟨H, hHdet⟩ with hHsdef
   have hBHs : B = Hs⁻¹ * Matrix.SpecialLinearGroup.map Fr Hs := Subtype.ext (by
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.map_apply_coe,
-      RingHom.mapMatrix_apply, hσ, coe_inv_eq_nonsing_inv]
+      hσ, coe_inv_eq_nonsing_inv]
     change (Matrix.SpecialLinearGroup.toGL B : Matrix (Fin n) (Fin n) Ω) = _
     rw [hBH, Matrix.coe_units_inv])
   have hΦH : ∀ X, Φ X = Hs⁻¹ * Matrix.SpecialLinearGroup.map Fr (Hs * X * Hs⁻¹) * Hs := fun X => by
@@ -125,7 +125,7 @@ theorem eqLocus_conjSLn_frobenius_split (hℓ : ℓ.Prime) (hf : 1 ≤ f) (hk : 
       simpa only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply] using this
     · intro h
       apply Subtype.ext
-      rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, h]
+      rw [Matrix.SpecialLinearGroup.map_apply_coe, h]
   have hfix : ∀ X : SL(n, Ω), X ∈ Φ.eqLocus (MonoidHom.id _) ↔
       ∃ Y : SL(n, k), X = Hs⁻¹ * Matrix.SpecialLinearGroup.map (algebraMap k Ω) Y * Hs⁻¹⁻¹ := by
     intro X
@@ -202,7 +202,7 @@ theorem eqLocus_conjSLn_frobenius_unitary_canonical (hℓ : ℓ.Prime) (hf : 1 �
     change (A : Matrix (Fin n) (Fin n) Ω) *
         (↑(Matrix.SpecialLinearGroup.map Fr X)⁻¹ : Matrix (Fin n) (Fin n) Ω)ᵀ *
           (↑A⁻¹ : Matrix (Fin n) (Fin n) Ω) = _
-    rw [coe_inv_eq_nonsing_inv, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+    rw [coe_inv_eq_nonsing_inv, Matrix.SpecialLinearGroup.map_apply_coe, 
       hσ]
   obtain ⟨H, hHdet, -, hset⟩ :=
     matrix_graph_frobenius_unitary_descent hℓ hf hk hn A
@@ -679,7 +679,7 @@ private theorem transvection_mem_blockSpecialLinear_of_isDiag [IsAlgClosed K] [C
       rw [← hτD, hYdef, ← map_mul, hcomm, map_mul]
     have hcoe : ((Matrix.SpecialLinearGroup.map Fr D : SL(n, K)) : Matrix (Fin n) (Fin n) K) =
         Matrix.diagonal fun i => (d i : K) ^ q := by
-      rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, hD, coe_diagSLn]
+      rw [Matrix.SpecialLinearGroup.map_apply_coe, hD, coe_diagSLn]
       ext r s
       simp only [Matrix.map_apply, Matrix.diagonal_apply]
       split_ifs <;> simp [hFr, hq]
@@ -766,7 +766,7 @@ private theorem transvection_params_of_isDiag [IsAlgClosed K] [CharP K 2] {q : �
       split_ifs <;> simp_all
     rw [hT _ hdiag]
     ext i j
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply, hφ,
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply, hφ,
       pairEmbed_apply, pairEmbed_apply]
     split_ifs <;> simp_all [Matrix.one_apply]
   obtain ⟨b, hb0, hb, -⟩ := sl2_root_params_of_sl2Diag Fr hFr τ' hT'

@@ -323,7 +323,7 @@ theorem TB_semidihedral : Nonempty (M.TB ≃* CFSG.Open.SemidihedralGroup 4) := 
     intro k hk hRk
     have hdvd : orderOf R ∣ k := orderOf_dvd_of_pow_eq_one hRk
     have hord : orderOf R = 8 := by
-      refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) hR8 fun p hp hpd => ?_
+      refine orderOf_eq_of_pow_and_pow_div_prime hR8 fun p hp hpd => ?_
       have hp2 : p = 2 := by
         have : p ∣ 2 ^ 3 := hpd
         exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow this)
@@ -343,7 +343,7 @@ theorem TB_semidihedral : Nonempty (M.TB ≃* CFSG.Open.SemidihedralGroup 4) := 
     have h4 : 4 ∣ i.val := by
       have hdvd : orderOf R ∣ 2 * i.val := orderOf_dvd_of_pow_eq_one h2i
       have hord : orderOf R = 8 := by
-        refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) hR8 fun p hp hpd => ?_
+        refine orderOf_eq_of_pow_and_pow_div_prime hR8 fun p hp hpd => ?_
         have hp2 : p = 2 := by
           have : p ∣ 2 ^ 3 := hpd
           exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow this)

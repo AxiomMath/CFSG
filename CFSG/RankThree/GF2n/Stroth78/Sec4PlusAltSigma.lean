@@ -45,7 +45,7 @@ theorem exists_commutator_eq_a (S : Setting z E F) {a : G} {w : ℕ} (h : Sec3Hy
       ∃ hsH : s ∈ H z, (QuotientGroup.mk (⟨s, hsH⟩ : ↥(H z)) : Hbar z) ∈ Rbar S a ∧
         ⁅q, s⁆ = a := by
   classical
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   obtain ⟨α, hα1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp h.Rbar_ne_bot
   have hαR : (α : Hbar z) ∈ Rbar S a := α.2
   have hα1' : (α : Hbar z) ≠ 1 := fun h1 => hα1 (Subtype.ext h1)

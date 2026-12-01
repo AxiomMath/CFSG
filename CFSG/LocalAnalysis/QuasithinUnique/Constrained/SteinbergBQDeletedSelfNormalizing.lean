@@ -136,7 +136,7 @@ theorem fixes_pairVec_of_commute
     rw [h1, h2, add_zero, one_smul]
   have hcomm := congrArg (fun k : LinearMap.GeneralLinearGroup (ZMod 2) Δ =>
     (k : Δ →ₗ[ZMod 2] Δ) x) (hc τ)
-  simp only [Units.val_mul, Module.End.mul_apply] at hcomm
+  simp only [Units.val_mul, mul_apply_eq_comp] at hcomm
   set y : Δ := (h : Δ →ₗ[ZMod 2] Δ) x with hy
   have h3 : (h : Δ →ₗ[ZMod 2] Δ) ⟨pairVec a b, pairVec_mem hΔ a b⟩ =
       ((y : Fin m → ZMod 2) a + (y : Fin m → ZMod 2) b) •
@@ -150,8 +150,8 @@ theorem fixes_pairVec_of_commute
     have h5 : (⟨pairVec a b, pairVec_mem hΔ a b⟩ : Δ) = 0 := by
       have h6 := congrArg (((h⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) Δ) :
         Δ →ₗ[ZMod 2] Δ)) h3
-      rwa [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-        Module.End.one_apply, map_zero] at h6
+      rwa [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+        one_apply_eq_self, map_zero] at h6
     exact pairVec_ne_zero hab (congrArg Subtype.val h5)
   · rw [h3, h4, one_smul]
 
@@ -163,7 +163,7 @@ theorem eq_one_of_commute
   apply Units.ext
   rw [Units.val_one]
   exact eq_of_forall_pairVec hΔ (by omega) fun i j => by
-    rw [fixes_pairVec_of_commute hρ hΔ hm hc i j, Module.End.one_apply]
+    rw [fixes_pairVec_of_commute hρ hΔ hm hc i j, one_apply_eq_self]
 
 theorem rho_injective
     (hρ : ∀ σ (x : Δ) i, (((ρ σ : LinearMap.GeneralLinearGroup (ZMod 2) Δ) : Δ →ₗ[ZMod 2] Δ) x :
@@ -175,7 +175,7 @@ theorem rho_injective
   have hpair : ∀ i j : Fin m, i ≠ j → σ i = i ∨ σ i = j := by
     intro i j hij
     have h1 := rho_pairVec hρ hΔ σ i j
-    rw [hσ, Units.val_one, Module.End.one_apply] at h1
+    rw [hσ, Units.val_one, one_apply_eq_self] at h1
     have h2 := congrFun (congrArg Subtype.val h1) (σ i)
     change pairVec i j (σ i) = pairVec (σ i) (σ j) (σ i) at h2
     rw [pairVec_apply_left (σ.injective.ne hij), pairVec_apply] at h2

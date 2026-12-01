@@ -42,12 +42,18 @@ theorem coreParabolicSlice_of_radicalSzComponent
   have hL5 := h.padicValNat_five_card_L
   have h1 := one_le_padicValNat_five_two_pow h.odd_three_le.1
   have hK5 : 2 * padicValNat 5 (2 ^ (2 * n) + 1) ≤ padicValNat 5 (Nat.card K) := by
-    refine (padicValNat_dvd_iff_le Nat.card_pos.ne').mp ?_
+    simp only [Nat.padicValNat_def]
+    refine (multiplicity_dvd_iff_le (p := 5) (a := Nat.card K) Nat.card_pos.ne').mp ?_
     rw [pow_mul', pow_two]
-    exact (mul_dvd_mul pow_padicValNat_dvd pow_padicValNat_dvd).trans
+    exact (mul_dvd_mul (pow_multiplicity_dvd 5 (2 ^ (2 * n) + 1))
+        (pow_multiplicity_dvd 5 (2 ^ (2 * n) + 1))).trans
       ((pow_two (2 ^ (2 * n) + 1)) ▸ sq_dvd_card_of_lieModel_twistedF4 hK)
+  have h5dvd : 5 ∣ Nat.card L := by
+    apply dvd_of_one_le_multiplicity
+    rw [← Nat.padicValNat_def, hL5]
+    exact h1
   have hgrow := h.lt_padicValNat_card_normalizer (r := 5) (by norm_num) (by norm_num)
-    (dvd_of_one_le_padicValNat (hL5 ▸ h1)) (by omega)
+    h5dvd (by omega)
   omega
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UC410

@@ -216,6 +216,7 @@ theorem mem_NW_of_fusion [Finite G] (h : Stage2Hyp M t TH W φ) (hF : SplitFacts
     obtain ⟨c, hc, rfl⟩ := (mem_rhoImg hPN).1 hy
     refine ⟨(mem_rhoImg hTN).2 ⟨c, hc.1, rfl⟩, mem_centralizer_singleton_iff.2 ?_⟩
     have hcu : c * u = u * c := mem_centralizer_singleton_iff.1 hc.2
+    change rhoG W φ c * rhoG W φ u = rhoG W φ u * rhoG W φ c
     rw [← rhoG_mul (hPN hc) huN, ← rhoG_mul huN (hPN hc), hcu]
   have hρP : rhoImg W φ P = S ⊓ centralizer ({rhoG W φ u} : Set GL12) := by
     refine Subgroup.eq_of_le_of_card_ge hρPle ?_

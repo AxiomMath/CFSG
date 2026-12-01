@@ -393,9 +393,9 @@ theorem u1_elemOn [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hK : Na
       exact h1
     refine eq_of_agree_on (nondegenerate_polarBilin_restrict hsp.ndS) (fun x hx => ?_)
       (fun z hz => ?_) fun z _ => rfl
-    · rw [LinearEquiv.mul_apply, hc' x hx, map_smul, hc' x hx, smul_smul, hc2, one_smul]
+    · rw [mul_apply_eq_comp, hc' x hx, map_smul, hc' x hx, smul_smul, hc2, one_smul]
       rfl
-    · rw [LinearEquiv.mul_apply, hgfix z hz, hgfix z hz]
+    · rw [mul_apply_eq_comp, hgfix z hz, hgfix z hz]
   have hker2 : ∀ s ∈ π.ker, s * s = 1 := fun s hs => by
     rcases (hker s).mp hs with rfl | rfl
     · exact one_mul 1

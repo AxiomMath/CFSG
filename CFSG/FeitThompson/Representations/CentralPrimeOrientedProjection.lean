@@ -372,7 +372,7 @@ theorem natCard_E_dvd_relIndex_commutator_sub_one [Finite G] :
     (φ := (abelConjHom (P.subgroupOf L)).comp (E.subgroupOf L).subtype) hfree
   have hAcard : Nat.card ↥(E.subgroupOf L) = Nat.card ↥E :=
     Nat.card_congr (subgroupOfEquivOfLe h.E_le).toEquiv
-  have habel : Nat.card (Abelianization ↥(P.subgroupOf L))
+  have habel : Nat.card (Group.Abelianization ↥(P.subgroupOf L))
       = (⁅P, P⁆ : Subgroup G).relIndex P := by
     have he : ↥(P.subgroupOf L) ≃* ↥P := subgroupOfEquivOfLe h.P_le
     rw [Nat.card_congr (MulEquiv.abelianizationCongr he).toEquiv,

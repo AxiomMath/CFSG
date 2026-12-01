@@ -56,10 +56,10 @@ theorem rootL_apply_eq_self {a b : Fin 6} (hab : a ≠ b) {P : Finset (Fin 6)}
   rw [rootL_eq_map_conj ({a, b} : Finset (Fin 6)) P] at hz
   obtain ⟨t, ht, rfl⟩ := Subgroup.mem_map.mp hz
   change ((MulAut.conj (lin (flipGL (ZMod 2) P))) t) v = v
-  rw [MulAut.conj_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hfinv]
+  rw [MulAut.conj_apply, mul_apply_eq_comp, mul_apply_eq_comp, hfinv]
   rw [rootL_apply_eq_self_empty hab
     (lin_flipGL_mem_planeSpan P _ hv) t ht]
-  rw [← LinearEquiv.mul_apply, hff, LinearEquiv.coe_one, id]
+  rw [← mul_apply_eq_comp, hff, FunLike.coe_one_eq_id, id]
 
 theorem rootL_apply_mem {a b : Fin 6} (hab : a ≠ b) {P S : Finset (Fin 6)}
     (hS : ({a, b} : Finset (Fin 6)) ⊆ S) {z : V12 ≃ₗ[ZMod 2] V12}
@@ -70,7 +70,7 @@ theorem rootL_apply_mem {a b : Fin 6} (hab : a ≠ b) {P S : Finset (Fin 6)}
   rw [rootL_eq_map_conj ({a, b} : Finset (Fin 6)) P] at hz
   obtain ⟨t, ht, rfl⟩ := Subgroup.mem_map.mp hz
   change ((MulAut.conj (lin (flipGL (ZMod 2) P))) t) v ∈ planeSpan S
-  rw [MulAut.conj_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hfinv]
+  rw [MulAut.conj_apply, mul_apply_eq_comp, mul_apply_eq_comp, hfinv]
   exact lin_flipGL_mem_planeSpan P S
     (rootL_apply_mem_empty hab hS t ht (lin (flipGL (ZMod 2) P) v)
       (lin_flipGL_mem_planeSpan P S hv))

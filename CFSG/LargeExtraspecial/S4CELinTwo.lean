@@ -122,16 +122,16 @@ theorem ker_eq_bot_of_linPair_two (ha : a ≠ 0) (hdim : finrank (ZMod 2) V = 2)
   have hxx : x * x = 1 := h.eq_one_of_mem_Ept (hp 0) (mul_mem hxE hxE) (by
     rw [map_mul, hπx]
     refine hext _ _ ?_ ?_ <;>
-      simp only [LinearEquiv.mul_apply, map_add, hX0, hX1, c2, LinearEquiv.coe_one, id_eq])
+      simp only [mul_apply_eq_comp, map_add, hX0, hX1, c2, FunLike.coe_one_eq_id, id_eq])
   have hyy : y * y = 1 := h.eq_one_of_mem_Ept (hp 1) (mul_mem hyE hyE) (by
     rw [map_mul, hπy]
     refine hext _ _ ?_ ?_ <;>
-      simp only [LinearEquiv.mul_apply, map_add, hY0, hY1, c2, LinearEquiv.coe_one, id_eq])
+      simp only [mul_apply_eq_comp, map_add, hY0, hY1, c2, FunLike.coe_one_eq_id, id_eq])
   have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_left hxx
   have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_left hyy
   have hp01 : ∃ k, π k a = b 0 + b 1 := by
     obtain ⟨k, hk⟩ := hp 1
-    exact ⟨x * k, by rw [map_mul, LinearEquiv.mul_apply, hk, hπx, hX1, add_comm]⟩
+    exact ⟨x * k, by rw [map_mul, mul_apply_eq_comp, hk, hπx, hX1, add_comm]⟩
   have hxyx : x * y * x ∈ Ept π E a (b 0 + b 1) := by
     have := h.conj_mem_Ept (hp 1) hyE x
     rwa [hxi, hπx, hX1, add_comm] at this
@@ -141,7 +141,7 @@ theorem ker_eq_bot_of_linPair_two (ha : a ≠ 0) (hdim : finrank (ZMod 2) V = 2)
   have hbraid : x * y * x = y * x * y := h.eq_of_mem_Ept hp01 hxyx hyxy (by
     rw [map_mul, map_mul, map_mul, map_mul, hπx, hπy]
     refine hext _ _ ?_ ?_ <;>
-      simp only [LinearEquiv.mul_apply, map_add, hX0, hX1, hY0, hY1, c1, c3])
+      simp only [mul_apply_eq_comp, map_add, hX0, hX1, hY0, hY1, c1, c3])
   have hne : ∀ {e : K}, π e (b 0) ≠ b 0 ∨ π e (b 1) ≠ b 1 → π e ≠ 1 := by
     rintro e (he | he) h1 <;> rw [h1] at he <;> exact he rfl
   have hx1 : π x ≠ 1 := hne (Or.inr (by
@@ -152,7 +152,7 @@ theorem ker_eq_bot_of_linPair_two (ha : a ≠ 0) (hdim : finrank (ZMod 2) V = 2)
     exact fun e => b.ne_zero 1 (add_eq_left.mp e)))
   have hxyx0 : π (x * y * x) (b 0) = b 1 := by
     rw [map_mul, map_mul, hπx, hπy]
-    simp only [LinearEquiv.mul_apply, map_add, hX0, hX1, hY0, c1]
+    simp only [mul_apply_eq_comp, map_add, hX0, hX1, hY0, c1]
   have hxyx1 : π (x * y * x) ≠ 1 := hne (Or.inl (by rw [hxyx0]; exact hb10))
   have hb01 : b 0 + b 1 ≠ 0 := fun h0 => hb10 (by
     calc b 1 = b 0 + (b 1 + b 0) := (c1 _ _).symm
@@ -191,10 +191,10 @@ theorem ker_eq_bot_of_linPair_two (ha : a ≠ 0) (hdim : finrank (ZMod 2) V = 2)
   · exact absurd hz hx1
   · exact absurd hz hy1
   · exact absurd hz (hne (Or.inl (by
-      rw [map_mul, hπx, hπy, LinearEquiv.mul_apply, hY0, map_add, hX0, hX1, c1]
+      rw [map_mul, hπx, hπy, mul_apply_eq_comp, hY0, map_add, hX0, hX1, c1]
       exact hb10)))
   · exact absurd hz (hne (Or.inr (by
-      rw [map_mul, hπx, hπy, LinearEquiv.mul_apply, hX1, map_add, hY1, hY0, c1]
+      rw [map_mul, hπx, hπy, mul_apply_eq_comp, hX1, map_add, hY1, hY0, c1]
       exact hb10.symm)))
   · exact absurd hz hxyx1
 

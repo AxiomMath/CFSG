@@ -454,7 +454,7 @@ theorem false_of_mem_cent {W : Subgroup ↥mclP} (hW : IsElemAbelian 2 W) (h8 : 
     refine ⟨?_, mem_centralizer_singleton_iff.mpr ?_⟩
     · rw [hιapp]
       exact mclP.mul_mem (mclP.mul_mem (mclP.inv_mem hg) y.2) hg
-    · rw [← hιτ, ← map_mul, ← map_mul, hy]
+    · rw [commute_iff_eq, ← hιτ, ← map_mul, ← map_mul, hy]
   have hWn : (W : Set ↥mclP).ncard = 8 := by
     rw [← Nat.card_coe_set_eq]
     exact h8

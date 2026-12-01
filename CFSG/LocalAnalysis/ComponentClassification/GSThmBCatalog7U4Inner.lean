@@ -218,7 +218,7 @@ theorem false_of_inner [Finite K] (c : Sp4Rec.Config H)
       calc unitaryOp T⁻¹ v = unitaryOp T⁻¹ (unitaryOp T
           (Matrix.toLin' (↑A⁻¹ : Matrix (Fin 4) (Fin 4) K) v)) := by rw [h1]
         _ = Matrix.toLin' (↑A⁻¹ : Matrix (Fin 4) (Fin 4) K) v := by
-          rw [← Module.End.mul_apply, hinvT, Module.End.one_apply]
+          rw [← mul_apply_eq_comp, hinvT, one_apply_eq_self]
     rw [hTi, hTdef, unitaryOp_toSesqU, unitaryOp_toSesqUnitary, Matrix.toLin'_apply,
       Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
       hψA, Matrix.mul_assoc]

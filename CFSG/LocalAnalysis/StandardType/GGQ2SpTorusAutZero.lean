@@ -75,7 +75,7 @@ theorem torusAut_ycode_zero_pair [Finite K] [CharP K 2] (hK : Nat.card K = 2)
     Subgroup.commutator_le_self (levi m {i, j})
   have hr : PlaneRaw.rotEquiv m i j ∈ torusAut ζ m (Ycode ζ m (.zero {i, j})) := by
     refine ⟨rho i j hij sl2W * lam j sl2W, rho_mul_lam_mem_ycode_pair hK ζ hij, fun u => ?_⟩
-    rw [PlaneRaw.rotEquiv, LinearEquiv.mul_apply]
+    rw [PlaneRaw.rotEquiv, mul_apply_eq_comp]
     calc rho i j hij sl2W * lam j sl2W * tau ζ m u * (rho i j hij sl2W * lam j sl2W)⁻¹
         = rho i j hij sl2W * (lam j sl2W * tau ζ m u * (lam j sl2W)⁻¹) *
             (rho i j hij sl2W)⁻¹ := by group
@@ -113,7 +113,7 @@ theorem torusAut_ycode_zero_pair [Finite K] [CharP K 2] (hK : Nat.card K = 2)
     set y' : ↥(StatedSp m K) := y * lam j sl2W with hy'def
     have hy'ψ : ∀ u, y' * tau ζ m u * y'⁻¹ = tau ζ m (ψ u) := by
       intro u
-      rw [hy'def, hψdef, LinearEquiv.mul_apply]
+      rw [hy'def, hψdef, mul_apply_eq_comp]
       calc y * lam j sl2W * tau ζ m u * (y * lam j sl2W)⁻¹
           = y * (lam j sl2W * tau ζ m u * (lam j sl2W)⁻¹) * y⁻¹ := by group
         _ = y * tau ζ m (PlaneRaw.negEquiv m j u) * y⁻¹ := by

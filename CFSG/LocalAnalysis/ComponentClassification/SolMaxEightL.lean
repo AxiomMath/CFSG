@@ -196,7 +196,7 @@ theorem five_le_card_support_of_centralizer_le (S : Sig36 X t J 9 e E D)
     have hρ1 : ρ ⟨g⁻¹ * x * g, hHN hxH⟩ = 1 := by
       set y := ρ ⟨g⁻¹ * x * g, hHN hxH⟩ with hydef
       have hyC : y ∈ centralizer ({σ} : Set (Perm (Fin 9))) := by
-        rw [mem_centralizer_singleton_iff, hydef, hσdef, ← map_mul, ← map_mul]
+        rw [mem_centralizer_singleton_iff, commute_iff_eq, hydef, hσdef, ← map_mul, ← map_mul]
         congr 1
         exact Subtype.ext hxs
       have h1 : orderOf y ∣ 5 ^ a := by

@@ -84,7 +84,7 @@ theorem ggAutomizerJoin_le_ggAutomizer_of_rankOne_le {L Bs P : Subgroup G}
     ggAutomizerJoin L Bs 𝒦 ≤ ggAutomizer P Bs := by
   let φ : M.Group →* MulAut ↥Bs := (ggAutomizerJoin L Bs 𝒦).subtype.comp e.toMonoidHom
   have hcl : Subgroup.closure (Set.range M.simple) = ⊤ :=
-    M.toCoxeterSystem.subgroup_closure_range_simple
+    M.toCoxeterSystem.subgroupClosure_range_simple
   have hle : Subgroup.closure (Set.range M.simple) ≤ (ggAutomizer P Bs).comap φ := by
     rw [Subgroup.closure_le]
     rintro _ ⟨t, rfl⟩

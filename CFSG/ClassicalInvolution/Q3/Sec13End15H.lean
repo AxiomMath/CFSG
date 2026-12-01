@@ -494,7 +494,7 @@ theorem commutator_eq_top_local (h : EndHyp Ω) (h9 : Perp9 Ω) (s : TwinSit Ω 
     intro y hy
     have h1 : g⁻¹ * y * g ∈ K := mem_conjSub_iff.mp hy
     have h2 : g * (g⁻¹ * y * g) * g⁻¹ ∈ commutator G :=
-      Subgroup.Normal.conj_mem inferInstance _ (hK h1) g
+      Subgroup.Normal.conj_mem (H := commutator G) _ (hK h1) g
     have e : g * (g⁻¹ * y * g) * g⁻¹ = y := by group
     rw [e] at h2
     exact h2
@@ -844,11 +844,11 @@ private theorem e15h2_transfer_core {Γ : Type} [Group Γ] [Finite Γ] (hperf : 
     exact hn⟩
   have hconj : ∀ (y b : Γ), b ∈ B → b * y * b⁻¹ = y := fun y b hb => by
     rw [← hB b hb y, mul_assoc, mul_inv_cancel, mul_one]
-  have hτ : ∀ g, MonoidHom.transfer (Abelianization.of (G := H)) g = 1 := by
+  have hτ : ∀ g, MonoidHom.transfer (Group.Abelianization.of (G := H)) g = 1 := by
     intro g
     have hg : g ∈ commutator Γ := by rw [hperf]; exact Subgroup.mem_top g
-    have hle : commutator Γ ≤ (MonoidHom.transfer (Abelianization.of (G := H))).ker :=
-      Abelianization.commutator_subset_ker _
+    have hle : commutator Γ ≤ (MonoidHom.transfer (Group.Abelianization.of (G := H))).ker :=
+      Group.Abelianization.commutator_le_ker _
     exact hle hg
   have hcomm : ∀ x ∈ H, ∀ y ∈ H, ⁅x, y⁆ ∈ A := by
     intro x hx y hy
@@ -880,22 +880,22 @@ private theorem e15h2_transfer_core {Γ : Type} [Group Γ] [Finite Γ] (hperf : 
     have key : ∀ (k : ℕ) (g₀ : Γ), g₀⁻¹ * q ^ k * g₀ ∈ H → g₀⁻¹ * q ^ k * g₀ = q ^ k := by
       intro k g₀ _
       rw [hB (q ^ k) (B.pow_mem hq k) g₀⁻¹, mul_assoc, inv_mul_cancel, mul_one]
-    have htr := MonoidHom.transfer_eq_pow (Abelianization.of (G := H)) q key
+    have htr := MonoidHom.transfer_eq_pow (Group.Abelianization.of (G := H)) q key
     have hpow : q ^ H.index = q := by
       obtain ⟨k, hk⟩ : ∃ k, H.index = 2 * k + 1 := ⟨H.index / 2, by omega⟩
       have hq2 : q ^ 2 = 1 := by rw [sq]; exact hsq q hq
       rw [hk, pow_succ, pow_mul, hq2, one_pow, one_mul]
-    have hmem1 : Abelianization.of (⟨q ^ H.index, MonoidHom.transfer_eq_pow_aux q key⟩ : H)
+    have hmem1 : Group.Abelianization.of (⟨q ^ H.index, MonoidHom.transfer_eq_pow_aux q key⟩ : H)
         = 1 := by
       rw [← htr]
       exact hτ q
-    have hmem2 : Abelianization.of (⟨q, hqH⟩ : H) = 1 := by
+    have hmem2 : Group.Abelianization.of (⟨q, hqH⟩ : H) = 1 := by
       have e : (⟨q ^ H.index, MonoidHom.transfer_eq_pow_aux q key⟩ : H) = ⟨q, hqH⟩ :=
         Subtype.ext hpow
       rw [← e]
       exact hmem1
     have hmemc : (⟨q, hqH⟩ : H) ∈ commutator H := by
-      rw [← Abelianization.ker_of H, MonoidHom.mem_ker]
+      rw [← Group.Abelianization.ker_of H, MonoidHom.mem_ker]
       exact hmem2
     have hqA : q ∈ A := Subgroup.mem_subgroupOf.mp (hle hmemc)
     have hqAB : q ∈ A ⊓ B := ⟨hqA, hq⟩
@@ -922,7 +922,7 @@ theorem eq_of_transfer {D Q T : Subgroup G} [D.Normal] [Q.Normal] (hDQ : D ≤ Q
     have e : (g₀ * q₀)⁻¹ * (q₀ * g₀) = q₀⁻¹ * (g₀⁻¹ * q₀ * g₀⁻¹⁻¹ * q₀⁻¹) * q₀⁻¹⁻¹ := by
       group
     rw [e]
-    exact Subgroup.Normal.conj_mem inferInstance _ (hcent q₀ hq₀ g₀⁻¹) q₀⁻¹
+    exact Subgroup.Normal.conj_mem (H := D) _ (hcent q₀ hq₀ g₀⁻¹) q₀⁻¹
   have hsq' : ∀ q ∈ Q.map π, q * q = 1 := by
     intro q hq
     obtain ⟨q₀, hq₀, rfl⟩ := Subgroup.mem_map.mp hq

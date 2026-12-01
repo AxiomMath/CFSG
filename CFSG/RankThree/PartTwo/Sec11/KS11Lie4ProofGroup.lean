@@ -61,7 +61,12 @@ theorem ne_bot_of_mem_thetaComponentsIn {H J : Subgroup G} (hJ : J ∈ thetaComp
   subst hLb
   obtain ⟨-, -, hq⟩ := hL
   obtain ⟨-, -, u, v, huv⟩ := hq
-  exact huv (Subsingleton.elim _ _)
+  have hcore : Subsingleton (↥(⊥ : Subgroup H) ⧸ aschbacherSolvableCore 3 ↥(⊥ : Subgroup H)) :=
+    Quotient.instSubsingletonQuotient (QuotientGroup.leftRel _)
+  have hquot : Subsingleton ((↥(⊥ : Subgroup H) ⧸ aschbacherSolvableCore 3 ↥(⊥ : Subgroup H)) ⧸
+      Subgroup.center (↥(⊥ : Subgroup H) ⧸ aschbacherSolvableCore 3 ↥(⊥ : Subgroup H))) :=
+    @Quotient.instSubsingletonQuotient _ (QuotientGroup.leftRel _) hcore
+  exact huv (@Subsingleton.elim _ hquot (u * v) (v * u))
 
 theorem eq_of_mem_thetaComponentsIn {H S J : Subgroup G} (hSH : S ≤ H)
     (hcomm : ∀ x ∈ H, ∀ y ∈ H, x * y * x⁻¹ * y⁻¹ ∈ S) (hSq : CFSG.IsQuasisimple S)
@@ -147,11 +152,12 @@ omit [Finite Z] in
 theorem eq_bot_of_isPerfect_of_isSolvable {J : Subgroup Z} (hJp : Group.IsPerfect J)
     (hJs : Group.IsSolvable J) : J = ⊥ := by
   obtain ⟨n, hn⟩ := hJs.solvable
-  have hd : ∀ k, derivedSeries J k = ⊤ := by
+  have hd : ∀ k, Subgroup.derivedSeries J k = ⊤ := by
     intro k
     induction k with
     | zero => rfl
-    | succ k ih => rw [derivedSeries_succ, ih, ← commutator_def, hJp.commutator_eq_top]
+    | succ k ih =>
+      rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hJp.commutator_eq_top]
   rw [hd n] at hn
   rw [eq_bot_iff]
   intro j hj

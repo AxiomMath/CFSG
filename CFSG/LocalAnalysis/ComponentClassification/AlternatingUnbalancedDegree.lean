@@ -64,7 +64,8 @@ theorem alternating_generalized_fitting_unbalanced_degree {G : Type*} [Group G] 
       · rintro ⟨g, hg, rfl⟩
         refine Subgroup.mem_inf.2 ⟨⟨g, rfl⟩, ?_⟩
         rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hg
-        rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hg]
+        rw [mem_centralizer_singleton_iff]
+        exact hg.map ρ
       · intro hx
         obtain ⟨⟨g, rfl⟩, hx⟩ := Subgroup.mem_inf.1 hx
         refine ⟨g, ?_, rfl⟩

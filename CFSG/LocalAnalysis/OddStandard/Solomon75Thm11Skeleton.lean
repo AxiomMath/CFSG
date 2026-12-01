@@ -152,8 +152,14 @@ theorem IsMLIntr.exists_isAhatIntr {t : X} {M : Subgroup X} (h : IsMLIntr X t M)
   have hnt : Nontrivial ↥M := by
     by_contra hnot
     rw [not_nontrivial_iff_subsingleton] at hnot
+    have hsub1 : Subsingleton (↥M ⧸ pPrimeCore 2 ↥M) :=
+      Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (pPrimeCore 2 ↥M))
+    have hsub2 : Subsingleton ((↥M ⧸ pPrimeCore 2 ↥M) ⧸
+        center (↥M ⧸ pPrimeCore 2 ↥M)) :=
+      Quotient.instSubsingletonQuotient
+        (QuotientGroup.leftRel (center (↥M ⧸ pPrimeCore 2 ↥M)))
     obtain ⟨a, b, hab⟩ := hq.2.2.2
-    exact hab (Subsingleton.elim (a * b) (b * a))
+    exact hab (@Subsingleton.elim _ hsub2 (a * b) (b * a))
   have hdvd : 2 ∣ Nat.card ↥M := by
     by_contra hnd
     have hcop : Nat.Coprime 2 (Nat.card ↥M) := (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 hnd

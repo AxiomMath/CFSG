@@ -53,7 +53,7 @@ theorem not_conj_x_a3a4 :
   obtain ⟨hcS, hcC⟩ := mem_inf.mp hc
   obtain ⟨c₀, rfl⟩ := D.exists_toG hcS
   have hc₀ : c₀ * SE.invRep 3 = SE.invRep 3 * c₀ := by
-    have h := mem_centralizer_singleton_iff.mp hcC
+    have h := (mem_centralizer_singleton_iff.mp hcC).eq
     rw [← map_mul, ← map_mul] at h
     exact D.toG_injective h
   have h4 : D.ay ^ 4 = 1 := by

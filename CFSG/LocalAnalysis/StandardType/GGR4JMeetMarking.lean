@@ -150,8 +150,7 @@ private theorem mkr_inner_of_marking {G : Type} [Group G] {Bs L : Subgroup G} {R
         _ = (k * y * k⁻¹) * (z y)⁻¹ := by rw [hzq]
     have hz' : (z y)⁻¹ ∈ Subgroup.center ↥L := Subgroup.inv_mem _ (hz y)
     have hconj : k⁻¹ * (z y)⁻¹ * k ∈ Subgroup.center ↥L := by
-      simpa using Subgroup.Normal.conj_mem (Subgroup.instNormalCenter (G := ↥L))
-        (z y)⁻¹ hz' k⁻¹
+      exact Subgroup.Normal.conj_mem' (Subgroup.instNormalCenter (G := ↥L)) (z y)⁻¹ hz' k
     have heq : y⁻¹ * (k⁻¹ * l' y * k) = k⁻¹ * (z y)⁻¹ * k := by
       rw [hleq]
       group

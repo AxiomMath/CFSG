@@ -61,7 +61,7 @@ theorem TBJOmData.exists_normTriple {Q : QuadraticForm K V} {p : ℕ} [Fact p.Pr
     | succ n ih =>
         intro x
         calc (Δ.c ^ (n + 1)) (ψ x)
-            = (Δ.c ^ n) (Δ.c (ψ x)) := by rw [pow_succ, LinearEquiv.mul_apply]
+            = (Δ.c ^ n) (Δ.c (ψ x)) := by rw [pow_succ, mul_apply_eq_comp]
           _ = (Δ.c ^ n) (ψ (ζ * x)) := by rw [← hψ x]
           _ = ψ (ζ ^ n * (ζ * x)) := ih (ζ * x)
           _ = ψ (ζ ^ (n + 1) * x) := by rw [pow_succ, mul_assoc]
@@ -513,11 +513,11 @@ noncomputable def suEquiv (g : SUid σ 3) : (Fin 3 → K') ≃ₗ[K] (Fin 3 → 
   left_inv v := by
     have h : suEnd (K := K) g⁻¹ * suEnd (K := K) g = 1 := by
       rw [← map_mul, inv_mul_cancel, map_one]
-    simpa only [Module.End.mul_apply, Module.End.one_apply] using congrArg (fun f : Module.End K (Fin 3 → K') => f v) h
+    simpa only [mul_apply_eq_comp, one_apply_eq_self] using congrArg (fun f : Module.End K (Fin 3 → K') => f v) h
   right_inv v := by
     have h : suEnd (K := K) g * suEnd (K := K) g⁻¹ = 1 := by
       rw [← map_mul, mul_inv_cancel, map_one]
-    simpa only [Module.End.mul_apply, Module.End.one_apply] using congrArg (fun f : Module.End K (Fin 3 → K') => f v) h
+    simpa only [mul_apply_eq_comp, one_apply_eq_self] using congrArg (fun f : Module.End K (Fin 3 → K') => f v) h
   map_add' := map_add (suEnd (K := K) g)
   map_smul' := map_smul (suEnd (K := K) g)
 

@@ -175,7 +175,9 @@ theorem eq_map_alternatingGroup {X A : Subgroup (MulAut V)} {π : Equiv.Perm (Fi
       exact ⟨g, rfl⟩
     have := (Subgroup.mem_normalizer_iff.mp (hXA hgX) (φ n)).mp hn
     simpa [map_mul, map_inv] using this
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with hb | ht
+  have := hNn
+  rcases alternatingGroup.normal_subgroup_eq_bot_or_eq_top (α := Fin 5) (by simp) (N := N) with
+    hb | ht
   · exfalso
     apply hne
     rw [eq_bot_iff]

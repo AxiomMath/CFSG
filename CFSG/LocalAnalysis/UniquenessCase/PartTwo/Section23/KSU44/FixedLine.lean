@@ -17,9 +17,9 @@ private lemma sElt_mem_hypUnitriangular_S04 {m : ℕ} {K : Type} [Field K]
   · intro i j hij
     rcases ix_cases i with rfl | rfl | rfl | rfl <;>
       rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-      simp_all [sMat_apply, one_apply]
+      simp_all [sMat_apply]
   · rcases ix_cases a with rfl | rfl | rfl | rfl <;>
-      simp [sMat_apply, one_apply]
+      simp [sMat_apply]
 
 private lemma mulVec_single_ie1_eq_self_S04 {m : ℕ} {K : Type} [Field K]
     {h : UnitaryFieldData 2 m K} {g : hypSU h 2 0} (hg : g ∈ hypUnitriangular h 2 0) :
@@ -39,19 +39,19 @@ private lemma sMat_one_zero_zero_mulVec_ie2_S04 {m : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData 2 m K) (v : Ix → K) :
     (sMat h 1 0 0 *ᵥ v) ie2 = v ie2 + v if1 := by
   rw [mulVec, dotProduct, sum_ix]
-  simp [sMat_apply, one_apply]
+  simp [sMat_apply]
 
 private lemma sMat_one_zero_zero_mulVec_ie1_S04 {m : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData 2 m K) (v : Ix → K) :
     (sMat h 1 0 0 *ᵥ v) ie1 = v ie1 + v if2 := by
   rw [mulVec, dotProduct, sum_ix]
-  simp [sMat_apply, one_apply]
+  simp [sMat_apply]
 
 private lemma sMat_zero_one_zero_mulVec_ie1_S04 {m : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData 2 m K) (v : Ix → K) :
     (sMat h 0 1 0 *ᵥ v) ie1 = v ie1 + v ie2 := by
   rw [mulVec, dotProduct, sum_ix]
-  simp [sMat_apply, one_apply]
+  simp [sMat_apply]
 
 theorem fixed_hypUnitriangular_iff {m : ℕ} {K : Type} [Field K] (hK : UnitaryFieldData 2 m K)
     (v : HypIndex 2 0 → K) :

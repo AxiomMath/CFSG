@@ -83,9 +83,9 @@ theorem isComponentOf_image_centralizer {G G' : Type} [Group G] [Group G']
   set L : Subgroup G := Subgroup.centralizer ({j} : Set G) with hLdef
   set X : Subgroup G := (Subgroup.centralizer ({ψ j} : Set G')).comap ψ with hXdef
   have hmemL : ∀ c : G, c ∈ L ↔ c * j = j * c := fun c => by
-    rw [hLdef, Subgroup.mem_centralizer_singleton_iff]
+    rw [hLdef, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hmemX : ∀ x : G, x ∈ X ↔ ψ x * ψ j = ψ j * ψ x := fun x => by
-    rw [hXdef, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
+    rw [hXdef, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hLX : L ≤ X := by
     intro c hc
     rw [hmemX, ← map_mul, ← map_mul, (hmemL c).mp hc]

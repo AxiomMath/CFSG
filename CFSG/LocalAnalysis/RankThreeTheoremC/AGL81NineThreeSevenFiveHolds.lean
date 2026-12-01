@@ -20,7 +20,7 @@ theorem kFactSevenFive_holds :
       (QuotientGroup.quotientKerEquivOfSurjective φ hφ).isSimpleGroup_congr.mpr hs
     exact CFSG.LocalAnalysis.RankThreeTheoremC.false_of_section_fi22 he
       CFSG.RankThree.PartOne.sectionsForceEvenRankFour_Fi22
-      (fun h => @CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_Fi22 h) inferInstance
+      CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_Fi22 inferInstance
       (QuotientGroup.quotientKerEquivOfSurjective φ hφ)
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.Hyp111

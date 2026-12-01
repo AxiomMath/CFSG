@@ -74,8 +74,11 @@ private theorem sylow_card_eq_one_of_seven_fixed_two
     change ((rho g) ^ 7) x = x
     rw [← map_pow,hg7,map_one]
     rfl
+  have ha' : a^[7] = id := by
+    funext x
+    exact congrFun ha x
   have hm7 := Equiv.Perm.card_fixedPoints_modEq (f := a) (p := 7) (n := 1)
-    (by simpa only [pow_one] using ha)
+    (by simpa only [pow_one] using ha')
   change Fintype.card F % 7 = Fintype.card (Function.fixedPoints (rho g)) % 7 at hm7
   rw [← Nat.card_eq_fintype_card,← Nat.card_eq_fintype_card,hF] at hm7
   omega

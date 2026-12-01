@@ -84,7 +84,7 @@ theorem card_diagSub_inf_centralizer_swap (hC : CentData z ι) (hx : x = ι τ�
     · rintro y ⟨a, ⟨ha, haC⟩, rfl⟩
       refine ⟨Subgroup.mem_map.2 ⟨a, ha, rfl⟩, ?_⟩
       refine mem_centralizer_singleton_iff.mpr ?_
-      rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.mp haC]
+      exact (mem_centralizer_singleton_iff.mp haC).map (sigmaX (ι := ι) hx)
   rw [hset, Subgroup.card_map_of_injective (sigmaX_injective hC hx)]
   exact card_alt_inf_centralizer_swap hρ
 

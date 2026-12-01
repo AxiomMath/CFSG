@@ -24,7 +24,7 @@ open Subgroup
 
 theorem map_eq_one_of_isPerfect {X A : Type*} [Group X] [CommGroup A] [Group.IsPerfect X]
     (f : X →* A) (x : X) : f x = 1 :=
-  Abelianization.commutator_subset_ker f
+  Group.Abelianization.commutator_le_ker f
     (by rw [Group.IsPerfect.commutator_eq_top]; exact mem_top x)
 
 theorem mem_commutator_of_mem_center {X : Type*} [Group X] [Finite X] [Group.IsPerfect X]
@@ -36,10 +36,10 @@ theorem mem_commutator_of_mem_center {X : Type*} [Group X] [Finite X] [Group.IsP
     intro k g₀ _
     have hzk : z ^ k ∈ center X := pow_mem hz k
     rw [mem_center_iff.mp hzk g₀⁻¹, mul_assoc, inv_mul_cancel, mul_one]
-  have h1 := MonoidHom.transfer_eq_pow (Abelianization.of : H →* Abelianization H) z key
+  have h1 := MonoidHom.transfer_eq_pow (Group.Abelianization.of : H →* Group.Abelianization H) z key
   rw [map_eq_one_of_isPerfect] at h1
   have h2 : (⟨z ^ H.index, MonoidHom.transfer_eq_pow_aux z key⟩ : H) ∈ commutator H := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     exact h1.symm
   set y : H := ⟨z, hzS⟩ with hy
   have hyidx : (⟨z ^ H.index, MonoidHom.transfer_eq_pow_aux z key⟩ : H) = y ^ H.index :=

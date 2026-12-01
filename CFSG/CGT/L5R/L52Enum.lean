@@ -2,12 +2,18 @@ module
 
 public import CFSG.CGT.L5R.L52EnumInputs
 public import CFSG.CGT.M24R.M24Enum
+public import CFSG.CGT.M24R.N8Cert
 
 public section
 
 namespace CFSG.CGT.L5R
 
 open CFSG.CosetTable CFSG.CGT.M24R
+
+/-- The presentation `PG 10 relsN8Ten` is finite: a global instance, so that no
+declaration below has to assume it locally. -/
+instance L52Enum_finitePG10RelsN8Ten : Finite (PG 10 relsN8Ten) :=
+  finite_pg_relsN8Ten
 
 abbrev l52Presented : Type := PG 11 l52Rels
 
@@ -60,13 +66,13 @@ theorem genSub_ten_card_le (ws : List M24Word) (vs : List (List (Fin 10 × Bool)
     fun ⟨_, g, hg⟩ => ⟨g, Subtype.ext hg⟩
   exact ⟨Finite.of_surjective _ hs, Nat.card_le_card_of_surjective _ hs⟩
 
-theorem l52Sub_card_le [Finite (PG 10 relsN8Ten)] :
+theorem l52Sub_card_le :
     Finite l52Sub ∧ Nat.card l52Sub ≤ Nat.card (PG 10 relsN8Ten) :=
   genSub_ten_card_le l52Rels relsN8Ten fun w hw => by
     rw [l52Rels, List.mem_append, List.mem_append, relsN8_eq_map]
     exact Or.inl (Or.inl (List.mem_map_of_mem hw))
 
-theorem l52Presented_card_le (h : l52Enum = true) [Finite (PG 10 relsN8Ten)]
+theorem l52Presented_card_le (h : l52Enum = true)
     (hN8 : Nat.card (PG 10 relsN8Ten) ≤ 322560) :
     Finite l52Presented ∧ Nat.card l52Presented ≤ 9999360 := by
   obtain ⟨hfi, hidx⟩ := index_l52Sub_le h

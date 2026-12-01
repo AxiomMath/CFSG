@@ -135,7 +135,7 @@ theorem normalizes_of_normal {G : Subgroup (F ≃ₗ[k] F)} (hS : scalars k F �
   obtain ⟨r, hr0, hr⟩ := exists_eq_algebraMap_of_forall_smul_eq hfix
   refine ⟨c' * Units.mk0 (algebraMap k F r) (by simpa using hr0), fun x => ?_⟩
   have hx := hr (g x)
-  simp only [h, LinearEquiv.mul_apply, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply,
+  simp only [h, mul_apply_eq_comp, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply,
     scalarHom_apply] at hx
   have hc' : g (c * x) = c' * (algebraMap k F r * g x) := by
     rw [← hx]
@@ -239,7 +239,7 @@ theorem exists_card_eq_mul_of_semilinear [Finite F] (G : Subgroup (F ≃ₗ[k] F
     { toFun := fun g => Φ g
       map_one' := huniq 1 _ _ (hΦ 1 G.one_mem) (fun a x => by simp)
       map_mul' := fun g h => huniq (g * h) _ _ (hΦ _ (G.mul_mem g.2 h.2)) (fun a x => by
-        simp only [LinearEquiv.mul_apply, AlgEquiv.mul_apply]
+        simp only [mul_apply_eq_comp, AlgEquiv.mul_apply]
         rw [hΦ h h.2, hΦ g g.2]) }
   set G₁ : Subgroup (F ≃ₗ[k] F) := Φhom.ker.map G.subtype
   have hmem : ∀ g ∈ G, (g ∈ G₁ ↔ ∀ (a : l) (x : F), g (a * x) = a * g x) := by

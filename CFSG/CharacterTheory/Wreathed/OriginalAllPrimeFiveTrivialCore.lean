@@ -46,7 +46,7 @@ theorem finrank_eq_finrank_invariants_add_card_mul {G : Type*} {V : Type} [Group
     intro h hh v hv
     rw [LinearMap.mem_ker] at hv ⊢
     have h1 := congrArg (fun T : Module.End ℂ V => T v) (hcomm h hh)
-    simp only [Module.End.mul_apply, hv, map_zero] at h1
+    simp only [mul_apply_eq_comp, hv, map_zero] at h1
     exact h1.symm
   have htr : ∀ h (hh : h ∈ H), h ≠ 1 → LinearMap.trace ℂ E ((ρ h).restrict (hE h hh)) = 0 := by
     intro h hh h1
@@ -61,8 +61,8 @@ theorem finrank_eq_finrank_invariants_add_card_mul {G : Type*} {V : Type} [Group
     have hres : (ρ h).restrict (hE h hh) = T.restrict (fun v _ => hT v) := by
       ext v
       have hv : P v = 0 := v.2
-      simp only [LinearMap.coe_restrict_apply, hTdef, Module.End.mul_apply, LinearMap.sub_apply,
-        Module.End.one_apply, hv, sub_zero]
+      simp only [LinearMap.coe_restrict_apply, hTdef, mul_apply_eq_comp, LinearMap.sub_apply,
+        one_apply_eq_self, hv, sub_zero]
     rw [hres, LinearMap.trace_restrict_eq_of_forall_mem E T hT, hTdef, mul_sub, mul_one,
       map_sub, CFSG.LyonsUnitaryFour.trace_mul_subgroupAverage]
     have hterm : ∀ r : R, ρ.character (h * (r : G)) = ρ.character h :=

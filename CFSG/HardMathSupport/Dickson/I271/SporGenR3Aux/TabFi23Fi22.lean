@@ -42,12 +42,18 @@ theorem card_centralizer_congr {G H : Type*} [Group G] [Group H] (e : G ≃* H) 
     Nat.card ↥(Subgroup.centralizer ({t} : Set G)) =
       Nat.card ↥(Subgroup.centralizer ({e t} : Set H)) := by
   refine Nat.card_congr (Equiv.subtypeEquiv e.toEquiv fun g => ?_)
-  have e1 := @Subgroup.mem_centralizer_singleton_iff G _ t g
-  have e2 := @Subgroup.mem_centralizer_singleton_iff H _ (e t) (e g)
-  rw [e1]
-  show g * t = t * g ↔ (e g) ∈ Subgroup.centralizer ({e t} : Set H)
-  rw [e2, ← map_mul, ← map_mul]
-  exact e.injective.eq_iff.symm
+  show g ∈ Subgroup.centralizer ({t} : Set G) ↔
+    e.toEquiv g ∈ Subgroup.centralizer ({e t} : Set H)
+  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+  show Commute g t ↔ Commute (e.toEquiv g) (e t)
+  rw [commute_iff_eq, commute_iff_eq]
+  have h1 : e.toEquiv g = e g := rfl
+  rw [h1]
+  constructor
+  · intro h
+    rw [← map_mul, ← map_mul, h]
+  · intro h
+    exact e.injective (by rw [map_mul, map_mul, h])
 
 theorem card_centralizer_conj {G : Type*} [Group G] (c t : G) :
     Nat.card ↥(Subgroup.centralizer ({c * t * c⁻¹} : Set G)) =

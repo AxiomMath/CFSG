@@ -44,7 +44,7 @@ private lemma existsUnique_of_commutative_transitive {V : Type*} [AddCommGroup V
         _ = (t : V ≃ₗ[ZMod 2] V) v := by rw [hs]
         _ = u := htv
   have hfixxy : ((((⟨x, hx⟩ : X)⁻¹ * ⟨y, hy⟩ : X) : V ≃ₗ[ZMod 2] V)) v = v := by
-    rw [Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply, hyw, ← hxw]
+    rw [Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp, hyw, ← hxw]
     change ((⟨x, hx⟩ : X) : V ≃ₗ[ZMod 2] V).symm
       (((⟨x, hx⟩ : X) : V ≃ₗ[ZMod 2] V) v) = v
     exact LinearEquiv.symm_apply_apply _ v
@@ -263,7 +263,7 @@ private lemma conjRep_eq_one_iff {M Z : Subgroup G} [IsMulCommutative Z]
       (((g : Additive Z → Additive Z) (Additive.ofMul ⟨x, hx⟩)).toMul : G)) hb
     have h2 := conjRep_apply (M := M) (Z := Z) hMZ b (Additive.ofMul ⟨x, hx⟩)
     rw [h2] at h1
-    simp only [toMul_ofMul, LinearEquiv.coe_one, id_eq] at h1
+    simp only [toMul_ofMul, FunLike.coe_one_eq_id, id_eq] at h1
     calc x * (b : G) = (b : G) * x * (b : G)⁻¹ * b := by rw [h1]
       _ = b * x := by group
   · intro hb

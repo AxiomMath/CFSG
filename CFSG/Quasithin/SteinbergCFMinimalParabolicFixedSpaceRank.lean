@@ -188,7 +188,7 @@ theorem isElementaryAbelian_range {p : ℕ} {X Y : Type*} [Group X] [Group Y] (E
 theorem rep_apply_apply_eq {H W : Type*} [Group H] [AddCommGroup W] [Module (ZMod 2) W]
     (ρ : Representation (ZMod 2) H W) (g p : H) (w : W) :
     ρ p (ρ g w) = ρ g (ρ (g⁻¹ * p * g) w) := by
-  rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply (ρ g), ← map_mul,
+  rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp (ρ g), ← map_mul,
     show g * (g⁻¹ * p * g) = p * g by group]
 
 theorem forall_apply_eq_of_isPGroup {H K W : Type*} [Group H] [Group K] [AddCommGroup W]
@@ -404,7 +404,7 @@ theorem solvable_minimal_parabolic_irreducible_factor_fixed_space_rank {H : Type
         rw [Subgroup.mem_subgroupOf] at h1
         refine ⟨(ρGL g)⁻¹ * e * ρGL g, by simpa using h1, fun w => ?_⟩
         show e (ρGL g w) = ρGL g (((ρGL g)⁻¹ * e * ρGL g) w)
-        simp only [LinearEquiv.mul_apply]
+        simp only [mul_apply_eq_comp]
         exact (LinearEquiv.apply_symm_apply (ρGL g) _).symm
     rw [eq_bot_iff]
     intro e he

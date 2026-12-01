@@ -24,8 +24,7 @@ theorem map_tv (i j : Fin n) (c : A) :
     rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.transvection_coe,
       Matrix.SpecialLinearGroup.transvection_coe]
     ext a b
-    simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.add_apply, Matrix.one_apply,
-      Matrix.single_apply]
+    simp only [Matrix.add_apply, Matrix.one_apply, Matrix.single_apply, Matrix.map_apply]
     split_ifs <;> simp
 
 theorem map_sl_injective {ε : A →+* B} :
@@ -35,8 +34,7 @@ theorem map_sl_injective {ε : A →+* B} :
   ext a b
   have := congrArg (fun z : Matrix.SpecialLinearGroup (Fin n) B =>
     (z : Matrix (Fin n) (Fin n) B) a b) h
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-    Matrix.map_apply] at this
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply] at this
   exact ε.injective this
 
 end BaseChange

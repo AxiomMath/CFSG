@@ -58,7 +58,7 @@ theorem eichler_sub_smul_left {u s y : V} (θ : K) (hu : Q u = 0) (hs : Q s = 0)
     rw [eichler_apply hs hw₀, polar_sub_left, polar_add_left, polar_smul_left_eq,
       polar_smul_left_eq, hw₀y, hsy]
     ring
-  rw [LinearEquiv.mul_apply, eichler_apply hQ1 hp1, eichler_apply hu huy, hxu, hxy,
+  rw [mul_apply_eq_comp, eichler_apply hQ1 hp1, eichler_apply hu huy, hxu, hxy,
     eichler_apply hs hw₀, hPx, hQw₀, polar_sub_right, polar_smul_right_eq]
   module
 

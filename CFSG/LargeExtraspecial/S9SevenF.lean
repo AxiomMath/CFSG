@@ -22,7 +22,7 @@ variable {G : Type u} [Group G] [Finite G]
   mul_mem' := by
     rintro x y ⟨hx, hxu⟩ ⟨hy, hyu⟩
     refine ⟨mul_mem hx hy, fun u hu => ?_⟩
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hyu u hu, hxu u hu]
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, hyu u hu, hxu u hu]
   one_mem' := ⟨one_mem _, fun _ _ => rfl⟩
   inv_mem' := by
     rintro x ⟨hx, hxu⟩
@@ -58,7 +58,7 @@ theorem mem_of_mem_Lbar_cenU (hLO : ¬ S.Lbar g ≤ O) {ℓ : S.O} (hℓL : ℓ 
   have h1 := (mem_cenU.mp hlc).2 _ hbU
   have h2 := X.fix_Ut (hℓ l hl hlO) hbU
   have e : l = ℓ * (ℓ⁻¹ * l) := by group
-  rw [e, Subgroup.coe_mul, LinearEquiv.mul_apply, h2, X.apply_cl_b_eq hLO hℓL hℓ] at h1
+  rw [e, Subgroup.coe_mul, mul_apply_eq_comp, h2, X.apply_cl_b_eq hLO hℓL hℓ] at h1
   have h3 : S.cl (g * S.z * g⁻¹) = 0 := by
     have := congrArg (· - S.cl ((k : G) * g * S.z * ((k : G) * g)⁻¹)) h1
     simpa using this

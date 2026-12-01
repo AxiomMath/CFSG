@@ -276,7 +276,7 @@ def commMod (O : Subgroup Γ) [O.Normal] (P : Set Γ) : Subgroup Γ where
         = y * (y' * z * y'⁻¹ * z⁻¹) * y⁻¹ * (y * z * y⁻¹ * z⁻¹) := by group
     rw [h1]
     exact O.mul_mem (by
-      have := Subgroup.Normal.conj_mem inferInstance _ (hy' z hz) y
+      have := Subgroup.Normal.conj_mem _ (hy' z hz) y
       simpa [mul_assoc] using this) (hy z hz)
   one_mem' := by
     intro z _
@@ -284,7 +284,7 @@ def commMod (O : Subgroup Γ) [O.Normal] (P : Set Γ) : Subgroup Γ where
   inv_mem' := by
     intro y hy z hz
     have h1 : y⁻¹ * z * y * z⁻¹ = y⁻¹ * (y * z * y⁻¹ * z⁻¹)⁻¹ * y⁻¹⁻¹ := by group
-    have h2 := Subgroup.Normal.conj_mem inferInstance _ (O.inv_mem (hy z hz)) y⁻¹
+    have h2 := Subgroup.Normal.conj_mem _ (O.inv_mem (hy z hz)) y⁻¹
     rw [show y⁻¹ * z * y⁻¹⁻¹ * z⁻¹ = y⁻¹ * z * y * z⁻¹ by group]
     rw [h1]
     exact h2
@@ -322,7 +322,7 @@ theorem no_central_three (O : Subgroup Γ) [O.Normal] (hO : Nat.Coprime 3 (Nat.c
         rw [mem_commMod]
         intro z hz
         rw [Set.mem_singleton_iff.1 hz]
-        have := Subgroup.Normal.conj_mem inferInstance _ (O.inv_mem ho) a
+        have := Subgroup.Normal.conj_mem _ (O.inv_mem ho) a
         convert O.mul_mem ho this using 1
         group
     intro z hz
@@ -344,7 +344,7 @@ theorem no_central_three (O : Subgroup Γ) [O.Normal] (hO : Nat.Coprime 3 (Nat.c
         rw [mem_commMod]
         intro z hz
         rw [Set.mem_singleton_iff.1 hz]
-        have := Subgroup.Normal.conj_mem inferInstance _ (O.inv_mem ho) c
+        have := Subgroup.Normal.conj_mem _ (O.inv_mem ho) c
         convert O.mul_mem ho this using 1
         group
     intro z hz
@@ -369,7 +369,7 @@ theorem no_central_three (O : Subgroup Γ) [O.Normal] (hO : Nat.Coprime 3 (Nat.c
       · intro o ho
         rw [mem_commMod]
         intro z hz
-        have h1 := Subgroup.Normal.conj_mem inferInstance _ (O.inv_mem ho) z
+        have h1 := Subgroup.Normal.conj_mem _ (O.inv_mem ho) z
         have h2 := O.mul_mem ho h1
         convert h2 using 1
         group
@@ -514,9 +514,9 @@ theorem mem_conj_inv_of_conj_mem {Γ' : Type} [Group Γ'] [Finite Γ'] (B : Subg
 
 @[expose] def conjAutOf {Nb : Type} [Group Nb] (Yb : Subgroup Nb) [Yb.Normal] (n : Nb) :
     MulAut Yb where
-  toFun x := ⟨n * x * n⁻¹, Subgroup.Normal.conj_mem inferInstance (x : Nb) x.2 n⟩
+  toFun x := ⟨n * x * n⁻¹, Subgroup.Normal.conj_mem (x : Nb) x.2 n⟩
   invFun x := ⟨n⁻¹ * x * n, by
-    have := Subgroup.Normal.conj_mem inferInstance (x : Nb) x.2 n⁻¹
+    have := Subgroup.Normal.conj_mem (x : Nb) x.2 n⁻¹
     simpa [mul_assoc] using this⟩
   left_inv x := by
     ext

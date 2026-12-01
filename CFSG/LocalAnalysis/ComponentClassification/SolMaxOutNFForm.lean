@@ -71,7 +71,7 @@ theorem exists_four_mem_oddCentGen_form {σ : Perm α} (hσ : σ * σ = 1)
     have hsub : (swap a b * swap c d).support ⊆ σ.supportᶜ := by
       intro ω hω
       have h1 := Perm.support_mul_le (swap a b) (swap c d) hω
-      rw [Finset.sup_eq_union, Finset.mem_union, Perm.support_swap hab, Perm.support_swap hcd,
+      rw [Finset.mem_union, Perm.support_swap hab, Perm.support_swap hcd,
         Finset.mem_insert, Finset.mem_singleton, Finset.mem_insert, Finset.mem_singleton] at h1
       rcases h1 with (rfl | rfl) | (rfl | rfl)
       · exact ha

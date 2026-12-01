@@ -57,7 +57,7 @@ theorem field_tv {i j : Fin 3} (hij : i ≠ j) (σ : F ≃+* F) (t : F) :
   ext a b
   rw [SpecialLinearGroup.map_apply_coe, SpecialLinearGroup.transvection_coe,
     SpecialLinearGroup.transvection_coe]
-  simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.add_apply, Matrix.one_apply,
+  simp only [Matrix.map_apply, Matrix.add_apply, Matrix.one_apply,
     Matrix.single_apply]
   split_ifs <;> simp_all
 

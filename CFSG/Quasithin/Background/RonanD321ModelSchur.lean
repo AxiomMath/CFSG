@@ -146,7 +146,7 @@ theorem blk_twisted {α : ↥(StatedSL 2 K) → ↥(StatedSL 2 K)}
     (v : Fin 2 → K) : blk Φ i j (slm γ *ᵥ v) = slm (α γ) *ᵥ blk Φ i j v := by
   ext k
   rw [blk_apply, ← mul_vecMulVec, htw]
-  simp [mul_apply, mulVec, dotProduct, blk_apply]
+  simp [Matrix.mul_apply, mulVec, dotProduct, blk_apply]
 
 theorem apply_eq_blk (Φ : Matrix (Fin 2) (Fin 2) K →+ Matrix (Fin 2) (Fin 2) K)
     (X : Matrix (Fin 2) (Fin 2) K) (k i : Fin 2) :
@@ -190,8 +190,8 @@ theorem exists_semilinear_form [Finite K] {α : ↥(StatedSL 2 K) → ↥(Stated
     intro X
     ext k i
     rw [apply_eq_blk, hμ i 0, hμ i 1, Pi.smul_apply, Pi.smul_apply, hφA, hφA]
-    simp [mul_apply, mulVec, dotProduct, Fin.sum_univ_two]
-    ring
+    simp [Matrix.mul_apply, mulVec, dotProduct, Fin.sum_univ_two]
+    ring_nf
   have hAu : IsUnit A := by
     rw [← mulVec_surjective_iff_isUnit]
     intro w
@@ -278,7 +278,7 @@ theorem exists_fixed_vec [Finite K] (σ : K ≃+* K) {C : Matrix (Fin 2) (Fin 2)
     ring
   · ext k
     have h := congrFun (congrFun hCB k) 0
-    simp [mul_apply, mulVec, dotProduct, Fin.sum_univ_two] at h ⊢
+    simp [Matrix.mul_apply, mulVec, dotProduct, Fin.sum_univ_two] at h ⊢
     rw [← h]
     field_simp
 

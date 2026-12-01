@@ -106,7 +106,7 @@ private theorem s7mim_sylow_le {Γ : Type*} [Group Γ] [Finite Γ] {M : Subgroup
     have : Group.IsNilpotent ↥S := IsPGroup.isNilpotent S.isPGroup
     have hlt : P.subgroupOf S < ⊤ :=
       lt_top_iff_ne_top.mpr fun h => hSP (Subgroup.subgroupOf_eq_top.mp h)
-    obtain ⟨g, hg, hgP⟩ := _root_.IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    obtain ⟨g, hg, hgP⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
     have hgN : (g : Γ) ∈ Subgroup.normalizer (P : Set Γ) := by
       have := Subgroup.le_normalizer_map (S : Subgroup Γ).subtype (Subgroup.mem_map_of_mem _ hg)
       rwa [Subgroup.subgroupOf_map_subtype, inf_of_le_left hPS] at this
@@ -297,7 +297,7 @@ private theorem s7mcr_aut_eq_one {R : Type} [Group R] [Finite R] {D : Subgroup R
     show (((MulAut.characteristic D α) x : ↥D) : ↥D ⧸ frattini ↥D) = (x : ↥D ⧸ frattini ↥D)
     rw [QuotientGroup.eq]
     have h1 : (α x)⁻¹ * x ∈ (frattini ↥D).map D.subtype := by
-      have h2 := Subgroup.Normal.conj_mem inferInstance _ (inv_mem (htriv x x.2)) (x : R)⁻¹
+      have h2 := Subgroup.Normal.conj_mem _ (inv_mem (htriv x x.2)) (x : R)⁻¹
       convert h2 using 1
       group
     have h3 : D.subtype ((MulAut.characteristic D α x)⁻¹ * x) = (α x)⁻¹ * (x : R) := by
@@ -1100,8 +1100,8 @@ private theorem s7mct_centralizer_card {Q A : Type} [Group Q] [Group A] {E : Sub
   have h1 : (Subgroup.centralizer ({y} : Set Q)).subgroupOf E =
       Subgroup.centralizer ({(⟨y, hyE⟩ : ↥E)} : Set ↥E) := by
     ext z
-    simp only [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff, Subtype.ext_iff,
-      Subgroup.coe_mul]
+    simp only [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
+    exact (Submonoid.commute_coe_coe (s := E) (x := z) (y := Subtype.mk y hyE))
   have h2 : Nat.card ↥(E ⊓ Subgroup.centralizer ({y} : Set Q)) =
       Nat.card ↥((Subgroup.centralizer ({y} : Set Q)).subgroupOf E) := by
     rw [← Subgroup.card_map_of_injective E.subtype_injective, Subgroup.subgroupOf_map_subtype,

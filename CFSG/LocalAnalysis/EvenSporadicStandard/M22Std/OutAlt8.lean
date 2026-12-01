@@ -138,7 +138,7 @@ theorem not_alt8_of_outerFusion {X : Type} [Group X] [Finite X] {z : X} (hz2 : z
       intro h1
       have h2 := hKψ c' h1
       have h3 : (φ c').1 = 1 :=
-        Abelianization.commutator_subset_ker ((MonoidHom.fst _ _).comp φ.toMonoidHom) hc'
+        Group.Abelianization.commutator_le_ker ((MonoidHom.fst _ _).comp φ.toMonoidHom) hc'
       have h4 : φ c' = 1 := Prod.ext h3 h2
       exact hb1 (by rw [(map_eq_one_iff φ φ.injective).1 h4]; rfl)
     let σR : C →* centralizer ({swap a a'} : Set (Perm (Fin 8))) :=
@@ -146,7 +146,7 @@ theorem not_alt8_of_outerFusion {X : Type} [Group X] [Finite X] {z : X} (hz2 : z
         have := hRle ⟨c, rfl⟩
         rwa [hτ] at this)
     have hfix := fixes_of_swapChar_eq_one haa
-      (Abelianization.commutator_subset_ker ((swapChar haa).comp σR) hc')
+      (Group.Abelianization.commutator_le_ker ((swapChar haa).comp σR) hc')
     have hdisj : Disjoint (σ z) (σ (c' : X)) := by
       intro x
       by_cases hx : x = a ∨ x = a'

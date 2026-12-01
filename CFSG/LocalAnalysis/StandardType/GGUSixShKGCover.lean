@@ -229,7 +229,7 @@ theorem ggUSixSh_perLineSh_descent {L' R : Type} [Group L'] [Finite L'] [Group R
             _ = (l⁻¹ * a.1 l) * m⁻¹ * a.1 m := by rw [hc]
             _ = l⁻¹ * a.1 l * (m⁻¹ * a.1 m) := by group) }
     have hf : ∀ l, f l = 1 := fun l =>
-      Abelianization.commutator_subset_ker f (by rw [hperf]; exact Subgroup.mem_top l)
+      Group.Abelianization.commutator_le_ker f (by rw [hperf]; exact Subgroup.mem_top l)
     apply Subtype.ext
     ext l
     have h1 : l⁻¹ * a.1 l = 1 := congrArg Subtype.val (hf l)

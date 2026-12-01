@@ -57,7 +57,8 @@ private theorem exists_disjoint_commutator_of_abelian_sylow (S : Sylow p W)
       _ = h⁻¹ * x * h := by rw [hxs, inv_mul_cancel_left]
   have hfocal : (S : Subgroup W) ⊓ commutator W ≤ ⁅(S : Subgroup W), H⁆ := by
     have h := CFSG.sylow_inf_derivedSubgroup_eq_focalSubgroup p S
-    rw [CFSG.derivedSubgroup, derivedSeries_one] at h
+    change (S : Subgroup W) ⊓ Subgroup.derivedSeries W 1 = _ at h
+    rw [Subgroup.derivedSeries_one] at h
     rw [h, Subgroup.closure_le]
     rintro z ⟨x, hx, y, hy, hxy, rfl⟩
     obtain ⟨c, hc⟩ := isConj_iff.mp hxy

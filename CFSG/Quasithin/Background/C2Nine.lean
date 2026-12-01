@@ -270,10 +270,10 @@ theorem le_normalizer_oddCoreIn (K : Subgroup G) :
   constructor
   · rintro ⟨y, hy, rfl⟩
     exact ⟨⟨k, hk⟩ * y * ⟨k, hk⟩⁻¹,
-      Subgroup.Normal.conj_mem (inferInstance : (fusionOddCore K).Normal) y hy ⟨k, hk⟩, rfl⟩
+      (inferInstance : (fusionOddCore K).Normal).conj_mem y hy ⟨k, hk⟩, rfl⟩
   · rintro ⟨y, hy, hyg⟩
     refine ⟨⟨k, hk⟩⁻¹ * y * ⟨k, hk⟩, ?_, ?_⟩
-    · have := Subgroup.Normal.conj_mem (inferInstance : (fusionOddCore K).Normal) y hy ⟨k, hk⟩⁻¹
+    · have := (inferInstance : (fusionOddCore K).Normal).conj_mem y hy ⟨k, hk⟩⁻¹
       simpa using this
     · simp only [Subgroup.subtype_apply, Subgroup.coe_mul, Subgroup.coe_inv] at hyg ⊢
       rw [hyg]

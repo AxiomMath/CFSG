@@ -305,7 +305,7 @@ theorem fixedA8KernelTrivial_l44 {S : Type} [Group S] [Finite S] (hS : IsSimpleG
       have hFC : EvenPump.autFixed Q = centralizer ({u} : Set S) := by
         ext l
         rw [hFq l, mem_centralizer_singleton_iff, MulAut.conj_apply, mul_inv_eq_iff_eq_mul,
-          eq_comm]
+          eq_comm, commute_iff_eq]
       have hch := RankTwoClassical.isCharacteristicP_centralizer_of_psl_model
         (hL.statedClassicalModel (by decide)) u hu
       exact CatLeafProof.not_isPComponent_of_isCharacteristicP

@@ -171,7 +171,7 @@ theorem root_single (i : Root 1) (k : Fin (dim 1)) :
 
 theorem isCols_reflE {g : V 1 ≃ₗ[ZMod 3] V 1} {M : List (List ℕ)} (hM : IsCols g M) {j : ℕ}
     (hj : j < 24) : IsCols (reflection 1 (rootOf j) * g) (reflE j M) := fun k => by
-  rw [LinearEquiv.mul_apply, hM k, ← toV_reflN hj, reflE, getD_mk4 _ _ k.isLt]
+  rw [mul_apply_eq_comp, hM k, ← toV_reflN hj, reflE, getD_mk4 _ _ k.isLt]
 
 @[expose] def genR (s : ℕ) : V 1 ≃ₗ[ZMod 3] V 1 := reflection 1 (rootOf (gens.getD s 0))
 
@@ -207,7 +207,7 @@ theorem toV_applyW {w : List ℕ} (hw : ∀ j ∈ w, j < 24) (v : List ℕ) :
   induction w with
   | nil => rfl
   | cons j w ih =>
-    simp only [List.map_cons, List.prod_cons, LinearEquiv.mul_apply]
+    simp only [List.map_cons, List.prod_cons, mul_apply_eq_comp]
     rw [← ih fun i hi => hw i (List.mem_cons_of_mem _ hi), ← toV_reflN (hw j (by simp))]
     rfl
 

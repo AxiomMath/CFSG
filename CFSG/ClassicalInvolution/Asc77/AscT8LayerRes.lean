@@ -38,7 +38,7 @@ theorem mem_cenZ_iff {x g : G} : g ∈ cenZ x ↔ g * x = x * g := by
 omit [Finite G] in
 theorem cenZ_eq_centralizer (x : G) : cenZ x = Subgroup.centralizer ({x} : Set G) := by
   ext g
-  rw [mem_cenZ_iff, Subgroup.mem_centralizer_singleton_iff]
+  rw [mem_cenZ_iff, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 @[expose] def XMem (Ω : Set (Subgroup G)) (x : G) (K : Subgroup G) : Prop :=
   K ∈ Ω ∧ x ∈ Subgroup.normalizer (K : Set G) ∧
@@ -138,8 +138,9 @@ theorem mem_normalizer_layerRes {x j : G} {K : Subgroup G}
 
 omit [Finite G] in
 theorem padicValNat_two_le_of_dvd {a b : ℕ} (hb : b ≠ 0) (h : a ∣ b) :
-    padicValNat 2 a ≤ padicValNat 2 b :=
-  (padicValNat_dvd_iff_le hb).1 ((pow_padicValNat_dvd (p := 2) (n := a)).trans h)
+    padicValNat 2 a ≤ padicValNat 2 b := by
+  rw [Nat.padicValNat_def, Nat.padicValNat_def]
+  exact (multiplicity_dvd_iff_le hb).1 ((pow_multiplicity_dvd 2 a).trans h)
 
 theorem layerRes_omega4 (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω) {x : G}
     (hx : x * x = 1) {K J : Subgroup G} (hK : XMem Ω x K) (hJ : XMem Ω x J)

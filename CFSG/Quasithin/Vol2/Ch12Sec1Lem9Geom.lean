@@ -375,7 +375,7 @@ theorem lem1219Geom_holds : Lem1219Geom := by
       omega
     rw [h2] at hrel
     exact Nat.eq_of_mul_eq_mul_right (by positivity) hrel
-  rw [mQuot, hrel', padicValNat.prime_pow]
+  rw [mQuot, hrel', Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   omega
 
 end CFSG.Quasithin.H13

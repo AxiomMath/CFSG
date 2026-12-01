@@ -86,7 +86,7 @@ theorem pattern_plus_six3 (c : TCtx3 .POmegaPlus 6 Ω K z) {β : Subgroup G} {t 
     · refine LinearEquiv.ext fun v => ?_
       show spinAction _ (α y) v = g₀ (spinAction _ y (g₀⁻¹ v))
       have e1 : g₀ (g₀⁻¹ v) = v := by
-        rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+        rw [← mul_apply_eq_comp, mul_inv_cancel]
         rfl
       have := hconj y (g₀⁻¹ v)
       rw [e1] at this
@@ -100,8 +100,8 @@ theorem pattern_plus_six3 (c : TCtx3 .POmegaPlus 6 Ω K z) {β : Subgroup G} {t 
           (spinAction (quadPlus 6 (GaloisField 3 1)) x (F₀.vec ⟨0, by omega⟩ r)) =
           spinAction (quadPlus 6 (GaloisField 3 1)) x (F₀.vec ⟨0, by omega⟩ r) := by
         intro r
-        rw [hshs, map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-          ← LinearEquiv.mul_apply (spinAction _ x⁻¹), ← map_mul, inv_mul_cancel, map_one]
+        rw [hshs, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+          ← mul_apply_eq_comp (spinAction _ x⁻¹), ← map_mul, inv_mul_cancel, map_one]
         show spinAction _ x (spinAction _ s (F₀.vec ⟨0, by omega⟩ r)) = _
         rw [rankOne_fix_vec_zero_plus hm3 (by omega : 0 < a.val) hs r]
       have hcomm := commute_of_scalar_on_perp hQ (imgPair F₀ ⟨0, by omega⟩ hg) hg₀O hhO

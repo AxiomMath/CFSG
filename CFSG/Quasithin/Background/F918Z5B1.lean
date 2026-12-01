@@ -18,7 +18,7 @@ theorem det_eq_one_of_isPerfect {G : Type*} [Group G] [Group.IsPerfect G] {F : T
   have hs : Subsingleton (Matrix.GeneralLinearGroup.det.comp f).range := by
     have : Group.IsPerfect (Matrix.GeneralLinearGroup.det.comp f).range :=
       Group.IsPerfect.range _
-    infer_instance
+    exact Group.IsPerfect.subsingleton_of_isMulCommutative
   have h : (Matrix.GeneralLinearGroup.det.comp f) g = 1 := by
     have := hs.elim ⟨_, g, rfl⟩ (1 : ↥(Matrix.GeneralLinearGroup.det.comp f).range)
     exact congrArg Subtype.val this

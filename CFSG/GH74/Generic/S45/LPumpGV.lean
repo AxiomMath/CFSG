@@ -71,7 +71,7 @@ theorem b_S45_pumpup_of_leaves_g4_vert (hK : B_S45_KFacts) (hS : B_S45_pumpStruc
   have hWx : barSub v W ≤ centralizer ({proj v ⟨x, hxv⟩} : Set (CentralizerBar v)) := by
     intro w hw
     obtain ⟨w₀, hw₀, hw₀W, rfl⟩ := mem_barSub.1 hw
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     exact Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 (hWY hw₀W)).1

@@ -24,10 +24,10 @@ theorem card_isSylowTwoOf_top {X : Type*} [Group X] [Finite X] {S : Subgroup X}
   rw [hk, hX] at hidx
   have hidx_ne : S.index ≠ 0 := Subgroup.index_ne_zero_of_finite
   have hm0 : m ≠ 0 := fun h => hm (h ▸ dvd_zero 2)
-  have hv := congrArg (padicValNat 2) hidx
-  rw [padicValNat.mul (by positivity) hidx_ne, padicValNat.mul (by positivity) hm0,
-    padicValNat.prime_pow, padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hi,
-    padicValNat.eq_zero_of_not_dvd hm] at hv
+  have hv := congrArg (multiplicity 2) hidx
+  rw [Nat.multiplicity_mul (by positivity) hidx_ne, Nat.multiplicity_mul (by positivity) hm0,
+    Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hi,
+    multiplicity_eq_zero_of_not_dvd hm] at hv
   rw [hk]
   have : k = a := by omega
   rw [this]

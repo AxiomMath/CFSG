@@ -124,7 +124,7 @@ theorem out_s5 (hW : W = commV G ⊔ C) (h : SymmetricNatural G W C 5) : PieceOu
   have hKπ : K = (alternatingGroup (Fin 5)).map (G.subtype.comp π₀) := by
     apply le_antisymm
     · have h1 : commutator (Equiv.Perm (Fin 5)) ≤ alternatingGroup (Fin 5) :=
-        Abelianization.commutator_subset_ker Equiv.Perm.sign
+        Group.Abelianization.commutator_le_ker Equiv.Perm.sign
       calc K = ⁅K, K⁆ := (commutator_self_of_isPerfect hq.1).symm
         _ ≤ ⁅G, G⁆ := Subgroup.commutator_mono hKG hKG
         _ = (commutator (Equiv.Perm (Fin 5))).map (G.subtype.comp π₀) := by

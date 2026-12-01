@@ -139,7 +139,7 @@ theorem s16k_z3_frame (h : S16kBase D V₀ V L hV) (hZ : IsCyclicOrd ↥(lBar V�
     have hcard : Nat.card ↥(U i) = 4 :=
       (Nat.card_congr (Subgroup.equivMapOfInjective (U i) e.toMonoidHom
         e.injective).toEquiv).trans (by rw [hmap_line i]; exact s16k_line_card i)
-    rw [rk, hcard, show (4 : ℕ) = 2 ^ 2 by norm_num, padicValNat.prime_pow]
+    rw [rk, hcard, show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hindep : sSupIndep (Set.range U) := by
     have himg : (MulEquiv.mapSubgroup e) '' (Set.range U) = Set.range s16kLine := by
       ext H

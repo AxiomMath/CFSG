@@ -150,14 +150,14 @@ theorem exists_invariant_functional {ρ : Type*} [Fintype ρ]
     | nil => intro c a; simp [wordMat, wordCoc]
     | cons k r ih =>
       intro c a
-      rw [List.map_cons, List.prod_cons, Module.End.mul_apply, ih, hkey]
+      rw [List.map_cons, List.prod_cons, mul_apply_eq_comp, ih, hkey]
       simp only [wordMat, wordCoc, Matrix.vecMul_vecMul, dotProduct_add, dotProduct_mulVec,
         add_assoc]
   have hlam : ∀ r, wordCoc A lam (words r) = 0 := by
     intro r
     funext i
     have h := hword (words r) (Pi.single i 1) 0
-    rw [hwords r, Module.End.one_apply] at h
+    rw [hwords r, one_apply_eq_self] at h
     have h' := hinj h
     have := congrArg Prod.snd h'
     simpa using this.symm

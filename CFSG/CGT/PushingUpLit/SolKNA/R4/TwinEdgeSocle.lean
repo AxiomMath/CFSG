@@ -95,7 +95,7 @@ theorem centralizer_socle_eq_bot {L₀ : Subgroup G} (hQ : CFSG.IsQuasisimple �
             = y * a * y⁻¹ * ((y * b * y⁻¹ * (b : G)⁻¹) * (a : G)⁻¹) := by group
           _ = y * a * y⁻¹ * ((a : G)⁻¹ * (y * b * y⁻¹ * (b : G)⁻¹)) := by rw [hb]
           _ = y * a * y⁻¹ * (a : G)⁻¹ * (y * b * y⁻¹ * (b : G)⁻¹) := by group }
-  have hker : commutator ↥L₀ ≤ ψ.ker := Abelianization.commutator_subset_ker ψ
+  have hker : commutator ↥L₀ ≤ ψ.ker := Group.Abelianization.commutator_le_ker ψ
   have hp : commutator ↥L₀ = ⊤ := hQ.1.commutator_eq_top
   rw [hp] at hker
   have hyC : y ∈ Subgroup.centralizer (L₀ : Set G) := by

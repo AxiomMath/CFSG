@@ -30,7 +30,7 @@ theorem perfect_smul_eq_of_finrank_eq_one {g : SUid σ 4} (A : Subgroup (SUid σ
   have hline : ∀ b : A, ∃ c : K, ((actU σ 4).comp A.subtype) b z = c • z := by
     intro b
     have hb : (b : SUid σ 4) • z ∈ eigU g l := smul_mem_eigU (hc b b.2) hz
-    obtain ⟨c, hcv⟩ := (finrank_eq_one_iff_of_nonzero' (⟨z, hz⟩ : eigU g l)
+    obtain ⟨c, hcv⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨z, hz⟩ : eigU g l)
       (fun h => hz0 (congrArg Subtype.val h))).mp hd ⟨_, hb⟩
     exact ⟨c, (congrArg Subtype.val hcv).symm⟩
   exact perfect_fix_of_line ((actU σ 4).comp A.subtype) hz0 hline ⟨a, ha⟩

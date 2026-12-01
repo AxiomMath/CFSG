@@ -465,7 +465,7 @@ theorem exists_eq_psi_of_mem [FiniteDimensional K V] (h2 : (2 : K) ≠ 0) (h3 : 
   have h2' : LinearMap.trace K V (Nop T * ((6 : K) • LinearMap.id)) = 12 := by
     have : Nop T * ((6 : K) • (LinearMap.id : V →ₗ[K] V)) = (6 : K) • Nop T := by
       ext x
-      simp [Module.End.mul_apply]
+      simp [mul_apply_eq_comp]
     rw [this, map_smul, hd.trace_nop, smul_eq_mul]
     norm_num
   rw [hN, h2'] at h1

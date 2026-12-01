@@ -172,8 +172,8 @@ private theorem card_CJ_modEq_of_orderOf_three (h : Tim79a.ParrottHypA1 z) {x : 
   have hmod := Remarks.card_CJ_modEq_card_CJ_inf (σ₁ := (1 : ↥(H z))) hx (Commute.one_left x)
   have h1 : CJ z ((1 : ↥(H z)) : G) = J z := by
     ext y
-    rw [mem_CJ, Subgroup.mem_centralizer_singleton_iff, Subgroup.coe_one, mul_one, one_mul]
-    exact ⟨fun hy => hy.2, fun hy => ⟨rfl, hy⟩⟩
+    rw [mem_CJ, Subgroup.mem_centralizer_singleton_iff, Subgroup.coe_one]
+    simp
   rw [h1, inf_eq_right.mpr fun y hy => (mem_CJ.mp hy).2, h.card_J] at hmod
   exact hmod.symm
 

@@ -87,7 +87,7 @@ private theorem ggUdD_frame_reflSet {G : Type} [Group G] {p : ℕ} {Bs L : Subgr
   have hw' : w ∈ Subgroup.closure (Set.range (CoxeterMatrix.A k).simple) := by
     rw [show Subgroup.closure (Set.range (CoxeterMatrix.A k).simple) = ⊤ by
       simpa only [CoxeterMatrix.toCoxeterSystem_simple] using
-        (CoxeterMatrix.A k).toCoxeterSystem.subgroup_closure_range_simple]
+        (CoxeterMatrix.A k).toCoxeterSystem.subgroupClosure_range_simple]
     exact Subgroup.mem_top w
   refine Subgroup.closure_induction
     (p := fun w _ => ((e w : ↥(ggAutomizer (MulAut.conj : ↥L →* MulAut ↥L).range

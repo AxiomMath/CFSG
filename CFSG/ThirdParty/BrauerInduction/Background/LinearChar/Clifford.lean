@@ -460,7 +460,7 @@ theorem inertia_ne_top_of_centralKernel_eq_bot
     rw [map_mul, map_mul, map_mul]
     rw [ha_scalar, hainv_scalar]
     ext v
-    simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.id_coe, id_eq,
+    simp only [mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.id_coe, id_eq,
       map_smul, smul_smul]
     simp only [map_inv, Units.val_inv_eq_inv_val, ne_eq, Units.ne_zero, not_false_eq_true,
       inv_mul_cancel₀, Representation.self_inv_apply, one_smul]

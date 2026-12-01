@@ -67,22 +67,22 @@ def multiplicativeActionOfMulAutHom
     rfl
 
 theorem abelianization_of_surjective {Value : Type*} [Group Value] :
-    Function.Surjective (Abelianization.of : Value →* Abelianization Value) := by
+    Function.Surjective (Group.Abelianization.of : Value →* Group.Abelianization Value) := by
   exact Quotient.mk_surjective
 
 @[expose] def abelianizationActionHom
     {Actor Value : Type*} [Monoid Actor] [Group Value]
-    (action : Actor →* MulAut Value) : Actor →* MulAut (Abelianization Value) where
+    (action : Actor →* MulAut Value) : Actor →* MulAut (Group.Abelianization Value) where
   toFun actingElement := (action actingElement).abelianizationCongr
   map_one' := by
     ext element
     obtain ⟨preimage, rfl⟩ := abelianization_of_surjective element
-    simp only [abelianizationCongr_of, map_one, MulAut.one_apply]
+    simp only [Group.abelianizationCongr_of, map_one, MulAut.one_apply]
   map_mul' := by
     intro first second
     ext element
     obtain ⟨preimage, rfl⟩ := abelianization_of_surjective element
-    simp only [abelianizationCongr_of, map_mul, MulAut.mul_apply]
+    simp only [Group.abelianizationCongr_of, map_mul, MulAut.mul_apply]
 
 @[expose] def invariantActionHom
     {Actor Value : Type*} [Group Actor] [Group Value]
@@ -203,7 +203,7 @@ theorem finite_prime_coprime_solvable_fixed_planes_generate
         element ∈ targetGroup) → targetGroup = ⊤ := by
     intro cardinal
     induction cardinal using Nat.strong_induction_on with
-    | h cardinal inductionHypothesis =>
+    | ind cardinal inductionHypothesis =>
       intro ValueGroup groupInstance finiteInstance solvableInstance hcardinal
         groupAction targetGroup hgroupCoprime hgroupPlanes
       by_cases hnontrivial : Nontrivial ValueGroup
@@ -211,7 +211,7 @@ theorem finite_prime_coprime_solvable_fixed_planes_generate
         let derivedGroup := commutator ValueGroup
         have hderivedCharacteristic : derivedGroup.Characteristic := by
           dsimp only [derivedGroup]
-          rw [← derivedSeries_one]
+          rw [← Subgroup.derivedSeries_one]
           infer_instance
         have hderivedCard : Nat.card derivedGroup < cardinal := by
           have hproper := (Group.IsSolvable.commutator_lt_top_of_nontrivial ValueGroup).ne
@@ -233,18 +233,18 @@ theorem finite_prime_coprime_solvable_fixed_planes_generate
             hderivedTop ▸ Subgroup.mem_top _
         let quotientAction := abelianizationActionHom groupAction
         let : DistribMulAction (Multiplicative (ZMod prime × ZMod prime × ZMod prime))
-            (Additive (Abelianization ValueGroup)) := additiveActionOfMulAutHom quotientAction
-        let quotientOvergroup := Subgroup.toAddSubgroup (targetGroup.map Abelianization.of)
-        have hquotientCardDvd : Nat.card (Abelianization ValueGroup) ∣ Nat.card ValueGroup := by
+            (Additive (Group.Abelianization ValueGroup)) := additiveActionOfMulAutHom quotientAction
+        let quotientOvergroup := Subgroup.toAddSubgroup (targetGroup.map Group.Abelianization.of)
+        have hquotientCardDvd : Nat.card (Group.Abelianization ValueGroup) ∣ Nat.card ValueGroup := by
           have hdivisibility := Subgroup.card_range_dvd
-            (Abelianization.of : ValueGroup →* Abelianization ValueGroup)
+            (Group.Abelianization.of : ValueGroup →* Group.Abelianization ValueGroup)
           rwa [MonoidHom.range_eq_top_of_surjective _ abelianization_of_surjective,
             Subgroup.card_top] at hdivisibility
         have hquotientTop : quotientOvergroup = ⊤ := by
           apply finite_field_coprime_fixed_planes_generate (FieldType := ZMod prime)
             quotientOvergroup
           · rw [← Nat.card_congr
-              (Additive.ofMul : Abelianization ValueGroup ≃ Additive (Abelianization ValueGroup))]
+              (Additive.ofMul : Group.Abelianization ValueGroup ≃ Additive (Group.Abelianization ValueGroup))]
             simpa [Nat.card_eq_fintype_card] using
               hgroupCoprime.of_dvd_right hquotientCardDvd
           · intro first second hindependent element hfirst hsecond
@@ -253,17 +253,17 @@ theorem finite_prime_coprime_solvable_fixed_planes_generate
             let : MulDistribMulAction (Multiplicative (ZMod prime × ZMod prime)) ValueGroup :=
               multiplicativeActionOfMulAutHom planeAction
             let : MulDistribMulAction (Multiplicative (ZMod prime × ZMod prime))
-                (Abelianization ValueGroup) := multiplicativeActionOfMulAutHom quotientPlaneAction
+                (Group.Abelianization ValueGroup) := multiplicativeActionOfMulAutHom quotientPlaneAction
             have hactor : IsPGroup prime (Multiplicative (ZMod prime × ZMod prime)) := by
               apply IsPGroup.of_card (n := 2)
               change Nat.card (ZMod prime × ZMod prime) = prime ^ 2
               rw [Nat.card_prod, Nat.card_zmod, pow_two]
             have hequivariant : ∀ actingElement : Multiplicative (ZMod prime × ZMod prime),
                 ∀ sourceElement : ValueGroup,
-                Abelianization.of (actingElement • sourceElement) =
-                  actingElement • Abelianization.of sourceElement := by
+                Group.Abelianization.of (actingElement • sourceElement) =
+                  actingElement • Group.Abelianization.of sourceElement := by
               intro actingElement sourceElement
-              exact (abelianizationCongr_of
+              exact (Group.abelianizationCongr_of
                 (groupAction (coordinatePlaneHom first second actingElement)) sourceElement).symm
             have hfixed : ∀ actingElement : Multiplicative (ZMod prime × ZMod prime),
                 actingElement • Additive.toMul element = Additive.toMul element := by
@@ -278,19 +278,19 @@ theorem finite_prime_coprime_solvable_fixed_planes_generate
                 rw [hsplit, mul_smul, hsecond, hfirst]
               exact congrArg Additive.toMul hadditiveFixed
             obtain ⟨preimage, hpreimage, hpreimageFixed⟩ := coprime_pGroup_fixed_lift
-              prime hprime hactor Abelianization.of abelianization_of_surjective
+              prime hprime hactor Group.Abelianization.of abelianization_of_surjective
               hequivariant (hgroupCoprime.of_dvd_right
-                (Abelianization.of : ValueGroup →* Abelianization ValueGroup).ker.card_subgroup_dvd_card)
+                (Group.Abelianization.of : ValueGroup →* Group.Abelianization ValueGroup).ker.card_subgroup_dvd_card)
               (Additive.toMul element) hfixed
             exact ⟨preimage, hgroupPlanes first second hindependent preimage hpreimageFixed,
               hpreimage⟩
-        have hquotientImage : targetGroup.map Abelianization.of = ⊤ := by
+        have hquotientImage : targetGroup.map Group.Abelianization.of = ⊤ := by
           exact Subgroup.toAddSubgroup.injective hquotientTop
         have hcomap := congrArg
-          (fun subgroup : Subgroup (Abelianization ValueGroup) =>
-            subgroup.comap (Abelianization.of : ValueGroup →* Abelianization ValueGroup))
+          (fun subgroup : Subgroup (Group.Abelianization ValueGroup) =>
+            subgroup.comap (Group.Abelianization.of : ValueGroup →* Group.Abelianization ValueGroup))
           hquotientImage
-        rwa [Subgroup.comap_map_eq, Abelianization.ker_of,
+        rwa [Subgroup.comap_map_eq, Group.Abelianization.ker_of,
           sup_eq_left.mpr hderivedLe, Subgroup.comap_top] at hcomap
       · let : Subsingleton ValueGroup := not_nontrivial_iff_subsingleton.mp hnontrivial
         apply top_unique

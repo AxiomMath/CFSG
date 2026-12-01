@@ -32,10 +32,10 @@ theorem short_centralizer_generated_quotient_simple :
     Finite Cbar ∧ Nontrivial Cbar ∧ IsSimpleGroup Cbar ∧
       ∃ m : ℕ, Odd m ∧ Nat.card Cbar = 2 ^ 41 * m := by
   obtain ⟨hsimpleK, h22, hirr⟩ := Kv_rStar_facts
-  have := hsimpleK
   have hW : Nontrivial (Wv (phi0 (coordOf rStar))) :=
     Module.nontrivial_of_finrank_pos (by rw [h22]; norm_num)
-  obtain ⟨h1, h2⟩ := simple_of_local centralizer_xbar map_center_Ebar jbarToKv_surjective hW hirr
+  obtain ⟨h1, h2⟩ :=
+    simple_of_local centralizer_xbar map_center_Ebar jbarToKv_surjective hsimpleK hW hirr
   exact ⟨inferInstance, h1, h2, short_centralizer_quotient_sylow_two.2.1⟩
 
 end CFSG.Monster.B

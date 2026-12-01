@@ -3108,19 +3108,22 @@ theorem r873_exists_prime_pow_add_odd {f : ℕ} (hf : 5 ≤ f) (ho : Odd f) :
     ∃ r : ℕ, r.Prime ∧ 5 ≤ r ∧ r ∣ 2 ^ f + 1 := by
   have hnotpow : ∀ n, 2 ^ f + 1 ≠ 3 ^ n := by
     intro n hpow
-    have hval := padicValNat.pow_add_pow (p := 3) (x := 2) (y := 1)
+    have hval := Nat.multiplicity_pow_add_pow (p := 3) (x := 2) (y := 1)
       (by norm_num : Odd 3) (by norm_num : 3 ∣ 2 + 1) (by norm_num : ¬ 3 ∣ 2)
       (n := f) ho
     have hval' : padicValNat 3 (2 ^ f + 1) = 1 + padicValNat 3 f := by
-      have h3 : padicValNat 3 3 = 1 := by simp
-      simpa [h3] using hval
+      rw [Nat.padicValNat_def, Nat.padicValNat_def]
+      simpa using hval
     have hn : n = 1 + padicValNat 3 f := by
-      have h3n : padicValNat 3 (3 ^ n) = n := padicValNat.prime_pow n
+      have h3n : padicValNat 3 (3 ^ n) = n := by
+        rw [Nat.padicValNat_def]
+        exact Nat.multiplicity_prime_pow n
       rw [← hpow] at h3n
       rw [h3n] at hval'
       exact hval'
     have hdvd : 3 ^ padicValNat 3 f ∣ f :=
-      (padicValNat_dvd_iff_le (a := f) (n := padicValNat 3 f) (by omega)).mpr (le_refl _)
+      (multiplicity_dvd_iff_le (a := f) (n := padicValNat 3 f) (by omega)).mpr
+        (by rw [Nat.padicValNat_def])
     have hle : 3 ^ padicValNat 3 f ≤ f := Nat.le_of_dvd (by omega) hdvd
     have hbound : 3 * f < 2 ^ f + 1 := r873num_three_mul_lt_two_pow_add_one hf
     rw [hn, pow_add, pow_one] at hpow

@@ -293,7 +293,7 @@ private theorem twE6_sigma_ne_one (hS : TwE6Setup K σ η p) : σ ≠ 1 := by
     rw [h1, RingAut.one_apply] at h2
     exact h2.symm
   have hq : 1 < ℓ ^ f := Nat.one_lt_pow (by omega) hℓ.one_lt
-  have hdeg := FiniteField.X_pow_card_sub_X_natDegree_eq K hq
+  have hdeg := Polynomial.natDegree_X_pow_sub_X (R := K) hq
   have hP0 : (Polynomial.X ^ (ℓ ^ f) - Polynomial.X : Polynomial K) ≠ 0 := by
     intro h0
     rw [h0, Polynomial.natDegree_zero] at hdeg

@@ -159,7 +159,7 @@ theorem ncard_fixField_le [Finite k] {m : ℕ} (hm : 1 ≤ m) :
   classical
   have h1 : 1 < 2 ^ m := Nat.one_lt_two_pow (by omega)
   set p : Polynomial k := Polynomial.X ^ 2 ^ m - Polynomial.X with hp
-  have hp0 : p ≠ 0 := FiniteField.X_pow_card_sub_X_ne_zero k h1
+  have hp0 : p ≠ 0 := Polynomial.X_pow_sub_X_ne_zero (R := k) h1
   have hsub : (fixField k m : Set k) ⊆ (p.roots.toFinset : Set k) := by
     intro x hx
     rw [Finset.mem_coe, Multiset.mem_toFinset, Polynomial.mem_roots hp0, hp,
@@ -171,7 +171,7 @@ theorem ncard_fixField_le [Finite k] {m : ℕ} (hm : 1 ≤ m) :
     _ = p.roots.toFinset.card := Set.ncard_coe_finset _
     _ ≤ Multiset.card p.roots := Multiset.toFinset_card_le _
     _ ≤ p.natDegree := Polynomial.card_roots' p
-    _ = 2 ^ m := FiniteField.X_pow_card_sub_X_natDegree_eq k h1
+    _ = 2 ^ m := Polynomial.natDegree_X_pow_sub_X (R := k) h1
 
 end FixField
 

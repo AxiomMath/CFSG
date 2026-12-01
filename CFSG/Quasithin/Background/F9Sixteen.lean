@@ -198,7 +198,7 @@ theorem relIndex_eq_two_pow_mIdx [Finite G] {X Y : Subgroup G} (hX : IsPGroup 2 
     Y.relIndex X = 2 ^ mIdx X Y := by
   obtain ⟨n, hn⟩ := IsPGroup.index (p := 2) (G := ↥X) hX (Y.subgroupOf X)
   unfold mIdx Subgroup.relIndex
-  rw [hn, padicValNat.prime_pow]
+  rw [hn, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem Dγ_eq_inf_pCoreOf (h : HypF98 T V L V₁ Vp H) (s : F8Setup T V L H γ γ' g) :
     F8.Dγ Vp V₁ H (g : G) = F8.Uγ Vp H (g : G) ⊓ pCoreOf 2 H := by
@@ -310,7 +310,7 @@ theorem F916_2_aux (h : HypF98 T V L V₁ Vp H) (s : F8Setup T V L H γ γ' g)
     have h1 : Dg.relIndex Ug = 1 := Subgroup.relIndex_eq_one.mpr hEq.ge
     unfold mIdx at hpos
     rw [h1] at hpos
-    simp at hpos
+    simp [Nat.padicValNat_def] at hpos
   have hnt : ¬ Ug ≤ pCoreOf 2 H := by
     intro hle'
     exact hDgne (by rw [hDγ]; exact inf_eq_left.mpr hle')

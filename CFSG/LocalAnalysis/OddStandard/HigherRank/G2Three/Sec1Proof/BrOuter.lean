@@ -65,7 +65,8 @@ theorem centEl_inner_phiN :
     have hg' : phiN g = g := hg
     refine ⟨?_, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
     · exact MonoidHom.mem_range.mpr ⟨g, rfl⟩
-    · rw [phiN_mul_conj g, hg']
+    · show MulAut.conj g * phiN = phiN * MulAut.conj g
+      rw [phiN_mul_conj g, hg']
 
 theorem fixN_phiN_equiv :
     Nonempty (↥(fixN phiN) ≃*

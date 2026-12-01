@@ -213,10 +213,10 @@ theorem false_of_alternating_of_centralizer_le_sup {Kc : Subgroup Y} {k : ℕ}
       rw [orderOf_injective ι hιinj, orderOf_mk, hs]
     have hDAx : DA ≤ centralizer {ι ⟨s, hsKc⟩} := by
       rintro _ ⟨d, hd, rfl⟩
-      rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
       apply Subtype.ext
-      exact mem_centralizer_singleton_iff.1 (hDs (mem_subgroupOf.1 hd))
+      exact (mem_centralizer_singleton_iff.1 (hDs (mem_subgroupOf.1 hd))).eq
     have hsign := (isSwap_of_le_centralizer_ten hx2 hDAx hDAc.ge).sign_eq
     have hmem : ι ⟨s, hsKc⟩ ∈ alternatingGroup (Fin 10) := (ε ⟨s, hsKc⟩).2
     rw [Perm.mem_alternatingGroup] at hmem

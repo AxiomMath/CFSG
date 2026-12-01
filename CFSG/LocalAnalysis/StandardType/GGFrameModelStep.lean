@@ -77,7 +77,7 @@ private theorem exists_frameModelV {G : Type} [Group G] [Finite G] {Bs : Subgrou
   have hAclos : A = Subgroup.closure (Set.range simple) := by
     have hc : Subgroup.closure (Set.range simple) = A := by
       rw [← hmap, ← MonoidHom.map_closure, hsimple_range,
-        (M.toCoxeterSystem).subgroup_closure_range_simple, Subgroup.map_top, hfr]
+        (M.toCoxeterSystem).subgroupClosure_range_simple, Subgroup.map_top, hfr]
     exact hc.symm
   have hinj : Function.Injective (LinearMap.pi α) := by
     rw [injective_iff_map_eq_zero]
@@ -182,7 +182,7 @@ private theorem frame_closure_simple {n : ℕ} (M : CoxeterMatrix (Fin n)) :
   have hs : (M.toCoxeterSystem).simple = M.simple := by
     funext j
     rw [CoxeterMatrix.toCoxeterSystem_simple]
-  have h := (M.toCoxeterSystem).subgroup_closure_range_simple
+  have h := (M.toCoxeterSystem).subgroupClosure_range_simple
   rwa [hs] at h
 
 theorem exists_frameModel {G : Type} [Group G] [Finite G] {Bs : Subgroup G}

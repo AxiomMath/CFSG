@@ -118,8 +118,8 @@ theorem sec5m1t_main (hS : Asc82SchurU43) {G : Type} [Group G] [Finite G] {L : S
   have hkc : k * c = c * k :=
     Subgroup.mem_centralizer_singleton_iff.mp (hcK (Subgroup.mem_sup_right hk))
   have hkH : k ∈ L ⊓ centralizer ({q * c} : Set G) :=
-    Subgroup.mem_inf.mpr ⟨hkL, Subgroup.mem_centralizer_singleton_iff.mpr (by
-      rw [← mul_assoc, hkq, mul_assoc, hkc, mul_assoc])⟩
+    Subgroup.mem_inf.mpr ⟨hkL,
+      Subgroup.mem_centralizer_singleton_iff.mpr (Commute.mul_right hkq hkc)⟩
   have hK₂L : K₂ ≤ L := fun y hy => (Subgroup.mem_inf.mp (hK₂.2.1 hy)).1
   let f : ↥K₂ →* OGroup Q :=
     ((omegaGroup hQ).subtype.comp φ).comp (Subgroup.inclusion hK₂L)
@@ -133,8 +133,8 @@ theorem sec5m1t_main (hS : Asc82SchurU43) {G : Type} [Group G] [Finite G] {L : S
         exact Subgroup.mem_centralizer_iff.mp h y y.2
       have hyc : (y : G) * c = c * (y : G) :=
         Subgroup.mem_centralizer_singleton_iff.mp (hcK (Subgroup.mem_sup_right y.2))
-      exact Subgroup.mem_inf.mpr ⟨hK₂L y.2, Subgroup.mem_centralizer_singleton_iff.mpr (by
-        rw [← mul_assoc, hyq, mul_assoc, hyc, mul_assoc])⟩
+      exact Subgroup.mem_inf.mpr ⟨hK₂L y.2,
+        Subgroup.mem_centralizer_singleton_iff.mpr (Commute.mul_right hyq hyc)⟩
     have h := (ψ ⟨(y : G), hyH⟩).2
     rw [hψ ⟨(y : G), hyH⟩] at h
     exact h

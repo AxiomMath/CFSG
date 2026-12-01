@@ -195,7 +195,7 @@ theorem d6_P_le_StabP0 : (d6RootDatum K).P ≤ StabP0 K := by
     have h1 := RootDatum.conj_mem_closure_range_u (d6RootDatum K) ⟨g⁻¹, inv_mem hg⟩ hx'
     rw [closure_range_u] at h1
     have h2 := rootRad0_fix_p0 (Subgroup.mem_subgroupOf.1 h1)
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv, inv_inv, LinearEquiv.mul_apply] at h2
+    simp only [Subgroup.coe_mul, Subgroup.coe_inv, inv_inv, mul_apply_eq_comp] at h2
     have h3 := congrArg (fun v => ((g : ↥(EAut0 K)) : W K ≃ₗ[K] W K) v) h2
     simpa [LinearEquiv.coe_inv] using h3
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 (fix_rootRad0 _ hfix)

@@ -223,8 +223,8 @@ theorem false_of_omega [FiniteDimensional (ZMod 2) V] [Finite P]
       (mul_mem (refl1_mem _) (refl1_mem _)) (by simp [g1a, g0a]) (by simp [g1b, g0b])
       (by simp [g1c, g0c]) (by simp [g1c', g0c']) (hrefl y₀ hy₀X w hwX hy₀ hw) hz
     have := hr₀ _ hgY
-    rwa [LinearEquiv.mul_apply, ← LinearEquiv.mul_apply (refl1 q y₀ hy₀), refl1_mul_self,
-      LinearEquiv.coe_one, id] at this
+    rwa [mul_apply_eq_comp, ← mul_apply_eq_comp (refl1 q y₀ hy₀), refl1_mul_self,
+      FunLike.coe_one_eq_id] at this
   have hdich : ∀ w ∈ F.Xp, q w = 1 → w ∈ Y ∨ ∀ z ∈ Y, polar q z w = 0 := by
     intro w hwX hw
     by_contra hcon

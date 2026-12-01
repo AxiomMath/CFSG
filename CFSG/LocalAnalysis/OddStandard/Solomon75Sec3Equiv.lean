@@ -46,11 +46,10 @@ theorem centralizer_singleton_map_mulEquiv (φ : X ≃* X) (t : X) :
   · intro hy
     refine ⟨φ.symm y, ?_, by simp⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    apply φ.injective
-    simp [hy]
+    simpa using hy.map φ.symm
   · rintro ⟨x, hx, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-    simpa using congrArg φ hx
+    simpa using hx.map φ.toMonoidHom
 
 theorem isDoubleCoverOfAlt_congr' {K K' : Type} [Group K] [Group K'] {n : ℕ} (e : K ≃* K')
     (h : IsDoubleCoverOfAlt K n) : IsDoubleCoverOfAlt K' n := by

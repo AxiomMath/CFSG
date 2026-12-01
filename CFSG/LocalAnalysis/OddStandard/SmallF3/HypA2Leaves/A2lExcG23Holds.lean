@@ -83,7 +83,7 @@ theorem a2l_g23_explicit {K : Type} [Field K] [Finite K] [CharP K ReeTag.G2.prim
       rw [hJsub]
       exact Subgroup.commutator_normal ⊤ ⊤
     have hsolv : Group.IsSolvable (Γ ⧸ ((commutator Γ).map Γ.subtype).subgroupOf Γ) := by
-      have : Group.IsSolvable (Abelianization Γ) := inferInstance
+      have : Group.IsSolvable (Group.Abelianization Γ) := inferInstance
       exact Group.isSolvable_of_surjective
         (f := (QuotientGroup.quotientMulEquivOfEq hJsub.symm).toMonoidHom)
         (QuotientGroup.quotientMulEquivOfEq hJsub.symm).surjective

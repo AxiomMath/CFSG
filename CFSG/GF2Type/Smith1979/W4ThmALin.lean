@@ -147,7 +147,7 @@ theorem exists_conj_eq_of_mem_V {v w : G} (hv : v ∈ V S g t) (hw : w ∈ V S g
     fun h => hcl0 hw hw1 hwz (congrArg Subtype.val h)
   have he : e₂ * e₁⁻¹ ∈ RmodN S g t := mul_mem he₂ (inv_mem he₁)
   have hevw : (e₂ * e₁⁻¹) ⟨S.cl v, hv.2⟩ = ⟨S.cl w, hw.2⟩ := by
-    rw [LinearEquiv.mul_apply, ← h₁, show e₁⁻¹ (e₁ (aV D.ht)) = aV D.ht from
+    rw [mul_apply_eq_comp, ← h₁, show e₁⁻¹ (e₁ (aV D.ht)) = aV D.ht from
       e₁.symm_apply_apply _, h₂]
   obtain ⟨r, hr, her⟩ := mem_RmodN.mp he
   obtain ⟨m, rfl⟩ := MonoidHom.mem_range.mp (Rbar_le_Mbar hr)

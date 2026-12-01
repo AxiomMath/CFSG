@@ -9,6 +9,8 @@ namespace CFSG.Sporadic.Co2Smith
 
 open Subgroup MulAction CFSG.Sporadic.Co2Rank3
 
+open scoped Pointwise
+
 section Closure
 
 variable {G : Type*} [Group G] {G₁ : Subgroup G} {u v : G}

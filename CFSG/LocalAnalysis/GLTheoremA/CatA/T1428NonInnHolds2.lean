@@ -68,12 +68,12 @@ theorem nonInnCore_of_commutator {H : Type} [Group H] (hs : IsSimpleGroup ↥(co
 
 private theorem eq_bot_of_perfect_of_isSolvable' {H : Type} [Group H] [Group.IsSolvable H]
     {P : Subgroup H} (hP : ⁅P, P⁆ = P) : P = ⊥ := by
-  have hle : ∀ n, P ≤ derivedSeries H n := by
+  have hle : ∀ n, P ≤ Subgroup.derivedSeries H n := by
     intro n
     induction n with
     | zero => exact le_top
     | succ n ih =>
-      rw [derivedSeries_succ, ← hP]
+      rw [Subgroup.derivedSeries_succ, ← hP]
       exact Subgroup.commutator_mono ih ih
   obtain ⟨n, hn⟩ := (inferInstance : Group.IsSolvable H).solvable
   exact le_bot_iff.mp (hn ▸ hle n)

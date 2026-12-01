@@ -33,13 +33,13 @@ variable {K V}
 
 theorem coe_apply_inv_apply (g : LinearMap.GeneralLinearGroup K V) (x : V) :
     (g : Module.End K V) (((g⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V) x) = x := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_apply_eq_self]
 
 @[expose] def sourceIsometry (F : V → V → K) : Subgroup (LinearMap.GeneralLinearGroup K V) where
   carrier := {g | ∀ x y, F ((g : Module.End K V) x) ((g : Module.End K V) y) = F x y}
   mul_mem' := by
     intro a b ha hb x y
-    rw [Units.val_mul, Module.End.mul_apply, Module.End.mul_apply, ha, hb]
+    rw [Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, ha, hb]
   one_mem' := fun x y => rfl
   inv_mem' := by
     intro g hg x y
@@ -49,7 +49,7 @@ theorem coe_apply_inv_apply (g : LinearMap.GeneralLinearGroup K V) (x : V) :
   carrier := {g | ∀ x, Q ((g : Module.End K V) x) = Q x}
   mul_mem' := by
     intro a b ha hb x
-    rw [Units.val_mul, Module.End.mul_apply, ha, hb]
+    rw [Units.val_mul, mul_apply_eq_comp, ha, hb]
   one_mem' := fun x => rfl
   inv_mem' := by
     intro g hg x

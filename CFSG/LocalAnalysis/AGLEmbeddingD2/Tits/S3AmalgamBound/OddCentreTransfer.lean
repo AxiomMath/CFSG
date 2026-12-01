@@ -47,8 +47,8 @@ theorem central_mem_commutator_of_perfect {Y : Type*} [Group Y] [Finite Y] [hY :
     (⟨z, hzP⟩ : ↥P) ∈ commutator ↥P := by
   classical
   have : P.FiniteIndex := ⟨Subgroup.index_ne_zero_of_finite⟩
-  set ϕ : ↥P →* Abelianization ↥P := Abelianization.of with hϕ
-  have hker : ϕ.ker = commutator ↥P := Abelianization.ker_of ↥P
+  set ϕ : ↥P →* Group.Abelianization ↥P := Group.Abelianization.of with hϕ
+  have hker : ϕ.ker = commutator ↥P := Group.Abelianization.ker_of ↥P
   have hkey : ∀ (k : ℕ) (g₀ : Y), g₀⁻¹ * z ^ k * g₀ ∈ P → g₀⁻¹ * z ^ k * g₀ = z ^ k := by
     intro k g₀ _
     have hc : z ^ k ∈ Subgroup.center Y := Subgroup.pow_mem _ hz k

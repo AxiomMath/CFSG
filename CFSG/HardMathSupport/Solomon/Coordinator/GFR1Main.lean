@@ -26,7 +26,7 @@ theorem gfr1_map_centralizer {Y Y' : Type*} [Group Y] [Group Y'] (ψ : Y ≃* Y'
     ext x
     rw [Subgroup.mem_map_equiv, MulEquiv.symm_symm, Subgroup.mem_centralizer_singleton_iff,
       Subgroup.mem_centralizer_singleton_iff]
-    rw [← map_mul, ← map_mul, ψ.injective.eq_iff]
+    exact (commute_map_iff (f := ψ) ψ.injective).symm
   rw [hcent, h, Subgroup.map_sup, MonoidHom.map_zpowers]
   simp
 

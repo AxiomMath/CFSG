@@ -473,7 +473,7 @@ theorem inf_centralizer_eq (hinj : Function.Injective hR.Phi) (s : T0) :
   · rintro ⟨y, hy, rfl⟩
     refine ⟨⟨y, rfl⟩, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    rw [← map_mul, ← map_mul, hy]
+    exact hy.map hR.Phi
 
 
 theorem f1_mem_of_four (q : N0) (hq : q 4 = 1) :

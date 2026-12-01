@@ -2977,7 +2977,10 @@ private theorem CFSG.section15_ambientDerived_le_pCoreIn_of_nilpotent_pPrimeCore
     have hcomm_le : _root_.commutator H ≤ P :=
       (Subgroup.Normal.quotient_commutative_iff_commutator_le
         (N := P)).1 hquot_comm
-    simpa [derivedSubgroup, derivedSeries_one, _root_.commutator_def, P] using hcomm_le
+    have h_eq : derivedSubgroup H = _root_.commutator H := by
+      rw [derivedSubgroup]
+      exact Subgroup.derivedSeries_one H
+    exact h_eq.le.trans hcomm_le
   have hmap_le :
       (derivedSubgroup H).map H.subtype ≤ (pCore p.val H).map H.subtype :=
     Subgroup.map_mono hder_le_P
@@ -3076,7 +3079,8 @@ private theorem CFSG.section15_complementToMsigma_ne_bot
   have hcomm_lt : commutator M < (⊤ : Subgroup M) :=
     Group.IsSolvable.commutator_lt_top_of_nontrivial (G := M)
   have hcomm_top : commutator M = (⊤ : Subgroup M) := by
-    simpa [derivedSubgroup, derivedSeries_one, _root_.commutator_def] using hder_top
+    rw [← hder_top]
+    exact (Subgroup.derivedSeries_one M).symm
   exact hcomm_lt.ne hcomm_top
 
 private theorem CFSG.section15_theorem15_7_source_p_omegaOneCenter_card
@@ -4046,7 +4050,7 @@ private theorem CFSG.section15_theorem15_7_P1_pCore_rank_le_two_of_center_eq_kst
           have hx_cent_k : x ∈ Subgroup.centralizer ({(k : G)} : Set G) := by
             rw [Subgroup.mem_centralizer_singleton_iff]
             have h := congrArg (fun t : G => t * (k : G)) hconj
-            simpa [mul_assoc] using h.symm
+            simpa [mul_assoc, commute_iff_eq] using h.symm
           have hxcent : x ∈ elementCentralizerIn (section10Msigma M) (k : G) :=
             ⟨hx_msigma, hx_cent_k⟩
           simpa [hcent_eq] using hxcent
@@ -4532,7 +4536,7 @@ private theorem CFSG.section15_theorem15_7_P1_kappa_card_dvd_p_add_one_of_kstar_
           simpa [φ, Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe, hK_norm_P]
             using congrArg Subtype.val hy
         have hmul := congrArg (fun t : G => t * (x : G)) hyconj
-        simpa [mul_assoc] using hmul.symm
+        simpa [mul_assoc, commute_iff_eq] using hmul.symm
       have hycenterIn : (y : G) ∈ centerIn P := by
         simpa [P, hCenter_eq, hcent_x] using hycent
       have hycenterMap : (y : G) ∈ (Subgroup.center P).map P.subtype := by

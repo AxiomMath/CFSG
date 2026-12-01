@@ -112,7 +112,7 @@ theorem eq_of_smul_eq_of_mem_rootGrp {p q : ℙ k (Fin 2 → k)} {u : SpecialLin
     rw [hut]
     exact this
   obtain ⟨v, hv, hqv⟩ : ∃ v : Fin 2 → k, ∃ hv : v ≠ 0, g⁻¹ • q = Projectivization.mk k v hv :=
-    ⟨(g⁻¹ • q).rep, (g⁻¹ • q).rep_nonzero, (Projectivization.mk_rep _).symm⟩
+    ⟨(g⁻¹ • q).rep, (g⁻¹ • q).rep_ne_zero, (Projectivization.mk_rep _).symm⟩
   rw [hqv, Projectivization.smul_mk, Projectivization.mk_eq_mk_iff] at hfix
   obtain ⟨a, ha⟩ := hfix
   have h1 : (a : k) * v 1 = v 1 := by
@@ -141,10 +141,10 @@ theorem eq_of_smul_eq_of_mem_rootGrp {p q : ℙ k (Fin 2 → k)} {u : SpecialLin
 theorem smul_self_of_mem_rootGrp {p : ℙ k (Fin 2 → k)} {u : SpecialLinearGroup (Fin 2) k}
     (hu : u ∈ rootGrp p) : u • p = p := by
   obtain ⟨v, hv, rfl⟩ : ∃ v : Fin 2 → k, ∃ hv : v ≠ 0, p = Projectivization.mk k v hv :=
-    ⟨p.rep, p.rep_nonzero, (Projectivization.mk_rep _).symm⟩
+    ⟨p.rep, p.rep_ne_zero, (Projectivization.mk_rep _).symm⟩
   rw [Projectivization.smul_mk]
   have : u • v = v := by
-    refine Matrix.SpecialLinearGroup.lineStab_fix_of_span v hv u ?_
+    refine Matrix.SpecialLinearGroup.lineStab_fix_of_span v u ?_
     unfold rootGrp at hu
     rwa [Projectivization.submodule_mk] at hu
   simp [this]
@@ -382,11 +382,11 @@ theorem smul_eq_self_iff_mem_of_mem_rootGrp {p : ℙ k (Fin 2 → k)} {t : Speci
       exact ht1 this
   · intro hw
     obtain ⟨v, hv, rfl⟩ : ∃ v : Fin 2 → k, ∃ hv : v ≠ 0, p = Projectivization.mk k v hv :=
-      ⟨p.rep, p.rep_nonzero, (Projectivization.mk_rep _).symm⟩
+      ⟨p.rep, p.rep_ne_zero, (Projectivization.mk_rep _).symm⟩
     rw [Projectivization.submodule_mk, Submodule.mem_span_singleton] at hw
     obtain ⟨c, rfl⟩ := hw
     have hfix : t • v = v := by
-      refine Matrix.SpecialLinearGroup.lineStab_fix_of_span v hv t ?_
+      refine Matrix.SpecialLinearGroup.lineStab_fix_of_span v t ?_
       unfold rootGrp at ht
       rwa [Projectivization.submodule_mk] at ht
     rw [smul_comm, hfix]
@@ -404,7 +404,7 @@ theorem exists_smul_sub_eq {p : ℙ k (Fin 2 → k)} {t : SpecialLinearGroup (Fi
     rw [Matrix.SpecialLinearGroup.smul_def] at this
     simpa [Matrix.mulVec, dotProduct, Pi.single_apply, Matrix.one_apply] using this
   obtain ⟨v, hv, rfl⟩ : ∃ v : Fin 2 → k, ∃ hv : v ≠ 0, p = Projectivization.mk k v hv :=
-    ⟨p.rep, p.rep_nonzero, (Projectivization.mk_rep _).symm⟩
+    ⟨p.rep, p.rep_ne_zero, (Projectivization.mk_rep _).symm⟩
   have hmem : t • w₀ - w₀ ∈ (Projectivization.mk k v hv).submodule := (mem_rootGrp.mp ht) w₀
   rw [Projectivization.submodule_mk, Submodule.mem_span_singleton] at hmem hu
   obtain ⟨a, ha⟩ := hmem
@@ -460,7 +460,7 @@ theorem exists_ne_point (p : ℙ k (Fin 2 → k)) : ∃ m : ℙ k (Fin 2 → k),
 theorem eq_mk_of_mem_submodule {p : ℙ k (Fin 2 → k)} {w : Fin 2 → k} (hw0 : w ≠ 0)
     (hw : w ∈ p.submodule) : p = Projectivization.mk k w hw0 := by
   obtain ⟨v, hv, rfl⟩ : ∃ v : Fin 2 → k, ∃ hv : v ≠ 0, p = Projectivization.mk k v hv :=
-    ⟨p.rep, p.rep_nonzero, (Projectivization.mk_rep _).symm⟩
+    ⟨p.rep, p.rep_ne_zero, (Projectivization.mk_rep _).symm⟩
   rw [Projectivization.submodule_mk, Submodule.mem_span_singleton] at hw
   obtain ⟨c, rfl⟩ := hw
   have hc : c ≠ 0 := by rintro rfl; simp at hw0

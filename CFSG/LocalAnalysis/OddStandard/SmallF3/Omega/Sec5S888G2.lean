@@ -157,7 +157,8 @@ theorem Sec5B517Quad.mul_pair_props (hq : Sec5B517Quad K z) {a b : G}
     intro h
     exact hnc 0 (by
       intro v hv
-      rw [Subgroup.mem_centralizer_singleton_iff, h, mul_one, one_mul])
+      rw [Subgroup.mem_centralizer_singleton_iff, h]
+      exact Commute.one_right v)
   have hnez : a * b ≠ z := by
     intro h
     exact hnc 0 (by

@@ -7,7 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGKGPosTagWeyl
 import CFSG.LocalAnalysis.StandardType.GGSecFiveKGPosBridge
 import CFSG.LocalAnalysis.StandardType.GGSecFiveL2SplitDkRoots
 import CFSG.LocalAnalysis.StandardType.GGSimplyLacedTits
-import TauCeti.GroupTheory.Coxeter.Geometric
+import TauCeti.GroupTheory.Coxeter.Geometric.Basic
 
 public section
 

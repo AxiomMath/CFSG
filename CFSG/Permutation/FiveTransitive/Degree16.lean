@@ -725,23 +725,23 @@ private theorem sylow_centralizer_card_eq_prime_of_not_alternating
         exact hCdiv)
     have hCpos : 0 < Nat.card C := Nat.card_pos
     interval_cases hCeq : Nat.card C
-    all_goals try norm_num [hCeq] at hCdiv
-    all_goals try norm_num [hCeq] at hpdivC
-    all_goals try norm_num [hCeq] at hnotTwo
-    all_goals try norm_num [hCeq] at hnotThree
-    all_goals try norm_num [hCeq] at hnotFive
-    all_goals norm_num [hCeq]
+    all_goals norm_num [hCeq] at hCdiv
+    all_goals norm_num [hCeq] at hpdivC
+    all_goals norm_num [hCeq] at hnotTwo
+    all_goals norm_num [hCeq] at hnotThree
+    all_goals norm_num [hCeq] at hnotFive
+    norm_num [hCeq]
   · have hCle : Nat.card C ≤ 78 :=
       Nat.le_of_dvd (by norm_num) (by
         norm_num at hCdiv ⊢
         exact hCdiv)
     have hCpos : 0 < Nat.card C := Nat.card_pos
     interval_cases hCeq : Nat.card C
-    all_goals try norm_num [hCeq] at hCdiv
-    all_goals try norm_num [hCeq] at hpdivC
-    all_goals try norm_num [hCeq] at hnotTwo
-    all_goals try norm_num [hCeq] at hnotThree
-    all_goals norm_num [hCeq]
+    all_goals norm_num [hCeq] at hCdiv
+    all_goals norm_num [hCeq] at hpdivC
+    all_goals norm_num [hCeq] at hnotTwo
+    all_goals norm_num [hCeq] at hnotThree
+    norm_num [hCeq]
 
 theorem sylow_normalizer_constraints_of_not_alternating
     (X : Type) [Fintype X] [DecidableEq X]

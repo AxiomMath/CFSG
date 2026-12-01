@@ -23,11 +23,9 @@ private lemma card_centralizer_mulEquiv {G H : Type*} [Group G] [Group H] (e : G
       left_inv := ?_
       right_inv := ?_ }
   · rw [Subgroup.mem_centralizer_singleton_iff]
-    have h := congrArg e.symm (Subgroup.mem_centralizer_singleton_iff.mp y.2)
-    simpa using h
+    simpa using (Subgroup.mem_centralizer_singleton_iff.mp y.2).map e.symm
   · rw [Subgroup.mem_centralizer_singleton_iff]
-    have h := congrArg e (Subgroup.mem_centralizer_singleton_iff.mp y.2)
-    simpa using h
+    simpa using (Subgroup.mem_centralizer_singleton_iff.mp y.2).map e
   · intro y
     apply Subtype.ext
     simp

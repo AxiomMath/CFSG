@@ -89,8 +89,9 @@ theorem numFactAt_a8 : NumFactAt (fun L _ => StatedClassicalModel L .PSL 4 2 1) 
   have hmap : (Subgroup.centralizer ({ž} : Set Gc)).map ψ ≤
       Subgroup.centralizer ({σ} : Set (Perm (Fin 8))) := by
     rintro _ ⟨x, hx, rfl⟩
-    have hx' : x * ž = ž * x := Subgroup.mem_centralizer_singleton_iff.mp hx
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hψž, ← map_mul, ← map_mul, hx']
+    have hx' : Commute x ž := Subgroup.mem_centralizer_singleton_iff.mp hx
+    rw [Subgroup.mem_centralizer_singleton_iff, ← hψž]
+    exact Commute.map hx' ψ
   have hle : Nat.card (Subgroup.centralizer ({ž} : Set Gc)) ≤
       Nat.card (Subgroup.centralizer ({σ} : Set (Perm (Fin 8)))) := by
     have h1 := Subgroup.card_le_of_le hmap

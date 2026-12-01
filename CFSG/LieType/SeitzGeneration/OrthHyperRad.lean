@@ -50,16 +50,16 @@ variable (Q) in
     rintro g h ⟨hg1, hg2, hg3⟩ ⟨hh1, hh2, hh3⟩
     have hXP := le_qPerp_of_singular hX
     refine ⟨fun x => ?_, fun x hx => ?_, fun x hx => ?_⟩
-    · rw [LinearEquiv.mul_apply]
+    · rw [mul_apply_eq_comp]
       have := (qPerp Q X).add_mem (hg1 (h x)) (hh1 x)
       simpa using this
     · have hhx : h x ∈ qPerp Q X := by
         have := (qPerp Q X).add_mem hx (hXP (hh2 x hx))
         simpa using this
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       have := X.add_mem (hg2 _ hhx) (hh2 x hx)
       simpa using this
-    · rw [LinearEquiv.mul_apply, hh3 x hx, hg3 x hx]
+    · rw [mul_apply_eq_comp, hh3 x hx, hg3 x hx]
   one_mem' := ⟨fun x => by simp, fun x _ => by simp, fun x _ => by simp⟩
   inv_mem' := by
     rintro g ⟨hg1, hg2, hg3⟩
@@ -110,7 +110,7 @@ theorem qRad_conj_mem {X : Submodule K V} {hX : ∀ x ∈ X, Q x = 0} {a g : V �
     apply_mem_qPerp (a := a⁻¹) ((TauCeti.QuadraticMap.orthogonalGroup Q).inv_mem ha)
       (by simpa using haX) hv
   have hmul : ∀ x, (a * g * a⁻¹) x = a (g (a⁻¹ x)) := fun x => by
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
   refine ⟨fun x => ?_, fun x hx => ?_, fun x hx => ?_⟩
   · have h1 := apply_mem_qPerp ha haX' (hg1 (a⁻¹ x))
     rw [map_sub, LinearEquiv.apply_inv_apply'] at h1

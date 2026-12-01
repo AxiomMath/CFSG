@@ -174,8 +174,8 @@ theorem sec7_smith_core_abstract (hSmith : SmithOmegaPlusEightStatement)
     have hl' := hLn h hg l hl
     have h1 := hy _ hl'
     have e : T h (T (h⁻¹ * l * h) p) = T l (T h p) := by
-      rw [← Module.End.mul_apply, ← map_mul, show h * (h⁻¹ * l * h) = l * h by group, map_mul,
-        Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, show h * (h⁻¹ * l * h) = l * h by group, map_mul,
+        mul_apply_eq_comp]
     show T l (T h p) - T h p ∈ U
     have e2 : T l (T h p) - T h p = T h (T (h⁻¹ * l * h) p - p) := by
       rw [map_sub, e]

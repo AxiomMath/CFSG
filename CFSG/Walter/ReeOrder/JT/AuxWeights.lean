@@ -92,7 +92,7 @@ theorem map_mem_weightSpace_twist {ρ : Representation K Γ V} {N : Subgroup Γ}
   intro n
   have h1 : (n : Γ) * g = g * ((g : Γ)⁻¹ * n * g) := by group
   change ρ n (ρ g v) = χ ⟨_, conj_mem_of_mem_normalizer g n⟩ • ρ g v
-  rw [← Module.End.mul_apply, ← map_mul, h1, map_mul, Module.End.mul_apply,
+  rw [← mul_apply_eq_comp, ← map_mul, h1, map_mul, mul_apply_eq_comp,
     ← map_smul, ← hv ⟨_, conj_mem_of_mem_normalizer g n⟩]
 
 theorem weightSpace_twist_ne_bot {ρ : Representation K Γ V} {N : Subgroup Γ}
@@ -103,7 +103,7 @@ theorem weightSpace_twist_ne_bot {ρ : Representation K Γ V} {N : Subgroup Γ}
   have h1 := map_mem_weightSpace_twist (ρ := ρ) g hv
   rw [h0, Submodule.mem_bot] at h1
   have h2 : ρ (g : Γ)⁻¹ (ρ g v) = v := by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   rw [← h2, h1, map_zero]
 
 @[expose, instance_reducible] noncomputable def weightAction (ρ : Representation K Γ V) (N : Subgroup Γ) :
@@ -138,8 +138,8 @@ theorem map_conj_eq_of_forall_twist_eq [IsAlgClosed K] [FiniteDimensional K V] [
       change ρ ((g : Γ) * n * (g : Γ)⁻¹) v = ρ n v
       have hw' := hw ⟨n, hn⟩
       simp only [Subgroup.coe_inv] at hw'
-      rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, hw', map_smul,
-        ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply,
+      rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hw', map_smul,
+        ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self,
         hv ⟨n, hn⟩]
   have : LinearMap.eqLocus (ρ ((g : Γ) * n * (g : Γ)⁻¹)) (ρ n) = ⊤ := by
     rw [eq_top_iff, ← htop]

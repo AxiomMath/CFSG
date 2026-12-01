@@ -137,7 +137,7 @@ theorem closure_le_commutator :
     intro k hk n hn
     rw [← Subgroup.map_subtype_commutator] at hn ⊢
     obtain ⟨n', hn', rfl⟩ := hn
-    exact ⟨⟨k, hk⟩ * n' * ⟨k, hk⟩⁻¹, Subgroup.Normal.conj_mem inferInstance n' hn' ⟨k, hk⟩, rfl⟩
+    exact ⟨⟨k, hk⟩ * n' * ⟨k, hk⟩⁻¹, Subgroup.Normal.conj_mem n' hn' ⟨k, hk⟩, rfl⟩
   rcases hirrR _ inf_le_left (fun k hk n hn => Subgroup.mem_inf.2
       ⟨hS.conj_mem_closure_of_mem hk (Subgroup.mem_inf.1 hn).1,
         hFF k hk n (Subgroup.mem_inf.1 hn).2⟩) with h | h

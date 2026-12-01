@@ -94,7 +94,7 @@ theorem a6rk_rank4 (hA6 : A6Amt) (S : Setting146 G T M) {K U₁ U₂ : Subgroup 
     have h5 := h4.1
     unfold mIdx at h5
     rw [h3] at h5
-    simp at h5
+    simp [padicValNat] at h5
   have hQE : ∀ p ∈ pCoreOf 2 K, ∀ e ∈ E, p * e * p⁻¹ * e⁻¹ ∈ Zz := fun p hp e he =>
     S.comm_mem_Z hG (hEU he) (hQK hp)
   have hker : centralizerMod Zz K E = pCoreOf 2 K := by

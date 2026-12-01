@@ -56,7 +56,7 @@ theorem coxeterMatrix_perm (i j : Fin t.tag.rank) :
     (CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan t.tag)).M (t.perm i)
         (t.perm j) =
       (CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan t.tag)).M i j := by
-  simp only [CFSG.LieType.RootSystem.coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply,
+  simp only [CFSG.LieType.RootSystem.coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply,
     cartan_mul_cartan_perm]
 
 variable (t) in

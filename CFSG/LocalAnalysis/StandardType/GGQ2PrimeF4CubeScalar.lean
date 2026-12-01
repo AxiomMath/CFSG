@@ -51,7 +51,7 @@ theorem eq_one_of_det_eq_one_of_pow_three_eq_scalar {s : Matrix (Fin 6) (Fin 6) 
     rw [Matrix.det_pow, hs, one_pow, Matrix.scalar_apply, Matrix.det_diagonal] at this
     simp at this
   have hirr : Irreducible (X ^ 3 - C c : F4[X]) :=
-    X_pow_sub_C_irreducible_of_prime Nat.prime_three
+    irreducible_X_pow_sub_C_of_prime Nat.prime_three
       (fun b hb => F4_ne_pow_three_of_ne_zero_of_ne_one hc0 hc1 hb)
   have hdvd := charpoly_dvd_pow_of_pow_three_eq_scalar s c h
   rw [Fintype.card_fin] at hdvd

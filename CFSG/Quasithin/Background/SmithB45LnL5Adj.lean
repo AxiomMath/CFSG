@@ -280,7 +280,7 @@ theorem rep24_Th_checks : ∀ s : Fin 4,
 
 theorem rep24_type (s : Fin 4) :
     Th rep24 s y24 = 0 ↔ J24 s = true := by
-  rw [Th_apply, map_mul, Module.End.mul_apply, rep24_of_inv (yM_eq_toMat s) (yE_mul_self s),
+  rw [Th_apply, map_mul, mul_apply_eq_comp, rep24_of_inv (yM_eq_toMat s) (yE_mul_self s),
     rep24_of_inv (xM_eq_toMat s) (xE_mul_self s), rep24_Th_checks]
   cases J24 s
   · simp [y24_ne]

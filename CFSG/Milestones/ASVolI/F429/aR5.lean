@@ -34,7 +34,7 @@ theorem burnsideF429a_U4_fieldAut_mem_radQ (σ : K ≃+* K) {g : hypSU h 2 0} (h
     ext i j
     rcases ix_cases i with rfl | rfl | rfl | rfl <;>
       rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-      simp [map_apply, sMat_apply, one_apply, ie1, ie2, if1, if2, burnsideF429a_U4_bar_comm h]
+      simp [map_apply, sMat_apply, ie1, ie2, if1, if2, burnsideF429a_U4_bar_comm h]
 
 theorem burnsideF429a_U4_chi_fieldAut (σ : K ≃+* K) (g : hypSU h 2 0) :
     chi h (fieldAut h σ g) = σ (chi h g) := by

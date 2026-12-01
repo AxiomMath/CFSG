@@ -345,7 +345,7 @@ theorem rho_cube {a : P} (ha : ∃ w ∈ d.L (d.m - 3), a * w ≠ w * a) (u : d.
 theorem nrho1 {a : P} (ha : ∃ w ∈ d.L (d.m - 3), a * w ≠ w * a) (w : d.Mod) :
     (1 + conjEnd a + conjEnd a * conjEnd a : Module.End ℤ d.Mod)
       ((conjEnd a - 1 : Module.End ℤ d.Mod) w) = 0 := by
-  simp only [LinearMap.add_apply, Module.End.one_apply, Module.End.mul_apply,
+  simp only [LinearMap.add_apply, one_apply_eq_self, mul_apply_eq_comp,
     LinearMap.sub_apply, map_sub]
   rw [d.rho_cube ha w]
   abel
@@ -354,7 +354,7 @@ theorem nrho2 {a : P} (ha : ∃ w ∈ d.L (d.m - 3), a * w ≠ w * a) (k : P) :
     (1 + conjEnd a + conjEnd a * conjEnd a : Module.End ℤ d.Mod)
       (NMod.ofP (hN := d.abel) ⁅k, a⁆ (d.comm_mem_L1 k a)) = 0 := by
   apply NMod.toP_injective
-  simp only [LinearMap.add_apply, Module.End.one_apply, Module.End.mul_apply, NMod.toP_add,
+  simp only [LinearMap.add_apply, one_apply_eq_self, mul_apply_eq_comp, NMod.toP_add,
     toP_conjEnd, NMod.toP_ofP, NMod.toP_zero]
   have e : ⁅k, a⁆ * (a * ⁅k, a⁆ * a⁻¹) * (a * (a * ⁅k, a⁆ * a⁻¹) * a⁻¹) =
       (k * (a * a * a) * k⁻¹) * (a * a * a)⁻¹ := by
@@ -433,7 +433,7 @@ theorem comm_conj {a : P} (x : P) : (conjEnd a * conjEnd x : Module.End ℤ d.Mo
     conjEnd x * conjEnd a := by
   ext u
   apply NMod.toP_injective
-  simp only [Module.End.mul_apply, toP_conjEnd]
+  simp only [mul_apply_eq_comp, toP_conjEnd]
   have hc : ⁅a, x⁆ ∈ d.L 1 := d.comm_mem_L1 a x
   have hv : x * (a * u.toP * a⁻¹) * x⁻¹ ∈ d.L 1 :=
     (d.L_normal 1).conj_mem _ ((d.L_normal 1).conj_mem _ u.toP_mem a) x
@@ -453,7 +453,7 @@ theorem nf_conj {a : P} (_ha : ∃ w ∈ d.L (d.m - 3), a * w ≠ w * a) {x : P}
       conjEnd x (conjEnd x (NMod.ofP (hN := d.abel) ⁅x, a⁆ (d.comm_mem_L1 x a))) +
       conjEnd x (NMod.ofP (hN := d.abel) ⁅x, a⁆ (d.comm_mem_L1 x a)) +
       NMod.ofP (hN := d.abel) ⁅x, a⁆ (d.comm_mem_L1 x a) := by
-    simp only [LinearMap.add_apply, Module.End.one_apply, Module.End.mul_apply]
+    simp only [LinearMap.add_apply, one_apply_eq_self, mul_apply_eq_comp]
     abel
   rw [hrev]
   apply NMod.toP_injective

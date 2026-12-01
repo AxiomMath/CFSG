@@ -58,14 +58,14 @@ omit [Finite K] in
 theorem gl_apply_inv_apply {V : Type*} [AddCommGroup V] [Module K V]
     (g : LinearMap.GeneralLinearGroup K V) (v : V) :
     (g : Module.End K V) (((g⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V) v) = v := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel]
   rfl
 
 omit [Finite K] in
 theorem gl_inv_apply_apply {V : Type*} [AddCommGroup V] [Module K V]
     (g : LinearMap.GeneralLinearGroup K V) (v : V) :
     ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V) ((g : Module.End K V) v) = v := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]
   rfl
 
 theorem bad_block_trivial (h2 : (2 : K) = 0) (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -121,7 +121,7 @@ theorem bad_block_trivial (h2 : (2 : K) = 0) (hn : 3 ≤ n) {p : ℕ} (hp : p.Pr
       primaryComponent (glA A : Module.End K 𝒱) h :=
     apply_mem_primaryComponent (mem_gl_centralizer.mp (inv_mem hgc)) hv
   rw [hzt, map_mul, map_inv, slGL_slConjugation]
-  simp only [Units.val_mul, Module.End.mul_apply]
+  simp only [Units.val_mul, mul_apply_eq_comp]
   rw [hinvfix _ hw, gl_apply_inv_apply, hfix v hv]
 
 variable {A : GL (Fin n) K}
@@ -166,7 +166,7 @@ theorem not_scalar_on_block (h2 : (2 : K) = 0) {B : GL (Fin n) K}
     have h4 : ((c • w₃ : 𝒲[h]) : 𝒱) =
         ((slGL n K g : LinearMap.GeneralLinearGroup K 𝒱) : Module.End K 𝒱) ((c • w₂ : 𝒲[h]) : 𝒱) :=
       (congrArg Subtype.val (map_smul γg c w₂)).symm
-    simp only [Units.val_mul, Module.End.mul_apply]
+    simp only [Units.val_mul, mul_apply_eq_comp]
     calc ((glA B : LinearMap.GeneralLinearGroup K 𝒱) : Module.End K 𝒱)
           (((slGL n K g : LinearMap.GeneralLinearGroup K 𝒱) : Module.End K 𝒱) (w₂ : 𝒱))
         = ((c • w₃ : 𝒲[h]) : 𝒱) := h3
@@ -181,11 +181,11 @@ theorem not_scalar_on_block (h2 : (2 : K) = 0) {B : GL (Fin n) K}
     intro w
     rw [coe_algebraMap_smul_primaryComponent _ _ l w, hzt, map_mul, map_mul, map_inv,
       slGL_slConjugation]
-    simp only [Units.val_mul, Module.End.mul_apply]
+    simp only [Units.val_mul, mul_apply_eq_comp]
     rw [hl]
     simp only [map_smul]
     have := hcomm (w : 𝒱) w.2
-    simp only [Units.val_mul, Module.End.mul_apply] at this
+    simp only [Units.val_mul, mul_apply_eq_comp] at this
     rw [this]
   exact hne (eq_of_smul_of_two_pow h2 hh hy hztl ⟨v, hv⟩)
 

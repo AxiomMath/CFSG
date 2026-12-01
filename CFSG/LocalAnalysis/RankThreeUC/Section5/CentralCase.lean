@@ -71,7 +71,7 @@ theorem bound {G : Type} [Group G] [Finite G] {p n : ℕ} (hp : p.Prime) (hp2 : 
       obtain ⟨x, hx, v, rfl⟩ := hw
       have hgx : g * x = x * g := Subgroup.mem_centralizer_iff.1 (hzc hx) g hg
       have : ρ g (ρ x v - v) = ρ x (ρ g v) - ρ g v := by
-        rw [map_sub, ← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, hgx]
+        rw [map_sub, ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, hgx]
       rw [this]
       exact Submodule.subset_span ⟨x, hx, ρ g v, rfl⟩
     | zero => simp

@@ -346,7 +346,7 @@ theorem mem_orthogonalGroup_of_normalizes [FiniteDimensional (ZMod 2) E] (hb : b
       rfl)
     (fun s w t => by
       have h := hq _ (hL s) (L (w, t))
-      rwa [LinearEquiv.mul_apply, LinearEquiv.mul_apply, show L⁻¹ (L (w, t)) = (w, t) from
+      rwa [mul_apply_eq_comp, mul_apply_eq_comp, show L⁻¹ (L (w, t)) = (w, t) from
         L.symm_apply_apply (w, t)] at h)
   have h1 := hβ (L.symm rV)
   simp only [L.apply_symm_apply, qV, rV, QuadraticMap.map_zero, zero_add] at h1

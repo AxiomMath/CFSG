@@ -21,7 +21,7 @@ theorem exists_fixed_of_plane_rep (ρ : G → Module.End K V) (hmul : ∀ g h, �
   push Not at hcon
   obtain ⟨x, hx, y, hy, hx1, hy1, hxy1, hxy21⟩ := exists_generators_of_plane hexp hcard
   have hcomp : ∀ g h v, ρ (g * h) v = ρ g (ρ h v) := fun g h v => by
-    rw [hmul, Module.End.mul_apply]
+    rw [hmul, mul_apply_eq_comp]
   have hcube : ∀ g : G, g ^ 3 = 1 → ∀ v, ρ g (ρ g (ρ g v)) = v := fun g hg v => by
     have h : g * g * g = 1 := by rw [← pow_three']; exact hg
     rw [← hcomp, ← hcomp, h, hone]
@@ -91,7 +91,7 @@ theorem exists_invariant_of_plane_sl (hn : 1 ≤ n) (h3 : (3 : F) ≠ 0)
     simp [W, LinearMap.mem_ker, sub_eq_zero]
   have hWE : ∀ x ∈ E, ∀ w ∈ W, (x : Matrix (Fin n) (Fin n) F).mulVec w ∈ W := fun x hx w hw => by
     rw [← hρ, hmemW] at *
-    rw [← Module.End.mul_apply, ← hmul, hcomm z hz x hx, hmul, Module.End.mul_apply, hw]
+    rw [← mul_apply_eq_comp, ← hmul, hcomm z hz x hx, hmul, mul_apply_eq_comp, hw]
   have hW0 : W ≠ ⊥ := fun h => hu0 (by
     have : u ∈ W := (hmemW u).2 hzu
     rw [h] at this

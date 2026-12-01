@@ -22,7 +22,7 @@ theorem map_centralizer_eq (x : X) :
   constructor
   · rintro ⟨w, hw, rfl⟩
     refine mem_inf.2 ⟨⟨w, rfl⟩, mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hw]
+    exact (mem_centralizer_singleton_iff.1 hw).map φ
   · intro hz
     obtain ⟨⟨w, rfl⟩, hc⟩ := mem_inf.1 hz
     refine ⟨w, mem_centralizer_singleton_iff.2 (hφ ?_), rfl⟩

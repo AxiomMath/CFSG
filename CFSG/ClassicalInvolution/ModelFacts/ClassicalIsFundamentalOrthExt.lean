@@ -105,7 +105,7 @@ theorem extGrp_mem_nM (h2 : (2 : F) ≠ 0) (hii : i * i = 1)
     obtain ⟨u, hu, v, hv, rfl⟩ := exists_add_eq h2 hii x
     have e1 : i (u + v) = u + -v := by
       rw [map_add, mem_plusSp.mp hu, mem_minusSp.mp hv]
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, e1,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, e1,
       extGrp_apply_add h2 hii g hu (Submodule.neg_mem _ hv), extGrp_apply_add h2 hii g hu hv,
       map_add, mem_plusSp.mp hu, mem_minusSp.mp (g ⟨v, hv⟩).2]
     have : (g ⟨-v, Submodule.neg_mem _ hv⟩ : minusSp i) = -(g ⟨v, hv⟩) := by

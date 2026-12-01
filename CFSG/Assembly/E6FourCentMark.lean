@@ -32,7 +32,7 @@ theorem e6FourSubcompMark_of_pomegaMinus4 {X : Type} [Group X] (hX : commutator 
   obtain ⟨ht, hr, -, hd⟩ := hlab
   obtain ⟨t, r, n⟩ := lab
   cases t <;> simp [markTag, markRank, markDeg] at ht hr hd ⊢ <;>
-    (try split_ifs at ht hr hd); first | omega
+    split_ifs at ht hr hd; first | omega
 
 end CFSG.Assembly
 

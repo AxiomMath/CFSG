@@ -304,7 +304,7 @@ theorem isSolvable_pi_const' {ι T : Type*} [Group T] (hT : Group.IsSolvable T) 
   intro g hg
   rw [Subgroup.mem_bot]
   funext i
-  have := map_derivedSeries_le_derivedSeries (Pi.evalMonoidHom (fun _ : ι => T) i) n
+  have := Subgroup.map_derivedSeries_le_derivedSeries (Pi.evalMonoidHom (fun _ : ι => T) i) n
     (Subgroup.mem_map_of_mem _ hg)
   rw [hn, Subgroup.mem_bot] at this
   exact this
@@ -377,7 +377,7 @@ theorem V4_le_d8 : V4 ≤ d8 := fun x hx =>
   (wFix V4 (Fin 4)).subgroupOf (alternatingGroup QΩ)
 
 theorem wFix_mono {D D' : Subgroup (Perm (Fin 4))} (h : D ≤ D') :
-    wFix D (Fin 4) ≤ wFix D' (Fin 4) := Subgroup.map_mono (fun _g hg i _ => h (hg i trivial))
+    wFix D (Fin 4) ≤ wFix D' (Fin 4) := Subgroup.map_mono (fun _ hg i _ => h (hg i trivial))
 
 theorem KQ2_le_WQ : KQ2 ≤ WQ := by
   intro x hx

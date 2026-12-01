@@ -163,7 +163,7 @@ private theorem sylow_inf_eq_of_le_T2J3 {P T : Subgroup (Gom Q)} (T₀ : Sylow 2
   rw [Subgroup.map_subgroupOf_eq_of_le inf_le_right] at h
   exact h.trans hT.symm
 
-private theorem coe_eq_of_inf_eq_of_normalizer_le_T2J3 [Finite (Gom Q)] [Fact (Nat.Prime 2)]
+private theorem coe_eq_of_inf_eq_of_normalizer_le_T2J3 [Finite (Gom Q)]
     {P T : Subgroup (Gom Q)} {S' : Sylow 2 (Gom Q)}
     (hS'inf : (S' : Subgroup (Gom Q)) ⊓ P = T)
     (hnorm : Subgroup.normalizer (T : Set (Gom Q)) ≤ P) (hTS' : T ≤ S') :
@@ -193,7 +193,7 @@ private theorem coe_eq_of_inf_eq_of_normalizer_le_T2J3 [Finite (Gom Q)] [Fact (N
     exact ⟨x.2, hxP⟩
   exact hxnotin (Subgroup.mem_subgroupOf.mpr hxT)
 
-private theorem sylow_coe_eq_of_le_T2J3 [Finite (Gom Q)] [Fact (Nat.Prime 2)]
+private theorem sylow_coe_eq_of_le_T2J3 [Finite (Gom Q)]
     {P T : Subgroup (Gom Q)} (T₀ : Sylow 2 ↥P)
     (hT : T = (T₀ : Subgroup ↥P).map P.subtype)
     (hnorm : Subgroup.normalizer (T : Set (Gom Q)) ≤ P)

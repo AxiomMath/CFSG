@@ -68,7 +68,7 @@ variable {F E : Type} [Field F] [Field E] {n : ℕ}
 private theorem mem_ker_spEnd_sub_one (s : StatedSp n F) (v : Fin n ⊕ Fin n → F) :
     v ∈ LinearMap.ker (spEnd s - 1) ↔
       (((s : GL (Fin n ⊕ Fin n) F) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) - 1) *ᵥ v = 0 := by
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, spEnd_apply, Matrix.sub_mulVec,
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, spEnd_apply, Matrix.sub_mulVec,
     Matrix.one_mulVec]
 
 private theorem natCard_ker_submatrix {L : Type} [Field L]
@@ -168,7 +168,7 @@ private theorem spAct_isometry (s : StatedSp n K) (u v : Fin n ⊕ Fin n → K) 
 private theorem fixedByEnd_spAct (s : StatedSp n K) :
     fixedByEnd (spAct n K s) = LinearMap.ker (spEnd s - 1) := by
   ext v
-  rw [mem_fixedByEnd, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero,
+  rw [mem_fixedByEnd, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero,
     spAct_apply]
 
 theorem sp_eq_bot_of_normalized_two_subgroup_of_card_nine [Finite K] [CharP K 2]

@@ -34,8 +34,8 @@ theorem isCompl_ker_of_sq_one {V : Type*} [AddCommGroup V] [Module K V] (h2 : (2
   constructor
   · rw [Submodule.disjoint_def]
     intro v h1 h2'
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h1
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply] at h2'
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h1
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self] at h2'
     rw [h1] at h2'
     have : (2 : K) • v = 0 := by rw [two_smul]; exact h2'
     exact (smul_eq_zero.1 this).resolve_left h2
@@ -45,9 +45,9 @@ theorem isCompl_ker_of_sq_one {V : Type*} [AddCommGroup V] [Module K V] (h2 : (2
       rw [← smul_add, add_add_sub_cancel, ← two_smul K v, smul_smul, inv_mul_cancel₀ h2, one_smul]
     rw [hv]
     refine Submodule.add_mem_sup ?_ ?_
-    · rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, map_smul, map_add, hf',
+    · rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, map_smul, map_add, hf',
         sub_eq_zero, add_comm]
-    · rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, map_smul, map_sub, hf',
+    · rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, map_smul, map_sub, hf',
         ← smul_add]
       simp
 
@@ -90,12 +90,12 @@ theorem exists_split_normal_form (hK : ringChar K ≠ 2) {A : GL (Fin n) K} {μ 
     · have hlJ : l ∉ J := by simp [hJ, hl]
       simp only [hlJ, ↓reduceIte, one_smul, hinl]
       have := ((Module.finBasis K Vp) i).2
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at this
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at this
       exact this
     · have hlJ : l ∈ J := by simp [hJ, hl]
       simp only [hlJ, ↓reduceIte, neg_one_smul, hinr]
       have := ((Module.finBasis K Vm) i).2
-      rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply] at this
+      rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self] at this
       exact eq_neg_of_add_eq_zero_left this
   have hD : LinearMap.toMatrix bb bb f = signMat K J := by
     ext k l
@@ -131,7 +131,7 @@ theorem exists_split_normal_form (hK : ringChar K ≠ 2) {A : GL (Fin n) K} {μ 
         rwa [hbot, sup_bot_eq] at this
       refine hfA 1 fun v => ?_
       have hv : v ∈ Vp := htop ▸ Submodule.mem_top
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
       rw [hv, Units.val_one, one_smul]
     · by_contra h0
       push Not at h0
@@ -141,7 +141,7 @@ theorem exists_split_normal_form (hK : ringChar K ≠ 2) {A : GL (Fin n) K} {μ 
         rwa [hbot, bot_sup_eq] at this
       refine hfA (-1) fun v => ?_
       have hv : v ∈ Vm := htop ▸ Submodule.mem_top
-      rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply] at hv
+      rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self] at hv
       rw [eq_neg_of_add_eq_zero_left hv, Units.val_neg, Units.val_one, neg_one_smul]
   refine ⟨H, J, e (Sum.inr ⟨0, hrk.1⟩), e (Sum.inl ⟨0, hrk.2⟩), by simp [hJ], by simp [hJ], ?_⟩
   rw [hAB, ← mul_assoc, ← (hsc μ H).eq, mul_assoc, mul_assoc, ← mul_assoc H, ← hHB]

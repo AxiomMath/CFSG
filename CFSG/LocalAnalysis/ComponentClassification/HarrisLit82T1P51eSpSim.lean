@@ -61,7 +61,7 @@ theorem centralModel_unitary_two_component {E W : Type} [Field E] [Finite E] [Ad
   have hadm : StatedLieAdmissible .PSL 2 ℓ e :=
     CatLeafProof.OddInner.admissible_PSL hℓ he le_rfl (Or.inr (by omega)) (Or.inr h3)
   obtain rfl := LocalAnalysis.ComponentInitial.CentralQuotientLift.eq_of_isComponent_of_quasisimple
-    hquasi (Abelianization.commutator_subset_ker _) hL
+    hquasi (Group.Abelianization.commutator_le_ker _) hL
   exact (centralModel_SL hadm hfix).of_mulEquiv eSL
 
 theorem sim_comp_types {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hf : 1 ≤ f) {K : Type} [Field K]
@@ -102,7 +102,7 @@ theorem sim_comp_types {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hf 
         ((x : LinearMap.GeneralLinearGroup K V) : Module.End K V) u = u →
         ((x : LinearMap.GeneralLinearGroup K V) : Module.End K V) = c • 1 → c = 1 := by
       intro x c u hu0 hxu hc
-      rw [hc, LinearMap.smul_apply, Module.End.one_apply] at hxu
+      rw [hc, LinearMap.smul_apply, one_apply_eq_self] at hxu
       have h3 : (c - 1) • u = 0 := by rw [sub_smul, one_smul, hxu, sub_self]
       have := (smul_eq_zero.1 h3).resolve_right hu0
       linear_combination this

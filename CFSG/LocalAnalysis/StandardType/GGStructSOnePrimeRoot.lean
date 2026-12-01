@@ -113,7 +113,7 @@ private theorem isChevTwoLayered_quotient_pCore_of_isPGroup {G : Type} [Group G]
   have hTsolv : Group.IsSolvable ↥T := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have : Group.IsNilpotent ↥T := hTp.isNilpotent
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   have hquot : IsChevTwoLayered ((↥N ⧸ Q.subgroupOf N) ⧸ T) :=
     hNQ.quotient T hTsolv
   have e : ((↥N ⧸ Q.subgroupOf N) ⧸ T) ≃*
@@ -265,7 +265,7 @@ theorem ggInvolCentTyped_of_sup_eq {G₀ : Subgroup X} {r : X} {Q L : Subgroup X
       hQ2.of_equiv (Subgroup.subgroupOfEquivOfLe hQV).symm
     have hQsolv : Group.IsSolvable ↥(Q.subgroupOf V) := by
       have : Group.IsNilpotent ↥(Q.subgroupOf V) := hQp.isNilpotent
-      exact IsNilpotent.to_isSolvable
+      exact Group.IsNilpotent.to_isSolvable
     exact hL'.quotient_of_sup_eq_top hQsolv hsup
   have hVVsolv : Group.IsSolvable (↥V ⧸ V.subgroupOf V) :=
     Group.isSolvable_of_comm fun a b => by
@@ -322,7 +322,7 @@ theorem ggInvolCentTyped_of_oTwoPrime_eq_sup {G₀ : Subgroup X} {r : X} {Q L : 
       hQ2.of_equiv (Subgroup.subgroupOfEquivOfLe hQN).symm
     have hQsolv : Group.IsSolvable ↥(Q.subgroupOf N) := by
       have : Group.IsNilpotent ↥(Q.subgroupOf N) := hQp.isNilpotent
-      exact IsNilpotent.to_isSolvable
+      exact Group.IsNilpotent.to_isSolvable
     exact hL'.quotient_of_sup_eq_top hQsolv hsup
   have hgen_le : ggOTwoPrime V ≤ N := by
     rw [ggOTwoPrime, Subgroup.closure_le]

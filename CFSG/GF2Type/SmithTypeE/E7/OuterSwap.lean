@@ -120,7 +120,7 @@ theorem sig_gammaSwap (x : TD6) : sig (gammaSwap x) = swapR * sig x * swapR := b
 
 theorem sig_gammaSwap_apply (x : TD6) (v : V12) :
     sig (gammaSwap x) v = swapR (sig x (swapR v)) := by
-  rw [sig_gammaSwap, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [sig_gammaSwap, mul_apply_eq_comp, mul_apply_eq_comp]
 
 end Gamma
 

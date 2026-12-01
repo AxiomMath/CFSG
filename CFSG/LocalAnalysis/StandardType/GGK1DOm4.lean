@@ -462,7 +462,7 @@ private noncomputable def ggK1Do4_conjHom {K : Type} [Field K] {W W' : Type} [Ad
   invFun h := φ.trans (h.trans φ.symm)
   left_inv g := by ext x; simp [LinearEquiv.trans_apply]
   right_inv h := by ext x; simp [LinearEquiv.trans_apply]
-  map_mul' g h := by ext x; simp [LinearEquiv.trans_apply, LinearEquiv.mul_apply]
+  map_mul' g h := by ext x; simp [LinearEquiv.trans_apply]
 
 private theorem ggK1Do4_conjHom_apply {K : Type} [Field K] {W W' : Type} [AddCommGroup W] [Module K
     W]

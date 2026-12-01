@@ -178,22 +178,22 @@ theorem commutatorElement_mem_suzukiU
 
 theorem suzuki_borel_solvable
     [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    Group.IsSolvable (suzukiB a K) ∧ derivedSeries (suzukiB a K) 3 = ⊥ := by
+    Group.IsSolvable (suzukiB a K) ∧ Subgroup.derivedSeries (suzukiB a K) 3 = ⊥ := by
   obtain ⟨-, -, -, -, hZ0ab, -⟩ := suzuki_unipotent_structure hK
-  have h1 : derivedSeries (suzukiB a K) 1 ≤ (suzukiU a K).subgroupOf (suzukiB a K) := by
-    rw [derivedSeries_one, commutator_def, Subgroup.commutator_le]
+  have h1 : Subgroup.derivedSeries (suzukiB a K) 1 ≤ (suzukiU a K).subgroupOf (suzukiB a K) := by
+    rw [Subgroup.derivedSeries_one, commutator_def, Subgroup.commutator_le]
     intro x _ y _
     rw [Subgroup.mem_subgroupOf]
     exact commutatorElement_mem_suzukiU hK x.2 y.2
-  have h2 : derivedSeries (suzukiB a K) 2 ≤ (suzukiZ0 a K).subgroupOf (suzukiB a K) := by
-    rw [show (2 : ℕ) = 1 + 1 from rfl, derivedSeries_succ]
+  have h2 : Subgroup.derivedSeries (suzukiB a K) 2 ≤ (suzukiZ0 a K).subgroupOf (suzukiB a K) := by
+    rw [show (2 : ℕ) = 1 + 1 from rfl, Subgroup.derivedSeries_succ]
     refine (Subgroup.commutator_mono h1 h1).trans ?_
     rw [Subgroup.commutator_le]
     intro x hx y hy
     rw [Subgroup.mem_subgroupOf] at hx hy ⊢
     exact commutatorElement_mem_suzukiZ0 hK hx hy
-  have h3 : derivedSeries (suzukiB a K) 3 = ⊥ := by
-    rw [eq_bot_iff, show (3 : ℕ) = 2 + 1 from rfl, derivedSeries_succ]
+  have h3 : Subgroup.derivedSeries (suzukiB a K) 3 = ⊥ := by
+    rw [eq_bot_iff, show (3 : ℕ) = 2 + 1 from rfl, Subgroup.derivedSeries_succ]
     refine (Subgroup.commutator_mono h2 h2).trans ?_
     rw [Subgroup.commutator_le]
     intro x hx y hy

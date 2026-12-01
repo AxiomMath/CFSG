@@ -16,11 +16,12 @@ namespace CertificateChecks.KernelLyFivePc
 open CFSG.Sporadic.Ly CFSG.KS.Ord CFSG.KS.SlpPc CFSG.StandardType.SporadicShape
 open CFSG.RankThree.Native CFSG.RankThree.PartOne.LyFive
 open CertificateChecks.KernelSporSch CertificateChecks.KernelLyThree
+open Certificates.certificate3085 (lySeed)
 
-theorem lyMat_a : lyMatHom a = ordMat 5 111 12 1332 LyBS.A := by
+theorem lyMat_a : lyMatHom (a lySeed) = ordMat 5 111 12 1332 LyBS.A := by
   rw [lyMatHom_apply, mat_a, ← toMat_matA, LyBSF.matA_eq, toMat_U]
 
-theorem lyMat_b : lyMatHom b = ordMat 5 111 12 1332 LyBS.B := by
+theorem lyMat_b : lyMatHom (b lySeed) = ordMat 5 111 12 1332 LyBS.B := by
   rw [lyMatHom_apply, mat_b, ← toMat_matB, LyBSF.matB_eq, toMat_U]
 
 theorem unitA : IsUnit (ordMat 5 111 12 1332 LyBS.A) := by
@@ -60,20 +61,22 @@ theorem y_mat :
     (mulR_sound CFSG.KD.OrdLy.consts c0 c1).2]
 
 theorem gen_x :
-    ∀ z : J, IsConj lyFiveXJ z → SporKRestGenerating 5 z := by
-  have : Finite J := Finite.of_injective _ lyMatHom_injective
+    ∀ z : J lySeed, IsConj lyFiveXJ z → SporKRestGenerating 5 z := by
+  have : Finite (J lySeed) := Finite.of_injective _ lyMatHom_injective
   obtain ⟨R, hF⟩ := factsX
   rw [← lyMat_a, ← lyMat_b] at hF
-  obtain ⟨x₀, e, -, g⟩ := generating_of_clsPcFacts lyMatHom lyMatHom_injective _ _ closure_ab hF
+  obtain ⟨x₀, e, -, g⟩ := generating_of_clsPcFacts lyMatHom lyMatHom_injective _ _
+    (closure_ab lySeed) hF
   rw [← lyMatHom_injective (e.trans x_mat.symm)]
   exact g
 
 theorem gen_y :
-    ∀ z : J, IsConj (lyFiveVJ 0 * lyFiveVJ 1) z → SporKRestGenerating 5 z := by
-  have : Finite J := Finite.of_injective _ lyMatHom_injective
+    ∀ z : J lySeed, IsConj (lyFiveVJ 0 * lyFiveVJ 1) z → SporKRestGenerating 5 z := by
+  have : Finite (J lySeed) := Finite.of_injective _ lyMatHom_injective
   obtain ⟨R, hF⟩ := factsY
   rw [← lyMat_a, ← lyMat_b] at hF
-  obtain ⟨x₀, e, -, g⟩ := generating_of_clsPcFacts lyMatHom lyMatHom_injective _ _ closure_ab hF
+  obtain ⟨x₀, e, -, g⟩ := generating_of_clsPcFacts lyMatHom lyMatHom_injective _ _
+    (closure_ab lySeed) hF
   rw [← lyMatHom_injective (e.trans y_mat.symm)]
   exact g
 
@@ -87,7 +90,7 @@ theorem gen_of_isConj_pow {K : Type} [Group K] {p : ℕ} {r : K}
   exact (h (c * r * c⁻¹) (isConj_iff.mpr ⟨c, rfl⟩)).pow e
 
 theorem cover_J :
-    SporKRestCover 5 J := by
+    SporKRestCover 5 (J lySeed) := by
   refine sporKRest_cover_of_classes Nat.prime_five
     (((List.range 4).map fun i => lyFiveXJ ^ (i + 1)) ++
       ((List.range 4).map fun i => (lyFiveVJ 0 * lyFiveVJ 1) ^ (i + 1))) ?_ ?_
@@ -112,8 +115,8 @@ theorem cover_J :
 
 theorem cover_native :
     SporKRestCover 5 CFSG.Blueprint.NativeSporadic.Ly :=
-  @SporKRestCover.of_mulEquiv J CFSG.Blueprint.NativeSporadic.Ly inferInstance inferInstance
-    lyEquivJ.symm 5 cover_J
+  @SporKRestCover.of_mulEquiv (J lySeed) CFSG.Blueprint.NativeSporadic.Ly inferInstance inferInstance
+    (lyEquivJ lySeed).symm 5 cover_J
 
 end CertificateChecks.KernelLyFivePc
 

@@ -104,7 +104,7 @@ private theorem zs4a_isRefl_twist {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U
       = d * permMap p f (Equiv.swap i j) := by
     refine f.ext' fun k => ?_
     dsimp only [d, e]
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp]
     simp only [diagMap_apply_basis, permMap_apply_basis, map_smul, smul_smul]
     by_cases hki : k = i
     · rw [hki]
@@ -856,7 +856,7 @@ private theorem zs4a_monomial_gmmn {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) 
   intro a ha
   obtain ⟨d, σ, -, -, haeq⟩ := exists_eq_diagMap_mul_permMap_of_mem_gmmn f hi ha
   refine ⟨σ, fun i => (d (σ i) : ZMod p), fun i => (d (σ i)).ne_zero, fun i => ?_⟩
-  rw [haeq, LinearEquiv.mul_apply, permMap_apply_basis, diagMap_apply_basis]
+  rw [haeq, mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]
 
 private theorem zs4a_monomial_g2mmn {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U) {i₀ i₁ : Fin n}
     (hi : i₀ ≠ i₁) (ζ : (ZMod p)ˣ) :
@@ -865,7 +865,7 @@ private theorem zs4a_monomial_g2mmn {n : ℕ} (f : Module.Basis (Fin n) (ZMod p)
   intro a ha
   obtain ⟨d, σ, -, -, haeq⟩ := exists_eq_diagMap_mul_permMap_of_mem_g2mmn f hi ha
   refine ⟨σ, fun i => (d (σ i) : ZMod p), fun i => (d (σ i)).ne_zero, fun i => ?_⟩
-  rw [haeq, LinearEquiv.mul_apply, permMap_apply_basis, diagMap_apply_basis]
+  rw [haeq, mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]
 
 private theorem zs4a_index_eq {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U) {c c' : ZMod p}
     (hc : c ≠ 0) {j j' : Fin n} (h : c • f j = c' • f j') : j = j' := by
@@ -947,7 +947,7 @@ private theorem zs4a_exists_scalar {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) 
         (x : U ≃ₗ[ZMod p] U) ((a : U ≃ₗ[ZMod p] U) (f i₀)) := by
       have hcomm := hN a haN x hxN
       have := congrArg (fun z : A => (z : U ≃ₗ[ZMod p] U) (f i₀)) hcomm
-      simpa only [Subgroup.coe_mul, LinearEquiv.mul_apply] using this
+      simpa only [Subgroup.coe_mul, mul_apply_eq_comp] using this
     have hL : (e * c i) • f i = (a : U ≃ₗ[ZMod p] U) ((x : U ≃ₗ[ZMod p] U) (f i₀)) := by
       rw [hxeq, map_smul, hceq i, smul_smul]
     have hR : (x : U ≃ₗ[ZMod p] U) ((a : U ≃ₗ[ZMod p] U) (f i₀)) = (c i₀ * e) • f i := by
@@ -989,7 +989,7 @@ private theorem zs4a_scalar_unit_gmmn {n : ℕ} (f : Module.Basis (Fin n) (ZMod 
   have hm : ∀ i, (d (σ i) : ZMod p) • f (σ i) = c • f i := by
     intro i
     have h := hc i
-    rw [haeq, LinearEquiv.mul_apply, permMap_apply_basis, diagMap_apply_basis] at h
+    rw [haeq, mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis] at h
     exact h
   have hσi : ∀ i, σ i = i := fun i => zs4a_index_eq f (d (σ i)).ne_zero (hm i)
   have hdi : ∀ i, (d i : ZMod p) = c := by
@@ -1022,7 +1022,7 @@ private theorem zs4a_scalar_unit_g2mmn {n : ℕ} (f : Module.Basis (Fin n) (ZMod
   have hm : ∀ i, (d (σ i) : ZMod p) • f (σ i) = c • f i := by
     intro i
     have h := hc i
-    rw [haeq, LinearEquiv.mul_apply, permMap_apply_basis, diagMap_apply_basis] at h
+    rw [haeq, mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis] at h
     exact h
   have hσi : ∀ i, σ i = i := fun i => zs4a_index_eq f (d (σ i)).ne_zero (hm i)
   have hdi : ∀ i, (d i : ZMod p) = c := by

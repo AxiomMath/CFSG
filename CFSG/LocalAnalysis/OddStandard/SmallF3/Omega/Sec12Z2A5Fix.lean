@@ -73,7 +73,7 @@ theorem z2a5_le_socle [Finite Y] (h : Z2A5Hyp Y τ) {S : Subgroup Y} (hS : Fixed
   have hXC : oTwoRes (centralizer ({τ} : Set Y)) ≤ centralizer ({τ} : Set Y) :=
     (Subgroup.closure_le _).2 fun _ hx => hx.1
   obtain ⟨φ⟩ := z2a5_X_equiv h
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hnorm : ∀ b ∈ oTwoRes (centralizer ({τ} : Set Y)), ∀ x ∈ S ⊓ centralizer ({τ} : Set Y),
       b * x * b⁻¹ ∈ S ⊓ centralizer ({τ} : Set Y) := fun b hb x hx =>
     Subgroup.mem_inf.2 ⟨hS.normal.conj_mem x (Subgroup.mem_inf.1 hx).1 b,

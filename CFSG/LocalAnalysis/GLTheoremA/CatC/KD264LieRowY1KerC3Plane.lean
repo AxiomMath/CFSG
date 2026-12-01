@@ -68,7 +68,7 @@ theorem bilin_antisymm (halt : ∀ v : V, B v v = 0) (v w : V) : B v w = -B w v 
 
 theorem P_one_sub (hP : P * P = P) (v : V) : P (v - P v) = 0 := by
   have := congrArg (fun g : Module.End K V => g v) hP
-  simp only [Module.End.mul_apply] at this
+  simp only [mul_apply_eq_comp] at this
   rw [map_sub, this, sub_self]
 
 theorem orth_left (hP : P * P = P) (hPa : ∀ u v, B (P u) v = B u (P v)) (v w : V)
@@ -119,7 +119,7 @@ theorem coord_P (hP : P * P = P) (v : V) :
     P v = (l0 S v) • S.e + (l1 S v) • S.f := by
   have hPv : P (P v) = P v := by
     have := congrArg (fun g : Module.End K V => g v) hP
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   rw [S.coord (P v) hPv, l0_apply, l1_apply, sub_eq_add_neg, neg_smul]
 
 theorem coeffs_eq (halt : ∀ v : V, B v v = 0) (x y : K) :
@@ -137,7 +137,7 @@ theorem exists_sympPair [FiniteDimensional K V] (halt : ∀ v : V, B v v = 0) (h
   have hrange_fix : ∀ w ∈ LinearMap.range P, P w = w := by
     rintro w ⟨x, rfl⟩
     have := congrArg (fun g : Module.End K V => g x) hP
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hne : LinearMap.range P ≠ ⊥ := by
     intro h
     rw [h, finrank_bot] at hdim
@@ -200,7 +200,7 @@ variable (S : SympPair B P)
 theorem Phi_apply (A : Matrix (Fin 2) (Fin 2) K) (v : V) :
     Phi S A v = (v - P v) + (A 0 0 * l0 S v + A 0 1 * l1 S v) • S.e +
       (A 1 0 * l0 S v + A 1 1 * l1 S v) • S.f := by
-  simp only [Phi, LinearMap.add_apply, LinearMap.sub_apply, Module.End.one_apply,
+  simp only [Phi, LinearMap.add_apply, LinearMap.sub_apply, one_apply_eq_self,
     LinearMap.smulRight_apply, LinearMap.smul_apply, smul_eq_mul]
 
 theorem P_Phi (hP : P * P = P) (A : Matrix (Fin 2) (Fin 2) K) (v : V) :
@@ -244,7 +244,7 @@ theorem Phi_mul (halt : ∀ v : V, B v v = 0) (hP : P * P = P) (A A' : Matrix (F
 
 theorem Phi_one (hP : P * P = P) : Phi S 1 = 1 := by
   refine LinearMap.ext fun v => ?_
-  rw [Phi_apply, Module.End.one_apply]
+  rw [Phi_apply, one_apply_eq_self]
   have h01 : (1 : Matrix (Fin 2) (Fin 2) K) 0 0 = 1 := by simp
   have h10 : (1 : Matrix (Fin 2) (Fin 2) K) 0 1 = 0 := by simp
   have h11 : (1 : Matrix (Fin 2) (Fin 2) K) 1 0 = 0 := by simp
@@ -309,10 +309,10 @@ theorem Phi_bilin (halt : ∀ v : V, B v v = 0) (hP : P * P = P)
     have e2 : v = (v - P v) + P v := by abel
     have hPPu : P (P u) = P u := by
       have := congrArg (fun g : Module.End K V => g u) hP
-      simpa [Module.End.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     have hPPv : P (P v) = P v := by
       have := congrArg (fun g : Module.End K V => g v) hP
-      simpa [Module.End.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     conv_lhs => rw [e1, e2]
     rw [B_split hP hPa _ _ _ _ (hPPu) (hPPv)]
   have hPP : B (P u) (P v) = l0 S u * l1 S v - l1 S u * l0 S v := by
@@ -327,7 +327,7 @@ theorem Phi_conj (halt : ∀ v : V, B v v = 0) (hP : P * P = P)
       ∀ A : Matrix (Fin 2) (Fin 2) K, x * Phi S A = Phi S (M * A * M⁻¹) * x := by
   have hxPw : ∀ w, P (x w) = x (P w) := fun w => by
     have := congrArg (fun g : Module.End K V => g w) hxP
-    simpa [Module.End.mul_apply] using this.symm
+    simpa [mul_apply_eq_comp] using this.symm
   have hxPe : P (x S.e) = x S.e := by rw [hxPw, S.he]
   have hxPf : P (x S.f) = x S.f := by rw [hxPw, S.hf]
   obtain ⟨M, hM00, hM10, hM01, hM11⟩ : ∃ M : Matrix (Fin 2) (Fin 2) K,
@@ -379,7 +379,7 @@ theorem Phi_conj (halt : ∀ v : V, B v v = 0) (hP : P * P = P)
       (A 1 0 * l0 S v + A 1 1 * l1 S v) * M 1 1 =
       A' 1 0 * (M 0 0 * l0 S v + M 0 1 * l1 S v) + A' 1 1 * (M 1 0 * l0 S v + M 1 1 * l1 S v) := by
     linear_combination (-(l0 S v)) * h10 + (-(l1 S v)) * h11
-  simp only [Module.End.mul_apply, Phi_apply' S A v, map_add, map_smul, map_sub]
+  simp only [mul_apply_eq_comp, Phi_apply' S A v, map_add, map_smul, map_sub]
   rw [← hxPw v, hxe, hxf, Phi_apply' S A' (x v), hl0x v, hl1x v]
   linear_combination (norm := module) hc0 • S.e + hc1 • S.f
 
@@ -389,7 +389,7 @@ theorem Phi_comm (S : SympPair B P) (_hP : P * P = P) (ρf : Module.End K V)
   refine LinearMap.ext fun v => ?_
   have hPρ : ∀ x, P (ρf x) = ρf (P x) := fun x => by
     have := congrArg (fun g : Module.End K V => g x) hcommP
-    simpa [Module.End.mul_apply] using this.symm
+    simpa [mul_apply_eq_comp] using this.symm
   have hPv : ∀ x, ρf (P x) = P x := fun x => hfix _ (LinearMap.mem_range_self _ _)
   have he : ρf S.e = S.e := hfix _ (LinearMap.mem_range.2 ⟨S.e, S.he⟩)
   have hf : ρf S.f = S.f := hfix _ (LinearMap.mem_range.2 ⟨S.f, S.hf⟩)
@@ -397,7 +397,7 @@ theorem Phi_comm (S : SympPair B P) (_hP : P * P = P) (ρf : Module.End K V)
     rw [l0_apply, l0_apply, hPρ, hPv]
   have hl1 : l1 S (ρf v) = l1 S v := by
     rw [l1_apply, l1_apply, hPρ, hPv]
-  simp only [Module.End.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [Phi_apply' S A (ρf v), hPρ, hPv, hl0, hl1, Phi_apply' S A v, map_add, map_sub,
     map_add, map_smul, map_smul, he, hf, hPv]
 

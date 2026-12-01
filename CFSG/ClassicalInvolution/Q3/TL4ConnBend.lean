@@ -132,7 +132,7 @@ theorem tightBenderEndR : TightBenderEndR := by
       refine hT.le_normalizer ?_
       rw [mem_centralizer_singleton_iff]
       have := congrArg Subtype.val (htc y hy).eq
-      simpa using this.symm
+      exact this.symm
     have hcR : ((x' * y * x'⁻¹ * y⁻¹ : ↥F) : Y) ∈ R := by
       have h1 : (y : Y) * x⁻¹ * (y : Y)⁻¹ ∈ R := (mem_normalizer_iff.mp hyN x⁻¹).mp (inv_mem hxR)
       have e1 : ((x' * y * x'⁻¹ * y⁻¹ : ↥F) : Y) = x * ((y : Y) * x⁻¹ * (y : Y)⁻¹) := by

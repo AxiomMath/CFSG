@@ -156,7 +156,7 @@ omit [Finite K] in
 private theorem omW_apply (b c : K) (y : Vm 4 K) :
     omW b c y = y + polar (quadMinus 4 K b c) (omV2 K) y • omV2 K +
       polar (quadMinus 4 K b c) (omV3 K) y • omV3 K := by
-  rw [omW, LinearEquiv.mul_apply,
+  rw [omW, mul_apply_eq_comp,
     show (eVec 4 1 + fVec 4 1 : Vm 4 K) = omV3 K from rfl,
     show (eVec 4 0 + fVec 4 0 : Vm 4 K) = omV2 K from rfl,
     reflect_apply_of_map_eq_one (b := b) (c := c) (v := omV3 K) (x := y) quadMinus_omV3,
@@ -238,17 +238,17 @@ private theorem omT3_mul_self (b c : K) : omT3 b c * omT3 b c = 1 := by
 
 omit [Finite K] in
 private theorem omT3_eVec_zero (b c : K) : omT3 b c (eVec 4 0) = fVec 4 0 := by
-  rw [omT3, LinearEquiv.mul_apply, omT1_eVec_zero, omW_eVec_zero]
+  rw [omT3, mul_apply_eq_comp, omT1_eVec_zero, omW_eVec_zero]
 
 omit [Finite K] in
 private theorem omT3_eVec_one (b c : K) : omT3 b c (eVec 4 1) = fVec 4 1 := by
-  rw [omT3, LinearEquiv.mul_apply, omT1_eVec_one, omW_eVec_one]
+  rw [omT3, mul_apply_eq_comp, omT1_eVec_one, omW_eVec_one]
 
 omit [Finite K] in
 private theorem omT3_planeSingle (b c : K) :
     omT3 b c (planeVec 4 (Pi.single (1 : Fin 2) 1)) =
       planeVec 4 (Pi.single (1 : Fin 2) 1) + b • omA K := by
-  rw [omT3, LinearEquiv.mul_apply, omT1_planeSingle, omW_apply, omA, polar_add_right,
+  rw [omT3, mul_apply_eq_comp, omT1_planeSingle, omW_apply, omA, polar_add_right,
     polar_add_right, polar_smul_right, polar_smul_right, polar_omV2_planeVec,
     polar_omV2_planeVec, polar_omV3_planeVec, polar_omV3_planeVec]
   simp
@@ -274,7 +274,7 @@ private theorem omT3_le_span (b c : K) :
   have himg : omT3 b c y = y + (polar (quadMinus 4 K b c) (omA K) y • omA K +
       (polar (quadMinus 4 K b c) (omV2 K) (omT1 b c y) • omV2 K +
         polar (quadMinus 4 K b c) (omV3 K) (omT1 b c y) • omV3 K)) := by
-    rw [omT3, LinearEquiv.mul_apply, omT1_apply, omW_apply]
+    rw [omT3, mul_apply_eq_comp, omT1_apply, omW_apply]
     abel
   rw [himg, CFSG.RankThree.OrthogonalInvolutions.sub_eq_add_vec K]
   have hcancel : (y + (polar (quadMinus 4 K b c) (omA K) y • omA K +

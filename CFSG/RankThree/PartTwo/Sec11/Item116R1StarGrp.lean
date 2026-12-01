@@ -26,12 +26,12 @@ lemma h2_perfect_top {K : Subgroup G} (hK : ⁅K, K⁆ = K) :
 
 lemma h2_eq_one_of_solvable_perfect {D : Type*} [Group D] [Group.IsSolvable D]
     (hD : ⁅(⊤ : Subgroup D), (⊤ : Subgroup D)⁆ = ⊤) (d : D) : d = 1 := by
-  have hder : ∀ n : ℕ, derivedSeries D n = ⊤ := by
+  have hder : ∀ n : ℕ, Subgroup.derivedSeries D n = ⊤ := by
     intro n
     induction n with
     | zero => rfl
-    | succ n ih => rw [derivedSeries_succ, ih, hD]
-  obtain ⟨n, hn⟩ : ∃ n : ℕ, derivedSeries D n = ⊥ := Group.IsSolvable.solvable
+    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, hD]
+  obtain ⟨n, hn⟩ : ∃ n : ℕ, Subgroup.derivedSeries D n = ⊥ := Group.IsSolvable.solvable
   have htb : (⊤ : Subgroup D) = ⊥ := by rw [← hder n, hn]
   have hd : d ∈ (⊥ : Subgroup D) := by
     rw [← htb]

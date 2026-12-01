@@ -44,7 +44,7 @@ theorem GGRootCentDerivedAt.toQ_of_not_isSolvable [Finite G] {p : ℕ} {G₀ : S
     have hQ2X : IsPGroup 2 (Q.subgroupOf (ggRCSX G₀ r)) :=
       hQ2.comap_of_injective (ggRCSX G₀ r).subtype (Subgroup.subtype_injective _)
     have : Group.IsSolvable (Q.subgroupOf (ggRCSX G₀ r)) :=
-      @IsNilpotent.to_isSolvable _ _ hQ2X.isNilpotent
+      @Group.IsNilpotent.to_isSolvable _ _ hQ2X.isNilpotent
     have : Group.IsSolvable (Equiv.Perm (Fin 3)) := Equiv.Perm.isSolvable (by simp)
     have : Group.IsSolvable (↥(ggRCSX G₀ r) ⧸ Q.subgroupOf (ggRCSX G₀ r)) :=
       Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective

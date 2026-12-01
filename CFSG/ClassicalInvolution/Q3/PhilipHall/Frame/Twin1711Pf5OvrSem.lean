@@ -211,7 +211,8 @@ theorem hover_Y : ∀ S : Subgroup ↥ySub, Sp0Core.TT Sp6Cover.tY ≤ S → S �
     (om_stab g.2 _ tP_omS).1
   have hTT : ∀ x : ↥ySub, x ∈ Sp0Core.TT Sp6Cover.tY ↔ x * Sp6Cover.tY = Sp6Cover.tY * x := by
     intro x
-    simp [Sp0Core.TT, Subgroup.mem_centralizer_singleton_iff]
+    rw [Sp0Core.TT, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+    exact ⟨fun h => h.2, fun h => ⟨trivial, h⟩⟩
   rcases omS_cases hs with h | h | ⟨w, i, hw, hi, h⟩
   · left
     rw [hTT]

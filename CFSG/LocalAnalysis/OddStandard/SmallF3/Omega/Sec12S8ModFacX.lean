@@ -57,7 +57,7 @@ theorem sec12S8Mod_facX_faithful {V X : Subgroup G}
   have hφinj : ∀ {v w : Fin 5 → ZMod 2}, IsEvenVec v → IsEvenVec w → φ v = φ w → v = w :=
     fun hv hw hh => s8FacX_phi_injective hφhom hφker hφ0 hv hw hh
   have : IsSimpleGroup ↥X := by
-    have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+    have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     exact MulEquiv.isSimpleGroup hA5.some
   let K : Subgroup G := X ⊓ Subgroup.centralizer (V : Set G)
   have hKnormal : (K.subgroupOf X).Normal := by

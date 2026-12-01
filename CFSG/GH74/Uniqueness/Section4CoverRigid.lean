@@ -34,7 +34,7 @@ theorem mulAut_eq_one_of_central_quotient (hperf : commutator J = ⊤) {N : Subg
         calc y⁻¹ * x⁻¹ * (τ x * τ y) = y⁻¹ * (x⁻¹ * τ x) * τ y := by group
           _ = (x⁻¹ * τ x) * y⁻¹ * τ y := by rw [h1]
           _ = (x⁻¹ * τ x) * (y⁻¹ * τ y) := by group }
-  have hker : commutator J ≤ lam.ker := Abelianization.commutator_subset_ker lam
+  have hker : commutator J ≤ lam.ker := Group.Abelianization.commutator_le_ker lam
   rw [hperf] at hker
   ext x
   have hx : lam x = 1 := (MonoidHom.mem_ker.mp (hker (Subgroup.mem_top x)))

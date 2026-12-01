@@ -105,7 +105,8 @@ theorem t5_detSpinorNorm_involution (hQ : Q.Nondegenerate) {t : OGroup Q} (htt :
   refine Prod.ext ?_ ?_
   · rw [hlen]
     rfl
-  · rw [squareClassHom_apply, ← hdisc']
+  · rw [hdisc', TauCeti.squareClassHom_apply, TauCeti.squareClass_def]
+    rfl
 
 theorem t5_invSign_eq_of_detSpinorNorm_eq (hQ : Q.Nondegenerate) {s g : OGroup Q}
     (hs : s * s = 1) (hg : g * g = 1) (hd : detSpinorNorm hQ s = detSpinorNorm hQ g)

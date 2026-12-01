@@ -471,7 +471,7 @@ theorem planeNoComp_primeFormP_of_dvd (h : UnitaryFieldData ℓ f K) (hn : 3 ≤
       LinearMap.GeneralLinearGroup K (Fin n → K)) : Module.End K (Fin n → K)) u ∈ U := by
     intro a ha u hu
     rw [hU, LinearMap.mem_ker] at hu ⊢
-    rw [← Module.End.mul_apply, ← (hπcomm a ha).eq, Module.End.mul_apply, hu, map_zero]
+    rw [← mul_apply_eq_comp, ← (hπcomm a ha).eq, mul_apply_eq_comp, hu, map_zero]
   let : CommGroup ↥S1 :=
     { (inferInstance : Group ↥S1) with mul_comm := fun a b => Subtype.ext (hcomm a a.2 b b.2) }
   let ρU : Representation K ↥S1 ↥U :=
@@ -486,7 +486,7 @@ theorem planeNoComp_primeFormP_of_dvd (h : UnitaryFieldData ℓ f K) (hn : 3 ≤
       map_mul' := fun a b => by
         refine LinearMap.ext fun u => Subtype.ext ?_
         rw [_root_.LinearMap.coe_restrict_apply, hact, Subgroup.coe_mul, Subgroup.coe_mul, Units.val_mul,
-          ← Matrix.mulVec_mulVec, Module.End.mul_apply, _root_.LinearMap.coe_restrict_apply,
+          ← Matrix.mulVec_mulVec, mul_apply_eq_comp, _root_.LinearMap.coe_restrict_apply,
           LinearMap.coe_restrict_apply, hact, hact] }
   have hUne : U ≠ ⊥ := by
     intro hbot

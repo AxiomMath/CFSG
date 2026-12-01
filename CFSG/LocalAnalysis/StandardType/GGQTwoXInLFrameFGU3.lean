@@ -127,7 +127,7 @@ lemma sesqLin_comm {g s : ↥(sesqUnitaryGroup B)} (h : g * s = s * g) (v : V) :
   have h' := congrArg (fun u : ↥(sesqUnitaryGroup B) =>
     ((u : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V)) h
   have h'' := congrArg (fun f : V →ₗ[K] V => f v) h'
-  simpa [sesqLin, Units.val_mul, Module.End.mul_apply] using h''
+  simpa [sesqLin, Units.val_mul, mul_apply_eq_comp] using h''
 
 lemma sesq_fixed_of_eq {s : ↥(sesqUnitaryGroup B)} {c : M} (hc : c ^ 2 ≠ c)
     (hs : ∀ d w, sesqLin s (Φ (d, w)) = Φ (c • d, w)) {v : V}

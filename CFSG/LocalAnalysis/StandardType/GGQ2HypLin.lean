@@ -135,9 +135,9 @@ theorem ggQ2Hyp_line_of_R [Module.Finite (ZMod 3) V] (A : Subgroup (V ≃ₗ[ZMo
     have heq : a ((a⁻¹ * s i * a) x) = s i (a x) := by
       calc
         a ((a⁻¹ * s i * a) x) = (a * (a⁻¹ * s i * a)) x :=
-          (LinearEquiv.mul_apply _ _ _).symm
+          (mul_apply_eq_comp _ _ _).symm
         _ = (s i * a) x := by rw [hcomp]
-        _ = s i (a x) := LinearEquiv.mul_apply _ _ _
+        _ = s i (a x) := mul_apply_eq_comp _ _ _
     rwa [heq] at h'
   have hU : ∀ i, ∀ u ∈ U, α i u • c i ∈ U :=
     ggQ2Hyp_smul_mem_of_stable c α s hs U (fun i u hu => by

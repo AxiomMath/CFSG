@@ -143,12 +143,12 @@ theorem not_isSolvable_of_isQuasisimple {Q : Type*} [Group Q] (h : CFSG.Open.IsQ
     ¬ Group.IsSolvable Q := by
   rintro ⟨n, hn⟩
   obtain ⟨hperf, hsimp⟩ := h
-  have hder : ∀ m, derivedSeries Q m = ⊤ := fun m => by
+  have hder : ∀ m, Subgroup.derivedSeries Q m = ⊤ := fun m => by
     induction m with
     | zero => rfl
-    | succ m ih => rw [derivedSeries_succ, ih, ← commutator_def, hperf]
+    | succ m ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hperf]
   have h1 : ∀ x : Q, x = 1 := fun x => by
-    have hx : x ∈ derivedSeries Q n := by rw [hder n]; exact Subgroup.mem_top x
+    have hx : x ∈ Subgroup.derivedSeries Q n := by rw [hder n]; exact Subgroup.mem_top x
     rw [hn] at hx
     exact Subgroup.mem_bot.1 hx
   obtain ⟨a, b, hab⟩ := hsimp.toNontrivial.exists_pair_ne

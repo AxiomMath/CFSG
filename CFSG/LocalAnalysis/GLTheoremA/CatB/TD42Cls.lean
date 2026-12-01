@@ -81,7 +81,7 @@ theorem map_centralizer_rho (hT : Nat.card lineGroup = 211341312) (s : lineGroup
   · rintro ⟨g, hg, rfl⟩
     refine ⟨?_, d4Rho_mem g⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hg
-    rw [← map_mul, ← map_mul, hg]
+    exact Commute.map hg d4Rho
   · rintro ⟨hp, hpP⟩
     rw [← d4Rho_range] at hpP
     obtain ⟨g, rfl⟩ := hpP

@@ -202,7 +202,7 @@ theorem chief_good_line (hU33 : U33CommDimFact) {L V : Subgroup G} [IsElementary
       exact Subtype.ext (show f w = 1 by rw [hf, h3, mul_inv_cancel])
     have : Fintype ↥f.range := Fintype.ofFinite _
     have hcong := Equiv.Perm.card_fixedPoints_modEq (p := 3) (n := 1) (f := φ)
-      (by simpa using hφ3)
+      (show (φ : ↑f.range → ↑f.range)^[3] = id from hφ3)
     have hfp : Nat.card (Function.fixedPoints φ) = 1 := by
       rw [Nat.card_eq_one_iff_unique]
       refine ⟨⟨fun x y => Subtype.ext ((hfix x x.2).trans (hfix y y.2).symm)⟩, ⟨⟨1, ?_⟩⟩⟩

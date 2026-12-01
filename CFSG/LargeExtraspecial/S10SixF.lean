@@ -29,7 +29,7 @@ theorem fix_Vt_mul {x y : S.O} (Xx : Hyp10 S g x) (Xy : Hyp10 S g y) (Xxy : Hyp1
   have e : ((x * y : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w - w =
       (x : S.Qt ≃ₗ[ZMod 2] S.Qt) ((y : S.Qt ≃ₗ[ZMod 2] S.Qt) w - w) +
         ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) w - w) := by
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, map_sub]
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, map_sub]
     abel
   have h1 : (x : S.Qt ≃ₗ[ZMod 2] S.Qt) ((y : S.Qt ≃ₗ[ZMod 2] S.Qt) w - w) ∈ Vt S g y :=
     apply_mem_Vt_of_mem_Rbar Xy.haQ (Lbar_le_Rbar Xy.ht Xx.ht)

@@ -277,15 +277,15 @@ theorem class_two_extraspecial_action_bound {p : ℕ} [hp : Fact p.Prime] (hp2 :
     intro x
     have h' := congrArg (fun f : Module.End (ZMod p) (Additive (P ⧸ frattini P)) =>
       f (Additive.ofMul (x : P ⧸ frattini P))) h
-    simp only [hρV, Module.End.one_apply] at h'
+    simp only [hρV, one_apply_eq_self] at h'
     exact congrArg Additive.toMul h'
   have hneg : ∀ v : Additive (P ⧸ frattini P), (-1 : ZMod p) • v = -v := fun v =>
     neg_one_smul (ZMod p) v
   set Vm := Module.End.eigenspace (ρV z) (-1) with hVm
   have hdiff : ∀ v, -v + ρV z v ∈ Vm := by
     intro v
-    rw [Module.End.mem_eigenspace_iff, map_add, map_neg, ← Module.End.mul_apply, hρVzz,
-      Module.End.one_apply, hneg, neg_add, neg_neg, add_comm]
+    rw [Module.End.mem_eigenspace_iff, map_add, map_neg, ← mul_apply_eq_comp, hρVzz,
+      one_apply_eq_self, hneg, neg_add, neg_neg, add_comm]
   have hVm_ne : Vm ≠ ⊥ := by
     intro h
     apply hρVz1
@@ -293,22 +293,22 @@ theorem class_two_extraspecial_action_bound {p : ℕ} [hp : Fact p.Prime] (hp2 :
     intro v
     have hw := hdiff v
     rw [h, Submodule.mem_bot] at hw
-    rw [Module.End.one_apply]
+    rw [one_apply_eq_self]
     exact (neg_add_eq_zero.mp hw).symm
   have hcommz : ∀ s : S, ρV s * ρV z = ρV z * ρV s := fun s => by
     rw [← map_mul, ← map_mul, mem_center_iff.mp hzc s]
   have hmaps : ∀ s : S, ∀ v ∈ Vm, ρV s v ∈ Vm := by
     intro s v hv
     rw [Module.End.mem_eigenspace_iff] at hv ⊢
-    rw [← Module.End.mul_apply, ← hcommz, Module.End.mul_apply, hv, map_smul]
+    rw [← mul_apply_eq_comp, ← hcommz, mul_apply_eq_comp, hv, map_smul]
   let ρm : Representation (ZMod p) S Vm :=
     { toFun := fun s => (ρV s).restrict (hmaps s)
       map_one' := LinearMap.ext fun v => Subtype.ext (by
         change ρV 1 (v : Additive (P ⧸ frattini P)) = v
-        rw [map_one, Module.End.one_apply])
+        rw [map_one, one_apply_eq_self])
       map_mul' := fun s t => LinearMap.ext fun v => Subtype.ext (by
         change ρV (s * t) (v : Additive (P ⧸ frattini P)) = ρV s (ρV t v)
-        rw [map_mul, Module.End.mul_apply]) }
+        rw [map_mul, mul_apply_eq_comp]) }
   have hρmz : ρm z = -1 := by
     apply LinearMap.ext
     intro v
@@ -390,7 +390,7 @@ theorem class_two_extraspecial_action_bound {p : ℕ} [hp : Fact p.Prime] (hp2 :
           · right
             rw [h, zpow_one]
         rcases ht' with rfl | rfl
-        · rw [map_one, Module.End.one_apply, neg_add_cancel]
+        · rw [map_one, one_apply_eq_self, neg_add_cancel]
           exact Vm.zero_mem
         · exact hdiff _
       | one => exact Vm.zero_mem
@@ -404,7 +404,7 @@ theorem class_two_extraspecial_action_bound {p : ℕ} [hp : Fact p.Prime] (hp2 :
         rw [hx]
         rfl
       rw [hwx, (Module.End.mem_eigenspace_iff.mp (hall x)), hneg, LinearMap.neg_apply,
-        Module.End.one_apply]
+        one_apply_eq_self]
     have : Nontrivial (Additive (P ⧸ frattini P)) := by
       obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hVm_ne
       exact ⟨⟨v, 0, hv0⟩⟩

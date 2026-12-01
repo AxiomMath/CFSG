@@ -14,7 +14,13 @@ namespace CFSG.AGLEmbeddingD2
 
 open CFSG.Blueprint CFSG.Monster CFSG.Monster.Visible CFSG.Monster.Generated CFSG.SectionRank
 
-theorem pRank_visQuot_eq {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) [Finite Gvis] :
+instance MonsterD2PRank_finiteGvis : Finite Gvis :=
+  Finite.of_injective (Subgroup.inclusion Hmat_le_Gmat) (Subgroup.inclusion_injective _)
+
+instance MonsterD2PRank_finiteCarrierCo1 : Finite (NativeSporadic.Carrier .Co1) :=
+  (CFSG.Sporadic.Co1.fam_co1_simplicity).1
+
+theorem pRank_visQuot_eq {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     Open.pRank p (⊤ : Subgroup (Gvis ⧸ rhoQvis)) = Open.pRank p (⊤ : Subgroup Gvis) := by
   have : Fact p.Prime := ⟨hp⟩
   refine pRank_quotient_eq rhoQvis ?_
@@ -22,7 +28,7 @@ theorem pRank_visQuot_eq {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) [Finite Gvis] 
   intro h
   exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h))
 
-theorem pRank_Gvis_le_Gmat {p : ℕ} (hp : p.Prime) [Finite Gmat] [Finite Gvis] :
+theorem pRank_Gvis_le_Gmat {p : ℕ} (hp : p.Prime) :
     Open.pRank p (⊤ : Subgroup Gvis) ≤ Open.pRank p (⊤ : Subgroup Gmat) :=
   pRank_top_le_of_injective hp.one_lt (Subgroup.inclusion Hmat_le_Gmat)
     (Subgroup.inclusion_injective _)
@@ -30,12 +36,9 @@ theorem pRank_Gvis_le_Gmat {p : ℕ} (hp : p.Prime) [Finite Gmat] [Finite Gvis] 
 section Co1
 
 
-theorem three_le_pRank_Gmat_of_Co1 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) [Finite Gmat]
-    [Finite (NativeSporadic.Carrier .Co1)]
+theorem three_le_pRank_Gmat_of_Co1 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (h : 3 ≤ Open.pRank p (⊤ : Subgroup (NativeSporadic.Carrier .Co1))) :
     3 ≤ Open.pRank p (⊤ : Subgroup Gmat) := by
-  have : Finite Gvis :=
-    Finite.of_injective (Subgroup.inclusion Hmat_le_Gmat) (Subgroup.inclusion_injective _)
   have e : Gvis ⧸ rhoQvis ≃* NativeSporadic.Carrier .Co1 :=
     CFSG.Monster.Existence.Co1Bridge.visQuotEquivCo1
   rw [← pRank_top_eq_of_mulEquiv hp.one_lt e, pRank_visQuot_eq hp hp2] at h
@@ -65,17 +68,14 @@ section Simple
 
 
 theorem three_le_pRank_of_mulEquiv_Carrier_M {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    [Finite (NativeSporadic.Carrier .Co1)]
     (h : 3 ≤ Open.pRank p (⊤ : Subgroup (NativeSporadic.Carrier .Co1)))
     {L : Type} [Group L] [Finite L] [IsSimpleGroup L] (e : L ≃* NativeSporadic.Carrier .M) :
     3 ≤ Open.pRank p (⊤ : Subgroup L) := by
   obtain ⟨ε⟩ := CFSG.RankThree.PartOne.SPOR.mulEquiv_Gmat_of_simple e
-  have : Finite Gmat := Finite.of_equiv L ε.toEquiv
   rw [pRank_top_eq_of_mulEquiv hp.one_lt ε]
   exact three_le_pRank_Gmat_of_Co1 hp hp2 h
 
 theorem d2IndexDatum_M_of_pRank_Co1 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    [Finite (NativeSporadic.Carrier .Co1)]
     (h : 3 ≤ Open.pRank p (⊤ : Subgroup (NativeSporadic.Carrier .Co1)))
     {L : Type} [Group L] [Finite L] [IsSimpleGroup L] (e : L ≃* NativeSporadic.Carrier .M) :
     D2IndexDatum L p := by
@@ -87,14 +87,12 @@ theorem d2IndexDatum_M_three :
     ∀ (L : Type) [Group L] [Finite L] [IsSimpleGroup L],
       Nonempty (L ≃* NativeSporadic.Carrier .M) → D2IndexDatum L 3 := by
   intro L _ _ _ ⟨e⟩
-  have : Finite (NativeSporadic.Carrier .Co1) := (CFSG.Sporadic.Co1.fam_co1_simplicity).1
   exact d2IndexDatum_M_of_pRank_Co1 Nat.prime_three (by norm_num) three_le_pRank_Co1_three e
 
 theorem d2IndexDatum_M_five :
     ∀ (L : Type) [Group L] [Finite L] [IsSimpleGroup L],
       Nonempty (L ≃* NativeSporadic.Carrier .M) → D2IndexDatum L 5 := by
   intro L _ _ _ ⟨e⟩
-  have : Finite (NativeSporadic.Carrier .Co1) := (CFSG.Sporadic.Co1.fam_co1_simplicity).1
   exact d2IndexDatum_M_of_pRank_Co1 Nat.prime_five (by norm_num) three_le_pRank_Co1_five e
 
 theorem d2FreeCaseAt_M_three_five :

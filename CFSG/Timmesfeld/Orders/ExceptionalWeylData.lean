@@ -560,7 +560,10 @@ theorem e8Chain_check : chainCheck e8Chain 255 = true := by
   decide +kernel
 
 
-theorem sum_length_G2 [Fintype (WeylGroup .G2)] (q : ℕ) :
+instance instFintypeWeylGroupG2ExceptionalWeylData : Fintype (WeylGroup .G2) :=
+  Fintype.ofFinite _
+
+theorem sum_length_G2 (q : ℕ) :
     ∑ w : WeylGroup .G2, q ^ (coxeterSystem .G2).length w = geomSum 2 1 q * geomSum 6 1 q := by
   rw [← parabolicSum_univ, ← maskSet_full (m := 3) (by decide),
     parabolicSum_eq_of_chainCheck q _ _ g2Chain_check]
@@ -568,7 +571,10 @@ theorem sum_length_G2 [Fintype (WeylGroup .G2)] (q : ℕ) :
     List.prod_nil]
   ring
 
-theorem sum_length_F4 [Fintype (WeylGroup .F4)] (q : ℕ) :
+instance instFintypeWeylGroupF4ExceptionalWeylData : Fintype (WeylGroup .F4) :=
+  Fintype.ofFinite _
+
+theorem sum_length_F4 (q : ℕ) :
     ∑ w : WeylGroup .F4, q ^ (coxeterSystem .F4).length w =
       geomSum 2 1 q * geomSum 3 1 q * (geomSum 4 1 q * geomSum 2 3 q) *
         (geomSum 8 1 q * geomSum 3 4 q) := by
@@ -578,7 +584,10 @@ theorem sum_length_F4 [Fintype (WeylGroup .F4)] (q : ℕ) :
     List.prod_nil]
   ring
 
-theorem sum_length_E6 [Fintype (WeylGroup .E6)] (q : ℕ) :
+instance instFintypeWeylGroupE6ExceptionalWeylData : Fintype (WeylGroup .E6) :=
+  Fintype.ofFinite _
+
+theorem sum_length_E6 (q : ℕ) :
     ∑ w : WeylGroup .E6, q ^ (coxeterSystem .E6).length w =
       geomSum 2 1 q * geomSum 3 1 q * geomSum 4 1 q * geomSum 5 1 q *
         (geomSum 2 3 q * geomSum 8 1 q) * (geomSum 9 1 q * geomSum 3 4 q) := by
@@ -588,7 +597,10 @@ theorem sum_length_E6 [Fintype (WeylGroup .E6)] (q : ℕ) :
     List.prod_nil]
   ring
 
-theorem sum_length_E7 [Fintype (WeylGroup .E7)] (q : ℕ) :
+instance instFintypeWeylGroupE7ExceptionalWeylData : Fintype (WeylGroup .E7) :=
+  Fintype.ofFinite _
+
+theorem sum_length_E7 (q : ℕ) :
     ∑ w : WeylGroup .E7, q ^ (coxeterSystem .E7).length w =
       geomSum 2 1 q * geomSum 3 1 q * geomSum 4 1 q * geomSum 5 1 q *
         (geomSum 2 3 q * geomSum 8 1 q) * (geomSum 9 1 q * geomSum 3 4 q) *
@@ -599,7 +611,10 @@ theorem sum_length_E7 [Fintype (WeylGroup .E7)] (q : ℕ) :
     List.prod_nil]
   ring
 
-theorem sum_length_E8 [Fintype (WeylGroup .E8)] (q : ℕ) :
+instance instFintypeWeylGroupE8ExceptionalWeylData : Fintype (WeylGroup .E8) :=
+  Fintype.ofFinite _
+
+theorem sum_length_E8 (q : ℕ) :
     ∑ w : WeylGroup .E8, q ^ (coxeterSystem .E8).length w =
       geomSum 2 1 q * geomSum 3 1 q * geomSum 4 1 q * geomSum 5 1 q *
         (geomSum 2 3 q * geomSum 8 1 q) * (geomSum 9 1 q * geomSum 3 4 q) *

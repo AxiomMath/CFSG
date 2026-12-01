@@ -158,11 +158,11 @@ theorem gW_fun_torus {c d : F} (hc : c ≠ 0) (hd : d ≠ 0) (x : quasithinZorn 
   rw [zorn_eta x]
   simp only [xaFun_zmk, ybFun_zmk, gAFun_diag3]
   apply zmk_congr
-  all_goals (try simp)
-  all_goals (try field_simp)
+  all_goals simp
+  all_goals field_simp
   all_goals (try ring_nf)
-  all_goals (try reduce_mod_char!)
-  all_goals (try simp)
+  all_goals reduce_mod_char!
+  all_goals simp
 
 theorem gW_mul_torus {c d : F} (hc : c ≠ 0) (hd : d ≠ 0) :
     gW * g2A (diag3 c d (c * d)⁻¹ (mul_inv_cancel₀ (mul_ne_zero hc hd))) =
@@ -179,7 +179,7 @@ theorem sl3P_mul_diag3 {a b e : F} (h : a * b * e = 1) (h' : b * a * e = 1) :
   change !![(0 : F), 1, 0; 1, 0, 0; 0, 0, 1] * diagonal ![a, b, e] =
     diagonal ![b, a, e] * !![(0 : F), 1, 0; 1, 0, 0; 0, 0, 1]
   ext k l
-  fin_cases k <;> fin_cases l <;> simp [mul_apply, Fin.sum_univ_three]
+  fin_cases k <;> fin_cases l <;> simp
 
 theorem adj_sl3P_e0 :
     (adjugate ((sl3P : SL3 F) : Matrix (Fin 3) (Fin 3) F))ᵀ *ᵥ ![1, 0, 0] = ![0, 1, 0] := by

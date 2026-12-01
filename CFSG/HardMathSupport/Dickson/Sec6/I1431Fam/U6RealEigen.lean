@@ -107,7 +107,7 @@ theorem u6r_apply_mem_primaryComponent (B D : primeFormUnitary h (idGram K n)) {
     have := congrArg (fun g : GL (Fin n) K =>
       ((Matrix.GeneralLinearGroup.toLin g : LinearMap.GeneralLinearGroup K (Fin n → K)) :
         Module.End K (Fin n → K)) v) hBD
-    simp only [map_mul, Units.val_mul, Module.End.mul_apply, t6psub_glA_scalar_apply] at this
+    simp only [map_mul, Units.val_mul, mul_apply_eq_comp, t6psub_glA_scalar_apply] at this
     exact this
   rw [h1, hv, map_smul, smul_smul]
 
@@ -259,9 +259,9 @@ theorem u6r_conj_apply (D : primeFormUnitary h (idGram K n)) (g : gramSU h (idGr
   have h2 := congrArg (fun y : GL (Fin n) K =>
     ((Matrix.GeneralLinearGroup.toLin y : LinearMap.GeneralLinearGroup K (Fin n → K)) :
       Module.End K (Fin n → K)) v) hc
-  simp only [map_mul, Units.val_mul, Module.End.mul_apply] at h2
+  simp only [map_mul, Units.val_mul, mul_apply_eq_comp] at h2
   rw [t6psuh_toLinSU_apply, t6psub_actSU_coe, t6psuh_toLinSU_apply, t6psub_toLin]
-  simp only [map_mul, Units.val_mul, Module.End.mul_apply]
+  simp only [map_mul, Units.val_mul, mul_apply_eq_comp]
   exact h2
 
 theorem u6r_supp (hf : Odd f) (B D : primeFormUnitary h (idGram K n))

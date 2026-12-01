@@ -165,8 +165,8 @@ theorem normalizes_of_odd [Finite F] [CharP F 2] :
         apply g.injective
         rw [hσg, AlgEquiv.apply_symm_apply, LinearEquiv.coe_inv, LinearEquiv.apply_symm_apply,
           LinearEquiv.apply_symm_apply]
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hinv, scalarHom_apply, mul_left_comm,
-        hσg, AlgEquiv.apply_symm_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hinv, scalarHom_apply, mul_left_comm,
+        hσg, AlgEquiv.apply_symm_apply, mul_apply_eq_comp, mul_apply_eq_comp,
         scalarHom_apply]
 
 end CFSG.Quasithin.Vol2.Ch10.V1C

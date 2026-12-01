@@ -107,7 +107,7 @@ theorem map_eq_of_unique_fixed {R : Type*} [Group R] {N : Subgroup R} [N.Normal]
     intro p
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf, MulAction.mem_stabilizer_iff]
   have hconj : ∀ t : R, t ∈ C → t⁻¹ • x₀ = x₀ → ∀ p : ↥N, p ∈ P →
-      (⟨t * (p : R) * t⁻¹, Subgroup.Normal.conj_mem inferInstance (p : R) p.2 t⟩ : ↥N) ∈ P := by
+      (⟨t * (p : R) * t⁻¹, (inferInstance : N.Normal).conj_mem (p : R) p.2 t⟩ : ↥N) ∈ P := by
     intro t ht htinv p hp
     rw [hPmem_iff] at hp ⊢
     refine ⟨C.mul_mem (C.mul_mem ht hp.1) (C.inv_mem ht), ?_⟩
@@ -120,15 +120,15 @@ theorem map_eq_of_unique_fixed {R : Type*} [Group R] {N : Subgroup R} [N.Normal]
   · intro p hp
     obtain ⟨q, hq, hqp⟩ := Subgroup.mem_map.mp hp
     have heq : (MulEquiv.toMonoidHom α) q = (⟨r * (q : R) * r⁻¹,
-        Subgroup.Normal.conj_mem inferInstance (q : R) q.2 r⟩ : ↥N) := Subtype.ext (hr q)
+        (inferInstance : N.Normal).conj_mem (q : R) q.2 r⟩ : ↥N) := Subtype.ext (hr q)
     rw [← hqp, heq]
     exact hconj r hrC hfixrinv q hq
   · intro p hp
     have hq : (⟨r⁻¹ * (p : R) * r,
-        by simpa using Subgroup.Normal.conj_mem inferInstance (p : R) p.2 r⁻¹⟩ : ↥N) ∈ P := by
+        by simpa using (inferInstance : N.Normal).conj_mem (p : R) p.2 r⁻¹⟩ : ↥N) ∈ P := by
       simpa using hconj r⁻¹ hrinvC (by simpa using hfixr) p hp
     have heq : α ⟨r⁻¹ * (p : R) * r,
-        by simpa using Subgroup.Normal.conj_mem inferInstance (p : R) p.2 r⁻¹⟩ = p := by
+        by simpa using (inferInstance : N.Normal).conj_mem (p : R) p.2 r⁻¹⟩ = p := by
       apply Subtype.ext
       rw [hr]
       group
@@ -1477,8 +1477,7 @@ theorem char_of_centralizer {Γ Δ : Type*} [Group Γ] [Finite Γ] [Group Δ] [F
     ext x
     constructor
     · rintro ⟨y, hy, rfl⟩
-      have hy' : y * z = z * y := by
-        simpa [Subgroup.mem_centralizer_singleton_iff] using hy
+      have hy' : y * z = z * y := (Subgroup.mem_centralizer_singleton_iff.mp hy).eq
       rw [Subgroup.mem_centralizer_singleton_iff]
       calc α y * z = α y * α z := by rw [hαz]
         _ = α (y * z) := by rw [map_mul]
@@ -1491,8 +1490,9 @@ theorem char_of_centralizer {Γ Δ : Type*} [Group Γ] [Finite Γ] [Group Δ] [F
       have hz' : α.symm z = z := by
         have h := congrArg (⇑α.symm) hαz
         simpa using h.symm
-      have hxc := congrArg (⇑α.symm) hx
-      simpa [map_mul, hz'] using hxc
+      have hxc : (MulEquiv.symm α) x * z = z * (MulEquiv.symm α) x := by
+        simpa [map_mul, hz'] using congrArg (⇑α.symm) hx
+      exact hxc
   refine ⟨?_, ?_⟩
   · change C.map α.toMonoidHom = C
     exact hCmap

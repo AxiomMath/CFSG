@@ -296,7 +296,7 @@ theorem case4_of_concl8
   have hxx : x * x = 1 := hB.X_sq x hxX
   have hxinv : x⁻¹ = x := (eq_inv_of_mul_eq_one_left hxx).symm
   have hxxv : ∀ w, x (x w) = w := fun w => by
-    rw [← LinearEquiv.mul_apply, hxx]
+    rw [← mul_apply_eq_comp, hxx]
     rfl
   have hX8 : Nat.card X = 2 ^ 3 := by
     obtain ⟨k, hk⟩ := C.exists_card_X
@@ -339,7 +339,7 @@ theorem case4_of_concl8
       refine ⟨_, hc, ?_⟩
       simp [hxinv]
     refine ⟨(x * (a₀ : D.V ≃ₗ[ZMod 2] D.V) * x) i, hAI _ hcA i hi, ?_⟩
-    simp only [LinearEquiv.coe_coe, LinearEquiv.mul_apply, Subgroup.coe_subtype, hxxv]
+    simp only [LinearEquiv.coe_coe, mul_apply_eq_comp, Subgroup.coe_subtype, hxxv]
   have F : S8Tr.Frame D.B I I' :=
     { alt := hB.alt
       nd := hB.nondegenerate

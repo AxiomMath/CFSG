@@ -147,7 +147,7 @@ theorem packEnd_idPack : packEnd R idPack = 1 :=
       rw [Nat.shiftLeft_eq, one_mul]
       exact Nat.pow_lt_pow_right (by norm_num) (List.mem_range.1 hk)),
       List.getD_eq_getElem _ _ (by simp), List.getElem_map, List.getElem_range,
-      Module.End.one_apply]
+      one_apply_eq_self]
     exact toVec_one_shiftLeft c
 
 section CharTwo
@@ -178,7 +178,7 @@ theorem packEnd_packMul (P : ℕ) {L : List (List ℕ)} (hL : sparseOK L = true)
     packEnd R (packMul P L) = packEnd R P * sparseEnd R L := by
   simp only [sparseOK, List.all_eq_true, decide_eq_true_eq] at hL
   refine ext_lab fun c => ?_
-  rw [Module.End.mul_apply, sparseEnd_single, packEnd_single, packMul,
+  rw [mul_apply_eq_comp, sparseEnd_single, packEnd_single, packMul,
     packCol_packCols (fun v hv => by
       obtain ⟨rows, -, rfl⟩ := List.mem_map.1 hv
       exact xorSum_lt fun a ha => by
@@ -270,7 +270,7 @@ theorem lvec_ite_singleton (p : Bool) (A : Fin 78) :
 
 theorem sparseEnd_idSparse : sparseEnd R idSparse = 1 :=
   ext_lab fun b => by
-    rw [sparseEnd_single, idSparse, getD_range_map, lvec_singleton b.2, Module.End.one_apply]
+    rw [sparseEnd_single, idSparse, getD_range_map, lvec_singleton b.2, one_apply_eq_self]
 
 variable [CharP R 2]
 
@@ -297,7 +297,7 @@ theorem sparseEnd_opSparse (A : Fin 78) :
       1 + ad R (Finsupp.single (lab A) 1) + formTensor R (Finsupp.single (lab A) 1) :=
   ext_lab fun b => by
     rw [sparseEnd_single, opSparse, getD_range_map, colIdx, lvec_cons, lvec_append,
-      LinearMap.add_apply, LinearMap.add_apply, Module.End.one_apply, ad_apply, bracket_lab,
+      LinearMap.add_apply, LinearMap.add_apply, one_apply_eq_self, ad_apply, bracket_lab,
       toVec_brMask, formTensor_apply, form_lab, lvec_ite_singleton, toVec_one_shiftLeft,
       add_assoc]
 

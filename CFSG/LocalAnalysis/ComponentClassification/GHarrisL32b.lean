@@ -18,7 +18,7 @@ variable (D : GHSylow G)
 
 theorem ay_mem_X : D.ay ∈ D.X :=
   mem_inf.mpr ⟨D.toG_mem _, mem_centralizer_singleton_iff.mpr (by
-    rw [← map_mul, ← map_mul, SE.ay_comm_x])⟩
+    rw [commute_iff_eq, ← map_mul, ← map_mul, SE.ay_comm_x])⟩
 
 theorem ay_pow_four : D.ay ^ 4 = D.z := by rw [← map_pow, SE.ay_pow_four]
 
@@ -33,7 +33,7 @@ theorem false_of_conj_X_Ct {h : G}
   obtain ⟨w₀, hw₀⟩ := D.exists_toG hwS
   have hw₀t : w₀ * SE.invRep 1 = SE.invRep 1 * w₀ := by
     have h1 := mem_centralizer_singleton_iff.mp hwt
-    rw [← hw₀, ← map_mul, ← map_mul] at h1
+    rw [commute_iff_eq, ← hw₀, ← map_mul, ← map_mul] at h1
     exact D.toG_injective h1
   have hw₀4 : w₀ ^ 4 = SE.gen 0 := by
     apply D.toG_injective
@@ -47,7 +47,7 @@ theorem false_of_conj_X_Ct {h : G}
       s * (h⁻¹ * D.toG c₀.1 * h) * s⁻¹ ∈ (D.S : Subgroup G) := by
     intro c₀
     have hc : D.toG c₀.1 ∈ D.X := mem_inf.mpr ⟨D.toG_mem _, mem_centralizer_singleton_iff.mpr (by
-      rw [← map_mul, ← map_mul, c₀.2])⟩
+      rw [commute_iff_eq, ← map_mul, ← map_mul, c₀.2])⟩
     have := D.conj_mem_Ct (inv_mem hsS) (hX _ hc)
     rw [inv_inv] at this
     exact (mem_inf.mp this).1
@@ -55,11 +55,11 @@ theorem false_of_conj_X_Ct {h : G}
   have hfC : ∀ c₀, f c₀ * SE.invRep 1 = SE.invRep 1 * f c₀ := by
     intro c₀
     have hc : D.toG c₀.1 ∈ D.X := mem_inf.mpr ⟨D.toG_mem _, mem_centralizer_singleton_iff.mpr (by
-      rw [← map_mul, ← map_mul, c₀.2])⟩
+      rw [commute_iff_eq, ← map_mul, ← map_mul, c₀.2])⟩
     have h1 := D.conj_mem_Ct (inv_mem hsS) (hX _ hc)
     rw [inv_inv, ← hf c₀] at h1
     have h2 := mem_centralizer_singleton_iff.mp (mem_inf.mp h1).2
-    rw [← map_mul, ← map_mul] at h2
+    rw [commute_iff_eq, ← map_mul, ← map_mul] at h2
     exact D.toG_injective h2
   have hfN : ∀ c₀, ∃ k : Fin 8, (f c₀)⁻¹ * (SE.gen 7 * SE.gen 4) * f c₀ =
       (SE.gen 7 * SE.gen 4) ^ (k : ℕ) := by

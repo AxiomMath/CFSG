@@ -85,7 +85,7 @@ theorem finite_group_scalar_class_sum_integral (representation : Representation 
   let lattice := Submodule.span ℤ (Set.range (fun conjugator : GroupType => representation conjugator vector))
   have vector_lattice : vector ∈ lattice := by
     have generated : representation 1 vector ∈ lattice := Submodule.subset_span ⟨1, rfl⟩
-    simpa only [map_one, Module.End.one_apply] using generated
+    simpa only [map_one, one_apply_eq_self] using generated
   have lattice_nontrivial : lattice ≠ ⊥ := fun trivial => vector_ne (by
     rw [trivial] at vector_lattice
     exact vector_lattice)
@@ -96,7 +96,7 @@ theorem finite_group_scalar_class_sum_integral (representation : Representation 
     change (∑ element ∈ elements, representation element) value ∈ lattice
     rw [LinearMap.sum_apply]
     exact Submodule.sum_mem lattice (fun element _ => finite_group_orbit_lattice_invariant representation vector element value member)
-  rwa [scalar_sum, LinearMap.smul_apply, Module.End.one_apply] at sum_member
+  rwa [scalar_sum, LinearMap.smul_apply, one_apply_eq_self] at sum_member
 
 omit [Finite GroupType] in
 theorem invariant_class_sum_commutes (representation : Representation ℂ GroupType VectorType)

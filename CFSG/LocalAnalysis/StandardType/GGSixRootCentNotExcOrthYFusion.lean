@@ -195,7 +195,7 @@ theorem exists_orthDerived_conj {K V : Type} [Field K] [Finite K] [CharP K 2]
   have hgy : g₀ * y = b * g₀ := by
     apply LinearEquiv.ext
     intro v
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     let s : V := polar Q v (y v₁) • v₁ + polar Q v v₁ • y v₁ + polar Q v (y v₂) • v₂ +
       polar Q v v₂ • y v₂
     have hs_eq : s = polar Q v (y v₁) • u 0 + polar Q v v₁ • u 1 + polar Q v (y v₂) • u 2 +
@@ -337,7 +337,7 @@ theorem exists_orthDerived_conj {K V : Type} [Field K] [Finite K] [CharP K 2]
   have hcomm : r * b = b * r := by
     apply LinearEquiv.ext
     intro v
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hr,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hr,
       TauCeti.QuadraticMap.reflection_apply_eq_sub_div,
       TauCeti.QuadraticMap.reflection_apply_eq_sub_div, map_sub, map_smul, hbw]
     have h : polar Q w (b v) = polar Q w v := by
@@ -632,7 +632,7 @@ theorem ggSix_centralizer_le_of_twoPlaneThree {G : Type} [Group G] [Finite G] {p
           (Fin d → GaloisField 2 1) => e w)
         (F.pow_p s)
       have h3 : bV ^ 3 = bV * bV * bV := by rw [pow_succ, pow_succ, pow_one]
-      rw [h3, LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h
+      rw [h3, mul_apply_eq_comp, mul_apply_eq_comp] at h
       simpa using h
     have hz_mem : bV (bV w) + bV w + w ∈ F.U k :=
       (F.U k).add_mem ((F.U k).add_mem (F.mapsTo s k _ hbVw_mem) hbVw_mem) hw

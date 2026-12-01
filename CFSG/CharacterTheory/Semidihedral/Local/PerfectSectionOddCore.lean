@@ -7,10 +7,10 @@ public section
 namespace CFSG.Semidihedral.Local
 
 theorem derivedSeries_eq_top_of_isPerfect {G : Type*} [Group G] [Group.IsPerfect G] (k : ℕ) :
-    derivedSeries G k = ⊤ := by
+    Subgroup.derivedSeries G k = ⊤ := by
   induction k with
   | zero => rfl
-  | succ k ih => rw [derivedSeries_succ, ih, ← commutator_def, Group.IsPerfect.commutator_eq_top]
+  | succ k ih => rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def, Group.IsPerfect.commutator_eq_top]
 
 theorem equal_perfect_section_forces_local_odd_core_intersection {C : Type*} [Group C] [Finite C]
     (N : Subgroup C) [N.Normal] (hN : Odd (Nat.card N)) (Q : Subgroup (C ⧸ N)) [Q.Normal]
@@ -40,7 +40,7 @@ theorem equal_perfect_section_forces_local_odd_core_intersection {C : Type*} [Gr
     exact ⟨⟨b, hq⟩, rfl⟩
   obtain ⟨⟨k, hk, -⟩, -, hPperf, -⟩ := CFSG.perfect_residual_characterization (G := T)
   have hPmap : (CFSG.perfectResidual T).map ηT = ⊤ := by
-    rw [hk, map_derivedSeries_eq hηT, derivedSeries_eq_top_of_isPerfect]
+    rw [hk, Subgroup.map_derivedSeries_eq hηT, derivedSeries_eq_top_of_isPerfect]
   let ι₀ : CFSG.perfectResidual T →* B := T.subtype.comp (CFSG.perfectResidual T).subtype
   let φ₁ : CFSG.perfectResidual T →* C ⧸ N := π.comp (B.subtype.comp ι₀)
   let ψ : CFSG.perfectResidual T →* Q₀ := ηT.comp (CFSG.perfectResidual T).subtype

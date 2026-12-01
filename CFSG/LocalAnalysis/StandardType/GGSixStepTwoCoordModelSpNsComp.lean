@@ -296,7 +296,7 @@ theorem ggSpNsFrameCompInput_of_cont (hZc : GGSpNsZeroContInput) (hXc : GGSpNsCl
   have htorH : ∀ u : Fin s → ZMod p, ψ (torElt hc hdec hcω u) ∈ H := by
     intro u
     refine Subgroup.mem_inf.mpr ⟨⟨_, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [← nsCoord_eq_torElt, ← map_mul (nsCoord ψ hc hdec hcω),
+    rw [commute_iff_eq, ← nsCoord_eq_torElt, ← map_mul (nsCoord ψ hc hdec hcω),
       ← map_mul (nsCoord ψ hc hdec hcω), mul_comm]
   have htorNZ : ∀ u : Fin s → ZMod p, (∀ i, β i ≠ 0 → u i = 0) →
       ψ (torElt hc hdec hcω u) ∈ (fixGrp Φ Snz).map ψ ⊓ H := fun u hu =>

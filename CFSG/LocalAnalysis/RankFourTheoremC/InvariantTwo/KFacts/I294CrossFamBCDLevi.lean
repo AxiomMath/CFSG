@@ -99,7 +99,7 @@ theorem le_pRank_centralizer_of_levi (hι : Function.Injective ι) (hidx : ¬ p 
     rintro _ ⟨x, hx, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hx
     rw [Subgroup.mem_centralizer_singleton_iff]
-    rw [← map_mul, ← map_mul, hx]
+    exact hx.map ι
   have h2 : CFSG.Open.pRank p (centralizer ({g * y * g⁻¹} : Set G)) ≤
       CFSG.Open.pRank p (centralizer ({y} : Set G)) :=
     pRank_centralizer_of_mulEquiv (MulAut.conj g) y

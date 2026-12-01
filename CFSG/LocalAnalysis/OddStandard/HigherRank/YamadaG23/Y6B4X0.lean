@@ -223,7 +223,7 @@ theorem y6b_conj_t_of_mem_NC (c : Ctx5 G L) (hH : F33Hyp c.s c.e) (hRT : c.s.R �
     show n ∈ centralizer ({c.s.t} : Set G)
     refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
     have h1 := congrArg (· * n) h
-    simpa [mul_assoc] using h1
+    simpa [Commute, SemiconjBy, mul_assoc] using h1
   · exact h
 
 theorem y6b_exists_x1 (c : Ctx5 G L) (hH : F33Hyp c.s c.e) (hRT : c.s.R ≠ c.s.T)

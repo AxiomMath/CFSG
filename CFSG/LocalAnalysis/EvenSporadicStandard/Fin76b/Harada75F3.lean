@@ -101,7 +101,7 @@ theorem mem_center_of_involution_mem_cyclic_normal {P : Type} [Group P] {C : Sub
   have := hC
   rw [Subgroup.mem_center_iff]
   intro g
-  have hconj : g * c * g⁻¹ ∈ C := Subgroup.Normal.conj_mem inferInstance c hcC g
+  have hconj : g * c * g⁻¹ ∈ C := (inferInstance : C.Normal).conj_mem c hcC g
   have hx2 : (⟨g * c * g⁻¹, hconj⟩ : C) ^ 2 = 1 := by
     apply Subtype.ext
     simp [conj_pow, hc2]
@@ -268,7 +268,7 @@ theorem exists_cyclic_index_le_two {P : Type} [Group P] [Finite P] (hP : IsPGrou
   obtain ⟨C₁, hC₁⟩ : ∃ C₁ : Subgroup P, C₁ = Subgroup.centralizer ({t} : Set P) := ⟨_, rfl⟩
   rw [← hC₁] at hC
   have hmemC₁ : ∀ g : P, g ∈ C₁ ↔ g * t = t * g := fun g => by
-    rw [hC₁, Subgroup.mem_centralizer_singleton_iff]
+    rw [hC₁, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have htC₁ : t ∈ C₁ := (hmemC₁ t).mpr rfl
   have hnt : 1 < Nat.card C₁ := by
     have : Nontrivial C₁ := ⟨⟨t, htC₁⟩, 1, fun h => ht1 (congrArg Subtype.val h)⟩

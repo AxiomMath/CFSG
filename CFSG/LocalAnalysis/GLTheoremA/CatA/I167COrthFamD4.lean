@@ -39,10 +39,11 @@ theorem i167COrth_v2_psimple_le {S : Type} [Group S] [Finite S] {p : ℕ} {J : S
     (Finite.card_pos (α := ↥J) (h := ⟨⟨1, J.one_mem⟩⟩)).ne'
   have hdvd : Nat.card (↥J ⧸ Subgroup.center ↥J) ∣ Nat.card ↥J :=
     Subgroup.card_quotient_dvd_card (Subgroup.center ↥J)
-  exact (padicValNat_dvd_iff_le (p := 2) (a := Nat.card ↥J)
-    (n := padicValNat 2 (Nat.card (↥J ⧸ Subgroup.center ↥J))) hy).1
-    (dvd_trans (pow_padicValNat_dvd (p := 2) (n := Nat.card (↥J ⧸ Subgroup.center ↥J)))
+  have hmain := (multiplicity_dvd_iff_le (p := 2) (a := Nat.card ↥J)
+    (n := multiplicity 2 (Nat.card (↥J ⧸ Subgroup.center ↥J))) hy).1
+    (dvd_trans (pow_multiplicity_dvd 2 (Nat.card (↥J ⧸ Subgroup.center ↥J)))
       hdvd)
+  simpa only [Nat.padicValNat_def] using hmain
 
 private theorem i167COrth_d4_lb_aux1 {a v : ℕ} (hv : 6 ≤ v) (ha : a ≤ 1) : 6 * a ≤ v := by
   omega
@@ -241,7 +242,7 @@ theorem i167COrth_d4_ub {W : Type} [AddCommGroup W] [Module F W] [FiniteDimensio
       ⟨fun x y => Subtype.ext (LinearEquiv.ext fun v => Subsingleton.elim _ _)⟩
     have hcard : Nat.card ↥(TauCeti.QuadraticMap.orthogonalGroup R) = 1 :=
       Nat.card_eq_one_iff_unique.mpr ⟨hsub, ⟨1⟩⟩
-    rw [hcard]; simp
+    rw [hcard]; simp [Nat.padicValNat_def]
   · exact i167COrth_d4_ub_aux1 hR hF ha (by omega)
   · exact i167COrth_d4_ub_aux4 hR hF ha (by omega)
 
@@ -304,8 +305,10 @@ theorem i167COrth_d4_dim (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (hp : 
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hOne : Nat.card ↥(TauCeti.QuadraticMap.orthogonalGroup (Q.comp (fixedSpace (g : V ≃ₗ[F] V)).subtype)) ≠ 0 := Nat.card_pos.ne'
     have hle : padicValNat 2 (Nat.card ↥J) ≤ padicValNat 2 (Nat.card ↥(TauCeti.QuadraticMap.orthogonalGroup
-        (Q.comp (fixedSpace (g : V ≃ₗ[F] V)).subtype))) :=
-      (padicValNat_dvd_iff_le hOne).1 (dvd_trans pow_padicValNat_dvd hdvd)
+        (Q.comp (fixedSpace (g : V ≃ₗ[F] V)).subtype))) := by
+      have hmain := (multiplicity_dvd_iff_le hOne).1
+        (dvd_trans (pow_multiplicity_dvd 2 (Nat.card ↥J)) hdvd)
+      simpa only [Nat.padicValNat_def] using hmain
     omega
   obtain ⟨k, hk⟩ := hev
   omega

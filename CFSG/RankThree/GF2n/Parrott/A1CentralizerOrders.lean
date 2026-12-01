@@ -80,7 +80,7 @@ theorem map_centralizer_eq_of_orderOf_eq_three (hcard : Nat.card (J z) = 2 ^ 9) 
     obtain ⟨c, hc, rfl⟩ := Subgroup.mem_map.mp hq
     have hc' := Subgroup.mem_centralizer_singleton_iff.mp hc
     refine Subgroup.mem_inf.mpr ⟨⟨c, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [← map_mul, hc', map_mul]
+    exact hc'.map φ
   · intro q hq
     obtain ⟨⟨m₀, rfl⟩, hq⟩ := Subgroup.mem_inf.mp hq
     replace hq := Subgroup.mem_centralizer_singleton_iff.mp hq
@@ -159,7 +159,7 @@ private theorem map_inclusion_centralizer (x : ↥QP45.originalSubgroup) :
   constructor
   · rintro ⟨c, hc, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hc
-    exact ⟨c.2, by rw [← map_mul, hc, map_mul]⟩
+    exact ⟨c.2, hc.map (Subgroup.inclusion QP45_le_QA45)⟩
   · rintro ⟨hgP, hg⟩
     refine ⟨⟨g, hgP⟩, ?_, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]

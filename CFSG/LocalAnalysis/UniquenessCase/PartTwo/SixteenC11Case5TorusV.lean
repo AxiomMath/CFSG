@@ -133,10 +133,12 @@ theorem s16c11_case5_V_ann (hK : Nat.card K = 4) {A : Subgroup (MulAut (VM K))}
   have hm : E3.mQuot A B < 2 := by
     rcases hidx with h | h
     · rw [E3.mQuot, h]
-      have h1 : padicValNat 2 1 = 0 := padicValNat.eq_zero_of_not_dvd (by norm_num)
+      have h1 : padicValNat 2 1 = 0 := by
+        rw [Nat.padicValNat_def]
+        exact multiplicity_eq_zero_of_not_dvd (by norm_num)
       rw [h1]
       norm_num
-    · rw [E3.mQuot, h, padicValNat_self]
+    · rw [E3.mQuot, h, Nat.padicValNat_def, Nat.Prime.multiplicity_self]
       norm_num
   have hfix : fixV B = fixV A := hAc B hBA hm
   refine Set.Subset.antisymm ?_ ?_

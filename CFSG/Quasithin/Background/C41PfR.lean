@@ -215,7 +215,7 @@ theorem isParabolic2_map_top [Finite G] {K P : Subgroup G} {X : Type} [Group X]
     have h4 : ((s'⁻¹ * ⟨_, hks⟩ : ↥K) : G) ∈ S := by
       have hO : CFSG.Open.pCoreOf 2 K = (CFSG.pCore 2 ↥K).map K.subtype := by
         unfold CFSG.Open.pCoreOf
-        try with_reducible rfl
+        with_reducible rfl
       exact hOS (hO ▸ ⟨_, h3, rfl⟩)
     have h5 : ((s' : ↥K) : G) ∈ S := hs'
     have e : (k : G) * s * (k : G)⁻¹ = (s' : G) * ((s'⁻¹ * ⟨_, hks⟩ : ↥K) : G) := by

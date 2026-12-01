@@ -164,9 +164,9 @@ private noncomputable def ggQ2sw_good (D : GGQ2Lin 3) {m : ℕ} (hm : 4 ≤ m)
   mul_mem' := by
     rintro W1' W2' ⟨w1, hw1, h1⟩ ⟨w2, hw2, h2⟩
     refine ⟨w1 * w2, Subgroup.mul_mem _ hw1 hw2, fun v => ?_⟩
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     rw [h2 v, h1 ((ggQ2sw_kappaEquiv m hm).symm (W2' ((ggQ2sw_kappaEquiv m hm) v)))]
-    simp only [LinearEquiv.mul_apply, LinearEquiv.apply_symm_apply]
+    simp only [mul_apply_eq_comp, LinearEquiv.apply_symm_apply]
   inv_mem' := by
     rintro W' ⟨w, hw, h⟩
     refine ⟨w⁻¹, Subgroup.inv_mem _ hw, fun v => ?_⟩
@@ -174,7 +174,7 @@ private noncomputable def ggQ2sw_good (D : GGQ2Lin 3) {m : ℕ} (hm : 4 ≤ m)
         (W'⁻¹ ((ggQ2sw_kappaEquiv m hm) v)))) = ggQ2sw_theta D f v := by
       have h0 := h ((ggQ2sw_kappaEquiv m hm).symm (W'⁻¹ ((ggQ2sw_kappaEquiv m hm) v)))
       have hW : W' (W'⁻¹ ((ggQ2sw_kappaEquiv m hm) v)) = (ggQ2sw_kappaEquiv m hm) v := by
-        rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+        rw [← mul_apply_eq_comp, mul_inv_cancel]
         rfl
       rw [LinearEquiv.apply_symm_apply, hW] at h0
       rw [LinearEquiv.symm_apply_apply] at h0
@@ -279,7 +279,7 @@ private lemma ggQ2sw_pf_apply (m : ℕ) (hm4 : 4 ≤ m) (i j : Fin m) (hij : i �
       (v + ((v i + v j) * 2) • ((Pi.single i 1 : Fin m → ZMod 3) + Pi.single j 1)) =
       v i - v j := by
     rw [ggQ2sw_dot_add_right, ggQ2sw_dot_smul_right, hsub, hza, mul_zero, add_zero]
-  rw [ggQ2sw_pf, LinearEquiv.mul_apply, ggQ2_DW_bc_apply', ggQ2_DW_bc_apply',
+  rw [ggQ2sw_pf, mul_apply_eq_comp, ggQ2_DW_bc_apply', ggQ2_DW_bc_apply',
     ggQ2_DW_add_norm i j hij, ggQ2_DW_sub_norm i j hij, hadd, hinner]
   simp only [Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
   by_cases hli : l = i
@@ -337,7 +337,7 @@ private lemma ggQ2sw_signFlip_exists (m : ℕ) (hm4 : 4 ≤ m) :
       rw [Finset.insert_erase hj, Finset.insert_erase hi]
     have hni : i ∉ (S.erase i).erase j :=
       fun h => Finset.notMem_erase i S (Finset.mem_of_mem_erase h)
-    rw [LinearEquiv.mul_apply, ggQ2sw_pf_apply, hW' v l, ← hS_eq]
+    rw [mul_apply_eq_comp, ggQ2sw_pf_apply, hW' v l, ← hS_eq]
     simp only [Finset.mem_insert]
     by_cases h1 : l = i
     · simp [h1, hni, hij]

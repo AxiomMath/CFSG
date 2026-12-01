@@ -101,7 +101,9 @@ theorem isCharacteristicP_centralizer_of_surjective {X Xb : Type*} [Group X] [Gr
     exact Subtype.ext (by simpa using hY.2 g g.2)
   have hYbH : Yb ≤ Subgroup.centralizer ({z} : Set Xb) := by
     rintro _ ⟨w, hw, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hz, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, hz]
+    change π w * π y = π y * π w
+    rw [← map_mul, ← map_mul]
     exact congrArg π (congrArg Subtype.val (hY.1.is_comm.comm ⟨w, hw⟩ ⟨y, hyY⟩))
   set Cb := Subgroup.centralizer (Yb : Set Xb) ⊓ Subgroup.centralizer ({z} : Set Xb) with hCb
   have hCbchar : IsCharacteristicP p Cb := isCharacteristicP_centralizer_inf (hXb z hzp) hYbH hYbp
@@ -113,7 +115,9 @@ theorem isCharacteristicP_centralizer_of_surjective {X Xb : Type*} [Group X] [Gr
     refine ⟨Subgroup.mem_centralizer_iff.mpr ?_, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
     · rintro _ ⟨w, hw, rfl⟩
       rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_iff.mp hc w hw]
-    · rw [hz, ← map_mul, ← map_mul, Subgroup.mem_centralizer_iff.mp hc y hyY]
+    · rw [hz]
+      change π c * π y = π y * π c
+      rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_iff.mp hc y hyY]
   have hDnorm : ((C.map π).subgroupOf Cb).Normal := by
     refine ⟨fun d hd g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hd ⊢

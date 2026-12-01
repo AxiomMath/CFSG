@@ -21,7 +21,7 @@ theorem fixSp_piOrth_mul {t : OGroup Q} (htt : t * t = 1) : fixSp (piOrth Q * t)
   rw [mem_fixSp_iff, mem_commSp_iff htt]
   change ((piOrth Q : V ≃ₗ[ZMod 3] V) * (t : V ≃ₗ[ZMod 3] V)) v = v ↔
     (t : V ≃ₗ[ZMod 3] V) v = -v
-  rw [LinearEquiv.mul_apply, coe_piOrth_apply, neg_eq_iff_eq_neg]
+  rw [mul_apply_eq_comp, coe_piOrth_apply, neg_eq_iff_eq_neg]
 
 @[expose] noncomputable def layersInO (hQ : Q.Nondegenerate) (zb : omegaProj hQ) :
     Subgroup (OGroup Q) :=

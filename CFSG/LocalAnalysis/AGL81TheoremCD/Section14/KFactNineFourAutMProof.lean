@@ -91,7 +91,7 @@ private theorem dvd_card_and_autMFor_d2HeisLocalAt {i : TauCeti.CFSGIndex} {p : 
   exact ⟨hpS, KFAut.autMFor_of hpS (fun X _ _ hO N hN e' =>
     KFAut.autMAt_of_d2HeisLocalAt hp H hO hN (e'.trans e))⟩
 
-private theorem dvd_card_and_autMFor_d2TorusLocalAt [Fact (Nat.Prime 5)]
+private theorem dvd_card_and_autMFor_d2TorusLocalAt
     {i : TauCeti.CFSGIndex} (H : CFSG.AGLEmbeddingD2.D2TorusLocalAt i fun q => q = 5)
     {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     (hnc : ∃ a b : S, a * b ≠ b * a) (e : S ≃* i.Group) :

@@ -39,16 +39,16 @@ theorem exists_eigen_ne_one [IsAlgClosed K] [FiniteDimensional K W] {T : End K W
     ∃ c : K, c ≠ 1 ∧ eigenspace T c ≠ ⊥ := by
   obtain ⟨_, ⟨u, rfl⟩, hw0, c, hc⟩ := exists_eigen_of_mapsTo T
     (p := LinearMap.range (T - 1)) (by rwa [Ne, LinearMap.range_eq_bot, sub_eq_zero])
-    (by rintro _ ⟨u, rfl⟩; exact ⟨T u, by simp only [LinearMap.sub_apply, one_apply, map_sub]⟩)
+    (by rintro _ ⟨u, rfl⟩; exact ⟨T u, by simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]⟩)
   refine ⟨c, ?_, fun h => hw0 ((Submodule.eq_bot_iff _).1 h _ (mem_eigenspace_iff.2 hc))⟩
   rintro rfl
   rw [one_smul] at hc
   have hfix : ∀ i : ℕ, (T ^ i) ((T - 1) u) = (T - 1) u := fun i => by
     induction i with
-    | zero => rw [pow_zero, one_apply]
-    | succ i ih => rw [pow_succ, mul_apply, hc, ih]
+    | zero => rw [pow_zero, one_apply_eq_self]
+    | succ i ih => rw [pow_succ, mul_apply_eq_comp, hc, ih]
   have h := congrArg (· u) (geom_sum_mul T n)
-  simp only [hT, sub_self, LinearMap.zero_apply, mul_apply, LinearMap.sum_apply, hfix,
+  simp only [hT, sub_self, LinearMap.zero_apply, mul_apply_eq_comp, LinearMap.sum_apply, hfix,
     Finset.sum_const, Finset.card_range] at h
   exact hw0 ((smul_eq_zero.1 ((Nat.cast_smul_eq_nsmul K n _).trans h)).resolve_left hn)
 
@@ -56,7 +56,7 @@ theorem exists_eigen_of_commute [IsAlgClosed K] [FiniteDimensional K W] {T R : E
     (hTR : Commute T R) {c : K} (hc : eigenspace T c ≠ ⊥) :
     ∃ v : W, v ≠ 0 ∧ T v = c • v ∧ ∃ d : K, R v = d • v := by
   obtain ⟨v, hv, hv0, d, hd⟩ := exists_eigen_of_mapsTo R hc fun w hw => mem_eigenspace_iff.2 <| by
-    rw [← mul_apply, hTR.eq, mul_apply, mem_eigenspace_iff.1 hw, map_smul]
+    rw [← mul_apply_eq_comp, hTR.eq, mul_apply_eq_comp, mem_eigenspace_iff.1 hw, map_smul]
   exact ⟨v, hv0, mem_eigenspace_iff.1 hv, d, hd⟩
 
 theorem exists_jointEigen [IsAlgClosed K] [FiniteDimensional K W] {T : End K W} {n : ℕ}
@@ -80,17 +80,17 @@ theorem eq_zero_of_eigen_ne_one [FiniteDimensional K W] {κ : Type*} [Fintype κ
 
 theorem apply_comm {M : Type*} [Monoid M] (ρ : M →* End K W) {a b c d : M} (h : a * b = c * d)
     (w : W) : ρ a (ρ b w) = ρ c (ρ d w) := by
-  rw [← mul_apply, ← map_mul, h, map_mul, mul_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, h, map_mul, mul_apply_eq_comp]
 
 variable {J : Type*} [Group J] (τ : J →* End K W)
 
 theorem apply_of_conj {g x y : J} (h : g * x * g⁻¹ = y) (v : W) :
     τ y (τ g v) = τ g (τ x v) := by
-  rw [← h, ← mul_apply, ← map_mul, inv_mul_cancel_right, map_mul, mul_apply]
+  rw [← h, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel_right, map_mul, mul_apply_eq_comp]
 
 theorem apply_ne_zero (g : J) {v : W} (hv : v ≠ 0) : τ g v ≠ 0 := fun h => hv <| by
   have := congrArg (τ g⁻¹) h
-  rwa [← mul_apply, ← map_mul, inv_mul_cancel, map_one, one_apply, map_zero] at this
+  rwa [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self, map_zero] at this
 
 end Lin
 

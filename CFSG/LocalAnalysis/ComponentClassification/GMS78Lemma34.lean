@@ -67,13 +67,13 @@ theorem pCore_eq_bot_of_normal (hF : CFSG.fittingSubgroup G = ⊥) {M : Subgroup
 
 theorem eq_one_of_isSolvable_of_perfect {Y : Type*} [Group Y] [Group.IsSolvable Y]
     (hY : commutator Y = ⊤) (y : Y) : y = 1 := by
-  have hds : ∀ n, derivedSeries Y n = ⊤ := by
+  have hds : ∀ n, Subgroup.derivedSeries Y n = ⊤ := by
     intro n
     induction n with
     | zero => rfl
-    | succ n ih => rw [derivedSeries_succ, ih, ← commutator_def, hY]
+    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hY]
   obtain ⟨n, hn⟩ := (Group.isSolvable_def Y).mp inferInstance
-  have hy : y ∈ derivedSeries Y n := by rw [hds n]; exact mem_top y
+  have hy : y ∈ Subgroup.derivedSeries Y n := by rw [hds n]; exact mem_top y
   rw [hn, mem_bot] at hy
   exact hy
 

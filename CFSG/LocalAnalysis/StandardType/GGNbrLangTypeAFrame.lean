@@ -429,9 +429,9 @@ theorem ggTypeARegularCentralizerInput_holds : GGTypeARegularCentralizerInput :=
     apply Subtype.ext
     exact hQ₀ _ ha _ hb
   have : Group.IsSolvable ↥(commutator ↥H) := Group.isSolvable_of_comm hab
-  have : Group.IsSolvable (Abelianization ↥H) := Group.isSolvable_of_comm mul_comm
-  exact Group.isSolvable_of_ker_le_range (commutator ↥H).subtype Abelianization.of
-    (by rw [Abelianization.ker_of, Subgroup.range_subtype])
+  have : Group.IsSolvable (Group.Abelianization ↥H) := Group.isSolvable_of_comm mul_comm
+  exact Group.isSolvable_of_ker_le_range (commutator ↥H).subtype Group.Abelianization.of
+    (by rw [Group.Abelianization.ker_of, Subgroup.range_subtype])
 
 
 theorem ggTypeASplitFrameInput_holds : GGTypeASplitFrameInput := by

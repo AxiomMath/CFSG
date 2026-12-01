@@ -230,7 +230,8 @@ theorem bridgeFacts :
 noncomputable def φ :
     pres.Group →* NativeSporadic.B := presHom pres tB bridgeFacts.rels
 
-theorem generatorCount_eq : pres.generatorCount = 11 := rfl
+theorem generatorCount_eq : pres.generatorCount = 11 :=
+  TauCeti.Sporadic.BabyMonster.presentation_generatorCount
 
 theorem tB_mem_range
     (k : ℕ) (hk : k < 11) : tB k ∈ φ.range :=

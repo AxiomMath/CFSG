@@ -406,7 +406,7 @@ variable (E : QuadExt F K (unitaryInvolution K 2 f)) {m : ℕ}
   map_mul' g h := by
     apply LinearEquiv.ext
     intro p
-    simp [hypExt_apply, LinearEquiv.mul_apply]
+    simp [hypExt_apply]
 
 private theorem SUid_eq_one_of_lt_two (hm : m < 2) (g : SUid (unitaryInvolution K 2 f) m) :
     g = 1 := by

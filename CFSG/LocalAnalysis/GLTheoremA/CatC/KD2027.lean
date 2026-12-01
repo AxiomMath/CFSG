@@ -93,7 +93,7 @@ theorem derived_comm_of_gl2 {K : Type*} [Field K] {P : Type*} [Group P] [Finite 
         calc x * (g * h) * x⁻¹ * (g * h)⁻¹
             = (x * g * x⁻¹ * g⁻¹) * (g * (x * h * x⁻¹ * h⁻¹) * g⁻¹) := by group
           _ = (x * g * x⁻¹ * g⁻¹) * (x * h * x⁻¹ * h⁻¹) := by rw [h1])
-    have hcomm_le : commutator P ≤ c.ker := Abelianization.commutator_subset_ker c
+    have hcomm_le : commutator P ≤ c.ker := Group.Abelianization.commutator_le_ker c
     have hcx : ∀ u ∈ commutator P, u * x = x * u := by
       intro u hu
       have h1 : c u = 1 := hcomm_le hu

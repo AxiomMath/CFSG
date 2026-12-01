@@ -92,7 +92,7 @@ theorem sq_ne_x (a : G) : a * a ≠ 𝔵 := by
   intro ha
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have haC : a ∈ centralizer ({𝔵} : Set G) := by
-    rw [mem_centralizer_singleton_iff, ← ha]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← ha]
     group
   have h8 : a ^ 2 ^ 3 = 1 := by
     rw [show (2 : ℕ) ^ 3 = 2 * 4 by norm_num, pow_mul, pow_two a, ha, D.x_pow_four]
@@ -174,7 +174,7 @@ theorem exists_conj_y0_of_sq (hone : OneClass G) {w : G} (hsq : w * w = 𝔷)
     (hnc : ∀ g : G, g * 𝔵 * g⁻¹ ≠ w) : ∃ g : G, g * w * g⁻¹ = v1 * v3 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hwz : w ∈ centralizer ({𝔷} : Set G) := by
-    rw [mem_centralizer_singleton_iff, ← hsq]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hsq]
     group
   have hw4 : w ^ 2 ^ 2 = 1 := by
     rw [show (2 : ℕ) ^ 2 = 2 * 2 by norm_num, pow_mul, pow_two w, hsq, pow_two, D.rep_sq 0]

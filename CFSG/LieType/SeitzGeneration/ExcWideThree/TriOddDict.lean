@@ -210,7 +210,7 @@ theorem triOdd_map_sigma_map_subtype (M : Matrix.SpecialLinearGroup (Fin 2) (fix
       Matrix.SpecialLinearGroup.map (fixedField σ.toRingHom).subtype M := by
   refine Subtype.ext ?_
   ext i j
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   exact (M.1 i j).2
 
 include hσ3 in

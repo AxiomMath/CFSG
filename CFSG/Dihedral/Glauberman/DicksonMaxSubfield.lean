@@ -46,10 +46,10 @@ theorem card_fixField [CharP F p] (hF : Nat.card F = p ^ f) {k : ℕ} (hk : k �
   let : Fintype F := Fintype.ofFinite F
   apply le_antisymm
   ·
-    have hne : (X ^ p ^ k - X : F[X]) ≠ 0 :=
-      FiniteField.X_pow_card_pow_sub_X_ne_zero F hk0 hp.out.one_lt
+    have hpk : 1 < p ^ k := one_lt_pow' hp.out.one_lt hk0
+    have hne : (X ^ p ^ k - X : F[X]) ≠ 0 := Polynomial.X_pow_sub_X_ne_zero hpk
     have hdeg : (X ^ p ^ k - X : F[X]).natDegree = p ^ k :=
-      FiniteField.X_pow_card_pow_sub_X_natDegree_eq F hk0 hp.out.one_lt
+      Polynomial.natDegree_X_pow_sub_X hpk
     let Z : Finset F := Finset.univ.filter (· ∈ fixField F p k)
     have hZ : Z.val ⊆ (X ^ p ^ k - X : F[X]).roots := by
       intro x hx

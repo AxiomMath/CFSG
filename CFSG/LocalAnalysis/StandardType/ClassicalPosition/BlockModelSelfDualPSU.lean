@@ -2226,7 +2226,7 @@ private lemma bmSDU_root_datum_long
     CFSG.LieType.Universal.card_galoisField_two_mul 2 (g + 1) (by omega)
   obtain ⟨γ, hγ, hmax⟩ :=
     exists_maxHeight (D := Unitary.rootDatum hc r) (show 0 < r / 2 by omega)
-  exact ⟨γ, hγ, ⟨1, γ, hγ, hmax, by rfl⟩, hmax⟩
+  exact ⟨γ, hγ, ⟨1, γ, hγ, hmax, by rw [map_one]; rfl⟩, hmax⟩
 
 private lemma bmSDU_map_subtype_le_iff {F : Type} [Field F] {r : ℕ} (σ : F ≃+* F)
     (H : Subgroup ↥(Unitary.SU σ r)) (T : Subgroup (GL (Fin r) F)) :

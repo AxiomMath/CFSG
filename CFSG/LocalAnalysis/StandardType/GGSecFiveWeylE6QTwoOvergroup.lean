@@ -152,7 +152,7 @@ private theorem overgroup_case_x2
       rw [MulAction.subgroup_smul_def]
       change ((reflection (hα i) : V ≃ₗ[ZMod 3] V) * (g : V ≃ₗ[ZMod 3] V)) x2 =
         (reflection (hα i) : V ≃ₗ[ZMod 3] V) v
-      rw [LinearEquiv.mul_apply, hgv']
+      rw [mul_apply_eq_comp, hgv']
     · rw [← hvy]
       exact coord_reflection hP hV hα i v
   have hcomb := ovg_eq_allPoints_or_subset hAsub he2A hclA (by rwa [hAcard])

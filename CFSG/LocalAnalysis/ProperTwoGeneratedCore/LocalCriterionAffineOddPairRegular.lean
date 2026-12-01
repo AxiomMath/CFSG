@@ -68,7 +68,7 @@ theorem pair_fixed_regular_transporter_commutes
     (hα : (f : Equiv.Perm Ω) α = α) (hβ : (f : Equiv.Perm Ω) β = β) :
     Commute f (q : F) := by
   let q' : Q := ⟨f * (q : F) * f⁻¹,
-    Subgroup.Normal.conj_mem inferInstance (q : F) q.property f⟩
+    (inferInstance : Q.Normal).conj_mem (q : F) q.property f⟩
   have hinv : (f : Equiv.Perm Ω)⁻¹ α = α := by
     exact (f : Equiv.Perm Ω).symm_apply_eq.mpr hα.symm
   have hq' : ((q' : F) : Equiv.Perm Ω) α = β := by

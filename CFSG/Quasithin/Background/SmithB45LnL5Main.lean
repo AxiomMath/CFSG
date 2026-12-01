@@ -43,7 +43,7 @@ theorem card_fixV_le_of_le {B : Subgroup (MulAut V)} {K : Submodule (ZMod 2) (Ad
 omit [Finite V] in
 theorem mem_ker_of_mem {B : Subgroup (MulAut V)} {x : G5} (hx : fL e x ∈ B) {v : V}
     (hv : v ∈ fixV B) : Additive.ofMul v ∈ LinearMap.ker (repOf (phiOf e) x - 1) := by
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, repOf_apply,
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, repOf_apply,
     ← fL_apply, hv _ hx]
 
 theorem pow_le_index_of_le {B : Subgroup (MulAut V)} {K : Submodule (ZMod 2) (Additive V)}

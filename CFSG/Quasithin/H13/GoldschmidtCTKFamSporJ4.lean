@@ -57,7 +57,7 @@ theorem card_centralizer_le_j4
   rw [← h]
   refine Nat.card_le_card_of_injective (fun c => ⟨e' c.1, ?_⟩) ?_
   · have := Subgroup.mem_centralizer_singleton_iff.1 c.2
-    exact Subgroup.mem_centralizer_singleton_iff.2 (by rw [← map_mul, ← map_mul, this])
+    exact Subgroup.mem_centralizer_singleton_iff.2 (Commute.map this e')
   · intro a b hab
     have h3 := congrArg Subtype.val hab
     exact Subtype.ext (e'.injective h3)

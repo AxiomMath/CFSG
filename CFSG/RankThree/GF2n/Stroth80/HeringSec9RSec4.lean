@@ -119,7 +119,7 @@ theorem fix_of_two_power
         (A : Matrix (Fin 2) (Fin 2) K) *
           (X * ((B⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K)) := by
       intro X
-      rw [LinearEquiv.mul_apply, rho'_inr_apply, rho'_inl_apply]
+      rw [mul_apply_eq_comp, rho'_inr_apply, rho'_inl_apply]
     rw [e] at hfix
     obtain ⟨h1, h2⟩ := fix_mat_of_pow ha hb hA hfix
     rw [rho'_inl_apply, rho'_inr_apply]
@@ -134,7 +134,7 @@ theorem fix_of_two_power
         (A : Matrix (Fin 2) (Fin 2) K) * X *
           ((B⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) := by
       intro X
-      rw [LinearEquiv.mul_apply, rho'_inl_apply, rho'_inr_apply]
+      rw [mul_apply_eq_comp, rho'_inl_apply, rho'_inr_apply]
     rw [e, Matrix.mul_assoc] at hfix
     obtain ⟨h1, h2⟩ := fix_mat_of_pow ha hb hA hfix
     rw [rho'_inr_apply, rho'_inl_apply]
@@ -342,7 +342,7 @@ theorem ActsNat.exists_hom
     rw [← hε (a * b) w]
     show (((a : Matrix (Fin 2) (Fin 2) K ≃ₗ[K] Matrix (Fin 2) (Fin 2) K) *
       (b : Matrix (Fin 2) (Fin 2) K ≃ₗ[K] Matrix (Fin 2) (Fin 2) K)) : _) (Φ w) = _
-    rw [LinearEquiv.mul_apply, hε b w, hε a, Matrix.SpecialLinearGroup.coe_mul,
+    rw [mul_apply_eq_comp, hε b w, hε a, Matrix.SpecialLinearGroup.coe_mul,
       Matrix.mulVec_mulVec]
   · intro g
     obtain ⟨h, hH, hh⟩ := hA.lift g

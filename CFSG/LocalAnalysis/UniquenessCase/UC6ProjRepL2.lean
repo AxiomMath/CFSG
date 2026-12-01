@@ -35,7 +35,7 @@ theorem sl2_finrank_of_unipotent_ne_one {F L V : Type*} [Field F] [Finite F] [Fi
     intro x y hxy
     have h1 : R (torus ζ) * R (torus ζ)⁻¹ = 1 := by rw [← map_mul, mul_inv_cancel, map_one]
     have := congrArg (R (torus ζ)) hxy
-    simpa [← Module.End.mul_apply, h1] using this
+    simpa [← mul_apply_eq_comp, h1] using this
   have hc : (ζ : F) ^ 2 ≠ 0 := pow_ne_zero 2 ζ.ne_zero
   have hh : ∀ t : F, R (unipotent t) * R (torus ζ)⁻¹ =
       R (torus ζ)⁻¹ * R (unipotent ((ζ : F) ^ 2 * t)) := by

@@ -65,10 +65,10 @@ theorem comm_t_of_permutes {g : V ≃ₗ[ZMod 3] V} (hperm : D.PermutesAF g) {n 
     ext v
     obtain ⟨a, ha, f, hf, rfl⟩ := D.exists_decomp v
     have e1 : (g * D.t) (a + f) = g a - g f := by
-      simp only [LinearEquiv.mul_apply]
+      simp only [mul_apply_eq_comp]
       rw [D.t_apply ha hf, map_sub]
     have e2 : (D.t * g) (a + f) = g a - g f := by
-      simp only [LinearEquiv.mul_apply]
+      simp only [mul_apply_eq_comp]
       rw [map_add, D.t_apply (hgA a ha) (hgF f hf)]
     rw [e1, e2]
   · exfalso
@@ -163,14 +163,14 @@ theorem card_fixSub_conj {P : Subgroup (V ≃ₗ[ZMod 3] V)} (w : V ≃ₗ[ZMod 
   · intro hy x hx
     have hp := (mem_conjSub_iff w x).1 hx
     have := hy _ hp
-    simp only [LinearEquiv.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     have h2 := congrArg (fun v => w⁻¹ v) this
     simpa using h2
   · intro hy p hp
     have hx : w⁻¹ * p * w ∈ conjSub w P := by
       rw [mem_conjSub_iff]; convert hp using 1; group
     have := hy _ hx
-    simp only [LinearEquiv.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     have h2 := congrArg (fun v => w v) this
     simpa using h2
 
@@ -220,7 +220,7 @@ theorem lemma66_abs (h65 : D.Lemma65Concl) (P : Subgroup (V ≃ₗ[ZMod 3] V)) (
     have hx : w⁻¹ * p * w ∈ conjSub w P := (mem_conjSub_iff w _).2 (by simpa [mul_assoc] using hp)
     have := hcomm _ hy' _ hx
     have h2 := congrArg (fun v => w v) this
-    simpa [LinearEquiv.mul_apply] using h2
+    simpa [mul_apply_eq_comp] using h2
   · have hmul := AddSubgroup.index_mul_card (fixSub P)
     rw [D.card_V] at hmul
     have hpos : 0 < Nat.card (fixSub P) := Nat.card_pos

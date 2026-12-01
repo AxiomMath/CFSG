@@ -266,8 +266,8 @@ theorem act_inner [Finite G] [Finite K] [CharP K 2]
   set ψ := ((MulAut.conj g).toMonoidHom.comp (L.subtype.comp
     (φ.symm.toMonoidHom.comp (fixedSubgroup θ).subtype))).codRestrict C hψmem
   obtain ⟨y₀, hy₀, hy₀w⟩ := hres
-  have hψy : ψ y₀ ∈ derivedSeries C 2 :=
-    map_derivedSeries_le_derivedSeries ψ 2 ⟨y₀, (mem_iInf.mp hy₀) 2, rfl⟩
+  have hψy : ψ y₀ ∈ Subgroup.derivedSeries C 2 :=
+    Subgroup.map_derivedSeries_le_derivedSeries ψ 2 ⟨y₀, (mem_iInf.mp hy₀) 2, rfl⟩
   have hgz : g * wL ^ 2 * g⁻¹ ∈ L := by
     have h := hS.derivedSeries_two_le hψy
     change g * ((φ.symm (y₀ : antiSp K) : L) : G) * g⁻¹ ∈ L at h

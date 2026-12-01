@@ -314,7 +314,7 @@ private theorem exists_small_candidate
           fin_cases i <;> simp_all [triple]) (by
           intro i hi
           fin_cases i <;> simp_all [triple]
-          all_goals omega))
+          omega))
         smallCandidate_5_6_7
     · by_cases hz6 : z = 6
       · subst z
@@ -324,7 +324,7 @@ private theorem exists_small_candidate
             fin_cases i <;> simp_all [triple]) (by
             intro i hi
             fin_cases i <;> simp_all [triple]
-            all_goals omega))
+            omega))
           smallCandidate_5_7_6
       · apply smallCandidate_of_relabel 5 y z 5 7 8
           (exists_relabel 5 y z 5 7 8 hsource (by decide) (by
@@ -344,7 +344,7 @@ private theorem exists_small_candidate
             fin_cases i <;> simp_all [triple]) (by
             intro i hi
             fin_cases i <;> simp_all [triple]
-            all_goals omega))
+            omega))
           smallCandidate_6_5_7
       · by_cases hz5 : z = 5
         · subst z
@@ -354,7 +354,7 @@ private theorem exists_small_candidate
               fin_cases i <;> simp_all [triple]) (by
               intro i hi
               fin_cases i <;> simp_all [triple]
-              all_goals omega))
+              omega))
             smallCandidate_6_7_5
         · apply smallCandidate_of_relabel 6 y z 6 7 8
             (exists_relabel 6 y z 6 7 8 hsource (by decide) (by
@@ -374,7 +374,7 @@ private theorem exists_small_candidate
               fin_cases i <;> simp_all [triple]) (by
               intro i hi
               fin_cases i <;> simp_all [triple]
-              all_goals omega))
+              omega))
             smallCandidate_7_5_6
         · apply smallCandidate_of_relabel x 5 z 7 5 8
             (exists_relabel x 5 z 7 5 8 hsource (by decide) (by
@@ -394,7 +394,7 @@ private theorem exists_small_candidate
                 fin_cases i <;> simp_all [triple]) (by
                 intro i hi
                 fin_cases i <;> simp_all [triple]
-                all_goals omega))
+                omega))
               smallCandidate_7_6_5
           · apply smallCandidate_of_relabel x 6 z 7 6 8
               (exists_relabel x 6 z 7 6 8 hsource (by decide) (by

@@ -158,9 +158,9 @@ private theorem map_centralizer_eq (κ : A ≃* B) (a : A) :
     Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro h
-    simpa using congrArg κ h
+    simpa using h.map κ
   · intro h
-    simpa using congrArg κ.symm h
+    simpa using h.map κ.symm
 
 private theorem fixedPoints_zpowers_conj (a : A) :
     CFSG.LieType.Seitz.fixedPoints (Subgroup.zpowers (MulAut.conj a)) =

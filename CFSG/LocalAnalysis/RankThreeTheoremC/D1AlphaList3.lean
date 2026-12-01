@@ -115,7 +115,7 @@ theorem D1ComponentAlphaData3.list {p : ℕ} [Fact p.Prime] {P : Sylow p G} {M H
     hd.center_cyclic h3
 
 theorem D1ComponentAlphaData3.exp_of_sylow {P : Sylow 3 G} {M H R : Subgroup G} {z : G}
-    [Fact (Nat.Prime 3)] {Pbar : Sylow 3 (ReducedCentralizer 3 z)} {zbar : ReducedCentralizer 3 z}
+    {Pbar : Sylow 3 (ReducedCentralizer 3 z)} {zbar : ReducedCentralizer 3 z}
     {K : Subgroup (ReducedCentralizer 3 z)}
     (hd : D1ComponentAlphaData3 3 P M H R z Pbar zbar K)
     (hT : ∀ T : Sylow 3 K, ∀ t ∈ (T : Subgroup K), t ^ 3 = 1) :

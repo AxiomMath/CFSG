@@ -156,7 +156,8 @@ theorem K_simple60 (hA : A8Model L) (h : FF84Sec4 b L B K b₁ b₂)
     MulEquiv.ofBijective (QuotientGroup.mk' (Subgroup.center ↥K))
       ⟨hinjq, QuotientGroup.mk'_surjective _⟩
   let eK : ↥K ≃* alternatingGroup (Fin 5) := eq0.trans e5
-  refine ⟨by rw [Nat.card_congr eK.toEquiv, card_alt5], eK.isSimpleGroup⟩
+  refine ⟨by rw [Nat.card_congr eK.toEquiv, card_alt5], ?_⟩
+  exact (MulEquiv.isSimpleGroup_congr eK).2 (alternatingGroup.isSimpleGroup (by simp))
 
 theorem CY_b₂_trivial (hA : A8Model L) (h : FF84Sec4 b L B K b₁ b₂)
     (hX : Opp 3 (Cen b) = ⊥) (hodd : Odd (Nat.card (Opp 3 (Cen (b * b₁))))) :

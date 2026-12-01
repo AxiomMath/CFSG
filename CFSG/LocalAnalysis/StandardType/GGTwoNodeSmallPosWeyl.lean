@@ -84,7 +84,7 @@ theorem verifyWPos_sound {P : Pt}
       apply pww2_le_eq_one_of_unit P
       intro j
       show (γ * δ) (P.vec (P.unit j)) = P.vec (P.unit j)
-      rw [LinearEquiv.mul_apply, hδapp, hγapp,
+      rw [mul_apply_eq_comp, hδapp, hγapp,
         pww2_applyWord_reverse_inv P hwf _ hwOK (P.unit j)]
     have hform : pww2_dotLM P (P.vec (pww2_cb P c i).2)
         = (pww2_dotLM P (P.vec (P.gens[(c.sigma.getD i.val ([], 0)).2]'hk).f)).comp
@@ -108,8 +108,8 @@ theorem verifyWPos_sound {P : Pt}
           = P.dot (P.vec (P.gens[(c.sigma.getD i.val ([], 0)).2]'hk).f) (δ z) :=
         congrFun (congrArg (fun m : P.V →ₗ[ZMod P.p] ZMod P.p => (m : P.V → ZMod P.p)) hform) z
       have hγδz : γ (δ z) = z := by
-        rw [← LinearEquiv.mul_apply, hγδ]; rfl
-      rw [hσi i, Module.reflection_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+        rw [← mul_apply_eq_comp, hγδ]; rfl
+      rw [hσi i, Module.reflection_apply, mul_apply_eq_comp, mul_apply_eq_comp,
         pww2_reflLE_apply, map_sub, map_smul, hγδz, hγapp, hccdef, ← hcb1]
       rw [hβdef, hformz]
     rw [heq]

@@ -55,7 +55,7 @@ theorem s12_apply_eq_or {W : Submodule (ZMod 2) V} (hW : finrank (ZMod 2) W = 2)
     σ w = w ∨ σ w = w + p := by
   set c := σ w - w with hc
   have hcW : c ∈ W := W.sub_mem (hσW w hw) hw
-  have hσσw : σ (σ w) = w := by rw [← LinearEquiv.mul_apply, hσσ]; rfl
+  have hσσw : σ (σ w) = w := by rw [← mul_apply_eq_comp, hσσ]; rfl
   have hσc : σ c = c := by
     rw [hc, map_sub, hσσw, OrthoF2.vec_sub, OrthoF2.vec_sub, add_comm]
   by_cases hc0 : c = 0
@@ -107,12 +107,12 @@ variable {G : Type u} [Group G] [Finite G] (S : Setting G)
 @[expose] noncomputable def fixSub12 (W : Submodule (ZMod 2) S.Qt) : Subgroup S.O where
   carrier := {y | ∀ w ∈ W, (y : S.Qt ≃ₗ[ZMod 2] S.Qt) w = w}
   mul_mem' {x y} hx hy w hw := by
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hy w hw, hx w hw]
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, hy w hw, hx w hw]
   one_mem' w _ := rfl
   inv_mem' {x} hx w hw := by
     have e := hx w hw
     conv_lhs => rw [← e]
-    rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, inv_mul_cancel]
+    rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, inv_mul_cancel]
     rfl
 
 variable {S}
@@ -125,7 +125,7 @@ theorem apply_mem_commSpace_of_commute {y τ : S.O} (h : y * τ = τ * y) {w : S
     (y : S.Qt ≃ₗ[ZMod 2] S.Qt) w ∈ commSpace (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) := by
   obtain ⟨v, rfl⟩ := mem_commSpace.mp hw
   refine mem_commSpace.mpr ⟨(y : S.Qt ≃ₗ[ZMod 2] S.Qt) v, ?_⟩
-  rw [map_sub, ← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← Subgroup.coe_mul,
+  rw [map_sub, ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← Subgroup.coe_mul,
     ← Subgroup.coe_mul, h]
 
 theorem mem_normalizer_of_commute {X : Subgroup S.O} {e : S.O} (h : ∀ y ∈ X, e * y = y * e) :
@@ -207,10 +207,10 @@ theorem conj_mem_fixSub12 {τ y k : S.O} (hy : y * τ = τ * y)
       _ = y⁻¹ * (y * τ) * y⁻¹ := by rw [hy]
       _ = τ * y⁻¹ := by group
   have h1 := hk _ (apply_mem_commSpace_of_commute hy' hw)
-  simp only [Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply]
+  simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp]
   rw [show ((y : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)⁻¹ w = ((y⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w
     from rfl, h1]
-  rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, mul_inv_cancel]
+  rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, mul_inv_cancel]
   rfl
 
 theorem kernel_closure_compl12_eq_bot {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
@@ -281,7 +281,7 @@ theorem s12_lemma_S5 {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * 
     intro y hy y' hy' h
     have hmem : y⁻¹ * y' ∈ Y ⊓ S.fixSub12 W := by
       refine ⟨Y.mul_mem (Y.inv_mem hy) hy', fun w hw => ?_⟩
-      rw [Subgroup.coe_mul, LinearEquiv.mul_apply, ← h w hw, ← LinearEquiv.mul_apply,
+      rw [Subgroup.coe_mul, mul_apply_eq_comp, ← h w hw, ← mul_apply_eq_comp,
         ← Subgroup.coe_mul, inv_mul_cancel]
       rfl
     rw [hK, mem_bot] at hmem
@@ -302,7 +302,7 @@ theorem s12_lemma_S5 {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * 
     refine ⟨(f : S.Qt ≃ₗ[ZMod 2] S.Qt) w - w, W.sub_mem (hYW f (subset_closure hf) w hw) hw,
       sub_ne_zero.mpr hw1, ?_⟩
     have hff : (f : S.Qt ≃ₗ[ZMod 2] S.Qt) ((f : S.Qt ≃ₗ[ZMod 2] S.Qt) w) = w := by
-      rw [← LinearEquiv.mul_apply, (hA f hf).2.2.1]
+      rw [← mul_apply_eq_comp, (hA f hf).2.2.1]
       rfl
     rw [map_sub, hff, OrthoF2.vec_sub, OrthoF2.vec_sub, add_comm]
   have huniq : ∀ y ∈ Y, ∀ y' ∈ Y, (y : S.Qt ≃ₗ[ZMod 2] S.Qt) * y = 1 →
@@ -382,8 +382,8 @@ theorem s12_lemma_S5 {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * 
         have hσp : (σ : S.Qt ≃ₗ[ZMod 2] S.Qt) p = p := by
           have e : p₁ + (p₂ + p₁) = p₂ := by
             rw [add_comm p₂, ← add_assoc, OrthoF2.vec_add_self, zero_add]
-          rw [h, hσ, Subgroup.coe_mul, Subgroup.coe_mul, LinearEquiv.mul_apply,
-            LinearEquiv.mul_apply, map_add, hp₁, hf₁p₂, e, hp₂, hf₁p₂, add_comm]
+          rw [h, hσ, Subgroup.coe_mul, Subgroup.coe_mul, mul_apply_eq_comp,
+            mul_apply_eq_comp, map_add, hp₁, hf₁p₂, e, hp₂, hf₁p₂, add_comm]
         have hσmoved : ∃ w ∈ W, (σ : S.Qt ≃ₗ[ZMod 2] S.Qt) w ≠ w := by
           by_contra hc
           push Not at hc
@@ -391,11 +391,11 @@ theorem s12_lemma_S5 {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * 
           apply hw1
           have hw' := hYW f₁ hY₁ w hw
           have e1 := hc _ hw'
-          rw [hσ, Subgroup.coe_mul, Subgroup.coe_mul, LinearEquiv.mul_apply,
-            LinearEquiv.mul_apply] at e1
+          rw [hσ, Subgroup.coe_mul, Subgroup.coe_mul, mul_apply_eq_comp,
+            mul_apply_eq_comp] at e1
           have hff : ∀ v, (f₁ : S.Qt ≃ₗ[ZMod 2] S.Qt) ((f₁ : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = v := by
             intro v
-            rw [← LinearEquiv.mul_apply, (hA f₁ hf₁).2.2.1]
+            rw [← mul_apply_eq_comp, (hA f₁ hf₁).2.2.1]
             rfl
           rw [hff] at e1
           have := congrArg (f₁ : S.Qt ≃ₗ[ZMod 2] S.Qt) e1

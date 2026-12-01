@@ -171,7 +171,7 @@ theorem commute_of_isRefl_of_apply_eq (hp : p ≠ 2) [Module.Finite (ZMod p) U]
     exact huVH
   have hxH : t * r * t⁻¹ ∈ H := hD.mem_of_le (t * r * t⁻¹) hxG hxrefl hxVle
   have hx_u : (t * r * t⁻¹) u = -u := by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, htu_inv, hru, map_neg, htu]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, htu_inv, hru, map_neg, htu]
   have hxr : t * r * t⁻¹ = r :=
     DimThree.eq_of_isRefl_isIsom_of_apply_eq_neg hp hQ hxrefl (hoH.isIsom hxH) hrr
       (hoH.isIsom hr) hu hx_u hru
@@ -266,7 +266,7 @@ private theorem polar_eq_zero_aux_root (hp : p ≠ 2) [Module.Finite (ZMod p) U]
     have hwker : w ∈ LinearMap.ker ((h : U →ₗ[ZMod p] U) - 1) := by
       rw [← hVB]
       exact hwVB
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hwker
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hwker
     exact hwker
   have hβaw : QuadraticMap.polar Q a w = 0 :=
     IsIsom.polar_eq_zero_of_apply_eq_neg_of_apply_eq hp (hoH.isIsom hD.mem) hha hhw
@@ -333,7 +333,7 @@ private theorem polar_eq_zero_aux_final (hp : p ≠ 2) {Q : QuadraticForm (ZMod 
   have hκu : κ • u = -(κ • u) := by
     have hw_eq : CFSG.ClassicalGroups.Orthogonal.reflect Q u (t w) =
         t (CFSG.ClassicalGroups.Orthogonal.reflect Q u w) := by
-      rw [← LinearEquiv.mul_apply, hcomm, LinearEquiv.mul_apply]
+      rw [← mul_apply_eq_comp, hcomm, mul_apply_eq_comp]
     rw [htw, map_neg, CFSG.ClassicalGroups.Orthogonal.reflect_apply hQune] at hw_eq
     rw [map_sub, map_smul, htw, htu] at hw_eq
     have h : κ • u - w = -w - κ • u := by

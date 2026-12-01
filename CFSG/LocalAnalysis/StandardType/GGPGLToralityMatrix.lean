@@ -100,7 +100,7 @@ omit [Fintype ι] [DecidableEq β] in
 theorem toSquareBlock_one (w : ι → β) (b : β) :
     (1 : Matrix ι ι K).toSquareBlock w b = 1 := by
   ext ⟨i, hi⟩ ⟨j, hj⟩
-  simp only [toSquareBlock_def, of_apply, one_apply, Subtype.mk.injEq]
+  simp only [toSquareBlock_def, of_apply, Matrix.one_apply, Subtype.ext_iff]
 
 theorem toSquareBlock_scalar (w : ι → β) (b : β) (c : K) :
     (scalar ι c).toSquareBlock w b = scalar {i // w i = b} c := by
@@ -180,7 +180,7 @@ theorem card_le_of_diag [Finite K] [NeZero p] {G : Subgroup (GL ι K)} (A : GL �
       have := congrArg (fun z => (((z.2 b : rootsOfUnity p K) : Kˣ) : K)) hxy
       simp only [F, Units.val_mk0] at this
       rw [h0] at this
-      exact (div_left_inj' (hδ0 y i₀)).mp this
+      exact (div_left_inj₀ (hδ0 y i₀)).mp this
     have hall : δ x = δ y := funext fun i => by
       by_cases hi : w i = w i₀
       · rw [hconst x i i₀ hi, hconst y i i₀ hi, h0]

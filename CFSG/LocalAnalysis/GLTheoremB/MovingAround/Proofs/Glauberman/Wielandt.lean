@@ -87,14 +87,14 @@ theorem wielandt (S : Sylow p Γ) {Y : Subgroup Γ} (hYn : Y.Normal) (hYS : Y �
       simpa [MulAut.conj_apply, mul_assoc] using this
     simpa using L.mul_mem hxl (L.inv_mem hl)
   have : Fintype (Γ ⧸ L) := Fintype.ofFinite _
-  let ϕ : ↥L →* Abelianization ↥L := Abelianization.of
+  let ϕ : ↥L →* Group.Abelianization ↥L := Group.Abelianization.of
   refine ⟨hSL, ?_⟩
   rintro g ⟨hgY, hgc⟩
   have hgconj : ∀ x : Γ, x⁻¹ * g * x ∈ L := fun x => hYL (by
     have := hYn.conj_mem g hgY x⁻¹
     simpa using this)
-  have hV1 : ϕ.transfer g = 1 := Abelianization.commutator_subset_ker _ hgc
-  let F : Γ ⧸ L → Abelianization ↥L := fun q =>
+  have hV1 : ϕ.transfer g = 1 := Group.Abelianization.commutator_le_ker _ hgc
+  let F : Γ ⧸ L → Group.Abelianization ↥L := fun q =>
     ϕ ⟨(Quotient.out q)⁻¹ * g * Quotient.out q, hgconj _⟩
   have hFrep : ∀ y : Γ, F (y : Γ ⧸ L) = ϕ ⟨y⁻¹ * g * y, hgconj y⟩ := by
     intro y
@@ -169,7 +169,7 @@ theorem wielandt (S : Sylow p Γ) {Y : Subgroup Γ} (hYn : Y.Normal) (hYS : Y �
     obtain ⟨a, haE₀, ha⟩ := hmove
     have haE : a ∈ E := subset_closure haE₀
     obtain ⟨ι, _, u, hT⟩ := tiles_of_isPGroup hEp (x : Γ ⧸ L) (zpowers a) (zpowers_le.mpr haE)
-    rw [hT (Abelianization ↥L) F]
+    rw [hT (Group.Abelianization ↥L) F]
     refine Finset.prod_eq_one fun i _ => ?_
     set m := Function.minimalPeriod (a • ·) (x : Γ ⧸ L) with hm
     have haS : a ∈ (S : Subgroup Γ) := hE₀S haE₀
@@ -219,7 +219,7 @@ theorem wielandt (S : Sylow p Γ) {Y : Subgroup Γ} (hYn : Y.Normal) (hYS : Y �
     have hconjY : ∀ (c : Γ), ∀ y ∈ Y, c⁻¹ * y * c ∈ Y := fun c y hy => by
       have := hYn.conj_mem y hy c⁻¹
       simpa using this
-    let ψ : ↥Y →* Abelianization ↥L :=
+    let ψ : ↥Y →* Group.Abelianization ↥L :=
       { toFun := fun y => ϕ ⟨x⁻¹ * y * x, hYL (hconjY x y y.2)⟩
         map_one' := by
           have : (⟨x⁻¹ * ((1 : ↥Y) : Γ) * x, hYL (hconjY x _ (1 : ↥Y).2)⟩ : ↥L) = 1 :=
@@ -291,7 +291,7 @@ theorem wielandt (S : Sylow p Γ) {Y : Subgroup Γ} (hYn : Y.Normal) (hYS : Y �
       exact absurd (Finset.mem_univ _) h
   rw [hV1] at hmain
   have hker : (⟨g, hYL hgY⟩ : ↥L) ∈ commutator ↥L := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     exact hmain.symm
   rw [← map_subtype_commutator]
   exact ⟨_, hker, rfl⟩

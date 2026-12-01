@@ -392,7 +392,7 @@ theorem bal207Rank_of_aut (h : Bal207RankAut) : Bal207Rank := by
   have hBel : IsElemAbelian p B := hSC.2.1
   obtain ⟨A, hAB, hAC, hAsup⟩ := rankAux_exists_complement (K := K) hp hBel
   have := hcyc A hAB hAC hAsup
-  obtain ⟨x, hxA⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top A).mp inferInstance
+  obtain ⟨x, hxA⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq A).mp inferInstance
   have hxB : x ∈ B := hAB (hxA ▸ Subgroup.mem_zpowers x)
   have hxN : x ∈ Subgroup.normalizer (K : Set X) := hBN hxB
   have hxp : x ^ p = 1 := hBel.2 x hxB

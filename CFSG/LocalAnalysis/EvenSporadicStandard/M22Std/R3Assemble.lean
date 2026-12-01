@@ -161,7 +161,7 @@ theorem OuterSituation.false_of_outerWr [IsSimpleGroup G]
   have hyb02 : yb0 * yb0 = 1 := hmk_sq y0 hy0X hy02
   have hyb0P : yb0 ∈ (Pb : Subgroup (Xbar L1)) := hmemPb' y0 hy0X hy0P
   have hyb0C : yb0 ∈ centralizer ({zb} : Set (Xbar L1)) := by
-    rw [mem_centralizer_singleton_iff, ← hmk_mul y0 z hy0X hz, ← hmk_mul z y0 hz hy0X]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hmk_mul y0 z hy0X hz, ← hmk_mul z y0 hz hy0X]
     exact congrArg QuotientGroup.mk (Subtype.ext hy0z)
   have hyb0S : yb0 ∉ zpowers zb ⊔ (commutator ↥(centralizer ({zb} : Set (Xbar L1)))).map
       (centralizer ({zb} : Set (Xbar L1))).subtype := by

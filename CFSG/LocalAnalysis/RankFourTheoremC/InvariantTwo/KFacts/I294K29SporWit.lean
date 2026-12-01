@@ -18,9 +18,7 @@ theorem RankThreeWitness.map_mulEquiv {S T : Type*} [Group S] [Group T] [Finite 
     rw [Sylow.coe_mapSurjective]
     rintro _ ⟨y, hy, rfl⟩
     have h1 := Subgroup.mem_centralizer_singleton_iff.1 (hP hy)
-    exact Subgroup.mem_centralizer_singleton_iff.2 (by
-      simp only [MulEquiv.coe_toMonoidHom]
-      rw [← map_mul, ← map_mul, h1])
+    exact Subgroup.mem_centralizer_singleton_iff.2 (h1.map f.toMonoidHom)
   · refine Or.inr (Or.inl ⟨Q.map f.toMonoidHom, Z.map f.toMonoidHom, ?_, Subgroup.map_mono hZQ,
       ?_, ?_, ?_, ?_, ⟨x, hxQ, rfl⟩, ?_⟩)
     · rintro _ ⟨y, hy, rfl⟩

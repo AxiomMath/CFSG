@@ -831,20 +831,20 @@ private theorem frameW1_reflect_mem_sup (F : FrameData Q) (v : ↥(frameW1 F)) :
       rw [hQu]
     have hclass := CFSG.LocalAnalysis.ComponentInitial.reflectClass_eq_of_isSquare
       (Q := Q.comp (frameW1 F).subtype) F.two_ne_zero hQv hQu' hsq
-    have hclass' : Abelianization.of svO = Abelianization.of suO := by
+    have hclass' : Group.Abelianization.of svO = Group.Abelianization.of suO := by
       simpa [CFSG.LocalAnalysis.ComponentInitial.reflectClass, svO, suO] using hclass
     have hsu_sq : suO * suO = 1 := by
       apply Subtype.ext
       exact CFSG.ClassicalGroups.Orthogonal.reflect_mul_self (Q.comp (frameW1 F).subtype) _
     have hcommem : svO * suO ∈ commutator
         (TauCeti.QuadraticMap.orthogonalGroup (Q.comp (frameW1 F).subtype)) := by
-      rw [← Abelianization.ker_of, MonoidHom.mem_ker, map_mul]
-      have hsq2 : Abelianization.of suO * Abelianization.of suO = 1 := by
+      rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker, map_mul]
+      have hsq2 : Group.Abelianization.of suO * Group.Abelianization.of suO = 1 := by
         have h := CFSG.LocalAnalysis.ComponentInitial.reflectClass_sq
           (Q := Q.comp (frameW1 F).subtype) ⟨u, huW1⟩
         simpa [CFSG.LocalAnalysis.ComponentInitial.reflectClass, suO, pow_two] using h
-      calc Abelianization.of svO * Abelianization.of suO
-          = Abelianization.of suO * Abelianization.of suO := by rw [hclass']
+      calc Group.Abelianization.of svO * Group.Abelianization.of suO
+          = Group.Abelianization.of suO * Group.Abelianization.of suO := by rw [hclass']
         _ = 1 := hsq2
     have hmemOrth : ((svO * suO : _) : frameW1 F ≃ₗ[K] frameW1 F) ∈
         CFSG.RankThree.Classical2.orthDerived (Q.comp (frameW1 F).subtype) := by
@@ -922,20 +922,20 @@ private theorem frameW2_reflect_mem_sup (F : FrameData Q) (v : ↥(frameW2 F)) :
       rw [hQu]
     have hclass := CFSG.LocalAnalysis.ComponentInitial.reflectClass_eq_of_isSquare
       (Q := Q.comp (frameW2 F).subtype) F.two_ne_zero hQv hQu' hsq
-    have hclass' : Abelianization.of svO = Abelianization.of suO := by
+    have hclass' : Group.Abelianization.of svO = Group.Abelianization.of suO := by
       simpa [CFSG.LocalAnalysis.ComponentInitial.reflectClass, svO, suO] using hclass
     have hsu_sq : suO * suO = 1 := by
       apply Subtype.ext
       exact CFSG.ClassicalGroups.Orthogonal.reflect_mul_self (Q.comp (frameW2 F).subtype) _
     have hcommem : svO * suO ∈ commutator
         (TauCeti.QuadraticMap.orthogonalGroup (Q.comp (frameW2 F).subtype)) := by
-      rw [← Abelianization.ker_of, MonoidHom.mem_ker, map_mul]
-      have hsq2 : Abelianization.of suO * Abelianization.of suO = 1 := by
+      rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker, map_mul]
+      have hsq2 : Group.Abelianization.of suO * Group.Abelianization.of suO = 1 := by
         have h := CFSG.LocalAnalysis.ComponentInitial.reflectClass_sq
           (Q := Q.comp (frameW2 F).subtype) ⟨u, huW2⟩
         simpa [CFSG.LocalAnalysis.ComponentInitial.reflectClass, suO, pow_two] using h
-      calc Abelianization.of svO * Abelianization.of suO
-          = Abelianization.of suO * Abelianization.of suO := by rw [hclass']
+      calc Group.Abelianization.of svO * Group.Abelianization.of suO
+          = Group.Abelianization.of suO * Group.Abelianization.of suO := by rw [hclass']
         _ = 1 := hsq2
     have hmemOrth : ((svO * suO : _) : frameW2 F ≃ₗ[K] frameW2 F) ∈
         CFSG.RankThree.Classical2.orthDerived (Q.comp (frameW2 F).subtype) := by
@@ -1193,7 +1193,7 @@ private theorem frame_move_to_W2_of_ne_zero (F : FrameData Q) (hq5 : 5 ≤ Nat.c
     rw [map_add, hb1u1a, hb1fix]
     abel
   have hresult : (b1 * b2) (u1 + u2 + a0 • F.e 4) = u2' + b • F.e 4 := by
-    rw [LinearEquiv.mul_apply, hb2v, hb1v]
+    rw [mul_apply_eq_comp, hb2v, hb1v]
   rw [hresult]
   rw [frameW2_eq_sup]
   exact Submodule.mem_sup.mpr ⟨u2', hu2', b • F.e 4,
@@ -1246,7 +1246,7 @@ private theorem frame_move_to_W2 (F : FrameData Q) (hq5 : 5 ≤ Nat.card K)
     obtain ⟨g, hg, hgy⟩ := frame_move_to_W2_of_ne_zero F hq5 hu1'
       (Submodule.zero_mem _) (1 : K) hw2ne
     refine ⟨g * bpre, Subgroup.mul_mem _ hg (Subgroup.mem_sup_left hbpreO), ?_⟩
-    rw [LinearEquiv.mul_apply, hbprev]
+    rw [mul_apply_eq_comp, hbprev]
     simpa [y] using hgy
   · obtain ⟨g, hg, hgy⟩ :=
       frame_move_to_W2_of_ne_zero F hq5 hu1 hu2 a0 hw2
@@ -1672,7 +1672,7 @@ private theorem s_inv_eq_self (F : FrameData Q) : F.s⁻¹ = F.s :=
 omit [Finite K] in
 omit [FiniteDimensional K V] in
 private theorem s_apply_apply (F : FrameData Q) (v : V) : F.s (F.s v) = v := by
-  rw [← LinearEquiv.mul_apply, F.s_mul_self]
+  rw [← mul_apply_eq_comp, F.s_mul_self]
   rfl
 
 omit [Finite K] in
@@ -1686,7 +1686,7 @@ private theorem s_orthPerp_frameW1 (F : FrameData Q) {w : V}
   have h := hw (F.s v) hsv
   have hp := CFSG.ClassicalGroups.Orthogonal.polar_map_of_mem F.s_mem v (F.s w)
   have hss : F.s (F.s w) = w := by
-    rw [← LinearEquiv.mul_apply, F.s_mul_self]; rfl
+    rw [← mul_apply_eq_comp, F.s_mul_self]; rfl
   rw [hss] at hp
   rwa [← hp]
 
@@ -1701,7 +1701,7 @@ private theorem s_orthPerp_frameW2 (F : FrameData Q) {w : V}
   have h := hw (F.s v) hsv
   have hp := CFSG.ClassicalGroups.Orthogonal.polar_map_of_mem F.s_mem v (F.s w)
   have hss : F.s (F.s w) = w := by
-    rw [← LinearEquiv.mul_apply, F.s_mul_self]; rfl
+    rw [← mul_apply_eq_comp, F.s_mul_self]; rfl
   rw [hss] at hp
   rwa [← hp]
 
@@ -1725,7 +1725,7 @@ private theorem frameO2_map_conj_s (F : FrameData Q) :
     · intro r hr
       have hs : F.s r ∈ frameW2 F := s_maps_frameW1 F hr
       have hb : a (F.s r) ∈ frameW2 F := orthImage_maps (R := frameW2 F) ha hs
-      simpa [LinearEquiv.mul_apply] using s_maps_frameW2 F hb
+      simpa [mul_apply_eq_comp] using s_maps_frameW2 F hb
     · intro w hw
       have hsw : F.s w ∈ CFSG.RankThree.PartOne.KCOrthogonal.orthPerp Q (frameW2 F) :=
         s_orthPerp_frameW1 F hw
@@ -1744,7 +1744,7 @@ private theorem frameO2_map_conj_s (F : FrameData Q) :
       · intro r hr
         have hs : F.s r ∈ frameW1 F := s_maps_frameW2 F hr
         have hb' : b (F.s r) ∈ frameW1 F := orthImage_maps (R := frameW1 F) hb hs
-        simpa [LinearEquiv.mul_apply] using s_maps_frameW1 F hb'
+        simpa [mul_apply_eq_comp] using s_maps_frameW1 F hb'
       · intro w hw
         have hsw : F.s w ∈ CFSG.RankThree.PartOne.KCOrthogonal.orthPerp Q (frameW1 F) :=
           s_orthPerp_frameW2 F hw

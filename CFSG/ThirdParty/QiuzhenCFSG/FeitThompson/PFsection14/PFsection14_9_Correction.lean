@@ -1898,7 +1898,7 @@ public theorem section14_theorem_14_9_late_type_T1_zeta_mem_base_and_kernel_of_h
       Section12.section16MFSubgroup_subgroupOf_normal hQMF
     have : ((Q ⊔ V).subgroupOf Tmax).Normal := by
       rw [hQVsub_eq_der]
-      infer_instance
+      exact Subgroup.derivedSeries_normal Tmax 1
     rcases hθirr with ⟨n, ρ, _hρirr, hθeq⟩
     have hρker :
         Section1.subgroupInKernel' ρ.character

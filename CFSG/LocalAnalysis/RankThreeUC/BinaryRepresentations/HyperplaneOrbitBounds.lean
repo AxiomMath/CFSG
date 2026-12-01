@@ -423,7 +423,7 @@ theorem minHyperplaneOrbit_degree_le_finrank_commSpace [Finite G] [FiniteDimensi
         have h := hW1 _ hg
         rw [map_sub] at h
         rw [rho_mul_apply]
-        simp only [map_one, Module.End.one_apply]
+        simp only [map_one, one_apply_eq_self]
         have : ρ x (ρ x v) = (ρ x v - v) + ρ x v := by
           rw [← sub_eq_zero] at h ⊢
           rw [← h]; abel

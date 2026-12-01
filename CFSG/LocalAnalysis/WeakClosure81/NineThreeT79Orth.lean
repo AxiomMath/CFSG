@@ -37,11 +37,11 @@ private theorem nine3_reflect_mul_ne_of_polar_ne_zero {F V : Type} [Field F] [Ch
   have hval : (reflect Q x * reflect Q y) x =
       x - (polar Q y x / Q y) • y +
         ((polar Q y x / Q y) * (polar Q x y / Q x)) • x := by
-    rw [LinearEquiv.mul_apply, reflect_apply hy, map_sub, map_smul, hxx, reflect_apply hx,
+    rw [mul_apply_eq_comp, reflect_apply hy, map_sub, map_smul, hxx, reflect_apply hx,
       smul_sub, smul_smul]
     module
   have hval' : (reflect Q y * reflect Q x) x = x - (polar Q y x / Q y) • y := by
-    rw [LinearEquiv.mul_apply, hxx, reflect_apply hy]
+    rw [mul_apply_eq_comp, hxx, reflect_apply hy]
   have happ := congrArg (fun g : V ≃ₗ[F] V => g x) hcomm
   rw [hval, hval'] at happ
   have hzero : ((polar Q y x / Q y) * (polar Q x y / Q x)) • x = 0 := by

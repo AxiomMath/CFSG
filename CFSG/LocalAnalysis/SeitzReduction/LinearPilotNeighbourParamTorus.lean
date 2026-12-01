@@ -129,15 +129,14 @@ theorem map_slConjugation_unitDiagGL {m : ℕ} (ι : K →+* F) (d : Fin m → K
       CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation m F
         (unitDiagGL fun a => Units.map ι.toMonoidHom (d a)) (SpecialLinearGroup.map ι x) := by
   ext i j
-  simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+  simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
     LinearFlag.coe_slConjugation, coe_unitDiagGL, coe_unitDiagGL_inv, mul_diagonal, diagonal_mul]
   simp
 
 theorem specialLinear_map_id (g : SpecialLinearGroup (Fin n) K) :
     SpecialLinearGroup.map (RingHom.id K) g = g := by
   apply Subtype.ext
-  rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
-  exact Matrix.map_id _
+  simp
 
 theorem torusDiagSL_mul_blockSLEquiv_mul_inv (N : Finset (Fin n)) {m : ℕ} (eN : N ≃ Fin m)
     (c : blockTorusParam (K := K) (∅ : Finset (Fin n))) (x : SpecialLinearGroup (Fin m) K) :

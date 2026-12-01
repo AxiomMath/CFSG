@@ -1,4 +1,3 @@
-
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312HsKInputs
@@ -17,8 +16,9 @@ open CFSG.QuasithinUnique.Ch1.SporLat.HS
 open CFSG.Sporadic.HS.Native (hsData)
 
 theorem hs_Y2_quot
-    (N : Subgroup (hsCtx.Y 2)) [N.Normal] (hp : IsPGroup 2 (hsCtx.Y 2 ⧸ N)) :
-    Nat.card (hsCtx.Y 2 ⧸ N) ≤ 1 :=
+    (N : Subgroup ↥((hsCtx hsLat_of_cert).Y 2)) [N.Normal]
+    (hp : IsPGroup 2 (↥((hsCtx hsLat_of_cert).Y 2) ⧸ N)) :
+    Nat.card (↥((hsCtx hsLat_of_cert).Y 2) ⧸ N) ≤ 1 :=
   (Certificates.certificate4102.2.2.2.1).2.2 N hp
 
 end CFSG.Quasithin.A312Hs

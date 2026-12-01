@@ -154,7 +154,7 @@ theorem d_centralizer_lift {X R : Type} [Group X] [Group R] (ψ : X →* R)
                 ((m₂ : X) * e * (m₂ : X)⁻¹ * e⁻¹) := hw1 _ }
   have htop : φ.ker = ⊤ := by
     rw [eq_top_iff, ← hJ]
-    exact Abelianization.commutator_subset_ker φ
+    exact Group.Abelianization.commutator_le_ker φ
   intro j hj
   have h1 : φ ⟨j, hj⟩ = 1 :=
     MonoidHom.mem_ker.mp (htop ▸ Subgroup.mem_top (⟨j, hj⟩ : ↥J))

@@ -2416,7 +2416,7 @@ theorem Vone_inf_Q_neg_one (hb : ¬ X.Z 0 ≤ X.Gi 3) (hc : CharTwoStab (V := V)
         (inf_le_left.trans (X.VnegOne_le_Q_neg_one hb hGT hs hodd h5 hX)))
   have hBCY : X.Q 1 ⊓ B ≤ Y := hBC.trans le_sup_right
   have hDed := Subgroup.inf_sup_assoc_of_le (H := B) (K := X.Q 1) (N := Y)
-    hBnormY hY_le_Q1
+    (Subgroup.coe_mul_of_left_le_normalizer_right B Y hBnormY) hY_le_Q1
   have hQ1Q0 : X.Q 1 ⊓ X.Q 0 = Y := by
     rw [hQ0', ← hDed, sup_eq_right.mpr hBCY]
   have hQ01 : X.Q 0 ⊓ X.Q 1 = Y := by rw [inf_comm]; exact hQ1Q0

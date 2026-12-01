@@ -242,7 +242,7 @@ private theorem mem_zpowers_of_isCyclic [Finite X] [IsCyclic X] {x y : X} (hx : 
 private theorem commutator_le_of_isCyclic {N : Subgroup X} [N.Normal] (h : IsCyclic (X ⧸ N)) :
     commutator X ≤ N := by
   have : IsMulCommutative (X ⧸ N) := inferInstance
-  have h2 := Abelianization.commutator_subset_ker (QuotientGroup.mk' N)
+  have h2 := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' N)
   rwa [QuotientGroup.ker_mk'] at h2
 
 private theorem not_mem_commutator_of_forall [Finite X] {P W : Subgroup X} (hP : IsPGroup 2 P)

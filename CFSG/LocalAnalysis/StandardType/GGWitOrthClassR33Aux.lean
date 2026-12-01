@@ -138,7 +138,7 @@ theorem owR33_reflP_conj {p : ℕ} (W : Fin 3 → ZMod p) (b x : Fin 3 → ZMod 
   rw [Module.reflection_apply (x := owR33_formP p W b x)
     (f := owR33_alphaLinP p W (owR33_formP p W b x))
     (h := owR33_alpha_self W (owR33_formP p W b x) (owR33_formP_norm W b x hb hx)) (y := v)]
-  simp only [LinearEquiv.mul_apply, Module.reflection_inv]
+  simp only [mul_apply_eq_comp, Module.reflection_inv]
   rw [owR33_alpha_conj W b hb v x]
   have h1 : Module.reflection (f := owR33_alphaLinP p W x) (x := x) (owR33_alpha_self W x hx)
         (Module.reflection (f := owR33_alphaLinP p W b) (x := b) (owR33_alpha_self W b hb) v)

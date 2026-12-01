@@ -49,7 +49,7 @@ theorem exists_kdat (p e : ℕ) [Fact p.Prime] [CharP K p] (hF : Nat.card F = p 
   have hfixed : ∀ x : K, τ x = x → ∃ a : F, algebraMap F K a = x := by
     intro x hx
     set P : Polynomial K := Polynomial.X ^ Nat.card F - Polynomial.X with hP
-    have hdeg : P.natDegree = Nat.card F := FiniteField.X_pow_card_sub_X_natDegree_eq K hq1
+    have hdeg : P.natDegree = Nat.card F := Polynomial.natDegree_X_pow_sub_X hq1
     have hP0 : P ≠ 0 := by
       intro h
       rw [h, Polynomial.natDegree_zero] at hdeg
@@ -146,7 +146,7 @@ theorem KDat.norm_ne_zero {x : K} (hx : x ≠ 0) : x * D.τ x ≠ 0 :=
 theorem KDat.card_norm_le [Fintype K] [DecidableEq K] (δ : K) :
     (Finset.univ.filter fun m : K => m * D.τ m = δ).card ≤ Nat.card F + 1 := by
   set P : K[X] := X ^ (Nat.card F + 1) - C δ with hP
-  have hdeg : P.natDegree = Nat.card F + 1 := natDegree_X_pow_sub_C
+  have hdeg : P.natDegree = Nat.card F + 1 := natDegree_X_pow_sub_C δ
   have hP0 : P ≠ 0 := by
     intro h
     rw [h, natDegree_zero] at hdeg

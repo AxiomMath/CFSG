@@ -189,7 +189,7 @@ theorem card_cent_le
     rw [Finset.card_map]
     have e : Nat.card (Subgroup.centralizer ({t} : Set M)) = Nat.card {c : M // c * t = t * c} :=
       Nat.card_congr (Equiv.subtypeEquivRight fun c => by
-        rw [Subgroup.mem_centralizer_singleton_iff])
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq])
     rw [e, Nat.card_eq_fintype_card, Fintype.card_subtype]
   rw [hcard]
   let V : Finset Vec24 := (Finset.range NO).image fun k => toVec (SV k)

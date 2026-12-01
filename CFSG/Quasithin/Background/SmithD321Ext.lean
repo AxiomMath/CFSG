@@ -561,8 +561,8 @@ theorem rk_le_add_two_of_cover (hW : ∀ w : W, w ^ 2 = 1) {X A : Subgroup (MulA
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv]
     omega
   have hrkA : rk ↥A = rk ↥φ.ker + rk ↥φ.range := by
-    unfold rk
-    rw [hcard, padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne']
+    simp only [rk, Nat.padicValNat_def]
+    rw [hcard, Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne']
   omega
 
 end CoverRank

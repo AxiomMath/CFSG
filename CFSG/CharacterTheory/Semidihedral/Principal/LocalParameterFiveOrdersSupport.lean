@@ -134,7 +134,7 @@ theorem actual_layer_centralizer_orders {G : Type} [Group G] [Finite G]
   have h2part : 2 ^ padicValNat 2 ((p ^ f) ^ 2 - 1) = modulus n := by
     have h := hdata.two_part
     rw [hdata.field_card, Nat.factorization_def _ Nat.prime_two] at h
-    rw [h]
+    rw [Nat.padicValNat_def, h]
     rfl
   obtain ⟨-, F, hfield, hfinite, A, a, -, hAodd, hAdvd, -, -, -, -, -, -, -, -, hall⟩ :=
     ActualFourGroupCentralizer.actual_simple_layer_four_group_centralizer_odd_core n hn S fS hG
@@ -209,8 +209,9 @@ theorem order_pair_of_identity {G : Type*} [Group G] [Finite G] (C' : Subgroup G
 
 theorem padicValNat_two_twentyFour : padicValNat 2 24 = 3 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [show (24 : ℕ) = 2 ^ 3 * 3 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+  rw [Nat.padicValNat_def, show (24 : ℕ) = 2 ^ 3 * 3 by norm_num,
+    Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem eq_four_of_modulus {n : ℕ} (hn : 4 ≤ n) (h : 2 ^ 3 = modulus n) : n = 4 := by
   rw [modulus] at h

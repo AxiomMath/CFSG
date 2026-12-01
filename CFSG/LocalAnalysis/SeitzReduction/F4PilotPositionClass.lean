@@ -95,8 +95,9 @@ theorem exists_perfect_le_of_mulEquiv
   · rintro _ ⟨p, -, rfl⟩
     exact (e.symm p).2
   · rintro _ ⟨p, hp, rfl⟩
-    have h := mem_centralizer_singleton_iff.1 (hPc hp)
-    rw [mem_centralizer_singleton_iff, ← hφw, ← map_mul, ← map_mul, h]
+    have h : Commute p (e ⟨w, hwL⟩) := mem_centralizer_singleton_iff.1 (hPc hp)
+    have h' : Commute (φ p) (φ (e ⟨w, hwL⟩)) := h.map φ
+    exact mem_centralizer_singleton_iff.2 (hφw ▸ h')
 
 end Conj
 

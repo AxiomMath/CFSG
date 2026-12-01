@@ -41,9 +41,9 @@ theorem factorization_two_eq {k n : ℕ} (hn : n ≠ 0) (h1 : 2 ^ k ∣ n) (h2 :
     n.factorization 2 = k := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [Nat.factorization_def _ Nat.prime_two]
-  have hle : k ≤ padicValNat 2 n := (padicValNat_dvd_iff_le hn).mp h1
-  rcases Nat.lt_or_ge k (padicValNat 2 n) with h | h
-  · exact absurd ((pow_dvd_pow 2 h).trans pow_padicValNat_dvd) h2
+  have hle : k ≤ multiplicity 2 n := (multiplicity_dvd_iff_le hn).mp h1
+  rcases Nat.lt_or_ge k (multiplicity 2 n) with h | h
+  · exact absurd ((pow_dvd_pow 2 h).trans (pow_multiplicity_dvd 2 n)) h2
   · omega
 
 namespace Model

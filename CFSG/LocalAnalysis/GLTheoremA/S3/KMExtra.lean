@@ -209,7 +209,7 @@ theorem exists_inner (h : Extra S z) {t : G}
       exact h.z1 (mul_left_cancel (a := t) (by rw [h2, mul_one]))
   set K : Subgroup G := S ⊓ centralizer ({t} : Set G) with hK
   have hmemK : ∀ s, s ∈ K ↔ s ∈ S ∧ s * t = t * s := fun s => by
-    rw [hK, mem_inf, mem_centralizer_singleton_iff]
+    rw [hK, mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
   have hzK : z ∈ K := (hmemK z).2 ⟨h.zS, hzt.symm⟩
   have hKS : K ≤ S := inf_le_left
   set τ : G ≃* G := MulAut.conj t with hτdef

@@ -84,8 +84,10 @@ theorem classFacts_of_equiv {L : Type} [Group L] (f : L ⧸ center L ≃* hsP) :
     intro c hc hodd
     have hc' : f.symm c ∈ centralizer ({zbar} : Set (L ⧸ center L)) := by
       have hc2 : c * f zbar = f zbar * c := by
-        have := mem_centralizer_singleton_iff.1 hc
-        simpa [hzdef] using this
+        have hcz : Commute c z := mem_centralizer_singleton_iff.1 hc
+        rw [hzdef] at hcz
+        rw [commute_iff_eq] at hcz
+        exact hcz
       rw [mem_centralizer_singleton_iff]
       apply f.injective
       rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
@@ -125,8 +127,7 @@ theorem classFacts_of_equiv {L : Type} [Group L] (f : L ⧸ center L ≃* hsP) :
       constructor
       · rintro ⟨y, hy, rfl⟩
         rw [mem_centralizer_singleton_iff] at hy
-        simp only [MulEquiv.coe_toMonoidHom, hzdef]
-        rw [← map_mul, ← map_mul, hy]
+        exact hy.map f
       · intro hx
         refine ⟨f.symm x, ?_, by simp⟩
         rw [mem_centralizer_singleton_iff]

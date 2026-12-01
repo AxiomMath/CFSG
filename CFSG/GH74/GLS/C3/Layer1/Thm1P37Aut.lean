@@ -169,7 +169,7 @@ theorem autLevelJ_of_L2
           intro r hr w hw
           refine ⟨(N.T : Subgroup (MulAut K)).mul_mem
             ((N.T : Subgroup (MulAut K)).mul_mem hr hw.1) ((N.T : Subgroup (MulAut K)).inv_mem hr), ?_⟩
-          exact Subgroup.Normal.conj_mem (innAut_normal (K := K)) w hw.2 r
+          exact (innAut_normal (K := K)).conj_mem w hw.2 r
         refine ⟨fun hw => hconj r hrT w hw, fun hw => ?_⟩
         have := hconj r⁻¹ ((N.T : Subgroup (MulAut K)).inv_mem hrT) _ hw
         simpa [mul_assoc] using this

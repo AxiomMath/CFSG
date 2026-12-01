@@ -28,8 +28,8 @@ theorem exists_std_model {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     [FiniteDimensional (ZMod 2) V] {r : ℕ} {B : BilinForm (ZMod 2) V} (hB : B.IsAlt)
     (hnd : B.Nondegenerate) (hV : finrank (ZMod 2) V = 2 * r) :
     ∃ (φ : B.IsometryEquiv (pairedSympForm (ZMod 2) r))
-      (σ : TauCeti.BilinForm.isometryGroup B ≃* CFSG.Assembly.LowTwoRank.StatedSp r (ZMod 2)),
-      ∀ (g : TauCeti.BilinForm.isometryGroup B) (v : V),
+      (σ : LinearMap.BilinForm.isometryGroup B ≃* CFSG.Assembly.LowTwoRank.StatedSp r (ZMod 2)),
+      ∀ (g : LinearMap.BilinForm.isometryGroup B) (v : V),
         ((σ g : GL (Fin r ⊕ Fin r) (ZMod 2)) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) (ZMod 2)) *ᵥ
           φ v = φ ((g : V ≃ₗ[ZMod 2] V) v) := by
   obtain ⟨m, b, hm, hb⟩ := exists_symplectic_basis B hB hnd

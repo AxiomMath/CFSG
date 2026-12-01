@@ -97,16 +97,16 @@ theorem map_bar_eq_of_mem_gramSU_block (last : Fin n) {C₀ : GL (Fin (2 * n)) K
         (blockSwapJ (2 * n) n : Matrix (Fin (2 * n)) (Fin (2 * n)) K') p q := by
     intro p q hq
     have h1 := congrFun (congrFun hg1 p) q
-    rw [← h1, mul_apply, Fintype.sum_eq_add a b hab (fun l hl => by
+    rw [← h1, Matrix.mul_apply, Fintype.sum_eq_add a b hab (fun l hl => by
       rw [hcol hq (by tauto), mul_zero])]
     have hA : (((G.map h.bar)ᵀ * (blockSwapJ (2 * n) n : Matrix (Fin (2 * n)) (Fin (2 * n)) K') :
         Matrix (Fin (2 * n)) (Fin (2 * n)) K')) p a = h.bar (G b p) := by
-      rw [mul_apply, Finset.sum_eq_single b (fun k _ hk => by simp [hJa k, hk])
+      rw [Matrix.mul_apply, Finset.sum_eq_single b (fun k _ hk => by simp [hJa k, hk])
         (by simp)]
       simp [hJa b]
     have hB : (((G.map h.bar)ᵀ * (blockSwapJ (2 * n) n : Matrix (Fin (2 * n)) (Fin (2 * n)) K') :
         Matrix (Fin (2 * n)) (Fin (2 * n)) K')) p b = h.bar (G a p) := by
-      rw [mul_apply, Finset.sum_eq_single a (fun k _ hk => by simp [hJb k, hk])
+      rw [Matrix.mul_apply, Finset.sum_eq_single a (fun k _ hk => by simp [hJb k, hk])
         (by simp)]
       simp [hJb a]
     rw [hA, hB]
@@ -151,7 +151,7 @@ theorem map_bar_eq_of_mem_gramSU_block (last : Fin n) {C₀ : GL (Fin (2 * n)) K
     · exact hy
     · exact hz
     · exact hw
-  · rw [hI i j (not_and_or.1 hij), one_apply]
+  · rw [hI i j (not_and_or.1 hij), Matrix.one_apply]
     split_ifs <;> simp
 
 end Block

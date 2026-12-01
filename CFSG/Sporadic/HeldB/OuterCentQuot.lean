@@ -58,7 +58,7 @@ theorem heZq_mem_center : heZq ∈ Subgroup.center heDq := by
   intro g
   apply Subtype.ext
   have := Subgroup.mem_centralizer_singleton_iff.1 (heDq_le_centralizer g.2)
-  simpa [heZq] using this
+  simpa [heZq] using this.eq
 
 theorem mem_center_heDq_iff (x : heDq) :
     x ∈ Subgroup.center heDq ↔ ∀ g ∈ heTauGens, (x : Equiv.Perm (Fin 98)) * g = g * x := by

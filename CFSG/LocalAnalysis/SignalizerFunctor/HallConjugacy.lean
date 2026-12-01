@@ -35,7 +35,7 @@ theorem solvable_hall_subgroups_conjugate
     exact general_result (Nat.card GroupType) GroupType rfl first second first_hall second_hall
   intro order
   induction order using Nat.strong_induction_on with
-  | h order induction_hypothesis =>
+  | ind order induction_hypothesis =>
     intro TargetType _ _ _ target_card first second first_hall second_hall
     rcases subsingleton_or_nontrivial TargetType with trivial | nontrivial
     · let := trivial

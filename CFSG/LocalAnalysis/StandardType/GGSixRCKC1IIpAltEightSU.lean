@@ -64,14 +64,15 @@ theorem rckIIp_false_of_alt_eight_PSU
   have hvalG : padicValNat 2 (Nat.card (ggU .PSU r (g + 1)).K) = 6 := by
     have hZJ0 : Nat.card ZJ ≠ 0 := Nat.card_pos.ne'
     have hker0 : Nat.card π.ker ≠ 0 := Nat.card_pos.ne'
-    have h20160 : padicValNat 2 20160 = 6 := by
+    have h20160 : multiplicity 2 20160 = 6 := by
       rw [show 20160 = 2 ^ 6 * 315 by norm_num,
-        padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-        padicValNat.eq_zero_of_not_dvd (by norm_num), add_zero]
-    rw [hGker, hcardJ, padicValNat.mul (mul_ne_zero (by norm_num) hZJ0) hker0,
-      padicValNat.mul (by norm_num) hZJ0, h20160,
-      padicValNat.eq_zero_of_not_dvd hZJodd.not_two_dvd_nat,
-      padicValNat.eq_zero_of_not_dvd hkerodd.not_two_dvd_nat, add_zero, add_zero]
+        Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+        multiplicity_eq_zero_of_not_dvd (by norm_num), add_zero]
+    rw [hGker, hcardJ, Nat.padicValNat_def,
+      Nat.multiplicity_mul (mul_ne_zero (by norm_num) hZJ0) hker0,
+      Nat.multiplicity_mul (by norm_num) hZJ0, h20160,
+      multiplicity_eq_zero_of_not_dvd hZJodd.not_two_dvd_nat,
+      multiplicity_eq_zero_of_not_dvd hkerodd.not_two_dvd_nat, add_zero, add_zero]
   rcases Nat.eq_zero_or_pos r with h0 | hr
   ·
     subst r

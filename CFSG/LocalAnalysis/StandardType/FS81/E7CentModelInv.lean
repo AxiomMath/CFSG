@@ -336,7 +336,7 @@ private theorem e7CentModelInv_T_data (τ : ↥(adjointGroup .E7 (ZMod 2)))
   have hTT : ∀ x, e7ModelPhi ⟨τ, hτD⟩ (e7ModelPhi ⟨τ, hτD⟩ x) = x := by
     intro x
     have := congrArg (fun f : e7ModelV ≃ₗ[ZMod 2] e7ModelV => f x) hT2
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hτne : (⟨τ, hτD⟩ : ↥(perpLevi .E7 (ZMod 2))) ≠ 1 := by
     intro h
     have hτ1 : τ = 1 := congrArg Subtype.val h
@@ -465,7 +465,7 @@ private theorem e7ModelVv_orth : ∀ i, polar e7ModelQ e7ModelVv (e7ModelTuple i
 
 private theorem e7ModelP_fixes_v : e7ModelP e7ModelVv = e7ModelVv := by
   change e7ModelPhi ⟨e7CentB, e7CentB_mem_perpLevi⟩ e7ModelVv = e7ModelVv
-  rw [e7ModelPhi_bStar, LinearEquiv.mul_apply]
+  rw [e7ModelPhi_bStar, mul_apply_eq_comp]
   change eichler e7ModelQ (e7ModelTuple 0) (e7ModelTuple 1)
       (eichler e7ModelQ (e7ModelTuple 2) (e7ModelTuple 3) e7ModelVv) = e7ModelVv
   rw [eichler_apply_of_polar_eq_zero (x := e7ModelVv) (u := e7ModelTuple 2)

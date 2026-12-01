@@ -104,7 +104,7 @@ open CFSG.KC.LQT.M CFSG.KC.LQT.S CFSG.KD.LQT.M11 CFSG.QuasithinUnique.Unc25K1
     247198454788331537583342243514405, 374085868678809764360011626318117,
     174977997625269101349963373478986]
 
-theorem ht : TlP.map code = LT := by decide +kernel
+theorem ht : TlP.map CFSG.KC.LQT.S.code = LT := by decide +kernel
 theorem hk : c4144 R1 R2 R3 R4 CA LT WI = true := by quickRfl
 theorem hgen : ∀ t ∈ TlM, ∃ w ∈ WsM, t = CFSG.QuasithinUnique.Unc25K1.evB aM bM w := by
   decide +kernel

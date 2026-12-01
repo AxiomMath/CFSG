@@ -91,7 +91,7 @@ theorem blockHom_conj_mem_unip (x : (A ≃ₗ[k] A) × (B ≃ₗ[k] B)) {u : (A 
   · change (blockHom x (u ((blockHom x)⁻¹ v))).2 = v.2
     rw [blockHom_apply, h1, blockHom_inv_apply]
     show x.2 (x.2⁻¹ v.2) = v.2
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+    rw [← mul_apply_eq_comp, mul_inv_cancel]
     rfl
   · change blockHom x (u ((blockHom x)⁻¹ (a, 0))) = (a, 0)
     have : (blockHom x)⁻¹ (a, 0) = (x.1⁻¹ a, 0) := by
@@ -100,7 +100,7 @@ theorem blockHom_conj_mem_unip (x : (A ≃ₗ[k] A) × (B ≃ₗ[k] B)) {u : (A 
     rw [this, h2, blockHom_apply]
     refine Prod.ext ?_ (by simp)
     show x.1 (x.1⁻¹ a) = a
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+    rw [← mul_apply_eq_comp, mul_inv_cancel]
     rfl
 
 theorem blockHom_mem_normalizer_unip (x : (A ≃ₗ[k] A) × (B ≃ₗ[k] B)) :

@@ -340,7 +340,7 @@ private theorem semilinMap_pow_comm (A : gsp r F) (σ : F ≃+* F) {x : StatedSp
   induction n generalizing v with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ, Module.End.mul_apply, Module.End.mul_apply, ih, semilinMap_comm A σ hx]
+    rw [pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih, semilinMap_comm A σ hx]
 
 private theorem semilinMap_aeval (A : gsp r F) (σ : F ≃+* F) {x : StatedSp r F}
     (hx : semiConj A σ x = x) (P : F[X]) (v : Fin r ⊕ Fin r → F) :
@@ -351,7 +351,7 @@ private theorem semilinMap_aeval (A : gsp r F) (σ : F ≃+* F) {x : StatedSp r 
     rw [map_add, LinearMap.add_apply, semilinMap_add, hp, hq, Polynomial.map_add, map_add,
       LinearMap.add_apply]
   | monomial n c =>
-    simp only [aeval_monomial, Polynomial.map_monomial, Module.End.mul_apply,
+    simp only [aeval_monomial, Polynomial.map_monomial, mul_apply_eq_comp,
       Module.algebraMap_end_apply, semilinMap_smul, semilinMap_pow_comm A σ hx,
       RingEquiv.coe_toRingHom]
 

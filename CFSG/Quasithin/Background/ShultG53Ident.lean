@@ -73,7 +73,7 @@ theorem no_point_of_conj {k : Fin 2} (V : Md ↥(alternatingGroup (Fin 6))) (e :
     intro h
     apply hev
     have := congrArg (ρk k cA⁻¹) h
-    rwa [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply,
+    rwa [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self,
       map_zero] at this
   obtain ⟨σ, hP, hs, hne⟩ := hno _ hm0
   let h : ↥(alternatingGroup (Fin 6)) := ⟨σ, Perm.mem_alternatingGroup.mpr hs⟩
@@ -88,7 +88,7 @@ theorem no_point_of_conj {k : Fin 2} (V : Md ↥(alternatingGroup (Fin 6))) (e :
   have h3 : Matrix.mulVec (Rm k σ) (ρk k cA (e v)) = ρk k h (ρk k cA (e v)) :=
     (ρk_apply k h _).symm
   have h4 : ρk k h (ρk k cA (e v)) = ρk k cA (ρk k (cA⁻¹ * h * cA) (e v)) := by
-    rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
     congr 2
     group
   rw [h3, h4, h2]

@@ -18,17 +18,19 @@ open CFSG.QuasithinUnique.Vol2Native.A312L
 section Main
 
 
-theorem m2_case_of_residual [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] (h : J4M2Residual) :
+theorem m2_case_of_residual (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
+    (h : J4M2Residual) :
     J4Case (Subgroup.centralizer ({z0} : Set J)) := by
   intro B hB hBM
   by_cases h1 : B ⊔ P0 ≤ Hj
-  · exact hj_case B hB h1
+  · exact hj_case hM24Lat B hB h1
   by_cases h2 : B ⊔ P0 ≤ Subgroup.normalizer (V0 : Set J)
   · exact m3_case B hB h2
   exact h B hB hBM h1 h2
 
-theorem famJ4_of_binders [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] (hO : J4OvergroupLocal) (hR : J4M2Residual) : FamJ4 :=
-  famJ4_of_cases hO hj_case (m2_case_of_residual hR) m3_case
+theorem famJ4_of_binders (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
+    (hO : J4OvergroupLocal) (hR : J4M2Residual) : FamJ4 :=
+  famJ4_of_cases hO (hj_case hM24Lat) (m2_case_of_residual hM24Lat hR) m3_case
 
 end Main
 

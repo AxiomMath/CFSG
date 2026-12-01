@@ -105,7 +105,7 @@ theorem qGenPerm_conj {j : ℕ} (hj : j < 2) {m : ℕ} (hm : m < 16) :
 theorem qRep_conj {k : ℕ} (hk : k < 360) {n : ℕ} (hn : n < 16) :
     qRep k * tabPerm qTabArr n * (qRep k)⁻¹ = tabPerm qTabArr (qMat k n) := by
   revert hk
-  refine Nat.strong_induction_on (p := fun k => k < 360 →
+  refine Nat.strong_induction_on (motive := fun k => k < 360 →
       qRep k * tabPerm qTabArr n * (qRep k)⁻¹ = tabPerm qTabArr (qMat k n)) k ?_
   intro j ih hj
   rcases Nat.eq_zero_or_pos j with hj0 | hjpos

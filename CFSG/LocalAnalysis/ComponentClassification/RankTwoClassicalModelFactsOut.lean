@@ -438,7 +438,7 @@ open scoped Pointwise
 
 theorem odd_card_commutator_outer_of_image_top {K : Type} [Field K] [Finite K] [CharP K 2] {d : ℕ}
     {Q : QuadraticForm K (Fin d → K)} (hQ : ∃ v, Q v ≠ 0)
-    (hA : Nat.card (Abelianization (matrixIsometries Q)) ≤ 2)
+    (hA : Nat.card (Group.Abelianization (matrixIsometries Q)) ≤ 2)
     (htop : matrixProjectiveImage Q = ⊤) :
     Odd (Nat.card (commutator (Outer (matrixProjectiveDerived Q)))) := by
   have : Finite (MulAut (matrixProjectiveDerived Q)) := inferInstance
@@ -456,7 +456,7 @@ theorem odd_card_commutator_outer_POmegaPlus {S : Type} [Group S] {n m : ℕ} (h
     CFSG.RankThree.PartOne.KCOrthComm.exists_ne_zero_of_nondegenerate hnd hT
   have hab := orthogonal_model_isometry_abelianization_order_bound S .POmegaPlus (.inr (.inl rfl))
     n 2 m h K hK (quadPlus n K) (coe_quadPlus n K) e
-  have hA : Nat.card (Abelianization (matrixIsometries (coordinateQuadPlus n K))) ≤ 2 := by
+  have hA : Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadPlus n K))) ≤ 2 := by
     rw [coordinateQuadPlus, card_abelianization_matrixIsometries_reindex]
     exact hab.2.2 rfl
   exact odd_card_commutator_outer_of_equiv (coordinatePlusWitnessEquiv K e)
@@ -472,7 +472,7 @@ theorem odd_card_commutator_outer_POmegaMinus {S : Type} [Group S] {n m : ℕ} (
   have hQ := CFSG.RankThree.PartOne.KCOrthComm.exists_ne_zero_of_nondegenerate hnd hT
   have hab := orthogonal_model_isometry_abelianization_order_bound S .POmegaMinus
     (.inr (.inr rfl)) n 2 m h K hK b c hirr (quadMinus n K b c) (coe_quadMinus n K b c) e
-  have hA : Nat.card (Abelianization (matrixIsometries
+  have hA : Nat.card (Group.Abelianization (matrixIsometries
       (coordinateQuadMinus n K (by omega) b c))) ≤ 2 := by
     rw [coordinateQuadMinus, card_abelianization_matrixIsometries_reindex]
     exact hab.2.2 rfl
@@ -490,7 +490,7 @@ theorem odd_card_commutator_outer_POmegaPlus_four {S : Type} [Group S] {m : ℕ}
     CFSG.RankThree.PartOne.KCOrthComm.exists_ne_zero_of_nondegenerate hnd hT
   have hab := orthogonal_model_isometry_abelianization_order_bound S .POmegaPlus (.inr (.inl rfl))
     4 2 m h K hK (quadPlus 4 K) (coe_quadPlus 4 K) e
-  have hA : Nat.card (Abelianization (matrixIsometries (coordinateQuadPlus 4 K))) ≤ 2 := by
+  have hA : Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadPlus 4 K))) ≤ 2 := by
     rw [coordinateQuadPlus, card_abelianization_matrixIsometries_reindex]
     exact hab.2.2 rfl
   have hEA := (orthogonal_geometry_plus_model_stabilizer_preserving_image h K hK e).1

@@ -346,8 +346,7 @@ theorem conjugationOnR_kernel {t : G} (s : C t) (d : K s) :
   intro r hr
   change ((conjugationOnR s d r : D s) : C t) ∈ N t
   rw [conjugationOnR_value s d r]
-  exact Subgroup.Normal.conj_mem (inferInstance : (N t).Normal)
-    ((r : D s) : C t) hr (d : C t)
+  exact (inferInstance : (N t).Normal).conj_mem ((r : D s) : C t) hr (d : C t)
 
 @[expose] def conjugationOnOddQuotient {t : G} (s : C t) (d : K s) :
     R s ⧸ N0InR s →* R s ⧸ N0InR s :=
@@ -407,7 +406,7 @@ theorem original_D_image [Finite G] (hs : orderOf s = 2)
     have hq : Psi m ∈ Subgroup.centralizer {nu t s} := by
       apply Subgroup.mem_centralizer_singleton_iff.mpr
       have h := congrArg Psi (Subgroup.mem_centralizer_singleton_iff.mp hm)
-      simpa only [map_mul, hu] using h
+      simpa only [map_mul, hu, Commute, SemiconjBy] using h
     obtain ⟨d, hqd, hd⟩ := KleinFourOddKernel.quotient_centralizer_lift (N t)
       (Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card) s hs _ hq
     exact ⟨d, hd, by change Psi.symm (nu t d) = m; rw [hqd, MulEquiv.symm_apply_apply]⟩
@@ -444,7 +443,7 @@ theorem original_model_lifted [Finite G] [Finite F]
     apply Subgroup.mem_centralizer_singleton_iff.mpr
     have h := congrArg Psi (Subgroup.mem_centralizer_singleton_iff.mp
       (original_odd_le_centralizer F A a hfix hm))
-    simpa only [MulEquiv.coe_toMonoidHom, map_mul, hu] using h
+    simpa only [MulEquiv.coe_toMonoidHom, map_mul, hu, Commute, SemiconjBy] using h
   have hBo := original_B_odd F a A hfix Psi hF ha hA
   have hcardB : Nat.card (OriginalOddImage F a A hfix Psi) =
       Nat.card A * (MatrixTorus.torusSize (Nat.card F) / 2) := by

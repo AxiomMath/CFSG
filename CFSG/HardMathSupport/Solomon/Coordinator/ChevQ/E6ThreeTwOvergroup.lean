@@ -53,10 +53,10 @@ theorem mem_twR_of_entries_of_twGens (hS : TwE6Setup K σ η p) {θ : Fin Tag.E6
     have h1 := hent r hr r' hr'
     unfold entry at h1
     rw [hv]
-    simp only [LinearMap.sub_apply, map_sub, Finsupp.sub_apply, ← Module.End.mul_apply,
-      ← map_mul] at h1 ⊢
+    simp only [map_mul, mul_apply_eq_comp, LinearMap.sub_apply, map_sub, Finsupp.sub_apply]
+      at h1 ⊢
     rw [sub_eq_zero]
-    simpa [mul_assoc, Module.End.mul_apply] using h1
+    exact h1
   have hspan := twE6_span_orbit_eq_top hS hθ hgen
   have hle : Submodule.span K
       {x | ∃ r ∈ J₀.map (twIncl σ), x = endHom K r (rootVec Tag.E6 K θ)} ≤
@@ -71,9 +71,9 @@ theorem mem_twR_of_entries_of_twGens (hS : TwE6Setup K σ η p) {θ : Fin Tag.E6
     intro v
     have h1 := hDV (endHom K gP⁻¹ v)
     have e1 : endHom K gP (endHom K gP⁻¹ v) = v := by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     rw [LinearMap.sub_apply, e1] at h1
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
     exact h1
   have h1 := eq_one_of_sub_mem_fixed hS.four_le_card hθ Z
     (twE6_vanishSub_fixed hS hθ hgen) (g₂ * gP⁻¹) hx
@@ -97,7 +97,7 @@ private theorem twE6X2_map_u2 (c : ↥(fixSubfield σ)) :
   refine Subtype.ext ?_
   rw [Matrix.SpecialLinearGroup.map_apply_coe, u2_coe, u2_coe]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [RingHom.mapMatrix_apply]
+  fin_cases i <;> fin_cases j <;> simp
 
 omit [Finite K] in
 private theorem twE6X2_map_l2 (c : ↥(fixSubfield σ)) :
@@ -105,7 +105,7 @@ private theorem twE6X2_map_l2 (c : ↥(fixSubfield σ)) :
   refine Subtype.ext ?_
   rw [Matrix.SpecialLinearGroup.map_apply_coe, l2_coe, l2_coe]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [RingHom.mapMatrix_apply]
+  fin_cases i <;> fin_cases j <;> simp
 
 private theorem twE6X2_aux (hS : TwE6Setup K σ η p) {θ : Fin Tag.E6.rank → ℤ}
     (hθ : IsMaxHeightRoot Tag.E6 θ)

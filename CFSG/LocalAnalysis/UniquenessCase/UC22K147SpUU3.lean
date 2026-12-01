@@ -44,7 +44,7 @@ theorem two_mul_le_of_commute [Finite G] [Finite V] (ρ : Representation (ZMod 2
     rintro c hcL _ ⟨v, rfl⟩
     refine ⟨ρ c v, ?_⟩
     have h1 : ρ t (ρ c v) = ρ c (ρ t v) := by
-      rw [← Module.End.mul_apply, ← map_mul, hc c hcL, map_mul, Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, hc c hcL, map_mul, mul_apply_eq_comp]
     simp [h1]
   let R : Subrepresentation (ρ.comp L.subtype) := ⟨W, fun g v hv => hWinv g g.2 v hv⟩
   have hmov : ∃ g, R.toRepresentation g ≠ 1 := by
@@ -64,19 +64,19 @@ theorem two_mul_le_of_commute [Finite G] [Finite V] (ρ : Representation (ZMod 2
       refine Submodule.span_le.mpr ?_
       rintro _ ⟨y, hy, v, rfl⟩
       have h1 : ρ t (ρ y v) = ρ y (ρ t v) := by
-        rw [← Module.End.mul_apply, ← map_mul, hc y hy, map_mul, Module.End.mul_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, hc y hy, map_mul, mul_apply_eq_comp]
       have hw : ρ t v - v ∈ W := ⟨v, by simp⟩
       have h2 : ρ y (ρ t v - v) = ρ t v - v := hfix y hy _ hw
       rw [map_sub, sub_eq_iff_eq_add] at h2
       show ((ρ t : V →ₗ[ZMod 2] V) - 1) (ρ y v - v) = 0
-      rw [LinearMap.sub_apply, Module.End.one_apply, map_sub, h1, h2]
+      rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, h1, h2]
       abel
     apply ht1
     apply hρ
     rw [map_one]
     refine LinearMap.ext fun v => ?_
     have hv : v ∈ LinearMap.ker ((ρ t : V →ₗ[ZMod 2] V) - 1) := hker (by rw [htop]; exact Submodule.mem_top)
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
     exact hv
   exact two_mul_le_finrank hq hn hU β R.toRepresentation hmov
 
@@ -97,11 +97,11 @@ theorem two_mul_le_of_not_commute [Finite V] (ρ : Representation (ZMod 2) G V)
   let s : V ≃ₗ[ZMod 2] V := X7b.repLinEquiv ρ t
   have hss : ∀ v, s (s v) = v := fun v => by
     show ρ t (ρ t v) = v
-    rw [← Module.End.mul_apply, ← map_mul, htt, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, htt, map_one, one_apply_eq_self]
   have hs : ∀ (g : ↥L) (v : V), s ((ρ.comp L.subtype) g v) = (ρ.comp L.subtype) (τ g) (s v) := by
     intro g v
     show ρ t (ρ (g : G) v) = ρ (t * (g : G) * t⁻¹) (ρ t v)
-    rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel_right]
+    rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel_right]
   have hnt : ∃ g : ↥L, (ρ.comp L.subtype) g ≠ 1 := by
     have := hq.2
     have : Nontrivial ↥L := (QuotientGroup.mk'_surjective (center ↥L)).nontrivial

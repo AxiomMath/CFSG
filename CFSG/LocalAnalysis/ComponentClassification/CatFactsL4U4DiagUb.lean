@@ -149,7 +149,7 @@ theorem uStar_hypBasisMat (hp2 : p ≠ 2) {u : K} (hu : h.bar u * u = -1) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [uStar, hypBasisMat, stdG, Matrix.mul_apply, Fin.sum_univ_four, hb2] <;>
-    (try field_simp) <;>
+    field_simp <;>
     first | linear_combination hu | linear_combination -hu
 
 theorem exists_hypBasis (hp2 : p ≠ 2) :

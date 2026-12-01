@@ -68,8 +68,8 @@ theorem card_centralizer_conj_dvd {L : Type} [Group L] [Finite L]
     refine (Nat.card_congr (Equiv.ofBijective
       (fun g : Subgroup.centralizer ({x} : Set L) =>
         (⟨⟨MulAut.conj (g : L), ?_⟩, ?_⟩ : φ.ker)) ⟨?_, ?_⟩)).symm
-    · rw [hS, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-        Subgroup.mem_centralizer_singleton_iff.1 g.2]
+    · rw [hS, Subgroup.mem_centralizer_singleton_iff]
+      exact (Subgroup.mem_centralizer_singleton_iff.1 g.2).map MulAut.conj
     · rw [MonoidHom.mem_ker]
       change (QuotientGroup.mk' (inner L)) (MulAut.conj (g : L)) = 1
       rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
@@ -85,8 +85,7 @@ theorem card_centralizer_conj_dvd {L : Type} [Group L] [Finite L]
       obtain ⟨g, rfl⟩ := hsk
       have hsS' := Subgroup.mem_centralizer_singleton_iff.1 hsS
       refine ⟨⟨g, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩, rfl⟩
-      rw [← map_mul, ← map_mul] at hsS'
-      exact hinj hsS'
+      exact hsS'.of_map hinj
   rw [← h1, h3]
   exact mul_dvd_mul_left _ h2
 

@@ -26,7 +26,7 @@ local instance y6NeZeroRank : NeZero Tag.E8.rank := ⟨by decide⟩
 private theorem torusLin_mul_E8 (a b : WeylGroup .E8) :
     torusLin .E8 5 (a * b) = torusLin .E8 5 a * torusLin .E8 5 b := by
   refine LinearMap.ext fun x => ?_
-  rw [Module.End.mul_apply, torusLin_apply, torusLin_apply, torusLin_apply,
+  rw [mul_apply_eq_comp, torusLin_apply, torusLin_apply, torusLin_apply,
     TableBExc.torusAct_mul]
 
 private theorem torusLin_one_E8 : torusLin .E8 5 (1 : WeylGroup .E8) = 1 := by

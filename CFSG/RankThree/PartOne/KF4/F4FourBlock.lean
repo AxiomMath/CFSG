@@ -25,7 +25,7 @@ theorem f4FourP_natDegree : f4FourP.natDegree = 2 := by
   compute_degree!
 
 theorem f4FourP_coeff_zero : f4FourP.coeff 0 = 1 := by
-  simp [f4FourP, Polynomial.coeff_add, Polynomial.coeff_X_pow]
+  simp [f4FourP, Polynomial.coeff_X_pow]
 
 theorem f4FourP_eval (q : ℤ) : f4FourP.eval q = q ^ 2 + 1 := by
   simp [f4FourP]

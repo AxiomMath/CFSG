@@ -1349,6 +1349,7 @@ private theorem casealpha_dgrp_eq {p : ℕ} (hp : p.Prime) {D : Subgroup G} (hDe
     rw [h1, sq]
   exact (Subgroup.eq_of_le_of_card_ge (sup_le hza hzx) (hDc.trans hcardS.symm).le).symm
 
+omit [Finite G] in
 private theorem casealpha_component_ne_bot {p : ℕ} {X L : Subgroup G} (h : GLAPComponent p X L) :
     L ≠ ⊥ := by
   intro hL
@@ -1360,7 +1361,8 @@ private theorem casealpha_component_ne_bot {p : ℕ} {X L : Subgroup G} (h : GLA
   obtain ⟨-, hsimple⟩ := h3.2.2
   have := hsimple.toNontrivial
   have hss : Subsingleton (↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) ⧸
-      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) := inferInstance
+      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) :=
+    Quotient.instSubsingletonQuotient _
   exact (not_subsingleton_iff_nontrivial.2 inferInstance) hss
 
 omit [Finite G] in
@@ -2874,6 +2876,7 @@ private theorem y9x_kxy_nid (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgr
       rw [hKeqM]; exact hFM₁
     exact ⟨hin.l105.l103.aut.field_nonInnDiag _ _ a h1 hchevKxy hFK, Or.inl hFK⟩
 
+omit [Finite G] in
 private theorem y9x_component_ne_bot {p : ℕ} {X L : Subgroup G} (h : GLAPComponent p X L) :
     L ≠ ⊥ := by
   intro hL
@@ -2885,7 +2888,8 @@ private theorem y9x_component_ne_bot {p : ℕ} {X L : Subgroup G} (h : GLAPCompo
   obtain ⟨-, hsimple⟩ := h3.2.2
   have := hsimple.toNontrivial
   have hss : Subsingleton (↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) ⧸
-      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) := inferInstance
+      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) :=
+    Quotient.instSubsingletonQuotient _
   exact (not_subsingleton_iff_nontrivial.2 inferInstance) hss
 
 private theorem y9x_kxy_single (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} {x : G} {L : Subgroup G}

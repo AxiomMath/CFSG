@@ -10,10 +10,12 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.H13
   CFSG.Quasithin.Background.Harris.F112S3Big
 open scoped commutatorElement
 
-theorem leafDSBZSJ [DSLeaf LeafSylowS] [DSLeaf LeafZiStructure] [DSLeaf LeafFaithfulA5] [DSLeaf LeafRankBounds] : LeafDSBZSJ := by
+theorem leafDSBZSJ (hSylowS : DSLeaf LeafSylowS) (_hZiStructure : DSLeaf LeafZiStructure)
+    (hFaithfulA5 : DSLeaf LeafFaithfulA5) (hRankBounds : DSLeaf LeafRankBounds) :
+    LeafDSBZSJ := by
   intro G _ _ L1 L2 S h hq hq8 hcen
   have hpr : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨-, ⟨hSP, hS2, -⟩, hQS⟩ := sylow_s h
+  obtain ⟨-, ⟨hSP, hS2, -⟩, hQS⟩ := sylow_s hSylowS h
   obtain ⟨hcard, A, B, -, ⟨eA⟩, -⟩ := hq8
   set P : Subgroup G := L1 ⊔ bigB L1 L2 S
   set Q : Subgroup G := pCoreOf 2 P
@@ -182,7 +184,7 @@ theorem leafDSBZSJ [DSLeaf LeafSylowS] [DSLeaf LeafZiStructure] [DSLeaf LeafFait
     refine ⟨l, hl, z, hzF, fun h0 => hlz ?_⟩
     rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h0
     exact h0
-  have hcardF : Nat.card F ≤ 16 := (rank_bounds (G := G)).2 F hFab
+  have hcardF : Nat.card F ≤ 16 := (rank_bounds hRankBounds (G := G)).2 F hFab
   have hsecF : IsElemSec (⊥ : Subgroup G) F := by
     refine ⟨bot_le, ?_, fun e he => ?_⟩
     · rw [Subgroup.commutator_le]
@@ -195,7 +197,7 @@ theorem leafDSBZSJ [DSLeaf LeafSylowS] [DSLeaf LeafZiStructure] [DSLeaf LeafFait
     rw [Subgroup.relIndex_bot_left]
     exact hcardF
   have hA5 : A5Chief P L1 F ⊥ :=
-    faithful_a5 hL1P hPN1 hFP hPF hPbot hsecF hcardrel hq hcoreF hnt
+    faithful_a5 hFaithfulA5 hL1P hPN1 hFP hPF hPbot hsecF hcardrel hq hcoreF hnt
   have hFcard : Nat.card F = 16 := by
     have := hA5.card
     rwa [Subgroup.relIndex_bot_left] at this
@@ -302,7 +304,7 @@ theorem leafDSBZSJ [DSLeaf LeafSylowS] [DSLeaf LeafZiStructure] [DSLeaf LeafFait
       exact hc'F (h1 hc'E)
     have hmul := Subgroup.relIndex_mul_card (H := F) (K := E)
     rw [inf_eq_left.mpr hFE, hFcard] at hmul
-    have hEle := (rank_bounds (G := G)).2 E hEab
+    have hEle := (rank_bounds hRankBounds (G := G)).2 E hEab
     have hpos : 0 < Nat.card ↥E := Nat.card_pos
     have h2 : 2 ≤ F.relIndex E := by omega
     omega

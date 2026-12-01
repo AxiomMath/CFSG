@@ -164,7 +164,7 @@ theorem even_finrank_negE_inf (h2 : (2 : K) ≠ 0) {M : Subgroup (GL (Fin d) K)}
         rw [← blkL_mul hcc (hc y y.2), det_mul] }
   have hF : F ⟨u, hu⟩ = 1 := by
     have hperf' : Group.IsPerfect M := Subgroup.isPerfect_iff.2 hperf
-    have hle := Abelianization.commutator_subset_ker F
+    have hle := Group.Abelianization.commutator_le_ker F
     rw [Group.isPerfect_def.1 hperf'] at hle
     exact hle (mem_top _)
   have hdet1 : (blkL c ((u : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)).det = 1 := by

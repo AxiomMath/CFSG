@@ -33,7 +33,7 @@ private theorem mem_alternatingGroup_of_odd {α : Type*} [Fintype α] [Decidable
 private theorem alt_five_index_ne_three (H : Subgroup (alternatingGroup (Fin 5))) :
     H.index ≠ 3 := by
   intro h3
-  have := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hdvd := Subgroup.index_normalCore_dvd_factorial_index H
   rw [h3] at hdvd
   rcases H.normalCore_normal.eq_bot_or_eq_top with hb | ht

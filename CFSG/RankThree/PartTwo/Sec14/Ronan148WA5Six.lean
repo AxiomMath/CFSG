@@ -185,6 +185,7 @@ theorem step148HJA5J2Six_of_twelve
   have hJM : J ≤ Y ⊔ A := hJY.trans le_sup_left
   have hYdM : Yd ≤ Y ⊔ A := hYdJ.trans hJM
   obtain ⟨φ⟩ := hJ5
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hJs : IsSimpleGroup ↥(img148 A Y J) := MulEquiv.isSimpleGroup φ
   obtain ⟨hJc, hJZ⟩ := Item148Res5.isComponent_img148 hY.2 hJ hJs
   have h60 : Nat.card (img148 A Y J) = 60 := by

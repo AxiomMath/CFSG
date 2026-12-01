@@ -269,7 +269,8 @@ theorem centralizer_eq_sylow_of_mulEquiv (hK : Nat.card K = 2 ^ (2 * a + 1))
   have hx := congrArg (fun T : Subgroup (suzukiGroup a K) => e x ∈ T) h
   simp only [eq_iff_iff, mem_centralizer_singleton_iff, hQ, mem_map_equiv,
     MulEquiv.symm_apply_apply] at hx
-  rw [mem_centralizer_singleton_iff, ← hx, ← map_mul, ← map_mul, e.injective.eq_iff]
+  rw [mem_centralizer_singleton_iff, ← hx]
+  exact (commute_map_iff e.injective).symm
 
 theorem inf_eq_bot_of_sylow_ne (hK : Nat.card K = 2 ^ (2 * a + 1)) (e : X ≃* suzukiGroup a K)
     {S S' : Sylow 2 X} (hne : S ≠ S') : (S : Subgroup X) ⊓ S' = ⊥ := by
@@ -473,29 +474,29 @@ theorem mem_normalizer_sup {A B : Subgroup G} {n : G} (hA : n ∈ normalizer (A 
 
 theorem card_abelianization_eq_pow_of_pow_mem [Finite G] {r : ℕ} [Fact r.Prime]
     (hD : ∀ x : G, x ^ r ∈ commutator G) (hZ : center G = commutator G)
-    (hc : Nat.card (center G) = r) : ∃ b : ℕ, Nat.card (Abelianization G) = r ^ (2 * b) := by
+    (hc : Nat.card (center G) = r) : ∃ b : ℕ, Nat.card (Group.Abelianization G) = r ^ (2 * b) := by
   obtain ⟨ε⟩ := CFSG.OddSolvableUnitary.nonempty_center_mulEquiv hc
-  have hkill : ∀ v : Additive (Abelianization G), r • v = 0 := by
+  have hkill : ∀ v : Additive (Group.Abelianization G), r • v = 0 := by
     intro v
     obtain ⟨u, rfl⟩ : ∃ u, Additive.ofMul u = v := ⟨Additive.toMul v, rfl⟩
     induction u using QuotientGroup.induction_on with
     | H x =>
-      change r • Additive.ofMul (Abelianization.of x) = 0
+      change r • Additive.ofMul (Group.Abelianization.of x) = 0
       rw [← ofMul_pow, ← map_pow]
-      have : Abelianization.of (x ^ r) = 1 := by
-        rw [← MonoidHom.mem_ker, Abelianization.ker_of]
+      have : Group.Abelianization.of (x ^ r) = 1 := by
+        rw [← MonoidHom.mem_ker, Group.Abelianization.ker_of]
         exact hD x
       rw [this]
       rfl
   have := AddCommGroup.zmodModule hkill
   obtain ⟨B, hBa, hBn, -⟩ := CFSG.OddSolvableUnitary.exists_commForm hZ ε
-  have : Finite (Additive (Abelianization G)) :=
-    Finite.of_surjective (fun x : G => Additive.ofMul (Abelianization.of x))
+  have : Finite (Additive (Group.Abelianization G)) :=
+    Finite.of_surjective (fun x : G => Additive.ofMul (Group.Abelianization.of x))
       fun v => QuotientGroup.mk_surjective (Additive.toMul v)
-  have : Module.Finite (ZMod r) (Additive (Abelianization G)) := Module.Finite.of_finite
+  have : Module.Finite (ZMod r) (Additive (Group.Abelianization G)) := Module.Finite.of_finite
   obtain ⟨b, hb⟩ := LinearMap.BilinForm.IsAlt.even_finrank (K := ZMod r) hBa hBn
   refine ⟨b, ?_⟩
-  change Nat.card (Additive (Abelianization G)) = _
+  change Nat.card (Additive (Group.Abelianization G)) = _
   rw [Module.natCard_eq_pow_finrank (K := ZMod r), Nat.card_zmod, hb, two_mul]
 
 theorem commutatorElement_mul_central {x y z z' : G} (hz : ∀ g : G, z * g = g * z)
@@ -681,8 +682,7 @@ theorem le_or_le_of_mulEquiv_suzukiGroup {H : Type*} [Group H] [Finite H] {Z : S
     have hW₁N : normalizer ((S : Subgroup H) : Set H) ≤ normalizer (W₁ : Set H) := fun n hn =>
       mem_normalizer_sup (hWN hn) (by rw [normalizer_eq_top_iff.mpr hZ₀n]; exact mem_top n)
     have hZW₁ : Z ⊓ W₁ = Z₀ := by
-      rw [hW₁def, ← Subgroup.inf_sup_assoc_of_le
-        (by rw [normalizer_eq_top_iff.mpr hZ₀n]; exact le_top) hZ₀Z]
+      rw [hW₁def, ← Subgroup.inf_sup_assoc_of_le (Subgroup.mul_normal W Z₀) hZ₀Z]
       exact sup_of_le_right hZWZ₀
     have hW₁Z : W₁ ⊔ Z = W ⊔ Z := by rw [hW₁def, sup_assoc, sup_of_le_right hZ₀Z]
     have hnot : ¬ ⁅(S : Subgroup H), (S : Subgroup H)⁆ ≤ W₁ := by

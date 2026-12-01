@@ -113,7 +113,7 @@ theorem map_tailFlag_orthLeviGL (l : Fin s) (B : GL (Fin (d l.succ - d l.castSuc
     exact orthLeviGL_mapsTo hd l B i hv
   · refine ⟨orthLeviGL A hd l B⁻¹ v, orthLeviGL_mapsTo hd l B⁻¹ i hv, ?_⟩
     change (orthLeviGL A hd l B * orthLeviGL A hd l B⁻¹) v = v
-    rw [← map_mul, mul_inv_cancel, map_one, LinearEquiv.coe_one, id]
+    rw [← map_mul, mul_inv_cancel, map_one, FunLike.coe_one_eq_id, id]
 
 theorem orthResMat_orthLeviGL (l : Fin s) (B : GL (Fin (d l.succ - d l.castSucc)) K) :
     orthResMat hd.last (orthLeviGL A hd l B) = 1 := by
@@ -150,7 +150,7 @@ theorem orthResMat_orthLeviGL (l : Fin s) (B : GL (Fin (d l.succ - d l.castSucc)
   have hinv : ((orthExtendGL hd l B)⁻¹ : GL (Fin r) K) = orthExtendGL hd l B⁻¹ :=
     (map_inv _ B).symm
   refine LinearMap.ext fun u => Prod.ext (funext fun c => ?_) ?_
-  · rw [orthResMat_apply, orthLeviGL_apply, orthResProj_apply, dMap_apply, Module.End.one_apply]
+  · rw [orthResMat_apply, orthLeviGL_apply, orthResProj_apply, dMap_apply, one_apply_eq_self]
     rcases c with j | j
     · simp only [hiPart, Sum.elim_inl, Function.comp_def]
       rw [coe_orthExtendGL, key _ _ (hlow u _ (fun p => Or.inl rfl)) _

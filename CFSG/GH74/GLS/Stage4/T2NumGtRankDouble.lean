@@ -37,9 +37,9 @@ theorem l64_rank_double {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       rw [hmap, hz]; exact hg
     exact (Subgroup.mem_map_iff_mem e.injective).1 h1
   have hbb : ∀ v, ρ b (ρ b⁻¹ v) = v := fun v => by
-    rw [← Module.End.mul_apply, ← map_mul]; simp
+    rw [← mul_apply_eq_comp, ← map_mul]; simp
   have hbb' : ∀ v, ρ b⁻¹ (ρ b v) = v := fun v => by
-    rw [← Module.End.mul_apply, ← map_mul]; simp
+    rw [← mul_apply_eq_comp, ← map_mul]; simp
   have hinj : Function.Injective (ρ b) := fun v w h => by
     have := congrArg (ρ b⁻¹) h
     rwa [hbb', hbb'] at this
@@ -54,7 +54,7 @@ theorem l64_rank_double {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
           have ha' : ρ a v = v := ha
           have hc' : ρ c v = v := hc
           show ρ (a * c) v = v
-          rw [map_mul, Module.End.mul_apply, hc', ha']
+          rw [map_mul, mul_apply_eq_comp, hc', ha']
         one_mem' := by
           show ρ 1 v = v
           simp
@@ -62,12 +62,12 @@ theorem l64_rank_double {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
           have ha' : ρ a v = v := ha
           show ρ a⁻¹ v = v
           calc ρ a⁻¹ v = ρ a⁻¹ (ρ a v) := by rw [ha']
-            _ = v := by rw [← Module.End.mul_apply, ← map_mul]; simp }
+            _ = v := by rw [← mul_apply_eq_comp, ← map_mul]; simp }
     have hyS : y ∈ S := hE v hv
     have hbyS : b * y * b⁻¹ ∈ S := by
       show ρ (b * y * b⁻¹) v = v
       calc ρ (b * y * b⁻¹) v = ρ b (ρ y (ρ b⁻¹ v)) := by
-            simp only [map_mul, Module.End.mul_apply]
+            simp only [map_mul, mul_apply_eq_comp]
         _ = ρ b (ρ y w) := by rw [← hwv, hbb']
         _ = ρ b w := by rw [hE w hw]
         _ = v := hwv

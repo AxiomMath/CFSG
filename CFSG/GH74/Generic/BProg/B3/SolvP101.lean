@@ -93,7 +93,8 @@ theorem false_of_unstable
   have hψ' : ∀ i, ψ i ∈ B ⊓ centralizer ({t} : Set (MulAut (↥Jb ⧸ center ↥Jb))) := by
     intro i
     refine mem_inf.2 ⟨⟨ι i, rfl⟩, ?_⟩
-    rw [mem_centralizer_singleton_iff, hψ, MonoidHom.comp_apply, ht, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, hψ, MonoidHom.comp_apply, ht,
+      ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     show piBar e (Subgroup.inclusion hI1C i) * piBar e d0 = piBar e d0 * piBar e (Subgroup.inclusion hI1C i)

@@ -18,8 +18,7 @@ abbrev PG : Type := PresentedGroup P.relatorSet
 
 noncomputable abbrev tg : ℕ → PG := pgen P.relatorSet
 
-theorem gens_eq : P.generatorCount = 2 := by
-  simp [TauCeti.GroupPresentation.generatorCount, TauCeti.Sporadic.fi22Presentation_generatorNames]
+theorem gens_eq : P.generatorCount = 2 := TauCeti.Sporadic.fi22Presentation_generatorCount
 
 theorem wordNat_eq (w : List (ℕ × Bool)) : Fi22B.wordNat w = Co2B.wordNat w := by
   induction w with

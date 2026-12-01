@@ -122,8 +122,9 @@ theorem toTw_injective : Function.Injective (toTw hσ) := Subtype.val_injective
 
 theorem slLong_mem_cent (A : SL(2, fixedField σ)) :
     slLong σ hσ A ∈ Subgroup.centralizer ({τL hσ} : Set (twistedGroup σ)) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-    ← neg_one_mul_comm_SL2]
+  rw [Subgroup.mem_centralizer_singleton_iff]
+  show slLong σ hσ A * slLong σ hσ (-1) = slLong σ hσ (-1) * slLong σ hσ A
+  rw [← map_mul, ← map_mul, ← neg_one_mul_comm_SL2]
 
 theorem slB_mem_cent (B : SL(2, K)) :
     slB σ hσ B ∈ Subgroup.centralizer ({τL hσ} : Set (twistedGroup σ)) := by

@@ -48,7 +48,7 @@ theorem charTwo_sup_of_simple_comp {L S : Subgroup G} (hS2 : IsPGroup 2 ↥S)
   have hQ'n : Q'.Normal := CFSG.pCore_normal
   have hQamb : pCoreOf 2 X = Q'.map X.subtype := by
     unfold pCoreOf
-    try with_reducible rfl
+    with_reducible rfl
   have hmemQ : ∀ x : ↥X, x ∈ Q' ↔ (x : G) ∈ pCoreOf 2 X := by
     intro x
     rw [hQamb]
@@ -79,8 +79,7 @@ theorem charTwo_sup_of_simple_comp {L S : Subgroup G} (hS2 : IsPGroup 2 ↥S)
       rw [inf_pCoreOf_eq hLX hsub] at h1
       obtain ⟨y, hy, hyx⟩ := h1
       have : y = x := Subtype.ext hyx
-      rw [this] at hy
-      assumption
+      rwa [this] at hy
     · intro hx
       have h1 : (x : G) ∈ pCoreOf 2 L := ⟨x, by assumption, rfl⟩
       exact pCoreOf_le_of_isSubnormal' hsub h1
@@ -184,8 +183,7 @@ theorem charTwo_sup_of_simple_comp {L S : Subgroup G} (hS2 : IsPGroup 2 ↥S)
           rw [QuotientGroup.eq_one_iff]
           obtain ⟨z, hz', hzy⟩ := hLO y.2
           have : z = y := Subtype.ext hzy
-          rw [this] at hz'
-          assumption
+          rwa [this] at hz'
       have hnt : Nontrivial (↥L ⧸ CFSG.pCore 2 ↥L) := by
         have : Nontrivial ((↥L ⧸ CFSG.pCore 2 ↥L) ⧸ Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)) :=
           hq.2.1.toNontrivial

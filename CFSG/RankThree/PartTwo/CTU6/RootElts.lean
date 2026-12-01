@@ -45,7 +45,7 @@ theorem embSL3_tv01 (c : F) :
   refine Subtype.ext (Units.ext ?_)
   rw [coe_embSL3, coe_rootHom, toAdd_ofAdd, embSL3Mat, lowBlk_tv σ (by decide), coe_tv (by decide)]
   ext a b
-  fin_cases a <;> fin_cases b <;> simp [pairMat_apply, rootMatrix, one_apply, Fin.rev]
+  fin_cases a <;> fin_cases b <;> simp [pairMat_apply, rootMatrix, Fin.rev]
 
 theorem embSL3_tv10 (c : F) :
     embSL3 σ hσ (tv 1 0 c) =
@@ -54,7 +54,7 @@ theorem embSL3_tv10 (c : F) :
   refine Subtype.ext (Units.ext ?_)
   rw [coe_embSL3, coe_rootHom, toAdd_ofAdd, embSL3Mat, lowBlk_tv σ (by decide), coe_tv (by decide)]
   ext a b
-  fin_cases a <;> fin_cases b <;> simp [pairMat_apply, rootMatrix, one_apply, Fin.rev]
+  fin_cases a <;> fin_cases b <;> simp [pairMat_apply, rootMatrix, Fin.rev]
 
 theorem embSL3_tv12 (c : F) :
     embSL3 σ hσ (tv 1 2 c) =
@@ -63,7 +63,7 @@ theorem embSL3_tv12 (c : F) :
   refine Subtype.ext (Units.ext ?_)
   rw [coe_embSL3, coe_rootHom, toAdd_ofAdd, embSL3Mat, lowBlk_tv σ (by decide), coe_tv (by decide)]
   ext a b
-  fin_cases a <;> fin_cases b <;> simp [pairMat_apply, rootMatrix, one_apply, Fin.rev]
+  fin_cases a <;> fin_cases b <;> simp [pairMat_apply, rootMatrix, Fin.rev]
 
 theorem embSL3_tv21 (c : F) :
     embSL3 σ hσ (tv 2 1 c) =
@@ -72,7 +72,7 @@ theorem embSL3_tv21 (c : F) :
   refine Subtype.ext (Units.ext ?_)
   rw [coe_embSL3, coe_rootHom, toAdd_ofAdd, embSL3Mat, lowBlk_tv σ (by decide), coe_tv (by decide)]
   ext a b
-  fin_cases a <;> fin_cases b <;> simp [pairMat_apply, rootMatrix, one_apply, Fin.rev]
+  fin_cases a <;> fin_cases b <;> simp [pairMat_apply, rootMatrix, Fin.rev]
 
 theorem embSU4_sbEmb_tv01 (c : F) :
     embSU4 σ (sbEmb σ hσ (tv 0 1 c)) =
@@ -84,7 +84,7 @@ theorem embSU4_sbEmb_tv01 (c : F) :
   rw [coe_tv (by decide)]
   ext a b
   fin_cases a <;> fin_cases b <;>
-    simp [blockMat_apply, sbMat, rootMatrix, one_apply, Fin.rev]
+    simp [blockMat_apply, sbMat, rootMatrix, Fin.rev]
 
 theorem embSU4_sbEmb_tv10 (c : F) :
     embSU4 σ (sbEmb σ hσ (tv 1 0 c)) =
@@ -96,7 +96,7 @@ theorem embSU4_sbEmb_tv10 (c : F) :
   rw [coe_tv (by decide)]
   ext a b
   fin_cases a <;> fin_cases b <;>
-    simp [blockMat_apply, sbMat, rootMatrix, one_apply, Fin.rev]
+    simp [blockMat_apply, sbMat, rootMatrix, Fin.rev]
 
 theorem embSU4_comp_sbEmb : (embSU4 σ).comp (sbEmb σ hσ) = (embSL3 σ hσ).comp (blk F 1) := by
   refine hom_ext_sl2 (fun c => ?_) (fun c => ?_)

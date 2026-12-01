@@ -57,7 +57,15 @@ theorem gmat_hasNonabelianFiveSubgroup :
   rw [e1, pow_one, CFSG.Monster.B.Pinned.bcomm_eq_one_iff.2 h21] at e
   exact fiveGen_eight_ne_one e.symm
 
-theorem m_hasNonabelianFiveSubgroup_of_finite [Finite NativeSporadic.M] :
+instance I1434SporS1M_finiteM : Finite NativeSporadic.M := by
+  have hpos : Nat.card CFSG.Open.MonsterY443Derived ≠ 0 := by
+    rw [CFSG.Open.Thm.monster_y443_derived_card]
+    unfold CFSG.Open.monsterOrder
+    norm_num
+  have : Finite CFSG.Open.MonsterY443Derived := Nat.finite_of_card_ne_zero hpos
+  exact Finite.of_equiv _ CFSG.Sporadic.Bridge.Y443.commutatorMulEquiv.toEquiv.symm
+
+theorem m_hasNonabelianFiveSubgroup_of_finite :
     HasNonabelianFiveSubgroup NativeSporadic.M := by
   have hs : Function.Surjective (CFSG.YGroups.Y443.fM.comp
       CFSG.Sporadic.Bridge.Y443.commutatorMulEquiv.toMonoidHom) :=

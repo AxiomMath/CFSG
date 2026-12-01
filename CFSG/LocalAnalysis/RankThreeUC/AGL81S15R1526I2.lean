@@ -52,7 +52,7 @@ theorem exists_fixed_point_mul_aux_central {G : Type} [Group G] [Finite G]
   have : Hc.FiniteIndex := inferInstance
   let ϕ : ↥Hc →* ↥Hc := MonoidHom.id ↥Hc
   have hV : ϕ.transfer = 1 := by
-    have h1 := Abelianization.commutator_subset_ker (ϕ.transfer)
+    have h1 := Group.Abelianization.commutator_le_ker (ϕ.transfer)
     rw [hG, top_le_iff, MonoidHom.ker_eq_top_iff] at h1
     exact h1
   have hzc : ∀ (k : ℕ) (g₀ : G), g₀⁻¹ * z ^ k * g₀ ∈ Hc → g₀⁻¹ * z ^ k * g₀ = z ^ k := by

@@ -682,7 +682,7 @@ private theorem theorem_12_16_quotient_card_lt_four
       hK'cardLe hegt hcardMle hlowerM hlowerL hupper
   let : (K'.subgroupOf K).Normal := by
     rw [hK', section12_ambientDerivedSubgroup_subgroupOf_eq]
-    infer_instance
+    exact Subgroup.derivedSeries_normal K 1
   have hK'subCard : Nat.card (K'.subgroupOf K) = Nat.card K' :=
     natCard_subgroupOf_eq K' K hK'K
   have hquotMul :
@@ -841,7 +841,7 @@ private theorem theorem_12_16_prime_dvd_quotient_card_sub_one
       hfrob0
   have hSNormK : S ≤ Subgroup.normalizer (K : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKleS).1 hfrobS.normal
-  let : (derivedSubgroup K).Characteristic := by infer_instance
+  let : (derivedSubgroup K).Characteristic := Subgroup.derivedSeries_characteristic K 1
   have hNormKDer :
       Subgroup.normalizer (K : Set G) ≤
         Subgroup.normalizer ((derivedSubgroup K).map K.subtype : Set G) :=
@@ -859,7 +859,7 @@ private theorem theorem_12_16_prime_dvd_quotient_card_sub_one
     exact hK'K hz
   have hKsolv : Group.IsSolvable K := by
     let : Group.IsNilpotent K := hKMF.1.2.2.1
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   have hKne : K ≠ ⊥ := ne_of_gt hKpos
   have hKnN : ¬ Ksub ≤ N := by
     intro hle
@@ -873,8 +873,9 @@ private theorem theorem_12_16_prime_dvd_quotient_card_sub_one
       let _ : Group.IsSolvable K := hKsolv
       let : Nontrivial K := (Subgroup.nontrivial_iff_ne_bot (H := K)).2 hKne
       have hcommLt : derivedSubgroup K < (⊤ : Subgroup K) := by
-        simpa [derivedSubgroup, derivedSeries_one, commutator] using
-          Group.IsSolvable.commutator_lt_top_of_nontrivial (G := K)
+        rw [show derivedSubgroup K = _root_.commutator K from
+          Subgroup.derivedSeries_one K]
+        exact Group.IsSolvable.commutator_lt_top_of_nontrivial (G := K)
       refine lt_of_le_of_ne section12_ambientDerivedSubgroup_le ?_
       intro hEq
       have hDtop : derivedSubgroup K = (⊤ : Subgroup K) := by
@@ -912,7 +913,7 @@ private theorem theorem_12_16_prime_dvd_quotient_card_sub_one
     exact hmul
   let : (K'.subgroupOf K).Normal := by
     rw [hK', section12_ambientDerivedSubgroup_subgroupOf_eq]
-    infer_instance
+    exact Subgroup.derivedSeries_normal K 1
   have hambientMul :
       Nat.card (K ⧸ K'.subgroupOf K) * Nat.card K' = Nat.card K := by
     have hmul := (Subgroup.card_eq_card_quotient_mul_card_subgroup
@@ -994,7 +995,7 @@ private theorem theorem_12_16_exists_notation_12_13_data
   have hHL : H ≤ L := section16MFSubgroup_le hHMF
   rcases hHMF.1 with ⟨_hHL', _hHnormal, hHnil, _hHall⟩
   let : Group.IsNilpotent H := hHnil
-  have _ : Group.IsSolvable H := IsNilpotent.to_isSolvable
+  have _ : Group.IsSolvable H := Group.IsNilpotent.to_isSolvable
   let hEquiv : H.subgroupOf L ≃* H := Subgroup.subgroupOfEquivOfLe hHL
   have hHsubSolv : Group.IsSolvable (H.subgroupOf L) :=
     Group.isSolvable_of_isSolvable_injective (f := hEquiv.toMonoidHom) hEquiv.injective
@@ -1462,7 +1463,7 @@ private theorem theorem_12_16_contradiction_of_projection_packages
     theorem_12_16_prime_dvd_quotient_card_sub_one h128copy h129copy
   have hKsolv : Group.IsSolvable K := by
     let : Group.IsNilpotent K := hKMF.1.2.2.1
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   have hKne : K ≠ ⊥ := by
     rcases hTypeIM with ⟨_U, _U1, _U0, hF, _hAlt⟩
     exact ne_of_gt hF.2.2.2.1
@@ -1471,8 +1472,9 @@ private theorem theorem_12_16_contradiction_of_projection_packages
     have _ : Group.IsSolvable K := hKsolv
     have : Nontrivial K := (Subgroup.nontrivial_iff_ne_bot (H := K)).2 hKne
     have hcommLt : derivedSubgroup K < (⊤ : Subgroup K) := by
-      simpa [derivedSubgroup, derivedSeries_one, commutator] using
-        Group.IsSolvable.commutator_lt_top_of_nontrivial (G := K)
+      rw [show derivedSubgroup K = _root_.commutator K from
+        Subgroup.derivedSeries_one K]
+      exact Group.IsSolvable.commutator_lt_top_of_nontrivial (G := K)
     refine lt_of_le_of_ne section12_ambientDerivedSubgroup_le ?_
     intro hEq
     have hDtop : derivedSubgroup K = (⊤ : Subgroup K) := by
@@ -1483,7 +1485,7 @@ private theorem theorem_12_16_contradiction_of_projection_packages
     exact hcommLt.ne hDtop
   let : (K'.subgroupOf K).Normal := by
     rw [hK', section12_ambientDerivedSubgroup_subgroupOf_eq]
-    infer_instance
+    exact Subgroup.derivedSeries_normal K 1
   have hquotMul :
       Nat.card (K ⧸ K'.subgroupOf K) * Nat.card K' = Nat.card K := by
     have hmul := (Subgroup.card_eq_card_quotient_mul_card_subgroup

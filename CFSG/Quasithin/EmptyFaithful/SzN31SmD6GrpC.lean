@@ -324,7 +324,7 @@ def actTrivSub (P H : Subgroup Γ) [P.Normal] [H.Normal] : Subgroup Γ where
     have e : a * b * x * (a * b)⁻¹ * x⁻¹ =
         a * (b * x * b⁻¹ * x⁻¹) * a⁻¹ * (a * x * a⁻¹ * x⁻¹) := by group
     rw [e]
-    exact mul_mem (Subgroup.Normal.conj_mem inferInstance _ (hb x hx) a) (ha x hx)
+    exact mul_mem (Subgroup.Normal.conj_mem _ (hb x hx) a) (ha x hx)
   inv_mem' := fun {a} ha x hx => by
     have hx' : a⁻¹ * x * a ∈ P := Subgroup.Normal.conj_mem' inferInstance x hx a
     have e : a⁻¹ * x * a⁻¹⁻¹ * x⁻¹ = (a * (a⁻¹ * x * a) * a⁻¹ * (a⁻¹ * x * a)⁻¹)⁻¹ := by group
@@ -343,7 +343,7 @@ instance actTrivSub_normal (P H : Subgroup Γ) [P.Normal] [H.Normal] :
         γ * (n * (γ⁻¹ * x * γ) * n⁻¹ * (γ⁻¹ * x * γ)⁻¹) * γ⁻¹ := by group
     show γ * n * γ⁻¹ * x * (γ * n * γ⁻¹)⁻¹ * x⁻¹ ∈ H
     rw [e]
-    exact Subgroup.Normal.conj_mem inferInstance _ ((mem_actTrivSub.mp hn) _ hx') γ
+    exact Subgroup.Normal.conj_mem _ ((mem_actTrivSub.mp hn) _ hx') γ
 
 theorem mem_centralizer_zpowers_iff {n h : Γ} :
     n ∈ Subgroup.centralizer (Subgroup.zpowers h : Set Γ) ↔ n * h = h * n := by

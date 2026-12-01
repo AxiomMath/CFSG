@@ -80,7 +80,7 @@ theorem inspectionArm_psp_two_two_two : InspectionArm fun N _ => LieModel N .PSp
       apply Subtype.ext
       have hxw : (x : Y) ∈ centralizer ({w} : Set Y) := hAw hx
       rw [Subgroup.mem_centralizer_singleton_iff] at hxw
-      simpa using hxw
+      simpa using hxw.eq
     · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAN).toEquiv, hA]
   · have hwh : w * h = h * w := (Subgroup.mem_centralizer_singleton_iff.1 (hH hhH)).symm
     have hh2 : h ^ 2 ∈ N := hAN (hsq h hhH)

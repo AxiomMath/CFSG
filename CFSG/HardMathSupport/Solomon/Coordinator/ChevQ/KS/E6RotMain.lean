@@ -80,7 +80,8 @@ theorem rot_twoLocal_pos (d : RotData S) (π : S →* J) (hπ : π.ker ≤ Subgr
         Subgroup.centralizer ({π d.t} : Set J) := by
       rw [Subgroup.closure_le]
       rintro _ ⟨i, rfl⟩
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, d.t_comm]
+      rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul,
+        ← map_mul, d.t_comm]
     exact Subgroup.mem_centralizer_singleton_iff.1 (this (hEcl he))
   obtain ⟨k, hk⟩ := exists_card_eq_of_isElemAbelian Nat.prime_three hEel
   have hk1 : 1 ≤ k := by

@@ -821,7 +821,7 @@ theorem exists_mem_tsCompl_not_inf_le (hq : q.polarBilin.Nondegenerate)
   have hee : ∀ y : E, e (e y) = y := by
     intro y
     have h1 : e * e = 1 := CFSG.LargeExtraspecial.eichler_mul_self huw
-    rw [← LinearEquiv.mul_apply, h1]
+    rw [← mul_apply_eq_comp, h1]
     rfl
   have heU : ∀ y ∈ U, e y = y := by
     intro y hy

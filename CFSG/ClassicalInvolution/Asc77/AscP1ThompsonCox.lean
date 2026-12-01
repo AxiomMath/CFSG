@@ -397,7 +397,7 @@ theorem card_le_of_cs {M : CoxeterMatrix (Fin n)} {M' : Fin n → Fin n → ℕ}
     have := isRel_simple cs
     exact ⟨this.sq, fun i j hij => this.comm i j (by rw [hM]; exact hij),
       fun i j hij => this.braid i j (by rw [hM]; exact hij)⟩
-  exact finite_card_le_of_closure_eq_top cs.subgroup_closure_range_simple (h hR)
+  exact finite_card_le_of_closure_eq_top cs.subgroupClosure_range_simple (h hR)
 
 theorem exists_mulEquiv_of_card_le {M : CoxeterMatrix (Fin n)} {W : Type*} [Group W]
     (cs : CoxeterSystem M W) [Finite W] {Q : Type*} [Group Q] [Finite Q] (f : Fin n → Q)

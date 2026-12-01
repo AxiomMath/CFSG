@@ -50,7 +50,7 @@ theorem a6_psl_field_witness (τ : K ≃+* K) {D : Subgroup ↥(fixedSubgroup (p
   rw [pslFieldAut_mk]
   congr 1
   ext i j
-  simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply, ψ]
+  simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply, ψ]
   exact fixedField_coe K τ _
 
 end Field

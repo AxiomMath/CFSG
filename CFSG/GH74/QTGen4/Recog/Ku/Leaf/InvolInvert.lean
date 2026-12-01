@@ -170,13 +170,15 @@ private theorem invol_of_lift
       rw [map_mul, hx₀τ, hτ2]
     exact (Ψ.ker _).mp h1
 
-private theorem pre_stabAlt_eq [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA]
-    [KuLeaf LeafEqKuAOfElemAbelian] [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW]
+private theorem pre_stabAlt_eq
+    (hCard : KuLeaf LeafCardKuA) (hComm : KuLeaf LeafIsMulCommutativeKuA)
+    (hEq : KuLeaf LeafEqKuAOfElemAbelian) (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA)
+    (hV2W : KuLeaf LeafKuV2LeKuW)
     (h : KuHyp G T M H P z) (Ψ : KuA6Model (kuA P H) (kuW P H) (kuV2 T M) (kuN P H) z) :
     Ψ.pre stabAlt = M ⊓ Subgroup.normalizer (kuV2 T M : Set G) := by
   have hle : M ⊓ Subgroup.normalizer (kuV2 T M : Set G) ≤ Ψ.pre stabAlt := by
     intro x hx
-    have hxN : x ∈ kuN P H := h.M_inf_normalizer_V2_le_kuN hx
+    have hxN : x ∈ kuN P H := h.M_inf_normalizer_V2_le_kuN hCard hComm hEq hTC hV2W hx
     exact (Ψ.mem_pre_iff _).mpr ⟨hxN, Subgroup.mem_inf.mpr
       ⟨pi_mem_stabS_of_normalizer Ψ hxN hx.2, Ψ.π_alt _⟩⟩
   have hcard : Nat.card ↥(Ψ.pre stabAlt) =
@@ -184,18 +186,21 @@ private theorem pre_stabAlt_eq [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutative
     rw [h.card_pre Ψ inf_le_right, card_stabAlt, h.card_M_inf_normalizer_kuV2]
   exact (Subgroup.eq_of_le_of_card_ge hle hcard.le).symm
 
-private theorem mem_X_of_mem_L2 [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA]
-    [KuLeaf LeafEqKuAOfElemAbelian] [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW]
+private theorem mem_X_of_mem_L2
+    (hCard : KuLeaf LeafCardKuA) (hComm : KuLeaf LeafIsMulCommutativeKuA)
+    (hEq : KuLeaf LeafEqKuAOfElemAbelian) (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA)
+    (hV2W : KuLeaf LeafKuV2LeKuW)
     (h : KuHyp G T M H P z) (Ψ : KuA6Model (kuA P H) (kuW P H) (kuV2 T M) (kuN P H) z) {y : G}
     (hy : y ∈ oTwoUpper M ⊓ Ψ.L2) :
     y ∈ oTwoUpper M ⊓ Subgroup.normalizer (kuV2 T M : Set G) := by
   have h1 : y ∈ oTwoUpper M ⊓ kuN P H :=
     Subgroup.mem_inf.mpr ⟨(Subgroup.mem_inf.mp hy).1, Ψ.pre_le_N lamS (Subgroup.mem_inf.mp hy).2⟩
-  rwa [h.oTwoUpper_inf_kuN_eq] at h1
+  rwa [h.oTwoUpper_inf_kuN_eq hCard hComm hEq hTC hV2W] at h1
 
 theorem exists_t_inverting
-    [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA] [KuLeaf LeafEqKuAOfElemAbelian]
-    [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW]
+    (hCard : KuLeaf LeafCardKuA) (hComm : KuLeaf LeafIsMulCommutativeKuA)
+    (hEq : KuLeaf LeafEqKuAOfElemAbelian) (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA)
+    (hV2W : KuLeaf LeafKuV2LeKuW)
     (h : KuHyp G T M H P z)
     (Ψ : KuA6Model (kuA P H) (kuW P H) (kuV2 T M) (kuN P H) z) {y : G}
     (hy : y ∈ oTwoUpper M ⊓ Ψ.L2) (hy3 : orderOf y = 3) :
@@ -203,24 +208,25 @@ theorem exists_t_inverting
   have hyL2 : y ∈ Ψ.L2 := (Subgroup.mem_inf.mp hy).2
   obtain ⟨hyN, -⟩ := (Ψ.mem_pre_iff lamS).mp hyL2
   have hyX : y ∈ M ⊓ Subgroup.normalizer (kuV2 T M : Set G) := by
-    have h1 := mem_X_of_mem_L2 h Ψ hy
+    have h1 := mem_X_of_mem_L2 hCard hComm hEq hTC hV2W h Ψ hy
     exact ⟨oTwoUpper_le M h1.1, h1.2⟩
   have hXN : M ⊓ Subgroup.normalizer (kuV2 T M : Set G) ≤ kuN P H :=
-    h.M_inf_normalizer_V2_le_kuN
+    h.M_inf_normalizer_V2_le_kuN hCard hComm hEq hTC hV2W
   have hσ : Ψ.π ⟨y, hyN⟩ ∈ stabAlt :=
     Subgroup.mem_inf.mpr ⟨pi_mem_stabS_of_normalizer Ψ hyN hyX.2, Ψ.π_alt _⟩
   obtain ⟨τ, hτ2, hτ, hτy⟩ := stabAlt_invert _ (pi_pow_three Ψ hyN hy3) hσ
   obtain ⟨n, hn⟩ := Ψ.π_surj τ (Subgroup.mem_inf.mp hτ).2
   have hnX : (n : G) ∈ M ⊓ Subgroup.normalizer (kuV2 T M : Set G) := by
-    rw [← pre_stabAlt_eq h Ψ]
+    rw [← pre_stabAlt_eq hCard hComm hEq hTC hV2W h Ψ]
     exact (Ψ.mem_pre_iff _).mpr ⟨n.2, by
       show Ψ.π n ∈ _
       rw [hn]; exact hτ⟩
   exact invol_of_lift Ψ hXN hyX hy3 (fpf_of_mem_L2 Ψ hyL2 hy3) hnX hn hτ2 hτy
 
 theorem exists_j_inverting
-    [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA] [KuLeaf LeafEqKuAOfElemAbelian]
-    [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW]
+    (_hCard : KuLeaf LeafCardKuA) (_hComm : KuLeaf LeafIsMulCommutativeKuA)
+    (_hEq : KuLeaf LeafEqKuAOfElemAbelian) (_hTC : KuLeaf LeafTInfCentralizerKuWLeKuA)
+    (_hV2W : KuLeaf LeafKuV2LeKuW)
     (_h : KuHyp G T M H P z)
     (Ψ : KuA6Model (kuA P H) (kuW P H) (kuV2 T M) (kuN P H) z) {y : G}
     (hy : y ∈ oTwoUpper M ⊓ Ψ.L2) (hy3 : orderOf y = 3) :
@@ -264,8 +270,9 @@ theorem exists_t₁_inverting (h : KuHyp G T M H P z) {y : G} (hy : y ∈ oTwoUp
     exact (hmem _).mp h1
 
 theorem cube_of_inverting
-    [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA] [KuLeaf LeafEqKuAOfElemAbelian]
-    [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW]
+    (hCard : KuLeaf LeafCardKuA) (hComm : KuLeaf LeafIsMulCommutativeKuA)
+    (hEq : KuLeaf LeafEqKuAOfElemAbelian) (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA)
+    (hV2W : KuLeaf LeafKuV2LeKuW)
     (h : KuHyp G T M H P z)
     (Ψ : KuA6Model (kuA P H) (kuW P H) (kuV2 T M) (kuN P H) z) {y t j : G}
     (hy3 : orderOf y = 3) (hyL : y ∈ oTwoUpper M ⊓ Ψ.L2)
@@ -273,9 +280,9 @@ theorem cube_of_inverting
     (hj : j ∈ Ψ.L2) (hjy : j * y * j⁻¹ = y⁻¹) : (t * j) ^ 3 = 1 := by
   have hyL2 : y ∈ Ψ.L2 := (Subgroup.mem_inf.mp hyL).2
   obtain ⟨hyN, hyπ⟩ := (Ψ.mem_pre_iff lamS).mp hyL2
-  have hyX := mem_X_of_mem_L2 h Ψ hyL
+  have hyX := mem_X_of_mem_L2 hCard hComm hEq hTC hV2W h Ψ hyL
   have hstab := pi_mem_stabS_of_normalizer Ψ hyN hyX.2
-  have htN : t ∈ kuN P H := h.M_inf_normalizer_V2_le_kuN ht
+  have htN : t ∈ kuN P H := h.M_inf_normalizer_V2_le_kuN hCard hComm hEq hTC hV2W ht
   have hjN : j ∈ kuN P H := Ψ.pre_le_N lamS hj
   have hcN : t * j ∈ kuN P H := Subgroup.mul_mem _ htN hjN
   have hcy : (t * j) * y * (t * j)⁻¹ = y := by

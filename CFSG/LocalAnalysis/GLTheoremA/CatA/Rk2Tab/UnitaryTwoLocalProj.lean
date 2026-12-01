@@ -507,10 +507,10 @@ theorem projective_gx_mem {F : Type} [Field F] [Finite F] [CharP F 2] {f d r : �
         D.hWE ((x : Er)⁻¹) (Er.inv_mem (x : Er).2) _ hv'
       have h3 : natRep (StatedSU d (2 ^ f) F) ((x : Er)⁻¹)
           (natRep (StatedSU d (2 ^ f) F) (x : Er) v) = v := by
-        rw [← Module.End.mul_apply, ← map_mul]
+        rw [← mul_apply_eq_comp, ← map_mul]
         have hxx : (((x : Er) : StatedSU d (2 ^ f) F))⁻¹ *
             ((x : Er) : StatedSU d (2 ^ f) F) = 1 := inv_mul_cancel _
-        rw [hxx, map_one, Module.End.one_apply]
+        rw [hxx, map_one, one_apply_eq_self]
       rwa [h3] at h1
     · intro hv
       simpa only [projective_gx_apply] using D.hWE (x : Er) (x : Er).2 v hv

@@ -10,6 +10,7 @@ namespace CFSG.Sporadic.Recognition.LyonsSims
 
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.Stage12.McLRec
   CFSG.Sporadic.LySchreier CFSG.Sporadic.Ly
+open Certificates.certificate3085 (lySeed)
 
 theorem isConj_of_equiv_of_involutions {K L : Type*} [Group K] [Group L] (e : K ≃* L)
     (h : ∀ u v : L, orderOf u = 2 → orderOf v = 2 → IsConj u v) {u v : K} (hu : orderOf u = 2)
@@ -24,8 +25,8 @@ theorem isConj_of_equiv_of_involutions {K L : Type*} [Group K] [Group L] (e : K 
 theorem ly_isConj_of_involutions
     {u v : Blueprint.NativeSporadic.Ly} (hu : orderOf u = 2)
     (hv : orderOf v = 2) : IsConj u v := by
-  refine isConj_of_equiv_of_involutions (K := Blueprint.NativeSporadic.Ly) (L := J)
-    (by exact lyEquivJ) ?_ hu hv
+  refine isConj_of_equiv_of_involutions (K := Blueprint.NativeSporadic.Ly) (L := J lySeed)
+    (by exact lyEquivJ lySeed) ?_ hu hv
   intro a b ha hb
   obtain ⟨x, hx⟩ := involution_centralizer_fusion_generator.2 a ha
   obtain ⟨y, hy⟩ := involution_centralizer_fusion_generator.2 b hb
@@ -34,7 +35,7 @@ theorem ly_isConj_of_involutions
   group
 
 theorem card_lyC :
-    Nat.card ↥lyC = 39916800 := by
+    Nat.card ↥(lyC lySeed) = 39916800 := by
   rw [← full_involution_centralizer.2]
   exact Nat.card_congr (MulEquiv.subgroupCongr lyC_eq_centralizer).toEquiv
 

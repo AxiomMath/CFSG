@@ -52,7 +52,7 @@ theorem exists_fixed_subgroup_eightyOne {π : Bool} {p f : ℕ} (hK : PiField π
     apply Units.ext
     rw [Units.val_pow_eq_pow_val, Sec4.coe_cycThree, Units.val_one]
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [pow_succ, mul_apply, Fin.sum_univ_three]
+    fin_cases i <;> fin_cases j <;> simp [pow_succ]
   have hc₃p : IsPGroup 3 (Subgroup.zpowers (cycThree : GL (Fin 3) K)) := by
     refine IsPGroup.of_card (n := 1) ?_
     rw [Nat.card_zpowers, pow_one]
@@ -70,8 +70,8 @@ theorem exists_fixed_subgroup_eightyOne {π : Bool} {p f : ℕ} (hK : PiField π
     change diagUnits _ _ _ = cycThree * diagUnits _ _ _ * cycThree⁻¹
     rw [Sec4.cycThree_conj_diagUnits]
     congr 1
-    all_goals (try simp only [Subgroup.coe_mul, Subgroup.coe_inv])
-    all_goals (try group)
+    simp only [Subgroup.coe_mul, Subgroup.coe_inv]
+    group
   set X := Subgroup.zpowers (cycThree : GL (Fin 3) K) ⊔ D₉ with hX
   have hXp : IsPGroup 3 X := IsPGroup.to_sup_of_normal_right' hc₃p hD₉p hc₃N
   have hXSL : X ≤ slPi π 3 (p ^ f) K := sup_le (Subgroup.zpowers_le.mpr hc₃SL) hD₉SL
@@ -95,8 +95,10 @@ theorem exists_fixed_subgroup_eightyOne {π : Bool} {p f : ℕ} (hK : PiField π
               ProjGenLinGroup.mk (cycThree : GL (Fin 3) K) := by group
         _ = dbar * ProjGenLinGroup.mk (cycThree : GL (Fin 3) K) := by rw [e2]
     · rintro _ ⟨⟨a, b⟩, rfl⟩
-      rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, hdbar, ← map_mul,
-        ← map_mul]
+      rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, hdbar]
+      change ProjGenLinGroup.mk (φ (a, b)) * ProjGenLinGroup.mk (diagTau hτ) =
+        ProjGenLinGroup.mk (diagTau hτ) * ProjGenLinGroup.mk (φ (a, b))
+      rw [← map_mul, ← map_mul]
       congr 1
       apply Units.ext
       rw [Units.val_mul, Units.val_mul]
@@ -195,7 +197,7 @@ theorem exists_fixed_subgroup_eightyOne {π : Bool} {p f : ℕ} (hK : PiField π
     change (l : K) = ((torusHom (((a : Kˣ), (b : Kˣ))⁻¹) : GL (Fin 3) K) *
       ((cycThree : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) 0 0 at hm
     rw [coe_torusHom, Sec4.coe_cycThree] at hm
-    simp [mul_apply, Fin.sum_univ_three] at hm
+    simp at hm
   have : Finite (ProjGenLinGroup (Fin 3) K) :=
     Finite.of_surjective _ (ProjGenLinGroup.mk_surjective (n := Fin 3) (R := K))
   have hXbar : 81 ≤ Nat.card Xbar := by

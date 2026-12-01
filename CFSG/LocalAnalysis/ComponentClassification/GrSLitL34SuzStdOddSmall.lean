@@ -126,7 +126,7 @@ private theorem isSolvable_centralizer_of_l34SuzOdd (hS : L34SuzOddSetting A t) 
     have hp : IsPGroup 2 (↥X ⧸ CFSG.oddCore ↥X) :=
       IsPGroup.of_card (n := 1) (by rw [hquotcard]; norm_num)
     have : Group.IsNilpotent (↥X ⧸ CFSG.oddCore ↥X) := hp.isNilpotent
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   have : Group.IsSolvable (↥X ⧸ CFSG.oddCore ↥X) := hquot
   exact CFSG.isSolvable_of_normal_subgroup_and_quotient (CFSG.oddCore ↥X)
 

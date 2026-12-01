@@ -22,7 +22,7 @@ theorem apply_mem_commutatorSpace {H : Subgroup (U ≃ₗ[K] U)} {h : U ≃ₗ[K
     have h2 : h u - u ∈ HardMathSupport.Kantor79.commutatorSpace H :=
       Submodule.subset_span ⟨h, hh, u, rfl⟩
     have heq : h (g u - u) = (h * g) u - u - (h u - u) := by
-      rw [map_sub, LinearEquiv.mul_apply]
+      rw [map_sub, mul_apply_eq_comp]
       abel
     change h (g u - u) ∈ HardMathSupport.Kantor79.commutatorSpace H
     rw [heq]

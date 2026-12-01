@@ -351,7 +351,7 @@ private theorem decRun_cons (M : Nat) (ch : Char) (cs : List Char) (ph i j acc :
         (Nat.beq ph 1) := by
   unfold decRun
   simp only [strictB_eq]
-  try rfl
+  rfl
 
 private theorem row128_eq (M r : Nat) : row128 M r = (M >>> (128 * r)) % 2 ^ 128 := by
   unfold row128

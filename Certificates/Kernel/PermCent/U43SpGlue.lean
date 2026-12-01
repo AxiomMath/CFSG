@@ -69,7 +69,7 @@ theorem sp_none_qE {g : Equiv.Perm (Fin 820)} (hg : g ∈ P)
     exact cy.mul_left (commute_tP_r0 k).inv_left
   have hgP : phi g ∈ psi.range ⊓ centralizer ({tRep 0} : Set (Equiv.Perm (Fin 820))) := by
     refine mem_inf.2 ⟨P_eq_range ▸ phi_mem hg, mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← conj_r0, ← map_mul, ← map_mul, cg.eq]
+    rw [commute_iff_eq, ← conj_r0, ← map_mul, ← map_mul, cg.eq]
   obtain ⟨i, hi, hpi⟩ := cen0_facts.1 _ hgP
   have hS := (crep_fr (prep_tPK k)).1
   have hL1 : q8Elems (tRep 0) (phi (qE 3)) (phi (qE 4)) = L1E.map phi := by

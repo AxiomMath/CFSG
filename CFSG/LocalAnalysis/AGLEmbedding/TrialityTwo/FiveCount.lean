@@ -22,13 +22,13 @@ theorem pow_apply_of_mem_fixedSpace {φ : V ≃ₗ[K] V} {v : V} (hv : v ∈ fix
     (φ ^ n) v = v := by
   induction n with
   | zero => simp
-  | succ n ih => rw [pow_succ', LinearEquiv.mul_apply, ih, mem_fixedSpace.mp hv]
+  | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, mem_fixedSpace.mp hv]
 
 theorem pow_apply_mem {φ : V ≃ₗ[K] V} {W : Submodule K V} (hW : ∀ w ∈ W, φ w ∈ W) (n : ℕ)
     {w : V} (hw : w ∈ W) : (φ ^ n) w ∈ W := by
   induction n with
   | zero => simpa using hw
-  | succ n ih => rw [pow_succ', LinearEquiv.mul_apply]; exact hW _ ih
+  | succ n ih => rw [pow_succ', mul_apply_eq_comp]; exact hW _ ih
 
 theorem exists_pow_eq {φ : V ≃ₗ[K] V} (hφ : φ ^ 5 = 1) {h : V ≃ₗ[K] V}
     (hh : h ∈ Subgroup.zpowers φ) : ∃ n : ℕ, φ ^ n = h :=
@@ -123,7 +123,7 @@ theorem normSum_mem_fixedSpace (hφ : φ ^ 5 = 1) (x : V) : normSum φ x ∈ fix
   simp only [hφ, pow_zero] at h
   have h' := add_right_cancel h
   rw [← h']
-  exact Finset.sum_congr rfl fun i _ => by rw [pow_succ', LinearEquiv.mul_apply]
+  exact Finset.sum_congr rfl fun i _ => by rw [pow_succ', mul_apply_eq_comp]
 
 omit [Finite K] [FiniteDimensional K V] in
 theorem normSum_mem {W : Submodule K V} (hW : ∀ w ∈ W, φ w ∈ W) {x : V} (hx : x ∈ W) :

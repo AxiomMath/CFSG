@@ -34,7 +34,7 @@ theorem not_dvd_card_centralizer_seven {τ : Perm (Fin 7)} {p : ℕ} (hp : p.Pri
   have hk1 : 1 ≤ k := Nat.pos_of_ne_zero hk
   have hp7 : p ≤ 7 := by nlinarith
   have hk7 : k ≤ 3 := by nlinarith
-  interval_cases p <;> (try norm_num at hp) <;> interval_cases k <;> first | omega | decide
+  interval_cases p <;> interval_cases k <;> first | omega | decide
 
 theorem eq_one_of_fix_alt7 (α : MulAut (alternatingGroup (Fin 7)))
     (H : Subgroup (alternatingGroup (Fin 7))) (hH : Nat.card H = 360)

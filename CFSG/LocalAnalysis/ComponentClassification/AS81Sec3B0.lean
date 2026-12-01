@@ -458,7 +458,7 @@ theorem exists_hom_invE
       suzM ⊓ centralizer ({π₀ z'} : Set (Equiv.Perm (Fin 1782))) := by
     rintro _ ⟨t, ht, rfl⟩
     refine mem_inf.mpr ⟨hπ₀M t, mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [← map_mul, ← map_mul]
+    rw [commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (mem_centralizer_iff.mp hzc _ (mem_subgroupOf.mp ht))
   have hdvd : 2 ^ 13 ∣ Nat.card (suzM ⊓ centralizer ({π₀ z'} : Set (Equiv.Perm (Fin 1782))) :

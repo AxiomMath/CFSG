@@ -190,7 +190,7 @@ end SmithConf
 theorem exists_card_extraspecial {P : Type*} [Group P] [Finite P]
     (hP : IsExtraspecialPGroup 2 P) : ∃ w : ℕ, Nat.card P = 2 ^ (1 + 2 * w) := by
   let _ := GroupTheory.extraspecialQuotientModule hP
-  have : Module.Finite (ZMod 2) (Additive (Abelianization P)) := Module.Finite.of_finite
+  have : Module.Finite (ZMod 2) (Additive (Group.Abelianization P)) := Module.Finite.of_finite
   have hnd := RankThree.Literature.FSmith.extraspecialQuadForm_nondegenerate hP
   have halt : (RankThree.Literature.FSmith.extraspecialQuadForm hP).polarBilin.IsAlt :=
     fun v => by
@@ -200,7 +200,7 @@ theorem exists_card_extraspecial {P : Type*} [Group P] [Finite P]
   refine ⟨m, ?_⟩
   have h1 := card_eq_card_quotient_mul_card_subgroup (commutator P)
   have h2 : Nat.card (P ⧸ commutator P) = 2 ^ (m + m) := by
-    change Nat.card (Additive (Abelianization P)) = _
+    change Nat.card (Additive (Group.Abelianization P)) = _
     rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod, hm]
   rw [h1, h2, hP.2.1, hP.2.2.2]
   ring

@@ -63,7 +63,8 @@ theorem range_sigma2_perfect (H : JSetup x K A a D J J₁ J₂) :
 theorem range_sigma2_le_centralizer (H : JSetup x K A a D J J₁ J₂) :
     (sigma2 H.hJa H.hJ₂).range ≤ centralizer ({beta0 H} : Set (J0 a J)) := by
   rintro _ ⟨k, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, beta0_eq_sigma2, ← map_mul, ← map_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, beta0_eq_sigma2, ← map_mul,
+    ← map_mul]
   congr 1
   apply Subtype.ext
   show (k : G) * (x * a) = (x * a) * (k : G)

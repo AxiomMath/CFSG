@@ -81,7 +81,7 @@ theorem isSemisimple_of_mul_self_eq_one {V : Type} [AddCommGroup V] [Module K V]
 theorem iSup_maxGenEigenspace_eq_top_of_mul_self {V : Type} [AddCommGroup V] [Module K V]
     (h2 : (2 : K) ≠ 0) {f : Module.End K V} (hf : f * f = 1) :
     ⨆ μ : K, f.maxGenEigenspace μ = ⊤ := by
-  have hf2 : ∀ w, f (f w) = w := fun w => by rw [← Module.End.mul_apply, hf, Module.End.one_apply]
+  have hf2 : ∀ w, f (f w) = w := fun w => by rw [← mul_apply_eq_comp, hf, one_apply_eq_self]
   have h2' : (2 : K)⁻¹ + 2⁻¹ = 1 := by rw [← two_mul, mul_inv_cancel₀ h2]
   refine eq_top_iff.2 fun v _ => ?_
   have hp : f (v + f v) = (1 : K) • (v + f v) := by
@@ -130,7 +130,7 @@ theorem eigen_sign {V ι : Type} [AddCommGroup V] [Module K V] {F : ι → Modul
     χ i = 1 ∨ χ i = -1 := by
   obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hχ
   have hva : F i v = χ i • v := apply_of_mem_jointEigen hv i
-  have h1 : F i (F i v) = v := by rw [← Module.End.mul_apply, hF i, Module.End.one_apply]
+  have h1 : F i (F i v) = v := by rw [← mul_apply_eq_comp, hF i, one_apply_eq_self]
   rw [hva, map_smul, hva, smul_smul] at h1
   have h3 : (χ i * χ i - 1) • v = 0 := by rw [sub_smul, one_smul, h1, sub_self]
   rcases smul_eq_zero.1 h3 with h | h

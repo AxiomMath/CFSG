@@ -33,7 +33,8 @@ omit [Finite G] in
 theorem mem_Cen_iff_stab (H : OmSet S e ψ) (het : Multiplicative.toAdd (e t) = tau0)
     (n : ↥(Nor S)) :
     (n : G) ∈ Cen (t : G) ↔ ψ n ∈ MulAction.stabilizer OmG tau0 := by
-  rw [Subgroup.mem_centralizer_singleton_iff, H.comm_iff, het, MulAction.mem_stabilizer_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, H.comm_iff, het,
+    MulAction.mem_stabilizer_iff]
 
 @[expose] noncomputable def psiY (H : OmSet S e ψ) (het : Multiplicative.toAdd (e t) = tau0) :
     ↥(Nor S ⊓ Cen (t : G)) →* ↥(MulAction.stabilizer OmG tau0) :=

@@ -113,7 +113,7 @@ theorem JThree_mem_centralizer [Finite K] (h4 : 4 ≤ Nat.card K) (B : SL(2, K))
     spinAction (quadOdd 3 K) g (oddVec 3 K i s) = oddVec 3 K i s}
   mul_mem' := by
     intro a b ha hb i s hi
-    rw [map_mul, LinearEquiv.mul_apply, hb i s hi, ha i s hi]
+    rw [map_mul, mul_apply_eq_comp, hb i s hi, ha i s hi]
   one_mem' := fun i s _ => by rw [map_one]; rfl
   inv_mem' := by
     intro a ha i s hi
@@ -195,7 +195,7 @@ theorem f2b_holds : F2b := by
         spinAction (quadOdd 3 K) ((oddFrame 3 K).toHypFrame.longSL2 fin3_zero_ne_one true false C)
           (oddVec 3 K 0 true) := by
       intro v C D
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, shortSeven_mem_fixW D 0 true (by decide),
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, shortSeven_mem_fixW D 0 true (by decide),
         (spinAction_JThree_apply C).1, apply_planeL_of_mem_radU v.2]
     have hL1 : ∀ (v : radU K) (C D : SL(2, K)),
         ((v : VEnd K) * spinAction (quadOdd 3 K)
@@ -204,7 +204,7 @@ theorem f2b_holds : F2b := by
         spinAction (quadOdd 3 K) ((oddFrame 3 K).toHypFrame.longSL2 fin3_zero_ne_one true false C)
           (oddVec 3 K 1 true) := by
       intro v C D
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, shortSeven_mem_fixW D 1 true (by decide),
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, shortSeven_mem_fixW D 1 true (by decide),
         (spinAction_JThree_apply C).2, apply_planeL_of_mem_radU v.2]
     have hB : B = B' := JThree_eq_of_apply_eq
       (by rw [← hL0 u B A, ← hL0 u' B' A', hπ])

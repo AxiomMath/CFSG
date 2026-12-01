@@ -39,7 +39,7 @@ theorem evalPoly_apply (T : V →ₗ[ZMod 2] V) (u : V) (a : Fin 6 → ZMod 2) :
 
 theorem apply_pow_apply (T : V →ₗ[ZMod 2] V) (k : ℕ) (x : V) :
     T ((T ^ k) x) = (T ^ (k + 1)) x := by
-  rw [pow_succ', Module.End.mul_apply]
+  rw [pow_succ', mul_apply_eq_comp]
 
 theorem evalPoly_mulX (T : V →ₗ[ZMod 2] V) (u : V) (hu : (T ^ 6) u = (T ^ 3) u + u)
     (a : Fin 6 → ZMod 2) : evalPoly T u (mulX a) = T (evalPoly T u a) := by
@@ -49,7 +49,7 @@ theorem evalPoly_mulX (T : V →ₗ[ZMod 2] V) (u : V) (hu : (T ^ 6) u = (T ^ 3)
   have e3 : mulX a 3 = a 2 + a 5 := rfl
   have e4 : mulX a 4 = a 3 := rfl
   have e5 : mulX a 5 = a 4 := rfl
-  have h2 : T (T u) = (T ^ 2) u := by rw [sq, Module.End.mul_apply]
+  have h2 : T (T u) = (T ^ 2) u := by rw [sq, mul_apply_eq_comp]
   rw [evalPoly_apply, evalPoly_apply, e0, e1, e2, e3, e4, e5]
   simp only [map_add, map_smul]
   rw [h2, apply_pow_apply T 2, apply_pow_apply T 3, apply_pow_apply T 4, apply_pow_apply T 5, hu,
@@ -101,8 +101,8 @@ theorem exists_nf (hV : Module.finrank (ZMod 2) V = 8) (T : V →ₗ[ZMod 2] V) 
     ∃ e : V ≃ₗ[ZMod 2] V8, (∀ v, e (T v) = toLin N1 (e v)) ∨ (∀ v, e (T v) = toLin N2 (e v)) := by
   have : Module.Finite (ZMod 2) V := Module.finite_of_finrank_pos (by omega)
   have hTT : ∀ (a b : ℕ) (x : V), (T ^ a) ((T ^ b) x) = (T ^ (a + b)) x := fun a b x => by
-    rw [pow_add, Module.End.mul_apply]
-  have h9x : ∀ x, (T ^ 9) x = x := fun x => by rw [h9, Module.End.one_apply]
+    rw [pow_add, mul_apply_eq_comp]
+  have h9x : ∀ x, (T ^ 9) x = x := fun x => by rw [h9, one_apply_eq_self]
   have h33 : ∀ x, (T ^ 3) ((T ^ 3) x) = (T ^ 6) x := fun x => hTT 3 3 x
   have h36 : ∀ x, (T ^ 3) ((T ^ 6) x) = x := fun x => (hTT 3 6 x).trans (h9x x)
   have h63 : ∀ x, (T ^ 6) ((T ^ 3) x) = x := fun x => (hTT 6 3 x).trans (h9x x)
@@ -119,9 +119,9 @@ theorem exists_nf (hV : Module.finrank (ZMod 2) V = 8) (T : V →ₗ[ZMod 2] V) 
   set KA : Submodule (ZMod 2) V := LinearMap.ker (T ^ 3 - 1) with hKA
   set KB : Submodule (ZMod 2) V := LinearMap.ker (T ^ 6 - T ^ 3 - 1) with hKB
   have mKA : ∀ x, x ∈ KA ↔ (T ^ 3) x = x := fun x => by
-    rw [hKA, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [hKA, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   have mKB : ∀ x, x ∈ KB ↔ (T ^ 6) x = (T ^ 3) x + x := fun x => by
-    rw [hKB, LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.sub_apply, Module.End.one_apply,
+    rw [hKB, LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.sub_apply, one_apply_eq_self,
       sub_sub, sub_eq_zero]
   have hKAinv : ∀ x ∈ KA, T x ∈ KA := fun x hx => by
     rw [mKA] at hx ⊢
@@ -153,7 +153,7 @@ theorem exists_nf (hV : Module.finrank (ZMod 2) V = 8) (T : V →ₗ[ZMod 2] V) 
   obtain ⟨v0, hv0⟩ : ∃ v0, (T ^ 3) v0 ≠ v0 := by
     by_contra h
     push Not at h
-    exact h3 (LinearMap.ext fun x => by rw [h x, Module.End.one_apply])
+    exact h3 (LinearMap.ext fun x => by rw [h x, one_apply_eq_self])
   set v := (T ^ 3) v0 - v0 with hv
   have hvB : (T ^ 6) v = (T ^ 3) v + v := by
     rw [hv, map_sub, map_sub, h63, h33, ← neg_sub ((T ^ 6) v0) v0, ZModModule.neg_eq_self]
@@ -232,7 +232,7 @@ theorem exists_nf (hV : Module.finrank (ZMod 2) V = 8) (T : V →ₗ[ZMod 2] V) 
       have hu3 : (T ^ 3) u = u := (mKA u).1 huKA
       have hw : T u - u ∈ KA := KA.sub_mem (hKAinv u huKA) huKA
       have hT2w : T (T (T u - u)) = (T u - u) + T (T u - u) := by
-        have e1 : T (T u) = (T ^ 2) u := by rw [sq, Module.End.mul_apply]
+        have e1 : T (T u) = (T ^ 2) u := by rw [sq, mul_apply_eq_comp]
         have e2 : T ((T ^ 2) u) = u := (apply_pow_apply T 2 u).trans hu3
         simp only [map_sub]
         rw [e1, e2, ← neg_sub ((T ^ 2) u) u, ZModModule.neg_eq_self]
@@ -278,7 +278,7 @@ theorem exists_nf (hV : Module.finrank (ZMod 2) V = 8) (T : V →ₗ[ZMod 2] V) 
   have e1 : T (f 0) = f 1 := rfl
   have e2 : T (f 1) = f 2 := by
     show T (T v) = (T ^ 2) v
-    rw [sq, Module.End.mul_apply]
+    rw [sq, mul_apply_eq_comp]
   have e3 : T (f 2) = f 3 := apply_pow_apply T 2 v
   have e4 : T (f 3) = f 4 := apply_pow_apply T 3 v
   have e5 : T (f 4) = f 5 := apply_pow_apply T 4 v

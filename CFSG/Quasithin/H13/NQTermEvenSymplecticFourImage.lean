@@ -25,7 +25,7 @@ open CFSG.Walter.JT (weightSpace mem_weightSpace)
     have h2 : ∀ x, (g : V →ₗ[k] V) (((g⁻¹ : LinearMap.GeneralLinearGroup k V) : V →ₗ[k] V) x) =
         x := fun x => by
       change ((g * g⁻¹ : LinearMap.GeneralLinearGroup k V) : V →ₗ[k] V) x = x
-      rw [mul_inv_cancel, Units.val_one, Module.End.one_apply]
+      rw [mul_inv_cancel, Units.val_one, one_apply_eq_self]
     rw [h2, h2] at h1
     exact h1.symm
 
@@ -292,7 +292,7 @@ theorem exists_small_line_family_of_symplectic {Γ E U : Type*} [Group Γ] [Fini
           have := congrArg Units.val h1
           exact this
         change ρ n v = (1 : Module.End E U) v
-        rw [(mem_weightSpace.mp hv) n, h2, one_smul, Module.End.one_apply]
+        rw [(mem_weightSpace.mp hv) n, h2, one_smul, one_apply_eq_self]
     have h1 : LinearMap.eqLocus (ρ n) 1 = ⊤ := by
       rw [eq_top_iff, ← htop]
       exact iSup_le hle
@@ -389,7 +389,7 @@ theorem exists_small_line_family_of_symplectic {Γ E U : Type*} [Group Γ] [Fini
       intro i
       set v := s (w i) with hv
       have hv' : ρ a v = (Φ i a' : E) • v := by
-        rw [hv, ← Module.End.mul_apply, ← hsa, Module.End.mul_apply, heig, map_smul]
+        rw [hv, ← mul_apply_eq_comp, ← hsa, mul_apply_eq_comp, heig, map_smul]
       set c := e.repr v with hc
       have hvsum : v = ∑ j, c j • w j := by
         conv_lhs => rw [← e.sum_repr v]
@@ -418,17 +418,17 @@ theorem exists_small_line_family_of_symplectic {Γ E U : Type*} [Group Γ] [Fini
       have hpow : ∀ n : ℕ, (s ^ n) (w i) = c ^ n • w i := by
         intro n
         induction n with
-        | zero => rw [pow_zero, pow_zero, one_smul, Module.End.one_apply]
+        | zero => rw [pow_zero, pow_zero, one_smul, one_apply_eq_self]
         | succ n ih =>
-          rw [pow_succ', Module.End.mul_apply, ih, map_smul, hc, smul_smul, pow_succ]
+          rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hc, smul_smul, pow_succ]
       have h1 := hpow (2 ^ m)
-      rw [hsm, Module.End.one_apply] at h1
+      rw [hsm, one_apply_eq_self] at h1
       have h2 : c ^ 2 ^ m = 1 :=
         smul_left_injective E (hw0 i) (h1.symm.trans (one_smul E (w i)).symm)
       have h3 : (c - 1) ^ 2 ^ m = 0 := by rw [sub_pow_char_pow, h2, one_pow, sub_self]
       have hc1 : c = 1 := sub_eq_zero.mp ((pow_eq_zero_iff (pow_ne_zero m two_ne_zero)).mp h3)
       rw [hc, hc1, one_smul]
-    exact e.ext fun i => by rw [hew, hfix i, Module.End.one_apply]
+    exact e.ext fun i => by rw [hew, hfix i, one_apply_eq_self]
   ·
     simp only [Function.Injective, not_forall] at hdist
     obtain ⟨i, j, hij, hne⟩ := hdist

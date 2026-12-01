@@ -16,13 +16,13 @@ theorem exists_inner_of_outSolvable {X : Type} [Group X] (hX : OutSolvable X) {�
     (hΓ : Group.IsPerfect Γ) (ψ : Γ →* MulAut X) (γ : Γ) :
     ∃ x : X, ψ γ = MulAut.conj x := by
   obtain ⟨n, hn⟩ := hX
-  have hds : ∀ m : ℕ, derivedSeries Γ m = ⊤ := by
+  have hds : ∀ m : ℕ, Subgroup.derivedSeries Γ m = ⊤ := by
     intro m
     induction m with
-    | zero => exact derivedSeries_zero Γ
-    | succ m ih => rw [derivedSeries_succ, ih]; exact Group.isPerfect_def.mp hΓ
-  have h1 : ψ γ ∈ (derivedSeries Γ n).map ψ := Subgroup.mem_map_of_mem ψ (by rw [hds n]; trivial)
-  have h2 := hn (map_derivedSeries_le_derivedSeries ψ n h1)
+    | zero => exact Subgroup.derivedSeries_zero Γ
+    | succ m ih => rw [Subgroup.derivedSeries_succ, ih]; exact Group.isPerfect_def.mp hΓ
+  have h1 : ψ γ ∈ (Subgroup.derivedSeries Γ n).map ψ := Subgroup.mem_map_of_mem ψ (by rw [hds n]; trivial)
+  have h2 := hn (Subgroup.map_derivedSeries_le_derivedSeries ψ n h1)
   obtain ⟨x, hx⟩ := h2
   exact ⟨x, hx.symm⟩
 

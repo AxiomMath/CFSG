@@ -37,7 +37,7 @@ private theorem eleven_fixed_le_twentyThree
     rw [← hg,pow_orderOf_eq_one]
     rfl
   have hm := Equiv.Perm.card_fixedPoints_modEq (f := a) (p := 11) (n := 1)
-    (by simpa only [pow_one] using ha)
+    (show a^[11] = id from ha)
   change Fintype.card X % 11 = Fintype.card (fixedBy X g) % 11 at hm
   rw [hcard,← Nat.card_eq_fintype_card] at hm
   omega

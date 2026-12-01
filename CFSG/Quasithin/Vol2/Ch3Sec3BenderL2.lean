@@ -231,11 +231,11 @@ structure BorelL2 (K : Subgroup Γ) (q : ℕ) : Prop where
   cube : ∀ U : Subgroup Γ, IsSylowTwoOf U K → ∃ c ∈ K, c ∈ normalizer (U : Set Γ) ∧
     ∀ x ∈ K, x ∈ normalizer (U : Set Γ) → x ^ 3 ∈ U → ∃ k < 3, x * (c ^ k)⁻¹ ∈ U
 
-noncomputable def toSylow [Fact (Nat.Prime 2)] {K U : Subgroup Γ} (hU : IsSylowTwoOf U K) :
+noncomputable def toSylow {K U : Subgroup Γ} (hU : IsSylowTwoOf U K) :
     Sylow 2 ↥K :=
   IsPGroup.toSylow (hU.2.1.comap_of_injective K.subtype K.subtype_injective) hU.2.2
 
-theorem mem_toSylow [Fact (Nat.Prime 2)] {K U : Subgroup Γ} (hU : IsSylowTwoOf U K) (x : ↥K) :
+theorem mem_toSylow {K U : Subgroup Γ} (hU : IsSylowTwoOf U K) (x : ↥K) :
     x ∈ (toSylow hU : Subgroup ↥K) ↔ (x : Γ) ∈ U :=
   Iff.rfl
 

@@ -95,10 +95,11 @@ theorem mul_not_mem_of_isSolvable [Finite G] (hsol : Group.IsSolvable G) {u v : 
   have hne : commutator G ≠ ⊤ := by
     intro htop
     obtain ⟨n, hn⟩ := (Group.isSolvable_def G).mp hsol
-    have hall : ∀ m, derivedSeries G m = ⊤ := fun m => by
+    have hall : ∀ m, Subgroup.derivedSeries G m = ⊤ := fun m => by
       induction m with
-      | zero => rfl
-      | succ m ih => rw [derivedSeries_succ, ih, ← commutator_def, htop]
+      | zero => exact Subgroup.derivedSeries_zero G
+      | succ m ih =>
+        rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, htop]
     rw [hall n] at hn
     exact top_ne_bot hn
   have hdisj : ∀ x ∈ D, x ∉ commutator G := by
@@ -106,7 +107,7 @@ theorem mul_not_mem_of_isSolvable [Finite G] (hsol : Group.IsSolvable G) {u v : 
     · exact absurd (hS.eq_top_of_subset _ h) hne
     · exact h
   apply hdisj _ huv
-  rw [← Abelianization.ker_of, MonoidHom.mem_ker, map_mul, hS.abelianization_eq hv hu,
+  rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker, map_mul, hS.abelianization_eq hv hu,
     ← map_mul, hS.oddT.mul_self_eq_one hu, map_one]
 
 end Setup

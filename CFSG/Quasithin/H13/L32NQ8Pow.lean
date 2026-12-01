@@ -24,7 +24,7 @@ theorem eq_one_or_eq_of_mem_zpowers {a x : G} (ha : orderOf a = 2)
     rw [Nat.cast_ofNat, h, zpow_one]
 
 theorem mem_cent_iff {g a : G} : g ∈ Subgroup.centralizer {a} ↔ ⁅g, a⁆ = 1 := by
-  rw [Subgroup.mem_centralizer_singleton_iff, commutatorElement_eq_one_iff_mul_comm]
+  rw [Subgroup.mem_centralizer_singleton_iff, commutatorElement_eq_one_iff_commute]
 
 theorem closure_le_centralizer_closure {S T : Set G} (h : ∀ s ∈ S, ∀ t ∈ T, s * t = t * s) :
     Subgroup.closure S ≤ Subgroup.centralizer (Subgroup.closure T : Set G) := by

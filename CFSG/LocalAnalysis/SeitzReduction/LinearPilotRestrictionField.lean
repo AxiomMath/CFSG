@@ -23,9 +23,9 @@ theorem blockMatrix_mul_apply_of_not_mem {I : Finset (Fin n)} (A : Matrix I I K)
     (blockMatrix I A * C) p j = C p j := by
   have h : ∀ q, blockMatrix I A p q = (1 : Matrix (Fin n) (Fin n) K) p q := fun q => by
     rw [blockMatrix_apply, dite_eq_right (fun h => hp h.1)]
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   simp_rw [h]
-  rw [← mul_apply, Matrix.one_mul]
+  rw [← Matrix.mul_apply, Matrix.one_mul]
 
 omit P in
 theorem submatrix_blockMatrix (I : Finset (Fin n)) (A : Matrix I I K) :

@@ -50,7 +50,7 @@ theorem commute_of_commutator_mem_scalars (hodd : Odd (Nat.card K))
   have hcomm : ⁅F₁.La (-1), F₂.La (-1)⁆ w = w := by
     have e1 : (F₁.La (-1))⁻¹ = F₁.La (-1) := inv_eq_of_mul_eq_one_right F₁.La_neg_one_mul_self
     have e2 : (F₂.La (-1))⁻¹ = F₂.La (-1) := inv_eq_of_mul_eq_one_right F₂.La_neg_one_mul_self
-    simp only [commutatorElement_def, e1, e2, LinearEquiv.mul_apply, hw1, hw2]
+    simp only [commutatorElement_def, e1, e2, mul_apply_eq_comp, hw1, hw2]
   have hc1 : c = 1 := by
     have := (hcv w).symm.trans hcomm
     have h' : (c - 1) • w = 0 := by rw [sub_smul, this, one_smul, sub_self]

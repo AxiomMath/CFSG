@@ -123,7 +123,7 @@ theorem card_centralizer_map_equiv {X Y : Type*} [Group X] [Group Y] (φ : X ≃
     simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
     constructor
     · rintro ⟨x, hx, rfl⟩
-      rw [← map_mul, ← map_mul, hx]
+      exact hx.map φ.toMonoidHom
     · intro hy
       refine ⟨φ.symm y, ?_, by simp⟩
       apply φ.injective
@@ -142,6 +142,6 @@ theorem exists_sylow_le_centralizer_of_equiv {X Y : Type*} [Group X] [Group Y] [
   have h1 := Subgroup.mem_centralizer_singleton_iff.mp (hP hp)
   rw [Subgroup.mem_centralizer_singleton_iff]
   apply φ.injective
-  simpa [map_mul] using h1
+  simpa [map_mul] using h1.eq
 
 end CFSG.Quasithin.H13.U3

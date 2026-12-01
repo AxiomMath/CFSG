@@ -66,7 +66,7 @@ theorem translation_preserves_invariants {field group vector : Type*} [Field fie
   intro local_actor
   have commutes := translation_twist_commute subgroup representation actor local_actor
   have applied := congrArg (fun operator => operator function) commutes
-  simpa only [Module.End.mul_apply,
+  simpa only [mul_apply_eq_comp,
     ((leftTwist subgroup representation).mem_invariants _).mp invariant local_actor] using applied.symm
 
 @[expose] noncomputable def induced {field group vector : Type*} [Field field] [Group group]
@@ -89,7 +89,7 @@ theorem averaging_invariant {field group vector : Type*} [Field field] [Group gr
   intro actor
   simp only [averaging, LinearMap.smul_apply, LinearMap.sum_apply, map_smul, map_sum]
   congr 1
-  simp_rw [← Module.End.mul_apply, ← map_mul]
+  simp_rw [← mul_apply_eq_comp, ← map_mul]
   change (∑ current : subgroup, leftTwist subgroup representation (actor * current) function) = _
   apply Fintype.sum_equiv (Equiv.mulLeft actor)
   intro current

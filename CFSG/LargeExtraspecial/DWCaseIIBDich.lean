@@ -86,7 +86,7 @@ theorem mem_axisV_ρ_iff (m : S.M) {c : S.Qt} (hc : c ∈ spanD S) (hc0 : c ≠ 
   have hmz : ((m : G) * k) * S.z * ((m : G) * k)⁻¹ ≠ S.z := by
     rw [← cl_ne_zero_iff hmQ, hmcl]
     exact fun e => hc0 ((LinearEquiv.map_eq_zero_iff _).mp e)
-  rw [← hmcl, axisV_cl hWs hmQ hmz, mem_axisD_mul_iff hWs h1 h2 m, ← LinearEquiv.mul_apply,
+  rw [← hmcl, axisV_cl hWs hmQ hmz, mem_axisD_mul_iff hWs h1 h2 m, ← mul_apply_eq_comp,
     ← Subgroup.coe_mul, ← map_mul, inv_mul_cancel, map_one]
   rfl
 

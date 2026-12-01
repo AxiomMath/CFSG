@@ -19,7 +19,7 @@ theorem card_coxeterMatrix_cartanC_two :
   have h01 : cartanC 2 0 1 = -2 := by decide
   have h10 : cartanC 2 1 0 = -1 := by decide
   have hM : (coxeterMatrix (isFiniteType_cartanC 2)).M 0 1 = 4 := by
-    simp only [coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply, h01, h10]
+    simp only [coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply, h01, h10]
     norm_num
   have h := card_coxeterGroup_fin_two (coxeterMatrix (isFiniteType_cartanC 2))
   omega

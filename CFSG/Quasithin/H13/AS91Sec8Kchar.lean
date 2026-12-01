@@ -17,17 +17,17 @@ namespace Loc49
 variable {G : Type} [Group G] [Finite G] {z : G} (c : Loc49 G z)
 
 theorem exists_derived_mul_R (k : ↥c.K) :
-    ∃ a ∈ derivedSeries ↥c.K 2, (a : G)⁻¹ * (k : G) ∈ c.R := by
+    ∃ a ∈ Subgroup.derivedSeries ↥c.K 2, (a : G)⁻¹ * (k : G) ∈ c.R := by
   obtain ⟨φ, hφs, hφk⟩ := c.K_quot
-  have hperf : ∀ m, derivedSeries (GL (Fin 3) (ZMod 2)) m = ⊤ := by
+  have hperf : ∀ m, Subgroup.derivedSeries (GL (Fin 3) (ZMod 2)) m = ⊤ := by
     intro m
     induction m with
-    | zero => exact derivedSeries_zero _
+    | zero => exact Subgroup.derivedSeries_zero _
     | succ m ih =>
-      rw [derivedSeries_succ, ih, ← commutator_def]
+      rw [Subgroup.derivedSeries_succ, ih, ← commutator_def]
       exact CFSG.EvenSporadicStandard.M12Std.Yosh.commutator_gl32
-  have hmap : (derivedSeries ↥c.K 2).map φ = ⊤ := by rw [map_derivedSeries_eq hφs, hperf]
-  have hk : φ k ∈ (derivedSeries ↥c.K 2).map φ := by rw [hmap]; exact Subgroup.mem_top _
+  have hmap : (Subgroup.derivedSeries ↥c.K 2).map φ = ⊤ := by rw [Subgroup.map_derivedSeries_eq hφs, hperf]
+  have hk : φ k ∈ (Subgroup.derivedSeries ↥c.K 2).map φ := by rw [hmap]; exact Subgroup.mem_top _
   obtain ⟨a, ha, haφ⟩ := Subgroup.mem_map.mp hk
   refine ⟨a, ha, ?_⟩
   have h1 : a⁻¹ * k ∈ φ.ker := by
@@ -91,8 +91,8 @@ theorem kchar' (_hJ : HypJ4 G z) {y : G ⧸ c.G1} (hy : y ∈ c.ptsL) (hyx : y �
     exact this
   obtain ⟨a, ha, har⟩ := c.exists_derived_mul_R ⟨k, hk⟩
   let ι : ↥c.K →* ↥M := Subgroup.inclusion hKM
-  have haM : ι a ∈ derivedSeries ↥M 2 :=
-    map_derivedSeries_le_derivedSeries ι 2 (Subgroup.mem_map_of_mem ι ha)
+  have haM : ι a ∈ Subgroup.derivedSeries ↥M 2 :=
+    Subgroup.map_derivedSeries_le_derivedSeries ι 2 (Subgroup.mem_map_of_mem ι ha)
   let r : ↥M := (ι a)⁻¹ * k
   have hrR : (r : G) ∈ c.R := by
     show ((a : G))⁻¹ * (k : G) ∈ c.R
@@ -100,8 +100,8 @@ theorem kchar' (_hJ : HypJ4 G z) {y : G ⧸ c.G1} (hy : y ∈ c.ptsL) (hyx : y �
   have hkar : k = ι a * r := by
     show k = ι a * ((ι a)⁻¹ * k)
     simp
-  have hφa : φ (ι a) ∈ derivedSeries ↥M 2 :=
-    map_derivedSeries_le_derivedSeries φ.toMonoidHom 2 (Subgroup.mem_map_of_mem φ.toMonoidHom haM)
+  have hφa : φ (ι a) ∈ Subgroup.derivedSeries ↥M 2 :=
+    Subgroup.map_derivedSeries_le_derivedSeries φ.toMonoidHom 2 (Subgroup.mem_map_of_mem φ.toMonoidHom haM)
   have hφaK : ((φ (ι a) : ↥M) : G) ∈ c.K := hkerK _ (hA hφa)
   let P : Subgroup ↥M := c.R.subgroupOf M
   have hPn : P.Normal := ⟨fun n hn m => by

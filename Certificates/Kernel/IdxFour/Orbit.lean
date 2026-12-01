@@ -45,7 +45,7 @@ theorem sub6 {U : Submodule (ZMod 2) V12} (hinv : ∀ s ∈ stabIn E0 a0V, ∀ u
     obtain ⟨s, hs, hsP⟩ := exists_gen hg
     rw [← hsP.apply_code] at hx
     have := hinv s⁻¹ (inv_mem hs) _ hx
-    rw [← LinearEquiv.mul_apply, inv_mul_cancel] at this
+    rw [← mul_apply_eq_comp, inv_mul_cancel] at this
     exact this
   obtain ⟨u, huU, huD⟩ : ∃ u ∈ U, codeOf u ∉ E0Chk.dCodes := by
     by_contra hcon'

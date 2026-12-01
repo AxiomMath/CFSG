@@ -28,7 +28,7 @@ private theorem k328r5c_mem_W_of_commute {V : Type*} [AddCommGroup V] [Module (Z
     ((hg.pow_right 2).add_right hg).add_right (Commute.one_right g)
   rw [k328r5c_W, LinearMap.mem_ker] at hw ⊢
   have := LinearMap.congr_fun h.eq w
-  simp only [Module.End.mul_apply] at this
+  simp only [mul_apply_eq_comp] at this
   rw [← this, hw, map_zero]
 
 private noncomputable def k328r5c_zW {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
@@ -43,7 +43,7 @@ private theorem k328r5c_zW_apply {V : Type*} [AddCommGroup V] [Module (ZMod 2) V
 private theorem k328r5c_zW_rel {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     (z : Module.End (ZMod 2) V) : k328r5c_zW z ^ 2 + k328r5c_zW z + 1 = 0 := by
   refine LinearMap.ext fun w => Subtype.ext ?_
-  simp only [pow_two, LinearMap.add_apply, Module.End.mul_apply, Module.End.one_apply,
+  simp only [pow_two, LinearMap.add_apply, mul_apply_eq_comp, one_apply_eq_self,
     Submodule.coe_add, k328r5c_zW_apply, LinearMap.zero_apply, Submodule.coe_zero]
   exact k328r5c_mem_W.1 w.2
 
@@ -154,7 +154,7 @@ private theorem k328r5c_three_dvd_finrank {V : Type*} [AddCommGroup V] [Module (
     (hρ : ∀ g, Commute (ρ g) z) (hperf : commutator G = ⊤) (g₀ : G) (hg₀ : ρ g₀ = z) :
     3 ∣ Module.finrank OmegaField ↥(k328r5c_W z) := by
   have h1 : k328r5c_delta z ρ hρ g₀ = 1 := by
-    have h := Abelianization.commutator_subset_ker (k328r5c_delta z ρ hρ).toHomUnits
+    have h := Group.Abelianization.commutator_le_ker (k328r5c_delta z ρ hρ).toHomUnits
       (hperf ▸ Subgroup.mem_top g₀)
     simpa [MonoidHom.mem_ker, Units.ext_iff] using h
   rw [k328r5c_delta_self z ρ hρ g₀ hg₀] at h1
@@ -163,8 +163,8 @@ private theorem k328r5c_three_dvd_finrank {V : Type*} [AddCommGroup V] [Module (
 
 private theorem k328r5c_z_cube {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     (z : Module.End (ZMod 2) V) (hz3 : z ^ 3 = 1) (v : V) : z (z (z v)) = v := by
-  rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← pow_two, ← pow_succ, hz3,
-    Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← pow_two, ← pow_succ, hz3,
+    one_apply_eq_self]
 
 
 private theorem k328r5c_finrank_W {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
@@ -381,7 +381,7 @@ private theorem k328r5c_core (z : GL (Fin 7) (ZMod 2)) (hz3 : z ^ 3 = 1) (hz1 : 
   have hrel : zE * (S : (Fin 7 → ZMod 2) →ₗ[ZMod 2] (Fin 7 → ZMod 2)) =
       (S : (Fin 7 → ZMod 2) →ₗ[ZMod 2] (Fin 7 → ZMod 2)) * T k328r5c_zStd.val := by
     refine (Pi.basisFun (ZMod 2) (Fin 7)).ext fun k => ?_
-    simp only [Pi.basisFun_apply, Module.End.mul_apply]
+    simp only [Pi.basisFun_apply, mul_apply_eq_comp]
     show zE (S (Pi.single k 1)) = S (k328r5c_zStd.val.mulVec (Pi.single k 1))
     fin_cases k
     · simpa [c0] using h0

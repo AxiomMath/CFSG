@@ -147,6 +147,7 @@ theorem genUL_smul
   change wAct v0 ((genK ⟨k, hk⟩)⁻¹)⁻¹ x = _
   rw [inv_inv]
 
+open scoped Pointwise in
 theorem closure_genUL :
     Subgroup.closure (genUL '' {k | k < 17}) = ⊤ := by
   have e : genUL '' {k | k < 17} = (Set.range genU)⁻¹ := by

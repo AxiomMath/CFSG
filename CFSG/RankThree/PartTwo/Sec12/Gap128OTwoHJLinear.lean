@@ -51,7 +51,7 @@ theorem forall_apply_eq_of_finrank_le_four [Group.IsPerfect L]
         simp
       map_mul' := fun g h => by
         refine LinearMap.ext fun u => Subtype.ext ?_
-        simp [Module.End.mul_apply] }
+        simp [mul_apply_eq_comp] }
   by_cases hN : ρU.ker ≤ π.ker
   · exact (false_of_finrank_le_four π hπ hdim ρU fun g hg => hN hg).elim
   · have hmap : ρU.ker.map π = ⊤ := by

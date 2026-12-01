@@ -615,7 +615,7 @@ theorem pw_eq : locPairWit CZ A21112.DQ = (pwV, pwA, pwB) := by
   · rfl
   · intro i hi
     have h := MatL.allN_iff.1 p4 i hi
-    try dsimp only
+    dsimp only
     rw [cond_eq (by omega)]
     rw [bIf_eq] at h
     split at h
@@ -626,7 +626,7 @@ theorem pw_eq : locPairWit CZ A21112.DQ = (pwV, pwA, pwB) := by
       simp only [Bool.not_eq_true] at hi'
       rw [hi']
       rfl
-  · try dsimp only
+  · dsimp only
     have hc : (locIsInv A21112.DQ.El[pwV]! && !memR CZ.T CZ.idx A21112.DQ.El[pwV]!) = true := by
       unfold pwI at p5
       rw [bAnd_eq', Bool.and_eq_true] at p5

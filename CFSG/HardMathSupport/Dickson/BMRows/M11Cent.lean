@@ -32,9 +32,9 @@ theorem card_centralizer_inf_map (σ : G ≃* G) (a b : G) :
       Nat.card (Subgroup.centralizer ({a} : Set G) ⊓ Subgroup.centralizer ({b} : Set G) :
         Subgroup G) := by
   refine (Nat.card_congr (σ.toEquiv.subtypeEquiv fun y => ?_)).symm
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, MulEquiv.toEquiv_eq_coe,
-    EquivLike.coe_coe]
-  rw [← map_mul, ← map_mul, ← map_mul, ← map_mul, σ.injective.eq_iff, σ.injective.eq_iff]
+  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+  exact ⟨fun h => ⟨h.1.map σ, h.2.map σ⟩,
+    fun h => ⟨h.1.of_map σ.injective, h.2.of_map σ.injective⟩⟩
 
 theorem exists_conj_le_of_isMaximalTwoSubgroup [Finite G] {T L R : Subgroup G}
     (hT : IsMaximalTwoSubgroup T L) (hRL : R ≤ L) (hR : IsPGroup 2 R) :
@@ -285,7 +285,7 @@ theorem m12LCent_le (u : m12K) :
   have hk : k * u = u * k :=
     Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_prod.1 hp).1
   refine Subgroup.mem_inf.2 ⟨m12L_le_centralizer ⟨_, rfl⟩, ?_⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, m12LHom_apply]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, m12LHom_apply]
   have h1 : (k : Gmat) * u = u * k := congrArg Subtype.val hk
   have h2 : (y : Gmat) * u = u * y := (commute_m12K_zpowers u y).eq.symm
   rw [mul_assoc, h2, ← mul_assoc, h1, mul_assoc]

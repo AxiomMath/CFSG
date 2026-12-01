@@ -123,7 +123,7 @@ theorem mem_famCentS {kb : List (List ℕ)} {g : G} :
       dV ω (listVec τ.rank (kb.get j)) * g := by
   rw [famCentS, Subgroup.mem_iInf]
   exact forall_congr' fun j => by
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 end FamCent
 

@@ -136,7 +136,7 @@ theorem apply_reflK {r : W} {s : Matrix.SpecialLinearGroup (Fin 2) K} (hr : ψ r
 theorem reflK_mul_reflK {r r' : W} {s s' : Matrix.SpecialLinearGroup (Fin 2) K} (hr : ψ r = s)
     (hr' : ψ r' = s') : reflK Q r * reflK Q r' = rhoW ψ (s * s'⁻¹, s⁻¹ * s') := by
   refine LinearEquiv.ext fun w => ψ.injective ?_
-  rw [LinearEquiv.mul_apply, apply_reflK ψ hψ hr, apply_reflK ψ hψ hr', apply_rhoW]
+  rw [mul_apply_eq_comp, apply_reflK ψ hψ hr, apply_reflK ψ hψ hr', apply_rhoW]
   simp only [Matrix.adjugate_mul_distrib, adjugate_adjugate_two, adjugate_coe, _root_.mul_inv_rev,
     inv_inv, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_assoc]
 
@@ -144,7 +144,7 @@ theorem reflK_mul_rhoW_mul_reflK {r : W} {s : Matrix.SpecialLinearGroup (Fin 2) 
     (z : Matrix.SpecialLinearGroup (Fin 2) K × Matrix.SpecialLinearGroup (Fin 2) K) :
     reflK Q r * rhoW ψ z * reflK Q r = rhoW ψ (s * z.2 * s⁻¹, s⁻¹ * z.1 * s) := by
   refine LinearEquiv.ext fun w => ψ.injective ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, apply_reflK ψ hψ hr, apply_rhoW,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, apply_reflK ψ hψ hr, apply_rhoW,
     apply_reflK ψ hψ hr, apply_rhoW]
   simp only [Matrix.adjugate_mul_distrib, adjugate_adjugate_two, adjugate_coe, _root_.mul_inv_rev, inv_inv, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_assoc]
 
@@ -274,7 +274,7 @@ variable [Finite K] [CharP K 2]
 theorem mem_range_rhoW_or_mul_reflK {r : W} (hr : Q r = 1) {g : W ≃ₗ[K] W}
     (hg : ∀ x, Q (g x) = Q x) : g ∈ (rhoW ψ).range ∨ g * reflK Q r ∈ (rhoW ψ).range := by
   have ht : ∀ x, Q (reflK Q r x) = Q x := reflK_isometry Q hr
-  have hgt : ∀ x, Q ((g * reflK Q r) x) = Q x := fun x => by rw [LinearEquiv.mul_apply, hg, ht]
+  have hgt : ∀ x, Q ((g * reflK Q r) x) = Q x := fun x => by rw [mul_apply_eq_comp, hg, ht]
   rw [mem_range_rhoW_iff ψ hψ hg, mem_range_rhoW_iff ψ hψ hgt]
   set g' : DeterminantIsometries K := ⟨_, conjψ_symm_mem ψ hψ hg⟩
   set t' : DeterminantIsometries K := ⟨_, conjψ_symm_mem ψ hψ ht⟩

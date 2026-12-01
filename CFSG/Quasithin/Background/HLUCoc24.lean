@@ -210,7 +210,7 @@ theorem actsBy_ktRho {i : ℕ} (hi : i < 6) : ActsBy (ktRho i) (ktCols i) := by
   rw [← (kt_ok i hi).1]
   exact actsBy_of_xorLin (xorLin_act11 _) (ktRho_toW i)
 
-theorem le_card_cent [Finite (MulAut W11)] : 64 ≤ Nat.card ↥(img11 trQ ⊓ centSub UT) := by
+theorem le_card_cent : 64 ≤ Nat.card ↥(img11 trQ ⊓ centSub UT) := by
   have hgen : ∀ g : ℕ, ktRho (g % 6) ∈ img11 trQ ⊓ centSub UT ∧ ActsBy (ktRho (g % 6))
       (ktCols (g % 6)) := fun g =>
     ⟨⟨ktRho_mem_img _, ktRho_mem_cent (Nat.mod_lt _ (by norm_num))⟩,
@@ -256,7 +256,7 @@ theorem maskOf_mem_UT {φ : MulAut W11} (hφ : φ ∈ stabSub UT) {u : ℕ} (hu 
   rw [← (Parab.maskOf_spec (φ (toW 11 u))).2] at h1
   exact (toW_mem_UT_iff (Parab.maskOf_spec _).1).1 h1
 
-theorem card_cent_mul_le [Finite (MulAut W11)] :
+theorem card_cent_mul_le :
     168 * Nat.card ↥(img11 trQ ⊓ centSub UT) ≤ Nat.card ↥(img11 trQ) := by
   have hstab : img11 trQ ≤ stabSub UT := img11_trQ_le.trans inf_le_right
   have hgen : ∀ g : ℕ, ∃ ρ ∈ img11 trQ, ActsBy ρ (if g = 0 then trACols else trBCols) := by

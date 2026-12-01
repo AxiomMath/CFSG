@@ -1625,7 +1625,7 @@ private theorem h84_nonsplit_torus_data
       have hrootL := AdjoinRoot.isRoot_root χ
       have hrootE :
           ((χ.map (AdjoinRoot.of χ)).map eL.toRingEquiv.toRingHom).IsRoot
-            (eL (AdjoinRoot.root χ)) := hrootL.map
+            (eL (AdjoinRoot.root χ)) := hrootL.map eL.toRingEquiv.toRingHom
       rw [Polynomial.map_map] at hrootE
       convert hrootE using 1
       congr 1
@@ -1878,7 +1878,7 @@ private theorem hq_coprime_nonsplit_order (q : ℕ) (hq : 1 ≤ q) :
   apply Nat.div_dvd_of_dvd
   convert Nat.dvd_add (Nat.gcd_dvd_left (q - 1) 2)
     (Nat.gcd_dvd_right (q - 1) 2) using 1
-  all_goals omega
+  omega
 
 public theorem hsplit_nonsplit_order_coprime (q : ℕ) (hq : 2 ≤ q) :
     Nat.Coprime
@@ -1897,7 +1897,7 @@ public theorem hsplit_nonsplit_order_coprime (q : ℕ) (hq : 2 ≤ q) :
     have hcop : Nat.Coprime (q - 1) ((q - 1) + 2) :=
       (Nat.coprime_self_add_right).mpr hq_sub_one_odd.coprime_two_right
     convert hcop using 1
-    all_goals omega
+    omega
   · have hq_odd : Odd q := Nat.not_even_iff_odd.mp hq_even
     have htwo_dvd : 2 ∣ q - 1 := by
       rcases hq_odd with ⟨k, hk⟩
@@ -2147,7 +2147,7 @@ public theorem huppert_II_8_5_a_psl2_cover
     all_goals simp [unipotentSL, Matrix.SpecialLinearGroup.coe_inv,
       Matrix.adjugate_fin_two, Matrix.mul_apply, hA10, hdet, hdet',
       pow_two]
-    all_goals ring
+    ring
   have hU₀_weakTI :
       ∀ y : PSL2MatrixGroup F, y ∈ U₀ → y ≠ 1 →
         ∀ g : PSL2MatrixGroup F,
@@ -2559,7 +2559,7 @@ public theorem huppert_II_8_5_a_psl2_cover
             fin_cases j
             all_goals simp [Fin.sum_univ_two, c, eigenvector, hv1, hw1,
               mul_comm]
-            all_goals ring
+            ring
           have hc := hcoeff c hsum 1
           exact hv0 (by simpa [c] using neg_eq_zero.mp hc)
         · let c : Fin 2 → F := ![w 1, -v 1]

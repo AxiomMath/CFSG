@@ -69,7 +69,7 @@ theorem decE_actConj
     decE]
   symm
   refine eq_rowsEnd_of fun t => ?_
-  rw [Module.End.mul_apply, Module.End.mul_apply, rowsEnd_qbW, rowsEnd_decW, rowsEnd_decW,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, rowsEnd_qbW, rowsEnd_decW, rowsEnd_decW,
     rowsOf_getElem _ t.2, actConj, rowOf_encL, decW_mod, conjRowsL,
     List.getD_eq_getElem _ _ (by simp)]
   simp only [List.getElem_map, List.getElem_range]

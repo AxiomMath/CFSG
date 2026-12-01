@@ -33,12 +33,10 @@ theorem card_cent_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (a :
     simp only [Subgroup.mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
     constructor
     · rintro ⟨x, hx, rfl⟩
-      rw [← map_mul, ← map_mul, hx]
+      exact hx.map e.toMonoidHom
     · intro hy
       refine ⟨e.symm y, ?_, by simp⟩
-      apply e.injective
-      rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-      exact hy
+      simpa using hy.map e.symm.toMonoidHom
   rw [← h1]
   exact Nat.card_congr (e.subgroupMap (centralizer ({a} : Set X))).toEquiv
 

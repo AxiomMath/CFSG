@@ -114,8 +114,8 @@ theorem isTwoComponentAt_map_mk_center [Finite Q] {b : Q} (hbZ : b ∉ center Q)
   set C' := centralizer ({ρ b} : Set (Q ⧸ center Q)) with hC'
   have hCC' : C.map ρ ≤ C' := by
     rintro _ ⟨m, hm, rfl⟩
-    rw [hC', mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.1 hm]
+    rw [hC', mem_centralizer_singleton_iff]
+    exact (mem_centralizer_singleton_iff.1 hm).map ρ
   have hMC' : M.map ρ ≤ C' := (map_mono hMC).trans hCC'
   refine ⟨orderOf_mk_center_eq_two hb hbZ, hMC', ?_⟩
   obtain ⟨hsub, hres, hq⟩ := (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 M C hMC).mp hMpc
@@ -243,8 +243,8 @@ theorem not_isSolvable_centralizer_of_endKnownGroupsInput [Finite Q] (hKG : EndK
     rintro _ ⟨d, hd, rfl⟩
     obtain ⟨hdz, hdK⟩ := mem_inf.mp (hD hd)
     refine mem_inf.mpr ⟨?_, map_mk_mem_coreActionKernel hKZ hdK⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.mp hdz]
+    rw [mem_centralizer_singleton_iff]
+    exact (mem_centralizer_singleton_iff.mp hdz).map ρ
   ·
     rintro _ ⟨p, hp, rfl⟩
     rw [mem_centralizer_iff]

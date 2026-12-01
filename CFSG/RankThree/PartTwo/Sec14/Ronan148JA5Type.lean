@@ -76,6 +76,7 @@ theorem step148HJA5Type_of_cent
     hAJ Yd hYd hYBYd hYdJ hAYd hYdt hdc heq hη hJ5 hYB5 hbc hXeq hZne
   have hJY : J ≤ Y := le_of_mem_thetaComponentsIn hJ
   obtain ⟨φ⟩ := hJ5
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hJs : IsSimpleGroup ↥(img148 A Y J) := MulEquiv.isSimpleGroup φ
   obtain ⟨hJc, -⟩ := Item148Res5.isComponent_img148 hY.2 hJ hJs
   have h60 : Nat.card (img148 A Y J) = 60 := by

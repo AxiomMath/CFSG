@@ -30,7 +30,7 @@ theorem sylow_le_normalClosure_mul {M : Type} [Group M] [Finite M] {n : ℕ} (hn
     obtain ⟨d, hd, hdj⟩ := Subgroup.mem_map.1 (Subgroup.mem_subgroupOf.1 hj)
     obtain ⟨m, hm⟩ := QuotientGroup.mk'_surjective (pPrimeCore 2 M) (h : M ⧸ pPrimeCore 2 M)
     rw [Subgroup.mem_subgroupOf]
-    refine Subgroup.mem_map.2 ⟨m * d * m⁻¹, Subgroup.Normal.conj_mem inferInstance d hd m, ?_⟩
+    refine Subgroup.mem_map.2 ⟨m * d * m⁻¹, (Subgroup.normalClosure_normal (s := ({x} : Set M))).conj_mem d hd m, ?_⟩
     change piO M (m * d * m⁻¹) = (h : M ⧸ pPrimeCore 2 M) * (j : M ⧸ pPrimeCore 2 M) *
       (h : M ⧸ pPrimeCore 2 M)⁻¹
     rw [map_mul, map_mul, map_inv, hdj]

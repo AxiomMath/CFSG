@@ -74,7 +74,7 @@ theorem gEnd_x2_rootVec :
     gEnd x2 (rootVec Tag.E6 K (repRootL 1)) = rootVec Tag.E6 K (repRootL 1) + a0 := by
   change ((x2M : ModGL Tag.E6 K) : Module.End K V) _ = _
   rw [x2M, pinnedX_eq isRoot_e2, one_smul, one_pow, one_smul, LinearMap.add_apply,
-    LinearMap.add_apply, Module.End.one_apply, ad_apply, formTensor_apply,
+    LinearMap.add_apply, one_apply_eq_self, ad_apply, formTensor_apply,
     bracket_rootVec_rootVec isRoot_e2 (isRoot_repRootL 1) repRootL_one_ne_neg_e2,
     form_rootVec_rootVec repRootL_one_ne_neg_e2, zero_smul, add_zero, e2_add_repRootL_one]
   rfl

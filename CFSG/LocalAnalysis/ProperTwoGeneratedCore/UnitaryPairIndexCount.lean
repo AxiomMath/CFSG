@@ -41,7 +41,8 @@ theorem relIndex_eq_ncard_conj {G : Type*} [Group G] [Finite G] (E I X : Subgrou
   have htinv : t⁻¹ = t := inv_eq_of_orderOf_eq_two ht
   have htt : t * t = 1 := by rw [← pow_two, ← ht, pow_orderOf_eq_one]
   have htZ : t ∈ Z := by
-    rw [hZ, Subgroup.mem_centralizer_singleton_iff, ← mul_assoc, hwt.eq]
+    rw [hZ, Subgroup.mem_centralizer_singleton_iff]
+    exact hwt.symm.mul_right (Commute.refl t)
   have hcommI : ∀ x ∈ E, ⁅x, t⁆ ∈ I := fun x hx =>
     hEt (Subgroup.commutator_mem_commutator hx (Subgroup.mem_zpowers t))
   have hconjC : ∀ c ∈ C, t * c * t⁻¹ ∈ C := by

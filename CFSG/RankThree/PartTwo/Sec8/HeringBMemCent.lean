@@ -111,7 +111,7 @@ theorem kF812U3Cent_holds : KF812U3Cent := by
       Item812Res5.isElemAbelian_map_hom f hE
     have hQv' : Q.map f ≤ Subgroup.centralizer ({f v} : Set H6) := by
       rintro _ ⟨q, hq, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
       exact congrArg f (Subgroup.mem_centralizer_singleton_iff.mp (hQv hq))
     obtain ⟨g', hg'N, hg'v, ⟨k, hk⟩, e₀', he₀'E, hg'e⟩ := cent_model hEa
       (by rw [Subgroup.card_map_of_injective hfi, hE27]) ⟨v, hv, rfl⟩

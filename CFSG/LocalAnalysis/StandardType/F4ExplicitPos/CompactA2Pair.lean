@@ -439,7 +439,7 @@ theorem exists_diagonal_frame_untwisting
       hFr Φ' b hshape'
   exact ⟨H, Φ', hHdiag, hΦ', hfull, hfix⟩
 
-noncomputable def compactA2Map (F : Subfield Ω) [Fact (Nat.Prime 2)] [CharP F 2] [Finite F]
+noncomputable def compactA2Map (F : Subfield Ω) [CharP F 2] [Finite F]
     (hFcard : Nat.card F = (2 ^ f) ^ 2) (H : Matrix.SpecialLinearGroup (Fin 3) Ω) :
     Su F 2 f 3 →* ModGL τ Ω :=
   (kappaSU ρ H F 2 f).comp
@@ -447,7 +447,7 @@ noncomputable def compactA2Map (F : Subfield Ω) [Fact (Nat.Prime 2)] [CharP F 2
 
 omit [IsAlgClosed Ω] [CharP Ω 2] in
 theorem exists_su_block_zero_of_mem
-    (F : Subfield Ω) [Fact (Nat.Prime 2)] [CharP F 2] [Finite F]
+    (F : Subfield Ω) [CharP F 2] [Finite F]
     (hF : ∀ c : Ω, c ∈ F ↔ c ^ (2 ^ f) ^ 2 = c)
     (hFcard : Nat.card F = (2 ^ f) ^ 2)
     {Y : SL(3, Ω)}
@@ -491,7 +491,7 @@ theorem exists_su_block_zero_of_mem
 
 omit [IsAlgClosed Ω] [CharP Ω 2] in
 theorem exists_su_block_one_of_mem
-    (F : Subfield Ω) [Fact (Nat.Prime 2)] [CharP F 2] [Finite F]
+    (F : Subfield Ω) [CharP F 2] [Finite F]
     (hF : ∀ c : Ω, c ∈ F ↔ c ^ (2 ^ f) ^ 2 = c)
     (hFcard : Nat.card F = (2 ^ f) ^ 2)
     {Y : SL(3, Ω)}
@@ -537,7 +537,7 @@ omit [IsAlgClosed Ω] [CharP Ω 2] in
 theorem compactA2Map_B12
     (_hf : 1 ≤ f) (h : CFSG.RankThree.PartOne.KF4.IsA2Frame ρ σ)
     (Ψ : ModGL τ Ω →* ModGL τ Ω)
-    (F : Subfield Ω) [Fact (Nat.Prime 2)] [CharP F 2] [Finite F]
+    (F : Subfield Ω) [CharP F 2] [Finite F]
     (hF : ∀ c : Ω, c ∈ F ↔ c ^ (2 ^ f) ^ 2 = c)
     (hFcard : Nat.card F = (2 ^ f) ^ 2)
     (H : Matrix.SpecialLinearGroup (Fin 3) Ω)
@@ -664,7 +664,7 @@ omit [IsAlgClosed Ω] [CharP Ω 2] in
 theorem compactA2Map_B23
     (_hf : 1 ≤ f) (h : CFSG.RankThree.PartOne.KF4.IsA2Frame ρ σ)
     (Ψ : ModGL τ Ω →* ModGL τ Ω)
-    (F : Subfield Ω) [Fact (Nat.Prime 2)] [CharP F 2] [Finite F]
+    (F : Subfield Ω) [CharP F 2] [Finite F]
     (hF : ∀ c : Ω, c ∈ F ↔ c ^ (2 ^ f) ^ 2 = c)
     (hFcard : Nat.card F = (2 ^ f) ^ 2)
     (H : Matrix.SpecialLinearGroup (Fin 3) Ω)
@@ -790,7 +790,7 @@ theorem compactA2Map_B23
 omit [IsAlgClosed Ω] [CharP Ω 2] in
 theorem compactA2Map_range (_hf : 1 ≤ f) (h : CFSG.RankThree.PartOne.KF4.IsA2Frame ρ σ)
     (Ψ : ModGL τ Ω →* ModGL τ Ω)
-    (F : Subfield Ω) [Fact (Nat.Prime 2)] [CharP F 2] [Finite F]
+    (F : Subfield Ω) [CharP F 2] [Finite F]
     (hF : ∀ c : Ω, c ∈ F ↔ c ^ (2 ^ f) ^ 2 = c)
     (hFcard : Nat.card F = (2 ^ f) ^ 2)
     (H : Matrix.SpecialLinearGroup (Fin 3) Ω)
@@ -829,7 +829,7 @@ theorem compactA2Pair_of_LangDatum
     (hρmap : FrobRootMap D ρF)
     (hρ : ∀ (i k : Fin 3), i ≠ k → ρF (σ i k) = σ k i)
     (hq : D.q = 2 ^ f)
-    (F : Subfield Ω) [Fact (Nat.Prime 2)] [CharP F 2] [Finite F]
+    (F : Subfield Ω) [CharP F 2] [Finite F]
     (hF : ∀ c : Ω, c ∈ F ↔ c ^ (2 ^ f) ^ 2 = c)
     (hFcard : Nat.card F = (2 ^ f) ^ 2) :
     ∃ θ : Su F 2 f 3 →* ModGL τ Ω,
@@ -915,7 +915,7 @@ theorem compactA2Pair_of_LangSetup
     {p : ℕ} (S : LangSetup τ Ω p)
     (hρ : ∀ (i k : Fin 3), i ≠ k → S.ρ (σ i k) = σ k i)
     (hq : S.D.q = 2 ^ f)
-    (F : Subfield Ω) [Fact (Nat.Prime 2)] [CharP F 2] [Finite F]
+    (F : Subfield Ω) [CharP F 2] [Finite F]
     (hF : ∀ c : Ω, c ∈ F ↔ c ^ (2 ^ f) ^ 2 = c)
     (hFcard : Nat.card F = (2 ^ f) ^ 2) :
     ∃ θ : Su F 2 f 3 →* ModGL τ Ω,

@@ -308,12 +308,12 @@ private theorem CFSG.section16_centralizer_singleton_conjBy_eq
   · intro hy
     rcases Subgroup.mem_map.mp hy with ⟨z, hz, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hz ⊢
-    simpa [MulAut.conj_apply, mul_assoc] using
-      congrArg (fun t : G => m * t * m⁻¹) hz
+    exact hz.conj m
   · intro hy
     rw [Subgroup.conjBy, Subgroup.mem_map]
     refine ⟨m⁻¹ * y * m, ?_, ?_⟩
     · rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
+      rw [commute_iff_eq] at hy ⊢
       have h := congrArg (fun t : G => m⁻¹ * t * m) hy
       simpa [mul_assoc] using h
     · simp [MulAut.conj_apply, mul_assoc]
@@ -372,6 +372,7 @@ private theorem CFSG.section16_maximalSubgroupsContaining_centralizer_singleton_
     have hback :
         m⁻¹ * c * m ∈ Subgroup.centralizer ({u} : Set G) := by
       rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
+      rw [commute_iff_eq] at hc ⊢
       have h := congrArg (fun t : G => m⁻¹ * t * m) hc
       simpa [mul_assoc] using h
     have hbackM : m⁻¹ * c * m ∈ M := hMcont.2 hback
@@ -672,6 +673,7 @@ private theorem CFSG.section16_ASet_diff_msigma_u_mem_hat
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hcommM : Commute (zσ : M) uM :=
       Subgroup.mem_centralizer_singleton_iff.mp hzCentM
+    rw [commute_iff_eq]
     simpa [uM] using congrArg (fun t : M => (t : G)) hcommM.eq
   let zC : elementCentralizerIn (section10Msigma M) u :=
     ⟨((zσ : M) : G), ⟨hzSigmaG, hzCentG⟩⟩

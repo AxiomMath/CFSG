@@ -110,7 +110,7 @@ theorem binRepOfHom_sub_mul_sub_eq_zero {V : Type} [CommGroup V] {W : Type} [Add
     (Subgroup.mem_map_of_mem ((binPsi θ).toMonoidHom) (hP b hb))
     (binPsi θ ((φ a : ↥L) : MulAut V))
     (Subgroup.mem_map_of_mem ((binPsi θ).toMonoidHom) (hP a ha)) w
-  simpa [binRepOfHom_apply, Module.End.mul_apply, LinearMap.sub_apply, sub_eq_zero] using h
+  simpa [binRepOfHom_apply, mul_apply_eq_comp, LinearMap.sub_apply, sub_eq_zero] using h
 
 theorem exists_additive_of_scalar_core_data {V : Type} [CommGroup V] [Finite V]
     (hV : ∀ v : V, v * v = 1) {L : Subgroup (MulAut V)}

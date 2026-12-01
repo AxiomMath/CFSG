@@ -184,17 +184,17 @@ theorem suzukiCoverDerivedEquiv_apply (hm : 0 < m)
       (((((z.val : suzukiCoverRoot m) : G) : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) 0 2) := rfl
 
 @[expose] def suzukiCoverAbelianEquiv (hm : 0 < m) :
-    Abelianization (suzukiCoverRoot m) ≃* Multiplicative K :=
+    Group.Abelianization (suzukiCoverRoot m) ≃* Multiplicative K :=
   QuotientGroup.liftEquiv (commutator (suzukiCoverRoot m))
     (suzukiCoverFirstCoord_surjective m hm) (suzukiCoverFirstCoord_ker m hm).symm
 
 @[simp] theorem suzukiCoverAbelianEquiv_of (hm : 0 < m) (z : suzukiCoverRoot m) :
-    suzukiCoverAbelianEquiv m hm (Abelianization.of z) = suzukiCoverFirstCoord m hm z :=
+    suzukiCoverAbelianEquiv m hm (Group.Abelianization.of z) = suzukiCoverFirstCoord m hm z :=
   QuotientGroup.liftEquiv_mk _ _ _ z
 
 theorem suzukiCoverRoot_layers_elementary (hm : 0 < m) :
     IsElementaryAbelian 2 (commutator (suzukiCoverRoot m)) ∧
-      IsElementaryAbelian 2 (Abelianization (suzukiCoverRoot m)) := by
+      IsElementaryAbelian 2 (Group.Abelianization (suzukiCoverRoot m)) := by
   have elementary {A : Type} [Group A] (e : A ≃* Multiplicative K) :
       IsElementaryAbelian 2 A := by
     refine

@@ -163,7 +163,7 @@ theorem minimalTwoActionSmallFaithfulQuotient_of (h32 : ExtraspecialThirtyTwoFiv
     refine LinearMap.ext fun w => ?_
     obtain ⟨v, rfl⟩ : ∃ v, Additive.ofMul v = w := ⟨Additive.toMul w, rfl⟩
     obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective v
-    simp only [Module.End.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [hρR, hρA, hρA, hρR]
     have h := congrArg (fun f : MulAut ↥X => f (C.fA a x)) (C.compat a r)
     simp only [MulAut.mul_apply, MulAut.inv_apply_self] at h
@@ -182,7 +182,7 @@ theorem minimalTwoActionSmallFaithfulQuotient_of (h32 : ExtraspecialThirtyTwoFiv
       refine LinearMap.ext fun w => ?_
       obtain ⟨v, rfl⟩ : ∃ v, Additive.ofMul v = w := ⟨Additive.toMul w, rfl⟩
       obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective v
-      rw [hρR, Module.End.one_apply]
+      rw [hρR, one_apply_eq_self]
       have : C.fR r x = x := congrArg (fun f : MulAut ↥X => f x) (MonoidHom.mem_ker.mp h)
       rw [this]
     · intro h
@@ -190,7 +190,7 @@ theorem minimalTwoActionSmallFaithfulQuotient_of (h32 : ExtraspecialThirtyTwoFiv
         intro x
         have h1 := congrArg (fun f : Module.End (ZMod q) (Additive (↥X ⧸ frattini ↥X)) =>
           f (Additive.ofMul (x : ↥X ⧸ frattini ↥X))) h
-        simp only [hρR, Module.End.one_apply] at h1
+        simp only [hρR, one_apply_eq_self] at h1
         exact Additive.ofMul.injective h1
       exact MonoidHom.mem_ker.mpr (MulEquiv.ext (smul_eq_of_smul_mk_eq hXq r (hRord r) htriv))
   have hinv : CFSG.IsInvariant ↥A ↥R C.fR.ker := by

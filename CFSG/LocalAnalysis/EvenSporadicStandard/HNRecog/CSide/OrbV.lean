@@ -75,7 +75,7 @@ theorem cSide_orbit_invariant {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [F
       exact hg'
     have hcomp : f (σ g v0) = σ g' (f v0) := by
       have h := congrArg (fun e : V ≃ₗ[ZMod 2] V => e (f v0)) hg''
-      simpa only [LinearEquiv.mul_apply, LinearEquiv.symm_apply_apply] using h
+      simpa only [mul_apply_eq_comp, LinearEquiv.symm_apply_apply] using h
     rw [← hg, hcomp]
     exact hinv j g' (f v0) hj
   have hcard_le : ∀ (i j : Fin 2), f '' O i ⊆ O j → Nat.card (O i) ≤ Nat.card (O j) := by

@@ -28,8 +28,8 @@ theorem isElemAbelianOn_of_isElemAbelian {A : Subgroup G} (hA : IsElemAbelian 2 
   have hc : a * b = b * a := congrArg Subtype.val (hA.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have h1 : a * b * a⁻¹ * b⁻¹ = 1 := by rw [hc]; group
   have h2 : a * a = 1 := by rw [← pow_two]; exact hA.2 a ha
-  exact ⟨fun u _ => by rw [h1, map_one, Module.End.one_apply],
-    fun u _ => by rw [h2, map_one, Module.End.one_apply]⟩
+  exact ⟨fun u _ => by rw [h1, map_one, one_apply_eq_self],
+    fun u _ => by rw [h2, map_one, one_apply_eq_self]⟩
 
 end SubAux
 

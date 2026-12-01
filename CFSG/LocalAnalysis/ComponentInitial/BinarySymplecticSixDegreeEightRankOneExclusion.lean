@@ -281,7 +281,7 @@ theorem consequences_of_character {G : Type*} [Group G] {z : G}
     · exact ⟨1, map_one ν⟩
     · exact ⟨z, hν⟩
   have hz : z ∉ commutator G := fun h => one_ne_ofAdd_one
-    ((MonoidHom.mem_ker.1 (Abelianization.commutator_subset_ker ν h)).symm.trans hν)
+    ((MonoidHom.mem_ker.1 (Group.Abelianization.commutator_le_ker ν h)).symm.trans hν)
   have htop : commutator G ≠ ⊤ := fun h => hz (h ▸ mem_top z)
   refine ⟨hsurj, hz, inferInstance, ?_, htop, fun hsimple a b => ?_⟩
   · rw [Subgroup.index_ker, MonoidHom.range_eq_top.2 hsurj, Subgroup.card_top,

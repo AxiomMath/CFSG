@@ -1519,7 +1519,7 @@ private theorem dq_wreath_not_embed {n k : ℕ} (hn : 4 ≤ n) (hk : 1 ≤ k)
   rw [hz] at h1
   obtain ⟨hC, hK⟩ := h1 (ι x) hX2 hXz
   have hYC : ι y ∈ Subgroup.centralizer ({ι x} : Set (SemidihedralGroup n)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hxy]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← hxy, map_mul]
   rw [hC] at hYC
   have hYsq := congrArg Subtype.val (IsKleinFour.mul_self (⟨ι y, hYC⟩ :
     Subgroup.closure ({z n, ι x} : Set (SemidihedralGroup n))))

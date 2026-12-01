@@ -101,11 +101,11 @@ theorem mem_commSp {t : V ≃ₗ[ZMod 2] V} {S : Submodule (ZMod 2) V} {v : V} :
 
 theorem pow_succ_apply (x : V ≃ₗ[ZMod 2] V) (n : ℕ) (v : V) :
     (x ^ (n + 1)) v = x ((x ^ n) v) := by
-  rw [pow_succ', LinearEquiv.mul_apply]
+  rw [pow_succ', mul_apply_eq_comp]
 
 theorem pow_succ_apply' (x : V ≃ₗ[ZMod 2] V) (n : ℕ) (v : V) :
     (x ^ (n + 1)) v = (x ^ n) (x v) := by
-  rw [pow_succ, LinearEquiv.mul_apply]
+  rw [pow_succ, mul_apply_eq_comp]
 
 theorem pow_apply_mem {x : V ≃ₗ[ZMod 2] V} {S : Submodule (ZMod 2) V} (hS : ∀ s ∈ S, x s ∈ S)
     (n : ℕ) {s : V} (hs : s ∈ S) : (x ^ n) s ∈ S := by
@@ -135,11 +135,11 @@ section Dihedral
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
 theorem apply_inv_apply (x : V ≃ₗ[ZMod 2] V) (v : V) : x (x⁻¹ v) = v := by
-  rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+  rw [← mul_apply_eq_comp, mul_inv_cancel]
   rfl
 
 theorem inv_apply_apply (x : V ≃ₗ[ZMod 2] V) (v : V) : x⁻¹ (x v) = v := by
-  rw [← LinearEquiv.mul_apply, inv_mul_cancel]
+  rw [← mul_apply_eq_comp, inv_mul_cancel]
   rfl
 
 theorem dihedral_apply_x {x a : V ≃ₗ[ZMod 2] V} (hax : a * x * a⁻¹ = x⁻¹) (v : V) :
@@ -148,7 +148,7 @@ theorem dihedral_apply_x {x a : V ≃ₗ[ZMod 2] V} (hax : a * x * a⁻¹ = x⁻
     calc a * x = a * x * a⁻¹ * a := (inv_mul_cancel_right _ _).symm
       _ = x⁻¹ * a := by rw [hax]
   have := DFunLike.congr_fun h v
-  rwa [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at this
+  rwa [mul_apply_eq_comp, mul_apply_eq_comp] at this
 
 theorem dihedral_apply_xinv {x a : V ≃ₗ[ZMod 2] V} (hax : a * x * a⁻¹ = x⁻¹) (v : V) :
     a (x⁻¹ v) = x (a v) := by
@@ -251,8 +251,8 @@ theorem cyclic_dvd_two_pow {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Fini
     intro k
     induction k using Int.induction_on with
     | zero => intro t ht; simpa using ht
-    | succ k ih => intro t ht; rw [zpow_add_one, LinearEquiv.mul_apply]; exact ih _ (hxT t ht)
-    | pred k ih => intro t ht; rw [zpow_sub_one, LinearEquiv.mul_apply]; exact ih _ (hinv t ht)
+    | succ k ih => intro t ht; rw [zpow_add_one, mul_apply_eq_comp]; exact ih _ (hxT t ht)
+    | pred k ih => intro t ht; rw [zpow_sub_one, mul_apply_eq_comp]; exact ih _ (hinv t ht)
   refine pgroup_dvd_two_pow hq (Subgroup.zpowers x) ?_ T ?_ ?_
   · intro g
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 g.2
@@ -274,7 +274,7 @@ theorem dihedral_split {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V
   have hxinv : ∀ t ∈ T, x⁻¹ t ∈ T := fun t ht => inv_apply_mem hp.pos hx hxT ht
   have haa : ∀ v, a (a v) = v := by
     intro v
-    rw [← LinearEquiv.mul_apply, ha]
+    rw [← mul_apply_eq_comp, ha]
     rfl
   have hsq : ∀ t ∈ T, x (x t) = t → t = 0 := by
     intro t ht h

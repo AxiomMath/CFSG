@@ -623,7 +623,7 @@ theorem sylow_ok : sylowChecks (hnsData.orbit ()) = true := by
     simp [this.1, this.2]
   obtain ⟨p1, p2, p3⟩ := par_data
   unfold sylowChecks
-  try dsimp only
+  dsimp only
   rw [hns_n, natTab_alpha, natTab_beta, hreg, regs_get (k := 1) (by omega),
     regs_get (k := 2) (by omega), hS_eq, c3_eq, G_eq, labels_eq,
     show (Array.ofFn (n := 729) fun i => SylowData.order3.contains i.val) = markL from rfl]

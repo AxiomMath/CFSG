@@ -111,9 +111,9 @@ theorem eq_bot_of_normal_isPGroup_of_normal_simple {Γ : Type*} [Group Γ] [Fini
   rw [Subgroup.mem_centralizer_iff]
   intro x hx
   have h1 : x * q * x⁻¹ * q⁻¹ ∈ Q :=
-    Q.mul_mem (Subgroup.Normal.conj_mem inferInstance q hq x) (Q.inv_mem hq)
+    Q.mul_mem (Subgroup.Normal.conj_mem (H := Q) q hq x) (Q.inv_mem hq)
   have h2 : x * q * x⁻¹ * q⁻¹ ∈ F := by
-    have := F.mul_mem hx (Subgroup.Normal.conj_mem inferInstance x⁻¹ (F.inv_mem hx) q)
+    have := F.mul_mem hx (Subgroup.Normal.conj_mem (H := F) x⁻¹ (F.inv_mem hx) q)
     simpa [mul_assoc] using this
   have h3 : x * q * x⁻¹ * q⁻¹ ∈ Q ⊓ F := ⟨h1, h2⟩
   rw [hdisj, Subgroup.mem_bot] at h3

@@ -236,7 +236,7 @@ theorem pow_apply_mem {U : Submodule K V} (hxU : ∀ u ∈ U, x u ∈ U) (n : �
   induction n generalizing u with
   | zero => simpa using hu
   | succ n ih =>
-    rw [pow_succ, Module.End.mul_apply]
+    rw [pow_succ, mul_apply_eq_comp]
     exact ih (hxU u hu)
 
 omit [Finite K] [CharP K 2] [FiniteDimensional K V] in
@@ -247,8 +247,8 @@ theorem aeval_mem {U : Submodule K V} (hxU : ∀ u ∈ U, x u ∈ U) (f : K[X]) 
     rw [map_add, LinearMap.add_apply]
     exact U.add_mem hf hg
   | monomial n c =>
-    rw [aeval_monomial, Algebra.algebraMap_eq_smul_one, Module.End.mul_apply, LinearMap.smul_apply,
-      Module.End.one_apply]
+    rw [aeval_monomial, Algebra.algebraMap_eq_smul_one, mul_apply_eq_comp, LinearMap.smul_apply,
+      one_apply_eq_self]
     exact U.smul_mem c (pow_apply_mem hxU n hu)
 
 omit [Finite K] [CharP K 2] [FiniteDimensional K V] in
@@ -357,9 +357,9 @@ theorem exists_plane (hx : OddOrderIsometry Q p x) (hp : p.Prime) (hp2 : p ≠ 2
     have h1 := mem_primaryComponent.1 hvh
     rw [Polynomial.aeval_eq_sum_range' (n := 3) (by omega)] at h1
     simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, LinearMap.add_apply,
-      LinearMap.smul_apply, hc2, pow_zero, Module.End.one_apply, pow_one, one_smul] at h1
+      LinearMap.smul_apply, hc2, pow_zero, one_apply_eq_self, pow_one, one_smul] at h1
     have h2 : (x.toLinearMap ^ 2) v = x (x v) := by
-      rw [pow_two, Module.End.mul_apply]
+      rw [pow_two, mul_apply_eq_comp]
       rfl
     rw [h2] at h1
     simp only [LinearEquiv.coe_coe] at h1

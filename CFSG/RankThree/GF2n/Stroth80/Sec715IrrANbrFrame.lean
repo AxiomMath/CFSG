@@ -34,7 +34,7 @@ theorem conj_inv_mem_Nb (F : Sec715Frame φ V L Nb Rb Tt) {g : X}
     exact Submodule.mem_map_of_mem hw
   have hmem : opm (φ a) (φ g w) ∈ (Tt g).map (opm (φ a)) := Submodule.mem_map_of_mem hgw
   rw [hfix, Submodule.mem_bot, opm_apply, sub_eq_zero] at hmem
-  rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hmem,
+  rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hmem,
     phi_inv_apply_phi φ g w]
 
 omit [FiniteDimensional K E] in

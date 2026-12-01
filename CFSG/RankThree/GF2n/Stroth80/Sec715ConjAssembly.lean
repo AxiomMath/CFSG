@@ -58,7 +58,7 @@ theorem eq_one_of_mem_conj_Nb (F : Sec715Frame φ V L Nb Rb Tt) {h : X}
     have e : a = h * (h⁻¹ * a * h) * h⁻¹ := by group
     have h2 : φ a (φ h u') = φ h u' := by
       conv_lhs => rw [e]
-      rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, phi_inv_apply_phi, h1]
+      rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, phi_inv_apply_phi, h1]
     simp [opm_apply, h2]
   have hcomm := F.comm_conj_of_le_L hL
   have hsame : (Tt 1).map (opm (φ (h * b * h⁻¹))) = ⊥ := by

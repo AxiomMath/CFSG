@@ -129,8 +129,8 @@ theorem exists_perfect_block (C : U4OddCtx G L A c n K) {ζ : Kˣ} (hζ : ζ ^ 3
     split_ifs <;> rfl
   · intro d hd
     rintro _ ⟨g, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hh, MonoidHom.comp_apply, MonoidHom.comp_apply,
-      U4OddCtx.theta_apply, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hh, MonoidHom.comp_apply,
+      MonoidHom.comp_apply, U4OddCtx.theta_apply, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     apply Units.ext

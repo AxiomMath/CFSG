@@ -50,7 +50,7 @@ theorem quadratic_zmod_linear_action (prime : ℕ) (G : Type u) [CommGroup G]
       LinearMap.id) ^ 2 = 0 := by
   apply LinearMap.ext
   intro member
-  rw [pow_two, Module.End.mul_apply]
+  rw [pow_two, mul_apply_eq_comp]
   simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearMap.zero_apply]
   apply sub_eq_zero.mpr
   change Additive.ofMul (equivalence (Additive.toMul

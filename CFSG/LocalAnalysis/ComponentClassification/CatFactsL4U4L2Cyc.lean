@@ -21,10 +21,10 @@ theorem factorization_card_psl {Q : ℕ} (hQ : Q % 4 = 1) (hQ1 : 1 < Q) :
     rw [show (4 * t + 1) ^ 2 = 8 * t * (2 * t + 1) + 1 by ring, Nat.add_sub_cancel]
     ring
   rw [e, Nat.mul_div_cancel_left _ (by norm_num), Nat.factorization_def _ Nat.prime_two,
-    padicValNat.mul (by omega) (by positivity), padicValNat.mul (by omega) (by omega),
-    padicValNat.eq_zero_of_not_dvd (by omega : ¬ 2 ∣ 4 * t + 1),
-    padicValNat.eq_zero_of_not_dvd (by omega : ¬ 2 ∣ 2 * t + 1), Nat.add_sub_cancel]
-  ring
+    Nat.multiplicity_mul (p := 2) (by omega) (by positivity), Nat.multiplicity_mul (p := 2) (by omega) (by omega),
+    multiplicity_eq_zero_of_not_dvd (by omega : ¬ 2 ∣ 4 * t + 1),
+    multiplicity_eq_zero_of_not_dvd (by omega : ¬ 2 ∣ 2 * t + 1), Nat.add_sub_cancel, Nat.padicValNat_def, Nat.mul_comm 4 t]
+  ring_nf
 
 end L2Cyc
 

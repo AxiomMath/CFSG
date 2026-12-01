@@ -17,7 +17,7 @@ variable {G H : Type*} [Group G] [Group H]
 theorem centralizer_singleton_prod (g : G) (h : H) :
     centralizer ({(g, h)} : Set (G × H)) = (centralizer {g}).prod (centralizer {h}) := by
   ext ⟨a, b⟩
-  simp only [mem_centralizer_singleton_iff, mem_prod, Prod.mk_mul_mk, Prod.ext_iff]
+  simp only [mem_centralizer_singleton_iff, mem_prod, Prod.commute_iff]
 
 theorem prod_le_normalizer_prod {A S₁ : Subgroup G} {B S₂ : Subgroup H}
     (hA : A ≤ normalizer (S₁ : Set G)) (hB : B ≤ normalizer (S₂ : Set H)) :

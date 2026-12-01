@@ -189,7 +189,7 @@ theorem pi_le_range_spFlagLeviHom (hmax : ∀ c ∈ I, c ≤ t) :
 theorem commutator_le_range_toGL (n : ℕ) :
     commutator (GL (Fin n) K) ≤ (Matrix.SpecialLinearGroup.toGL (n := Fin n) (R := K)).range := by
   intro g hg
-  have h1 := Abelianization.commutator_subset_ker Matrix.GeneralLinearGroup.det hg
+  have h1 := Group.Abelianization.commutator_le_ker Matrix.GeneralLinearGroup.det hg
   exact ⟨⟨g, by simpa [Units.ext_iff] using MonoidHom.mem_ker.mp h1⟩, by ext; rfl⟩
 
 theorem commutator_range_spFlagLeviHom_le :

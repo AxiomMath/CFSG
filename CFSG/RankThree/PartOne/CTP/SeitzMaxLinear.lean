@@ -36,7 +36,7 @@ theorem mem_slSub {k : Subfield K} {g : SpecialLinearGroup (Fin n) K} :
       exact g.2
     obtain ⟨h, hh⟩ : ∃ h : SpecialLinearGroup (Fin n) k, (h : Matrix (Fin n) (Fin n) k) = M :=
       ⟨⟨M, hdet⟩, rfl⟩
-    exact ⟨h, Subtype.ext (by rw [SpecialLinearGroup.map_apply_coe, hh, hM])⟩
+    exact ⟨h, Subtype.ext (by rw [SpecialLinearGroup.map_apply_coe, hh]; exact hM)⟩
 
 @[expose] def SubfieldPairSL (n : ℕ) : Prop :=
   ∀ (K : Type) [Field K] [Finite K], CharP K 2 → ∀ (k : Subfield K) (p : ℕ), p.Prime → 5 ≤ p →

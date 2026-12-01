@@ -44,7 +44,7 @@ theorem rootOp_bracket
         ((1 + c • ad R a + c ^ 2 • formTensor R a : Module.End R (RootModule Tag.E6 R)) v) := by
   have hsq' : ∀ w, bracket R (bracket R a w) a = 0 := fun w => by rw [bracket_comm, hsq]
   have hder := bracket_bracket_left a u v
-  simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply, ad_apply,
+  simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self, ad_apply,
     formTensor_apply, map_add, map_smul, bracket_self a, hsq, hsq', smul_zero, add_zero]
   linear_combination (norm := module) c • hder + c ^ 2 • hQ u v
 
@@ -59,7 +59,7 @@ theorem rootOp_form
   have h₂ : ∀ x, form R a (bracket R a x) = 0 := fun x => by
     rw [← form_bracket, bracket_self, map_zero, LinearMap.zero_apply]
   have h₃ : form R u a = form R a u := form_comm u a
-  simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply, ad_apply,
+  simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self, ad_apply,
     formTensor_apply, map_add, map_smul, smul_eq_mul, h₁, h₂, hsq, bracket_self a, form_self a,
     map_zero, h₃]
   linear_combination (c * form R u (bracket R a v) + c ^ 2 * form R a u * form R a v) *
@@ -73,12 +73,12 @@ theorem conj_rootOp {g : (Module.End R (RootModule Tag.E6 R))ˣ}
     g.val * (1 + c • ad R a + c ^ 2 • formTensor R a) * g⁻¹.val =
       1 + c • ad R (g.val a) + c ^ 2 • formTensor R (g.val a) := by
   have hgi : ∀ w, g.val (g⁻¹.val w) = w :=
-    fun w => by rw [← Module.End.mul_apply, Units.mul_inv, Module.End.one_apply]
+    fun w => by rw [← mul_apply_eq_comp, Units.mul_inv, one_apply_eq_self]
   refine LinearMap.ext fun u => ?_
   have hf' : form R a (g⁻¹.val u) = form R (g.val a) u := by
     rw [← hf a, hgi]
-  simp only [Module.End.mul_apply, LinearMap.add_apply, LinearMap.smul_apply,
-    Module.End.one_apply, ad_apply, formTensor_apply, map_add, map_smul, hb, hgi, hf']
+  simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.smul_apply,
+    one_apply_eq_self, ad_apply, formTensor_apply, map_add, map_smul, hb, hgi, hf']
 
 end CharTwo
 
@@ -410,14 +410,14 @@ private def autGroup (K : Type*) [Field K] : Subgroup (ModGL Tag.E6 K) where
   one_mem' := fun u v => by simp
   mul_mem' := by
     intro g h hg hh u v
-    simp only [Units.val_mul, Module.End.mul_apply]
+    simp only [Units.val_mul, mul_apply_eq_comp]
     exact ⟨by rw [(hh u v).1, (hg _ _).1], by rw [(hg _ _).2, (hh u v).2]⟩
   inv_mem' := by
     intro g hg u v
     have hgi : ∀ w, g.val (g⁻¹.val w) = w := fun w => by
-      rw [← Module.End.mul_apply, Units.mul_inv, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, Units.mul_inv, one_apply_eq_self]
     have hig : ∀ w, g⁻¹.val (g.val w) = w := fun w => by
-      rw [← Module.End.mul_apply, Units.inv_mul, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self]
     have h₁ := hg (g⁻¹.val u) (g⁻¹.val v)
     rw [hgi, hgi] at h₁
     refine ⟨?_, h₁.2.symm⟩
@@ -478,7 +478,7 @@ private theorem prod_weylElt_rootVec :
   | [], _, _ => by simp
   | i :: w, β, hβ => by
     rw [List.map_cons, List.reverse_cons, List.prod_append, List.prod_singleton, Units.val_mul,
-      Module.End.mul_apply, weylElt_one_rootVec _ hβ, List.foldl_cons]
+      mul_apply_eq_comp, weylElt_one_rootVec _ hβ, List.foldl_cons]
     exact prod_weylElt_rootVec w (IsRoot.reflect _ hβ)
 
 private theorem pinnedWeyl_rootVec

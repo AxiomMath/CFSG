@@ -270,12 +270,12 @@ theorem charSum_modEq {p : ℕ} [Fact p.Prime] {U : Submodule K V} {y : V →ₗ
       | zero => intro u; rfl
       | succ k ih =>
         intro u
-        rw [Function.iterate_succ_apply, ih, pow_succ, Module.End.mul_apply]
+        rw [Function.iterate_succ_apply, ih, pow_succ, mul_apply_eq_comp]
     have hfp : f ^ p ^ 1 = 1 := by
       funext u
       change f^[p ^ 1] u = u
       refine Subtype.ext (Subtype.ext ?_)
-      rw [hiter, pow_one, hyp, Module.End.one_apply]
+      rw [hiter, pow_one, hyp, one_apply_eq_self]
     have h1 := Equiv.Perm.card_fixedPoints_modEq hfp
     have h2 : Fintype.card (Function.fixedPoints f) =
         Fintype.card {u : {u : U // chi (Q (u : V)) = s} // (u.1 : V) = 0} := by

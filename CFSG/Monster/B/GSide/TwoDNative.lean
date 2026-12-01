@@ -861,7 +861,8 @@ theorem reflect_reflect_qPlus
 
 theorem of_reflPlus_eq
     {w w' : V8} (hw : qPoly (w + vPlus) = 0) (hw' : qPoly (w' + vPlus) = 0)
-    (h : polQ w w' = 1) : Abelianization.of (reflPlus w') = Abelianization.of (reflPlus w) := by
+    (h : polQ w w' = 1) :
+    Group.Abelianization.of (reflPlus w') = Group.Abelianization.of (reflPlus w) := by
   have e : reflPlus w' = reflPlus w * reflPlus w' * reflPlus w * (reflPlus w * reflPlus w')⁻¹ := by
     apply Subtype.ext
     show CFSG.ClassicalGroups.Orthogonal.reflect qPlus w' =
@@ -873,12 +874,12 @@ theorem of_reflPlus_eq
     rw [CFSG.ClassicalGroups.Orthogonal.reflect_conj (mul_mem
       (CFSG.ClassicalGroups.Orthogonal.reflect_mem_orthogonalGroup qPlus w)
       (CFSG.ClassicalGroups.Orthogonal.reflect_mem_orthogonalGroup qPlus w')) w,
-      LinearEquiv.mul_apply, reflect_reflect_qPlus hw hw' h]
-  rw [e, map_mul, map_mul, map_inv, mul_comm (Abelianization.of (reflPlus w * reflPlus w')),
+      mul_apply_eq_comp, reflect_reflect_qPlus hw hw' h]
+  rw [e, map_mul, map_mul, map_inv, mul_comm (Group.Abelianization.of (reflPlus w * reflPlus w')),
     mul_inv_cancel_right]
 
 theorem of_reflPlus_eq_root {w : V8} (hw : qPoly (w + vPlus) = 0) :
-    Abelianization.of (reflPlus w) = Abelianization.of (reflPlus (bvec 8 2)) := by
+    Group.Abelianization.of (reflPlus w) = Group.Abelianization.of (reflPlus (bvec 8 2)) := by
   rcases nonsingular_reach w hw with h | h | ⟨m, hm, h1, h2⟩
   · rw [h]
   · exact of_reflPlus_eq bvec_two_nonsingular hw ((polQ_comm _ _).trans h)
@@ -886,11 +887,11 @@ theorem of_reflPlus_eq_root {w : V8} (hw : qPoly (w + vPlus) = 0) :
       (of_reflPlus_eq bvec_two_nonsingular hm ((polQ_comm _ _).trans h2))
 
 theorem index_OmegaPlus_dvd_two : OmegaPlus.index ∣ 2 := by
-  set x := Abelianization.of (reflPlus (bvec 8 2)) with hx
+  set x := Group.Abelianization.of (reflPlus (bvec 8 2)) with hx
   have hgen : ∀ g : TauCeti.QuadraticMap.orthogonalGroup qPlus,
-      Abelianization.of g ∈ Subgroup.zpowers x := by
+      Group.Abelianization.of g ∈ Subgroup.zpowers x := by
     have hle : TauCeti.QuadraticMap.orthogonalGroup qPlus ≤
-        ((Subgroup.zpowers x).comap Abelianization.of).map
+        ((Subgroup.zpowers x).comap Group.Abelianization.of).map
           (TauCeti.QuadraticMap.orthogonalGroup qPlus).subtype := by
       refine orthogonalGroup_qPlus_eq_closure.le.trans ((Subgroup.closure_le _).2 ?_)
       rintro _ ⟨w, rfl⟩

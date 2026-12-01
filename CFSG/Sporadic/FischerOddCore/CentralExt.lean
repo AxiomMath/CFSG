@@ -37,8 +37,7 @@ theorem map_centralizer_inf_centralizer (e : G ≃* H) (a b : G) :
   · rintro ⟨x, hx, rfl⟩
     obtain ⟨hxa, hxb⟩ := Subgroup.mem_inf.1 hx
     rw [Subgroup.mem_centralizer_singleton_iff] at hxa hxb
-    exact ⟨by rw [MulEquiv.coe_toMonoidHom, ← map_mul, hxa, map_mul],
-      by rw [MulEquiv.coe_toMonoidHom, ← map_mul, hxb, map_mul]⟩
+    exact ⟨Commute.map hxa e.toMonoidHom, Commute.map hxb e.toMonoidHom⟩
   · rintro ⟨hya, hyb⟩
     refine ⟨e.symm y, Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2 ?_,
       Subgroup.mem_centralizer_singleton_iff.2 ?_⟩, by simp⟩
@@ -106,6 +105,7 @@ theorem oddCore_centralizer_eq_bot_of_central {M Q : Type*} [Group M] [Group Q] 
         exact hci
       rw [Subgroup.mem_centralizer_singleton_iff] at hk ⊢
       have := conj_mem_centralizer_of_central hc' hk
+      show a⁻¹ * k * a * s = s * (a⁻¹ * k * a)
       simpa only [inv_inv] using this
     let φ : K ≃* K :=
       { toFun := fun k => ⟨a * k * a⁻¹, hK k k.2⟩
@@ -118,8 +118,8 @@ theorem oddCore_centralizer_eq_bot_of_central {M Q : Type*} [Group M] [Group Q] 
     exact ⟨φ k, this, rfl⟩
   have hNK : N.map κ ≤ Subgroup.centralizer ({κ s} : Set Q) := by
     rintro _ ⟨n, ⟨k, -, rfl⟩, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-    exact congrArg κ (Subgroup.mem_centralizer_singleton_iff.1 k.2)
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact Commute.map (Subgroup.mem_centralizer_singleton_iff.1 k.2) κ
   have hnormal : ((N.map κ).subgroupOf (Subgroup.centralizer ({κ s} : Set Q))).Normal := by
     refine ⟨fun x hx q => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hx ⊢

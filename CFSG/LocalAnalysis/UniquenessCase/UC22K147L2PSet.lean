@@ -197,7 +197,7 @@ theorem apply_mem_fixSub_map {K : Subgroup G} {v : V} (hv : v ∈ fixSub ρ K) (
     ρ g v ∈ fixSub ρ (K.map (MulAut.conj g).toMonoidHom) := by
   rintro _ ⟨k, hk, rfl⟩
   show ρ (g * k * g⁻¹) (ρ g v) = ρ g v
-  rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel_right, map_mul, Module.End.mul_apply,
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel_right, map_mul, mul_apply_eq_comp,
     hv k hk]
 
 variable {ρ} {L L₂ : Subgroup G}
@@ -258,7 +258,7 @@ theorem IsPair.fixSub_eq_bot (hP : IsPair L L₂) (h : fixSub ρ L₂ = ⊥) : f
   rw [hg₀, h, Submodule.mem_bot] at h1
   rw [Submodule.mem_bot]
   calc v = ρ g₀⁻¹ (ρ g₀ v) := by
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     _ = 0 := by rw [h1, map_zero]
 
 end Rep
@@ -331,7 +331,7 @@ theorem finrank_le_disp {t : G} {Y : Submodule (ZMod 2) V} (hY : ∀ y ∈ Y, ρ
     rw [← LinearMap.ker_eq_bot, eq_bot_iff]
     rintro ⟨w, hw⟩ hw0
     have := LinearMap.mem_ker.mp hw0
-    simp only [LinearMap.domRestrict_apply, LinearMap.sub_apply, Module.End.one_apply] at this
+    simp only [LinearMap.domRestrict_apply, LinearMap.sub_apply, one_apply_eq_self] at this
     exact (Submodule.mem_bot _).mpr (Subtype.ext (hY w hw (sub_eq_zero.mp this)))
   have h1 := LinearMap.finrank_range_of_inj hinj
   have h2 := Submodule.finrank_mono (LinearMap.range_domRestrict_le_range (ρ t - 1) Y)
@@ -344,22 +344,22 @@ theorem finrank_repFixedSpace_conj (g t : G) :
     Module.finrank (ZMod 2) (repFixedSpace ρ {g * t * g⁻¹}) =
       Module.finrank (ZMod 2) (repFixedSpace ρ {t}) := by
   have hgg : ∀ v, ρ g (ρ g⁻¹ v) = v := fun v => by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   have hinj : Function.Injective (ρ g) := fun v w h => by
     have := congrArg (ρ g⁻¹) h
-    rwa [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply,
-      ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] at this
+    rwa [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self,
+      ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] at this
   have heq : (repFixedSpace ρ {t}).map (ρ g) = repFixedSpace ρ {g * t * g⁻¹} := by
     ext v
     simp only [Submodule.mem_map, mem_repFixedSpace, Set.mem_singleton_iff, forall_eq]
     constructor
     · rintro ⟨w, hw, rfl⟩
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel_right, map_mul, Module.End.mul_apply,
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel_right, map_mul, mul_apply_eq_comp,
         hw]
     · intro hv
       refine ⟨ρ g⁻¹ v, ?_, hgg v⟩
       calc ρ t (ρ g⁻¹ v) = ρ g⁻¹ (ρ (g * t * g⁻¹) v) := by
-            rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+            rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
             congr 2
             group
         _ = ρ g⁻¹ v := by rw [hv]
@@ -389,7 +389,7 @@ theorem isInvariant_map {X : Subgroup G} (hX : X.Normal) {M : Submodule (ZMod 2)
   rintro x hx _ ⟨m, hm, rfl⟩
   refine ⟨ρ (g⁻¹ * x * g) m, hM _ (by simpa using hX.conj_mem x hx g⁻¹) m hm, ?_⟩
   show ρ g (ρ (g⁻¹ * x * g) m) = ρ x (ρ g m)
-  rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+  rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
   congr 2
   group
 
@@ -418,7 +418,7 @@ theorem IsMinInv.apply_mem [Finite V] {X : Subgroup G} (hX : X.Normal)
     (hd : Module.finrank (ZMod 2) V - Module.finrank (ZMod 2) (repFixedSpace ρ {t}) <
       Module.finrank (ZMod 2) M) {m : V} (hm : m ∈ M) : ρ t m ∈ M := by
   have htt : ∀ v, ρ t (ρ t v) = v := fun v => by
-    rw [← Module.End.mul_apply, ← map_mul, ht, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, ht, map_one, one_apply_eq_self]
   have hMt := hM.map hX t
   have hinv : CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.IsInvariant ρ X (M ⊓ M.map (ρ t)) := fun x hx v hv =>
     ⟨hM.1 x hx v hv.1, hMt.1 x hx v hv.2⟩

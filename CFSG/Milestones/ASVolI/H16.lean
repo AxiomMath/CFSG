@@ -530,10 +530,10 @@ private theorem h16_5_clause_one :
     · have h1 := rk_add_rkIdx (fixV (rImg ρ (KY M24g S)))
       have hV : rk V = 11 := by
         unfold rk
-        rw [code24_card hMC, padicValNat.prime_pow]
+        rw [code24_card hMC, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
       have hA : rk ↥(rImg ρ (KY M24g S)) = 6 := by
         unfold rk
-        rw [hKcard, padicValNat.prime_pow]
+        rw [hKcard, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
       omega
   refine ⟨hoff, fun A hAΓ hAoff => ?_⟩
   obtain ⟨c, hc, hcA⟩ := h165_one hLM hMC hAoff hoff
@@ -620,10 +620,10 @@ private theorem h16_5_clause_three :
     · have h1 := rk_add_rkIdx (fixV (rImg ρ (KY Γ (S.erase B))))
       have hV : rk V = 10 := by
         unfold rk
-        rw [code22_card hMC, padicValNat.prime_pow]
+        rw [code22_card hMC, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
       have hA : rk ↥(rImg ρ (KY Γ (S.erase B))) = 5 := by
         unfold rk
-        rw [hKcard, padicValNat.prime_pow]
+        rw [hKcard, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
       omega
   refine ⟨hoff, fun A hAΓ hAoff => ?_⟩
   have hcard := h165_offender22_card hLM hMC hAoff

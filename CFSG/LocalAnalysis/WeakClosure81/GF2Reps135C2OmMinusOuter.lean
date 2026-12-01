@@ -689,10 +689,10 @@ private theorem ommOuter_exists_intertwiner {V : Type} [AddCommGroup V] [Module 
       invFun := CFSG.endFieldRep ρ l
       left_inv := fun x => by
         change CFSG.endFieldRep ρ l (CFSG.endFieldRep ρ l⁻¹ x) = x
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
       right_inv := fun y => by
         change CFSG.endFieldRep ρ l⁻¹ (CFSG.endFieldRep ρ l y) = y
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] }
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] }
   let A' : ρ.asModule ≃ₗ[E] ρ.asModule := AE.trans lE
   have hiter : ∀ g, A' ∘ₗ CFSG.endFieldRep ρ g =
       CFSG.endFieldRep ρ (o8mOuterAut hirrQ g) ∘ₗ A' := by
@@ -706,7 +706,7 @@ private theorem ommOuter_exists_intertwiner {V : Type} [AddCommGroup V] [Module 
       have heq : l⁻¹ * α g = o8mOuterAut hirrQ g * l⁻¹ := by
         rw [hl g]
         group
-      simp only [← Module.End.mul_apply, ← map_mul, heq]
+      simp only [← mul_apply_eq_comp, ← map_mul, heq]
     apply ρ.asModuleEquiv.injective
     change ρ.asModuleEquiv (CFSG.endFieldRep ρ l⁻¹ (AE (CFSG.endFieldRep ρ g x))) =
       ρ.asModuleEquiv (CFSG.endFieldRep ρ (o8mOuterAut hirrQ g)

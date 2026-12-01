@@ -34,7 +34,7 @@ private theorem diagThree_comm_transvection (d : Fin 3 → Fˣ) {i j : Fin 3} (h
   · obtain ⟨rfl, rfl⟩ := h; simp [hd, mul_comm]
   · by_cases hab : a = b
     · subst hab; simp [h]
-    · simp [h, one_apply, hab]
+    · simp [h, hab]
 
 private theorem diagThree_eq_of_mem_center {d : Fin 3 → Fˣ}
     (h : diagThree d ∈ Subgroup.center (GL (Fin 3) F)) {i j : Fin 3} (hij : i ≠ j) : d i = d j := by

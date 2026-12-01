@@ -32,7 +32,7 @@ private theorem w1369_norm_bilin {E V : Type} [Field E] [AddCommGroup V] [Module
     have hk' : g * k * g.symm ∈ Kb := hg k hk
     have hgk : ∀ z, g (k z) = (g * k * g.symm) (g z) := by
       intro z
-      rw [LinearEquiv.mul_apply, LinearEquiv.symm_apply_apply, LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp, LinearEquiv.symm_apply_apply, mul_apply_eq_comp]
     calc b' (k x) (k y) = b (g (k x)) (g (k y)) := rfl
       _ = b ((g * k * g.symm) (g x)) ((g * k * g.symm) (g y)) := by rw [hgk x, hgk y]
       _ = b (g x) (g y) := hinv (g * k * g.symm) hk' (g x) (g y)
@@ -160,7 +160,7 @@ theorem normalizer_preserves_herm {E V : Type} [Field E] [Finite E] [CharP E 2] 
       have hk' : g * k * g.symm ∈ Kb := hg k hk
       have hgk : ∀ z, g (k z) = (g * k * g.symm) (g z) := by
         intro z
-        rw [LinearEquiv.mul_apply, LinearEquiv.symm_apply_apply, LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp, LinearEquiv.symm_apply_apply, mul_apply_eq_comp]
       calc h (g (k x)) (g (k y))
           = h ((g * k * g.symm) (g x)) ((g * k * g.symm) (g y)) := by rw [hgk x, hgk y]
         _ = h (g x) (g y) := hinv (g * k * g.symm) hk' (g x) (g y)

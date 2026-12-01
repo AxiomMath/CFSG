@@ -85,9 +85,12 @@ theorem singleton_centralizer_map {G H : Type*} [Group G] [Group H]
     Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro heq
-    simpa only [map_mul, equivalence.apply_symm_apply] using congrArg equivalence heq
+    exact (commute_iff_eq other (equivalence member)).mpr
+      (by simpa only [map_mul, equivalence.apply_symm_apply] using congrArg equivalence heq)
   · intro heq
-    simpa only [map_mul, equivalence.symm_apply_apply] using congrArg equivalence.symm heq
+    exact (commute_iff_eq (equivalence.symm other) member).mpr
+      (by simpa only [map_mul, equivalence.symm_apply_apply] using
+        congrArg equivalence.symm heq)
 
 theorem centralizing_image {G H : Type*} [Group G] [Group H]
     (equivalence : G ≃* H) (component : Subgroup G) (member : G)

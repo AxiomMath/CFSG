@@ -59,8 +59,9 @@ theorem factorization_two_natCard_sl2_galoisField_three_mul {p : ℕ} [Fact p.Pr
     CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, GaloisField.card p (3 * e) (by omega),
     GaloisField.card p e (by omega), pow_mul', Nat.factorization_def _ Nat.prime_two,
     Nat.factorization_def _ Nat.prime_two]
-  exact CFSG.GH74.GLS.IVK.padicValNat_card_odd (hp.odd_of_ne_two hp2).pow
-    (Nat.one_lt_pow (by omega) hp.one_lt) ⟨1, rfl⟩
+  simpa [Nat.padicValNat_def] using
+    CFSG.GH74.GLS.IVK.padicValNat_card_odd (hp.odd_of_ne_two hp2).pow
+      (Nat.one_lt_pow (n := e) (by omega) hp.one_lt) ⟨1, rfl⟩
 
 theorem omega2_of_mulEquiv_sl2 {p e : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (he : 1 ≤ e)
     (hsl2 : ∃ f : ℕ, (f = e ∨ f = 3 * e) ∧ Nonempty (↥K ≃* SL(2, GaloisField p f))) :

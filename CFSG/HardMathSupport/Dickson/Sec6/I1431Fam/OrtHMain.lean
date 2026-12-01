@@ -35,7 +35,7 @@ theorem t6orth_data_orth (hO : CFSG.ComponentClassification.CatLeaf.LieOrderForm
       (∀ i, N i ≤ Subgroup.centralizer ({a} : Set ↥(orthDerived Q))) ∧
       (∀ i, ((N i).subgroupOf (Subgroup.centralizer ({a} : Set ↥(orthDerived Q)))).IsSubnormal) ∧
       (∀ i, CFSG.IsQuasisimple (N i)) ∧
-      (∃ k : ℕ, ∀ g ∈ derivedSeries ↥(Subgroup.centralizer ({a} : Set ↥(orthDerived Q))) k,
+      (∃ k : ℕ, ∀ g ∈ Subgroup.derivedSeries ↥(Subgroup.centralizer ({a} : Set ↥(orthDerived Q))) k,
         (g : ↥(orthDerived Q)) ∈ ⨆ i, N i) ∧
       (∀ i, IsTypeL2 q (N i) → ∀ b ∈ Subgroup.centralizer ({a} : Set ↥(orthDerived Q)),
         b ^ 3 = 1 → ∃ s ∈ N i, ∀ m ∈ N i, b * m * b⁻¹ = s * m * s⁻¹) := by

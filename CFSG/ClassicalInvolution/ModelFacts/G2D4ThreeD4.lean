@@ -126,7 +126,7 @@ section D4Three
   ∀ (n p e : ℕ) (hp : p.Prime), StatedLieAdmissible .trialityD4 n p e → p ^ e = 3 →
     InvolutionOddCoreTrivial (modelUniv .trialityD4 n p e hp).K
 
-theorem d4ThreeCentralizerFacts_of_maxNormalizer [Fact (Nat.Prime 3)]
+theorem d4ThreeCentralizerFacts_of_maxNormalizer
     (hM : G2D4MaxNormalizer 3) (hB : TD4ThreeOddCore) : D4ThreeCentralizerFacts := by
   intro n p e hp hadm he3
   have hn : n = 0 := hadm.2.2

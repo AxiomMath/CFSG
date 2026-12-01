@@ -93,7 +93,7 @@ theorem false_of_l3_two_mul_82 (hE214 : AS_E_2_14) {H T M V : Subgroup G} {h : G
   have hAel2 := isElemAbelian2_autI hV hAel hAN
   have hrkA : rk ↥(autI hV (ch82A V h)) = 4 * n := by
     unfold rk
-    rw [hAc, padicValNat.prime_pow]
+    rw [hAc, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     ring
   have hAL : autI hV (ch82A V h) ≤ Lb := hL6 _ (autI_mono hV le_top) hAel2 (by omega)
   obtain ⟨x, hxMI, hxN, -, hxV, hxo⟩ := exists_cartan_elt_82 hV hk hhI hSyl hMIeq hker
@@ -112,10 +112,10 @@ theorem false_of_l3_two_mul_82 (hE214 : AS_E_2_14) {H T M V : Subgroup G} {h : G
     have h1 := mQuot_add_rk (A := V) (B := ch82ZI V h) inf_le_left
     have h2 : mQuot V (ch82ZI V h) = 3 * (2 * n) := by
       unfold mQuot
-      rw [hZc, padicValNat.prime_pow]
+      rw [hZc, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     have h3 : rk ↥V = 9 * n := by
       unfold rk
-      rw [hcard, padicValNat.prime_pow]
+      rw [hcard, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     omega
   apply hL4 _ hAL hAel2 hrkA (convI hV ⟨x, hxN⟩)
     ⟨convI_mem_autI hV (Subgroup.mem_top x) hxN, hxA⟩ (hxo hPSL)

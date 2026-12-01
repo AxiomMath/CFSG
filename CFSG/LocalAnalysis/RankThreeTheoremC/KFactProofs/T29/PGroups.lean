@@ -29,10 +29,10 @@ theorem normal_map_center_subtype {G : Type*} [Group G] (L : Subgroup G) [L.Norm
     ((center ↥L).map L.subtype).Normal := by
   constructor
   rintro _ ⟨c, hc, rfl⟩ g
-  have hgL : g * (c : G) * g⁻¹ ∈ L := Subgroup.Normal.conj_mem inferInstance (c : G) c.2 g
+  have hgL : g * (c : G) * g⁻¹ ∈ L := (inferInstance : L.Normal).conj_mem (c : G) c.2 g
   refine ⟨⟨g * (c : G) * g⁻¹, hgL⟩, Subgroup.mem_center_iff.mpr fun l => ?_, rfl⟩
   have hl : g⁻¹ * (l : G) * g ∈ L := by
-    have := Subgroup.Normal.conj_mem inferInstance (l : G) l.2 g⁻¹
+    have := (inferInstance : L.Normal).conj_mem (l : G) l.2 g⁻¹
     simpa using this
   have hcc := Subgroup.mem_center_iff.mp hc ⟨g⁻¹ * (l : G) * g, hl⟩
   have hcc' : (c : G) * (g⁻¹ * (l : G) * g) = (g⁻¹ * (l : G) * g) * (c : G) :=
@@ -405,7 +405,7 @@ theorem commute_of_inf_le_center {L O : Subgroup G} [L.Normal] [O.Normal]
           (hLO _ (hcL (a : G) a.2) (hcO (a : G) a.2) _ (hcL (b : G) b.2)))
   have htop : (⊤ : Subgroup ↥L) ≤ f.ker := by
     rw [← hL.1]
-    exact Abelianization.commutator_subset_ker f
+    exact Group.Abelianization.commutator_le_ker f
   have h0 : (⟨l0, hl0⟩ : ↥L) ∈ f.ker := htop (Subgroup.mem_top _)
   have h1 : f ⟨l0, hl0⟩ = 1 := MonoidHom.mem_ker.1 h0
   have h2 : l0 * o * l0⁻¹ * o⁻¹ = 1 :=
@@ -753,7 +753,7 @@ theorem IsOmegaCentral.commutator_mem {P E : Subgroup G} {z : G} (hP : IsPGroup 
   have hcomm : ∀ a b : E, a * b = b * a := fun a b => hE.1.is_comm.comm a b
   let _ : CommGroup E := { (inferInstance : Group E) with mul_comm := hcomm }
   let N : Subgroup E := (zpowers z).subgroupOf E
-  have hNn : N.Normal := normal_of_isMulCommutative N
+  have hNn : N.Normal := Subgroup.normal_of_isMulCommutative N
   let ρ : ↥P →* MulAut ↥E := E.normalizerMonoidHom.comp (Subgroup.inclusion hnorm)
   have hρapp : ∀ (γ : ↥P) (a : ↥E), ((ρ γ a : E) : G) = (γ : G) * (a : G) * (γ : G)⁻¹ :=
     fun _ _ => rfl

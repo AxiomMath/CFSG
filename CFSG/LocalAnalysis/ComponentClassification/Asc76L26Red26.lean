@@ -178,7 +178,7 @@ theorem not_mem_commutator_of_index_two {X : Type*} [Group X] [Finite X] {P R : 
     have hc : u ^ k ∈ center X := pow_mem hu k
     rw [mul_assoc, ← (mem_center_iff.mp hc g₀), inv_mul_cancel_left])
   intro hu'
-  have h1 : MonoidHom.transfer ϕ u = 1 := Abelianization.commutator_subset_ker _ hu'
+  have h1 : MonoidHom.transfer ϕ u = 1 := Group.Abelianization.commutator_le_ker _ hu'
   rw [hV] at h1
   obtain ⟨p, hp1, hpu⟩ : ∃ p : P, ϕ p = 1 ∧ (p : X) = u ^ P.index := ⟨_, h1, rfl⟩
   have hpR : p ∉ R' := by

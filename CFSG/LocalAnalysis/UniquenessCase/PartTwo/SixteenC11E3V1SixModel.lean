@@ -27,7 +27,7 @@ instance sixE6CommGroup : CommGroup SixE6 :=
 theorem sixAlpha_mem_alt {σ : Perm (Fin 6)} (h : σ ∈ alternatingGroup (Fin 6)) :
     sixAlpha σ ∈ alternatingGroup (Fin 6) := by
   have h1 : sixS0 * σ * sixS0⁻¹ ∈ alternatingGroup (Fin 6) :=
-    Subgroup.Normal.conj_mem inferInstance σ h sixS0
+    Subgroup.Normal.conj_mem (G := Perm (Fin 6)) (H := alternatingGroup (Fin 6)) σ h sixS0
   exact phi_mem_alternatingGroup h1
 
 @[expose] def sixAlphaA :

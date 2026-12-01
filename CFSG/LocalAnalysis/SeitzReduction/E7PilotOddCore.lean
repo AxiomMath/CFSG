@@ -19,7 +19,7 @@ theorem map_mem_closure_odd_centralizer {G H : Type*} [Group G] [Group H] (φ : 
   refine ⟨Subgroup.mem_inf.2 ⟨MonoidHom.mem_range.2 ⟨c, rfl⟩, ?_⟩,
     by rwa [orderOf_injective φ hφ c]⟩
   rw [mem_centralizer_singleton_iff] at hc ⊢
-  rw [← map_mul, ← map_mul, hc]
+  exact hc.map φ
 
 theorem conj_mem_closure_odd_centralizer {G : Type*} [Group G] (n : G) {t : G}
     (ht : t ∈ closure {c : G | c ∈ centralizer ({t} : Set G) ∧ Odd (orderOf c)}) :

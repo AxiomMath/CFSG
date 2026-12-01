@@ -215,7 +215,7 @@ private lemma mem_closure_of_preserves [Module.Finite (ZMod p) U] {W : Submodule
     { carrier := {g | ∀ w ∈ W, g w ∈ W}
       mul_mem' := by
         intro x y hx hy w hw
-        rw [LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp]
         exact hx (y w) (hy w hw)
       one_mem' := by intro w hw; exact hw
       inv_mem' := by

@@ -18,7 +18,7 @@ variable {G : Type*} [Group G]
 
 theorem mem_transvCent {A : Subgroup G} {d ζ g : G} :
     g ∈ transvCent A d ζ ↔ IsTransv A d g ∧ g * ζ = ζ * g := by
-  rw [transvCent, mem_inf, mem_transvGroup, mem_centralizer_singleton_iff]
+  rw [transvCent, mem_inf, mem_transvGroup, mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem mem_centralizer_of_lam_gens {A : Subgroup G} {d a₁ c₁ g : G}
     (hA : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x) (hdA : d ∈ A) (ha₁ : a₁ ∈ A) (hc₁ : c₁ ∈ A)

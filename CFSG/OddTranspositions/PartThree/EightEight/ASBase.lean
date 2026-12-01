@@ -89,8 +89,8 @@ theorem almostSimpleCase_conj_iff (hC : HypothesisC D) (g : G) :
   (∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥) ∧
     ¬ (∀ d ∈ D, ∀ e ∈ D, orderOf (d * e) ∈ ({1, 2, 3} : Set ℕ)) ∧
     ¬ Group.IsSolvable (Halpha D hC.alpha) ∧ FaithfulOnBlocks hC.alpha ∧ ¬ O4PairData G D ∧
-    derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 1 ≠
-      derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 2 ∧
+    Subgroup.derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 1 ≠
+      Subgroup.derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 2 ∧
     AlmostSimpleCase (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha))
       (imageClass hC)
 

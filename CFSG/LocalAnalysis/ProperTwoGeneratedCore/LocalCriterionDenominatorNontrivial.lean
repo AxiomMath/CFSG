@@ -193,7 +193,7 @@ theorem pair_hull_nontrivial_of_three_point_generation
     apply Subgroup.mem_centralizer_singleton_iff.mpr
     change e⁻¹ * t * e = t at hright
     have he' := congrArg (fun s : G => e * s) hright
-    simpa only [mul_assoc, mul_inv_cancel_left] using he'.symm
+    simpa only [Commute, SemiconjBy, mul_assoc, mul_inv_cancel_left] using he'.symm
   have hJu : J ⊓ Subgroup.centralizer ({u} : Set G) ≤ Subgroup.centralizer ({u} : Set G) := inf_le_right
   have hJt : J ⊓ Subgroup.centralizer ({t} : Set G) ≤ Subgroup.centralizer ({u} : Set G) := hAu
   have hJv : J ⊓ Subgroup.centralizer ({u * t} : Set G) ≤ Subgroup.centralizer ({u} : Set G) := by

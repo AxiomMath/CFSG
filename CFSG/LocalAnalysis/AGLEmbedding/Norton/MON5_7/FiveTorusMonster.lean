@@ -44,7 +44,7 @@ theorem liftableNormalizerGen_five_of_monster {T : Type} [Group T] [IsSimpleGrou
   exact D.liftableNormalizerGenP (by norm_num) (by norm_num)
 
 theorem coverWeakGen_five_of_monster {T : Type} [Group T] [IsSimpleGroup T]
-    (e : T ≃* NativeSporadic.Carrier .M) [Fact (Nat.Prime 5)] : CoverWeakGen T 5 :=
+    (e : T ≃* NativeSporadic.Carrier .M) : CoverWeakGen T 5 :=
   coverWeakGen_of_liftableP (by norm_num) (liftableNormalizerGen_five_of_monster e)
 
 end CFSG.AGLEmbedding.Norton.MON5_7

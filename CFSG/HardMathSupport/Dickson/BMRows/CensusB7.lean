@@ -57,8 +57,8 @@ theorem card_centralizer_dvd_four_mul_of_cover {Y R : Type*} [Group Y] [Group R]
     rintro _ ⟨t, ht, rfl⟩
     have ht' : (t : Y) ∈ centralizer ({y} : Set Y) :=
       Subgroup.mem_subgroupOf.1 (SetLike.mem_coe.1 ht)
-    have htc : (t : Y) * y = y * t := (mem_centralizer_singleton_iff (G := Y)).1 ht'
-    refine (mem_centralizer_singleton_iff (G := R)).2 ?_
+    have htc : (t : Y) * y = y * t := ((mem_centralizer_singleton_iff (G := Y)).1 ht').eq
+    refine (mem_centralizer_singleton_iff (G := R)).2 ((commute_iff_eq _ _).2 ?_)
     rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext htc

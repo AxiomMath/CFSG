@@ -17,12 +17,12 @@ theorem mem_commutator_of_central_of_transfer {E : Type*} [Group E] [Finite E] (
     (⟨z, hzP⟩ : P) ∈ commutator P := by
   classical
   have : P.FiniteIndex := inferInstance
-  let ϕ : P →* Abelianization P := Abelianization.of
-  let V : E →* Abelianization P := MonoidHom.transfer ϕ
+  let ϕ : P →* Group.Abelianization P := Group.Abelianization.of
+  let V : E →* Group.Abelianization P := MonoidHom.transfer ϕ
   have h1 : V z = 1 := by
-    have hz1 : (Abelianization.of z : Abelianization E) = 1 := by
-      rw [← MonoidHom.mem_ker, Abelianization.ker_of]; exact hzc
-    have := congrArg (Abelianization.lift V) hz1
+    have hz1 : (Group.Abelianization.of z : Group.Abelianization E) = 1 := by
+      rw [← MonoidHom.mem_ker, Group.Abelianization.ker_of]; exact hzc
+    have := congrArg (Group.Abelianization.lift V) hz1
     simpa using this
   have key : ∀ (k : ℕ) (g₀ : E), g₀⁻¹ * z ^ k * g₀ ∈ P → g₀⁻¹ * z ^ k * g₀ = z ^ k := by
     intro k g₀ _
@@ -31,7 +31,7 @@ theorem mem_commutator_of_central_of_transfer {E : Type*} [Group E] [Finite E] (
   have h2 := MonoidHom.transfer_eq_pow ϕ z key
   rw [h1] at h2
   have h3 : (⟨z ^ P.index, Subgroup.pow_mem _ hzP _⟩ : P) ∈ commutator P := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     exact h2.symm
   obtain ⟨k, hk⟩ := hzp
   have hcop : Nat.Coprime P.index (orderOf z) := by

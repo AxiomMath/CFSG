@@ -86,7 +86,7 @@ theorem extendFixedEquiv_mul
   apply LinearEquiv.toLinearMap_injective
   apply linearMap_ext_fixed sigma hsigma hne h2 T hT hsemi
   intro x
-  simp only [LinearEquiv.coe_coe, LinearEquiv.mul_apply, extendFixedEquiv_fixed]
+  simp only [LinearEquiv.coe_coe, mul_apply_eq_comp, extendFixedEquiv_fixed]
 
 theorem extendFixedEquiv_commutes
     (f : (fixedSubspace sigma T hsemi) ≃ₗ[fixedSubfield K sigma] (fixedSubspace sigma T hsemi))

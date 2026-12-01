@@ -45,7 +45,7 @@ theorem compOrd_unitary {E W : Type} [Field E] [Finite E] [AddCommGroup W] [Modu
         sigma h hsym hnd hsigma hne hd
       obtain rfl :=
         LocalAnalysis.ComponentInitial.CentralQuotientLift.eq_of_isComponent_of_quasisimple
-          hquasi (Abelianization.commutator_subset_ker _) hL
+          hquasi (Group.Abelianization.commutator_le_ker _) hL
       rw [card_centerQuotient_congr eSL, card_psl_eq_ordA (by norm_num), hfix]
       exact hQ2
   · have hadm : StatedLieAdmissible .PSU (finrank E W) ℓ e :=

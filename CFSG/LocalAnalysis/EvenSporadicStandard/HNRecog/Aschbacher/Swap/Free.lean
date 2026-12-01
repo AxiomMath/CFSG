@@ -30,7 +30,7 @@ theorem finrank_range_add_one_le_two (h8 : finrank (ZMod 2) V = 8) (hc : IsCompl
   have hD2 : D * D = 0 := by
     ext v
     change ((bL + 1) * (bL + 1)) v = 0
-    simp only [Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply, map_add]
+    simp only [mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self, map_add]
     rw [hbL_apply v, add_comm (bL v) v]
     exact htwo (v + bL v)
   have hker : LinearMap.range D ≤ LinearMap.ker D :=

@@ -114,7 +114,7 @@ theorem rotAut_mem_orthogonalGroup : h.rotAut ∈ TauCeti.QuadraticMap.orthogona
 theorem rotAut_pow_three : h.rotAut ^ 3 = 1 := by
   refine LinearEquiv.ext fun x => ?_
   rw [pow_succ, pow_succ, pow_one]
-  simp only [LinearEquiv.mul_apply, h.rotAut_apply, h.rotMap_pow_three]
+  simp only [mul_apply_eq_comp, h.rotAut_apply, h.rotMap_pow_three]
   rfl
 
 theorem rotAut_u : h.rotAut u = v := h.rotMap_u
@@ -198,7 +198,7 @@ theorem IsRotPair.rotAut_comm_of_mode (h : IsRotPair Q c u v) {g : V ≃ₗ[K] V
     (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hm : RotMode g u v) :
     h.rotAut * g = g * h.rotAut := by
   refine LinearEquiv.ext fun x => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, h.rotAut_apply, h.rotAut_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, h.rotAut_apply, h.rotAut_apply]
   rcases hm with ⟨hgu, hgv⟩ | ⟨hgu, hgv⟩
   · exact (rotMap_comm_of_fix hg hgu hgv x).symm
   · exact (rotMap_comm_of_rot hg hgu hgv x).symm

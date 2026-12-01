@@ -68,7 +68,8 @@ theorem asc82Lemma85_of (h36 : Asc82Lemma36) (h84 : Asc82Lemma84Z) (hGen : Asc82
   have hS₁c : S₁ ≤ centralizer ({t} : Set G) := by
     rintro y ⟨s, hs, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa [MulAut.conj_apply] using sec8l85_conj_comm hctx.sylow.1 hctx.central hctx.tz hs
+    simpa [MulAut.conj_apply, commute_iff_eq] using
+      sec8l85_conj_comm hctx.sylow.1 hctx.central hctx.tz hs
   obtain ⟨S'', hS''syl, hS₁S''⟩ := exists_isSylow2Of_ge hS₁p hS₁c
   obtain ⟨c, hcC, hc⟩ := hctx.sylow.exists_conj_mem hS''syl
   have hcC' : c⁻¹ ∈ centralizer ({t} : Set G) := inv_mem hcC

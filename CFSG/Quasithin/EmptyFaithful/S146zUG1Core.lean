@@ -68,7 +68,7 @@ theorem commutator_mem_map_of_isPerfect [Group.IsPerfect P] (σE : P →* MulAut
         simp only [ofMul_mul, ofMul_inv]
         abel }
   have h1 : φ p = 1 :=
-    Abelianization.commutator_subset_ker φ (Group.IsPerfect.mem_commutator (G := P) (g := p))
+    Group.Abelianization.commutator_le_ker φ (Group.IsPerfect.mem_commutator (G := P) (g := p))
   exact (QuotientGroup.eq_one_iff _).mp h1
 
 theorem fix_of_isPerfect [Group.IsPerfect P] (σE : P →* MulAut E) (σY : P →* MulAut Y)

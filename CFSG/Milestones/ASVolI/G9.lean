@@ -243,7 +243,7 @@ private theorem g9_eq_bot_of_finrank_one [Finite V] {Γ : Subgroup (GLV V)}
     (hd : Module.finrank (ZMod 2) V = 1) : Γ = ⊥ := by
   have : Nontrivial V := Module.nontrivial_of_finrank_pos (R := ZMod 2) (by omega)
   obtain ⟨v, hv⟩ := exists_ne (0 : V)
-  have hall := (finrank_eq_one_iff_of_nonzero' v hv).mp hd
+  have hall := (finrank_eq_one_iff_of_ne_zero' v hv).mp hd
   have hfix : ∀ g : GLV V, g v = v := by
     intro g
     have hgv : g v ≠ 0 := by simpa using hv

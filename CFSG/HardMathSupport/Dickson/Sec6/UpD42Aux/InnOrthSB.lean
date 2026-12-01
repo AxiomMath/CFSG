@@ -64,7 +64,7 @@ theorem false_of_specialBlock_isD42_paired
   · have hbot : specialBlock Q x h = ⊥ := hx.specialBlock_eq_bot_of_finrank_eq_one hh hm1
     have : Subsingleton ↥(specialBlock Q x h) := by rw [hbot]; infer_instance
     have : Subsingleton (↥(specialBlock Q x h) ⧸ Subgroup.center ↥(specialBlock Q x h)) :=
-      by infer_instance
+      Quot.Subsingleton
     obtain ⟨a, b, hab⟩ := hq.2.2
     exact hab (Subsingleton.elim (a * b) (b * a))
   · have hm2 : 2 ≤ m := by omega
@@ -194,7 +194,7 @@ theorem false_of_specialBlock_isD42_selfDual
       hx.specialBlock_eq_bot_of_finrank_eq_one hh (by rw [← hm]; exact hm1)
     have : Subsingleton ↥(specialBlock Q x h) := by rw [hbot]; infer_instance
     have : Subsingleton (↥(specialBlock Q x h) ⧸ Subgroup.center ↥(specialBlock Q x h)) :=
-      by infer_instance
+      Quot.Subsingleton
     obtain ⟨a, b, hab⟩ := hq.2.2
     exact hab (Subsingleton.elim (a * b) (b * a))
   · have hm2 : 2 ≤ m := by omega

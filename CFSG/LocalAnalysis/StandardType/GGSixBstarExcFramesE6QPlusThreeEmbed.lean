@@ -133,31 +133,31 @@ theorem exists_nfixEmb [IsAlgClosure K L]
 private theorem padicValNat_three_card_NFix (h3 : 3 ∣ Nat.card K + 1) :
     padicValNat 3 ((Nat.card K + 1) ^ 4 * (Nat.card K - 1) ^ 2 * 1152) =
       4 * padicValNat 3 (Nat.card K + 1) + 2 := by
+  simp only [Nat.padicValNat_def]
   have hq : 1 < Nat.card K := Finite.one_lt_card
   have hndvd : ¬ 3 ∣ Nat.card K - 1 := by
     rintro ⟨b, hb⟩
     obtain ⟨a, ha⟩ := h3
     omega
-  have h1152 : padicValNat 3 1152 = 2 := by
+  have h1152 : multiplicity 3 1152 = 2 := by
     have h : (1152 : ℕ) = 3 ^ 2 * 128 := by norm_num
-    have hm : padicValNat 3 (3 ^ 2 * 128) = padicValNat 3 (3 ^ 2) + padicValNat 3 128 :=
-      padicValNat.mul (pow_ne_zero 2 (by norm_num)) (by norm_num)
-    rw [h, hm, padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
-  have hpow1 : padicValNat 3 ((Nat.card K + 1) ^ 4) =
-      4 * padicValNat 3 (Nat.card K + 1) :=
-    padicValNat.pow (Nat.card K + 1) 4
-  have hpow2 : padicValNat 3 ((Nat.card K - 1) ^ 2) =
-      2 * padicValNat 3 (Nat.card K - 1) :=
-    padicValNat.pow (Nat.card K - 1) 2
-  have hz : padicValNat 3 (Nat.card K - 1) = 0 := padicValNat.eq_zero_of_not_dvd hndvd
-  have hm1 : padicValNat 3 ((Nat.card K + 1) ^ 4 * (Nat.card K - 1) ^ 2 * 1152) =
-      padicValNat 3 ((Nat.card K + 1) ^ 4 * (Nat.card K - 1) ^ 2) + padicValNat 3 1152 :=
-    padicValNat.mul
+    rw [h, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 128)]
+  have hpow1 : multiplicity 3 ((Nat.card K + 1) ^ 4) =
+      4 * multiplicity 3 (Nat.card K + 1) :=
+    Nat.multiplicity_pow (Nat.card K + 1) 4
+  have hpow2 : multiplicity 3 ((Nat.card K - 1) ^ 2) =
+      2 * multiplicity 3 (Nat.card K - 1) :=
+    Nat.multiplicity_pow (Nat.card K - 1) 2
+  have hz : multiplicity 3 (Nat.card K - 1) = 0 := multiplicity_eq_zero_of_not_dvd hndvd
+  have hm1 : multiplicity 3 ((Nat.card K + 1) ^ 4 * (Nat.card K - 1) ^ 2 * 1152) =
+      multiplicity 3 ((Nat.card K + 1) ^ 4 * (Nat.card K - 1) ^ 2) + multiplicity 3 1152 :=
+    Nat.multiplicity_mul
       (mul_ne_zero (pow_ne_zero _ (by omega : Nat.card K + 1 ≠ 0))
         (pow_ne_zero _ (by omega : Nat.card K - 1 ≠ 0))) (by norm_num)
-  have hm2 : padicValNat 3 ((Nat.card K + 1) ^ 4 * (Nat.card K - 1) ^ 2) =
-      padicValNat 3 ((Nat.card K + 1) ^ 4) + padicValNat 3 ((Nat.card K - 1) ^ 2) :=
-    padicValNat.mul (pow_ne_zero _ (by omega : Nat.card K + 1 ≠ 0))
+  have hm2 : multiplicity 3 ((Nat.card K + 1) ^ 4 * (Nat.card K - 1) ^ 2) =
+      multiplicity 3 ((Nat.card K + 1) ^ 4) + multiplicity 3 ((Nat.card K - 1) ^ 2) :=
+    Nat.multiplicity_mul (pow_ne_zero _ (by omega : Nat.card K + 1 ≠ 0))
       (pow_ne_zero _ (by omega : Nat.card K - 1 ≠ 0))
   rw [hm1, hm2, hpow1, hpow2, hz, h1152]
 
@@ -172,7 +172,8 @@ theorem exists_sylow_le_nfixEmb_range [IsAlgClosure K L]
   rw [← Nat.card_congr (MonoidHom.ofInjective hι).toEquiv, card_NFix_eqpN Fr hFr,
     CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_E6,
     Nat.factorization_def _ Nat.prime_three]
-  rw [Nat.factorization_def _ Nat.prime_three]
+  rw [Nat.factorization_def _ Nat.prime_three, ← Nat.padicValNat_def,
+    ← Nat.padicValNat_def]
   rw [padicValNat_three_ordE6_neg (q := Nat.card K) Finite.one_lt_card h3]
   exact padicValNat_three_card_NFix h3
 

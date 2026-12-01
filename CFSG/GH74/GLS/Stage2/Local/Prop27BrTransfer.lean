@@ -11,7 +11,7 @@ theorem sylow_center_le_commutator {Y : Type*} [Group Y] [Finite Y] (hY : Group.
     (P : Sylow 2 Y) {u : Y} (hu : u ∈ Subgroup.center Y) (huP : u ∈ (P : Subgroup Y)) :
     u ∈ ⁅(P : Subgroup Y), (P : Subgroup Y)⁆ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let ϕ : ↥(P : Subgroup Y) →* Abelianization ↥(P : Subgroup Y) := Abelianization.of
+  let ϕ : ↥(P : Subgroup Y) →* Group.Abelianization ↥(P : Subgroup Y) := Group.Abelianization.of
   have hkey : ∀ (k : ℕ) (g₀ : Y), g₀⁻¹ * u ^ k * g₀ ∈ (P : Subgroup Y) →
       g₀⁻¹ * u ^ k * g₀ = u ^ k := by
     intro k g₀ _
@@ -20,15 +20,15 @@ theorem sylow_center_le_commutator {Y : Type*} [Group Y] [Finite Y] (hY : Group.
     calc g₀⁻¹ * u ^ k * g₀ = g₀⁻¹ * (g₀ * u ^ k) := by rw [hc g₀]; group
       _ = u ^ k := by group
   have h1 : ϕ.transfer u = 1 := by
-    have hker : commutator Y ≤ (ϕ.transfer).ker := Abelianization.commutator_subset_ker _
+    have hker : commutator Y ≤ (ϕ.transfer).ker := Group.Abelianization.commutator_le_ker _
     rw [hY.commutator_eq_top] at hker
     exact (MonoidHom.mem_ker).1 (hker (Subgroup.mem_top u))
   rw [MonoidHom.transfer_eq_pow ϕ u hkey] at h1
   set n := (P : Subgroup Y).index with hn
   have hnodd : ¬ 2 ∣ n := P.not_dvd_index
   have hker : (⟨u ^ n, (P : Subgroup Y).pow_mem huP n⟩ : ↥(P : Subgroup Y)) ∈
-      (Abelianization.of (G := ↥(P : Subgroup Y))).ker := (MonoidHom.mem_ker).2 h1
-  rw [Abelianization.ker_of] at hker
+      (Group.Abelianization.of (G := ↥(P : Subgroup Y))).ker := (MonoidHom.mem_ker).2 h1
+  rw [Group.Abelianization.ker_of] at hker
   have h2 : u ^ n ∈ ⁅(P : Subgroup Y), (P : Subgroup Y)⁆ := by
     have := Subgroup.mem_map_of_mem (P : Subgroup Y).subtype hker
     rw [commutator_def, Subgroup.map_commutator] at this

@@ -51,7 +51,7 @@ theorem reeGamma_not_pullDatum
     obtain ⟨hq, hZ⟩ := isQuasisimple_statedSU_three_odd_center hF (by omega)
     refine hD.false_of_quasisimple_fixed (Subgroup.centralizer {y}) (fun x => ?_)
       (hq.of_mulEquiv eC) ?_
-    · rw [conj_apply_eq_iff, Subgroup.mem_centralizer_singleton_iff, eq_comm]
+    · rw [conj_apply_eq_iff, Subgroup.mem_centralizer_singleton_iff, eq_comm, Commute, SemiconjBy]
     · rwa [Nat.card_congr (Subgroup.centerCongr eC).toEquiv]
   ·
     have hpow : β ^ 3 = 1 := hβ ▸ pow_orderOf_eq_one β

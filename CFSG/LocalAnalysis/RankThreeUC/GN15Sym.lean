@@ -125,7 +125,7 @@ private theorem card_eq_two_pow_padicValNat (hT2 : IsPGroup 2 T) (hTidx : ¬ 2 �
   have h := (hT2.toSylow hTidx).card_eq_multiplicity
   rw [IsPGroup.toSylow_coe] at h
   rw [h, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin,
-    Nat.factorization_def _ Nat.prime_two]
+    Nat.factorization_def _ Nat.prime_two, Nat.padicValNat_def]
 
 private theorem card_stabilizer_dvd_factorial {c x : Fin n} (hcx : c ≠ x)
     (hc : ∀ t ∈ T, t c = c) : Nat.card (MulAction.stabilizer T x) ∣ (n - 2).factorial := by
@@ -175,8 +175,9 @@ private theorem padicValNat_factorial_eq (hn : Odd n) (hn2 : 2 ≤ n) :
   have h2 : ¬ 2 ∣ j + 2 := by
     rcases hn with ⟨k, hk⟩
     omega
-  rw [Nat.factorial_succ, Nat.factorial_succ, padicValNat.mul (by positivity) (by positivity),
-    padicValNat.mul (by positivity) (by positivity), padicValNat.eq_zero_of_not_dvd h2]
+  simp only [Nat.padicValNat_def]
+  rw [Nat.factorial_succ, Nat.factorial_succ, Nat.multiplicity_mul (by positivity) (by positivity),
+    Nat.multiplicity_mul (by positivity) (by positivity), multiplicity_eq_zero_of_not_dvd h2]
   simp only [Nat.add_sub_cancel, zero_add]
   rw [show j + 2 - 1 = j + 1 by omega, add_comm]
 
@@ -198,8 +199,9 @@ theorem two_pow_padicValNat_le_ncard_orbit (hn : Odd n) (hT2 : IsPGroup 2 T)
   have hcard := card_eq_two_pow_padicValNat hT2 hTidx
   obtain ⟨s, hs⟩ : ∃ s, Nat.card (MulAction.stabilizer T x) = 2 ^ s :=
     IsPGroup.iff_card.mp (hT2.to_subgroup _)
-  have hsle : s ≤ padicValNat 2 (n - 2).factorial :=
-    (padicValNat_dvd_iff_le (Nat.factorial_ne_zero _)).1
+  have hsle : s ≤ padicValNat 2 (n - 2).factorial := by
+    rw [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le (Nat.factorial_ne_zero _)).1
       (hs ▸ card_stabilizer_dvd_factorial (T := T) hx.symm hc)
   have horb : Nat.card (MulAction.stabilizer T x) * (MulAction.orbit T x).ncard = Nat.card T := by
     rw [← MulAction.index_stabilizer, Subgroup.card_mul_index]
@@ -223,7 +225,7 @@ theorem exists_apply_eq_of_sylowTwo_two_pow_succ {m : ℕ} (hm : 1 ≤ m)
   have hodd : Odd (2 ^ m + 1) := (Nat.even_pow.2 ⟨even_two, by omega⟩).add_one
   have h1 := two_pow_padicValNat_le_ncard_orbit hodd hT2 hTidx hc hx
   have hn1 : 2 ^ m + 1 - 1 = 2 ^ m := by omega
-  rw [hn1, padicValNat.prime_pow] at h1
+  rw [hn1, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at h1
   have hsub : MulAction.orbit T x ⊆ {z | z ≠ c} := by
     rintro _ ⟨⟨t, ht⟩, rfl⟩
     show t x ≠ c

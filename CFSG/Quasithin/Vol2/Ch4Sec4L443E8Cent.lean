@@ -24,14 +24,15 @@ theorem not_isSolvable_of_isQuasisimple {K : Subgroup H} (hK : CFSG.IsQuasisimpl
     ¬ Group.IsSolvable ↥K := by
   intro hs
   obtain ⟨hperf, -, a, b, hab⟩ := hK
-  have htop : ∀ n : ℕ, derivedSeries ↥K n = ⊤ := by
+  have htop : ∀ n : ℕ, Subgroup.derivedSeries ↥K n = ⊤ := by
     intro n
     induction n with
     | zero => rfl
-    | succ n ih => rw [derivedSeries_succ, ih, ← commutator_def, hperf.commutator_eq_top]
+    | succ n ih =>
+      rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hperf.commutator_eq_top]
   obtain ⟨n, hn⟩ := hs.solvable
   have h1 : ∀ x : ↥K, x = 1 := fun x => by
-    have : x ∈ derivedSeries ↥K n := (htop n) ▸ Subgroup.mem_top x
+    have : x ∈ Subgroup.derivedSeries ↥K n := (htop n) ▸ Subgroup.mem_top x
     rw [hn] at this
     exact this
   apply hab

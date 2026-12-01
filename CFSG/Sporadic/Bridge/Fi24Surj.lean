@@ -32,7 +32,7 @@ theorem bridge_x :
   Certificates.certificate9207
 
 theorem generatorCount_eq : Sporadic.fi24PrimePresentation.generatorCount = 11 := by
-  simp [GroupPresentation.generatorCount, Sporadic.fi24PrimePresentation_generatorNames]
+  simp
 
 theorem closure_le_range {x : ℕ → GL (Fin 781) (ZMod 3)}
     (hrel : ∀ v ∈ Sporadic.fi24PrimePresentation.relatorLetters, wordProd x v = 1) :

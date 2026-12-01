@@ -47,10 +47,10 @@ theorem commutator_closure_g23PM {X : Type*} [Group X] (m : Fin 3 → X)
       congrArg (fun φ => φ (FreeGroup.mk r)) hcomp
     rw [h, hm r hr]
     rfl
-  let a : Fin 3 → Abelianization ↥M := fun i => Abelianization.of (m' i)
+  let a : Fin 3 → Group.Abelianization ↥M := fun i => Group.Abelianization.of (m' i)
   have ha : ∀ r ∈ g23PM, FreeGroup.lift a (FreeGroup.mk r) = 1 := by
     intro r hr
-    have hcomp : Abelianization.of.comp (FreeGroup.lift m') = FreeGroup.lift a := by
+    have hcomp : Group.Abelianization.of.comp (FreeGroup.lift m') = FreeGroup.lift a := by
       refine FreeGroup.ext_hom _ _ fun i => ?_
       simp [a]
     rw [← hcomp, MonoidHom.comp_apply, hm' r hr, map_one]
@@ -82,7 +82,7 @@ theorem commutator_closure_g23PM {X : Type*} [Group X] (m : Fin 3 → X)
     intro i
     have hai : a i = 1 := by fin_cases i <;> assumption
     have hcomm : (⟨m i, hmM i⟩ : ↥M) ∈ commutator ↥M := by
-      rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+      rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
       exact hai
     have h1 := Subgroup.mem_map_of_mem M.subtype hcomm
     rw [Subgroup.map_subtype_commutator] at h1

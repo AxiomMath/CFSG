@@ -21,7 +21,7 @@ private theorem faith_mat_rhoF (hK : Nat.card K = (2 ^ n) ^ 2) (h : SL(3, Fq n K
     ext i j
     simp only [conjM, Matrix.map_apply, bar_scalF]
   rw [rhoF, MonoidHom.comp_apply, mat_rho, Matrix.SpecialLinearGroup.map_apply_coe,
-    RingHom.mapMatrix_apply, tw, hbar]
+    tw, hbar]
 
 private theorem faith_det_map (h : SL(3, Fq n K)) :
     ((h : Matrix (Fin 3) (Fin 3) (Fq n K)).map (scalF n K)).det = 1 := by

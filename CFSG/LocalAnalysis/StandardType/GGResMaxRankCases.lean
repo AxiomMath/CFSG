@@ -481,7 +481,7 @@ private theorem ggMaxRank_w0_act {G : Type} [Group G] {Bs : Subgroup G} {p : ℕ
       simp only [List.foldl_cons, List.foldl_nil]
       change ggLin ι (φ (ggMaxRankDyn k) * List.foldl (l6x2_step φ) 1 l) (l6x2_H h c) =
         l6x2_H h (ggMaxRankAct k (List.foldl (fun c k => ggMaxRankAct k c) c l))
-      rw [map_mul, LinearEquiv.mul_apply, ih, hstep]
+      rw [map_mul, mul_apply_eq_comp, ih, hstep]
   have hHe : l6x2_H h (fun k => if k = i then (1 : ZMod 3) else 0) = h (ggMaxRankDyn i) := by
     simp only [l6x2_H]
     rw [Finset.sum_eq_single i]
@@ -529,7 +529,7 @@ private theorem ggMaxRank_w0_fix {G : Type} [Group G] {Bs : Subgroup G} {p : ℕ
       intro g hg
       rw [List.foldl_cons]
       exact ih (φ (ggMaxRankDyn k) * g) (by
-        rw [map_mul, LinearEquiv.mul_apply, hg, hfix k])
+        rw [map_mul, mul_apply_eq_comp, hg, hfix k])
   have hone : ggLin (p := p) ι (1 : MulAut ↥Bs) wx = wx := by
     rw [map_one]
     rfl
@@ -559,7 +559,7 @@ private theorem ggMaxRank_transv_lin {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V
   have hss : s * s = 1 := by
     apply LinearEquiv.ext
     intro v
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     change s (s v) = v
     exact LinearMap.congr_fun hcomp v
   have hsinv : s⁻¹ = s := by
@@ -614,14 +614,14 @@ private theorem ggMaxRank_transv_lin {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V
     intro i
     rcases i with _ | j
     · change (ra * s * ra * s⁻¹) (b none) = b none + f (b none) • ha
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hsinv, hsx,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp, hsinv, hsx,
         hra (b none)]
       rw [map_sub, hsx, map_smul, hsha, smul_neg]
       rw [hra, hfx]
       simp only [map_sub, map_neg, map_smul, hα2, smul_eq_mul]
       module
     · change (ra * s * ra * s⁻¹) (b (some j)) = b (some j) + f (b (some j)) • ha
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hsinv, hs j]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp, hsinv, hs j]
       have h1 : ra (- b (some j)) = - b (some j) + αa (b (some j)) • ha := by
         rw [hra, map_neg, neg_smul, sub_neg_eq_add]
       rw [h1]

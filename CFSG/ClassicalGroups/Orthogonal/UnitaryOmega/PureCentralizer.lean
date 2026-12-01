@@ -331,7 +331,7 @@ private theorem commutatorElement_apply_eq_self_of_commute_on
     (hcomm : ∀ u ∈ U, g (h u) = h (g u)) {u : V} (hu : u ∈ U) :
     (⁅g, h⁆ : V ≃ₗ[K] V) u = u := by
   rw [commutatorElement_def]
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   have h1 : g⁻¹ (h⁻¹ u) ∈ U := hgU' (h⁻¹ u) (hhU' u hu)
   have h2 := hcomm (g⁻¹ (h⁻¹ u)) h1
   rw [show g (g⁻¹ (h⁻¹ u)) = h⁻¹ u from LinearEquiv.apply_symm_apply g (h⁻¹ u)] at h2
@@ -572,7 +572,7 @@ private theorem commute_on_of_fixedFree
   intro x hx
   have h := congrArg (fun f : Module.End K X => f ⟨x, hx⟩) hcommUV.eq
   have h2 : (uX (vX ⟨x, hx⟩) : X) = vX (uX ⟨x, hx⟩) := by
-    simpa only [Module.End.mul_apply] using h
+    simpa only [mul_apply_eq_comp] using h
   calc u (v x) = ((uX (vX ⟨x, hx⟩) : X) : V) := by
         simp [uX, vX, LinearMap.restrict_apply]
     _ = ((vX (uX ⟨x, hx⟩) : X) : V) := by rw [h2]
@@ -625,7 +625,7 @@ private theorem commutator_fixes_suppPerp
       (hpresX g⁻¹ (inv_mem hg)) (hpresX h⁻¹ (inv_mem hh)) hcomm hx
   have hzfix : (⁅g, h⁆ : V ≃ₗ[K] V) z = z := by
     rw [commutatorElement_def]
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [supportedDerived_apply_perp (inv_mem hhM) hz,
       supportedDerived_apply_perp (inv_mem hgM) hz,
       supportedDerived_apply_perp hhM hz, supportedDerived_apply_perp hgM hz]
@@ -690,7 +690,7 @@ private theorem commutator_restricts
     LinearEquiv.ofSubmodules_symm_apply (e := h) hmaph u
   change ((⁅gY, hY'⁆ y : Y) : V) = (⁅g, h⁆ : V ≃ₗ[K] V) (y : V)
   rw [commutatorElement_def, commutatorElement_def]
-  simp only [LinearEquiv.mul_apply, hcoeG, hcoeH, hcoeGinv, hcoeHinv]
+  simp only [mul_apply_eq_comp, hcoeG, hcoeH, hcoeGinv, hcoeHinv]
 
 omit [Finite K] [CharP K 2] in
 private theorem commutator_mem_supportedDerived
@@ -974,7 +974,7 @@ private theorem hpRho_apply (mu : Fˣ) (p : F × F) :
   have hBinv : ∀ q : F × F, hpDiag mu⁻¹ q =
       (((mu : F)⁻¹) * q.1, (((mu : F)⁻¹)⁻¹) * q.2) := fun q => by simp [hpDiag]
   rw [hpRho]
-  simp only [LinearEquiv.mul_apply, hA, hB, hAi]
+  simp only [mul_apply_eq_comp, hA, hB, hAi]
   rw [hpDiag_inv, hBinv, inv_inv]
   refine Prod.ext ?_ ?_ <;> simp [mul_assoc]
 
@@ -1284,7 +1284,7 @@ private theorem planeRho_apply (E : QuadExt F K (unitaryInvolution K 2 f)) (u : 
     change ((v⁻¹ : Kˣ) : K) * w = (v : K)⁻¹ * w
     rw [Units.val_inv_eq_inv_val]
   rw [planeRho]
-  simp only [LinearEquiv.mul_apply, hF, hFinv_eq, hR, hRi, map_mul, map_inv₀,
+  simp only [mul_apply_eq_comp, hF, hFinv_eq, hR, hRi, map_mul, map_inv₀,
     E.isUnitary.invol]
   ring
 

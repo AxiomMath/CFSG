@@ -103,10 +103,10 @@ theorem comap_centralizer_ofSubtype (σ' : Perm {x // x ≠ α}) :
     Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro h
-    rw [← map_mul, ← map_mul] at h
-    exact Perm.ofSubtype_injective h
+    refine Perm.ofSubtype_injective ?_
+    simpa only [map_mul] using h.eq
   · intro h
-    rw [← map_mul, ← map_mul, h]
+    rw [commute_iff_eq, ← map_mul, ← map_mul, h.eq]
 
 theorem isSylowIn_comap_ofSubtype {T : Subgroup (Perm Ω)} (hT : IsSylowIn 2 T ⊤)
     (hTα : T ≤ MulAction.stabilizer (Perm Ω) α) (hodd : Odd (Fintype.card Ω)) :

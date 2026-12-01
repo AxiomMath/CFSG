@@ -138,7 +138,7 @@ theorem eq_or_commute_of_thetaComponents_of_simple {H : Type*} [Group H] [Finite
       obtain ⟨_, ⟨b, rfl⟩⟩ := v
       exact Subtype.ext (hcentral (a : H) a.2 y hy ⁅(b : H), y⁆ (hmemJ _ b.2 y hy))
     intro a
-    have hsub : Subsingleton ↥φ.range := inferInstance
+    have hsub : Subsingleton ↥φ.range := Group.IsPerfect.subsingleton_of_isMulCommutative
     have h1 : (⟨φ a, ⟨a, rfl⟩⟩ : ↥φ.range) = 1 := Subsingleton.elim _ _
     exact congrArg Subtype.val h1
   exact commutatorElement_eq_one_iff_mul_comm.1 (hX1 y hy ⟨x, hx⟩)

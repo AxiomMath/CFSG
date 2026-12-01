@@ -107,9 +107,9 @@ private def lineStab (A : SUid σ 6 →* (V ≃ₗ[K] V)) (L : Submodule K V) : 
   carrier := {g | (∀ x ∈ L, A g x ∈ L) ∧ ∀ x ∈ L, A g⁻¹ x ∈ L}
   mul_mem' {g h} hg hh := by
     refine ⟨fun x hx => ?_, fun x hx => ?_⟩
-    · rw [map_mul, LinearEquiv.mul_apply]
+    · rw [map_mul, mul_apply_eq_comp]
       exact hg.1 _ (hh.1 x hx)
-    · rw [_root_.mul_inv_rev, map_mul, LinearEquiv.mul_apply]
+    · rw [_root_.mul_inv_rev, map_mul, mul_apply_eq_comp]
       exact hh.2 _ (hg.2 x hx)
   one_mem' := by
     refine ⟨fun x hx => ?_, fun x hx => ?_⟩
@@ -165,7 +165,7 @@ theorem fixU_map_le_of_mem_Pstab {g : SUid σ 6} (hg : g ∈ Pstab σ (W₀ F)) 
     rw [← map_mul, ← map_mul]
     exact congrArg A (by group)
   have h2 : A u (A g v) = A g (A (g⁻¹ * u * g) v) := by
-    rw [← LinearEquiv.mul_apply (A u) (A g), ← LinearEquiv.mul_apply (A g) (A (g⁻¹ * u * g)), key]
+    rw [← mul_apply_eq_comp (A u) (A g), ← mul_apply_eq_comp (A g) (A (g⁻¹ * u * g)), key]
   show A u (A g v) = A g v
   rw [h2, hfix]
 

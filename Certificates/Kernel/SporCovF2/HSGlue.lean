@@ -14,10 +14,10 @@ open CFSG.Sporadic.HS.Native (hsData)
 
 theorem factorization_three : (44352000 : ℕ).factorization 3 = 2 := by
   rw [Nat.factorization_def _ Nat.prime_three]
-  have h : padicValNat 3 4928000 = 0 := padicValNat.eq_zero_of_not_dvd (by norm_num)
+  have h : multiplicity 3 4928000 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
   rw [show (44352000 : ℕ) = 3 * (3 * 4928000) by norm_num,
-    padicValNat_base_mul (by norm_num) (by norm_num),
-    padicValNat_base_mul (by norm_num) (by norm_num), h]
+    multiplicity_base_mul (by norm_num) (by norm_num),
+    multiplicity_base_mul (by norm_num) (by norm_num), h]
 
 theorem sporKRestCover_three_J : SporKRestCover 3 ↥(J hsData) := by
   obtain ⟨E, hk, hM, hc⟩ := kitF_J (hsData ()) CertificateChecks.KernelVec.HS.hA

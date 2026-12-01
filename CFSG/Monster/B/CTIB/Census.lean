@@ -51,10 +51,10 @@ theorem wAct_one_gen (v : L2) : wAct v 1 = 1 := by
   smul k w := wAct v k⁻¹ w
   one_smul w := by
     show wAct v 1⁻¹ w = w
-    rw [inv_one, wAct_one_gen, Module.End.one_apply]
+    rw [inv_one, wAct_one_gen, one_apply_eq_self]
   mul_smul k k' w := by
     show wAct v (k * k')⁻¹ w = wAct v k⁻¹ (wAct v k'⁻¹ w)
-    rw [mul_inv_rev, wAct_mul_gen, Module.End.mul_apply]
+    rw [mul_inv_rev, wAct_mul_gen, mul_apply_eq_comp]
 
 attribute [local instance] kvLeft
 

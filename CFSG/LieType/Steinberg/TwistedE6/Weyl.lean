@@ -207,7 +207,7 @@ theorem nHatE_braidWord (i j : Fin (Tag.rank .F4)) :
   have e31 : Tag.cartan .F4 (nf 3) (nf 1) * Tag.cartan .F4 (nf 1) (nf 3) = 0 := by decide
   have e23 : Tag.cartan .F4 (nf 2) (nf 3) * Tag.cartan .F4 (nf 3) (nf 2) = 1 := by decide
   have e32 : Tag.cartan .F4 (nf 3) (nf 2) * Tag.cartan .F4 (nf 2) (nf 3) = 1 := by decide
-  simp only [CoxeterSystem.braidWord, coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply]
+  simp only [CoxeterSystem.braidWord, coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply]
   fin_cases i <;> fin_cases j <;>
     simp only [e01, e10, e02, e20, e03, e30, e12, e21, e13, e31, e23, e32,
       TauCeti.coxeterOrder_zero, TauCeti.coxeterOrder_one, TauCeti.coxeterOrder_two,

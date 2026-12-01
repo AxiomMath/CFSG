@@ -30,7 +30,7 @@ theorem not_isPrimePow_77 : ¬ IsPrimePow 77 := by
       have : 11 ^ 2 ≤ 11 ^ k := Nat.pow_le_pow_right (by norm_num) (by omega)
       omega
     interval_cases k
-    all_goals omega
+    omega
 
 section Main
 

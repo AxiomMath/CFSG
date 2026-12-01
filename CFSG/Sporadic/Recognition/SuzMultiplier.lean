@@ -92,7 +92,7 @@ theorem suzK_le_range : suzK ≤ suzχ₁.range := by
   obtain ⟨j, rfl⟩ := List.get_of_mem hx
   exact MonoidHom.mem_range.2 ⟨PresentedGroup.of j, PresentedGroup.toGroup.of _⟩
 
-theorem card_suzCover_le_range [Finite SuzCover]
+theorem card_suzCover_le_range (hfin : Finite SuzCover)
     (hL0 : SuzIndexP1)
     (hL1 : SuzIndexP2) :
     Nat.card SuzCover ≤ 2223936 * Nat.card suzψ.range := by
@@ -122,13 +122,13 @@ theorem card_suzCover_le
   have := c0.trans <| Nat.mul_le_mul_left _ <| c1.trans <| Nat.mul_le_mul_left _ c2
   exact this.trans (by norm_num)
 
-theorem suzψ_injective [Finite SuzCover]
+theorem suzψ_injective (hfin : Finite SuzCover)
     (hL0 : SuzIndexP1)
     (hL1 : SuzIndexP2)
     (hL2 : SuzCardP2)
     (hP : Nat.card SuzCover = 2690072985600) : Function.Injective suzψ := by
   obtain ⟨hf2, hc2⟩ := hL2
-  have hr := card_suzCover_le_range hL0 hL1
+  have hr := card_suzCover_le_range hfin hL0 hL1
   rw [hP] at hr
   have hc2' : Nat.card SuzP2 ≤ 1209600 := hc2
   have hrange : Nat.card SuzP2 ≤ Nat.card suzψ.range := by omega
@@ -392,7 +392,7 @@ theorem sq_eq_of_lift_conj_d (hTab : suzTabCheck = true) (hRho0 : suzRho0Check =
   obtain ⟨φ, hφ, hcomp⟩ := exists_surjective_lift (isPresentation_suzGen hTab)
     suzCommW_mem_commutator (lift_suzCommW hTab) q hq hkerc
   obtain ⟨hk3, hP⟩ := card_ker_eq_three_of_doubleCover hTab hRho0 hL0 hL1 hL2 q hq ht hker φ hφ
-  have hψ := suzψ_injective hL0 hL1 hL2 hP
+  have hψ := suzψ_injective hfin hL0 hL1 hL2 hP
   have hd6 : (PresentedGroup.of suzD : SuzCover) ^ 6 ≠ 1 := by
     rw [← suzψ_of_suzD2]
     intro h1

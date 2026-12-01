@@ -80,7 +80,7 @@ theorem isInvariantBy_commSpace : IsInvariantBy H (commSpace W H) := by
     have h1 := Submodule.sub_mem _ (sub_mem_commSpace (H.mul_mem hh hg) hw)
       (sub_mem_commSpace hh hw)
     convert h1 using 1
-    rw [map_sub, Units.val_mul, Module.End.mul_apply]
+    rw [map_sub, Units.val_mul, mul_apply_eq_comp]
     abel
   exact hle hm
 
@@ -98,11 +98,11 @@ theorem commSpace_commSpace_le_comm (hXY : ∀ x ∈ X, ∀ y ∈ Y, x * y = y *
     rw [Submodule.mem_comap]
     have h1 := sub_mem_commSpace hx (sub_mem_commSpace (W := W) hy hw)
     convert h1 using 1
-    rw [LinearMap.sub_apply, Module.End.one_apply, map_sub, map_sub, ← Module.End.mul_apply,
-      ← Module.End.mul_apply, ← Units.val_mul, ← Units.val_mul, hXY x hx y hy]
+    rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, map_sub, ← mul_apply_eq_comp,
+      ← mul_apply_eq_comp, ← Units.val_mul, ← Units.val_mul, hXY x hx y hy]
     abel
   have h2 := hle hm
-  rwa [Submodule.mem_comap, LinearMap.sub_apply, Module.End.one_apply] at h2
+  rwa [Submodule.mem_comap, LinearMap.sub_apply, one_apply_eq_self] at h2
 
 theorem commSpace_le_commSpace_commSpace_of_perfect (hX : ⁅X, X⁆ = X) :
     commSpace W X ≤ commSpace (commSpace W X) X := by
@@ -113,7 +113,7 @@ theorem commSpace_le_commSpace_commSpace_of_perfect (hX : ⁅X, X⁆ = X) :
     { toFun := fun g => Multiplicative.ofAdd (Submodule.Quotient.mk
         (((g : LinearMap.GeneralLinearGroup k D) : Module.End k D) w - w))
       map_one' := by
-        simp only [OneMemClass.coe_one, Units.val_one, Module.End.one_apply, sub_self,
+        simp only [OneMemClass.coe_one, Units.val_one, one_apply_eq_self, sub_self,
           Submodule.Quotient.mk_zero, ofAdd_zero]
       map_mul' := fun g g' => by
         rw [← ofAdd_add, ← Submodule.Quotient.mk_add]
@@ -121,10 +121,10 @@ theorem commSpace_le_commSpace_commSpace_of_perfect (hX : ⁅X, X⁆ = X) :
         rw [Submodule.Quotient.eq]
         have h1 := sub_mem_commSpace (W := commSpace W X) g.2 (sub_mem_commSpace g'.2 hw)
         convert h1 using 1
-        rw [Subgroup.coe_mul, Units.val_mul, Module.End.mul_apply, map_sub]
+        rw [Subgroup.coe_mul, Units.val_mul, mul_apply_eq_comp, map_sub]
         abel }
   have hperf : Group.IsPerfect X := Subgroup.isPerfect_iff.mpr hX
-  have hker := Abelianization.commutator_subset_ker F
+  have hker := Group.Abelianization.commutator_le_ker F
   rw [hperf.commutator_eq_top] at hker
   have h1 : F ⟨x, hx⟩ = 1 := hker (Subgroup.mem_top _)
   have h2 : Submodule.Quotient.mk (p := M₂) ((x : Module.End k D) w - w) = 0 := by
@@ -145,7 +145,7 @@ theorem commSpace_le_commSpace_commSpace_of_card [Finite Y] (hY : (Nat.card Y : 
       rw [he_def, Finset.sum_mul]
       exact Fintype.sum_equiv (Equiv.mulRight ⟨y, hy⟩) _ _ fun y' => by
         rw [Equiv.coe_mulRight, Subgroup.coe_mul, Units.val_mul]
-    rw [LinearMap.mem_ker, map_sub, ← Module.End.mul_apply, hey, sub_self]
+    rw [LinearMap.mem_ker, map_sub, ← mul_apply_eq_comp, hey, sub_self]
   intro m hm
   have hem : e m = 0 := he hm
   have hm' : (Nat.card Y : k) • m = -∑ y : Y,
@@ -277,10 +277,10 @@ theorem isInvariantBy_commSpace_of_normalizer {W : Submodule (ZMod 2) D}
     have h1 := sub_mem_commSpace hbh (hW b hb w hw)
     have hbinv : ((b⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) D) : Module.End (ZMod 2) D)
         ((b : Module.End (ZMod 2) D) w) = w := by
-      rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+        one_apply_eq_self]
     convert h1 using 1
-    rw [map_sub, Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply, hbinv]
+    rw [map_sub, Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, hbinv]
   exact hle hm
 
 theorem isInvariantBy_commSpace_of_commute {W : Submodule (ZMod 2) D}
@@ -293,7 +293,7 @@ theorem isInvariantBy_commSpace_of_commute {W : Submodule (ZMod 2) D}
     rw [Submodule.mem_comap]
     have h1 := sub_mem_commSpace hy (hW x hx w hw)
     convert h1 using 1
-    rw [map_sub, ← Module.End.mul_apply, ← Module.End.mul_apply, ← Units.val_mul, ← Units.val_mul,
+    rw [map_sub, ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← Units.val_mul, ← Units.val_mul,
       hXY x hx y hy]
   exact hle hm
 
@@ -352,18 +352,18 @@ theorem isMixedHead_commSpace [FiniteDimensional (ZMod 2) D]
       have hinvU : ∀ g ∈ H, ∀ u ∈ U, (g : Module.End (ZMod 2) D)
           (((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) D) : Module.End (ZMod 2) D) u) = u :=
         fun g _ u _ => by
-          rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-            Module.End.one_apply]
+          rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+            one_apply_eq_self]
       let K : Subgroup H :=
         { carrier := {g | ∀ u ∈ U, ((g : LinearMap.GeneralLinearGroup (ZMod 2) D) :
             Module.End (ZMod 2) D) u - u ∈ N}
           mul_mem' := fun {g g'} hg hg' u hu => by
             have h1 := N.add_mem (hHN g g.2 _ (hg' u hu)) (hg u hu)
             convert h1 using 1
-            rw [Subgroup.coe_mul, Units.val_mul, Module.End.mul_apply, map_sub]
+            rw [Subgroup.coe_mul, Units.val_mul, mul_apply_eq_comp, map_sub]
             abel
           one_mem' := fun u _ => by
-            rw [OneMemClass.coe_one, Units.val_one, Module.End.one_apply, sub_self]
+            rw [OneMemClass.coe_one, Units.val_one, one_apply_eq_self, sub_self]
             exact N.zero_mem
           inv_mem' := fun {g} hg u hu => by
             have hu' := hHU _ (H.inv_mem g.2) u hu
@@ -379,7 +379,7 @@ theorem isMixedHead_commSpace [FiniteDimensional (ZMod 2) D]
         have h1 := hHN c c.2 _ (hg _ hu')
         convert h1 using 1
         rw [Subgroup.coe_mul, Subgroup.coe_mul, Units.val_mul, Units.val_mul,
-          Module.End.mul_apply, Module.End.mul_apply, map_sub, Subgroup.coe_inv,
+          mul_apply_eq_comp, mul_apply_eq_comp, map_sub, Subgroup.coe_inv,
           hinvU c c.2 u hu]
       rcases hsimple.eq_bot_or_eq_top_of_normal K with hK | hK
       · have hmem : (⟨h, hh⟩ : H) ∈ K := hker

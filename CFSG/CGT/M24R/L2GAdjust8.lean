@@ -48,7 +48,7 @@ theorem exists_adjust8 {T T₁ : Subgroup G} (h : TCtx T T₁)
   have hcentA : ∀ t ∈ M.T0, t * b' = b' * t → t ∈ (normIn T T₁).comap E.Φ := by
     intro t ht htb
     have h1 : E.Φ t ∈ Subgroup.centralizer ({b} : Set G) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← hb', ← map_mul, ← map_mul, htb]
+      rw [Subgroup.mem_centralizer_singleton_iff, ← hb', commute_iff_eq, ← map_mul, ← map_mul, htb]
     exact mem_normIn.2 ⟨(hE t).1 ht, h.wc₁.centralizer_le_normalizer hbT₁ hb1 h1⟩
   obtain ⟨n, hn⟩ := M.inv_class b' hb'2 hb'T _ (card_comap_normIn h E).le hcentA
   set E₁ : OntoEmb H (Subgroup.normalizer (T : Set G)) := E.comp (MulAut.conj n) with hE₁def

@@ -25,7 +25,7 @@ theorem maps_planeSpan_of_commute_rot {p : V × V} (hp : MinusPair Q p.1 p.2)
   obtain ⟨x, rfl⟩ := exists_rot_sub_eq hp hy
   have hgrot : g ((rot Q p.1 p.2) x) = (rot Q p.1 p.2) (g x) := by
     have h := congrArg (fun z : V ≃ₗ[ZMod 2] V => z x) hcomm.eq
-    rwa [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h
+    rwa [mul_apply_eq_comp, mul_apply_eq_comp] at h
   rw [map_sub, hgrot]
   exact rot_sub_mem_span hp (g x)
 
@@ -39,7 +39,7 @@ theorem exists_pow_of_commute_rot_of_plane {p : V × V} (hp : MinusPair Q p.1 p.
   have hga : g p.1 = α • p.1 + β • p.2 := hαβ.symm
   have hgb : g p.2 = rot Q p.1 p.2 (g p.1) := by
     have h := congrArg (fun z : V ≃ₗ[ZMod 2] V => z p.1) hcomm.eq
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, rot_apply_left hp] at h
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, rot_apply_left hp] at h
     exact h
   rcases zmod_two_cases α with rfl | rfl <;> rcases zmod_two_cases β with rfl | rfl
   · exfalso
@@ -79,7 +79,7 @@ theorem exists_pow_of_commute_rot_of_plane {p : V × V} (hp : MinusPair Q p.1 p.
       have h : p.2 + (p.1 + p.2) = p.1 := by
         rw [add_comm p.1 p.2, ← add_assoc, vec_add_self, zero_add]
       rw [h]
-    rw [hg1, hg2, pow_two, LinearEquiv.mul_apply, hrot2]
+    rw [hg1, hg2, pow_two, mul_apply_eq_comp, hrot2]
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem centralizer_torus_le_of_commute_rot {l : List (V × V)} (hl : IsFrame Q l)
@@ -108,7 +108,7 @@ theorem centralizer_torus_le_of_commute_rot {l : List (V × V)} (hl : IsFrame Q 
     · intro y hy
       rw [Wspan_cons] at hy
       obtain ⟨u, hu, v, hv, rfl⟩ := Submodule.mem_sup.1 hy
-      rw [map_add, LinearEquiv.mul_apply, map_add, map_add]
+      rw [map_add, mul_apply_eq_comp, map_add, map_add]
       rw [hk u hu, ht' v hv]
       have htu : t' u = u := by
         apply torus_fixes hl' (x := u) _ t' ht'mem
@@ -129,7 +129,7 @@ theorem centralizer_torus_le_of_commute_rot {l : List (V × V)} (hl : IsFrame Q 
         induction n with
         | zero => rfl
         | succ n ih =>
-          rw [pow_succ, LinearEquiv.mul_apply]
+          rw [pow_succ, mul_apply_eq_comp]
           have ht'v_mem : t' v ∈ Wspan l := by
             apply map_mem_Wspan_of_commute hl' (g := t')
             · intro q hq

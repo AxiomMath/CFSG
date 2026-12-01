@@ -101,9 +101,12 @@ theorem mem_of_oPrimeCoreTrivial_quotient {G : Type*} [Group G] [Finite G] {p : 
   set Yb : Subgroup K := (Y.subgroupOf H).map φ with hYb
   have hSC : Yb ≤ Subgroup.centralizer ({φ s'} : Set K) := by
     rintro _ ⟨y', hy', rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show φ y' * φ s' = φ s' * φ y'
+    rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (hYs y' (Subgroup.mem_subgroupOf.1 hy'))
+    refine Subtype.ext ?_
+    simpa using hYs y' (Subgroup.mem_subgroupOf.1 hy')
   have hSn : ∀ g' ∈ Subgroup.centralizer ({φ s'} : Set K), ∀ x ∈ Yb, g' * x * g'⁻¹ ∈ Yb := by
     intro g' hg' x hx
     obtain ⟨y', hy', rfl⟩ := hx

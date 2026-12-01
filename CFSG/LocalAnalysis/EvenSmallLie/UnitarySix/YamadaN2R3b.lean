@@ -272,7 +272,7 @@ theorem Y14Hyp.pi_Kr (g : ↥(nTwo D₂ K₂ D₁) ⧸ D₂.subgroupOf (nTwo D�
     refine h.Kr n n.2 (fun y hy => ?_) ?_
     · have := LinearMap.congr_fun hπ (secMk ⟨y, hy⟩)
       rw [show ((n : ↥(nTwo D₂ K₂ D₁) ⧸ D₂.subgroupOf (nTwo D₂ K₂ D₁))) = mk2 D₂ K₂ D₁ n from rfl,
-        pi2_mk, Module.End.one_apply, secMk_eq_bot_iff] at this
+        pi2_mk, one_apply_eq_self, secMk_eq_bot_iff] at this
       exact this
     · have h1 : mk2 D₂ K₂ D₁ (conjD t h.t_mem_normalizer n) = mk2 D₂ K₂ D₁ n := hτ
       rw [Y14Hyp.mk2_eq_iff] at h1

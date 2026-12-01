@@ -15,6 +15,8 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.SpinLattice CFSG.Monster.Scalar
   CFSG.Monster.Visible CFSG.Monster.VisCert CFSG.Monster.VisQuot CFSG.Certificates
   CFSG.Monster.B.Short
 
+open scoped Pointwise
+
 attribute [local irreducible] Native.chainStrong Native.strongInv Native.chainLevels
   Native.chainWords Native.pairPerms Native.chainOrbits Native.permutations Native.vectors
   Native.genRecords Native.vecPos Native.permInv
@@ -42,14 +44,14 @@ theorem permutes_wvec
       refine ⟨j2, ?_⟩
       have e : (⟨x * y, Agrp_le (mul_mem hx hy)⟩ : Kstab v0) =
           ⟨x, Agrp_le hx⟩ * ⟨y, Agrp_le hy⟩ := rfl
-      rw [e, wAct_mul, Module.End.mul_apply, h1, h2]
+      rw [e, wAct_mul, mul_apply_eq_comp, h1, h2]
     · obtain ⟨j1, h1⟩ := ihy.2 j
       obtain ⟨j2, h2⟩ := ihx.2 j1
       refine ⟨j2, ?_⟩
       have e : (⟨(x * y)⁻¹, Agrp_le (inv_mem (mul_mem hx hy))⟩ : Kstab v0) =
           ⟨y⁻¹, Agrp_le (inv_mem hy)⟩ * ⟨x⁻¹, Agrp_le (inv_mem hx)⟩ :=
         Subtype.ext (mul_inv_rev x y)
-      rw [e, wAct_mul, Module.End.mul_apply, h1, h2]
+      rw [e, wAct_mul, mul_apply_eq_comp, h1, h2]
   | inv x hx ih =>
     refine ⟨fun j => ?_, fun j => ?_⟩
     · exact ih.2 j
@@ -83,7 +85,7 @@ theorem wvec_aIdx (a : Agrp) (j : Ω) :
     have e : (⟨((a * b : Agrp) : OLq)⁻¹, Agrp_le (inv_mem (a * b).2)⟩ : Kstab v0) =
         ⟨(b : OLq)⁻¹, Agrp_le (inv_mem b.2)⟩ * ⟨(a : OLq)⁻¹, Agrp_le (inv_mem a.2)⟩ :=
       Subtype.ext (by simp [mul_inv_rev])
-    rw [e, wAct_mul, Module.End.mul_apply])
+    rw [e, wAct_mul, mul_apply_eq_comp])
 
 @[expose] def theta :
     Agrp →* Equiv.Perm Ω := @MulAction.toPermHom Agrp Ω _ aAction
@@ -120,7 +122,7 @@ theorem theta_injective :
     rw [← wvec_theta, ha]
     rfl
   have hw : wAct v0 ⟨(a : OLq)⁻¹, Agrp_le (inv_mem a.2)⟩ = 1 :=
-    LinearMap.ext_on_range span_wvec fun j => by rw [hfix, Module.End.one_apply]
+    LinearMap.ext_on_range span_wvec fun j => by rw [hfix, one_apply_eq_self]
   have hK : KvAct v0 ⟨(a : OLq)⁻¹, Agrp_le (inv_mem a.2)⟩ = KvAct v0 1 := by
     rw [map_one]
     change MulOpposite.op (wAct v0 _) = 1

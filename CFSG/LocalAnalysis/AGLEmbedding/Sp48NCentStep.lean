@@ -232,9 +232,9 @@ theorem Sp48NCent.exists_centerOf_le_centralizer {R Q : Subgroup G} (hQ : IsPGro
   obtain ⟨hwZ, hwC⟩ := hwi
   refine ⟨(w : G), Subgroup.mem_subgroupOf.mp hwZ, fun h => hw1 ?_, fun q hq => ?_⟩
   · exact Subtype.ext (Subtype.ext h)
-  · rw [Subgroup.mem_centralizer_singleton_iff]
+  · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have := Subgroup.mem_center_iff.mp hwC ⟨q, hq⟩
-    simpa using congrArg Subtype.val this
+    exact congrArg Subtype.val this
 
 theorem Sp48NCent.exists_outside_le_centralizer {R Q : Subgroup G} {z₁ z₂ σ : G}
     (hQ : IsPGroup 3 Q) (hRQ : R < Q) (hQN : Q ≤ Subgroup.normalizer (R : Set G))

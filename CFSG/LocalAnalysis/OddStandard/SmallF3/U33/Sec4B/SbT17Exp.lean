@@ -76,7 +76,7 @@ theorem pow_four_centralizes {G : Type*} [Group G] {Y : Subgroup G}
         simp
     | succ m ih =>
         intro w
-        rw [pow_succ, Module.End.mul_apply]
+        rw [pow_succ, mul_apply_eq_comp]
         rw [ih (F w), hF_apply w]
         group
   obtain ⟨k, hk⟩ := h2

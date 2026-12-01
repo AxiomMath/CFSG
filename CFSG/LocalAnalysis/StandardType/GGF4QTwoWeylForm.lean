@@ -2,7 +2,7 @@ module
 
 public import CFSG.LieType.ReflectionGroups.F4ModThree
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRest
-import TauCeti.GroupTheory.Coxeter.Geometric
+import TauCeti.GroupTheory.Coxeter.Geometric.Basic
 
 public section
 
@@ -61,7 +61,7 @@ theorem exists_f4Coords_of_ggWeylOfType_F4 {G : Type} [Group G] {Bs : Subgroup G
     intro g
     have hg : g ∈ Subgroup.closure (Set.range CoxeterMatrix.F₄.simple) := by
       rw [← CoxeterMatrix.toCoxeterSystem_simple,
-        CoxeterMatrix.F₄.toCoxeterSystem.subgroup_closure_range_simple]
+        CoxeterMatrix.F₄.toCoxeterSystem.subgroupClosure_range_simple]
       exact Subgroup.mem_top g
     induction hg using Subgroup.closure_induction with
     | mem x hx =>

@@ -228,6 +228,7 @@ theorem sFixQ_spec : ∀ e < 8,
     sFixQ.getD e [] = o0Codes.filter fun c => (sE8.getD e []).all fun i => fixQB (sM i) c := by
   decide +kernel
 
+set_option synthInstance.maxSize 512 in
 theorem sClaimO : ∀ e < 8, (sFixO.getD e []).length < 16 ∨
     ((∀ i ∈ sE8.getD e [], ∀ c ∈ o0Codes, mact (sM i) c ^^^ c ∈ sFixO.getD e []) ∧
       ∀ f ∈ sFixO.getD e [], ∃ w ∈ sWitO.getD e [], w.1 = f ∧ w.2.1 ∈ sE8.getD e [] ∧
@@ -236,6 +237,7 @@ theorem sClaimO : ∀ e < 8, (sFixO.getD e []).length < 16 ∨
           (mact (sM w.2.2.2.1) w.2.2.2.2 ^^^ w.2.2.2.2)) := by
   decide +kernel
 
+set_option synthInstance.maxSize 512 in
 theorem sClaimQ : ∀ e < 8,
     (o0Codes.filter fun c =>
       !c.testBit 0 && (sE8.getD e []).all fun i => fixQB (sM i) c).length < 8 ∨

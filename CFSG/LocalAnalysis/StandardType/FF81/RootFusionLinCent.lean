@@ -14,7 +14,7 @@ variable (r m : ℕ)
 
 theorem uSub_le_cent : uSub r m ≤ Cent r m := by
   rintro _ ⟨a, b, c, rfl⟩
-  rw [Cent, Subgroup.mem_centralizer_singleton_iff, jGL, uGL_mul, uGL_mul]
+  rw [Cent, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, jGL, uGL_mul, uGL_mul]
   simp [add_comm]
 
 theorem levi_mem_cent (P : GL (Fin r) (ZMod 2)) (R : GL (Fin m) (ZMod 2)) :
@@ -419,8 +419,8 @@ theorem padicValNat_card_GL (d : ℕ) :
       calc 2 = 2 ^ 1 := by norm_num
         _ ≤ 2 ^ j := pow_le_pow_right₀ (by norm_num) hj.1
     omega
-  rw [padicValNat.mul (pow_ne_zero _ (by norm_num)) hprod, padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd hodd, add_zero]
+  rw [Nat.padicValNat_def, Nat.multiplicity_mul (pow_ne_zero _ (by norm_num)) hprod,
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hodd, add_zero]
   exact (Nat.choose_two_right d).symm
 
 private theorem cent_choose_two_succ (n : ℕ) : (n + 1).choose 2 = n.choose 2 + n := by
@@ -454,9 +454,16 @@ theorem padicValNat_card_cent :
     Nat.card_ne_zero.mpr ⟨⟨1⟩, inferInstance⟩
   have hGLm : Nat.card (GL (Fin m) (ZMod 2)) ≠ 0 :=
     Nat.card_ne_zero.mpr ⟨⟨1⟩, inferInstance⟩
-  rw [padicValNat.mul (mul_ne_zero (pow_ne_zero _ (by norm_num)) hGLr) hGLm,
-    padicValNat.mul (pow_ne_zero _ (by norm_num)) hGLr, padicValNat.prime_pow,
-    padicValNat_card_GL, padicValNat_card_GL]
+  have hGLr' : multiplicity 2 (Nat.card (GL (Fin r) (ZMod 2))) = r.choose 2 := by
+    rw [← Nat.padicValNat_def]
+    exact padicValNat_card_GL r
+  have hGLm' : multiplicity 2 (Nat.card (GL (Fin m) (ZMod 2))) = m.choose 2 := by
+    rw [← Nat.padicValNat_def]
+    exact padicValNat_card_GL m
+  rw [Nat.padicValNat_def,
+    Nat.multiplicity_mul (mul_ne_zero (pow_ne_zero _ (by norm_num)) hGLr) hGLm,
+    Nat.multiplicity_mul (pow_ne_zero _ (by norm_num)) hGLr, Nat.multiplicity_prime_pow,
+    hGLr', hGLm']
   rw [cent_choose_arith]
 
 end CFSG.StandardType.FF81.RootFusionLin

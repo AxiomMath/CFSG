@@ -26,11 +26,11 @@ theorem Cl24Lev.apply_e (hg : Cl24Lev P g) : (g : V ≃ₗ[K] V) P.e = P.e :=
   invFun w := ⟨((g⁻¹ : elementaryGroup Q) : V ≃ₗ[K] V) w, (hg.1 w w.2).2⟩
   left_inv w := Subtype.ext (by
     show ((g⁻¹ : elementaryGroup Q) : V ≃ₗ[K] V) ((g : V ≃ₗ[K] V) w) = w
-    rw [← LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp]
     simp)
   right_inv w := Subtype.ext (by
     show (g : V ≃ₗ[K] V) (((g⁻¹ : elementaryGroup Q) : V ≃ₗ[K] V) w) = w
-    rw [← LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp]
     simp)
 
 theorem cl24_polar_levEquiv (hg : Cl24Lev P g) (v w : P.perp) :

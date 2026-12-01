@@ -128,7 +128,8 @@ theorem exists_mul_eq_of_mem_centralizer (h : IsTypeH2 G z)
   have hAX : ∀ a ∈ A, k * a * k⁻¹ ∈ F.X := fun a ha => hconjX (c.comm_A htR ha).symm
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  have hsimp : IsSimpleGroup ↥A := e.isSimpleGroup_congr.mpr inferInstance
+  have hsimp : IsSimpleGroup ↥A :=
+    e.isSimpleGroup_congr.mpr (alternatingGroup.isSimpleGroup (α := Fin 5) (by simp))
   set N : Subgroup ↥A := ((F.M hcount).comap (MulAut.conj k).toMonoidHom).subgroupOf A with hN
   have hmemN : ∀ a (ha : a ∈ A), (⟨a, ha⟩ : ↥A) ∈ N ↔ k * a * k⁻¹ ∈ F.M hcount := fun a ha => by
     rw [hN, Subgroup.mem_subgroupOf, Subgroup.mem_comap]

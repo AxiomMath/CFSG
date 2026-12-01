@@ -16,17 +16,17 @@ theorem finite_surjective_perfect_image_has_characteristic_perfect_lift
     ∃ perfectGroup : Subgroup G, perfectGroup.Characteristic ∧ Group.IsPerfect perfectGroup ∧
       Subgroup.map homomorphism perfectGroup = ⊤ := by
   classical
-  obtain ⟨perfectGroup, hminimal⟩ := (Set.toFinite (Set.range (derivedSeries G))).exists_minimal
-    ⟨derivedSeries G 0, ⟨0, rfl⟩⟩
+  obtain ⟨perfectGroup, hminimal⟩ := (Set.toFinite (Set.range (Subgroup.derivedSeries G))).exists_minimal
+    ⟨Subgroup.derivedSeries G 0, ⟨0, rfl⟩⟩
   obtain ⟨index, rfl⟩ := hminimal.prop
-  have hnext : derivedSeries G (index + 1) = derivedSeries G index :=
-    hminimal.eq_of_le ⟨index + 1, rfl⟩ (derivedSeries_antitone G (Nat.le_succ index))
-  have hperfect : Group.IsPerfect (derivedSeries G index) := by
+  have hnext : Subgroup.derivedSeries G (index + 1) = Subgroup.derivedSeries G index :=
+    hminimal.eq_of_le ⟨index + 1, rfl⟩ (Subgroup.derivedSeries_antitone G (Nat.le_succ index))
+  have hperfect : Group.IsPerfect (Subgroup.derivedSeries G index) := by
     apply Subgroup.isPerfect_iff.mpr
-    rwa [derivedSeries_succ] at hnext
-  have himage := derivedSeries_le_map_derivedSeries hsurjective index
+    rwa [Subgroup.derivedSeries_succ] at hnext
+  have himage := Subgroup.derivedSeries_le_map_derivedSeries hsurjective index
   rw [Group.IsPerfect.derivedSeries_eq_top] at himage
-  exact ⟨derivedSeries G index, inferInstance, hperfect, top_le_iff.mp himage⟩
+  exact ⟨Subgroup.derivedSeries G index, inferInstance, hperfect, top_le_iff.mp himage⟩
 
 theorem coprime_kernel_trivial_image_primeComplementCore_eq_kernel
     {G Image : Type*} [Group G] [Finite G] [Group Image] [Finite Image]

@@ -14,17 +14,17 @@ theorem finite_nonsolvable_has_characteristic_perfect_subgroup
     ∃ perfectGroup : Subgroup G, perfectGroup.Characteristic ∧ perfectGroup ≠ ⊥ ∧
       Group.IsPerfect perfectGroup := by
   classical
-  obtain ⟨perfectGroup, hminimal⟩ := (Set.toFinite (Set.range (derivedSeries G))).exists_minimal
-    ⟨derivedSeries G 0, ⟨0, rfl⟩⟩
+  obtain ⟨perfectGroup, hminimal⟩ := (Set.toFinite (Set.range (Subgroup.derivedSeries G))).exists_minimal
+    ⟨Subgroup.derivedSeries G 0, ⟨0, rfl⟩⟩
   obtain ⟨index, rfl⟩ := hminimal.prop
-  have hnext : derivedSeries G (index + 1) = derivedSeries G index :=
+  have hnext : Subgroup.derivedSeries G (index + 1) = Subgroup.derivedSeries G index :=
     hminimal.eq_of_le ⟨index + 1, rfl⟩
-      (derivedSeries_antitone G (Nat.le_succ index))
-  refine ⟨derivedSeries G index, by infer_instance, ?_, ?_⟩
+      (Subgroup.derivedSeries_antitone G (Nat.le_succ index))
+  refine ⟨Subgroup.derivedSeries G index, by infer_instance, ?_, ?_⟩
   · intro hzero
     exact hnonsolvable ⟨index, hzero⟩
   · apply Subgroup.isPerfect_iff.mpr
-    rwa [derivedSeries_succ] at hnext
+    rwa [Subgroup.derivedSeries_succ] at hnext
 
 theorem perfect_group_has_nonabelian_simple_quotient
     {G : Type*} [Group G] [Finite G] [Nontrivial G] [Group.IsPerfect G] :

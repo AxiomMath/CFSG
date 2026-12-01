@@ -89,11 +89,11 @@ variable {G : Type*} [Group G]
 theorem subsingleton_of_perfect_solvable {Q : Type*} [Group Q] (hp : commutator Q = ⊤)
     [hs : Group.IsSolvable Q] : Subsingleton Q := by
   obtain ⟨n, hn⟩ := hs.solvable
-  have htop : ∀ m, derivedSeries Q m = ⊤ := by
+  have htop : ∀ m, Subgroup.derivedSeries Q m = ⊤ := by
     intro m
     induction m with
     | zero => rfl
-    | succ m ih => rw [derivedSeries_succ, ih, ← commutator_def, hp]
+    | succ m ih => rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def, hp]
   rw [htop] at hn
   refine ⟨fun a b => ?_⟩
   have ha : a ∈ (⊥ : Subgroup Q) := hn ▸ mem_top a

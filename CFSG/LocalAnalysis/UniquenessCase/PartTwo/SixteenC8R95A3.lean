@@ -77,7 +77,7 @@ theorem r95_char_seven_of_section {Q : Type} [Group Q] [Finite Q]
       Group.IsPerfect.ofSurjective (f := e7.symm.toMonoidHom) e7.symm.surjective
     obtain ⟨⟨k, hk, -⟩, -, hPperf, -⟩ := CFSG.perfect_residual_characterization (G := ↥E)
     have hPmap : (CFSG.perfectResidual ↥E).map π = ⊤ := by
-      rw [hk, map_derivedSeries_eq hπ, Group.IsPerfect.derivedSeries_eq_top]
+      rw [hk, Subgroup.map_derivedSeries_eq hπ, Group.IsPerfect.derivedSeries_eq_top]
     have : Group.IsPerfect ↥(CFSG.perfectResidual ↥E) := hPperf
     let ι : ↥E →* CFSG.BenderSuzuki.MatrixGroups.PSL2MatrixGroup K :=
       e.toMonoidHom.comp E.subtype

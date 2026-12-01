@@ -48,6 +48,7 @@ theorem pow_five_dvd_card {q : ℕ} (hq : q.Prime) {F : Type*} [Group F] [Finite
   have : Nontrivial F := by
     rw [← not_subsingleton_iff_nontrivial]
     intro hs
+    have : Subsingleton (F ⧸ center F) := Quot.Subsingleton
     have : Nat.card (F ⧸ center F) = 1 := Nat.card_unique
     omega
   have hz : Nontrivial (center F) := hp.center_nontrivial

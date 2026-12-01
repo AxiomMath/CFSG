@@ -406,7 +406,7 @@ theorem exists_twoBlock_frame (hA : MaxElemAb p A) (hcard : p ^ 4 ≤ Nat.card A
     have hxv : lin x (Qm *ᵥ v) = Qm *ᵥ v := by rw [lin_apply, hcQ, hv]
     have hker : Qm *ᵥ v ∈ (rng x).orthogonalBilin B := by
       rw [rng_orth_eq_ker (h := h) hA hxA, LinearMap.mem_ker, LinearMap.sub_apply,
-        Module.End.one_apply, hxv, sub_self]
+        one_apply_eq_self, hxv, sub_self]
     have hbk : b k ∈ rng x := by
       rcases hout k hk with h1 | h1
       · exact hR₁ (hbU₁ k h1)

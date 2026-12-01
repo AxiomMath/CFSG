@@ -86,7 +86,7 @@ theorem five_free (hV : Module.finrank (ZMod 2) V = 4) {c : V ≃ₗ[ZMod 2] V} 
     rw [CntLin.mem_fixSp] at hu ⊢
     refine ⟨trivial, ?_⟩
     have := DFunLike.congr_fun hz u
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at this
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at this
     rw [this, hu.2]
   rcases five_inv_subspace hV hc5 hc0 _ hU with h | h
   · intro v hv
@@ -105,7 +105,7 @@ theorem two_le_finrank_fixSp (hV : Module.finrank (ZMod 2) V = 4) {a : V ≃ₗ[
   set f : V →ₗ[ZMod 2] V := (a : V →ₗ[ZMod 2] V) - 1 with hf
   have hff : ∀ v, f (f v) = 0 := by
     intro v
-    have h1 : a (a v) = v := by rw [← LinearEquiv.mul_apply, ha]; rfl
+    have h1 : a (a v) = v := by rw [← mul_apply_eq_comp, ha]; rfl
     show a (a v - v) - (a v - v) = 0
     rw [map_sub, h1]
     calc v - a v - (a v - v) = (v + v) - (a v + a v) := by abel
@@ -243,7 +243,7 @@ theorem five_dihedral (hV : Module.finrank (ZMod 2) V = 4) {c a b : V ≃ₗ[ZMo
     have hne1 : (h' : V ≃ₗ[ZMod 2] V)⁻¹ * (h : V ≃ₗ[ZMod 2] V) ≠ 1 := fun h1 =>
       hne (Subtype.ext (inv_mul_eq_one.1 h1).symm)
     exact hv₀0 (hfreeH _ hmem hne1 v₀ (by
-      rw [LinearEquiv.mul_apply, hvv]
+      rw [mul_apply_eq_comp, hvv]
       exact CntLin.inv_apply_apply _ _))
   have hbij : Function.Bijective ι := by
     refine hinj.bijective_of_nat_card_le ?_
@@ -255,10 +255,10 @@ theorem five_dihedral (hV : Module.finrank (ZMod 2) V = 4) {c a b : V ≃ₗ[ZMo
     exact mul_inv_eq_iff_eq_mul.1 this
   have h1 : (h : V ≃ₗ[ZMod 2] V)⁻¹ v₀ = v₁ := by
     have := DFunLike.congr_fun hah v₀
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hhv, hv₀a, hv₁a] at this
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hhv, hv₀a, hv₁a] at this
     exact this.symm
   have hsq : ((h : V ≃ₗ[ZMod 2] V) * (h : V ≃ₗ[ZMod 2] V)) v₀ = v₀ := by
-    rw [LinearEquiv.mul_apply, hhv, ← h1, CntLin.apply_inv_apply]
+    rw [mul_apply_eq_comp, hhv, ← h1, CntLin.apply_inv_apply]
   have hhh : (h : V ≃ₗ[ZMod 2] V) * (h : V ≃ₗ[ZMod 2] V) = 1 := by
     by_contra hne
     exact hv₀0 (hfreeH _ (H.mul_mem h.2 h.2) hne v₀ hsq)

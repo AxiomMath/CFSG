@@ -119,7 +119,7 @@ theorem RootClass.false_of_transitive [Finite X] (hD : RootClass X D) (hA : A2Ac
       simp
     obtain ⟨c', hc'r, hc'u⟩ := htrans u hu hu0
     refine ⟨c⁻¹ * d * c, ⟨y * c', ?_, ?_⟩, ?_⟩
-    · rw [map_mul, LinearEquiv.mul_apply, hc'u]
+    · rw [map_mul, mul_apply_eq_comp, hc'u]
       exact huv
     · rw [← hy]
       have hcc : c' * r * c'⁻¹ = r := by
@@ -179,7 +179,7 @@ theorem A2Action.fix_of_isPGroup_three [Finite X] (hA : A2Action D Q ρ) {r : X}
       obtain ⟨u, rfl⟩ := mem_commSpace.mp hvr
       refine mem_commSpace.mpr ⟨ρ (t : X) u, ?_⟩
       have hc : ρ r (ρ (t : X) u) = ρ (t : X) (ρ r u) := by
-        rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← map_mul, ← map_mul, htr]
+        rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, htr]
       rw [map_sub, hc]
     · rintro (h0 | h0)
       · apply hv0

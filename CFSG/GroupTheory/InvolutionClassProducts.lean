@@ -11,10 +11,10 @@ namespace CFSG.GroupTheory
 
 variable {Y : Type*} [Group Y]
 
-theorem isMulCommutative_derivedSeries_one (h : derivedSeries Y 2 = ⊥) :
-    IsMulCommutative (derivedSeries Y 1) := by
-  have hNN : ⁅derivedSeries Y 1, derivedSeries Y 1⁆ = ⊥ := by
-    rw [← derivedSeries_succ Y 1]
+theorem isMulCommutative_derivedSeries_one (h : Subgroup.derivedSeries Y 2 = ⊥) :
+    IsMulCommutative (Subgroup.derivedSeries Y 1) := by
+  have hNN : ⁅Subgroup.derivedSeries Y 1, Subgroup.derivedSeries Y 1⁆ = ⊥ := by
+    rw [← Subgroup.derivedSeries_succ Y 1]
     exact h
   exact Subgroup.commutator_self_eq_bot_iff.mp hNN
 
@@ -29,14 +29,14 @@ theorem isMulCommutative_of_closure_pairwise {S : Set Y} (h : S.Pairwise Commute
 
 theorem mul_mem_commutator_of_isConj {t e : Y} (h : IsConj t e) (ht : t * t = 1) :
     t * e ∈ commutator Y := by
-  have hπ : Abelianization.of e = Abelianization.of t := by
+  have hπ : Group.Abelianization.of e = Group.Abelianization.of t := by
     obtain ⟨g, hg⟩ := isConj_iff.mp h
-    rw [← hg, map_mul, map_mul, map_inv, mul_comm (Abelianization.of g) (Abelianization.of t),
+    rw [← hg, map_mul, map_mul, map_inv, mul_comm (Group.Abelianization.of g) (Group.Abelianization.of t),
       mul_assoc, mul_inv_cancel, mul_one]
-  have h1 : Abelianization.of (t * e) = 1 := by
+  have h1 : Group.Abelianization.of (t * e) = 1 := by
     rw [map_mul, hπ, ← map_mul, ht, map_one]
-  have hmem : t * e ∈ (Abelianization.of : Y →* Abelianization Y).ker := h1
-  rwa [Abelianization.ker_of] at hmem
+  have hmem : t * e ∈ (Group.Abelianization.of : Y →* Group.Abelianization Y).ker := h1
+  rwa [Group.Abelianization.ker_of] at hmem
 
 theorem odd_orderOf_mul_of_commute {M : Type*} [Monoid M] {a b : M} (h : Commute a b)
     (ha : Odd (orderOf a)) (hb : Odd (orderOf b)) : Odd (orderOf (a * b)) :=
@@ -44,23 +44,23 @@ theorem odd_orderOf_mul_of_commute {M : Type*} [Monoid M] {a b : M} (h : Commute
 
 theorem orderOf_dvd_two_of_orderOf_eq_two {T : Set Y} {t : Y} (ht : t ∈ T)
     (hconj : ∀ e ∈ T, IsConj t e) (hsq : ∀ e ∈ T, e * e = 1)
-    (hder : derivedSeries Y 2 = ⊥)
+    (hder : Subgroup.derivedSeries Y 2 = ⊥)
     (hprod : ∀ e ∈ T, ∀ e' ∈ T, orderOf (e * e') ∣ 2 ∨ Odd (orderOf (e * e')))
     {e : Y} (he : e ∈ T) (hc2 : orderOf (t * e) = 2) :
     ∀ e' ∈ T, orderOf (t * e') ∣ 2 := by
-  have hNcomm : IsMulCommutative (derivedSeries Y 1) := isMulCommutative_derivedSeries_one hder
-  have habel : ∀ a ∈ derivedSeries Y 1, ∀ b ∈ derivedSeries Y 1, a * b = b * a := by
+  have hNcomm : IsMulCommutative (Subgroup.derivedSeries Y 1) := isMulCommutative_derivedSeries_one hder
+  have habel : ∀ a ∈ Subgroup.derivedSeries Y 1, ∀ b ∈ Subgroup.derivedSeries Y 1, a * b = b * a := by
     intro a ha b hb
     exact congrArg Subtype.val (hNcomm.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  have hcN : t * e ∈ derivedSeries Y 1 := by
-    rw [derivedSeries_one]
+  have hcN : t * e ∈ Subgroup.derivedSeries Y 1 := by
+    rw [Subgroup.derivedSeries_one]
     exact mul_mem_commutator_of_isConj (hconj e he) (hsq t ht)
   have hcsq : (t * e) * (t * e) = 1 := by
     rw [← pow_two, ← hc2]
     exact pow_orderOf_eq_one (t * e)
   intro e' he'
-  have hc'N : t * e' ∈ derivedSeries Y 1 := by
-    rw [derivedSeries_one]
+  have hc'N : t * e' ∈ Subgroup.derivedSeries Y 1 := by
+    rw [Subgroup.derivedSeries_one]
     exact mul_mem_commutator_of_isConj (hconj e' he') (hsq t ht)
   set Z : Y := (t * e)⁻¹ * (t * e') with hZdef
   have hkey : e * e' = Z := by
@@ -70,8 +70,8 @@ theorem orderOf_dvd_two_of_orderOf_eq_two {T : Set Y} {t : Y} (ht : t ∈ T)
   have hZ : orderOf Z ∣ 2 ∨ Odd (orderOf Z) := by
     rw [← hkey]
     exact hprod e he e' he'
-  have hZN : Z ∈ derivedSeries Y 1 :=
-    (derivedSeries Y 1).mul_mem ((derivedSeries Y 1).inv_mem hcN) hc'N
+  have hZN : Z ∈ Subgroup.derivedSeries Y 1 :=
+    (Subgroup.derivedSeries Y 1).mul_mem ((Subgroup.derivedSeries Y 1).inv_mem hcN) hc'N
   have hc'eq : t * e' = (t * e) * Z := by
     rw [hZdef]
     group
@@ -106,22 +106,22 @@ theorem orderOf_dvd_two_of_orderOf_eq_two {T : Set Y} {t : Y} (ht : t ∈ T)
 
 theorem false_of_orderOf_mul_eq_two {T : Set Y} {t : Y} (ht : t ∈ T)
     (hconj : ∀ e ∈ T, IsConj t e) (hsq : ∀ e ∈ T, e * e = 1)
-    (hgen : Subgroup.closure T = ⊤) (hder : derivedSeries Y 2 = ⊥)
+    (hgen : Subgroup.closure T = ⊤) (hder : Subgroup.derivedSeries Y 2 = ⊥)
     (hprod : ∀ e ∈ T, ∀ e' ∈ T, orderOf (e * e') ∣ 2 ∨ Odd (orderOf (e * e')))
     {e : Y} (he : e ∈ T) (hc2 : orderOf (t * e) = 2) : False := by
   have hdvd : ∀ e' ∈ T, orderOf (t * e') ∣ 2 :=
     orderOf_dvd_two_of_orderOf_eq_two ht hconj hsq hder hprod he hc2
-  have hNcomm : IsMulCommutative (derivedSeries Y 1) := isMulCommutative_derivedSeries_one hder
-  have habel : ∀ a ∈ derivedSeries Y 1, ∀ b ∈ derivedSeries Y 1, a * b = b * a := by
+  have hNcomm : IsMulCommutative (Subgroup.derivedSeries Y 1) := isMulCommutative_derivedSeries_one hder
+  have habel : ∀ a ∈ Subgroup.derivedSeries Y 1, ∀ b ∈ Subgroup.derivedSeries Y 1, a * b = b * a := by
     intro a ha b hb
     exact congrArg Subtype.val (hNcomm.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hpair : T.Pairwise Commute := by
     intro e₁ he₁ e₂ he₂ _
-    have hc₁N : t * e₁ ∈ derivedSeries Y 1 := by
-      rw [derivedSeries_one]
+    have hc₁N : t * e₁ ∈ Subgroup.derivedSeries Y 1 := by
+      rw [Subgroup.derivedSeries_one]
       exact mul_mem_commutator_of_isConj (hconj e₁ he₁) (hsq t ht)
-    have hc₂N : t * e₂ ∈ derivedSeries Y 1 := by
-      rw [derivedSeries_one]
+    have hc₂N : t * e₂ ∈ Subgroup.derivedSeries Y 1 := by
+      rw [Subgroup.derivedSeries_one]
       exact mul_mem_commutator_of_isConj (hconj e₂ he₂) (hsq t ht)
     have h₁ : (t * e₁) * (t * e₁) = 1 := by
       rw [← pow_two, (orderOf_dvd_iff_pow_eq_one).mp (hdvd e₁ he₁)]
@@ -139,11 +139,11 @@ theorem false_of_orderOf_mul_eq_two {T : Set Y} {t : Y} (ht : t ∈ T)
     rw [hkey₁, hkey₂, inv_eq_of_mul_eq_one_right h₁, inv_eq_of_mul_eq_one_right h₂]
     exact habel (t * e₁) hc₁N (t * e₂) hc₂N
   have hY : IsMulCommutative Y := isMulCommutative_of_closure_pairwise hpair hgen
-  have hNbot : derivedSeries Y 1 = ⊥ := by
-    rw [derivedSeries_one]
+  have hNbot : Subgroup.derivedSeries Y 1 = ⊥ := by
+    rw [Subgroup.derivedSeries_one]
     exact (commutator_eq_bot_iff Y).mpr hY
-  have hcN : t * e ∈ derivedSeries Y 1 := by
-    rw [derivedSeries_one]
+  have hcN : t * e ∈ Subgroup.derivedSeries Y 1 := by
+    rw [Subgroup.derivedSeries_one]
     exact mul_mem_commutator_of_isConj (hconj e he) (hsq t ht)
   have hcone : t * e = 1 := by
     rw [hNbot] at hcN
@@ -153,7 +153,7 @@ theorem false_of_orderOf_mul_eq_two {T : Set Y} {t : Y} (ht : t ∈ T)
 
 theorem odd_orderOf_mul_of_isConj {T : Set Y} {t : Y} (ht : t ∈ T)
     (hconj : ∀ e ∈ T, IsConj t e) (hsq : ∀ e ∈ T, e * e = 1)
-    (hgen : Subgroup.closure T = ⊤) (hder : derivedSeries Y 2 = ⊥)
+    (hgen : Subgroup.closure T = ⊤) (hder : Subgroup.derivedSeries Y 2 = ⊥)
     (hprod : ∀ e ∈ T, ∀ e' ∈ T, orderOf (e * e') ∣ 2 ∨ Odd (orderOf (e * e'))) :
     ∀ e ∈ T, ∀ e' ∈ T, Odd (orderOf (e * e')) := by
   intro e he e' he'
@@ -172,16 +172,16 @@ theorem odd_orderOf_mul_of_isConj {T : Set Y} {t : Y} (ht : t ∈ T)
         · exact absurd ho hzodd
       by_cases hce : Odd (orderOf (t * e))
       · by_cases hc'e : Odd (orderOf (t * e'))
-        · have hNcomm : IsMulCommutative (derivedSeries Y 1) :=
+        · have hNcomm : IsMulCommutative (Subgroup.derivedSeries Y 1) :=
             isMulCommutative_derivedSeries_one hder
-          have habel : ∀ a ∈ derivedSeries Y 1, ∀ b ∈ derivedSeries Y 1, a * b = b * a := by
+          have habel : ∀ a ∈ Subgroup.derivedSeries Y 1, ∀ b ∈ Subgroup.derivedSeries Y 1, a * b = b * a := by
             intro a ha b hb
             exact congrArg Subtype.val (hNcomm.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-          have hcN : t * e ∈ derivedSeries Y 1 := by
-            rw [derivedSeries_one]
+          have hcN : t * e ∈ Subgroup.derivedSeries Y 1 := by
+            rw [Subgroup.derivedSeries_one]
             exact mul_mem_commutator_of_isConj (hconj e he) (hsq t ht)
-          have hc'N : t * e' ∈ derivedSeries Y 1 := by
-            rw [derivedSeries_one]
+          have hc'N : t * e' ∈ Subgroup.derivedSeries Y 1 := by
+            rw [Subgroup.derivedSeries_one]
             exact mul_mem_commutator_of_isConj (hconj e' he') (hsq t ht)
           have hkey : e * e' = (t * e)⁻¹ * (t * e') := by
             rw [mul_inv_rev, inv_eq_of_mul_eq_one_right (hsq t ht),
@@ -189,7 +189,7 @@ theorem odd_orderOf_mul_of_isConj {T : Set Y} {t : Y} (ht : t ∈ T)
             rw [mul_assoc, ← mul_assoc t t e', hsq t ht, one_mul]
           have hZodd : Odd (orderOf ((t * e)⁻¹ * (t * e'))) := by
             apply odd_orderOf_mul_of_commute
-            · exact habel (t * e)⁻¹ ((derivedSeries Y 1).inv_mem hcN) (t * e') hc'N
+            · exact habel (t * e)⁻¹ ((Subgroup.derivedSeries Y 1).inv_mem hcN) (t * e') hc'N
             · rwa [orderOf_inv]
             · exact hc'e
           rw [← hkey, h2] at hZodd

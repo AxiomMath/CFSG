@@ -162,7 +162,7 @@ theorem irreducible_of_index_two (hF : SextetFacts L A) {H : Subgroup (egNL L A)
   rw [c1, c2, c3] at e1
   have hk' : k = 0 ∨ k = 6 := by
     rcases h4 with h | h | h | h <;> rw [hSc] at h <;>
-      interval_cases k <;> interval_cases m <;> simp at e1 hU1 h ⊢ <;> omega
+      interval_cases k <;> interval_cases m <;> omega
   rcases hk' with rfl | rfl
   · left
     exact Subgroup.eq_bot_of_card_eq B (by rw [hk]; rfl)

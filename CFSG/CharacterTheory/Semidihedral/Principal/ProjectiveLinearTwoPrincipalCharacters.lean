@@ -202,7 +202,7 @@ theorem card_fixed_sl_sq_neg_one [Fintype F] (hF : ringChar F ≠ 2)
     rw [← card_sqrts_eq hF hneg]
     have hg : Function.Injective fun y : F => (y + a) / c := by
       intro y y' h
-      have := (div_left_inj' hc).mp h
+      have := (div_left_inj₀ hc).mp h
       linear_combination this
     apply card_subtype_eq_of_param (fun y => (y + a) / c) hg
     intro x

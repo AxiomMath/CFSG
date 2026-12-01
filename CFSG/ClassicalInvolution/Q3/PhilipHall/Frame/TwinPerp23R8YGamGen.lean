@@ -47,9 +47,10 @@ theorem p23E8LayerGen_proved : P23E8LayerGen n := by
       rLayer (Om R) u ⊓ Subgroup.centralizer ({u * e} : Set Y) := by
     rintro _ ⟨h, hh, rfl⟩
     refine ⟨hL h, ?_⟩
-    have := Subgroup.mem_centralizer_singleton_iff.mp hh
+    have hcx : Commute h x := Subgroup.mem_centralizer_singleton_iff.mp hh
     refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-    rw [← hvx, ← map_mul, ← map_mul, this]
+    rw [← hvx]
+    exact hcx.map (hcoeHom (Om R) u)
   have hP₂ : (Subgroup.centralizer ({vH} : Set ↥(coreHull (Om R) u))).map (hcoeHom (Om R) u) ≤
       rLayer (Om R) u ⊓ Subgroup.centralizer ({t} : Set Y) := by
     rintro _ ⟨h, hh, rfl⟩

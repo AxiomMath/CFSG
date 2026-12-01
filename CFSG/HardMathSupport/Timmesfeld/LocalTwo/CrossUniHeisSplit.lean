@@ -160,8 +160,8 @@ theorem eq_one_of_mem_localDeltaIn_heis (hn : 3 ≤ n) (hne : ¬(n = 3 ∧ ℓ ^
     obtain ⟨d, hd⟩ := hdiag l
     have e1 : ((toLinU h n M' : LinearMap.GeneralLinearGroup K (Fin n → K)) :
         Module.End K (Fin n → K)) (b l) = d • b l := by rw [toLinU_apply_eq]; exact hd
-    rw [map_mul, map_mul, Units.val_mul, Units.val_mul, Module.End.mul_apply,
-      Module.End.mul_apply, hAe, e1, map_smul, map_smul, hAe, e1, smul_smul, smul_smul, mul_comm]
+    rw [map_mul, map_mul, Units.val_mul, Units.val_mul, mul_apply_eq_comp,
+      mul_apply_eq_comp, hAe, e1, map_smul, map_smul, hAe, e1, smul_smul, smul_smul, mul_comm]
   have hscal : ∀ i, ∃ d : K, ∀ v : Fin n → K,
       ((toLinU h n A : LinearMap.GeneralLinearGroup K (Fin n → K)) : Module.End K (Fin n → K)) v =
         μ i • v → ((M' : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ v = d • v := by

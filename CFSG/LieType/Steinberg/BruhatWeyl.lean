@@ -121,7 +121,7 @@ theorem bruhatExtras_iff : BruhatExtras D H ↔
 namespace ActsAs
 
 theorem one : ActsAs D 1 1 := fun γ _ => by
-  rw [map_conj_one, map_one, Module.End.one_apply]
+  rw [map_conj_one, map_one, one_apply_eq_self]
 
 theorem mul {x y : K} {w w' : W} (hx : ActsAs D x w) (hy : ActsAs D y w') :
     ActsAs D (x * y) (w * w') := fun γ hγ => by
@@ -214,7 +214,7 @@ theorem iSup_le_normalizer_rootGroup {γ : Fin D.rank → ℤ} (hγ : γ ∈ D.r
 include hct in
 theorem actsAs_of_mem_iSup {t : K} (ht : t ∈ ⨆ i, H i) : ActsAs D t 1 := fun γ hγ => by
   rw [mem_normalizer_iff_map_conj.1 (iSup_le_normalizer_rootGroup hct hγ ht), map_one,
-    Module.End.one_apply]
+    one_apply_eq_self]
 
 include hct in
 theorem sq_n_mem_iSup (i : Fin D.rank) : n i ^ 2 ∈ ⨆ k, H k := le_iSup H i (hct.sq_mem i)

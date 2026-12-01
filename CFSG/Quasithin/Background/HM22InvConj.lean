@@ -181,7 +181,7 @@ theorem card_centralizer_dvd
       simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
       constructor
       · rintro ⟨x, hx, rfl⟩
-        rw [← map_mul, hx, map_mul]
+        exact hx.map e.toMonoidHom
       · intro hy
         refine ⟨e.symm y, ?_, MulEquiv.apply_symm_apply _ _⟩
         apply e.injective

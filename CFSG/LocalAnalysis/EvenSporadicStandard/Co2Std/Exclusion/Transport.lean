@@ -546,11 +546,11 @@ private def fixedCentralizerEquiv {G G' : Type*} [Group G] [Group G']
     change (z : G) ∈ Subgroup.centralizer ({t} : Set G)
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hy : (y : G') * t' = t' * (y : G') :=
-      Subgroup.mem_centralizer_singleton_iff.mp hyC
+      (Subgroup.mem_centralizer_singleton_iff.mp hyC).eq
     have h := congrArg φ.symm hy
     simp only [map_mul] at h
     rw [show φ.symm t' = ⟨t, htL⟩ from by rw [← ht, MulEquiv.symm_apply_apply]] at h
-    simpa using congrArg (fun w : ↥L => (w : G)) h
+    exact congrArg (fun w : ↥L => (w : G)) h
   left_inv x := Subtype.ext (by simp)
   right_inv y := Subtype.ext (by simp)
   map_mul' x y := Subtype.ext (by

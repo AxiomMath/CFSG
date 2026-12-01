@@ -176,7 +176,7 @@ theorem padicValNat_two_inf_le {A B L M : Subgroup G} (hAL : A ≤ L) (hBM : B �
   have h0 : Nat.card ↥(A ⊓ B) ≠ 0 := Nat.card_pos.ne'
   have h1 : Nat.card ↥(L ⊓ M) ≠ 0 := Nat.card_pos.ne'
   have := (Nat.factorization_le_iff_dvd h0 h1).mpr hd 2
-  rwa [Nat.factorization_def _ Nat.prime_two, Nat.factorization_def _ Nat.prime_two] at this
+  simpa only [Nat.factorization_def _ Nat.prime_two, ← Nat.padicValNat_def] using this
 
 theorem mem_normalizer_of_commutator_le {L M : Subgroup G} (hLM : ⁅L, M⁆ ≤ L) {m : G}
     (hm : m ∈ M) : m ∈ Subgroup.normalizer (L : Set G) := by

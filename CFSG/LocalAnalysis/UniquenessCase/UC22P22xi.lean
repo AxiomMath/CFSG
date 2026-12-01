@@ -126,7 +126,7 @@ theorem sl2_theta_eq_id {p : ℕ} (hp : p.Prime) (hpF : ¬ p ∣ Nat.card (State
   have hpow : Θl ^ (p ^ k) = 1 := by
     apply LinearEquiv.ext
     intro v
-    rw [LinearEquiv.pow_apply]
+    rw [pow_apply_eq_iterate Θl (p ^ k) v]
     exact hk v
   have h1 : orderOf Θl ∣ p ^ k := orderOf_dvd_of_pow_eq_one hpow
   have h2 : orderOf Θl ∣ Nat.card ((Fin 2 → F) ≃ₗ[F] (Fin 2 → F)) := orderOf_dvd_natCard Θl

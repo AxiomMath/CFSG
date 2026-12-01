@@ -79,23 +79,23 @@ theorem exists_hom_cyclic_of_not_mem_derived (M : Subgroup G) {y : G} (hy : y �
     (hny : y ∉ derivedIn M) :
     ∃ (n : ℕ) (φ : ↥M →* Multiplicative (ZMod n)), φ ⟨y, hy⟩ ≠ 1 := by
   classical
-  have ha : (Abelianization.of (⟨y, hy⟩ : ↥M)) ≠ 1 := by
+  have ha : (Group.Abelianization.of (⟨y, hy⟩ : ↥M)) ≠ 1 := by
     intro h
     apply hny
-    have h1 : (⟨y, hy⟩ : ↥M) ∈ (Abelianization.of : ↥M →* Abelianization ↥M).ker := h
-    rw [Abelianization.ker_of] at h1
+    have h1 : (⟨y, hy⟩ : ↥M) ∈ (Group.Abelianization.of : ↥M →* Group.Abelianization ↥M).ker := h
+    rw [Group.Abelianization.ker_of] at h1
     exact ⟨_, h1, rfl⟩
-  obtain ⟨ι, hι, n, -, ⟨e⟩⟩ := CommGroup.equiv_prod_multiplicative_zmod_of_finite (Abelianization ↥M)
-  have hne : e (Abelianization.of (⟨y, hy⟩ : ↥M)) ≠ 1 := by
+  obtain ⟨ι, hι, n, -, ⟨e⟩⟩ := CommGroup.equiv_prod_multiplicative_zmod_of_finite (Group.Abelianization ↥M)
+  have hne : e (Group.Abelianization.of (⟨y, hy⟩ : ↥M)) ≠ 1 := by
     intro h
     exact ha (e.injective (by rw [h, map_one]))
-  have : ∃ i, e (Abelianization.of (⟨y, hy⟩ : ↥M)) i ≠ 1 := by
+  have : ∃ i, e (Group.Abelianization.of (⟨y, hy⟩ : ↥M)) i ≠ 1 := by
     by_contra hall
     push Not at hall
     exact hne (funext hall)
   obtain ⟨i, hi⟩ := this
   exact ⟨n i, (Pi.evalMonoidHom (fun j => Multiplicative (ZMod (n j))) i).comp
-    (e.toMonoidHom.comp Abelianization.of), hi⟩
+    (e.toMonoidHom.comp Group.Abelianization.of), hi⟩
 
 
 omit [Finite G] in

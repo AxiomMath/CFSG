@@ -22,7 +22,7 @@ theorem omegaModel_conj_mem_aux {K : Type} [Field K] {n : ℕ} (Q : QuadraticFor
   have e1 : ∀ x, (Matrix.toLin' (H : Matrix (Fin n) (Fin n) K)) x = matrixLinearEquiv H x := fun x => by
     rw [Matrix.toLin'_apply, matrixLinearEquiv_apply]
   have e2 : matrixLinearEquiv H (matrixLinearEquiv H⁻¹ v) = v := by
-    rw [← LinearEquiv.mul_apply, ← matrixLinearEquiv_mul, mul_inv_cancel]
+    rw [← mul_apply_eq_comp, ← matrixLinearEquiv_mul, mul_inv_cancel]
     simp [matrixLinearEquiv]
   rw [e1, e1, e2] at h
   rw [← h, matrixLinearEquiv_mul, matrixLinearEquiv_mul]
@@ -315,8 +315,8 @@ private lemma cM5_inner_mem_range {K : Type} [Field K] {n : ℕ}
       group
     have harg : matrixLinearEquiv H (matrixLinearEquiv x v) =
         matrixLinearEquiv (r : GL (Fin n) K) (matrixLinearEquiv H v) := by
-      rw [← LinearEquiv.mul_apply, ← matrixLinearEquiv_mul, hHx, matrixLinearEquiv_mul,
-        LinearEquiv.mul_apply]
+      rw [← mul_apply_eq_comp, ← matrixLinearEquiv_mul, hHx, matrixLinearEquiv_mul,
+        mul_apply_eq_comp]
     simp only [QuadraticMap.comp_apply]
     rw [e1, harg]
     exact (mem_matrixIsometries_iff Q (r : GL (Fin n) K)).mp

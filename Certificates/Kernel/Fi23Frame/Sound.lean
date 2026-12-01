@@ -30,7 +30,7 @@ theorem frW_cons (P : List ℕ) (i : ℕ) (L : List ℕ) :
     frW P (i :: L) = frW P L ++ [128 + P.getD i 0] := by
   unfold frW
   rw [List.map_cons, List.reverse_cons]
-  try rfl
+  rfl
 
 theorem frW_ok (L : List ℕ) : ∀ c ∈ frW frPts L, okL c := by
   intro c hc
@@ -45,7 +45,7 @@ theorem prod_acts : ∀ L : List ℕ,
     ActsAs (CertificateChecks.KernelFi23Q.ρ (L.map frP).prod) (wa G (frW frPts L))
   | [] => fun x hx => by
     rw [List.map_nil, List.prod_nil, map_one]
-    try rfl
+    rfl
   | i :: L => by
     have h1 : ActsAs (CertificateChecks.KernelFi23Q.ρ (frP i)) (tA G (frPts.getD i 0)) :=
       actsAs_congr (CertificateChecks.KernelFi23Q.ρ_acts _) fun x hx =>
@@ -132,7 +132,7 @@ theorem frame_rows (r : Fin 12) : ((rowList (golayMask r)).map fun i => frP i.va
   have e : (rowList (golayMask r)).map (fun i => frP i.val) =
       (frBits (frMasks.getD r.val 0)).map frP := by
     rw [← rowList_eq, List.map_map]
-    try rfl
+    rfl
   rw [e]
   exact prod_eq_of_eqB (M := []) h1
 

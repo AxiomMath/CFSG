@@ -117,7 +117,7 @@ theorem four_le_card_of_action {A : Type} [Group A] [Finite A] {p q : ℕ} [Fact
     have h1 := congrArg (fun T : Module.End (ZMod q) (Additive A) => T (Additive.ofMul a)) h
     have h2 : ρ u (Additive.ofMul a) = Additive.ofMul (u • a) :=
       Theory.Representation.ofElementaryAbelianAction_apply_ofMul u a
-    simp only [h2, Module.End.one_apply] at h1
+    simp only [h2, one_apply_eq_self] at h1
     exact Additive.ofMul.injective h1
   have hp2 : p ≠ 2 := by omega
   have h4 := PlaneModule.four_le_finrank hpF ρ hp2 hU hexp hcomm hτ hτinv hσ hσ1 hσ2 hnt'
@@ -190,7 +190,7 @@ theorem exists_abelian_of_action {D : Type} [Group D] [Finite D] {p q : ℕ} [Fa
     have h2 : ρ u (Additive.ofMul (x : D ⧸ Subgroup.center D)) =
         Additive.ofMul (u • (x : D ⧸ Subgroup.center D)) :=
       Theory.Representation.ofElementaryAbelianAction_apply_ofMul u _
-    simp only [h2, Module.End.one_apply] at h1
+    simp only [h2, one_apply_eq_self] at h1
     exact Additive.ofMul.injective h1
   obtain ⟨S, hS3, hSiso⟩ := PlaneModule.exists_isotropic_three hpF ρ β hinv halt hU hUexp hcomm
     hσ hσ1 hσ2 hnt'

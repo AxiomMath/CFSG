@@ -645,7 +645,7 @@ theorem t200inv1_card_inf_centralizer_e_le_eight [Finite G] {j p : ℕ} (hm : 1 
   intro d hd w hw
   have hcomm := Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hd).2
   have hc := (t200_e_comm_iff dD hE v₀ w false true).mp (by
-    simpa [hw] using hcomm)
+    simpa [hw, Commute, SemiconjBy] using hcomm)
   simp only [SigmaFourAction.d8Act, Bool.false_eq_true, ↓reduceIte,
     AddMonoidHom.comp_apply, AddMonoidHom.id_apply] at hc
   exact t200inv1_two_zsmul_of_fix_e dD hm hj hrel hc
@@ -660,7 +660,7 @@ theorem t200inv1_card_inf_centralizer_ue_le [Finite G] {j p : ℕ} (hm : 1 ≤ m
   intro d hd w hw
   have hcomm := Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hd).2
   have hc := (t200_e_comm_iff dD hE v₀ w true true).mp (by
-    simpa [hw] using hcomm)
+    simpa [hw, Commute, SemiconjBy] using hcomm)
   exact hc
 
 theorem t200inv1_card_inf_centralizer_mul_e_le [Finite G] {j p : ℕ} (hm : 1 ≤ m)
@@ -963,7 +963,7 @@ theorem t200inv1_f_mem_U {j p : ℕ} (hm : 1 ≤ m) (hj : j = 0 ∨ j = 2 ^ (m +
       have : NeZero (2 ^ (m + 2)) := ⟨by positivity⟩
       rw [ZMod.val_one]
       norm_num
-    simpa [hval] using t200inv1_comm_ue_ofTorus dD hrel
+    simpa [hval, Commute, SemiconjBy] using t200inv1_comm_ue_ofTorus dD hrel
       (Torus.ofInt _ ![0, (j : ℤ) - 1, 1]) (by simpa [hval] using h)
 
 theorem t200inv1_φe_f_ne {j p : ℕ} (hm : 1 ≤ m) (hj : j = 0 ∨ j = 2 ^ (m + 1))

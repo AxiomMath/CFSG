@@ -31,7 +31,7 @@ theorem inv_iSup_eigenspace (h2 : (2 : K) ≠ 0) (f : End K V) (hf : f * f = 1) 
     rw [this, smul_smul, h2', one_smul]
   have hff : ∀ y, f (f y) = y := fun y => by
     have := congrArg (fun g : End K V => g y) hf
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have h1 : (2 : K)⁻¹ • (x + f x) ∈ f.eigenspace 1 := by
     rw [Module.End.mem_eigenspace_iff, map_smul, map_add, hff, one_smul, add_comm]
   have h2'' : (2 : K)⁻¹ • (x - f x) ∈ f.eigenspace (-1) := by
@@ -99,12 +99,12 @@ theorem cycle7_eq [FiniteDimensional K V] (h2 : (2 : K) ≠ 0) (hdim : finrank K
     | succ m ih =>
       intro ε v hv
       have h1 := ih ε v hv
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       rw [hmemW] at h1 ⊢
       intro i
       have h3 := h1 (i - 1)
       have h4 := congrArg (fun g : End K V => g ((Gm ^ m) v)) (hG (i - 1))
-      simp only [Module.End.mul_apply, sub_add_cancel] at h4
+      simp only [mul_apply_eq_comp, sub_add_cancel] at h4
       rw [← h4, h3, map_smul]
       congr 2
       push_cast
@@ -115,7 +115,7 @@ theorem cycle7_eq [FiniteDimensional K V] (h2 : (2 : K) ≠ 0) (hdim : finrank K
     | zero => intro a b hab; simpa using hab
     | succ m ih =>
       intro a b hab
-      rw [pow_succ, Module.End.mul_apply, Module.End.mul_apply] at hab
+      rw [pow_succ, mul_apply_eq_comp, mul_apply_eq_comp] at hab
       exact hGinj (ih hab)
   have hsupp : ∀ ε, W ε ≠ ⊥ → ∀ x y, ε x = ε y := by
     intro ε hε

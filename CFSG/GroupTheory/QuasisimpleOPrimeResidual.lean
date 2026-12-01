@@ -79,15 +79,15 @@ theorem not_isSolvable_oPrimeResidual_of_quasisimple_image {p : ℕ} (hp : p.Pri
       exact Subgroup.mem_top s
     obtain ⟨t, ht, hts⟩ := Subgroup.mem_map.mp this
     exact ⟨⟨t, ht⟩, hts⟩
-  have hD : derivedSeries ↥T d ≤ σT.ker := by
+  have hD : Subgroup.derivedSeries ↥T d ≤ σT.ker := by
     intro x hx
-    have h1 : βT x ∈ derivedSeries ↥(CFSG.GH74.GLS.oPrimeResidual p X) d :=
-      map_derivedSeries_le_derivedSeries βT d (Subgroup.mem_map_of_mem βT hx)
+    have h1 : βT x ∈ Subgroup.derivedSeries ↥(CFSG.GH74.GLS.oPrimeResidual p X) d :=
+      Subgroup.map_derivedSeries_le_derivedSeries βT d (Subgroup.mem_map_of_mem βT hx)
     rw [hd, Subgroup.mem_bot] at h1
     have h2 : β (x : K) = 1 := congrArg Subtype.val h1
     exact hkerσ h2
-  have hS : derivedSeries (↥Q ⧸ Z) d = ⊥ := by
-    rw [← map_derivedSeries_eq hσT_surj d, eq_bot_iff]
+  have hS : Subgroup.derivedSeries (↥Q ⧸ Z) d = ⊥ := by
+    rw [← Subgroup.map_derivedSeries_eq hσT_surj d, eq_bot_iff]
     rintro _ ⟨x, hx, rfl⟩
     exact hD hx
   exact hnotsolv ⟨⟨d, hS⟩⟩

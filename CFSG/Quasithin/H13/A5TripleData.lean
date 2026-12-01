@@ -100,7 +100,7 @@ theorem exists_s6_pair {α : P10} (hα : α ∈ A6Models.autA6) (h2 : α * α = 
   · apply code_injective
     rw [code_mul, code_mul, hcomm]
   · intro i j i' j' hij
-    have hc := congrArg code hij
+    have hc := congrArg (CFSG.QuasithinUnique.A6Facts.code) hij
     rw [code_mul, code_mul, code_pow, code_pow, code_pow, code_pow] at hc
     simp only [nineInj, List.all_eq_true, List.mem_range, Bool.or_eq_true, bne_iff_ne, ne_eq,
       Bool.and_eq_true, beq_iff_eq] at hnd

@@ -79,7 +79,9 @@ theorem card_quotient_center_of_isComponent {C P : Type*} [Group C] [Group P] [F
     by_contra h
     rw [not_nontrivial_iff_subsingleton] at h
     have hs := hq.2.1
-    exact not_subsingleton (B ⧸ center B) inferInstance
+    exact not_subsingleton (B ⧸ center B) (by
+      show Subsingleton (Quot (QuotientGroup.leftRel (center B)))
+      infer_instance)
   set L : Subgroup R := B.map ψ
   have : Group.IsPerfect L := Group.IsPerfect.map ψ
   have hLD : L ≤ D' := le_of_isPerfect_of_isSolvable_quotient D' L

@@ -19,7 +19,7 @@ variable {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V] {Q : Quad
 theorem spinAction_comm_apply {x g : spinGroup Q} (h : x * g = g * x) (v : V) :
     spinAction Q x (spinAction Q g v) = spinAction Q g (spinAction Q x v) := by
   have h' := congrArg (fun y => spinAction Q y v) h
-  simpa only [map_mul, LinearEquiv.mul_apply] using h'
+  simpa only [map_mul, mul_apply_eq_comp] using h'
 
 variable {m : ℕ}
 

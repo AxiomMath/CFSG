@@ -177,7 +177,7 @@ theorem card_centralizer_equiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) 
     constructor
     · rintro ⟨z, hz, rfl⟩
       have hz' : z * x = x * z := mem_centralizer_singleton_iff.1 hz
-      rw [mem_centralizer_singleton_iff]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq]
       simpa using congrArg e hz'
     · intro hy
       have hy' : y * e x = e x * y := mem_centralizer_singleton_iff.1 hy

@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.Principal.AbelianFiveKernelDefectBlock
 public import CFSG.CharacterTheory.Semidihedral.Principal.CyclicInversionColumns
 public import CFSG.CharacterTheory.Semidihedral.Principal.BrauerSecondMainBlocks
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -282,7 +283,7 @@ end Linear
 section SecondMain
 
 variable {G : Type u} [Group G] [Fintype G] (basis : FiniteIrreducibleCharacterBasis G)
-  (ideal : Ideal ComplexAlgebraicIntegers) [ideal.IsMaximal] [Fact (Nat.Prime 5)]
+  (ideal : Ideal ComplexAlgebraicIntegers) [ideal.IsMaximal]
   [CharP (ComplexAlgebraicIntegers ⧸ ideal) 5]
 
 theorem character_eq_projection (W : Subgroup G) (hW : IsPGroup 5 W) {u : G}

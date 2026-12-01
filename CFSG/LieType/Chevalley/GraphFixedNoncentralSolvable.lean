@@ -37,7 +37,7 @@ theorem fixed_noncentral_normal_solvable_quotient
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_inclusion, ← hmb]
     rfl
   rw [e]
-  have h := Subgroup.Normal.conj_mem inferInstance m hm (Subgroup.inclusion hBC ⟨b, hb⟩)⁻¹
+  have h := (inferInstance : M.Normal).conj_mem m hm (Subgroup.inclusion hBC ⟨b, hb⟩)⁻¹
   rwa [inv_inv] at h
 
 end CFSG.LieType.Chevalley

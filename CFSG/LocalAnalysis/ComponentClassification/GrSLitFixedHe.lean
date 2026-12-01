@@ -87,6 +87,7 @@ theorem nonempty_mulEquiv_heOuterD_of_isPComponent
         L.subgroupOf D' from a.2)
       have h := congrArg Subtype.val (mem_center_iff.mp ha ⟨b, hLD b.2⟩)
       exact Subtype.ext h.symm⟩⟩
+    have : Subsingleton ↥L := Group.IsPerfect.subsingleton_of_isMulCommutative
     exact false_of_nontrivial_of_subsingleton L
 
 theorem isA7Type_of_pComponent_heOuter

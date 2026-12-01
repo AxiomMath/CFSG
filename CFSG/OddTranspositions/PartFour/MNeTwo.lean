@@ -100,7 +100,8 @@ theorem ncard_blockLine_ne_three_of_orderOf_mul (h89 : PartThree.Lemma8_9)
     obtain ⟨-, hyc⟩ := Subgroup.mem_inf.mp hy2
     refine Subgroup.mem_inf.mpr ⟨hyQ, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hya hyc ⊢
-    rw [hg, ← mul_assoc, hya, mul_assoc, hyc, ← mul_assoc]
+    rw [hg]
+    exact hya.mul_right hyc
   have hBidx : B.relIndex Q ≤ 4 := by
     have hne : ((Q ⊓ Subgroup.centralizer ({a} : Set H)) ⊓
         (Q ⊓ Subgroup.centralizer ({c} : Set H))).relIndex Q ≠ 0 :=

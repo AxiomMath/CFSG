@@ -79,7 +79,7 @@ theorem pow_mul_mem_of_normal {Y : Type*} [Group Y] {A : Subgroup Y} [A.Normal] 
   | zero => exact ⟨1, A.one_mem, by simp⟩
   | succ n ih =>
     obtain ⟨a', ha', h⟩ := ih
-    refine ⟨a' * (c ^ n * a * (c ^ n)⁻¹), A.mul_mem ha' (Normal.conj_mem ‹A.Normal› a ha (c ^ n)), ?_⟩
+    refine ⟨a' * (c ^ n * a * (c ^ n)⁻¹), A.mul_mem ha' (Normal.conj_mem a ha (c ^ n)), ?_⟩
     rw [pow_succ, h]
     group
 
@@ -183,7 +183,7 @@ theorem sup_centralizer_eq_top_of_sylow {M Q : Subgroup G} [M.Normal] (hQ : IsSy
       _ = k * (u * c) * k⁻¹ := by rw [this]
       _ = (k * u * k⁻¹) * (k * c * k⁻¹) := by group
   rw [hxe]
-  refine Subgroup.mul_mem_sup (Normal.conj_mem ‹M.Normal› u hu k) ?_
+  refine Subgroup.mul_mem_sup (Normal.conj_mem u hu k) ?_
   rw [Subgroup.mem_centralizer_iff]
   intro t ht
   have htQ : k⁻¹ * t * k ∈ Q := (hconj t).mp (hTP' ht)

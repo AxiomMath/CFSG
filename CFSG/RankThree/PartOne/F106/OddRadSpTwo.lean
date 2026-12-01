@@ -27,7 +27,7 @@ variable {K : Type} [Field K] {r : ℕ}
 theorem perfectResidual_le_ker_of_comm {G A : Type*} [Group G] [CommGroup A] (φ : G →* A) :
     perfectResidual G ≤ φ.ker := by
   refine (iInf_le _ 1).trans ?_
-  rw [derivedSeries_one, commutator_def, Subgroup.commutator_le]
+  rw [Subgroup.derivedSeries_one, commutator_def, Subgroup.commutator_le]
   intro g₁ _ g₂ _
   rw [MonoidHom.mem_ker, map_commutatorElement,
     commutatorElement_eq_one_iff_commute.mpr (Commute.all _ _)]

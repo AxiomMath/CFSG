@@ -39,7 +39,7 @@ theorem isConj_isoSemiSim (w : V ≃ₗ[F] V) (hw : ∀ x, Q (w x) = Q x)
     IsConj α (isoSemiSim w hw) := by
   intro y z
   rw [isoSemiSim_apply, isoSemiSim_apply, hθw y]
-  simp [LinearEquiv.mul_apply]
+  simp [mul_apply_eq_comp]
 
 @[expose] def lamD (F : Type) [Field F] (i : Fin 4) : F := if i.val = 0 then -1 else 1
 

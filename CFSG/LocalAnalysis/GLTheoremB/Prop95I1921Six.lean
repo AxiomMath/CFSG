@@ -102,7 +102,7 @@ theorem not_isMulCommutative_sylow_of_perfect' {X : Type*} [Group X] [Finite X] 
   have h1 := MonoidHom.transfer_eq_pow (MonoidHom.id (S : Subgroup X)) z key
   have h2 : ϕ z = 1 := by
     have hzc : z ∈ commutator X := hX ▸ Subgroup.mem_top z
-    exact Abelianization.commutator_subset_ker ϕ hzc
+    exact Group.Abelianization.commutator_le_ker ϕ hzc
   rw [h2] at h1
   have h3 : z ^ (S : Subgroup X).index = 1 := by
     have := congrArg Subtype.val h1

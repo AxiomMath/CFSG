@@ -318,7 +318,7 @@ theorem irreducible_core {p m : ℕ} [hp : Fact p.Prime] [CharP K p] (hm : 1 ≤
   set N : Module.End K W := (A : Module.End K W) - 1 with hNdef
   have hker : LinearMap.ker (T - 1) = homN N N := by
     ext φ
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, mem_homN]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, mem_homN]
     change (A : Module.End K W) * φ * ((A⁻¹ : (Module.End K W)ˣ) : Module.End K W) = φ ↔
       φ * N = N * φ
     rw [hNdef, mul_sub, sub_mul, mul_one, one_mul, sub_left_inj]

@@ -66,7 +66,7 @@ attribute [eqns timmesfeldFStar.eq_sup] timmesfeldFStar
   one_mem' _ := rfl
   inv_mem' {a} ha v := by
     have h := ha (a⁻¹ v)
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel] at h
+    rw [← mul_apply_eq_comp, mul_inv_cancel] at h
     exact h.symm
 
 @[expose] noncomputable def timmesfeldOmega {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]

@@ -70,7 +70,7 @@ theorem split_of_pointHullStrongSplit {X : Type*} [Group X] [Finite X] {H : Subg
     apply centralizer_le_of_unique huniq
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h := congrArg Subtype.val (hcomm ⟨z, hzL⟩)
-    simpa only [Subgroup.coe_mul] using h
+    simpa only [Subgroup.coe_mul, commute_iff_eq] using h
   have hAB : Subgroup.zpowers (u : X) ⊓ ⁅L, L⁆ = ⊥ := by
     rw [eq_bot_iff]
     rintro w ⟨hwA, hwB⟩

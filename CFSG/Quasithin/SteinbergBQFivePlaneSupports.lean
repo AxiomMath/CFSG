@@ -19,20 +19,20 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     have e : ((a * b : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) v - v =
         ((a : V →ₗ[ZMod 2] V) ((b : V →ₗ[ZMod 2] V) v) - (b : V →ₗ[ZMod 2] V) v) +
           ((b : V →ₗ[ZMod 2] V) v - v) := by
-      rw [Units.val_mul, Module.End.mul_apply]
+      rw [Units.val_mul, mul_apply_eq_comp]
       abel
     rw [e]
     exact M.add_mem (ha _) (hb v)
   one_mem' := fun v => by
-    rw [Units.val_one, Module.End.one_apply, sub_self]
+    rw [Units.val_one, one_apply_eq_self, sub_self]
     exact M.zero_mem
   inv_mem' := fun {a} ha v => by
     have e : ((a⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) v - v =
         -((a : V →ₗ[ZMod 2] V) (((a⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) :
           V →ₗ[ZMod 2] V) v) - ((a⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) :
             V →ₗ[ZMod 2] V) v) := by
-      rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-        Module.End.one_apply, neg_sub]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+        one_apply_eq_self, neg_sub]
     rw [e]
     exact M.neg_mem (ha _)
 
@@ -66,8 +66,8 @@ theorem map_mem_commSpan_of_commute {Q : Subgroup (LinearMap.GeneralLinearGroup 
     obtain ⟨x, hx, v, rfl⟩ := hw
     have e : (y : V →ₗ[ZMod 2] V) ((x : V →ₗ[ZMod 2] V) v - v) =
         (x : V →ₗ[ZMod 2] V) ((y : V →ₗ[ZMod 2] V) v) - (y : V →ₗ[ZMod 2] V) v := by
-      rw [map_sub, ← Module.End.mul_apply, ← Units.val_mul, hy x hx, Units.val_mul,
-        Module.End.mul_apply]
+      rw [map_sub, ← mul_apply_eq_comp, ← Units.val_mul, hy x hx, Units.val_mul,
+        mul_apply_eq_comp]
     rw [e]
     exact sub_mem_commSpan Q hx _
   | zero => rw [map_zero]; exact Submodule.zero_mem _
@@ -77,25 +77,25 @@ theorem map_mem_commSpan_of_commute {Q : Subgroup (LinearMap.GeneralLinearGroup 
 theorem injective_coe_generalLinearGroup (g : LinearMap.GeneralLinearGroup (ZMod 2) V) :
     Function.Injective (g : V →ₗ[ZMod 2] V) := fun a b h => by
   have := congrArg ((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) h
-  rwa [← Module.End.mul_apply, ← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel,
-    Units.val_one, Module.End.one_apply, Module.End.one_apply] at this
+  rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel,
+    Units.val_one, one_apply_eq_self, one_apply_eq_self] at this
 
 theorem commSpan_map_conj (Q : Subgroup (LinearMap.GeneralLinearGroup (ZMod 2) V))
     (g : LinearMap.GeneralLinearGroup (ZMod 2) V) :
     commSpan (Q.map (MulAut.conj g).toMonoidHom) = (commSpan Q).map (g : V →ₗ[ZMod 2] V) := by
   have hgg : ∀ u, (g : V →ₗ[ZMod 2] V) (((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) :
       V →ₗ[ZMod 2] V) u) = u := fun u => by
-    rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      one_apply_eq_self]
   have hgg' : ∀ u, ((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V)
       ((g : V →ₗ[ZMod 2] V) u) = u := fun u => by
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self]
   have hconj : ∀ x u, (((MulAut.conj g).toMonoidHom x : LinearMap.GeneralLinearGroup (ZMod 2) V) :
       V →ₗ[ZMod 2] V) u = (g : V →ₗ[ZMod 2] V) ((x : V →ₗ[ZMod 2] V)
         (((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) u)) := fun x u => by
     rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, Units.val_mul, Units.val_mul,
-      Module.End.mul_apply, Module.End.mul_apply]
+      mul_apply_eq_comp, mul_apply_eq_comp]
   rw [commSpan, commSpan, Submodule.map_span]
   congr 1
   ext w
@@ -216,8 +216,8 @@ theorem irreducibly_normalized_five_plane_rank_four_supports_fill_whole_module {
         obtain ⟨y, hy, w, hw, rfl⟩ := hu
         have e : (x : V →ₗ[ZMod 2] V) ((y : V →ₗ[ZMod 2] V) w - w) =
             (y : V →ₗ[ZMod 2] V) ((x : V →ₗ[ZMod 2] V) w) - (x : V →ₗ[ZMod 2] V) w := by
-          rw [map_sub, ← Module.End.mul_apply, ← Units.val_mul, hPcomm x (hQP hx) y (hQ'P hy),
-            Units.val_mul, Module.End.mul_apply]
+          rw [map_sub, ← mul_apply_eq_comp, ← Units.val_mul, hPcomm x (hQP hx) y (hQ'P hy),
+            Units.val_mul, mul_apply_eq_comp]
         rw [e]
         exact Submodule.subset_span ⟨y, hy, _, map_mem_commSpan Q hx hw, rfl⟩
       | zero => rw [map_zero]; exact D.zero_mem

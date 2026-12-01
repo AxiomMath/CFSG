@@ -303,11 +303,11 @@ private theorem fixed_subgroup_of_outer_orderThree_projectiveSL
       rw [← hsl, CFSG.LocalAnalysis.ComponentInitial.LinearFlag.conjAut_toGL]
       exact ⟨CFSG.LocalAnalysis.ComponentInitial.LinearFlag.proj 3 K s, rfl⟩
     rw [← hβy, hy_eq, map_mul, map_mul, map_inv]
-    exact (Subgroup.Normal.conj_mem (inferInstance :
-      (MulAut.conj : projectiveSL 3 K →* MulAut (projectiveSL 3 K)).range.Normal)
+    exact (CFSG.ComponentClassification.OuterAutomorphisms.inner_normal
+        (projectiveSL 3 K)).conj_mem
       (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.conjAut 3 K
         (CFSG.RankThree.PartTwo.Sec4.diagTau hu3)) hinner
-      (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.conjAut 3 K g))
+      (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.conjAut 3 K g)
   ·
     obtain ⟨⟨g, hg, e, he, hgy⟩, -, -⟩ := hcase2
     left

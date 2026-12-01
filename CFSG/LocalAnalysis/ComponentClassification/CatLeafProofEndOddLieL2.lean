@@ -224,13 +224,14 @@ theorem false_of_config_psl_nonsplit (hl : ¬ IsSquare l) (hm : 2 ≤ m)
       centralizer ({QuotientGroup.mk' (scalars (m * 2) K) A} : Set _) := by
     rintro _ ⟨g, hg, rfl⟩
     obtain ⟨W, rfl⟩ := hg
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-    congr 1
-    apply Subtype.ext
-    change blockRep l m W * (A : Matrix (Fin (m * 2)) (Fin (m * 2)) K) =
-      (A : Matrix (Fin (m * 2)) (Fin (m * 2)) K) * blockRep l m W
-    rw [hA]
-    exact blockRep_commute_quadMat _
+    rw [mem_centralizer_singleton_iff]
+    have hc : Commute ((blockSLE hl hm) W) A := by
+      apply Subtype.ext
+      change blockRep l m W * (A : Matrix (Fin (m * 2)) (Fin (m * 2)) K) =
+        (A : Matrix (Fin (m * 2)) (Fin (m * 2)) K) * blockRep l m W
+      rw [hA]
+      exact blockRep_commute_quadMat _
+    exact hc.map (QuotientGroup.mk' (scalars (m * 2) K))
   have hperf : ∀ L' : Subgroup (projectiveSL (m * 2) K),
       L' ≤ centralizer ({QuotientGroup.mk' (scalars (m * 2) K) A} : Set _) → ⁅L', L'⁆ = L' →
       L' ≤ F.map (QuotientGroup.mk' (scalars (m * 2) K)) := fun L' hL hp =>

@@ -28,7 +28,7 @@ private lemma map_commSp_le_self {g t : OGroup Q} (htt : t * t = 1) (hgt : g * t
   have hcomm : (t : V ≃ₗ[ZMod 3] V) ((g : V ≃ₗ[ZMod 3] V) w) =
       (g : V ≃ₗ[ZMod 3] V) ((t : V ≃ₗ[ZMod 3] V) w) := by
     have h := congrArg (fun e : OGroup Q => (e : V ≃ₗ[ZMod 3] V) w) hgt
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply] at h
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp] at h
     exact h.symm
   rw [hcomm, hw', map_neg]
 
@@ -121,13 +121,13 @@ theorem four_dvd_invDim_of_quaternion (hQ : Q.Nondegenerate) {q r : OGroup Q}
     ext x
     change (a (a x) : V) = -(x : V)
     rw [ha_apply (a x), ha_apply x]
-    rw [← LinearEquiv.mul_apply, ← hcoe_q]
+    rw [← mul_apply_eq_comp, ← hcoe_q]
     exact (mem_commSp_iff hyy).mp x.2
   have hbE : (b : Module.End (ZMod 3) W) * (b : Module.End (ZMod 3) W) = -1 := by
     ext x
     change (b (b x) : V) = -(x : V)
     rw [hb_apply (b x), hb_apply x]
-    rw [← LinearEquiv.mul_apply, ← hcoe_r, ← hqr]
+    rw [← mul_apply_eq_comp, ← hcoe_r, ← hqr]
     exact (mem_commSp_iff hyy).mp x.2
   have hcoe_neg_a : ((a.symm : W ≃ₗ[ZMod 3] W) : Module.End (ZMod 3) W)
       = -(a : Module.End (ZMod 3) W) := by
@@ -135,7 +135,7 @@ theorem four_dvd_invDim_of_quaternion (hQ : Q.Nondegenerate) {q r : OGroup Q}
     intro x
     have hxx : a (a x) = -x := by
       have h := congrArg (fun f : Module.End (ZMod 3) W => f x) haE
-      simpa [Module.End.mul_apply, LinearMap.neg_apply] using h
+      simpa [mul_apply_eq_comp, LinearMap.neg_apply] using h
     change a.symm x = -(a x)
     rw [a.symm_apply_eq, map_neg, hxx, neg_neg]
   have hrqE : (b : Module.End (ZMod 3) W) * (a : Module.End (ZMod 3) W)
@@ -146,7 +146,7 @@ theorem four_dvd_invDim_of_quaternion (hQ : Q.Nondegenerate) {q r : OGroup Q}
       change (b (a x) : V) = (a.symm (b x) : V)
       rw [hb_apply (a x), ha_apply x, ha_symm_apply (b x), hb_apply x]
       have h := congrArg (fun e : OGroup Q => (e : V ≃ₗ[ZMod 3] V) (x : V)) hrq
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply] at h
+      simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp] at h
       simpa using h
     rw [h1, hcoe_neg_a]
     exact neg_mul (a : Module.End (ZMod 3) W) (b : Module.End (ZMod 3) W)
@@ -182,7 +182,7 @@ theorem four_dvd_invDim_of_quaternion (hQ : Q.Nondegenerate) {q r : OGroup Q}
     obtain ⟨v, rfl⟩ := hx
     refine ⟨kE v, ?_⟩
     have h := congrArg (fun f : Module.End (ZMod 3) W => f v) hke_k
-    simp only [Module.End.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     exact h.symm
   have hmap_ge : N ≤ M.map kE := by
     intro y hy
@@ -190,12 +190,12 @@ theorem four_dvd_invDim_of_quaternion (hQ : Q.Nondegenerate) {q r : OGroup Q}
     refine Submodule.mem_map.mpr ⟨-(kE y), ?_, ?_⟩
     · refine M.neg_mem ?_
       have h := congrArg (fun f : Module.End (ZMod 3) W => f w) hke_k'
-      simp only [Module.End.mul_apply] at h
+      simp only [mul_apply_eq_comp] at h
       rw [hw] at h
       exact ⟨kE w, h.symm⟩
     · have h1 : kE (kE y) = -y := by
         rw [show kE (kE y) = (kE * kE) y from rfl, hkk', LinearMap.neg_apply,
-          Module.End.one_apply]
+          one_apply_eq_self]
       rw [map_neg, h1, neg_neg]
   have hmap : M.map kE = N := le_antisymm hmap_le hmap_ge
   have hdimMN : Module.finrank (ZMod 3) M = Module.finrank (ZMod 3) N := by
@@ -235,19 +235,19 @@ theorem four_dvd_invDim_of_quaternion (hQ : Q.Nondegenerate) {q r : OGroup Q}
       - B x ((a : Module.End (ZMod 3) W) y) := by
     intro x y
     have h := haIso x ((a : Module.End (ZMod 3) W) y)
-    rw [← Module.End.mul_apply, haE, LinearMap.neg_apply, map_neg] at h
+    rw [← mul_apply_eq_comp, haE, LinearMap.neg_apply, map_neg] at h
     exact neg_eq_iff_eq_neg.mp h
   have hadj_b : ∀ x y : W, B ((b : Module.End (ZMod 3) W) x) y =
       - B x ((b : Module.End (ZMod 3) W) y) := by
     intro x y
     have h := hbIso x ((b : Module.End (ZMod 3) W) y)
-    rw [← Module.End.mul_apply, hbE, LinearMap.neg_apply, map_neg] at h
+    rw [← mul_apply_eq_comp, hbE, LinearMap.neg_apply, map_neg] at h
     exact neg_eq_iff_eq_neg.mp h
   have hadj_k : ∀ x y : W, B (kE x) y = - B x (kE y) := by
     intro x y
     have h := hkiso x (kE y)
     rw [show kE (kE y) = -y by
-          rw [← Module.End.mul_apply, hkk', LinearMap.neg_apply, Module.End.one_apply],
+          rw [← mul_apply_eq_comp, hkk', LinearMap.neg_apply, one_apply_eq_self],
         map_neg] at h
     exact neg_eq_iff_eq_neg.mp h
   have h1e_apply : ∀ y : W, (1 - e) y = -(y - (a : Module.End (ZMod 3) W) y
@@ -259,13 +259,13 @@ theorem four_dvd_invDim_of_quaternion (hQ : Q.Nondegenerate) {q r : OGroup Q}
         sub_neg_eq_add, one_add_one_eq_two.symm]
       abel
     rw [hsub, LinearMap.add_apply, LinearMap.add_apply, h2E, LinearMap.neg_apply,
-      Module.End.one_apply]
+      one_apply_eq_self]
     abel
   have hadj_e : ∀ x y : W, B (e x) y = B x ((1 - e) y) := by
     intro x y
     have hex : e x = -(x + (a : Module.End (ZMod 3) W) x
         + (b : Module.End (ZMod 3) W) x) := by
-      simp only [e, LinearMap.neg_apply, LinearMap.add_apply, Module.End.one_apply]
+      simp only [e, LinearMap.neg_apply, LinearMap.add_apply, one_apply_eq_self]
     calc B (e x) y
         = B (-(x + (a : Module.End (ZMod 3) W) x + (b : Module.End (ZMod 3) W) x)) y := by
           rw [hex]
@@ -285,7 +285,7 @@ theorem four_dvd_invDim_of_quaternion (hQ : Q.Nondegenerate) {q r : OGroup Q}
     obtain ⟨v, rfl⟩ := hx
     obtain ⟨w, rfl⟩ := hy
     calc B (e v) (e w) = B v ((1 - e) (e w)) := hadj_e v (e w)
-      _ = B v (((1 - e) * e) w) := by rw [← Module.End.mul_apply]
+      _ = B v (((1 - e) * e) w) := by rw [← mul_apply_eq_comp]
       _ = B v 0 := by rw [hone_sub_mul, LinearMap.zero_apply]
       _ = 0 := by rw [map_zero]
   have hBNN : ∀ x ∈ N, ∀ y ∈ N, B x y = 0 := by
@@ -294,9 +294,9 @@ theorem four_dvd_invDim_of_quaternion (hQ : Q.Nondegenerate) {q r : OGroup Q}
     obtain ⟨w, rfl⟩ := hy
     have h := hadj_e ((1 - e) v) ((1 - e) w)
     rw [show e ((1 - e) v) = 0 by
-          rw [← Module.End.mul_apply, he_mul_sub, LinearMap.zero_apply],
+          rw [← mul_apply_eq_comp, he_mul_sub, LinearMap.zero_apply],
         show (1 - e) ((1 - e) w) = (1 - e) w by
-          rw [← Module.End.mul_apply, hone_sub_sq]] at h
+          rw [← mul_apply_eq_comp, hone_sub_sq]] at h
     rw [map_zero, LinearMap.zero_apply] at h
     exact h.symm
   have hQWs : (Q.restrict W).Nondegenerate := nondegenerate_restrict_commSp hQ hyy
@@ -356,7 +356,7 @@ theorem four_dvd_invDim_of_quaternion (hQ : Q.Nondegenerate) {q r : OGroup Q}
         rw [h1, h2, add_zero]
       have hzero : kE (w : W) = 0 := hBnd.2 (kE (w : W)) hBw
       have h1 : kE (kE (w : W)) = 0 := by rw [hzero, map_zero]
-      rw [← Module.End.mul_apply, hkk', LinearMap.neg_apply, Module.End.one_apply] at h1
+      rw [← mul_apply_eq_comp, hkk', LinearMap.neg_apply, one_apply_eq_self] at h1
       exact Subtype.ext (neg_eq_zero.mp h1)
   have hβeven : Even (Module.finrank (ZMod 3) M) := hβalt.even_finrank hβnd
   refine ⟨?_, hInvSign⟩

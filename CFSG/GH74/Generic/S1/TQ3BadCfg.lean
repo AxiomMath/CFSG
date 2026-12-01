@@ -254,8 +254,10 @@ theorem perfx (hF3 : Nat.card F = 3) {s : ↥(StatedSL 4 F)}
   have hcomm : ∀ g ∈ Q', g * s = s * g := by
     intro g hg
     have hg' : D4.ι g ∈ Q := hg
-    have h1 := Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 (hQ hg')).2
-    rw [hc, ← map_mul, ← map_mul] at h1
+    have h1 : Commute (D4.ι g) ((Fr.D 4).ι s) := by
+      have h2 := Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 (hQ hg')).2
+      rwa [hc] at h2
+    rw [commute_iff_eq, ← map_mul, ← map_mul] at h1
     exact D4.ι_injective h1
   have hle := perfect_le_pair_lin h2 (a := 0) (b := 1) (c := 2) (d := 3) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) hsb hs2 hs1 Q' hcomm hQ'perf
@@ -395,7 +397,7 @@ theorem cfg (hF3 : Nat.card F = 3) :
       _ = Fr.X 4 := e1
   have hJC : Fr.Jblk ≤ centralizer ({Fr.X 2 * Fr.X 3} : Set G) := by
     rintro _ ⟨t, ht, rfl⟩
-    rw [mem_centralizer_singleton_iff, hc, ← map_mul, ← map_mul, hscen t ht]
+    rw [mem_centralizer_singleton_iff, hc, commute_iff_eq, ← map_mul, ← map_mul, hscen t ht]
   exact ⟨hc2, Fr.orderOf_X 4, Fr.orderOf_X 2, hyy, hy1, mem_centralizer_singleton_iff.2 (hcomm 4).symm,
     mem_centralizer_singleton_iff.2 (hcomm 2).symm, mem_centralizer_singleton_iff.2 (e1.trans e2.symm),
     e1.symm, hymem, (Fr.A_data hF3).1, (Fr.A_data hF3).2, Fr.A_center hF3, hAV,

@@ -22,7 +22,7 @@ theorem input15358Solv :
   have : Fact p.Prime := ⟨hp⟩
   have hp2 : p ≠ 2 := by omega
   have hrk : rk (commV (Subgroup.zpowers a)) = 2 := by
-    rw [rk, hc4, padicValNat.prime_pow]
+    rw [rk, hc4, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have ht : a ∈ TInv H := ⟨haH, ha1, ha2, hrk.le⟩
   have hact' : ∃ y ∈ P, a * y ≠ y * a := by
     by_contra hcon

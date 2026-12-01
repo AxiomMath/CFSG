@@ -65,7 +65,7 @@ theorem qtwoDNbr_coxRefl_dTau {Bs : Subgroup G} {A : Subgroup (MulAut ↥Bs)} {�
     intro w
     have hw : w ∈ Subgroup.closure (Set.range M.simple) := by
       rw [show Set.range M.simple = Set.range M.toCoxeterSystem.simple from rfl,
-        M.toCoxeterSystem.subgroup_closure_range_simple]
+        M.toCoxeterSystem.subgroupClosure_range_simple]
       trivial
     induction hw using Subgroup.closure_induction with
     | mem x hx =>

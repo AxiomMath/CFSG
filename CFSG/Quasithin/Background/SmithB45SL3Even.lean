@@ -86,15 +86,15 @@ theorem qOf_le_half_of_natural (hV : ∀ v : V, v ^ 2 = 1) (hLG : L ≤ G) {n : 
     have h1 := rk_add_rkIdx (fixV B₀)
     have hrkV : rk V = 3 * n := by
       unfold rk
-      rw [hVcard, hK, ← pow_mul, padicValNat.prime_pow]
+      rw [hVcard, hK, ← pow_mul, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
       ring
     have hrkF : rk ↥(fixV B₀) = 2 * n := by
       unfold rk
-      rw [hfixB₀, hK, ← pow_mul, padicValNat.prime_pow]
+      rw [hfixB₀, hK, ← pow_mul, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
       ring
     have hrkB : rk ↥B₀ = 2 * n := by
       unfold rk
-      rw [hcardB₀, hK, ← pow_mul, padicValNat.prime_pow]
+      rw [hcardB₀, hK, ← pow_mul, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
       ring
     unfold rAV
     rw [hrkB, show rkIdx (fixV B₀) = n by omega]
@@ -130,14 +130,14 @@ theorem rk_rkIdx_of_binary (θ : V ≃* Multiplicative W) (A : Subgroup (MulAut 
     rw [← B42SL3.card_fix_map θ A, card_fix_eq]
   have hV : Nat.card V = 2 ^ Module.finrank (ZMod 2) W := by
     rw [natCard_eq θ, CFSG.QuasithinUnique.Setup.X7.natCard_eq_two_pow_finrank]
-  refine ⟨by unfold rk; rw [hcardA, padicValNat.prime_pow], ?_⟩
+  refine ⟨by unfold rk; rw [hcardA, Nat.padicValNat_def, Nat.multiplicity_prime_pow], ?_⟩
   have h := rk_add_rkIdx (fixV A)
   have hrkF : rk ↥(fixV A) = Module.finrank (ZMod 2) (fixOf (A.map (binPsi θ).toMonoidHom)) := by
     unfold rk
-    rw [hfix, padicValNat.prime_pow]
+    rw [hfix, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hrkV : rk V = Module.finrank (ZMod 2) W := by
     unfold rk
-    rw [hV, padicValNat.prime_pow]
+    rw [hV, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   omega
 
 end Binary

@@ -119,7 +119,7 @@ theorem det_signMat (J : Finset (Fin n)) : (signMat K J).det = (-1) ^ J.card := 
 
 theorem signMat_eq (J : Finset (Fin n)) : signMat K J = (2 : K) • compInd K J - 1 := by
   ext i j
-  rw [signMat, compInd, Matrix.sub_apply, Matrix.smul_apply, one_apply, diagonal_apply,
+  rw [signMat, compInd, Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, diagonal_apply,
     diagonal_apply]
   by_cases hij : i = j
   · subst hij
@@ -270,7 +270,8 @@ theorem center_coordBlock_pair (hab : a ≠ b) :
       intro i j hij hi hj
       rw [mem_coordBlock_iff]
       intro k l hkl
-      rw [SpecialLinearGroup.transvection_coe, Matrix.add_apply, one_apply, single_apply]
+      rw [SpecialLinearGroup.transvection_coe, Matrix.add_apply, Matrix.one_apply,
+        single_apply]
       have : ¬ (i = k ∧ j = l) := by
         rintro ⟨rfl, rfl⟩
         tauto
@@ -370,7 +371,10 @@ theorem pairSlice_le_range :
 theorem pairSlice_le_centralizer (hab : a ≠ b) :
     pairSlice K a b ≤ centralizer ({pairInvolution K hab} : Set _) := by
   rintro _ ⟨g, hg, rfl⟩
-  rw [mem_centralizer_singleton_iff, pairInvolution, ← map_mul, ← map_mul]
+  rw [mem_centralizer_singleton_iff]
+  show (conjProj n K) g * (conjProj n K) (signSL K {a, b} (even_card_pair hab)) =
+    (conjProj n K) (signSL K {a, b} (even_card_pair hab)) * (conjProj n K) g
+  rw [← map_mul, ← map_mul]
   congr 1
   apply Subtype.ext
   change (g : Matrix (Fin n) (Fin n) K) * signMat K {a, b} = signMat K {a, b} * g
@@ -462,7 +466,8 @@ theorem pairBlock_of_commute {p : ℕ} [Fact p.Prime] [CharP K p]
     intro i j hij hi hj
     rw [mem_coordBlock_iff]
     intro k l hkl
-    rw [SpecialLinearGroup.transvection_coe, Matrix.add_apply, one_apply, single_apply]
+    rw [SpecialLinearGroup.transvection_coe, Matrix.add_apply, Matrix.one_apply,
+      single_apply]
     have : ¬ (i = k ∧ j = l) := by
       rintro ⟨rfl, rfl⟩
       tauto
@@ -544,6 +549,7 @@ theorem pairSlice_isPComponent [Finite K] (hK : ringChar K ≠ 2) (hn : 3 ≤ n)
   have hC₁C₂ : C₁ ≤ Inn ⊓ H := by
     rintro _ ⟨h, hh, rfl⟩
     refine ⟨⟨_, rfl⟩, hB ⟨_, rfl⟩, mem_centralizer_singleton_iff.2 ?_⟩
+    show (conjProj n K) h * u = u * (conjProj n K) h
     rw [hu, pairInvolution, ← map_mul, ← map_mul, ← hs₀, mem_centralizer_singleton_iff.1 hh]
   have hnC₁ : ∀ c ∈ Inn ⊓ H, ∀ x ∈ C₁, c * x * c⁻¹ ∈ C₁ := by
     rintro c ⟨⟨y, rfl⟩, -, hcu⟩ _ ⟨h, hh, rfl⟩

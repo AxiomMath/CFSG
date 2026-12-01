@@ -56,8 +56,8 @@ theorem exists_perfect_three_dvd_centralizer_PSL_two (hK : Nat.card K = 2) (hn :
   · rintro _ ⟨x, hx, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h1 := Subgroup.mem_centralizer_singleton_iff.1 (hPc hx)
-    have h2 : x * g = g * x := hψi (by simpa [ψ] using h1)
-    rw [← map_mul, ← map_mul, h2]
+    have h2 : x * g = g * x := hψi (by simpa only [ψ, map_mul] using h1.eq)
+    rw [commute_iff_eq, ← map_mul, ← map_mul, h2]
   · rw [← Subgroup.map_commutator, hcomm]
   · rw [Subgroup.card_map_of_injective hφi]
     rw [← hPr, Subgroup.card_map_of_injective hψi] at hP3

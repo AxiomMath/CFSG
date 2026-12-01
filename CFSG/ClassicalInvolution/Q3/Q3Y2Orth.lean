@@ -89,12 +89,12 @@ theorem twinStrong3_ord [Finite (spinGroup Q)] (c : SpinCtx3 Q 𝓕) {R₁ R₂ 
   obtain ⟨μ', hμ'⟩ := exists_smul_of_central c.hrange c.hZ hsqc
   have hμ'1 : μ' = 1 := by
     have h1 : μ' • v = v := by
-      rw [← hμ' v, map_mul, LinearEquiv.mul_apply, hgfix v hvperp, hgfix v hvperp]
+      rw [← hμ' v, map_mul, mul_apply_eq_comp, hgfix v hvperp, hgfix v hvperp]
     have h4 : (μ' - 1) • v = 0 := by rw [sub_smul, h1, one_smul, sub_self]
     exact sub_eq_zero.mp ((smul_eq_zero.mp h4).resolve_right hv0)
   have hg2 : ∀ x, spinAction Q (r₁ * r₂) (spinAction Q (r₁ * r₂) x) = x := fun x => by
     have h1 := hμ' x
-    rw [hμ'1, one_smul, map_mul, LinearEquiv.mul_apply] at h1
+    rw [hμ'1, one_smul, map_mul, mul_apply_eq_comp] at h1
     exact h1
   have hgE : spinAction Q (r₁ * r₂) ∈ elementaryGroup Q := by
     rw [← c.hrange]
@@ -105,10 +105,10 @@ theorem twinStrong3_ord [Finite (spinGroup Q)] (c : SpinCtx3 Q 𝓕) {R₁ R₂ 
   have hgO := elementaryGroup_le_orthogonalGroup Q hgE
   have hg'O := elementaryGroup_le_orthogonalGroup Q hg'E
   have hg'A : ∀ x ∈ fr₁.perp, spinAction Q (sl2Inv e₁ * (r₁ * r₂)) x = x := fun x hx => by
-    rw [map_mul, hθz₁, LinearEquiv.mul_apply, hgfix x hx, La_fix_perp fr₁ (-1) hx]
+    rw [map_mul, hθz₁, mul_apply_eq_comp, hgfix x hx, La_fix_perp fr₁ (-1) hx]
   have hg' : ∀ x ∈ fr₁.span, spinAction Q (r₁ * r₂) x = -x →
       spinAction Q (sl2Inv e₁ * (r₁ * r₂)) x = x := fun x hx hgx => by
-    rw [map_mul, hθz₁, LinearEquiv.mul_apply, hgx, map_neg, La_neg_one_of_mem_span fr₁ hx,
+    rw [map_mul, hθz₁, mul_apply_eq_comp, hgx, map_neg, La_neg_one_of_mem_span fr₁ hx,
       neg_neg]
   obtain ⟨S₂, S₁, hle, h₂, h₁⟩ := exists_subspaces_of_involution hodd c.hQ
     (ModelFacts.polarNondegOn_perp c.hQ fr₁) hperpdim fr₁.isCompl_span_perp
@@ -154,7 +154,7 @@ theorem twinStrong3_of_ctx [Finite (spinGroup Q)] (c : SpinCtx3 Q 𝓕)
   have hμ' : ∀ v, fr₁.La (-1) (fr₂.La (-1) v) = μ • v := by
     intro v
     have := hμ v
-    rw [map_mul, map_inv, hθz₁, hθz₂, inv_eq_of_mul_eq_one_right hι₂, LinearEquiv.mul_apply] at this
+    rw [map_mul, map_inv, hθz₁, hθz₂, inv_eq_of_mul_eq_one_right hι₂, mul_apply_eq_comp] at this
     exact this
   have e1 : ∀ v, fr₂.La (-1) v = μ • fr₁.La (-1) v := by
     intro v
@@ -185,7 +185,7 @@ theorem twinStrong3_of_ctx [Finite (spinGroup Q)] (c : SpinCtx3 Q 𝓕)
       rw [e1 x, hμ1, one_smul]
     · exfalso
       refine hproj fr₁ fr₂ (LinearEquiv.ext fun x => ?_)
-      rw [e1 x, hμ1, LinearEquiv.mul_apply, LinearEquiv.neg_apply, neg_smul, one_smul]
+      rw [e1 x, hμ1, mul_apply_eq_comp, LinearEquiv.neg_apply, neg_smul, one_smul]
   exact twinStrong3_ord c hR₁ hR₂ e₁ e₂ hne hcomm hcen (by rw [hθz₁, hθz₂, hι]) hr₁ hr₂ hr₁sq
     hr₂sq
 
@@ -235,8 +235,10 @@ theorem twinStrong3_of_ctx_aut [Finite (spinGroup Q)] (c : SpinCtx3 Q 𝓕)
       σ.symm.toMonoidHom ≤ Subgroup.centralizer ({y} : Set (spinGroup Q)) := by
     rintro y _ ⟨w, hw, rfl⟩
     refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-    have := congrArg σ.symm (Subgroup.mem_centralizer_singleton_iff.mp hw)
-    simpa using this
+    have h' := congrArg σ.symm (Subgroup.mem_centralizer_singleton_iff.mp hw)
+    have hcomm : σ.symm w * y = y * σ.symm w := by
+      simpa only [map_mul, MulEquiv.symm_apply_apply] using h'
+    exact hcomm
   have e2 : σ r₁ * σ r₂ = σ (r₁ * r₂) := (map_mul σ r₁ r₂).symm
   have e3 : σ (sl2Inv e₁) * σ (r₁ * r₂) = σ (sl2Inv e₁ * (r₁ * r₂)) := (map_mul σ _ _).symm
   rw [hs₁, e2, e3] at key

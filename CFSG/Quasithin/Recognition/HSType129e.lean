@@ -225,6 +225,7 @@ theorem cenQuot_s4_or_s5
       rw [hceq, map_mul, (hq1 ⟨x ^ k, hxkC⟩).mpr (Subgroup.zpow_mem_zpowers x k), one_mul]
     · rintro _ ⟨δ, hδ, rfl⟩
       refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
+      change q δ * q zc = q zc * q δ
       rw [← map_mul, ← map_mul]
       congr 1
       apply Subtype.ext

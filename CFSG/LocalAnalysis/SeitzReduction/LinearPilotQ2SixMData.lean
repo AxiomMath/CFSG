@@ -189,7 +189,7 @@ theorem seitzLeviBar_facts (hK : Nat.card K = 2) (hn : 4 ≤ n)
   obtain ⟨hq, hZ⟩ := open_isQuasisimple_and_center_of_isSimpleGroup hnB
   refine ⟨hsB, hq, hZ, ⟨ψ⟩, ?_⟩
   rintro _ ⟨l, hl, rfl⟩
-  rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
   congr 1
   apply Subtype.ext
   exact (mem_centralizer_iff.1 htC) l (modelToG_le e _ (mem_subgroupOf.1 hl))

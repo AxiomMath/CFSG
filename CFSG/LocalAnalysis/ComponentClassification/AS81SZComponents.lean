@@ -13,8 +13,8 @@ open CFSG.ComponentClassification.AS81.Qbar
 
 theorem exists_derivedSeries_le_ker_of_card_le_six {H ι : Type*} [Group H] [Finite ι]
     (hι : Nat.card ι ≤ 6)
-    (hperm : ∀ φ : H →* Equiv.Perm (Fin 6), ∃ n : ℕ, derivedSeries H n ≤ φ.ker)
-    (π : H →* Equiv.Perm ι) : ∃ n : ℕ, derivedSeries H n ≤ π.ker := by
+    (hperm : ∀ φ : H →* Equiv.Perm (Fin 6), ∃ n : ℕ, Subgroup.derivedSeries H n ≤ φ.ker)
+    (π : H →* Equiv.Perm ι) : ∃ n : ℕ, Subgroup.derivedSeries H n ≤ π.ker := by
   classical
   have : Fintype ι := Fintype.ofFinite ι
   obtain ⟨e⟩ : Nonempty (ι ↪ Fin 6) := Function.Embedding.nonempty_of_card_le (by
@@ -32,8 +32,8 @@ theorem exists_derivedSeries_sameOn_components_of_perm {Y : Type} [Group Y] [Fin
     (htype : ∀ K : ComponentIndex Y, goldschmidtSimpleType (K.1 ⧸ center K.1))
     (hind : ∀ K : ComponentIndex Y, InducesOmega1 A K.1 S) {H : Type*} [Group H]
     (σ : H →* MulAut Y) (hσA : ∀ h, ∀ a ∈ A, σ h a ∈ A)
-    (hperm : ∃ m₀ : ℕ, derivedSeries H m₀ ≤ (compPermHom.comp σ).ker) :
-    ∃ m : ℕ, ∀ h ∈ derivedSeries H m, ∀ a ∈ A, ∀ K : ComponentIndex Y, ∀ x ∈ K.1,
+    (hperm : ∃ m₀ : ℕ, Subgroup.derivedSeries H m₀ ≤ (compPermHom.comp σ).ker) :
+    ∃ m : ℕ, ∀ h ∈ Subgroup.derivedSeries H m, ∀ a ∈ A, ∀ K : ComponentIndex Y, ∀ x ∈ K.1,
       (σ h a)⁻¹ * x * σ h a = a⁻¹ * x * a := by
   obtain ⟨m₀, h0⟩ := hperm
   set π : H →* Equiv.Perm (ComponentIndex Y) := compPermHom.comp σ with hπ
@@ -42,15 +42,15 @@ theorem exists_derivedSeries_sameOn_components_of_perm {Y : Type} [Group Y] [Fin
     rw [MonoidHom.mem_ker] at hh
     have hK : compPerm (σ h) K = K := congrArg (fun e : Equiv.Perm (ComponentIndex Y) => e K) hh
     exact apply_mem_of_compPerm hK hx
-  have hK : ∀ K : ComponentIndex Y, ∃ m : ℕ, ∀ h ∈ derivedSeries π.ker m, ∀ a ∈ A, ∀ x ∈ K.1,
+  have hK : ∀ K : ComponentIndex Y, ∃ m : ℕ, ∀ h ∈ Subgroup.derivedSeries π.ker m, ∀ a ∈ A, ∀ x ∈ K.1,
       (σ h a)⁻¹ * x * σ h a = a⁻¹ * x * a := fun K =>
     exists_derivedSeries_sameOn S K.2 (htype K) (hind K) (σ.comp π.ker.subtype)
       (fun h a ha => hσA h a ha) (fun h x hx => hfix h h.2 K x hx)
   choose mK hmK using hK
   refine ⟨m₀ + Finset.univ.sup mK, fun h hh a ha K x hx => ?_⟩
   obtain ⟨h', hh', rfl⟩ := derivedSeries_add_le h0 (Finset.univ.sup mK) hh
-  have hle : derivedSeries π.ker (Finset.univ.sup mK) ≤ derivedSeries π.ker (mK K) :=
-    derivedSeries_antitone π.ker (Finset.le_sup (f := mK) (Finset.mem_univ K))
+  have hle : Subgroup.derivedSeries π.ker (Finset.univ.sup mK) ≤ Subgroup.derivedSeries π.ker (mK K) :=
+    Subgroup.derivedSeries_antitone π.ker (Finset.le_sup (f := mK) (Finset.mem_univ K))
   exact hmK K h' (hle hh') a ha x hx
 
 section Central
@@ -93,8 +93,8 @@ theorem noComponentMod_of_action
     (hcl : ∀ x ∈ S, ∀ h ∈ centralizer (Z : Set G), h⁻¹ * x * h ∈ T → h⁻¹ * x * h ∈ S)
     (hNC : N ≤ centralizer (Z : Set G)) (hNS : N ≤ normalizer (S : Set G))
     (hN : ∀ B : Subgroup G, Z ≤ B → B < S → N ≤ normalizer (B : Set G) → ∀ n : ℕ,
-      ∃ k ∈ (derivedSeries N n).map N.subtype, ∃ x ∈ S, k⁻¹ * x * k * x⁻¹ ∉ B)
-    (hperm : ∀ φ : ↥N →* Equiv.Perm (Fin 6), ∃ n : ℕ, derivedSeries ↥N n ≤ φ.ker) :
+      ∃ k ∈ (Subgroup.derivedSeries N n).map N.subtype, ∃ x ∈ S, k⁻¹ * x * k * x⁻¹ ∉ B)
+    (hperm : ∀ φ : ↥N →* Equiv.Perm (Fin 6), ∃ n : ℕ, Subgroup.derivedSeries ↥N n ≤ φ.ker) :
     NoComponentMod (Z.subgroupOf (centralizer (Z : Set G)))
       (S.subgroupOf (centralizer (Z : Set G))) := by
   have hZC := le_centralizer_of_elemAbelian hZ

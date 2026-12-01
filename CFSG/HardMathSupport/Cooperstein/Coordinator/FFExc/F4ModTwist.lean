@@ -305,14 +305,14 @@ theorem chi_mul_of_scalar {V : Type} [AddCommGroup V] [Module K V]
     {a b : adjointGroup Tag.F4 K} (ha : a ∈ (DF4 K).H) (hb : b ∈ (DF4 K).H) :
     χ (a * b) = χ a * χ b := by
   have h1 := hH (a * b) (mul_mem ha hb)
-  rw [map_mul, Module.End.mul_apply, hH b hb, map_smul, hH a ha, smul_smul] at h1
+  rw [map_mul, mul_apply_eq_comp, hH b hb, map_smul, hH a ha, smul_smul] at h1
   exact (smul_left_injective K hy h1.symm).trans (mul_comm _ _)
 
 theorem chi_one_of_scalar {V : Type} [AddCommGroup V] [Module K V]
     (ρ : Representation K (adjointGroup Tag.F4 K) V) {y : V} (hy : y ≠ 0)
     {χ : adjointGroup Tag.F4 K → K} (hH : ∀ h ∈ (DF4 K).H, ρ h y = χ h • y) : χ 1 = 1 := by
   have h1 := hH 1 (one_mem _)
-  rw [map_one, Module.End.one_apply] at h1
+  rw [map_one, one_apply_eq_self] at h1
   exact (smul_left_injective K hy (h1.symm.trans (one_smul K y).symm))
 
 theorem chi_eq_on_H (ρ₁ : Representation K (adjointGroup Tag.F4 K) V₁) {y₁ : V₁} (hy₁ : y₁ ≠ 0)

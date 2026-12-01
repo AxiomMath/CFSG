@@ -381,8 +381,8 @@ theorem complex_irreducible_and_self_duality_realize_over_number_field {χ : G �
       have hint : ψ (ρ g v) = ρ.dual g (ψ v) :=
         Representation.IntertwiningMap.isIntertwining ρ ρ.dual ψ.toIntertwiningMap g v
       rw [hint, Representation.dual_apply,
-        Module.Dual.transpose_apply, LinearMap.comp_apply, ← Module.End.mul_apply, ← map_mul,
-        inv_mul_cancel, map_one, Module.End.one_apply]
+        Module.Dual.transpose_apply, LinearMap.comp_apply, ← mul_apply_eq_comp, ← map_mul,
+        inv_mul_cancel, map_one, one_apply_eq_self]
     have hBnd : B.Nondegenerate := by
       refine LinearMap.BilinForm.Nondegenerate.ofSeparatingLeft fun m hm => ?_
       have h0 : ψ m = 0 := LinearMap.ext fun n => hm n

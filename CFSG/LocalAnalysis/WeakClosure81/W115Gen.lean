@@ -30,7 +30,7 @@ private theorem w115_rkIdx_finset_inf_le {ι : Type*} {W : Type*} [CommGroup W] 
     rkIdx (s.inf A) ≤ ∑ i ∈ s, rkIdx (A i) := by
   classical
   induction s using Finset.induction with
-  | empty => simp [rkIdx]
+  | empty => simp [rkIdx, Nat.padicValNat_def]
   | insert a s ha ih =>
       rw [Finset.inf_insert, Finset.sum_insert ha]
       exact le_trans (rkIdx_inf_le hW (A a) (s.inf A)) (add_le_add le_rfl ih)

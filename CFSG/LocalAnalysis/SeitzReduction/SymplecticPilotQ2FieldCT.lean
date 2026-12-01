@@ -47,9 +47,10 @@ theorem map_spBlock_compl_le_centralizerPerfectCore [Finite F] (hF : 4 ≤ Nat.c
     (by rw [← map_commutator, commutator_spBlock_eq hF])
   rw [nsTorusSp, centralizer_modelToG_zpowers]
   rintro _ ⟨y, hy, rfl⟩
-  rw [mem_centralizer_singleton_iff, ← hψ, spFieldMap_nsElt, ← map_mul, ← map_mul]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hψ, spFieldMap_nsElt, ← map_mul, ← map_mul]
   rw [SetLike.mem_coe, spBlock_compl_singleton] at hy
-  exact congrArg ψ (mem_centralizer_singleton_iff.1 (mem_centralizer_nsElt_of_mem_complSp hy))
+  exact congrArg ψ (Commute.eq (mem_centralizer_singleton_iff.1
+    (mem_centralizer_nsElt_of_mem_complSp hy)))
 
 theorem range_le_nsGlobal_of_comp_spFieldMap [Finite F] (hF : 4 ≤ Nat.card F) (hn : 3 ≤ n)
     (e : L ≃* StatedSp n K) (ι : K →+* F) {ψ : StatedSp n F →* G}

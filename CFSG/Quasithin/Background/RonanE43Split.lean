@@ -66,7 +66,8 @@ theorem exists_retraction_of_central_three {K Zc : Type*} [Group K] [Finite K] [
   have hx1 : x ≠ 1 := fun h => hxZ (h ▸ Zr.one_mem)
   have hxord : orderOf x = 3 := orderOf_eq_prime hx3 hx1
   have hPcomm : ∀ a b : ↥(P : Subgroup K), a * b = b * a :=
-    (IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3) (by rw [hPcard]; norm_num)).is_comm.comm
+    (IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3)
+      (by rw [hPcard]; norm_num)).is_comm.comm
   let xP : ↥(P : Subgroup K) := ⟨x, hxP⟩
   let Xs : Subgroup ↥(P : Subgroup K) := Subgroup.zpowers xP
   have hXsn : Xs.Normal := ⟨fun n _ g => by
@@ -191,7 +192,7 @@ theorem exists_equivariant_retraction {K Zc : Type*} [Group K] [Finite K] [CommG
   have hΘι : ∀ z, Θ (ι z) = z ^ Nat.card Q := by
     intro z
     show (∏ α : Q, tw α θ₀) (ι z) = _
-    rw [finsetProd_apply]
+    rw [MonoidHom.finsetProd_apply]
     simp only [tw_ret _ θ₀ hθ₀ z]
     rw [Finset.prod_const, Finset.card_univ, Nat.card_eq_fintype_card]
   have hΘinv : ∀ β : Q, tw β Θ = Θ := by

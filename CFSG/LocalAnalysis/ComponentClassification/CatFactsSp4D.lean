@@ -171,7 +171,7 @@ theorem proj_diagSL_commute_iff {k k' : Matrix.SpecialLinearGroup (Fin 2) K} :
 theorem mem_G1_iff {k : Matrix.SpecialLinearGroup (Fin 2) K} :
     k ∈ G1 K ↔ (k : Matrix (Fin 2) (Fin 2) K) * J₁ = J₁ * (k : Matrix (Fin 2) (Fin 2) K) ∨
       (k : Matrix (Fin 2) (Fin 2) K) * J₁ = -(J₁ * (k : Matrix (Fin 2) (Fin 2) K)) := by
-  rw [G1, mem_comap, MonoidHom.comp_apply, mem_centralizer_singleton_iff, w0,
+  rw [G1, mem_comap, MonoidHom.comp_apply, mem_centralizer_singleton_iff, commute_iff_eq, w0,
     proj_diagSL_commute_iff, coe_J₁SL]
 
 theorem det_ne_zero_of_SL (k : Matrix.SpecialLinearGroup (Fin 2) K) :
@@ -319,7 +319,7 @@ theorem fD_mem (h2 : (2 : K) ≠ 0) {z : Gauss K} (hz : QuadraticAlgebra.norm z 
     fD h2 hz k ∈ centralizer {u2 K} ⊓ centralizer (Lsub K : Set (StatedProj (StatedSp 2 K))) := by
   rw [fD_apply, mem_inf]
   constructor
-  · rw [mem_centralizer_singleton_iff, u2, ← map_mul, ← map_mul]
+  · rw [mem_centralizer_singleton_iff, commute_iff_eq, u2, ← map_mul, ← map_mul]
     apply proj_eq_of_eq_or_neg
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Units.val_mul, Units.val_mul, coe_toSp, coe_T2,
       kron_mul, kron_mul, Matrix.one_mul]
@@ -448,7 +448,7 @@ theorem mem_normalizer_of_model {Y : Type} [Group Y] [Finite K] (hodd : Odd (Nat
   apply mem_normalizer_Lsub hodd h5
   rw [← h, mem_centralizer_singleton_iff]
   rw [mem_centralizer_singleton_iff] at hx
-  rw [← map_mul, ← map_mul, hx]
+  exact hx.map ψ.toMonoidHom
 
 theorem cfSp4D : GSThmB.CFSp4D := by
   intro Y _ _ p f hp hp2 hf hY t ht M hMt hM hZ R hR

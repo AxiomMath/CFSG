@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Steinberg.Bruhat
 public import CFSG.GroupTheory.TitsSystem.Parabolic
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+import TauCeti.GroupTheory.Coxeter.Length
 
 public section
 

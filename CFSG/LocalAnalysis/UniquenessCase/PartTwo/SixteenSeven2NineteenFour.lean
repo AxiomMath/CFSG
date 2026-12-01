@@ -83,8 +83,8 @@ theorem s16c167_four_mQuot_sup_zpowers {E H : Subgroup (MulAut W)}
     exact Nat.mul_right_cancel Nat.card_pos h
   have hm : E3.mQuot (H ⊔ Subgroup.zpowers e) H = 1 := by
     show padicValNat 2 (H.relIndex (H ⊔ Subgroup.zpowers e)) = 1
-    rw [hrel]
-    exact padicValNat.self (by norm_num)
+    rw [hrel, Nat.padicValNat_def]
+    exact Nat.multiplicity_self (by norm_num)
   have hKle : H ⊔ Subgroup.zpowers e ≤ E := sup_le hHE (Subgroup.zpowers_le.mpr heE)
   have hadd := E3.mQuot_add (V := E) (U := H) (U' := H ⊔ Subgroup.zpowers e) le_sup_left hKle
   rw [hm] at hadd

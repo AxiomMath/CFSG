@@ -100,7 +100,7 @@ theorem ggWeylNoEichlerRho_A {n : ℕ} (hn : 5 ≤ n) :
     exact sub_eq_zero.mp (ggAE_sep bU (by omega) _ (fun j => hw j.castSucc))
   have hg3 : g ^ 3 = 1 := by
     ext u
-    rw [pow_three, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [pow_three, mul_apply_eq_comp, mul_apply_eq_comp]
     have h1 := hfixN u
     simp only [map_add] at h1
     exact add_right_cancel (by

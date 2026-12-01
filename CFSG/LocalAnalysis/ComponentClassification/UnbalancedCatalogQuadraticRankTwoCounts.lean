@@ -357,7 +357,7 @@ theorem even_split_eight_rank_two_elementary_fixed_counts {K : Type*} [Field K] 
       rw [← hspan] at hgx
       obtain ⟨c, hc⟩ := mem_span_singleton.1 hgx
       have hc1 : c = 1 := by
-        have h1 : g (g x) = x := by rw [← LinearEquiv.mul_apply, hgg]; rfl
+        have h1 : g (g x) = x := by rw [← mul_apply_eq_comp, hgg]; rfl
         rw [← hc, map_smul, ← hc, smul_smul] at h1
         have h2 : (c * c - 1) • x = 0 := by rw [sub_smul, h1, one_smul, sub_self]
         have h3 : c * c = 1 := sub_eq_zero.1 ((smul_eq_zero.1 h2).resolve_right hx0)

@@ -60,7 +60,7 @@ theorem mulVec_sub_mem_of_perfect {F : Type} [Field F] (W : Submodule F (Fin 3 �
   have htop : commutator ↥Y = ⊤ := Group.isPerfect_def.1 (Subgroup.isPerfect_iff.2 hY)
   have hker : χ' ⟨y, hy⟩ = 1 := by
     have h1 : (⟨y, hy⟩ : ↥Y) ∈ commutator ↥Y := htop ▸ Subgroup.mem_top _
-    exact Abelianization.commutator_subset_ker χ' h1
+    exact Group.Abelianization.commutator_le_ker χ' h1
   have hc1 : c ⟨y, hy⟩ = 1 := by
     have := congrArg Units.val hker
     simpa [χ', χ] using this

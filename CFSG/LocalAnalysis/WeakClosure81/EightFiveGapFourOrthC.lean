@@ -193,7 +193,7 @@ theorem w85g_even_card_map_eq_one {Q : QuadraticForm K V} (hQ : Q.polarBilin.Non
     funext x
     apply Subtype.ext
     show r (r x.1) = x.1
-    rw [← LinearEquiv.mul_apply, hrr, LinearEquiv.coe_one, id]
+    rw [← mul_apply_eq_comp, hrr, FunLike.coe_one_eq_id, id]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fintype S := Fintype.ofFinite S
   have hmod := Equiv.Perm.card_fixedPoints_modEq (α := S) (f := f) (p := 2) (n := 1) hf2

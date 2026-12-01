@@ -77,9 +77,9 @@ private def levi : fixW K →* SL(2, K) where
   map_mul' g h := by
     obtain ⟨-, g1, g2⟩ := fixW_entries g.2
     ext i j
-    rw [Matrix.SpecialLinearGroup.coe_mul, mul_apply, Fin.sum_univ_two, leviFun_apply,
+    rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two, leviFun_apply,
       leviFun_apply, leviFun_apply, leviFun_apply, leviFun_apply, Subgroup.coe_mul,
-      Matrix.SpecialLinearGroup.coe_mul, mul_apply, Fin.sum_univ_three]
+      Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_three]
     fin_cases i <;> simp [g1, g2]
 
 private theorem levi_apply (g : fixW K) (i j : Fin 2) :
@@ -140,7 +140,7 @@ private theorem unip_mul_self (a b : K) : unip a b * unip a b = 1 := by
   refine Subtype.ext ?_
   rw [Matrix.SpecialLinearGroup.coe_mul, coe_unip, Matrix.SpecialLinearGroup.coe_one]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, CharTwo.add_self_eq_zero]
+  fin_cases i <;> fin_cases j <;> simp [CharTwo.add_self_eq_zero]
 
 private theorem unip_inv (a b : K) : (unip a b)⁻¹ = unip a b :=
   inv_eq_of_mul_eq_one_right (unip_mul_self a b)
@@ -155,7 +155,7 @@ private theorem unip_conj {y : SL(3, K)} {a b d : K} (hd0 : d ≠ 0) (hd1 : d �
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
     Matrix.SpecialLinearGroup.coe_mul, hy, coe_unip, coe_unip]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three] <;> field_simp <;> ring
+  fin_cases i <;> fin_cases j <;> simp <;> field_simp <;> ring
 
 end
 

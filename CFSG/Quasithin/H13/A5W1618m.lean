@@ -13,7 +13,7 @@ local notation "StSL" => Assembly.LowTwoRank.StatedSL
 theorem not_isPerfect_perm_five : ¬ Group.IsPerfect (Equiv.Perm (Fin 5)) := by
   intro h
   have hle : commutator (Equiv.Perm (Fin 5)) ≤ (Equiv.Perm.sign).ker :=
-    Abelianization.commutator_subset_ker _
+    Group.Abelianization.commutator_le_ker _
   have hs : Equiv.swap (0 : Fin 5) 1 ∈ (Equiv.Perm.sign).ker := by
     apply hle
     rw [Group.isPerfect_def.mp h]

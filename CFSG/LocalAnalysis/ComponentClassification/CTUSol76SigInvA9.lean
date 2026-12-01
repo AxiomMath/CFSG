@@ -495,7 +495,7 @@ theorem rigidAt_A9 (x : alternatingGroup (Fin 9)) (hx2 : x * x = 1) :
   by_cases hx1 : x = 1
   · subst hx1
     refine ⟨involutionOddCore_one_eq_bot_of_simple ?_, fun β _ hβ => MulEquiv.ext fun g =>
-      hβ g (mem_centralizer_singleton_iff.mpr (by rw [one_mul, mul_one]))⟩
+      hβ g (mem_centralizer_singleton_iff.mpr (Commute.one_right g))⟩
     have h2 : orderOf aNineInvTwo ∣ Nat.card (alternatingGroup (Fin 9)) := orderOf_dvd_natCard _
     have ho : orderOf aNineInvTwo = 2 := by
       refine orderOf_eq_prime (Subtype.ext (by decide +kernel)) fun h =>

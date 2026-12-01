@@ -29,7 +29,7 @@ theorem card_centralizer_mulEquiv {K' : Type*} [Group K'] (e : K ≃* K') (y : K
       rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
       exact hg
     · rintro ⟨c, hc, rfl⟩
-      rw [← map_mul, ← map_mul, hc]
+      exact hc.map e
   rw [h, Subgroup.card_map_of_injective e.injective]
 
 theorem exists_commutator_eq_of_commutator_eq_zpowers {R : Subgroup K} {x : K}

@@ -28,44 +28,44 @@ open Matrix
 section HS
 
 theorem hs_V1 :
-    IsZ4StarExtra2 ↥(Subgroup.closure {x | x ∈ hsZ4Elt :: hsEElts}) ∧
-      Nat.card (Subgroup.closure {x | x ∈ hsZ4Elt :: hsEElts}) = 64 :=
+    IsZ4StarExtra2 ↥(Subgroup.closure {x | x ∈ hsZ4Elt hsLat_of_cert :: hsEElts hsLat_of_cert}) ∧
+      Nat.card (Subgroup.closure {x | x ∈ hsZ4Elt hsLat_of_cert :: hsEElts hsLat_of_cert}) = 64 :=
   ⟨(Certificates.certificate4102.2.2.2.2.1).1,
     (Certificates.certificate4102.2.2.2.2.1).2.1⟩
 
 theorem hs_O2Y1 :
-    CFSG.Open.pCoreOf 2 (hsCtx.Y 1) = Subgroup.closure {x | x ∈ hsZ4Elt :: hsEElts} :=
+    CFSG.Open.pCoreOf 2 ((hsCtx hsLat_of_cert).Y 1) = Subgroup.closure {x | x ∈ hsZ4Elt hsLat_of_cert :: hsEElts hsLat_of_cert} :=
   (Certificates.certificate4102.2.2.2.2.1).2.2
 
 theorem hsE2_size :
-    hsE2.toArray.size = 4 := by
+    (hsE2 hsLat_of_cert).toArray.size = 4 := by
   rw [List.size_toArray]
   exact (Certificates.certificate4102.2.2.2.2.2).1
 
 theorem hs_e8 :
-    E8Basis hsV ∧ ∀ l < 4, ∀ i : Fin 3,
-      hsLetter l * hsV i * (hsLetter l)⁻¹ = e8Elt hsV fun r => hsMat l r i :=
+    E8Basis (hsV hsLat_of_cert) ∧ ∀ l < 4, ∀ i : Fin 3,
+      hsLetter hsLat_of_cert l * hsV hsLat_of_cert i * (hsLetter hsLat_of_cert l)⁻¹ = e8Elt (hsV hsLat_of_cert) fun r => hsMat l r i :=
   ⟨(Certificates.certificate4102.2.2.2.2.2).2.1,
     (Certificates.certificate4102.2.2.2.2.2).2.2.1⟩
 
 theorem hsLetter_mem
     {l : ℕ} (hl : l < 4) :
-    hsLetter l ∈ hsCtx.Y 2 := by
-  have h1 := evalElt_getD_mem_closure hsE2.toArray (l := l) (by rw [hsE2_size]; exact hl)
+    hsLetter hsLat_of_cert l ∈ (hsCtx hsLat_of_cert).Y 2 := by
+  have h1 := evalElt_getD_mem_closure (hsE2 hsLat_of_cert).toArray (l := l) (by rw [hsE2_size]; exact hl)
   rw [LatCtx.toList_toArray_set] at h1
   exact h1
 
 theorem hs_Y2_le_norm :
-    hsCtx.Y 2 ≤ e8Norm hs_e8.1 := by
+    (hsCtx hsLat_of_cert).Y 2 ≤ e8Norm hs_e8.1 := by
   rw [LatCtx.Y, Subgroup.closure_le]
   intro x hx
-  have hx' : x ∈ hsE2 := hx
+  have hx' : x ∈ hsE2 hsLat_of_cert := hx
   obtain ⟨l, hl, rfl⟩ := List.getElem_of_mem hx'
   have hl4 : l < 4 := by
     have := hsE2_size
     rw [List.size_toArray] at this
     omega
-  have hlet : hsE2[l] = hsLetter l := by
+  have hlet : (hsE2 hsLat_of_cert)[l] = hsLetter hsLat_of_cert l := by
     rw [hsLetter, Array.getD_eq_getD_getElem?, List.getElem?_toArray, List.getElem?_eq_getElem hl]
     rfl
   have hm := mem_e8Norm hs_e8.1 (hsMat l) (hs_e8.2 l hl4)
@@ -73,23 +73,23 @@ theorem hs_Y2_le_norm :
   exact hm
 
 noncomputable def hsPsi :
-    ↥(hsCtx.Y 2) →* SpecialLinearGroup (Fin 3) (ZMod 2) :=
+    ↥((hsCtx hsLat_of_cert).Y 2) →* SpecialLinearGroup (Fin 3) (ZMod 2) :=
   (e8SL hs_e8.1).comp (Subgroup.inclusion hs_Y2_le_norm)
 
 theorem hsPsi_letter
     {l : ℕ} (hl : l < 4) :
-    hsPsi ⟨hsLetter l, hsLetter_mem hl⟩ = hsSL l :=
+    hsPsi ⟨hsLetter hsLat_of_cert l, hsLetter_mem hl⟩ = hsSL l :=
   e8SL_eq hs_e8.1 _ (hsSL l) (hs_e8.2 l hl)
 
 theorem hsPsi_surjective :
     Function.Surjective hsPsi := by
   have h3 : hsSL 0 * hsSL 2 * hsSL 3 ∈ hsPsi.range :=
-    ⟨⟨hsLetter 0, hsLetter_mem (by norm_num)⟩ * ⟨hsLetter 2, hsLetter_mem (by norm_num)⟩ *
-      ⟨hsLetter 3, hsLetter_mem (by norm_num)⟩, by
+    ⟨⟨hsLetter hsLat_of_cert 0, hsLetter_mem (by norm_num)⟩ * ⟨hsLetter hsLat_of_cert 2, hsLetter_mem (by norm_num)⟩ *
+      ⟨hsLetter hsLat_of_cert 3, hsLetter_mem (by norm_num)⟩, by
       rw [map_mul, map_mul, hsPsi_letter (l := 0) (by norm_num),
         hsPsi_letter (l := 2) (by norm_num), hsPsi_letter (l := 3) (by norm_num)]⟩
   have h4 : hsSL 0 * hsSL 1 ∈ hsPsi.range :=
-    ⟨⟨hsLetter 0, hsLetter_mem (by norm_num)⟩ * ⟨hsLetter 1, hsLetter_mem (by norm_num)⟩, by
+    ⟨⟨hsLetter hsLat_of_cert 0, hsLetter_mem (by norm_num)⟩ * ⟨hsLetter hsLat_of_cert 1, hsLetter_mem (by norm_num)⟩, by
       rw [map_mul, hsPsi_letter (l := 0) (by norm_num), hsPsi_letter (l := 1) (by norm_num)]⟩
   have h7 : hsSL 3 ∈ hsPsi.range := ⟨_, hsPsi_letter (l := 3) (by norm_num)⟩
   have o3 : orderOf (hsSL 0 * hsSL 2 * hsSL 3) = 3 := by
@@ -122,7 +122,7 @@ theorem hsPsi_ker_card :
     Nat.card hsPsi.ker = 64 := by
   have h1 := card_eq_card_ker_mul_card_range hsPsi
   rw [MonoidHom.range_eq_top.mpr hsPsi_surjective, Subgroup.card_top,
-    CFSG.QuasithinUnique.Vol2Native.A312L.Seven.card_slThree, hs_member_card 2 (by norm_num)] at h1
+    CFSG.QuasithinUnique.Vol2Native.A312L.Seven.card_slThree, hs_member_card hsLat_of_cert 2 (by norm_num)] at h1
   have h2 : (#[1, 15, 21, 3, 3] : Array ℕ)[2]! * 512 = 64 * 168 := rfl
   rw [h2] at h1
   exact (Nat.eq_of_mul_eq_mul_right (by norm_num) h1).symm

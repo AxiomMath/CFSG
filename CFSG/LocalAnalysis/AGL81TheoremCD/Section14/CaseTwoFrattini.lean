@@ -181,7 +181,7 @@ private theorem exists_generators_of_cyclic_four {V : Type*} [Group V]
     (htop : K 0 ⊔ K 1 ⊔ K 2 ⊔ K 3 = ⊤) :
     ∃ g : Fin 4 → V, Subgroup.closure (Set.range g) = ⊤ := by
   choose g hg using fun i =>
-    (Subgroup.isCyclic_iff_exists_zpowers_eq_top (K i)).mp (hK i)
+    (Subgroup.isCyclic_iff_exists_zpowers_eq (K i)).mp (hK i)
   refine ⟨g, ?_⟩
   have hKi : ∀ i, K i = Subgroup.zpowers (g i) := fun i => (hg i).symm
   rw [← htop]

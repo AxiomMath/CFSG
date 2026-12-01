@@ -45,7 +45,7 @@ variable {E : Type*} [AddCommGroup E] [Module (ZMod 2) E]
     obtain ⟨t₂, ht₂, ht₂x⟩ := hv (f ∘ₗ (t₁ : E →ₗ[ZMod 2] E))
       (by rw [LinearMap.comp_apply, LinearEquiv.coe_coe, ht₁v, hf])
     refine ⟨t₁ * t₂ * t₁⁻¹, T.mul_mem (T.mul_mem ht₁ ht₂) (T.inv_mem ht₁), fun x => ?_⟩
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ht₁inv, ht₂x, map_add, map_smul, ht₁t₁,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, ht₁inv, ht₂x, map_add, map_smul, ht₁t₁,
       ht₁v, LinearMap.comp_apply, LinearEquiv.coe_coe, ht₁t₁]
   smul_mem' c v hv f hf := by
     rcases zmod_two_eq_zero_or_one c with rfl | rfl

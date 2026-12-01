@@ -28,7 +28,7 @@ theorem eq_zero_of_sum_pow_apply (hirr : Irreducible (cyclotomic 7 K)) {c : Modu
   set P : K[X] := ∑ i : Fin 6, C (r i) * X ^ (i : ℕ) with hP
   have hPv : (aeval c P) v = 0 := by
     rw [hP, map_sum, LinearMap.sum_apply]
-    simpa [Module.End.mul_apply, Module.algebraMap_end_apply] using h
+    simpa [mul_apply_eq_comp, Module.algebraMap_end_apply] using h
   by_contra hr
   have hP0 : P ≠ 0 := by
     intro hP0
@@ -48,8 +48,8 @@ theorem eq_zero_of_sum_pow_apply (hirr : Irreducible (cyclotomic 7 K)) {c : Modu
   obtain ⟨a, b, hab⟩ := hirr.coprime_iff_not_dvd.mpr hnd
   apply hv0
   have h1 := congrArg (fun p : K[X] => (aeval c p) v) hab
-  simp only [map_add, map_mul, map_one, LinearMap.add_apply, Module.End.mul_apply,
-    Module.End.one_apply] at h1
+  simp only [map_add, map_mul, map_one, LinearMap.add_apply, mul_apply_eq_comp,
+    one_apply_eq_self] at h1
   rw [aeval_cyclotomic_seven, hv, hPv, map_zero, map_zero, add_zero] at h1
   exact h1.symm
 
@@ -62,15 +62,15 @@ theorem apply_eq_zero_of_cyc7_seven (hV : Module.finrank K V ≤ 11)
   have hcomm : Commute N (cyc7 c) := commute_cyc7 hNc
   obtain ⟨y', hy', hz, hNz⟩ := exists_last_ne_zero hN3 hNy
   have hNcv : ∀ (k : ℕ) (w : V), N ((c ^ k) w) = (c ^ k) (N w) := fun k w => by
-    rw [← Module.End.mul_apply, (Commute.pow_right (hNc : Commute N c) k).eq,
-      Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, (Commute.pow_right (hNc : Commute N c) k).eq,
+      mul_apply_eq_comp]
   have hy'0 : (cyc7 c) y' = 0 := by
     rcases hy' with rfl | rfl
     · exact hy
-    · rw [← Module.End.mul_apply, ← hcomm.eq, Module.End.mul_apply, hy, map_zero]
+    · rw [← mul_apply_eq_comp, ← hcomm.eq, mul_apply_eq_comp, hy, map_zero]
   set z := N y'
   have hz0 : (cyc7 c) z = 0 := by
-    rw [← Module.End.mul_apply, ← hcomm.eq, Module.End.mul_apply, hy'0, map_zero]
+    rw [← mul_apply_eq_comp, ← hcomm.eq, mul_apply_eq_comp, hy'0, map_zero]
   have hli : LinearIndependent K (Sum.elim (fun i : Fin 6 => (c ^ (i : ℕ)) y')
       (fun i : Fin 6 => (c ^ (i : ℕ)) z)) := by
     rw [Fintype.linearIndependent_iff]
@@ -98,7 +98,7 @@ theorem apply_eq_zero_of_fixed_seven (hV : Module.finrank K V ≤ 7) (h7 : (7 : 
   by_contra hNy
   obtain ⟨y', hy', hz, hNz⟩ := exists_last_ne_zero hN3 hNy
   have hNcv : ∀ w, N (c w) = c (N w) := fun w => by
-    rw [← Module.End.mul_apply, hNc, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, hNc, mul_apply_eq_comp]
   have hcy' : c y' = y' := by
     rcases hy' with rfl | rfl
     · exact hy
@@ -106,8 +106,8 @@ theorem apply_eq_zero_of_fixed_seven (hV : Module.finrank K V ≤ 7) (h7 : (7 : 
   set z := N y'
   have hcz : c z = z := by rw [← hNcv, hcy']
   have hΦc : ∀ (k : ℕ) (w : V), (cyc7 c) ((c ^ k) w) = (c ^ k) ((cyc7 c) w) := fun k w => by
-    rw [← Module.End.mul_apply, ← (commute_cyc7 ((Commute.refl c).pow_left k)).eq,
-      Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, ← (commute_cyc7 ((Commute.refl c).pow_left k)).eq,
+      mul_apply_eq_comp]
   have hli : LinearIndependent K (Sum.elim ![y', z] (fun i : Fin 6 => (c ^ (i : ℕ)) v₀)) := by
     rw [Fintype.linearIndependent_iff]
     intro g hg
@@ -143,18 +143,18 @@ theorem eq_zero_of_commute_cyc7_seven (hV : Module.finrank K V ≤ 7) (h7 : (7 :
   obtain ⟨x₀, hx₀⟩ : ∃ x₀, c x₀ ≠ x₀ := by
     by_contra h
     push Not at h
-    exact hc1 (LinearMap.ext fun x => by rw [h x, Module.End.one_apply])
+    exact hc1 (LinearMap.ext fun x => by rw [h x, one_apply_eq_self])
   set v₀ := c x₀ - x₀
   have hv₀0 : v₀ ≠ 0 := sub_ne_zero.mpr hx₀
   have hcyc : cyc7 c * (c - 1) = 0 := by rw [cyc7_mul_sub_one, hc7, sub_self]
   have hv₀ : (cyc7 c) v₀ = 0 := by
     have h1 : (cyc7 c * (c - 1)) x₀ = 0 := by rw [hcyc, LinearMap.zero_apply]
-    rwa [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply] at h1
+    rwa [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self] at h1
   have hfix : ∀ x, c ((cyc7 c) x) = (cyc7 c) x := by
     intro x
     have h1 : ((c - 1) * cyc7 c) x = 0 := by
       rw [sub_one_mul_cyc7, hc7, sub_self, LinearMap.zero_apply]
-    rw [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply] at h1
+    rw [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self] at h1
     exact sub_eq_zero.mp h1
   refine LinearMap.ext fun x => ?_
   rw [LinearMap.zero_apply]

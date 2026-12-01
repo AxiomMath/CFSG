@@ -23,12 +23,14 @@ variable {X : Type} [Group X]
 theorem he_key
     [Finite X] {L T : Subgroup X} (hT : IsSylowTwoOf T L)
     (e : ↥L ≃* CFSG.Sporadic.He.J) : Key T L := by
-  obtain ⟨φ, hφ, hlat⟩ := exists_lat he_S_sylow (fun j _ => heCtx.S_le_Y j) he_complete hT e
-  set Z : ℕ → Subgroup X := fun j => (heCtx.Y j).map φ with hZ
+  have hHe : HeOverFacts := inferInstance
+  obtain ⟨φ, hφ, hlat⟩ := exists_lat (he_S_sylow hHe) (fun j _ => (heCtx hHe).S_le_Y j)
+    (he_complete hHe) hT e
+  set Z : ℕ → Subgroup X := fun j => ((heCtx hHe).Y j).map φ with hZ
   have hcard : ∀ j < 11, Nat.card (Z j) = heOrd j := fun j hj =>
-    (Subgroup.card_map_of_injective hφ).trans (he_member_card j hj)
+    (Subgroup.card_map_of_injective hφ).trans (he_member_card hHe j hj)
   have hle : ∀ i < 11, ∀ j < 11, Z i ≤ Z j ↔ j ∈ heIncl[i]! := fun i hi j hj =>
-    (Subgroup.map_le_map_iff_of_injective hφ).trans (he_Y_le_iff hi hj)
+    (Subgroup.map_le_map_iff_of_injective hφ).trans (he_Y_le_iff hHe hi hj)
   have hL : Nat.card L = 2 ^ 10 * 3935925 := by
     rw [Nat.card_congr e.toEquiv, he_card]
   have hlt : ∀ m < 11, heOrd m < 2 ^ 10 * 3935925 := by decide

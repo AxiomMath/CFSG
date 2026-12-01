@@ -560,7 +560,7 @@ private theorem commutator_Pc_inf_ne_bot_aux (h : RootHyp M V) {y : G} (hyH : y 
     simpa [hA, hD] using hA_normD_ex
   have hB_normD : B ≤ Subgroup.normalizer (D : Set G) := by
     simpa [hB, hD] using hB_normD_ex
-  have hD_le_P : D ≤ Pc M V := by simpa [hD] using hD_le_P_ex
+  have hD_le_P : D ≤ Pc M V := by simp [hD]
   have hD_le_P' : D ≤ conjSubgroup y (Pc M V) := by simp [hD]
   have hB_eq : B = conjSubgroup y A := by simpa [hA, hB] using hB_eq_ex
   intro hA_bot

@@ -88,8 +88,8 @@ theorem fi23_card_centralizer_Cd_t2 :
   have hF := fi22_card_centralizer_of_not_mem_D hf2 hf1 fi23Kappa_t2_not_mem
   let ρ : ↥L →* ↥(Subgroup.centralizer ({fi23Kappa t'} : Set CFSG.Sporadic.Fi22.J)) :=
     { toFun := fun c => ⟨fi23Kappa c, by
-        rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-          Subgroup.mem_centralizer_singleton_iff.1 c.2]⟩
+        rw [Subgroup.mem_centralizer_singleton_iff]
+        exact (Subgroup.mem_centralizer_singleton_iff.1 c.2).map fi23Kappa⟩
       map_one' := Subtype.ext (map_one fi23Kappa)
       map_mul' := fun x y => Subtype.ext (map_mul fi23Kappa (x : Cd) (y : Cd)) }
   have hdCd : d ∈ Cd := mem_Cd.2 rfl

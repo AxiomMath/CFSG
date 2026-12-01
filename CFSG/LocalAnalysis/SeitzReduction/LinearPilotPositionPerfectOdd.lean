@@ -131,8 +131,7 @@ theorem map_le_inf_centralizer_of_normal_of_odd_center {t : H} (ht : orderOf t =
     rw [mem_centralizer_singleton_iff]
     have h := mem_centralizer_singleton_iff.1 (hPt' hp)
     rcases ht' with rfl | rfl
-    · have h' := congrArg π h
-      simpa only [map_mul] using h'
+    · exact h.map π
     · have h' := congrArg π h
       simp only [map_mul] at h'
       have hc : π p * π t = π t * π p := mem_center_iff.1 htc' (π p)

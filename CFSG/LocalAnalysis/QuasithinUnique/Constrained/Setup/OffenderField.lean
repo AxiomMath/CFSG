@@ -90,7 +90,7 @@ theorem comm_spanAlg {H : Subgroup (W ≃ₗ[k] W)} {f : Module.End k W}
   | mem x hx => obtain ⟨h, rfl⟩ := hx; intro w; exact hf h h.2 w
   | algebraMap c => intro w; simp
   | add x y _ _ hx hy => intro w; simp [hx, hy]
-  | mul x y _ _ hx hy => intro w; simp [Module.End.mul_apply, hx, hy]
+  | mul x y _ _ hx hy => intro w; simp only [mul_apply_eq_comp, hx (y w), hy w]
 
 theorem commutant_iff {H : Subgroup (W ≃ₗ[k] W)} (f : Module.End k W) :
     (∀ h ∈ H, ∀ w, f (h w) = h (f w)) ↔ ∃ c : EndF H, ∀ w, f w = c • w := by
@@ -229,10 +229,10 @@ theorem eq_bot_or_top_of_invariant (U : Submodule E (E ⊗[F] W))
 end Abs2
 
 theorem gl_inv_apply_apply (g : W ≃ₗ[k] W) (x : W) : g⁻¹ (g x) = x := by
-  rw [← LinearEquiv.mul_apply, inv_mul_cancel]; rfl
+  rw [← mul_apply_eq_comp, inv_mul_cancel]; rfl
 
 theorem gl_apply_inv_apply (g : W ≃ₗ[k] W) (x : W) : g (g⁻¹ x) = x := by
-  rw [← LinearEquiv.mul_apply, mul_inv_cancel]; rfl
+  rw [← mul_apply_eq_comp, mul_inv_cancel]; rfl
 
 theorem conj_mem_spanAlg {H : Subgroup (W ≃ₗ[k] W)} {b : W ≃ₗ[k] W}
     (hb : b ∈ Subgroup.normalizer (H : Set (W ≃ₗ[k] W))) {r : Module.End k W}
@@ -249,7 +249,7 @@ theorem conj_mem_spanAlg {H : Subgroup (W ≃ₗ[k] W)} {b : W ≃ₗ[k] W}
     have : (b : W →ₗ[k] W) * (algebraMap k (Module.End k W) c) * ((b⁻¹ : W ≃ₗ[k] W) : W →ₗ[k] W)
         = algebraMap k (Module.End k W) c := by
       ext w
-      simp [Module.End.mul_apply]
+      simp
     rw [this]; exact Subalgebra.algebraMap_mem _ c
   | add x y _ _ hx hy =>
     rw [mul_add, add_mul]; exact Subalgebra.add_mem _ hx hy
@@ -258,7 +258,7 @@ theorem conj_mem_spanAlg {H : Subgroup (W ≃ₗ[k] W)} {b : W ≃ₗ[k] W}
         ((b : W →ₗ[k] W) * x * ((b⁻¹ : W ≃ₗ[k] W) : W →ₗ[k] W)) *
         ((b : W →ₗ[k] W) * y * ((b⁻¹ : W ≃ₗ[k] W) : W →ₗ[k] W)) := by
       ext w
-      simp [Module.End.mul_apply]
+      simp
     rw [this]; exact Subalgebra.mul_mem _ hx hy
 
 @[expose] noncomputable def conjF {H : Subgroup (W ≃ₗ[k] W)} {b : W ≃ₗ[k] W}
@@ -295,7 +295,7 @@ theorem conjF_apply {H : Subgroup (W ≃ₗ[k] W)} {b : W ≃ₗ[k] W}
     exact gl_apply_inv_apply b w
   map_mul' c d := by
     ext w
-    simp only [conjF_apply, Module.End.mul_apply, gl_inv_apply_apply]
+    simp only [conjF_apply, mul_apply_eq_comp, gl_inv_apply_apply]
   map_zero' := by ext w; simp [conjF_apply]
   map_add' c d := by ext w; simp [conjF_apply]
   commutes' a := by

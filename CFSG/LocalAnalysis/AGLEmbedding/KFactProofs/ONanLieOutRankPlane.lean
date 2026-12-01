@@ -231,15 +231,15 @@ theorem sq_dvd_pow_sub_one {p x : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hx : 2 �
     have h2 : x - (x - 1) = 1 := by omega
     rw [h2] at h1
     exact hp.one_lt.ne' (Nat.dvd_one.1 h1)
-  have hv := padicValNat.pow_sub_pow (p := p) (x := x) (y := 1) hodd (by omega)
+  have hv := Nat.multiplicity_pow_sub_pow (p := p) (x := x) (y := 1) hodd (by omega)
     (by simpa using h) hpx (n := p) hp.ne_zero
   have hne : x ^ p - 1 ≠ 0 := by
     have : 1 < x ^ p := Nat.one_lt_pow hp.ne_zero (by omega)
     omega
   rw [one_pow] at hv
-  have h1 : 1 ≤ padicValNat p (x - 1) := one_le_padicValNat_of_dvd (by omega) h
-  have h2 : padicValNat p p = 1 := padicValNat_self
-  exact (padicValNat_dvd_iff_le hne).2 (by omega)
+  have h1 : 1 ≤ multiplicity p (x - 1) := one_le_multiplicity_of_dvd (by omega) h
+  have h2 : multiplicity p p = 1 := Nat.Prime.multiplicity_self
+  exact (multiplicity_dvd_iff_le hne).2 (by omega)
 
 theorem sq_dvd_pow_add_one {p x : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hx : 1 ≤ x)
     (h : p ∣ x + 1) : p ^ 2 ∣ x ^ p + 1 := by
@@ -249,13 +249,13 @@ theorem sq_dvd_pow_add_one {p x : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hx : 1 �
     intro hpx
     have h1 : p ∣ 1 := (Nat.dvd_add_right hpx).1 h
     exact hp.one_lt.ne' (Nat.dvd_one.1 h1)
-  have hv := padicValNat.pow_add_pow (p := p) (x := x) (y := 1) hodd (by simpa using h) hpx
+  have hv := Nat.multiplicity_pow_add_pow (p := p) (x := x) (y := 1) hodd (by simpa using h) hpx
     (n := p) hodd
   have hne : x ^ p + 1 ≠ 0 := by omega
   rw [one_pow] at hv
-  have h1 : 1 ≤ padicValNat p (x + 1) := one_le_padicValNat_of_dvd (by omega) h
-  have h2 : padicValNat p p = 1 := padicValNat_self
-  exact (padicValNat_dvd_iff_le hne).2 (by omega)
+  have h1 : 1 ≤ multiplicity p (x + 1) := one_le_multiplicity_of_dvd (by omega) h
+  have h2 : multiplicity p p = 1 := Nat.Prime.multiplicity_self
+  exact (multiplicity_dvd_iff_le hne).2 (by omega)
 
 end Arith
 

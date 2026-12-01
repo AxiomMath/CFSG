@@ -261,7 +261,7 @@ private lemma pww_sigmaWord_vec (P : Pt) [Fact P.p.Prime] (S : List (Vec × Vec)
         simp only [Pt.sigmaWord, List.foldr_cons, List.getElem?_eq_getElem hilt]
       rw [hstep, ← hgetD, ← hσ ⟨i, hi⟩ (P.sigmaWord S w v)]
       rw [pww_sigmaWord_vec P S hSlen σ hσ w hwt v]
-      simp only [pww_sigmaProd, LinearEquiv.mul_apply]
+      simp only [pww_sigmaProd, mul_apply_eq_comp]
 
 theorem verifyW_sound {P : Pt}
     [Fact P.p.Prime] (hwf : P.WF) {c : WWit} (h : verifyW P c = true) :
@@ -342,7 +342,7 @@ theorem verifyW_sound {P : Pt}
       apply pww_le_eq_one_of_unit P
       intro j
       show (γ * δ) (P.vec (P.unit j)) = P.vec (P.unit j)
-      rw [LinearEquiv.mul_apply, hδapp, hγapp,
+      rw [mul_apply_eq_comp, hδapp, hγapp,
         pww_applyWord_reverse_inv P hwf _ hwOK (P.unit j)]
     have hform : pww_dotLM P (P.vec (pww_cb P c i).2)
         = (pww_dotLM P (P.vec (P.gens[(c.sigma.getD i.val ([], 0)).2]'hk).f)).comp
@@ -366,8 +366,8 @@ theorem verifyW_sound {P : Pt}
           = P.dot (P.vec (P.gens[(c.sigma.getD i.val ([], 0)).2]'hk).f) (δ z) :=
         congrFun (congrArg (fun m : P.V →ₗ[ZMod P.p] ZMod P.p => (m : P.V → ZMod P.p)) hform) z
       have hγδz : γ (δ z) = z := by
-        rw [← LinearEquiv.mul_apply, hγδ]; rfl
-      rw [hσi i, Module.reflection_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+        rw [← mul_apply_eq_comp, hγδ]; rfl
+      rw [hσi i, Module.reflection_apply, mul_apply_eq_comp, mul_apply_eq_comp,
         pww_reflLE_apply, map_sub, map_smul, hγδz, hγapp, hccdef, ← hcb1]
       rw [hβdef, hformz]
     rw [heq]

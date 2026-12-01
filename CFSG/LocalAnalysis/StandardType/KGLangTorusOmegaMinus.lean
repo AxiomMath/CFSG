@@ -106,7 +106,8 @@ private theorem kgLangCOmMAux_polar_basis {𝕂 : Type} [Field 𝕂] {m : ℕ} [
   all_goals
     simp [kgLangCOmMAux_J, kgLangCOmMAux_swap, kgLangCOmMAux_tail, LargeEvenQMinus,
       Matrix.fromBlocks, Matrix.of_apply, Matrix.one_apply, Pi.single_apply, eq_comm,
-      Finset.mem_univ]; try
+      Finset.mem_univ]
+  all_goals
     first | ring1 | (ring_nf; simp [CharTwo.two_eq_zero])
 
 private theorem kgLangCOmMAux_polar_toMatrix {𝕂 : Type} [Field 𝕂] {m : ℕ} [CharP 𝕂 2] (b c : 𝕂) :

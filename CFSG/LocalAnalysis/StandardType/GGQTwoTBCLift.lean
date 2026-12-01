@@ -14,7 +14,7 @@ open CFSG CFSG.Assembly Module QTwoLin
 
 variable {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
 
-private lemma ggQ2tbc_coroot_mem_E [Fact (Nat.Prime 3)]
+private lemma ggQ2tbc_coroot_mem_E
     (hS : GGQTwoSetting 3 B Bs x L D J) (M : GGQ2LDatum 3 Bs L x) (i : M.Λ) :
     M.coroot i ∈ ggQ2gl_E M L := by
   obtain ⟨hcfg, -, -, -, -⟩ := hS.1
@@ -78,14 +78,14 @@ private lemma ggQ2tbc_coroot_mem_E [Fact (Nat.Prime 3)]
     exact L.mul_mem hgL hbinv
   exact (ggQ2gl_mem_E M L).mpr ⟨c, hcL, hcval⟩
 
-private lemma ggQ2tbc_coSpan_le_E [Fact (Nat.Prime 3)]
+private lemma ggQ2tbc_coSpan_le_E
     (hS : GGQTwoSetting 3 B Bs x L D J) (M : GGQ2LDatum 3 Bs L x) :
     M.coSpan ≤ ggQ2gl_E M L := by
   rw [GGQ2LDatum.coSpan]
   exact Submodule.span_le.mpr
     (Set.range_subset_iff.mpr fun i => ggQ2tbc_coroot_mem_E hS M i)
 
-private lemma ggQ2tbc_E_eq_coSpan [Fact (Nat.Prime 3)]
+private lemma ggQ2tbc_E_eq_coSpan
     (hS : GGQTwoSetting 3 B Bs x L D J) (M : GGQ2LDatum 3 Bs L x) (hM : M.ShapeFull) :
     ggQ2gl_E M L = M.coSpan := by
   have hxE : M.xV ∉ ggQ2gl_E M L := by
@@ -128,7 +128,7 @@ private lemma ggQ2tbc_E_eq_coSpan [Fact (Nat.Prime 3)]
   rw [hvy]
   exact y.2
 
-private lemma ggQ2tbc_card_H [Fact (Nat.Prime 3)]
+private lemma ggQ2tbc_card_H
     (hS : GGQTwoSetting 3 B Bs x L D J) (M : GGQ2LDatum 3 Bs L x) (hM : M.ShapeFull) :
     Nat.card ↥(Bs ⊓ L) = 3 ^ Fintype.card M.Λ := by
   have hfinV : Finite M.V := Finite.of_equiv (Additive ↥Bs) M.model.toEquiv
@@ -152,7 +152,7 @@ private lemma ggQ2tbc_card_H [Fact (Nat.Prime 3)]
   rw [← hcardEH, ggQ2tbc_E_eq_coSpan hS M hM, ← hfr]
   exact (@FiniteField.pow_finrank_eq_natCard 3 _ ↥(M.coSpan) _ hfinE _).symm
 
-private lemma ggQ2tbc_decomp [Fact (Nat.Prime 3)]
+private lemma ggQ2tbc_decomp
     (hS : GGQTwoSetting 3 B Bs x L D J) (M : GGQ2LDatum 3 Bs L x) (hM : M.ShapeFull) :
     ∀ b : ↥Bs, ∃ (k : ℕ) (h : ↥Bs), (h : G) ∈ L ∧ b = ⟨x, M.hx⟩ ^ k * h := by
   intro b
@@ -183,7 +183,7 @@ private lemma ggQ2tbc_decomp [Fact (Nat.Prime 3)]
   apply M.model.injective
   rw [ofMul_mul, map_add, ha_model, hhval, hbval, hk, add_comm]
 
-private lemma ggQ2tbc_P_card [Fact (Nat.Prime 3)]
+private lemma ggQ2tbc_P_card
     (hS : GGQTwoSetting 3 B Bs x L D J) (M : GGQ2LDatum 3 Bs L x) :
     Nat.card ↥(Subgroup.zpowers x) = 3 := by
   obtain ⟨hcfg, -, -, -, -⟩ := hS.1
@@ -193,7 +193,7 @@ private lemma ggQ2tbc_P_card [Fact (Nat.Prime 3)]
   have hx3 : x ^ 3 = 1 := hBstar.2.1.2 x M.hx
   rw [Nat.card_zpowers, orderOf_eq_prime hx3 hx1]
 
-private lemma ggQ2tbc_P_inf [Fact (Nat.Prime 3)]
+private lemma ggQ2tbc_P_inf
     (hS : GGQTwoSetting 3 B Bs x L D J) (M : GGQ2LDatum 3 Bs L x) (hM : M.ShapeFull) :
     Subgroup.zpowers x ⊓ (Bs ⊓ L) = ⊥ := by
   have hPcard : Nat.card ↥(Subgroup.zpowers x) = 3 := ggQ2tbc_P_card hS M
@@ -217,7 +217,7 @@ private lemma ggQ2tbc_P_inf [Fact (Nat.Prime 3)]
     · exact absurd h hne
   exact Subgroup.card_eq_one.mp hone
 
-private lemma ggQ2tbc_P_sup [Fact (Nat.Prime 3)]
+private lemma ggQ2tbc_P_sup
     (hS : GGQTwoSetting 3 B Bs x L D J) (M : GGQ2LDatum 3 Bs L x) (hM : M.ShapeFull) :
     Subgroup.zpowers x ⊔ (Bs ⊓ L) = Bs := by
   refine le_antisymm ?_ ?_
@@ -231,7 +231,7 @@ private lemma ggQ2tbc_P_sup [Fact (Nat.Prime 3)]
     exact Subgroup.mul_mem_sup
       (Subgroup.pow_mem (Subgroup.zpowers x) (Subgroup.mem_zpowers x) k) ⟨h.2, hhL⟩
 
-private lemma ggQ2tbc_card_Bs [Fact (Nat.Prime 3)]
+private lemma ggQ2tbc_card_Bs
     (hS : GGQTwoSetting 3 B Bs x L D J) (M : GGQ2LDatum 3 Bs L x) (hM : M.ShapeFull) :
     Nat.card ↥Bs = 3 * Nat.card ↥(Bs ⊓ L) := by
   obtain ⟨hcfg, -, -, -, -⟩ := hS.1
@@ -247,7 +247,7 @@ private lemma ggQ2tbc_card_Bs [Fact (Nat.Prime 3)]
   rw [ggQ2tbc_P_sup hS M hM, hPcard] at hcard
   exact hcard
 
-private lemma ggQ2tbc_exists_d [Fact (Nat.Prime 3)]
+private lemma ggQ2tbc_exists_d
     (hS : GGQTwoSetting 3 B Bs x L D J) (M : GGQ2LDatum 3 Bs L x) (hM : M.ShapeFull) :
     ∃ d : G, d ∈ D ∧ d ∈ Bs ∧ d ∈ L ∧ d ≠ 1 ∧ d ∉ Subgroup.zpowers x ∧
       D = Subgroup.closure ({x, d} : Set G) := by
@@ -364,7 +364,7 @@ private lemma ggQ2tbc_centralizer_eq {d : G} (hdD : d ∈ D)
     · rw [hzd]
       exact (Subgroup.mem_centralizer_iff.mp hgd) d (by simp)
 
-private lemma ggQ2tbc_reflection_restrict [Fact (Nat.Prime 3)]
+private lemma ggQ2tbc_reflection_restrict
     (hS : GGQTwoSetting 3 B Bs x L D J) (M : GGQ2LDatum 3 Bs L x) (hM : M.ShapeFull)
     {φ : MulAut ↥Bs} (hr : GGIsReflection 3 φ)
     (hfixx : φ ⟨x, M.hx⟩ = ⟨x, M.hx⟩)
@@ -515,7 +515,7 @@ private lemma ggQ2tbc_mem_normalizer_inf {u : G} (huL : u ∈ L)
     have h := L.mul_mem (L.mul_mem (L.inv_mem huL) hy.2) huL
     simpa [mul_assoc] using h
 
-private lemma ggQ2tbc_conj_mem_Bs [Fact (Nat.Prime 3)]
+private lemma ggQ2tbc_conj_mem_Bs
     (hS : GGQTwoSetting 3 B Bs x L D J) (M : GGQ2LDatum 3 Bs L x) (hM : M.ShapeFull)
     {u : G} (hux : Commute u x)
     (huH : ∀ z ∈ (Bs ⊓ L : Subgroup G), u * z * u⁻¹ ∈ (Bs ⊓ L : Subgroup G))
@@ -534,7 +534,7 @@ private lemma ggQ2tbc_conj_mem_Bs [Fact (Nat.Prime 3)]
   rw [heq]
   exact Bs.mul_mem (Bs.pow_mem M.hx k) huh.1
 
-private lemma ggQ2tbc_mem_normalizer_Bs [Fact (Nat.Prime 3)]
+private lemma ggQ2tbc_mem_normalizer_Bs
     (hS : GGQTwoSetting 3 B Bs x L D J) (M : GGQ2LDatum 3 Bs L x) (hM : M.ShapeFull)
     {u : G} (hux : Commute u x)
     (huH : u ∈ Subgroup.normalizer ((Bs ⊓ L : Subgroup G) : Set G)) :
@@ -552,7 +552,7 @@ private lemma ggQ2tbc_mem_normalizer_Bs [Fact (Nat.Prime 3)]
     simpa [mul_assoc] using h1
 
 omit [Finite G] in
-private lemma ggQ2tbc_conj_action [Fact (Nat.Prime 3)]
+private lemma ggQ2tbc_conj_action
     (M : GGQ2LDatum 3 Bs L x) {u : G}
     (huBs : u ∈ Subgroup.normalizer (Bs : Set G)) (hux : Commute u x)
     {u' : MulAut ↥(Bs ⊓ L)}
@@ -581,7 +581,7 @@ private lemma ggQ2tbc_conj_action [Fact (Nat.Prime 3)]
     _ = x ^ m * (u' ⟨(h : G), ⟨h.2, hhL⟩⟩ : G) := by rw [hx', hh']
 
 theorem ggQ2_tbc_of_coreIn {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
-    {L D J : Subgroup G} (hS : GGQTwoSetting 3 B Bs x L D J) [Fact (Nat.Prime 3)]
+    {L D J : Subgroup G} (hS : GGQTwoSetting 3 B Bs x L D J)
     (M : GGQ2LDatum 3 Bs L x) (hM : M.ShapeFull)
     (hcore : GGTBCReflCoreIn (Fintype.card M.Λ) L)
     {φ : MulAut ↥Bs} (hφ : φ ∈ ggAutomizer L Bs) (hr : GGIsReflection 3 φ)

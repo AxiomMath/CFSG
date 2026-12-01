@@ -176,6 +176,6 @@ theorem mem_spScalars_iff (g : StatedSp 2 K) :
     · refine ⟨-1, Units.ext ?_⟩
       rw [h1, GeneralLinearGroup.coe_scalar, Units.val_neg, Units.val_one]
       ext i j
-      by_cases hij : i = j <;> simp [hij, Matrix.neg_apply, one_apply]
+      by_cases hij : i = j <;> simp [hij, Matrix.neg_apply]
 
 end CFSG.ComponentClassification.CatFactsSp4

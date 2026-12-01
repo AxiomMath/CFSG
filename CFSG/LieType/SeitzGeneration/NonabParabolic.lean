@@ -79,7 +79,7 @@ theorem commute_unipSL [Finite F] {W : Submodule F (Fin n → F)} {φ : Matrix (
     (LinearMap.mulRight F ((x⁻¹ : SpecialLinearGroup (Fin n) F) : Matrix (Fin n) (Fin n) F))
   map_one' := LinearMap.ext fun φ => by simp
   map_mul' x y := LinearMap.ext fun φ => by
-    simp only [LinearMap.comp_apply, Module.End.mul_apply, LinearMap.mulLeft_apply,
+    simp only [LinearMap.comp_apply, mul_apply_eq_comp, LinearMap.mulLeft_apply,
       LinearMap.mulRight_apply, _root_.mul_inv_rev, Matrix.SpecialLinearGroup.coe_mul,
       Matrix.mul_assoc]
 

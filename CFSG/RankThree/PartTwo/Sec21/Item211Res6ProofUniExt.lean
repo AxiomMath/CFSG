@@ -216,8 +216,8 @@ theorem mem_range_of_gammaAut_eq (hq3 : p ^ f % 3 = 2) {y : projectiveSL 3 K}
       Matrix.SpecialLinearGroup.coe_one]
   set θ := Matrix.SpecialLinearGroup.map (barE h : K →+* K) (g⁻¹).transpose with hθ
   have hθm : (θ : Matrix (Fin 3) (Fin 3) K) = (Giᵀ).map h.bar := by
-    rw [hθ, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-      Matrix.SpecialLinearGroup.coe_transpose, ← hGi]
+    rw [hθ, Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.coe_transpose,
+      ← hGi]
     rfl
   have hGc : G = (c : K) • (Giᵀ).map h.bar := by
     have e : G = (θ : Matrix (Fin 3) (Fin 3) K) *

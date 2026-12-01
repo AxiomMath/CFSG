@@ -196,7 +196,7 @@ theorem commutator_fix_le (hD : (D : Matrix (Fin d) (Fin d) K) = diagonal t)
   rw [h1]
   rintro _ ⟨x, hx, rfl⟩
   refine mem_coordBlockSL_of_mem_fix hD htT x.2 fun i hi => ?_
-  have h2 := Abelianization.commutator_subset_ker (blockEntT hD htT hi).toHomUnits hx
+  have h2 := Group.Abelianization.commutator_le_ker (blockEntT hD htT hi).toHomUnits hx
   rw [MonoidHom.mem_ker] at h2
   have := congrArg Units.val h2
   simpa [blockEntT] using this

@@ -60,8 +60,8 @@ theorem noOrderFour_J1
     have h := Subgroup.card_mul_index K
     rw [hK60, hC] at h
     omega
-  have haC : e g ∈ Subgroup.centralizer ({e g ^ 2} : Set NativeSporadic.J1) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← pow_succ, ← pow_succ']
+  have haC : e g ∈ Subgroup.centralizer ({e g ^ 2} : Set NativeSporadic.J1) :=
+    Subgroup.mem_centralizer_singleton_iff.mpr (Commute.pow_right (Commute.refl (e g)) 2)
   have := hKn
   have := hKs
   have key := sq_eq_one_of_index_two_simple hxy hidx

@@ -115,8 +115,11 @@ end KM24
 
 theorem factorization_three_card_m24 :
     (Nat.card NativeSporadic.M24).factorization 3 = 3 := by
-  rw [CFSG.Sporadic.Mathieu.card_M24, Nat.factorization_def _ Nat.prime_three]
-  decide +kernel
+  rw [CFSG.Sporadic.Mathieu.card_M24,
+    show (244823040 : ℕ) = 3 ^ 3 * 9067520 by norm_num,
+    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
+    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem eInvNine_m24 : EInvNine NativeSporadic.M24 := by
   have hZ := CFSG.Sporadic.Schreier.m24_center_eq_bot'

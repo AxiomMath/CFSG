@@ -48,14 +48,13 @@ theorem not_conj_tT_of_piT_zP_of_central (hn : 3 ≤ n) {ι : L4Model n →* G}
     (u := ι (tT (by omega))) (h := g) (by rw [← hg]; group)
   have hca : ι (aT n) ∈ (ι.range ⊓ centralizer {ι (tT (by omega))} : Subgroup G) := by
     refine Subgroup.mem_inf.2 ⟨⟨_, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.1 (aT_mem_centralizer_tT (by omega))]
+    exact (Subgroup.mem_centralizer_singleton_iff.1 (aT_mem_centralizer_tT (by omega))).map ι
   obtain ⟨⟨b, hb⟩, hbc⟩ := Subgroup.mem_inf.1 (hk _ hca)
   have hbl : b ∈ centralizer {l} := by
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     apply hι
     rw [map_mul, map_mul, hb]
-    exact Subgroup.mem_centralizer_singleton_iff.1 hbc
+    exact (Subgroup.mem_centralizer_singleton_iff.1 hbc).eq
   have he : k⁻¹ * ι (x1T (by omega)) * k = ι (b * b) := by
     rw [map_mul, hb, ← aT_mul_aT hn, map_mul]
     group

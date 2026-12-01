@@ -115,7 +115,7 @@ theorem pumpUpAut_map_config {F V : Type} [Field F] [AddCommGroup V] [Module F V
     · rintro ⟨⟨k, rfl⟩, hg⟩
       exact ⟨k, hφ (by rw [map_mul, map_mul]; exact hg), rfl⟩
     · rintro ⟨k, hk, rfl⟩
-      exact ⟨⟨k, rfl⟩, by rw [← map_mul, ← map_mul, hk]⟩
+      exact ⟨⟨k, rfl⟩, hk.map φ⟩
   · rintro _ ⟨k, rfl⟩ hk3 hkW hkz
     have hord : orderOf k = 3 := by rwa [orderOf_injective φ hφ] at hk3
     have hkW' : ∀ w ∈ W, k * w = w * k := fun w hw => hφ (by
@@ -138,7 +138,7 @@ private theorem exists_sp_model {K : Type} [Group K] (hZ : center K = ⊥)
     (h : StatedClassicalModel (K ⧸ center K) .PSp 6 2 1) :
     ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = 2 ∧
       ∃ φ : K →* ((Fin 6 ⊕ Fin 6 → F) ≃ₗ[F] (Fin 6 ⊕ Fin 6 → F)), Function.Injective φ ∧
-        φ.range = TauCeti.BilinForm.isometryGroup (Matrix.toBilin' (Matrix.J (Fin 6) F)) := by
+        φ.range = LinearMap.BilinForm.isometryGroup (Matrix.toBilin' (Matrix.J (Fin 6) F)) := by
   obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := h
   have hF2 : Nat.card F = 2 := by rw [hF, pow_one]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -238,7 +238,7 @@ theorem pumpUpTwelveInput_holds :
   · obtain ⟨F, _, _, hF, φ, hφ, hrange⟩ := exists_sp_model hZ hc
     obtain ⟨hz3, hz1, hWs, hWc, -, hcomp, hKF⟩ := pumpUpAut_map_config h hZ hz.symm φ hφ
     rw [hrange] at hcomp hKF
-    have hzB : φ z ∈ TauCeti.BilinForm.isometryGroup (Matrix.toBilin' (Matrix.J (Fin 6) F)) :=
+    have hzB : φ z ∈ LinearMap.BilinForm.isometryGroup (Matrix.toBilin' (Matrix.J (Fin 6) F)) :=
       hrange ▸ ⟨z, rfl⟩
     have := hWs
     exact false_of_twelve_sp_config hF

@@ -280,8 +280,8 @@ theorem exists_benderSylow_Xb (hGMS : GMSK.GMSSuzukiSharpKRankOneStatement)
   have hAt : (d.bar (h.N .i1)).map (QuotientGroup.mk' d.Ob) ≤
       centralizer ({QuotientGroup.mk' d.Ob d.tb} : Set (d.Xb ⧸ d.Ob)) := by
     rintro _ ⟨n, hn, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.1 (d.N1b_le_centralizer_tb hn)]
+    exact mem_centralizer_singleton_iff.2
+      ((mem_centralizer_singleton_iff.1 (d.N1b_le_centralizer_tb hn)).map (QuotientGroup.mk' d.Ob))
   have hF := d.suzukiSylowFacts_V1bb
   obtain ⟨Wb, hB⟩ := benderSylow_of_sharpOutcome_suzuki hS htt ⟨h.a, rfl⟩
     (by have := h.one_le_a; omega) hAt d.isSylowOf_V1bb d.card_V1bb

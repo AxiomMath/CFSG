@@ -249,8 +249,8 @@ theorem centralizer_decomp_of_plane_commutator {V : Type} [AddCommGroup V]
     · exfalso
       have h3 : x (x (x u₀)) = u₀ := by
         have := congrArg (fun f : V ≃ₗ[ZMod 2] V => f u₀) hx3
-        simpa [pow_succ, LinearEquiv.mul_apply] using this
-      have h2 : x (x u₀) = u₀ := by simpa [pow_two, LinearEquiv.mul_apply] using hfu
+        simpa [pow_succ, mul_apply_eq_comp] using this
+      have h2 : x (x u₀) = u₀ := by simpa [pow_two, mul_apply_eq_comp] using hfu
       have : x u₀ = u₀ := by
         have := congrArg x h2
         rw [h3] at this
@@ -333,7 +333,7 @@ theorem frameRot_facts_of_eq_or_eq_inv {V : Type} [AddCommGroup V] [Module (ZMod
         rw [eq_inv_iff_mul_eq_one, ← pow_succ, show (2 + 1 : ℕ) = 3 by norm_num,
           frameRot_pow_three]
       intro u hu
-      rw [← h2, pow_two, LinearEquiv.mul_apply]
+      rw [← h2, pow_two, mul_apply_eq_comp]
       exact F.mapsTo _ i _ (F.mapsTo _ i u hu)
     · intro v
       rw [← frameRot_fix_iff F i v]
@@ -507,11 +507,13 @@ theorem exists_nineJ_equiv_commutator {G X : Type} [Group G] [Group X] {K : Subg
     constructor
     · rintro ⟨hyK, hyC⟩
       have hyC' : y * a = a * y := Subgroup.mem_centralizer_singleton_iff.mp hyC
-      exact ⟨⟨y, hyK⟩, Subgroup.mem_centralizer_singleton_iff.mpr (by simpa using hyC'), rfl⟩
+      exact ⟨⟨y, hyK⟩, Subgroup.mem_centralizer_singleton_iff.mpr
+        (by rw [commute_iff_eq]; simpa using hyC'), rfl⟩
     · rintro ⟨z, hz, rfl⟩
       refine ⟨z.2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
       have hz' : z * ⟨a, ha⟩ = ⟨a, ha⟩ * z :=
         Subgroup.mem_centralizer_singleton_iff.mp hz
+      rw [commute_iff_eq]
       simpa using congrArg (fun w : ↥K => (w : G)) hz'
   have hL : L ⊓ Subgroup.centralizer ({((φ ⟨a, ha⟩ : ↥L) : X)} : Set X) =
       Cl.map L.subtype := by
@@ -526,6 +528,7 @@ theorem exists_nineJ_equiv_commutator {G X : Type} [Group G] [Group X] {K : Subg
       refine ⟨z.2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
       have hz' : z * φ ⟨a, ha⟩ = φ ⟨a, ha⟩ * z :=
         Subgroup.mem_centralizer_singleton_iff.mp hz
+      rw [commute_iff_eq]
       simpa using congrArg (fun w : ↥L => (w : X)) hz'
   have hJ : nineJ K a = (⁅Ck, Ck⁆).map K.subtype := by
     unfold nineJ
@@ -534,7 +537,7 @@ theorem exists_nineJ_equiv_commutator {G X : Type} [Group G] [Group X] {K : Subg
     ext y
     constructor
     · rintro ⟨z, hz, rfl⟩
-      rw [hCl, Subgroup.mem_centralizer_singleton_iff]
+      rw [hCl, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       simpa using congrArg (fun w : ↥K => φ w)
         (Subgroup.mem_centralizer_singleton_iff.mp hz)
     · intro hy
@@ -543,7 +546,7 @@ theorem exists_nineJ_equiv_commutator {G X : Type} [Group G] [Group X] {K : Subg
       rw [hCk]
       apply Subgroup.mem_centralizer_singleton_iff.mpr
       apply φ.injective
-      simpa using hy
+      simpa [commute_iff_eq] using hy
   have hJmap : (⁅Ck, Ck⁆).map φ.toMonoidHom = ⁅Cl, Cl⁆ := by
     rw [Subgroup.map_commutator, hφ]
   have hCCmap : (⁅Cl, Cl⁆).map L.subtype =

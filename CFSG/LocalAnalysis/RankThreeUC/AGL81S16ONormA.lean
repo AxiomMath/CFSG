@@ -27,7 +27,7 @@ theorem commSpace_eichler_le (u w : V) :
     rw [e]
     exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
       (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
-  · rw [eichler_of_not h, LinearEquiv.coe_one, id, sub_self]
+  · rw [eichler_of_not h, FunLike.coe_one_eq_id, id, sub_self]
     exact Submodule.zero_mem _
 
 theorem span_le_commSpace_eichler [FiniteDimensional K V] (hQ : (polarBilin Q).Nondegenerate)
@@ -60,7 +60,7 @@ theorem commSpace_one_eq_bot : commSpace (1 : V ≃ₗ[K] V) = ⊥ := by
   rw [eq_bot_iff]
   intro y hy
   obtain ⟨x, rfl⟩ := mem_commSpace.mp hy
-  rw [Submodule.mem_bot, LinearEquiv.coe_one, id, sub_self]
+  rw [Submodule.mem_bot, FunLike.coe_one_eq_id, id, sub_self]
 
 theorem even_finrank_commSpace_eichler [FiniteDimensional K V]
     (hQ : (polarBilin Q).Nondegenerate) (u w : V) :

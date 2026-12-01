@@ -128,7 +128,7 @@ theorem torusElt_pow_rootVec (i : Fin τ.rank) (t : Kˣ) {α : Fin τ.rank → �
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ, Units.val_mul, Module.End.mul_apply, torusElt_rootVec i t hα, map_smul, ih,
+    rw [pow_succ, Units.val_mul, mul_apply_eq_comp, torusElt_rootVec i t hα, map_smul, ih,
       smul_smul]
     congr 1
     rw [← Units.val_mul, ← zpow_add]
@@ -203,7 +203,7 @@ theorem exists_rankTwo_torus_closure [Finite K] (i j : Fin τ.rank)
       (g : Module.End K (RootModule τ K)) (rootVec τ K (Pi.single i 1))) hx'
     have e2 := congrArg (fun g : (Module.End K (RootModule τ K))ˣ =>
       (g : Module.End K (RootModule τ K)) (rootVec τ K (Pi.single j 1))) hx'
-    simp only [Units.val_mul, Module.End.mul_apply, Units.val_one, Module.End.one_apply] at e1 e2
+    simp only [Units.val_mul, mul_apply_eq_comp, Units.val_one, one_apply_eq_self] at e1 e2
     rw [torusElt_pow_rootVec τ K j ζ hi, map_smul, torusElt_pow_rootVec τ K i ζ hi, smul_smul,
       hsum, hsum, hji, Tag.cartan_self] at e1
     rw [torusElt_pow_rootVec τ K j ζ hj, map_smul, torusElt_pow_rootVec τ K i ζ hj, smul_smul,

@@ -37,7 +37,7 @@ theorem card_HV (ha : 0 < a) (h : Nat.card F = 2 ^ (2 * a)) : Nat.card (HV F a) 
   ring
 
 theorem rk_HV (ha : 0 < a) (h : Nat.card F = 2 ^ (2 * a)) : rk (HV F a) = 4 * a := by
-  rw [rk, card_HV ha h, padicValNat.prime_pow]
+  rw [rk, card_HV ha h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem rkIdx_add_rk (ha : 0 < a) (h : Nat.card F = 2 ^ (2 * a)) (C : Subgroup (HV F a)) :
     rkIdx C + rk C = 4 * a := by

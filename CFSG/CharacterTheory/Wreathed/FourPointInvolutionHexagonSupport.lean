@@ -57,7 +57,7 @@ theorem x_eq_sq : Original.x (2 ^ 2) = (Original.s (2 ^ 2) * Original.t (2 ^ 2))
 
 variable {G : Type} [Group G]
 
-theorem wreathModelHom_generators [Finite (Wreath (2 ^ 2))] (S : Sylow 2 G)
+theorem wreathModelHom_generators (S : Sylow 2 G)
     (e : S ≃* Wreath (2 ^ 2)) :
     let φ := wreathModelHom S e
     φ (Original.s (2 ^ 2)) * φ (Original.t (2 ^ 2)) =
@@ -128,7 +128,7 @@ theorem ncard_involutions_centralizer_of_valency
   rw [hset, Set.ncard_insert_of_notMem hnot hfin,
     Set.ncard_image_of_injective _ Subtype.val_injective, hval]
 
-theorem localData [Finite G] [Finite (Wreath (2 ^ 2))]
+theorem localData [Finite G]
     (hconj : ∀ u v : G, orderOf u = 2 → orderOf v = 2 → IsConj u v) (S : Sylow 2 G)
     (e : S ≃* Wreath (2 ^ 2))
     (hval : ∀ z : {g : G // orderOf g = 2}, ((involutionGraph G).neighborSet z).ncard = 6) :

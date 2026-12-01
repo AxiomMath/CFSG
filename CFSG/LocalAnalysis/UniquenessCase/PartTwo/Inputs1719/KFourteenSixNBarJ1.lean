@@ -69,7 +69,6 @@ theorem false_of_isJ1 (hX : UC22.IsJ1 X) {A U : Subgroup X}
   have hperm' : UC22.Permutes A' U' := CFSG.GroupTheory.map_permutes_map e.toMonoidHom hAU
   have hU8 : Nat.card U' = 8 := by
     have hfac : (175560 : ℕ).factorization 2 = 3 := by
-      rw [Nat.factorization_def _ Nat.prime_two]
       decide +kernel
     rw [CFSG.ABGLocalTools.IsSylowOf.card_eq hU', Subgroup.card_top,
       CFSG.Walter.J1Props.card_walterJ1, hfac]
@@ -115,10 +114,8 @@ theorem false_of_isJ1 (hX : UC22.IsJ1 X) {A U : Subgroup X}
     · exact Or.inr h
   have hfac_r : (175560 : ℕ).factorization r = 1 := by
     rcases hr19 with rfl | rfl
-    · rw [Nat.factorization_def _ (by norm_num : Nat.Prime 11)]
-      decide +kernel
-    · rw [Nat.factorization_def _ (by norm_num : Nat.Prime 19)]
-      decide +kernel
+    · decide +kernel
+    · decide +kernel
   have : Fact r.Prime := ⟨hr⟩
   let P : Sylow r CFSG.Open.walterJ1 :=
     Sylow.ofCard A' (by rw [hA', CFSG.Walter.J1Props.card_walterJ1, hfac_r, pow_one])

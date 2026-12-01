@@ -26,8 +26,8 @@ theorem u5_two_pow_factorization_eight_aux : (2 : ℕ) ^ (Nat.factorization 24) 
   have h : (Nat.factorization 24) 2 = 3 := by
     rw [Nat.factorization_def _ Nat.prime_two]
     have h1 : (24 : ℕ) = 2 ^ 3 * 3 := by norm_num
-    rw [h1, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow]
-    have h0 : padicValNat 2 3 = 0 := padicValNat.eq_zero_of_not_dvd (by norm_num)
+    rw [h1, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow]
+    have h0 : multiplicity 2 3 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
     omega
   rw [h]
   norm_num
@@ -36,7 +36,7 @@ theorem u5_two_pow_factorization_four_aux : (2 : ℕ) ^ (Nat.factorization 4) 2 
   have h : (Nat.factorization 4) 2 = 2 := by
     rw [Nat.factorization_def _ Nat.prime_two]
     have h1 : (4 : ℕ) = 2 ^ 2 := by norm_num
-    rw [h1, padicValNat.prime_pow]
+    rw [h1, Nat.multiplicity_prime_pow]
   rw [h]
   norm_num
 

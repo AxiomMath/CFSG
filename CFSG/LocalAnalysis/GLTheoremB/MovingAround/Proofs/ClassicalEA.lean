@@ -23,11 +23,11 @@ theorem mem_fixSp {g : V →ₗ[K] V} {v : V} : v ∈ fixSp g ↔ g v = v := by
 
 @[expose] def ptw (S : Submodule K V) : Subgroup (V ≃ₗ[K] V) where
   carrier := {g | ∀ x ∈ S, g x = x}
-  mul_mem' := fun {a b} ha hb x hx => by rw [LinearEquiv.mul_apply, hb x hx, ha x hx]
+  mul_mem' := fun {a b} ha hb x hx => by rw [mul_apply_eq_comp, hb x hx, ha x hx]
   one_mem' := fun _ _ => rfl
   inv_mem' := fun {a} ha x hx => by
     have h1 : (a⁻¹ * a) x = x := by rw [inv_mul_cancel]; rfl
-    rw [LinearEquiv.mul_apply, ha x hx] at h1
+    rw [mul_apply_eq_comp, ha x hx] at h1
     exact h1
 
 theorem mem_ptw {S : Submodule K V} {g : V ≃ₗ[K] V} : g ∈ ptw S ↔ ∀ x ∈ S, g x = x := Iff.rfl
@@ -171,7 +171,7 @@ theorem IsIsom.pow {g : V ≃ₗ[ZMod 2] V} (hg : IsIsom B g) (n : ℕ) : IsIsom
   | zero => intro x y; rfl
   | succ n ih =>
     intro x y
-    rw [pow_succ, LinearEquiv.mul_apply, LinearEquiv.mul_apply, ih, hg]
+    rw [pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih, hg]
 
 theorem IsIsom.inv {g : V ≃ₗ[ZMod 2] V} (hg : IsIsom B g) : IsIsom B g⁻¹ := by
   intro x y
@@ -181,7 +181,7 @@ theorem apply_orbitSum {g : V ≃ₗ[ZMod 2] V} {p : ℕ} (hgp : g ^ p = 1) (v :
     g (∑ i ∈ Finset.range p, (g ^ i) v) = ∑ i ∈ Finset.range p, (g ^ i) v := by
   rw [map_sum]
   have h1 : ∀ i ∈ Finset.range p, g ((g ^ i) v) = (g ^ (i + 1)) v := fun i _ => by
-    rw [pow_succ', LinearEquiv.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
   rw [Finset.sum_congr rfl h1]
   rcases Nat.eq_zero_or_pos p with h0 | hpos
   · subst h0
@@ -202,13 +202,13 @@ theorem nondeg_inf_fixSp (_hBs : ∀ x y, B x y = B y x) {y : V ≃ₗ[ZMod 2] V
     induction i with
     | zero => simpa using hu
     | succ i ih =>
-      rw [pow_succ', LinearEquiv.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       exact hyW _ ih
   have hwi : ∀ i : ℕ, (y ^ i) w = w := by
     intro i
     induction i with
     | zero => rfl
-    | succ i ih => rw [pow_succ', LinearEquiv.mul_apply, ih, hwy']
+    | succ i ih => rw [pow_succ', mul_apply_eq_comp, ih, hwy']
   set s := ∑ i ∈ Finset.range p, (y ^ i) u with hs
   have hsW : s ∈ W := Submodule.sum_mem _ fun i _ => hpowW i
   have hsy : s ∈ fixSp y.toLinearMap := mem_fixSp.2 (apply_orbitSum hyp u)
@@ -224,13 +224,13 @@ theorem nondeg_inf_fixSp (_hBs : ∀ x y, B x y = B y x) {y : V ≃ₗ[ZMod 2] V
 theorem pow_apply_eq_self {g : V ≃ₗ[ZMod 2] V} {w : V} (h : g w = w) (n : ℕ) : (g ^ n) w = w := by
   induction n with
   | zero => rfl
-  | succ n ih => rw [pow_succ', LinearEquiv.mul_apply, ih, h]
+  | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, h]
 
 theorem pow_apply_mem {g : V ≃ₗ[ZMod 2] V} {W : Submodule (ZMod 2) V} (hgW : ∀ w ∈ W, g w ∈ W)
     (n : ℕ) {w : V} (hw : w ∈ W) : (g ^ n) w ∈ W := by
   induction n with
   | zero => simpa using hw
-  | succ n ih => rw [pow_succ', LinearEquiv.mul_apply]; exact hgW _ ih
+  | succ n ih => rw [pow_succ', mul_apply_eq_comp]; exact hgW _ ih
 
 theorem pow_eq_pow_mod {G : Type*} [Monoid G] {c : G} {p : ℕ} (hc : c ^ p = 1) (n : ℕ) :
     c ^ n = c ^ (n % p) := by
@@ -264,7 +264,7 @@ theorem eq_bot_of_fpf_pair {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {a c : V ≃
   have hpowk : ∀ k : ℕ, (a * c ^ k) ^ p = 1 := fun k => by
     rw [(hcomm k).mul_pow, ha, ← pow_mul, mul_comm, pow_mul, hc, one_pow, one_mul]
   have hinvk : ∀ k : ℕ, ∀ v ∈ W, (a * c ^ k) v ∈ W := fun k v hv => by
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     exact haW _ (pow_apply_mem hcW k hv)
   have h1 : ∀ k : ℕ, ∑ i ∈ Finset.range p, ((a * c ^ k) ^ i) w = 0 := fun k =>
     orbitSum_eq_zero (hpowk k) (hinvk k) (hacf k) hw
@@ -279,7 +279,7 @@ theorem eq_bot_of_fpf_pair {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {a c : V ≃
     rw [← pow_mul, mul_comm]
   have h3 : ∑ k ∈ Finset.range p, ∑ i ∈ Finset.range p, ((a * c ^ k) ^ i) w = w := by
     have e1 : ∀ k i : ℕ, ((a * c ^ k) ^ i) w = (a ^ i) ((c ^ (k * i)) w) := fun k i => by
-      rw [(hcomm k).mul_pow, ← pow_mul, LinearEquiv.mul_apply]
+      rw [(hcomm k).mul_pow, ← pow_mul, mul_apply_eq_comp]
     simp_rw [e1]
     rw [Finset.sum_comm]
     have e2 : ∀ i ∈ Finset.range p,
@@ -308,7 +308,7 @@ theorem pow_sub_mem_commSp (e : V ≃ₗ[ZMod 2] V) (x : V) (i : ℕ) : (e ^ i) 
   | zero => simp
   | succ i ih =>
     have h : (e ^ (i + 1)) x - x = (e ((e ^ i) x) - (e ^ i) x) + ((e ^ i) x - x) := by
-      rw [pow_succ', LinearEquiv.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       abel
     rw [h]
     exact Submodule.add_mem _ (mem_commSp_iff.2 ⟨_, rfl⟩) ih
@@ -320,7 +320,7 @@ theorem commSp_fpf {e : V ≃ₗ[ZMod 2] V} {p : ℕ} (hp : Odd p) (hep : e ^ p 
     rw [Finset.sum_congr rfl (fun i _ => pow_apply_eq_self hew i), sum_range_odd hp]
   have h2 : ∑ i ∈ Finset.range p, (e ^ i) (e v - v) = 0 := by
     have : ∀ i ∈ Finset.range p, (e ^ i) (e v - v) = (e ^ (i + 1)) v - (e ^ i) v := fun i _ => by
-      rw [map_sub, pow_succ, LinearEquiv.mul_apply]
+      rw [map_sub, pow_succ, mul_apply_eq_comp]
     rw [Finset.sum_congr rfl this, Finset.sum_range_sub (fun i => (e ^ i) v), hep]
     simp
   rw [← h1, h2]
@@ -329,7 +329,7 @@ theorem commSp_invariant {e g : V ≃ₗ[ZMod 2] V} (hge : g * e = e * g) {w : V
     (hw : w ∈ commSp e) : g w ∈ commSp e := by
   obtain ⟨v, rfl⟩ := mem_commSp_iff.1 hw
   refine mem_commSp_iff.2 ⟨g v, ?_⟩
-  rw [map_sub, ← LinearEquiv.mul_apply, ← hge, LinearEquiv.mul_apply]
+  rw [map_sub, ← mul_apply_eq_comp, ← hge, mul_apply_eq_comp]
 
 theorem commSp_ne_bot {e : V ≃ₗ[ZMod 2] V} (he : e ≠ 1) : commSp e ≠ ⊥ := by
   intro h
@@ -494,8 +494,8 @@ theorem glueE_pow {W W' : Submodule (ZMod 2) V} (hc : IsCompl W W') (g : V ≃�
     induction n generalizing _w with
     | zero => rfl
     | succ n ih =>
-      rw [pow_succ, LinearEquiv.mul_apply, glueE_left hc _ _ hw, ih _ (hg _w hw), pow_succ,
-        LinearEquiv.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp, glueE_left hc _ _ hw, ih _ (hg _w hw), pow_succ,
+        mul_apply_eq_comp]
   · rw [glueE_right hc _ _ hx]
     exact pow_apply_eq_self (glueE_right hc _ _ hx) n
 
@@ -570,7 +570,7 @@ theorem exists_block_step {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G : Subgroup
           obtain ⟨hwW, hwg⟩ := Submodule.mem_inf.1 hw
           refine Submodule.mem_inf.2 ⟨hWE g' hg' w hwW, mem_fixSp_equiv.2 ?_⟩
           have : g (g' w) = g' (g w) := by
-            rw [← LinearEquiv.mul_apply, hEc g hg g' hg', LinearEquiv.mul_apply]
+            rw [← mul_apply_eq_comp, hEc g hg g' hg', mul_apply_eq_comp]
           rw [this, mem_fixSp_equiv.1 hwg]
         · intro w hw hfix
           exact hWC w (Submodule.mem_inf.1 hw).1 hfix
@@ -598,10 +598,10 @@ theorem exists_block_step {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G : Subgroup
     obtain ⟨w, hw, hne⟩ := hcon (k * (p - 1))
     apply hne
     have h1 : (e₁ ^ k) ((e₁ ^ (k * (p - 1))) w) = w := by
-      rw [← LinearEquiv.mul_apply, ← pow_add, hkey k, pow_mul, hEp e₁ he₁, one_pow]
+      rw [← mul_apply_eq_comp, ← pow_add, hkey k, pow_mul, hEp e₁ he₁, one_pow]
       rfl
     have h2 := hcon' ((e₁ ^ (k * (p - 1))) w) (pow_apply_mem (hWE e₁ he₁) (k * (p - 1)) hw)
-    rw [LinearEquiv.mul_apply, h1] at h2
+    rw [mul_apply_eq_comp, h1] at h2
     exact h2
   set K := E ⊓ ptw W with hK
   have hKE : K ≤ E := inf_le_left
@@ -617,8 +617,8 @@ theorem exists_block_step {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G : Subgroup
       obtain ⟨k, hk⟩ := hB' e₁ he₁ hmov₁ g hg
       have hgK : g * e₁ ^ (k * (p - 1)) ∈ K := by
         refine Subgroup.mem_inf.2 ⟨mul_mem hg (pow_mem he₁ _), fun w hw => ?_⟩
-        rw [LinearEquiv.mul_apply, hk _ (pow_apply_mem (hWE e₁ he₁) _ hw),
-          ← LinearEquiv.mul_apply, ← pow_add, hkey k, pow_mul, hEp e₁ he₁, one_pow]
+        rw [mul_apply_eq_comp, hk _ (pow_apply_mem (hWE e₁ he₁) _ hw),
+          ← mul_apply_eq_comp, ← pow_add, hkey k, pow_mul, hEp e₁ he₁, one_pow]
         rfl
       have : g = g * e₁ ^ (k * (p - 1)) * e₁ ^ k := by
         rw [mul_assoc, ← pow_add, add_comm, hkey k, pow_mul, hEp e₁ he₁, one_pow, mul_one]
@@ -651,9 +651,9 @@ theorem exists_block_step {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G : Subgroup
           · rw [glueE_left hWc.symm _ _ hx]; rfl
         map_mul' := fun g h => by
           refine linearEquiv_ext_of_isCompl hWc (fun w hw => ?_) (fun x hx => ?_)
-          · rw [LinearEquiv.mul_apply, glueE_right hWc.symm _ _ hw, glueE_right hWc.symm _ _ hw,
+          · rw [mul_apply_eq_comp, glueE_right hWc.symm _ _ hw, glueE_right hWc.symm _ _ hw,
               glueE_right hWc.symm _ _ hw]
-          · rw [LinearEquiv.mul_apply, glueE_left hWc.symm (h : V ≃ₗ[ZMod 2] V) _ hx,
+          · rw [mul_apply_eq_comp, glueE_left hWc.symm (h : V ≃ₗ[ZMod 2] V) _ hx,
               glueE_left hWc.symm (g : V ≃ₗ[ZMod 2] V) _ (hWperpE h.1 h.2 x hx),
               glueE_left hWc.symm _ (hWperpE (g * h).1 (g * h).2) hx]
             rfl }
@@ -700,9 +700,9 @@ theorem exists_block_step {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G : Subgroup
       rintro _ ⟨g, rfl⟩ d hd
       have h1 : ρ g * c = c * ρ g := by
         refine linearEquiv_ext_of_isCompl hWc (fun w hw => ?_) (fun x hx => ?_)
-        · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hcW w hw,
+        · rw [mul_apply_eq_comp, mul_apply_eq_comp, hcW w hw,
             hρappW g _ (hWE e₀ he₀E w hw), hρappW g w hw, hcW w hw]
-        · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hcW' x hx, hρapp g x hx,
+        · rw [mul_apply_eq_comp, mul_apply_eq_comp, hcW' x hx, hρapp g x hx,
             hcW' _ (hWperpE g.1 g.2 x hx)]
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hd
       exact ((Commute.zpow_right h1) j).eq
@@ -792,9 +792,9 @@ theorem exists_block_step {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G : Subgroup
       have hfiso : IsIsom B f := hG.1 f (hF hf).1
       have h1 : f * b = b * f := by
         refine linearEquiv_ext_of_isCompl hWc (fun w hw => ?_) (fun x hx => ?_)
-        · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hFW f hf _ (hWE b hbE w hw),
+        · rw [mul_apply_eq_comp, mul_apply_eq_comp, hFW f hf _ (hWE b hbE w hw),
             hFW f hf w hw]
-        · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hbW x hx,
+        · rw [mul_apply_eq_comp, mul_apply_eq_comp, hbW x hx,
             hbW _ (apply_mem_orth_of_ptw hfiso (hFW f hf) hx)]
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hd
       exact ((Commute.zpow_right h1) j).eq
@@ -906,8 +906,8 @@ theorem aeval_apply_of_fixed {y : V ≃ₗ[ZMod 2] V} {x : V} (hx : y x = x) (f 
   induction f using Polynomial.induction_on' with
   | add f g hf hg => rw [map_add, LinearMap.add_apply, hf, hg, eval_add, add_smul]
   | monomial n c =>
-    rw [aeval_monomial, eval_monomial, one_pow, mul_one, Module.End.mul_apply,
-      Module.algebraMap_end_apply, Module.End.pow_apply]
+    rw [aeval_monomial, eval_monomial, one_pow, mul_one, mul_apply_eq_comp,
+      Module.algebraMap_end_apply, pow_apply_eq_iterate]
     congr 1
     exact Function.iterate_fixed hx n
 
@@ -916,7 +916,7 @@ theorem aeval_mem_of_invariant {y : V →ₗ[ZMod 2] V} {W : Submodule (ZMod 2) 
   induction f using Polynomial.induction_on' with
   | add f g hf hg => rw [map_add, LinearMap.add_apply]; exact W.add_mem hf hg
   | monomial n c =>
-    rw [aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply, Module.End.pow_apply]
+    rw [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply, pow_apply_eq_iterate]
     refine W.smul_mem c ?_
     induction n with
     | zero => simpa using hw
@@ -1008,7 +1008,7 @@ theorem exists_factor_of_block (hQ : (polarBilin Q).Nondegenerate) {p : ℕ} (hp
   obtain ⟨w, hw, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hW0
   have hsum := congrArg (fun f : Module.End (ZMod 2) V => f w)
     (sum_primaryProjection (x := b.toLinearMap) hx.squarefree_minpoly)
-  simp only [LinearMap.sum_apply, Module.End.one_apply] at hsum
+  simp only [LinearMap.sum_apply, one_apply_eq_self] at hsum
   obtain ⟨h, hh, hπ⟩ : ∃ h ∈ primaryFactors b.toLinearMap,
       primaryProjection b.toLinearMap h w ≠ 0 := by
     by_contra hcon
@@ -1066,7 +1066,7 @@ theorem mem_primaryFactors_of_ne_bot' {x : Module.End (ZMod 2) V} {h : (ZMod 2)[
   rw [mem_primaryComponent] at hw
   rw [Submodule.mem_bot]
   have h2 : (aeval x u * aeval x h) w = w := by rw [h1]; rfl
-  rw [Module.End.mul_apply, hw, map_zero] at h2
+  rw [mul_apply_eq_comp, hw, map_zero] at h2
   exact h2.symm
 
 omit [FiniteDimensional (ZMod 2) V] in
@@ -1075,7 +1075,7 @@ theorem aeval_pow_eq_zero {y : Module.End (ZMod 2) V} {h₁ h₂ : (ZMod 2)[X]} 
   obtain ⟨q, hq⟩ := hdvd
   have : aeval (y ^ k) h₁ = aeval y (h₁.comp (X ^ k)) := by
     rw [Polynomial.aeval_comp, map_pow, aeval_X]
-  rw [this, hq, mul_comm, map_mul, Module.End.mul_apply, hv, map_zero]
+  rw [this, hq, mul_comm, map_mul, mul_apply_eq_comp, hv, map_zero]
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem symm_pow (b : V ≃ₗ[ZMod 2] V) (k : ℕ) : (b ^ k).symm = b.symm ^ k := by
@@ -1633,15 +1633,15 @@ theorem add_self_zmod_two (x : V) : x + x = 0 := by
   rw [this, zero_smul]
 
 theorem isRestrClosed_isometryGroup (hBs : ∀ x y, B x y = B y x) :
-    IsRestrClosed B (TauCeti.BilinForm.isometryGroup B) := by
-  refine ⟨fun g hg => TauCeti.BilinForm.mem_isometryGroup_iff.1 hg,
+    IsRestrClosed B (LinearMap.BilinForm.isometryGroup B) := by
+  refine ⟨fun g hg => LinearMap.BilinForm.mem_isometryGroup_iff.1 hg,
     fun g hg W hW hgW g' h1 h2 => ?_⟩
-  rw [TauCeti.BilinForm.mem_isometryGroup_iff]
+  rw [LinearMap.BilinForm.mem_isometryGroup_iff]
   intro v v'
   have hc := isCompl_of_nondeg hBs hW
   obtain ⟨w, hw, x, hx, rfl⟩ := exists_add_of_isCompl hc v
   obtain ⟨w', hw', x', hx', rfl⟩ := exists_add_of_isCompl hc v'
-  have hgiso := TauCeti.BilinForm.mem_isometryGroup_iff.1 hg
+  have hgiso := LinearMap.BilinForm.mem_isometryGroup_iff.1 hg
   have e1 : B (g w) x' = 0 := hx' _ (hgW w hw)
   have e2 : B x (g w') = 0 := by rw [hBs]; exact hx _ (hgW w' hw')
   have e3 : B w x' = 0 := hx' _ hw
@@ -1660,8 +1660,8 @@ theorem tvE_apply (a x : V) : tvE hBa a x = x + B x a • a := by
   rw [symplecticTransvection_apply, one_mul]
 
 omit [FiniteDimensional (ZMod 2) V] in
-theorem tvE_mem (a : V) : tvE hBa a ∈ TauCeti.BilinForm.isometryGroup B := by
-  rw [TauCeti.BilinForm.mem_isometryGroup_iff]
+theorem tvE_mem (a : V) : tvE hBa a ∈ LinearMap.BilinForm.isometryGroup B := by
+  rw [LinearMap.BilinForm.mem_isometryGroup_iff]
   intro x y
   exact (mem_bilinIsometryGroup.1 (symplecticTransvection_mem_bilinIsometryGroup hBa a 1)) x y
 
@@ -1669,19 +1669,19 @@ omit [FiniteDimensional (ZMod 2) V] in
 theorem conj_tvE {g : V ≃ₗ[ZMod 2] V} (hg : IsIsom B g) (a : V) :
     g * tvE hBa a * g⁻¹ = tvE hBa (g a) := by
   ext x
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, tvE_apply, tvE_apply, map_add, map_smul,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, tvE_apply, tvE_apply, map_add, map_smul,
     apply_inv_apply]
   congr 2
   rw [← hg (g⁻¹ x) a, apply_inv_apply]
 
 theorem isometryGroup_le_of_tvE (hB : B.Nondegenerate) {H : Subgroup (V ≃ₗ[ZMod 2] V)}
-    (hH : ∀ a, tvE hBa a ∈ H) : TauCeti.BilinForm.isometryGroup B ≤ H := by
+    (hH : ∀ a, tvE hBa a ∈ H) : LinearMap.BilinForm.isometryGroup B ≤ H := by
   intro g hg
   let ε := LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) V
   have h1 : ε.symm g ∈ bilinIsometryGroup B := by
     rw [mem_bilinIsometryGroup]
     intro x y
-    exact TauCeti.BilinForm.mem_isometryGroup_iff.1 hg x y
+    exact LinearMap.BilinForm.mem_isometryGroup_iff.1 hg x y
   rw [alternating_transvection_generation hBa hB] at h1
   have h2 : Subgroup.closure {t | ∃ (a : V) (c : ZMod 2), t = symplecticTransvection B hBa a c} ≤
       H.comap ε.toMonoidHom := by
@@ -1700,10 +1700,10 @@ theorem isometryGroup_le_iSup_centralizer (hBs : ∀ x y, B x y = B y x) (hB : B
     {r : ℕ} {b : Fin r → V ≃ₗ[ZMod 2] V} {W : Fin r → Submodule (ZMod 2) V}
     (hbl : ∀ i, IsBlock B (b i) (W i)) (hbiso : ∀ i, IsIsom B (b i))
     (horth : ∀ i j, i ≠ j → W i ≤ B.orthogonal (W j)) {s : ℕ} (hs : s + 2 ≤ r) :
-    TauCeti.BilinForm.isometryGroup B ≤ ⨆ (S : Finset (Fin r)) (_ : S.card = s),
-      TauCeti.BilinForm.isometryGroup B ⊓ Subgroup.centralizer (b '' (S : Set (Fin r))) := by
+    LinearMap.BilinForm.isometryGroup B ≤ ⨆ (S : Finset (Fin r)) (_ : S.card = s),
+      LinearMap.BilinForm.isometryGroup B ⊓ Subgroup.centralizer (b '' (S : Set (Fin r))) := by
   classical
-  set G := TauCeti.BilinForm.isometryGroup B with hG
+  set G := LinearMap.BilinForm.isometryGroup B with hG
   set H := ⨆ (S : Finset (Fin r)) (_ : S.card = s), G ⊓ Subgroup.centralizer (b '' (S : Set (Fin r)))
     with hH
   have hHG : H ≤ G := iSup_le fun S => iSup_le fun _ => inf_le_left
@@ -1799,11 +1799,11 @@ theorem isometryGroup_le_iSup_centralizer (hBs : ∀ x y, B x y = B y x) (hB : B
         omega
       obtain ⟨h', hh', i', j', hij', hk'⟩ := ih _ hlt (tvE hBa a v) rfl
       refine ⟨h' * tvE hBa a, mul_mem hh' (hcov a i j hij hacov), i', j', hij', fun k hki hkj => ?_⟩
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       exact hk' k hki hkj
   refine isometryGroup_le_of_tvE hBa hB fun v => ?_
   obtain ⟨h, hh, i, j, hij, hk⟩ := hcollapse _ v rfl
-  have hhiso : IsIsom B h := TauCeti.BilinForm.mem_isometryGroup_iff.1 (hHG hh)
+  have hhiso : IsIsom B h := LinearMap.BilinForm.mem_isometryGroup_iff.1 (hHG hh)
   have h1 := conj_tvE hBa hhiso v
   have h2 : tvE hBa v = h⁻¹ * tvE hBa (h v) * h := by
     rw [← h1]
@@ -1972,25 +1972,25 @@ theorem mem_statedSp_iff {n : ℕ} (A : GL (Fin n ⊕ Fin n) (ZMod 2)) :
     exact h x y
 
 theorem nonempty_statedSp_mulEquiv (n : ℕ) :
-    Nonempty (↥(StatedSp n (ZMod 2)) ≃* ↥(TauCeti.BilinForm.isometryGroup (spForm n))) := by
+    Nonempty (↥(StatedSp n (ZMod 2)) ≃* ↥(LinearMap.BilinForm.isometryGroup (spForm n))) := by
   let e : GL (Fin n ⊕ Fin n) (ZMod 2) ≃* ((Fin n ⊕ Fin n → ZMod 2) ≃ₗ[ZMod 2]
       (Fin n ⊕ Fin n → ZMod 2)) :=
     Matrix.GeneralLinearGroup.toLin.trans
       (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) _)
   have he : ∀ (A : GL (Fin n ⊕ Fin n) (ZMod 2)) x, e A x = (A : Matrix _ _ (ZMod 2)) *ᵥ x :=
     fun _ _ => rfl
-  have hmap : (StatedSp n (ZMod 2)).map e.toMonoidHom = TauCeti.BilinForm.isometryGroup (spForm n) := by
+  have hmap : (StatedSp n (ZMod 2)).map e.toMonoidHom = LinearMap.BilinForm.isometryGroup (spForm n) := by
     ext g
     constructor
     · rintro ⟨A, hA, rfl⟩
-      rw [TauCeti.BilinForm.mem_isometryGroup_iff]
+      rw [LinearMap.BilinForm.mem_isometryGroup_iff]
       intro x y
       simp only [MulEquiv.coe_toMonoidHom, he]
       exact (mem_statedSp_iff A).1 hA x y
     · intro hg
       refine ⟨e.symm g, (mem_statedSp_iff _).2 fun x y => ?_, by simp⟩
       rw [← he, ← he, MulEquiv.apply_symm_apply]
-      exact TauCeti.BilinForm.mem_isometryGroup_iff.1 hg x y
+      exact LinearMap.BilinForm.mem_isometryGroup_iff.1 hg x y
   exact ⟨(e.subgroupMap (StatedSp n (ZMod 2))).trans (MulEquiv.subgroupCongr hmap)⟩
 
 end SpModel
@@ -2134,7 +2134,7 @@ theorem inputI2319Sp_holds : OmegaFacts2.InputI2319Sp := by
     Claims138.pRank_split hp hB hsplit hinf
   have hFea : IsElemAbelian p F := hB.mono inf_le_left
   obtain ⟨Φ₀⟩ := nonempty_statedSp_mulEquiv n
-  set G := TauCeti.BilinForm.isometryGroup (spForm n) with hG
+  set G := LinearMap.BilinForm.isometryGroup (spForm n) with hG
   let Φ : ↥J ≃* ↥G := e₁.trans Φ₀
   let ι : ↥J →* ((Fin n ⊕ Fin n → ZMod 2) ≃ₗ[ZMod 2] (Fin n ⊕ Fin n → ZMod 2)) :=
     G.subtype.comp Φ.toMonoidHom
@@ -2174,7 +2174,7 @@ theorem inputI2319Sp_holds : OmegaFacts2.InputI2319Sp := by
     rw [hF'card, Claims138.card_eq_pow_pRank hp hFea] at this
     exact (Nat.pow_right_injective hp.two_le this).symm
   have hbiso : ∀ i, IsIsom (spForm n) (b i) := fun i =>
-    TauCeti.BilinForm.mem_isometryGroup_iff.1 (hF'G (hbE i))
+    LinearMap.BilinForm.mem_isometryGroup_iff.1 (hF'G (hbE i))
   choose f hfF hfb using fun i => Subgroup.mem_map.1 (hbE i)
   have hfF' : ∀ i, ((f i : ↥J) : X) ∈ F := fun i => Subgroup.mem_subgroupOf.1 (hfF i)
   have hfB : ∀ i, ((f i : ↥J) : X) ∈ B := fun i => (Subgroup.mem_inf.1 (hfF' i)).1

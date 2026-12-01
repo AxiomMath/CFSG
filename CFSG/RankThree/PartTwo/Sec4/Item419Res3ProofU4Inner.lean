@@ -39,7 +39,7 @@ theorem map_centralizer_singleton (e : Y ≃* Y') (x : Y) :
   simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨z, hz, rfl⟩
-    rw [← map_mul, ← map_mul, hz]
+    exact hz.map e.toMonoidHom
   · intro hy
     refine ⟨e.symm y, ?_, by simp⟩
     apply e.injective

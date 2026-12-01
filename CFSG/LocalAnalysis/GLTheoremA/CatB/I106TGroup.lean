@@ -271,7 +271,7 @@ theorem mk_mem_center_of_centModSubgroup {J : Subgroup G} (x : ↥J)
     exact h
   have key : (l * x)⁻¹ * (x * l) = x⁻¹ * (l⁻¹ * x * l * x⁻¹) * x⁻¹⁻¹ := by group
   rw [key]
-  exact Subgroup.Normal.conj_mem inferInstance _ hc _
+  exact (GLAPPrimeCore.normal 3 ↥J).conj_mem _ hc _
 
 theorem eq_one_of_centMod {J : Subgroup G} (F : Subgroup ↥J)
     (E : Subgroup (↥J ⧸ GLAPPrimeCore 3 ↥J))

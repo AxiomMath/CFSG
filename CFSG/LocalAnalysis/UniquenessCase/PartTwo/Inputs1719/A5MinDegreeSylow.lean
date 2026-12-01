@@ -62,6 +62,7 @@ open scoped Pointwise
 theorem four_le_dMinDeg_of_isAlt_five {X : Type} [Group X] (hX : IsAlt X 5) :
     4 ≤ dMinDeg X := by
   obtain ⟨e⟩ := hX
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : Finite X := Finite.of_equiv _ e.symm.toEquiv
   have : IsSimpleGroup X := e.isSimpleGroup
   have : Nontrivial X := IsSimpleGroup.toNontrivial
@@ -87,6 +88,7 @@ theorem exists_isPGroup_sup_map_eq_top_of_isAlt_five {X : Type} [Group X] (hX : 
     {α : MulAut X} (hα : α ≠ 1) :
     ∃ P : Subgroup X, IsPGroup 2 P ∧ P ⊔ P.map α.toMonoidHom = ⊤ := by
   obtain ⟨e⟩ := hX
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set α' : MulAut (alternatingGroup (Fin 5)) := MulAut.congr e α with hα'def
   have hα' : α' ≠ 1 := by

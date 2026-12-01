@@ -66,12 +66,12 @@ private theorem pow_two_eq_of_mul_odd {a b O O' : ℕ} (hO : Odd O) (hO' : Odd O
     (h : 2 ^ a * O = 2 ^ b * O') : a = b := by
   have hO0 : O ≠ 0 := fun h0 => by simp [h0] at hO
   have hO0' : O' ≠ 0 := fun h0 => by simp [h0] at hO'
-  have h2 := congrArg (padicValNat 2) h
-  rw [padicValNat.mul (by positivity) hO0, padicValNat.mul (by positivity) hO0',
-    padicValNat.prime_pow, padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd
+  have h2 := congrArg (multiplicity 2) h
+  rw [Nat.multiplicity_mul (by positivity) hO0, Nat.multiplicity_mul (by positivity) hO0',
+    Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd
       (fun hd => (Nat.not_even_iff_odd.mpr hO) (even_iff_two_dvd.mpr hd)),
-    padicValNat.eq_zero_of_not_dvd
+    multiplicity_eq_zero_of_not_dvd
       (fun hd => (Nat.not_even_iff_odd.mpr hO') (even_iff_two_dvd.mpr hd))] at h2
   simpa using h2
 

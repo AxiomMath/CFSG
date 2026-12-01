@@ -21,7 +21,7 @@ theorem bitB_eq (v s : ℕ) : bitB v s = v.testBit s := by
   rw [Nat.land_comm]
   rcases Nat.and_one_is_mod (v >>> s) ▸ Nat.mod_two_eq_zero_or_one (v >>> s) with h | h <;>
     simp [Nat.land_comm, h]
-  all_goals rfl
+  rfl
 
 theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by
   cases y <;> rfl

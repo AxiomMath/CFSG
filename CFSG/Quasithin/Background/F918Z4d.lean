@@ -178,7 +178,9 @@ theorem rk_eq_rk_normalizer_add_one {V : Type} [CommGroup V] [Finite V]
     rw [hidx, inf_comm N A] at this
     exact this.symm
   unfold rk
-  rw [hcard, padicValNat.mul (by norm_num) (card_subgroup_pos _).ne', padicValNat_self]
+  simp only [Nat.padicValNat_def]
+  rw [hcard, Nat.multiplicity_mul (p := 2) (by norm_num) (card_subgroup_pos _).ne',
+    Nat.multiplicity_self (p := 2) (by norm_num)]
   omega
 
 end Z4d

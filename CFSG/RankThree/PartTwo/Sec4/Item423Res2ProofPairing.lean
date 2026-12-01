@@ -147,7 +147,7 @@ theorem not_isPerfect_projImage_glPi {π : Bool} {p f : ℕ} {K : Type} [Field K
   obtain ⟨δ, hδ⟩ := Sec14.exists_detPow_projImage (glPi π 3 (p ^ f) K) m hker
   apply hA₀m
   have h1 : commutator (projImage (glPi π 3 (p ^ f) K)) ≤ δ.ker :=
-    Abelianization.commutator_subset_ker δ
+    Group.Abelianization.commutator_le_ker δ
   rw [hperf.commutator_eq_top] at h1
   have h2 := h1 (Subgroup.mem_top ⟨Matrix.ProjGenLinGroup.mk A₀,
     Subgroup.mem_map.mpr ⟨A₀, hA₀, rfl⟩⟩)

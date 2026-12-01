@@ -52,10 +52,10 @@ theorem card_M0_cen (ι : Ah ≃* ↥(M₁ ⊔ M₂))
       refine ⟨(ι b).2, ?_⟩
       have := congrArg (fun w : Ah => (ι w : G))
         (Subgroup.mem_centralizer_singleton_iff.1 hb)
-      simpa [hιf] using this
+      simpa [hιf, commute_iff_eq] using this
     · rintro ⟨-, hy⟩
       refine ⟨a, Subgroup.mem_centralizer_singleton_iff.2 (ι.injective (Subtype.ext ?_)), rfl⟩
-      simpa [hιf] using hy
+      simpa [hιf, commute_iff_eq] using hy
   have hinj : Function.Injective (ι : Ah →* ↥(M₁ ⊔ M₂)) := ι.injective
   have hcard := Subgroup.card_map_of_injective (K := Subgroup.centralizer ({fhatA} : Set Ah)) hinj
   rw [hK, show Nat.card ↥(Subgroup.centralizer ({fhatA} : Set Ah)) = 1440 from

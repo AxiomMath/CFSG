@@ -122,7 +122,7 @@ theorem TBJOmData.rankOne_le_range {Q : QuadraticForm K V} {p : ℕ} [Fact p.Pri
     | zero => intro v; simp
     | succ n ih =>
       intro v
-      rw [pow_succ, pow_succ, Module.End.mul_apply, LinearEquiv.mul_apply, ih (h v), hφh v]
+      rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih (h v), hφh v]
   have hk : h ^ (2 ^ m) = 1 := by
     apply LinearMap.ext
     intro v

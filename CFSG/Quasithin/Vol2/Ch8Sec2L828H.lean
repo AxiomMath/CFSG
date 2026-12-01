@@ -159,7 +159,7 @@ theorem eq_range_alt5D_828 {Y : Subgroup (MulAut ↥(G6.coreMod 5))} (hXY : alt5
     have hsign : ∀ y : ↥Y, ρ y ∈ alternatingGroup ↥S := by
       have hYp : Group.IsPerfect ↥Y := Subgroup.isPerfect_iff.mpr hperf
       intro y
-      have hker := Abelianization.commutator_subset_ker (Equiv.Perm.sign.comp ρ)
+      have hker := Group.Abelianization.commutator_le_ker (Equiv.Perm.sign.comp ρ)
       exact hker (Group.IsPerfect.mem_commutator (G := ↥Y))
     have hcardS : Fintype.card ↥S = 5 := by
       have : Nat.card ↥S = Nat.card (Set.range t828) := rfl

@@ -64,7 +64,7 @@ theorem f1For_of_card_175560 (K : Type) [Group K] [Finite K] (hK : Nat.card K = 
   let S₀ : Sylow 2 (↥Y ⧸ N2) := default
   obtain ⟨m, -, ⟨φ⟩⟩ := hasDihedralSylowTwo_of_isLThreeTwo hY S₀
   have hfac : (168 : ℕ).factorization 2 = 3 := by
-    rw [Nat.factorization_def _ Nat.prime_two]; decide +kernel
+    rw [Nat.factorization_def _ Nat.prime_two, ← Nat.padicValNat_def]; decide +kernel
   have hS₀ : Nat.card (S₀ : Subgroup (↥Y ⧸ N2)) = 8 := by
     rw [Sylow.card_eq_multiplicity, hcard168, hfac]; norm_num
   let T : Subgroup K := ((S₀ : Subgroup (↥Y ⧸ N2)).map e.symm.toMonoidHom).map Y.subtype
@@ -74,7 +74,7 @@ theorem f1For_of_card_175560 (K : Type) [Group K] [Finite K] (hK : Nat.card K = 
         Y.subtype_injective)
   have hT : Nat.card T = 8 := by rw [← Nat.card_congr eT.toEquiv]; exact hS₀
   have hfacK : (175560 : ℕ).factorization 2 = 3 := by
-    rw [Nat.factorization_def _ Nat.prime_two]; decide +kernel
+    rw [Nat.factorization_def _ Nat.prime_two, ← Nat.padicValNat_def]; decide +kernel
   have hTsyl : Nat.card T = 2 ^ (Nat.card K).factorization 2 := by
     rw [hT, hK, hfacK]; norm_num
   let P : Sylow 2 K := Sylow.ofCard T hTsyl

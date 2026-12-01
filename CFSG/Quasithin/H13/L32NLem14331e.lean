@@ -100,7 +100,7 @@ theorem rho_comm (h14325 : Lemma14325One) (h1222 : Stmt12_2_2) (h12213 : Stmt12_
   have hne : ρt (D.π (g⁻¹ * z * g)) ≠ ρt (D.π (z * b)) := fun h =>
     C.pi_a_ne_pi_zb D h1222 h12213 (ρt.injective h)
   ext v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hρ, hρ, map_add, map_add, map_smul, map_smul]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hρ, hρ, map_add, map_add, map_smul, map_smul]
   congr 1
   rw [← L128A.HatU.B_rho D ⟨t, L14332.l32nH_le_normalizer_fsuU T V htH⟩ v,
     ← L128A.HatU.B_rho D ⟨t, L14332.l32nH_le_normalizer_fsuU T V htH⟩ v]
@@ -162,7 +162,7 @@ theorem false_of_case_ii (h14325 : Lemma14325One) (h1222 : Stmt12_2_2) (h12213 :
   have hcomm : ∀ {t : G} (htH : t ∈ l32nH T V), t ∈ Subgroup.normalizer (V : Set G) →
       φ (L14332.imgHom D ⟨t, htH⟩) ∈ Subgroup.centralizer ({w} : Set (Equiv.Perm (Fin 5))) := by
     intro t htH htV
-    rw [Subgroup.mem_centralizer_singleton_iff, hw, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hw, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     exact (C.rho_comm D h14325 h1222 h12213 h12810 h12813 htH htV ha ha1 haN)

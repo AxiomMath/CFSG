@@ -451,7 +451,7 @@ theorem u6_lemmaS_W (hσ : IsUnitaryInvolution σ) (hω : ω + σ ω = 1) (e : K
   have e1 : ∀ x : SUid σ 6, (e3uWact σ e ĝ)⁻¹ (e3uWact σ e x (e3uP0 σ e)) =
       e3uWact σ e (ĝ⁻¹ * x) (e3uP0 σ e) := by
     intro x
-    rw [map_mul, map_inv, LinearEquiv.mul_apply]
+    rw [map_mul, map_inv, mul_apply_eq_comp]
   refine ⟨e3uWact σ e ĥ₁, ⟨ĥ₁, rfl⟩, e3uWact σ e ĥ₂, ⟨ĥ₂, rfl⟩, u6_wact_mem_W0 hσ hω ĥ₁ hk₁,
     u6_wact_mem_W0 hσ hω ĥ₂ hk₂, ?_, ?_, ?_⟩
   · rw [e1]

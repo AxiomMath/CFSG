@@ -33,9 +33,9 @@ private lemma rad_sub_one_mem_perp {n : ℕ} {F : Type} [Field F]
   have hqinv : (natRep (StatedSp n F) q⁻¹) w = w := (inv_mem hq).1 w hw
   have hiso := isIsometric_natRep_statedSp n F q ((natRep (StatedSp n F) q⁻¹) w) v
   have hgg : natRep (StatedSp n F) q (natRep (StatedSp n F) q⁻¹ w) = w := by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   rw [hgg, hqinv] at hiso
-  simp only [LinearMap.sub_apply, Module.End.one_apply]
+  simp only [LinearMap.sub_apply, one_apply_eq_self]
   rw [(spForm n F).β_sub_right, hiso, sub_self]
 
 private lemma rad_sub_one_mem_of_mem_perp {n : ℕ} {F : Type} [Field F]
@@ -45,7 +45,7 @@ private lemma rad_sub_one_mem_of_mem_perp {n : ℕ} {F : Type} [Field F]
     (v : Fin n ⊕ Fin n → F)
     (hv : v ∈ (spForm n F).perp (Submodule.span F {a₁, a₂})) :
     (natRep (StatedSp n F) q - 1) v ∈ Submodule.span F {a₁, a₂} := by
-  simpa only [LinearMap.sub_apply, Module.End.one_apply] using hq.2 v hv
+  simpa only [LinearMap.sub_apply, one_apply_eq_self] using hq.2 v hv
 
 private lemma rad_sub_one_eq_zero_of_mem {n : ℕ} {F : Type} [Field F]
     {a₁ a₂ : Fin n ⊕ Fin n → F}
@@ -53,7 +53,7 @@ private lemma rad_sub_one_eq_zero_of_mem {n : ℕ} {F : Type} [Field F]
     {q : StatedSp n F} (hq : q ∈ sprad (Submodule.span F {a₁, a₂}) hW)
     (v : Fin n ⊕ Fin n → F) (hv : v ∈ Submodule.span F {a₁, a₂}) :
     (natRep (StatedSp n F) q - 1) v = 0 := by
-  simp only [LinearMap.sub_apply, Module.End.one_apply, hq.1 v hv, sub_self]
+  simp only [LinearMap.sub_apply, one_apply_eq_self, hq.1 v hv, sub_self]
 
 private lemma mul_three_eq_zero {n : ℕ} {F : Type} [Field F]
     {A : Submodule F (Fin n ⊕ Fin n → F)} {U W Z : Module.End F (Fin n ⊕ Fin n → F)}
@@ -135,9 +135,9 @@ private lemma isometry_relation {n : ℕ} {F : Type} [Field F]
       = 0 := by
   set T : Module.End F (Fin n ⊕ Fin n → F) := natRep (StatedSp n F) q - 1 with hT
   have hp : natRep (StatedSp n F) q p = p + T p := by
-    rw [hT]; simp only [LinearMap.sub_apply, Module.End.one_apply]; abel
+    rw [hT]; simp only [LinearMap.sub_apply, one_apply_eq_self]; abel
   have hr : natRep (StatedSp n F) q r = r + T r := by
-    rw [hT]; simp only [LinearMap.sub_apply, Module.End.one_apply]; abel
+    rw [hT]; simp only [LinearMap.sub_apply, one_apply_eq_self]; abel
   have h := isIsometric_natRep_statedSp n F q p r
   rw [hp, hr] at h
   rw [(spForm n F).add_left, (spForm n F).add_right, (spForm n F).add_right] at h
@@ -186,8 +186,8 @@ private lemma commutator_beta_self {n : ℕ} {F : Type} [Field F] [Finite F] [Ch
   have hmain : (spForm n F).β ((X * Y - Y * X) v) v = 0 := by
     have h1 : (spForm n F).β ((X * Y - Y * X) v) v
         = (spForm n F).β (X (Y v)) v - (spForm n F).β (Y (X v)) v := by
-      rw [LinearMap.sub_apply, (spForm n F).β_sub_left, Module.End.mul_apply,
-        Module.End.mul_apply]
+      rw [LinearMap.sub_apply, (spForm n F).β_sub_left, mul_apply_eq_comp,
+        mul_apply_eq_comp]
     rw [h1, hXY, hYX, hswap]
     simp only [CharTwo.neg_eq, sub_self]
   exact hmain
@@ -327,7 +327,7 @@ theorem commutator_sprad_le_spAltSiegel {n : ℕ} {F : Type} [Field F] [Finite F
   refine mem_spAltSiegel_of_mulVec c (fun v => ?_)
   have h1 : natRep (StatedSp n F) ⁅g, h⁆ v = v + Z v := by
     rw [hZeq']
-    simp only [LinearMap.add_apply, Module.End.one_apply]
+    simp only [LinearMap.add_apply, one_apply_eq_self]
   rw [← natRep_apply, h1, hc v]
   simp only [spForm_β, add_assoc]
 
@@ -337,14 +337,14 @@ private lemma mem_stabilizer_of_forall_apply_mem {n : ℕ} {F : Type} [Field F]
     q ∈ SymplecticFlag.stabilizer n F A := by
   have hleft : ∀ z, natRep (StatedSp n F) q⁻¹ (natRep (StatedSp n F) q z) = z := by
     intro z
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have hinj : Function.Injective (natRep (StatedSp n F) q) := by
     intro x y hxy
     have := congrArg (natRep (StatedSp n F) q⁻¹) hxy
     simpa only [hleft] using this
   have hsurj : Function.Surjective (natRep (StatedSp n F) q) :=
     fun y => ⟨natRep (StatedSp n F) q⁻¹ y, by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]⟩
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]⟩
   have hmap : A.map (natRep (StatedSp n F) q) = A := by
     refine Submodule.eq_of_le_of_finrank_eq (fun w hw => ?_) ?_
     · obtain ⟨a, ha, rfl⟩ := hw

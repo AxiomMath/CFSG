@@ -107,7 +107,7 @@ private theorem ggQ2Sub_exists_refl_moves (A : Subgroup (V ≃ₗ[ZMod 3] V)) (x
   · simp
   · intro a b _ _ iha ihb
     obtain ⟨μ, hμ⟩ := Submodule.mem_span_singleton.mp ihb
-    rw [LinearEquiv.mul_apply, ← hμ, map_smul]
+    rw [mul_apply_eq_comp, ← hμ, map_smul]
     exact Submodule.smul_mem _ μ iha
   · intro a _ iha
     obtain ⟨μ, hμ⟩ := Submodule.mem_span_singleton.mp iha
@@ -129,7 +129,7 @@ private theorem ggQ2Sub_commutator_apply (c : ι → V) (α : ι → Module.Dual
     (hs : ∀ i v, s i v = v - α i v • c i) {g : V ≃ₗ[ZMod 3] V} (i : ι)
     (hgc : g (c i) = c i) (v : V) :
     (s i * g * s i * g.symm) v = v - α i (g (g.symm v) - g.symm v) • c i := by
-  simp only [LinearEquiv.mul_apply, hs, map_sub, map_smul, hgc,
+  simp only [mul_apply_eq_comp, hs, map_sub, map_smul, hgc,
     LinearEquiv.apply_symm_apply, hαc i]
   module
 
@@ -138,7 +138,7 @@ private theorem ggQ2Sub_commutator_apply_smul (c : ι → V) (α : ι → Module
     (hs : ∀ i v, s i v = v - α i v • c i) {g : V ≃ₗ[ZMod 3] V} (i : ι) {ε : ZMod 3}
     (hgc : g (c i) = ε • c i) (v : V) :
     (s i * g * s i * g.symm) v - v = (ε * α i (g.symm v) - α i v) • c i := by
-  simp only [LinearEquiv.mul_apply, hs, map_sub, map_smul, hgc,
+  simp only [mul_apply_eq_comp, hs, map_sub, map_smul, hgc,
     LinearEquiv.apply_symm_apply, hαc i]
   module
 
@@ -209,7 +209,7 @@ theorem ggQ2Sub_R_move (A : Subgroup (V ≃ₗ[ZMod 3] V)) (hTF : TransvectionFr
     simp
   · intro a b _ _ iha ihb w
     have hxy : (a * b) w - w = (a (b w) - b w) + (b w - w) := by
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       abel
     rw [hxy]
     exact U.add_mem (iha (b w)) (ihb w)
@@ -343,7 +343,7 @@ theorem ggQ2Sub_scalar_x (A : Subgroup (V ≃ₗ[ZMod 3] V)) (hTF : Transvection
         exact U.sub_mem (by rw [hg_inv_smul u hu]; exact U.smul_mem _ hu)
           (U.smul_mem _ (hHU (Submodule.subset_span ⟨i, rfl⟩)))
       have hg_scalar : g (s i (g.symm u)) = ε • s i (g.symm u) := hU _ hsu_mem
-      calc k u = s i (g (s i (g.symm u))) := by simp only [k, LinearEquiv.mul_apply]
+      calc k u = s i (g (s i (g.symm u))) := by simp only [k, mul_apply_eq_comp]
         _ = s i (ε • s i (g.symm u)) := by rw [hg_scalar]
         _ = ε • s i (s i (g.symm u)) := by rw [map_smul]
         _ = ε • g.symm u := by rw [ggQ2Sub_s_apply_apply c α hαc s hs i (g.symm u)]
@@ -357,7 +357,7 @@ theorem ggQ2Sub_scalar_x (A : Subgroup (V ≃ₗ[ZMod 3] V)) (hTF : Transvection
     have hk1 : ∀ v, k v = v :=
       ggQ2Sub_eq_one A hTF c α hαc s hs hsA x hfix U hHU hkA hkU hkV
     have hkgx : k (g x) = s i (g x) := by
-      simp only [k, LinearEquiv.mul_apply]
+      simp only [k, mul_apply_eq_comp]
       simp [hs, hxfix]
     have hgi : s i (g x) = g x := by
       rw [← hkgx]
@@ -410,7 +410,7 @@ theorem ggQ2Sub_not_neg (A : Subgroup (V ≃ₗ[ZMod 3] V)) (hTF : TransvectionF
           simp
         have h4 : r₀ (r (r₀⁻¹ (r⁻¹ u))) = u := by
           rw [h3, hneg (-u) (U.neg_mem hu), neg_neg]
-        calc k u = r₀ (r (r₀⁻¹ (r⁻¹ u))) := by simp only [k, LinearEquiv.mul_apply]
+        calc k u = r₀ (r (r₀⁻¹ (r⁻¹ u))) := by simp only [k, mul_apply_eq_comp]
           _ = u := h4
       have hkV : ∀ v, k v - v ∈ U :=
         ggQ2Sub_R_move A hTF c α hαc s hs hsR x hfix U hHU hRU hRx k hk_mem
@@ -455,7 +455,7 @@ theorem ggQ2Sub_not_neg (A : Subgroup (V ≃ₗ[ZMod 3] V)) (hTF : TransvectionF
       have he' : r₀ e = e := sub_eq_zero.mp he
       have hre : r₀ (r e) = r (r₀ e) := by
         have h := congrArg (fun (f : V ≃ₗ[ZMod 3] V) => f e) (hcomm r hr)
-        simpa only [LinearEquiv.mul_apply] using h
+        simpa only [mul_apply_eq_comp] using h
       rw [hre, he', sub_self]
     have hE : ∀ i, ∀ e ∈ E, α i e • c i ∈ E := by
       intro i e he
@@ -543,7 +543,7 @@ theorem ggQ2Sub_not_neg (A : Subgroup (V ≃ₗ[ZMod 3] V)) (hTF : TransvectionF
       ext v
       rw [Module.reflection_apply]
       calc t'' v = r₀ (r₀⁻¹ v - φ' (r₀⁻¹ v) • c') := by
-            simp only [t'', LinearEquiv.mul_apply, Module.reflection_apply]
+            simp only [t'', mul_apply_eq_comp, Module.reflection_apply]
         _ = v + φ' (r₀⁻¹ v) • c' := by
             rw [map_sub, map_smul, show r₀ (r₀⁻¹ v) = v from r₀.apply_symm_apply v,
               hneg c' hc'U]

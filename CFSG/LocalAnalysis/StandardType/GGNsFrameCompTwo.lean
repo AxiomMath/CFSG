@@ -59,7 +59,7 @@ theorem sub_mem_rng (hA : MaxElemAb p A) (j : Fin F.r) (k : ℕ) (u : Fin n → 
   have hz' : lin (F.b j ^ k) z = z := by
     induction k with
     | zero => rw [pow_zero, lin_one]; rfl
-    | succ k ih => rw [pow_succ, lin_mul, Module.End.mul_apply, F.b_off j z hz]; exact ih
+    | succ k ih => rw [pow_succ, lin_mul, mul_apply_eq_comp, F.b_off j z hz]; exact ih
   rw [map_add, hz', add_sub_add_right_eq_sub]
   exact (rng (F.y j)).sub_mem (rng_inv hA (F.y_mem j) (A.pow_mem (F.b_mem j) k) m hm) hm
 
@@ -71,7 +71,7 @@ theorem lin_pow_on (hA : MaxElemAb p A) {s : Multiplicative (Fin F.r → ZMod p)
   | succ N ih =>
     have hu' : lin (F.y j ^ ((toAdd s j).val * N)) u ∈ rng (F.y j) :=
       rng_inv hA (F.y_mem j) (A.pow_mem (F.y_mem j) _) u hu
-    rw [pow_succ', Module.End.mul_apply, ih hu, ← hs, F.ι_on s j _ hu', ← Module.End.mul_apply,
+    rw [pow_succ', mul_apply_eq_comp, ih hu, ← hs, F.ι_on s j _ hu', ← mul_apply_eq_comp,
       ← lin_mul, ← pow_add, Nat.mul_succ, add_comm]
 
 theorem inv_of_xinv (hA : MaxElemAb p A) {s : Multiplicative (Fin F.r → ZMod p)}
@@ -151,17 +151,17 @@ theorem exists_two_pieces_orbW (hA : MaxElemAb p A) (hxA : x ∈ A) (a : primary
       _ = lin (F.ι (ofAdd (Pi.single j (((toAdd s j).val : ℕ) : ZMod p)) *
           ofAdd (toAdd s - Pi.single j (toAdd s j)))) v := by rw [← hsplit]
       _ = lin (F.b j ^ (toAdd s j).val) v := by
-        rw [map_mul, lin_mul, Module.End.mul_apply, hrest, F.ι_single_pow]
+        rw [map_mul, lin_mul, mul_apply_eq_comp, hrest, F.ι_single_pow]
   have hinvV : ∀ v ∈ primaryComponent (Xe x) (a : K[X]),
       (lin x - 1) v ∈ primaryComponent (Xe x) (a : K[X]) := fun v hv => by
-    rw [LinearMap.sub_apply, Module.End.one_apply]
+    rw [LinearMap.sub_apply, one_apply_eq_self]
     exact Submodule.sub_mem _ (apply_mem_primaryComponent (Commute.refl _) hv) hv
   set T := (lin x - 1).restrict hinvV with hT
   have hTinj : Function.Injective T := by
     rw [injective_iff_map_eq_zero]
     rintro ⟨u, hu⟩ hu0
     have h1 : (lin x - 1) u = 0 := congrArg Subtype.val hu0
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h1
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h1
     exact Subtype.ext (eq_zero_of_fix_primaryComponent a.2 ha1 hu h1)
   have hTsurj := LinearMap.injective_iff_surjective.mp hTinj
   have hVaU : primaryComponent (Xe x) (a : K[X]) ≤ rng (F.y j) := by

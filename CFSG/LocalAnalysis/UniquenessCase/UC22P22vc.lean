@@ -39,7 +39,7 @@ variable {H : Type} [Group H] {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
 
 private theorem uc22p22vc_apply_mul (ρ : Representation (ZMod 2) H W) (g h : H) (w : W) :
     ρ (g * h) w = ρ g (ρ h w) := by
-  rw [map_mul, Module.End.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
 
 private theorem uc22p22vc_exists_fixed {K : Type} [Group K] (hK : IsPGroup 2 K) [Finite W]
     (σ : Representation (ZMod 2) K W) (N : Submodule (ZMod 2) W)
@@ -49,7 +49,7 @@ private theorem uc22p22vc_exists_fixed {K : Type} [Group K] (hK : IsPGroup 2 K) 
     { smul := fun k v => ⟨σ k v, hN k v v.2⟩
       one_smul := fun v => Subtype.ext (by
         change σ 1 (v : W) = v
-        rw [map_one, Module.End.one_apply])
+        rw [map_one, one_apply_eq_self])
       mul_smul := fun k l v => Subtype.ext (by
         change σ (k * l) (v : W) = σ k (σ l (v : W))
         exact uc22p22vc_apply_mul σ k l v) }
@@ -196,11 +196,11 @@ theorem uc22p22vc_thompson_step {H : Type} [Group H] [Finite H]
     { carrier := {x | x ∈ X ∧ ∀ u ∈ fixSub ρ S, ρ x u = u}
       mul_mem' := fun {a b} ha hb => ⟨X.mul_mem ha.1 hb.1, fun u hu => by
         rw [uc22p22vc_apply_mul, hb.2 u hu, ha.2 u hu]⟩
-      one_mem' := ⟨X.one_mem, fun u _ => by rw [map_one, Module.End.one_apply]⟩
+      one_mem' := ⟨X.one_mem, fun u _ => by rw [map_one, one_apply_eq_self]⟩
       inv_mem' := fun {a} ha => ⟨X.inv_mem ha.1, fun u hu => by
         calc ρ a⁻¹ u = ρ a⁻¹ (ρ a u) := by rw [ha.2 u hu]
           _ = u := by
-            rw [← uc22p22vc_apply_mul, inv_mul_cancel, map_one, Module.End.one_apply]⟩ }
+            rw [← uc22p22vc_apply_mul, inv_mul_cancel, map_one, one_apply_eq_self]⟩ }
   have hYX : Y ≤ X := fun y hy => hy.1
   have hYbot : Y = ⊥ :=
     uc22p22vc_Y_trivial ρ hρ S Y hS2 (Odd.of_dvd_nat hXodd (Subgroup.card_dvd_of_le hYX))
@@ -220,7 +220,7 @@ theorem uc22p22vc_thompson_step {H : Type} [Group H] [Finite H]
       have h2 : ρ x⁻¹ u ∈ fixSub ρ S := uc22p22vc_apply_mem_fixSub ρ (hxS x⁻¹ (X.inv_mem hx)) hu
       have h3 : ρ b (ρ x⁻¹ u) = ρ x⁻¹ u := hBU b hb _ h2
       rw [uc22p22vc_apply_mul, uc22p22vc_apply_mul, uc22p22vc_apply_mul, h1, h3,
-        ← uc22p22vc_apply_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+        ← uc22p22vc_apply_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   rw [hYbot, Subgroup.mem_bot] at hc
   calc b * x = (x * b * x⁻¹ * b⁻¹)⁻¹ * (x * b) := by group
     _ = x * b := by rw [hc, inv_one, one_mul]

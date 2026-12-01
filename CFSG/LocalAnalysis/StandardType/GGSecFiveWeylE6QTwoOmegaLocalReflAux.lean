@@ -36,7 +36,7 @@ private theorem pow_maps_to (hF : IsPlaneFrame Q 3 U e E) (c : Fin 4) (k : ℕ) 
   | zero => intro x hx; simpa using hx
   | succ k ih =>
       intro x hx
-      rw [pow_succ, LinearEquiv.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp]
       exact ih _ (hF.maps_to c x hx)
 
 omit [CharP K 2] in
@@ -92,7 +92,7 @@ public theorem fixedSpace_tau_eq_polarPerp (hF : IsPlaneFrame Q 3 U e E) (hp : N
         exact (Submodule.disjoint_def.mp (isCompl_polarPerp (hF.nondeg c)).disjoint) x hx hx'
       have hmaps : ∀ x ∈ U c, (g - 1) x ∈ U c := by
         intro x hx
-        rw [LinearMap.sub_apply, Module.End.one_apply, hgapply, hact f c x hx]
+        rw [LinearMap.sub_apply, one_apply_eq_self, hgapply, hact f c x hx]
         exact (U c).sub_mem (pow_maps_to hF c _ x hx) hx
       set φ : Module.End K ↥(U c) := (g - 1).restrict hmaps with hφ
       have hφinj : Function.Injective φ := by
@@ -101,7 +101,7 @@ public theorem fixedSpace_tau_eq_polarPerp (hF : IsPlaneFrame Q 3 U e E) (hp : N
         have h1 : (g - 1) x = 0 := by
           have h2 := congrArg Subtype.val hx0
           simpa [hφ] using h2
-        rw [LinearMap.sub_apply, Module.End.one_apply] at h1
+        rw [LinearMap.sub_apply, one_apply_eq_self] at h1
         have h2 : g x = x := sub_eq_zero.mp h1
         exact Subtype.ext (hfix x hx (by rw [← hgapply x]; exact h2))
       have hφsurj : Function.Surjective φ := LinearMap.injective_iff_surjective.mp hφinj
@@ -173,7 +173,7 @@ public theorem fixedSpace_tau_eq_polarPerp (hF : IsPlaneFrame Q 3 U e E) (hp : N
       | empty => intro _; simp
       | insert a s ha ih =>
           intro h
-          rw [Finset.prod_insert ha, map_mul, Subgroup.coe_mul, LinearEquiv.mul_apply,
+          rw [Finset.prod_insert ha, map_mul, Subgroup.coe_mul, mul_apply_eq_comp,
             ih fun c hc => h c (Finset.mem_insert_of_mem hc)]
           exact h a (Finset.mem_insert_self a s)
     have hfprod : f = S.prod (fun c => Pi.mulSingle c (f c)) := by

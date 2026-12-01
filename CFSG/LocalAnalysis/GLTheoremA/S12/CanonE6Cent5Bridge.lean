@@ -109,9 +109,10 @@ theorem e6FourCent5_of_facts (hT3 : E6FourOutInner) (hE1 : E6FourSylowFive)
   have hcent : Subgroup.centralizer ({β xb} : Set ↥J) =
       (J ⊓ Subgroup.centralizer ({x} : Set Γ)).subgroupOf J := by
     ext z
-    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf, Subgroup.mem_inf,
-      Subgroup.mem_centralizer_singleton_iff, Subtype.ext_iff, Subgroup.coe_mul, Subgroup.coe_mul,
-      comm_iff_conj_eq_self, comm_iff_conj_eq_self (x : Γ), ← hβc xb z]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, Subgroup.mem_subgroupOf,
+      Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, Subtype.ext_iff,
+      Subgroup.coe_mul, Subgroup.coe_mul, comm_iff_conj_eq_self, comm_iff_conj_eq_self (x : Γ),
+      ← hβc xb z]
     exact ⟨fun h => ⟨z.2, h⟩, fun h => h.2⟩
   have hcomp : CFSG.Assembly.IsComponentOf (K.subgroupOf J)
       (Subgroup.centralizer ({β xb} : Set ↥J)) := by

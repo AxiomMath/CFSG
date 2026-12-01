@@ -22,7 +22,7 @@ theorem index_centralizer_singleton_le_card_center (hc : commutator D ≤ Subgro
     ext y
     rw [MonoidHom.mem_ker, Subgroup.mem_centralizer_singleton_iff, Subtype.ext_iff]
     change ⁅x, y⁆ = 1 ↔ _
-    rw [commutatorElement_eq_one_iff_mul_comm, eq_comm]
+    rw [commutatorElement_eq_one_iff_commute, Commute.symm_iff]
   rw [← hker, Subgroup.index_ker]
   exact Subgroup.card_le_card_group _
 

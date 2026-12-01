@@ -1611,7 +1611,8 @@ private theorem commutator_Etau_one_skP_eq_bot_of_not_le (hGT : Even (Nat.card X
     · intro h
       exact hZ (le_sup_left.trans h)
   have hDed := Subgroup.inf_sup_assoc_of_le (H := X.E X.QT 0) (K := X.Etau 1)
-    (N := X.Ztau 1) hE_NZtau hZtau_le_Etau
+    (N := X.Ztau 1) (Subgroup.coe_mul_of_left_le_normalizer_right _ _ hE_NZtau)
+    hZtau_le_Etau
   rw [sup_comm (X.E X.QT 0) (X.Ztau 1), hsupP,
     inf_eq_left.mpr hEtau_le_P] at hDed
   have hEel := X.isElemAbelian_E_QT hGT hs hodd h5 hX

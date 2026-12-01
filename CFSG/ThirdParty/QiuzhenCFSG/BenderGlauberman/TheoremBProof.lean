@@ -94,13 +94,13 @@ private lemma centralizer_subgroupOf_eq {t : G} {H G1 : Subgroup G}
       simpa [hHc] using (Subgroup.mem_subgroupOf.mp hx)
     have hcomm := (Subgroup.mem_centralizer_singleton_iff (g := t) (k := (x : G))).mp hxG
     apply Subtype.ext
-    simpa [mul_assoc] using hcomm
+    simpa [mul_assoc] using hcomm.eq
   · intro hx
     apply Subgroup.mem_subgroupOf.mpr
     rw [hHc]
     rw [Subgroup.mem_centralizer_singleton_iff] at hx
-    apply (Subgroup.mem_centralizer_singleton_iff (g := t) (k := (x : G))).mpr
-    simpa [mul_assoc] using congrArg Subtype.val hx
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (commute_iff_eq _ _).mpr (congrArg Subtype.val hx.eq)
 
 omit [Finite G] in
 /-- The relative centralizer of an element in a subgroup containing it. -/
@@ -110,14 +110,12 @@ private lemma centralizerIn_subgroupOf_eq (H G1 : Subgroup G)
   ext x
   have hx : x ∈ Subgroup.centralizer ({⟨t, ht⟩} : Set (↥G1)) ↔
       (x : G) ∈ Subgroup.centralizer ({t} : Set G) := by
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
     constructor
     · intro h
-      simpa [mul_assoc] using congrArg Subtype.val h
+      exact (commute_iff_eq _ _).mpr (by simpa using congrArg Subtype.val h.eq)
     · intro h
-      apply Subtype.ext
-      simpa [mul_assoc] using h
+      exact (commute_iff_eq _ _).mpr (Subtype.ext h.eq)
   simp [centralizerIn, Subgroup.mem_subgroupOf, hx]
 
 /-- A subgroup containing `H` inherits Hypothesis 1.1, with `S` viewed as a

@@ -188,9 +188,9 @@ theorem Hyp.card_A₁_inf_centralizer_le_of_outer (hd : d.Hyp) {s : G} (hs : s �
       refine ⟨?_, mem_centralizer_singleton_iff.2 ?_⟩
       · rw [← d.actImage_A₁]
         exact d.mem_actImage.2 ⟨a, a.2.1, hAN a a.2.1, rfl⟩
-      · rw [← map_mul, ← map_mul]
+      · rw [commute_iff_eq, ← map_mul, ← map_mul]
         congr 1
-        exact Subtype.ext (mem_centralizer_singleton_iff.1 a.2.2)⟩
+        exact Subtype.ext (mem_centralizer_singleton_iff.1 a.2.2).eq⟩
   have hφ : Function.Injective φ := by
     intro a b hab
     have e : d.act ⟨a, hAN a a.2.1⟩ = d.act ⟨b, hAN b b.2.1⟩ := congrArg Subtype.val hab

@@ -56,8 +56,8 @@ theorem wFacts_of_model (h : InnerConfig G L z t T₀) (hE : EConfig L T₀ E t)
       exact mem_centralizer_singleton_iff.1 hg
     · rintro ⟨x, hx, rfl⟩
       refine ⟨hιL x, mem_centralizer_singleton_iff.2 ?_⟩
-      rw [← hιt, ← map_mul, ← map_mul]
-      exact congrArg ι (mem_centralizer_singleton_iff.1 hx)
+      rw [← hιt]
+      exact (mem_centralizer_singleton_iff.1 hx).map ι
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [hcentι, Subgroup.card_map_of_injective hι]
     exact hRf.card_cent
@@ -107,8 +107,7 @@ theorem wFacts_of_model (h : InnerConfig G L z t T₀) (hE : EConfig L T₀ E t)
         exact mem_centralizer_singleton_iff.1 hg
       · rintro ⟨f, ⟨hf, hfc⟩, rfl⟩
         refine ⟨by rw [hE']; exact ⟨f, hf, rfl⟩, mem_centralizer_singleton_iff.2 ?_⟩
-        rw [← map_mul, ← map_mul]
-        exact congrArg ι (mem_centralizer_singleton_iff.1 hfc)
+        exact (mem_centralizer_singleton_iff.1 hfc).map ι
     refine ⟨ι β, hιL β, ?_, ?_, ?_, ι d₁, ?_, ι d₂, ?_, ?_⟩
     · rw [← hιt, ← map_mul, ← map_mul, hβt]
     · rw [← hβ3]; exact orderOf_injective ι hι β

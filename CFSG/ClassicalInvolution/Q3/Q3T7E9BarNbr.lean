@@ -106,7 +106,9 @@ theorem commutes_of_mem_omegaNbr3 (hΩ : HypOmegaModU (.sl2 3 1) Ω) (hex : Exac
       omega
     have hodd : Odd (Nat.card ↥(K ⊓ J)) := by
       have hpos : Nat.card ↥(K ⊓ J) ≠ 0 := Nat.card_pos.ne'
-      rcases padicValNat.eq_zero_iff.mp h0 with h | h | h
+      have h0' : multiplicity 2 (Nat.card ↥(K ⊓ J)) = 0 := by
+        rwa [Nat.padicValNat_def] at h0
+      rcases Nat.multiplicity_eq_zero_iff.mp h0' with h | h | h
       · exact absurd h (by norm_num)
       · exact absurd h hpos
       · exact Nat.odd_iff.mpr (by omega)
@@ -153,7 +155,9 @@ theorem commutes_of_twin3 (hΩ : HypOmegaModU (.sl2 3 1) Ω) (hex : ExactMembers
     have := Subgroup.orderOf_dvd_natCard (K ⊓ J) (x := z) ⟨hzK.mem, hzJ.mem⟩
     rwa [hz2] at this
   have hN : Nat.card ↥(K ⊓ J) ≠ 0 := Nat.card_pos.ne'
-  have h1 := one_le_padicValNat_of_dvd hN hdvd
+  have h1 : 1 ≤ padicValNat 2 (Nat.card ↥(K ⊓ J)) := by
+    rw [Nat.padicValNat_def]
+    exact one_le_multiplicity_of_dvd hN hdvd
   obtain ⟨h2, h3⟩ := hΩ.omega4_commutes hex hK hJ hKJ
   exact h3 (le_antisymm h2 h1)
 

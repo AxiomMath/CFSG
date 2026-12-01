@@ -40,8 +40,8 @@ theorem psl_isInv_map_rho {g : G} {W : Submodule (ZMod 2) S.Qt} (hW : IsInv (S.a
   change ((S.ρ m : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)
       ((((S.ρ m)⁻¹ * x * (S.ρ m)⁻¹⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w) =
         (x : S.Qt ≃ₗ[ZMod 2] S.Qt) _
-  rw [inv_inv, ← LinearEquiv.mul_apply, ← Subgroup.coe_mul, ← mul_assoc, ← mul_assoc,
-    mul_inv_cancel, one_mul, Subgroup.coe_mul, LinearEquiv.mul_apply]
+  rw [inv_inv, ← mul_apply_eq_comp, ← Subgroup.coe_mul, ← mul_assoc, ← mul_assoc,
+    mul_inv_cancel, one_mul, Subgroup.coe_mul, mul_apply_eq_comp]
   rfl
 
 theorem psl_exists_apply_ne {g : G} {t : S.O} (ht : t ∈ S.Lbar g)
@@ -60,8 +60,8 @@ theorem psl_exists_apply_ne {g : G} {t : S.O} (ht : t ∈ S.Lbar g)
     intro τ hτ w hw
     obtain ⟨x, hx, rfl⟩ := hS.cls τ hτ
     have hxw : ((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w ∈ W := hW _ (inv_mem hx) w hw
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-      hcon _ hxw, ← LinearEquiv.mul_apply, ← Subgroup.coe_mul, mul_inv_cancel]
+    rw [Subgroup.coe_mul, Subgroup.coe_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+      hcon _ hxw, ← mul_apply_eq_comp, ← Subgroup.coe_mul, mul_inv_cancel]
     rfl
   have hfixX : ∀ y ∈ S.Xbar12 g, ∀ w ∈ W, (y : S.Qt ≃ₗ[ZMod 2] S.Qt) w = w := by
     intro y hy
@@ -70,11 +70,11 @@ theorem psl_exists_apply_ne {g : G} {t : S.O} (ht : t ∈ S.Lbar g)
     | one => exact fun w _ => rfl
     | mul y₁ y₂ _ _ h₁ h₂ =>
       intro w hw
-      rw [Subgroup.coe_mul, LinearEquiv.mul_apply, h₂ w hw, h₁ w hw]
+      rw [Subgroup.coe_mul, mul_apply_eq_comp, h₂ w hw, h₁ w hw]
     | inv y _ h =>
       intro w hw
       conv_lhs => rw [← h w hw]
-      rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, inv_mul_cancel]
+      rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, inv_mul_cancel]
       rfl
   rcases S.s12_fixed_eq_zero_or Mbar_le_normalizer_Xbar12 hXne with h0 | hr
   · apply hW0

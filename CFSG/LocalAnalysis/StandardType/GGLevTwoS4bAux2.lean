@@ -57,7 +57,7 @@ theorem levTwoS4b_pairing_abstract {ι κ : Type} [Fintype ι] [DecidableEq ι]
   have hmemC : C k l * C l k ∈ ({0, 1, 2, 3} : Set ℤ) := hC.apply_mul_apply_mem_of_ne hkl
   have hM : M.M k l = TauCeti.coxeterOrder (C k l * C l k) := by
     rw [← hcox]
-    exact TauCeti.coxeterMatrixOfCartanMatrix_apply C hC.apply_self
+    exact CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply C hC.apply_self
       (fun i j h => hC.apply_mul_apply_mem_of_ne h) k l
   apply coxeterOrder_injOn hmem hmemC
   rw [← hord', hord, hM]

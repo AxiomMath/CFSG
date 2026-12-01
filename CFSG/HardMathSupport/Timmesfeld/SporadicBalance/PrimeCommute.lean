@@ -64,7 +64,9 @@ theorem not_commute_of_card_centralizer {H : Subgroup G} {S : Type*} [Group S] (
   intro hc
   have hcH : (⟨y, hy⟩ : H) * ⟨u, hu⟩ = ⟨u, hu⟩ * ⟨y, hy⟩ := Subtype.ext hc
   have hmem : θ ⟨y, hy⟩ ∈ centralizer ({θ ⟨u, hu⟩} : Set S) := by
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hcH]
+    rw [mem_centralizer_singleton_iff]
+    change θ ⟨y, hy⟩ * θ ⟨u, hu⟩ = θ ⟨u, hu⟩ * θ ⟨y, hy⟩
+    rw [← map_mul, ← map_mul, hcH]
   have hord : orderOf (θ ⟨y, hy⟩) = p := by
     rw [orderOf_injective θ hθ, Subgroup.orderOf_mk]
     exact hyp

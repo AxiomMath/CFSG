@@ -218,7 +218,8 @@ theorem isElemAbelian_u128 (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp12
       rw [mem_conjSubgroup_iff, inv_inv]
       simpa [mul_assoc] using hv
     have hW : conjSubgroup V k⁻¹ ∈ E3.gammaSet V 0 T :=
-      ⟨hA, k⁻¹, le_rfl, by rw [E3.mQuot, Subgroup.relIndex_self, padicValNat_one_right]⟩
+      ⟨hA, k⁻¹, le_rfl,
+        by rw [E3.mQuot, Subgroup.relIndex_self, Nat.padicValNat_def, multiplicity_one_right]⟩
     have hWC : conjSubgroup V k⁻¹ ≤ Subgroup.centralizer (V : Set G) :=
       (le_iSup₂ (f := fun (A : Subgroup G) (_ : A ∈ E3.gammaSet V 0 T) => A) _ hW).trans h7.1
     exact (Subgroup.mem_centralizer_iff.mp (hWC hmem) w hw).symm

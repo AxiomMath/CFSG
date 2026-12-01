@@ -59,7 +59,7 @@ private theorem exists_smul_of_polar_eq_zero (hA'2 : finrank K A' = 2)
     intro h0
     have h1 : (⟨x', hx'A'⟩ : A') = 0 := congrArg Subtype.val h0
     exact hx'0 (congrArg Subtype.val h1)
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' _ hv).mp hN
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' _ hv).mp hN
     ⟨⟨y, hyA'⟩, LinearMap.mem_ker.mpr hxy⟩
   have h2 : c • (⟨x', hx'A'⟩ : A') = (⟨y, hyA'⟩ : A') := congrArg Subtype.val hc
   have h3 : c • x' = y := congrArg Subtype.val h2

@@ -202,7 +202,7 @@ theorem K_le_lift : K ≤ c.lift Km := by
     exact V4_cent h1 h2
   have : IsSimpleGroup ↥K := by
     obtain ⟨e⟩ := h.K_equiv_alt
-    exact e.isSimpleGroup
+    exact e.isSimpleGroup_congr.mpr (alternatingGroup.isSimpleGroup (by simp))
   have hker : φ.ker = ⊥ ∨ φ.ker = ⊤ := IsSimpleGroup.eq_bot_or_eq_top_of_normal φ.ker
   have hker1 : φ.ker = ⊤ := by
     rcases hker with hb | ht
@@ -412,7 +412,7 @@ theorem card_T_cent_le
   have hlen := natCard_eq_length (T5 ⊓ centralizer ({c.co ⟨t, htC⟩} : Set (Amb 5)))
     (allT5.filter (fun s => decide (s * c.co ⟨t, htC⟩ = c.co ⟨t, htC⟩ * s))) hnd (fun p => by
       simp only [Subgroup.mem_inf, List.mem_filter, mem_allT5, decide_eq_true_eq,
-        Subgroup.mem_centralizer_singleton_iff])
+        Subgroup.mem_centralizer_singleton_iff, commute_iff_eq])
   rw [hlen]
   exact T5_cent_le ht5 ht5R
 

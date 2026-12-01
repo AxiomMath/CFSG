@@ -216,8 +216,8 @@ private theorem CFSG.section10_sylow_le_ambientDerived_normalizer
     simpa [hcomm_map] using hP_le_map_comm hxP
   have hxmap : x ∈ (_root_.commutator N).map N.subtype := by
     simpa [Subgroup.map_subtype_commutator] using hxNN
-  change x ∈ (derivedSeries N 1).map N.subtype
-  rw [derivedSeries_one]
+  change x ∈ (Subgroup.derivedSeries N 1).map N.subtype
+  rw [Subgroup.derivedSeries_one]
   exact hxmap
 
 private theorem CFSG.section10_complement_commutator_eq_sylow

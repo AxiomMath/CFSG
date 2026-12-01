@@ -141,7 +141,7 @@ theorem exists_coherentFrame_of_selfCentralizing_gsp
         hgfix' hgX hxW hxP
       refine Gsp.ext' fun v => ?_
       have hv := congrArg (fun φ : V ≃ₗ[F] V => φ v) hlin
-      simpa [Gsp.app, LinearEquiv.mul_apply,
+      simpa [Gsp.app, mul_apply_eq_comp,
         LinearMap.GeneralLinearGroup.coe_toLinearEquiv] using hv
     have hgp : g ^ p = 1 := by rw [← hgord]; exact pow_orderOf_eq_one g
     have hgE : g ∈ E := hsc g hcomm hgp

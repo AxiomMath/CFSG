@@ -18,10 +18,10 @@ private theorem map_centralizer_singleton {X Y : Type*} [Group X] [Group Y] (φ 
   constructor
   · intro h
     have h' := congrArg φ h
-    simpa only [map_mul, MulEquiv.apply_symm_apply] using h'
+    simpa only [map_mul, MulEquiv.apply_symm_apply, SemiconjBy, Commute] using h'
   · intro h
     apply φ.injective
-    simpa only [map_mul, MulEquiv.apply_symm_apply] using h
+    simpa only [map_mul, MulEquiv.apply_symm_apply, SemiconjBy, Commute] using h
 
 private def centralizerMulEquiv {X Y : Type*} [Group X] [Group Y] (φ : X ≃* Y) (d : X) :
     centralizer ({d} : Set X) ≃* centralizer ({φ d} : Set Y) :=

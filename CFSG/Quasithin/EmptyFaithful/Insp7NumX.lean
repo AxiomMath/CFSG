@@ -46,7 +46,7 @@ theorem map_centralizer_subtype_inf (H : Subgroup (Equiv.Perm (Fin 42))) (t : H)
     Subgroup.mem_inf]
   constructor
   · rintro ⟨y, hy, rfl⟩
-    exact ⟨by simpa using congrArg Subtype.val hy, y.2⟩
+    exact ⟨hy.map H.subtype, y.2⟩
   · rintro ⟨hxt, hx⟩
     exact ⟨⟨x, hx⟩, Subtype.ext hxt, rfl⟩
 

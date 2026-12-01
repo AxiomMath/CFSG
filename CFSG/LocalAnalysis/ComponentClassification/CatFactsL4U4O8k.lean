@@ -54,7 +54,7 @@ theorem left_sq (gφ : similarityPairs (Q8 K b c)) (c₀ : Kˣ)
   apply matrixLinearIso.injective
   apply LinearEquiv.ext
   intro x
-  rw [map_mul, LinearEquiv.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
   exact (hsq x).trans (matrixLinearEquiv_scalar c₀ x).symm
 
 theorem sq_eq_one (B A : GL (Fin (2 * 4)) K) (a c₀ : Kˣ)

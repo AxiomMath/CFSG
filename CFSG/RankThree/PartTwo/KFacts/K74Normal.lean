@@ -181,7 +181,7 @@ theorem mem_span_of_transvections [FiniteDimensional (ZMod 3) V]
         rw [hφu', mul_one, hk] at hpow
         have hg : t ^ (β⁻¹ * α).val * g0 ∈ G' := G'.mul_mem (G'.pow_mem htG _) hg0
         have hgu : (t ^ (β⁻¹ * α).val * g0) (β • u) = w := by
-          rw [map_smul, LinearEquiv.mul_apply, ← hu'def, hpow, smul_add, smul_smul,
+          rw [map_smul, mul_apply_eq_comp, ← hu'def, hpow, smul_add, smul_smul,
             mul_inv_cancel_left₀ hβ, ← hαβ, add_comm]
         apply hc _ (G'.inv_mem hg)
         have h1 : (t ^ (β⁻¹ * α).val * g0)⁻¹ w = β • u := by
@@ -226,11 +226,11 @@ theorem mem_span_of_transvections [FiniteDimensional (ZMod 3) V]
         G'.mul_mem (G'.pow_mem hτ1G _) (G'.pow_mem hτ2G _), fun x hx => ?_, ?_⟩
       · have h0 : (φ1.comp (g0.symm : V →ₗ[ZMod 3] V)) x = 0 :=
           hφ1P _ (hPinv _ (G'.inv_mem hg0) x hx)
-        rw [LinearEquiv.mul_apply, hτ2T.pow_apply, h0, mul_zero, zero_smul, add_zero,
+        rw [mul_apply_eq_comp, hτ2T.pow_apply, h0, mul_zero, zero_smul, add_zero,
           hτ1T.pow_apply, hφ1P x hx, mul_zero, zero_smul, add_zero]
       · have h0 : (φ1.comp (g0.symm : V →ₗ[ZMod 3] V)) w = lam := rfl
         have hu'0 : φ1 u' = 0 := hφ1P u' hu'P
-        rw [LinearEquiv.mul_apply, hτ2T.pow_apply, h0, ZMod.natCast_zmod_val,
+        rw [mul_apply_eq_comp, hτ2T.pow_apply, h0, ZMod.natCast_zmod_val,
           inv_mul_cancel_right₀ hlam0, hτ1T.pow_apply, ZMod.natCast_zmod_val, map_add,
           map_smul, hφ1w, hu'0, smul_eq_mul, mul_zero, add_zero, mul_one, ← hu'def]
         abel
@@ -247,12 +247,12 @@ theorem mem_span_of_transvections [FiniteDimensional (ZMod 3) V]
     obtain ⟨τ, hτG, hτP, hτw⟩ := hexτ (-(μ0⁻¹ • p0)) (P.neg_mem (P.smul_mem _ hp0))
     have hτg0w : (τ * g0) w = μ0 • w := by
       have hg0w : g0 w = p0 + μ0 • w := by rw [hp0def, sub_add_cancel]
-      rw [LinearEquiv.mul_apply, hg0w, map_add, map_smul, hτP p0 hp0, hτw, smul_add, smul_neg,
+      rw [mul_apply_eq_comp, hg0w, map_add, map_smul, hτP p0 hp0, hτw, smul_add, smul_neg,
         smul_smul, mul_inv_cancel₀ hμ0, one_smul]
       abel
     have h1 := hH (τ * g0) (G'.mul_mem hτG hg0)
       (by rw [hτg0w]; exact smul_mem_span_singleton _ w)
-    rw [LinearEquiv.mul_apply, ← hu'def, hτP u' hu'P] at h1
+    rw [mul_apply_eq_comp, ← hu'def, hτP u' hu'P] at h1
     exact hg0u h1
 
 section Coords

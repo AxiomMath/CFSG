@@ -457,7 +457,7 @@ theorem pow_card_sub_one_of_mem_scalars [Finite K] (hr : 1 ≤ r)
     intro n
     induction n with
     | zero => intro v; simp
-    | succ n ih => intro v; rw [pow_succ', LinearEquiv.mul_apply, ih, map_smul, hc, smul_smul,
+    | succ n ih => intro v; rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hc, smul_smul,
         pow_succ, mul_comm]
   refine LinearEquiv.ext fun v => ?_
   rw [hpow, Nat.card_eq_fintype_card, FiniteField.pow_card_sub_one_eq_one c hc0, one_smul]

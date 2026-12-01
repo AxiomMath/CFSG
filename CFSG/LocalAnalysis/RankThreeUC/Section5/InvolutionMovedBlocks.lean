@@ -37,7 +37,7 @@ theorem two_mul_card_le_finrank_range {K V ι : Type*} [Field K] [AddCommGroup V
     rw [Submodule.disjoint_def]
     intro v hv hvk
     have hτv : τ v = v := by
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hvk
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hvk
       exact hvk
     have hle : (⨆ i ∈ (M : Set ι), W i) ≤ (⨆ i ∈ σ '' (M : Set ι), W i).comap τ :=
       iSup₂_le fun i hi w hw => (le_iSup₂_of_le (f := fun j (_ : j ∈ σ '' (M : Set ι)) => W j) (σ i)
@@ -122,7 +122,7 @@ theorem two_mul_card_fixed_le {α : Type*} [Fintype α] [DecidableEq α] {A : Su
     rw [h1, hAab a ha b hb, Equiv.Perm.mul_apply, hax]
   set C : Subgroup (Equiv.Perm α) := A ⊓ Subgroup.centralizer {σ} with hC
   have hmemC : ∀ a, a ∈ C ↔ a ∈ A ∧ a * σ = σ * a := fun a => by
-    rw [hC, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+    rw [hC, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have h1 : (Finset.univ.filter fun x => σ x = x).card ≤ Nat.card C := by
     rw [← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
     refine Nat.card_le_card_of_surjective (fun a : C => (⟨a.1 x₀, ?_⟩ : {x // σ x = x})) ?_

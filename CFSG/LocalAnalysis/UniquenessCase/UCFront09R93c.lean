@@ -80,8 +80,8 @@ theorem isPerfect_opp {Y : Subgroup G} (hE9 : ¬ HasE9 ↥(Opp 3 Y))
   have : Group.IsPerfect (BarO3 (Opp 3 Y)) := isPerfect_of_not_hasE9 (not_hasE9_barO3 hE9)
     (pPrimeCore_barO3 _) (closure_threeElements_barO3 Y) hX
   refine ⟨eq_top_of_map_barO3_eq_top (closure_threeElements_opp Y) ?_⟩
-  rw [← derivedSeries_one, map_derivedSeries_eq (QuotientGroup.mk'_surjective _),
-    derivedSeries_one]
+  rw [← Subgroup.derivedSeries_one,
+    Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective _), Subgroup.derivedSeries_one]
   exact Group.IsPerfect.commutator_eq_top
 
 theorem eq_opp_of_normal (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier) {Y : Subgroup G}

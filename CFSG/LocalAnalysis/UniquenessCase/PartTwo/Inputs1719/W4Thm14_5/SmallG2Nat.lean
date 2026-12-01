@@ -65,7 +65,7 @@ theorem dispRank_eq_mul_rank_of_natural (hK : Nat.card K = 2 ^ f)
   set N : (Ix3 → K) →ₗ[K] (Ix3 → K) := (repQ z - 1).mulVecLin with hN
   set R := LinearMap.range ((π z).toLinearMap - 1) with hR
   have hφR : ∀ w : M, φ (((π z).toLinearMap - 1) w) = N (φ w) := fun w => by
-    rw [LinearMap.sub_apply, Module.End.one_apply, map_sub, LinearEquiv.coe_coe, hφ, hN,
+    rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, LinearEquiv.coe_coe, hφ, hN,
       Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec, repQ_mulVec]
   have hcard : Nat.card R = Nat.card (LinearMap.range N) := by
     refine Nat.card_congr
@@ -98,8 +98,8 @@ private theorem fixed_eq_zero_of_irr (π : ↥(cayleyGroup K) →* (M ≃ₗ[ZMo
   have hU : ∀ g, ∀ u ∈ U, π g u ∈ U := fun g u hu h => by
     have := hu (g⁻¹ * h * g)
     calc π h (π g u) = π g (π (g⁻¹ * h * g) u) := by
-          simp only [map_mul, LinearEquiv.mul_apply]
-          rw [← LinearEquiv.mul_apply (π g) (π g⁻¹), ← map_mul, mul_inv_cancel, map_one]
+          simp only [map_mul, mul_apply_eq_comp]
+          rw [← mul_apply_eq_comp (π g) (π g⁻¹), ← map_mul, mul_inv_cancel, map_one]
           rfl
       _ = π g u := by rw [this]
   rcases hirr U hU with h | h
@@ -129,8 +129,8 @@ private theorem span_comm_eq_top (π : ↥(cayleyGroup K) →* (M ≃ₗ[ZMod 2]
     refine Submodule.span_induction (p := fun u _ => π g u ∈ C) ?_ ?_ ?_ ?_ hu
     · rintro _ ⟨l, ⟨h, rfl⟩, x, -, rfl⟩
       refine Submodule.subset_span ⟨π (g * h * g⁻¹), ⟨_, rfl⟩, π g x, Submodule.mem_top, ?_⟩
-      simp only [map_sub, map_mul, map_inv, LinearEquiv.mul_apply]
-      rw [← LinearEquiv.mul_apply (π g)⁻¹ (π g), inv_mul_cancel]
+      simp only [map_sub, map_mul, map_inv, mul_apply_eq_comp]
+      rw [← mul_apply_eq_comp (π g)⁻¹ (π g), inv_mul_cancel]
       rfl
     · simp only [map_zero]
       exact C.zero_mem
@@ -230,7 +230,7 @@ theorem two_mul_le_dispRank_of_natural
     rw [hainv] at h ⊢
     exact h
   have hg2 : ∀ v ∈ N.I, ρ a (ρ a v) = v := fun v _ => by
-    rw [hρ, hρ, ← LinearEquiv.mul_apply, ha2]
+    rw [hρ, hρ, ← mul_apply_eq_comp, ha2]
     rfl
   obtain ⟨T, σ, hTπ, hT2, hTs⟩ :=
     N.exists_semilinear_psi hS hgN hgN' (fun v _ => Submodule.mem_top) hg2
@@ -266,10 +266,10 @@ theorem two_mul_le_dispRank_of_natural
           left_inv := fun v => Subtype.ext (ψ₆.symm_apply_apply _)
           right_inv := fun u => Subtype.ext (ψ₆.apply_symm_apply _) }
       · have hv := v.2
-        rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+        rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
         rw [← hTa]
         exact congrArg ψ₆ hv
-      · rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      · rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
         apply ψ₆.injective
         change ψ₆ (a (ψ₆.symm u)) = ψ₆ (ψ₆.symm u)
         rw [hTa, ψ₆.apply_symm_apply, u.2]

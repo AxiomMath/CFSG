@@ -144,8 +144,8 @@ noncomputable def ofIdealOfPointsSubgroup (I : Ideal H)
     exact Ideal.Quotient.mkₐ_ker R I
   have hq : I ≤ RingHom.ker q := hqker.symm.le
   have hcomul {x : H} (hx : x ∈ I) :
-      Coalgebra.comul (R := R) x ∈ leftTensorIdeal (R := R) (H := H) I ⊔
-        rightTensorIdeal (R := R) (H := H) I := by
+      Coalgebra.comul (R := R) x ∈ Ideal.leftTensorIdeal (R := R) (B := H) I ⊔
+        Ideal.rightTensorIdeal (R := R) (A := H) I := by
     let A := CommAlgCat.of R (Q ⊗[R] Q)
     let g : WithConv (H →ₐ[R] A) :=
       toConv ((Algebra.TensorProduct.includeLeft : Q →ₐ[R] Q ⊗[R] Q).comp q)
@@ -163,7 +163,7 @@ noncomputable def ofIdealOfPointsSubgroup (I : Ideal H)
       dsimp [g, h, A]
       ext a <;> simp
     rw [AlgHom.convMul_apply, hmap] at hzero
-    have hker := ker_tensorProduct_map_eq_leftTensorIdeal_sup_rightTensorIdeal
+    have hker := AlgHom.ker_tensorProduct_map_eq_leftTensorIdeal_sup_rightTensorIdeal
       q q (Ideal.Quotient.mkₐ_surjective R I) (Ideal.Quotient.mkₐ_surjective R I)
     rw [hqker] at hker
     exact hker ▸ RingHom.mem_ker.mpr hzero
@@ -212,9 +212,9 @@ theorem exists_toLaurent_eq_iff [Semiring A] {p : LaurentPolynomial A} :
       p.coeff ∈ Set.range (Finsupp.mapDomain (Nat.cast : ℕ → ℤ)) := by
     constructor
     · rintro ⟨q, rfl⟩
-      exact ⟨q.toFinsupp.coeff, rfl⟩
+      exact ⟨q.coeff, rfl⟩
     · rintro ⟨q, hq⟩
-      refine ⟨Polynomial.ofFinsupp (AddMonoidAlgebra.ofCoeff q), ?_⟩
+      refine ⟨(AddMonoidAlgebra.ofCoeff q : Polynomial A), ?_⟩
       exact AddMonoidAlgebra.coeff_injective hq
   rw [hrange, Finsupp.mem_range_mapDomain_iff (Nat.cast : ℕ → ℤ) Nat.cast_injective]
   exact forall_congr' fun n ↦ imp_congr_left (hcast n)
@@ -278,7 +278,7 @@ theorem mapValue_laurentEval_one_conjugate (l : H →ₐc[R] LaurentPolynomial R
       (conjugate A l g) = g := by
   set e : LaurentPolynomial A →ₐ[R] A := (laurentEval (R := A) (1 : Aˣ)).restrictScalars R
   rw [mapValue_conjugate]
-  have hu : Units.map e.toMonoidHom (MultiplicativeGroup.genericUnit A) = 1 := by
+  have hu : Units.map e.toMonoidHom (LaurentPolynomial.genericUnit A) = 1 := by
     ext
     simp [e]
   have hc : e.comp (IsScalarTower.toAlgHom R A (LaurentPolynomial A)) = AlgHom.id R A := by
@@ -321,8 +321,8 @@ variable (R A) in
 private noncomputable def prodUnit : (LaurentPolynomial (LaurentPolynomial A))ˣ :=
   Units.map (IsScalarTower.toAlgHom R (LaurentPolynomial A)
       (LaurentPolynomial (LaurentPolynomial A))).toMonoidHom
-        (MultiplicativeGroup.genericUnit A) *
-    MultiplicativeGroup.genericUnit (LaurentPolynomial A)
+        (LaurentPolynomial.genericUnit A) *
+    LaurentPolynomial.genericUnit (LaurentPolynomial A)
 
 variable (R A) in
 /-- The substitution `T ↦ T · T'`, as an `R`-algebra homomorphism
@@ -335,7 +335,7 @@ variable (R A) in
 private theorem prodSubst_C (a : A) :
     prodSubst R A (LaurentPolynomial.C a) =
       LaurentPolynomial.C (LaurentPolynomial.C a) :=
-  laurentEval_C (R := A) _ a
+  AlgHom.apply_laurentPolynomial_C (laurentEval (R := A) (prodUnit R A)) a
 
 variable (R A) in
 private theorem prodSubst_T :
@@ -346,9 +346,9 @@ private theorem prodSubst_T :
 variable (R A) in
 private theorem map_prodSubst_genericUnit :
     Units.map (prodSubst R A).toMonoidHom
-        (MultiplicativeGroup.genericUnit A) = prodUnit R A :=
+        (LaurentPolynomial.genericUnit A) = prodUnit R A :=
   Units.ext (by
-    rw [Units.coe_map, MultiplicativeGroup.genericUnit_val]
+    rw [Units.coe_map, LaurentPolynomial.genericUnit_val]
     exact prodSubst_T (R := R) A)
 
 variable (R A) in
@@ -377,12 +377,12 @@ private theorem prodSubst_C_mul_T (a : A) (n : ℤ) :
     have hc : Commute
         (Units.map (IsScalarTower.toAlgHom R (LaurentPolynomial A)
           (LaurentPolynomial (LaurentPolynomial A))).toMonoidHom
-            (MultiplicativeGroup.genericUnit A))
-        (MultiplicativeGroup.genericUnit (LaurentPolynomial A)) :=
+            (LaurentPolynomial.genericUnit A))
+        (LaurentPolynomial.genericUnit (LaurentPolynomial A)) :=
       Units.ext (mul_comm _ _)
     rw [prodSubst, AlgHom.restrictScalars_apply, laurentEval_T, prodUnit, hc.mul_zpow,
-      Units.val_mul, ← map_zpow, Units.coe_map, MultiplicativeGroup.genericUnit_zpow_val,
-      MultiplicativeGroup.genericUnit_zpow_val]
+      Units.val_mul, ← map_zpow, Units.coe_map, LaurentPolynomial.genericUnit_zpow_val,
+      LaurentPolynomial.genericUnit_zpow_val]
     simp
   rw [map_mul, prodSubst_C R A, hT, map_mul, mul_assoc]
 
@@ -418,8 +418,8 @@ private theorem conjugate_conjugate (l : H →ₐc[R] LaurentPolynomial R)
     prodSubst_comp_const, prodUnit, mul_comm
       (Units.map (IsScalarTower.toAlgHom R (LaurentPolynomial A)
         (LaurentPolynomial (LaurentPolynomial A))).toMonoidHom
-          (MultiplicativeGroup.genericUnit A))
-      (MultiplicativeGroup.genericUnit (LaurentPolynomial A))]
+          (LaurentPolynomial.genericUnit A))
+      (LaurentPolynomial.genericUnit (LaurentPolynomial A))]
 
 /-- **The cocycle identity for generic conjugation, on coefficients.** Conjugating
 `l(T) · g · l(T)⁻¹` once more by `l(T')` only produces monomials in `T · T'`: the coefficient of
@@ -569,7 +569,8 @@ theorem limit_eq_one_iff_coeff_conjugationAlgHom
       g.1.ofConv ((conjugationAlgHom l h).coeff 0 -
           algebraMap R H (Coalgebra.counit h)) =
         (limit A l g).ofConv h - (1 : WithConv (H →ₐ[R] A)).ofConv h := by
-    rw [map_sub, AlgHom.commutes, limit_apply_eq_coeff_conjugate, coeff_conjugate,
+    rw [map_sub, AlgHom.commutes,
+      CFSG.ThirdParty.TauCeti.Cocharacter.limit_apply_eq_coeff_conjugate, coeff_conjugate,
       AlgHom.convOne_apply]
   simp only [hvalue, sub_eq_zero]
   constructor
@@ -750,19 +751,16 @@ variable {A : Type w} [CommRing A] [Algebra R A]
 
 private theorem point_invert (R : Type*) [CommSemiring R]
     (A : Type*) [CommSemiring A] [Algebra R A] (u : Aˣ) (p : LaurentPolynomial R) :
-    MultiplicativeGroup.point (R := R) (A := A) u (LaurentPolynomial.invert p) =
-      MultiplicativeGroup.point (R := R) (A := A) u⁻¹ p := by
-  change LaurentPolynomial.eval₂ (algebraMap R A) u (LaurentPolynomial.invert p) =
-    LaurentPolynomial.eval₂ (algebraMap R A) u⁻¹ p
-  rw [← laurentEval_eq_eval₂, ← laurentEval_eq_eval₂]
-  exact laurentEval_invert u p
+    laurentEval (R := R) (A := A) u (LaurentPolynomial.invert p) =
+      laurentEval (R := R) (A := A) u⁻¹ p :=
+  laurentEval_invert u p
 
 /-- The opposite cocharacter evaluates at the inverse unit. -/
 theorem pointsHom_oppositeCocharacter (l : H →ₐc[R] LaurentPolynomial R) (u : Aˣ) :
     pointsHom A (CFSG.ThirdParty.TauCeti.BialgHom.oppositeCocharacter l) u =
       pointsHom A l u⁻¹ := by
   ext h
-  simp only [pointsHom_apply, AlgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_apply]
+  simp only [pointsHom_apply, BialgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_apply]
   exact point_invert R A u (l h)
 
 /-- The generic value of the opposite cocharacter is the inverse generic value. -/
@@ -780,9 +778,9 @@ theorem conjugate_oppositeCocharacter (l : H →ₐc[R] LaurentPolynomial R)
         (conjugate A l g) := by
   rw [mapValue_conjugate]
   have hu : Units.map (LaurentPolynomial.invert.toAlgHom.restrictScalars R).toMonoidHom
-      (MultiplicativeGroup.genericUnit A) = (MultiplicativeGroup.genericUnit A)⁻¹ := by
+      (LaurentPolynomial.genericUnit A) = (LaurentPolynomial.genericUnit A)⁻¹ := by
     ext
-    simp [MultiplicativeGroup.genericUnit_val, MultiplicativeGroup.genericUnit_inv]
+    simp [LaurentPolynomial.genericUnit_val, LaurentPolynomial.genericUnit_inv]
   have hc : (LaurentPolynomial.invert.toAlgHom.restrictScalars R).comp
       (IsScalarTower.toAlgHom R A (LaurentPolynomial A)) =
       IsScalarTower.toAlgHom R A (LaurentPolynomial A) := by
@@ -831,7 +829,7 @@ theorem parabolic_inf_oppositeCocharacter (l : H →ₐc[R] LaurentPolynomial R)
     simp only [AlgHom.mapValue_apply, ofConv_toConv, AlgHom.comp_apply] at hevalh
     rw [hc] at hevalh
     have hzero : ((conjugate A l g).ofConv h).coeff 0 = g.ofConv h := by
-      simpa only [e, AlgHom.restrictScalars_apply, laurentEval_C,
+      simpa only [e, AlgHom.restrictScalars_apply, AlgHom.apply_laurentPolynomial_C,
         Algebra.algebraMap_self, RingHom.id_apply] using hevalh
     rw [constPoint_apply]
     exact (hc h).trans (congrArg LaurentPolynomial.C hzero)

@@ -48,7 +48,7 @@ theorem scalar_sq_eq_one {Q : QuadraticForm K (ι → K)} {v₀ : ι → K} (hv�
     exact mul_right_cancel₀ hv₀ (by rw [one_mul]; exact h1)
   apply (toLinEquiv ι K).injective
   refine LinearEquiv.ext fun v => ?_
-  rw [map_pow, map_one, pow_two, LinearEquiv.mul_apply, hc, hc, smul_smul, hcc, one_smul]
+  rw [map_pow, map_one, pow_two, mul_apply_eq_comp, hc, hc, smul_smul, hcc, one_smul]
   rfl
 
 end Bridge

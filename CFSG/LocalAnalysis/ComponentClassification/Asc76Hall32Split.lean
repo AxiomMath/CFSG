@@ -115,7 +115,7 @@ theorem exists_split (h : Setup S T z) {t n : G} (htT : t ∈ T) (ht1 : t ≠ 1)
   set P := S ⊓ centralizer ({v} : Set G) with hPdef
   have memP : ∀ {x}, x ∈ P ↔ x ∈ S ∧ x * v = v * x := by
     intro x
-    rw [hPdef, mem_inf, mem_centralizer_singleton_iff]
+    rw [hPdef, mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
   have htP : ∀ x ∈ P, t * x * t⁻¹ ∈ P := by
     intro x hx
     rw [memP] at hx ⊢
@@ -220,7 +220,7 @@ theorem exists_split (h : Setup S T z) {t n : G} (htT : t ∈ T) (ht1 : t ≠ 1)
   set P₁ := P ⊓ centralizer ({ρ} : Set G) with hP₁def
   have memP₁ : ∀ {x}, x ∈ P₁ ↔ x ∈ P ∧ x * ρ = ρ * x := by
     intro x
-    rw [hP₁def, mem_inf, mem_centralizer_singleton_iff]
+    rw [hP₁def, mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
   have hzP : z ∈ P := memP.mpr ⟨h.le h.mem, hzv⟩
   have hvP : v ∈ P := memP.mpr ⟨hvS, rfl⟩
   have hρp : ∀ p ∈ P₁, ρ⁻¹ * p * ρ = p := fun p hp => by

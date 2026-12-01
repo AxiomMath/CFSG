@@ -138,7 +138,7 @@ theorem t_k_apply (v : S.Qt) :
   have h : D.t * D.k = D.k⁻¹ * D.t := by
     rw [← D.t_inv]
     group
-  rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, h, Subgroup.coe_mul, LinearEquiv.mul_apply]
+  rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, h, Subgroup.coe_mul, mul_apply_eq_comp]
 
 theorem eq_zero_of_k_apply_mem {u : S.Qt} (hu : u ∈ Vt S D.g D.t)
     (hv : (D.k : S.Qt ≃ₗ[ZMod 2] S.Qt) u ∈ Vt S D.g D.t) : u = 0 := by
@@ -147,15 +147,15 @@ theorem eq_zero_of_k_apply_mem {u : S.Qt} (hu : u ∈ Vt S D.g D.t)
   have h2 : (D.k : S.Qt ≃ₗ[ZMod 2] S.Qt) ((D.k : S.Qt ≃ₗ[ZMod 2] S.Qt) u) = u := by
     have e := congrArg (D.k : S.Qt ≃ₗ[ZMod 2] S.Qt) h1
     have e2 : (D.k : S.Qt ≃ₗ[ZMod 2] S.Qt) (((D.k⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) u) = u := by
-      rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, mul_inv_cancel]
+      rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, mul_inv_cancel]
       rfl
     rw [e2] at e
     exact e.symm
   have h3 : (D.k : S.Qt ≃ₗ[ZMod 2] S.Qt) u = u := by
     have hk3 : ((D.k ^ 3 : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) u = u := by
       rw [D.k_cube]; rfl
-    rw [pow_succ, Subgroup.coe_mul, LinearEquiv.mul_apply, sq, Subgroup.coe_mul,
-      LinearEquiv.mul_apply, h2] at hk3
+    rw [pow_succ, Subgroup.coe_mul, mul_apply_eq_comp, sq, Subgroup.coe_mul,
+      mul_apply_eq_comp, h2] at hk3
     exact hk3
   exact D.k_fix_eq_zero u h3
 

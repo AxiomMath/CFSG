@@ -70,7 +70,8 @@ theorem centralizerImageRewrite_holds : CentralizerImageRewrite := by
       rw [Subgroup.mem_centralizer_singleton_iff]
       obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hg
       rw [Subgroup.mem_centralizer_singleton_iff] at hy
-      rw [← map_mul, ← map_mul, hy]
+      exact Commute.map hy
+        (QuotientGroup.mk' ((scalars K V).subgroupOf (orthDerived Q)))
     · intro hg
       rw [Subgroup.mem_centralizer_singleton_iff] at hg
       obtain ⟨y, rfl⟩ := hsurj g

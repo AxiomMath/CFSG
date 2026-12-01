@@ -119,7 +119,7 @@ theorem uc22s2112r34_false_of_fixed {D : Data G} {Ch : Choice2011 G} (hKF7 : KF7
       (φ.subgroupComap_surjective Y' hφ)).comp eA.symm.surjective
   have : Group.IsPerfect S := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S) with hbot | htop
-    · exact absurd ⟨⟨1, by rw [derivedSeries_one]; exact hbot⟩⟩ hSns
+    · exact absurd ⟨⟨1, by rw [Subgroup.derivedSeries_one]; exact hbot⟩⟩ hSns
     · exact ⟨htop⟩
   obtain ⟨D0, hD0A, hD0perf, f0, hf0⟩ := uc22s2112r2_exists_perfect g' hg'
   exact uc22s2112r2_false_of_kf7 hKF7 hpσ hMs hHne hHM hrank'

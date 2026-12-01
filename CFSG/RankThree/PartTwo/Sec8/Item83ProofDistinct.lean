@@ -19,8 +19,8 @@ open CFSG.Assembly.RankThreeEven (projSU projSp)
 
 theorem padicValNat_two_pow_mul_odd {a r : ℕ} (hr : Odd r) : padicValNat 2 (2 ^ a * r) = a := by
   have hr2 : ¬ 2 ∣ r := by have := Nat.odd_iff.mp hr; omega
-  rw [padicValNat.mul (by positivity) hr.pos.ne', padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd hr2, add_zero]
+  rw [Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) hr.pos.ne',
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hr2, add_zero]
 
 theorem ordTrialityD4_lt_sp4 {x : ℤ} (hx : 2 ≤ x) :
     x ^ 12 * ((x ^ 8 + x ^ 4 + 1) * (x ^ 6 - 1) * (x ^ 2 - 1)) <

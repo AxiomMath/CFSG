@@ -113,7 +113,7 @@ theorem inv_step {s : St4 Lab} {i l₀ : Nat} {L : Lab} (h : Inv actF m Δ Lset 
   cases hj : idxL (actF l₀ L) s.1.toList with
   | some j =>
     unfold Inv
-    try dsimp only
+    dsimp only
     obtain ⟨hjl, hjx⟩ := idxL_some hj
     have hjs : j < s.1.size := by simpa using hjl
     have hjx' : s.1[j]! = actF l₀ L := arr_get_of_list hjx hjs
@@ -153,7 +153,7 @@ theorem inv_step {s : St4 Lab} {i l₀ : Nat} {L : Lab} (h : Inv actF m Δ Lset 
         · rw [ite_eq_right hl0, ite_eq_right (by omega)]
   | none =>
     unfold Inv
-    try dsimp only
+    dsimp only
     have hM : actF l₀ L ∉ s.1.toList := idxL_none hj
     refine ⟨⟨by simp, ?_, by simp; omega, ?_, ?_, by simp [hpar], by simp [hvia], ?_,
       by simpa using hpn, fun l hl' => ?_⟩, ?_, by simp⟩

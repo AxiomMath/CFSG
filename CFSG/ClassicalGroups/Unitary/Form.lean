@@ -172,7 +172,7 @@ theorem conjTr_mul_self_of_isometry {A : Matrix (Fin n) (Fin n) K}
   have hjk := h (Pi.single j 1) (Pi.single k 1)
   rw [herm_mulVec, herm_single_left, map_one, one_mul, mulVec_single_one, herm_single_left,
     map_one, one_mul] at hjk
-  rw [one_apply]
+  rw [Matrix.one_apply]
   simpa [col_apply, Pi.single_apply, eq_comm] using hjk
 
 theorem mem_SUid_iff {B : GL (Fin n) K} :

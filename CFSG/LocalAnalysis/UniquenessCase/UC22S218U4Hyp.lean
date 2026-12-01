@@ -25,7 +25,7 @@ theorem uc22s218_u4_exists_hyp_double {K₀ : Type} [Field K₀] {f₀ : ℕ}
   have h01 := congrFun (congrFun hW (.inl 0)) (.inr (.inr 0))
   have h10 := congrFun (congrFun hW (.inr (.inr 0))) (.inl 0)
   have h11 := congrFun (congrFun hW (.inr (.inr 0))) (.inr (.inr 0))
-  simp [mul_apply, Fin.sum_univ_two, hypGram_apply] at h00 h01 h10 h11
+  simp [Matrix.mul_apply, Fin.sum_univ_two, hypGram_apply] at h00 h01 h10 h11
   refine ⟨fromCols !![W 0 (.inl 0), 0; W 1 (.inl 0), 0; 0, W 0 (.inl 0); 0, W 1 (.inl 0)]
       (fromCols (0 : Matrix (Fin 4) (Fin 0) K₀)
         !![W 0 (.inr (.inr 0)), 0; W 1 (.inr (.inr 0)), 0; 0, W 0 (.inr (.inr 0));
@@ -35,7 +35,7 @@ theorem uc22s218_u4_exists_hyp_double {K₀ : Type} [Field K₀] {f₀ : ℕ}
     rcases x with i | k | i <;> rcases y with j | l | j <;> try exact Fin.elim0 ‹Fin 0›
     all_goals
       fin_cases i <;> fin_cases j <;>
-        simp [mul_apply, Fin.sum_univ_four, hypGram_apply]
+        simp [Matrix.mul_apply, Fin.sum_univ_four, hypGram_apply]
     all_goals first | exact h00 | exact h01 | exact h10 | exact h11
   · intro a b
     refine ⟨Sum.elim ![a, b] (Sum.elim finZeroElim ![a, b]), ?_⟩

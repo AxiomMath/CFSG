@@ -355,7 +355,8 @@ theorem comp_innerCo_modGLPoint_eq_iff {A : ModGL τ k} {y : GLCoord k (Label τ
     y.comp (innerCo (modGLPoint τ k A)) = y ↔
       (modGLPoint τ k).symm (toConv y) ∈ Subgroup.centralizer {A} := by
   have hc : ∀ g : ModGL τ k, g ∈ Subgroup.centralizer {A} ↔ A * g * A⁻¹ = g := fun g => by
-    rw [Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul, eq_comm]
+    rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, mul_inv_eq_iff_eq_mul,
+      eq_comm]
   rw [hc]
   have h := point_comp_innerCo (toConv y) (modGLPoint τ k A)
   rw [ofConv_toConv] at h

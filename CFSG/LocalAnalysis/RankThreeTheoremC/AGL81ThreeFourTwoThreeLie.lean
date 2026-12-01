@@ -92,8 +92,8 @@ private theorem factorization_three_eq_two {n m : ℕ} (hn : n = 3 ^ 2 * m) (hm 
     n.factorization 3 = 2 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hm0 : m ≠ 0 := fun h => hm (h ▸ dvd_zero 3)
-  rw [hn, Nat.factorization_def _ Nat.prime_three, padicValNat.mul (by norm_num) hm0,
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hm]
+  rw [hn, Nat.factorization_def _ Nat.prime_three, Nat.multiplicity_mul (by norm_num) hm0,
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hm]
 
 private theorem lThreeFour_normalizer_le
     (hq2 : q.p = 2) (hq4 : q.exponent = 2) (hd : d.1 = .A 2 q)

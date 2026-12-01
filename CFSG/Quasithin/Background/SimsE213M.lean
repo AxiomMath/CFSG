@@ -187,7 +187,8 @@ theorem parts {H T M V I : Subgroup Γ} {g : Γ}
       (A ⊓ Subgroup.centralizer (V : Set Γ))
     rw [ha, hb, ← pow_mul] at hcount
     unfold E3.mQuot
-    rw [ha, hb, padicValNat.prime_pow, padicValNat.prime_pow]
+    rw [ha, hb, Nat.padicValNat_def, Nat.padicValNat_def, Nat.multiplicity_prime_pow,
+      Nat.multiplicity_prime_pow]
     rw [mul_comm]
     exact (Nat.pow_le_pow_iff_right (by norm_num)).1 hcount
   ·

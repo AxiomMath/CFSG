@@ -25,7 +25,7 @@ theorem torusHom_conj_xC (t : Fin 2 → Kˣ) (c : K) :
   ext a b
   rcases a with a | a <;> rcases b with b | b <;> fin_cases a <;> fin_cases b <;>
     simp [Matrix.mul_apply, single_apply, Matrix.one_apply, diagonal_apply]
-  all_goals ring
+  ring
 
 theorem torusHom_conj_xAB (t : Fin 2 → Kˣ) (c : K) :
     torusHom t * xAB c * (torusHom t)⁻¹ = xAB ((t 0 : K) * (t 1 : K) * c) := by

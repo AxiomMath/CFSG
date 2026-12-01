@@ -23,7 +23,7 @@ variable (D : GHSylow Y)
 omit [Finite Y] in
 theorem toG_mem_S1 {s₀ : SE} (hs : s₀.d.val < 4) : D.toG s₀ ∈ D.S1 :=
   mem_inf.mpr ⟨D.toG_mem s₀, mem_centralizer_singleton_iff.mpr (by
-    rw [← map_mul, ← map_mul, (SE.mem_centralizer_l_iff s₀).mpr hs])⟩
+    rw [commute_iff_eq, ← map_mul, ← map_mul, (SE.mem_centralizer_l_iff s₀).mpr hs])⟩
 
 theorem exists_conj_Y1_of_conj_Xt {u₁ u₂ : D.Y1} (hu₂S : (u₂ : Y) ∈ D.S1)
     (hu₁2 : u₁ * u₁ = 1) (hu₂2 : u₂ * u₂ = 1) (hu₂1 : u₂ ≠ 1) (hu₂z : (u₂ : Y) ≠ D.z)

@@ -35,7 +35,7 @@ theorem reach_of_reachOK {G D r k : Nat} {P : Nat → Bool} {K : Subgroup (V12 �
   obtain ⟨U, hU, hUe⟩ := ih _ (hd ▸ hdp) (parT D n) rfl hplt hp
   obtain ⟨A, hA, hAP⟩ := hG _ hg
   refine ⟨A * U, mul_mem hA hU, ?_⟩
-  rw [LinearEquiv.mul_apply, hUe, hAP.apply_code, he]
+  rw [mul_apply_eq_comp, hUe, hAP.apply_code, he]
 
 theorem exists_of_reachOK {G D r k : Nat} {P : Nat → Bool} {K : Subgroup (V12 ≃ₗ[ZMod 2] V12)}
     (hT : reachOK G D r k P = true) (hG : ∀ g < k, ∃ U ∈ K, IsP U (look G g)) (v : V12)

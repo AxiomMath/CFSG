@@ -161,7 +161,7 @@ theorem act_tr_vI_move {ξ : Kˣ →* Kˣ} {v₀ : V} (S : Setup A v₀ ξ) {g :
   have hτ : A.act (pm K (σ * Equiv.swap (0 : Fin 6) 3)) v₀ =
       A.act (pm K σ) (A.act (pm K (Equiv.swap (0 : Fin 6) 3)) v₀) := by
     rw [map_mul, A.act_mul (pm K σ) (pm K (Equiv.swap (0 : Fin 6) 3)) (det_pm σ) (det_pm _),
-      Module.End.mul_apply]
+      mul_apply_eq_comp]
   have hY : A.act (transvGL K 3 0 h30 t) v₀ =
       v₀ + g t • A.act (pm K (Equiv.swap (0 : Fin 6) 3)) v₀ := R.hY t
   rw [hvI, hset, ← vI_eq A S.h0 S.hv₀ (σ * Equiv.swap (0 : Fin 6) 3), hτ, hconj,
@@ -221,15 +221,15 @@ theorem Phi_rho {ξ : Kˣ →* Kˣ} {v₀ : V} (S : Setup A v₀ ξ) {g : K ≃+
       obtain ⟨hp1, hp2⟩ := (hP p).1 hp
       obtain ⟨hq1, hq2⟩ := (hP q).1 hq
       refine (hP (p * q)).2 ⟨by rw [Units.val_mul, Matrix.det_mul, hp1, hq1, one_mul], fun y => ?_⟩
-      rw [rho_mul, Module.End.mul_apply, hp2, hq2, map_mul,
-        A.act_mul _ _ (hdet p hp1) (hdet q hq1), Module.End.mul_apply]
+      rw [rho_mul, mul_apply_eq_comp, hp2, hq2, map_mul,
+        A.act_mul _ _ (hdet p hp1) (hdet q hq1), mul_apply_eq_comp]
     · refine (hP 1).2 ⟨by rw [Units.val_one, Matrix.det_one], fun y => ?_⟩
-      rw [hr1, Module.End.one_apply, map_one, A.act_one, Module.End.one_apply]
+      rw [hr1, one_apply_eq_self, map_one, A.act_one, one_apply_eq_self]
     · intro p hp
       obtain ⟨hp1, hp2⟩ := (hP p).1 hp
       refine (hP p⁻¹).2 ⟨det_inv_eq_one hp1, fun y => ?_⟩
       have hrr : rho K p (rho K p⁻¹ y) = y := by
-        rw [← Module.End.mul_apply, ← rho_mul, mul_inv_cancel, hr1, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← rho_mul, mul_inv_cancel, hr1, one_apply_eq_self]
       have h1 := hp2 (rho K p⁻¹ y)
       rw [hrr] at h1
       rw [h1, map_inv, A.act_inv_act (hdet p hp1)]

@@ -179,7 +179,7 @@ theorem exc_maxRank_of_data {τ : Tag} {w : WeylGroup τ}
   · show E₁ = torus3 τ L
     rw [← hE₂map, hE₂V, hVmap]
 
-theorem card_galoisField_two_two [Fact (Nat.Prime 2)] : Nat.card (GaloisField 2 2) = 4 := by
+theorem card_galoisField_two_two : Nat.card (GaloisField 2 2) = 4 := by
   rw [GaloisField.card 2 2 (by norm_num)]
   norm_num
 

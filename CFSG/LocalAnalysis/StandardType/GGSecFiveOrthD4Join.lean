@@ -96,7 +96,7 @@ private lemma ct_j2_closure_range_map
         · rintro ⟨z, ⟨i, rfl⟩, rfl⟩; exact ⟨i, rfl⟩
       rw [h3, ← MonoidHom.map_closure,
         show Subgroup.closure (Set.range M.simple) = ⊤ from
-          M.toCoxeterSystem.subgroup_closure_range_simple,
+          M.toCoxeterSystem.subgroupClosure_range_simple,
         Subgroup.map_top_of_surjective _ e.surjective]
     rw [h2, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
   conv_rhs => rw [hgen]

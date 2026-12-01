@@ -165,7 +165,9 @@ theorem hypOmegaGen_of_datum {R : Subgroup G} (S : Sylow 2 R)
         _ = conjSub h (conjSub (h⁻¹ * g) K0) := conjSub_mul _ _ _
         _ = conjSub h K0 := by rw [hfix]
     · have h0 : padicValNat 2 (Nat.card ↥(conjSub g K0 ⊓ conjSub h K0)) = 0 :=
-        padicValNat.eq_zero_of_not_dvd h2
+        by
+          rw [Nat.padicValNat_def]
+          exact multiplicity_eq_zero_of_not_dvd h2
       exact ⟨by omega, fun h1 => by omega⟩
   · rintro _ ⟨g, rfl⟩ J _ _ z hz v _ _ _ hvz
     have e : z = g * t * g⁻¹ := hz.eq (huniq.conj g)

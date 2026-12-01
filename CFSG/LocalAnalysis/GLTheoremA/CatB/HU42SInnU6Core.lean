@@ -28,9 +28,9 @@ theorem rhoG_fixSub_normal {H : Subgroup ↥(StatedSU 6 (2 ^ 1) K4)} {p : ↥(St
   intro t ht
   have h1 : rhoG (p⁻¹ * t * p) c = c := hc _ (hp t ht)
   have h2 : t * p = p * (p⁻¹ * t * p) := by group
-  calc rhoG t (rhoG p c) = rhoG (t * p) c := by rw [map_mul, Module.End.mul_apply]
+  calc rhoG t (rhoG p c) = rhoG (t * p) c := by rw [map_mul, mul_apply_eq_comp]
     _ = rhoG (p * (p⁻¹ * t * p)) c := by rw [h2]
-    _ = rhoG p (rhoG (p⁻¹ * t * p) c) := by rw [map_mul, Module.End.mul_apply]
+    _ = rhoG p (rhoG (p⁻¹ * t * p) c) := by rw [map_mul, mul_apply_eq_comp]
     _ = rhoG p c := by rw [h1]
 
 theorem rhoG_perp_fixSub_mem {H : Subgroup ↥(StatedSU 6 (2 ^ 1) K4)}
@@ -54,7 +54,7 @@ theorem rhoG_perp_fixSub_normal {H : Subgroup ↥(StatedSU 6 (2 ^ 1) K4)}
     rw [inv_inv]
     exact hN t ht
   have hcc : rhoG p (rhoG p⁻¹ c) = c := by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   calc hermF c (rhoG p y) = hermF (rhoG p (rhoG p⁻¹ c)) (rhoG p y) := by rw [hcc]
     _ = hermF (rhoG p⁻¹ c) y := rhoG_herm p (rhoG p⁻¹ c) y
     _ = 0 := hy _ hc'
@@ -69,14 +69,14 @@ theorem rhoG_perp_fixSub_normal {H : Subgroup ↥(StatedSU 6 (2 ^ 1) K4)}
         apply LinearMap.ext
         intro r
         apply Subtype.ext
-        simp only [Module.End.mul_apply, LinearMap.restrict_apply, Module.End.one_apply]
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+        simp only [mul_apply_eq_comp, LinearMap.restrict_apply, one_apply_eq_self]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
       inv_val := by
         apply LinearMap.ext
         intro r
         apply Subtype.ext
-        simp only [Module.End.mul_apply, LinearMap.restrict_apply, Module.End.one_apply]
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] }
+        simp only [mul_apply_eq_comp, LinearMap.restrict_apply, one_apply_eq_self]
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] }
   map_one' := by
     apply Units.ext
     apply LinearMap.ext
@@ -88,7 +88,7 @@ theorem rhoG_perp_fixSub_normal {H : Subgroup ↥(StatedSU 6 (2 ^ 1) K4)}
     apply LinearMap.ext
     intro r
     apply Subtype.ext
-    simp [map_mul, Module.End.mul_apply]
+    simp [map_mul]
 
 theorem stabHom_apply_val (P : Subgroup ↥(StatedSU 6 (2 ^ 1) K4)) (R : Submodule K4 (Fin 6 → K4))
     (hR : ∀ p ∈ P, ∀ r ∈ R, rhoG p r ∈ R) (p : P) (r : R) :
@@ -107,7 +107,7 @@ theorem exists_fixed_of_two_group {H : Subgroup ↥(StatedSU 6 (2 ^ 1) K4)} (hH 
       map_mul' := fun a b => by
         apply LinearMap.ext
         intro v
-        simp [map_mul, Module.End.mul_apply] }
+        simp [map_mul] }
   have hW2 : ∀ h : H, ∀ w ∈ W.restrictScalars (ZMod 2),
       τ h w ∈ W.restrictScalars (ZMod 2) := by
     intro h w hw
@@ -165,7 +165,7 @@ theorem core_false (P T₀ Z : Subgroup ↥(StatedSU 6 (2 ^ 1) K4))
     rw [map_one]
     apply LinearMap.ext
     intro v
-    rw [Module.End.one_apply]
+    rw [one_apply_eq_self]
     have hv : v ∈ C := by
       rw [hCtop]
       exact Submodule.mem_top
@@ -181,7 +181,7 @@ theorem core_false (P T₀ Z : Subgroup ↥(StatedSU 6 (2 ^ 1) K4))
     intro q hq r hr
     have h := congrArg (fun u : LinearMap.GeneralLinearGroup K4 R =>
       ((u : Module.End K4 R) ⟨r, hr⟩ : Fin 6 → K4)) hq
-    simp only [hψdef, stabHom_apply_val, Units.val_one, Module.End.one_apply] at h
+    simp only [hψdef, stabHom_apply_val, Units.val_one, one_apply_eq_self] at h
     exact h
   have hψrev : ∀ q : P, (∀ r ∈ R, rhoG q.1 r = r) → ψ q = 1 := by
     intro q hq
@@ -189,7 +189,7 @@ theorem core_false (P T₀ Z : Subgroup ↥(StatedSU 6 (2 ^ 1) K4))
     apply LinearMap.ext
     intro r
     apply Subtype.ext
-    simp only [hψdef, Units.val_one, Module.End.one_apply]
+    simp only [hψdef, Units.val_one, one_apply_eq_self]
     rw [stabHom_apply_val]
     exact hq r.1 r.2
   have hZS : ∀ x : P, (x : ↥(StatedSU 6 (2 ^ 1) K4)) ∈ Z → ψ x = 1 → x = 1 := by

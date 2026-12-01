@@ -59,7 +59,7 @@ theorem oddCore_exists_idempotent {V : Type*} [AddCommGroup V] [Module (ZMod 2) 
       intro i
       induction i with
       | zero => simp
-      | succ i ih => rw [pow_succ, Module.End.mul_apply, hv, ih]
+      | succ i ih => rw [pow_succ, mul_apply_eq_comp, hv, ih]
     show (∑ i ∈ Finset.range p, m ^ i) v = v
     rw [LinearMap.sum_apply]
     simp only [hvi, Finset.sum_const, Finset.card_range]
@@ -91,13 +91,13 @@ theorem oddCore_false_of_central_prime_order {H : Type*} [Group H] [Finite H]
     rintro g y ⟨z, rfl⟩
     refine ⟨θ g z, ?_⟩
     have := congrArg (fun f : Module.End (ZMod 2) V => f z) (hcomm' g)
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     exact this.symm
   have hU : ∀ g : H, ∀ y ∈ LinearMap.ker e₀, θ g y ∈ LinearMap.ker e₀ := by
     intro g y hy
     rw [LinearMap.mem_ker] at hy ⊢
     have := congrArg (fun f : Module.End (ZMod 2) V => f y) (hcomm' g)
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [← this, hy, map_zero]
   let θC : H →* Module.End (ZMod 2) (LinearMap.range e₀) :=
     { toFun := fun g => (θ g).restrict (hC g)

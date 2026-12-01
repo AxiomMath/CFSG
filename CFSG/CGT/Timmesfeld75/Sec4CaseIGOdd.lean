@@ -20,9 +20,9 @@ theorem oddNormal_comm_of_dichotomy {P : Subgroup K} (hP : IsElemAbelian 2 P)
     (hdich : ∀ n ∈ N, ∀ u ∈ P, u ≠ 1 → u * n = n * u → ∀ y ∈ P, y * n = n * y) :
     ∀ n ∈ N, ∀ y ∈ P, y * n = n * y := by
   have hPN : P ≤ Subgroup.normalizer (N : Set K) := fun x _ =>
-    Subgroup.mem_normalizer_iff.2 fun m => ⟨fun hm => Subgroup.Normal.conj_mem ‹N.Normal› m hm x,
+    Subgroup.mem_normalizer_iff.2 fun m => ⟨fun hm => Subgroup.Normal.conj_mem m hm x,
       fun hm => by
-        have h := Subgroup.Normal.conj_mem ‹N.Normal› _ hm x⁻¹
+        have h := Subgroup.Normal.conj_mem _ hm x⁻¹
         have e : x⁻¹ * (x * m * x⁻¹) * x⁻¹⁻¹ = m := by group
         rwa [e] at h⟩
   let _ : MulDistribMulAction P N :=

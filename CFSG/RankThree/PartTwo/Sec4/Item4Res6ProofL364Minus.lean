@@ -106,7 +106,7 @@ theorem ρ_proj_diag_shift (a : Fin 3) (d : Fin 3 → K64) (h : d 0 * d 1 * d 2 
     rw [hAm]
     ext i j
     fin_cases i <;> fin_cases j <;>
-      (simp [Matrix.mul_apply, Matrix.diagonal_apply]; try ring)
+      simp [Matrix.mul_apply, Matrix.diagonal_apply, mul_comm]
   change A * diagonal d * _ = diagonal ![d 2, d 0, d 1]
   rw [hcomm, Matrix.mul_assoc, hA, ← Units.val_mul, mul_inv_cancel, Units.val_one,
     Matrix.mul_one]

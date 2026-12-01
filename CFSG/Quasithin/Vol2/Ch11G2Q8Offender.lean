@@ -52,7 +52,8 @@ theorem factG2Offender_holds : SecB.FactG2Offender := by
         intro h0
         rw [h0, zero_mul] at h1
         exact Nat.card_pos.ne' h1.symm
-      exact (padicValNat_le_nat_log _).trans_lt (Nat.log_lt_of_lt_pow h0 hidx)
+      rw [E3.mQuot, Nat.padicValNat_def]
+      exact (multiplicity_le_nat_log _).trans_lt (Nat.log_lt_of_lt_pow h0 hidx)
     have h4 := hĀP B hB hm
     have h3 : v ∈ fixV (V := IntMod V hfl.elem) B := fun b hb => hv b hb
     rw [h4] at h3
@@ -239,7 +240,8 @@ theorem factG2Offender_holds : SecB.FactG2Offender := by
       rw [Subgroup.relIndex, hsub, Subgroup.index_comap, hrange, hx₀,
         Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj x₀).injective,
         relIndex_rootD_A1]
-    rw [E3.mQuot, hidx, hK, ← pow_mul, mul_comm n 2, padicValNat.prime_pow]
+    rw [E3.mQuot, hidx, hK, ← pow_mul, mul_comm n 2, Nat.padicValNat_def,
+      Nat.multiplicity_prime_pow]
   ·
     apply le_antisymm
     · rintro a ⟨haA, haC⟩

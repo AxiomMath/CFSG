@@ -23,13 +23,15 @@ theorem centralizer_conj_eq_map (g y : Γ) :
   constructor
   · intro hx
     refine ⟨g⁻¹ * x * g, ?_, by group⟩
+    change (g⁻¹ * x * g) * y = y * (g⁻¹ * x * g)
     have h1 : (g⁻¹ * x * g) * y = g⁻¹ * (x * (g * y * g⁻¹)) * g := by group
     have h2 : y * (g⁻¹ * x * g) = g⁻¹ * ((g * y * g⁻¹) * x) * g := by group
-    rw [h1, h2, hx]
+    rw [h1, h2, hx.eq]
   · rintro ⟨u, hu, rfl⟩
+    change (g * u * g⁻¹) * (g * y * g⁻¹) = (g * y * g⁻¹) * (g * u * g⁻¹)
     have h1 : g * u * g⁻¹ * (g * y * g⁻¹) = g * (u * y) * g⁻¹ := by group
     have h2 : g * y * g⁻¹ * (g * u * g⁻¹) = g * (y * u) * g⁻¹ := by group
-    rw [h1, h2, hu]
+    rw [h1, h2, hu.eq]
 
 theorem inSubgroup_perfectResidual_centralizer_conj (g y : Γ) :
     inSubgroup perfectResidual (Subgroup.centralizer ({g * y * g⁻¹} : Set Γ)) =

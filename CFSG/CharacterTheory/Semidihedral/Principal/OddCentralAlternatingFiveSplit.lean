@@ -93,17 +93,17 @@ theorem not_mem_commutator [Finite K] (Z : Subgroup K) [Z.Normal]
   obtain ⟨P⟩ : Nonempty (Sylow p K) := inferInstance
   have hcomm := sylow_isMulCommutative Z hZ hcard hp2 P
   let V := MonoidHom.transfer
-    (Abelianization.of : (P : Subgroup K) →* Abelianization (P : Subgroup K))
+    (Group.Abelianization.of : (P : Subgroup K) →* Group.Abelianization (P : Subgroup K))
   have hcentral : ∀ g : K, g * z = z * g := fun g => Subgroup.mem_center_iff.mp (hZ hzZ) g
-  have hV := MonoidHom.transfer_eq_pow (Abelianization.of : (P : Subgroup K) →* _) z
+  have hV := MonoidHom.transfer_eq_pow (Group.Abelianization.of : (P : Subgroup K) →* _) z
     (fun k g₀ _ => by
       have h1 : g₀ * z ^ k = z ^ k * g₀ :=
         (Commute.pow_right (hcentral g₀ : Commute g₀ z) k).eq
       rw [mul_assoc, ← h1, inv_mul_cancel_left])
-  have hV1 : V z = 1 := Abelianization.commutator_subset_ker V hzc
+  have hV1 : V z = 1 := Group.Abelianization.commutator_le_ker V hzc
   change V z = _ at hV
   rw [hV1] at hV
-  have hmem := (Abelianization.ker_of (G := (P : Subgroup K))).le (MonoidHom.mem_ker.mpr hV.symm)
+  have hmem := (Group.Abelianization.ker_of (G := (P : Subgroup K))).le (MonoidHom.mem_ker.mpr hV.symm)
   have hbot : commutator (P : Subgroup K) = ⊥ := by
     rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
     intro a _

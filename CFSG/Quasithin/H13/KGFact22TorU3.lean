@@ -27,14 +27,14 @@ theorem conj_ne_zero (k : Kˣ) : J.conj (k : K) ≠ 0 :=
         ext i j
         fin_cases i <;> fin_cases j <;>
           simp [Matrix.mul_apply, Fin.sum_univ_three, h1, h2]
-        all_goals field_simp
+        field_simp
       inv_val := by
         have h1 := conj_ne_zero J k
         have h2 := k.ne_zero
         ext i j
         fin_cases i <;> fin_cases j <;>
           simp [Matrix.mul_apply, Fin.sum_univ_three, h1, h2]
-        all_goals field_simp }
+        field_simp }
   map_one' := by
     apply Units.ext
     ext i j
@@ -91,7 +91,7 @@ theorem uT_mem (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0]) (k : Kˣ) :
     fin_cases i <;> fin_cases j <;>
       simp [HermitianForm.conjTranspose, Matrix.mul_apply, Fin.sum_univ_three, hc, map_inv₀,
         h1, h2]
-    all_goals field_simp
+    field_simp
   · apply Units.ext
     rw [Matrix.GeneralLinearGroup.val_det_apply, coe_uT, Matrix.det_fin_three]
     simp [h1, h2]

@@ -96,7 +96,7 @@ private theorem map_unipSL (σ : K ≃+* K) {N N' : Matrix (Fin n) (Fin n) K}
     (hN2 : N * N = 0) (hN'2 : N' * N' = 0) (h : N.map σ = N') :
     SpecialLinearGroup.map σ.toRingHom (unipSL N hN2) = unipSL N' hN'2 := by
   apply Subtype.ext
-  rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, coe_unipSL, coe_unipSL]
+  rw [SpecialLinearGroup.map_apply_coe, coe_unipSL, coe_unipSL]
   calc ((1 + N) : Matrix (Fin n) (Fin n) K).map (σ : K → K)
       = (1 : Matrix (Fin n) (Fin n) K).map (σ : K → K) + N.map (σ : K → K) :=
         Matrix.map_add _ (map_add σ) _ _

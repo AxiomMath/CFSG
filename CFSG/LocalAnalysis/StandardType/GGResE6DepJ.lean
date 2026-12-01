@@ -140,8 +140,8 @@ theorem GGDepEFrame.corootPt_of_deleted_one
     | nil => intro v; simp
     | cons i l ih =>
         intro v
-        simp only [List.map_cons, List.prod_cons, map_mul, LinearEquiv.mul_apply,
-          Module.End.mul_apply]
+        simp only [List.map_cons, List.prod_cons, map_mul, mul_apply_eq_comp,
+          mul_apply_eq_comp]
         rw [hθr, ih]
   let c₀ : Bs := Additive.toMul (ι.symm (h 1))
   have hc₀ : ι (Additive.ofMul c₀) = h 1 := by simp [c₀]

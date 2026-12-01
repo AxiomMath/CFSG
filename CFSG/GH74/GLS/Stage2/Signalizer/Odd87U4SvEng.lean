@@ -34,7 +34,7 @@ theorem u4_five_three_false (h : UnitaryFieldData p₀ f₀ K) (hq : p₀ ^ f₀
     exact congrArg Subtype.val h1
   obtain ⟨g, hg⟩ := exists_orderOf_nine_hypSU h hq
   have hG : (Nat.card ↥(hypSU h 2 0)).factorization 3 = 4 := by
-    rw [Nat.factorization_def _ Nat.prime_three]
+    rw [Nat.factorization_def _ Nat.prime_three, ← Nat.padicValNat_def]
     exact padicValNat_three_card_hypSU_five h hq
   obtain ⟨x, hx, hx3⟩ := exists_pow_three_ne_one_of_card_81 hG hg hcard
   exact hx3 (hexp x hx)
@@ -48,8 +48,10 @@ variable {p₀ f₀ : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p₀ f₀ 
 theorem padicValNat_card_le_hypSU (X₀ : Subgroup ↥(hypSU h 2 0)) :
     padicValNat p (Nat.card ↥X₀) ≤ padicValNat p (Nat.card ↥(hypSU h 2 0)) := by
   have := h.finite
-  exact (padicValNat_dvd_iff_le Nat.card_pos.ne').1
-    (pow_padicValNat_dvd.trans (Subgroup.card_subgroup_dvd_card X₀))
+  simp only [Nat.padicValNat_def]
+  exact (Nat.pow_dvd_iff_le_multiplicity (Fact.out : p.Prime).ne_one
+    Nat.card_pos.ne').1
+    ((pow_multiplicity_dvd p (Nat.card ↥X₀)).trans (Subgroup.card_subgroup_dvd_card X₀))
 
 theorem u4_sl2_engineK (hodd : Odd (p₀ ^ f₀)) (h3 : 3 ≤ p₀ ^ f₀) (hp2 : p ≠ 2)
     (hpq : ¬ p ∣ p₀ ^ f₀) {X₀ : Subgroup ↥(hypSU h 2 0)} (hX : IsPGroup p ↥X₀)
@@ -90,7 +92,11 @@ theorem u4_sl2_engineQ (hodd : Odd (p₀ ^ f₀)) (h5 : 5 ≤ p₀ ^ f₀) (hp2 
       obtain ⟨k, hk⟩ := hX.exists_card_eq
       have hk4 : k ≤ 4 := by
         have hdvd : 3 ^ k ∣ Nat.card ↥(hypSU h 2 0) := hk ▸ Subgroup.card_subgroup_dvd_card X₀
-        have := (padicValNat_dvd_iff_le Nat.card_pos.ne').1 hdvd
+        have hmv : multiplicity 3 (Nat.card ↥(hypSU h 2 0)) = 4 := by
+          rw [← Nat.padicValNat_def]
+          exact hv
+        have := (Nat.pow_dvd_iff_le_multiplicity (by norm_num : (3:ℕ) ≠ 1)
+          Nat.card_pos.ne').1 hdvd
         omega
       obtain ⟨j, hj⟩ := (hX.to_quotient (frattini ↥X₀)).exists_card_eq
       have hjk : j ≤ k := by

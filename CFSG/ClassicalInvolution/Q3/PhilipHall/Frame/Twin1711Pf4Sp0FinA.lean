@@ -184,7 +184,7 @@ theorem hm_mem_TT {w : List ℕ} (h : ∀ l ∈ w, 4 ≤ l ∧ l ≤ 15) : hm w 
   exact permW_comm h
 
 theorem mem_TT_iff {g : ModSp0} : g ∈ Sp0Core.TT r2H ↔ g * r2H = r2H * g := by
-  simp [Sp0Core.TT, Subgroup.mem_centralizer_singleton_iff]
+  simp [Sp0Core.TT, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem tLetters_single {l : ℕ} (h1 : 4 ≤ l) (h2 : l ≤ 15) : hm [l] ∈ Sp0Core.TT r2H :=
   hm_mem_TT (by intro l' hl'; rw [List.mem_singleton.1 hl']; exact ⟨h1, h2⟩)

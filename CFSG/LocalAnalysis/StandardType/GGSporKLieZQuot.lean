@@ -109,6 +109,8 @@ private lemma l937z_q_centralizer {G : Type} [Group G] (Z : Subgroup G) [Z.Norma
     rw [Subgroup.mem_map] at hq
     obtain ⟨k, hk, rfl⟩ := hq
     rw [Subgroup.mem_centralizer_singleton_iff] at hk ⊢
+    change QuotientGroup.mk' Z k * QuotientGroup.mk' Z x =
+      QuotientGroup.mk' Z x * QuotientGroup.mk' Z k
     rw [← map_mul, ← map_mul, hk]
 
 private lemma l937z_q_card_center_eq {G : Type} [Group G] (K : Subgroup G) :

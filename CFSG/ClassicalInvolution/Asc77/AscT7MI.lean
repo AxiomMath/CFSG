@@ -45,18 +45,19 @@ theorem twinSqRows_of_live (h : TwinSqLive p) : TwinSqRows p where
   plus hp e hq n hn hadm := by
     by_cases hlive : Even n ∨ p ^ e % 4 = 1
     · exact h.plus hp e hq n hn hadm hlive
-    · push Not at hlive
-      obtain ⟨hnodd, h4⟩ := hlive
+    · have hnodd : Odd n := by
+        rcases Nat.even_or_odd n with hev | hodd
+        · exact absurd (Or.inl hev) hlive
+        · exact hodd
+      have h4 : p ^ e % 4 ≠ 1 := fun h1 => hlive (Or.inr h1)
       have h3 : p ^ e % 4 = 3 := by
         rcases pow_mod_four_cases p hp e with h' | h'
         · exact absurd h' h4
         · exact h'
       have hn5 : 5 ≤ n := by
-        have : ¬ Even n := hnodd
-        rw [Nat.not_even_iff_odd] at this
-        obtain ⟨m, hm⟩ := this
+        obtain ⟨m, hm⟩ := hnodd
         omega
-      exact twinSqAlpha_plus_of_odd_nonsq hp hq hadm hn5 (Nat.not_even_iff_odd.mp hnodd)
+      exact twinSqAlpha_plus_of_odd_nonsq hp hq hadm hn5 hnodd
         (not_isSquare_neg_one_galoisField h3 (by have := hadm.2.1; omega))
   minus hp e hq n hn hadm := by
     by_cases hlive : Odd n ∧ p ^ e % 4 = 3

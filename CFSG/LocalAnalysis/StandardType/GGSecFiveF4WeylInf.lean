@@ -143,7 +143,7 @@ private theorem monomial_of_mem_b3closure (b : Module.Basis (Fin 4) (ZMod p) U)
       ∀ i, g (b i) = c i • b (σ i) := by
   obtain ⟨d, σ, rfl⟩ := exists_diagMap_mul_permMap_of_mem_b3closure b hg
   exact ⟨σ, fun i => (d (σ i) : ZMod p), fun i => (d (σ i)).ne_zero, fun i => by
-    rw [LinearEquiv.mul_apply, ZS.permMap_apply_basis, ZS.diagMap_apply_basis]⟩
+    rw [mul_apply_eq_comp, ZS.permMap_apply_basis, ZS.diagMap_apply_basis]⟩
 
 private theorem linWeyl_or_orth_of_F4_coords (hp2 : p ≠ 2)
     (b : Module.Basis (Fin 4) (ZMod p) U) {A W : Subgroup (U ≃ₗ[ZMod p] U)} (hWA : W ≤ A)

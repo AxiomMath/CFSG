@@ -153,7 +153,7 @@ theorem ggFixLine_not_slpm {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V
     apply hRinj
     rw [map_mul, map_mul, huhat, hshat]
     ext y
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [show σ y = -y from rfl, map_neg]
     rfl
   have hcommV : (uhat : V ≃ₗ[ZMod p] V) * (shat : V ≃ₗ[ZMod p] V) =
@@ -163,7 +163,7 @@ theorem ggFixLine_not_slpm {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V
       (shat : V ≃ₗ[ZMod p] V) ((uhat : V ≃ₗ[ZMod p] V) y) := by
     intro y
     have hh := congrArg (fun e : V ≃ₗ[ZMod p] V => e y) hcommV
-    simpa [LinearEquiv.mul_apply] using hh
+    simpa [mul_apply_eq_comp] using hh
   have hshat2 : shat * shat = 1 := by
     apply hRinj
     rw [map_mul, hshat, hσ2, map_one]
@@ -219,7 +219,7 @@ theorem ggFixLine_not_slpm {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V
         have hshat_e'' : (shat : V ≃ₗ[ZMod p] V) e'' = e'' := by
           have hs2 : (shat : V ≃ₗ[ZMod p] V) ((shat : V ≃ₗ[ZMod p] V) e') = e' := by
             have hh := congrArg (fun e : V ≃ₗ[ZMod p] V => e e') hshatV2
-            simpa [LinearEquiv.mul_apply] using hh
+            simpa [mul_apply_eq_comp] using hh
           dsimp [e'']
           rw [map_smul, map_add, hs2, add_comm]
         have hefix : (uhat : V ≃ₗ[ZMod p] V) e'' = e'' := by

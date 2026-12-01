@@ -126,7 +126,7 @@ theorem isCompl_ker_eigen (T : Module.End K V) (μ c : K) (hμ : μ ≠ 0) (h3 :
     refine Submodule.add_mem_sup ?_ ?_
     · rw [LinearMap.mem_ker, map_smul]
       have := congrArg (fun f : Module.End K V => f x) hprod
-      simp only [Module.End.mul_apply, LinearMap.zero_apply] at this
+      simp only [mul_apply_eq_comp, LinearMap.zero_apply] at this
       rw [this, smul_zero]
     · rw [LinearMap.mem_ker, map_smul]
       have hq : (T * T + μ • T + (μ ^ 2) • (1 : Module.End K V)) * (T + (2 * μ) • 1) *
@@ -138,7 +138,7 @@ theorem isCompl_ker_eigen (T : Module.End K V) (μ c : K) (hμ : μ ≠ 0) (h3 :
           module
         rw [hc2, mul_assoc, hprod', mul_zero]
       have := congrArg (fun f : Module.End K V => f x) hq
-      simp only [Module.End.mul_apply, LinearMap.zero_apply] at this
+      simp only [mul_apply_eq_comp, LinearMap.zero_apply] at this
       rw [this, smul_zero]
 
 
@@ -147,7 +147,7 @@ theorem commutant_comm [Module.Finite K V] (hV : Module.finrank K V = 3) (T : Mo
     ∀ d₁ d₂ : Module.End K V, d₁ * T = T * d₁ → d₂ * T = T * d₂ → d₁ * d₂ = d₂ * d₁ := by
   classical
   set p₀ : K[X] := X ^ 3 - C c with hp₀
-  have hnat : p₀.natDegree = 3 := natDegree_X_pow_sub_C
+  have hnat : p₀.natDegree = 3 := by rw [hp₀]; exact natDegree_X_pow_sub_C c
   have hirr : Irreducible p₀ := by
     refine irreducible_of_degree_le_three_of_not_isRoot (by simp [hnat]) fun x hx => hroot x ?_
     simpa [hp₀, sub_eq_zero] using hx
@@ -170,7 +170,7 @@ theorem commutant_comm [Module.Finite K V] (hV : Module.finrank K V = 3) (T : Mo
     by_cases hq0 : q = 0
     · intro i
       have := congrArg (fun r => r.coeff (i : ℕ)) hq0
-      simpa [hq, finsetSum_coeff, coeff_C_mul, coeff_X_pow, Fin.val_inj] using this
+      simpa [hq, Polynomial.finsetSum_coeff, coeff_C_mul, coeff_X_pow, Fin.val_inj] using this
     · exfalso
       have hnd : ¬ p₀ ∣ q := by
         intro hd
@@ -182,7 +182,7 @@ theorem commutant_comm [Module.Finite K V] (hV : Module.finrank K V = 3) (T : Mo
       have h1 : aeval T (a * p₀ + b * q) = 1 := by rw [hab, map_one]
       have h2 : v = (aeval T a) ((aeval T p₀) v) + (aeval T b) (aeval T q v) := by
         have := congrArg (fun f : Module.End K V => f v) h1
-        simpa [map_add, map_mul, Module.End.mul_apply] using this.symm
+        simpa [map_add, map_mul, mul_apply_eq_comp] using this.symm
       rw [hqv, hev] at h2
       simp at h2
       exact hv h2
@@ -202,7 +202,7 @@ theorem commutant_comm [Module.Finite K V] (hV : Module.finrank K V = 3) (T : Mo
       | succ n ih => rw [pow_succ, ← mul_assoc, ih, mul_assoc, hd, ← mul_assoc]
     have hdT : d ((T ^ (i : ℕ)) v) = (T ^ (i : ℕ)) (d v) := by
       have := congrArg (fun f : Module.End K V => f v) (hcomm i)
-      simpa [Module.End.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     have hRHS : (aeval T (∑ j : Fin 3, C (b.repr (d v) j) * X ^ (j : ℕ))) ((T ^ (i : ℕ)) v) =
         ∑ j : Fin 3, (b.repr (d v) j) • (T ^ (j : ℕ)) ((T ^ (i : ℕ)) v) := by
       simp [map_sum, Algebra.algebraMap_eq_smul_one, LinearMap.sum_apply, LinearMap.smul_apply]
@@ -211,7 +211,7 @@ theorem commutant_comm [Module.Finite K V] (hV : Module.finrank K V = 3) (T : Mo
     simp only [map_sum, map_smul]
     refine Finset.sum_congr rfl fun j _ => ?_
     congr 1
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← pow_add, ← pow_add, add_comm]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← pow_add, ← pow_add, add_comm]
   intro d₁ d₂ h₁ h₂
   obtain ⟨q₁, rfl⟩ := hpoly d₁ h₁
   obtain ⟨q₂, rfl⟩ := hpoly d₂ h₂
@@ -258,9 +258,9 @@ theorem exists_common_eigenvectors {M : Type*} [AddCommGroup M] [Module K M]
   · have key : ∀ x : ℙ K M, ρ s • x = x → ∃ a : Kˣ, ρ s x.rep = (a : K) • x.rep := by
       intro x hx
       have h2 : Projectivization.mk K (ρ s • x.rep)
-          ((smul_ne_zero_iff_ne (ρ s)).mpr x.rep_nonzero) =
-          Projectivization.mk K x.rep x.rep_nonzero := by
-        rw [← Projectivization.smul_mk (ρ s) x.rep_nonzero, Projectivization.mk_rep]
+          ((smul_ne_zero_iff_ne (ρ s)).mpr x.rep_ne_zero) =
+          Projectivization.mk K x.rep x.rep_ne_zero := by
+        rw [← Projectivization.smul_mk (ρ s) x.rep_ne_zero, Projectivization.mk_rep]
         exact hx
       obtain ⟨a, ha⟩ := (Projectivization.mk_eq_mk_iff K _ _ _ _).1 h2
       exact ⟨a, by simpa [Units.smul_def] using ha.symm⟩
@@ -367,7 +367,7 @@ theorem perfect_fixes_line {D : Subgroup (Module.End K V)ˣ} (hD : ⁅D, D⁆ = 
         simpa using (congrArg Subtype.val hc).symm
       have := congrArg (((d : (Module.End K V)ˣ)⁻¹ : (Module.End K V)ˣ) : Module.End K V) h0
       simp only [map_zero] at this
-      rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel] at this
+      rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel] at this
       exact hℓ0 (by simpa using this)
     exact ⟨Units.mk0 c hc0, by simpa using (congrArg Subtype.val hc).symm⟩
   choose a ha using hex
@@ -440,10 +440,10 @@ variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]
       (hSM s.1⁻¹ (S.inv_mem s.2)))
     (LinearMap.ext fun x => Subtype.ext (by
       simp only [LinearMap.comp_apply, _root_.LinearMap.coe_restrict_apply, LinearMap.id_apply]
-      rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel]; rfl))
+      rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel]; rfl))
     (LinearMap.ext fun x => Subtype.ext (by
       simp only [LinearMap.comp_apply, _root_.LinearMap.coe_restrict_apply, LinearMap.id_apply]
-      rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel]; rfl))
+      rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]; rfl))
   map_one' := by
     ext x
     simp [LinearEquiv.coe_ofLinearMap]
@@ -603,7 +603,7 @@ theorem three_subgroup_cyclic (hK : Nat.card K % 3 = 1) (hV : Module.finrank K V
       have hc' : (d : Module.End K V) * (T - μ • 1) = (T - μ • 1) * d := by
         rw [mul_sub, sub_mul, hDT d hd, mul_smul_comm, smul_mul_assoc, mul_one, one_mul]
       have := congrArg (fun f : Module.End K V => f x) hc'
-      simp only [Module.End.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       rw [← this, hx, map_zero]
     have hWinv : ∀ d ∈ D, ∀ x ∈ W, (d : Module.End K V) x ∈ W := by
       intro d hd x hx
@@ -620,7 +620,7 @@ theorem three_subgroup_cyclic (hK : Nat.card K % 3 = 1) (hV : Module.finrank K V
         rw [mul_add, mul_add, add_mul, add_mul, hdTT, mul_smul_comm, smul_mul_assoc, hdT,
           mul_smul_comm, smul_mul_assoc, mul_one, one_mul]
       have := congrArg (fun f : Module.End K V => f x) hc'
-      simp only [Module.End.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       rw [← this, hx, map_zero]
     have hvE : v ∈ E := by
       rw [hE, LinearMap.mem_ker, LinearMap.sub_apply, hTv]

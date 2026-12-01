@@ -626,7 +626,7 @@ theorem s16c167_twenty_nine_cap (D : Data G) {V L : Subgroup G}
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).mp (hA2.to_quotient (MonoidHom.ker f))
   have hk' : (MonoidHom.ker f).index = 2 ^ k := by
     rw [Subgroup.index, hk]
-  rw [hk', padicValNat.prime_pow]
+  rw [hk', Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have h2k : 2 ^ k ≤ 2 ^ 2 := by
     rw [show (2 : ℕ) ^ 2 = 4 by norm_num, ← hk']
     exact hcap

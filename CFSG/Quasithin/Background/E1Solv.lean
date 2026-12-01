@@ -25,7 +25,9 @@ theorem not_isSolvable_of_isComponent {P : Type*} [Group P] {L : Subgroup P}
   have hnt : Nontrivial L := by
     by_contra h
     rw [not_nontrivial_iff_subsingleton] at h
-    have : Subsingleton (↥L ⧸ Subgroup.center ↥L) := inferInstance
+    have : Subsingleton (↥L ⧸ Subgroup.center ↥L) := by
+      show Subsingleton (Quotient (QuotientGroup.leftRel (Subgroup.center ↥L)))
+      infer_instance
     exact hab (Subsingleton.elim _ _)
   have h1 := Group.IsSolvable.commutator_lt_top_of_nontrivial (↥L)
   rw [hperf.commutator_eq_top] at h1
@@ -68,7 +70,7 @@ theorem normal_pGroup_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {T N M : Subgr
     · refine Subgroup.commutator_le.mpr fun n hn a ha => ?_
       have e : ⁅n, a⁆ = n * (a * n⁻¹ * a⁻¹) := by simp only [commutatorElement_def]; group
       rw [e]
-      exact N.mul_mem hn (Subgroup.Normal.conj_mem inferInstance n⁻¹ (N.inv_mem hn) a)
+      exact N.mul_mem hn ((inferInstance : N.Normal).conj_mem n⁻¹ (N.inv_mem hn) a)
     · refine (comm_le_iSup_twoResidual hp hp2 hT hAT (hΩ.isElemAbelian A hA) hN).trans ?_
       refine iSup₂_le fun K hK => (twoResidual_le K).trans ?_
       exact (le_eGen hA hAT hK.1).trans hM1

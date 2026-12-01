@@ -965,7 +965,7 @@ theorem centralizer_or_mul (h : EndHyp Ω) (h9 : Perp9 Ω) (s : TwinSit Ω K K' 
         M.mul_mem ((Subgroup.mem_normalizer_iff.mp haN x).mp hx) (M.inv_mem hx)
       have hd2 : a * x * a⁻¹ * x⁻¹ ∈ zGroup Ω := by
         rw [show a * x * a⁻¹ * x⁻¹ = a * (x * a⁻¹ * x⁻¹) by group]
-        exact (zGroup Ω).mul_mem ha (Subgroup.Normal.conj_mem hDn a⁻¹ ((zGroup Ω).inv_mem ha) x)
+        exact (zGroup Ω).mul_mem ha (hDn.conj_mem a⁻¹ ((zGroup Ω).inv_mem ha) x)
       rcases hp.unique _ hd1 (hDsq _ hd2) with h1 | h1
       · exact Or.inl (mul_inv_eq_one.mp h1)
       · exact Or.inr (mul_inv_eq_iff_eq_mul.mp h1)

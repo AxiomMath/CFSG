@@ -31,11 +31,11 @@ theorem card_fixSet_conj (h T : LinearMap.GeneralLinearGroup K V) :
     have e : h⁻¹ * (h * T * h⁻¹) = T * h⁻¹ := by group
     calc (T : V →ₗ[K] V) (((h⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) v)
         = ((T * h⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) v := by
-          rw [Units.val_mul, Module.End.mul_apply]
+          rw [Units.val_mul, mul_apply_eq_comp]
       _ = ((h⁻¹ * (h * T * h⁻¹) : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) v := by rw [e]
       _ = ((h⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V)
             (((h * T * h⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) v) := by
-          rw [Units.val_mul _ (h * T * h⁻¹), Module.End.mul_apply]
+          rw [Units.val_mul _ (h * T * h⁻¹), mul_apply_eq_comp]
       _ = ((h⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) v := by rw [hv]
   · have hv := v.2
     change (T : V →ₗ[K] V) v = v at hv
@@ -44,15 +44,15 @@ theorem card_fixSet_conj (h T : LinearMap.GeneralLinearGroup K V) :
     have e : h * T * h⁻¹ * h = h * T := by group
     calc ((h * T * h⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) ((h : V →ₗ[K] V) v)
         = ((h * T * h⁻¹ * h : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) v := by
-          rw [Units.val_mul _ h, Module.End.mul_apply]
+          rw [Units.val_mul _ h, mul_apply_eq_comp]
       _ = ((h * T : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) v := by rw [e]
-      _ = (h : V →ₗ[K] V) v := by rw [Units.val_mul, Module.End.mul_apply, hv]
+      _ = (h : V →ₗ[K] V) v := by rw [Units.val_mul, mul_apply_eq_comp, hv]
   · change ((h : V →ₗ[K] V) (((h⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) v)) = v
-    rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      one_apply_eq_self]
   · change (((h⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) ((h : V →ₗ[K] V) v)) = v
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self]
 
 end Fix
 
@@ -273,14 +273,14 @@ theorem torHom_normalizer [Finite K] [Finite L] [Fintype κ] (hp : p.Prime)
     have h1 : h * τ f = τ (α f) * h := by rw [← hα f]; group
     have h2 := congrArg (fun y : ↥(sesqUnitaryGroup B) =>
       (((y : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) v)) h1
-    simp only [Subgroup.coe_mul, Units.val_mul, Module.End.mul_apply] at h2
+    simp only [Subgroup.coe_mul, Units.val_mul, mul_apply_eq_comp] at h2
     exact h2
   have hHinj : Function.Injective H := by
     intro v v' hvv
     have h1 := congrArg (((h⁻¹ : ↥(sesqUnitaryGroup B)) : LinearMap.GeneralLinearGroup K V) :
       V →ₗ[K] V) hvv
-    simp only [hH, ← Module.End.mul_apply, ← Units.val_mul, ← Subgroup.coe_mul, inv_mul_cancel,
-      Subgroup.coe_one, Units.val_one, Module.End.one_apply] at h1
+    simp only [hH, ← mul_apply_eq_comp, ← Units.val_mul, ← Subgroup.coe_mul, inv_mul_cancel,
+      Subgroup.coe_one, Units.val_one, one_apply_eq_self] at h1
     exact h1
   have hζ1 : ζ - 1 ≠ 0 := sub_ne_zero.mpr (hζo.ne_one hp.one_lt)
   have hval1 : (1 : ZMod p).val = 1 := ZMod.val_one p

@@ -136,7 +136,7 @@ theorem quad_pair_hyps {l : K} (hl : ¬ IsSquare l)
       apply Units.ext
       rw [hD, hα]
       ext i j
-      simp [GeneralLinearGroup.scalar, Matrix.smul_apply, one_apply, diagonal_apply]
+      simp [GeneralLinearGroup.scalar, Matrix.smul_apply, Matrix.one_apply, diagonal_apply]
     rw [this, conjAut_scalar]
 
 theorem sl4_twin_X {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hf : 1 ≤ f)
@@ -272,7 +272,7 @@ theorem sl4_twin_X {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hf : 1 
         rw [Units.val_mul] at this
         rw [← this]
         ext i j
-        simp [GeneralLinearGroup.scalar, Matrix.smul_apply, one_apply, diagonal_apply]
+        simp [GeneralLinearGroup.scalar, Matrix.smul_apply, Matrix.one_apply, diagonal_apply]
       obtain ⟨H, hH⟩ := exists_quad_normal_form (m := 2) hsq (A := A) hAm
       have hHGL : H * A * H⁻¹ = quadGL (l : K) 2 hsq := Units.ext hH
       obtain ⟨hinj', hInn', hpre⟩ := hconj H

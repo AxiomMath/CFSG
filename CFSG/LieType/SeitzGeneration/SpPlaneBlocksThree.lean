@@ -186,7 +186,7 @@ theorem spLineSpace_stable_of_comm {E : Subgroup (StatedSp r K)}
     have h1 : spRep E d s = s := CFSG.RankThree.Classical.mem_fixSub.mp hs.1 d hd
     have h2 : spEnd (d : StatedSp r K) s = s := h1
     change spEnd (d : StatedSp r K) (spEnd (y : StatedSp r K) s) = spEnd (y : StatedSp r K) s
-    rw [← Module.End.mul_apply, ← spEnd_mul, hcomm d d.2 y y.2, spEnd_mul, Module.End.mul_apply,
+    rw [← mul_apply_eq_comp, ← spEnd_mul, hcomm d d.2 y y.2, spEnd_mul, mul_apply_eq_comp,
       h2]
   · rw [SetLike.mem_coe, LinearMap.BilinForm.mem_orthogonal_iff]
     intro u hu

@@ -145,7 +145,7 @@ theorem eq_one_of_transfer [Finite H] {Y P : Subgroup H} (hY : ⁅Y, Y⁆ = Y) (
     apply Subgroup.map_injective Y.subtype_injective
     rw [Subgroup.map_subtype_commutator, ← MonoidHom.range_eq_map, Y.range_subtype, hY]
   let z' : Y := ⟨z, hPY hz⟩
-  have h1 : τ z' = 1 := Abelianization.commutator_subset_ker τ (hperf ▸ Subgroup.mem_top z')
+  have h1 : τ z' = 1 := Group.Abelianization.commutator_le_ker τ (hperf ▸ Subgroup.mem_top z')
   have hcomm : ∀ g₀ : Y, g₀ * z' = z' * g₀ := fun g₀ => Subtype.ext (hzY g₀ g₀.2)
   have h2 := MonoidHom.transfer_eq_pow (MonoidHom.id (P.subgroupOf Y)) z' (fun j g₀ _ => by
     have hc : Commute g₀ (z' ^ j) := (Commute.pow_right (hcomm g₀) j)
@@ -410,7 +410,7 @@ theorem normal_prod_cases [IsSimpleGroup S] (hS : ∃ a b : S, a * b ≠ b * a)
     obtain ⟨s, hs⟩ := sec9_exists_comm_ne_one hS hp1
     refine ⟨⁅s, p.1⁆, hs, ?_⟩
     have h1 : ((s, 1) : S × S) * p * ((s, 1) : S × S)⁻¹ * p⁻¹ ∈ N :=
-      N.mul_mem (Subgroup.Normal.conj_mem inferInstance _ hp _) (N.inv_mem hp)
+      N.mul_mem ((inferInstance : N.Normal).conj_mem p hp ((s, 1) : S × S)) (N.inv_mem hp)
     have e : ((s, 1) : S × S) * p * ((s, 1) : S × S)⁻¹ * p⁻¹ = (⁅s, p.1⁆, 1) := by
       refine Prod.ext ?_ ?_
       · simp [commutatorElement_def]
@@ -421,7 +421,7 @@ theorem normal_prod_cases [IsSimpleGroup S] (hS : ∃ a b : S, a * b ≠ b * a)
     obtain ⟨s, hs⟩ := sec9_exists_comm_ne_one hS hp1
     refine ⟨⁅s, p.2⁆, hs, ?_⟩
     have h1 : ((1, s) : S × S) * p * ((1, s) : S × S)⁻¹ * p⁻¹ ∈ N :=
-      N.mul_mem (Subgroup.Normal.conj_mem inferInstance _ hp _) (N.inv_mem hp)
+      N.mul_mem ((inferInstance : N.Normal).conj_mem p hp ((1, s) : S × S)) (N.inv_mem hp)
     have e : ((1, s) : S × S) * p * ((1, s) : S × S)⁻¹ * p⁻¹ = (1, ⁅s, p.2⁆) := by
       refine Prod.ext ?_ ?_
       · simp
@@ -431,7 +431,7 @@ theorem normal_prod_cases [IsSimpleGroup S] (hS : ∃ a b : S, a * b ≠ b * a)
     intro c hc hcN a
     let K₁ : Subgroup S := N.comap (MonoidHom.inl S S)
     have : K₁.Normal := ⟨fun u hu g => by
-      have h1 := Subgroup.Normal.conj_mem (inferInstance : N.Normal) _ hu ((g, 1) : S × S)
+      have h1 := (inferInstance : N.Normal).conj_mem ((u, 1) : S × S) hu ((g, 1) : S × S)
       simpa [K₁] using h1⟩
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal K₁ with h | h
     · exfalso
@@ -444,7 +444,7 @@ theorem normal_prod_cases [IsSimpleGroup S] (hS : ∃ a b : S, a * b ≠ b * a)
     intro c hc hcN a
     let K₂ : Subgroup S := N.comap (MonoidHom.inr S S)
     have : K₂.Normal := ⟨fun u hu g => by
-      have h1 := Subgroup.Normal.conj_mem (inferInstance : N.Normal) _ hu ((1, g) : S × S)
+      have h1 := (inferInstance : N.Normal).conj_mem ((1, u) : S × S) hu ((1, g) : S × S)
       simpa [K₂] using h1⟩
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal K₂ with h | h
     · exfalso

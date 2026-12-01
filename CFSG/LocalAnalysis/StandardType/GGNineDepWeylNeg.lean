@@ -99,7 +99,7 @@ private theorem ggNineDepWeylNegAux_neg_mem {U : Type} [AddCommGroup U] [Module 
     | nil => intro v; simp [Matrix.one_mulVec]
     | cons a L ih =>
         intro v
-        rw [List.map_cons, List.prod_cons, LinearEquiv.mul_apply, hφ_apply, ih,
+        rw [List.map_cons, List.prod_cons, mul_apply_eq_comp, hφ_apply, ih,
           Matrix.mulVec_mulVec, List.map_cons, List.prod_cons]
   have hc0 : ∀ v, φ (c v) = ggNineDepWeylNegAux_matWord C *ᵥ (φ v) := fun v => by
     rw [show c = ((List.finRange n).map s).prod from rfl, hbridge (List.finRange n) v,
@@ -112,7 +112,7 @@ private theorem ggNineDepWeylNegAux_neg_mem {U : Type} [AddCommGroup U] [Module 
     | zero => intro v; simp [Matrix.one_mulVec]
     | succ m ih =>
         intro v
-        rw [pow_succ, LinearEquiv.mul_apply, ih, hc0, Matrix.mulVec_mulVec, pow_succ]
+        rw [pow_succ, mul_apply_eq_comp, ih, hc0, Matrix.mulVec_mulVec, pow_succ]
   have hneg : c ^ k = (LinearEquiv.neg (ZMod 3) : U ≃ₗ[ZMod 3] U) := by
     apply LinearEquiv.ext
     intro v

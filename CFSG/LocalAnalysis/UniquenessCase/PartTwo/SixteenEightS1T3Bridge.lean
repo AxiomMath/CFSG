@@ -54,7 +54,7 @@ private theorem s16t3_two_lt_rkIdx_of_eight_mul {X : Type*} [Group X] [Finite X]
     have h23 : 2 ^ 3 ≤ 2 ^ e := by simpa [he] using h8le
     exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 h23
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hrk : rkIdx S = e := by rw [rkIdx, he, padicValNat.prime_pow]
+  have hrk : rkIdx S = e := by rw [rkIdx, he, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   omega
 
 theorem threeNat_of_component_data

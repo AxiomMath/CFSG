@@ -864,7 +864,7 @@ theorem torus_sylow_centralizer_ne
   have hqM : 2 ^ padicValNat 2 (Nat.card F ^ 2 - 1) = modulus n := by
     have h := hdata.two_part
     rw [hdata.field_card, Nat.factorization_def _ Nat.prime_two] at h
-    rw [hFcard, h]
+    rw [hFcard, Nat.padicValNat_def, h]
     rfl
   obtain ⟨hf₁, hf₂, hf₃, ho₁, ho₂, ho₃, hsigns, hsum2, hprod, -, -⟩ :=
     perfect_family_degree_data hn fS hcent ht2 hnonab basis ideal₂ principal hprincipal
@@ -1275,7 +1275,7 @@ theorem torus_sylow_centralizer_ne
       exact Nat.pow_right_injective le_rfl h
     have hqdec := Nat.ordProj_mul_ordCompl_eq_self (q ^ 2 - 1) 2
     have huodd := Nat.not_dvd_ordCompl Nat.prime_two hq21
-    rw [Nat.factorization_def _ Nat.prime_two, hv2] at hqdec huodd
+    rw [Nat.factorization_def _ Nat.prime_two, ← Nat.padicValNat_def, hv2] at hqdec huodd
     set u := (q ^ 2 - 1) / 2 ^ (n - 1) with hudef
     set g := Nat.card G / 2 ^ n with hgdef
     have hcdec : (Nat.card (C t) : ℤ) = 2 ^ n * ((q : ℤ) * u) := by

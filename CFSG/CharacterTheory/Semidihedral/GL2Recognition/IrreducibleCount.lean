@@ -62,20 +62,20 @@ theorem commutator_eq_top_of_linear_eq_one {G : Type} [Group G] [Fintype G]
       (basis.representation l).character = 1) :
     commutator G = ⊤ := by
   by_contra hne
-  have hnt : ∃ a : Abelianization G, a ≠ 1 := by
+  have hnt : ∃ a : Group.Abelianization G, a ≠ 1 := by
     by_contra hall
     push Not at hall
     apply hne
     rw [eq_top_iff]
     intro g _
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     exact hall _
   obtain ⟨a, ha⟩ := hnt
-  have : Finite (Abelianization G) := Finite.of_surjective _ (QuotientGroup.mk_surjective)
-  obtain ⟨φ, hφ⟩ := CommGroup.exists_apply_ne_one_of_hasEnoughRootsOfUnity (Abelianization G) ℂ ha
-  obtain ⟨g, rfl⟩ : ∃ g : G, Abelianization.of g = a := QuotientGroup.mk_surjective a
+  have : Finite (Group.Abelianization G) := Finite.of_surjective _ (QuotientGroup.mk_surjective)
+  obtain ⟨φ, hφ⟩ := CommGroup.exists_apply_ne_one_of_hasEnoughRootsOfUnity (Group.Abelianization G) ℂ ha
+  obtain ⟨g, rfl⟩ : ∃ g : G, Group.Abelianization.of g = a := QuotientGroup.mk_surjective a
   obtain ⟨l, hl⟩ := CFSG.Wreathed.CompatibleFamily.exists_linear_label basis
-    (φ.comp Abelianization.of)
+    (φ.comp Group.Abelianization.of)
   have hl1 : (basis.representation l).character 1 = 1 := by
     rw [hl, map_one, Units.val_one]
   have hprin := congrFun (h l hl1) g

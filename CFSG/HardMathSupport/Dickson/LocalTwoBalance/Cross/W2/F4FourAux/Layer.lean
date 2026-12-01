@@ -25,12 +25,12 @@ theorem map_centralizer_singleton_apply (η : MulAut C) (x : C) :
   simp only [Subgroup.mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨a, ha, rfl⟩
-    rw [← map_mul, ← map_mul, ha]
+    rw [commute_iff_eq, ← map_mul, ← map_mul, ha.eq]
   · intro hy
     refine ⟨η.symm y, ?_, by simp⟩
     apply η.injective
     rw [map_mul, map_mul]
-    simpa using hy
+    simpa using hy.eq
 
 theorem apply_mem_derivedCentralizer {η : MulAut C} {x : C} (hη : η x = x) {r : C}
     (hr : r ∈ ⁅centralizer ({x} : Set C), centralizer ({x} : Set C)⁆) :
@@ -60,7 +60,7 @@ theorem isComponent_image_derivedCentralizer
     rintro _ ⟨r, hr, rfl⟩
     refine ⟨hH ⟨r, rfl⟩, mem_centralizer_singleton_iff.2 ?_⟩
     have := mem_centralizer_singleton_iff.1 (hRD hr)
-    rw [← map_mul, ← map_mul, this]
+    rw [commute_iff_eq, ← map_mul, ← map_mul, this.eq]
   refine ⟨hRM, CFSG.LocalCores.isQuasisimple_of_mulEquiv
     ((Subgroup.equivMapOfInjective R (MulAut.conj : C →* MulAut C) hinj).trans
       (Subgroup.subgroupOfEquivOfLe hRM).symm) hq, ?_⟩

@@ -126,7 +126,7 @@ theorem exists_yData_of_normal
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have : IsCyclic (G ⧸ W) :=
       isCyclic_of_prime_card (p := 3) (by rw [← Subgroup.index_eq_card, hWidx])
-    have := Abelianization.commutator_subset_ker (QuotientGroup.mk' W)
+    have := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' W)
     rwa [QuotientGroup.ker_mk'] at this
   have hPmem : ∀ x : G, x ∈ commutator G → π x ∈ P := fun x hx => hcommW hx
   set X := Subgroup.centralizer (O : Set G)
@@ -246,8 +246,8 @@ theorem exists_yData_of_normal
       _ = (n * h.J * n⁻¹) * (n * (c * k) * n⁻¹) := by group
       _ = (n * h.J * n⁻¹) * k := by rw [hkn]; group
   set u := n * k * n⁻¹ * k⁻¹
-  have huX : u ∈ X := mul_mem (Subgroup.Normal.conj_mem inferInstance k (hKX hkK) n)
-    (inv_mem (hKX hkK))
+  have huX : u ∈ X :=
+    mul_mem (Subgroup.Normal.conj_mem k (hKX hkK) n) (inv_mem (hKX hkK))
   have hu1 : π u ≠ 1 := fun h1 => hn ((QuotientGroup.eq_one_iff u).mp h1)
   have hord7 : ∀ x : G, x ∈ commutator G → π x ≠ 1 → orderOf (π x) = 7 := by
     intro x hx hx1

@@ -153,8 +153,8 @@ theorem rank3II_4_3_of_open (h41 : Item4_1) (hmult : TripleCoverInputs)
       exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨e.trans b.symm⟩)))))
     · obtain ⟨b⟩ := CFSG.Sporadic.Bridge.J3.nonempty_mulEquiv
       exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨e.trans b.symm⟩))))))
-    · have : IsSimpleGroup SporadicName.McL.Group := e.symm.isSimpleGroup
-      obtain ⟨b⟩ := CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_McL
+    · obtain ⟨b⟩ := CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_McL
+        (e.symm.isSimpleGroup : IsSimpleGroup SporadicName.McL.Group)
       exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨e.trans b⟩)))))))
     · exact (hexG (hSuz G htc)).elim
     · obtain ⟨b⟩ := CFSG.Sporadic.Bridge.ON.nonempty_mulEquiv

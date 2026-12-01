@@ -239,7 +239,7 @@ theorem coprime_abelian_quotient_Sylow_action_transport {L : Type*} [Group L] [F
         rw [this] at hg
         exact absurd hg (by decide)
       intro g
-      have hcomm : commutator L ≤ χ.ker := Abelianization.commutator_subset_ker χ
+      have hcomm : commutator L ≤ χ.ker := Group.Abelianization.commutator_le_ker χ
       rw [Group.isPerfect_def.1 hperf] at hcomm
       exact hker g (hcomm (mem_top g))
   have hW₁X : W₁ ≤ Xbar := by

@@ -319,7 +319,7 @@ theorem codes_of_mul_eq {s : GL (Fin 6) (ZMod 2)} {e : List ℕ}
     ∀ c < 64, vapp e (vapp gc (vapp e (vapp gic c))) = vapp gc (vapp e (vapp gic (vapp e c))) := by
   intro c hc
   have h1 := congrArg (fun k : GL (Fin 6) (ZMod 2) => glLin k (vecOf c)) h
-  simp only [map_mul, LinearEquiv.mul_apply] at h1
+  simp only [map_mul, mul_apply_eq_comp] at h1
   rw [glLin_vecOf hgi, glLin_vecOf hs, glLin_vecOf hg, glLin_vecOf hs, glLin_vecOf hs,
     glLin_vecOf hgi, glLin_vecOf hs, glLin_vecOf hg] at h1
   exact vecOf_injective (he _) (hgc _) h1
@@ -341,7 +341,7 @@ theorem s0_hull_a
   have hsq : ∀ c < 64, vapp (s0m i) (vapp (s0m i) c) = c := by
     intro c hc
     have := congrArg (fun k : GL (Fin 6) (ZMod 2) => glLin k (vecOf c)) h2
-    simp only [map_mul, LinearEquiv.mul_apply, map_one, LinearEquiv.coe_one, id_eq] at this
+    simp only [map_mul, mul_apply_eq_comp, map_one, FunLike.coe_one_eq_id, id_eq] at this
     rw [glLin_vecOf hm, glLin_vecOf hm] at this
     exact vecOf_injective (he _) hc this
   obtain ⟨c1, c2, c3⟩ := s0_hull_codes i hi (codes_of_comm_V3 hm he h1) hsq
@@ -665,7 +665,7 @@ theorem map_V3sub_of_fix
   have hki : glLin k⁻¹ (vecOf 15) = vecOf 15 := by
     calc glLin k⁻¹ (vecOf 15) = glLin k⁻¹ (glLin k (vecOf 15)) := by rw [hfix]
       _ = vecOf 15 := by
-        rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
         rfl
   have h2 := Submodule.map_mono (f := (glLin k : W6 →ₗ[ZMod 2] W6)) (hle (inv_mem hk) hki)
   rw [← map_glLin_mul, mul_inv_cancel, map_glLin_one] at h2

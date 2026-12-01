@@ -94,8 +94,10 @@ private noncomputable abbrev C : Subgroup (alternatingGroup (Fin 9)) :=
 
 private noncomputable def f (p : Fin 3 × Fin 18) : ↥C :=
   ⟨Max3.InvRep.kap (tLetter ^ p.1.val * pre p.2), by
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, Commute]
     have h := congrArg Max3.InvRep.kap (t_pow_pre_comm p.1 p.2)
+    show Max3.InvRep.kap (tLetter ^ p.1.val * pre p.2) * Max3.InvRep.kap tLetter =
+      Max3.InvRep.kap tLetter * Max3.InvRep.kap (tLetter ^ p.1.val * pre p.2)
     simpa only [map_mul] using h⟩
 
 private theorem f_injective : Function.Injective f := by
@@ -181,7 +183,7 @@ private theorem CQt_le_Dtau : CQt ≤ Dtau := by
   have hqQ : (q : J) ∈ Max3.Q := Subgroup.mem_subgroupOf.mp hq.1
   have hκ : Max3.InvRep.kap q = 1 := Max3.InvRep.kap_eq_one_iff.mpr hqQ
   rw [MonoidHom.comp_apply, hκ, map_one]
-  exact Subgroup.mem_centralizer_singleton_iff.mpr (by group)
+  exact Subgroup.mem_centralizer_singleton_iff.mpr (by simp)
 
 private theorem zpowers_le_Dtau {x : ↥Max3.M} {σ : Perm (Fin 9)}
     (hx : (Max3.InvRep.kap x : Perm (Fin 9)) = σ) (hσ : σ * tau = tau * σ) :
@@ -268,7 +270,7 @@ theorem D₀_sup_zpowers :
   refine le_antisymm ?_ ?_
   · refine sup_le D₀_le_centralizer ?_
     rw [Subgroup.zpowers_le]
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (by group)
+    exact Subgroup.mem_centralizer_singleton_iff.mpr (by simp)
   · intro m hm
     have hmc : m * tLetter = tLetter * m :=
       (Subgroup.mem_centralizer_iff.mp hm tLetter (Set.mem_singleton tLetter)).symm

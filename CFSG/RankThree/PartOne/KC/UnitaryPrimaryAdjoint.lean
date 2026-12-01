@@ -96,8 +96,8 @@ theorem hermAdjoint_spec' (r : Module.End K V) (v w : V) :
 theorem hermAdjoint_mul (r s : Module.End K V) :
     hermAdjoint hB hBl (r * s) = hermAdjoint hB hBl s * hermAdjoint hB hBl r :=
   (hermAdjoint_unique hB hBl fun v w => by
-    rw [Module.End.mul_apply, hermAdjoint_spec hB hBl r, hermAdjoint_spec hB hBl s,
-      Module.End.mul_apply]).symm
+    rw [mul_apply_eq_comp, hermAdjoint_spec hB hBl r, hermAdjoint_spec hB hBl s,
+      mul_apply_eq_comp]).symm
 
 @[simp] theorem hermAdjoint_one : hermAdjoint hB hBl (1 : Module.End K V) = 1 :=
   (hermAdjoint_unique hB hBl fun _ _ => rfl).symm
@@ -132,7 +132,7 @@ theorem hermAdjoint_of_mem_sesqUnitaryGroup {u : LinearMap.GeneralLinearGroup K 
   have h1 := hu v (((u⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V) w)
   have h2 : (u : Module.End K V) (((u⁻¹ : LinearMap.GeneralLinearGroup K V) :
       Module.End K V) w) = w := by
-    rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel]
     rfl
   rw [h2] at h1
   exact h1

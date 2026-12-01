@@ -53,7 +53,7 @@ theorem slModelRep_mk (ε : Fin f → Finset (Fin (m + 1)))
       SpecialLinearGroup (Fin (m + 1)) k) : Matrix (Fin (m + 1)) (Fin (m + 1)) k)) = fun r =>
       (g : Matrix (Fin (m + 1)) (Fin (m + 1)) F).map (frobTwist F k f r) := by
     funext r
-    rw [twistHom_apply, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    rw [twistHom_apply, Matrix.SpecialLinearGroup.map_apply_coe]
   refine congrArg (Submodule.Quotient.mk (p :=
     (bRad (k := k) ε).comap (bCyc (k := k) ε).subtype)) (Subtype.ext ?_)
   simp only [h]

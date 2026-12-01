@@ -86,7 +86,7 @@ variable {G : Type} [Group G] [Finite G] {d : Data G} {z₀ : G}
 
 theorem mem_Qp_iff {g : G} : g ∈ Qp d ↔ g ∈ d.s56Q ∧ g ∈ d.M ∧ g * d.t = d.t * g := by
   unfold Qp CMt
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem Qp_le_Q : Qp d ≤ d.s56Q := inf_le_left
 

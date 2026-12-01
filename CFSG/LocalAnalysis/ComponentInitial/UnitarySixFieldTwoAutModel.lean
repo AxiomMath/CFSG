@@ -324,6 +324,6 @@ theorem mem_binarySp_iff_glAut {g : sixS h} :
 
 theorem nMat_dMat_one : nMat (dMat 1 : Matrix (Fin 3) (Fin 3) F) = 1 + single 0 3 1 := by
   ext a b
-  fin_cases a <;> fin_cases b <;> simp [nMat, dMat, reindex_apply, one_apply]
+  fin_cases a <;> fin_cases b <;> simp [nMat, dMat, reindex_apply]
 
 end CFSG.LocalAnalysis.ComponentInitial.UnitarySixFieldTwoAut

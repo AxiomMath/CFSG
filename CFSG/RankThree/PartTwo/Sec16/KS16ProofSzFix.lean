@@ -40,13 +40,13 @@ def fixEquiv (e : M ≃* M') (τ : MulAut M) : fixOf τ ≃* fixOf (MulAut.congr
   map_mul' x y := Subtype.ext (map_mul e (x : M) y)
 
 theorem le_derivedSeries_of_isPerfect {H : Subgroup M} (hH : Group.IsPerfect H) (m : ℕ) :
-    H ≤ derivedSeries M m := by
+    H ≤ Subgroup.derivedSeries M m := by
   induction m with
   | zero => exact le_top
   | succ m ih =>
-    rw [derivedSeries_succ]
+    rw [Subgroup.derivedSeries_succ]
     calc H = ⁅H, H⁆ := (Subgroup.isPerfect_iff.1 hH).symm
-      _ ≤ ⁅derivedSeries M m, derivedSeries M m⁆ := Subgroup.commutator_mono ih ih
+      _ ≤ ⁅Subgroup.derivedSeries M m, Subgroup.derivedSeries M m⁆ := Subgroup.commutator_mono ih ih
 
 theorem isPerfect_and_two_dvd_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
     (h : Group.IsPerfect Y ∧ 2 ∣ Nat.card Y) : Group.IsPerfect X ∧ 2 ∣ Nat.card X := by
@@ -224,11 +224,13 @@ theorem ks1619SzFix : KS1619SzFix := by
   have hY'perf : Group.IsPerfect ((fixOf α).subgroupOf fX.range) :=
     (isPerfect_and_two_dvd_of_mulEquiv eY ⟨hYperf, hY2⟩).1
   have hY'le := le_derivedSeries_of_isPerfect hY'perf m
-  have hmap : (derivedSeries ↥X m).map f' = derivedSeries ↥fX.range m :=
-    map_derivedSeries_eq hf'surj m
-  have hdvd1 : Nat.card ((fixOf α).subgroupOf fX.range) ∣ Nat.card (derivedSeries ↥fX.range m) :=
+  have hmap : (Subgroup.derivedSeries ↥X m).map f' = Subgroup.derivedSeries ↥fX.range m :=
+    Subgroup.map_derivedSeries_eq hf'surj m
+  have hdvd1 : Nat.card ((fixOf α).subgroupOf fX.range) ∣
+      Nat.card (Subgroup.derivedSeries ↥fX.range m) :=
     Subgroup.card_dvd_of_le hY'le
-  have hdvd2 : Nat.card (derivedSeries ↥fX.range m) ∣ Nat.card (derivedSeries ↥X m) := by
+  have hdvd2 : Nat.card (Subgroup.derivedSeries ↥fX.range m) ∣
+      Nat.card (Subgroup.derivedSeries ↥X m) := by
     rw [← hmap]
     exact Subgroup.card_map_dvd _ _
   rw [inSubgroup, Subgroup.card_map_of_injective X.subtype_injective, hm]

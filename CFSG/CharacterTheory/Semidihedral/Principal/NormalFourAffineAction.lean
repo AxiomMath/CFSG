@@ -43,7 +43,7 @@ theorem card_erase_one : ((Finset.univ : Finset V).erase 1).card = 3 := by
 omit [Fintype G] [IsKleinFour V] in
 theorem conj_mem_ne (g : G) {v : G} (hv : v ∈ V) (hv1 : v ≠ 1) :
     g * v * g⁻¹ ∈ V ∧ g * v * g⁻¹ ≠ 1 := by
-  refine ⟨Subgroup.Normal.conj_mem inferInstance v hv g, fun h => hv1 ?_⟩
+  refine ⟨Subgroup.Normal.conj_mem v hv g, fun h => hv1 ?_⟩
   calc v = g⁻¹ * (g * v * g⁻¹) * g := by group
     _ = 1 := by rw [h]; group
 
@@ -231,7 +231,7 @@ theorem exists_complement (hmin : ∀ N : Subgroup G, N.Normal → N ≤ V → N
       rw [Subgroup.mem_centralizer_singleton_iff]
       have h1 : v * t * v⁻¹ * t⁻¹ ∈ V ⊓ (T : Subgroup G) := by
         refine ⟨?_, ?_⟩
-        · have h2 : t * v⁻¹ * t⁻¹ ∈ V := Subgroup.Normal.conj_mem inferInstance _
+        · have h2 : t * v⁻¹ * t⁻¹ ∈ V := Subgroup.Normal.conj_mem _
             (Subgroup.inv_mem _ hvV) t
           have h3 : v * t * v⁻¹ * t⁻¹ = v * (t * v⁻¹ * t⁻¹) := by group
           rw [h3]
@@ -308,10 +308,10 @@ theorem normal_four_self_centralizing_affine_action {G : Type u} [Group G] [Fint
       rw [← hcent, Subgroup.mem_centralizer_iff]
       intro v hv
       have h1 : k * v * k⁻¹ * v⁻¹ ∈ V ⊓ N := by
-        refine ⟨Subgroup.mul_mem _ (Subgroup.Normal.conj_mem inferInstance v hv k)
+        refine ⟨Subgroup.mul_mem _ (Subgroup.Normal.conj_mem v hv k)
           (Subgroup.inv_mem _ hv), Subgroup.normalCore_le N ?_⟩
         have h2 : v * k⁻¹ * v⁻¹ ∈ N.normalCore :=
-          Subgroup.Normal.conj_mem inferInstance _ (Subgroup.inv_mem _ hk) v
+          Subgroup.Normal.conj_mem _ (Subgroup.inv_mem _ hk) v
         have h3 : k * v * k⁻¹ * v⁻¹ = k * (v * k⁻¹ * v⁻¹) := by group
         rw [h3]
         exact Subgroup.mul_mem _ hk h2

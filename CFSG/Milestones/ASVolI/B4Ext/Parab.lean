@@ -20,14 +20,14 @@ variable {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
   carrier := {g | (∀ x, φ (g x) = φ x) ∧ ∀ y, φ y = 0 → g y = y}
   mul_mem' := by
     rintro a b ⟨ha, ha'⟩ ⟨hb, hb'⟩
-    exact ⟨fun x => by rw [LinearEquiv.mul_apply, ha, hb],
-      fun y hy => by rw [LinearEquiv.mul_apply, hb' y hy, ha' y hy]⟩
+    exact ⟨fun x => by rw [mul_apply_eq_comp, ha, hb],
+      fun y hy => by rw [mul_apply_eq_comp, hb' y hy, ha' y hy]⟩
   one_mem' := ⟨fun _ => rfl, fun _ _ => rfl⟩
   inv_mem' := by
     rintro a ⟨ha, ha'⟩
     refine ⟨fun x => ?_, fun y hy => ?_⟩
     · have := ha (a⁻¹ x)
-      rw [show a (a⁻¹ x) = x from by rw [← LinearEquiv.mul_apply, mul_inv_cancel]; rfl] at this
+      rw [show a (a⁻¹ x) = x from by rw [← mul_apply_eq_comp, mul_inv_cancel]; rfl] at this
       exact this.symm
     · exact (LinearEquiv.symm_apply_eq a).2 (ha' y hy).symm
 
@@ -46,7 +46,7 @@ theorem burnsideB49x_par_mul_self_of_mem_R {φ : Module.Dual (ZMod 2) W} {g : W 
   have h : φ (g x + x) = 0 := by rw [map_add, hg.1, zmod_two_add_self]
   have h1 := hg.2 _ h
   rw [map_add, add_comm (g x) x] at h1
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   exact add_right_cancel h1
 
 theorem burnsideB49x_par_R_isPGroup (φ : Module.Dual (ZMod 2) W) :
@@ -61,9 +61,9 @@ theorem burnsideB49x_par_R_normal (φ : Module.Dual (ZMod 2) W) :
   have hg1 := burnsideB49_mem_stab.1 hg
   have hg2 := burnsideB49_mem_stab.1 (inv_mem hg)
   refine ⟨fun x => ?_, fun y hy => ?_⟩
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hg1, hr.1, hg2]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, hg1, hr.1, hg2]
   · have hy' : φ (g⁻¹ y) = 0 := by rw [hg2, hy]
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hr.2 _ hy', ← LinearEquiv.mul_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hr.2 _ hy', ← mul_apply_eq_comp,
       mul_inv_cancel]
     rfl
 
@@ -88,9 +88,9 @@ theorem burnsideB49x_par_K_sup_R {φ : Module.Dual (ZMod 2) W} {w₀ : W} (hw₀
     exact zmod_two_add_self _
   have hkK : burnsideB49_tv φ (s w₀ + w₀) hu * s ∈ burnsideB49_K φ w₀ := by
     refine ⟨fun x => ?_, ?_⟩
-    · rw [LinearEquiv.mul_apply, burnsideB49_tv_apply, map_add, map_smul, hu, smul_zero,
+    · rw [mul_apply_eq_comp, burnsideB49_tv_apply, map_add, map_smul, hu, smul_zero,
         add_zero, hs']
-    · rw [LinearEquiv.mul_apply, burnsideB49_tv_apply, hs', hw₀, one_smul]
+    · rw [mul_apply_eq_comp, burnsideB49_tv_apply, hs', hw₀, one_smul]
       calc s w₀ + (s w₀ + w₀) = (s w₀ + s w₀) + w₀ := by abel
         _ = w₀ := by rw [two_add_self, zero_add]
   have hsk : s = burnsideB49_tv φ (s w₀ + w₀) hu * (burnsideB49_tv φ (s w₀ + w₀) hu * s) := by
@@ -128,7 +128,7 @@ theorem burnsideB49x_par_le_R_of_normal [FiniteDimensional (ZMod 2) W]
   have hm : (⟨g, hg⟩ : ↥(burnsideB49_stab φ))⁻¹ * n * ⟨g, hg⟩ ∈ N := hN.conj_mem' n hn _
   have h' : (g⁻¹ * (n : W ≃ₗ[ZMod 2] W) * g) (y₀ : W) = y₀ :=
     congrArg Subtype.val (hfix _ (Subgroup.mem_map_of_mem (burnsideB49x_par_res φ) hm))
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hgy] at h'
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hgy] at h'
   have h3 : (n : W ≃ₗ[ZMod 2] W) y = g y₀ := (LinearEquiv.symm_apply_eq g).1 h'
   rw [h3, hgy]
 

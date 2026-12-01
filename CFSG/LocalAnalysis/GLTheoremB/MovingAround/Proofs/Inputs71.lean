@@ -369,7 +369,7 @@ theorem idxTwoPow_of_subsingleton {X : Type*} [Group X] [Subsingleton X] : IdxTw
 theorem idxTwoPow_of_closure {X : Type*} [Group X] [Finite X] {S : Set X}
     (hS : Subgroup.closure S = ⊤) (h2 : ∀ s ∈ S, s ^ 2 = 1) : IdxTwoPow X := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have key : ∀ x : X, (Abelianization.of x) ^ 2 = 1 := by
+  have key : ∀ x : X, (Group.Abelianization.of x) ^ 2 = 1 := by
     intro x
     have hx : x ∈ Subgroup.closure S := hS ▸ Subgroup.mem_top x
     induction hx using Subgroup.closure_induction with
@@ -377,7 +377,7 @@ theorem idxTwoPow_of_closure {X : Type*} [Group X] [Finite X] {S : Set X}
     | one => rw [map_one, one_pow]
     | mul a b _ _ ha hb => rw [map_mul, mul_pow, ha, hb, one_mul]
     | inv a _ ha => rw [map_inv, inv_pow, ha, inv_one]
-  have hP : IsPGroup 2 (Abelianization X) := by
+  have hP : IsPGroup 2 (Group.Abelianization X) := by
     intro g
     refine QuotientGroup.induction_on g fun x => ?_
     exact ⟨1, by rw [pow_one]; exact key x⟩

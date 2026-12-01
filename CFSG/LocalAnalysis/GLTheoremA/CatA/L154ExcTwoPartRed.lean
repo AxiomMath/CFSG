@@ -90,7 +90,7 @@ theorem l154_exists_d4any {X : Type} [Group X] (h : catalogIs X isD4any) :
 theorem l154_padicVal_orderD_four {q : TauCeti.PrimePower} (hq : q.p = 2) :
     padicValNat 2 (orderD 4 q.card) = q.exponent * 12 := by
   have hc : q.card = 2 ^ q.exponent := by rw [TauCeti.PrimePower.card_def, hq]
-  rw [hc, ← Nat.factorization_def _ Nat.prime_two]
+  rw [hc, Nat.padicValNat_def, ← Nat.factorization_def _ Nat.prime_two]
   exact CFSG.SeitzReduction.OmegaPilot.factorization_two_ordD q.exponent_pos (by norm_num)
 
 section Small

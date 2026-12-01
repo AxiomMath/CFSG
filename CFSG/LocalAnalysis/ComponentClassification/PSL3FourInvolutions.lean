@@ -200,7 +200,7 @@ theorem enumerates_cent {r : Equiv.Perm (Fin 42)} {rT : Tab} (hr : TabRep rT r) 
     Enumerates (Subgroup.centralizer {r} ⊓ S) (centS rT).toList := by
   have := enumerates_S.filter (fun t => comp 42 t rT == comp 42 rT t)
     (K := Subgroup.centralizer {r}) fun t g ht => by
-      rw [(ht.comp hr).beq_iff (hr.comp ht), Subgroup.mem_centralizer_singleton_iff]
+      rw [(ht.comp hr).beq_iff (hr.comp ht), Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   simpa only [centS, centTabs, Array.toList_filter] using this
 
 theorem enumerates_C₁ : Enumerates C₁ (centS r₁T).toList := enumerates_cent tabRep_r₁
@@ -273,8 +273,8 @@ theorem enumerates_derived₃ : Enumerates (ambientDerived C₄ 3) derived₃.1.
   enumerates_commutator enumerates_derived₂ certFacts.der₃
 
 theorem card_derivedSeries_C₄ :
-    Nat.card (derivedSeries C₄ 0) = 72 ∧ Nat.card (derivedSeries C₄ 1) = 18 ∧
-      Nat.card (derivedSeries C₄ 2) = 9 ∧ Nat.card (derivedSeries C₄ 3) = 1 := by
+    Nat.card (Subgroup.derivedSeries C₄ 0) = 72 ∧ Nat.card (Subgroup.derivedSeries C₄ 1) = 18 ∧
+      Nat.card (Subgroup.derivedSeries C₄ 2) = 9 ∧ Nat.card (Subgroup.derivedSeries C₄ 3) = 1 := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [card_derivedSeries]
     exact card_C₄
@@ -308,8 +308,8 @@ theorem involution_enumeration :
       (IsSimpleGroup C₃ ∧ ∃ a b : C₃, a * b ≠ b * a) ∧
       (∃ e : Fin 6 ≃ ConjClasses C₂, ∀ i, Nat.card (e i).carrier = ![1, 21, 42, 56, 24, 24] i) ∧
       (∃ e : Fin 5 ≃ ConjClasses C₃, ∀ i, Nat.card (e i).carrier = ![1, 15, 20, 12, 12] i) ∧
-      Nat.card (derivedSeries C₄ 0) = 72 ∧ Nat.card (derivedSeries C₄ 1) = 18 ∧
-      Nat.card (derivedSeries C₄ 2) = 9 ∧ Nat.card (derivedSeries C₄ 3) = 1 ∧
+      Nat.card (Subgroup.derivedSeries C₄ 0) = 72 ∧ Nat.card (Subgroup.derivedSeries C₄ 1) = 18 ∧
+      Nat.card (Subgroup.derivedSeries C₄ 2) = 9 ∧ Nat.card (Subgroup.derivedSeries C₄ 3) = 1 ∧
       Group.IsSolvable C₁ ∧ Group.IsSolvable C₄ := by
   obtain ⟨e₂, he₂, -⟩ := classes_C₂
   obtain ⟨e₃, he₃, -⟩ := classes_C₃

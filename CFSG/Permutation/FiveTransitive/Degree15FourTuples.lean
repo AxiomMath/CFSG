@@ -17,7 +17,7 @@ private def fixedEmbeddingEquiv
     { toFun := fun i => ⟨a.1 i, by
         rw [MulAction.mem_fixedBy]
         have hi := congrArg (fun f : I ↪ X => f i) a.2
-        simpa [Function.Embedding.smul_apply] using hi⟩
+        simpa [smul_apply] using hi⟩
       inj' := fun _ _ h => a.1.injective (congrArg Subtype.val h) }
   invFun a :=
     ⟨a.trans (Function.Embedding.subtype _), by

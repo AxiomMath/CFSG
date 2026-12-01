@@ -128,7 +128,7 @@ theorem asB42U33_of_six
   refine Or.inr (Or.inr (Or.inr (Or.inl ⟨⟨1, hnat, ?_, fun h => absurd h (lt_irrefl 1)⟩, ?_⟩)))
   ·
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    rw [rk, hA8, show (8 : ℕ) = 2 ^ 3 by norm_num, padicValNat.prime_pow]
+    rw [rk, hA8, show (8 : ℕ) = 2 ^ 3 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   ·
     refine qOf_eq_of_offenders hV le_rfl (fun B hB => ?_) ⟨A, hA, B1_4_1 hV hA⟩
     obtain ⟨hB8, hB8'⟩ := hoff B hB

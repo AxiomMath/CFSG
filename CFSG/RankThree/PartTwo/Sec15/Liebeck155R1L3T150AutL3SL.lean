@@ -174,7 +174,7 @@ private theorem coe_map_transpose_inv_elemSL (δ : F ≃+* F) (i j : Fin 3) (hij
     ((Matrix.SpecialLinearGroup.map δ.toRingHom ((elemSL i j hij (1 : F))⁻¹).transpose :
       Matrix.SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) =
       1 + single j i (-1) := by
-  rw [elemSL_inv, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+  rw [elemSL_inv, Matrix.SpecialLinearGroup.map_apply_coe,
     Matrix.SpecialLinearGroup.coe_transpose, coe_elemSL]
   rw [Matrix.transpose_add, Matrix.transpose_one, Matrix.transpose_single,
     Matrix.map_add _ (map_add δ.toRingHom),
@@ -297,7 +297,7 @@ private theorem proj_elemSL_mem_range_linFix (ψ : F ≃+* F) (i j : Fin 3) (hij
     (elemSL i j hij (⟨a, ha⟩ : fixedField ψ))) = _
   congr 1
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, coe_elemSL, coe_elemSL]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_elemSL, coe_elemSL]
   rw [Matrix.map_add _ (map_add _), Matrix.map_one _ (map_zero _) (map_one _)]
   congr 1
   ext k l

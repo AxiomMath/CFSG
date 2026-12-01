@@ -20,7 +20,7 @@ theorem isTypeA_conj [FiniteDimensional (ZMod 2) V] {t g : V ≃ₗ[ZMod 2] V} {
   obtain ⟨hiso, hne, hinv, hdim, hsing⟩ := ht
   have hg' : g⁻¹ ∈ orthogonalGroup q := inv_mem hg
   refine ⟨fun v => ?_, fun h => hne ?_, ?_, ?_, ?_⟩
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp,
       TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup hg, hiso,
       TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup hg']
   · calc t = g⁻¹ * (g * t * g⁻¹) * g := by group

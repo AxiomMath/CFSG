@@ -20,7 +20,7 @@ private theorem s16h_e3_finite_mulAut (W : Type) [Group W] [Finite W] : Finite (
 private theorem s16h_e3_a5_isQuasisimple {X : Type} [Group X] (h : IsAlt X 5) :
     CFSG.Open.IsQuasisimple X := by
   obtain ⟨e⟩ := h
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : Group.IsPerfect (alternatingGroup (Fin 5)) :=
     Group.isPerfect_def.mpr (commutator_alternatingGroup_eq_top (by norm_num))
   have : IsSimpleGroup X := e.isSimpleGroup

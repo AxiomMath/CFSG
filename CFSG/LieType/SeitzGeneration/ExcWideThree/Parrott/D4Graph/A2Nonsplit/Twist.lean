@@ -30,14 +30,14 @@ theorem mapSL_nSL (f : L →+* L') (c : Lˣ) :
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.map_apply_coe]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [nSL, RingHom.mapMatrix_apply]
+  fin_cases i <;> fin_cases j <;> simp [nSL]
 
 theorem mapSL_orderThreeSL (f : L →+* L') :
     Matrix.SpecialLinearGroup.map f (orderThreeSL L) = orderThreeSL L' := by
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.map_apply_coe, orderThreeSL_val, orderThreeSL_val]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [RingHom.mapMatrix_apply]
+  fin_cases i <;> fin_cases j <;> simp
 
 theorem nSL_inv (c : Lˣ) : (nSL c)⁻¹ = nSL (-c) := by
   apply Subtype.ext

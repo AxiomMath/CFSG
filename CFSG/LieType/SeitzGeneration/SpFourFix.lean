@@ -15,7 +15,7 @@ variable {r : ℕ} {K : Type} [Field K]
 
 theorem spEnd_comp_apply (g h : StatedSp r K) (v : Fin r ⊕ Fin r → K) :
     spEnd (g * h) v = spEnd g (spEnd h v) := by
-  rw [spEnd_mul, Module.End.mul_apply]
+  rw [spEnd_mul, mul_apply_eq_comp]
 
 theorem spEnd_one_apply (v : Fin r ⊕ Fin r → K) : spEnd (1 : StatedSp r K) v = v := by
   rw [spEnd_one]

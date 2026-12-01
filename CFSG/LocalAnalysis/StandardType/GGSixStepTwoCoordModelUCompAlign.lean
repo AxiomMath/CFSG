@@ -21,7 +21,7 @@ theorem pow_apply_mem {T : Module.End K V} {U : Submodule K V} (hTU : ∀ u ∈ 
   induction N with
   | zero => simpa using hu
   | succ N ih =>
-    rw [pow_succ', Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
     exact hTU _ ih
 
 theorem aeval_apply_comp_pow {T₁ T₂ θ : Module.End K V} {U : Submodule K V}
@@ -33,16 +33,16 @@ theorem aeval_apply_comp_pow {T₁ T₂ θ : Module.End K V} {U : Submodule K V}
     | zero => intro u _; simp
     | succ N ih =>
       intro u hu
-      rw [pow_succ, Module.End.mul_apply, hT u hu, ih _ (pow_apply_mem hTU m hu)]
+      rw [pow_succ, mul_apply_eq_comp, hT u hu, ih _ (pow_apply_mem hTU m hu)]
       congr 1
-      rw [← Module.End.mul_apply, ← pow_add, Nat.mul_succ]
+      rw [← mul_apply_eq_comp, ← pow_add, Nat.mul_succ]
   induction Q using Polynomial.induction_on' with
   | add P R hP hR => rw [map_add, LinearMap.add_apply, hP, hR, add_comp, map_add,
       LinearMap.add_apply, map_add]
   | monomial N c =>
     rw [← C_mul_X_pow_eq_monomial, mul_comp, C_comp, X_pow_comp, ← pow_mul, map_mul, map_mul,
-      aeval_C, aeval_C, map_pow, map_pow, aeval_X, aeval_X, Module.End.mul_apply,
-      Module.End.mul_apply, hpow N u hu, Module.algebraMap_end_apply,
+      aeval_C, aeval_C, map_pow, map_pow, aeval_X, aeval_X, mul_apply_eq_comp,
+      mul_apply_eq_comp, hpow N u hu, Module.algebraMap_end_apply,
       Module.algebraMap_end_apply, map_smul]
 
 theorem coe_aeval_restrict {T : Module.End K V} {U : Submodule K V} (hTU : ∀ u ∈ U, T u ∈ U)
@@ -52,7 +52,7 @@ theorem coe_aeval_restrict {T : Module.End K V} {U : Submodule K V} (hTU : ∀ u
     induction N generalizing u with
     | zero => rfl
     | succ N ih =>
-      rw [pow_succ, pow_succ, Module.End.mul_apply, Module.End.mul_apply, ih]
+      rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih]
       rfl
   induction Q using Polynomial.induction_on' with
   | add P R hP hR => simp [hP, hR]

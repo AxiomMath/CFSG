@@ -107,8 +107,8 @@ theorem exists_torus_model {r : ℕ} (hK : PiField true r 2 K) (hq : ModThree tr
     rw [hK.card]
     rfl
   have hmK : m ∣ Nat.card K - 1 := by
-    rw [hcardK, hm]
-    exact pow_padicValNat_dvd
+    rw [hcardK, hm, Nat.padicValNat_def]
+    exact pow_multiplicity_dvd 2 (r ^ 2 - 1)
   let Vh : Subgroup (GL (Fin 3) K) :=
     { carrier := {g | g ∈ slPi true 3 (r ^ 2) K ∧ g * yh = yh * g ∧ g ^ m = 1}
       mul_mem' := by

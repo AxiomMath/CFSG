@@ -105,9 +105,9 @@ theorem apply_mem_fixOf_of_apply_eq {p : V} (hp0 : p ≠ 0) (hp : q p = 0) (y : 
     convert this using 1
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, inv_inv]
   have h1 := hv _ hconj
-  rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h1
+  rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp] at h1
   have h2 := congrArg (ρ y) h1
-  rwa [← LinearEquiv.mul_apply, ← map_mul, ← LinearEquiv.mul_apply, ← map_mul,
+  rwa [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul,
     mul_inv_cancel, one_mul] at h2
 
 theorem finrank_commSpace_ne_one (hdim : finrank (ZMod 2) V = 8)
@@ -264,7 +264,7 @@ theorem finrank_commSpace_ne_one (hdim : finrank (ZMod 2) V = 8)
   have hψv : ∀ v, ψ v = ρ cΩ v - v := fun v => rfl
   have hψφ : ∀ v, ψ (φy v) = φy (ψ v) := fun v => by
     have hcomm : ρ cΩ (ρ yΩ v) = ρ yΩ (ρ cΩ v) := by
-      rw [← LinearEquiv.mul_apply, ← map_mul, hcy, map_mul, LinearEquiv.mul_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, hcy, map_mul, mul_apply_eq_comp]
     rw [hψv, hφyv, hφyv, hψv, map_sub, map_sub, hcomm]
     abel
   have hb1 : fixSpace (ρ cΩ) = P₁ := hb0.1
@@ -313,7 +313,7 @@ theorem finrank_commSpace_ne_one (hdim : finrank (ZMod 2) V = 8)
   set φ : M →ₗ[ZMod 2] M := (ρ g : M →ₗ[ZMod 2] M) - 1 with hφ
   have hφv : ∀ v, φ v = ρ ℓΩ (ρ yΩ v) - v := fun v => by
     change ρ g v - v = _
-    rw [hgly, map_mul, LinearEquiv.mul_apply]
+    rw [hgly, map_mul, mul_apply_eq_comp]
   have hφP : P.map φ = P.map φy := by
     ext w
     constructor

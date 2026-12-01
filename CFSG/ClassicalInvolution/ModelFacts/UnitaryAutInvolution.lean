@@ -778,7 +778,7 @@ theorem unitary_involution_pattern (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 
     intro x hx
     have h1 : k₀ * x * k₀⁻¹ ∈ Subgroup.center (Su K p f (k + 2)) :=
       hker (MonoidHom.mem_ker.mpr (by rw [← hθ₀x]; exact MonoidHom.mem_ker.mp hx))
-    have h2 := Subgroup.Normal.conj_mem inferInstance _ h1 k₀⁻¹
+    have h2 := Subgroup.Normal.conj_mem _ h1 k₀⁻¹
     simpa [mul_assoc] using h2
   have hstab₀ : ∀ x, σ (θ₀ x) ∈ θ₀.range := fun x => by
     obtain ⟨z, hz⟩ := hstab (k₀ * x * k₀⁻¹)

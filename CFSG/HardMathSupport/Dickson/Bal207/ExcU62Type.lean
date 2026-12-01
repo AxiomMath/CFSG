@@ -39,16 +39,16 @@ theorem excU62CompIdx_cases {d : TauCeti.LieTypeIndex} (h : ExcU62CompIdx d) :
   | _ => exact h.elim
 
 theorem excU62_perfect_le_of_derived {G : Type*} [Group G] {X P Y : Subgroup G} (hPX : P ≤ X)
-    (hP : ⁅P, P⁆ = P) (hY : ∃ k : ℕ, ∀ x ∈ derivedSeries ↥X k, (x : G) ∈ Y) : P ≤ Y := by
+    (hP : ⁅P, P⁆ = P) (hY : ∃ k : ℕ, ∀ x ∈ Subgroup.derivedSeries ↥X k, (x : G) ∈ Y) : P ≤ Y := by
   obtain ⟨k, hk⟩ := hY
-  have key : ∀ n : ℕ, P ≤ (derivedSeries ↥X n).map X.subtype := by
+  have key : ∀ n : ℕ, P ≤ (Subgroup.derivedSeries ↥X n).map X.subtype := by
     intro n
     induction n with
     | zero =>
       intro x hx
-      exact ⟨⟨x, hPX hx⟩, by rw [derivedSeries_zero]; exact Subgroup.mem_top _, rfl⟩
+      exact ⟨⟨x, hPX hx⟩, by rw [Subgroup.derivedSeries_zero]; exact Subgroup.mem_top _, rfl⟩
     | succ n ih =>
-      rw [derivedSeries_succ, Subgroup.map_commutator]
+      rw [Subgroup.derivedSeries_succ, Subgroup.map_commutator]
       calc P = ⁅P, P⁆ := hP.symm
         _ ≤ _ := Subgroup.commutator_mono ih ih
   intro x hx

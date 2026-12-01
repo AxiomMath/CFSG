@@ -116,7 +116,7 @@ theorem exists_complement_hiso (hhom : Homogeneous H) (hI : IrrPlus H I) (hfix :
       refine Subtype.ext (LinearEquiv.ext fun v => ?_)
       have hv : v ∈ I := by rw [htop]; trivial
       have h1 := congrArg (fun T : Module.End (ZMod 2) ↥I => ((T ⟨v, hv⟩ : ↥I) : V)) hkl
-      simp only [Module.End.mul_apply] at h1
+      simp only [mul_apply_eq_comp] at h1
       have e1 : ((κ k (κ l ⟨v, hv⟩) : ↥I) : V) = (a : GLV V) ((b : GLV V) v) := by
         rw [hfa, hgb]
       have e2 : ((κ l (κ k ⟨v, hv⟩) : ↥I) : V) = (b : GLV V) ((a : GLV V) v) := by

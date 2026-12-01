@@ -20,7 +20,7 @@ section Swap
 variable {G : Type*} [Group G]
 
 theorem conj_mem_centralizer_iff {d g : G} : g ∈ Subgroup.centralizer {d} ↔ g * d * g⁻¹ = d := by
-  rw [Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul, commute_iff_eq]
 
 theorem conj_mem_centralizer_pair_iff {c e g : G} :
     g ∈ Subgroup.centralizer {c, e} ↔ g * c * g⁻¹ = c ∧ g * e * g⁻¹ = e := by

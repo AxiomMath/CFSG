@@ -285,7 +285,7 @@ theorem card_U (h : Hyp fr) : Nat.card fr.U = 3 ^ 9 := by
     rw [hb] at hprod
     obtain ⟨rfl, rfl⟩ := arith_quaternion ha7 ha9 ha9' hb3 hba (h.card_dvd_of_le_V_H hDV) hprod
     have hUz : fr.U ⊓ centralizer ({z} : Set G) = fr.E :=
-      (Subgroup.eq_of_le_of_card_ge hEUz (by rw [hb, fr.card_E]; all_goals norm_num)).symm
+      (Subgroup.eq_of_le_of_card_ge hEUz (by rw [hb, fr.card_E]; norm_num)).symm
     have hbw := h.bw h.t_mem_normalizer_U h.z_mem_normalizer_U h.odd_card_U
     rw [h.inf_t_inf_z_eq hUz, h.card_P₂, hUz, fr.card_E, h.card_U_inf_t_eq_tz, ha] at hbw
     obtain ⟨e, he, hxe⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp

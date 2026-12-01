@@ -146,9 +146,9 @@ theorem isReeType_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {f
       Subgroup.mem_centralizer_singleton_iff]
     constructor
     · intro hy
-      simpa using congrArg e hy
+      simpa using Commute.map hy e
     · intro hy
-      simpa using congrArg e.symm hy
+      simpa using Commute.map hy e.symm
   refine ⟨hodd, fun S => ?_, e t, by rw [MulEquiv.orderOf_eq, ht], F, iF, iFt, hF,
     ⟨((MulEquiv.subgroupCongr hC).symm.trans
       (Subgroup.equivMapOfInjective _ e.toMonoidHom e.injective).symm).trans φ⟩⟩

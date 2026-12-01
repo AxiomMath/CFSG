@@ -372,8 +372,7 @@ theorem specialLinearGroup_map_injective :
   intro A B h
   ext i j
   have h1 := congrArg (fun X : SL2 K₂ => (X : Matrix (Fin 2) (Fin 2) K₂) i j) h
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-    Matrix.map_apply] at h1
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe] at h1
   exact (algebraMap K K₂).injective h1
 
 theorem conjSL_injective (P : GL (Fin 2) K₂) : Function.Injective (conjSL P) := fun A B h => by

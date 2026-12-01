@@ -66,7 +66,7 @@ theorem card_cent2_ge (hM : SmithE22Module) (h25 : SmithE25)
       change ((S.ρ ⟨t * u, hθM⟩ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) = _
       rw [e, h]
       rfl
-    rw [hmul, LinearEquiv.mul_apply]
+    rw [hmul, mul_apply_eq_comp]
     change S.rhoL htM (S.rhoL huM v) = v
     change (S.ρ ⟨u, huM⟩ : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v at hvu
     change (S.ρ ⟨t, htM⟩ : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v at hvt

@@ -129,6 +129,9 @@ private theorem l66_exists_involution {L : Subgroup X} (hq : IsTwoGenQuasi ↥L)
       by_contra hnot
       rw [not_nontrivial_iff_subsingleton] at hnot
       obtain ⟨a, b, hab⟩ := hq.2.2.2
+      have : Subsingleton (↥L ⧸ pPrimeCore 2 ↥L) := Quotient.instSubsingletonQuotient _
+      have : Subsingleton ((↥L ⧸ pPrimeCore 2 ↥L) ⧸ center (↥L ⧸ pPrimeCore 2 ↥L)) :=
+        Quotient.instSubsingletonQuotient _
       exact hab (Subsingleton.elim (a * b) (b * a))
     exact top_ne_bot h1
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 hdvd

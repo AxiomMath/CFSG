@@ -31,7 +31,7 @@ TauCeti commit `c160684bdc6e37018f3010604f9c0837be53d574`, Apache-2.0, files
 `Representation/JordanDecomposition/{Commutative,ClosedFactors,MaximalTorus}.lean`.
 The weight calculation is replaced by the existing repository result
 `CommutativeReductive.exists_groupLike_eval`, so no weight-space theory is duplicated.
-At the CFSG pin, point precomposition uses `TauCeti.AlgHom.mapDomain`; image connectedness
+At the current pin, point precomposition uses `BialgHom.mapDomain`; image connectedness
 uses the injective image factor, and torus recognition uses the existing torsion-free
 character-group equivalence. The kernel/image construction and the original point are
 unchanged mathematically.
@@ -72,7 +72,7 @@ theorem semisimplePart_apply_of_isGroupLikeElem (g : WithConv (H →ₐ[k] k)) {
   rw [DiagonalizableGroup.semisimplePart_eq_self] at h
   have h' := congrArg (fun p ↦ p.ofConv
     (MonoidAlgebra.single (⟨c, hc⟩ : GroupLike k H) (1 : k) : MonoidAlgebra k (GroupLike k H))) h
-  simp only [TauCeti.AlgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_apply] at h'
+  simp only [_root_.BialgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_apply] at h'
   simpa [MonoidAlgebra.liftGroupLikeBialgHom_single] using h'.symm
 
 /-- Every coordinate function on semisimple parts is a finite linear combination of characters. -/
@@ -243,7 +243,7 @@ theorem semisimplePart_mul_of_central_parts
   have hssh : HopfAlgebra.IsSemisimplePoint sh := (HopfAlgebra.isSemisimplePoint_def _).mpr
     (HopfAlgebra.Point.isSemisimple_pointsAction_semisimplePart k H k h)
   have hss : HopfAlgebra.IsSemisimplePoint (sg*sh) := hssg.mul_of_commute hssh (hcentral g sh)
-  let π := TauCeti.AlgHom.mapDomain (A := k) (MonoidAlgebra.liftGroupLikeBialgHom (R := k) (A := H))
+  let π := _root_.BialgHom.mapDomain (A := k) (MonoidAlgebra.liftGroupLikeBialgHom (R := k) (A := H))
   have hgπ : π sg = π g := by
     exact (HopfAlgebra.Point.semisimplePart_mapDomain
       (MonoidAlgebra.liftGroupLikeBialgHom (R := k) (A := H)) g).symm.trans
@@ -255,7 +255,7 @@ theorem semisimplePart_mul_of_central_parts
   have hπ : π (sg*sh) = π (g*h) := by rw [map_mul,map_mul,hgπ,hhπ]
   have hchar (c : GroupLike k H) : (sg*sh).ofConv c = (g*h).ofConv c := by
     have h := congrArg (fun p ↦ p.ofConv (MonoidAlgebra.single c (1 : k))) hπ
-    simpa [π,TauCeti.AlgHom.mapDomain_apply,MonoidAlgebra.liftGroupLikeBialgHom_single] using h
+    simpa [π,_root_.BialgHom.mapDomain_apply,MonoidAlgebra.liftGroupLikeBialgHom_single] using h
   apply WithConv.ext
   ext a
   obtain ⟨b,hb,hval⟩ := exists_mem_groupLikeSetSpan_forall_apply_eq hcentral a
@@ -353,8 +353,9 @@ def semisimplePartBialgHom : H →ₐc[k] H :=
 
 /-- The regular projection sends each base-field point to its original semisimple part. -/
 theorem mapDomain_semisimplePartBialgHom (g : WithConv (H →ₐ[k] k)) :
-    TauCeti.AlgHom.mapDomain (semisimplePartBialgHom (k := k) (H := H) hregular hmul) g =
+    _root_.BialgHom.mapDomain (semisimplePartBialgHom (k := k) (H := H) hregular hmul) g =
       HopfAlgebra.Point.semisimplePart k H k g := by
+  rw [_root_.BialgHom.mapDomain_apply]
   exact toConv_comp_semisimplePartAlgHom hregular g
 
 /-- The regular projection takes values in the span of the coordinate characters. -/
@@ -437,7 +438,7 @@ theorem torus_semisimpleImage
   have hsm : smoothCommHopfAlgProperty k Q.obj := smoothCommHopfAlgProperty.image f
     (smoothCommHopfAlgProperty_of_isAlgClosed_of_isReduced k (_root_.CommHopfAlgCat.of k H))
   let : IsReduced Q := ((smoothCommHopfAlgProperty_iff_isReduced_of_isAlgClosed k Q.obj).mp hsm)
-  let : ConnectedSpace (PrimeSpectrum Q) := hQ.connectedSpace k Q.obj
+  let : ConnectedSpace (PrimeSpectrum Q) := hQ.connectedSpace
   let : Group.FG (_root_.GroupLike k Q) :=
     TauCeti.GroupLike.fg_of_finiteType_of_groupLikeSetSpan_eq_top k Q
       inferInstance (groupLikeSetSpan_semisimpleImage_eq_top (k := k) (H := H) hregular hmul)
@@ -461,12 +462,12 @@ theorem semisimplePoint_mem_semisimpleImage (g : WithConv (H →ₐ[k] k))
       (HopfIdeal.ker (semisimplePartBialgHom (k := k) (H := H) hregular hmul)) (CommAlgCat.of k k) := by
   apply (TauCeti.CommHopfAlgCat.mem_quotientPointsSubgroup_iff _ _ _ _).mpr
   intro a ha
-  have hgfix : TauCeti.AlgHom.mapDomain (semisimplePartBialgHom (k := k) (H := H) hregular hmul) g = g := by
+  have hgfix : _root_.BialgHom.mapDomain (semisimplePartBialgHom (k := k) (H := H) hregular hmul) g = g := by
     rw [mapDomain_semisimplePartBialgHom hregular hmul]
     exact HopfAlgebra.Point.semisimplePart_eq_self k H k ((HopfAlgebra.isSemisimplePoint_def g).mp hg)
   rw [HopfIdeal.mem_ker] at ha
   have h := congrArg (fun p : WithConv (H →ₐ[k] k) ↦ p.ofConv a) hgfix
-  simpa [TauCeti.AlgHom.mapDomain_apply, ha] using h.symm
+  simpa [_root_.BialgHom.mapDomain_apply, ha] using h.symm
 
 include hregular hmul in
 /-- A semisimple point of a connected affine group lies in a torus of that same group. -/
@@ -496,19 +497,22 @@ theorem ker_semisimplePartBialgHom_le_of_torus {J : HopfIdeal k H}
     obtain ⟨n, ⟨e⟩⟩ := (splitTorusCommHopfAlgProperty_iff k Q).mp (hJ.split k Q)
     let b := _root_.CommHopfAlgCat.ofIso
       ((forget₂ (FiniteTypeCommHopfAlgCat.{u,u} k) (_root_.CommHopfAlgCat.{u} k)).mapIso e)
-    let z := TauCeti.AlgHom.mapDomain (A := k) b.toBialgHom (toConv g)
-    have hz : TauCeti.AlgHom.mapDomain (A := k) b.symm.toBialgHom z = toConv g := by
+    let z := _root_.BialgHom.mapDomain (A := k) b.toBialgHom (toConv g)
+    have hz : _root_.BialgHom.mapDomain (A := k) b.symm.toBialgHom z = toConv g := by
       apply WithConv.ext
       ext a
+      simp only [z, _root_.BialgHom.mapDomain_apply_apply]
       exact congrArg g (b.apply_symm_apply a)
     rw [← hz]
     exact (DiagonalizableGroup.isSemisimplePoint z).mapDomain b.symm.toBialgHom
   have h := semisimplePoint_mem_semisimpleImage hregular hmul
     (TauCeti.CommHopfAlgCat.quotientPointsHom (_root_.CommHopfAlgCat.of k H) J
       (CommAlgCat.of k k) (toConv g))
-    (hg.mapDomain (TauCeti.CommHopfAlgCat.mkQuotient (_root_.CommHopfAlgCat.of k H) J).hom)
+    (by
+      rw [CommHopfAlgCat.quotientPointsHom_apply, ← _root_.BialgHom.mapDomain_apply]
+      exact hg.mapDomain (CommHopfAlgCat.mkQuotient (_root_.CommHopfAlgCat.of k H) J).hom)
   have hz := (TauCeti.CommHopfAlgCat.mem_quotientPointsSubgroup_iff _ _ _ _).mp h a ha
-  change g (Ideal.Quotient.mk J.toIdeal a) = 0 at hz
+  rw [CommHopfAlgCat.quotientPointsHom_apply_apply] at hz
   simpa using hz
 
 /-- The semisimple image is a maximal torus of the original connected affine group. -/
@@ -564,7 +568,7 @@ def semisimplePartBialgHom : H →ₐc[k] H :=
 
 /-- The regular projection sends each point to its original semisimple part. -/
 theorem mapDomain_semisimplePartBialgHom (g : WithConv (H →ₐ[k] k)) :
-    TauCeti.AlgHom.mapDomain (semisimplePartBialgHom (k := k) (H := H)) g =
+    _root_.BialgHom.mapDomain (semisimplePartBialgHom (k := k) (H := H)) g =
       HopfAlgebra.Point.semisimplePart k H k g :=
   RegularJordan.mapDomain_semisimplePartBialgHom
     (exists_mem_groupLikeSetSpan_forall_apply_eq (k := k) (H := H))

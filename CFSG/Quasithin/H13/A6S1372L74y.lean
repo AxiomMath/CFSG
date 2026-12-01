@@ -53,7 +53,7 @@ theorem false_of_simple (hMod : Lem1374OneSimpleMod)
   have hs : IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K) := by
     rcases hiso with he | he
     · obtain ⟨e⟩ := he
-      exact (MulEquiv.isSimpleGroup_congr e).mpr inferInstance
+      exact (MulEquiv.isSimpleGroup_congr e).mpr (alternatingGroup.isSimpleGroup (by simp))
     · obtain ⟨e⟩ := he
       exact (MulEquiv.isSimpleGroup_congr e).mpr L3Small.isSimpleGroup_Γ
   have hnc : ∃ a b : ↥K ⧸ CFSG.pCore 2 ↥K, a * b ≠ b * a := by

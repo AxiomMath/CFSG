@@ -71,20 +71,22 @@ theorem three_mul_lt_two_pow_add_one {f : ℕ} (hf : 4 ≤ f) : 3 * f < 2 ^ f + 
 theorem three_pow_padicValNat_le {f : ℕ} (hf : Odd f) :
     3 ^ padicValNat 3 (2 ^ f + 1) ≤ 3 * f := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h := padicValNat.pow_add_pow (p := 3) (x := 2) (y := 1) (by decide) (by norm_num)
+  have h := Nat.multiplicity_pow_add_pow (p := 3) (x := 2) (y := 1) (by decide) (by norm_num)
     (by norm_num) hf
-  rw [one_pow, show (2 + 1 : ℕ) = 3 from rfl, padicValNat_self] at h
+  rw [one_pow, show (2 + 1 : ℕ) = 3 from rfl, Nat.Prime.multiplicity_self] at h
+  rw [← Nat.padicValNat_def] at h
   rw [h, pow_add, pow_one]
-  exact Nat.mul_le_mul_left 3 (Nat.le_of_dvd hf.pos pow_padicValNat_dvd)
+  exact Nat.mul_le_mul_left 3 (Nat.le_of_dvd hf.pos (pow_multiplicity_dvd 3 f))
 
 theorem five_pow_padicValNat_le {m : ℕ} (hm : Odd m) :
     5 ^ padicValNat 5 (4 ^ m + 1) ≤ 5 * m := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  have h := padicValNat.pow_add_pow (p := 5) (x := 4) (y := 1) (by decide) (by norm_num)
+  have h := Nat.multiplicity_pow_add_pow (p := 5) (x := 4) (y := 1) (by decide) (by norm_num)
     (by norm_num) hm
-  rw [one_pow, show (4 + 1 : ℕ) = 5 from rfl, padicValNat_self] at h
+  rw [one_pow, show (4 + 1 : ℕ) = 5 from rfl, Nat.Prime.multiplicity_self] at h
+  rw [← Nat.padicValNat_def] at h
   rw [h, pow_add, pow_one]
-  exact Nat.mul_le_mul_left 5 (Nat.le_of_dvd hm.pos pow_padicValNat_dvd)
+  exact Nat.mul_le_mul_left 5 (Nat.le_of_dvd hm.pos (pow_multiplicity_dvd 5 m))
 
 theorem odd_two_pow_add_one {f : ℕ} (hf : 1 ≤ f) : Odd (2 ^ f + 1) := by
   refine Even.add_one ?_
@@ -95,7 +97,7 @@ theorem eq_pow_padicValNat {n p : ℕ} (hp : p.Prime) (hn : n ≠ 0)
   have : Fact p.Prime := ⟨hp⟩
   have he := Nat.eq_prime_pow_of_unique_prime_dvd hn (fun hd hdn => h _ hd hdn)
   conv_lhs => rw [he]
-  rw [padicValNat.prime_pow, ← he]
+  rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow, ← he]
 
 theorem exists_prime_seven_le_dvd_two_pow_add_one {f : ℕ} (hf : 4 ≤ f) :
     ∃ r, r.Prime ∧ 7 ≤ r ∧ r ∣ 2 ^ f + 1 := by

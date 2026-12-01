@@ -38,8 +38,10 @@ theorem not_conjTo_of_ccount {x : MC} (hx : 32 < MC.ccount x) : ¬ ConjTo S.t (P
   refine not_conjTo_of_card (Q := (centralizer ({x} : Set MC)).map P.ι)
     ((MC.isPGroup.to_subgroup _).map P.ι) ?_ ?_
   · rintro _ ⟨y, hy, rfl⟩
-    have hy' : y * x = x * y := mem_centralizer_singleton_iff.mp hy
-    rw [mem_centralizer_singleton_iff, ← map_mul, hy', map_mul]
+    have hy' : y * x = x * y := (mem_centralizer_singleton_iff.mp hy).eq
+    rw [mem_centralizer_singleton_iff]
+    show P.ι y * P.ι x = P.ι x * P.ι y
+    rw [← map_mul, hy', map_mul]
   · rwa [card_map_of_injective P.ι_injective, MC.card_centralizer]
 
 theorem w₁N_conj_x : P.w₁N * F.xF * P.w₁N⁻¹ = F.xF * P.V.ki := by

@@ -23,7 +23,8 @@ variable {G : Type*} [Group G]
 
 theorem mem_centralizer_subtype_iff {H : Subgroup G} {x g : H} :
     g ∈ centralizer ({x} : Set H) ↔ (g : G) ∈ centralizer ({(x : G)} : Set G) := by
-  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, Subtype.ext_iff]
+  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq,
+    Subtype.ext_iff]
   rfl
 
 theorem centralizer_subtype_eq {H : Subgroup G} (x : H) :

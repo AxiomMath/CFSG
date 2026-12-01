@@ -40,7 +40,7 @@ theorem card_V2_le (h1103 : Stmt11_0_3) (h : Hyp11 G T L I n) (hV₂ : IsVi T L 
       rw [Subgroup.relIndex_bot_left] at hm
       obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp ((isPGroup_fsuV h).to_le
         (inf_le_left : fsuV T I ⊓ Subgroup.centralizer (L : Set G) ≤ fsuV T I))
-      rw [hk, padicValNat.prime_pow] at hm
+      rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hm
       rw [hk]
       exact Nat.pow_le_pow_right (by norm_num) hm
   calc Nat.card ↥V₂ = 2 ^ (n * 2) * Nat.card ↥(fsuV T I ⊓ Subgroup.centralizer (L : Set G)) :=

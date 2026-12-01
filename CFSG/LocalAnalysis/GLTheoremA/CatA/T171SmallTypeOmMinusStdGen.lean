@@ -79,7 +79,7 @@ theorem sum_projBlock_eq_self_of_fixedSpace_bot {A : Subgroup (V ≃ₗ[ZMod 2] 
             have hbot : blockSpace A D.1 = ⊥ := blockSpace_eq_bot_of_not_mem_blockSet hD
             have hmem := projBlock_apply_mem A hp hpF hA D x
             rwa [hbot, Submodule.mem_bot] at hmem
-        rw [hL, LinearMap.sub_apply, Module.End.one_apply, LinearMap.sum_apply, hsum]
+        rw [hL, LinearMap.sub_apply, one_apply_eq_self, LinearMap.sum_apply, hsum]
         by_cases hD : D ∈ blockSet A
         · rw [projBlock_apply_of_mem A hp hpF hA D hx, sub_self]
         · have hbot : blockSpace A D.1 = ⊥ := blockSpace_eq_bot_of_not_mem_blockSet hD
@@ -90,7 +90,7 @@ theorem sum_projBlock_eq_self_of_fixedSpace_bot {A : Subgroup (V ≃ₗ[ZMod 2] 
         rw [map_add, hx, hy, add_zero]
     exact hLw w hw
   have h := congrArg (fun f : Module.End (ZMod 2) V => f v) hLker
-  simp only [hL, LinearMap.sub_apply, Module.End.one_apply, LinearMap.zero_apply,
+  simp only [hL, LinearMap.sub_apply, one_apply_eq_self, LinearMap.zero_apply,
     LinearMap.sum_apply] at h
   exact (sub_eq_zero.mp h).symm
 

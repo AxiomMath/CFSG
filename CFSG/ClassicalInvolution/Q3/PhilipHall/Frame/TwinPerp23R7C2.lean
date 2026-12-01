@@ -101,6 +101,7 @@ theorem p23_conj_e_mod_t (hc : P23Cfg n Y R S t K' W u e g) {C : Subgroup Y}
   have cte : t * e = e * t := T7K.comm_e_of_mem_W hd hd.hzW
   have hmemC : ∀ c : Y, c ∈ C ↔ c * t = t * c := fun c => by
     rw [hCdef, Subgroup.mem_centralizer_singleton_iff]
+    exact Iff.rfl
   have hxt : x * t = t * x := (hmemC x).mp hxC
   have hxC' : x ∈ Subgroup.centralizer ({t} : Set Y) := Subgroup.mem_centralizer_singleton_iff.mpr hxt
   have hWt : W ≤ C := fun w hw => (hmemC w).mpr (hWab w hw t hd.hzW)

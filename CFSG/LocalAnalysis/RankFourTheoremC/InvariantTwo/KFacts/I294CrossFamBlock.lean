@@ -39,7 +39,7 @@ theorem pow_apply_mem {Z : Submodule K V} (hZ : ∀ x ∈ Z, y x ∈ Z) (n : ℕ
   induction n with
   | zero => simpa using hx
   | succ n ih =>
-    rw [pow_succ', Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
     exact hZ _ ih
 
 theorem aeval_apply_mem {Z : Submodule K V} (hZ : ∀ x ∈ Z, y x ∈ Z) (q : K[X]) {x : V}
@@ -50,7 +50,7 @@ theorem aeval_apply_mem {Z : Submodule K V} (hZ : ∀ x ∈ Z, y x ∈ Z) (q : K
     rw [map_add, LinearMap.add_apply]
     exact Z.add_mem hf hg
   | monomial n c =>
-    rw [aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply]
+    rw [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply]
     exact Z.smul_mem c (hpow n)
 
 theorem exists_irreducible_ker {p : ℕ} (hy : y ^ p = 1) (hp0 : 0 < p) {Z : Submodule K V}
@@ -92,7 +92,7 @@ theorem exists_irreducible_ker {p : ℕ} (hy : y ^ p = 1) (hp0 : 0 < p) {Z : Sub
           rw [hab, natDegree_mul ha0 hb0]
         have hmem : aeval y b z ∈ Z := aeval_apply_mem hZ b hzZ
         have hcomp : aeval y a (aeval y b z) = 0 := by
-          rw [← Module.End.mul_apply, ← map_mul, ← hab, hgz]
+          rw [← mul_apply_eq_comp, ← map_mul, ← hab, hgz]
         by_cases hz' : aeval y b z = 0
         · exact ih b.natDegree (by omega) b rfl ((hab ▸ dvd_mul_left b a).trans hgP) hb0
             ⟨z, hzZ, hz0, hz'⟩
@@ -133,7 +133,7 @@ theorem exists_invt_le {p e : ℕ} (hy : y ^ p = 1) (hp0 : 0 < p)
       obtain ⟨i, rfl⟩ := hx
       have hyi : y (g i) = (y ^ ((i : ℕ) + 1)) z := by
         simp only [g]
-        rw [pow_succ', Module.End.mul_apply]
+        rw [pow_succ', mul_apply_eq_comp]
       rw [hyi]
       by_cases hi : (i : ℕ) + 1 < d
       · exact hgU ⟨(i : ℕ) + 1, hi⟩

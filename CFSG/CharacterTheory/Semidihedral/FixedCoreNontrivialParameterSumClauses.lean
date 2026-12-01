@@ -341,7 +341,10 @@ theorem mem_torusU_of_odd {y : G} (hy : y ∈ torusX G t s₀ d) (hodd : Odd (or
       Odd (orderOf (x : G)) → torusPsi φ x ∈ U₁ := by
     intro x hxv hxodd
     apply mem_of_odd_of_mem_sup_zpowers hwU₁ hw2 hwinv
-    · rw [← hC, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    · rw [← hC, Subgroup.mem_centralizer_singleton_iff]
+      change (torusPsi φ) x * (torusPsi φ) ⟨s₀ * d, hvH⟩ =
+        (torusPsi φ) ⟨s₀ * d, hvH⟩ * (torusPsi φ) x
+      rw [← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext hxv
     · have h1 : orderOf (torusPsi φ x) ∣ orderOf x := orderOf_map_dvd _ x

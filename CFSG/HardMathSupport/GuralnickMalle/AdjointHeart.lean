@@ -95,7 +95,7 @@ theorem adjointHeartRep_sub_one_mk (m : ℕ) (K : Type) [Field K] (g : GL (Fin m
           ((g⁻¹ : GL (Fin m) K) : Matrix (Fin m) (Fin m) K) -
         (X : Matrix (Fin m) (Fin m) K),
         Submodule.sub_mem (slMatrices m K) (conj_mem_slMatrices g X.2) X.2⟩ := by
-  rw [LinearMap.sub_apply, adjointHeartRep_mk, Module.End.one_apply,
+  rw [LinearMap.sub_apply, adjointHeartRep_mk, one_apply_eq_self,
     ← Submodule.Quotient.mk_sub]
   congr 1
 
@@ -120,7 +120,7 @@ theorem adjointHeartRep_mul_sub_one_mk (m : ℕ) (K : Type) [Field K]
               (conj_mem_slMatrices b X.2))
             (conj_mem_slMatrices a X.2))
           X.2⟩ := by
-  rw [Module.End.mul_apply, adjointHeartRep_sub_one_mk, adjointHeartRep_sub_one_mk]
+  rw [mul_apply_eq_comp, adjointHeartRep_sub_one_mk, adjointHeartRep_sub_one_mk]
   congr 1
   apply Subtype.ext
   noncomm_ring

@@ -69,7 +69,7 @@ theorem mem_centralizer_iff_of_isPGLAt {x : X} {y : GL (Fin 3) K} (hxy : IsPGLAt
     · intro h
       calc (e t : GL (Fin 3) K) * y = y * (e t : GL (Fin 3) K) * y⁻¹ * y := by rw [h]
         _ = y * (e t : GL (Fin 3) K) := by group
-  rw [h1, h2]
+  rw [commute_iff_eq, commute_iff_eq, h1, h2]
   have h3 : slAct e ⟨x, mem_normalizer_of_normal x⟩ (e t) = e t ↔
       x * (t : X) * x⁻¹ = t := by
     constructor

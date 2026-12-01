@@ -216,6 +216,6 @@ theorem rk_fixV_sylow
     (hTG : IsSylowIn 2 TG ⊤) : rk ↥(fixV (TG.map ρ)) = 1 := by
   rw [show rk ↥(fixV (TG.map ρ)) = padicValNat 2 (Nat.card ↥(fixV (TG.map ρ))) from rfl,
     card_fixV_sylow hL hF hρ hlt hTG]
-  norm_num
+  rw [Nat.padicValNat_def, Nat.multiplicity_self (by norm_num)]
 
 end CFSG.Quasithin.AppendixH.H12

@@ -465,8 +465,8 @@ theorem faithful_projective_linear_two_socle_involution_component_model
     refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
     · rw [show l = ((⟨l, hLW hl⟩ : W) : A) from rfl, hρ'W]
       exact (φ _).2
-    · rw [Subgroup.mem_centralizer_singleton_iff, ← hρ'a, ← map_mul, ← map_mul,
-        Subgroup.mem_centralizer_singleton_iff.mp (hL.1 hl)]
+    · rw [Subgroup.mem_centralizer_singleton_iff, ← hρ'a]
+      exact (Subgroup.mem_centralizer_singleton_iff.mp (hL.1 hl)).map ρ'
   obtain ⟨hsG, heven, σ, hσx, hσ2, d, hdD, hdG, hsd⟩ : (s : Perm (Omega K)) ∉ coordinateG K ∧
       Even e ∧ ∃ σ : K ≃+* K, (∀ x, σ x = x ^ ℓ ^ (e / 2)) ∧ orderOf σ = 2 ∧
         ∃ d ∈ coordinateD K, (ℓ = 2 → d ∈ coordinateG K) ∧

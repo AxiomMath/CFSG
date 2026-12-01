@@ -25,7 +25,8 @@ namespace Certificates
 open CertificateChecks
 
 open CFSG.Sporadic.Ly CFSG.Sporadic.Ly.Omega CFSG.Sporadic.LySchreier.Native TauCeti in
-theorem certificate3085 : (∃ _ : LySeed, LyFacts ∧ LyWordFacts ∧ LyFiveFacts) ∧ coverCertificate () = true ∧
+theorem certificate3085 :
+    (∃ hseed : LySeed, LyFacts hseed ∧ LyWordFacts hseed ∧ LyFiveFacts hseed) ∧ coverCertificate () = true ∧
     bpRootChecks () = true ∧
     r3eCertificate () = true ∧ sevenCertificate () = true ∧ sylowCertificate () = true ∧
     (Finite TauCeti.SporadicName.Ly.Group ∧
@@ -33,7 +34,8 @@ theorem certificate3085 : (∃ _ : LySeed, LyFacts ∧ LyWordFacts ∧ LyFiveFac
     ∃ φ : Sporadic.Lyons.presentation.Group →* GL (Fin 111) (ZMod 5),
       ∀ g : GL (Fin 111) (ZMod 5), g.val = CFSG.Sporadic.Ly.mA ∨ g.val = CFSG.Sporadic.Ly.mB → g ∈ φ.range := by
   have : CFSG.Sporadic.Ly.LySeed := KernelLy.Omega.seedFacts
-  exact ⟨⟨this, KernelLy.Omega.lyFacts, KernelLy.Omega.wordFacts, KernelLy.Omega.fiveFacts⟩,
+  exact ⟨⟨this, KernelLy.Omega.lyFacts this, KernelLy.Omega.wordFacts this,
+      KernelLy.Omega.fiveFacts this⟩,
     certificate2184, certificate2185,
     certificate2187, certificate2189, certificate2190, certificate9120,
     certificate9213⟩

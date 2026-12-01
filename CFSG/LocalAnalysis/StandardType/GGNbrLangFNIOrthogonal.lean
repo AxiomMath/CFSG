@@ -247,7 +247,7 @@ theorem kgFieldRestrictionOn_twD_two :
         calc x * r = (r * x * r⁻¹) * r := (congrArg (fun y => y * r) hx').symm
           _ = r * x := by group
       · intro hx
-        have hx' : x * r = r * x := by simpa using hx
+        have hx' : x * r = r * x := hx.eq
         calc r * x * r⁻¹ = (x * r) * r⁻¹ := by rw [← hx']
           _ = x := by group
     have hJ' : IsComponentOf J (Subgroup.centralizer ({r} : Set R)) := hfix ▸ hJ
@@ -264,7 +264,7 @@ theorem kgFieldRestrictionOn_twD_two :
         obtain ⟨x, rfl⟩ := e.surjective y
         refine Subgroup.mem_map_of_mem e.toMonoidHom ?_
         rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-        exact e.injective (by simpa using hy)
+        exact e.injective (by simpa using hy.eq)
     have hSolvImage : Group.IsSolvable
         ↥((Subgroup.centralizer ({r} : Set R)).map e.toMonoidHom) := by
       rw [hmap]

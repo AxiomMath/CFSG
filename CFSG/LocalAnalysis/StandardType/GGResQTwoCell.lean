@@ -325,7 +325,7 @@ theorem ggResQTwo_refl_mul_self {p : ℕ} [Fact p.Prime]
     {α : Module.Dual (ZMod p) V} (hα : α h = 2) (hs : ∀ w, s w = w - α w • h) :
     s * s = 1 := by
   refine LinearEquiv.ext fun w => ?_
-  rw [LinearEquiv.mul_apply, hs (s w), hs w, map_sub, map_smul, hα]
+  rw [mul_apply_eq_comp, hs (s w), hs w, map_sub, map_smul, hα]
   change _ = w
   simp only [smul_eq_mul]
   module

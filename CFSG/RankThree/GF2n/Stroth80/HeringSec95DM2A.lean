@@ -213,7 +213,7 @@ theorem exists_vdescPre95 (h34 : Stroth34Statement) (hA : Sec9AExistsStatement) 
     intro u
     refine Subtype.ext ?_
     ext i j
-    simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, hστ]
+    simp [Matrix.SpecialLinearGroup.map_apply_coe, hστ]
   let ρ : ↥(Rt M (LB M Q B) t) →* SL(2, K) × SL(2, K) :=
     (MonoidHom.prod ((Matrix.SpecialLinearGroup.map σ).comp (MonoidHom.fst _ _))
       (invT.comp ((Matrix.SpecialLinearGroup.map σ).comp (MonoidHom.snd _ _)))).comp ρn

@@ -9,23 +9,23 @@ open CFSG.Open
 
 namespace CFSG.RankThreeCoreUniqueness.Helpers
 
-@[expose] def perfectResidual (G : Type*) [Group G] : Subgroup G := ⨅ index, derivedSeries G index
+@[expose] def perfectResidual (G : Type*) [Group G] : Subgroup G := ⨅ index, Subgroup.derivedSeries G index
 
 theorem finite_perfectResidual_eq_derivedSeries
     {G : Type*} [Group G] [Finite G] :
-    ∃ index, perfectResidual G = derivedSeries G index := by
+    ∃ index, perfectResidual G = Subgroup.derivedSeries G index := by
   classical
-  obtain ⟨minimalGroup, hminimal⟩ := (Set.toFinite (Set.range (derivedSeries G))).exists_minimal
-    ⟨derivedSeries G 0, ⟨0, rfl⟩⟩
+  obtain ⟨minimalGroup, hminimal⟩ := (Set.toFinite (Set.range (Subgroup.derivedSeries G))).exists_minimal
+    ⟨Subgroup.derivedSeries G 0, ⟨0, rfl⟩⟩
   obtain ⟨index, rfl⟩ := hminimal.prop
   refine ⟨index, le_antisymm (iInf_le _ index) ?_⟩
   apply le_iInf
   intro otherIndex
-  have hcommon : derivedSeries G (max index otherIndex) = derivedSeries G index :=
+  have hcommon : Subgroup.derivedSeries G (max index otherIndex) = Subgroup.derivedSeries G index :=
     hminimal.eq_of_le ⟨max index otherIndex, rfl⟩
-      (derivedSeries_antitone G (le_max_left _ _))
+      (Subgroup.derivedSeries_antitone G (le_max_left _ _))
   rw [← hcommon]
-  exact derivedSeries_antitone G (le_max_right _ _)
+  exact Subgroup.derivedSeries_antitone G (le_max_right _ _)
 
 theorem perfectResidual_characteristic
     {G : Type*} [Group G] : (perfectResidual G).Characteristic := by
@@ -35,20 +35,20 @@ theorem perfectResidual_characteristic
 theorem finite_perfectResidual_isPerfect
     {G : Type*} [Group G] [Finite G] : Group.IsPerfect (perfectResidual G) := by
   obtain ⟨index, hindex⟩ := finite_perfectResidual_eq_derivedSeries (G := G)
-  have hnext : derivedSeries G (index + 1) = derivedSeries G index := by
-    apply le_antisymm (derivedSeries_antitone G (Nat.le_succ index))
+  have hnext : Subgroup.derivedSeries G (index + 1) = Subgroup.derivedSeries G index := by
+    apply le_antisymm (Subgroup.derivedSeries_antitone G (Nat.le_succ index))
     rw [← hindex]
     exact iInf_le _ (index + 1)
   apply Subgroup.isPerfect_iff.mpr
   rw [hindex]
-  rwa [derivedSeries_succ] at hnext
+  rwa [Subgroup.derivedSeries_succ] at hnext
 
 theorem finite_perfectResidual_surjects_to_perfect_image
     {G Image : Type*} [Group G] [Finite G] [Group Image] [Group.IsPerfect Image]
     (homomorphism : G →* Image) (hsurjective : Function.Surjective homomorphism) :
     Subgroup.map homomorphism (perfectResidual G) = ⊤ := by
   obtain ⟨index, hindex⟩ := finite_perfectResidual_eq_derivedSeries (G := G)
-  have himage := derivedSeries_le_map_derivedSeries hsurjective index
+  have himage := Subgroup.derivedSeries_le_map_derivedSeries hsurjective index
   rw [Group.IsPerfect.derivedSeries_eq_top, ← hindex] at himage
   exact top_le_iff.mp himage
 

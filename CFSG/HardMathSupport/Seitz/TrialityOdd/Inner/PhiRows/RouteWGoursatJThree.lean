@@ -32,7 +32,7 @@ theorem slMapEquiv_neg_one {F L : Type} [Field F] [Field L] (e : F ≃+* L) :
   show Matrix.SpecialLinearGroup.map (n := Fin 2) (e : F →+* L) (-1) = -1
   apply Subtype.ext
   ext i j
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
     Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one, Matrix.neg_apply]
   fin_cases i <;> fin_cases j <;> simp
 

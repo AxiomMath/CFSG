@@ -63,7 +63,7 @@ private theorem nonempty_equiv_dual_of_raw {U : Subrepresentation ρ}
   intro y
   simp only [LinearMap.comp_apply, Representation.dual_apply, Module.Dual.transpose_apply]
   have hinv : U.toRepresentation g (U.toRepresentation g⁻¹ y) = y := by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   have h := hB3 g x (U.toRepresentation g⁻¹ y)
   rw [hinv] at h
   exact h
@@ -272,7 +272,7 @@ theorem multiplicity_free_trivial_on_subspace
     apply LinearMap.ext
     intro x
     apply Subtype.ext
-    rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply, ← map_inv,
+    rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, ← map_inv,
       Representation.asGroupHom_apply, Representation.asGroupHom_apply]
     exact hr₂v x
   open CFSG.RankThree.GroupTheory in

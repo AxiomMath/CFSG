@@ -39,13 +39,13 @@ theorem normal_eq_bot_of_oddWitness {K : Subgroup M} {m v : ℕ} (hK : Nat.card 
   rcases hw _ hxK hxne (hpowK x x.2) with ⟨h, hh, hne'⟩ | ⟨h₁, hh₁, h₂, hh₂, hne'⟩
   · apply hne'
     have hmem : (x : K) * ((⟨h, hh⟩ : K) * x * (⟨h, hh⟩ : K)⁻¹) ∈ N :=
-      N.mul_mem x.2 (Subgroup.Normal.conj_mem inferInstance _ x.2 _)
+      N.mul_mem x.2 ((inferInstance : N.Normal).conj_mem _ x.2 _)
     simpa using hpowK _ hmem
   · apply hne'
     have hmem : (x : K) * ((⟨h₁, hh₁⟩ : K) * x * (⟨h₁, hh₁⟩ : K)⁻¹) *
         ((⟨h₂, hh₂⟩ : K) * x * (⟨h₂, hh₂⟩ : K)⁻¹) ∈ N :=
-      N.mul_mem (N.mul_mem x.2 (Subgroup.Normal.conj_mem inferInstance _ x.2 _))
-        (Subgroup.Normal.conj_mem inferInstance _ x.2 _)
+      N.mul_mem (N.mul_mem x.2 ((inferInstance : N.Normal).conj_mem _ x.2 _))
+        ((inferInstance : N.Normal).conj_mem _ x.2 _)
     simpa using hpowK _ hmem
 
 theorem oddCore_eq_bot_of_oddWitness {K : Subgroup M} {m v : ℕ} (hK : Nat.card K = 2 ^ v * m)

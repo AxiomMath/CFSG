@@ -249,15 +249,15 @@ theorem kappaGL_mk (g : stabO Q v) (x : vPerp Q v) :
   rfl
 
 theorem kappaGL_mem (g : stabO Q v) :
-    kappaGL Q v g ∈ TauCeti.BilinForm.isometryGroup (barB Q v) := by
-  refine TauCeti.BilinForm.mem_isometryGroup_iff.2 fun x y => ?_
+    kappaGL Q v g ∈ LinearMap.BilinForm.isometryGroup (barB Q v) := by
+  refine LinearMap.BilinForm.mem_isometryGroup_iff.2 fun x y => ?_
   induction x using Submodule.Quotient.induction_on
   induction y using Submodule.Quotient.induction_on
   rw [kappaGL_mk, kappaGL_mk, barB_mk, barB_mk, coe_perpEquiv, coe_perpEquiv,
     polar_map_of_mem g.2.1]
 
 variable (Q v) in
-@[expose] def kappa : stabO Q v →* TauCeti.BilinForm.isometryGroup (barB Q v) :=
+@[expose] def kappa : stabO Q v →* LinearMap.BilinForm.isometryGroup (barB Q v) :=
   (kappaGL Q v).codRestrict _ kappaGL_mem
 
 theorem coe_kappa_mk (g : stabO Q v) (x : vPerp Q v) :
@@ -266,7 +266,7 @@ theorem coe_kappa_mk (g : stabO Q v) (x : vPerp Q v) :
   rfl
 
 variable (Q v) in
-@[expose] def kappaS : stabS Q v →* TauCeti.BilinForm.isometryGroup (barB Q v) :=
+@[expose] def kappaS : stabS Q v →* LinearMap.BilinForm.isometryGroup (barB Q v) :=
   (kappa Q v).comp (Subgroup.inclusion stabS_le_stabO)
 
 theorem coe_kappaS_mk (g : stabS Q v) (x : vPerp Q v) :
@@ -344,7 +344,7 @@ theorem kappa_surjective [FiniteDimensional (ZMod 2) W] (hQ : (polarBilin Q).Non
     | inv g _ hg => rw [map_inv]; exact inv_mem hg
   have hg : LinearMap.GeneralLinearGroup.ofLinearEquiv (e : BarW Q v ≃ₗ[ZMod 2] BarW Q v) ∈
       bilinIsometryGroup (barB Q v) := fun x y =>
-    TauCeti.BilinForm.mem_isometryGroup_iff.1 e.2 x y
+    LinearMap.BilinForm.mem_isometryGroup_iff.1 e.2 x y
   rw [alternating_transvection_generation hB hBn] at hg
   obtain ⟨g, hg⟩ := hcl _ hg
   refine ⟨g, Subtype.ext (hg.trans (LinearEquiv.ext fun x => ?_))⟩
@@ -365,7 +365,7 @@ theorem eq_one_or_eq_reflect [FiniteDimensional (ZMod 2) W] (hQ : (polarBilin Q)
   have hfix : ∀ x ∈ vPerp Q v, g x = x := by
     intro x hx
     have h := congrArg (· (Submodule.Quotient.mk (⟨x, hx⟩ : vPerp Q v) : BarW Q v)) h1
-    simp only [kappaGL_mk, LinearEquiv.coe_one, id_eq] at h
+    simp only [kappaGL_mk, FunLike.coe_one_eq_id, id_eq] at h
     obtain ⟨c, hc⟩ := mem_vLine.1 ((Submodule.Quotient.eq _).1 h)
     rw [Submodule.coe_sub, coe_perpEquiv] at hc
     have hgx : g x = x + c • v := by rw [← hc, add_sub_cancel]
@@ -405,7 +405,7 @@ theorem reflect_not_mem_commutator [FiniteDimensional (ZMod 2) W]
   intro hmem
   rw [← Subgroup.map_subtype_commutator] at hmem
   obtain ⟨h, hh, hhv⟩ := hmem
-  have h1 : χ h = 1 := Abelianization.commutator_subset_ker χ hh
+  have h1 : χ h = 1 := Group.Abelianization.commutator_le_ker χ hh
   have h2 : h = ⟨reflect Q v, reflect_mem_orthogonalGroup Q v⟩ := Subtype.ext hhv
   rw [h2, hχ v hv] at h1
   exact absurd h1 (by decide)
@@ -440,7 +440,7 @@ variable {B : BilinForm (ZMod 2) W}
 
 theorem nonempty_isometryGroup_mulEquiv_statedSp [FiniteDimensional (ZMod 2) W]
     (hB : B.IsAlt) (hBn : B.Nondegenerate) {r : ℕ} (hr : finrank (ZMod 2) W = 2 * r) :
-    Nonempty (TauCeti.BilinForm.isometryGroup B ≃* StatedSp r (ZMod 2)) := by
+    Nonempty (LinearMap.BilinForm.isometryGroup B ≃* StatedSp r (ZMod 2)) := by
   obtain ⟨m, b, hm, hb⟩ :=
     CFSG.ComponentClassification.CatalogueBAlternatingIsometry.exists_symplectic_basis B hB hBn
   obtain rfl : m = r := by omega
@@ -465,7 +465,7 @@ theorem binary_nonsingular_vector_stabilizer_symplectic_model {r : ℕ} (hr : 3 
   have hdim : finrank (ZMod 2) (BarW Q v) = 2 * r := by
     have := finrank_barW_add_two hQ hv0
     omega
-  set Sp := TauCeti.BilinForm.isometryGroup (barB Q v)
+  set Sp := LinearMap.BilinForm.isometryGroup (barB Q v)
   obtain ⟨eSp⟩ := nonempty_isometryGroup_mulEquiv_statedSp hB hBn hdim
   have hSpPerf : Group.IsPerfect Sp := by
     have := symplectic_small_field_perfect r (ZMod 2) (Or.inr ⟨Nat.card_zmod 2, hr⟩)

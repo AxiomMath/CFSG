@@ -77,7 +77,7 @@ theorem mk_mem_centralizer_of_commute {M : Subgroup G} {t z : G} (htM : t ∈ M)
     (h : t * z = z * t) :
     QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨t, htM⟩ ∈ Subgroup.centralizer
       ({QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨z, hzM⟩} : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]
   have h2 : (⟨t, htM⟩ : M) * ⟨z, hzM⟩ = ⟨z, hzM⟩ * ⟨t, htM⟩ := Subtype.ext h
   rw [← map_mul, ← map_mul, h2]
 

@@ -85,7 +85,7 @@ theorem commutator_closure_pair_eq_self {M : Type*} [Group M] (a b : M) (ha : a 
   set D : Subgroup M := closure {a, b} with hD
   have haD : a ∈ D := subset_closure (Set.mem_insert _ _)
   have hbD : b ∈ D := subset_closure (Set.mem_insert_of_mem _ rfl)
-  let f : ↥D →* Abelianization ↥D := Abelianization.of
+  let f : ↥D →* Group.Abelianization ↥D := Group.Abelianization.of
   let a' : ↥D := ⟨a, haD⟩
   let b' : ↥D := ⟨b, hbD⟩
   have h1 : f a' = 1 ∧ f b' = 1 := by
@@ -127,7 +127,7 @@ theorem commutator_closure_pair_eq_self {M : Type*} [Group M] (a b : M) (ha : a 
     rw [eq_top_iff]
     intro x hx
     have := hker hx
-    rwa [Abelianization.ker_of] at this
+    rwa [Group.Abelianization.ker_of] at this
   have hmap : (⊤ : Subgroup ↥D).map D.subtype = D := by
     rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
   calc ⁅D, D⁆ = ⁅(⊤ : Subgroup ↥D).map D.subtype, (⊤ : Subgroup ↥D).map D.subtype⁆ := by
@@ -229,11 +229,9 @@ theorem dvd81_card_sylow_inf_centralizer_of_equiv {G H : Type*} [Group G] [Group
       · rw [← hwz]
         constructor
         · intro h
-          have := congrArg ψ h
-          simpa [map_mul] using this
+          exact h.map ψ
         · intro h
-          apply ψ.injective
-          simpa [map_mul] using h)
+          exact Commute.of_map ψ.injective h)
   rw [← Nat.card_congr hequiv]
   exact hbound
 
@@ -245,7 +243,7 @@ theorem exists_perfect_of_equiv {G H : Type*} [Group G] [Group H] (ψ : H ≃* G
   · rintro _ ⟨d, hd, rfl⟩
     rw [mem_centralizer_singleton_iff, ← hwz]
     have := mem_centralizer_singleton_iff.mp (hD hd)
-    simpa [← map_mul] using congrArg ψ this
+    exact this.map ψ
   · rw [← Subgroup.map_commutator, hDp]
   · rw [Subgroup.card_map_of_injective ψ.injective]
     exact h3
@@ -271,11 +269,9 @@ theorem sylow_kill_of_equiv {G H : Type*} [Group G] [Group H] [Finite H]
         · rw [← hwz]
           constructor
           · intro h
-            have := congrArg ψ h
-            simpa [map_mul] using this
+            exact h.map ψ
           · intro h
-            apply ψ.injective
-            simpa [map_mul] using h)
+            exact Commute.of_map ψ.injective h)
     rw [← Nat.card_congr hequiv]
     exact h1
   · right
@@ -289,11 +285,11 @@ theorem card_inf_centralizer_subgroupOf {W : Type*} [Group W] (J T : Subgroup W)
     fun x => rfl, fun y => rfl⟩
   · exact Subgroup.mem_subgroupOf.mp (Subgroup.mem_inf.mp x.2).1
   · have := mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp x.2).2
-    exact mem_centralizer_singleton_iff.mpr (by simpa using congrArg Subtype.val this)
+    exact mem_centralizer_singleton_iff.mpr (this.map (Subgroup.subtype J))
   · exact (Subgroup.mem_inf.mp y.2).1
   · exact Subgroup.mem_subgroupOf.mpr (Subgroup.mem_inf.mp y.2).1
   · have := mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp y.2).2
-    exact mem_centralizer_singleton_iff.mpr (Subtype.ext (by simpa using this))
+    exact mem_centralizer_singleton_iff.mpr (Subtype.ext this.eq)
 
 theorem sylow_kill_of_equiv_ambient {G W : Type*} [Group G] [Group W] (J : Subgroup W) [Finite J]
     (e : G ≃* ↥J) (T : Subgroup W) (hTJ : T ≤ J)
@@ -323,7 +319,7 @@ theorem sylow_kill_of_equiv_ambient {G W : Type*} [Group G] [Group W] (J : Subgr
       refine ⟨D.subgroupOf J, ?_, ?_, ?_⟩
       · intro x hx
         have h1 := mem_centralizer_singleton_iff.mp (hD (Subgroup.mem_subgroupOf.mp hx))
-        exact mem_centralizer_singleton_iff.mpr (Subtype.ext (by simpa using h1))
+        exact mem_centralizer_singleton_iff.mpr (Subtype.ext h1.eq)
       · apply Subgroup.map_injective J.subtype_injective
         rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hDJ, hDp]
       · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDJ).toEquiv]

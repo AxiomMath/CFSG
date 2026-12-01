@@ -113,7 +113,7 @@ theorem altCover_false_of_mem {X : Type} [Group X] [Finite X] {z : X} {A L : Sub
     (alternatingGroup (Fin n)).subtype.comp (π.comp (Subgroup.inclusion hAL))
   have hψc : ∀ a : ↥A, ψ a ∈ centralizer ({ρ} : Set (Equiv.Perm (Fin n))) := by
     intro a
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hcomm : Subgroup.inclusion hAL a * zL = zL * Subgroup.inclusion hAL a :=
       Subtype.ext (hAcen a a.2).symm
     have h := congrArg (fun y => ((π y : alternatingGroup (Fin n)) : Equiv.Perm (Fin n))) hcomm

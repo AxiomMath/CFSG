@@ -49,7 +49,7 @@ theorem negSkelHalf_of_factor {q : ℕ} {z : G} {K : Subgroup G} {F : Type} [Fie
   · rw [← map_mul, hN.W_sq, hneg]
   · intro k hk
     obtain ⟨D, rfl⟩ : k ∈ φ.range := hrange ▸ hk
-    rw [Subgroup.mem_map_iff_mem hinj, Subgroup.mem_centralizer_singleton_iff, ← map_mul,
+    rw [Subgroup.mem_map_iff_mem hinj, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul,
       ← map_mul, hinj.eq_iff]
   · rw [← map_mul, hN.V_sq, hneg]
   · have hWi : W⁻¹ = W * negOne F :=

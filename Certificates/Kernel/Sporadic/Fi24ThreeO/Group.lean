@@ -773,8 +773,9 @@ theorem HQ_comm (hB : Bridge) : ∀ g ∈ HQ, g * jR sF = jR sF * g := by
     intro y hy
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
     rcases hy with (⟨j, rfl⟩ | hy) | hy
-    · rw [← map_mul, ← map_mul, eps_comm hB j.2]
+    · rw [commute_iff_eq, ← map_mul, ← map_mul, eps_comm hB j.2]
     · rw [Set.mem_singleton_iff.1 hy]
+      exact Commute.refl _
     · rcases hy with rfl | hy
       · exact uR_commute (s3 hB) (lk_Q hB 0 (by decide) lk_lt.1)
       · rw [Set.mem_singleton_iff.1 hy]

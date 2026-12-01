@@ -45,7 +45,7 @@ theorem eq_zero_or_eq_e7Y56 (w : Fin e7Data.d →₀ ZMod 2)
     intro i
     have h := hw (xC .E7 (ZMod 2) i 1) (xC_mem_posUnipotent i 1)
     rw [e7Rep56, pullRep_apply, e7Psi_xC, minRep_xm] at h
-    simp only [LinearMap.add_apply, Module.End.one_apply, one_smul] at h
+    simp only [LinearMap.add_apply, one_apply_eq_self, one_smul] at h
     exact add_eq_left.1 h
   have h := eq_smul_of_rootOp_eq_zero e7Data_valid e7_dominant hv
   have hc : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
@@ -61,11 +61,11 @@ theorem eq_zero_or_eq_e7Y56 (w : Fin e7Data.d →₀ ZMod 2)
   one_mem' := by simp
   mul_mem' := fun {a b} ha hb => by
     simp only [Set.mem_ofPred_eq] at ha hb ⊢
-    rw [map_mul, Module.End.mul_apply, hb, ha]
+    rw [map_mul, mul_apply_eq_comp, hb, ha]
   inv_mem' := fun {a} ha => by
     simp only [Set.mem_ofPred_eq] at ha ⊢
     have h : e7Rep56 (ZMod 2) (a⁻¹ * a) e7Y56 = e7Y56 := by simp
-    rw [map_mul, Module.End.mul_apply, ha] at h
+    rw [map_mul, mul_apply_eq_comp, ha] at h
     exact h
 
 theorem mem_stabY {g : ↥(adjointGroup .E7 (ZMod 2))} :

@@ -44,7 +44,6 @@ variable (S : Setting G) (k : G)
 omit [Finite G] in
 theorem mem_cMa {c : S.M} : c ∈ cMa S k ↔ Commute (c : G) (k⁻¹ * S.z * k) := by
   rw [cMa, mem_subgroupOf, mem_centralizer_singleton_iff]
-  exact Iff.rfl
 
 omit [Finite G] in
 theorem conj_mem_M_of_commute {b : G} (hb : Commute b (k⁻¹ * S.z * k)) :

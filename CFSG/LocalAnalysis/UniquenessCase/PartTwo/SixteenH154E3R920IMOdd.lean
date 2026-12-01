@@ -114,7 +114,7 @@ theorem false_of_odd_chief_factor (hK46 : UCK.K46Semireg) {L Z U W : Subgroup G}
       ext v
       simp only [Submodule.mem_top, iff_true]
       intro a ha
-      rw [hle ha, Module.End.one_apply]
+      rw [hle ha, one_apply_eq_self]
     exact hbot_top (by rw [← hfixA'', htop])
   have h7dvd : 7 ∣ Nat.card (↥L ⧸ ρ.ker) := by
     have hcard_map : Nat.card (A'.map (QuotientGroup.mk' ρ.ker)) = 7 := by

@@ -99,7 +99,7 @@ theorem hrank3_of_evenRank {G : Type} [Group G] [Finite G] (h : CFSG.Open.evenRa
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hy := Subgroup.mem_centralizer_singleton_iff.1 (hXt y.2)
     have hy' := congrArg (fun w : M => (w : G)) hy
-    simpa using hy'
+    exact hy'
   rw [CFSG.SectionRank.pRank_eq_open_pRank_top 3 ↥X]
   calc CFSG.Open.pRank 3 (⊤ : Subgroup ↥X)
       ≤ CFSG.Open.pRank 3 ((⊤ : Subgroup ↥X).map (M.subtype.comp X.subtype)) :=

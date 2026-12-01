@@ -18,7 +18,7 @@ theorem eq_one_of_mem_center_of_perfect {G : Type*} [Group G] [Finite G]
     rw [mul_assoc, ← (mem_center_iff.mp (pow_mem hv k) g₀), inv_mul_cancel_left]
   have h1 := MonoidHom.transfer_eq_pow (MonoidHom.id (S : Subgroup G)) v key
   have h2 : MonoidHom.transfer (MonoidHom.id (S : Subgroup G)) v = 1 :=
-    MonoidHom.mem_ker.mp (Abelianization.commutator_subset_ker _ (by rw [hG]; exact mem_top v))
+    MonoidHom.mem_ker.mp (Group.Abelianization.commutator_le_ker _ (by rw [hG]; exact mem_top v))
   rw [h2] at h1
   have h3 : v ^ (S : Subgroup G).index = 1 := (congrArg Subtype.val h1).symm
   obtain ⟨k, hk⟩ := S.isPGroup ⟨v, hvS⟩

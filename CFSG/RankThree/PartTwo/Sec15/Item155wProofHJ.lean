@@ -199,7 +199,7 @@ theorem le_of_invariant_two_of_j2
     · rw [Sylow.coe_mapSurjective]
       rintro _ ⟨s, hs, rfl⟩
       have hs' := hS3d hs
-      rw [Subgroup.mem_centralizer_singleton_iff] at hs' ⊢
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hs' ⊢
       rw [hz, ← map_mul, ← map_mul, hs']
   set C := Subgroup.centralizer ({z} : Set (↥L ⧸ θ)) with hC
   obtain ⟨hZc, hZ3, hZn, ⟨eA⟩⟩ := KFacts.KS14.Native.j2_centralizer_quotient hJ hz1 hzc
@@ -209,7 +209,7 @@ theorem le_of_invariant_two_of_j2
   set Abar := (A.subgroupOf L).map π with hAbar
   have hAbarC : Abar ≤ C := by
     rintro _ ⟨a, ha, rfl⟩
-    rw [hC, Subgroup.mem_centralizer_singleton_iff, hz, ← map_mul, ← map_mul]
+    rw [hC, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hz, ← map_mul, ← map_mul]
     have hcomm : (a : G) * d = d * (a : G) := congrArg Subtype.val
       (hA.1.1.is_comm.comm ⟨(a : G), Subgroup.mem_subgroupOf.mp ha⟩ ⟨d, hdA⟩)
     have hcomm' : a * ⟨d, hdL⟩ = ⟨d, hdL⟩ * a := Subtype.ext hcomm

@@ -16,8 +16,7 @@ instance instNormalQh : Qh.Normal := MonoidHom.normal_ker piHom
 theorem TQ_conj_mem {q : Hc} (hq : q ∈ TQ) (g : Hc) : g⁻¹ * q * g ∈ TQ := by
   obtain ⟨hQ, hsq, h1, hU1, hU2⟩ := hq
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · have := Subgroup.Normal.conj_mem instNormalQh q hQ g⁻¹
-    rwa [inv_inv] at this
+  · exact Subgroup.Normal.conj_mem' instNormalQh q hQ g
   · calc g⁻¹ * q * g * (g⁻¹ * q * g) = g⁻¹ * (q * q) * g := by group
       _ = 1 := by rw [hsq]; group
   · intro h

@@ -239,7 +239,7 @@ theorem heis_or_pgl_of_modThree {K : Type} [Field K] {π : Bool} {p f : ℕ}
       have e1 : y ba * l * (y ba)⁻¹ * l⁻¹ =
           (y ba * l) * ((y ba * l)⁻¹ * (l * y ba))⁻¹ * (y ba * l)⁻¹ := by group
       rw [e1]
-      exact Subgroup.Normal.conj_mem inferInstance _ (inv_mem hc) _
+      exact Subgroup.Normal.conj_mem (H := StatedScalars (Fin 3) K) _ (inv_mem hc) _
     · obtain ⟨i, j, rfl⟩ := Sec4.exists_zpow_mul_of_mem_sup (hBc bs ba)
         (htop ▸ Subgroup.mem_top b)
       refine ⟨i, j, fun m => ?_⟩

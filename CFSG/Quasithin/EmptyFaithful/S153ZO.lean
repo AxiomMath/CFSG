@@ -15,7 +15,8 @@ theorem rk_add_rk_ker {W Q : Type*} [CommGroup W] [Finite W] [CommGroup Q] (π :
   have h := B1More.card_map_mul_card_inf_ker (⊤ : Subgroup W) π
   rw [Subgroup.map_top_of_surjective π hπ, top_inf_eq, Subgroup.card_top, Subgroup.card_top] at h
   unfold rk
-  rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', h]
+  simp only [Nat.padicValNat_def]
+  rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', h]
 
 variable {W : Type} [CommGroup W] [Finite W] {M : Subgroup (MulAut W)} {Q : Type} [CommGroup Q]
   [MulDistribMulAction ↥M Q]
@@ -38,7 +39,8 @@ theorem nB_top_le_rkIdx_fixV (π : W →* Q) (hπ : Function.Surjective π)
   have h1 := B1More.card_map_mul_card_inf_ker (fixV A) π
   have h1' : rk ↥((fixV A).map π) + rk ↥(fixV A ⊓ π.ker) = rk ↥(fixV A) := by
     unfold rk
-    rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', h1]
+    simp only [Nat.padicValNat_def]
+    rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', h1]
   have h2 : rk ↥((fixV A).map π) ≤ rk ↥F := rk_mono himg
   have h3 : rk ↥(fixV A ⊓ π.ker) ≤ rk π.ker := rk_mono inf_le_right
   have h4 := rk_add_rk_ker π hπ

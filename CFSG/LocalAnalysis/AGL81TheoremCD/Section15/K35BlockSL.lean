@@ -30,7 +30,7 @@ variable {n : ℕ} {K : Type} [Field K]
 theorem map_omegaSL {ω : K} (hω : ω ^ 3 = 1) {σ : K →+* K} (hσω : σ ω = ω) :
     Matrix.SpecialLinearGroup.map σ (omegaSL ω hω) = omegaSL ω hω := by
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, coe_omegaSL]
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, coe_omegaSL]
   ext k l
   fin_cases k <;> fin_cases l <;> simp [hσω]
 
@@ -38,7 +38,7 @@ theorem fixedBlocks_fieldAut (hn : 8 ≤ n) {ω : K} (hω : ω ^ 3 = 1) (hω1 : 
     (σ : K ≃+* K) (hσω : σ ω = ω) : FixedBlocks 3 (fieldAut n K σ) 4 := by
   have hW : Matrix.SpecialLinearGroup.map σ.toRingHom (WSL : SL2 K) = WSL := by
     apply Subtype.ext
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, coe_WSL]
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, coe_WSL]
     ext k l
     fin_cases k <;> fin_cases l <;> simp
   refine fixedBlocks_of_hom (proj n K)

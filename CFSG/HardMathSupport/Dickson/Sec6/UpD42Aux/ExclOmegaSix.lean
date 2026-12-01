@@ -38,11 +38,11 @@ lemma fixedSpace_pow_two_eq_of_pow_three {x : V ≃ₗ[K] V} (hx3 : x ^ 3 = 1) :
     have h' : x (x (x v)) = x v := congrArg (fun w => x w) h
     have h3v : x (x (x v)) = v := by
       have := congrArg (fun e : V ≃ₗ[K] V => e v) hx3
-      simpa [pow_succ, pow_two, LinearEquiv.mul_apply] using this
+      simpa [pow_succ, pow_two, mul_apply_eq_comp] using this
     rw [h3v] at h'
     exact h'.symm
   · intro h
-    simp [pow_two, LinearEquiv.mul_apply, h]
+    simp [pow_two, h]
 
 end FixedSpace
 
@@ -64,7 +64,7 @@ lemma polar_eq_zero_of_mem_fixedSpace_of_ker [CharP K 2] {x : V ≃ₗ[K] V}
     simpa [hw] using h
   have hwx2 : QuadraticMap.polar Q w (x (x u)) = QuadraticMap.polar Q w u := by
     have h := TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hx2O w u
-    simpa [pow_two, LinearEquiv.mul_apply, hx2w] using h
+    simpa [pow_two, mul_apply_eq_comp, hx2w] using h
   calc QuadraticMap.polar Q w u = QuadraticMap.polar Q w (x (x u)) := hwx2.symm
     _ = QuadraticMap.polar Q w (x u + u) := by rw [hUx2 u hu]
     _ = QuadraticMap.polar Q w (x u) + QuadraticMap.polar Q w u := by
@@ -227,7 +227,7 @@ noncomputable def exists_orderThreeFixedData [FiniteDimensional K V] [CharP K 2]
     intro u hu
     rw [hU] at hu
     have h : T (T u) + T u + u = 0 := by
-      simpa [pow_two, Module.End.mul_apply] using hu
+      simpa [pow_two, mul_apply_eq_comp] using hu
     have h2 : T (T u) + (T u + u) = 0 := by rw [← h]; abel
     have h3 := congrArg (fun z => z + (T u + u)) h2
     simpa [hT, add_assoc, CFSG.RankThree.GF2n.add_self_eq_zero_of_charTwo K] using h3
@@ -238,8 +238,8 @@ noncomputable def exists_orderThreeFixedData [FiniteDimensional K V] [CharP K 2]
     have hcomm : (T ^ 2 + T + 1) * T = T * (T ^ 2 + T + 1) := by noncomm_ring
     have hxT : x u = T u := rfl
     rw [hxT]
-    have h1 := (Module.End.mul_apply (f := T ^ 2 + T + 1) (g := T) u).symm
-    rw [h1, hcomm, Module.End.mul_apply, hu, map_zero]
+    have h1 := (mul_apply_eq_comp (f := T ^ 2 + T + 1) (g := T) u).symm
+    rw [h1, hcomm, mul_apply_eq_comp, hu, map_zero]
   have horth : ∀ w ∈ W, ∀ u ∈ U, QuadraticMap.polar Q w u = 0 := fun w hw u hu => by
     rw [hW, mem_fixedSpace] at hw
     exact polar_eq_zero_of_mem_fixedSpace_of_ker hxO hUx2 hw hu
@@ -346,7 +346,7 @@ theorem plane_invariance [CharP K 2] {Q : QuadraticForm K V} {x : V ≃ₗ[K] V}
     rw [x.apply_symm_apply]
     have h3 : x (x (x v)) = v := by
       have := congrArg (fun e : V ≃ₗ[K] V => e v) hx3'
-      simpa [pow_succ, pow_two, LinearEquiv.mul_apply] using this
+      simpa [pow_succ, pow_two, mul_apply_eq_comp] using this
     exact h3.symm
   have hPx_inv : ∀ p ∈ P, x.symm p ∈ P := by
     intro p hp

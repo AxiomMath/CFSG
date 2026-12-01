@@ -19,7 +19,7 @@ private instance instFactPrime31 : Fact (Nat.Prime 31) := ⟨by norm_num⟩
 
 attribute [local instance] finite_modGL
 
-private theorem mem_normalizer_of_pow_map {C : Type*} [Group C] [Fact (Nat.Prime 31)]
+private theorem mem_normalizer_of_pow_map {C : Type*} [Group C]
     {P : Subgroup C} [Finite ↥P] {u : C} {n : ℕ} (hP : IsPGroup 31 ↥P) (hn : ¬ 31 ∣ n)
     (hu : ∀ y ∈ P, u * y ^ n * u⁻¹ ∈ P) :
     u ∈ Subgroup.normalizer (P : Set C) := by

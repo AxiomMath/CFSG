@@ -76,8 +76,7 @@ theorem map_torusElt (σ : F ≃+* F) (i j : Fin d) (u : Fˣ) :
       torusElt i j (Units.map (σ : F →* F) u) := by
   apply Matrix.SpecialLinearGroup.ext
   intro a b
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, coe_torusElt, coe_torusElt,
-    Matrix.map_apply]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply, coe_torusElt, coe_torusElt]
   by_cases hab : a = b
   · subst hab
     rw [diagonal_apply_eq, diagonal_apply_eq, torusVec_apply, torusVec_apply]

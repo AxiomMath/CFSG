@@ -293,7 +293,7 @@ theorem ggTorus_eq_diagSubgroup :
 theorem mem_ggTorus_of_actsAs_one {K : Type} [Group K] {D : UniversalRootDatum K} {x : K}
     (hx : ActsAs D x 1) : x ∈ ggTorus D :=
   Subgroup.mem_iInf.mpr fun γ => Subgroup.mem_iInf.mpr fun hγ => by
-    rw [mem_normalizer_iff_map_conj, hx γ hγ, map_one, Module.End.one_apply]
+    rw [mem_normalizer_iff_map_conj, hx γ hγ, map_one, one_apply_eq_self]
 
 variable {ν : GGWeyl (Unitary.rootDatum hF 6) →* SU (unitaryInvolution F 2 f) 6}
 

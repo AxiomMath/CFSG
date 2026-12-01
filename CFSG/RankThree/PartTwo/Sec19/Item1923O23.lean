@@ -27,7 +27,7 @@ private theorem o23_barAut_eq_conj {K : Subgroup G} {k : G}
   | H l =>
     rw [Sec3.Sims321.barAut_mk, MulAut.conj_apply, ← QuotientGroup.mk_inv,
       ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-    all_goals rfl
+    rfl
 
 omit [Finite G] in
 private theorem o23_mem_barActionImage {K S : Subgroup G} {x : MulAut (K ⧸ CFSG.pCore 2 K)} :

@@ -23,10 +23,9 @@ variable {F : Type} [Field F]
 theorem tv_apply {i j : Fin 4} (h : i ≠ j) (c : F) (a b : Fin 4) :
     (SpecialLinearGroup.transvection h c : SL(4, F)) a b =
       (if a = b then 1 else 0) + (if a = i ∧ b = j then c else 0) := by
-  rw [SpecialLinearGroup.transvection_coe, Matrix.add_apply, one_apply, single_apply]
+  rw [SpecialLinearGroup.transvection_coe, Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
   congr 1
-  by_cases h1 : a = i <;> by_cases h2 : b = j <;> simp [h1, h2, eq_comm] <;> intro h3 <;>
-    exact absurd h3.symm ‹_›
+  by_cases h1 : a = i <;> by_cases h2 : b = j <;> simp_all [eq_comm]
 
 theorem coe_lu (a b f c d e : F) : ((lu a b f c d e : SL(4, F)) : Matrix (Fin 4) (Fin 4) F) =
     !![1, 0, 0, 0; a, 1, 0, 0; b, f, 1, 0; c, d, e, 1] := by

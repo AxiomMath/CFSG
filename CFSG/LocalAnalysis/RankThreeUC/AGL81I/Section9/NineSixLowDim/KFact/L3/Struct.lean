@@ -99,7 +99,7 @@ private lemma conj_mem_fixSetThree {p : ℕ} {A : Subgroup (GL (Fin 3) F)} {e : 
   · rw [Units.val_mul, Units.val_mul, det_mul, det_mul, hdet, mul_one, ← det_mul, ← Units.val_mul,
       mul_inv_cancel, Units.val_one, det_one]
   · rwa [← MulAut.conj_apply, MulEquiv.orderOf_eq]
-  · simpa [mul_assoc] using Subgroup.Normal.conj_mem inferInstance _ h e⁻¹
+  · simpa [mul_assoc] using Subgroup.Normal.conj_mem _ h e⁻¹
   · calc e * g * e⁻¹ * (e * x * e⁻¹) = e * (g * x) * e⁻¹ := by group
       _ = e * (x * g) * e⁻¹ := by rw [hgx]
       _ = e * x * e⁻¹ * (e * g * e⁻¹) := by group
@@ -372,6 +372,7 @@ theorem exists_elemSq_mulAut [Finite F] {A : Subgroup (GL (Fin 3) F)} (hA : IsEl
       have := hH
       have : IsMulCommutative H := ⟨⟨fun u v => Subtype.ext
         (commute_of_commute_of_mem hA hω hω3 ha hb a.2 haZ (hc u) (hc v))⟩⟩
+      have : Subsingleton H := Group.IsPerfect.subsingleton_of_isMulCommutative
       exact Subgroup.eq_bot_of_subsingleton H
     · intro haZ
       refine MulEquiv.ext fun h => Subtype.ext ?_

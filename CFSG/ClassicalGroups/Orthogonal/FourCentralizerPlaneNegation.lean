@@ -31,13 +31,13 @@ private theorem centralizer_eq_operator
     have h' := congrArg (fun g : TauCeti.QuadraticMap.orthogonalGroup Q =>
       (g : W ≃ₗ[K] W)) h
     have hv := congrArg (fun g : W ≃ₗ[K] W => g v) h'
-    simpa [LinearEquiv.mul_apply] using hv
+    simpa [mul_apply_eq_comp] using hv
   · intro h
     apply Subtype.ext
     apply LinearEquiv.ext
     intro v
     have hv := h v
-    simpa [LinearEquiv.mul_apply] using hv
+    simpa [mul_apply_eq_comp] using hv
 
 private theorem eigenspace_cases
     (hodd : Odd (Nat.card K)) (_hQ : Q.polarBilin.Nondegenerate)
@@ -57,7 +57,7 @@ private theorem eigenspace_cases
         (g : W ≃ₗ[K] W)) hA2
       simpa using h
     have h := congrArg (fun g : W ≃ₗ[K] W => g v) hmul
-    simpa [LinearEquiv.mul_apply, T] using h
+    simpa [mul_apply_eq_comp, T] using h
   have hT2 : T * T = (1 : K) ^ 2 • (1 : Module.End K W) := by
     ext v
     change T (T v) = (1 : K) ^ 2 • v
@@ -81,7 +81,7 @@ private theorem eigenspace_cases
     apply LinearEquiv.ext
     intro v
     have hv := congrArg (fun f : Module.End K W => f v) hscalar
-    simpa [T, LinearEquiv.mul_apply] using hv
+    simpa [T, mul_apply_eq_comp] using hv
   have hpos : T.eigenspace 1 ≠ ⊥ := by
     intro hbot
     have htop : T.eigenspace (-1) = ⊤ := by
@@ -773,7 +773,7 @@ theorem exists_central_plane_negation_of_sylow
       simpa using h
     have h := congrArg (fun g : W ≃ₗ[K] W => g v) hmul
     have hv : (A : W ≃ₗ[K] W) ((A : W ≃ₗ[K] W) v) = v := by
-      simpa [LinearEquiv.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     change (A : W ≃ₗ[K] W) ((A : W ≃ₗ[K] W) v) = (1 : K) ^ 2 • v
     rw [one_pow, one_smul, hv]
   have hself : ∀ x y : W, Q.polarBilin (T x) y = Q.polarBilin x (T y) := by
@@ -1014,7 +1014,7 @@ theorem exists_central_plane_negation_of_sylow
         rw [Subgroup.mem_center_iff]
         intro x
         apply Subtype.ext
-        simpa [aC] using (Subgroup.mem_centralizer_singleton_iff.mp x.2)
+        simpa [aC] using (Subgroup.mem_centralizer_singleton_iff.mp x.2).eq
       have hN : (Subgroup.zpowers aC).Normal :=
         Subgroup.normal_of_le_center (Subgroup.zpowers_le.mpr hmemcenter)
       have hle : Subgroup.zpowers aC ≤ (R : Subgroup C) :=
@@ -1026,7 +1026,7 @@ theorem exists_central_plane_negation_of_sylow
         apply Subtype.ext
         apply Subtype.ext
         have hr : ((r.1 : C) : O) ∈ Subgroup.centralizer ({A} : Set O) := (r.1).2
-        simpa [aC] using (Subgroup.mem_centralizer_singleton_iff.mp hr)
+        simpa [aC] using (Subgroup.mem_centralizer_singleton_iff.mp hr).eq
       have hbImage : (aC : O) ∈ (Subgroup.center R).map
           (C.subtype.comp (R : Subgroup C).subtype) :=
         Subgroup.mem_map.mpr ⟨⟨aC, haCR⟩, hcenterR, rfl⟩

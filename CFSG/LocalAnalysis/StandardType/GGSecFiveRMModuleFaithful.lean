@@ -37,7 +37,7 @@ private def linFix
   mul_mem' := by
     intro g h hg hh u hu
     simp only [Set.mem_ofPred_eq] at hg hh ⊢
-    rw [LinearEquiv.mul_apply, hh u hu, hg u hu]
+    rw [mul_apply_eq_comp, hh u hu, hg u hu]
   inv_mem' := by
     intro g hg u hu
     simp only [Set.mem_ofPred_eq] at hg ⊢
@@ -69,7 +69,7 @@ private lemma linDiff_mul
   have hmem : k v - v ∈ U := htriv k hkA v
   have hfix : h (k v - v) = k v - v := hhU (k v - v) hmem
   have h2 : h (k v) - h v = k v - v := by rw [← map_sub, hfix]
-  simp only [linDiff_apply, LinearEquiv.mul_apply]
+  simp only [linDiff_apply, mul_apply_eq_comp]
   rw [(sub_eq_iff_eq_add).mp h2]
   simp only [LinearMap.add_apply, linDiff_apply]
   abel
@@ -671,13 +671,13 @@ private lemma conj_mem_span_linDiff
   · rintro φ ⟨h, hhN, rfl⟩
     have hconj_eq : a.toLinearMap.comp ((linDiff h).comp a⁻¹.toLinearMap) =
         linDiff (a * h * a⁻¹) := by
-      ext v; simp [linDiff_apply, LinearEquiv.mul_apply]
+      ext v; simp [linDiff_apply]
     rw [hconj_eq]
     have hmem : a * h * a⁻¹ ∈ Nsub A U := by
       rw [mem_Nsub]
       refine ⟨A.mul_mem (A.mul_mem ha (mem_Nsub.mp hhN).1) (A.inv_mem ha), ?_⟩
       intro u hu
-      simp only [LinearEquiv.mul_apply]
+      simp only [mul_apply_eq_comp]
       rw [(mem_Nsub.mp hhN).2 (a⁻¹ u) (hUstab a⁻¹ (A.inv_mem ha) u hu)]
       simp
     exact Submodule.subset_span ⟨a * h * a⁻¹, hmem, rfl⟩

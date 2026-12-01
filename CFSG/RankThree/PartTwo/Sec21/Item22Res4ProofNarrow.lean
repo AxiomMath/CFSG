@@ -65,7 +65,8 @@ theorem noL2Normal228_of_hom {S T : Type} [Group S] [Group T] (f : S →* T)
     refine orderOf_eq_prime ?_ hfk1
     rw [← map_pow, ← hk5, pow_orderOf_eq_one, map_one]
   have hmem : f k ∈ Subgroup.centralizer ({f y} : Set T) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hyk]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact ((show Commute y (k : S) from hyk).map f).symm
   apply hT (f y) hxo
   have := orderOf_dvd_natCard (⟨f k, hmem⟩ : Subgroup.centralizer ({f y} : Set T))
   rwa [Subgroup.orderOf_mk, hfk5] at this

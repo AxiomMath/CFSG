@@ -255,7 +255,7 @@ theorem g2N_mul_u (A B C D E F t : K) :
     intro w
     simp only [g2N, mul_assoc, swap_c_u, swap_b_u, swap_v_u, swap_c_b, merge]
     repeat' first | apply tail_congr | rfl
-    all_goals char2_ring
+    char2_ring
   simpa only [mul_one] using key 1
 
 theorem g2N_mul_a (A B C D E F t : K) :
@@ -264,7 +264,7 @@ theorem g2N_mul_a (A B C D E F t : K) :
     intro w
     simp only [g2N, mul_assoc, swap_c_a, swap_b_a, swap_v_a, swap_u_a, merge]
     repeat' first | apply tail_congr | rfl
-    all_goals char2_ring
+    char2_ring
   simpa only [mul_one] using key 1
 
 theorem g2N_mul_r (A B C D E F t : K) :

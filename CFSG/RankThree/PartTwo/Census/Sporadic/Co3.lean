@@ -17,8 +17,7 @@ theorem co3NC2_check :
       ∀ s ∈ S ⊓ S.map (MulAut.conj g).toMonoidHom, x * s = s * x :=
   Certificates.certificate8155
 
-theorem not_isCharTwoType_Co3
-    [Finite NativeSporadic.Co3] :
+theorem not_isCharTwoType_Co3 :
     ¬ CFSG.Assembly.IsCharTwoType NativeSporadic.Co3 :=
   not_isCharTwoType_of_nc2Facts co3NC2_check (by
     rw [show Nat.card NativeSporadic.Co3 = 495766656000 from CFSG.Sporadic.Co3.card_Co3,

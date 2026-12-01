@@ -30,7 +30,7 @@ theorem glIxRingEquiv_coe (e : F ≃+* F') (g : GL Ix F) :
 
 theorem spJ_map (e : F ≃+* F') : (spJ F).map e = spJ F' := by
   ext i j
-  rcases i with i | i <;> rcases j with j | j <;> simp [spJ, one_apply, apply_ite]
+  rcases i with i | i <;> rcases j with j | j <;> simp [spJ, Matrix.one_apply]
 
 theorem glIxRingEquiv_mem {K K' : Type} [Field K] [Field K'] (e : K ≃+* K') {g : GL Ix K}
     (hg : g ∈ sp4 K) : glIxRingEquiv e g ∈ sp4 K' := by

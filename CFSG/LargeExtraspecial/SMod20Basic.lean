@@ -172,7 +172,7 @@ theorem linearEquiv_ext_single {f g : V ≃ₗ[ZMod 2] V}
 theorem tvEquiv_mul_self {k : Nat} (hk : k < 693) :
     tvEquiv k * tvEquiv k = 1 := by
   ext v
-  rw [LinearEquiv.mul_apply, tvEquiv_apply hk, tvEquiv_apply hk, tvLin_tvLin hk]
+  rw [mul_apply_eq_comp, tvEquiv_apply hk, tvEquiv_apply hk, tvLin_tvLin hk]
   rfl
 
 theorem tvEquiv_inv {k : Nat} (hk : k < 693) :
@@ -198,7 +198,7 @@ theorem tvEquiv_conj {j a : Nat} (hj : j < 693) (ha : a < 693) :
   obtain ⟨hb, h2⟩ := tvConj_parts hj ha
   apply linearEquiv_ext_single
   intro m
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, tvEquiv_single hj, tvEquiv_decode ha,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, tvEquiv_single hj, tvEquiv_decode ha,
     tvEquiv_decode hj, h2 m m.2, tvEquiv_single hb]
 
 theorem tvEquiv_conj_inv {j a : Nat} (hj : j < 693)

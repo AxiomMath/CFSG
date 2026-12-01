@@ -84,17 +84,17 @@ private def summandHom {R M V : Type*} [Semiring R] [AddCommMonoid M] [Module R 
     (π ∘ₗ ((g : M ≃ₗ[R] M)⁻¹).toLinearMap ∘ₗ ι)
     (LinearMap.ext fun v => by
       simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.id_apply]
-      rw [hG _ (inv_mem g.2) v, ← LinearEquiv.mul_apply, mul_inv_cancel]
+      rw [hG _ (inv_mem g.2) v, ← mul_apply_eq_comp, mul_inv_cancel]
       exact hπι v)
     (LinearMap.ext fun v => by
       simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.id_apply]
-      rw [hG _ g.2 v, ← LinearEquiv.mul_apply, inv_mul_cancel]
+      rw [hG _ g.2 v, ← mul_apply_eq_comp, inv_mul_cancel]
       exact hπι v)
   map_one' := LinearEquiv.ext fun v => by
     simp [hπι]
   map_mul' g h := LinearEquiv.ext fun v => by
     simp only [LinearEquiv.coe_ofLinearMap, LinearMap.comp_apply, LinearEquiv.coe_coe,
-      Subgroup.coe_mul, LinearEquiv.mul_apply]
+      Subgroup.coe_mul, mul_apply_eq_comp]
     rw [hG _ h.2 v]
 
 private theorem summandHom_apply {R M V : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
@@ -158,9 +158,9 @@ private theorem rotPow_sq_add_of_ne_zero {K : Type} [Field K] {k : ZMod 3} (hk :
     simpa using hsq p
   · change (rotLE K ^ 2) ((rotLE K ^ 2) p) + (rotLE K ^ 2) p + p = 0
     have h4 : (rotLE K ^ 2) ((rotLE K ^ 2) p) = rotLE K p := by
-      rw [← LinearEquiv.mul_apply, ← pow_add, show 2 + 2 = 3 + 1 by rfl, pow_add, h3, one_mul,
+      rw [← mul_apply_eq_comp, ← pow_add, show 2 + 2 = 3 + 1 by rfl, pow_add, h3, one_mul,
         pow_one]
-    rw [h4, pow_two, LinearEquiv.mul_apply]
+    rw [h4, pow_two, mul_apply_eq_comp]
     convert hsq p using 1
     abel
 
@@ -463,7 +463,7 @@ private theorem fst_apply_eq_zero {v : Fin 3 → ZMod 3} (hv : ∀ i, v i ≠ 0)
 private theorem toEquiv_pow_eq_one {g : Aut} {n : ℕ} (h : g ^ n = 1) : g.toEquiv ^ n = 1 := by
   refine Equiv.ext fun x => ?_
   have := congrArg (fun f : Aut => f x) h
-  simp only [LinearEquiv.coe_pow, LinearEquiv.coe_one, id_eq] at this
+  simp only [FunLike.coe_pow_eq_iterate, FunLike.coe_one_eq_id, id_eq] at this
   simpa only [Equiv.Perm.coe_pow, Equiv.Perm.coe_one, id_eq, LinearEquiv.coe_toEquiv] using this
 
 private theorem tor_pow_three (v : Fin 3 → ZMod 3) : tor v ^ 3 = 1 := by
@@ -509,7 +509,7 @@ private theorem false_of_prime_orderOf {v : Fin 3 → ZMod 3} (hv : ∀ i, v i �
   have hQt : ∀ x, qc (tor v x) = qc x := qc_apply_of_mem (cm_mem_modelO (1 : ZMod 2) 1 _)
   have hgc' : Commute g⁻¹ (tor v) := hgc.inv_left
   have hinv : ∀ x, g⁻¹ (g x) = x := fun x => by
-    rw [← LinearEquiv.mul_apply, inv_mul_cancel, LinearEquiv.coe_one, id_eq]
+    rw [← mul_apply_eq_comp, inv_mul_cancel, FunLike.coe_one_eq_id, id_eq]
   have hU : ∀ x : V2, x.2 = 0 ↔ (g x).2 = 0 := fun x =>
     ⟨snd_apply_eq_zero hv hgc, fun h => by simpa only [hinv] using snd_apply_eq_zero hv hgc' h⟩
   have hW : ∀ x : V2, x.1 = 0 ↔ (g x).1 = 0 := fun x =>
@@ -625,7 +625,7 @@ private theorem false_of_prime_orderOf {v : Fin 3 → ZMod 3} (hv : ∀ i, v i �
       refine LinearEquiv.ext fun x => ?_
       have hx : x = ((x.1, 0) : V2) + ((0, x.2) : V2) := by
         refine Prod.ext ?_ ?_ <;> simp
-      rw [LinearEquiv.coe_one, id_eq, hx, map_add, hUfix _ rfl, hW0 _ rfl]
+      rw [FunLike.coe_one_eq_id, id_eq, hx, map_add, hUfix _ rfl, hW0 _ rfl]
     rw [hg1, orderOf_one] at hg
     exact hℓ.one_lt.ne hg
   have hKsK : Ks.card < K.card := by
@@ -1016,13 +1016,13 @@ private def extHom (k : Fin 3) : (V4 ≃ₗ[ZMod 2] V4) →* Aut where
     · rw [extK_snd]
       rfl
   map_mul' h₁ h₂ := LinearEquiv.ext fun x => by
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     refine Prod.ext (funext fun i => ?_) ?_
     · by_cases hi : i = k
       · subst hi
-        simp only [extK_fst_self, extK_snd, LinearEquiv.mul_apply, Prod.mk.eta]
+        simp only [extK_fst_self, extK_snd, mul_apply_eq_comp, Prod.mk.eta]
       · simp only [extK_fst_of_ne hi]
-    · simp only [extK_fst_self, extK_snd, LinearEquiv.mul_apply, Prod.mk.eta]
+    · simp only [extK_fst_self, extK_snd, mul_apply_eq_comp, Prod.mk.eta]
 
 private theorem extK_injective (k : Fin 3) : Function.Injective (extK k) := by
   intro h h' hh
@@ -1063,7 +1063,7 @@ private theorem extK_commute_tor (k : Fin 3) (h : V4 ≃ₗ[ZMod 2] V4) {v : Fin
   have hk : ∀ y : V2, (tor v y).1 k = y.1 k := fun y => by
     rw [tor_fst, hv, rotPow_zero_apply']
   refine LinearEquiv.ext fun x => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   refine Prod.ext (funext fun i => ?_) ?_
   · by_cases hi : i = k
     · subst hi

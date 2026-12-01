@@ -13,12 +13,17 @@ theorem rcs_part_not_dvd {p M m' m c : ℕ} (hp : p.Prime) (hM : M = m' * c) (hm
   have := Fact.mk hp
   intro h
   have hm0 : m ≠ 0 := fun h0 => hm' (Nat.eq_zero_of_zero_dvd (h0 ▸ hm))
-  have h1 : padicValNat p M ≤ padicValNat p m := (padicValNat_dvd_iff_le hm0).mp h
-  have h2 : padicValNat p m ≤ padicValNat p m' :=
-    (padicValNat_dvd_iff_le hm').mp (pow_padicValNat_dvd.trans hm)
+  have h1 : padicValNat p M ≤ padicValNat p m := by
+    simp only [Nat.padicValNat_def] at h ⊢
+    exact (multiplicity_dvd_iff_le hm0).mp h
+  have h2 : padicValNat p m ≤ padicValNat p m' := by
+    simp only [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le hm').mp ((pow_multiplicity_dvd p m).trans hm)
   have h3 : padicValNat p M = padicValNat p m' + padicValNat p c := by
-    rw [hM, padicValNat.mul hm' hc.ne']
-  have h4 : 1 ≤ padicValNat p c := one_le_padicValNat_of_dvd hc.ne' hpc
+    simp only [hM, Nat.padicValNat_def, Nat.multiplicity_mul hm' hc.ne']
+  have h4 : 1 ≤ padicValNat p c := by
+    rw [Nat.padicValNat_def]
+    exact one_le_multiplicity_of_dvd hc.ne' hpc
   omega
 
 theorem rcs_phi_dvd_triality {c q : ℕ} (hc : c = 3 ∨ c = 6) (hq : 1 ≤ q) :

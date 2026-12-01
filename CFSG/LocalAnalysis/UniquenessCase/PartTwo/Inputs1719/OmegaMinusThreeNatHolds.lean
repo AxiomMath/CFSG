@@ -257,12 +257,12 @@ theorem k_O6m4_ThreeNatM_holds : K_O6m4_ThreeNatM := by
       have hPXeq : P = X := le_antisymm hPX hXP
       have hX2 : IsPGroup 2 X := hPXeq ▸ hP2
       have _ : Group.IsNilpotent ↥X := IsPGroup.isNilpotent hX2
-      have hsolv : Group.IsSolvable ↥X := IsNilpotent.to_isSolvable
+      have hsolv : Group.IsSolvable ↥X := Group.IsNilpotent.to_isSolvable
       exact hXnonab fun x y => IsSimpleGroup.comm_iff_isSolvable.mpr hsolv x y
   have hrkI : ∀ i : Fin 3, rk ↥(I i) = 12 := by
     intro i
     unfold rk
-    rw [(hIbasic i).1, padicValNat.prime_pow]
+    rw [(hIbasic i).1, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hinv : ∀ t ∈ Y, orderOf t = 2 →
       6 ≤ rkIdx (fixV (Subgroup.zpowers t)) := by
     intro t htY ht2
@@ -319,17 +319,19 @@ theorem k_O6m4_ThreeNatM_holds : K_O6m4_ThreeNatM := by
             rk ↥(fixV (Subgroup.zpowers y) ⊓ I 1) +
               rk ↥(fixV (Subgroup.zpowers y) ⊓ I 2) := by
         unfold rk
+        simp only [Nat.padicValNat_def]
         rw [hfixcard, Fin.prod_univ_three]
-        rw [padicValNat.mul
+        rw [Nat.multiplicity_mul
           (Nat.mul_ne_zero (card_subgroup_pos _).ne' (card_subgroup_pos _).ne')
           (card_subgroup_pos _).ne']
-        rw [padicValNat.mul (card_subgroup_pos _).ne' (card_subgroup_pos _).ne']
-      have h4096 : padicValNat 2 (2 ^ 12) = 12 := padicValNat.prime_pow 12
+        rw [Nat.multiplicity_mul (card_subgroup_pos _).ne' (card_subgroup_pos _).ne']
+      have h4096 : multiplicity 2 (2 ^ 12) = 12 := Nat.multiplicity_prime_pow 12
       have hrkW : rk W = 12 + 12 + 12 := by
         unfold rk
+        simp only [Nat.padicValNat_def]
         rw [hWcard, Fin.prod_univ_three, (hIbasic 0).1, (hIbasic 1).1, (hIbasic 2).1]
-        rw [padicValNat.mul (by norm_num) (by norm_num),
-          padicValNat.mul (by norm_num) (by norm_num)]
+        rw [Nat.multiplicity_mul (by norm_num) (by norm_num),
+          Nat.multiplicity_mul (by norm_num) (by norm_num)]
         rw [h4096]
       have hb0 := (hIbasic 0).2 y hyX hy1 hyodd
       have hb1 := (hIbasic 1).2 y hyX hy1 hyodd

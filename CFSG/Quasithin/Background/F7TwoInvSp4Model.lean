@@ -67,7 +67,7 @@ theorem sp4_proj_nonabelian [Finite K] (hK : 4 ≤ Nat.card K) :
   have hker : (⊤ : Subgroup (StatedProj (StatedSp 2 K))) ≤
       (MonoidHom.id (StatedProj (StatedSp 2 K))).ker := by
     rw [← hperf.commutator_eq_top]
-    exact Abelianization.commutator_subset_ker _
+    exact Group.Abelianization.commutator_le_ker _
   obtain ⟨a, b, hab⟩ := exists_pair_ne (StatedProj (StatedSp 2 K))
   exact hab ((MonoidHom.mem_ker.mp (hker (Subgroup.mem_top a))).trans
     (MonoidHom.mem_ker.mp (hker (Subgroup.mem_top b))).symm)

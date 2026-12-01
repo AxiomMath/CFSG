@@ -114,7 +114,7 @@ theorem eq_one_of_fix_PSU [Fintype F] [CharP F 2] (hσ : ∀ c, σ (σ c) = c)
   have haa : M a a ≠ 0 := by
     intro h0
     have h1 := congrFun (congrFun hMinv a) a
-    rw [mul_apply, one_apply_eq] at h1
+    rw [Matrix.mul_apply, Matrix.one_apply_eq] at h1
     rw [Finset.sum_eq_zero fun k _ => ?_] at h1
     · exact zero_ne_one h1
     · by_cases hk : k = a
@@ -148,7 +148,7 @@ theorem eq_one_of_fix_PSU [Fintype F] [CharP F 2] (hσ : ∀ c, σ (σ c) = c)
   have hii : ∀ i, M i i ≠ 0 := by
     intro i h0
     have h1 := congrFun (congrFun hMinv i) i
-    rw [mul_apply, one_apply_eq] at h1
+    rw [Matrix.mul_apply, Matrix.one_apply_eq] at h1
     rw [Finset.sum_eq_zero fun k _ => ?_] at h1
     · exact zero_ne_one h1
     · by_cases hk : k = i
@@ -203,7 +203,7 @@ theorem exists_pos_toStd_weylAction_short {n : ℕ}
   induction w using (coxeterMatrix (isFiniteType_cartan n)).toCoxeterSystem.simple_induction_left
     with
   | one =>
-    rw [map_one, Module.End.one_apply]
+    rw [map_one, one_apply_eq_self]
     exact ⟨lowIdx l, lowIdx ⟨l.val + 1, hl⟩, Fin.ne_of_val_ne (by simp [lowIdx]),
       lowIdx_ne_rev l l, lowIdx_ne_rev _ _, lowIdx_ne_rev _ _,
       by rw [toStd_single_of_lt n hl, weight_lowIdx, weight_lowIdx]⟩

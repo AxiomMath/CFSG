@@ -11,6 +11,7 @@ public section
 namespace CFSG.GH74.Uniqueness.SU.K.R4.LyPerm
 
 open Equiv Equiv.Perm Subgroup CFSG.Sporadic.Ly CFSG.Sporadic.LySchreier
+open Certificates.certificate3085 (lySeed)
 
 theorem exists_fixed_involution_of_odd {G : Type*} [Group G] [Finite G] (β : G →* G)
     (hβ : ∀ x, β (β x) = x) (hodd : Odd (Nat.card {t : G // orderOf t = 2})) :
@@ -34,19 +35,19 @@ theorem exists_fixed_involution_of_odd {G : Type*} [Group G] [Finite G] (β : G 
   exact ⟨t.1, t.2, congrArg Subtype.val ht⟩
 
 theorem card_involutions_J :
-    Nat.card {t : J // orderOf t = 2} = 1296826875 := by
-  have hconj : conjugatesOf lyz = {t : J | orderOf t = 2} := by
+    Nat.card {t : (J lySeed) // orderOf t = 2} = 1296826875 := by
+  have hconj : conjugatesOf (lyz lySeed) = {t : (J lySeed) | orderOf t = 2} := by
     ext t
     constructor
     · intro ht
-      obtain ⟨c, hc⟩ := isConj_iff.1 (show IsConj lyz t from ht)
+      obtain ⟨c, hc⟩ := isConj_iff.1 (show IsConj (lyz lySeed) t from ht)
       show orderOf t = 2
       rw [← hc, ← orderOf_lyz]
-      exact (MulAut.conj c).orderOf_eq lyz
+      exact (MulAut.conj c).orderOf_eq (lyz lySeed)
     · intro ht
       obtain ⟨x, hx⟩ := involution_centralizer_fusion_generator.2 t ht
       exact isConj_iff.2 ⟨x, hx⟩
-  have h1 := Subgroup.index_centralizer_eq_ncard (lyz : J)
+  have h1 := Subgroup.index_centralizer_eq_ncard ((lyz lySeed) : (J lySeed))
   rw [hconj, index_centralizer_lyz] at h1
   rw [← Nat.card_coe_set_eq] at h1
   exact h1.symm
@@ -78,10 +79,10 @@ theorem exists_sigma_of_aut {K : Type} [Group K] [Group.IsPerfect K]
     exact ⟨σ, hσ2, fun k => by rw [hπy, hσyb]⟩
 
 theorem exists_four_pair_of_fixes_z
-    (β : MulAut J) (hβ : β * β = 1) (hz : β lyz = lyz) :
-    ∃ a b : J, a ^ 2 = 1 ∧ b ^ 2 = 1 ∧ a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b ∧ a * b = b * a ∧ β a = a ∧ β b = b := by
+    (β : MulAut (J lySeed)) (hβ : β * β = 1) (hz : β (lyz lySeed) = (lyz lySeed)) :
+    ∃ a b : (J lySeed), a ^ 2 = 1 ∧ b ^ 2 = 1 ∧ a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b ∧ a * b = b * a ∧ β a = a ∧ β b = b := by
   classical
-  have hβ0 : (restrictC ⟨β, mem_autZ.2 hz⟩ : MulAut lyC) * restrictC ⟨β, mem_autZ.2 hz⟩ = 1 := by
+  have hβ0 : (restrictC ⟨β, mem_autZ.2 hz⟩ : MulAut (lyC lySeed)) * restrictC ⟨β, mem_autZ.2 hz⟩ = 1 := by
     rw [← map_mul]
     have : (⟨β, mem_autZ.2 hz⟩ : autZ) * ⟨β, mem_autZ.2 hz⟩ = 1 := Subtype.ext hβ
     rw [this, map_one]
@@ -90,7 +91,7 @@ theorem exists_four_pair_of_fixes_z
   have hπ : Function.Surjective π := CFSG.GH74.Generic.S45.LAlt.projAlt_surjective _
   have hkerz : π.ker = zGroup :=
     (CFSG.GH74.Generic.S45.LAlt.ker_projAlt lyCenterEquiv).trans center_lyC
-  have hker : π.ker ≤ Subgroup.center lyC := by rw [hkerz, center_lyC]
+  have hker : π.ker ≤ Subgroup.center (lyC lySeed) := by rw [hkerz, center_lyC]
   have hK2 : IsPGroup 2 π.ker := by
     rw [hkerz]
     exact IsPGroup.of_card (n := 1) (by rw [zGroup, Nat.card_zpowers, orderOf_zC]; norm_num)
@@ -108,44 +109,44 @@ theorem exists_four_pair_of_fixes_z
     have : zC ∈ π.ker := by rw [hkerz]; exact mem_zGroup.2 (Or.inr rfl)
     rw [h]
     exact MonoidHom.mem_ker.1 this)
-  have hβu' : β (u : J) = u := by
+  have hβu' : β (u : (J lySeed)) = u := by
     have := congrArg Subtype.val hβu
     rwa [restrictC_apply] at this
-  have hu2' : (u : J) ^ 2 = 1 := by
+  have hu2' : (u : (J lySeed)) ^ 2 = 1 := by
     have := congrArg Subtype.val hu2
     rw [sq]
     exact this
-  have hcomm : lyz * (u : J) = (u : J) * lyz := by
-    have h : (u : J) ∈ Subgroup.centralizer ({lyz} : Set J) := by
+  have hcomm : (lyz lySeed) * (u : (J lySeed)) = (u : (J lySeed)) * (lyz lySeed) := by
+    have h : (u : (J lySeed)) ∈ Subgroup.centralizer ({(lyz lySeed)} : Set (J lySeed)) := by
       rw [← lyC_eq_centralizer]
       exact u.2
     exact (Subgroup.mem_centralizer_singleton_iff.1 h).symm
-  have hz2 : lyz ^ 2 = 1 := by
-    have := pow_orderOf_eq_one lyz
+  have hz2 : (lyz lySeed) ^ 2 = 1 := by
+    have := pow_orderOf_eq_one (lyz lySeed)
     rwa [orderOf_lyz] at this
-  have hz1 : lyz ≠ 1 := fun h => by
+  have hz1 : (lyz lySeed) ≠ 1 := fun h => by
     have := orderOf_lyz
     rw [h, orderOf_one] at this
     omega
-  have hzC : ((zC : lyC) : J) = lyz := rfl
-  have hu1' : (u : J) ≠ 1 := fun h => hu1 (Subtype.ext (h.trans (Subgroup.coe_one lyC).symm))
-  have huz' : lyz ≠ (u : J) := fun h => huz (Subtype.ext (h.symm.trans hzC.symm))
-  exact ⟨lyz, (u : J), hz2, hu2', hz1, hu1', huz', hcomm, hz, hβu'⟩
+  have hzC : ((zC : (lyC lySeed)) : (J lySeed)) = (lyz lySeed) := rfl
+  have hu1' : (u : (J lySeed)) ≠ 1 := fun h => hu1 (Subtype.ext (h.trans (Subgroup.coe_one (lyC lySeed)).symm))
+  have huz' : (lyz lySeed) ≠ (u : (J lySeed)) := fun h => huz (Subtype.ext (h.symm.trans hzC.symm))
+  exact ⟨(lyz lySeed), (u : (J lySeed)), hz2, hu2', hz1, hu1', huz', hcomm, hz, hβu'⟩
 
 theorem exists_four_pair_J
-    (β : MulAut J) (hβ : β * β = 1) :
-    ∃ a b : J, a ^ 2 = 1 ∧ b ^ 2 = 1 ∧ a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b ∧ a * b = b * a ∧ β a = a ∧ β b = b := by
-  have hβ' : ∀ x : J, (β : J →* J) ((β : J →* J) x) = x := fun x => by
-    have h := congrArg (fun γ : MulAut J => γ x) hβ
+    (β : MulAut (J lySeed)) (hβ : β * β = 1) :
+    ∃ a b : (J lySeed), a ^ 2 = 1 ∧ b ^ 2 = 1 ∧ a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b ∧ a * b = b * a ∧ β a = a ∧ β b = b := by
+  have hβ' : ∀ x : (J lySeed), (β : (J lySeed) →* (J lySeed)) ((β : (J lySeed) →* (J lySeed)) x) = x := fun x => by
+    have h := congrArg (fun γ : MulAut (J lySeed) => γ x) hβ
     simpa using h
-  obtain ⟨t, ht2, hβt⟩ := exists_fixed_involution_of_odd (β : J →* J) hβ'
+  obtain ⟨t, ht2, hβt⟩ := exists_fixed_involution_of_odd (β : (J lySeed) →* (J lySeed)) hβ'
     (by rw [card_involutions_J]; exact ⟨648413437, by norm_num⟩)
   obtain ⟨x, hx⟩ := involution_centralizer_fusion_generator.2 t ht2
-  set β' : MulAut J := MulAut.conj x⁻¹ * β * MulAut.conj x with hβ'def
-  have hconj : ∀ v : J, β' v = x⁻¹ * β (x * v * x⁻¹) * x := fun v => by
+  set β' : MulAut (J lySeed) := MulAut.conj x⁻¹ * β * MulAut.conj x with hβ'def
+  have hconj : ∀ v : (J lySeed), β' v = x⁻¹ * β (x * v * x⁻¹) * x := fun v => by
     rw [hβ'def, MulAut.mul_apply, MulAut.mul_apply, MulAut.conj_apply, MulAut.conj_apply]
     simp
-  have hβ'z : β' lyz = lyz := by
+  have hβ'z : β' (lyz lySeed) = (lyz lySeed) := by
     rw [hconj, hx]
     have : β t = t := hβt
     rw [this, ← hx]
@@ -160,7 +161,7 @@ theorem exists_four_pair_J
     group
   obtain ⟨a, b, ha2, hb2, ha1, hb1, hab, hcomm, hfa, hfb⟩ :=
     exists_four_pair_of_fixes_z β' hβ'2 hβ'z
-  have hfix : ∀ v : J, β' v = v → β (x * v * x⁻¹) = x * v * x⁻¹ := fun v h => by
+  have hfix : ∀ v : (J lySeed), β' v = v → β (x * v * x⁻¹) = x * v * x⁻¹ := fun v h => by
     rw [hconj] at h
     calc β (x * v * x⁻¹) = x * (x⁻¹ * β (x * v * x⁻¹) * x) * x⁻¹ := by group
       _ = x * v * x⁻¹ := by rw [h]

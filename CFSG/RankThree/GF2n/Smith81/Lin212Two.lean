@@ -899,7 +899,7 @@ theorem tm_mem_Lgen (TM : TensorModel M Q Z B) (hc : Ctx M Q Z B)
   have hρm : ρ ⟨_, hm⟩ = 1 := by
     refine LinearEquiv.ext fun e => ?_
     obtain ⟨x, hxQ, rfl⟩ := TM.M₀.π_surj e
-    rw [← hρπ ⟨_, hm⟩ x hxQ, LinearEquiv.coe_one, id]
+    rw [← hρπ ⟨_, hm⟩ x hxQ, FunLike.coe_one_eq_id, id]
     show TM.M₀.π ((s : G)⁻¹ * t * x * ((s : G)⁻¹ * t)⁻¹) = TM.M₀.π x
     apply TM.Φ.injective
     have hwQ : (s : G)⁻¹ * t * x * ((s : G)⁻¹ * t)⁻¹ ∈ Q :=

@@ -39,7 +39,7 @@ theorem qtwoDB20_mul_dTau (m : ℕ) {U : DVec m ≃ₗ[ZMod 3] DVec m}
     rcases hc i with h | h <;> rw [h] <;> decide
   rw [mul_inv_eq_iff_eq_mul]
   refine (dBasis m).ext' fun k => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   by_cases hka : k = a
   · rw [hka, dTau_apply_left m ε hab, map_smul, hU b, hU a, map_smul,
       dTau_apply_left m ε' hσab, smul_smul, smul_smul]
@@ -253,7 +253,7 @@ theorem qtwoDB20_dSign_comm_dPerm {m : ℕ} {c d : Fin m} {σ : Equiv.Perm (Fin 
     (hσc : σ c = c) (hσd : σ d = d) :
     dSign m c d * dPerm m σ = dPerm m σ * dSign m c d := by
   refine (dBasis m).ext' fun i => ?_
-  simp only [LinearEquiv.mul_apply, dPerm_apply, dSign_apply, map_smul]
+  simp only [mul_apply_eq_comp, dPerm_apply, dSign_apply, map_smul]
   congr 1
   have hiff : (σ i = c ∨ σ i = d) ↔ (i = c ∨ i = d) := by
     constructor
@@ -360,7 +360,7 @@ theorem qtwoDB20_normal_form_pair_lin (hm : 6 ≤ m) {i j i' j' : Fin m} {sgn sg
         have h1 : U (U⁻¹ (dBasis m c)) = dBasis m c := U.apply_symm_apply _
         rw [h1, show U (-(dBasis m c)) = -U (dBasis m c) from map_neg U (dBasis m c), hUc]
         exact (neg_neg (dBasis m c)).symm
-      rw [show V' = D * U⁻¹ from ite_eq_right hκ1, LinearEquiv.mul_apply, hUinv]
+      rw [show V' = D * U⁻¹ from ite_eq_right hκ1, mul_apply_eq_comp, hUinv]
       rw [show D (-(dBasis m c)) = -D (dBasis m c) from map_neg D (dBasis m c), hDc]
       exact neg_neg (dBasis m c)
   have hV'conj1 : V' * dTau m sgn i j * V'⁻¹ = dTau m false p₀ p₁ := by

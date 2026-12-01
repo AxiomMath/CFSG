@@ -33,7 +33,7 @@ private theorem ggA6SpFixer_orthogonal_le_centralizer
     intro x hx
     have hxh : h x = x := hh.2 x hx
     have hiso : B (h x) (h u) = B x u :=
-      TauCeti.BilinForm.mem_isometryGroup_iff.mp hh.1 x u
+      LinearMap.BilinForm.mem_isometryGroup_iff.mp hh.1 x u
     rw [hxh] at hiso
     rw [hiso]
     exact hB.eq_iff.mpr (hx u hu)
@@ -43,7 +43,7 @@ private theorem ggA6SpFixer_orthogonal_le_centralizer
     intro u hu
     have hafix : a u = u := (hA ha).2 u hu
     have hiso : B (a u) (a x) = B u x :=
-      TauCeti.BilinForm.mem_isometryGroup_iff.mp (hA ha).1 u x
+      LinearMap.BilinForm.mem_isometryGroup_iff.mp (hA ha).1 u x
     rw [hafix] at hiso
     rw [hiso]
     exact hx u hu
@@ -59,12 +59,12 @@ private theorem ggA6SpFixer_orthogonal_le_centralizer
 theorem ggA6_sp_core_abs
     {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V] [Finite F] [CharP F 2]
     [FiniteDimensional F V] (B : BilinForm F V) (hB : B.IsAlt) (hnd : B.Nondegenerate)
-    (P : Subgroup (V ≃ₗ[F] V)) (hPB : P ≤ TauCeti.BilinForm.isometryGroup B) (hodd : Odd (Nat.card P))
+    (P : Subgroup (V ≃ₗ[F] V)) (hPB : P ≤ LinearMap.BilinForm.isometryGroup B) (hodd : Odd (Nat.card P))
     (hab : ∀ a ∈ P, ∀ b ∈ P, a * b = b * a) (x : V ≃ₗ[F] V) (hxP : x ∈ P)
     (J L : Subgroup (V ≃ₗ[F] V))
-    (hJ : IsComponentOf J (TauCeti.BilinForm.isometryGroup B ⊓
+    (hJ : IsComponentOf J (LinearMap.BilinForm.isometryGroup B ⊓
       Subgroup.centralizer (P : Set (V ≃ₗ[F] V))))
-    (hL : IsComponentOf L (TauCeti.BilinForm.isometryGroup B ⊓
+    (hL : IsComponentOf L (LinearMap.BilinForm.isometryGroup B ⊓
       Subgroup.centralizer ({x} : Set (V ≃ₗ[F] V))))
     (hJL : J ≤ L) (hPL : ¬ P ≤ Subgroup.centralizer (L : Set (V ≃ₗ[F] V)))
     (hA6 : Nonempty (↥J ≃* alternatingGroup (Fin 6))) :
@@ -80,7 +80,7 @@ theorem ggA6_sp_core_abs
     have hPfixW : P ≤ ggA6SpFixer B W := by
       intro p hp
       exact ⟨hPB hp, fun v hv => hv p hp⟩
-    have hFixer_le : ggA6SpFixer B W' ≤ TauCeti.BilinForm.isometryGroup B ⊓
+    have hFixer_le : ggA6SpFixer B W' ≤ LinearMap.BilinForm.isometryGroup B ⊓
         Subgroup.centralizer (P : Set (V ≃ₗ[F] V)) := by
       have hcent : ggA6SpFixer B W' ≤ Subgroup.centralizer (P : Set (V ≃ₗ[F] V)) :=
         ggA6SpFixer_orthogonal_le_centralizer B hB hnd W hWnd P hPfixW
@@ -95,7 +95,7 @@ theorem ggA6_sp_core_abs
     have hAP : A ≤ P := by
       change Subgroup.zpowers x ≤ P
       exact Subgroup.zpowers_le.mpr hxP
-    have hAsp : A ≤ TauCeti.BilinForm.isometryGroup B := hAP.trans hPB
+    have hAsp : A ≤ LinearMap.BilinForm.isometryGroup B := hAP.trans hPB
     have hoddA : Odd (Nat.card A) := by
       change Odd (Nat.card ↥(Subgroup.zpowers x))
       rw [Nat.card_zpowers]
@@ -110,7 +110,7 @@ theorem ggA6_sp_core_abs
         Subgroup.centralizer ({x} : Set (V ≃ₗ[F] V)) := by
       change Subgroup.centralizer (Subgroup.zpowers x : Set (V ≃ₗ[F] V)) = _
       rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-    have hLA : IsComponentOf L (TauCeti.BilinForm.isometryGroup B ⊓
+    have hLA : IsComponentOf L (LinearMap.BilinForm.isometryGroup B ⊓
         Subgroup.centralizer (A : Set (V ≃ₗ[F] V))) := by
       rwa [hcentA]
     obtain ⟨hWxnd, hWxcompl⟩ := ggA6_sp_fixed_nondegenerate B hB hnd A hAsp hoddA
@@ -125,7 +125,7 @@ theorem ggA6_sp_core_abs
       have hAfixer : A ≤ ggA6SpFixer B Wx := by
         intro a ha
         exact ⟨hAsp ha, fun v hv => hv a ha⟩
-      have hFixer_le_A : ggA6SpFixer B Wx' ≤ TauCeti.BilinForm.isometryGroup B ⊓
+      have hFixer_le_A : ggA6SpFixer B Wx' ≤ LinearMap.BilinForm.isometryGroup B ⊓
           Subgroup.centralizer (A : Set (V ≃ₗ[F] V)) := by
         have hcent : ggA6SpFixer B Wx' ≤ Subgroup.centralizer (A : Set (V ≃ₗ[F] V)) :=
           ggA6SpFixer_orthogonal_le_centralizer B hB hnd Wx hWxnd A hAfixer

@@ -105,16 +105,17 @@ theorem three_pow_succ_dvd_sq_sub_one {p n e : ℕ} (hp : p.Prime) (hp3 : p ≠ 
   have hyx : 1 < p ^ 2 := by
     have h2 := hp.two_le
     nlinarith
-  have hL : padicValNat 3 ((p ^ 2) ^ n - 1 ^ n) = padicValNat 3 (p ^ 2 - 1) + padicValNat 3 n :=
-    padicValNat.pow_sub_pow hodd3 hyx hdvd hndvd2 hn0
+  have hL : multiplicity 3 ((p ^ 2) ^ n - 1 ^ n) =
+      multiplicity 3 (p ^ 2 - 1) + multiplicity 3 n :=
+    Nat.multiplicity_pow_sub_pow hodd3 hyx hdvd hndvd2 hn0
   rw [one_pow] at hL
-  have he_le : e ≤ padicValNat 3 n := (padicValNat_dvd_iff_le hn0).mp hn
+  have he_le : e ≤ multiplicity 3 n := (multiplicity_dvd_iff_le hn0).mp hn
   have hne1 : p ^ 2 - 1 ≠ 0 := by omega
   have h31 : 3 ^ 1 ∣ p ^ 2 - 1 := by
     rw [pow_one]
     exact hdvd
-  have h1_le : 1 ≤ padicValNat 3 (p ^ 2 - 1) := (padicValNat_dvd_iff_le hne1).mp h31
-  have hsum : e + 1 ≤ padicValNat 3 ((p ^ 2) ^ n - 1) := by
+  have h1_le : 1 ≤ multiplicity 3 (p ^ 2 - 1) := (multiplicity_dvd_iff_le hne1).mp h31
+  have hsum : e + 1 ≤ multiplicity 3 ((p ^ 2) ^ n - 1) := by
     rw [hL]
     omega
   have hgt : 1 < (p ^ 2) ^ n := one_lt_pow₀ hyx hn0
@@ -122,7 +123,7 @@ theorem three_pow_succ_dvd_sq_sub_one {p n e : ℕ} (hp : p.Prime) (hp3 : p ≠ 
   have hpow : (p ^ n) ^ 2 = (p ^ 2) ^ n := by
     rw [← pow_mul, ← pow_mul, mul_comm]
   rw [hpow]
-  exact (padicValNat_dvd_iff_le hne).mpr hsum
+  exact (multiplicity_dvd_iff_le hne).mpr hsum
 
 end CFSG.RankThree.PartTwo.Sec11.Item1119NU
 

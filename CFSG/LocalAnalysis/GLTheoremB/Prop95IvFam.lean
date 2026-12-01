@@ -222,7 +222,7 @@ theorem tl_centralizer_eq (h : IvSetting m p M D L) {d : G} (hdD : d ∈ D) (hdM
     have hxd : (x : G) * d = d * (x : G) :=
       Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_subgroupOf.1 hxC)
     have h2 : x * (⟨d, hdM⟩ : ↥M) = (⟨d, hdM⟩ : ↥M) * x := Subtype.ext hxd
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, h2]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, h2]
   · intro z hz
     obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective _ z
     have hc := Subgroup.mem_centralizer_singleton_iff.1 hz

@@ -127,7 +127,7 @@ theorem card_filter_contains (hΓ : Nat.card Γ = 27) (hexp : ∀ g : Γ, g ^ 3 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : IsMulCommutative Γ := ⟨⟨hcomm⟩⟩
   set N : Subgroup Γ := Subgroup.zpowers e with hN
-  have : N.Normal := normal_of_isMulCommutative N
+  have : N.Normal := Subgroup.normal_of_isMulCommutative N
   have hord : orderOf e = 3 := orderOf_eq_prime (hexp e) he
   have hNcard : Nat.card N = 3 := by rw [hN, Nat.card_zpowers, hord]
   have hQcard : Nat.card (Γ ⧸ N) = 9 := by

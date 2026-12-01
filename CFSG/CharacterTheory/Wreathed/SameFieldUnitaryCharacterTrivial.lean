@@ -15,7 +15,7 @@ open CFSG.Wreathed.ActualProjectiveLayer CFSG.Wreathed.OriginalStationarityCover
 
 theorem eq_one_of_isPerfect {H A : Type*} [Group H] [CommGroup A] [Group.IsPerfect H]
     (φ : H →* A) (h : H) : φ h = 1 :=
-  (MonoidHom.mem_ker).mp (Abelianization.commutator_subset_ker φ Group.IsPerfect.mem_commutator)
+  (MonoidHom.mem_ker).mp (Group.Abelianization.commutator_le_ker φ Group.IsPerfect.mem_commutator)
 
 theorem orderOf_normalizerMonoidHom_congr {G : Type*} [Group G] {U U' : Subgroup G} (h : U = U')
     {g : G} (hg : g ∈ Subgroup.normalizer (U : Set G))

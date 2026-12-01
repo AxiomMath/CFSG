@@ -25,13 +25,13 @@ theorem eq_smul_one_of_commute_irreducible [IsAlgClosed K] [FiniteDimensional K 
       ((ρ g : (Module.End K W)ˣ) : Module.End K W) w ∈ B.eigenspace μ := by
     intro g w hw
     rw [Module.End.mem_eigenspace_iff] at hw ⊢
-    rw [← Module.End.mul_apply, hB g, Module.End.mul_apply, hw, map_smul]
+    rw [← mul_apply_eq_comp, hB g, mul_apply_eq_comp, hw, map_smul]
   rcases hirr _ hinv with h | h
   · exact absurd h (Module.End.hasEigenvalue_iff.1 hμ)
   · ext w
     have : w ∈ B.eigenspace μ := h ▸ Submodule.mem_top
     rw [Module.End.mem_eigenspace_iff] at this
-    rw [this, LinearMap.smul_apply, Module.End.one_apply]
+    rw [this, LinearMap.smul_apply, one_apply_eq_self]
 
 @[expose] def unitOfEquiv (T : W ≃ₗ[K] W) : (Module.End K W)ˣ where
   val := T.toLinearMap

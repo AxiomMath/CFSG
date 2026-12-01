@@ -116,7 +116,7 @@ public theorem CFSG.normal_subgroupOf_sup_of_conj_mem {G : Type*} [Group G]
     ⟨h, hhH, r, hrR, hy⟩
   have hrxH : (r : G) * x * (r : G)⁻¹ ∈ H := hRinv ⟨r, hrR⟩ x hx
   have hhxH : h * ((r : G) * x * (r : G)⁻¹) * h⁻¹ ∈ H :=
-    Subgroup.Normal.conj_mem inferInstance _ hrxH h
+    Subgroup.Normal.conj_mem (H := H) _ hrxH h
   change ((y : G) * x * (y : G)⁻¹) ∈ H
   rw [← hy]
   simpa [mul_assoc] using hhxH
@@ -512,7 +512,7 @@ public theorem CFSG.fixedPointSubgroup_zpowers_subgroup_conj_eq_elementCentraliz
       simpa [Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe, hRK] using
         congrArg Subtype.val hxfix
     have := congrArg (fun t : G => t * (r : G)) hxconj
-    simpa [mul_assoc] using this.symm
+    exact (commute_iff_eq (x : G) (r : G)).mpr (by simpa [mul_assoc] using this.symm)
   · intro hx
     rcases hx with ⟨hxK, hxcent⟩
     rw [FixedPoints.mem_subgroup]

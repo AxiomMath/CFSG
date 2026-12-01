@@ -39,7 +39,7 @@ theorem realize_siegel_core (C : RaiseCtx Φ Sing TS ρ p Rh X m M W') (c : V �
         · rw [LinearMap.add_apply]
           exact add_mem (h₁W v) (h₂W v)
         · rw [LinearMap.add_apply, h₁0 v hv, h₂0 v hv, add_zero]
-        · rw [map_mul, Module.End.mul_apply, hh₂, hh₁, map_add, h₁0 _ (h₂W v), add_zero,
+        · rw [map_mul, mul_apply_eq_comp, hh₂, hh₁, map_add, h₁0 _ (h₂W v), add_zero,
             LinearMap.add_apply]
           abel }
   have hpair : ∀ x ∈ W', ∀ y ∈ W', ∀ g : V →ₗ[F] V,

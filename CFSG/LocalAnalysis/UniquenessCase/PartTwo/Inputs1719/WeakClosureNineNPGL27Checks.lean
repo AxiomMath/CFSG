@@ -37,6 +37,7 @@ theorem pair_check : ∀ c ∈ gLit, Core.cmul c c = cid → c ≠ cid →
         Core.cmul c' d ≠ Core.cmul d c' := by
   decide +kernel
 
+set_option synthInstance.maxSize 1000 in
 theorem ident_check : ∀ a ∈ tLit, ∀ b ∈ tLit, Core.cmul a a = cid → Core.cmul b b = cid →
     a ≠ cid → b ≠ cid → a ≠ b → Core.cmul a b = Core.cmul b a →
     ∃ i ∈ List.finRange 4, a ∈ (row i).V ∧ b ∈ (row i).V ∧

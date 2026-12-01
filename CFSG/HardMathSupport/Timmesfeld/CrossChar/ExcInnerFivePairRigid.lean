@@ -273,7 +273,7 @@ theorem sl2_map_HSL (Fr : L →+* L) (ζ : Lˣ) :
   refine Subtype.ext ?_
   rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_HSL, coe_HSL]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [RingHom.mapMatrix_apply]
+  fin_cases i <;> fin_cases j <;> simp
 
 theorem HSL_mul_HSL (a b : Lˣ) : HSL a * HSL b = HSL (a * b) := by
   refine Subtype.ext ?_
@@ -333,7 +333,7 @@ theorem pairElt_fixed (Fr : L →+* L) (m : ModGL τ L) {β β' : Fin τ.rank �
   have hFr2 : Matrix.SpecialLinearGroup.map Fr (Matrix.SpecialLinearGroup.map Fr A) =
       Matrix.SpecialLinearGroup.map (Fr.comp Fr) A :=
     Subtype.ext (by
-      simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_map]
+      simp only [Matrix.SpecialLinearGroup.map_apply_coe]
       rfl)
   rw [pairElt, map_mul, entrywise_rootSL2_of_field, entrywise_rootSL2_of_field]
   have e : m * (rootSL2 τ L β (Matrix.SpecialLinearGroup.map Fr A) *
@@ -517,8 +517,8 @@ theorem orderOf_pairElt_HSL {β β' : Fin τ.rank → ℤ} (hβ : IsRoot τ β) 
     exact h.symm
   · have hv := congrArg (fun g : ModGL τ L =>
       (g : Module.End L (RootModule τ L)) (rootVec τ L β)) h1
-    simp only [Units.val_one, Module.End.one_apply] at hv
-    rw [pairElt, Units.val_mul, Module.End.mul_apply, sl2_map_HSL, conjSL_diagUnitOne_HSL,
+    simp only [Units.val_one, one_apply_eq_self] at hv
+    rw [pairElt, Units.val_mul, mul_apply_eq_comp, sl2_map_HSL, conjSL_diagUnitOne_HSL,
       rootSL2_HSL_rootVec hβ' hβ, h0, mul_zero, Int.zero_ediv, zpow_zero, Units.val_one,
       one_smul, rootSL2_HSL_rootVec hβ hβ,
       Int.mul_ediv_cancel _ (iform_self_pos hβ.ne_zero).ne'] at hv

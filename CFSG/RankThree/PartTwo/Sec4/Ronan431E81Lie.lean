@@ -33,7 +33,7 @@ theorem radL2_injective : Function.Injective (radL2 K) := by
 
 theorem radL2_mul (x y : K) : radL2 K x * radL2 K y = 0 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [radL2, mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> simp [radL2]
 
 theorem le_pRank_projSL_two_of_card [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p] {k : ℕ}
     (hk : Nat.card K = p ^ k) : k ≤ CFSG.pRank p (projSL 2 K) := by
@@ -61,7 +61,7 @@ theorem radL3_injective : Function.Injective (radL3 K) := by
 
 theorem radL3_mul (v w : Fin 2 → K) : radL3 K v * radL3 K w = 0 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [radL3, mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp [radL3]
 
 theorem le_pRank_projSL_three [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p] {k : ℕ}
     (hk : Nat.card K = p ^ k) : 2 * k ≤ CFSG.pRank p (projSL 3 K) := by
@@ -154,11 +154,11 @@ theorem frameInvK_map_frobQ : frameInvK.map (frobQ 3 2) = frameInvK :=
 theorem unitM_mul (x y x' y' : GaloisField 3 (2 * 2)) :
     unitM x y * unitM x' y' = unitM (x + x') (y + y' + x * frobQ 3 2 x') := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [unitM, mul_apply, Fin.sum_univ_three, map_add] <;> ring
+  fin_cases i <;> fin_cases j <;> simp [unitM, map_add] <;> ring
 
 theorem unitM_zero : unitM 0 0 = 1 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [unitM, one_apply]
+  fin_cases i <;> fin_cases j <;> simp [unitM]
 
 theorem det_unitM (x y : GaloisField 3 (2 * 2)) : (unitM x y).det = 1 := by
   simp [unitM, det_fin_three]
@@ -169,7 +169,7 @@ theorem unitM_unitary {x y : GaloisField 3 (2 * 2)}
   have hff : frobQ 3 2 (frobQ 3 2 x) = x := frobQ_frobQ (by norm_num) x
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [unitM, gram0K, gram0, mul_apply, Fin.sum_univ_three, hff];
+    simp [unitM, gram0K, gram0, Matrix.mul_apply, Fin.sum_univ_three, hff];
     linear_combination h
 
 variable {γ δ : GaloisField 3 (2 * 2)}

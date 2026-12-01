@@ -162,7 +162,7 @@ theorem IsSpinPattern.exists_ne_zero {x : ZMod (Nat.card Kˣ)} (hP : S.IsSpinPat
 theorem IsSpinPattern.eq_smul {x : ZMod (Nat.card Kˣ)} (hP : S.IsSpinPattern x)
     {σ : Fin 3 → Bool} {u v : V} (hu : u ∈ S.X (spinWt x σ)) (hu0 : u ≠ 0)
     (hv : v ∈ S.X (spinWt x σ)) : ∃ c : K, v = c • u := by
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (K := K) (V := S.X (spinWt x σ))
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (K := K) (V := S.X (spinWt x σ))
     ⟨u, hu⟩ (by simpa using hu0)).mp (hP.mult_spinWt S σ) ⟨v, hv⟩
   exact ⟨c, by simpa using (congrArg Subtype.val hc).symm⟩
 
@@ -379,7 +379,7 @@ private theorem short_A_card_eq_zero {x : ZMod (Nat.card Kˣ)} (hP : S.IsSpinPat
         S.A_mem r hv ((-(2 * x)).val)
       rw [hkm, S.X_eq_bot_iff.mpr hkill] at hmem
       have hkmv : S.A r ((-(2 * x)).val) v = 0 := by simpa using hmem
-      rw [← hfac, Module.End.mul_apply, hkmv, map_zero]
+      rw [← hfac, mul_apply_eq_comp, hkmv, map_zero]
       exact (LinearMap.zero_apply v).symm
     · have hkill := mult_add_two_mul_eq_zero_of_not_src S hP hr hsrc
       have hmem : S.A r ((2 * x).val) v ∈
@@ -387,7 +387,7 @@ private theorem short_A_card_eq_zero {x : ZMod (Nat.card Kˣ)} (hP : S.IsSpinPat
         S.A_mem r hv ((2 * x).val)
       rw [hkp, S.X_eq_bot_iff.mpr hkill] at hmem
       have hkpv : S.A r ((2 * x).val) v = 0 := by simpa using hmem
-      rw [← hfac', Module.End.mul_apply, hkpv, map_zero]
+      rw [← hfac', mul_apply_eq_comp, hkpv, map_zero]
       exact (LinearMap.zero_apply v).symm
 
 private theorem short_A_neg_kill_target {x : ZMod (Nat.card Kˣ)} (hP : S.IsSpinPattern x)
@@ -408,7 +408,7 @@ private theorem short_A_neg_kill_target {x : ZMod (Nat.card Kˣ)} (hP : S.IsSpin
   · rw [hu0]
     simp
   · obtain ⟨c, hc⟩ := hP.eq_smul S htgt hu₀' hu
-    rw [hc, map_smul, ← Module.End.mul_apply, hfac, hAN]
+    rw [hc, map_smul, ← mul_apply_eq_comp, hfac, hAN]
     simp
 
 private theorem short_A_neg_kill_other {x : ZMod (Nat.card Kˣ)} (hP : S.IsSpinPattern x)
@@ -809,10 +809,10 @@ private theorem long_A_card_eq_zero {x : ZMod (Nat.card Kˣ)} (hP : S.IsSpinPatt
   · obtain ⟨σ, rfl⟩ := exists_spinWt_of_mult_ne_zero S hP hm
     cases h2 : σ 2
     · have h0 := long_A_neg_x_apply_eq_zero S hP h2 hv
-      rw [← hfac, Module.End.mul_apply, h0]
+      rw [← hfac, mul_apply_eq_comp, h0]
       simp
     · have h0 := long_A_x_apply_eq_zero S hP h2 hv
-      rw [← hfac', Module.End.mul_apply, h0]
+      rw [← hfac', mul_apply_eq_comp, h0]
       simp
 
 private theorem long_A_eq_zero {x : ZMod (Nat.card Kˣ)} (hP : S.IsSpinPattern x)
@@ -848,7 +848,7 @@ private theorem long_shift_ne_zero {m : ℕ} {k : Fin 3} (hk : k ≠ 2) {x : ZMo
   have hcomm := long_A_commute_lw S hk m
   have h1 : S.A (.positiveLong 2) m (S.ψ (lw k) v) =
       S.ψ (lw k) (S.A (.positiveLong 2) m v) := by
-    rw [← S.ρ_apply (lw k) v, ← Module.End.mul_apply, hcomm, Module.End.mul_apply,
+    rw [← S.ρ_apply (lw k) v, ← mul_apply_eq_comp, hcomm, mul_apply_eq_comp,
       S.ρ_apply]
   rw [h1]
   intro h0
@@ -979,7 +979,7 @@ private theorem long_dichotomy_pos {x : ZMod (Nat.card Kˣ)} (hP : S.IsSpinPatte
         funext i
         by_cases hi : i = 2 <;> simp [Function.update, hi, hτ2]] at h
     have hkill0 : S.A (.positiveLong 2) (-x).val (S.A (.positiveLong 2) x.val u) = 0 := by
-      rw [← Module.End.mul_apply, hfac, hAN]
+      rw [← mul_apply_eq_comp, hfac, hAN]
       simp
     by_cases hw0 : w = 0
     · rw [hw0]
@@ -1104,12 +1104,12 @@ private theorem difference_mul_neg_x_eq_zero {x : ZMod (Nat.card Kˣ)}
   · obtain ⟨σ, rfl⟩ := exists_spinWt_of_mult_ne_zero S hP hm
     cases h2 : σ 2
     · have h0 := long_A_neg_x_apply_eq_zero S hP h2 hv
-      rw [Module.End.mul_apply, h0]
+      rw [mul_apply_eq_comp, h0]
       simp
     · have hmem := long_A_neg_x_mem S hP h2 hv
       have h0 := short_A_kp_apply_eq_zero_of_not_src S hP hr hkp
         (not_src_difference_zero_two (by rw [Function.update_self])) hmem
-      rw [Module.End.mul_apply]
+      rw [mul_apply_eq_comp]
       exact h0
 
 private theorem neg_x_mul_difference_eq_zero {x : ZMod (Nat.card Kˣ)}
@@ -1131,16 +1131,16 @@ private theorem neg_x_mul_difference_eq_zero {x : ZMod (Nat.card Kˣ)}
     cases h2 : σ 2
     · have h0 := short_A_kp_apply_eq_zero_of_not_src S hP hr hkp
         (not_src_difference_zero_two h2) hv
-      rw [Module.End.mul_apply, h0]
+      rw [mul_apply_eq_comp, h0]
       simp
     · by_cases hsrc : IsSrc (stdVec (.difference 0 2 (by decide))) σ
       · have hmem := short_A_kp_mem_flip S hP hr hkp hsrc hv
         have hflip := flipAt_difference_two h2
         have h0 := long_A_neg_x_apply_eq_zero S hP hflip hmem
-        rw [Module.End.mul_apply]
+        rw [mul_apply_eq_comp]
         exact h0
       · have h0 := short_A_kp_apply_eq_zero_of_not_src S hP hr hkp hsrc hv
-        rw [Module.End.mul_apply, h0]
+        rw [mul_apply_eq_comp, h0]
         simp
 
 private theorem long_Fplus_ne_zero {x : ZMod (Nat.card Kˣ)} (hP : S.IsSpinPattern x)
@@ -1202,7 +1202,7 @@ private theorem long_Fplus_ne_zero {x : ZMod (Nat.card Kˣ)} (hP : S.IsSpinPatte
           V ≃ₗ[K] V) : V →ₗ[K] V) := by
       rw [LinearEquiv.coe_toLinearMap_mul, LinearEquiv.coe_toLinearMap_mul, hψr', hψβ]
       ext v
-      simp only [Module.End.mul_apply, LinearMap.add_apply]
+      simp only [mul_apply_eq_comp, LinearMap.add_apply]
       have hone : ∀ w : V, (1 : Module.End K V) w = w := fun w => rfl
       simp only [hone, map_add, hErv, hFrv, add_zero]
       abel

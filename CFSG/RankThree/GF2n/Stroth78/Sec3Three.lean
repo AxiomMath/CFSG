@@ -48,7 +48,7 @@ theorem aVec_not_mem_iSup_commSpace_of_trivial (S : Setting z E F) {a : G} {w : 
     (haω : aVec S h.mem_Q ∈ commSpace (rhoLin S ω)) {Y : Subgroup (Hbar z)}
     (hY : ∀ y ∈ Y, ∀ v ∈ commSpace (rhoLin S ω), rhoLin S y v = v) :
     aVec S h.mem_Q ∉ ⨆ y ∈ Y, commSpace (rhoLin S y) := by
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   have : FiniteDimensional (ZMod 2) (Additive (QbarOf S)) := Module.Finite.of_finite
   have hωq : ∀ v, qS S (rhoLin S ω v) = qS S v :=
     fun v => TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp (rhoBar S ω).2 v
@@ -117,7 +117,7 @@ theorem aVec_not_mem_iSup_commSpace_of_le_centralizer (S : Setting z E F) {a : G
   obtain ⟨e, heE, h3re⟩ := exists_mem_Eset_orderOf_mul_eq_three S a (Tset_subset_Eset S a hrT)
   have hrA2 : r ∈ A2set S := Tset_subset_A2set S a hrT
   have heA2 : e ∈ A2set S := Eset_subset_A2set S a heE
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   have : FiniteDimensional (ZMod 2) (Additive (QbarOf S)) := Module.Finite.of_finite
   have htypeR : CFSG.LargeExtraspecial.IsTypeA (qS S) (rhoLin S r) 2 :=
     isTypeA_rhoBar_of_isA2Hbar S hrA2

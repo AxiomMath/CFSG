@@ -209,12 +209,12 @@ theorem not_isSolvable_of_isQuasisimple {Q : Type*} [Group Q] (hQ : CFSG.IsQuasi
   intro hsol
   obtain ⟨hperf, -, a, b, hab⟩ := hQ
   obtain ⟨n, hn⟩ := hsol.solvable
-  have htop : ∀ m, derivedSeries Q m = ⊤ := by
+  have htop : ∀ m, Subgroup.derivedSeries Q m = ⊤ := by
     intro m
     induction m with
     | zero => rfl
     | succ m ih =>
-      rw [derivedSeries_succ, ih]
+      rw [Subgroup.derivedSeries_succ, ih]
       exact hperf.commutator_eq_top
   rw [htop] at hn
   have hall : ∀ x : Q, x = 1 := fun x => Subgroup.mem_bot.1 (hn ▸ Subgroup.mem_top x)
@@ -515,7 +515,7 @@ theorem false_of_moved (h38 : A38ForSQTKCat) {X : Type} [Group X] [Finite X] (hX
     exact hpJ (map_injOn_cComp_top π hsolv (hconjC p) hJ h)
   obtain ⟨S, hS⟩ := (hP.map π).exists_le_sylow
   have hT : CFSG.QuasithinUnique.IsSylowTwoOf (S : Subgroup (X ⧸ CFSG.pCore 2 X)) ⊤ :=
-    ⟨le_top, S.isPGroup, by
+    ⟨le_top, Sylow.isPGroup S, by
       rw [← Subgroup.relIndex, Subgroup.relIndex_top_right]
       exact S.not_dvd_index⟩
   have hmemT : ∀ q ∈ P, CFSG.conjugate (J.map π) (π q) ∈

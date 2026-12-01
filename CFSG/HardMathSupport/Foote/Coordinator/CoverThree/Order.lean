@@ -120,9 +120,11 @@ theorem padicValNat_card_twistedA_two (q : TauCeti.PrimePower)
   rw [h1] at h2
   have hne : Nat.card (StatedProj (StatedSU 3 (ℓ ^ f) (GaloisField ℓ (2 * f)))) ≠ 0 := by
     intro h0
-    rw [h0, zero_mul, padicValNat_zero_right] at h2
+    rw [h0, zero_mul, Nat.padicValNat_def, multiplicity_zero_right] at h2
     exact absurd h2 (by norm_num)
-  rw [padicValNat.mul hne (by norm_num), padicValNat_self] at h2
+  rw [Nat.padicValNat_def, Nat.multiplicity_mul hne (by norm_num),
+    Nat.Prime.multiplicity_self] at h2
+  rw [Nat.padicValNat_def]
   omega
 
 theorem coverThree_card_three_part (hGA : GriessMultipliersAllModels) {K : Type} [Group K]
@@ -136,7 +138,7 @@ theorem coverThree_card_three_part (hGA : GriessMultipliersAllModels) {K : Type}
   have hcard : Nat.card K = Nat.card (K ⧸ Subgroup.center K) * Nat.card (Subgroup.center K) :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup _
   have hQ : (Nat.card (TauCeti.CFSGIndex.lie d).Group).factorization 3 = 2 := by
-    rw [Nat.factorization_def _ Nat.prime_three]
+    rw [Nat.factorization_def _ Nat.prime_three, ← Nat.padicValNat_def]
     rcases hd with ⟨q, hdq, h3⟩ | ⟨q, hdq, h3⟩
     · obtain ⟨dd, hv⟩ := d
       simp only at hdq

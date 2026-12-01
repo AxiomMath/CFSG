@@ -241,7 +241,7 @@ private lemma conj_pow_mem {N : Subgroup Γ} [N.Normal] {c : Γ} (n : ℕ) (x : 
       have h1 : c ^ (n + 1) = c ^ n * c := pow_succ c n
       rw [h1, mul_inv_rev]
       rw [show c ^ n * c * x * (c⁻¹ * (c ^ n)⁻¹) = c ^ n * (c * x * c⁻¹) * (c ^ n)⁻¹ by group]
-      exact ih (c * x * c⁻¹) (Subgroup.Normal.conj_mem (inferInstance : N.Normal) x hx c)
+      exact ih (c * x * c⁻¹) (Subgroup.Normal.conj_mem (H := N) x hx c)
 
 omit [Finite Γ] in
 omit [Finite Γ] in
@@ -811,7 +811,7 @@ private lemma g_action {Z N : Subgroup Γ} [N.Normal] {z c s₀ g : Γ}
       set X : Γ := g * orbit c s₀ k * g⁻¹ with hXdef
       have hX : X ∈ N := by
         rw [hXdef]
-        exact Subgroup.Normal.conj_mem (inferInstance : N.Normal) _ (orbit_mem hs₀N k) g
+        exact Subgroup.Normal.conj_mem _ (orbit_mem hs₀N k) g
       have hc2X : c ^ 2 * X * (c ^ 2)⁻¹ ∈ N := by
         rw [hXdef]
         exact conj_pow_mem 2 X hX
@@ -863,7 +863,7 @@ theorem exists_five_singular {Z N : Subgroup Γ} [N.Normal] {z : Γ}
   have hspan : N ≤ Subgroup.closure (Set.range (fun i : Fin 4 => orbit c s₀ (i : ℕ))) :=
     span_four hZ hz hzc hc hfree hcomm hts hs₀ hs₀N hs₀Z hcard
   have huN : g * s₀ * g⁻¹ ∈ N :=
-    Subgroup.Normal.conj_mem (inferInstance : N.Normal) s₀ hs₀N g
+    Subgroup.Normal.conj_mem s₀ hs₀N g
   have hu2 : (g * s₀ * g⁻¹) * (g * s₀ * g⁻¹) = 1 := by
     rw [show (g * s₀ * g⁻¹) * (g * s₀ * g⁻¹) = g * (s₀ * s₀) * g⁻¹ by group,
       hs₀, mul_one, mul_inv_cancel]

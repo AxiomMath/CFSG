@@ -141,7 +141,7 @@ theorem oddCore_props {G : Type*} [Group G] [Finite G] (b : G) :
   · intro g hg n hn
     obtain ⟨n₀, hn₀, rfl⟩ := hn
     refine ⟨⟨g, hg⟩ * n₀ * ⟨g, hg⟩⁻¹, ?_, rfl⟩
-    exact Subgroup.Normal.conj_mem inferInstance n₀ hn₀ ⟨g, hg⟩
+    exact Subgroup.Normal.conj_mem n₀ hn₀ ⟨g, hg⟩
   · unfold involutionOddCore
     rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _), oddCore_eq_pPrimeCore]
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -190,7 +190,7 @@ theorem Layer.twist (hZ : ∀ z : X, (∀ g : X, g * z = z * g) → z = 1)
   have hphiC : ∀ w ∈ centralizer ({t} : Set X), phi hH w ∈ centralizer ({phi hH t} : Set ↥H) := by
     intro w hw
     rw [Subgroup.mem_centralizer_singleton_iff] at hw ⊢
-    rw [← map_mul, ← map_mul, hw]
+    exact hw.map (phi hH)
   have hQC : Q₀ ≤ centralizer ({t} : Set X) := by
     intro q hq
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp (hN1 hq)
@@ -376,7 +376,7 @@ theorem Layer.map (e : X ≃* Y) {t : X} {S : Subgroup X} (h : Layer t S) :
     rintro _ ⟨s, hs, rfl⟩
     have := Subgroup.mem_centralizer_singleton_iff.mp (h.le_centralizer hs)
     rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa only [map_mul, MulEquiv.coe_toMonoidHom] using congrArg e this
+    simpa only [MulEquiv.coe_toMonoidHom] using this.map e
   conj_mem := by
     intro x hx y hy
     obtain ⟨s, hs, rfl⟩ := hy
@@ -429,7 +429,7 @@ theorem GenPair.map (e : X ≃* Y) {E : Subgroup X} (h : GenPair E) :
     rintro a B hB _ ⟨b, hb, rfl⟩
     have := Subgroup.mem_centralizer_singleton_iff.mp (hB hb)
     rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa only [map_mul, MulEquiv.coe_toMonoidHom] using congrArg e this
+    simpa only [MulEquiv.coe_toMonoidHom] using this.map e
   have hperf : ∀ B : Subgroup X, ⁅B, B⁆ = B → ⁅B.map e.toMonoidHom, B.map e.toMonoidHom⁆ =
       B.map e.toMonoidHom := by
     intro B hB

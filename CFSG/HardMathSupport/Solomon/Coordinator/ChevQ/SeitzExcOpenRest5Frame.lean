@@ -204,7 +204,7 @@ theorem not_p1ThreeLieList_three_D {r : ℕ} (hr : 5 ≤ r) {q : PrimePower}
   · cases hq'
   · unfold IsP1ChevTwoIndex at hch
     rcases hch with ⟨-, q', -, -, h⟩ | ⟨-, q', -, -, h⟩ | ⟨h5, -⟩
-    · rcases h with h | h | h | h | h | h | h | h <;> (try cases h); omega
+    · rcases h with h | h | h | h | h | h | h | h <;> (cases h); omega
     · rcases h with h | h | h | h <;> cases h
     · omega
 
@@ -873,7 +873,7 @@ theorem not_p1ThreeLieList_three_B {r : ℕ} (hr : 3 ≤ r) {q : PrimePower} (hq
   · cases hq'
   · unfold IsP1ChevTwoIndex at hch
     rcases hch with ⟨-, q', hq'2, -, h⟩ | ⟨-, q', hq'2, -, h⟩ | ⟨h5, -⟩
-    · rcases h with h | h | h | h | h | h | h | h <;> (try cases h) <;> exact hq2 hq'2
+    · rcases h with h | h | h | h | h | h | h | h <;> (cases h) <;> exact hq2 hq'2
     · rcases h with h | h | h | h
       · injection h with h1 h2
         omega

@@ -50,9 +50,14 @@ theorem tm_out_bridge (d : TauCeti.LieTypeIndex) (h : tmTag d ∈ searchTags) :
       · have h2 : tmRank (.A n q) ≠ 2 := by simp [tmRank]; omega
         rw [ite_eq_right hn, ite_eq_right h2]
         simp [tmRank]
-  | _ =>
-      simp only [tmLieOut, tmOutTag, tmTag, tmRank, tmChar, tmDeg, TauCeti.PrimePower.card_def]; try
-      first | rfl | omega
+  | twistedA _ _ | C _ _ | twistedD _ _ | E6 _ | E7 _ | E8 _ | twistedE6 _ | trialityD4 _ | tits =>
+      simp only [tmLieOut, tmOutTag, tmTag, tmRank, tmChar, tmDeg, TauCeti.PrimePower.card_def]
+  | B _ _ | D _ _ | F4 _ | G2 _ =>
+      simp only [tmLieOut, tmOutTag, tmTag, tmRank, tmChar, tmDeg, TauCeti.PrimePower.card_def]
+      rfl
+  | suzuki _ | reeG2 _ | reeF4 _ =>
+      simp only [tmLieOut, tmOutTag, tmTag, tmDeg]
+      omega
 
 theorem tmPrime_dvd_factorial_div_two {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpn : p ≤ n) :
     p ∣ n.factorial / 2 := by

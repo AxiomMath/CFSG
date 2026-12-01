@@ -179,7 +179,7 @@ theorem card_le_of_isPCompIn (hodd : Odd (Nat.card F)) (hbig : 4 ≤ Nat.card F)
     have hconj : ∀ a : ↥H, ⁅a, a₁ * a₂⁆ ∈ O := by
       intro a
       rw [commutatorElement_def]
-      exact O.mul_mem (Subgroup.Normal.conj_mem inferInstance _ hmO a) (O.inv_mem hmO)
+      exact O.mul_mem (Subgroup.Normal.conj_mem _ hmO a) (O.inv_mem hmO)
     have hcomm_mem : ∀ (A : Subgroup ↥H) (a b : ↥H), a ∈ A → b ∈ A → ⁅a, b⁆ ∈ A := by
       intro A a b ha hb
       rw [commutatorElement_def]

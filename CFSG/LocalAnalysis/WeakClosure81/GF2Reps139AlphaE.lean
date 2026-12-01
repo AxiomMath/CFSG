@@ -111,7 +111,7 @@ theorem Std139.alpha_centralizer (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D 
     have h' : (0 : Module.End (ZMod 2) (Additive W)) = 1 := Subtype.ext_iff.mp h
     have h2 := congrArg (fun f : Module.End (ZMod 2) (Additive W) =>
       f (Additive.ofMul m)) h'
-    rw [LinearMap.zero_apply, Module.End.one_apply] at h2
+    rw [LinearMap.zero_apply, one_apply_eq_self] at h2
     exact hm (Additive.ofMul.injective h2.symm)
   have hDgt : 1 < Nat.card D := by
     rw [S.Dcard]

@@ -22,8 +22,7 @@ private theorem ggK1C_map_centralizer {r : ℕ} {K : Type} [Field K]
   constructor
   · rintro ⟨z, hz, rfl⟩
     have hz' := Subgroup.mem_centralizer_singleton_iff.mp hz
-    refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-    rw [← map_mul, ← map_mul, hz']
+    exact Subgroup.mem_centralizer_singleton_iff.mpr (hz'.map (proj r K))
   · intro hy
     obtain ⟨z, rfl⟩ := hb.2 y
     refine ⟨z, ?_, rfl⟩
@@ -31,7 +30,7 @@ private theorem ggK1C_map_centralizer {r : ℕ} {K : Type} [Field K]
     refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
     apply hb.1
     rw [map_mul, map_mul]
-    exact hy'
+    exact hy'.eq
 
 private theorem ggK1C_comm_iSup {G : Type} [Group G] {ι : Type} (A : ι → Subgroup G) (i : ι)
     (hcomm : ∀ j k : ι, j ≠ k → ∀ a ∈ A j, ∀ b ∈ A k, Commute a b) :

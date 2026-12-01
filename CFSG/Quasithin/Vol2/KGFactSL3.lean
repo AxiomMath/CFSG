@@ -354,7 +354,7 @@ theorem eq_of_inv_mul_mem_center {G : Type*} [Group G] {H : Subgroup G} (hH : �
           _ = (x : G)⁻¹ * f x * ((y : G)⁻¹ * f y) := by group }
   have htop : commutator ↥H = ⊤ := Group.isPerfect_def.1 (Subgroup.isPerfect_iff.2 hH)
   have h1 : (⟨h, hh⟩ : ↥H) ∈ z.ker :=
-    Abelianization.commutator_subset_ker z (htop ▸ Subgroup.mem_top _)
+    Group.Abelianization.commutator_le_ker z (htop ▸ Subgroup.mem_top _)
   rw [MonoidHom.mem_ker] at h1
   have h2 : h⁻¹ * f h = 1 := congrArg Subtype.val h1
   rw [inv_mul_eq_one] at h2

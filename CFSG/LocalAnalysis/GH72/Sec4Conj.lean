@@ -33,11 +33,9 @@ theorem map_C (φ : G ≃* G') (a : G) : (C a).map φ.toMonoidHom = C (φ a) := 
   rw [mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
   constructor
   · intro h
-    apply φ.symm.injective
-    simpa using h
+    simpa using h.map φ
   · intro h
-    have := congrArg φ.symm h
-    simpa using this
+    simpa using h.map φ.symm
 
 theorem map_sInf_equiv (e : G ≃* G') (s : Set (Subgroup G)) :
     (sInf s).map e.toMonoidHom = sInf ((fun N : Subgroup G => N.map e.toMonoidHom) '' s) := by

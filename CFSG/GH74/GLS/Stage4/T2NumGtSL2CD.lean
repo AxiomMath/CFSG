@@ -101,7 +101,7 @@ theorem sl2_cross_dim :
     rw [hmemVχ] at hv ⊢
     intro k
     have h1 : ρE k (ρE (sl2D s) v) = ρE (sl2D s) (ρE ((sl2D s)⁻¹ * (k : SL2 F) * sl2D s) v) := by
-      rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
       congr 2
       group
     have h2 : ρE ((sl2D s)⁻¹ * (k : SL2 F) * sl2D s) v =
@@ -116,7 +116,7 @@ theorem sl2_cross_dim :
     have h1 := hmaps s χ v hv
     rw [hbot, Submodule.mem_bot] at h1
     have h2 := congrArg (ρE (sl2D s)⁻¹) h1
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply,
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self,
       map_zero] at h2
     exact (Submodule.mem_bot E).mpr h2
   let I := {χ : K → E // Vχ χ ≠ ⊥}
@@ -129,7 +129,7 @@ theorem sl2_cross_dim :
     rw [hmemVχ] at hv
     have h1 : ρE ((k * l : K) : SL2 F) v = χ (k * l) • v := hv _
     have h2 : ρE ((k * l : K) : SL2 F) v = (χ k * χ l) • v := by
-      rw [show ((k * l : K) : SL2 F) = (k : SL2 F) * l from rfl, map_mul, Module.End.mul_apply,
+      rw [show ((k * l : K) : SL2 F) = (k : SL2 F) * l from rfl, map_mul, mul_apply_eq_comp,
         hv l, map_smul, hv k, smul_smul, mul_comm]
     have := h1.symm.trans h2
     exact (smul_left_injective E hv0 this).symm.symm

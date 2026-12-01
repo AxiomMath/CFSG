@@ -46,8 +46,8 @@ private theorem gkF_factorization_seven {K : Type}
   rw [h, Nat.factorization_def _ (Fact.out : Nat.Prime 7),
     show (4154781481226426191177580544000000 : ℕ) = 7 ^ 2 * 84791458800539310024032256000000 by
       norm_num,
-    padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem ggKGroupFusionAtFlatK_BM_free :
     GGKGroupFusionAtFlatK GGKFSporadicBM := by
@@ -93,7 +93,8 @@ theorem ggKGroupFusionAtFlatK_BM_free :
               ggSporK_bmCentreZ_M_five_of_simple hS, bmOrd_M_five⟩)
         · exact ggSporK_pair_of_inputsAK_of_simple .M 7 ggSporK_inner_M_of_simple
             (fun hS => ⟨fun _ => ggSporK_bmNoLiePComp_M_seven,
-              ggSporK_bmPPrimeCore_M_seven_of_simple hS, ggSporK_bmCentreZ_M_seven_of_simple hS,
+              ggSporK_bmPPrimeCore_M_seven_of_simple hS,
+              ggSporK_bmCentreZ_M_seven_of_simple hfin hS,
               bmOrd_M_seven⟩)
         · exact ggSporK_pair_of_elevenComp_of_simple .M ggSporK_inner_M_of_simple
             ggSporK_bmElevenComp_M_of_simple

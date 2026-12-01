@@ -27,7 +27,7 @@ private theorem comp_aeval_eq {A B : Type*} [AddCommGroup A] [Module (ZMod 2) A]
         Polynomial.C a * Polynomial.X ^ n * Polynomial.X := by
       rw [pow_succ, mul_assoc]
     rw [hsplit, map_mul (Polynomial.aeval f), map_mul (Polynomial.aeval g), Polynomial.aeval_X,
-      Polynomial.aeval_X, Module.End.mul_apply, Module.End.mul_apply, ih (f x), hι x]
+      Polynomial.aeval_X, mul_apply_eq_comp, mul_apply_eq_comp, ih (f x), hι x]
 
 theorem lemma52_module {E : Type*} [AddCommGroup E] [Module (ZMod 2) E] [Finite E] [Nontrivial E]
     (φ : Module.End (ZMod 2) E) {m : Polynomial (ZMod 2)} (hm : Irreducible m)

@@ -223,7 +223,7 @@ theorem pow_card_sq_sub_one_of_dihedral (M₀ : QuadModel QF V K γ)
     | zero => intro v; rfl
     | succ k ih =>
       intro v
-      rw [pow_succ, Module.End.mul_apply, pow_succ, LinearEquiv.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp, pow_succ, mul_apply_eq_comp]
       exact ih (T₂ v)
   have hT₂m : T₂ ^ m = 1 := by
     refine LinearMap.ext fun v => Subtype.ext ?_
@@ -231,8 +231,8 @@ theorem pow_card_sq_sub_one_of_dihedral (M₀ : QuadModel QF V K γ)
     have h1 : (T ^ m : M₀.E ≃ₗ[K] M₀.E) = 1 := by
       refine LinearEquiv.ext fun e => ?_
       have := congrArg (fun f : M₀.E →ₗ[K] M₀.E => f e) hTm
-      simp only [Module.End.coe_pow] at this
-      rw [LinearEquiv.coe_pow]
+      simp only [FunLike.coe_pow_eq_iterate] at this
+      rw [FunLike.coe_pow_eq_iterate]
       exact this
     rw [h1]
     rfl
@@ -255,15 +255,15 @@ theorem pow_card_sq_sub_one_of_dihedral (M₀ : QuadModel QF V K γ)
     induction j with
     | zero => rfl
     | succ j ih =>
-      rw [pow_succ, Module.End.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp]
       rw [show (T : M₀.E →ₗ[K] M₀.E) k = k from hk']
       exact ih
   have hrpow : ((T : M₀.E →ₗ[K] M₀.E) ^ (Nat.card K ^ 2 - 1)) r = r := by
     have h1 := congrArg (fun f : E₂ →ₗ[K] E₂ => ((f ⟨r, hr⟩ : E₂) : M₀.E)) hpow
-    simp only [hcoe, Module.End.one_apply] at h1
-    rw [Module.End.coe_pow]
+    simp only [hcoe, one_apply_eq_self] at h1
+    rw [FunLike.coe_pow_eq_iterate]
     have h2 : ((T ^ (Nat.card K ^ 2 - 1) : M₀.E ≃ₗ[K] M₀.E)) r = r := h1
-    rw [LinearEquiv.coe_pow] at h2
+    rw [FunLike.coe_pow_eq_iterate] at h2
     exact h2
   rw [map_add, hkpow, hrpow]
   rfl

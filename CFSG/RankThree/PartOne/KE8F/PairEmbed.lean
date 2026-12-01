@@ -123,7 +123,7 @@ theorem pair_A1_embedding {ℓ f : ℕ} [Fact ℓ.Prime] [CharP L ℓ] [IsAlgClo
     intro A B h
     ext i j
     have h1 := congrArg (fun X : SL(2, L) => (X : Matrix (Fin 2) (Fin 2) L) i j) h
-    simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+    simp only [SpecialLinearGroup.map_apply_coe,
       Matrix.map_apply] at h1
     exact (algebraMap k₂ L).injective h1
   set Bh : SL(2, k₂) →* SL2 L :=

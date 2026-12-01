@@ -82,7 +82,7 @@ private theorem ker_conjRep3 :
     intro a ha
     have := congrArg (fun f : Additive A ≃ₗ[ZMod 3] Additive A =>
       ((Additive.toMul (f (Additive.ofMul ⟨a, ha⟩)) : A) : G)) h1
-    simp only [conjRep3_apply, LinearEquiv.coe_one, id, toMul_ofMul] at this
+    simp only [conjRep3_apply, FunLike.coe_one_eq_id, id, toMul_ofMul] at this
     calc a * (x : G) = (x : G) * a * (x : G)⁻¹ * x := by rw [this]
       _ = x * a := by group
   · intro h1
@@ -90,7 +90,7 @@ private theorem ker_conjRep3 :
     intro v
     apply Additive.toMul.injective
     apply Subtype.ext
-    rw [conjRep3_apply, LinearEquiv.coe_one, id]
+    rw [conjRep3_apply, FunLike.coe_one_eq_id, id]
     have := Subgroup.mem_centralizer_iff.mp h1 _ (Additive.toMul v : A).2
     rw [← this]
     group
@@ -112,7 +112,7 @@ private def conjLin3 {V : Type*} [AddCommGroup V] [Module (ZMod 3) V] (e : V ≃
   invFun f := e.trans (f.trans e.symm)
   left_inv f := LinearEquiv.ext fun v => by simp
   right_inv f := LinearEquiv.ext fun v => by simp
-  map_mul' f g := LinearEquiv.ext fun v => by simp [LinearEquiv.mul_apply]
+  map_mul' f g := LinearEquiv.ext fun v => by simp [mul_apply_eq_comp]
 
 private noncomputable def toGL3 {V : Type*} [AddCommGroup V] [Module (ZMod 3) V]
     (e : V ≃ₗ[ZMod 3] (Fin 3 → ZMod 3)) : (V ≃ₗ[ZMod 3] V) ≃* GL (Fin 3) (ZMod 3) :=

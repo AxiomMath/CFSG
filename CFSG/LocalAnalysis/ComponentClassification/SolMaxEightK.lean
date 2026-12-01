@@ -50,7 +50,7 @@ theorem inf_centralizer_le_zpowers_of_three [Finite X]
   set C := Q ⊓ centralizer ({s} : Set X) with hCdef
   have hC2 : IsPGroup 2 C := hQ2.to_le inf_le_left
   have hyC : ∀ y : X, y ∈ C ↔ y ∈ Q ∧ y * s = s * y := fun y => by
-    rw [hCdef, mem_inf, mem_centralizer_singleton_iff]
+    rw [hCdef, mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
   set w := ρ ⟨g * x * g⁻¹, hHN (hgC x hxs)⟩ with hwdef
   have hw3 : w ^ 3 ^ a = 1 := by
     have h1 : (g * x * g⁻¹) ^ 3 ^ a = 1 := by
@@ -130,7 +130,7 @@ theorem signalizerNineEightKernelCentralizerInput_holds
   have hC2 : IsPGroup 2 C := hQ2.to_le hCQ'
   have hCN : C ≤ normalizer (M : Set X) := fun y hy => hHN (hQK (hCQ' hy)).1
   have hyC : ∀ y : X, y ∈ C ↔ y ∈ Q ∧ y * s = s * y := fun y => by
-    rw [hCdef, mem_inf, mem_centralizer_singleton_iff]
+    rw [hCdef, mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
   have hsNC : s ∈ normalizer (C : Set X) :=
     Subgroup.centralizer_le_normalizer (C : Set X)
       (mem_centralizer_iff.mpr fun y hy => ((hyC y).mp hy).2)

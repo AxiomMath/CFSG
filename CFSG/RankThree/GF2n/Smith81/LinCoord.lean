@@ -220,7 +220,7 @@ theorem linNonswapStatement_holds : LinNonswapStatement := by
     have h1 : φ (⟨t, ht⟩ * ⟨t, ht⟩) = 1 := (hφker _).mpr htt
     intro e
     have := LinearEquiv.congr_fun h1 e
-    rwa [map_mul, LinearEquiv.mul_apply] at this
+    rwa [map_mul, mul_apply_eq_comp] at this
   have hP : C.Preserves (φ ⟨t, ht⟩) := by
     rcases hps ⟨t, ht⟩ with hP | hSw
     · exact hP

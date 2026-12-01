@@ -22,10 +22,10 @@ theorem le_normalizer_map_subtype {H : Subgroup X} (N : Subgroup H) [N.Normal] :
   intro w
   constructor
   · rintro ⟨o, ho, rfl⟩
-    exact ⟨⟨c, hc⟩ * o * ⟨c, hc⟩⁻¹, Subgroup.Normal.conj_mem ‹_› o ho _, by simp⟩
+    exact ⟨⟨c, hc⟩ * o * ⟨c, hc⟩⁻¹, Subgroup.Normal.conj_mem o ho ⟨c, hc⟩, by simp⟩
   · rintro ⟨o, ho, hoe⟩
     refine ⟨⟨c, hc⟩⁻¹ * o * ⟨c, hc⟩, ?_, ?_⟩
-    · have := Subgroup.Normal.conj_mem ‹_› o ho (⟨c, hc⟩⁻¹)
+    · have := Subgroup.Normal.conj_mem o ho (⟨c, hc⟩⁻¹)
       simpa using this
     · simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv] at hoe ⊢
       rw [hoe]

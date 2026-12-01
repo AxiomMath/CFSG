@@ -277,7 +277,7 @@ theorem inf_centralizer_Ex :
   · rintro _ ⟨x, hx, rfl⟩
     obtain ⟨hxE, hxC⟩ := mem_inf.1 hx
     refine mem_inf.2 ⟨⟨x, hxE, rfl⟩, mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hxC]
+    exact Commute.map (mem_centralizer_singleton_iff.1 hxC) (π₂q e)
 
 include h hL in
 theorem card_inf_Ex :
@@ -420,8 +420,8 @@ theorem Kt_inf_centralizer (hz : center ↥(Kt J₀) = ⊥)
     have hxD : π₂q e x ∈ Dq e J₀ := by
       rw [← map_Kt_π₂ hL]
       exact ⟨x, hxK, rfl⟩
-    have hxC' : π₂q e x ∈ centralizer ({π₂q e t} : Set (Xq e)) := by
-      rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hxC]
+    have hxC' : π₂q e x ∈ centralizer ({π₂q e t} : Set (Xq e)) :=
+      mem_centralizer_singleton_iff.2 (Commute.map (mem_centralizer_singleton_iff.1 hxC) (π₂q e))
     have hxJ : π₂q e x ∈ (J₀.map (π₁q e)).map (θq e) := by
       rw [← hDJ]
       exact mem_inf.2 ⟨hxD, hxC'⟩

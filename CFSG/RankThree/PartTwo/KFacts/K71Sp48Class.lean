@@ -19,7 +19,7 @@ variable {F : Type} [Field F]
 theorem spForm_apply (u v : Fin 2 ⊕ Fin 2 → F) :
     spForm u v = u (.inl 0) * v (.inr 0) + u (.inl 1) * v (.inr 1) - u (.inr 0) * v (.inl 0) -
       u (.inr 1) * v (.inl 1) := by
-  simp [spForm, dotProduct, mulVec, Fintype.sum_sum_type, Fin.sum_univ_two, one_apply]
+  simp [spForm, dotProduct, mulVec, Fintype.sum_sum_type, Fin.sum_univ_two]
   ring
 
 theorem spForm_self (u : Fin 2 ⊕ Fin 2 → F) : spForm u u = 0 := by
@@ -86,7 +86,7 @@ theorem transpose_mul_mul_apply_eq_spForm (P : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 �
     (Pᵀ * fromBlocks 0 1 (-1) 0 * P : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) k l =
       spForm (fun i => P i k) (fun i => P i l) := by
   rw [spForm_apply]
-  simp [Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, one_apply]
+  simp [Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two]
   ring
 
 end Form
@@ -113,10 +113,10 @@ theorem sp4ColMat_gram (e f : Fin 2 → Fin 2 ⊕ Fin 2 → F)
   rcases k with i | i <;> rcases l with j | j
   · simp only [sp4ColMat_apply, Sum.elim_inl, fromBlocks_apply₁₁, Matrix.zero_apply]
     exact hee i j
-  · simp only [sp4ColMat_apply, Sum.elim_inl, Sum.elim_inr, fromBlocks_apply₁₂, one_apply]
+  · simp only [sp4ColMat_apply, Sum.elim_inl, Sum.elim_inr, fromBlocks_apply₁₂]
     exact hef i j
   · simp only [sp4ColMat_apply, Sum.elim_inl, Sum.elim_inr, fromBlocks_apply₂₁,
-      Matrix.neg_apply, one_apply]
+      Matrix.neg_apply]
     rw [spForm_swap, hef j i]
     by_cases h : i = j
     · subst h
@@ -378,7 +378,7 @@ theorem exists_conj_eq_sp4T_of_basis {x : StatedSp 2 F} {e₀ e₁ f₀ f₁ : F
   rcases k with j | j <;> fin_cases j <;>
     simp [Fintype.sum_sum_type, Fin.sum_univ_two, planeBlock,
       CFSG.LieType.SteinbergBR.EvenSp.planeMat, ordThreeMat, a1, a2, a3, a4, CharTwo.neg_eq]
-  all_goals ring
+  ring
 
 theorem exists_conj_eq_sp4TT_of_basis {x : StatedSp 2 F} {e₀ e₁ f₀ f₁ : Fin 2 ⊕ Fin 2 → F}
     (p1 : spForm e₀ f₀ = 1) (p2 : spForm e₁ f₁ = 1) (p3 : spForm e₀ e₁ = 0)

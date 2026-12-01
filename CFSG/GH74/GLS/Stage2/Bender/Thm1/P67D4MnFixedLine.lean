@@ -60,7 +60,7 @@ theorem d4MnFL_mapsRootLines_conj_diagramMap {L : Type} [Field L] {g : ModGL Twi
   have h2 : permLattice TwistTag.D4.perm (w • permLattice TwistTag.D4.perm.symm α) = w • α := by
     rw [← (mem_relWeylTwist_iff_smul TwistTag.D4).1 hw,
       LieType.Chevalley.permLattice_permLattice_symm]
-  rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply, h1, hc, map_smul,
+  rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, h1, hc, map_smul,
     diagramMap_rootVec _ _ _ (IsRoot.smul hβ w), h2]
 
 theorem d4MnFL_mapsRootLines_conj_diagramMap_inv {L : Type} [Field L]
@@ -74,7 +74,7 @@ theorem d4MnFL_mapsRootLines_conj_diagramMap_inv {L : Type} [Field L]
   refine ⟨c, ?_⟩
   have h2 : w • permLattice TwistTag.D4.perm α = permLattice TwistTag.D4.perm (w • α) :=
     (mem_relWeylTwist_iff_smul TwistTag.D4).1 hw α
-  rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+  rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
     diagramMap_rootVec _ _ _ hα, hc, map_smul, h2,
     d4MnFL_diagramMap_inv_rootVec_perm (IsRoot.smul hα w)]
 

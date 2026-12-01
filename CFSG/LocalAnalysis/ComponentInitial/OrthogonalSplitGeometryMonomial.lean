@@ -70,7 +70,7 @@ theorem wtLin_mul {σ : Equiv.Perm (Fin r ⊕ Fin r)} (hσ : σ ∈ signedPermGr
     rw [LinearEquiv.coe_ofLinearMap, Subgroup.coe_one, wtLin_one]
     rfl
   map_mul' σ τ := LinearEquiv.ext fun x => by
-    rw [LinearEquiv.coe_ofLinearMap, Subgroup.coe_mul, wtLin_mul σ.2, LinearEquiv.mul_apply,
+    rw [LinearEquiv.coe_ofLinearMap, Subgroup.coe_mul, wtLin_mul σ.2, mul_apply_eq_comp,
       LinearEquiv.coe_ofLinearMap, LinearEquiv.coe_ofLinearMap]
     rfl
 

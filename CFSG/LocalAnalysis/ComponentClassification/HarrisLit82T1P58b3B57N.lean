@@ -241,8 +241,7 @@ theorem lemma57_fourGroup_of_fix {z₁ z₂ : G} (hz₂ : orderOf z₂ = 2) {L K
     rw [hAdef, inf_subgroupOf_right]
     ext x
     rw [mem_subgroupOf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
-      Subtype.ext_iff]
-    rfl
+      ← Submonoid.commute_coe_coe]
   rw [hCz] at hle
   have hmap := map_mono (f := E.subtype) hle
   rw [Subgroup.map_sup, subgroupOf_map_subtype, inf_eq_left.mpr hAE,
@@ -369,8 +368,7 @@ theorem lemma57_fourGroup_map_of_fix {z₁ z₂ : G} (hz₂ : orderOf z₂ = 2) 
     rw [inf_comm, inf_subgroupOf_right]
     ext x
     rw [mem_subgroupOf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
-      Subtype.ext_iff]
-    rfl
+      ← Submonoid.commute_coe_coe]
   rw [hC] at h2
   exact F3L221.isSolvableTwoComponentIn_map_mk (by rw [Subgroup.orderOf_mk]; exact hz₂) h2
 

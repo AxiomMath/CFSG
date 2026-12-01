@@ -242,7 +242,7 @@ theorem aSet_succ_eq_empty (hn : 2 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
     rw [mQuot_bot_eq_rk, mQuot_bot_eq_rk] at h1
     have h2 : rk ↥(Subgroup.zpowers a) = 1 := by
       unfold rk
-      rw [Nat.card_zpowers, hoa, padicValNat_self]
+      rw [Nat.card_zpowers, hoa, Nat.padicValNat_def, Nat.Prime.multiplicity_self]
     omega
   have hsl := isSemilinear_fieldAut hΓ ⟨a, hAN haA⟩
   set σ := fieldAut hΓ ⟨a, hAN haA⟩

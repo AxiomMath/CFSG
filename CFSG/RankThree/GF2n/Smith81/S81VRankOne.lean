@@ -120,8 +120,8 @@ theorem a_mem_fix (g : D.Pg) {v : V} (hv : v ∈ D.fix) : D.a g v ∈ D.fix := b
   have h2 := D.Ad_spec g ((D.Ad g).symm n)
   rw [h1] at h2
   have h3 : ∀ x : V, (D.a g)⁻¹ (D.a g x) = x := fun x => by
-    rw [← LinearEquiv.mul_apply, inv_mul_cancel, one_apply_aux]
-  rw [h2, LinearEquiv.mul_apply, LinearEquiv.mul_apply, h3, hv]
+    rw [← mul_apply_eq_comp, inv_mul_cancel, one_apply_aux]
+  rw [h2, mul_apply_eq_comp, mul_apply_eq_comp, h3, hv]
 
 omit [CharP K 2] in
 theorem exists_scalar [FiniteDimensional K V] (hfix : finrank K D.fix = 1) {v₀ : V}
@@ -145,7 +145,7 @@ theorem exists_char [Fintype K] [FiniteDimensional K V] (hfix : finrank K D.fix 
   have hmul : ∀ c c' : Kˣ, χ (c * c') = χ c * χ c' := by
     intro c c'
     have key : D.a (D.d (c * c')) v₀ = (χ c * χ c') • v₀ := by
-      rw [map_mul, map_mul, LinearEquiv.mul_apply, hχ c', map_smul, hχ c, smul_smul,
+      rw [map_mul, map_mul, mul_apply_eq_comp, hχ c', map_smul, hχ c, smul_smul,
         mul_comm (χ c') (χ c)]
     apply smul_left_injective K hv0
     show χ (c * c') • v₀ = (χ c * χ c') • v₀
@@ -195,9 +195,9 @@ theorem ker_fixes_sv [FiniteDimensional K V] (hfix : finrank K D.fix = 1) {v₀ 
       _ = D.s * (D.ρ n * D.ρ n) * D.s := by rw [D.s_sq, mul_one]; simp only [mul_assoc]
       _ = 1 := by rw [D.ρ_mul_self, mul_one, D.s_sq]
   have hss : ∀ x : V, D.s (D.s x) = x := fun x => by
-    rw [← LinearEquiv.mul_apply, D.s_sq, one_apply_aux]
+    rw [← mul_apply_eq_comp, D.s_sq, one_apply_aux]
   have h1 : D.a g (D.a g v₀) = v₀ := by
-    rw [← LinearEquiv.mul_apply, hsq, one_apply_aux]
+    rw [← mul_apply_eq_comp, hsq, one_apply_aux]
   have hcc : c * c = 1 := by
     apply smul_left_injective K hv0
     show (c * c) • v₀ = (1 : K) • v₀
@@ -210,7 +210,7 @@ theorem ker_fixes_sv [FiniteDimensional K V] (hfix : finrank K D.fix = 1) {v₀ 
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   have h3 : (c - 1) * (c - 1) = 0 := by linear_combination hcc + (1 - c) * h2
   have hc1 : c = 1 := sub_eq_zero.mp (mul_self_eq_zero.mp h3)
-  rw [hρ, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hss, hc, map_smul, hc1, one_smul]
+  rw [hρ, mul_apply_eq_comp, mul_apply_eq_comp, hss, hc, map_smul, hc1, one_smul]
 
 end RankOneData
 

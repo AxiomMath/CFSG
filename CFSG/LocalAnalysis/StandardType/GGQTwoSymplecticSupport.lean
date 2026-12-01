@@ -55,12 +55,12 @@ theorem conj_mem_fixedFactor_of_fix_range (a : StatedSp n K) {t g : StatedSp n K
     obtain ⟨v, hv⟩ := hw
     apply spEnd_injective' a⁻¹
     have hconj : spEnd a⁻¹ (spEnd (a * g * a⁻¹) w) = spEnd g (spEnd a⁻¹ w) := by
-      rw [← Module.End.mul_apply, ← spEnd_mul,
-        show a⁻¹ * (a * g * a⁻¹) = g * a⁻¹ by group, spEnd_mul, Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, ← spEnd_mul,
+        show a⁻¹ * (a * g * a⁻¹) = g * a⁻¹ by group, spEnd_mul, mul_apply_eq_comp]
     have hw' : spEnd a⁻¹ w = (spEnd t - 1) (spEnd a⁻¹ v) := by
-      rw [← hv, LinearMap.sub_apply, Module.End.one_apply, map_sub,
-        ← Module.End.mul_apply, ← spEnd_mul,
-        show a⁻¹ * (a * t * a⁻¹) = t * a⁻¹ by group, spEnd_mul, Module.End.mul_apply]
+      rw [← hv, LinearMap.sub_apply, one_apply_eq_self, map_sub,
+        ← mul_apply_eq_comp, ← spEnd_mul,
+        show a⁻¹ * (a * t * a⁻¹) = t * a⁻¹ by group, spEnd_mul, mul_apply_eq_comp]
       rfl
     rw [hconj, hw']
     exact hW _ ⟨spEnd a⁻¹ v, rfl⟩

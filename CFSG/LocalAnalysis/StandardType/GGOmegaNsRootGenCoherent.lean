@@ -116,18 +116,18 @@ theorem exists_coherentFrame {k : ℕ} {U : Fin k → Submodule F V} {e : Fin k 
       mem_primaryComponent.mp (hU j hx)
     have hcomp : aeval ((e j : V ≃ₗ[F] V) : V →ₗ[F] V) ((h j0).comp (X ^ m j)) x = 0 := by
       obtain ⟨q, hq⟩ := hmdiv j
-      rw [hq, map_mul, Module.End.mul_apply]
+      rw [hq, map_mul, mul_apply_eq_comp]
       calc ((aeval ((e j : V ≃ₗ[F] V) : V →ₗ[F] V)) (h j))
             (((aeval ((e j : V ≃ₗ[F] V) : V →ₗ[F] V)) q) x)
           = (((aeval ((e j : V ≃ₗ[F] V) : V →ₗ[F] V)) (h j)) *
               ((aeval ((e j : V ≃ₗ[F] V) : V →ₗ[F] V)) q)) x :=
-            (Module.End.mul_apply _ _ _).symm
+            (mul_apply_eq_comp _ _ _).symm
         _ = (((aeval ((e j : V ≃ₗ[F] V) : V →ₗ[F] V)) q) *
               ((aeval ((e j : V ≃ₗ[F] V) : V →ₗ[F] V)) (h j))) x := by
             rw [← map_mul, ← map_mul, mul_comm]
         _ = ((aeval ((e j : V ≃ₗ[F] V) : V →ₗ[F] V)) q)
               (((aeval ((e j : V ≃ₗ[F] V) : V →ₗ[F] V)) (h j)) x) :=
-            Module.End.mul_apply _ _ _
+            mul_apply_eq_comp _ _ _
         _ = 0 := by rw [hxj, LinearMap.map_zero]
     have hcomp2 : aeval (((e j : V ≃ₗ[F] V) : V →ₗ[F] V) ^ m j) (h j0) x = 0 := by
       rwa [Polynomial.aeval_comp, map_pow, aeval_X] at hcomp
@@ -149,8 +149,8 @@ theorem exists_coherentFrame {k : ℕ} {U : Fin k → Submodule F V} {e : Fin k 
         ((h j0).coeff 1) • ((e' j : V ≃ₗ[F] V) : V →ₗ[F] V) + 1 : Module.End F V)) x = 0 := by
       rw [← hpoly]
       exact hcomp3
-    simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply] at h0x
-    rw [pow_two, Module.End.mul_apply, add_assoc] at h0x
+    simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self] at h0x
+    rw [pow_two, mul_apply_eq_comp, add_assoc] at h0x
     have hEq : ((e' j : V ≃ₗ[F] V) : V →ₗ[F] V) (((e' j : V ≃ₗ[F] V) : V →ₗ[F] V) x) =
         ((h j0).coeff 1) • ((e' j : V ≃ₗ[F] V) : V →ₗ[F] V) x + x := by
       have h0' : ((e' j : V ≃ₗ[F] V) : V →ₗ[F] V)
@@ -230,7 +230,7 @@ theorem exists_coherentFrame {k : ℕ} {U : Fin k → Submodule F V} {e : Fin k 
         induction n with
         | zero => simp
         | succ n ih =>
-          rw [pow_succ, LinearEquiv.mul_apply, hF.apply_of_perp j x hx, ih]
+          rw [pow_succ, mul_apply_eq_comp, hF.apply_of_perp j x hx, ih]
       exact hfix (m j)
     · intro j x hx
       rw [show (e' j : V ≃ₗ[F] V) = (e j : V ≃ₗ[F] V) ^ m j from hcoe j]
@@ -240,7 +240,7 @@ theorem exists_coherentFrame {k : ℕ} {U : Fin k → Submodule F V} {e : Fin k 
         | zero => intro y hy; simpa using hy
         | succ n ih =>
           intro y hy
-          rw [pow_succ, LinearEquiv.mul_apply]
+          rw [pow_succ, mul_apply_eq_comp]
           exact ih _ (hF.maps_to j y hy)
       exact hmap (m j) x hx
     · intro j x hx hfix

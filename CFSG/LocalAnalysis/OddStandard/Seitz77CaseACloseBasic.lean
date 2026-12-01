@@ -98,7 +98,7 @@ theorem inf_centralizer_eq_W₀ {s : G} (hs : s ∈ S₀) (hsW : s ∉ W) :
   ext w
   rw [mem_inf, mem_centralizer_singleton_iff, S.mem_W₀_iff]
   refine and_congr_right fun hw => ?_
-  rw [eq_comm, S.commute_iff hs hw, mul_eq_zero]
+  rw [commute_iff_eq, eq_comm, S.commute_iff hs hw, mul_eq_zero]
   exact ⟨fun h => h.resolve_left hκ, Or.inr⟩
 
 theorem card_W₀ : Nat.card W₀ = 16 := by

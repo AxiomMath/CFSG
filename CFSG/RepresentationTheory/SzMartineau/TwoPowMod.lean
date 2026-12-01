@@ -195,7 +195,7 @@ private lemma multiset_sum_two_pow_ne_zero {f : ℕ} (hf : 2 ≤ f) (n : ℕ) :
     ∀ M : Multiset ℕ, M.card = n → (∀ x ∈ M, x < f) → M ≠ 0 → M.card < f →
       (M.map fun u => (2 : ZMod (2 ^ f - 1)) ^ u).sum ≠ 0 := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro M hcard hlt hne hcardf
     by_cases hnodup : M.Nodup
     · exact multiset_sum_two_pow_ne_zero_of_nodup hf hnodup hlt hne hcardf

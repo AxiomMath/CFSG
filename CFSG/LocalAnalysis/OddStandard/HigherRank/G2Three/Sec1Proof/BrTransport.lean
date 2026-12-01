@@ -20,7 +20,7 @@ private lemma centEl_map_equiv (e : G ≃* G') (V : Subgroup G) (y : G) :
   · rintro ⟨hxV, hx⟩
     exact ⟨hxV, by apply e.injective; rw [map_mul, map_mul, e.apply_symm_apply, hx]⟩
   · rintro ⟨hxV, hx⟩
-    exact ⟨hxV, by rw [← e.apply_symm_apply x, ← map_mul, ← map_mul, hx]⟩
+    exact ⟨hxV, by simpa [e.apply_symm_apply] using hx.map e.toMonoidHom⟩
 
 @[expose] noncomputable def G23Base.transport (e : G ≃* G') (b : G23Base G) : G23Base G' where
   L := b.L.map e.toMonoidHom

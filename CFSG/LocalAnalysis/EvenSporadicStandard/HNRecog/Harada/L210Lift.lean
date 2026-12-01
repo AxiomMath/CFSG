@@ -154,8 +154,9 @@ theorem noA5_Aq (hF : Facts210 G t z) :
     rw [Subgroup.mem_inf]
     constructor
     · rw [Subgroup.mem_centralizer_singleton_iff]
-      have hmt : m * t' = t' * m := Subgroup.mem_centralizer_singleton_iff.mp (hY0_cent hm)
-      have hc := congrArg (fun x : ↥(Mgrp z) => (x : G)) hmt
+      have hmt : Commute m t' := Subgroup.mem_centralizer_singleton_iff.mp (hY0_cent hm)
+      have hc := congrArg (fun x : ↥(Mgrp z) => (x : G)) hmt.eq
+      show (m : G) * t = t * (m : G)
       simpa [t'] using hc
     · rw [Subgroup.mem_centralizer_singleton_iff]
       exact Subgroup.mem_centralizer_singleton_iff.mp m.2

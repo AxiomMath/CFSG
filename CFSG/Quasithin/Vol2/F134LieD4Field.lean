@@ -21,7 +21,7 @@ theorem units_map_entrywiseHom_eq_pow {τ : Tag} {K : Type} [Field K] {δ : K �
     induction k with
     | zero => simp
     | succ k ih =>
-      rw [pow_succ, Units.val_mul, Module.End.mul_apply, hc, map_smul, ih, smul_smul, pow_succ,
+      rw [pow_succ, Units.val_mul, mul_apply_eq_comp, hc, map_smul, ih, smul_smul, pow_succ,
         mul_comm]
   rw [hpow, Units.coe_map]
   change entrywise δ (g : Module.End K (RootModule τ K)) (Finsupp.single b 1) = _

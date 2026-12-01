@@ -943,7 +943,7 @@ theorem sectionAct_dual_on_quotient {n : ℕ} (hn : 3 ≤ n)
       rw [← Matrix.GeneralLinearGroup.coe_inv A, thetaVec_mulVec]
       congr 1
       ext i j
-      simp [Bmat, Ainv, Matrix.map_apply]
+      simp only [Matrix.map_apply, Bmat, Ainv, RingEquiv.apply_symm_apply]
     calc
       M₀.B (coord₂ (M₀ := M₀) rfl hX₂Q ψ₂ (thetaVec (K := K) θ u))
           (T (M₀.π (v : G))) =
@@ -980,7 +980,8 @@ theorem sectionAct_dual_on_quotient {n : ℕ} (hn : 3 ≤ n)
       rw [thetaVec_mulVec]
       congr 1
       ext j k
-      simp [Bmat, Ainv, Matrix.map_apply, Matrix.transpose_apply]
+      simp only [Matrix.map_apply, Matrix.transpose_apply, Bmat, Ainv,
+        RingEquiv.apply_symm_apply]
     change θ ((Bmatᵀ *ᵥ rieszVec (K := K)
       (dualFun (M₀ := M₀) rfl hX₂Q hstable ψ₂ θ hθ (v : G))) i) =
       (Ainvᵀ *ᵥ thetaVec (K := K) θ (rieszVec (K := K)

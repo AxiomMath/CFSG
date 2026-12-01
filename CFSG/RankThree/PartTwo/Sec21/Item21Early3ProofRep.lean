@@ -115,7 +115,7 @@ theorem exists_rep_of_critical {X : Type} [Group X] [Finite X] (hX : SectionFour
     refine LinearMap.ext fun w => ?_
     obtain ⟨x, hx⟩ := QuotientGroup.mk_surjective (Additive.toMul w)
     have hwx : w = Additive.ofMul (x : D ⧸ frattini D) := by rw [hx]; rfl
-    rw [hwx, hR, LinearMap.neg_apply, Module.End.one_apply, ← ofMul_inv]
+    rw [hwx, hR, LinearMap.neg_apply, one_apply_eq_self, ← ofMul_inv]
     exact congrArg Additive.ofMul (ha₀ x)
   have hfin4 : Module.finrank (ZMod p) (Additive (D ⧸ frattini D)) = 4 := by
     have hpow := Module.natCard_eq_pow_finrank (K := ZMod p) (V := Additive (D ⧸ frattini D))
@@ -217,7 +217,6 @@ theorem exists_critical_of_sec21 (hOrd : KS213Order)
     obtain ⟨hp3, hne⟩ := hSp p hp hpS
     obtain ⟨D, hD⟩ := Sec4.Census.exists_criticalAt (by omega) hne
     have heven := hO p hp hp3 D hD
-    rw [Nat.not_odd_iff_even] at heven
     obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.centralizer (D : Set L)) 2
       (even_iff_two_dvd.mp heven)
     have ht' : orderOf (t : L) = 2 := by rwa [Subgroup.orderOf_coe]

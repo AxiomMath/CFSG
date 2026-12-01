@@ -20,7 +20,7 @@ omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
 theorem pow_apply_eq_self {f : V ≃ₗ[F] V} {x : V} (h : f x = x) (k : ℕ) : (f ^ k) x = x := by
   induction k with
   | zero => rfl
-  | succ k ih => rw [pow_succ, LinearEquiv.mul_apply, h, ih]
+  | succ k ih => rw [pow_succ, mul_apply_eq_comp, h, ih]
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
 theorem pow_apply_eq_of_apply_eq {f g : V ≃ₗ[F] V} {W : Submodule F V} (hgW : ∀ x ∈ W, g x ∈ W)
@@ -29,7 +29,7 @@ theorem pow_apply_eq_of_apply_eq {f g : V ≃ₗ[F] V} {W : Submodule F V} (hgW 
   | zero => intro x _; rfl
   | succ k ih =>
     intro x hx
-    rw [pow_succ, pow_succ, LinearEquiv.mul_apply, LinearEquiv.mul_apply, h x hx]
+    rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, h x hx]
     exact ih _ (hgW x hx)
 
 omit [Finite F] [CharP F 2] in
@@ -186,7 +186,7 @@ theorem IsPlaneDecomp.closure_eq_of_exists_pow (hU : IsPlaneDecomp Q Bb ⊤ U)
         Subgroup.pow_mem _ (Subgroup.subset_closure (Set.mem_range_self a)) k
       have hinv : ∀ (y : V) (f : V ≃ₗ[F] V), f y = y → f⁻¹ y = y := fun y f hf => by
         have h1 : (f⁻¹ * f) y = y := by rw [inv_mul_cancel]; rfl
-        rw [LinearEquiv.mul_apply, hf] at h1
+        rw [mul_apply_eq_comp, hf] at h1
         exact h1
       have hb' : (e a ^ k)⁻¹ * b ∈ Subgroup.closure (Set.range e) := by
         refine ih _ (Bb.mul_mem (Bb.inv_mem (Bb.pow_mem (hmem a) k)) hb) ?_

@@ -258,7 +258,7 @@ theorem four_identity {t : F} (ht : t ≠ 0) :
   all_goals simp only [mul_val_apply, uT_val, wGL_val, wGL_inv_val, dg_val]
   all_goals simp
   all_goals field_simp
-  all_goals ring
+  ring
 
 theorem upper_decomp_left {g : GL (Fin 2) F} (h10 : g.1 1 0 = 0) :
     uT (-(g.1 0 1 / g.1 1 1)) * g ∈ diagGL F := by

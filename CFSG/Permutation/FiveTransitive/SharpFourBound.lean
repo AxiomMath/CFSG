@@ -75,7 +75,7 @@ theorem exists_maps_embedding
   refine ⟨g, ?_⟩
   intro i
   have hi := congrArg (fun e : Fin 4 ↪ X ↦ e i) hg
-  simpa [Function.Embedding.smul_apply] using hi
+  simpa [smul_apply] using hi
 
 @[expose] noncomputable def sharpLift
     (h4 : MulAction.IsMultiplyPretransitive G X 4)

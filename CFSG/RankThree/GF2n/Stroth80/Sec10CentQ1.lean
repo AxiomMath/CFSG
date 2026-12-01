@@ -59,13 +59,13 @@ private theorem card_inf_QB_eq_mul (hc : Ctx M Q Z B) {t : G}
     · rintro ⟨a, ha, haQ, rfl⟩
       obtain ⟨haA, haQ1⟩ := Subgroup.mem_inf.mp ha
       refine Submodule.mem_inf.mpr ⟨(hWmem _).mp (M₀.pi_mem_img haA haQ), ?_⟩
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       exact (comm_mem_iff_fix htQ hτπ haQ).mp ((hc.mem_Q1_iff htM).mp haQ1).2
     · rintro ⟨heW, heF⟩
       obtain ⟨a, haA, haQ, rfl⟩ := (hWmem e).mpr heW
       have hker : (τ : M₀.E →ₗ[K] M₀.E) (M₀.π a) = M₀.π a := by
         have h := LinearMap.mem_ker.mp heF
-        rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h
+        rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h
         exact h
       have haQ1 : a ∈ Q1 hc t :=
         (hc.mem_Q1_iff htM).mpr ⟨haQ, (comm_mem_iff_fix htQ hτπ haQ).mpr hker⟩
@@ -186,7 +186,7 @@ private theorem comm_inf_QB_mem_Z_of_ker (hc : Ctx M Q Z B) {n : ℕ} (H : Sec10
     apply hr₀Q1
     refine (hc.mem_Q1_iff htM).mpr ⟨hr₀Q, ?_⟩
     have h := LinearMap.mem_ker.mp hker
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h
     exact (comm_mem_iff_fix htQ hτπ hr₀Q).mpr h
   have hπr₀not : M₀.π r₀ ∉ W ⊓ LinearMap.ker ((τ : M₀.E →ₗ[K] M₀.E) - 1) :=
     fun h => hπr₀ker (Submodule.mem_inf.mp h).2
@@ -204,7 +204,7 @@ private theorem comm_inf_QB_mem_Z_of_ker (hc : Ctx M Q Z B) {n : ℕ} (H : Sec10
   obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hcspan
   have hτf : τ f = f := by
     have h := LinearMap.mem_ker.mp (Submodule.mem_inf.mp hf).2
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h
     exact h
   have hTv : T (M₀.π r₀) = M₀.π r₀ := by
     have h : ⁅x, r₀⁆ ∈ Z := by rw [hx1]; exact Z.one_mem

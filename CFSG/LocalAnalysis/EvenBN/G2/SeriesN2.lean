@@ -222,7 +222,7 @@ theorem sup_eq_of_exactClosure {M : Type} [Group M] [Finite M] {A : Subgroup M} 
       refine ⟨_, hyP, ?_⟩
       have hσψ := hψτ x ⟨τ⁻¹ * (x : M) * τ, hyN⟩ rfl
       apply Subtype.ext
-      rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+      rw [Matrix.SpecialLinearGroup.map_apply_coe]
       exact hσψ
     have htop := field_eq_top_of_frobenius hk₂ (T := T.map ψ.toMonoidHom)
       (V := (P : Subgroup N).map ψ.toMonoidHom)

@@ -17,7 +17,7 @@ theorem exists_conj_of_forall_mul_inv_mem_center {Q : Type} [Group Q] [Finite Q]
     (hE : IsExtraspecialPGroup 2 Q) (γ : Q ≃* Q)
     (hγ : ∀ x : Q, γ x * x⁻¹ ∈ Subgroup.center Q) : ∃ q : Q, ∀ x : Q, γ x = q * x * q⁻¹ := by
   classical
-  let : Module (ZMod 2) (Additive (Abelianization Q)) :=
+  let : Module (ZMod 2) (Additive (Group.Abelianization Q)) :=
     CFSG.GroupTheory.extraspecialQuotientModule hE
   have hmul : ∀ x y : Q, ind (γ (x * y) * (x * y)⁻¹) =
       ind (γ x * x⁻¹) + ind (γ y * y⁻¹) := by
@@ -37,19 +37,19 @@ theorem exists_conj_of_forall_mul_inv_mem_center {Q : Type} [Group Q] [Finite Q]
         rfl
       map_mul' := fun x y => by
         rw [hmul x y, ofAdd_add] }
-  let ℓV : Additive (Abelianization Q) →ₗ[ZMod 2] ZMod 2 :=
-    AddMonoidHom.toZModLinearMap 2 (MonoidHom.toAdditive (Abelianization.lift μ))
-  have hℓV : ∀ x : Q, ℓV (Additive.ofMul (Abelianization.of x)) = ind (γ x * x⁻¹) := fun x => by
-    change Multiplicative.toAdd (Abelianization.lift μ (Abelianization.of x)) = ind (γ x * x⁻¹)
-    rw [Abelianization.lift_apply_of]
+  let ℓV : Additive (Group.Abelianization Q) →ₗ[ZMod 2] ZMod 2 :=
+    AddMonoidHom.toZModLinearMap 2 (MonoidHom.toAdditive (Group.Abelianization.lift μ))
+  have hℓV : ∀ x : Q, ℓV (Additive.ofMul (Group.Abelianization.of x)) = ind (γ x * x⁻¹) := fun x => by
+    change Multiplicative.toAdd (Group.Abelianization.lift μ (Group.Abelianization.of x)) = ind (γ x * x⁻¹)
+    rw [Group.Abelianization.lift_apply_of]
     rfl
-  have hfin : Module.Finite (ZMod 2) (Additive (Abelianization Q)) := Module.Finite.of_finite
+  have hfin : Module.Finite (ZMod 2) (Additive (Group.Abelianization Q)) := Module.Finite.of_finite
   obtain ⟨u, hu⟩ := (LinearMap.BilinForm.toDual (extraspecialQuadForm hE).polarBilin
     (extraspecialQuadForm_nondegenerate hE)).surjective ℓV
   obtain ⟨q₀, rfl⟩ := exists_ofMul_of u
   refine ⟨q₀, fun x => ?_⟩
   have key : γ x * x⁻¹ = ⁅q₀, x⁆ := by
-    have h := LinearMap.congr_fun hu (Additive.ofMul (Abelianization.of x))
+    have h := LinearMap.congr_fun hu (Additive.ofMul (Group.Abelianization.of x))
     rw [LinearMap.BilinForm.toDual_def, QuadraticMap.polarBilin_apply_apply,
       polar_extraspecialQuadForm_apply, hℓV] at h
     have h' : ind ⁅q₀, x⁆ = ind (γ x * x⁻¹) := h

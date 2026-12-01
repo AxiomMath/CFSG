@@ -18,7 +18,7 @@ variable (S) in
 @[expose] def ptFix (W : Submodule (ZMod 2) S.Qt) : Subgroup S.O where
   carrier := {x | ∀ w ∈ W, (x : S.Qt ≃ₗ[ZMod 2] S.Qt) w = w}
   mul_mem' := fun {x y} hx hy w hw => by
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hy w hw, hx w hw]
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, hy w hw, hx w hw]
   one_mem' := fun _ _ => rfl
   inv_mem' := fun {x} hx w hw => by
     conv_lhs => rw [← hx w hw]
@@ -34,16 +34,16 @@ theorem mem_normalizer_ptFix {W : Submodule (ZMod 2) S.Qt} {x : S.O}
   rw [mem_normalizer_iff]
   intro y
   have e1 : ∀ w, ((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) w) = w :=
-    fun w => by rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, inv_mul_cancel]; rfl
+    fun w => by rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, inv_mul_cancel]; rfl
   have e2 : ∀ w, (x : S.Qt ≃ₗ[ZMod 2] S.Qt) (((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w) = w :=
-    fun w => by rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, mul_inv_cancel]; rfl
+    fun w => by rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, mul_inv_cancel]; rfl
   constructor
   · intro hy w hw
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply]
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp]
     rw [hy _ (h2 w hw), e2]
   · intro hy w hw
     have h := hy _ (h1 w hw)
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, e1] at h
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp, e1] at h
     have h' := congrArg ((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) h
     rwa [e1, e1] at h'
 

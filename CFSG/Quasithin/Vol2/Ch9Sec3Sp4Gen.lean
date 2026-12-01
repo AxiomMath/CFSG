@@ -76,7 +76,7 @@ theorem eq_bot_of_isPGroup_two [Finite K] [CharP K 2] {N : Subgroup SL(2, K)}
   rw [Matrix.SpecialLinearGroup.coe_one]
   ext i j
   have h := congrFun (hfix n hn (Pi.single j 1)) i
-  simpa [mulVec_single, one_apply, Pi.single_apply] using h
+  simpa [mulVec_single, Matrix.one_apply, Pi.single_apply] using h
 
 theorem card_sl2_of_card_four [Fintype K] (hK : Fintype.card K = 4) :
     Nat.card SL(2, K) = 60 := by
@@ -109,7 +109,7 @@ theorem commutator_eq_top_of_perfect {G : Type*} [Group G] {L : Subgroup G}
 
 theorem eq_one_of_perfect {G A : Type*} [Group G] [CommGroup A] {L : Subgroup G}
     (hL : ⁅L, L⁆ = L) (f : ↥L →* A) (l : ↥L) : f l = 1 := by
-  have h := Abelianization.commutator_subset_ker f
+  have h := Group.Abelianization.commutator_le_ker f
   rw [commutator_eq_top_of_perfect hL] at h
   exact h (Subgroup.mem_top l)
 

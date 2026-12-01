@@ -66,7 +66,7 @@ private theorem weyl_realized_top {G : Type} [Group G] {Bs L : Subgroup G}
         rw [h, inv_smul_smul] }
   have htop : S = ⊤ := by
     refine le_antisymm le_top ?_
-    rw [← (coxeterSystem Tag.E6).subgroup_closure_range_simple]
+    rw [← (coxeterSystem Tag.E6).subgroupClosure_range_simple]
     refine (Subgroup.closure_le S).mpr ?_
     rintro _ ⟨i, rfl⟩
     exact hsimple i

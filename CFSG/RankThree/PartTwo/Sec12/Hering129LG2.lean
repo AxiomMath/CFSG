@@ -24,8 +24,8 @@ variable {X : Type} [Group X] [Finite X]
 omit [Finite X] in
 theorem inSubgroup_perfectResidual_le_commutator' (C : Subgroup X) :
     inSubgroup perfectResidual C ≤ ⁅C, C⁆ := by
-  have h1 : perfectResidual C ≤ derivedSeries C 1 := iInf_le _ 1
-  rw [derivedSeries_one] at h1
+  have h1 : perfectResidual C ≤ Subgroup.derivedSeries C 1 := iInf_le _ 1
+  rw [Subgroup.derivedSeries_one] at h1
   calc inSubgroup perfectResidual C = (perfectResidual C).map C.subtype := rfl
     _ ≤ (commutator C).map C.subtype := Subgroup.map_mono h1
     _ = ⁅C, C⁆ := by

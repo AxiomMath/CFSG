@@ -173,7 +173,7 @@ theorem map_centralizer_xB : (Subgroup.centralizer ({xB} : Set B)).map bCbarHom 
   constructor
   · rintro ⟨x, hx, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hx
-    rw [← bCbarHom_xB, ← map_mul, ← map_mul, hx]
+    simpa [bCbarHom_xB] using hx.map bCbarHom
   · intro hy
     refine ⟨(CTIB.iotaEquiv.trans CTIB.sEquiv).symm (CTIB.cbarEquiv y), ?_, ?_⟩
     · rw [Subgroup.mem_centralizer_singleton_iff]

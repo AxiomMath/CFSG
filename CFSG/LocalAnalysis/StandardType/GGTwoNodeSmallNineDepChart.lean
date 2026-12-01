@@ -2,7 +2,7 @@ module
 
 public import Certificates.Data.CFSGNative.TwoNodeSmall.Check
 public import CFSG.LocalAnalysis.StandardType.GGDepAFrame
-public import TauCeti.LinearAlgebra.RootSystem.Chain
+public import TauCeti.LinearAlgebra.Matrix.Cartan.Chain
 public import CFSG.CharacterTheory.Semidihedral.CyclicPairFrattini
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge

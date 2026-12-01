@@ -32,7 +32,7 @@ private theorem phi_eq_of_intertwines {I : Type} [CommGroup I]
     ext u
     have h' := h u
     rw [hρs, hρs'] at h'
-    simpa [LinearEquiv.mul_apply] using h'
+    simpa [mul_apply_eq_comp] using h'
   have key' : x * ((φ s : ↥L) : MulAut I) = ((φ s' : ↥L) : MulAut I) * x := by
     have h' := key
     rw [← map_mul, ← map_mul] at h'

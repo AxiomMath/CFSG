@@ -24,7 +24,7 @@ theorem w183k3_fixSub_le_of_not_centralizes {L Y : Subgroup (LGL 2 V)}
       one_mem' := ⟨L.one_mem, fun _ _ => rfl⟩
       mul_mem' := fun {a b} ha hb =>
         ⟨L.mul_mem ha.1 hb.1, fun p hp => by
-          rw [LinearEquiv.mul_apply, hb.2 p hp, ha.2 p hp]⟩
+          rw [mul_apply_eq_comp, hb.2 p hp, ha.2 p hp]⟩
       inv_mem' := fun {a} ha =>
         ⟨L.inv_mem ha.1, fun p hp => by
           calc a⁻¹ p = a⁻¹ (a p) := by rw [ha.2 p hp]
@@ -34,7 +34,7 @@ theorem w183k3_fixSub_le_of_not_centralizes {L Y : Subgroup (LGL 2 V)}
     intro y hy k hk
     refine ⟨L.mul_mem (L.mul_mem hy hk.1) (L.inv_mem hy), fun p hp => ?_⟩
     have hyp : y⁻¹ p ∈ P := hP y⁻¹ (L.inv_mem hy) p hp
-    rw [show (y * k * y⁻¹) p = y (k (y⁻¹ p)) by simp only [LinearEquiv.mul_apply]]
+    rw [show (y * k * y⁻¹) p = y (k (y⁻¹ p)) by simp only [mul_apply_eq_comp]]
     rw [hk.2 (y⁻¹ p) hyp]
     exact y.apply_symm_apply p
   rcases quasi_normal_dichotomy hL hKL hKn with hcent | htop
@@ -52,7 +52,7 @@ theorem w183k3_fixSub_le_of_not_centralizes {L Y : Subgroup (LGL 2 V)}
           have hlinv : l⁻¹ p ∈ P := hP l⁻¹ (L.inv_mem hl) p hp
           have hyl : y (l⁻¹ p) = l⁻¹ p := hfix hlinv y hy
           rw [show (l * y * l⁻¹ * y⁻¹) p = l (y (l⁻¹ (y⁻¹ p))) by
-                simp only [LinearEquiv.mul_apply]]
+                simp only [mul_apply_eq_comp]]
           rw [hyinv, hyl]
           exact l.apply_symm_apply p
       have hinv : (l * y * l⁻¹ * y⁻¹)⁻¹ ∈ quasiCentre L :=
@@ -76,7 +76,7 @@ theorem w183k3_fixSub_le_of_not_central {L X : Subgroup (LGL 2 V)}
       one_mem' := ⟨L.one_mem, fun _ _ => rfl⟩
       mul_mem' := fun {a b} ha hb =>
         ⟨L.mul_mem ha.1 hb.1, fun p hp => by
-          rw [LinearEquiv.mul_apply, hb.2 p hp, ha.2 p hp]⟩
+          rw [mul_apply_eq_comp, hb.2 p hp, ha.2 p hp]⟩
       inv_mem' := fun {a} ha =>
         ⟨L.inv_mem ha.1, fun p hp => by
           calc a⁻¹ p = a⁻¹ (a p) := by rw [ha.2 p hp]
@@ -86,7 +86,7 @@ theorem w183k3_fixSub_le_of_not_central {L X : Subgroup (LGL 2 V)}
     intro y hy k hk
     refine ⟨L.mul_mem (L.mul_mem hy hk.1) (L.inv_mem hy), fun p hp => ?_⟩
     have hyp : y⁻¹ p ∈ P := hP y⁻¹ (L.inv_mem hy) p hp
-    rw [show (y * k * y⁻¹) p = y (k (y⁻¹ p)) by simp only [LinearEquiv.mul_apply]]
+    rw [show (y * k * y⁻¹) p = y (k (y⁻¹ p)) by simp only [mul_apply_eq_comp]]
     rw [hk.2 (y⁻¹ p) hyp]
     exact y.apply_symm_apply p
   have hXK : X ≤ K := fun x hx => ⟨hXL hx, fun p hp => hfix hp x hx⟩
@@ -108,7 +108,7 @@ theorem w183k3_commSpace_le_of_not_central {L X : Subgroup (LGL 2 V)}
       one_mem' := ⟨L.one_mem, fun v => by simp⟩
       mul_mem' := fun {a b} ha hb =>
         ⟨L.mul_mem ha.1 hb.1, fun v => by
-          rw [LinearEquiv.mul_apply]
+          rw [mul_apply_eq_comp]
           have h1 : a (b v) - a v ∈ P := by
             rw [← map_sub]
             exact hP a ha.1 (b v - v) (hb.2 v)
@@ -127,7 +127,7 @@ theorem w183k3_commSpace_le_of_not_central {L X : Subgroup (LGL 2 V)}
     have hk' : k (y⁻¹ v) - y⁻¹ v ∈ P := hk.2 (y⁻¹ v)
     have he : (y * k * y⁻¹) v - v = y (k (y⁻¹ v) - y⁻¹ v) := by
       have h1 : (y * k * y⁻¹) v = y (k (y⁻¹ v)) := by
-        simp only [LinearEquiv.mul_apply]
+        simp only [mul_apply_eq_comp]
       rw [h1, map_sub]
       exact congrArg (fun w => y (k (y⁻¹ v)) - w) (y.apply_symm_apply v).symm
     rw [he]

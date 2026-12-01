@@ -23,6 +23,9 @@ private abbrev T31K : Type := FiniteField.Extension F2 2 5
 private noncomputable def T31phi : ZMod 2 →+* T31K :=
   (algebraMap F2 T31K).comp (ZMod.castHom (dvd_refl 2) F2)
 
+private instance T31K_charP : CharP T31K 2 :=
+  charP_of_injective_algebraMap (algebraMap F2 T31K).injective 2
+
 private noncomputable def T31S : Matrix (Fin 5) (Fin 5) T31K :=
   T31phi.mapMatrix CFSG.GroupTheory.GL52.s31M
 
@@ -146,7 +149,6 @@ private theorem T31Dsl_exponent (j : Fin 6) :
     (simp [T31cexp, E6Pilot.chainNode, e6TwoT31Exp, Tag.cartan, Tag.cartanE]; decide)
 
 private theorem T31Dsl_image
-    [CharP T31K 2]
     (ζ : T31Kˣ) (hζ : orderOf ζ = 31) :
     ((E6Pilot.slToAdjointE6 T31K (T31Dsl ζ) : adjointGroup .E6 T31K) : ModGL .E6 T31K) =
       rootDiagUnit .E6 (e6TwoT31Char ζ) := by

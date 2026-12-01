@@ -29,6 +29,8 @@ private lemma irrSet_nonempty_of_isAlt_five {W : Type} [CommGroup W]
     rw [hx, hy]⟩
   have hsubA : Subsingleton (MulAut W) :=
     ⟨fun a b => MulEquiv.ext fun x => Subsingleton.elim (a x) (b x)⟩
+  have hA5 : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
+    alternatingGroup.isSimpleGroup (α := Fin 5) (by simp)
   obtain ⟨e⟩ := hL
   have hnt : Nontrivial ↥L := e.isSimpleGroup.toNontrivial
   have hne : L ≠ ⊥ := (Subgroup.nontrivial_iff_ne_bot L).mp hnt

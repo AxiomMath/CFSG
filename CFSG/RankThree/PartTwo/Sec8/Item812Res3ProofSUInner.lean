@@ -55,13 +55,13 @@ theorem exists_eigenvector_of_commute {K : Type*} [Field K] {A N : Matrix (Fin 3
   · refine ⟨v₀, hv₀, ?_⟩
     have hAv : A *ᵥ v₀ ∈ LinearMap.ker f := by
       rw [LinearMap.mem_ker, hf, Matrix.toLin'_apply, ← hcomm, hNv₀, Matrix.mulVec_zero]
-    obtain ⟨ν, hν⟩ := (finrank_eq_one_iff_of_nonzero' (⟨v₀, hv₀k⟩ : LinearMap.ker f)
+    obtain ⟨ν, hν⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨v₀, hv₀k⟩ : LinearMap.ker f)
       (fun h => hv₀ (congrArg Subtype.val h))).mp h1 ⟨A *ᵥ v₀, hAv⟩
     exact ⟨ν, (congrArg Subtype.val hν).symm⟩
   · refine ⟨N *ᵥ w, hw, ?_⟩
     have hAv : A *ᵥ (N *ᵥ w) ∈ LinearMap.range f := ⟨A *ᵥ w, by
       rw [hf, Matrix.toLin'_apply, hcomm]⟩
-    obtain ⟨ν, hν⟩ := (finrank_eq_one_iff_of_nonzero' (⟨N *ᵥ w, hwr⟩ : LinearMap.range f)
+    obtain ⟨ν, hν⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨N *ᵥ w, hwr⟩ : LinearMap.range f)
       (fun h => hw (congrArg Subtype.val h))).mp h1 ⟨A *ᵥ (N *ᵥ w), hAv⟩
     exact ⟨ν, (congrArg Subtype.val hν).symm⟩
 

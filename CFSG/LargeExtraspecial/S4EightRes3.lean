@@ -34,7 +34,7 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZM
 omit [FiniteDimensional (ZMod 2) V] in
 theorem eq_one_of_commute_c2 (hβ : β.IsAlt) (hnd : β.Nondegenerate) {a d : V}
     (hd : β a d = 0) {P : Subgroup (V ≃ₗ[ZMod 2] V)}
-    (hPI : P ≤ TauCeti.BilinForm.isometryGroup β) (hreg : ∀ f ∈ P, f a = a → f = 1)
+    (hPI : P ≤ LinearMap.BilinForm.isometryGroup β) (hreg : ∀ f ∈ P, f a = a → f = 1)
     {f : V ≃ₗ[ZMod 2] V} (hf : f ∈ P) (hc : spRho hβ hd 1 * f = f * spRho hβ hd 1) : f = 1 :=
   hreg f hf (apply_eq_of_commute_spRho_one hβ hnd hd (hPI hf) hc.symm)
 
@@ -59,7 +59,7 @@ theorem mul_self_and_comm_E :
   · have := (IsMulCommutative.is_comm (M := spPointRadical β a)).comm ⟨e, hEU he⟩ ⟨e', hEU he'⟩
     exact congrArg Subtype.val this
 
-variable {P : Subgroup (V ≃ₗ[ZMod 2] V)} (hPI : P ≤ TauCeti.BilinForm.isometryGroup β)
+variable {P : Subgroup (V ≃ₗ[ZMod 2] V)} (hPI : P ≤ LinearMap.BilinForm.isometryGroup β)
   (hEP : E ≤ normalizer (P : Set (V ≃ₗ[ZMod 2] V))) (hreg : ∀ f ∈ P, f a = a → f = 1)
 include hPI hEP hreg
 
@@ -172,7 +172,7 @@ theorem card_odd_of_four (hPodd : Odd (Nat.card P)) :
   have hea : spRho hβ hd l a = a := (spRho_mem_spPointRadical hβ hd l).2.1
   have hfix : spRho hβ hd l (f a) = f a := by
     have := congrArg (fun w : V ≃ₗ[ZMod 2] V => w a) hcx
-    simp only [LinearEquiv.mul_apply, hea] at this
+    simp only [mul_apply_eq_comp, hea] at this
     exact this.symm
   obtain ⟨hfa, -⟩ := beta_eq_zero_of_spRho_apply_eq hβ hd ha hdn hfix
   refine ⟨f, hfP, fun hmem => ?_, by rw [isAlt_symm hβ]; exact hfa⟩

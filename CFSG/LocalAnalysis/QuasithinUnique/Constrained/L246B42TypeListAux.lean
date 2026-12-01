@@ -185,7 +185,7 @@ theorem zorn_eq_one [CharP K 2] {g : quasithinZorn K ≃ₗ[K] quasithinZorn K} 
       ((1 : K), (0 : Fin 3 → K), (0 : Fin 3 → K), (0 : K)) := by
     refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_)) <;>
       simp [quasithinZornMul, quasithinCross, Fin.sum_univ_three]
-    all_goals (funext i; fin_cases i <;> simp)
+    funext i; fin_cases i <;> simp
   have hgE : g ((1 : K), (0 : Fin 3 → K), (0 : Fin 3 → K), (0 : K)) =
       ((1 : K), (0 : Fin 3 → K), (0 : Fin 3 → K), (0 : K)) := by
     rw [← hE, hg, hU, hV]

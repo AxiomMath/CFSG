@@ -56,6 +56,7 @@ theorem isSubnormal_centralizer {H : Type} [Group H] {K : Subgroup H} {z : H}
   set L : Subgroup H := ⨆ c : ↥C, conjSub (c : H) K with hL
   have hcC : ∀ c : H, c ∈ C ↔ c * z = z * c := fun c => by
     rw [hC, Subgroup.mem_centralizer_singleton_iff]
+    exact commute_iff_eq c z
   have hKL : K ≤ L := by
     have h1 : conjSub ((1 : ↥C) : H) K = K := conjSub_one K
     calc K = conjSub ((1 : ↥C) : H) K := h1.symm
@@ -156,7 +157,10 @@ theorem classical_quot (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f 
         (K.map (QuotientGroup.mk' X) ⊓ (conjSub g K).map (QuotientGroup.mk' X))
         (x := QuotientGroup.mk' X z) ⟨hz'.mem, hzJ⟩
       rwa [orderOf_eq_prime (by rw [pow_two]; exact hz'.sq) hz'.ne_one] at this
-    have h1 := one_le_padicValNat_of_dvd Nat.card_pos.ne' hdvd
+    have h1 : 1 ≤ padicValNat 2 (Nat.card ↥(K.map (QuotientGroup.mk' X) ⊓
+        (conjSub g K).map (QuotientGroup.mk' X))) := by
+      rw [Nat.padicValNat_def]
+      exact one_le_multiplicity_of_dvd Nat.card_pos.ne' hdvd
     exact (h4' (le_antisymm h4 h1)).trans inf_le_left
 
 theorem omega5_quot (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω) (h67 : L6_7On Ω)

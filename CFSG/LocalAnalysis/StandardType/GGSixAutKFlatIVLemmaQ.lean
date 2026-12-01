@@ -150,7 +150,7 @@ theorem ggLemmaQ_pComponent {K : Subgroup W} [K.Normal] (π : W →* W')
     intro z hz
     obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.mp hz
     exact Subgroup.mem_centralizer_singleton_iff.mpr
-      (by rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp ha.2])
+      ((Subgroup.mem_centralizer_singleton_iff.mp ha.2).map π)
   have hM : CFSG.IsPComponent p (C.subgroupOf Z) :=
     ggPComponent_subgroupOf_of_le (p := p) hCZ hZY hC
   let C1 : Subgroup ↥A := derivedPreimage f (C.subgroupOf Z)
@@ -223,7 +223,7 @@ theorem ggLemmaQ_ambient (π : ↥W →* W') (hπ : Function.Surjective π) (hW 
       rw [← hyx]
       refine Subgroup.mem_inf.mpr ⟨hyK, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
       have h2 := Subgroup.mem_centralizer_singleton_iff.mp hycent
-      simpa using congrArg Subtype.val h2
+      simpa using h2.map W.subtype
     · intro hx
       obtain ⟨hxK, hxcent⟩ := Subgroup.mem_inf.mp hx
       refine Subgroup.mem_map.mpr ⟨⟨x, hKW hxK⟩, Subgroup.mem_inf.mpr ⟨hxK, ?_⟩, rfl⟩

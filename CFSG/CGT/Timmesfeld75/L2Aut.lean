@@ -167,7 +167,7 @@ theorem exists_eq_torusElt_conj_sl2FieldAut (φ : SL(2, F) ≃* SL(2, F))
       rw [h1, h2]
       ring
   have hinj' : Function.Injective (fun s => f s / f 1) := fun s t h =>
-    hfinj ((div_left_inj' hc0).1 h)
+    hfinj ((div_left_inj₀ hc0).1 h)
   let σ0 : F →+* F :=
     { toFun := fun s => f s / f 1
       map_one' := div_self hc0

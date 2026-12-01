@@ -320,17 +320,17 @@ theorem sec9_normal_sub_prod {S₁ S₂ : Type} [Group S₁] [Group S₂] [IsSim
   have hmem₂ : ∀ c : S₂, c ∈ K₂ ↔ ((1, c) : S₁ × S₂) ∈ H := fun c => Iff.rfl
   have hK₁ : K₁.Normal := ⟨fun c hc s => by
     rw [hmem₁] at hc ⊢
-    have h1 := Subgroup.Normal.conj_mem inferInstance _ hc ((s, 1) : S₁ × S₂)
+    have h1 := Subgroup.Normal.conj_mem _ hc ((s, 1) : S₁ × S₂)
     simpa using h1⟩
   have hK₂ : K₂.Normal := ⟨fun c hc s => by
     rw [hmem₂] at hc ⊢
-    have h1 := Subgroup.Normal.conj_mem inferInstance _ hc ((1, s) : S₁ × S₂)
+    have h1 := Subgroup.Normal.conj_mem _ hc ((1, s) : S₁ × S₂)
     simpa using h1⟩
   have hP₁ : ∀ a : S₁, ∀ b : S₂, ((a, b) : S₁ × S₂) ∈ H → a ≠ 1 → K₁ = ⊤ := by
     intro a b hab ha1
     obtain ⟨s, hs⟩ := sec9_exists_comm_ne_one h₁ ha1
     have h1 : ((s, 1) : S₁ × S₂) * (a, b) * ((s, 1) : S₁ × S₂)⁻¹ * (a, b)⁻¹ ∈ H :=
-      H.mul_mem (Subgroup.Normal.conj_mem inferInstance _ hab _) (H.inv_mem hab)
+      H.mul_mem (Subgroup.Normal.conj_mem _ hab _) (H.inv_mem hab)
     have e : ((s, 1) : S₁ × S₂) * (a, b) * ((s, 1) : S₁ × S₂)⁻¹ * (a, b)⁻¹ = (⁅s, a⁆, 1) := by
       refine Prod.ext ?_ ?_
       · simp [commutatorElement_def]
@@ -346,7 +346,7 @@ theorem sec9_normal_sub_prod {S₁ S₂ : Type} [Group S₁] [Group S₂] [IsSim
     intro a b hab hb1
     obtain ⟨s, hs⟩ := sec9_exists_comm_ne_one h₂ hb1
     have h1 : ((1, s) : S₁ × S₂) * (a, b) * ((1, s) : S₁ × S₂)⁻¹ * (a, b)⁻¹ ∈ H :=
-      H.mul_mem (Subgroup.Normal.conj_mem inferInstance _ hab _) (H.inv_mem hab)
+      H.mul_mem (Subgroup.Normal.conj_mem _ hab _) (H.inv_mem hab)
     have e : ((1, s) : S₁ × S₂) * (a, b) * ((1, s) : S₁ × S₂)⁻¹ * (a, b)⁻¹ = (1, ⁅s, b⁆) := by
       refine Prod.ext ?_ ?_
       · simp

@@ -87,7 +87,7 @@ theorem not_isFFModule_dualSub_of_one_lt_qOf (hV : ∀ v : V, v ^ 2 = 1) {X : Su
   have hcardA : Nat.card (Subgroup.zpowers s) = 2 := by rw [Nat.card_zpowers, hord]
   have hrkA : rk ↥(Subgroup.zpowers s) = 1 := by
     unfold rk
-    rw [hcardA, padicValNat_self]
+    rw [hcardA, Nat.padicValNat_def, Nat.Prime.multiplicity_self]
   have hdual : dualSub (Subgroup.zpowers s) = Subgroup.zpowers (dualAct V s) := by
     unfold dualSub
     rw [MonoidHom.map_zpowers]
@@ -109,7 +109,7 @@ theorem not_isFFModule_dualSub_of_one_lt_qOf (hV : ∀ v : V, v ^ 2 = 1) {X : Su
     exact this
   have hrkc : rk ↥(commV (Subgroup.zpowers s)) = 1 := by
     unfold rk
-    rw [hcomm2, padicValNat_self]
+    rw [hcomm2, Nat.padicValNat_def, Nat.Prime.multiplicity_self]
   have hr : rAV (Subgroup.zpowers s) ≤ 1 := by
     unfold rAV
     rw [rkIdx_fixV_zpowers, hrkc, hrkA]

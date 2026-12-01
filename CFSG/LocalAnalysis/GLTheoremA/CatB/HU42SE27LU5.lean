@@ -131,7 +131,7 @@ private def repOnW {n : ℕ} (U₀ : Subgroup (SU n)) : Representation F4 ↥U�
   map_mul' u v := by
     apply LinearMap.ext
     intro w
-    rw [Module.End.mul_apply]
+    rw [mul_apply_eq_comp]
     apply Subtype.ext
     change (gl (u : SU n) * gl (v : SU n)) • (w : Fin n → F4) =
       gl (u : SU n) • (gl (v : SU n) • (w : Fin n → F4))
@@ -286,7 +286,7 @@ private def repOf {n : ℕ} (E : Subgroup (GL (Fin n) F4)) :
   map_mul' u v := by
     apply LinearMap.ext
     intro x
-    rw [Module.End.mul_apply]
+    rw [mul_apply_eq_comp]
     change Matrix.mulVecLin (((u * v : ↥E) : GL (Fin n) F4) :
         Matrix (Fin n) (Fin n) F4) x =
       Matrix.mulVecLin ((u : GL (Fin n) F4) : Matrix (Fin n) (Fin n) F4)

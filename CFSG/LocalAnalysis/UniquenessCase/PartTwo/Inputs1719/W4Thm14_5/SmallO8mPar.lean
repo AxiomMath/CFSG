@@ -140,9 +140,9 @@ theorem nonempty_bar2_hinf_of_solvable_levi_blocks {G : Type} [Group G] [Finite 
     rintro _ ⟨y, hy, rfl⟩
     exact hSR y hy
   have hDB : D.map β ≤ Subgroup.pi Set.univ B := by
-    calc D.map β ≤ (derivedSeries ↥P 1).map β := Subgroup.map_mono (iInf_le _ 1)
+    calc D.map β ≤ (Subgroup.derivedSeries ↥P 1).map β := Subgroup.map_mono (iInf_le _ 1)
       _ = ⁅β.range, β.range⁆ := by
-        rw [derivedSeries_one, commutator_def, Subgroup.map_commutator,
+        rw [Subgroup.derivedSeries_one, commutator_def, Subgroup.map_commutator,
           Subgroup.map_top, MonoidHom.range_eq_map]
       _ ≤ Subgroup.pi Set.univ B := hcomm
   have : Group.IsPerfect ↥D := CFSG.RankThreeCoreUniqueness.Helpers.finite_perfectResidual_isPerfect

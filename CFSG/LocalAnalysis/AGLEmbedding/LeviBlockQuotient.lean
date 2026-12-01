@@ -103,7 +103,7 @@ theorem card_dvd_ker_of_perm {n : ℕ} (hn : 5 ≤ n)
     have hc : ⁅W.map ρ, W.map ρ⁆ = W.map ρ := by rw [← Subgroup.map_commutator, hW]
     rw [← hc, hA, alternatingGroup_eq_sign_ker]
     exact (Subgroup.commutator_mono le_top le_top).trans
-      (Abelianization.commutator_subset_ker Equiv.Perm.sign)
+      (Group.Abelianization.commutator_le_ker Equiv.Perm.sign)
   have hAWN : A ≤ W.map ρ ⊔ N := by
     rw [← Subgroup.map_sup]
     exact Equiv.Perm.alternatingGroup_le_of_index_le_two

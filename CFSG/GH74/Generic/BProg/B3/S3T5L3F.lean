@@ -23,7 +23,7 @@ theorem mem_omegaField (σ : F ≃+* F) (g : SL(3, F)) :
   constructor
   · rintro ⟨g₀, rfl⟩
     ext i j
-    simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+    simp only [SpecialLinearGroup.map_apply_coe]
     exact (g₀ i j).2
   · intro h
     have hent : ∀ i j, (g : Matrix (Fin 3) (Fin 3) F) i j ∈ fixField σ := fun i j => by
@@ -88,7 +88,7 @@ theorem isSimpleGroup_proj_omegaField (σ : F ≃+* F) :
     · ext i j
       have h1 := congrFun (congrFun hcm i) j
       rw [SpecialLinearGroup.map_apply_coe]
-      simp only [RingHom.mapMatrix_apply, Matrix.map_apply]
+      simp only [Matrix.map_apply]
       rw [h1]
       by_cases hij : i = j
       · subst hij; simp [Matrix.scalar_apply]

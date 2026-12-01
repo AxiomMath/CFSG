@@ -116,7 +116,7 @@ theorem ggTorusSignedEltSC_hypSU_three {n p : ℕ} {K : Type} [Field K]
       intro a
       by_contra! h0
       have h1 := congrFun (congrFun (Units.mul_inv (y : GL (HypIndex 3 0) K)) a) a
-      rw [hY, mul_apply, one_apply_eq,
+      rw [hY, Matrix.mul_apply, one_apply_eq,
         Finset.sum_eq_zero fun b _ => by rw [h0 b, zero_mul]] at h1
       exact zero_ne_one h1
     have hcoord : ∀ j : Fin 3, ∃ (i : Fin 3) (s : ZMod p), (s = 1 ∨ s = -1) ∧

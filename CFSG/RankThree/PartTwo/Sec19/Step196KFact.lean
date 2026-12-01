@@ -222,7 +222,7 @@ theorem outThreeClosed_of_isSLThreePi {X : Type} [Group X] (hXq : IsQuasisimple 
         by_contra hnt
         rw [not_nontrivial_iff_subsingleton] at hnt
         obtain ⟨a, b, hab⟩ := hXq.2.2
-        exact hab (Subsingleton.elim _ _)
+        exact hab (Quot.Subsingleton.elim (a * b) (b * a))
       exact Group.IsPerfect.not_isSolvable X inferInstance
     · change ringChar K ^ f % 3 = 1 at hq
       omega

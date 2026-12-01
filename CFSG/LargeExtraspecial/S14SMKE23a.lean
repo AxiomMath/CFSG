@@ -17,7 +17,7 @@ variable {G : Type} [Group G] [Finite G] {S : Setting G} {φ : S.Qt ≃ₗ[ZMod 
 
 theorem Phi_mul_apply {x y : S.M} (v : V) :
     Phi S φ (x * y) v = Phi S φ x (Phi S φ y v) := by
-  rw [map_mul, LinearEquiv.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
 
 theorem mem_C8_of_cent2
     {t u : G} {htM : t ∈ S.M} {huM : u ∈ S.M} (ht0 : Phi S φ ⟨t, htM⟩ = tvEquiv 0)
@@ -115,7 +115,7 @@ theorem mem_QG_of_fix_C8
         refine (mem_C8_iff _).mpr ⟨?_, ?_⟩
         · rw [commute_apply hr0.symm, h0]
         · rw [commute_apply hr1.symm, h1]
-      rw [← hXs, hXA, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hAinv v hv, hfix _ hrv]
+      rw [← hXs, hXA, mul_apply_eq_comp, mul_apply_eq_comp, hAinv v hv, hfix _ hrv]
     rw [hsr] at hXs
     have e : A * tvEquiv r * A⁻¹ = tvEquiv r := by rw [← hXA]; exact hXs
     show A * tvEquiv r = tvEquiv r * A
@@ -199,7 +199,7 @@ theorem clauses_std
           rwa [inv_inv] at this
         have e : Phi S φ (p : S.M) (Phi S φ Y v) =
             Phi S φ Y (Phi S φ (Y⁻¹ * (p : S.M) * Y) v) := by
-          rw [map_mul, map_mul, map_inv, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+          rw [map_mul, map_mul, map_inv, mul_apply_eq_comp, mul_apply_eq_comp]
           exact ((Phi S φ Y).apply_symm_apply _).symm
         rw [← hYr, e, hv.2 ⟨_, hp'⟩]
     rcases c8_irreducible N hNC8 hNinv with hbot | htop

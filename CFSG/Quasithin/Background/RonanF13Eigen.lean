@@ -25,7 +25,7 @@ theorem iSup_eigenspace_eq_top_of_pow {F : Type*} [Field F] [Fintype F] [CharP F
         (∑ i ∈ Finset.range (Fintype.card F - 1), ((a : F) • g) ^ i) = 0 := by
       rw [mul_neg_geom_sum, hx, sub_self]
     have h2 := LinearMap.congr_fun hId w
-    rw [Module.End.mul_apply, LinearMap.zero_apply, LinearMap.sub_apply, Module.End.one_apply,
+    rw [mul_apply_eq_comp, LinearMap.zero_apply, LinearMap.sub_apply, one_apply_eq_self,
       LinearMap.smul_apply, sub_eq_zero] at h2
     have key : ∀ v : W, v = (a : F) • g v → g v = (a : F)⁻¹ • v := by
       intro v hv

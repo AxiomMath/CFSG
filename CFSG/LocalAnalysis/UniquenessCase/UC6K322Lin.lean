@@ -216,7 +216,7 @@ theorem false_of_cyclic_involution {h t : GL (Fin 3) F}
       _ = r * T := by rw [h3]
   obtain ⟨z₀, hz₀K, hz₀⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hK3.1
   have hrz : r *ᵥ z₀ ∈ K := hKinv r hTr z₀ hz₀K
-  have hspan := (finrank_eq_one_iff_of_nonzero' (⟨z₀, hz₀K⟩ : K)
+  have hspan := (finrank_eq_one_iff_of_ne_zero' (⟨z₀, hz₀K⟩ : K)
     (fun h0 => hz₀ (congrArg Subtype.val h0))).1 hfix
   obtain ⟨c, hcz⟩ := hspan ⟨r *ᵥ z₀, hrz⟩
   have hcz' : r *ᵥ z₀ = c • z₀ := by
@@ -327,7 +327,7 @@ theorem eq_line_of_monomial {G : Subgroup (GL (Fin 3) F)} (h2 : (2 : F) ≠ 0)
       rwa [hx2L i] at this
     by_cases hv0 : v = 0
     · left; rw [hv0, Matrix.mulVec_zero]
-    have hspan := (finrank_eq_one_iff_of_nonzero' (⟨v, hv⟩ : L i)
+    have hspan := (finrank_eq_one_iff_of_ne_zero' (⟨v, hv⟩ : L i)
       (fun h0 => hv0 (congrArg Subtype.val h0))).1 (hL1 i)
     obtain ⟨ε, hε⟩ := hspan ⟨y *ᵥ v, hyL v hv⟩
     have hε' : y *ᵥ v = ε • v := by
@@ -356,7 +356,7 @@ theorem eq_line_of_monomial {G : Subgroup (GL (Fin 3) F)} (h2 : (2 : F) ≠ 0)
   · obtain ⟨i, v, hv, hv0, hyv⟩ := hex
     refine ⟨i, (Submodule.eq_of_le_of_finrank_eq ?_ (by rw [hZ, hL1 i])).symm⟩
     intro w hw
-    have hspan := (finrank_eq_one_iff_of_nonzero' (⟨v, hv⟩ : L i)
+    have hspan := (finrank_eq_one_iff_of_ne_zero' (⟨v, hv⟩ : L i)
       (fun h0 => hv0 (congrArg Subtype.val h0))).1 (hL1 i)
     obtain ⟨a, ha⟩ := hspan ⟨w, hw⟩
     have ha' : w = a • v := by

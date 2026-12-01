@@ -26,9 +26,9 @@ variable {X : Type} [Group X] [Finite X] (T : Setting X)
 theorem two_pow_dvd_card_spIsometries {b : LinearMap.BilinForm (ZMod 2) (Fin 6 → ZMod 2)}
     (halt : ∀ x, b x x = 0) (hnd : ∀ x, (∀ y, b x y = 0) → x = 0) :
     2 ^ 8 ∣ Nat.card (s12SpIsometries b) := by
-  have he : s12SpIsometries b = TauCeti.BilinForm.isometryGroup b := by
+  have he : s12SpIsometries b = LinearMap.BilinForm.isometryGroup b := by
     ext g
-    exact TauCeti.BilinForm.mem_isometryGroup_iff.symm
+    exact LinearMap.BilinForm.mem_isometryGroup_iff.symm
   have hnd' : b.Nondegenerate :=
     (LinearMap.IsAlt.isRefl halt).nondegenerate_iff_separatingLeft.mpr hnd
   have hcard := CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_isometryGroup 3 b

@@ -33,7 +33,7 @@ theorem sqClass_false :
 private theorem squareClassHom_eq_one_of_isSquare_val {u : (ZMod 5)ˣ}
     (hu : IsSquare (u : ZMod 5)) : TauCeti.squareClassHom u = 1 := by
   rw [← MonoidHom.mem_ker, TauCeti.ker_squareClassHom, Subgroup.mem_square,
-    ← TauCeti.isSquare_units_val_iff]
+    ← Units.isSquare_coe_iff]
   exact hu
 
 theorem squareClassHom_mul_self (u : (ZMod 5)ˣ) :
@@ -45,7 +45,7 @@ private theorem sqClass_false_ne_one : sqClass false ≠ 1 := by
   intro h
   have h1 : Units.mk0 (2 : ZMod 5) (by decide) ∈
       (TauCeti.squareClassHom (K := ZMod 5)).ker := h
-  rw [TauCeti.ker_squareClassHom, Subgroup.mem_square, ← TauCeti.isSquare_units_val_iff,
+  rw [TauCeti.ker_squareClassHom, Subgroup.mem_square, ← Units.isSquare_coe_iff,
     Units.val_mk0] at h1
   exact absurd h1 (by decide)
 
@@ -73,9 +73,8 @@ theorem squareClassHom_unitOfInvertible_eq_sqClass {x : ZMod 5} [Invertible x]
       intro h0
       exact hπ (hsign.mp (by rw [h0]; exact ⟨0, by simp⟩))
     have hval : ¬ IsSquare x := fun h => hπ (hsign.mp h)
-    rw [TauCeti.squareClassHom_apply, TauCeti.squareClassHom_apply,
-      Multiplicative.ofAdd.injective.eq_iff, TauCeti.squareClass_eq_iff_isSquare_mul,
-      ← TauCeti.isSquare_units_val_iff, Units.val_mul, val_unitOfInvertible, Units.val_mk0]
+    rw [TauCeti.squareClassHom_eq_iff, TauCeti.squareClass_eq_iff_isSquare_mul,
+      ← Units.isSquare_coe_iff, Units.val_mul, val_unitOfInvertible, Units.val_mk0]
     fin_cases x
     · exact absurd (⟨0, by decide⟩ : IsSquare (0 : ZMod 5)) hval
     · exact absurd (⟨1, by decide⟩ : IsSquare (1 : ZMod 5)) hval
@@ -148,9 +147,8 @@ private theorem squareClassHom_weightUnit_last (k : ℕ) (ε : Bool) :
   ·
     simp only [Bool.false_eq_true, ↓reduceIte]
     rw [sqClass_false]
-    rw [TauCeti.squareClassHom_apply, TauCeti.squareClassHom_apply,
-      Multiplicative.ofAdd.injective.eq_iff, TauCeti.squareClass_eq_iff_isSquare_mul,
-      ← TauCeti.isSquare_units_val_iff, Units.val_mul, Units.val_mk0, Units.val_mk0]
+    rw [TauCeti.squareClassHom_eq_iff, TauCeti.squareClass_eq_iff_isSquare_mul,
+      ← Units.isSquare_coe_iff, Units.val_mul, Units.val_mk0, Units.val_mk0]
     decide
   ·
     simp only [↓reduceIte]

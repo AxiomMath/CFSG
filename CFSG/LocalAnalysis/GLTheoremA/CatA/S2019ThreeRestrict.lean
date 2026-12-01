@@ -15,9 +15,9 @@ variable {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
     ∀ w ∈ W, ((g⁻¹ : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) w ∈ W}
   mul_mem' {a b} ha hb := by
     refine ⟨fun w hw => ?_, fun w hw => ?_⟩
-    · rw [Units.val_mul, Module.End.mul_apply]
+    · rw [Units.val_mul, mul_apply_eq_comp]
       exact ha.1 _ (hb.1 w hw)
-    · rw [mul_inv_rev, Units.val_mul, Module.End.mul_apply]
+    · rw [mul_inv_rev, Units.val_mul, mul_apply_eq_comp]
       exact hb.2 _ (ha.2 w hw)
   one_mem' := ⟨fun w hw => hw, fun w hw => hw⟩
   inv_mem' {a} ha := ⟨ha.2, fun w hw => by rw [inv_inv]; exact ha.1 w hw⟩
@@ -29,14 +29,14 @@ variable {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
       inv := ((g.1⁻¹ : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V).restrict g.2.2
       val_inv := by
         ext w
-        simp only [Module.End.mul_apply, _root_.LinearMap.coe_restrict_apply, Module.End.one_apply]
-        rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-          Module.End.one_apply]
+        simp only [mul_apply_eq_comp, _root_.LinearMap.coe_restrict_apply, one_apply_eq_self]
+        rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+          one_apply_eq_self]
       inv_val := by
         ext w
-        simp only [Module.End.mul_apply, _root_.LinearMap.coe_restrict_apply, Module.End.one_apply]
-        rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-          Module.End.one_apply] }
+        simp only [mul_apply_eq_comp, _root_.LinearMap.coe_restrict_apply, one_apply_eq_self]
+        rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+          one_apply_eq_self] }
   map_one' := by
     ext w
     rfl
@@ -68,14 +68,14 @@ theorem eq_one_of_fix_eigen (h2 : (2 : F) ≠ 0) {c g : LinearMap.GeneralLinearG
   apply Units.ext
   ext v
   have hv1 : v + (c : V →ₗ[F] V) v ∈ LinearMap.ker ((c : V →ₗ[F] V) - 1) := by
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, map_add, hcc]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, map_add, hcc]
     abel
   have hv2 : v - (c : V →ₗ[F] V) v ∈ LinearMap.ker ((c : V →ₗ[F] V) + 1) := by
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, map_sub, hcc]
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, map_sub, hcc]
     abel
   have e : v = (2 : F)⁻¹ • (v + (c : V →ₗ[F] V) v) + (2 : F)⁻¹ • (v - (c : V →ₗ[F] V) v) := by
     rw [← smul_add, add_add_sub_cancel, ← two_smul F v, smul_smul, inv_mul_cancel₀ h2, one_smul]
-  rw [Units.val_one, Module.End.one_apply]
+  rw [Units.val_one, one_apply_eq_self]
   conv_lhs => rw [e]
   rw [map_add, map_smul, map_smul, hp _ hv1, hm _ hv2, ← e]
 

@@ -117,8 +117,8 @@ theorem isElemAbelian_sylow_of_isAltTwoP {K : Type} [Group K] [Finite K] (hK : I
   have hS9 : Nat.card (S : Subgroup K) = 9 := by
     have hf : Nat.factorization (Nat.card K) 3 = 2 := by
       rw [hcard, Nat.factorization_def _ Nat.prime_three,
-        show (360 : ℕ) = 3 ^ 2 * 40 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-        padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+        show (360 : ℕ) = 3 ^ 2 * 40 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),
+        Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
     rw [Sylow.card_eq_multiplicity, hf]
     norm_num
   have hcomm : ∀ a b : (S : Subgroup K), a * b = b * a :=

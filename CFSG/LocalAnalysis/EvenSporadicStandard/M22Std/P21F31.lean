@@ -18,7 +18,7 @@ theorem restrict_pow_apply (f : V →ₗ[ZMod 2] V) {S : Submodule (ZMod 2) V}
   induction n generalizing v with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ, Module.End.mul_apply, pow_succ, Module.End.mul_apply, ih]
+    rw [pow_succ, mul_apply_eq_comp, pow_succ, mul_apply_eq_comp, ih]
     rfl
 
 omit [Finite V] in
@@ -27,7 +27,7 @@ theorem pow_mem_of_inv (f : V →ₗ[ZMod 2] V) {S : Submodule (ZMod 2) V}
   induction n generalizing s with
   | zero => simpa using hs
   | succ n ih =>
-    rw [pow_succ, Module.End.mul_apply]
+    rw [pow_succ, mul_apply_eq_comp]
     exact ih (hS s hs)
 
 theorem not_inv_conj_gen {ℓ e : ℕ} (hℓ : ℓ.Prime) (hodd : Odd ℓ) (he : Odd e)
@@ -54,7 +54,7 @@ theorem not_inv_conj_gen {ℓ e : ℕ} (hℓ : ℓ.Prime) (hodd : Odd ℓ) (he :
   have htinj : Function.Injective t := by
     intro a b hab
     have := congrArg t' hab
-    simpa [← Module.End.mul_apply, ht't] using this
+    simpa [← mul_apply_eq_comp, ht't] using this
   set S' := S.map t with hS'
   have hS'inv : ∀ w ∈ S', f w ∈ S' := by
     rintro _ ⟨s, hs, rfl⟩
@@ -83,7 +83,7 @@ theorem not_inv_conj_gen {ℓ e : ℕ} (hℓ : ℓ.Prime) (hodd : Odd ℓ) (he :
     have : s ∈ S' := hSS' ▸ hs
     obtain ⟨s₁, hs₁, rfl⟩ := this
     have := congrArg (fun T => T s₁) ht't
-    simp only [Module.End.mul_apply, Module.End.one_apply] at this
+    simp only [mul_apply_eq_comp, one_apply_eq_self] at this
     rw [this]
     exact hs₁
   let τ : S ≃ₗ[ZMod 2] S := LinearEquiv.ofLinearMap (t.restrict hSt) (t'.restrict hSt')
@@ -102,10 +102,10 @@ theorem not_inv_conj_gen {ℓ e : ℕ} (hℓ : ℓ.Prime) (hodd : Odd ℓ) (he :
   have hτapp : ∀ v : S, ((τ v : S) : V) = t (v : V) := fun v => rfl
   have hτ : τ.toLinearMap * f.restrict hS = (f.restrict hS) ^ (ℓ - 1) * τ.toLinearMap := by
     ext v
-    simp only [Module.End.mul_apply, LinearEquiv.coe_coe]
+    simp only [mul_apply_eq_comp, LinearEquiv.coe_coe]
     rw [restrict_pow_apply, hτapp, hτapp, LinearMap.coe_restrict_apply]
     have h1 := congrArg (fun T => T (v : V)) hconj
-    simpa only [Module.End.mul_apply] using h1
+    simpa only [mul_apply_eq_comp] using h1
   exact not_inv_conj hirr (he1 ▸ he) hℓ hodd hgℓ hne' τ hτ
 
 theorem not_inv_conj_31 (hdim : finrank (ZMod 2) V ≤ 8) (f t t' : Module.End (ZMod 2) V)

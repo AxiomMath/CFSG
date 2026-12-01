@@ -442,7 +442,9 @@ theorem mQuot_inf_centralizer_le_mSub {V₀ V D : Subgroup G} (hV : IsElemAbelia
   calc E3.mQuot D (D ⊓ Subgroup.centralizer ({u} : Set G))
       = padicValNat 2 ((D ⊓ Subgroup.centralizer ({u} : Set G)).relIndex D) := rfl
     _ = padicValNat 2 (Nat.card (MulAction.orbit ↥D x)) := by rw [hidx]
-    _ ≤ Nat.log 2 (Nat.card (MulAction.orbit ↥D x)) := padicValNat_le_nat_log _
+    _ ≤ Nat.log 2 (Nat.card (MulAction.orbit ↥D x)) := by
+      rw [Nat.padicValNat_def]
+      exact multiplicity_le_nat_log _
     _ ≤ Nat.log 2 (Nat.card V₀) := Nat.log_mono_right hcard
     _ = Nat.log 2 (2 ^ mSub V₀) := by rw [card_eq_two_pow_mSub hV₀pg]
     _ = mSub V₀ := Nat.log_pow (by norm_num) _

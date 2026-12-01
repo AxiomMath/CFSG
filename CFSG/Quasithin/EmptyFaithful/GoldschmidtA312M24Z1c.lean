@@ -62,11 +62,11 @@ theorem V1_comm : ∀ v ∈ V1, ∃ x ∈ V1, ⁅x, y1⁆ = v :=
   comm_surj_of_enum (gens := wordG m24Sg V1w) (by rw [V1g_tab]; exact enumV1) tab_y1
     (by decide +kernel)
 
-theorem rho1_ker [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
+theorem rho1_ker (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
     Nat.card rho1.range = 20160 ∧ rho1.ker = V1.subgroupOf Z1 :=
   ker_eq_of_card rho1 V1_le_Z1
     (fun z hz => listHom_eq_one_of_fix Z1 LO LO_nodup Z1_inv z (V1_fix z.1 hz)) (a := 20160)
-    (b := 16) (by rw [Z1_eq_Y1.1]) card_V1 rho1_dvd (by norm_num) (by norm_num)
+    (b := 16) (by rw [(Z1_eq_Y1 hM24Lat).1]) card_V1 rho1_dvd (by norm_num) (by norm_num)
 
 instance : Nontrivial (Fin LO.length) := Fin.nontrivial_iff_two_le.mpr (by decide)
 
@@ -74,16 +74,16 @@ theorem card_alt8 : Nat.card (alternatingGroup (Fin LO.length)) = 20160 := by
   rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
   decide
 
-theorem rho1_range [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
+theorem rho1_range (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
     rho1.range = alternatingGroup (Fin LO.length) := by
-  exact eq_alt_of_card _ (rho1_ker.1.trans card_alt8.symm)
+  exact eq_alt_of_card _ ((rho1_ker hM24Lat).1.trans card_alt8.symm)
 
-theorem Z1_perfect [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
-    {B : Subgroup G24} (hB : B ∈ lFamily m24CtxE.S)
-    (hY : B ⊔ m24CtxE.S = Z1) : perfectCore Z1 = Z1 := by
-  refine perfectCore_eq_self_of_ker m24_S_isPGroup hB hY rho1 ?_ V1_le_Z1 (le_of_eq rho1_ker.2)
-    y1_mem (m := 5) (by norm_num) y1_pow V1_comm
-  rw [rho1_range]
+theorem Z1_perfect (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
+    {B : Subgroup G24} (hB : B ∈ lFamily (m24CtxE hM24Lat).S)
+    (hY : B ⊔ (m24CtxE hM24Lat).S = Z1) : perfectCore Z1 = Z1 := by
+  refine perfectCore_eq_self_of_ker (m24_S_isPGroup hM24Lat) hB hY rho1 ?_ V1_le_Z1
+    (le_of_eq (rho1_ker hM24Lat).2) y1_mem (m := 5) (by norm_num) y1_pow V1_comm
+  rw [rho1_range hM24Lat]
   exact perfectCore_alt (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; decide)
 
 end CFSG.Quasithin.A312M24

@@ -85,7 +85,7 @@ theorem ggNot_dvd_card_of_central {p : ℕ} [Fact p.Prime] {K R : Subgroup G}
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := K) p hdvd
   have hpow : x ^ (Subgroup.center K).index = 1 := by
     have hker : x ∈ (MonoidHom.transferCenterPow K).ker :=
-      Abelianization.commutator_subset_ker _ (hK ▸ Subgroup.mem_top x)
+      Group.Abelianization.commutator_le_ker _ (hK ▸ Subgroup.mem_top x)
     have h1 := congrArg Subtype.val (MonoidHom.mem_ker.mp hker)
     rwa [MonoidHom.transferCenterPow_apply] at h1
   exact hidx (hx ▸ orderOf_dvd_of_pow_eq_one hpow)

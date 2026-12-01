@@ -17,13 +17,13 @@ variable {K : Type} [Field K]
 theorem eigP_neg {n : ℕ} (l : K) (A : Module.End K (Fin n → K)) : eigP (-l) A = eigM l A := by
   ext v
   simp only [eigP, eigM, LinearMap.mem_ker, invSMulOp, LinearMap.sub_apply, LinearMap.add_apply,
-    LinearMap.smul_apply, Module.End.one_apply, inv_neg, neg_smul]
+    LinearMap.smul_apply, one_apply_eq_self, inv_neg, neg_smul]
   rw [← neg_add', neg_eq_zero]
 
 theorem eigM_neg {n : ℕ} (l : K) (A : Module.End K (Fin n → K)) : eigM (-l) A = eigP l A := by
   ext v
   simp only [eigP, eigM, LinearMap.mem_ker, invSMulOp, LinearMap.sub_apply, LinearMap.add_apply,
-    LinearMap.smul_apply, Module.End.one_apply, inv_neg, neg_smul]
+    LinearMap.smul_apply, one_apply_eq_self, inv_neg, neg_smul]
   rw [neg_add_eq_sub, ← neg_sub, neg_eq_zero]
 
 theorem fAt_psu {p f n : ℕ} (h : UnitaryFieldData p f K) (hp2 : p ≠ 2) (hq : 4 ≤ p ^ f)

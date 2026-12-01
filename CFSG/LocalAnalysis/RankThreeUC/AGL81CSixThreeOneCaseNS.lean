@@ -60,14 +60,14 @@ private theorem map_le_center_of_characteristic_abelian {p : ℕ} [Fact p.Prime]
   have : (A.map Q.subtype).Normal := hAn
   have hQp : IsPGroup 2 ↥Q := CFSG.pCore_isPGroup
   have hAp : IsPGroup 2 ↥(A.map Q.subtype) := hQp.to_le (Subgroup.map_subtype_le A)
-  have hAs : Group.IsSolvable ↥(A.map Q.subtype) := @IsNilpotent.to_isSolvable _ _ hAp.isNilpotent
+  have hAs : Group.IsSolvable ↥(A.map Q.subtype) := @Group.IsNilpotent.to_isSolvable _ _ hAp.isNilpotent
   refine le_center_of_solvable_normal hp5 (σ := Fin 2 ⊕ Fin 2) (by simp) hG hO _
     hAs ?_
   intro _ S a _ b _
   have : IsMulCommutative ↥A := hab
   exact isMulCommutative_iff.mp (Subgroup.map_isMulCommutative A Q.subtype) a b
 
-private theorem eq_one_or_neg_one_of_mem_statedSp_of_matrix_eq_scalar [Fact (Nat.Prime 5)]
+private theorem eq_one_or_neg_one_of_mem_statedSp_of_matrix_eq_scalar
     {g : GL (Fin 2 ⊕ Fin 2) (ZMod 5)} (hg : g ∈ CFSG.Open.StatedSp 2 (ZMod 5))
     {c : ZMod 5} (hc : (g : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) (ZMod 5)) =
       Matrix.scalar (Fin 2 ⊕ Fin 2) c) :
@@ -97,7 +97,7 @@ private theorem eq_one_or_neg_one_of_mem_statedSp_of_matrix_eq_scalar [Fact (Nat
     · simp [Matrix.scalar_apply, Matrix.neg_apply,
         hij]
 
-private theorem le_center_of_five_elements_centralize [Fact (Nat.Prime 5)]
+private theorem le_center_of_five_elements_centralize
     {G : Subgroup (GL (Fin 2 ⊕ Fin 2) (ZMod 5))} (hG : oPPrimeHull 5 G = G)
     (h : ∀ x : ↥G, orderOf x = 5 → ∀ q ∈ CFSG.pCore 2 ↥G, x * q = q * x) :
     CFSG.pCore 2 ↥G ≤ Subgroup.center ↥G := by
@@ -177,7 +177,7 @@ private theorem commutator_eq_one_or_neg_one_of_mem_map
     rw [hmap]
     exact hzGL
 
-private theorem trace_le_and_scalar_of_pCore_two [Fact (Nat.Prime 5)]
+private theorem trace_le_and_scalar_of_pCore_two
     {G : Subgroup (GL (Fin 2 ⊕ Fin 2) (ZMod 5))} {Q : Subgroup ↥G} [Q.Normal] {z : ↥Q}
     (hzcenter : Subgroup.center ↥Q = Subgroup.zpowers z) (hzord : orderOf z = 2)
     (hzneg : ((z : ↥G) : GL (Fin 2 ⊕ Fin 2) (ZMod 5)) = -1)
@@ -209,7 +209,7 @@ private theorem trace_le_and_scalar_of_pCore_two [Fact (Nat.Prime 5)]
   · intro h32 M hM
     exact htrace.2 (by rw [hcard, h32]; norm_num) M hM
 
-private theorem eq_one_or_neg_one_of_commute_of_card_thirty_two [Fact (Nat.Prime 5)]
+private theorem eq_one_or_neg_one_of_commute_of_card_thirty_two
     {G : Subgroup (GL (Fin 2 ⊕ Fin 2) (ZMod 5))} (hGS : G ≤ CFSG.Open.StatedSp 2 (ZMod 5))
     {Q : Subgroup ↥G} [Q.Normal] (_hcard : Nat.card ↥Q = 32)
     (hscalar : ∀ M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) (ZMod 5),
@@ -240,11 +240,11 @@ private theorem eq_five_of_not_le_center_pCore_two {p : ℕ} [Fact p.Prime] (hp5
   have hO : CFSG.pCore p ↥G = ⊥ := pCore_eq_bot_of_isIrreducibleOn hirr
   have hQp : IsPGroup 2 ↥(CFSG.pCore 2 ↥G) := CFSG.pCore_isPGroup
   have hQsolv : Group.IsSolvable ↥(CFSG.pCore 2 ↥G) :=
-    @IsNilpotent.to_isSolvable _ _ hQp.isNilpotent
+    @Group.IsNilpotent.to_isSolvable _ _ hQp.isNilpotent
   exact hO2 (le_center_of_solvable_normal hp5 (σ := Fin 2 ⊕ Fin 2) (by simp) hG hO
     (CFSG.pCore 2 ↥G) hQsolv (fun h => absurd h hpne))
 
-private theorem not_isMulCommutative_pCore_two [Fact (Nat.Prime 5)]
+private theorem not_isMulCommutative_pCore_two
     {G : Subgroup (GL (Fin 2 ⊕ Fin 2) (ZMod 5))} (hG : oPPrimeHull 5 G = G)
     (hirr : CFSG.RankThree.SubgroupLists.IsIrreducibleOn G)
     (hO2 : ¬ CFSG.pCore 2 ↥G ≤ Subgroup.center ↥G) :
@@ -254,13 +254,13 @@ private theorem not_isMulCommutative_pCore_two [Fact (Nat.Prime 5)]
   have hO : CFSG.pCore 5 ↥G = ⊥ := pCore_eq_bot_of_isIrreducibleOn hirr
   have hQp : IsPGroup 2 ↥(CFSG.pCore 2 ↥G) := CFSG.pCore_isPGroup
   have hQsolv : Group.IsSolvable ↥(CFSG.pCore 2 ↥G) :=
-    @IsNilpotent.to_isSolvable _ _ hQp.isNilpotent
+    @Group.IsNilpotent.to_isSolvable _ _ hQp.isNilpotent
   refine le_center_of_solvable_normal (p := 5) (by norm_num) (σ := Fin 2 ⊕ Fin 2) (by simp)
     hG hO (CFSG.pCore 2 ↥G) hQsolv ?_
   intro _ S a _ b _
   exact isMulCommutative_iff.mp hcomm a b
 
-private theorem structure_of_central_pCore_two [Fact (Nat.Prime 5)]
+private theorem structure_of_central_pCore_two
     {G : Subgroup (GL (Fin 2 ⊕ Fin 2) (ZMod 5))} (hG : oPPrimeHull 5 G = G)
     (hirr : CFSG.RankThree.SubgroupLists.IsIrreducibleOn G)
     (hO2 : ¬ CFSG.pCore 2 ↥G ≤ Subgroup.center ↥G) :
@@ -303,7 +303,7 @@ private theorem structure_of_central_pCore_two [Fact (Nat.Prime 5)]
     simpa using Subgroup.mem_center_iff.mp (hmap (Subgroup.mem_map_of_mem Q.subtype ha)) (q : ↥G)
   exact CFSG.RankThree.PartTwo.Sec4.Census.structure_of_central (P := ↥Q) hQp hsymp hcen
 
-private theorem center_eq_zpowers_and_neg_one_of_mem_center [Fact (Nat.Prime 5)]
+private theorem center_eq_zpowers_and_neg_one_of_mem_center
     {G : Subgroup (GL (Fin 2 ⊕ Fin 2) (ZMod 5))}
     (hGS : G ≤ CFSG.Open.StatedSp 2 (ZMod 5)) (hG : oPPrimeHull 5 G = G)
     (hirr : CFSG.RankThree.SubgroupLists.IsIrreducibleOn G)
@@ -369,7 +369,7 @@ private theorem card_eq_eight_or_thirty_two {Q : Type*} [Group Q] {z : Q}
   · left; rw [hcard]; norm_num
   · right; rw [hcard]; norm_num
 
-private theorem false_of_card_eight [Fact (Nat.Prime 5)]
+private theorem false_of_card_eight
     {G : Subgroup (GL (Fin 2 ⊕ Fin 2) (ZMod 5))} (hG : oPPrimeHull 5 G = G)
     (hO2 : ¬ CFSG.pCore 2 ↥G ≤ Subgroup.center ↥G)
     (hcard : Nat.card ↥(CFSG.pCore 2 ↥G) = 8) : False := by
@@ -411,7 +411,7 @@ private theorem isExtraspecialPGroup_of_center_zpowers {Q : Type*} [Group Q] [Fi
   exact CFSG.LargeExtraspecial.S9.isExtraspecialPGroup_of_center hQp
     (by rw [Nat.card_zpowers, hzord]) (Subgroup.zpowers_le.mpr hz) hzcomm hsq hcent hnab
 
-private theorem exists_mulAut_order_five_of_not_le_center [Fact (Nat.Prime 5)]
+private theorem exists_mulAut_order_five_of_not_le_center
     {G : Subgroup (GL (Fin 2 ⊕ Fin 2) (ZMod 5))} (hG : oPPrimeHull 5 G = G)
     (hO2 : ¬ CFSG.pCore 2 ↥G ≤ Subgroup.center ↥G) :
     ∃ α : MulAut ↥(CFSG.pCore 2 ↥G), orderOf α = 5 := by
@@ -451,7 +451,7 @@ private theorem exists_mulAut_order_five_of_not_le_center [Fact (Nat.Prime 5)]
   · exact absurd (orderOf_eq_one_iff.mp h1) hαne
   · exact h5
 
-private theorem isQ8D8Type_of_structure [Fact (Nat.Prime 5)]
+private theorem isQ8D8Type_of_structure
     {Q : Type} [Group Q] [Finite Q] {z : Q} (hQp : IsPGroup 2 Q)
     (hZeq : Subgroup.center Q = Subgroup.zpowers z) (hzord : orderOf z = 2)
     (hzcomm : ∀ x y : Q, ⁅x, y⁆ ∈ Subgroup.zpowers z)

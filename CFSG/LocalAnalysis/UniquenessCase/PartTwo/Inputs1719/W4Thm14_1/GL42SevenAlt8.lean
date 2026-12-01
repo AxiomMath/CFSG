@@ -156,7 +156,7 @@ private theorem false_of_card_eq_210_of_three_pretransitive {Ω : Type*} [Fintyp
       (Function.Embedding.subtype fun x => x ∈ Function.fixedPoints (t : Perm Ω))
   have hfixx : t • xS = xS := by
     ext i
-    rw [Function.Embedding.smul_apply, Subgroup.smul_def, Equiv.Perm.smul_def]
+    rw [smul_apply, Subgroup.smul_def, Equiv.Perm.smul_def]
     exact (eS i).2
   have hstabcard := card_stabilizer_eq_one_of_card_eq_210 hΩ h3 hcard xS
   have hstab : stabilizer ↥H xS = ⊥ :=

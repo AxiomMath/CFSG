@@ -152,7 +152,7 @@ theorem not_isStarTriangle_of_solvableRadical_le_center (h86 : Lemma8_6) (h87 : 
     (hC : HypothesisC D) (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥)
     (hO4 : ¬ O4PairData G D) (hF : FaithfulOnBlocks hC.alpha)
     (hns : ¬ Group.IsSolvable (Halpha D hC.alpha))
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {f : ℕ} (hf : 2 ≤ f)
     (φ : (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) ≃* L2Wreath f 4)
     (hMZ : CFSG.solvableRadical (Halpha D hC.alpha) ≤ Subgroup.center (Halpha D hC.alpha))

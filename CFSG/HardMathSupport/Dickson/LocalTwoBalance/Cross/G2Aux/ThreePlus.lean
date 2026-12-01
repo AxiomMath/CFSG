@@ -108,7 +108,8 @@ theorem component_three (M : QPlusModel K σ) (hdeg : Module.finrank K K₂ = 2)
       refine ⟨hrange ▸ MonoidHom.mem_range.2 ⟨y₀, rfl⟩, ?_⟩
       show ψ y₀ ∈ Subgroup.centralizer ({d} : Set (ModGL .G2 K₂))
       rw [Subgroup.mem_centralizer_singleton_iff] at hy₀ ⊢
-      rw [← hx, ← map_mul, ← map_mul, hy₀]
+      rw [← hx]
+      exact hy₀.map ψ
   have hLeq : ⁅D, D⁆ = (⁅Subgroup.centralizer ({x} : Set (adjointGroup .G2 K)),
       Subgroup.centralizer ({x} : Set (adjointGroup .G2 K))⁆).map ψ := by
     rw [hDC, Subgroup.map_commutator]

@@ -188,6 +188,7 @@ theorem jTabs_eq : jTabs = (elemLevel s0Tabs 4).headD [] := by
   ∀ L ∈ elemLevel s0Tabs 3, L.Nodup ∧
     (normB L = true → 4 < (L.filter fun l => decide (l ∈ jTabs)).length ∨ ∀ l ∈ L, l ∈ f1Tabs)
 
+set_option synthInstance.maxSize 1000 in
 instance : Decidable CheckRest := by
   unfold CheckRest
   infer_instance

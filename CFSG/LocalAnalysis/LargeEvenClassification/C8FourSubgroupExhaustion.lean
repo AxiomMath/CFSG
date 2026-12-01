@@ -98,7 +98,7 @@ theorem c8Four_subgroups_exhaustive (Q : Subgroup C8FourCode) :
         ∃ j : Fin 896, c8FourListedSubgroup j = K := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro i hcard K hKI
       let H := c8FourListedSubgroup i
       let L := K.comap H.subtype

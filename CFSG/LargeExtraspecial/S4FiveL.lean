@@ -176,7 +176,7 @@ theorem conj_mem_centreGroup {U : Type*} [AddCommGroup U] [Module (ZMod 2) U]
   obtain ⟨k, hk⟩ := Submodule.mem_span_singleton.mp h1
   rw [Submodule.mem_span_singleton]
   refine ⟨k, ?_⟩
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp,
     show f (e⁻¹ u) = e⁻¹ u + k • c by rw [hk]; abel, map_add, map_smul,
     show e (e⁻¹ u) = u from e.apply_symm_apply u]
   abel

@@ -147,9 +147,7 @@ theorem not_conjTo_w₁ : ¬ ConjTo t (K.ι MC.w₁) := by
     ((MC.isPGroup).to_subgroup _).map _
   refine not_conjTo_of_pow_four S hp ?_ ?_ ?_
   · rintro _ ⟨a, ha, rfl⟩
-    have ha' : a * MC.w₁ = MC.w₁ * a := mem_centralizer_singleton_iff.mp ha
-    refine mem_centralizer_singleton_iff.mpr ?_
-    rw [← map_mul, ha', map_mul]
+    exact mem_centralizer_singleton_iff.mpr ((mem_centralizer_singleton_iff.mp ha).map K.ι)
   · rw [card_map_of_injective K.ι_injective, card_centralizer_MC, ccount_w₁]
   · rintro _ ⟨a, ha, rfl⟩
     rcases w₁_pow_four a (mem_centralizer_singleton_iff.mp ha) with h | h

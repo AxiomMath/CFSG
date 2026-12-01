@@ -197,7 +197,7 @@ theorem exists_su38Piece {T V₀ : Subgroup (H ⧸ primeComplementCore (G := H) 
     exact le_sup_glbPrimeCore_of_map_le (Subgroup.zpowers_le.mpr hgH) hle
       (Subgroup.mem_zpowers g)
 
-theorem exists_g28Data_of (hKF : KFactG28Local) [Fact (Nat.Prime 3)] {P : Sylow 3 G}
+theorem exists_g28Data_of (hKF : KFactG28Local) {P : Sylow 3 G}
     {R : Subgroup G} {Rbar : Sylow 3 (H ⧸ primeComplementCore (G := H) 3)}
     (hglob : CFSG.AGLEmbeddingD2.AGLGlobal G) (hext : D1Extremal 3 P M H R)
     (hrbar : (Rbar : Subgroup _) = (R.subgroupOf H).map (QuotientGroup.mk' (primeComplementCore 3)))

@@ -30,7 +30,7 @@ theorem index_powMonoidHom_two : (powMonoidHom 2 : Kˣ →* Kˣ).range.index = 1
   simp [powMonoidHom, sq, hr]
 
 theorem relIndex_inner_orthD_le_two (hQ : ∃ v, Q v ≠ 0)
-    (hA : Nat.card (Abelianization (matrixIsometries Q)) ≤ 2) :
+    (hA : Nat.card (Group.Abelianization (matrixIsometries Q)) ≤ 2) :
     (CFSG.ComponentClassification.OuterAutomorphisms.inner (matrixProjectiveDerived Q)).relIndex
       (orthD Q) ≤ 2 := by
   have h1 : CFSG.ComponentClassification.OuterAutomorphisms.inner (matrixProjectiveDerived Q) ≤
@@ -51,7 +51,7 @@ theorem relIndex_inner_orthD_le_two (hQ : ∃ v, Q v ≠ 0)
   exact (Nat.le_of_dvd Nat.card_pos ha).trans hA
 
 theorem matrixProjectiveImage_commutator_mem_inner (hQ : ∃ v, Q v ≠ 0)
-    (hA : Nat.card (Abelianization (matrixIsometries Q)) ≤ 2)
+    (hA : Nat.card (Group.Abelianization (matrixIsometries Q)) ≤ 2)
     {a b : MulAut (matrixProjectiveDerived Q)} (ha : a ∈ matrixProjectiveImage Q)
     (hb : b ∈ matrixProjectiveImage Q) :
     ⁅a, b⁆ ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner (matrixProjectiveDerived Q) := by
@@ -173,7 +173,7 @@ theorem d4OutCentral : CFSG.RankThree.PartOne.D4OutCentral := by
     CFSG.RankThree.PartOne.KCOrthComm.exists_ne_zero_of_nondegenerate hnd hT
   have hab := orthogonal_model_isometry_abelianization_order_bound X .POmegaPlus (.inr (.inl rfl))
     4 2 m h K hK (quadPlus 4 K) (coe_quadPlus 4 K) e
-  have hA : Nat.card (Abelianization (matrixIsometries (coordinateQuadPlus 4 K))) ≤ 2 := by
+  have hA : Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadPlus 4 K))) ≤ 2 := by
     rw [coordinateQuadPlus, card_abelianization_matrixIsometries_reindex]
     exact hab.2.2 rfl
   have hEA := (orthogonal_geometry_plus_model_stabilizer_preserving_image h K hK e).1

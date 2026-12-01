@@ -224,7 +224,7 @@ theorem card_le_two_of_centralizer (hO : pPrimeCore 2 W = ⊥) (hK₁ : IsCompon
       rw [← Nat.card_eq_fintype_card]
       exact even_iff_two_dvd.mpr h2Y
     obtain ⟨-, -, -, hidx⟩ := LinearGroups.cyclic_sylow_index_two heven' S hcyc
-    have hker := Abelianization.commutator_subset_ker
+    have hker := Group.Abelianization.commutator_le_ker
       (Equiv.Perm.sign.comp (MulAction.toPermHom ↥Y ↥Y))
     have : Group.IsPerfect ↥Y := hperf
     rw [Group.IsPerfect.commutator_eq_top, top_le_iff] at hker

@@ -210,7 +210,7 @@ theorem omq_omPlus_label_of_single {n : ℕ} (hn : 3 ≤ n) {F : Type} [Field F]
       · intro x y hx hy
         have h1 : spinAction (quadPlus n F) (x * y) (plusVec n F m true) =
             (t0 y * t0 x) • plusVec n F m true := by
-          rw [map_mul, LinearEquiv.mul_apply, hy.2.1, map_smul, hx.2.1, smul_smul]
+          rw [map_mul, mul_apply_eq_comp, hy.2.1, map_smul, hx.2.1, smul_smul]
         have ht0xy : t0 (x * y) = t0 y * t0 x := by
           rw [show t0 (x * y) =
             spinAction (quadPlus n F) (x * y) (plusVec n F m true) (Sum.inl m)

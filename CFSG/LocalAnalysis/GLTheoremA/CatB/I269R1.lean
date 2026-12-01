@@ -65,7 +65,7 @@ theorem no_E9_centralizes_nineteen (E : Subgroup U38G) (_hE : IsElemAbelian 3 E)
         _ = g * z * g⁻¹ * (g * e * g⁻¹) := by group
     have := (hcomm.zpow_right k).eq
     rw [hk] at this
-    simpa [MulAut.conj_apply] using this
+    simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, Commute, SemiconjBy] using this
   have hdvd := Subgroup.card_dvd_of_le hsub
   rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hcard,
     card_centralizer_subtype U38G ⟨X19, X19_mem⟩, X19_centralizer_card] at hdvd

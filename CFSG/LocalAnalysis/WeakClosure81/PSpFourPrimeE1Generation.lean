@@ -681,7 +681,7 @@ theorem fixedFrame_P_le_centralizer_zO
     (Subgroup.mem_center_iff.mp hzTcenter) yT'
   have hmap := congrArg (S.G.subtype.comp (FF.T₀ : Subgroup S.G).subtype) hcomm
   rw [map_mul, map_mul, hzTmap] at hmap
-  simpa using hmap
+  simpa [Commute, SemiconjBy] using hmap
 
 theorem fixedFrame_P_le_G
     [Finite K] [FiniteDimensional K V]
@@ -840,8 +840,8 @@ theorem exists_actualFusionData
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hyH : y ∈ Subgroup.centralizer ({zG} : Set S.G) :=
       fixedFrame_A_le_centralizer_z S FF rfl hAT hy
-    have hc : y * zG = zG * y := Subgroup.mem_centralizer_singleton_iff.mp hyH
-    simpa [zO, zG] using congrArg (fun w : S.G => (w : O)) hc
+    have hc : y * zG = zG * y := (Subgroup.mem_centralizer_singleton_iff.mp hyH).eq
+    simpa [zO, zG, Commute, SemiconjBy] using congrArg (fun w : S.G => (w : O)) hc
   obtain ⟨a, haA, ha1, haz⟩ := exists_mem_ne_one_ne_of_four_le_card hA4 zG
   have ha2 : a * a = 1 := hAab.2 a haA
   let aO : O := a
@@ -898,15 +898,15 @@ theorem exists_actualFusionData
         change incl y ∈ Subgroup.centralizer ({aO} : Set O)
         rw [Subgroup.mem_centralizer_singleton_iff]
         have hc : (y.val : H) * aHG = aHG * (y.val : H) :=
-          Subgroup.mem_centralizer_singleton_iff.mp y.property
+          (Subgroup.mem_centralizer_singleton_iff.mp y.property).eq
         have := congrArg (fun w : H => (w : O)) hc
-        simpa [incl, aO] using this⟩
+        simpa [incl, aO, Commute, SemiconjBy] using this⟩
     · rintro ⟨hxH, hxC⟩
       let xH : H := ⟨x, hxH⟩
       have hxCa : xH ∈ Ca := by
         rw [Subgroup.mem_centralizer_singleton_iff]
         apply Subtype.ext
-        simpa [aO] using (Subgroup.mem_centralizer_singleton_iff.mp hxC)
+        simpa [aO] using (Subgroup.mem_centralizer_singleton_iff.mp hxC).eq
       exact ⟨⟨xH, hxCa⟩, Subgroup.mem_top _, rfl⟩
   have hR_sylow : IsSylowIn 2 R
       (H ⊓ Subgroup.centralizer ({aO} : Set O)) := by
@@ -1094,7 +1094,7 @@ theorem exists_normalized_A
     have hxca : (x : O) ∈ Subgroup.centralizer ({g * (a : O) * g⁻¹} : Set O) := by
       rw [Subgroup.mem_centralizer_singleton_iff]
       have := congrArg (fun w : S.G => (w : O)) hcommPC
-      simpa [a', gG, mul_assoc] using this
+      simpa [a', gG, mul_assoc, Commute, SemiconjBy] using this
     have hxRg : (x : O) ∈ R.map (MulAut.conj g).toMonoidHom := by
       rw [← hcentral]
       exact Subgroup.mem_inf.mpr ⟨hxP, hxca⟩

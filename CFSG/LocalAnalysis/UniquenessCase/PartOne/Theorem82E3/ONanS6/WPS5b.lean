@@ -312,7 +312,7 @@ theorem pRank_seven_centralizer_le_one'''
   have hZ7 : IsPGroup 7 Z := hS7.to_le (Subgroup.map_subtype_le _)
   have hZcent : Z ≤ Subgroup.centralizer ({y} : Set G) := by
     rintro z ⟨w, hw, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]
     have hcommS : w * (⟨y, hyS⟩ : ↥S) = (⟨y, hyS⟩ : ↥S) * w :=
       (Subgroup.mem_center_iff.mp hw (⟨y, hyS⟩ : ↥S)).symm
     simpa using congrArg (fun t : ↥S => (t : G)) hcommS

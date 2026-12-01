@@ -42,7 +42,7 @@ theorem commute_highestRoot
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
     by_cases hβρ : β = trialityRoot 5
     · subst hβρ
-      rw [← pinnedX_add, ← pinnedX_add, add_comm]
+      rw [commute_iff_eq, ← pinnedX_add, ← pinnedX_add, add_comm]
     · have hne' : β ≠ -trialityRoot 5 := by
         intro h
         have h1 := hβ.2

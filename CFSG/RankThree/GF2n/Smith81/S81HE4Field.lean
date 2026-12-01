@@ -132,7 +132,7 @@ theorem plusFieldPart_eq_one_of_card {X : Type*} [Group X] [Finite X] {F : Subgr
     rw [injective_iff_map_eq_one]
     intro y hy
     have hv : ∀ v, Matrix.mulVec (g ((y : ↥A) : X)).left.val v = v := fun v => by
-      rw [← hlin, ← hρapp, hy, Module.End.one_apply]
+      rw [← hlin, ← hρapp, hy, one_apply_eq_self]
     have hleft : (g ((y : ↥A) : X)).left = 1 :=
       Units.ext (Matrix.mulVec_injective (funext fun v => by
         rw [hv, Units.val_one, Matrix.one_mulVec]))

@@ -162,7 +162,7 @@ theorem candMat_mulVec_single (u : V4) (e : ℕ) :
     candMat u e *ᵥ Pi.single 0 1 = Pi.single 0 1 ∧ candMat u e *ᵥ Pi.single 1 1 = u ∧
       candMat u e *ᵥ Pi.single 2 1 = fr ^ e *ᵥ u ∧
         candMat u e *ᵥ Pi.single 3 1 = fr ^ (3 * e) *ᵥ u := by
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> funext r <;> simp [candMat]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> funext r <;> simp [candMat, Function.swap_def]
 
 @[expose] def evalW {α : Type*} [Monoid α] (g : Fin 3 → α) : List (Fin 3) → α
   | [] => 1

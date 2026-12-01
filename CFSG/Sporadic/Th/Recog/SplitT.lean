@@ -266,6 +266,7 @@ private theorem exists_decomp (C : ThCore G) {tM : ↥CFSG.Sporadic.Th.Max3.M}
         tM * (d : ↥CFSG.Sporadic.Th.Max3.M) :=
       (Subgroup.mem_centralizer_iff.mp (hD₀le hd) tM (Set.mem_singleton tM)).symm
     have h := congrArg (fun y => (phi C) y) hdcent
+    rw [commute_iff_eq]
     simpa [phi, map_mul] using h
   have hE_central : E ≤ Subgroup.centralizer ({C.z} : Set G) := by
     rintro x ⟨d, hd, rfl⟩

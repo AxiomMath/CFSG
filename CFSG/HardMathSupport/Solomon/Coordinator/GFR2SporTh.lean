@@ -143,7 +143,7 @@ private theorem map_centralizer_singleton_mulEquiv {G H : Type*} [Group G] [Grou
   simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨z, hz, rfl⟩
-    rw [← map_mul, ← map_mul, hz]
+    exact hz.map e.toMonoidHom
   · intro hy
     refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
     apply e.injective
@@ -208,7 +208,7 @@ private theorem no_subnormal_1080_of_data {G : Type*} [Group G] [Finite G] {s : 
     have heC : (e : G) ∈ C := hE'C heE
     have hes : (e : G) * s = s * (e : G) := Subgroup.mem_centralizer_singleton_iff.1 heC
     have hcomm : ∀ x y : ↥(E.map C.subtype), x * y = y * x :=
-      (IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 5) (by rw [hE'card]; norm_num)).is_comm.comm
+      IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 5) (by rw [hE'card]; norm_num) |>.is_comm.comm
     have hle : E.map C.subtype ≤ C ⊓ Subgroup.centralizer ({(e : G)} : Set G) := by
       refine le_inf hE'C fun x hx => ?_
       rw [Subgroup.mem_centralizer_singleton_iff]

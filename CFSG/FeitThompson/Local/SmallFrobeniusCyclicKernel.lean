@@ -67,10 +67,11 @@ theorem isCyclic_of_relIndex_commutator_self_le_of_prime_dvd
     omega
   subst hd1
   have hfact : Fact p.Prime := ⟨hp⟩
-  have habcard : Nat.card (Abelianization ↥H) = p := by
-    rw [natCard_abelianization_eq_index_commutator,
+  have habcard : Nat.card (Group.Abelianization ↥H) = p := by
+    rw [show Nat.card (Group.Abelianization ↥H) = (commutator ↥H).index from
+        natCard_abelianization_eq_index_commutator ↥H,
       ← relIndex_commutator_self_eq_index_commutator, hidx, pow_one]
-  have : IsCyclic (Abelianization ↥H) := isCyclic_of_prime_card habcard
+  have : IsCyclic (Group.Abelianization ↥H) := isCyclic_of_prime_card habcard
   exact isCyclic_of_natCard_eq_prime_pow_of_isCyclic_abelianization hq hcard
 
 theorem isCyclic_of_relIndex_commutator_self_le_of_prime_dvd_of_isComplement'

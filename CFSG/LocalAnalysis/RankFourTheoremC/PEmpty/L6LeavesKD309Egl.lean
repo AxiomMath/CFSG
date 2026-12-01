@@ -36,7 +36,7 @@ theorem map_Fx_le (ρ : Representation (ZMod 2) G W) (n : G) (B : Subgroup G) :
   have h1 := mem_Fx.mp hv _ hb'
   change ρ b (ρ n v) = ρ n v
   have h2 : ρ b (ρ n v) = ρ n (ρ (n⁻¹ * b * n) v) := by
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
     congr 2
     group
   rw [h2, h1]
@@ -110,7 +110,7 @@ theorem four_le_finrank_Fx [Finite W] (ρ : Representation (ZMod 2) G W) {J B : 
     intro t ht
     refine mem_Fx.mpr fun b hb => ?_
     change ρ b (ρ j t) = ρ j t
-    rw [← Module.End.mul_apply, ← map_mul, hcomm b hb, map_mul, Module.End.mul_apply,
+    rw [← mul_apply_eq_comp, ← map_mul, hcomm b hb, map_mul, mul_apply_eq_comp,
       mem_Fx.mp ht b hb]
   have h0 : ∀ t ∈ Fx ρ B, x t = t → t = 0 := by
     intro t ht hxt

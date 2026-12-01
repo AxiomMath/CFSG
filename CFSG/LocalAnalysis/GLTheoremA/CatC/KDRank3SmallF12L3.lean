@@ -198,7 +198,7 @@ theorem map_entry (τ : K ≃+* K) (A : SpecialLinearGroup (Fin 3) K) (i j : Fin
     (SpecialLinearGroup.map τ.toRingHom A : Matrix (Fin 3) (Fin 3) K) i j =
       τ ((A : Matrix (Fin 3) (Fin 3) K) i j) := by
   rw [Matrix.SpecialLinearGroup.map_apply_coe]
-  simp [RingHom.mapMatrix_apply, Matrix.map_apply]
+  simp [Matrix.map_apply]
 
 theorem conj_pow_eq {G : Type} [Group G] (x h : G) (n : ℕ) :
     (h⁻¹ * x * h) ^ n = h⁻¹ * x ^ n * h := by

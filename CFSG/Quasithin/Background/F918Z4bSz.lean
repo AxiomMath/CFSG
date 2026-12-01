@@ -29,9 +29,9 @@ theorem rk_le_of_isElemAb2_suzukiGroup {a : ℕ} {K : Type}
     have h4 : (2 ^ (2 * a + 1)) ^ 2 ≠ 0 := by positivity
     have h5 : 2 ^ (2 * a + 1) - 1 ≠ 0 := by omega
     have h6 : (2 ^ (2 * a + 1)) ^ 2 + 1 ≠ 0 := by omega
-    rw [padicValNat.mul (mul_ne_zero h4 h5) h6, padicValNat.mul h4 h5,
-      padicValNat.pow, padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd h1, padicValNat.eq_zero_of_not_dvd h3]
+    rw [Nat.padicValNat_def, Nat.multiplicity_mul (mul_ne_zero h4 h5) h6, Nat.multiplicity_mul h4 h5,
+      Nat.multiplicity_pow, Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd h1, multiplicity_eq_zero_of_not_dvd h3]
     ring
   have hU2 : IsPGroup 2 (suzukiU a K) :=
     IsPGroup.of_card (n := 2 * (2 * a + 1)) (by

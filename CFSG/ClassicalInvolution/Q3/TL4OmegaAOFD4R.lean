@@ -124,7 +124,7 @@ theorem oddCoreIn_fixed_of_sim_spin [Finite (spinGroup Q)] [Group.IsPerfect (spi
       · obtain ⟨c, hc⟩ := mem_scalars.mp hs
         have hcomm_a : ∀ g : (ι → F) ≃ₗ[F] (ι → F), a * g = g * a := fun g => by
           refine LinearEquiv.ext fun v => ?_
-          rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hc, hc, map_smul]
+          rw [mul_apply_eq_comp, mul_apply_eq_comp, hc, hc, map_smul]
         have hone : autToCentralQuotient (spinGroup Q) α = 1 := by
           refine MulEquiv.ext fun xb => ?_
           obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective xb
@@ -158,7 +158,7 @@ end Spin
 section D4
 
 
-theorem fixedOddFree_spinPlus4 (hC : D4CplxR) [Finite (spinGroup Q₄)]
+theorem fixedOddFree_spinPlus4 (hC : D4CplxR)
     (hZ2 : IsPGroup 2 (Subgroup.center (spinGroup Q₄))) :
     FixedOddFree (spinGroup Q₄ ⧸ Subgroup.center (spinGroup Q₄)) := by
   classical

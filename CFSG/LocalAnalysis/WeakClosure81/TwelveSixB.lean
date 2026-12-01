@@ -51,11 +51,11 @@ theorem Setting12Two.stabilizes_of_fix_eq (h : Setting12Two A M n) (hA : IsElemA
         obtain ⟨_, hxu'⟩ := hx u hu
         obtain ⟨hyu, _⟩ := hy u hu
         refine ⟨?_, ?_⟩
-        · have hmul : ρ (x * y) u = ρ x (ρ y u) := by rw [map_mul, LinearEquiv.mul_apply]
+        · have hmul : ρ (x * y) u = ρ x (ρ y u) := by rw [map_mul, mul_apply_eq_comp]
           rw [hmul]
           exact (hx (ρ y u) hyu).1
         · have hmul : ρ (x * y)⁻¹ u = ρ y⁻¹ (ρ x⁻¹ u) := by
-            rw [mul_inv_rev, map_mul, LinearEquiv.mul_apply]
+            rw [mul_inv_rev, map_mul, mul_apply_eq_comp]
           rw [hmul]
           exact (hy (ρ x⁻¹ u) hxu').2
       inv_mem' := by
@@ -85,18 +85,18 @@ theorem Setting12Two.stabilizes_of_fix_eq (h : Setting12Two A M n) (hA : IsElemA
       have hau : ρ a u = u := (hfix a ha haK u).2 hu
       refine ⟨?_, ?_⟩
       · apply (hfix a ha haK (ρ x u)).1
-        calc ρ a (ρ x u) = ρ (a * x) u := by rw [map_mul, LinearEquiv.mul_apply]
+        calc ρ a (ρ x u) = ρ (a * x) u := by rw [map_mul, mul_apply_eq_comp]
           _ = ρ (x * a) u := by rw [hcomm]
-          _ = ρ x (ρ a u) := by rw [map_mul, LinearEquiv.mul_apply]
+          _ = ρ x (ρ a u) := by rw [map_mul, mul_apply_eq_comp]
           _ = ρ x u := by rw [hau]
       · have hx'c : x⁻¹ ∈ Subgroup.centralizer ({a} : Set G) :=
           (Subgroup.centralizer ({a} : Set G)).inv_mem hxc
         have hcomm' : a * x⁻¹ = x⁻¹ * a :=
           Subgroup.mem_centralizer_iff.mp hx'c a (Set.mem_singleton a)
         apply (hfix a ha haK (ρ x⁻¹ u)).1
-        calc ρ a (ρ x⁻¹ u) = ρ (a * x⁻¹) u := by rw [map_mul, LinearEquiv.mul_apply]
+        calc ρ a (ρ x⁻¹ u) = ρ (a * x⁻¹) u := by rw [map_mul, mul_apply_eq_comp]
           _ = ρ (x⁻¹ * a) u := by rw [hcomm']
-          _ = ρ x⁻¹ (ρ a u) := by rw [map_mul, LinearEquiv.mul_apply]
+          _ = ρ x⁻¹ (ρ a u) := by rw [map_mul, mul_apply_eq_comp]
           _ = ρ x⁻¹ u := by rw [hau]
     intro x hx
     exact hle (hgen.symm ▸ hx)
@@ -140,7 +140,7 @@ theorem Setting12Two.commute_ker (h : Setting12Two A M n) (ρ : G →* LGL 2 V)
     have hxau : ρ x u ∈ U := hKU x hx u hu
     have hainvx : ρ a⁻¹ (ρ x u) = ρ x u := hUfix a⁻¹ (A.inv_mem ha) (ρ x u) hxau
     calc ρ c u = ρ x⁻¹ (ρ a⁻¹ (ρ x (ρ a u))) := by
-          simp only [c, map_mul, LinearEquiv.mul_apply]
+          simp only [c, map_mul, mul_apply_eq_comp]
       _ = ρ x⁻¹ (ρ a⁻¹ (ρ x u)) := by rw [hau]
       _ = ρ x⁻¹ (ρ x u) := by rw [hainvx]
       _ = u := hxx u
@@ -162,7 +162,7 @@ theorem Setting12Two.commute_ker (h : Setting12Two A M n) (ρ : G →* LGL 2 V)
       abel
     have hmain : ρ c v = (v + ρ x⁻¹ u₂) + u₁ := by
       calc ρ c v = ρ x⁻¹ (ρ a⁻¹ (ρ x (ρ a v))) := by
-            simp only [c, map_mul, LinearEquiv.mul_apply]
+            simp only [c, map_mul, mul_apply_eq_comp]
         _ = ρ x⁻¹ (ρ a⁻¹ (ρ x (v + u₁))) := by rw [hv]
         _ = ρ x⁻¹ (ρ a⁻¹ (ρ x v + ρ x u₁)) := by rw [map_add]
         _ = ρ x⁻¹ (ρ a⁻¹ (ρ x v) + ρ a⁻¹ (ρ x u₁)) := by rw [map_add]
@@ -185,7 +185,7 @@ theorem Setting12Two.commute_ker (h : Setting12Two A M n) (ρ : G →* LGL 2 V)
       calc (ρ c v - v) + (ρ c v - v) = (1 + 1 : ZMod 2) • (ρ c v - v) := by
             rw [add_smul, one_smul]
         _ = 0 := by rw [h2, zero_smul]
-    calc ρ (c * c) v = ρ c (ρ c v) := by rw [map_mul, LinearEquiv.mul_apply]
+    calc ρ (c * c) v = ρ c (ρ c v) := by rw [map_mul, mul_apply_eq_comp]
       _ = ρ c (v + (ρ c v - v)) := by
             rw [show v + (ρ c v - v) = ρ c v by abel]
       _ = ρ c v + ρ c (ρ c v - v) := by rw [map_add]

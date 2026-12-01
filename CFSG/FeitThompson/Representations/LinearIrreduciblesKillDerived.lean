@@ -39,7 +39,7 @@ theorem commutator_subset_charValueKernel {θ : K → ℂ} (hθ : θ ∈ Irr K) 
     rw [FDRep.character, hg]
     simp [hfr]
   intro g hg
-  have hk : χ g = 1 := MonoidHom.mem_ker.1 (Abelianization.commutator_subset_ker χ hg)
+  have hk : χ g = 1 := MonoidHom.mem_ker.1 (Group.Abelianization.commutator_le_ker χ hg)
   rw [mem_charValueKernel, hval g, hval 1, hk]
   simp
 

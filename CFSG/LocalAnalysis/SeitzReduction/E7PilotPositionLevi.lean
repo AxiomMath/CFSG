@@ -207,7 +207,7 @@ theorem rootSpan_posPerpRoots_le_centralizer_highRootD (c : K) :
   rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
   by_cases hβe : β = highRootD
   · subst hβe
-    rw [← pinnedX_add, ← pinnedX_add, add_comm]
+    rw [commute_iff_eq, ← pinnedX_add, ← pinnedX_add, add_comm]
   · have hne' : β ≠ -highRootD := by
       intro h
       have := hβ.2.1

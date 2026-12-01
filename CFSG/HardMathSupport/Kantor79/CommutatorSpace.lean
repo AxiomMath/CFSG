@@ -37,7 +37,7 @@ private def trivialModulo (D : Submodule K E) : Subgroup (E ≃ₗ[K] E) where
     · have h1 : g (k v) - k v ∈ D := hg1 (k v)
       have h2 : k v - v ∈ D := hk1 v
       have h3 : (g * k) v - v = (g (k v) - k v) + (k v - v) := by
-        rw [LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp]
         abel
       rw [h3]
       exact D.add_mem h1 h2

@@ -50,7 +50,7 @@ private theorem nsf_pow_conj {G : Type*} [Group G] {P : Subgroup G} {n : G} {k :
       _ = g ^ (k ^ (j + 1)) := by rw [← zpow_mul, pow_succ']
 
 private theorem nsf_normalizer_le_centralizer {G : Type*} [Group G] [Finite G]
-    [Fact (Nat.Prime 3)] (P : Sylow 3 G) (hcyc : IsCyclic (P : Subgroup G))
+    (P : Sylow 3 G) (hcyc : IsCyclic (P : Subgroup G))
     (h3 : 3 ∣ Nat.card (P : Subgroup G)) (hcent : ∀ x y : G, orderOf x = 3 → x * y = y * x) :
     normalizer P ≤ centralizer (P : Set G) := by
   intro n hn

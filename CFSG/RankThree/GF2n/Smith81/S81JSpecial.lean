@@ -345,13 +345,13 @@ theorem a5_special_common_collinear {g : Cube K ≃ₗ[K] Cube K} (hg : g ∈ Ga
     exact hW₂S
   have hB₁ : (rhoEquiv K G)⁻¹ (rhoEquiv K H₁ (p0 K)) ∈ Wsp (Submodule.span K {p0 K}) (U0 K) := by
     have hkey : (rhoEquiv K G)⁻¹ (rhoEquiv K H₁ (p0 K)) = rhoEquiv K (G⁻¹ * H₁) (p0 K) := by
-      rw [map_mul, map_inv, LinearEquiv.mul_apply]
+      rw [map_mul, map_inv, mul_apply_eq_comp]
     rw [hkey, rhoEquiv_apply, rho_p0_mem_W0_iff hdetGH₁, imgS0_mul', hH₁,
       finrank_map_inf_conj G W₁]
     exact hW₁T
   have hB₂ : (rhoEquiv K G)⁻¹ (rhoEquiv K H₂ (p0 K)) ∈ Wsp (Submodule.span K {p0 K}) (U0 K) := by
     have hkey : (rhoEquiv K G)⁻¹ (rhoEquiv K H₂ (p0 K)) = rhoEquiv K (G⁻¹ * H₂) (p0 K) := by
-      rw [map_mul, map_inv, LinearEquiv.mul_apply]
+      rw [map_mul, map_inv, mul_apply_eq_comp]
     rw [hkey, rhoEquiv_apply, rho_p0_mem_W0_iff hdetGH₂, imgS0_mul', hH₂,
       finrank_map_inf_conj G W₂]
     exact hW₂T
@@ -529,7 +529,7 @@ private theorem s81j_special_iff {s₁ s₂ Q : Cube K ≃ₗ[K] Cube K} (h₁ :
     (e₁ : s₁ (p0 K) = c₁ • p0 K) (e₂ : s₂ (p0 K) = c₂ • p0 K) :
     Special K (s₁⁻¹ * Q * s₂) ↔ Special K Q := by
   have hP : (s₁⁻¹ * Q * s₂) (p0 K) = c₂ • s₁⁻¹ (Q (p0 K)) := by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, e₂, map_smul, map_smul]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, e₂, map_smul, map_smul]
   have hβP : beta K (p0 K) (c₂ • s₁⁻¹ (Q (p0 K))) =
       c₂ * (c₁ * beta K (p0 K) (Q (p0 K))) := by
     rw [map_smul, smul_eq_mul, s81j_beta_inv h₁ e₁]
@@ -562,9 +562,9 @@ theorem special_rel_point [Finite K] {g₁ g₂ g₁' g₂' : Cube K ≃ₗ[K] C
   have hs₁ : g₁⁻¹ * g₁' ∈ Gam K := (Gam K).mul_mem ((Gam K).inv_mem h₁) h₁'
   have hs₂ : g₂⁻¹ * g₂' ∈ Gam K := (Gam K).mul_mem ((Gam K).inv_mem h₂) h₂'
   have hs₁p : (g₁⁻¹ * g₁') (p0 K) = c₁ • p0 K := by
-    rw [LinearEquiv.mul_apply, e₁, map_smul, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply]
+    rw [mul_apply_eq_comp, e₁, map_smul, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply]
   have hs₂p : (g₂⁻¹ * g₂') (p0 K) = c₂ • p0 K := by
-    rw [LinearEquiv.mul_apply, e₂, map_smul, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply]
+    rw [mul_apply_eq_comp, e₂, map_smul, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply]
   have hid : g₁'⁻¹ * g₂' = (g₁⁻¹ * g₁')⁻¹ * (g₁⁻¹ * g₂) * (g₂⁻¹ * g₂') := by group
   rw [hid]
   exact s81j_special_iff hs₁ hs₂ hc₁ hc₂ hs₁p hs₂p

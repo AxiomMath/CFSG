@@ -57,7 +57,8 @@ omit [Finite G] in
 private theorem mem_planeGroup_iff {x : G} :
     x ∈ planeGroup A L c ↔ x ∈ L ∧ x ∈ Subgroup.normalizer ((A ⊓ L : Subgroup G) : Set G) ∧
       x * c = c * x := by
-  simp only [planeGroup, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, and_assoc]
+  rw [planeGroup, Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+  exact and_assoc
 
 omit [Finite G] in
 private theorem autIn_planeGroup_eq :

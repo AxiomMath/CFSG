@@ -17,7 +17,7 @@ theorem exists_isPGroup_zpowers_conj_eq {p : ℕ} (hp : p.Prime) {x : H}
   let z : H := TauCeti.pFreePart p x
   have hyz : y * z = x := TauCeti.pPart_mul_pFreePart p x
   have hypow : ∃ k, orderOf y = p ^ k :=
-    ⟨(orderOf x).factorization p, TauCeti.orderOf_pPart hp (orderOf_pos x).ne'⟩
+    ⟨(orderOf x).factorization p, TauCeti.orderOf_pPart p x⟩
   have hznot : ¬ p ∣ orderOf z :=
     TauCeti.not_dvd_orderOf_pFreePart hp (orderOf_pos x).ne'
   have hzpow : z ∈ Subgroup.zpowers x := TauCeti.pFreePart_mem_zpowers p x

@@ -11,8 +11,9 @@ namespace CFSG.Quasithin.H13.M22F
 open CFSG.Quasithin
 
 theorem padic_mul_m22f {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
-    padicValNat 2 (a * b) = padicValNat 2 a + padicValNat 2 b :=
-  padicValNat.mul ha hb
+    padicValNat 2 (a * b) = padicValNat 2 a + padicValNat 2 b := by
+  rw [Nat.padicValNat_def, Nat.padicValNat_def, Nat.padicValNat_def]
+  exact Nat.multiplicity_mul ha hb
 
 theorem rk_map_eq_range_m22f {H N : Type} [Group H] [Group N] [Finite H] [Finite N]
     (φ : H →* N) (P : Subgroup H) (hP : rk P = rk H) :

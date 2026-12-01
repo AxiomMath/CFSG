@@ -529,7 +529,7 @@ theorem twlk_refl_mul_self (c f : GGTWE p N) (h : ggTWdot f c = 2) :
   have happ : ∀ w, ggTWRefl c f w = w - ggDepAdot (N := N - 1) f w • c := fun w => by
     simp [ggDepARefl, ggDepAform, ggDepAdot]
   have h' : ggDepAdot (N := N - 1) f c = 2 := h
-  rw [Module.End.mul_apply, happ, happ, hd, h', Module.End.one_apply]
+  rw [mul_apply_eq_comp, happ, happ, hd, h', one_apply_eq_self]
   module
 
 theorem twlk_orbit_inv (pos : GGTWPos) (gens : Set (Module.End (ZMod p) (GGTWE p N)))

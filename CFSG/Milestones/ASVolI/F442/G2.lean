@@ -39,7 +39,7 @@ theorem burnsideF42g_g2_card_SC {i : ℕ} (hi : i < 64) :
   refine Nat.card_congr (Equiv.ofBijective (fun j => ⟨sEl h2 j.1,
     Subgroup.mem_inf.mpr ⟨sEl_mem_S h2 hk2 ((hmem j.1).mp j.2).1, ?_⟩⟩) ⟨?_, ?_⟩)
   · obtain ⟨hj, hji⟩ := (hmem j.1).mp j.2
-    rw [Subgroup.mem_centralizer_singleton_iff, G2Two.Model.sEl_mulT h2 hk2 hj hi,
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, G2Two.Model.sEl_mulT h2 hk2 hj hi,
       G2Two.Model.sEl_mulT h2 hk2 hi hj, hji]
   · intro j j' hjj
     have hj := ((hmem j.1).mp j.2).1
@@ -47,7 +47,7 @@ theorem burnsideF42g_g2_card_SC {i : ℕ} (hi : i < 64) :
     exact Subtype.ext (sEl_injective h2 hk2 hj hj' (congrArg Subtype.val hjj))
   · rintro ⟨g, hgS, hgc⟩
     obtain ⟨j, hj, rfl⟩ := (mem_S_iff h2 hk2).mp hgS
-    have hc := Subgroup.mem_centralizer_singleton_iff.mp hgc
+    have hc := (Subgroup.mem_centralizer_singleton_iff.mp hgc).eq
     rw [G2Two.Model.sEl_mulT h2 hk2 hj hi, G2Two.Model.sEl_mulT h2 hk2 hi hj] at hc
     have hji : G2Two.Tab.mulT j i = G2Two.Tab.mulT i j :=
       sEl_injective h2 hk2 (G2Two.Tab.mulT_spec j hj i hi).1 (G2Two.Tab.mulT_spec i hi j hj).1 hc
@@ -315,7 +315,7 @@ theorem burnsideF42g_A42_G2two (hyp : HypF_4_31 .G2 1 Gp M₁ M₂ β ε z) (_hL
     have hCθmem : ∀ c : G2Group K, θ c ∈ Subgroup.centralizer ({θ (g2RhoC h2)} : Set E) ↔
         c * g2RhoC h2 = g2RhoC h2 * c := by
       intro c
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
       exact ⟨fun e => hθinj e, fun e => by rw [e]⟩
     obtain ⟨haρ, hbρ, ha2, hb2, hab, hnc⟩ := burnsideF42g_g2_ab h2 hk2
     refine burnsideF42g_A42_of_lemmaB (z₀ := θ (sEl h2 26)) (tb := θ (g2RhoC h2))

@@ -16,12 +16,12 @@ theorem pow_three_eq_one_of_apply {W : Type*} [AddCommGroup W] [Module (ZMod 2) 
     (f : W ≃ₗ[ZMod 2] W) (h : ∀ x, f (f (f x)) = x) : f ^ 3 = 1 := by
   apply LinearEquiv.ext
   intro x
-  rw [pow_succ, pow_succ, pow_one, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [pow_succ, pow_succ, pow_one, mul_apply_eq_comp, mul_apply_eq_comp]
   exact h x
 
 private theorem cube_apply' {a : V ≃ₗ[ZMod 2] V} (h : a ^ 3 = 1) (x : V) : a (a (a x)) = x := by
   have h3 : (a ^ 3) x = x := by rw [h]; rfl
-  simpa [pow_succ, LinearEquiv.mul_apply] using h3
+  simpa [pow_succ, mul_apply_eq_comp] using h3
 
 theorem map_eq_of_inv {a : V ≃ₗ[ZMod 2] V} (h3 : a ^ 3 = 1) {W : Submodule (ZMod 2) V}
     (hW : ∀ x ∈ W, a x ∈ W) : W.map (a : V →ₗ[ZMod 2] V) = W := by
@@ -48,7 +48,7 @@ theorem inv2_zpowers [Finite V] {a : V ≃ₗ[ZMod 2] V} {W : Submodule (ZMod 2)
     | zero => intro x hx; simpa using hx
     | succ k ih =>
       intro x hx
-      rw [pow_succ, LinearEquiv.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp]
       exact ih (a x) (hW x hx)
   intro g hg x hx
   obtain ⟨k, hk⟩ := (Submonoid.mem_powers_iff _ _).1 (mem_powers_iff_mem_zpowers.2 hg)

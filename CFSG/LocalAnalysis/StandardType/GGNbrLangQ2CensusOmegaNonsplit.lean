@@ -182,7 +182,7 @@ theorem q2cON_nonsplit {ι F K : Type} [Fintype ι] [DecidableEq ι] [Field F] [
     ext g
     dsimp only [b]
     simp only [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, Subgroup.coe_subtype,
-      Subtype.ext_iff, Subgroup.coe_mul]
+      commute_iff_eq, Subtype.ext_iff, Subgroup.coe_mul]
   have hCsup : CFSG.Assembly.IsComponentOf C (⨆ ε ∈ P,
       glBlockCentralizer (StatedOmega ⇑Φ).subtype ({b} : Set (GL ι F)) ε) := by
     rw [hcent, ← hPsup] at hC

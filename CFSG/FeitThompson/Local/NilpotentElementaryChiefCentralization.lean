@@ -41,7 +41,7 @@ theorem eq_one_of_representationOfMulAut_eq_one {M A V : Type*} [Monoid M] [Grou
   ext a
   have h1 := representationOfMulAut_apply_toAdd r σ ee m a
   rw [h] at h1
-  simp only [Module.End.one_apply] at h1
+  simp only [one_apply_eq_self] at h1
   have h2 : σ m a = a := ee.injective (Multiplicative.toAdd.injective h1.symm)
   simpa using h2
 

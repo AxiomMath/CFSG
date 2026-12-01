@@ -18,7 +18,7 @@ private theorem sign_eq_one
   let _ : Group.IsPerfect (alternatingGroup F) := by
     rw [Group.isPerfect_def]
     exact commutator_alternatingGroup_eq_top (by omega)
-  exact Abelianization.commutator_subset_ker (Equiv.Perm.sign.comp α)
+  exact Group.Abelianization.commutator_le_ker (Equiv.Perm.sign.comp α)
     (Group.IsPerfect.mem_commutator (g := u))
 
 private theorem fixed_card_eq_five

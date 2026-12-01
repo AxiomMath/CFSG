@@ -191,7 +191,7 @@ theorem faithful_on {l₁ l₂ : G} (hl₁ : l₁ ∈ L) (hl₂ : l₂ ∈ L)
       rw [hker]
       intro u hu
       show ρ (l₁⁻¹ * l₂) u = u
-      rw [map_mul, Module.End.mul_apply, ← h u hu, ← Module.End.mul_apply, ← map_mul]
+      rw [map_mul, mul_apply_eq_comp, ← h u hu, ← mul_apply_eq_comp, ← map_mul]
       simp
     rw [hb, Subgroup.mem_bot, inv_mul_eq_one] at hm
     exact congrArg Subtype.val hm
@@ -225,7 +225,7 @@ theorem exists_theta (hSA : ∀ γ ∈ Subgroup.normalizer (L : Set G), ∃ l �
     intro u hu
     have hbu : ρ (b : G) u ∈ U := inv_normalizer ρ hUc (hS b.2) hu
     rw [← hc (a * b) u hu]
-    simp only [Subgroup.coe_mul, map_mul, Module.End.mul_apply]
+    simp only [Subgroup.coe_mul, map_mul, mul_apply_eq_comp]
     rw [← hc b u hu]
     exact hc a _ hbu
 
@@ -260,12 +260,12 @@ theorem theta_eq_one_iff (S : Subgroup G) (hS : S ≤ Subgroup.normalizer (L : S
     have hfix' : ∀ u ∈ U, ρ (s : G)⁻¹ u = u := by
       intro u hu
       have := hfix (ρ (s : G)⁻¹ u) (inv_normalizer ρ hUc hs' hu)
-      rw [← Module.End.mul_apply, ← map_mul] at this
+      rw [← mul_apply_eq_comp, ← map_mul] at this
       simpa using this.symm
     have hsl : (s : G) * l * (s : G)⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.1 (hS s.2) l).1 hl
     have := hfa hsl hl (by
       intro u hu
-      rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, hfix' u hu]
+      rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hfix' u hu]
       have hlu : ρ l u ∈ U := inv_normalizer ρ hUc (Subgroup.le_normalizer hl) hu
       exact hfix _ hlu)
     calc l * (s : G) = ((s : G) * l * (s : G)⁻¹) * (s : G) := by rw [this]
@@ -279,8 +279,8 @@ theorem theta_eq_one_iff (S : Subgroup G) (hS : S ≤ Subgroup.normalizer (L : S
     intro u hu
     have hl'u : ρ (l' : G) u ∈ U := inv_normalizer ρ hUc (Subgroup.le_normalizer l'.2) hu
     show ρ ((θ s : G) * (l' : G)) u = ρ ((l' : G) * (θ s : G)) u
-    rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, hθ s _ hl'u, hθ s u hu,
-      ← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, hc _ l'.2]
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hθ s _ hl'u, hθ s u hu,
+      ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, hc _ l'.2]
 
 include hUc in
 @[expose] noncomputable def repL : Representation (ZMod 2) ↥L ↥U :=
@@ -448,12 +448,12 @@ theorem fixing_le_of_two_group (H : Alt7Hyp ↥L) (hU16 : Nat.card U = 16)
     { carrier := {x | ∀ v ∈ ℓ, repL ρ hUc x v = v}
       mul_mem' := by
         intro a b ha hb v hv
-        rw [map_mul, Module.End.mul_apply, hb v hv, ha v hv]
+        rw [map_mul, mul_apply_eq_comp, hb v hv, ha v hv]
       one_mem' := fun v _ => by simp
       inv_mem' := by
         intro a ha v hv
         calc repL ρ hUc a⁻¹ v = repL ρ hUc a⁻¹ (repL ρ hUc a v) := by rw [ha v hv]
-          _ = v := by rw [← Module.End.mul_apply, ← map_mul]; simp }
+          _ = v := by rw [← mul_apply_eq_comp, ← map_mul]; simp }
   have hRpst : R ≤ pst := fun r hr v hv => hv r hr
   set C : Subgroup ↥L := (P : Subgroup ↥L) ⊓ pst with hC
   have hRC : R ≤ C := le_inf (hRD.trans hDP) hRpst
@@ -537,12 +537,12 @@ theorem centralizes_of_trivial {c : G} (hc : c ∈ Subgroup.normalizer (L : Set 
   have hfix' : ∀ u ∈ U, ρ c⁻¹ u = u := by
     intro u hu
     have := hfix (ρ c⁻¹ u) (inv_normalizer ρ hUc hs' hu)
-    rw [← Module.End.mul_apply, ← map_mul] at this
+    rw [← mul_apply_eq_comp, ← map_mul] at this
     simpa using this.symm
   have hsl : c * l * c⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.1 hc l).1 hl
   have := hfa hsl hl (by
     intro u hu
-    rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, hfix' u hu]
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hfix' u hu]
     have hlu : ρ l u ∈ U := inv_normalizer ρ hUc (Subgroup.le_normalizer hl) hu
     exact hfix _ hlu)
   calc l * c = (c * l * c⁻¹) * c := by rw [this]

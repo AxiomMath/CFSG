@@ -190,7 +190,7 @@ theorem rk_W [Finite W] (hS : OfourStruct X L₁ L₂ t) : rk W = 4 := by
   unfold rk
   rw [card_W hS]
   have : (16 : ℕ) = 2 ^ 4 := by norm_num
-  rw [this, padicValNat.prime_pow]
+  rw [this, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem rk_fix_S [Finite W] (hS : OfourStruct X L₁ L₂ t) (hexp : ∀ w : W, w ^ 2 = 1)
     {S : Subgroup (MulAut W)} {s₁ s₂ : MulAut W} {a₁ a₂ : W}

@@ -739,11 +739,11 @@ private theorem cmComm_map_eq_self_of_comm {K : Type} [Field K] {γ : G → K}
     have hTU : T * φ s.1 * T.symm = φ s.1 := by
       rw [h]
       ext y
-      simp [LinearEquiv.mul_apply]
+      simp [mul_apply_eq_comp]
     calc T.symm * φ s.1 = T.symm * (T * φ s.1 * T.symm) := by rw [hTU]
       _ = φ s.1 * T.symm := by
           ext y
-          simp [LinearEquiv.mul_apply]
+          simp [mul_apply_eq_comp]
   have hle_inv : Submodule.map (T.symm : M₀.E →ₗ[K] M₀.E) (cmComm M Q Z B K γ M₀ φ) ≤
       cmComm M Q Z B K γ M₀ φ := by
     rw [cmComm, Submodule.map_iSup]
@@ -788,7 +788,7 @@ theorem Ctx.exists_cmComm_restrict_of_mem_centralizer {K : Type} [Field K] {γ :
   refine ⟨τ, hτapply, ?_, ?_⟩
   · intro s
     refine LinearEquiv.ext fun v => Subtype.ext ?_
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     change (τ ((cmCommAct hc φ s) v) : M₀.E) =
       ((cmCommAct hc φ s) (τ v) : M₀.E)
     rw [hτapply, coe_cmCommAct, coe_cmCommAct, hτapply]
@@ -800,10 +800,10 @@ theorem Ctx.exists_cmComm_restrict_of_mem_centralizer {K : Type} [Field K] {γ :
     have hφ2 : φ c * φ c = 1 := by
       rw [← map_mul]
       exact (φker (c * c)).mpr hcc
-    rw [LinearEquiv.mul_apply, hτapply, hτapply]
+    rw [mul_apply_eq_comp, hτapply, hτapply]
     have h2 : (φ c * φ c) (v : M₀.E) = (1 : M₀.E ≃ₗ[K] M₀.E) (v : M₀.E) :=
       congrArg (fun f : M₀.E ≃ₗ[K] M₀.E => f (v : M₀.E)) hφ2
-    simpa [LinearEquiv.mul_apply] using h2
+    simpa [mul_apply_eq_comp] using h2
 
 
 end CFSG.RankThree.GF2n.Stroth80

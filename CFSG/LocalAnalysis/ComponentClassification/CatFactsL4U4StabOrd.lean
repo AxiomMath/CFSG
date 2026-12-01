@@ -89,10 +89,8 @@ theorem card_S₀_le (hF : Fintype.card F % 4 = 3) :
   obtain ⟨E, _, _, ρ, hE, hρ⟩ := exists_centralizer_embedding_card k (-1) toGL_k₀_sq hns
   let ι : C₀ F →* Subgroup.centralizer {k} :=
     (SpecialLinearGroup.toGL.comp (C₀ F).subtype).codRestrict _ fun x => by
-      rw [Subgroup.mem_centralizer_singleton_iff, MonoidHom.comp_apply, Subgroup.coe_subtype, hk,
-        ← map_mul, ← map_mul]
-      congr 1
-      exact Subgroup.mem_centralizer_singleton_iff.mp x.2
+      rw [Subgroup.mem_centralizer_singleton_iff, MonoidHom.comp_apply, Subgroup.coe_subtype, hk]
+      exact (Subgroup.mem_centralizer_singleton_iff.mp x.2).map SpecialLinearGroup.toGL
   have hι : Function.Injective ι := fun a b hab => by
     apply Subtype.ext
     apply SpecialLinearGroup.toGL_injective

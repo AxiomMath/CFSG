@@ -63,7 +63,7 @@ theorem finrank_sub_trace_of_cube_eq_one {W : Type*} [AddCommGroup W] [Module �
     have hv : v ∈ E 0 := htop ▸ Submodule.mem_top
     change v ∈ s.eigenspace (ζ ^ ((0 : Fin 3) : ℕ)) at hv
     rw [Fin.val_zero, pow_zero, Module.End.mem_eigenspace_iff, one_smul] at hv
-    rw [hv, Module.End.one_apply]
+    rw [hv, one_apply_eq_self]
 
 theorem card_subtype_modEq_fixed {X : Type*} [Fintype X] [DecidableEq X] {p : ℕ}
     [Fact p.Prime] (σ : X → X) (hσ : ∀ x, σ^[p] x = x) (P : X → Prop) [DecidablePred P]

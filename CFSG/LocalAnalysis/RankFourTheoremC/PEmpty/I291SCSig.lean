@@ -73,7 +73,8 @@ theorem signalizer_eq_bot_of_sc {X : Type} [Group X] [Finite X] {p : ℕ}
       have hH' : ∀ z : X, z ∈ centralizer ({d} : Set X) ↔
           (b : X) * z * (b : X)⁻¹ ∈ centralizer ({d} : Set X) := by
         intro z
-        rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+        rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
+          commute_iff_eq, commute_iff_eq]
         have hinv : (b : X)⁻¹ * d = d * (b : X)⁻¹ := by
           calc (b : X)⁻¹ * d = (b : X)⁻¹ * (d * (b : X)) * (b : X)⁻¹ := by group
             _ = (b : X)⁻¹ * ((b : X) * d) * (b : X)⁻¹ := by rw [← hβd]

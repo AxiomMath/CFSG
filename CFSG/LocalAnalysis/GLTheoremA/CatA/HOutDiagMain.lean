@@ -69,8 +69,7 @@ theorem hod_inducesInner {G : Type} [Group G] (L : Subgroup G) (b : G)
     intro y
     have h1 : φ (θ (QuotientGroup.mk y)) = θ (QuotientGroup.mk (α y)) := hind y (α y) rfl
     have h2 : φ (θ (QuotientGroup.mk y)) = r * ψ y * r⁻¹ := by
-      rw [← hr, MulAut.conj_apply]
-      try rfl
+      rw [← hr, MulAut.conj_apply, hψ]
     have h3 : ψ (β y) = r * ψ y * r⁻¹ := by
       simp only [β, map_mul, map_inv, hψl]
     calc ψ (α y) = θ (QuotientGroup.mk (α y)) := hψ _

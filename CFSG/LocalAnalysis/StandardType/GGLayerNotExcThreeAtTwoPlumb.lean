@@ -294,7 +294,7 @@ theorem notExcThree_of_isComponentOf_centralizer {τ : Tag}
   have hfix : fixSubgroup β = Subgroup.centralizer ({s} : Set ↥(adjointGroup τ K)) := by
     ext x
     rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff, hβdef, MulAut.conj_apply,
-      mul_inv_eq_iff_eq_mul, eq_comm]
+      mul_inv_eq_iff_eq_mul, eq_comm, commute_iff_eq]
   rw [← hfix] at hJ
   obtain ⟨i, hq, hJR⟩ := components_of_langSetup S Nat.prime_three ι hinj hrange β hconj hT hap
     h1 hTame hJ

@@ -307,7 +307,7 @@ def actionQuotHom : (TwoSetC2 × Equiv.Perm (Fin 6)) →*
     ext x
     induction x using Submodule.Quotient.induction_on with
     | H z =>
-      rw [actionQuot_apply_mk, LinearEquiv.mul_apply, actionQuot_apply_mk,
+      rw [actionQuot_apply_mk, mul_apply_eq_comp, actionQuot_apply_mk,
         actionQuot_apply_mk, actionLinear_mul]
       rfl
 

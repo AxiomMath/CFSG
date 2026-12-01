@@ -128,8 +128,8 @@ end FourGroup
 section Arith
 
 theorem padicValNat_two_of_odd {x : ℕ} (hx : Odd x) : padicValNat 2 x = 0 := by
-  apply padicValNat.eq_zero_of_not_dvd
-  exact hx.not_two_dvd_nat
+  rw [Nat.padicValNat_def]
+  exact multiplicity_eq_zero_of_not_dvd hx.not_two_dvd_nat
 
 end Arith
 
@@ -154,15 +154,17 @@ theorem factorization_card_centralizer_even (hF : L2Field F) (σ : F ≃+* F) {m
     omega
   have h1 := padicValNat_card_even hq₁odd hq₁1 hm
   rw [hq] at h1
+  simp only [Nat.padicValNat_def] at h1
   have h2 : 2 * Nat.card K = Nat.card F * (Nat.card F ^ 2 - 1) := by
     rw [← card_innDiagSub e hF, card_innDiagSub_q e hF]
-  have h3 := congrArg (padicValNat 2) h2
-  rw [padicValNat.mul (by norm_num) hKpos.ne', padicValNat.mul Nat.card_pos.ne' hq2,
-    padicValNat_two_of_odd hF.1, zero_add, padicValNat.self (by norm_num : 1 < 2)] at h3
+  have h3 := congrArg (multiplicity 2) h2
+  rw [Nat.multiplicity_mul (by norm_num) hKpos.ne', Nat.multiplicity_mul Nat.card_pos.ne' hq2,
+    multiplicity_eq_zero_of_not_dvd hF.1.not_two_dvd_nat, zero_add,
+    Nat.multiplicity_self (by norm_num : 1 < 2)] at h3
   rw [card_centralizer_fieldAut e σ, Nat.factorization_def _ Nat.prime_two,
     Nat.factorization_def _ Nat.prime_two,
-    padicValNat.mul (by omega : Nat.card ↥(fixedField σ) ≠ 0) hq₁2, padicValNat_two_of_odd hq₁odd,
-    zero_add]
+    Nat.multiplicity_mul (by omega : Nat.card ↥(fixedField σ) ≠ 0) hq₁2,
+    multiplicity_eq_zero_of_not_dvd hq₁odd.not_two_dvd_nat, zero_add]
   omega
 
 omit [Finite K] in
@@ -174,6 +176,7 @@ theorem factorization_card_centralizer_odd (hF : L2Field F) (σ : F ≃+* F) (h�
   have hq : Nat.card ↥(fixedField σ) ^ orderOf σ = Nat.card F := fixedField_card_pow σ
   have h1 := padicValNat_card_odd hq₁odd hq₁1 hσ
   rw [hq] at h1
+  simp only [Nat.padicValNat_def] at h1
   rw [card_centralizer_fieldAut e σ, card_innDiagSub_q e hF, Nat.factorization_def _ Nat.prime_two,
     Nat.factorization_def _ Nat.prime_two]
   exact h1.symm

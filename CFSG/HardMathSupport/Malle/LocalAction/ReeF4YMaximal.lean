@@ -38,9 +38,9 @@ theorem maximal_normalizer_of_socle' {p : ℕ} [Fact p.Prime] {K T : Subgroup Y}
       intro z
       constructor
       · intro hz
-        exact Subgroup.Normal.conj_mem inferInstance z hz t
+        exact Subgroup.Normal.conj_mem z hz t
       · intro hz
-        have := Subgroup.Normal.conj_mem inferInstance _ hz t⁻¹
+        have := Subgroup.Normal.conj_mem _ hz t⁻¹
         simpa [mul_assoc] using this
     have hHt := hTH ht
     have hHm : ∀ z : Y, z ∈ H ↔ t * z * t⁻¹ ∈ H := by
@@ -64,12 +64,12 @@ theorem maximal_normalizer_of_socle' {p : ℕ} [Fact p.Prime] {K T : Subgroup Y}
       constructor
       · rintro ⟨hmH, hmK⟩
         exact ⟨H.mul_mem (H.mul_mem hgH hmH) (H.inv_mem hgH),
-          Subgroup.Normal.conj_mem inferInstance m hmK g⟩
+          Subgroup.Normal.conj_mem m hmK g⟩
       · rintro ⟨hmH, hmK⟩
         refine ⟨?_, ?_⟩
         · have := H.mul_mem (H.mul_mem (H.inv_mem hgH) hmH) hgH
           simpa [mul_assoc] using this
-        · have := Subgroup.Normal.conj_mem inferInstance _ hmK g⁻¹
+        · have := Subgroup.Normal.conj_mem _ hmK g⁻¹
           simpa [mul_assoc] using this
     refine hN ?_
     rw [Subgroup.mem_normalizer_iff]

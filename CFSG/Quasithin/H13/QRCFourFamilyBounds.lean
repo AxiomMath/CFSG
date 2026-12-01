@@ -19,17 +19,17 @@ theorem pow_apply_eq_self {f : U ≃ₗ[ZMod 2] U} {w : U} (h : f w = w) (n : �
     (f ^ n) w = w := by
   induction n with
   | zero => simp
-  | succ n ih => rw [pow_succ, LinearEquiv.mul_apply, h, ih]
+  | succ n ih => rw [pow_succ, mul_apply_eq_comp, h, ih]
 
 theorem zpow_apply_eq_self {f : U ≃ₗ[ZMod 2] U} {w : U} (h : f w = w) (n : ℤ) :
     (f ^ n) w = w := by
   have h' : f⁻¹ w = w := by
     calc f⁻¹ w = f⁻¹ (f w) := by rw [h]
-      _ = w := by rw [← LinearEquiv.mul_apply, inv_mul_cancel, one_apply_two]
+      _ = w := by rw [← mul_apply_eq_comp, inv_mul_cancel, one_apply_two]
   induction n using Int.induction_on with
   | zero => simp
-  | succ n ih => rw [zpow_add_one, LinearEquiv.mul_apply, h, ih]
-  | pred n ih => rw [zpow_sub_one, LinearEquiv.mul_apply, h', ih]
+  | succ n ih => rw [zpow_add_one, mul_apply_eq_comp, h, ih]
+  | pred n ih => rw [zpow_sub_one, mul_apply_eq_comp, h', ih]
 
 theorem apply_eq_self_of_pow {y : U ≃ₗ[ZMod 2] U} {p m : ℕ} (hp : p.Prime) (hyp : y ^ p = 1)
     (hpm : ¬ p ∣ m) {w : U} (hw : (y ^ m) w = w) : y w = w := by
@@ -49,7 +49,7 @@ theorem mem_range_sub_of_commute {y g : U ≃ₗ[ZMod 2] U} (hgy : g * y = y * g
   obtain ⟨u, rfl⟩ := hw
   refine ⟨g u, ?_⟩
   have h := congrArg (fun f : U ≃ₗ[ZMod 2] U => f u) hgy
-  simp only [LinearEquiv.mul_apply] at h
+  simp only [mul_apply_eq_comp] at h
   simp [h]
 
 theorem add_self_eq_zero_two (v : U) : v + v = 0 := by
@@ -64,7 +64,7 @@ theorem eq_zero_of_mem_range_sub_of_fixed {y : U ≃ₗ[ZMod 2] U} (hy : Odd (or
   obtain ⟨u, rfl⟩ := hw
   simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, map_sub] at hfix ⊢
   have h2 : (y * y) u = u := by
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     have h3 : y (y u) = y u - u + y u := by
       have := congrArg (· + y u) hfix
       simpa using this

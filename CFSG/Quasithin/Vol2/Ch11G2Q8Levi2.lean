@@ -61,7 +61,7 @@ theorem upart_act (g : ↥(cayleyGroup F)) {w : Ix3 → F} (hw : w ∈ stdF F 2)
   simp only [upart_add, upart_smul]
   funext i
   fin_cases i <;>
-    (simp [upart, levi2Mat, Matrix.mulVec, dotProduct, Fin.sum_univ_two, q6]; try ring)
+    (simp [upart, levi2Mat, Matrix.mulVec, dotProduct, Fin.sum_univ_two, q6]; ring)
 
 theorem levi2Mat_mul {g h : ↥(cayleyGroup F)} (hh : h ∈ stabQ (stdF F 2)) :
     levi2Mat (g * h) = levi2Mat g * levi2Mat h := by

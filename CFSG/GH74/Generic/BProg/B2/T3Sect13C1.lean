@@ -197,7 +197,7 @@ theorem exists_conj_centralized (hF3 : InvolFixFour QShape3) (hF4 : InvolFixFour
       have h3 : k' * x' * k'⁻¹ = x' := by rw [hk'x', mul_assoc, mul_inv_cancel, mul_one]
       show ρ (k' * x' * k'⁻¹) = ρ x'
       rw [h3]
-    rw [h2, ← map_mul, ← map_mul, hy'x']
+    rw [h2, commute_iff_eq, ← map_mul, ← map_mul, hy'x']
   have hAZ : A ≤ Z.map M.subtype := hAE ▸ sup_le hEZ (Subgroup.zpowers_le.2 hxZ)
   set B : Subgroup ↥M := (A.subgroupOf M).map (MulAut.conj k').toMonoidHom with hB
   have hA2 : IsPGroup 2 ↥(A.subgroupOf M) := (IsElementaryAbelian.isPGroup 2 A).comap_subtype

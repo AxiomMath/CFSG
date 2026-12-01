@@ -640,6 +640,7 @@ private theorem CFSG.section10_pSubgroup_le_inf_derived_of_sigma
   classical
   have : Fact p.val.Prime := ⟨p.property⟩
   let D : Subgroup M := derivedSubgroup M
+  have hDnormal : D.Normal := Subgroup.derivedSeries_normal M 1
   let A : Subgroup M := W ⊓ D
   let qD : M →* M ⧸ D := QuotientGroup.mk' D
   let φ : W →* M ⧸ D := qD.comp W.subtype
@@ -750,9 +751,10 @@ private theorem CFSG.section10_pair_hall_nilpotent_of_inf_derived_nilpotent
       let A : Subgroup M := W ⊓ derivedSubgroup M
       let AW : Subgroup W := A.subgroupOf W
       have hAWnormal : AW.Normal := by
+        have hDnormal : (derivedSubgroup M).Normal :=
+          Subgroup.derivedSeries_normal M 1
         simpa [A, AW, inf_comm] using
-          (Subgroup.Normal.subgroupOf
-            (inferInstance : (derivedSubgroup M).Normal) W)
+          (Subgroup.Normal.subgroupOf hDnormal W)
       have hAWnil : Group.IsNilpotent AW := by
         have hAW_le : A ≤ W := by
           intro x hx

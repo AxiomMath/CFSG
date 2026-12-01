@@ -19,7 +19,7 @@ private theorem perm_eq_one_of_bound (n : ℕ) :
       g ^ 11 = 1 → g = 1 := by
   classical
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro X _ hX hn T hT htrans g hgN hg
     let _ : Fact (Nat.Prime 2) := ⟨by decide⟩
     let _ : Fact (Nat.Prime 11) := ⟨by decide⟩

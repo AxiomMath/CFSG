@@ -336,7 +336,7 @@ theorem blockP_le_centralizer (J I : Finset (Fin d))
     blockP K hw I ≤ centralizer ({projH _ ⟨signGL K J, hJ⟩} : Set _) := by
   rintro _ ⟨g, hg, rfl⟩
   replace hg : (g : GL (Fin d) K) ∈ oBlock K hw I := hg
-  rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
   congr 1
   apply Subtype.ext
   exact commute_sign_of_mem hw J I hI (oBlock_le_oIsoBlock hw _ hg)

@@ -22,7 +22,8 @@ theorem diagSignMat_eq_one_sub_vecMulVec (i : Fin n) :
   ext r c
   simp only [diagSignMat, Matrix.sub_apply, Matrix.one_apply, Matrix.vecMulVec_apply,
     Matrix.diagonal_apply, Pi.single_apply]
-  split_ifs <;> (simp_all; try ring)
+  split_ifs <;> simp_all
+  ring
 
 theorem pijMat_eq_one_sub_vecMulVec {i j : Fin n} (hij : i ≠ j) {s : K} (hs : s ≠ 0) :
     pijMat i j s = 1 - Matrix.vecMulVec (Pi.single i 1 - s⁻¹ • Pi.single j 1)

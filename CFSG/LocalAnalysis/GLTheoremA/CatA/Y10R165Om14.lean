@@ -107,7 +107,7 @@ private theorem mem_isometryCentralizer_of_centralizes [Fintype ↥(orthImage Ã
         xE * ((y : ↥(orthDerived Q)) : V ≃ₗ[F] V)
       dsimp only [xE]
       exact h'
-    rw [← LinearEquiv.mul_apply, hy_comm.eq, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, hy_comm.eq, mul_apply_eq_comp]
 
 private theorem layer_ne_bot_of_restriction [Fintype ↥(orthImage Ã)]
     (hp : p.Prime) (hpF : (p : F) ≠ 0) (hAe : IsElemAbelian p (orthImage Ã))

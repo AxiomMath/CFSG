@@ -160,7 +160,7 @@ theorem linear_of_mult_two {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hpq : p ∣
       rw [mul_pow, ← pow_mul, mul_comm i p, pow_mul, hζ.pow_eq_one, one_pow, one_mul, hω]
     exact ⟨ζ ^ i * ω, heq, hμ, bar_mul_eq_one_of_pow_eq h hp hp2 hpq hμ hcn⟩
   · push Not at hroot
-    have hirr' := X_pow_sub_C_irreducible_of_prime hp hroot
+    have hirr' := irreducible_X_pow_sub_C_of_prime hp hroot
     have heq := eq_of_monic_of_associated hmonic (monic_X_pow_sub_C _ hp.ne_zero)
       (Irreducible.associated_of_dvd hirr hirr' hdvd)
     rw [heq, natDegree_X_pow_sub_C] at hdeg
@@ -177,7 +177,7 @@ variable {V : Type*} [AddCommGroup V] [Module K V]
 
 theorem glueEnd_apply (π A : Module.End K V) (c : K) (v : V) :
     glueEnd π A c v = v - π v + c • A (π v) := by
-  simp [glueEnd, Module.End.mul_apply, sub_eq_add_neg, add_comm]
+  simp [glueEnd, sub_eq_add_neg, add_comm]
 
 theorem glueEnd_mul {π A A' : Module.End K V} {c c' : K} (hππ : ∀ v, π (π v) = π v)
     (hA' : ∀ v, A' (π v) = π (A' v)) :
@@ -187,8 +187,8 @@ theorem glueEnd_mul {π A A' : Module.End K V} {c c' : K} (hππ : ∀ v, π (π
   have hπw : π (v - π v + c' • A' (π v)) = c' • A' (π v) := by
     rw [map_add, map_sub, map_smul, hππ, h2]
     abel
-  rw [Module.End.mul_apply, glueEnd_apply π A' c' v, glueEnd_apply π A c _, hπw,
-    glueEnd_apply π (A * A') (c * c') v, map_smul, Module.End.mul_apply]
+  rw [mul_apply_eq_comp, glueEnd_apply π A' c' v, glueEnd_apply π A c _, hπw,
+    glueEnd_apply π (A * A') (c * c') v, map_smul, mul_apply_eq_comp]
   module
 
 theorem glueEnd_one {π : Module.End K V} : glueEnd π 1 1 = 1 := by
@@ -438,8 +438,11 @@ theorem twist_eq_one {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hpq : p ∣ 2 ^ f
       intro h0
       have := congrFun h0 0
       simp [hv₀] at this
-    have h2 := congrArg (fun T : Module.End K (Fin 5 → K) => T (Ainv v₀)) h1
-    simp only [LinearMap.smul_apply, ← Module.End.mul_apply, hAAinv, Module.End.one_apply] at h2
+    have h2 : (c : K) • v₀ = (lam : K) ^ p • (c : K) • v₀ := by
+      have h2 := congrArg (fun T : Module.End K (Fin 5 → K) => T (Ainv v₀)) h1
+      simp only [LinearMap.smul_apply] at h2
+      simp only [← mul_apply_eq_comp, hAAinv, one_apply_eq_self] at h2
+      exact h2
     have h3 : ((lam : K) ^ p - 1) • ((c : K) • v₀) = 0 := by
       rw [sub_smul, ← h2, one_smul, sub_self]
     have hcv : (c : K) • v₀ ≠ 0 := smul_ne_zero c.ne_zero hv₀ne

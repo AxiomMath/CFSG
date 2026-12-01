@@ -407,7 +407,7 @@ theorem scalar_holdsFour {f m p : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = (2 ^ f)
       obtain ⟨w, hw⟩ := ec.surjective ⟨x, hx⟩
       exact ⟨w, congrArg Subtype.val hw⟩
   rw [← hrho, MonoidHom.range_eq_map,
-    ← CoxeterMatrix.E₆.toCoxeterSystem.subgroup_closure_range_simple, MonoidHom.map_closure]
+    ← CoxeterMatrix.E₆.toCoxeterSystem.subgroupClosure_range_simple, MonoidHom.map_closure]
   congr 1
   ext x
   constructor

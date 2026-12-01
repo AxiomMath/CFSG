@@ -179,7 +179,7 @@ theorem locLayer_le_centralizer_of_eq (S : CSetupW p f 2 Ω K z) (Fr : Frame p f
     (hx : x = Fr.zf l * (Fr.zf (l.succAbove 0) * Fr.zf (l.succAbove 1))) :
     locLayer Ω (Fr.zf l) ≤ Subgroup.centralizer ({x} : Set G) := by
   refine iSup₂_le fun L hL a ha => ?_
-  rw [Subgroup.mem_centralizer_singleton_iff, hx]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hx]
   have h1 : a * Fr.zf l = Fr.zf l * a :=
     Subgroup.mem_centralizer_singleton_iff.mp (hL.2 ha)
   rw [← mul_assoc, h1, mul_assoc, zf_mul_commutes S Fr l hL a ha, ← mul_assoc]

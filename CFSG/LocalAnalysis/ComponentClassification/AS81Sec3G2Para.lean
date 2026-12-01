@@ -367,12 +367,12 @@ theorem not_isPGroup_of_isPerfect {H : Type*} [Group H] [Finite H] [Nontrivial H
   intro hp
   have : Group.IsNilpotent H := hp.isNilpotent
   obtain ⟨n, hn⟩ := (inferInstance : Group.IsSolvable H).solvable
-  have htop : ∀ k, derivedSeries H k = ⊤ := by
+  have htop : ∀ k, Subgroup.derivedSeries H k = ⊤ := by
     intro k
     induction k with
     | zero => rfl
     | succ k ih =>
-      rw [derivedSeries_succ, ih, ← _root_.commutator_def, (Group.isPerfect_def).1 hperf]
+      rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def, (Group.isPerfect_def).1 hperf]
   rw [htop] at hn
   exact (top_ne_bot (α := Subgroup H)) hn
 

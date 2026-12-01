@@ -18,17 +18,17 @@ theorem relIndex_sup_of_le_normalizer {G : Type} [Group G] {H N : Subgroup G}
   have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hH
   exact (Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient H N hH).toEquiv).symm
 
-theorem side [DSLeaf LeafSylowS] [DSLeaf LeafM2] {G : Type} [Group G] [Finite4 G]
+theorem side (hSylowS : DSLeaf LeafSylowS) (hM2 : DSLeaf LeafM2) {G : Type} [Group G] [Finite4 G]
     {La Lb S : Subgroup G} (h : Hyp111R La Lb S) (hna : ¬ Group.IsSolvable ↥La) {d : G}
     (hd : d ∈ bigB La Lb S) (hdN : d ∈ Subgroup.normalizer (S : Set G)) (hd3 : orderOf d = 3) :
     S = (S ⊓ La) ⊔ dsQ La Lb S ∧ borelOf La S ≤ Subgroup.normalizer (S : Set G) := by
   set P := La ⊔ bigB La Lb S
   set Q := pCoreOf 2 P
   have hA : A5Par La P := A5Par.of_hyp111R Finite4.gen4 h hna
-  have hsyl : IsSylowTwoOf S P := (sylow_s h).2.1
-  have hQS : Q ≤ S := (sylow_s h).2.2
+  have hsyl : IsSylowTwoOf S P := (sylow_s hSylowS h).2.1
+  have hQS : Q ≤ S := (sylow_s hSylowS h).2.2
   have hrel : Q.relIndex S = 4 :=
-    (m2 hA hsyl hQS).2.2 d (Subgroup.mem_inf.mpr ⟨Subgroup.mem_sup_right hd, hdN⟩) hd3
+    (m2 hM2 hA hsyl hQS).2.2 d (Subgroup.mem_inf.mpr ⟨Subgroup.mem_sup_right hd, hdN⟩) hd3
   have hsylL : IsSylowTwoOf (S ⊓ La) La := h.hyp.h1.sylow
   have hcard : Nat.card ↥(S ⊓ La) = 4 * Nat.card ↥(pCoreOf 2 La) :=
     (DSBA5.three_and_card hsylL hA.quot).2
@@ -68,17 +68,19 @@ theorem side [DSLeaf LeafSylowS] [DSLeaf LeafM2] {G : Type} [Group G] [Finite4 G
 
 end DSANoField
 
-theorem leafDSANoField [DSLeaf LeafSylowS] [DSLeaf LeafM2] [DSLeaf LeafFrattiniChief] : LeafDSANoField := by
+theorem leafDSANoField (hSylowS : DSLeaf LeafSylowS) (hM2 : DSLeaf LeafM2)
+    (hFrattiniChief : DSLeaf LeafFrattiniChief) : LeafDSANoField := by
+  have := hFrattiniChief
   intro G _ _ L1 L2 S h
   have key : ∀ {d : G}, d ∈ bigB L1 L2 S → d ∈ Subgroup.normalizer (S : Set G) → orderOf d = 3 →
       S = (S ⊓ L1) ⊔ dsQ L1 L2 S ∧ S = (S ⊓ L2) ⊔ dsQ L2 L1 S ∧
         bigB L1 L2 S ≤ Subgroup.normalizer (S : Set G) := by
     intro d hd hdN hd3
-    obtain ⟨e1, b1⟩ := DSANoField.side h.hyp h.ns1 hd hdN hd3
+    obtain ⟨e1, b1⟩ := DSANoField.side hSylowS hM2 h.hyp h.ns1 hd hdN hd3
     have hd' : d ∈ bigB L2 L1 S := by
       rw [bigB_comm]
       exact hd
-    obtain ⟨e2, b2⟩ := DSANoField.side h.hyp.symm h.ns2 hd' hdN hd3
+    obtain ⟨e2, b2⟩ := DSANoField.side hSylowS hM2 h.hyp.symm h.ns2 hd' hdN hd3
     exact ⟨e1, e2, sup_le (sup_le b1 b2) Subgroup.le_normalizer⟩
   rcases h.norm with hn | hn
   ·

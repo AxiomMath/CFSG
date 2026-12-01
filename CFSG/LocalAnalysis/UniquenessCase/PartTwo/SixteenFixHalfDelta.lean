@@ -55,7 +55,7 @@ theorem delta15_lt_of_fix_half (D : Data G) {V L : Subgroup G} (h : Hyp151 D ⊥
         inf_eq_right.mpr bot_le
       rw [show imgTil ⊥ V hV (v1Sub D.M ⊥ V hV L ⊓ wSub ⊥ V hV L) = I from rfl,
         hzero] at h
-      have hzero' : mSub (⊥ : Subgroup G) = 0 := by simp [mSub, rk]
+      have hzero' : mSub (⊥ : Subgroup G) = 0 := by simp [mSub, rk, padicValNat]
       have h' : mSub (v1Sub D.M ⊥ V hV L ⊓ wSub ⊥ V hV L) = rk ↥I := by
         simpa [hzero'] using h
       rw [show delta15 D.M ⊥ V hV L =
@@ -73,7 +73,7 @@ theorem delta15_lt_of_fix_half (D : Data G) {V L : Subgroup G} (h : Hyp151 D ⊥
     have hzero : wSub ⊥ V hV L ⊓ ⊥ = ⊥ := inf_eq_right.mpr bot_le
     rw [himg, hzero] at h
     have hW := mSub_wSub (V₀ := ⊥) (V := V) (L := L) D h151.hyp125 hV
-    have hzero' : mSub (⊥ : Subgroup G) = 0 := by simp [mSub, rk]
+    have hzero' : mSub (⊥ : Subgroup G) = 0 := by simp [mSub, rk, padicValNat]
     rw [hzero', add_zero] at h
     exact h.symm.trans hW
   have h2δ : 2 * delta15 D.M ⊥ V hV L ≤ gamma15 D.M ⊥ V hV L := by

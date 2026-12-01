@@ -21,13 +21,13 @@ variable (r qA) in
     ∀ i : Fin r, i.val < k → g (hypVec K A (.inl i)) = hypVec K A (.inl i)}
   mul_mem' := by
     rintro g h ⟨hg, hg'⟩ ⟨hh, hh'⟩
-    exact ⟨mul_mem hg hh, fun i hi => by rw [LinearEquiv.mul_apply, hh' i hi, hg' i hi]⟩
+    exact ⟨mul_mem hg hh, fun i hi => by rw [mul_apply_eq_comp, hh' i hi, hg' i hi]⟩
   one_mem' := ⟨one_mem _, fun _ _ => rfl⟩
   inv_mem' := by
     rintro g ⟨hg, hg'⟩
     refine ⟨inv_mem hg, fun i hi => ?_⟩
     have h := congrArg (g⁻¹ : ((Fin r ⊕ Fin r → K) × A) ≃ₗ[K] _) (hg' i hi)
-    rw [← LinearEquiv.mul_apply, inv_mul_cancel, LinearEquiv.coe_one, id_eq] at h
+    rw [← mul_apply_eq_comp, inv_mul_cancel, FunLike.coe_one_eq_id, id_eq] at h
     exact h.symm
 
 theorem mem_fixElementary {k : ℕ} {g : ((Fin r ⊕ Fin r → K) × A) ≃ₗ[K] _} :
@@ -160,7 +160,7 @@ theorem exists_fix_apply_eq_of_inl {k : ℕ} (hk : k < r) {x : (Fin r ⊕ Fin r 
       (x := t • hypVec K A (.inl j) + e) (y := e) (by rw [hQz, he, quadTail_hypVec]) hz₂ he₁
       one_ne_zero
     refine ⟨_, mul_mem (mul_mem h₃ h₂) h₁, 1, one_ne_zero, ?_⟩
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, e₁, e₂, e₃, one_smul]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, e₁, e₂, e₃, one_smul]
 
 theorem exists_fix_apply_eq_of_inr (hani : qA.Anisotropic) {a₀ : A} (ha₀ : a₀ ≠ 0) {k : ℕ}
     (hk : k < r) {x : (Fin r ⊕ Fin r → K) × A} (hx : quadTail r qA x = 0)
@@ -199,7 +199,7 @@ theorem exists_fix_apply_eq_of_inr (hani : qA.Anisotropic) {a₀ : A} (ha₀ : a
     simpa [hypVec] using mul_ne_zero hq hxj
   obtain ⟨h₃, h₃mem, c, hc, e₃⟩ := exists_fix_apply_eq_of_inl hk hx'Q hx'k hj hx'j
   refine ⟨h₃ * _ * _, mul_mem (mul_mem h₃mem h₂) h₁, c, hc, ?_⟩
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, e₁, ← hx', e₃]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, e₁, ← hx', e₃]
 
 theorem exists_fix_apply_eq (hani : qA.Anisotropic) {a₀ : A} (ha₀ : a₀ ≠ 0) {k : ℕ}
     (hk : k < r) {x : (Fin r ⊕ Fin r → K) × A} (hx : quadTail r qA x = 0)

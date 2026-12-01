@@ -105,7 +105,7 @@ theorem eq_kleinV_of_normal {F : Subgroup (Perm (Fin 4))} [F.Normal] (hF : Nat.c
         Set.mem_insert_iff, Set.mem_range] at hx
       rcases hx with rfl | ⟨k, rfl⟩
       · exact F.one_mem
-      · simpa using Subgroup.Normal.conj_mem ‹F.Normal› g hg k⁻¹
+      · simpa using Subgroup.Normal.conj_mem' ‹F.Normal› g hg k
     have hle' : Set.ncard ((insert 1 C : Finset (Perm (Fin 4))) : Set (Perm (Fin 4))) ≤
         Set.ncard (F : Set (Perm (Fin 4))) := Set.ncard_le_ncard hsub (Set.toFinite _)
     rw [Set.ncard_coe_finset, Finset.card_insert_of_notMem h1C, ← Nat.card_coe_set_eq] at hle'

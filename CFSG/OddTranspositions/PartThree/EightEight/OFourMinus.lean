@@ -101,15 +101,15 @@ theorem solvableRadical_le_ker_comp_leftHomYten_comp {H : Type} [Group H] [Finit
   exact (Subgroup.map_eq_bot_iff _).mp hbot
 
 theorem derivedSeries_perm_five_one_eq_two :
-    derivedSeries (Equiv.Perm (Fin 5)) 1 = derivedSeries (Equiv.Perm (Fin 5)) 2 := by
+    Subgroup.derivedSeries (Equiv.Perm (Fin 5)) 1 = Subgroup.derivedSeries (Equiv.Perm (Fin 5)) 2 := by
   have h5 : 5 ≤ Nat.card (Fin 5) := by simp
-  rw [derivedSeries_one, show (2 : ℕ) = 1 + 1 from rfl, derivedSeries_succ, derivedSeries_one,
+  rw [Subgroup.derivedSeries_one, show (2 : ℕ) = 1 + 1 from rfl, Subgroup.derivedSeries_succ, Subgroup.derivedSeries_one,
     alternatingGroup.commutator_perm_eq h5, commutator_alternatingGroup_eq_self h5]
 
 theorem derivedSeries_quot_solvableRadical_Halpha_of_o4PairData {G : Type} [Group G] [Finite G]
     {D : Set G} (hC : HypothesisC D) (hO4 : CFSG.OddTranspositions.QZ.O4PairData G D) :
-    derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 1 =
-      derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 2 := by
+    Subgroup.derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 1 =
+      Subgroup.derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 2 := by
   classical
   obtain ⟨ψ⟩ := CFSG.OddTranspositions.PartThree.nonempty_Halpha_equiv_Yten hC hO4
   obtain ⟨e, -⟩ := CFSG.OddTranspositions.QZ.fixK_equiv_s5
@@ -128,19 +128,19 @@ theorem derivedSeries_quot_solvableRadical_Halpha_of_o4PairData {G : Type} [Grou
   have hRK : R = φ.ker := le_antisymm hRle hKle
   let eQ : (H ⧸ R) ≃* Equiv.Perm (Fin 5) :=
     QuotientGroup.liftEquiv R hφ hRK
-  have hS5 : derivedSeries (Equiv.Perm (Fin 5)) 1 =
-      derivedSeries (Equiv.Perm (Fin 5)) 2 :=
+  have hS5 : Subgroup.derivedSeries (Equiv.Perm (Fin 5)) 1 =
+      Subgroup.derivedSeries (Equiv.Perm (Fin 5)) 2 :=
     derivedSeries_perm_five_one_eq_two
-  have hmain : derivedSeries (H ⧸ R) 1 = derivedSeries (H ⧸ R) 2 := by
-    calc derivedSeries (H ⧸ R) 1
-        = (derivedSeries (Equiv.Perm (Fin 5)) 1).map
+  have hmain : Subgroup.derivedSeries (H ⧸ R) 1 = Subgroup.derivedSeries (H ⧸ R) 2 := by
+    calc Subgroup.derivedSeries (H ⧸ R) 1
+        = (Subgroup.derivedSeries (Equiv.Perm (Fin 5)) 1).map
             (eQ.symm : Equiv.Perm (Fin 5) →* (H ⧸ R)) :=
-          (map_derivedSeries_eq (f := (eQ.symm : Equiv.Perm (Fin 5) →* (H ⧸ R)))
+          (Subgroup.map_derivedSeries_eq (f := (eQ.symm : Equiv.Perm (Fin 5) →* (H ⧸ R)))
             eQ.symm.surjective 1).symm
-      _ = (derivedSeries (Equiv.Perm (Fin 5)) 2).map
+      _ = (Subgroup.derivedSeries (Equiv.Perm (Fin 5)) 2).map
             (eQ.symm : Equiv.Perm (Fin 5) →* (H ⧸ R)) := by rw [hS5]
-      _ = derivedSeries (H ⧸ R) 2 :=
-          map_derivedSeries_eq (f := (eQ.symm : Equiv.Perm (Fin 5) →* (H ⧸ R)))
+      _ = Subgroup.derivedSeries (H ⧸ R) 2 :=
+          Subgroup.map_derivedSeries_eq (f := (eQ.symm : Equiv.Perm (Fin 5) →* (H ⧸ R)))
             eQ.symm.surjective 2
   exact hmain
 

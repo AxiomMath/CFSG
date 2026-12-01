@@ -91,7 +91,7 @@ private lemma lift_conj_mem_sup_zpowers {N : Type*} [Group N] (C : Subgroup N) [
   obtain ⟨c, hc, z, hz, rfl⟩ := hy
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
   have hu : c⁻¹ * (a * c * a⁻¹) ∈ C :=
-    C.mul_mem (C.inv_mem hc) (Subgroup.Normal.conj_mem inferInstance c hc a)
+    C.mul_mem (C.inv_mem hc) (Subgroup.Normal.conj_mem (H := C) c hc a)
   have hcomm : Commute a⁻¹ (a ^ k) := ((Commute.refl a).zpow_right k).inv_left
   have e : (c * a ^ k)⁻¹ * a * (c * a ^ k) * a⁻¹
       = (a ^ k)⁻¹ * (c⁻¹ * (a * c * a⁻¹)) * (a ^ k)⁻¹⁻¹ := by
@@ -100,7 +100,7 @@ private lemma lift_conj_mem_sup_zpowers {N : Type*} [Group N] (C : Subgroup N) [
       _ = (a ^ k)⁻¹ * c⁻¹ * a * c * (a⁻¹ * a ^ k) := by rw [← hcomm.eq]
       _ = (a ^ k)⁻¹ * (c⁻¹ * (a * c * a⁻¹)) * (a ^ k)⁻¹⁻¹ := by group
   rw [e]
-  exact Subgroup.Normal.conj_mem inferInstance _ hu _
+  exact Subgroup.Normal.conj_mem (H := C) _ hu _
 
 private lemma lift_exists_conj_mem {N : Type*} [Group N] [Finite N] (Y K : Subgroup N)
     (hK : IsPGroup 2 ↥K) (hKi : ¬ 2 ∣ K.relIndex Y) {a : N} (haY : a ∈ Y) (ha : a ^ 2 = 1) :

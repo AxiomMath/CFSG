@@ -70,7 +70,8 @@ theorem not_dvd_pow_of_cover {Y R : Type*} [Group Y] [Finite Y] [Group R] {Z Y' 
     have htc : (t : Y) * y = y * t :=
       (mem_centralizer_singleton_iff (G := Y)).1 (hTC ht')
     refine (mem_centralizer_singleton_iff (G := R)).2 ?_
-    rw [hsdef, ← map_mul, ← map_mul]
+    show f t * f ⟨y, hyY'⟩ = f ⟨y, hyY'⟩ * f t
+    rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext htc
   have hinj : Set.InjOn f (T.subgroupOf Y' : Set Y') := by

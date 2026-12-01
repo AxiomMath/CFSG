@@ -40,7 +40,7 @@ theorem sl2Three_odd_normal_eq_bot (N : Subgroup SL(2, ZMod 3)) [N.Normal]
   have hcomm : ⁅g, n⁆ ∈ N := by
     have : ⁅g, n⁆ = (g * n * g⁻¹) * n⁻¹ := commutatorElement_def g n
     rw [this]
-    exact mul_mem (Subgroup.Normal.conj_mem inferInstance n hn g) (inv_mem hn)
+    exact mul_mem (Subgroup.Normal.conj_mem n hn g) (inv_mem hn)
   have hord := hodd _ hcomm
   have h4 : orderOf ⁅g, n⁆ ∣ 4 := orderOf_dvd_of_pow_eq_one hg4
   have h5 : orderOf ⁅g, n⁆ ∣ 1 := by

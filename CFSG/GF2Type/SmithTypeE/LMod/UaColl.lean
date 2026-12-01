@@ -323,8 +323,7 @@ theorem collAux_bool3 (x y z : Bool) : ((y && z) && x) = ((x && y) && z) := by
 
 theorem collAux_toList_len (P : Array ℕ → Bool) :
     (collL.toList.filter P).length = ((List.range collL.size).filter fun m => P collL[m]!).length := by
-  rw [collAux_toList, List.filter_map, List.length_map]
-  try rfl
+  rw [collAux_toList, List.filter_map, List.length_map, Function.comp_def]
 
 theorem collAux_comm3_eq {a b c : Nat} (ha : a < collL.size) (hb : b < collL.size)
     (hc : c < collL.size) :

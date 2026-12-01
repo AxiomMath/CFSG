@@ -46,24 +46,24 @@ theorem geom_sum_eq_prime_mul {p N : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hN : N
       have := Nat.dvd_sub h hdvd
       rw [show N - (N - 1) = 1 by omega] at this
       exact hp.not_dvd_one this
-    have hlte := padicValNat.pow_sub_pow (p := p) (x := N) (y := 1) hodd h1 (by simpa using hdvd)
-      hNp hp.ne_zero
-    rw [one_pow, padicValNat_self] at hlte
+    have hlte := Nat.multiplicity_pow_sub_pow (p := p) (x := N) (y := 1) hodd h1
+      (by simpa using hdvd) hNp hp.ne_zero
+    rw [one_pow, Nat.Prime.multiplicity_self] at hlte
     have hS0 : S ≠ 0 := by
       intro h; rw [h, zero_mul] at hmul
       have : N ^ p ≤ 1 := by omega
       exact absurd this (by
         have := Nat.one_lt_pow hp.ne_zero h1; omega)
     have hN10 : N - 1 ≠ 0 := by omega
-    have hv : padicValNat p S = 1 := by
-      have := padicValNat.mul (p := p) hS0 hN10
+    have hv : multiplicity p S = 1 := by
+      have := Nat.multiplicity_mul (p := p) hS0 hN10
       rw [hmul, hlte] at this; omega
     have hpS : p ∣ S := by
-      have := pow_padicValNat_dvd (p := p) (n := S); rwa [hv, pow_one] at this
+      have := pow_multiplicity_dvd p S; rwa [hv, pow_one] at this
     obtain ⟨u, hu⟩ := hpS
     refine ⟨u, hu, fun hpu => ?_⟩
     have : p ^ 2 ∣ S := by rw [hu, pow_two]; exact Nat.mul_dvd_mul_left p hpu
-    have := (padicValNat_dvd_iff_le hS0).1 this
+    have := (multiplicity_dvd_iff_le hS0).1 this
     omega
 
 theorem pow_eq_one_and_omega_one_le_agemo {A : Type*} [Monoid A] {p v : ℕ} (_hv : 1 ≤ v)

@@ -214,7 +214,7 @@ theorem zc_mem_of_normal {a : ℕ} (ha : 2 ≤ a) (K : Subgroup (DihedralGroup (
       exact h1 one_def.symm
     exact zc_mem_of_rot (by omega) K hn hk0
   | sr k =>
-    have hconj : r 1 * sr k * (r 1)⁻¹ ∈ K := Subgroup.Normal.conj_mem ‹K.Normal› _ hn (r 1)
+    have hconj : r 1 * sr k * (r 1)⁻¹ ∈ K := (Subgroup.Normal.conj_mem (H := K) _ hn (r 1))
     have hprod : (sr k)⁻¹ * (r 1 * sr k * (r 1)⁻¹) ∈ K := K.mul_mem (K.inv_mem hn) hconj
     have hcomm : (sr k)⁻¹ * (r 1 * sr k * (r 1)⁻¹) = r (-2) := by
       simp only [inv_sr, inv_r, r_mul_sr, sr_mul_r, sr_mul_sr]

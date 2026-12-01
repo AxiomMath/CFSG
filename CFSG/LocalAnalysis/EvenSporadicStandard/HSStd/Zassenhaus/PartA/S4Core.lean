@@ -119,7 +119,7 @@ theorem s4_core {C : Type} [Group C] [Finite C]
     ∃ R : Subgroup C, (∀ r ∈ R, ∀ o ∈ O, r * o = o * r) ∧ (∀ r ∈ R, t * r * t⁻¹ ∈ R) ∧
       (∀ r ∈ R, r ∈ O → r = 1) ∧ (∀ r ∈ R, ∃ x, f r = betaHom x) ∧
       (∀ x, ∃ r ∈ R, f r = betaHom x) := by
-  have hOC : ∀ c : C, ∀ o ∈ O, c * o * c⁻¹ ∈ O := fun c o ho => Normal.conj_mem inferInstance o ho c
+  have hOC : ∀ c : C, ∀ o ∈ O, c * o * c⁻¹ ∈ O := fun c o ho => (inferInstance : O.Normal).conj_mem o ho c
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
   set S := actKer O Y hYc with hSdef
   have hOS : O ≤ S := le_actKer hYc hOcomm

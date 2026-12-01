@@ -22,7 +22,7 @@ variable {V : Type u} [AddCommGroup V] [Module (ZMod 2) V]
 @[expose] def A6Pair (X E₀ : Subgroup (V ≃ₗ[ZMod 2] V)) (a : V) : Prop :=
   finrank (ZMod 2) V = 4 ∧ ∃ (β : LinearMap.BilinForm (ZMod 2) V) (hβ : β.IsAlt),
     β.Nondegenerate ∧
-    X = ⁅TauCeti.BilinForm.isometryGroup β, TauCeti.BilinForm.isometryGroup β⁆ ∧
+    X = ⁅LinearMap.BilinForm.isometryGroup β, LinearMap.BilinForm.isometryGroup β⁆ ∧
     E₀ ≤ spPointRadical β a ∧ Nat.card (spPointRadical β a) = 2 * Nat.card E₀ ∧
     spTransvection β hβ a ∉ E₀ ∧
     ∀ d (hd : β a d = 0), d ∉ (ZMod 2) ∙ a → spRho hβ hd 0 ∉ E₀
@@ -31,7 +31,7 @@ variable {V : Type u} [AddCommGroup V] [Module (ZMod 2) V]
     (a : V) : Prop :=
   (2 ≤ finrank (ZMod 2) V ∧ X = ⊤ ∧ E₀ = centreGroup V a) ∨
   (4 ≤ finrank (ZMod 2) V ∧ ∃ (β : LinearMap.BilinForm (ZMod 2) V) (_ : β.IsAlt),
-    β.Nondegenerate ∧ X = TauCeti.BilinForm.isometryGroup β ∧ E₀ = spPointRadical β a) ∨
+    β.Nondegenerate ∧ X = LinearMap.BilinForm.isometryGroup β ∧ E₀ = spPointRadical β a) ∨
   A6Pair X E₀ a ∨
   (4 ≤ finrank (ZMod 2) V ∧ ∃ (Q : QuadraticForm (ZMod 2) V) (hQ : Q.polarBilin.Nondegenerate),
     Q a = 0 ∧ X = omegaGroup Q hQ ∧ E₀ = pointRadical Q a)

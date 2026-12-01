@@ -34,8 +34,9 @@ theorem tvGL_mulVec (i j : Fin 3) (h : i ≠ j) (w : Fin 3 → F) :
   ext m
   fin_cases i <;> fin_cases j <;> fin_cases m <;> first
     | exact absurd rfl h
-    | (simp [transvection, Matrix.mulVec, dotProduct, Matrix.one_apply, Matrix.single_apply,
-        Fin.sum_univ_three]; try ring)
+    | simp [transvection, Matrix.mulVec, dotProduct, Matrix.one_apply, Matrix.single_apply,
+        Fin.sum_univ_three]
+  all_goals ring
 
 omit [Fintype F] in
 theorem tvGL_inv_mulVec_transpose (hneg : (-1 : F) = 1) (i j b : Fin 3) (h : i ≠ j) :

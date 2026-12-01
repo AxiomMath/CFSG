@@ -46,7 +46,7 @@ private theorem g5_map_uSL (f : ℕ) (c : GGL) :
   rw [Matrix.SpecialLinearGroup.map_apply_coe]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [RingHom.mapMatrix_apply, Matrix.map_apply, ggFrobT_apply, uSL]
+    simp [Matrix.map_apply, ggFrobT_apply, uSL]
 
 private theorem g5_map_vSL (f : ℕ) (c : GGL) :
     Matrix.SpecialLinearGroup.map (ggFrobT f) (vSL c) = vSL (c ^ 2 ^ f) := by
@@ -56,7 +56,7 @@ private theorem g5_map_vSL (f : ℕ) (c : GGL) :
   rw [Matrix.SpecialLinearGroup.map_apply_coe]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [RingHom.mapMatrix_apply, Matrix.map_apply, ggFrobT_apply, vSL]
+    simp [Matrix.map_apply, ggFrobT_apply, vSL]
 
 private theorem g5_frobSL2_surjective (f : ℕ) :
     Function.Surjective (Matrix.SpecialLinearGroup.map (ggFrobT f) :

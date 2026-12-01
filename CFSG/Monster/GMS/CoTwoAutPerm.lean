@@ -254,7 +254,7 @@ theorem kperm_mul
 theorem kperm_one
     (i : Fin 2300) : kperm 1 i = i := by
   show idx (co1Act 1 (vtx i)) = i
-  rw [map_one, Module.End.one_apply]
+  rw [map_one, one_apply_eq_self]
   exact idx_eq (Or.inl rfl)
 
 theorem kperm_inv_left

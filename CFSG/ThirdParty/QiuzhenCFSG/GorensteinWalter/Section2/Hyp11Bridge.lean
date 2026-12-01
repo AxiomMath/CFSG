@@ -50,7 +50,7 @@ public theorem exists_benderGlaubermanHyp11_of_centralizerSetup
     exact hS0neS (le_antisymm c.S0_le_S hle)
   obtain ⟨s, hsS, hsnot⟩ := Set.not_subset.mp hnotle
   obtain ⟨a, ha⟩ :=
-    (Subgroup.isCyclic_iff_exists_zpowers_eq_top c.S0).mp c.S0_cyclic
+    (Subgroup.isCyclic_iff_exists_zpowers_eq c.S0).mp c.S0_cyclic
   have haS0 : a ∈ c.S0 := by
     rw [← ha]
     exact Subgroup.mem_zpowers a
@@ -131,7 +131,7 @@ public theorem exists_benderGlaubermanHyp11_of_centralizerSetup_full
     exact hS0neS (le_antisymm c.S0_le_S hle)
   obtain ⟨s, hsS, hsnot⟩ := Set.not_subset.mp hnotle
   obtain ⟨a, ha⟩ :=
-    (Subgroup.isCyclic_iff_exists_zpowers_eq_top c.S0).mp c.S0_cyclic
+    (Subgroup.isCyclic_iff_exists_zpowers_eq c.S0).mp c.S0_cyclic
   have haS0 : a ∈ c.S0 := by
     rw [← ha]
     exact Subgroup.mem_zpowers a

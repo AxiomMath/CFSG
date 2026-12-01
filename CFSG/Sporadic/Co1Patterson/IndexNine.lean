@@ -33,12 +33,12 @@ theorem co1_index_nine_package :
     have h1 := Subgroup.card_mul_index Ubar
     rw [hj, card_L₀] at h1
     have hi0 : Ubar.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-    have h2 := congrArg (padicValNat 2) h1
-    rw [padicValNat.mul (by positivity) hi0, padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd hidx,
-      show (174182400 : ℕ) = 2 ^ 12 * 42525 by norm_num, padicValNat.mul (by positivity)
-        (by norm_num), padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 42525)] at h2
+    have h2 := congrArg (multiplicity 2) h1
+    rw [Nat.multiplicity_mul (by positivity) hi0, Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd hidx,
+      show (174182400 : ℕ) = 2 ^ 12 * 42525 by norm_num, Nat.multiplicity_mul (by positivity)
+        (by norm_num), Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 42525)] at h2
     rw [hj, show j = 12 by omega]
   set C : Subgroup (CFSG.Blueprint.NativeSporadic.Co1) :=
     centralizer ({aNC} : Set CFSG.Blueprint.NativeSporadic.Co1) with hC

@@ -217,9 +217,9 @@ private theorem isAxisFlag_mul {a b : V} {g g' : V ≃ₗ[K] V} (hg : IsAxisFlag
   obtain ⟨h1, h2, h3⟩ := hg
   obtain ⟨h1', h2', h3'⟩ := hg'
   have hsplit : ∀ x, (g * g') x - x = (g (g' x) - g' x) + (g' x - x) := fun x => by
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     abel
-  refine ⟨fun x hx => by rw [LinearEquiv.mul_apply, h1' x hx, h1 x hx], fun x ha hb => ?_,
+  refine ⟨fun x hx => by rw [mul_apply_eq_comp, h1' x hx, h1 x hx], fun x ha hb => ?_,
     fun x => ?_⟩
   · have ha' := (h3' x).1
     have hb' := (h3' x).2
@@ -290,8 +290,8 @@ private theorem pow_four_of_isAxisFlag [CharP K 2] {a b : V} {g : V ≃ₗ[K] V}
   show (g ^ 4) v = v
   obtain ⟨y, hy, hym⟩ : ∃ y, g (g v) = v + y ∧ y ∈ Submodule.span K {a, b} :=
     ⟨g (g v) - v, by abel, hsq v⟩
-  rw [pow_succ, pow_succ, pow_succ, pow_one, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-    LinearEquiv.mul_apply, hy, map_add, map_add, hfix y hym, hy, add_assoc, h2v, add_zero]
+  rw [pow_succ, pow_succ, pow_succ, pow_one, mul_apply_eq_comp, mul_apply_eq_comp,
+    mul_apply_eq_comp, hy, map_add, map_add, hfix y hym, hy, add_assoc, h2v, add_zero]
 
 private theorem isAxisFlag_of_mem_axisRadical {P R : HypPair Q} (h : P.Orth R) {g : V ≃ₗ[K] V}
     (hg : g ∈ Subgroup.closure (axisRadicalGens Q P.e R.e)) : IsAxisFlag Q P.e R.e g := by
@@ -478,11 +478,11 @@ private theorem eichler_pair_apply [CharP K 2] {P R : HypPair Q} (h : P.Orth R) 
     rw [eichler_apply P.Q_e h.ef, polar_comm Q R.e P.e, h.ee, R.polar_ef, R.Q_f]
     simp [sub_eq_add_neg, hneg]
   refine ⟨?_, ?_, ?_⟩
-  · rw [LinearEquiv.mul_apply, h1, map_add, h3, h4]
+  · rw [mul_apply_eq_comp, h1, map_add, h3, h4]
     rw [add_comm R.e P.e, ← add_assoc, haa, zero_add]
-  · rw [LinearEquiv.mul_apply, h2, h4, add_comm]
+  · rw [mul_apply_eq_comp, h2, h4, add_comm]
   · intro w hwe hwf hwb hwf'
-    rw [LinearEquiv.mul_apply, eichler_apply_of_polar_eq_zero hwf hwb,
+    rw [mul_apply_eq_comp, eichler_apply_of_polar_eq_zero hwf hwb,
       eichler_apply_of_polar_eq_zero hwe hwf']
 
 private theorem quadratic_eq_zero_of_mem_span_pair {P R : HypPair Q} (h : P.Orth R) {y : V}
@@ -575,7 +575,7 @@ private theorem eichler_mul_eichler_add [CharP K 2] {x y w : V}
   have hxsy : polar Q x (Q w • y) = 0 := by
     rw [polar_smul_right, hxy, smul_zero]
   refine LinearEquiv.ext fun z => ?_
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [eichler_apply hx hxw, eichler_apply hy hyw,
     eichler_apply hxy' hxyw, eichler_apply hx hxsy]
   simp only [polar_add_left, polar_sub_left, polar_smul_left, polar_add_right,
@@ -583,7 +583,7 @@ private theorem eichler_mul_eichler_add [CharP K 2] {x y w : V}
     polar_self_eq_zero hx, polar_self_eq_zero hy, polar_comm Q w x, polar_comm Q y x,
     polar_self, CharTwo.two_nsmul, hxy, hxw, hyw, mul_zero, zero_mul, add_zero]
   match_scalars <;> ring_nf
-  all_goals simp [CharTwo.two_eq_zero]
+  simp [CharTwo.two_eq_zero]
 
 private theorem eichler_pair_comm_mem [CharP K 2] {P R : HypPair Q}
     {g : V ≃ₗ[K] V} (hg : g = eichler Q P.e R.f * eichler Q P.f R.e)

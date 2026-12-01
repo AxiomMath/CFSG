@@ -817,8 +817,9 @@ theorem commutes_of_mem_twinSet {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ t
     have h2 : orderOf z = 2 := orderOf_eq_prime (by rw [pow_two]; exact hz.sq) hz.ne_one
     have := Subgroup.orderOf_dvd_natCard (K ⊓ J) hzKJ
     rwa [h2] at this
-  have hv1 : 1 ≤ padicValNat 2 (Nat.card ↥(K ⊓ J)) :=
-    one_le_padicValNat_of_dvd (Nat.card_pos.ne') hdvd
+  have hv1 : 1 ≤ padicValNat 2 (Nat.card ↥(K ⊓ J)) := by
+    rw [Nat.padicValNat_def]
+    exact one_le_multiplicity_of_dvd (Nat.card_pos.ne') hdvd
   obtain ⟨h41, h42⟩ := h.hyp.omega4 K hK J hJΩ hne.symm
   have hval : padicValNat 2 (Nat.card ↥(K ⊓ J)) = 1 := le_antisymm h41 hv1
   have hcomm := h42 hval
@@ -839,7 +840,7 @@ theorem inf_eq_zpowers_of_mem_twinSet {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J
   have hcardle : Nat.card ↥(K ⊓ J) ≤ 2 := by
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp ((h.two K hK).to_le inf_le_left)
     have hle' := (h.hyp.omega4 K hK J hJΩ hne.symm).1
-    rw [hn, padicValNat.prime_pow] at hle'
+    rw [hn, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hle'
     rw [hn]
     calc 2 ^ n ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) hle'
       _ = 2 := by norm_num

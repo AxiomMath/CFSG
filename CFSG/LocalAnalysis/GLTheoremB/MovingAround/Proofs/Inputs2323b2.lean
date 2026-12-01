@@ -996,7 +996,7 @@ theorem eq_one_of_pow_two_of_even_finrank_commSpace {K W : Type*} [Field K] [Cha
     apply hne
     refine LinearEquiv.ext fun w => ?_
     have := LinearMap.congr_fun h0 w
-    simp only [LinearMap.sub_apply, Module.End.one_apply, LinearMap.zero_apply, sub_eq_zero] at this
+    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearMap.zero_apply, sub_eq_zero] at this
     exact this
   have hpos : 0 < finrank K (LinearMap.range (a - 1)) :=
     Nat.pos_of_ne_zero fun h => hN0 (LinearMap.range_eq_bot.1 (Submodule.finrank_eq_zero.1 h))
@@ -1009,7 +1009,7 @@ theorem eq_one_of_pow_two_of_even_finrank_commSpace {K W : Type*} [Field K] [Cha
   have hsurj : Function.Surjective ⇑(a - 1) := LinearMap.range_eq_top.1 htop
   have hinj : Function.Injective ⇑(a - 1) := (LinearMap.injective_iff_surjective).2 hsurj
   have hinjN : Function.Injective ⇑((a - 1) ^ (2 ^ m) : Module.End K W) := by
-    rw [Module.End.coe_pow]
+    rw [FunLike.coe_pow_eq_iterate]
     exact hinj.iterate _
   rw [hN] at hinjN
   have hsub : Subsingleton W := ⟨fun u v => hinjN (by simp)⟩
@@ -1132,7 +1132,7 @@ theorem twoInCoreLayer_conj_orth (hQ : (polarBilin Q).Nondegenerate)
     apply Subtype.ext
     apply LinearEquiv.ext
     intro v
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, hc, map_smul]
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp, hc, map_smul]
   have hodd : Nat.Coprime 2 (Nat.card ρ.ker) := by
     rw [QuotientGroup.ker_mk']
     exact Inputs141d.coprime_two_card_scalars_orthDerived

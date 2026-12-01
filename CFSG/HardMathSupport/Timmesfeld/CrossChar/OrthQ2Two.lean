@@ -113,7 +113,7 @@ theorem eq_of_commute_of_cyc3 {W : Submodule K V} (hW : finrank K W = 2) {X G : 
     | zero => intro w hw; simpa using hw
     | succ n ih =>
       intro w hw
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       exact hGW _ (ih w hw)
   have hpow3 : ∀ (j : ℕ), ∀ w ∈ W, (G ^ (3 * j)) w = w := by
     intro j
@@ -121,8 +121,8 @@ theorem eq_of_commute_of_cyc3 {W : Submodule K V} (hW : finrank K W = 2) {X G : 
     | zero => intro w _; simp
     | succ j ih =>
       intro w hw
-      rw [show 3 * (j + 1) = 3 * j + 3 by ring, pow_add, Module.End.mul_apply, pow_three,
-        Module.End.mul_apply, Module.End.mul_apply, hG3 w hw]
+      rw [show 3 * (j + 1) = 3 * j + 3 by ring, pow_add, mul_apply_eq_comp, pow_three,
+        mul_apply_eq_comp, mul_apply_eq_comp, hG3 w hw]
       exact ih w hw
   have hpowk : ∀ (m : ℕ), ∀ w ∈ W, (G ^ (k * m)) w = w := by
     intro m
@@ -130,7 +130,7 @@ theorem eq_of_commute_of_cyc3 {W : Submodule K V} (hW : finrank K W = 2) {X G : 
     | zero => intro w _; simp
     | succ m ih =>
       intro w hw
-      rw [mul_add, mul_one, pow_add, Module.End.mul_apply, hGk w hw]
+      rw [mul_add, mul_one, pow_add, mul_apply_eq_comp, hGk w hw]
       exact ih w hw
   have hk3 : k % 3 = 1 ∨ k % 3 = 2 := by
     have h0 : k % 3 ≠ 0 := by
@@ -145,7 +145,7 @@ theorem eq_of_commute_of_cyc3 {W : Submodule K V} (hW : finrank K W = 2) {X G : 
     omega
   intro w hw
   have h1 := hpowk (k % 3) w hw
-  rw [hj, pow_succ, Module.End.mul_apply, hpow3 j (G w) (hGW w hw)] at h1
+  rw [hj, pow_succ, mul_apply_eq_comp, hpow3 j (G w) (hGW w hw)] at h1
   exact h1
 
 theorem cyc3_of_no_fixed {W : Submodule K V} (hW : finrank K W = 2) {G : V →ₗ[K] V}

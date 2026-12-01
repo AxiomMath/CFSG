@@ -23,7 +23,7 @@ variable {G : Type u} [Group G] [Finite G] {S : Setting G} {g : G} {t : S.O}
     change ((x * y : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v
     have hx' : (x : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v := hx
     have hy' : (y : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v := hy
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hy', hx']
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, hy', hx']
   one_mem' := rfl
   inv_mem' := fun {x} hx => by
     change ((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v
@@ -61,7 +61,7 @@ theorem two_mul_card_inf_vecStab {L : Subgroup S.O} {e w : S.Qt}
     rw [hmem, hmem]
     have hbl : (((b * ⟨l₀, hl₀⟩ : L) : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w =
         ((b : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (w + e) := by
-      rw [Subgroup.coe_mul, Subgroup.coe_mul, LinearEquiv.mul_apply]
+      rw [Subgroup.coe_mul, Subgroup.coe_mul, mul_apply_eq_comp]
       change ((b : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) ((l₀ : S.Qt ≃ₗ[ZMod 2] S.Qt) w) = _
       rw [hl₀e]
     rw [hbl, map_add, he b b.2]
@@ -176,7 +176,7 @@ theorem StronglyClosedL.Lbar_le_sup (hSC : StronglyClosedL S g t) (X : Hyp10 S g
       conv_lhs => rw [← hzc, ← hza, ← map_add]
       exact inv_apply_apply_O z _
     rw [mem_vecStab]
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply]
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp]
     rw [hxinv, hzinv, map_add, hxc', hfixa x hxL, h2, hzc]
   have hJ : ∀ z ∈ S.Lbar ((h : G) * g) ⊓ vecStab S ea,
       z * x * z⁻¹ * x⁻¹ ∈ S.Lbar g ⊓ S.Lbar ((h : G) * g) →
@@ -220,7 +220,7 @@ theorem StronglyClosedL.Lbar_le_sup (hSC : StronglyClosedL S g t) (X : Hyp10 S g
       · rw [← h0]; abel
     have hlx : l * x ∈ S.Lbar g ⊓ vecStab S ec := by
       refine Subgroup.mem_inf.mpr ⟨mul_mem hl hxL, ?_⟩
-      rw [mem_vecStab, Subgroup.coe_mul, LinearEquiv.mul_apply, hxc', map_add, hlc',
+      rw [mem_vecStab, Subgroup.coe_mul, mul_apply_eq_comp, hxc', map_add, hlc',
         hfixa l hl, h2]
     have := mul_mem (hKA hlx) (mem_sup_left (inv_mem hxA))
     rwa [mul_inv_cancel_right] at this

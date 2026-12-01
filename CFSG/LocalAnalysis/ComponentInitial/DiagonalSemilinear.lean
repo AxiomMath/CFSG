@@ -200,16 +200,16 @@ theorem commutatorElement_mem_diagUnitGroup (hd : 1 ≤ d)
 
 theorem derivedSeries_one_le_diagUnitGroup (hd : 1 ≤ d)
     (hK : ∀ σ τ : RingAut K, σ * τ = τ * σ) :
-    derivedSeries (diagSemilinearGroup K d p) 1 ≤
+    Subgroup.derivedSeries (diagSemilinearGroup K d p) 1 ≤
       (diagUnitGroup K d p).subgroupOf (diagSemilinearGroup K d p) := by
-  rw [derivedSeries_one, _root_.commutator_def]
+  rw [Subgroup.derivedSeries_one, _root_.commutator_def]
   exact Subgroup.commutator_le.2 fun g _ h _ => commutatorElement_mem_diagUnitGroup K d p hd hK g h
 
 theorem derivedSeries_two_diagSemilinearGroup (hd : 1 ≤ d)
     (hK : ∀ σ τ : RingAut K, σ * τ = τ * σ) :
-    derivedSeries (diagSemilinearGroup K d p) 2 = ⊥ := by
+    Subgroup.derivedSeries (diagSemilinearGroup K d p) 2 = ⊥ := by
   have h1 := derivedSeries_one_le_diagUnitGroup K d p hd hK
-  rw [derivedSeries_succ, eq_bot_iff]
+  rw [Subgroup.derivedSeries_succ, eq_bot_iff]
   refine (Subgroup.commutator_mono h1 h1).trans (Subgroup.commutator_le.2 fun g hg h hh => ?_)
   rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
   exact Subtype.ext (diagUnitGroup_mul_comm K d p hg hh)
@@ -229,7 +229,7 @@ theorem finite_field_diagonal_semilinear_metabelian (p : ℕ) [Fact p.Prime] {n 
     Nat.card (diagSemilinearGroup K d p ⧸
       (diagUnitGroup K d p).subgroupOf (diagSemilinearGroup K d p)) = n ∧
     ⁅diagSemilinearGroup K d p, diagSemilinearGroup K d p⁆ ≤ diagUnitGroup K d p ∧
-    derivedSeries (diagSemilinearGroup K d p) 2 = ⊥ ∧
+    Subgroup.derivedSeries (diagSemilinearGroup K d p) 2 = ⊥ ∧
     ∀ H : Subgroup (LinearMap.GeneralLinearGroup (ZMod p) (Fin d → K)),
       H ≤ diagSemilinearGroup K d p → Group.IsSolvable H := by
   have hker := ker_diagSemilinearProj K d p hd

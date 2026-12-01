@@ -180,7 +180,9 @@ theorem cent_W0_in_W : ∀ g ∈ W, (∀ y ∈ W0 M W Ebar, g * y = y * g) → g
   intro g hg hgc
   have hgM : g ∈ M := h.W_le hg
   have hgv : barMk ↥M ⟨g, hgM⟩ ∈ centralizer ({h.vb} : Set (Mb M)) := by
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff]
+    show barMk ↥M ⟨g, hgM⟩ * h.vb = h.vb * barMk ↥M ⟨g, hgM⟩
+    rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (h.v_cent g hg).symm
   have key : ∀ e ∈ Ebar, barMk ↥M ⟨g, hgM⟩ * e = e * barMk ↥M ⟨g, hgM⟩ := by

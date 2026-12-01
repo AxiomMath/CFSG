@@ -159,11 +159,11 @@ theorem eC_sub_one_sq (c : K) : (((D.eC c : W ≃ₗ[K] W) : W →ₗ[K] W) - 1)
   have hN : ∀ y, (((D.eC c : W ≃ₗ[K] W) : W →ₗ[K] W) - 1) y =
       polar Q y D.P₁.e • (c • D.P₂.e) - polar Q y (c • D.P₂.e) • D.P₁.e := by
     intro y
-    rw [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe, eC,
+    rw [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, eC,
       eichler_apply D.P₁.Q_e (D.pe₁₂ c), hQw, zero_mul, add_zero]
     abel
   refine LinearMap.ext fun y => ?_
-  rw [pow_two, Module.End.mul_apply, hN y, hN, LinearMap.zero_apply]
+  rw [pow_two, mul_apply_eq_comp, hN y, hN, LinearMap.zero_apply]
   simp only [polar_sub_left, polar_smul_left_eq, polar_smul_right_eq, polar_self_eq_zero D.P₁.Q_e,
     polar_self_eq_zero D.P₂.Q_e, D.orth.ee, polar_comm Q D.P₂.e D.P₁.e]
   simp
@@ -173,7 +173,7 @@ private theorem polar_elt_f₁ (s t : K) : polar Q (D.elt s t 0 D.P₁.f) D.a = 
     rw [eB]
     refine eichler_apply_of_polar_eq_zero D.orth.fe ?_
     rw [polar_smul_right_eq, D.polar_f₁_a, mul_zero]
-  rw [elt, D.eC_zero, mul_one, LinearEquiv.mul_apply, hBf, eA,
+  rw [elt, D.eC_zero, mul_one, mul_apply_eq_comp, hBf, eA,
     eichler_apply D.P₁.Q_e (D.pe₁ s)]
   simp only [polar_add_left, polar_sub_left, polar_smul_left_eq, polar_smul_right_eq,
     D.P₁.polar_fe, D.polar_f₁_a, D.polar_e₁_a, OrthHeisData.γ]
@@ -187,7 +187,7 @@ private theorem polar_elt_f₂ (s t : K) : polar Q (D.elt s t 0 D.P₂.f) D.a = 
   have hBf : D.eB t D.P₂.f = D.P₂.f + t • D.a - (Q (t • D.a)) • D.P₂.e := by
     rw [eB, eichler_apply D.P₂.Q_e (D.pe₂ t), D.P₂.polar_fe, polar_smul_right_eq, D.polar_f₂_a]
     simp
-  rw [elt, D.eC_zero, mul_one, LinearEquiv.mul_apply, hBf, map_sub, map_add, map_smul, hAf,
+  rw [elt, D.eC_zero, mul_one, mul_apply_eq_comp, hBf, map_sub, map_add, map_smul, hAf,
     map_smul, D.eA_e₂]
   have hAa : D.eA s D.a = D.a + (-(D.γ * s * 1)) • D.P₁.e := by
     have := D.eA_a s 1

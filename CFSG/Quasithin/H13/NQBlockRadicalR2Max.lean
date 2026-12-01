@@ -17,7 +17,7 @@ theorem reducedAggregate_le_omegaOneCenterOf (H : Subgroup G) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hQ : (CFSG.pCore 2 ↥H).map H.subtype = pCoreOf 2 H := by
     unfold pCoreOf
-    try with_reducible rfl
+    with_reducible rfl
   rintro _ ⟨v, hv, rfl⟩
   have hv' := (CFSG.Quasithin.qt_prime_reduced_aggregate_characteristic_maximal ↥H 2
     ).2.2.2.2.2.2.2.2.2 hv

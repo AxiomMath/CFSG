@@ -24,7 +24,7 @@ local notation "𝟙" => ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)
 
 theorem isPrimeFormGram_one3 : IsPrimeFormGram (1 : GL (Fin 3) K) := by
   refine ⟨by rw [Units.val_one, transpose_one], fun i j => ?_⟩
-  rw [Units.val_one, one_apply]
+  rw [Units.val_one, Matrix.one_apply]
   split_ifs
   · exact one_mem _
   · exact zero_mem _

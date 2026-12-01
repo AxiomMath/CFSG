@@ -47,7 +47,7 @@ theorem mem_EAut_iff_act7 {r : V K ≃ₗ[K] V K} : r ∈ EAut K ↔ ∃ g : G7 
 
 theorem act7_xm (γ : Fin (Tag.rank .E7) → ℤ) (c : K) (v : V K) :
     act7 (e7Data_valid.xm K γ c) v = v + c • e7Data.rootOp K γ v := by
-  rw [act7_apply, e7Data_valid.endo_xm, LinearMap.add_apply, Module.End.one_apply,
+  rw [act7_apply, e7Data_valid.endo_xm, LinearMap.add_apply, one_apply_eq_self,
     LinearMap.smul_apply]
 
 theorem isRt5_iff {r : V K ≃ₗ[K] V K} : IsRt5 r ↔ ∃ g : G7 K, IsRootEltG g ∧ act7 g = r := by

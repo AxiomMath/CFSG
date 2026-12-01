@@ -240,7 +240,8 @@ theorem relIndex_sup_dvd_relIndex_of_le_normalizer {A O S : Subgroup X} (hAO : A
   have hXN : A ⊔ S ≤ Subgroup.normalizer (O : Set X) :=
     sup_le (hAO.trans Subgroup.le_normalizer) hSO
   have hmod : (A ⊔ S) ⊓ O = A ⊔ (S ⊓ O) := by
-    have h := Subgroup.inf_sup_assoc_of_le (H := S) (K := O) (N := A) hSA hAO
+    have h := Subgroup.inf_sup_assoc_of_le (H := S) (K := O) (N := A)
+      (Subgroup.coe_mul_of_left_le_normalizer_right S A hSA) hAO
     rw [inf_comm O S, sup_comm S A, sup_comm (S ⊓ O) A, inf_comm O (A ⊔ S)] at h
     exact h.symm
   have hsup : (A ⊔ S) ⊔ O = O ⊔ S := by

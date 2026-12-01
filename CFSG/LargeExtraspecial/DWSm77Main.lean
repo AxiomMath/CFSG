@@ -59,7 +59,7 @@ theorem orthogonal_invariant {W : Submodule (ZMod 2) S.Qt}
   intro w hw
   have hw' := hv _ (hinv m⁻¹ w hw)
   have e : w = (S.ρ m : S.Qt ≃ₗ[ZMod 2] S.Qt) ((S.ρ m⁻¹ : S.Qt ≃ₗ[ZMod 2] S.Qt) w) := by
-    rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, ← map_mul, mul_inv_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, ← map_mul, mul_inv_cancel, map_one]
     rfl
   change polarBilin S.q w _ = 0
   change polarBilin S.q _ v = 0 at hw'

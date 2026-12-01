@@ -72,8 +72,8 @@ theorem quasiHullTwoPointOdd_of_pRank_le_two (hc : CoreConfig Y u z)
     intro t htN htcl htc
     set C := (Subgroup.centralizer ({π z'} : Set (X ⧸ CFSG.Open.pCore 2 X))).comap π
     have hRC : R ≤ C := fun r hr => by
-      rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-        (hz'c r hr).eq]
+      rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
+      exact (hz'c r hr).map π
     have htC : t ∈ C := by
       rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
       exact htc.eq
@@ -82,7 +82,7 @@ theorem quasiHullTwoPointOdd_of_pRank_le_two (hc : CoreConfig Y u z)
       (Subgroup.zpowers_le.mpr (⟨htN, htC⟩ : t ∈ N ⊓ C))
       (isPGroup_zpowers_of_orderOf_eq_two (order_two_of_mem_pointClass hc.lever_order htcl))
     have h1 := hclassR _ (hc' t (Subgroup.mem_zpowers t)) (conj_mem_involutionPointClass htcl c)
-    have hcz : π c * π z' = π z' * π c := Subgroup.mem_centralizer_singleton_iff.mp hcK.2
+    have hcz : π c * π z' = π z' * π c := (Subgroup.mem_centralizer_singleton_iff.mp hcK.2).eq
     calc π t = π c * π (c⁻¹ * t * c) * (π c)⁻¹ := by rw [map_mul, map_mul, map_inv]; group
       _ = π z' := by rw [h1, hcz, mul_inv_cancel_right]
   set Ct := Subgroup.centralizer ({a} : Set (X ⧸ CFSG.Open.pCore 2 X))

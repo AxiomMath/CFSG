@@ -110,7 +110,7 @@ theorem exists_eq_smul_one_add_sw (hω : ω.IsAlt) (hnd : ω.Nondegenerate)
     rw [h1, map_add, map_add, map_smul, map_smul, hFW _ (hπ y), hFv, hFb, smul_zero, smul_zero,
       add_zero, add_zero]
   rw [hFapp] at hy
-  rw [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply]
+  rw [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self]
   exact (vec_eq_of_add_eq_zero (by rw [← add_assoc]; exact hy))
 
 end CFSG.LargeExtraspecial.DW

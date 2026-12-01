@@ -30,11 +30,11 @@ theorem f_apply_self_of_mem {m : ZMod p} {w : V} (hw : f m w = w) (m' : ZMod p) 
   have := H.orth m' m hm
   rw [← hw]
   have h2 := congrArg (fun g : Module.End K V => g w) this
-  simpa [Module.End.mul_apply, hw] using h2
+  simpa [mul_apply_eq_comp, hw] using h2
 
 theorem f_idem_apply (m : ZMod p) (w : V) : f m (f m w) = f m w := by
   have := congrArg (fun g : Module.End K V => g w) (H.idem m)
-  simpa [Module.End.mul_apply] using this
+  simpa [mul_apply_eq_comp] using this
 
 theorem dual_apply_of_ne {ξ : Module.Dual K V} {c : ZMod p} (hξ : ∀ v, ξ (f c v) = ξ v)
     {m : ZMod p} (hm : m ≠ c) (w : V) : ξ (f m w) = 0 := by
@@ -43,18 +43,18 @@ theorem dual_apply_of_ne {ξ : Module.Dual K V} {c : ZMod p} (hξ : ∀ v, ξ (f
 theorem tpow_apply_block (k : ℕ) {m : ZMod p} {y : V} (hy : f m y = y) :
     f (m + k) ((t ^ k) y) = (t ^ k) y := by
   have := congrArg (fun g : Module.End K V => g y) (H.tpow_f k m)
-  simp only [Module.End.mul_apply, hy] at this
+  simp only [mul_apply_eq_comp, hy] at this
   exact this.symm
 
 theorem tipow_apply_block (k : ℕ) {m : ZMod p} {y : V} (hy : f m y = y) :
     f (m - k) ((ti ^ k) y) = (ti ^ k) y := by
   have := congrArg (fun g : Module.End K V => g y) (H.tipow_f k m)
-  simp only [Module.End.mul_apply, hy] at this
+  simp only [mul_apply_eq_comp, hy] at this
   exact this.symm
 
 theorem ti_pow_t_pow_apply (k : ℕ) (y : V) : (ti ^ k) ((t ^ k) y) = y := by
   have := congrArg (fun g : Module.End K V => g y) (H.ti_pow_t_pow k)
-  simpa [Module.End.mul_apply] using this
+  simpa [mul_apply_eq_comp] using this
 
 theorem tpow_ne_zero (k : ℕ) {y : V} (hy : y ≠ 0) : (t ^ k) y ≠ 0 := by
   intro h
@@ -74,7 +74,7 @@ theorem dual_ti_t_eq_zero {y : V} (hy : f 0 y = y) {ξ : Module.Dual K V}
         rw [← hc', ZMod.val_natCast, Nat.mod_eq_of_lt (by omega)]
       have : (ti ^ k) ((t ^ l) y) = (t ^ c.val) y := by
         have := congrArg (fun g : Module.End K V => g y) (H.ti_pow_mul_t_pow_le hkl)
-        simpa [Module.End.mul_apply, hval] using this
+        simpa [mul_apply_eq_comp, hval] using this
       rw [this]; exact hξz
     · have hc' : ((k - l : ℕ) : ZMod p) = -c := by
         rw [Nat.cast_sub hkl.le, ← neg_sub, hc]
@@ -96,7 +96,7 @@ theorem dual_ti_t_eq_zero {y : V} (hy : f 0 y = y) {ξ : Module.Dual K V}
       have : (ti ^ k) ((t ^ l) y) = c₀⁻¹ • (t ^ c.val) y := by
         have h4 := congrArg (fun g : Module.End K V => g y) (H.ti_pow_mul_t_pow_ge hkl.le)
         have h5 := congrArg (fun g : Module.End K V => g y) h3
-        simp only [Module.End.mul_apply] at h4 h5
+        simp only [mul_apply_eq_comp] at h4 h5
         rw [h4, h5]
         rw [H.ti_pow_p]
         simp

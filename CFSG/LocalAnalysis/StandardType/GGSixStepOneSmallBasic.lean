@@ -22,11 +22,11 @@ theorem ggEq_bot_of_isPGroup_of_perfect {q : ℕ} [Fact q.Prime] {K : Subgroup �
   have htop : ⁅(⊤ : Subgroup ↥K), (⊤ : Subgroup ↥K)⁆ = (⊤ : Subgroup ↥K) := by
     apply Subgroup.map_injective K.subtype_injective
     rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype, hK]
-  have hder : ∀ k : ℕ, (derivedSeries (↥K) k : Subgroup ↥K) = ⊤ := by
+  have hder : ∀ k : ℕ, (Subgroup.derivedSeries (↥K) k : Subgroup ↥K) = ⊤ := by
     intro k
     induction k with
     | zero => rfl
-    | succ k ih => rw [derivedSeries_succ, ih, htop]
+    | succ k ih => rw [Subgroup.derivedSeries_succ, ih, htop]
   obtain ⟨k, hk⟩ := (Group.isSolvable_def ↥K).mp inferInstance
   rw [hder k] at hk
   rw [eq_bot_iff]

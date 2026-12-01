@@ -92,10 +92,10 @@ theorem blockIb_cyclic_three (hP : BlockIbParab Lb Pb) (hD : BlockIbData Lb Pb D
   have hDJ : barD D hPL e ≤ Jb := barD_le hPL e
   set b := padicValNat 3 (Nat.card (GaloisField 2 f) ^ 2 - 1) with hb
   have hb1 : 1 ≤ b := by
-    rw [hb]
-    exact one_le_padicValNat_of_dvd (by
-      have : 1 < Nat.card (GaloisField 2 f) := Finite.one_lt_card
-      have : 1 < Nat.card (GaloisField 2 f) ^ 2 := by nlinarith
+    rw [hb, Nat.padicValNat_def]
+    exact one_le_multiplicity_of_dvd (by
+      have h1 : 1 < Nat.card (GaloisField 2 f) := Finite.one_lt_card
+      have h2 : 1 < Nat.card (GaloisField 2 f) ^ 2 := by nlinarith
       omega) LinA.three_dvd_card_sq_sub_one
   obtain ⟨V₀, hV₀P, hV₀p, hV₀card⟩ := LinA.exists_levi_perfect h4s
   have hκinv : (projStabilizer (flagSpace 3 (GaloisField 2 f) 1)).map κ.symm.toMonoidHom = Jb := by
@@ -113,8 +113,8 @@ theorem blockIb_cyclic_three (hP : BlockIbParab Lb Pb) (hD : BlockIbData Lb Pb D
       by
         have hc : Nat.card (V₀.map κ.symm.toMonoidHom) = Nat.card V₀ :=
           Nat.card_congr (Subgroup.equivMapOfInjective V₀ κ.symm.toMonoidHom κ.symm.injective).toEquiv.symm
-        rw [hc]
-        exact (pow_padicValNat_dvd).trans hV₀card⟩
+        rw [hc, hb, Nat.padicValNat_def]
+        exact (pow_multiplicity_dvd 3 (Nat.card (GaloisField 2 f) ^ 2 - 1)).trans hV₀card⟩
   set φ := (descendHom e).comp (Subgroup.inclusion hUL) with hφ
   have hU3' : IsPGroup 3 φ.range :=
     hU3.of_surjective φ.rangeRestrict (MonoidHom.rangeRestrict_surjective φ)

@@ -74,7 +74,7 @@ theorem QLevi_le_centralizer_zLevi {σ : K →+* K} (h : UnitaryFieldData 2 f K)
       (su6LeviEquiv h hσ) (zbar h p ζ hζ hζbar) * (su6LeviEquiv h hσ) q := by
     rw [← map_mul, ← map_mul, hcomm]
   have h'' := congrArg (fun x : ↥(su6Levi σ) => (x : ModGL TwistTag.E6.tag K)) h'
-  simpa [zLevi] using h''
+  simpa [zLevi, Commute, SemiconjBy] using h''
 
 theorem QLevi_conj_mem {σ : K →+* K} (h : UnitaryFieldData 2 f K) (p : ℕ) [NeZero p]
     (hp : p.Prime) (hp2 : p ≠ 2) (ζ : Kˣ) (hζ : orderOf ζ = p)

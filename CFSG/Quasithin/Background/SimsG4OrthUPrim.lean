@@ -83,7 +83,7 @@ theorem irreducible_of_index_two {G H : Subgroup (V ≃ₗ[F] V)} (hirr : IsIrre
       have := hHn t⁻¹ (G.inv_mem ht) h hh
       rwa [inv_inv] at this
     have := hU _ hc (t⁻¹ x) hx
-    simpa only [LinearEquiv.mul_apply, hinvapp] using this
+    simpa only [mul_apply_eq_comp, hinvapp] using this
   have hswap : ∀ g ∈ G, g ∉ H → (∀ u ∈ U, g u ∈ U') ∧ (∀ x ∈ U', g x ∈ U) := by
     intro g hg hgH
     have hgt : g * t ∈ H := (hcos g hg).resolve_left hgH
@@ -96,10 +96,10 @@ theorem irreducible_of_index_two {G H : Subgroup (V ≃ₗ[F] V)} (hirr : IsIrre
     refine ⟨fun u hu => ?_, fun x hx => ?_⟩
     · rw [hmemU']
       have := hU _ htig u hu
-      simpa only [LinearEquiv.mul_apply] using this
+      simpa only [mul_apply_eq_comp] using this
     · rw [hmemU'] at hx
       have := hU _ hgt (t⁻¹ x) hx
-      simpa only [LinearEquiv.mul_apply, hinvapp] using this
+      simpa only [mul_apply_eq_comp, hinvapp] using this
   have hfix : ∀ g ∈ G, ((∀ u ∈ U, g u ∈ U) ∧ (∀ x ∈ U', g x ∈ U')) ∨
       ((∀ u ∈ U, g u ∈ U') ∧ (∀ x ∈ U', g x ∈ U)) := by
     intro g hg

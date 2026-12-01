@@ -110,7 +110,7 @@ theorem twoBalancedWrt_map {A : Subgroup G} (h : TwoBalancedWrt A) (g : G) :
     rw [Subgroup.mem_centralizer_singleton_iff]
     have := Subgroup.mem_centralizer_singleton_iff.mp hx.2
     apply e.injective
-    simpa using this
+    simpa using this.eq
   have hy := h F hFA a ha ha1 ⟨hy1, hy2⟩
   have : x ∈ (involutionOddCore a).map e.toMonoidHom := by
     rw [Subgroup.mem_map_equiv]

@@ -18,9 +18,8 @@ theorem range_bdHom_le_centralizer (P : GL (Fin 4) K) {X : SpecialLinearGroup (F
       (P : Matrix (Fin 4) (Fin 4) K) * X1 (1 : K)) :
     ((proj 4 K).comp (bdHom P)).range ≤ centralizer {proj 4 K X} := by
   rintro _ ⟨x, rfl⟩
-  rw [mem_centralizer_singleton_iff, MonoidHom.comp_apply, ← map_mul, ← map_mul]
-  congr 1
-  exact Subtype.ext (bdHom_comm P hXP x)
+  rw [mem_centralizer_singleton_iff, MonoidHom.comp_apply]
+  exact Commute.map (show Commute ((bdHom P) x) X from Subtype.ext (bdHom_comm P hXP x)) (proj 4 K)
 
 theorem isPerfect_range_bdHom [Fintype K] (h4 : 4 ≤ Fintype.card K) (P : GL (Fin 4) K) :
     Group.IsPerfect ((proj 4 K).comp (bdHom P)).range := by

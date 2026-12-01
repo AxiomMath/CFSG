@@ -51,8 +51,9 @@ theorem isConj_of_involutions_alt6
       Fintype.card_fin]
     decide
   have hfac : (360 : ℕ).factorization 2 = 3 := by
-    rw [Nat.factorization_def _ Nat.prime_two]
-    decide +kernel
+    have h : (360 : ℕ) = 2 ^ 3 * 45 := by norm_num
+    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_pow_self Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd (by decide)]
   obtain ⟨Q₀⟩ : Nonempty (Sylow 2 ↥K₀) := inferInstance
   have hQcard : Nat.card ↥(Q₀ : Subgroup ↥K₀) = 8 := by
     rw [Sylow.card_eq_multiplicity, hKcard, hfac]; norm_num

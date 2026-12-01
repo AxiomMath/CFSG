@@ -96,7 +96,7 @@ group `G` acting `K`-linearly on `V`.  (It is bijective:
 `projectivizationToNonzero_bijective`.) -/
 @[expose] noncomputable def projectivizationToNonzero [Subsingleton Kˣ] :
     ℙ K V →ₑ[MonoidHom.id G] {v : V // v ≠ 0} where
-  toFun D := ⟨D.rep, D.rep_nonzero⟩
+  toFun D := ⟨D.rep, D.rep_ne_zero⟩
   map_smul' g D := by
     ext
     change (g • D).rep = g • D.rep

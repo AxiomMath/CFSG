@@ -100,7 +100,7 @@ theorem exists_traceFrame_of_cfg_sp {K : Type} [Field K] [Finite K] [CharP K 2]
     have hsp : CFSG.RankThree.Classical.spEnd x = 1 := by
       refine LinearMap.ext fun v => ?_
       obtain ⟨⟨d, w⟩, rfl⟩ := F.Φ.surjective v
-      rw [hxk, Module.End.one_apply]
+      rw [hxk, one_apply_eq_self]
       congr 2
       funext i
       rw [h i, one_mul]

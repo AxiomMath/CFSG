@@ -86,10 +86,12 @@ theorem rk_le_rk_inf_inner_add_one_psl2 {K : Type} [Field K] [Finite K] [CharP K
   have h1 : rk f.ker ≤ rk ↥(E ⊓ (MulAut.conj : PSL2 K →* MulAut (PSL2 K)).range) := by
     rw [← rk_map_eq_of_injective E.subtype Subtype.val_injective]
     exact rk_mono hker
-  have h2 : padicValNat 2 (Nat.card f.range) ≤ 1 :=
-    (padicValNat_two_le_of_dvd (by norm_num) hrange).trans (padicValNat.self (by norm_num)).le
+  have h2 : padicValNat 2 (Nat.card f.range) ≤ 1 := by
+    have h := padicValNat_two_le_of_dvd (by norm_num : (2 : ℕ) ≠ 0) hrange
+    simpa only [Nat.padicValNat_def, Nat.multiplicity_self (by norm_num : 1 < 2)] using h
   unfold rk at h1 ⊢
-  rw [hcard, padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne']
+  simp only [Nat.padicValNat_def] at h1 h2 ⊢
+  rw [hcard, Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne']
   omega
 
 end CFSG.Quasithin

@@ -22,11 +22,9 @@ private theorem centralizer_singleton_map (e : H ≃* H') (x : H) :
     Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro hy
-    apply e.injective
-    simp only [map_mul, MulEquiv.apply_symm_apply, hy]
+    simpa using hy.map e.symm.toMonoidHom
   · intro hy
-    have := congrArg e hy
-    simpa only [map_mul, MulEquiv.apply_symm_apply] using this
+    simpa using hy.map e.toMonoidHom
 
 omit [Finite H] [Finite H'] in
 private theorem ker_central (e : H ≃* H') (X : Subgroup H) :

@@ -103,8 +103,8 @@ theorem sympMinusZ_sectionFrameAut_le {K : Type} [Field K] [CharP K 2] {p m : �
     intro i hi a
     have h1 : spEnd (n⁻¹ * n) (Pi.single (WitSpNs.coord a i) (1 : K)) =
         Pi.single (WitSpNs.coord a i) (1 : K) := by
-      rw [inv_mul_cancel, spEnd_one, Module.End.one_apply]
-    rw [spEnd_mul, Module.End.mul_apply, hnfix i hi a] at h1
+      rw [inv_mul_cancel, spEnd_one, one_apply_eq_self]
+    rw [spEnd_mul, mul_apply_eq_comp, hnfix i hi a] at h1
     exact h1
   have hcoord : ∀ (f : Fin m → Multiplicative (ZMod p)) (i : Fin m), f₀ i ≠ 1 → τ f i = f i := by
     intro f i hi
@@ -112,7 +112,7 @@ theorem sympMinusZ_sectionFrameAut_le {K : Type} [Field K] [CharP K 2] {p m : �
     apply Subtype.ext
     ext b a
     have h1 := congrArg (fun g => spEnd g (Pi.single (WitSpNs.coord a i) (1 : K))) (hn f)
-    simp only [spEnd_mul, Module.End.mul_apply, hninv i hi a, sympMinusZ_spEnd_coord, map_sum,
+    simp only [spEnd_mul, mul_apply_eq_comp, hninv i hi a, sympMinusZ_spEnd_coord, map_sum,
       map_smul, hnfix i hi] at h1
     exact (sympMinusZ_coeff_eq i _ _ h1 b).symm
   refine TypeBDatum.mem_signedSupportedAut_of_fix hp hτ' _ fun i hi => ?_
@@ -146,7 +146,7 @@ theorem sympMinusZ_commute_of_fix {K : Type} [Field K] {p m : ℕ}
   apply hinj
   rw [spEnd_mul, spEnd_mul]
   refine (Pi.basisFun K (Fin m ⊕ Fin m)).ext fun c => ?_
-  rw [Pi.basisFun_apply, Module.End.mul_apply, Module.End.mul_apply]
+  rw [Pi.basisFun_apply, mul_apply_eq_comp, mul_apply_eq_comp]
   have hc : c = WitSpNs.coord (WitSpNs.side c) (WitSpNs.plane c) :=
     WitSpNs.eq_of_plane_side (by simp) (by simp)
   generalize WitSpNs.side c = a at hc

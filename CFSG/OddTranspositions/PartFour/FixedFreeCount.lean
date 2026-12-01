@@ -19,7 +19,6 @@ omit [Finite X] in
 private lemma fixedFreeCount_mem_CQ {Q : Subgroup X} {u y : X} :
     y ∈ fixedFreeCount_CQ Q u ↔ y ∈ Q ∧ Commute y u := by
   rw [fixedFreeCount_CQ, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
-  rfl
 
 omit [Finite X] in
 private lemma fixedFreeCount_ncard_conj_eq_relIndex (Q : Subgroup X) (u : X) :

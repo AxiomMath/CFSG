@@ -59,7 +59,7 @@ theorem card_eq_eight_of_isSylowTwoOf {Y : Type*} [Group Y] [Finite Y] {P L : Su
     have : 2 ^ 7 ≤ 2 ^ a := Nat.pow_le_pow_right (by norm_num) (by omega)
     nlinarith
   have ha3 : a = 3 := by
-    interval_cases a <;> (try simp at h) <;> omega
+    interval_cases a <;> simp at h <;> omega
   rw [ha, ha3]
   norm_num
 

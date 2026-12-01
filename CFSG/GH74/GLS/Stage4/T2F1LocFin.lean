@@ -260,7 +260,7 @@ theorem hyp94Loc_of_charts
   have hYC : ChartData.Y₀ ψ₁ ψ₂ t ≤ Subgroup.centralizer ({z} : Set X) := by
     refine sup_le (sup_le ?_ ?_) ?_
     · rintro _ ⟨M, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← D.neg₁, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← D.neg₁, ← map_mul, ← map_mul]
       congr 1
       exact (negOne_central M).symm
     · rintro _ ⟨N, rfl⟩

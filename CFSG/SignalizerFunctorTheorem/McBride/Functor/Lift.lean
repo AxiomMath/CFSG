@@ -57,7 +57,7 @@ theorem isCompleteIn_of_image [Finite G] (hp : p.Prime) (hA : IsElemAbelian p A)
     have hπa1 : π a ≠ 1 := fun h => ha1 (hf ha A.one_mem (h.trans (map_one π).symm))
     have hπx : π x ∈ Subgroup.centralizer {π a} := by
       rw [Subgroup.mem_centralizer_singleton_iff] at hx2 ⊢
-      simpa only [map_mul] using congrArg π hx2
+      exact Commute.map hx2 π
     have h1 := hWbθ (π a) (Subgroup.mem_map_of_mem π ha) hπa1 ⟨hx1, hπx⟩
     rw [imageFunctor_apply hf ha] at h1
     obtain ⟨t, ht, hπt⟩ := h1

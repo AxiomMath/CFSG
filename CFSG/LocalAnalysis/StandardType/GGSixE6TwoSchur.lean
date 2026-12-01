@@ -35,7 +35,7 @@ theorem rep_eq_one_of_central_pow_two [Finite W] {σ : Representation (ZMod 2) G
         _ = σ (g * z) := by rw [(Subgroup.mem_center_iff.mp hz g).symm]
         _ = σ g * σ z := map_mul σ g z
     have hcw : σ z (σ g w) = σ g (σ z w) := by
-      simpa [Module.End.mul_apply] using DFunLike.congr_fun hcg w
+      simpa [mul_apply_eq_comp] using DFunLike.congr_fun hcg w
     calc N (σ g w) = σ g (N w) := by rw [hN, hN, map_sub, hcw]
       _ = σ g 0 := by rw [hw]
       _ = 0 := map_zero _
@@ -57,7 +57,7 @@ theorem rep_eq_one_of_central_pow_two [Finite W] {σ : Representation (ZMod 2) G
       apply LinearMap.ext
       intro w
       have hfun : (⇑N)^[2 ^ k] = 0 := by
-        rw [← Module.End.coe_pow N (2 ^ k), hpow]
+        rw [← FunLike.coe_pow_eq_iterate N (2 ^ k), hpow]
         rfl
       have h2 : (⇑N)^[2 ^ k] (N w) = (⇑N)^[2 ^ k] 0 := by rw [hfun]; rfl
       exact hinj.iterate (2 ^ k) h2

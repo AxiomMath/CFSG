@@ -52,7 +52,7 @@ theorem t6orth_isSolvable_orthogonalGroup_of_finrank_le_two {R : QuadraticForm K
     rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
     exact t6orth_commute_orthDerived_of_finrank_le_two hR hW ha hb
   refine ⟨⟨2, ?_⟩⟩
-  have h' : (derivedSeries ↥O 2).map O.subtype = ⊥ := by
+  have h' : (Subgroup.derivedSeries ↥O 2).map O.subtype = ⊥ := by
     rw [t6orth_map_subtype_derivedSeries]
     exact h
   exact Subgroup.map_injective O.subtype_injective (h'.trans (Subgroup.map_bot _).symm)
@@ -144,12 +144,13 @@ theorem t6orth_odd_mem_orthDerived (R : QuadraticForm K W) (hR : R.polarBilin.No
     have hsq : ∀ y : ↥O, y ^ 2 ∈ commutator ↥O := by
       intro y
       obtain ⟨c, hc⟩ := hEA.exponent_dvd_p
-      have h1 : (Abelianization.of y) ^ 2 = 1 := by
+      have h1 : (Group.Abelianization.of y) ^ 2 = 1 := by
         rw [hc, pow_mul, Monoid.pow_exponent_eq_one, one_pow]
-      have hker : y ^ 2 ∈ (Abelianization.of : ↥O →* Abelianization ↥O).ker := by
+      have hker : y ^ 2 ∈
+          (Group.Abelianization.of : ↥O →* Group.Abelianization ↥O).ker := by
         rw [MonoidHom.mem_ker, map_pow]
         exact h1
-      rwa [Abelianization.ker_of] at hker
+      rwa [Group.Abelianization.ker_of] at hker
     obtain ⟨k, hk⟩ := ho
     have h1 : (⟨g, hg⟩ : ↥O) = ((⟨g, hg⟩ : ↥O) ^ 2) ^ (k + 1) := by
       rw [← pow_mul, show 2 * (k + 1) = orderOf (⟨g, hg⟩ : ↥O) + 1 by

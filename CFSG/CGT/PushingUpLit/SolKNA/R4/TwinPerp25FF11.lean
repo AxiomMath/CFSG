@@ -38,13 +38,14 @@ theorem coreAt_ne_twin (F : FSet r n R S t K' W S₁ R₁ R₂ t₁ u₁ u₂ b)
   have hK'Ω : K' ∈ CoreAssembly.conjClass (tightCore R) := hs.hK'.1
   have hne : K' ≠ tightCore R := hs.hne
   have h1 := (hΩ.omega4 (tightCore R) hK K' hK'Ω hne.symm).1
+  rw [Nat.padicValNat_def] at h1
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hdvd : Nat.card ↥Q ∣ Nat.card ↥(tightCore R ⊓ K') :=
     Subgroup.card_dvd_of_le (le_inf hQK hQK')
   obtain ⟨k, hk⟩ := hQ.2.1.exists_card_eq
   have h8 := hqQ.eight_le
   rw [hk] at hdvd h8
-  have h2 := (padicValNat_dvd_iff_le Nat.card_pos.ne').mp hdvd
+  have h2 := (multiplicity_dvd_iff_le Nat.card_pos.ne').mp hdvd
   have h3 : 2 ^ k ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) (by omega)
   omega
 

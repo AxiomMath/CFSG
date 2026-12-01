@@ -43,7 +43,7 @@ private theorem pmf_kleinPsi_blockEmb_zero_eq (E : QuadExt F K (unitaryInvolutio
         (tauAt E (2 : Fin 3)).toLinearMap := by
   apply LinearMap.ext
   intro x
-  rw [Module.End.mul_apply, Module.End.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   simp only [LinearEquiv.coe_toLinearMap, suEndN_apply,
     CFSG.ClassicalGroups.Unitary.smul_def]
   exact kleinPsiHom_blockEmb_zero E h x

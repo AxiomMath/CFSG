@@ -169,7 +169,7 @@ theorem rckFlagSU_lift (n g : ℕ) (hg : 1 ≤ g)
   have hNNm : N (N m) = 0 := by
     have h := congrArg (fun L : (Fin n → GaloisField 2 (2 * g)) →ₗ[GaloisField 2 (2 * g)]
         (Fin n → GaloisField 2 (2 * g)) => L m) hNN
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hU1 : ∀ w ∈ W, ∀ y, suHerm n g w (N y) = 0 := by
     intro w hw y
     have h := hpres_r w y
@@ -279,16 +279,18 @@ theorem rckFlagSU_lift (n g : ℕ) (hg : 1 ≤ g)
     have hXX : X * X = 0 := by
       apply LinearMap.ext
       intro x
-      dsimp only [Module.End.mul_apply, X]
-      simp only [LinearMap.add_apply, LinearMap.smulRight_apply, hφm', hφu]
+      dsimp only [mul_apply_eq_comp, X]
+      simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.smulRight_apply,
+        hφm', hφu]
       simp only [rckFlagSUL_suHerm_add_right, rckFlagSUL_suHerm_smul_right, hm'u, hm'm', huu,
         hum', mul_zero, zero_smul, add_zero]
       rfl
     have hXN : X * N = N * X := by
       apply LinearMap.ext
       intro x
-      dsimp only [Module.End.mul_apply, X]
-      simp only [LinearMap.add_apply, LinearMap.smulRight_apply, hφm', hφu]
+      dsimp only [mul_apply_eq_comp, X]
+      simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.smulRight_apply,
+        hφm', hφu]
       simp only [map_add, map_smul, ← hU2 m' x, hNm', ← hU2 (N m) x, hNNm,
         rckFlagSUL_suHerm_zero_left, zero_smul, smul_zero, add_zero, zero_add]
     let G : Module.End (GaloisField 2 (2 * g)) (Fin n → GaloisField 2 (2 * g)) := 1 + X

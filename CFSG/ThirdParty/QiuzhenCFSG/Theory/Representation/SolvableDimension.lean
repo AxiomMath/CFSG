@@ -114,12 +114,12 @@ public noncomputable def CFSG.conj_equiv_of_mem (h : H) : ρ ≃ₗ conjugateRep
   intro k
   ext v
   change (((ρ h) * (ρ k)) v) = (((ρ ⟨(h : G) * k * (h : G)⁻¹,
-    Subgroup.Normal.conj_mem (inferInstance : H.Normal) k k.prop (h : G)⟩) * (ρ h)) v)
+    (inferInstance : H.Normal).conj_mem k k.prop (h : G)⟩) * (ρ h)) v)
   rw [← ρ.map_mul, ← ρ.map_mul]
   have hk :
       h * k =
         ⟨(h : G) * k * (h : G)⁻¹,
-          Subgroup.Normal.conj_mem (inferInstance : H.Normal) k k.prop (h : G)⟩ * h := by
+          (inferInstance : H.Normal).conj_mem k k.prop (h : G)⟩ * h := by
     apply Subtype.ext
     simp [mul_assoc]
   simp [hk]
@@ -131,14 +131,14 @@ noncomputable def CFSG.conj_equiv_mul_left {a g : G}
   intro k
   ext v
   change e (ρ ⟨(g : G) * k * (g : G)⁻¹,
-    Subgroup.Normal.conj_mem (inferInstance : H.Normal) k k.prop (g : G)⟩ v) =
+    (inferInstance : H.Normal).conj_mem k k.prop (g : G)⟩ v) =
       ρ ⟨(a * g : G) * k * (a * g : G)⁻¹,
-        Subgroup.Normal.conj_mem (inferInstance : H.Normal) k k.prop (a * g : G)⟩ (e v)
+        (inferInstance : H.Normal).conj_mem k k.prop (a * g : G)⟩ (e v)
   simpa [conjugateRep_apply, mul_assoc]
     using RepEquiv.isIntertwining
       (ρ := ρ) (σ := conjugateRep ρ a) e
       ⟨(g : G) * k * (g : G)⁻¹,
-        Subgroup.Normal.conj_mem (inferInstance : H.Normal) k k.prop (g : G)⟩ v
+        (inferInstance : H.Normal).conj_mem k k.prop (g : G)⟩ v
 
 noncomputable def CFSG.conj_equiv_pow {a : G}
     (e : ρ ≃ₗ conjugateRep ρ a) : ∀ n : ℕ, ρ ≃ₗ conjugateRep ρ (a ^ n)
@@ -201,8 +201,8 @@ public noncomputable def CFSG.conj_diff_equiv {g x : G}
 
 noncomputable def CFSG.conjugateAut (g : G) : H ≃* H where
   toFun h := ⟨g⁻¹ * h * g, by
-    simpa using Subgroup.Normal.conj_mem (inferInstance : H.Normal) h h.prop g⁻¹⟩
-  invFun h := ⟨g * h * g⁻¹, Subgroup.Normal.conj_mem (inferInstance : H.Normal) h h.prop g⟩
+    simpa using (inferInstance : H.Normal).conj_mem h h.prop g⁻¹⟩
+  invFun h := ⟨g * h * g⁻¹, (inferInstance : H.Normal).conj_mem h h.prop g⟩
   left_inv h := by
     apply Subtype.ext
     simp [mul_assoc]
@@ -415,11 +415,11 @@ public def CFSG.coindCosetSubrep (q : G ⧸ H) :
     ext f
     change f.1 (g * h.val) =
       ρ ⟨(g : G) * h.val * (g : G)⁻¹,
-        Subgroup.Normal.conj_mem (inferInstance : H.Normal) h h.prop (g : G)⟩ (f.1 g)
+        (inferInstance : H.Normal).conj_mem h h.prop (g : G)⟩ (f.1 g)
     simpa [Theory.Representation.conjugateRep_apply, mul_assoc] using
       f.2
         ⟨(g : G) * h.val * (g : G)⁻¹,
-          Subgroup.Normal.conj_mem (inferInstance : H.Normal) h h.prop (g : G)⟩
+          (inferInstance : H.Normal).conj_mem h h.prop (g : G)⟩
         (g : G)
 
 @[expose] public noncomputable def CFSG.coindBaseFunctionAt (g : G) (v : V) :
@@ -1202,7 +1202,7 @@ private theorem CFSG.coindMapFromRepMapAuxOfSubrepAuxAux_eval_one
       (coindMapFromRepMapAuxOfSubrepAux σ hchar M m) = m := by
   classical
   unfold coindMapFromRepMapAuxOfSubrepAux
-  simp only [coindEval_coindMapFromRepMapAux, map_one, Module.End.one_apply,
+  simp only [coindEval_coindMapFromRepMapAux, map_one, one_apply_eq_self,
     Theory.Representation.RepMap.coe_mk, Submodule.projectionOnto_apply_left]
 
 set_option backward.isDefEq.respectTransparency false in
@@ -1478,7 +1478,7 @@ lemma CFSG.lemma_2_3_algClosed
   generalize hcard : Nat.card G = n
   revert G V ρ inst hcard
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro G _ _ _ W _ _ _ ρ hσabs hcard
     let : IsAbsolutelyIrreducible ρ := hσabs
     let : IsIrreducible ρ :=
@@ -1578,7 +1578,7 @@ lemma CFSG.lemma_2_3_algClosed
               let k : H := ⟨g⁻¹ * h * g,
                 by
                   simpa using
-                    (Subgroup.Normal.conj_mem (inferInstance : H.Normal) h h.prop g⁻¹)⟩
+                    ((inferInstance : H.Normal).conj_mem h h.prop g⁻¹)⟩
               have hk :
                   ρ g (σ k v) = ρ h (ρ g v) := by
                 change (((ρ g) * (ρ (k : G))) v) = (((ρ h) * (ρ g)) v)
@@ -1700,7 +1700,7 @@ lemma CFSG.lemma_2_3_algClosed
           have hdiv : (y * gq) / s ∈ H := (QuotientGroup.eq_iff_div_mem).mp hyq
           have ha_mem : s⁻¹ * y * gq ∈ H := by
             simpa [div_eq_mul_inv, mul_assoc] using
-              Subgroup.Normal.conj_mem (inferInstance : H.Normal) ((y * gq) / s) hdiv s⁻¹
+              (inferInstance : H.Normal).conj_mem ((y * gq) / s) hdiv s⁻¹
           let a : H := ⟨s⁻¹ * y * gq, ha_mem⟩
           refine ⟨σ a v, ?_⟩
           change ρ s (ρ a v) = ρ y (ρ gq v)

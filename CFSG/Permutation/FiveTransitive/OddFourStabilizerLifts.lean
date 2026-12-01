@@ -170,7 +170,7 @@ private theorem baseSetwisePermHom_surjective
   have hg_apply : ∀ i, g • e i = b i := by
     intro i
     have hi := congrArg (fun a : Fin 4 ↪ X ↦ a i) hg
-    simpa [Function.Embedding.smul_apply] using hi
+    simpa [smul_apply] using hi
   have hgset : g ∈ baseSetwiseStabilizer (G := G) e := by
     rw [baseSetwiseStabilizer, MulAction.mem_stabilizer_iff]
     apply Set.Subset.antisymm
@@ -233,7 +233,7 @@ private noncomputable def pointwiseStabilizerEquivSetwiseKer
     have hfix : ∀ i, (h : G) • e i = e i := by
       intro i
       have hi := congrArg (fun a : Fin 4 ↪ X ↦ a i) h.prop
-      simpa [Function.Embedding.smul_apply] using hi
+      simpa [smul_apply] using hi
     have hset : (h : G) ∈ baseSetwiseStabilizer (G := G) e := by
       rw [MulAction.mem_stabilizer_iff]
       apply Set.Subset.antisymm

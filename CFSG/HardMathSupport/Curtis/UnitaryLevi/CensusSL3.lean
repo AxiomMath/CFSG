@@ -82,7 +82,7 @@ theorem scl3_pow_three (ω : Kˣ) (hω : ω ^ 3 = 1) : scl3 ω hω ^ 3 = 1 := by
     have := congrArg Units.val hω
     simpa using this
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [one_apply] <;> linear_combination h3
+  fin_cases i <;> fin_cases j <;> simp <;> linear_combination h3
 
 theorem dg3_mul_cyc (ω : Kˣ) (hω : ω ^ 3 = 1) :
     dg3Hom ω * cyc = scl3 ω hω * (cyc * dg3Hom ω) := by
@@ -100,7 +100,7 @@ theorem dg3_mul_cyc (ω : Kˣ) (hω : ω ^ 3 = 1) :
     have := congrArg Units.val hω
     simpa using this
   ext i j
-  rw [diagonal_mul, mul_apply, mul_apply]
+  rw [diagonal_mul, Matrix.mul_apply, Matrix.mul_apply]
   fin_cases i <;> fin_cases j <;>
     simp [dg3Mat, cycMat, diagonal_apply, h3] <;>
     first | ring1 | linear_combination hω3 | linear_combination -hω3

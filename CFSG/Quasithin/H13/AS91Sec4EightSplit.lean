@@ -109,7 +109,7 @@ theorem card_closure_le_sixteen {X : Type} [Group X] [Finite X] {a b c : X} (ha 
       _ = 8 := by norm_num
   have hcen : H ≤ centralizer ({c} : Set X) := by
     rw [hH]
-    refine sup_le ?_ ?_ <;> rw [zpowers_le, mem_centralizer_singleton_iff]
+    refine sup_le ?_ ?_ <;> rw [zpowers_le, mem_centralizer_singleton_iff, Commute, SemiconjBy]
     · rw [mul_assoc, hbc, ← mul_assoc, hac, mul_assoc]
     · exact hac
   have hcnorm : zpowers c ≤ normalizer (H : Set X) := by
@@ -264,7 +264,7 @@ theorem inv_θ_of_rows {y : h.setting.M} {t : Array ℕ}
   apply LinearEquiv.ext
   intro x
   rw [map_mul, map_mul, map_inv, ← hYdef, hYi, map_mul]
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [Φo_apply]
   rcases D.Φ_θ with hθ | hθ
   · rw [hθ, hθ, hθ, hYθ]
@@ -280,7 +280,7 @@ theorem sq_eq_one_of_conjOK_eb {y : h.setting.M} (hy : (y : G) ∈ normalizer (X
   obtain ⟨-, e, he, her⟩ := enumGrp_sound Two.gensOK_eb _ hs
   refine D.sq_eq_one_of_conj_eb hOut hTw hHat hy (Two.genGrp_gamGensI_le hW) he
     (LinearEquiv.ext fun x => ?_)
-  rw [hyt, hWt, LinearEquiv.mul_apply, LinearEquiv.mul_apply, her]
+  rw [hyt, hWt, mul_apply_eq_comp, mul_apply_eq_comp, her]
 
 theorem sq_eq_one_of_conjOK_core {g₁ : G} (hg₁ : g₁ * z * g₁⁻¹ = D.rep 3) {y : h.setting.M}
     (hy : (y : G) ∈ normalizer (Xc : Set G)) {t : Array ℕ} {d : List ℕ × List ℕ × Array ℕ}
@@ -314,7 +314,7 @@ theorem exists_sGens_lift : ∃ a b c : h.setting.M,
       (∀ x, D.Φo (h.setting.ρ y') x = linOfRows r' x) →
       ∀ x, D.Φo (h.setting.ρ (y * y')) x = linOfRows (mulR r r') x := by
     intro y y' r r' hy hy' x
-    rw [map_mul, map_mul, LinearEquiv.mul_apply, hy, hy', linOfRows_mulR]
+    rw [map_mul, map_mul, mul_apply_eq_comp, hy, hy', linOfRows_mulR]
   have ha2 := D.sq_eq_one_of_conjOK_eb hOut hTw hHat haN hcA hsA ha
   have hb2 := D.sq_eq_one_of_conjOK_eb hOut hTw hHat hbN hcB hsB hb
   have hc2 := D.sq_eq_one_of_conjOK_core hOut hTw hHat hg₁ hcN hcC hsC hC1 hc

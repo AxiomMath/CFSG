@@ -51,15 +51,15 @@ theorem not_dvd_card_normalizer_graphFixed_E6 {F : Type} [Field F] [Finite F] [C
     ¬ r ∣ Nat.card
       (Subgroup.normalizer (U : Set (graphFixedRootGroup TwistTag.E6 F σ.toRingHom))) := by
   classical
-  have : Fintype (WeylGroup TwistTag.E6.tag) := Fintype.ofFinite _
   obtain ⟨a, ha⟩ := exists_card_normalizer_dvd_card_maximal_parabolic TwistTag.E6 σ hH hU hU2
   have hq : ∀ b, Nat.card (orbitField TwistTag.E6 F σ.toRingHom b) =
       (2 ^ f) ^ (TwistTag.E6.orbit b).card := card_orbitField Nat.prime_two hf hF hσ
   have eP : Nat.card (graphFixedParabolic TwistTag.E6 F σ.toRingHom {b | b ≠ a}) =
       Nat.card (graphFixedRootBorel TwistTag.E6 F σ.toRingHom) *
         ((twE6Fac a).map fun g => geomSum g.1 g.2 (2 ^ f)).prod := by
-    rw [card_graphFixedParabolic_eq_borel_mul σ hq, foldMask_compl_E6,
-      twistedParabolicSum_twE6_coat_eq]
+    rw [card_graphFixedParabolic_eq_borel_mul σ hq, foldMask_compl_E6]
+    exact congrArg (Nat.card (graphFixedRootBorel TwistTag.E6 F σ.toRingHom) * ·)
+      (twistedParabolicSum_twE6_coat_eq a (2 ^ f))
   have hq1 : 1 ≤ 2 ^ f := Nat.one_le_two_pow
   have hk : ∀ c : Fin TwistTag.E6.foldedTag.rank,
       (TwistTag.E6.orbit c).card = 1 ∨ (TwistTag.E6.orbit c).card = 2 := by decide

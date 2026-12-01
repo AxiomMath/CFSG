@@ -104,12 +104,12 @@ theorem comm_inv_units (g : ((Fin n → L) →ₗ[L] (Fin n → L))ˣ)
       s *ᵥ (↑g⁻¹ : (Fin n → L) →ₗ[L] (Fin n → L)) x := by
   have e1 : ∀ z, (↑g : (Fin n → L) →ₗ[L] (Fin n → L)) ((↑g⁻¹ : (Fin n → L) →ₗ[L] (Fin n → L)) z) = z :=
     fun z => by
-      rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+        one_apply_eq_self]
   have e2 : ∀ z, (↑g⁻¹ : (Fin n → L) →ₗ[L] (Fin n → L)) ((↑g : (Fin n → L) →ₗ[L] (Fin n → L)) z) = z :=
     fun z => by
-      rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+        one_apply_eq_self]
   intro x
   have h2 : (↑g : (Fin n → L) →ₗ[L] (Fin n → L)) (s *ᵥ (↑g⁻¹ : (Fin n → L) →ₗ[L] (Fin n → L)) x) =
       s *ᵥ x := by
@@ -134,15 +134,15 @@ abbrev Vend (L : Type) [Field L] (n : ℕ) : Type := (Fin n → L) →ₗ[L] (Fi
     rintro g h ⟨hgs, hgu⟩ ⟨hhs, hhu⟩
     refine ⟨fun x => ?_, fun x y => ?_⟩
     · show ((g.val * h.val : Vend L n)) (s *ᵥ x) = s *ᵥ ((g.val * h.val : Vend L n)) x
-      rw [Module.End.mul_apply, hhs, hgs, Module.End.mul_apply]
+      rw [mul_apply_eq_comp, hhs, hgs, mul_apply_eq_comp]
     · show hfm τ ((g.val * h.val : Vend L n) x) ((g.val * h.val : Vend L n) y) = hfm τ x y
-      rw [Module.End.mul_apply, Module.End.mul_apply, hgu, hhu]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hgu, hhu]
   inv_mem' := by
     rintro g ⟨hgs, hgu⟩
     refine ⟨comm_inv_units g hgs, fun x y => ?_⟩
     have e1 : ∀ z, (g.val : Vend L n) ((g⁻¹).val z) = z := fun z => by
-      rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+        one_apply_eq_self]
     have h := hgu ((g⁻¹).val x) ((g⁻¹).val y)
     rw [e1, e1] at h
     exact h.symm
@@ -158,11 +158,11 @@ theorem Glin_comm {g : (Vend L n)ˣ} (hg : g ∈ Glin τ s) :
 
 theorem mul_inv_val_apply (g : (Vend L n)ˣ) (z : Fin n → L) :
     (g.val : Vend L n) ((g⁻¹).val z) = z := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_apply_eq_self]
 
 theorem inv_mul_val_apply (g : (Vend L n)ˣ) (z : Fin n → L) :
     (g⁻¹).val ((g.val : Vend L n) z) = z := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_apply_eq_self]
 
 @[expose] noncomputable def resU [Fact (∀ x ∈ Vf s b F f, aeval s f *ᵥ x = 0)]
     (g : (Vend L n)ˣ) (hg : g ∈ Glin τ s) :
@@ -173,12 +173,12 @@ theorem inv_mul_val_apply (g : (Vend L n)ˣ) (z : Fin n → L) :
     apply LinearMap.ext
     intro y
     apply Subtype.ext
-    simp only [Module.End.mul_apply, Module.End.one_apply, KLinT_apply, mul_inv_val_apply]
+    simp only [mul_apply_eq_comp, one_apply_eq_self, KLinT_apply, mul_inv_val_apply]
   inv_val := by
     apply LinearMap.ext
     intro y
     apply Subtype.ext
-    simp only [Module.End.mul_apply, Module.End.one_apply, KLinT_apply, inv_mul_val_apply]
+    simp only [mul_apply_eq_comp, one_apply_eq_self, KLinT_apply, inv_mul_val_apply]
 
 theorem coe_resU [Fact (∀ x ∈ Vf s b F f, aeval s f *ᵥ x = 0)] (g : (Vend L n)ˣ)
     (hg : g ∈ Glin τ s) (y : Vf s b F f) :

@@ -159,7 +159,7 @@ theorem sl2_isSolvable_of_commute_pm (hF : (2 : F) ≠ 0) (g : SL(2, F)) (hg : g
   have hN1 : ⁅(⊤ : Subgroup ↥S), ⊤⁆ ≤ N := by
     rw [Subgroup.commutator_le]
     intro x _ y _
-    rw [hN, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
+    rw [hN, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have := hcomm x.1 x.2 y.1 y.2
     simpa [commutatorElement_def] using this
   have hNab : ∀ a ∈ N, ∀ b ∈ N, a * b = b * a := by
@@ -173,7 +173,7 @@ theorem sl2_isSolvable_of_commute_pm (hF : (2 : F) ≠ 0) (g : SL(2, F)) (hg : g
     rw [Subgroup.mem_centralizer_iff]
     intro b hb
     exact (hNab a ha b hb).symm
-  rw [derivedSeries_succ, derivedSeries_succ, derivedSeries_zero]
+  rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero]
   exact le_bot_iff.mp (hN2 ▸ Subgroup.commutator_mono hN1 hN1)
 
 end CFSG.ClassicalInvolution.Asc77.AscFusion

@@ -52,8 +52,7 @@ theorem ySide_core_tw {F : Type} [Field F] [Finite F] (h2 : (2 : F) ≠ 0) (hF4 
   · rintro _ ⟨s, hs, rfl⟩
     have h := Subgroup.mem_centralizer_singleton_iff.mp (hS hs)
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have h' := congrArg ψ h
-    simpa only [map_mul] using h'
+    exact Commute.map h ψ
   · have hperf2 : Group.IsPerfect SL(2, F) :=
       CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card _ hF4
     have hφ : ((twShort h2).range.map (MulAut.conj c⁻¹).toMonoidHom).map ψ =

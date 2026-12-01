@@ -27,7 +27,7 @@ private theorem symmetryGL_commute_iff (hQ : Q.polarBilin.Nondegenerate) {x y : 
     (hx : Q x = 1) (hy : Q y = 1) :
     symmetryGL Q x * symmetryGL Q y = symmetryGL Q y * symmetryGL Q x ↔ polar Q x y = 0 := by
   have h := mem_centralizer_symmetryGL_iff hQ hy (symmetryGL_mem Q x)
-  rw [Subgroup.mem_centralizer_singleton_iff] at h
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at h
   rw [h, symmetryGL_mulVec_of_charTwo hx, add_eq_left, smul_eq_zero]
   simp [ne_zero_of_map_eq_one hx]
 

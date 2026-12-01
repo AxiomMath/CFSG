@@ -25,7 +25,7 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι]
 theorem monomial_mul_single {σ : Equiv.Perm ι} {M : Matrix ι ι K} (hM : IsLinePerm σ M)
     (a b : ι) (c : K) : M * single a b c = single (σ a) b (M (σ a) a * c) := by
   ext y z
-  rw [mul_apply, Finset.sum_eq_single a, single_apply, single_apply]
+  rw [Matrix.mul_apply, Finset.sum_eq_single a, single_apply, single_apply]
   · by_cases hy : y = σ a
     · subst hy
       simp
@@ -39,7 +39,7 @@ theorem monomial_mul_single {σ : Equiv.Perm ι} {M : Matrix ι ι K} (hM : IsLi
 theorem single_mul_monomial {τ : Equiv.Perm ι} {N : Matrix ι ι K} (hN : IsLinePerm τ N)
     (a b : ι) (c : K) : single a b c * N = single a (τ⁻¹ b) (c * N b (τ⁻¹ b)) := by
   ext y z
-  rw [mul_apply, Finset.sum_eq_single b, single_apply, single_apply]
+  rw [Matrix.mul_apply, Finset.sum_eq_single b, single_apply, single_apply]
   · by_cases hz : z = τ⁻¹ b
     · subst hz
       simp
@@ -55,7 +55,7 @@ theorem monomial_mul_inv_apply {g : GL ι K} {σ : Equiv.Perm ι}
     (g : Matrix ι ι K) (σ x) x * ((g⁻¹ : GL ι K) : Matrix ι ι K) x (σ x) = 1 := by
   have hmul : (((g⁻¹ : GL ι K) : Matrix ι ι K) * (g : Matrix ι ι K)) x x = 1 := by
     rw [← Units.val_mul, inv_mul_cancel, Units.val_one, one_apply_eq]
-  rw [mul_apply, Finset.sum_eq_single (σ x)] at hmul
+  rw [Matrix.mul_apply, Finset.sum_eq_single (σ x)] at hmul
   · rw [mul_comm]
     exact hmul
   · intro z _ hz

@@ -26,10 +26,10 @@ theorem nonempty_mulEquiv_specialLinear_zmod_two_of_psl {X : Type} [Group X] {n 
       (Matrix.SpecialLinearGroup.map ε.symm.toRingHom)
       (MonoidHom.ext fun A => Subtype.ext (by
         ext i j
-        simp [Matrix.SpecialLinearGroup.map_apply_coe]))
+        simp))
       (MonoidHom.ext fun A => Subtype.ext (by
         ext i j
-        simp [Matrix.SpecialLinearGroup.map_apply_coe]))
+        simp))
   exact ⟨((e.trans q).trans (specialLinearGroupEquivStatedSL n K).symm).trans σ⟩
 
 end CFSG.Open.StatedAPI

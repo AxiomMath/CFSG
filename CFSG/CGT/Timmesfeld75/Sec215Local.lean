@@ -58,7 +58,7 @@ private theorem conjSubgroup_le_sup_normal {T N : Subgroup G} [N.Normal] {n : G}
   intro y hy
   have ht : n⁻¹ * y * n ∈ T := mem_conjSubgroup.1 hy
   have hν : n * ((n⁻¹ * y * n) * n⁻¹ * (n⁻¹ * y * n)⁻¹) ∈ N :=
-    N.mul_mem hn (Subgroup.Normal.conj_mem inferInstance _ (N.inv_mem hn) _)
+    N.mul_mem hn (Subgroup.Normal.conj_mem (H := N) _ (N.inv_mem hn) _)
   have e : y = n * ((n⁻¹ * y * n) * n⁻¹ * (n⁻¹ * y * n)⁻¹) * (n⁻¹ * y * n) := by group
   have hνT : n * ((n⁻¹ * y * n) * n⁻¹ * (n⁻¹ * y * n)⁻¹) ∈ T ⊔ N := Subgroup.mem_sup_right hν
   have h := Subgroup.mul_mem _ hνT (Subgroup.mem_sup_left ht)
@@ -142,7 +142,7 @@ theorem commute_conj_mem_of_not_mem_normal {T : Subgroup G} (hT : IsWC T) (N : S
   have haM : n⁻¹ * d * n ∈ N :=
     hM (Cfg.normIn_le_cfgM_right T (conjSubgroup n⁻¹ T) (mem_normIn.2 ⟨haT', haN⟩))
   have e : d = n * (n⁻¹ * d * n) * n⁻¹ := by group
-  exact hdN (e ▸ Subgroup.Normal.conj_mem inferInstance _ haM n)
+  exact hdN (e ▸ Subgroup.Normal.conj_mem (H := N) _ haM n)
 
 end Local
 

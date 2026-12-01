@@ -86,7 +86,7 @@ theorem q8G_mem {A B : M} {k : Nat} (hk : k < 8) : q8G A B k ∈ Subgroup.closur
   have hB : B ∈ Subgroup.closure {A, B} :=
     Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _))
   have hAA := Subgroup.mul_mem _ hA hA
-  interval_cases k <;> simp only [q8G] <;> (try norm_num) <;>
+  interval_cases k <;> simp only [q8G] <;> norm_num <;>
     first
       | exact hA
       | exact hB

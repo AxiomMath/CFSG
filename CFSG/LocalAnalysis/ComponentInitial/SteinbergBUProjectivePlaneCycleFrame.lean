@@ -142,7 +142,7 @@ theorem eq_one_of_zpow_mem_torus (hζ : IsPrimitiveRoot (ζ : K) p) (hWp : W ^ p
   rw [h1, map_zpow, hw2] at h2
   have hζi : IsPrimitiveRoot (ζ⁻¹ : Kˣ) p := (IsPrimitiveRoot.coe_units_iff.1 hζ).inv
   obtain ⟨m, rfl⟩ := (hζi.zpow_eq_one_iff_dvd k).1 h2
-  rw [zpow_mul, zpow_natCast, cycleElt_pow P hWp, one_zpow]
+  rw [_root_.zpow_mul, zpow_natCast, cycleElt_pow P hWp, _root_.one_zpow]
 
 theorem conj_mem_torus (hζ : IsPrimitiveRoot (ζ : K) p) (y : Subgroup.centralizer {frameElt P ζ})
     (x : Fin p → Kˣ) :

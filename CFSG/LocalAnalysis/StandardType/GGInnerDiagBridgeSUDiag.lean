@@ -33,7 +33,7 @@ theorem eq_top_of_rankOne_le {r : ℕ} {A : Matrix (Fin r) (Fin r) ℤ}
       intro y hy
       have h1 := hCT.conj_mem i _ (weylAction_mem_roots hA _ hδr) y hy
       rw [← weylAction_mul_apply, CoxeterSystem.simple_mul_simple_self, map_one,
-        Module.End.one_apply] at h1
+        one_apply_eq_self] at h1
       have h2 : y = (w i)⁻¹ * (w i * y * (w i)⁻¹) * w i := by group
       rw [h2]
       exact mul_mem (mul_mem (inv_mem (hw i)) (ih h1)) (hw i)

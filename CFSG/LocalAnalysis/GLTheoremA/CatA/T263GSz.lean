@@ -27,7 +27,9 @@ theorem t263_suzuki_odd_not_comm_invol {S' : Type} [Group S'] [Finite S'] {f : �
     ComponentClassification.UnbalancedGS.SuzukiOddCore.suzuki_involution_centralizer_sylow hK (e w) hyo
   have hsS : e s ∈ (S₂ : Subgroup (CFSG.Blueprint.suzukiGroup a K)) := by
     rw [hS₂]
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (by rw [← map_mul, ← map_mul, hc])
+    refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
+    show e s * e w = e w * e s
+    rw [← map_mul, ← map_mul, hc]
   have hsord : orderOf (e s) = p :=
     orderOf_eq_prime (by rw [← map_pow, hsp, map_one])
       (fun h1 => hs1 (e.injective (h1.trans (map_one e).symm)))

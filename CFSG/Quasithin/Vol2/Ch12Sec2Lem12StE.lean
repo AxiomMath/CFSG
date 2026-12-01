@@ -145,7 +145,7 @@ theorem mem_suppW_of_fix {g : G5} (hg : wedgeRep g w = w) {u : Fin 5 → ZMod 2}
 
 theorem wedgeRep_inv_of_fix {g : G5} (hg : wedgeRep g w = w) : wedgeRep g⁻¹ w = w := by
   conv_lhs => rw [← hg]
-  rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 theorem wedgeRep_eq_of_isRadU {g : G5}
     (hg : IsRadU (suppW w) (g : Matrix (Fin 5) (Fin 5) (ZMod 2))) : wedgeRep g w = w := by

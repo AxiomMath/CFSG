@@ -47,18 +47,23 @@ theorem mul_uMat_apply (A : Matrix (HypIndex 1 1) (HypIndex 1 1) K) (a b : K) (i
     (A * u3Mat h a b) i (.inr (.inl 0)) = A i (.inl 0) * a + A i (.inr (.inl 0)) ∧
     (A * u3Mat h a b) i (.inr (.inr 0)) =
       A i (.inl 0) * b - A i (.inr (.inl 0)) * h.bar a + A i (.inr (.inr 0)) := by
-  refine ⟨?_, ?_, ?_⟩ <;>
+  refine ⟨?_, ?_, ?_⟩
   · simp [Matrix.mul_apply, Fintype.sum_sum_type]
-    try ring
+  · simp [Matrix.mul_apply, Fintype.sum_sum_type]
+  · simp [Matrix.mul_apply, Fintype.sum_sum_type]
+    ring
 
 theorem uMat_mul_apply (A : Matrix (HypIndex 1 1) (HypIndex 1 1) K) (α β : K) (j : HypIndex 1 1) :
     (u3Mat h α β * A) (.inl 0) j =
       A (.inl 0) j + α * A (.inr (.inl 0)) j + β * A (.inr (.inr 0)) j ∧
     (u3Mat h α β * A) (.inr (.inl 0)) j = A (.inr (.inl 0)) j - h.bar α * A (.inr (.inr 0)) j ∧
     (u3Mat h α β * A) (.inr (.inr 0)) j = A (.inr (.inr 0)) j := by
-  refine ⟨?_, ?_, ?_⟩ <;>
+  refine ⟨?_, ?_, ?_⟩
   · simp [Matrix.mul_apply, Fintype.sum_sum_type]
-    try ring
+    ring
+  · simp [Matrix.mul_apply, Fintype.sum_sum_type]
+    ring
+  · simp [Matrix.mul_apply, Fintype.sum_sum_type]
 
 omit [Field K] in
 theorem u3_hyp3_forall {P : HypIndex 1 1 → Prop} (h1 : P (.inl 0)) (h2 : P (.inr (.inl 0)))
@@ -97,9 +102,17 @@ theorem u3_blockTriangular_of_hyp3 {A : Matrix (HypIndex 1 1) (HypIndex 1 1) K}
 
 theorem uMat_zero_comm (β α' β' : K) :
     u3Mat h 0 β * u3Mat h α' β' = u3Mat h α' β' * u3Mat h 0 β := by
-  refine u3_hyp3_matrix_ext ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;>
+  refine u3_hyp3_matrix_ext ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
   · simp [Matrix.mul_apply, Fintype.sum_sum_type]
-    try ring
+  · simp [Matrix.mul_apply, Fintype.sum_sum_type]
+  · simp [Matrix.mul_apply, Fintype.sum_sum_type]
+    ring
+  · simp [Matrix.mul_apply, Fintype.sum_sum_type]
+  · simp [Matrix.mul_apply, Fintype.sum_sum_type]
+  · simp [Matrix.mul_apply, Fintype.sum_sum_type]
+  · simp [Matrix.mul_apply, Fintype.sum_sum_type]
+  · simp [Matrix.mul_apply, Fintype.sum_sum_type]
+  · simp [Matrix.mul_apply, Fintype.sum_sum_type]
 
 theorem uMat_map (σ : K ≃+* K) (α β : K) : (u3Mat h α β).map σ = u3Mat h (σ α) (σ β) := by
   refine u3_hyp3_matrix_ext ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;>

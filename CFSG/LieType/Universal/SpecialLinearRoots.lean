@@ -135,7 +135,7 @@ private theorem exists_toStd_weylAction (w : (coxeterMatrix (isFiniteType_A m)).
   | nil => simpa using hv
   | cons k ω ih =>
     obtain ⟨i, j, hij, h⟩ := ih
-    rw [CoxeterSystem.wordProd_cons, map_mul, Module.End.mul_apply, weylAction_simple]
+    rw [CoxeterSystem.wordProd_cons, map_mul, mul_apply_eq_comp, weylAction_simple]
     exact ⟨_, _, (Equiv.swap _ _).injective.ne hij, toStd_reflection_of_eq m k h⟩
 
 private theorem exists_weylAction_of_lt (d : ℕ) : ∀ i j : Fin (m + 1), j.val = i.val + d + 1 →
@@ -146,7 +146,7 @@ private theorem exists_weylAction_of_lt (d : ℕ) : ∀ i j : Fin (m + 1), j.val
   | zero =>
     intro i j hij
     refine ⟨1, ⟨i.val, by omega⟩, ?_⟩
-    rw [map_one, Module.End.one_apply, toStd_single]
+    rw [map_one, one_apply_eq_self, toStd_single]
     congr 2
     ext
     simp only [Fin.val_succ]
@@ -156,7 +156,7 @@ private theorem exists_weylAction_of_lt (d : ℕ) : ∀ i j : Fin (m + 1), j.val
     obtain ⟨w, k, h⟩ := ih ⟨i.val + 1, by omega⟩ j (by simp only; omega)
     refine ⟨(coxeterMatrix (isFiniteType_A m)).toCoxeterSystem.simple ⟨i.val, by omega⟩ * w, k,
       ?_⟩
-    rw [map_mul, Module.End.mul_apply, weylAction_simple, toStd_reflection_of_eq m _ h]
+    rw [map_mul, mul_apply_eq_comp, weylAction_simple, toStd_reflection_of_eq m _ h]
     congr 2
     · rw [Equiv.swap_apply_def]
       split_ifs with h₁ h₂ <;> simp [Fin.ext_iff] at *
@@ -171,7 +171,7 @@ private theorem exists_weylAction_single {i j : Fin (m + 1)} (hij : i ≠ j) :
   · exact exists_weylAction_of_lt m (j.val - i.val - 1) i j (by omega)
   · obtain ⟨w, k, hw⟩ := exists_weylAction_of_lt m (i.val - j.val - 1) j i (by omega)
     refine ⟨w * (coxeterMatrix (isFiniteType_A m)).toCoxeterSystem.simple k, k, ?_⟩
-    rw [map_mul, Module.End.mul_apply, weylAction_simple, reflection_A_single_self, map_neg,
+    rw [map_mul, mul_apply_eq_comp, weylAction_simple, reflection_A_single_self, map_neg,
       toStd_neg, hw, neg_sub]
 
 theorem roots_eq : roots (isFiniteType_A m) ∅ =

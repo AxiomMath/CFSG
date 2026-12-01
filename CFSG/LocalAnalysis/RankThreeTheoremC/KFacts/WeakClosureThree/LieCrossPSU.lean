@@ -198,7 +198,8 @@ theorem dichLieCross_PSU (hLie : LieOrderFormulasInput) : DichLieCrossAt .PSU :=
       have hv : padicValNat 3 (ℓ ^ f + 1) ≤ 1 := by
         by_contra hc
         push Not at hc
-        exact h9 (by simpa using (padicValNat_dvd_iff_le hq1).2 hc)
+        rw [Nat.padicValNat_def] at hc
+        exact h9 (by simpa using (Nat.pow_dvd_iff_le_multiplicity (by norm_num) hq1).2 hc)
       exact dichThreeLieAt_of_factorization_le_two (by omega)
   · refine DichThreeLieAt.of_mulEquiv e (dichThreeLieAt_of_cycleWitness
       (ProjLin.cycleWitness_four hω _ (fun g hg => ?_) (hdiag hω h1 4)

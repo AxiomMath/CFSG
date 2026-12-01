@@ -317,7 +317,7 @@ theorem exists_even_not_mem_young {n : ℕ} (O : Finset (Fin n)) (h2 : 2 ≤ O.c
   refine ⟨Equiv.swap a p * Equiv.swap p q, ?_, ?_⟩
   · rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hap,
       Equiv.Perm.sign_swap hpq]
-    all_goals first | rfl
+    rfl
   · intro hmem
     have h1 := (mem_young_iff.mp hmem) a
     rw [Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne hap haq,

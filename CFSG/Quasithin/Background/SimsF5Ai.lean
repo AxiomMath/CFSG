@@ -141,7 +141,8 @@ theorem ai_E2_eq : EDot M2Dot =
     · rintro _ ⟨σ, hσ, rfl⟩
       have h := Subgroup.mem_centralizer_singleton_iff.1 hσ
       refine ⟨s5Hom_range_le ⟨σ, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-      rw [fDot_eq_s5Hom, ← map_mul, ← map_mul, h]
+      rw [fDot_eq_s5Hom]
+      exact h.map s5Hom
 
 theorem ai_conj_CQ2 {σ : Equiv.Perm (Fin 5)} (hσ : σ ∈ aiC5) {s : GL6}
     (hs : s ∈ Q2Dot ⊓ Subgroup.centralizer ({fDot} : Set GL6)) :

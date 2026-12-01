@@ -22,8 +22,8 @@ theorem centralizer_characteristic {group : Type*} [Group group]
 theorem nilpotent_of_commutator_le_center {group : Type*} [Group group]
     (commutator_central : commutator group ≤ Subgroup.center group) :
     Group.IsNilpotent group := by
-  apply Subgroup.isNilpotent_of_ker_le_center (Abelianization.of (G := group))
-  rwa [Abelianization.ker_of]
+  apply Subgroup.isNilpotent_of_ker_le_center (Group.Abelianization.of (G := group))
+  rwa [Group.Abelianization.ker_of]
 
 theorem subgroup_nilpotent_of_commutator_central {group : Type*} [Group group]
     (subgroup : Subgroup group)
@@ -47,19 +47,19 @@ theorem centralizer_primeCore_le {group : Type*} [Group group] [Finite group]
   let core := CFSG.OrderReductions.PrimeCore.primeCore prime group
   let centralizer := Subgroup.centralizer (core : Set group)
   have : centralizer.Characteristic := centralizer_characteristic core
-  let series := fun depth => (derivedSeries centralizer depth).map centralizer.subtype
+  let series := fun depth => (Subgroup.derivedSeries centralizer depth).map centralizer.subtype
   have series_normal : ∀ depth, (series depth).Normal := by
     intro depth
     exact CFSG.OrderReductions.OddCore.characteristic_subgroup_map_normal centralizer _
   have series_le : ∀ depth, series depth ≤ centralizer :=
-    fun depth => Subgroup.map_subtype_le (derivedSeries centralizer depth)
+    fun depth => Subgroup.map_subtype_le (Subgroup.derivedSeries centralizer depth)
   have downward : ∀ depth, series (depth + 1) ≤ core → series depth ≤ core := by
     intro depth next_le
     have : (series depth).Normal := series_normal depth
     have commutator_le : ⁅series depth, series depth⁆ ≤ core := by
-      change ⁅(derivedSeries centralizer depth).map centralizer.subtype,
-        (derivedSeries centralizer depth).map centralizer.subtype⁆ ≤ core
-      rw [← Subgroup.map_commutator, ← derivedSeries_succ]
+      change ⁅(Subgroup.derivedSeries centralizer depth).map centralizer.subtype,
+        (Subgroup.derivedSeries centralizer depth).map centralizer.subtype⁆ ≤ core
+      rw [← Subgroup.map_commutator, ← Subgroup.derivedSeries_succ]
       exact next_le
     have commutator_central : series depth ≤
         Subgroup.centralizer (↑⁅series depth, series depth⁆ : Set group) :=
@@ -81,7 +81,7 @@ theorem centralizer_primeCore_le {group : Type*} [Group group] [Finite group]
         intro depth equation
         exact downward depth (induction_hypothesis (depth + 1) (by omega))
   have result := descend bound 0 (by omega)
-  simpa [series, derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.subtype_range] using result
+  simpa [series, Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.subtype_range] using result
 
 theorem quotient_centralizer_primeCore_le {group : Type*} [Group group] [Finite group]
     [Group.IsSolvable group] (prime : ℕ) [Fact (Nat.Prime prime)] :

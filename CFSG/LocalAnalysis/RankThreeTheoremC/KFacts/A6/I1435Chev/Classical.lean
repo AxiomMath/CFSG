@@ -108,12 +108,15 @@ theorem nine_dvd_of_factorization {N m : ℕ} (hN : N ≠ 0) (hm : m ≠ 0)
     (hfac : N.factorization 3 = 2 * padicValNat 3 m) (h27 : 27 ∣ N) : 9 ∣ m := by
   have h3 : 3 ≤ N.factorization 3 :=
     (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_three hN).1 (by simpa using h27)
-  have := (padicValNat_dvd_iff_le (p := 3) hm).2 (show 2 ≤ padicValNat 3 m by omega)
+  rw [Nat.padicValNat_def] at hfac
+  have := (multiplicity_dvd_iff_le (p := 3) (a := m) hm).2
+    (show 2 ≤ multiplicity 3 m by omega)
   simpa using this
 
 theorem three_dvd_of_factorization {N m : ℕ} (hN : N ≠ 0) (hm : m ≠ 0)
     (hfac : N.factorization 3 = 2 * padicValNat 3 m) (h3 : 3 ∣ m) : 3 ∣ N := by
-  have hv : 1 ≤ padicValNat 3 m := one_le_padicValNat_of_dvd hm h3
+  have hv : 1 ≤ multiplicity 3 m := one_le_multiplicity_of_dvd hm h3
+  rw [Nat.padicValNat_def] at hfac
   exact (Nat.Prime.dvd_iff_one_le_factorization Nat.prime_three hN).2 (by omega)
 
 end ClassicalArith

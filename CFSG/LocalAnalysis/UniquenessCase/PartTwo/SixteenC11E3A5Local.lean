@@ -475,8 +475,8 @@ theorem s1611e3_a5_local {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w 
           rw [hk, hk1, pow_one]
         have hmq : E3.mQuot E ⊥ = 1 := by
           unfold E3.mQuot
-          rw [Subgroup.relIndex_bot_left, hcardE]
-          exact padicValNat_self
+          rw [Subgroup.relIndex_bot_left, hcardE, Nat.padicValNat_def]
+          exact Nat.Prime.multiplicity_self
         obtain ⟨e₁, he₁E, he₁ne⟩ : ∃ e : MulAut W, e ∈ E ∧ e ≠ 1 := by
           obtain ⟨e, hene⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hEne
           exact ⟨e, e.2, fun h => hene (Subtype.ext h)⟩
@@ -575,8 +575,8 @@ theorem s1611e3_a5_local {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w 
         rw [hcomp, ht_swap.2.2.1, hb_swap']
     have hmq : E3.mQuot E E₀ = 1 := by
       unfold E3.mQuot
-      rw [hrel]
-      exact padicValNat_self
+      rw [hrel, Nat.padicValNat_def]
+      exact Nat.Prime.multiplicity_self
     have hE₀el : IsElemAbelian2 E₀ := by
       refine ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
       · have ha' : a ∈ E ∧ a ∈ T₀ := by

@@ -284,7 +284,11 @@ private lemma aux_detSpinorNorm_involution (hQ : Q.Nondegenerate) {t : OGroup Q}
   refine Prod.ext ?_ ?_
   · rw [hlen]
     rfl
-  · rw [squareClassHom_apply, ← hdisc']
+  · rw [show squareClassHom (l.map f).prod =
+          Multiplicative.ofAdd (squareClass (l.map f).prod) by
+        rw [squareClassHom_apply, squareClass_def]
+        rfl,
+      hdisc']
 
 theorem involution_mem_omegaGroup_iff (hQ : Q.Nondegenerate) {t : OGroup Q} (htt : t * t = 1) :
     t ∈ omegaGroup hQ ↔ Even (invDim t) ∧ invSign t = (-1) ^ (invDim t / 2) := by

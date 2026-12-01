@@ -111,7 +111,7 @@ theorem ggSecFiveCompatLeviInput_of_kgPos
   have hlevi₁ : ggRankOneIn L Bs r₀ =
       (ggRootLevi (ggU t' n' f').D (Pi.single i₁ 1)).map ψL := by
     have h := hεlevi 1 i₁
-    simp only [one_mul, inv_one, mul_one, map_one, Module.End.one_apply] at h
+    simp only [one_mul, inv_one, mul_one, map_one, one_apply_eq_self] at h
     exact h
   have hS₀ : ggRankOnePerf Bs r₀ =
       (CFSG.LieType.CurtisTits.rankOne (ggU t' n' f').D.rootGroup i₁).map ψL := by

@@ -93,7 +93,7 @@ theorem mem_torusGroup_of_mem_adjointGroup_of_mem_diagonalGroup {g : ModGL τ K}
   have hueq : u = 1 := by
     refine Units.ext (rootModule_end_ext (fun j => ?_) (fun α hα => ?_))
     · exact hone (Sum.inl j)
-    · rw [Units.val_one, Module.End.one_apply, rootVec_eq_single_of_isRoot hα]
+    · rw [Units.val_one, one_apply_eq_self, rootVec_eq_single_of_isRoot hα]
       exact hone _
   rw [← hhu, hueq, mul_one]
   exact hh

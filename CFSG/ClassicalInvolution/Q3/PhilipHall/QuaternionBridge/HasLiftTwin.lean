@@ -99,8 +99,8 @@ theorem good_of_hasLift_twin (hd : TightDatum R S t) (hNc : N ≤ Subgroup.cente
   have hC1Cb : (Subgroup.centralizer ({t} : Set Y)).map (QuotientGroup.mk' N) ≤
       Subgroup.centralizer ({QuotientGroup.mk' N t} : Set (Y ⧸ N)) := by
     rintro _ ⟨g, hg, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp hg]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp hg).map (QuotientGroup.mk' N)
   have hLC₁ := le_map_centralizer_of_isClassicalMember3 (t := t) hNc hN2 hL
   have hRC : R ≤ Subgroup.centralizer ({t} : Set Y) := hd.cent
   have hRC₁ : R.map (QuotientGroup.mk' N) ≤

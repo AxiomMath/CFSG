@@ -919,7 +919,7 @@ private theorem theorem_13_3_allReducible_exists_positiveExtension
             (sourceEntry z) = a z := by
       rw [hsumFun, Section1.scalarProduct_fintype_sum_left]
       simp_rw [Section1.scalarProduct_smul_left, hSourceEntryOrth]
-      simpa [mul_ite] using (Fintype.sum_ite_eq' z a)
+      simp [mul_ite]
     exact hcoeff ▸ hinner
   let basis := Module.Basis.sumExtend hSourceEntryLI
   have hBasisInl : ∀ z : Z, basis (Sum.inl z) = sourceEntry z := by

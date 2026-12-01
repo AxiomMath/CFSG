@@ -150,7 +150,7 @@ theorem rhoO_sl2W_apply (i : Fin r) (v : (Fin r ⊕ Fin r → K) × L) :
   · rw [hermO_rhoO, coe_sl2W, hermO_eq, hermO_eq, act_fin_two]
     simp only [↓reduceIte, reduceCtorEq, map_neg, T.bar_bar]
     refine fin_two_matrix_eq ?_ ?_ ?_ ?_ <;>
-      (try simp only [map_zero, map_one]) <;> ring
+      simp only [map_zero, map_one] <;> ring
   · rw [rhoO_apply_of_ne T i _ v h1 h2]
     simp [h1, h2]
 
@@ -247,9 +247,9 @@ theorem torusMap_mul_eta (a : Fin r → Kˣ) (c : Lˣ) {i j : Fin r} (hij : i �
     torusMap L a c * eta L hij A =
       eta L hij (sl2ConjDiag ((a i)⁻¹ * a j) A) * torusMap L a c := by
   have h := LinearEquiv.congr_fun (torusElt_mul_etaLin (coordIdx_inl_ne hij) a A)
-  simp only [Sum.elim_inl, LinearEquiv.mul_apply] at h
+  simp only [Sum.elim_inl, mul_apply_eq_comp] at h
   refine LinearEquiv.ext fun v => Prod.ext ?_ rfl
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, torusMap_fst, eta_apply_fst T,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, torusMap_fst, eta_apply_fst T,
     eta_apply_fst T, torusMap_fst]
   exact h v.1
 
@@ -261,8 +261,8 @@ theorem mul_rhoO_of_hermO {g : ((Fin r ⊕ Fin r → K) × L) ≃ₗ[K] ((Fin r 
     {A A' : SpecialLinearGroup (Fin 2) L} (hΦ : ∀ X, Φ (act T A.1 X) = act T A'.1 (Φ X)) :
     g * rhoO T j A = rhoO T l A' * g := by
   refine LinearEquiv.ext fun v => eq_of_hermO_eq T l ?_ fun c h1 h2 => ?_
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hg, hermO_rhoO, hermO_rhoO, hg, hΦ]
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, rhoO_apply_of_ne T l _ _ h1 h2]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, hg, hermO_rhoO, hermO_rhoO, hg, hΦ]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, rhoO_apply_of_ne T l _ _ h1 h2]
     have h := hsupp (rhoO T j A v - v) (fun c' h1' h2' => by
       rw [Prod.fst_sub, Pi.sub_apply, rhoO_apply_of_ne T j A v h1' h2', sub_self]) c h1 h2
     rwa [map_sub, Prod.fst_sub, Pi.sub_apply, sub_eq_zero] at h

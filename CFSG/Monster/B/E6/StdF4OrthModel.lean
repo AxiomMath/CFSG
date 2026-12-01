@@ -155,9 +155,13 @@ theorem stdDistance_eq_simple_iff
         ((g⁻¹ * h : stdGroup) : ModGL Tag.E6 K) ∈ nativeParabolic {i} := by
   rw [← Subgroup.mem_subgroupOf, mem_parabolicG_iff, ← stdDistance_mk_mk,
     mem_parabolic_singleton_iff]
+  have hne : ncs.simple i ≠ 1 := fun h1 => by
+    have hlen := ncs.length_simple i
+    rw [h1, ncs.length_one] at hlen
+    exact absurd hlen (by norm_num)
   constructor
   · intro e
-    refine ⟨fun e' => ncs.simple_ne_one i ?_, Or.inr e⟩
+    refine ⟨fun e' => hne ?_, Or.inr e⟩
     rw [← e, e']
     exact (hδ.eq_one_iff _ _).2 rfl
   · rintro ⟨hne, h1 | h1⟩

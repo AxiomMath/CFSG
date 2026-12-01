@@ -123,7 +123,7 @@ theorem twinYPatternAtL3_td5 (h3 : OddThreeFreeInput) (hcls : TwinInvolution3) :
     have hαr : α r = r :=
       eq_of_fixed_of_pow3 θ c.d.ker_le c.ker_cop α σ hαθ (cq.pow3 _ hR) hfix r hr
     refine LinearEquiv.ext fun v => ?_
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← hconj r v, hαr]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, ← hconj r v, hαr]
   obtain ⟨N₁, hN₁, N₂, hN₂, hKN₁, hβN₁, hKN₂, hβN₂, hnc, hne₁₂, n₂, hn₂, hn₂N₁⟩ :=
     exists_bridge_members_td5_3 hΩ hex hP1u' hO3u' hty' hKu hcfg.memβ hR.cls hcfg.clsβ hcfg.linear
   have hN₁z : N₁ ∈ centralizingMembers (conjClass3 K) {z} :=

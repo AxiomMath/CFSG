@@ -36,10 +36,10 @@ theorem four_le_card_inf_centralizer (hw : A7Witness K)
     rw [hR₁, hQ₁, Sylow.coe_mapSurjective, hQcoe]
   have hDdef : D = R₁.map π := by rw [hD, hQ₂, Sylow.coe_mapSurjective]
   have hR₁card : Nat.card R₁ = 16 := by
-    rw [hR₁, Sylow.card_eq_multiplicity Q₁, cov.card_E, Nat.factorization_def _ Nat.prime_two]
+    rw [hR₁, Sylow.card_eq_multiplicity Q₁, cov.card_E]
     decide +kernel
   have hDcard : Nat.card D = 8 := by
-    rw [hD, Sylow.card_eq_multiplicity Q₂, card_A7, Nat.factorization_def _ Nat.prime_two]
+    rw [hD, Sylow.card_eq_multiplicity Q₂, card_A7]
     decide +kernel
   have hαs : ∀ s : ↥K, s ∈ R.subgroupOf K → α s ∈ R.subgroupOf K := by
     intro s hs

@@ -15,7 +15,7 @@ variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
 private lemma y53_mem_H_iff {c : Ctx5 G L} {x : G} :
     x ∈ c.s.H ↔ x * c.s.t = c.s.t * x := by
-  rw [Setting3.H, Subgroup.mem_centralizer_singleton_iff]
+  rw [Setting3.H, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 private lemma y53_d_inv (c : Ctx5 G L) : c.d⁻¹ = c.d := by
   have h : c.d * c.d = 1 := by

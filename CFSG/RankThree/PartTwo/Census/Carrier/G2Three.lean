@@ -577,11 +577,12 @@ theorem localRank_three_le_two_of_involution_data {t : H} {X S P : Subgroup H}
     have hQ₁X : Q.map c ≤ X := by
       rw [← hCX]
       rintro _ ⟨q, hq, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← hcs, ← map_mul, ← map_mul, hsc q hq]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hcs, ← map_mul,
+        ← map_mul, hsc q hq]
     have hK₁X : K.map c ≤ X := by
       rw [← hCX]
       rintro _ ⟨k, hk, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← hcs, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hcs, ← map_mul, ← map_mul]
       exact congrArg c (Subgroup.mem_centralizer_iff.mp (hQK hsQ) k hk)
     have hQ₁K₁ : ∀ q ∈ Q.map c, ∀ k ∈ K.map c, q * k = k * q := by
       rintro _ ⟨q, hq, rfl⟩ _ ⟨k, hk, rfl⟩

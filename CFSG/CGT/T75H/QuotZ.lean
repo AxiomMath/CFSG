@@ -71,6 +71,7 @@ theorem isolated_bar [Finite G] (hc : Sec6Ctx T T₁ 2 1)
       rw [Subgroup.mem_centralizer_singleton_iff]
       simp
     · rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [commute_iff_eq]
       simpa [MulAut.conj_apply] using hcomm)
   have hmem : g * barElt T hℓN * g⁻¹ ∈ conjSubgroup g (barSub T (normIn T₁ T)) :=
     ⟨barElt T hℓN, hW, by simp [MulAut.conj_apply]⟩

@@ -74,9 +74,9 @@ theorem sMat_mul (x y c x' y' c' : K) :
     sMat h x y c * sMat h x' y' c' =
       sMat h (x + x') (y + y') (c + c' + (h.bar y * x' + h.bar x * y')) := by
   ext i j
-  rw [mul_apply, sum_ix]
+  rw [Matrix.mul_apply, sum_ix]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-    simp [sMat_apply, one_apply, ie1, ie2, if1, if2, map_add] <;> ring
+    simp [sMat_apply, ie1, ie2, if1, if2, map_add] <;> ring
 
 theorem sMat_eq_one_add (x y c : K) :
     sMat h x y c = 1 + (single ie1 if1 c + single ie2 if1 x + single if2 if1 y +
@@ -87,8 +87,8 @@ theorem sNil_pow_three (x y c : K) :
     (single ie1 if1 c + single ie2 if1 x + single if2 if1 y + single ie1 ie2 (h.bar y) +
       single ie1 if2 (h.bar x) : Matrix Ix Ix K) ^ 3 = 0 := by
   ext i j
-  rw [pow_succ, pow_two, mul_apply, sum_ix]
-  simp only [mul_apply, sum_ix]
+  rw [pow_succ, pow_two, Matrix.mul_apply, sum_ix]
+  simp only [Matrix.mul_apply, sum_ix]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
     simp [Matrix.add_apply, ie1, ie2, if1, if2]
 
@@ -101,10 +101,10 @@ theorem sMat_gram {x y c : K} (hc : c + h.bar c = h.bar x * y + h.bar y * x) :
     ((sMat h x y c).map h.bar)ᵀ * hypGram 2 0 K * sMat h x y c = hypGram 2 0 K := by
   have := h.charP
   ext i j
-  rw [mul_apply, sum_ix]
+  rw [Matrix.mul_apply, sum_ix]
   simp only [mul_hypGram_apply, transpose_apply, map_apply]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-    simp [sMat_apply, one_apply, hypGram_apply, hypPartner, ie1, ie2, if1, if2, h.bar_bar] <;>
+    simp [sMat_apply, hypGram_apply, hypPartner, ie1, ie2, if1, if2, h.bar_bar] <;>
     grind
 
 @[expose] def SAdm (x y c : K) : Prop := c + h.bar c = h.bar x * y + h.bar y * x
@@ -181,13 +181,13 @@ theorem coe_mul_hypSU (g g' : hypSU h 2 0) :
   rfl
 
 theorem sMat_ie2_if1 (x y c : K) : sMat h x y c ie2 if1 = x := by
-  simp [sMat_apply, one_apply, ie1, ie2, if1, if2]
+  simp [sMat_apply, ie1, ie2, if1, if2]
 
 theorem sMat_if2_if1 (x y c : K) : sMat h x y c if2 if1 = y := by
-  simp [sMat_apply, one_apply, ie1, ie2, if1, if2]
+  simp [sMat_apply, ie1, ie2, if1, if2]
 
 theorem sMat_ie1_if1 (x y c : K) : sMat h x y c ie1 if1 = c := by
-  simp [sMat_apply, one_apply, ie1, ie2, if1, if2]
+  simp [sMat_apply, ie1, ie2, if1, if2]
 
 theorem sMat_injective {x y c x' y' c' : K} (hs : sMat h x y c = sMat h x' y' c') :
     x = x' ∧ y = y' ∧ c = c' := by
@@ -203,7 +203,7 @@ theorem sMat_injective {x y c x' y' c' : K} (hs : sMat h x y c = sMat h x' y' c'
   toFun g := Multiplicative.ofAdd ((((g : hypSU h 2 0) : GL Ix K) : Matrix Ix Ix K) ie2 if1,
     (((g : hypSU h 2 0) : GL Ix K) : Matrix Ix Ix K) if2 if1)
   map_one' := by
-    simp [one_apply, ie2, if1, if2]
+    simp [ie2, if1, if2]
   map_mul' g g' := by
     obtain ⟨x, y, c, -, hg⟩ := g.2
     obtain ⟨x', y', c', -, hg'⟩ := g'.2

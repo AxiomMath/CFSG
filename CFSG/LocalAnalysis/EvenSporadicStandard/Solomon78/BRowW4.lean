@@ -38,7 +38,7 @@ theorem baby_mul_self_eq_one {x : B} (h : orderOf x = 2) : x * x = 1 :=
 theorem baby_ne_one {x : B} (h : orderOf x = 2) : x ≠ 1 :=
   ne_one_of_orderOf_eq_two (G := B) h
 
-theorem centerInvAt_babyInv_three [Finite B] (hT3 : BabyTableIII) (hT4 : BabyTableIV)
+theorem centerInvAt_babyInv_three (hT3 : BabyTableIII) (hT4 : BabyTableIV)
     (hF1 : BabyW1Commute) (hF : BabyF4Subgroup) {a : B} (ha : BabyInv 3 a) : CenterInvAt a := by
   obtain ⟨r, hr, -⟩ := hF1 a ha.1
   obtain ⟨-, hconj, hcard⟩ := hT4 r hr

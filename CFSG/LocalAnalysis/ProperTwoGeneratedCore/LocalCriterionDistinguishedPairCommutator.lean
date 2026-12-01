@@ -37,6 +37,7 @@ theorem trivial_pair_intersection_centralizes_flip
   apply Subgroup.mem_centralizer_singleton_iff.mpr
   change e⁻¹ * t * e = t at hright
   have he' := congrArg (fun s : G => e * s) hright
+  rw [commute_iff_eq]
   simpa only [mul_assoc, mul_inv_cancel_left] using he'.symm
 
 theorem first_pair_commutator_centralizes (J : Subgroup G) (u t : G)

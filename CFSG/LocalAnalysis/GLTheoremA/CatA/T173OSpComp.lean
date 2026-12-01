@@ -260,7 +260,7 @@ private theorem spEnd_single_inl_apply_ne_zero {k : ↥(StatedSp ℓ F)} {i : Fi
   intro h0
   have hz : spEnd k (Pi.single (Sum.inl i) 1) = 0 := by rw [hke, h0, zero_smul]
   have hleft : spEnd k⁻¹ (spEnd k (Pi.single (Sum.inl i) 1)) = Pi.single (Sum.inl i) 1 := by
-    rw [← Module.End.mul_apply, ← spEnd_mul, inv_mul_cancel, spEnd_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one, one_apply_eq_self]
   rw [hz, map_zero] at hleft
   exact (Pi.single_ne_zero_iff.mpr (one_ne_zero : (1 : F) ≠ 0)) hleft.symm
 
@@ -272,7 +272,7 @@ private theorem spEnd_single_inr_apply_ne_zero {k : ↥(StatedSp ℓ F)} {i : Fi
   intro h0
   have hz : spEnd k (Pi.single (Sum.inr i) 1) = 0 := by rw [hkf, h0, zero_smul]
   have hleft : spEnd k⁻¹ (spEnd k (Pi.single (Sum.inr i) 1)) = Pi.single (Sum.inr i) 1 := by
-    rw [← Module.End.mul_apply, ← spEnd_mul, inv_mul_cancel, spEnd_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one, one_apply_eq_self]
   rw [hz, map_zero] at hleft
   exact (Pi.single_ne_zero_iff.mpr (one_ne_zero : (1 : F) ≠ 0)) hleft.symm
 
@@ -306,7 +306,7 @@ theorem fixes_plane_of_perfect
       change (spEnd ((a * b : ↥K) : ↥(StatedSp ℓ F)) (Pi.single (Sum.inl i) 1)) (Sum.inl i) =
         (spEnd (a : ↥(StatedSp ℓ F)) (Pi.single (Sum.inl i) 1)) (Sum.inl i) *
           (spEnd (b : ↥(StatedSp ℓ F)) (Pi.single (Sum.inl i) 1)) (Sum.inl i)
-      rw [Subgroup.coe_mul, spEnd_mul, Module.End.mul_apply, hb', map_smul, ha']
+      rw [Subgroup.coe_mul, spEnd_mul, mul_apply_eq_comp, hb', map_smul, ha']
       simp [Pi.smul_apply, Pi.single_eq_same, smul_eq_mul, mul_comm]
     · apply Units.ext
       have hb' := spEnd_single_inr_eq_smul_of_mem hKd hpl hti b.2
@@ -314,7 +314,7 @@ theorem fixes_plane_of_perfect
       change (spEnd ((a * b : ↥K) : ↥(StatedSp ℓ F)) (Pi.single (Sum.inr i) 1)) (Sum.inr i) =
         (spEnd (a : ↥(StatedSp ℓ F)) (Pi.single (Sum.inr i) 1)) (Sum.inr i) *
           (spEnd (b : ↥(StatedSp ℓ F)) (Pi.single (Sum.inr i) 1)) (Sum.inr i)
-      rw [Subgroup.coe_mul, spEnd_mul, Module.End.mul_apply, hb', map_smul, ha']
+      rw [Subgroup.coe_mul, spEnd_mul, mul_apply_eq_comp, hb', map_smul, ha']
       simp [Pi.smul_apply, Pi.single_eq_same, smul_eq_mul, mul_comm]
   have hone : χ ⟨k, hk⟩ = 1 :=
     CFSG.CGT.PushingUpLit.CGT6.perfect_map_eq_one χ hmul ⟨k, hk⟩
@@ -354,15 +354,15 @@ theorem diagSp_mem_centralizer_of_fixes {K : Subgroup ↥(StatedSp ℓ F)}
     rw [Pi.basisFun_apply]
     rcases b with j | j
     · by_cases hj : j ∈ I
-      · rw [Module.End.mul_apply, Module.End.mul_apply, (hI k hk j hj).1,
+      · rw [mul_apply_eq_comp, mul_apply_eq_comp, (hI k hk j hj).1,
           spEnd_diagSp_single_inl, map_smul, (hI k hk j hj).1]
-      · rw [Module.End.mul_apply, Module.End.mul_apply, spEnd_diagSp_single_inl, hs j hj]
+      · rw [mul_apply_eq_comp, mul_apply_eq_comp, spEnd_diagSp_single_inl, hs j hj]
         simp only [Units.val_one, one_smul]
         exact spEnd_diagSp_eq_self_of_mem_stdPlane (hs j hj) (hpl k hk j).1
     · by_cases hj : j ∈ I
-      · rw [Module.End.mul_apply, Module.End.mul_apply, (hI k hk j hj).2,
+      · rw [mul_apply_eq_comp, mul_apply_eq_comp, (hI k hk j hj).2,
           spEnd_diagSp_single_inr, map_smul, (hI k hk j hj).2]
-      · rw [Module.End.mul_apply, Module.End.mul_apply, spEnd_diagSp_single_inr, hs j hj]
+      · rw [mul_apply_eq_comp, mul_apply_eq_comp, spEnd_diagSp_single_inr, hs j hj]
         simp only [Units.val_one, inv_one, one_smul]
         exact spEnd_diagSp_eq_self_of_mem_stdPlane (hs j hj) (hpl k hk j).2
   have hcomm' : spEnd k * spEnd (CFSG.SeitzReduction.SymplecticPilot.diagSp F ℓ s) =

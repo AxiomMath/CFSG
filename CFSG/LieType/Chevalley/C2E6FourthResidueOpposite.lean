@@ -98,7 +98,7 @@ theorem rhoMinus_longest_hypVec
     (c : Fin 3 ⊕ Fin 3) :
     rhoMinus ((natLevi 0 * natLevi 1 * natLevi 2) ^ 3) (hypVec (ZMod 2) (Fin 2 → ZMod 2) c) =
       hypVec (ZMod 2) (Fin 2 → ZMod 2) ((coxPerm ^ 3) c) := by
-  simp only [map_mul, pow_succ, pow_zero, one_mul, LinearEquiv.mul_apply, Equiv.Perm.mul_apply,
+  simp only [map_mul, pow_succ, pow_zero, one_mul, mul_apply_eq_comp, Equiv.Perm.mul_apply,
     rhoMinus_natLevi_hypVec]
 
 theorem coxPerm_cube : ∀ j : Fin 3, (coxPerm ^ 3) (.inl j) = .inr j := by

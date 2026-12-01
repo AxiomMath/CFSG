@@ -211,8 +211,9 @@ theorem hypOmegaMod_sectionFamily (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOm
       Subgroup.card_dvd_of_le (inf_le_inf (secMember_le_left A K) (secMember_le_left A J))
     have hN0 : Nat.card ↥(K ⊓ J) ≠ 0 := Nat.card_pos.ne'
     have hval : padicValNat 2 (Nat.card ↥(secMember A K ⊓ secMember A J)) ≤
-        padicValNat 2 (Nat.card ↥(K ⊓ J)) :=
-      (padicValNat_dvd_iff_le hN0).mp (pow_padicValNat_dvd.trans hdvd)
+        padicValNat 2 (Nat.card ↥(K ⊓ J)) := by
+      rw [Nat.padicValNat_def, Nat.padicValNat_def]
+      exact (multiplicity_dvd_iff_le hN0).mp ((pow_multiplicity_dvd 2 _).trans hdvd)
     rw [hcard]
     refine ⟨hval.trans h1, fun h => ?_⟩
     have h3 : padicValNat 2 (Nat.card ↥(K ⊓ J)) = 1 := le_antisymm h1 (h ▸ hval)

@@ -205,7 +205,7 @@ theorem exists_fieldAut_dL3 (σ : F ≃+* F) :
   rw [hpow]
   ext i j
   rw [SpecialLinearGroup.map_apply_coe, coe_dg3, coe_dg3]
-  fin_cases i <;> fin_cases j <;> simp [RingHom.mapMatrix_apply, hx, hy]
+  fin_cases i <;> fin_cases j <;> simp [hx, hy]
 
 omit [Finite F] [CharP F 2] in
 theorem conjAut_dL3_mem {B : GL (Fin 3) F}
@@ -361,7 +361,7 @@ theorem exists_mem_normalizer_psl3 {α : MulAut (projectiveSL 3 F)}
     congr 1
     ext i j
     rw [SpecialLinearGroup.map_apply_coe, wJ_coe]
-    fin_cases i <;> fin_cases j <;> simp [wJMat, RingHom.mapMatrix_apply]
+    fin_cases i <;> fin_cases j <;> simp [wJMat]
   have hw : w0L3 F ∈ Subgroup.normalizer (A₀ : Set (projectiveSL 3 F)) := by
     refine A4.mem_normalizer_of_conj_mem fun b hb => ?_
     obtain ⟨a, ha, hab⟩ := hfA b⁻¹ (Subgroup.inv_mem _ hb)

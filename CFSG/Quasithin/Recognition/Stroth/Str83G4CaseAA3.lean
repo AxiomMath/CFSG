@@ -55,8 +55,7 @@ private theorem exists_comm_eq_of_card_le {K : Type*} [Group K] {B Z : Subgroup 
       have h'' := congrArg (fun y => (c : K)⁻¹ * y * d) h'
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
       simp only [mul_assoc, inv_mul_cancel_left, inv_mul_cancel, mul_one] at h''
-      simp only [mul_assoc]
-      exact h''.symm
+      exact (mul_assoc _ _ _).trans h''.symm
     · rintro ⟨-, h⟩
       simp only [Subgroup.coe_mul, Subgroup.coe_inv] at h
       have hd : (d : K) = c * ((c : K)⁻¹ * d) := by group

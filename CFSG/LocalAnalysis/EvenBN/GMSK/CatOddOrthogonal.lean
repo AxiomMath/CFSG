@@ -463,7 +463,7 @@ theorem coordinate_false_two {F : Type} [Field F] [Finite F] {ℓ e : ℕ} (hℓ
     rw [← hc, hσ1, map_one, MulAut.one_apply]
   have hsquare : ∀ x, Aₗ (Aₗ x) = (c : F) • x := by
     intro x
-    rw [← LinearEquiv.mul_apply, hAₗ, ← matrixLinearEquiv_mul, hAA]
+    rw [← mul_apply_eq_comp, hAₗ, ← matrixLinearEquiv_mul, hAA]
     exact LocalAnalysis.ComponentInitial.OddOrthogonal.matrixLinearEquiv_scalar c x
   have hQA : ∀ v, Q (Aₗ v) = (multiplier Q g : F) * Q v := by
     intro v

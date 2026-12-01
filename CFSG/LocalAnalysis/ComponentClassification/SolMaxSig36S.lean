@@ -13,11 +13,11 @@ variable {X : Type} [Group X]
 theorem eq_bot_of_perfect_of_isSolvable {G : Type*} [Group G] [Group.IsSolvable G]
     (hperf : ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ = ⊤) : (⊤ : Subgroup G) = ⊥ := by
   obtain ⟨k, hk⟩ := Group.IsSolvable.solvable (G := G)
-  have h1 : ∀ j : ℕ, derivedSeries G j = ⊤ := by
+  have h1 : ∀ j : ℕ, Subgroup.derivedSeries G j = ⊤ := by
     intro j
     induction j with
     | zero => rfl
-    | succ j ih => rw [derivedSeries_succ, ih, hperf]
+    | succ j ih => rw [Subgroup.derivedSeries_succ, ih, hperf]
   rw [← h1 k, hk]
 
 theorem eq_of_sup_core_of_perfect [Finite X] {N U : Subgroup X} (hUN : U ≤ N)

@@ -65,7 +65,7 @@ private lemma ggQ2s08td2_tri (m : ℕ) : m + m * (m - 1) / 2 = (m + 1) * m / 2 :
 theorem ggQ2s08td2_count {n : ℕ} (hn : 11 ≤ n) :
     8 * (3 ^ n * (4 * (2 ^ n * n.factorial))) < 3 ^ (n * (n - 1) / 2) := by
   refine Nat.le_induction (m := 11)
-    (P := fun n _ => 8 * (3 ^ n * (4 * (2 ^ n * n.factorial))) <
+    (motive := fun n _ => 8 * (3 ^ n * (4 * (2 ^ n * n.factorial))) <
       3 ^ (n * (n - 1) / 2)) ?base ?step n hn
   · norm_num [Nat.factorial]
   · intro m hm ih

@@ -21,14 +21,14 @@ theorem isCompl_ker_range_sub_one (g : V →ₗ[K] V) (m : ℕ) (hm : g ^ m = 1)
     obtain ⟨u, rfl⟩ := LinearMap.mem_range.mp hx'
     have hgx : g ((g - 1) u) = (g - 1) u := by
       have := LinearMap.mem_ker.mp hx
-      rwa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at this
+      rwa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at this
     have hpow : ∀ i : ℕ, (g ^ i) ((g - 1) u) = (g - 1) u := by
       intro i
       induction i with
       | zero => simp
-      | succ i ih => rw [pow_succ, Module.End.mul_apply, hgx, ih]
+      | succ i ih => rw [pow_succ, mul_apply_eq_comp, hgx, ih]
     have hN : (∑ i ∈ Finset.range m, g ^ i) ((g - 1) u) = 0 := by
-      rw [← Module.End.mul_apply, geom_sum_mul, hm, sub_self, LinearMap.zero_apply]
+      rw [← mul_apply_eq_comp, geom_sum_mul, hm, sub_self, LinearMap.zero_apply]
     rw [LinearMap.sum_apply] at hN
     simp only [hpow, Finset.sum_const, Finset.card_range] at hN
     have h' : (m : K) • ((g - 1) u) = 0 := by rw [Nat.cast_smul_eq_nsmul]; exact hN
@@ -51,7 +51,7 @@ theorem bijective_of_mem_centralizer (hirr : IsIrred R) {a : Module.End K V}
     intro g hg v hv
     rw [LinearMap.mem_ker] at hv ⊢
     have hag := (Subalgebra.mem_centralizer_iff K).mp ha g hg
-    rw [← Module.End.mul_apply, ← hag, Module.End.mul_apply, hv, map_zero]
+    rw [← mul_apply_eq_comp, ← hag, mul_apply_eq_comp, hv, map_zero]
   rcases hirr _ hinv with h | h
   · exact (LinearMap.ker_eq_bot.mp h).bijective_of_finite
   · exact absurd (LinearMap.ker_eq_top.mp h) ha0
@@ -70,7 +70,7 @@ theorem isUnit_or_eq_zero_of_irred (hirr : IsIrred R) (a : Subalgebra.centralize
     ext v
     apply e.injective
     change (a : Module.End K V) (g (e.symm v)) = (a : Module.End K V) (e.symm (g v))
-    rw [← Module.End.mul_apply, ← hag, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, ← hag, mul_apply_eq_comp]
     change g (e (e.symm v)) = e (e.symm (g v))
     rw [e.apply_symm_apply, e.apply_symm_apply]
   refine ⟨⟨a, ⟨e.symm, hmem⟩, ?_, ?_⟩, rfl⟩

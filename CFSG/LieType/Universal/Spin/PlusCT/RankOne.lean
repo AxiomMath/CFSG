@@ -60,7 +60,7 @@ theorem eq_zero_of_conj_longRoot {i j : Fin n} (hij : i ≠ j) (s t : Bool) {c d
     have := F.spinAction_longRoot_vec_not_right hij.symm (!t) (!s) e
     rwa [Bool.not_not] at this
   have h1 := congrArg (fun g => spinAction Q g (F.vec i s)) h
-  simp only [map_mul, LinearEquiv.mul_apply, F.spinAction_longRoot_vec_left, hneg, map_add,
+  simp only [map_mul, mul_apply_eq_comp, F.spinAction_longRoot_vec_left, hneg, map_add,
     map_smul, F.spinAction_longRoot_vec_not_right] at h1
   have h2 := congrArg (fun v => polar Q v (F.vec i (!s))) h1
   simp only [polar_add_left, polar_smul_left, F.polar_vec_not, F.polar_vec_of_ne hij.symm,

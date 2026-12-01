@@ -15,7 +15,7 @@ theorem perfect_le_of_index_le_four {G : Type*} [Group G] {K Stab : Subgroup G}
   let φ : ↥K →* Equiv.Perm X := MulAction.toPermHom ↥K X
   have hsolv : Group.IsSolvable (Equiv.Perm X) := Equiv.Perm.isSolvable hidx
   obtain ⟨n, hn⟩ := hsolv.solvable
-  have key : ∀ j : ℕ, ∀ k : ↥K, φ k ∈ derivedSeries (Equiv.Perm X) j := by
+  have key : ∀ j : ℕ, ∀ k : ↥K, φ k ∈ Subgroup.derivedSeries (Equiv.Perm X) j := by
     intro j
     induction j with
     | zero => intro k; exact Subgroup.mem_top _
@@ -24,7 +24,7 @@ theorem perfect_le_of_index_le_four {G : Type*} [Group G] {K Stab : Subgroup G}
       have hk : (k : G) ∈ ⁅K, K⁆ := by rw [hK]; exact k.2
       rw [Subgroup.commutator_def] at hk
       have hmain := Subgroup.closure_induction
-        (p := fun g _ => ∃ hgK : g ∈ K, φ ⟨g, hgK⟩ ∈ derivedSeries (Equiv.Perm X) (j + 1))
+        (p := fun g _ => ∃ hgK : g ∈ K, φ ⟨g, hgK⟩ ∈ Subgroup.derivedSeries (Equiv.Perm X) (j + 1))
         (k := {x : G | ∃ a ∈ K, ∃ b ∈ K, ⁅a, b⁆ = x})
         (fun x hx => by
           obtain ⟨a, ha, b, hb, rfl⟩ := hx
@@ -33,7 +33,7 @@ theorem perfect_le_of_index_le_four {G : Type*} [Group G] {K Stab : Subgroup G}
             exact K.mul_mem (K.mul_mem (K.mul_mem ha hb) (K.inv_mem ha)) (K.inv_mem hb)
           refine ⟨hc, ?_⟩
           have e : (⟨⁅a, b⁆, hc⟩ : ↥K) = ⁅(⟨a, ha⟩ : ↥K), (⟨b, hb⟩ : ↥K)⁆ := rfl
-          rw [e, map_commutatorElement, derivedSeries_succ]
+          rw [e, map_commutatorElement, Subgroup.derivedSeries_succ]
           exact Subgroup.commutator_mem_commutator (ih _) (ih _))
         ⟨K.one_mem, by
           have : (⟨1, K.one_mem⟩ : ↥K) = 1 := rfl

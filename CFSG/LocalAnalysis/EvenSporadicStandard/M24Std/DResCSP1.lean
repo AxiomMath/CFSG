@@ -70,7 +70,7 @@ theorem centralizer_conj_mem {O : Subgroup Y} [O.Normal] {q : Y}
     (hq : q ∈ centralizer (O : Set Y)) (p : Y) : p * q * p⁻¹ ∈ centralizer (O : Set Y) := by
   rw [mem_centralizer_iff] at hq ⊢
   intro o ho
-  have h1 := hq (p⁻¹ * o * p) (by simpa using Normal.conj_mem inferInstance o ho p⁻¹)
+  have h1 := hq (p⁻¹ * o * p) (by simpa using Normal.conj_mem o ho p⁻¹)
   calc o * (p * q * p⁻¹) = p * ((p⁻¹ * o * p) * q) * p⁻¹ := by group
     _ = p * (q * (p⁻¹ * o * p)) * p⁻¹ := by rw [h1]
     _ = p * q * p⁻¹ * o := by group

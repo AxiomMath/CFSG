@@ -60,7 +60,7 @@ theorem bilin_apply_of_mem_closure [CharP L 2] (hb : ∀ v, b v v = 0)
   | mul g h _ hh ihg ihh =>
     have hhx : Q (h x) = 1 := by rw [map_of_mem (hle hh), hx]
     have hhy : Q (h y) = 1 := by rw [map_of_mem (hle hh), hy]
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ihg hhx hhy, ihh hx hy]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, ihg hhx hhy, ihh hx hy]
   | inv g hg ihg =>
     have hm := inv_mem (hle hg)
     have hgx : Q (g⁻¹ x) = 1 := by rw [map_of_mem hm, hx]
@@ -352,13 +352,13 @@ theorem mem_closure_symplecticTransvection_of_semilinear [CharP K 2] [CharP L 2]
         _ = Φ (reflect Q w (e.symm v)) := by rw [hrefl, hadd, hsmul]
     | one =>
       refine ⟨1, Subgroup.one_mem _, fun v => ?_⟩
-      rw [Units.val_one, Module.End.one_apply]
+      rw [Units.val_one, one_apply_eq_self]
       exact (hΦe v).symm
     | mul h₁ h₂ _ _ ih₁ ih₂ =>
       obtain ⟨t₁, ht₁, h1⟩ := ih₁
       obtain ⟨t₂, ht₂, h2⟩ := ih₂
       refine ⟨t₁ * t₂, Subgroup.mul_mem _ ht₁ ht₂, fun v => ?_⟩
-      rw [Units.val_mul, Module.End.mul_apply, h2, h1, heΦ, LinearEquiv.mul_apply]
+      rw [Units.val_mul, mul_apply_eq_comp, h2, h1, heΦ, mul_apply_eq_comp]
     | inv h _ ih =>
       obtain ⟨t, ht, h1⟩ := ih
       refine ⟨t⁻¹, Subgroup.inv_mem _ ht, fun v => ?_⟩
@@ -367,18 +367,18 @@ theorem mem_closure_symplecticTransvection_of_semilinear [CharP K 2] [CharP L 2]
         show Φ (h (h.symm (e.symm v))) = v
         rw [LinearEquiv.apply_symm_apply, hΦe]
       have h3 := congrArg (((t⁻¹ : LinearMap.GeneralLinearGroup L V) : V →ₗ[L] V)) h2
-      rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-        Module.End.one_apply] at h3
+      rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+        one_apply_eq_self] at h3
       exact h3.symm
   have hgi : ∀ v,
       (g : V →ₗ[L] V) (((g⁻¹ : LinearMap.GeneralLinearGroup L V) : V →ₗ[L] V) v) = v :=
     fun v => by
       have := congrArg (fun f : V →ₗ[L] V => f v) (Units.mul_inv g)
-      simpa only [Module.End.mul_apply, Module.End.one_apply] using this
+      simpa only [mul_apply_eq_comp, one_apply_eq_self] using this
   have hig : ∀ v, ((g⁻¹ : LinearMap.GeneralLinearGroup L V) : V →ₗ[L] V) ((g : V →ₗ[L] V) v) = v :=
     fun v => by
       have := congrArg (fun f : V →ₗ[L] V => f v) (Units.inv_mul g)
-      simpa only [Module.End.mul_apply, Module.End.one_apply] using this
+      simpa only [mul_apply_eq_comp, one_apply_eq_self] using this
   let G' : U ≃ₗ[K] U :=
     { toFun := fun u => e.symm ((g : V →ₗ[L] V) (Φ u))
       invFun := fun u =>

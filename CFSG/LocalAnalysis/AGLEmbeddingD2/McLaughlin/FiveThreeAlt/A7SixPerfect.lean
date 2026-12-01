@@ -44,7 +44,7 @@ theorem commOn_le_commOn_commOn (ρ : Representation (ZMod 2) G W) {L : Subgroup
       fun g h => by
         have h1 : ρ ((g * h : ↥L) : G) u - u =
             ρ (g : G) (ρ (h : G) u - u) + (ρ (g : G) u - u) := by
-          rw [Subgroup.coe_mul, map_mul, Module.End.mul_apply, map_sub]
+          rw [Subgroup.coe_mul, map_mul, mul_apply_eq_comp, map_sub]
           abel
         have h2 : ρ (g : G) (ρ (h : G) u - u) - (ρ (h : G) u - u) ∈ Q :=
           Replacement.mem_commOn_of g.2 (hPmem h h.2)
@@ -57,7 +57,7 @@ theorem commOn_le_commOn_commOn (ρ : Representation (ZMod 2) G W) {L : Subgroup
         show _ = Multiplicative.ofAdd _ * Multiplicative.ofAdd _
         rw [← ofAdd_add, add_comm]
   have hψ : ψ ⟨a, ha⟩ = 1 :=
-    MonoidHom.mem_ker.1 (Abelianization.commutator_subset_ker ψ
+    MonoidHom.mem_ker.1 (Group.Abelianization.commutator_le_ker ψ
       (by rw [hperf]; exact Subgroup.mem_top _))
   have h4 : (Submodule.Quotient.mk (ρ a u - u) : W ⧸ Q) = 0 := by
     change Multiplicative.ofAdd (Submodule.Quotient.mk (ρ a u - u) : W ⧸ Q) = 1 at hψ

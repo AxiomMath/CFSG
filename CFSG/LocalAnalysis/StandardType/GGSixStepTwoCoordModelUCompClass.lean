@@ -54,7 +54,7 @@ theorem ne_zero_of_pieceIn (hA : MaxElemAb p A) (F : PieceFrame f n K h p A)
   have hfixU : ∀ u ∈ rng (F.y i), u ∈ primaryComponent (Xe x) (X - C 1) := by
     intro u hu
     rw [primaryComponent_X_sub_C_one, LinearMap.mem_ker, LinearMap.sub_apply,
-      Module.End.one_apply, sub_eq_zero]
+      one_apply_eq_self, sub_eq_zero]
     change lin x u = u
     rw [← hxβ]
     exact lin_ι_apply_of_eq_zero F hβi hu
@@ -121,7 +121,7 @@ theorem lin_ι_eq_on_orbW (hA : MaxElemAb p A) (F : PieceFrame f n K h p A)
       rw [toAdd_ofAdd, Pi.sub_apply, Pi.smul_apply, hs k hkS, nsmul_eq_mul,
         ZMod.natCast_zmod_val, sub_self]
     · exact mem_orth_of_not_pieceIn hA F hxA ha hkS hw
-  rw [hsplit, map_mul, lin_mul, Module.End.mul_apply, hrest, ι_smul_eq_pow, hxβ]
+  rw [hsplit, map_mul, lin_mul, mul_apply_eq_comp, hrest, ι_smul_eq_pow, hxβ]
 
 theorem ι_comm_sb_class (hA : MaxElemAb p A) (F : PieceFrame f n K h p A)
     {β : Fin F.r → ZMod p} {x : ↥(unitarySU 2 f K n)} (hxβ : F.ι (ofAdd β) = x) {a : K[X]}
@@ -143,7 +143,7 @@ theorem ι_comm_sb_class (hA : MaxElemAb p A) (F : PieceFrame f n K h p A)
       · exact Submodule.mem_sup_right hv
     have hgvW : lin g v ∈ orbW h x a := orbW_inv hgC v hvW
     rw [lin_ι_eq_on_orbW hA F hxβ ha hs hgvW, lin_ι_eq_on_orbW hA F hxβ ha hs hvW,
-      ← Module.End.mul_apply, ← Module.End.mul_apply, ← lin_mul, ← lin_mul, hgx]
+      ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← lin_mul, ← lin_mul, hgx]
   · have e1 : lin g v = v := hgtriv b hb hbS v hv
     have e2 : lin g (lin (F.ι (ofAdd s)) v) = lin (F.ι (ofAdd s)) v :=
       hgtriv b hb hbS _ (lin_mem_primaryComponent hsC hv)

@@ -39,7 +39,7 @@ theorem evMat_f44G (hp : p ≠ 2) (k : Fin 4) :
     ext i j <;>
       fin_cases i <;> fin_cases j <;>
         simp [f44G, f44MatFun, evMat, halfOnesMat, pijMat, diagSignMat] <;>
-        (try field_simp [h2]) <;> ring
+        field_simp [h2] <;> ring
 
 theorem f44_basisClosure_eq (hp : p ≠ 2) (f : Module.Basis (Fin 4) (ZMod p) U) :
     basisClosure f weylF4Mats = f44Tab.group (Int.castRingHom (ZMod p)) f := by

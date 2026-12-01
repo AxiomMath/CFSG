@@ -5,17 +5,13 @@ public import CFSG.LocalAnalysis.StandardType.GGRootSeparation
 
 public section
 
-set_option linter.style.haveILetI false
-set_option linter.unusedSectionVars false
-
 open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.StandardType CFSG.StandardType.TwE6KG7 CFSG.LieType.Chevalley CFSG.LieType.Chevalley.C2E6Std CFSG.LieType.Chevalley.C2E6Overlap CFSG.StandardType.GGQ2Frame.ExcPlacement
 open CFSG.EvenSmallLie.TwoE6 CFSG.HardMathSupport.Timmesfeld.CrossChar CFSG.RankThree.PerfectCover
 open CFSG.LieType.Steinberg.CentralExt.TwistedE6TwoCover
 
 namespace CFSG.LieType.Steinberg.CentralExt.TwistedE6TwoCover
 
-variable
-  [Finite ↥stdGroup] [Group.IsPerfect ↥stdGroup]
+attribute [local instance] finite_stdGroup isPerfect_stdGroup
 
 noncomputable abbrev nativeInn : Subgroup (MulAut ↥stdGroup) :=
   CFSG.ComponentClassification.OuterAutomorphisms.inner ↥stdGroup
@@ -44,7 +40,7 @@ private theorem nativeTwConj_eq_sup :
 private theorem nativeDiag_map_mk_card_le
     (_P : Sylow 2 (hopfMultiplier ↥stdGroup)) (_Q3 : Sylow 3 (hopfMultiplier ↥stdGroup)) :
     Nat.card (nativeDiag.map (QuotientGroup.mk' nativeInn)) ≤ 3 := by
-  letI : nativeInn.Normal :=
+  let : nativeInn.Normal :=
     CFSG.ComponentClassification.OuterAutomorphisms.innerNormal ↥stdGroup
   rw [show nativeDiag = twistedE6Diag K barEquivStd from rfl]
   exact CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.card_twistedE6Diag_map_le_three
@@ -54,7 +50,7 @@ private theorem nativeDiag_map_mk_card_le
 
 private theorem nativeInn_map_mk_eq_bot :
     nativeInn.map (QuotientGroup.mk' nativeInn) = ⊥ := by
-  letI : nativeInn.Normal :=
+  let : nativeInn.Normal :=
     CFSG.ComponentClassification.OuterAutomorphisms.innerNormal ↥stdGroup
   rw [eq_bot_iff]
   intro x hx
@@ -65,9 +61,9 @@ private theorem nativeDiag_map_mk_eq_zpowers_levi
     (P : Sylow 2 (hopfMultiplier ↥stdGroup)) (Q3 : Sylow 3 (hopfMultiplier ↥stdGroup)) :
     Subgroup.zpowers ((QuotientGroup.mk' nativeInn) levi34Diag) =
       nativeDiag.map (QuotientGroup.mk' nativeInn) := by
-  letI : nativeInn.Normal :=
+  let : nativeInn.Normal :=
     CFSG.ComponentClassification.OuterAutomorphisms.innerNormal ↥stdGroup
-  haveI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hleviD : levi34Diag ∈ nativeDiag := ⟨levi34Unit, rfl⟩
   have hleviOut : levi34Diag ∉ nativeInn := by
     change levi34Diag ∉ (MulAut.conj : ↥stdGroup →* MulAut ↥stdGroup).range
@@ -97,7 +93,7 @@ private theorem nativeDiag_map_mk_eq_zpowers_levi
 private theorem native_pi_levi_order
     (P : Sylow 2 (hopfMultiplier ↥stdGroup)) (Q3 : Sylow 3 (hopfMultiplier ↥stdGroup)) :
     orderOf ((QuotientGroup.mk' nativeInn) levi34Diag) = 3 := by
-  letI : nativeInn.Normal :=
+  let : nativeInn.Normal :=
     CFSG.ComponentClassification.OuterAutomorphisms.innerNormal ↥stdGroup
   have hπlevi3 : ((QuotientGroup.mk' nativeInn) levi34Diag) ^ 3 = 1 := by
     rw [← map_pow, levi34Diag_pow_three, map_one]
@@ -112,14 +108,14 @@ private theorem native_pi_levi_order
 private theorem nativeDiag_map_mk_card
     (P : Sylow 2 (hopfMultiplier ↥stdGroup)) (Q3 : Sylow 3 (hopfMultiplier ↥stdGroup)) :
     Nat.card (nativeDiag.map (QuotientGroup.mk' nativeInn)) = 3 := by
-  letI : nativeInn.Normal :=
+  let : nativeInn.Normal :=
     CFSG.ComponentClassification.OuterAutomorphisms.innerNormal ↥stdGroup
   rw [← nativeDiag_map_mk_eq_zpowers_levi P Q3, Nat.card_zpowers, native_pi_levi_order P Q3]
 
 private noncomputable def toDiagQuotient
     (_P : Sylow 2 (hopfMultiplier ↥stdGroup)) (_Q3 : Sylow 3 (hopfMultiplier ↥stdGroup)) :
     nativeTwConj →* nativeDiag.map (QuotientGroup.mk' nativeInn) := by
-  letI : nativeInn.Normal :=
+  let : nativeInn.Normal :=
     CFSG.ComponentClassification.OuterAutomorphisms.innerNormal ↥stdGroup
   refine
     { toFun := fun x =>
@@ -142,7 +138,7 @@ private noncomputable def toDiagQuotient
 private noncomputable def diagQuotientEquiv
     (P : Sylow 2 (hopfMultiplier ↥stdGroup)) (Q3 : Sylow 3 (hopfMultiplier ↥stdGroup)) :
     Multiplicative (ZMod 3) ≃* nativeDiag.map (QuotientGroup.mk' nativeInn) := by
-  letI : nativeInn.Normal :=
+  let : nativeInn.Normal :=
     CFSG.ComponentClassification.OuterAutomorphisms.innerNormal ↥stdGroup
   let g : nativeDiag.map (QuotientGroup.mk' nativeInn) :=
     ⟨(QuotientGroup.mk' nativeInn) levi34Diag,
@@ -168,7 +164,7 @@ theorem outerCharacter_eq_one_iff
     (P : Sylow 2 (hopfMultiplier ↥stdGroup)) (Q3 : Sylow 3 (hopfMultiplier ↥stdGroup))
     (x : nativeTwConj) :
     outerCharacter P Q3 x = 1 ↔ (x : MulAut ↥stdGroup) ∈ nativeInn := by
-  letI : nativeInn.Normal :=
+  let : nativeInn.Normal :=
     CFSG.ComponentClassification.OuterAutomorphisms.innerNormal ↥stdGroup
   constructor
   · intro h
@@ -254,7 +250,7 @@ theorem ggRootPair_exists_nonzero_outer_actor_in_common_hyperplanes
       (∑ j, (β j : ZMod p) • root j) (φ a) = 0)
     (hex : ∃ a : A, χ a ≠ 0) :
     ∃ a : A, η (Multiplicative.ofAdd a) ∈ Hr ⊓ Hs ∧ χ a ≠ 0 := by
-  haveI : Fact (Nat.Prime p) := ⟨hp⟩
+  have : Fact (Nat.Prime p) := ⟨hp⟩
   obtain ⟨a, ha⟩ := hex
   obtain ⟨c, _, hc, hc', hcχ⟩ := ggRootPair_outer_actor_correction
     hadm ht h3 hp hp2 φ χ root coroot hpair hinner hα hβ hβne hβne' a

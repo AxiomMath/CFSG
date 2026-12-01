@@ -164,7 +164,7 @@ theorem false_of_caseI (S : Setting147 G T L V H) (h1222 : Stmt12_2_2) (h1332 : 
       rw [hAeq, Nat.card_zpowers, orderOf_eq_prime hu2 hu1']
     have hrkA : rk A = 1 := by
       show padicValNat 2 (Nat.card A) = 1
-      rw [hcard]; simp
+      rw [hcard, Nat.padicValNat_def]; simp
     rw [rAV, hrkA, hAeq, rkIdx_fixV_zpowers, commV_zpowers_eq_map, hrr] at hAr
     have : ((rk ((⊤ : Subgroup ↥(tildeOf (fsuV1 T V) (conjClosure V H))).map (commHom (ρ t))) :
       ℕ) : ℚ) ≤ 2 := by simpa using hAr.le.trans hr2

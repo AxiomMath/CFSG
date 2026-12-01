@@ -32,18 +32,18 @@ private def l48dC_resUnit {K : Type*} [Field K] [CharP K 2] [Finite K] {V : Type
   inv := l48dC_res ((u⁻¹ : (Module.End K V)ˣ) : Module.End K V) hu'
   val_inv := by
     apply LinearMap.ext; intro v
-    rw [Module.End.mul_apply, Module.End.one_apply]
+    rw [mul_apply_eq_comp, one_apply_eq_self]
     apply Subtype.ext
     change (u : Module.End K V) (((u⁻¹ : (Module.End K V)ˣ) : Module.End K V) v.1) = v.1
-    rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      one_apply_eq_self]
   inv_val := by
     apply LinearMap.ext; intro v
-    rw [Module.End.mul_apply, Module.End.one_apply]
+    rw [mul_apply_eq_comp, one_apply_eq_self]
     apply Subtype.ext
     change ((u⁻¹ : (Module.End K V)ˣ) : Module.End K V) ((u : Module.End K V) v.1) = v.1
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self]
 
 private def l48dC_psi0 {K : Type*} [Field K] [CharP K 2] [Finite K] {V : Type*} [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] {G' : Type*} [Group G'] (φ : G' →* (Module.End K V)ˣ)
@@ -59,17 +59,17 @@ private def l48dC_psi0 {K : Type*} [Field K] [CharP K 2] [Finite K] {V : Type*} 
     apply LinearMap.ext; intro v
     apply Subtype.ext
     change ((φ (((1 : H) : G')) : (Module.End K V)ˣ) : Module.End K V) v.1 = v.1
-    rw [Subgroup.coe_one, map_one, Units.val_one, Module.End.one_apply]
+    rw [Subgroup.coe_one, map_one, Units.val_one, one_apply_eq_self]
   map_mul' a b := by
     apply Units.ext
     rw [Units.val_mul]
     apply LinearMap.ext; intro v
-    rw [Module.End.mul_apply]
+    rw [mul_apply_eq_comp]
     apply Subtype.ext
     change ((φ (((a * b : H) : G')) : (Module.End K V)ˣ) : Module.End K V) v.1 =
       ((φ (a : G') : (Module.End K V)ˣ) : Module.End K V)
         (((φ (b : G') : (Module.End K V)ˣ) : Module.End K V) v.1)
-    rw [Subgroup.coe_mul, map_mul, Units.val_mul, Module.End.mul_apply]
+    rw [Subgroup.coe_mul, map_mul, Units.val_mul, mul_apply_eq_comp]
 
 private def l48dC_fixVec {K : Type*} [Field K] [CharP K 2] [Finite K] {V : Type*} [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] {G : Type*} [Group G]
@@ -77,17 +77,17 @@ private def l48dC_fixVec {K : Type*} [Field K] [CharP K 2] [Finite K] {V : Type*
   carrier := {a | (ρ a : Module.End K V) v = v}
   mul_mem' {a b} ha hb := by
     change (ρ (a * b) : Module.End K V) v = v
-    rw [map_mul, Units.val_mul, Module.End.mul_apply, hb, ha]
+    rw [map_mul, Units.val_mul, mul_apply_eq_comp, hb, ha]
   one_mem' := by
     change (ρ 1 : Module.End K V) v = v
-    rw [map_one, Units.val_one, Module.End.one_apply]
+    rw [map_one, Units.val_one, one_apply_eq_self]
   inv_mem' {a} ha := by
     show ((ρ a⁻¹ : (Module.End K V)ˣ) : Module.End K V) v = v
     rw [map_inv]
     have h1 : ((ρ a : (Module.End K V)ˣ) : Module.End K V)
         ((((ρ a)⁻¹ : (Module.End K V)ˣ) : Module.End K V) v) = v := by
-      rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+        one_apply_eq_self]
     have h2 : ((ρ a : (Module.End K V)ˣ) : Module.End K V) v = v := ha
     have hc := congrArg (fun w => (((ρ a)⁻¹ : (Module.End K V)ˣ) : Module.End K V) w)
       (h1.trans h2.symm)
@@ -110,7 +110,7 @@ private theorem l48dC_fixSpace_eq_ker {K : Type*} [Field K] [CharP K 2] [Finite 
     SmallRule.fixSpaceOf ρ (Subgroup.zpowers g) =
       LinearMap.ker ((ρ g : Module.End K V) - 1) := by
   ext v
-  rw [l48dC_mem_fixSpace_zpowers, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+  rw [l48dC_mem_fixSpace_zpowers, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
     sub_eq_zero]
 
 private def l48dC_fixSub {K : Type*} [Field K] [CharP K 2] [Finite K] {V : Type*} [AddCommGroup V]
@@ -151,12 +151,12 @@ private theorem l48dC_mem_Efix {K : Type*} [Field K] [CharP K 2] [Finite K] {V :
   smul a v := ⟨(ρ (a : G) : Module.End K V) v.1, hTE (a : G) a.2 v.1 v.2⟩
   one_smul v := Subtype.ext (by
     change ((ρ (((1 : E) : G)) : (Module.End K V)ˣ) : Module.End K V) v.1 = v.1
-    rw [Subgroup.coe_one, map_one, Units.val_one, Module.End.one_apply])
+    rw [Subgroup.coe_one, map_one, Units.val_one, one_apply_eq_self])
   mul_smul a b v := Subtype.ext (by
     change ((ρ (((a * b : E) : G)) : (Module.End K V)ˣ) : Module.End K V) v.1 =
       ((ρ (a : G) : (Module.End K V)ˣ) : Module.End K V)
         (((ρ (b : G) : (Module.End K V)ˣ) : Module.End K V) v.1)
-    rw [Subgroup.coe_mul, map_mul, Units.val_mul, Module.End.mul_apply])
+    rw [Subgroup.coe_mul, map_mul, Units.val_mul, mul_apply_eq_comp])
 
 theorem ggB2der_six_dim_fixer {K : Type*} [Field K] [CharP K 2] [Finite K] {V : Type*}
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] {G : Type*} [Group G]
@@ -263,15 +263,15 @@ theorem ggB2der_six_dim_fixer {K : Type*} [Field K] [CharP K 2] [Finite K] {V : 
           rw [map_inv, hainv, TwoThree.val_inv_apply_apply] at h
           exact h.symm
         show B t (((ρ a : Module.End K V) - 1) v) = 0
-        rw [LinearMap.sub_apply, Module.End.one_apply, map_sub, h1, sub_self]
+        rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, h1, sub_self]
       have hw_W1 : ((ρ a : Module.End K V) - 1) v ∈ W1 := by
-        rw [LinearMap.sub_apply, Module.End.one_apply]
+        rw [LinearMap.sub_apply, one_apply_eq_self]
         exact W1.sub_mem (hW1invW a ha.1 v hv) hv
       have hw_T : ((ρ a : Module.End K V) - 1) v ∈ T := by
         rw [← hW1T]
         exact ⟨hw_orth, hw_W1⟩
       have h2 : ((ρ a : Module.End K V) - 1) (((ρ a : Module.End K V) - 1) v) = 0 := by
-        rw [LinearMap.sub_apply, Module.End.one_apply, ha.2 _ hw_T, sub_self]
+        rw [LinearMap.sub_apply, one_apply_eq_self, ha.2 _ hw_T, sub_self]
       have hsq : ((ρ a : Module.End K V) - 1) * ((ρ a : Module.End K V) - 1) =
           (ρ a : Module.End K V) * (ρ a : Module.End K V) + 1 := by
         calc ((ρ a : Module.End K V) - 1) * ((ρ a : Module.End K V) - 1)
@@ -283,10 +283,10 @@ theorem ggB2der_six_dim_fixer {K : Type*} [Field K] [CharP K 2] [Finite K] {V : 
               rw [sub_zero]
       have hAAv : (ρ a : Module.End K V) ((ρ a : Module.End K V) v) = v := by
         have hsqv : ((ρ a : Module.End K V) * (ρ a : Module.End K V) + 1) v = 0 := by
-          rw [← hsq, Module.End.mul_apply]
+          rw [← hsq, mul_apply_eq_comp]
           exact h2
         have h0 : (ρ a : Module.End K V) ((ρ a : Module.End K V) v) + v = 0 := by
-          simpa [LinearMap.add_apply, Module.End.mul_apply, Module.End.one_apply] using hsqv
+          simpa [LinearMap.add_apply, mul_apply_eq_comp, one_apply_eq_self] using hsqv
         have hneg : (ρ a : Module.End K V) ((ρ a : Module.End K V) v) = -v :=
           (eq_neg_iff_add_eq_zero).mpr h0
         have hvv : v + v = 0 := by
@@ -300,7 +300,7 @@ theorem ggB2der_six_dim_fixer {K : Type*} [Field K] [CharP K 2] [Finite K] {V : 
       have hA3v : (ρ a : Module.End K V)
           ((ρ a : Module.End K V) ((ρ a : Module.End K V) v)) = v := by
         have := congrArg (fun f : Module.End K V => f v) hA3
-        simpa [pow_succ, Module.End.mul_apply, Module.End.one_apply] using this
+        simpa [pow_succ, mul_apply_eq_comp, one_apply_eq_self] using this
       have hAAv' : (ρ a : Module.End K V)
           ((ρ a : Module.End K V) ((ρ a : Module.End K V) v)) = (ρ a : Module.End K V) v := by
         rw [hAAv]
@@ -384,7 +384,7 @@ theorem ggB2der_six_dim_fixer {K : Type*} [Field K] [CharP K 2] [Finite K] {V : 
     have hfixa : ∀ v ∈ W0, (ρ (a : G) : Module.End K V) v = v := by
       intro v hv
       have h1 : (ψ0 a : Module.End K W0) ⟨v, hv⟩ = ⟨v, hv⟩ := by
-        rw [ha, Units.val_one, Module.End.one_apply]
+        rw [ha, Units.val_one, one_apply_eq_self]
       exact congrArg Subtype.val h1
     have hza : (a : G) ∈ Subgroup.zpowers z := hker (a : G) haE hfixa
     by_contra ha1
@@ -457,7 +457,7 @@ theorem ggB2der_six_dim_fixer {K : Type*} [Field K] [CharP K 2] [Finite K] {V : 
           have hx : x ∈ W0 ⊔ W1 := by rw [hcomplW.sup_eq_top]; exact Submodule.mem_top
           obtain ⟨w0, hw0, w1, hw1, hxw⟩ := Submodule.mem_sup.mp hx
           have hfw1 : ((ρ (e : G) : Module.End K V) - 1) w1 = 0 := by
-            rw [LinearMap.sub_apply, Module.End.one_apply, heW1 w1 hw1, sub_self]
+            rw [LinearMap.sub_apply, one_apply_eq_self, heW1 w1 hw1, sub_self]
           refine ⟨w0, hw0, ?_⟩
           rw [← hxw, map_add, hfw1, add_zero]
         · rintro y ⟨w, hw, rfl⟩

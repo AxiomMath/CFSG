@@ -598,7 +598,7 @@ theorem exists_eq_spTransvection_of_sub_mem_span (g : ↥(StatedSp k F))
       have hx := h x
       rw [Submodule.span_singleton_eq_bot.mpr rfl, Submodule.mem_bot] at hx
       rw [sub_eq_zero] at hx
-      rw [hx, spEnd_one, Module.End.one_apply]
+      rw [hx, spEnd_one, one_apply_eq_self]
     exact ⟨0, by rw [h1, hzero]⟩
   · have hex : ∀ x, ∃ c : F, spEnd g x - x = c • y := by
       intro x
@@ -653,8 +653,8 @@ private lemma exists_spTransvection_mul_apply_eq_of_two [Fintype F] {y : Fin k �
   obtain ⟨w₁, hw₁, hfac₁⟩ := exists_unit_spTransvection_of_pair (y := y) c₂ horth₂
   refine ⟨w₁, w₂, hw₁, hw₂, ?_⟩
   simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one] at hmap
-  rw [Units.val_mul, Module.End.mul_apply, hfac₂, hfac₁,
-    ← Module.End.mul_apply, ← spEnd_mul, map_smul] at hmap
+  rw [Units.val_mul, mul_apply_eq_comp, hfac₂, hfac₁,
+    ← mul_apply_eq_comp, ← spEnd_mul, map_smul] at hmap
   have h := congrArg (fun v => lam • v) hmap
   simpa [smul_smul, hlam] using h
 

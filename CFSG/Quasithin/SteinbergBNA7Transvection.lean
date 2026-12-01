@@ -72,14 +72,14 @@ theorem transv_isometry (u x y : V) :
 theorem gl_apply_inv_apply (g : LinearMap.GeneralLinearGroup (ZMod 2) V) (x : V) :
     (g : V →ₗ[ZMod 2] V) (((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) :
       V →ₗ[ZMod 2] V) x) = x := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-    Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+    one_apply_eq_self]
 
 theorem gl_inv_apply_apply (g : LinearMap.GeneralLinearGroup (ZMod 2) V) (x : V) :
     (((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V)
       ((g : V →ₗ[ZMod 2] V) x)) = x := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+    one_apply_eq_self]
 
 theorem conj_transv {g : LinearMap.GeneralLinearGroup (ZMod 2) V}
     (hg : ∀ x y, β ((g : V →ₗ[ZMod 2] V) x) ((g : V →ₗ[ZMod 2] V) y) = β x y) (u : V) :

@@ -79,7 +79,7 @@ theorem restrict_pow_apply (U : Submodule K W) (t : Module.End K W) (ht : ∀ u 
   induction n generalizing u with
   | zero => rfl
   | succ n ih =>
-    rw [pow_succ', Module.End.mul_apply, pow_succ', Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_apply_eq_comp]
     exact congrArg t (ih _)
 
 theorem weight_bound [FiniteDimensional K W] (hA : ArithStmt) {p j : ℕ} (hp : p.Prime)

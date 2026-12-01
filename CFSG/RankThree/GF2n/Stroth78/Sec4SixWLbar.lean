@@ -271,7 +271,7 @@ theorem card_Lbar_le_and_exists_of_sp (S : Setting z E F) {a : G} {w : ℕ} (h :
 theorem sp_data_of_mulEquiv {X : Type} [Group X] {m : ℕ} (hm : 3 ≤ m)
     {b : LinearMap.BilinForm (ZMod 2) (Fin (2 * m) → ZMod 2)}
     (halt : ∀ x, b x x = 0) (hnd : ∀ x, (∀ y, b x y = 0) → x = 0)
-    (Ψ : X ≃* TauCeti.BilinForm.isometryGroup b) {d : X} {u : Fin (2 * m) → ZMod 2}
+    (Ψ : X ≃* LinearMap.BilinForm.isometryGroup b) {d : X} {u : Fin (2 * m) → ZMod 2}
     (hu : u ≠ 0) (hd : Ψ d = Orth2.spT (f := b) halt u) :
     ∃ Ω K : Subgroup X, ⁅Ω, Ω⁆ = Ω ∧ (∀ g ∈ Ω, g * d = d * g) ∧ K ≤ Ω ∧
       Nat.card K = 2 ^ (2 * m - 1) ∧
@@ -285,14 +285,14 @@ theorem sp_data_of_mulEquiv {X : Type} [Group X] {m : ℕ} (hm : 3 ≤ m)
   have hn : 5 ≤ Module.finrank (ZMod 2) (Fin (2 * m) → ZMod 2) := by omega
   let Ω := (Orth2.spOmega hb u).comap Ψ.toMonoidHom
   let K := (Orth2.spRadical b u).comap Ψ.toMonoidHom
-  have hmap : ∀ A : Subgroup (TauCeti.BilinForm.isometryGroup b),
+  have hmap : ∀ A : Subgroup (LinearMap.BilinForm.isometryGroup b),
       A.comap Ψ.toMonoidHom = A.map Ψ.symm.toMonoidHom := fun A =>
     (Subgroup.map_equiv_eq_comap_symm Ψ.symm A).symm
   have hcomap : ∀ A : Subgroup X, (A.map Ψ.toMonoidHom).comap Ψ.toMonoidHom = A := fun A =>
     Subgroup.comap_map_eq_self_of_injective Ψ.injective A
   have hnorm : ∀ A : Subgroup X, Ω ≤ Subgroup.normalizer (A : Set X) →
       Orth2.spOmega hb u ≤ Subgroup.normalizer
-        ((A.map Ψ.toMonoidHom : Subgroup _) : Set (TauCeti.BilinForm.isometryGroup b)) := by
+        ((A.map Ψ.toMonoidHom : Subgroup _) : Set (LinearMap.BilinForm.isometryGroup b)) := by
     intro A hA ρ hρ
     have hρ' : Ψ.symm ρ ∈ Ω := by
       change Ψ (Ψ.symm ρ) ∈ Orth2.spOmega hb u

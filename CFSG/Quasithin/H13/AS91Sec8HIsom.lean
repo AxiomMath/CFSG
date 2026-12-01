@@ -499,7 +499,7 @@ variable {G' : Type} [Group G'] [Finite G'] {z' : G'}
     have hn' : ∀ v, a (c.rhoNX n v) = c'.rhoNX (θN n) (a v) := by
       intro v; exact hn v
     rw [show θN (m * n) = θN m * θN n from map_mul θN m n,
-      c.rhoNX_mul, c'.rhoNX_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+      c.rhoNX_mul, c'.rhoNX_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       hm' (c.rhoNX n v), hn' v]
   inv_mem' := by
     intro m hm
@@ -509,7 +509,7 @@ variable {G' : Type} [Group G'] [Finite G'] {z' : G'}
     have hm' : ∀ v, a (c.rhoNX m v) = c'.rhoNX (θN m) (a v) := by
       intro v; exact hm v
     have harg : c.rhoNX m (c.rhoNX m⁻¹ v) = v := by
-      rw [← LinearEquiv.mul_apply, ← c.rhoNX_mul,
+      rw [← mul_apply_eq_comp, ← c.rhoNX_mul,
         show m * m⁻¹ = 1 from mul_inv_cancel m, c.rhoNX_one]
       rfl
     have h := hm' (c.rhoNX m⁻¹ v)
@@ -745,7 +745,7 @@ theorem exists_isometry_NX
               rw [hA_conj]
         _ = (c'.S.ρ (c'.toSM (θ h)) : c'.S.Qt ≃ₗ[ZMod 2] c'.S.Qt)
               (A.symm (a0 (ρt (a0.symm v)))) := by
-              rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+              rw [mul_apply_eq_comp, mul_apply_eq_comp,
                 LinearEquiv.symm_apply_apply, LinearEquiv.coe_inv]
         _ = (c'.S.ρ (c'.toSM (θ h)) : c'.S.Qt ≃ₗ[ZMod 2] c'.S.Qt) (D v) := by
               rw [hD_apply]

@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.A8S.RelData
 public import CFSG.CGT.M24R.Words
 public import CFSG.Certificates.CosetTablePresented
+public import Certificates.Certificate21198
 public import Mathlib.Algebra.Order.Ring.Star
 
 public section
@@ -10,6 +11,9 @@ public section
 namespace CFSG.CGT.A8S
 
 open CFSG.CosetTable CFSG.CGT.M24R
+
+/-- The presentation `PG 5 relsN0A8` is finite, by the coset-table certificate 21198. -/
+instance a8Enum_finitePG : Finite (PG 5 relsN0A8) := Certificates.certificate21198.1
 
 abbrev a8Presented : Type := PG 6 a8Rels
 
@@ -65,11 +69,11 @@ theorem liftW5_mem_a8Rels {w : List (Fin 5 × Bool)} (hw : w ∈ relsN0A8) : lif
   rw [a8Rels, List.mem_append, List.mem_append]
   exact Or.inl (Or.inl (List.mem_map_of_mem hw))
 
-theorem a8Sub_card_le [Finite (PG 5 relsN0A8)] :
+theorem a8Sub_card_le :
     Finite a8Sub ∧ Nat.card a8Sub ≤ Nat.card (PG 5 relsN0A8) :=
   genSub_five_card_le a8Rels relsN0A8 fun _ hw => liftW5_mem_a8Rels hw
 
-theorem a8Presented_card_le (h : A8SubIndex) [Finite (PG 5 relsN0A8)]
+theorem a8Presented_card_le (h : A8SubIndex)
     (hN0 : Nat.card (PG 5 relsN0A8) ≤ 1344) :
     Finite a8Presented ∧ Nat.card a8Presented ≤ 20160 := by
   obtain ⟨hfi, hidx⟩ := h

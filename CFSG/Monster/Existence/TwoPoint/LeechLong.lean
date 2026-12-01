@@ -62,7 +62,7 @@ variable {G : Type} [Group G]
 theorem leech_mem_pointStab_triple {α β γ g : G} :
     g ∈ pointStab ({α, β, γ} : Set G) ↔ g * α = α * g ∧ g * β = β * g ∧ g * γ = γ * g := by
   simp only [pointStab, Subgroup.mem_iInf, Set.mem_insert_iff, Set.mem_singleton_iff,
-    forall_eq_or_imp, forall_eq, mem_centralizer_singleton_iff]
+    forall_eq_or_imp, forall_eq, mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem leech_pointStab_le_cent_prod (α β γ : G) :
     pointStab ({α, β, γ} : Set G) ≤ cent (α * β * γ) := fun g hg => by

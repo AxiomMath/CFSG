@@ -2309,7 +2309,7 @@ public theorem huppert_II_8_24_dickson_case_no_p_part
       have hdvd_add : Nat.gcd (Nat.card F - 1) 2 ∣ Nat.card F + 1 := by
         have h := Nat.dvd_add hdvd_sub hdvd_two
         convert h using 1
-        all_goals omega
+        omega
       rcases hA5_five_torus_quotient with hminus | hplus
       · exact Or.inl
           (dvd_trans hminus (Nat.div_dvd_of_dvd hdvd_sub))
@@ -3477,12 +3477,12 @@ private def h826_slEquiv
     intro A
     apply Matrix.SpecialLinearGroup.ext
     intro i j
-    simp [f, g, Matrix.SpecialLinearGroup.map_apply_coe]
+    simp [f, g]
   · apply MonoidHom.ext
     intro A
     apply Matrix.SpecialLinearGroup.ext
     intro i j
-    simp [f, g, Matrix.SpecialLinearGroup.map_apply_coe]
+    simp [f, g]
 
 public def h826_pslEquiv
     {K : Type u} {L : Type v} [Field K] [Field L]
@@ -3788,7 +3788,7 @@ private theorem h826_group_order_cases
     · right
       rw [hnlcm]
       convert hk using 1
-      all_goals ring
+      ring
   rcases hnshape with hn | hn
   · have hu : u = b := by
       apply Nat.eq_of_mul_eq_mul_left (by positivity : 0 < q * a)
@@ -5200,8 +5200,8 @@ public theorem huppert_II_8_26_dickson_case_p_part_normalizer_large_with_subfiel
                 (Matrix.SpecialLinearGroup (Fin 2) F))
               (⟨!![1, w; 0, 1], by simp [Matrix.det_fin_two]⟩ :
                 Matrix.SpecialLinearGroup (Fin 2) F))
-              (Projectivization.mk F z.rep z.rep_nonzero) =
-            Projectivization.mk F z.rep z.rep_nonzero at hfix
+              (Projectivization.mk F z.rep z.rep_ne_zero) =
+            Projectivization.mk F z.rep z.rep_ne_zero at hfix
         rw [hrho_apply, Projectivization.smul_mk] at hfix
         rcases (Projectivization.mk_eq_mk_iff' F _ _ _ _).mp hfix with
           ⟨a, ha⟩
@@ -5432,8 +5432,8 @@ public theorem huppert_II_8_26_dickson_case_p_part_normalizer_large_with_subfiel
               (⟨!![(a : F), 0; 0, (a⁻¹ : F)],
                   by simp [Matrix.det_fin_two]⟩ :
                 Matrix.SpecialLinearGroup (Fin 2) F))
-              (Projectivization.mk F z.rep z.rep_nonzero) =
-            Projectivization.mk F z.rep z.rep_nonzero at hfix
+              (Projectivization.mk F z.rep z.rep_ne_zero) =
+            Projectivization.mk F z.rep z.rep_ne_zero at hfix
         rw [hrho_apply, Projectivization.smul_mk] at hfix
         rcases (Projectivization.mk_eq_mk_iff' F _ _ _ _).mp hfix with
           ⟨c0, hc0⟩
@@ -5826,7 +5826,7 @@ public theorem huppert_II_8_26_dickson_case_p_part_normalizer_large_with_subfiel
             all_goals fin_cases j0
             all_goals simp [D, Di, Usl, Ak, Matrix.mul_apply,
               hx0_ne_zero, mul_comm]
-            all_goals field_simp
+            field_simp
             simpa [mul_comm] using hk
           change toF x ∈ j.range
           refine ⟨Matrix.ProjGenLinGroup.mk Ak, ?_⟩
@@ -5897,7 +5897,7 @@ public theorem huppert_II_8_26_dickson_case_p_part_normalizer_large_with_subfiel
             fin_cases i
             all_goals fin_cases j0
             all_goals simp [D, Di, BF, Matrix.mul_apply]
-            all_goals field_simp
+            field_simp
           change toF (cN : H) ∈ j.range
           refine ⟨Matrix.ProjGenLinGroup.mk Bk, ?_⟩
           rw [h826_pglMap_mk, hmap_Bk]
@@ -6185,7 +6185,7 @@ public theorem huppert_II_8_26_dickson_case_p_part_normalizer_large_with_subfiel
                   (Nat.gcd_dvd_right (Nat.card F - 1) 2)
                 have hFpos : 0 < Nat.card F := Nat.card_pos
                 convert hadd using 1
-                all_goals omega
+                omega
               have hfive_factor :
                   5 ∣ Nat.card F - 1 ∨ 5 ∣ Nat.card F + 1 := by
                 rcases hfive_torus with hminus | hplus

@@ -20,7 +20,7 @@ theorem card_inf_centralizer_congr {G H : Type*} [Group G] [Group H] (ψ : G ≃
   simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, MulEquiv.toEquiv_eq_coe,
     MulEquiv.coe_toEquiv, hSP]
   constructor
-  · rintro ⟨h1, h2⟩; exact ⟨h1, by rw [← map_mul, ← map_mul, h2]⟩
+  · rintro ⟨h1, h2⟩; exact ⟨h1, h2.map ψ⟩
   · rintro ⟨h1, h2⟩; exact ⟨h1, ψ.injective (by rw [map_mul, map_mul, h2])⟩
 
 theorem false_of_typeA_char_three {X : Type} [Group X] [Finite X] {K R T : Subgroup X} {z : X}

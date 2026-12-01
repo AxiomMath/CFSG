@@ -58,8 +58,8 @@ theorem eq_one_of_trivial_of_perfect {K : Type*} [Group K] (hK : commutator K = 
         rw [← ofAdd_add]
         congr 1
         refine LinearMap.ext fun u => ?_
-        simp only [LinearMap.sub_apply, LinearMap.add_apply, Module.End.one_apply, map_mul,
-          Module.End.mul_apply]
+        simp only [LinearMap.sub_apply, LinearMap.add_apply, one_apply_eq_self, map_mul,
+          mul_apply_eq_comp]
         have hw := h2 g' u
         have hfix := h1 g _ hw
         rw [map_sub] at hfix
@@ -68,7 +68,7 @@ theorem eq_one_of_trivial_of_perfect {K : Type*} [Group K] (hK : commutator K = 
           abel
         rw [this]
         abel }
-  have hker := Abelianization.commutator_subset_ker ψ
+  have hker := Group.Abelianization.commutator_le_ker ψ
   rw [hK] at hker
   have hg := hker (Subgroup.mem_top g)
   rw [MonoidHom.mem_ker] at hg
@@ -254,7 +254,7 @@ theorem sq_mul_card_le_card {m : ℕ} (hm : 2 ≤ m) {F : Type*} [Field F] [Fini
     obtain ⟨y, hy⟩ := QuotientGroup.mk_surjective (Additive.toMul v)
     have hv : v = Additive.ofMul (y : f.ker ⧸ A.subgroupOf f.ker) := by rw [hy]; rfl
     subst hv
-    rw [hρR, Module.End.one_apply]
+    rw [hρR, one_apply_eq_self]
     congr 1
     rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
     have h := hcomm x hx _ (inv_mem y.2)
@@ -276,7 +276,7 @@ theorem sq_mul_card_le_card {m : ℕ} (hm : 2 ≤ m) {F : Type*} [Field F] [Fini
     rw [hρ] at h
     have h' := LinearMap.congr_fun h
       (Additive.ofMul ((⟨x, hx⟩ : f.ker) : f.ker ⧸ A.subgroupOf f.ker))
-    rw [hρR, Module.End.one_apply] at h'
+    rw [hρR, one_apply_eq_self] at h'
     have h'' := Additive.ofMul.injective h'
     rw [QuotientGroup.eq, Subgroup.mem_subgroupOf] at h''
     simp only [Subgroup.coe_mul, Subgroup.coe_inv] at h''

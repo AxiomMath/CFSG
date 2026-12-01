@@ -701,8 +701,8 @@ public theorem theorem_12_9_exists_centralizer_witness
     let : Group.IsSolvable K := hKsolv
     have : Nontrivial K := (Subgroup.nontrivial_iff_ne_bot (H := K)).2 hKne
     have hcomm_lt : derivedSubgroup K < (⊤ : Subgroup K) := by
-      simpa [derivedSubgroup, derivedSeries_one, _root_.commutator_def] using
-        Group.IsSolvable.commutator_lt_top_of_nontrivial (G := K)
+      change _root_.commutator K < (⊤ : Subgroup K)
+      exact Group.IsSolvable.commutator_lt_top_of_nontrivial (G := K)
     refine lt_of_le_of_ne section12_ambientDerivedSubgroup_le ?_
     intro hEq
     have hDtop : derivedSubgroup K = (⊤ : Subgroup K) := by
@@ -867,9 +867,9 @@ private theorem theorem_12_9_unique_maximal_centralizer
           ⟨(y : G), y.property.1, by simp [yg, MulAut.conj_apply]⟩
       simpa [hKconj] using hygMap
     have hygCent : yg ∈ Subgroup.centralizer ({xg} : Set G) := by
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       have hycomm : (y : G) * x = x * (y : G) :=
-        Subgroup.mem_centralizer_singleton_iff.mp y.property.2
+        (Subgroup.mem_centralizer_singleton_iff.mp y.property.2).eq
       have hconj :=
         congrArg (fun z : G => (g : G) * z * (g : G)⁻¹) hycomm
       simpa [yg, xg, mul_assoc] using hconj
@@ -1087,7 +1087,7 @@ public theorem theorem_12_9_source_data_of_hypothesis_12_8
     prime_coprime_card_of_not_mem_subgroupPrimeSet hp hpK
   have hKsolv : Group.IsSolvable K := by
     let : Group.IsNilpotent K := hMF.1.2.2.1
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   have hKne : K ≠ ⊥ := by
     rcases hTypeI with ⟨_U, _U1, _U0, hF, _hAlt⟩
     exact ne_of_gt hF.2.2.2.1

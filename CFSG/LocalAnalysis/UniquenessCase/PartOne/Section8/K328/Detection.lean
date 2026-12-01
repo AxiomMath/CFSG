@@ -213,7 +213,7 @@ private theorem k328rc_center_quotient {K : Type} [Group K] [Finite K]
           _ = ⁅k, y⁆ * (y * ⁅k, z₁⁆ * y⁻¹) := by group
           _ = ⁅k, y⁆ * ⁅k, z₁⁆ := by rw [hcz]) }
   have hker : φ.ker = ⊤ := by
-    have := Abelianization.commutator_subset_ker φ
+    have := Group.Abelianization.commutator_le_ker φ
     rw [hperf] at this
     exact top_le_iff.mp this
   have hphi : ⁅k, y⁆ = 1 := by

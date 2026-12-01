@@ -77,7 +77,7 @@ theorem isScalarMat_of_commute {x y g : GL (Fin 3) E} {μ : E} (hμ : IsPrimitiv
     intro u v huv
     have h := congrArg
       (Matrix.toLinAlgEquiv' ((x⁻¹ : GL (Fin 3) E) : Matrix (Fin 3) (Fin 3) E)) huv
-    rwa [hcdef, ← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← Units.val_mul,
+    rwa [hcdef, ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← Units.val_mul,
       inv_mul_cancel, Units.val_one, map_one] at h
   have hcb : c * b = μ • (b * c) := by rw [hcdef, hbdef, ← map_mul, ← map_mul, hxy, map_smul]
   have hmb : m * b = b * m := by
@@ -95,19 +95,19 @@ theorem isScalarMat_of_commute {x y g : GL (Fin 3) E} {μ : E} (hμ : IsPrimitiv
   have hmv : m v ∈ b.eigenspace 1 := by
     rw [Module.End.mem_eigenspace_iff] at hv ⊢
     rw [one_smul] at hv ⊢
-    rw [← Module.End.mul_apply, ← hmb, Module.End.mul_apply, hv]
-  obtain ⟨l, hl⟩ := (finrank_eq_one_iff_of_nonzero' (⟨v, hv⟩ : b.eigenspace 1)
+    rw [← mul_apply_eq_comp, ← hmb, mul_apply_eq_comp, hv]
+  obtain ⟨l, hl⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨v, hv⟩ : b.eigenspace 1)
     (fun h => hv0 (congrArg Subtype.val h))).1 h1 ⟨m v, hmv⟩
   have hlv : m v = l • v := (congrArg Subtype.val hl).symm
   set U := m.eigenspace l with hUdef
   have hbU : ∀ u ∈ U, b u ∈ U := by
     intro u hu
     rw [hUdef, Module.End.mem_eigenspace_iff] at hu ⊢
-    rw [← Module.End.mul_apply, hmb, Module.End.mul_apply, hu, map_smul]
+    rw [← mul_apply_eq_comp, hmb, mul_apply_eq_comp, hu, map_smul]
   have hcU : ∀ u ∈ U, c u ∈ U := by
     intro u hu
     rw [hUdef, Module.End.mem_eigenspace_iff] at hu ⊢
-    rw [← Module.End.mul_apply, hmc, Module.End.mul_apply, hu, map_smul]
+    rw [← mul_apply_eq_comp, hmc, mul_apply_eq_comp, hu, map_smul]
   have hU3 := CFSG.OddSolvableUnitary.finrank_eq_mul_finrank_inf_eigenspace_one
     (by norm_num : 0 < 3) hμ hb hc hcb hbU hcU
   have hvU : v ∈ U := by rw [hUdef, Module.End.mem_eigenspace_iff]; exact hlv
@@ -368,7 +368,7 @@ theorem exists_abelian_normal_nonscalar (hU : UnitaryFieldData 2 f E)
     · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
       exact congrArg (fun z : B => ((z : C) : GL (Fin 3) E)) (hBc.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   obtain ⟨k, hk⟩ := (Group.isSolvable_def C).1 (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd)
-  have hex : ∃ n, ∀ g ∈ derivedSeries C n, IsScalarMat (g : GL (Fin 3) E) :=
+  have hex : ∃ n, ∀ g ∈ Subgroup.derivedSeries C n, IsScalarMat (g : GL (Fin 3) E) :=
     ⟨k, fun g hg => by
       rw [hk, Subgroup.mem_bot] at hg
       exact ⟨1, by rw [hg, one_smul]; rfl⟩⟩
@@ -377,20 +377,20 @@ theorem exists_abelian_normal_nonscalar (hU : UnitaryFieldData 2 f E)
     have hn0 : Nat.find hex ≠ 0 := by
       intro h0
       have h := Nat.find_spec hex
-      rw [h0, derivedSeries_zero] at h
+      rw [h0, Subgroup.derivedSeries_zero] at h
       obtain ⟨c, hc, hcs⟩ := hns
       exact hcs (h ⟨c, hc⟩ (Subgroup.mem_top _))
     omega
-  have hNs : ¬ ∀ g ∈ derivedSeries C m, IsScalarMat (g : GL (Fin 3) E) :=
+  have hNs : ¬ ∀ g ∈ Subgroup.derivedSeries C m, IsScalarMat (g : GL (Fin 3) E) :=
     Nat.find_min hex (by omega)
-  have hNN : ∀ g ∈ ⁅derivedSeries C m, derivedSeries C m⁆, IsScalarMat (g : GL (Fin 3) E) := by
-    rw [← derivedSeries_succ, ← hm]
+  have hNN : ∀ g ∈ ⁅Subgroup.derivedSeries C m, Subgroup.derivedSeries C m⁆, IsScalarMat (g : GL (Fin 3) E) := by
+    rw [← Subgroup.derivedSeries_succ, ← hm]
     exact Nat.find_spec hex
-  have hNτ : ∀ g ∈ derivedSeries C m, τ g ∈ derivedSeries C m :=
-    fun g hg => map_derivedSeries_le_derivedSeries τ m ⟨g, hg, rfl⟩
+  have hNτ : ∀ g ∈ Subgroup.derivedSeries C m, τ g ∈ Subgroup.derivedSeries C m :=
+    fun g hg => Subgroup.map_derivedSeries_le_derivedSeries τ m ⟨g, hg, rfl⟩
   push Not at hNs
-  by_cases hNc : IsMulCommutative (derivedSeries C m)
-  · exact ⟨_, derivedSeries_normal C m, hNτ, hNc, hNs⟩
+  by_cases hNc : IsMulCommutative (Subgroup.derivedSeries C m)
+  · exact ⟨_, Subgroup.derivedSeries_normal C m, hNτ, hNc, hNs⟩
   · exact exists_abelian_of_commutator_isScalarMat hdet hodd τ hτ2 hτs hNτ hNc hNN
 
 end GroupTheory

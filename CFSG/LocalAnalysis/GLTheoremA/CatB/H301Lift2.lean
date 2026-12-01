@@ -176,7 +176,7 @@ theorem map_centralizer_inf_normalizer {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
     refine ⟨?_, Subgroup.le_normalizer_map π ⟨g, hgS, rfl⟩⟩
     show π g ∈ Subgroup.centralizer ({π y} : Set M)
     rw [Subgroup.mem_centralizer_singleton_iff] at hgy ⊢
-    rw [← map_mul, ← map_mul, hgy]
+    exact hgy.map π
   · intro m hm
     have hmy : m ∈ Subgroup.centralizer ({π y} : Set M) := hm.1
     have hmS : m ∈ Subgroup.normalizer ((S.map π : Subgroup M) : Set M) := hm.2

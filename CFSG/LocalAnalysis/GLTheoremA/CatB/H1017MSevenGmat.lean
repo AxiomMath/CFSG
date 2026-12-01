@@ -84,9 +84,10 @@ private theorem conj_ne_pow_of_five {G : Type*} [Group G] [Finite G] {z f t d : 
     norm_num at hz
   · have hC := centralizer_pow_eq_of_prime hd hm
     have hud : g * t * g⁻¹ * d = d * (g * t * g⁻¹) := by
-      rw [← Subgroup.mem_centralizer_singleton_iff, ← hC, Subgroup.mem_centralizer_singleton_iff,
-        ← h]
-      exact Commute.conj hzt.symm g
+      have hmem : g * t * g⁻¹ ∈ Subgroup.centralizer ({d} : Set G) := by
+        rw [← hC, Subgroup.mem_centralizer_singleton_iff, ← h]
+        exact Commute.conj hzt.symm g
+      exact (Subgroup.mem_centralizer_singleton_iff.1 hmem).eq
     have hfC : g * f * g⁻¹ ∈ Subgroup.centralizer ({g * t * g⁻¹} : Set G) ⊓
         Subgroup.centralizer ({d} : Set G) := by
       refine Subgroup.mem_inf.2

@@ -149,12 +149,12 @@ theorem two_mul_card_le_finrank_range_sub1 [Module.Finite (ZMod 2) E]
       rintro _ ⟨y, rfl⟩
       refine ⟨s y, ?_⟩
       have := LinearMap.congr_fun (hcomm u) y
-      simpa [Module.End.mul_apply] using this.symm
+      simpa [mul_apply_eq_comp] using this.symm
     have hvM : ∀ x ∈ M, (ρ w) x ∈ M := by
       rintro _ ⟨y, rfl⟩
       refine ⟨ρ w y, ?_⟩
       have := LinearMap.congr_fun (opE_mul_lineProj_comm h w u) y
-      simpa [Module.End.mul_apply, opE] using this.symm
+      simpa [mul_apply_eq_comp, opE] using this.symm
     have hfpf : ∀ x ∈ M, (ρ w) x = x → x = 0 := fun x hx hwx =>
       fpf_of_mem_range h hodd hw hK hx hwx
     have hhalf := finrank_half M hs hsv hm hvm hsM hvM hfpf

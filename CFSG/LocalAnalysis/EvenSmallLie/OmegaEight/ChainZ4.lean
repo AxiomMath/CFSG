@@ -20,8 +20,8 @@ theorem m4Get_ofFn (f : Fin 6 → Fin 6 → ℕ) (i j : Fin 6) :
 
 theorem toMat4_mul4 (A B : Array (Array ℕ)) : toMat4 (mul4 A B) = toMat4 A * toMat4 B := by
   ext i j
-  simp only [toMat4, mul4, m4Get_ofFn, of_apply, mul_apply, ZMod.natCast_mod, Nat.cast_sum,
-    Nat.cast_mul]
+  simp only [toMat4, mul4, m4Get_ofFn, of_apply, Matrix.mul_apply, ZMod.natCast_mod,
+    Nat.cast_sum, Nat.cast_mul]
 
 theorem toMat4_add4 (A B : Array (Array ℕ)) : toMat4 (add4 A B) = toMat4 A + toMat4 B := by
   ext i j
@@ -36,7 +36,7 @@ theorem toMat4_sub4 (A B : Array (Array ℕ)) : toMat4 (sub4 A B) = toMat4 A - t
 
 theorem toMat4_one4 : toMat4 one4 = 1 := by
   ext i j
-  simp only [toMat4, one4, m4Get_ofFn, of_apply, one_apply, Fin.val_eq_val]
+  simp only [toMat4, one4, m4Get_ofFn, of_apply, Matrix.one_apply, Fin.val_eq_val]
   split_ifs <;> simp
 
 theorem toVec4_mv4 (A : Array (Array ℕ)) (v : Array ℕ) :

@@ -124,11 +124,11 @@ theorem commutator_modOdd {s : G} {M : Subgroup G} (hMs : M ≤ Subgroup.central
   rw [modOdd, ← Subgroup.map_commutator, hsub]
 
 theorem le_map_derivedSeries {X Y : Type*} [Group X] [Group Y] (ψ : X →* Y) {R : Subgroup Y}
-    (hR : R ≤ ψ.range) (hRp : ⁅R, R⁆ = R) (n : ℕ) : R ≤ (derivedSeries X n).map ψ := by
+    (hR : R ≤ ψ.range) (hRp : ⁅R, R⁆ = R) (n : ℕ) : R ≤ (Subgroup.derivedSeries X n).map ψ := by
   induction n with
-  | zero => rwa [derivedSeries_zero, ← MonoidHom.range_eq_map]
+  | zero => rwa [Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map]
   | succ n ih =>
-    rw [derivedSeries_succ, Subgroup.map_commutator, ← hRp]
+    rw [Subgroup.derivedSeries_succ, Subgroup.map_commutator, ← hRp]
     exact Subgroup.commutator_mono ih ih
 
 end Group

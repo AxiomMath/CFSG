@@ -31,7 +31,7 @@ theorem inf_centralizer_mul_eq {c : G} (hc : c ∈ Subgroup.centralizer (L : Set
         _ = c * (l * e) := by rw [← mul_assoc, hcl, mul_assoc]
     exact (mul_left_cancel h1).symm
   · intro h
-    rw [← mul_assoc, hcl, mul_assoc, h, ← mul_assoc]
+    rw [Commute, SemiconjBy, ← mul_assoc, hcl, mul_assoc, h, ← mul_assoc]
 
 omit [Finite G] in
 theorem lTheta_mul_eq {c : G} (hc : c ∈ Subgroup.centralizer (L : Set G)) (e : G) :

@@ -105,7 +105,7 @@ theorem qAutHom_injective (hperf : commutator L' = ⊤) :
           _ = (l⁻¹ * a l) * m⁻¹ * a m := by rw [hc]
           _ = l⁻¹ * a l * (m⁻¹ * a m) := by group) }
   have hf : ∀ l, f l = 1 := fun l =>
-    Abelianization.commutator_subset_ker f (by rw [hperf]; exact Subgroup.mem_top l)
+    Group.Abelianization.commutator_le_ker f (by rw [hperf]; exact Subgroup.mem_top l)
   ext l
   have h1 : l⁻¹ * a l = 1 := congrArg Subtype.val (hf l)
   exact (inv_mul_eq_one.mp h1).symm

@@ -21,9 +21,9 @@ theorem exists_line_conj {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
       (AddSubgroup.toZModSubmodule 2 L)).toEquiv).symm
   · rintro g hg v ⟨l, hl, rfl⟩
     refine ⟨τ (c⁻¹ * g * c) l, hLG _ (hX g hg) l hl, ?_⟩
-    simp only [map_mul, Module.End.mul_apply]
+    simp only [map_mul, mul_apply_eq_comp]
     have : τ c (τ c⁻¹ (τ g (τ c l))) = τ g (τ c l) := by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
       rfl
     exact this
 

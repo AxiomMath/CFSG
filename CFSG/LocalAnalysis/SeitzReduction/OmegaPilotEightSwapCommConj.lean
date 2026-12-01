@@ -48,7 +48,7 @@ theorem conj_mem_leviFix {A : V ≃ₗ[K] V} (hA : A ∈ TauCeti.QuadraticMap.or
     have hx' : InW P₁ P₂ (A⁻¹ x) := by
       rw [← inW_map_iff hA h1e h1f h2e h2f, LinearEquiv.apply_inv_apply']
       exact hx
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hgW _ hx', LinearEquiv.apply_inv_apply']
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hgW _ hx', LinearEquiv.apply_inv_apply']
 
 theorem map_conj_leviFix {A : V ≃ₗ[K] V} (hA : A ∈ TauCeti.QuadraticMap.orthogonalGroup Q)
     {H : Subgroup (V ≃ₗ[K] V)} (hH : H.map (MulAut.conj A).toMonoidHom = H)
@@ -91,13 +91,13 @@ theorem map_conj_stabSub {A : (ι → K) ≃ₗ[K] (ι → K)} {a b a' b' : ι}
   · rintro ⟨h, hh, rfl⟩
     obtain ⟨h1, h2⟩ := mem_stabSub.1 hh
     refine mem_stabSub.2 ⟨?_, ?_⟩
-    · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, LinearEquiv.mul_apply, ha', h1, ha]
-    · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, LinearEquiv.mul_apply, hb', h2, hb]
+    · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, mul_apply_eq_comp, ha', h1, ha]
+    · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, mul_apply_eq_comp, hb', h2, hb]
   · intro hg
     obtain ⟨g1, g2⟩ := mem_stabSub.1 hg
     refine ⟨A⁻¹ * g * A, mem_stabSub.2 ⟨?_, ?_⟩, ?_⟩
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ha, g1, ha']
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hb, g2, hb']
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, ha, g1, ha']
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, hb, g2, hb']
     · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       group
 

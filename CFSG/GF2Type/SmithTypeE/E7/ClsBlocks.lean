@@ -66,7 +66,7 @@ theorem kN_zero : kN 0 = 1 := by
 
 theorem kN_add (N N' : M6) : kN N * kN N' = kN (N + N') := by
   refine LinearEquiv.ext fun v => ?_
-  simp only [LinearEquiv.mul_apply, kN_apply, Matrix.add_mulVec]
+  simp only [mul_apply_eq_comp, kN_apply, Matrix.add_mulVec]
   congr 1
   abel
 
@@ -145,7 +145,7 @@ theorem eq_sA_kN {σ : V12 ≃ₗ[ZMod 2] V12} (hσ : ∀ x, q12 (σ x) = q12 x)
   refine ⟨by rw [hN'eq]; exact hN'alt, ?_⟩
   rw [hN'eq]
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   exact hσk v
 
 end Blocks
@@ -167,12 +167,12 @@ section Cert
 @[expose] def UFix (Y : Submodule (ZMod 2) V12) : Subgroup TD6 where
   carrier := {g | ∀ y ∈ Y, sig g y = y}
   mul_mem' := fun {a b} ha hb y hy => by
-    rw [sig_mul, LinearEquiv.mul_apply, hb y hy, ha y hy]
+    rw [sig_mul, mul_apply_eq_comp, hb y hy, ha y hy]
   one_mem' := fun y _ => by rw [sig_one]; rfl
   inv_mem' := fun {a} ha y hy => by
     have h1 : sig a⁻¹ * sig a = 1 := by rw [← sig_mul, inv_mul_cancel, sig_one]
     have := congrArg (fun f : V12 ≃ₗ[ZMod 2] V12 => f y) h1
-    simp only [LinearEquiv.mul_apply, ha y hy] at this
+    simp only [mul_apply_eq_comp, ha y hy] at this
     exact this
 
 theorem mem_UFix {Y : Submodule (ZMod 2) V12} {g : TD6} :
@@ -180,7 +180,7 @@ theorem mem_UFix {Y : Submodule (ZMod 2) V12} {g : TD6} :
 
 theorem sig_inv_apply_apply (c : TD6) (y : V12) : sig c⁻¹ (sig c y) = y := by
   have h := congrArg (fun g : TD6 => sig g y) (inv_mul_cancel c)
-  simp only [sig_mul, LinearEquiv.mul_apply, sig_one, LinearEquiv.coe_one, id_eq] at h
+  simp only [sig_mul, mul_apply_eq_comp, sig_one, FunLike.coe_one_eq_id, id_eq] at h
   exact h
 
 theorem isElementaryAbelian_UFix (Y : Submodule (ZMod 2) V12)
@@ -212,13 +212,13 @@ theorem isElementaryAbelian_UFix (Y : Submodule (ZMod 2) V12)
     intro g hg h hh
     apply sig_injective
     refine LinearEquiv.ext fun v => ?_
-    rw [sig_mul, sig_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [sig_mul, sig_mul, mul_apply_eq_comp, mul_apply_eq_comp]
     exact hcomm g hg h hh v
   have hsq : ∀ g ∈ UFix Y, g * g = 1 := by
     intro g hg
     apply sig_injective
     refine LinearEquiv.ext fun v => ?_
-    rw [sig_mul, sig_one, LinearEquiv.mul_apply, LinearEquiv.coe_one, id_eq, hkey g hg g hg v,
+    rw [sig_mul, sig_one, mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq, hkey g hg g hg v,
       V12_add_self_eq_zero, zero_add]
   refine
     { toIsMulCommutative := ⟨⟨fun a b => Subtype.ext (hmul_comm a a.2 b b.2)⟩⟩
@@ -239,13 +239,13 @@ theorem map_UFix (c : TD6) (Y : Submodule (ZMod 2) V12) :
   · rintro ⟨h, hh, rfl⟩ y' hy'
     obtain ⟨y, hy, rfl⟩ := Submodule.mem_map.mp hy'
     show sig (c * h * c⁻¹) (sig c y) = sig c y
-    rw [sig_mul, sig_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, sig_inv_apply_apply,
+    rw [sig_mul, sig_mul, mul_apply_eq_comp, mul_apply_eq_comp, sig_inv_apply_apply,
       mem_UFix.mp hh y hy]
   · intro hg
     refine ⟨c⁻¹ * g * c, ?_, ?_⟩
     · intro y hy
       show sig (c⁻¹ * g * c) y = y
-      rw [sig_mul, sig_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+      rw [sig_mul, sig_mul, mul_apply_eq_comp, mul_apply_eq_comp,
         mem_UFix.mp hg (sig c y) (Submodule.mem_map_of_mem hy), sig_inv_apply_apply]
     · show c * (c⁻¹ * g * c) * c⁻¹ = g
       group
@@ -435,7 +435,7 @@ theorem exists_stab0_levi {i j : Fin 6} (hij : i ≠ j) :
     intro v
     rw [hsig]
     have h := congrArg (fun f : V12 ≃ₗ[ZMod 2] V12 => f v) (siegelEquiv_mul_self hts)
-    simpa only [LinearEquiv.mul_apply, LinearEquiv.coe_one, id_eq] using h
+    simpa only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq] using h
   have hF : ∀ y, (sig ⟨tvP p, tvP_mem p⟩ (0, y)).1 = 0 := by
     intro y
     rw [hsig, siegelEquiv_apply hts]

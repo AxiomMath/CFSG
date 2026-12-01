@@ -376,10 +376,14 @@ theorem sylow_isExtraspecialExpP_of_g2_of_not_nine
       by_contra h
       apply h9
       change 3 ^ 2 ∣ Nat.card K ^ 2 - 1
-      exact (padicValNat_dvd_iff_of_ne_one (by norm_num) 2 _).2 (Or.inr (by omega))
+      have h2 : 2 ≤ multiplicity 3 (Nat.card K ^ 2 - 1) := by
+        rw [← Nat.padicValNat_def]
+        omega
+      exact (multiplicity_dvd_iff_of_ne_one (by norm_num) 2 _).2 (Or.inr h2)
     omega
   have hcard : (Nat.card (CFSG.Blueprint.Chevalley.adjointGroup .G2 K)).factorization 3 = 3 := by
     rw [Nat.factorization_def, CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_G2,
+      ← Nat.padicValNat_def,
       CFSG.RankThree.PartTwo.Sec12.OrdG2D4.v3_ordG2_of_not_dvd hq h3, hval]
     norm_num
   exact isExtraspecialExpP_sylow_of_noncommPair hcard
@@ -638,7 +642,7 @@ theorem false_of_choiceY_of_noncyclic_centralizers
     rw [hb, Subgroup.card_bot] at hx
     omega
   have hYne : Y ≠ ⊥ := fun hb => hXne (le_bot_iff.mp (hY.XY.trans hb.le))
-  obtain ⟨y, hYgen⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top Y).mp hYcyc
+  obtain ⟨y, hYgen⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq Y).mp hYcyc
   have hyP := hY.YP (hYgen ▸ Subgroup.mem_zpowers y)
   obtain ⟨u, huQ, v, hvC, hyuv⟩ := exists_mul_of_le_sup_centralizerBar hQL hcex.le hPQ hyP
   obtain ⟨huH, hvH⟩ := u14h_mem_centralizer (y := y) hY hYcyc hYgen huQ hvC hyuv

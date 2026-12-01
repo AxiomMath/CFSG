@@ -46,6 +46,13 @@ namespace CFSG.Section11
 universe u v w
 open Section1 Section2 Section3 Section4
 
+/-- `CFSG.derivedSubgroup` is an `abbrev` for the deprecated `derivedSeries G 1`, whose head
+no longer matches Mathlib's `Subgroup.derivedSeries` instances; record the characteristic
+(and hence normal) instance locally. Public so it is usable in public theorem statements. -/
+public local instance instDerivedSubgroupCharacteristic_sec11_9 (G : Type u) [Group G] :
+    (derivedSubgroup G).Characteristic :=
+  Subgroup.derivedSeries_characteristic G 1
+
 /-! ## (11.9) -/
 
 
@@ -2969,8 +2976,7 @@ private theorem theorem_11_4_relIndex_HC_derived_eq_card_U_div_card_C
     ((H ⊔ C).subgroupOf M).relIndex (derivedSubgroup M)
         = ((H ⊔ C).subgroupOf M).relIndex (D.subgroupOf M) := by
           dsimp [D]
-          rw [section12_ambientDerivedSubgroup_subgroupOf_eq]
-          rfl
+          rw [section12_ambientDerivedSubgroup_subgroupOf_eq, ← Subgroup.derivedSeries_one]
     _ = HC.relIndex D := by
           dsimp [HC]
           exact Subgroup.relIndex_subgroupOf (H := H ⊔ C) (K := D) (L := M) hDleM
@@ -3111,15 +3117,15 @@ public theorem theorem_11_4
       (H1.subgroupOf M).relIndex (derivedSubgroup M)
           = (H1.subgroupOf M).relIndex (D.subgroupOf M) := by
             dsimp [D]
-            rw [section12_ambientDerivedSubgroup_subgroupOf_eq]
-            rfl
+            rw [section12_ambientDerivedSubgroup_subgroupOf_eq, ← Subgroup.derivedSeries_one]
       _ = H1.relIndex D := by
             exact Subgroup.relIndex_subgroupOf (H := H1) (K := D) (L := M) hDleM
       _ = H1.relIndex (ambientDerivedSubgroup M) := rfl
   have hH1_rel_comm :
       (H1.subgroupOf M).relIndex (_root_.commutator M) =
         H1.relIndex (ambientDerivedSubgroup M) := by
-    simpa [derivedSubgroup] using hH1_rel
+    rw [← Subgroup.derivedSeries_one]
+    exact hH1_rel
   have hHC_top :
       ((H ⊔ C).subgroupOf M).relIndex (⊤ : Subgroup M) =
         q * (Nat.card U / Nat.card C) :=
@@ -3131,7 +3137,7 @@ public theorem theorem_11_4
   have hineqReal' :
       ((H1.relIndex (ambientDerivedSubgroup M) : ℕ) : ℝ) ≤
         (((2 * q * (Nat.card U / Nat.card C) : ℕ) : ℝ)) + 1 := by
-    simpa [hHC_top, hHC_self, hH1_rel_comm, derivedSubgroup, Nat.cast_mul,
+    simpa [hHC_top, hHC_self, hH1_rel_comm, hH1_rel, derivedSubgroup, Nat.cast_mul,
       Nat.mul_assoc, mul_assoc, add_comm, add_left_comm, add_assoc]
       using hineqReal
   have hnat_le :
@@ -3283,7 +3289,9 @@ private theorem theorem_11_5_ambientDerived_lt_of_solvable_ne_bot
   have _ : Group.IsSolvable E := hsolv
   have : Nontrivial E := (Subgroup.nontrivial_iff_ne_bot (H := E)).2 hne
   have hDlt : derivedSubgroup E < (⊤ : Subgroup E) := by
-    simpa [derivedSubgroup, derivedSeries_one, _root_.commutator] using
+    change Subgroup.derivedSeries E 1 < ⊤
+    rw [Subgroup.derivedSeries_one]
+    simpa [_root_.commutator] using
       Group.IsSolvable.commutator_lt_top_of_nontrivial (G := E)
   refine lt_of_le_of_ne section12_ambientDerivedSubgroup_le ?_
   intro hEq
@@ -3774,8 +3782,7 @@ private theorem theorem_11_5_relIndex_HC_ambientDerived_eq_card_U_div_card_C
           exact hsub.symm
     _ = ((H ⊔ C).subgroupOf M).relIndex (derivedSubgroup M) := by
           dsimp [D]
-          rw [section12_ambientDerivedSubgroup_subgroupOf_eq]
-          rfl
+          rw [section12_ambientDerivedSubgroup_subgroupOf_eq, ← Subgroup.derivedSeries_one]
     _ = Nat.card U / Nat.card C := hinternal
 
 /-- With `M'' ≤ HC ≤ M'`, the source index splits as
@@ -4705,8 +4712,9 @@ private theorem theorem_11_6_ambientDerived_H_le_H0_of_hypothesis
   have hxsub' : (⟨x, hxH⟩ : H) ∈ (ambientDerivedSubgroup H).subgroupOf H := by
     exact hx
   have hxsub : (⟨x, hxH⟩ : H) ∈ commutator H := by
-    simpa [section12_ambientDerivedSubgroup_subgroupOf_eq, derivedSubgroup, derivedSeries_one,
-      _root_.commutator] using hxsub'
+    rw [section12_ambientDerivedSubgroup_subgroupOf_eq] at hxsub'
+    rw [← Subgroup.derivedSeries_one]
+    exact hxsub'
   have hxH0sub : (⟨x, hxH⟩ : H) ∈ H0.subgroupOf H := hcomm_le hxsub
   exact Subgroup.mem_subgroupOf.mp hxH0sub
 
@@ -4820,8 +4828,8 @@ private theorem theorem_11_6_secondDerived_le_H_sup_ambientDerived_U_of_hypothes
   have hxsub : xD ∈ (ambientDerivedSubgroup D).subgroupOf D := by
     exact hx
   have hxder : xD ∈ derivedSubgroup D := by
-    simpa [section12_ambientDerivedSubgroup_subgroupOf_eq, derivedSubgroup, derivedSeries_one]
-      using hxsub
+    simpa [section12_ambientDerivedSubgroup_subgroupOf_eq, derivedSubgroup,
+      Subgroup.derivedSeries_one] using hxsub
   have hxjoin : xD ∈ H.subgroupOf D ⊔ ⁅U.subgroupOf D, U.subgroupOf D⁆ :=
     hderD hxder
   have hxmap :
@@ -5455,7 +5463,7 @@ private theorem theorem_11_6_commutatorAction_H_eq_top_of_hypothesis
     have hxDD_D : (x : D) ∈ (ambientDerivedSubgroup D).subgroupOf D := by
       simpa [Subgroup.mem_subgroupOf] using hxDD_G
     simpa [section12_ambientDerivedSubgroup_subgroupOf_eq, derivedSubgroup,
-      derivedSeries_one] using hxDD_D
+      Subgroup.derivedSeries_one] using hxDD_D
   have hlocal_comm :
       H.subgroupOf D = ⁅H.subgroupOf D, U.subgroupOf D⁆ :=
     lemma_6_3_a_1 (G := D) (H := H.subgroupOf D) (K := U.subgroupOf D)
@@ -5680,8 +5688,10 @@ private theorem theorem_11_6_H0_le_ambientDerived_H_of_fixedPointSubgroup_bot
       (QuotientGroup.eq_iff_div_mem).1 (by simpa using hxqone)
     simpa using hmem
   have hxsub : xH ∈ (ambientDerivedSubgroup H).subgroupOf H := by
-    simpa [section12_ambientDerivedSubgroup_subgroupOf_eq, derivedSubgroup,
-      derivedSeries_one, _root_.commutator] using hxcomm
+    rw [section12_ambientDerivedSubgroup_subgroupOf_eq]
+    change xH ∈ Subgroup.derivedSeries H 1
+    rw [Subgroup.derivedSeries_one]
+    exact hxcomm
   exact hxsub
 
 /-- Source bridge for the hard direction `H0 ≤ H'` in PF `(11.6)`.
@@ -5774,8 +5784,9 @@ private theorem theorem_11_6_isPGroup_H_of_hypothesis
   have hHnil : Group.IsNilpotent H :=
     theorem_11_3_H_nilpotent_of_hypothesis M MF H U C H0 W1 W2 S τ p q h11Full
   have hH0sub_eq : H0.subgroupOf H = commutator H := by
-    simpa [hH0eq, derivedSubgroup, derivedSeries_one, _root_.commutator] using
-      (section12_ambientDerivedSubgroup_subgroupOf_eq (G := G) (E := H))
+    rw [hH0eq]
+    exact (section12_ambientDerivedSubgroup_subgroupOf_eq (G := G) (E := H)).trans
+      (Subgroup.derivedSeries_one H)
   have hQp0 : IsPGroup p (H ⧸ H0.subgroupOf H) := by
     exact IsElementaryAbelian.isPGroup p (H ⧸ H0.subgroupOf H)
   let e : H ⧸ H0.subgroupOf H ≃* H ⧸ commutator H :=
@@ -6230,7 +6241,9 @@ private theorem theorem_11_7_commutator_mem_H0_of_ambientDerived_eq
   have hH0sub_eq : H0.subgroupOf H = derivedSubgroup H :=
     theorem_11_7_H0_subgroupOf_eq_derivedSubgroup_of_ambient_eq H H0 hH0H hH0eq
   have hmem : ⁅x, y⁆ ∈ H0.subgroupOf H := by
-    rw [hH0sub_eq, derivedSubgroup, derivedSeries_one, commutator]
+    rw [hH0sub_eq]
+    change _ ∈ Subgroup.derivedSeries H 1
+    rw [Subgroup.derivedSeries_one, commutator]
     exact Subgroup.commutator_mem_commutator (by trivial) (by trivial)
   exact Subgroup.mem_subgroupOf.mp hmem
 
@@ -6255,7 +6268,9 @@ private theorem theorem_11_7_false_of_commutator_le_Q_card_factor
     theorem_11_7_H0_subgroupOf_eq_derivedSubgroup_of_ambient_eq H H0 hH0H hH0eq
   have hH0leQ : H0.subgroupOf H ≤ Q := by
     rw [hH0sub_eq]
-    simpa [derivedSubgroup, derivedSeries_one, commutator] using hcommH_le_Q
+    change Subgroup.derivedSeries H 1 ≤ Q
+    rw [Subgroup.derivedSeries_one]
+    simpa [commutator] using hcommH_le_Q
   have hH0sub_eq_Q : H0.subgroupOf H = Q := le_antisymm hH0leQ hQle
   have hp1 : p = 1 := by
     have hmul : p * Nat.card Q = 1 * Nat.card Q := by
@@ -11155,7 +11170,7 @@ private theorem theorem_11_8_6_all_reducible_extension_with_columns_of_hypothesi
             (sourceEntry z) = a z := by
       rw [hsumFun, Section1.scalarProduct_fintype_sum_left]
       simp_rw [Section1.scalarProduct_smul_left, hSourceEntryOrth]
-      simpa [mul_ite] using (Fintype.sum_ite_eq' z a)
+      simp [mul_ite]
     exact hcoeff ▸ hinner
   let basis := Module.Basis.sumExtend hSourceEntryLI
   have hBasisInl : ∀ z : P, basis (Sum.inl z) = sourceEntry z := by
@@ -15358,8 +15373,8 @@ private theorem theorem_11_9_quotient_card_gt_one_and_dvd_sub_one_of_hypothesis
       (theorem_11_6 M MF H U C H0 W1 W2 S τ p q h11).2.2.2
     have hCsub_eq : C.subgroupOf U = commutator U := by
       rw [hCeqDer]
-      simpa [derivedSubgroup, derivedSeries_one, _root_.commutator] using
-        (section12_ambientDerivedSubgroup_subgroupOf_eq (G := G) (E := U))
+      exact (section12_ambientDerivedSubgroup_subgroupOf_eq (G := G) (E := U)).trans
+        (Subgroup.derivedSeries_one U)
     have hInv : IsInvariant W1 U (C.subgroupOf U) := by
       rw [hCsub_eq]
       exact isInvariant_of_characteristic (A := W1) (G := U) (commutator U)
@@ -16127,8 +16142,8 @@ public theorem theorem_11_9_complement_isCyclic_of_case_b
   rcases hcyclicQuot with ⟨_hCU, _hCnormal, hcycQuot, _hcardQuot⟩
   have hCsub_eq : C.subgroupOf U = commutator U := by
     subst C
-    simpa [derivedSubgroup, derivedSeries_one, _root_.commutator] using
-      (section12_ambientDerivedSubgroup_subgroupOf_eq (G := G) (E := U))
+    exact (section12_ambientDerivedSubgroup_subgroupOf_eq (G := G) (E := U)).trans
+      (Subgroup.derivedSeries_one U)
   let e : U ⧸ C.subgroupOf U ≃* U ⧸ commutator U :=
     QuotientGroup.quotientMulEquivOfEq hCsub_eq
   have hcycAb : IsCyclic (U ⧸ commutator U) := e.isCyclic.mp hcycQuot

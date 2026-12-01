@@ -20,7 +20,8 @@ theorem card_centralizer_co1
       left_inv := fun c => Subtype.ext (co1MatEquiv.symm_apply_apply _)
       right_inv := fun c => Subtype.ext (co1MatEquiv.apply_symm_apply _) }
   · have h := Subgroup.mem_centralizer_singleton_iff.1 c.2
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, h]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact h.map co1MatEquiv
   · have h := Subgroup.mem_centralizer_singleton_iff.1 c.2
     rw [Subgroup.mem_centralizer_singleton_iff]
     apply co1MatEquiv.injective

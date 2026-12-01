@@ -17,7 +17,7 @@ def swapMat : Matrix (Fin 3) (Fin 3) K := !![1, 0, 0; 0, 0, 1; 0, 1, 0]
 
 theorem swapMat_sq : (swapMat : Matrix (Fin 3) (Fin 3) K) * swapMat = 1 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [swapMat, mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp [swapMat]
 
 theorem dftMat_sq [CharP K 2] {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) :
     dftMat τ * dftMat τ = swapMat := by
@@ -26,7 +26,7 @@ theorem dftMat_sq [CharP K 2] {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) :
     exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr hτ1)
   have h0 : (2 : K) = 0 := CharP.cast_eq_zero K 2
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [dftMat, swapMat, mul_apply, Fin.sum_univ_three] <;> grind
+  fin_cases i <;> fin_cases j <;> simp [dftMat, swapMat] <;> grind
 
 theorem dftMat_pow_four [CharP K 2] {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) :
     dftMat τ ^ 4 = 1 := by
@@ -73,9 +73,18 @@ theorem dftGL_mem_slPi [CharP K 2] (hK : PiField π 2 n K) (hq : ModThree π (2 
       rw [map_pow, hb]
       grind
     rw [coe_dftGL]
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [dftMat, mul_apply, Fin.sum_univ_three, transpose_apply, hb, hb2] <;> grind
+    have hmap : (dftMat τ).map ⇑h.bar = swapMat * dftMat τ := by
+      ext i j
+      fin_cases i <;> fin_cases j <;> simp [dftMat, swapMat, hb, hb2]
+    have hsymm : (dftMat τ)ᵀ = dftMat τ := by
+      ext i j
+      fin_cases i <;> fin_cases j <;> simp [dftMat]
+    have hswapT : (swapMat : Matrix (Fin 3) (Fin 3) K)ᵀ = swapMat := by
+      ext i j
+      fin_cases i <;> fin_cases j <;> simp [swapMat]
+    rw [hmap, Matrix.transpose_mul, hsymm, hswapT, (dftMat_sq hτ hτ1).symm,
+      ← dftMat_pow_four hτ hτ1]
+    simp only [pow_succ, pow_zero, one_mul, mul_assoc]
   · rw [mem_slPi_true]
     exact hdet
 

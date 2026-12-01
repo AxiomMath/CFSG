@@ -1875,7 +1875,8 @@ private theorem h48_card_alt : Nat.card ↥h48Alt = 8 := by
 
 private theorem h48_rk_alt : rk ↥h48Alt = 3 := by
   unfold rk
-  rw [h48_card_alt, show (8 : ℕ) = 2 ^ 3 by norm_num, padicValNat.prime_pow]
+  rw [h48_card_alt, show (8 : ℕ) = 2 ^ 3 by norm_num, Nat.padicValNat_def,
+    Nat.multiplicity_prime_pow]
 
 private theorem h48_diag_prod (D : Fin 3 → ZMod 2) :
     Multiplicative.ofAdd (Matrix.diagonal D) ∈ Subgroup.closure {xw 0 0, xw 1 1, xw 2 2} := by
@@ -2529,7 +2530,9 @@ private theorem h410_sym_card {c : ↥SL32} (hc : c * c = 1) (hc1 : c ≠ 1) :
     _ ≤ 16 := h410_card_Kt
 
 private theorem h410_padic (n j : ℕ) (hn : 0 < n) (h : n ≤ 2 ^ j) : padicValNat 2 n ≤ j := by
-  have hd : 2 ^ padicValNat 2 n ∣ n := pow_padicValNat_dvd
+  have hd : 2 ^ padicValNat 2 n ∣ n := by
+    rw [Nat.padicValNat_def]
+    exact pow_multiplicity_dvd 2 n
   have hle : 2 ^ padicValNat 2 n ≤ 2 ^ j := (Nat.le_of_dvd hn hd).trans h
   exact (Nat.pow_le_pow_iff_right (by norm_num)).1 hle
 
@@ -2544,7 +2547,7 @@ private theorem h410_card_WMod : Nat.card WMod = 2 ^ 9 := by
 
 private theorem h410_rk_V : rk WMod = 9 := by
   unfold rk
-  rw [h410_card_WMod, padicValNat.prime_pow]
+  rw [h410_card_WMod, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 private theorem h410_centr_dec : (Finset.univ.filter fun M : Matrix (Fin 3) (Fin 3) (ZMod 2) =>
     t02m * M = M * t02m ∧ M.det = 1).card ≤ 8 := by

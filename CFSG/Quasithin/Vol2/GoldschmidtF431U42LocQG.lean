@@ -47,7 +47,7 @@ theorem tG_mem_QG : C.tG ∈ C.QG := C.mem_QG.2 ⟨tPrime, tPrime_mem_QY, rfl⟩
 theorem QG_le_centralizer : C.QG ≤ Subgroup.centralizer ({C.tG} : Set G) := by
   intro g hg
   obtain ⟨q, hq, rfl⟩ := C.mem_QG.1 hg
-  rw [Subgroup.mem_centralizer_singleton_iff, tG_def, ← C.Φ2_mul (QY_le_P2 hq)
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, tG_def, ← C.Φ2_mul (QY_le_P2 hq)
     (Vsub_le_P2 tPrime_mem_Vsub), ← C.Φ2_mul (Vsub_le_P2 tPrime_mem_Vsub) (QY_le_P2 hq),
     (mem_QY_iff.1 hq).2]
 

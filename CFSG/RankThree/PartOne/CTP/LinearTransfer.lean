@@ -32,7 +32,7 @@ theorem mem_center_of_commutator_mem_center {S : Type*} [Group S] [Group.IsPerfe
     have hx : x ∈ commutator S := by
       rw [Group.IsPerfect.commutator_eq_top]
       trivial
-    exact Abelianization.commutator_subset_ker γ hx
+    exact Group.Abelianization.commutator_le_ker γ hx
   rw [Subgroup.mem_center_iff]
   intro x
   have := congrArg Subtype.val (hγ x)

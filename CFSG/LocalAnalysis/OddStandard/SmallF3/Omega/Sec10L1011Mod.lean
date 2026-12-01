@@ -162,6 +162,8 @@ theorem sec1011_five_comm_cube (σ1 σ2 : Equiv.Perm (Fin 5)) (h1 : σ1 ^ 3 = 1)
 
 theorem sec1011_alt5_normal_two (P : Subgroup ↥(alternatingGroup (Fin 5))) (hP : P.Normal)
     (h2 : IsPGroup 2 P) : P = ⊥ := by
+  have instSimple : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
+    alternatingGroup.isSimpleGroup (by simp)
   rcases Subgroup.Normal.eq_bot_or_eq_top P with h | h
   · exact h
   · exfalso

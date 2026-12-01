@@ -24,6 +24,7 @@ theorem not_A5_le_of_isDihedralOrder {Y : Type} [Group Y] {d : ℕ} (hY : IsDihe
   have : Group.IsSolvable Y := Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective
   have : Group.IsSolvable (alternatingGroup (Fin 5)) :=
     Group.isSolvable_of_isSolvable_injective (f := eX.symm.toMonoidHom) eX.symm.injective
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hc := (IsSimpleGroup.comm_iff_isSolvable (G := alternatingGroup (Fin 5))).mpr
     inferInstance
   have hnc : ¬ ∀ a b : alternatingGroup (Fin 5), a * b = b * a := by decide +kernel

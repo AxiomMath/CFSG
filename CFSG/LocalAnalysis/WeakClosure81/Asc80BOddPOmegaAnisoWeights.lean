@@ -32,14 +32,14 @@ private lemma wq_apply_mem {A B : Module.End K V} (hA2 : ∀ v, A (A v) = v)
     rw [mul_mul_mul_comm, hsq, htq, one_mul]
   rw [mem_wt]
   constructor
-  · simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply,
-      Module.End.mul_apply, map_add, map_smul, smul_add, smul_smul]
+  · simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self,
+      mul_apply_eq_comp, map_add, map_smul, smul_add, smul_smul]
     rw [hA2 v, hA2 (B v), hAB v]
     have hsst : s * (s * t) = t := by rw [← mul_assoc, hsq, one_mul]
     rw [hsq, hsst, one_smul]
     abel
-  · simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply,
-      Module.End.mul_apply, map_add, map_smul, smul_add, smul_smul]
+  · simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self,
+      mul_apply_eq_comp, map_add, map_smul, smul_add, smul_smul]
     rw [show B (A v) = A (B v) from (hAB v).symm, hB2 v,
       show B (A (B v)) = A (B (B v)) from (hAB (B v)).symm, hB2 v]
     have hts : t * s = s * t := mul_comm t s
@@ -53,8 +53,8 @@ private lemma wq_sum_apply {A B : Module.End K V} (s : K) (v : V) :
     (1 + s • A + (-1 : K) • B + (s * (-1 : K)) • (A * B)) v +
     (1 + (-s) • A + (1 : K) • B + ((-s) * (1 : K)) • (A * B)) v +
     (1 + (-s) • A + (-1 : K) • B + ((-s) * (-1 : K)) • (A * B)) v = (4 : K) • v := by
-  simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply,
-    Module.End.mul_apply, LinearMap.neg_apply, one_smul, neg_one_smul, mul_neg,
+  simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self,
+    mul_apply_eq_comp, LinearMap.neg_apply, one_smul, neg_one_smul, mul_neg,
     mul_one, neg_neg]
   module
 
@@ -63,8 +63,8 @@ private lemma wq_apply_eq_zero_of_A_eigen {A B : Module.End K V}
     (hAB : ∀ v, A (B v) = B (A v)) {s u t : K} {x : V} (hx : A x = s • x)
     (hu : u * s = -1) :
     (1 + u • A + t • B + (u * t) • (A * B)) x = 0 := by
-  simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply,
-    Module.End.mul_apply]
+  simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self,
+    mul_apply_eq_comp]
   have h1 : u • A x = (u * s) • x := by rw [hx, smul_smul]
   have h2 : (u * t) • (A (B x)) = ((u * t) * s) • B x := by
     rw [hAB x, hx, map_smul, smul_smul]
@@ -280,7 +280,7 @@ private lemma planes_of_two_weights {Q : QuadraticForm K V} {A B : Module.End K 
   have hker : LinearMap.ker (C + 1) = P := by
     apply le_antisymm
     · intro x hx
-      rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply] at hx
+      rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self] at hx
       have hCx : C x = -x := by
         rw [eq_neg_iff_add_eq_zero]
         exact hx
@@ -318,7 +318,7 @@ private lemma planes_of_two_weights {Q : QuadraticForm K V} {A B : Module.End K 
             (by norm_num) x
           simpa [hW2] using this)))
     · intro x hx
-      rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, hCcap x hx]
+      rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, hCcap x hx]
       exact neg_add_cancel x
   have hCperp : ∀ x ∈ qPerp Q P, C x ∈ qPerp Q P := by
     intro x hx
@@ -339,7 +339,7 @@ private lemma planes_of_two_weights {Q : QuadraticForm K V} {A B : Module.End K 
       rw [map_sub, hC2 x]
       abel
     have hyP : x - C x ∈ P := by
-      rw [← hker, LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, hyC]
+      rw [← hker, LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, hyC]
       exact neg_add_cancel _
     have hy0 : x - C x = 0 := by
       apply hPnd (x - C x) hyP

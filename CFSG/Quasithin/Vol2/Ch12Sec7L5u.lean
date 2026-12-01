@@ -33,7 +33,7 @@ theorem H1_subsingleton_of_central [Finite W] (ρ : Representation (ZMod 2) Γ W
   have hcomm : ∀ g : Γ, ∀ w : W, ψ (ρ g w) = ρ g (ψ w) := by
     intro g w
     simp only [hψ, LinearMap.sub_apply, LinearMap.id_apply, map_sub]
-    rw [← Module.End.mul_apply, ← map_mul, hz g, map_mul, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, hz g, map_mul, mul_apply_eq_comp]
   have hB : ∀ f ∈ JonesParshall.Z1 ρ, f ∈ JonesParshall.B1 ρ := by
     intro f hf
     obtain ⟨w₀, hw₀⟩ := hsurj (f z)
@@ -152,7 +152,7 @@ theorem lemma12_7_6_of
     intro v
     apply Additive.toMul.injective
     apply Subtype.ext
-    rw [hφv, Module.End.one_apply]
+    rw [hφv, one_apply_eq_self]
     have hvU : ((Additive.toMul v : ↥V) : G) ∈ QuasithinUnique.blockU L :=
       hUV ▸ (Additive.toMul v).2
     have hc := Subgroup.mem_centralizer_iff.mp (hblk.1.2.2.1.1 hvU).2 _ hyQ

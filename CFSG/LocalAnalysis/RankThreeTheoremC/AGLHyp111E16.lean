@@ -51,7 +51,7 @@ theorem not_hasPrimeConstraint_of_component {X : Type} [Group X] [Finite X] {p :
   have : Nontrivial ↥L := by
     by_contra h
     rw [not_nontrivial_iff_subsingleton] at h
-    have : Subsingleton (↥L ⧸ Subgroup.center ↥L) := inferInstance
+    have : Subsingleton (↥L ⧸ Subgroup.center ↥L) := Quotient.instSubsingletonQuotient _
     exact hsimple.toNontrivial.exists_pair_ne.elim fun a ha => ha.elim fun b hab =>
       hab (Subsingleton.elim _ _)
   have : Group.IsNilpotent ↥L := hLp.isNilpotent
@@ -294,6 +294,7 @@ theorem isSimpleGroup_of_isLinThreeFour' {K : Type} [Group K] (h : IsLinThreeFou
     CFSG.Quasithin.Vol2.Ch11.SecS.C11P9A.isSimpleGroup_projectiveSL_four hk
   exact e.isSimpleGroup
 
+omit [Finite G] in
 theorem isComponentOf_d1KBar {p : ℕ} {M H : Subgroup G}
     (hK : ∃ L : Subgroup (H ⧸ primeComplementCore (G := H) p), IsComponentOf L ⊤ ∧
       ¬ L ≤ d1X0 p M H) (hs : IsSimpleGroup (d1KBar p M H)) :
@@ -306,12 +307,14 @@ theorem isComponentOf_d1KBar {p : ℕ} {M H : Subgroup G}
     rintro rfl
     obtain ⟨-, -, -, hsimple⟩ := hL
     have : Subsingleton (↥(⊥ : Subgroup (H ⧸ primeComplementCore (G := H) p)) ⧸
-        Subgroup.center ↥(⊥ : Subgroup (H ⧸ primeComplementCore (G := H) p))) := inferInstance
+        Subgroup.center ↥(⊥ : Subgroup (H ⧸ primeComplementCore (G := H) p))) :=
+      Quotient.instSubsingletonQuotient _
     exact hsimple.toNontrivial.exists_pair_ne.elim fun a ha => ha.elim fun b hab =>
       hab (Subsingleton.elim _ _)
   rw [← eq_of_isSubnormal_of_isSimpleGroup hsub hs hne]
   exact hL
 
+omit [Finite G] in
 theorem isComponentOf_d1KBar_of_isLinThreeFour {p : ℕ} {M H : Subgroup G}
     (hK : ∃ L : Subgroup (H ⧸ primeComplementCore (G := H) p), IsComponentOf L ⊤ ∧
       ¬ L ≤ d1X0 p M H) (hL : IsLinThreeFour (d1KBar p M H)) :

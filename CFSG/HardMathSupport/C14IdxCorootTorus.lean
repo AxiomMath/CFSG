@@ -97,16 +97,21 @@ private lemma exists_nsmul_corootVec_eq_sum
       ((fun β (i : Fin τ.rank) => (β i : ℚ)) '' Ψ) :=
     toRat_mem_span_of_ofLattice_mem_span_real hγV
   have hratP : (fun i => (γ i : ℚ)) ∈ Submodule.span ℚ
-      ((fun p : Fin τ.rank → ℤ => ((↑) : ℤ → ℚ) ∘ p) '' (AddSubgroup.closure Ψ)) := by
+      (((AddSubgroup.closure Ψ).map ((Int.castAddHom ℚ).compLeft (Fin τ.rank))) :
+        Set (Fin τ.rank → ℚ)) := by
     refine Submodule.span_mono ?_ hrat
     rintro _ ⟨β, hβ, rfl⟩
     exact ⟨β, AddSubgroup.subset_closure hβ, rfl⟩
   obtain ⟨N, hN, p, hp, hpx⟩ :=
-    TauCeti.AddSubgroup.exists_nat_mul_eq_intCast_of_mem_span
-      (P := AddSubgroup.closure Ψ) hratP
+    (AddSubgroup.mem_rat_span_iff_exists_nsmul_mem
+      ((AddSubgroup.closure Ψ).map ((Int.castAddHom ℚ).compLeft (Fin τ.rank)))).1 hratP
+  have hpx' : ∀ i, (p i : ℚ) = (N : ℚ) * (γ i : ℚ) := by
+    intro i
+    have := congrFun hpx i
+    simpa [AddMonoidHom.compLeft_apply, Pi.smul_apply, nsmul_eq_mul] using this
   have hpγ : p = (N : ℤ) • γ := by
     ext i
-    exact_mod_cast hpx i
+    exact_mod_cast hpx' i
   have hp' : p ∈ Submodule.span ℤ (id '' Ψ) := by
     rw [Set.image_id, ← Submodule.mem_toAddSubgroup, Submodule.span_int_eq_addSubgroupClosure]
     exact hp

@@ -344,11 +344,15 @@ theorem e7_a2_factor_of_perm [IsAlgClosed L] {ℓ f : ℕ} (hℓ : ℓ.Prime) (h
 
 theorem simple_smul_a2Weight_zero : ∀ k : Fin 3,
     simple Tag.E7 (e7Index 0) • a2Weight k = a2Weight (Equiv.swap (0 : Fin 3) 1 k) := by
-  decide +kernel
+  intro k
+  rw [simple_smul, CFSG.Blueprint.Chevalley.reflect]
+  decide +revert +kernel
 
 theorem simple_smul_a2Weight_two : ∀ k : Fin 3,
     simple Tag.E7 (e7Index 2) • a2Weight k = a2Weight (Equiv.swap (1 : Fin 3) 2 k) := by
-  decide +kernel
+  intro k
+  rw [simple_smul, CFSG.Blueprint.Chevalley.reflect]
+  decide +revert +kernel
 
 theorem exists_perm_of_mem_parabolicWeylGroup {g : WeylGroup Tag.E7}
     (hg : g ∈ parabolicWeylGroup Tag.E7 support13) :

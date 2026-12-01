@@ -165,9 +165,12 @@ private theorem factorial_div_two_ne {V c k : ℕ} (hV : 12 ≤ V) (hdvd : 2 ^ V
     rw [hfact, pow_succ, mul_comm 2 c]
     exact Nat.mul_dvd_mul_right hdvd 2
   have hk0 : k ≠ 0 := by omega
-  have h1 : V + 1 ≤ padicValNat 2 k.factorial :=
-    (padicValNat_dvd_iff_le (p := 2) (Nat.factorial_ne_zero k)).1 hpow
-  have h2 : padicValNat 2 k.factorial < k := padicValNat_factorial_lt_of_ne_zero 2 hk0
+  have h1 : V + 1 ≤ padicValNat 2 k.factorial := by
+    rw [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le (p := 2) (Nat.factorial_ne_zero k)).1 hpow
+  have h2 : padicValNat 2 k.factorial < k := by
+    rw [Nat.padicValNat_def]
+    exact multiplicity_factorial_lt_of_ne_zero 2 hk0
   have hkV : V + 2 ≤ k := by omega
   have hbase : 2 ^ (6 * k - 20) ≤ k.factorial ^ 2 := two_pow_le_factorial_sq (by omega)
   have hle : 2 ^ (6 * V - 8) ≤ k.factorial ^ 2 := by

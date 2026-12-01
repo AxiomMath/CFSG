@@ -41,7 +41,7 @@ theorem map_transvection {i j : Fin 3} (hij : i ≠ j) (f : L →+* L) (c : L) :
       Matrix.SpecialLinearGroup.transvection hij (f c) := by
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.map_apply_coe, CFSG.LinearGroups.coe_transvection,
-    CFSG.LinearGroups.coe_transvection, RingHom.mapMatrix_apply]
+    CFSG.LinearGroups.coe_transvection]
   ext k l
   simp only [Matrix.add_apply, Matrix.map_apply, Matrix.one_apply, Matrix.single_apply]
   split_ifs <;> simp

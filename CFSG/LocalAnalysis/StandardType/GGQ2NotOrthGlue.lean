@@ -220,7 +220,7 @@ theorem ggQ2Prop898NotOrth_of_pieces (hLB : GGLBalanceInput)
         have hsum : g (g v) + g v = -v := add_eq_zero_iff_eq_neg.mp (hgE.2 v)
         have h3v := hgE.2 (g v)
         rw [add_assoc, hsum, add_neg_eq_zero] at h3v
-        rw [pow_three, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+        rw [pow_three, mul_apply_eq_comp, mul_apply_eq_comp]
         change g (g (g v)) = v
         exact h3v
       have h3 : ψ ^ 3 = 1 := by

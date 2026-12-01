@@ -319,13 +319,13 @@ theorem eq_bot_of_pointwise_centralizer {T : Type*} [Group T] [Finite T]
   have hWL : W ≤ L := by
     rintro _ ⟨y, hy, rfl⟩
     refine Subgroup.mem_inf.2 ⟨hB ⟨y, rfl⟩, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      (Subgroup.mem_centralizer_singleton_iff.1 hy)]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.1 hy).map (MulAut.conj : T →* MulAut T)
   have hWnorm : ∀ y ∈ L, ∀ w ∈ W, y * w * y⁻¹ ∈ W := by
     rintro y hy _ ⟨z, hz, rfl⟩
-    have hz' : z * x = x * z := Subgroup.mem_centralizer_singleton_iff.1 hz
     refine ⟨y z, Subgroup.mem_centralizer_singleton_iff.2 ?_, by rw [conj_apply_mulAut]⟩
-    rw [← hfixu y hy, ← map_mul, hz', map_mul]
+    have hz' : Commute z x := Subgroup.mem_centralizer_singleton_iff.1 hz
+    simpa only [Commute, SemiconjBy, hfixu y hy] using hz'.map y
   have hSnorm : ∀ y ∈ L, ∀ s ∈ S, y * s * y⁻¹ ∈ S := by
     intro y hy s hs
     have := hSn.conj_mem ⟨s, hSC hs⟩ (Subgroup.mem_subgroupOf.2 hs) ⟨y, hy⟩

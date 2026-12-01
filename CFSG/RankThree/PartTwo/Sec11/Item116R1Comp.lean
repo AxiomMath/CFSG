@@ -281,9 +281,9 @@ theorem pCore_two_centralizer_mul_le {X : Type*} [Group X] [Finite X]
     Subgroup.mem_centralizer_iff.mp
       (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hbot hd) c hc
   have hdC : d ∈ Subgroup.centralizer ({c * d} : Set X) :=
-    Subgroup.mem_centralizer_singleton_iff.mpr (by rw [← mul_assoc, ← hcd])
+    Subgroup.mem_centralizer_singleton_iff.mpr (Commute.mul_right (Commute.symm hcd) (Commute.refl d))
   have hcC : c ∈ Subgroup.centralizer ({c * d} : Set X) :=
-    Subgroup.mem_centralizer_singleton_iff.mpr (by rw [mul_assoc, ← hcd])
+    Subgroup.mem_centralizer_singleton_iff.mpr (Commute.mul_right (Commute.refl c) hcd)
   intro x hx
   exact compJ3_fix_of_mem h1 h2 hne hZ1 hZ2 hd hc hd3 hc3
     (inSubgroup (CFSG.pCore 2) (Subgroup.centralizer ({c * d} : Set X)))

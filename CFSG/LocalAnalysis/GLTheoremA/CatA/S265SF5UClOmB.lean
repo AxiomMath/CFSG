@@ -57,7 +57,9 @@ theorem false_of_component_orthDerived_five {K : Type} [Field K] [Finite K] {f e
     obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective ((scalars K V).subgroupOf (orthDerived Q)) g
     rw [Subgroup.mem_map_iff_mem hρinj, Subgroup.mem_centralizer_singleton_iff,
       Subgroup.mem_centralizer_singleton_iff, show (QuotientGroup.mk x : ProjOrthDerived Q) = ρ x
-        from rfl, ← map_mul, ← map_mul, hρinj.eq_iff]
+        from rfl]
+    simp only [Commute, SemiconjBy]
+    rw [← map_mul, ← map_mul, hρinj.eq_iff]
   rw [hN] at hJ
   have hSL : ∀ (m k : ℕ) (E : Type) [Field E] [Finite E], 2 ≤ m → 1 ≤ k → Nat.card E = 2 ^ k →
       (Matrix.SpecialLinearGroup (Fin m) E ≃* ↥J) → False := by

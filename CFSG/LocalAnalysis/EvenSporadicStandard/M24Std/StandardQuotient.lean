@@ -56,8 +56,9 @@ theorem centralizer_mk_fusionOddCore_eq {X : Type*} [Group X] [Finite X] {z : X}
     exact h
   · refine sup_le ?_ (zpowers_le.2 (mem_centralizer_singleton_iff.2 rfl))
     rintro _ ⟨h, hh, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.1 (SeitzReduction.le_centralizer_of_mem_centralizer hz' hh)]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
+    exact congrArg _ (mem_centralizer_singleton_iff.1
+      (SeitzReduction.le_centralizer_of_mem_centralizer hz' hh)).eq
 
 theorem standardQuotient_of_normal {X : Type*} [Group X] [Finite X] {z : X} {H : Subgroup X}
     (hz : orderOf z = 2) (hH : IsSimpleGroup H) (hnab : ∃ a b : H, a * b ≠ b * a)

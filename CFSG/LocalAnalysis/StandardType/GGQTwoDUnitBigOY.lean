@@ -25,7 +25,7 @@ private def plh_fixSub (V₀ : Submodule (ZMod 2) V) : Subgroup (V ≃ₗ[ZMod 2
   carrier := {g | ∀ x ∈ V₀, g x = x}
   one_mem' := fun _ _ => rfl
   mul_mem' := fun {a b} ha hb x hx => by
-    rw [LinearEquiv.mul_apply, hb x hx, ha x hx]
+    rw [mul_apply_eq_comp, hb x hx, ha x hx]
   inv_mem' := fun {a} ha x hx => by
     have h : a⁻¹ x = a⁻¹ (a x) := by rw [ha x hx]
     rw [h]

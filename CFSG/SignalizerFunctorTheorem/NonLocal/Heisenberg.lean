@@ -31,11 +31,11 @@ theorem card_le_finrank_of_translations [IsAlgClosed F] [FiniteDimensional F W]
   have hχz₀ : χ ⟨z₀, hZA hz₀Z⟩ ≠ 1 := by
     intro h
     apply hTw
-    rw [LinearMap.sub_apply, hev0 ⟨z₀, hZA hz₀Z⟩, h, one_smul, Module.End.one_apply, sub_self]
+    rw [LinearMap.sub_apply, hev0 ⟨z₀, hZA hz₀Z⟩, h, one_smul, one_apply_eq_self, sub_self]
   have hχmul : ∀ a b : A, χ (a * b) = χ a * χ b := by
     intro a b
     have h1 : ρ ((a * b : A) : G) w₀ = (χ a * χ b) • w₀ := by
-      rw [Subgroup.coe_mul, map_mul, Module.End.mul_apply, hev0 b, map_smul, hev0 a, smul_smul,
+      rw [Subgroup.coe_mul, map_mul, mul_apply_eq_comp, hev0 b, map_smul, hev0 a, smul_smul,
         mul_comm]
     have h2 := hev0 (a * b)
     rw [h1] at h2
@@ -47,7 +47,7 @@ theorem card_le_finrank_of_translations [IsAlgClosed F] [FiniteDimensional F W]
     rcases mul_eq_zero.mp h3 with h | h
     · exfalso
       have := hev0 1
-      rw [h, zero_smul, Subgroup.coe_one, map_one, Module.End.one_apply] at this
+      rw [h, zero_smul, Subgroup.coe_one, map_one, one_apply_eq_self] at this
       exact hw0 this
     · exact sub_eq_zero.mp h
   have hχne : ∀ a : A, χ a ≠ 0 := by
@@ -92,7 +92,7 @@ theorem card_le_finrank_of_translations [IsAlgClosed F] [FiniteDimensional F W]
     intro i a
     show ρ a (ρ (y i) w₀) = χ ⟨(y i)⁻¹ * a * y i, hconj i a⟩ • ρ (y i) w₀
     have h1 : ρ a (ρ (y i) w₀) = ρ (y i) (ρ ((y i)⁻¹ * a * y i) w₀) := by
-      rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
       congr 2
       group
     rw [h1, hev0 ⟨(y i)⁻¹ * a * y i, hconj i a⟩, map_smul]
@@ -100,7 +100,7 @@ theorem card_le_finrank_of_translations [IsAlgClosed F] [FiniteDimensional F W]
     intro i h
     apply hw0
     have : ρ (y i)⁻¹ (ρ (y i) w₀) = w₀ := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     rw [← this]
     exact (congrArg (ρ (y i)⁻¹) h).trans (map_zero _)
   have hχ'inj : Function.Injective χ' := by

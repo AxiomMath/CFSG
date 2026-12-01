@@ -20,7 +20,7 @@ theorem padicValNat_two_choose_top {n a : ℕ} (h1 : 2 ^ a ≤ n) (h2 : n < 2 ^ 
     refine Nat.log_lt_of_lt_pow (by omega) ?_
     have : 2 ^ (a + 2) = 2 ^ (a + 1) + 2 ^ (a + 1) := by ring
     omega
-  rw [padicValNat_choose' hb]
+  rw [Nat.padicValNat_def, multiplicity_choose' hb]
   rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
   intro i hi
   rw [Finset.mem_Ico] at hi
@@ -52,11 +52,13 @@ theorem padicValNat_two_factorial_top {n a : ℕ} (ha : 1 ≤ a) (h1 : 2 ^ a ≤
   have hna : (n - 2 ^ a).factorial ≠ 0 := Nat.factorial_ne_zero _
   have e : padicValNat 2 n.factorial = padicValNat 2 (n.choose (2 ^ a)) +
       padicValNat 2 (2 ^ a).factorial + padicValNat 2 (n - 2 ^ a).factorial := by
-    rw [← h, padicValNat.mul (mul_ne_zero hc0 h2a) hna, padicValNat.mul hc0 h2a]
+    simp only [Nat.padicValNat_def]
+    rw [← h, Nat.multiplicity_mul (mul_ne_zero hc0 h2a) hna, Nat.multiplicity_mul hc0 h2a]
   have e2 : padicValNat 2 (2 ^ a).factorial =
       padicValNat 2 (2 ^ (a - 1)).factorial + 2 ^ (a - 1) := by
+    simp only [Nat.padicValNat_def]
     rw [hk]
-    exact padicValNat_factorial_mul _
+    exact multiplicity_factorial_mul (p := 2) (n := 2 ^ (a - 1))
   omega
 
 theorem exists_fpf_involution {n a : ℕ} (ha : 2 ≤ a) (h : 2 ^ a ≤ n) :
@@ -108,13 +110,15 @@ theorem padicValNat_card_centralizer_alt {n a : ℕ} (ha : 2 ≤ a) (h1 : 2 ^ a 
     mul_ne_zero (pow_ne_zero _ two_ne_zero) (Nat.factorial_ne_zero _)
   have hne3 : (2 ^ (a - 1)).factorial ≠ 0 := Nat.factorial_ne_zero _
   have e1 : padicValNat 2 (N * 2) = padicValNat 2 N + 1 := by
-    rw [padicValNat.mul hNpos.ne' two_ne_zero, padicValNat.self (by norm_num)]
+    simp only [Nat.padicValNat_def]
+    rw [Nat.multiplicity_mul hNpos.ne' two_ne_zero, Nat.multiplicity_self (by norm_num)]
   have e2 : padicValNat 2 ((n - 2 * 2 ^ (a - 1)).factorial *
       (2 ^ (2 ^ (a - 1)) * (2 ^ (a - 1)).factorial)) =
       padicValNat 2 (n - 2 * 2 ^ (a - 1)).factorial +
         (2 ^ (a - 1) + padicValNat 2 (2 ^ (a - 1)).factorial) := by
-    rw [padicValNat.mul hne1 hne2, padicValNat.mul (pow_ne_zero _ two_ne_zero) hne3,
-      padicValNat.prime_pow]
+    simp only [Nat.padicValNat_def]
+    rw [Nat.multiplicity_mul hne1 hne2, Nat.multiplicity_mul (pow_ne_zero _ two_ne_zero) hne3,
+      Nat.multiplicity_prime_pow]
   have e3 := padicValNat_two_factorial_top (n := n) (a := a) (by omega) h1 h2
   rw [hD, e2] at e1
   rw [← hk2] at e3
@@ -158,8 +162,10 @@ theorem exists_hub {n : ℕ} (hn : 8 ≤ n) {K : Type} [Group K] [Finite K] (C :
   have hP'card : Nat.card P' = 2 ^ (Nat.card D).factorization 2 := by
     rw [hP', Subgroup.card_map_of_injective D.subtype_injective, P.card_eq_multiplicity]
   have hS₀card : Nat.card (P'.comap C.ρ) = 2 ^ (Nat.card K).factorization 2 := by
+    have hval' : multiplicity 2 (Nat.card D) + 1 = multiplicity 2 n.factorial := by
+      simpa only [Nat.padicValNat_def] using hval
     rw [C.card_comap hP'A, hP'card, Nat.factorization_def _ Nat.prime_two,
-      Nat.factorization_def _ Nat.prime_two, hKcard, ← hval, pow_succ]
+      Nat.factorization_def _ Nat.prime_two, hKcard, ← hval', pow_succ]
     ring
   set S : Sylow 2 K := Sylow.ofCard (P'.comap C.ρ) hS₀card with hS
   obtain ⟨y, hy⟩ := C.exists_ρ_eq (Perm.mem_alternatingGroup.1 (hP'A hcP'))

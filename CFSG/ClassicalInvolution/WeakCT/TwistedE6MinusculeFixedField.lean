@@ -200,9 +200,9 @@ theorem twistedA2Actor_fixes_su (f : ℕ) [NeZero f] :
         GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) =
       ((Matrix.GeneralLinearGroup.map (σ : F →+* F) (A : GL (Fin 3) F))⁻¹ :
         GL (Fin 3) F) := by
-    have h := TauCeti.adjugateGL_eq_inv
-      (g := Matrix.GeneralLinearGroup.map (σ : F →+* F) (A : GL (Fin 3) F)) hdet
-    simpa [TauCeti.adjugateGL_val] using
+    have h := (Matrix.GeneralLinearGroup.adjugate_eq_inv_iff
+      (g := Matrix.GeneralLinearGroup.map (σ : F →+* F) (A : GL (Fin 3) F))).mpr hdet
+    simpa [Matrix.GeneralLinearGroup.coe_adjugate] using
       congrArg (fun g : GL (Fin 3) F => (g : Matrix (Fin 3) (Fin 3) F)) h
   have hleft : (↑(inverseTransposeSL 3 F
       (Matrix.SpecialLinearGroup.map (σ : F →+* F) (CFSG.ClassicalInvolution.Models.suToSL σ 3 A))) :

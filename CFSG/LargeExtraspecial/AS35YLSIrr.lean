@@ -63,7 +63,7 @@ theorem isom_of_mem_closure_YL {D : Set (V ≃ₗ[ZMod 2] V)} (hisom : ∀ d ∈
   induction hg using Subgroup.closure_induction with
   | mem d hd => exact hisom d hd
   | one => exact fun v => rfl
-  | mul a b _ _ ha hb => exact fun v => by rw [LinearEquiv.mul_apply, ha, hb]
+  | mul a b _ _ ha hb => exact fun v => by rw [mul_apply_eq_comp, ha, hb]
   | inv a _ ha =>
     intro v
     rw [← ha (a⁻¹ v)]
@@ -79,7 +79,7 @@ theorem orthogonal_inv_YL {D : Set (V ≃ₗ[ZMod 2] V)} (hinvol : ∀ d ∈ D, 
   rw [OrthoF2.mem_orthogonal_iff_polar] at hu ⊢
   intro w hw
   have hdw : d (d w) = w := by
-    rw [← LinearEquiv.mul_apply, hinvol d hd]
+    rw [← mul_apply_eq_comp, hinvol d hd]
     rfl
   rw [← hdw, polar_map_YL (hisom d hd)]
   exact hu _ (hW d hd w hw)
@@ -239,11 +239,11 @@ theorem lbarIrred_of_fixFree_YL (hS : S.SixHyp) (hst : S.Asc512Standing)
     | mem σ hσ => exact hv _ (hmemD hσ)
     | one => rfl
     | mul a b _ _ ha hb =>
-      simp only [Subgroup.coe_mul, LinearEquiv.mul_apply]
+      simp only [Subgroup.coe_mul, mul_apply_eq_comp]
       rw [hb, ha]
     | inv a _ ha =>
       have e := congrArg (((a⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)) ha
-      rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, inv_mul_cancel] at e
+      rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, inv_mul_cancel] at e
       exact e.symm
   have hsqD : ∀ d ∈ D, ∀ e ∈ D, orderOf (d * e) = 4 → (d * e) ^ 2 ∈ D := by
     rintro _ ⟨σ, hσ, rfl⟩ _ ⟨τ, hτ, rfl⟩ h4

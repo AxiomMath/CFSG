@@ -82,7 +82,7 @@ theorem coordinatePGLAction_mem_field_centralizer_iff (K : Type u) [Field K] [Fi
     have hc := coordinatePGLAction_field_conjugation K sigma g
     rw [h] at hc
     have hm := congrArg (fun a : Equiv.Perm (Omega K) => a * fieldExtension K sigma) hc
-    simpa only [mul_assoc, inv_mul_cancel, mul_one] using hm
+    simpa only [Commute, SemiconjBy, mul_assoc, inv_mul_cancel, mul_one] using hm
 
 theorem subfieldCoordinateImage_eq_D_centralizer (K : Type u) [Field K] [Finite K]
     (sigma : K ≃+* K) (hsigma : orderOf sigma = 2) :

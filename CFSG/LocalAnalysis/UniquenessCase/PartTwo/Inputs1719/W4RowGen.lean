@@ -67,7 +67,7 @@ theorem le_rkIdx_of_gen (hW : ∀ w : W, w * w = 1) {L : Subgroup (MulAut W)} (h
   have h2 := two_pow_le_of_pow_le ⟨m, hm⟩ h hρ
   rw [hm] at h2
   have hρm : ρ ≤ m := (Nat.pow_le_pow_iff_right (by norm_num)).1 h2
-  rwa [rkIdx, hm, padicValNat.prime_pow]
+  rwa [rkIdx, hm, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem le_rk_of_gen (hW : ∀ w : W, w ^ 2 = 1) {L : Subgroup (MulAut W)} {S : Type} [Group S]
     (e : CQ L ≃* S) {k p ρ : ℕ} [Fact p.Prime] (hk : 0 < k) (hp2 : p ≠ 2)
@@ -211,7 +211,7 @@ theorem le_mParam_of_gen_out2 (hW : ∀ w : W, w ^ 2 = 1) {Y L : Subgroup (MulAu
         have h2 := two_pow_le_of_pow_le ⟨m, hm⟩ h hρq
         rw [hm] at h2
         have hρm : ρ ≤ m := (Nat.pow_le_pow_iff_right (by norm_num)).1 h2
-        rwa [rkIdx, hm, padicValNat.prime_pow]
+        rwa [rkIdx, hm, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   · rw [ite_eq_right hEven]
     exact le_rk_of_gen hW e hk hp2 hpS hρ
 

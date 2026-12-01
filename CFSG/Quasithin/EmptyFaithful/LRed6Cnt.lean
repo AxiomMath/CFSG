@@ -55,7 +55,8 @@ theorem card_inf_ge [Finite G] {L R Γ : Subgroup G} (hLΓ : L ≤ Γ) (hRΓ : R
   have hv : padicValNat 2 (Nat.card ↥Γ) = m + padicValNat 2 (Nat.card ↥L) := by
     rw [← h1, hm]
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    rw [padicValNat.mul (by positivity) hLpos.ne', padicValNat.prime_pow]
+    rw [Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) hLpos.ne',
+      Nat.multiplicity_prime_pow, Nat.padicValNat_def]
   have h2 : (R ⊓ L).relIndex R ≤ 2 ^ m := by
     rw [inf_comm, Subgroup.inf_relIndex_right, ← hm]
     exact Subgroup.relIndex_le_of_le_right hRΓ (by

@@ -153,7 +153,8 @@ theorem u4OddInner429 : U4OddInner429 := by
     exact hρU k
   have hK₂C : K₂ ≤ Subgroup.centralizer {ρ x} := by
     rintro _ ⟨k, hk, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hxK k hk]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact ((hxKc k hk).map ρ).symm
   have hK₂p : ⁅K₂, K₂⁆ = K₂ := by
     rw [hK₂, ← Subgroup.map_commutator, Subgroup.commutator_eq_self]
   have hE₂K : E₂ ≤ K₂ := Subgroup.map_mono hEK

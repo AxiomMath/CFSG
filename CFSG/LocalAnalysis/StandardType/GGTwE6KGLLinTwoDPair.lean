@@ -24,7 +24,8 @@ private theorem padicValNat_three_ordA_two_le_linTwo {r : ℕ} (hr : r ≤ 8) :
     padicValNat 3 (ordA r 2) ≤ 5 := by
   obtain ⟨h0, h6⟩ := ordA_two_facts_linTwo hr
   by_contra h
-  exact h6 ((padicValNat_dvd_iff_le_of_ne_one (by norm_num) h0.ne').2 (by omega))
+  rw [Nat.padicValNat_def] at h
+  exact h6 ((Nat.pow_dvd_iff_le_multiplicity (by norm_num) h0.ne').2 (by omega))
 
 private theorem not_ordTrialityD4_dvd_ordA_linTwo {r n : ℕ} (hr1 : 1 ≤ r) (hr : r + 1 ≤ 9)
     (hn : 1 ≤ n) : ¬ ordTrialityD4 (2 ^ n) ∣ ordA r 2 := by
@@ -94,8 +95,9 @@ theorem ggInndiagOnCompAt_A_two_dPair {lab : LargeEvenLabel} (hlab : LargeEvenIn
   have hn0 : n ≠ 0 := by
     rintro rfl
     norm_num at hn3
-  have h1 : 1 ≤ padicValNat 3 (2 ^ n + 1) :=
-    @one_le_padicValNat_of_dvd 3 _ ⟨Nat.prime_three⟩ (by positivity) hn3
+  have h1 : 1 ≤ padicValNat 3 (2 ^ n + 1) := by
+    rw [Nat.padicValNat_def]
+    exact @one_le_multiplicity_of_dvd 3 _ ⟨Nat.prime_three⟩ (by positivity) hn3
   rw [card_quotient_center_of_D4_marking hmark, hc, hn, pow_one,
     padicValNat_three_ordD_four ((Nat.even_pow' hn0).2 even_two) (Nat.le_self_pow hn0 2) hn3]
   have := padicValNat_three_ordA_two_le_linTwo (r := lab.rank) (by omega)

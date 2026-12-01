@@ -171,8 +171,8 @@ theorem printedHull (r : ℕ) : PrintedHull r where
         (by rw [← map_mul, ha2, map_one])
       intro y hy
       rw [Subgroup.mem_centralizer_singleton_iff] at hy
-      have hy' : secEmb Ω w y ∈ Subgroup.centralizer ({secEmb Ω w a} : Set G) := by
-        rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hy]
+      have hy' : secEmb Ω w y ∈ Subgroup.centralizer ({secEmb Ω w a} : Set G) :=
+        Subgroup.mem_centralizer_singleton_iff.mpr (hy.map (secEmb Ω w))
       exact Subgroup.mem_comap.mpr (hC' hy')
 
 instance instPrintedHull (r : ℕ) : PrintedHull r := printedHull r

@@ -117,7 +117,7 @@ private theorem l10lG1_exists_units_of_pow_three
     have h4 : (a j : L) ^ 4 = (a j : L) := by
       rw [← Units.val_pow_eq_pow_val, h4u]
     exact mem_algebraicClosure_iff.2 ⟨Polynomial.X ^ 4 - Polynomial.X,
-      FiniteField.X_pow_card_sub_X_ne_zero (ZMod 2) (by norm_num), by simp [h4]⟩
+      Polynomial.X_pow_sub_X_ne_zero (R := ZMod 2) (by norm_num), by simp [h4]⟩
   refine ⟨fun j => Units.mk0 (⟨a j, halg j⟩ : algebraicClosure (ZMod 2) L) ?_, ?_⟩
   · intro h
     exact (a j).ne_zero (congrArg Subtype.val h)

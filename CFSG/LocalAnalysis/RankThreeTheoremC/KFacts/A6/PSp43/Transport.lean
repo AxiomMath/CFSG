@@ -19,9 +19,9 @@ theorem map_centralizer_singleton (hι : Function.Injective ι) (z : G) :
     mem_centralizer_singleton_iff]
   constructor
   · rintro ⟨y, hy, rfl⟩
-    exact ⟨⟨y, rfl⟩, by rw [← map_mul, ← map_mul, hy]⟩
+    exact ⟨⟨y, rfl⟩, hy.map ι⟩
   · rintro ⟨⟨y, rfl⟩, hy⟩
-    exact ⟨y, hι (by rw [map_mul, map_mul]; exact hy), rfl⟩
+    exact ⟨y, hι (by rw [map_mul, map_mul]; exact hy.eq), rfl⟩
 
 theorem comm_of_map {A : Subgroup G} (hA : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x) :
     ∀ x ∈ A.map ι, ∀ y ∈ A.map ι, x * y = y * x := by

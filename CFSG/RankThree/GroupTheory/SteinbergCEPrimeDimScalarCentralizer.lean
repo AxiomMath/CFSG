@@ -39,7 +39,7 @@ theorem semidirect_rep_mem {k : Type*} [Field k] {V : Type*} [AddCommGroup V] [M
     {W : Submodule k V} (hN : ∀ n, ∀ v ∈ W, ρ (SemidirectProduct.inl n) v ∈ W)
     (hG : ∀ g, ∀ v ∈ W, ρ (SemidirectProduct.inr g) v ∈ W) : ∀ x, ∀ v ∈ W, ρ x v ∈ W := by
   intro x v hv
-  rw [← SemidirectProduct.inl_left_mul_inr_right x, map_mul, Module.End.mul_apply]
+  rw [← SemidirectProduct.inl_left_mul_inr_right x, map_mul, mul_apply_eq_comp]
   exact hN _ _ (hG _ _ hv)
 
 section DualAction
@@ -114,14 +114,14 @@ theorem rep_inr_mem_signWeightSpace (ρ : Representation k (R ⋊[φ] H) V) (h :
     group
   have hv' := hv ((φ h)⁻¹ a)
   simp only [MonoidHom.comp_apply] at hv' ⊢
-  rw [← Module.End.mul_apply, ← map_mul, hconj, map_mul, Module.End.mul_apply, hv', map_smul,
+  rw [← mul_apply_eq_comp, ← map_mul, hconj, map_mul, mul_apply_eq_comp, hv', map_smul,
     dualAct_ofMul]
 
 omit [Module (ZMod 2) (Additive R)] in
 theorem rep_inr_inv_apply_rep_inr (ρ : Representation k (R ⋊[φ] H) V) (h : H) (v : V) :
     ρ (SemidirectProduct.inr h⁻¹) (ρ (SemidirectProduct.inr h) v) = v := by
-  rw [← Module.End.mul_apply, ← map_mul, ← map_mul, inv_mul_cancel, map_one, map_one,
-    Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, ← map_mul, inv_mul_cancel, map_one, map_one,
+    one_apply_eq_self]
 
 theorem signWeightSpace_dualAct_ne_bot (ρ : Representation k (R ⋊[φ] H) V) (h : H)
     {χ : Module.Dual (ZMod 2) (Additive R)}
@@ -174,7 +174,7 @@ theorem card_le_two_of_signWeightSpace_eq_top [Finite R] (ρ : Representation k 
       intro v
       have hv : v ∈ signWeightSpace ρ χ := by rw [hχ]; exact Submodule.mem_top
       rw [(mem_signWeightSpace ρ χ v).mp hv, ofMul_toMul, hx, ZMod.val_zero, pow_zero, one_smul,
-        Module.End.one_apply]
+        one_apply_eq_self]
     have h2 : Additive.toMul x = 1 := hinj (h1.trans (map_one ρ).symm)
     rw [← ofMul_toMul x, h2, ofMul_one]
   have h := Nat.card_le_card_of_injective _ hker
@@ -273,23 +273,23 @@ theorem prime_dimensional_irreducible_elementary_two_action_scalar_centralizer {
       intro a
       have hva : ρ (SemidirectProduct.inl a) v = _ := hv a
       change ρ (SemidirectProduct.inl a) ((T : Module.End k V) v) = _
-      rw [← Module.End.mul_apply, ← (hT _).eq, Module.End.mul_apply, hva, map_smul]
-    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (⟨v, hv⟩ : signWeightSpace ρR χ)
+      rw [← mul_apply_eq_comp, ← (hT _).eq, mul_apply_eq_comp, hva, map_smul]
+    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨v, hv⟩ : signWeightSpace ρR χ)
       fun h => hv0 (congrArg Subtype.val h)).mp hline ⟨_, hTv⟩
     have hcv : (T : Module.End k V) v = c • v := (congrArg Subtype.val hc).symm
     have hker : ∀ g, ∀ w ∈ LinearMap.ker ((T : Module.End k V) - c • 1),
         ρ g w ∈ LinearMap.ker ((T : Module.End k V) - c • 1) := by
       intro g w hw
       rw [LinearMap.mem_ker] at hw ⊢
-      rw [LinearMap.sub_apply, ← Module.End.mul_apply, (hT g).eq, Module.End.mul_apply,
-        LinearMap.smul_apply, Module.End.one_apply, ← map_smul, ← map_sub]
-      rw [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply] at hw
+      rw [LinearMap.sub_apply, ← mul_apply_eq_comp, (hT g).eq, mul_apply_eq_comp,
+        LinearMap.smul_apply, one_apply_eq_self, ← map_smul, ← map_sub]
+      rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self] at hw
       rw [hw, map_zero]
     rcases eq_bot_or_eq_top_of_isIrreducible hρ _ hker with h | h
     · exfalso
       apply hv0
       have hvker : v ∈ LinearMap.ker ((T : Module.End k V) - c • 1) := by
-        rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply,
+        rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
           hcv, sub_self]
       rw [h] at hvker
       exact (Submodule.mem_bot k).mp hvker

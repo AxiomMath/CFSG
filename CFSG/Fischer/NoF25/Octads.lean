@@ -84,7 +84,7 @@ theorem card_symmDiff_add_two_mul (A B : Finset ι) :
   have h1 := Finset.card_sdiff_add_card_inter A B
   have h2 := Finset.card_sdiff_add_card_inter B A
   have e : (symmDiff A B).card = (A \ B).card + (B \ A).card := by
-    rw [symmDiff_def, Finset.sup_eq_union, Finset.card_union_of_disjoint disjoint_sdiff_sdiff]
+    rw [symmDiff_def, Finset.card_union_of_disjoint disjoint_sdiff_sdiff]
   rw [Finset.inter_comm B A] at h2
   omega
 

@@ -92,7 +92,7 @@ theorem relIndex_centralizer_le_ncard {K : Subgroup G} {y : G} {S : Set G} (hSf 
     intro a b
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff,
       conj_eq_conj_iff_inv_mul_commute]
-    simp
+    exact commute_iff_eq _ _
   let f : K ⧸ (centralizer {y}).subgroupOf K → S :=
     Quotient.lift (fun k : K => (⟨(k : G) * y * (k : G)⁻¹, hS k k.2⟩ : S)) (fun a b hab =>
       Subtype.ext ((key a b).1 (QuotientGroup.leftRel_apply.mp hab)))

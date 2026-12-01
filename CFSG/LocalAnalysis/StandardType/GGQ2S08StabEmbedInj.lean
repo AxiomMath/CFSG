@@ -58,7 +58,7 @@ theorem ggQ2s08x2_inj
   have hχv : ∀ v : M.V, ggLin (p := 3) M.model χ v = T.symm (U v) := by
     intro v
     rw [hχ]
-    simp only [map_mul, map_inv, ← hT, ← hU, LinearEquiv.mul_apply]
+    simp only [map_mul, map_inv, ← hT, ← hU, mul_apply_eq_comp]
     rfl
   have hχ_xV : ggLin (p := 3) M.model χ M.xV = M.xV := by
     rw [hχv M.xV, hU_xV, hT_inv_xV]

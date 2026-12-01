@@ -101,7 +101,7 @@ theorem sp4_abstract [Finite V] (hyp : G111Hyp B Γ v₁ W X X₀) {H : Subgroup
     intro t t'
     apply LinearEquiv.ext
     intro v
-    rw [LinearEquiv.mul_apply, htvapp, htvapp, htvapp, map_add, LinearMap.add_apply, map_smul,
+    rw [mul_apply_eq_comp, htvapp, htvapp, htvapp, map_add, LinearMap.add_apply, map_smul,
       LinearMap.smul_apply, hJuu]
     simp only [smul_eq_mul, mul_zero, add_zero]
     rw [add_mul, add_smul]

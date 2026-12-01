@@ -287,9 +287,8 @@ theorem maxElevenB_of_elemAbelian_three (hX : LocalFacts X) {M E : Subgroup X} (
       have h2 : g⁻¹ * (g * y₀ * g⁻¹) * (g⁻¹)⁻¹ = y₀ := by group
       rw [h2] at h
       simpa using h
-    have hconj' : (g⁻¹ * p * g) * y₀ = y₀ * (g⁻¹ * p * g) := hconj
     rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa [MulAut.conj_apply] using hconj'
+    simpa [MulAut.conj_apply] using hconj
   have hP'perf : ⁅P', P'⁆ = P' := by
     rw [← Subgroup.map_commutator (f := (MulAut.conj g⁻¹).toMonoidHom), hPperf]
   have hP'L : P' ≤ L := hLperf P' hP'cent hP'perf

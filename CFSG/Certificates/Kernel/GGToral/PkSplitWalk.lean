@@ -605,7 +605,7 @@ theorem closed_W {M : Set (Fin τ.rank → ZMod p)}
     ∀ u : WeylGroup τ, ∀ x ∈ M, cowAct u x ∈ M := by
   intro u
   have hu : u ∈ Subgroup.closure (Set.range (CFSG.LieType.Chevalley.simple τ)) := by
-    rw [(coxeterSystem τ).subgroup_closure_range_simple]
+    rw [(coxeterSystem τ).subgroupClosure_range_simple]
     exact Subgroup.mem_top u
   induction hu using Subgroup.closure_induction'' with
   | mem x hx =>

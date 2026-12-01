@@ -18,7 +18,7 @@ theorem commSpace_mul_le (f g : V ≃ₗ[ZMod 2] V) :
   intro x hx
   obtain ⟨v, rfl⟩ := mem_commSpace.1 hx
   have e : (f * g) v - v = (f (g v) - g v) + (g v - v) := by
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     abel
   rw [e]
   exact Submodule.add_mem_sup (sub_mem_commSpace f _) (sub_mem_commSpace g _)

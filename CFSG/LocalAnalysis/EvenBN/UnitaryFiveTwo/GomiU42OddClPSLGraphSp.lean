@@ -196,7 +196,7 @@ theorem u42_pg_isometry_det_one (hK : Nat.card K = 3) (R : GL (Fin 4) K)
   have hperf := Group.isPerfect_def.mp
     (LieType.Universal.Symplectic.isQuasisimple 2 K (by norm_num)
       (Or.inr (Or.inl ⟨hK, le_rfl⟩))).1
-  have hker : φ.ker = ⊤ := eq_top_iff.mpr (hperf ▸ Abelianization.commutator_subset_ker φ)
+  have hker : φ.ker = ⊤ := eq_top_iff.mpr (hperf ▸ Group.Abelianization.commutator_le_ker φ)
   have h1 : e' ⟨x, hx⟩ ∈ φ.ker := by
     rw [hker]
     exact Subgroup.mem_top _

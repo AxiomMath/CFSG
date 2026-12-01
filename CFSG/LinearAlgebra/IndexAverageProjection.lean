@@ -19,10 +19,10 @@ theorem cosetConj_eq (ρ : G →* Module.End K V) (H : Subgroup G) (p : V →ₗ
     cosetConj ρ H p (g : G ⧸ H) v = ρ g (p (ρ g⁻¹ v)) := by
   obtain ⟨h, hh⟩ := QuotientGroup.mk_out_eq_mul H g
   have e : ρ (g * h)⁻¹ v = ρ (h : G)⁻¹ (ρ g⁻¹ v) := by
-    rw [mul_inv_rev, map_mul, Module.End.mul_apply]
+    rw [mul_inv_rev, map_mul, mul_apply_eq_comp]
   change ρ (g : G ⧸ H).out (p (ρ (g : G ⧸ H).out⁻¹ v)) = _
-  rw [hh, e, hpH _ (H.inv_mem h.2), map_mul, Module.End.mul_apply,
-    ← Module.End.mul_apply (ρ (h : G)), ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+  rw [hh, e, hpH _ (H.inv_mem h.2), map_mul, mul_apply_eq_comp,
+    ← mul_apply_eq_comp (ρ (h : G)), ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
 
 theorem cosetConj_smul (ρ : G →* Module.End K V) (H : Subgroup G) (p : V →ₗ[K] V)
     (hpH : ∀ h ∈ H, ∀ v, p (ρ h v) = ρ h (p v)) (g₀ : G) (c : G ⧸ H) (v : V) :
@@ -31,9 +31,9 @@ theorem cosetConj_smul (ρ : G →* Module.End K V) (H : Subgroup G) (p : V →�
   rw [MulAction.Quotient.smul_mk, smul_eq_mul, cosetConj_eq ρ H p hpH,
     cosetConj_eq ρ H p hpH]
   have h1 : ρ (g₀ * g)⁻¹ (ρ g₀ v) = ρ g⁻¹ v := by
-    rw [mul_inv_rev, map_mul, Module.End.mul_apply, ← Module.End.mul_apply (ρ g₀⁻¹), ← map_mul,
-      inv_mul_cancel, map_one, Module.End.one_apply]
-  rw [h1, map_mul, Module.End.mul_apply]
+    rw [mul_inv_rev, map_mul, mul_apply_eq_comp, ← mul_apply_eq_comp (ρ g₀⁻¹), ← map_mul,
+      inv_mul_cancel, map_one, one_apply_eq_self]
+  rw [h1, map_mul, mul_apply_eq_comp]
 
 theorem exists_equivariant_projection_of_index (ρ : G →* Module.End K V) (H : Subgroup G)
     [H.FiniteIndex] (hn : (H.index : K) ≠ 0) (A : Submodule K V)
@@ -52,8 +52,8 @@ theorem exists_equivariant_projection_of_index (ρ : G →* Module.End K V) (H :
     have hF : ∀ c : G ⧸ H, F c a = a := by
       intro c
       change ρ c.out (p (ρ c.out⁻¹ a)) = a
-      rw [hpid _ (hA _ a ha), ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one,
-        Module.End.one_apply]
+      rw [hpid _ (hA _ a ha), ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+        one_apply_eq_self]
     simp only [hF, Finset.sum_const, Finset.card_univ]
     rw [← Nat.card_eq_fintype_card, ← Subgroup.index, ← Nat.cast_smul_eq_nsmul K, smul_smul,
       inv_mul_cancel₀ hn, one_smul]

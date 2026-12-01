@@ -138,7 +138,7 @@ theorem threeCycle_of_inverted (N : Subgroup A) [N.Normal] {F y z : X}
       simp only [commutatorElement_def]
       group
     rw [e] at hcomm
-    have hconj := Subgroup.Normal.conj_mem ‹N.Normal› _ hcomm c
+    have hconj := Subgroup.Normal.conj_mem _ hcomm c
     have e2 : c * (c⁻¹ * ⁅g, h⁆ * c) * c⁻¹ = ⁅g, h⁆ := by group
     rwa [e2] at hconj
   let φ : A →* Equiv.Perm ↥S :=
@@ -270,13 +270,13 @@ theorem threeCycle_of_inverted (N : Subgroup A) [N.Normal] {F y z : X}
       have h1 : ⁅β * κ, α⁆ ∈ N := hcomm_of_fix (β * κ) α xR.val xR.2 hβκR hαR
       have h2 : ⁅κ, α⁆ ∈ N := hcomm_of_fix κ α F (by simp [S]) hκF (hαfix F (by simp [S]))
       have hwN : κ⁻¹ * α * κ * α⁻¹ ∈ N := by
-        have hc := Subgroup.Normal.conj_mem ‹N.Normal› (κ * α * κ⁻¹ * α⁻¹) h2 κ⁻¹
+        have hc := Subgroup.Normal.conj_mem (κ * α * κ⁻¹ * α⁻¹) h2 κ⁻¹
         have e1 : κ⁻¹ * (κ * α * κ⁻¹ * α⁻¹) * (κ⁻¹)⁻¹ = (κ⁻¹ * α * κ * α⁻¹)⁻¹ := by
           group
         rw [e1] at hc
         simpa using N.inv_mem hc
       have hfirst : (β * κ) * (κ⁻¹ * α * κ * α⁻¹) * (β * κ)⁻¹ ∈ N :=
-        Subgroup.Normal.conj_mem ‹N.Normal› _ hwN (β * κ)
+        Subgroup.Normal.conj_mem _ hwN (β * κ)
       have hprod : (β * κ) * (κ⁻¹ * α * κ * α⁻¹) * (β * κ)⁻¹ * ⁅β * κ, α⁆ ∈ N :=
         N.mul_mem hfirst h1
       have eid : ⁅β, α⁆ = (β * κ) * (κ⁻¹ * α * κ * α⁻¹) * (β * κ)⁻¹ * ⁅β * κ, α⁆ := by

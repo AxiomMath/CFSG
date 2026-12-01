@@ -215,7 +215,7 @@ theorem s15k_norm_mcrep {W : Type} [CommGroup W] {J : Subgroup (MulAut W)} {R : 
     rw [h2] at h1
     have h3 := congrArg (fun v => ((A⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) D.V) :
       D.V →ₗ[ZMod 2] D.V) v) h1
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel] at h3
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel] at h3
     exact h3.symm
   have hnorm : ∀ y ∈ D.ρ.range, A * y * A⁻¹ ∈ D.ρ.range := by
     rintro y ⟨j, rfl⟩

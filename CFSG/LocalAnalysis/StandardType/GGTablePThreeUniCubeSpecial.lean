@@ -327,7 +327,7 @@ private lemma mem_of_projZero {K : Type} [Field K] {n f : ℕ}
   have hsum := sum_primaryProjection (x := toEnd d) H.squarefree
   have h1 := LinearMap.congr_fun hsum u
   rw [LinearMap.sum_apply] at h1
-  simp only [Module.End.one_apply] at h1
+  simp only [one_apply_eq_self] at h1
   rw [← h1]
   refine Submodule.sum_mem _ fun c hc => ?_
   by_cases hca : c = Polynomial.X - Polynomial.C μ
@@ -366,7 +366,7 @@ private lemma hid_aux {K : Type} [Field K] {n f : ℕ}
   have hsum := sum_primaryProjection (x := toEnd d) H.squarefree
   have h1 := LinearMap.congr_fun hsum v
   rw [LinearMap.sum_apply] at h1
-  simp only [Module.End.one_apply] at h1
+  simp only [one_apply_eq_self] at h1
   calc (toEnd g) v
       = (toEnd g) (∑ c ∈ primaryFactors (toEnd d), primaryProjection (toEnd d) c v) := by
         conv_lhs => rw [← h1]

@@ -249,9 +249,10 @@ theorem s16c167_two_rk_le_mQuot_of_inverts (hW : ∀ w : W, w ^ 2 = 1) {a t : Mu
     have hcard : Nat.card I = 2 ^ E3.mQuot I A * Nat.card A :=
       E3.card_eq_two_pow_mul ((isPGroup_two_of_sq_eq_one hW).to_subgroup I) inf_le_left
     have h := congrArg (padicValNat 2) hcard
-    rw [padicValNat.mul (pow_ne_zero _ (by norm_num)) (Nat.card_pos (α := A)).ne'] at h
-    rw [padicValNat.prime_pow] at h
-    simpa only [rk] using h
+    simp only [Nat.padicValNat_def] at h
+    rw [Nat.multiplicity_mul (p := 2) (pow_ne_zero _ (by norm_num))
+      (Nat.card_pos (α := A)).ne', Nat.multiplicity_prime_pow] at h
+    simpa only [rk, Nat.padicValNat_def] using h
   change rk ↥I ≤ 2 * E3.mQuot I A
   omega
 
@@ -301,10 +302,11 @@ theorem s16c167_oe (hW : ∀ w : W, w ^ 2 = 1) {a t : MulAut W} {I : Subgroup W}
       have hmq : rk ↥I = E3.mQuot I (I ⊓ fixV (Subgroup.zpowers t)) +
           rk ↥(I ⊓ fixV (Subgroup.zpowers t)) := by
         have h := congrArg (padicValNat 2) hcard
-        rw [padicValNat.mul (pow_ne_zero _ (by norm_num))
-          (Nat.card_pos (α := (I ⊓ fixV (Subgroup.zpowers t) : Subgroup W))).ne'] at h
-        rw [padicValNat.prime_pow] at h
-        simpa only [rk] using h
+        simp only [Nat.padicValNat_def] at h
+        rw [Nat.multiplicity_mul (p := 2) (pow_ne_zero _ (by norm_num))
+          (Nat.card_pos (α := (I ⊓ fixV (Subgroup.zpowers t) : Subgroup W))).ne',
+          Nat.multiplicity_prime_pow] at h
+        simpa only [rk, Nat.padicValNat_def] using h
       omega
 
 theorem s16c167_oe3 (hW : ∀ w : W, w ^ 2 = 1) {a t : MulAut W} {I : Subgroup W}

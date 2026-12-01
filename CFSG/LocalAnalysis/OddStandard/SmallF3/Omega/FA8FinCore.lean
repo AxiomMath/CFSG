@@ -19,7 +19,7 @@ private theorem fa8fin_h_apply_comm {s g : OGroup Q} (hg : g * s = s * g) (v : V
     (g : V ≃ₗ[ZMod 3] V) ((s : V ≃ₗ[ZMod 3] V) v) =
       (s : V ≃ₗ[ZMod 3] V) ((g : V ≃ₗ[ZMod 3] V) v) := by
   have h := congrArg (fun e : OGroup Q => (e : V ≃ₗ[ZMod 3] V) v) hg
-  simpa only [Subgroup.coe_mul, LinearEquiv.mul_apply] using h
+  simpa only [Subgroup.coe_mul, mul_apply_eq_comp] using h
 
 omit [FiniteDimensional (ZMod 3) V] in
 private theorem fa8fin_h_pres {s : OGroup Q} (hs : s * s = 1) {g : OGroup Q}

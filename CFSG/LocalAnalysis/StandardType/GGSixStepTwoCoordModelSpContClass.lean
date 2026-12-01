@@ -151,7 +151,7 @@ theorem torElt_sub_mem (hp2 : p ≠ 2) (hbt : NsBlockType g p D c)
     rintro rfl
     refine false_of_forall_fix hL fun Y hY => fix_of_forall_primary blocks fun k hk v hv => ?_
     by_cases hk1 : k = X - 1
-    · rw [hk1, blocks.fixed_eq, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+    · rw [hk1, blocks.fixed_eq, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
         sub_eq_zero] at hv
       have h1 := hLfix Y hY (Φ.symm v) fun l hl => by
         have h2 := spEnd_torElt hc hdec hcω β (Φ.symm v)

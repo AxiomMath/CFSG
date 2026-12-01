@@ -71,8 +71,8 @@ theorem m11_sylow_card (P : Sylow 2 ↥NativeSporadic.M11) :
   have h : (Nat.factorization 7920) 2 = 4 := by
     rw [Nat.factorization_def _ Nat.prime_two]
     have h1 : (7920 : ℕ) = 2 ^ 4 * 495 := by norm_num
-    rw [h1, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow]
-    have h0 : padicValNat 2 495 = 0 := padicValNat.eq_zero_of_not_dvd (by norm_num)
+    rw [h1, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow]
+    have h0 : multiplicity 2 495 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
     omega
   rw [h]
   norm_num

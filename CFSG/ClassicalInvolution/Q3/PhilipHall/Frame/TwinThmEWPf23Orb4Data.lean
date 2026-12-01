@@ -7,8 +7,6 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf5Hyp
 
 public section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
 
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
@@ -122,7 +120,7 @@ end Pair
 
 section Commute
 
-variable [PrintedQuotOdd] [PrintedQuotCent] [PrintedHull]
+variable (hOdd : PrintedQuotOdd) (hCent : PrintedQuotCent) (hHull : PrintedHull)
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {K : Subgroup G} {S : Sylow 2 G} {R W H : Subgroup G}
@@ -136,6 +134,7 @@ theorem MinCexQ8.W_abelian (c : MinCexQ8 Ω K S R W H) : ∀ x ∈ W, ∀ y ∈ 
   obtain ⟨η, -, -, -, habel, -⟩ := c.exists_eta (etaAbelian_of_gen c.stand.hyp)
   exact habel
 
+omit [Finite G] in
 theorem orb4_swap_htd {u t : G} (ht2 : t * t = 1) (huu' : u * (t * u * t⁻¹) = (t * u * t⁻¹) * u) :
     (u * (t * u * t⁻¹)) * t = t * (u * (t * u * t⁻¹)) := by
   have e1 : t * (t * u * t⁻¹) * t⁻¹ = u := by
@@ -148,10 +147,14 @@ theorem orb4_swap_htd {u t : G} (ht2 : t * t = 1) (huu' : u * (t * u * t⁻¹) =
       _ = u * (t * u * t⁻¹) := huu'.symm
   exact (mul_inv_eq_iff_eq_mul.mp e).symm
 
+include hOdd hCent hHull in
 theorem MinCexQ8.goodFourD_of_commute (c : MinCexQ8 Ω K S R W H) {z g t : G}
     (hz : IsUniqueInvolution K z) (hzH : Subgroup.centralizer ({z} : Set G) ≤ H) (hg : g ∉ H)
     (ht : t = g * z * g⁻¹) (htS : t ∈ (S : Subgroup G)) (hcomm : t * z = z * t) :
     GoodFourWD (S : Subgroup G) H W t := by
+  have := hOdd
+  have := hCent
+  have := hHull
   have hΩ : HypOmegaGen Ω := c.stand.hyp
   have hA : EtaAbelian Ω := etaAbelian_of_gen hΩ
   have hM : EtaMeet Ω := etaMeet_of_gen hΩ
@@ -575,11 +578,12 @@ end NonCommute
 
 section NonCommuteMin
 
-variable [PrintedQuotOdd] [PrintedQuotCent] [PrintedHull]
+variable (hOdd : PrintedQuotOdd) (hCent : PrintedQuotCent) (hHull : PrintedHull)
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {K : Subgroup G} {S : Sylow 2 G} {R W H : Subgroup G}
 
+include hOdd hCent hHull in
 theorem MinCexQ8.goodFourD_of_noncommute (h : E18_6Q8) (h4 : E18_4CQ8)
     (c : MinCexQ8 Ω K S R W H) {z g t : G} (hz : IsUniqueInvolution K z) (hzW : z ∈ W)
     (hzH : Subgroup.centralizer ({z} : Set G) ≤ H)
@@ -588,6 +592,9 @@ theorem MinCexQ8.goodFourD_of_noncommute (h : E18_6Q8) (h4 : E18_4CQ8)
     (hg : g ∉ H) (ht : t = g * z * g⁻¹) (htS : t ∈ (S : Subgroup G)) (hnc : ¬ t * z = z * t) :
     GoodFourWD (S : Subgroup G) H W t := by
   classical
+  have := hOdd
+  have := hCent
+  have := hHull
   have hΩ : HypOmegaGen Ω := c.stand.hyp
   have hA : EtaAbelian Ω := etaAbelian_of_gen hΩ
   have hM : EtaMeet Ω := etaMeet_of_gen hΩ
@@ -616,6 +623,7 @@ section ChooseT
 
 variable {G : Type} [Group G] [Finite G]
 
+omit [Finite G] in
 theorem orb4_natCard_conjSub (n : G) (K : Subgroup G) : Nat.card (conjSub n K) = Nat.card K :=
   Subgroup.card_map_of_injective (MulAut.conj n).injective
 

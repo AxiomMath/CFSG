@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.Recog.G23.HK2
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.B27ContradictionA
 public import CFSG.GH74.QTGen4.Recog.G23.P7.OpenLeaves
+public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.GL3Facts
 
 public section
 
@@ -14,6 +15,8 @@ namespace CFSG.GH74.QTGen4.Recog.G23.P7
 open scoped commutatorElement
 open CFSG.Open CFSG.Quasithin.G23Type CFSG.GH74.QTGen4.Recog.G23 CFSG.CosetTable
 open CFSG.GH74.QTGen4.Recog.G23.P7.B27A
+
+instance B27ContradictionB_g23LeafGL3Facts : G23Leaf LeafGL3Facts := ⟨leafGL3Facts⟩
 
 variable {G : Type} [Group G]
 
@@ -1354,7 +1357,6 @@ open scoped IsMulCommutative
 variable {H H₁ H₂ M₁ Pb W₁ Mf : Subgroup G} {e : Fin 6 → G} {t' : G}
 
 theorem not_dvd13 [Finite G] [IsMulCommutative M₁] [Module (ZMod 3) (Additive M₁)]
-    [G23Leaf LeafGL3Facts]
     (_hone : G23One H H₁ H₂) (_hlet : HLetters H H₁ H₂ e) (hv : VertexCore e H (e 0) H₂ M₁)
     (hst : B27State e M₁ Pb W₁ Mf t') (hC : Nat.card (Subgroup.centralizer ({e 0} : Set G)) = 648)
     (b : Module.Basis (Fin 3) (ZMod 3) (Additive M₁))

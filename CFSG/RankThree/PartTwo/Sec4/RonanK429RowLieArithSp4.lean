@@ -229,7 +229,7 @@ theorem f4two_L3 {N r : ℕ} (hN : N ∣ 35942400) (hr2 : 2 ≤ r) (hr3 : r % 3 
   have hN3 : N = r ^ 3 * ((r ^ 2 - 1) * (r ^ 3 - 1)) / 3 := by omega
   subst hN3
   interval_cases r
-  all_goals (try omega)
+  all_goals omega
 
 theorem f4two_U3 {N r : ℕ} (hN : N ∣ 35942400) (hr2 : 2 ≤ r) (hr3 : r % 3 = 2)
     (h : N * 3 = r ^ 3 * ((r ^ 2 - 1) * (r ^ 3 + 1))) : r = 2 := by
@@ -248,6 +248,6 @@ theorem f4two_U3 {N r : ℕ} (hN : N ∣ 35942400) (hr2 : 2 ≤ r) (hr3 : r % 3 
   have hN3 : N = r ^ 3 * ((r ^ 2 - 1) * (r ^ 3 + 1)) / 3 := by omega
   subst hN3
   interval_cases r
-  all_goals (try omega)
+  all_goals omega
 
 end CFSG.RankThree.PartTwo.Sec4.RonanK429Lie

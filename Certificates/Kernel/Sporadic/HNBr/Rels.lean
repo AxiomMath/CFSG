@@ -56,7 +56,7 @@ theorem hr : ∀ r < lenRels CFSG.KD.OrdHN.rels,
   exact Or.inl (R.all r hr)
 
 theorem gens_eq : TauCeti.Sporadic.hnPresentation.generatorCount = 5 := by
-  simp [TauCeti.GroupPresentation.generatorCount, TauCeti.Sporadic.hnPresentation_generatorNames]
+  exact TauCeti.Sporadic.hnPresentation_generatorCount
 
 theorem le_range : ∃ φ : TauCeti.Sporadic.hnPresentation.Group →*
       GL (Fin (CFSG.Sporadic.HN.Native.hnData ()).d) (ZMod 5),

@@ -1839,7 +1839,7 @@ public theorem firstCase_cyclic_oriented_prime_eq_three_of_aSeven_layer
     rcases Subgroup.mem_map.mp hxA with ⟨xbar, hxbar, rfl⟩
     have hxcomm : xbar * tbar = tbar * xbar :=
       Subgroup.mem_centralizer_singleton_iff.mp (hXbarcent hxbar)
-    simpa [tA, map_mul] using congrArg e hxcomm
+    simpa [tA, map_mul, Commute, SemiconjBy] using congrArg e hxcomm
   let hA7contra : (od.p = 5 ∨ od.p = 7) → False := fun h57 =>
     aSeven_no_involution_centralizes_oddP_five_seven
       (p := od.p) (hp := od.p_prime) (hp57 := h57) (P := XA)

@@ -100,7 +100,7 @@ private theorem lemma11_target_order_dvd_source_of_bilinear_span
         simp
     | succ k ih =>
         intro x y
-        simpa only [pow_succ, LinearEquiv.mul_apply] using
+        simpa only [pow_succ, mul_apply_eq_comp] using
           (calc
             B ((T ^ k) (T x)) ((T ^ k) (T y)) =
                 (S ^ k) (B (T x) (T y)) := ih (T x) (T y)
@@ -717,7 +717,7 @@ public theorem lemma11_length_two_typeA_actor_coordinates
           induction n with
           | zero => simpa using hv
           | succ n ih =>
-              rw [pow_succ', LinearEquiv.mul_apply]
+              rw [pow_succ', mul_apply_eq_comp]
               exact hW _ ih
         have hforward : ∀ x : X, ∀ p : P, p ∈ B → x • p ∈ B := by
           intro x p hp
@@ -845,7 +845,7 @@ public theorem lemma11_length_two_typeA_actor_coordinates
           have hU_apply_apply : U (U v) = v := by
             calc
               U (U v) = (U * U) v := by
-                rw [LinearEquiv.mul_apply]
+                rw [mul_apply_eq_comp]
               _ = v := by
                 rw [← pow_two, hU_sq]
                 rfl
@@ -901,7 +901,7 @@ public theorem lemma11_length_two_typeA_actor_coordinates
         induction j with
         | zero => simpa using hv
         | succ j ih =>
-            rw [pow_succ', LinearEquiv.mul_apply]
+            rw [pow_succ', mul_apply_eq_comp]
             exact hW _ ih
       exact hpow_mem r
     have htau_transitive :

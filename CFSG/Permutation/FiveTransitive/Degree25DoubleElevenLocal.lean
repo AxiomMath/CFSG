@@ -170,14 +170,14 @@ theorem five_point_stabilizer_mod_eleven_cases
     have hcLe : c ≤ 2 :=
       Nat.le_of_dvd (by norm_num) hconstraints.1
     interval_cases c
-    all_goals try norm_num at hconstraints
+    all_goals norm_num at hconstraints
     all_goals omega
   have hrCases :
       r = 1 ∨ r = 2 ∨ r = 5 ∨ r = 10 := by
     have hrLe : r ≤ 10 :=
       Nat.le_of_dvd (by norm_num) hconstraints.2.1
     interval_cases r
-    all_goals try norm_num at hconstraints
+    all_goals norm_num at hconstraints
     all_goals omega
   rcases hcCases with hc | hc
   all_goals rcases hrCases with hr | hr | hr | hr

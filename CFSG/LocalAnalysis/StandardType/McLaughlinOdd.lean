@@ -52,7 +52,7 @@ theorem sp_of_hasUniqueAxes [Module.Finite (ZMod p) V] (hp : p ≠ 2)
       simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
         hB.alt.self_eq_zero v]
       linear_combination (-(s * β z v)) * hneg
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, h₁, h₂]
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, h₁, h₂]
     · have := hg (g⁻¹ x) (g⁻¹ y)
       rw [show g (g⁻¹ x) = x from LinearEquiv.apply_symm_apply g x,
         show g (g⁻¹ y) = y from LinearEquiv.apply_symm_apply g y] at this

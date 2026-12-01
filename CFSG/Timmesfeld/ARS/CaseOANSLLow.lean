@@ -263,7 +263,7 @@ theorem LowMember₁.mem_stabBar_n {γ₁ : Fin F.D.rank → ℤ} (hγ₁ : γ�
       ((coxeterMatrix F.D.isFiniteType).toCoxeterSystem.simple s) hδ.1
     have e := actsAs_n F.hct s _ hsδR
     rw [← weylAction_mul_apply, CoxeterSystem.simple_mul_simple_self, map_one,
-      Module.End.one_apply] at e
+      one_apply_eq_self] at e
     rw [← e, ← map_conjSub_eq]
     exact Subgroup.map_mono (Subgroup.map_mono (rootGroup_le_negUnipotent hsδR hsδ)) |>.trans
       (Subgroup.map_mono hB.le)

@@ -439,7 +439,7 @@ public theorem forbiddenConfiguration_reflection_inverted_eq_U
   have hone := fact_2_preamble_involutions_conjugate_proved hmin
   have hHSU := fact_2_preamble_H_eq_SU_proved hmin c
   obtain ⟨a, ha⟩ :=
-    (Subgroup.isCyclic_iff_exists_zpowers_eq_top c.S0).mp c.S0_cyclic
+    (Subgroup.isCyclic_iff_exists_zpowers_eq c.S0).mp c.S0_cyclic
   have haS0 : a ∈ c.S0 := by
     rw [← ha]
     exact Subgroup.mem_zpowers a

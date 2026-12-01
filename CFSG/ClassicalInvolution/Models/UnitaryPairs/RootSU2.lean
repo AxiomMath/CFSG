@@ -266,7 +266,8 @@ theorem isClassicalSL2_rootSU2 (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (h
     exact orderOf_negOneSU (two_ne_zero_of_charP_ne_two hp)
   le_centralizer := by
     rintro _ ⟨A, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, rootInvSU, ← map_mul, ← map_mul, negOneSU_comm]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, rootInvSU, ← map_mul,
+      ← map_mul, negOneSU_comm]
   centralizer_le_normalizer := by
     intro c hc
     rw [Subgroup.mem_normalizer_iff]

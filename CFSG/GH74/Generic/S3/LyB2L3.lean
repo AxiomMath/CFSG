@@ -68,7 +68,8 @@ theorem sl2_embedding_of_lin {p f : ℕ} {K : Type} [Group K]
   have hcen : ∀ a ∈ centralizer ({s} : Set K), e' a ∈ centralizer ({tInv} : Set (projectiveSL 3 F)) := by
     intro a ha
     rw [Subgroup.mem_centralizer_singleton_iff] at ha ⊢
-    rw [← he', ← map_mul, ← map_mul, ha]
+    rw [← he']
+    exact ha.map e'
   refine ⟨F, hFf, hFfin, e'.symm.toMonoidHom.comp blockEmb, hoddF,
     e'.symm.injective.comp blockEmb_injective, ?_⟩
   intro a ha b hb

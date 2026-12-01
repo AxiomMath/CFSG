@@ -60,7 +60,7 @@ theorem false_of_cover_abel {G K : Type*} [Group G] [Group K] [Finite G]
   have hG := k91rab_commutator_eq_top hK φ hφ hcard
   refine hχ (MonoidHom.ext fun g => ?_)
   have hg : g ∈ χ.ker :=
-    Abelianization.commutator_subset_ker χ (hG ▸ Subgroup.mem_top g)
+    Group.Abelianization.commutator_le_ker χ (hG ▸ Subgroup.mem_top g)
   exact MonoidHom.mem_ker.mp hg
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.KInputs

@@ -11,6 +11,8 @@ namespace CFSG.StandardType.ZS.B3MK
 
 open Certificates.ExcModel Certificates.WEMK Certificates.B3MK CFSG.StandardType.ZS CFSG.StandardType.ZS.WEMK
 
+open scoped Pointwise
+
 @[expose] def ln (x l : ℕ) : ℕ := x / 2 ^ (32 * l) % 2 ^ 32
 
 @[expose] def decW (x : ℕ) : Mat 4 := Matrix.of fun i j => ((ln x (4 * i.val + j.val) : ℕ) : ZMod 13)

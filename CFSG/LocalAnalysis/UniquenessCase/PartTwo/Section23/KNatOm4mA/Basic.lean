@@ -12,7 +12,9 @@ variable {V : Type} [CommGroup V]
 
 private theorem padicValNat_two_le_A03 {n k : ℕ} (hn : 0 < n) (hk : n ≤ 2 ^ k) :
     padicValNat 2 n ≤ k := by
-  have hdvd : 2 ^ padicValNat 2 n ∣ n := pow_padicValNat_dvd
+  have hdvd : 2 ^ padicValNat 2 n ∣ n := by
+    rw [Nat.padicValNat_def]
+    exact pow_multiplicity_dvd 2 n
   have hle : 2 ^ padicValNat 2 n ≤ n := Nat.le_of_dvd hn hdvd
   exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).mp (hle.trans hk)
 

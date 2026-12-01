@@ -233,8 +233,8 @@ theorem exists_orderOf_nine : ∃ c : SL(2, GaloisField 2 3), orderOf c = 9 := b
     have := Sylow.card_eq_multiplicity P
     rw [card_sl2_gf8, Nat.factorization_def 504 Nat.prime_three] at this
     have h : (504 : ℕ) = 3 ^ 2 * 56 := by norm_num
-    rw [h, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd (by norm_num)] at this
+    rw [h, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd (by norm_num)] at this
     simpa using this
   by_contra hno
   push Not at hno

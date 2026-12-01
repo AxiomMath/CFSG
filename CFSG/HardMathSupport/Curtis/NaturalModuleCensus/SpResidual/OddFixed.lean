@@ -35,7 +35,7 @@ theorem exists_fixed_vector_of_odd {r : ℕ} {I : Set ℕ} (hI : ∀ i ∈ I, 1 
     exact h3
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   let _ : Fintype F := Fintype.ofFinite F
-  have hmod := Equiv.Perm.card_fixedPoints_modEq (f := f) (p := 3) (n := 1) (by simpa using hf3)
+  have hmod := Equiv.Perm.card_fixedPoints_modEq (f := (f : F → F)) (p := 3) (n := 1) hf3
   have hcard : Fintype.card F = 2 ^ i := by
     have hfr : Module.finrank (ZMod 2) F = i :=
       SymplecticHigher.finrank_flag (r := r) (K := ZMod 2) (by have := (hI i hi).2; omega)

@@ -225,12 +225,12 @@ theorem card_centralizer_sub (L : Subgroup J) (g : L) :
       Nat.card ↥(L ⊓ Subgroup.centralizer {(g : J)}) :=
   Nat.card_congr
     { toFun := fun s => ⟨s.1.1, Subgroup.mem_inf.2 ⟨s.1.2, Subgroup.mem_centralizer_singleton_iff.2
-        (by simpa using congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.1 s.2))⟩⟩
+        (Commute.map (Subgroup.mem_centralizer_singleton_iff.1 s.2) (Subgroup.subtype L))⟩⟩
       invFun := fun s => ⟨⟨s.1, (Subgroup.mem_inf.1 s.2).1⟩, Subgroup.mem_centralizer_singleton_iff.2
-        (Subtype.ext (by simpa using
-          Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 s.2).2))⟩
-      left_inv := fun s => Subtype.ext (Subtype.ext rfl)
-      right_inv := fun s => Subtype.ext rfl }
+        (Commute.of_map (Subgroup.subtype_injective L)
+          (Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 s.2).2))⟩
+      left_inv := fun _ => Subtype.ext (Subtype.ext rfl)
+      right_inv := fun _ => Subtype.ext rfl }
 
 theorem centralizer_one : Subgroup.centralizer ({1} : Set J) = ⊤ := by
   ext g

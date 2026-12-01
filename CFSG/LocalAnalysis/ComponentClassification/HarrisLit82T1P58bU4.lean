@@ -43,11 +43,16 @@ theorem noL2At_uConjAut_split [Finite K] (hp2 : p ≠ 2) {n : ℕ} (hn : 3 ≤ n
       · obtain ⟨a, ha⟩ := hne
         refine ⟨-1, neg_ne_zero.2 one_ne_zero, ?_⟩
         ext i j
-        simp [signMat, diagonal_apply, one_apply, hcon a ha i]
+        rw [signMat, diagonal_apply, Matrix.smul_apply, Matrix.one_apply]
+        by_cases hij : i = j
+        · subst hij
+          simp [hcon a ha i]
+        · simp [hij]
       · rw [Finset.not_nonempty_iff_eq_empty] at hne
         refine ⟨1, one_ne_zero, ?_⟩
         ext i j
-        simp [signMat, diagonal_apply, one_apply, hne]
+        rw [signMat, diagonal_apply, Matrix.smul_apply, Matrix.one_apply, hne]
+        by_cases hij : i = j <;> simp [hij]
     have e : Am = s • 1 := by
       calc Am = Hm * ((Hm.map hu.bar)ᵀ * Am * Hm) * (Hm.map hu.bar)ᵀ := by
             simp only [← Matrix.mul_assoc, hHH, Matrix.one_mul]

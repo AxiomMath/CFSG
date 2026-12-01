@@ -67,9 +67,9 @@ private theorem aux_clq_prod (μ : Fin e7Data.d) (α : Fin e7Data.d → Rt) (d :
     have hEL : e7Data.rootOp K (α a) ((L.map fun b => d b • (Finsupp.single b 1 : V K)).sum) = 0 :=
       aux_clq_rootOp_sum (K := K) d hαroot L fun b hb =>
         horth a (List.mem_cons_self ..) b (List.mem_cons_of_mem _ hb) fun e => haL (e ▸ hb)
-    simp only [List.map_cons, List.prod_cons, Units.val_mul, Module.End.mul_apply,
+    simp only [List.map_cons, List.prod_cons, Units.val_mul, mul_apply_eq_comp,
       ih hL hroot' horth', e7Data_valid.xu_val K (α a) (d a), List.sum_cons, LinearMap.add_apply,
-      Module.End.one_apply, LinearMap.smul_apply, map_add, hE1, hEL, smul_zero, add_zero]
+      one_apply_eq_self, LinearMap.smul_apply, map_add, hE1, hEL, smul_zero, add_zero]
     abel
 
 theorem isHWLine_of_clique {inL : Fin e7Data.d → Prop} {A2 S : List Rt} (hCl : CliqueOK inL A2 S)

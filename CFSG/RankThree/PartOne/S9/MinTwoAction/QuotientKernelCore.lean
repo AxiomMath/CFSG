@@ -411,15 +411,15 @@ theorem kernel_elimination_core
       have hle : (⨆ χ, signWeightSpace (ρ.comp (inl : S →* S ⋊[φ] A)) χ) ≤
           LinearMap.ker (ρ (inr b) - 1) := by
         refine iSup_le fun χ w hw => ?_
-        simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply]
+        simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self]
         rw [hone χ w hw, sub_self]
       refine LinearMap.ext fun w => ?_
       have hw : w ∈ ⨆ χ, signWeightSpace (ρ.comp (inl : S →* S ⋊[φ] A)) χ := by
         rw [htop]
         exact Submodule.mem_top
       have h1 := hle hw
-      simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply] at h1
-      rw [Module.End.one_apply]
+      simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self] at h1
+      rw [one_apply_eq_self]
       exact sub_eq_zero.mp h1
     have htriv : ∀ x : X, (((inr b : S ⋊[φ] A) • x : X) : X ⧸ frattini X) =
         (x : X ⧸ frattini X) := by

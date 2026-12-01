@@ -336,7 +336,7 @@ def altGroup (Qf : QuadraticForm K V) (U : Submodule K V) (hU : ∀ w ∈ U, Qf 
   mul_mem' := by
     rintro s s' ⟨φ, hφ, hs⟩ ⟨φ', hφ', hs'⟩
     refine ⟨φ + φ', add_mem hφ hφ', fun x => ?_⟩
-    rw [LinearEquiv.mul_apply, hs' x, hs (x + φ' x), map_add, comp_eq_zero_of_mem_altEnd hU hφ hφ',
+    rw [mul_apply_eq_comp, hs' x, hs (x + φ' x), map_add, comp_eq_zero_of_mem_altEnd hU hφ hφ',
       LinearMap.add_apply]
     abel
   inv_mem' := by
@@ -344,8 +344,8 @@ def altGroup (Qf : QuadraticForm K V) (U : Submodule K V) (hU : ∀ w ∈ U, Qf 
     have hss : s * s = 1 := by
       ext x
       have hx : φ x + φ x = 0 := by rw [← two_smul K (φ x), CharTwo.two_eq_zero, zero_smul]
-      rw [LinearEquiv.mul_apply, hs x, hs (x + φ x), map_add, comp_eq_zero_of_mem_altEnd hU hφ hφ,
-        LinearEquiv.coe_one, id_eq]
+      rw [mul_apply_eq_comp, hs x, hs (x + φ x), map_add, comp_eq_zero_of_mem_altEnd hU hφ hφ,
+        FunLike.coe_one_eq_id, id_eq]
       calc x + φ x + (φ x + 0) = x + (φ x + φ x) := by abel
         _ = x := by rw [hx, add_zero]
     rw [inv_eq_of_mul_eq_one_right hss]
@@ -361,7 +361,7 @@ theorem sigmaGroup_le_altGroup (hnd : ∀ x : V, (∀ y, polar Qf x y = 0) → x
       rw [ker_sub_one_eq_orthogonal_movedSpace hnd hs.isometry]
       exact LinearMap.BilinForm.orthogonal_le hsU hx
     exact this
-  · simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply]
+  · simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self]
     rw [polar_sub_right, hs.polar_apply_self x, polar_self_eq_zero, sub_zero]
   · simp
 
@@ -470,7 +470,7 @@ theorem sigmaGroup_mul_comm (hnd : ∀ x : V, (∀ y, polar Qf x y = 0) → x = 
   obtain ⟨φ, hφ, hsφ⟩ := sigmaGroup_le_altGroup hnd hU hs
   obtain ⟨ψ, hψ, htψ⟩ := sigmaGroup_le_altGroup hnd hU ht
   refine LinearEquiv.ext fun x => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, htψ x, hsφ (x + ψ x), hsφ x, htψ (x + φ x),
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, htψ x, hsφ (x + ψ x), hsφ x, htψ (x + φ x),
     map_add, map_add, comp_eq_zero_of_mem_altEnd hU hφ hψ, comp_eq_zero_of_mem_altEnd hU hψ hφ]
   abel
 

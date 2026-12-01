@@ -96,9 +96,9 @@ theorem Om6Par.scalar_cases (D : Om6Par Q t) {y : simGroup Q} {c ε : ZMod 3}
   rcases hcε with rfl | rfl
   · exact Or.inl (D.mem_piSim_of_scalar hε hW hP)
   · refine Or.inr (D.mem_piSim_of_scalar hε (fun w hw => ?_) (fun p hp => ?_))
-    · simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, coe_orthToSim]
+    · simp only [Subgroup.coe_mul, mul_apply_eq_comp, coe_orthToSim]
       rw [(mem_commSp_iff D.htt).mp hw, map_neg, hW w hw, ← neg_smul, neg_neg]
-    · simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, coe_orthToSim]
+    · simp only [Subgroup.coe_mul, mul_apply_eq_comp, coe_orthToSim]
       rw [mem_fixSp_iff.mp hp, hP p hp]
 
 omit [FiniteDimensional (ZMod 3) V] in
@@ -126,7 +126,7 @@ theorem Om6Par.rhs_iff (D : Om6Par Q t) {y g : simGroup Q} {c : (ZMod 3)ˣ}
     · exfalso
       obtain ⟨w, hw, hw0⟩ := D.exists_W
       have h1 := congrArg (fun s : simGroup Q => (s : V ≃ₗ[ZMod 3] V) w) h
-      simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, coe_orthToSim, coe_piOrth_apply] at h1
+      simp only [Subgroup.coe_mul, mul_apply_eq_comp, coe_orthToSim, coe_piOrth_apply] at h1
       rw [hyW w hw, map_smul, hyW w hw, smul_smul, ← neg_one_smul (ZMod 3) w] at h1
       have h3 := smul_left_injective (ZMod 3) hw0 h1
       rcases hcy with rfl | rfl <;> revert h3 <;> decide

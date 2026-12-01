@@ -21,6 +21,7 @@ theorem map_ker_eq_bot_or_orders {X P Q : Type*} [Group X] [Group P] [Group Q] (
     (β : X →* P) (e : β.range ≃* alternatingGroup (Fin 5)) :
     (∀ x ∈ α.ker, β x = 1) ∨
       ((∃ x ∈ α.ker, orderOf (β x) = 5) ∧ ∃ x ∈ α.ker, orderOf (β x) = 2) := by
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup β.range := e.isSimpleGroup
   have : Finite β.range := Finite.of_equiv _ e.symm.toEquiv
   have hnorm : (α.ker.map β.rangeRestrict).Normal :=

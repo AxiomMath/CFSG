@@ -109,12 +109,10 @@ public theorem Proposition82aAtBase.exists_involution_centralizing_at_fixedPoint
   · intro y hyY
     have hyConj : rightConjugateElem y g ∈ Yg :=
       rightConjugateElem_mem_rightConjugate hyY
-    have hcomm : rightConjugateElem y g * u =
-        u * rightConjugateElem y g :=
+    have hcomm : Commute (rightConjugateElem y g) u :=
       Subgroup.mem_centralizer_singleton_iff.mp (hcentral hyConj)
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have hcomm' := congrArg (fun z : X => g * z * g⁻¹) hcomm
-    simpa [ug, rightConjugateElem, mul_assoc] using hcomm'
+    simpa [ug, rightConjugateElem, mul_assoc] using hcomm.conj g
 
 /-- The transported base-point theorem supplies the source-facing conclusion
 of Proposition 8.2(a) for any fixed subgroup `Y`. -/

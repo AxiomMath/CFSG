@@ -15,10 +15,10 @@ open CFSG.Assembly.LowTwoRank
 theorem padicValNat_two_pow_mul_odd {a u : ℕ} (hu : Odd u) : padicValNat 2 (2 ^ a * u) = a := by
   have hu0 : u ≠ 0 := by rintro rfl; exact (Nat.not_odd_zero hu).elim
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [padicValNat.mul (by positivity) hu0, padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd
+  rw [Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) hu0, Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd
       (fun h => (Nat.not_even_iff_odd.mpr hu) (even_iff_two_dvd.mpr h))]
-  rfl
+  omega
 
 theorem odd_two_pow_sub_one_of_pos {k : ℕ} (hk : 1 ≤ k) : Odd (2 ^ k - 1) := by
   have h1 : 2 ∣ 2 ^ k := dvd_pow_self 2 (by omega)

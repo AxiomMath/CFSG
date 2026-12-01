@@ -76,20 +76,20 @@ theorem eq_one_of_rank (hrank : RankSpec) {ψ : GLV} (hψ : ψ ∈ OLvis)
   by_contra hne
   have h4 : ψ * ψ * (ψ * ψ) = 1 := by
     refine Units.ext (LinearMap.ext fun x => ?_)
-    simp only [Units.val_mul, Module.End.mul_apply, Units.val_one, Module.End.one_apply]
+    simp only [Units.val_mul, mul_apply_eq_comp, Units.val_one, one_apply_eq_self]
     exact pow_four_apply hW hUx hUW x
   by_cases hψψ : ψ * ψ = 1
   · have h5 := hrank ψ hψ hψψ hne
     have h6 := finrank_range_le_of_map_le ((ψ : Module.End (ZMod 2) L2) - 1) U W
       (by
         rintro _ ⟨u, hu, rfl⟩
-        rw [LinearMap.sub_apply, Module.End.one_apply, ZModModule.sub_eq_add]
+        rw [LinearMap.sub_apply, one_apply_eq_self, ZModModule.sub_eq_add]
         exact hUW u hu) hW2 hU2
     omega
   · have h5 := hrank (ψ * ψ) (mul_mem hψ hψ) h4 hψψ
     have hle : LinearMap.range (((ψ * ψ : GLV) : Module.End (ZMod 2) L2) - 1) ≤ W := by
       rintro _ ⟨x, rfl⟩
-      rw [LinearMap.sub_apply, Units.val_mul, Module.End.mul_apply, Module.End.one_apply,
+      rw [LinearMap.sub_apply, Units.val_mul, mul_apply_eq_comp, one_apply_eq_self,
         ZModModule.sub_eq_add]
       exact sq_add_one_mem hUx hUW x
     have h6 := Submodule.finrank_mono hle

@@ -92,7 +92,8 @@ theorem oddCore_inf_centralizer_conj_eq_bot (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ 2 
     rw [hNv, hNv, mulVec_sub, hMM,
       show v - M *ᵥ v - (M *ᵥ v - v) = (v + v) - (M *ᵥ v + M *ᵥ v) by abel, hadd, hadd,
       sub_zero]
-  have hs : (M.map h.bar)ᵀ * (C : Matrix (Fin n) (Fin n) K) * M = C := s.2.1
+  have hs : (M.map h.bar)ᵀ * (C : Matrix (Fin n) (Fin n) K) * M = C :=
+    (mem_gramSU.mp s.2).1
   have hiso : ∀ x y, B (M *ᵥ x) (M *ᵥ y) = B x y := fun x y => by
     rw [hB, gramForm_mulVec, hs]
   have hadj : ∀ x y, B (N *ᵥ x) y = B x (N *ᵥ y) := fun x y => by
@@ -148,7 +149,8 @@ theorem oddCore_inf_centralizer_conj_eq_bot (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ 2 
     rintro _ ⟨g, rfl⟩
     refine Subgroup.mem_inf.mpr
       ⟨hH ((mem_inner_primeFormP h (C : Matrix (Fin n) (Fin n) K) _).mpr ⟨g, rfl⟩), ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, radicalConjHom_apply, hα, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, radicalConjHom_apply, hα,
+      ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (Units.ext (hcomm g g.2))
   have hnorm : ∀ β ∈ H ⊓ Subgroup.centralizer ({α} : Set _),

@@ -91,7 +91,7 @@ theorem hessData_of_core {H : Type} [Group H] [Finite H] {Y A : Subgroup H} {x b
     · rintro _ ⟨x', hx', rfl⟩
       refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
       have hb := Subgroup.mem_centralizer_singleton_iff.mp (hXC hx')
-      rw [← map_mul, ← map_mul, hb]
+      exact hb.map π
     · exact Group.IsPerfect.ofSurjective (f := π.subgroupMap X) (π.subgroupMap_surjective X)
   ·
     intro β hβ

@@ -198,7 +198,7 @@ theorem exists_conj_native {f : CA → CA} (hf : IsoOn f K₀ K₀) (hfV : ∀ v
 theorem mem_K₀_iff_coe {x : CA} :
     x ∈ K₀ ↔ (x : NativeSporadic.Co1) ∈ C[((yH 0 : CA) : NativeSporadic.Co1)] := by
   rw [mem_K₀, mem_centralizer_singleton_iff, ← Subtype.coe_inj, Subgroup.coe_mul,
-    Subgroup.coe_mul]
+    Subgroup.coe_mul, commute_iff_eq]
 
 theorem isoOn_val : IsoOn (fun x : CA => (x : NativeSporadic.Co1)) K₀
     (C[aNC] ⊓ C[((yH 0 : CA) : NativeSporadic.Co1)]) where

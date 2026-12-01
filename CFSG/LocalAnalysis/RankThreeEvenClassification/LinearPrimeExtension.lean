@@ -29,7 +29,7 @@ theorem quadratic_linear_of_fixed_subspace_quotient {field : Type u} {space : Ty
     ((equivalence : Module.End field space) - LinearMap.id) ^ 2 = 0 := by
   apply LinearMap.ext
   intro member
-  rw [pow_two, Module.End.mul_apply]
+  rw [pow_two, mul_apply_eq_comp]
   simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearMap.zero_apply]
   have heq : equivalence (equivalence member - member) = equivalence member - member :=
     hfixed _ (hquotient member)

@@ -248,7 +248,7 @@ theorem rootFourLiftQuot_of (hTV : T ⊓ Subgroup.centralizer (V : Set G) ≤ V)
     · exact ⟨⟨b, hbTL.2⟩, hbA, hbρ⟩
     · refine ⟨⟨a * b, L.mul_mem haTL.2 hbTL.2⟩, A.mul_mem haA hbA, ?_⟩
       rw [← haρ, ← hbρ, ← map_mul]
-      try rfl
+      rfl
   have h4le : 4 ≤ Nat.card ↥((A.subgroupOf L).map φ) := by
     rw [← E1.LiftS5.card_V0]
     exact Subgroup.card_le_of_le hV0

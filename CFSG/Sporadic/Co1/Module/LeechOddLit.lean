@@ -75,7 +75,7 @@ theorem tree71_inj {P : List ℕ} (hd : distinctL P = true) (hc : canonL P = tru
   rw [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hj] at hP
   exact (List.Nodup.getElem_inj_iff (distinctL_nodup P hd)).1 hP
 
-theorem tree71_complete {K : Subgroup NativeSporadic.Co1} {n : ℕ} [Finite NativeSporadic.Co1]
+theorem tree71_complete {K : Subgroup NativeSporadic.Co1} {n : ℕ}
     {x : ℕ → NativeSporadic.Co1} (hxK : ∀ i < n, x i ∈ K)
     (hinj : ∀ i < n, ∀ j < n, x i = x j → i = j) (hcard : Nat.card K = n) :
     ∀ y ∈ K, ∃ i < n, y = x i := by
@@ -116,7 +116,7 @@ theorem smul_mat_eq {g : NativeSporadic.Co1} {R : Array ℕ} (hg : mat g = rowsM
     g • v = rowsMatrix 24 R *ᵥ v := by
   rw [smul_eq_co1Act, co1Act_eq_mulVec, ← hg]
 
-theorem tree71_point {G P par lab : List ℕ} {n : ℕ} [Finite NativeSporadic.Co1]
+theorem tree71_point {G P par lab : List ℕ} {n : ℕ}
     (hT : treeOK71 G P par lab n = true) (hd : distinctL P = true) (hc : canonL P = true)
     (gens : ℕ → NativeSporadic.Co1)
     (hg : ∀ l < G.length, mat (gens l) = rowsMatrix 24 (unpackR 24 (G.getD l 0)))
@@ -176,7 +176,6 @@ theorem conj_point_facts {ρ y : NativeSporadic.Co1} {M : ℕ} (W : List ℕ) (h
       norm_num at hle
 
 theorem not_conj_of_tree71 {G P par lab : List ℕ} {W : List (List ℕ)} {n : ℕ}
-    [Finite NativeSporadic.Co1]
     (hT : treeOK71 G P par lab n = true) (hd : distinctL P = true) (hc : canonL P = true)
     (hW : noConjOK P W = true) (gens : ℕ → NativeSporadic.Co1)
     (hg : ∀ l < G.length, mat (gens l) = rowsMatrix 24 (unpackR 24 (G.getD l 0)))

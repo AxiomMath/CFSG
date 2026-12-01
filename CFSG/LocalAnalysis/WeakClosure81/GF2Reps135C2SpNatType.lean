@@ -87,7 +87,7 @@ private theorem spNT_natMap_weyl {n : ℕ} (hn : 2 ≤ n) (φ : K →+* k) (i : 
     have h0 : (⟨0, by omega⟩ : Fin n).val + 1 < n := by show 0 + 1 < n; omega
     rw [CFSG.LieType.Universal.Symplectic.SpExtras.weylRep_eq_short h0]
     rw [show (-1 : K) = 1 from CharTwo.neg_eq 1]
-    simp only [map_mul, Module.End.mul_apply, spNT_natMap_elt,
+    simp only [map_mul, mul_apply_eq_comp, spNT_natMap_elt,
       sp_E_difference_mulVec_e0 (n := n) hn (a := (⟨0, by omega⟩ : Fin n))
         (b := (⟨1, h0⟩ : Fin n)) (ne_succ' h0) (by simp),
       sp_E_difference_mulVec_e0_of (n := n) hn (a := (⟨1, h0⟩ : Fin n))
@@ -102,7 +102,7 @@ private theorem spNT_natMap_weyl {n : ℕ} (hn : 2 ≤ n) (φ : K →+* k) (i : 
     by_cases hshort : i.val + 1 < n
     · rw [CFSG.LieType.Universal.Symplectic.SpExtras.weylRep_eq_short hshort]
       rw [show (-1 : K) = 1 from CharTwo.neg_eq 1]
-      simp only [map_mul, Module.End.mul_apply, spNT_natMap_elt,
+      simp only [map_mul, mul_apply_eq_comp, spNT_natMap_elt,
         sp_E_difference_mulVec_e0 (n := n) hn (a := i) (b := (⟨i.val + 1, hshort⟩ : Fin n))
           (ne_succ' hshort) (by simp),
         sp_E_difference_mulVec_e0 (n := n) hn (a := (⟨i.val + 1, hshort⟩ : Fin n)) (b := i)
@@ -110,7 +110,7 @@ private theorem spNT_natMap_weyl {n : ℕ} (hn : 2 ≤ n) (φ : K →+* k) (i : 
         map_one, one_smul, add_zero]
     · rw [CFSG.LieType.Universal.Symplectic.SpExtras.weylRep_eq_long hshort]
       rw [show (-1 : K) = 1 from CharTwo.neg_eq 1]
-      simp only [map_mul, Module.End.mul_apply, spNT_natMap_elt,
+      simp only [map_mul, mul_apply_eq_comp, spNT_natMap_elt,
         sp_E_positiveLong_mulVec_e0 (n := n) hn i,
         sp_E_negativeLong_mulVec_e0 (n := n) hn hi,
         map_one, one_smul, add_zero]
@@ -132,7 +132,7 @@ private theorem spNT_natMap_hecke {n : ℕ} (hn : 2 ≤ n) (hK : 4 ≤ Nat.card 
     obtain ⟨c, hc⟩ := (mem_X_iff i).mp x.2
     exact ⟨c, Subtype.ext hc.symm⟩
   rw [← hbij.sum_comp]
-  simp only [map_mul, Module.End.mul_apply]
+  simp only [map_mul, mul_apply_eq_comp]
   change (∑ c : K, matRep (matMap φ (mat n K)) (elt (simpleIdx i) c)
     (matRep (matMap φ (mat n K)) (weylRep n K i)
       (Pi.single (Sum.inl (⟨0, by omega⟩ : Fin n)) (1 : k)))) = 0

@@ -56,7 +56,7 @@ theorem perfect_hom_eq_one {H : Type*} [Group H] [Group.IsPerfect H] (χ : H →
   intro g
   have hsub : Subsingleton χ.toHomUnits.range := by
     have : Group.IsPerfect χ.toHomUnits.range := Group.IsPerfect.range χ.toHomUnits
-    infer_instance
+    exact Group.IsPerfect.subsingleton_of_isMulCommutative
   have h1 : (⟨χ.toHomUnits g, ⟨g, rfl⟩⟩ : χ.toHomUnits.range) = 1 := Subsingleton.elim _ _
   have h2 : χ.toHomUnits g = 1 := congrArg Subtype.val h1
   have h3 := congrArg Units.val h2

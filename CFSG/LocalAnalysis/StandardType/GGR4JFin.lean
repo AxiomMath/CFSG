@@ -9,7 +9,9 @@ namespace CFSG.StandardType
 
 open CFSG.Assembly
 
-private theorem r4f_reflect_involutive {G : Type} [Group G] [Fact (Nat.Prime 3)]
+open scoped Pointwise
+
+private theorem r4f_reflect_involutive {G : Type} [Group G]
     {Bs : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {N : Type}
     {ι : Additive ↥Bs ≃+ V} {X : Matrix N N ℤ} {φ' : N → MulAut ↥Bs} {h' : N → V}
     {α' : N → Module.Dual (ZMod 3) V} (hD : GGExtDatum (p := 3) ι X φ' h' α') (o : N) (w : V) :
@@ -24,14 +26,14 @@ private theorem r4f_reflect_involutive {G : Type} [Group G] [Fact (Nat.Prime 3)]
   have h1 : (-(α' o w)) • h' o = -((α' o w) • h' o) := neg_smul (α' o w) (h' o)
   rw [h1, sub_neg_eq_add, sub_add_cancel]
 
-private theorem r4f_inv_reflection {G : Type} [Group G] [Fact (Nat.Prime 3)]
+private theorem r4f_inv_reflection {G : Type} [Group G]
     {Bs : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {N : Type}
     {ι : Additive ↥Bs ≃+ V} {X : Matrix N N ℤ} {φ' : N → MulAut ↥Bs} {h' : N → V}
     {α' : N → Module.Dual (ZMod 3) V} (hD : GGExtDatum (p := 3) ι X φ' h' α') (o : N) :
     (ggLin (p := 3) ι (φ' o))⁻¹ = ggLin (p := 3) ι (φ' o) := by
   have hmul : ggLin (p := 3) ι (φ' o) * ggLin (p := 3) ι (φ' o) = 1 := by
     refine LinearEquiv.ext (fun w => ?_)
-    rw [LinearEquiv.mul_apply, r4f_reflect_involutive hD o w]
+    rw [mul_apply_eq_comp, r4f_reflect_involutive hD o w]
     rfl
   exact inv_eq_of_mul_eq_one_right hmul
 
@@ -54,7 +56,7 @@ private theorem r4f_closure_eq_of_inv_eq_self {G : Type} [Group G] (S : Set G)
   have h' := congrArg (fun M : Submonoid G => (M : Set G)) h
   simpa [Subgroup.coe_toSubmonoid] using h'
 
-private theorem r4f_case {G : Type} [Group G] [Fact (Nat.Prime 3)] {Bs : Subgroup G}
+private theorem r4f_case {G : Type} [Group G] {Bs : Subgroup G}
     {Λ : Type} [Fintype Λ] [DecidableEq Λ] {C : Matrix Λ Λ ℤ} {b c : Λ}
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {ι : Additive ↥Bs ≃+ V}
     {φ' : Option Λ → MulAut ↥Bs} {h' : Option Λ → V} {α' : Option Λ → Module.Dual (ZMod 3) V}

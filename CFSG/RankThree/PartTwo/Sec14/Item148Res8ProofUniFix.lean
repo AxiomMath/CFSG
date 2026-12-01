@@ -307,7 +307,6 @@ theorem exists_map_eq_smul_uni [CharP K 2]
     rw [hsM, hsiM, ← Matrix.map_mul, hhi, Matrix.map_one σ (map_zero σ) (map_one σ)]
   have hmap : ((SpecialLinearGroup.map σ.toRingHom g : SpecialLinearGroup (Fin 3) K) :
       Matrix (Fin 3) (Fin 3) K) = sM := by
-    rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
     rfl
   set X := hiM * sM with hX
   have hcomm : Pairwise fun i j : Fin 3 => Commute (single i j (1 : K)) X := by

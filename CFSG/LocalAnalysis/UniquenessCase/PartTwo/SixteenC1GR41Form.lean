@@ -78,7 +78,7 @@ theorem s16c1G_rk_top_model : rk ↥(⊤ : Subgroup (Multiplicative V₀)) = 6 :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   unfold rk
   rw [Subgroup.card_top, s16c1G_card_mul, show (64 : ℕ) = 2 ^ 6 by norm_num,
-    padicValNat.prime_pow]
+    Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem s16c1G_card_eight {U : Subgroup (Multiplicative V₀)}
     (h : 2 * rk ↥U = rk ↥(⊤ : Subgroup (Multiplicative V₀))) : Nat.card U = 8 := by
@@ -90,7 +90,7 @@ theorem s16c1G_card_eight {U : Subgroup (Multiplicative V₀)}
   obtain ⟨i, -, hUi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
   have hrk : rk ↥U = i := by
     unfold rk
-    rw [hUi, padicValNat.prime_pow]
+    rw [hUi, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hi3 : i = 3 := by omega
   rw [hUi, hi3]
   norm_num

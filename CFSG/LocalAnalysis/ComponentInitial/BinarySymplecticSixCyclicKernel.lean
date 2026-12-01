@@ -450,7 +450,9 @@ theorem standard_binary_symplectic_six_sylow_eq {G : Type} [Group G] [Finite G]
     rw [hsup]
     rintro _ ⟨x, hx, rfl⟩
     have := mem_centralizer_singleton_iff.1 (hKy hx)
-    rw [mem_centralizer_singleton_iff, ← hcy, MulEquiv.coe_toMonoidHom, ← map_mul, ← map_mul, this]
+    rw [mem_centralizer_singleton_iff, ← hcy]
+    show (c.toMonoidHom) x * (c.toMonoidHom) y = (c.toMonoidHom) y * (c.toMonoidHom) x
+    rw [← map_mul, ← map_mul, this.eq]
   set pr := projL hTC hinf with hpr
   set f : K.map c.toMonoidHom →* L := pr.comp (inclusion hKc) with hf
   set P := A₀ ⊔ zpowers z with hP

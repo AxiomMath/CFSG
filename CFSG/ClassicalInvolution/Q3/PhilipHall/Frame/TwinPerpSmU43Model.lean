@@ -267,7 +267,7 @@ theorem mem_centT_iff (x : MulAut P43) : x ∈ centT ↔ x ∈ inner P43 ∧ x *
     refine Subgroup.eq_of_le_of_card_ge centT_le ?_
     rw [centT_spec.2.1]
     exact card_inner_centralizer_le (allOK_parts allOK_true).2.2.1
-  rw [heq, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+  rw [heq, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem exists_conj_tz {u : MulAut P43} (hu : u ∈ inner P43) (hu2 : orderOf u = 2) :
     ∃ d : MulAut P43, d * u * d⁻¹ = tz := by

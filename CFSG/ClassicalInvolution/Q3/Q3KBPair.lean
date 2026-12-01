@@ -58,7 +58,9 @@ theorem range_le_of_pair_model {c : CompData} (ψ : c.G →* X)
       intro w u hu y hy
       obtain ⟨g, hg, rfl⟩ := hy
       refine ⟨Subgroup.mem_centralizer_singleton_iff.mpr ?_, ⟨g, rfl⟩⟩
-      rw [← hu, ← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hg]
+      have hgc : g * u = u * g := Subgroup.mem_centralizer_singleton_iff.mp hg
+      show ψ g * w = w * ψ g
+      rw [← hu, ← map_mul, ← map_mul, hgc]
     calc ψ.range = (⊤ : Subgroup (CompData.model t n).G).map ψ := MonoidHom.range_eq_map ψ
       _ ≤ _ := by
         rw [← hpair, Subgroup.map_sup]

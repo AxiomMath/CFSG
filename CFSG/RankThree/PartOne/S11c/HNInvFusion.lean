@@ -52,8 +52,8 @@ theorem exists_hom_of_mulEquiv {G H Q : Type*} [Group G] [Group H] [Group Q] (e 
   let φ : centralizer ({a} : Set G) →* centralizer ({e a} : Set H) :=
     { toFun := fun x => ⟨e x, by
         rw [mem_centralizer_singleton_iff]
-        have h1 : (x : G) * a = a * x := mem_centralizer_singleton_iff.1 x.2
-        rw [← map_mul, ← map_mul, h1]⟩
+        have h1 : Commute (x : G) a := mem_centralizer_singleton_iff.1 x.2
+        exact h1.map e⟩
       map_one' := Subtype.ext (by simp)
       map_mul' := fun x y => Subtype.ext (by simp) }
   refine ⟨q₀.comp φ, fun x hx => ?_⟩

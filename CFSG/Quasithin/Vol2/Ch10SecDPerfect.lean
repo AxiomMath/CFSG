@@ -23,12 +23,12 @@ theorem le_centralizer_of_perfect [Finite G] {L W : Subgroup G}
   set Q := (L.subgroupOf (Subgroup.normalizer (W : Set G))).map φ with hQ
   have hQperf : ⁅Q, Q⁆ = Q := by
     rw [hQ, ← Subgroup.map_commutator, commutator_subgroupOf_eq hLW hperf]
-  have hder : ∀ n, Q ≤ derivedSeries (Equiv.Perm ↥W) n := by
+  have hder : ∀ n, Q ≤ Subgroup.derivedSeries (Equiv.Perm ↥W) n := by
     intro n
     induction n with
     | zero => exact le_top
     | succ n ih =>
-      rw [derivedSeries_succ, ← hQperf]
+      rw [Subgroup.derivedSeries_succ, ← hQperf]
       exact Subgroup.commutator_mono ih ih
   obtain ⟨n, hn⟩ := (Group.isSolvable_def (G := Equiv.Perm ↥W)).mp (Equiv.Perm.isSolvable hW)
   have hQ1 : Q = ⊥ := le_bot_iff.mp (hn ▸ hder n)
@@ -96,7 +96,7 @@ theorem three_le_mQuot_commutator [Finite G] {V L : Subgroup G} (hV : IsPGroup 2
   have hW : IsPGroup 2 ↥(⁅V, L⁆ : Subgroup G) := hV.to_le hle
   obtain ⟨m, hm⟩ := (IsPGroup.iff_card (p := 2)).mp hW
   have hmQ : E3.mQuot ⁅V, L⁆ ⊥ = m := by
-    rw [E3.mQuot, Subgroup.relIndex_bot_left, hm, padicValNat.prime_pow]
+    rw [E3.mQuot, Subgroup.relIndex_bot_left, hm, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rw [hmQ]
   by_contra hlt
   have hcard : Nat.card ↥(⁅V, L⁆ : Subgroup G) ≤ 4 := by

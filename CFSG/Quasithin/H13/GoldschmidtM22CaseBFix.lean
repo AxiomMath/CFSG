@@ -128,7 +128,9 @@ theorem card_inf_centralizer_le_four {u : G} (hu : u ∈ Subgroup.normalizer (V 
   rw [hV16, hFcard] at hidx
   have hne0 : (fixV (autI hV (Subgroup.zpowers u))).index ≠ 0 := Subgroup.index_ne_zero_of_finite
   have h4 : 2 ^ 2 ∣ (fixV (autI hV (Subgroup.zpowers u))).index :=
-    (padicValNat_dvd_iff_le hne0).mpr h1
+    (multiplicity_dvd_iff_le hne0).mpr (by
+      rw [← Nat.padicValNat_def]
+      exact h1)
   have h5 := Nat.le_of_dvd (Nat.pos_of_ne_zero hne0) h4
   have hpos : 0 < Nat.card ↥(V ⊓ Subgroup.centralizer ({u} : Set G)) := Nat.card_pos
   generalize (fixV (autI hV (Subgroup.zpowers u))).index = i at *

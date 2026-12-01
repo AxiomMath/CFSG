@@ -109,8 +109,9 @@ theorem natCard_setOf_pow_eq_self [IsAlgClosed Ω] {ℓ : ℕ} [hℓ : Fact ℓ.
   set P : Polynomial Ω := Polynomial.X ^ ℓ ^ e - Polynomial.X with hP
   have hsep : P.Separable := galois_poly_separable ℓ (ℓ ^ e) (dvd_pow_self ℓ he)
   have hcard := Polynomial.card_rootSet_eq_natDegree (K := Ω) hsep (IsAlgClosed.splits _)
-  rw [hP, FiniteField.X_pow_card_pow_sub_X_natDegree_eq Ω he hℓ.out.one_lt] at hcard
-  have hP0 : P ≠ 0 := FiniteField.X_pow_card_pow_sub_X_ne_zero Ω he hℓ.out.one_lt
+  have hℓe : 1 < ℓ ^ e := Nat.one_lt_pow he hℓ.out.one_lt
+  rw [hP, Polynomial.natDegree_X_pow_sub_X hℓe] at hcard
+  have hP0 : P ≠ 0 := Polynomial.X_pow_sub_X_ne_zero hℓe
   have hset : P.rootSet Ω = {c : Ω | c ^ ℓ ^ e = c} := by
     ext c
     rw [Polynomial.mem_rootSet]

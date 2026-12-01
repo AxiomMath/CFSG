@@ -26,7 +26,7 @@ theorem prPhi_smul_one_apply (h2 : (2 : K) ≠ 0) {l : K} (hl : l ≠ 0) (a b : 
   rw [prPhi_eq h2 hl, prFin_apply]
   rcases x with i | i <;> rcases y with j | j <;>
     simp only [prBase, Sum.elim_inl, Sum.elim_inr, id] at hxy <;>
-    simp [Matrix.smul_apply, Matrix.add_apply, Matrix.sub_apply, one_apply, hxy]
+    simp [Matrix.smul_apply, Matrix.add_apply, Matrix.sub_apply, Matrix.one_apply_ne, hxy]
 
 theorem mem_prPair {x : Fin m ⊕ Fin m} (i : Fin m) :
     finSumFinEquiv x ∈ ({finSumFinEquiv (Sum.inl i), finSumFinEquiv (Sum.inr i)} :

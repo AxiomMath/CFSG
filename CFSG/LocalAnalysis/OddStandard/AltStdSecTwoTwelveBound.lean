@@ -143,7 +143,8 @@ theorem card_dvd_of_caseI (h : Setting G L n) (d : Cyc L Q z) (T : ShapeTwo L Q 
     exact Subtype.ext (Subtype.ext h1)
   have hrange : f₂.range ≤ centralizer ({eφ σ} : Set (Sec G R ⧸ K)) := by
     rintro _ ⟨y, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← hxbφ, hf₂, MonoidHom.comp_apply, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hxbφ, hf₂,
+      MonoidHom.comp_apply, ← map_mul, ← map_mul]
     congr 1
     exact hPbx y y.2
   have hr : Nat.card f₂.range ∣ 2 * (n - 5).factorial := by

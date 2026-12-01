@@ -192,7 +192,8 @@ theorem ggK1CCo_kind_label {nf r : ℕ} {K : Type} [Field K] [Finite K]
         · exact Matrix.SpecialLinearGroup.subsingleton_of_subsingleton
       have : Subsingleton ↥H :=
         ⟨fun x y => eH.injective (Subsingleton.elim (eH x) (eH y))⟩
-      have : Subsingleton (↥H ⧸ Subgroup.center ↥H) := inferInstance
+      have : Subsingleton (↥H ⧸ Subgroup.center ↥H) :=
+        Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (Subgroup.center ↥H))
       obtain ⟨-, -, a, b, hab⟩ := hq
       exact hab (Subsingleton.elim _ _)
     · have hlabel : (ggK1CCo_kindOrbit nf (ggK1CCo_Kind.sl m)).lab =
@@ -250,14 +251,16 @@ theorem ggK1CCo_kind_label {nf r : ℕ} {K : Type} [Field K] [Finite K]
         have : Subsingleton ↥(StatedSU 0 (Nat.card K) E) := hSUsub 0 (by omega)
         have : Subsingleton ↥H :=
           ⟨fun a b => eH.injective (Subsingleton.elim (eH a) (eH b))⟩
-        have : Subsingleton (↥H ⧸ Subgroup.center ↥H) := inferInstance
+        have : Subsingleton (↥H ⧸ Subgroup.center ↥H) :=
+        Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (Subgroup.center ↥H))
         obtain ⟨-, -, a, b, hab⟩ := hq
         exact hab (Subsingleton.elim _ _)
       · exfalso
         have : Subsingleton ↥(StatedSU 1 (Nat.card K) E) := hSUsub 1 (by omega)
         have : Subsingleton ↥H :=
           ⟨fun a b => eH.injective (Subsingleton.elim (eH a) (eH b))⟩
-        have : Subsingleton (↥H ⧸ Subgroup.center ↥H) := inferInstance
+        have : Subsingleton (↥H ⧸ Subgroup.center ↥H) :=
+        Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (Subgroup.center ↥H))
         obtain ⟨-, -, a, b, hab⟩ := hq
         exact hab (Subsingleton.elim _ _)
       · have hlab : (ggK1CCo_kindOrbit nf (ggK1CCo_Kind.su 2)).lab = ⟨.A, 1, nf⟩ := by

@@ -333,10 +333,10 @@ theorem rootRadicalBar_sup_stabPairsBar_le_perfectCore (hi : IsHypCoord Q a a')
     rw [LinearEquiv.apply_inv_apply']
   have hM : q⁻¹ * (X : (Fin d → K) ≃ₗ[K] (Fin d → K)) ∈ rootLevi Q hi.hypPair hj.hypPair := by
     refine mem_rootLevi_of_fix (mul_mem (inv_mem hqR.1) hXR.1) ?_ ?_ ?_ ?_
-    · rw [LinearEquiv.mul_apply, hXR.2.1, hqi _ hqR.2.1]
-    · rw [LinearEquiv.mul_apply, ← hf1, hqi']
-    · rw [LinearEquiv.mul_apply, hXR.2.2.1, hqi _ hqR.2.2.1]
-    · rw [LinearEquiv.mul_apply, ← hf2, hqi']
+    · rw [mul_apply_eq_comp, hXR.2.1, hqi _ hqR.2.1]
+    · rw [mul_apply_eq_comp, ← hf1, hqi']
+    · rw [mul_apply_eq_comp, hXR.2.2.1, hqi _ hqR.2.2.1]
+    · rw [mul_apply_eq_comp, ← hf2, hqi']
   have h1 : q⁻¹ * (X : (Fin d → K) ≃ₗ[K] (Fin d → K)) ∈
       rootRadical Q hi.hypPair hj.hypPair ⊓ rootLevi Q hi.hypPair hj.hypPair :=
     Subgroup.mem_inf.mpr ⟨mul_mem (inv_mem hqR) hXR, hM⟩
@@ -384,7 +384,7 @@ theorem planeMatrix_mul (h₁₂ : P₁.Orth P₂) (g : V ≃ₗ[K] V) {h : V �
     planeMatrix P₁ P₂ (g * h) = planeMatrix P₁ P₂ g * planeMatrix P₁ P₂ h := by
   ext i j
   change polar Q ((g * h) (![P₁.e, P₂.e] j)) (![P₁.f, P₂.f] i) = _
-  rw [LinearEquiv.mul_apply, apply_e_eq_planeMatrix_of_commute h₁₂ hh j, map_add, map_smul,
+  rw [mul_apply_eq_comp, apply_e_eq_planeMatrix_of_commute h₁₂ hh j, map_add, map_smul,
     map_smul, polar_add_left, polar_smul_left_eq, polar_smul_left_eq, Matrix.mul_apply,
     Fin.sum_univ_two]
   simp only [planeMatrix_apply, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one]
@@ -547,7 +547,7 @@ theorem normal_isPGroup_eq_bot_of_isQuasisimple {G : Type*} [Group G] {H : Subgr
       obtain ⟨-, -, a, b, hab⟩ := hH
       by_contra h
       rw [not_nontrivial_iff_subsingleton] at h
-      exact hab (Subsingleton.elim _ _)
+      exact hab (@Subsingleton.elim _ (Quotient.instSubsingletonQuotient _) _ _)
     have hc := h2H.center_nontrivial
     rw [hZ] at hc
     exact (Subgroup.nontrivial_iff_ne_bot _).mp hc rfl

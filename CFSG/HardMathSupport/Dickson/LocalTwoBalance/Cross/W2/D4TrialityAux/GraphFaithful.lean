@@ -14,7 +14,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Ti
   CFSG.LieType.Chevalley CFSG.HardMathSupport.Lang.D4Three CFSG.HardMathSupport.Lang.E6Descent
   CFSG.LocalAnalysis.ComponentInitial
 
-set_option linter.unusedSectionVars false
 
 section GraphFaithful
 
@@ -96,7 +95,7 @@ theorem faithfulAt_graphOne {K : Type} [Field K] [Finite K] (hK3 : ¬ 3 ∣ Nat.
   have hdvd : orderOf Ξ ∣ orderOf Ξt₀ := by
     refine orderOf_dvd_of_pow_eq_one (MulEquiv.ext fun u => hinjA ?_)
     rw [← hEn, pow_orderOf_eq_one]
-    try rfl
+    rfl
   obtain ⟨m, hm1, hm3⟩ := exists_pow_coprime_three Ξt₀ (orderOf Ξ) hcop hdvd
   obtain ⟨Ξt, hΞt⟩ : ∃ Ξt : MulAut (adjointGroup Tag.D4 K₃), Ξt = Ξt₀ ^ m := ⟨_, rfl⟩
   have hΞt3 : Nat.Coprime 3 (orderOf Ξt) := hΞt ▸ hm3

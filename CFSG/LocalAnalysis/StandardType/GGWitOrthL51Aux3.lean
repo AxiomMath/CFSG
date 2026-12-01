@@ -90,7 +90,7 @@ theorem owL5_not_commute {K : Type*} [Field K] [CharP K 3] {U : Type}
       (by rw [polarBilin_apply_apply, polar_neg_left, ← polarBilin_apply_apply, hau', neg_zero])]
   intro hc
   have h := congrArg (fun f : U ≃ₗ[K] U => f a) hc
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h
+  rw [mul_apply_eq_comp, mul_apply_eq_comp] at h
   have hra_a : owCr_orthRefl Q a ha a = -a := owCr_orthRefl_self Q a ha
   have hra_u' : owCr_orthRefl Q a ha u' = u' := by
     rw [owCr_orthRefl_apply, hau', zero_div, zero_smul, sub_zero]

@@ -16,6 +16,7 @@ open CFSG.Monster.GMS.R433Cover (yConj yConj_lt y432_I1 y432_I2)
 open CFSG.Sporadic.Recognition.YCover
 
 set_option maxRecDepth 100000 in
+set_option synthInstance.maxSize 1000 in
 @[expose] def flagData432 : FlagData 4 3 2 where
   u := 4
   v₀ := 0

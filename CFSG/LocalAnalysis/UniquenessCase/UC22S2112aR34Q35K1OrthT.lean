@@ -236,7 +236,7 @@ theorem uc22s2112r34q35_det_eq_one_of_mem_statedOmega {ι : Type} [Fintype ι] [
     (g : Matrix ι ι K).det = 1 := by
   have hg' : g ∈ commutator (GL ι K) :=
     (Subgroup.commutator_mono (le_top : CFSG.MatrixModel.isometryCore Q ≤ ⊤) le_top) hg
-  have hdet := Abelianization.commutator_subset_ker Matrix.GeneralLinearGroup.det hg'
+  have hdet := Group.Abelianization.commutator_le_ker Matrix.GeneralLinearGroup.det hg'
   simpa using congrArg Units.val (MonoidHom.mem_ker.mp hdet)
 
 private theorem uc22s2112r34q35_Q7_smul {K : Type} [Field K] (e : K) (c : K)

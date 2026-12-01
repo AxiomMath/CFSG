@@ -135,10 +135,12 @@ private theorem dsub_anti (H : Subgroup G) : Antitone (dsub H) :=
   antitone_nat_of_succ_le fun n => Subgroup.commutator_le_self (dsub H n)
 
 private theorem map_subtype_derivedSeries (H : Subgroup G) (n : ℕ) :
-    (derivedSeries ↥H n).map H.subtype = dsub H n := by
+    (Subgroup.derivedSeries ↥H n).map H.subtype = dsub H n := by
   induction n with
-  | zero => rw [derivedSeries_zero, dsub, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  | succ n ih => rw [derivedSeries_succ, dsub, Subgroup.map_commutator, ih]
+  | zero =>
+    rw [Subgroup.derivedSeries_zero, dsub, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+  | succ n ih =>
+    rw [Subgroup.derivedSeries_succ, dsub, Subgroup.map_commutator, ih]
 
 private theorem dsub_iSup (A : ι → Subgroup G)
     (hc : ∀ i j, i ≠ j → ∀ a ∈ A i, ∀ b ∈ A j, Commute a b) (n : ℕ) :

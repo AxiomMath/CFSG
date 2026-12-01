@@ -188,7 +188,7 @@ theorem dg_central (x : Kˣ × Kˣ) : F.dg x ∈ Subgroup.centralizer (E : Set G
     · rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff]
       exact F.hcL _ (F.rgHom_mem _)
     · intro z hz
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       obtain ⟨hzE, hzL⟩ := hz
       obtain ⟨a, b, -, -, hab⟩ := mem_torus7_iff.1
         (F.lam_mem_torus7_of_mem_E (x := ⟨z, hzL⟩) hzE)

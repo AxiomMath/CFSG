@@ -141,6 +141,7 @@ theorem conj_Ec_inf_ZT {g : G} (hg : g ∉ M) :
     rw [Subgroup.mem_centralizer_singleton_iff]
     have e1 : w * (g⁻¹ * y * g) = g⁻¹ * ((g * w * g⁻¹) * y) * g := by group
     have e2 : (g⁻¹ * y * g) * w = g⁻¹ * (y * (g * w * g⁻¹)) * g := by group
+    change w * (g⁻¹ * y * g) = (g⁻¹ * y * g) * w
     rw [e1, e2, (mem_ZT.1 hyZ).2 _ hw]
   simpa using M.inv_mem hginv
 

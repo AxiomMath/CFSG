@@ -48,7 +48,8 @@ theorem localLieSystems3_of_cit3Below {G : Type} [Group G] [Finite G] {Ω : Set 
       le_bot_iff.mp (iSup₂_le fun L hL => (hne ⟨L, hL⟩).elim)
     have hsub : Subsingleton ↥(centralizingLayer Ω A) := by rw [hbot]; infer_instance
     have hq : Subsingleton (↥(centralizingLayer Ω A) ⧸
-        classicalInvolutionOddCore ↥(centralizingLayer Ω A)) := inferInstance
+        classicalInvolutionOddCore ↥(centralizingLayer Ω A)) :=
+      Quotient.instSubsingletonQuotient _
     exact LieSystem3.of_empty (by rw [hrf]; simp [oddQuotientFamily])
 
 end CFSG.ClassicalInvolution.Q3

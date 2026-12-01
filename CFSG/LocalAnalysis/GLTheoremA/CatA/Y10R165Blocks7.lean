@@ -73,7 +73,7 @@ private def linearPointwiseStab (U : Submodule F V) : Subgroup (V ≃ₗ[F] V) w
   one_mem' := by intro x _; rfl
   mul_mem' := by
     intro g h hg hh x hx
-    rw [LinearEquiv.mul_apply, hh x hx, hg x hx]
+    rw [mul_apply_eq_comp, hh x hx, hg x hx]
   inv_mem' := by
     intro g hg x hx
     apply g.injective

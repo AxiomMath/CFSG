@@ -53,11 +53,11 @@ theorem pow_finrank_le_card_sq {F : Type} [Field F] [Finite F] {W₀ W₁ : Type
     refine ⟨(⟨τ (e.symm z) - e.symm z, e.symm z, rfl⟩,
       ⟨τ (x⁻¹ (e.symm z)) - x⁻¹ (e.symm z), x⁻¹ (e.symm z), rfl⟩), ?_⟩
     have hxx : x (x⁻¹ (e.symm z)) = e.symm z := by
-      rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+      rw [← mul_apply_eq_comp, mul_inv_cancel]
       rfl
     have h1 : x (τ (x⁻¹ (τ (e.symm z) - e.symm z))) + x (τ (x⁻¹ (e.symm z)) - x⁻¹ (e.symm z)) =
         x ((τ * x⁻¹ * τ) (e.symm z)) - e.symm z := by
-      simp only [map_sub, LinearEquiv.mul_apply, hxx]
+      simp only [map_sub, mul_apply_eq_comp, hxx]
       abel
     show e (x (τ (x⁻¹ (τ (e.symm z) - e.symm z))) + x (τ (x⁻¹ (e.symm z)) - x⁻¹ (e.symm z))) =
       (TensorProduct.map A B - LinearMap.id : W₀ ⊗[F] W₁ →ₗ[F] W₀ ⊗[F] W₁) z
@@ -121,7 +121,7 @@ theorem ten_core [Nontrivial Y] {K₁ K₂ : Subgroup (GLV Y)}
     intro hR
     have hτ1 : τ = 1 := LinearEquiv.ext fun w => by
       have h : ((τ : Module.End (ZMod 2) Y) - 1) w ∈ R := LinearMap.mem_range_self _ w
-      rw [hR, Submodule.mem_bot, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h
+      rw [hR, Submodule.mem_bot, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h
       exact h
     obtain ⟨g, hg⟩ := exists_ne (1 : ↥K₁)
     refine hg (hZ hper₁ g fun x => Subtype.ext ?_)
@@ -157,7 +157,7 @@ theorem ten_core [Nontrivial Y] {K₁ K₂ : Subgroup (GLV Y)}
     rintro k _ ⟨w, rfl⟩
     refine ⟨δ k w, ?_⟩
     have h := LinearEquiv.congr_fun (hδτ k) w
-    simp only [LinearEquiv.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     show τ (δ k w) - δ k w = δ k (τ w - w)
     rw [map_sub, ← h]
   let ρD : Representation (ZMod 2) ↥K₁ Y :=
@@ -174,7 +174,7 @@ theorem ten_core [Nontrivial Y] {K₁ K₂ : Subgroup (GLV Y)}
     refine ⟨τ * k⁻¹ * τ, hτ₁ _ (inv_mem hk), ?_⟩
     have h := hDfix ⟨k⁻¹, inv_mem hk⟩ v hv
     have h' : (k * (k⁻¹ * (τ * k⁻¹ * τ))) v = k v := by
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       exact congrArg k h
     rw [mul_inv_cancel_left] at h'
     exact h'.symm
@@ -183,7 +183,7 @@ theorem ten_core [Nontrivial Y] {K₁ K₂ : Subgroup (GLV Y)}
     have h : ((τ * y * τ) * (τ * (τ * y * τ) * τ)) v = v := hDfix ⟨τ * y * τ, hτ₂ y hy⟩ v hv
     rw [hττ] at h
     calc y v = ((τ * y * τ)⁻¹ * ((τ * y * τ) * y)) v := by rw [inv_mul_cancel_left]
-      _ = (τ * y * τ)⁻¹ v := by rw [LinearEquiv.mul_apply, h]
+      _ = (τ * y * τ)⁻¹ v := by rw [mul_apply_eq_comp, h]
   obtain ⟨F, _, _, _, _, hcom, V₀, V₁, _, _, _, _, _, _, ρ₀, ρ₁, e, hnt₀, hnt₁, he₀, he₁⟩ :=
     exists_tensor_field hcomm hirr
   have : Finite V₀ := Module.finite_of_finite F
@@ -222,13 +222,13 @@ theorem ten_core [Nontrivial Y] {K₁ K₂ : Subgroup (GLV Y)}
     intro a ha s hs
     have h1 : ∀ x, ρ₀ a x = s • x := fun x => LinearMap.congr_fun hs x
     refine ha (hZ hper₁ a fun g => hinj₀ (LinearEquiv.ext fun v => ?_))
-    rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, h1, h1, map_smul]
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, h1, h1, map_smul]
   have hnsc₁ : ∀ b : ↥K₂, b ≠ 1 → ∀ s : F,
       ((ρ₁ b : V₁ ≃ₗ[F] V₁) : V₁ →ₗ[F] V₁) ≠ s • LinearMap.id := by
     intro b hb s hs
     have h1 : ∀ x, ρ₁ b x = s • x := fun x => LinearMap.congr_fun hs x
     refine hb (hZ hper₂ b fun g => hinj₁ (LinearEquiv.ext fun v => ?_))
-    rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, h1, h1, map_smul]
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, h1, h1, map_smul]
   obtain ⟨a, ha⟩ := exists_ne (1 : ↥K₁)
   let b : ↥K₂ := ⟨τ * (a : GLV Y)⁻¹ * τ, hτ₁ _ (inv_mem a.2)⟩
   have hd₁le := pow_finrank_le_card_sq e _ _ (hnsc₀ a ha) τ a fun w => by

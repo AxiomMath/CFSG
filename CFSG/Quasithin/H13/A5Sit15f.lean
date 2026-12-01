@@ -52,7 +52,7 @@ theorem comm_of_comm_gen {x : G} (hz : P.C.z * x = x * P.C.z)
   set X : Subgroup ↥(conjClosure V₃ H) :=
     (Subgroup.centralizer ({x} : Set G)).subgroupOf (conjClosure V₃ H) with hXdef
   have hmemX : ∀ u : ↥(conjClosure V₃ H), u ∈ X ↔ (u : G) * x = x * u := fun u => by
-    rw [hXdef, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
+    rw [hXdef, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have htop : X.map P.C.θ = ⊤ :=
     eq_top_of_idc_mem fun i => ⟨P.gen i, (hmemX _).2 (hg i), P.θ_gen i⟩
   intro u hu

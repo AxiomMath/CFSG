@@ -24,22 +24,19 @@ private lemma centralizer_map_eq_inf_range {H G : Type*} [Group H] [Group G]
   · intro hx
     rw [Subgroup.mem_map] at hx
     obtain ⟨y, hy, hyx⟩ := hx
-    have hy' : y * s = s * y := by
-      simpa only [Subgroup.mem_centralizer_singleton_iff] using hy
+    have hy' : Commute y s := Subgroup.mem_centralizer_singleton_iff.mp hy
     refine ⟨?_, ⟨y, hyx⟩⟩
     change x ∈ Subgroup.centralizer ({ι s} : Set G)
-    rw [← hyx, Subgroup.mem_centralizer_singleton_iff]
-    simp only [← map_mul, hy']
+    rw [Subgroup.mem_centralizer_singleton_iff, ← hyx]
+    exact hy'.map ι
   · rintro ⟨hx, y, hyx⟩
     rw [Subgroup.mem_map]
     refine ⟨y, ?_, hyx⟩
     change x ∈ Subgroup.centralizer ({ι s} : Set G) at hx
-    have hx' : x * ι s = ι s * x := by
-      simpa only [Subgroup.mem_centralizer_singleton_iff] using hx
-    rw [← hyx] at hx'
+    rw [Subgroup.mem_centralizer_singleton_iff] at hx
+    have hx' : Commute (ι y) (ι s) := by rwa [← hyx] at hx
     rw [Subgroup.mem_centralizer_singleton_iff]
-    apply hι
-    simpa only [map_mul] using hx'
+    exact Commute.eq (hι (by simpa only [map_mul] using hx'.eq))
 
 private noncomputable def centralizerInfRangeEquiv {H G : Type*} [Group H] [Group G]
     (ι : H →* G) (hι : Function.Injective ι) (s : H) :

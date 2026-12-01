@@ -97,7 +97,7 @@ theorem isInternal_eigenspaces (f : Module.End ℂ V) (hf : f ^ 4 = 1) :
     · obtain ⟨v, hv⟩ := Module.End.HasEigenvalue.exists_hasEigenvector
         (show f.HasEigenvalue μ from Module.End.hasEigenvalue_iff.mpr hμ)
       have hv4 : (f ^ 4) v = μ ^ 4 • v := hv.pow_apply 4
-      rw [hf, Module.End.one_apply] at hv4
+      rw [hf, one_apply_eq_self] at hv4
       have hμ4 : μ ^ 4 = 1 := by
         have h0 : (μ ^ 4 - 1) • v = 0 := by rw [sub_smul, ← hv4, one_smul, sub_self]
         exact sub_eq_zero.mp ((smul_eq_zero.mp h0).resolve_right hv.2)
@@ -138,7 +138,7 @@ theorem degree_congruence_of_det_eq_one {G : Type*} [Group G] (ρ : Representati
     have hfv : f v = fourthRoot j • v := Module.End.mem_eigenspace_iff.mp hv
     induction k with
     | zero => simp
-    | succ k ih => rw [pow_succ', Module.End.mul_apply, ih, map_smul, hfv, smul_smul, pow_succ]
+    | succ k ih => rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hfv, smul_smul, pow_succ]
   set m : Fin 4 → ℕ := fun j => Module.finrank ℂ (Module.End.eigenspace f (fourthRoot j))
     with hm
   have hchar : ∀ k : ℕ, ρ.character (u ^ k) = ∑ j, (m j : ℂ) * fourthRoot j ^ k := by
@@ -207,7 +207,7 @@ theorem det_representation_eq_one_of_mem_commutator {G V : Type*} [Group G] [Add
     [Module ℂ V] (ρ : Representation ℂ G V) {g : G} (hg : g ∈ commutator G) :
     LinearMap.det (ρ g) = 1 := by
   let D : G →* ℂˣ := ((LinearMap.det : Module.End ℂ V →* ℂ).comp ρ).toHomUnits
-  have h : D g = 1 := Abelianization.commutator_subset_ker D hg
+  have h : D g = 1 := Group.Abelianization.commutator_le_ker D hg
   simpa [D] using congrArg Units.val h
 
 theorem perfect_real_order_four_degree_congruence {G V : Type*} [Group G] [Finite G]

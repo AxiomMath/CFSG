@@ -90,8 +90,7 @@ theorem exactShape_quotient_central {x t : H} [(zpowers x).Normal]
   ·
     rintro _ ⟨b, hb, rfl⟩
     rw [mem_centralizer_singleton_iff]
-    have := mem_centralizer_singleton_iff.1 (hBt hb)
-    simp only [QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul, this]
+    exact (mem_centralizer_singleton_iff.1 (hBt hb)).map (QuotientGroup.mk' P)
   ·
     intro y hy
     obtain ⟨c, hc, rfl⟩ := exists_centralizer_preimage_central hfus hy
@@ -127,8 +126,7 @@ theorem exactShape_quotient_central {x t : H} [(zpowers x).Normal]
     · refine le_inf ?_ ?_
       · rw [zpowers_le, mem_centralizer_iff]
         rintro _ ⟨b, hb, rfl⟩
-        have := mem_centralizer_singleton_iff.1 (hBt hb)
-        simp only [QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul, this]
+        exact (mem_centralizer_singleton_iff.1 (hBt hb)).map (QuotientGroup.mk' P)
       · rw [zpowers_le, mem_centralizer_singleton_iff]
 
 end Quot

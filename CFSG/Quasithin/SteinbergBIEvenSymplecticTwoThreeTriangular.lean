@@ -60,7 +60,7 @@ theorem sl2Weyl_mul_sl2Up (t : K) :
       sl2Low K t * (sl2Up K 1 * sl2Low K (-1) * sl2Up K 1) := by
   refine Matrix.SpecialLinearGroup.ext _ _ fun p q => ?_
   simp only [Matrix.SpecialLinearGroup.coe_mul]
-  fin_cases p <;> fin_cases q <;> simp [sl2Up, sl2Low, mul_apply, Fin.sum_univ_two]
+  fin_cases p <;> fin_cases q <;> simp [sl2Up, sl2Low]
 
 theorem exists_simpleRoot_sl2 (k : Fin r) :
     ∃ φ : SpecialLinearGroup (Fin 2) K →* StatedSp r K, Function.Injective φ ∧

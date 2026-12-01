@@ -39,7 +39,7 @@ theorem La_neg_one_mul_eq_neg_of_orth (hodd : Odd (Nat.card K)) (hdim : Module.f
   have b1 : F₁.La (-1) b = b := (Frame.mem_perp_iff_fix F₁ h2).mp hb
   have a2 : F₂.La (-1) a = a := (Frame.mem_perp_iff_fix F₂ h2).mp (h21 ha)
   have b2 : F₂.La (-1) b = -b := (Frame.mem_span_iff_inv F₂ h2).mp hb2
-  rw [LinearEquiv.mul_apply, map_add, a2, b2, map_add, map_neg, a1, b1]
+  rw [mul_apply_eq_comp, map_add, a2, b2, map_add, map_neg, a1, b1]
   simp only [neg_smul, one_smul, neg_add_rev]
   abel
 

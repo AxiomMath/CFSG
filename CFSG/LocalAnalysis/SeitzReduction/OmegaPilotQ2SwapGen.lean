@@ -13,7 +13,6 @@ public import CFSG.RankThree.Classical.SteinbergBJOrthogonalHighWitt
 
 public section
 
-set_option linter.unusedSectionVars false
 
 namespace CFSG.SeitzReduction.OmegaPilot
 
@@ -30,7 +29,7 @@ variable {K : Type} [Field K] {d : ℕ}
 @[expose] def fixVecSub (S : Set (Fin d → K)) : Subgroup ((Fin d → K) ≃ₗ[K] (Fin d → K)) where
   carrier := {g | ∀ v ∈ S, g v = v}
   one_mem' := fun _ _ => rfl
-  mul_mem' := fun {g h} hg hh v hv => by rw [LinearEquiv.mul_apply, hh v hv, hg v hv]
+  mul_mem' := fun {g h} hg hh v hv => by rw [mul_apply_eq_comp, hh v hv, hg v hv]
   inv_mem' := fun {g} hg v hv => by
     conv_lhs => rw [← hg v hv]
     exact g.symm_apply_apply v
@@ -195,6 +194,7 @@ theorem PlaneSwapData.eichler_right' (h : PlaneSwapData Q a a' c c') :
   simp only [add_zero, zero_add, zero_mul, zero_smul, one_smul, sub_zero]
   rw [add_comm a' c', ← add_assoc, vec_add_self_charTwo, zero_add]
 
+omit [CharP K 2] in
 theorem PlaneSwapData.eichler_of_perp {x : Fin d → K} (h1 : polar Q x a = 0)
     (h2 : polar Q x a' = 0) (h3 : polar Q x c = 0) (h4 : polar Q x c' = 0) :
     eichler Q (a + c) (a' + c') x = x :=
@@ -219,6 +219,7 @@ structure OrthPairTriple (Q : QuadraticForm K (Fin d → K)) (v : Fin 3 → Bool
     (i : Fin 3) (w : Fin d → K) : Fin d → K :=
   polar Q w (v i false) • v i true + polar Q w (v i true) • v i false
 
+omit [CharP K 2] in
 theorem polar_pairProj (v : Fin 3 → Bool → Fin d → K) (i : Fin 3) (y w : Fin d → K) :
     polar Q y (pairProj Q v i w) =
       polar Q w (v i false) * polar Q y (v i true) +
@@ -234,6 +235,7 @@ theorem OrthPairTriple.polar_pairProj_self {v : Fin 3 → Bool → Fin d → K} 
       polar_comm]
   · rw [h.one, polar_self_charTwo, mul_zero, zero_add, mul_one, polar_comm]
 
+omit [CharP K 2] in
 theorem OrthPairTriple.polar_pairProj_ne {v : Fin 3 → Bool → Fin d → K} (h : OrthPairTriple Q v)
     {i j : Fin 3} (hij : j ≠ i) (s : Bool) (w : Fin d → K) :
     polar Q (v j s) (pairProj Q v i w) = 0 := by
@@ -251,6 +253,7 @@ theorem OrthPairTriple.polar_rest {v : Fin 3 → Bool → Fin d → K} (h : Orth
   rw [polar_sub_right, polar_sub_right, polar_sub_right, hp 0, hp 1, hp 2]
   fin_cases j <;> simp
 
+omit [CharP K 2] in
 theorem eichler_mem_fixVecSub {u w : Fin d → K} {T : Set (Fin d → K)}
     (hu : ∀ y ∈ T, polar Q y u = 0) (hw : ∀ y ∈ T, polar Q y w = 0) :
     eichler Q u w ∈ fixVecSub T :=

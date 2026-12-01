@@ -37,7 +37,7 @@ theorem mem_fixedSubmodule_zpowers {G V : Type*} [Group G] [Finite G] [AddCommGr
   rw [QuadraticSetConjugationTransport.mem_fixedSubmodule_iff]
   intro n hn
   obtain ⟨k, rfl⟩ := (Submonoid.mem_powers_iff _ _).mp (mem_powers_iff_mem_zpowers.mpr hn)
-  rw [map_pow, Module.End.pow_apply, Function.iterate_fixed h]
+  rw [map_pow, pow_apply_eq_iterate, Function.iterate_fixed h]
 
 theorem finrank_le_two_mul_commRank {G V : Type} [Group G] [Finite G] [AddCommGroup V] [Module (ZMod 2) V]
     [FiniteDimensional (ZMod 2) V] (ρ : Representation (ZMod 2) G V) {t c : G} (htc : t * c * t⁻¹ = c⁻¹)
@@ -61,10 +61,10 @@ theorem finrank_le_two_mul_commRank {G V : Type} [Group G] [Finite G] [AddCommGr
     rw [Submodule.eq_bot_iff]
     intro v hv
     obtain ⟨hv1, hv2⟩ := Submodule.mem_inf.mp hv
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv1 hv2
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv1 hv2
     apply hfix v
     calc ρ c v = ρ c (ρ t v) := by rw [hv1]
-      _ = ρ (c * t) v := by rw [map_mul, Module.End.mul_apply]
+      _ = ρ (c * t) v := by rw [map_mul, mul_apply_eq_comp]
       _ = v := hv2
   have h1 := LinearMap.finrank_range_add_finrank_ker (ρ t - 1)
   have h2 := LinearMap.finrank_range_add_finrank_ker (ρ (c * t) - 1)

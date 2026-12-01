@@ -57,7 +57,7 @@ private lemma ggE7S_gen_mem (j : Fin 4) : ggE7SylowGen j ∈ ggE7SylowSet := by
 private lemma ggE7S_symm_mul_self {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
     (e : U ≃ₗ[ZMod 3] U) : e.symm * e = 1 := by
   ext v
-  rw [LinearEquiv.mul_apply, LinearEquiv.symm_apply_apply]
+  rw [mul_apply_eq_comp, LinearEquiv.symm_apply_apply]
   rfl
 
 private lemma ggE7S_inv_eq_pow {G : Type*} [Group G] [Finite G] (a : G) :
@@ -81,7 +81,7 @@ private lemma ggE7S_eichler_pow_three {V : Type} [AddCommGroup V] [Module (ZMod 
     exact h1'
   ext v
   show (g * g * g) v = v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hkey]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hkey]
 
 private lemma ggE7S_toMatrix_refl {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
     (h : Fin 7 → U) (α : Fin 7 → Module.Dual (ZMod 3) U)
@@ -152,7 +152,7 @@ theorem ggWeylE7NoEichler_holds :
         rw [MonoidHom.mem_range] at hx
         obtain ⟨y, rfl⟩ := hx
         have hy : y ∈ Subgroup.closure (Set.range M.toCoxeterSystem.simple) := by
-          rw [CoxeterSystem.subgroup_closure_range_simple]
+          rw [CoxeterSystem.subgroupClosure_range_simple]
           trivial
         refine Subgroup.closure_induction
           (p := fun y _ => ρ y ∈ Subgroup.closure (Set.range r)) ?_ ?_ ?_ ?_ hy
@@ -389,7 +389,7 @@ theorem ggWeylE7NoEichler_holds :
     · intro v
       have hk2 := hE.2 ((k : U ≃ₗ[ZMod 3] U).symm v)
       have := congrArg (fun w => (k : U ≃ₗ[ZMod 3] U) w) hk2
-      simpa [LinearEquiv.mul_apply, map_add, LinearEquiv.apply_symm_apply, mul_assoc] using this
+      simpa [mul_apply_eq_comp, map_add, LinearEquiv.apply_symm_apply, mul_assoc] using this
   have hgW'coe : (gW' : U ≃ₗ[ZMod 3] U) =
       (k : U ≃ₗ[ZMod 3] U) * g * (k : U ≃ₗ[ZMod 3] U).symm := by
     dsimp only [gW', gW]
@@ -399,7 +399,7 @@ theorem ggWeylE7NoEichler_holds :
   have hlin : (gW' : U →ₗ[ZMod 3] U) * (gW' : U →ₗ[ZMod 3] U) +
       (gW' : U →ₗ[ZMod 3] U) + 1 = 0 := by
     ext v
-    simpa [Module.End.coe_mul, LinearMap.add_apply, LinearMap.id_apply] using hgE'.2 v
+    simpa [FunLike.coe_mul_eq_comp, LinearMap.add_apply, LinearMap.id_apply] using hgE'.2 v
   have hmat : Φ (gW' : U ≃ₗ[ZMod 3] U) * Φ (gW' : U ≃ₗ[ZMod 3] U) +
       Φ (gW' : U ≃ₗ[ZMod 3] U) + 1 = 0 := by
     apply (Matrix.toLinAlgEquiv b).injective

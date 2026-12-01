@@ -243,7 +243,7 @@ theorem card_le_three_pow_pred_of_normalizes [FiniteDimensional (ZMod 2) V]
         = ((t : V ≃ₗ[ZMod 2] V) * rot Q p.1 p.2) x := rfl
       _ = (rot Q p.1 p.2 * ((rot Q p.1 p.2)⁻¹ * (t : V ≃ₗ[ZMod 2] V) *
             rot Q p.1 p.2)) x := by rw [hmul]
-      _ = rot Q p.1 p.2 x := by rw [LinearEquiv.mul_apply, hfix]
+      _ = rot Q p.1 p.2 x := by rw [mul_apply_eq_comp, hfix]
   let ρ : T →* Module.End (ZMod 2) V :=
     LinearEquiv.automorphismGroup.toLinearMapMonoidHom.comp T.subtype
   have hSne : CFSG.RankThree.PartOne.LA126.fixedSubmodule T ≠ ⊥ := by

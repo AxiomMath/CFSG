@@ -45,6 +45,7 @@ theorem normalizer_zpowers_eq_centralizer {z : G} (hz : orderOf z = 2) :
       (by simpa only [Nat.card_zpowers] using hz) (Subgroup.mem_zpowers z) hzne hmem
       (fun h => hzne ((MulAut.conj g).injective (h.trans (map_one _).symm)))
     apply Subgroup.mem_centralizer_singleton_iff.mpr
+    rw [commute_iff_eq]
     have h := congrArg (fun x : G => x * g) hfixed
     simpa only [MulAut.conj_apply, mul_assoc, inv_mul_cancel, mul_one] using h
   · intro g hg
@@ -162,6 +163,7 @@ theorem centralizer_stronglyEmbedded_of_two_part_one
   rw [htz, hxz] at htx
   apply hg
   apply Subgroup.mem_centralizer_singleton_iff.mpr
+  rw [commute_iff_eq]
   have h := congrArg (fun y : G => g * y) htx
   simpa only [← mul_assoc, mul_inv_cancel, one_mul] using h.symm
 
@@ -220,6 +222,7 @@ theorem order_two_hull_centralizer_ne_top (T : Sylow 2 G) (z : G)
   apply top_unique
   intro g _
   apply Subgroup.mem_centralizer_singleton_iff.mpr
+  rw [commute_iff_eq]
   have h := congrArg (fun y : G => g * y) (hfixed g)
   simpa only [rightConjugateElem, ← mul_assoc, mul_inv_cancel, one_mul] using h.symm
 

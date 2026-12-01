@@ -22,9 +22,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
 open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Timmesfeld.LangTorus CFSG.RankThree.PartOne.KE
 
-set_option linter.unusedSectionVars false
-
-
 section Torus
 
 variable {L : Type} [Field L] (σ : L ≃+* L)
@@ -57,7 +54,10 @@ theorem d4t2sp_fixed_of_relations {G : Type*} [CommGroup G] (K : Subgroup G) {x1
     simpa using this
   exact ⟨hx1, hx2, hx3, hx4⟩
 
-theorem d4t2sp_prod_d4 {M : Type*} [CommMonoid M] [Fintype ↥(d4Nodes Tag.E6)]
+noncomputable instance d4t2sp_fintype_d4Nodes : Fintype ↥(d4Nodes Tag.E6) :=
+  Fintype.ofFinite _
+
+theorem d4t2sp_prod_d4 {M : Type*} [CommMonoid M]
     (f : Fin Tag.E6.rank → M) :
     ∏ j : ↥(d4Nodes Tag.E6), f j = f ⟨1, by decide⟩ * f ⟨2, by decide⟩ * f ⟨3, by decide⟩ *
       f ⟨4, by decide⟩ := by
@@ -89,7 +89,7 @@ theorem d4t2sp_cartan_values :
     Tag.E6.cartan ⟨4, by decide⟩ ⟨3, by decide⟩ = -1 := by
   decide
 
-theorem d4t2sp_coords_fixed [Fintype ↥(d4Nodes Tag.E6)] {a : ↥(d4Nodes Tag.E6) → Lˣ}
+theorem d4t2sp_coords_fixed {a : ↥(d4Nodes Tag.E6) → Lˣ}
     (h : ∀ i : Fin Tag.E6.rank,
       σ ((∏ j : ↥(d4Nodes Tag.E6), a j ^ Tag.E6.cartan j i : Lˣ) : L) =
         ((∏ j : ↥(d4Nodes Tag.E6), a j ^ Tag.E6.cartan j i : Lˣ) : L))
@@ -149,7 +149,6 @@ theorem d4t2sp_exists_fixed_coords {t : ModGL Tag.E6 L}
     ∃ a : ↥(d4Nodes Tag.E6) → Lˣ,
       supportedTorusHom Tag.E6 L (d4Nodes Tag.E6) a = t ∧ ∀ j, σ (a j : L) = (a j : L) := by
   classical
-  have : Fintype ↥(d4Nodes Tag.E6) := Fintype.ofFinite _
   have htT : t ∈ torusGroup Tag.E6 L := (Subgroup.mem_inf.1 ht).1
   rw [torusGroup_inf_rootSpan_parabolicRoots] at ht
   obtain ⟨a, rfl⟩ := ht

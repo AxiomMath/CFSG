@@ -54,12 +54,12 @@ theorem extEquiv_apply_basis (g : E₀ ≃ₗ[F] E₀) (i : Fin m) : extEquiv b 
 @[expose] noncomputable def extHom' : (E₀ ≃ₗ[F] E₀) →* (E ≃ₗ[K] E) where
   toFun := extEquiv b b₀ hb
   map_one' := LinearEquiv.toLinearMap_injective (b.ext fun i => by
-    rw [LinearEquiv.coe_coe, extEquiv_apply_basis, LinearEquiv.coe_coe, LinearEquiv.coe_one,
+    rw [LinearEquiv.coe_coe, extEquiv_apply_basis, LinearEquiv.coe_coe, FunLike.coe_one_eq_id,
       id, hb]
     rfl)
   map_mul' g g' := LinearEquiv.toLinearMap_injective (b.ext fun i => by
-    rw [LinearEquiv.coe_coe, extEquiv_apply_basis, LinearEquiv.coe_coe, LinearEquiv.mul_apply,
-      LinearEquiv.mul_apply, extEquiv_apply_basis, ← extEquiv_apply_mem b b₀ hb g (g' (b₀ i))])
+    rw [LinearEquiv.coe_coe, extEquiv_apply_basis, LinearEquiv.coe_coe, mul_apply_eq_comp,
+      mul_apply_eq_comp, extEquiv_apply_basis, ← extEquiv_apply_mem b b₀ hb g (g' (b₀ i))])
 
 theorem extHom'_apply (g : E₀ ≃ₗ[F] E₀) : extHom' b b₀ hb g = extEquiv b b₀ hb g :=
   rfl

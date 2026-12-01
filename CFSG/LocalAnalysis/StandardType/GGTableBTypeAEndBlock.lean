@@ -53,7 +53,7 @@ theorem coordBlockSL_le_centralizer {D : SpecialLinearGroup (Fin d) K}
     (hD : (D : Matrix (Fin d) (Fin d) K) = diagonal t) :
     coordBlockSL K ({i₀}ᶜ : Finset (Fin d)) ≤ Subgroup.centralizer {D} := by
   intro s hs
-  rw [Subgroup.mem_centralizer_singleton_iff, commute_diagonal_iff hD]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_diagonal_iff hD]
   intro i j hij
   have hs' := mem_coordBlockSL_iff.mp hs
   by_cases hi : i = i₀
@@ -107,7 +107,7 @@ theorem commutator_centralizer_le :
     ⁅Subgroup.centralizer {D}, Subgroup.centralizer {D}⁆ ≤
       coordBlockSL K ({i₀}ᶜ : Finset (Fin d)) := by
   set C := Subgroup.centralizer {D} with hC
-  have hχ := Abelianization.commutator_subset_ker (blockEnt ht0 D hD).toHomUnits
+  have hχ := Group.Abelianization.commutator_le_ker (blockEnt ht0 D hD).toHomUnits
   have h1 : ⁅C, C⁆ = (commutator C).map C.subtype := by
     rw [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
       Subgroup.range_subtype]

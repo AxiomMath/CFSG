@@ -57,7 +57,7 @@ theorem geometry7 (h2 : (2 : K) ≠ 0) (h3 : (3 : K) ≠ 0) {Q : QuadraticForm K
   have hfix : ∀ f ∈ F₀, ∀ u ∈ U, ρ f u = u := by
     rintro f hf _ ⟨y, rfl⟩
     have := congrArg (fun m : Module.End K V => m y) (left_mul_av (ρ := ρ) hf)
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hAav : OIdem Q (av ρ F₀) := by
     refine ⟨av_mul_self ρ (natCard_ne_zero' h3 hP F₀), fun u v => ?_⟩
     have := bilin_av ρ (polarBilin Q) (fun g u w => by
@@ -108,12 +108,12 @@ theorem geometry7 (h2 : (2 : K) ≠ 0) (h3 : (3 : K) ≠ 0) {Q : QuadraticForm K
     have hgU : ∀ u ∈ U, g u ∈ U := by
       rintro _ ⟨y, rfl⟩
       have := congrArg (fun m : Module.End K V => m y) (commute_av_of F₀ _ hY)
-      simp only [Module.End.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       exact ⟨_, this.symm⟩
     have hgU' : ∀ u ∈ U, g⁻¹ u ∈ U := by
       rintro _ ⟨y, rfl⟩
       have := congrArg (fun m : Module.End K V => m y) (commute_av_of F₀ _ hY')
-      simp only [Module.End.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       exact ⟨_, this.symm⟩
     exact hHvnorm g hg hgU hgU' h hh
 

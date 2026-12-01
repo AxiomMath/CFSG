@@ -1143,7 +1143,7 @@ theorem burnsideC5h_p1_alt5_five_dvd {Y : Subgroup ↥(alternatingGroup (Fin 5))
 
 theorem burnsideC5h_p1_alt5_eq_top_of_index_le {Y : Subgroup ↥(alternatingGroup (Fin 5))}
     (h : Y.index ≤ 4) : Y = ⊤ := by
-  have hsimple : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have hsimple : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   let φ : ↥(alternatingGroup (Fin 5)) →* Equiv.Perm (↥(alternatingGroup (Fin 5)) ⧸ Y) :=
     MulAction.toPermHom _ _
   rcases hsimple.eq_bot_or_eq_top_of_normal φ.ker with h0 | h1

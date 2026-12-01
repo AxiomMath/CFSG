@@ -76,7 +76,7 @@ theorem sixteen_le_index_of_conj_order (hW : ∀ w : W, w * w = 1) {L : Subgroup
   have hz3' : ∀ v, binRep W z (binRep W z (binRep W z v)) = v := by
     intro v
     have h : (binRep W z) ^ 3 = 1 := by rw [← map_pow, hz3, map_one]
-    simpa [pow_succ, Module.End.mul_apply] using congrArg (fun f : Module.End (ZMod 2) _ => f v) h
+    simpa [pow_succ, mul_apply_eq_comp] using congrArg (fun f : Module.End (ZMod 2) _ => f v) h
   have hfpf' : ∀ v, binRep W z v = v → v = 0 := fun v h => by
     have := hfpf (Additive.toMul v) (by simpa [binRep_apply] using congrArg Additive.toMul h)
     exact Additive.toMul.injective (by simpa using this)
@@ -84,7 +84,7 @@ theorem sixteen_le_index_of_conj_order (hW : ∀ w : W, w * w = 1) {L : Subgroup
     have := congrArg (fun f : Module.End (ZMod 2) _ => f v)
       (show binRep W z * binRep W a = binRep W a * binRep W z by
         rw [← map_mul, ← map_mul, ← hzL a haL])
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hS : ∀ s ∈ LinearMap.range (binRep W a - 1), binRep W z s ∈
       LinearMap.range (binRep W a - 1) := by
     rintro s ⟨v, rfl⟩

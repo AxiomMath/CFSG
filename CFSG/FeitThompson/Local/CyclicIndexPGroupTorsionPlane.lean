@@ -138,7 +138,7 @@ variable (A : Subgroup M)
 theorem exists_zpowers_eq_and_orderOf_eq_prime_pow (hp : p.Prime) (hM : IsPGroup p M)
     [IsCyclic A] : ∃ (b : M) (m : ℕ), zpowers b = A ∧ orderOf b = p ^ m := by
   have := Fact.mk hp
-  obtain ⟨b, hgen⟩ := A.isCyclic_iff_exists_zpowers_eq_top.mp ‹IsCyclic A›
+  obtain ⟨b, hgen⟩ := A.isCyclic_iff_exists_zpowers_eq.mp ‹IsCyclic A›
   obtain ⟨m, hm⟩ := hM.exists_orderOf_eq_pow b
   exact ⟨b, m, hgen, hm⟩
 

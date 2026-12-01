@@ -119,8 +119,8 @@ theorem tc_Q_comm_w (p : Tc) (hp : IsQc p) : tmul p ((1, 0, 0), 0) = tmul ((1, 0
 
 theorem Qsub_le_centralizer_w : Qsub K ≤ Subgroup.centralizer {K.w} := by
   rintro _ ⟨p, hp, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, ← tElt_w K, ← tElt_mul, ← tElt_mul,
-    tc_Q_comm_w p hp]
+  rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, ← tElt_w K, ← tElt_mul,
+    ← tElt_mul, tc_Q_comm_w p hp]
 
 theorem tc_Q_comm_sq (p : Tc) (hp : IsQc p)
     (h1 : tmul p ((0, 2, 0), 0) = tmul ((0, 2, 0), 0) p)

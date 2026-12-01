@@ -129,8 +129,8 @@ theorem layer_centralizer_lift (hψ : Function.Surjective ψ) (hker : ψ.ker ≤
     show ψ (c * y * c⁻¹) ∈ Kb
     rw [map_mul, map_mul, map_inv]
     refine largeEvenLayer_conj_mem ?_ hy
-    rw [hCt, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      (Subgroup.mem_centralizer_singleton_iff.mp hc)]
+    rw [hCt, Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp hc).map ψ
   have hCK : ∀ c ∈ C, ∀ k ∈ K, c * k * c⁻¹ ∈ K := by
     intro c hc k hk
     have hle : K.map (MulAut.conj c).toMonoidHom ≤ K := by
@@ -149,8 +149,8 @@ theorem layer_centralizer_lift (hψ : Function.Surjective ψ) (hker : ψ.ker ≤
   have hCChat : C ≤ Chat := by
     intro c hc
     show ψ c ∈ Ct
-    rw [hCt, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      (Subgroup.mem_centralizer_singleton_iff.mp hc)]
+    rw [hCt, Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp hc).map ψ
   have hCn : (C.subgroupOf Chat).Normal := by
     rw [Subgroup.normal_subgroupOf_iff hCChat]
     intro c g hc hg

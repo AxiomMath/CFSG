@@ -43,7 +43,7 @@ theorem exists_coords_of_ringHom (hE : Nat.card E = 2 ^ 8) (φ : F4 →+* AddMon
     rw [← LinearMap.toMatrix_mul]
     congr 1
     ext x
-    rw [hL, map_mul, addMonoidEnd_mul_apply, Module.End.mul_apply, hL, hL]
+    rw [hL, map_mul, addMonoidEnd_mul_apply, mul_apply_eq_comp, hL, hL]
   have hM1 : Mm 1 = 1 := by
     simp only [Mm]
     rw [← LinearMap.toMatrix_id b]
@@ -59,7 +59,7 @@ theorem exists_coords_of_ringHom (hE : Nat.card E = 2 ^ 8) (φ : F4 →+* AddMon
     intro g
     have hperf := CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (n := 4)
       (K := F4) (by norm_num)
-    have hk : g ∈ dh.toHomUnits.ker := Abelianization.commutator_subset_ker dh.toHomUnits
+    have hk : g ∈ dh.toHomUnits.ker := Group.Abelianization.commutator_le_ker dh.toHomUnits
       (hperf.commutator_eq_top ▸ Subgroup.mem_top g)
     rw [MonoidHom.mem_ker, Units.ext_iff] at hk
     exact hk

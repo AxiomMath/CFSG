@@ -107,7 +107,7 @@ theorem P9rot_comm (a b : Fin t → Kˣ) :
     P9rot (V0 := V0) a * P9rot b = P9rot b * P9rot a := by
   apply LinearEquiv.ext
   intro v
-  simp only [LinearEquiv.mul_apply, P9rot_apply]
+  simp only [mul_apply_eq_comp, P9rot_apply]
   apply Prod.ext
   · rfl
   · funext k
@@ -209,7 +209,7 @@ theorem P9_centralizer_rot (g : (V0 × (Fin t → K)) ≃ₗ[ZMod 2] (V0 × (Fin
     intro a v
     have h := congrArg (fun e : (V0 × (Fin t → K)) ≃ₗ[ZMod 2] (V0 × (Fin t → K)) => e v)
       (hg a)
-    simpa only [LinearEquiv.mul_apply] using h
+    simpa only [mul_apply_eq_comp] using h
   have hproj : ∀ (k : Fin t) (u : V0 × (Fin t → K)),
       P9rot (V0 := V0) (Function.update (1 : Fin t → Kˣ) k ω) u
           + P9rot (V0 := V0) (Function.update (1 : Fin t → Kˣ) k ω)
@@ -289,7 +289,7 @@ theorem P9_centralizer_rot (g : (V0 × (Fin t → K)) ≃ₗ[ZMod 2] (V0 × (Fin
       intro a v
       have h := congrArg (fun f : (V0 × (Fin t → K)) ≃ₗ[ZMod 2] (V0 × (Fin t → K)) => f v)
         (he a)
-      simpa only [LinearEquiv.mul_apply] using h
+      simpa only [mul_apply_eq_comp] using h
     have heproj : ∀ (k : Fin t) (u : V0 × (Fin t → K)),
         e (0, Pi.single k (u.2 k)) = (0, Pi.single k ((e u).2 k)) := by
       intro k u

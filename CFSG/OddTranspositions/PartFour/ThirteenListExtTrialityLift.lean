@@ -310,8 +310,12 @@ theorem oddTranspListAlt_extLift (hD : OddTranspositionListInputClsDerivedEq)
   have hL := extLiftData_extLift hord hodd hncl hO2 hOZ hM hMs hcent hcls
   set e := extLiftEquiv hcent hcls.2.2
   refine hD _ _ hL.order hL.oddT hL.gen hL.pCore hL.oddCore.le ?_
-  rw [← map_derivedSeries_eq (f := e.symm.toMonoidHom) e.symm.surjective 1,
-    ← map_derivedSeries_eq (f := e.symm.toMonoidHom) e.symm.surjective 2, hder]
+  have hEq :
+      Subgroup.derivedSeries (↥(extLift M s) ⧸ Subgroup.center ↥(extLift M s)) 1 =
+        Subgroup.derivedSeries (↥(extLift M s) ⧸ Subgroup.center ↥(extLift M s)) 2 := by
+    rw [← Subgroup.map_derivedSeries_eq (f := e.symm.toMonoidHom) e.symm.surjective 1,
+      ← Subgroup.map_derivedSeries_eq (f := e.symm.toMonoidHom) e.symm.surjective 2, hder]
+  exact hEq
 
 end List
 

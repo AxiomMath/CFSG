@@ -46,7 +46,7 @@ theorem ι_mem (x : ↥(Subgroup.centralizer ({⟨t, htN⟩} : Set ↥N))) :
     ι htN x ∈ N ⊓ Subgroup.centralizer ({t} : Set Y) := by
   refine Subgroup.mem_inf.mpr ⟨(x : ↥N).2, ?_⟩
   rw [Subgroup.mem_centralizer_singleton_iff, ι_apply]
-  simpa using congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp x.2)
+  exact congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp x.2)
 
 theorem exists_ι {c : Y} (hc : c ∈ N ⊓ Subgroup.centralizer ({t} : Set Y)) :
     ∃ x, ι htN x = c := by

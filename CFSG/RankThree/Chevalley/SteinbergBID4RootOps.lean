@@ -143,7 +143,7 @@ theorem list_prod_weylElt_rootVec {τ : Tag} {K : Type} [Field K] (ω : List (Fi
         reflect τ i ((coxeterSystem τ).wordProd ω • β) := by
       rw [CoxeterSystem.wordProd_cons, mul_smul]
       exact simple_smul i _
-    rw [e, List.map_cons, List.prod_cons, Units.val_mul, Module.End.mul_apply, h, map_smul,
+    rw [e, List.map_cons, List.prod_cons, Units.val_mul, mul_apply_eq_comp, h, map_smul,
       weylElt_rootVec i 1 (IsRoot.smul hβ _), smul_smul]
 
 theorem canonicalRep_rootVec {τ : Tag} {K : Type} [Field K] (w : WeylGroup τ)

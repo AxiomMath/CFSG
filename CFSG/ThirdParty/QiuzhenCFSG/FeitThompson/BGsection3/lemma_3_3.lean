@@ -45,7 +45,7 @@ private theorem CFSG.fixed_mem_of_fixed_conjBy {G : Type*} [Group G] {F : Type*}
     simp [MulAut.conj_apply, mul_assoc]
   have hfix : ρ (x * (r : G) * x⁻¹) v = v := hv ⟨x * (r : G) * x⁻¹, hmem⟩
   have hfix' := congrArg (ρ x⁻¹) hfix
-  simpa [← Module.End.mul_apply, ← map_mul, mul_assoc] using hfix'
+  simpa [← mul_apply_eq_comp, ← map_mul, mul_assoc] using hfix'
 
 private theorem CFSG.sum_eq_one_part_add_ne_part_subgroup {G : Type*} [Group G] [Finite G]
     {F : Type*} [Field F] {V : Type*} [AddCommGroup V] [Module F V]
@@ -80,9 +80,7 @@ private theorem CFSG.sum_eq_one_part_add_ne_part_subgroup {G : Type*} [Group G] 
   have hone :
       (∑ r : {r : R // r = 1}, ρ (x * ((r : R) : G) * x⁻¹) v) = v := by
     rw [Fintype.sum_unique]
-    have hdefault : (((default : {r : R // r = 1}) : R) : G) = 1 := by
-      simpa using (default : {r : R // r = 1}).2
-    simp [hdefault]
+    simp
   calc
     ∑ r : R, ρ (x * (r : G) * x⁻¹) v =
         (∑ r : {r : R // r = 1}, ρ (x * ((r : R) : G) * x⁻¹) v) +
@@ -132,7 +130,7 @@ theorem CFSG.subgroupSum_mem_fixedSubspace {G : Type*} [Group G] [Finite G] {F :
   intro x
   calc
     ρ x (subgroupSum ρ H v) = ∑ h : H, ρ (x * h) v := by
-      simp [subgroupSum, map_sum, ← Module.End.mul_apply, ← map_mul]
+      simp [subgroupSum, map_sum, ← mul_apply_eq_comp, ← map_mul]
     _ = ∑ h : H, ρ h v := by
       exact Fintype.sum_bijective (fun h : H => x * h) (Group.mulLeft_bijective x)
         (fun h : H => ρ (x * h) v) (fun h : H => ρ h v) fun _ => rfl
@@ -161,7 +159,7 @@ theorem CFSG.fixedSubspace_conjBy_eq_bot {G : Type*} [Group G] {F : Type*} [Fiel
       simpa using hxinv_mem
     simpa using hxbot
   have := congrArg (ρ x) hxinv_zero
-  simpa [← Module.End.mul_apply, ← map_mul, mul_assoc] using this
+  simpa [← mul_apply_eq_comp, ← map_mul, mul_assoc] using this
 
 theorem CFSG.fixedSubspace_top_eq_bot_of_fixedSubspace_eq_bot {G : Type*} [Group G]
     {F : Type*} [Field F] {V : Type*} [AddCommGroup V] [Module F V] (ρ : Representation F G V)

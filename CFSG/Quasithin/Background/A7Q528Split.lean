@@ -22,7 +22,7 @@ theorem fpf_conj (hinv : ∀ g, ∀ u ∈ U, ρ g u ∈ U) {s : Γ} (hs : ∀ v,
   intro v hv
   have h1 := hinv g⁻¹ _ hv
   have e : ρ g⁻¹ (ρ (g * s * g⁻¹) v) = ρ s (ρ g⁻¹ v) := by
-    rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
     congr 2
     group
   rw [map_sub, e] at h1
@@ -35,9 +35,9 @@ theorem sub_eq_zero_of_mem (hU : ∀ g, ∀ u ∈ U, ρ g u = u) {s : Γ} (hs3 :
   have hc : ρ s c = c := hU s c hv
   have e1 : ρ s v = v + c := by rw [hcdef]; abel
   have e3 : ρ (s * (s * s)) v = v + c + c + c := by
-    rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, e1, map_add, e1, hc,
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, e1, map_add, e1, hc,
       map_add, map_add, e1, hc]
-  rw [← pow_three, hs3, map_one, Module.End.one_apply] at e3
+  rw [← pow_three, hs3, map_one, one_apply_eq_self] at e3
   have h2 : v + c + c + c = v + c := by
     rw [add_assoc v c c, add_self_eq_zero₂, add_zero]
   rw [h2] at e3
@@ -49,7 +49,7 @@ theorem exists_sub_eq_of_comm [Finite M] (hU : ∀ g, ∀ u ∈ U, ρ g u = u) {
     (hs3 : s ^ 3 = 1) (hs' : ∀ v, ρ s' v - v ∈ U → v ∈ U) (hcomm : s * s' = s' * s) (v : M) :
     ∃ w, ρ s v - v = ρ s' w - w := by
   have hc : ∀ x, ρ s' (ρ s x) = ρ s (ρ s' x) := fun x => by
-    rw [← Module.End.mul_apply, ← map_mul, ← hcomm, map_mul, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, ← hcomm, map_mul, mul_apply_eq_comp]
   let C : Set M := Set.range fun x => ρ s x - x
   have hmem : ∀ c ∈ C, ρ s' c - c ∈ C := by
     rintro _ ⟨x, rfl⟩
@@ -89,9 +89,9 @@ theorem inv_of_gen7_rep {C : Submodule (ZMod 2) M} (h : ∀ b, ∀ c ∈ C, ρ (
   let T : Subgroup A7 :=
     { carrier := {g | ∀ c ∈ C, ρ g c ∈ C}
       mul_mem' := fun {a b} ha hb c hc => by
-        rw [map_mul, Module.End.mul_apply]
+        rw [map_mul, mul_apply_eq_comp]
         exact ha _ (hb c hc)
-      one_mem' := fun c hc => by rwa [map_one, Module.End.one_apply]
+      one_mem' := fun c hc => by rwa [map_one, one_apply_eq_self]
       inv_mem' := fun {a} ha c hc => by
         let f : C → C := fun x => ⟨ρ a x, ha x x.2⟩
         have hf : Function.Injective f := fun x y hxy => Subtype.ext (by
@@ -139,7 +139,7 @@ theorem eq_bot_of_split {U : Submodule (ZMod 2) M} (hU : ∀ g, ∀ u ∈ U, ρ 
     intro c hc
     obtain ⟨w, rfl⟩ := hCt c hc
     have e : ρ (b * t * b⁻¹) (ρ b w) = ρ b (ρ t w) := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel_right, map_mul, Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel_right, map_mul, mul_apply_eq_comp]
     rw [map_sub, ← e]
     have hf4 := fpf_conj hinvU hfpf (b ^ 4)
     obtain ⟨w1, hw1⟩ := exists_sub_eq_of_comm hU hs13 hf4 h14 (ρ b w)
@@ -154,8 +154,8 @@ theorem eq_bot_of_split {U : Submodule (ZMod 2) M} (hU : ∀ g, ∀ u ∈ U, ρ 
     intro g v
     set n := v + ρ t v + ρ t (ρ t v) with hn
     have hρt3 : ρ t (ρ t (ρ t v)) = v := by
-      rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul, ← pow_three',
-        ht3, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul, ← pow_three',
+        ht3, map_one, one_apply_eq_self]
     have hnU : n ∈ U := by
       apply hfpf n
       have : ρ t n = n := by

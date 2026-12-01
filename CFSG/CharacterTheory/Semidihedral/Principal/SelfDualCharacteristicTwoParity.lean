@@ -394,8 +394,8 @@ theorem even_finrank_of_irreducible_selfDual [IsAlgClosed k] [CharP k 2] [Finite
   have hinv : ∀ g v w, B (σ g v) (σ g w) = B v w := by
     intro g v w
     rw [hBφ, hBφ, hφ g v]
-    rw [dual_apply, Module.Dual.transpose_apply, LinearMap.comp_apply, ← Module.End.mul_apply,
-      ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [dual_apply, Module.Dual.transpose_apply, LinearMap.comp_apply, ← mul_apply_eq_comp,
+      ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have hinj : Function.Injective φ := φ.injective
   have hsepL : ∀ v, (∀ w, B v w = 0) → v = 0 := by
     intro v hv
@@ -415,8 +415,8 @@ theorem even_finrank_of_irreducible_selfDual [IsAlgClosed k] [CharP k 2] [Finite
         ext v w
         change B w (σ g v) = (σ.dual g (B.flip v)) w
         rw [dual_apply, Module.Dual.transpose_apply, LinearMap.comp_apply,
-          LinearMap.BilinForm.flip_apply, ← hinv g (σ g⁻¹ w) v, ← Module.End.mul_apply, ← map_mul,
-          mul_inv_cancel, map_one, Module.End.one_apply] }
+          LinearMap.BilinForm.flip_apply, ← hinv g (σ g⁻¹ w) v, ← mul_apply_eq_comp, ← map_mul,
+          mul_inv_cancel, map_one, one_apply_eq_self] }
   obtain ⟨c, hc⟩ := (IsIrreducible.algebraMap_intertwiningMap_bijective_of_isAlgClosed
     (ρ := σ)).2 (φ.symm.toIntertwiningMap.comp ψ)
   have hflip : ∀ v w, B w v = c * B v w := by

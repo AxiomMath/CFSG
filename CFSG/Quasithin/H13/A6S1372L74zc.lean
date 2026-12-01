@@ -161,7 +161,7 @@ theorem eq_of_b51
   have hs : IsSimpleGroup ↥K := by
     rcases hiso with he | he
     · obtain ⟨e⟩ := he
-      exact (MulEquiv.isSimpleGroup_congr e).mpr inferInstance
+      exact (MulEquiv.isSimpleGroup_congr e).mpr (alternatingGroup.isSimpleGroup (by simp))
     · obtain ⟨e⟩ := he
       exact (MulEquiv.isSimpleGroup_congr e).mpr L3Small.isSimpleGroup_Γ
   have hnc : ∃ a b : ↥K, a * b ≠ b * a := by

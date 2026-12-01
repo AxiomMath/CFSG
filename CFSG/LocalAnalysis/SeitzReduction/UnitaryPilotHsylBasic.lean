@@ -54,7 +54,7 @@ theorem exists_transvection_mem_unitaryBlock {J : Finset (Fin n)} {v : Fin n →
     have h1 := congrFun (hgx (Pi.single j 1)) i
     rw [mulVec_single_one, col_apply] at h1
     rw [h1, Pi.add_apply, Pi.smul_apply, smul_eq_mul, stdHermForm_single_right h, mul_one,
-      Pi.single_apply, one_apply]
+      Pi.single_apply, Matrix.one_apply]
     rcases hij with hi | hj
     · rw [hvJ i hi, mul_zero, add_zero]
     · rw [hvJ j hj, map_zero, mul_zero, zero_mul, add_zero]
@@ -254,13 +254,13 @@ theorem eq_one_and_agrees_of_forall_involution {J : Finset (Fin n)} (hJ : 3 ≤ 
       split_ifs <;> simp
     rw [hTapply, hφs, mulVec_single_one, col_apply, Pi.smul_apply, smul_eq_mul,
       Pi.single_apply] at h2
-    rw [h2, one_apply]
+    rw [h2, Matrix.one_apply]
   obtain ⟨k₀, hk₀⟩ : J.Nonempty := Finset.card_pos.1 (by omega)
   have hunit : ∀ i j, ∑ r, h.bar ((A : Matrix (Fin n) (Fin n) K) r i) *
       (A : Matrix (Fin n) (Fin n) K) r j = (1 : Matrix (Fin n) (Fin n) K) i j := by
     intro i j
     have := congrFun (congrFun hAu i) j
-    rw [mul_apply] at this
+    rw [Matrix.mul_apply] at this
     simpa only [transpose_apply, Matrix.map_apply] using this
   have hμ1 : h.norm μ = 1 := by
     have h1 := hunit k₀ k₀

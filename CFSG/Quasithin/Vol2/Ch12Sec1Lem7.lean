@@ -17,7 +17,7 @@ variable {G : Type} [Group G]
 omit [Group G] in
 theorem pow_padicValNat_of_dvd {k e : ℕ} (hk : k ∣ 2 ^ e) : 2 ^ padicValNat 2 k = k := by
   obtain ⟨j, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hk
-  rw [padicValNat.prime_pow]
+  rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem conjSubgroup_eq_conjugate (V : Subgroup G) (g : G) :
     conjSubgroup V g = CFSG.conjugate V g := by
@@ -380,7 +380,7 @@ theorem lem1217_of (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (h1211 : Lem1211) (hH
           norm_num at h1 ⊢
           omega
         have hq : mQuot (autI hV As) (Subgroup.zpowers (convI hV ⟨b, hbN⟩)) ≤ 3 := by
-          rw [mQuot, h8, padicValNat.prime_pow]
+          rw [mQuot, h8, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
         exact ⟨hw.2, hgam _ hzle hq w hw.1⟩
       · intro w hw
         rw [mem_subI, Subgroup.mem_inf] at hw

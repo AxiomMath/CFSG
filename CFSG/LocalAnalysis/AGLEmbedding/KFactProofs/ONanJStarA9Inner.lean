@@ -16,30 +16,30 @@ theorem JStarElimDataOf.exists_inner_onto {L₀ T : Type} [Group L₀] [Finite L
     (hOut : Group.IsSolvable (Outer L₀)) (h : JStarElimDataOf L₀ p B T) :
     ∃ (N : Subgroup L₀) (ψ : N →* T), Function.Surjective ψ := by
   obtain ⟨A, J, -, -, -, φ, hφ, -⟩ := h
-  let ψ₀ : J →* Outer L₀ := (QuotientGroup.mk' (inner L₀)).comp J.subtype
+  let ψ₀ : J →* Outer L₀ := (QuotientGroup.mk' (CFSG.ComponentClassification.OuterAutomorphisms.inner L₀)).comp J.subtype
   obtain ⟨n, hn⟩ := hOut.solvable
-  have h1 : derivedSeries J n ≤ ψ₀.ker := by
-    have := map_derivedSeries_le_derivedSeries ψ₀ n
+  have h1 : Subgroup.derivedSeries J n ≤ ψ₀.ker := by
+    have := Subgroup.map_derivedSeries_le_derivedSeries ψ₀ n
     rw [hn] at this
     exact (Subgroup.map_eq_bot_iff _).mp (le_bot_iff.mp this)
-  have hTn : ∀ m, derivedSeries T m = ⊤ := by
+  have hTn : ∀ m, Subgroup.derivedSeries T m = ⊤ := by
     intro m
     induction m with
-    | zero => exact derivedSeries_zero T
-    | succ m ih => rw [derivedSeries_succ, ih]; exact hperf
+    | zero => exact Subgroup.derivedSeries_zero T
+    | succ m ih => rw [Subgroup.derivedSeries_succ, ih]; exact hperf
   have h2 : (ψ₀.ker.map φ) = ⊤ := by
-    rw [eq_top_iff, ← hTn n, ← map_derivedSeries_eq hφ n]
+    rw [eq_top_iff, ← hTn n, ← Subgroup.map_derivedSeries_eq hφ n]
     exact Subgroup.map_mono h1
   have hinj := conj_injective_of_center_eq_bot hZ
-  let χ : ψ₀.ker →* inner L₀ :=
-    (J.subtype.comp ψ₀.ker.subtype).codRestrict (inner L₀) fun x =>
-      (QuotientGroup.eq_one_iff (N := inner L₀) _).mp (MonoidHom.mem_ker.mp x.2)
+  let χ : ψ₀.ker →* CFSG.ComponentClassification.OuterAutomorphisms.inner L₀ :=
+    (J.subtype.comp ψ₀.ker.subtype).codRestrict (CFSG.ComponentClassification.OuterAutomorphisms.inner L₀) fun x =>
+      (QuotientGroup.eq_one_iff (N := CFSG.ComponentClassification.OuterAutomorphisms.inner L₀) _).mp (MonoidHom.mem_ker.mp x.2)
   have hχ : Function.Injective χ := by
     intro x y hxy
     apply Subtype.ext
     apply Subtype.ext
-    exact congrArg (fun z : inner L₀ => (z : MulAut L₀)) hxy
-  let θ : L₀ ≃* inner L₀ := MonoidHom.ofInjective hinj
+    exact congrArg (fun z : CFSG.ComponentClassification.OuterAutomorphisms.inner L₀ => (z : MulAut L₀)) hxy
+  let θ : L₀ ≃* CFSG.ComponentClassification.OuterAutomorphisms.inner L₀ := MonoidHom.ofInjective hinj
   let κ : ψ₀.ker →* L₀ := θ.symm.toMonoidHom.comp χ
   have hκ : Function.Injective κ := θ.symm.injective.comp hχ
   let e : ψ₀.ker ≃* κ.range := MonoidHom.ofInjective hκ

@@ -114,7 +114,8 @@ theorem nestedAt_projectiveSpecialUnitary {K : Type*} [Field K] [Finite K] [Char
       · rintro ⟨w, hw, rfl⟩
         refine ⟨⟨w, rfl⟩, ?_⟩
         have hw' : w * z = z * w := Subgroup.mem_centralizer_singleton_iff.mp hw
-        apply Subgroup.mem_centralizer_singleton_iff.mpr
+        refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
+        show U w * U z = U z * U w
         rw [← map_mul, ← map_mul, hw']
     rw [hmap, Subgroup.card_map_of_injective hU]
     exact UnitaryCoord.card_centralizer_le J (2 ^ f) hfixed z hz

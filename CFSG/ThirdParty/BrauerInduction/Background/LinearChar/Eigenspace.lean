@@ -67,7 +67,7 @@ lemma psiEigenspace_invariant
   rw [mem_psiEigenspace_iff] at hv ⊢
   intro a
   have hmem : g.1⁻¹ * (a : G) * g.1 ∈ A := by
-    simpa using Subgroup.Normal.conj_mem hA (a : G) a.2 (g.1⁻¹)
+    simpa using hA.conj_mem (a : G) a.2 (g.1⁻¹)
   let a' : A := ⟨g.1⁻¹ * (a : G) * g.1, hmem⟩
   have hag : (a : G) * (g : G) = (g : G) * (a' : G) := by
     dsimp [a']
@@ -75,11 +75,11 @@ lemma psiEigenspace_invariant
   calc
     ρ.ρ (a : G) (ρ.ρ (g : G) v)
         = ρ.ρ ((a : G) * (g : G)) v := by
-          simp only [map_mul, Module.End.mul_apply]
+          simp only [map_mul, mul_apply_eq_comp]
     _ = ρ.ρ ((g : G) * (a' : G)) v := by
           rw [hag]
     _ = ρ.ρ (g : G) (ρ.ρ (a' : G) v) := by
-          simp only [map_mul, Module.End.mul_apply]
+          simp only [map_mul, mul_apply_eq_comp]
     _ = ρ.ρ (g : G) ((ψ a' : k) • v) := by
           rw [hv a']
     _ = ρ.ρ (g : G) ((ψ a : k) • v) := by
@@ -386,7 +386,7 @@ lemma psiEigenspace_eq_top_of_inertia_eq_top
       (Set.injective_codRestrict Subtype.property).mp
         fun ⦃a₁ a₂⦄ h ↦ h
   have : IsIso i := by
-    exact isIso_of_mono_of_nonzero (f:=i) hi_ne
+    exact isIso_of_mono_of_ne_zero (f:=i) hi_ne
   apply eq_top_iff.mpr
   intro x hx
   let y : W := (inv i).hom x

@@ -108,10 +108,10 @@ theorem exists_isThompsonCritical_omega (hp2 : p ≠ 2) (hP : IsPGroup p P) :
     refine ⟨?_, centralizer_le (SetLike.coe_subset_coe.2 hDC) hz.2⟩
     have e : ⁅d, g⁆ = d * (g * d⁻¹ * g⁻¹) := by rw [commutatorElement_def]; group
     rw [e]
-    have : (omegaOneIn p C).Normal := by
+    have hN : (omegaOneIn p C).Normal := by
       have := hDchar
       infer_instance
-    exact mul_mem hd (Normal.conj_mem inferInstance _ (inv_mem hd) g)
+    exact mul_mem hd (hN.conj_mem d⁻¹ (inv_mem hd) g)
   · intro x hx
     rw [hDdef] at hx
     obtain ⟨y, hy, rfl⟩ := mem_map.1 hx

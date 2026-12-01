@@ -34,7 +34,7 @@ theorem finrank_ker_inf_conj_sub_one (y t h : LinearMap.GeneralLinearGroup F V)
       apply e.injective
       rw [e.apply_symm_apply]
       change (y : Module.End F V) ((h : Module.End F V) (e.symm v)) = _
-      rw [← Module.End.mul_apply, ← Units.val_mul, hyh, Units.val_mul, Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, hyh, Units.val_mul, mul_apply_eq_comp]
       change (h : Module.End F V) (e (e.symm v)) = _
       rw [e.apply_symm_apply]
     ext v

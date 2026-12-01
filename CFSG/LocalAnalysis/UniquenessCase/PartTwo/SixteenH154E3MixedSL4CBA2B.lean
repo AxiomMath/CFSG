@@ -83,7 +83,7 @@ theorem s16h_sl4_engine_b_involution_swap
     unfold E3.mQuot
     rw [hrel]
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    rw [show (16 : ℕ) = 2 ^ 4 by norm_num, padicValNat.prime_pow]
+    rw [show (16 : ℕ) = 2 ^ 4 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have h4 : 4 ≤ rk ↥(commSub (⊤ : Subgroup W) (Subgroup.zpowers s)) := by
     rw [hmq] at hmove
     exact hmove

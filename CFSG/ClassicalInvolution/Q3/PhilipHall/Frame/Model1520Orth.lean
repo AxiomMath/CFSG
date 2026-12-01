@@ -67,7 +67,7 @@ theorem commute_of_fixed_order_three (hK3 : Nat.card K = 3) (F : V ≃+ V) (σ :
   have hg'c : ∀ v, semilinConj F σ hF E v = c • E v := by
     intro v
     have h3 := hc v
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply] at h3
+    simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp] at h3
     have h4 := congrArg E h3
     rw [LinearEquiv.apply_inv_apply', map_smul] at h4
     exact h4
@@ -79,7 +79,7 @@ theorem commute_of_fixed_order_three (hK3 : Nat.card K = 3) (F : V ≃+ V) (σ :
   have hc3 : c ^ 3 = 1 := by
     have h := LinearEquiv.congr_fun hG3 v₀
     have h1v : (1 : V ≃ₗ[K] V) v₀ = v₀ := rfl
-    simp only [LinearEquiv.mul_apply, hg'c, map_smul, smul_smul, h1v, hE3v] at h
+    simp only [mul_apply_eq_comp, hg'c, map_smul, smul_smul, h1v, hE3v] at h
     have h' : (c * (c * c) - 1) • v₀ = 0 := by rw [sub_smul, one_smul, h, sub_self]
     have := (smul_eq_zero.mp h').resolve_right hv₀
     linear_combination this

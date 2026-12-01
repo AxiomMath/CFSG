@@ -37,9 +37,9 @@ theorem burnsideF437U_U4_coe_u (a b : Ix) :
     (((burnsideF437U_U4_u h : hypSU h 2 0) : GL Ix K) : Matrix Ix Ix K) a b =
       if a = b ∨ (a = ie1 ∧ b = ie2) ∨ (a = ie2 ∧ b = if2) ∨ (a = ie1 ∧ b = if2) ∨
         (a = if2 ∧ b = if1) then 1 else 0 := by
-  rw [burnsideF437U_U4_u, coe_mul_hypSU, coe_sElt, coe_levHom, mul_apply, sum_ix]
+  rw [burnsideF437U_U4_u, coe_mul_hypSU, coe_sElt, coe_levHom, Matrix.mul_apply, sum_ix]
   rcases ix_cases a with rfl | rfl | rfl | rfl <;> rcases ix_cases b with rfl | rfl | rfl | rfl <;>
-    simp [sMat_apply, levMat_apply, slMat, one_apply, ie1, ie2, if1, if2, burnsideF437U_U4_N]
+    simp [sMat_apply, levMat_apply, slMat, ie1, ie2, if1, if2, burnsideF437U_U4_N]
 
 theorem burnsideF437U_U4_frob_u :
     (frob h).toMonoidHom (burnsideF437U_U4_u h) = burnsideF437U_U4_u h := by
@@ -84,7 +84,7 @@ theorem burnsideF437U_U4_reg (g : hypSU h 2 0)
   have c41 := e if2 ie1
   have c22 := e ie2 ie2
   have c42 := e if2 ie2
-  simp only [mul_apply, sum_ix, burnsideF437U_U4_coe_u] at c11 c21 c41 c22 c42
+  simp only [Matrix.mul_apply, sum_ix, burnsideF437U_U4_coe_u] at c11 c21 c41 c22 c42
   simp only [x21, x31, x41, x32, x42, x11, x22] at c11 c21 c41 c22 c42
   simp at c11 c21 c41 c22 c42
   have y41 : Y if2 ie1 = 0 := by linear_combination c21

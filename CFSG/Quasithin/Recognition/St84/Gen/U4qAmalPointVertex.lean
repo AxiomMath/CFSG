@@ -34,7 +34,7 @@ private theorem exists_unitri_map_iff_ptv {F F' : Type} [Field F] [Field F'] (ρ
     (∃ t : F', ((Matrix.SpecialLinearGroup.map ρ.toRingHom M : SL(2, F')) :
         Matrix (Fin 2) (Fin 2) F') = !![1, t; 0, 1]) ↔
       ∃ t : F, (M : Matrix (Fin 2) (Fin 2) F) = !![1, t; 0, 1] := by
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe]
   constructor
   · rintro ⟨t, ht⟩
     refine ⟨ρ.symm t, ?_⟩

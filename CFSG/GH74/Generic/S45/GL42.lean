@@ -135,7 +135,6 @@ theorem sylow_card_seven (hH : Nat.card H = 315) (P : Sylow 7 H) : Nat.card P = 
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   rw [P.card_eq_multiplicity, hH]
   have : (315 : ℕ).factorization 7 = 1 := by
-    rw [Nat.factorization_def _ (by norm_num : Nat.Prime 7)]
     decide +kernel
   rw [this]; norm_num
 
@@ -143,7 +142,6 @@ theorem sylow_card_five (hH : Nat.card H = 315) (P : Sylow 5 H) : Nat.card P = 5
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   rw [P.card_eq_multiplicity, hH]
   have : (315 : ℕ).factorization 5 = 1 := by
-    rw [Nat.factorization_def _ (by norm_num : Nat.Prime 5)]
     decide +kernel
   rw [this]; norm_num
 

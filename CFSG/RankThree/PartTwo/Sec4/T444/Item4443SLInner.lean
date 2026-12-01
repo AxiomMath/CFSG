@@ -24,7 +24,7 @@ theorem le_perfectResidual_of_commutator_eq {Y : Type*} [Group Y] {K : Subgroup 
   induction n with
   | zero => exact le_top
   | succ n ih =>
-    rw [derivedSeries_succ, ← hK]
+    rw [Subgroup.derivedSeries_succ, ← hK]
     exact commutator_mono ih ih
 
 section Ctx

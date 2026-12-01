@@ -61,7 +61,7 @@ theorem relIndex_eq_two_pow {A B : Subgroup G} (hA : IsPGroup 2 A) :
     rw [← hn, ← hmul]
     exact Dvd.intro _ rfl
   obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  rw [mIdx, hk, padicValNat.prime_pow]
+  rw [mIdx, hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 omit [Finite G] in
 theorem two_mul_relIndex_Z {A : Subgroup G} (hZ : Nat.card (quasithinOmegaOneCenter T) = 2)

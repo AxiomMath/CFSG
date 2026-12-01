@@ -392,8 +392,8 @@ theorem oTwoCY0_eq [(kerAO2 A Y₀).Normal] {x₀ y₀ : Perm (Fin 7)} {V : Subg
   have hcomm : ∀ y : ↥Y₀, κ y ∈ Subgroup.centralizer {alphaY0 A Y₀ a ha} ↔
       g * π y * g⁻¹ * x₀ = x₀ * (g * π y * g⁻¹) := by
     intro y
-    rw [Subgroup.mem_centralizer_singleton_iff, hαa, hκapp, hκapp, mk_inclusion_commute_iff,
-      ← hax, conj_commute_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, hαa, hκapp, hκapp,
+      mk_inclusion_commute_iff, ← hax, conj_commute_iff]
   have hmemY : ∀ x, x ∈ imgY0 A Y₀ Y₀ ↔ ∃ y : ↥Y₀, κ y = x := by
     intro x
     rw [mem_imgY0_iff le_rfl]

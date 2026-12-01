@@ -536,7 +536,7 @@ theorem excU9_adjoint_notU38_of_model {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8) {
   have hfix : fixSubgroup (MulAut.conj s) = Subgroup.centralizer ({s} : Set ↥(adjointGroup τ K)) := by
     ext y
     rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply,
-      mul_inv_eq_iff_eq_mul, eq_comm]
+      mul_inv_eq_iff_eq_mul, eq_comm, commute_iff_eq]
   rw [← hfix] at hJ
   obtain ⟨i, hq, hJR⟩ := components_of_langSetup S Nat.prime_three ι hinj hrange (MulAut.conj s)
     hconj hT hap h1 hTame hJ
@@ -707,7 +707,7 @@ theorem excU9_noU38_of_adjoint {S C : Type} [Group S] [Group C] (φ : S ≃* C)
     rw [← hs]
     ext y
     rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply,
-      mul_inv_eq_iff_eq_mul, eq_comm]
+      mul_inv_eq_iff_eq_mul, eq_comm, commute_iff_eq]
   have hL' : CFSG.Open.IsComponentOf (L.map (φ : S →* C)) (Subgroup.centralizer ({s} : Set C)) := by
     rw [← hfix, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr φ β]
     exact CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map φ hL

@@ -89,10 +89,14 @@ theorem exists_moved_of_card {p n : ℕ} [Fact p.Prime] (hpn : p ∣ n) (hn : 0 
     exact hcon σ hσ
   have hdvd : Nat.card B ∣ (n - 1).factorial :=
     card_stabilizer_perm hn i ▸ Subgroup.card_dvd_of_le hle
-  rw [hB, padicValNat_dvd_iff_le (Nat.factorial_ne_zero _)] at hdvd
+  rw [hB, multiplicity_dvd_iff_le (Nat.factorial_ne_zero _), ← Nat.padicValNat_def] at hdvd
   have h1 : padicValNat p n.factorial = padicValNat p n + padicValNat p (n - 1).factorial := by
-    rw [← Nat.mul_factorial_pred hn.ne', padicValNat.mul hn.ne' (Nat.factorial_ne_zero _)]
-  have h2 : 1 ≤ padicValNat p n := one_le_padicValNat_of_dvd hn.ne' hpn
+    rw [← Nat.mul_factorial_pred hn.ne', Nat.padicValNat_def,
+      Nat.multiplicity_mul hn.ne' (Nat.factorial_ne_zero _)]
+    simp only [Nat.padicValNat_def]
+  have h2 : 1 ≤ padicValNat p n := by
+    rw [Nat.padicValNat_def]
+    exact one_le_multiplicity_of_dvd hn.ne' hpn
   omega
 
 end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.RankP.LU

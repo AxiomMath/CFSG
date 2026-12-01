@@ -40,7 +40,7 @@ theorem not_three_dvd_card_sylow_two {R : Type*} [Group R] [Finite R] (Θ : Subg
       have h2 : a * x * a⁻¹ = (a * x * a⁻¹ * x⁻¹) * x := by group
       rw [h2]
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_right h1) (Subgroup.mem_sup_left hx)
-    · exact Subgroup.mem_sup_right (Subgroup.Normal.conj_mem inferInstance x hx a)
+    · exact Subgroup.mem_sup_right (Subgroup.Normal.conj_mem x hx a)
   obtain ⟨P', hfus, -, hSP'⟩ := exists_invariant_sylow_containing Nat.prime_three Nat.prime_two
     S.isPGroup hW3 hSW bot_le IsPGroup.of_bot Subgroup.le_normalizer_of_normal
   obtain ⟨hP'W, hP'2, -⟩ := id hfus

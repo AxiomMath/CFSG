@@ -131,7 +131,7 @@ section Main
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
   {Y : Subgroup (V ≃ₗ[ZMod 2] V)} {f : LinearMap.BilinForm (ZMod 2) V}
   {D : Set (V ≃ₗ[ZMod 2] V)} (hf : f.Nondegenerate) (halt : f.IsAlt)
-  (hY : Y ≤ TauCeti.BilinForm.isometryGroup f)
+  (hY : Y ≤ LinearMap.BilinForm.isometryGroup f)
 
 include hf halt in
 theorem finrank_inf_orth_add (U F : Submodule (ZMod 2) V) :

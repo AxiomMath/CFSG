@@ -69,7 +69,7 @@ theorem midEmbed_apply_of_end (hk : 2 ≤ k) (A : Matrix (StdMid hk) (StdMid hk)
   · rw [hneg hx, hpos hy, fromBlocks_apply₂₁, Matrix.zero_apply, one_apply_ne]
     rintro rfl
     exact hx hy
-  · rw [hneg hx, hneg hy, fromBlocks_apply₂₂, one_apply, one_apply]
+  · rw [hneg hx, hneg hy, fromBlocks_apply₂₂, Matrix.one_apply, Matrix.one_apply]
     simp only [Subtype.ext_iff]
 
 theorem stdRhoMat_midEmbed (hk : 2 ≤ k) (A : Matrix (StdMid hk) (StdMid hk) K) :
@@ -91,13 +91,13 @@ theorem midEmbed_mulVec_u (hk : 2 ≤ k) (A : Matrix (StdMid hk) (StdMid hk) K) 
     midEmbed K hk A *ᵥ Pi.single (idxU hk) 1 = Pi.single (idxU hk) 1 := by
   ext x
   rw [mulVec_single_one, col_apply, midEmbed_apply_of_end hk A (Or.inr fun h => h.1 rfl)]
-  simp only [Pi.single_apply, one_apply]
+  simp only [Pi.single_apply, Matrix.one_apply]
 
 theorem vecMul_midEmbed_v (hk : 2 ≤ k) (A : Matrix (StdMid hk) (StdMid hk) K) :
     Pi.single (idxV hk) 1 ᵥ* midEmbed K hk A = Pi.single (idxV hk) 1 := by
   ext y
   rw [single_one_vecMul, row_apply, midEmbed_apply_of_end hk A (Or.inl fun h => h.2 rfl)]
-  simp only [Pi.single_apply, one_apply, eq_comm]
+  simp only [Pi.single_apply, Matrix.one_apply, eq_comm]
 
 theorem coe_slConjugation_midGL_inv (hk : 2 ≤ k) (A : GL (StdMid hk) K)
     (g : SpecialLinearGroup (Fin (2 + k)) K) :
@@ -162,12 +162,12 @@ theorem blockOneShape_iff_mid (hk : 2 ≤ k) (M : Matrix (Fin (2 + k)) (Fin (2 +
     BlockOneShape hk M ↔ MidBlockShape hk (stdRhoMat hk M) := by
   constructor
   · intro h a b hab
-    rw [stdRhoMat, submatrix_apply, h a.1 b.1 a.2.1 a.2.2 b.2.1 b.2.2 hab, one_apply, one_apply]
+    rw [stdRhoMat, submatrix_apply, h a.1 b.1 a.2.1 a.2.2 b.2.1 b.2.2 hab, Matrix.one_apply, Matrix.one_apply]
     simp only [Subtype.ext_iff]
   · intro h x y hxu hxv hyu hyv hxy
     have := h ⟨x, hxu, hxv⟩ ⟨y, hyu, hyv⟩ hxy
-    rw [stdRhoMat, submatrix_apply, one_apply] at this
-    rw [this, one_apply]
+    rw [stdRhoMat, submatrix_apply, Matrix.one_apply] at this
+    rw [this, Matrix.one_apply]
     simp only [Subtype.ext_iff]
 
 theorem torusOneShape_iff_mid (hk : 2 ≤ k) (μ : K) (M : Matrix (Fin (2 + k)) (Fin (2 + k)) K) :
@@ -185,13 +185,13 @@ theorem torusOneShape_iff_mid (hk : 2 ≤ k) (μ : K) (M : Matrix (Fin (2 + k)) 
 theorem MidBlockShape.map {hk : 2 ≤ k} {S : Matrix (StdMid hk) (StdMid hk) K}
     (h : MidBlockShape hk S) (σ : K ≃+* K) : MidBlockShape hk (S.map σ) := by
   intro a b hab
-  rw [map_apply, h a b hab, one_apply]
+  rw [map_apply, h a b hab, Matrix.one_apply]
   split_ifs <;> simp
 
 theorem MidBlockShape.transpose {hk : 2 ≤ k} {S : Matrix (StdMid hk) (StdMid hk) K}
     (h : MidBlockShape hk S) : MidBlockShape hk S.transpose := by
   intro a b hab
-  rw [transpose_apply, h b a (fun h' => hab ⟨h'.2, h'.1⟩), one_apply, one_apply]
+  rw [transpose_apply, h b a (fun h' => hab ⟨h'.2, h'.1⟩), Matrix.one_apply, Matrix.one_apply]
   simp only [eq_comm]
 
 theorem MidBlockShape.of_mul_eq_one {hk : 2 ≤ k} {S T : Matrix (StdMid hk) (StdMid hk) K}

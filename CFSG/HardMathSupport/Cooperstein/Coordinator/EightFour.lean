@@ -115,7 +115,7 @@ theorem eightBlockData_four_false (hnat : GF2NaturalLSL) (hX : CFSG.Open.IsKGrou
         (barM X (Subgroup.normalizer (S : Set G) ⊓ L)).subtype := by
     rw [Proving.barM_inf_eq_pCoreOf_barM hA hL.toIsTwoPrimeComponent]
     unfold CFSG.Open.pCoreOf
-    try with_reducible rfl
+    with_reducible rfl
   let f : ↥(pTilde (Fin 4) (Fin s)) →* Perm (Fin N) :=
     ε.permCongrHom.toMonoidHom.comp ((Perm.sumCongrHom _ _).comp (pTilde (Fin 4) (Fin s)).subtype)
   have hf_apply : ∀ (p : ↥(pTilde (Fin 4) (Fin s))) (ω : OmegaE 4 s),

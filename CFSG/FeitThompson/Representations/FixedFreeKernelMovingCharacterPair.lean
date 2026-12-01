@@ -229,7 +229,7 @@ def qAut (b : E ≃ₗ[ZMod p] E) (σ : MulAut U) (hr : ∀ u : U, r (σ u) = b 
     simp only [MulEquiv.coe_trans, Function.comp_apply, mulAutMultiplicative_apply,
       MonoidHom.coe_comp]
     have h := congrArg (fun f : E ≃ₗ[ZMod p] E => f (b (Multiplicative.toAdd x))) (hr u)
-    simp only [LinearEquiv.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     show Multiplicative.ofAdd (b (r u (Multiplicative.toAdd x)))
       = Multiplicative.ofAdd (r (σ u) (b (Multiplicative.toAdd x)))
     rw [h]

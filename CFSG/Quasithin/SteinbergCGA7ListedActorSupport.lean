@@ -69,6 +69,7 @@ theorem normalizer_eq_of_card_two_perm_three {T : Subgroup (Perm (Fin 3))} (hT :
 theorem mem_s7R {g : Perm (Fin 7)} : g ∈ s7R ↔ g * s7u₁ = s7u₁ * g ∧ g * s7u₂ = s7u₂ * g := by
   rw [s7R, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
     Subgroup.mem_centralizer_singleton_iff]
+  exact Iff.rfl
 
 set_option maxRecDepth 100000 in
 theorem s7_normalizer_check : ∀ g : Perm (Fin 7),

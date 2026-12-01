@@ -8,8 +8,6 @@ public import CFSG.ClassicalInvolution.ModelFacts.TG3OrthTags
 
 public section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.ClassicalInvolution.Q3.Q3TY
 
 open CFSG.Open hiding StatedLieTag StatedLieAdmissible
@@ -72,7 +70,7 @@ theorem swap_of_twin_pair3 [Finite F] (hodd : Odd (Nat.card F))
     rw [map_mul, map_inv, hθx', hθx] at h1
     have hinv : (F₁.La (-1))⁻¹ = F₁.La (-1) := inv_eq_of_mul_eq_one_right hF₁sq
     rw [hinv] at h1
-    simpa only [LinearEquiv.mul_apply, hF₁w] using h1
+    simpa only [mul_apply_eq_comp, hF₁w] using h1
   have hμ2 : μ * μ = 1 := by
     obtain ⟨w, hw⟩ := exists_ne (0 : V)
     have h1 : F₂.La (-1) (F₂.La (-1) w) = w := by
@@ -86,7 +84,7 @@ theorem swap_of_twin_pair3 [Finite F] (hodd : Odd (Nat.card F))
     · exact h
     · exfalso
       refine hproj F₁ F₂ (LinearEquiv.ext fun w => ?_)
-      rw [hrel, h, LinearEquiv.mul_apply, LinearEquiv.neg_apply, neg_one_smul]
+      rw [hrel, h, mul_apply_eq_comp, LinearEquiv.neg_apply, neg_one_smul]
   have hFeq : F₂.La (-1) = F₁.La (-1) := LinearEquiv.ext fun w => by rw [hrel, hμ1, one_smul]
   rcases Frame.La_range_eq_or_eq_swap h2 hFeq with h | h
   · exfalso

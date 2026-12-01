@@ -143,7 +143,7 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 3) V] {σ : Representation (
 theorem IsCocycle.map_one (hc : IsCocycle σ c) : c 1 = 0 := by
   have h : c 1 = c 1 + c 1 := by
     have h1 := hc 1 1
-    rwa [one_mul, σ.map_one, Module.End.one_apply] at h1
+    rwa [one_mul, σ.map_one, one_apply_eq_self] at h1
   exact add_eq_left.1 h.symm
 
 theorem IsCocycle.map_inv (hc : IsCocycle σ c) (y : Y) : c y⁻¹ = -σ y⁻¹ (c y) := by
@@ -171,7 +171,7 @@ theorem IsCocycle.eq_of_closure_eq_top {c' : Y → V} (hc : IsCocycle σ c) (hc'
 
 theorem isCocycle_coboundary (m : V) : IsCocycle σ fun y => σ y m - m := by
   intro y z
-  simp only [map_mul, Module.End.mul_apply, map_sub]
+  simp only [map_mul, mul_apply_eq_comp, map_sub]
   abel
 
 theorem IsCocycle.map_pow (hc : IsCocycle σ c) (y : Y) (e : ℕ) :
@@ -188,8 +188,8 @@ theorem rpowv_ofMat {M : Matrix (Fin 3) (Fin 3) (ZMod 3)} {y : Y}
     (hM : ∀ v, σ y v = M *ᵥ v) (e : ℕ) (v : Fin 3 → ZMod 3) :
     rpowv (ofMat M) e (ofVec v) = ofVec (σ (y ^ e) v) := by
   induction e with
-  | zero => rw [rpowv, pow_zero, map_one, Module.End.one_apply]
-  | succ e ih => rw [rpowv, ih, pow_succ', map_mul, Module.End.mul_apply, hM, ofVec_mulVec]
+  | zero => rw [rpowv, pow_zero, map_one, one_apply_eq_self]
+  | succ e ih => rw [rpowv, ih, pow_succ', map_mul, mul_apply_eq_comp, hM, ofVec_mulVec]
 
 theorem IsCocycle.geom_ofMat (hc : IsCocycle σ c) {M : Matrix (Fin 3) (Fin 3) (ZMod 3)} {y : Y}
     (hM : ∀ v, σ y v = M *ᵥ v) (e : ℕ) :

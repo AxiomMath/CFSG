@@ -19,8 +19,8 @@ namespace KuHyp
 
 variable [Finite G] {T M H P : Subgroup G} {z : G}
 
-theorem card_pCore_M_inf_pCore_H_le [KuLeaf LeafEqKuAOfElemAbelian]
-    (h : KuHyp G T M H P z) :
+theorem card_pCore_M_inf_pCore_H_le (h : KuHyp G T M H P z)
+    (hKuLeaf : KuLeaf LeafEqKuAOfElemAbelian) :
     Nat.card ↥(pCoreOf 2 M ⊓ pCoreOf 2 H) ≤ 8 := by
   have hd : Nat.card ↥(pCoreOf 2 M ⊓ pCoreOf 2 H) ∣ 16 := by
     have := Subgroup.card_dvd_of_le (inf_le_left : pCoreOf 2 M ⊓ pCoreOf 2 H ≤ pCoreOf 2 M)
@@ -32,7 +32,7 @@ theorem card_pCore_M_inf_pCore_H_le [KuLeaf LeafEqKuAOfElemAbelian]
     exact key16 _ (by omega) hd (by omega)
   have hVQ' : pCoreOf 2 M ⊓ pCoreOf 2 H = pCoreOf 2 M :=
     Subgroup.eq_of_le_of_card_ge inf_le_left (by have := h.vCard; omega)
-  apply h.not_pCore_M_le_pCore_H
+  apply h.not_pCore_M_le_pCore_H hKuLeaf
   calc pCoreOf 2 M = pCoreOf 2 M ⊓ pCoreOf 2 H := hVQ'.symm
     _ ≤ pCoreOf 2 H := inf_le_right
 
@@ -42,8 +42,8 @@ theorem card_P (h : KuHyp G T M H P z) : Nat.card ↥P = 32 := by
   norm_num at hc
   exact hc
 
-theorem card_pCore_M_inf_P [KuLeaf LeafEqKuAOfElemAbelian]
-    (h : KuHyp G T M H P z) :
+theorem card_pCore_M_inf_P (h : KuHyp G T M H P z)
+    (hKuLeaf : KuLeaf LeafEqKuAOfElemAbelian) :
     Nat.card ↥(pCoreOf 2 M ⊓ P) = 8 := by
   have hPM : P ≤ M := h.P_le_T.trans h.tM
   obtain ⟨φ, -, hφker⟩ := h.mQuot
@@ -105,7 +105,7 @@ theorem card_pCore_M_inf_P [KuLeaf LeafEqKuAOfElemAbelian]
     have hsub : pCoreOf 2 M ⊓ P ≤ pCoreOf 2 M ⊓ pCoreOf 2 H :=
       inf_le_inf_left _ h.P_le_pCore_H
     have := Subgroup.card_le_of_le hsub
-    have h8 := h.card_pCore_M_inf_pCore_H_le
+    have h8 := h.card_pCore_M_inf_pCore_H_le hKuLeaf
     omega
   have hn9 : Nat.card ↥(pCoreOf 2 M ⊓ P) < 9 := by omega
   have key : ∀ n < 9, ∀ k < 33, n * k = 32 → k ∣ 120 → n = 8 ∨ n = 4 := by decide

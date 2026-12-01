@@ -129,7 +129,11 @@ local instance : DecidableRel MonsterY443Adj := fun a b => by
 
 theorem y443Adj_iff_edge_aux : ∀ s < 12, ∀ t < 12, t ≤ s ∨
     (MonsterY443Adj (y443GenOfLetter s) (y443GenOfLetter t) ↔ (s, t) ∈ yEdges 4 4 3) := by
-  decide
+  have h : ∀ s : Fin 12, ∀ t : Fin 12, t.val ≤ s.val ∨
+      (MonsterY443Adj (y443GenOfLetter s.val) (y443GenOfLetter t.val) ↔
+        (s.val, t.val) ∈ yEdges 4 4 3) := by
+    decide
+  exact fun s hs t ht => h ⟨s, hs⟩ ⟨t, ht⟩
 
 end Decidable
 

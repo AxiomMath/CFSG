@@ -158,7 +158,7 @@ theorem map_fixedSpace_eq {t₁ t₂ : ↥H} (hs : sign (φ t₁) = sign (φ t�
     have h1 := hv _ hmem
     have e : (t₂ : GLV V) = (t₁ : GLV V) * ((t₁⁻¹ * t₂ : ↥H) : GLV V) := by
       simp
-    rw [e, LinearEquiv.mul_apply, h1]
+    rw [e, mul_apply_eq_comp, h1]
   ext x
   simp only [Submodule.mem_map, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe]
   constructor
@@ -203,7 +203,7 @@ theorem cocy_mul (hH : CaseIHeart.HeartFor H N φ.toMonoidHom (altSub H φ) β) 
       ⟨tG φ σ (tG φ τ v - v), hmem⟩ +
         ⟨tG φ σ v - v, sub_mem_commSpace (tG_mem_altSub hσ) Submodule.mem_top⟩ := by
     apply Subtype.ext
-    simp only [Submodule.coe_add, map_mul, LinearEquiv.mul_apply, map_sub]
+    simp only [Submodule.coe_add, map_mul, mul_apply_eq_comp, map_sub]
     abel
   rw [e, map_add, beta_tG hH σ
     ⟨tG φ τ v - v, sub_mem_commSpace (tG_mem_altSub hτ) Submodule.mem_top⟩ ⟨_, hmem⟩ rfl, add_comm]
@@ -495,7 +495,7 @@ theorem finrank_map_swap_le_one (hH : CaseIHeart.HeartFor H N φ.toMonoidHom (al
     have e : s ((((c : V →ₗ[ZMod 2] V) - LinearMap.id : V →ₗ[ZMod 2] V)) v) =
         c⁻¹ (s v) - s v := by
       have := congrArg (fun f : GLV V => f v) hsc
-      simp only [LinearEquiv.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       simp [this]
     rw [e]
     exact sub_mem_commSpace (Subgroup.inv_mem _ (Subgroup.mem_zpowers c)) Submodule.mem_top
@@ -506,12 +506,12 @@ theorem finrank_map_swap_le_one (hH : CaseIHeart.HeartFor H N φ.toMonoidHom (al
       mul_mem' := fun {σ τ} hσ hτ v hv => by
         have hτv : tG φ τ v ∈ commSpace (altSub H φ) ⊤ := invariant_V₀ _ (tG_mem τ) v hv
         have h := (C.comap D).add_mem (hσ _ hτv) (hτ v hv)
-        rwa [sub_add_sub_cancel, ← LinearEquiv.mul_apply, ← map_mul] at h
+        rwa [sub_add_sub_cancel, ← mul_apply_eq_comp, ← map_mul] at h
       one_mem' := fun v _ => by simp
       inv_mem' := fun {σ} hσ v hv => by
         have hv' : tG φ σ⁻¹ v ∈ commSpace (altSub H φ) ⊤ := invariant_V₀ _ (tG_mem _) v hv
         have h := (C.comap D).neg_mem (hσ _ hv')
-        rw [neg_sub, ← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one] at h
+        rw [neg_sub, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one] at h
         simpa using h }
   have hK3 : ∀ τ : Perm (Fin N), τ.IsThreeCycle → τ a = a → τ b = b → τ ∈ K := by
     intro τ hτ hτa hτb v hv
@@ -548,7 +548,7 @@ theorem finrank_map_swap_le_one (hH : CaseIHeart.HeartFor H N φ.toMonoidHom (al
       eq_of_pow_three hg3 (hz _ (tG_mem_altSub hτ.mem_alternatingGroup))
     have h1 : s (tG φ τ v) = tG φ τ (s v) := by
       have := congrArg (fun f : GLV V => f v) hcomm
-      simp only [LinearEquiv.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       exact this.symm
     show D (tG φ τ v - v) ∈ C
     have e : D (tG φ τ v - v) = tG φ τ (s v - v) - (s v - v) := by

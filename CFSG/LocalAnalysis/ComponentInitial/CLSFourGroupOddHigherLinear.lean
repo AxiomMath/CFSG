@@ -30,7 +30,7 @@ theorem fieldAut_proj_signSL (σ : K ≃+* K) (S : Finset (Fin n)) (hS : Even S.
   rw [fieldAut_proj]
   congr 1
   ext i j
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   change σ (signDiag S i j) = signDiag S i j
   rw [signDiag_apply]
   split_ifs <;> simp

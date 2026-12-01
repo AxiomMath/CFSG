@@ -176,7 +176,7 @@ theorem false_of_normal_perm_prod_quotient {r s : ℕ}
       rintro _ ⟨x, rfl⟩ g
       have hx : ((1, g) : Equiv.Perm (Fin r) × Equiv.Perm (Fin s)) * (x : _ × _) *
           ((1, g) : Equiv.Perm (Fin r) × Equiv.Perm (Fin s))⁻¹ ∈ X :=
-        Subgroup.Normal.conj_mem inferInstance _ x.2 _
+        Subgroup.Normal.conj_mem _ x.2 _
       exact ⟨⟨_, hx⟩, by simp [π₂]⟩
     have := hnorm
     exact false_of_normal_perm_quotient π₂.range hY hcard ψ' hψ'
@@ -198,7 +198,7 @@ theorem false_of_normal_perm_prod_quotient {r s : ℕ}
       rintro _ ⟨k, rfl⟩ g
       have hx : ((g, 1) : Equiv.Perm (Fin r) × Equiv.Perm (Fin s)) * ((k : X) : _ × _) *
           ((g, 1) : Equiv.Perm (Fin r) × Equiv.Perm (Fin s))⁻¹ ∈ X :=
-        Subgroup.Normal.conj_mem inferInstance _ (k : X).2 _
+        Subgroup.Normal.conj_mem _ (k : X).2 _
       have h2 : π₂ (k : X) = 1 := k.2
       have hk' : (⟨_, hx⟩ : X) ∈ π₂.ker := by
         rw [MonoidHom.mem_ker]

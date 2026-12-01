@@ -108,7 +108,7 @@ theorem solvable_le_M (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10) (h : Hyp611Nat G T
   have hrk : 1 < rk ↥V := by
     have hc : Nat.card V = 2 ^ (n + n) := by rw [pow_add]; exact h.natural.card_eq
     unfold rk
-    rw [hc, padicValNat.prime_pow]
+    rw [hc, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     omega
   have hVR : V ≤ R := h.le_Q.trans le_sup_left
   have hWne : ∀ i, i ≤ 1 → wClos V i R ≠ ⊥ := by

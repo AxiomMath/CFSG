@@ -253,7 +253,7 @@ private theorem omegaG_apply (K : Type) [Field K] [CharP K 2] (b c : K)
     (z : Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2 → K) :
     omegaG K b c z = omegaTmap K b z := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  simp only [omegaG, LinearEquiv.mul_apply, omega_eichler_1, omega_eichler_2, omega_eichler_3]
+  simp only [omegaG, mul_apply_eq_comp, omega_eichler_1, omega_eichler_2, omega_eichler_3]
   funext i
   rcases i with j | j | j <;> fin_cases j <;>
     simp [omegaTmap, oE₁, oE₂, oF₁, oF₂, oU, CharTwo.sub_eq_add] <;>
@@ -299,7 +299,7 @@ private theorem omegaG_pow_four (K : Type) [Field K] [CharP K 2] (b c : K) :
   intro x
   have h4 : omegaG K b c ^ 4 = omegaG K b c * (omegaG K b c * (omegaG K b c * omegaG K b c)) := by
     simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-  simp only [h4, LinearEquiv.mul_apply, omegaG_apply, omegaTmap_four]
+  simp only [h4, mul_apply_eq_comp, omegaG_apply, omegaTmap_four]
   rfl
 
 private theorem omegaG_sq_ne_one (K : Type) [Field K] [CharP K 2] (b c : K) :
@@ -309,7 +309,7 @@ private theorem omegaG_sq_ne_one (K : Type) [Field K] [CharP K 2] (b c : K) :
     rw [h]
     rfl
   have h3 := congrFun h1 (Sum.inr (Sum.inl (0 : Fin 2)))
-  simp only [pow_two, LinearEquiv.mul_apply, omegaG_apply] at h3
+  simp only [pow_two, mul_apply_eq_comp, omegaG_apply] at h3
   simp [omegaTmap, oE₁] at h3
 
 private theorem omegaG_orderOf (K : Type) [Field K] [CharP K 2] (b c : K) :

@@ -358,7 +358,7 @@ theorem confined_core_structure [Finite G] [IsSimpleGroup G]
   have hA₀eq : A₀ = RG ⊓ Subgroup.centralizer {y} := torusFixedCore_eq n S e
   have hA₀mem : ∀ g, g ∈ A₀ ↔ g ∈ RG ∧ g * y = y * g := by
     intro g
-    rw [hA₀eq, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+    rw [hA₀eq, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hA₀C₀ : A₀ ≤ C₀ := torusFixedCore_le_torusCore n S e
   have hsup : W₀ ⊔ A₀ = C₀ := le_antisymm (sup_le hW₀C hA₀C₀) hC₀
   obtain ⟨μ, hμ⟩ := exists_prod_mulEquiv_of_commute W₀ A₀ C₀ hW₀Ac hW₀A hsup

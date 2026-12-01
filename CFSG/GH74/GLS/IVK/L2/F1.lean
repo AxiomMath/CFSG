@@ -39,10 +39,11 @@ theorem not_two_pow_succ_dvd (q₀ : ℕ) (hq₀ : Odd q₀) (hq₀3 : 3 ≤ q�
     have : 2 ∣ q₀ := (Nat.Prime.dvd_of_dvd_pow Nat.prime_two h2)
     omega
   have h4t : ¬ 2 ∣ 4 * t + 1 := by omega
-  have hv : n = padicValNat 2 (8 * t) := by
+  have hv : n = multiplicity 2 (8 * t) := by
     rw [hn, hK, Nat.factorization_def _ Nat.prime_two]
-    rw [padicValNat.mul (by positivity) (by omega), padicValNat.mul (by positivity) (by omega)]
-    rw [padicValNat.eq_zero_of_not_dvd hq2odd, padicValNat.eq_zero_of_not_dvd h4t]
+    rw [Nat.multiplicity_mul (by positivity) (by omega),
+      Nat.multiplicity_mul (by positivity) (by omega)]
+    rw [multiplicity_eq_zero_of_not_dvd hq2odd, multiplicity_eq_zero_of_not_dvd h4t]
     simp
   intro hdvd
   have hcop : Nat.Coprime (2 ^ (n + 1)) q₀ := by
@@ -51,7 +52,7 @@ theorem not_two_pow_succ_dvd (q₀ : ℕ) (hq₀ : Odd q₀) (hq₀3 : 3 ≤ q�
     exact ⟨s, hs⟩
   rw [hX] at hdvd
   have h8 : 2 ^ (n + 1) ∣ 8 * t := hcop.dvd_of_dvd_mul_left hdvd
-  have h9 := (padicValNat_dvd_iff_le (p := 2) (a := 8 * t) (n := n + 1) (by omega)).mp h8
+  have h9 := (multiplicity_dvd_iff_le (p := 2) (a := 8 * t) (n := n + 1) (by omega)).mp h8
   omega
 
 theorem fInvNotCentPt : FInvNotCentPt := by

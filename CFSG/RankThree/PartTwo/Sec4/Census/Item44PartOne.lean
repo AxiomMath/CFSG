@@ -161,11 +161,11 @@ theorem pPrimeCore_le_centralizer_pCore (p : ℕ) [Fact p.Prime] :
   intro x hx
   have h1 : t * x * t⁻¹ * x⁻¹ ∈ pPrimeCore p X := by
     have : x * t⁻¹ * x⁻¹ ∈ pPrimeCore p X :=
-      Subgroup.Normal.conj_mem inferInstance _ (inv_mem ht) x
+      Subgroup.Normal.conj_mem _ (inv_mem ht) x
     have := mul_mem ht this
     simpa [mul_assoc] using this
   have h2 : t * x * t⁻¹ * x⁻¹ ∈ pCore p X :=
-    mul_mem (Subgroup.Normal.conj_mem inferInstance x hx t) (inv_mem hx)
+    mul_mem (Subgroup.Normal.conj_mem x hx t) (inv_mem hx)
   have h3 : t * x * t⁻¹ * x⁻¹ ∈ pPrimeCore p X ⊓ pCore p X := ⟨h1, h2⟩
   rw [hinf, Subgroup.mem_bot] at h3
   calc x * t = t * x * t⁻¹ * x⁻¹ * (x * t) := by rw [h3, one_mul]
@@ -202,7 +202,7 @@ theorem centralizer_pCore_three_le (hK : Group.IsSolvable K)
       QuotientGroup.mk y * QuotientGroup.mk x at h1
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq] at h1
     have h2 : (x * y)⁻¹ * (y * x) ∈ pCore 3 X := by
-      have hyx : y * x * y⁻¹ ∈ pCore 3 X := Subgroup.Normal.conj_mem inferInstance x hx y
+      have hyx : y * x * y⁻¹ ∈ pCore 3 X := Subgroup.Normal.conj_mem x hx y
       have : (x * y)⁻¹ * (y * x) = y⁻¹ * (x⁻¹ * (y * x * y⁻¹)) * y := by group
       rw [this]
       exact Subgroup.Normal.conj_mem' inferInstance _

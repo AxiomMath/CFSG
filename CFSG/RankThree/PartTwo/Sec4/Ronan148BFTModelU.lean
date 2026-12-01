@@ -302,7 +302,7 @@ theorem exists_frame_of_odd (hf : Odd f) {z : unitaryPSU hU 3} (hz3 : z ^ 3 = 1)
       simp [coe_swap12, GeneralLinearGroup.coe_scalar] at e12
     have hmem : unitaryProj hU 3 t ∈ Subgroup.centralizer ({unitaryProj hU 3 zh₀} :
         Set (unitaryPSU hU 3)) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, htz]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, htz]
     apply hodd
     have hord : orderOf (unitaryProj hU 3 t) = 2 := orderOf_eq_prime ht2 ht1
     have h2 := Subgroup.orderOf_dvd_natCard _ hmem

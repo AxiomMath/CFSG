@@ -100,7 +100,8 @@ theorem false_of_q2OmegaBType_derived (hset : SeitzSetting G L) (hK : Nat.card K
   have hFle : fixedSubgroup θs ≤ centralizer ({x₀} : Set G₀) := by
     rw [hfix]
     rintro _ ⟨c, hc, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hc]
+    rw [mem_centralizer_singleton_iff]
+    exact (mem_centralizer_singleton_iff.1 hc).map ψ
   have hFcard : Nat.card (fixedSubgroup θs) =
       Nat.card (centralizer ({a} : Set (StatedSp N K))) := by
     rw [hfix, Subgroup.card_map_of_injective hψ]

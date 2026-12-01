@@ -20,7 +20,7 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 
 theorem isTwelveType_of_mulEquiv_A5 {F : Type} [Group F] [Finite F]
     (e : F ≃* alternatingGroup (Fin 5)) : IsTwelveType F := by
-  have hA5s : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have hA5s : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hFs : IsSimpleGroup F := MulEquiv.isSimpleGroup e
   set σ : alternatingGroup (Fin 5) := ⟨Equiv.swap 0 1 * Equiv.swap 0 2,
     Equiv.Perm.mem_alternatingGroup.mpr (by decide)⟩ with hσ

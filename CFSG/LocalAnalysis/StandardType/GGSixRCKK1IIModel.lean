@@ -172,7 +172,8 @@ private theorem rckK1IIm_markRank_zero_of_tri {lab : LargeEvenLabel}
     (htri : markTag lab = .trialityD4) : markRank lab = 0 := by
   obtain ⟨t, l, n⟩ := lab
   cases t <;> simp only [markTag, markRank] at htri ⊢
-  all_goals (try (split_ifs at htri)); try simp_all
+  all_goals (try (split_ifs at htri))
+  all_goals simp_all
 
 private theorem rckK1IIm_model_or_tri {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
     (hrow : ggSixRCKLabelRow lab = .II) :

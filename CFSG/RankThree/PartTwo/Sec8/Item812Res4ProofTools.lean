@@ -132,7 +132,7 @@ theorem card_inf_centralizer_le (hW : KF812WreathCent) {Y : Subgroup G} (hY : Is
     intro u
     obtain ⟨huE, huC⟩ := Subgroup.mem_inf.mp u.2
     refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_map_of_mem π (Subgroup.mem_subgroupOf.mpr huE), ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp huC)
   refine le_trans (Nat.card_le_card_of_injective (fun u => ⟨_, hmem u⟩) ?_) h1

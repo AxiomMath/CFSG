@@ -26,7 +26,7 @@ theorem rowOK_of_isSporadic_He {X : Type} [Group X] [Finite X] (h : IsSporadic .
   have hmems : ∀ r ∈ heMems, r.order = 2 ^ 10 ∨ 3 ∣ r.order := by decide +kernel
   refine rowOK_of_rows hX (by norm_num) (by norm_num) (by norm_num) hcard ?_ hout
   intro T Y hT hTY
-  rcases he_overgroups ⟨e⟩ hT hTY with hY | ⟨r, hr, hord, -, -⟩
+  rcases he_overgroups inferInstance ⟨e⟩ hT hTY with hY | ⟨r, hr, hord, -, -⟩
   · exact Or.inl hY
   · exact Or.inr (by rw [hord]; exact hmems r hr)
 

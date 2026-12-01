@@ -114,7 +114,10 @@ theorem pow_seven_or_pow_three_of_card_nine {K : Type} [Field K] [Fintype K]
     (cycRem_ne_zero_of_card hK) hc7 hc1 hNc hN3
   exact h7' (Units.ext (sub_eq_zero.mp h0))
 
-theorem fintype_card_galoisField_three_two [Fintype (GaloisField 3 2)] :
+noncomputable instance instFintypeGaloisFieldThreeTwoItem223CensusResProofCharThree :
+    Fintype (GaloisField 3 2) := Fintype.ofFinite _
+
+theorem fintype_card_galoisField_three_two :
     Fintype.card (GaloisField 3 2) = 9 := by
   rw [← Nat.card_eq_fintype_card, GaloisField.card 3 2 (by norm_num)]
   norm_num
@@ -136,14 +139,12 @@ theorem eq_three_of_dvd {N b m : ℕ} (hN0 : 0 < N) (hb : N < 2 ^ b - 1)
     omega
 
 theorem card_projSL_three_nine_dvd : Nat.card (projSL 3 (GaloisField 3 2)) ∣ 42456960 := by
-  have : Fintype (GaloisField 3 2) := Fintype.ofFinite _
   have h1 := Sec4.card_projSL_dvd 3 (GaloisField 3 2)
   rw [Matrix.card_SL_field, fintype_card_galoisField_three_two] at h1
   norm_num [Fin.prod_univ_succ] at h1
   exact h1
 
 theorem noOrderMersenne223_L39 : NoOrderMersenne223 (projSL 3 (GaloisField 3 2)) := by
-  have : Fintype (GaloisField 3 2) := Fintype.ofFinite _
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   intro s m hm1 hmo hs
   have hdvd : 3 * (2 ^ m - 1) ∣ 42456960 :=
@@ -178,13 +179,15 @@ theorem noOrderMersenne223_L39 : NoOrderMersenne223 (projSL 3 (GaloisField 3 2))
     rw [hs] at this
     norm_num at this
 
-theorem fintype_card_galoisField_three_two_mul_one [Fintype (GaloisField 3 (2 * 1))] :
+noncomputable instance instFintypeGaloisFieldThreeTwoMulOneItem223CensusResProofCharThree :
+    Fintype (GaloisField 3 (2 * 1)) := Fintype.ofFinite _
+
+theorem fintype_card_galoisField_three_two_mul_one :
     Fintype.card (GaloisField 3 (2 * 1)) = 9 := by
   rw [← Nat.card_eq_fintype_card, GaloisField.card 3 (2 * 1) (by norm_num)]
   norm_num
 
 theorem noOrderMersenne223_U43 : NoOrderMersenne223 (projSU 4 3 1) := by
-  have : Fintype (GaloisField 3 (2 * 1)) := Fintype.ofFinite _
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   intro s m hm1 hmo hs
   have hdvd : 3 * (2 ^ m - 1) ∣ 3265920 := by

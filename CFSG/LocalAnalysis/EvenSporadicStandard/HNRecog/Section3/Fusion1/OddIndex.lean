@@ -150,7 +150,7 @@ theorem exists_sylow_centerOf_eq_zpowers {G : Type} [Group G] [Finite G] {z : G}
     have hgC : (g : G) ∈ C := by
       rw [hC, Subgroup.mem_centralizer_singleton_iff]
       have h := congrArg (fun t => t * (g : G)) hconjz_eq
-      simpa [mul_assoc] using h
+      exact (commute_iff_eq _ _).mpr (by simpa [mul_assoc] using h)
     have hgP : (g : G) ∈ (P : Subgroup G) := g.2
     have hsup_le_P : S₁ ⊔ Subgroup.zpowers (g : G) ≤ (P : Subgroup G) :=
       sup_le hS₁P (Subgroup.zpowers_le.mpr hgP)

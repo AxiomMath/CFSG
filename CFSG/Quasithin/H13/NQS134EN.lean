@@ -185,7 +185,7 @@ theorem false_core (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
     have h2 := F5.fix_iff F ⟨t₂, ht₂N⟩ ⟨w, hw⟩
     rw [hρt₁] at h1
     rw [hρt₂] at h2
-    simp only [hUdef, mem_inf, mem_centralizer_singleton_iff]
+    simp only [hUdef, mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
     rw [hcomm_iff, hcomm_iff]
     exact ⟨fun h => ⟨h1.1 h.1.2, h2.1 h.2⟩, fun h => ⟨⟨hw, h1.2 h.1⟩, h2.2 h.2⟩⟩
   have hw₀U : w₀ ∈ U := (hmemU w₀ hw₀W).2 (by rw [hψw₀]; exact inS5_facts.1)

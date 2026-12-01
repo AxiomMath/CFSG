@@ -23,7 +23,7 @@ private theorem glaPComponent_ne_bot_of {G : Type*} [Group G] {p : ℕ} {X K : S
   obtain ⟨-, hsimple⟩ := h3.2.2
   have := hsimple.toNontrivial
   have hss : Subsingleton (↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) ⧸
-      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) := inferInstance
+      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) := Quot.Subsingleton
   exact (not_subsingleton_iff_nontrivial.2 inferInstance) hss
 
 private theorem coprime_ker_subtype_aux {G : Type*} [Group G] (p : ℕ) (L : Subgroup G)
@@ -121,7 +121,7 @@ theorem glaPLayer_centralizer_eq_bot_of_charP {p : ℕ} (hp : p.Prime) (hp2 : p 
       · rintro ⟨x, hx, rfl⟩
         rw [SetLike.mem_coe, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff] at hx
         rw [Subgroup.mem_centralizer_singleton_iff]
-        have hxw : x * w' = w' * x := Subtype.ext (by simpa [hw'] using hx)
+        have hxw : x * w' = w' * x := Subtype.ext (by simpa [hw'] using hx.eq)
         show e x * e w' = e w' * e x
         rw [← map_mul, ← map_mul, hxw]
       · intro hg
@@ -133,7 +133,7 @@ theorem glaPLayer_centralizer_eq_bot_of_charP {p : ℕ} (hp : p.Prime) (hp2 : p 
           rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
           exact hg
         have h2 := congrArg Subtype.val h1
-        simpa [hw'] using h2
+        simpa [hw', Commute, SemiconjBy] using h2
     rw [hCent] at hJ₂
     have hle : J₁.map e.toMonoidHom ≤
         GLAPLayer p (Subgroup.centralizer ({e w'} : Set (TauCeti.CFSGIndex.lie d).Group)) :=

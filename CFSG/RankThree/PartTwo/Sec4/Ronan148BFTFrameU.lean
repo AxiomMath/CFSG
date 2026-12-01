@@ -91,7 +91,7 @@ theorem fourierGL_mul_diagTau :
   rw [Units.val_mul, Units.val_mul, Units.val_mul, GeneralLinearGroup.coe_scalar, coe_fourierGL,
     coe_diagTau, coe_cycThree_inv, Units.val_mk0, scalar_apply]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [fourierMat, mul_apply, Fin.sum_univ_three] <;> grind
+  fin_cases i <;> fin_cases j <;> simp [fourierMat] <;> grind
 
 include hs in
 theorem fourierGL_mul_cycThree :
@@ -101,7 +101,7 @@ theorem fourierGL_mul_cycThree :
   rw [Units.val_mul, Units.val_mul, Units.val_mul, GeneralLinearGroup.coe_scalar, coe_fourierGL,
     coe_diagTau, coe_cycThree, Units.val_pow_eq_pow_val, Units.val_mk0, scalar_apply]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [fourierMat, mul_apply, Fin.sum_univ_three] <;> grind
+  fin_cases i <;> fin_cases j <;> simp [fourierMat] <;> grind
 
 theorem phaseGL_mul_cycThree :
     phaseGL hτ * cycThree =
@@ -111,13 +111,13 @@ theorem phaseGL_mul_cycThree :
   rw [Units.val_mul, Units.val_mul, Units.val_mul, Units.val_mul, GeneralLinearGroup.coe_scalar,
     coe_phaseGL, coe_diagTau, coe_cycThree, Units.val_mk0, scalar_apply]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three] <;> grind
+  fin_cases i <;> fin_cases j <;> simp <;> grind
 
 theorem phaseGL_mul_diagTau : phaseGL hτ * diagTau hτ = diagTau hτ * phaseGL hτ := by
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, coe_phaseGL, coe_diagTau]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp
 
 end Relations
 

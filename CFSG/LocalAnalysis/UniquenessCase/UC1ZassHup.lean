@@ -18,15 +18,15 @@ variable {A : Type*} [CommSemiring A] {G : Type*} [Group G] {M : Type*} [AddComm
   toFun g :=
     { toFun := fun x => Multiplicative.ofAdd (ρ g (Multiplicative.toAdd x))
       invFun := fun x => Multiplicative.ofAdd (ρ g⁻¹ (Multiplicative.toAdd x))
-      left_inv := fun x => by simp [← Module.End.mul_apply, ← map_mul]
-      right_inv := fun x => by simp [← Module.End.mul_apply, ← map_mul]
+      left_inv := fun x => by simp [← mul_apply_eq_comp, ← map_mul]
+      right_inv := fun x => by simp [← mul_apply_eq_comp, ← map_mul]
       map_mul' := fun x y => by simp }
   map_one' := by
     ext x
     simp
   map_mul' := fun g h => by
     ext x
-    simp [Module.End.mul_apply]
+    simp [mul_apply_eq_comp]
 
 theorem mulAutOf_injective {ρ : Representation A G M} (hρ : Function.Injective ρ) :
     Function.Injective (mulAutOf ρ) := by

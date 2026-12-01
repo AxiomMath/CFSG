@@ -75,16 +75,16 @@ theorem cube_eigen_decomposition (hK : Nat.card K = 4)
     intro v
     have h := congrFun (congrArg (fun g : Module.End K (Fin 6 → K) =>
       (g : (Fin 6 → K) → (Fin 6 → K))) hf3) v
-    simpa [pow_succ, Module.End.mul_apply] using h
+    simpa [pow_succ, mul_apply_eq_comp] using h
   let P : K → Module.End K (Fin 6 → K) := fun mu => 1 + mu ^ 2 • f + mu • f ^ 2
   have hP : ∀ mu, mu ^ 3 = 1 → f * P mu = mu • P mu := by
     intro mu hmu
     apply LinearMap.ext
     intro v
-    simp only [P, Module.End.mul_apply, LinearMap.add_apply, LinearMap.smul_apply,
-      Module.End.one_apply]
+    simp only [P, mul_apply_eq_comp, LinearMap.add_apply, LinearMap.smul_apply,
+      one_apply_eq_self]
     rw [map_add, map_add, map_smul, map_smul]
-    simp only [pow_two, Module.End.mul_apply, hf3v, smul_add, smul_smul]
+    simp only [pow_two, mul_apply_eq_comp, hf3v, smul_add, smul_smul]
     have h3 : mu * (mu * mu) = 1 := by
       calc mu * (mu * mu) = mu ^ 3 := by ring
         _ = 1 := hmu
@@ -96,7 +96,7 @@ theorem cube_eigen_decomposition (hK : Nat.card K = 4)
     rw [Module.End.mem_eigenspace_iff]
     have h := congrFun (congrArg (fun g : Module.End K (Fin 6 → K) =>
       (g : (Fin 6 → K) → (Fin 6 → K))) (hP mu hmu)) v
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have he3 : ∀ i, e i ^ 3 = 1 := by
     intro i
     fin_cases i
@@ -118,7 +118,7 @@ theorem cube_eigen_decomposition (hK : Nat.card K = 4)
     apply LinearMap.ext
     intro v
     simp only [P, e, he2, hsq, LinearMap.add_apply,
-      LinearMap.smul_apply, Module.End.one_apply, one_pow, one_smul, Matrix.cons_val_zero,
+      LinearMap.smul_apply, one_apply_eq_self, one_pow, one_smul, Matrix.cons_val_zero,
       Matrix.cons_val_one]
     have hx : f v + (lam : K) ^ 2 • f v + (lam : K) • f v = 0 := by
       rw [← one_smul K (f v)]
@@ -143,7 +143,7 @@ theorem cube_eigen_decomposition (hK : Nat.card K = 4)
     intro v
     have h := congrFun (congrArg (fun g : Module.End K (Fin 6 → K) =>
       (g : (Fin 6 → K) → (Fin 6 → K))) hsumP) v
-    simpa [Module.End.mul_apply] using h.symm
+    simpa [mul_apply_eq_comp] using h.symm
   intro v
   refine ⟨P (e 0) v, ?_, P (e 1) v, ?_, P (e 2) v, ?_, hdecomp v⟩
   · change P (e 0) v ∈ f.eigenspace (e 0)
@@ -190,16 +190,16 @@ theorem dim_eigenspace_one_eq_two (hK : Nat.card K = 4)
     intro v
     have h := congrFun (congrArg
       (fun g : Module.End K (Fin 6 → K) => (g : (Fin 6 → K) → (Fin 6 → K))) hf3) v
-    simpa [pow_succ, Module.End.mul_apply] using h
+    simpa [pow_succ, mul_apply_eq_comp] using h
   let P : K → Module.End K (Fin 6 → K) := fun mu => 1 + mu ^ 2 • f + mu • f ^ 2
   have hP : ∀ mu, mu ^ 3 = 1 → f * P mu = mu • P mu := by
     intro mu hmu
     apply LinearMap.ext
     intro v
-    simp only [P, Module.End.mul_apply, LinearMap.add_apply, LinearMap.smul_apply,
-      Module.End.one_apply]
+    simp only [P, mul_apply_eq_comp, LinearMap.add_apply, LinearMap.smul_apply,
+      one_apply_eq_self]
     rw [map_add, map_add, map_smul, map_smul]
-    simp only [pow_two, Module.End.mul_apply, hf3v, smul_add, smul_smul]
+    simp only [pow_two, mul_apply_eq_comp, hf3v, smul_add, smul_smul]
     have h3 : mu * (mu * mu) = 1 := by
       calc mu * (mu * mu) = mu ^ 3 := by ring
         _ = 1 := hmu
@@ -211,7 +211,7 @@ theorem dim_eigenspace_one_eq_two (hK : Nat.card K = 4)
     rw [Module.End.mem_eigenspace_iff]
     have h := congrFun (congrArg
       (fun g : Module.End K (Fin 6 → K) => (g : (Fin 6 → K) → (Fin 6 → K))) (hP mu hmu)) v
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have he3 : ∀ i, e i ^ 3 = 1 := by
     intro i
     fin_cases i
@@ -246,7 +246,7 @@ theorem dim_eigenspace_one_eq_two (hK : Nat.card K = 4)
     apply LinearMap.ext
     intro v
     simp only [P, e, he2, hsq, LinearMap.add_apply,
-      LinearMap.smul_apply, Module.End.one_apply, one_pow, one_smul, Matrix.cons_val_zero,
+      LinearMap.smul_apply, one_apply_eq_self, one_pow, one_smul, Matrix.cons_val_zero,
       Matrix.cons_val_one]
     have hx : f v + (lam : K) ^ 2 • f v + (lam : K) • f v = 0 := by
       rw [← one_smul K (f v)]
@@ -271,7 +271,7 @@ theorem dim_eigenspace_one_eq_two (hK : Nat.card K = 4)
     intro v
     have h := congrFun (congrArg
       (fun g : Module.End K (Fin 6 → K) => (g : (Fin 6 → K) → (Fin 6 → K))) hsumP) v
-    simpa [Module.End.mul_apply] using h.symm
+    simpa [mul_apply_eq_comp] using h.symm
   have hspan : (⨆ i, V i) = ⊤ := by
     rw [eq_top_iff]
     intro v _
@@ -331,7 +331,7 @@ theorem dim_eigenspace_one_eq_two (hK : Nat.card K = 4)
     rw [← Matrix.toLin'_mul_apply, hrel]
     rw [Matrix.toLin'_mul_apply, Matrix.toLin'_mul_apply]
     rw [htoLin_scalar]
-    simp only [LinearMap.smul_apply, Module.End.one_apply]
+    simp only [LinearMap.smul_apply, one_apply_eq_self]
     rw [hw]
     rw [map_smul, smul_smul, Units.val_inv_eq_inv_val]
   have hmap0 : Submodule.map gC.toLinearMap (V 0) ≤ V 2 := by
@@ -446,7 +446,7 @@ theorem card_le_nine_of_matrix_data (hK : Nat.card K = 4)
     rw [← Matrix.toLin'_mul_apply, hrel]
     rw [Matrix.toLin'_mul_apply, Matrix.toLin'_mul_apply]
     rw [htoLin_scalar]
-    simp only [LinearMap.smul_apply, Module.End.one_apply]
+    simp only [LinearMap.smul_apply, one_apply_eq_self]
     rw [hw]
     rw [map_smul, smul_smul, Units.val_inv_eq_inv_val]
   have hmap2 : Submodule.map gC.toLinearMap V2 ≤ V1 := by

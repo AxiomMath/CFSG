@@ -36,14 +36,14 @@ structure Setup28 (W K S : Subgroup X) [W.Normal] : Prop where
     have h1 : ⁅a * b, k⁆ = (a * ⁅b, k⁆ * a⁻¹) * ⁅a, k⁆ := by
       simp only [commutatorElement_def]; group
     rw [h1]
-    exact W.mul_mem (Subgroup.Normal.conj_mem inferInstance _ (hb k hk) a) (ha k hk)
+    exact W.mul_mem (Subgroup.Normal.conj_mem (H := W) _ (hb k hk) a) (ha k hk)
   inv_mem' := by
     rintro a ⟨haS, ha⟩
     refine ⟨S.inv_mem haS, fun k hk => ?_⟩
     have h1 : ⁅a⁻¹, k⁆ = a⁻¹ * (⁅a, k⁆⁻¹) * a := by
       simp only [commutatorElement_def]; group
     rw [h1]
-    simpa using Subgroup.Normal.conj_mem inferInstance _ (W.inv_mem (ha k hk)) a⁻¹
+    simpa using Subgroup.Normal.conj_mem (H := W) _ (W.inv_mem (ha k hk)) a⁻¹
 
 @[expose] def omegaZ (T : Subgroup X) : Subgroup X where
   carrier := {v | v ∈ T ∧ (∀ w ∈ T, v * w = w * v) ∧ v ^ 2 = 1}
@@ -78,14 +78,14 @@ structure Setup28 (W K S : Subgroup X) [W.Normal] : Prop where
     have h1 : ⁅a * b, k⁆ = (a * ⁅b, k⁆ * a⁻¹) * ⁅a, k⁆ := by
       simp only [commutatorElement_def]; group
     rw [h1]
-    exact W.mul_mem (Subgroup.Normal.conj_mem inferInstance _ (hb k hk) a) (ha k hk)
+    exact W.mul_mem (Subgroup.Normal.conj_mem (H := W) _ (hb k hk) a) (ha k hk)
   inv_mem' := by
     rintro a ⟨haK, ha⟩
     refine ⟨K.inv_mem haK, fun k hk => ?_⟩
     have h1 : ⁅a⁻¹, k⁆ = a⁻¹ * (⁅a, k⁆⁻¹) * a := by
       simp only [commutatorElement_def]; group
     rw [h1]
-    simpa using Subgroup.Normal.conj_mem inferInstance _ (W.inv_mem (ha k hk)) a⁻¹
+    simpa using Subgroup.Normal.conj_mem (H := W) _ (W.inv_mem (ha k hk)) a⁻¹
 
 abbrev indAut (W K B : Subgroup X) [W.Normal] : Subgroup (MulAut ↥(bar W K)) :=
   inducedAutGroup (bar W B) (bar W K)

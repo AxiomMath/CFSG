@@ -147,7 +147,9 @@ private theorem le_sup_inf_sup_relPPrimeCore {H I J : Subgroup G} (hp : p.Prime)
   have hded : ((J ⊔ relPPrimeCore p H) ⊓ I) ⊔ relPPrimeCore p H =
       (J ⊔ relPPrimeCore p H) ⊓ (I ⊔ relPPrimeCore p H) := by
     exact Subgroup.inf_sup_assoc_of_le (H := I) (K := J ⊔ relPPrimeCore p H)
-      (N := relPPrimeCore p H) (hIH.trans hO_normH) le_sup_right
+      (N := relPPrimeCore p H)
+      (Subgroup.coe_mul_of_left_le_normalizer_right I (relPPrimeCore p H)
+        (hIH.trans hO_normH)) le_sup_right
   have h1 : J ≤ (J ⊔ relPPrimeCore p H) ⊓ (I ⊔ relPPrimeCore p H) :=
     le_inf le_sup_left hJleIO
   rwa [← hded] at h1

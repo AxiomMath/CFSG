@@ -158,10 +158,10 @@ theorem smith_1_15_direct (hs : Sit M Q Z X x) (h12 : Post12 M Q Z X)
     refine ⟨hl2X, le_antisymm ?_ ?_⟩
     · intro y hy
       obtain ⟨hyQ, hyC⟩ := Subgroup.mem_inf.mp hy
-      have hyl : y * l = l * y := Subgroup.mem_centralizer_singleton_iff.mp hyC
+      have hyl : Commute y l := Subgroup.mem_centralizer_singleton_iff.mp hyC
       rw [Kx_eq_of_mem hs h12 hl2X hl2]
-      refine ⟨hyQ, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-      rw [pow_two, ← mul_assoc, hyl, mul_assoc, hyl, ← mul_assoc]
+      exact ⟨hyQ, Subgroup.mem_centralizer_singleton_iff.mpr
+        (by simpa only [pow_two] using hyl.mul_right hyl)⟩
     · intro k hk
       exact ⟨hk.1, Subgroup.mem_centralizer_singleton_iff.mpr (hcomm k hk l hl)⟩
 

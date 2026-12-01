@@ -162,7 +162,7 @@ variable
 theorem self_mem_classOrbit
     (i : KernelComponent D.χ) : i ∈ D.classOrbit i := by
   obtain ⟨a, rfl⟩ := Quotient.exists_rep i
-  exact ⟨0, a, ⟨a.2, rfl⟩, a, ⟨a.2, rfl⟩, by rw [pow_zero, Module.End.one_apply]⟩
+  exact ⟨0, a, ⟨a.2, rfl⟩, a, ⟨a.2, rfl⟩, by rw [pow_zero, one_apply_eq_self]⟩
 
 theorem classOrbit_subset_of_mem
     {i₀ c : KernelComponent D.χ} (hc : c ∈ D.classOrbit i₀) :
@@ -173,7 +173,7 @@ theorem classOrbit_subset_of_mem
   have hcls := D.mk_eq_of_pow (a := ⟨β, hβK⟩) (b := ⟨γ, hγK⟩) (hβc.trans hγc.symm) m'
     (a' := ⟨_, hspec.2.2⟩) (b' := ⟨δ, hδK⟩) hspec.1.symm hm'
   refine ⟨m' + m, α, hα, _, ⟨hspec.2.2, hcls.trans hδd⟩, ?_⟩
-  rw [pow_add, Module.End.mul_apply, hm, hspec.1]
+  rw [pow_add, mul_apply_eq_comp, hm, hspec.1]
 
 theorem mem_classOrbit_symm
     {i₀ c : KernelComponent D.χ} (hc : c ∈ D.classOrbit i₀) :
@@ -183,7 +183,7 @@ theorem mem_classOrbit_symm
   refine ⟨(n - 1) * m, β, hβ, α, hα, ?_⟩
   have e : (n - 1) * m + m = n * m := by
     rw [← Nat.succ_mul, Nat.succ_eq_add_one, Nat.sub_add_cancel hn]
-  rw [← hm, ← Module.End.mul_apply, ← pow_add, e, pow_mul, Module.End.pow_apply]
+  rw [← hm, ← mul_apply_eq_comp, ← pow_add, e, pow_mul, pow_apply_eq_iterate]
   exact Function.iterate_fixed (hper α hα.1) m
 
 theorem classOrbit_eq_of_mem

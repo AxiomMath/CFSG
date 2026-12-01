@@ -337,9 +337,9 @@ public theorem index_not_dvd_four_of_normal_card_div_four_of_isDGroup_not_twoQuo
       intro x m hx hm
       have hxNQ : (x : A ⧸ O) ∈ N.map q := hx.1
       have hxL : (x : A ⧸ O) ∈ L := hx.2
-      exact ⟨Subgroup.Normal.conj_mem
-        (Subgroup.Normal.map hN q (QuotientGroup.mk'_surjective O))
-        (x : A ⧸ O) hxNQ (m : A ⧸ O),
+      have hNQN : (N.map q).Normal :=
+        Subgroup.Normal.map hN q (QuotientGroup.mk'_surjective O)
+      exact ⟨hNQN.conj_mem (x : A ⧸ O) hxNQ (m : A ⧸ O),
         L.mul_mem (L.mul_mem hm hxL) (L.inv_mem hm)⟩
     have hKcard_ge3 : 3 ≤ Nat.card K := by
       rcases hKprime with ⟨p, n, hp, hpodd, hn, hcard⟩

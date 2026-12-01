@@ -50,10 +50,10 @@ instance (i j : Fin 6) : Decidable (pos2 i j) :=
 variable [CharP K 2]
 
 theorem F2_kerG (i : Fin 12) : (rho K (tInv2 K) - 1) (kerG2 K i) = 0 := by
-  rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   apply cfm_ext3
   intro m hm hc
-  rw [rho_tInv2, Module.End.mul_apply, cfm_rho_X01 _ _ hm]
+  rw [rho_tInv2, mul_apply_eq_comp, cfm_rho_X01 _ _ hm]
   rcases exists_mask3 hm hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
   fin_cases i <;>
@@ -61,10 +61,10 @@ theorem F2_kerG (i : Fin 12) : (rho K (tInv2 K) - 1) (kerG2 K i) = 0 := by
     CharTwo.add_self_eq_zero, -Representation.exteriorPower_apply]
 
 theorem F2_ranPre (i : Fin 8) : (rho K (tInv2 K) - 1) (ranPre2 K i) = ranG2 K i := by
-  rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_iff_eq_add]
+  rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_iff_eq_add]
   apply cfm_ext3
   intro m hm hc
-  rw [rho_tInv2, Module.End.mul_apply, cfm_rho_X01 _ _ hm, cfm_add]
+  rw [rho_tInv2, mul_apply_eq_comp, cfm_rho_X01 _ _ hm, cfm_add]
   rcases exists_mask3 hm hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
   fin_cases i <;>

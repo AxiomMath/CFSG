@@ -166,8 +166,7 @@ theorem ggRealKGNeg_exists_P {K : Type} [Field K] [Finite K] [CharP K 2]
     simp only [Matrix.map_apply, hFr, hK]
   have hHs : Matrix.SpecialLinearGroup.map Fr Hs = Hs * WSL := by
     apply Subtype.ext
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-      Matrix.SpecialLinearGroup.coe_mul]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.coe_mul]
     change (H : Matrix (Fin 2) (Fin 2) (AlgebraicClosure K)).map Fr =
       (H : Matrix (Fin 2) (Fin 2) (AlgebraicClosure K)) *
         ((WSL : SL2 (AlgebraicClosure K)) : Matrix (Fin 2) (Fin 2) (AlgebraicClosure K))
@@ -204,7 +203,7 @@ private theorem ggRKN_map_algebraMap_fixed {K : Type} [Field K] [Finite K]
         (Matrix.SpecialLinearGroup.map (algebraMap K (AlgebraicClosure K)) N) =
       Matrix.SpecialLinearGroup.map (algebraMap K (AlgebraicClosure K)) N := by
   ext i j
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
     hFr, ← map_pow, ggKGTj_pow_card']
 
 private theorem ggRKN_phi_fixed {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -231,8 +230,7 @@ private theorem ggRKN_SL2_descent {K : Type} [Field K] [Finite K]
       (M : Matrix (Fin 2) (Fin 2) (AlgebraicClosure K)) i j := by
     intro i j
     have h := congrFun (congrFun (congrArg Subtype.val hM) i) j
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
-      hFr] at h
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply, hFr] at h
     exact h
   choose b hb using fun i j => Set.mem_range.1
     (CFSG.LieType.Chevalley.mem_range_algebraMap_of_pow_card_eq (k := K)

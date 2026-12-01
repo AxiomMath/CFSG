@@ -44,7 +44,8 @@ private theorem wp_isSubnormal_map_subgroupOf_centralizer
     obtain ⟨f', rfl⟩ := QuotientGroup.mk'_surjective Z f
     have hfcomm : QuotientGroup.mk' Z f' * QuotientGroup.mk' Z u
         = QuotientGroup.mk' Z u * QuotientGroup.mk' Z f' := by
-      simpa only [QuotientGroup.mk'_apply] using Subgroup.mem_centralizer_singleton_iff.mp hf
+      simpa only [QuotientGroup.mk'_apply] using
+        (Subgroup.mem_centralizer_singleton_iff.mp hf).eq
     set s : C := f' * u * f'⁻¹ * u⁻¹ with hsdef
     have hsZ : s ∈ Z := by
       rw [← QuotientGroup.eq_one_iff]
@@ -107,19 +108,19 @@ theorem card_le_altCentCard8_of_simpleNormalIn {G : Type} [Group G] [Finite G] {
   have hDleC : D ≤ C0 := fun d hd => (Subgroup.mem_inf.mp (hD.le hd)).2
   have hD'le : D' ≤ centralizer ({u} : Set C0) := by
     intro d hd
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     apply Subtype.ext
     have hdc : (d : G) ∈ centralizer ({c} : Set G) :=
       (Subgroup.mem_inf.mp (hD.le (Subgroup.mem_subgroupOf.mp hd))).1
     have hcomm := Subgroup.mem_centralizer_singleton_iff.mp hdc
-    simpa using hcomm
+    simpa using hcomm.eq
   have hN : ∀ p ∈ centralizer ({u} : Set C0), ∀ d ∈ D', p * d * p⁻¹ ∈ D' := by
     intro p hp d hd
     rw [Subgroup.mem_subgroupOf]
     have hpC : (p : G) ∈ centralizer ({c} : Set G) := by
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       have h := Subgroup.mem_centralizer_singleton_iff.mp hp
-      simpa using congrArg Subtype.val h
+      simpa using congrArg Subtype.val h.eq
     have hpX : (p : G) ∈ centralizer ({x} : Set G) := p.2
     have hdD : (d : G) ∈ D := Subgroup.mem_subgroupOf.mp hd
     have hmem := hD.normal (p : G) ⟨hpC, hpX⟩ (d : G) hdD

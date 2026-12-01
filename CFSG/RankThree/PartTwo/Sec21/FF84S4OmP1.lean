@@ -49,7 +49,7 @@ theorem polarMinus_self (x : F6) : polarMinus x x = 0 := by
 theorem rrOm_smul {a b : F6} (ha : qMinus a = 1) (hb : qMinus b = 1) (x : F6) :
     rrOm ha hb • x = transv a (transv b x) := by
   show (reflect qMinusForm a * reflect qMinusForm b) x = _
-  rw [LinearEquiv.mul_apply,
+  rw [mul_apply_eq_comp,
     reflect_apply_of_map_eq_one (Q := qMinusForm) (v := b) (by rwa [qMinusForm_apply]),
     reflect_apply_of_map_eq_one (Q := qMinusForm) (v := a) (by rwa [qMinusForm_apply]),
     polar_qMinusForm, polar_qMinusForm]

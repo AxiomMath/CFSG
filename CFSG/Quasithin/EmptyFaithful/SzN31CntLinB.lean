@@ -14,7 +14,7 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
 theorem comm_apply {c t : V ≃ₗ[ZMod 2] V} (h : c * t = t * c) (v : V) : c (t v) = t (c v) := by
   have := DFunLike.congr_fun h v
-  rwa [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at this
+  rwa [mul_apply_eq_comp, mul_apply_eq_comp] at this
 
 theorem fixSp_invariant {c t : V ≃ₗ[ZMod 2] V} (h : c * t = t * c) {S : Submodule (ZMod 2) V}
     (hc : ∀ s ∈ S, c s ∈ S) : ∀ v ∈ fixSp V t S, c v ∈ fixSp V t S := by

@@ -31,8 +31,8 @@ theorem ffpt_mk_eq_iff {v w : Std.Vec K} (hv : Std.IsFF M v) (hw : Std.IsFF M w)
   · rintro ⟨a, ha, hav⟩
     apply Subtype.ext
     refine (Projectivization.mk_rep _).symm.trans (Eq.trans ?_ (Projectivization.mk_rep _))
-    refine (Projectivization.mk_eq_mk_iff' K _ _ (Projectivization.rep_nonzero _)
-      (Projectivization.rep_nonzero _)).2 ⟨c₁ * a / c₂, ?_⟩
+    refine (Projectivization.mk_eq_mk_iff' K _ _ (Projectivization.rep_ne_zero _)
+      (Projectivization.rep_ne_zero _)).2 ⟨c₁ * a / c₂, ?_⟩
     rw [h₁, h₂, ← hav]
     simp only [smul_smul]
     congr 1

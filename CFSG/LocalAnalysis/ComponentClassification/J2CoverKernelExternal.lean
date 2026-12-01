@@ -134,7 +134,8 @@ theorem j2_external_data_of_mem_normalizer {L : Subgroup X}
       (centralizer {p}).subgroupOf L := by
     ext x
     rw [mem_map_equiv, mem_subgroupOf, mem_subgroupOf, mem_centralizer_singleton_iff,
-      mem_centralizer_singleton_iff, Subtype.ext_iff, Subgroup.coe_mul, Subgroup.coe_mul, hesymm]
+      mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq, Subtype.ext_iff,
+      Subgroup.coe_mul, Subgroup.coe_mul, hesymm]
   have hCC : ⁅(centralizer {p}).subgroupOf L, (centralizer {p}).subgroupOf L⁆ =
       ⁅(centralizer {p₀}).subgroupOf L₀, (centralizer {p₀}).subgroupOf L₀⁆.map
         e.toMonoidHom := by

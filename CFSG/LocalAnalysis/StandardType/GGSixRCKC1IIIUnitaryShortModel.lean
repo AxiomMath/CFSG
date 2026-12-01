@@ -100,8 +100,8 @@ theorem sq_eq_one_of_mem_suPair
   apply natRep_injective (SU SUσ m)
   apply LinearMap.ext
   intro x
-  rw [map_mul, Module.End.mul_apply, hc x, map_add, map_add, map_smul, map_smul,
-    hv, hw, hc x, map_one, Module.End.one_apply]
+  rw [map_mul, mul_apply_eq_comp, hc x, map_add, map_add, map_smul, map_smul,
+    hv, hw, hc x, map_one, one_apply_eq_self]
   have hdouble (z : Fin m → SUF) : z + z = 0 := by
     ext i
     exact CharTwo.add_self_eq_zero (z i)

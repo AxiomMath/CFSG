@@ -102,14 +102,14 @@ theorem section_core {f : ℕ} (hf : 2 ≤ f) (hF : Fintype.card F = 2 ^ f)
     exact h3
   · rintro _ ⟨a, rfl⟩ x
     obtain ⟨y, hy⟩ := h.surjective ⟨(a : N) * ((φ x : ↥L) : N) * (a : N)⁻¹,
-      Subgroup.Normal.conj_mem inferInstance _ (φ x).2 (a : N)⟩
+      Subgroup.Normal.conj_mem _ (φ x).2 (a : N)⟩
     refine ⟨y, fun u => ?_⟩
     apply Subtype.ext
     have hy' : ((φ y : ↥L) : N) = (a : N) * ((φ x : ↥L) : N) * (a : N)⁻¹ :=
       congrArg (fun l : ↥L => (l : N)) hy
     show (cvAct ρ L (a : N)) (cvAct ρ L ((φ x : ↥L) : N) (u : _)) =
       (cvAct ρ L ((φ y : ↥L) : N)) (cvAct ρ L (a : N) (u : _))
-    rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← map_mul, ← map_mul, hy']
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, hy']
     congr 2
     group
   · have h1 : Nat.card ↥(fixSub (MonoidHom.id (↥U₀ ≃ₗ[ZMod 2] ↥U₀))

@@ -384,7 +384,7 @@ private lemma ggJSo2g_range_one_sub {ι K : Type} [Fintype ι] [DecidableEq ι] 
     rw [isIdempotentElem_iff]
     apply LinearMap.ext
     intro v
-    rw [Module.End.mul_apply, ← Matrix.toLin'_mul_apply, hidem.eq]
+    rw [mul_apply_eq_comp, ← Matrix.toLin'_mul_apply, hidem.eq]
   rw [ggOmegaBlk_toLin_one_sub, ← LinearMap.IsIdempotentElem.ker_eq_range_one_sub hp,
     ggJSo2g_ker_eq_othersSpace Φ hΦ b hb hodd hε h1]
 
@@ -437,7 +437,7 @@ private lemma ggJSo2_map_G_eq {ι K : Type} [Fintype ι] [DecidableEq ι] [Field
               ggJSo2_ML b * ggJSo2_ML ((u : ↥(StatedOmega ⇑Φ)) : GL ι K) := by
             rw [← map_mul, ← map_mul, hbb]
           have hv := congrArg (fun e : (ι → K) ≃ₗ[K] (ι → K) => e v) hcomm2
-          rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at hv
+          rw [mul_apply_eq_comp, mul_apply_eq_comp] at hv
           rw [← hgu]
           exact hv
       · intro v hv
@@ -482,7 +482,7 @@ private lemma ggJSo2_map_G_eq {ι K : Type} [Fintype ι] [DecidableEq ι] [Field
         rw [hwg]
         apply LinearEquiv.ext
         intro v
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp, mul_apply_eq_comp]
         exact hcommv v
       · rw [ggOmegaBlk_mem_glFixing_iff]
         intro z
@@ -1179,9 +1179,9 @@ private lemma ggJSo2e_plus_four_case {ι K : Type} [Fintype ι] [DecidableEq ι]
   have hcardG : Nat.card ↥(glBlockCentralizer (StatedOmega ⇑Φ).subtype {b} ε) = 36 := by
     rw [Nat.card_congr eOmega.toEquiv, hcardΩ]
   refine ⟨hGsolv, ?_⟩
-  rw [hcardG, show (36 : ℕ) = 2 ^ 2 * 9 by norm_num,
-    padicValNat.mul (p := 2) (by norm_num) (by norm_num),
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 9)]
+  rw [hcardG, show (36 : ℕ) = 2 ^ 2 * 9 by norm_num, Nat.padicValNat_def,
+    Nat.multiplicity_mul (p := 2) (by norm_num) (by norm_num),
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 9)]
 
 theorem blockGroup_iso_Omega_one {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     [Fintype K] [CharP K 2] (Φ : QuadraticForm K (ι → K))
@@ -1582,7 +1582,7 @@ theorem map_glBlockCentralizer_eq_supportedBlock_linear
               toLinEquiv ι K ((u : ↥(StatedOmega ⇑Φ)) : GL ι K) := by
           rw [← map_mul, ← map_mul, hbb]
         have hv := congrArg (fun e : (ι → K) ≃ₗ[K] (ι → K) => e v) hcomm2
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at hv
+        rw [mul_apply_eq_comp, mul_apply_eq_comp] at hv
         rw [← hgu]
         exact hv
     · intro v hv
@@ -1620,7 +1620,7 @@ theorem map_glBlockCentralizer_eq_supportedBlock_linear
         rw [hwg]
         apply LinearEquiv.ext
         intro v
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp, mul_apply_eq_comp]
         exact hcommv v
       · rw [ggOmegaBlk_mem_glFixing_iff]
         intro z

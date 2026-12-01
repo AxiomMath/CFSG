@@ -251,7 +251,7 @@ theorem sylowT_le_iSup_blockAlt : sylowT ≤ ⨆ i, blockAlt i := by
     Perm.ofSubtype_injective).symm.trans (Equiv.altCongrHom (fibEquiv i))
 
 theorem isSimpleGroup_blockAlt (i : ZMod 3) : IsSimpleGroup (blockAlt i) :=
-  (blockAltEquiv i).isSimpleGroup
+  (blockAltEquiv i).isSimpleGroup_congr.mpr (alternatingGroup.isSimpleGroup (by simp))
 
 theorem card_blockAlt (i : ZMod 3) : Nat.card (blockAlt i) = 60 := by
   rw [Nat.card_congr (blockAltEquiv i).toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup]

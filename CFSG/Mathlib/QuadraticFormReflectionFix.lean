@@ -156,7 +156,7 @@ theorem exists_list_reflect_of_fix [FiniteDimensional K V] [NeZero (2 : K)]
     | cons w lv ih =>
       intro a ha b
       rw [List.map_cons, List.prod_cons, List.map_cons, List.prod_cons]
-      simp only [LinearEquiv.mul_apply]
+      simp only [mul_apply_eq_comp]
       rw [ih a ha b]
       have horth : polar Q (w : V) a = 0 := by
         have h := (LinearMap.BilinForm.mem_orthogonal_iff.mp w.2) a ha

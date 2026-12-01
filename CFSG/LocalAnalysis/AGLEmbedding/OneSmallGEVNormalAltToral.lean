@@ -40,7 +40,7 @@ theorem false_of_le_rPart (hc : D1SmallAltConfig p P M H R Rbar K z) (hB : D1Alt
     exact (mem_rPart hRM (Subgroup.mem_subgroupOf.mp hr)).mp (hR (Subgroup.mem_subgroupOf.mp hr))
   have hEC : E ≤ Subgroup.centralizer ({zb} : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
     rintro _ ⟨r, hr, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     exact congrArg mkM (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp
       (hc.le_centralizer (Subgroup.mem_subgroupOf.mp hr))))
   have hEP : E ≤ PL := fun e he => hc.zbar_fixed_le L e (hEL he) (by

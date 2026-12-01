@@ -449,7 +449,7 @@ theorem nonempty_autIn_dihedral_of_borel (h : InnerConfig424 X D c d K) {a b t :
     rw [Subgroup.coe_inv, Subgroup.coe_mul, Subgroup.coe_mul]
     exact eq_inv_of_mul_eq_one_left hw
   have hord : orderOf R' = 6 := by
-    refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) hR6 fun p hp hpd => ?_
+    refine orderOf_eq_of_pow_and_pow_div_prime hR6 fun p hp hpd => ?_
     have hp6 : p = 2 ∨ p = 3 := by
       have hle := Nat.le_of_dvd (by norm_num) hpd
       interval_cases p

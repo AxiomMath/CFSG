@@ -105,11 +105,14 @@ noncomputable def liftPoly (m : (ZMod 2)[X]) : ℕ[X] :=
   ∑ i ∈ Finset.range (m.natDegree + 1), monomial i (m.coeff i).val
 
 theorem coeff_liftPoly (m : (ZMod 2)[X]) (i : ℕ) : (liftPoly m).coeff i = (m.coeff i).val := by
-  simp only [liftPoly, finsetSum_coeff, coeff_monomial, Finset.sum_ite_eq', Finset.mem_range]
-  split_ifs with h
-  · rfl
-  · have : m.natDegree < i := by omega
-    rw [coeff_eq_zero_of_natDegree_lt this]
+  rw [liftPoly, finsetSum_coeff]
+  rw [Finset.sum_eq_single i]
+  · rw [coeff_monomial_same]
+  · intro b _ hb
+    exact coeff_monomial_of_ne _ hb.symm
+  · intro hi
+    rw [Finset.mem_range, not_lt] at hi
+    rw [coeff_monomial_same, coeff_eq_zero_of_natDegree_lt (by omega)]
     simp
 
 theorem exists_nat_poly {n : ℕ} (hn : n ≠ 0) (b : GaloisField 2 n) :

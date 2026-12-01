@@ -188,14 +188,14 @@ theorem map_inf_cx_subgroupOf {H L : Subgroup G} (hLH : L ≤ H) {b : G} (hb : b
   · rintro ⟨y, hy, rfl⟩
     obtain ⟨hyL, hyC⟩ := Subgroup.mem_inf.1 hy
     refine Subgroup.mem_inf.2 ⟨Subgroup.mem_subgroupOf.1 hyL, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hyC ⊢
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hyC ⊢
     have := congrArg Subtype.val hyC
     simpa using this
   · intro hx
     obtain ⟨hxL, hxC⟩ := Subgroup.mem_inf.1 hx
     refine ⟨⟨x, hLH hxL⟩, ?_, rfl⟩
     refine Subgroup.mem_inf.2 ⟨Subgroup.mem_subgroupOf.2 hxL, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hxC ⊢
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hxC ⊢
     apply Subtype.ext
     simpa using hxC
 

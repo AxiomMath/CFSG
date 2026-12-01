@@ -41,7 +41,7 @@ theorem single_mem_RangeL {S : List Rt} (hS : SOrth S) {okD : Rt → Prop}
   obtain ⟨i, hi, h1⟩ := hne
   refine ⟨Finsupp.single (shift (-i) ν) 1, ?_, ?_⟩
   · exact Finsupp.single_mem_supported K 1 ((hcl i (hS.1 i hi) (hSok i hi) ν h1).2 hν)
-  · rw [NOp_eq, LinearMap.sub_apply, Module.End.one_apply, tOp_single_bottom hS hi ν h1 h,
+  · rw [NOp_eq, LinearMap.sub_apply, one_apply_eq_self, tOp_single_bottom hS hi ν h1 h,
       add_sub_cancel_left]
 
 theorem heis_sub_mem {S : List Rt} (hS : SOrth S) {okD : Rt → Prop} {inL : Fin e7Data.d → Prop}
@@ -104,7 +104,7 @@ theorem fix_heis_le {S : List Rt} (hS : SOrth S) {okD : Rt → Prop} {inL : Fin 
     simp only [Finsupp.zero_apply] at h1
     rw [rootOp_apply hrk, ite_eq_left hν1, shift_neg_shift hrk hkpr] at h1
     have hNw : (NOp K S w) μ = 0 := by
-      rw [NOp_eq, LinearMap.sub_apply, Module.End.one_apply, Finsupp.sub_apply,
+      rw [NOp_eq, LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply,
         tOp_apply_of_no_top hS.1 w μ (fun β hβ => by rw [hμperp β hβ]; norm_num), sub_self]
     have hcμ : c μ = u μ := by
       rw [hc₀, Finsupp.add_apply, hNw, zero_add]
@@ -116,7 +116,7 @@ theorem tOp_single_perp {S : List Rt} (hS : ∀ β ∈ S, IsRoot .E7 β) {a : Fi
     (h : ∀ β ∈ S, pr a β = 0) (t : K) :
     tOp K S (Finsupp.single a t) = Finsupp.single a t := by
   induction S with
-  | nil => rw [tOp_nil, Module.End.one_apply]
+  | nil => rw [tOp_nil, one_apply_eq_self]
   | cons β S ih =>
     have hβ : IsRoot .E7 β := hS β (List.mem_cons_self ..)
     have hE : e7Data.rootOp K β (Finsupp.single a t) = 0 := by
@@ -124,8 +124,8 @@ theorem tOp_single_perp {S : List Rt} (hS : ∀ β ∈ S, IsRoot .E7 β) {a : Fi
         rw [Finsupp.smul_single, smul_eq_mul, mul_one]
       rw [e, map_smul, rootOp_single hβ, ite_eq_right (by rw [h β (List.mem_cons_self ..)]; norm_num),
         smul_zero]
-    rw [tOp_cons, Module.End.mul_apply, ih (fun γ hγ => hS γ (List.mem_cons_of_mem _ hγ))
-      (fun γ hγ => h γ (List.mem_cons_of_mem _ hγ)), LinearMap.add_apply, Module.End.one_apply, hE,
+    rw [tOp_cons, mul_apply_eq_comp, ih (fun γ hγ => hS γ (List.mem_cons_of_mem _ hγ))
+      (fun γ hγ => h γ (List.mem_cons_of_mem _ hγ)), LinearMap.add_apply, one_apply_eq_self, hE,
       add_zero]
 
 theorem cov_of_star2 {S : List Rt} (hS : SOrth S) {okD : Rt → Prop} {inL : Fin e7Data.d → Prop}
@@ -155,7 +155,7 @@ theorem cov_of_star2 {S : List Rt} (hS : SOrth S) {okD : Rt → Prop} {inL : Fin
     · exact Finsupp.single_mem_supported K t ((hcl (rt k) hrk hkok μ hμ1).2 hμL)
     · have hperp' : ∀ β ∈ S, pr (shift (-(rt k)) μ) β = 0 := fun β hβ => by
         rw [pr_shift_neg_orth hrk (hkperp β hβ) hμ1, hμperp β hβ]
-      rw [NOp_eq, LinearMap.sub_apply, Module.End.one_apply, tOp_single_perp hS.1 hperp' t,
+      rw [NOp_eq, LinearMap.sub_apply, one_apply_eq_self, tOp_single_perp hS.1 hperp' t,
         sub_self]
     · have e : (Finsupp.single (shift (-(rt k)) μ) t : V K) =
           t • Finsupp.single (shift (-(rt k)) μ) 1 := by

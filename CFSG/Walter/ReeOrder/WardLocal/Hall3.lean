@@ -737,6 +737,7 @@ theorem centralizer_κSo_le (hm : q = 3 * m ^ 2) {σ : PSL(2, K)} (hσ : σ ∈ 
       rintro _ ⟨ρ, hρ, rfl⟩
       refine ⟨Subgroup.mem_centralizer_singleton_iff.mpr ?_,
         Subgroup.mem_centralizer_singleton_iff.mpr (S.κ_comm ρ)⟩
+      show S.κ ρ * S.κ σ = S.κ σ * S.κ ρ
       rw [← map_mul, ← map_mul, WardL.comm_of_cyclic S.W.So_cyclic hρ hσ]
     have := Subgroup.card_dvd_of_le hle
     rwa [Subgroup.card_map_of_injective S.κ_inj] at this

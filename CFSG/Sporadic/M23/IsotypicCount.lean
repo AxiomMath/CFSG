@@ -169,6 +169,7 @@ variable {K G V : Type*} [Field K] [Group G] [Finite G]
   [NeZero (Nat.card G : K)] [AddCommGroup V] [Module K V]
   [FiniteDimensional K V]
 
+omit [Finite G] in
 theorem two_le_ncard_isotypicComponents_of_finrank_invariants_eq_one
     (rho : Representation K G V)
     (hinv : Module.finrank K rho.invariants = 1)
@@ -256,6 +257,7 @@ variable {K G V : Type*} [Field K] [IsAlgClosed K] [Group G]
   [AddCommGroup V] [Module K V] [Finite G] [NeZero (Nat.card G : K)]
   [FiniteDimensional K V]
 
+omit [Finite G] in
 theorem ncard_isotypicComponents_asModule_eq_four
     (rho : Representation K G V)
     (hrank : Module.finrank K (rho.IntertwiningMap rho) = 4)

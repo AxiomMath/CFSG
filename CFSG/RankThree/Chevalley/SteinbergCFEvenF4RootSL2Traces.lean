@@ -27,7 +27,7 @@ theorem trace_restrict_conj {V : Type*} [AddCommGroup V] [Module L V] (p : Submo
       1 := by
     ext v
     change (((W⁻¹ : (V →ₗ[L] V)ˣ) : V →ₗ[L] V) * (W : V →ₗ[L] V)) v = v
-    rw [← Units.val_mul, inv_mul_cancel, Units.val_one, Module.End.one_apply]
+    rw [← Units.val_mul, inv_mul_cancel, Units.val_one, one_apply_eq_self]
   rw [e, LinearMap.trace_mul_comm, ← mul_assoc, e1, one_mul]
 
 theorem shortBasis_repr_apply (t : ReeTag) (R : Type*) [CommRing R] (v : t.shortModule R)
@@ -171,7 +171,7 @@ theorem trace_simpleRootSL2_HSL_mul_uSL_F4 [CharP L 2] (j : Fin ReeTag.F4.tag.ra
   have hdiag : ∀ b, (simpleRootSL2 ReeTag.F4.tag L j (HSL c * uSL s) :
       Module.End L (RootModule ReeTag.F4.tag L)) (Finsupp.single b 1) b = torusEigen j c b := by
     intro b
-    rw [map_mul, simpleRootSL2_HSL, simpleRootSL2_uSL, Units.val_mul, Module.End.mul_apply,
+    rw [map_mul, simpleRootSL2_HSL, simpleRootSL2_uSL, Units.val_mul, mul_apply_eq_comp,
       torusElt_apply_apply, (isUpperUnitriangular_xUnit j s).1 b, mul_one]
   refine ⟨?_, fun h => ?_⟩
   · rw [map_mul, simpleRootSL2_HSL, simpleRootSL2_uSL, Units.val_mul,

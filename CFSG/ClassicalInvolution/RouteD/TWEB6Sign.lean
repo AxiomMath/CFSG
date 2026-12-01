@@ -176,10 +176,10 @@ theorem commute_of_scalar_on_perp (hQ : (polarBilin Q).Nondegenerate) (P : HypPa
     rw [HypPair.mem_perp] at hymem ⊢
     exact ⟨e1.trans hymem.1, e2.trans hymem.2⟩
   calc (g₀ * h) (q + y) = g₀ q + ε • h y := by
-        rw [LinearEquiv.mul_apply, map_add, hfix q hqmem, map_add, hperp _ hhy]
+        rw [mul_apply_eq_comp, map_add, hfix q hqmem, map_add, hperp _ hhy]
     _ = h (g₀ q) + h (ε • y) := by rw [hfix _ (hgq q hqmem), map_smul]
     _ = (h * g₀) (q + y) := by
-        rw [LinearEquiv.mul_apply, map_add, map_add, hperp y hymem]
+        rw [mul_apply_eq_comp, map_add, map_add, hperp y hymem]
 
 end Perp
 

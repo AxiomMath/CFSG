@@ -92,7 +92,7 @@ theorem IsMaxArc.false_of_inf_Qv_le {a f : ℕ}
     (hZ : t.Zv ε ≤ t.Zv (ε + 1))
     (hH : t.Zv (ε + 1) ⊓ t.Qv (ε + 1 + b₁) ≤ t.Qv (ε + 2 + b₁)) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hodd_b₁Z : Odd (b₁ : ℤ) := (Int.odd_coe_nat b₁).mpr hb₁
+  have hodd_b₁Z : Odd (b₁ : ℤ) := (Int.odd_natCast b₁).mpr hb₁
   obtain ⟨m, hm⟩ := hb₁
   have hb1pos : 1 ≤ b₁ := IsFixRadius.one_le t hfr h₁
   have hb1Z : (b₁ : ℤ) = 2 * (m : ℤ) + 1 := by rw [hm]; push_cast; ring

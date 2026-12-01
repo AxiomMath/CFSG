@@ -187,12 +187,12 @@ theorem psl3_graph_involution_model_escape {K : Type} [Field K] [Finite K] {f : 
       have hFsolv : Group.IsSolvable F :=
         Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hFN)
       have hsub : Subsingleton F := by
-        have htop : ∀ k, derivedSeries F k = ⊤ := by
+        have htop : ∀ k, Subgroup.derivedSeries F k = ⊤ := by
           intro k
           induction k with
           | zero => rfl
           | succ k ih =>
-            rw [derivedSeries_succ, ih, ← _root_.commutator_def, hFperf.commutator_eq_top]
+            rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def, hFperf.commutator_eq_top]
         obtain ⟨n, hn⟩ := hFsolv.solvable
         rw [htop] at hn
         refine ⟨fun a b => ?_⟩

@@ -97,7 +97,7 @@ theorem exists_Z6 {Z₄ : Subgroup (V12 ≃ₗ[ZMod 2] V12)} (hZ₄ : Z₄ ≤ O
   have hsig4 : SigOf B₄ γ := by
     refine sigOf_of_normalizes hg hn hγ hγ1 fun v hv => ?_
     have hγv := mapsY2_flip2 hγ hv
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [fixY2_node4 hn₄ _ hγv, fixY2_node5 hn₅ _ hγv]
   obtain ⟨m, hm, c, hc, hmc⟩ := exists_map_eq_of_isHypPlane isHypPlane_planeSpan_two
     (isHypPlane_perpY2 hB4)
@@ -123,7 +123,7 @@ theorem exists_Z6 {Z₄ : Subgroup (V12 ≃ₗ[ZMod 2] V12)} (hZ₄ : Z₄ ≤ O
       obtain ⟨w, hw, rfl⟩ := hv
       refine ⟨(wm2 * wc0) w, witness_plane w hw, ?_⟩
       change (m * c) ((wm2 * wc0) w) = (m * wm2 * m⁻¹ * (c * wc0 * c⁻¹)) ((m * c) w)
-      rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, hid wm2 wm2_mem]
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, hid wm2 wm2_mem]
   have hγc : γ = c * wc0 * c⁻¹ :=
     sigOf_unique (isHypPlane_perpY2 hB4) (sigOf_perpY2 hB4 hsig4) hsig'
   have hn₂O : m * c ∈ Om12 := Om12.mul_mem (node_le_Om12 2 hm) (flip2_le_Om12 hc)
@@ -154,7 +154,7 @@ theorem exists_Z6 {Z₄ : Subgroup (V12 ≃ₗ[ZMod 2] V12)} (hZ₄ : Z₄ ≤ O
       obtain ⟨v₁, hv₁, v₂, hv₂, rfl⟩ := Submodule.mem_sup.mp hv'
       have hv₁' : v₁ ∈ planeSpan ({2, 3} : Finset (Fin 6))ᶜ := planeSpan_mono (by decide) hv₁
       have hfix : (m * c) v₁ = v₁ := by
-        rw [LinearEquiv.mul_apply, rootL_apply_eq_self (by decide : (2 : Fin 6) ≠ 3) hc hv₁',
+        rw [mul_apply_eq_comp, rootL_apply_eq_self (by decide : (2 : Fin 6) ≠ 3) hc hv₁',
           node_apply_eq_self 2 hm (by rwa [plusNodeSet_six.2.2.1])]
       change (m * c) (v₁ + v₂) ∈ _
       rw [map_add, hfix]

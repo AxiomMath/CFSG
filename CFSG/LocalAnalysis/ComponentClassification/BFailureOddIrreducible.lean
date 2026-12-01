@@ -32,7 +32,7 @@ theorem commutatorSpan_invariant (ρ : Representation k P V) (X : Submodule k V)
   rw [Submodule.span_le]
   rintro _ ⟨g, x, hx, rfl⟩
   have e : ρ h (ρ g x - x) = (ρ (h * g) x - x) - (ρ h x - x) := by
-    rw [map_sub, map_mul, Module.End.mul_apply]
+    rw [map_sub, map_mul, mul_apply_eq_comp]
     abel
   rw [SetLike.mem_coe, Submodule.mem_comap, e]
   exact sub_mem (Submodule.subset_span ⟨h * g, x, hx, rfl⟩)

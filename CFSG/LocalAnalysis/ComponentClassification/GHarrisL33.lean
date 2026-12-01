@@ -62,7 +62,7 @@ theorem not_conj_x_a_and_al :
       ∃ s' : SE, D.toG s' = g⁻¹ * D.toG s * g ∧ s' * SE.gen 6 = SE.gen 6 * s' := by
     intro s hs
     have hmem := hC (D.toG s) (mem_inf.mpr ⟨D.toG_mem s, mem_centralizer_singleton_iff.mpr (by
-      rw [← map_mul, ← map_mul, hs])⟩)
+      rw [commute_iff_eq, ← map_mul, ← map_mul, hs])⟩)
     obtain ⟨hS, hx⟩ := mem_inf.mp hmem
     obtain ⟨s', hs'⟩ := D.exists_toG hS
     refine ⟨s', hs', D.toG_injective ?_⟩

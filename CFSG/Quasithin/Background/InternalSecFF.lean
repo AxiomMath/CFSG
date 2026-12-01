@@ -123,7 +123,8 @@ theorem rkIdx_fixV_autSec_le (hV : ∀ v : V, v ^ 2 = 1) (A : Subgroup (MulAut V
       _ ≤ 2 ^ m * (Nat.card ↥(fixV (autSec A ⊤ C)) * Nat.card ↥C) :=
           Nat.mul_le_mul_left _ h3
   unfold rkIdx
-  rw [hm, hm', padicValNat.prime_pow, padicValNat.prime_pow]
+  rw [hm, hm']
+  simp only [Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   exact (Nat.pow_le_pow_iff_right one_lt_two).1 hle
 
 variable {X : Subgroup (MulAut V)} (hX : X ≤ stabSub C) (hf : X ⊓ centSec ⊤ C = ⊥)

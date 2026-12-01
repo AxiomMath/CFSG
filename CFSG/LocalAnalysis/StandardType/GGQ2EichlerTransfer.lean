@@ -64,7 +64,7 @@ theorem ggQ2_noEichler_of_rho {G : Type} [Group G] [Finite G] {Bs L : Subgroup G
         exact ⟨i, (hΦVsimple i).symm⟩
       · rintro ⟨i, rfl⟩
         exact ⟨cs.simple i, ⟨i, rfl⟩, hΦVsimple i⟩
-    rw [MonoidHom.range_eq_map, ← cs.subgroup_closure_range_simple, MonoidHom.map_closure,
+    rw [MonoidHom.range_eq_map, ← cs.subgroupClosure_range_simple, MonoidHom.map_closure,
       himageV]
   have hφ' : φ ∈ Subgroup.closure (Set.range M.simple) := by
     rwa [M.automizer_L] at hφ
@@ -130,7 +130,7 @@ theorem ggQ2_noEichler_of_rho {G : Type} [Group G] [Finite G] {Bs L : Subgroup G
         exact ⟨i, (hΦmsimple i).symm⟩
       · rintro ⟨i, rfl⟩
         exact ⟨cs.simple i, ⟨i, rfl⟩, hΦmsimple i⟩
-    rw [MonoidHom.range_eq_map, ← cs.subgroup_closure_range_simple, MonoidHom.map_closure,
+    rw [MonoidHom.range_eq_map, ← cs.subgroupClosure_range_simple, MonoidHom.map_closure,
       himagem, ggTrE_range_reflection hm αm (fun i => Module.reflection (hαm i))
         (fun i v => Module.reflection_apply v (hαm i))]
   let π : Um →ₗ[ZMod 3] M.V := Fintype.linearCombination (ZMod 3) M.coroot
@@ -161,7 +161,7 @@ theorem ggQ2_noEichler_of_rho {G : Type} [Group G] [Finite G] {Bs L : Subgroup G
     | one => intro u; simp
     | mul_simple_left w i ih =>
         intro u
-        rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+        rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
         rw [hΦmsimpleV i (Φm w u), ih u]
   have hπzero : ∀ u : Um, π (Φm w (Φm w u) + Φm w u + u) = 0 := by
     intro u

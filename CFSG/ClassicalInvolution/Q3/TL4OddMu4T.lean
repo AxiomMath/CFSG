@@ -139,7 +139,7 @@ theorem exists_commuting_sylow_triple (hL : TightLargeHypR r n Y R S t) {J K' : 
   have hCtu : C ≤ Subgroup.centralizer ({t * u} : Set Y) := fun c hc => by
     obtain ⟨hct, hcu⟩ := Subgroup.mem_inf.mp hc
     rw [Subgroup.mem_centralizer_singleton_iff] at hct hcu ⊢
-    rw [← mul_assoc, hct, mul_assoc, hcu, ← mul_assoc]
+    exact Commute.mul_right hct hcu
   have hnorm : ∀ {M : Subgroup Y}, C ≤ Subgroup.normalizer (M : Set Y) →
       C ≤ Subgroup.normalizer ((M ⊓ C : Subgroup Y) : Set Y) := by
     intro M hM c hc

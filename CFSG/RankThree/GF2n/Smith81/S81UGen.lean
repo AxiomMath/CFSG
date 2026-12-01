@@ -65,7 +65,7 @@ theorem covC_F_of_gens (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω + σ ω
     intro w
     rw [hXdef]
     exact Submodule.mem_sup_left
-      (LinearMap.mem_range.mpr ⟨w, by rw [LinearMap.sub_apply, Module.End.one_apply]⟩)
+      (LinearMap.mem_range.mpr ⟨w, by rw [LinearMap.sub_apply, one_apply_eq_self]⟩)
   have hXg : ∀ g : SUid σ 6, g ∈ Gcent σ t → ∀ w : Cube F, rho F (t : GL (Fin 6) F) w = w →
       rho F (g : GL (Fin 6) F) w - w ∈ X := by
     intro g hg w hw
@@ -73,10 +73,10 @@ theorem covC_F_of_gens (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω + σ ω
     exact Submodule.mem_sup_right (Submodule.subset_span ⟨g, hg, w, hw, rfl⟩)
   have hSS : ∀ v : Cube F, rho F (frameGL σ ω hω) (rho F (frameGL σ ω hω)⁻¹ v) = v := by
     intro v
-    rw [← rho_mul_apply, mul_inv_cancel, rho_one, Module.End.one_apply]
+    rw [← rho_mul_apply, mul_inv_cancel, rho_one, one_apply_eq_self]
   have hSS' : ∀ v : Cube F, rho F (frameGL σ ω hω)⁻¹ (rho F (frameGL σ ω hω) v) = v := by
     intro v
-    rw [← rho_mul_apply, inv_mul_cancel, rho_one, Module.End.one_apply]
+    rw [← rho_mul_apply, inv_mul_cancel, rho_one, one_apply_eq_self]
   have hT : ∀ v : Cube F, rho F (t : GL (Fin 6) F) (rho F (frameGL σ ω hω) v) =
       rho F (frameGL σ ω hω) (rho F x v) := by
     intro v
@@ -109,12 +109,12 @@ theorem covC_F_of_gens (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω + σ ω
     · obtain ⟨v, hv⟩ := LinearMap.mem_range.mp hr
       have e : rho F (frameGL σ ω hω) u = rho F (t : GL (Fin 6) F) (rho F (frameGL σ ω hω) v) -
           rho F (frameGL σ ω hω) v := by
-        rw [hT v, ← hv, LinearMap.sub_apply, Module.End.one_apply, map_sub]
+        rw [hT v, ← hv, LinearMap.sub_apply, one_apply_eq_self, map_sub]
       rw [e]
       exact hXr _
     · have hfix : rho F x v = v := by
         have h := LinearMap.mem_ker.mp hv
-        rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h
+        rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h
         exact h
       rw [← hNop, ← hNopS v a b hab]
       refine hNX (rho F (frameGL σ ω hω) v) ?_ a b hab hadm
@@ -125,7 +125,7 @@ theorem covC_F_of_gens (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω + σ ω
     rw [← hSS' (rho F x (rho F (frameGL σ ω hω)⁻¹ ξ)), ← h1]
   have hmem : rho F (frameGL σ ω hω)⁻¹ ξ ∈ Submodule.span F Gens :=
     hGens (LinearMap.mem_ker.mpr
-      (by rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]; exact hξ0))
+      (by rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]; exact hξ0))
   have hfin : rho F (frameGL σ ω hω) (rho F (frameGL σ ω hω)⁻¹ ξ) ∈ X :=
     Submodule.mem_comap.mp (hkey hmem)
   rw [hSS, hXdef] at hfin
@@ -146,12 +146,12 @@ private theorem h75_conj_comm {G : Type*} [Group G] (S P x : G) (h : P * x = x *
 omit [CharP F 2] in
 private theorem h75_inv_rho (Sf : GL (Fin 6) F) (v : Cube F) :
     rho F Sf⁻¹ (rho F Sf v) = v := by
-  rw [← rho_mul_apply, inv_mul_cancel, rho_one, Module.End.one_apply]
+  rw [← rho_mul_apply, inv_mul_cancel, rho_one, one_apply_eq_self]
 
 omit [CharP F 2] in
 private theorem h75_rho_inv (Sf : GL (Fin 6) F) (v : Cube F) :
     rho F Sf (rho F Sf⁻¹ v) = v := by
-  rw [← rho_mul_apply, mul_inv_cancel, rho_one, Module.End.one_apply]
+  rw [← rho_mul_apply, mul_inv_cancel, rho_one, one_apply_eq_self]
 
 omit [CharP F 2] in
 private theorem h75_conj_apply (Sf x : GL (Fin 6) F) (η : Cube F) :
@@ -162,7 +162,7 @@ private theorem h75_range_le_ker (x : GL (Fin 6) F) (hx2 : x * x = 1) {w : Cube 
     (hw : w ∈ LinearMap.range (rho F x - 1)) : w ∈ LinearMap.ker (rho F x - 1) := by
   obtain ⟨v, rfl⟩ := hw
   have hR : ∀ u : Cube F, rho F x (rho F x u) = u := fun u => by
-    rw [← rho_mul_apply, hx2, rho_one, Module.End.one_apply]
+    rw [← rho_mul_apply, hx2, rho_one, one_apply_eq_self]
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
   have hdouble : ∀ u : Cube F, u + u = 0 := fun u => by
     rw [← two_smul F u, h2, zero_smul]
@@ -177,7 +177,7 @@ private theorem h75_push (Sf x : GL (Fin 6) F) {r : Cube F}
     rho F Sf r ∈ LinearMap.range (rho F (Sf * x * Sf⁻¹) - 1) := by
   obtain ⟨η, rfl⟩ := hr
   refine LinearMap.mem_range.mpr ⟨rho F Sf η, ?_⟩
-  simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, h75_conj_apply]
+  simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, h75_conj_apply]
 
 omit [CharP F 2] in
 private theorem h75_decomp (Sf x t : GL (Fin 6) F) (ht : t = Sf * x * Sf⁻¹) {ξ : Cube F}
@@ -190,7 +190,7 @@ private theorem h75_decomp (Sf x t : GL (Fin 6) F) (ht : t = Sf * x * Sf⁻¹) {
   have h2 : rho F Sf⁻¹ (rho F Sf (rho F x (rho F Sf⁻¹ ξ))) = rho F Sf⁻¹ ξ := by
     rw [h1]
   rw [h75_inv_rho] at h2
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   exact h2
 
 private theorem h75_longC_mem (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω + σ ω = 1) (a : Fin 6)
@@ -299,7 +299,7 @@ theorem P3_F_of_pos (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω + σ ω = 
               rho F (frameGL σ ω hω)⁻¹ (rho F (frameGL σ ω hω) ξ₀) := by
             rw [h1]
           rwa [h75_inv_rho, h75_inv_rho] at h3
-        simp only [Nop, LinearMap.sub_apply, Module.End.one_apply, h2, sub_self]
+        simp only [Nop, LinearMap.sub_apply, one_apply_eq_self, h2, sub_self]
       · have hmem : ∀ c : F, rho F (gShort hσ hω hab hb c : GL (Fin 6) F)
             (rho F (frameGL σ ω hω) ξ₀) - rho F (frameGL σ ω hω) ξ₀ ∈
               (⊥ : Submodule F (Cube F)) := by
@@ -425,18 +425,18 @@ theorem exists_fixed_roots [Finite F] (hσ : IsUnitaryInvolution σ) {ω : F} (h
 omit [CharP F 2] in
 private theorem h78_rho_rho_inv (Sf : GL (Fin 6) F) (v : Cube F) :
     rho F Sf (rho F Sf⁻¹ v) = v := by
-  rw [← rho_mul_apply, mul_inv_cancel, rho_one, Module.End.one_apply]
+  rw [← rho_mul_apply, mul_inv_cancel, rho_one, one_apply_eq_self]
 
 omit [CharP F 2] in
 private theorem h78_rho_inv_rho (Sf : GL (Fin 6) F) (v : Cube F) :
     rho F Sf⁻¹ (rho F Sf v) = v := by
-  rw [← rho_mul_apply, inv_mul_cancel, rho_one, Module.End.one_apply]
+  rw [← rho_mul_apply, inv_mul_cancel, rho_one, one_apply_eq_self]
 
 omit [CharP F 2] in
 private theorem h78_conj_range (Sf x : GL (Fin 6) F) (η : Cube F) :
     rho F Sf⁻¹ (rho F (Sf * x * Sf⁻¹) η - η) = (rho F x - 1) (rho F Sf⁻¹ η) := by
   have hc : Sf⁻¹ * (Sf * x * Sf⁻¹) = x * Sf⁻¹ := by group
-  rw [map_sub, LinearMap.sub_apply, Module.End.one_apply, ← rho_mul_apply, ← rho_mul_apply, hc]
+  rw [map_sub, LinearMap.sub_apply, one_apply_eq_self, ← rho_mul_apply, ← rho_mul_apply, hc]
 
 theorem P2_of_roots [Finite F] (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω + σ ω = 1) (t : SUid σ 6)
     (x : GL (Fin 6) F) (ht : (t : GL (Fin 6) F) = frameGL σ ω hω * x * (frameGL σ ω hω)⁻¹)

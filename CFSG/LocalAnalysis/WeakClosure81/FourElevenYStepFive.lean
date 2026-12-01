@@ -128,7 +128,7 @@ theorem LeviData.inCalEi_two_centralizer_five {L : Subgroup Q} [L.Normal]
   have hOs : Group.IsSolvable ↥((pCoreOf 2 K).subgroupOf K) := by
     have hp : IsPGroup 2 ↥((pCoreOf 2 K).subgroupOf K) :=
       (pCoreOf_isPGroup 2 K).comap_subtype
-    exact @IsNilpotent.to_isSolvable ↥((pCoreOf 2 K).subgroupOf K) _ hp.isNilpotent
+    exact @Group.IsNilpotent.to_isSolvable ↥((pCoreOf 2 K).subgroupOf K) _ hp.isNilpotent
   have hO_le_k : (pCoreOf 2 K).subgroupOf K ≤
       Subgroup.centralizer (Y.subgroupOf K : Set ↥K) := by
     intro r hr

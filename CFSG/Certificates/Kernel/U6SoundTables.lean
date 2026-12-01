@@ -288,7 +288,7 @@ theorem tables_sound {UP POS POSN MVT : Nat} {R : Nat → Nat} {pts pos : Array 
   have hc : Nat.xor (up UP q) (scaleK (hermK (up UP q) (up UP m)) (up UP m)) < 4096 :=
     Nat.xor_lt_two_pow (n := 12) hx (by rw [(scaleK_eq _ _ ha).1]; exact (scaleK_eq _ _ ha).2)
   have h4 := HP _ hc
-  try dsimp only at h4
+  dsimp only at h4
   rw [beq_iff] at h4
   rw [h4]
   rfl
@@ -302,7 +302,7 @@ theorem swap_rows {R : Nat → Nat} (hs : ∀ s < 21, swapK R (33 * s) 33 = true
   rw [allN_iff] at h1
   have h2 := h1 (p % 33) (Nat.mod_lt _ (by norm_num))
   rw [show Nat.add (33 * (p / 33)) (p % 33) = p by change 33 * (p / 33) + p % 33 = p; omega] at h2
-  try dsimp only at h2
+  dsimp only at h2
   rw [strictB_eq] at h2
   have h3 := allBelow_spec h2 (by norm_num) q hq
   rw [strictB_eq, orB_iff, beq_iff, beq_iff] at h3

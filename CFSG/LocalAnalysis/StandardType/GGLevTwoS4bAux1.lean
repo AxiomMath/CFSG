@@ -140,7 +140,7 @@ theorem levTwoS4b_wsub {G : Type} [Group G] [Finite G] (c : levTwoS4b_Ctx G) :
     change ((c.ρ (rRefl c.T.rootFT β) : ↥c.A) : MulAut ↥c.Bs) ∈ c.AL
     exact hβ.2
   · have hgen : (⊤ : Subgroup c.ML.Group) = Subgroup.closure (Set.range c.ML.simple) := by
-      rw [← CoxeterSystem.subgroup_closure_range_simple c.ML.toCoxeterSystem,
+      rw [← CoxeterSystem.subgroupClosure_range_simple c.ML.toCoxeterSystem,
         CoxeterMatrix.toCoxeterSystem_simple]
     have hrange : (c.AL.subtype.comp (levTwoS4b_eL c).toMonoidHom).range = c.AL := by
       ext x

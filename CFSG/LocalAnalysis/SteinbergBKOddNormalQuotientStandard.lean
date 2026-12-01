@@ -120,7 +120,8 @@ theorem simple_involution_centralizer_odd_normal_quotient_standardness [Finite F
       exact (mul_inv_eq_iff_eq_mul.mp hcfix).symm
     · rintro _ ⟨c, hc, rfl⟩
       rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hc
-      rw [mem_centralizer_singleton_iff, ← map_mul, hc, map_mul]
+      rw [mem_centralizer_singleton_iff]
+      exact hc.map θ
   have hJbC : J.map θ ≤ centralizer ({θ a} : Set (F ⧸ R)) := by
     rw [hCa]
     exact map_mono hJa
@@ -164,8 +165,9 @@ theorem simple_involution_centralizer_odd_normal_quotient_standardness [Finite F
         rintro _ ⟨j, hj, rfl⟩
         rw [← map_mul, mem_centralizer_iff.mp hcJ' j hj, map_mul]
       · show θ c ∈ centralizer ({θ a} : Set (F ⧸ R))
-        rw [mem_centralizer_singleton_iff] at hca' ⊢
-        rw [← map_mul, hca', map_mul]
+        rw [mem_centralizer_singleton_iff] at hca'
+        rw [mem_centralizer_singleton_iff]
+        exact hca'.map θ
   have hsylb : ∃ Sb : Sylow 2 ↥(centralizer ((J.map θ : Subgroup (F ⧸ R)) : Set (F ⧸ R)) ⊓
       centralizer ({θ a} : Set (F ⧸ R))),
       (Sb : Subgroup _).map (centralizer ((J.map θ : Subgroup (F ⧸ R)) : Set (F ⧸ R)) ⊓

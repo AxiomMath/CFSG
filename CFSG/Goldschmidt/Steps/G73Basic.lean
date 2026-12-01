@@ -200,13 +200,13 @@ theorem componentLayerOf_eq_sup (Y : Subgroup G) :
 
 omit [Finite G] in
 theorem le_map_derivedSeries {Q P : Subgroup G} (hPQ : P ≤ Q) (hP : ⁅P, P⁆ = P) (n : ℕ) :
-    P ≤ (derivedSeries Q n).map Q.subtype := by
+    P ≤ (Subgroup.derivedSeries Q n).map Q.subtype := by
   induction n with
   | zero =>
-    rw [derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+    rw [Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
     exact hPQ
   | succ n ih =>
-    rw [derivedSeries_succ, Subgroup.map_commutator]
+    rw [Subgroup.derivedSeries_succ, Subgroup.map_commutator]
     calc P = ⁅P, P⁆ := hP.symm
       _ ≤ _ := Subgroup.commutator_mono ih ih
 

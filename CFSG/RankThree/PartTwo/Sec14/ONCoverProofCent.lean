@@ -303,7 +303,7 @@ theorem ks1515ONCent_holds :
       have h1 : g * fX x = fX x * g := by
         calc g * fX x = g * fX x * g⁻¹ * g := by group
           _ = fX x * g := by rw [hgX x]
-      rw [MulEquiv.coe_toMonoidHom, ← map_mul, ← map_mul, h1]
+      exact ((commute_iff_eq g (fX x)).mpr h1).symm.map ψ.toMonoidHom
     have hT'2 : IsPGroup 2 (fT.range.map ψ.toMonoidHom) :=
       (hT2.of_equiv (MonoidHom.ofInjective hfTinj)).map _
     have hT'X : fT.range.map ψ.toMonoidHom ≤

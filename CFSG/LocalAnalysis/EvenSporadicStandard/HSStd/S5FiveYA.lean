@@ -184,11 +184,11 @@ theorem exists_conj_t_tu
         centralizer ({tb} : Set (HSFiveBar G r))⁆ := by
     have hrange : (qHom r t).range ≤ centralizer ({tb} : Set (HSFiveBar G r)) := by
       rintro _ ⟨x, rfl⟩
-      rw [mem_centralizer_singleton_iff, qHom_apply, htb, fiveBar, ← QuotientGroup.mk_mul,
-        ← QuotientGroup.mk_mul]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, qHom_apply, htb, fiveBar,
+        ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
       congr 1
-      exact Subtype.ext (mem_centralizer_singleton_iff.1 x.2.1)
-    rw [commutator_def, Subgroup.map_commutator, Subgroup.map_top]
+      exact Subtype.ext (mem_centralizer_singleton_iff.1 x.2.1).eq
+    rw [_root_.commutator_def, Subgroup.map_commutator, Subgroup.map_top]
     exact commutator_mono hrange hrange
   have hubC : ub ∈ ⁅centralizer ({tb} : Set (HSFiveBar G r)),
       centralizer ({tb} : Set (HSFiveBar G r))⁆ :=

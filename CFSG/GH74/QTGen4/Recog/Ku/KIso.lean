@@ -40,18 +40,18 @@ variable [Finite G] {T M H P : Subgroup G} {z : G}
 section Certs
 
 
-theorem exists_K_iso [KuLeaf LeafIsMulCommutativeKuA] [KuLeaf LeafEqKuAOfElemAbelian]
-    [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW] [KuLeaf LeafExistsIsParabolicL1]
-    [KuLeaf LeafOTwoUpperInfL2] [KuLeaf LeafCardOTwoUpperInfL2]
-    (h : KuHyp G T M H P z)
+theorem exists_K_iso (h : KuHyp G T M H P z) (hComm : KuLeaf LeafIsMulCommutativeKuA)
+    (hEq : KuLeaf LeafEqKuAOfElemAbelian) (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA)
+    (hV2W : KuLeaf LeafKuV2LeKuW) (hPar : KuLeaf LeafExistsIsParabolicL1)
+    (hL2 : KuLeaf LeafOTwoUpperInfL2) (hL2c : KuLeaf LeafCardOTwoUpperInfL2)
     (Ψ : KuA6Model (kuA P H) (kuW P H) (kuV2 T M) (kuN P H) z) (hc : KuClose' T M H P z Ψ) :
     ∃ Φ : ↥(oTwoUpper M ⊔ Ψ.L2) ≃* ↥(stabilizer M22 (0 : Fin 22)),
       (∀ k : ↥(oTwoUpper M ⊔ Ψ.L2), (k : G) ∈ oTwoUpper M ↔ (Φ k : M22) ∈ m22TwoStab) ∧
       ∀ k : ↥(oTwoUpper M ⊔ Ψ.L2), (k : G) ∈ Ψ.L2 ↔ (Φ k : M22) ∈ m22PtHexStab := by
   obtain ⟨y₂, t, j, t₁, _hy₂, _hy₂o, _htMN, _htoT, _htt, _hty, hjL2, hjoT, _hjj, _hjy, _htj,
     ht₁oT, ht₁N, _ht₁t, _ht₁y, ht₁j⟩ := hc
-  obtain ⟨a₁, b₁, hP1⟩ := h.exists_isParabolic_L1
-  obtain ⟨a₂, b₂, hP2⟩ := h.exists_isParabolic_L2 Ψ
+  obtain ⟨a₁, b₁, hP1⟩ := h.exists_isParabolic_L1 hPar
+  obtain ⟨a₂, b₂, hP2⟩ := h.exists_isParabolic_L2 hComm hEq hTC hV2W Ψ
   have hX1 : oTwoUpper M ≤ oTwoUpper M ⊔ Ψ.L2 := le_sup_left
   have hX2 : Ψ.L2 ≤ oTwoUpper M ⊔ Ψ.L2 := le_sup_right
   have h₁ := hP1.subgroupOf hX1
@@ -60,14 +60,14 @@ theorem exists_K_iso [KuLeaf LeafIsMulCommutativeKuA] [KuLeaf LeafEqKuAOfElemAbe
     fun x hx => Subgroup.mem_subgroupOf.mpr (h.pCore_le_L2 Ψ (Subgroup.mem_subgroupOf.mp hx))
   have hE₂₁ : (kuA P H).subgroupOf (oTwoUpper M ⊔ Ψ.L2) ≤
       (oTwoUpper M).subgroupOf (oTwoUpper M ⊔ Ψ.L2) :=
-    fun x hx => Subgroup.mem_subgroupOf.mpr (h.kuA_le_oTwoUpper (Subgroup.mem_subgroupOf.mp hx))
+    fun x hx => Subgroup.mem_subgroupOf.mpr (h.kuA_le_oTwoUpper hComm hV2W (Subgroup.mem_subgroupOf.mp hx))
   have hne : (pCoreOf 2 M).subgroupOf (oTwoUpper M ⊔ Ψ.L2) ≠
       (kuA P H).subgroupOf (oTwoUpper M ⊔ Ψ.L2) := by
     intro e
-    apply h.kuA_ne_pCore
+    apply h.kuA_ne_pCore hEq hTC hV2W
     have e' := Subgroup.subgroupOf_inj.mp e
     have hp : pCoreOf 2 M ≤ oTwoUpper M ⊔ Ψ.L2 := (h.pCore_le_L2 Ψ).trans hX2
-    have hk : kuA P H ≤ oTwoUpper M ⊔ Ψ.L2 := (h.kuA_le_oTwoUpper).trans hX1
+    have hk : kuA P H ≤ oTwoUpper M ⊔ Ψ.L2 := (h.kuA_le_oTwoUpper hComm hV2W).trans hX1
     rw [inf_eq_left.mpr hp, inf_eq_left.mpr hk] at e'
     exact e'.symm
   have hB : Nat.card ↥((oTwoUpper M).subgroupOf (oTwoUpper M ⊔ Ψ.L2) ⊓
@@ -82,13 +82,13 @@ theorem exists_K_iso [KuLeaf LeafIsMulCommutativeKuA] [KuLeaf LeafEqKuAOfElemAbe
       · rintro ⟨h1, h2⟩
         exact ⟨⟨x, hX1 h1⟩, ⟨Subgroup.mem_subgroupOf.mpr h1, Subgroup.mem_subgroupOf.mpr h2⟩, rfl⟩
     rw [← Subgroup.card_map_of_injective (oTwoUpper M ⊔ Ψ.L2).subtype_injective, hmap,
-      h.card_oTwoUpper_inf_L2 Ψ]
+      h.card_oTwoUpper_inf_L2 hL2c Ψ]
   have ht₁X : t₁ ∈ oTwoUpper M ⊔ Ψ.L2 := hX1 ht₁oT
   have hjX : j ∈ oTwoUpper M ⊔ Ψ.L2 := hX2 hjL2
   have ht₁L₂ : t₁ ∉ Ψ.L2 := by
     intro hm
     have hmem : t₁ ∈ oTwoUpper M ⊓ Ψ.L2 := ⟨ht₁oT, hm⟩
-    rw [h.oTwoUpper_inf_L2 Ψ] at hmem
+    rw [h.oTwoUpper_inf_L2 hL2 Ψ] at hmem
     exact ht₁N hmem.2
   have hgen := subgroupOf_sup_subgroupOf_eq_top (oTwoUpper M) Ψ.L2
   obtain ⟨Φ, hΦ₁, hΦ₂⟩ := exists_mulEquiv_m22Stab_of_parabolics hgen h₁ h₂ hE₁₂ hE₂₁ hne hB
@@ -104,14 +104,14 @@ theorem exists_K_iso [KuLeaf LeafIsMulCommutativeKuA] [KuLeaf LeafEqKuAOfElemAbe
   · exact Subgroup.mem_subgroupOf.symm.trans (hΦ₁ k)
   · exact Subgroup.mem_subgroupOf.symm.trans (hΦ₂ k)
 
-theorem K_inf_kuN [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA]
-    [KuLeaf LeafHInfCentralizerKuA] [KuLeaf LeafEqKuAOfElemAbelian]
-    [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW] [KuLeaf LeafExistsIsParabolicL1]
-    [KuLeaf LeafOTwoUpperInfL2] [KuLeaf LeafCardOTwoUpperInfL2]
-    (h : KuHyp G T M H P z)
+theorem K_inf_kuN (h : KuHyp G T M H P z) (hCard : KuLeaf LeafCardKuA)
+    (hComm : KuLeaf LeafIsMulCommutativeKuA) (hHC : KuLeaf LeafHInfCentralizerKuA)
+    (hEq : KuLeaf LeafEqKuAOfElemAbelian) (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA)
+    (hV2W : KuLeaf LeafKuV2LeKuW) (hPar : KuLeaf LeafExistsIsParabolicL1)
+    (hL2 : KuLeaf LeafOTwoUpperInfL2) (hL2c : KuLeaf LeafCardOTwoUpperInfL2)
     (Ψ : KuA6Model (kuA P H) (kuW P H) (kuV2 T M) (kuN P H) z) (hc : KuClose' T M H P z Ψ) :
     (oTwoUpper M ⊔ Ψ.L2) ⊓ kuN P H = Ψ.L2 := by
-  obtain ⟨Φ, _, _⟩ := h.exists_K_iso Ψ hc
+  obtain ⟨Φ, _, _⟩ := h.exists_K_iso hComm hEq hTC hV2W hPar hL2 hL2c Ψ hc
   have hLK : Ψ.L2 ≤ oTwoUpper M ⊔ Ψ.L2 := le_sup_right
   have hLN : Ψ.L2 ≤ kuN P H := pre_le_kuN Ψ lamS
   have hKcard : Nat.card ↥(oTwoUpper M ⊔ Ψ.L2) = 20160 := by
@@ -127,7 +127,7 @@ theorem K_inf_kuN [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA]
   have hm2 := Subgroup.relIndex_mul_relIndex (H := Ψ.L2) (K := Q) (L := kuN P H)
     hLQ (inf_le_right : Q ≤ kuN P H)
   rw [hrelLK] at hm1
-  rw [h.relIndex_L2 Ψ] at hm2
+  rw [h.relIndex_L2 hCard hComm hHC hEq hTC hV2W Ψ] at hm2
   have hdvd : Ψ.L2.relIndex Q ∣ 3 := by
     have h3 : Nat.gcd 21 6 = 3 := by norm_num
     rw [← h3]
@@ -142,7 +142,7 @@ theorem K_inf_kuN [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA]
     have hker : ∀ n : ↥(kuN P H), Ψ.π n = 1 → n ∈ Q.subgroupOf (kuN P H) := by
       intro n hn
       have hE : (n : G) ∈ kuA P H := (Ψ.ker n).mp hn
-      have hkK : kuA P H ≤ oTwoUpper M ⊔ Ψ.L2 := h.kuA_le_oTwoUpper.trans le_sup_left
+      have hkK : kuA P H ≤ oTwoUpper M ⊔ Ψ.L2 := (h.kuA_le_oTwoUpper hComm hV2W).trans le_sup_left
       have hkN : kuA P H ≤ kuN P H := Subgroup.le_normalizer
       exact Subgroup.mem_subgroupOf.mpr (Subgroup.mem_inf.mpr ⟨hkK hE, hkN hE⟩)
     have hA : alternatingGroup (Fin 6) ≤ (Q.subgroupOf (kuN P H)).map Ψ.π := by

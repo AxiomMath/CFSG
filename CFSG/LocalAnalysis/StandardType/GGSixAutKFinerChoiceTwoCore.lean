@@ -30,7 +30,7 @@ theorem map_centralizer_eq (hψ : Function.Injective ψ) (X : StatedSp n K) :
     Subgroup.mem_centralizer_singleton_iff]
   constructor
   · rintro ⟨y, hy, rfl⟩
-    exact ⟨⟨y, rfl⟩, by rw [← map_mul, ← map_mul, hy]⟩
+    exact ⟨⟨y, rfl⟩, hy.map ψ⟩
   · rintro ⟨⟨y, rfl⟩, hy⟩
     exact ⟨y, hψ (by rw [map_mul, map_mul]; exact hy), rfl⟩
 

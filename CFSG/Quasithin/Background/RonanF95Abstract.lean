@@ -89,7 +89,7 @@ theorem autLin_sq [Module (ZMod 2) (Additive A)] (a : A ≃* A) (ha : ∀ x, a (
     autLin a * autLin a = 1 := by
   apply LinearMap.ext
   intro x
-  rw [Module.End.mul_apply, Module.End.one_apply, autLin_apply, autLin_apply]
+  rw [mul_apply_eq_comp, one_apply_eq_self, autLin_apply, autLin_apply]
   exact congrArg Additive.ofMul (ha (Additive.toMul x))
 
 theorem mem_subm_iff_fix [Module (ZMod 2) (Additive A)] (a : A ≃* A) {X : Subgroup A}
@@ -173,7 +173,7 @@ theorem tpow_apply [Module (ZMod 2) (Additive A)] (a b : A ≃* A) (k : ℕ) (y 
   induction k generalizing y with
   | zero => simp
   | succ k ih =>
-    simp only [pow_succ', Module.End.mul_apply, MulAut.mul_apply, ih, autLin_apply,
+    simp only [pow_succ', mul_apply_eq_comp, MulAut.mul_apply, ih, autLin_apply,
       toMul_ofMul]
 
 end OrderTwoInv
@@ -211,14 +211,14 @@ theorem order_of_two_involutions {A : Type*} [CommGroup A] [Finite A] (hexp : �
       apply MulEquiv.ext
       intro y
       have h' := congrArg (fun f : Module.End (ZMod 2) (Additive A) => f (Additive.ofMul y)) h
-      simp only [OrderTwoInv.tpow_apply, Module.End.one_apply] at h'
+      simp only [OrderTwoInv.tpow_apply, one_apply_eq_self] at h'
       rw [MulAut.one_apply]
       exact congrArg Additive.toMul h'
     · intro h
       have key : ∀ y : A, ((OrderTwoInv.autLin a * OrderTwoInv.autLin b) ^ k) (Additive.ofMul y)
           = (1 : Module.End (ZMod 2) (Additive A)) (Additive.ofMul y) := by
         intro y
-        rw [OrderTwoInv.tpow_apply, h, MulAut.one_apply, Module.End.one_apply]
+        rw [OrderTwoInv.tpow_apply, h, MulAut.one_apply, one_apply_eq_self]
       apply LinearMap.ext
       intro x
       exact key (Additive.toMul x)

@@ -249,7 +249,7 @@ theorem involutionCentralizersGenerate_td4_of_td4 (hM : TD4MaxNormalizer p)
       ((le_sup_right : _ ≤ _ ⊔ _).trans le_sup_left)).resolve_left hS
   exact hne (eq_of_centralizer_eq_td4 hp2 hadm hu₁ hu₂ hu₁1 hu₂1 (h1.symm.trans h2))
 
-theorem d4ThreeCentralizerFacts_of_td4MaxNormalizer [Fact (Nat.Prime 3)]
+theorem d4ThreeCentralizerFacts_of_td4MaxNormalizer
     (hM : TD4MaxNormalizer 3) (hB : TD4ThreeOddCore) :
     CFSG.ClassicalInvolution.Balance.Q27.D4ThreeCentralizerFacts := by
   intro n p e hp hadm he3

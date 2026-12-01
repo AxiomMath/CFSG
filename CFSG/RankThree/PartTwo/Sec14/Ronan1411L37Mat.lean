@@ -62,7 +62,7 @@ private theorem sl2_involution {a b c d : K} (h2 : (2 : K) ≠ 0) (h₁ : a * a 
 
 private theorem mul_apply_zero_zero {X Y : Matrix (Fin 3) (Fin 3) K} (hX1 : X 0 1 = 0)
     (hX2 : X 0 2 = 0) : (X * Y) 0 0 = X 0 0 * Y 0 0 := by
-  rw [mul_apply, Fin.sum_univ_three, hX1, hX2]
+  rw [Matrix.mul_apply, Fin.sum_univ_three, hX1, hX2]
   ring
 
 theorem false_of_type2_mat {ε : K} (hε : ε ≠ 1) (h2 : (2 : K) ≠ 0)
@@ -92,10 +92,10 @@ theorem false_of_type2_mat {ε : K} (hε : ε ≠ 1) (h2 : (2 : K) ≠ 0)
   rw [mul_apply_zero_zero c01 c02, mul_apply_zero_zero b01 b02] at e1
   have e2 := congrFun (congrFun hB₂ 0) 0
   have h12_01 : (T₁ * T₂) 0 1 = 0 := by
-    rw [mul_apply, Fin.sum_univ_three, a01, a02, b01]
+    rw [Matrix.mul_apply, Fin.sum_univ_three, a01, a02, b01]
     ring
   have h12_02 : (T₁ * T₂) 0 2 = 0 := by
-    rw [mul_apply, Fin.sum_univ_three, a01, a02, b02]
+    rw [Matrix.mul_apply, Fin.sum_univ_three, a01, a02, b02]
     ring
   rw [mul_apply_zero_zero c01 c02, mul_apply_zero_zero h12_01 h12_02,
     mul_apply_zero_zero a01 a02] at e2
@@ -116,7 +116,7 @@ theorem false_of_type2_mat {ε : K} (hε : ε ≠ 1) (h2 : (2 : K) ≠ 0)
     have q12 := congrFun (congrFun hX 1) 2
     have q21 := congrFun (congrFun hX 2) 1
     have q22 := congrFun (congrFun hX 2) 2
-    simp only [mul_apply, Fin.sum_univ_three, h10, h20, h01, h02, mul_zero, zero_add,
+    simp only [Matrix.mul_apply, Fin.sum_univ_three, h10, h20, h01, h02, mul_zero, zero_add,
       one_apply_eq, one_apply_ne (show (1 : Fin 3) ≠ 2 by decide),
       one_apply_ne (show (2 : Fin 3) ≠ 1 by decide)] at q11 q12 q21 q22
     have hdet := hdet3 X h01 h02 h10 h20

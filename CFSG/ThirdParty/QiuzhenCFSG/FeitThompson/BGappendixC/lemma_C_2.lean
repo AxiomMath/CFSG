@@ -168,8 +168,8 @@ public theorem CFSG.appendixCCubic_irreducible_of_no_zmod_root
     Irreducible (appendixCCubic p c) := by
   have hf0 : appendixCCubic p c ≠ 0 := (appendixCCubic_monic (p := p) c).ne_zero
   have hroots : (appendixCCubic p c).roots = 0 := by
-    rw [Polynomial.roots_eq_zero_iff_isRoot_eq_bot hf0]
-    ext x
+    rw [Polynomial.roots_eq_zero_iff_not_isRoot hf0]
+    intro x
     simp [Polynomial.IsRoot.def, hrootless x]
   rw [Polynomial.irreducible_iff_roots_eq_zero_of_degree_le_three]
   · exact hroots
@@ -221,12 +221,15 @@ public theorem CFSG.appendixCCubic_adjoinRoot_norm_two_sub_root_eq_one
     simp [f, appendixCCubic]
   have hcoeff1 : (minpoly (ZMod p) pb.gen).coeff 1 = 2 * c + 1 := by
     rw [hminpoly]
-    simp [f, appendixCCubic, Finset.Nat.antidiagonal_succ, Polynomial.coeff_one,
-      Polynomial.coeff_X, Polynomial.coeff_add, Polynomial.coeff_sub, Polynomial.coeff_mul]
+    simp [f, appendixCCubic, Polynomial.coeff_one, Polynomial.coeff_X]
+    rw [mul_assoc, Polynomial.coeff_X_mul]
+    simp [Polynomial.coeff_mul, Polynomial.coeff_X, Polynomial.coeff_C]
   have hcoeff2 : 2 + (minpoly (ZMod p) pb.gen).coeff 2 = -c := by
     rw [hminpoly]
-    simp [f, appendixCCubic, Finset.Nat.antidiagonal_succ, Polynomial.coeff_one,
-      Polynomial.coeff_X, Polynomial.coeff_add, Polynomial.coeff_sub, Polynomial.coeff_mul]
+    simp [f, appendixCCubic, Polynomial.coeff_one, Polynomial.coeff_X]
+    rw [mul_assoc, Polynomial.coeff_X_mul]
+    simp [Polynomial.coeff_mul, Polynomial.coeff_X, Polynomial.coeff_C,
+      Finset.Nat.antidiagonal_succ]
   have hscalar :
       Algebra.leftMulMatrix pb.basis
         (algebraMap (ZMod p) (AdjoinRoot f) (2 : ZMod p)) =

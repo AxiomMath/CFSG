@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3CoverWeakGen
 public import CFSG.LocalAnalysis.AGLEmbedding.SporadicOuterAux
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SporCaseThreeGen
 public import Certificates.Certificate9508
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -17,7 +18,7 @@ open CFSG.ComponentClassification.OuterAutomorphisms CFSG.SectionRank CFSG.Secti
 section J3
 
 
-theorem false_of_J3 {Y : Type} [Group Y] [Finite Y] [Fact (Nat.Prime 3)] {Rb : Sylow 3 Y}
+theorem false_of_J3 {Y : Type} [Group Y] [Finite Y] {Rb : Sylow 3 Y}
     {Y₀ : Subgroup Y} (hred : ReducedNongeneration 3 Y Rb Y₀) {K : Subgroup Y}
     (hK : IsComponentOf K ⊤) (huniq : ∀ L : Subgroup Y, IsComponentOf L ⊤ → L = K)
     (hcent : ∀ c ∈ (Rb : Subgroup Y) ⊓ Subgroup.centralizer (K : Set Y), orderOf c = 3 →
@@ -75,8 +76,12 @@ end J3Cover
 section M22
 
 
-theorem rankData_M22_three [Finite (NativeSporadic.Carrier .M22)] [Fact (Nat.Prime 3)] :
-    RankData (NativeSporadic.Carrier .M22) 3 := by
+/-- The carrier of `M22` is finite; a global instance so that the theorem below does not have to
+assume it. -/
+instance KlingenIdentSporRowsSmall_finiteCarrierM22 : Finite (NativeSporadic.Carrier .M22) :=
+  inferInstanceAs (Finite NativeSporadic.M22)
+
+theorem rankData_M22_three : RankData (NativeSporadic.Carrier .M22) 3 := by
   have hc : Nat.card (NativeSporadic.Carrier .M22) = 443520 := CFSG.Sporadic.Mathieu.card_M22
   exact Or.inl (by rw [hc]; norm_num)
 
@@ -85,8 +90,13 @@ end M22
 section Fi24
 
 
-theorem rankData_Fi24_seven [Finite (NativeSporadic.Carrier .Fi24Prime)] [Fact (Nat.Prime 7)] :
-    RankData (NativeSporadic.Carrier .Fi24Prime) 7 := by
+/-- The carrier of `Fi24'` is finite; a global instance so that the theorem below does not have to
+assume it. -/
+instance KlingenIdentSporRowsSmall_finiteCarrierFi24Prime :
+    Finite (NativeSporadic.Carrier .Fi24Prime) :=
+  inferInstanceAs (Finite NativeSporadic.Fi24prime)
+
+theorem rankData_Fi24_seven : RankData (NativeSporadic.Carrier .Fi24Prime) 7 := by
   obtain ⟨x, y, h, hx, hy, hz, hzx, hzy, hQ, hhx, hhy, hhz⟩ :=
     (spec3 781).cubic_of_check fi24Sylow7HData Certificates.certificate9508
   have h4 : ¬ 7 ^ 4 ∣ Nat.card NativeSporadic.Fi24prime := by

@@ -49,16 +49,16 @@ theorem rho_eq_X_on_S [FiniteDimensional K V] (hfix : finrank K D.fix = 1) {v₀
     induction hw' using Submodule.span_induction with
     | mem x hx =>
       obtain ⟨t, rfl⟩ := hx
-      calc D.ρ n' (D.X t (D.s v₀)) = (D.ρ n' * D.X t) (D.s v₀) := by rw [LinearEquiv.mul_apply]
+      calc D.ρ n' (D.X t (D.s v₀)) = (D.ρ n' * D.X t) (D.s v₀) := by rw [mul_apply_eq_comp]
         _ = (D.X t * D.ρ n') (D.s v₀) := by rw [D.ρ_comm_X n' t]
-        _ = D.X t (D.ρ n' (D.s v₀)) := by rw [LinearEquiv.mul_apply]
+        _ = D.X t (D.ρ n' (D.s v₀)) := by rw [mul_apply_eq_comp]
         _ = D.X t (D.s v₀) := by rw [D.ker_fixes_sv hfix hv₀ hv0 hτ']
     | zero => exact map_zero _
     | add x y _ _ hx hy => rw [map_add, hx, hy]
     | smul a x _ hx => rw [map_smul, hx]
   calc D.ρ n z = (D.ρ n' * D.X (D.τ n)) z := by rw [hρ]
     _ = (D.X (D.τ n) * D.ρ n') z := by rw [D.ρ_comm_X n' (D.τ n)]
-    _ = D.X (D.τ n) (D.ρ n' z) := by rw [LinearEquiv.mul_apply]
+    _ = D.X (D.τ n) (D.ρ n' z) := by rw [mul_apply_eq_comp]
     _ = D.X (D.τ n) z := by rw [hfixS z hz]
 
 omit [Fintype K] in
@@ -96,7 +96,7 @@ theorem torus_conj_E {f : ℕ} (hf : Fintype.card K = 2 ^ f) {E : Finset (Fin f)
     have h2 : D.a (D.d c) * D.X t = D.X ((c : K) ^ 2 * t) * D.a (D.d c) := by
       rw [← D.torus_conj_X c t, inv_mul_cancel_right]
     have h3 := congrArg (fun e : V ≃ₗ[K] V => e w) h2
-    simpa only [LinearEquiv.mul_apply] using h3
+    simpa only [mul_apply_eq_comp] using h3
   have hpow : ∀ (t : K) (B' : Finset (Fin f)),
       t ^ bitSum B' * (c : K) ^ (2 * bitSum B') = ((c : K) ^ 2 * t) ^ bitSum B' := by
     intro t B'
@@ -127,7 +127,7 @@ theorem torus_conj_E {f : ℕ} (hf : Fintype.card K = 2 ^ f) {E : Finset (Fin f)
           t ^ bitSum B' • D.a (D.d c) (E B' w) -
             ((c : K) ^ 2 * t) ^ bitSum B' • E B' (D.a (D.d c) w) := by
       intro B'
-      simp only [LinearMap.smul_apply, LinearMap.sub_apply, Module.End.mul_apply,
+      simp only [LinearMap.smul_apply, LinearMap.sub_apply, mul_apply_eq_comp,
         LinearEquiv.coe_coe, smul_sub, smul_smul, hpow]
     simp only [LinearMap.sum_apply, key, LinearMap.zero_apply]
     rw [Finset.sum_sub_distrib, e1, e2, sub_self]
@@ -135,7 +135,7 @@ theorem torus_conj_E {f : ℕ} (hf : Fintype.card K = 2 ^ f) {E : Finset (Fin f)
     (fun B' => (D.a (D.d c) : V →ₗ[K] V) * E B' -
       ((c : K) ^ (2 * bitSum B')) • (E B' * (D.a (D.d c) : V →ₗ[K] V))) hsum B
   have h4 := LinearMap.congr_fun hF v
-  simp only [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.mul_apply,
+  simp only [LinearMap.sub_apply, LinearMap.smul_apply, mul_apply_eq_comp,
     LinearEquiv.coe_coe, LinearMap.zero_apply] at h4
   exact sub_eq_zero.1 h4
 
@@ -153,7 +153,7 @@ theorem torus_eigen_E {f : ℕ} (hf : Fintype.card K = 2 ^ f) {E : Finset (Fin f
     rw [map_inv D.d c, map_inv D.a (D.d c)]
   have h1 : D.a (D.d c) (D.s v₀) = ((c⁻¹ : Kˣ) : K) ^ k • D.s v₀ := by
     have h2 := congrArg (fun e : V ≃ₗ[K] V => e v₀) hA
-    simp only [LinearEquiv.mul_apply] at h2
+    simp only [mul_apply_eq_comp] at h2
     rw [h2, hinv, hk (c⁻¹), map_smul]
   rw [D.torus_conj_E hf hE c B (D.s v₀), h1, map_smul, smul_smul]
 

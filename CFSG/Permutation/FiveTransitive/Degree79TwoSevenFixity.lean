@@ -65,7 +65,7 @@ theorem fixed_mod
   classical
   let _ : Fintype Y := Fintype.ofFinite Y
   let a : Function.End Y := g.toFun
-  have ha : a ^ p = 1 := by
+  have ha : a^[p] = id := by
     funext x
     change (g ^ p) x = x
     rw [hg]

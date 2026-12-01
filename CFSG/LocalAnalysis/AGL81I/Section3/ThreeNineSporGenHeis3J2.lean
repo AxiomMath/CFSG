@@ -101,14 +101,14 @@ theorem centGen_eq_top_of_j2Facts {G : Type*} [Group G] [Finite G] [IsSimpleGrou
     · rw [conj_eq_of_mul_eq l4z]
       exact pow_mem (Subgroup.mem_zpowers z) _
 
+instance threeNineSporGenHeis3J2_isSimpleGroupCarrierJ2 :
+    IsSimpleGroup (NativeSporadic.Carrier .J2) := CFSG.Sporadic.J2.isSimpleGroup_J2
+
 theorem centGen_J2_three_of_check
     (hC : seedCertCheck (opsP 5 14) NativeSporadic.J2Seed1 NativeSporadic.J2Seed2 j2Cert = true)
-    [Finite (NativeSporadic.Carrier .J2)] [IsSimpleGroup (NativeSporadic.Carrier .J2)]
     (hcard : ¬ 3 ^ 4 ∣ Nat.card (NativeSporadic.Carrier .J2))
     (A : Subgroup (NativeSporadic.Carrier .J2))
     (hA : IsElemAbelian 3 A) (hAc : Nat.card A = 9) : centGen A = ⊤ := by
-  have : Finite NativeSporadic.J2 := ‹Finite (NativeSporadic.Carrier .J2)›
-  have : IsSimpleGroup NativeSporadic.J2 := ‹IsSimpleGroup (NativeSporadic.Carrier .J2)›
   unfold seedCertCheck at hC
   simp only [Bool.and_eq_true] at hC
   obtain ⟨⟨hM, hAeq⟩, hBeq⟩ := hC

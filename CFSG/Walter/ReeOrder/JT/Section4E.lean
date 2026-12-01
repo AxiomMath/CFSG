@@ -431,8 +431,9 @@ theorem centralizer_t_inf_normalizer_R
     · have : h.t * x ∈ h.F ⊓ Subgroup.normalizer (R : Set G) :=
         ⟨hxF, Subgroup.mul_mem _ htR hxR⟩
       rw [hN] at this
-      have h1 := Subgroup.mem_centralizer_singleton_iff.mp this.2
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      have h1 : (h.t * x) * dd.v = dd.v * (h.t * x) :=
+        Subgroup.mem_centralizer_singleton_iff.mp this.2
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       have : x = h.t * (h.t * x) := by rw [← mul_assoc, h.t_mul_t, one_mul]
       rw [this, mul_assoc, h1, ← mul_assoc, ← htv, mul_assoc]
   · intro x hx

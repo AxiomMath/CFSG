@@ -47,7 +47,7 @@ theorem rgU_mul (c d c' d' : F) : rgU c d * rgU c' d' = rgU (c + c') (d + d') :=
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [rgU, Matrix.mul_apply, Fin.sum_univ_six, Matrix.one_apply, Matrix.single_apply]
-  all_goals ring
+  ring
 
 omit [CharP F 2] in
 theorem rgU_zero : rgU (0 : F) 0 = 1 := by

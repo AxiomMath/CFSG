@@ -31,7 +31,7 @@ theorem eq_one_of_mem_center_of_perfect (hperf : Group.IsPerfect C) {p : ℕ} [F
   have h1 := MonoidHom.transfer_eq_pow (MonoidHom.id P) z key
   have h2 : MonoidHom.transfer (MonoidHom.id P) = (1 : C →* P) := by
     have hker : commutator C ≤ (MonoidHom.transfer (MonoidHom.id P)).ker :=
-      Abelianization.commutator_subset_ker _
+      Group.Abelianization.commutator_le_ker _
     rw [hperf.commutator_eq_top] at hker
     exact MonoidHom.ext fun g => MonoidHom.mem_ker.mp (hker (Subgroup.mem_top g))
   rw [h2, MonoidHom.one_apply] at h1

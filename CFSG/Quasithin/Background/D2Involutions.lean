@@ -779,7 +779,7 @@ theorem D2_11_4 [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {X : Subgroup (MulAut V)}
   have hrk : rk (Subgroup.zpowers t) = 1 := by
     unfold rk
     rw [Nat.card_zpowers, hord]
-    simp
+    simp [Nat.padicValNat_def]
   refine ⟨⟨hA2, ?_⟩, (isQuadratic_iff_commSeries_two _).mp (isQuadratic_zpowers hV ht2)⟩
   unfold rAV
   rw [hrk, rkIdx_fixV_zpowers]

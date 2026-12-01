@@ -499,7 +499,7 @@ theorem ggIsTransvection_mul_of_same_functional
   have hfw : f (yV - zV) = 0 := by rw [map_sub, hfy, hfz, sub_self]
   refine ggIsTransvection_of_apply ι hw hf hfw ?_
   intro v
-  rw [map_mul, LinearEquiv.mul_apply, hψ, hφ]
+  rw [map_mul, mul_apply_eq_comp, hψ, hφ]
   simp only [map_sub, map_smul, smul_eq_mul, hfz]
   module
 
@@ -539,7 +539,7 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 theorem reflection_mul_reflection_same_coroot {f f' : Module.Dual K V} {y : V}
     (hfy : f y = 2) (hfy' : f' y = 2) (v : V) :
     (reflection hfy * reflection hfy') v = v + ((f' - f) v) • y := by
-  simp only [LinearEquiv.mul_apply, reflection_apply, LinearMap.sub_apply, map_sub, map_smul, hfy]
+  simp only [mul_apply_eq_comp, reflection_apply, LinearMap.sub_apply, map_sub, map_smul, hfy]
   module
 
 theorem reflection_conj_eq {f g : Module.Dual K V} {y z : V}
@@ -547,7 +547,7 @@ theorem reflection_conj_eq {f g : Module.Dual K V} {y z : V}
     (reflection hfy * reflection hgz * (reflection hfy)⁻¹) v =
       v - ((g - (g y) • f) v) • z := by
   rw [reflection_inv]
-  simp only [LinearEquiv.mul_apply, reflection_apply, smul_eq_mul, map_sub, map_smul,
+  simp only [mul_apply_eq_comp, reflection_apply, smul_eq_mul, map_sub, map_smul,
     LinearMap.sub_apply, LinearMap.smul_apply, hfy, hfz, sub_zero, zero_smul]
   module
 
@@ -776,7 +776,7 @@ theorem e6_actual_added_norm1_false
       ggLin (p := 3) ι φc v
           = ggLin (p := 3) ι φg (ggLin (p := 3) ι φa
               (ggLin (p := 3) ι φg⁻¹ v)) := by
-              simp only [φc, map_mul, LinearEquiv.mul_apply]
+              simp only [φc, map_mul, mul_apply_eq_comp]
       _ = ggLin (p := 3) ι φg (ggLin (p := 3) ι φg⁻¹ v - a v • h) := by
               rw [hlinA]
               congr 1
@@ -1439,7 +1439,7 @@ theorem e6WordAut_act {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
   induction w generalizing v with
   | nil => simp
   | cons i is ih =>
-      rw [e6WordAut_cons, map_mul, LinearEquiv.mul_apply, ih, hact, applyWord_cons]
+      rw [e6WordAut_cons, map_mul, mul_apply_eq_comp, ih, hact, applyWord_cons]
 
 omit [Finite G] in
 theorem e6WordAut_mem {A : Subgroup (MulAut ↥Bs)} {φL : Fin 6 → MulAut ↥Bs}
@@ -1490,7 +1490,7 @@ theorem e6RootRefl_act {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
         = ec (ggLin (p := 3) ι (e6WordAut φL w)
             (ggLin (p := 3) ι (φL i0) X)) := by
             simp only [e6RootRefl, X, map_mul, map_mul, map_inv,
-              LinearEquiv.mul_apply]
+              mul_apply_eq_comp]
     _ = ec (ggLin (p := 3) ι (e6WordAut φL w)
             (ec.symm (s i0 (ec X)))) := by rw [hR]
     _ = applyWord w (ec (ec.symm (s i0 (ec X)))) :=
@@ -1768,7 +1768,7 @@ theorem e6WordAut_act_linearCombination
     | nil => intro u; simp
     | cons i is ih =>
         intro u
-        rw [e6WordAut_cons, map_mul, LinearEquiv.mul_apply, hact i u, ih (s i u), applyWord_cons]
+        rw [e6WordAut_cons, map_mul, mul_apply_eq_comp, hact i u, ih (s i u), applyWord_cons]
   exact hmain w u
 
 theorem conjugate_reflection_apply
@@ -1794,7 +1794,7 @@ theorem e6WordAut_isometry
   induction w generalizing u v with
   | nil => simp
   | cons i is ih =>
-      rw [e6WordAut_cons, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, ih, hgenB i]
+      rw [e6WordAut_cons, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, ih, hgenB i]
 
 theorem e6RootRefl_apply_full
     {G : Type} [Group G] [Finite G] {Bs : Subgroup G}
@@ -1831,7 +1831,7 @@ theorem e6RootRefl_apply_full
       g (g.symm v - B (h i0) (g.symm v) • h i0) := by
     intro v
     rw [e6RootRefl]
-    simp only [g, map_mul, map_inv, LinearEquiv.mul_apply]
+    simp only [g, map_mul, map_inv, mul_apply_eq_comp]
     have harg : (ggLin (p := 3) ι (e6WordAut φL w))⁻¹ v =
         (ggLin (p := 3) ι (e6WordAut φL w)).symm v := rfl
     rw [harg]
@@ -2674,7 +2674,7 @@ theorem chartConj_phiL_eq_s7
     intro F G
     apply Equiv.ext
     intro v
-    simp [chartConj, map_mul, LinearEquiv.mul_apply, LinearEquiv.trans_apply]
+    simp [chartConj, map_mul, LinearEquiv.trans_apply]
 
 theorem chartConj_map_closure_eq_literalL
     {G : Type} [Group G] {Bs : Subgroup G}

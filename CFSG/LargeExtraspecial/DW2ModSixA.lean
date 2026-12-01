@@ -72,7 +72,7 @@ theorem forall_sub_mem_of_secRank_eq_zero {D : Set (V ≃ₗ[ZMod 2] V)}
 
 section Pair
 
-variable (hr : f.IsRefl) (hY : Y ≤ TauCeti.BilinForm.isometryGroup f)
+variable (hr : f.IsRefl) (hY : Y ≤ LinearMap.BilinForm.isometryGroup f)
   {R F U : Submodule (ZMod 2) V}
 include hr hY
 

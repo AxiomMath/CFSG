@@ -18,8 +18,9 @@ theorem eq_simple_iff_adj (hδ : IsWeylDistanceBuilding cs δ) {Y : ChamberSyste
     δ A B = cs.simple i ↔ Y.adj i A B ∧ A ≠ B := by
   constructor
   · intro h
-    exact ⟨(hadj i A B).2 (Or.inr h), fun e =>
-      CoxeterSystem.simple_ne_one cs i (h.symm.trans ((hδ.eq_one_iff A B).2 e))⟩
+    exact ⟨(hadj i A B).2 (Or.inr h), fun e => by
+      have h1 : cs.simple i = 1 := h.symm.trans ((hδ.eq_one_iff A B).2 e)
+      simpa [h1] using cs.length_simple i⟩
   · rintro ⟨h, hne⟩
     rcases (hadj i A B).1 h with h1 | h1
     · exact absurd ((hδ.eq_one_iff A B).1 h1) hne

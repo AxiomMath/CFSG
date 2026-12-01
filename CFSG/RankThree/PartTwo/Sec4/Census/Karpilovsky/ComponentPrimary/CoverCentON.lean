@@ -71,10 +71,10 @@ theorem exists_alt6_embedding_range {X : Type*} [Group X] (φ : GM →* X) (hker
     exact hle' this
   · intro a
     obtain ⟨k, rfl⟩ := hψ a
-    rw [hι, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [hι, Subgroup.mem_centralizer_singleton_iff]
     have hc := K0G_le_centralizer k.2
     rw [Subgroup.mem_centralizer_singleton_iff] at hc
-    rw [hc]
+    exact hc.map φ
   · ext x
     constructor
     · rintro ⟨a, rfl⟩
@@ -96,7 +96,7 @@ theorem alt6_data_of_cover {G : Type} [Group G] (φ : GM →* G)
   have hEC : E ≤ centralizer ({φ (xG 0)} : Set G) := by
     rintro _ ⟨k, hk, rfl⟩
     have hc := mem_centralizer_singleton_iff.1 (K0G_le_centralizer hk)
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hc]
+    exact mem_centralizer_singleton_iff.2 (hc.map φ)
   refine ⟨E, ⟨eE⟩, hEC, ?_⟩
   intro c hc e he
   obtain ⟨ct, rfl⟩ := hφ c

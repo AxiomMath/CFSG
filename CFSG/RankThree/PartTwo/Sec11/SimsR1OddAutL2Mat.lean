@@ -198,7 +198,7 @@ theorem isSolvable_of_commutator_le_comm {G : Type*} [Group G] (S K : Subgroup G
     (hK : ∀ a ∈ K, ∀ b ∈ K, a * b = b * a) (hS : ∀ a ∈ S, ∀ b ∈ S, ⁅a, b⁆ ∈ K) :
     Group.IsSolvable S := by
   refine ⟨⟨2, ?_⟩⟩
-  rw [derivedSeries_succ, derivedSeries_one]
+  rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_one]
   have hle : commutator S ≤ K.subgroupOf S := by
     rw [commutator_def, Subgroup.commutator_le]
     intro a _ b _

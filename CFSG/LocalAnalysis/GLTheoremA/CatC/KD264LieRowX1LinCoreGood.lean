@@ -26,7 +26,7 @@ theorem psiOf_pow {X : Submodule (ZMod 2) V} {ρ : V ≃ₗ[ZMod 2] V} {w : V} (
   | zero => simp
   | succ n ih =>
     calc (ρ ^ (n + 1)) (psiOf w ρ a) = ρ ((ρ ^ n) (psiOf w ρ a)) := by
-          rw [pow_succ', LinearEquiv.mul_apply]
+          rw [pow_succ', mul_apply_eq_comp]
       _ = ρ (psiOf w ρ (Model.omega ^ n * a)) := by rw [ih]
       _ = psiOf w ρ (Model.omega * (Model.omega ^ n * a)) :=
           psiOf_compat hw hinv hquad (fun x _ => rfl) _
@@ -85,7 +85,7 @@ theorem commutant_on_U {U : Submodule (ZMod 2) V} (φ : (Fin 2 → Model.F4) ≃
     simp [hU]
   have hcomm : ∀ x : V, g (f₁ x) = f₁ (g x) := fun x => by
     have := congrArg (fun e : V ≃ₗ[ZMod 2] V => e x) hgcomm
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hω : ∀ c, hU (Model.omega • c) = Model.omega • hU c := by
     intro c
     apply φ.injective
@@ -128,7 +128,7 @@ theorem glueA_conj {U Uc : Submodule (ZMod 2) V} (hc : IsCompl U Uc)
   have e3 : g (b : V) = (u' : V) := by
     show g (g⁻¹ (u' : V)) = (u' : V)
     exact g.apply_symm_apply _
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, e1, map_add, e2, e3]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, e1, map_add, e2, e3]
   rw [map_add, glueA_apply_left, glueA_apply_right, hTAconj, ha]
 
 end CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1LinCore.Good

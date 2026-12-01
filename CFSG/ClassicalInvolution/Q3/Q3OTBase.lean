@@ -253,7 +253,7 @@ theorem center_no_three [Nontrivial (ι → F)] (hF3 : Nat.card F = 3)
   have hsq : c * c ∈ (spinAction Q).ker := by
     rw [MonoidHom.mem_ker]
     refine LinearEquiv.ext fun u => ?_
-    rw [map_mul, LinearEquiv.mul_apply, hμ u, map_smul, hμ u, smul_smul, hμ2, one_smul]
+    rw [map_mul, mul_apply_eq_comp, hμ u, map_smul, hμ u, smul_smul, hμ2, one_smul]
     rfl
   have h4 : c ^ 4 = 1 := by
     have := hker2 _ hsq

@@ -91,7 +91,7 @@ theorem range_bdHomU_le_centralizer {X : unitarySU p f K 4}
     ((QuotientGroup.mk' (scal p f K)).comp (bdHomU h hR)).range ≤
       centralizer {QuotientGroup.mk' (scal p f K) X} := by
   rintro _ ⟨x, rfl⟩
-  rw [mem_centralizer_singleton_iff, MonoidHom.comp_apply, ← map_mul, ← map_mul,
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, MonoidHom.comp_apply, ← map_mul, ← map_mul,
     bdHomU_comm h hR hXR x]
 
 theorem isPerfect_range_bdHomU (h4 : 4 ≤ p ^ f) :

@@ -46,7 +46,8 @@ private theorem comp_ne_bot {G : Type} [Group G] {p : ℕ} {X L : Subgroup G}
   obtain ⟨-, hsimple⟩ := h3.2.2
   have := hsimple.toNontrivial
   have hss : Subsingleton (↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) ⧸
-      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) := inferInstance
+      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) :=
+    Quotient.instSubsingletonQuotient _
   exact (not_subsingleton_iff_nontrivial.2 inferInstance) hss
 
 theorem glaPLayer_inf_cx_ne_bot_of_fix {p : ℕ} (hp : p.Prime) {S : Subgroup Ω}

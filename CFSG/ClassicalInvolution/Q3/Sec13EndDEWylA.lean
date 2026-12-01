@@ -227,32 +227,32 @@ theorem dew1_isSolvable_pi {η : Type} [Finite η] {Gs : η → Type} [∀ i, Gr
   cases nonempty_fintype η
   choose n hn using fun i => (Group.IsSolvable.solvable (G := Gs i))
   let S : ℕ → Subgroup (∀ i, Gs i) := fun m =>
-    { carrier := {x | ∀ i, x i ∈ derivedSeries (Gs i) m}
-      mul_mem' := fun ha hb i => (derivedSeries (Gs i) m).mul_mem (ha i) (hb i)
-      one_mem' := fun i => (derivedSeries (Gs i) m).one_mem
-      inv_mem' := fun ha i => (derivedSeries (Gs i) m).inv_mem (ha i) }
-  have key : ∀ m : ℕ, derivedSeries (∀ i, Gs i) m ≤ S m := by
+    { carrier := {x | ∀ i, x i ∈ Subgroup.derivedSeries (Gs i) m}
+      mul_mem' := fun ha hb i => (Subgroup.derivedSeries (Gs i) m).mul_mem (ha i) (hb i)
+      one_mem' := fun i => (Subgroup.derivedSeries (Gs i) m).one_mem
+      inv_mem' := fun ha i => (Subgroup.derivedSeries (Gs i) m).inv_mem (ha i) }
+  have key : ∀ m : ℕ, Subgroup.derivedSeries (∀ i, Gs i) m ≤ S m := by
     intro m
     induction m with
     | zero =>
       intro x _ i
-      rw [derivedSeries_zero]
+      rw [Subgroup.derivedSeries_zero]
       exact Subgroup.mem_top _
     | succ m ih =>
-      rw [derivedSeries_succ]
+      rw [Subgroup.derivedSeries_succ]
       apply Subgroup.commutator_le.mpr
       intro x hx y hy i
-      show ⁅x, y⁆ i ∈ derivedSeries (Gs i) (m + 1)
-      rw [derivedSeries_succ]
+      show ⁅x, y⁆ i ∈ Subgroup.derivedSeries (Gs i) (m + 1)
+      rw [Subgroup.derivedSeries_succ]
       exact Subgroup.commutator_mem_commutator (ih hx i) (ih hy i)
   refine ⟨⟨Finset.univ.sup n, le_bot_iff.mp ?_⟩⟩
   intro x hx
   have hxS := key _ hx
   rw [Subgroup.mem_bot]
   funext i
-  have hi : derivedSeries (Gs i) (Finset.univ.sup n) = ⊥ := by
+  have hi : Subgroup.derivedSeries (Gs i) (Finset.univ.sup n) = ⊥ := by
     have hle : n i ≤ Finset.univ.sup n := Finset.le_sup (f := n) (Finset.mem_univ i)
-    exact le_bot_iff.mp ((derivedSeries_antitone (G := Gs i) hle).trans (hn i).le)
+    exact le_bot_iff.mp ((Subgroup.derivedSeries_antitone (G := Gs i) hle).trans (hn i).le)
   have := hxS i
   rw [hi, Subgroup.mem_bot] at this
   exact this
@@ -380,9 +380,9 @@ theorem dew1_mod_two {N : Subgroup G} [N.Normal] (_hQN : pCore 2 G ≤ N)
   have hTn : T.Normal := by
     refine ⟨fun t ht g => ?_⟩
     obtain ⟨ht1, j, hj⟩ := ht
-    refine ⟨Subgroup.Normal.conj_mem ‹N.Normal› t ht1 g, j, ?_⟩
+    refine ⟨‹N.Normal›.conj_mem t ht1 g, j, ?_⟩
     rw [conj_pow]
-    exact Subgroup.Normal.conj_mem CFSG.pCore_normal _ hj g
+    exact (CFSG.pCore_normal (p := 2) (G := G)).conj_mem _ hj g
   have hT2 : IsPGroup 2 T := by
     rw [IsPGroup.iff_orderOf]
     intro t
@@ -433,14 +433,14 @@ theorem dew1_exists_R {C Q : Subgroup G} [Q.Normal] (hCn : C.Normal) (hQC : Q �
       infer_instance
   have hsol : ∃ m, dser m ≤ Q := by
     obtain ⟨m, hm⟩ := hsolv.solvable
-    have hmap : ∀ n, (derivedSeries ↥C n).map C.subtype = dser n := by
+    have hmap : ∀ n, (Subgroup.derivedSeries ↥C n).map C.subtype = dser n := by
       intro n
       induction n with
       | zero =>
-        rw [derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+        rw [Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
         rfl
       | succ n ih =>
-        rw [derivedSeries_succ, Subgroup.map_commutator, ih, hsucc]
+        rw [Subgroup.derivedSeries_succ, Subgroup.map_commutator, ih, hsucc]
     refine ⟨m, ?_⟩
     rw [← hmap m, hm, Subgroup.map_bot]
     exact bot_le
@@ -716,7 +716,7 @@ theorem dew1_comm_mem {Ω : Set (Subgroup G)} (h : DEHyp Ω) {R X : Subgroup G}
     have hu₀Q : u₀ ∈ pCore 2 G := h.zGroup_le_pCore (dew1_involution_mem h hK hu₀)
     exact (Subgroup.zpowers_le.mpr hu₀Q) hinf
   have hq' : (n * x) * q * (n * x)⁻¹ ∈ pCore 2 G :=
-    Subgroup.Normal.conj_mem CFSG.pCore_normal q hq (n * x)
+    (CFSG.pCore_normal (p := 2) (G := G)).conj_mem q hq (n * x)
   have key : c * k * c⁻¹ * k⁻¹ =
       ((n * x) * q * (n * x)⁻¹ * ((n * x) * k * (n * x)⁻¹ * k⁻¹)) *
         (k * ((n * x) * q * (n * x)⁻¹)⁻¹ * k⁻¹) := by
@@ -724,7 +724,7 @@ theorem dew1_comm_mem {Ω : Set (Subgroup G)} (h : DEHyp Ω) {R X : Subgroup G}
   rw [key]
   apply (pCore 2 G).mul_mem
   · exact (pCore 2 G).mul_mem hq' ht
-  · exact Subgroup.Normal.conj_mem CFSG.pCore_normal _ ((pCore 2 G).inv_mem hq') k
+  · exact (CFSG.pCore_normal (p := 2) (G := G)).conj_mem _ ((pCore 2 G).inv_mem hq') k
 
 open scoped commutatorElement in
 omit [Finite G] in
@@ -751,7 +751,7 @@ theorem dew1_central_mod {Ω : Set (Subgroup G)} (h : DEHyp Ω) {K : Subgroup G}
       have e : c * l * c⁻¹ * l⁻¹ = g₀ * ((g₀⁻¹ * c * g₀) * (g₀⁻¹ * l * g₀) *
           (g₀⁻¹ * c * g₀)⁻¹ * (g₀⁻¹ * l * g₀)⁻¹) * g₀⁻¹ := by group
       rw [e]
-      exact Subgroup.Normal.conj_mem CFSG.pCore_normal _ (hcomm _ hcg _ hk) g₀
+      exact (CFSG.pCore_normal (p := 2) (G := G)).conj_mem _ (hcomm _ hcg _ hk) g₀
     show π l ∈ Subgroup.centralizer ({π c} : Set (G ⧸ pCore 2 G))
     rw [Subgroup.mem_centralizer_iff]
     intro y hy

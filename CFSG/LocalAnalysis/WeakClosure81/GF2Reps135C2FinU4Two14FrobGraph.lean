@@ -53,13 +53,13 @@ theorem finU4ZMat_mul_self [CharP k 2] : finU4ZMat k * finU4ZMat k = 1 := by
 theorem finU4J_map {k' : Type} [Field k'] [CharP k 2] [CharP k' 2] (φ : k →+* k') :
     Matrix.SpecialLinearGroup.map φ (finU4J k) = finU4J k' :=
   Subtype.ext (by
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe]
     exact antidiag_four_map k φ)
 
 theorem finU4Z1_map {k' : Type} [Field k'] (φ : k →+* k') :
     Matrix.SpecialLinearGroup.map φ (finU4Z1 k) = finU4Z1 k' :=
   Subtype.ext (by
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe]
     exact finU4ZMat_map k φ)
 
 end Matrices

@@ -46,7 +46,7 @@ theorem pglP_sq_mem (ht2 : t * t = 1) {x : Y} (hx : x ∈ J ⊔ zpowers t) : x *
       rw [hti]
       group
     rw [h1]
-    exact J.mul_mem hj (Normal.conj_mem inferInstance j hj t)
+    exact J.mul_mem hj (Normal.conj_mem (H := J) j hj t)
 
 theorem pglP_mul_inv_mem (ht2 : t * t = 1) {x y : Y} (hx : x ∈ J ⊔ zpowers t)
     (hy : y ∈ J ⊔ zpowers t) (hxJ : x ∉ J) (hyJ : y ∉ J) : x * y⁻¹ ∈ J := by

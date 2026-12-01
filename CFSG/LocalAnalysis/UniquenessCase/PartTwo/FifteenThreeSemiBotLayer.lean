@@ -52,7 +52,9 @@ theorem s15_semiBot_commSub_top_iSup_component (h1217 : R1217 D) (h : Hyp151 D V
   have hKne : K ≠ ⊥ := by
     intro hKbot
     have : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hK.2.2.2
-    have : Subsingleton (↥K ⧸ Subgroup.center ↥K) := by rw [hKbot]; infer_instance
+    have : Subsingleton (↥K ⧸ Subgroup.center ↥K) := by
+      rw [hKbot]
+      exact Quot.Subsingleton
     obtain ⟨a, b, hab⟩ := (inferInstance : Nontrivial (↥K ⧸ Subgroup.center ↥K))
     exact hab (Subsingleton.elim a b)
   let X : Subgroup (MulAut (Vtil V₀ V hV)) :=

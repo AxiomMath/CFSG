@@ -42,15 +42,15 @@ private theorem eqsmul_rho_one : rho K (1 : GL (Fin 6) K) = 1 :=
 
 private theorem eqsmul_rho_mul_apply (g h : GL (Fin 6) K) (ξ : Cube K) :
     rho K (g * h) ξ = rho K g (rho K h ξ) := by
-  rw [rho, map_mul, Module.End.mul_apply]
+  rw [rho, map_mul, mul_apply_eq_comp]
 
 private theorem eqsmul_rho_inv_cancel (c : GL (Fin 6) K) (η : Cube K) :
     rho K c⁻¹ (rho K c η) = η := by
-  rw [← eqsmul_rho_mul_apply, inv_mul_cancel, eqsmul_rho_one, Module.End.one_apply]
+  rw [← eqsmul_rho_mul_apply, inv_mul_cancel, eqsmul_rho_one, one_apply_eq_self]
 
 private theorem eqsmul_rho_mul_inv (c : GL (Fin 6) K) (η : Cube K) :
     rho K c (rho K c⁻¹ η) = η := by
-  rw [← eqsmul_rho_mul_apply, mul_inv_cancel, eqsmul_rho_one, Module.End.one_apply]
+  rw [← eqsmul_rho_mul_apply, mul_inv_cancel, eqsmul_rho_one, one_apply_eq_self]
 
 private theorem eqsmul_rho_conj_apply (c x : GL (Fin 6) K) (η : Cube K) :
     rho K (c * x * c⁻¹) (rho K c η) = rho K c (rho K x η) := by
@@ -58,7 +58,7 @@ private theorem eqsmul_rho_conj_apply (c x : GL (Fin 6) K) (η : Cube K) :
 
 private theorem eqsmul_rho_sub_one_conj (c x : GL (Fin 6) K) (η : Cube K) :
     rho K c ((rho K x - 1) η) = (rho K (c * x * c⁻¹) - 1) (rho K c η) := by
-  simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, eqsmul_rho_conj_apply]
+  simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, eqsmul_rho_conj_apply]
 
 private def eqsmul_R1 (η : Cube K) : Prop :=
   cfm K η 7 = 0 ∧ cfm K η 11 = 0 ∧ cfm K η 19 = 0 ∧ cfm K η 35 = 0 ∧ cfm K η 14 = 0 ∧
@@ -122,7 +122,7 @@ private theorem eqsmul_coeff [CharP K 2] {y : GL (Fin 6) K} {a f : Fin 6 → K}
     cfm K ((rho K y - 1) (ιMulti K 3 ![e K m, e K p, e K r]))
       (2 ^ (l : ℕ) + 2 ^ (p : ℕ) + 2 ^ (r : ℕ)) = f m * a l := by
   have hdot : ∀ i : Fin 6, f ⬝ᵥ e K i = f i := fun i => by simp [e, dotProduct_single]
-  rw [LinearMap.sub_apply, Module.End.one_apply, rho_sub_one_ιMulti hy, hdot m, hdot p, hdot r,
+  rw [LinearMap.sub_apply, one_apply_eq_self, rho_sub_one_ιMulti hy, hdot m, hdot p, hdot r,
     cfm_add, cfm_add, cfm_smul, cfm_smul, cfm_smul, eqsmul_cfm_ιMulti _ hlp hlr hpr,
     eqsmul_cfm_ιMulti _ hlp hlr hpr, eqsmul_cfm_ιMulti _ hlp hlr hpr]
   simp [minor3, Matrix.det_fin_three, e, Pi.single_apply, hlp, hlr, hpr, hpr.symm, hml.symm, hmp.symm, hmr.symm]

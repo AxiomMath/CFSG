@@ -234,7 +234,7 @@ lemma ggNSLiePI2_braid {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Modul
     (hbraid : r * t * r = t * r * t) :
     (1 - f y * g x) • (f y • x - 2 • y) = 0 := by
   have h := congrArg (fun T : V ≃ₗ[K] V => T y) hbraid
-  simp only [LinearEquiv.mul_apply] at h
+  simp only [mul_apply_eq_comp] at h
   have hL : r (t (r y)) = (f y * (2 - f y * g x)) • x + (f y * g x - 1) • y := by
     simp only [hr, ht, hfx, hgy, map_smul, map_neg, map_add, sub_eq_add_neg]
     module

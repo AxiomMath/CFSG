@@ -24,7 +24,7 @@ theorem isCyclic_of_le_commutator_of_ker_two {X : Type*} [Group X] {A : Type*} [
     IsCyclic E := by
   have hdet : ∀ x ∈ commutator X, (ψ x : Matrix (Fin 2) (Fin 2) F).det = 1 ∧ χ x = 1 := by
     intro x hx
-    have h1 := Abelianization.commutator_subset_ker
+    have h1 := Group.Abelianization.commutator_le_ker
       ((Matrix.GeneralLinearGroup.det.comp ψ).prod χ) hx
     rw [MonoidHom.mem_ker, MonoidHom.prod_apply, Prod.mk_eq_one] at h1
     refine ⟨?_, h1.2⟩

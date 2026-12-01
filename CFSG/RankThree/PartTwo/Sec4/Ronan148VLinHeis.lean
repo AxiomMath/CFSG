@@ -70,7 +70,7 @@ theorem fourier_conj_diagTau (hτ0 : τ ≠ 0) :
       coe_cycThree_inv, GeneralLinearGroup.coe_scalar, scalar_apply, Units.val_mk0]
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [fourierMat, mul_apply, Fin.sum_univ_three, diagonal_apply] <;> grind
+      simp [fourierMat, Matrix.mul_apply, Fin.sum_univ_three, diagonal_apply] <;> grind
   rw [h]
   group
 
@@ -85,7 +85,7 @@ theorem fourier_conj_cycThree (hτ0 : τ ≠ 0) :
       GeneralLinearGroup.coe_scalar, scalar_apply, Units.val_pow_eq_pow_val, Units.val_mk0]
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [fourierMat, mul_apply, Fin.sum_univ_three, diagonal_apply] <;> grind
+      simp [fourierMat, Matrix.mul_apply, Fin.sum_univ_three, diagonal_apply] <;> grind
   rw [h]
   group
 
@@ -100,7 +100,7 @@ theorem phase_conj_cycThree (hτ0 : τ ≠ 0) :
       coe_cycThree, GeneralLinearGroup.coe_scalar, scalar_apply, Units.val_mk0]
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [mul_apply, Fin.sum_univ_three, diagonal_apply] <;> grind
+      simp [Matrix.mul_apply, Fin.sum_univ_three, diagonal_apply] <;> grind
   rw [h]
   group
 
@@ -108,7 +108,7 @@ theorem phase_mul_diagTau : phaseGL hτ * diagTau hτ = diagTau hτ * phaseGL h�
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, coe_phaseGL, coe_diagTau]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
 
 end Relations
 

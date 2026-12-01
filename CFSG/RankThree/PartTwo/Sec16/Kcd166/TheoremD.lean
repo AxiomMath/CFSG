@@ -321,7 +321,7 @@ private theorem exists_restrict_representation {𝕜 : Type*} [Field 𝕜]
     have hmul : σ z * σ g = σ g * σ z := by
       rw [← map_mul, ← map_mul, hgz]
     have hcomm : σ z (σ g w) = σ g (σ z w) := by
-      rw [← Module.End.mul_apply, ← Module.End.mul_apply, hmul]
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, hmul]
     have hw' : σ z w = w := by
       have h := hw
       change (σ z - 1) w = 0 at h

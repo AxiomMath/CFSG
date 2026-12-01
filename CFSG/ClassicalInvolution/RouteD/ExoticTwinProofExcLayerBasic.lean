@@ -147,13 +147,13 @@ section Solvable
 variable {X : Type*} [Group X]
 
 theorem le_of_perfect_of_derivedSeries_two (N : Subgroup X) [N.Normal]
-    (hN : derivedSeries (X ⧸ N) 2 = ⊥) {P : Subgroup X} (hP : P ≤ ⁅P, P⁆) : P ≤ N := by
-  have key : ∀ n : ℕ, P.map (QuotientGroup.mk' N) ≤ derivedSeries (X ⧸ N) n := by
+    (hN : Subgroup.derivedSeries (X ⧸ N) 2 = ⊥) {P : Subgroup X} (hP : P ≤ ⁅P, P⁆) : P ≤ N := by
+  have key : ∀ n : ℕ, P.map (QuotientGroup.mk' N) ≤ Subgroup.derivedSeries (X ⧸ N) n := by
     intro n
     induction n with
     | zero => exact le_top
     | succ n ih =>
-      rw [derivedSeries_succ]
+      rw [Subgroup.derivedSeries_succ]
       calc P.map (QuotientGroup.mk' N) ≤ ⁅P.map (QuotientGroup.mk' N),
             P.map (QuotientGroup.mk' N)⁆ := by
             rw [← Subgroup.map_commutator]
@@ -165,7 +165,7 @@ theorem le_of_perfect_of_derivedSeries_two (N : Subgroup X) [N.Normal]
   exact (QuotientGroup.eq_one_iff x).mp (Subgroup.mem_bot.mp h1)
 
 theorem le_of_perfect_of_derivedSeries_two' {M : Type*} [Group M] {X S P : Subgroup M}
-    [(S.subgroupOf X).Normal] (hN : derivedSeries (↥X ⧸ S.subgroupOf X) 2 = ⊥) (hPX : P ≤ X)
+    [(S.subgroupOf X).Normal] (hN : Subgroup.derivedSeries (↥X ⧸ S.subgroupOf X) 2 = ⊥) (hPX : P ≤ X)
     (hP : P ≤ ⁅P, P⁆) : P ≤ S := by
   have h1 : P.subgroupOf X ≤ ⁅P.subgroupOf X, P.subgroupOf X⁆ := by
     intro x hx

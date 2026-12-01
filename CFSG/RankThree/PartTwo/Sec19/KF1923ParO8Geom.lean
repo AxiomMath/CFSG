@@ -169,7 +169,7 @@ theorem kfO8N3_apply (v : 𝕍) :
   have h1 : kfO8Tail kfO8a0 = 1 := by simp [kfO8_tail_apply, kfO8a0]
   have h2 : (kfO8Tail kfO8a0)⁻¹ • kfO8a0 = kfO8a0 := by rw [h1]; simp
   rw [kfO8N3, tailWeylElt, ite_eq_right (by decide)]
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [h2]
   change kfO8RE kfO8a0 (kfO8RF kfO8a0 (kfO8RE kfO8a0 v)) = _
   rw [kfO8RE_apply, kfO8RF_apply, kfO8RE_apply, kfO8Bk_comp, kfO8Bk_comp]
@@ -178,7 +178,7 @@ theorem kfO8N3_apply (v : 𝕍) :
 noncomputable def kfO8G5 : 𝕍 ≃ₗ[𝔽₂] 𝕍 := kfO8N3 * kfO8RE kfO8a1
 
 theorem kfO8G5_apply_a (v : 𝕍) : kfO8G5 v = kfO8N3 (kfO8RE kfO8a1 v) := by
-  rw [kfO8G5, LinearEquiv.mul_apply]
+  rw [kfO8G5, mul_apply_eq_comp]
 
 theorem kfO8G5_apply_b (v : 𝕍) : kfO8N3 (kfO8RE kfO8a1 v) =
     kfO8Bk (kfO8TE kfO8a0 ∘ kfO8TF kfO8a0 ∘ kfO8TE kfO8a0) (kfO8Bk (kfO8TE kfO8a1) v) := by
@@ -196,7 +196,7 @@ theorem kfO8G5_pow (n : ℕ) (v : 𝕍) : (kfO8G5 ^ n) v = kfO8Bk (kfO8Tg^[n]) v
   induction n with
   | zero => simp [kfO8Bk_id]
   | succ n ih =>
-    rw [pow_succ', LinearEquiv.mul_apply, ih, kfO8G5_apply, kfO8Bk_comp, Function.iterate_succ']
+    rw [pow_succ', mul_apply_eq_comp, ih, kfO8G5_apply, kfO8Bk_comp, Function.iterate_succ']
 
 theorem kfO8G5_pow_five : kfO8G5 ^ 5 = 1 := by
   apply LinearEquiv.ext

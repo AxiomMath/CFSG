@@ -236,7 +236,7 @@ private noncomputable def tensorLineSetToProj (k : ℕ) :
 
 private noncomputable def projToLineSet (k : ℕ) :
     ℙ K (Fin k → K) → ↥(tensorLineSet (ι := ι) (K := K) k) :=
-  fun p => ⟨lineSub (ι := ι) p.rep, ⟨p.rep, p.rep_nonzero, rfl⟩⟩
+  fun p => ⟨lineSub (ι := ι) p.rep, ⟨p.rep, p.rep_ne_zero, rfl⟩⟩
 
 private noncomputable def tensorLineSetEquiv (hι : Nonempty ι) (k : ℕ) :
     ↥(tensorLineSet (ι := ι) (K := K) k) ≃ ℙ K (Fin k → K) where
@@ -247,12 +247,12 @@ private noncomputable def tensorLineSetEquiv (hι : Nonempty ι) (k : ℕ) :
     change lineSub (ι := ι) (tensorLineSetToProj (ι := ι) (K := K) k L).rep =
       (L : Subgroup (StdMod (Fin k × ι) K))
     have hrep : Projectivization.mk K (tensorLineSetToProj (ι := ι) (K := K) k L).rep
-        (tensorLineSetToProj (ι := ι) (K := K) k L).rep_nonzero =
+        (tensorLineSetToProj (ι := ι) (K := K) k L).rep_ne_zero =
         tensorLineSetToProj (ι := ι) (K := K) k L := Projectivization.mk_rep _
     have hline : lineSub (ι := ι) (tensorLineSetToProj (ι := ι) (K := K) k L).rep =
         lineSub (ι := ι) (Classical.choose L.2) :=
       (lineSub_eq_lineSub_iff hι
-        (tensorLineSetToProj (ι := ι) (K := K) k L).rep_nonzero
+        (tensorLineSetToProj (ι := ι) (K := K) k L).rep_ne_zero
         (Classical.choose_spec L.2).1).mpr (by
         simp [tensorLineSetToProj])
     exact hline.trans (Classical.choose_spec L.2).2.symm
@@ -265,8 +265,8 @@ private noncomputable def tensorLineSetEquiv (hι : Nonempty ι) (k : ℕ) :
       hspec.2.symm
     have hmk : Projectivization.mk K (Classical.choose
           (projToLineSet (ι := ι) (K := K) k p).2) hspec.1 =
-        Projectivization.mk K p.rep p.rep_nonzero :=
-      (lineSub_eq_lineSub_iff hι hspec.1 p.rep_nonzero).mp hline
+        Projectivization.mk K p.rep p.rep_ne_zero :=
+      (lineSub_eq_lineSub_iff hι hspec.1 p.rep_ne_zero).mp hline
     simpa [tensorLineSetToProj] using hmk
 
 omit [Fintype ι] in
@@ -416,7 +416,7 @@ private noncomputable def colLineSetToProj (k : ℕ) :
 
 private noncomputable def projToColLineSet (k : ℕ) :
     ℙ K (ι → K) → ↥(colLineSet (ι := ι) (K := K) k) :=
-  fun p => ⟨colSub (k := k) (K ∙ p.rep), ⟨p.rep, p.rep_nonzero, rfl⟩⟩
+  fun p => ⟨colSub (k := k) (K ∙ p.rep), ⟨p.rep, p.rep_ne_zero, rfl⟩⟩
 
 private noncomputable def colLineSetEquiv (_hι : Nonempty ι) (k : ℕ) (hk : 0 < k) :
     ↥(colLineSet (ι := ι) (K := K) k) ≃ ℙ K (ι → K) where
@@ -427,10 +427,10 @@ private noncomputable def colLineSetEquiv (_hι : Nonempty ι) (k : ℕ) (hk : 0
     change colSub (k := k) (K ∙ (colLineSetToProj (ι := ι) (K := K) k L).rep) =
       (L : Subgroup (StdMod (Fin k × ι) K))
     have hrep : Projectivization.mk K (colLineSetToProj (ι := ι) (K := K) k L).rep
-        (colLineSetToProj (ι := ι) (K := K) k L).rep_nonzero =
+        (colLineSetToProj (ι := ι) (K := K) k L).rep_ne_zero =
         colLineSetToProj (ι := ι) (K := K) k L := Projectivization.mk_rep _
     have hproj : Projectivization.mk K (colLineSetToProj (ι := ι) (K := K) k L).rep
-        (colLineSetToProj (ι := ι) (K := K) k L).rep_nonzero =
+        (colLineSetToProj (ι := ι) (K := K) k L).rep_ne_zero =
         Projectivization.mk K (Classical.choose L.2) (Classical.choose_spec L.2).1 := by
       simp [colLineSetToProj]
     have hspan : K ∙ (colLineSetToProj (ι := ι) (K := K) k L).rep =
@@ -449,7 +449,7 @@ private noncomputable def colLineSetEquiv (_hι : Nonempty ι) (k : ℕ) (hk : 0
       colSub_span_singleton_injective hk hspec.2
     have hmk : Projectivization.mk K (Classical.choose
           (projToColLineSet (ι := ι) (K := K) k p).2) hspec.1 =
-        Projectivization.mk K p.rep p.rep_nonzero := by
+        Projectivization.mk K p.rep p.rep_ne_zero := by
       rw [Projectivization.mk_eq_mk_iff']
       have hmem : Classical.choose
           (projToColLineSet (ι := ι) (K := K) k p).2 ∈ K ∙ p.rep := by

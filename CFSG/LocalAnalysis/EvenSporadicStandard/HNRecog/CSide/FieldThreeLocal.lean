@@ -28,7 +28,7 @@ theorem cSideFacts_three_local :
   have hC : WeakHyp C Q := WeakHyp.of_cIrreducible hE hI
   have : Finite C := hC.finite
   have : Finite Q := hC.finite_Q
-  let : Module (ZMod 2) (Additive (Abelianization Q)) :=
+  let : Module (ZMod 2) (Additive (Group.Abelianization Q)) :=
     CFSG.GroupTheory.extraspecialQuotientModule hC.isExtraspecialPGroup
   obtain ⟨S⟩ := hC.nonempty_setup
   refine ⟨?_, ?_, ?_⟩

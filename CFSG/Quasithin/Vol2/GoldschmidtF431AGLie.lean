@@ -76,7 +76,7 @@ theorem mem_autStab_iff_mem_normalizer_map (hinn : (MulAut.conj : D →* MulAut 
       exact h x
     · have h1 : k ∉ P.map (innK A hinn) := fun hm => hk (Subgroup.map_le_range _ P hm)
       have h2 : φ * k * φ⁻¹ ∉ P.map (innK A hinn) := fun hm => hk (by
-        have := (Subgroup.Normal.conj_mem (inferInstance : (innK A hinn).range.Normal) _
+        have := ((inferInstance : (innK A hinn).range.Normal).conj_mem _
           (Subgroup.map_le_range _ P hm) φ⁻¹)
         simpa [mul_assoc] using this)
       exact ⟨fun a => absurd a h1, fun a => absurd a h2⟩

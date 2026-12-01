@@ -28,12 +28,12 @@ theorem psl_q_apply (x : S.O) (v : S.Qt) : S.q ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) v
 
 theorem psl_apply_inv_apply (x : S.O) (v : S.Qt) :
     (x : S.Qt ≃ₗ[ZMod 2] S.Qt) (((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = v := by
-  rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, mul_inv_cancel]
+  rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, mul_inv_cancel]
   rfl
 
 theorem psl_inv_apply_apply (x : S.O) (v : S.Qt) :
     ((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = v := by
-  rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, inv_mul_cancel]
+  rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, inv_mul_cancel]
   rfl
 
 theorem psl_exists_apply_eq_of_lift {g : G} {W : Submodule (ZMod 2) S.Qt}
@@ -196,7 +196,7 @@ theorem eq_one {x : S.O} (hx : x ∈ S.Xbar12 g)
 theorem ext {x y : S.O} (hx : x ∈ S.Xbar12 g) (hy : y ∈ S.Xbar12 g)
     (h : ∀ w ∈ P.W, (x : S.Qt ≃ₗ[ZMod 2] S.Qt) w = (y : S.Qt ≃ₗ[ZMod 2] S.Qt) w) : x = y := by
   have h1 := P.eq_one ((S.Xbar12 g).mul_mem ((S.Xbar12 g).inv_mem hx) hy) fun w hw => by
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, ← h w hw, psl_inv_apply_apply]
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, ← h w hw, psl_inv_apply_apply]
   rw [← mul_inv_cancel_left x y, h1, mul_one]
 
 theorem polar_c_c' : polar S.q P.c P.c' = 0 := by
@@ -242,7 +242,7 @@ theorem conj_apply {x : S.O} (hx : x ∈ S.Xbar12 g) {w : S.Qt} (hw : w ∈ P.W)
       w + polar S.q w ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) P.c') • (x : S.Qt ≃ₗ[ZMod 2] S.Qt) P.c := by
   have hxw : ((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w ∈ P.W :=
     P.apply_mem ((S.Xbar12 g).inv_mem hx) hw
-  rw [Subgroup.coe_mul, Subgroup.coe_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [Subgroup.coe_mul, Subgroup.coe_mul, mul_apply_eq_comp, mul_apply_eq_comp,
     P.tW _ hxw, map_add, map_smul, psl_apply_inv_apply]
   congr 2
   rw [← psl_polar_apply_apply x, psl_apply_inv_apply]

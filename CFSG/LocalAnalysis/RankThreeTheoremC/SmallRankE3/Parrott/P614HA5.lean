@@ -21,7 +21,7 @@ theorem kbarA5_of_a5Case (hyp : Hyp P M x z H S) (h618 : Stage618 M H K z)
     have hk : k ∈ commutator K := by
       rw [commutator_K_eq_top h618]
       trivial
-    have h := Abelianization.commutator_subset_ker ((Equiv.Perm.sign).comp g) hk
+    have h := Group.Abelianization.commutator_le_ker ((Equiv.Perm.sign).comp g) hk
     rwa [MonoidHom.mem_ker, MonoidHom.comp_apply] at h
   let g' : K →* alternatingGroup (Fin 5) :=
     g.codRestrict (alternatingGroup (Fin 5))
@@ -42,7 +42,7 @@ theorem kbarA5_of_a5Case (hyp : Hyp P M x z H S) (h618 : Stage618 M H K z)
     refine ⟨⟨_, hyK⟩, Subtype.ext ?_⟩
     have hι : ι ⟨_, hyK⟩ = y * ι k * y⁻¹ := Subtype.ext (by simp [ι])
     rw [hg'k, hι, map_mul, map_mul, map_inv, hy, coe_mul, coe_mul, coe_inv, hg'k]
-  have := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal g'.range with h | h
   · exfalso
     obtain ⟨k₀, hk₀K, hk₀O⟩ := exists_not_mem_pCoreOf h618

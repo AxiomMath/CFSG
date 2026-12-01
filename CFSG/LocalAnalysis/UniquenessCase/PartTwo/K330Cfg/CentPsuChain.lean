@@ -143,23 +143,23 @@ theorem psu_chain {F : Type*} [Field F] [Finite F] {V : Type*} [AddCommGroup V] 
   have hmem1 : ∀ v : V, v ∈ LinearMap.ker ((x : V →ₗ[F] V) - 1) ↔ x v = v := by
     intro v
     rw [LinearMap.mem_ker]
-    simp only [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero,
+    simp only [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero,
       LinearEquiv.coe_toLinearMap]
   have hmemω : ∀ v : V, v ∈ LinearMap.ker ((x : V →ₗ[F] V) - ω • 1) ↔ x v = ω • v := by
     intro v
     rw [LinearMap.mem_ker]
-    simp only [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, sub_eq_zero,
+    simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, sub_eq_zero,
       LinearEquiv.coe_toLinearMap]
   have hmemω2 : ∀ v : V, v ∈ LinearMap.ker ((x : V →ₗ[F] V) - ω ^ 2 • 1) ↔
       x v = ω ^ 2 • v := by
     intro v
     rw [LinearMap.mem_ker]
-    simp only [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, sub_eq_zero,
+    simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, sub_eq_zero,
       LinearEquiv.coe_toLinearMap]
   have hmemB : ∀ v : V, v ∈ LinearMap.ker ((r : V →ₗ[F] V) - 1) ↔ r v = v := by
     intro v
     rw [LinearMap.mem_ker]
-    simp only [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero,
+    simp only [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero,
       LinearEquiv.coe_toLinearMap]
   have hA1inv : ∀ w ∈ LinearMap.ker ((x : V →ₗ[F] V) - 1),
       r w ∈ LinearMap.ker ((x : V →ₗ[F] V) - 1) := by

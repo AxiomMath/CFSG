@@ -45,7 +45,9 @@ private theorem ggKGEd_mem_centralizer_iff
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro h
-    rw [← hwγ, ← map_mul, ← map_mul, h]
+    rw [← hwγ]
+    show ggKGExcY F e * ggKGExcY F w = ggKGExcY F w * ggKGExcY F e
+    rw [← map_mul, ← map_mul, h.eq]
   · intro h
     apply ggKGEd_Y_injective F
     rw [map_mul, map_mul, hwγ]

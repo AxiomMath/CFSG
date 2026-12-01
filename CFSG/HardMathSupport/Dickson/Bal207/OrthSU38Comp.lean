@@ -242,7 +242,7 @@ theorem eq_one_of_commute_specialBlock {p : ℕ} {x : V ≃ₗ[K] V} (hx : OddOr
       have h0 : (g ^ 2) (w : V) = (w : V) := by
         rw [hg2]
         rfl
-      rwa [pow_two, LinearEquiv.mul_apply] at h0
+      rwa [pow_two, mul_apply_eq_comp] at h0
     rw [hcw w, hcw (c • w), smul_smul] at h1
     exact h1
   obtain ⟨w, hw, hw0⟩ := (Submodule.ne_bot_iff _).mp

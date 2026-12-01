@@ -104,10 +104,10 @@ theorem fixes_line_of_two_power (W : Submodule (ZMod 2) V)
       induction n with
       | zero => simp
       | succ n ih =>
-        rw [show 3 * (n + 1) = 3 * n + 3 by omega, pow_add, Module.End.mul_apply, h3, ih]
+        rw [show 3 * (n + 1) = 3 * n + 3 by omega, pow_add, mul_apply_eq_comp, h3, ih]
     have hshift : ∀ r q : ℕ, (A ^ (r + 3 * q)) y₀ = (A ^ r) y₀ := by
       intro r q
-      rw [pow_add, Module.End.mul_apply, hper q]
+      rw [pow_add, mul_apply_eq_comp, hper q]
     have h1 := hshift (2 ^ k % 3) (2 ^ k / 3)
     rw [Nat.mod_add_div, hA y₀ hy₀] at h1
     exact h1.symm
@@ -119,7 +119,7 @@ theorem fixes_line_of_two_power (W : Submodule (ZMod 2) V)
     have hpk : 0 < 2 ^ k := pow_pos (by norm_num) k
     obtain ⟨m, hm⟩ : ∃ m, 2 ^ k = m + 1 := ⟨2 ^ k - 1, by omega⟩
     have hpow : (A ^ (2 ^ k)) y₀ = 0 := by
-      rw [hm, pow_succ, Module.End.mul_apply, hab, map_zero]
+      rw [hm, pow_succ, mul_apply_eq_comp, hab, map_zero]
     exact hy₀ne ((hA y₀ hy₀).symm.trans hpow)
   ·
     exfalso
@@ -129,12 +129,12 @@ theorem fixes_line_of_two_power (W : Submodule (ZMod 2) V)
       rw [map_add, hAS, hab]
       exact hcancel _ _
     have h3 : (A ^ 3) y₀ = y₀ := by
-      rw [pow_succ, pow_succ, pow_one, Module.End.mul_apply, Module.End.mul_apply, hab, hAS, hz]
+      rw [pow_succ, pow_succ, pow_one, mul_apply_eq_comp, mul_apply_eq_comp, hab, hAS, hz]
     have hf := hfix_of_cube h3
     rcases hr12 with h1 | h1
     · rw [h1, pow_one, hab] at hf
       exact hSne_y0 hf
-    · rw [h1, pow_two, Module.End.mul_apply, hab, hAS] at hf
+    · rw [h1, pow_two, mul_apply_eq_comp, hab, hAS] at hf
       exact hSne0 (add_right_cancel (hf.trans (zero_add y₀).symm))
   ·
     simp only [one_smul, zero_smul, add_zero] at hab
@@ -152,12 +152,12 @@ theorem fixes_line_of_two_power (W : Submodule (ZMod 2) V)
       rw [map_add, hab, hAS]
       exact hcancel _ _
     have h3 : (A ^ 3) y₀ = y₀ := by
-      rw [pow_succ, pow_succ, pow_one, Module.End.mul_apply, Module.End.mul_apply, hab, hz, hAS]
+      rw [pow_succ, pow_succ, pow_one, mul_apply_eq_comp, mul_apply_eq_comp, hab, hz, hAS]
     have hf := hfix_of_cube h3
     rcases hr12 with h1 | h1
     · rw [h1, pow_one, hab] at hf
       exact hSne0 (add_left_cancel (hf.trans (add_zero y₀).symm))
-    · rw [h1, pow_two, Module.End.mul_apply, hab, hz] at hf
+    · rw [h1, pow_two, mul_apply_eq_comp, hab, hz] at hf
       exact hSne_y0 hf
 
 end TwoPower
@@ -168,11 +168,11 @@ variable {Γ : Type*} [Group Γ] {V : Type*} [AddCommGroup V] [Module (ZMod 2) V
 
 private theorem rep_inv_apply_apply_aux (ρ : Representation (ZMod 2) Γ V) (g : Γ) (y : V) :
     ρ g⁻¹ (ρ g y) = y := by
-  rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 private theorem rep_apply_inv_apply_aux (ρ : Representation (ZMod 2) Γ V) (g : Γ) (y : V) :
     ρ g (ρ g⁻¹ y) = y := by
-  rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
 
 private def planeAction (ρ : Representation (ZMod 2) Γ V) (W : Submodule (ZMod 2) V)
     (P : Subgroup Γ) (hPW : ∀ p ∈ P, ∀ y ∈ W, ρ p y ∈ W) : P →* Equiv.Perm W where
@@ -182,7 +182,7 @@ private def planeAction (ρ : Representation (ZMod 2) Γ V) (W : Submodule (ZMod
       left_inv := fun y => Subtype.ext (rep_inv_apply_apply_aux ρ (p : Γ) y.1)
       right_inv := fun y => Subtype.ext (rep_apply_inv_apply_aux ρ (p : Γ) y.1) }
   map_one' := Equiv.ext fun y => Subtype.ext (by simp)
-  map_mul' p q := Equiv.ext fun y => Subtype.ext (by simp [Module.End.mul_apply])
+  map_mul' p q := Equiv.ext fun y => Subtype.ext (by simp [mul_apply_eq_comp])
 
 private theorem perfect_map_trivial_of_solvable {G H : Type*} [Group G] [Group H]
     [Group.IsSolvable H] [Group.IsPerfect G] (f : G →* H) (g : G) : f g = 1 := by
@@ -280,7 +280,7 @@ theorem norm_apply_mem_range_piE (ρ : Representation (ZMod 2) Γ V) {g : Γ}
   obtain ⟨z, rfl⟩ := hy
   refine ⟨ρ g z, ?_⟩
   have := LinearMap.congr_fun (conj_mul_piE ρ hA) z
-  rw [Module.End.mul_apply, Module.End.mul_apply] at this
+  rw [mul_apply_eq_comp, mul_apply_eq_comp] at this
   rw [this]
 
 theorem closure_fixes_block [FiniteDimensional (ZMod 2) V] (ρ : Representation (ZMod 2) Γ V)
@@ -294,7 +294,7 @@ theorem closure_fixes_block [FiniteDimensional (ZMod 2) V] (ρ : Representation 
         obtain ⟨hg1, hg2⟩ := hg
         obtain ⟨hh1, hh2⟩ := hh
         refine ⟨(stabSubgroup ι w₁).mul_mem hg1 hh1, fun y hy => ?_⟩
-        rw [map_mul, Module.End.mul_apply, hh2 y hy, hg2 y hy]
+        rw [map_mul, mul_apply_eq_comp, hh2 y hy, hg2 y hy]
       one_mem' := by
         refine ⟨(stabSubgroup ι w₁).one_mem, fun y _ => ?_⟩
         simp
@@ -313,7 +313,7 @@ theorem closure_fixes_block [FiniteDimensional (ZMod 2) V] (ρ : Representation 
     have hpow : ρ (s ^ (2 ^ k)) = ρ s ^ (2 ^ k) := map_pow ρ s (2 ^ k)
     have hA : ∀ z ∈ LinearMap.range (eK ρ ι w₁), (ρ s ^ (2 ^ k)) z = z := by
       intro z _
-      rw [← hpow, hk, map_one, Module.End.one_apply]
+      rw [← hpow, hk, map_one, one_apply_eq_self]
     refine (hKmem s).mpr ⟨hsStab, fun y hy => ?_⟩
     exact fixes_line_of_two_power (LinearMap.range (eK ρ ι w₁)) hdim (ρ (ι v₀)) (ρ s)
       (fun z hz => apply_mem_range_eK ρ ι w₁ v₀ hz)
@@ -365,8 +365,8 @@ theorem rho_apply_basis22 (b : Fin 2 ⊕ (Fin 10 × Fin 2) → V) {r : Fin 10 �
       ρ (r (σ i)) ((ρ (ι v₀) ^ ((w₁ ⬝ᵥ u i j) * (w₁ ⬝ᵥ v₀)⁻¹).val) x) := by
     rw [hb i j]
     have e : ρ n (ρ (r i) ((ρ (ι v₀) ^ (j : ℕ)) x)) = ρ (n * r i * ι v₀ ^ (j : ℕ)) x := by
-      rw [map_mul, map_mul, map_pow, Module.End.mul_apply, Module.End.mul_apply]
-    rw [e, hdec i j, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, hs i j,
+      rw [map_mul, map_mul, map_pow, mul_apply_eq_comp, mul_apply_eq_comp]
+    rw [e, hdec i j, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hs i j,
       apply_ι_of_mem_range_eK ρ ι hv₀ (u i j) hx]
   rw [h1, pow_apply_eq_coef hT2, map_add, map_smul, map_smul, hb (σ i) 0, hb (σ i) 1]
   simp

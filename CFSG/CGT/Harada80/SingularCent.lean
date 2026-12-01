@@ -81,7 +81,7 @@ theorem fixed_eq_span_of_isRootElt (hQ : (polarBilin Q).Nondegenerate)
       hx _ hconj
     have h := congrArg (s : V ≃ₗ[ZMod 2] V) hxfix
     change e ((s : V ≃ₗ[ZMod 2] V) x) = (s : V ≃ₗ[ZMod 2] V) x
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hcases := eq_span_or_eq_orth (Q := Q) hQ h5 ha F hspanF hFperp hFinv
   change v ∈ F ↔ v ∈ (ZMod 2) ∙ a
   rcases hcases with h | h
@@ -137,7 +137,7 @@ theorem mem_span_sub_of_isRootElt (hQ : (polarBilin Q).Nondegenerate)
         change (s : V ≃ₗ[ZMod 2] V) (e v - v) =
           ((s : V ≃ₗ[ZMod 2] V) * e * ((s : V ≃ₗ[ZMod 2] V))⁻¹)
             ((s : V ≃ₗ[ZMod 2] V) v) - (s : V ≃ₗ[ZMod 2] V) v
-        simp [LinearEquiv.mul_apply]
+        simp [mul_apply_eq_comp]
       rw [hy]
       exact Submodule.subset_span ⟨_, hconj, s.app v, rfl⟩
     have hgenA : (s : V ≃ₗ[ZMod 2] V) '' ({a} : Set V) ⊆

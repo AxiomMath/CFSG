@@ -204,7 +204,7 @@ theorem ggQ2s08k4_sgn_mul_diag_signScalar
   intro k
   change (ggQ2s08k4_sgn f a * ggQ2s08k4_diag f (ggQ2s08k4_signScalar S)
       (ggQ2s08k4_signScalar_ne S)) (f k) = _
-  rw [LinearEquiv.mul_apply, ggQ2s08k4_diag_apply, map_smul, ggQ2s08k4_sgn_apply,
+  rw [mul_apply_eq_comp, ggQ2s08k4_diag_apply, map_smul, ggQ2s08k4_sgn_apply,
     ggQ2s08k4_diag_apply, ggQ2s08k4_signScalar_insert a S ha]
   simp only
   rw [smul_smul, mul_comm]
@@ -221,7 +221,7 @@ theorem ggQ2s08k4_pairDiag_mul_diag_starScalar
   intro k
   change (ggQ2s08k4_pairDiag f i0 a * ggQ2s08k4_diag f (ggQ2s08k4_starScalar i0 T)
       (ggQ2s08k4_starScalar_ne i0 T)) (f k) = _
-  rw [LinearEquiv.mul_apply, ggQ2s08k4_diag_apply, map_smul, ggQ2s08k4_pairDiag_apply,
+  rw [mul_apply_eq_comp, ggQ2s08k4_diag_apply, map_smul, ggQ2s08k4_pairDiag_apply,
     ggQ2s08k4_diag_apply, ggQ2s08k4_starScalar_insert i0 a T ha]
   simp only [Pi.mul_apply, ggQ2s08k4_pairScalar]
   rw [smul_smul, mul_comm]
@@ -289,7 +289,7 @@ theorem ggQ2s08k4_mono_split
   apply ggQ2s08k4_eq_of_basis
   intro i
   change g (f i) = (ggQ2s08k4_permM f σ * ggQ2s08k4_diag f ε hε) (f i)
-  rw [hgε i, LinearEquiv.mul_apply, ggQ2s08k4_diag_apply, map_smul, ggQ2s08k4_permM_apply]
+  rw [hgε i, mul_apply_eq_comp, ggQ2s08k4_diag_apply, map_smul, ggQ2s08k4_permM_apply]
 
 theorem ggQ2s08k4_mono_mem
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {N : ℕ}

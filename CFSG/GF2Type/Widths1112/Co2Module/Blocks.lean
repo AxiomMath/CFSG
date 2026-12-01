@@ -195,7 +195,7 @@ theorem exists_basis_of_blocks22 (hV : Module.finrank (ZMod 2) V = 22) {R : Fins
     intro v _
     have hv : v = piE ρ ι v + ∑ i, eK ρ ι (w i) v := by
       have h := LinearMap.congr_fun hsum v
-      simp only [LinearMap.add_apply, LinearMap.sum_apply, Module.End.one_apply] at h
+      simp only [LinearMap.add_apply, LinearMap.sum_apply, one_apply_eq_self] at h
       rw [add_comm]
       exact h.symm
     rw [hv]

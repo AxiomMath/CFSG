@@ -627,6 +627,7 @@ theorem centralizer_pairGL {κ : Type*} [Fintype κ] [DecidableEq κ] {p q : κ}
           · exact Or.inr (not_or.mp hb))
       exact (CFSG.SeitzReduction.OmegaPilot.commute_of_mem_suppGL_of_disjoint hST hg hP).eq
     · rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff]
+      exact Commute.refl _
 theorem centralizer_betaStd (m : ℕ) :
     Subgroup.centralizer ({betaStd m} : Set (GL (BlkIdx 1 m) (ZMod 2))) =
       leviB m ⊔ Subgroup.zpowers (betaStd m) := by

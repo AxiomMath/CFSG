@@ -20,7 +20,7 @@ theorem exists_isometry_theta0_of_setting {G : Type*} [Group G] [Finite G] (S : 
   have h3' : ∀ v, (θ : S.Qt ≃ₗ[ZMod 2] S.Qt) ((θ : S.Qt ≃ₗ[ZMod 2] S.Qt)
       ((θ : S.Qt ≃ₗ[ZMod 2] S.Qt) v)) = v := fun v => by
     have h := congrArg (fun g : S.O => (g : S.Qt ≃ₗ[ZMod 2] S.Qt) v) h3
-    simpa [pow_succ, LinearEquiv.mul_apply] using h
+    simpa [pow_succ, mul_apply_eq_comp] using h
   exact exists_isometry_theta0 (θ := ((θ : S.Qt ≃ₗ[ZMod 2] S.Qt) : S.Qt →ₗ[ZMod 2] S.Qt))
     S.q_nondegenerate (by rw [S.finrank_Qt_eq_two_mul_width, hw])
     (fun v => TauCeti.QuadraticMap.mem_orthogonalGroup_iff.1 θ.2 v) h3' hfix

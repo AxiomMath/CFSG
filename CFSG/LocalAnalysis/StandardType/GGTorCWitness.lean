@@ -143,7 +143,7 @@ theorem exists_weylB_automizer [CharP F 2] {p n : ℕ} (hp : p.Prime) (hp2 : p �
     apply le_antisymm
     · have hgenM : Subgroup.closure (Set.range (CoxeterMatrix.B n).simple) = ⊤ := by
         simpa only [CoxeterMatrix.toCoxeterSystem_simple] using
-          (CoxeterMatrix.B n).toCoxeterSystem.subgroup_closure_range_simple
+          (CoxeterMatrix.B n).toCoxeterSystem.subgroupClosure_range_simple
       rw [MonoidHom.range_eq_map, ← hgenM, MonoidHom.map_closure, Subgroup.closure_le]
       rintro _ ⟨_, ⟨k, rfl⟩, rfl⟩
       have heq : ρ ((CoxeterMatrix.B n).simple k) = ggConjAut (scalarA E) (hn k) := by

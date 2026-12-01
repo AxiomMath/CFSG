@@ -146,7 +146,7 @@ theorem famF_concl_sign_of_block (hK : ringChar K ≠ 2) (hK3 : Nat.card K ≠ 3
       have e := (hc' _ (Iᶜ.equivFin.symm a).2 (Iᶜ.equivFin.symm b)).1
       rw [hD, blkScal_apply_mem _ _ (Iᶜ.equivFin.symm a).2 (Iᶜ.equivFin.symm b).2] at e
       simp only [Subtype.coe_eta, Equiv.apply_symm_apply] at e
-      rw [e, Matrix.smul_apply, one_apply]
+      rw [e, Matrix.smul_apply, Matrix.one_apply]
       by_cases hab : a = b
       · subst hab
         simp

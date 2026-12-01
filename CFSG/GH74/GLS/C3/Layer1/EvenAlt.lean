@@ -30,7 +30,9 @@ theorem centralizer_singleton_mulEquiv {A B : Type*} [Group A] [Group B] (e : A 
     · rintro ⟨c, hc, rfl⟩
       have hc' : c ∈ centralizer ({a} : Set A) := hc
       rw [mem_centralizer_singleton_iff] at hc'
-      rw [MulEquiv.coe_toMonoidHom, mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hc']
+      rw [MulEquiv.coe_toMonoidHom, mem_centralizer_singleton_iff]
+      show e c * e a = e a * e c
+      rw [← map_mul, ← map_mul, hc']
     · intro hb
       refine ⟨e.symm b, ?_, by simp⟩
       show e.symm b ∈ centralizer ({a} : Set A)

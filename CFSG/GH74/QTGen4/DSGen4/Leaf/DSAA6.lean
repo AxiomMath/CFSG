@@ -187,22 +187,23 @@ theorem dsa6_A5Par {G : Type} [Group G] [Finite4 G] {L1 L2 S : Subgroup G} (h : 
     A5Par L1 (L1 ⊔ bigB L1 L2 S) :=
   A5Par.of_hyp111R (Finite4.gen4 (G := G)) h.hyp h.ns1
 
-theorem dsa6_Q_le [DSLeaf LeafFrattiniChief] {G : Type} [Group G] [Finite4 G]
+theorem dsa6_Q_le (hFrattiniChief : DSLeaf LeafFrattiniChief) {G : Type} [Group G] [Finite4 G]
     {L1 L2 S : Subgroup G} (h : DSAHyp L1 L2 S) (hQ : Nat.card (dsQ L1 L2 S) = 16) :
     dsQ L1 L2 S ≤ L1 := by
-  have hA := frattini_chief (dsa6_A5Par h)
+  have hA := frattini_chief hFrattiniChief (dsa6_A5Par h)
   have hΦ := dsa6_frattini_eq_bot hA hQ
   rw [hΦ] at hA
   exact dsa6_le_of_chief hA
 
-theorem dsa6_S_le [DSLeaf LeafFrattiniChief] [DSLeaf LeafDSANoField] [DSLeaf LeafDSACaseIStep4]
+theorem dsa6_S_le (hFrattiniChief : DSLeaf LeafFrattiniChief) (hDSANoField : DSLeaf LeafDSANoField)
+    (hDSACaseIStep4 : DSLeaf LeafDSACaseIStep4)
     {G : Type} [Group G] [Finite4 G] {L1 L2 S : Subgroup G} (h : DSAHyp L1 L2 S)
     (c1 : ⁅dsZi L1 S, L1⁆ ≠ ⊥) (c2 : ⁅dsZi L2 S, L2⁆ ≠ ⊥) : S ≤ L1 ⊓ L2 := by
-  have hs := dsa_case_i_step4 h c1 c2
-  have hQ1 := dsa6_Q_le h hs.2.2.1.2
-  have hQ2 := dsa6_Q_le h.symm hs.2.2.2.2
-  have e1 := (dsa_no_field h).1
-  have e2 := (dsa_no_field h).2.1
+  have hs := dsa_case_i_step4 hDSACaseIStep4 h c1 c2
+  have hQ1 := dsa6_Q_le hFrattiniChief h hs.2.2.1.2
+  have hQ2 := dsa6_Q_le hFrattiniChief h.symm hs.2.2.2.2
+  have e1 := (dsa_no_field hDSANoField h).1
+  have e2 := (dsa_no_field hDSANoField h).2.1
   exact le_inf (e1.le.trans (sup_le inf_le_right hQ1)) (e2.le.trans (sup_le inf_le_right hQ2))
 
 theorem dsa6_card_quot {X : Type} [Group X] (hq : IsL2Quot 2 X) : Nat.card X = 60 := by
@@ -1391,6 +1392,7 @@ theorem dsa6_A5_fixed {G : Type} [Group G] [Finite G] {L W : Subgroup G}
       exact Nat.factorial_dvd_factorial hWc
     exact (Subgroup.card_subgroup_dvd_card _).trans h1
   obtain ⟨ψ⟩ := CFSG.Quasithin.S1421QA17.nonempty_mulEquiv_alt5_of_isL2Quot_two hq
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hsimp : IsSimpleGroup (oTwoQuot ↥L) := ψ.isSimpleGroup
   set π : ↥L →* (↥L ⧸ O) := QuotientGroup.mk' O with hπ
   have hKn : K.Normal := MonoidHom.normal_ker φ
@@ -1789,17 +1791,18 @@ theorem dsa6_normalizes_K {G : Type} [Group G] {P L Q S : Subgroup G}
     rw [e] at h
     exact h
 
-theorem dsa6_core [DSLeaf LeafFrattiniChief] [DSLeaf LeafDSANoField] [DSLeaf LeafDSACaseIStep4]
-    [DSLeaf LeafDSACaseIOffender] [DSLeaf LeafDSACaseIFrattini] [DSLeaf LeafSylowS]
+theorem dsa6_core (hFrattiniChief : DSLeaf LeafFrattiniChief) (hDSANoField : DSLeaf LeafDSANoField)
+    (hDSACaseIStep4 : DSLeaf LeafDSACaseIStep4) (hDSACaseIOffender : DSLeaf LeafDSACaseIOffender)
+    (hDSACaseIFrattini : DSLeaf LeafDSACaseIFrattini) (hSylowS : DSLeaf LeafSylowS)
     {G : Type} [Group G] [Finite4 G]
     {L1 L2 S : Subgroup G} (h : DSAHyp L1 L2 S) (c1 : ⁅dsZi L1 S, L1⁆ ≠ ⊥)
     (c2 : ⁅dsZi L2 S, L2⁆ ≠ ⊥) : bigB L1 L2 S ≤ L1 ⊓ L2 := by
-  have hFr := dsa_case_i_frattini h c1 c2
-  have hst := dsa_case_i_step4 h c1 c2
-  have hoff := dsa_case_i_offender h c1 c2
-  have hnf := dsa_no_field h
-  have hnf' := dsa_no_field h.symm
-  have hSL := dsa6_S_le h c1 c2
+  have hFr := dsa_case_i_frattini hDSACaseIFrattini h c1 c2
+  have hst := dsa_case_i_step4 hDSACaseIStep4 h c1 c2
+  have hoff := dsa_case_i_offender hDSACaseIOffender h c1 c2
+  have hnf := dsa_no_field hDSANoField h
+  have hnf' := dsa_no_field hDSANoField h.symm
+  have hSL := dsa6_S_le hFrattiniChief hDSANoField hDSACaseIStep4 h c1 c2
   have hS1 : S ≤ L1 := hSL.trans inf_le_left
   have hS2 : S ≤ L2 := hSL.trans inf_le_right
   have hsum : dsQ L1 L2 S ⊔ dsQ L2 L1 S = S := hst.1
@@ -1821,18 +1824,18 @@ theorem dsa6_core [DSLeaf LeafFrattiniChief] [DSLeaf LeafDSANoField] [DSLeaf Lea
     have h4 := hoff.2.2.2.2.2.2
     rw [hZ1, hZ2] at h4
     exact h4
-  have hQ1L1 : dsQ L1 L2 S ≤ L1 := dsa6_Q_le h hQ1c
-  have hQ2L2 : dsQ L2 L1 S ≤ L2 := dsa6_Q_le h.symm hQ2c
-  have hSylB : IsSylowTwoOf S (bigB L1 L2 S) := (sylow_s h.hyp).1
+  have hQ1L1 : dsQ L1 L2 S ≤ L1 := dsa6_Q_le hFrattiniChief h hQ1c
+  have hQ2L2 : dsQ L2 L1 S ≤ L2 := dsa6_Q_le hFrattiniChief h.symm hQ2c
+  have hSylB : IsSylowTwoOf S (bigB L1 L2 S) := (sylow_s hSylowS h.hyp).1
   have hSB : S ≤ bigB L1 L2 S := hSylB.1
-  have hSylB' : IsSylowTwoOf S (bigB L2 L1 S) := (sylow_s h.symm.hyp).1
+  have hSylB' : IsSylowTwoOf S (bigB L2 L1 S) := (sylow_s hSylowS h.symm.hyp).1
   have hBc : bigB L2 L1 S = bigB L1 L2 S := bigB_comm L1 L2 S
   have hQ1S : dsQ L1 L2 S ≤ S := le_sup_left.trans hsum.le
   have hQ2S : dsQ L2 L1 S ≤ S := le_sup_right.trans hsum.le
   have hq1 : IsL2Quot 2 (oTwoQuot ↥L1) := (dsa6_A5Par h).quot
   have hq2 : IsL2Quot 2 (oTwoQuot ↥L2) := (dsa6_A5Par h.symm).quot
   obtain ⟨k, hko, hBk, hidx, hK1card, hK1B, hL1B, hpc1, hcL1⟩ :=
-    dsa6_side h.hyp hq1 hS1 hQ1L1 hsum hQ1c (dsa_no_field h).2.2 hSylB
+    dsa6_side h.hyp hq1 hS1 hQ1L1 hsum hQ1c (dsa_no_field hDSANoField h).2.2 hSylB
   obtain ⟨k2, hko2, hB2k, hidx2, hK2card, hK2B, hL2B, hpc2, hcL2⟩ :=
     dsa6_side h.symm.hyp hq2 hS2 hQ2L2 hsum' hQ2c hnf'.2.2 hSylB'
   rw [hBc] at hB2k hidx2 hK2card hK2B hL2B
@@ -1936,8 +1939,12 @@ theorem dsa6_core [DSLeaf LeafFrattiniChief] [DSLeaf LeafDSANoField] [DSLeaf Lea
       (F1.inf_bigB_eq_borelOf h.hyp) hB2eq hL1B hL2B
       (by omega) (by omega) hK1B hK2B hQK1 hK2Q hK1N hK1c hK1L hK2N hK2c hK2L hKZ1 hKZ2 hSK1 hSK2
 
-theorem leafDSAA6 [DSLeaf LeafDSANoField] [DSLeaf LeafDSACaseIOffender] [DSLeaf LeafDSACaseIFrattini] [DSLeaf LeafDSACaseIStep4] [DSLeaf LeafM2] [DSLeaf LeafM3] [DSLeaf LeafSylowS] [DSLeaf LeafFrattiniChief] : LeafDSAA6 := by
+theorem leafDSAA6 (hDSANoField : DSLeaf LeafDSANoField) (hDSACaseIOffender : DSLeaf LeafDSACaseIOffender)
+    (hDSACaseIFrattini : DSLeaf LeafDSACaseIFrattini) (hDSACaseIStep4 : DSLeaf LeafDSACaseIStep4)
+    (_hM2 : DSLeaf LeafM2) (_hM3 : DSLeaf LeafM3) (hSylowS : DSLeaf LeafSylowS)
+    (hFrattiniChief : DSLeaf LeafFrattiniChief) : LeafDSAA6 := by
   intro G _ _ L1 L2 S h c1 c2
-  exact dsa6_core h c1 c2
+  exact dsa6_core hFrattiniChief hDSANoField hDSACaseIStep4 hDSACaseIOffender hDSACaseIFrattini
+    hSylowS h c1 c2
 
 end CFSG.GH74.QTGen4.DSGen4

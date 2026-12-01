@@ -513,7 +513,7 @@ theorem exists_elemAbelian_ge [Finite G] {B : Subgroup G} (hB : IsElemAbelian 3 
         intro c hc
         refine ⟨hc, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
         have := hB.1.is_comm.comm ⟨c, hc⟩ ⟨x, hxB⟩
-        simpa using congrArg Subtype.val this
+        exact congrArg Subtype.val this
       exact Subgroup.card_le_of_le (hBle.trans le_sup_left)
     · have hxn : x ∉ B ⊓ Cen x := fun h => hxB h.1
       rw [card_sup_zpowers_of_pow_three_eq_one hx3 hxn hcomm]
@@ -543,10 +543,12 @@ theorem Cen_conj (n x : G) : Cen (n * x * n⁻¹) = GLBConj n⁻¹ (Cen x) := by
   · intro h
     simp only [inv_inv]
     have := congrArg (fun t => n⁻¹ * t * n) h
+    rw [commute_iff_eq]
     simpa [mul_assoc] using this
   · intro h
     simp only [inv_inv] at h
     have := congrArg (fun t => n * t * n⁻¹) h
+    rw [commute_iff_eq]
     simpa [mul_assoc] using this
 
 end PureGroup

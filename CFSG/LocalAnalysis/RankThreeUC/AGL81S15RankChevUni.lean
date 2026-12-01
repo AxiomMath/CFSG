@@ -41,7 +41,7 @@ theorem one_le_padicValInt_neg_pow_sub_one {r q : ℕ} [hr : Fact r.Prime] (hrq 
   have hdvd : (r : ℤ) ∣ (-(q : ℤ)) ^ orderOf (-(q : ZMod r)) - 1 := by
     rw [dvd_pow_sub_one_iff, ordMod_neg_natCast]
   have hne := pow_sub_one_ne_zero hc2 hpos.ne'
-  exact one_le_padicValNat_of_dvd (by simpa using hne) (Int.natCast_dvd.1 hdvd)
+  exact one_le_multiplicity_of_dvd (by simpa using hne) (Int.natCast_dvd.1 hdvd)
 
 theorem card_scalars_statedSU_dvd {F : Type} [Field F] [Finite F] {p f m : ℕ} (hp : p.Prime)
     (hF : Nat.card F = (p ^ f) ^ 2) (hm : 1 ≤ m) :

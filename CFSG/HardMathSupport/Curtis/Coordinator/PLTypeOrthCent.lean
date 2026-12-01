@@ -53,7 +53,7 @@ def conjAutC (e : W ≃ₗ[ZMod 2] (Fin n → ZMod 2)) :
   invFun f := e.trans (f.trans e.symm)
   left_inv f := LinearEquiv.ext fun v => by simp
   right_inv f := LinearEquiv.ext fun v => by simp
-  map_mul' f g := LinearEquiv.ext fun v => by simp [LinearEquiv.mul_apply]
+  map_mul' f g := LinearEquiv.ext fun v => by simp
 
 def theta (e : W ≃ₗ[ZMod 2] (Fin n → ZMod 2)) :
     LinearMap.GeneralLinearGroup (ZMod 2) W ≃* GL (Fin n) (ZMod 2) :=
@@ -127,7 +127,7 @@ theorem mem_derived_iff (g : LinearMap.GeneralLinearGroup (ZMod 2) W) :
     have := (theta e).injective hgg
     rwa [← this]
 
-theorem theta_reflection [CharP (ZMod 2) 2] {w : W} (hw : Q w = 1)
+theorem theta_reflection {w : W} (hw : Q w = 1)
     {t : LinearMap.GeneralLinearGroup (ZMod 2) W}
     (ht : ∀ x, (t : W →ₗ[ZMod 2] W) x = x + QuadraticMap.polar Q w x • w) :
     theta e t = symmetryGL (coordForm e Q) (e w) := by
@@ -142,7 +142,7 @@ theorem map_centralizer_theta (t : LinearMap.GeneralLinearGroup (ZMod 2) W) :
       Subgroup.centralizer {theta e t} := by
   ext A
   rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
+    Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq]
   constructor
   · intro h
     have := congrArg (theta e) h

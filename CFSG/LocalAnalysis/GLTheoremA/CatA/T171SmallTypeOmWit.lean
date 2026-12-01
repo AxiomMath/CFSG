@@ -235,7 +235,7 @@ theorem exists_twoLocal_of_fiveFrameData (hQ : (QuadraticMap.polarBilin Q).Nonde
         exact rot_apply_of_perp (hp i) (horth e heW i).1 (horth e heW i).2
     | one => rfl
     | mul x y hx hy ihx ihy =>
-        rw [Subgroup.coe_mul, LinearEquiv.mul_apply, ihy, ihx]
+        rw [Subgroup.coe_mul, mul_apply_eq_comp, ihy, ihx]
     | inv x hx ih =>
         have h1 : ((x : ↥(orthDerived Q)) : V ≃ₗ[ZMod 2] V).symm e = e :=
           (congrArg ((x : ↥(orthDerived Q)) : V ≃ₗ[ZMod 2] V).symm ih.symm).trans

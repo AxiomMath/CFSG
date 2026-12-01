@@ -24,10 +24,10 @@ theorem map_centralizer_eq {G M : Type*} [Group G] [Group M] {ρ : G →* M}
   · rintro ⟨x, hx, rfl⟩
     have hx' := Subgroup.mem_centralizer_singleton_iff.mp hx
     refine Subgroup.mem_inf.mpr ⟨⟨x, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [← map_mul, ← map_mul, hx']
+    exact hx'.map ρ
   · intro hy
     obtain ⟨⟨x, rfl⟩, hc⟩ := Subgroup.mem_inf.mp hy
-    have hc' := Subgroup.mem_centralizer_singleton_iff.mp hc
+    have hc' : ρ x * ρ z = ρ z * ρ x := (Subgroup.mem_centralizer_singleton_iff.mp hc).eq
     refine ⟨x, Subgroup.mem_centralizer_singleton_iff.mpr ?_, rfl⟩
     apply hρ
     rw [map_mul, map_mul, hc']

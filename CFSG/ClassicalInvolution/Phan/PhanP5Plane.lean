@@ -53,7 +53,6 @@ theorem FJ_of_incl_mem_planeA {ε : F} {hε : ε ≠ 0} {h4 : (4 : F) ≠ 0}
   rw [this, e1]
   ring
 
-set_option linter.unnecessarySeqFocus false in
 theorem incl_mem_planeA_of_FJ (ε : F) (hε : ε ≠ 0) (h4 : (4 : F) ≠ 0)
     {M : Matrix (Fin 2) (Fin 2) F} (hM : FJ ε M) : (frame0 (F := F)).incl M ∈ planeA ε hε h4 := by
   obtain ⟨h1, h2'⟩ := hM
@@ -115,20 +114,20 @@ variable {F : Type} [Field F]
   mul_mem' {a b} ha hb := by
     refine ⟨mul_mem ha.1 hb.1, fun x hx => ?_⟩
     have hbx : spinAction (quadPlus 4 F) b x ∈ planeA ε hε h4 := (hb.1 x).2 hx
-    rw [map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hb.2 x hx, ha.2 _ hbx]
+    rw [map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hb.2 x hx, ha.2 _ hbx]
   one_mem' := ⟨one_mem _, fun x _ => by simp⟩
   inv_mem' {a} ha := by
     refine ⟨inv_mem ha.1, fun x hx => ?_⟩
     have hy : spinAction (quadPlus 4 F) a⁻¹ x ∈ planeA ε hε h4 := by
       have := (ha.1 (spinAction (quadPlus 4 F) a⁻¹ x)).1
-      rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one] at this
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one] at this
       exact (inv_mem ha.1 x).2 hx
     have h1 := ha.2 _ hy
-    rw [← LinearEquiv.mul_apply (spinAction (quadPlus 4 F) a) (spinAction (quadPlus 4 F) a⁻¹),
+    rw [← mul_apply_eq_comp (spinAction (quadPlus 4 F) a) (spinAction (quadPlus 4 F) a⁻¹),
       ← map_mul, mul_inv_cancel, map_one] at h1
-    simp only [LinearEquiv.coe_one, id_eq] at h1
+    simp only [FunLike.coe_one_eq_id, id_eq] at h1
     have h2 := congrArg (spinAction (quadPlus 4 F) a⁻¹) h1
-    rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one] at h2
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one] at h2
     simpa using h2.symm
 
 variable {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p]

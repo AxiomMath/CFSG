@@ -109,7 +109,7 @@ theorem exists_basis_hypGram2 [FiniteDimensional K V] {B : V →ₛₗ[h.bar] V 
   rw [Module.Basis.reindex_apply, Module.Basis.reindex_apply, Equiv.symm_symm, hw,
     hypGram_apply]
   rcases x with i | i <;> rcases y with j | j <;>
-    simp [hypIndexEquiv, hypGram2, hypPartner, one_apply, eq_comm]
+    simp [hypIndexEquiv, hypGram2, hypPartner, Matrix.one_apply, eq_comm]
 
 end Gram
 

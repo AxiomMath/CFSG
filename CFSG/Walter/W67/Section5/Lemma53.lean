@@ -253,7 +253,7 @@ theorem card_K_inf_centralizer (h4 : s.q % 4 = 3) {t : G} (ht : t ∈ s.K) (h2 :
       obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
       refine Subgroup.mem_inf.mpr ⟨PSL2Sub.emb_mem s.iso y, ?_⟩
       rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-      rw [← map_mul, ← map_mul, hy]
+      exact hy.map ι
   have hF : Nat.card F = s.p ^ s.f := GaloisField.card s.p s.f s.f_pos.ne'
   rw [hset, Subgroup.card_map_of_injective hι]
   exact ((psl2_centralizer_involution F hF s.odd_p s.f_pos ht').2 h4).1
@@ -536,13 +536,12 @@ theorem lemma_5_3_of
     · exact h
   have hJV : s.J ∈ V := Subgroup.mem_sup_left (Subgroup.mem_zpowers _)
   have hT₁V : T₁ ∈ V := Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
-  have hJcJT : s.J ∈ Subgroup.centralizer ({s.J * T₁} : Set G) := by
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    rw [show s.J * T₁ * s.J = s.J * (T₁ * s.J) by group, ← hJT.eq]
+  have hJcJT : s.J ∈ Subgroup.centralizer ({s.J * T₁} : Set G) :=
+    Subgroup.mem_centralizer_singleton_iff.mpr ((Commute.refl s.J).mul_right hJT)
   have hT₁cJ : T₁ ∈ Subgroup.centralizer ({s.J} : Set G) :=
-    Subgroup.mem_centralizer_singleton_iff.mpr hJT.eq.symm
+    Subgroup.mem_centralizer_singleton_iff.mpr hJT.symm
   have hJcT₁ : s.J ∈ Subgroup.centralizer ({T₁} : Set G) :=
-    Subgroup.mem_centralizer_singleton_iff.mpr hJT.eq
+    Subgroup.mem_centralizer_singleton_iff.mpr hJT
   have hQGcen : QG ≤ Subgroup.centralizer ({s.J} : Set G) ⊓
       Subgroup.centralizer ({T₁} : Set G) := by
     have hgen := four_group_odd_centralizer_generation QG s.J T₁ s.orderOf_J hoT₁ hJT

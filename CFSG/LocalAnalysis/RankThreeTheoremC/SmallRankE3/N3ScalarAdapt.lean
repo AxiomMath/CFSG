@@ -62,7 +62,7 @@ theorem scalar_of_commute_Q8D8_aux {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {E :
     intro e
     have h1 : L z (Additive.ofMul e) = (1 : Module.End (ZMod q) (Additive E)) (Additive.ofMul e) := by
       rw [h]
-    rw [hL, Module.End.one_apply] at h1
+    rw [hL, one_apply_eq_self] at h1
     exact Additive.ofMul.injective h1
   have hzc : ∀ s ∈ S, z * s = s * z := (hF.center_iff z hF.z_mem).mpr (Or.inr rfl)
   have hQ : Q8D8Op (L i) (L j) (L r) (L t) (L z) :=
@@ -92,7 +92,7 @@ theorem scalar_of_commute_Q8D8_aux {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {E :
   obtain ⟨a, ha⟩ := (la_scalar h2 hdim hQ hZ1).2 (L g) hgi hgj hgr hgt
   refine ⟨a.val, fun e => ?_⟩
   apply Additive.ofMul.injective
-  rw [← hL g e, ha, LinearMap.smul_apply, Module.End.one_apply, zmod_smul_eq_val,
+  rw [← hL g e, ha, LinearMap.smul_apply, one_apply_eq_self, zmod_smul_eq_val,
     ofMul_pow]
 
 theorem scalar_of_commute_Q8D8 {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {E : Type} [Group E]

@@ -104,8 +104,7 @@ theorem hbigA {π : MulAut ↥E →* Equiv.Perm (Fin 5)}
       (Subgroup.centralizer ({ψ.1.1} : Set (MulAut ↥E))).prod
         (Subgroup.centralizer ({ψ.1.2} : Set (MulAut ↥E))) := by
     ext x
-    simp only [mem_centralizer_singleton_iff, Subgroup.mem_prod, Prod.ext_iff, Prod.fst_mul,
-      Prod.snd_mul]
+    simp only [mem_centralizer_singleton_iff, Subgroup.mem_prod, Prod.commute_iff]
   have hCard : 2 ^ 10 ∣
       Nat.card ↥(Subgroup.centralizer ({ψ.1} : Set (MulAut ↥E × MulAut ↥E))) := by
     rw [hprod, Nat.card_congr (Subgroup.prodEquiv _ _).toEquiv, Nat.card_prod,

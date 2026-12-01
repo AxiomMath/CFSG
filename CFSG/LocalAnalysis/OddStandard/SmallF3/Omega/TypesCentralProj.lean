@@ -93,6 +93,7 @@ theorem map_centralizer_le_centralizer_toProj (s : OGroup Q) :
   rintro x ⟨g, hg, rfl⟩
   refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
   have hg' : g * s = s * g := Subgroup.mem_centralizer_singleton_iff.mp hg
+  show (toProj Q) g * (toProj Q) s = (toProj Q) s * (toProj Q) g
   rw [← map_mul, hg', map_mul]
 
 theorem isConj_piOrth_mul_iff (hQ : Q.Nondegenerate) {s : OGroup Q} (hs : s * s = 1) :

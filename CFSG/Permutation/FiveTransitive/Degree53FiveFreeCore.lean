@@ -73,7 +73,7 @@ private theorem sylow_card_eq_one_of_seven_fixed_four
   have hle := Nat.card_le_card_of_injective f hf
   rw [hglobal] at hle
   let a : Function.End F := (rho g).toFun
-  have ha : a ^ 7 = 1 := by
+  have ha : a^[7] = id := by
     funext x
     change ((rho g) ^ 7) x = x
     rw [← map_pow,← hg,pow_orderOf_eq_one,map_one]
@@ -118,7 +118,7 @@ theorem fixed_card_eq_three_of_seven_fixed_four
   have hgperm : orderOf g.val = 5 := (Subgroup.orderOf_coe g).trans hg
   have hpow : g.val ^ 5 = 1 := by rw [← hgperm,pow_orderOf_eq_one]
   let a : Function.End X := g.val.toFun
-  have ha : a ^ 5 = 1 := by
+  have ha : a^[5] = id := by
     funext x
     change (g.val ^ 5) x = x
     exact congrArg (fun z : Equiv.Perm X => z x) hpow

@@ -24,16 +24,16 @@ theorem commute_of_mem_zpowers189 {a g y : Y} (hg : a * g = g * a)
   exact (Commute.zpow_left hg k).eq
 
 @[expose] def abelianizationEnd189 (P : Subgroup Y) :
-    MulAut P →* AddMonoid.End (Additive (Abelianization P)) where
-  toFun α := MonoidHom.toAdditive (Abelianization.map α.toMonoidHom)
+    MulAut P →* AddMonoid.End (Additive (Group.Abelianization P)) where
+  toFun α := MonoidHom.toAdditive (Group.Abelianization.map α.toMonoidHom)
   map_one' := by
-    show MonoidHom.toAdditive (Abelianization.map (MonoidHom.id P)) =
-      (1 : AddMonoid.End (Additive (Abelianization P)))
-    rw [Abelianization.map_id]
+    show MonoidHom.toAdditive (Group.Abelianization.map (MonoidHom.id P)) =
+      (1 : AddMonoid.End (Additive (Group.Abelianization P)))
+    rw [Group.Abelianization.map_id]
     rfl
   map_mul' α β := by
-    show MonoidHom.toAdditive (Abelianization.map (α.toMonoidHom.comp β.toMonoidHom)) = _
-    rw [← Abelianization.map_comp]
+    show MonoidHom.toAdditive (Group.Abelianization.map (α.toMonoidHom.comp β.toMonoidHom)) = _
+    rw [← Group.Abelianization.map_comp]
     rfl
 
 variable [Finite Y]
@@ -43,21 +43,21 @@ theorem mem_commutator_of_centralizes189 {p : ℕ} [Fact p.Prime] {P A : Subgrou
     (hAP : A ≤ Subgroup.normalizer (P : Set Y)) (hPA : ⁅P, A⁆ = P) {r : Y} (hr : r ∈ P)
     (hcent : ∀ b ∈ A, b * r = r * b) : r ∈ ⁅P, P⁆ := by
   let ρ : A →* MulAut P := P.normalizerMonoidHom.comp (Subgroup.inclusion hAP)
-  let φ : A →* AddMonoid.End (Additive (Abelianization P)) := (abelianizationEnd189 P).comp ρ
-  have hφ : ∀ (b : A) (g : P), φ b (Additive.ofMul (Abelianization.of g)) =
-      Additive.ofMul (Abelianization.of (ρ b g)) := fun _ _ => rfl
+  let φ : A →* AddMonoid.End (Additive (Group.Abelianization P)) := (abelianizationEnd189 P).comp ρ
+  have hφ : ∀ (b : A) (g : P), φ b (Additive.ofMul (Group.Abelianization.of g)) =
+      Additive.ofMul (Group.Abelianization.of (ρ b g)) := fun _ _ => rfl
   have hρ : ∀ (b : A) (g : P), ((ρ b g : P) : Y) = (b : Y) * g * (b : Y)⁻¹ := fun _ _ => rfl
-  have hV : ∃ k : ℕ, Nat.card (Additive (Abelianization P)) = p ^ k := by
-    have hab : IsPGroup p (Abelianization P) :=
-      hP.of_surjective Abelianization.of fun y => QuotientGroup.induction_on y fun g => ⟨g, rfl⟩
+  have hV : ∃ k : ℕ, Nat.card (Additive (Group.Abelianization P)) = p ^ k := by
+    have hab : IsPGroup p (Group.Abelianization P) :=
+      hP.of_surjective Group.Abelianization.of fun y => QuotientGroup.induction_on y fun g => ⟨g, rfl⟩
     obtain ⟨k, hk⟩ := hab.exists_card_eq
     exact ⟨k, (Nat.card_congr Additive.toMul).trans hk⟩
-  let W : AddSubgroup (Additive (Abelianization P)) :=
+  let W : AddSubgroup (Additive (Group.Abelianization P)) :=
     AddSubgroup.closure {u | ∃ b ∈ (⊤ : Subgroup A), ∃ v, u = φ b v - v}
-  have hgen : ∀ (b : A) (v : Additive (Abelianization P)), φ b v - v ∈ W := fun b v =>
+  have hgen : ∀ (b : A) (v : Additive (Group.Abelianization P)), φ b v - v ∈ W := fun b v =>
     AddSubgroup.subset_closure ⟨b, Subgroup.mem_top b, v, rfl⟩
-  let S₀ : Subgroup P := (AddSubgroup.toSubgroup' W).comap Abelianization.of
-  have hS₀ : ∀ g : P, g ∈ S₀ ↔ Additive.ofMul (Abelianization.of g) ∈ W := fun g => Iff.rfl
+  let S₀ : Subgroup P := (AddSubgroup.toSubgroup' W).comap Group.Abelianization.of
+  have hS₀ : ∀ g : P, g ∈ S₀ ↔ Additive.ofMul (Group.Abelianization.of g) ∈ W := fun g => Iff.rfl
   have hle : ⁅P, A⁆ ≤ S₀.map P.subtype := by
     rw [Subgroup.commutator_le]
     intro g hg b hb
@@ -68,14 +68,14 @@ theorem mem_commutator_of_centralizes189 {p : ℕ} [Fact p.Prime] {P A : Subgrou
       simp only [Subgroup.coe_mul, Subgroup.coe_inv, hρ, commutatorElement_def]
       group
     rw [hdecomp, map_mul, map_inv, ofMul_mul, ofMul_inv, ← hφ]
-    have h1 := neg_mem (hgen ⟨b, hb⟩ (Additive.ofMul (Abelianization.of ⟨g, hg⟩)))
-    have h2 : Additive.ofMul (Abelianization.of (⟨g, hg⟩ : P)) +
-        -(φ ⟨b, hb⟩ (Additive.ofMul (Abelianization.of (⟨g, hg⟩ : P)))) =
-        -(φ ⟨b, hb⟩ (Additive.ofMul (Abelianization.of (⟨g, hg⟩ : P))) -
-          Additive.ofMul (Abelianization.of (⟨g, hg⟩ : P))) := by abel
+    have h1 := neg_mem (hgen ⟨b, hb⟩ (Additive.ofMul (Group.Abelianization.of ⟨g, hg⟩)))
+    have h2 : Additive.ofMul (Group.Abelianization.of (⟨g, hg⟩ : P)) +
+        -(φ ⟨b, hb⟩ (Additive.ofMul (Group.Abelianization.of (⟨g, hg⟩ : P)))) =
+        -(φ ⟨b, hb⟩ (Additive.ofMul (Group.Abelianization.of (⟨g, hg⟩ : P))) -
+          Additive.ofMul (Group.Abelianization.of (⟨g, hg⟩ : P))) := by abel
     rw [h2]
     exact h1
-  have hw : Additive.ofMul (Abelianization.of (⟨r, hr⟩ : P)) ∈ W := by
+  have hw : Additive.ofMul (Group.Abelianization.of (⟨r, hr⟩ : P)) ∈ W := by
     obtain ⟨y, hy, hyr⟩ := Subgroup.mem_map.mp (hle (hPA.ge hr))
     have hy' : y = ⟨r, hr⟩ := Subtype.ext hyr
     rw [hy'] at hy
@@ -84,14 +84,14 @@ theorem mem_commutator_of_centralizes189 {p : ℕ} [Fact p.Prime] {P A : Subgrou
     apply Subtype.ext
     rw [hρ]
     exact mul_inv_eq_of_eq_mul (hcent b b.2)
-  have hfix : ∀ b ∈ (⊤ : Subgroup A), φ b (Additive.ofMul (Abelianization.of (⟨r, hr⟩ : P))) =
-      Additive.ofMul (Abelianization.of (⟨r, hr⟩ : P)) := fun b _ => by
+  have hfix : ∀ b ∈ (⊤ : Subgroup A), φ b (Additive.ofMul (Group.Abelianization.of (⟨r, hr⟩ : P))) =
+      Additive.ofMul (Group.Abelianization.of (⟨r, hr⟩ : P)) := fun b _ => by
     rw [hφ, hρr]
   have hQ : Nat.Coprime p (Nat.card (⊤ : Subgroup A)) := by rwa [Subgroup.card_top]
   have h0 := eq_zero_of_mem_commutator_of_fixed hV φ hQ hw hfix
-  have h1 : Abelianization.of (⟨r, hr⟩ : P) = 1 := by simpa using h0
+  have h1 : Group.Abelianization.of (⟨r, hr⟩ : P) = 1 := by simpa using h0
   have h2 : (⟨r, hr⟩ : P) ∈ commutator P := by
-    rw [← Abelianization.ker_of P]
+    rw [← Group.Abelianization.ker_of P]
     exact h1
   rw [← Subgroup.map_subtype_commutator]
   exact ⟨_, h2, rfl⟩
@@ -261,36 +261,36 @@ section Core
 
 variable {H : Type*} [Group H]
 
-theorem of_eq_one_iff189 (g : H) : Abelianization.of g = 1 ↔ g ∈ commutator H := by
-  rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+theorem of_eq_one_iff189 (g : H) : Group.Abelianization.of g = 1 ↔ g ∈ commutator H := by
+  rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
 
-theorem of_surjective189 (v : Abelianization H) : ∃ g : H, Abelianization.of g = v :=
+theorem of_surjective189 (v : Group.Abelianization H) : ∃ g : H, Group.Abelianization.of g = v :=
   QuotientGroup.induction_on v fun g => ⟨g, rfl⟩
 
 @[expose] noncomputable def tau189 (σ : MulAut H) (k : ℕ) :
-    Abelianization H →* Abelianization H :=
-  Abelianization.map (σ ^ k).toMonoidHom
+    Group.Abelianization H →* Group.Abelianization H :=
+  Group.Abelianization.map (σ ^ k).toMonoidHom
 
-@[expose] noncomputable def pbar189 (σ : MulAut H) (v : Abelianization H) : Abelianization H :=
+@[expose] noncomputable def pbar189 (σ : MulAut H) (v : Group.Abelianization H) : Group.Abelianization H :=
   tau189 σ 3 v * tau189 σ 1 v * v
 
 variable (σ : MulAut H)
 
 theorem tau189_of (k : ℕ) (g : H) :
-    tau189 σ k (Abelianization.of g) = Abelianization.of ((σ ^ k) g) :=
-  Abelianization.map_of _ g
+    tau189 σ k (Group.Abelianization.of g) = Group.Abelianization.of ((σ ^ k) g) :=
+  Group.Abelianization.map_of _ g
 
-theorem tau189_tau189 (k l : ℕ) (v : Abelianization H) :
+theorem tau189_tau189 (k l : ℕ) (v : Group.Abelianization H) :
     tau189 σ k (tau189 σ l v) = tau189 σ (k + l) v := by
   obtain ⟨g, rfl⟩ := of_surjective189 v
   rw [tau189_of, tau189_of, tau189_of, pow_add, MulAut.mul_apply]
 
-theorem tau189_seven (hσ7 : σ ^ 7 = 1) (v : Abelianization H) : tau189 σ 7 v = v := by
+theorem tau189_seven (hσ7 : σ ^ 7 = 1) (v : Group.Abelianization H) : tau189 σ 7 v = v := by
   obtain ⟨g, rfl⟩ := of_surjective189 v
   rw [tau189_of, hσ7, MulAut.one_apply]
 
 theorem pbar189_of (g : H) :
-    pbar189 σ (Abelianization.of g) = Abelianization.of ((σ ^ 3) g * (σ ^ 1) g * g) := by
+    pbar189 σ (Group.Abelianization.of g) = Group.Abelianization.of ((σ ^ 3) g * (σ ^ 1) g * g) := by
   rw [pbar189, tau189_of, tau189_of, map_mul, map_mul]
 
 variable {σ}
@@ -309,7 +309,7 @@ theorem mem_center_of_mem_commutator189 (hcen : ∀ a b : H, ⁅a, b⁆ ∈ Subg
     exact hcen a b
   exact hle hc
 
-theorem mul_self_eq_one189 (hsq : ∀ g : H, g ^ 2 ∈ commutator H) (v : Abelianization H) :
+theorem mul_self_eq_one189 (hsq : ∀ g : H, g ^ 2 ∈ commutator H) (v : Group.Abelianization H) :
     v * v = 1 := by
   obtain ⟨g, rfl⟩ := of_surjective189 v
   rw [← map_mul, ← sq, of_eq_one_iff189]
@@ -317,7 +317,7 @@ theorem mul_self_eq_one189 (hsq : ∀ g : H, g ^ 2 ∈ commutator H) (v : Abelia
 
 theorem eq_one_of_tau189_eq [Finite H] (hH : IsPGroup 2 H) (hσ7 : σ ^ 7 = 1)
     (hσc : ∀ c ∈ commutator H, σ c = c) (hfix : ∀ g : H, σ g = g → g ∈ commutator H)
-    {v : Abelianization H} (hv : tau189 σ 1 v = v) : v = 1 := by
+    {v : Group.Abelianization H} (hv : tau189 σ 1 v = v) : v = 1 := by
   obtain ⟨g, rfl⟩ := of_surjective189 v
   rw [tau189_of, pow_one] at hv
   set c := g⁻¹ * σ g with hcdef
@@ -342,10 +342,10 @@ theorem eq_one_of_tau189_eq [Finite H] (hH : IsPGroup 2 H) (hσ7 : σ ^ 7 = 1)
   have hσg' : σ g = g := by rw [hσg, hc1, mul_one]
   exact (of_eq_one_iff189 g).mpr (hfix g hσg')
 
-theorem tau189_four_six189 (hV : ∀ v : Abelianization H, v * v = 1)
-    {w : Abelianization H} (hw : pbar189 σ w = 1) :
+theorem tau189_four_six189 (hV : ∀ v : Group.Abelianization H, v * v = 1)
+    {w : Group.Abelianization H} (hw : pbar189 σ w = 1) :
     tau189 σ 4 w * tau189 σ 6 w * w = tau189 σ 1 w := by
-  have hinv : ∀ v : Abelianization H, v⁻¹ = v := fun v => inv_eq_of_mul_eq_one_left (hV v)
+  have hinv : ∀ v : Group.Abelianization H, v⁻¹ = v := fun v => inv_eq_of_mul_eq_one_left (hV v)
   rw [pbar189] at hw
   have e3 : tau189 σ 3 w = tau189 σ 1 w * w := by
     rw [← hinv (tau189 σ 1 w * w)]
@@ -360,8 +360,8 @@ theorem tau189_four_six189 (hV : ∀ v : Abelianization H, v * v = 1)
       (tau189 σ 4 w * tau189 σ 4 w) * tau189 σ 1 w * (w * w) := by ac_rfl
     _ = tau189 σ 1 w := by rw [hV, hV, one_mul, mul_one]
 
-theorem pbar189_pbar189_inv (hσ7 : σ ^ 7 = 1) (hV : ∀ v : Abelianization H, v * v = 1)
-    (v : Abelianization H) :
+theorem pbar189_pbar189_inv (hσ7 : σ ^ 7 = 1) (hV : ∀ v : Group.Abelianization H, v * v = 1)
+    (v : Group.Abelianization H) :
     pbar189 σ (tau189 σ 4 v * tau189 σ 6 v * v) =
       v * tau189 σ 1 v * tau189 σ 2 v * tau189 σ 3 v * tau189 σ 4 v * tau189 σ 5 v *
         tau189 σ 6 v := by
@@ -380,7 +380,7 @@ theorem pbar189_pbar189_inv (hσ7 : σ ^ 7 = 1) (hV : ∀ v : Abelianization H, 
 
 theorem norm189_eq_one [Finite H] (hH : IsPGroup 2 H) (hσ7 : σ ^ 7 = 1)
     (hσc : ∀ c ∈ commutator H, σ c = c) (hfix : ∀ g : H, σ g = g → g ∈ commutator H)
-    (v : Abelianization H) :
+    (v : Group.Abelianization H) :
     v * tau189 σ 1 v * tau189 σ 2 v * tau189 σ 3 v * tau189 σ 4 v * tau189 σ 5 v *
       tau189 σ 6 v = 1 := by
   refine eq_one_of_tau189_eq hH hσ7 hσc hfix ?_
@@ -393,7 +393,7 @@ theorem norm189_eq_one [Finite H] (hH : IsPGroup 2 H) (hσ7 : σ ^ 7 = 1)
 theorem commutator_eq_one_of_pbar189 (hσ7 : σ ^ 7 = 1)
     (hcen : ∀ a b : H, ⁅a, b⁆ ∈ Subgroup.center H) (hσc : ∀ c ∈ commutator H, σ c = c)
     (hsq : ∀ g : H, g ^ 2 ∈ commutator H) {u w : H}
-    (hu : pbar189 σ (Abelianization.of u) = 1) (hw : pbar189 σ (Abelianization.of w) = 1) :
+    (hu : pbar189 σ (Group.Abelianization.of u) = 1) (hw : pbar189 σ (Group.Abelianization.of w) = 1) :
     ⁅u, σ w⁆ = 1 := by
   have hV := mul_self_eq_one189 hsq
   have hcm : ∀ a b : H, ⁅a, b⁆ ∈ commutator H := fun a b => by
@@ -415,7 +415,7 @@ theorem commutator_eq_one_of_pbar189 (hσ7 : σ ^ 7 = 1)
     at hzy
   norm_num only at hzy
   set y := (σ ^ 4) w * (σ ^ 6) w * w with hy
-  have hwy : Abelianization.of y = Abelianization.of ((σ ^ 1) w) := by
+  have hwy : Group.Abelianization.of y = Group.Abelianization.of ((σ ^ 1) w) := by
     rw [hy, map_mul, map_mul, ← tau189_of, ← tau189_of, ← tau189_of]
     exact tau189_four_six189 hV hw
   set c := ((σ ^ 1) w)⁻¹ * y with hcdef
@@ -428,19 +428,19 @@ theorem commutator_eq_one_of_pbar189 (hσ7 : σ ^ 7 = 1)
   exact hzy
 
 @[expose] noncomputable def wSub189 (σ : MulAut H) : Subgroup H :=
-  ((tau189 σ 3 * tau189 σ 1 * MonoidHom.id (Abelianization H)).ker).comap Abelianization.of
+  ((tau189 σ 3 * tau189 σ 1 * MonoidHom.id (Group.Abelianization H)).ker).comap Group.Abelianization.of
 
 theorem mem_wSub189 {g : H} :
-    g ∈ wSub189 σ ↔ pbar189 σ (Abelianization.of g) = 1 := by
+    g ∈ wSub189 σ ↔ pbar189 σ (Group.Abelianization.of g) = 1 := by
   rw [wSub189, Subgroup.mem_comap, MonoidHom.mem_ker, MonoidHom.mul_apply, MonoidHom.mul_apply,
     MonoidHom.id_apply]
   rfl
 
 theorem apply_mem_wSub189 {g : H} (hg : g ∈ wSub189 σ) : σ g ∈ wSub189 σ := by
   rw [mem_wSub189] at hg ⊢
-  have e : Abelianization.of (σ g) = tau189 σ 1 (Abelianization.of g) := by
+  have e : Group.Abelianization.of (σ g) = tau189 σ 1 (Group.Abelianization.of g) := by
     rw [tau189_of, pow_one]
-  have h1 : tau189 σ 1 (pbar189 σ (Abelianization.of g)) = 1 := by rw [hg, map_one]
+  have h1 : tau189 σ 1 (pbar189 σ (Group.Abelianization.of g)) = 1 := by rw [hg, map_one]
   rw [pbar189, map_mul, map_mul, tau189_tau189, tau189_tau189] at h1
   rw [e, pbar189, tau189_tau189, tau189_tau189]
   exact h1
@@ -449,11 +449,11 @@ theorem ker_pbar_trivial_or189 [Finite H] (hσ7 : σ ^ 7 = 1)
     (hcen : ∀ a b : H, ⁅a, b⁆ ∈ Subgroup.center H) (hσc : ∀ c ∈ commutator H, σ c = c)
     (hsq : ∀ g : H, g ^ 2 ∈ commutator H) (hfix : ∀ g : H, σ g = g → g ∈ commutator H)
     (hmin : ∀ W : Subgroup H, (∀ g ∈ W, σ g ∈ W) → (∃ g ∈ W, σ g ≠ g) → W = ⊤) :
-    (∀ v : Abelianization H, pbar189 σ v = 1 → v = 1) ∨ commutator H = ⊥ := by
+    (∀ v : Group.Abelianization H, pbar189 σ v = 1 → v = 1) ∨ commutator H = ⊥ := by
   by_cases hW : ∃ g ∈ wSub189 σ, σ g ≠ g
   · right
     have hWtop := hmin _ (fun g hg => apply_mem_wSub189 hg) hW
-    have hall : ∀ g : H, pbar189 σ (Abelianization.of g) = 1 := fun g =>
+    have hall : ∀ g : H, pbar189 σ (Group.Abelianization.of g) = 1 := fun g =>
       mem_wSub189.mp (hWtop ▸ Subgroup.mem_top g)
     rw [eq_bot_iff, commutator_def, Subgroup.commutator_le]
     intro a _ b _
@@ -467,7 +467,7 @@ theorem ker_pbar_trivial_or189 [Finite H] (hσ7 : σ ^ 7 = 1)
     obtain ⟨g, rfl⟩ := of_surjective189 v
     exact (of_eq_one_iff189 g).mpr (hfix g (hW g (mem_wSub189.mpr hv)))
 
-theorem pbar189_inv (hσ7 : σ ^ 7 = 1) (v : Abelianization H) :
+theorem pbar189_inv (hσ7 : σ ^ 7 = 1) (v : Group.Abelianization H) :
     pbar189 σ⁻¹ v = tau189 σ 4 v * tau189 σ 6 v * v := by
   have e4 : σ⁻¹ ^ 3 = σ ^ 4 := by
     rw [inv_pow, inv_eq_of_mul_eq_one_left (by rw [← pow_add]; exact hσ7)]

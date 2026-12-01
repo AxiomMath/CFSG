@@ -379,6 +379,7 @@ theorem map_inf_centralizer_equiv (φ : W ≃* W) (hφX : X.map φ.toMonoidHom =
     · rw [← hφX]
       exact ⟨z, hzX, rfl⟩
     · simp only [MulEquiv.coe_toMonoidHom]
+      show φ z * φ x = φ x * φ z
       rw [← map_mul, ← map_mul, hzx']
   · rintro ⟨hyX, hyx⟩
     have hyx' : y * φ x = φ x * y := mem_centralizer_singleton_iff.1 hyx

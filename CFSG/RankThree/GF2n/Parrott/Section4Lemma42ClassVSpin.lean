@@ -336,11 +336,11 @@ theorem inv_mul_mem_J_or_isConj_of_mem_X {ρ : ↥(H z)} (hqρ : qH D ρ = s1A *
     obtain ⟨m', -, hm'⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
     exact ⟨m', hm'⟩
   have hcomm : qH D ⟨k, hkH⟩ ∈ Subgroup.centralizer ({s1A * s2A⁻¹} : Set A45) := by
-    rw [← hqρ, mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-    exact congrArg (qH D) (Subtype.ext (mem_centralizer_singleton_iff.mp hkρ))
+    rw [← hqρ, mem_centralizer_singleton_iff, Commute, SemiconjBy, ← map_mul, ← map_mul]
+    exact congrArg (qH D) (Subtype.ext (mem_centralizer_singleton_iff.mp hkρ).eq)
   have hcommx : qH D ⟨k, hkH⟩ ∈ Subgroup.centralizer ({uA * vA * tA} : Set A45) := by
-    rw [← hqx, mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-    exact congrArg (qH D) (Subtype.ext (mem_centralizer_singleton_iff.mp hkx))
+    rw [← hqx, mem_centralizer_singleton_iff, Commute, SemiconjBy, ← map_mul, ← map_mul]
+    exact congrArg (qH D) (Subtype.ext (mem_centralizer_singleton_iff.mp hkx).eq)
   rcases qa45_two_element_classes ⟨hcomm, hcommx⟩ h2el with h1 | h1 | h1 | h1
   · exact absurd ((J_mem_iff D ⟨k, hkH⟩).mpr h1) hkJ
   · exact Or.inr ⟨hkH, Or.inl h1⟩

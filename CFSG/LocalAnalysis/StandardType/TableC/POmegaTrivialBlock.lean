@@ -138,7 +138,7 @@ private lemma o2c_fixIdem_apply_eq_self_iff {ι F : Type} [Fintype ι] [Decidabl
       intro i
       induction i with
       | zero => rfl
-      | succ i ih => rw [pow_succ, Module.End.mul_apply, hv, ih]
+      | succ i ih => rw [pow_succ, mul_apply_eq_comp, hv, ih]
     have hsum : (∑ i ∈ Finset.range p, (Matrix.toLin' (b : Matrix ι ι F)) ^ i) v =
         (p : F) • v := by
       rw [LinearMap.sum_apply]
@@ -240,7 +240,7 @@ private lemma o2c_ker_fixIdem {ι F : Type} [Fintype ι] [DecidableEq ι] [Field
     rintro v ⟨w, rfl⟩
     have h := congrArg (fun f : (ι → F) →ₗ[F] (ι → F) => f w)
       (o2c_eps_mul_sub_one Q s hs)
-    simpa only [Module.End.mul_apply, LinearMap.mem_ker, LinearMap.zero_apply] using h
+    simpa only [mul_apply_eq_comp, LinearMap.mem_ker, LinearMap.zero_apply] using h
   have hfin : finrank F ↥(othersSpace (Spin.spinAction Q s).toLinearMap (Polynomial.X - 1)) =
       finrank F ↥(LinearMap.ker (Matrix.toLin'
         (fixIdem p (Spin.spinMatrix Q s : GL ι F)))) := by
@@ -263,7 +263,7 @@ private lemma o2c_range_one_sub_fixIdem {ι F : Type} [Fintype ι] [DecidableEq 
     have hb := o2c_spinMatrix_pow Q s hs
     have hc := o2c_p_ne_zero (F := F) hp hp2
     ext v
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, eq_comm]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, eq_comm]
     rw [o2c_fixIdem_apply_eq_self_iff (Spin.spinMatrix Q s) hb hc v,
       o2c_toLin_spinMatrix Q s, mem_fixedSpace]
     simp only [LinearEquiv.coe_coe]
@@ -273,7 +273,7 @@ private lemma o2c_range_one_sub_fixIdem {ι F : Type} [Fintype ι] [DecidableEq 
     refine ⟨r, ?_⟩
     have he : Matrix.toLin' (fixIdem p (Spin.spinMatrix Q s : GL ι F)) r = 0 :=
       (LinearMap.mem_ker).mp hr
-    rw [LinearMap.sub_apply, Module.End.one_apply, he, sub_zero]
+    rw [LinearMap.sub_apply, one_apply_eq_self, he, sub_zero]
   · have hrn := LinearMap.finrank_range_add_finrank_ker
       ((1 : (ι → F) →ₗ[F] (ι → F)) -
         Matrix.toLin' (fixIdem p (Spin.spinMatrix Q s : GL ι F)))
@@ -390,7 +390,7 @@ theorem map_trivBlockOrth_eq {ι F : Type} [Fintype ι] [DecidableEq ι] [Field 
       rw [mem_isometryCentralizer]
       refine ⟨fun v => Spin.map_spinAction Q u v, fun v => ?_⟩
       have h := congrArg (fun f : (ι → F) →ₗ[F] (ι → F) => f v) hcommψ
-      simpa only [Module.End.mul_apply, LinearEquiv.coe_coe] using h
+      simpa only [mul_apply_eq_comp, LinearEquiv.coe_coe] using h
     have hblock : Spin.spinAction Q u ∈ supportedBlock Q (Spin.spinAction Q s)
         (Polynomial.X - 1) :=
       mem_supportedBlock.mpr ⟨hiso, hfixψ⟩
@@ -453,7 +453,7 @@ theorem map_trivBlockOrth_eq {ι F : Type} [Fintype ι] [DecidableEq ι] [Field 
       intro v
       have hv := (mem_isometryCentralizer.mp
         (supportedBlock_le_isometryCentralizer _ hg_block)).2 v
-      simpa only [Module.End.mul_apply, LinearEquiv.coe_coe] using hv
+      simpa only [mul_apply_eq_comp, LinearEquiv.coe_coe] using hv
     · refine (o2c_glFixing_iff Q hQ hp hp2 s hs (Spin.spinMatrix Q u)).mpr ?_
       intro r hr
       rw [o2c_toLin_spinMatrix Q u, hu_eq]

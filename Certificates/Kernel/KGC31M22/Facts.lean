@@ -471,7 +471,8 @@ theorem norm_count (ws : List (List ℤ)) (hw : 0 < ws.length) (hE : EBasis (bv 
   set u := ev (ws.headD []) with hu
   set rsW := rsN.map (List.map Int.ofNat)
   have hfP : ∀ T g, Rep 22 T g → (normAll 22 (ws.map (wordT 22 gensT)) T = true ↔
-      g ∈ eNorm hE) := fun T g hT => normAll_eq ws hE hT
+      g ∈ (CFSG.Quasithin.KGC31.eNorm hE : Subgroup (Equiv.Perm (Fin 22)))) :=
+    fun T g hT => normAll_eq ws hE hT
   have hrs : List.Forall₂ (Rep 22) (rsW.map (wordT 22 gensT)) (rsN.map evN) := by
     rw [List.map_map, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
     exact List.forall₂_same.2 fun r _ => rep_elt _

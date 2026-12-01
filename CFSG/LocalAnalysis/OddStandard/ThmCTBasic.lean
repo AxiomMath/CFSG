@@ -204,7 +204,8 @@ theorem centralizer_of_mem_A {x : Tc} (hx : x ∈ A) (hxZ : x ∉ Subgroup.cente
     intro h
     exact hxZ ((mem_center_iff x).2 ⟨h, hxb⟩)
   ext y
-  rw [Subgroup.mem_centralizer_singleton_iff, mem_A, commute_iff, hxb, mul_zero]
+  rw [Subgroup.mem_centralizer_singleton_iff, mem_A, commute_iff_eq y x, commute_iff, hxb,
+    mul_zero]
   constructor
   · intro h
     exact (mul_eq_zero.1 h.symm).resolve_left hxa
@@ -218,7 +219,8 @@ theorem centralizer_of_mem_B {x : Tc} (hx : x ∈ B) (hxZ : x ∉ Subgroup.cente
     intro h
     exact hxZ ((mem_center_iff x).2 ⟨hxa, h⟩)
   ext y
-  rw [Subgroup.mem_centralizer_singleton_iff, mem_B, commute_iff, hxa, zero_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, mem_B, commute_iff_eq y x, commute_iff, hxa,
+    zero_mul]
   constructor
   · intro h
     exact (mul_eq_zero.1 h).resolve_right hxb

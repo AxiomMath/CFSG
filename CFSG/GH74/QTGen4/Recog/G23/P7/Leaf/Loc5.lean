@@ -118,7 +118,8 @@ theorem leafLoc5 : LeafLoc5 := by
       have hle : Pb ≤ Pb ⊓ Subgroup.centralizer ({z} : Set G) := by
         intro p hp
         refine Subgroup.mem_inf.mpr ⟨hp, ?_⟩
-        rw [Subgroup.mem_centralizer_singleton_iff, h1', mul_one, one_mul]
+        rw [Subgroup.mem_centralizer_singleton_iff, h1']
+        exact Commute.one_right p
       rw [hpbz] at hle
       have hc := Subgroup.card_le_of_le hle
       rw [hPb, hP] at hc
@@ -131,7 +132,8 @@ theorem leafLoc5 : LeafLoc5 := by
     have hle : Pb ≤ Pb ⊓ Subgroup.centralizer ({z} : Set G) := by
       intro p hp
       refine Subgroup.mem_inf.mpr ⟨hp, ?_⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, h1', mul_one, one_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff, h1']
+      exact Commute.one_right p
     rw [hpbz] at hle
     have hc := Subgroup.card_le_of_le hle
     rw [hPb, hP] at hc
@@ -190,7 +192,8 @@ theorem leafLoc5 : LeafLoc5 := by
     intro h1
     have hsub : H ≤ Subgroup.centralizer ({e 4} : Set G) := by
       intro y _
-      rw [h1, Subgroup.mem_centralizer_singleton_iff, mul_one, one_mul]
+      rw [h1, Subgroup.mem_centralizer_singleton_iff]
+      exact Commute.one_right y
     have hinf : Subgroup.centralizer ({e 4} : Set G) ⊓ H = H := inf_eq_right.mpr hsub
     have h8 := hF.card_cent_t
     rw [hinf, hF.card_H] at h8

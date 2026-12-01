@@ -14,11 +14,11 @@ open CFSG.Blueprint CFSG.LieType.Ree
 theorem not_isQuasisimple_of_solvable (Q : Type*) [Group Q] [Group.IsSolvable Q] :
     ¬ CFSG.IsQuasisimple Q := by
   rintro ⟨hperf, -, a, b, hab⟩
-  have htop : ∀ n, derivedSeries Q n = ⊤ := by
+  have htop : ∀ n, Subgroup.derivedSeries Q n = ⊤ := by
     intro n
     induction n with
     | zero => rfl
-    | succ n ih => rw [derivedSeries_succ, ih, ← commutator_def, hperf.commutator_eq_top]
+    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hperf.commutator_eq_top]
   obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := Q)
   rw [htop n] at hn
   have hsub : Subsingleton Q := by

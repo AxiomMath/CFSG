@@ -433,7 +433,7 @@ private theorem claim_1_Q0_inf_centralizer_P_card_eq_two
     exact hch.B1.centralizer_has_two_rank_one ⟨E, hEcard, hEsq⟩
   have hcardA : Nat.card A = 2 :=
     le_antisymm (Nat.le_of_not_gt hnot_two_lt) htwo_le
-  simpa [A, C, Nat.card, Nat.card_coe_set_eq] using hcardA
+  simpa [A, C] using hcardA
 
 private theorem claim_1_P_nontrivial_not_mem_centralizer_K
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
@@ -479,7 +479,7 @@ private theorem claim_1_P_nontrivial_not_mem_centralizer_K
               intro h
               exact hune (by simpa [uP] using congrArg Subtype.val h)
             have hPcard : Nat.card P = p := by
-              simpa [Nat.card, Nat.card_coe_set_eq] using hch.B1.P_card
+              simpa using hch.B1.P_card
             have : Fact p.Prime := ⟨hch.B1.p_prime⟩
             have huC : uP ∈ C.comap P.subtype := by
               change (u : G) ∈ C
@@ -699,7 +699,7 @@ private theorem claim_1_P_image_eq_top_of_VmodW_card_eq_p
     exact Subtype.ext (mul_inv_eq_one.mp hxyG)
   have hcard_range : Nat.card φ.range = p := by
     have hP_nat : Nat.card P = p := by
-      simpa [Nat.card, Nat.card_coe_set_eq] using hP_card
+      simpa using hP_card
     have hcard : Nat.card P = Nat.card φ.range :=
       Nat.card_congr (Equiv.ofInjective φ hφ_inj)
     exact hcard.symm.trans hP_nat
@@ -797,7 +797,7 @@ private theorem claim_1_VmodW_card_eq_p_from_faithful_fieldAut
       simpa using hbot
     exact Subtype.ext (mul_inv_eq_one.mp hxyG)
   have hP_nat : Nat.card P = p := by
-    simpa [Nat.card, Nat.card_coe_set_eq] using hP_card
+    simpa using hP_card
   have hp_le_A : p ≤ Nat.card A := by
     calc
       p = Nat.card P := hP_nat.symm
@@ -1105,7 +1105,7 @@ private theorem claim_1_q0_card_obligation
         simp [Ctr]
       _ = 2 := hfixed
   have hPcard : Nat.card P = p := by
-    simpa [Nat.card, Nat.card_coe_set_eq] using hch.B1.P_card
+    simpa using hch.B1.P_card
   have : Fact p.Prime := ⟨hch.B1.p_prime⟩
   have hrho_ker : ∀ x : P, rho x = 1 → x = 1 := by
     intro x hxrho
@@ -1471,7 +1471,7 @@ private theorem claim_1_P_le_centralizer_P
   rw [Subgroup.mem_centralizer_iff]
   intro y hyP
   have hPcard : Nat.card P = p := by
-    simpa [Nat.card, Nat.card_coe_set_eq] using hch.B1.P_card
+    simpa using hch.B1.P_card
   have : Fact p.Prime := ⟨hch.B1.p_prime⟩
   have : IsCyclic P := isCyclic_of_prime_card hPcard
   have hcomm : (⟨x, hxP⟩ : P) * ⟨y, hyP⟩ = ⟨y, hyP⟩ * ⟨x, hxP⟩ := by

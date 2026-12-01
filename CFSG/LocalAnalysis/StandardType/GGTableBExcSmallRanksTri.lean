@@ -61,7 +61,7 @@ theorem orbitReflection_mul_pow_six_D4 :
       (isFiniteType_cartan TwistTag.D4.foldedTag)).M ⟨0, by decide⟩ ⟨1, by decide⟩ = 6 := by
     have e01 : TwistTag.D4.foldedTag.cartan ⟨0, by decide⟩ ⟨1, by decide⟩ *
         TwistTag.D4.foldedTag.cartan ⟨1, by decide⟩ ⟨0, by decide⟩ = 3 := by decide
-    simp only [CFSG.LieType.RootSystem.coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply,
+    simp only [CFSG.LieType.RootSystem.coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply,
       e01, TauCeti.coxeterOrder_three]
   have h : (r₀ * r₁) ^ 6 = 1 := by
     apply (foldedWeylEquiv TwistTag.D4).injective

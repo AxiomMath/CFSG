@@ -24,14 +24,14 @@ theorem sec4FD_fixSp_dichotomy {t : OGroup Q} (h1 : Module.finrank (ZMod 3) (fix
   have hu_mem : (u : V ≃ₗ[ZMod 3] V) (x₀ : V) ∈ fixSp t := by
     rw [mem_fixSp_iff]
     have hx : (t : V ≃ₗ[ZMod 3] V) (x₀ : V) = (x₀ : V) := mem_fixSp_iff.mp x₀.2
-    rw [← LinearEquiv.mul_apply, hu_coe, LinearEquiv.mul_apply, hx]
+    rw [← mul_apply_eq_comp, hu_coe, mul_apply_eq_comp, hx]
   obtain ⟨a, ha⟩ := hspan ⟨(u : V ≃ₗ[ZMod 3] V) (x₀ : V), hu_mem⟩
   have ha' : (u : V ≃ₗ[ZMod 3] V) (x₀ : V) = a • (x₀ : V) := by
     simpa using (congrArg Subtype.val ha).symm
   have hu2 : (u : V ≃ₗ[ZMod 3] V) * (u : V ≃ₗ[ZMod 3] V) = 1 := by
     simpa using congrArg (fun e : OGroup Q => (e : V ≃ₗ[ZMod 3] V)) huu
   have hux0 : (u : V ≃ₗ[ZMod 3] V) ((u : V ≃ₗ[ZMod 3] V) (x₀ : V)) = (x₀ : V) := by
-    rw [← LinearEquiv.mul_apply, hu2, LinearEquiv.coe_one, id]
+    rw [← mul_apply_eq_comp, hu2, FunLike.coe_one_eq_id, id]
   have ha2 : a * a = 1 := by
     have hEq : (a * a) • (x₀ : V) = (1 : ZMod 3) • (x₀ : V) := by
       calc (a * a) • (x₀ : V) = a • (a • (x₀ : V)) := by rw [smul_smul]
@@ -123,7 +123,7 @@ theorem sec4FD_exists_block_neg (hQ : Q.Nondegenerate) {t : OGroup Q} (htt : t *
     have hxt : (t : V ≃ₗ[ZMod 3] V) x = x := mem_fixSp_iff.mp hx
     have hxu : (u : V ≃ₗ[ZMod 3] V) x = -x := (mem_commSp_iff huu).mp (hF hx)
     show (((piOrth Q * t) * u : OGroup Q) : V ≃ₗ[ZMod 3] V) x = x
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [Subgroup.coe_mul, Subgroup.coe_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       hxu, map_neg, hxt, map_neg, coe_piOrth_apply, neg_neg]
   obtain ⟨b, hb⟩ := sec4FD_exists_blockInr hQ htt hu't hu'F
   have hu'sq : u' * u' = 1 := by

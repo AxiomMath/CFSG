@@ -37,7 +37,9 @@ theorem TightDatum.good_of_hasLift (hd : TightDatum R S t) (h : TightHasLift R t
     rw [eq_top_iff]
     intro q _
     obtain ⟨c, rfl⟩ := QuotientGroup.mk'_surjective N q
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show π c * π ⟨t, htC⟩ = π ⟨t, htC⟩ * π c
+    rw [← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     exact Subgroup.mem_centralizer_singleton_iff.mp c.2

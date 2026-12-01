@@ -39,8 +39,8 @@ theorem preserved_mod_le
     apply Subtype.ext
     rw [hpow,← Subgroup.coe_pow,hg,Subgroup.coe_one,one_smul]
     rfl
-  let b : Function.End O.orbit := a.toFun
-  have hb : b ^ p = 1 := by
+  let b : O.orbit → O.orbit := ⇑a
+  have hb : b ^[p] = id := by
     funext x
     change (a ^ p) x = x
     rw [hap]
@@ -100,8 +100,8 @@ theorem family_residue_bound
     rw [Nat.card_prod,Nat.card_fin] at hh
     exact hh.trans houtside
   let _ : Fintype B := Fintype.ofFinite _
-  let a : Function.End B := (sigma g).toFun
-  have ha : a ^ p = 1 := by
+  let a : B → B := ⇑(sigma g)
+  have ha : a ^[p] = id := by
     funext x
     change ((sigma g) ^ p) x = x
     rw [← map_pow,hg,map_one]

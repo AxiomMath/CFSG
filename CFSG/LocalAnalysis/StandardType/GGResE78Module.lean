@@ -303,188 +303,185 @@ theorem e78_e8_actual_module {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.P
   have hRig' := hRig
   obtain ⟨hcomm, lab, hlab, hraw⟩ := hRig
   obtain ⟨t, r, n⟩ := lab
-  cases t
-  all_goals
-    obtain ⟨R, iR, I, F, hQ⟩ := CFSG.GGQ2Prime.rawDatumLegacy_exists hraw
-    obtain ⟨hsimple, hna, θ, hP⟩ := hQ
-    obtain ⟨hp, hBsN, h3⟩ := hP
-    obtain ⟨hp3, htag, hn⟩ := hp
-    subst hn
-    cases htag
-    all_goals
-      dsimp only [LargeEvenRawDatumLegacy, LargeEvenRecipeChevalley] at hraw
-      obtain ⟨K, iK, iFin, hK, hQ⟩ := hraw
-      obtain ⟨hsimple, hna, θ, hP⟩ := hQ
-      obtain ⟨hp, hBsN, h3⟩ := hP
-      let := iK
-      let := iFin
-      have hK2 : Nat.card K = 2 := by simpa using hK
-      have : CharP K 2 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
-        (p := 2) (k := 1) Nat.prime_two (by norm_num) (by simpa using hK)
-      have hBsI : ∀ (b : G) (hb : b ∈ Bs),
-          ggLAut L θ ⟨b, hBsN hb⟩ ∈ TableBExc.RecipeID .E8 K :=
-        fun b hb => ggLAut_mem_of_induces L θ hBsN h3 hb
-      obtain ⟨w, hw, -⟩ := e78_e8_torus_model_core (p := p) hp.1 hH.1 hK2 hcomm hBsN θ hBsI
-      have hTor : GGTorusTorData 3 8 (CartanMatrix.E 8) CoxeterMatrix.E₈ L
-          (ggGamma L hBsN).range := ⟨w, hw⟩
-      have hInd : ∀ w' : GGTorusTorWit 3 8 L (ggGamma L hBsN).range,
-          w'.Holds (CartanMatrix.E 8) CoxeterMatrix.E₈ →
-          ∀ c : Fin 8 → ZMod 3,
-            (List.ofFn fun k => w'.cor k (ggZetaP 3 3 ^ (c k).val)).prod = 1 → c = 0 :=
-        fun w' hw' => w'.coroot_indep_of_ker_zero (p := 3) (m := 3) (N := 8)
-          (by norm_num) (by norm_num) (by norm_num) hw' (fun c hc => e78_hC0_E8 hc)
-      have main : ∀ (V : Type) [AddCommGroup V] [Module (ZMod 3) V]
-          (ι : Additive ↥Bs ≃+ V),
-          ∃ (φ : Fin 8 → MulAut ↥Bs) (h : Fin 8 → V)
-            (α : Fin 8 → Module.Dual (ZMod 3) V),
-            (∀ i w, ggLin (p := 3) ι (φ i) w = w - α i w • h i) ∧
-            (∀ i, GGIsReflection 3 (φ i)) ∧
-            (∀ i j, α i (h j) = (((CartanMatrix.E 8) i j : ℤ) : ZMod 3)) ∧
-            (∃ e : CoxeterMatrix.E₈.Group ≃* ↥(ggAutomizer L Bs),
-              ∀ i, (e (CoxeterMatrix.E₈.simple i) : MulAut ↥Bs) = φ i) ∧
-            ggAutomizer L Bs = Subgroup.closure (Set.range φ) ∧
-            Nat.card Bs = 3 ^ 9 ∧
-            (∃ xv : V, xv = ι (Additive.ofMul ⟨x, hH.1.tableB_facts.2.2.1⟩) ∧
-              (∀ i, α i xv = 0) ∧
-              IsCompl (Submodule.span (ZMod 3) (Set.range h))
-                (Submodule.span (ZMod 3) ({xv} : Set V))) := by
-        intro V _ _ ι
-        have hBs : IsElemAbelian p Bs := hH.1.2.1.2.1
-        have hS : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ p = 1 → g ∈ Bs :=
-          hH.1.2.1.2.2.2
-        have hBs3 : IsElemAbelian 3 Bs := hp.1 ▸ hBs
-        have hS3 : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ 3 = 1 → g ∈ Bs := hp.1 ▸ hS
-        have hxBs : x ∈ Bs := hH.1.tableB_facts.2.2.1
-        have hLx : L ≤ Subgroup.centralizer ({x} : Set G) := hH.1.tableB_facts.2.2.2.1
-        have hx1 : x ≠ 1 := hH.1.1.2.2.2.2.2.2.1.2.2.1
-        have hcyc : ∀ S : Subgroup G, S ≤ Subgroup.centralizer (L : Set G) →
-            IsPGroup p S → IsCyclic S := hH.1.1.2.2.2.2.2.2.1.2.2.2.2
-        have hCx : ∀ b ∈ Bs, b ∈ Subgroup.centralizer (L : Set G) →
-            b ∈ Subgroup.zpowers x := by
-          intro b hb hbC
-          have hmem : b ∈ Bs ⊓ Subgroup.centralizer (L : Set G) := ⟨hb, hbC⟩
-          rw [inf_centralizer_eq_zpowers_of_elemAbelian (Fact.out : p.Prime) hBs hxBs hx1 hLx hcyc] at hmem
-          exact hmem
-        have hIC := hH.1.1.2.2.2.2.2.2.1.2.2.2.1
-        have hQ : CFSG.IsQuasisimple ↥L :=
-          (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native ↥L).1 hIC.2.2
-        have hZL : Subgroup.center ↥L = ⊥ := by
-          have hKpow : Nat.card K = 2 ^ 1 := by simpa using hK
-          have hθ : ↥L ⧸ Subgroup.center ↥L ≃* CFSG.Blueprint.AdjointQuotient .E8 K :=
-            θ.trans (Classical.choice (centerQuot_chevGroup_equiv K .E8))
-          exact CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.center_eq_bot_of_E8
-            hQ (by norm_num) hKpow hθ
-        have hxL : x ∉ L := by
-          intro hxmem
-          have hxcenter : (⟨x, hxmem⟩ : ↥L) ∈ Subgroup.center ↥L := by
-            rw [Subgroup.mem_center_iff]
-            intro g
-            apply Subtype.ext
-            have hg := hLx g.2
-            have hcomm : (g : G) * x = x * (g : G) := by
-              simpa using (Subgroup.mem_centralizer_iff.mp hg x (by simp)).symm
-            exact hcomm
-          rw [hZL] at hxcenter
-          have hx1' : x = 1 := by simpa using (Subgroup.mem_bot.mp hxcenter)
-          exact hx1 hx1'
-        have hcard : Nat.card Bs ≤ 3 ^ 9 := e78_bstar_card_le_E8 hH.1 hRig'
-        obtain ⟨φ, h, α, hM, hMC, hφgen, hlin, hpair, hα1, hli, hspan, hclos, e, he⟩ :=
-          ggTBDatumOpt_of_torW_weyl (p := 3) (m := 3) (N := 8) (C := (CartanMatrix.E 8))
-            (M := CoxeterMatrix.E₈) (by norm_num) (by norm_num) (by norm_num)
-            ggIsWeylMatrix_E8 ggIntCartan_E₈ hBs3 hS3 hBsN hxBs hxL hCx hTor hInd hcard V ι
-        refine ⟨φ, h, α, hlin, ?_, hpair, ⟨e, he⟩, hclos, ?_, ?_⟩
-        · intro i
-          have h2 : α i (h i) = 2 := by
-            rw [hpair i i, hMC.1 i]
-            norm_num
-          exact ggIsReflection_of_eq_reflection (p := 3) (by norm_num) ι h2
-            (ggLin_eq_reflection ι h2 (hlin i))
-        · have hcardV : Nat.card V = 3 ^ 9 := by
-            have : Fintype (Additive ↥Bs) := Fintype.ofFinite _
-            have : Fintype V := Fintype.ofEquiv (Additive ↥Bs) ι.toEquiv
-            have : Module.Finite (ZMod 3) V := Module.Finite.of_finite
-            have hdim : Module.finrank (ZMod 3) V = 9 := by
-              have h1 := hli.fintype_card_le_finrank
-              have h2 := finrank_span_finset_le_card (R := ZMod 3)
-                (s := Finset.univ.image (ggOptFam (ι (Additive.ofMul ⟨x, hxBs⟩)) h))
-              have hspan' : Submodule.span (ZMod 3)
-                  (↑(Finset.univ.image (ggOptFam (ι (Additive.ofMul ⟨x, hxBs⟩)) h)) : Set V) = ⊤ := by
-                simpa [Finset.coe_image] using hspan
-              rw [Set.finrank] at h2
-              rw [hspan'] at h2
-              have h2' : Module.finrank (ZMod 3) V ≤
-                  (Finset.univ.image (ggOptFam (ι (Additive.ofMul ⟨x, hxBs⟩)) h)).card := by
-                simpa using h2
-              have h2le : Module.finrank (ZMod 3) V ≤ 9 := by
-                calc
-                  _ ≤ (Finset.univ.image (ggOptFam (ι (Additive.ofMul ⟨x, hxBs⟩)) h)).card := h2'
-                  _ ≤ (Finset.univ : Finset (Option (Fin 8))).card := Finset.card_image_le
-                  _ = 9 := by
-                    rw [Finset.card_univ, Fintype.card_option, Fintype.card_fin]
-              simp only [Fintype.card_option, Fintype.card_fin] at h1
-              omega
-            rw [Module.natCard_eq_pow_finrank (K := ZMod 3) (V := V), Nat.card_zmod, hdim]
-          rw [← Nat.card_congr Additive.toMul, Nat.card_congr ι.toEquiv, hcardV]
-        · let xv : V := ι (Additive.ofMul ⟨x, hxBs⟩)
-          have hx0 : xv ≠ 0 := by
-            intro h0
-            have h1 : (⟨x, hxBs⟩ : ↥Bs) = 1 := by
-              have h2 : Additive.ofMul (⟨x, hxBs⟩ : ↥Bs) = 0 := by
-                apply ι.injective
-                simpa [xv] using h0
-              simpa using congrArg Additive.toMul h2
-            exact hx1 (congrArg Subtype.val h1)
-          have hdisj : Disjoint (Submodule.span (ZMod 3) (Set.range h))
-              (Submodule.span (ZMod 3) ({xv} : Set V)) := by
-            have hd := hli.disjoint_span_image
-              (s := ({none} : Set (Option (Fin 8))))
-              (t := Set.range (Option.some : Fin 8 → Option (Fin 8)))
-              (by
-                rw [Set.disjoint_left]
-                intro o ho1 ho2
-                rw [Set.mem_singleton_iff] at ho1
-                subst o
-                simp at ho2)
-            have himage : ggOptFam xv h '' Set.range (Option.some : Fin 8 → Option (Fin 8)) =
-                Set.range h := by
-              ext v
-              constructor
-              · rintro ⟨o, ho, rfl⟩
-                rcases ho with ⟨i, rfl⟩
-                exact ⟨i, by simp [ggOptFam]⟩
-              · rintro ⟨i, rfl⟩
-                exact ⟨some i, ⟨i, rfl⟩, by simp [ggOptFam]⟩
-            rw [himage] at hd
-            simpa [xv, ggOptFam, Set.image_singleton] using hd.symm
-          have hsup : Submodule.span (ZMod 3) (Set.range h) ⊔
-              Submodule.span (ZMod 3) ({xv} : Set V) = ⊤ := by
-            have hrange : Set.range (ggOptFam xv h) = Set.range h ∪ {xv} := by
-              ext v
-              constructor
-              · rintro ⟨o, rfl⟩
-                cases o with
-                | none => simp [ggOptFam]
-                | some i => simp [ggOptFam]
-              · rintro (⟨i, rfl⟩ | rfl)
-                · exact ⟨some i, by simp [ggOptFam]⟩
-                · exact ⟨none, by simp [ggOptFam]⟩
-            rw [hrange, Submodule.span_union] at hspan
-            exact hspan
-          exact ⟨xv, rfl, hα1, ⟨hdisj, codisjoint_iff.mpr hsup⟩⟩
-      let : AddCommGroup (Additive ↥Bs) :=
-        { (inferInstance : AddGroup (Additive ↥Bs)) with
-          add_comm := fun a b => by
-            have h := (hH.1.2.1.2.1).1.is_comm.comm (Additive.toMul a) (Additive.toMul b)
-            exact congrArg Additive.ofMul h }
-      let : Module (ZMod 3) (Additive ↥Bs) :=
-        AddCommGroup.zmodModule (n := 3) fun a => by
-          have h : (Additive.toMul a) ^ 3 = 1 :=
-            Subtype.ext ((hp.1 ▸ hH.1.2.1.2.1).2 _ (Additive.toMul a).2)
-          rw [← ofMul_toMul a, ← ofMul_pow, h, ofMul_one]
-      obtain ⟨φ', h', α', hlin, hrefl, hpair, ⟨e, he⟩, hclos, hcard, hcompl⟩ :=
-        main (Additive ↥Bs) (AddEquiv.refl _)
-      exact ⟨Additive ↥Bs, inferInstance, inferInstance, AddEquiv.refl _,
-        φ', h', α', hlin, hrefl, hpair, ⟨e, he⟩, hclos, hcard, hcompl⟩
+  obtain ⟨R, iR, I, F, hQ⟩ := CFSG.GGQ2Prime.rawDatumLegacy_exists hraw
+  obtain ⟨hsimple, hna, θ, hP⟩ := hQ
+  obtain ⟨hp, hBsN, h3⟩ := hP
+  obtain ⟨hp3, htag, hn⟩ := hp
+  subst hn
+  subst htag
+  dsimp only [LargeEvenRawDatumLegacy, LargeEvenRecipeChevalley] at hraw
+  obtain ⟨K, iK, iFin, hK, hQ⟩ := hraw
+  obtain ⟨hsimple, hna, θ, hP⟩ := hQ
+  obtain ⟨hp, hBsN, h3⟩ := hP
+  let := iK
+  let := iFin
+  have hK2 : Nat.card K = 2 := by simpa using hK
+  have : CharP K 2 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
+    (p := 2) (k := 1) Nat.prime_two (by norm_num) (by simpa using hK)
+  have hBsI : ∀ (b : G) (hb : b ∈ Bs),
+      ggLAut L θ ⟨b, hBsN hb⟩ ∈ TableBExc.RecipeID .E8 K :=
+    fun b hb => ggLAut_mem_of_induces L θ hBsN h3 hb
+  obtain ⟨w, hw, -⟩ := e78_e8_torus_model_core (p := p) hp.1 hH.1 hK2 hcomm hBsN θ hBsI
+  have hTor : GGTorusTorData 3 8 (CartanMatrix.E 8) CoxeterMatrix.E₈ L
+      (ggGamma L hBsN).range := ⟨w, hw⟩
+  have hInd : ∀ w' : GGTorusTorWit 3 8 L (ggGamma L hBsN).range,
+      w'.Holds (CartanMatrix.E 8) CoxeterMatrix.E₈ →
+      ∀ c : Fin 8 → ZMod 3,
+        (List.ofFn fun k => w'.cor k (ggZetaP 3 3 ^ (c k).val)).prod = 1 → c = 0 :=
+    fun w' hw' => w'.coroot_indep_of_ker_zero (p := 3) (m := 3) (N := 8)
+      (by norm_num) (by norm_num) (by norm_num) hw' (fun c hc => e78_hC0_E8 hc)
+  have main : ∀ (V : Type) [AddCommGroup V] [Module (ZMod 3) V]
+      (ι : Additive ↥Bs ≃+ V),
+      ∃ (φ : Fin 8 → MulAut ↥Bs) (h : Fin 8 → V)
+        (α : Fin 8 → Module.Dual (ZMod 3) V),
+        (∀ i w, ggLin (p := 3) ι (φ i) w = w - α i w • h i) ∧
+        (∀ i, GGIsReflection 3 (φ i)) ∧
+        (∀ i j, α i (h j) = (((CartanMatrix.E 8) i j : ℤ) : ZMod 3)) ∧
+        (∃ e : CoxeterMatrix.E₈.Group ≃* ↥(ggAutomizer L Bs),
+          ∀ i, (e (CoxeterMatrix.E₈.simple i) : MulAut ↥Bs) = φ i) ∧
+        ggAutomizer L Bs = Subgroup.closure (Set.range φ) ∧
+        Nat.card Bs = 3 ^ 9 ∧
+        (∃ xv : V, xv = ι (Additive.ofMul ⟨x, hH.1.tableB_facts.2.2.1⟩) ∧
+          (∀ i, α i xv = 0) ∧
+          IsCompl (Submodule.span (ZMod 3) (Set.range h))
+            (Submodule.span (ZMod 3) ({xv} : Set V))) := by
+    intro V _ _ ι
+    have hBs : IsElemAbelian p Bs := hH.1.2.1.2.1
+    have hS : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ p = 1 → g ∈ Bs :=
+      hH.1.2.1.2.2.2
+    have hBs3 : IsElemAbelian 3 Bs := hp.1 ▸ hBs
+    have hS3 : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ 3 = 1 → g ∈ Bs := hp.1 ▸ hS
+    have hxBs : x ∈ Bs := hH.1.tableB_facts.2.2.1
+    have hLx : L ≤ Subgroup.centralizer ({x} : Set G) := hH.1.tableB_facts.2.2.2.1
+    have hx1 : x ≠ 1 := hH.1.1.2.2.2.2.2.2.1.2.2.1
+    have hcyc : ∀ S : Subgroup G, S ≤ Subgroup.centralizer (L : Set G) →
+        IsPGroup p S → IsCyclic S := hH.1.1.2.2.2.2.2.2.1.2.2.2.2
+    have hCx : ∀ b ∈ Bs, b ∈ Subgroup.centralizer (L : Set G) →
+        b ∈ Subgroup.zpowers x := by
+      intro b hb hbC
+      have hmem : b ∈ Bs ⊓ Subgroup.centralizer (L : Set G) := ⟨hb, hbC⟩
+      rw [inf_centralizer_eq_zpowers_of_elemAbelian (Fact.out : p.Prime) hBs hxBs hx1 hLx hcyc] at hmem
+      exact hmem
+    have hIC := hH.1.1.2.2.2.2.2.2.1.2.2.2.1
+    have hQ : CFSG.IsQuasisimple ↥L :=
+      (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native ↥L).1 hIC.2.2
+    have hZL : Subgroup.center ↥L = ⊥ := by
+      have hKpow : Nat.card K = 2 ^ 1 := by simpa using hK
+      have hθ : ↥L ⧸ Subgroup.center ↥L ≃* CFSG.Blueprint.AdjointQuotient .E8 K :=
+        θ.trans (Classical.choice (centerQuot_chevGroup_equiv K .E8))
+      exact CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.center_eq_bot_of_E8
+        hQ (by norm_num) hKpow hθ
+    have hxL : x ∉ L := by
+      intro hxmem
+      have hxcenter : (⟨x, hxmem⟩ : ↥L) ∈ Subgroup.center ↥L := by
+        rw [Subgroup.mem_center_iff]
+        intro g
+        apply Subtype.ext
+        have hg := hLx g.2
+        have hcomm : (g : G) * x = x * (g : G) := by
+          simpa using (Subgroup.mem_centralizer_iff.mp hg x (by simp)).symm
+        exact hcomm
+      rw [hZL] at hxcenter
+      have hx1' : x = 1 := by simpa using (Subgroup.mem_bot.mp hxcenter)
+      exact hx1 hx1'
+    have hcard : Nat.card Bs ≤ 3 ^ 9 := e78_bstar_card_le_E8 hH.1 hRig'
+    obtain ⟨φ, h, α, hM, hMC, hφgen, hlin, hpair, hα1, hli, hspan, hclos, e, he⟩ :=
+      ggTBDatumOpt_of_torW_weyl (p := 3) (m := 3) (N := 8) (C := (CartanMatrix.E 8))
+        (M := CoxeterMatrix.E₈) (by norm_num) (by norm_num) (by norm_num)
+        ggIsWeylMatrix_E8 ggIntCartan_E₈ hBs3 hS3 hBsN hxBs hxL hCx hTor hInd hcard V ι
+    refine ⟨φ, h, α, hlin, ?_, hpair, ⟨e, he⟩, hclos, ?_, ?_⟩
+    · intro i
+      have h2 : α i (h i) = 2 := by
+        rw [hpair i i, hMC.1 i]
+        norm_num
+      exact ggIsReflection_of_eq_reflection (p := 3) (by norm_num) ι h2
+        (ggLin_eq_reflection ι h2 (hlin i))
+    · have hcardV : Nat.card V = 3 ^ 9 := by
+        have : Fintype (Additive ↥Bs) := Fintype.ofFinite _
+        have : Fintype V := Fintype.ofEquiv (Additive ↥Bs) ι.toEquiv
+        have : Module.Finite (ZMod 3) V := Module.Finite.of_finite
+        have hdim : Module.finrank (ZMod 3) V = 9 := by
+          have h1 := hli.fintype_card_le_finrank
+          have h2 := finrank_span_finset_le_card (R := ZMod 3)
+            (s := Finset.univ.image (ggOptFam (ι (Additive.ofMul ⟨x, hxBs⟩)) h))
+          have hspan' : Submodule.span (ZMod 3)
+              (↑(Finset.univ.image (ggOptFam (ι (Additive.ofMul ⟨x, hxBs⟩)) h)) : Set V) = ⊤ := by
+            simpa [Finset.coe_image] using hspan
+          rw [Set.finrank] at h2
+          rw [hspan'] at h2
+          have h2' : Module.finrank (ZMod 3) V ≤
+              (Finset.univ.image (ggOptFam (ι (Additive.ofMul ⟨x, hxBs⟩)) h)).card := by
+            simpa using h2
+          have h2le : Module.finrank (ZMod 3) V ≤ 9 := by
+            calc
+              _ ≤ (Finset.univ.image (ggOptFam (ι (Additive.ofMul ⟨x, hxBs⟩)) h)).card := h2'
+              _ ≤ (Finset.univ : Finset (Option (Fin 8))).card := Finset.card_image_le
+              _ = 9 := by
+                rw [Finset.card_univ, Fintype.card_option, Fintype.card_fin]
+          simp only [Fintype.card_option, Fintype.card_fin] at h1
+          omega
+        rw [Module.natCard_eq_pow_finrank (K := ZMod 3) (V := V), Nat.card_zmod, hdim]
+      rw [← Nat.card_congr Additive.toMul, Nat.card_congr ι.toEquiv, hcardV]
+    · let xv : V := ι (Additive.ofMul ⟨x, hxBs⟩)
+      have hx0 : xv ≠ 0 := by
+        intro h0
+        have h1 : (⟨x, hxBs⟩ : ↥Bs) = 1 := by
+          have h2 : Additive.ofMul (⟨x, hxBs⟩ : ↥Bs) = 0 := by
+            apply ι.injective
+            simpa [xv] using h0
+          simpa using congrArg Additive.toMul h2
+        exact hx1 (congrArg Subtype.val h1)
+      have hdisj : Disjoint (Submodule.span (ZMod 3) (Set.range h))
+          (Submodule.span (ZMod 3) ({xv} : Set V)) := by
+        have hd := hli.disjoint_span_image
+          (s := ({none} : Set (Option (Fin 8))))
+          (t := Set.range (Option.some : Fin 8 → Option (Fin 8)))
+          (by
+            rw [Set.disjoint_left]
+            intro o ho1 ho2
+            rw [Set.mem_singleton_iff] at ho1
+            subst o
+            simp at ho2)
+        have himage : ggOptFam xv h '' Set.range (Option.some : Fin 8 → Option (Fin 8)) =
+            Set.range h := by
+          ext v
+          constructor
+          · rintro ⟨o, ho, rfl⟩
+            rcases ho with ⟨i, rfl⟩
+            exact ⟨i, by simp [ggOptFam]⟩
+          · rintro ⟨i, rfl⟩
+            exact ⟨some i, ⟨i, rfl⟩, by simp [ggOptFam]⟩
+        rw [himage] at hd
+        simpa [xv, ggOptFam, Set.image_singleton] using hd.symm
+      have hsup : Submodule.span (ZMod 3) (Set.range h) ⊔
+          Submodule.span (ZMod 3) ({xv} : Set V) = ⊤ := by
+        have hrange : Set.range (ggOptFam xv h) = Set.range h ∪ {xv} := by
+          ext v
+          constructor
+          · rintro ⟨o, rfl⟩
+            cases o with
+            | none => simp [ggOptFam]
+            | some i => simp [ggOptFam]
+          · rintro (⟨i, rfl⟩ | rfl)
+            · exact ⟨some i, by simp [ggOptFam]⟩
+            · exact ⟨none, by simp [ggOptFam]⟩
+        rw [hrange, Submodule.span_union] at hspan
+        exact hspan
+      exact ⟨xv, rfl, hα1, ⟨hdisj, codisjoint_iff.mpr hsup⟩⟩
+  let : AddCommGroup (Additive ↥Bs) :=
+    { (inferInstance : AddGroup (Additive ↥Bs)) with
+      add_comm := fun a b => by
+        have h := (hH.1.2.1.2.1).1.is_comm.comm (Additive.toMul a) (Additive.toMul b)
+        exact congrArg Additive.ofMul h }
+  let : Module (ZMod 3) (Additive ↥Bs) :=
+    AddCommGroup.zmodModule (n := 3) fun a => by
+      have h : (Additive.toMul a) ^ 3 = 1 :=
+        Subtype.ext ((hp.1 ▸ hH.1.2.1.2.1).2 _ (Additive.toMul a).2)
+      rw [← ofMul_toMul a, ← ofMul_pow, h, ofMul_one]
+  obtain ⟨φ', h', α', hlin, hrefl, hpair, ⟨e, he⟩, hclos, hcard, hcompl⟩ :=
+    main (Additive ↥Bs) (AddEquiv.refl _)
+  exact ⟨Additive ↥Bs, inferInstance, inferInstance, AddEquiv.refl _,
+    φ', h', α', hlin, hrefl, hpair, ⟨e, he⟩, hclos, hcard, hcompl⟩
 
 end E8ActualModule
 
@@ -562,188 +559,185 @@ theorem e78_e7_actual_module {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.P
   have hRig' := hRig
   obtain ⟨hcomm, lab, hlab, hraw⟩ := hRig
   obtain ⟨t, r, n⟩ := lab
-  cases t
-  all_goals
-    obtain ⟨R, iR, I, F, hQ⟩ := CFSG.GGQ2Prime.rawDatumLegacy_exists hraw
-    obtain ⟨hsimple, hna, θ, hP⟩ := hQ
-    obtain ⟨hp, hBsN, h3⟩ := hP
-    obtain ⟨hp3, htag, hn⟩ := hp
-    subst hn
-    cases htag
-    all_goals
-      dsimp only [LargeEvenRawDatumLegacy, LargeEvenRecipeChevalley] at hraw
-      obtain ⟨K, iK, iFin, hK, hQ⟩ := hraw
-      obtain ⟨hsimple, hna, θ, hP⟩ := hQ
-      obtain ⟨hp, hBsN, h3⟩ := hP
-      let := iK
-      let := iFin
-      have hK2 : Nat.card K = 2 := by simpa using hK
-      have : CharP K 2 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
-        (p := 2) (k := 1) Nat.prime_two (by norm_num) (by simpa using hK)
-      have hBsI : ∀ (b : G) (hb : b ∈ Bs),
-          ggLAut L θ ⟨b, hBsN hb⟩ ∈ TableBExc.RecipeID .E7 K :=
-        fun b hb => ggLAut_mem_of_induces L θ hBsN h3 hb
-      obtain ⟨w, hw, -⟩ := e78_e7_torus_model_core (p := p) hp.1 hH.1 hK2 hcomm hBsN θ hBsI
-      have hTor : GGTorusTorData 3 7 (CartanMatrix.E 7) CoxeterMatrix.E₇ L
-          (ggGamma L hBsN).range := ⟨w, hw⟩
-      have hInd : ∀ w' : GGTorusTorWit 3 7 L (ggGamma L hBsN).range,
-          w'.Holds (CartanMatrix.E 7) CoxeterMatrix.E₇ →
-          ∀ c : Fin 7 → ZMod 3,
-            (List.ofFn fun k => w'.cor k (ggZetaP 3 3 ^ (c k).val)).prod = 1 → c = 0 :=
-        fun w' hw' => w'.coroot_indep_of_ker_zero (p := 3) (m := 3) (N := 7)
-          (by norm_num) (by norm_num) (by norm_num) hw' (fun c hc => e78_hC0_E7 hc)
-      have main : ∀ (V : Type) [AddCommGroup V] [Module (ZMod 3) V]
-          (ι : Additive ↥Bs ≃+ V),
-          ∃ (φ : Fin 7 → MulAut ↥Bs) (h : Fin 7 → V)
-            (α : Fin 7 → Module.Dual (ZMod 3) V),
-            (∀ i w, ggLin (p := 3) ι (φ i) w = w - α i w • h i) ∧
-            (∀ i, GGIsReflection 3 (φ i)) ∧
-            (∀ i j, α i (h j) = ((CartanMatrix.E 7 i j : ℤ) : ZMod 3)) ∧
-            (∃ e : CoxeterMatrix.E₇.Group ≃* ↥(ggAutomizer L Bs),
-              ∀ i, (e (CoxeterMatrix.E₇.simple i) : MulAut ↥Bs) = φ i) ∧
-            ggAutomizer L Bs = Subgroup.closure (Set.range φ) ∧
-            Nat.card Bs = 3 ^ 8 ∧
-            (∃ xv : V, xv = ι (Additive.ofMul ⟨x, hH.1.tableB_facts.2.2.1⟩) ∧
-              (∀ i, α i xv = 0) ∧
-              IsCompl (Submodule.span (ZMod 3) (Set.range h))
-                (Submodule.span (ZMod 3) ({xv} : Set V))) := by
-        intro V _ _ ι
-        have hBs : IsElemAbelian p Bs := hH.1.2.1.2.1
-        have hS : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ p = 1 → g ∈ Bs :=
-          hH.1.2.1.2.2.2
-        have hBs3 : IsElemAbelian 3 Bs := hp.1 ▸ hBs
-        have hS3 : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ 3 = 1 → g ∈ Bs := hp.1 ▸ hS
-        have hxBs : x ∈ Bs := hH.1.tableB_facts.2.2.1
-        have hLx : L ≤ Subgroup.centralizer ({x} : Set G) := hH.1.tableB_facts.2.2.2.1
-        have hx1 : x ≠ 1 := hH.1.1.2.2.2.2.2.2.1.2.2.1
-        have hcyc : ∀ S : Subgroup G, S ≤ Subgroup.centralizer (L : Set G) →
-            IsPGroup p S → IsCyclic S := hH.1.1.2.2.2.2.2.2.1.2.2.2.2
-        have hCx : ∀ b ∈ Bs, b ∈ Subgroup.centralizer (L : Set G) →
-            b ∈ Subgroup.zpowers x := by
-          intro b hb hbC
-          have hmem : b ∈ Bs ⊓ Subgroup.centralizer (L : Set G) := ⟨hb, hbC⟩
-          rw [inf_centralizer_eq_zpowers_of_elemAbelian (Fact.out : p.Prime) hBs hxBs hx1 hLx hcyc] at hmem
-          exact hmem
-        have hIC := hH.1.1.2.2.2.2.2.2.1.2.2.2.1
-        have hQ : CFSG.IsQuasisimple ↥L :=
-          (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native ↥L).1 hIC.2.2
-        have hZL : Subgroup.center ↥L = ⊥ := by
-          have hKpow : Nat.card K = 2 ^ 1 := by simpa using hK
-          have hθ : ↥L ⧸ Subgroup.center ↥L ≃* CFSG.Blueprint.AdjointQuotient .E7 K :=
-            θ.trans (Classical.choice (centerQuot_chevGroup_equiv K .E7))
-          exact CFSG.HardMathSupport.Meierfrankenfeld.Proving.E7Curtis.center_eq_bot_of_E7
-            hQ (by norm_num) hKpow hθ
-        have hxL : x ∉ L := by
-          intro hxmem
-          have hxcenter : (⟨x, hxmem⟩ : ↥L) ∈ Subgroup.center ↥L := by
-            rw [Subgroup.mem_center_iff]
-            intro g
-            apply Subtype.ext
-            have hg := hLx g.2
-            have hcomm : (g : G) * x = x * (g : G) := by
-              simpa using (Subgroup.mem_centralizer_iff.mp hg x (by simp)).symm
-            exact hcomm
-          rw [hZL] at hxcenter
-          have hx1' : x = 1 := by simpa using (Subgroup.mem_bot.mp hxcenter)
-          exact hx1 hx1'
-        have hcard : Nat.card Bs ≤ 3 ^ 8 := e78_bstar_card_le_E7 hH.1 hRig'
-        obtain ⟨φ, h, α, hM, hMC, hφgen, hlin, hpair, hα1, hli, hspan, hclos, e, he⟩ :=
-          ggTBDatumOpt_of_torW_weyl (p := 3) (m := 3) (N := 7) (C := CartanMatrix.E 7)
-            (M := CoxeterMatrix.E₇) (by norm_num) (by norm_num) (by norm_num)
-            ggIsWeylMatrix_E7 ggIntCartan_E₇ hBs3 hS3 hBsN hxBs hxL hCx hTor hInd hcard V ι
-        refine ⟨φ, h, α, hlin, ?_, hpair, ⟨e, he⟩, hclos, ?_, ?_⟩
-        · intro i
-          have h2 : α i (h i) = 2 := by
-            rw [hpair i i, hMC.1 i]
-            norm_num
-          exact ggIsReflection_of_eq_reflection (p := 3) (by norm_num) ι h2
-            (ggLin_eq_reflection ι h2 (hlin i))
-        · have hcardV : Nat.card V = 3 ^ 8 := by
-            have : Fintype (Additive ↥Bs) := Fintype.ofFinite _
-            have : Fintype V := Fintype.ofEquiv (Additive ↥Bs) ι.toEquiv
-            have : Module.Finite (ZMod 3) V := Module.Finite.of_finite
-            have hdim : Module.finrank (ZMod 3) V = 8 := by
-              have h1 := hli.fintype_card_le_finrank
-              have h2 := finrank_span_finset_le_card (R := ZMod 3)
-                (s := Finset.univ.image (ggOptFam (ι (Additive.ofMul ⟨x, hxBs⟩)) h))
-              have hspan' : Submodule.span (ZMod 3)
-                  (↑(Finset.univ.image (ggOptFam (ι (Additive.ofMul ⟨x, hxBs⟩)) h)) : Set V) = ⊤ := by
-                simpa [Finset.coe_image] using hspan
-              rw [Set.finrank] at h2
-              rw [hspan'] at h2
-              have h2' : Module.finrank (ZMod 3) V ≤
-                  (Finset.univ.image (ggOptFam (ι (Additive.ofMul ⟨x, hxBs⟩)) h)).card := by
-                simpa using h2
-              have h2le : Module.finrank (ZMod 3) V ≤ 8 := by
-                calc
-                  _ ≤ (Finset.univ.image (ggOptFam (ι (Additive.ofMul ⟨x, hxBs⟩)) h)).card := h2'
-                  _ ≤ (Finset.univ : Finset (Option (Fin 7))).card := Finset.card_image_le
-                  _ = 8 := by
-                    rw [Finset.card_univ, Fintype.card_option, Fintype.card_fin]
-              simp only [Fintype.card_option, Fintype.card_fin] at h1
-              omega
-            rw [Module.natCard_eq_pow_finrank (K := ZMod 3) (V := V), Nat.card_zmod, hdim]
-          rw [← Nat.card_congr Additive.toMul, Nat.card_congr ι.toEquiv, hcardV]
-        · let xv : V := ι (Additive.ofMul ⟨x, hxBs⟩)
-          have hx0 : xv ≠ 0 := by
-            intro h0
-            have h1 : (⟨x, hxBs⟩ : ↥Bs) = 1 := by
-              have h2 : Additive.ofMul (⟨x, hxBs⟩ : ↥Bs) = 0 := by
-                apply ι.injective
-                simpa [xv] using h0
-              simpa using congrArg Additive.toMul h2
-            exact hx1 (congrArg Subtype.val h1)
-          have hdisj : Disjoint (Submodule.span (ZMod 3) (Set.range h))
-              (Submodule.span (ZMod 3) ({xv} : Set V)) := by
-            have hd := hli.disjoint_span_image
-              (s := ({none} : Set (Option (Fin 7))))
-              (t := Set.range (Option.some : Fin 7 → Option (Fin 7)))
-              (by
-                rw [Set.disjoint_left]
-                intro o ho1 ho2
-                rw [Set.mem_singleton_iff] at ho1
-                subst o
-                simp at ho2)
-            have himage : ggOptFam xv h '' Set.range (Option.some : Fin 7 → Option (Fin 7)) =
-                Set.range h := by
-              ext v
-              constructor
-              · rintro ⟨o, ho, rfl⟩
-                rcases ho with ⟨i, rfl⟩
-                exact ⟨i, by simp [ggOptFam]⟩
-              · rintro ⟨i, rfl⟩
-                exact ⟨some i, ⟨i, rfl⟩, by simp [ggOptFam]⟩
-            rw [himage] at hd
-            simpa [xv, ggOptFam, Set.image_singleton] using hd.symm
-          have hsup : Submodule.span (ZMod 3) (Set.range h) ⊔
-              Submodule.span (ZMod 3) ({xv} : Set V) = ⊤ := by
-            have hrange : Set.range (ggOptFam xv h) = Set.range h ∪ {xv} := by
-              ext v
-              constructor
-              · rintro ⟨o, rfl⟩
-                cases o with
-                | none => simp [ggOptFam]
-                | some i => simp [ggOptFam]
-              · rintro (⟨i, rfl⟩ | rfl)
-                · exact ⟨some i, by simp [ggOptFam]⟩
-                · exact ⟨none, by simp [ggOptFam]⟩
-            rw [hrange, Submodule.span_union] at hspan
-            exact hspan
-          exact ⟨xv, rfl, hα1, ⟨hdisj, codisjoint_iff.mpr hsup⟩⟩
-      let : AddCommGroup (Additive ↥Bs) :=
-        { (inferInstance : AddGroup (Additive ↥Bs)) with
-          add_comm := fun a b => by
-            have h := (hH.1.2.1.2.1).1.is_comm.comm (Additive.toMul a) (Additive.toMul b)
-            exact congrArg Additive.ofMul h }
-      let : Module (ZMod 3) (Additive ↥Bs) :=
-        AddCommGroup.zmodModule (n := 3) fun a => by
-          have h : (Additive.toMul a) ^ 3 = 1 :=
-            Subtype.ext ((hp.1 ▸ hH.1.2.1.2.1).2 _ (Additive.toMul a).2)
-          rw [← ofMul_toMul a, ← ofMul_pow, h, ofMul_one]
-      obtain ⟨φ', h', α', hlin, hrefl, hpair, ⟨e, he⟩, hclos, hcard, hcompl⟩ :=
-        main (Additive ↥Bs) (AddEquiv.refl _)
-      exact ⟨Additive ↥Bs, inferInstance, inferInstance, AddEquiv.refl _,
-        φ', h', α', hlin, hrefl, hpair, ⟨e, he⟩, hclos, hcard, hcompl⟩
+  obtain ⟨R, iR, I, F, hQ⟩ := CFSG.GGQ2Prime.rawDatumLegacy_exists hraw
+  obtain ⟨hsimple, hna, θ, hP⟩ := hQ
+  obtain ⟨hp, hBsN, h3⟩ := hP
+  obtain ⟨hp3, htag, hn⟩ := hp
+  subst hn
+  subst htag
+  dsimp only [LargeEvenRawDatumLegacy, LargeEvenRecipeChevalley] at hraw
+  obtain ⟨K, iK, iFin, hK, hQ⟩ := hraw
+  obtain ⟨hsimple, hna, θ, hP⟩ := hQ
+  obtain ⟨hp, hBsN, h3⟩ := hP
+  let := iK
+  let := iFin
+  have hK2 : Nat.card K = 2 := by simpa using hK
+  have : CharP K 2 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
+    (p := 2) (k := 1) Nat.prime_two (by norm_num) (by simpa using hK)
+  have hBsI : ∀ (b : G) (hb : b ∈ Bs),
+      ggLAut L θ ⟨b, hBsN hb⟩ ∈ TableBExc.RecipeID .E7 K :=
+    fun b hb => ggLAut_mem_of_induces L θ hBsN h3 hb
+  obtain ⟨w, hw, -⟩ := e78_e7_torus_model_core (p := p) hp.1 hH.1 hK2 hcomm hBsN θ hBsI
+  have hTor : GGTorusTorData 3 7 (CartanMatrix.E 7) CoxeterMatrix.E₇ L
+      (ggGamma L hBsN).range := ⟨w, hw⟩
+  have hInd : ∀ w' : GGTorusTorWit 3 7 L (ggGamma L hBsN).range,
+      w'.Holds (CartanMatrix.E 7) CoxeterMatrix.E₇ →
+      ∀ c : Fin 7 → ZMod 3,
+        (List.ofFn fun k => w'.cor k (ggZetaP 3 3 ^ (c k).val)).prod = 1 → c = 0 :=
+    fun w' hw' => w'.coroot_indep_of_ker_zero (p := 3) (m := 3) (N := 7)
+      (by norm_num) (by norm_num) (by norm_num) hw' (fun c hc => e78_hC0_E7 hc)
+  have main : ∀ (V : Type) [AddCommGroup V] [Module (ZMod 3) V]
+      (ι : Additive ↥Bs ≃+ V),
+      ∃ (φ : Fin 7 → MulAut ↥Bs) (h : Fin 7 → V)
+        (α : Fin 7 → Module.Dual (ZMod 3) V),
+        (∀ i w, ggLin (p := 3) ι (φ i) w = w - α i w • h i) ∧
+        (∀ i, GGIsReflection 3 (φ i)) ∧
+        (∀ i j, α i (h j) = ((CartanMatrix.E 7 i j : ℤ) : ZMod 3)) ∧
+        (∃ e : CoxeterMatrix.E₇.Group ≃* ↥(ggAutomizer L Bs),
+          ∀ i, (e (CoxeterMatrix.E₇.simple i) : MulAut ↥Bs) = φ i) ∧
+        ggAutomizer L Bs = Subgroup.closure (Set.range φ) ∧
+        Nat.card Bs = 3 ^ 8 ∧
+        (∃ xv : V, xv = ι (Additive.ofMul ⟨x, hH.1.tableB_facts.2.2.1⟩) ∧
+          (∀ i, α i xv = 0) ∧
+          IsCompl (Submodule.span (ZMod 3) (Set.range h))
+            (Submodule.span (ZMod 3) ({xv} : Set V))) := by
+    intro V _ _ ι
+    have hBs : IsElemAbelian p Bs := hH.1.2.1.2.1
+    have hS : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ p = 1 → g ∈ Bs :=
+      hH.1.2.1.2.2.2
+    have hBs3 : IsElemAbelian 3 Bs := hp.1 ▸ hBs
+    have hS3 : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ 3 = 1 → g ∈ Bs := hp.1 ▸ hS
+    have hxBs : x ∈ Bs := hH.1.tableB_facts.2.2.1
+    have hLx : L ≤ Subgroup.centralizer ({x} : Set G) := hH.1.tableB_facts.2.2.2.1
+    have hx1 : x ≠ 1 := hH.1.1.2.2.2.2.2.2.1.2.2.1
+    have hcyc : ∀ S : Subgroup G, S ≤ Subgroup.centralizer (L : Set G) →
+        IsPGroup p S → IsCyclic S := hH.1.1.2.2.2.2.2.2.1.2.2.2.2
+    have hCx : ∀ b ∈ Bs, b ∈ Subgroup.centralizer (L : Set G) →
+        b ∈ Subgroup.zpowers x := by
+      intro b hb hbC
+      have hmem : b ∈ Bs ⊓ Subgroup.centralizer (L : Set G) := ⟨hb, hbC⟩
+      rw [inf_centralizer_eq_zpowers_of_elemAbelian (Fact.out : p.Prime) hBs hxBs hx1 hLx hcyc] at hmem
+      exact hmem
+    have hIC := hH.1.1.2.2.2.2.2.2.1.2.2.2.1
+    have hQ : CFSG.IsQuasisimple ↥L :=
+      (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native ↥L).1 hIC.2.2
+    have hZL : Subgroup.center ↥L = ⊥ := by
+      have hKpow : Nat.card K = 2 ^ 1 := by simpa using hK
+      have hθ : ↥L ⧸ Subgroup.center ↥L ≃* CFSG.Blueprint.AdjointQuotient .E7 K :=
+        θ.trans (Classical.choice (centerQuot_chevGroup_equiv K .E7))
+      exact CFSG.HardMathSupport.Meierfrankenfeld.Proving.E7Curtis.center_eq_bot_of_E7
+        hQ (by norm_num) hKpow hθ
+    have hxL : x ∉ L := by
+      intro hxmem
+      have hxcenter : (⟨x, hxmem⟩ : ↥L) ∈ Subgroup.center ↥L := by
+        rw [Subgroup.mem_center_iff]
+        intro g
+        apply Subtype.ext
+        have hg := hLx g.2
+        have hcomm : (g : G) * x = x * (g : G) := by
+          simpa using (Subgroup.mem_centralizer_iff.mp hg x (by simp)).symm
+        exact hcomm
+      rw [hZL] at hxcenter
+      have hx1' : x = 1 := by simpa using (Subgroup.mem_bot.mp hxcenter)
+      exact hx1 hx1'
+    have hcard : Nat.card Bs ≤ 3 ^ 8 := e78_bstar_card_le_E7 hH.1 hRig'
+    obtain ⟨φ, h, α, hM, hMC, hφgen, hlin, hpair, hα1, hli, hspan, hclos, e, he⟩ :=
+      ggTBDatumOpt_of_torW_weyl (p := 3) (m := 3) (N := 7) (C := CartanMatrix.E 7)
+        (M := CoxeterMatrix.E₇) (by norm_num) (by norm_num) (by norm_num)
+        ggIsWeylMatrix_E7 ggIntCartan_E₇ hBs3 hS3 hBsN hxBs hxL hCx hTor hInd hcard V ι
+    refine ⟨φ, h, α, hlin, ?_, hpair, ⟨e, he⟩, hclos, ?_, ?_⟩
+    · intro i
+      have h2 : α i (h i) = 2 := by
+        rw [hpair i i, hMC.1 i]
+        norm_num
+      exact ggIsReflection_of_eq_reflection (p := 3) (by norm_num) ι h2
+        (ggLin_eq_reflection ι h2 (hlin i))
+    · have hcardV : Nat.card V = 3 ^ 8 := by
+        have : Fintype (Additive ↥Bs) := Fintype.ofFinite _
+        have : Fintype V := Fintype.ofEquiv (Additive ↥Bs) ι.toEquiv
+        have : Module.Finite (ZMod 3) V := Module.Finite.of_finite
+        have hdim : Module.finrank (ZMod 3) V = 8 := by
+          have h1 := hli.fintype_card_le_finrank
+          have h2 := finrank_span_finset_le_card (R := ZMod 3)
+            (s := Finset.univ.image (ggOptFam (ι (Additive.ofMul ⟨x, hxBs⟩)) h))
+          have hspan' : Submodule.span (ZMod 3)
+              (↑(Finset.univ.image (ggOptFam (ι (Additive.ofMul ⟨x, hxBs⟩)) h)) : Set V) = ⊤ := by
+            simpa [Finset.coe_image] using hspan
+          rw [Set.finrank] at h2
+          rw [hspan'] at h2
+          have h2' : Module.finrank (ZMod 3) V ≤
+              (Finset.univ.image (ggOptFam (ι (Additive.ofMul ⟨x, hxBs⟩)) h)).card := by
+            simpa using h2
+          have h2le : Module.finrank (ZMod 3) V ≤ 8 := by
+            calc
+              _ ≤ (Finset.univ.image (ggOptFam (ι (Additive.ofMul ⟨x, hxBs⟩)) h)).card := h2'
+              _ ≤ (Finset.univ : Finset (Option (Fin 7))).card := Finset.card_image_le
+              _ = 8 := by
+                rw [Finset.card_univ, Fintype.card_option, Fintype.card_fin]
+          simp only [Fintype.card_option, Fintype.card_fin] at h1
+          omega
+        rw [Module.natCard_eq_pow_finrank (K := ZMod 3) (V := V), Nat.card_zmod, hdim]
+      rw [← Nat.card_congr Additive.toMul, Nat.card_congr ι.toEquiv, hcardV]
+    · let xv : V := ι (Additive.ofMul ⟨x, hxBs⟩)
+      have hx0 : xv ≠ 0 := by
+        intro h0
+        have h1 : (⟨x, hxBs⟩ : ↥Bs) = 1 := by
+          have h2 : Additive.ofMul (⟨x, hxBs⟩ : ↥Bs) = 0 := by
+            apply ι.injective
+            simpa [xv] using h0
+          simpa using congrArg Additive.toMul h2
+        exact hx1 (congrArg Subtype.val h1)
+      have hdisj : Disjoint (Submodule.span (ZMod 3) (Set.range h))
+          (Submodule.span (ZMod 3) ({xv} : Set V)) := by
+        have hd := hli.disjoint_span_image
+          (s := ({none} : Set (Option (Fin 7))))
+          (t := Set.range (Option.some : Fin 7 → Option (Fin 7)))
+          (by
+            rw [Set.disjoint_left]
+            intro o ho1 ho2
+            rw [Set.mem_singleton_iff] at ho1
+            subst o
+            simp at ho2)
+        have himage : ggOptFam xv h '' Set.range (Option.some : Fin 7 → Option (Fin 7)) =
+            Set.range h := by
+          ext v
+          constructor
+          · rintro ⟨o, ho, rfl⟩
+            rcases ho with ⟨i, rfl⟩
+            exact ⟨i, by simp [ggOptFam]⟩
+          · rintro ⟨i, rfl⟩
+            exact ⟨some i, ⟨i, rfl⟩, by simp [ggOptFam]⟩
+        rw [himage] at hd
+        simpa [xv, ggOptFam, Set.image_singleton] using hd.symm
+      have hsup : Submodule.span (ZMod 3) (Set.range h) ⊔
+          Submodule.span (ZMod 3) ({xv} : Set V) = ⊤ := by
+        have hrange : Set.range (ggOptFam xv h) = Set.range h ∪ {xv} := by
+          ext v
+          constructor
+          · rintro ⟨o, rfl⟩
+            cases o with
+            | none => simp [ggOptFam]
+            | some i => simp [ggOptFam]
+          · rintro (⟨i, rfl⟩ | rfl)
+            · exact ⟨some i, by simp [ggOptFam]⟩
+            · exact ⟨none, by simp [ggOptFam]⟩
+        rw [hrange, Submodule.span_union] at hspan
+        exact hspan
+      exact ⟨xv, rfl, hα1, ⟨hdisj, codisjoint_iff.mpr hsup⟩⟩
+  let : AddCommGroup (Additive ↥Bs) :=
+    { (inferInstance : AddGroup (Additive ↥Bs)) with
+      add_comm := fun a b => by
+        have h := (hH.1.2.1.2.1).1.is_comm.comm (Additive.toMul a) (Additive.toMul b)
+        exact congrArg Additive.ofMul h }
+  let : Module (ZMod 3) (Additive ↥Bs) :=
+    AddCommGroup.zmodModule (n := 3) fun a => by
+      have h : (Additive.toMul a) ^ 3 = 1 :=
+        Subtype.ext ((hp.1 ▸ hH.1.2.1.2.1).2 _ (Additive.toMul a).2)
+      rw [← ofMul_toMul a, ← ofMul_pow, h, ofMul_one]
+  obtain ⟨φ', h', α', hlin, hrefl, hpair, ⟨e, he⟩, hclos, hcard, hcompl⟩ :=
+    main (Additive ↥Bs) (AddEquiv.refl _)
+  exact ⟨Additive ↥Bs, inferInstance, inferInstance, AddEquiv.refl _,
+    φ', h', α', hlin, hrefl, hpair, ⟨e, he⟩, hclos, hcard, hcompl⟩
 
 end E7ActualModule
 

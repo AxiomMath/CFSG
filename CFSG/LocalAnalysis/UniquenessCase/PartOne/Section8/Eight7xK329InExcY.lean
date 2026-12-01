@@ -365,7 +365,7 @@ theorem k329in_excY_trialityD4_even
         rw [Subgroup.mem_center_iff]
         intro g
         apply Subtype.ext
-        simpa using (Subgroup.mem_centralizer_singleton_iff.mp (hY.1 g.2))
+        simpa using (Subgroup.mem_centralizer_singleton_iff.mp (hY.1 g.2)).eq
       rw [hcenter] at hzcent
       have hz1 : z = 1 := congrArg Subtype.val (Subgroup.mem_bot.mp hzcent)
       rw [hz1, orderOf_one] at hz

@@ -226,13 +226,14 @@ theorem act_V1 {t : G} (ht : t ∈ T) {A B : GL (Fin 2) K} {τ : K ≃+* K}
     calc s * (t * w * t⁻¹) = t * ((t⁻¹ * s * t) * w) * t⁻¹ := by group
       _ = t * (w * (t⁻¹ * s * t)) * t⁻¹ := by rw [h2]
       _ = t * w * t⁻¹ * s := by group
+  have hE : ∀ c : K, bar e y (Multiplicative.ofAdd (c • !![(1 : K), 0; 0, 0])) =
+      (Om4.lr A B * Om4.frM τ) (Multiplicative.ofAdd (c • !![(1 : K), 0; 0, 0])) := by
+    intro c
+    rcases h with h | h
+    · rw [hy, h]
+    · rw [hy, h, MulAut.mul_apply, Om4.trM_smul_e11]
   rcases h with h | h
   all_goals
-    have hE : ∀ c : K, bar e y (Multiplicative.ofAdd (c • !![(1 : K), 0; 0, 0])) =
-        (Om4.lr A B * Om4.frM τ) (Multiplicative.ofAdd (c • !![(1 : K), 0; 0, 0])) := by
-      intro c
-      rw [hy, h]
-      try rw [MulAut.mul_apply, Om4.trM_smul_e11]
     have hw := hc.symm_mem (e := e) 1
     have h2 := hc.toAdd_e_eq (hV1 _ hw)
     have h3 : e ⟨t * (e.symm (Multiplicative.ofAdd ((1 : K) • !![(1 : K), 0; 0, 0])) : G) *

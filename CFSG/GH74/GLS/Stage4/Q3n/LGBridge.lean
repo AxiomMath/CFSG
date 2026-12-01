@@ -26,7 +26,7 @@ theorem lg33_1 : LG33_1 := by
   obtain ⟨-, hdvd⟩ := key d hd
   refine ⟨Module.finrank ℂ (basis.representation l).vector, Representation.char_one _, ?_⟩
   have hG : (Nat.card G).factorization p = padicValNat p (Nat.card G) :=
-    Nat.factorization_def _ hp
+    (Nat.factorization_def _ hp).trans Nat.padicValNat_def.symm
   have hDd : (Nat.card D).factorization p = d := by
     rw [hd, Nat.Prime.factorization_pow hp]
     simp

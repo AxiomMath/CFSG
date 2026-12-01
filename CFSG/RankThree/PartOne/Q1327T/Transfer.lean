@@ -212,10 +212,10 @@ theorem row8Conf_of_data {p g : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hg2 : 2 ≤
       exact hc₀1 (congrArg (fun z : ↥N => (z : G)) (hπinj c₀' hc₀Pn h1))
     ·
       rintro _ ⟨k, hk, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext
-        (Subgroup.mem_centralizer_singleton_iff.1 (hKc (Subgroup.mem_subgroupOf.1 hk)))
+        (Subgroup.mem_centralizer_singleton_iff.1 (hKc (Subgroup.mem_subgroupOf.1 hk))).eq
     ·
       have hc₀p : c₀' ^ p = 1 := by
         have h0 := elemPow_eq_one_of_isElementaryAbelian (p := p) (A := P) c₀ hc₀P

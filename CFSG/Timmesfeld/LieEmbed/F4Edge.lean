@@ -85,7 +85,7 @@ theorem hEl_conj (hE : ChevalleyExtras D F x C O) (i : Fin D.rank) {β : Fin D.r
   obtain ⟨ε, hε, h1⟩ := hE.weyl i β hβ
   obtain ⟨ε', hε', h2⟩ := hE.weyl i _ hs
   have hss : reflection D.cartan i (reflection D.cartan i β) = β := by
-    rw [← Module.End.mul_apply, reflection_mul_self hii, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, reflection_mul_self hii, one_apply_eq_self]
   have hm : ∑ j, D.cartan i j * reflection D.cartan i β j = -∑ j, D.cartan i j * β j := by
     have := coroot_reflection hii β
     rwa [coroot_apply, coroot_apply] at this

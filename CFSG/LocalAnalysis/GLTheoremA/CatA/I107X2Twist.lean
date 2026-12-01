@@ -80,8 +80,8 @@ theorem exists_subgroup_card_two_pow {G : Type*} [Group G] [Finite G] {N j : ℕ
   have hjs : j ≤ s := by
     rw [hG] at hle
     exact (Nat.pow_le_pow_iff_right (by norm_num)).1 hle
-  obtain ⟨B, hB, -⟩ := Sylow.exists_subgroup_card_pow_prime_le 2 (n := 0) (m := j)
-    (by rw [hG]; exact Nat.pow_dvd_pow 2 hjs) ⊥ (by simp) (Nat.zero_le _)
+  obtain ⟨B, hB⟩ := Sylow.exists_subgroup_card_pow_prime 2 (n := j)
+    (by rw [hG]; exact pow_dvd_pow 2 hjs)
   exact ⟨B, hB⟩
 
 theorem sq_eq_one_of_charTwo {k : ℕ} (x : Fin k → Multiplicative K) : x ^ 2 = 1 := by

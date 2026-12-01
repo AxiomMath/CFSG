@@ -388,18 +388,18 @@ private theorem heckeT_comp_stdAut_zero_apply (A : GL (Fin (m + 1)) F) (hA : IsU
     _ = ∑ a : F, ρ u (ρ ((rankOne m F 2).x s ((lam : F) * σ a) * n * h') y) := by
       refine Finset.sum_congr rfl fun a _ => ?_
       rw [hterm a]
-      simp only [map_mul, Module.End.mul_apply, hyu]
+      simp only [map_mul, mul_apply_eq_comp, hyu]
     _ = ρ u (∑ a : F, ρ ((rankOne m F 2).x s ((lam : F) * σ a) * n * h') y) := by
       rw [map_sum]
     _ = ρ u (∑ a : F, ρ ((rankOne m F 2).x s ((lam : F) * σ a) * n) (ρ h' y)) := by
       congr 1
       refine Finset.sum_congr rfl fun a _ => ?_
-      simp only [map_mul, Module.End.mul_apply]
+      simp only [map_mul, mul_apply_eq_comp]
     _ = ρ u (∑ a : F, ρ ((rankOne m F 2).x s ((lam : F) * σ a) *
           hdiag m F s lam * n) y) := by
       congr 1
       refine Finset.sum_congr rfl fun a _ => ?_
-      rw [← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul]
       congr 1
       rw [hh']
       group
@@ -417,7 +417,7 @@ private theorem heckeT_comp_stdAut_zero_apply (A : GL (Fin (m + 1)) F) (hA : IsU
       congr 1
       rw [map_sum]
       refine Finset.sum_congr rfl fun a _ => ?_
-      simp only [map_mul, Module.End.mul_apply]
+      simp only [map_mul, mul_apply_eq_comp]
     _ = ρ u (ρ (hdiag m F s lam) (∑ b : F, ρ ((rankOne m F 2).x s b * n) y)) := by
       congr 1
       congr 1
@@ -439,15 +439,15 @@ theorem heckeT_comp_stdAut_zero_eq_zero_iff (A : GL (Fin (m + 1)) F) (hA : IsUpp
   have hu_inj : Function.Injective (ρ (upperUnipotentSL m F A hA)) := by
     intro a b h
     have := congrArg (ρ (upperUnipotentSL m F A hA)⁻¹) h
-    simpa only [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-      Module.End.one_apply] using this
+    simpa only [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+      one_apply_eq_self] using this
   have hd_inj : Function.Injective
       (ρ (hdiag m F s (upperDiag m F A hA s.castSucc * (upperDiag m F A hA s.succ)⁻¹))) := by
     intro a b h
     have := congrArg (ρ (hdiag m F s (upperDiag m F A hA s.castSucc *
       (upperDiag m F A hA s.succ)⁻¹))⁻¹) h
-    simpa only [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-      Module.End.one_apply] using this
+    simpa only [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+      one_apply_eq_self] using this
   constructor
   · intro h
     have h1 : ρ (hdiag m F s (upperDiag m F A hA s.castSucc *

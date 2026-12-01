@@ -294,8 +294,8 @@ theorem g_conj_of_cong {H : Type*} [Group H] [Finite H] {p : ℕ} (hp : p.Prime)
   have hxN : n * u * n⁻¹ * v⁻¹ ∈ N := by
     have e : n * u * n⁻¹ * v⁻¹ = (n * (u * v⁻¹) * n⁻¹) * (n * (v * n⁻¹ * v⁻¹)) := by group
     rw [e]
-    refine N.mul_mem (Subgroup.Normal.conj_mem inferInstance _ h n) (N.mul_mem hn ?_)
-    have := Subgroup.Normal.conj_mem (inferInstance : N.Normal) n⁻¹ (N.inv_mem hn) v
+    refine N.mul_mem (Subgroup.Normal.conj_mem (H := N) _ h n) (N.mul_mem hn ?_)
+    have := Subgroup.Normal.conj_mem (H := N) n⁻¹ (N.inv_mem hn) v
     simpa [mul_assoc] using this
   have h1 : n * u * n⁻¹ * v⁻¹ = 1 :=
     hNint _ (hzp _ ((Subgroup.zpowers v).mul_mem hx ((Subgroup.zpowers v).inv_mem
@@ -314,7 +314,7 @@ theorem g_lift_centralizer {H : Type*} [Group H] [Finite H] {p : ℕ} (hp : p.Pr
     exact ⟨k, by rw [conj_pow, hk]; group⟩
   obtain ⟨c, hc, hcy⟩ := g_conj_of_cong hp N hcop hu hy (by simpa [mul_assoc] using hg)
   refine ⟨g⁻¹ * c * g, ?_, ?_⟩
-  · have := Subgroup.Normal.conj_mem (inferInstance : N.Normal) c hc g⁻¹
+  · have := Subgroup.Normal.conj_mem (H := N) c hc g⁻¹
     simpa [mul_assoc] using this
   · have e : g * (g⁻¹ * c * g) = c * g := by group
     rw [e]
@@ -1534,8 +1534,8 @@ private theorem r1_y2_step {b β : G} {A A' D D' : Subgroup G} (hβ : β * b = b
   rwa [e] at this
 
 omit [Finite G] in
-private theorem r1_ex_of_cb {b c : G} (hc : c ∈ Cb b) : c * b = b * c := by
-  simpa using Subgroup.mem_centralizer_singleton_iff.1 hc
+private theorem r1_ex_of_cb {b c : G} (hc : c ∈ Cb b) : c * b = b * c :=
+  (Subgroup.mem_centralizer_singleton_iff.1 hc).eq
 
 
 omit [Finite G] in
@@ -2413,8 +2413,8 @@ theorem s1t_map_cent {H : Type*} [Group H] [Finite H] {y : H} (hy : y ^ 3 = 1) :
   constructor
   · rintro ⟨g, hg, rfl⟩
     have hg' := Subgroup.mem_centralizer_singleton_iff.1 hg
-    refine Subgroup.mem_centralizer_singleton_iff.2 ?_
-    rw [← map_mul, ← map_mul, hg']
+    exact Subgroup.mem_centralizer_singleton_iff.2
+      (hg'.map (QuotientGroup.mk' (GLAPPrimeCore 3 H)))
   · intro hw
     obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective w
     rw [Subgroup.mem_centralizer_singleton_iff] at hw
@@ -3252,7 +3252,7 @@ theorem a_fixed_class {R D N : Subgroup G} (hR : IsPGroup 3 R) (hD : IsPGroup 3 
           exact (hNd n hn d hd).symm
       exact this g.2
     rw [Subgroup.mem_centralizer_singleton_iff] at hg
-    exact Subtype.ext (by simpa using hg)
+    exact Subtype.ext hg.eq
   have hRle : R ≤ R ⊔ D := le_sup_left
   have hDle : D ≤ R ⊔ D := le_sup_right
   have hNR' : N.subgroupOf (R ⊔ D) ≤ R.subgroupOf (R ⊔ D) := fun x hx => hNR hx
@@ -3939,7 +3939,7 @@ theorem three_sylow {B : Subgroup G} {b : G} {L₁ L₂ L₃ : Subgroup G} (hT :
       intro k hk
       have hkC : k ∈ Cb b := by
         refine (sup_le (sup_le hT.comp₁.1 hT.comp₂.1) hT.comp₃.1 : K ≤ Cb b) hk
-      simpa using Subgroup.mem_centralizer_singleton_iff.1 hkC
+      exact (Subgroup.mem_centralizer_singleton_iff.1 hkC).eq
     let bK : ↥K := ⟨b, hbK⟩
     have : (Subgroup.zpowers bK).Normal := by
       refine ⟨fun n hn g => ?_⟩
@@ -5758,7 +5758,7 @@ theorem inv_aut_sq {V : Type} [CommGroup V] [Finite V] (hV : Nat.card V = 9)
     intro k
     induction k with
     | zero => intro x; rfl
-    | succ k ih => intro x; rw [pow_succ, Module.End.mul_apply, ih]; rfl
+    | succ k ih => intro x; rw [pow_succ, mul_apply_eq_comp, ih]; rfl
   let bs := Module.finBasisOfFinrankEq (ZMod 3) W hrank
   let e := LinearMap.toMatrixAlgEquiv bs
   have h4' : (e T) ^ 4 = 1 := by
@@ -7585,8 +7585,8 @@ theorem d4_map_cent {A H : Type*} [Group A] [Finite A] [Group H] [Finite H] (ι 
   ext w
   constructor
   · rintro ⟨g, hg, rfl⟩
-    refine ⟨⟨g, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 hg]
+    exact ⟨⟨g, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2
+      ((Subgroup.mem_centralizer_singleton_iff.1 hg).map ψ)⟩
   · rintro ⟨⟨g, rfl⟩, hw⟩
     have hw' := Subgroup.mem_centralizer_singleton_iff.1 hw
     have := ψ.normal_ker
@@ -9167,8 +9167,7 @@ theorem b1_rank5 (i183 : Input18_3_4) (i145 : Input14_5) (i302 : Input30_2) (i14
     have h1 := Subgroup.mem_centralizer_singleton_iff.1 hh.1
     have h2 := Subgroup.mem_centralizer_singleton_iff.1 hh.2
     simp only [one_mul, inv_one, mul_one]
-    refine Subgroup.mem_centralizer_singleton_iff.2 ?_
-    rw [← mul_assoc, h2, mul_assoc, h1, ← mul_assoc]
+    exact Subgroup.mem_centralizer_singleton_iff.2 (h2.mul_right h1)
   have hb3 : b ^ 3 = 1 := hT.elemB.2 b hT.mem
   have hrkb : 5 ≤ CFSG.Open.pRank 3 (Cb b) := by
     refine b1_transfer 1 (fun h hh => ?_) (hrkJ b hbJ hT.ne_one hb3)

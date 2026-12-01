@@ -74,7 +74,7 @@ theorem false_of_conj_xUnit_pow
   · refine false_of_pow_eq_linear E hm3 hmE (T (xCoeff τ L i 1) v (Sum.inl i'))
       (T (xCoeff τ L i 2) v (Sum.inl i')) fun c => ?_
     have e := hentry c (Sum.inl i') (by
-      rw [Module.End.one_apply, hv, Finsupp.single_eq_of_ne (by simp)])
+      rw [one_apply_eq_self, hv, Finsupp.single_eq_of_ne (by simp)])
     rw [hv, xOp_entry_neg_inl] at e
     rw [e]
   · refine false_of_pow_eq_linear E (n := 2 * m) (by omega) hm2
@@ -85,7 +85,7 @@ theorem false_of_conj_xUnit_pow
       intro e
       exact single_ne_neg_single i' (congrArg Subtype.val (Sum.inr_injective e))
     have e := hentry c (Sum.inr ⟨Pi.single i' 1, isRoot_single τ i'⟩) (by
-      rw [Module.End.one_apply, hv, Finsupp.single_eq_of_ne hne])
+      rw [one_apply_eq_self, hv, Finsupp.single_eq_of_ne hne])
     rw [hv, xOp_entry_neg, ← pow_mul, mul_comm m 2] at e
     rw [e]
 

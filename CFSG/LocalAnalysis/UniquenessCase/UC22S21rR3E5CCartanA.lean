@@ -330,7 +330,7 @@ theorem uc22r3e5c_isSolvable_normalizer_sylow
     (Q : Sylow 2 H).isPGroup.of_equiv (Subgroup.subgroupOfEquivOfLe
       (Subgroup.le_normalizer (H := (Q : Subgroup H)))).symm
   have : Group.IsNilpotent ↥Q' := IsPGroup.isNilpotent (p := 2) hQ2'
-  have : Group.IsSolvable ↥Q' := IsNilpotent.to_isSolvable
+  have : Group.IsSolvable ↥Q' := Group.IsNilpotent.to_isSolvable
   exact Group.isSolvable_of_subgroup_quotient Q'
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

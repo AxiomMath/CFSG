@@ -27,7 +27,7 @@ private theorem zlf_inv_maps {W : Submodule (ZMod p) V} {h : V ≃ₗ[ZMod p] V}
   have hxy : h (y : V) = x := congrArg Subtype.val hy
   have h2 : h⁻¹ x = (y : V) := by
     apply h.injective
-    calc h (h⁻¹ x) = (h * h⁻¹) x := (LinearEquiv.mul_apply h h⁻¹ x).symm
+    calc h (h⁻¹ x) = (h * h⁻¹) x := (mul_apply_eq_comp h h⁻¹ x).symm
       _ = x := by rw [mul_inv_cancel]; simp
       _ = h (y : V) := hxy.symm
   rw [h2]
@@ -47,9 +47,9 @@ theorem AbsIrred.eq_top_of_closure_mk_image_eq_top (hirr : AbsIrred p G)
     | mul x y hx hy ihx ihy =>
         refine ⟨fun z hz => ?_, fun z hz => ?_⟩
         · have h1 := ihx.1 _ (ihy.1 _ hz)
-          simpa [Subgroup.coe_mul, LinearEquiv.mul_apply] using h1
+          simpa [Subgroup.coe_mul, mul_apply_eq_comp] using h1
         · have h1 := ihy.2 _ (ihx.2 _ hz)
-          simpa [Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply] using h1
+          simpa [Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp] using h1
     | inv x hx ih => exact ⟨ih.2, fun z hz => by simpa using ih.1 z hz⟩
   have hcenter : ∀ z ∈ Subgroup.center ↥G, ∀ x ∈ X, (z : V ≃ₗ[ZMod p] V) x ∈ X := by
     intro z hz x hx
@@ -81,7 +81,7 @@ theorem AbsIrred.eq_top_of_closure_mk_image_eq_top (hirr : AbsIrred p G)
       congr 1
       group
     have hge' : (g : V ≃ₗ[ZMod p] V) = ((g' * h⁻¹ : ↥G) : V ≃ₗ[ZMod p] V) * ↑h := hge
-    rw [hge', LinearEquiv.mul_apply]
+    rw [hge', mul_apply_eq_comp]
     exact hcenter _ hcent _ ((hP h hh).1 x hx)
   rcases hirr.1 X hpres with h | h
   · exact absurd h hX
@@ -112,7 +112,7 @@ private theorem zlf_commute_iff_B {B : LinearMap.BilinForm (ZMod 3) U}
     by_contra hc0
     have hcomm : s (t a) = t (s a) := by
       have h : s * t = t * s := hc
-      simpa [LinearEquiv.mul_apply] using congrArg (fun e : U ≃ₗ[ZMod 3] U => e a) h
+      simpa [mul_apply_eq_comp] using congrArg (fun e : U ≃ₗ[ZMod 3] U => e a) h
     have hdiff : s (t a) - t (s a) = B a b • (B a b • a - b) := by
       rw [zlf_apply_apply hs ht a, zlf_apply_apply ht hs a, ha, one_smul, one_mul, hBs b a]
       rw [smul_sub, smul_smul]
@@ -135,7 +135,7 @@ private theorem zlf_commute_iff_B {B : LinearMap.BilinForm (ZMod 3) U}
     rw [commute_iff_eq]
     apply LinearEquiv.ext
     intro x
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp,
       zlf_apply_apply hs ht x, zlf_apply_apply ht hs x, hBs b a, hc]
     simp only [mul_zero, zero_smul, add_zero]
     abel

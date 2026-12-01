@@ -41,7 +41,7 @@ variable {F : Type} [Field F]
 theorem uniMat_mul (a b c a' b' c' : F) :
     uniMat a b c * uniMat a' b' c' = uniMat (a + a') (b + b' + a * c') (c + c') := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [uniMat, mul_apply, Fin.sum_univ_three] <;> ring
+  fin_cases i <;> fin_cases j <;> simp [uniMat] <;> ring
 
 theorem uniMat_zero : uniMat (0 : F) 0 0 = 1 := by
   ext i j
@@ -165,7 +165,7 @@ theorem diagTau_mul_uniGL {τ : F} (hτ : τ ^ 3 = 1) (a b c : F) :
       !![τ ^ 2, 0, 0; 0, τ, 0; 0, 0, 1] := rfl
   rw [Units.val_mul, Units.val_mul, hinv, Sec4.coe_diagTau, coe_uniGL, coe_uniGL]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [uniMat, mul_apply, Fin.sum_univ_three] <;>
+  fin_cases i <;> fin_cases j <;> simp [uniMat] <;>
     first | ring1 | linear_combination hτ
 
 theorem diagTau_mem_ker_det {τ : F} (hτ : τ ^ 3 = 1) :
@@ -181,7 +181,7 @@ theorem diagTau_pow_three {τ : F} (hτ : τ ^ 3 = 1) : Sec4.diagTau hτ ^ 3 = 1
   apply Units.ext
   rw [Units.val_pow_eq_pow_val, Sec4.coe_diagTau, Units.val_one]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [pow_succ, mul_apply, Fin.sum_univ_three] <;>
+  fin_cases i <;> fin_cases j <;> simp [pow_succ] <;>
     first | linear_combination hτ | linear_combination (τ ^ 3 + 1) * hτ
 
 theorem mk_diagTau_ne_one {τ : F} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) :
@@ -241,7 +241,7 @@ instance finite_projSL_res148 {F : Type} [Field F] [Finite F] (n : ℕ) :
 
 section Seven
 
-variable [Fact (Nat.Prime 7)]
+local instance factPrimeSevenRes148 : Fact (Nat.Prime 7) := ⟨by norm_num⟩
 
 local notation "L₃₇" => projSL 3 (GaloisField 7 1)
 

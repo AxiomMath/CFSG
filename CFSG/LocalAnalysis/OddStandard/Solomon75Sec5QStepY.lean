@@ -130,7 +130,8 @@ theorem Bgrp_le_Bn [NeZero n] (h : PairCtx X n z s A A' M M')
     have hqs : q ∈ centralizer ({s} : Set X) := (h.mem_R_iff.1 hq.1).2.1
     have hqc : q * s = s * q := Subgroup.mem_centralizer_singleton_iff.1 hqs
     refine Subgroup.mem_centralizer_singleton_iff.2 ?_
-    rw [← M.permX_mul h.hn (h.hNz (h.mem_R_iff.1 hq.1).1) (h.hNz h.s_mem_C),
+    rw [commute_iff_eq,
+      ← M.permX_mul h.hn (h.hNz (h.mem_R_iff.1 hq.1).1) (h.hNz h.s_mem_C),
       ← M.permX_mul h.hn (h.hNz h.s_mem_C) (h.hNz (h.mem_R_iff.1 hq.1).1), hqc]
   obtain ⟨g, hg, hev⟩ := hfcb b hbc (hoddB b hb) hbn
   obtain ⟨u, hu, hsu, hug⟩ := h.H0_lift hσ8 g hg
@@ -151,7 +152,8 @@ theorem permX_Y_mem_Gamma [NeZero n] (h : PairCtx X n z s A A' M M')
   · have hys := h.Y_mem_Cs hy
     have hyc : y * s = s * y := Subgroup.mem_centralizer_singleton_iff.1 hys
     refine Subgroup.mem_centralizer_singleton_iff.2 ?_
-    rw [← M.permX_mul h.hn (h.hNz hy.2) (h.hNz h.s_mem_C),
+    rw [commute_iff_eq,
+      ← M.permX_mul h.hn (h.hNz hy.2) (h.hNz h.s_mem_C),
       ← M.permX_mul h.hn (h.hNz h.s_mem_C) (h.hNz hy.2), hyc]
   · obtain ⟨g, hg, rfl⟩ := hS ht
     obtain ⟨u, hu, hsu, hug⟩ := h.H0_lift hσ8 g hg

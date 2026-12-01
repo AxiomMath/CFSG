@@ -414,7 +414,7 @@ private theorem glRep_injective_apply {K : Type} [Field K] (L : Type*) [Field L]
     (u : GL (Fin 2 ⊕ Fin 2) K) : Function.Injective (glRep L u) := by
   have h : ∀ v, glRep L u⁻¹ (glRep L u v) = v := by
     intro v
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
     rfl
   exact Function.LeftInverse.injective h
 
@@ -434,7 +434,7 @@ private theorem submodule_map_conj {K : Type} [Field K] (L : Type*) [Field L] [A
     rfl
   apply LinearMap.ext
   intro v
-  simp only [LinearMap.comp_apply, Module.End.mul_apply]
+  simp only [LinearMap.comp_apply, mul_apply_eq_comp]
   rw [hinv' v]
 
 theorem sp4_isPGroup_of_blocks {K : Type} [Field K] (hK : Nat.card K = 3 ∨ Nat.card K = 5)

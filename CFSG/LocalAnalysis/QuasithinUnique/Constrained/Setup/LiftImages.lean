@@ -127,7 +127,7 @@ theorem DelModel.not_le_oddGen (M : DelModel ctx i) {X : Subgroup (V ≃ₗ[ZMod
     (blockB H (Lc i)).mul_mem ((blockB H (Lc i)).inv_mem hlB) x.2
   have hfix : ∀ u ∈ commGL (Lc i) ⊤, (l⁻¹ * (x : V ≃ₗ[ZMod 2] V)) u = u := by
     intro u hu
-    rw [hxlm, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hmfix u hu]
+    rw [hxlm, mul_apply_eq_comp, mul_apply_eq_comp, hmfix u hu]
     exact ρ_inv_apply (MonoidHom.id (V ≃ₗ[ZMod 2] V)) l u
   have h1 : l⁻¹ * (x : V ≃ₗ[ZMod 2] V) = 1 := blockB_faithful ctx i hb hfix
   have hxl : (x : V ≃ₗ[ZMod 2] V) = l := by

@@ -16,7 +16,8 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K] [Finite 
 
 theorem crossAt_statedProj_omega_levi (hp5 : 5 ≤ p) (hpK : ¬ p ∣ Nat.card K) (he : 0 < e)
     (hpe : ∀ j : ℕ, p ∣ Nat.card K ^ j - 1 ↔ e ∣ j) (hQ : ⇑Q = Q₀)
-    (hab : CFSG.IsElementaryAbelian 2 (Abelianization (TauCeti.QuadraticMap.orthogonalGroup Q)))
+    (hab : CFSG.IsElementaryAbelian 2
+      (Group.Abelianization (TauCeti.QuadraticMap.orthogonalGroup Q)))
     (hhom : ∀ (c : K) (w : ι → K), Q₀ (c • w) = c ^ 2 * Q₀ w) {w₀ : ι → K} (hw₀ : Q₀ w₀ = 1)
     (lev : GL (Fin s) K →* GL ι K) (hlev : Function.Injective lev)
     (hiso : ∀ (g : GL (Fin s) K) (v : ι → K), Q₀ ((lev g : Matrix ι ι K) *ᵥ v) = Q₀ v)
@@ -66,17 +67,28 @@ theorem crossAt_statedProj_omega_levi (hp5 : 5 ≤ p) (hpK : ¬ p ∣ Nat.card K
       have h1 := Subgroup.card_mul_index M'
       have hI : ¬ p ∣ M'.index := not_dvd_index_of_contains_pElements M' hcont
       have hI0' : M'.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-      have h2 := congrArg (padicValNat p) h1
-      rw [padicValNat.mul Nat.card_pos.ne' hI0', padicValNat.eq_zero_of_not_dvd hI,
-        add_zero] at h2
-      exact h2
+      have h2 : multiplicity p (Nat.card M') = multiplicity p (Nat.card (GL (Fin s) K)) := by
+        have h2 := congrArg (multiplicity p) h1
+        rw [Nat.multiplicity_mul Nat.card_pos.ne' hI0', multiplicity_eq_zero_of_not_dvd hI,
+          add_zero] at h2
+        exact h2
+      simpa only [Nat.padicValNat_def] using h2
     have hLN : padicValNat p (Nat.card Ω) = padicValNat p (Nat.card (StatedProj Ω)) := by
-      rw [hH, padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne',
-        padicValNat.eq_zero_of_not_dvd hN, add_zero]
-    have h1 := congrArg (padicValNat p) hmul
-    rw [padicValNat.mul Nat.card_pos.ne' hI0, hcardR, hM'v, hLN, hord] at h1
+      have h2 : multiplicity p (Nat.card Ω) = multiplicity p (Nat.card (StatedProj Ω)) := by
+        rw [hH, Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne',
+          multiplicity_eq_zero_of_not_dvd hN, add_zero]
+      simpa only [Nat.padicValNat_def] using h2
+    have hM'v' : multiplicity p (Nat.card M') = multiplicity p (Nat.card (GL (Fin s) K)) := by
+      simpa only [Nat.padicValNat_def] using hM'v
+    have hLN' : multiplicity p (Nat.card Ω) = multiplicity p (Nat.card (StatedProj Ω)) := by
+      simpa only [Nat.padicValNat_def] using hLN
+    have hord' : multiplicity p (Nat.card (StatedProj Ω)) =
+        multiplicity p (Nat.card (GL (Fin s) K)) := by
+      simpa only [Nat.padicValNat_def] using hord
+    have h1 := congrArg (multiplicity p) hmul
+    rw [Nat.multiplicity_mul Nat.card_pos.ne' hI0, hcardR, hM'v', hLN', hord'] at h1
     intro hd
-    have := (dvd_iff_padicValNat_ne_zero hI0).1 hd
+    have hd' : multiplicity p ι'.range.index ≠ 0 := (dvd_iff_multiplicity_ne_zero hI0).1 hd
     omega
   refine crossAt_of_levi (d := s / e) hp5 N hN ι' hι' hidx ?_ ?_ ?_
   · exact fun hne => restrict_isMulCommutative M' fun P hP =>

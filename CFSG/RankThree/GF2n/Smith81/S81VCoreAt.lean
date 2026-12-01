@@ -100,7 +100,7 @@ theorem core_main_U_at (hσ : IsUnitaryInvolution σ) (e₀ : K ≃+* Fσ σ) (h
       group
     rw [h2] at h1
     show e3uWact σ e' g₁ (ψ₀ (A h v)) = e3uWact σ e' h (e3uWact σ e' g₁ (ψ₀ v))
-    rw [h1, ← LinearEquiv.mul_apply, ← map_mul, ← LinearEquiv.mul_apply, ← map_mul]
+    rw [h1, ← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
     congr 2
     group
   · rw [← hfix, LinearEquiv.coe_trans, Submodule.map_comp, hψ₀fix, Submodule.map_span,

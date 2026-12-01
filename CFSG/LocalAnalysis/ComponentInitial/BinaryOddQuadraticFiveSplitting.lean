@@ -617,8 +617,8 @@ theorem exists_index_two (hb : b.IsAlt) (hnd : b.Nondegenerate)
   obtain ⟨y, ξ, a, hyμ, hyσ, hyω, hξl, hξσ, hξω, hξS⟩ :=
     L.exists_split_data hQ act hact hb hnd hfaith hsurj hE e
   have hcomm := L.commutator_eq hb hfaith hsurj
-  have hof : ∀ x : D, Abelianization.of x = 1 ↔ x ∈ subA θ := fun x => by
-    rw [← MonoidHom.mem_ker, Abelianization.ker_of, hcomm]
+  have hof : ∀ x : D, Group.Abelianization.of x = 1 ↔ x ∈ subA θ := fun x => by
+    rw [← MonoidHom.mem_ker, Group.Abelianization.ker_of, hcomm]
   have hyl : ∀ i, (L.lab (y i)).1 = e i := fun i => L.lab_fst_of_mu hb hQ (hyμ i)
   have hξμ : L.mu hb hQ ξ = Multiplicative.ofAdd (0, 1) := by
     rw [L.mu_apply hb hQ, hξl]
@@ -643,18 +643,18 @@ theorem exists_index_two (hb : b.IsAlt) (hnd : b.Nondegenerate)
       conv_rhs => rw [← e.sum_repr (Multiplicative.toAdd w).1, Fin.sum_univ_four]
     · simp only [Prod.snd_add, Prod.smul_snd, zero_add, val_nsmul_eq_smul, smul_eq_mul,
         mul_one, mul_zero]
-  have hsq : ∀ g : D, Abelianization.of g ^ 2 = 1 := fun g => by
+  have hsq : ∀ g : D, Group.Abelianization.of g ^ 2 = 1 := fun g => by
     rw [← map_pow, hof]
     exact L.sq_mem_subA hb hfaith g
-  set Ybar : Multiplicative (E × ZMod 2) →* Abelianization D :=
-    { toFun := fun w => Abelianization.of (Y w)
+  set Ybar : Multiplicative (E × ZMod 2) →* Group.Abelianization D :=
+    { toFun := fun w => Group.Abelianization.of (Y w)
       map_one' := by rw [hY1, map_one]
       map_mul' := by
         intro w₁ w₂
         simp only [hYdef, map_mul, map_pow, toAdd_mul, Prod.fst_add, Prod.snd_add, map_add,
           Finsupp.add_apply, pow_val_add_of_sq (hsq _)]
         ac_rfl } with hYbar
-  set C : Subgroup D := MonoidHom.eqLocus Abelianization.of (Ybar.comp (L.mu hb hQ)) with hC
+  set C : Subgroup D := MonoidHom.eqLocus Group.Abelianization.of (Ybar.comp (L.mu hb hQ)) with hC
   have hmemC : ∀ d, d ∈ C ↔ (Y (L.mu hb hQ d))⁻¹ * d ∈ subA θ := fun d => by
     rw [← hof, map_mul, map_inv, inv_mul_eq_one, eq_comm]
     exact Iff.rfl

@@ -57,7 +57,7 @@ theorem card_model_minus_eq (hn : 4 ≤ n) {b c : k} (hirr : ∀ s : k, s ^ 2 + 
   simp only [lieOrderNumerator]
   rw [Nat.cast_mul, Nat.cast_mul, Nat.cast_pow, h4]
   push_cast
-  try ring
+  ring
 
 variable {Q₀ : QuadraticForm k (Fin (2 * n) → k)}
 

@@ -183,9 +183,9 @@ theorem radRoot_injective : Function.Injective radRoot := by
   have h0 := congrArg (fun β => rc β 0) hij
   have h1 := congrArg (fun β => rc β 1) hij
   simp only [(radRoot_coords _).1, (radRoot_coords _).2] at h0 h1
-  revert h0 h1
-  revert i j
-  decide
+  have key : ∀ i j : Fin 5, (![1, 1, 2, 1, 1] : Fin 5 → ℤ) i = (![1, 1, 2, 1, 1] : Fin 5 → ℤ) j →
+      (![0, 1, 3, 2, 3] : Fin 5 → ℤ) i = (![0, 1, 3, 2, 3] : Fin 5 → ℤ) j → i = j := by decide
+  exact key i j h0 h1
 
 theorem coord_of_sum (i j : Fin 5) (γ : Root .G2) (a b : ℕ)
     (h : γ.1 = a • (radRoot i).1 + b • (radRoot j).1) :

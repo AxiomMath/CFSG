@@ -117,20 +117,20 @@ theorem ker_focalTransfer_inf :
   (transfer_properties_of_eq_focal S (conjugatePairFocal (S : Subgroup G))
     (conjugatePairFocal_eq_focalSubgroupOf (S : Subgroup G))).2.2
 
-@[expose] def abelianizationSylow : Sylow p (Abelianization G) :=
-  S.mapSurjective (show Surjective (Abelianization.of : G →* Abelianization G) from
+@[expose] def abelianizationSylow : Sylow p (Group.Abelianization G) :=
+  S.mapSurjective (show Surjective (Group.Abelianization.of : G →* Group.Abelianization G) from
     QuotientGroup.mk'_surjective (commutator G))
 
 theorem abelianizationSylow_eq_map :
-    (abelianizationSylow S : Subgroup (Abelianization G)) =
-      (S : Subgroup G).map Abelianization.of := rfl
+    (abelianizationSylow S : Subgroup (Group.Abelianization G)) =
+      (S : Subgroup G).map Group.Abelianization.of := rfl
 
 @[expose] def abelianizationToSylow : S →* abelianizationSylow S where
-  toFun s := ⟨Abelianization.of (s : G), by
-    change Abelianization.of (s : G) ∈ (S : Subgroup G).map Abelianization.of
+  toFun s := ⟨Group.Abelianization.of (s : G), by
+    change Group.Abelianization.of (s : G) ∈ (S : Subgroup G).map Group.Abelianization.of
     exact ⟨s, s.property, rfl⟩⟩
-  map_one' := Subtype.ext (map_one Abelianization.of)
-  map_mul' s t := Subtype.ext (map_mul Abelianization.of (s : G) (t : G))
+  map_one' := Subtype.ext (map_one Group.Abelianization.of)
+  map_mul' s t := Subtype.ext (map_mul Group.Abelianization.of (s : G) (t : G))
 
 theorem abelianizationToSylow_surjective : Surjective (abelianizationToSylow S) := by
   rintro ⟨a, ha⟩
@@ -143,8 +143,8 @@ theorem ker_abelianizationToSylow :
   ext s
   change abelianizationToSylow S s = 1 ↔ (s : G) ∈ commutator G
   rw [Subtype.ext_iff]
-  change Abelianization.of (s : G) = 1 ↔ (s : G) ∈ commutator G
-  rw [← Abelianization.ker_of G]
+  change Group.Abelianization.of (s : G) = 1 ↔ (s : G) ∈ commutator G
+  rw [← Group.Abelianization.ker_of G]
   rfl
 
 @[expose] noncomputable def focalQuotientEquivAbelianizationSylow :
@@ -155,10 +155,10 @@ theorem ker_abelianizationToSylow :
 
 theorem focalQuotientEquivAbelianizationSylow_mk (s : S) :
     (focalQuotientEquivAbelianizationSylow S
-      (QuotientGroup.mk' (conjugatePairFocal (S : Subgroup G)) s) : Abelianization G) =
-      Abelianization.of (s : G) := by
+      (QuotientGroup.mk' (conjugatePairFocal (S : Subgroup G)) s) : Group.Abelianization G) =
+      Group.Abelianization.of (s : G) := by
   change ((QuotientGroup.quotientKerEquivOfSurjective (abelianizationToSylow S)
-    (abelianizationToSylow_surjective S)) (QuotientGroup.mk s) : Abelianization G) = _
+    (abelianizationToSylow_surjective S)) (QuotientGroup.mk s) : Group.Abelianization G) = _
   rfl
 
 theorem sylow_focal_subgroup_via_transfer :
@@ -172,11 +172,11 @@ theorem sylow_focal_subgroup_via_transfer :
       conjugatePairFocal (S : Subgroup G) ∧
     (focalTransfer (S : Subgroup G)).ker ⊓ S =
       (conjugatePairFocal (S : Subgroup G)).map (S : Subgroup G).subtype ∧
-    (abelianizationSylow S : Subgroup (Abelianization G)) =
-      (S : Subgroup G).map Abelianization.of ∧
+    (abelianizationSylow S : Subgroup (Group.Abelianization G)) =
+      (S : Subgroup G).map Group.Abelianization.of ∧
     ∃ e : S ⧸ conjugatePairFocal (S : Subgroup G) ≃* abelianizationSylow S,
       ∀ s : S, (e (QuotientGroup.mk' (conjugatePairFocal (S : Subgroup G)) s) :
-        Abelianization G) = Abelianization.of (s : G) := by
+        Group.Abelianization G) = Group.Abelianization.of (s : G) := by
   exact ⟨inferInstance, commutator_le_conjugatePairFocal (S : Subgroup G),
     conjugatePairFocal_eq_derived_subgroupOf S,
     (fun s => focalTransfer_eq_pow (S : Subgroup G) s),
@@ -240,7 +240,7 @@ theorem focal_ne_of_index_two (H : Subgroup G) (hH : H.index = 2) :
   have hcard : Nat.card (G ⧸ H) = 2 := hH
   let : IsCyclic (G ⧸ H) := isCyclic_of_prime_card hcard
   have hderived : commutator G ≤ H := by
-    have h := Abelianization.commutator_subset_ker (QuotientGroup.mk' H)
+    have h := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' H)
     rwa [QuotientGroup.ker_mk'] at h
   intro hF
   have hSH : (S : Subgroup G) ≤ H := by

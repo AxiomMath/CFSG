@@ -124,7 +124,7 @@ include hk0 hk in
 theorem cQ_not_mem_centralizer :
     cQ ∉ Subgroup.centralizer {(labE k : Dfull)} := by
   intro h
-  have h1 := Subgroup.mem_centralizer_singleton_iff.1 h
+  have h1 := (Subgroup.mem_centralizer_singleton_iff.1 h).eq
   rw [cQ_mul_labE hk0 hk] at h1
   exact xhat_ne_one (mul_eq_left.1 h1)
 
@@ -181,7 +181,7 @@ theorem mem_cNE_or_mul_cQ
   have hnJ : n ∈ Jhat := P1_le_Jhat (N1_le_P1 hn)
   have hπ : jhatToKv0 ⟨n, hnJ⟩ = 1 := jhatToKv0_eq_one_of_mem_Ehat hnJ hn.1
   have hτ : wAct v0 (jhatToKv0 ⟨n, hnJ⟩) (psiW (labE k)) = psiW (labE k) := by
-    rw [hπ, wAct_one, Module.End.one_apply]
+    rw [hπ, wAct_one, one_apply_eq_self]
   rcases conj_labE_cases (g := ⟨n, hnJ⟩) hτ with h | h
   · exact Or.inl ⟨hn, mem_centralizer_of_conj h⟩
   · exact Or.inr ⟨N1.mul_mem hn cQ_mem_N1, mem_centralizer_of_conj (conj_mul_cQ hk0 hk h)⟩

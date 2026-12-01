@@ -42,7 +42,7 @@ private theorem indv_add_eq_indv_symmDiff (s t : Finset (Fin 5)) :
 
 private theorem indv_union {s t : Finset (Fin 5)} (h : Disjoint s t) :
     TC.Thin.indv (s ∪ t) = TC.Thin.indv s + TC.Thin.indv t := by
-  rw [indv_add_eq_indv_symmDiff, h.symmDiff_eq_sup, Finset.sup_eq_union]
+  rw [indv_add_eq_indv_symmDiff, h.symmDiff_eq_sup]
 
 private theorem mkQ_embed_w0_eq_vbar (ι : Fin 4 ↪ Fin 5) :
     mkQ 5 (embed ι w0) = TL4.vbar 5 (TL4.pairVec (ι 0) (ι 1)) := by

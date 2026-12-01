@@ -128,7 +128,7 @@ theorem inf_eq_liftGroup [Finite Ω] (hp : p.Prime) [hSn : S.Normal] (hB : IsEle
       (fun c v => map_smul (ρ a) c v)
       (fun a' v => by
         show ρ a (ρ a' v) = ρ a' (ρ a v)
-        rw [← Module.End.mul_apply, ← map_mul, mul_comm, map_mul, Module.End.mul_apply]) i hv
+        rw [← mul_apply_eq_comp, ← map_mul, mul_comm, map_mul, mul_apply_eq_comp]) i hv
   by_cases h3 : 3 ≤ T.card
   · obtain ⟨H₁, H₂, H₃, hH₁, hH₂, hH₃, h12, h13, h23⟩ :=
       Finset.two_lt_card_iff.mp (lt_of_lt_of_le (by norm_num) h3)
@@ -165,7 +165,7 @@ theorem inf_eq_liftGroup [Finite Ω] (hp : p.Prime) [hSn : S.Normal] (hB : IsEle
         apply Subtype.ext
         apply glEquiv.injective
         refine LinearEquiv.ext fun v => ?_
-        simp only [Subgroup.coe_mul, map_mul, LinearEquiv.mul_apply, hzHdef, hgz]
+        simp only [Subgroup.coe_mul, map_mul, mul_apply_eq_comp, hzHdef, hgz]
         have := invol_comm ρ hp hA hpK {Ha, Hb} (ρ ⟨_, he⟩).toAddMonoidHom
           (hρW ⟨_, he⟩) v
         simp only [LinearMap.toAddMonoidHom_coe, hρdef, glRep_apply_eq_glEquiv] at this

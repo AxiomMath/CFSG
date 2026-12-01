@@ -89,7 +89,7 @@ theorem x0_apply (v : Vt K) :
     funext i; simp
   have e : (x0 b c : Vt K ≃ₗ[K] Vt K) = dMap (1 : GL (Fin 3) K) 1 *
       uMap (minusTailForm K b c) (fun i => (0 : Fin 3 → K) i • (0 : Fin 2 → K)) (Calt 1 0 0) := rfl
-  rw [e, LinearEquiv.mul_apply, dMap_apply, uMap_apply, hL]
+  rw [e, mul_apply_eq_comp, dMap_apply, uMap_apply, hL]
   refine Prod.ext (funext fun c' => ?_) ?_
   · rcases c' with i | i
     · simp [uLin_apply_inl, sMat_zero]
@@ -166,7 +166,7 @@ def Stab2 : Submonoid (Vt K ≃ₗ[K] Vt K) where
   carrier := {g | ∀ w ∈ F2 K, g w ∈ F2 K}
   one_mem' := fun _ h => h
   mul_mem' := fun {g h} hg hh w hw => by
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     exact hg _ (hh w hw)
 
 theorem mem_Stab2 {g : Vt K ≃ₗ[K] Vt K} : g ∈ Stab2 K ↔ ∀ w ∈ F2 K, g w ∈ F2 K := Iff.rfl

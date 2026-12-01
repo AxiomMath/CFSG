@@ -214,7 +214,7 @@ theorem false_of_elemAbelian_le_normalizer (hyp : Hyp P M x z H S)
         intro e he
         refine mem_inf.2 ⟨mem_centralizer_singleton_iff.2 ?_, he⟩
         have := hE.1.is_comm.comm ⟨e, he⟩ ⟨x, (mem_inf.1 hxE).2⟩
-        simpa using congrArg Subtype.val this
+        exact congrArg Subtype.val this
       have := card_le_of_le (hEE.trans (le_sup_left : E' ≤ E' ⊔ zpowers x))
       rw [hE27] at this
       norm_num

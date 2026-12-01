@@ -53,7 +53,7 @@ theorem mem_center_of_mul_mem_normal {G : Type*} [Group G] {N : Subgroup G} [N.N
     apply hNc
     show (w : G) * a * (w : G)⁻¹ * a⁻¹ ∈ N
     have h1 : (w : G) * (a * g) * (w : G)⁻¹ * (a * g)⁻¹ ∈ N :=
-      N.mul_mem (Subgroup.Normal.conj_mem inferInstance _ hag _) (N.inv_mem hag)
+      N.mul_mem (Subgroup.Normal.conj_mem (H := N) _ hag _) (N.inv_mem hag)
     have hg' : g * (w : G)⁻¹ = (w : G)⁻¹ * g := by
       have := hg _ (A.inv_mem w.2)
       exact this.symm

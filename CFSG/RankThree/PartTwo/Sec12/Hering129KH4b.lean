@@ -53,7 +53,7 @@ theorem liftSub_trans [Yh.Normal] (hD : HessData Yh Bh xh bh ch) (_hK : Sec4.PiF
     rw [SetLike.mem_coe] at hh ⊢
     obtain ⟨hhY, hhF⟩ := (Hering129KH4.mem_liftSub e F).mp hh
     have hconjY : (x : P) * h * (x : P)⁻¹ ∈ Yh :=
-      Subgroup.Normal.conj_mem ‹Yh.Normal› h hhY (x : P)
+      Subgroup.Normal.conj_mem h hhY (x : P)
     refine (Hering129KH4.mem_liftSub e F).mpr ⟨hconjY, ?_⟩
     have hsub : (⟨(x : P) * h * (x : P)⁻¹, hconjY⟩ : ↥Yh) = x * ⟨h, hhY⟩ * x⁻¹ := by
       apply Subtype.ext

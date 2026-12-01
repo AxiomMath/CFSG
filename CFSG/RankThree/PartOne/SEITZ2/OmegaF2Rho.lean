@@ -32,7 +32,7 @@ theorem rho_apply {m₀ m₁ v : V} (hm₀₀ : polar Q (F.e 0) m₀ = 0) (hm₀
   have h1 : polar Q (v + polar Q v m₁ • F.e 1) (F.e 0) = 0 := by
     rw [polar_add_left, polar_smul_left_eq, hv₀, polar_comm Q (F.e 1) (F.e 0), F.polar_ee]
     simp
-  rw [LinearEquiv.mul_apply, eichler_apply_perp (F.Q_e 1) hm₁₁ hv₁,
+  rw [mul_apply_eq_comp, eichler_apply_perp (F.Q_e 1) hm₁₁ hv₁,
     eichler_apply_perp (F.Q_e 0) hm₀₀ h1, polar_add_left, polar_smul_left_eq, hm₀₁]
   simp only [mul_zero, add_zero]
   module

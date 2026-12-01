@@ -54,8 +54,9 @@ theorem card_inf_subgroupOf (ht : t ∈ Bs) (hE : E₂ ≤ Bs)
   have key : E₂.subgroupOf Bs ⊓ centralizer ({(⟨t, ht⟩ : ↥Bs)} : Set ↥Bs)
       = (E₂ ⊓ centralizer ({t} : Set G)).subgroupOf Bs := by
     ext x
-    simp only [Subgroup.mem_inf, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff,
-      Subtype.ext_iff, Subgroup.coe_mul]
+    simp only [Subgroup.mem_inf, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
+    exact ⟨fun ⟨h1, h2⟩ => ⟨h1, congrArg Subtype.val h2⟩,
+      fun ⟨h1, h2⟩ => ⟨h1, Subtype.ext h2⟩⟩
   rw [key, card_subgroupOf_of_le hle, h]
 
 theorem inf_le_subgroupOf (ht : t ∈ Bs)

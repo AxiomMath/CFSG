@@ -64,7 +64,7 @@ theorem card_barSub_ne_two {U : Subgroup G} {u : G} (w : Witness V T U u) {g : G
   have hA0W : Q ⊓ A ≤ W1Q := by
     refine E3.le_wClos_of_mQuot_le c.elem g inf_le_left inf_le_right ?_ c.one_lt_rk
     show padicValNat 2 ((Q ⊓ A).relIndex A) ≤ 1
-    rw [Subgroup.inf_relIndex_right, hrel, padicValNat_self]
+    rw [Subgroup.inf_relIndex_right, hrel, Nat.padicValNat_def, Nat.Prime.multiplicity_self]
   have hNW1Q : N ≤ normalizer (W1Q : Set G) :=
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 N).trans (E3.normalizer_le_normalizer_wClos Q)
   set Y := N ⊓ centralizer (W1Q : Set G) with hY

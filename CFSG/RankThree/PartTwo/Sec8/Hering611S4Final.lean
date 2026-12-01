@@ -33,6 +33,7 @@ theorem j3TwoLocalInput_of_reg
     have := mem_centralizer_singleton_iff.1 (hPbC hq)
     rw [mem_centralizer_singleton_iff]
     have h2 := congrArg f this
+    rw [commute_iff_eq]
     simpa [hf, hkb', map_mul] using h2
   have hab'' : (ab' : Gp) ∈ Pb' := ⟨ab, hab, rfl⟩
   have h360' : 360 ∣ Nat.card Pb' := by
@@ -52,7 +53,7 @@ theorem j3TwoLocalInput_of_reg
       Subtype.ext (by simpa [hc', MulAut.conj_apply] using h)
     rw [hkb_eq, hab_eq]
     refine J3TwoLocalFacts.inv_left ?_ ?_ ?_
-    · exact Subtype.ext (by simpa using hcomm'.inv_left.eq)
+    · exact Subtype.ext hcomm'.inv_left.eq
     · exact Subtype.ext (by simpa using pow_of_ord hR.ord_uu)
     · rw [inv_inv]
       exact pair_facts hR

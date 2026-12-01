@@ -101,7 +101,7 @@ theorem burnsideC121_p4_perfect_two_step {G : Subgroup (MulAut 𝕎)}
         exact U₂.inv_mem hgb }
   have hker : d.ker = ⊤ := by
     rw [eq_top_iff, ← hperf]
-    exact Abelianization.commutator_subset_ker d
+    exact Group.Abelianization.commutator_le_ker d
   intro g hg
   refine ⟨hG₁ hg, fun u hu => ?_⟩
   have h0 : d ⟨g, hg⟩ = 1 := by

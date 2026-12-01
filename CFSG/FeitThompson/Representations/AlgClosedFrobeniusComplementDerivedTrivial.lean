@@ -117,7 +117,7 @@ private theorem map_mul_of_weightSpace_ne_bot (h : weightSpace ρ N χ ≠ ⊥) 
     χ (y * z) = χ y * χ z := by
   obtain ⟨v, hv, hv0⟩ := (Submodule.ne_bot_iff _).1 h
   have h1 : χ (y * z) • v = (χ y * χ z) • v := by
-    rw [← hv (y * z), Subgroup.coe_mul, map_mul, Module.End.mul_apply, hv z, map_smul, hv y,
+    rw [← hv (y * z), Subgroup.coe_mul, map_mul, mul_apply_eq_comp, hv z, map_smul, hv y,
       smul_smul, mul_comm]
   have h2 : (χ (y * z) - χ y * χ z) • v = 0 := by rw [sub_smul, h1, sub_self]
   rcases smul_eq_zero.1 h2 with h3 | h3
@@ -142,8 +142,8 @@ private theorem ne_zero_of_weightSpace_ne_bot (h : weightSpace ρ N χ ≠ ⊥) 
 private theorem injective_rho (ρ : Representation k G V) (g : G) : Function.Injective (ρ g) := by
   intro a b hab
   have h := congrArg (ρ g⁻¹) hab
-  rwa [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-    Module.End.one_apply, Module.End.one_apply] at h
+  rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+    one_apply_eq_self, one_apply_eq_self] at h
 
 private def conjChar (N : Subgroup G) (v : ↥(Subgroup.normalizer (N : Set G)))
     (χ : ↥N → k) : ↥N → k :=
@@ -172,7 +172,7 @@ private theorem rho_smul_apply (ρ : Representation k G V) {N : Subgroup G}
     ρ ((v • y : ↥N) : G) (ρ (v : G) x) = ρ (v : G) (ρ (y : G) x) := by
   have h : ((v • y : ↥N) : G) * (v : G) = (v : G) * (y : G) := by
     rw [coe_smul_normalizer]; group
-  rw [← Module.End.mul_apply, ← map_mul, h, map_mul, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, h, map_mul, mul_apply_eq_comp]
 
 private theorem mem_weightSpace_conj (ρ : Representation k G V) {N : Subgroup G}
     (v : ↥(Subgroup.normalizer (N : Set G))) (χ : ↥N → k) (x : V) :
@@ -199,7 +199,7 @@ private theorem map_weightSpace (ρ : Representation k G V) {N : Subgroup G}
     exact (mem_weightSpace_conj ρ v χ x).2 hx
   · intro hw
     have hid : ρ (v : G) (ρ ((v : G)⁻¹) w) = w := by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     refine ⟨ρ ((v : G)⁻¹) w, ?_, hid⟩
     exact (mem_weightSpace_conj ρ v χ _).1 (by rw [hid]; exact hw)
 
@@ -265,7 +265,7 @@ private theorem sum_mem_invariants (ρ : Representation k G V) (R : Subgroup G) 
   rw [map_sum]
   refine Fintype.sum_equiv (Equiv.mulLeft w') _ _ ?_
   intro w
-  rw [← Module.End.mul_apply, ← map_mul]
+  rw [← mul_apply_eq_comp, ← map_mul]
   rfl
 
 private def conjCharPerm (N : Subgroup G) (v : ↥(Subgroup.normalizer (N : Set G))) :
@@ -604,7 +604,7 @@ private theorem weight_eq_one [Finite G] [IsAlgClosed k] [FiniteDimensional k V]
   have hψmul : ∀ g h : ↥D, ψ (g * h) = ψ g * ψ h := by
     intro g h
     have e1 : ρ (((g * h : ↥D) : G)) z = ρ ((g : G)) (ρ ((h : G)) z) := by
-      rw [Subgroup.coe_mul, map_mul, Module.End.mul_apply]
+      rw [Subgroup.coe_mul, map_mul, mul_apply_eq_comp]
     rw [hψ (g * h), hψ h, map_smul, hψ g, smul_smul] at e1
     have e2 : (ψ (g * h) - ψ g * ψ h) • z = 0 := by rw [sub_smul, e1, mul_comm, sub_self]
     rcases smul_eq_zero.1 e2 with h' | h'
@@ -612,7 +612,7 @@ private theorem weight_eq_one [Finite G] [IsAlgClosed k] [FiniteDimensional k V]
     · exact absurd h' hz0
   have hψone : ψ 1 = 1 := by
     have e := hψ 1
-    rw [OneMemClass.coe_one, map_one, Module.End.one_apply] at e
+    rw [OneMemClass.coe_one, map_one, one_apply_eq_self] at e
     have e2 : (ψ 1 - 1) • z = 0 := by rw [sub_smul, ← e, one_smul, sub_self]
     rcases smul_eq_zero.1 e2 with h' | h'
     · exact sub_eq_zero.1 h'
@@ -634,7 +634,7 @@ private theorem weight_eq_one [Finite G] [IsAlgClosed k] [FiniteDimensional k V]
     have hxe : x = (⟨(b : G), hbD⟩ : ↥D) := Subtype.ext hxv
     rwa [hxe] at hx
   have hψb : ψ (⟨(b : G), hbD⟩ : ↥D) = 1 := by
-    have h := Abelianization.commutator_subset_ker Ψ hbc
+    have h := Group.Abelianization.commutator_le_ker Ψ hbc
     rw [MonoidHom.mem_ker] at h
     simpa [Ψ, Units.ext_iff] using h
   have h2 : ρ ((b : G)) z = z := by
@@ -670,12 +670,12 @@ private theorem eq_one_of_mem_of_forall_commute [Finite G] [IsAlgClosed k] [Fini
         (⟨y, hy⟩ : ↥N)
       have hxy := hx (⟨y, hy⟩ : ↥N)
       rw [htriv, one_smul] at hxy
-      simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       exact hxy
   rw [hspan, top_le_iff] at hle
   ext v
   have hv : v ∈ LinearMap.ker ((ρ y) - 1) := by rw [hle]; trivial
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
   exact hv
 
 private theorem eq_one_of_mem_commutator_of_card_le [Finite G] [IsAlgClosed k] [FiniteDimensional k V]

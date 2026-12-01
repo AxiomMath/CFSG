@@ -25,11 +25,11 @@ private theorem exists_mem_maximalIdeal_notMem_sq' {A : Type*} [CommRing A] [IsL
     [IsNoetherianRing A] (h : maximalIdeal A ≠ ⊥) :
     ∃ a ∈ maximalIdeal A, a ∉ maximalIdeal A ^ 2 := by
   by_contra! hle
-  refine h (Submodule.eq_bot_of_le_smul_of_le_jacobson_bot (maximalIdeal A) (maximalIdeal A)
+  refine h (Submodule.eq_bot_of_le_smul_of_le_jacobson (maximalIdeal A) (maximalIdeal A)
     (maximalIdeal A).fg_of_isNoetherianRing (fun a ha => ?_) ?_)
   · have := hle a ha
     rwa [pow_two, ← smul_eq_mul] at this
-  · rw [jacobson_eq_maximalIdeal ⊥ bot_ne_top]
+  · rw [ringJacobson_eq_maximalIdeal]
 
 private theorem injective_of_cotangent_injective_aux (n : ℕ) :
     ∀ (A : Type u) (R : Type v) [CommRing A] [CommRing R] [IsLocalRing A] [IsNoetherianRing A]
@@ -134,7 +134,7 @@ ringKrullDim_quotient_span_singleton_succ_eq_ringKrullDim_of_notMem_minimalPrime
         rw [Ideal.quotientMap_mk, hp, map_zero, map_zero]
       exact Ideal.Quotient.eq_zero_iff_mem.mp (hinj' h0)
     have hK : RingHom.ker f = ⊥ := by
-      refine Submodule.eq_bot_of_le_smul_of_le_jacobson_bot (span {a}) (RingHom.ker f)
+      refine Submodule.eq_bot_of_le_smul_of_le_jacobson (span {a}) (RingHom.ker f)
         (RingHom.ker f).fg_of_isNoetherianRing (fun p hp => ?_) ?_
       · obtain ⟨q, rfl⟩ := mem_span_singleton'.mp (hker p (RingHom.mem_ker.mp hp))
         have hq : f q = 0 := by
@@ -142,7 +142,7 @@ ringKrullDim_quotient_span_singleton_succ_eq_ringKrullDim_of_notMem_minimalPrime
           exact (mul_eq_zero.mp h0).resolve_right hx0
         rw [mul_comm, ← smul_eq_mul]
         exact Submodule.smul_mem_smul (mem_span_singleton_self a) (RingHom.mem_ker.mpr hq)
-      · rw [jacobson_eq_maximalIdeal ⊥ bot_ne_top, span_singleton_le_iff_mem]
+      · rw [ringJacobson_eq_maximalIdeal, span_singleton_le_iff_mem]
         exact ha
     exact (RingHom.injective_iff_ker_eq_bot f).mpr hK
 

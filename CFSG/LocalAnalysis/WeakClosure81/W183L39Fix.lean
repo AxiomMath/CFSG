@@ -53,7 +53,7 @@ theorem zeta_fixes_of_inner (c : SwapCfg Y T L₁ L₂ a) {b : LGL 2 V} (hbY : b
         intro l l' hl hl' u hu
         show zeta a ((l * l' : ↥L₁) : LGL 2 V) u = u
         rw [show ((l * l' : ↥L₁) : LGL 2 V) = (l : LGL 2 V) * (l' : LGL 2 V) from rfl,
-          zeta_mul c l.2 l'.2, LinearEquiv.mul_apply, hl' u hu, hl u hu]
+          zeta_mul c l.2 l'.2, mul_apply_eq_comp, hl' u hu, hl u hu]
       one_mem' := by
         intro u _
         show zeta a ((1 : ↥L₁) : LGL 2 V) u = u
@@ -84,12 +84,12 @@ theorem zeta_fixes_of_inner (c : SwapCfg Y T L₁ L₂ a) {b : LGL 2 V} (hbY : b
     have hsplit : zeta a (b * (l : LGL 2 V)⁻¹ * b⁻¹ * (l : LGL 2 V))
         = zeta a (b * (l : LGL 2 V)⁻¹ * b⁻¹) * zeta a (l : LGL 2 V) :=
       zeta_mul c (hbconj_mem l) l.2
-    rw [hsplit, LinearEquiv.mul_apply]
+    rw [hsplit, mul_apply_eq_comp]
     have hconj : zeta a (b * (l : LGL 2 V)⁻¹ * b⁻¹)
         = b * zeta a ((l : LGL 2 V)⁻¹) * b⁻¹ :=
       (zeta_conj hba ((l : LGL 2 V)⁻¹)).symm
     rw [hconj, zeta_inv c l.2]
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     have hzu : zeta a (l : LGL 2 V) u ∈ U := hU (l : LGL 2 V) l.2 u hu
     have hb1u : b⁻¹ (zeta a (l : LGL 2 V) u) = zeta a (l : LGL 2 V) u := by
       change b.symm (zeta a (l : LGL 2 V) u) = zeta a (l : LGL 2 V) u
@@ -113,7 +113,7 @@ theorem zeta_fixes_of_inner (c : SwapCfg Y T L₁ L₂ a) {b : LGL 2 V} (hbY : b
       have hn' : ∀ u ∈ U, zeta a (n : LGL 2 V) u = u := hn
       rw [hcoe, zeta_mul c g.2 (L₁.mul_mem n.2 (L₁.inv_mem g.2)),
         zeta_mul c n.2 (L₁.inv_mem g.2), zeta_inv c g.2]
-      simp only [LinearEquiv.mul_apply]
+      simp only [mul_apply_eq_comp]
       have hgu : (zeta a (g : LGL 2 V))⁻¹ u ∈ U := by
         have h := hU ((g : LGL 2 V)⁻¹) (L₁.inv_mem g.2) u hu
         rwa [zeta_inv c g.2] at h

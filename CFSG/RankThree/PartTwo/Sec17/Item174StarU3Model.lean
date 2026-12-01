@@ -160,7 +160,7 @@ theorem coe_sSU (h : UnitaryFieldData p f K) :
 
 theorem sMat_mul_dg (a b d : K) : (sMat : Matrix _ _ K) * dg a b d = dg d b a * sMat := by
   refine mat_ext fun i j hi hj => ?_
-  rw [mul_apply, mul_apply, sum_hyp, sum_hyp]
+  rw [Matrix.mul_apply, Matrix.mul_apply, sum_hyp, sum_hyp]
   rcases hi with rfl | rfl | rfl <;> rcases hj with rfl | rfl | rfl <;> simp
 
 theorem sSU_mul_tau (h : UnitaryFieldData p f K) (x : Kˣ) :
@@ -170,7 +170,7 @@ theorem sSU_mul_tau (h : UnitaryFieldData p f K) (x : Kˣ) :
   rw [tauMat, tauMat, sMat_mul_dg]
   congr 1
   simp only [Units.val_inv_eq_inv_val, Units.coe_map, RingHom.toMonoidHom_eq_coe,
-    _root_.MonoidHom.coe_ofClass, map_inv₀, h.bar_bar]
+    MonoidHom.coe_ofClass, map_inv₀, h.bar_bar]
   congr 1 <;> simp [mul_comm]
 
 theorem exists_omega (h : UnitaryFieldData p f K) (hq : p ^ f % 3 = 1) :

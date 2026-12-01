@@ -352,7 +352,9 @@ private theorem false_of_isComponent_fixed {x b v : G} {hxb : x ∈ centralizer 
         (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hy))
     · intro hy
       exact ⟨y.2, Subgroup.mem_centralizer_singleton_iff.mpr
-        (by simpa using congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hy))⟩
+        (by
+          show (y : G) * v = v * y
+          simpa using congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hy).eq)⟩
   have hPcompCx : IsComponent ((P.subgroupOf Cb).subgroupOf Cx) := by
     have h :=
       (CFSG.GH74.E2.isComponent_subgroupOf_iff (K := P) (M := Cg) (H := Cb) inf_le_left).2 hPcompCg

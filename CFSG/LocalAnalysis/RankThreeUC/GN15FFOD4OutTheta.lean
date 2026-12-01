@@ -110,7 +110,7 @@ theorem outer_action_of_inverted_of_mulEquiv {X : Type} [Group X] {K : Type} [Fi
     CFSG.RankThree.PartOne.KCOrthComm.exists_ne_zero_of_nondegenerate hnd hT
   have hab := orthogonal_model_isometry_abelianization_order_bound X .POmegaPlus
     (.inr (.inl rfl)) 4 2 m h K hK (quadPlus 4 K) (coe_quadPlus 4 K) e₀
-  have hA : Nat.card (Abelianization (matrixIsometries (coordinateQuadPlus 4 K))) ≤ 2 := by
+  have hA : Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadPlus 4 K))) ≤ 2 := by
     rw [coordinateQuadPlus, card_abelianization_matrixIsometries_reindex]
     exact hab.2.2 rfl
   have hEA := (orthogonal_geometry_plus_model_stabilizer_preserving_image h K hK e₀).1

@@ -171,9 +171,9 @@ theorem exists_pow_four_ne {K : Type*} [Field K] [Finite K] (hK : 4 < Nat.card K
     ∃ τ : K, τ ^ 4 ≠ τ := by
   classical
   have hp0 : (Polynomial.X ^ 4 - Polynomial.X : Polynomial K) ≠ 0 :=
-    FiniteField.X_pow_card_sub_X_ne_zero K (by norm_num)
+    Polynomial.X_pow_sub_X_ne_zero (by norm_num)
   have hdeg : (Polynomial.X ^ 4 - Polynomial.X : Polynomial K).natDegree = 4 :=
-    FiniteField.X_pow_card_sub_X_natDegree_eq K (by norm_num)
+    Polynomial.natDegree_X_pow_sub_X (by norm_num)
   obtain ⟨τ, hτ⟩ := CFSG.CGT.PushingUpLit.A78Sp4.exists_avoid
     (Polynomial.X ^ 4 - Polynomial.X : Polynomial K).roots.toFinset (by
       calc _ ≤ (Polynomial.X ^ 4 - Polynomial.X : Polynomial K).roots.card :=

@@ -29,9 +29,9 @@ private theorem fx_qe_mapsTo_commSp {u y : OGroup Q} (hyy : y * y = 1) (h : u * 
       congrArg (fun z : OGroup Q => (z : V ≃ₗ[ZMod 3] V)) huy.symm
   calc (y : V ≃ₗ[ZMod 3] V) ((u : V ≃ₗ[ZMod 3] V) x)
       = ((y : V ≃ₗ[ZMod 3] V) * (u : V ≃ₗ[ZMod 3] V)) x :=
-        (LinearEquiv.mul_apply _ _ _).symm
+        (mul_apply_eq_comp _ _ _).symm
     _ = ((u : V ≃ₗ[ZMod 3] V) * (y : V ≃ₗ[ZMod 3] V)) x := by rw [hcoe]
-    _ = (u : V ≃ₗ[ZMod 3] V) ((y : V ≃ₗ[ZMod 3] V) x) := LinearEquiv.mul_apply _ _ _
+    _ = (u : V ≃ₗ[ZMod 3] V) ((y : V ≃ₗ[ZMod 3] V) x) := mul_apply_eq_comp _ _ _
     _ = (u : V ≃ₗ[ZMod 3] V) (-x) := by rw [(mem_commSp_iff hyy).mp hx]
     _ = -(u : V ≃ₗ[ZMod 3] V) x := map_neg _ _
 
@@ -58,17 +58,17 @@ theorem fx_qe_no_q8_pair {q r s y : OGroup Q} (hyy : y * y = 1) (hdim : invDim y
   have hA : A * A = -1 := by
     ext w
     change (q : V ≃ₗ[ZMod 3] V) ((q : V ≃ₗ[ZMod 3] V) (w : V)) = -(w : V)
-    rw [← LinearEquiv.mul_apply, hqq]
+    rw [← mul_apply_eq_comp, hqq]
     exact (mem_commSp_iff hyy).mp w.2
   have hB : B * B = -1 := by
     ext w
     change (r : V ≃ₗ[ZMod 3] V) ((r : V ≃ₗ[ZMod 3] V) (w : V)) = -(w : V)
-    rw [← LinearEquiv.mul_apply, hrr]
+    rw [← mul_apply_eq_comp, hrr]
     exact (mem_commSp_iff hyy).mp w.2
   have hC : C * C = -1 := by
     ext w
     change (s : V ≃ₗ[ZMod 3] V) ((s : V ≃ₗ[ZMod 3] V) (w : V)) = -(w : V)
-    rw [← LinearEquiv.mul_apply, hss]
+    rw [← mul_apply_eq_comp, hss]
     exact (mem_commSp_iff hyy).mp w.2
   have hqinv : q⁻¹ = q * y := by
     refine inv_eq_of_mul_eq_one_right ?_
@@ -90,18 +90,18 @@ theorem fx_qe_no_q8_pair {q r s y : OGroup Q} (hyy : y * y = 1) (hdim : invDim y
         ((q⁻¹ : OGroup Q) : V ≃ₗ[ZMod 3] V) ((r : V ≃ₗ[ZMod 3] V) (w : V)) := by
       calc (r : V ≃ₗ[ZMod 3] V) ((q : V ≃ₗ[ZMod 3] V) (w : V))
           = ((r : V ≃ₗ[ZMod 3] V) * (q : V ≃ₗ[ZMod 3] V)) (w : V) :=
-            (LinearEquiv.mul_apply _ _ _).symm
+            (mul_apply_eq_comp _ _ _).symm
         _ = (((q⁻¹ : OGroup Q) : V ≃ₗ[ZMod 3] V) * (r : V ≃ₗ[ZMod 3] V)) (w : V) := by
             rw [hrq_coe]
         _ = ((q⁻¹ : OGroup Q) : V ≃ₗ[ZMod 3] V) ((r : V ≃ₗ[ZMod 3] V) (w : V)) :=
-            LinearEquiv.mul_apply _ _ _
+            mul_apply_eq_comp _ _ _
     have h2 : ((q⁻¹ : OGroup Q) : V ≃ₗ[ZMod 3] V) ((r : V ≃ₗ[ZMod 3] V) (w : V)) =
         -((q : V ≃ₗ[ZMod 3] V) ((r : V ≃ₗ[ZMod 3] V) (w : V))) := by
       rw [hqinv_coe]
       calc ((q : V ≃ₗ[ZMod 3] V) * (y : V ≃ₗ[ZMod 3] V))
             ((r : V ≃ₗ[ZMod 3] V) (w : V))
           = (q : V ≃ₗ[ZMod 3] V) ((y : V ≃ₗ[ZMod 3] V)
-              ((r : V ≃ₗ[ZMod 3] V) (w : V))) := LinearEquiv.mul_apply _ _ _
+              ((r : V ≃ₗ[ZMod 3] V) (w : V))) := mul_apply_eq_comp _ _ _
         _ = (q : V ≃ₗ[ZMod 3] V) (-((r : V ≃ₗ[ZMod 3] V) (w : V))) := by
             rw [(mem_commSp_iff hyy).mp (fx_qe_mapsTo_commSp hyy hr (w : V) w.2)]
         _ = -((q : V ≃ₗ[ZMod 3] V) ((r : V ≃ₗ[ZMod 3] V) (w : V))) := map_neg _ _
@@ -116,10 +116,10 @@ theorem fx_qe_no_q8_pair {q r s y : OGroup Q} (hyy : y * y = 1) (hdim : invDim y
       (s : V ≃ₗ[ZMod 3] V) ((q : V ≃ₗ[ZMod 3] V) (w : V))
     calc (q : V ≃ₗ[ZMod 3] V) ((s : V ≃ₗ[ZMod 3] V) (w : V))
         = ((q : V ≃ₗ[ZMod 3] V) * (s : V ≃ₗ[ZMod 3] V)) (w : V) :=
-          (LinearEquiv.mul_apply _ _ _).symm
+          (mul_apply_eq_comp _ _ _).symm
       _ = ((s : V ≃ₗ[ZMod 3] V) * (q : V ≃ₗ[ZMod 3] V)) (w : V) := by rw [← hsq_coe]
       _ = (s : V ≃ₗ[ZMod 3] V) ((q : V ≃ₗ[ZMod 3] V) (w : V)) :=
-          LinearEquiv.mul_apply _ _ _
+          mul_apply_eq_comp _ _ _
   have hsr_coe : (s : V ≃ₗ[ZMod 3] V) * (r : V ≃ₗ[ZMod 3] V) =
       (r : V ≃ₗ[ZMod 3] V) * (s : V ≃ₗ[ZMod 3] V) := by
     simpa [Subgroup.coe_mul] using
@@ -130,10 +130,10 @@ theorem fx_qe_no_q8_pair {q r s y : OGroup Q} (hyy : y * y = 1) (hdim : invDim y
       (s : V ≃ₗ[ZMod 3] V) ((r : V ≃ₗ[ZMod 3] V) (w : V))
     calc (r : V ≃ₗ[ZMod 3] V) ((s : V ≃ₗ[ZMod 3] V) (w : V))
         = ((r : V ≃ₗ[ZMod 3] V) * (s : V ≃ₗ[ZMod 3] V)) (w : V) :=
-          (LinearEquiv.mul_apply _ _ _).symm
+          (mul_apply_eq_comp _ _ _).symm
       _ = ((s : V ≃ₗ[ZMod 3] V) * (r : V ≃ₗ[ZMod 3] V)) (w : V) := by rw [← hsr_coe]
       _ = (s : V ≃ₗ[ZMod 3] V) ((r : V ≃ₗ[ZMod 3] V) (w : V)) :=
-          LinearEquiv.mul_apply _ _ _
+          mul_apply_eq_comp _ _ _
   have h4 : 4 ∣ Module.finrank (ZMod 3) W :=
     (CFSG.RankThree.PartTwo.Sec21.Hering2119S.rank_four A B C hA hB hC hAB hAC hBC).1
   have hWdim : Module.finrank (ZMod 3) W = 2 := by

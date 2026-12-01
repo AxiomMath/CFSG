@@ -142,7 +142,7 @@ theorem hyp139_data_of_dihedral (hW : ∀ w : W, w ^ 2 = 1) {k p : ℕ} (hk : k 
     rw [hWT, sq] at h1
     have h2 : T.index = Nat.card T := Nat.eq_of_mul_eq_mul_left Nat.card_pos h1
     unfold rkIdx
-    rw [h2, hTcard, padicValNat.prime_pow]
+    rw [h2, hTcard, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hn2 : 2 ≤ n := by omega
   have hrkW : rk W = 2 * n := by
     have := rk_add_rkIdx T

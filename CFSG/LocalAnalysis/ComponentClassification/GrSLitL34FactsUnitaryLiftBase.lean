@@ -52,7 +52,7 @@ theorem r₄_comm_Q8 {t : Equiv.Perm (Fin 42)} (ht : t ∈ Q8) : r₄ * t = t * 
   (mem_Q8.1 ht).1.symm
 
 theorem mem_C₄ {t : Equiv.Perm (Fin 42)} : t ∈ C₄ ↔ t * r₄ = r₄ * t ∧ t ∈ S := by
-  rw [C₄, mem_inf, mem_centralizer_singleton_iff]
+  rw [C₄, mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
 
 end IsUSetting
 

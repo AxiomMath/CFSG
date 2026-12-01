@@ -15,21 +15,21 @@ theorem central_not_mem_commutator {H : Type*} [Group H] [Finite H] (P : Subgrou
     (hidx : Nat.Coprime (orderOf z) P.index) (hz1 : z ≠ 1) : z ∉ commutator H := by
   intro hz
   have hfin : P.FiniteIndex := inferInstance
-  let V : H →* Abelianization P := MonoidHom.transfer (Abelianization.of : P →* Abelianization P)
+  let V : H →* Group.Abelianization P := MonoidHom.transfer (Group.Abelianization.of : P →* Group.Abelianization P)
   have key : ∀ (k : ℕ) (g₀ : H), g₀⁻¹ * z ^ k * g₀ ∈ P → g₀⁻¹ * z ^ k * g₀ = z ^ k := by
     intro k g₀ _
     have hc : z ^ k ∈ Subgroup.center H := Subgroup.pow_mem _ hzc k
     rw [Subgroup.mem_center_iff] at hc
     rw [mul_assoc, ← hc g₀]
     simp
-  have h1 : V z = Abelianization.of ⟨z ^ P.index, MonoidHom.transfer_eq_pow_aux z key⟩ := by
-    exact MonoidHom.transfer_eq_pow (Abelianization.of : P →* Abelianization P) z key
+  have h1 : V z = Group.Abelianization.of ⟨z ^ P.index, MonoidHom.transfer_eq_pow_aux z key⟩ := by
+    exact MonoidHom.transfer_eq_pow (Group.Abelianization.of : P →* Group.Abelianization P) z key
   have h2 : V z = 1 := by
-    have : commutator H ≤ V.ker := Abelianization.commutator_subset_ker V
+    have : commutator H ≤ V.ker := Group.Abelianization.commutator_le_ker V
     exact this hz
   rw [h1] at h2
   have h3 : (⟨z ^ P.index, MonoidHom.transfer_eq_pow_aux z key⟩ : P) ∈ commutator P := by
-    rw [← Abelianization.ker_of]
+    rw [← Group.Abelianization.ker_of]
     exact h2
   rw [_root_.commutator_eq_bot, Subgroup.mem_bot] at h3
   have h4 : z ^ P.index = 1 := congrArg Subtype.val h3

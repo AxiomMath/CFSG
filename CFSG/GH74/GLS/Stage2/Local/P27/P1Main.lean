@@ -68,7 +68,7 @@ theorem p1_exists_diag_L2 (hP : Stage1Pair G z S q L₁ L₂) {t : G} (hsw : Swa
     have hψ : ψ = 1 := by
       ext x
       have : x ∈ commutator ↥B := by rw [hperf'.commutator_eq_top]; exact Subgroup.mem_top x
-      exact MonoidHom.mem_ker.1 (Abelianization.commutator_subset_ker ψ this)
+      exact MonoidHom.mem_ker.1 (Group.Abelianization.commutator_le_ker ψ this)
     exact ⟨⟨b, hB hb⟩, MonoidHom.mem_ker.2 (congrArg (fun f : ↥B →* Multiplicative (ZMod 2) => f ⟨b, hb⟩) hψ), rfl⟩
 
 theorem p1_ringChar_ne_two_of_odd_card {F : Type} [Field F] [Finite F] (h : Odd (Nat.card F)) :

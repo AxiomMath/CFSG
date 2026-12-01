@@ -19,7 +19,8 @@ theorem rk_map_mk (A C : Subgroup V) :
   have h := CFSG.Quasithin.B1More.card_map_mul_card_inf_ker A (QuotientGroup.mk' C)
   rw [QuotientGroup.ker_mk'] at h
   unfold rk
-  rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', h]
+  simp only [Nat.padicValNat_def]
+  rw [← Nat.multiplicity_mul (p := 2) Nat.card_pos.ne' Nat.card_pos.ne', h]
 
 theorem secIsoOn_rk {X : Subgroup (MulAut V)} {A A₀ B B₀ : Subgroup V}
     (h : SecIsoOn X A A₀ B B₀) : rk ↥A + rk ↥B₀ = rk ↥B + rk ↥A₀ := by
@@ -58,8 +59,9 @@ theorem secIsoOn_rk {X : Subgroup (MulAut V)} {A A₀ B B₀ : Subgroup V}
     rw [h1, h2]
     ring
   unfold rk
-  rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne',
-    ← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', hc]
+  simp only [Nat.padicValNat_def]
+  rw [← Nat.multiplicity_mul (p := 2) Nat.card_pos.ne' Nat.card_pos.ne',
+    ← Nat.multiplicity_mul (p := 2) Nat.card_pos.ne' Nat.card_pos.ne', hc]
 
 theorem rk_commSub_add_le {T I : Subgroup V} {τ : MulAut V} (hT : ∀ u ∈ T, τ u ∈ T)
     (hI : ∀ u ∈ I, τ u ∈ I) (hTI : T ⊓ I = ⊥) :

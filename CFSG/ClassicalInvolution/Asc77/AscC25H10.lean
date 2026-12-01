@@ -42,6 +42,7 @@ theorem false_of_ff_nstar (h11 : C25_11 p f) (hN : NStar p f) {G : Type} [Group 
   set C : Subgroup G := Subgroup.centralizer ({z} : Set G) with hC
   have hmemC : ∀ g : G, g ∈ C ↔ g * z = z * g := fun g => by
     rw [hC, Subgroup.mem_centralizer_singleton_iff]
+    exact Iff.rfl
   have ht'z : t' * z = z * t' := t'_comm_z h
   have ht'C : t' ∈ C := (hmemC t').mpr ht'z
   set N : Subgroup G := C ⊓ Subgroup.normalizer (K : Set G) with hN'

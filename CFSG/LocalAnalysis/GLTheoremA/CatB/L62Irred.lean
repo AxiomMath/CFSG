@@ -66,7 +66,7 @@ theorem act_trivial_quot (I : Subgroup Gx) (eI : I ≃* alternatingGroup (Fin 7)
   have h1 := hom_trivial_of_small eI (quotHom I N hN)
     (lt_of_le_of_lt (Nat.card_le_card_of_injective _ Subtype.val_injective) hsmall) i
   have h2 := congrArg (fun f : Module.End (ZMod 2) (Vx ⧸ N) => f (Submodule.Quotient.mk v)) h1
-  simp only [quotHom, MonoidHom.coe_mk, OneHom.coe_mk, Module.End.one_apply] at h2
+  simp only [quotHom, MonoidHom.coe_mk, OneHom.coe_mk, one_apply_eq_self] at h2
   rw [Submodule.mapQ_apply] at h2
   exact (Submodule.Quotient.eq N).1 h2
 
@@ -94,7 +94,7 @@ theorem unipotent_false (I : Subgroup Gx) (eI : I ≃* alternatingGroup (Fin 7))
     have h := hsq (rho (c : Gx) v)
     have h3 : rho (c : Gx) (rho (c : Gx) (rho (c : Gx) v)) = v := by
       have := congrArg (fun f : Ex => f v) hx3
-      simpa [Module.End.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     rw [h3] at h
     exact h.symm
   apply hc1

@@ -39,7 +39,7 @@ private theorem stable_perpPieces_of_commute (F : SevOm.Frame Q p E r) {y : V �
     intro c hc
     have h : y (c w) = c (y w) := by
       have h2 := congrArg (fun f : V ≃ₗ[K] V => f w) (hyE c hc)
-      simpa [LinearEquiv.mul_apply] using h2
+      simpa [mul_apply_eq_comp] using h2
     rw [hw c hc] at h
     exact h.symm
   · intro w hw
@@ -47,7 +47,7 @@ private theorem stable_perpPieces_of_commute (F : SevOm.Frame Q p E r) {y : V �
     intro c hc
     have h' : y (c (y.symm w)) = c (y (y.symm w)) := by
       have h2 := congrArg (fun f : V ≃ₗ[K] V => f (y.symm w)) (hyE c hc)
-      simpa [LinearEquiv.mul_apply] using h2
+      simpa [mul_apply_eq_comp] using h2
     rw [LinearEquiv.apply_symm_apply, hw c hc] at h'
     exact y.injective (by rw [h', LinearEquiv.apply_symm_apply])
 
@@ -152,7 +152,7 @@ theorem apply_eq_self_of_forall_apply_eq (hQ : (polarBilin Q).Nondegenerate)
       have h1 : extendId hWnd y hyS1 hyS2 v = y v := by
         simpa using extendId_apply hWnd hyS1 hyS2 hvW
           (zero_mem (perp Q (perp Q (⨆ j, F.U j))))
-      rw [hy'one, LinearEquiv.coe_one, id] at h1
+      rw [hy'one, FunLike.coe_one_eq_id, id] at h1
       exact h1.symm
     · push Not at hmove
       exact hmove v hvW
@@ -215,7 +215,7 @@ private theorem piece_commute (hQ : (polarBilin Q).Nondegenerate) (hp : p.Prime)
       (hpres g hgE j) (hpres g⁻¹ (fun c hc => Commute.inv_left (hgE c hc)) j)
       (hpres g' hg'E j) (hpres g'⁻¹ (fun c hc => Commute.inv_left (hg'E c hc)) j)
       hgE hg'E))
-  simpa [Module.End.mul_apply, LinearEquiv.coe_toLinearMap, coe_restrictEquiv] using h
+  simpa [mul_apply_eq_comp, LinearEquiv.coe_toLinearMap, coe_restrictEquiv] using h
 
 omit [Finite K] in
 theorem commute_of_forall_apply_eq (hQ : (polarBilin Q).Nondegenerate) (hp : p.Prime)
@@ -244,7 +244,7 @@ theorem commute_of_forall_apply_eq (hQ : (polarBilin Q).Nondegenerate) (hp : p.P
     Submodule.mem_sup.mp (hcompl.sup_eq_top ▸ Submodule.mem_top (x := v))
   have hgw : g w = w := hgW w ((hWfix w).mp hw)
   have hg'w : g' w = w := hg'W w ((hWfix w).mp hw)
-  simp only [LinearEquiv.mul_apply, map_add, hgw, hg'w, hUall u hu]
+  simp only [mul_apply_eq_comp, map_add, hgw, hg'w, hUall u hu]
 
 omit [Finite K] [CharP K 2] [FiniteDimensional K V] in
 private theorem exists_piece_full_order (hp : p.Prime) (F : SevOm.Frame Q p E r) {e : ℕ}

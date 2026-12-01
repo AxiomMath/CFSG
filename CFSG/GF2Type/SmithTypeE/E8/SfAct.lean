@@ -109,7 +109,7 @@ theorem e7Rep56_prod_nC_single (l : List (Fin (Tag.rank .E7))) (a : Fin e7Data.d
   induction l with
   | nil => simp
   | cons i l ih =>
-    simp only [List.map_cons, List.prod_cons, map_mul, Module.End.mul_apply, List.foldr_cons]
+    simp only [List.map_cons, List.prod_cons, map_mul, mul_apply_eq_comp, List.foldr_cons]
     rw [ih, e7Rep56_nC_single]
 
 theorem e7Rep56_nWC_single (w : WeylGroup .E7) (a : Fin e7Data.d) :

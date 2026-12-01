@@ -42,7 +42,7 @@ theorem mul_apply_of_mem {g g' : hypSU h r ε} (hg : g ∈ hypUnitriangular h r 
           ((g : GL (HypIndex r ε) K) : Matrix (HypIndex r ε) (HypIndex r ε) K) a c *
             ((g' : GL (HypIndex r ε) K) : Matrix (HypIndex r ε) (HypIndex r ε) K) c b := by
   have hne : a ≠ b := fun e => by rw [e] at hab; omega
-  rw [Subgroup.coe_mul, Units.val_mul, mul_apply,
+  rw [Subgroup.coe_mul, Units.val_mul, Matrix.mul_apply,
     ← Finset.sum_filter_add_sum_filter_not Finset.univ
       (fun c => fullPos a < fullPos c ∧ fullPos c < fullPos b), add_comm]
   congr 1
@@ -93,8 +93,8 @@ theorem inv_apply_eq_bar (g : hypSU h r ε) (a b : HypIndex r ε) :
   have key : Gi = hypGram r ε K * (G.map h.bar)ᵀ * hypGram r ε K := by
     have hJJ : hypGram r ε K * hypGram r ε K = (1 : Matrix (HypIndex r ε) (HypIndex r ε) K) := by
       ext x y
-      rw [mul_apply, Finset.sum_eq_single (hypPartner x)]
-      · simp [hypGram_apply, hypPartner_hypPartner, one_apply, eq_comm]
+      rw [Matrix.mul_apply, Finset.sum_eq_single (hypPartner x)]
+      · simp [hypGram_apply, hypPartner_hypPartner, Matrix.one_apply, eq_comm]
       · intro c _ hc
         rw [hypGram_apply x c, ite_eq_right hc, zero_mul]
       · simp
@@ -104,8 +104,8 @@ theorem inv_apply_eq_bar (g : hypSU h r ε) (a b : HypIndex r ε) :
       _ = hypGram r ε K * (G.map h.bar)ᵀ * hypGram r ε K * (G * Gi) := by
           simp only [Matrix.mul_assoc]
       _ = hypGram r ε K * (G.map h.bar)ᵀ * hypGram r ε K := by rw [hGGi, Matrix.mul_one]
-  rw [key, mul_apply, Finset.sum_eq_single (hypPartner b)]
-  · rw [mul_apply, Finset.sum_eq_single (hypPartner a)]
+  rw [key, Matrix.mul_apply, Finset.sum_eq_single (hypPartner b)]
+  · rw [Matrix.mul_apply, Finset.sum_eq_single (hypPartner a)]
     · simp [hypGram_apply, hypPartner_hypPartner]
     · intro c _ hc
       rw [hypGram_apply a c, ite_eq_right hc, zero_mul]
@@ -222,7 +222,7 @@ theorem simpleKerU_le (i : Fin r) : simpleKerU h r ε i ≤ hypUnitriangular h r
 theorem mul_apply_last {A : Matrix (Fin r) (Fin r) K} (hA : IsUnitriangular A)
     {i : Fin r} (hi : ¬i.val + 1 < r) (C : Matrix (Fin r) (Fin r) K) :
     (A * C) i i = C i i := by
-  rw [mul_apply, Finset.sum_eq_single i]
+  rw [Matrix.mul_apply, Finset.sum_eq_single i]
   · rw [hA.2 i, one_mul]
   · intro l _ hli
     have hlt : l < i := by
@@ -273,7 +273,7 @@ theorem mem_simpleKerU_iff_odd {i : Fin r} {g : hypSU h r 1} :
   have hx : ∀ {A : Matrix (Fin r) (Fin r) K}, IsUnitriangular A → ∀ {i : Fin r},
       ¬i.val + 1 < r → ∀ x : Fin r → K, (A * replicateCol (Fin 1) x) i 0 = x i := by
     intro A hA i hi x
-    rw [mul_apply, Finset.sum_eq_single i]
+    rw [Matrix.mul_apply, Finset.sum_eq_single i]
     · rw [hA.2 i, one_mul, replicateCol_apply]
     · intro l _ hli
       have hlt : l < i := by
@@ -365,13 +365,13 @@ theorem conj_apply_of_isLinePerm {ι : Type*} [Fintype ι] [DecidableEq ι] {g :
   have h1 : ((g⁻¹ : GL ι K) : Matrix ι ι K) b (σ b) = ((g : Matrix ι ι K) (σ b) b)⁻¹ := by
     have hmul : (((g⁻¹ : GL ι K) : Matrix ι ι K) * (g : Matrix ι ι K)) b b = 1 := by
       rw [← Units.val_mul, inv_mul_cancel, Units.val_one, one_apply_eq]
-    rw [mul_apply, Finset.sum_eq_single (σ b)] at hmul
+    rw [Matrix.mul_apply, Finset.sum_eq_single (σ b)] at hmul
     · exact eq_inv_of_mul_eq_one_left hmul
     · intro c _ hc
       rw [hg.apply_eq_zero (x := b) (y := c) hc, mul_zero]
     · simp
-  rw [mul_apply, Finset.sum_eq_single b]
-  · rw [mul_apply, Finset.sum_eq_single a, h1]
+  rw [Matrix.mul_apply, Finset.sum_eq_single b]
+  · rw [Matrix.mul_apply, Finset.sum_eq_single a, h1]
     · intro c _ hca
       rw [hg.apply_eq_zero (x := c) (y := σ a) (fun h => hca (σ.injective h).symm), zero_mul]
     · simp

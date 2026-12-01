@@ -89,8 +89,8 @@ theorem factorization_193536 : (193536 : ℕ).factorization 3 = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   rw [Nat.factorization_def _ Nat.prime_three,
     show (193536 : ℕ) = 3 ^ 3 * 7168 by norm_num,
-    padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem no_sylow_contra {G : Type*} [Group G] [Finite G] (hG : Nat.card G = 193536)
     {Ein : Subgroup G} (hEin : ∀ x ∈ Ein, x ^ 3 = 1) (hEin27 : Nat.card Ein = 27)

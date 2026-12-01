@@ -52,7 +52,7 @@ theorem coe_conjDiag_id_apply (N : Finset (Fin n))
       SpecialLinearGroup (Fin n) K) = torusDiagSL c * x * (torusDiagSL c)⁻¹ := by
   have h : Matrix.SpecialLinearGroup.map (RingHom.id K) (torusDiagSL c) = torusDiagSL c := by
     ext i j
-    simp [Matrix.SpecialLinearGroup.map_apply_coe]
+    simp
   rw [coe_conjDiag_apply, h]
 
 end Matrix

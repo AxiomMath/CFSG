@@ -83,7 +83,7 @@ theorem apply_mem_comSp_of_normalizes {x : V ≃ₗ[ZMod 2] V}
     rw [map_sub]
     congr 1
     have := congrArg (fun f : V ≃ₗ[ZMod 2] V => f u) hxe
-    simpa only [LinearEquiv.mul_apply] using this
+    simpa only [mul_apply_eq_comp] using this
   rw [h1]
   exact h.sub_mem_comSp hx _
 
@@ -177,7 +177,7 @@ theorem isCyclic_of_isPGroup
           (fixSp η).sub_mem (hPWv p hp w hw) hw⟩
       rw [hSW, Submodule.mem_bot, sub_eq_zero] at h2
       exact h2
-    rw [map_add, hpD d hd, hw', LinearEquiv.coe_one, id]
+    rw [map_add, hpD d hd, hw', FunLike.coe_one_eq_id, id]
   obtain ⟨d₀, ⟨hd₀D, hd₀0⟩, hd₀⟩ := exists_fixed_of_odd hP {v | v ∈ comSp η ∧ v ≠ 0}
     (by
       rintro p hp v ⟨hvD, hv0⟩
@@ -215,7 +215,7 @@ theorem isCyclic_of_isPGroup
       obtain ⟨i, hi⟩ := exists_pow_eq_of_mem_zpowers (hPnorm p p.2)
       refine ⟨i, LinearEquiv.ext fun d => Subtype.ext ?_⟩
       rw [hζpow, hi]
-      simp only [LinearEquiv.mul_apply]
+      simp only [mul_apply_eq_comp]
       rw [hτ, LinearEquiv.coe_inv]
       simp only [hζ, restrictHom_apply]
       rfl
@@ -262,7 +262,7 @@ theorem odd_card
   have hPw : ∀ p ∈ P, p w₀ = w₀ := by
     rintro _ ⟨p, hp, rfl⟩
     simp only [MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_ofClass, MulAut.conj_apply,
-      LinearEquiv.mul_apply]
+      mul_apply_eq_comp]
     rw [← hxv, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply, hv₀ p hp]
   have hcycP := h.isCyclic_of_isPGroup hnorm htr hcase hPX hP hw₀ hw₀0 hPw
   have hcyc₁ : IsCyclic P₁ := isCyclic_of_injective

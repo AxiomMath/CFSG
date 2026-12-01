@@ -99,12 +99,12 @@ theorem apply_eq_of_isPerfect_of_card_le_four (ρ : X →* AddMonoid.End E) {Q :
   have hH : ⁅H, H⁆ = H := by
     rw [hHdef, MonoidHom.range_eq_map, ← Subgroup.map_commutator, htop]
   obtain ⟨n, hn⟩ := (Equiv.Perm.isSolvable (α := A) hA).solvable
-  have hle : ∀ k, H ≤ derivedSeries (Equiv.Perm A) k := by
+  have hle : ∀ k, H ≤ Subgroup.derivedSeries (Equiv.Perm A) k := by
     intro k
     induction k with
     | zero => exact le_top
     | succ k ih =>
-      rw [derivedSeries_succ, ← hH]
+      rw [Subgroup.derivedSeries_succ, ← hH]
       exact Subgroup.commutator_mono ih ih
   have hbot : H = ⊥ := eq_bot_iff.2 (hn ▸ hle n)
   intro q hq a ha

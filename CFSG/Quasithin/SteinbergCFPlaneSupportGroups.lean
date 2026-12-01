@@ -48,8 +48,8 @@ theorem apply_mem_of_mem_submoduleStab {U : Submodule k V} {g : V ≃ₗ[k] V}
   mul_mem' := by
     rintro g h ⟨hg1, hg2, hg3⟩ ⟨hh1, hh2, hh3⟩
     refine ⟨(submoduleStab (I i)).mul_mem hg1 hh1, fun v hv => ?_, fun j hj v hv => ?_⟩
-    · rw [LinearEquiv.mul_apply, hh2 v hv, hg2 v hv]
-    · rw [LinearEquiv.mul_apply, hh3 j hj v hv, hg3 j hj v hv]
+    · rw [mul_apply_eq_comp, hh2 v hv, hg2 v hv]
+    · rw [mul_apply_eq_comp, hh3 j hj v hv, hg3 j hj v hv]
   inv_mem' := by
     rintro g ⟨hg1, hg2, hg3⟩
     refine ⟨(submoduleStab (I i)).inv_mem hg1, fun v hv => ?_, fun j hj v hv => ?_⟩
@@ -87,8 +87,8 @@ theorem planeSupport_commute (hspan : (⨆ j, I j) ⊔ V₀ = ⊤) {i j : ι} (h
     {s t : V ≃ₗ[k] V} (hs : s ∈ planeSupport I V₀ i) (ht : t ∈ planeSupport I V₀ j) :
     s * t = t * s := by
   refine linearEquiv_ext_of_planes hspan (fun v hv => ?_) fun l v hv => ?_
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ht.2.1 v hv, hs.2.1 v hv, ht.2.1 v hv]
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, ht.2.1 v hv, hs.2.1 v hv, ht.2.1 v hv]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp]
     by_cases hli : l = i
     · subst hli
       have h1 : s v ∈ I l := apply_mem_of_mem_submoduleStab hs.1 hv
@@ -149,7 +149,7 @@ theorem finrank_inf_ker_sub_one_eq_one [CharP k 2] {p : Submodule k V} [FiniteDi
       have := congrArg (fun m : V →ₗ[k] V => m v) ha
       simpa using this
     simp only [LinearMap.comp_apply, hg, LinearMap.restrict_apply, LinearMap.zero_apply,
-      Submodule.coe_zero, hf, LinearMap.sub_apply, Module.End.one_apply, map_sub, haa]
+      Submodule.coe_zero, hf, LinearMap.sub_apply, one_apply_eq_self, map_sub, haa]
     have : (v : V) - a v - (a v - v) = (2 : k) • ((v : V) - a v) := by
       rw [two_smul]
       abel
@@ -160,7 +160,7 @@ theorem finrank_inf_ker_sub_one_eq_one [CharP k 2] {p : Submodule k V} [FiniteDi
     apply hav
     have := congrArg (fun m : p →ₗ[k] p => ((m ⟨v, hv⟩ : p) : V)) h
     simp only [hg, LinearMap.restrict_apply, LinearMap.zero_apply, Submodule.coe_zero, hf,
-      LinearMap.sub_apply, Module.End.one_apply] at this
+      LinearMap.sub_apply, one_apply_eq_self] at this
     exact sub_eq_zero.mp this
   have hrk := LinearMap.finrank_range_add_finrank_ker g
   rw [hp] at hrk
@@ -270,7 +270,7 @@ theorem card_sup_and_card_fixGL_sup [CharP k 2] [FiniteDimensional k V] [Finite 
   rw [← hfixeq, hd2, finrank_bot, add_zero] at hY1
   have hker : fixGL A = LinearMap.ker ((a : V →ₗ[k] V) - 1) := by
     ext v
-    rw [hfixA, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [hfixA, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     rfl
   have hline : finrank k ↥(I i ⊓ fixGL A) = 1 := by
     rw [hker]

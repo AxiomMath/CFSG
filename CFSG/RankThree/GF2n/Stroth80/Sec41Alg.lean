@@ -176,7 +176,7 @@ theorem false_of_perfect_action {K : Type} {E Γ : Type*} [Field K] [Finite K] [
     intro n
     induction n with
     | zero => intro e; rfl
-    | succ n ih => intro e; rw [pow_succ, Module.End.mul_apply, ih, pow_succ]; rfl
+    | succ n ih => intro e; rw [pow_succ, mul_apply_eq_comp, ih, pow_succ]; rfl
   have hTp : Tl ^ orderOf r = 1 := by
     refine LinearMap.ext fun e => ?_
     rw [hTpow, ← map_pow, pow_orderOf_eq_one, map_one]
@@ -198,14 +198,14 @@ theorem false_of_perfect_action {K : Type} {E Γ : Type*} [Field K] [Finite K] [
     refine ⟨T e, ?_⟩
     have he' : ρ r e - e = v := by simpa [Tl] using he
     have h1 : T (ρ r e) = ρ r (T e) := (hcomm r T hT e).symm
-    simp only [LinearMap.sub_apply, Module.End.one_apply]
+    simp only [LinearMap.sub_apply, one_apply_eq_self]
     rw [← he', map_sub, h1]
     rfl
   obtain ⟨v, hvR, hv0, hvfix⟩ := exists_fixed_vector_of_isPGroup Λ hΛ _ hRinv hRbot
   obtain ⟨c, hc⟩ := (hfix v).mp hvfix
   have hvker : v ∈ LinearMap.ker (Tl - 1) := by
     rw [LinearMap.mem_ker, hc]
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_smul]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_smul]
     change c • (ρ r b - b) = 0
     rw [hfb r, sub_self, smul_zero]
   have : v ∈ LinearMap.ker (Tl - 1) ⊓ LinearMap.range (Tl - 1) := ⟨hvker, hvR⟩

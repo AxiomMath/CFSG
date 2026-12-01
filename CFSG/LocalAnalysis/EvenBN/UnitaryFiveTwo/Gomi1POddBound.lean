@@ -21,10 +21,10 @@ theorem gomiOdd_card_le_four_statedSp {k : Type} [Field k] [Finite k] (hk : (2 :
   have hψapp : ∀ g x, ψ g x =
       Matrix.mulVec ((g : GL (Fin 2 ⊕ Fin 2) k) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) k) x :=
     fun g x => rfl
-  have hRB : H.map ψ ≤ TauCeti.BilinForm.isometryGroup
+  have hRB : H.map ψ ≤ LinearMap.BilinForm.isometryGroup
       (CFSG.LocalAnalysis.ComponentInitial.pairedSympForm k 2) := by
     rintro _ ⟨g, -, rfl⟩
-    refine TauCeti.BilinForm.mem_isometryGroup_iff.mpr fun x y => ?_
+    refine LinearMap.BilinForm.mem_isometryGroup_iff.mpr fun x y => ?_
     rw [hψapp, hψapp]
     exact CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher.pairedSympForm_mulVec g x y
   have hR2 : ∀ r ∈ H.map ψ, r * r = 1 := by

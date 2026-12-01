@@ -42,20 +42,20 @@ theorem eq_of_add_eq_zero_End {u v : Module.End (ZMod 2) E} (h : u + v = 0) : u 
 
 omit [Finite E] in
 theorem ni_apply (x : E) : S.ni x = S.i x + x := by
-  simp only [ni, LinearMap.add_apply, Module.End.one_apply]
+  simp only [ni, LinearMap.add_apply, one_apply_eq_self]
 
 omit [Finite E] in
 theorem D_apply (x : E) : S.D x = S.v (S.i x) + S.i (S.v x) := by
-  simp only [D, LinearMap.add_apply, Module.End.mul_apply]
+  simp only [D, LinearMap.add_apply, mul_apply_eq_comp]
 
 omit [Finite E] in
 theorem D_sq_apply (x : E) : (S.D ^ 2) x = S.D (S.D x) := by
-  rw [sq, Module.End.mul_apply]
+  rw [sq, mul_apply_eq_comp]
 
 omit [Finite E] in
 theorem D_ni_apply (c : E) : S.D (S.ni c) = S.ni (S.D c) := by
   have h := congrArg (fun f : Module.End (ZMod 2) E => f c) S.D_comm_ni
-  simpa only [Module.End.mul_apply] using h
+  simpa only [mul_apply_eq_comp] using h
 
 omit [Finite E] in
 theorem sigma_D_shift (a c : E) : S.b (S.D a) (S.ni c) = S.b a (S.ni (S.D c)) := by
@@ -68,9 +68,9 @@ theorem sigma_pow_shift (l : ℕ) (a c : E) :
   | zero => simp
   | succ l ih =>
     have h1 : (S.D ^ (l + 1)) c = S.D ((S.D ^ l) c) := by
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
     have h2 : (S.D ^ (l + 1)) a = (S.D ^ l) (S.D a) := by
-      rw [pow_succ, Module.End.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp]
     rw [h1, ← S.sigma_D_shift a ((S.D ^ l) c), ih (S.D a) c, h2]
 
 omit [Finite E] in
@@ -78,7 +78,7 @@ theorem D_pow_mem_X (z : E) (hz : z ∈ S.X) (k : ℕ) : (S.D ^ k) z ∈ S.X := 
   induction k with
   | zero => simpa using hz
   | succ k ih =>
-    rw [pow_succ', Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
     exact S.D_mem_X _ ih
 
 omit [Finite E] in
@@ -88,12 +88,12 @@ theorem D1_sq : (S.D + 1) ^ 2 = S.D ^ 2 + 1 := by
 
 omit [Finite E] in
 theorem P1_apply (x : E) : ((S.D + 1) ^ 2 : Module.End (ZMod 2) E) x = S.D (S.D x) + x := by
-  rw [S.D1_sq, LinearMap.add_apply, Module.End.one_apply, S.D_sq_apply]
+  rw [S.D1_sq, LinearMap.add_apply, one_apply_eq_self, S.D_sq_apply]
 
 omit [Finite E] in
 theorem P2_apply (x : E) :
     (S.D ^ 2 + S.D + 1 : Module.End (ZMod 2) E) x = S.D (S.D x) + S.D x + x := by
-  rw [LinearMap.add_apply, LinearMap.add_apply, Module.End.one_apply, S.D_sq_apply]
+  rw [LinearMap.add_apply, LinearMap.add_apply, one_apply_eq_self, S.D_sq_apply]
 
 omit [Finite E] in
 theorem finrank_map_ni (Z : Submodule (ZMod 2) E) (hZ : Z ≤ S.X) :
@@ -177,7 +177,7 @@ theorem cyc_gen (z : E) (hz : z ∈ S.X) (m : ℕ) : S.b ((S.D ^ m) z) (S.ni z) 
     have h1 := S.sigma_alt _ hw
     have h2 := S.sigma_pow_shift k ((S.D ^ k) z) z
     have h3 : (S.D ^ k) ((S.D ^ k) z) = (S.D ^ (2 * k)) z := by
-      rw [two_mul, pow_add, Module.End.mul_apply]
+      rw [two_mul, pow_add, mul_apply_eq_comp]
     rw [h3] at h2
     rw [h2] at h1
     exact h1
@@ -185,9 +185,9 @@ theorem cyc_gen (z : E) (hz : z ∈ S.X) (m : ℕ) : S.b ((S.D ^ m) z) (S.ni z) 
     have h1 := S.tau_alt _ hw
     have h2 := S.sigma_pow_shift k ((S.D ^ (k + 1)) z) z
     have h3 : (S.D ^ (k + 1)) z = S.D ((S.D ^ k) z) := by
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
     have h4 : (S.D ^ k) ((S.D ^ (k + 1)) z) = (S.D ^ (2 * k + 1)) z := by
-      rw [← Module.End.mul_apply, ← pow_add, show k + (k + 1) = 2 * k + 1 by omega]
+      rw [← mul_apply_eq_comp, ← pow_add, show k + (k + 1) = 2 * k + 1 by omega]
     calc S.b ((S.D ^ (2 * k + 1)) z) (S.ni z)
           = S.b ((S.D ^ k) ((S.D ^ (k + 1)) z)) (S.ni z) := by rw [h4]
       _ = S.b ((S.D ^ (k + 1)) z) (S.ni ((S.D ^ k) z)) := h2.symm
@@ -199,7 +199,7 @@ theorem cyc (z : E) (hz : z ∈ S.X) (k l : ℕ) :
     S.b ((S.D ^ k) z) (S.ni ((S.D ^ l) z)) = 0 := by
   rw [S.sigma_pow_shift l ((S.D ^ k) z) z]
   have h : (S.D ^ l) ((S.D ^ k) z) = (S.D ^ (l + k)) z := by
-    rw [pow_add, Module.End.mul_apply]
+    rw [pow_add, mul_apply_eq_comp]
   rw [h]
   exact S.cyc_gen z hz (l + k)
 
@@ -244,7 +244,7 @@ theorem D_one_of_finrank_two (h : finrank (ZMod 2) S.X = 2) : ∀ x ∈ S.X, S.D
     have c01 := S.cyc x hx 0 1
     have c10 := S.cyc x hx 1 0
     have c11 := S.cyc x hx 1 1
-    simp only [pow_zero, pow_one, Module.End.one_apply] at c00 c01 c10 c11
+    simp only [pow_zero, pow_one, one_apply_eq_self] at c00 c01 c10 c11
     intro a ha a' ha'
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha ha'
     rcases ha with h1 | h1 <;> rcases ha' with h2 | h2 <;> rw [h1, h2] <;> assumption
@@ -400,7 +400,7 @@ theorem kills_E (f : Module.End (ZMod 2) E) (hfi : f * S.i = S.i * f)
     intro x hx
     have h1 : f (S.i x) = 0 := by
       have h := congrArg (fun g : Module.End (ZMod 2) E => g x) hfi
-      simp only [Module.End.mul_apply] at h
+      simp only [mul_apply_eq_comp] at h
       rw [hf x hx, map_zero] at h
       exact h
     rw [S.ni_apply x, map_add, h1, hf x hx, add_zero]
@@ -478,7 +478,7 @@ theorem t_pow_three_of_finrank_two (h : finrank (ZMod 2) S.X = 2) : S.t ^ 3 = 1 
   have hfi : (S.D + 1) * S.i = S.i * (S.D + 1) := (hc.add_left (Commute.one_left S.i)).eq
   have hf : ∀ x ∈ S.X, (S.D + 1) x = 0 := by
     intro x hx
-    rw [LinearMap.add_apply, Module.End.one_apply, hD1 x hx, add_self_E]
+    rw [LinearMap.add_apply, one_apply_eq_self, hD1 x hx, add_self_E]
   have hkill : S.D + 1 = 0 := S.kills_E (S.D + 1) hfi hf
   have h11 : (1 : Module.End (ZMod 2) E) + 1 = 0 := by
     rw [one_add_one_eq_two, TwoInv.char_two]

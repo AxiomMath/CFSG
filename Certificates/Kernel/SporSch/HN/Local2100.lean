@@ -210,7 +210,7 @@ theorem localChecks_arr :
   rw [parents_len] at xsz
   obtain ⟨hlt, hl1, hl2⟩ := lperm_lt
   unfold localChecks
-  try dsimp only
+  dsimp only
   rw [regs_get (k := 1) (by omega), regs_get (k := 2) (by omega), hS_eq]
   simp only [Bool.and_eq_true, and_assoc, beq_iff_eq]
   refine ⟨strongOK_arrJ HNStrong.strong_parts.1 (by omega) words_lt, nat1, sizes.1, nat2,
@@ -296,7 +296,7 @@ theorem lab_ne {j k : ℕ} (hj : j < 462) (hk : k < 462) (h : j ≠ k) : HNLab j
 theorem label_ok : labelChecks = true := by
   obtain ⟨hlt, hl1, hl2⟩ := lperm_lt
   unfold labelChecks
-  try dsimp only
+  dsimp only
   simp only [Bool.and_eq_true, and_assoc, beq_iff_eq]
   refine ⟨lab_size, hl1, hl2, ?_, ?_, ?_⟩
   · refine CFSG.ONSchreier.allBelowN_iff.2 fun k hk => ?_

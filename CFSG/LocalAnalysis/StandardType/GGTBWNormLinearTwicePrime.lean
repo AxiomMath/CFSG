@@ -179,7 +179,7 @@ theorem false_of_noncomm_lifts_three (hpK : 3 ∣ Nat.card K - 1) (hd3 : 3 ∣ d
     (hy₀ : conjAut d K y₀ ∈ inducedSub ψ A) (hx₀p : x₀ ^ 3 = 1) {u₀ : Kˣ}
     (hu₀ : x₀ * y₀ = GeneralLinearGroup.scalar (Fin d) u₀ * (y₀ * x₀)) (hu₀1 : u₀ ≠ 1)
     (hu₀p : u₀ ^ 3 = 1) {l : Kˣ} (hl : y₀ ^ 3 = GeneralLinearGroup.scalar (Fin d) l)
-    [Fact (Nat.Prime 3)] {Λ : Type} {V : Type} [AddCommGroup V]
+    {Λ : Type} {V : Type} [AddCommGroup V]
     [Module (ZMod 3) V] (ι : Additive ↥A ≃+ V) (φ : Λ → MulAut ↥A) (h : Λ → V)
     (α : Λ → Module.Dual (ZMod 3) V) (hdiag : ∀ i, α i (h i) = 2)
     (hlin : ∀ i v, ggLin (p := 3) ι (φ i) v = v - α i v • h i)

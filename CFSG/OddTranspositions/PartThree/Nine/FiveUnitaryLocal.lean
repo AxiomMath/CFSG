@@ -553,8 +553,8 @@ theorem DeltaSetup.sylow_inter_pResidualOf_facts_of_psu3 (hH : Th91Hyp D hC)
       (CFSG.BenderSuzuki.MatrixGroups.ProjectiveSpecialUnitaryMatrixGroup A)).factorization 2 =
       3 * n := by
     have hr2 : ¬ 2 ∣ r := by have := Nat.odd_iff.mp hr; omega
-    rw [hcardG₀, Nat.factorization_def _ Nat.prime_two, padicValNat.mul (by positivity)
-      hr.pos.ne', padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hr2, add_zero]
+    rw [hcardG₀, Nat.factorization_def _ Nat.prime_two, Nat.multiplicity_mul (by positivity)
+      hr.pos.ne', Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hr2, add_zero]
   let S₀ : Sylow 2 (CFSG.BenderSuzuki.MatrixGroups.ProjectiveSpecialUnitaryMatrixGroup A) :=
     Sylow.ofCard R₀ (by rw [hR₀card, hfac, ← pow_mul, mul_comm])
   obtain ⟨R', hR'⟩ := exists_sylow_pResidualOf T

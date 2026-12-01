@@ -47,8 +47,9 @@ theorem normalizer_zpowers_eq_centralizer (hz : orderOf z = 2) :
         simpa [mul_assoc] using this
       rw [this, orderOf_one] at hz
       exact absurd hz (by norm_num)
-    · have := congrArg (fun w => w * x) h2
-      simpa [mul_assoc] using this
+    · have h3 := congrArg (fun w => w * x) h2
+      have : x * z = z * x := by simpa [mul_assoc] using h3
+      exact this
   · intro h y
     have hxz : x * z = z * x := h
     constructor

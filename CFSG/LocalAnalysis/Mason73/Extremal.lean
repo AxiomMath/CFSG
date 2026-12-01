@@ -49,7 +49,7 @@ theorem exists_elementary_of_conj_extremal {ι : L4Model n →* G} (hι : Functi
     intro x hx
     rw [hφapp]
     refine hk _ (Subgroup.mem_inf.2 ⟨⟨x, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩)
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 (hEl hx)]
+    exact (Subgroup.mem_centralizer_singleton_iff.1 (hEl hx)).map ι
   have hle : E.map φ ≤ ι.range := by
     rintro _ ⟨x, hx, rfl⟩
     exact (Subgroup.mem_inf.1 (himg x hx)).1
@@ -61,8 +61,8 @@ theorem exists_elementary_of_conj_extremal {ι : L4Model n →* G} (hι : Functi
   · intro y hy
     obtain ⟨x, hx, hxy⟩ := Subgroup.mem_map.1 (Subgroup.mem_comap.1 hy)
     have hc := (Subgroup.mem_inf.1 (himg x hx)).2
-    rw [hxy, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul] at hc
-    exact Subgroup.mem_centralizer_singleton_iff.2 (hι hc)
+    rw [hxy, Subgroup.mem_centralizer_singleton_iff] at hc
+    exact Subgroup.mem_centralizer_singleton_iff.2 (Commute.of_map hι hc)
   · rw [← Subgroup.card_map_of_injective hι, Subgroup.map_comap_eq_self hle,
       Subgroup.card_map_of_injective hφinj]
 

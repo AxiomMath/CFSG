@@ -97,7 +97,8 @@ theorem card_filter_cent_fE : ∀ i : Fin 2,
 theorem card_centralizer_fE (i : Fin 2) :
     Nat.card (Subgroup.centralizer ({fE i} : Set AlpE)) = 128 := by
   have e : Subgroup.centralizer ({fE i} : Set AlpE) ≃ {g : AlpE // g * fE i = fE i * g} :=
-    Equiv.subtypeEquivRight fun g => by rw [Subgroup.mem_centralizer_singleton_iff]
+    Equiv.subtypeEquivRight fun g =>
+      (Subgroup.mem_centralizer_singleton_iff (g := fE i) (k := g)).trans (commute_iff_eq g (fE i))
   rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_subtype]
   exact card_filter_cent_fE i
 

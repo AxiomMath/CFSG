@@ -46,7 +46,7 @@ theorem linearIndependent_sub_one_translates [Fact p.Prime] [CharP k p] (hρ : I
     have hz : ρ ((D.nW (b i))⁻¹) ((ρ (D.nW x) - 1) (ρ (D.nW (b j)) y))
         = ρ ((D.nW (b i))⁻¹ * (D.nW x * D.nW (b j))) y
           - ρ ((D.nW (b i))⁻¹ * D.nW (b j)) y := by
-      simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, act_mul]
+      simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, act_mul]
     rw [hz, map_sub]
     have hfirst : f (ρ ((D.nW (b i))⁻¹ * (D.nW x * D.nW (b j))) y) = 0 := by
       obtain ⟨h₁, hh₁, e₁⟩ := nW_mul D x (b j)
@@ -61,7 +61,7 @@ theorem linearIndependent_sub_one_translates [Fact p.Prime] [CharP k p] (hρ : I
     have hsecond : f (ρ ((D.nW (b i))⁻¹ * D.nW (b j)) y) = if j = i then 1 else 0 := by
       by_cases hji : j = i
       · subst hji
-        rw [inv_mul_cancel, map_one, Module.End.one_apply, hfy]
+        rw [inv_mul_cancel, map_one, one_apply_eq_self, hfy]
         simp
       · rw [ite_eq_right hji]
         obtain ⟨h, hh, e⟩ := nW_inv_mul D (b i) (b j)

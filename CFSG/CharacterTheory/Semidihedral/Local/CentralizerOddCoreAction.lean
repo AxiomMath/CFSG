@@ -54,7 +54,7 @@ theorem centralizer_odd_core_action_from_odd_index_subgroup {G : Type*} [Group G
     refine Subgroup.mem_inf.mpr
       ⟨mem_of_pow_eq_one_of_index L hL (k := j) (by rw [← map_pow, hgj, map_one]), ?_⟩
     rw [hC, Subgroup.mem_centralizer_singleton_iff]
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp (hPx hg)]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hPx hg)).map π
   have hBnormal : ∀ c ∈ C, ∀ b ∈ B, c * b * c⁻¹ ∈ B := by
     intro c hc b hb
     obtain ⟨b', hb', rfl⟩ := hb

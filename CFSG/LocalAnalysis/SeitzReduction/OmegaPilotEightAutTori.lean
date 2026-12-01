@@ -112,7 +112,7 @@ theorem swapLin_mul_frameLin_mul_swapLin {r : ℕ} (t : Fin (r + 1) → Fˣ) :
   apply LinearEquiv.ext
   intro w
   funext i
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, swapLin_apply, frameLin_apply, swapLin_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, swapLin_apply, frameLin_apply, swapLin_apply,
     frameLin_apply, Equiv.swap_apply_self]
   congr 2
   obtain ⟨k | k, rfl⟩ := (plusIndexEquiv (r + 1)).surjective i

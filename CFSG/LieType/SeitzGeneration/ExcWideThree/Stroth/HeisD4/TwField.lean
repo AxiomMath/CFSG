@@ -35,9 +35,9 @@ theorem exists_fixedField_data {K : Type} [Field K] [Finite K] {ℓ f : ℕ} (h�
       rw [← hσ, h1]
       rfl
     have hdeg : (Polynomial.X ^ (ℓ ^ f) - Polynomial.X : Polynomial K).natDegree = ℓ ^ f :=
-      FiniteField.X_pow_card_sub_X_natDegree_eq K hq2
+      Polynomial.natDegree_X_pow_sub_X hq2
     have hne : (Polynomial.X ^ (ℓ ^ f) - Polynomial.X : Polynomial K) ≠ 0 :=
-      FiniteField.X_pow_card_sub_X_ne_zero K hq2
+      Polynomial.X_pow_sub_X_ne_zero hq2
     have hsub : (Finset.univ : Finset K).val ⊆
         (Polynomial.X ^ (ℓ ^ f) - Polynomial.X : Polynomial K).roots := by
       intro c _

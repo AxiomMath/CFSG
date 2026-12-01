@@ -94,7 +94,7 @@ theorem exists_rootRefl_not_mem_closure
     · intro v
       rfl
     · intro a b _ _ ha hb v
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       exact (hb v).trans (ha (b v))
     · intro a _ ha v
       have h := ha (a.symm v)

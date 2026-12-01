@@ -171,14 +171,14 @@ theorem exists_mul_eq_of_mem_CJ_mul_inv (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H
       exact hcJ
     rwa [sup_comm, inf_comm] at this
   obtain ⟨p, hpP, a, haA, hpa⟩ :=
-    (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left (H := P) (K := A) hAN).mp hcPA
+    (Subgroup.mem_sup_of_right_le_normalizer_left (H := P) (K := A) hAN).mp hcPA
   have haσ : a ∈ CJ z ((sigma1Nine (z := z) D * σ₂⁻¹ : ↥(H z)) : G) :=
     CJ_sigma1Nine_le_CJ_mul_inv (z := z) D hEq haA
   have hpσ : p ∈ CJ z ((sigma1Nine (z := z) D * σ₂⁻¹ : ↥(H z)) : G) := by
-    have hp_eq : p = c * a⁻¹ := by rw [hpa]; group
+    have hp_eq : p = c * a⁻¹ := by rw [← hpa]; group
     rw [hp_eq]
     exact Subgroup.mul_mem _ hc (Subgroup.inv_mem _ haσ)
-  exact ⟨p, ⟨hpσ, hpP⟩, a, haA, hpa.symm⟩
+  exact ⟨p, ⟨hpσ, hpP⟩, a, haA, hpa⟩
 
 theorem card_CJ_mul_inv_inf_commutator (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H z)}
     (hσ₂ : orderOf σ₂ = 3)
@@ -215,7 +215,7 @@ theorem mem_zpowers_of_conj_mul_inv_mem_zpowers (h : Tim79a.ParrottHyp z) {σ₂
     simpa [ha_def] using congrArg Subtype.val this
   obtain ⟨hqs, hqJ⟩ := mem_CJ.mp hqσ
   have hqs' : q * (a * b⁻¹) = (a * b⁻¹) * q := by
-    have := Subgroup.mem_centralizer_singleton_iff.mp hqs
+    have := (Subgroup.mem_centralizer_singleton_iff.mp hqs).eq
     simpa [ha_def, hb_def] using this
   set c : G := (a * b) * q * (a * b)⁻¹ * q⁻¹ with hc_def
   have hω' : c ∈ Subgroup.zpowers z := hω

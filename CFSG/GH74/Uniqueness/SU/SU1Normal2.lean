@@ -48,15 +48,15 @@ theorem dvd_sub_one_of_pow_mod {p k u : ℕ} (hp : p.Prime) (hodd : Odd p) (hk :
         have h1 : p ∣ u - (u - 1) := Nat.dvd_sub hpu' hpu
         rwa [Nat.sub_sub_self hu0] at h1
       exact hp.one_lt.ne' (Nat.dvd_one.mp this)
-    have hlte := padicValNat.pow_sub_pow (p := p) (x := u) (y := 1) hodd hu2 hpu hnpu
+    have hlte := Nat.multiplicity_pow_sub_pow (p := p) (x := u) (y := 1) hodd hu2 hpu hnpu
       (n := p) hp.ne_zero
-    rw [one_pow, padicValNat_self] at hlte
+    rw [one_pow, Nat.Prime.multiplicity_self] at hlte
     have hne1 : u ^ p - 1 ≠ 0 := by
       have : 1 < u ^ p := Nat.one_lt_pow hp.ne_zero hu2
       omega
-    have hk' : k ≤ padicValNat p (u ^ p - 1) := (padicValNat_dvd_iff_le hne1).mp hdvd
+    have hk' : k ≤ multiplicity p (u ^ p - 1) := (multiplicity_dvd_iff_le hne1).mp hdvd
     have hne2 : u - 1 ≠ 0 := by omega
-    exact (padicValNat_dvd_iff_le hne2).mpr (by omega)
+    exact (multiplicity_dvd_iff_le hne2).mpr (by omega)
 
 omit [Finite P] in
 theorem mul_pow_of_mem_center {g h c : P} (hc : c ∈ center P) (hgh : h * g = c * (g * h))

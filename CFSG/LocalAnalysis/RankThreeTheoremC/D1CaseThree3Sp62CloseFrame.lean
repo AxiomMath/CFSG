@@ -14,7 +14,7 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.AGLEmbedding
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem sp62Close_frame [Fact (Nat.Prime 3)] (hSchur : KFactChevTwoSurvivorSchur)
+theorem sp62Close_frame (hSchur : KFactChevTwoSurvivorSchur)
     (hK1 : KFactSp62Frame) {P : Sylow 3 G} {M H R L : Subgroup G}
     {Rbar : Sylow 3 (H ⧸ primeComplementCore (G := H) 3)}
     {K : Subgroup (H ⧸ primeComplementCore (G := H) 3)} {d : TauCeti.ValidLieTypeIndex}

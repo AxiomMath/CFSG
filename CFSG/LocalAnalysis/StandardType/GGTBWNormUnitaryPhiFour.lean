@@ -101,7 +101,7 @@ theorem exists_eigen_su [Finite K] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn 
       intro j
       induction j with
       | zero => intro v w; rfl
-      | succ j ih => intro v w; rw [pow_succ, LinearEquiv.mul_apply, LinearEquiv.mul_apply, ih, hT]
+      | succ j ih => intro v w; rw [pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih, hT]
     exact this _
   have hGmat : (G : Matrix (Fin d) (Fin d) K) =
       LinearMap.toMatrix' ((T ^ (2 ^ n + 1) ^ 2 : (Fin d → K) ≃ₗ[K] (Fin d → K)) :

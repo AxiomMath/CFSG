@@ -89,7 +89,7 @@ private lemma ggCZS_commute {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
       ext v
       rw [hi v, hj v]
     rw [hrr]
-  · simp only [LinearEquiv.mul_apply, hi, hj, map_sub, map_smul,
+  · simp only [mul_apply_eq_comp, hi, hj, map_sub, map_smul,
       hd i j, hd j i, hij, Ne.symm hij, ite_false]
     simp [smul_eq_mul, mul_zero, sub_zero]
     abel
@@ -109,7 +109,7 @@ private lemma ggCZRD_commute_of_m2 {p : ℕ} [Fact p.Prime] {V : Type} [AddCommG
     have h10 : φ 1 (e 0) = 0 := by simpa using hd 1 0
     have h11 : φ 1 (e 1) = 1 := by simpa using hd 1 1
     rcases hε with rfl | rfl <;> rcases hε' with rfl | rfl <;>
-      simp_all [LinearEquiv.mul_apply] <;>
+      simp_all [mul_apply_eq_comp] <;>
       module
 
 private lemma ggCZGensB_subset_RD_union_S {p : ℕ} [Fact p.Prime] {V : Type}

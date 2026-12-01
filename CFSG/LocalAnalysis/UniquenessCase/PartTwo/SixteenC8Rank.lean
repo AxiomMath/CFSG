@@ -119,11 +119,12 @@ theorem c8_mQuot_wTil_le_gamma15 (D : Data G) {V₀ V L : Subgroup G} (h : Hyp15
         (wTil V₀ V hV L ⊓ imgTil V₀ V hV (v1Sub D.M V₀ V hV L)) +
       rk ↥(wTil V₀ V hV L ⊓ imgTil V₀ V hV (v1Sub D.M V₀ V hV L)) := by
     unfold rk
+    simp only [Nat.padicValNat_def]
     rw [hcard,
-      padicValNat.mul (pow_ne_zero _ (by norm_num))
+      Nat.multiplicity_mul (pow_ne_zero _ (by norm_num))
         (Nat.card_pos (α := ↥(wTil V₀ V hV L ⊓
           imgTil V₀ V hV (v1Sub D.M V₀ V hV L)))).ne',
-      padicValNat.prime_pow]
+      Nat.multiplicity_prime_pow]
   have hA := c8_rk_wTil_eq D h.hyp125 hV L
   have hmq : E3.mQuot (wTil V₀ V hV L)
       (wTil V₀ V hV L ⊓ imgTil V₀ V hV (v1Sub D.M V₀ V hV L)) =

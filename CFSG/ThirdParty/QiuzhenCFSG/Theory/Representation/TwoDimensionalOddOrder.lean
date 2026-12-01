@@ -144,7 +144,7 @@ public theorem CFSG.center_cyclic_of_representation_faithful_irreducible
     map_one' := by
       ext v'
       have : (single (1 : G) (1 : F)) • v' = (1 : End F[G] ρ.asModule) v' := by
-        simp only [single_smul, map_one, Module.End.one_apply, one_smul]
+        simp only [single_smul, map_one, one_apply_eq_self, one_smul]
         rfl
       exact this
     map_mul' := fun c₁ c₂ ↦ by
@@ -291,13 +291,12 @@ lemma CFSG.pGroup_fix_nonzero_vector
         rw [nontrivial_iff_exists_ne 0]
         use ⟨v, hv2⟩
         suffices v ≠ 0 by
-          contrapose! this
-          have : (⟨v, hv2⟩ : φ.toSubmodule).val = 0 := by rw [this]; rfl
-          exact this
+          intro h
+          exact this (congrArg Subtype.val h)
         exact hv1
       have : (φ.toRepresentation y) ^ p = 1 := by
         ext w
-        rw [Module.End.one_apply, ← map_pow]
+        rw [one_apply_eq_self, ← map_pow]
         have := w.prop (y ^ p) (by
           simp only [Subgroup.mem_map, Subgroup.subtype_apply, Subtype.exists, exists_and_right, exists_eq_right]
           exact ⟨Subgroup.pow_mem H (SetLike.coe_mem y) p, hy2⟩)
@@ -306,7 +305,7 @@ lemma CFSG.pGroup_fix_nonzero_vector
         let ip : CharP (End F φ.toSubmodule) p := by
           rw [CharP.charP_iff_prime_eq_zero hc.out]
           ext w
-          simp only [Module.End.natCast_apply, SetLike.val_smul_of_tower, LinearMap.zero_apply, ZeroMemClass.coe_zero]
+          simp only [natCast_apply_eq_smul, SetLike.val_smul_of_tower, LinearMap.zero_apply, ZeroMemClass.coe_zero]
           have : (ringChar F : F) • w.val = 0 := by
             rw [ringChar.Nat.cast_ringChar, zero_smul]
           rw [← this, Nat.cast_smul_eq_nsmul]
@@ -321,7 +320,7 @@ lemma CFSG.pGroup_fix_nonzero_vector
             rw [Module.finrank_pos_iff_of_free F ↥φ.toSubmodule]
             infer_instance
           have : Module.finrank F φ.toSubmodule ≠ 0 := Nat.ne_zero_iff_zero_lt.mpr this
-          show Polynomial.coeff (Polynomial.X ^ Module.finrank F ↥φ.toSubmodule) 0 = 0
+          show AddMonoidAlgebra.coeff (Polynomial.X ^ Module.finrank F ↥φ.toSubmodule) 0 = 0
           rw [Polynomial.coeff_X_pow, ite_eq_right_iff]
           tauto
         have h := (LinearMap.hasEigenvalue_zero_tfae (φ.toRepresentation y - 1)).out 1 3
@@ -331,7 +330,7 @@ lemma CFSG.pGroup_fix_nonzero_vector
       use w, (by simp only [ne_eq,
         ZeroMemClass.coe_eq_zero, hw.2, not_false_eq_true])
       have hw := hw.1
-      simp only [End.eigenspace_zero, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply] at hw
+      simp only [End.eigenspace_zero, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self] at hw
       intro g hg
       have : ∃ n : ℕ, ∃ m ∈ (M.map H.subtype), g = m * y ^ n := by
         let y' : H ⧸ M := y⁻¹
@@ -362,11 +361,11 @@ lemma CFSG.pGroup_fix_nonzero_vector
         clear h
         induction n with
         | zero =>
-          simp only [pow_zero, map_one, Module.End.one_apply]
+          simp only [pow_zero, map_one, one_apply_eq_self]
         | succ n ih =>
-          rw [pow_succ', map_mul, Module.End.mul_apply, ih, hw]
+          rw [pow_succ', map_mul, mul_apply_eq_comp, ih, hw]
       show ρ g w = w
-      rw [h, map_mul, Module.End.mul_apply, this]
+      rw [h, map_mul, mul_apply_eq_comp, this]
       exact w.prop m hm
   obtain ⟨n, hn⟩ := IsPGroup.exists_card_eq hp
   exact Exists.casesOn (this n ⊤ (hn.symm ▸ Subgroup.card_top)) fun w h ↦
@@ -657,7 +656,7 @@ public theorem CFSG.theorem_2_6_b
   -- Induction on Nat.card G
   suffices ∀ n, Nat.card G = n → ∃ C : Sylow (ringChar F) G, IsMulCommutative C ∧ commutator G ≤ C by exact this _ rfl
   intro n hc
-  induction n using Nat.strong_induction_on generalizing G V with | h n ih =>
+  induction n using Nat.strong_induction_on generalizing G V with | ind n ih =>
 
   -- Nat.card G = 0
   rcases n with _ | n
@@ -744,7 +743,7 @@ public theorem CFSG.theorem_2_6_b
         suffices ∀ m, Nat.card N = m → ∃ q, Nat.Prime q ∧ pCore q N ≠ ⊥ by
           exact this _ rfl
         intro m hcardN
-        induction m using Nat.strong_induction_on generalizing N with | h m ihN =>
+        induction m using Nat.strong_induction_on generalizing N with | ind m ihN =>
         by_cases! hpow : ∃ n : ℕ, Nat.card N = (ringChar F) ^ n
         · obtain ⟨n, hn⟩ := hpow
           have hN1 : Nat.card N > 1 := (Subgroup.one_lt_card_iff_ne_bot N).mpr hne
@@ -985,7 +984,7 @@ public theorem CFSG.theorem_2_6_b
     have hK2 : K.Normal := {
       conj_mem := by
         intro k hk g
-        refine ⟨Subgroup.Normal.conj_mem hqC k hk.1 g, ?_, ?_⟩
+        refine ⟨hqC.conj_mem k hk.1 g, ?_, ?_⟩
         · intro h hh
           rw [← mul_left_inj (a := g)]
           calc
@@ -1207,7 +1206,8 @@ public theorem CFSG.theorem_2_6_b
         have heU : ∀ u : U, e u = 0 := by
           intro u
           dsimp [e]
-          rw [hcomm_fix_U c hc u, sub_self]
+          rw [hcomm_fix_U c hc u]
+          simp
         have heW : ∀ w : W, e w ∈ U := by
           intro w
           have hq : rhoQ c (Submodule.Quotient.mk (w : V')) = Submodule.Quotient.mk (w : V') :=

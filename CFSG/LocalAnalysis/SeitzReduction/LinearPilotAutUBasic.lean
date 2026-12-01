@@ -103,7 +103,7 @@ theorem single_mul_eq_of_conjAut_mul_fieldAut_apply (A : GL (Fin n) K) (σ : K �
     SpecialLinearGroup.transvection_coe]
   congr 2
   ext a b
-  simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.add_apply, single_apply, one_apply]
+  simp only [Matrix.map_apply, Matrix.add_apply, single_apply, Matrix.one_apply]
   split_ifs <;> simp
 
 theorem single_mul_eq_of_conjAut_mul_fieldAut_mul_dualAut_apply (A : GL (Fin n) K)
@@ -123,7 +123,7 @@ theorem single_mul_eq_of_conjAut_mul_fieldAut_mul_dualAut_apply (A : GL (Fin n) 
     SpecialLinearGroup.transvection_coe, transpose_add, transpose_one, transpose_single]
   congr 2
   ext a b
-  simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.add_apply, single_apply, one_apply]
+  simp only [Matrix.map_apply, Matrix.add_apply, single_apply, Matrix.one_apply]
   split_ifs <;> simp
 
 theorem eq_scalar_add_single_of_commute (hn : 2 ≤ n) {A : Matrix (Fin n) (Fin n) K}

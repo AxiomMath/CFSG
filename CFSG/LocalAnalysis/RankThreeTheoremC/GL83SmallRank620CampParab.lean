@@ -232,10 +232,11 @@ private theorem parab_pow_eq {a c i j : ℕ} (hi : ¬ 2 ∣ i) (hj : ¬ 2 ∣ j)
   have hi0 : i ≠ 0 := fun h0 => hi (h0 ▸ dvd_zero 2)
   have hj0 : j ≠ 0 := fun h0 => hj (h0 ▸ dvd_zero 2)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 := congrArg (padicValNat 2) h
-  rw [padicValNat.mul (by positivity) hi0, padicValNat.mul (by positivity) hj0,
-    padicValNat.prime_pow, padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hi,
-    padicValNat.eq_zero_of_not_dvd hj] at h1
+  have h1 : multiplicity 2 (2 ^ a * i) = multiplicity 2 (2 ^ c * j) :=
+    congrArg (fun n => multiplicity 2 n) h
+  rw [Nat.multiplicity_mul (by positivity) hi0, Nat.multiplicity_mul (by positivity) hj0,
+    Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hi,
+    multiplicity_eq_zero_of_not_dvd hj] at h1
   simpa using h1
 
 theorem Data620.le_normalizer_of_sylow (h : Data620 M B H S K z b f) {R : Subgroup G}

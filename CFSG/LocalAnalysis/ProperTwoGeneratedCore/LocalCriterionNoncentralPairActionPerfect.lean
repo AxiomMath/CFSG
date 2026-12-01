@@ -13,16 +13,16 @@ variable {G : Type u} [Group G]
 
 theorem abelianization_eq_one_of_conjugate_product (z a b : G)
     (ha : IsConj z a) (hb : IsConj z b) (hab : IsConj z (a * b)) :
-    Abelianization.of z = 1 := by
-  have ha' := isConj_iff_eq.mp (Abelianization.of.map_isConj ha)
-  have hb' := isConj_iff_eq.mp (Abelianization.of.map_isConj hb)
-  have hab' := isConj_iff_eq.mp (Abelianization.of.map_isConj hab)
-  have heq : Abelianization.of z * Abelianization.of z = Abelianization.of z := by
+    Group.Abelianization.of z = 1 := by
+  have ha' := isConj_iff_eq.mp (Group.Abelianization.of.map_isConj ha)
+  have hb' := isConj_iff_eq.mp (Group.Abelianization.of.map_isConj hb)
+  have hab' := isConj_iff_eq.mp (Group.Abelianization.of.map_isConj hab)
+  have heq : Group.Abelianization.of z * Group.Abelianization.of z = Group.Abelianization.of z := by
     calc
-      Abelianization.of z * Abelianization.of z =
-          Abelianization.of a * Abelianization.of b := congrArg₂ (· * ·) ha' hb'
-      _ = Abelianization.of (a * b) := (map_mul _ a b).symm
-      _ = Abelianization.of z := hab'.symm
+      Group.Abelianization.of z * Group.Abelianization.of z =
+          Group.Abelianization.of a * Group.Abelianization.of b := congrArg₂ (· * ·) ha' hb'
+      _ = Group.Abelianization.of (a * b) := (map_mul _ a b).symm
+      _ = Group.Abelianization.of z := hab'.symm
   exact mul_left_cancel (heq.trans (mul_one _).symm)
 
 theorem single_class_generated_group_isPerfect (z a b : G)
@@ -30,12 +30,12 @@ theorem single_class_generated_group_isPerfect (z a b : G)
     (ha : IsConj z a) (hb : IsConj z b) (hab : IsConj z (a * b)) :
     Group.IsPerfect G := by
   have hz := abelianization_eq_one_of_conjugate_product z a b ha hb hab
-  have hclass : conjugatesOf z ⊆ (Abelianization.of : G →* Abelianization G).ker := by
+  have hclass : conjugatesOf z ⊆ (Group.Abelianization.of : G →* Group.Abelianization G).ker := by
     intro x hx
     apply MonoidHom.mem_ker.mpr
-    exact (isConj_iff_eq.mp (Abelianization.of.map_isConj hx)).symm.trans hz
+    exact (isConj_iff_eq.mp (Group.Abelianization.of.map_isConj hx)).symm.trans hz
   have hle := (Subgroup.closure_le _).mpr hclass
-  rw [hgen, Abelianization.ker_of] at hle
+  rw [hgen, Group.Abelianization.ker_of] at hle
   exact ⟨top_le_iff.mp hle⟩
 
 theorem four_group_has_distinct_nonidentity (W : Subgroup G) [IsKleinFour W] :

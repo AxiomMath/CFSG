@@ -22,9 +22,9 @@ theorem act_one (P : Submodule K V) : act 1 P = P := by
 theorem act_injective (g : (Module.End K V)ˣ) : Function.Injective (act g) := by
   apply Submodule.map_injective_of_injective
   intro x y h
-  calc x = (↑g⁻¹ * ↑g : Module.End K V) x := by rw [Units.inv_mul, Module.End.one_apply]
-    _ = (↑g⁻¹ * ↑g : Module.End K V) y := by rw [Module.End.mul_apply, h, ← Module.End.mul_apply]
-    _ = y := by rw [Units.inv_mul, Module.End.one_apply]
+  calc x = (↑g⁻¹ * ↑g : Module.End K V) x := by rw [Units.inv_mul, one_apply_eq_self]
+    _ = (↑g⁻¹ * ↑g : Module.End K V) y := by rw [mul_apply_eq_comp, h, ← mul_apply_eq_comp]
+    _ = y := by rw [Units.inv_mul, one_apply_eq_self]
 
 theorem act_span_singleton (g : (Module.End K V)ˣ) (v : V) :
     act g (K ∙ v) = K ∙ ((g : Module.End K V) v) := by
@@ -88,7 +88,7 @@ theorem Moves.one : Moves (1 : (Module.End K (ι →₀ K))ˣ) id := fun _ => rf
 theorem Moves.mul {g h : (Module.End K (ι →₀ K))ˣ} {σ τ : ι → ι} (hg : Moves g σ)
     (hh : Moves h τ) : Moves (g * h) (σ ∘ τ) := by
   intro c
-  rw [Units.val_mul, Module.End.mul_apply, hh c, hg (τ c), Function.comp_apply]
+  rw [Units.val_mul, mul_apply_eq_comp, hh c, hg (τ c), Function.comp_apply]
 
 @[expose] noncomputable def rootLine (a b : ι) : Set (Submodule K (ι →₀ K)) :=
   insert (K ∙ Finsupp.single b 1)

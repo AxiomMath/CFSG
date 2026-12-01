@@ -65,7 +65,7 @@ theorem ker_baseChange : (baseChange L ρ).ker = ρ.ker := by
   · intro h
     ext v
     have := congrArg (fun F : Module.End L (L ⊗[k] V) => F ((1 : L) ⊗ₜ[k] v)) h
-    simp only [baseChange_apply_tmul, Module.End.one_apply] at this
+    simp only [baseChange_apply_tmul, one_apply_eq_self] at this
     exact Module.Flat.tensorProduct_mk_injective k V L this
   · intro h
     rw [baseChange_apply, h, LinearMap.baseChange_one]

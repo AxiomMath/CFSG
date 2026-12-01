@@ -233,7 +233,7 @@ theorem core35 (hno : ∀ N : Subgroup G, N.Normal → N.index ≠ 2)
       exact mem_centralizer_singleton_iff.1 hyx
     · rintro ⟨c, hc, rfl⟩
       refine ⟨hΨW c, mem_centralizer_singleton_iff.2 ?_⟩
-      rw [hx, ← map_mul, ← map_mul, hc]
+      rw [commute_iff_eq, hx, ← map_mul, ← map_mul, hc]
   have hcard32 : 32 ≤ Nat.card ↥T' := by
     have hsub : Ψ '' (cent (inl' s 1) : Set M35) ⊆ (T' : Set G) := by
       rintro _ ⟨c, hc, rfl⟩
@@ -298,7 +298,7 @@ theorem core35 (hno : ∀ N : Subgroup G, N.Normal → N.index ≠ 2)
     refine ⟨b', mem_zc.2 ⟨hb', ?_⟩, by rw [hΨb', inv_inv]⟩
     intro c hc
     have hcA : Ψ c ∈ W ⊓ centralizer ({g⁻¹ * x * g} : Set G) :=
-      ⟨hΨW c, mem_centralizer_singleton_iff.2 (by rw [← hmt, ← map_mul, ← map_mul, hc])⟩
+      ⟨hΨW c, mem_centralizer_singleton_iff.2 (by rw [commute_iff_eq, ← hmt, ← map_mul, ← map_mul, hc])⟩
     have hT'c : h₀ * Ψ c * h₀⁻¹ ∈ T' := hK1 _ hcA
     obtain ⟨c₁, hc₁, hΨc₁⟩ := (hmemT' _).1 hT'c
     have h1 := hacent c₁ hc₁

@@ -21,7 +21,7 @@ theorem s16c1_G47_min_basic {Hs : Type} [Group Hs] {S : Subgroup Hs}
   · intro c hc s hs
     have hZ : ⁅S, S⁆ ≤ Subgroup.centralizer ({s} : Set Hs) :=
       Subgroup.commutator_le.mpr fun a ha b hb => by
-        rw [Subgroup.mem_centralizer_singleton_iff, ← commutatorElement_eq_one_iff_mul_comm]
+        rw [Subgroup.mem_centralizer_singleton_iff, ← commutatorElement_eq_one_iff_commute]
         exact hcl a ha b hb s hs
     exact Subgroup.mem_centralizer_singleton_iff.mp (hZ hc)
   · intro g hg c hc

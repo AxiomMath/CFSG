@@ -142,11 +142,11 @@ theorem eq_one_of_isPGroup_of_perfect {X : Type*} [Group X] [Finite X]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Group.IsNilpotent X := hp.isNilpotent
   obtain ⟨n, hn⟩ := (Group.isSolvable_def X).1 inferInstance
-  have htop : ∀ k, derivedSeries X k = ⊤ := by
+  have htop : ∀ k, Subgroup.derivedSeries X k = ⊤ := by
     intro k
     induction k with
     | zero => rfl
-    | succ k ih => rw [derivedSeries_succ, ih]; exact hc
+    | succ k ih => rw [Subgroup.derivedSeries_succ, ih]; exact hc
   rw [htop n] at hn
   have := Subgroup.mem_top g
   rw [hn, Subgroup.mem_bot] at this

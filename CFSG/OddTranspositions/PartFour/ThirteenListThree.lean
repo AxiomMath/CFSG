@@ -21,7 +21,7 @@ variable {X : Type} [Group X] [Finite X] {s : X}
 theorem hyp_quotient_center (hodd : IsOddTransp {x : X | IsConj s x})
     (hncl : Subgroup.normalClosure ({s} : Set X) = ⊤) (hO2 : CFSG.pCore 2 X = ⊥)
     (hOZ : fusionOddCore X ≤ Subgroup.center X)
-    (hder : derivedSeries (X ⧸ Subgroup.center X) 1 = derivedSeries (X ⧸ Subgroup.center X) 2)
+    (hder : Subgroup.derivedSeries (X ⧸ Subgroup.center X) 1 = Subgroup.derivedSeries (X ⧸ Subgroup.center X) 2)
     (h3 : ∀ d ∈ {x : X ⧸ Subgroup.center X | IsConj (QuotientGroup.mk s) x},
       ∀ e ∈ {x : X ⧸ Subgroup.center X | IsConj (QuotientGroup.mk s) x},
         orderOf (d * e) ∈ ({1, 2, 3} : Set ℕ)) :

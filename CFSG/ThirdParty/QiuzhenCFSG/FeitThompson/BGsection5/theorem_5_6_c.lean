@@ -141,18 +141,18 @@ public theorem CFSG.theorem_5_6_e_high_rank
     have hmap_p : IsPGroup p ((derivedSubgroup A).map χ) :=
       IsPGroup.map (p := p) (H := derivedSubgroup A) hderA_p χ
     have hcomm_map_eq : (_root_.commutator A).map χ = _root_.commutator (G ⧸ L) := by
-      have hmap := map_derivedSeries_eq (f := χ) hχ_surj 1
-      rw [derivedSeries_one, derivedSeries_one] at hmap
+      have hmap := Subgroup.map_derivedSeries_eq (f := χ) hχ_surj 1
+      rw [Subgroup.derivedSeries_one, Subgroup.derivedSeries_one] at hmap
       exact hmap
     have hcomm_p : IsPGroup p ((_root_.commutator A).map χ) := by
-      change IsPGroup p ((derivedSeries A 1).map χ) at hmap_p
-      rw [derivedSeries_one] at hmap_p
+      change IsPGroup p ((Subgroup.derivedSeries A 1).map χ) at hmap_p
+      rw [Subgroup.derivedSeries_one] at hmap_p
       exact hmap_p
     have hcommQ_p : IsPGroup p (_root_.commutator (G ⧸ L)) := by
       rw [← hcomm_map_eq]
       exact hcomm_p
-    change IsPGroup p (derivedSeries (G ⧸ L) 1)
-    rw [derivedSeries_one]
+    change IsPGroup p (Subgroup.derivedSeries (G ⧸ L) 1)
+    rw [Subgroup.derivedSeries_one]
     exact hcommQ_p
   have hcopQ : Nat.Coprime p (Nat.card (G ⧸ L)) :=
     coprime_card_quotient_Op_p'p_of_hasPLengthOne (G := G) (p := p) hplen
@@ -165,8 +165,8 @@ public theorem CFSG.theorem_5_6_e_high_rank
       exact ((Nat.Prime.coprime_iff_not_dvd (Fact.out : Nat.Prime p)).1 hderQ_cop) hpdvd
   have hderQ_bot : derivedSubgroup (G ⧸ L) = ⊥ := Subgroup.card_eq_one.mp hderQ_card_eq_one
   have hcomm_bot : _root_.commutator (G ⧸ L) = ⊥ := by
-    change derivedSeries (G ⧸ L) 1 = ⊥ at hderQ_bot
-    rw [derivedSeries_one] at hderQ_bot
+    change Subgroup.derivedSeries (G ⧸ L) 1 = ⊥ at hderQ_bot
+    rw [Subgroup.derivedSeries_one] at hderQ_bot
     exact hderQ_bot
   have htop_comm_bot : ⁅(⊤ : Subgroup (G ⧸ L)), (⊤ : Subgroup (G ⧸ L))⁆ = ⊥ := by
     simpa [_root_.commutator_def] using hcomm_bot
@@ -203,8 +203,8 @@ public theorem CFSG.theorem_5_6_c
       have hcomm_le :=
         (Subgroup.Normal.quotient_commutative_iff_commutator_le
           (N := Op_p'p p G)).1 hcommQ
-      change derivedSeries G 1 ≤ Op_p'p p G
-      rw [derivedSeries_one]
+      change Subgroup.derivedSeries G 1 ≤ Op_p'p p G
+      rw [Subgroup.derivedSeries_one]
       exact hcomm_le
     exact hasNormalPComplement_of_le (G := G) (p := p) hder_le
       (hasNormalPComplement_Op_p'p (G := G) (p := p))

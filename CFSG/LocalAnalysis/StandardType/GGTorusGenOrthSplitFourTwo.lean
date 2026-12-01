@@ -51,7 +51,7 @@ theorem pow_eq_one_of_pow_mul_pow_eq_one {U U' : Submodule K V}
     intro u hu
     exact hz' u fun u' hu' => by rw [polar_comm]; exact horth u hu u' hu'
   have hz'pow : ∀ u ∈ U, (z' ^ b) u = u := fun u hu => by
-    rw [LinearEquiv.pow_apply]
+    rw [pow_apply_eq_iterate]
     exact Function.iterate_fixed (hz'fix u hu) b
   have hz'inv : ∀ u ∈ U, (z' ^ b)⁻¹ u = u := by
     intro u hu
@@ -64,7 +64,7 @@ theorem pow_eq_one_of_pow_mul_pow_eq_one {U U' : Submodule K V}
     exact hz'inv u hu
   have hzaPerp : ∀ v, (∀ u ∈ U, polar Q u v = 0) → (z ^ a) v = v := by
     intro v hv
-    rw [LinearEquiv.pow_apply]
+    rw [pow_apply_eq_iterate]
     exact Function.iterate_fixed (hz v hv) a
   refine LinearEquiv.ext fun v => ?_
   have hc : IsCompl U (perp Q U) := isCompl_perp hS

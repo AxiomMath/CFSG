@@ -23,7 +23,7 @@ private theorem twE6t_endo_eval
     e6Data_valid.endo k (e6Data_valid.xm k (Pi.single (nd 2) 1) s *
       e6Data_valid.xm k (Pi.single (nd 4) 1) d) (Finsupp.single w 1)
         (e6Data_valid.sRefl (nd 2) w) = s := by
-  rw [e6Data_valid.endo_mul, Module.End.mul_apply,
+  rw [e6Data_valid.endo_mul, mul_apply_eq_comp,
     endo_single_of_mem_rankOne hw4 (Subgroup.mem_sup_left (e6Data_valid.xm_mem_rootGroup k _ _)),
     e6Data_valid.endo_xm, ← e6Data_valid.blockOp_upper,
     e6Data_valid.blockOp_single_of_eq_neg_one k hw2]

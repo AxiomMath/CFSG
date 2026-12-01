@@ -1,7 +1,7 @@
 module
 
 public import TauCeti.GroupTheory.Coxeter.Dihedral
-public import TauCeti.GroupTheory.Coxeter.Geometric
+public import TauCeti.GroupTheory.Coxeter.Geometric.Basic
 
 public section
 
@@ -250,16 +250,16 @@ theorem finite_parabolic_pair {i j : ι} (hM : M i j ≠ 0) : Finite (cs.parabol
     (Set.finite_range f).subset fun w hw => hsurj w hw
   exact this.to_subtype
 
-theorem isLongest_braidWord {i j : ι} (hij : i ≠ j) (hM : M i j ≠ 0) :
+theorem isLongest_braidWord {i j : ι} (_hij : i ≠ j) (hM : M i j ≠ 0) :
     IsLongest cs {i, j} (cs.wordProd (braidWord M i j)) ∧
       cs.IsReduced (braidWord M i j) ∧ cs.length (cs.wordProd (braidWord M i j)) = M i j := by
   have := finite_parabolic_pair (cs := cs) hM
   obtain ⟨m, hm⟩ := exists_isLongest (cs := cs) ({i, j} : Set ι)
   have hdi := hm.isLeftDescent (show i ∈ ({i, j} : Set ι) by simp)
   have hdj := hm.isLeftDescent (show j ∈ ({i, j} : Set ι) by simp)
-  have hlen := cs.length_eq_orderOf_of_isLeftDescent_pair hij hm.1 hdi hdj
+  have hlen := cs.length_eq_orderOf_of_isLeftDescent_pair hm.1 hdi hdj
   rw [cs.orderOf_simple_mul_simple] at hlen
-  have h := (cs.wordProd_alternatingWord_eq_of_isLeftDescent_pair hij hm.1 hdi hdj).1
+  have h := (cs.wordProd_alternatingWord_eq_of_isLeftDescent_pair hm.1 hdi hdj).1
   rw [hlen] at h
   have hb : cs.wordProd (braidWord M i j) = m := h
   refine ⟨hb ▸ hm, ?_, by rw [hb, hlen]⟩

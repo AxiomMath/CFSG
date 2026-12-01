@@ -103,10 +103,10 @@ theorem coe_scalarSpinM_eq_of_actsNeg [Finite K] {z : spinGroup (quadMinus n K b
         have h := hz (-v)
         rw [neg_neg] at h
         conv_lhs => rw [← h]
-        rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
         rfl
       rcases eq_one_or_eq_negOneM_of_mem_ker hirr (x := x * z⁻¹) (mem_ker_of_forall_eq fun v => by
-        rw [map_mul, LinearEquiv.mul_apply, hzinv, map_neg, hxe, neg_one_smul, neg_neg]) with
+        rw [map_mul, mul_apply_eq_comp, hzinv, map_neg, hxe, neg_one_smul, neg_neg]) with
         h | h
       · exact Or.inr (Or.inr (Or.inl (mul_inv_eq_one.1 h)))
       · exact Or.inr (Or.inr (Or.inr (mul_inv_eq_iff_eq_mul.1 h)))
@@ -124,7 +124,7 @@ theorem card_scalarSpinM_of_actsNeg [Finite K] (h2 : (2 : K) ≠ 0)
   have hNz : ∀ v, spinAction _ (negOneM n K b c * z) v = -v := fun v => by
     have hN : ∀ w, spinAction _ (negOneM n K b c) w = w := fun w => by
       rw [spinAction_apply_eq_iff', spinGroup.coe_negOne, neg_one_mul, mul_neg_one]
-    rw [map_mul, LinearEquiv.mul_apply, hz, hN]
+    rw [map_mul, mul_apply_eq_comp, hz, hN]
   have hN1 := negOneM_ne_one (n := n) (b := b) (c := c) h2
   have hker1 : (1 : spinGroup (quadMinus n K b c)) ∈ (spinMatrix (quadMinus n K b c)).ker :=
     one_mem _
@@ -275,7 +275,7 @@ theorem spinAction_pairProdM_planeVec (m : ℕ) (w : Fin 2 → K) :
   induction m with
   | zero => rw [pairProdM, map_one]; rfl
   | succ m ih =>
-    rw [pairProdM, map_mul, LinearEquiv.mul_apply]
+    rw [pairProdM, map_mul, mul_apply_eq_comp]
     unfold pairTorusM
     split_ifs
     · rw [spinAction_longTorus_planeVec n, ih]
@@ -455,13 +455,13 @@ theorem card_scalarSpinM_of_isSquare [Finite K] (h2 : (2 : K) ≠ 0)
     intro a
     rcases a with i | i | t
     · rw [show (Pi.single (Sum.inl i) 1 : Vm n K) = minusVec n i true from
-        (minusVec_eq_single n i true).symm, map_mul, LinearEquiv.mul_apply, hwF, hyF]
+        (minusVec_eq_single n i true).symm, map_mul, mul_apply_eq_comp, hwF, hyF]
     · rw [show (Pi.single (Sum.inr (Sum.inl i)) 1 : Vm n K) = minusVec n i false from
-        (minusVec_eq_single n i false).symm, map_mul, LinearEquiv.mul_apply, hwF, hyF]
+        (minusVec_eq_single n i false).symm, map_mul, mul_apply_eq_comp, hwF, hyF]
     · have hp : (Pi.single (Sum.inr (Sum.inr t)) 1 : Vm n K) = planeVec n (Pi.single t 1) := by
         funext v
         rcases v with j | j | u <;> simp [planeVec, Pi.single_apply]
-      rw [hp, map_mul, LinearEquiv.mul_apply, hwP, map_neg, spinAction_pairProdM_planeVec]
+      rw [hp, map_mul, mul_apply_eq_comp, hwP, map_neg, spinAction_pairProdM_planeVec]
   have hz : ∀ v, spinAction _ (y * w) v = -v := by
     have hlin : ((spinAction _ (y * w) : Vm n K ≃ₗ[K] Vm n K) : Vm n K →ₗ[K] Vm n K) =
         -LinearMap.id := (Pi.basisFun K _).ext fun a => by

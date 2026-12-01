@@ -163,7 +163,7 @@ theorem unique {T : Module.End ℚ V} {X X' : Matrix η η ℤ} (h : HasIntMatri
 theorem mul [DecidableEq η] {T T' : Module.End ℚ V} {X X' : Matrix η η ℤ} (h : HasIntMatrix b T X)
     (h' : HasIntMatrix b T' X') : HasIntMatrix b (T * T') (X * X') := by
   intro s
-  rw [Module.End.mul_apply, h' s, map_sum]
+  rw [mul_apply_eq_comp, h' s, map_sum]
   have e1 : ∀ k, T (X' k s • (b k : V)) = ∑ r, (X r k * X' k s) • (b r : V) := by
     intro k
     rw [map_zsmul, h k, Finset.smul_sum]
@@ -188,7 +188,7 @@ theorem sub {T T' : Module.End ℚ V} {X X' : Matrix η η ℤ} (h : HasIntMatri
 
 theorem one [DecidableEq η] : HasIntMatrix b (1 : Module.End ℚ V) (1 : Matrix η η ℤ) := by
   intro s
-  rw [Module.End.one_apply, Finset.sum_eq_single s]
+  rw [one_apply_eq_self, Finset.sum_eq_single s]
   · simp
   · intro r _ hr
     simp [Matrix.one_apply_ne hr]
@@ -282,7 +282,7 @@ theorem φ_lower (v : R) : φ E F 1 0 v 1 = 1 + v • F := by
   map_mul' g g' := by
     change φ E F _ _ _ _ = φ E F _ _ _ _ * φ E F _ _ _ _
     rw [φ_mul h]
-    simp only [mul_apply, Fin.sum_univ_two]
+    simp only [Matrix.mul_apply, Fin.sum_univ_two]
 
 theorem φHom_apply (h : SqZeroPair E F) (g : Matrix (Fin 2) (Fin 2) R) :
     h.φHom g = φ E F (g 0 0) (g 0 1) (g 1 0) (g 1 1) :=
@@ -410,10 +410,12 @@ theorem IntRootData.ofRat (hS : TauCeti.IsSerreSystem ℚ CM H E F) (hdiag : ∀
   have : HasUniqueDiv V := HasUniqueDiv.of_module_rat V
   have : HasUniqueDiv (Module.End ℚ V) :=
     HasUniqueDiv.of_module_rat (Module.End ℚ V)
+  have h2reg : IsSMulRegular (Module.End ℚ V) (2 : ℕ) :=
+    IsSMulRegular.nat_of_hasUniqueDiv (by decide)
   have hEFE : ∀ i, E i * F i * E i = E i := fun i =>
-    TauCeti.Sl2.e_mul_f_mul_e_of_mul_self_eq_zero (hE2 i) (hEF i) (hHE i)
+    TauCeti.Sl2.e_mul_f_mul_e_of_mul_self_eq_zero h2reg (hE2 i) (hEF i) (hHE i)
   have hFEF : ∀ i, F i * E i * F i = F i := fun i =>
-    TauCeti.Sl2.f_mul_e_mul_f_of_mul_self_eq_zero (hF2 i) (hEF i) (hHF i)
+    TauCeti.Sl2.f_mul_e_mul_f_of_mul_self_eq_zero h2reg (hF2 i) (hEF i) (hHF i)
   have hne : ∀ a, (b a : V) ≠ 0 := fun a h0 => b.ne_zero a (Subtype.ext h0)
   have hcase : ∀ a i, (wt a i = 1 ∧ (E i * F i) (b a : V) = b a ∧ (F i * E i) (b a : V) = 0) ∨
       (wt a i = 0 ∧ (E i * F i) (b a : V) = 0 ∧ (F i * E i) (b a : V) = 0) ∨

@@ -37,6 +37,7 @@ theorem map_eq_of_a6Cover_a5 {X : Type*} [Group X] [Finite X] {U V : Subgroup X}
   have hcardV : Nat.card V = 60 := by
     rw [Nat.card_congr ψ.toEquiv, card_alternatingGroup_five]
   have : IsSimpleGroup ↥N :=
+    haveI : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     ((V.equivMapOfInjective β.toMonoidHom β.injective).symm.trans ψ).isSimpleGroup
   have : ((N ⊓ V).subgroupOf N).Normal := (Subgroup.normal_inf_normal N V).subgroupOf N
   rcases Subgroup.Normal.eq_bot_or_eq_top ((N ⊓ V).subgroupOf N) with h | h

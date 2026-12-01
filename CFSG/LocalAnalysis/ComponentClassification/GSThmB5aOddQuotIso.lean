@@ -119,10 +119,10 @@ theorem map_centralizer_singleton_equiv (e : G ≃* G') (g : G) :
   constructor
   · intro h
     have h1 := congrArg e h
-    simpa only [map_mul, MulEquiv.apply_symm_apply] using h1
+    simpa only [map_mul, MulEquiv.apply_symm_apply, commute_iff_eq] using h1
   · intro h
     apply e.injective
-    simpa only [map_mul, MulEquiv.apply_symm_apply] using h
+    simpa only [map_mul, MulEquiv.apply_symm_apply, commute_iff_eq] using h
 
 theorem map_centralizer_equiv (e : G ≃* G') (L : Subgroup G) :
     (centralizer (L : Set G)).map e.toMonoidHom =

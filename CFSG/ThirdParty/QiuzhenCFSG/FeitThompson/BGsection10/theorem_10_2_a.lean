@@ -102,7 +102,7 @@ public theorem CFSG.section10_minCE_derivedSubgroup_eq_top :
     derivedSubgroup G = ⊤ := by
   have : IsSimpleGroup G := IsMinCE.simple
   have hnormal : (derivedSubgroup G).Normal :=
-    derivedSeries_normal (G := G) 1
+    Subgroup.derivedSeries_normal G 1
   rcases (haveI := hnormal; IsSimpleGroup.eq_bot_or_eq_top_of_normal (derivedSubgroup G)) with hbot | htop
   · have hcomm_bot : commutator G = ⊥ := by
       rw [_root_.commutator_def]
@@ -189,8 +189,8 @@ public theorem CFSG.section10_sigma_focal_generator_mem_ambientDerived
     let xM : M := ⟨x, hxM⟩
     have hlocal :
         ⁅xM⁻¹, m⁆ ∈ derivedSubgroup M := by
-      change ⁅xM⁻¹, m⁆ ∈ derivedSeries M 1
-      rw [derivedSeries_one, _root_.commutator_def]
+      change ⁅xM⁻¹, m⁆ ∈ Subgroup.derivedSeries M 1
+      rw [Subgroup.derivedSeries_one, _root_.commutator_def]
       exact Subgroup.commutator_mem_commutator (by simp) (by simp)
     have hmap :
         ((xM⁻¹ : M) * m * xM * m⁻¹ : M) ∈ derivedSubgroup M := by
@@ -277,6 +277,7 @@ public theorem CFSG.section10_msigmaSubgroup_le_derivedSubgroup
   classical
   let K : Subgroup M := section10MsigmaSubgroup M
   let D : Subgroup M := derivedSubgroup M
+  let hDNormal : D.Normal := Subgroup.derivedSeries_normal M 1
   let q : M →* M ⧸ D := QuotientGroup.mk' D
   have hKmap_bot : K.map q = ⊥ := by
     by_contra hne
@@ -722,10 +723,11 @@ public theorem CFSG.section10_card_derivedSubgroup_quotient_malpha_eq
         exact ⟨⟨x, hxD⟩, rfl⟩
     have hDmap : D.map q = derivedSubgroup Q := by
       have hmap :
-          (derivedSeries M 1).map q = derivedSeries Q 1 := by
+          (Subgroup.derivedSeries M 1).map q = Subgroup.derivedSeries Q 1 := by
         simpa [Q, q] using
-          (map_derivedSeries_eq (f := q) (QuotientGroup.mk'_surjective K) 1)
-      simpa [D, derivedSubgroup] using hmap
+          (Subgroup.map_derivedSeries_eq (f := q) (QuotientGroup.mk'_surjective K) 1)
+      change (Subgroup.derivedSeries M 1).map q = Subgroup.derivedSeries Q 1
+      exact hmap
     exact hrange_map.trans hDmap
   let e : D ⧸ K.subgroupOf D ≃* derivedSubgroup Q :=
     ((QuotientGroup.quotientMulEquivOfEq hφker.symm).trans
@@ -779,10 +781,11 @@ public theorem CFSG.section10_card_derivedSubgroup_quotient_eq
         exact ⟨⟨x, hxD⟩, rfl⟩
     have hDmap : D.map q = derivedSubgroup Q := by
       have hmap :
-          (derivedSeries H 1).map q = derivedSeries Q 1 := by
+          (Subgroup.derivedSeries H 1).map q = Subgroup.derivedSeries Q 1 := by
         simpa [Q, q] using
-          (map_derivedSeries_eq (f := q) (QuotientGroup.mk'_surjective K) 1)
-      simpa [D, derivedSubgroup] using hmap
+          (Subgroup.map_derivedSeries_eq (f := q) (QuotientGroup.mk'_surjective K) 1)
+      change (Subgroup.derivedSeries H 1).map q = Subgroup.derivedSeries Q 1
+      exact hmap
     exact hrange_map.trans hDmap
   let e : D ⧸ K.subgroupOf D ≃* derivedSubgroup Q :=
     ((QuotientGroup.quotientMulEquivOfEq hφker.symm).trans
@@ -852,10 +855,11 @@ public theorem CFSG.section10_derivedSubgroup_quotient_malpha_nilpotent
         exact ⟨⟨x, hxD⟩, rfl⟩
     have hDmap : D.map q = derivedSubgroup Q := by
       have hmap :
-          (derivedSeries M 1).map q = derivedSeries Q 1 := by
+          (Subgroup.derivedSeries M 1).map q = Subgroup.derivedSeries Q 1 := by
         simpa [Q, q] using
-          (map_derivedSeries_eq (f := q) (QuotientGroup.mk'_surjective K) 1)
-      simpa [D, derivedSubgroup] using hmap
+          (Subgroup.map_derivedSeries_eq (f := q) (QuotientGroup.mk'_surjective K) 1)
+      change (Subgroup.derivedSeries M 1).map q = Subgroup.derivedSeries Q 1
+      exact hmap
     exact hrange_map.trans hDmap
   have hφrange_nil : Group.IsNilpotent φ.range := by
     rw [hφrange]
@@ -896,7 +900,7 @@ public theorem CFSG.section10_prime_not_dvd_derived_quotient_malpha_of_mem_alpha
   have hDerQ_nil : Group.IsNilpotent (derivedSubgroup Q) :=
     theorem_4_20_a (G := Q) hQsolv hQodd (Or.inr hF_rank)
   have hDerQ_le_F : derivedSubgroup Q ≤ fittingSubgroup Q :=
-    le_sSup ⟨inferInstance, hDerQ_nil⟩
+    le_sSup ⟨Subgroup.derivedSeries_normal Q 1, hDerQ_nil⟩
   have hcard_eq :
       Nat.card (derivedSubgroup M ⧸ K.subgroupOf (derivedSubgroup M)) =
         Nat.card (derivedSubgroup Q) := by

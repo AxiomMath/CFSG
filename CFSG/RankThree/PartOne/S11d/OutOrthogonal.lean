@@ -55,7 +55,7 @@ theorem exists_isometry_of_linear [Finite K] [CharP K 2] (hQ : ∃ v, Q v ≠ 0)
     intro v
     have h1 := multiplierHom_spec Q hQ g v
     have h2 : matrixLinearEquiv g.val.val.left v = (u : K) • matrixLinearEquiv B v := by
-      rw [← hA, hAB, matrixLinearEquiv_mul, LinearEquiv.mul_apply, matrixLinearEquiv_scalar]
+      rw [← hA, hAB, matrixLinearEquiv_mul, mul_apply_eq_comp, matrixLinearEquiv_scalar]
     have h3 : Q (matrixLinearEquiv g.val.val.left v) = (u : K) ^ 2 * Q (matrixLinearEquiv B v) := by
       rw [h2, QuadraticMap.map_smul, smul_eq_mul, _root_.sq]
     have h4 : (multiplierHom Q hQ g : K) = (u : K) ^ 2 := by rw [hc, hu, _root_.sq]; rfl

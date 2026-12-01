@@ -127,7 +127,8 @@ theorem y_facts {r Y p : ℕ}
   have hE := m120_enumerates
   have hF := hE.filter (K := centralizer {y}) (fun t => commF 120 7 Y (tcode 120 7 t))
     (fun t g hg => by
-      rw [← wcode_eq_tcode (fun i => hg.2 i), ← hyc, commF_iff, mem_centralizer_singleton_iff])
+      rw [← wcode_eq_tcode (fun i => hg.2 i), ← hyc, commF_iff, mem_centralizer_singleton_iff,
+        commute_iff_eq])
   rw [hF.card, ← Array.toList_filter, Array.length_toList, m120_eq]
   simp only [penumRec]
   rw [filter_ofFn (m := ON5M.cnt) (f := fun i => unpack 120 7 (ON5M.T i)), List.size_toArray,

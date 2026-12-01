@@ -42,7 +42,7 @@ theorem isDadeData_puncturedCore [Finite G] {L : Subgroup G} {A : Set G} {T : G 
     IsDadeData L ((fun x : ↥L => (x : G)) '' ((K : Set ↥L) \ {1})) T := by
   refine hD.of_subset hKA ?_
   rintro a ⟨k, ⟨hkK, hk1⟩, rfl⟩ x hx
-  refine ⟨⟨x, hx⟩ * k * ⟨x, hx⟩⁻¹, ⟨Subgroup.Normal.conj_mem ‹K.Normal› k hkK ⟨x, hx⟩, ?_⟩, ?_⟩
+  refine ⟨⟨x, hx⟩ * k * ⟨x, hx⟩⁻¹, ⟨Subgroup.Normal.conj_mem k hkK ⟨x, hx⟩, ?_⟩, ?_⟩
   · simp only [Set.mem_singleton_iff]
     intro hc
     refine hk1 ?_

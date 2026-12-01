@@ -38,7 +38,7 @@ theorem map_centralizer_singleton_eq {f : T →* M} (hf : Function.Injective f) 
     MonoidHom.mem_range]
   constructor
   · rintro ⟨x, hx, rfl⟩
-    exact ⟨by rw [← map_mul, hx, map_mul], x, rfl⟩
+    exact ⟨hx.map f, x, rfl⟩
   · rintro ⟨hy, x, rfl⟩
     refine ⟨x, hf ?_, rfl⟩
     rw [map_mul, map_mul, hy]
@@ -151,7 +151,7 @@ theorem fi24_local_tR {s : R} (hs : orderOf s = 5) (hst : s * tR = tR * s) (n : 
   have hKn : ∀ y ∈ Subgroup.centralizer ({s₀} : Set ↥MR), ∀ k ∈ K, y * k * y⁻¹ ∈ K := by
     intro y hy k hk
     have hyR : (y : R) ∈ Subgroup.centralizer ({s} : Set R) := by
-      have h1 := (Subgroup.mem_centralizer_singleton_iff).1 hy
+      have h1 : y * s₀ = s₀ * y := ((Subgroup.mem_centralizer_singleton_iff).1 hy).eq
       rw [Subtype.ext_iff, Subgroup.coe_mul, Subgroup.coe_mul] at h1
       exact (Subgroup.mem_centralizer_singleton_iff).2 h1
     rcases hk with hk | hk

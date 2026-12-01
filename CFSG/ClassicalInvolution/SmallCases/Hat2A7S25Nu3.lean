@@ -248,7 +248,7 @@ theorem eq_one_or_eq_z_of_triv (h11 : Hat2A7M.Asc77.C25_11)
     (hy : y ∈ Triv cov z t' h.ht'2) {i : ℕ} (hord : orderOf y = 2 ^ i) : y = 1 ∨ y = z := by
   set C : Subgroup G := Subgroup.centralizer ({z} : Set G) with hC
   have hmemC : ∀ g : G, g ∈ C ↔ g * z = z * g := fun g => by
-    rw [hC, Subgroup.mem_centralizer_singleton_iff]
+    rw [hC, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hSC : (S : Subgroup G) ≤ C := fun s hs => (hmemC s).mpr (h.hyp.hzS s hs)
   have hyC : y ∈ C := (hmemC y).mpr hy.2.1
   obtain ⟨c, hcC, hcS⟩ := C25V.exists_conj_mem_sylow S hSC hyC hord

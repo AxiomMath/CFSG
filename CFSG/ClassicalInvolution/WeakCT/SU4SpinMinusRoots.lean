@@ -45,7 +45,7 @@ theorem long_e0f1 (x : F) :
   rw [← algebraMap_smul K x, Xmat_eVec_zero, Xmat_fVec_one, Hs_skew6]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [skew6, longRootMatrix, D.σ_ε, Fin.rev]
-  all_goals simp [Algebra.smul_def]
+  simp [Algebra.smul_def]
 
 theorem long_e1f0 (x : F) :
     (1 : Matrix (Fin 4) (Fin 4) K) + x • (D.Xmat (eVec 3 iO) * D.Hs (D.Xmat (fVec 3 iZ))) =
@@ -53,7 +53,7 @@ theorem long_e1f0 (x : F) :
   rw [← algebraMap_smul K x, Xmat_eVec_one, Xmat_fVec_zero, Hs_skew6]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [skew6, longRootMatrix, Fin.rev]
-  all_goals simp [Algebra.smul_def]
+  simp [Algebra.smul_def]
 
 theorem long_e0e1 (x : F) :
     (1 : Matrix (Fin 4) (Fin 4) K) + x • (D.Xmat (eVec 3 iZ) * D.Hs (D.Xmat (eVec 3 iO))) =
@@ -61,7 +61,7 @@ theorem long_e0e1 (x : F) :
   rw [← algebraMap_smul K x, Xmat_eVec_zero, Xmat_eVec_one, Hs_skew6]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [skew6, longRootMatrix, D.σ_δ, Fin.rev]
-  all_goals simp [Algebra.smul_def]
+  simp [Algebra.smul_def]
 
 theorem long_f0f1 (x : F) :
     (1 : Matrix (Fin 4) (Fin 4) K) + x • (D.Xmat (fVec 3 iZ) * D.Hs (D.Xmat (fVec 3 iO))) =
@@ -69,7 +69,7 @@ theorem long_f0f1 (x : F) :
   rw [← algebraMap_smul K x, Xmat_fVec_zero, Xmat_fVec_one, Hs_skew6]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [skew6, longRootMatrix, D.σ_ε, Fin.rev]
-  all_goals simp [Algebra.smul_def]
+  simp [Algebra.smul_def]
 
 
 theorem short_e1 (p : Fin 2 → F) :

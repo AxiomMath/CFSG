@@ -64,7 +64,7 @@ theorem reflection_braid (hK : Nat.card K = 2) {c b : V} [Invertible (Q c)] [Inv
   have hcc : polar Q c c = 0 := polar_self_eq_zero Q c
   have hbb : polar Q b b = 0 := polar_self_eq_zero Q b
   ext u
-  simp only [LinearEquiv.mul_apply, reflection_apply_of_card_two hK hc,
+  simp only [mul_apply_eq_comp, reflection_apply_of_card_two hK hc,
     reflection_apply_of_card_two hK hb, polar_add_right, polar_smul_right, smul_eq_mul, hcc, hbb,
     hbc, hcb]
   match_scalars <;>
@@ -78,7 +78,7 @@ theorem reflection_comm_of_fixed (hK : Nat.card K = 2) {c : V} [Invertible (Q c)
     (hxc : x c = c) :
     TauCeti.QuadraticMap.reflection Q c * x = x * TauCeti.QuadraticMap.reflection Q c := by
   ext u
-  simp only [LinearEquiv.mul_apply, reflection_apply_of_card_two hK hc, map_add, map_smul, hxc]
+  simp only [mul_apply_eq_comp, reflection_apply_of_card_two hK hc, map_add, map_smul, hxc]
   have h1 : polar Q c (x u) = polar Q c u := by
     have := TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hxO c u
     rwa [hxc] at this
@@ -183,7 +183,7 @@ theorem orth2_finrank_commSpace_ne_one (hK : Nat.card K = 2)
     omega
   have hūH : ū ∈ H := hH ⟨_, rfl⟩
   have hūd : ū ∈ Subgroup.centralizer ({d} : Set (MulAut (ProjOrthDerived Q))) := by
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]
     rw [hū, hd, ← map_mul, ← map_mul, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
     congr 2
     exact Subtype.ext hhx

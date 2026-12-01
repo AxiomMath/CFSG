@@ -112,14 +112,14 @@ theorem isInvariant_of_gens [Finite G] {gen : Bool → G}
     (hgen : Subgroup.closure (Set.range gen) = ⊤) {U : Submodule (ZMod 2) X}
     (hU : ∀ z, ∀ u ∈ U, ρ (gen z) u ∈ U) : ∀ g, ∀ u ∈ U, ρ g u ∈ U :=
   forall_of_closure hgen (fun g => ∀ u ∈ U, ρ g u ∈ U)
-    (fun u hu => by rw [map_one, Module.End.one_apply]; exact hu)
+    (fun u hu => by rw [map_one, one_apply_eq_self]; exact hu)
     (fun s ⟨z, hz⟩ => hz ▸ hU z)
-    (fun g h hg hh u hu => by rw [map_mul, Module.End.mul_apply]; exact hg _ (hh u hu))
+    (fun g h hg hh u hu => by rw [map_mul, mul_apply_eq_comp]; exact hg _ (hh u hu))
 
 theorem rep_injective (g : G) : Function.Injective (ρ g) := fun x y h => by
   have h1 := congrArg (ρ g⁻¹) h
-  rwa [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-    Module.End.one_apply, Module.End.one_apply] at h1
+  rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+    one_apply_eq_self, one_apply_eq_self] at h1
 
 theorem indMap_surjective [Finite G] {gen : Bool → G}
     (hgen : Subgroup.closure (Set.range gen) = ⊤)
@@ -183,7 +183,7 @@ theorem finrank_le_of_coind [Finite G] [FiniteDimensional (ZMod 2) X] {gen : Boo
     have h1 : ρ (t 0) x ∈ LinearMap.ker Ψ := by rw [h]; trivial
     have h2 := congrFun (LinearMap.mem_ker.1 h1) ⟨0, hm⟩
     change l (ρ (t 0)⁻¹ (ρ (t 0) x)) = 0 at h2
-    rwa [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] at h2
+    rwa [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] at h2
 
 end Ind
 

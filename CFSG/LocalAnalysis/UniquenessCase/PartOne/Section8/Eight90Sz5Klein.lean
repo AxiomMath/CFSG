@@ -237,8 +237,8 @@ private theorem sz5e1_ksu_three_fix {F V : Type*} [Field F] [AddCommGroup V] [Mo
       rw [LinearMap.mem_ker, LinearMap.sub_apply, map_smul, map_add, hbx]
       simp [add_comm]
     have h3 : c • (u - b u) ∈ LinearMap.ker (a * b - 1) := by
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.mul_apply, map_smul, map_sub, hbx,
-        map_smul, map_sub, hau, hbu, Module.End.one_apply]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, mul_apply_eq_comp, map_smul, map_sub, hbx,
+        map_smul, map_sub, hau, hbu, one_apply_eq_self]
       simp only [smul_sub, smul_neg]
       abel
     have e1 : c • (u + b u) + c • (u - b u) = u := by

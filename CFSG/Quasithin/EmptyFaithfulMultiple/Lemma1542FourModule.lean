@@ -181,7 +181,7 @@ theorem qhatOf_autOn_le_two [Finite G] {A H V : Subgroup G} (hV : IsElemAbelian 
   have h2a : 2 ^ rkIdx (fixV (autOn A V)) ≤ 2 ^ (2 * rk (autOn A V)) := by
     calc 2 ^ rkIdx (fixV (autOn A V)) ≤ (fixV (autOn A V)).index :=
           Nat.le_of_dvd (Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite))
-            pow_padicValNat_dvd
+            (by rw [rkIdx, Nat.padicValNat_def]; exact pow_multiplicity_dvd 2 _)
       _ = (V ⊓ Subgroup.centralizer (A : Set G)).relIndex V := hindex
       _ ≤ ((A ⊓ Subgroup.centralizer (V : Set G)).relIndex A) ^ 2 := hidx
       _ = 2 ^ (2 * rk (autOn A V)) := by rw [← hcard, hb, ← pow_mul, mul_comm]

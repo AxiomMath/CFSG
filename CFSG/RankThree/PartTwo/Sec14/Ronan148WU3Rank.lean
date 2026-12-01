@@ -255,7 +255,7 @@ theorem two_pow_card_ne {f : ℕ} (hf : 1 ≤ f) (π : Bool) :
 
 theorem isLThreePi_of_kType148 {G : Type} [Group G] [Finite G] {A Y : Subgroup G}
     [(ker148 A Y).Normal] {e : G} {K Le : Subgroup G} (hkt : KType148 A Y e K Le) {f : ℕ}
-    (hf : 1 ≤ f) [Fact (Nat.Prime 2)] (hK : Sec4.IsoLThreePi ↥(img148 A Y K) 2 f) :
+    (hf : 1 ≤ f) (hK : Sec4.IsoLThreePi ↥(img148 A Y K) 2 f) :
     IsLThreePi (↥Le ⧸ aschbacherSolvableCore 3 ↥Le) := by
   rcases hkt.2 with ⟨-, -, ⟨⟨φ⟩⟩ | ⟨-, ⟨φ⟩⟩ | ⟨p, f', e', hp, hf', he', hL, -⟩⟩ |
       ⟨-, ⟨⟨φ⟩⟩ | ⟨h7, ⟨φ⟩⟩⟩

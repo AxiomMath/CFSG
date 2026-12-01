@@ -554,8 +554,7 @@ private theorem exists_antiIdSL_cocycle_of_conj
   have hcoeMapInv : (((Matrix.SpecialLinearGroup.map σQ.toRingHom S)⁻¹ : SL(6, Ω)) :
       Matrix (Fin 6) (Fin 6) Ω) =
       (S : Matrix (Fin 6) (Fin 6) Ω)⁻¹.map σQ.toRingHom := by
-    rw [← map_inv, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-      hSinvMat]
+    rw [← map_inv, Matrix.SpecialLinearGroup.map_apply_coe, hSinvMat]
   have htrans : (Matrix.scalar (Fin 6) ((σQ μ)⁻¹) *
       (P : Matrix (Fin 6) (Fin 6) Ω).map σQ.toRingHom)ᵀ =
       ((P : Matrix (Fin 6) (Fin 6) Ω).map σQ.toRingHom)ᵀ *
@@ -724,7 +723,7 @@ theorem exists_standardSU6Frame_of_original_data {Ω : Type} [Field Ω] [IsAlgCl
       Matrix.SpecialLinearGroup.map (algebraMap k F) Q := by
     apply Subtype.ext
     rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.map_apply_coe,
-      RingHom.mapMatrix_apply, RingHom.mapMatrix_apply, Matrix.map_map]
+      Matrix.map_map]
     ext i j
     simp only [Matrix.map_apply]
     exact congrArg (fun y : F => (y : Ω))
@@ -779,7 +778,7 @@ theorem exists_standardSU6Frame_of_original_data {Ω : Type} [Field Ω] [IsAlgCl
         Matrix.SpecialLinearGroup.map σQ.toRingHom P2Ω := by
       apply Subtype.ext
       ext i j
-      simp only [P2Ω, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+      simp only [P2Ω, Matrix.SpecialLinearGroup.map_apply_coe, 
         Matrix.map_apply]
       exact (congrArg (fun f : F →+* Ω => f ((P2 : Matrix (Fin 2) (Fin 2) F) i j)) hcomp).symm
     have hR : Matrix.SpecialLinearGroup.map F.subtype (P2 * nSL a) =

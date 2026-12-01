@@ -265,7 +265,7 @@ theorem step148HJTypeYdONA5_of_res (h131 : Item131) (h134 : Item134) (h48 : Sec4
     obtain ⟨e⟩ := hA5
     have hZ : Subgroup.center (↥YB ⧸ aschbacherSolvableCore 3 ↥YB) = ⊥ := by
       have hc5 : Subgroup.center (alternatingGroup (Fin 5)) = ⊥ := by
-        have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+        have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
         rcases (inferInstance : (Subgroup.center (alternatingGroup (Fin 5))).Normal).eq_bot_or_eq_top with h | h
         · exact h
         · exfalso

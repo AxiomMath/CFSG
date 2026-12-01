@@ -66,7 +66,7 @@ private theorem k328dg2c_map_centralizer_singleton {A B : Type*} [Group A] [Grou
     refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
     apply e.injective
-    simpa only [map_mul, e.apply_symm_apply] using hy
+    simpa only [map_mul, e.apply_symm_apply] using hy.eq
 
 private theorem k328dg2c_adjoint_card
     (r : TauCeti.PrimePower) {K : Type} [Field K] [Finite K]
@@ -216,7 +216,7 @@ private theorem k328df4c_map_centralizer {S T : Type*} [Group S] [Group T] (e : 
     refine ⟨e.symm x, ?_, e.apply_symm_apply x⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
     apply e.injective
-    simpa only [map_mul, MulEquiv.apply_symm_apply] using hx
+    simpa only [map_mul, MulEquiv.apply_symm_apply] using hx.eq
 
 private theorem k328df4c_open_of_isQuasisimple {Q : Type*} [Group Q]
     (h : CFSG.IsQuasisimple Q) : CFSG.Open.IsQuasisimple Q :=

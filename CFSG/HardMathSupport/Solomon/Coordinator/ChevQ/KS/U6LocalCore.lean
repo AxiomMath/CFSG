@@ -157,7 +157,9 @@ theorem noNormalPPrime_centralizer_map {p : ℕ} (π : G →* P) (hπ : Function
     intro g hg y hy
     have hgx : g * x = x * g := Subgroup.mem_centralizer_singleton_iff.1 hg
     have hπg : π g ∈ Subgroup.centralizer ({π x} : Set P) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hgx]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      show π g * π x = π x * π g
+      rw [← map_mul, ← map_mul, hgx]
     have hπy : π y ∈ N := hHle hy
     refine hmemH _ ?_ ?_
     · have := hNn (π g) hπg (π y) hπy

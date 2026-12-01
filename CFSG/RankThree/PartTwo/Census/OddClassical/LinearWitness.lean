@@ -39,7 +39,7 @@ theorem lowBlockMap_apply_eq_zero {a : Fin 2 × Fin 2 → K} {i j : Fin n}
 theorem lowBlockMap_mul (a b : Fin 2 × Fin 2 → K) :
     lowBlockMap n K a * lowBlockMap n K b = 0 := by
   ext i j
-  rw [mul_apply, Matrix.zero_apply]
+  rw [Matrix.mul_apply, Matrix.zero_apply]
   refine Finset.sum_eq_zero fun k _ => ?_
   by_cases hk : 2 ≤ k.val
   · rw [lowBlockMap_apply_eq_zero (j := j) (by omega), mul_zero]

@@ -64,11 +64,11 @@ variable {K : Type} [Field K]
 
 theorem uMat_short (t : K) : uMat 0 t 0 0 = 1 + t • (nilShort : Matrix (Fin 4) (Fin 4) K) := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [uMat, nilShort, one_apply]
+  fin_cases i <;> fin_cases j <;> simp [uMat, nilShort]
 
 theorem uMat_long (t : K) : uMat 0 0 t 0 = 1 + t • (nilLong : Matrix (Fin 4) (Fin 4) K) := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [uMat, nilLong, one_apply]
+  fin_cases i <;> fin_cases j <;> simp [uMat, nilLong]
 
 theorem comm_of_comm_lin {M N : Matrix (Fin 4) (Fin 4) K} {β : K} (hβ : β ≠ 0)
     (h : M * (1 + β • N) = (1 + β • N) * M) (t : K) : M * (1 + t • N) = (1 + t • N) * M := by
@@ -218,9 +218,7 @@ theorem false_of_antiSp_four (hK : Nat.card K = 4) (hSp : KGE623.Sp44OrderThreeC
     have hle : E'.map e.toMonoidHom ≤ Subgroup.centralizer ({e y} : Set _) := by
       rintro _ ⟨g, hg, rfl⟩
       rw [Subgroup.mem_centralizer_singleton_iff]
-      have := Subgroup.mem_centralizer_singleton_iff.mp hg.2
-      simp only [MulEquiv.coe_toMonoidHom]
-      rw [← map_mul, ← map_mul, this]
+      exact (Subgroup.mem_centralizer_singleton_iff.mp hg.2).map e.toMonoidHom
     have hey3 : e y ^ 3 = 1 := by rw [← map_pow, hy3, map_one]
     have hey1 : e y ≠ 1 := fun h => hy1 (e.injective (h.trans (map_one e).symm))
     have hcard := hSp K hK (e y) hey3 hey1 _ hab'' hle

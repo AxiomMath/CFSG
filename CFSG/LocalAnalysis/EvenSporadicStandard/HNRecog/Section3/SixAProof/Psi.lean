@@ -78,14 +78,14 @@ theorem SixAIso.f_mem_cent (ψ : SixAIso a x) (h : IsF5Type a z) (hx : x ∈ orb
   have hgy : g ∈ Gxy a (x * (a * x) ^ 3) := sixA_Gxy_le a x hg
   have hby := sixA_b_mem_Gxy_y h hx
   have hc : g * (a * x) ^ 3 = (a * x) ^ 3 * g := sixA_comm_b_of_mem hg
-  rw [Subgroup.mem_centralizer_singleton_iff, ← ψ.f_b h hx, ← ψ.f_mul hgy hby,
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← ψ.f_b h hx, ← ψ.f_mul hgy hby,
     ← ψ.f_mul hby hgy, hc]
 
 theorem SixAIso.mem_of_f_mem_cent (ψ : SixAIso a x) (h : IsF5Type a z) (hx : x ∈ orb6A a a)
     {g : G} (hg : g ∈ Gxy a (x * (a * x) ^ 3))
     (hs : ψ.f g ∈ Subgroup.centralizer ({sixASigma} : Set (Sym 7))) : g ∈ Gxy a x := by
   have hby := sixA_b_mem_Gxy_y h hx
-  rw [Subgroup.mem_centralizer_singleton_iff, ← ψ.f_b h hx, ← ψ.f_mul hg hby,
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← ψ.f_b h hx, ← ψ.f_mul hg hby,
     ← ψ.f_mul hby hg] at hs
   have hc : g * (a * x) ^ 3 = (a * x) ^ 3 * g :=
     (ψ.f_inj (mul_mem hg hby) (mul_mem hby hg)).1 hs

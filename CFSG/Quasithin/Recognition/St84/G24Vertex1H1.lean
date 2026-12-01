@@ -480,7 +480,7 @@ private theorem v1Form_invariant [Finite G] (F : G24Frame1 L1 L2 S)
       have h1 : (⟨a, ha⟩ * ⟨a⁻¹, Subgroup.inv_mem (v1N F) ha⟩ : ↥(v1N F)) = 1 := by
         ext
         simp
-      rw [← Module.End.mul_apply (v1Rep s ⟨a, ha⟩)
+      rw [← mul_apply_eq_comp (v1Rep s ⟨a, ha⟩)
         (v1Rep s ⟨a⁻¹, Subgroup.inv_mem (v1N F) ha⟩)]
       rw [← map_mul, h1, map_one]
       rfl
@@ -488,7 +488,7 @@ private theorem v1Form_invariant [Finite G] (F : G24Frame1 L1 L2 S)
       have h1 : (⟨a, ha⟩ * ⟨a⁻¹, Subgroup.inv_mem (v1N F) ha⟩ : ↥(v1N F)) = 1 := by
         ext
         simp
-      rw [← Module.End.mul_apply (v1Rep s ⟨a, ha⟩)
+      rw [← mul_apply_eq_comp (v1Rep s ⟨a, ha⟩)
         (v1Rep s ⟨a⁻¹, Subgroup.inv_mem (v1N F) ha⟩)]
       rw [← map_mul, h1, map_one]
       rfl
@@ -605,7 +605,7 @@ private theorem v1H1 [Finite G] (F : G24Frame1 L1 L2 S)
     have hb3 := hφ ((v1b F) * (v1b F)) (v1b F)
     rw [hcube, hφ1] at hb3
     rw [hb2] at hb3
-    rw [map_mul, Module.End.mul_apply] at hb3
+    rw [map_mul, mul_apply_eq_comp] at hb3
     have h2 : v1CoordEquiv F hD s y +
         v1CoordEquiv F hD s (v1Diag bO *ᵥ y) +
         v1CoordEquiv F hD s (v1Diag bO *ᵥ (v1Diag bO *ᵥ y)) = 0 := by

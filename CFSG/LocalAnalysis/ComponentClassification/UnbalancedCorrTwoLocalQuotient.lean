@@ -161,7 +161,7 @@ theorem commutator_zpowers_eq_of_not_centralizes {Q : Type*} [Group Q] {A : Subg
             _ = ((v : Q) * t * (v : Q)⁻¹ * t⁻¹) * ((u : Q) * t * (u : Q)⁻¹ * t⁻¹) := by group
             _ = ((u : Q) * t * (u : Q)⁻¹ * t⁻¹) * ((v : Q) * t * (v : Q)⁻¹ * t⁻¹) :=
               mem_centralizer_iff.mp (hWcU (hWU (hcW u u.2))) _ (hcW v v.2) }
-    have hker : commutator U ≤ c.ker := Abelianization.commutator_subset_ker c
+    have hker : commutator U ≤ c.ker := Group.Abelianization.commutator_le_ker c
     have hperf : commutator U = ⊤ := by
       apply map_injective U.subtype_injective
       rw [map_subtype_commutator, hU, ← MonoidHom.range_eq_map, range_subtype]

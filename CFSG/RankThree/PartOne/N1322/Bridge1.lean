@@ -51,7 +51,7 @@ theorem map_closure_inter (hF12 : Sec12Facts G p A c L E) :
         Set (GL (Fin 3) (ZMod p))) =
       LinAlg.coordGL f '' (reflectionSet p E ∩ (torusImage E L : Set (MulAut E))) := by
     rw [Set.image_inter (LinAlg.coordGL_injective f)]
-    try rfl
+    rfl
   rw [h1, ← MonoidHom.map_closure, ← hF12.three.1]
 
 omit [Finite G] in

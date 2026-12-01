@@ -56,7 +56,7 @@ theorem ivk95l_block_fst {a b : ℕ} (hb : 1 ≤ b) {g : SL(m, k)}
     exact hcent x
   · have hnc : Matrix.SpecialLinearGroup.toGL n ∈
         Subgroup.centralizer ({Matrix.SpecialLinearGroup.toGL g} : Set (GL (Fin m) k)) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hn]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hn]
     obtain ⟨p, hp⟩ : ∃ p : GL (Fin a) k × GL (Fin b) k, Θ ⟨Matrix.SpecialLinearGroup.toGL n, hnc⟩ = p :=
       ⟨_, rfl⟩
     obtain ⟨y₁, y₂⟩ := p
@@ -236,7 +236,7 @@ theorem ivk95l_block_quad {E : Type} [Field E] [Algebra k E] {d : ℕ} {g : SL(m
     exact hcent x
   · have hnc : Matrix.SpecialLinearGroup.toGL n ∈
         Subgroup.centralizer ({Matrix.SpecialLinearGroup.toGL g} : Set (GL (Fin m) k)) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hn]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hn]
     obtain ⟨y, hy⟩ : ∃ y : GL (Fin d) E, Θ ⟨Matrix.SpecialLinearGroup.toGL n, hnc⟩ = y := ⟨_, rfl⟩
     have hdx : Matrix.GeneralLinearGroup.det (Matrix.SpecialLinearGroup.toGL x) = 1 :=
       Units.ext (by rw [Matrix.GeneralLinearGroup.val_det_apply]; exact x.2)

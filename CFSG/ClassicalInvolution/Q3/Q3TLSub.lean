@@ -41,7 +41,7 @@ theorem orthExtend_comm {G : (Fin 4 ⊕ Fin 4 → K) ≃ₗ[K] (Fin 4 ⊕ Fin 4 
   have h1 := orthExtend_apply hc φ ⟨u, hu⟩ ⟨w, hw⟩
   have h2 := orthExtend_apply hc φ ⟨u, hu⟩ (-⟨w, hw⟩)
   simp only [Submodule.coe_neg] at h1 h2
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, map_add, mem_plusSp.mp hu, mem_minusSp.mp hw,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, map_add, mem_plusSp.mp hu, mem_minusSp.mp hw,
     ← sub_eq_add_neg, sub_eq_add_neg, h2, h1, map_add, mem_plusSp.mp (φ ⟨u, hu⟩).2,
     mem_minusSp.mp hw]
 
@@ -50,9 +50,9 @@ theorem normal_map_centralizer {E P : Type*} [Group E] [Group P] (π : E →* P)
     (hπ : Function.Surjective π) (hker : ∀ k ∈ π.ker, ∀ y, k * y = y * k) (x : E) :
     ((Subgroup.centralizer ({x} : Set E)).map π).subgroupOf
       (Subgroup.centralizer ({π x} : Set P)) |>.Normal := by
-  rw [Subgroup.normal_subgroupOf_iff (Subgroup.map_le_iff_le_comap.mpr fun h hh => by
-    rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp hh])]
+  rw [Subgroup.normal_subgroupOf_iff (Subgroup.map_le_iff_le_comap.mpr fun h hh =>
+    Subgroup.mem_comap.mpr (Subgroup.mem_centralizer_singleton_iff.mpr
+      ((Subgroup.mem_centralizer_singleton_iff.mp hh).map π)))]
   rintro _ d ⟨h, hh, rfl⟩ hd
   obtain ⟨k, rfl⟩ := hπ d
   have hs : k * x * k⁻¹ * x⁻¹ ∈ π.ker := by
@@ -145,7 +145,7 @@ theorem mk_ker_comm : ∀ k ∈ (QuotientGroup.mk' ((StatedScalars (Fin 4 ⊕ Fi
   apply Subtype.ext
   apply (toLinEquiv _ K).injective
   refine LinearEquiv.ext fun v => ?_
-  simp only [Subgroup.coe_mul, map_mul, LinearEquiv.mul_apply, hcs, map_smul]
+  simp only [Subgroup.coe_mul, map_mul, mul_apply_eq_comp, hcs, map_smul]
 
 theorem cZero_normal : ((cZero g).subgroupOf (Subgroup.centralizer
     ({(QuotientGroup.mk g : StatedProj (StatedOmega (StatedQuadPlus 4 K)))} : Set _))).Normal :=

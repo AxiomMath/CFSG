@@ -86,7 +86,7 @@ theorem caseA_p3 (J : Subgroup Y) [J.Normal] (e : J ≃* alternatingGroup (Fin 6
     calc (g * t * g⁻¹) * (g * t * g⁻¹) = g * (t * t) * g⁻¹ := by group
       _ = 1 := by rw [ht2]; group
   have hsJ : g * t * g⁻¹ ∉ J := fun h => htJ (by
-    have h1 := Normal.conj_mem inferInstance _ h g⁻¹
+    have h1 := Normal.conj_mem _ h g⁻¹
     have h2 : g⁻¹ * (g * t * g⁻¹) * g⁻¹⁻¹ = t := by group
     rwa [h2] at h1)
   have hsP : g * t * g⁻¹ ∈ J ⊔ zpowers t := by

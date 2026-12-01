@@ -34,6 +34,13 @@ open scoped IsMulCommutative
 
 universe u
 
+/-- `CFSG.derivedSubgroup` is an `abbrev` for `derivedSeries G 1`, whose head no longer
+matches the Mathlib `Subgroup.derivedSeries` instances, so record the normal instance
+locally (as in the neighbouring Section 9 and Section 10 files). -/
+public local instance instDerivedSubgroupNormal_sec10_101 (G : Type u) [Group G] :
+    (derivedSubgroup G).Normal :=
+  Subgroup.derivedSeries_normal G 1
+
 /-- A subgroup of `H` whose `p'`-core is normal there lies in the mapped
 ambient `p'`-core of `H`. -/
 private theorem subgroupOf_le_pPrimeCore_map
@@ -1100,7 +1107,8 @@ public theorem Lemma101ChoiceData.inf_derived_D_eq_bot
   rw [eq_bot_iff]
   intro x hx
   have hxComm : x ∈ (commutator D).map D.subtype := by
-    simpa [derivedSubgroup, commutator] using hx.2
+    have hxD : x ∈ (derivedSubgroup D).map D.subtype := hx.2
+    rwa [show derivedSubgroup D = commutator D from Subgroup.derivedSeries_one D] at hxD
   exact Subgroup.disjoint_def.mp hPdisjN hx.1 (hcommAmb hxComm)
 
 /-! The next helper is the uniform Corollary 8.5 application in the source
@@ -2295,7 +2303,7 @@ private theorem lemma101_normalizer_ne_centralizer_of_sylow_M
   let tr := MonoidHom.transferSylow Q hNormCent
   have hQker : (Q : Subgroup M) ≤ tr.ker := by
     intro q hqQ
-    apply Abelianization.commutator_subset_ker tr
+    apply Group.Abelianization.commutator_le_ker tr
     have hqP : (q : X) ∈ P := by
       rw [hPmap]
       exact Subgroup.mem_map_of_mem M.subtype hqQ

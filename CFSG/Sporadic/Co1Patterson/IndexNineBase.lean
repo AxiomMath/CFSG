@@ -127,7 +127,7 @@ noncomputable instance : MulAction L₀ Co1Flag where
     · show (1 : L₀).val f.p = f.p
       rfl
     · show f.L.image (1 : L₀).val = f.L
-      rw [Subgroup.coe_one, LinearEquiv.coe_one]
+      rw [Subgroup.coe_one, FunLike.coe_one_eq_id]
       exact Finset.image_id
   mul_smul g h f := by
     apply Co1Flag.ext

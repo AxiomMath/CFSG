@@ -50,7 +50,7 @@ private theorem eq_of_minimal_of_rank_le_sixteen {W : Type} [CommGroup W] [Finit
       f4f_inf_eq_bot_of_irr hUirr hirr (Ne.symm hne)
         (by rw [Subgroup.card_map_of_injective h.injective])
     have hrkU : rk ↥U = 9 := by
-      rw [rk, hcardU, padicValNat.prime_pow]
+      rw [rk, hcardU, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     have h18 : rk ↥(U ⊔ U.map h.toMonoidHom) = 18 := by
       rw [f4f_rk_sup_of_inf_bot hdisj, f4f_rk_map h U, hrkU]
     have hle16 : rk ↥(U ⊔ U.map h.toMonoidHom) ≤ 16 :=

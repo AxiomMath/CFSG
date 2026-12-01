@@ -214,7 +214,8 @@ private theorem map_centralizer_singleton_equiv' {X Y : Type} [Group X] [Group Y
     rw [Subgroup.mem_centralizer_singleton_iff] at hx
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h2 := congrArg ψ hx
-    simpa only [map_mul, MulEquiv.coe_toMonoidHom] using h2
+    rw [map_mul, map_mul] at h2
+    exact h2
   · intro hy
     rw [Subgroup.mem_centralizer_singleton_iff] at hy
     refine ⟨ψ.symm y, ?_, by simp⟩

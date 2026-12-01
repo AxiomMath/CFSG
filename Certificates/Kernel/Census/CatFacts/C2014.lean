@@ -128,8 +128,10 @@ theorem card_cent_s8 :
   have h := nat_card_centralizer s8
   rw [hc, Fintype.card_fin] at h
   rw [← Fintype.card_subtype, ← Nat.card_eq_fintype_card,
-    ← Nat.card_congr (Equiv.subtypeEquivRight fun g =>
-      Subgroup.mem_centralizer_singleton_iff (g := s8) (k := g))]
+    ← Nat.card_congr (Equiv.subtypeEquivRight
+      (p := fun g : Perm (Fin 8) => g ∈ Subgroup.centralizer {s8})
+      (q := fun g : Perm (Fin 8) => g * s8 = s8 * g)
+      (fun g => Subgroup.mem_centralizer_singleton_iff (g := s8) (k := g)))]
   exact h.trans (by decide)
 
 theorem card_cent_s8_even :

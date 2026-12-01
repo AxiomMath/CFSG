@@ -141,7 +141,7 @@ theorem eq_of_rot_A (hS : ModelSpec S ε hε h4) {t t' : spinGroup (quadPlus 4 F
     exact ⟨_, hmem, rfl⟩
   obtain ⟨M, hM⟩ := hr
   have hfix : spinAction (quadPlus 4 F) (t'⁻¹ * t) (vecA1 F) = vecA1 F := by
-    rw [map_mul, LinearEquiv.mul_apply, h, ← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel,
+    rw [map_mul, mul_apply_eq_comp, h, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel,
       map_one]
     rfl
   have hM1 : M = 1 := by
@@ -166,7 +166,7 @@ theorem eq_of_rot_B (hS : ModelSpec S ε hε h4) (h2 : (2 : F) ≠ 0)
     exact ⟨_, hmem, rfl⟩
   obtain ⟨M, hM⟩ := hr
   have hfix : spinAction (quadPlus 4 F) (t'⁻¹ * t) (vecB1 F) = vecB1 F := by
-    rw [map_mul, LinearEquiv.mul_apply, h, ← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel,
+    rw [map_mul, mul_apply_eq_comp, h, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel,
       map_one]
     rfl
   have hb1 : vecB1 F ∈ planeB ε hε h4 := vecB1_mem_planeB ε hε h4
@@ -217,7 +217,7 @@ theorem exists_tor_zero_of_param (hK : Nat.card K = (p ^ f) ^ 2) (hg : GoodFamil
     rw [hρM]
     refine ⟨fun hx => ?_, fun hx => La_mem_planeA h2 hFJ hx⟩
     have := La_mem_planeA (hε := hε) (h4 := h4) h2 hFJinv hx
-    rwa [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one] at this
+    rwa [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one] at this
   refine ⟨ρ, mem_range_tor_zero_of_stab hK hg hS hq h2 h2K hρ hstab, ?_⟩
   rw [hρM]
   rw [vecA1, Frame.La_apply_incl, Matrix.mul_one, jOp_incl, comb_eq_incl]

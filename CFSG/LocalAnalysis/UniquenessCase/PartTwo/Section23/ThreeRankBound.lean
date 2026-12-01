@@ -177,7 +177,7 @@ private theorem two_mul_le_rk_of_exists_conj (c : Ctx23L D Ch) {k : ℕ}
     congr 1
     ring
   have hrk : rk ↥(c.U0 ⊔ conjSubgroup c.U0 y) = 2 * k := by
-    rw [rk, hcard_sup, padicValNat.prime_pow]
+    rw [rk, hcard_sup, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   calc 2 * k = rk ↥(c.U0 ⊔ conjSubgroup c.U0 y) := hrk.symm
     _ ≤ rk ↥D.U := rk_mono (sup_le hlt.le hyU)
 

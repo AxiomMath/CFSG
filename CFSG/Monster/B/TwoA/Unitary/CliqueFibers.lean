@@ -84,7 +84,7 @@ theorem orth_projAct (x : ProjSU) (a b : IsoPt) :
 
 theorem orth_pt_left {v : V} (hv0 : v ≠ 0) (hv : herm v v = 0) (b : IsoPt) :
     Orth (pt v hv0 hv).1 b.1 ↔ herm v b.1.rep = 0 := by
-  have h := orth_pt hv0 b.1.rep_nonzero hv (isIsoPt_of b)
+  have h := orth_pt hv0 b.1.rep_ne_zero hv (isIsoPt_of b)
   rwa [pt_rep] at h
 
 theorem herm_eq_zero_iff_comm {v w : V} : herm v w = 0 ↔ herm w v = 0 :=

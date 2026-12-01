@@ -107,7 +107,7 @@ theorem eq_zero_of_fixed_chief (S : Core D Y H q)
     intro a ha
     obtain ⟨n, rfl⟩ := mem_powers_iff_mem_zpowers.mpr ha
     have h := conj_mem_of_apply_eq hUW ρ happ (k := x ^ n) (u := u) (by
-      rw [map_pow, Module.End.pow_apply]
+      rw [map_pow, pow_apply_eq_iterate]
       exact Function.iterate_fixed hv n)
     rwa [Subgroup.coe_pow] at h
   have hcard : Nat.card (zpowers (x : G)) = orderOf x := by

@@ -212,7 +212,7 @@ theorem apply_mem_of_mem_closure [Finite V] {S : Set (GLV V)} {U : Submodule (ZM
   induction hg using Subgroup.closure_induction with
   | mem g hg => exact hS g hg
   | one => intro u hu; simpa using hu
-  | mul g₁ g₂ _ _ h₁ h₂ => intro u hu; rw [LinearEquiv.mul_apply]; exact h₁ _ (h₂ u hu)
+  | mul g₁ g₂ _ _ h₁ h₂ => intro u hu; rw [mul_apply_eq_comp]; exact h₁ _ (h₂ u hu)
   | inv g _ hg => exact inv_apply_mem_of_finite hg
 
 theorem apply_mem_span_of_cols {g : GLV V} {vs : Fin 6 → V} {M : M6}

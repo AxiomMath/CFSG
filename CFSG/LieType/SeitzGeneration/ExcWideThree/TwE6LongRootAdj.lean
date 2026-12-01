@@ -113,7 +113,7 @@ theorem Psi.piD_eq_zero_of_apply_eq_zero
 
 theorem psi_one : psi K (1 : ModGL TwistTag.E6.tag K) = 0 := by
   ext γ
-  rw [psi_apply, Units.val_one, Module.End.one_apply, Psi.v0_eq, Finsupp.single_apply,
+  rw [psi_apply, Units.val_one, one_apply_eq_self, Psi.v0_eq, Finsupp.single_apply,
     ite_eq_right (Psi.lab_ne_lab0 γ).symm]
   rfl
 
@@ -124,7 +124,7 @@ theorem Psi.psi_conj (g z : ModGL TwistTag.E6.tag K) (l : K)
     (hπ : ∀ y, piD K ((g : Module.End K (RootModule TwistTag.E6.tag K)) y) = A (piD K y)) :
     psi K (g * z * g⁻¹) = l • A (psi K z) := by
   unfold psi
-  rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply, h0]
+  rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, h0]
   simp only [map_smul, hπ]
 
 end CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRoot

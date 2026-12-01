@@ -63,19 +63,18 @@ lemma odd_of_mul_two_pow_mul_factorial_eq {k N : ℕ}
   have hpos : 2 ^ k * Nat.factorial k ≠ 0 :=
     mul_ne_zero (pow_ne_zero _ two_ne_zero) (Nat.factorial_ne_zero k)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hv := congrArg (padicValNat 2) h
-  rw [padicValNat.mul (p := 2) hN0 hpos,
-    padicValNat.mul (p := 2) (pow_ne_zero _ two_ne_zero) (Nat.factorial_ne_zero k),
-    padicValNat.prime_pow (p := 2)] at hv
-  have L1 := sub_one_mul_padicValNat_factorial (p := 2) (2 * k)
-  have L2 := sub_one_mul_padicValNat_factorial (p := 2) k
-  rw [show (2 : ℕ) - 1 = 1 by norm_num, one_mul] at L1
-  rw [show (2 : ℕ) - 1 = 1 by norm_num, one_mul] at L2
+  have hv := congrArg (multiplicity 2) h
+  rw [Nat.multiplicity_mul (p := 2) hN0 hpos,
+    Nat.multiplicity_mul (p := 2) (pow_ne_zero _ two_ne_zero) (Nat.factorial_ne_zero k),
+    Nat.multiplicity_prime_pow (p := 2)] at hv
+  have L1 := Nat.prime_two.sub_one_mul_multiplicity_factorial (n := 2 * k)
+  have L2 := Nat.prime_two.sub_one_mul_multiplicity_factorial (n := k)
+  rw [show (2 : ℕ) - 1 = 1 by norm_num, one_mul] at L1 L2
   have hdig := digits_sum_two_mul_eq k
   have hle := Nat.digit_sum_le 2 k
-  have hv0 : padicValNat 2 N = 0 := by omega
+  have hv0 : multiplicity 2 N = 0 := by omega
   have hnd : ¬ 2 ∣ N := by
-    rcases padicValNat.eq_zero_iff.mp hv0 with h1 | h1 | h1
+    rcases Nat.multiplicity_eq_zero_iff.mp hv0 with h1 | h1 | h1
     · norm_num at h1
     · exact absurd h1 hN0
     · exact h1

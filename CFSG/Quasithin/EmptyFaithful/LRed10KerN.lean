@@ -138,7 +138,9 @@ theorem ker317A5_of_e23_frat (he23 : E2.E23Nonsolvable) (hF : FratNonsolvable) :
       have hO1 := hP.rk_B_le hBle
       have hrkW : rk (IntMod V hVe) = rk (autI hVe A) + rk (fixV (autI hVe A)) := by
         unfold rk
-        rw [h, padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne']
+        rw [h, Nat.padicValNat_def,
+          Nat.multiplicity_mul (p := 2) Nat.card_pos.ne' Nat.card_pos.ne',
+          Nat.padicValNat_def, Nat.padicValNat_def]
       have hidx := rk_add_rkIdx (fixV (autI hVe A))
       have hle : rk ↥(fixV (autI hVe A) ⊓ fixV (autI hVe (twoResidual H))) ≤
           rk ↥(fixV (autI hVe (twoResidual H))) := rk_mono inf_le_right

@@ -90,7 +90,7 @@ theorem mem_fixGL {H : Subgroup (V ≃ₗ[k] V)} {v : V} : v ∈ fixGL H ↔ ∀
   inv_mem' := fun {a} ha w => by
     have := Z.neg_mem (ha (a⁻¹ w))
     have h2 : a (a⁻¹ w) = w := by
-      rw [← LinearEquiv.mul_apply, mul_inv_cancel]; rfl
+      rw [← mul_apply_eq_comp, mul_inv_cancel]; rfl
     rw [h2, neg_sub] at this
     exact this
 
@@ -101,10 +101,10 @@ theorem conj_mem_trivMod {Z : Submodule k V} {g x : V ≃ₗ[k] V} (hg : ∀ z �
     (hx : x ∈ trivMod Z) : g * x * g⁻¹ ∈ trivMod Z := by
   intro w
   have h2 : g (g⁻¹ w) = w := by
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel]; rfl
+    rw [← mul_apply_eq_comp, mul_inv_cancel]; rfl
   have := hg _ (hx (g⁻¹ w))
   rw [map_sub, h2] at this
-  simpa [LinearEquiv.mul_apply, h2] using this
+  simpa [mul_apply_eq_comp, h2] using this
 
 theorem trivMod_commute {Z : Submodule k V} {x y : V ≃ₗ[k] V} (hxZ : ∀ z ∈ Z, x z = z)
     (hyZ : ∀ z ∈ Z, y z = z) (hx : x ∈ trivMod Z) (hy : y ∈ trivMod Z) : x * y = y * x := by
@@ -126,7 +126,7 @@ theorem trivMod_pow {Z : Submodule k V} {x : V ≃ₗ[k] V} (hxZ : ∀ z ∈ Z, 
   induction m with
   | zero => simp
   | succ m ih =>
-    rw [pow_succ', LinearEquiv.mul_apply, ih, map_add, map_nsmul, hxZ _ (hx w), succ_nsmul]
+    rw [pow_succ', mul_apply_eq_comp, ih, map_add, map_nsmul, hxZ _ (hx w), succ_nsmul]
     abel
 
 theorem trivMod_pow_char {p : ℕ} [CharP k p] {Z : Submodule k V} {x : V ≃ₗ[k] V}
@@ -164,7 +164,7 @@ theorem commutatorModule_fixedQuotient_detects {p : ℕ} [CharP k p]
       simpa using this
     have h1 : (b⁻¹ * h * b) z = z := hz _ hb'
     have e1 : b ((b⁻¹ * h * b) z) = h (b z) := by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, gl_apply_inv_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, gl_apply_inv_apply]
     show h (b z) = b z
     rw [← e1, h1]
   refine ⟨hinv, fun b hb hbt => ?_⟩
@@ -237,7 +237,7 @@ theorem commutatorModule_fixedQuotient_detects {p : ℕ} [CharP k p]
       show b (h u - u) = h u - u
       have hz : b u - u ∈ fixGL H := hbt u
       have e1 : b (h u) = h (b u) := by
-        rw [← LinearEquiv.mul_apply, hbcomm h hh]; rfl
+        rw [← mul_apply_eq_comp, hbcomm h hh]; rfl
       have e2 : h (b u - u) = b u - u := hfix h hh _ hz
       rw [map_sub] at e2
       rw [map_sub, e1]

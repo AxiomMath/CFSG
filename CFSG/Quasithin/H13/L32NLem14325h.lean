@@ -91,7 +91,7 @@ def stabV : Subgroup (D.V ≃ₗ[ZMod 2] D.V) where
     obtain ⟨v, hv⟩ := (Finite.injective_iff_surjective.mp hf) ⟨w, hw⟩
     have hv' : γ v = w := congrArg Subtype.val hv
     have e1 : γ⁻¹ w = v := by
-      rw [← hv', ← LinearEquiv.mul_apply, inv_mul_cancel]
+      rw [← hv', ← mul_apply_eq_comp, inv_mul_cancel]
       rfl
     rw [e1]
     exact v.2

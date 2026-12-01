@@ -92,8 +92,8 @@ theorem seventeen_normalizer_ratio_cases
   have hrle : r.val ≤ 16 :=
     Nat.le_of_dvd (by norm_num) hrdvd
   interval_cases r.val
-  all_goals try norm_num at hrdvd
-  all_goals try norm_num at hr
+  all_goals norm_num at hrdvd
+  all_goals norm_num at hr
   all_goals norm_num
 
 theorem nineteen_normalizer_ratio_cases
@@ -107,7 +107,7 @@ theorem nineteen_normalizer_ratio_cases
   have hrle : r.val ≤ 18 :=
     Nat.le_of_dvd (by norm_num) hrdvd
   interval_cases r.val
-  all_goals try norm_num at hrdvd
+  all_goals norm_num at hrdvd
   all_goals norm_num
 
 theorem exists_two_three_power_of_dvd_four_hundred_ninety_seven_thousand

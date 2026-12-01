@@ -270,7 +270,7 @@ theorem actHom_conj_outer {g u : G} (hgC : g ∈ centralizer ({x} : Set G))
   have h1 : (⟨g * u * g⁻¹, hC⟩ : ↥(centralizer ({x} : Set G))) =
       ⟨g, hgC⟩ * ⟨u, huC⟩ * ⟨g, hgC⟩⁻¹ := rfl
   rw [h1, map_mul, map_mul, map_inv] at hin
-  have := Subgroup.Normal.conj_mem (IVK.innAut_normal (K := kBar K)) _ hin
+  have := Subgroup.Normal.conj_mem (self := IVK.innAut_normal (K := kBar K)) _ hin
     (Back.actHom E.hKN ⟨g, hgC⟩)⁻¹
   simpa [mul_assoc] using this
 

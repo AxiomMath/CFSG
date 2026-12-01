@@ -91,6 +91,7 @@ theorem uniTypeOneW_nonComm
           have := congrArg (fun t => t * d) hx
           simpa [mul_assoc] using this
         have := congrArg (fun t => d * t) hx'
+        show x * d = d * x
         simpa [mul_assoc] using this.symm
       · rintro ⟨hxL, hx⟩
         refine ⟨hxL, ?_⟩
@@ -99,6 +100,7 @@ theorem uniTypeOneW_nonComm
           have := congrArg (fun t => t * d⁻¹) hx
           simpa [mul_assoc] using this
         have := congrArg (fun t => d⁻¹ * t) hx'
+        show x * d⁻¹ = d⁻¹ * x
         simpa [mul_assoc] using this.symm
     rw [hfix]
     exact CFSG.LocalAnalysis.GLTheoremB.MovingAround.Prop126b.glaPComponent_subgroupOf hp
@@ -259,6 +261,7 @@ theorem uniTypeOneW_nonComm
     have hcommS : Commute (Matrix.GeneralLinearGroup.scalar (Fin N) ζ) D :=
       (commute_iff_eq _ _).mpr (Matrix.GeneralLinearGroup.scalar_commute ζ D)
     have hL : (Mb * D * Mb⁻¹) ^ p = 1 := by
+      rw [hconjpow p]
       simp [hDpow]
     have hR : (Matrix.GeneralLinearGroup.scalar (Fin N) ζ * D) ^ p =
         Matrix.GeneralLinearGroup.scalar (Fin N) (ζ ^ p) := by
@@ -371,12 +374,12 @@ theorem uniTypeOneW_nonComm
         obtain ⟨ch, hch⟩ := hscalar h' hh'
         show (((g * h' : LinearMap.GeneralLinearGroup K (Fin N → K)) : Module.End K _) v) =
           (((h' * g : LinearMap.GeneralLinearGroup K (Fin N → K)) : Module.End K _) v)
-        rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+        rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
           hch v hv, hcg v hv,
           hcg (ch • v) (Submodule.smul_mem _ ch hv),
           hch (cg • v) (Submodule.smul_mem _ cg hv)]
         rw [smul_smul, smul_smul, mul_comm]
-      · rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+      · rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
           hF_support h' hh' b hb hba v hv]
         have hgc : Commute ((g : LinearMap.GeneralLinearGroup K (Fin N → K)) :
             Module.End K (Fin N → K)) (xL : Module.End K (Fin N → K)) :=
@@ -391,9 +394,10 @@ theorem uniTypeOneW_nonComm
       exact eq_one_of_perfect_of_comm hFq.1 (fun a b => Subtype.ext (hcommF a.1 a.2 b.1 b.2))
         (MonoidHom.id ↥F) g
     obtain ⟨u, v, huv⟩ := hFq.2.2
-    have : Subsingleton ↥F := ⟨fun x y => by rw [htriv x, htriv y]⟩
-    have : Subsingleton (↥F ⧸ Subgroup.center ↥F) := inferInstance
-    exact huv (Subsingleton.elim (u * v) (v * u))
+    have hsubF : Subsingleton ↥F := ⟨fun x y => by rw [htriv x, htriv y]⟩
+    have hsubQ : Subsingleton (↥F ⧸ Subgroup.center ↥F) :=
+      @Quotient.instSubsingletonQuotient _ _ hsubF
+    exact huv (@Subsingleton.elim _ hsubQ (u * v) (v * u))
   obtain ⟨gF, hgF, hgF_non⟩ := hex_nonscalar
   have hgF_sesq : gF ∈ sesqSpecialUnitaryGroup (idForm h N) :=
     specialBlock_le_sesqSpecialUnitaryGroup_of_good H hq2 a.1 a.2 hgF
@@ -566,7 +570,7 @@ theorem uniTypeOneW_nonComm
             ((Matrix.GeneralLinearGroup.toLin g₀ : Module.End K (Fin N → K))
             ((Matrix.GeneralLinearGroup.toLin (Mb⁻¹) : Module.End K (Fin N → K)) v)) := by
           rw [hh'val, map_mul, map_mul, Units.val_mul, Units.val_mul,
-            Module.End.mul_apply, Module.End.mul_apply]
+            mul_apply_eq_comp, mul_apply_eq_comp]
       _ = (Matrix.GeneralLinearGroup.toLin Mb : Module.End K (Fin N → K))
             ((Matrix.GeneralLinearGroup.toLin g₀ : Module.End K (Fin N → K))
             (Glin.symm v)) := by rw [hGsymmV]

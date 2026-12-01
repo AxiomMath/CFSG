@@ -98,7 +98,7 @@ theorem commute_La_neg_one_of_neg {g : V ≃ₗ[K] V} (h : ∀ v, F'.La (-1) v =
     (hg : g * F.La (-1) = F.La (-1) * g) : g * F'.La (-1) = F'.La (-1) * g := by
   refine LinearEquiv.ext fun v => ?_
   have hv := LinearEquiv.congr_fun hg v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at hv ⊢
+  rw [mul_apply_eq_comp, mul_apply_eq_comp] at hv ⊢
   rw [h v, h (g v), map_neg, hv]
 
 end Negated

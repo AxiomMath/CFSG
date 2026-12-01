@@ -337,7 +337,7 @@ theorem tau_mem_scalars_iff (h : UnitaryFieldData p f E) (hp : p ≠ 2)
     · refine LinearMap.ext fun v => ?_
       obtain ⟨a, ha, b, hb, rfl⟩ := P.decomp v
       rw [map_add, hyP a ha, hc'M b hb, hcc', hbar, inv_eq_of_mul_eq_one_right hcc, LinearMap.smul_apply,
-        Module.End.one_apply, smul_add]
+        one_apply_eq_self, smul_add]
 
 end DLevel
 

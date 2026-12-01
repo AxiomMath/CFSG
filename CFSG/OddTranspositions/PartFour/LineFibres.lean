@@ -99,7 +99,7 @@ theorem mul_inv_mem_pCore_of_inv_mul_mem (h113 : PartThree.Theorem11_3) (hC : Hy
   have hsplit : c * b⁻¹ = b * y * b⁻¹ := by
     rw [hceq]
   rw [hsplit]
-  exact Subgroup.Normal.conj_mem (CFSG.pCore_normal (G := H) (p := 2)) y hyQ b
+  exact Subgroup.Normal.conj_mem (self := CFSG.pCore_normal (G := H) (p := 2)) y hyQ b
 
 theorem exists_mem_DstarH_not_commute_mk (h113 : PartThree.Theorem11_3) (hC : HypothesisC D)
     (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥)

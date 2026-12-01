@@ -52,7 +52,7 @@ theorem injective_of_commute (D : Set (Module.End (ZMod 2) V))
   rcases hirr (LinearMap.ker f) (fun d hd w hw => by
       rw [LinearMap.mem_ker] at hw ⊢
       have := congrArg (fun g : Module.End (ZMod 2) V => g w) (hf d hd)
-      simp only [Module.End.mul_apply, hw, map_zero] at this
+      simp only [mul_apply_eq_comp, hw, map_zero] at this
       exact this.symm) with h | h
   · exact LinearMap.ker_eq_bot.1 h
   · exfalso
@@ -88,7 +88,7 @@ theorem eq_or_eq_sq_of_commute [Nontrivial V] (D : Set (Module.End (ZMod 2) V))
     have hab' : (a : Module.End (ZMod 2) V) * b = 0 := congrArg Subtype.val hab
     obtain ⟨v, hv⟩ := exists_ne (0 : V)
     have h1 : (a : Module.End (ZMod 2) V) ((b : Module.End (ZMod 2) V) v) = 0 := by
-      rw [← Module.End.mul_apply, hab']
+      rw [← mul_apply_eq_comp, hab']
       rfl
     exact hv (hb (by rw [map_zero]; exact ha (by rw [map_zero]; exact h1)))
   have : IsDomain E := NoZeroDivisors.to_isDomain E

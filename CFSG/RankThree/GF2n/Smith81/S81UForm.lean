@@ -35,7 +35,7 @@ private theorem h52_conj_fix (S X : GL (Fin 6) F) (ξ : Cube F)
     (h : rho F (S * X * S⁻¹) ξ = ξ) : rho F X (rho F S⁻¹ ξ) = rho F S⁻¹ ξ := by
   rw [rho_mul_apply, rho_mul_apply] at h
   have h2 : rho F S⁻¹ (rho F S (rho F X (rho F S⁻¹ ξ))) = rho F S⁻¹ ξ := by rw [h]
-  rwa [← rho_mul_apply, inv_mul_cancel, rho_one, Module.End.one_apply] at h2
+  rwa [← rho_mul_apply, inv_mul_cancel, rho_one, one_apply_eq_self] at h2
 
 omit [CharP F 2] in
 private theorem h52_transvGL_congr {i k i' k' : Fin 6} (hik : i ≠ k) (hik' : i' ≠ k')
@@ -99,7 +99,7 @@ private theorem h52_claimA (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω + �
       (by show b.val = 2 * (a.val / 2) + 1; rw [hbp, h52_partner_val_even a ha]; omega)
     rw [hη] at hL
     unfold Nop
-    rw [LinearMap.sub_apply, Module.End.one_apply, hL, sub_self]
+    rw [LinearMap.sub_apply, one_apply_eq_self, hL, sub_self]
   · have key : ∀ c : F,
         c • Nop F a b hab η + σ c • Nop F (partner b) (partner a) (partner_ne_partner hab) η +
           (c * σ c) • Nop F a b hab
@@ -131,7 +131,7 @@ theorem fixU0_eq_smul_pt0 (hσ : IsUnitaryInvolution σ) {ξ : Cube F}
   refine ⟨c, ?_⟩
   have h1 : rho F (frameGL σ ω hω : GL (Fin 6) F)
       (rho F ((frameGL σ ω hω : GL (Fin 6) F))⁻¹ ξ) = ξ := by
-    rw [← rho_mul_apply, mul_inv_cancel, rho_one, Module.End.one_apply]
+    rw [← rho_mul_apply, mul_inv_cancel, rho_one, one_apply_eq_self]
   rw [← h1, hc, map_smul, rho_frameGL_p0]
 
 theorem reach_all (P : Set.powersetCard (Fin 6) 3 → Prop) (h0 : P S024)
@@ -215,7 +215,7 @@ private theorem h53_rho_sub (g t : GL (Fin 6) F) (v : Cube F) :
 
 private theorem h53_Nop_apply {a b : Fin 6} (hab : a ≠ b) (v : Cube F) :
     Nop F a b hab v = rho F (transvGL F a b hab 1) v - v := by
-  simp only [Nop, LinearMap.sub_apply, Module.End.one_apply]
+  simp only [Nop, LinearMap.sub_apply, one_apply_eq_self]
 
 private theorem h53_nop_comap (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω + σ ω = 1)
     (Q : Submodule F (Cube F))
@@ -262,7 +262,7 @@ theorem orbit_span_top (hσ : IsUnitaryInvolution σ) :
     have hmem : rho F ((1 : SUid σ 6) : GL (Fin 6) F) (pt0 F) ∈
         Submodule.span F (Set.range fun g : SUid σ 6 => rho F (g : GL (Fin 6) F) (pt0 F)) :=
       Submodule.subset_span ⟨1, rfl⟩
-    rwa [Subgroup.coe_one, rho_one, Module.End.one_apply] at hmem
+    rwa [Subgroup.coe_one, rho_one, one_apply_eq_self] at hmem
   have hp0 : rho F (frameGL σ ω hω) (cubeBasis F S024) = pt0 F := rho_frameGL_p0 ω hω
   have hcb : cubeBasis F S024 ∈ Q.comap (rho F (frameGL σ ω hω)) := by
     rw [Submodule.mem_comap, hp0]
@@ -286,7 +286,7 @@ theorem orbit_span_top (hσ : IsUnitaryInvolution σ) :
   intro η _
   have h1 : rho F (frameGL σ ω hω) (rho F (frameGL σ ω hω)⁻¹ η) ∈ Q :=
     hle (show rho F (frameGL σ ω hω)⁻¹ η ∈ (⊤ : Submodule F (Cube F)) from Submodule.mem_top)
-  rwa [← rho_mul_apply, mul_inv_cancel, rho_one, Module.End.one_apply] at h1
+  rwa [← rho_mul_apply, mul_inv_cancel, rho_one, one_apply_eq_self] at h1
 
 @[expose] noncomputable def pt0W (σ : F ≃+* F) : Wform σ :=
   ⟨pt0 F, mem_Wform_iff.mpr (mem_Wsub_iff.mpr theta_pt0)⟩

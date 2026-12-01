@@ -270,7 +270,7 @@ theorem card_R_cent_le
       rw [Coord5.mem_lift_rco c]
       refine ⟨hgC, Coord5.rco_mem c hgR, ?_⟩
       refine Subgroup.mem_centralizer_singleton_iff.2 ?_
-      rw [← hrt, ← Coord5.rco_mul c hgC htC, ← Coord5.rco_mul c htC hgC]
+      rw [commute_iff_eq, ← hrt, ← Coord5.rco_mul c hgC htC, ← Coord5.rco_mul c htC hgC]
       exact congrArg c.rco (mem_centralizer_singleton_iff.1 hgc)
     · intro hg
       rw [Coord5.mem_lift_rco c] at hg
@@ -286,7 +286,7 @@ theorem card_R_cent_le
   have hlen := natCard_eq_length (Rm ⊓ centralizer ({c.co ⟨t, htC⟩} : Set (Amb 5)))
     (Rml.filter (fun s => decide (s * c.co ⟨t, htC⟩ = c.co ⟨t, htC⟩ * s))) hnd (fun p => by
       simp only [Subgroup.mem_inf, List.mem_filter, mem_Rm, decide_eq_true_eq,
-        Subgroup.mem_centralizer_singleton_iff])
+        Subgroup.mem_centralizer_singleton_iff, commute_iff_eq])
   rw [hlen]
   exact T5_cent_R_le ht5 ht5R
 

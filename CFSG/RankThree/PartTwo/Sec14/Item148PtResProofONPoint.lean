@@ -202,8 +202,8 @@ theorem exists_hj_point_of_on (h134 : Item134)
       exact ⟨_, hdS, rfl⟩
     · change (S : Subgroup ↥Lb).map (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥Lb)) ≤ _
       rintro _ ⟨s, hs, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-        Subgroup.mem_centralizer_singleton_iff.mp (hSd hs)]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact (Subgroup.mem_centralizer_singleton_iff.mp (hSd hs)).map _
   have hALK : A ⊓ Lb ≤ K :=
     (inf_le_residual_of_central hA.1 hJ2 hdA hdL hd1 hπbc).trans hRK
   rcases h134 G A b' Lb hdata hJ2 d hdA hd1 ⟨_, hS⟩ K hK hRK with

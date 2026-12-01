@@ -206,8 +206,8 @@ theorem map_oddCore_le_centralizer {t : H} {D : Subgroup H}
     D.map (QuotientGroup.mk' (oddCore H)) ≤
       centralizer ({QuotientGroup.mk' (oddCore H) t} : Set (H ⧸ oddCore H)) := by
   rintro _ ⟨d, hd, rfl⟩
-  rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-    mem_centralizer_singleton_iff.1 (hDt hd)]
+  exact mem_centralizer_singleton_iff.2
+    ((mem_centralizer_singleton_iff.1 (hDt hd)).map (QuotientGroup.mk' (oddCore H)))
 
 theorem map_oddCore_normal {t : H} (ht : orderOf t = 2) {D : Subgroup H}
     (hDt : D ≤ centralizer ({t} : Set H))

@@ -38,8 +38,7 @@ variable {M : Type} [Group M] (ρ : M →* (V ≃ₗ[ZMod 2] V))
   carrier := {m | ρ m x = x}
   mul_mem' {a b} ha hb := by
     change ρ (a * b) x = x
-    rw [map_mul, LinearEquiv.mul_apply]
-    change ρ a (ρ b x) = x
+    rw [map_mul, mul_apply_eq_comp]
     rw [show ρ b x = x from hb]
     exact ha
   one_mem' := by
@@ -50,7 +49,7 @@ variable {M : Type} [Group M] (ρ : M →* (V ≃ₗ[ZMod 2] V))
     change ρ a⁻¹ x = x
     have h : ρ a x = x := ha
     calc ρ a⁻¹ x = ρ a⁻¹ (ρ a x) := by rw [h]
-      _ = x := by rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl
+      _ = x := by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem mem_stabSub {x : V} {m : M} : m ∈ stabSub ρ x ↔ ρ m x = x := Iff.rfl
@@ -289,9 +288,9 @@ theorem false_of_spSix_action
     (hcard : Nat.card L * 2 ^ (finrank (ZMod 2) D + 1) = 2 ^ 8)
     (hfaith : finrank (ZMod 2) D = 4 → ∀ ℓ ∈ L, (∀ v ∈ D, ρ ℓ v = v) → ℓ = 1) : False := by
   have : Finite V := Module.finite_of_finite (ZMod 2)
-  have he : s12SpIsometries b = TauCeti.BilinForm.isometryGroup b := by
+  have he : s12SpIsometries b = LinearMap.BilinForm.isometryGroup b := by
     ext g
-    exact TauCeti.BilinForm.mem_isometryGroup_iff.symm
+    exact LinearMap.BilinForm.mem_isometryGroup_iff.symm
   have hnd : b.Nondegenerate :=
     (LinearMap.IsAlt.isRefl hb₁).nondegenerate_iff_separatingLeft.mpr hb₂
   obtain ⟨φ⟩ := CFSG.LargeExtraspecial.S14.nonempty_isometryGroup_equiv_statedSp

@@ -97,7 +97,7 @@ theorem perm5_normal_two_eq_bot (K : Subgroup (Equiv.Perm (Fin 5))) (hK : K.Norm
       rw [Subgroup.normal_subgroupOf_iff inf_le_right]
       intro h k hh hk
       exact ⟨hK.conj_mem h hh.1 k, A.mul_mem (A.mul_mem hk hh.2) (A.inv_mem hk)⟩
-    have : IsSimpleGroup ↥A := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+    have : IsSimpleGroup ↥A := alternatingGroup.isSimpleGroup (by simp)
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((K ⊓ A).subgroupOf A) with hbot | htop
     · rw [Subgroup.eq_bot_iff_forall]
       intro x hx

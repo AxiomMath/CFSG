@@ -72,7 +72,7 @@ private theorem s11d_H_facts (h : ElevenOneHyp hC)
     have hne : (commutator H).index ≠ 1 := by
       intro h1
       have htop : commutator H = ⊤ := Subgroup.index_eq_one.mp h1
-      have hmap := TauCeti.Subgroup.map_commutator_eq_commutator (f := π) hπsurj
+      have hmap := map_commutator_of_surjective (f := π) hπsurj
       rw [htop, Subgroup.map_top, hπrange] at hmap
       have h1' : (commutator (H ⧸ K)).index = 1 := Subgroup.index_eq_one.mpr hmap.symm
       omega
@@ -95,7 +95,7 @@ private theorem s11d_H_facts (h : ElevenOneHyp hC)
     exact hπker
   have hsup : Lam1 ⊔ Lam2 = commutator H := by
     have hmap : (commutator H).map π = commutator (H ⧸ K) :=
-      TauCeti.Subgroup.map_commutator_eq_commutator hπsurj
+      map_commutator_of_surjective hπsurj
     have hmapSup : (Lam1 ⊔ Lam2).map π = (commutator H).map π := by
       rw [Subgroup.map_sup]
       rw [Subgroup.map_comap_eq_self (H := A) (by rw [hπrange]; exact le_top),
@@ -240,7 +240,7 @@ private theorem s11d_H_facts (h : ElevenOneHyp hC)
         (Subgroup.commutator_mem_commutator hx2 hy2)
       have h := TauCeti.commutatorElement_mul_mul_eq_mul_of_commute
         (hcomm y1 hy1 x2 hx2).symm (hcomm x1 hx1 y2 hy2)
-        (hcomm y1 hy1 ⁅x2, y2⁆ hm2) (hcomm x1 hx1 ⁅x2, y2⁆ hm2)
+        ((hcomm y1 hy1 ⁅x2, y2⁆ hm2).mul_left (hcomm x1 hx1 ⁅x2, y2⁆ hm2))
       rw [h]
       exact Subgroup.mul_mem_sup (Subgroup.commutator_mem_commutator hx1 hy1)
         (Subgroup.commutator_mem_commutator hx2 hy2)
@@ -264,7 +264,7 @@ private theorem s11d_H_facts (h : ElevenOneHyp hC)
       exact CFSG.OddTranspositions.image_closure_eq_top_quotient H2 (DstarH_closure_eq_top hC)
     have hQle : commutator Q ≤ Subgroup.center Q := by
       have hmap : (commutator H).map π₂' = commutator Q :=
-        TauCeti.Subgroup.map_commutator_eq_commutator (QuotientGroup.mk'_surjective H2)
+        map_commutator_of_surjective (QuotientGroup.mk'_surjective H2)
       rw [← hmap]
       refine (Subgroup.map_le_iff_le_comap).mpr ?_
       have hle1 : H2 ≤ Subgroup.comap π₂' (Subgroup.center Q) := by
@@ -291,7 +291,7 @@ private theorem s11d_H_facts (h : ElevenOneHyp hC)
     have hQbot : commutator Q = ⊥ := (commutator_eq_bot_iff Q).mpr hQab
     have hmapH1 : H1.map π₂' = ⊥ := by
       change (commutator H).map π₂' = ⊥
-      rw [TauCeti.Subgroup.map_commutator_eq_commutator (QuotientGroup.mk'_surjective H2),
+      rw [map_commutator_of_surjective (QuotientGroup.mk'_surjective H2),
         hQbot]
     have hle : H1 ≤ π₂'.ker := (Subgroup.map_eq_bot_iff H1).mp hmapH1
     rwa [show π₂'.ker = H2 from QuotientGroup.ker_mk' H2] at hle

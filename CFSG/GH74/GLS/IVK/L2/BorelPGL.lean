@@ -42,7 +42,7 @@ theorem bor_mul_unip (a : Fˣ) (b t : F) :
   ext i j
   fin_cases i <;> fin_cases j
   all_goals simp [Matrix.mul_apply, Fin.sum_univ_two]
-  all_goals ring
+  ring
 
 theorem bor_conj_unip (a : Fˣ) (b t : F) :
     bor a b * Matrix.ProjectiveSpecialLinearGroup.toPGL (mk (unip t)) * (bor a b)⁻¹ =
@@ -102,6 +102,6 @@ theorem exists_eq_bor {g : PGL(2, F)} {s : F}
   apply Units.ext
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, hc] <;>
-    try field_simp
+    field_simp
 
 end CFSG.GH74.GLS.IVK.L2Borel

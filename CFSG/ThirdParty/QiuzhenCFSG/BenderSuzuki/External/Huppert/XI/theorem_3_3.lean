@@ -1407,7 +1407,7 @@ private theorem suzukiOvoid_linear_coordinate_coefficients
       hpi_formula, pow_add, pow_one] at h ⊢
     dsimp only [tExp]
     ring_nf at h ⊢
-    convert h using 1 <;> ring
+    convert h using 1
   have hpyLeft_deg : pyLeft.natDegree ≤ tExp + 2 := by
     dsimp only [pyLeft]
     apply Polynomial.natDegree_add_le_of_degree_le
@@ -2206,7 +2206,6 @@ public theorem suzukiWeyl_root_weyl_bruhat
           s * n⁻¹ + s * n⁻¹ := by
         rw [hc_n]
         field_simp [hn, hpin]
-        ring
       _ = 0 := CharTwo.add_self_eq_zero _
   have h01 :
       (c * d + pi c * c ^ 2 + pi d) * n * e +
@@ -2280,7 +2279,7 @@ public theorem suzukiWeyl_root_weyl_bruhat
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [SuzukiRootMatrix, hpi_formula, pow_add]
-    all_goals ring
+    ring
   have htorus :
       SuzukiTorusMatrix m u =
         !![n⁻¹, 0, 0, 0;

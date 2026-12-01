@@ -40,7 +40,7 @@ theorem entry_mul_of_mem_Q₁ {g h : Sp4 F} (hg : g ∈ Q₁ F) (hh : h ∈ Q₁
   fin_cases i <;> fin_cases j <;> simp [entry_symm_of_mem_Q₁ hg, entry_symm_of_mem_Q₁ hh] <;> ring
 
 theorem entry_one (i j : Fin 2) : mat (1 : Sp4 F) (.inl i) (.inr j) = 0 := by
-  rw [mat_one, one_apply]
+  rw [mat_one, Matrix.one_apply]
   simp
 
 theorem entry_inv_of_mem_Q₁ {g : Sp4 F} (hg : g ∈ Q₁ F) (i j : Fin 2) :

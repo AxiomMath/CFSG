@@ -97,14 +97,14 @@ theorem exists_between_S06 : ∃ Q : Subgroup P6, S06 < Q ∧ Q < ⊤ := by
       · exact (zB_comm_of_mul_mem hs).symm
     · intro heq
       have h1 : swap (0 : Fin 6) 1 ∈ Subgroup.centralizer ({zB} : Set P6) := by
-        rw [Subgroup.mem_centralizer_singleton_iff]
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
         decide
       rw [← heq, mem_S06_iff] at h1
       revert h1
       decide +kernel
   · refine lt_top_iff_ne_top.2 fun htop => ?_
     have h1 : swap (0 : Fin 6) 4 ∈ Subgroup.centralizer ({zB} : Set P6) := htop ▸ Subgroup.mem_top _
-    rw [Subgroup.mem_centralizer_singleton_iff] at h1
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at h1
     revert h1
     decide
 

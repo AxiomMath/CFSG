@@ -71,7 +71,7 @@ theorem glaPrimeCoreOf_normalized {M : Type} [Group M] (Y : Subgroup M) :
   intro y hy n hn
   obtain ⟨m, hm, rfl⟩ := Subgroup.mem_map.1 hn
   refine Subgroup.mem_map.2 ⟨⟨y, hy⟩ * m * ⟨y, hy⟩⁻¹, ?_, rfl⟩
-  exact Subgroup.Normal.conj_mem (GLAPPrimeCore.normal 3 ↥Y) m hm ⟨y, hy⟩
+  exact (GLAPPrimeCore.normal 3 ↥Y).conj_mem m hm ⟨y, hy⟩
 
 theorem coprime_card_glaPrimeCoreOf {M : Type} [Group M] [Finite M] (Y : Subgroup M) :
     Nat.Coprime 3 (Nat.card (GLAPPrimeCoreOf 3 Y)) := by
@@ -98,7 +98,7 @@ theorem isPGroup_two_of_index {M : Type} [Group M] [Finite M] (I X C : Subgroup 
         have hhY : h ∈ X ⊓ C := ⟨hIX hh.1, hh.2⟩
         refine ⟨?_, ?_⟩
         · exact glaPrimeCoreOf_normalized (X ⊓ C) h hhY d hd.1
-        · exact Subgroup.Normal.conj_mem inferInstance d hd.2 h
+        · exact (inferInstance : (I : Subgroup M).Normal).conj_mem d hd.2 h
       · have hdv : Nat.card ↥(N ⊓ I) ∣ Nat.card ↥N := Subgroup.card_dvd_of_le inf_le_left
         exact Nat.Coprime.coprime_dvd_right hdv hcopN
     rw [hA] at hD

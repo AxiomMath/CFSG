@@ -20,8 +20,7 @@ theorem coe_conj_one_add_ι_mul_ι (g : spinGroup Q) (w u : V) :
 
 theorem spinAction_inv_apply_of_apply (g : spinGroup Q) {v w : V} (h : spinAction Q g w = v) :
     spinAction Q g⁻¹ v = w := by
-  rw [← h, ← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one, LinearEquiv.coe_one,
-    id_eq]
+  rw [← h, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 end General
 

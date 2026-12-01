@@ -28,7 +28,7 @@ theorem reflect_b_apply (v : V) : reflect Q P.b v = v + polar Q v P.b • P.b :=
 
 theorem rot_apply (v : V) :
     P.rot v = v + polar Q v P.b • (P.a + P.b) + polar Q v P.a • P.a := by
-  rw [rot, LinearEquiv.mul_apply, P.reflect_b_apply, P.reflect_a_apply, polar_add_left,
+  rw [rot, mul_apply_eq_comp, P.reflect_b_apply, P.reflect_a_apply, polar_add_left,
     polar_smul_left_eq, P.polar_ba]
   module
 
@@ -121,7 +121,7 @@ def stabSubgroup (v : V) : Subgroup (V ≃ₗ[ZMod 2] V) where
   one_mem' := rfl
   mul_mem' := fun {g h} (hg : g v = v) (hh : h v = v) => by
     change (g * h) v = v
-    rw [LinearEquiv.mul_apply, hh, hg]
+    rw [mul_apply_eq_comp, hh, hg]
   inv_mem' := fun {g} (hg : g v = v) => by
     change g⁻¹ v = v
     calc g⁻¹ v = g⁻¹ (g v) := by rw [hg]

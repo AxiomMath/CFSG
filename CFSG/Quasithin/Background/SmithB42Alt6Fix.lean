@@ -90,12 +90,12 @@ theorem two_thirds_le_rAV [Finite S] (C : Ctx G L) (hirr : XMod.IsIrrSec ↥L (�
   obtain ⟨r, i, hr, hi, hr1, -, h23⟩ := exists_rank C hirr hcard hBG hB1 hB
   have hrk : rk B = r := by
     unfold rk
-    rw [hr]
-    exact padicValNat.prime_pow r
+    rw [hr, Nat.padicValNat_def]
+    exact Nat.multiplicity_prime_pow r
   have hrkI : rkIdx (fixV B) = i := by
     unfold rkIdx
-    rw [hi]
-    exact padicValNat.prime_pow i
+    rw [hi, Nat.padicValNat_def]
+    exact Nat.multiplicity_prime_pow i
   unfold rAV
   rw [hrk, hrkI, le_div_iff₀ (by exact_mod_cast hr1)]
   have : (2 * r : ℚ) ≤ 3 * i := by exact_mod_cast h23

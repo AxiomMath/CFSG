@@ -58,17 +58,17 @@ theorem factorization_E7 :
   have e5 : (2903040 : ℕ) = 5 ^ 1 * 580608 := by norm_num
   have e7 : (2903040 : ℕ) = 7 ^ 1 * 414720 := by norm_num
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [Nat.factorization_def _ Nat.prime_two, e2, padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+  · rw [Nat.factorization_def _ Nat.prime_two, e2, Nat.multiplicity_mul (by norm_num) (by norm_num),
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
   · have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-    rw [Nat.factorization_def _ Nat.prime_three, e3, padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    rw [Nat.factorization_def _ Nat.prime_three, e3, Nat.multiplicity_mul (by norm_num) (by norm_num),
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
   · have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-    rw [Nat.factorization_def _ Nat.prime_five, e5, padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    rw [Nat.factorization_def _ Nat.prime_five, e5, Nat.multiplicity_mul (by norm_num) (by norm_num),
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
   · have : Fact (Nat.Prime 7) := ⟨h7⟩
-    rw [Nat.factorization_def _ h7, e7, padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    rw [Nat.factorization_def _ h7, e7, Nat.multiplicity_mul (by norm_num) (by norm_num),
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 @[expose] def PM {τ : Tag} (a b : Fin τ.rank → ℤ) : Prop := a = b ∨ a = -b
 

@@ -28,7 +28,7 @@ theorem fixed_of_normal_pGroup {Gp X : Type*} [Group Gp] [MulAction Gp X] [Finit
   intro n hn x
   obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq Gp x₀ x
   have h1 : (g⁻¹ * n * g : Gp) ∈ Nn := by
-    have := Subgroup.Normal.conj_mem inferInstance n hn g⁻¹
+    have := Subgroup.Normal.conj_mem' inferInstance n hn g
     simpa [mul_assoc] using this
   have h2' : (⟨g⁻¹ * n * g, h1⟩ : Nn) • x₀ = x₀ := hx₀ ⟨_, h1⟩
   calc n • g • x₀ = g • ((g⁻¹ * n * g) • x₀) := by

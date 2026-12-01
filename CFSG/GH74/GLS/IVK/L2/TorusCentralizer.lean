@@ -84,11 +84,11 @@ theorem centralizer_eq_map_torus (x : SL F) (P : GL2 F)
   ext y
   rw [Subgroup.mem_map_equiv]
   obtain ⟨y', rfl⟩ := (slConjugation F P).surjective y
-  rw [MulEquiv.symm_apply_apply, Subgroup.mem_centralizer_singleton_iff]
+  rw [MulEquiv.symm_apply_apply, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hTorus : y' ∈ Torus F 1 ↔
       SpecialLinearGroup.toGL y' * J F 1 = J F 1 * SpecialLinearGroup.toGL y' := by
     change SpecialLinearGroup.toGL y' ∈ Subgroup.centralizer {J F 1} ↔ _
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   rw [hTorus, ← SpecialLinearGroup.toGL_injective.eq_iff, map_mul, map_mul, hP]
   have hc : SpecialLinearGroup.toGL ((slConjugation F P : MulAut (SL F)) y') =
       P * SpecialLinearGroup.toGL y' * P⁻¹ := slConjugation_toGL F P y'

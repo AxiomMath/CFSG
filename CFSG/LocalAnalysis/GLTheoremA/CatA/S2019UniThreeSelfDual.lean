@@ -230,7 +230,7 @@ theorem sq_sub_one_eq_zero_of_supported (hsq : Squarefree (minpoly K (x : Module
         ((N w : primaryComponent (x : Module.End K V) (a : K[X])) : V)) :
     ((g : Module.End K V) - 1) ^ 2 = 0 := by
   refine ext_primaryComponent hsq fun c hc v hv => ?_
-  simp only [pow_two, Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+  simp only [pow_two, mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
     LinearMap.zero_apply]
   by_cases hca : c = a
   · subst hca

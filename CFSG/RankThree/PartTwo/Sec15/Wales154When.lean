@@ -72,7 +72,7 @@ theorem commutator_le_of_M22 (hK : KS154M22A7) {X Y R : Subgroup G}
     hK _ hM (imgX X Y) (isPerfect_imgX hXY hXp) (h35.trans (card_quot_dvd_card_imgX hXY)) P hP2
       hPK
 
-theorem commutator_le_of_U35 (hK : KS154U35A7) [Fact (Nat.Prime 5)] {X Y R : Subgroup G}
+theorem commutator_le_of_U35 (hK : KS154U35A7) {X Y R : Subgroup G}
     (hU : Nonempty (↥Y ⧸ CFSG.pCore 2 ↥Y ≃* CFSG.Assembly.RankThreeEven.projSU 3 5 1))
     (hXY : X ≤ Y) (h7 : 7 ∣ Nat.card (↥X ⧸ CFSG.pCore 2 ↥X))
     (hRY : R ≤ Subgroup.normalizer (Y : Set G)) (hR2 : IsPGroup 2 R)

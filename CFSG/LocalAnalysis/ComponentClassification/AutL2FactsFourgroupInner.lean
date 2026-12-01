@@ -75,7 +75,7 @@ theorem fourgroup_meets_psl (hodd : IsOddPrimePower (Nat.card F)) (W : Subgroup 
   rcases htype x hxW hx1 with ⟨hxr, hxs⟩ | ⟨hxr, hxs⟩ <;>
     rcases htype y hyW hy1 with ⟨hyr, hys⟩ | ⟨hyr, hys⟩ <;>
     rcases htype (x * y) hxyW hxy1 with ⟨hzr, hzs⟩ | ⟨hzr, hzs⟩
-  all_goals try (rw [hr3] at hzr)
+  all_goals rw [hr3] at hzr
   all_goals try (simp only [hxr, hyr, one_mul, mul_one, ne_eq, not_true_eq_false] at hzr)
   all_goals try tauto
   · have : IsCyclic (F ≃+* F) := isCyclic_ringAut F

@@ -361,7 +361,7 @@ public theorem huppert_II_10_4_b_standard_hermitian_basis
         Fin.sum_univ_three] <;>
       ring_nf at hs hs' ht ht' ⊢ <;>
       simp_all
-    all_goals linear_combination -ht'
+    linear_combination -ht'
   let Q : GL (Fin 3) K :=
     Matrix.GeneralLinearGroup.mkOfDetNeZero Qmat hQdet
   let P := P₀ * Q

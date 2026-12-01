@@ -17,7 +17,7 @@ theorem addSubgroup_invariant_core {p r : ℕ} [hp : Fact p.Prime] [hr : Fact r.
   obtain ⟨c, hcoe⟩ : ∃ c : A ≃ₗ[ZMod p] A, ⇑c = ⇑φ :=
     ⟨LinearEquiv.ofBijective ((φ : A →+ A).toZModLinearMap p) ⟨φ.injective, φ.surjective⟩, rfl⟩
   have hit : ⇑(c ^ (r ^ k)) = id := by
-    rw [LinearEquiv.coe_pow, hcoe]
+    rw [FunLike.coe_pow_eq_iterate, hcoe]
     exact hk
   have hcpow : ∃ m : ℕ, c ^ (r ^ m) = 1 :=
     ⟨k, LinearEquiv.ext fun x => congrFun hit x⟩

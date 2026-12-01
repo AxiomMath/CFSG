@@ -275,7 +275,7 @@ theorem commutator_eq_top (H : End18.Hyp Ω) (c : Chart Ω u) : commutator G = �
     intro x hx
     unfold conjSub at hx
     obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-    exact Subgroup.Normal.conj_mem inferInstance y (hL₀G hy) g
+    exact (show (commutator G).Normal from inferInstance).conj_mem y (hL₀G hy) g
   apply eq_top_iff.mpr
   rw [← H.endHyp.thmD.gen]
   exact pSpan_le hall

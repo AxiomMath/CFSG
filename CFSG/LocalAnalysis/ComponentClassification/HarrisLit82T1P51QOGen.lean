@@ -34,7 +34,7 @@ theorem commute_of_comm_mem_center {M : Subgroup S} (hM : Group.IsPerfect M) {g 
           _ = ((m' : S) * g * (m' : S)⁻¹ * g⁻¹) * ((m : S) * g * (m : S)⁻¹ * g⁻¹) := by
             group
           _ = _ := h2.symm }
-  have hker : commutator M ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : commutator M ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   intro m hm
   have h1 : φ ⟨m, hm⟩ = 1 := by
     rw [← MonoidHom.mem_ker]
@@ -65,7 +65,8 @@ theorem lift_commute_of_subnormal [Finite X] (π : S →* X) (hπ : Function.Sur
   have hCH : (centralizer ({a} : Set S)).map π ≤ centralizer ({π a} : Set X) := by
     rintro _ ⟨y, hy, rfl⟩
     rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hy
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hy]
+    rw [mem_centralizer_singleton_iff]
+    exact hy.map π
   have hMH : M.map π ≤ centralizer ({π a} : Set X) :=
     ((map_mono hMN).trans (map_mono hNC)).trans hCH
   have hC' : (((centralizer ({a} : Set S)).map π).subgroupOf

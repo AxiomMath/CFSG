@@ -238,8 +238,8 @@ theorem not_small_of_type172 (hb : CatDistinct.OrderBridge) {p : ℕ} {L K J K�
   have hdvd : Nat.card (PSimple p K₁) ∣ Nat.card ↥K₁ := Subgroup.card_dvd_of_surjective hf
   have hpos : Nat.card ↥K₁ ≠ 0 := Nat.card_pos.ne'
   have hv : padicValNat 2 (Nat.card (PSimple p K₁)) ≤ padicValNat 2 (Nat.card ↥K₁) := by
-    refine (padicValNat_dvd_iff_le hpos).1 ?_
-    exact (pow_padicValNat_dvd).trans hdvd
+    rw [Nat.padicValNat_def, Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le hpos).1 ((pow_multiplicity_dvd 2 _).trans hdvd)
   rintro (hU | hA)
   · have hc : Nat.card ↥K₁ = 2 ^ 6 * 405 := by
       rw [CFSG.StandardType.IOneOrthEnd.card_of_isU42 hU]; norm_num

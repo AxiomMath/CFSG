@@ -54,7 +54,7 @@ theorem eigenvalue_pow_eq_one {f : Module.End ℂ W} {n : ℕ} (hf : f ^ n = 1) 
     (hμ : f.HasEigenvalue μ) : μ ^ n = 1 := by
   obtain ⟨v, hv⟩ := hμ.exists_hasEigenvector
   have h := hv.pow_apply n
-  rw [hf, Module.End.one_apply] at h
+  rw [hf, one_apply_eq_self] at h
   have h0 : (μ ^ n - 1) • v = 0 := by rw [sub_smul, ← h, one_smul, sub_self]
   exact sub_eq_zero.mp ((smul_eq_zero.mp h0).resolve_right hv.2)
 
@@ -103,14 +103,14 @@ theorem pow_apply_of_mem_eigenspace {f : Module.End ℂ W} {μ : ℂ} {v : W}
   rw [Module.End.mem_eigenspace_iff] at hv
   induction i with
   | zero => simp
-  | succ i ih => rw [pow_succ', Module.End.mul_apply, ih, map_smul, hv, smul_smul, pow_succ]
+  | succ i ih => rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hv, smul_smul, pow_succ]
 
 omit [FiniteDimensional ℂ W] in
 theorem mapsTo_eigenspace {f g : Module.End ℂ W} (hfg : Commute f g) (μ : ℂ) :
     ∀ v ∈ f.eigenspace μ, g v ∈ f.eigenspace μ := by
   intro v hv
   rw [Module.End.mem_eigenspace_iff] at hv ⊢
-  rw [← Module.End.mul_apply, hfg.eq, Module.End.mul_apply, hv, map_smul]
+  rw [← mul_apply_eq_comp, hfg.eq, mul_apply_eq_comp, hv, map_smul]
 
 theorem trace_mul_pow_eq_sum_of_isInternal {f g : Module.End ℂ W} (hfg : Commute f g)
     {ι : Type*} [Fintype ι] [DecidableEq ι] (ev : ι → ℂ)
@@ -123,8 +123,8 @@ theorem trace_mul_pow_eq_sum_of_isInternal {f g : Module.End ℂ W} (hfg : Commu
   have hres : (g * f ^ i).restrict (mapsTo_eigenspace hcomm (ev j)) =
       (ev j) ^ i • g.restrict (mapsTo_eigenspace hfg (ev j)) := by
     ext v
-    have hpow := pow_apply_of_mem_eigenspace v.property i
-    simp [LinearMap.restrict_apply, Module.End.mul_apply, hpow]
+    simp only [LinearMap.restrict_apply, mul_apply_eq_comp, LinearMap.smul_apply]
+    rw [pow_apply_of_mem_eigenspace v.property i, map_smul, Submodule.coe_smul]
   rw [hres, map_smul, smul_eq_mul]
 
 theorem trace_mul_pow_eq_sum {f g : Module.End ℂ W} (hfg : Commute f g) {n : ℕ} (hn : n ≠ 0)

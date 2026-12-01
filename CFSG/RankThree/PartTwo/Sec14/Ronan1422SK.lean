@@ -78,7 +78,7 @@ theorem isPerfect_of_quot {K R : Subgroup G} (_hRK : R ≤ K)
       calc w * g = (g * w * g⁻¹) * g := by rw [hgw]
         _ = g * w := by group
     have hz1 : z = 1 := hcent z hzR (hcomm_of hzd) (hcomm_of hze)
-    set φ := Abelianization.of (G := ↥K)
+    set φ := Group.Abelianization.of (G := ↥K)
     set δ : ↥K := ⟨d, hdK⟩
     set ε : ↥K := ⟨e, heK⟩
     have hφc : ∀ g u : ↥K, φ (g * u * g⁻¹) = φ u := fun g u => by
@@ -105,7 +105,7 @@ theorem isPerfect_of_quot {K R : Subgroup G} (_hRK : R ≤ K)
         Nat.Coprime.pow_right _ (by norm_num)
       exact Nat.eq_one_of_dvd_coprimes hcop h1 h2
     rw [orderOf_eq_one_iff] at hord
-    rw [hD, ← Abelianization.ker_of]
+    rw [hD, ← Group.Abelianization.ker_of]
     exact hord
   rw [eq_top_iff]
   intro k _

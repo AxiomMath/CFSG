@@ -110,10 +110,10 @@ private theorem cen_symm {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (y : Y)
   constructor
   · intro h
     have := congrArg e h
-    simpa only [map_mul, MulEquiv.apply_symm_apply] using this
+    simpa only [map_mul, MulEquiv.apply_symm_apply, commute_iff_eq] using this
   · intro h
     apply e.injective
-    simpa only [map_mul, MulEquiv.apply_symm_apply] using h
+    simpa only [map_mul, MulEquiv.apply_symm_apply, commute_iff_eq] using h
 
 private theorem exists_conj_eq_symm {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {τ : Y}
     {x : X} (h : IsConj τ (e x)) : ∃ g : X, g * x * g⁻¹ = e.symm τ := by

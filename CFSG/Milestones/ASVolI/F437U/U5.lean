@@ -74,7 +74,7 @@ theorem burnsideF437U_U5_frob_u :
 theorem burnsideF437U_U5_iso (y : hypSU h 2 1) (b : HypIndex 2 1) (hb : hypPartner b ≠ b) :
     ∑ a, h.bar (mat y (hypPartner a) b) * mat y a b = 0 := by
   have e := congrFun (congrFun (congrArg mat (inv_mul_cancel y)) (hypPartner b)) b
-  rw [mat_mul, mul_apply, mat_one, one_apply_ne hb] at e
+  rw [mat_mul, Matrix.mul_apply, mat_one, one_apply_ne hb] at e
   simpa only [mat_inv_apply, hypPartner_hypPartner] using e
 
 theorem burnsideF437U_bar_mul_self_eq_zero {c : K} (hc : h.bar c * c = 0) : c = 0 := by
@@ -128,7 +128,7 @@ theorem burnsideF437U_U5_reg (g : hypSU h 2 1)
   have c51 := e ιf₂ ιe₁
   have c22 := e ιe₂ ιe₂
   have c52 := e ιf₂ ιe₂
-  simp only [mul_apply, burnsideF437U_sum5, burnsideF437U_U5_mat_u] at c11 c21 c51 c22 c52
+  simp only [Matrix.mul_apply, burnsideF437U_sum5, burnsideF437U_U5_mat_u] at c11 c21 c51 c22 c52
   simp only [x21, x31, x51, x41, x32, x52, x42, x11, x22] at c11 c21 c51 c22 c52
   simp at c11 c21 c51 c22 c52
   set Y := mat g⁻¹ with hY
@@ -187,7 +187,7 @@ theorem burnsideF437U_U5_reg₁ (g : hypSU h 2 1)
   have c31 := e ιz ιe₁
   have c41 := e ιf₁ ιe₁
   have c51 := e ιf₂ ιe₁
-  simp only [mul_apply, burnsideF437U_sum5, burnsideF437U_U5_mat_u] at c11 c21 c31 c41 c51
+  simp only [Matrix.mul_apply, burnsideF437U_sum5, burnsideF437U_U5_mat_u] at c11 c21 c31 c41 c51
   simp only [x21, x31, x51, x41, ← hl] at c11 c21 c31 c41 c51
   simp at c11 c21 c31 c41 c51
   set Y := mat g⁻¹ with hY
@@ -214,7 +214,7 @@ theorem burnsideF437U_U5_reg₁ (g : hypSU h 2 1)
         have : Y ιe₁ ιe₁ * (1 - l) = 0 := by linear_combination c11 - y2 - y5
         exact (mul_eq_zero.mp this).resolve_right hl1'
       have hone := congrFun (congrFun (congrArg mat (inv_mul_cancel g⁻¹)) ιe₁) ιe₁
-      rw [mat_mul, mul_apply, burnsideF437U_sum5, mat_one, one_apply_eq] at hone
+      rw [mat_mul, Matrix.mul_apply, burnsideF437U_sum5, mat_one, one_apply_eq] at hone
       rw [← hY, y1, y2, y3, y4, y5] at hone
       simp at hone
   obtain ⟨y41, y51, y21⟩ := hcol

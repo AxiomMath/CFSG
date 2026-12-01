@@ -15,8 +15,8 @@ theorem centralizer_mk_eq {M : Type*} [Group M] {H : Subgroup M} {x : M} (hx : x
     Subgroup.centralizer {(⟨x, hx⟩ : H)} = (Subgroup.centralizer {x}).subgroupOf H := by
   ext g
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf,
-    Subgroup.mem_centralizer_singleton_iff, Subtype.ext_iff]
-  rfl
+    Subgroup.mem_centralizer_singleton_iff]
+  exact Submonoid.commute_coe_coe.symm
 
 theorem centralizerIn_eq_of_orbit {n : ℕ} (P : Subgroup (Equiv.Perm (Fin n)))
     {z : Equiv.Perm (Fin n)}

@@ -16,7 +16,7 @@ open CFSG.PSL3Four CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four Su
 def Q8 : Subgroup (Equiv.Perm (Fin 42)) := centralizer {r₄} ⊓ T0
 
 theorem mem_Q8 {t : Equiv.Perm (Fin 42)} : t ∈ Q8 ↔ t * r₄ = r₄ * t ∧ t ∈ T0 := by
-  rw [Q8, mem_inf, mem_centralizer_singleton_iff]
+  rw [Q8, mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem Q8_le_T0 : Q8 ≤ T0 := inf_le_right
 

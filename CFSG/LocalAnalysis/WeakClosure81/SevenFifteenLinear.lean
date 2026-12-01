@@ -185,17 +185,17 @@ private lemma finrank_eq_sum_finrank_range_of_orthogonal [Finite M] {ι : Type*}
   have hΨΦ : ∀ m, Ψ (Φ m) = m := by
     intro m
     show (∑ i, e i m) = m
-    rw [← LinearMap.sum_apply, hsum, Module.End.one_apply]
+    rw [← LinearMap.sum_apply, hsum, one_apply_eq_self]
   have hΦΨ : ∀ f, Φ (Ψ f) = f := by
     intro f
     ext i
     show e i (∑ j, (f j : M)) = (f i : M)
     rw [map_sum, Finset.sum_eq_single i]
     · obtain ⟨x, hx⟩ := (f i).2
-      rw [← hx, ← Module.End.mul_apply, hidem i]
+      rw [← hx, ← mul_apply_eq_comp, hidem i]
     · intro j _ hji
       obtain ⟨x, hx⟩ := (f j).2
-      rw [← hx, ← Module.End.mul_apply, horth i j (Ne.symm hji), LinearMap.zero_apply]
+      rw [← hx, ← mul_apply_eq_comp, horth i j (Ne.symm hji), LinearMap.zero_apply]
     · intro hi
       exact absurd (Finset.mem_univ i) hi
   have hbij : Function.Bijective Φ :=
@@ -223,24 +223,24 @@ theorem exists_eq_sum_of_commute {p : ℕ} [Fact p.Prime] (hp : p ≠ 2)
       ((∑ j ∈ Finset.range p, (σ * τ ^ b.val) ^ j) a) =
       (∑ j ∈ Finset.range p, (σ * τ ^ b.val) ^ j) a := by
     intro b
-    rw [← Module.End.mul_apply, mul_geom_sum_eq_geom_sum hp0 (hphip b)]
+    rw [← mul_apply_eq_comp, mul_geom_sum_eq_geom_sum hp0 (hphip b)]
   have hc : τ ((∑ j ∈ Finset.range p, τ ^ j) a) = (∑ j ∈ Finset.range p, τ ^ j) a := by
-    rw [← Module.End.mul_apply, mul_geom_sum_eq_geom_sum hp0 hτ]
+    rw [← mul_apply_eq_comp, mul_geom_sum_eq_geom_sum hp0 hτ]
   have hw0 : (∑ i ∈ Finset.range p, σ ^ i) ((∑ j ∈ Finset.range p, τ ^ j) a) = 0 := by
     apply hfix
-    · rw [← Module.End.mul_apply, mul_geom_sum_eq_geom_sum hp0 hσ]
+    · rw [← mul_apply_eq_comp, mul_geom_sum_eq_geom_sum hp0 hσ]
     · have hcomm : Commute τ (∑ i ∈ Finset.range p, σ ^ i) :=
         Commute.sum_right _ _ _ fun i _ => hστ.symm.pow_right i
       calc τ ((∑ i ∈ Finset.range p, σ ^ i) ((∑ j ∈ Finset.range p, τ ^ j) a))
           = (τ * (∑ i ∈ Finset.range p, σ ^ i)) ((∑ j ∈ Finset.range p, τ ^ j) a) :=
-            (Module.End.mul_apply _ _ _).symm
+            (mul_apply_eq_comp _ _ _).symm
         _ = ((∑ i ∈ Finset.range p, σ ^ i) * τ) ((∑ j ∈ Finset.range p, τ ^ j) a) := by
             rw [hcomm.eq]
         _ = (∑ i ∈ Finset.range p, σ ^ i) (τ ((∑ j ∈ Finset.range p, τ ^ j) a)) :=
-            Module.End.mul_apply _ _ _
+            mul_apply_eq_comp _ _ _
         _ = (∑ i ∈ Finset.range p, σ ^ i)
               ((τ * (∑ j ∈ Finset.range p, τ ^ j)) a) := by
-            rw [Module.End.mul_apply]
+            rw [mul_apply_eq_comp]
         _ = (∑ i ∈ Finset.range p, σ ^ i) ((∑ j ∈ Finset.range p, τ ^ j) a) := by
             rw [mul_geom_sum_eq_geom_sum hp0 hτ]
   let f : ZMod p → M := fun b => (∑ j ∈ Finset.range p, (σ * τ ^ b.val) ^ j) a
@@ -249,18 +249,18 @@ theorem exists_eq_sum_of_commute {p : ℕ} [Fact p.Prime] (hp : p ≠ 2)
     intro b
     change (σ * τ ^ b.val) ((∑ j ∈ Finset.range p, (σ * τ ^ b.val) ^ j) a) =
       (∑ j ∈ Finset.range p, (σ * τ ^ b.val) ^ j) a
-    rw [← Module.End.mul_apply, mul_geom_sum_eq_geom_sum hp0 (hphip b)]
+    rw [← mul_apply_eq_comp, mul_geom_sum_eq_geom_sum hp0 (hphip b)]
   have hc' : τ c = c := by
     change τ ((∑ j ∈ Finset.range p, τ ^ j) a) = (∑ j ∈ Finset.range p, τ ^ j) a
-    rw [← Module.End.mul_apply, mul_geom_sum_eq_geom_sum hp0 hτ]
+    rw [← mul_apply_eq_comp, mul_geom_sum_eq_geom_sum hp0 hτ]
   have happ : (∑ b : ZMod p, f b) + c = a := by
     have h1 := congr_arg (fun e : Module.End (ZMod 2) M => e a)
       (sum_geom_sum_mul_pow_add_geom_sum (σ := σ) (τ := τ) hστ hτ)
     have hsa : (∑ b : ZMod p, (∑ j ∈ Finset.range p, (σ * τ ^ b.val) ^ j)) a =
         ∑ b : ZMod p, (∑ j ∈ Finset.range p, (σ * τ ^ b.val) ^ j) a :=
       LinearMap.sum_apply Finset.univ _ a
-    rw [LinearMap.add_apply, LinearMap.add_apply, hsa, Module.End.natCast_apply,
-      Module.End.mul_apply] at h1
+    rw [LinearMap.add_apply, LinearMap.add_apply, hsa, natCast_apply_eq_smul,
+      mul_apply_eq_comp] at h1
     rw [hpsmul, hw0, add_zero] at h1
     exact h1
   exact ⟨f, c, hf', hc', happ.symm⟩
@@ -277,7 +277,7 @@ theorem finrank_eq_mul_finrank_ker [Finite M] {p : ℕ} [Fact p.Prime] (hp : p �
     rw [← Nat.cast_smul_eq_nsmul (ZMod 2) p a, natCast_zmod_two_of_odd hpodd, one_smul]
   have hpE : (p : Module.End (ZMod 2) M) = 1 := by
     ext a
-    rw [Module.End.natCast_apply, Module.End.one_apply]
+    rw [natCast_apply_eq_smul, one_apply_eq_self]
     exact hpsmul a
   have hphip : ∀ b : ZMod p, (σ * τ ^ b.val) ^ p = 1 := by
     intro b
@@ -287,7 +287,7 @@ theorem finrank_eq_mul_finrank_ker [Finite M] {p : ℕ} [Fact p.Prime] (hp : p �
   have hNτ : (∑ j ∈ Finset.range p, τ ^ j : Module.End (ZMod 2) M) = 0 := by
     ext a
     rw [LinearMap.zero_apply]
-    exact hτfix _ (by rw [← Module.End.mul_apply, mul_geom_sum_eq_geom_sum hp0 hτ])
+    exact hτfix _ (by rw [← mul_apply_eq_comp, mul_geom_sum_eq_geom_sum hp0 hτ])
   have hsumN : (∑ b : ZMod p, e b) = 1 := by
     change (∑ b : ZMod p, ∑ j ∈ Finset.range p, (σ * τ ^ b.val) ^ j) = 1
     have h1 := sum_geom_sum_mul_pow_add_geom_sum (σ := σ) (τ := τ) hστ hτ
@@ -360,15 +360,15 @@ theorem finrank_eq_mul_finrank_ker [Finite M] {p : ℕ} [Fact p.Prime] (hp : p �
     constructor
     · intro ha
       obtain ⟨x, rfl⟩ := ha
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero, Module.End.one_apply,
-        ← Module.End.mul_apply, mul_geom_sum_eq_geom_sum hp0 (hphip b)]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero, one_apply_eq_self,
+        ← mul_apply_eq_comp, mul_geom_sum_eq_geom_sum hp0 (hphip b)]
     · intro ha
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero, Module.End.one_apply] at ha
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero, one_apply_eq_self] at ha
       have hfixpow : ∀ j : ℕ, ((σ * τ ^ b.val) ^ j) a = a := by
         intro j
         induction j with
-        | zero => rw [pow_zero, Module.End.one_apply]
-        | succ j ih => rw [pow_succ', Module.End.mul_apply, ih, ha]
+        | zero => rw [pow_zero, one_apply_eq_self]
+        | succ j ih => rw [pow_succ', mul_apply_eq_comp, ih, ha]
       refine ⟨a, ?_⟩
       calc (∑ j ∈ Finset.range p, (σ * τ ^ b.val) ^ j) a
           = ∑ j ∈ Finset.range p, ((σ * τ ^ b.val) ^ j) a := LinearMap.sum_apply _ _ _
@@ -397,8 +397,8 @@ theorem finrank_eq_mul_finrank_ker [Finite M] {p : ℕ} [Fact p.Prime] (hp : p �
     have hmap : ∀ x ∈ LinearMap.ker (σ * τ ^ b.val - 1),
         γ x ∈ LinearMap.ker (σ * τ ^ (b + 1).val - 1) := by
       intro x hx
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero, Module.End.one_apply] at hx ⊢
-      rw [← Module.End.mul_apply, ← hγpow b, Module.End.mul_apply, hx]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero, one_apply_eq_self] at hx ⊢
+      rw [← mul_apply_eq_comp, ← hγpow b, mul_apply_eq_comp, hx]
     have hinj : Function.Injective (γ.restrict hmap) := by
       intro x y hxy
       exact Subtype.ext (hγ (Subtype.ext_iff.mp hxy))
@@ -458,7 +458,7 @@ theorem finrank_eq_add_two_mul_finrank_range [Finite M] {p : ℕ} [Fact p.Prime]
   have h2E : (2 : Module.End (ZMod 2) M) = 0 := by
     ext x
     show ((2 : ℕ) : Module.End (ZMod 2) M) x = (0 : Module.End (ZMod 2) M) x
-    rw [Module.End.natCast_apply, LinearMap.zero_apply]
+    rw [natCast_apply_eq_smul, LinearMap.zero_apply]
     rw [← Nat.cast_smul_eq_nsmul (ZMod 2) 2 x, h2zmod, zero_smul]
   have hNσ : σ * (∑ j ∈ Finset.range p, σ ^ j : Module.End (ZMod 2) M) =
       ∑ j ∈ Finset.range p, σ ^ j := mul_geom_sum_eq_geom_sum hp0 hσ
@@ -467,8 +467,8 @@ theorem finrank_eq_add_two_mul_finrank_range [Finite M] {p : ℕ} [Fact p.Prime]
     have hfixpow : ∀ j : ℕ, (σ ^ j) a = a := by
       intro j
       induction j with
-      | zero => rw [pow_zero, Module.End.one_apply]
-      | succ j ih => rw [pow_succ', Module.End.mul_apply, ih, ha]
+      | zero => rw [pow_zero, one_apply_eq_self]
+      | succ j ih => rw [pow_succ', mul_apply_eq_comp, ih, ha]
     calc (∑ j ∈ Finset.range p, σ ^ j) a
         = ∑ j ∈ Finset.range p, (σ ^ j) a := LinearMap.sum_apply _ _ _
       _ = ∑ j ∈ Finset.range p, a := by refine Finset.sum_congr rfl fun j _ => hfixpow j
@@ -476,8 +476,8 @@ theorem finrank_eq_add_two_mul_finrank_range [Finite M] {p : ℕ} [Fact p.Prime]
       _ = a := hpsmul a
   have hNaC : ∀ a : M, (∑ j ∈ Finset.range p, σ ^ j) a ∈ LinearMap.ker (σ - 1) := by
     intro a
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero, Module.End.one_apply,
-      ← Module.End.mul_apply, hNσ]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero, one_apply_eq_self,
+      ← mul_apply_eq_comp, hNσ]
   have hνσpow : ∀ j : ℕ, ν * σ ^ j = σ ^ ((p - 1) * j) * ν := by
     intro j
     induction j with
@@ -500,11 +500,11 @@ theorem finrank_eq_add_two_mul_finrank_range [Finite M] {p : ℕ} [Fact p.Prime]
     rw [hexp, hν, h2ν, sub_zero, h11]
   have hU_le_K : LinearMap.range (ν - 1) ≤ LinearMap.ker (ν - 1) := by
     rintro y ⟨a, rfl⟩
-    rw [LinearMap.mem_ker, ← Module.End.mul_apply, hΨΨ, LinearMap.zero_apply]
+    rw [LinearMap.mem_ker, ← mul_apply_eq_comp, hΨΨ, LinearMap.zero_apply]
   have hC_le_K : LinearMap.ker (σ - 1) ≤ LinearMap.ker (ν - 1) := by
     intro a ha
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero, Module.End.one_apply] at ha
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero, Module.End.one_apply]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero, one_apply_eq_self] at ha
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero, one_apply_eq_self]
     exact hfix a ha
   have hNΨ : (∑ j ∈ Finset.range p, σ ^ j) * (ν - 1) =
       (ν - 1) * (∑ j ∈ Finset.range p, σ ^ j) := by
@@ -515,20 +515,20 @@ theorem finrank_eq_add_two_mul_finrank_range [Finite M] {p : ℕ} [Fact p.Prime]
     obtain ⟨a, rfl⟩ := hcU
     have hcC' : σ ((ν - 1) a) = (ν - 1) a := by
       have h := LinearMap.mem_ker.mp hcC
-      rwa [LinearMap.sub_apply, sub_eq_zero, Module.End.one_apply] at h
+      rwa [LinearMap.sub_apply, sub_eq_zero, one_apply_eq_self] at h
     have h1 : (ν - 1) a = (∑ j ∈ Finset.range p, σ ^ j) ((ν - 1) a) :=
       (hNa ((ν - 1) a) hcC').symm
-    rw [h1, ← Module.End.mul_apply, hNΨ, Module.End.mul_apply]
+    rw [h1, ← mul_apply_eq_comp, hNΨ, mul_apply_eq_comp]
     exact LinearMap.mem_ker.mp (hC_le_K (hNaC a))
   have hK_le : LinearMap.ker (ν - 1) ≤ LinearMap.ker (σ - 1) ⊔ LinearMap.range (ν - 1) := by
     intro a ha
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero, Module.End.one_apply] at ha
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero, one_apply_eq_self] at ha
     obtain ⟨m, hm⟩ := hpodd
     set c : M := (∑ j ∈ Finset.range p, σ ^ j) a with hcdef
     have hcCmem : c ∈ LinearMap.ker (σ - 1) := hcdef.symm ▸ hNaC a
     have hcC : σ c = c := by
       have h := LinearMap.mem_ker.mp hcCmem
-      rwa [LinearMap.sub_apply, sub_eq_zero, Module.End.one_apply] at h
+      rwa [LinearMap.sub_apply, sub_eq_zero, one_apply_eq_self] at h
     have hNc : (∑ j ∈ Finset.range p, σ ^ j) c = c := hNa c hcC
     have hcc0 : c + c = 0 := hxx c
     set w : M := a + c with hwdef
@@ -544,8 +544,8 @@ theorem finrank_eq_add_two_mul_finrank_range [Finite M] {p : ℕ} [Fact p.Prime]
       intro j hj
       have hjlt : j < m := Finset.mem_range.mp hj
       have hjp : j + 1 ≤ p := Nat.succ_le_of_lt (Nat.lt_trans hjlt hmp)
-      rw [LinearMap.sub_apply, Module.End.one_apply, ← Module.End.mul_apply, hνσpow (j + 1),
-        Module.End.mul_apply, hνw, pow_pred_mul_eq hp0 hσ hjp]
+      rw [LinearMap.sub_apply, one_apply_eq_self, ← mul_apply_eq_comp, hνσpow (j + 1),
+        mul_apply_eq_comp, hνw, pow_pred_mul_eq hp0 hσ hjp]
       rw [add_comm j 1, Nat.sub_sub, sub_eq_add_neg, hneg]
     have hB : ∑ j ∈ Finset.range m, (σ ^ (p - 1 - j)) w =
         ∑ j ∈ Finset.range m, (σ ^ (m + 1 + j)) w := by
@@ -571,7 +571,7 @@ theorem finrank_eq_add_two_mul_finrank_range [Finite M] {p : ℕ} [Fact p.Prime]
           (∑ i ∈ Finset.range (p - 1), (σ ^ (i + 1)) w) + w := by
         have h := Finset.sum_range_succ' (fun i => (σ ^ i) w) (p - 1)
         rw [show p - 1 + 1 = p from Nat.succ_pred_eq_of_pos hp0, pow_zero,
-          Module.End.one_apply] at h
+          one_apply_eq_self] at h
         rw [← h, LinearMap.sum_apply]
       have hzero : (∑ i ∈ Finset.range (p - 1), (σ ^ (i + 1)) w) + w = 0 := by
         rw [← hNwS]

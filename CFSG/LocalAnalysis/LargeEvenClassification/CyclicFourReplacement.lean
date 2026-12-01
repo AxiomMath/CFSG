@@ -415,7 +415,7 @@ theorem cyclic_four_replacement_normal {S : Type*} [Group S]
   intro s _ a ha
   rcases Set.mem_insert_iff.mp ha with rfl | ha
   · have hxmem : (x : S) ^ 2 ∈ A₀ := Subgroup.subset_closure (Set.mem_insert _ _)
-    exact hA₀le (Subgroup.Normal.conj_mem inferInstance _ hxmem s)
+    exact hA₀le ((inferInstance : A₀.Normal).conj_mem _ hxmem s)
   · rw [Set.mem_singleton_iff.mp ha]
     obtain ⟨b, hb, heven⟩ := cyclic_four_scalar_conjugate_long_even A hcommutative
       hselfCentralizing n coordinates t hsquare hscalar s

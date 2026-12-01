@@ -260,7 +260,8 @@ theorem card_mul_pow_of_rkIdx {G : Type} [Group G] [Finite G] (H : Subgroup G)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hdvd : H.index ∣ 2 ^ 8 := hG ▸ H.index_dvd_card
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  have hk : rkIdx H = j := by rw [rkIdx, hj, padicValNat.prime_pow]
+  have hk : rkIdx H = j := by
+    rw [rkIdx, hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rw [hk, ← hG, ← H.index_mul_card, hj, mul_comm]
 
 private def linEquivOne {t : MulAut (Multiplicative (Matrix (Fin 2) (Fin 2) F))}

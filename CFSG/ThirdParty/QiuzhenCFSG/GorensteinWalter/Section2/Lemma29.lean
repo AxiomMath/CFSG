@@ -594,7 +594,7 @@ private lemma componentLayerOf_eq_bot_of_kleinFour_hVE
     rcases (Subgroup.mem_map).mp hx with ⟨y, hyP, hxy⟩
     have hyE : y ∈ E' := hPleE' hyP
     have hconjE : (h : N) * y * (h : N)⁻¹ ∈ E' :=
-      Subgroup.Normal.conj_mem hE'normal y hyE h
+      hE'normal.conj_mem y hyE h
     have hxeq : x = h * y * h⁻¹ := by
       simpa [MulAut.conj_apply] using hxy.symm
     rw [hxeq]

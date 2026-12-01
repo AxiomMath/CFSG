@@ -131,9 +131,9 @@ theorem centralizerCondition_map {G' : Type*} [Group G'] (φ : G ≃* G') {F : T
       Subgroup.mem_centralizer_singleton_iff]
     constructor
     · intro h
-      rw [← map_mul, ← map_mul, h]
+      exact h.map φ.toMonoidHom
     · intro h
-      exact φ.injective (by rw [map_mul, map_mul, h])
+      exact φ.injective (by rw [map_mul, map_mul, h.eq])
   have hn : ∀ S : Subgroup G, (Subgroup.normalizer (S : Set G)).map φ.toMonoidHom =
       Subgroup.normalizer ((S.map φ.toMonoidHom : Subgroup G') : Set G') := fun S =>
     (Subgroup.map_equiv_normalizer_eq S φ)

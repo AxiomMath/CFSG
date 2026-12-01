@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Recognition.PresentedWords
 public import Certificates.Data.ChengHeldONRels
+public import Certificates.Certificate6135
 
 public section
 
@@ -11,6 +12,11 @@ open CFSG.CosetTable CFSG.Sporadic.Recognition.PresentedWords
 
 abbrev ONPres : Type := PG 8 onRels
 
+/-- The coset-table certificate `Certificates.certificate6135` shows that `ONPres = PG 8 onRels`
+is finite; this is a global instance so that the finiteness of `ONPres` need not be assumed
+locally. -/
+instance ChengHeldONPres_finite : Finite ONPres := Certificates.certificate6135.1
+
 theorem range_pgHom {G : Type*} [Group G] (x : Fin 8 → G) (hx : ∀ w ∈ onRels, wprod x w = 1) :
     (pgHom x hx).range = Subgroup.closure (Set.range x) := by
   rw [MonoidHom.range_eq_map, ← PresentedGroup.closure_range_of, MonoidHom.map_closure,
@@ -19,7 +25,7 @@ theorem range_pgHom {G : Type*} [Group G] (x : Fin 8 → G) (hx : ∀ w ∈ onRe
   ext i
   simp [pgHom_of]
 
-theorem exists_mulEquiv_closure {G : Type*} [Group G] [Finite ONPres]
+theorem exists_mulEquiv_closure {G : Type*} [Group G]
     (hP : Nat.card ONPres ≤ 512) (x : Fin 8 → G) (hx : ∀ w ∈ onRels, wprod x w = 1)
     (hc : 512 ≤ Nat.card (Subgroup.closure (Set.range x))) :
     Nonempty (ONPres ≃* Subgroup.closure (Set.range x)) := by

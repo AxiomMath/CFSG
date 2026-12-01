@@ -26,12 +26,12 @@ theorem natCard_inf_centralizer_eq_of_mulEquiv {G X : Type*} [Group G] [Group X]
       invFun := fun y => ⟨(e.symm y : G), mem_inf.2 ⟨(e.symm y).2, ?_⟩⟩
       left_inv := fun x => Subtype.ext (by simp)
       right_inv := fun y => Subtype.ext (by simp) }
-  · rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+  · rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (mem_centralizer_singleton_iff.1 (mem_inf.1 x.2).2)
-  · have h := congrArg (fun z => ((e.symm z : M) : G)) (mem_centralizer_singleton_iff.1 y.2)
+    exact Subtype.ext (mem_centralizer_singleton_iff.1 (mem_inf.1 x.2).2).eq
+  · have h := congrArg (fun z => ((e.symm z : M) : G)) (mem_centralizer_singleton_iff.1 y.2).eq
     simp only [map_mul, MulEquiv.symm_apply_apply, Subgroup.coe_mul] at h
-    exact mem_centralizer_singleton_iff.2 h
+    exact mem_centralizer_singleton_iff.2 ((commute_iff_eq _ _).2 h)
 
 theorem card_centralizer_dvd_four_mul_of_cover_prime {Y R : Type*} [Group Y] [Group R]
     {Z Y' : Subgroup Y} [(Z.subgroupOf Y').Normal] (hY' : Y'.index = 2) (hZY' : Z ≤ Y')
@@ -76,11 +76,10 @@ theorem card_centralizer_dvd_four_mul_of_cover_prime {Y R : Type*} [Group Y] [Gr
     rintro _ ⟨t, ht, rfl⟩
     have ht' : (t : Y) ∈ centralizer ({y} : Set Y) :=
       Subgroup.mem_subgroupOf.1 (SetLike.mem_coe.1 ht)
-    have htc : (t : Y) * y = y * t := (mem_centralizer_singleton_iff (G := Y)).1 ht'
-    refine (mem_centralizer_singleton_iff (G := R)).2 ?_
-    rw [← map_mul, ← map_mul]
+    have htc : Commute (t : Y) y := (mem_centralizer_singleton_iff (G := Y)).1 ht'
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext htc
+    exact Subtype.ext htc.eq
   have h6 : Nat.card (q.ker ⊓ (centralizer ({y} : Set Y)).subgroupOf Y' : Subgroup Y') ∣ 2 := by
     have hle : q.ker ⊓ (centralizer ({y} : Set Y)).subgroupOf Y' ≤ Z.subgroupOf Y' :=
       fun g hg => Subgroup.mem_subgroupOf.2

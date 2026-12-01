@@ -148,14 +148,14 @@ theorem fix_zpow {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     ((g ^ k : LinearMap.GeneralLinearGroup (ZMod 2) V) : Module.End (ZMod 2) V) v = v := by
   have hinv : ((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) : Module.End (ZMod 2) V) v = v := by
     conv_lhs => rw [← h]
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]
     rfl
   induction k using Int.induction_on with
   | zero => simp
   | succ n ih =>
-    rw [zpow_add_one, Units.val_mul, Module.End.mul_apply, h, ih]
+    rw [zpow_add_one, Units.val_mul, mul_apply_eq_comp, h, ih]
   | pred n ih =>
-    rw [zpow_sub_one, Units.val_mul, Module.End.mul_apply, hinv, ih]
+    rw [zpow_sub_one, Units.val_mul, mul_apply_eq_comp, hinv, ih]
 
 theorem fix_iff_comm (hch : IsChiefFactorUnder 2 Y A B) (hAB : A ≤ normalizer (B : Set X))
     (u : ↥Y) (a : ↥A) :

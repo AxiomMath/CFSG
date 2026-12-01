@@ -106,7 +106,7 @@ theorem pow_three_eq_one_of_commute_of_not_big_or_fixed [Finite K] (hK : Nat.car
       have h1 : spRep E d s = s := CFSG.RankThree.Classical.mem_fixSub.mp hs.1 d hd
       have h1' : spEnd (d : StatedSp r K) s = s := h1
       change spEnd (d : StatedSp r K) (spEnd g s) = spEnd g s
-      rw [← Module.End.mul_apply, ← hgcomm d d.2, Module.End.mul_apply, h1']
+      rw [← mul_apply_eq_comp, ← hgcomm d d.2, mul_apply_eq_comp, h1']
     · rw [SetLike.mem_coe, LinearMap.BilinForm.mem_orthogonal_iff]
       intro u hu
       have hu0 : u = 0 := by
@@ -117,7 +117,7 @@ theorem pow_three_eq_one_of_commute_of_not_big_or_fixed [Finite K] (hK : Nat.car
   have hinj : Function.Injective (spEnd g) := by
     intro a b hab
     have := congrArg (spEnd g⁻¹) hab
-    simpa [← Module.End.mul_apply, ← spEnd_mul, spEnd_one] using this
+    simpa [← mul_apply_eq_comp, ← spEnd_mul, spEnd_one] using this
   have hall : ∀ v, spEnd (g ^ 3) v = v := by
     intro v
     have hv : v ∈ ⨆ i, spInnerSummand 3 E i := by

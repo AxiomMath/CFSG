@@ -32,11 +32,11 @@ theorem model : Model letP E (wE (fP m24a m24b)) ∧
 
 theorem factorization_three : (244823040 : ℕ).factorization 3 = 3 := by
   rw [Nat.factorization_def _ Nat.prime_three]
-  have h : padicValNat 3 9067520 = 0 := padicValNat.eq_zero_of_not_dvd (by norm_num)
+  have h : multiplicity 3 9067520 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
   rw [show (244823040 : ℕ) = 3 * (3 * (3 * 9067520)) by norm_num,
-    padicValNat_base_mul (by norm_num) (by norm_num),
-    padicValNat_base_mul (by norm_num) (by norm_num),
-    padicValNat_base_mul (by norm_num) (by norm_num), h]
+    multiplicity_base_mul (by norm_num) (by norm_num),
+    multiplicity_base_mul (by norm_num) (by norm_num),
+    multiplicity_base_mul (by norm_num) (by norm_num), h]
 
 theorem sporKRestCover_three :
     SporKRestCover 3 ↥NativeSporadic.M24 := by

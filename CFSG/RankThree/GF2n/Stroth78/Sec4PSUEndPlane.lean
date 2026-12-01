@@ -47,7 +47,7 @@ theorem aVec_add_rhoLin_add_rhoLin_eq_zero (S : Setting z E F) {a : G} {w : ℕ}
   obtain ⟨s, hs⟩ : ∃ s, s = rhoLin S (ρ * ρ) (aVec S h.mem_Q) := ⟨_, rfl⟩
   rw [← hq, ← hs]
   have hsq : s = rhoLin S ρ q := by
-    rw [hs, hq, rhoLin_mul, LinearEquiv.mul_apply]
+    rw [hs, hq, rhoLin_mul, mul_apply_eq_comp]
   have hp0 : aVec S h.mem_Q ≠ 0 := aV_ne_zero S h.mem_Q h.not_mem_ZQ
   have hq0 : q ≠ 0 := by
     rw [hq]

@@ -155,7 +155,7 @@ theorem i265StdAt_of_fact (hF : FactS) (p : ℕ) : I265StdAt G p := by
       x1 := fun h => hx1 (congrArg Subtype.val h)
       xcen := fun g => Subtype.ext (by
         have := Subgroup.mem_centralizer_singleton_iff.1 (hHx g.2)
-        simpa using this)
+        simpa using this.eq)
       centB := fun c hc => by
         rw [centMod_subgroupOf_iff hp hLH hHN c, mem_zpowers_subgroupOf_iff]
         exact hcm (c : G) (Subgroup.mem_subgroupOf.1 hc)

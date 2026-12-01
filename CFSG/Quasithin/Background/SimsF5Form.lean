@@ -310,7 +310,7 @@ private noncomputable def toO : ↥OVq →* ↥(TauCeti.QuadraticMap.orthogonalG
     (TauCeti.QuadraticMap.orthogonalGroup QV) fun g => (mem_OVq_iff g).mp g.2
 
 private noncomputable def Φ' : ↥OVq →*
-    (ZMod 3)ˣ × Multiplicative (TauCeti.SquareClassGroup (ZMod 3)) :=
+    (ZMod 3)ˣ × TauCeti.MultiplicativeSquareClassGroup (ZMod 3) :=
   (CFSG.ClassicalInvolution.detSpinorNorm QV_nondeg').comp toO
 
 private theorem mem_MDot_iff_Φ' (x : ↥OVq) : (x : GL6) ∈ MDot ↔ Φ' x = 1 :=
@@ -340,8 +340,9 @@ private theorem unitOfInvertible_QV (v : ReflVec) :
 private theorem Φ'_rOVq (v : ReflVec) :
     Φ' (rOVq v) = (-1, TauCeti.squareClassHom (epsU v)) := by
   let := invQV v
-  rw [Φ', MonoidHom.comp_apply, toO_rOVq,
-    CFSG.ClassicalInvolution.detSpinorNorm_reflectionOrthogonal, unitOfInvertible_QV]
+  show (CFSG.ClassicalInvolution.detSpinorNorm QV_nondeg') (toO (rOVq v)) =
+    (-1, TauCeti.squareClassHom (epsU v))
+  rw [toO_rOVq, CFSG.ClassicalInvolution.detSpinorNorm_reflectionOrthogonal, unitOfInvertible_QV]
 
 private theorem epsU_eq (v : ReflVec) : epsU v = if qV v.1 = -1 then -1 else 1 := by
   by_cases h : qV v.1 = -1
@@ -372,11 +373,12 @@ private theorem Φ'_prod (l : List ReflVec) :
     rfl
   | cons v l ih =>
     rw [List.map_cons, List.prod_cons, map_mul, Φ'_rOVq, ih, List.length_cons, List.map_cons,
-      List.prod_cons, map_mul, pow_succ', Prod.mk_mul_mk]
+      List.prod_cons, map_mul, pow_succ']
+    rfl
 
 private theorem squareClassHom_neg_one_pow (k : ℕ) :
     TauCeti.squareClassHom ((-1 : (ZMod 3)ˣ) ^ k) = 1 ↔ Even k := by
-  rw [TauCeti.squareClassHom_apply, ofAdd_eq_one, TauCeti.squareClass_eq_zero_iff]
+  rw [TauCeti.squareClassHom_eq_one_iff]
   constructor
   · intro h
     by_contra hk

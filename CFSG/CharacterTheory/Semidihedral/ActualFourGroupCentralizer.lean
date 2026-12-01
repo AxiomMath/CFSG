@@ -107,7 +107,8 @@ theorem original_odd_le_centralizer (a : Fˣ)
     (MatrixTorus.OddSemilinear_le_centralizer F A
       (MatrixTorus.originalCoefficient F a A hfix) hy)
   apply Subgroup.mem_centralizer_singleton_iff.mpr
-  simpa only [map_mul, MulEquiv.coe_toMonoidHom, MatrixTorus.originalModelEquiv_u] using
+  simpa only [Commute, SemiconjBy, map_mul, MulEquiv.coe_toMonoidHom,
+    MatrixTorus.originalModelEquiv_u] using
     congrArg (MatrixTorus.originalModelEquiv F a A hfix) h
 
 theorem original_odd_card [Finite F] (a : Fˣ)
@@ -153,11 +154,11 @@ theorem original_centralizer_card [Finite F] (a : Fˣ)
   toFun z := ⟨e z, by
     apply Subgroup.mem_centralizer_singleton_iff.mpr
     have h := congrArg e (Subgroup.mem_centralizer_singleton_iff.mp z.property)
-    simpa only [map_mul, hxy] using h⟩
+    simpa only [Commute, SemiconjBy, map_mul, hxy] using h⟩
   invFun z := ⟨e.symm z, by
     apply Subgroup.mem_centralizer_singleton_iff.mpr
     apply e.injective
-    simpa only [map_mul, hxy, MulEquiv.apply_symm_apply] using
+    simpa only [Commute, SemiconjBy, map_mul, hxy, MulEquiv.apply_symm_apply] using
       Subgroup.mem_centralizer_singleton_iff.mp z.property⟩
   left_inv z := Subtype.ext (e.symm_apply_apply z)
   right_inv z := Subtype.ext (e.apply_symm_apply z)
@@ -263,7 +264,7 @@ theorem B_le_centralizer {t : G} (s : C t) (a : Fˣ)
   apply Subgroup.mem_centralizer_singleton_iff.mpr
   have h := congrArg Psi (Subgroup.mem_centralizer_singleton_iff.mp
     (original_odd_le_centralizer F A a hfix hy))
-  simpa only [map_mul, MulEquiv.coe_toMonoidHom, hPsi] using h
+  simpa only [Commute, SemiconjBy, map_mul, MulEquiv.coe_toMonoidHom, hPsi] using h
 
 theorem B_card [Finite F] {t : G} (a : Fˣ)
     (hfix : ∀ sigma : A, (sigma : F ≃+* F) (a : F) = a)
@@ -487,8 +488,8 @@ theorem four_group_order_valuations (p f a b h : ℕ)
   have hp2 : p ≠ 2 := by
     intro h
     exact (by decide : ¬Odd (2 : ℕ)) (h ▸ hpodd)
-  have ht : padicValNat p 2 = 0 :=
-    padicValNat.eq_zero_of_not_dvd (fun h => hp2 ((Nat.prime_dvd_prime_iff_eq hp
+  have ht : multiplicity p 2 = 0 :=
+    multiplicity_eq_zero_of_not_dvd (fun h => hp2 ((Nat.prime_dvd_prime_iff_eq hp
       Nat.prime_two).mp h))
   have hqpos : 1 < p ^ f := Nat.one_lt_pow (by omega) hp.one_lt
   have hq : p ^ f ≠ 0 := by omega
@@ -498,22 +499,23 @@ theorem four_group_order_valuations (p f a b h : ℕ)
   have htor : MatrixTorus.torusSize (p ^ f) ≠ 0 := by
     unfold MatrixTorus.torusSize
     split_ifs <;> omega
-  have hvq : padicValNat p (p ^ f) = f := padicValNat.prime_pow f
-  have hvsq : padicValNat p ((p ^ f) ^ 2 - 1) = 0 :=
-    padicValNat.eq_zero_of_not_dvd (prime_not_dvd_square_sub_one p f hp hf)
-  have hvtor : padicValNat p (MatrixTorus.torusSize (p ^ f)) = 0 :=
-    padicValNat.eq_zero_of_not_dvd (prime_not_dvd_torusSize p f hp hf)
+  have hvq : multiplicity p (p ^ f) = f := Nat.multiplicity_prime_pow f
+  have hvsq : multiplicity p ((p ^ f) ^ 2 - 1) = 0 :=
+    multiplicity_eq_zero_of_not_dvd (prime_not_dvd_square_sub_one p f hp hf)
+  have hvtor : multiplicity p (MatrixTorus.torusSize (p ^ f)) = 0 :=
+    multiplicity_eq_zero_of_not_dvd (prime_not_dvd_torusSize p f hp hf)
   constructor
-  · simp only [padicValNat.mul (by positivity :
+  · simp only [Nat.padicValNat_def, Nat.multiplicity_mul (by positivity :
       2 * a * b * h * p ^ f ≠ 0) hsq,
-      padicValNat.mul (by positivity : 2 * a * b * h ≠ 0) hq,
-      padicValNat.mul (by positivity : 2 * a * b ≠ 0) hh,
-      padicValNat.mul (by positivity : 2 * a ≠ 0) hb,
-      padicValNat.mul (by decide : (2 : ℕ) ≠ 0) ha, ht, hvq, hvsq,
+      Nat.multiplicity_mul (by positivity : 2 * a * b * h ≠ 0) hq,
+      Nat.multiplicity_mul (by positivity : 2 * a * b ≠ 0) hh,
+      Nat.multiplicity_mul (by positivity : 2 * a ≠ 0) hb,
+      Nat.multiplicity_mul (by decide : (2 : ℕ) ≠ 0) ha, ht, hvq, hvsq,
       zero_add, add_zero]
-  · simp only [padicValNat.mul (by positivity : 2 * a * h ≠ 0) htor,
-      padicValNat.mul (by positivity : 2 * a ≠ 0) hh,
-      padicValNat.mul (by decide : (2 : ℕ) ≠ 0) ha, ht, hvtor, zero_add, add_zero]
+  · simp only [Nat.padicValNat_def, Nat.multiplicity_mul (by positivity : 2 * a * h ≠ 0) htor,
+      Nat.multiplicity_mul (by positivity : 2 * a ≠ 0) hh,
+      Nat.multiplicity_mul (by decide : (2 : ℕ) ≠ 0) ha, ht, hvtor,
+      zero_add, add_zero]
 
 theorem four_group_order_valuation_identity (p f a b h : ℕ)
     (hp : p.Prime) (hpodd : Odd p) (hf : 1 ≤ f)

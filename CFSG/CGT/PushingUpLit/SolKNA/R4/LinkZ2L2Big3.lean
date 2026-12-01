@@ -142,7 +142,8 @@ theorem Z2SetR.exists_conj_le_edgeCent (hs : Z2SetR r n R S t J u R₀ T₀ P) {
       x * h * x⁻¹ ∈ Subgroup.centralizer ({x * w * x⁻¹} : Set Y) := by
     intro x h w
     rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
-      aux_conj_comm_iff]
+      commute_iff_eq, commute_iff_eq]
+    exact (aux_conj_comm_iff x h w).symm
   have hPN : (P : Subgroup Y) ≤ Subgroup.normalizer
       ((Subgroup.centralizer ({t} : Set Y) ⊓ Subgroup.centralizer ({u} : Set Y) : Subgroup Y) :
         Set Y) := by

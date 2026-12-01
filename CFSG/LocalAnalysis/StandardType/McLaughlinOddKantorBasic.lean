@@ -28,10 +28,10 @@ variable {p : ℕ} [Fact p.Prime] {V : Type*} [AddCommGroup V] [Module (ZMod p) 
     rintro a b ⟨ha, ha1, ha2⟩ ⟨hb, hb1, hb2⟩
     refine ⟨T.mul_mem ha hb, fun x => ?_, fun x hx => ?_⟩
     · have : (a * b) x - x = (a (b x) - b x) + (b x - x) := by
-        rw [LinearEquiv.mul_apply]; abel
+        rw [mul_apply_eq_comp]; abel
       rw [this]
       exact X.add_mem (ha1 _) (hb1 x)
-    · rw [LinearEquiv.mul_apply, hb2 x hx, ha2 x hx]
+    · rw [mul_apply_eq_comp, hb2 x hx, ha2 x hx]
   one_mem' := ⟨T.one_mem, fun x => by simp, fun x _ => rfl⟩
   inv_mem' := by
     rintro a ⟨ha, ha1, ha2⟩
@@ -50,7 +50,7 @@ theorem unip_pow_apply {X : Submodule (ZMod p) V} {g : V ≃ₗ[ZMod p] V}
   induction k with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ', LinearEquiv.mul_apply, ih, map_add, map_nsmul, h2 _ (h1 x), succ_nsmul]
+    rw [pow_succ', mul_apply_eq_comp, ih, map_add, map_nsmul, h2 _ (h1 x), succ_nsmul]
     abel
 
 theorem eq_one_of_unip {T : Subgroup (V ≃ₗ[ZMod p] V)} (hT : NoNormalExpP T)
@@ -62,12 +62,12 @@ theorem eq_one_of_unip {T : Subgroup (V ≃ₗ[ZMod p] V)} (hT : NoNormalExpP T)
       have hainv : ∀ y, a⁻¹ y = a.symm y := fun _ => rfl
       refine ⟨T.mul_mem (T.mul_mem ha hnT) (T.inv_mem ha), fun x => ?_, fun x hx => ?_⟩
       · have : (a * n * a⁻¹) x - x = a (n (a.symm x) - a.symm x) := by
-          rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hainv, map_sub,
+          rw [mul_apply_eq_comp, mul_apply_eq_comp, hainv, map_sub,
             LinearEquiv.apply_symm_apply]
         rw [this]
         exact hX a ha _ (hn1 _)
       · have hx' : a.symm x ∈ X := hX a⁻¹ (T.inv_mem ha) x hx
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hainv, hn2 _ hx',
+        rw [mul_apply_eq_comp, mul_apply_eq_comp, hainv, hn2 _ hx',
           LinearEquiv.apply_symm_apply]
     · obtain ⟨-, hn1, hn2⟩ := hn
       refine LinearEquiv.ext fun x => ?_
@@ -199,7 +199,7 @@ theorem mem_fixSub_closure (hD : ∀ t ∈ D, ∃ v f, IsTransvectionWith t v f)
       (fun a b _ _ ha hb => ?_) (fun a _ ha => ?_) hg
     · obtain ⟨v, f, h⟩ := hD t ht
       rw [h.2.2.2, hx t ht v f h, zero_smul, add_zero]
-    · rw [LinearEquiv.mul_apply, hb, ha]
+    · rw [mul_apply_eq_comp, hb, ha]
     · change a.symm x = x
       rw [LinearEquiv.symm_apply_eq, ha]
 
@@ -211,7 +211,7 @@ theorem sub_mem_cenSpan (hD : ∀ t ∈ D, ∃ v f, IsTransvectionWith t v f) {g
     rw [h.2.2.2, add_sub_cancel_left]
     exact Submodule.smul_mem _ _ (center_mem_cenSpan ht h)
   · have : (a * b) x - x = (a (b x) - b x) + (b x - x) := by
-      rw [LinearEquiv.mul_apply]; abel
+      rw [mul_apply_eq_comp]; abel
     rw [this]
     exact Submodule.add_mem _ (ha _) (hb x)
   · have h := ha (a.symm x)

@@ -601,7 +601,7 @@ theorem diagonal_mul_one_add_single_mul_diagonal {n : ℕ} (d d' : Fin n → E) 
     Matrix.diagonal_apply, Matrix.single_apply]
   by_cases hax : a = x <;> by_cases hby : b = y <;> by_cases hxy : x = y
   all_goals simp_all
-  all_goals (subst_vars; ring)
+  subst_vars; ring
 
 theorem Dm_conj_single {μ : E} (hμ0 : μ ≠ 0) (a b : Fin 4) (t : E) :
     Dm μ * (1 + Matrix.single a b t) * Dinv μ =
@@ -789,7 +789,7 @@ theorem coe_iota4SL_usbSL_upper (c : E) :
   simp only [blockMat_apply, Dm, Dinv, Matrix.diagonal_mul, Matrix.mul_diagonal]
   fin_cases a <;> fin_cases b
   all_goals simp [CFSG.LinearGroups.coe_transvection, Matrix.add_apply, hμ0]
-  all_goals field_simp
+  field_simp
 
 include hθ in
 theorem coe_iota4SL_usbSL_lower (c : E) :
@@ -801,7 +801,7 @@ theorem coe_iota4SL_usbSL_lower (c : E) :
   simp only [blockMat_apply, Dm, Dinv, Matrix.diagonal_mul, Matrix.mul_diagonal]
   fin_cases a <;> fin_cases b
   all_goals simp [CFSG.LinearGroups.coe_transvection, Matrix.add_apply, hμ0]
-  all_goals field_simp
+  field_simp
 
 end Short4
 

@@ -62,7 +62,7 @@ theorem mem_sup_of_quot_gen (N : Subgroup H) [N.Normal] (hN : Odd (Nat.card N)) 
     rw [QuotientGroup.eq]
     have : (v⁻¹ * h')⁻¹ * h' = h'⁻¹ * v * h'⁻¹⁻¹ := by group
     rw [this]
-    exact Subgroup.Normal.conj_mem inferInstance v hvN h'⁻¹
+    exact Subgroup.Normal.conj_mem v hvN h'⁻¹
   have hle : (⊤ : Subgroup (H ⧸ N)) ≤ Λ.map (QuotientGroup.mk' N) := by
     rw [← hgen]
     refine sup_le (fun q hq => key hx q hq ?_) (fun q hq => key hy q hq ?_)

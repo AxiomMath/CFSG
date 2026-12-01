@@ -49,7 +49,8 @@ theorem map_fixedPoints_conjOn (g : G) :
 theorem fixedPoints_conjOn_eq (g : G) :
     fixedPoints (conjOn N g) = (centralizer ({g} : Set G)).subgroupOf N := by
   ext n
-  rw [mem_fixedPoints_conjOn, mem_subgroupOf, mem_centralizer_singleton_iff, eq_comm]
+  rw [mem_fixedPoints_conjOn, mem_subgroupOf, mem_centralizer_singleton_iff, commute_iff_eq]
+  exact eq_comm
 
 theorem conjOn_eq_one_iff {g : G} : conjOn N g = 1 ↔ g ∈ centralizer (N : Set G) := by
   rw [mem_centralizer_iff]

@@ -189,8 +189,9 @@ variable {f}
 theorem inclMat_transpose_mul (hf : Function.Injective f) :
     (inclMat (K := K) f)ᵀ * inclMat (K := K) f = 1 := by
   ext b b'
-  simp only [inclMat, mul_apply, transpose_apply, of_apply, mul_ite, mul_one, mul_zero]
-  rw [Finset.sum_ite_eq' Finset.univ (f b'), ite_eq_left (Finset.mem_univ _), one_apply]
+  simp only [Matrix.mul_apply, Matrix.transpose_apply, inclMat, Matrix.of_apply, mul_ite,
+    mul_one, mul_zero]
+  rw [Finset.sum_ite_eq' Finset.univ (f b'), ite_eq_left (Finset.mem_univ _), Matrix.one_apply]
   by_cases h : b = b'
   · subst h
     simp
@@ -199,7 +200,7 @@ theorem inclMat_transpose_mul (hf : Function.Injective f) :
 theorem inclMat_mul_single_mul_transpose (i j : Fin m) (a : K) :
     inclMat (K := K) f * single i j a * (inclMat (K := K) f)ᵀ = single (f i) (f j) a := by
   ext x y
-  simp only [inclMat, mul_apply, transpose_apply, of_apply, single_apply]
+  simp only [Matrix.mul_apply, Matrix.transpose_apply, inclMat, Matrix.of_apply, single_apply]
   rw [Finset.sum_eq_single j]
   · rw [Finset.sum_eq_single i]
     · by_cases hx : x = f i <;> by_cases hy : y = f j <;> simp [hx, hy, eq_comm]

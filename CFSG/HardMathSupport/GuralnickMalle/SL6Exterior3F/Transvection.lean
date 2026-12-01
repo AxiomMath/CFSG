@@ -93,7 +93,7 @@ lemma mul_eq_zero_of_commute_of_finrank_range_eq_one {V : Type*} [AddCommGroup V
     eq_span_singleton_of_mem_of_finrank_eq_one hy hv_mem hv_ne
   have hxu : x u = 0 := by
     obtain ⟨w, rfl⟩ := LinearMap.mem_range.mp hu_mem
-    rw [← Module.End.mul_apply, hx2]
+    rw [← mul_apply_eq_comp, hx2]
     rfl
   by_contra hxy
   have hne : ∃ w, (x * y) w ≠ 0 := by
@@ -103,7 +103,7 @@ lemma mul_eq_zero_of_commute_of_finrank_range_eq_one {V : Type*} [AddCommGroup V
   have hyw : y w ∈ K ∙ v := hy_span ▸ LinearMap.mem_range_self y w
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hyw
   have hxw : (x * y) w = c • x v := by
-    rw [Module.End.mul_apply, ← hc, map_smul]
+    rw [mul_apply_eq_comp, ← hc, map_smul]
   have hcne : c ≠ 0 := by
     intro hc0
     exact hw (by rw [hxw, hc0, zero_smul])
@@ -116,20 +116,20 @@ lemma mul_eq_zero_of_commute_of_finrank_range_eq_one {V : Type*} [AddCommGroup V
   obtain ⟨d, hd⟩ := Submodule.mem_span_singleton.mp hxw'
   have hdne : d ≠ 0 := by
     intro hd0
-    exact hw' (by rw [Module.End.mul_apply, ← hd, hd0, zero_smul, map_zero])
+    exact hw' (by rw [mul_apply_eq_comp, ← hd, hd0, zero_smul, map_zero])
   have hyu : y u ≠ 0 := by
     intro hyu0
-    exact hw' (by rw [Module.End.mul_apply, ← hd, map_smul, hyu0, smul_zero])
+    exact hw' (by rw [mul_apply_eq_comp, ← hd, map_smul, hyu0, smul_zero])
   have hyu_span : y u ∈ K ∙ v := hy_span ▸ LinearMap.mem_range_self y u
   obtain ⟨b, hb⟩ := Submodule.mem_span_singleton.mp hyu_span
   have hbne : b ≠ 0 := by
     intro hb0
     exact hyu (by rw [← hb, hb0, zero_smul])
   have h2 : (x * y) u ≠ 0 := by
-    rw [Module.End.mul_apply, ← hb, map_smul]
+    rw [mul_apply_eq_comp, ← hb, map_smul]
     exact smul_ne_zero hbne hxv
   have h1 : (x * y) u = 0 := by
-    rw [hcomm, Module.End.mul_apply, hxu, map_zero]
+    rw [hcomm, mul_apply_eq_comp, hxu, map_zero]
   exact h2 h1
 
 lemma finrank_ker_of_finrank_range_eq_one (x : (Fin 6 → K) →ₗ[K] (Fin 6 → K))
@@ -141,7 +141,7 @@ lemma finrank_ker_of_finrank_range_eq_one (x : (Fin 6 → K) →ₗ[K] (Fin 6 �
 lemma range_le_ker_of_mul_self_eq_zero {V : Type*} [AddCommGroup V] [Module K V]
     (x : V →ₗ[K] V) (hx2 : x * x = 0) : LinearMap.range x ≤ LinearMap.ker x := by
   rintro _ ⟨w, rfl⟩
-  rw [LinearMap.mem_ker, ← Module.End.mul_apply, hx2]
+  rw [LinearMap.mem_ker, ← mul_apply_eq_comp, hx2]
   rfl
 
 lemma ker_eq_of_range_ne_of_finrank_range_add_eq_one [CharP K 2]
@@ -321,7 +321,7 @@ theorem card_le_pow_five_of_forall_rank_one (K : Type) [Field K] [Finite K] [Cha
           rw [hrange]
           exact Submodule.mem_span_singleton_self u)
         have hxau : x a u = 0 := by
-          rw [← hw, ← Module.End.mul_apply, hx_sq a]
+          rw [← hw, ← mul_apply_eq_comp, hx_sq a]
           rfl
         simp only [phi, LinearMap.comp_apply, hxau, map_zero]
     have hx_decomp : ∀ a : A, x a = (phi a).smulRight u := by

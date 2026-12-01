@@ -312,7 +312,7 @@ theorem false_of_small_fpf (hcard : Nat.card W = 4 ∨ Nat.card W = 16) : False 
     omega
   have hcent : ρ.range ≤ Subgroup.centralizer ({ρ zH} : Set (MulAut ↥W)) := by
     rintro _ ⟨h, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
       (Subgroup.mem_center_iff.mp hzc h)]
   have hbound := card_centralizer_le (ρ zH) (zH : MulAut V) (hρ zH) hw₁ hw₂ hgen
   have := (Subgroup.card_le_of_le hcent).trans hbound

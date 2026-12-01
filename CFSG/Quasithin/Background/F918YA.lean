@@ -130,7 +130,7 @@ theorem glued_quad_offender_stab {Y : Type} [CommGroup Y] [Finite Y] (hY : ∀ y
   have hrkA : rk ↥A = 1 := by
     unfold rk
     rw [hcardA]
-    simp
+    simp [Nat.padicValNat_def]
   have hfix : fixV A = fixV (Subgroup.zpowers τ) := by rw [hAeq]
   have hcomm : 8 ≤ Nat.card ↥(commV (Subgroup.zpowers τ)) := by
     have h1 := ya_card_le hτ1

@@ -51,7 +51,7 @@ theorem E187C.part1_core_of {g : G} (hc : ConjInvariant Ω) (hSH : (S : Subgroup
   have hnc : ¬ t * z = z * t := by
     intro hcomm
     have hmem : g⁻¹ * z * g ∈ Subgroup.centralizer ({a} : Set G) := by
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       have e1 : g⁻¹ * (t * z) * g = a * (g⁻¹ * z * g) := by rw [hat]; group
       have e2 : g⁻¹ * (z * t) * g = (g⁻¹ * z * g) * a := by rw [hat]; group
       rw [← e1, ← e2, hcomm]

@@ -208,7 +208,7 @@ private theorem fix_of_mem_sup {K H : Subgroup (U ≃ₗ[ZMod p] U)}
     { carrier := {y | ∀ w ∈ centralizerSpace H, y w = w},
       mul_mem' := by
         intro a b ha hb w hw
-        rw [LinearEquiv.mul_apply, hb w hw, ha w hw],
+        rw [mul_apply_eq_comp, hb w hw, ha w hw],
       one_mem' := by intro w hw; rfl,
       inv_mem' := by
         intro a ha w hw
@@ -230,7 +230,7 @@ private theorem inv_of_mem_sup [Module.Finite (ZMod p) U] {K H : Subgroup (U ≃
     { carrier := {y | ∀ w ∈ commutatorSpace H, y w ∈ commutatorSpace H},
       mul_mem' := by
         intro a b ha hb w hw
-        rw [LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp]
         exact ha _ (hb w hw),
       one_mem' := by intro w hw; simpa using hw,
       inv_mem' := by

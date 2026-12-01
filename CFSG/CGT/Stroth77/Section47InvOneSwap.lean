@@ -501,7 +501,7 @@ theorem false_of_swap {S T Du Dk : Subgroup G} {c₁ w₀ x₀ a₁ k : G} (hS :
       Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 hr').2
     have hcomm := ((commute_iff_eq r k).2 hrk).conj g₀⁻¹
     exact Subgroup.mem_centralizer_singleton_iff.mpr (by
-      simpa [MulAut.conj_apply, hg₀] using hcomm.eq)
+      simpa [MulAut.conj_apply, hg₀] using hcomm)
   obtain ⟨x, hxC, hxS⟩ := hsyl R₀ hR₀2 hR₀C
   have hxcomm : x * c₁ = c₁ * x :=
     Subgroup.mem_centralizer_singleton_iff.1 hxC
@@ -598,7 +598,7 @@ theorem false_of_swap {S T Du Dk : Subgroup G} {c₁ w₀ x₀ a₁ k : G} (hS :
     · simpa [MulAut.conj_apply] using hgR_le r hr
     have hcomm := ((commute_iff_eq r c₁).2 hrC).conj g⁻¹
     exact Subgroup.mem_centralizer_singleton_iff.mpr (by
-      simpa [MulAut.conj_apply, k'] using hcomm.eq)
+      simpa [MulAut.conj_apply, k'] using hcomm)
   have hRg_card : Nat.card (R.map (MulAut.conj g⁻¹).toMonoidHom) = Nat.card R :=
     Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
   have hK'card_le : Nat.card K' ≤ Nat.card R := by
@@ -874,7 +874,7 @@ theorem false_of_swap {S T Du Dk : Subgroup G} {c₁ w₀ x₀ a₁ k : G} (hS :
     refine Subgroup.mem_inf.mpr ⟨hk₂S, ?_⟩
     have hcomm := ((commute_iff_eq k c₁).2 hkc).conj y⁻¹
     exact Subgroup.mem_centralizer_singleton_iff.mpr (by
-      simpa [k₂, hyc] using hcomm.eq)
+      simpa [k₂, hyc] using hcomm)
   have hk₂2 : k₂ * k₂ = 1 := by
     calc (y⁻¹ * k * y) * (y⁻¹ * k * y) = y⁻¹ * (k * k) * y := by group
       _ = 1 := by rw [hk2]; group
@@ -923,10 +923,10 @@ theorem false_of_swap {S T Du Dk : Subgroup G} {c₁ w₀ x₀ a₁ k : G} (hS :
         simpa [MulAut.conj_apply] using this
       · have hcomm := ((commute_iff_eq r c₁).2 hrC).conj y⁻¹
         exact Subgroup.mem_centralizer_singleton_iff.mpr (by
-          simpa [MulAut.conj_apply, hyc] using hcomm.eq)
+          simpa [MulAut.conj_apply, hyc] using hcomm)
     · have hcomm := ((commute_iff_eq r k).2 hrk).conj y⁻¹
       exact Subgroup.mem_centralizer_singleton_iff.mpr (by
-        simpa [MulAut.conj_apply, k₂] using hcomm.eq)
+        simpa [MulAut.conj_apply, k₂] using hcomm)
   have hRy_card : Nat.card (R.map (MulAut.conj y⁻¹).toMonoidHom) = Nat.card R :=
     Subgroup.card_map_of_injective (MulAut.conj y⁻¹).injective
   have hK₂card_le : Nat.card (T ⊓ Subgroup.centralizer ({k₂} : Set G) : Subgroup G) ≤

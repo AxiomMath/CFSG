@@ -284,8 +284,8 @@ theorem card_CHz_dvd
       rw [map_mul, map_mul]
       exact mem_centralizer_singleton_iff.1 hxz
     · rintro ⟨α, hα, rfl⟩
-      exact ⟨d.ι_mem α, mem_centralizer_singleton_iff.2 (by
-        rw [Data.z, ← map_mul, ← map_mul, comm_of_mem_CzSub hα]), h.L_le_H (d.ι_mem α)⟩
+      exact ⟨d.ι_mem α, mem_centralizer_singleton_iff.2 ((commute_iff_eq _ _).mpr (by
+        rw [Data.z, ← map_mul, ← map_mul, comm_of_mem_CzSub hα])), h.L_le_H (d.ι_mem α)⟩
   have h1 := Subgroup.relIndex_mul_card d.L (centralizer ({d.z} : Set G) ⊓ d.H)
   rw [hLK, d.card_pull] at h1
   rw [← h1]

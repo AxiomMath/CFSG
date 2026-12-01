@@ -3,9 +3,6 @@ module
 public import CFSG.LieType.Steinberg.CentralExt.TwistedE6TwoKernelBridge
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6EndNode
 
-set_option linter.style.haveILetI false
-set_option linter.unusedSectionVars false
-
 public section
 
 open CFSG.RankThree.PerfectCover CFSG.LieType.Chevalley.C2E6Std CFSG.StandardType
@@ -16,8 +13,9 @@ namespace CFSG.LieType.Steinberg.CentralExt.TwistedE6TwoCover
 open CFSG.RankThree.PerfectCover CFSG.LieType.Chevalley.C2E6Std CFSG.StandardType
 open CFSG.EvenSmallLie.TwoE6
 
+attribute [local instance] finite_stdGroup isPerfect_stdGroup
+
 variable {G : Type} [Group G]
-  [Finite ↥stdGroup] [Group.IsPerfect ↥stdGroup]
 
 theorem levi34Diag_hopfCoverAut_fixed_two
     (P : Sylow 2 (hopfMultiplier ↥stdGroup)) (Q3 : Sylow 3 (hopfMultiplier ↥stdGroup)) :
@@ -58,7 +56,6 @@ theorem Z_map_inf_centralizer_eq_bot_of_two_subkernel
     rw [hc]
     group
   have hzpow : ∃ k : ℕ, z ^ (2 ^ k) = 1 := by
-    letI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨k, hk⟩ := hZ2.exists_orderOf_eq_pow (⟨z, hzZ⟩ : Z)
     refine ⟨k, ?_⟩
     have hp : (⟨z, hzZ⟩ : Z) ^ (2 ^ k) = 1 := by

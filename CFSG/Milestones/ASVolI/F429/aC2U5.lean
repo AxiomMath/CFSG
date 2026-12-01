@@ -231,7 +231,7 @@ theorem burnsideF429a_c2ab_U5 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Sub
     exact burnsideF429a_U5_fp_conj hK z
   have : IsCyclic (K ≃+* K) :=
     CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
-  obtain ⟨σ₀, hσ₀⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top (T.map π)).mp inferInstance
+  obtain ⟨σ₀, hσ₀⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq (T.map π)).mp inferInstance
   obtain ⟨t₀, ht₀T, rfl⟩ : σ₀ ∈ T.map π := by rw [← hσ₀]; exact Subgroup.mem_zpowers _
   obtain ⟨u, hu, x, hxd, hx⟩ := burnsideF429a_U5_decomp hK (act t₀) (hrN t₀ (hT.1 ht₀T))
   set t₁ := (φ (hypProj hK 2 1 u))⁻¹ * t₀ with ht₁def

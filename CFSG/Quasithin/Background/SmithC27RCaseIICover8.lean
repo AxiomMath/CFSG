@@ -91,7 +91,7 @@ theorem symCover8_bound (W : Type) [CommGroup W] [Finite W] (hW2 : ∀ w : W, w 
     | mem x hx =>
       obtain ⟨γ, w, rfl⟩ := hx
       have hγ : σ * (γ : Perm (Fin 8)) * σ⁻¹ ∈ alternatingGroup (Fin 8) :=
-        Subgroup.Normal.conj_mem inferInstance _ γ.2 σ
+        Subgroup.Normal.conj_mem _ γ.2 σ
       refine Subgroup.subset_closure ⟨⟨_, hγ⟩, ρ' σ w, ?_⟩
       show ρ' σ (ρ' (γ : Perm (Fin 8)) w * w⁻¹) =
         ρ' (σ * (γ : Perm (Fin 8)) * σ⁻¹) (ρ' σ w) * (ρ' σ w)⁻¹

@@ -41,27 +41,27 @@ theorem eq_one_of_square_eq_one_of_odd {group : Type*} [Group group]
 
 theorem difference_abelianization {group : Type*} [Group group]
     (automorphism : MulAut group) (element : group) :
-    Additive.ofMul (Abelianization.of (difference automorphism element)) =
-      (abelianizationAutomorphism automorphism).toAdditive (Additive.ofMul (Abelianization.of element)) -
-        Additive.ofMul (Abelianization.of element) := by
+    Additive.ofMul (Group.Abelianization.of (difference automorphism element)) =
+      (abelianizationAutomorphism automorphism).toAdditive (Additive.ofMul (Group.Abelianization.of element)) -
+        Additive.ofMul (Group.Abelianization.of element) := by
   rw [sub_eq_add_neg]
-  change Abelianization.of (element⁻¹ * automorphism element) =
-    Abelianization.map automorphism.toMonoidHom (Abelianization.of element) * (Abelianization.of element)⁻¹
-  rw [map_mul, map_inv, Abelianization.map_of, mul_comm]
+  change Group.Abelianization.of (element⁻¹ * automorphism element) =
+    Group.Abelianization.map automorphism.toMonoidHom (Group.Abelianization.of element) * (Group.Abelianization.of element)⁻¹
+  rw [map_mul, map_inv, Group.Abelianization.map_of, mul_comm]
   rfl
 
 theorem abelianizationAutomorphism_commutes {group : Type*} [Group group]
     (first second : MulAut group)
     (commutes : ∀ element : group, first (second element) = second (first element))
-    (element : Additive (Abelianization group)) :
+    (element : Additive (Group.Abelianization group)) :
     (abelianizationAutomorphism first).toAdditive ((abelianizationAutomorphism second).toAdditive element) =
       (abelianizationAutomorphism second).toAdditive ((abelianizationAutomorphism first).toAdditive element) := by
   obtain ⟨original, equal⟩ := abelianization_surjective (Additive.toMul element)
-  change Abelianization.map first.toMonoidHom (Abelianization.map second.toMonoidHom (Additive.toMul element)) =
-    Abelianization.map second.toMonoidHom (Abelianization.map first.toMonoidHom (Additive.toMul element))
-  rw [← equal, Abelianization.map_of, Abelianization.map_of, Abelianization.map_of,
-    Abelianization.map_of]
-  exact congrArg Abelianization.of (commutes original)
+  change Group.Abelianization.map first.toMonoidHom (Group.Abelianization.map second.toMonoidHom (Additive.toMul element)) =
+    Group.Abelianization.map second.toMonoidHom (Group.Abelianization.map first.toMonoidHom (Additive.toMul element))
+  rw [← equal, Group.Abelianization.map_of, Group.Abelianization.map_of, Group.Abelianization.map_of,
+    Group.Abelianization.map_of]
+  exact congrArg Group.Abelianization.of (commutes original)
 
 theorem differences_commute {group : Type*} [Group group]
     (central : commutator group ≤ Subgroup.center group) (odd_order : Odd (Nat.card group))
@@ -81,8 +81,8 @@ theorem differences_commute {group : Type*} [Group group]
     change (Additive.toMul value : Subgroup.center group) * Additive.toMul value = 1 at equal
     simpa only [pow_two, Subgroup.coe_mul, Subgroup.coe_one] using
       congrArg (fun entry : Subgroup.center group => entry.val) equal
-  let quotient_element := Additive.ofMul (Abelianization.of element)
-  let double_element := Additive.ofMul (Abelianization.of (difference first (difference second element)))
+  let quotient_element := Additive.ofMul (Group.Abelianization.of element)
+  let double_element := Additive.ofMul (Group.Abelianization.of (difference first (difference second element)))
   have double_eq : double_element =
       (abelianizationAutomorphism first).toAdditive
           ((abelianizationAutomorphism second).toAdditive quotient_element - quotient_element) -
@@ -90,13 +90,13 @@ theorem differences_commute {group : Type*} [Group group]
     dsimp [double_element, quotient_element]
     rw [difference_abelianization, difference_abelianization]
   have first_quotient_fixed : (abelianizationAutomorphism first).toAdditive double_element = double_element := by
-    change Abelianization.map first.toMonoidHom (Abelianization.of _) = Abelianization.of _
-    rw [Abelianization.map_of]
-    exact congrArg Abelianization.of first_fixed
+    change Group.Abelianization.map first.toMonoidHom (Group.Abelianization.of _) = Group.Abelianization.of _
+    rw [Group.Abelianization.map_of]
+    exact congrArg Group.Abelianization.of first_fixed
   have second_quotient_fixed : (abelianizationAutomorphism second).toAdditive double_element = double_element := by
-    change Abelianization.map second.toMonoidHom (Abelianization.of _) = Abelianization.of _
-    rw [Abelianization.map_of]
-    exact congrArg Abelianization.of second_fixed
+    change Group.Abelianization.map second.toMonoidHom (Group.Abelianization.of _) = Group.Abelianization.of _
+    rw [Group.Abelianization.map_of]
+    exact congrArg Group.Abelianization.of second_fixed
   rw [double_eq] at first_quotient_fixed second_quotient_fixed
   have vanishing := CFSG.OrderReductions.AlternatingPairing.invariant_quadratic_vanishing
     (additiveCommutatorPairing central) (additiveCommutatorPairing_alternating central)
@@ -107,8 +107,8 @@ theorem differences_commute {group : Type*} [Group group]
     quotient_element first_quotient_fixed second_quotient_fixed
   dsimp [quotient_element] at vanishing
   rw [← difference_abelianization, ← difference_abelianization] at vanishing
-  change commutatorPairing central (Abelianization.of (difference first element))
-    (Abelianization.of (difference second element)) = 1 at vanishing
+  change commutatorPairing central (Group.Abelianization.of (difference first element))
+    (Group.Abelianization.of (difference second element)) = 1 at vanishing
   rw [commutatorPairing_of] at vanishing
   apply commutatorElement_eq_one_iff_commute.mp
   exact congrArg (fun value : Subgroup.center group => value.val) vanishing

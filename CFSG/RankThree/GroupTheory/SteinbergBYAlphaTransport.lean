@@ -19,10 +19,10 @@ theorem map_centralizer_singleton_mulEquiv (f : G ≃* H) (b : G) :
   constructor
   · intro h
     have := congrArg f h
-    simpa using this
+    simpa [Commute, SemiconjBy] using this
   · intro h
     apply f.injective
-    simpa using h
+    simpa [Commute, SemiconjBy] using h
 
 theorem map_inSubgroup_pCore_of_injective (p : ℕ) (f : G →* H) (hf : Function.Injective f)
     (K : Subgroup G) :

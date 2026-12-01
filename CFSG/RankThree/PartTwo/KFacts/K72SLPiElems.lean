@@ -120,8 +120,8 @@ variable {K : Type} [Field K]
 
 @[expose] def swapZeroOne : GL (Fin 3) K :=
   ⟨!![0, 1, 0; 1, 0, 0; 0, 0, 1], !![0, 1, 0; 1, 0, 0; 0, 0, 1],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]⟩
+    by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three],
+    by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]⟩
 
 theorem coe_swapZeroOne :
     ((swapZeroOne : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = !![0, 1, 0; 1, 0, 0; 0, 0, 1] :=
@@ -131,7 +131,7 @@ theorem swapZeroOne_sq : (swapZeroOne : GL (Fin 3) K) ^ 2 = 1 := by
   apply Units.ext
   rw [sq, Units.val_mul, coe_swapZeroOne, Units.val_one]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
 
 theorem swapZeroOne_ne_one : (swapZeroOne : GL (Fin 3) K) ≠ 1 := by
   intro h
@@ -150,7 +150,7 @@ theorem swapZeroOne_mem_slPi [CharP K 2] {π : Bool} {f : ℕ}
     refine ⟨det_swapZeroOne, ?_⟩
     rw [coe_swapZeroOne]
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, transpose_apply]
+    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.transpose_apply]
   · rw [mem_slPi_true]
     exact det_swapZeroOne
 
@@ -159,7 +159,7 @@ theorem swapZeroOne_mul_torusHom (a : Kˣ) :
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, coe_torusHom, coe_swapZeroOne]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
 
 theorem eq_of_diagonal_commute_cycThree {a b c : K}
     (h : ((cycThree : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) * diagonal ![a, b, c] =

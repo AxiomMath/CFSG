@@ -250,12 +250,15 @@ theorem innerCase_five (h9 : NormIrred (alternatingGroup (Fin 9)))
 section Spor
 
 
-theorem four_le_pRank_mcl [Finite (Sec4.Spor .McL)] : 4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (Sec4.Spor .McL)) := by
+instance fourLePRankMcL_finiteSporMcL : Finite (Sec4.Spor .McL) :=
+  CFSG.Sporadic.Presentation.McL.finite_card_le.1
+
+theorem four_le_pRank_mcl : 4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (Sec4.Spor .McL)) := by
   have h := Sec4.Census.SporadicTwoCover.three_lt_pRank_mcl
   rw [CFSG.SectionRank.pRank_eq_open_pRank_top] at h
   omega
 
-theorem four_le_pRank_onan [Finite (Sec4.Spor .ONan)] : 4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (Sec4.Spor .ONan)) := by
+theorem four_le_pRank_onan : 4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (Sec4.Spor .ONan)) := by
   have h := Sec4.Census.SporadicTwoCover.three_lt_pRank_onan
   rw [CFSG.SectionRank.pRank_eq_open_pRank_top] at h
   omega

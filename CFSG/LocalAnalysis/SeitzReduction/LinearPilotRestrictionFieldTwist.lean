@@ -123,7 +123,8 @@ theorem blockMatrix_transpose (I : Finset (Fin n)) (A : Matrix I I K) :
   by_cases h : j ∈ I ∧ i ∈ I
   · rw [dite_eq_left h, dite_eq_left ⟨h.2, h.1⟩]
     rfl
-  · rw [dite_eq_right h, dite_eq_right fun h' => h ⟨h'.2, h'.1⟩, one_apply, one_apply]
+  · rw [dite_eq_right h, dite_eq_right fun h' => h ⟨h'.2, h'.1⟩, Matrix.one_apply,
+      Matrix.one_apply]
     by_cases hij : i = j
     · rw [ite_eq_left hij.symm, ite_eq_left hij]
     · rw [ite_eq_right (Ne.symm hij), ite_eq_right hij]
@@ -142,7 +143,7 @@ theorem blockMatrix_submatrix_outerSwap (A : Matrix P.free P.free K) :
   · have h' : ¬ ((P.outerSwap) i ∈ P.free ∧ (P.outerSwap) j ∈ P.free) := fun h' =>
       h ⟨P.outerSwap_mem_free_iff.1 h'.1, P.outerSwap_mem_free_iff.1 h'.2⟩
     rw [dite_eq_right h', dite_eq_right h]
-    simp only [one_apply, P.outerSwap.injective.eq_iff]
+    simp only [Matrix.one_apply, P.outerSwap.injective.eq_iff]
 
 omit P in
 theorem fieldAut_proj_blockEmbed (I : Finset (Fin n)) (σ : K ≃+* K)

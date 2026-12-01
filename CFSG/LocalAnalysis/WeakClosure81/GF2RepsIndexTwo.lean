@@ -58,7 +58,7 @@ theorem irreducible_or_card_three_of_irrSpanTrans_index_two
   let t : MulAut W := tA
   have hconj : ∀ g ∈ A, ∀ x ∈ J, g * x * g⁻¹ ∈ J := by
     intro g hg x hx
-    have hmem := Subgroup.Normal.conj_mem hJn (⟨x, hJA hx⟩ : ↥A)
+    have hmem := hJn.conj_mem (⟨x, hJA hx⟩ : ↥A)
       (Subgroup.mem_subgroupOf.2 hx) (⟨g, hg⟩ : ↥A)
     simpa using Subgroup.mem_subgroupOf.1 hmem
   have hconjInv : ∀ x ∈ J, t⁻¹ * x * t ∈ J := by
@@ -208,8 +208,8 @@ theorem irreducible_or_card_three_of_irrSpanTrans_index_two
     rw [htopPQ, hinf, rk_top, rk_bot] at h
     simpa using h
   have hrkW : rk W = 6 := by
-    rw [rk, hcard]
-    exact padicValNat.prime_pow 6
+    rw [rk, hcard, Nat.padicValNat_def]
+    exact Nat.multiplicity_prime_pow 6
   have hz3triple : ∀ w : W, z (z (z w)) = w := by
     have hzpow : z ^ 3 = 1 := by
       rw [← hz]

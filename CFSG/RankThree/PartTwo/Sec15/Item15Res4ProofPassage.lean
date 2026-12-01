@@ -38,14 +38,14 @@ theorem commutator_zpowers_le_closure {V : Subgroup G} {c : G} (hc3 : c ^ 3 = 1)
 theorem mem_commutator_of_fixed {R : Type*} [Group R] [Finite R] (φ : R →* R)
     (hgen : Subgroup.closure {x | ∃ r : R, x = r * (φ r)⁻¹} = ⊤) {r : R} (hr : φ r = r) :
     r ∈ commutator R := by
-  set Ψ : R →* Abelianization R := Abelianization.of / Abelianization.of.comp φ with hΨ
-  have hΨapp : ∀ s : R, Ψ s = Abelianization.of (s * (φ s)⁻¹) := fun s => by
+  set Ψ : R →* Group.Abelianization R := Group.Abelianization.of / Group.Abelianization.of.comp φ with hΨ
+  have hΨapp : ∀ s : R, Ψ s = Group.Abelianization.of (s * (φ s)⁻¹) := fun s => by
     simp [hΨ, div_eq_mul_inv]
   have hsurj : Function.Surjective Ψ := by
     intro m
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective m
     have hy : y ∈ Subgroup.closure {x | ∃ r : R, x = r * (φ r)⁻¹} := hgen ▸ Subgroup.mem_top y
-    have key : Abelianization.of y ∈ Ψ.range := by
+    have key : Group.Abelianization.of y ∈ Ψ.range := by
       induction hy using Subgroup.closure_induction with
       | mem x hx =>
         obtain ⟨s, rfl⟩ := hx
@@ -55,16 +55,16 @@ theorem mem_commutator_of_fixed {R : Type*} [Group R] [Finite R] (φ : R →* R)
       | inv x _ hx => rw [map_inv]; exact inv_mem hx
     obtain ⟨s, hs⟩ := key
     exact ⟨s, hs⟩
-  set ψ : Abelianization R →* Abelianization R := Abelianization.lift Ψ with hψ
+  set ψ : Group.Abelianization R →* Group.Abelianization R := Group.Abelianization.lift Ψ with hψ
   have hψs : Function.Surjective ψ := by
     intro m
     obtain ⟨s, hs⟩ := hsurj m
-    exact ⟨Abelianization.of s, by rw [hψ, Abelianization.lift_apply_of, hs]⟩
+    exact ⟨Group.Abelianization.of s, by rw [hψ, Group.Abelianization.lift_apply_of, hs]⟩
   have hψi : Function.Injective ψ := Finite.injective_iff_surjective.mpr hψs
-  have h1 : ψ (Abelianization.of r) = 1 := by
-    rw [hψ, Abelianization.lift_apply_of, hΨapp, hr, mul_inv_cancel, map_one]
-  have h2 : Abelianization.of r = 1 := hψi (h1.trans ψ.map_one.symm)
-  rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+  have h1 : ψ (Group.Abelianization.of r) = 1 := by
+    rw [hψ, Group.Abelianization.lift_apply_of, hΨapp, hr, mul_inv_cancel, map_one]
+  have h2 : Group.Abelianization.of r = 1 := hψi (h1.trans ψ.map_one.symm)
+  rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
   exact h2
 
 theorem inf_centralizer_le_map_commutator {V : Subgroup G} {c : G} (hc3 : c ^ 3 = 1)
@@ -253,7 +253,7 @@ theorem passage1515 : Passage1515 := by
   by_cases hdc : d ∈ Subgroup.zpowers c
   ·
     have hcen1 : ∀ x : G, x ∈ Subgroup.centralizer ({(1 : G)} : Set G) := fun x =>
-      Subgroup.mem_centralizer_singleton_iff.mpr (by rw [one_mul, mul_one])
+      Subgroup.mem_centralizer_singleton_iff.mpr (Commute.one_right x)
     rcases eq_of_mem_zpowers_of_pow_three hc3 hdc with hd' | hd' | hd'
     · intro x _
       rw [hd']

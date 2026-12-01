@@ -23,7 +23,7 @@ theorem conj_mem_centreGroup {c : U} {e : U ≃ₗ[ZMod 2] U} (he : e ∈ centre
   intro u
   have h1 := he (γ⁻¹ u)
   have e1 : (γ * e * γ⁻¹) u - u = γ (e (γ⁻¹ u) - γ⁻¹ u) := by
-    rw [map_sub, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [map_sub, mul_apply_eq_comp, mul_apply_eq_comp]
     congr 1
     exact (LinearEquiv.apply_symm_apply γ u).symm
   rw [e1]

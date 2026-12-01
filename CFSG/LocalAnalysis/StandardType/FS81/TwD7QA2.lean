@@ -31,13 +31,15 @@ theorem isCyclic_of_le_centralizer_img_m0_twD7 {G : Type} [Group G] [Finite G] {
       rw [hb0]; exact mem_centralizer_singleton_iff.mp (hKC (hM₀K hm))
     have h1 : m * B.b 1 = B.b 1 * m := mem_centralizer_singleton_iff.mp (hM₀C1 hm)
     show m ∈ centralizer ({B.b 0 * B.b 1} : Set G)
-    rw [mem_centralizer_singleton_iff, ← mul_assoc, h0, mul_assoc, h1, mul_assoc]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← mul_assoc, h0, mul_assoc, h1,
+      mul_assoc]
   obtain ⟨-, hperf, -⟩ := centralizer_inf_eq_zpowers_sup_commutator_twD7 hstd hB hrec
   have hperf' : Group.IsPerfect ↥(twD7M0 K B) := hperf
   have hMM : twD7M0 K B ≤ ⁅twD7M0 K B, twD7M0 K B⁆ := by
     have h : (commutator ↥(twD7M0 K B)).map (twD7M0 K B).subtype =
         ⁅twD7M0 K B, twD7M0 K B⁆ := by
-      rw [commutator_def, map_commutator, ← MonoidHom.range_eq_map, range_subtype]
+      rw [_root_.commutator_def, map_commutator, ← MonoidHom.range_eq_map,
+        range_subtype]
     rw [← h, hperf'.commutator_eq_top, ← MonoidHom.range_eq_map, range_subtype]
   obtain ⟨St, hStdef⟩ : ∃ St : Subgroup G,
       St = (S.comap (pr (B.b 0 * B.b 1))).map (cen (B.b 0 * B.b 1)).subtype := ⟨_, rfl⟩

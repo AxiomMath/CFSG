@@ -53,10 +53,14 @@ theorem prime_dvd_two_three_five {r a b c : ℕ} (hr : r.Prime) (h : r ∣ 2 ^ a
         MulEquiv.coe_toMonoidHom]
       constructor
       · rintro ⟨w, hw, rfl⟩
-        rw [← map_mul, ← map_mul, hw]
+        exact hw.map e
       · intro hy
         refine ⟨e.symm y, e.injective ?_, e.apply_symm_apply y⟩
-        rw [map_mul, map_mul, e.apply_symm_apply, hy]))
+        calc e (e.symm y * x) = e (e.symm y) * e x := map_mul _ _ _
+          _ = y * e x := by rw [e.apply_symm_apply]
+          _ = e x * y := hy.eq
+          _ = e x * e (e.symm y) := by rw [e.apply_symm_apply]
+          _ = e (x * e.symm y) := by rw [map_mul]))
 
 theorem nonempty_centralizer_mulEquiv_of_isConj {G : Type*} [Group G] {a b : G}
     (h : IsConj a b) :

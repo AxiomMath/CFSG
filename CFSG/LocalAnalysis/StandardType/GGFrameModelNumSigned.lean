@@ -170,7 +170,7 @@ private lemma frameSN_ncard_meetOne {a b : Fin k} (hab : a ≠ b) :
     omega
   omega
 
-private lemma frameSN_meetOne_iff_not_table {α : Type*} {a b c d : α} (hab : a ≠ b) (hcd : c ≠ d) :
+private lemma frameSN_meetOne_iff_not_table {α : Type*} {a b c d : α} (hab : a ≠ b) (_hcd : c ≠ d) :
     frameSN_meetOne a b (c, d) ↔
       ¬ ((a = c ∧ b = d) ∨ (a = d ∧ b = c) ∨
         (a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d)) := by

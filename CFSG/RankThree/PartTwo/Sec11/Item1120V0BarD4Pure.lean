@@ -109,9 +109,11 @@ theorem factorization_sixth_sub_one {q : ℕ} (hq2 : 2 ≤ q) (hq3 : ¬ 3 ∣ q)
   have hndvd2 : ¬ 3 ∣ q ^ 2 := fun h => hq3 (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h)
   have hodd3 : Odd (3 : ℕ) := ⟨1, by norm_num⟩
   have h6 : (q ^ 2) ^ 3 = q ^ 6 := by ring
-  have hL : padicValNat 3 ((q ^ 2) ^ 3 - 1 ^ 3) = padicValNat 3 (q ^ 2 - 1) + padicValNat 3 3 :=
-    padicValNat.pow_sub_pow hodd3 (by omega) hdvd hndvd2 (by norm_num)
-  have h33 : padicValNat 3 3 = 1 := padicValNat_self
+  have hL : multiplicity 3 ((q ^ 2) ^ 3 - 1 ^ 3) =
+      multiplicity 3 (q ^ 2 - 1) + multiplicity 3 3 :=
+    Nat.multiplicity_pow_sub_pow (p := 3) (x := q ^ 2) (y := 1) (n := 3) hodd3 (by omega) hdvd
+      hndvd2 (by norm_num)
+  have h33 : multiplicity 3 3 = 1 := Nat.Prime.multiplicity_self
   rw [h6, one_pow, h33] at hL
   rw [Nat.factorization_def _ Nat.prime_three, Nat.factorization_def _ Nat.prime_three, hL]
 

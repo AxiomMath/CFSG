@@ -57,7 +57,7 @@ theorem Lsp_inf_ne_bot_of_B_eq_zero (hB : B.IsAlt) (hBn : B.Nondegenerate) {u u'
       have h1 := congrArg (fun g : Gsp B => g.app y) hg3
       simp only [hg, Gsp.app, Subgroup.coe_one] at h1
       rw [siegel_apply hB h] at h1
-      simp only [zero_mul, zero_smul, add_zero, Units.val_one, Module.End.one_apply] at h1
+      simp only [zero_mul, zero_smul, add_zero, Units.val_one, one_apply_eq_self] at h1
       have h2 : B y u • u' + B y u' • u = 0 := by
         have := h1
         rw [add_assoc] at this

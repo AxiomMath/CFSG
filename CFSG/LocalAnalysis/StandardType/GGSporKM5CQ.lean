@@ -86,7 +86,7 @@ private theorem fiveB_low_normalizes (hD : CommData 5 qFiveB xFiveB mFiveB)
     mem_normalizer_of_conj fun g hg => CommData.conj_mem (b := (fiveGenG i)⁻¹) hb hg
   simpa using Subgroup.inv_mem _ hx
 
-private theorem fiveB_closure_le_normalizer [Finite Gmat]
+private theorem fiveB_closure_le_normalizer
     (hD : CommData 5 qFiveB xFiveB mFiveB)
     (hcomm : ∀ i j : Fin 9, i < j →
       fiveGenG i * fiveGenG j * (fiveGenG i)⁻¹ = prodAsc fiveGenG cw[i.val * 9 + j.val]!) :
@@ -197,7 +197,7 @@ private theorem fiveB_actMat_eq_one (hD : CommData 5 qFiveB xFiveB mFiveB) {g : 
   · subst h; simp
   · simp [h, Ne.symm h]
 
-private theorem fiveB_inf_centralizer_le [Finite Gmat] [Fact (Nat.Prime 5)]
+private theorem fiveB_inf_centralizer_le
     (hD : CommData 5 qFiveB xFiveB mFiveB)
     (hcomm : ∀ i j : Fin 9, i < j →
       fiveGenG i * fiveGenG j * (fiveGenG i)⁻¹ = prodAsc fiveGenG cw[i.val * 9 + j.val]!)

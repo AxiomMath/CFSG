@@ -235,7 +235,7 @@ theorem asc80BSetup {H A M : Subgroup G} (hs : IsSimpleGroup ↥(Fstar H))
           (Subgroup.subgroupOfEquivOfLe (fstar_le_group H))
       have hsol : Group.IsSolvable ↥(Fstar H) := by
         have : Group.IsNilpotent ↥(Fstar H) := IsPGroup.isNilpotent hF2
-        exact IsNilpotent.to_isSolvable
+        exact Group.IsNilpotent.to_isSolvable
       have : IsSimpleGroup ↥(Fstar H) := hs
       obtain ⟨a, b, hab⟩ := hnab
       exact hab (IsSimpleGroup.comm_iff_isSolvable.mpr hsol a b)

@@ -106,7 +106,7 @@ theorem pr_mem_centralizer_twD7Quot_b_zero_iff {B : Basis3 G 8} (hrec : RecOutTw
     calc (g : G) * B.b 0 = (g : G) * B.b 0 * (g : G)⁻¹ * g := by group
       _ = B.b 0 * g := by rw [h2]
   · intro h
-    rw [← map_mul, ← map_mul]
+    rw [Commute, SemiconjBy, ← map_mul, ← map_mul]
     exact congrArg (pr _) (Subtype.ext h)
 
 theorem pr_mem_centralizer_twD7Quot_span_iff {B : Basis3 G 8} (hrec : RecOutTwD7 B (B.b 0))

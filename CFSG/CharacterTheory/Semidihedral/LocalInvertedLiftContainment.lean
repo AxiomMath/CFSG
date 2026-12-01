@@ -41,13 +41,13 @@ theorem originalSubgroupConjugation_preserves_kernel (Y K : Subgroup G)
   · rintro ⟨y, hy, rfl⟩
     change (originalSubgroupConjugation Y b y : G) ∈ K
     rw [originalSubgroupConjugation_apply]
-    exact Subgroup.Normal.conj_mem inferInstance (y : G) hy b
+    exact Subgroup.Normal.conj_mem (y : G) hy b
   · intro hx
     refine ⟨(originalSubgroupConjugation Y b).symm x, ?_,
       (originalSubgroupConjugation Y b).apply_symm_apply x⟩
     change ((originalSubgroupConjugation Y b).symm x : G) ∈ K
     rw [originalSubgroupConjugation_symm_apply]
-    simpa only [inv_inv] using Subgroup.Normal.conj_mem inferInstance (x : G) hx b⁻¹
+    simpa only [inv_inv] using Subgroup.Normal.conj_mem (x : G) hx b⁻¹
 
 @[expose] def originalQuotientConjugation (Y K : Subgroup G) [Y.Normal] [K.Normal]
     (b : G) : MulAut (Y ⧸ K.subgroupOf Y) :=
@@ -97,12 +97,12 @@ theorem normal_join_quotient_conjugation_trivial
       apply (QuotientGroup.eq_one_iff (alpha jy)).mpr
       change (alpha jy : G) ∈ J ⊔ U
       rw [originalSubgroupConjugation_apply]
-      exact Subgroup.mem_sup_left (Subgroup.Normal.conj_mem inferInstance j hj b)
+      exact Subgroup.mem_sup_left (Subgroup.Normal.conj_mem j hj b)
     have haxone : q (alpha xy) = 1 := by
       apply (QuotientGroup.eq_one_iff (alpha xy)).mpr
       change (alpha xy : G) ∈ J ⊔ U
       rw [originalSubgroupConjugation_apply]
-      exact Subgroup.mem_sup_right (Subgroup.Normal.conj_mem inferInstance x hx b)
+      exact Subgroup.mem_sup_right (Subgroup.Normal.conj_mem x hx b)
     have haa : alpha ay = ay := by
       apply Subtype.ext
       exact hfixed a ha
@@ -177,7 +177,7 @@ theorem normal_complement_quotient_conjugation_trivial
       apply (QuotientGroup.eq_one_iff (alpha un)).mpr
       change (alpha un : G) ∈ U
       rw [originalSubgroupConjugation_apply]
-      exact Subgroup.Normal.conj_mem inferInstance u hu b
+      exact Subgroup.Normal.conj_mem u hu b
     have hfix : alpha an = an := by
       apply Subtype.ext
       exact hfixed a ha

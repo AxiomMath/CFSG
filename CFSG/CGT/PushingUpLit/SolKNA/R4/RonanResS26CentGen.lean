@@ -19,10 +19,10 @@ theorem center_le_mul_of_gen {X : Type} [Group X] {K L Z : Subgroup X} [L.Normal
       rw [hcen, mul_inv_cancel_right]
     have hm : k⁻¹ * l₁ * k * l₁⁻¹ ∈ L := by
       refine L.mul_mem ?_ (L.inv_mem hl₁)
-      have h := Subgroup.Normal.conj_mem ‹L.Normal› l₁ hl₁ k⁻¹
+      have h := ‹L.Normal›.conj_mem l₁ hl₁ k⁻¹
       rwa [inv_inv] at h
     refine ⟨k₁ * k * k₁⁻¹, K.mul_mem (K.mul_mem hk₁ hk) (K.inv_mem hk₁),
-      k₁ * (k⁻¹ * l₁ * k * l₁⁻¹) * k₁⁻¹, Subgroup.Normal.conj_mem ‹L.Normal› _ hm k₁, ?_⟩
+      k₁ * (k⁻¹ * l₁ * k * l₁⁻¹) * k₁⁻¹, ‹L.Normal›.conj_mem _ hm k₁, ?_⟩
     calc k₁ * l₁ * c₁ * k * (k₁ * l₁ * c₁)⁻¹
         = k₁ * l₁ * (c₁ * k * c₁⁻¹) * l₁⁻¹ * k₁⁻¹ := by group
       _ = k₁ * l₁ * k * l₁⁻¹ * k₁⁻¹ := by rw [hcc]

@@ -35,12 +35,12 @@ theorem card_inf_centralizer_conj_normal {X : Type*} [Group X] (E : Subgroup X) 
     constructor
     · rintro ⟨hy, hyt⟩
       refine ⟨x⁻¹ * y * x, ⟨?_, ?_⟩, by group⟩
-      · simpa using Normal.conj_mem inferInstance y hy x⁻¹
+      · simpa using Normal.conj_mem y hy x⁻¹
       · calc x⁻¹ * y * x * t = x⁻¹ * (y * (x * t * x⁻¹)) * x := by group
           _ = x⁻¹ * ((x * t * x⁻¹) * y) * x := by rw [hyt]
           _ = t * (x⁻¹ * y * x) := by group
     · rintro ⟨w, ⟨hw, hwt⟩, rfl⟩
-      refine ⟨Normal.conj_mem inferInstance w hw x, ?_⟩
+      refine ⟨Normal.conj_mem w hw x, ?_⟩
       calc x * w * x⁻¹ * (x * t * x⁻¹) = x * (w * t) * x⁻¹ := by group
         _ = x * (t * w) * x⁻¹ := by rw [hwt]
         _ = x * t * x⁻¹ * (x * w * x⁻¹) := by group
@@ -95,7 +95,7 @@ theorem frame_index [Finite X] [E.Normal]
     (hdvd : Nat.card (centralizer ({ζ} : Set X)) ∣ 4320) : E.index = 2 := by
   have hζE := frame_not_mem E θ hC hζ hdvd
   have h720 := frame_card E θ hC hζ hdvd
-  have hnorm : ∀ p ∈ E, ζ * p * ζ⁻¹ ∈ E := fun p hp => Normal.conj_mem inferInstance p hp ζ
+  have hnorm : ∀ p ∈ E, ζ * p * ζ⁻¹ ∈ E := fun p hp => Normal.conj_mem p hp ζ
   have hu : ζ ^ 2 = 1 := by rw [sq]; exact hζ
   have hζinv : ζ⁻¹ = ζ := inv_eq_of_mul_eq_one_right hζ
   have hE0 : 0 < Nat.card E := Nat.card_pos
@@ -134,7 +134,7 @@ theorem frame_index [Finite X] [E.Normal]
     have hζ'E : ζ' ∉ E := by
       intro h
       apply hζE
-      have := Normal.conj_mem inferInstance ζ' h x⁻¹
+      have := Normal.conj_mem ζ' h x⁻¹
       have e : x⁻¹ * ζ' * x⁻¹⁻¹ = ζ := by simp only [hζ'def]; group
       rwa [e] at this
     have hcos : ζ' * ζ⁻¹ ∈ E := by

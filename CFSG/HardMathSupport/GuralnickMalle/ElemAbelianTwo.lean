@@ -25,7 +25,7 @@ theorem mem_iterFixed {V : Type*} [AddCommGroup V] [Module K V] {r : ℕ}
     {T : Fin r → V ≃ₗ[K] V} {i : ℕ} {v : V} :
     v ∈ iterFixed T i ↔ ∀ j : Fin r, (j : ℕ) < i → T j v = v := by
   simp only [iterFixed, Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.sub_apply,
-    Module.End.one_apply, sub_eq_zero, Subtype.forall, LinearEquiv.coe_coe]
+    one_apply_eq_self, sub_eq_zero, Subtype.forall, LinearEquiv.coe_coe]
 
 omit [CharP K 2] in
 theorem iterFixed_zero {V : Type*} [AddCommGroup V] [Module K V] {r : ℕ}
@@ -39,7 +39,7 @@ theorem iterFixed_succ {V : Type*} [AddCommGroup V] [Module K V] {r : ℕ}
     iterFixed T (i + 1) = iterFixed T i ⊓ LinearMap.ker ((T ⟨i, hi⟩ : V →ₗ[K] V) - 1) := by
   ext v
   rw [mem_iterFixed, Submodule.mem_inf, mem_iterFixed, LinearMap.mem_ker,
-    LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   constructor
   · intro h
     exact ⟨fun j hj => h j (by omega), h ⟨i, hi⟩ (by simp)⟩
@@ -95,7 +95,7 @@ theorem restrict_comp_self {V : Type*} [AddCommGroup V] [Module K V]
   apply LinearMap.ext
   intro x
   apply Subtype.ext
-  simp only [LinearMap.comp_apply, LinearMap.coe_restrict_apply, Module.End.one_apply]
+  simp only [LinearMap.comp_apply, LinearMap.coe_restrict_apply, one_apply_eq_self]
   exact congrArg (fun g : V →ₗ[K] V => g (x : V)) hf
 
 omit [CharP K 2] in

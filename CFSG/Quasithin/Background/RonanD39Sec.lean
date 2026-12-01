@@ -73,7 +73,8 @@ theorem rk_map_add_rk_inf_ker {G H : Type*} [Group G] [Group H] [Finite G] [Fini
     (K : Subgroup G) (f : G →* H) : rk ↥(K.map f) + rk ↥(K ⊓ f.ker) = rk ↥K := by
   have h1 := B1More.card_map_mul_card_inf_ker K f
   unfold rk
-  rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', h1]
+  simp only [Nat.padicValNat_def]
+  rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', h1]
 
 theorem nB_map_quotMod [Finite Q] {H B : Subgroup Γ} (hBH : B ≤ H) {P : Subgroup Q}
     (hP : ∀ g : ↥H, ∀ x ∈ P, g • x ∈ P) {X : Subgroup Q} (hPX : P ≤ X) :

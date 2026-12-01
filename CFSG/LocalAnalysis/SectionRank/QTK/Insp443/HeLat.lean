@@ -110,7 +110,7 @@ private theorem row_of_le
     ∃ m ∈ heMems, Nat.card Y = m.order ∧ Nat.card (pCoreOf 2 Y) = m.o2 := by
   have hYdvd : 1024 ∣ Nat.card Y := hX.trans (Subgroup.card_dvd_of_le hXY)
   obtain ⟨T, hT, hTY⟩ := exists_sylow_le_he (X := ↥heP) card_heP hYdvd
-  rcases he_overgroups (X := ↥heP) ⟨heEquivP.symm⟩ hT hTY with h | ⟨m, hm, h1, h2, -⟩
+  rcases he_overgroups (X := ↥heP) (inferInstance : HeOverFacts) ⟨heEquivP.symm⟩ hT hTY with h | ⟨m, hm, h1, h2, -⟩
   · exact absurd h hY
   · exact ⟨m, hm, h1, h2⟩
 

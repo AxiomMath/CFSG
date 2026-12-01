@@ -81,7 +81,7 @@ theorem secondGraphFullCentralizer_of {P t : G} {F : Type*} {act : F → MulAut 
   set Z := Subgroup.centralizer ({ξ} : Set (MulAut C)) with hZ
   have hηt : η tC = tC := hηJ tC htJ
   have hηZ : η ∈ Z := by
-    rw [hZ, Subgroup.mem_centralizer_singleton_iff, hξdef, ← mul_assoc,
+    rw [hZ, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hξdef, ← mul_assoc,
       E6SecondGraphFixed.mulAut_mul_conj, hηt]
   have hinner : ∀ x : J, x * ⟨t, htJ⟩ = ⟨t, htJ⟩ * x →
       MulAut.conj (⟨x, hJC x.2⟩ : C) ∈ Z := fun x hxt => by
@@ -89,7 +89,8 @@ theorem secondGraphFullCentralizer_of {P t : G} {F : Type*} {act : F → MulAut 
       Subtype.ext (congrArg Subtype.val hxt).symm
     have hξx : ξ ⟨x, hJC x.2⟩ = ⟨x, hJC x.2⟩ := by
       rw [hξdef, MulAut.mul_apply, hηJ _ x.2, MulAut.conj_apply, hc, mul_inv_cancel_right]
-    rw [hZ, Subgroup.mem_centralizer_singleton_iff, E6SecondGraphFixed.mulAut_mul_conj ξ, hξx]
+    rw [hZ, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+      E6SecondGraphFixed.mulAut_mul_conj ξ, hξx]
   have hpres₁ : ∀ β ∈ Z, ∀ g : C, (g : G) ∈ J → (β g : G) ∈ J := fun β hβ g hg => by
     obtain ⟨x, -, φ, hx⟩ := hdec β hβ
     have h1 : (β g : G) = ((MulAut.conj x * act φ) ⟨g, hg⟩ : J) := hx ⟨g, hg⟩

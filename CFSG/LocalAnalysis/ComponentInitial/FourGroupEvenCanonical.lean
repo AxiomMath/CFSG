@@ -263,8 +263,8 @@ theorem even_canonical_paired_isometry_four_group {k : Type*} [Field k] [CharP k
     rw [single_dotProduct, one_mul, hJu, hJ, fromBlocks_apply₂₂, Matrix.zero_apply]
   have hN : ∀ (c : k) (j : Fin r), nilMatrix J c (Pi.single (Sum.inr j) 1) (Sum.inl i0)
       (Sum.inr i0) = if j = i0 then c else 0 := fun c j => by
-    rw [nilMatrix, Matrix.smul_apply, vecMulVec_apply, hJu, hJ, fromBlocks_apply₁₂, one_apply,
-      Pi.single_apply]
+    rw [nilMatrix, Matrix.smul_apply, vecMulVec_apply, hJu, hJ, fromBlocks_apply₁₂,
+      Matrix.one_apply, Pi.single_apply]
     by_cases hj : j = i0
     · subst hj
       simp

@@ -73,7 +73,7 @@ theorem commutator_mem_of_three_point_pElement (N : Subgroup A) [N.Normal] {F y 
       simp only [commutatorElement_def]
       group
     rw [e] at h3
-    have h4 := Subgroup.Normal.conj_mem ‹N.Normal› _ h3 a
+    have h4 := (‹N.Normal› : N.Normal).conj_mem _ h3 a
     have e2 : a * (a⁻¹ * ⁅γ, α⁆ * a) * a⁻¹ = ⁅γ, α⁆ := by group
     rwa [e2] at h4
   set S := commModSubgroup N α with hS

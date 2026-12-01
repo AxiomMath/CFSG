@@ -31,7 +31,7 @@ theorem IsNatSumModule.exists_eq_sub_of_cocycle_of_le
     { toFun := fun g => (σ g).toAddMonoidHom
       map_one' := AddMonoidHom.ext fun v => by
         change σ 1 v = v
-        rw [map_one, Module.End.one_apply]
+        rw [map_one, one_apply_eq_self]
       map_mul' := fun g h => AddMonoidHom.ext fun v => by
         change σ (g * h) v = σ g (σ h v)
         rw [map_mul]

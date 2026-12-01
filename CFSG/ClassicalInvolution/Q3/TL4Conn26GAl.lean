@@ -130,7 +130,8 @@ theorem TightStd8R.not_le_omegaNbrGen_of_alpha (hs : TightStd8R r n Rd Sd z J S 
     · have h0 : padicValNat 2 (Nat.card ↥(tightCore Rd ⊓ M)) = 0 := by omega
       have hc0 : Nat.card ↥(tightCore Rd ⊓ M) ≠ 0 := Nat.card_pos.ne'
       have hnd : ¬ 2 ∣ Nat.card ↥(tightCore Rd ⊓ M) := by
-        rcases padicValNat.eq_zero_iff.mp h0 with h2 | h2 | h2
+        rw [Nat.padicValNat_def] at h0
+        rcases Nat.multiplicity_eq_zero_iff.mp h0 with h2 | h2 | h2
         · exact absurd h2 (by norm_num)
         · exact absurd h2 hc0
         · exact h2

@@ -11,8 +11,8 @@ open CFSG Subgroup CFSG.Blueprint
 
 theorem pow_dvd_card_of_lieModel_psl_three {X : Type} [Group X] {n : ℕ} (hn : 1 ≤ n)
     (hX : LieModel X .PSL 3 2 n) : 2 ^ (3 * n) ∣ Nat.card X := by
-  rw [← padicValNat_card_of_lieModel_psl_three hn hX]
-  exact pow_padicValNat_dvd
+  rw [← padicValNat_card_of_lieModel_psl_three hn hX, Nat.padicValNat_def]
+  exact pow_multiplicity_dvd 2 (Nat.card X)
 
 theorem dvd_card_of_lieModel_psl_three_even {X : Type} [Group X] {n : ℕ} (hn : 2 ≤ n)
     (hev : Even n) (hX : LieModel X .PSL 3 2 n) : 20160 ∣ Nat.card X := by

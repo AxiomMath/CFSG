@@ -100,7 +100,7 @@ section Assembly
 
 theorem hasCleanFullClassBMember_statedProj_suid
     (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAllModels) {K : Type} [Field K]
-    [Finite K] [Fact (Nat.Prime 3)] [CharP K 3] (hK : Nat.card K = 9) {n : ℕ} (hn : 5 ≤ n)
+    [Finite K] [CharP K 3] (hK : Nat.card K = 9) {n : ℕ} (hn : 5 ≤ n)
     [IsSimpleGroup (StatedProj (SUid (unitaryInvolution K 3 1) n))] :
     HasCleanFullClassBMember (StatedProj (SUid (unitaryInvolution K 3 1) n)) := by
   have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) (p := 3) (by norm_num)

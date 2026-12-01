@@ -18,7 +18,7 @@ theorem nk_not_sq_dvd_168 {p : ℕ} (hp : p.Prime) (hodd : p % 2 = 1) : ¬ p ^ 2
 
 theorem nk_hom_comm_trivial {G A : Type} [Group G] [CommGroup A]
     (hperf : _root_.commutator G = ⊤) (f : G →* A) (g : G) : f g = 1 := by
-  have hle : _root_.commutator G ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hle : _root_.commutator G ≤ f.ker := Group.Abelianization.commutator_le_ker f
   rw [hperf] at hle
   exact MonoidHom.mem_ker.mp (hle (Subgroup.mem_top g))
 

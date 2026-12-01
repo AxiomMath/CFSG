@@ -42,8 +42,8 @@ theorem pow_eq_one_of_sub_one_sq_eq_zero {g : V ≃ₗ[ZMod p] V}
   apply LinearEquiv.ext
   intro v
   have h := congrArg (fun f : V →ₗ[ZMod p] V => f v) hp
-  rw [Module.End.pow_apply] at h
-  rwa [LinearEquiv.coe_pow]
+  rw [pow_apply_eq_iterate] at h
+  rwa [FunLike.coe_pow_eq_iterate]
 
 private theorem tffr_natCard_linearEquiv_dvd_of_finrank_le_two {W : Type} [AddCommGroup W]
     [Module (ZMod p) W] [Module.Finite (ZMod p) W] (hW : Module.finrank (ZMod p) W ≤ 2) :
@@ -80,13 +80,13 @@ private theorem tffr_g_sub_one_mem {x y : V ≃ₗ[ZMod p] V} (_hx : IsRefl p x)
     (x * y) v - v ∈ LinearMap.range ((x : V →ₗ[ZMod p] V) - 1) ⊔
       LinearMap.range ((y : V →ₗ[ZMod p] V) - 1) := by
   have hxy : (x * y) v - v = x (y v - v) + (x v - v) := by
-    rw [LinearEquiv.mul_apply, map_sub]
+    rw [mul_apply_eq_comp, map_sub]
     abel
   rw [hxy]
   have h := congrArg (fun f : V →ₗ[ZMod p] V => f v) (tffr_x_mul_y_sub_one x y)
-  rw [Module.End.mul_apply] at h
-  simp only [LinearMap.add_apply, LinearMap.sub_apply, Module.End.one_apply,
-    Module.End.mul_apply] at h
+  rw [mul_apply_eq_comp] at h
+  simp only [LinearMap.add_apply, LinearMap.sub_apply, one_apply_eq_self,
+    mul_apply_eq_comp] at h
   rw [show x (y v - v) = (y : V →ₗ[ZMod p] V) v - v +
     ((x : V →ₗ[ZMod p] V) - 1) (y v - v) from h]
   rw [add_assoc, sup_comm]
@@ -103,7 +103,7 @@ private theorem tffr_restrict_pow_apply {g : V ≃ₗ[ZMod p] V} {W : Submodule 
   | zero => intro w; simp
   | succ n ih =>
     intro w
-    rw [pow_succ, pow_succ, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp]
     let w' : W := ⟨g (w : V), hgW ⟨w, w.2, rfl⟩⟩
     have hw' : w' = gW w := Subtype.ext (hgW_apply w).symm
     rw [ih w', hw']
@@ -114,7 +114,7 @@ private theorem tffr_pow_sub_one_mem {g : V ≃ₗ[ZMod p] V} {W : Submodule (ZM
   | zero => intro v; simp
   | succ n ih =>
     intro v
-    rw [pow_succ, LinearEquiv.mul_apply]
+    rw [pow_succ, mul_apply_eq_comp]
     have h : (g ^ n) (g v) - v = ((g ^ n) (g v) - g v) + (g v - v) := by abel
     rw [h]
     exact Submodule.add_mem (p := W) (ih (g v)) (hg_sub v)
@@ -145,7 +145,7 @@ private theorem tffr_exists_pow_sub_one_sq_eq_zero [Module.Finite (ZMod p) V]
     have h1 : (g ^ k) v - v ∈ W := tffr_pow_sub_one_mem hg_sub k v
     have h2 : (g ^ k) ((g ^ k) v - v) = (g ^ k) v - v :=
       hg_pow_eq ⟨(g ^ k) v - v, h1⟩
-    rw [pow_two, Module.End.mul_apply]
+    rw [pow_two, mul_apply_eq_comp]
     change (g ^ k) ((g ^ k) v - v) - ((g ^ k) v - v) = 0
     rw [h2, sub_self]
   exact ⟨k, tffr_natCard_linearEquiv_dvd_of_finrank_le_two hWfin, hgk_sq⟩

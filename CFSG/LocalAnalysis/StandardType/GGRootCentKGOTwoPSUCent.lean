@@ -1555,10 +1555,9 @@ theorem map_centralizer_of_involution {X G : Type*} [Group X] [Finite X] [Group 
   have := MonoidHom.normal_ker π
   refine le_antisymm ?_ ?_
   · rintro _ ⟨u, hu, rfl⟩
-    have hu' : u * x = x * u := by
-      simpa [Subgroup.mem_centralizer_singleton_iff] using hu
+    have hu' : Commute u x := Subgroup.mem_centralizer_singleton_iff.mp hu
     rw [Subgroup.mem_centralizer_singleton_iff]
-    rw [← map_mul, ← map_mul, hu']
+    exact hu'.map π
   · intro g hg
     obtain ⟨u, rfl⟩ := hπ g
     rw [Subgroup.mem_centralizer_singleton_iff] at hg
@@ -1612,8 +1611,8 @@ theorem map_inf_centralizers_of_involution {X G : Type*} [Group X] [Finite X] [G
       rw [MonoidHom.mem_ker, map_mul, map_inv, hveq, inv_mul_cancel]
     have hzc := hZc hz
     have hu_eq : u = v * (v⁻¹ * u) := by group
-    have hv' : v * y = y * v := by
-      simpa [Subgroup.mem_centralizer_singleton_iff] using hv
+    have hv' : v * y = y * v :=
+      (Subgroup.mem_centralizer_singleton_iff.mp hv).eq
     have huY : u ∈ Subgroup.centralizer {y} := by
       rw [Subgroup.mem_centralizer_singleton_iff]
       have hcomm : (v⁻¹ * u) * y = y * (v⁻¹ * u) := (Subgroup.mem_center_iff.mp hzc y).symm

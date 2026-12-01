@@ -24,8 +24,9 @@ theorem card_map_of_isSylowTwoOf {X Y : Type*} [Group X] [Group Y] [Finite X] [F
     rw [Sylow.card_eq_multiplicity, hLc]
     have hf : Nat.factorization 20160 2 = 6 := by
       rw [Nat.factorization_def _ Nat.prime_two]
-      rw [show (20160 : ℕ) = 2 ^ 6 * 315 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-        padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+      rw [show (20160 : ℕ) = 2 ^ 6 * 315 by norm_num,
+        Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+        multiplicity_eq_zero_of_not_dvd (by norm_num)]
     rw [hf]
     norm_num
   have hS₁eq : ((S₁ : Subgroup (L.map f))).map (L.map f).subtype = T.map f := by

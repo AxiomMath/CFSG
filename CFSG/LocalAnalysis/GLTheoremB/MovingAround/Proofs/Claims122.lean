@@ -656,28 +656,30 @@ section General
 variable {G : Type} [Group G] [Finite G]
 
 theorem exists_derivedSeries_stable (X : Type*) [Group X] [Finite X] :
-    ∃ n : ℕ, derivedSeries X (n + 1) = derivedSeries X n := by
+    ∃ n : ℕ, Subgroup.derivedSeries X (n + 1) = Subgroup.derivedSeries X n := by
   by_contra h
   push Not at h
-  have key : ∀ n : ℕ, Nat.card (derivedSeries X n) + n ≤ Nat.card X := by
+  have key : ∀ n : ℕ, Nat.card (Subgroup.derivedSeries X n) + n ≤ Nat.card X := by
     intro n
     induction n with
-    | zero => rw [derivedSeries_zero, Subgroup.card_top, add_zero]
+    | zero => rw [Subgroup.derivedSeries_zero, Subgroup.card_top, add_zero]
     | succ n ih =>
-      have hle : derivedSeries X (n + 1) ≤ derivedSeries X n :=
-        derivedSeries_antitone X (Nat.le_succ n)
-      have hlt : Nat.card (derivedSeries X (n + 1)) < Nat.card (derivedSeries X n) :=
+      have hle : Subgroup.derivedSeries X (n + 1) ≤ Subgroup.derivedSeries X n :=
+        Subgroup.derivedSeries_antitone X (Nat.le_succ n)
+      have hlt : Nat.card (Subgroup.derivedSeries X (n + 1)) <
+        Nat.card (Subgroup.derivedSeries X n) :=
         Subgroup.card_lt_of_lt (lt_of_le_of_ne hle (h n))
       omega
   have h1 := key (Nat.card X)
-  have h2 := Nat.card_pos (α := derivedSeries X (Nat.card X))
+  have h2 := Nat.card_pos (α := Subgroup.derivedSeries X (Nat.card X))
   omega
 
-theorem derivedSeries_alt7 (n : ℕ) : derivedSeries ↥(alternatingGroup (Fin 7)) n = ⊤ := by
+theorem derivedSeries_alt7 (n : ℕ) : Subgroup.derivedSeries ↥(alternatingGroup (Fin 7)) n = ⊤ := by
   induction n with
   | zero => rfl
   | succ n ih =>
-    rw [derivedSeries_succ, ih, ← commutator_def, commutator_alternatingGroup_eq_top (by simp)]
+    rw [Subgroup.derivedSeries_succ, ih, ← commutator_def,
+      commutator_alternatingGroup_eq_top (by simp)]
 
 def modCent (M : Subgroup G) (w : G) : Subgroup G where
   carrier := {g | g ∈ M ∧ w * g * w⁻¹ * g⁻¹ ∈ pCoreOf 2 M}
@@ -1154,7 +1156,7 @@ theorem tof_actTriv {M J : Subgroup G} {a : G} (hJ : Sec12a3.CompSet M J) (haM :
         have hπA := permHom_mem_alt hJ ι (Sec12a.tof_le_alphaOf M a ht)
         have hcomm : permHom J ι ⟨t, hTN ht⟩ ∈
             Subgroup.centralizer ({permHom J ι ⟨a, haN⟩} : Set (Perm (Fin 7))) := by
-          rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+          rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
           congr 1
           exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 (Sec12a.tof_le_cg M a ht))
         obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _ ⟨t, ht⟩
@@ -2014,7 +2016,7 @@ variable {G : Type} [Group G] [Finite G]
   orbitProd M J₀ (R : Set G) ⊓ Subgroup.centralizer (R : Set G)
 
 @[expose] noncomputable def diagΔ (M J₀ R : Subgroup G) : Subgroup G :=
-  (derivedSeries ↥(diagY M J₀ R)
+  (Subgroup.derivedSeries ↥(diagY M J₀ R)
     (Classical.choose (exists_derivedSeries_stable ↥(diagY M J₀ R)))).map (diagY M J₀ R).subtype
 
 theorem diagΔ_le_Y (M J₀ R : Subgroup G) : diagΔ M J₀ R ≤ diagY M J₀ R :=
@@ -2027,7 +2029,7 @@ theorem diagY_le_alpha {M J₀ R : Subgroup G} (hD : DiagData M J₀ R) :
 
 theorem diagΔ_perfect (M J₀ R : Subgroup G) : ⁅diagΔ M J₀ R, diagΔ M J₀ R⁆ = diagΔ M J₀ R := by
   unfold diagΔ
-  rw [← Subgroup.map_commutator, ← derivedSeries_succ,
+  rw [← Subgroup.map_commutator, ← Subgroup.derivedSeries_succ,
     Classical.choose_spec (exists_derivedSeries_stable ↥(diagY M J₀ R))]
 
 theorem normalizer_diagΔ {M J₀ R : Subgroup G} {g : G}
@@ -2073,10 +2075,10 @@ theorem diagΔ_surj {M J₀ R : Subgroup G} (hD : DiagData M J₀ R)
     obtain ⟨z, hz, hzN, hzσ⟩ := diagSurj hD ι σ hσ
     exact ⟨⟨z, hz⟩, Subtype.ext hzσ⟩
   intro σ hσ
-  have h1 := map_derivedSeries_eq hρs
+  have h1 := Subgroup.map_derivedSeries_eq hρs
     (Classical.choose (exists_derivedSeries_stable ↥(diagY M J₀ R)))
   rw [derivedSeries_alt7] at h1
-  have h2 : (⟨σ, hσ⟩ : ↥(alternatingGroup (Fin 7))) ∈ (derivedSeries ↥(diagY M J₀ R)
+  have h2 : (⟨σ, hσ⟩ : ↥(alternatingGroup (Fin 7))) ∈ (Subgroup.derivedSeries ↥(diagY M J₀ R)
       (Classical.choose (exists_derivedSeries_stable ↥(diagY M J₀ R)))).map ρ := by
     rw [h1]; exact Subgroup.mem_top _
   obtain ⟨d, hd, hdσ⟩ := Subgroup.mem_map.1 h2

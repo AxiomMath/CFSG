@@ -28,7 +28,7 @@ theorem scalarGL_apply (s : Fˣ) (x : W) :
 theorem scalarGL_commute (s : Fˣ) (g : LinearMap.GeneralLinearGroup F W) :
     g * scalarGL F W s = scalarGL F W s * g :=
   Units.ext (LinearMap.ext fun x => by
-    simp only [Units.val_mul, Module.End.mul_apply, scalarGL_apply, map_smul])
+    simp only [Units.val_mul, mul_apply_eq_comp, scalarGL_apply, map_smul])
 
 variable (B : W →ₛₗ[hF.bar] W →ₗ[F] F)
 
@@ -96,15 +96,15 @@ theorem apply_mem_movedSpace (c : Module.End (ZMod 2) V) {w : V} (hw : w ∈ mov
     c w ∈ movedSpace c := by
   obtain ⟨v, rfl⟩ := hw
   refine ⟨c v, ?_⟩
-  simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
+  simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
 
 theorem sq_add_self_add_one_on_moved {c : Module.End (ZMod 2) V} (hc : c ^ 3 = 1) {w : V}
     (hw : w ∈ movedSpace c) : c (c w) + c w + w = 0 := by
   obtain ⟨v, rfl⟩ := hw
   have h3 : c (c (c v)) = v := by
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← pow_two, ← pow_succ, hc,
-      Module.End.one_apply]
-  simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, h3]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← pow_two, ← pow_succ, hc,
+      one_apply_eq_self]
+  simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, h3]
   abel
 
 @[expose] def MovedSpace (c : Module.End (ZMod 2) V) (_hc : c ^ 3 = 1) : Type _ :=
@@ -137,7 +137,7 @@ theorem toV_restrictC (x : MovedSpace c hc) : toV c hc (restrictC c hc x) = c (t
 
 theorem restrictC_rel : restrictC c hc ^ 2 + restrictC c hc + 1 = 0 := by
   refine LinearMap.ext fun x => toV_injective ?_
-  simp only [LinearMap.add_apply, pow_two, Module.End.mul_apply, Module.End.one_apply, map_add,
+  simp only [LinearMap.add_apply, pow_two, mul_apply_eq_comp, one_apply_eq_self, map_add,
     toV_restrictC, LinearMap.zero_apply, map_zero]
   exact sq_add_self_add_one_on_moved hc (toV_mem x)
 

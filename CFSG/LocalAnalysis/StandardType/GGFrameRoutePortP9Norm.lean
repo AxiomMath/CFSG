@@ -215,7 +215,7 @@ theorem exists_moveExp_of_conj_torC {s : ℕ} {W : Type} [AddCommGroup W] [Modul
     apply LinearEquiv.ext
     intro v
     obtain ⟨⟨d, x⟩, rfl⟩ := Φ.surjective v
-    rw [LinearEquiv.mul_apply, htor, htor, htor, ChoiceTwoOm.torC_add]
+    rw [mul_apply_eq_comp, htor, htor, htor, ChoiceTwoOm.torC_add]
   have hzero : tor 0 = 1 := by
     apply LinearEquiv.ext
     intro v
@@ -291,7 +291,7 @@ private theorem p9Norm_torLE_add {s : ℕ} (hζ : ζ ^ 3 = 1) (f f' : Fin s → 
       ChoiceTwo.torLE K hζ f * ChoiceTwo.torLE K hζ f' := by
   apply LinearEquiv.ext
   intro d
-  rw [LinearEquiv.mul_apply, ChoiceTwo.torLE_apply, ChoiceTwo.torLE_apply,
+  rw [mul_apply_eq_comp, ChoiceTwo.torLE_apply, ChoiceTwo.torLE_apply,
     ChoiceTwo.torLE_apply, ChoiceTwo.torE_add hζ]
 
 private theorem p9Norm_torLE_zero {s : ℕ} (hζ : ζ ^ 3 = 1) :
@@ -330,7 +330,7 @@ theorem exists_moveExp_of_conj (hζ : IsPrimitiveRoot ζ 3) (F : SpFrame K n ζ 
       (Matrix.GeneralLinearGroup.toLin (F.tor f)) = T f := fun f =>
     p9Norm_toLin_tor hζ F f
   have hTadd : ∀ f f', T (f + f') = T f * T f' := fun f f' =>
-    LinearEquiv.ext fun v => by simp [T, LinearEquiv.mul_apply, p9Norm_torLE_add hζ.pow_eq_one]
+    LinearEquiv.ext fun v => by simp [T, p9Norm_torLE_add hζ.pow_eq_one]
   have hTzero : T 0 = 1 :=
     LinearEquiv.ext fun v => by simp [T, p9Norm_torLE_zero hζ.pow_eq_one]
   have hTinj : Function.Injective T := by

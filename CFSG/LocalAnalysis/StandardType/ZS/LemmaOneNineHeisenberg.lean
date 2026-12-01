@@ -83,7 +83,7 @@ private theorem zs19c_double_commutator {g h : U ≃ₗ[K] U} {W : Submodule K U
     ∀ x, (g * h * g⁻¹ * h⁻¹) x - x ∈ Submodule.span K {u} := by
   intro x
   let y := g.symm (h.symm x)
-  have hcomm : (g * h * g⁻¹ * h⁻¹) x = g (h y) := by simp [y, LinearEquiv.mul_apply]
+  have hcomm : (g * h * g⁻¹ * h⁻¹) x = g (h y) := by simp [y]
   have hx : x = h (g y) := by simp [y]
   rw [hcomm, hx]
   have h1 : g (h y - y) - (h y - y) ∈ Submodule.span K {u} := hgS _ (hhW y)
@@ -237,13 +237,13 @@ private theorem zs19c_heisenberg_hnW
     have h2 : η₁⁻¹ x - x ∈ Submodule.span K {c₁, c₂} := hL₁inv.2 x
     have hsum : η₂ (η₁⁻¹ x) - η₁⁻¹ x + (η₁⁻¹ x - x) ∈ Submodule.span K {c₁, c₂} :=
       Submodule.add_mem _ h1 h2
-    simpa [LinearEquiv.mul_apply, sub_add_sub_cancel] using hsum
+    simpa [mul_apply_eq_comp, sub_add_sub_cancel] using hsum
   · intro x
     have h1 : η₁⁻¹ (η₂ x) - η₂ x ∈ Submodule.span K {c₁, c₂} := hL₁inv.2 (η₂ x)
     have h2 : η₂ x - x ∈ Submodule.span K {c₁, c₂} := hL₂.2 x
     have hsum : η₁⁻¹ (η₂ x) - η₂ x + (η₂ x - x) ∈ Submodule.span K {c₁, c₂} :=
       Submodule.add_mem _ h1 h2
-    simpa [LinearEquiv.mul_apply, sub_add_sub_cancel] using hsum
+    simpa [mul_apply_eq_comp, sub_add_sub_cancel] using hsum
 
 private theorem zs19c_heisenberg_hnS {v : U}
     (hL₁inv : (∀ y ∈ Submodule.span K {c₁, c₂}, η₁⁻¹ y ∈ Submodule.span K {c₁, c₂} ∧
@@ -268,7 +268,7 @@ private theorem zs19c_heisenberg_hnS {v : U}
         (hL₂.1 (η₁⁻¹ y) (hL₁inv.1 y hy).1).2
       have h2 : φ₁ (η₁⁻¹ y) = τ⁻¹ * φ₁ y := (hL₁inv.1 y hy).2
       have h3 : φ₁ ((η₂ * η₁⁻¹) y) = φ₁ y := by
-        simp only [LinearEquiv.mul_apply, h1, h2, ← mul_assoc, mul_inv_cancel₀ hτ0, one_mul]
+        simp only [mul_apply_eq_comp, h1, h2, ← mul_assoc, mul_inv_cancel₀ hτ0, one_mul]
       rw [map_sub, h3, sub_self]
     exact zs19c_mem_span_of_apply_eq_zero hc₁ hv0 hv hv₁ hyW hyφ
   · intro y hy
@@ -278,7 +278,7 @@ private theorem zs19c_heisenberg_hnS {v : U}
         (hL₁inv.1 (η₂ y) (hL₂.1 y hy).1).2
       have h2 : φ₁ (η₂ y) = τ * φ₁ y := (hL₂.1 y hy).2
       have h3 : φ₁ ((η₁⁻¹ * η₂) y) = φ₁ y := by
-        simp only [LinearEquiv.mul_apply, h1, h2, ← mul_assoc, inv_mul_cancel₀ hτ0, one_mul]
+        simp only [mul_apply_eq_comp, h1, h2, ← mul_assoc, inv_mul_cancel₀ hτ0, one_mul]
       rw [map_sub, h3, sub_self]
     exact zs19c_mem_span_of_apply_eq_zero hc₁ hv0 hv hv₁ hyW hyφ
 
@@ -292,8 +292,8 @@ private theorem zs19c_heisenberg_v {v : U}
     simpa [LinearEquiv.symm_apply_apply] using h.symm
   have hη₂v : η₂ v = v := h₂.apply_of_apply_eq_zero hv₂
   constructor
-  · simp [LinearEquiv.mul_apply, hη₁inv_v, hη₂v]
-  · simp [LinearEquiv.mul_apply, hη₂v, hη₁inv_v]
+  · simp [hη₁inv_v, hη₂v]
+  · simp [hη₂v, hη₁inv_v]
 
 private theorem zs19c_heisenberg_hD
     (hτ : τ ^ 2 ≠ 1) (hτ0 : τ ≠ 0) (hA : φ₁ c₂ ≠ 0) (hB : φ₂ c₁ ≠ 0)
@@ -318,7 +318,7 @@ private theorem zs19c_heisenberg_hD
   have hβ : (τ⁻¹ + (τ⁻¹) ^ 2) * (φ₁ c₂) * (φ₂ c₁) ≠ 0 :=
     mul_ne_zero (mul_ne_zero hsum_ne hA) hB
   refine ⟨hβ, ?_⟩
-  simp only [LinearEquiv.mul_apply, h₂.2, h₁.inv.2, map_add, map_smul,
+  simp only [mul_apply_eq_comp, h₂.2, h₁.inv.2, map_add, map_smul,
     LinearMap.smul_apply, smul_eq_mul, hf₁'', hf₂'', h₁.1, h₂.1]
   match_scalars <;> field_simp [hτ0] <;> ring
 
@@ -381,7 +381,7 @@ private theorem zs19c_heisenberg_w {v : U}
     have h := congrArg (fun x => n'⁻¹ x) hn'v
     simpa [LinearEquiv.symm_apply_apply] using h.symm
   have hwv : w v = v := by
-    simp only [w, LinearEquiv.mul_apply, hnv, hn'v, hnv_inv, hn'v_inv]
+    simp only [w, mul_apply_eq_comp, hnv, hn'v, hnv_inv, hn'v_inv]
   have hwS : ∀ x, w x - x ∈ Submodule.span K {v} :=
     zs19c_double_commutator hnW hn'W hnS hn'S
   exact ⟨w, hwH, isTransvectionLin_of_sub_mem_span hw1 hwS hwv⟩

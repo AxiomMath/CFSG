@@ -21,7 +21,7 @@ theorem toMat_foldl_bmul {α : Type*} (g : α → Array ℕ) (w : List α) (acc 
 
 theorem toMat_id16' : toMat 16 16 id16 = 1 := by
   ext r c
-  rw [toMat_apply, id16, getD_ofFn, Nat.testBit_two_pow, one_apply]
+  rw [toMat_apply, id16, getD_ofFn, Nat.testBit_two_pow, Matrix.one_apply]
   by_cases h : r = c
   · subst h; simp
   · have : (r : ℕ) ≠ c := Fin.val_ne_of_ne h

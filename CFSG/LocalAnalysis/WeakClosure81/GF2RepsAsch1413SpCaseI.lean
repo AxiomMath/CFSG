@@ -59,7 +59,7 @@ theorem asch1413_sp4_caseI {Q : Type} [Group Q] [Finite Q] {V : Type} [CommGroup
   have hXz : X ≤ centralizer ({z} : Set Q) := by
     intro x hx
     obtain ⟨l, hl, rfl⟩ := Subgroup.mem_map.mp hx
-    rw [mem_centralizer_singleton_iff]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq]
     have hcomm : e' l * u1 K = u1 K * e' l :=
       mem_centralizer_singleton_iff.mp (X0_le_centralizer hl)
     have hcommL : l * ⟨z, hzL⟩ = ⟨z, hzL⟩ * l := by

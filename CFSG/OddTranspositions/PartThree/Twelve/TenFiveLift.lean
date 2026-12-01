@@ -128,9 +128,9 @@ private theorem fiveLift_S8 {k : ℕ} (hk : 4 ≤ k) (ε π : Bool)
       _ = 1 := by rw [ha2, hb2, one_mul]
   have hxG : a * b ∈ commutator G := by
     have h := hS.abelianization_eq ha hb
-    have h2 : Abelianization.of (a * b) = 1 := by
+    have h2 : Group.Abelianization.of (a * b) = 1 := by
       rw [map_mul, h, ← map_mul, hb2, map_one]
-    rwa [← Abelianization.ker_of, MonoidHom.mem_ker]
+    rwa [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
   let ρ : ↥(commutator G) →* fiveProjective k ε π := ζ.comp (commutator G).subtype
   have hρrange : ρ.range = commutator (fiveProjective k ε π) := by
     change (ζ.comp (commutator G).subtype).range = commutator (fiveProjective k ε π)
@@ -254,7 +254,7 @@ private theorem fiveLift_false_of_parity {k : ℕ} (_hk : 4 ≤ k) (ε π : Bool
   obtain ⟨z, hzZ, hzG'⟩ := hex
   have hdnotG' : d ∉ commutator G := by
     intro hdG'
-    have h1 : χ d = 1 := MonoidHom.mem_ker.mp (Abelianization.commutator_subset_ker χ hdG')
+    have h1 : χ d = 1 := MonoidHom.mem_ker.mp (Group.Abelianization.commutator_le_ker χ hdG')
     rw [hχd] at h1
     exact absurd h1 (by decide)
   have hdinv : d⁻¹ ∉ commutator G := fun h =>
@@ -265,7 +265,7 @@ private theorem fiveLift_false_of_parity {k : ℕ} (_hk : 4 ≤ k) (ε π : Bool
     show η (ζ z) = 1
     rw [MonoidHom.mem_ker.mp hzZ, map_one]
   have hzd1 : χ (z * d⁻¹) = 1 :=
-    MonoidHom.mem_ker.mp (Abelianization.commutator_subset_ker χ hzd)
+    MonoidHom.mem_ker.mp (Group.Abelianization.commutator_le_ker χ hzd)
   have h : χ z = χ (z * d⁻¹) * χ d := by
     rw [← map_mul, mul_assoc, inv_mul_cancel, mul_one]
   rw [hz1, hzd1, one_mul, hχd] at h

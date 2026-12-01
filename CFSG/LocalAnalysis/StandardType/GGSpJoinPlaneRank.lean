@@ -129,7 +129,7 @@ theorem exists_card_le_pow_of_isElemAbelian (hp : p.Prime) (hp2 : p ≠ 2) (hpF 
     exact CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl.mem_statedSp_iff.mp X.1.2
   have hpowp : ∀ μ : AdjoinRoot g, μ ^ p = 1 → (LinearMap.mulLeft F μ) ^ p = 1 :=
     fun μ hμ => LinearMap.ext fun d => by
-      rw [LinearMap.pow_mulLeft, LinearMap.mulLeft_apply, hμ, one_mul, Module.End.one_apply]
+      rw [LinearMap.pow_mulLeft, LinearMap.mulLeft_apply, hμ, one_mul, one_apply_eq_self]
   by_cases hA : aeval (AdjoinRoot.root g ^ (p - 1)) g = 0
   · have h2d : 2 ≤ g.natDegree := by
       by_contra h

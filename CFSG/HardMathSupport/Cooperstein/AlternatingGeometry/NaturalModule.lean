@@ -122,7 +122,7 @@ theorem pairVec_mem_evenSub (x y : Fin d) : pairVec x y ∈ evenSub d := by
   show ∑ i, pairVec x y i = 0
   simp only [pairVec, Pi.add_apply, Finset.sum_add_distrib]
   simp [Pi.single_apply]
-  try decide
+  decide
 
 @[expose] def pairE (x y : Fin d) : ↥(evenSub d) := ⟨pairVec x y, pairVec_mem_evenSub x y⟩
 
@@ -194,7 +194,7 @@ theorem cycle_step {u0 : ↥(evenSub d)} {a b c : Fin d} (hba : b ≠ a) (hac : 
     · subst hia
       rw [swap_apply_of_ne_of_ne hba.symm hac, swap_apply_left, ha, hb]
       simp [pairVec, hba, hac]
-      try decide
+      decide
     · by_cases hib : i = b
       · subst hib
         rw [swap_apply_left, swap_apply_of_ne_of_ne hac.symm hbc.symm, hb, hc]

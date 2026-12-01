@@ -91,7 +91,7 @@ theorem wAct_alphaWordL_decW :
   | a :: w, hw, c => by
     have e : (⟨alphaWordL (a :: w), alphaWordL_mem (a :: w)⟩ : Kstab v0) =
         ⟨alphaN a, alphaN_mem a⟩ * ⟨alphaWordL w, alphaWordL_mem w⟩ := rfl
-    rw [e, wAct_mul, Module.End.mul_apply, wAct_alphaN_decW (hw a List.mem_cons_self),
+    rw [e, wAct_mul, mul_apply_eq_comp, wAct_alphaN_decW (hw a List.mem_cons_self),
       wAct_alphaWordL_decW w (fun b hb => hw b (List.mem_cons_of_mem _ hb))]
     rfl
 

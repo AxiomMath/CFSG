@@ -128,7 +128,7 @@ theorem facts : ((List.range 8).map fun v => all2 1920 (rawLevels 1920 (ruField1
     all2_v (by omega : (3 : Nat) < 8), all2_v (by omega : (4 : Nat) < 8),
     all2_v (by omega : (5 : Nat) < 8), all2_v (by omega : (6 : Nat) < 8),
     all2_v (by omega : (7 : Nat) < 8)]
-  all_goals rfl
+  rfl
 
 end CertificateChecks.KernelSporSch.RuP
 

@@ -50,8 +50,8 @@ theorem reflection_single_self {A : Matrix I I ℤ} {i : I} (h : A i i = 2) :
 theorem reflection_mul_self {A : Matrix I I ℤ} {i : I} (h : A i i = 2) :
     reflection A i * reflection A i = 1 := by
   refine LinearMap.ext fun v => ?_
-  rw [Module.End.mul_apply, reflection_apply_coroot A i (reflection A i v), coroot_reflection h,
-    reflection_apply_coroot, Module.End.one_apply]
+  rw [mul_apply_eq_comp, reflection_apply_coroot A i (reflection A i v), coroot_reflection h,
+    reflection_apply_coroot, one_apply_eq_self]
   simp
 
 section RankTwo
@@ -82,7 +82,7 @@ private def rot (a b : ℤ) (z : ℤ × ℤ) : ℤ × ℤ := ((a * b - 1) * z.1 
 private theorem reflection_mul_reflection_pair {A : Matrix I I ℤ} {i j : I} (hi : A i i = 2)
     (hj : A j j = 2) (z : ℤ × ℤ) :
     (reflection A i * reflection A j) (pair i j z) = pair i j (rot (A i j) (A j i) z) := by
-  rw [Module.End.mul_apply, reflection_pair_right i hj, reflection_pair_left j hi]
+  rw [mul_apply_eq_comp, reflection_pair_right i hj, reflection_pair_left j hi]
   simp only [rot]
   congr 2 <;> ring
 
@@ -93,14 +93,14 @@ private theorem pow_pair {A : Matrix I I ℤ} {i j : I} (hi : A i i = 2) (hj : A
   induction k with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ', Module.End.mul_apply, ih, reflection_mul_reflection_pair hi hj,
+    rw [pow_succ', mul_apply_eq_comp, ih, reflection_mul_reflection_pair hi hj,
       Function.iterate_succ_apply']
 
 omit [Fintype I] [DecidableEq I] in
 private theorem geom_sum_apply_sub {M : Type*} [AddCommGroup M] (f : Module.End ℤ M) (m : ℕ)
     (v : M) : (∑ k ∈ Finset.range m, f ^ k) (f v - v) = (f ^ m) v - v := by
   have := congrArg (fun g : Module.End ℤ M => g v) (geom_sum_mul f m)
-  simpa [Module.End.mul_apply] using this
+  simpa [mul_apply_eq_comp] using this
 
 private theorem pow_eq_one_of_sum {A : Matrix I I ℤ} {i j : I} (hi : A i i = 2) (hj : A j j = 2)
     (m : ℕ) (hm : ∀ z : ℤ × ℤ, ∑ k ∈ Finset.range m, (rot (A i j) (A j i))^[k] z = 0) :
@@ -108,11 +108,11 @@ private theorem pow_eq_one_of_sum {A : Matrix I I ℤ} {i j : I} (hi : A i i = 2
   refine LinearMap.ext fun v => ?_
   have hv : (reflection A i * reflection A j) v - v =
       pair i j (-coroot A i (reflection A j v), -coroot A j v) := by
-    rw [Module.End.mul_apply, reflection_apply_coroot A i, reflection_apply_coroot A j,
+    rw [mul_apply_eq_comp, reflection_apply_coroot A i, reflection_apply_coroot A j,
       pair_apply]
     simp only [neg_smul]
     abel
-  rw [Module.End.one_apply, ← sub_eq_zero, ← geom_sum_apply_sub, hv, LinearMap.sum_apply]
+  rw [one_apply_eq_self, ← sub_eq_zero, ← geom_sum_apply_sub, hv, LinearMap.sum_apply]
   simp only [pow_pair hi hj]
   rw [← map_sum, hm, map_zero]
 
@@ -131,6 +131,57 @@ private theorem int_pair_cases {a b : ℤ} (ha : a ≤ 0) (hb : b ≤ 0) (hab : 
 
 end RankTwo
 
+/-! The Coxeter matrix of a Cartan matrix with the entries `TauCeti.coxeterOrder (A i j * A j i)`, copied from
+TauCeti 8b658d3 (`TauCeti.coxeterMatrixOfCartanMatrix`). TauCeti d91980b replaced it by
+`TauCeti.coxeterMatrixOfGeneralizedCartanMatrix`, which needs `DecidableEq` and has a different entry API;
+this copy keeps the construction every root-system file here is written against. -/
+
+section OfCartanMatrix
+
+/-- **The Coxeter matrix read off a Cartan matrix.** The entry at a pair of nodes is the Coxeter
+order `TauCeti.coxeterOrder` of their Cartan product; on the diagonal that is `1`, a node having
+Cartan product `4` with itself.
+
+Only two properties of the matrix are used, and both are hypotheses here: its diagonal entries are
+`2`, and off the diagonal its Cartan products lie in `{0, 1, 2, 3}`, the four values that name a
+dihedral order. It is the construction behind `TauCeti.coxeterMatrixOfBase`, applied to the Cartan
+matrix of a base, and behind `TauCeti.DynkinType.coxeterMatrix`, applied to a standard Cartan
+matrix in the Bourbaki numbering.
+
+The body is not exposed: `CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply` is the entry API. -/
+def coxeterMatrixOfCartanMatrix {B : Type*} (A : Matrix B B ℤ) (hdiag : ∀ i, A i i = 2)
+    (hmem : ∀ i j, i ≠ j → A i j * A j i ∈ ({0, 1, 2, 3} : Set ℤ)) : CoxeterMatrix B where
+  M := .of fun i j ↦ TauCeti.coxeterOrder (A i j * A j i)
+  isSymm := by
+    ext i j
+    simp [Matrix.transpose_apply, mul_comm]
+  diagonal i := by simp [hdiag i]
+  off_diagonal i j hij := by
+    have := TauCeti.two_le_coxeterOrder (hmem i j hij)
+    simp only [Matrix.of_apply]
+    omega
+
+-- `(rfl)`, not `rfl`: the body of `coxeterMatrixOfCartanMatrix` is deliberately left unexposed, and
+-- the parenthesised form keeps this proof out of the exported definitional-equality check.
+/-- The entry of the Coxeter matrix of a Cartan matrix at a pair of nodes is `TauCeti.coxeterOrder` applied
+to the product of the two Cartan entries. -/
+@[simp]
+lemma coxeterMatrixOfCartanMatrix_apply {B : Type*} (A : Matrix B B ℤ) (hdiag : ∀ i, A i i = 2)
+    (hmem : ∀ i j, i ≠ j → A i j * A j i ∈ ({0, 1, 2, 3} : Set ℤ)) (i j : B) :
+    coxeterMatrixOfCartanMatrix A hdiag hmem i j = TauCeti.coxeterOrder (A i j * A j i) := (rfl)
+
+/-- **Two distinct nodes carry the Coxeter entry `2` exactly when the Cartan entry between them
+vanishes**, provided the zero pattern of the Cartan matrix is symmetric: the product of the two
+entries then vanishes exactly when the first of them does. On the diagonal both sides fail. -/
+lemma coxeterMatrixOfCartanMatrix_apply_eq_two_iff {B : Type*} (A : Matrix B B ℤ)
+    (hdiag : ∀ i, A i i = 2) (hmem : ∀ i j, i ≠ j → A i j * A j i ∈ ({0, 1, 2, 3} : Set ℤ))
+    (hsymm : ∀ i j, A i j = 0 → A j i = 0) {i j : B} :
+    coxeterMatrixOfCartanMatrix A hdiag hmem i j = 2 ↔ A i j = 0 := by
+  rw [coxeterMatrixOfCartanMatrix_apply, TauCeti.coxeterOrder_eq_two_iff, mul_eq_zero]
+  exact or_iff_left_iff_imp.mpr (hsymm j i)
+
+end OfCartanMatrix
+
 variable {A : Matrix I I ℤ} (hA : TauCeti.IsFiniteType A)
 
 omit [DecidableEq I] in
@@ -143,11 +194,11 @@ theorem cartan_pair_cases {i j : I} (hij : i ≠ j) :
     hA.apply_eq_zero_iff (hA.apply_mul_apply_mem_of_ne hij)
 
 abbrev coxeterMatrix : CoxeterMatrix I :=
-  TauCeti.coxeterMatrixOfCartanMatrix A hA.apply_self fun _ _ h => hA.apply_mul_apply_mem_of_ne h
+  coxeterMatrixOfCartanMatrix A hA.apply_self fun _ _ h => hA.apply_mul_apply_mem_of_ne h
 
 theorem isLiftable : (coxeterMatrix hA).IsLiftable (reflection A) := by
   intro i j
-  simp only [coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply]
+  simp only [coxeterMatrix, coxeterMatrixOfCartanMatrix_apply]
   rcases eq_or_ne i j with rfl | hij
   · rw [hA.apply_self, (by norm_num : (2 : ℤ) * 2 = 4), TauCeti.coxeterOrder_four, pow_one]
     exact reflection_mul_self (hA.apply_self i)
@@ -172,15 +223,15 @@ theorem weylAction_simple (i : I) :
 
 theorem weylAction_mul_apply (w w' : (coxeterMatrix hA).Group) (v : I → ℤ) :
     weylAction hA (w * w') v = weylAction hA w (weylAction hA w' v) := by
-  rw [map_mul, Module.End.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
 
 theorem weylAction_inv_apply_apply (w : (coxeterMatrix hA).Group) (v : I → ℤ) :
     weylAction hA w⁻¹ (weylAction hA w v) = v := by
-  rw [← weylAction_mul_apply, inv_mul_cancel, map_one, Module.End.one_apply]
+  rw [← weylAction_mul_apply, inv_mul_cancel, map_one, one_apply_eq_self]
 
 theorem weylAction_apply_inv_apply (w : (coxeterMatrix hA).Group) (v : I → ℤ) :
     weylAction hA w (weylAction hA w⁻¹ v) = v := by
-  rw [← weylAction_mul_apply, mul_inv_cancel, map_one, Module.End.one_apply]
+  rw [← weylAction_mul_apply, mul_inv_cancel, map_one, one_apply_eq_self]
 
 theorem weylAction_apply_injective (w : (coxeterMatrix hA).Group) :
     Function.Injective (weylAction hA w) := fun u v h => by

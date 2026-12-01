@@ -13,7 +13,7 @@ theorem not_sq_dvd_20160 {p : ℕ} (hpp : p.Prime) (h5 : 5 ≤ p) : ¬ p ^ 2 ∣
   intro hdvd
   have hle : p ^ 2 ≤ 20160 := Nat.le_of_dvd (by norm_num) hdvd
   have hp141 : p ≤ 141 := by nlinarith
-  interval_cases p <;> (try norm_num at hpp) <;> (try norm_num at hdvd)
+  interval_cases p <;> norm_num at hpp <;> norm_num at hdvd
 
 theorem not_dvd_card_ker {H A : Type} [Group H] [Group A] [Finite H]
     (Q : Subgroup H) [Q.Normal] (hQ : IsPGroup 2 Q) (hq : CFSG.IsQuasisimple (H ⧸ Q))

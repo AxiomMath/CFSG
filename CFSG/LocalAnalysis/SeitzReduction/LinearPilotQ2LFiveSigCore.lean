@@ -51,7 +51,7 @@ theorem smul_colRadVec_of_mul_eq_map (σ : F →+* F) {M c : Matrix (Fin 4) (Fin
   have hL : (M * c) i.castSucc (Fin.last 3) =
       c i.castSucc (Fin.last 3) + colRadVec M i * c (Fin.last 3) (Fin.last 3) := by
     rw [Matrix.mul_apply, Fin.sum_univ_castSucc]
-    simp only [hM.1, one_apply, ite_mul, one_mul, zero_mul, h2, Finset.sum_ite_eq,
+    simp only [hM.1, Matrix.one_apply, ite_mul, one_mul, zero_mul, h2, Finset.sum_ite_eq,
       Finset.mem_univ, ite_true]
     rfl
   have hR : (c * M.map σ) i.castSucc (Fin.last 3) =
@@ -115,12 +115,12 @@ theorem map_leviEmbed (σ : F →+* F) (A : SpecialLinearGroup (Fin 3) F) :
     (leviEmbed F (Matrix.SpecialLinearGroup.map σ A) : Matrix (Fin 4) (Fin 4) F) i j
   induction i using Fin.lastCases with
   | last =>
-    rw [leviEmbed_apply_last_left, leviEmbed_apply_last_left, one_apply]
+    rw [leviEmbed_apply_last_left, leviEmbed_apply_last_left, Matrix.one_apply]
     split_ifs <;> simp
   | cast i =>
     induction j using Fin.lastCases with
     | last =>
-      rw [leviEmbed_apply_last_right, leviEmbed_apply_last_right, one_apply]
+      rw [leviEmbed_apply_last_right, leviEmbed_apply_last_right, Matrix.one_apply]
       split_ifs <;> simp
     | cast j =>
       rw [leviEmbed_apply_castSucc, leviEmbed_apply_castSucc]
@@ -132,7 +132,7 @@ theorem map_self_transvection_one {n : ℕ} (σ : F →+* F) {i j : Fin n} (hij 
   ext k l
   change σ (((Matrix.SpecialLinearGroup.transvection hij (1 : F) : SpecialLinearGroup (Fin n) F) :
     Matrix (Fin n) (Fin n) F) k l) = _
-  rw [Matrix.SpecialLinearGroup.transvection_coe, Matrix.add_apply, one_apply, single_apply]
+  rw [Matrix.SpecialLinearGroup.transvection_coe, Matrix.add_apply, Matrix.one_apply, single_apply]
   split_ifs <;> simp
 
 end Embed
@@ -176,7 +176,7 @@ theorem IsFieldModuleData.twist_mul_map_eq_one (h : IsFieldModuleData N W₁ S�
     have h1 := congrFun (hr (Pi.single i 1)) j
     rw [single_one_vecMul] at h1
     rw [show (ci.map σ * ci) i j = (ci.map σ * ci).row i j from rfl, h1, Pi.single_apply,
-      one_apply]
+      Matrix.one_apply]
     simp only [eq_comm]
   have h1 : ci.map σ = c := by
     calc ci.map σ = ci.map σ * (ci * (c : Matrix (Fin 4) (Fin 4) F)) := by

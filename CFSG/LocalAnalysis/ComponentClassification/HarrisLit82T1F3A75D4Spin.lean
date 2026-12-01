@@ -192,7 +192,7 @@ theorem eq_of_comp_eq {P X : Type*} [Group P] [Group X] (hperf : Group.IsPerfect
         calc (g b)⁻¹ * (g a)⁻¹ * (f a * f b) = (g b)⁻¹ * ((g a)⁻¹ * f a) * f b := by group
           _ = (g a)⁻¹ * f a * (g b)⁻¹ * f b := by rw [← hc ((g b)⁻¹)]
           _ = (g a)⁻¹ * f a * ((g b)⁻¹ * f b) := by group }
-  have hcomm : commutator P ≤ d.ker := Abelianization.commutator_subset_ker d
+  have hcomm : commutator P ≤ d.ker := Group.Abelianization.commutator_le_ker d
   ext p
   have hp : p ∈ d.ker := hcomm (by rw [Group.isPerfect_def.mp hperf]; exact mem_top p)
   have h1 : (g p)⁻¹ * f p = 1 := congrArg Subtype.val hp

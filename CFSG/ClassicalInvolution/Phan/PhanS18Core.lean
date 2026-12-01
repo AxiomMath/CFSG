@@ -26,7 +26,7 @@ theorem ffPt_eq_iff {M : Model K} (A B : FFPt M) :
   · rintro ⟨c, _, h⟩
     apply Subtype.ext
     exact (Projectivization.mk_rep A.1).symm.trans
-      (((Projectivization.mk_eq_mk_iff' K _ _ A.1.rep_nonzero B.1.rep_nonzero).2
+      (((Projectivization.mk_eq_mk_iff' K _ _ A.1.rep_ne_zero B.1.rep_ne_zero).2
         ⟨c, h.symm⟩).trans (Projectivization.mk_rep B.1))
 
 structure Simil (M : Model K) (M' : Model K') where

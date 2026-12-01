@@ -83,7 +83,7 @@ theorem A5WrTwo.commutator_eq_ker :
     IsMulCommutative.of_comm (fun a b => mul_comm a b)
   have hle : commutator A5WrTwo ≤
       (RegularWreathProduct.rightHom : A5WrTwo →* Multiplicative (ZMod 2)).ker :=
-    Abelianization.commutator_subset_ker _
+    Group.Abelianization.commutator_le_ker _
   have hge : (RegularWreathProduct.rightHom : A5WrTwo →* Multiplicative (ZMod 2)).ker ≤
       commutator A5WrTwo := by
     intro g hg

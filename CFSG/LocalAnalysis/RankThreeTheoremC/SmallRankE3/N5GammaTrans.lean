@@ -68,9 +68,8 @@ theorem n5_pSolvable_img {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime
       obtain ⟨⟨hxM, hxC⟩, -⟩ := hx
       rw [Subgroup.mem_centralizer_singleton_iff] at hxC
       refine Subgroup.mem_inf.mpr ⟨KGC.mem_img.mpr ⟨x, hxM, rfl⟩, ?_⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-      congr 1
-      exact Subtype.ext hxC
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact Commute.map (show Commute x (⟨y, hyH⟩ : ↥H) from Subtype.ext hxC.eq) (KGC.qmk H D)
     · intro ha
       obtain ⟨ham, hcent⟩ := Subgroup.mem_inf.mp ha
       obtain ⟨m, hmM, rfl⟩ := KGC.mem_img.mp ham

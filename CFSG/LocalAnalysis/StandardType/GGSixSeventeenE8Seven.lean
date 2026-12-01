@@ -56,7 +56,7 @@ theorem exists_component_of_mem_bstar_E8Seven (hcent : GGSixSeventeenE8SevenCent
       Subgroup.mem_centralizer_singleton_iff]
     constructor
     · rintro ⟨y, hy, rfl⟩
-      exact ⟨⟨y, rfl⟩, by rw [← map_mul, ← map_mul, hy]⟩
+      exact ⟨⟨y, rfl⟩, hy.map ψ⟩
     · rintro ⟨⟨y, rfl⟩, hy⟩
       exact ⟨y, hψ (by rw [map_mul, map_mul]; exact hy), rfl⟩
   refine ⟨L'.map ψ, hmapC ▸ isComponentOf_map_of_injective ψ hψ hL', ?_⟩

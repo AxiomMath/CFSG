@@ -54,7 +54,7 @@ theorem card_le_card_mul_card_centralizer [Finite G] {P Z : Subgroup G} {a : G}
     · rintro ⟨-, hc⟩
       have hc' := Subgroup.mem_centralizer_singleton_iff.mp hc
       have hc'' : (b : G)⁻¹ * (b' : G) * a = a * ((b : G)⁻¹ * (b' : G)) := by
-        simpa using hc'
+        simpa using hc'.eq
       have e1 : (b' : G) = (b : G) * ((b : G)⁻¹ * (b' : G)) := by group
       rw [e1]
       calc (b : G) * a * (b : G)⁻¹ * a⁻¹

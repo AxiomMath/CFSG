@@ -104,9 +104,9 @@ theorem cl_mem_commSpace_of_mem_Lbar (H : Hyp4 S g) (C : Cons311 S g) {κ : S.O}
       induction j using Int.induction_on with
       | zero => rfl
       | succ j ih =>
-        rw [zpow_add_one, Subgroup.coe_mul, LinearEquiv.mul_apply, hκp, ih]
+        rw [zpow_add_one, Subgroup.coe_mul, mul_apply_eq_comp, hκp, ih]
       | pred j ih =>
-        rw [zpow_sub_one, Subgroup.coe_mul, LinearEquiv.mul_apply]
+        rw [zpow_sub_one, Subgroup.coe_mul, mul_apply_eq_comp]
         have hκi : ((κ⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) p = p := by
           conv_lhs => rw [← hκp]
           exact inv_apply_apply_O κ p

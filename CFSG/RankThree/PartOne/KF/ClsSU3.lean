@@ -158,7 +158,7 @@ theorem eq_one_of_fixes_isotropic_su_three (hK : Nat.card K = (2 ^ f) ^ 2) {p : 
         = natRep (StatedSU 3 (2 ^ f) K) g⁻¹ (natRep (StatedSU 3 (2 ^ f) K) g w) := by
           rw [hfix w hw]
       _ = w := by
-          rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+          rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   rw [hinv]
   exact hw
 

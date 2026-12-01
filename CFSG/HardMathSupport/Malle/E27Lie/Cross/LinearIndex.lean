@@ -24,7 +24,7 @@ theorem exists_perfect_of_equiv {G H : Type} [Group G] [Group H] (θ : G ≃* H)
     rw [mem_centralizer_singleton_iff]
     have := mem_centralizer_singleton_iff.1 (hQc hq)
     have h2 : θ (θ.symm q * g) = θ (g * θ.symm q) := by
-      simpa using this
+      simpa using this.eq
     exact θ.injective h2
   · rw [← Subgroup.map_commutator, hQp]
   · rwa [Subgroup.card_map_of_injective θ.symm.injective]

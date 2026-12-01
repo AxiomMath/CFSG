@@ -242,7 +242,7 @@ structure Sec3Q0 (G : Type) [Group G] [Finite G] (A A₁ R : Subgroup G) (g : G)
           centralizer ((Q₀ ⊔ Q : Subgroup G) : Set G))).subgroupOf (sec3F (Q₀ ⊔ Q))) ∧
       ∀ B : Subgroup G, zpowers z ≤ B → B < Q₀ ⊔ Q →
         sec3F (Q₀ ⊔ Q) ≤ normalizer (B : Set G) → ∀ n : ℕ,
-          ∃ k ∈ (derivedSeries ↥(sec3F (Q₀ ⊔ Q)) n).map (sec3F (Q₀ ⊔ Q)).subtype,
+          ∃ k ∈ (Subgroup.derivedSeries ↥(sec3F (Q₀ ⊔ Q)) n).map (sec3F (Q₀ ⊔ Q)).subtype,
             ∃ w ∈ Q₀ ⊔ Q, k⁻¹ * w * k * w⁻¹ ∉ B
 
 @[expose] def Step39 : Prop :=

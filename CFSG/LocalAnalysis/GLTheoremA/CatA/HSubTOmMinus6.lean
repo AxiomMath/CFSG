@@ -75,10 +75,10 @@ theorem nonempty_omegaGroup_equiv_statedOmega_minus (Q : QuadraticForm (ZMod 2) 
       exact (CFSG.LargeExtraspecial.S10.mem_omegaGroup_iff_autCongr' (κ := L) hL hQ
         nondegenerate_modelForm e).mp he
     · intro hg
-      refine ⟨(LinearEquiv.autCongr L).symm g, ?_, by simp⟩
+      refine ⟨(LinearEquiv.autCongr L).symm g, ?_, MulEquiv.apply_symm_apply _ _⟩
       rw [CFSG.LargeExtraspecial.S10.mem_omegaGroup_iff_autCongr' (κ := L) hL hQ
         nondegenerate_modelForm]
-      simpa using hg
+      simpa only [MulEquiv.apply_symm_apply] using hg
   let eΩ : ↥(omegaGroup Q hQ) ≃* ↥(omegaGroup modelForm nondegenerate_modelForm) :=
     (MulEquiv.subgroupMap (LinearEquiv.autCongr L) (omegaGroup Q hQ)).trans
       (MulEquiv.subgroupCongr hmap)
@@ -153,7 +153,7 @@ theorem catalogIs_u4two_of_isComponentOf_of_equiv {G : Type} [Group G] {H K : Su
     have hq := hK.2.2
     rw [hbot] at hq
     have hss : Subsingleton (↥(⊥ : Subgroup G) ⧸
-        Subgroup.center ↥(⊥ : Subgroup G)) := inferInstance
+        Subgroup.center ↥(⊥ : Subgroup G)) := Quotient.instSubsingletonQuotient _
     have := hq.2
     exact not_subsingleton _ hss
   · have hKiso : ↥K ≃* ↥(omegaGroup Q hQ) :=

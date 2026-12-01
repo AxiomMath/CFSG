@@ -65,7 +65,7 @@ theorem formJ_mul_formJ' : formJ r K * formJ r K = -1 := by
   rw [formJ, fromBlocks_multiply]
   simp only [Matrix.mul_zero, zero_add, add_zero, Matrix.mul_neg, Matrix.mul_one]
   ext i j
-  rcases i with i | i <;> rcases j with j | j <;> simp [fromBlocks, one_apply, Matrix.neg_apply]
+  rcases i with i | i <;> rcases j with j | j <;> simp [fromBlocks, Matrix.one_apply, Matrix.neg_apply]
 
 theorem formJ_mul_neg_formJ : formJ r K * -formJ r K = 1 := by
   rw [Matrix.mul_neg, formJ_mul_formJ', neg_neg]

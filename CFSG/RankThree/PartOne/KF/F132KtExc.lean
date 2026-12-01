@@ -146,12 +146,12 @@ section Cover
 
 theorem perfectResidual_eq_top_of_perfect {H : Type*} [Group H] (h : Group.IsPerfect H) :
     perfectResidual H = ⊤ := by
-  have hD : ∀ n, derivedSeries H n = ⊤ := by
+  have hD : ∀ n, Subgroup.derivedSeries H n = ⊤ := by
     intro n
     induction n with
-    | zero => exact derivedSeries_zero H
+    | zero => exact Subgroup.derivedSeries_zero H
     | succ n ih =>
-      rw [derivedSeries_succ, ih, ← _root_.commutator_def]
+      rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def]
       exact h.commutator_eq_top
   simp only [perfectResidual, hD, iInf_top]
 

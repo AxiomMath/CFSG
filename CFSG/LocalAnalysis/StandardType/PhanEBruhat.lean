@@ -179,7 +179,7 @@ private theorem q2nPE_simple_cell_sub_mul_self (i : Fin D.rank) :
   have hniB : n i ∈ (borel D H : Set K) := hrank (hct.n_mem i)
   have h1 : (cs).simple i = 1 :=
     (nrep_mem_borel_iff hct hext).1 (by rw [nrep_simple hct i]; exact hniB)
-  exact (cs).simple_ne_one i h1
+  exact simple_ne_one i h1
 
 theorem q2nPE_simple_cell_mul_add {w : W} {i : Fin D.rank} (hw : ¬ (cs).IsLeftDescent w i) :
     bruhatCell hct ((cs).simple i) * bruhatCell hct w = bruhatCell hct ((cs).simple i * w) := by

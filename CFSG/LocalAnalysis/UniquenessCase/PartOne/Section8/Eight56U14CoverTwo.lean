@@ -279,7 +279,7 @@ private theorem covtwoa_le_normalizer {G : Type} [Group G] [Finite G] {M L L' : 
   have : Group.IsPerfect ↥L' := Subgroup.isPerfect_iff.mpr hperf
   let φ : ↥L' →* Equiv.Perm ↥(MConjSet M L) :=
     (covtwoa_perm M L).comp (Subgroup.inclusion hL'M)
-  have hker : commutator ↥L' ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : commutator ↥L' ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   intro m hm
   have h1 : φ ⟨m, hm⟩ = 1 := hker Group.IsPerfect.mem_commutator
   have h2 := congrArg

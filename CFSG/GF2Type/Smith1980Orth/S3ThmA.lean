@@ -89,7 +89,7 @@ theorem half_of_bad_of_comm {k : G} (hbad : Bad S k)
   have hlfix := D.lbar_fix_of_fixQt_eq hxM hxQ hxC hfix
     (hdl.imp id fun h => h.2)
   have htt : ρV ⟨_, hxC⟩ * ρV ⟨_, hxC⟩ = 1 := LinearEquiv.ext fun w => by
-    rw [LinearEquiv.mul_apply, D.resC_resC_apply (rho_conj_mul_self S hxM)]
+    rw [mul_apply_eq_comp, D.resC_resC_apply (rho_conj_mul_self S hxM)]
     rfl
   refine ⟨hbad, hxC, hhalf, hfix, hdl, fun a ha => ?_⟩
   obtain ⟨haC, hfa⟩ := hlfix a ha

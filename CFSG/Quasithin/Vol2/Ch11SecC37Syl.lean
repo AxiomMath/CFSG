@@ -147,7 +147,7 @@ theorem kStar_decomposition [IsMulCommutative ↥(VZ T H)] (hG16 : ASInputs.AS_G
       omega
     rw [hn] at h1
     exact Nat.eq_of_mul_eq_mul_right (by norm_num) h1
-  rw [E3.mQuot, hidx, padicValNat.prime_pow]
+  rw [E3.mQuot, hidx, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have := s.two_le
   omega
 

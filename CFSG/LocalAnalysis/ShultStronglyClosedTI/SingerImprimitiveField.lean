@@ -147,10 +147,10 @@ theorem normal_of_affine [Finite F] [CharP F 2] (hl : M.l = ⊤) {p : ℕ} (hp :
   refine ⟨c' * Units.mk0 (algebraMap k F μ) hμ0,
     M.Bu.mul_mem hc' (M.mem_Bu_of_mem_range ⟨μ, rfl⟩), fun x => ?_⟩
   have hux : u (g x) = g (c * x) := by
-    rw [hu, LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.coe_inv,
+    rw [hu, mul_apply_eq_comp, mul_apply_eq_comp, LinearEquiv.coe_inv,
       LinearEquiv.symm_apply_apply, scalarHom_apply]
   have hud : u = scalarHom k F c' * d := by rw [hd, mul_inv_cancel_left]
-  rw [← hux, hud, LinearEquiv.mul_apply, hμ, scalarHom_apply, Algebra.smul_def, Units.val_mul,
+  rw [← hux, hud, mul_apply_eq_comp, hμ, scalarHom_apply, Algebra.smul_def, Units.val_mul,
     Units.val_mk0, mul_assoc]
 
 theorem normalizes_of_eq_top [Finite F] [CharP F 2] (hn : 3 ≤ finrank k F) (hl : M.l = ⊤)

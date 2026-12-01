@@ -233,8 +233,7 @@ theorem rank3II_4_4_partTwo (h2 : PartTwoRankTwo) (h3e : PartTwoRankThreeNotQuas
       have : Fact p.Prime := ⟨hp⟩
       obtain ⟨hp3, hne⟩ := hSp p hp hpS
       obtain ⟨D, hD⟩ := exists_criticalAt (by omega) hne
-      have heven := hO p hp hp3 hpS D hD
-      rw [Nat.not_odd_iff_even] at heven
+      have heven : Even (Nat.card (Subgroup.centralizer (D : Set G))) := hO p hp hp3 hpS D hD
       obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.centralizer (D : Set G)) 2
         (even_iff_two_dvd.mp heven)
       have ht' : orderOf (t : G) = 2 := by rwa [Subgroup.orderOf_coe]

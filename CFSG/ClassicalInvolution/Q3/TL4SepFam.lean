@@ -66,8 +66,9 @@ theorem TightFam.hypOmegaGen (h : TightFam r G Δ) (hr : 3 ≤ r) : HypOmegaGen 
     exact (Nat.card_congr e₁.toEquiv).trans (Nat.card_congr e₂.toEquiv).symm
   omega4 := by
     intro K hK J hJ hne
-    have h0 : padicValNat 2 (Nat.card ↥(K ⊓ J)) = 0 :=
-      padicValNat.eq_zero_of_not_dvd (h.not_two_dvd_card_inf hK hJ hne)
+    have h0 : padicValNat 2 (Nat.card ↥(K ⊓ J)) = 0 := by
+      rw [Nat.padicValNat_def]
+      exact multiplicity_eq_zero_of_not_dvd (h.not_two_dvd_card_inf hK hJ hne)
     rw [h0]
     exact ⟨by omega, fun h1 => absurd h1 (by omega)⟩
   omega5 := by

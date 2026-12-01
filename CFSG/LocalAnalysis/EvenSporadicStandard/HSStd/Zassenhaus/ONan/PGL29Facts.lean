@@ -21,7 +21,6 @@ theorem tAdd_tInv_tMul_mem_pgl29 :
 
 theorem orderOf_tAdd_tInv_tMul : orderOf (A6Models.tAdd * A6Models.tInv * A6Models.tMul) = 10 := by
   apply orderOf_eq_of_pow_and_pow_div_prime (n := 10)
-  · norm_num
   · decide +kernel
   · intro p hp hpdvd
     have hp2 : 2 ≤ p := hp.two_le

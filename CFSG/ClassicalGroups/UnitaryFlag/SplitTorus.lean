@@ -210,18 +210,18 @@ theorem extId_mul_diagonal_of_eq_one_on_range {ι κ R : Type} [Fintype ι] [Dec
       by_cases hab : θ i = b
       · subst hab
         exact absurd ⟨i, rfl⟩ hb
-      · simp [one_apply, hab]
+      · simp [hab]
   · by_cases hb : b ∈ Set.range θ
     · obtain ⟨j, rfl⟩ := hb
       rw [CFSG.HardMathSupport.Curtis.UnitaryLevi.extId_apply_of_not_left θ hθ M ha]
       by_cases hab : a = θ j
       · subst hab
         exact absurd ⟨j, rfl⟩ ha
-      · simp [one_apply, hab]
+      · simp [hab]
     · rw [CFSG.HardMathSupport.Curtis.UnitaryLevi.extId_apply_of_not_left θ hθ M ha]
       by_cases hab : a = b
       · subst hab; simp
-      · simp [one_apply, hab]
+      · simp [hab]
 
 @[expose] noncomputable def torusFunOfRatio (h : UnitaryFieldData p f K) (r ε : ℕ)
     {M : Type*} [Monoid M] (a : M →* (Fin r → Kˣ))

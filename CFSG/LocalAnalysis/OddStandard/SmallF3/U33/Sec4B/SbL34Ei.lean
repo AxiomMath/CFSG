@@ -82,12 +82,12 @@ theorem crit_of_surj_core {Γ Λ : Type} [Group Γ] [Finite Γ] [Group Λ] [Fini
       · rintro ⟨d, hd, rfl⟩
         obtain ⟨hdc, hdw⟩ := hmemD hd
         refine ⟨?_, Subgroup.mem_map_of_mem π hdw⟩
-        exact Subgroup.mem_centralizer_singleton_iff.mpr (by
-          rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hdc])
+        exact Subgroup.mem_centralizer_singleton_iff.mpr
+          ((Subgroup.mem_centralizer_singleton_iff.mp hdc).map π)
       · rintro ⟨hx1, hx2⟩
         obtain ⟨w, hw, rfl⟩ := Subgroup.mem_map.mp hx2
         have hx1' : π w * π σ = π σ * π w :=
-          Subgroup.mem_centralizer_singleton_iff.mp hx1
+          (Subgroup.mem_centralizer_singleton_iff.mp hx1 : Commute (π w) (π σ)).eq
         have hmem : σ * w * σ⁻¹ * w⁻¹ ∈ π.ker := by
           rw [MonoidHom.mem_ker]
           simp only [map_mul, map_inv]

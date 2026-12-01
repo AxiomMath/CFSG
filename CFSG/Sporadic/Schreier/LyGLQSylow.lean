@@ -9,6 +9,7 @@ namespace CFSG.Sporadic.LySchreier
 
 open CFSG.Sporadic.Ly CFSG.Sporadic.LySchreier.Native
 open CFSG.Sporadic.Th (allIn_eq_true)
+open Certificates.certificate3085 (lySeed)
 
 @[expose] def gW : Array (List ℕ) := glqWords sTab
 
@@ -51,11 +52,11 @@ theorem glq_parts : gW.size = 256 ∧ (∀ x < 256, ∀ k ∈ gW[x]!, k < 3) ∧
     · exact absurd h (by decide)
     · exact h
 
-@[expose] def sIdx (g : lyS) : ℕ := (sEquiv.symm g).val
+@[expose] def sIdx (g : lyS lySeed) : ℕ := (sEquiv.symm g).val
 
-theorem sIdx_lt (g : lyS) : sIdx g < 256 := (sEquiv.symm g).isLt
+theorem sIdx_lt (g : lyS lySeed) : sIdx g < 256 := (sEquiv.symm g).isLt
 
-theorem sE_sIdx (g : lyS) : sE (sIdx g) = g := sEquiv.apply_symm_apply g
+theorem sE_sIdx (g : lyS lySeed) : sE (sIdx g) = g := sEquiv.apply_symm_apply g
 
 theorem sIdx_sE {i : ℕ} (hi : i < 256) : sIdx (sE i) = i :=
   sE_inj (sIdx_lt _) hi (sE_sIdx _)
@@ -90,18 +91,18 @@ theorem sE_evalY {y : ℕ × ℕ × ℕ} (hy : ∀ k < 3, pickY y k < 256) (w : 
     refine ⟨by rw [e]; exact stm_lt hk h1, ?_⟩
     rw [e, ← sE_mul hk h1, h2, List.map_cons, List.prod_cons]
 
-@[expose] def autTriple (β : MulAut lyS) : ℕ × ℕ × ℕ :=
+@[expose] def autTriple (β : MulAut (lyS lySeed)) : ℕ × ℕ × ℕ :=
   (sIdx (β (sE 1)), sIdx (β (sE 3)), sIdx (β (sE 5)))
 
-theorem autTriple_pick (β : MulAut lyS) {k : ℕ} (hk : k < 3) :
+theorem autTriple_pick (β : MulAut (lyS lySeed)) {k : ℕ} (hk : k < 3) :
     pickY (autTriple β) k = sIdx (β (sE (pickY glqGens k))) := by
   interval_cases k <;> rfl
 
-theorem autTriple_pick_lt (β : MulAut lyS) {k : ℕ} (hk : k < 3) : pickY (autTriple β) k < 256 := by
+theorem autTriple_pick_lt (β : MulAut (lyS lySeed)) {k : ℕ} (hk : k < 3) : pickY (autTriple β) k < 256 := by
   rw [autTriple_pick β hk]
   exact sIdx_lt _
 
-theorem evalY_autTriple (β : MulAut lyS) (w : List ℕ) (hw : ∀ k ∈ w, k < 3) :
+theorem evalY_autTriple (β : MulAut (lyS lySeed)) (w : List ℕ) (hw : ∀ k ∈ w, k < 3) :
     evalY sTab (autTriple β) w = sIdx (β (sE (evalY sTab glqGens w))) := by
   obtain ⟨h1, h2⟩ := sE_evalY (fun k hk => autTriple_pick_lt β hk) w hw
   obtain ⟨-, g2⟩ := sE_evalY (fun k hk => glqGens_pick hk) w hw
@@ -117,11 +118,11 @@ theorem fmapY_get (y : ℕ × ℕ × ℕ) {x : ℕ} (hx : x < 256) :
     (fmapY sTab gW y)[x]! = evalY sTab y gW[x]! := by
   rw [fmapY, getElem!_pos _ x (by simp [hx]), Array.getElem_ofFn]
 
-theorem fmapY_autTriple (β : MulAut lyS) {x : ℕ} (hx : x < 256) :
+theorem fmapY_autTriple (β : MulAut (lyS lySeed)) {x : ℕ} (hx : x < 256) :
     (fmapY sTab gW (autTriple β))[x]! = sIdx (β (sE x)) := by
   rw [fmapY_get _ hx, evalY_autTriple β _ (glq_parts.2.1 x hx), glq_parts.2.2.1 x hx]
 
-theorem isHomT_autTriple (β : MulAut lyS) : isHomT sTab (fmapY sTab gW (autTriple β)) = true := by
+theorem isHomT_autTriple (β : MulAut (lyS lySeed)) : isHomT sTab (fmapY sTab gW (autTriple β)) = true := by
   unfold isHomT
   simp only [Bool.and_eq_true, allIn_eq_true, decide_eq_true_eq, bne_iff_ne, ne_eq, beq_iff_eq]
   refine ⟨⟨fun x _ hx => ?_, fun x hx1 hx => ?_⟩, fun a _ ha b _ hb => ?_⟩
@@ -137,14 +138,14 @@ theorem isHomT_autTriple (β : MulAut lyS) : isHomT sTab (fmapY sTab gW (autTrip
     apply sE_inj (sIdx_lt _) (stm_lt (sIdx_lt _) (sIdx_lt _))
     rw [sE_sIdx, ← sE_mul (sIdx_lt _) (sIdx_lt _), sE_sIdx, sE_sIdx, ← map_mul, sE_mul ha hb]
 
-theorem tpow_sIdx_eq_zero (β : MulAut lyS) {x : ℕ} (hx : x < 256) (n : ℕ) :
+theorem tpow_sIdx_eq_zero (β : MulAut (lyS lySeed)) {x : ℕ} (hx : x < 256) (n : ℕ) :
     tpow sTab (sIdx (β (sE x))) n = 0 ↔ tpow sTab x n = 0 := by
   obtain ⟨h1, h2⟩ := sE_pow (sIdx_lt (β (sE x))) n
   obtain ⟨g1, g2⟩ := sE_pow hx n
   rw [← sE_eq_one_iff h1, ← sE_eq_one_iff g1, ← h2, ← g2, sE_sIdx, ← map_pow,
     MulEquiv.map_eq_one_iff]
 
-theorem sigT_sIdx (β : MulAut lyS) {x : ℕ} (hx : x < 256) :
+theorem sigT_sIdx (β : MulAut (lyS lySeed)) {x : ℕ} (hx : x < 256) :
     sigT sTab (sIdx (β (sE x))) = sigT sTab x := by
   unfold sigT
   have h2 := tpow_sIdx_eq_zero β hx 2
@@ -155,7 +156,7 @@ theorem sigT_sIdx (β : MulAut lyS) {x : ℕ} (hx : x < 256) :
   · rw [Bool.eq_iff_iff, beq_iff_eq, beq_iff_eq]
     exact h4
 
-theorem autTriple_mem_level (β : MulAut lyS) {k : ℕ} (hk : k < 3) :
+theorem autTriple_mem_level (β : MulAut (lyS lySeed)) {k : ℕ} (hk : k < 3) :
     pickY (autTriple β) k ∈ glqLevel sTab k := by
   rw [glqLevel, List.mem_filter, autTriple_pick β hk]
   refine ⟨List.mem_range.2 (sIdx_lt _), ?_⟩
@@ -168,7 +169,7 @@ theorem autTriple_mem_level (β : MulAut lyS) {k : ℕ} (hk : k < 3) :
 
 theorem glqTests_lt : ∀ w ∈ glqTests, ∀ k ∈ w, k < 3 := by decide
 
-theorem autTriple_mem_cands (β : MulAut lyS) : autTriple β ∈ glqCands sTab := by
+theorem autTriple_mem_cands (β : MulAut (lyS lySeed)) : autTriple β ∈ glqCands sTab := by
   rw [glqCands, List.mem_filter]
   refine ⟨?_, ?_⟩
   · simp only [prodL, List.mem_flatMap, List.mem_map]
@@ -180,7 +181,7 @@ theorem autTriple_mem_cands (β : MulAut lyS) : autTriple β ∈ glqCands sTab :
     rw [beq_iff_eq, evalY_autTriple β w (glqTests_lt w hw),
       sigT_sIdx β (sE_evalY (fun k hk => glqGens_pick hk) w (glqTests_lt w hw)).1]
 
-theorem autTriple_mem (β : MulAut lyS) : autTriple β ∈ gA := by
+theorem autTriple_mem (β : MulAut (lyS lySeed)) : autTriple β ∈ gA := by
   rw [gA, glqAuts, List.mem_filter]
   exact ⟨autTriple_mem_cands β, isHomT_autTriple β⟩
 
@@ -209,7 +210,7 @@ theorem isHomT_zero {f : Array ℕ} (h : isHomT sTab f = true) : f[0]! = 0 := by
       _ = 1 := by rw [e2, mul_inv_cancel]
   exact (sE_eq_one_iff h0).1 this
 
-@[expose] def homOfT (f : Array ℕ) (h : isHomT sTab f = true) : lyS →* lyS where
+@[expose] def homOfT (f : Array ℕ) (h : isHomT sTab f = true) : lyS lySeed →* lyS lySeed where
   toFun g := sE f[sIdx g]!
   map_one' := by
     rw [show sIdx 1 = 0 from by rw [← sE_zero, sIdx_sE (by norm_num)], isHomT_zero h, sE_zero]
@@ -220,7 +221,7 @@ theorem isHomT_zero {f : Array ℕ} (h : isHomT sTab f = true) : f[0]! = 0 := by
     rw [e, (isHomT_spec h).2.2 _ (sIdx_lt g) _ (sIdx_lt g'),
       sE_mul ((isHomT_spec h).1 _ (sIdx_lt g)) ((isHomT_spec h).1 _ (sIdx_lt g'))]
 
-theorem homOfT_apply (f : Array ℕ) (h : isHomT sTab f = true) (g : lyS) :
+theorem homOfT_apply (f : Array ℕ) (h : isHomT sTab f = true) (g : lyS lySeed) :
     homOfT f h g = sE f[sIdx g]! := rfl
 
 theorem homOfT_injective (f : Array ℕ) (h : isHomT sTab f = true) :
@@ -232,7 +233,7 @@ theorem homOfT_injective (f : Array ℕ) (h : isHomT sTab f = true) :
   have h1 : sIdx g ≠ 0 := fun h0 => hne (by rw [← sE_sIdx g, h0, sE_zero])
   exact (isHomT_spec h).2.1 _ (Nat.one_le_iff_ne_zero.2 h1) (sIdx_lt g) hg
 
-@[expose] def autOfT (f : Array ℕ) (h : isHomT sTab f = true) : MulAut lyS :=
+@[expose] def autOfT (f : Array ℕ) (h : isHomT sTab f = true) : MulAut (lyS lySeed) :=
   MulEquiv.ofBijective (homOfT f h)
     ⟨homOfT_injective f h, Finite.surjective_of_injective (homOfT_injective f h)⟩
 
@@ -277,13 +278,13 @@ theorem autTriple_autOfT {y : ℕ × ℕ × ℕ} (hy : y ∈ gA) :
   obtain ⟨y1, y3, y5⟩ := y
   rfl
 
-theorem autOfT_autTriple (β : MulAut lyS) :
+theorem autOfT_autTriple (β : MulAut (lyS lySeed)) :
     autOfT (fmapY sTab gW (autTriple β)) (gA_isHom (autTriple_mem β)) = β := by
   apply MulEquiv.ext
   intro g
   rw [← sE_sIdx g, autOfT_sE _ _ (sIdx_lt g), fmapY_autTriple β (sIdx_lt g), sE_sIdx]
 
-@[expose] def autEquiv : MulAut lyS ≃ {y // y ∈ gA} where
+@[expose] def autEquiv : MulAut (lyS lySeed) ≃ {y // y ∈ gA} where
   toFun β := ⟨autTriple β, autTriple_mem β⟩
   invFun y := autOfT (fmapY sTab gW y.1) (gA_isHom y.2)
   left_inv β := autOfT_autTriple β
@@ -301,10 +302,10 @@ theorem gA_nodup : gA.Nodup := by
   have hl : ∀ k, (glqLevel sTab k).Nodup := fun k => (List.nodup_range).filter _
   exact List.Nodup.product (hl 0) (List.Nodup.product (hl 1) (hl 2))
 
-theorem card_mulAut_lyS : Nat.card (MulAut lyS) = 512 := by
+theorem card_mulAut_lyS : Nat.card (MulAut (lyS lySeed)) = 512 := by
   rw [Nat.card_congr autEquiv, card_subtype_mem_list gA_nodup, glq_parts.2.2.2.2.2.2.1]
 
-theorem sq_eq_one_iff_isInvoT (β : MulAut lyS) :
+theorem sq_eq_one_iff_isInvoT (β : MulAut (lyS lySeed)) :
     β ^ 2 = 1 ↔ isInvoT (fmapY sTab gW (autTriple β)) = true := by
   unfold isInvoT
   rw [allIn_eq_true]
@@ -323,8 +324,8 @@ theorem sq_eq_one_iff_isInvoT (β : MulAut lyS) :
       sE_sIdx] at hx
     rw [← sE_sIdx (β (β g)), hx, sE_sIdx]
 
-theorem card_involutory : Nat.card {β : MulAut lyS // β ^ 2 = 1} = 176 := by
-  have e : {β : MulAut lyS // β ^ 2 = 1} ≃
+theorem card_involutory : Nat.card {β : MulAut (lyS lySeed) // β ^ 2 = 1} = 176 := by
+  have e : {β : MulAut (lyS lySeed) // β ^ 2 = 1} ≃
       {y // y ∈ gA.filter fun y => isInvoT (fmapY sTab gW y)} :=
     { toFun := fun β => ⟨autTriple β.1, List.mem_filter.2 ⟨autTriple_mem β.1,
         (sq_eq_one_iff_isInvoT β.1).1 β.2⟩⟩
@@ -369,8 +370,8 @@ theorem gP_lt {p : ℕ × ℕ} (hp : p ∈ gP) : p.1 < 256 ∧ p.2 < 256 := by
   rw [List.mem_filter, List.mem_range] at ha hb
   exact ⟨ha.1, hb.1⟩
 
-theorem fixed_pair (β : MulAut lyS) (hβ : β ^ 2 = 1) :
-    ∃ u v : lyS, u * u = 1 ∧ v * v = 1 ∧ u * v = v * u ∧ u ≠ 1 ∧ v ≠ 1 ∧ u ≠ v ∧ β u = u ∧
+theorem fixed_pair (β : MulAut (lyS lySeed)) (hβ : β ^ 2 = 1) :
+    ∃ u v : lyS lySeed, u * u = 1 ∧ v * v = 1 ∧ u * v = v * u ∧ u ≠ 1 ∧ v ≠ 1 ∧ u ≠ v ∧ β u = u ∧
       β v = v := by
   obtain ⟨p, hp, ha, hb⟩ := glq_parts.2.2.2.2.2.2.2.2.2 _ (autTriple_mem β)
     ((sq_eq_one_iff_isInvoT β).1 hβ)
@@ -387,8 +388,8 @@ theorem fixed_pair (β : MulAut lyS) (hβ : β ^ 2 = 1) :
   · rw [fmapY_autTriple β hblt] at hb
     rw [← sE_sIdx (β (sE p.2)), hb]
 
-theorem fixed_four_group (β : MulAut lyS) (hβ : β ^ 2 = 1) :
-    ∃ E : Subgroup lyS, (∀ x ∈ E, β x = x) ∧ CFSG.IsElementaryAbelian 2 E ∧
+theorem fixed_four_group (β : MulAut (lyS lySeed)) (hβ : β ^ 2 = 1) :
+    ∃ E : Subgroup (lyS lySeed), (∀ x ∈ E, β x = x) ∧ CFSG.IsElementaryAbelian 2 E ∧
       Nat.card E = 4 := by
   classical
   obtain ⟨p, hp, ha, hb⟩ := glq_parts.2.2.2.2.2.2.2.2.2 _ (autTriple_mem β)
@@ -410,7 +411,7 @@ theorem fixed_four_group (β : MulAut lyS) (hβ : β ^ 2 = 1) :
   have hfb : β (sE p.2) = sE p.2 := by
     rw [fmapY_autTriple β hblt] at hb
     rw [← sE_sIdx (β (sE p.2)), hb]
-  obtain ⟨E, hE⟩ : ∃ E : Subgroup lyS, ∀ x, x ∈ E ↔
+  obtain ⟨E, hE⟩ : ∃ E : Subgroup (lyS lySeed), ∀ x, x ∈ E ↔
       x = 1 ∨ x = sE p.1 ∨ x = sE p.2 ∨ x = sE p.1 * sE p.2 :=
     ⟨fourSub (sE p.1) (sE p.2) (by exact hu) (by exact hv) (by exact huv), fun _ => Iff.rfl⟩
   have e5 : sE p.1 * sE p.2 * (sE p.1 * sE p.2) = 1 := by
@@ -464,7 +465,7 @@ theorem fixed_four_group (β : MulAut lyS) (hβ : β ^ 2 = 1) :
     calc sE p.1 = (sE p.1 * sE p.2) * (sE p.2)⁻¹ := by group
       _ = 1 := by rw [h, mul_inv_cancel])
   have hcard : Nat.card E = 4 := by
-    have e : (E : Set lyS) = (({1, sE p.1, sE p.2, sE p.1 * sE p.2} : Finset lyS) : Set lyS) := by
+    have e : (E : Set (lyS lySeed)) = (({1, sE p.1, sE p.2, sE p.1 * sE p.2} : Finset (lyS lySeed)) : Set (lyS lySeed)) := by
       ext x
       rw [SetLike.mem_coe, hE x]
       simp
@@ -481,7 +482,7 @@ theorem fixed_four_group (β : MulAut lyS) (hβ : β ^ 2 = 1) :
   · exact hfb
   · rw [map_mul, hfa, hfb]
 
-theorem closure_e135 : Subgroup.closure ({sylowElt 1, sylowElt 3, sylowElt 5} : Set J) = lyS := by
+theorem closure_e135 : Subgroup.closure ({sylowElt lySeed 1, sylowElt lySeed 3, sylowElt lySeed 5} : Set (J lySeed)) = lyS lySeed := by
   apply le_antisymm
   · rw [Subgroup.closure_le]
     rintro _ (rfl | rfl | rfl)
@@ -493,7 +494,7 @@ theorem closure_e135 : Subgroup.closure ({sylowElt 1, sylowElt 3, sylowElt 5} : 
     have hw := glq_parts.2.1 x hx
     obtain ⟨-, h2⟩ := sE_evalY (fun k hk => glqGens_pick hk) gW[x]! hw
     rw [glq_parts.2.2.1 x hx] at h2
-    have hg' : g = ((sE x : lyS) : J) := by rw [hxg]
+    have hg' : g = ((sE x : lyS lySeed) : J lySeed) := by rw [hxg]
     rw [hg', h2, ← Subgroup.coe_subtype, map_list_prod]
     apply Subgroup.list_prod_mem
     intro z hz
@@ -507,10 +508,10 @@ theorem closure_e135 : Subgroup.closure ({sylowElt 1, sylowElt 3, sylowElt 5} : 
     · right; right; rw [sylowElt_eq (by norm_num), ← sE_val (by norm_num)]; rfl
 
 theorem sylow_involutory_automorphisms_fixed_four_group :
-    Nat.card (MulAut lyS) = 512 ∧ Nat.card {β : MulAut lyS // β ^ 2 = 1} = 176 ∧
-    (∀ β : MulAut lyS, β ^ 2 = 1 → ∃ E : Subgroup lyS, (∀ x ∈ E, β x = x) ∧
+    Nat.card (MulAut (lyS lySeed)) = 512 ∧ Nat.card {β : MulAut (lyS lySeed) // β ^ 2 = 1} = 176 ∧
+    (∀ β : MulAut (lyS lySeed), β ^ 2 = 1 → ∃ E : Subgroup (lyS lySeed), (∀ x ∈ E, β x = x) ∧
       CFSG.IsElementaryAbelian 2 E ∧ Nat.card E = 4) ∧
-    Subgroup.closure ({sylowElt 1, sylowElt 3, sylowElt 5} : Set J) = lyS :=
+    Subgroup.closure ({sylowElt lySeed 1, sylowElt lySeed 3, sylowElt lySeed 5} : Set (J lySeed)) = lyS lySeed :=
   ⟨card_mulAut_lyS, card_involutory, fixed_four_group, closure_e135⟩
 
 end CFSG.Sporadic.LySchreier

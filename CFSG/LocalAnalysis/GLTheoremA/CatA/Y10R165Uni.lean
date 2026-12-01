@@ -134,7 +134,7 @@ theorem blockSpace_sesq_orthogonal (hp : p.Prime) (hpF : (p : F) ≠ 0)
         rw [← hgen]
         refine sup_le (sumOp_mem_fixSub (actionEnd A) D.1 v) (fun f' hf' => ?_)
         show actionEnd A f' (sumOp (actionEnd A) D.1 v) = sumOp (actionEnd A) D.1 v
-        rw [← Module.End.mul_apply, hcE f' hf', Module.End.mul_apply, hv.1 f' hf']
+        rw [← mul_apply_eq_comp, hcE f' hf', mul_apply_eq_comp, hv.1 f' hf']
       exact htop
     have h2 : sumOp (actionEnd A) ⊤ (sumOp (actionEnd A) D.1 v) = 0 := by
       have hSS : sumOp (actionEnd A) ⊤ * sumOp (actionEnd A) D.1 =
@@ -146,7 +146,7 @@ theorem blockSpace_sesq_orthogonal (hp : p.Prime) (hpF : (p : F) ≠ 0)
         unfold sumOp at this
         simp_rw [this]
         simp [Nat.cast_smul_eq_nsmul]
-      rw [← Module.End.mul_apply, hSS, LinearMap.smul_apply, LinearMap.mem_ker.mp hv.2,
+      rw [← mul_apply_eq_comp, hSS, LinearMap.smul_apply, LinearMap.mem_ker.mp hv.2,
         smul_zero]
     have h3 := sumOp_apply_of_fix (actionEnd A) ⊤ h1
     rw [h2] at h3

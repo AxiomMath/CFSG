@@ -16,7 +16,7 @@ theorem exists_monomial_basis {K V : Type*} [Field K] [AddCommGroup V] [Module K
     {T : Module.End K V} (hT : T ^ p = algebraMap K (Module.End K V) ζ) :
     ∃ (m : ℕ) (b : Basis (Fin p × Fin m) K V) (u : Fin p × Fin m → K),
       ∀ x : Fin p × Fin m, T (b x) = u x • b (x.1 + 1, x.2) := by
-  have : Fact (Irreducible (X ^ p - C ζ)) := ⟨X_pow_sub_C_irreducible_of_prime hp hζ⟩
+  have : Fact (Irreducible (X ^ p - C ζ)) := ⟨irreducible_X_pow_sub_C_of_prime hp hζ⟩
   have hf0 : (X ^ p - C ζ : K[X]) ≠ 0 := (monic_X_pow_sub_C ζ hp.ne_zero).ne_zero
   let pb := AdjoinRoot.powerBasis hf0
   have hdim : pb.dim = p := by simp [pb]

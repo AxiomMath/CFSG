@@ -26,8 +26,9 @@ theorem centralizer_conj_eq (c x : G) :
   · intro h
     refine ⟨c⁻¹ * y * c, ?_, by simp [mul_assoc]⟩
     rw [mem_centralizer_singleton_iff]
+    change c⁻¹ * y * c * x = x * (c⁻¹ * y * c)
     have : c⁻¹ * y * c * x = c⁻¹ * (y * (c * x * c⁻¹)) * c := by group
-    rw [this, h]
+    rw [this, h.eq]
     group
   · rintro ⟨z, hz, rfl⟩
     rw [mem_centralizer_singleton_iff] at hz
@@ -139,11 +140,11 @@ theorem K3.of_mulEquiv {G' : Type*} [Group G'] (e : G ≃* G') (h : K3 G') : K3 
       refine ⟨e.symm y, ?_, by simp⟩
       rw [mem_centralizer_singleton_iff]
       apply e.injective
-      simp [map_mul, hy]
+      simp [map_mul, hy.eq]
     · rintro ⟨z, hz, rfl⟩
       rw [mem_centralizer_singleton_iff] at hz
       simp only [MulEquiv.coe_toMonoidHom]
-      rw [← map_mul, hz, map_mul]
+      exact hz.map e
   rw [hmap, card_map_of_injective e.injective] at h'
   exact h'
 

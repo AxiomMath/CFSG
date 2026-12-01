@@ -141,7 +141,7 @@ theorem V₁_le_comm_F4 [Fact (IsElemAbelian 2 (tildeOf (fsuV1 T V) (conjClosure
   have hlt : F8.Dγ V (fsuV1 T V) H (g : G) < F8.Uγ V H (g : G) := by
     refine lt_of_le_of_ne (centralizerMod_le_left _ _ _) fun he => ?_
     rw [he] at hpos
-    simp [mIdx] at hpos
+    simp [mIdx, Nat.padicValNat_def] at hpos
   obtain ⟨δ, δ', k, y, sk, -, -, hUδ, hUH, hDHk, hDδk⟩ :=
     C.h98.exists_symmetric_setup s (C.h98.not_Vγ_le_ballStab_of_lt s hlt)
   have hposk : 0 < mIdx (F8.Uγ V H (k : G)) (F8.Dγ V (fsuV1 T V) H (k : G)) := by

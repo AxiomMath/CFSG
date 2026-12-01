@@ -57,11 +57,13 @@ private theorem ggKGTd_mem_centralizer_iff
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro h
-    rw [← hwγ, ← map_mul, ← map_mul, h]
+    have h' : ggKGTwY F (e * w) = ggKGTwY F (w * e) := by rw [h.eq]
+    rw [map_mul, map_mul, hwγ] at h'
+    exact h'
   · intro h
     apply ggKGTd_Y_injective F
     rw [map_mul, map_mul, hwγ]
-    exact h
+    exact h.eq
 
 private theorem ggKGTd_isQuasisimple_assembly
     {Q : Type*} [Group Q]

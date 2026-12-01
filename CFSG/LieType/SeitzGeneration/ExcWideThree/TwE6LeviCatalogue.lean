@@ -28,8 +28,8 @@ theorem exists_trace_zero (σ : K ≃+* K) {q : ℕ} (hq2 : 2 ≤ q) (hK : Nat.c
     by_contra hcon
     push Not at hcon
     have hne : (Polynomial.X ^ q - Polynomial.X : Polynomial K) ≠ 0 :=
-      FiniteField.X_pow_card_sub_X_ne_zero K (by omega)
-    have hdeg := FiniteField.X_pow_card_sub_X_natDegree_eq K (show 1 < q by omega)
+      Polynomial.X_pow_sub_X_ne_zero (by omega)
+    have hdeg := Polynomial.natDegree_X_pow_sub_X (R := K) (show 1 < q by omega)
     have hsub : (Finset.univ : Finset K).val ⊆ (Polynomial.X ^ q - Polynomial.X : Polynomial K).roots := by
       intro c _
       rw [Polynomial.mem_roots hne]

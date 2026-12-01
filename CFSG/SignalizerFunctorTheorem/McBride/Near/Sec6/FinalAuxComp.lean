@@ -49,17 +49,17 @@ theorem isSolvable_of_inf_of_section {X H K : Subgroup G} (hXH : X ≤ H)
     (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr hXKn
   have hq : Group.IsSolvable (↥X ⧸ (X ⊓ K).subgroupOf X) := by
     refine ⟨n, ?_⟩
-    rw [← map_derivedSeries_eq (QuotientGroup.mk'_surjective ((X ⊓ K).subgroupOf X)) n]
+    rw [← Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective ((X ⊓ K).subgroupOf X)) n]
     refine le_bot_iff.mp ?_
-    have hle : derivedSeries ↥X n ≤ (X ⊓ K).subgroupOf X := by
+    have hle : Subgroup.derivedSeries ↥X n ≤ (X ⊓ K).subgroupOf X := by
       intro x hx
-      have h1 : (Subgroup.inclusion hXH x) ∈ derivedSeries ↥H n := by
-        have := map_derivedSeries_le_derivedSeries (Subgroup.inclusion hXH) n
+      have h1 : (Subgroup.inclusion hXH x) ∈ Subgroup.derivedSeries ↥H n := by
+        have := Subgroup.map_derivedSeries_le_derivedSeries (Subgroup.inclusion hXH) n
         exact this ⟨x, hx, rfl⟩
       have h2 := hn h1
       rw [Subgroup.mem_subgroupOf] at h2 ⊢
       exact ⟨x.2, h2⟩
-    calc (derivedSeries ↥X n).map (QuotientGroup.mk' ((X ⊓ K).subgroupOf X))
+    calc (Subgroup.derivedSeries ↥X n).map (QuotientGroup.mk' ((X ⊓ K).subgroupOf X))
         ≤ ((X ⊓ K).subgroupOf X).map (QuotientGroup.mk' ((X ⊓ K).subgroupOf X)) :=
           Subgroup.map_mono hle
       _ = ⊥ := QuotientGroup.map_mk'_self _

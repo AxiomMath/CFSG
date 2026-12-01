@@ -195,7 +195,7 @@ theorem sylow_le_generalizedFittingSubgroupOf (hO : pPrimeCore 2 Y = ⊥)
       intro h hh
       exact Subgroup.mem_centralizer_singleton_iff.mp (hle hh)
     apply sup_le
-    · try rw [show CFSG.GorensteinWalter.fittingSubgroupOf (⊤ : Subgroup Y) =
+    · rw [show CFSG.GorensteinWalter.fittingSubgroupOf (⊤ : Subgroup Y) =
         CFSG.fittingSubgroupOf (⊤ : Subgroup Y) from rfl]
       rw [hFit]
       intro f hf

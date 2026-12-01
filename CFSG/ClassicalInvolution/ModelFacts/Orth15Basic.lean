@@ -197,7 +197,7 @@ theorem commute_of_mem_elemOn_right (h : SplitInv Q S T a) {y : V ≃ₗ[F] V}
   obtain ⟨s, hs, t, ht, rfl⟩ := h.exists_decomp x
   have hys : y s = s := hyfix s fun x hx => h.orth s hs x hx
   have hyt : y t ∈ T := (hyT t).mp ht
-  simp only [LinearEquiv.mul_apply, map_add, map_neg, hys, h.negS s hs, h.fixT t ht,
+  simp only [mul_apply_eq_comp, map_add, map_neg, hys, h.negS s hs, h.fixT t ht,
     h.fixT _ hyt]
 
 theorem commute_of_mem_elemOn_left (h : SplitInv Q S T a) {y : V ≃ₗ[F] V}
@@ -209,7 +209,7 @@ theorem commute_of_mem_elemOn_left (h : SplitInv Q S T a) {y : V ≃ₗ[F] V}
     rw [polar_comm]
     exact h.orth x hx t ht
   have hys : y s ∈ S := (hyS s).mp hs
-  simp only [LinearEquiv.mul_apply, map_add, map_neg, hyt, h.negS s hs, h.fixT t ht,
+  simp only [mul_apply_eq_comp, map_add, map_neg, hyt, h.negS s hs, h.fixT t ht,
     h.negS _ hys]
 
 end SplitInv

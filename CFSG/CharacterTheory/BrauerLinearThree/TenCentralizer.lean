@@ -71,7 +71,7 @@ theorem centralizer_eq_of_le_torus
     · exact le_inf hDC hDK
   have hSC : (S : Subgroup G) ≤ Subgroup.centralizer {t} := by
     intro x hx
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hzt]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hzt]
     have h := (Subgroup.mem_center_iff.mp (CFSG.Semidihedral.z_mem_center n hn))
       (fS.symm ⟨x, hx⟩)
     have h' := congrArg (fun w => ((fS w : S) : G)) h

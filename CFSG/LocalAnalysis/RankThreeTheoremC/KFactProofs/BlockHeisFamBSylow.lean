@@ -67,7 +67,8 @@ theorem heisB_one_le_padicValNat {p q : ℕ} [hp : Fact p.Prime] (hq : 1 < q) (h
     rw [orderOf_pos_iff, isOfFinOrder_iff_pow_eq_one]
     exact ⟨p - 1, Nat.sub_pos_of_lt hp.out.one_lt, ZMod.pow_card_sub_one_eq_one hq0⟩
   have h1 : 1 < q ^ orderOf (q : ZMod p) := Nat.one_lt_pow hepos.ne' hq
-  refine one_le_padicValNat_of_dvd (by omega) ?_
+  rw [Nat.padicValNat_def]
+  refine one_le_multiplicity_of_dvd (by omega) ?_
   rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub h1.le, Nat.cast_pow, pow_orderOf_eq_one,
     Nat.cast_one, sub_self]
 

@@ -18,7 +18,7 @@ private theorem not_surjective_units_of_isPerfect {H : Type*} [Group H]
   have hmem : h ∈ commutator H := by
     rw [hH.commutator_eq_top]
     exact Subgroup.mem_top h
-  have hker : ε h = 1 := MonoidHom.mem_ker.mp (Abelianization.commutator_subset_ker ε hmem)
+  have hker : ε h = 1 := MonoidHom.mem_ker.mp (Group.Abelianization.commutator_le_ker ε hmem)
   rw [hker] at hh
   exact absurd hh (by decide)
 

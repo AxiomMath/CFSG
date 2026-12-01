@@ -75,10 +75,10 @@ theorem sub_one_mul_phi5End (c : Module.End L V) : (c - 1) * phi5End c = c ^ 5 -
   noncomm_ring
 
 theorem phi5End_apply_of_fixed {c : Module.End L V} {y : V} (hy : c y = y) : phi5End c y = y := by
-  have h2 : (c ^ 2) y = y := by rw [pow_two, Module.End.mul_apply, hy, hy]
-  have h3 : (c ^ 3) y = y := by rw [pow_succ, Module.End.mul_apply, hy, h2]
-  have h4 : (c ^ 4) y = y := by rw [pow_succ, Module.End.mul_apply, hy, h3]
-  simp only [phi5End, LinearMap.add_apply, Module.End.one_apply, hy, h2, h3, h4]
+  have h2 : (c ^ 2) y = y := by rw [pow_two, mul_apply_eq_comp, hy, hy]
+  have h3 : (c ^ 3) y = y := by rw [pow_succ, mul_apply_eq_comp, hy, h2]
+  have h4 : (c ^ 4) y = y := by rw [pow_succ, mul_apply_eq_comp, hy, h3]
+  simp only [phi5End, LinearMap.add_apply, one_apply_eq_self, hy, h2, h3, h4]
   rw [add_self_eq_zero_charTwo L, zero_add, add_self_eq_zero_charTwo L, zero_add]
 
 theorem decomp_phi5End (c : Module.End L V) (y : V) :
@@ -87,12 +87,12 @@ theorem decomp_phi5End (c : Module.End L V) (y : V) :
     unfold phi5End
     noncomm_ring
   have h2 : ((2 : Module.End L V) * (c ^ 2 + c ^ 4)) y = 0 := by
-    rw [Module.End.mul_apply, show (2 : Module.End L V) = (2 : L) • 1 by
-      rw [two_smul, one_add_one_eq_two], LinearMap.smul_apply, Module.End.one_apply,
+    rw [mul_apply_eq_comp, show (2 : Module.End L V) = (2 : L) • 1 by
+      rw [two_smul, one_add_one_eq_two], LinearMap.smul_apply, one_apply_eq_self,
       two_smul_eq_zero_charTwo]
   have := LinearMap.congr_fun key y
-  rw [LinearMap.add_apply (phi5End c), Module.End.mul_apply,
-    LinearMap.add_apply (1 : Module.End L V), h2, add_zero, Module.End.one_apply] at this
+  rw [LinearMap.add_apply (phi5End c), mul_apply_eq_comp,
+    LinearMap.add_apply (1 : Module.End L V), h2, add_zero, one_apply_eq_self] at this
   exact this.symm
 
 section Unitary
@@ -102,7 +102,7 @@ variable (h : V →ₛₗ[σ] V →ₗ[L] L) {c : Module.End L V}
 omit [CharP L 2] in
 theorem map_sub_one_le {E : Submodule L V} (hEc : ∀ x ∈ E, c x ∈ E) : E.map (c - 1) ≤ E := by
   rintro _ ⟨w, hw, rfl⟩
-  rw [LinearMap.sub_apply, Module.End.one_apply]
+  rw [LinearMap.sub_apply, one_apply_eq_self]
   exact E.sub_mem (hEc w hw) hw
 
 omit [CharP L 2] in
@@ -110,13 +110,13 @@ theorem map_sub_one_invariant {E : Submodule L V} (hEc : ∀ x ∈ E, c x ∈ E)
     ∀ x ∈ E.map (c - 1), c x ∈ E.map (c - 1) := by
   rintro _ ⟨w, hw, rfl⟩
   refine ⟨c w, hEc w hw, ?_⟩
-  simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
+  simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
 
 omit [CharP L 2] in
 theorem phi5End_apply_eq_zero_of_mem_map (hc5 : c ^ 5 = 1) {E : Submodule L V} {x : V}
     (hx : x ∈ E.map (c - 1)) : phi5End c x = 0 := by
   obtain ⟨w, -, rfl⟩ := hx
-  rw [← Module.End.mul_apply, phi5End_mul_sub_one, hc5, sub_self, LinearMap.zero_apply]
+  rw [← mul_apply_eq_comp, phi5End_mul_sub_one, hc5, sub_self, LinearMap.zero_apply]
 
 theorem eq_zero_of_mem_map_of_fixed (hc5 : c ^ 5 = 1) {E : Submodule L V} {x : V}
     (hx : x ∈ E.map (c - 1)) (hfix : c x = x) : x = 0 := by
@@ -127,7 +127,7 @@ omit [CharP L 2] in
 theorem sesq_fixed_map_eq_zero (hc : ∀ x y, h (c x) (c y) = h x y) {E : Submodule L V}
     {z x : V} (hz : c z = z) (hx : x ∈ E.map (c - 1)) : h z x = 0 := by
   obtain ⟨w, -, rfl⟩ := hx
-  rw [LinearMap.sub_apply, Module.End.one_apply, map_sub, ← hc z w, hz, sub_self]
+  rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, ← hc z w, hz, sub_self]
 
 theorem nondeg_map (hc : ∀ x y, h (c x) (c y) = h x y) (hc5 : c ^ 5 = 1) {E : Submodule L V}
     (hEc : ∀ x ∈ E, c x ∈ E) (hEnd : ∀ x ∈ E, (∀ y ∈ E, h y x = 0) → x = 0) {x : V}
@@ -136,13 +136,13 @@ theorem nondeg_map (hc : ∀ x y, h (c x) (c y) = h x y) (hc5 : c ^ 5 = 1) {E : 
   rw [decomp_phi5End c y, map_add, LinearMap.add_apply]
   have hfix : c (phi5End c y) = phi5End c y := by
     have := LinearMap.congr_fun (sub_one_mul_phi5End c) y
-    rw [hc5, sub_self, LinearMap.zero_apply, Module.End.mul_apply, LinearMap.sub_apply,
-      Module.End.one_apply] at this
+    rw [hc5, sub_self, LinearMap.zero_apply, mul_apply_eq_comp, LinearMap.sub_apply,
+      one_apply_eq_self] at this
     exact sub_eq_zero.mp this
   have hmem : (c + c ^ 3) y ∈ E := by
     rw [LinearMap.add_apply]
     refine E.add_mem (hEc y hy) ?_
-    rw [pow_succ, Module.End.mul_apply, pow_two, Module.End.mul_apply]
+    rw [pow_succ, mul_apply_eq_comp, pow_two, mul_apply_eq_comp]
     exact hEc _ (hEc _ (hEc y hy))
   rw [sesq_fixed_map_eq_zero h hc hfix hx, hxF _ ⟨_, hmem, rfl⟩, add_zero]
 
@@ -150,13 +150,13 @@ omit [CharP L 2] in
 theorem pow_apply_of_eigen' {x : V} {μ : L} (hμ : c x = μ • x) (k : ℕ) : (c ^ k) x = μ ^ k • x := by
   induction k with
   | zero => simp
-  | succ k ih => rw [pow_succ', Module.End.mul_apply, ih, map_smul, hμ, smul_smul, pow_succ]
+  | succ k ih => rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hμ, smul_smul, pow_succ]
 
 theorem not_eigen_of_mem_map (hc5 : c ^ 5 = 1) (h5 : ∀ μ : L, μ ^ 5 = 1 → μ = 1)
     {E : Submodule L V} {x : V} (hx : x ∈ E.map (c - 1)) (hx0 : x ≠ 0) (μ : L) :
     c x ≠ μ • x := by
   intro hμ
-  have h1 : μ ^ 5 • x = x := by rw [← pow_apply_of_eigen' hμ, hc5, Module.End.one_apply]
+  have h1 : μ ^ 5 • x = x := by rw [← pow_apply_of_eigen' hμ, hc5, one_apply_eq_self]
   have hμ5 : μ ^ 5 = 1 := by
     have : (μ ^ 5 - 1) • x = 0 := by rw [sub_smul, h1, one_smul, sub_self]
     exact sub_eq_zero.mp ((smul_eq_zero.mp this).resolve_right hx0)
@@ -242,13 +242,13 @@ theorem sq_mem_span_pair (hc5 : c ^ 5 = 1) (h5 : ∀ μ : L, μ ^ 5 = 1 → μ =
     rw [map_add, map_add, map_smul, map_smul, map_smul]
   have hphi := phi5End_apply_eq_zero_of_mem_map hc5 hx
   have hphi' : x + c x + c (c x) + c (c (c x)) + c (c (c (c x))) = 0 := by
-    have e2 : (c ^ 2) x = c (c x) := by rw [pow_two, Module.End.mul_apply]
+    have e2 : (c ^ 2) x = c (c x) := by rw [pow_two, mul_apply_eq_comp]
     have e3 : (c ^ 3) x = c (c (c x)) := by
-      rw [pow_succ, Module.End.mul_apply, pow_two, Module.End.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp, pow_two, mul_apply_eq_comp]
     have e4 : (c ^ 4) x = c (c (c (c x))) := by
-      rw [pow_succ, Module.End.mul_apply, pow_succ, Module.End.mul_apply, pow_two,
-        Module.End.mul_apply]
-    simpa only [phi5End, LinearMap.add_apply, Module.End.one_apply, e2, e3, e4] using hphi
+      rw [pow_succ, mul_apply_eq_comp, pow_succ, mul_apply_eq_comp, pow_two,
+        mul_apply_eq_comp]
+    simpa only [phi5End, LinearMap.add_apply, one_apply_eq_self, e2, e3, e4] using hphi
   have hsum : (1 + γ + γ ^ 2 + β) • c (c x) + (1 + α + γ * α) • x +
       (1 + β + γ * β + α) • c x = 0 := by
     rw [← hphi']
@@ -374,7 +374,7 @@ theorem apply_eq_of_unitary_le_three [FiniteDimensional L V] {q : ℕ} (hσ : �
   have hc5' : ∀ y, c (c (c (c (c y)))) = y := by
     intro y
     have := LinearMap.congr_fun hc5 y
-    simpa [pow_succ, Module.End.mul_apply] using this
+    simpa [pow_succ, mul_apply_eq_comp] using this
   have hF : E.map (c - 1) = ⊥ := by
     by_contra hne
     obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
@@ -434,7 +434,7 @@ theorem apply_eq_of_unitary_le_three [FiniteDimensional L V] {q : ℕ} (hσ : �
     exact false_of_plane_coeffs hσ hq hs2 (by linear_combination ht1 - (α * β ^ 2) * hc2)
       (by linear_combination ht2 - (α ^ 2 * β) * hc2)
   have hmem : (c - 1) x ∈ E.map (c - 1) := ⟨x, hx, rfl⟩
-  rw [hF, Submodule.mem_bot, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hmem
+  rw [hF, Submodule.mem_bot, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hmem
   exact hmem
 
 omit [CharP L 2] in
@@ -485,7 +485,7 @@ theorem no_commuting_unitary_three_five [FiniteDimensional L V] (hV : finrank L 
   have ha3' : ∀ y, a (a (a y)) = y := by
     intro y
     have := LinearMap.congr_fun ha3 y
-    simpa [pow_succ, Module.End.mul_apply] using this
+    simpa [pow_succ, mul_apply_eq_comp] using this
   have hω3 : ω ^ 3 = 1 := by linear_combination (ω - 1) * hω
   have hroots : ∀ μ : L, μ = 1 ∨ μ = ω ∨ μ = ω ^ 2 → μ ^ 3 = 1 := by
     rintro μ (rfl | rfl | rfl)
@@ -505,11 +505,11 @@ theorem no_commuting_unitary_three_five [FiniteDimensional L V] (hV : finrank L 
   have hmemE : ∀ μ x, x ∈ E μ ↔ a x = μ • x := by
     intro μ x
     simp only [hE, LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply,
-      Module.End.one_apply, sub_eq_zero]
+      one_apply_eq_self, sub_eq_zero]
   have hEc : ∀ μ, ∀ x ∈ E μ, c x ∈ E μ := by
     intro μ x hx
     rw [hmemE] at hx ⊢
-    rw [← Module.End.mul_apply, hac, Module.End.mul_apply, hx, map_smul]
+    rw [← mul_apply_eq_comp, hac, mul_apply_eq_comp, hx, map_smul]
   have hEdim : ∀ μ, finrank L (E μ) ≤ 3 := by
     intro μ
     have hne : E μ ≠ ⊤ := by
@@ -541,7 +541,7 @@ theorem no_commuting_unitary_three_five [FiniteDimensional L V] (hV : finrank L 
     apply_eq_of_unitary_le_three h hσ hq15 hc hc5 h5 (hEc μ) (hnondeg μ hμ) (hEdim μ) hx
   apply hc1
   ext y
-  rw [Module.End.one_apply, ← eigen_proj_sum hω y, map_add, map_add,
+  rw [one_apply_eq_self, ← eigen_proj_sum hω y, map_add, map_add,
     hfix 1 (one_pow 3) _ (hP 1 (one_pow 3) y), hfix ω hω3 _ (hP ω hω3 y),
     hfix (ω ^ 2) (hroots _ (Or.inr (Or.inr rfl))) _ (hP _ (hroots _ (Or.inr (Or.inr rfl))) y)]
 

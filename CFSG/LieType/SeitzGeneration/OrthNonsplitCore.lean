@@ -131,7 +131,7 @@ theorem commute (hB : BlockTriple Q p S g) (i j : Fin 3) : Commute (g i) (g j) :
     rw [this]
     exact hsep.symm s hs u hu
   have h4 : g j u = u := F1 u hu
-  simp only [LinearEquiv.mul_apply, map_add, h1, h2, h3, h4]
+  simp only [mul_apply_eq_comp, map_add, h1, h2, h3, h4]
 
 omit [FiniteDimensional K V] in
 theorem eq_one_of_fix (hB : BlockTriple Q p S g) (hpK : (p : K) ≠ 0) (i : Fin 3)
@@ -163,14 +163,14 @@ theorem indep (hB : BlockTriple Q p S g) (hp : p.Prime) (hpK : (p : K) ≠ 0) {a
   have : Fact p.Prime := ⟨hp⟩
   have ha : (p : ℤ) ∣ a := hB.dvd_of_fix hp hpK 0 fun n hn => by
     have h' := DFunLike.congr_fun h n
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp,
       zpow_apply_of_fixed (hB.fix_of_ne hpK (by decide : (2 : Fin 3) ≠ 0) hn),
       zpow_apply_of_fixed (hB.fix_of_ne hpK (by decide : (1 : Fin 3) ≠ 0) hn)] at h'
     exact h'
   rw [hB.zpow_eq_one_of_dvd 0 ha, one_mul] at h
   have hb : (p : ℤ) ∣ b := hB.dvd_of_fix hp hpK 1 fun n hn => by
     have h' := DFunLike.congr_fun h n
-    rw [LinearEquiv.mul_apply,
+    rw [mul_apply_eq_comp,
       zpow_apply_of_fixed (hB.fix_of_ne hpK (by decide : (2 : Fin 3) ≠ 1) hn)] at h'
     exact h'
   rw [hB.zpow_eq_one_of_dvd 1 hb, one_mul] at h

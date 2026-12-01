@@ -100,8 +100,8 @@ private noncomputable def centralizerMk (X : Type) [Group X] (z : X) :
       ↥(centralizer ({QuotientGroup.mk' (fusionOddCore X) z} :
         Set (X ⧸ fusionOddCore X))) where
   toFun c := ⟨QuotientGroup.mk' (fusionOddCore X) (c : X), by
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.1 c.2]⟩
+    rw [mem_centralizer_singleton_iff]
+    exact (mem_centralizer_singleton_iff.1 c.2).map _⟩
   map_one' := Subtype.ext (map_one _)
   map_mul' a b := Subtype.ext (map_mul _ _ _)
 

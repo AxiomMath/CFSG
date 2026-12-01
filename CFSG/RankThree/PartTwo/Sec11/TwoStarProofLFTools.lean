@@ -91,7 +91,7 @@ theorem exists_critical_rep_ne_one (hp2 : p ≠ 2) (hP : IsPGroup p P) (ρ : X �
     rw [CFSG.OrderReductions.FrattiniAutomorphisms.mem_quotientAutomorphism_kernel]
     intro w
     have h1 := congrArg (fun f => f (Additive.ofMul (QuotientGroup.mk' (frattini D) w))) (hall x)
-    simp only [Module.End.one_apply] at h1
+    simp only [one_apply_eq_self] at h1
     rw [show Additive.ofMul (QuotientGroup.mk' (frattini D) w) =
       Additive.ofMul ((w : D) : D ⧸ frattini D) from rfl,
       CFSG.RankThree.PartOne.FixedRank36.frattiniRep_apply] at h1

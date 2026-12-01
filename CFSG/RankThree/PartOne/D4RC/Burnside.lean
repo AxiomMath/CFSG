@@ -109,14 +109,13 @@ theorem rcb_exists_normalizer_elt_perfect {K : Type*} [Group K] [Finite K] {p : 
   let f : K →* (S : Subgroup K) := MonoidHom.transferSylow S hNC'
   have hker : (⊤ : Subgroup K) ≤ f.ker := by
     rw [← hperf]
-    exact Abelianization.commutator_subset_ker f
+    exact Group.Abelianization.commutator_le_ker f
   have hdisj := MonoidHom.ker_transferSylow_disjoint S hNC' A hA
   rw [top_le_iff.mp hker] at hdisj
   exact hA1 (top_disjoint.mp hdisj)
 
-set_option linter.unusedVariables false in
 theorem rcb_exists_normalizer_elt {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (hp2 : p ≠ 2) {P A : Subgroup G} (hperf : ⁅P, P⁆ = P) (hAP : A ≤ P) (hA : IsPGroup p A)
+    (_hp2 : p ≠ 2) {P A : Subgroup G} (hperf : ⁅P, P⁆ = P) (hAP : A ≤ P) (hA : IsPGroup p A)
     (hAidx : ¬ p ∣ A.relIndex P) (hAc : IsCyclic A) (hA1 : A ≠ ⊥) :
     ∃ g ∈ P, g ∈ Subgroup.normalizer (A : Set G) ∧ ∃ a ∈ A, a ^ p = 1 ∧ g * a * g⁻¹ ≠ a := by
   have hA'p : IsPGroup p (A.subgroupOf P) := hA.of_equiv (subgroupOfEquivOfLe hAP).symm

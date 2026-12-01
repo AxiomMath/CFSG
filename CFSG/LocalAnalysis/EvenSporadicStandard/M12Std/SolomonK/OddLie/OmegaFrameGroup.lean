@@ -121,7 +121,7 @@ theorem sgn_castSucc_castSucc (k m : Fin 6) :
 
 theorem g_apply_v (k : Fin 6) (j : Fin 7) :
     Fr.g k (Fr.v j) = (sgn K 6 j * sgn K k.castSucc j) • Fr.v j := by
-  rw [g, LinearEquiv.mul_apply, reflect_apply_v, map_smul, reflect_apply_v, smul_smul]
+  rw [g, mul_apply_eq_comp, reflect_apply_v, map_smul, reflect_apply_v, smul_smul]
 
 theorem g_mem (h2 : (2 : K) ≠ 0) (k : Fin 6) :
     Fr.g k ∈ ⁅TauCeti.QuadraticMap.orthogonalGroup Q, TauCeti.QuadraticMap.orthogonalGroup Q⁆ :=
@@ -175,7 +175,7 @@ theorem g_mul_g_not_mem_scalars (h2 : (2 : K) ≠ 0) {i j : Fin 6} (hij : i ≠ 
       c := by
     intro m
     have h := hc (Fr.v m)
-    rw [LinearEquiv.mul_apply, g_apply_v, map_smul, g_apply_v, smul_smul] at h
+    rw [mul_apply_eq_comp, g_apply_v, map_smul, g_apply_v, smul_smul] at h
     exact smul_left_injective K (Fr.v_ne_zero m) h
   obtain ⟨m, hmi, hmj⟩ := fin_six_exists_ne_ne i j hij
   have h1 := hev i.castSucc
@@ -235,7 +235,7 @@ theorem tau_mem (h2 : (2 : K) ≠ 0) :
       (by rw [Fr.Q_sub (by decide), Fr.Q_sub (by decide)]) (Fr.Q_sub_ne_zero h2 (by decide)))
 
 theorem tau_apply_v (h2 : (2 : K) ≠ 0) (j : Fin 7) : Fr.tau (Fr.v j) = Fr.v (cyc5Seven j) := by
-  simp only [tau, LinearEquiv.mul_apply, Fr.reflect_sub_apply h2 (show (0 : Fin 7) ≠ 2 by decide),
+  simp only [tau, mul_apply_eq_comp, Fr.reflect_sub_apply h2 (show (0 : Fin 7) ≠ 2 by decide),
     Fr.reflect_sub_apply h2 (show (3 : Fin 7) ≠ 4 by decide),
     Fr.reflect_sub_apply h2 (show (0 : Fin 7) ≠ 1 by decide),
     Fr.reflect_sub_apply h2 (show (2 : Fin 7) ≠ 4 by decide), cyc5Seven, Equiv.Perm.mul_apply]

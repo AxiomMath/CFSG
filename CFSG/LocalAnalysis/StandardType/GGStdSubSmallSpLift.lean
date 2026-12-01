@@ -43,7 +43,7 @@ theorem apply_mem_centralizer_singleton (e : R ≃* R') {a c : R}
     (hc : c ∈ Subgroup.centralizer ({a} : Set R)) :
     e c ∈ Subgroup.centralizer ({e a} : Set R') := by
   rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
-  rw [← map_mul, ← map_mul, hc]
+  exact hc.map e
 
 theorem GGStdSubEltData.of_mulEquiv {p : ℕ} (e : R ≃* R') {A : Subgroup R} {a : R}
     (h : GGStdSubEltData p (A.map e.toMonoidHom) (e a)) : GGStdSubEltData p A a := by
@@ -338,7 +338,7 @@ theorem ggStdSubTwoTorus_of_elt {p r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {R : 
   have hψC : ∀ y ∈ C, ψ y ∈ Subgroup.centralizer ({χ a₀} : Set R) := by
     intro y hy
     rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    rw [← ht', ← map_mul, ← map_mul, hy]
+    simpa [ht'] using hy.map ψ
   have hEq : CFSG.IsQuasisimple E := (isQuasisimple_iff _).mp hEcomp.2.2
   have hEperf : ⁅E, E⁆ = E := Subgroup.isPerfect_iff.1 hEq.1
   have hEC : E ≤ C := hfix ▸ hEcomp.1
@@ -406,9 +406,9 @@ theorem ggStdSubTwoTorus_of_elt {p r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {R : 
     exact le_sSup hKcomp
   have hAbC : ∀ a' : A, χ a' ∈ Subgroup.centralizer ({χ a₀} : Set R) := by
     intro a'
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-    congr 1
-    exact Subtype.ext (TableB.IsElemAbelian.comm hA a'.2 a₀.2)
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    have h : Commute a' a₀ := Subtype.ext (TableB.IsElemAbelian.comm hA a'.2 a₀.2)
+    exact h.map χ
   have hmemK : ∀ d ∈ D, ∃ k ∈ K, ψ k = d := by
     intro d hd
     obtain ⟨k, hk, hk'⟩ := hKmap.ge hd

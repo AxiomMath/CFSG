@@ -63,7 +63,7 @@ private theorem not_simple_normal_index_two {P : Type*} [Group P] [Nontrivial P]
         B.mul_mem (hBn.conj_mem _ hc x) (B.inv_mem hc)
       have h2 : x * inl c * x⁻¹ * (inl c)⁻¹ ∈ N₁ := by
         have : x * (inl c * x⁻¹ * (inl c)⁻¹) ∈ N₁ :=
-          N₁.mul_mem hx (Subgroup.Normal.conj_mem inferInstance _ (N₁.inv_mem hx) _)
+          N₁.mul_mem hx (Subgroup.Normal.conj_mem _ (N₁.inv_mem hx) _)
         simpa [mul_assoc] using this
       have h4 : x * inl c * x⁻¹ = inl c := mul_inv_eq_one.1 (hbot _ h2 h1)
       rw [mul_inv_eq_iff_eq_mul] at h4
@@ -105,7 +105,7 @@ private theorem le_centralizer_of_inf_eq_bot [N.Normal] {P : Subgroup G}
     simpa [commutatorElement_def, mul_assoc] using this
   have h2 : ⁅p, n⁆ ∈ N := by
     have : (p * n * p⁻¹) * n⁻¹ ∈ N :=
-      N.mul_mem (Subgroup.Normal.conj_mem inferInstance n hn p) (N.inv_mem hn)
+      N.mul_mem (Subgroup.Normal.conj_mem n hn p) (N.inv_mem hn)
     simpa [commutatorElement_def, mul_assoc] using this
   have h3 : ⁅p, n⁆ ∈ P ⊓ N := ⟨h1, h2⟩
   rw [h, Subgroup.mem_bot] at h3
@@ -281,7 +281,7 @@ private theorem nConj_conj_self {N : Subgroup K} [N.Normal] {d x : K} (hdd : d *
     (hx : x ∈ nConj N d) : d * x * d ∈ nConj N d := by
   obtain ⟨m, hm, rfl⟩ := hx
   have hinv : d⁻¹ = d := inv_eq_of_mul_eq_one_right hdd
-  refine ⟨d * m * d⁻¹, Subgroup.Normal.conj_mem inferInstance m hm d, ?_⟩
+  refine ⟨d * m * d⁻¹, Subgroup.Normal.conj_mem m hm d, ?_⟩
   calc d * (m⁻¹ * d * m) * d = d * (m⁻¹ * d * m) * d⁻¹ := by rw [hinv]
     _ = (d * m * d⁻¹)⁻¹ * d * (d * m * d⁻¹) := by group
 
@@ -321,7 +321,7 @@ private theorem not_mem_of_mem_nConj {N : Subgroup K} [N.Normal] {d x : K} (hdN 
   obtain ⟨n, hn, rfl⟩ := hx
   intro h
   apply hdN
-  have := Subgroup.Normal.conj_mem inferInstance _ h n
+  have := Subgroup.Normal.conj_mem _ h n
   simpa [mul_assoc] using this
 
 private theorem exists_conj_of_mem_nConj {N : Subgroup K} {d u v : K} (hu : u ∈ nConj N d)

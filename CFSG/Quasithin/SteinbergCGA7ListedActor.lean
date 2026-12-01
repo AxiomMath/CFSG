@@ -59,7 +59,7 @@ theorem eq_top_and_finrank_eq_two_of_classical {N R : Subgroup (V ≃ₗ[ZMod 2]
     (hrank : finrank (ZMod 2) (LinearMap.range ((b : V →ₗ[ZMod 2] V) - LinearMap.id)) = 2)
     (halt : N = ⊤ ∨
       (∃ β : LinearMap.BilinForm (ZMod 2) V, β.IsAlt ∧ β.Nondegenerate ∧
-        N = TauCeti.BilinForm.isometryGroup β) ∨
+        N = LinearMap.BilinForm.isometryGroup β) ∨
       ∃ q : QuadraticForm (ZMod 2) V, (QuadraticMap.polarBilin q).Nondegenerate ∧
         N = TauCeti.QuadraticMap.orthogonalGroup q) :
     N = ⊤ ∧ finrank (ZMod 2) V = 2 := by
@@ -92,7 +92,7 @@ theorem eq_top_and_finrank_eq_two_of_classical {N R : Subgroup (V ≃ₗ[ZMod 2]
     refine ⟨?_, h2⟩
     rw [eq_top_iff]
     intro g _
-    rw [TauCeti.BilinForm.mem_isometryGroup_iff]
+    rw [LinearMap.BilinForm.mem_isometryGroup_iff]
     intro x y
     have h1 : (g x ≠ 0 ∧ g y ≠ 0 ∧ g x ≠ g y) ↔ (x ≠ 0 ∧ y ≠ 0 ∧ x ≠ y) := by
       simp only [ne_eq, LinearEquiv.map_eq_zero_iff, EmbeddingLike.apply_eq_iff_eq]
@@ -361,7 +361,7 @@ theorem listed_binary_normal_actor_forces_S3_or_S7 {G : Type*} [Group G] [Finite
     (hrank : finrank (ZMod 2) (LinearMap.range ((b : V →ₗ[ZMod 2] V) - LinearMap.id)) = 2)
     (halt : N = ⊤ ∨
       (∃ β : LinearMap.BilinForm (ZMod 2) V, β.IsAlt ∧ β.Nondegenerate ∧
-        N = TauCeti.BilinForm.isometryGroup β) ∨
+        N = LinearMap.BilinForm.isometryGroup β) ∨
       (∃ q : QuadraticForm (ZMod 2) V, (QuadraticMap.polarBilin q).Nondegenerate ∧
         N = TauCeti.QuadraticMap.orthogonalGroup q) ∨
       ∃ m : ℕ, 3 ≤ m ∧ ∃ ψ : Perm (Fin m) ≃* N,

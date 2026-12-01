@@ -124,7 +124,7 @@ theorem sign_of_mem_K (hn : 5 ≤ n) {K : Subgroup C} (eK : K ≃* alternatingGr
   let χ : alternatingGroup (Fin n) →* ℤˣ :=
     (Perm.sign.comp (coordFst ι)).comp (K.subtype.comp eK.symm.toMonoidHom)
   have hle : commutator (alternatingGroup (Fin n)) ≤ χ.ker :=
-    Abelianization.commutator_subset_ker χ
+    Group.Abelianization.commutator_le_ker χ
   rw [commutator_alternatingGroup_eq_top (by simpa using hn)] at hle
   have h1 : χ (eK ⟨k, hk⟩) = 1 := MonoidHom.mem_ker.mp (hle (Subgroup.mem_top _))
   simpa [χ, coordFst_apply] using h1
@@ -144,7 +144,7 @@ theorem snd_of_mem_K (hn : 5 ≤ n) {K : Subgroup C} (eK : K ≃* alternatingGro
     ((coordSnd ι).comp (K.subtype.comp eK.symm.toMonoidHom)).codRestrict V
       (fun a => hmem _ (eK.symm a).2)
   have hle : commutator (alternatingGroup (Fin n)) ≤ f.ker :=
-    Abelianization.commutator_subset_ker f
+    Group.Abelianization.commutator_le_ker f
   rw [commutator_alternatingGroup_eq_top (by simpa using hn)] at hle
   have h1 : f (eK ⟨k, hk⟩) = 1 := MonoidHom.mem_ker.mp (hle (Subgroup.mem_top _))
   have h2 := congrArg Subtype.val h1
@@ -211,7 +211,7 @@ variable {G : Type} [Group G] {n : ℕ} {x : G} {Q : Subgroup G}
 
 theorem mem_Hgrp_iff {w g : Amb n} : g ∈ Hgrp n w ↔ g ∈ Fgrp n ∧ g * w = w * g := by
   unfold Hgrp
-  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]
 
 theorem conj_comm_iff (a c g : G) :
     g * c * g⁻¹ * (g * a * g⁻¹) = g * a * g⁻¹ * (g * c * g⁻¹) ↔ c * a = a * c := by

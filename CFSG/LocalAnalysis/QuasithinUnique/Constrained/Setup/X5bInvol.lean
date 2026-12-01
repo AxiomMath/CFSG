@@ -103,7 +103,7 @@ theorem involution_form (h : UnitaryFieldData 2 f K) [FiniteDimensional K V]
     mem_sesqUnitaryGroup.mp (sesqSpecialUnitaryGroup_le B ht)
   have hTT : ∀ x, (t : V →ₗ[K] V) ((t : V →ₗ[K] V) x) = x := fun x => by
     have := congrArg (fun u : LinearMap.GeneralLinearGroup K V => (u : V →ₗ[K] V) x) ht2
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   set N : V →ₗ[K] V := (t : V →ₗ[K] V) - LinearMap.id with hN
   have hNapp : ∀ x, N x = (t : V →ₗ[K] V) x - x := fun x => by simp [hN]
   have hNN : ∀ x, N (N x) = 0 := by
@@ -421,7 +421,7 @@ theorem elemAbelian_elements_form (h : UnitaryFieldData 2 f K) [FiniteDimensiona
     obtain ⟨α, hα⟩ := exists_smul_of_commute h hdim hB hBl hv0 hvv hww hc₀0 hd0 hs₀ ht (fun x => by
       have := congrArg (fun g : sesqSpecialUnitaryGroup B =>
         ((g : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) x) hcomm
-      simpa [Module.End.mul_apply] using this)
+      simpa [mul_apply_eq_comp] using this)
     refine ⟨⟨d * h.norm α, ?_⟩, fun x => ?_⟩
     · rw [UnitaryFieldData.mem_fixedField]
       simp only [UnitaryFieldData.norm, map_mul, h.bar_bar, hdbar]

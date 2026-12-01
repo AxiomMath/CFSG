@@ -121,7 +121,7 @@ theorem ambientSylow_fixedPoints_eq_exceptional_or_three
     have hz := ambientSylow_le_stabilizer e Q z.prop
     rw [MulAction.mem_stabilizer_iff] at hz
     have hi := congrArg (fun a : Fin 4 ↪ X ↦ a i) hz
-    simpa [Function.Embedding.smul_apply, Subgroup.smul_def] using hi
+    simpa [smul_apply, Subgroup.smul_def] using hi
   exact fixedPoints_eq_exceptional_or_three
     (ambientSylow e Q) P hA hP hPA e hbase E hEcard
       hEfixed houtside hpTwo

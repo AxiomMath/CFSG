@@ -122,12 +122,10 @@ private theorem proposition82aConclusion_of_base_lt
   · intro y hyY
     have hyConj : rightConjugateElem y g ∈ Yg :=
       rightConjugateElem_mem_rightConjugate hyY
-    have hcomm : rightConjugateElem y g * u =
-        u * rightConjugateElem y g :=
+    have hcomm : Commute (rightConjugateElem y g) u :=
       Subgroup.mem_centralizer_singleton_iff.mp (hcentral hyConj)
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have hcomm' := congrArg (fun z : X => g * z * g⁻¹) hcomm
-    simpa [ug, rightConjugateElem, mul_assoc] using hcomm'
+    simpa [ug, rightConjugateElem, mul_assoc] using hcomm.conj g
 
 private theorem proposition82_odd_card_of_three_fixed_of_le
     {X : Type u} [Group X] [Finite X] {M Y : Subgroup X}
@@ -590,7 +588,7 @@ public theorem IsStronglyEmbedded.proposition82aAtBase_of_theorem4b
   have hP : ∀ n, P n := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
         intro Y hcard hYM hfixed
         apply proposition82_base_step hM hXsimple h4b hT2 hinduction
         · intro W hWlt

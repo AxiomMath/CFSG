@@ -94,7 +94,7 @@ theorem coe_β₂ : ((β₂ κ : SpecialLinearGroup ((Fin 3 ⊕ Fin 3) ⊕ κ) (
 theorem mem_T₂ {A : SpecialLinearGroup ((Fin 3 ⊕ Fin 3) ⊕ κ) (ZMod 2)} :
     A ∈ (T₂ : Subgroup (SpecialLinearGroup ((Fin 3 ⊕ Fin 3) ⊕ κ) (ZMod 2))) ↔
       A * β₂ κ = β₂ κ * A := by
-  rw [T₂, Subgroup.mem_centralizer_singleton_iff]
+  rw [T₂, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem Γ_mem_T₂ (g : Matrix.GeneralLinearGroup (Fin 2) F8) :
     (Γ g : SpecialLinearGroup ((Fin 3 ⊕ Fin 3) ⊕ κ) (ZMod 2)) ∈ T₂ := by

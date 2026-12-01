@@ -79,7 +79,7 @@ theorem rootPoint_sp4 (hfl : Flag24 L V X T V₁ V₂ n) (hk : KindSp4 L V n) {E
     have hm' : padicValNat 2 CE.index = n := by
       rw [hCE]
       exact hmV
-    rw [hk, padicValNat.prime_pow] at hm'
+    rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hm'
     rw [hk, hm', hK]
   have hZidx : ((Subgroup.centralizer (L : Set G)).subgroupOf V).index = Nat.card K ^ 4 := by
     have htop : hf.img ⊤ = ⊤ := by

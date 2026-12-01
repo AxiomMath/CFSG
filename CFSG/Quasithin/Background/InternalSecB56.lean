@@ -144,7 +144,7 @@ theorem not_le_perm_three {K J : Subgroup Ω} (hK : CFSG.IsQuasisimple ↥K) (hK
   set f : ↥K →* ℤˣ := Equiv.Perm.sign.comp (e.toMonoidHom.comp (Subgroup.inclusion hKJ))
   have hf : ∀ k : ↥K, f k = 1 := by
     intro k
-    have h1 := Abelianization.commutator_subset_ker f
+    have h1 := Group.Abelianization.commutator_le_ker f
     rw [Group.IsPerfect.commutator_eq_top] at h1
     exact h1 (Subgroup.mem_top k)
   have hA3 : Nat.card ↥(alternatingGroup (Fin 3)) = 3 := by

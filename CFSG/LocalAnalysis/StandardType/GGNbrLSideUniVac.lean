@@ -206,7 +206,7 @@ theorem ggNbrLSideUni_pairedModThree {L : Type} [Field L] [Finite L] {n Q : ℕ}
     have hmul : (P * P').natDegree = P.natDegree + P'.natDegree :=
       Polynomial.natDegree_mul hm.ne_zero hm'.ne_zero
     have hX3 : (Polynomial.X ^ 3 - Polynomial.C c : Polynomial L).natDegree = 3 :=
-      Polynomial.natDegree_X_pow_sub_C
+      Polynomial.natDegree_X_pow_sub_C c
     omega
   have h3L : 3 ∣ Nat.card L - 1 := by
     obtain ⟨j, rfl⟩ := hQ

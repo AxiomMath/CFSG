@@ -22,7 +22,7 @@ variable {ℓ : (Fin τ.rank → ℤ) → ℤ} {f g : Module.End K (RootModule �
 
 theorem one : PreservesGrading (K := K) ℓ (1 : Module.End K (RootModule τ K)) := by
   intro a b hab
-  rw [Module.End.one_apply, Finsupp.single_apply] at hab
+  rw [one_apply_eq_self, Finsupp.single_apply] at hab
   split_ifs at hab with h
   · rw [h]
   · exact absurd rfl hab
@@ -30,7 +30,7 @@ theorem one : PreservesGrading (K := K) ℓ (1 : Module.End K (RootModule τ K))
 theorem mul (hf : PreservesGrading ℓ f) (hg : PreservesGrading ℓ g) :
     PreservesGrading ℓ (f * g) := by
   intro a b hab
-  rw [Module.End.mul_apply, ← Finsupp.sum_single (g (Finsupp.single b 1)), Finsupp.sum, map_sum,
+  rw [mul_apply_eq_comp, ← Finsupp.sum_single (g (Finsupp.single b 1)), Finsupp.sum, map_sum,
     Finsupp.finsetSum_apply] at hab
   obtain ⟨c, hc, hc'⟩ := Finset.exists_ne_zero_of_sum_ne_zero hab
   rw [← Finsupp.smul_single_one, map_smul, Finsupp.smul_apply, smul_eq_mul] at hc'
@@ -126,7 +126,7 @@ theorem pinnedX_one_not_mem_gradingSubgroup (ℓ : (Fin τ.rank → ℤ) →+ �
       (pinnedCoeff τ K δ k : Module.End K (RootModule τ K)) (Finsupp.single b 1) a = 0 := by
     intro k hk1
     rcases Nat.eq_zero_or_pos k with rfl | hk0
-    · rw [pinnedCoeff_zero, Module.End.one_apply, Finsupp.single_apply]
+    · rw [pinnedCoeff_zero, one_apply_eq_self, Finsupp.single_apply]
       simp [hne.symm]
     · by_contra hne'
       have h2 := mapsLabelWt_pinnedCoeff (K := K) hδ hk0 a b hne'

@@ -204,7 +204,8 @@ theorem uc22s13d_cent {T : Type} [Group T] {n : ℕ}
         (e x) hx1 hxo
     have hmem : ∀ a : T, a * x = x * a → e a ∈ centralizer ({e x} : Set _) := by
       intro a ha
-      rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, ha]
+      rw [mem_centralizer_singleton_iff]
+      exact (map_mul e a x).symm.trans ((congrArg e ha).trans (map_mul e x a))
     have heven : Even (2 ^ n) := (Nat.even_pow' (by omega)).2 even_two
     have hodd : Odd (Nat.card (centralizer ({e x} : Set _))) := by
       rcases hcard with h | h <;> rw [h, hF]
@@ -229,7 +230,8 @@ theorem uc22s13d_cent {T : Type} [Group T] {n : ℕ}
       (CFSG.LieType.Ree.suzuki_split_torus_odd_prime_centralizers hK).2 r hr hr2 hrn (e x) hxo
     have hmem : ∀ b : T, b * x = x * b → e b ∈ centralizer ({e x} : Set _) := by
       intro b hb
-      rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hb]
+      rw [mem_centralizer_singleton_iff]
+      exact (map_mul e b x).symm.trans ((congrArg e hb).trans (map_mul e x b))
     have hcard : Nat.card (centralizer ({e x} : Set _)) = 2 ^ (2 * a + 1) - 1 := by
       rw [hg, Subgroup.card_map_of_injective (MulAut.conj g).injective]
       exact (CFSG.LieType.Ree.suzuki_borel_structure hK).2.2.1

@@ -38,6 +38,7 @@ theorem exists_pullback_of_witness (hZ : center C = ⊥) {ξ : MulAut C}
       have e := conj_apply_eq_mul_conj_mul_inv ξ g
       rw [h] at e
       have := congrArg (· * ξ) e
+      rw [commute_iff_eq]
       simpa [mul_assoc] using this
   refine ⟨E₀.comap (MulAut.conj : C →* MulAut C), fun hbot => hne ?_, fun a ha b hb => hinj ?_,
     fun a ha => hinj ?_, fun a ha => (hcξ a).1 (hξ ha), fun c hc a ha => ?_,
@@ -58,7 +59,8 @@ theorem exists_pullback_of_witness (hZ : center C = ⊥) {ξ : MulAut C}
     exact (mem_normalizer_iff.mp hcN _).mp ha
   · have hx1' : MulAut.conj x ≠ 1 := fun h => hx1 (hinj (h.trans (map_one _).symm))
     have hw' : MulAut.conj w ∈ OuterAutomorphisms.inner C ⊓ centralizer {MulAut.conj x} :=
-      ⟨⟨w, rfl⟩, mem_centralizer_singleton_iff.mpr (by rw [← map_mul, ← map_mul, hw])⟩
+      ⟨⟨w, rfl⟩, mem_centralizer_singleton_iff.mpr (by
+        rw [commute_iff_eq, ← map_mul, ← map_mul, hw])⟩
     have h := hcl _ hx hx1' _ hw'
     change MulAut.conj (w * (ξ w)⁻¹) ∈ E₀
     have e : MulAut.conj (w * (ξ w)⁻¹) =

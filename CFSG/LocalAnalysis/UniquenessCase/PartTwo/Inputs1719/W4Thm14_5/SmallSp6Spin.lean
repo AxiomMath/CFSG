@@ -140,9 +140,9 @@ theorem exists_eq_rep_of_commute_endRing (ρ : Representation (ZMod 2) (StatedSp
   classical
   set E := Module.End (MonoidAlgebra (ZMod 2) (StatedSp 3 K)) ρ.asModule
   have hρmul : ∀ g g' w, ρ (g * g') w = ρ g (ρ g' w) := fun g g' w => by
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
   have hρinv : ∀ g w, ρ g⁻¹ (ρ g w) = w := fun g w => by
-    rw [← hρmul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← hρmul, inv_mul_cancel, map_one, one_apply_eq_self]
   obtain ⟨g₀, σ, hασ⟩ := CFSG.SeitzReduction.F4Pilot.exists_eq_conj_mul_fieldSp (n := 3)
     (by norm_num) α
   have hs₀ρ : ∀ g w, s₀ (ρ g w) = ρ (α g) (s₀ w) := fun g w => by
@@ -189,7 +189,7 @@ theorem exists_eq_rep_of_commute_endRing (ρ : Representation (ZMod 2) (StatedSp
     rw [hS'app, hS'app, CFSG.endFieldRep_apply, CFSG.endFieldRep_apply,
       ρ.asModuleEquiv.apply_symm_apply, ρ.asModuleEquiv.apply_symm_apply, hSρ]
   have hρinv' : ∀ g w, ρ g (ρ g⁻¹ w) = w := fun g w => by
-    rw [← hρmul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← hρmul, mul_inv_cancel, map_one, one_apply_eq_self]
   have hSinj : Function.Injective S := fun w w' hw => by
     rw [hSapp, hSapp] at hw
     have h1 := congrArg (ρ g₀) hw
@@ -239,7 +239,7 @@ theorem exists_eq_rep_of_commute_endRing (ρ : Representation (ZMod 2) (StatedSp
     have h1 : (g₀ * g₀)⁻¹ = 1 := by rw [mul_inv_rev, hg₀]
     exact inv_eq_one.mp h1
   have hS1 := eq_self_of_commute_of_involutive ρ S hSc
-    (fun w => by rw [hS2, hg₀, map_one, Module.End.one_apply])
+    (fun w => by rw [hS2, hg₀, map_one, one_apply_eq_self])
   refine ⟨g₀, hg₀', fun w => ?_⟩
   have h1 := congrArg (ρ g₀) (hS1 w)
   rwa [hSapp, hρinv'] at h1
@@ -262,10 +262,10 @@ theorem le_of_ringHom_pow_eq {K k : Type*} [Field K] [Fintype K] [Field k] (φ :
   have hsub : (Finset.univ : Finset K).val ⊆
       (Polynomial.X ^ 2 ^ s - Polynomial.X : Polynomial K).roots := by
     intro c _
-    rw [Polynomial.mem_roots (FiniteField.X_pow_card_sub_X_ne_zero K hq)]
+    rw [Polynomial.mem_roots (Polynomial.X_pow_sub_X_ne_zero (R := K) hq)]
     simp [hroot c]
   have h := Polynomial.card_le_degree_of_subset_roots hsub
-  rw [FiniteField.X_pow_card_sub_X_natDegree_eq K hq, Finset.card_univ, hK] at h
+  rw [Polynomial.natDegree_X_pow_sub_X (R := K) hq, Finset.card_univ, hK] at h
   exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h
 
 theorem two_mul_finrank_range_sub_one_le {k V : Type*} [Field k] [CharP k 2] [AddCommGroup V]
@@ -273,7 +273,7 @@ theorem two_mul_finrank_range_sub_one_le {k V : Type*} [Field k] [CharP k 2] [Ad
     2 * finrank k (LinearMap.range (T - 1)) ≤ finrank k V := by
   have hle : LinearMap.range (T - 1) ≤ LinearMap.ker (T - 1) := by
     rintro _ ⟨v, rfl⟩
-    rw [LinearMap.mem_ker, ← Module.End.mul_apply]
+    rw [LinearMap.mem_ker, ← mul_apply_eq_comp]
     have h : (T - 1) * (T - 1) = (2 : k) • (1 - T) := by
       rw [sub_mul, mul_sub, mul_sub, hT, mul_one, one_mul, one_mul, two_smul]
       abel
@@ -351,7 +351,7 @@ theorem two_mul_le_or_inner_of_spin {e : ℕ} (hK : Fintype.card K = 2 ^ e) (he 
     have hfix : Nat.card {w : W // s₀ w = w} =
         Nat.card (LinearMap.ker ((s₀ : W →ₗ[ZMod 2] W) - 1)) := by
       refine Nat.card_congr (Equiv.subtypeEquivRight fun w => ?_)
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       rfl
     have hker : Nat.card (LinearMap.ker ((s₀ : W →ₗ[ZMod 2] W) - 1)) =
         2 ^ finrank (ZMod 2) (LinearMap.ker ((s₀ : W →ₗ[ZMod 2] W) - 1)) :=

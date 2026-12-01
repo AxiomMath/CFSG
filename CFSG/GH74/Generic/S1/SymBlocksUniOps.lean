@@ -170,7 +170,7 @@ theorem uniBlk_perfect_le (hp2 : p ≠ 2) {a b c d : Fin 4} (hab : a ≠ b) (hac
         · exact mul_apply_self_of_row fun k hk => (entries_of_comm_refl h2 (hcommM g).2 hk).1 }
   have : Group.IsPerfect ↥P := Subgroup.isPerfect_iff.2 hperf
   have hker : ∀ g : ↥P, φ0.toHomUnits g = 1 := by
-    have := Abelianization.commutator_subset_ker φ0.toHomUnits
+    have := Group.Abelianization.commutator_le_ker φ0.toHomUnits
     rw [Group.IsPerfect.commutator_eq_top] at this
     intro g
     exact MonoidHom.mem_ker.1 (this (Subgroup.mem_top g))

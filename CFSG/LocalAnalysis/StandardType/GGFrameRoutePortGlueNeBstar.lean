@@ -103,7 +103,7 @@ theorem ne_bstar_of_isRoot_twoGroup {B Bs : Subgroup G} {x : G} {L : Subgroup G}
       have hconj : Commute (g⁻¹ * s * g) z₀ := by
         have h := (Commute.conj_iff (h := g⁻¹)).mpr hsz
         simpa [mul_assoc] using h
-      simpa [MulAut.conj_apply] using hconj.eq
+      simpa [MulAut.conj_apply] using hconj
     · have hz₀eq : z₀ = (g⁻¹ * z * g)⁻¹ := by
         have hz : z = (g * z₀ * g⁻¹)⁻¹ := by
           have h := congrArg (fun t : G => t⁻¹) hgz
@@ -113,7 +113,7 @@ theorem ne_bstar_of_isRoot_twoGroup {B Bs : Subgroup G} {x : G} {L : Subgroup G}
       rw [hz₀eq]
       have hconj : Commute (g⁻¹ * s * g) (g⁻¹ * z * g) := by
         simpa using (Commute.conj_iff (h := g⁻¹)).mpr hsz
-      simpa [MulAut.conj_apply] using hconj.inv_right.eq
+      simpa [MulAut.conj_apply] using hconj.inv_right
   have hT'Bs : Bs ≤ Subgroup.normalizer (T' : Set G) := by
     have hBsCY : Bs ≤ Subgroup.centralizer (Y : Set G) := by
       intro b hb

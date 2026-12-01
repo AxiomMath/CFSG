@@ -208,7 +208,8 @@ theorem card_center_quotient_eq_one_or_sq [Finite S] {p : ℕ} [Fact p.Prime] (h
     (hrank : pRank p (⊤ : Subgroup S) ≤ 2) :
     Nat.card (S ⧸ Subgroup.center S) = 1 ∨ Nat.card (S ⧸ Subgroup.center S) = p ^ 2 := by
   rcases subsingleton_or_nontrivial S with hsub | hnt
-  · exact Or.inl Nat.card_unique
+  · have : Subsingleton (S ⧸ Subgroup.center S) := Quot.Subsingleton
+    exact Or.inl Nat.card_unique
   obtain ⟨n, hn⟩ := exists_card_center_quotient_eq_pow_add_self hS hcyc hnt hcomm hpow
   have hlt := card_center_quotient_lt_pow_four hp2 hS hcyc hcomm hpow hrank
   rw [hn] at hlt ⊢

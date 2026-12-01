@@ -66,7 +66,7 @@ theorem eq_one_of_central_perfect {L : Type*} [Group L] (hL : Group.IsPerfect L)
           _ = ψ x * (x⁻¹ * (x * (ψ y * y⁻¹))) * x⁻¹ := by group
           _ = ψ x * (x⁻¹ * ((ψ y * y⁻¹) * x)) * x⁻¹ := by rw [hy.symm]
           _ = ψ x * x⁻¹ * (ψ y * y⁻¹) := by group }
-  have hker : commutator L ≤ lam.ker := Abelianization.commutator_subset_ker lam
+  have hker : commutator L ≤ lam.ker := Group.Abelianization.commutator_le_ker lam
   rw [hL.commutator_eq_top] at hker
   ext x
   have hx : lam x = 1 := hker (Subgroup.mem_top x)

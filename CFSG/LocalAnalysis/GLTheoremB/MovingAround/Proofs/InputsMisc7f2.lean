@@ -189,7 +189,7 @@ theorem coord_self_ne_zero_of_mem_borelGroup
   obtain ⟨h, hh, u, hu, rfl⟩ := hg'
   obtain ⟨c, hc⟩ := exists_apply_single_of_mem_diagonalGroup (torusGroup_le_diagonalGroup hh) b
   have hu1 := (isUpperUnitriangular_of_mem (posUnipotent_le_posFiltration τ K hu)).1 b
-  rw [Units.val_mul, Module.End.mul_apply,
+  rw [Units.val_mul, mul_apply_eq_comp,
     apply_apply_of_mem_diagonalGroup (torusGroup_le_diagonalGroup hh) b hc, hu1, mul_one]
   exact c.ne_zero
 
@@ -218,7 +218,7 @@ theorem eps_eq_zero_of_isRL {c : ModGL Tag.D4 K} (hc : c ∈ adjointGroup Tag.D4
       (K := K) a).2 γ hγr)
     have hMv : (M : Module.End K (RootModule Tag.D4 K)) (rootVec Tag.D4 K (Pi.single i 1)) =
         (u : K) • (c : Module.End K (RootModule Tag.D4 K)) (rootVec Tag.D4 K γ) := by
-      rw [hMdef, Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+      rw [hMdef, Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
         d4P_pow_rootVec ε hi, ← hγ, hu, map_smul]
     have hcoord : (M : Module.End K (RootModule Tag.D4 K))
         (Finsupp.single (Sum.inr ⟨Pi.single i 1, hi⟩) 1) (Sum.inr ⟨γ, hγr⟩) ≠ 0 := by

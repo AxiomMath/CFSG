@@ -102,7 +102,7 @@ theorem mu_eq_zero_or_one {y : V} {μ : Fin 3 → ZMod 2} (ht : IsType4 ρ y μ)
 theorem mu_eq_zero_of_fixed {y : V} {μ : Fin 3 → ZMod 2} (ht : IsType4 ρ y μ) {s : Fin 3}
     (hs : ρ (n4 s) y = y) : μ s = 0 := by
   have h := ht.2.2.2 s
-  rw [heckeT4, hs, map_mul, Module.End.mul_apply, hs, ht.1 (x4 s) (x4_mem s)] at h
+  rw [heckeT4, hs, map_mul, mul_apply_eq_comp, hs, ht.1 (x4 s) (x4_mem s)] at h
   have h2 : μ s • y = 0 := by
     rw [← h, ← two_smul (ZMod 2) y, show (2 : ZMod 2) = 0 from rfl, zero_smul]
   exact (smul_eq_zero.1 h2).resolve_right ht.2.1
@@ -170,7 +170,7 @@ theorem form_cosetW {f : Module.Dual (ZMod 2) V} (hf : ∀ z ∈ augSub ρ L4, f
     (ha : μ a = 1) (hb : μ b = 1) (hc : ∀ s : Fin 3, s ≠ a → s ≠ b → s = c) (i j : Fin 12) :
     f (ρ (nW4 (cs4.wordProd (cosetW c j)))⁻¹ (ρ (nW4 (cs4.wordProd (cosetW c i))) y)) =
       if i = j then 1 else 0 := by
-  rw [← map_inv, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+  rw [← map_inv, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
   obtain ⟨ω, hω, hw⟩ := cs4.exists_isReduced
     ((cs4.wordProd (cosetW c j))⁻¹ * cs4.wordProd (cosetW c i))
   rw [hw, form_nW4 ρ hf ht hfy hω]

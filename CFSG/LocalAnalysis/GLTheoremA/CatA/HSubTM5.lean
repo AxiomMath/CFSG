@@ -25,7 +25,7 @@ theorem map_centralizer_singleton {G G' : Type} [Group G] [Group G'] (e : G ≃*
     refine ⟨e.symm y, ?_, by simp⟩
     simp only [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
     apply e.injective
-    simpa [map_mul] using hy
+    simpa [map_mul] using hy.eq
 
 theorem centralizer_inv_singleton {G : Type} [Group G] (y : G) :
     Subgroup.centralizer ({y⁻¹} : Set G) = Subgroup.centralizer ({y} : Set G) := by

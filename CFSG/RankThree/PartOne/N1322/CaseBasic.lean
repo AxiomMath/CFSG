@@ -28,7 +28,7 @@ theorem det_eq_one_of_perfect {H : Subgroup (GL (Fin 3) K)} [hperf : Group.IsPer
   let δ : H →* Kˣ := (Matrix.GeneralLinearGroup.det).comp H.subtype
   have hker : δ.ker = ⊤ := by
     rw [eq_top_iff, ← hperf.commutator_eq_top]
-    exact Abelianization.commutator_subset_ker δ
+    exact Group.Abelianization.commutator_le_ker δ
   have h1 : δ ⟨x, hx⟩ = 1 := MonoidHom.mem_ker.mp (by rw [hker]; trivial)
   have h2 := congrArg Units.val h1
   simpa [δ] using h2

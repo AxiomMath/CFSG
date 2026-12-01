@@ -96,7 +96,8 @@ theorem not_isPSolvable_centralizer_map [Finite K] [Finite L] {φ : K →* L}
   have hle : (centralizer ({x} : Set K)).map φ ≤ centralizer ({φ x} : Set L) := by
     rintro _ ⟨y, hy, rfl⟩
     rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hy
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hy]
+    rw [mem_centralizer_singleton_iff]
+    exact Commute.map hy φ
   exact not_isPSolvable_map hφ h
     (CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.PSolvableClosure.isPSolvable_of_le hs hle)
 

@@ -71,7 +71,7 @@ theorem index_range_conj_le_two
       (fun β : res.ker => (⟨v⁻¹ * ((β : MulAut H) v), ?_⟩ : centralizer (E : Set H))) ?_
     · rw [Subgroup.mem_centralizer_iff]
       intro e he
-      have hconj : v * e * v⁻¹ ∈ E := Subgroup.Normal.conj_mem h.toIsHSCover.normal e he v
+      have hconj : v * e * v⁻¹ ∈ E := (h.toIsHSCover.normal).conj_mem e he v
       have hβv : (β : MulAut H) (v * e * v⁻¹) = v * e * v⁻¹ := hfix β _ hconj
       have hβe : (β : MulAut H) e = e := hfix β e he
       have h3 : (β : MulAut H) v * e * ((β : MulAut H) v)⁻¹ = v * e * v⁻¹ := by

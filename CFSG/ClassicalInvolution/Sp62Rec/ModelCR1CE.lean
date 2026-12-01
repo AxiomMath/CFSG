@@ -57,8 +57,8 @@ theorem card_le_length_of_code_mem {B : Subgroup (StatedSp 3 (ZMod 2))} {M : Lis
     (h : ∀ y ∈ B, code y ∈ M) : Nat.card B ≤ M.length := by
   classical
   calc Nat.card B = (B : Set (StatedSp 3 (ZMod 2))).ncard := Nat.card_coe_set_eq _
-    _ = (code '' (B : Set (StatedSp 3 (ZMod 2)))).ncard :=
-        (Set.ncard_image_of_injective _ code_injective).symm
+    _ = (Yamaki.code '' (B : Set (StatedSp 3 (ZMod 2)))).ncard :=
+        (Set.ncard_image_of_injective _ Yamaki.code_injective).symm
     _ ≤ ({t | t ∈ M} : Set (Array ℕ)).ncard :=
         Set.ncard_le_ncard (by rintro _ ⟨y, hy, rfl⟩; exact h y hy) (List.finite_toSet M)
     _ = M.toFinset.card := by

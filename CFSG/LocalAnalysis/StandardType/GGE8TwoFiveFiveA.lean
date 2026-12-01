@@ -12,6 +12,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24A2
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.KD147cMat
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerUnitaryHypCentral
 public import TauCeti.GroupTheory.SemidirectProduct
+public import TauCeti.Algebra.Group.Subgroup.Pointwise
 public import CFSG.LieType.SeitzGeneration.SeitzStatus
 
 public section
@@ -798,8 +799,9 @@ private theorem e8f5a_inter_fixed
     e8f5a_j2_mem_sup' hS₁ hS₂ hall hdker
   have hS₂norm : S₂ ≤ Subgroup.normalizer (S₁ : Set (ModGL Tag.E8 L)) :=
     hcomm12.trans (Subgroup.centralizer_le_normalizer _)
-  obtain ⟨u₁, hu₁, u₂, hu₂, hd_eq⟩ :=
-    (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left hS₂norm).mp hdA
+  obtain ⟨u₁, hu₁, u₂, hu₂, hd_eq'⟩ :=
+    (Subgroup.mem_sup_of_right_le_normalizer_left hS₂norm).mp hdA
+  have hd_eq : rootDiagUnit Tag.E8 a = u₁ * u₂ := hd_eq'.symm
   have hu₁cen : (⟨u₁, hu₁⟩ : ↥S₁) ∈ Subgroup.center ↥S₁ := by
     rw [Subgroup.mem_center_iff]
     intro w
@@ -979,8 +981,9 @@ private theorem e8f5a_i_frame_injective_aux
     hcomm_ji.trans (Subgroup.centralizer_le_normalizer _)
   have hdA : rootDiagUnit Tag.E8 a ∈ S_i ⊔ S_j :=
     e8f5a_j2_mem_sup' hS_i hS_j hall hdker
-  obtain ⟨u_i, hu_i, u_j, hu_j, hd_eq⟩ :=
-    (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left hS_j_norm).mp hdA
+  obtain ⟨u_i, hu_i, u_j, hu_j, hd_eq'⟩ :=
+    (Subgroup.mem_sup_of_right_le_normalizer_left hS_j_norm).mp hdA
+  have hd_eq : rootDiagUnit Tag.E8 a = u_i * u_j := hd_eq'.symm
   have hu_i_cen : (⟨u_i, hu_i⟩ : ↥S_i) ∈ Subgroup.center ↥S_i := by
     rw [Subgroup.mem_center_iff]
     intro w

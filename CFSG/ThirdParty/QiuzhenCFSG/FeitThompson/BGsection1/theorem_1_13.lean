@@ -30,7 +30,7 @@ theorem CFSG.faithful_on_selfCentralizing_of_coprime {G A : Type*} [Group G] [Fi
         have := congrArg Subtype.val (ha ⟨c, hc⟩)
         change ((a • (⟨c, hc⟩ : C) : C) : G) = c
         exact this
-      have hconj : g * c * g⁻¹ ∈ C := Subgroup.Normal.conj_mem inferInstance c hc g
+      have hconj : g * c * g⁻¹ ∈ C := Subgroup.Normal.conj_mem c hc g
       have hconj_fix : a • (g * c * g⁻¹) = g * c * g⁻¹ := by
         have h := congrArg Subtype.val (ha ⟨g * c * g⁻¹, hconj⟩)
         have hcoe :

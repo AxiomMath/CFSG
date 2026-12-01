@@ -18,7 +18,8 @@ theorem isSubnormal_subgroupOf_centralizer_of_le {H : Type} [Group H] {L I : Sub
   have hmem : ∀ x : ↥(Subgroup.centralizer ({(⟨s, hsL⟩ : ↥L)} : Set ↥L)),
       ((x : ↥L) : H) ∈ Subgroup.centralizer ({s} : Set H) := fun x => by
     have hx := Subgroup.mem_centralizer_singleton_iff.mp x.2
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (by simpa using congrArg Subtype.val hx)
+    exact Subgroup.mem_centralizer_singleton_iff.mpr
+      ((commute_iff_eq _ _).mpr (by simpa using congrArg Subtype.val hx))
   let g : ↥(Subgroup.centralizer ({(⟨s, hsL⟩ : ↥L)} : Set ↥L)) →*
       ↥(Subgroup.centralizer ({s} : Set H)) :=
     (L.subtype.comp (Subgroup.centralizer ({(⟨s, hsL⟩ : ↥L)} : Set ↥L)).subtype).codRestrict
@@ -79,7 +80,7 @@ theorem eq_of_mem_center {H : Type} [Group H] {L I : Subgroup H} {s : H} (hsL : 
   have hLC : L ≤ Subgroup.centralizer ({s} : Set H) := fun x hx => by
     rw [Subgroup.mem_centralizer_singleton_iff]
     have := Subgroup.mem_center_iff.mp hsc ⟨x, hx⟩
-    simpa using congrArg Subtype.val this
+    exact (commute_iff_eq _ _).mpr (by simpa using congrArg Subtype.val this)
   have hsubL : (I.subgroupOf L).IsSubnormal := by
     have h := hsub.comap (Subgroup.inclusion hLC)
     convert h using 1

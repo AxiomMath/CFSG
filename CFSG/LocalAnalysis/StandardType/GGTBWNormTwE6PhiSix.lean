@@ -262,7 +262,7 @@ theorem unitaryFrob_transvection {L : Type} [Field L] (h2 : (2 : L) = 0) (Fr : L
     rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.transvection_coe,
       Matrix.SpecialLinearGroup.transvection_coe]
     ext a b
-    simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.add_apply, Matrix.one_apply,
+    simp only [Matrix.map_apply, Matrix.add_apply, Matrix.one_apply,
       Matrix.single_apply]
     split_ifs <;> simp
   apply Subtype.ext
@@ -418,7 +418,7 @@ theorem exists_twisted_reference {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [
     have hX : Matrix.SpecialLinearGroup.map Fr (toSL g) * (toSL g).transpose = 1 := by
       apply Subtype.ext
       rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.map_apply_coe,
-        Matrix.SpecialLinearGroup.coe_transpose, RingHom.mapMatrix_apply, htoSL,
+        Matrix.SpecialLinearGroup.coe_transpose, htoSL,
         Matrix.map_map, Matrix.SpecialLinearGroup.coe_one]
       have e : (A.map (⇑Fr ∘ ⇑(algebraMap K Ω))) = (A.map σ).map (algebraMap K Ω) := by
         rw [Matrix.map_map]

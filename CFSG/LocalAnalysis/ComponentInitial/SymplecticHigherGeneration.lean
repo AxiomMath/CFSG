@@ -57,26 +57,26 @@ theorem automorphism_generation [Finite K] (hr : 3 ≤ r) :
     (fieldAut_mem_spSemilinearAutGroup σ)
 
 theorem symplectic_schreier [Finite K] (hr : 3 ≤ r) :
-    derivedSeries (Outer (StatedProj (StatedSp r K))) 2 = ⊥ ∧
+    Subgroup.derivedSeries (Outer (StatedProj (StatedSp r K))) 2 = ⊥ ∧
       Group.IsSolvable (Outer (StatedProj (StatedSp r K))) := by
   have hE := (automorphism_generation (K := K) hr).1
   have h2 := (standard_outer_quotient (K := K) (by omega : 1 ≤ r)).2.2.2.2.2
   rw [hE] at h2
-  have hder : derivedSeries (Outer (StatedProj (StatedSp r K))) 2 = ⊥ := by
-    rw [← map_derivedSeries_eq (QuotientGroup.mk'_surjective (inner _)), Subgroup.map_eq_bot_iff,
-      QuotientGroup.ker_mk', show (2 : ℕ) = 0 + 1 + 1 from rfl, derivedSeries_succ,
-      derivedSeries_succ, derivedSeries_zero]
+  have hder : Subgroup.derivedSeries (Outer (StatedProj (StatedSp r K))) 2 = ⊥ := by
+    rw [← Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective (inner _)),
+      Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk', show (2 : ℕ) = 0 + 1 + 1 from rfl,
+      Subgroup.derivedSeries_succ, Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero]
     exact h2
   exact ⟨hder, ⟨⟨2, hder⟩⟩⟩
 
 theorem classical_model_schreier {G : Type} [Group G] {r p f : ℕ} (hr : 3 ≤ r)
     (h : StatedClassicalModel G .PSp r p f) :
-    derivedSeries (Outer G) 2 = ⊥ ∧ Group.IsSolvable (Outer G) := by
+    Subgroup.derivedSeries (Outer G) 2 = ⊥ ∧ Group.IsSolvable (Outer G) := by
   obtain ⟨-, K, _, _, -, ⟨e⟩⟩ := h
   obtain ⟨hder, hsolv⟩ := symplectic_schreier (K := K) hr
   obtain ⟨⟨e', -⟩, hiff⟩ := outer_isomorphism e
   refine ⟨?_, hiff.mpr hsolv⟩
-  rw [← map_derivedSeries_eq (f := e'.symm.toMonoidHom) e'.symm.surjective, hder,
+  rw [← Subgroup.map_derivedSeries_eq (f := e'.symm.toMonoidHom) e'.symm.surjective, hder,
     Subgroup.map_bot]
 
 end CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
